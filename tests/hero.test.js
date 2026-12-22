@@ -83,3 +83,16 @@ test('his first step leaves from where his feet are: he does not go down to take
     assert.ok(low < 0.08, `${w}, ${i * 45} degrees: the hips go down ${(low * 100).toFixed(0)} cm`); assert.ok(far > 1.9, `he has gone ${far.toFixed(2)} m`); g.dispose();
   }
 });
+
+test('a quick step: both hands stay on the weapon, his eyes on them, and the foot that holds the ground does not slide', () => {
+  for (const w of NAMES) for (const [x, y] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) {
+    const g = alone(w), h = g.ctx.hero, e = come(g, 3.6), name = `${w} ${x} ${y}`; e.brain.step = () => {}; e.cancel(); g.god = true; run(g, 1.6); const z = h.z; e.x = h.x; e.z = z + 3.6; run(g, 0.3); assert.ok(h.armed, name);
+    const two = h.body.left.w > 0.9, last = [null, null]; assert.ok(two || w === 'dague' || w === 'hache', name + ': two hands before'); g.ctx.input.sim.flick(x, y); let way = 0, px = h.x, pz = h.z, slide = 0, grip = 1, low = 9, off = 0, air = 0;
+    run(g, 1, (t) => {
+      way += Math.hypot(h.x - px, h.z - pz); px = h.x; pz = h.z; if (t === 0) return; const F = h.body.feet.f; grip = Math.min(grip, h.body.left.w); low = Math.min(low, h.body.pos[1]); off = Math.max(off, Math.abs(Math.atan2(Math.sin(Math.atan2(e.x - h.x, e.z - h.z) - h.yaw), Math.cos(Math.atan2(e.x - h.x, e.z - h.z) - h.yaw))));
+      if (!F[0].down && !F[1].down) air++; F.forEach((f, i) => { const on = f.down && !(f.step > 0); if (on && last[i]) slide = Math.max(slide, Math.hypot(f.x - last[i][0], f.z - last[i][1])); last[i] = on ? [f.x, f.z] : null; });
+    });
+    assert.ok(way > 1.85 && way < 2.15, `${name}: ${way.toFixed(2)} m`); assert.ok(slide < 0.02, `${name}: a foot slides ${(slide * 100).toFixed(1)} cm in a picture`); if (two) assert.ok(grip > 0.9, `${name}: the left hand lets go (${grip.toFixed(2)})`);
+    assert.ok(low > 0.66, `${name}: hips at ${low.toFixed(2)} m`); assert.ok(off < 0.5, `${name}: ${off.toFixed(2)} rad off them`); assert.ok(air > 5, `${name}: ${air} pictures off the ground`); g.dispose();
+  }
+});

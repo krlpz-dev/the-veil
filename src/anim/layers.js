@@ -12,7 +12,7 @@ const pitch = (j, v) => { l[j * 3] += cy * v; l[j * 3 + 2] -= sy * v; }, roll = 
 export function layers(b, dt) {
   const a = b.anim, low = !!a.low, speed = Math.hypot(b.vx, b.vz); l = b.lay; cy = Math.cos(b.yaw); sy = Math.sin(b.yaw); l.fill(0);
   // lean into acceleration and turns, from the ground up
-  const k = low ? 0 : 0.011 * (a.act?.blow ? a.legs : 1); // a blow carries its own lean: a second one would throw the point up and down
+  const k = low ? 0 : 0.011 * (a.act?.blow ? a.legs : b.feet.leap ? 0.4 : 1); // a blow carries its own lean: a second one would throw the point up and down. A quick step has most of it too
   const lx = clamp(b.ax * k, -0.15, 0.15), lz = clamp(b.az * k, -0.15, 0.15), bank = clamp(b.spin * speed * k, -0.2, 0.2);
   b.leanX = damp(b.leanX, lz + bank * -sy, 11, dt); b.leanZ = damp(b.leanZ, -lx - bank * cy, 11, dt);
   // what is left of the walk in this body: a blow or a dodge takes it over within a tenth of a second, never in one picture

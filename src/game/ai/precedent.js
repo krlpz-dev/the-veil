@@ -1,12 +1,13 @@
 import { MOVES, WEAPONS } from '../../data/weapons.js';
 import { SEG } from '../../anim/skeleton.js';
 import { clamp, wrapPi } from '../../core/mathx.js';
+import { STEP, pace, takeStep, wayOf } from '../../anim/steps.js';
 import { Brain } from './brain.js';
 
 // Your former body. It walks when you walk and waits when you wait. It does not make a sound.
 // It knows what you know: it leaves when your blow starts, it comes back when it ends, and it hates to see you hesitate.
 const HAND = { sword: { reach: 1.65, ideal: 2.9 }, dagger: { reach: 1.05, ideal: 2.4 }, spear: { reach: 2.35, ideal: 3.6 }, axe: { reach: 1.5, ideal: 2.8 } };
-const ROLL = { dur: 0.33, dist: 2.2, safe0: 0, safe1: 0.2 };
+const ROLL = { ...STEP, safe0: 0, safe1: 0.2 };
 
 export class Precedent extends Brain {
   constructor(e) {
@@ -93,11 +94,11 @@ export class Precedent extends Brain {
     // not into a wall, not over an edge
     for (let i = 0; i < 5; i++) { const m = e.kit.moveCircle(e.x, e.z, e.radius, Math.sin(a) * 2.6, Math.cos(a) * 2.6, this.ctx.world), room = Math.hypot(m.x - e.x, m.z - e.z); if (room > 1.8) break; a += this.side * 0.9; }
     this.rx = Math.sin(a); this.rz = Math.cos(a); this.roll = 0; this.rollIn = this.rng.range(0.9, 1.9);
-    e.body.anim.play('dodge', { dur: ROLL.dur + 0.1, blend: 0.05 });
+    takeStep(e.body.anim, wayOf(wrapPi(a - e.yaw)));
     this.go('roll_');
   }
   roll_() {
-    const e = this.e, k = clamp(this.t / ROLL.dur), v = (ROLL.dist / ROLL.dur) * 1.6 * Math.pow(1 - k, 0.6);
+    const e = this.e, v = pace(this.t);
     e.mx = this.rx * v; e.mz = this.rz * v; e.wx = e.mx; e.wz = e.mz; e.rolling = true;
     e.iframe = this.t > ROLL.safe0 && this.t < ROLL.safe1;
     if (this.t < ROLL.dur) return;

@@ -14,6 +14,7 @@ export class Feet {
     for (const [, k, a] of SIDES) { this.l1.push(len(skel.pos, k)); this.l2.push(len(skel.pos, a)); }
     this.f = [foot(), foot()]; this.drop = 0; this.on = true; this.fresh = true;
     this.plant = new Float32Array(2); // [now, speed]. 1: he waits with his blow loaded, and nobody waits on one leg: the foot in the air comes down flat
+    this.leap = false; // both feet leave together and the clip knows where they land: none of them walks away an old error on the way
     this.soft = 0; // 1: the plane of a knee that is almost straight goes over to the front of the hips little by little, not in one step
   }
   reset() { this.fresh = true; }
@@ -37,7 +38,7 @@ export class Feet {
     this.fresh = false;
     for (let s = 0; s < 2; s++) {
       const o = f[s], other = f[1 - s]; if (o.gone) continue;
-      const want = down[s] > 0 || plant > 0.93;
+      const want = down[s] > 0 || plant > 0.93; if (this.leap && !want) o.step = 0;
       if (o.step > 0) { // a step of its own: the offset is walked away
         o.step -= dt / o.time; const k = clamp(1 - o.step), e = k * k * (3 - 2 * k); o.ox = o.sx * (1 - e) + o.px * e; o.oz = o.sz * (1 - e) + o.pz * e; o.oyaw = o.syaw * (1 - e); o.lift = Math.sin(Math.PI * k) * o.high;
         if (o.step <= 0) { o.lift = 0; o.at = 0; o.lx = o.tx + o.ox; o.lz = o.tz + o.oz; o.lyaw = root.yaw + o.oyaw; o.down = true; onStep?.(s, sp); }
@@ -53,7 +54,7 @@ export class Feet {
         }
         const cut = 0.62 * scale; if (far > cut) { const x = o.ox, z = o.oz; o.ox *= cut / far; o.oz *= cut / far; o.lx += o.ox - x; o.lz += o.oz - z; }
       } else {
-        o.down = false; const e = Math.exp(-(gait ? 16 : 11) * dt); o.ox *= e; o.oz *= e; o.oyaw *= e; o.lift = damp(o.lift, 0, 20, dt);
+        o.down = false; const e = Math.exp(-(gait ? 16 : this.leap ? 22 : 11) * dt); o.ox *= e; o.oz *= e; o.oyaw *= e; o.lift = damp(o.lift, 0, 20, dt);
       }
       o.x = o.tx + o.ox; o.z = o.tz + o.oz; o.y = o.ty + o.lift;
       const u = SIDES[s][0] * 3, dx = o.x - pos[u], dz = o.z - pos[u + 2], L = (this.l1[s] + this.l2[s]) * 0.992, flat = Math.min(dx * dx + dz * dz, L * L * 0.8), y = Math.sqrt(L * L - flat);

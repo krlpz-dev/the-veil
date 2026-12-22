@@ -1,5 +1,6 @@
 import { BREATH, MOVES, WEAPONS, ampOf, blowOf, breathOf } from '../data/weapons.js';
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
+import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
@@ -13,7 +14,7 @@ const REACH = { sword: 3.4, dagger: 3.2, spear: 4.4, axe: 3.4 };     // how far 
 const GAP = { sword: 0.42, dagger: 0.16, spear: 0.7, axe: 0.34 };    // the step forward stops this far from their skin
 const PEACE = { wait: 3, near: 8 };                                  // seconds with nobody to strike before the weapon goes back where it sleeps, metres at which somebody brings it out again
 // One quick step, left, right or away, never a roll. Nobody near: there is nothing to step away from.
-export const DODGE = { dur: 0.32, dist: 2.05, safe0: 0.0, safe1: 0.2, rest: 0.2, near: 10 };
+export const DODGE = { ...STEP, safe0: 0.0, safe1: 0.2, rest: 0.2, near: 10 };
 export const PARRY = { window: 0.2, open: 0.25, turn: 1.75, front: 1.2, reply: 1.25 };   // the blade is up this long; turns this far towards who strikes; stops what comes from this far off his front
 const KEEP = { load: 0.45, dodge: 0.42, parry: 0.22 }, LINES = 3;            // how long a command waits for its turn: no line is ever lost
 const CHARGE = 0.25;                                                 // held this long after the weapon is up: fully loaded
@@ -315,11 +316,8 @@ export class Player {
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null;
     this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.spend(BREATH.dodge * (this.ctx.growth?.aside ?? 1));
     this.perfect = false; this.seen = null; this.around = f; this.dodgeYaw = f ? yawOf(f.x - this.x, f.z - this.z) : this.yaw;
-    const off = wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw), far = Math.abs(off);
-    this.dodgeWay = far > 2.36 ? 'back' : far < 0.6 ? 'in' : off > 0 ? 'left' : 'right';                    // his own left and right
-    this.setPhase('dodge');
-    const has = this.body.anim.clips, clip = { left: 'step_l', right: 'step_r', back: 'dodge', in: 'step_in' }[this.dodgeWay];
-    if (has?.has?.(clip)) this.body.anim.play(clip, { dur: DODGE.dur + 0.1, blend: 0.05 }); else this.body.anim.stop?.();      // without a clip of its own, the legs follow the ground
+    this.dodgeWay = wayOf(wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw));
+    this.setPhase('dodge'); takeStep(this.body.anim, this.dodgeWay);
     this.ctx.relics?.onDodge();
     this.ctx.bus.emit('dodge', { hero: this, perfect: false, attacker: null });
   }
@@ -435,8 +433,8 @@ export class Player {
     }
     let vx = this.vx, vz = this.vz;
     if (p === 'dodge') {
-      const k = clamp(this.dodgeT / DODGE.dur), v = DODGE.dist / DODGE.dur * 1.6 * Math.pow(1 - k, 0.6), f = this.around;   // integrates to exactly DODGE.dist
-      if (f && f.alive && (this.dodgeWay === 'left' || this.dodgeWay === 'right')) {                     // round them: what brings him closer or further fades away
+      const v = pace(this.dodgeT), f = this.around;
+      if (f && f.alive && (this.dodgeWay === 'step_l' || this.dodgeWay === 'step_r')) {                     // round them: what brings him closer or further fades away
         const rx = f.x - this.x, rz = f.z - this.z, r = Math.hypot(rx, rz) || 1, c = (this.dx * rx + this.dz * rz) / r, e = c * Math.min(1, 9 * dt); this.dx -= rx / r * e; this.dz -= rz / r * e; const l = Math.hypot(this.dx, this.dz) || 1; this.dx /= l; this.dz /= l;
       }
       vx = this.dx * v; vz = this.dz * v;
@@ -459,8 +457,8 @@ export class Player {
     this.x = m.x; this.z = m.z;
     this.speed = Math.hypot(vx, vz); this.moving = this.speed > 0.3;
     this.still = this.speed < 0.15 && p === 'free' ? this.still + dt : 0;
-    if (p === 'free' || p === 'dodge' || this.loading) this.body.anim.loco(this.speed, this.speed > 0.05 ? yawOf(vx, vz) : this.yaw);
-    else this.body.anim.loco(0, this.yaw);
+    if (p === 'free' || this.loading || (p === 'dodge' && !this.body.anim.act)) this.body.anim.loco(this.speed, this.speed > 0.05 ? yawOf(vx, vz) : this.yaw);
+    else this.body.anim.loco(0, this.yaw);                                                                // a quick step has its own legs: no walk waits under it
   }
 
   // How far the blow may still carry him before he walks into somebody.
