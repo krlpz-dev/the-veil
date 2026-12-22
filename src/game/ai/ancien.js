@@ -16,7 +16,7 @@ export class Ancien extends Brain {
   stance(anim, on) { anim.style({ walk: on ? 'advance' : 'walk', idle: on ? 'guard' : 'idle' }); }
   dormant(dt) { const e = this.e; e.stop(); e.rest(); if (e.suspicion > 0.45) e.watch(); if (e.suspect(dt)) e.notice(); }
 
-  on_duel() { this.patience = this.rng.range(0.15, 0.8) * (1.25 - 0.5 * this.nerve); if (this.rng.chance(0.4)) this.side = -this.side; }
+  on_duel() { this.patience = this.rng.range(0.15, 0.8) * (1.25 - 0.5 * this.nerve) * this.haste; if (this.rng.chance(0.4)) this.side = -this.side; }
   duel(dt) {
     const e = this.e, h = this.ctx.hero, R = this.habit.range;
     e.guard = e.armed && e.hasHead && e.d < 6;

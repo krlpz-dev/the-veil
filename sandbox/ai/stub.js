@@ -106,7 +106,7 @@ export function stubApplyHit(attacker, target, c, move, weapon, mods = null) {
   }
   const limb = c.seg >= 2 && c.seg <= 10, n = target.wounds.seg[c.seg] || 0;
   let sever = limb && dmg > 0 && (truth || move.hold || n >= 1) && !(target.missing & (1 << c.seg)) && target.type !== 'abomination' && target.type !== 'noble' ? c.seg : -1;
-  target.hp -= dmg; target.wounds.total++; target.wounds.seg[c.seg] = n + 1; (target.wounds.by ||= {})[weapon?.mesh] = (target.wounds.by[weapon?.mesh] || 0) + 1;
+  target.hp = Math.max(target.least || 0, target.hp - dmg); target.wounds.total++; target.wounds.seg[c.seg] = n + 1; (target.wounds.by ||= {})[weapon?.mesh] = (target.wounds.by[weapon?.mesh] || 0) + 1;
   if (sever >= 0 && target.hp > 0 && target.holds?.({ sever })) sever = -1;
   if (sever >= 0) { target.body.sever(sever); bus.emit('sever', { target, seg: sever, point: c.point, dir: c.vel }); }
   const r = { ...none, dmg, crit: !!truth, truth, sever, kill: target.hp <= 0 || sever === 2, stop: move.stop ?? 0.06, kind: 'flesh' };

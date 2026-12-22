@@ -142,7 +142,7 @@ test('the distance is his business: the tip kills, the middle does not', () => {
 
 test('light: a wound takes, a kill gives back when the souls arrive', () => {
   const g = empty(), h = g.ctx.hero; wound(g, 0.4); assert.ok(h.light < 0.7); const low = h.light; run(g, 0.8);
-  const e = dummy(g, 1.6, { hp: 0.1 }); run(g, 0.1); strike(g, 1); assert.equal(e.alive, false); run(g, 3); assert.ok(h.light > low + 0.03, `${low} -> ${h.light}`); g.dispose();
+  const e = dummy(g, 1.6, { hp: 0.1 }); run(g, 0.1); strike(g, 1); assert.equal(e.alive, false); run(g, 3); assert.ok(h.light > low + 0.02, `${low} -> ${h.light}`); g.dispose();
 });
 
 test('what lies on the ground can still be cut', () => {

@@ -34,7 +34,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
   if (weapon?.mesh && (!strike || w.strike !== strike)) { w.by ||= {}; w.before = w.by[weapon.mesh] || 0; w.by[weapon.mesh] = w.before + 1; w.strike = strike; } // one blow is one wound, however much it opens
   if (body.gore && contact.seg >= 0) body.gore[contact.seg] = clamp(body.gore[contact.seg] + 0.25 + r.dmg * 0.35 + r.bite * 0.5);
   if (hero) { target.light = Math.max(0, target.light - r.bite); strike?.forget(target); }
-  else target.hp -= r.dmg;
+  else target.hp = Math.max(target.least || 0, target.hp - r.dmg);
 
   // ---- the body answers
   attacker.body?.anim?.bite?.(r.stop * (r.sever >= 0 ? 0.55 : r.through ? 0.8 : 1.35), r.sever >= 0 ? 0.6 : r.through ? 0.78 : 0.92);
@@ -63,7 +63,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
 export function context(attacker, target, contact, move, weapon, mods, strike) {
   const dx = attacker.x - target.x, dz = attacker.z - target.z, d = Math.hypot(dx, dz) || 1;
   return {
-    move, weapon, mods, hero: target.team === 'hero', hp: target.hp ?? 1, light: target.light, energy: strike ? strike.energy : 1, power: strike?.power || move.power || 0, parry: false,
+    move, weapon, mods, hero: target.team === 'hero', hp: target.hp ?? 1, least: target.least || 0, light: target.light, energy: strike ? strike.energy : 1, power: strike?.power || move.power || 0, parry: false,
     back: Math.abs(wrapPi(yawOf(dx, dz) - target.yaw)), closing: ((target.vx || 0) * dx + (target.vz || 0) * dz) / d + (target.blow && target.phase !== 'recover' ? COMES : 0), reply: (attacker.reply || 0) > 0 || target.phase === 'recover',
     open: target.opened > 0, again: weapon?.mesh ? (strike && target.wounds?.strike === strike ? target.wounds.before : target.wounds?.by?.[weapon.mesh]) || 0 : 0, seg: target.wounds?.seg?.[contact.seg] || 0, flesh: target.body?.asset?.flesh || 'red', missing: target.body?.missing || 0,
   };

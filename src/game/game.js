@@ -15,7 +15,7 @@ import { Run } from './run.js';
 //   sim    what is left of it after hit-stops, slow motion and pauses; cut into equal steps of at most 1/120 s,
 //          so slow motion is as smooth as the rest and a hit-stop is a true stop
 const STEP = 1 / 120;
-const GAIN = { kill: 0.04, truth: 0.08, open: 0.15 };                           // light taken from the dead, a true blow gives twice, one who was thrown open by a parry gives the most; a fire gives 0.4
+const GAIN = { kill: 0.03, truth: 0.05, open: 0.09 }, LESS = 0.75;             // light taken from the dead, a true blow gives more, one who was thrown open by a parry gives the most; a fire gives 0.4. LESS: what is left of it on each deeper night
 const QUIET = 0.1;                                                              // seconds without a word from a foot before its next step is heard
 const VIEW = { half: 3.4, up: 9, down: 9 };                                     // metres of the place kept round the camera's target
 
@@ -168,7 +168,7 @@ export class Game {
     if (!hero.alive) return;
     const mine = e.attacker === hero || e.attacker?.echoOf === hero || e.result?.burn;
     if (!mine) { if (e.target.type === 'noble') this.run.over(e.target); return; }                                // whoever did it, the king is dead
-    const open = e.target.opened > 0, gain = (open ? GAIN.open : e.result?.truth ? GAIN.truth : GAIN.kill) * relics.onKill(e.target, e.result);
+    const open = e.target.opened > 0, gain = (open ? GAIN.open : e.result?.truth ? GAIN.truth : GAIN.kill) * LESS ** this.ctx.meta.depth * relics.onKill(e.target, e.result);
     this.juice.souls(e.target, gain, open ? 9 : e.result?.truth ? 6 : 3);
     this.run.killed(e);
   }
@@ -176,7 +176,7 @@ export class Game {
   // Fire on a corpse: no blade, no stop, only less and less of it.
   scorch(e, dmg) {
     if (!e.alive) return;
-    e.hp -= dmg; e.lastBy = this.ctx.hero;
+    e.hp = Math.max(e.least || 0, e.hp - dmg); e.lastBy = this.ctx.hero;
     if (e.hp > 0 || e.perish) return;                                         // a real corpse notices by itself that it is over
     e.hp = 0; e.alive = false; e.phase = 'down';
     e.body.die({ x: 0, y: 0, z: 0 }, 0.2, { x: e.x, y: 1, z: e.z });

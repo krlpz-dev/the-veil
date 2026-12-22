@@ -20,7 +20,7 @@ export function garrison(d) {
 
 export function defaultBudget(node) {
   const { step = 1, depth = 0, kind, biome } = node;
-  const base = kind === 'solitude' ? (node.alone ? (node.first ? 2.2 : 3) : node.guard ? 6.4 : step <= 1 ? 2 : step >= 7 ? 8 : step >= 4 ? 3 : 2.2) : kind === 'meute' ? (step <= 2 ? 3.8 : step <= 5 ? 6 : 7) : kind === 'embuscade' ? (step <= 2 ? 3.8 : step <= 5 ? 6.8 : 7.6) : 0;
+  const base = kind === 'solitude' ? (node.alone ? (node.first ? 2.2 : 3) : node.guard ? 6.4 : step <= 1 ? 2 : step >= 7 ? 8 : step >= 4 ? 4.2 : 2.2) : kind === 'meute' ? (step <= 2 ? 3.8 : step <= 5 ? 6 : 7) : kind === 'embuscade' ? (step <= 2 ? 3.8 : step <= 5 ? 6.8 : 7.6) : 0;
   return base * (1 + 0.22 * depth) * (biome === 'cour' && kind !== 'solitude' ? 1.1 : 1);
 }
 

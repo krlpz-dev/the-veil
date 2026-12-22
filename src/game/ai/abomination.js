@@ -18,6 +18,15 @@ export class Abomination extends Brain {
     const e = this.e; this.roared = true;
     e.gesture('roar', 1.25, { at: 0.33, fn: () => { e.director.scream(e, 12); if (e.d < 4) e.repel(16 * (1.15 - e.d / 5)); }, then: 'hunt', face: 0.5, armour: true });
   }
+  // Touched while it is still wondering: the breath comes out at once. Afterwards two blows go in, and the arm comes round for the third,
+  // wherever you stand. Unless steel or a wall has just taken its balance: that is yours.
+  hurt(r) {
+    const e = this.e, n = e.tally(r);
+    if (!this.roared) { if (this.state === 'turn') { e.wrest(); this.go('roar'); } return; }
+    if (n < 3 || e.opened > 0 || e.hold > 0.6 || e.act || (e.blow && e.blow.stage !== 'recover') || !(e.hasR || e.hasL)) return;
+    e.wrest(); e.taken.n = 0; this.again = 0; this.other = e.hasR && e.hasL ? e.off < 0 : !e.hasR; this.state = 'hunt';
+    if (e.attack('sweep', { spin: 2, k: 0.95, lead: 0.4, mirror: this.other })) { this.last = 'sweep'; e.steady = 1; }
+  }
   // Heard, seen, or felt.
   get knows() { const e = this.e; return e.d < 2.6 || e.d < e.director.noise * e.def.ears || (e.los && Math.abs(e.off) < e.def.fov && e.d < 6.5); }
   hunt(dt) {

@@ -109,6 +109,32 @@ test('the last mood of the noble: the court goes dark, comes back while he strik
   e.perish(0, 1, 1, 'spent'); go(5); assert.equal(lights.dark, 0); s.ctx.stage = stage; s.dispose();
 });
 
+test('the king has three moods, and no blow goes through one of them', () => {
+  const s = alone('noble', { kind: 'boss', x: 0, z: 4.2, spawn: { trigger: 'sight', weapon: 'or' } }), e = s.ctx.enemies[0], moods = [], off = bus.on('mood', (m) => moods.push(m.mood)); s.hero.light = 1e6;
+  const huge = { move: { dmg: 60 } }, until = (f, max = 8) => { let t = 0; run(s, max, () => { if (!f()) t += DT; }); return t; };
+  assert.ok(until(() => e.brain.state === 'duel') < 7); e.cancel(); e.phase = 'free'; e.guard = false;
+  let r = strikeAt(s, e, huge); assert.equal(r.kill, false); assert.ok(e.alive); assert.ok(Math.abs(e.hp / e.maxHp - 0.68) < 0.01, 'what is left ' + e.hp); assert.deepEqual(moods, [2]);
+  assert.equal(strikeAt(s, e, huge).kind, 'clash', 'while it changes, a blade finds nothing'); run(s, 1.8); assert.equal(e.ward, false);
+  e.cancel(); e.phase = 'free'; e.guard = false; strikeAt(s, e, huge); assert.ok(e.alive); assert.ok(Math.abs(e.hp / e.maxHp - 0.34) < 0.01); assert.deepEqual(moods, [2, 3]); run(s, 1.8);
+  e.cancel(); e.phase = 'free'; e.guard = false; r = strikeAt(s, e, huge); assert.equal(r.kill, true, 'the last one lets go'); assert.equal(e.alive, false); off(); s.dispose();
+});
+
+test('the strong ones let two blows in, then answer', () => {
+  const s = alone('noble', { kind: 'boss', x: 0, z: 4.2, spawn: { trigger: 'sight', weapon: 'or' } }), k = s.ctx.enemies[0], small = { move: { dmg: 0.05 } }; s.hero.light = 1e6; let t = 0; while (k.brain.state !== 'duel' && t++ < 900) s.step(DT);
+  k.brain.mood = 3; k.hp = k.maxHp * 0.2; k.thrown(s.hero, {}); run(s, 0.05); strikeAt(s, k, small); assert.equal(k.phase, 'stagger'); run(s, 0.2); strikeAt(s, k, small); assert.ok(k.act?.armour, 'the flat of its blade'); const h = s.hero, d = () => Math.hypot(h.x - k.x, h.z - k.z), was = d(); run(s, 0.4); assert.ok(d() > was + 0.6, `sent away: ${was.toFixed(2)} to ${d().toFixed(2)}`); s.dispose();
+  const y = alone('abomination', { spawn: { trigger: 'sight', yaw: Math.PI }, z: 6 }), a = y.ctx.enemies[0]; y.hero.light = 1e6; a.notice(); assert.equal(a.brain.state, 'turn'); strikeAt(y, a, small); assert.equal(a.brain.state, 'roar', 'touched before it had understood'); y.step(DT); assert.ok(a.act?.armour);
+  t = 0; while (a.brain.state !== 'hunt' && t++ < 400) y.step(DT); a.cancel(); a.phase = 'free'; a.brain.step = () => {}; a.noticedAt = -9; run(y, 1.6); strikeAt(y, a, small); run(y, 0.3); strikeAt(y, a, small); assert.equal(a.blow, null); run(y, 0.3); strikeAt(y, a, small); assert.equal(a.blow?.name, 'sweep', 'the arm comes round'); y.dispose();
+});
+
+test('the deeper the night, the less they wait; two blows never land together', () => {
+  const press = (depth, step) => {
+    let blows = 0, near = 9; const off = bus.on('phase', (p) => { if (p.phase === 'wind' && p.who.team === 'dead') blows++; });
+    for (let i = 0; i < 8; i++) { const s = new Sim({ seed: 300 + i, level: null, depth }); s.enter(generateZone({ biome: 'ruines', kind: 'meute', seed: 40 + i, step, budget: 7 })); const m = s.ctx.enemies[0]; s.hero.place(m.x, m.z + 2, Math.PI); s.hero.light = 1e6; const D = s.director; run(s, 14, () => { for (const a of D.holders) for (const b of D.holders) if (a !== b) near = Math.min(near, Math.abs(a.hitAt - b.hitAt)); }); s.dispose(); }
+    off(); assert.ok(near > 0.29, 'two blows ' + near + ' s apart'); return blows;
+  };
+  const calm = press(0, 2), deep = press(3, 2); assert.ok(calm > 40, 'blows ' + calm); assert.ok(deep > calm * 1.15, `${calm} blows, then ${deep}`);
+});
+
 test('nobody strikes from behind a crown or a high wall: it comes out first', () => {
   for (const type of ['frais', 'frais_f', 'ancien']) for (const side of [-1, 1]) {
     const s = new Sim({ seed: 21 + side, level: null }), b = yard('solitude', [{ type, x: 0.4 * side, z: -0.6, yaw: 0, group: 0, trigger: 'hunt' }], { solids: side > 0 ? [] : [{ type: 'seg', x1: -4, z1: 0.6, x2: 0.4, z2: 0.6, r: 0.3, h: 2.6 }] });

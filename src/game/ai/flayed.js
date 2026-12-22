@@ -3,6 +3,7 @@ import { Brain } from './brain.js';
 
 // People who scratched themselves to the bone. Silence, then sudden speed, then a dead stop much too close to you.
 const READY = { turn: 1, stare: 1, hunt: 1, halt: 1, wait: 1, draw: 1, stalk: 1 };      // when you can still be answered
+const IDLE = { halt: 1, wait: 1, draw: 1, savour: 1, flee: 1 };                          // when it is only making up its mind
 const PACES = [1.15, 1.05, 1, 0.85, 0.3], CLUMSY = [1, 0.9, 0.75, 0.45, 0.15];
 
 export class Flayed extends Brain {
@@ -13,6 +14,7 @@ export class Flayed extends Brain {
     this.stopAt = e.rng.range(2.25, 2.8);
     this.itch = e.rng.range(3, 8); this.idle = 0; this.seen = ''; this.met = false;
   }
+  go(state, until = 0) { return super.go(state, IDLE[state] ? until * this.haste : until); }
   step(dt) {
     if (this.e.aware && READY[this.state] && this.comes(dt)) return;
     super.step(dt);
@@ -209,7 +211,7 @@ export class FraisF extends Flayed {
     const e = this.e; this.called = true;
     e.gesture('scream', 1.25, { at: 0.62, fn: () => e.director.scream(e, 15), then: 'stalk', face: 0.5 });
   }
-  on_stalk() { this.patience = this.rng.range(1.4, 3.4) + (!this.met && this.e.director.early ? 0.8 : 0); this.met = true; this.ring = this.rng.range(3.1, 4.2); this.side = this.pickSide(); this.beat = 0; }
+  on_stalk() { this.patience = this.rng.range(1.4, 3.4) * this.haste + (!this.met && this.e.director.early ? 0.8 : 0); this.met = true; this.ring = this.rng.range(3.1, 4.2); this.side = this.pickSide(); this.beat = 0; }
   // The shorter way to your back.
   pickSide() { const h = this.ctx.hero, a = this.e.yawTo + Math.PI - h.yaw; return Math.sin(a) > 0 ? 1 : -1; }
   stalk(dt) {

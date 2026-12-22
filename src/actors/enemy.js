@@ -36,7 +36,7 @@ export class Enemy {
     this.maxHp = this.hp = spawn.hp ?? (this.weak ? Math.min(0.5, def.hp * 0.55) : def.hp);
     this.poise = def.poise; this.poiseLeft = def.poise; this.steady = 0;
     this.alive = true; this.phase = 'free'; this.iframe = false; this.guard = false; this.ward = false;
-    this.wounds = { total: 0, seg: {} };
+    this.wounds = { total: 0, seg: {} }; this.taken = { n: 0, at: -9, by: null };
     this.weapon = spawn.weapon ?? (def.weapons ? this.rng.pick(def.weapons) : null);
     this.blows = { ...LEFT, ...def.blows };
     this.blow = null; this.act = null; this.hold = 0; this.fright = 0; this.nailed = 0; this.doom = 0; this.frozen = false;
@@ -375,6 +375,16 @@ export class Enemy {
     this.brain.parried?.(by);
     return true;
   }
+  // What no wound can take from it for now.
+  get least() { return this.brain.least || 0; }
+  // A blow that opens three bones is one blow. Counts them, and forgets when they stop coming.
+  tally(r, within = 1.5) {
+    const s = this.wounds.strike, t = this.now, c = this.taken;
+    if (t - c.at > within) c.n = 0; c.at = t;
+    if (s && s === c.by) return 0; c.by = s; c.n += r.heavy ? 2 : 1; return c.n;
+  }
+  // It tears itself away from what held it: the pain, the blow it was giving.
+  wrest() { this.cancel(); this.hold = this.opened = this.twist = this.fright = 0; this.setPhase('free'); }
   // Asked before something comes off (never for the last blow): true when it holds.
   holds(r) { return !!this.brain.holds?.(r); }
   // Throws the hero back, without a wound. v / 9 = metres.

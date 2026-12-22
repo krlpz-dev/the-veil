@@ -1,5 +1,5 @@
 // Whole lives in node, real rules and real bodies, no picture: where one dies, of what, how long a fight lasts.
-//   node sandbox/lives.mjs [beginner|decent|expert] [lives=40] [seed=1]      SEC=40 stops after 40 seconds, GOD=1 nobody dies: how long a whole run is, CHARS2=<dir> second place to look for bodies
+//   node sandbox/lives.mjs [beginner|decent|expert] [lives=40] [seed=1]      SEC=40 stops after 40 seconds, GOD=1 nobody dies: how long a whole run is, DEPTH=2 how many times the end was reached before, CHARS2=<dir> second place to look for bodies
 import { fileURLToPath } from 'node:url';
 import { makeGame, play, Bot } from '../tests/harness.js';
 import { bus } from '../src/core/bus.js';
@@ -25,7 +25,7 @@ bus.on('death', (e) => { inc(S.step, e.step); inc(S.blow, `${last?.type}:${last?
 bus.on('notch', (e) => { inc(S.notch, e.path); S.life = (S.life || 0) + 1; }); bus.on('scar', () => S.scars++); bus.on('things', () => { S.weight = Math.max(S.weight, g?.ctx.things?.weight || 0); });
 
 g = makeGame({ dirs }); for (const k of HINT_KEYS) g.ctx.meta.hints[k] = true;       // not the first evening
-g.ctx.meta.runs = 1; g.god = !!process.env.GOD; g.run.prepare({ seed: +seed }); g.run.open();
+g.ctx.meta.runs = 1; g.ctx.meta.depth = +(process.env.DEPTH || 0); g.god = !!process.env.GOD; g.run.prepare({ seed: +seed }); g.run.open();
 const bot = new Bot(g, skill, +seed + 3), t0 = performance.now(), over = () => g.ctx.meta.deaths + g.ctx.meta.victories; let n = 0;
 while (n < +lives && performance.now() - t0 < budget) {
   const was = over(), wins = g.ctx.meta.victories, at = g.time; let step = 0, since = at;
@@ -38,7 +38,7 @@ while (n < +lives && performance.now() - t0 < budget) {
     break;
   }
   if (g.ctx.meta.victories > wins) S.wins++;
-  S.dur.push(g.time - at); S.learnt.push(S.life || 0); S.life = 0; n++; g.ctx.meta = { ...g.ctx.meta, depth: 0 };
+  S.dur.push(g.time - at); S.learnt.push(S.life || 0); S.life = 0; n++; g.ctx.meta = { ...g.ctx.meta, depth: +(process.env.DEPTH || 0) };
 }
 S.dur.sort((a, b) => a - b);
 const pc = (a, b) => Math.round((100 * a) / Math.max(b, 1)) + '%';

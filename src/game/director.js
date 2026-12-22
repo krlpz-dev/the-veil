@@ -8,8 +8,9 @@ import { Strike } from '../combat/strike.js';
 import { applyHit } from '../combat/apply.js';
 
 // Holds every corpse of a place: who sleeps, who hunts, who has the right to strike now, who is still to come.
-// Fair rules live here: nobody strikes from outside the picture, two at most, never two blows landing together,
+// Fair rules live here: nobody strikes from outside the picture, two at a time, never two blows landing together,
 // no blow lands within 0.75 s of being noticed, a breath after each wound.
+// They get hungrier near the end of the way, and hungrier still each time he has looked into the pupil: they wait less, a third pair of hands comes in, then a fourth.
 const MAX_ALIVE = 12, HANDS = 2, SURPRISE = 0.75;
 const VIEW = { w: 4.05, up: 12.5, down: 11 };            // metres round the camera that a phone shows
 // What the big crowns hide behind them: centre (sideways, then metres behind the foot) and half sizes of the patch of ground.
@@ -23,10 +24,10 @@ export class Director {
     this.time = 0; this.frozen = false; this.tempo = 1; this.stealth = 1; this.threat = 0; this.mercy = 0; this.lastStart = -9;
     this.noise = 0; this.sound = { x: 0, z: 0, t: -9 };
     this.holders = []; this.later = []; this.arrivals = []; this.rouses = []; this.targets = [];
-    this.cleared = true; this.grip = null; this.dt = 1 / 120; this.count = 0; this.kills = 0; this.released = -9; this.presence = 4; this.shadow = 0; this.look = 0; this.crowd = 0; this.behind = 0; this.dim = 0; this.early = false; this.crowns = []; this.tall = []; this.shown = [];
+    this.cleared = true; this.grip = null; this.dt = 1 / 120; this.count = 0; this.kills = 0; this.released = -9; this.presence = 4; this.shadow = 0; this.look = 0; this.crowd = 0; this.behind = 0; this.dim = 0; this.early = false; this.hunger = 0; this.crowns = []; this.tall = []; this.shown = [];
     const on = (n, f) => ctx.bus.on(n, f);
     this.off = [
-      on('hurt', () => { this.mercy = this.time + 0.8; }),
+      on('hurt', () => { this.mercy = this.time + 0.8 - 0.2 * Math.min(this.hunger, 1.5); }),
       on('kill', (k) => this.onKill(k)),
       on('hit', (h) => { if (h.attacker === ctx.hero) this.heard(7); }),
       on('clash', () => this.heard(9)),
@@ -43,6 +44,7 @@ export class Director {
     this.build = build; this.kit = { ...collide, Strike, applyHit, ...(c.kit || {}) };
     this.time = 0; this.mercy = 0; this.lastStart = -9; this.noise = 0; this.count = 0; this.kills = 0; this.released = -9; this.presence = 3; this.threat = 0;
     this.tempo = clamp(1.12 - 0.02 * step - 0.05 * depth, 0.85, 1.15); this.early = step <= 1 && depth === 0;      // the first place teaches
+    this.hunger = (build.kind === 'boss' ? 0 : clamp((step - 4) / 4)) + 0.5 * depth;
     this.frozen = false; this.wide = null; this.dim = 0; if (c.stage) c.stage.shown = this.shown;
     this.crowns = (build.props || []).filter((p) => CROWNS[p.id]).map((p) => { const [u, b, rx, rz] = CROWNS[p.id], s = p.s || 1; return { x: p.x + u * s * (p.flip ? -1 : 1), z: p.z - b * s, rx: rx * s, rz: rz * s, fx: p.x, fz: p.z }; });
     this.tall = (build.solids || []).filter((q) => q.type === 'seg' && q.h > 1.3 && Math.abs(q.x2 - q.x1) > 0.05);
@@ -164,7 +166,7 @@ export class Director {
     if (this.crowd > 2 && e.front && this.behind > 0 && e.rng.chance(0.6)) return false;      // those behind you go first
     const at = t + wind, cost = e.def.cost || 1; let n = 0;
     for (const o of this.holders) { if (o === e) continue; n += o.token; if (Math.abs(o.hitAt - at) < 0.3) return false; }
-    if (n + cost > HANDS || t - this.lastStart < (e.weak ? 0.28 : 0.18)) return false;
+    if (n + cost > HANDS + Math.min(2, Math.round(this.hunger)) || t - this.lastStart < (e.weak ? 0.28 : 0.18)) return false;
     e.token = cost; e.hitAt = at; this.lastStart = t;
     if (!this.holders.includes(e)) this.holders.push(e);
     this.reveal();

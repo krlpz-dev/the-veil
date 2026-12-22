@@ -105,6 +105,8 @@ export class Brain {
     this.ask = this.rng.range(0.1, 0.25);
     return this.e.attack(name, o);
   }
+  // What is left of the time it takes to make up its mind, when it is hungry.
+  get haste() { return 1 - 0.3 * Math.min(1.6, this.e.director.hunger || 0); }
   // How far it can strike from the ground: with its blade, with its good hand, with the other one.
   get grab() { const e = this.e; return e.armed ? 1.7 : e.hasR ? 1.15 : 0.75; }
   // You are running at it: no time for a long look.

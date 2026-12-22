@@ -4,7 +4,7 @@ import { clamp } from '../core/mathx.js';
 // What one contact does. Pure: numbers in, numbers out.
 //
 // contact: { seg, t (0 guard .. 1 tip), speed (m/s of the edge against the skin), along (0..1 along the limb), edge: 'blade'|'haft'|'fist'|'body'|'ground', weapon: true when it met a weapon }
-// ctx: { move, weapon (or null), mods, hero (the target is the player), hp, light, back (angle between the facing of the target and the attacker, rad),
+// ctx: { move, weapon (or null), mods, hero (the target is the player), hp, least (what no blow can take now), light, back (angle between the facing of the target and the attacker, rad),
 //        closing (m/s towards the attacker), again (wounds already received from this weapon), reply, seg (wounds on this segment), energy (what is left in the blade, 1 = whole),
 //        parry, open (thrown back by a parry), flesh: 'red'|'black', missing, power (loaded heavy) }
 
@@ -38,7 +38,7 @@ export function resolve(contact, ctx) {
   const kind = ctx.flesh === 'black' ? 'bone' : 'flesh', heavy = (move.sever ?? 1) >= 1.5, blunt = contact.edge === 'haft';
   // Corpse against corpse, or bare hands: a plain number.
   if (!weapon) {
-    const dmg = (move.dmg ?? 0.4) * (contact.falloff ?? 1) * energy * (mods.dmg ?? 1), kill = ctx.hp - dmg <= 0, big = dmg >= 1.1;
+    const dmg = (move.dmg ?? 0.4) * (contact.falloff ?? 1) * energy * (mods.dmg ?? 1), kill = ctx.hp - dmg <= 0 && !ctx.least, big = dmg >= 1.1;
     const sever = big && isLimb(seg) && dmg > 0 ? seg : big && kill && seg === SEG.head ? seg : -1;
     return { ...NOTHING, dmg, kill, sever, stop: dmg > 0 ? 0.05 : 0, kind, through: sever >= 0, cost: 0.6, heavy: big, power: Math.min(0.8 + dmg * 0.6, 2.4) };
   }
@@ -50,7 +50,7 @@ export function resolve(contact, ctx) {
   if (blunt) dmg *= 0.38;
   if (ctx.power) dmg *= ctx.power;
   if (ctx.open) dmg *= OPEN;
-  const kill = ctx.hp - dmg <= 0;
+  const kill = ctx.hp - dmg <= 0 && !ctx.least;
 
   // What comes off. A blade near the elbow or the knee takes the next bone instead.
   let sever = -1; const edge = energy * (move.sever ?? 1) * (weapon.weight ?? 1);

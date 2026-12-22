@@ -22,7 +22,7 @@ export class Juice {
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
       on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
-      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath), on('notch', this.notch),
+      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath), on('notch', this.notch), on('mood', this.mood),
     ];
   }
   dispose() { for (const f of this.off) f(); }
@@ -178,6 +178,15 @@ export class Juice {
     audio.duck(0.6, 0.45);
     this.play('swing_heavy', { gain: 0.75, rate: 0.6, delay: -0.08 }); this.play('light_in', { gain: 0.5, rate: 1.32 });
     this.buzz(15);
+  }
+
+  // Something has changed under the veil of the last one. The ground says it first, then a voice that is not his.
+  mood({ who, mood }) {
+    const { stage, feel, audio } = this.ctx, o = this.at(who.x, who.z), last = mood > 2;
+    feel.stop(0.08); feel.slow(0.35, 0.5); audio.duck(0.75, 0.9);
+    stage.fx.wave(V.set(who.x, 0.02, who.z), last ? 4.2 : 3, 0.6); stage.cam.shake(0.16, 0.5);
+    this.play('void_open', { ...o, gain: 0.85, rate: last ? 0.72 : 0.95 }); this.play('whisper', { gain: 0.7, rate: 0.8, delay: 0.25 });
+    this.buzz([40, 50, 40]);
   }
 
   // A hand closes on the ankle.

@@ -4,9 +4,10 @@ import { Brain } from './brain.js';
 // It kneels where the eye looks. It does not hurry. Under the veil, nobody.
 // Mood 1: one perfect blow, sometimes its return. 2: two or three, and it comes from far. 3: the light goes low, the blade goes very high, and now it runs.
 const REST = [[0.3, 0.85], [0.1, 0.35], [0.1, 0.35]];
+const TURNS = [0.68, 0.34, 0], DUE = [3, 2, 2];           // what is left of it when a mood ends, and how many blows it lets you have each time its chest is open
 
 export class Noble extends Brain {
-  constructor(e) { super(e); this.home = 'duel'; this.mood = 1; this.patience = 1; this.left = 0; this.seen = ''; this.lungeIn = 1.2; this.close = 0; this.cuts = 0; this.opened = 0; }
+  constructor(e) { super(e); this.home = 'duel'; this.mood = 1; this.patience = 1; this.left = 0; this.seen = ''; this.lungeIn = 1.2; this.close = 0; }
   stance(anim, on) { anim.style({ idle: on ? 'guard' : 'idle', walk: on ? 'advance' : 'walk' }); }
   dormant() {
     const e = this.e;
@@ -21,8 +22,10 @@ export class Noble extends Brain {
     if (this.t > 1 && Math.abs(e.off) < 0.4) { e.ward = false; this.go('duel'); this.patience = 0.25; }
   }
 
-  get wanted() { const k = this.e.hp / this.e.maxHp; return k > 0.68 ? 1 : k > 0.34 ? 2 : 3; }
-  on_duel() { const r = this.rng, p = REST[this.mood - 1]; this.patience = r.range(p[0], p[1]); if (r.chance(0.35)) this.side = -this.side; }
+  get wanted() { const k = this.e.hp / this.e.maxHp - 1e-4; return k > TURNS[0] ? 1 : k > TURNS[1] ? 2 : 3; }
+  // No blow goes through two moods. What was too much for this one is lost.
+  get least() { return this.e.maxHp * TURNS[this.mood - 1]; }
+  on_duel() { const r = this.rng, p = REST[this.mood - 1]; this.patience = r.range(p[0], p[1]) * this.haste; if (r.chance(0.35)) this.side = -this.side; }
   duel(dt) {
     const e = this.e, h = this.ctx.hero, B = e.blows, R = 2.7;
     if (this.wanted !== this.mood) { this.go('change'); return; }
@@ -73,25 +76,30 @@ export class Noble extends Brain {
     }
     this.left = 0; this.go('duel');
   }
-  // Two cuts while its blade comes back, never three. The third one meets the answer.
+  // Its chest is open: you have two cuts, three as long as it does not take you seriously. The next one meets the answer.
   hurt(r) {
-    const e = this.e, b = e.blow; if (!b || b.stage !== 'recover' || e.ward) return;
-    if (this.opened !== b.serial) { this.opened = b.serial; this.cuts = 0; }
-    this.cuts += r.heavy ? 2 : 1;
-    if (this.cuts < 2 || b.after < 0.25 || !this.rng.chance(this.mood === 1 ? 0.7 : 1)) return;
-    const next = b.name === 'slash1' ? 'slash2' : 'slash1'; e.cancel(); e.setPhase('free'); this.left = 0;
-    if (!e.attack(next, { lead: 0.5, k: next === 'slash2' ? 1 : 0.8 })) this.go('duel');
+    const e = this.e; if (e.ward) return;
+    if (this.wanted !== this.mood) { e.wrest(); this.go('change'); return; }
+    const n = e.tally(r), b = e.blow; if (n < 2) return;
+    if (b && b.stage === 'recover') {
+      if (b.after < 0.25 || !this.rng.chance(this.mood === 1 ? 0.7 : 1)) return;
+      const next = b.name === 'slash1' ? 'slash2' : 'slash1'; e.wrest(); this.left = 0; e.taken.n = 0;
+      if (!e.attack(next, { lead: 0.5, k: next === 'slash2' ? 1 : 0.8 })) this.go('duel');
+    } else if (n >= DUE[this.mood - 1] && (e.phase === 'stagger' || (!b && !e.act))) { e.wrest(); e.taken.n = 0; this.thrust_(); }
   }
   // Your blade slides on its own: the answer is already on its way.
   parried() { this.patience = Math.min(this.patience, this.rng.chance(this.mood === 1 ? 0.55 : 0.75) ? 0.05 : 0.5); }
-  resume() { this.go(this.e.ward ? 'stand' : 'duel'); this.patience = Math.min(this.patience, this.rng.range(0.1, 0.5)); }
-  // Something has changed under the veil.
-  on_change() { this.mood = this.wanted; this.left = 0; this.ctx.bus.emit('mood', { who: this.e, mood: this.mood }); this.e.poiseLeft = this.e.poise; this.e.steady = 1.8; }
+  resume() { if (this.state === 'change') return; this.go(this.e.ward ? 'stand' : 'duel'); this.patience = Math.min(this.patience, this.rng.range(0.1, 0.5)); }
+  // Something has changed under the veil. It sends you away, and until it has finished your blade finds nothing.
+  on_change() {
+    const e = this.e; this.mood = this.wanted; this.left = 0; e.poiseLeft = e.poise; e.steady = 1.8; e.taken.n = 0; e.ward = true;
+    if (e.d < 3) e.repel(20 * (1.2 - e.d / 5)); this.ctx.bus.emit('mood', { who: e, mood: this.mood });
+  }
   change(dt) {
     const e = this.e;
     e.guard = true;
     if (this.t < 1.2 && e.d < 4.2) { e.run(this.round(e.yawTo + Math.PI, dt), 1.5); e.faceHero(); } else { e.stop(); e.faceHero(0.6); }
-    if (this.t > 1.5) { this.go('duel'); this.patience = 0.1; this.lungeIn = 0; }
+    if (this.t > 1.5) { e.ward = false; this.go('duel'); this.patience = 0.1; this.lungeIn = 0; }
   }
   // It keeps its sword arm, its legs and its veil until the last blow. The other hand, at the end, matters no more.
   holds(r) { return !(this.mood === 3 && (r.sever === SEG.armL || r.sever === SEG.foreL)); }
