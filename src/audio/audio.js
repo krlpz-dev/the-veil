@@ -5,6 +5,8 @@
 //   music   -> bed                           |                                             (soft clip)
 //   heartbeat -------------------------------------------------------^ (heard from inside, never muffled)
 
+import { stone } from './stone.js';
+
 const MASTER = 0.7;
 const VOICES = 24;
 const DECODE_RATE = 44100;
@@ -190,6 +192,12 @@ export class AudioBox {
       f.type = 'bandpass'; f.frequency.value = name === 'ui_confirm' ? 900 : 2600; f.Q.value = 0.8; g.gain.value = 0.3 * gain;
       s.buffer = b; s.connect(f); f.connect(g); g.connect(this.sfx); s.start();
     } catch (e) { this.warn(e); }
+  }
+
+  // Stone on stone: 'grind' (drags for dur seconds), 'thud', 'crumbs'. It needs no file.
+  stone(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) {
+    const c = this.ctx; if (!c || this.muted) return;
+    try { const sr = 22050, d = stone(kind, dur, sr), b = c.createBuffer(1, d.length, sr), s = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(d); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.start(); } catch (e) { this.warn(e); }
   }
 
   // ---- loops
