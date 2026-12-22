@@ -24,7 +24,7 @@ export function ruines(node, meta) {
   const C = way(d, form), F = d.field();
   land(d, F, C, form);
   const isles = islands(d, F, C); d.land(F, 0.06, true);
-  d.reserve(d.entry.x, d.entry.z, 1.7); for (const e of d.exits) d.reserve(e.x, e.z, 1.35);
+  d.reserve(d.entry.x, d.entry.z, 1.7); d.open();
 
   const splat = d.splat = paving(d, C);
   d.exits.forEach((e, i) => gate(d, e, d.lanes[Math.min(i, d.lanes.length - 1)]));

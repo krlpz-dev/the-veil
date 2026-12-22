@@ -15,7 +15,7 @@ export class Draft {
     this.node = node; this.meta = meta; this.r = makeRng(node.seed); this.noise = makeNoise(this.r.fork()); if (typeof L === 'function') L = L(this.r);
     this.b = { minX: -W / 2, maxX: W / 2, minZ: -L / 2, maxZ: L / 2 }; this.W = W; this.L = L;
     this.abyss = false; this.lanes = []; this.clearings = []; this.keep = []; this.samples = [];
-    this.props = []; this.decals = []; this.walls = []; this.arches = []; this.lights = []; this.solids = []; this.spawns = []; this.exits = []; this.marks = {};
+    this.props = []; this.decals = []; this.blood = []; this.walls = []; this.arches = []; this.lights = []; this.solids = []; this.spawns = []; this.exits = []; this.marks = {};
     this.entry = { x: 0, z: this.b.maxZ - 5, yaw: Math.PI }; this.polys = []; this.trees = []; this.hard = []; this.limit = 148;
     this.bare = node.kind === 'solitude' && (node.budget ?? 0) >= 8; // the largest of them walks here: no crown, no wall hides a step of it
   }
@@ -81,6 +81,8 @@ export class Draft {
     for (const p of this.samples) { const u = (p[0] - cx) / hw, v = (p[1] - zc) / hz; if (u * u + v * v < 1) n += p[2]; }
     return n * q.thin;
   }
+  // A way out is seen from the fork, whole: the choice is made there.
+  open() { for (const e of this.exits) { this.reserve(e.x, e.z, e.r + 0.2); for (const k of [-1.4, -0.3, 0.8]) for (const u of [-0.8, 0, 0.8]) this.samples.push([e.x + u, e.z + k, 4]); } }
   // Nothing planted later may stand in front of this.
   guard(q, w = 6) { if (q) for (const k of [0, 1.1, 2.2]) for (const u of [0, -0.8, 0.8]) this.samples.push([q.x + u, q.z - k, u ? w * 0.6 : w]); }
   // Would somebody who stands there be behind a crown of leaves or a high wall? 0 in plain sight .. 1 entirely hidden.
@@ -123,7 +125,7 @@ export class Draft {
     return { x, z };
   }
   // Puts a thing down. Null when it would block the way, hide the fight or bump into another one.
-  // o: s, flip, rot, y, wall, exact (no other painting of it), force (no question asked), gap (0..1 how tight, default 0.8), hide (samples it may cover), any (may stand outside the land)
+  // o: s, flip, rot, y, wall, exact (no other painting of it), force (no question asked), gap (0..1 how tight, default 0.8), hide (samples it may cover), any (may stand outside the land), soft (stops nobody)
   put(id, x, z, o = {}) {
     const p = this.set(id, x, z, o), L = this.landmark; if (p || !this.playing || !L || o.wall !== undefined || id === 'column' || id === 'column_broken') return p;
     // While a scene is laid out, what finds no room on the side of the way goes to the other side of the subject, or a step behind. Columns keep their row.
@@ -144,7 +146,7 @@ export class Draft {
     const p = { id, x: r2(x), z: r2(z), s: r2(s), flip, rot: o.rot ?? 0 };
     if (o.y) p.y = r2(o.y); if (o.wall !== undefined) p.wall = r2(o.wall);
     this.props.push(p);
-    if (solid > 0 && !o.y) {
+    if (solid > 0 && !o.y && !o.soft) {
       const q = { h: r2(S.h * s), cast: r2(S.cast * s), prop: this.props.length - 1 };
       this.solids.push(seg ? { type: 'seg', x1: r2(x - seg[0]), z1: r2(z - seg[1]), x2: r2(x + seg[0]), z2: r2(z + seg[1]), r: r2(seg[2]), ...q } : { type: 'circle', x: p.x, z: p.z, r: r2(solid), ...q });
     }
@@ -179,6 +181,8 @@ export class Draft {
     }
     return n;
   }
+  // Blood that was there before him, the same as his: r a pool, x1 z1 w what was dragged. See gfx/fx/blood.js.
+  bleed(o) { for (const k in o) o[k] = r2(o[k]); this.blood.push(o); }
   decal(id, x, z, size, o = {}) { this.decals.push({ id, x: r2(x), z: r2(z), size: r2(size), rot: r2(o.rot ?? this.r.range(0, TAU)), alpha: r2(o.alpha ?? 1) }); }
   light(kind, x, z, o = {}) { const k = LIGHTS[kind]; this.lights.push({ kind, x: r2(x), y: o.y ?? k.y, z: r2(z), radius: o.radius ?? k.radius, intensity: o.intensity ?? k.intensity, color: o.color ?? k.color, ...(o.far ? { far: true } : {}) }); }
   // Masonry. Adds its collision segments, simplified.
@@ -208,7 +212,7 @@ export class Draft {
     return {
       seed: n.seed, biome: n.biome, kind: n.kind, step: n.step, scene: this.scene, camp: this.camp || null, bounds: this.b,
       floor: { polys: this.polys.map((p) => p.map((q) => [r2(q[0]), r2(q[1])])), abyss: this.abyss }, splat: this.splat.bake(),
-      props: this.props, decals: this.decals, walls: this.walls, arches: this.arches, lights: this.lights, solids: this.solids,
+      props: this.props, decals: this.decals, blood: this.blood, walls: this.walls, arches: this.arches, lights: this.lights, solids: this.solids,
       entry: this.entry, exits: this.exits, spawns: this.spawns, marks: this.marks,
       lanes: this.lanes.map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), clearings: this.clearings, choke: this.choke || null, form: this.form || null, place: n.place ?? null,
     };
@@ -222,4 +226,5 @@ export const LIGHTS = {
   brazier: { y: 1.3, radius: 5.2, intensity: 1.15, color: [1, 0.5, 0.2] },
   torch: { y: 2.1, radius: 5.5, intensity: 1.1, color: [1, 0.48, 0.18] },
   candles: { y: 0.45, radius: 2.8, intensity: 0.7, color: [1, 0.6, 0.28] },
+  moon: { y: 1.6, radius: 4, intensity: 0.7, color: [0.42, 0.66, 0.74] },   // no flame: a pale place beyond a way out
 };

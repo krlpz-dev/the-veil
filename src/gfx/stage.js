@@ -242,7 +242,7 @@ export class Stage {
       f.on = this.frame < 3 ? (f.want ? 1 : 0) : damp(f.on, f.want ? 1 : 0, 7, dt);
       if (!f.want && f.on < 0.02 && f.slot >= 0) { s[f.slot] = null; f.slot = -1; }
       if (f.want && f.slot < 0) { const i = s.indexOf(null); if (i >= 0) { s[i] = f; f.slot = i; f.on = this.frame < 3 ? 1 : 0; } }
-      f.now = (typeof flicker === 'function' ? flicker(f.index, time) : 1) * f.intensity * f.lit * f.on;
+      f.now = (f.kind === 'moon' ? 1 : flicker(f.index, time)) * f.intensity * f.lit * f.on;
     }
     for (let i = 0; i < s.length; i++) {
       const f = s[i], p = U.uFirePos.value[i], c = U.uFireCol.value[i];

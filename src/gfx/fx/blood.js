@@ -180,6 +180,8 @@ export class Blood {
   build(zone) {
     const b = zone?.bounds ?? { minX: -9, maxX: 9, minZ: -30, maxZ: 16 }, w = b.maxX - b.minX, h = b.maxZ - b.minZ;
     this._size(w, h); this.rect.set(b.minX, b.minZ, 1 / w, 1 / h); this.w = w; this.h = h; this.clear();
+    // what bled here before he came, no longer quite wet
+    for (const q of zone?.blood || []) if (q.r) { this.stamp(q.x, q.z, q.r, q.r * 0.85, 0, SHAPE.POOL, q.x * 7.3 + q.z, 1, KIND.red, 0.8); this._wet(q.x, q.z, q.r * 0.6, 0.7, KIND.red); } else this.drag(q.x, q.z, q.x1, q.z1, q.w);
   }
   // The picture was lost (WebGL context): everything is painted again from the list of stamps.
   restore() { this.replay = true; }

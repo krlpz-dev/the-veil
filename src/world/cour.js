@@ -42,7 +42,7 @@ function court(d, node, form) {
     : [[ex * 0.5, cz + a * 0.45, 3], [g.k * a * 0.2, cz - a * 0.14, 3]]);
   if (gates.length) for (const g of gates) d.lane([...start, ...mid(g), [g.x - g.k * 1.6, g.z + 1.6, 2.1], [g.x, g.z, 1.8], [g.x + g.k * 1.7, g.z - 1.7, 1.7]]); else d.lane([...start, [ex * 0.4, cz + a * 0.4, 3], [0, cz, 3]]);
   d.entry = { x: ex, z: zi, yaw: Math.PI };
-  exits.forEach((e, i) => { const g = gates[i]; d.exits.push({ x: g.x + g.k * 0.35, z: g.z - 0.35, r: 1.3, side: two ? (i ? 'right' : 'left') : 'only', next: e.next, to: e.to }); });
+  exits.forEach((e, i) => { const g = gates[i]; d.exits.push({ x: g.x + g.k * 0.35, z: g.z - 0.35, r: 1.3, side: two ? (i ? 'right' : 'left') : 'only', next: e.next, to: e.to, out: [g.k * Q, -Q] }); });
 
   const F = d.field(); F.add(slab(0, cz, L[1] / 2 + 0.5, L[-1] / 2 + 0.5, Math.PI / 4, 0.1), 0.05);
   // a side court hangs beside the bridge, or a piece of the court has gone
@@ -52,7 +52,7 @@ function court(d, node, form) {
   if (form === 'aile') { C.breach = { k: -k1, s0: L[-k1] * 0.27, s1: L[-k1] * 0.7 }; const p = P(-k1, L[-k1] * 0.48, -0.5); F.cut(oval(p[0], p[1], 2.7, 1.5, -k1 * Math.PI / 4), 0.3); }
   if (form === 'puits') { F.cut(slab(0, cz, HOLE, HOLE, Math.PI / 4, 0.1), 0.05); F.cut(slab(0, cz - (HOLE * R2 + a * R2) / 2 - 0.2, 0.17, (a * R2 - HOLE * R2) / 2 + 0.7, 0), 0.02); } // the slit that opens it to the outside hides under a wall
   F.rough(d.noise, 0.05, 0.8, 1); F.ribbon([[ex, b.maxZ - 2.4, 2.05], [ex, by + 0.5, 2.05]]); for (const g of shut ? [...gates, shut] : gates) F.ribbon([[g.x, g.z, 1.75], [g.x + g.k * 1.9, g.z - 1.9, 1.75]]);
-  d.land(F, 0.04); d.reserve(ex, zi, 1.7); for (const e of d.exits) d.reserve(e.x, e.z, 1.3); if (boss) d.reserve(0, cz, 4.7); if (shut) d.reserve(shut.x - shut.k * 1.1, shut.z + 1.1, 0.95);
+  d.land(F, 0.04); d.reserve(ex, zi, 1.7); d.open(); if (boss) d.reserve(0, cz, 4.7); if (shut) d.reserve(shut.x - shut.k * 1.1, shut.z + 1.1, 0.95);
 
   // masonry: high walls behind, towers at the corners, battlements in front
   const H1 = r.range(3.95, 4.35), t = 0.9, high = outside ? sides : [-1, 1], splat = d.splat = cobbles(d, C, boss);

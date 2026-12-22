@@ -19,7 +19,7 @@ const FIGURES = [
 ];
 
 export function foret(node, meta) {
-  const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.limit = 134;
+  const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.limit = 129;
   const name = node.scene && SCENES.foret[node.scene] ? node.scene : r.pick(sceneNames('foret', kind)), scene = SCENES.foret[name];
   d.scene = name;
   const form = scene.form || r.pick(['sentier', 'sentier', 'futaie', 'combe']);
@@ -32,7 +32,7 @@ export function foret(node, meta) {
   F.rough(d.noise, 0.4, 3).rough(d.noise, 0.12, 0.9, 1);
   F.cut(slab(0, d.entry.z + 6.8, W, 5), 0.5); F.cut(slab(0, b.minZ + 4.6 - 6.9, W, 5), 0.5);
   d.land(F);
-  d.reserve(d.entry.x, d.entry.z, 1.7); for (const e of d.exits) d.reserve(e.x, e.z, 1.7);
+  d.reserve(d.entry.x, d.entry.z, 1.7); d.open();
 
   // 2. the subject
   const splat = d.splat = ground(d);
