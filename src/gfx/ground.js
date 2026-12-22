@@ -1,0 +1,247 @@
+import { Mesh, BufferGeometry, BufferAttribute, ShaderMaterial, Vector4, Vector3, Vector2, CustomBlending, OneFactor, OneMinusSrcAlphaFactor } from 'three';
+import { lightUniforms, LIGHT_GLSL } from './light.js';
+import { dataTexture } from './assets.js';
+
+// The floor: one quad, four painted layers chosen by the splat map and torn apart by their own relief, plus everything flat painted on it.
+
+const VERT = /* glsl */`
+varying vec3 vPos;
+void main() { vPos = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vPos, 1.0); }`;
+
+const FRAG = (blood, eye) => /* glsl */`
+#define LIT_GROUND
+${LIGHT_GLSL}
+varying vec3 vPos;
+uniform sampler2DArray uGroundC, uGroundN;
+uniform sampler2D uSplat, uZone, uNoise;
+uniform vec4 uBounds, uZoneRect, uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn;
+uniform float uAbyss; uniform vec2 uTile;
+${blood || ''}
+${eye || ''}
+void main() {
+  vec3 p = vPos;
+  vec4 zone = texture(uZone, (p.xz - uZoneRect.xy) * uZoneRect.zw);
+  if (uAbyss > 0.5 && zone.g < 0.36) discard;
+  vec2 xz = p.xz;
+${eye ? '  xz = eyeBend(xz);' : ''}
+  vec4 big = texture(uNoise, xz * 0.061);
+  // the two strongest layers here
+  vec4 w = texture(uSplat, (xz + (big.wz - 0.5) * 0.9 - uBounds.xy) * uBounds.zw);
+  w += uWorn * smoothstep(0.5, 0.78, big.g * 0.6 + big.b * 0.4);             // a lawn is never whole
+  int a = 0, b = 1; float wa = -1.0, wb = -1.0;
+  for (int i = 0; i < 4; i++) {
+    float v = w[i];
+    if (v > wa) { wb = wa; b = a; wa = v; a = i; } else if (v > wb) { wb = v; b = i; }
+  }
+  if (a > b) { int t = a; a = b; b = t; float f = wa; wa = wb; wb = f; }
+  // stones follow the walls, grass and earth stay as they were painted
+  vec2 laid = vec2(xz.x * uTile.x - xz.y * uTile.y, xz.x * uTile.y + xz.y * uTile.x);
+  vec2 ua = mix(xz, laid, uTurn[a]) * uScale[a], ub = mix(xz, laid, uTurn[b]) * uScale[b];
+  const float SHARP = -0.75;                                              // the camera moves by whole pixels: no shimmer to fear
+  vec4 na = texture(uGroundN, vec3(ua, uLayer[a]), SHARP), nb = texture(uGroundN, vec3(ub, uLayer[b]), SHARP);
+  // relief decides who shows: grass grows in the joints, earth fills the hollows
+  float sum = wa + wb + 1e-4;
+  float k = smoothstep(-0.11, 0.11, (wb - wa) / sum * 0.75 + (nb.b - na.b) * 0.95);
+  if (wb < 0.02) k = 0.0;
+  if (wa < 0.02) k = 1.0;
+  vec4 nh = mix(na, nb, k);
+  vec3 alb = mix(texture(uGroundC, vec3(ua, uLayer[a]), SHARP).rgb * uGain[a], texture(uGroundC, vec3(ub, uLayer[b]), SHARP).rgb * uGain[b], k);
+  alb *= pow(clamp(dot(alb, vec3(0.3, 0.55, 0.15)) * mix(uLevel[a], uLevel[b], k), 0.25, 2.2), mix(uPunch[a], uPunch[b], k));
+  vec2 nxy = nh.rg * 2.0 - 1.0;                                            // image right, image up
+  nxy = mix(nxy, vec2(nxy.x * uTile.x - nxy.y * uTile.y, nxy.x * uTile.y + nxy.y * uTile.x), mix(uTurn[a], uTurn[b], k));
+  float h = nh.b, relief = mix(uRelief[a], uRelief[b], k);                 // blades and leaves are already painted with their shade
+  nxy *= mix(0.45, 1.0, relief);
+
+  float edge = 1.0;
+  if (uAbyss > 0.5) {                                                     // stones hang over the void one by one
+    float sd = (zone.g - 0.5) * 4.0 + (h - 0.6) * 0.42 + (big.z - 0.5) * 0.3 + 0.1;
+    if (sd < 0.0) discard;
+    edge = 1.0 + 0.55 * (1.0 - smoothstep(0.02, 0.13, sd)) - 0.35 * smoothstep(0.1, 0.2, sd) * (1.0 - smoothstep(0.2, 0.9, sd));
+  }
+  // nothing repeats: slow changes of value and of warmth
+  float m = big.r * 0.65 + texture(uNoise, xz * 0.0137 + 0.31).g * 0.35;
+  alb *= mix(0.62, 1.28, m) * edge;
+  alb *= mix(vec3(1.05, 0.99, 0.92), vec3(0.94, 1.0, 1.06), big.g);
+  vec3 n = normalize(vec3(nxy.x, 0.8 * sqrt(max(1.0 - dot(nxy, nxy), 0.05)), -nxy.y));
+  float rough = nh.a;
+  alb *= mix(1.0, mix(0.62, 1.22, smoothstep(0.12, 0.85, h)), relief);        // hollows sink, crests catch the eye
+  float ao = mix(1.0, mix(0.42, 1.0, smoothstep(0.05, 0.75, h)), relief) * zone.r;
+  float spec = 0.0;
+${blood ? '  bloodOn(xz, alb, n, rough, spec);' : ''}
+  float light = 1.0;
+${eye ? '  eyeOn(p.xz, alb, n, light);' : ''}
+  gBias = 0.0;
+  float inside = smoothstep(0.02, 0.86, zone.a);                          // the land dies under the trees
+  vec3 c = shade(alb * mix(0.55, 1.0, zone.r), n, p, clamp(rough - spec, 0.05, 1.0), 0.0, ao * zone.b * mix(0.3, 1.0, inside), 0.0);
+  c *= light * mix(0.4, 1.0, inside);
+  gl_FragColor = vec4(finish(c, p, gl_FragCoord.xy), 1.0);
+}`;
+
+// Nothing in nature stops on a line: the weights are spread over half a metre, the relief of the paintings does the rest.
+function soften({ data, w, h }, passes) {
+  let a = new Uint8Array(data), b = new Uint8Array(data.length);
+  for (let n = 0; n < passes * 2; n++) {
+    const row = n & 1, step = row ? w * 4 : 4, last = row ? h - 1 : w - 1;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 4; c++, i++) {
+      const at = row ? y : x; b[i] = (a[at ? i - step : i] + 2 * a[i] + a[at < last ? i + step : i] + 2) >> 2;
+    }
+    [a, b] = [b, a];
+  }
+  return a;
+}
+
+export class Ground {
+  constructor(stage) {
+    this.stage = stage;
+    this.uniforms = {
+      ...lightUniforms, uGroundC: { value: null }, uGroundN: { value: null }, uSplat: { value: null }, uZone: { value: null }, uNoise: { value: null },
+      uBounds: { value: new Vector4() }, uZoneRect: { value: new Vector4() }, uLayer: { value: new Vector4() }, uGain: { value: new Vector4(1, 1, 1, 1) }, uLevel: { value: new Vector4(1, 1, 1, 1) }, uPunch: { value: new Vector4() },
+      uTile: { value: new Vector2() }, uTurn: { value: new Vector4() }, uScale: { value: new Vector4() }, uRelief: { value: new Vector4() }, uWorn: { value: new Vector4() }, uAbyss: { value: 0 },
+    };
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array([-0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0, 0.5]), 3));
+    g.setIndex([0, 1, 2, 2, 1, 3]);
+    const { blood, eye, shared } = stage.chunks;
+    this.material = new ShaderMaterial({ uniforms: Object.assign(this.uniforms, shared), vertexShader: VERT, fragmentShader: FRAG(blood, eye) });
+    this.mesh = new Mesh(g, this.material);
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 30; this.mesh.name = 'ground';
+  }
+  build(zone, map, kit) {
+    const b = zone.bounds, u = this.uniforms, abyss = !!(zone.floor && zone.floor.abyss);
+    const grow = abyss ? 1 : 24, w = b.maxX - b.minX + grow * 2, h = b.maxZ - b.minZ + grow * 2;
+    this.mesh.scale.set(w, 1, h);
+    this.mesh.position.set((b.minX + b.maxX) / 2, 0, (b.minZ + b.maxZ) / 2);
+    this.mesh.updateMatrixWorld();
+    if (u.uSplat.value) u.uSplat.value.dispose();
+    const s = zone.splat && zone.splat.data ? zone.splat : { w: 1, h: 1, data: new Uint8Array([255, 0, 0, 0]) };
+    u.uSplat.value = dataTexture(soften(s, abyss ? 1 : 2), s.w, s.h);
+    u.uBounds.value.set(b.minX, b.minZ, 1 / (b.maxX - b.minX), 1 / (b.maxZ - b.minZ));
+    u.uZone.value = map.texture; u.uZoneRect.value.fromArray(map.rect);
+    u.uAbyss.value = abyss ? 1 : 0;
+    u.uGroundC.value = kit.groundC.texture; u.uGroundN.value = kit.groundN.texture; u.uNoise.value = kit.noise;
+    kit.layersOf(zone.biome, u);
+    const turn = zone.turn ?? (zone.biome === 'cour' ? Math.PI / 4 : 0);
+    u.uTile.value.set(Math.cos(turn), Math.sin(turn));
+  }
+}
+
+// Flat paintings on the ground: medallion, cracks, stains. All in one draw call.
+const D_VERT = /* glsl */`
+attribute vec2 uv2; attribute vec3 aSpin; attribute vec4 aRect;
+varying vec3 vPos, vSpin; varying vec2 vUv2; varying vec4 vRect;
+void main() { vPos = position; vUv2 = uv2; vSpin = aSpin; vRect = aRect; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`;
+const D_FRAG = (blood, eye) => /* glsl */`
+#define LIT_GROUND
+${LIGHT_GLSL}
+varying vec3 vPos, vSpin; varying vec2 vUv2; varying vec4 vRect;
+uniform sampler2D uDecalC, uDecalN, uZone;
+uniform vec4 uZoneRect;
+${blood || ''}
+${eye || ''}
+void main() {
+  vec2 uv = vUv2;
+${eye ? `  if (uEyeB.w >= 0.001) { uv = eyeBendUv(vPos.xz, uv); if (any(lessThan(uv, vRect.xy)) || any(greaterThan(uv, vRect.zw))) discard; }   // carved lines follow the lids` : ''}
+  vec4 c = texture(uDecalC, uv);
+  float alpha = c.a * vSpin.z;
+  if (alpha < 0.02) discard;
+  vec4 nh = texture(uDecalN, uv);
+  vec2 t = nh.rg * 2.0 - 1.0; t.y = -t.y;                                  // image up is towards -Z
+  t = vec2(t.x * vSpin.x - t.y * vSpin.y, t.x * vSpin.y + t.y * vSpin.x);
+  vec3 n = normalize(vec3(t.x, 0.8 * sqrt(max(1.0 - dot(t, t), 0.05)), t.y));
+  vec4 zone = texture(uZone, (vPos.xz - uZoneRect.xy) * uZoneRect.zw);
+  vec3 alb = c.rgb * 0.9; float rough = clamp(nh.b, 0.1, 1.0), spec = 0.0, light = 1.0;
+${blood ? '  bloodOn(vPos.xz, alb, n, rough, spec);' : ''}
+${eye ? '  eyeOn(vPos.xz, alb, n, light);' : ''}
+  gBias = 0.0;
+  vec3 lin = shade(alb * mix(0.55, 1.0, zone.r), n, vPos, clamp(rough - spec, 0.05, 1.0), 0.0, zone.r * zone.b, 0.0) * light;
+  gl_FragColor = vec4(finish(lin, vPos, gl_FragCoord.xy) * alpha, alpha);
+}`;
+
+export class Decals {
+  constructor(stage) {
+    const { blood, eye, shared } = stage.chunks;
+    this.uniforms = Object.assign({ ...lightUniforms, uDecalC: { value: null }, uDecalN: { value: null }, uZone: { value: null }, uZoneRect: { value: new Vector4() } }, shared);
+    this.material = new ShaderMaterial({
+      uniforms: this.uniforms, vertexShader: D_VERT, fragmentShader: D_FRAG(blood, eye), transparent: true, depthWrite: false,
+      blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
+    });
+    this.mesh = new Mesh(new BufferGeometry(), this.material);
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 1; this.mesh.name = 'decals'; this.mesh.visible = false;
+  }
+  build(zone, map, kit) {
+    const list = (zone.decals || []).filter((d) => kit.decals[d.id]);
+    this.mesh.geometry.dispose();
+    const g = this.mesh.geometry = new BufferGeometry(), n = list.length;
+    this.mesh.visible = n > 0;
+    if (!n) return;
+    const pos = new Float32Array(n * 12), uv = new Float32Array(n * 8), spin = new Float32Array(n * 12), rect = new Float32Array(n * 16), idx = [];
+    list.forEach((d, i) => {
+      const r = kit.decals[d.id], size = (d.size || r.size || 2) / 2, c = Math.cos(d.rot || 0), s = Math.sin(d.rot || 0), y = 0.004 + i * 0.0004;
+      const hw = size, hh = size * (r.h / r.w);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z], j) => {
+        const lx = x * hw, lz = z * hh;
+        pos.set([d.x + lx * c - lz * s, y, d.z + lx * s + lz * c], (i * 4 + j) * 3);
+        uv.set([x < 0 ? r.u0 : r.u1, z < 0 ? r.v0 : r.v1], (i * 4 + j) * 2);
+        spin.set([c, s, d.alpha ?? 1], (i * 4 + j) * 3); rect.set([r.u0, r.v0, r.u1, r.v1], (i * 4 + j) * 4);
+      });
+      idx.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3);
+    });
+    g.setAttribute('position', new BufferAttribute(pos, 3));
+    g.setAttribute('uv2', new BufferAttribute(uv, 2));
+    g.setAttribute('aSpin', new BufferAttribute(spin, 3));
+    g.setAttribute('aRect', new BufferAttribute(rect, 4));
+    g.setIndex(idx);
+    const u = this.uniforms;
+    u.uDecalC.value = kit.decalC; u.uDecalN.value = kit.decalN; u.uZone.value = map.texture; u.uZoneRect.value.fromArray(map.rect);
+  }
+}
+
+// What there is under the ruins: nothing, slowly.
+const A_FRAG = /* glsl */`
+#define LIT_PLAIN
+${LIGHT_GLSL}
+uniform sampler2D uNoise; uniform vec3 uEye, uRight, uUp, uAhead;
+varying vec2 vNdc;
+// Torn banks of cloud, combed by a wind that never stops. x: how much there is, y: how lit its back is.
+float mass(vec2 p, float t) {
+  vec4 f = texture(uNoise, p * vec2(0.071, 0.145) + vec2(-t * 0.0022, t * 0.0009));
+  return texture(uNoise, p * vec2(0.026, 0.047) + vec2(t * 0.0017, -t * 0.0006)).r * 0.70 + f.g * 0.21 + f.b * 0.09;
+}
+vec2 bank(vec2 q, float t, float lo, float hi) {
+  vec4 w = texture(uNoise, q * 0.019 + vec2(t * 0.0007, 0.0));
+  vec2 p = q + (w.xy - 0.5) * 5.0;
+  float d = mass(p, t), up = mass(p - vec2(0.55, 0.9), t);                     // its back is lit from the upper left
+  return vec2(smoothstep(lo, hi, d), clamp((d - lo) * 1.5 + (d - up) * 2.2 + 0.12, 0.0, 1.0));
+}
+void main() {
+  vec3 d = uAhead + uRight * vNdc.x + uUp * vNdc.y;
+  vec3 q1 = uEye + d * ((-8.0 - uEye.y) / d.y), q2 = uEye + d * ((-26.0 - uEye.y) / d.y);
+  vec2 low = bank(q2.xz * 0.7 + 41.0, uTime * 0.8, 0.36, 0.60), high = bank(q1.xz, uTime * 1.3, 0.42, 0.64);
+  vec3 c = uFog * 0.07;                                                       // the bottom, if there is one
+  c = mix(c, uFog * mix(0.10, 0.42, low.y), low.x);
+  c = mix(c, uFog * mix(0.16, 0.66, high.y), high.x * 0.9);
+  vec2 f = gl_FragCoord.xy;
+  c *= 1.0 + (bayer4(f) - 0.5) * 0.3;                                        // the painter's cross-hatching
+  gl_FragColor = vec4(max(toScreen(c * (1.0 - uDark)) + (bayer8(f) - 0.5) * (1.6 / 255.0), 0.0), 1.0);
+}`;
+
+export class Abyss {
+  constructor() {
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+    this.uniforms = { ...lightUniforms, uNoise: { value: null }, uEye: { value: new Vector3() }, uRight: { value: new Vector3() }, uUp: { value: new Vector3() }, uAhead: { value: new Vector3() } };
+    this.material = new ShaderMaterial({
+      uniforms: this.uniforms, depthWrite: false, fragmentShader: A_FRAG,
+      vertexShader: 'varying vec2 vNdc; void main() { vNdc = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }',
+    });
+    this.mesh = new Mesh(g, this.material);
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 40; this.mesh.visible = false; this.mesh.name = 'abyss';
+  }
+  update(camera) {
+    const u = this.uniforms, t = Math.tan((camera.fov * Math.PI) / 360), e = camera.matrixWorld.elements;
+    u.uEye.value.setFromMatrixPosition(camera.matrixWorld);
+    u.uRight.value.set(e[0], e[1], e[2]).multiplyScalar(t * camera.aspect);
+    u.uUp.value.set(e[4], e[5], e[6]).multiplyScalar(t);
+    u.uAhead.value.set(-e[8], -e[9], -e[10]);
+  }
+}

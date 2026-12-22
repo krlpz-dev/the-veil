@@ -1,0 +1,241 @@
+import { Vector3, Vector4, DataTexture, RGBAFormat, FloatType, NearestFilter } from 'three';
+
+// The night. One lighting function for every material of the game.
+//
+// Use:  new ShaderMaterial({ uniforms: { ...lightUniforms, mine: { value } },
+//                            fragmentShader: LIGHT_GLSL + `... gl_FragColor = vec4(finish(shade(...), wpos, gl_FragCoord.xy), 1.0);` })
+// The spread copies references to the { value } objects, so all materials follow the Stage. Never clone or merge these uniforms.
+// Everything is linear until finish(), which returns display values (sRGB): write them as they are.
+//
+// Optional defines, before LIGHT_GLSL:
+//   LIT_PLAIN   no shadow lookup at all (particles, mist)         LIT_GROUND  flat ground: reads the ground shadow map once
+//   LIT_ACTOR   characters: shadow of the walls, not of themselves   (none)      walls, sprites, loose things: both
+
+export const MAX_FIRES = 5;            // lit at the same time; a pixel only pays for those that reach it
+export const CAST_H = 2.8;            // height from which the wisp throws the shadow of bodies
+
+const blank = (r, g, b, a) => {
+  const t = new DataTexture(new Float32Array([r, g, b, a]), 1, 1, RGBAFormat, FloatType);
+  t.minFilter = t.magFilter = NearestFilter; t.needsUpdate = true;
+  return t;
+};
+export const NO_POLAR = blank(1e6, 0, 1e6, 0);
+export const NO_CAST = blank(0, 0, 0, 0), ALL_LIT = blank(1, 1, 1, 1);
+
+const array = (n, make) => Array.from({ length: n }, make);
+
+export const lightUniforms = {
+  uWispPos: { value: new Vector3(0, 1.35, 0) },
+  uWispRad: { value: 6.5 },                          // metres: nothing is lit beyond
+  uWispInt: { value: 1 },
+  uWispCol: { value: new Vector3(0.36, 1.0, 0.42) },
+  uFirePos: { value: array(MAX_FIRES, () => new Vector4(0, -99, 0, 0)) },   // xyz, radius in metres (0: off)
+  uFireCol: { value: array(MAX_FIRES, () => new Vector3(0, 0, 0)) },        // colour x intensity x flicker
+  uFireRow: { value: new Float32Array(MAX_FIRES) },                         // row of the fire in uPolarFire
+  uFireChan: { value: array(MAX_FIRES, () => new Vector4(1, 0, 0, 0)) },    // its channel in uFireMap
+  uFireMap: { value: ALL_LIT },                      // ground: what each fire of the place reaches
+  uFireRect: { value: new Vector4(0, 0, 1, 1) },     // corner xz, 1 / size
+  uSky: { value: new Vector3(0.055, 0.075, 0.095) },
+  uUnder: { value: new Vector3(0.02, 0.028, 0.024) },
+  uMoon: { value: new Vector3(0.1, 0.14, 0.2) },
+  uMoonDir: { value: new Vector3(-0.52, 0.74, 0.43).normalize() },          // towards the moon: upper left
+  uFog: { value: new Vector3(0.03, 0.045, 0.045) },
+  uMist: { value: 0.35 },
+  uDark: { value: 0 },                               // 1: only the wisp exists
+  uExposure: { value: 1 },
+  uTime: { value: 0 },
+  uFocus: { value: new Vector3() },                  // what the camera follows, on the ground
+  uView: { value: new Vector3(0, Math.sin(42 * Math.PI / 180), Math.cos(42 * Math.PI / 180)) },   // towards the camera
+  uPolar: { value: NO_POLAR },                       // wisp: per angle, near distance and slope of a tall and of a low occluder
+  uPolarFire: { value: NO_POLAR },                   // the same, one row per fire
+  uCast: { value: NO_CAST },                         // ground map around the wisp. R bodies, G bodies from the nearest fire, B walls and props, A contact
+  uCastW: { value: new Vector4(0, 0, 0, 0) },        // centre xz, 1 / size, on
+  uCastF: { value: new Vector4(0, 0, 0, -1) },       // the same for the fire. w: index of the fire, or -1
+};
+
+export const LIGHT_GLSL = /* glsl */`
+#define FIRES ${MAX_FIRES}
+uniform vec3 uWispPos, uWispCol, uSky, uUnder, uMoon, uMoonDir, uFog, uFocus, uView;
+uniform float uWispRad, uWispInt, uMist, uDark, uExposure, uTime;
+uniform vec4 uFirePos[FIRES];
+uniform vec3 uFireCol[FIRES];
+uniform float uFireRow[FIRES];
+#ifndef LIT_PLAIN
+uniform highp sampler2D uPolar, uPolarFire;
+uniform sampler2D uCast;
+uniform vec4 uCastW, uCastF;
+#ifdef LIT_GROUND
+uniform sampler2D uFireMap; uniform vec4 uFireRect, uFireChan[FIRES];
+#endif
+#endif
+
+float gBias = 0.12;       // set before shade(): metres a surface is moved towards the light for the shadow test
+float gWrap = 0.18;       // set before shade(): how far the light turns round a volume
+float gWisp = 1.0;        // set before shade(): share of the light of the wisp this surface takes
+float gKey = 0.0;         // set before shade(): 1 = the moon models the volume, the rest of the night steps back (bodies)
+float gOwn = 0.0;         // set before shade(): how much a surface keeps its own hue against the colour of the lights (bodies)
+#ifdef LIT_ACTOR
+vec3 gEdge = vec3(0.0);   // what shade() has found: light of the fires on this side of the body, for its edge
+#endif
+#define HAS_GBODY
+float gBody = 1.0;        // set before shade(): how much the shadows of bodies count on the ground
+#ifdef LIT_GROUND
+vec4 gCast = vec4(0.0);   // what shade() has read in uCast: bodies, fire, walls, contact
+vec4 gFires = vec4(-1.0); // and in uFireMap, once for all the fires
+#endif
+
+// Ordered 8x8 pattern, 0..1.
+float bayer2(vec2 a) { a = floor(a); return fract(a.x * 0.5 + a.y * a.y * 0.75); }
+float bayer4(vec2 a) { return bayer2(a * 0.5) * 0.25 + bayer2(a); }
+float bayer8(vec2 a) { return bayer4(a * 0.5) * 0.25 + bayer2(a); }
+
+float wispFall(float d2) {
+  float w = clamp(1.0 - d2 / (uWispRad * uWispRad), 0.0, 1.0);
+  return uWispInt * w * w * (4.2 / (0.75 + d2) + 0.6);
+}
+float fireFall(float d2, float r) {
+  float w = clamp(1.0 - d2 / (r * r), 0.0, 1.0);
+  return w * w * 7.0 / (0.9 + d2);
+}
+
+#ifndef LIT_PLAIN
+float behind(vec4 o, float d, float y, float ly) {
+  vec2 top = ly * (1.0 - d * o.yw) - y;                                       // how far the shadow rises above the point
+  vec2 s = step(o.xz, vec2(d)) * smoothstep(-0.1, 0.14, top);
+  return max(s.x, s.y);
+}
+// Part of a light at l that reaches p past walls, trunks and stones.
+float polarVis(highp sampler2D map, int row, vec3 l, vec3 p) {
+  vec2 q = p.xz - l.xz;
+  float d = max(length(q) - gBias, 0.0);
+  int n = textureSize(map, 0).x;
+  float u = (atan(q.y, q.x) * 0.15915494 + 0.5) * float(n);
+  float w = float(n) * 0.0032, j = bayer4(gl_FragCoord.xy) - 0.5, s = 0.0;
+  for (int i = 0; i < 4; i++) {
+    int k = int(floor(u + (float(i) - 1.5 + j) * w)) & (n - 1);
+    s += behind(texelFetch(map, ivec2(k, row), 0), d, p.y, l.y);
+  }
+  return 1.0 - s * 0.25;
+}
+// Shadow of the bodies, thrown by a light at l raised to CAST_H, read on the ground where the ray through p lands.
+vec2 castUv(vec3 l, vec3 p, vec4 map) {
+  float k = ${CAST_H.toFixed(2)} / max(${CAST_H.toFixed(2)} - p.y, 0.4);
+  return clamp((l.xz + (p.xz - l.xz) * k - map.xy) * map.z + 0.5, 0.0, 1.0);
+}
+#endif
+
+float wispVis(vec3 p) {
+#if defined(LIT_PLAIN)
+  return 1.0;
+#elif defined(LIT_GROUND)
+  return (1.0 - gCast.r * 0.86) * (1.0 - gCast.b);
+#elif defined(LIT_ACTOR)
+  return polarVis(uPolar, 0, uWispPos, p);
+#else
+  float v = polarVis(uPolar, 0, uWispPos, p);
+  if (uCastW.w > 0.5) v *= 1.0 - texture(uCast, castUv(uWispPos, p, uCastW)).r;
+  return v;
+#endif
+}
+float fireVis(int i, vec3 p) {
+#if defined(LIT_PLAIN)
+  return 1.0;
+#else
+#ifdef LIT_GROUND
+  if (gFires.x < 0.0) gFires = textureLod(uFireMap, (p.xz - uFireRect.xy) * uFireRect.zw, 0.0);
+  float v = dot(gFires, uFireChan[i]);
+#else
+  float v = polarVis(uPolarFire, int(uFireRow[i] + 0.5), uFirePos[i].xyz, p);
+#endif
+#ifndef LIT_ACTOR
+  if (int(uCastF.w + 0.5) == i && uCastF.w > -0.5) v *= 1.0 - texture(uCast, castUv(uFirePos[i].xyz, p, uCastF)).g;
+#endif
+  return v;
+#endif
+}
+
+vec3 ambient(vec3 n, float ao) {
+  float c = dot(n, uMoonDir), m = mix(clamp((c + 0.15) / 1.15, 0.0, 1.0), smoothstep(0.1, 0.95, c) * 2.0, gKey);
+  vec3 a = (mix(uUnder, uSky, n.y * 0.5 + 0.5) * ao * (1.0 - 0.6 * gKey) + uMoon * m * mix(ao, 1.0, 0.4)) * (1.0 - uDark);
+  return mix(a, dot(a, vec3(0.3, 0.5, 0.2)) * vec3(1.28, 1.0, 0.82), gOwn);
+}
+
+// One point light on a surface: x diffuse, y specular.
+vec2 lit(vec3 n, vec3 l, float rough, float thick) {
+  float nl = dot(n, l);
+  float w = gWrap + thick * 0.45;
+  float d = clamp((nl + w) / (1.0 + w), 0.0, 1.0);
+  d += thick * 0.35 * clamp(-nl, 0.0, 1.0);                                    // light coming through leaves and cloth
+  float g = mix(120.0, 10.0, sqrt(rough));
+  float s = pow(clamp(dot(n, normalize(l + uView)), 0.0, 1.0), g) * (1.0 - rough) * (1.0 - rough) * 2.5 * step(0.0, nl);
+  return vec2(d, s);
+}
+
+// albedo: linear. n: world normal. ao: 0..1. thick: 0 stone .. 1 leaf (how much light goes through).
+vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, float thick) {
+#ifdef LIT_GROUND
+  if (uCastW.w > 0.5) gCast = texture(uCast, castUv(uWispPos, wpos, uCastW));
+  gCast.ra *= gBody;
+  albedo *= 1.0 - gCast.a * 0.4; ao *= 1.0 - gCast.a * 0.45;
+#endif
+  vec3 dif = albedo * (1.0 - metal * 0.75);
+  vec3 spc = mix(vec3(0.25), albedo * 2.2, metal);
+  vec3 sum = dif * ambient(n, ao), warm = vec3(0.0), l;
+  float d2, heat = 0.0;
+  vec3 red = mix(vec3(dot(dif, vec3(0.3, 0.5, 0.2))), dif, 0.7);               // green grass turns to rust
+  for (int i = 0; i < FIRES; i++) {
+    l = uFirePos[i].xyz - wpos;
+    d2 = dot(l, l);
+    float r = uFirePos[i].w;
+    if (d2 < r * r) {
+      float f = fireFall(d2, r) * fireVis(i, wpos) * (1.0 - uDark);
+      l.y += 0.35;
+      l = normalize(l);
+      vec2 k = lit(n, l, rough, thick);
+#ifdef LIT_ACTOR
+      gEdge += uFireCol[i] * f * clamp(dot(n, l) * 1.3 - 0.1, 0.0, 1.0);
+#endif
+      warm += (red * k.x * mix(ao, 1.0, 0.35) + spc * k.y) * uFireCol[i] * f;
+      heat += f * uFireCol[i].r;
+    }
+  }
+  l = uWispPos - wpos;
+  d2 = dot(l, l);
+  float a = wispFall(d2);
+  if (a > 0.002) {
+    l.y += 0.3;                                                                // far ground still catches it
+    vec2 k = lit(n, normalize(l), rough, thick);
+    float vis = wispVis(wpos);
+#ifndef LIT_ACTOR
+    sum *= 1.0 - 0.5 * (1.0 - vis) * smoothstep(0.0, 0.5, a);                  // a shadow is darker than the night around it
+#endif
+    a *= gWisp * vis * (1.0 - 0.62 * clamp(heat * 0.7, 0.0, 1.0));             // a small light next to a fire
+    sum += (dif * k.x * mix(ao, 1.0, 0.35) + spc * k.y) * mix(uWispCol, vec3(0.72, 0.95, 0.66), gOwn * 0.7) * a;
+  }
+  sum += warm;
+  return sum;
+}
+
+// All the light arriving at a point, whatever the direction: for particles, mist, drops.
+vec3 lightAt(vec3 wpos) {
+  vec3 l = uWispPos - wpos;
+  vec3 sum = (uSky + uUnder + uMoon * 0.5) * 0.6 * (1.0 - uDark) + uWispCol * wispFall(dot(l, l)) * 0.6;
+  for (int i = 0; i < FIRES; i++) {
+    l = uFirePos[i].xyz - wpos;
+    if (uFirePos[i].w > 0.0) sum += uFireCol[i] * fireFall(dot(l, l), uFirePos[i].w) * 0.6 * (1.0 - uDark);
+  }
+  return sum;
+}
+
+vec3 toScreen(vec3 c) {
+  c = 1.0 - exp(-max(c, 0.0) * uExposure * 1.12);
+  return mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41666)) - 0.055, step(vec3(0.0031308), c));
+}
+// Mist, tone curve, sRGB, and a little ordered noise so that the dark never bands.
+vec3 finish(vec3 lin, vec3 wpos, vec2 frag) {
+  float deep = 1.0 - exp(min(wpos.y, 0.0) * 0.42);                             // what falls sinks in the clouds
+  float far = smoothstep(6.0, 18.0, distance(wpos.xz, uFocus.xz)) * exp(-max(wpos.y, 0.0) * 0.55) * 0.3 * uMist;
+  lin = mix(lin, uFog * mix(0.8, 0.3, step(far, deep)) * (1.0 - uDark), clamp(max(deep, far), 0.0, 1.0));
+  return max(toScreen(lin) + (bayer8(frag) - 0.5) * (1.6 / 255.0), 0.0);
+}
+`;

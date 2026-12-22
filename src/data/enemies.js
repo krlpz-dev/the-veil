@@ -1,32 +1,69 @@
-// hp: a normal sword blow takes about 0.52, a true one 1.25. bite: how much light (0..1) their blow takes from you.
+// Every corpse and every blow it knows. Seconds, metres, radians.
+// hp: a normal sword blow takes 0.5 to 0.9 (one or two bones), a true one 1.3 to 1.9. bite: how much light (0..1) their blow takes from you.
+// near, far: distance to the hero at which a blow is started. step: metres travelled during the blow. reach: metres from the chest to the end of the arm or blade.
+// tell: seconds before the dangerous part when the eyes flare. From that instant the direction is locked: the flare never lies, a feint has none.
+// dmg: what the same blow does to another corpse (friendly fire). blast: radius of the shock on the ground. hands: which hand strikes when unarmed.
+// acc, brake: how fast weight starts and stops (m/s2). gaits: fastest walk and slowest run of this body, nothing in between. fov: half angle of the eyes. ears: 1 hears a run at 5 m. budget: what it costs in a place.
 export const ENEMIES = {
   frais: {
-    char: 'frais', height: 1.72, hp: 0.95, walk: 0.8, run: 4.3, turn: 7, radius: 0.32, poise: 0, sight: 7.5,
-    blows: { claw1: { reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.34 }, lunge: { reach: 2.6, wind: 0.55, hit: 0.3, end: 0.95, step: 2.3, bite: 0.4 } },
+    char: 'frais', height: 1.72, hp: 1.15, walk: 0.8, run: 4.3, gaits: [1.5, 2.4], acc: 15, brake: 24, turn: 7, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1,
+    blows: {
+      claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.37, dmg: 0, hands: 'R', tell: 0.24 },
+      lunge: { near: 1.7, far: 2.9, reach: 2.6, wind: 0.55, hit: 0.3, end: 0.95, step: 2.3, bite: 0.42, dmg: 0, hands: 'both', tell: 0.26, leap: true },
+    },
     voice: 'flayed',
   },
   frais_f: {
-    char: 'frais_f', height: 1.66, hp: 0.8, walk: 0.9, run: 4.9, turn: 9, radius: 0.3, poise: 0, sight: 8.5,
-    blows: { claw2: { reach: 1.1, wind: 0.38, hit: 0.13, end: 0.55, step: 0.8, bite: 0.3 }, lunge: { reach: 3, wind: 0.5, hit: 0.3, end: 0.9, step: 2.7, bite: 0.36 } },
+    char: 'frais_f', height: 1.66, hp: 1, walk: 0.9, run: 4.9, gaits: [1.5, 2.7], acc: 20, brake: 26, turn: 9, radius: 0.3, mass: 0.85, poise: 0, sight: 8.5, fov: 1.13, ears: 1.1, budget: 1.2,
+    blows: {
+      claw2: { near: 0, far: 1.7, reach: 1.1, wind: 0.38, hit: 0.13, end: 0.55, step: 0.8, bite: 0.34, dmg: 0, hands: 'L', tell: 0.22 },
+      lunge: { near: 1.8, far: 3.2, reach: 3, wind: 0.5, hit: 0.3, end: 0.9, step: 2.7, bite: 0.38, dmg: 0, hands: 'both', tell: 0.25, leap: true },
+    },
     voice: 'flayed',
   },
   ancien: {
-    char: 'ancien', height: 1.82, hp: 1.9, walk: 1.25, run: 2.6, turn: 4.5, radius: 0.34, poise: 1, sight: 9,
+    char: 'ancien', height: 1.82, hp: 3.8, walk: 1.25, run: 2.6, acc: 6, brake: 10, turn: 4.5, radius: 0.34, mass: 0.9, poise: 1, sight: 9, fov: 1.3, ears: 1.25, budget: 3,
     weapons: ['epee_rouillee', 'hachette', 'lance'],
-    blows: { slash: { reach: 1.75, wind: 0.68, hit: 0.14, end: 0.8, step: 0.9, bite: 0.5 }, chop: { reach: 1.6, wind: 0.85, hit: 0.13, end: 0.95, step: 0.7, bite: 0.6 }, thrust: { reach: 2.3, wind: 0.6, hit: 0.12, end: 0.75, step: 1.3, bite: 0.45 } },
+    // By weapon: the distance it keeps, how fast it steps back, where the iron is at the end of a blow, and for each blow [nearest, farthest, how often].
+    habits: {
+      epee_rouillee: { range: 2.4, back: 1.1, end: 1.35, slash: [0, 2.5, 3], thrust: [1.2, 3.1, 2], chop: [1, 2.4, 1] },
+      hachette: { range: 2.05, back: 1, end: 1.5, chop: [1, 2.3, 3], slash: [0, 2.4, 2] },
+      lance: { range: 3.0, back: 1.7, end: 2.1, thrust: [0, 3.4, 5], chop: [1.8, 3, 2] },
+    },
+    blows: {
+      slash: { near: 0, far: 2.5, reach: 1.75, wind: 0.68, hit: 0.14, end: 0.8, step: 0.9, bite: 0.6, dmg: 1.2, tell: 0.32 },
+      chop: { near: 0, far: 2.1, reach: 1.6, wind: 0.85, hit: 0.13, end: 0.95, step: 0.7, bite: 0.75, dmg: 1.6, tell: 0.34 },
+      thrust: { near: 1.2, far: 3.3, reach: 2.3, wind: 0.6, hit: 0.12, end: 0.75, step: 1.3, bite: 0.55, dmg: 1.2, tell: 0.3 },
+    },
     voice: 'bone',
   },
   abomination: {
-    char: 'abomination', height: 2.7, hp: 3.4, walk: 1.8, run: 5.2, turn: 3.2, radius: 0.75, poise: 3, sight: 11,
-    blows: { slam: { reach: 2.4, wind: 0.8, hit: 0.14, end: 1.05, step: 0.8, bite: 0.7, blast: 1.7 }, sweep: { reach: 2.7, wind: 0.62, hit: 0.22, end: 0.9, step: 0.9, bite: 0.55 }, charge: { reach: 7, wind: 0.75, hit: 0.9, end: 1.2, step: 6.5, bite: 0.7 } },
+    char: 'abomination', height: 2.7, hp: 7.5, walk: 2.1, run: 5.2, gaits: [2.1, 4.2], acc: 5, brake: 7, turn: 3.2, radius: 0.75, mass: 5, poise: 3, sight: 11, fov: 1.0, ears: 1.6, budget: 8,
+    blows: {
+      slam: { near: 0, far: 3.0, reach: 2.4, wind: 0.8, hit: 0.14, end: 1.05, step: 0.8, bite: 0.9, blast: 1.55, dmg: 3, hands: 'R', tell: 0.34 },
+      sweep: { near: 1.3, far: 3.2, reach: 2.7, wind: 0.62, hit: 0.22, end: 0.9, step: 0.9, bite: 0.72, dmg: 1.4, hands: 'R', tell: 0.3 },
+      charge: { near: 4.2, far: 9, reach: 7, wind: 0.75, hit: 0.9, end: 1.2, step: 6.5, bite: 0.8, dmg: 3, hands: 'both', tell: 0.36, leap: true, through: true },
+    },
     voice: 'abom',
   },
   precedent: {
-    char: 'hero', height: 1.8, hp: 1.5, walk: 1.6, run: 4.0, turn: 8, radius: 0.32, poise: 0, sight: 10, voice: null,
+    char: 'hero', height: 1.8, hp: 3, walk: 1.6, run: 4.0, acc: 18, brake: 24, turn: 8, radius: 0.32, mass: 1, poise: 0, sight: 10, fov: 1.4, budget: 4, voice: null,
   },
   noble: {
-    char: 'noble', height: 2.0, hp: 6.2, walk: 1.4, run: 4.4, turn: 6, radius: 0.38, poise: 2, sight: 30, weapons: ['or'],
-    blows: { slash1: { reach: 2.1, wind: 0.6, hit: 0.14, end: 0.5, step: 1.2, bite: 0.5 }, slash2: { reach: 2.1, wind: 0.34, hit: 0.14, end: 0.7, step: 1.0, bite: 0.5 }, lunge: { reach: 4.2, wind: 0.7, hit: 0.16, end: 0.85, step: 3.6, bite: 0.55 }, judgment: { reach: 2.6, wind: 1.05, hit: 0.14, end: 1.15, step: 1.0, bite: 0.95, blast: 2.2 } },
+    char: 'noble', height: 2.0, hp: 21, walk: 1.4, run: 4.4, gaits: [1.5, 2.8], acc: 6, brake: 10, turn: 6, radius: 0.38, mass: 2, poise: 3, sight: 30, fov: 3.2, budget: 12, weapons: ['or'],
+    blows: {
+      slash1: { near: 0, far: 3.2, reach: 2.1, wind: 0.6, hit: 0.14, end: 0.5, step: 1.2, bite: 0.8, dmg: 2, tell: 0.3 },
+      slash2: { near: 0, far: 3.0, reach: 2.1, wind: 0.34, hit: 0.14, end: 0.7, step: 1.0, bite: 0.8, dmg: 2, tell: 0.24 },
+      lunge: { near: 3.0, far: 4.9, reach: 4.2, wind: 0.7, hit: 0.24, end: 0.85, step: 3.3, bite: 0.8, dmg: 2, tell: 0.34, leap: true },
+      judgment: { near: 0, far: 3.4, reach: 2.6, wind: 1.05, hit: 0.14, end: 1.15, step: 1.0, bite: 0.95, blast: 1.8, dmg: 4, tell: 0.42 },
+    },
     voice: null,
   },
+};
+
+// What is left to those who have lost something: the other hand, the ground, the weight of the body.
+export const LEFT = {
+  claw: { near: 0, far: 1.7, reach: 1.05, wind: 0.52, hit: 0.14, end: 0.62, step: 0.6, bite: 0.26, dmg: 0, hands: 'R', tell: 0.26, clip: 'claw1' },
+  ankle: { near: 0, far: 1.25, reach: 0.95, wind: 0.55, hit: 0.16, end: 0.7, step: 0.25, bite: 0.24, dmg: 0, hands: 'R', tell: 0.28, clip: 'crawl' },
+  ram: { near: 0, far: 2.6, reach: 2.2, wind: 0.5, hit: 0.28, end: 0.95, step: 1.9, bite: 0.24, dmg: 0, hands: 'none', tell: 0.28, clip: 'lunge', leap: true },
 };

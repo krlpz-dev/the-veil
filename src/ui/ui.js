@@ -1,0 +1,197 @@
+import { injectStyle } from './style.js';
+import { setGrid, grid, Sheet, print, image } from './press.js';
+import { Clock, ease } from './clock.js';
+import { Word } from './word.js';
+import { Say } from './say.js';
+import { Thumb } from './thumb.js';
+import { title } from './title.js';
+import { loot } from './loot.js';
+import { page, pageResult } from './abyss.js';
+import { death, prepareDeath } from './death.js';
+import { ending } from './ending.js';
+import { hold, sleepingEye } from './pause.js';
+import { Eye } from './eye.js';
+import { hint } from './hint.js';
+
+// The interface: sentences, plates, choices. During play there is nothing on the screen.
+//
+//   await ui.title({deaths, depth, open, ready})      ready: a promise; the eye waits open, looking, until it is kept.
+//   ui.progress = 0..1                                what has been loaded: the pupil of the waiting eye opens with it
+//   ui.whisper(text, {dur, where})                    where: 'low' (default), 'mid', 'high'
+//   ui.hint('move'|'strike'|'dodge'|'heavy'|null)
+//   await ui.loot({items:[{kind, id}], known})        -> id | null
+//   await ui.page() -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused')
+//   await ui.death({uncovered, fresh, step, kills, best})   resolves at the tap on "Encore"
+//   await ui.ending({depth}) -> 'look' | 'turn'
+//   ui.pause      true while the interface holds the game (pause, phone on its side)
+//   ui.hold()     opens the pause.  ui.busy: a screen is open.  ui.settings, ui.onSetting(key, value), ui.buzz(ms)
+export class UI {
+  constructor(root, { texts, audio = null, base = 'assets/', settings = null, onSetting = null } = {}) {
+    this.texts = texts; this.audio = audio; this.base = base; this.onSetting = onSetting;
+    this.host = root || document.body; this.clock = new Clock(); this.ease = ease;
+    this.still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.values = { sound: true, vibration: true, ...(settings || {}) };
+    injectStyle(); setGrid();
+    const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = 'fr'; this.host.append(el);
+    this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
+    this.fonts = this.loadFonts(); this.measure();
+    this.makeTurn(); this.makePeek(); this.listen();
+    if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound;
+  }
+
+  // ---- state shared with the game
+  get busy() { return !!this.screen; }
+  get pause() { return this.held || this.turned; }
+  get turned() { return this.sideways && this.sideways.matches; }
+  get settings() { return this.values; }
+  set settings(v) { Object.assign(this.values, v || {}); if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound; }
+  setSetting(key, value) { this.values[key] = value; if (key === 'sound' && this.audio && 'on' in this.audio) this.audio.on = value; this.onSetting?.(key, value); }
+  buzz(p = 8) { if (!this.values.vibration) return; try { navigator.vibrate?.(p); } catch { /* not allowed yet */ } }
+  sound(name, o) { try { this.audio?.play?.(name, o); } catch (e) { console.warn(e); } }
+
+  // ---- screens
+  title(o) { return this.guard(title(this, o), undefined).then(() => { prepareDeath(this); this.warm(); }); }
+  loot(o) { return this.guard(loot(this, o), null); }
+  page(o) { return this.guard(page(this, o), false); }
+  pageResult(key) { return this.guard(pageResult(this, key), undefined); }
+  death(o) { return this.guard(death(this, o), undefined); }
+  ending(o) { return this.guard(ending(this, o), 'turn'); }
+  hint(key) { hint(this, key); }
+  hold() { return hold(this); }
+
+  // A broken screen must never stop the game: it closes, and gives the quiet answer.
+  guard(p, quiet) { return Promise.resolve(p).catch((e) => { console.error('[ui]', e); this.close(); return quiet; }); }
+
+  open(name, cls = '') {
+    this.close(); this.whisper(null); this.hint(null);
+    const el = document.createElement('div'); el.className = `screen ${name} ${cls}`; this.root.insertBefore(el, this.turn); this.screen = el; el.dataset.name = name;
+    el.addEventListener('pointerdown', (e) => { if (e.isPrimary !== false && !el.quiet?.(e)) this.touch(e.clientX, e.clientY); });
+    this.peek.style.display = 'none';
+    return el;
+  }
+  close(el = this.screen) {
+    if (!el) return; el.remove(); el.onclose?.();
+    if (this.screen === el) { this.screen = null; this.peek.style.display = this.started ? '' : 'none'; }
+  }
+
+  // ---- hands
+
+  // Answers in the picture of the touch; acts when the finger leaves, if it is still there. fast: acts at the touch.
+  tap(el, fn, { word = null, fast = false, sound = 'ui_tick', after = 0 } = {}) {
+    const t0 = performance.now(); let id = null;
+    const inside = (e) => { const r = el.getBoundingClientRect(), m = 26; return e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; };
+    const lit = (on) => { if (word) { word.set(word.ink, on ? 1.5 : 1); word.el.style.transform = on ? `translate(${grid.dot}px,${grid.dot * 2}px)` : ''; } el.onlit?.(on); };
+    el.addEventListener('pointerdown', (e) => {
+      if (performance.now() - t0 < after * 1000 || (e.pointerType === 'mouse' && e.button)) return;
+      id = e.pointerId; lit(true); if (sound) this.sound(sound, { gain: 0.8 }); this.buzz(7);
+      try { el.setPointerCapture(id); } catch { /* gone */ }
+      if (fast) { id = null; fn(e); }
+    });
+    el.addEventListener('pointermove', (e) => { if (e.pointerId === id && !inside(e)) { id = null; lit(false); } });
+    el.addEventListener('pointerup', (e) => { if (e.pointerId !== id) return; id = null; lit(false); if (inside(e)) fn(e); });
+    el.addEventListener('pointercancel', (e) => { if (e.pointerId === id) { id = null; lit(false); } });
+    el.addEventListener('click', (e) => { if (e.detail === 0 && performance.now() - t0 >= after * 1000) { if (sound) this.sound(sound, { gain: 0.8 }); fn(e); } }); // keyboard, screen readers
+    return el;
+  }
+
+  // A choice: a word in blackletter that can be pressed. Without fn it is only the word: something larger listens under it.
+  choice(text, fn, { face = 'big', size = 43, seed = 3, cursor = false, ...o } = {}) {
+    const b = document.createElement(fn ? 'button' : 'div'); b.className = 'choice'; if (fn) { b.type = 'button'; b.setAttribute('aria-label', text); } else { b.setAttribute('aria-hidden', 'true'); b.style.pointerEvents = 'none'; }
+    const word = new Word(text, { face, size, seed, width: this.vw - 40, worn: 0.45 }); b.append(word.el); b.word = word;
+    if (cursor) { const c = new Word('>', { face, size, seed: 8, worn: 0.2 }), s = document.createElement('span'); s.className = 'cur'; s.append(c.el); b.append(s); b.cursor = c; }
+    if (fn) this.tap(b, fn, { word, ...o });
+    return b;
+  }
+
+  // Two answers, one mark in front: it jumps to the one that is pressed.
+  pair(a, b) { for (const x of [a, b]) x.addEventListener('pointerdown', () => this.mark(a, x)); }
+  mark(a, to) { const s = a.cursor.el.parentElement; if (to && s.parentElement !== to) to.append(s); return s; }
+
+  // The thumb leaves its print on the paper for a moment.
+  touch(x, y) {
+    let t = this.thumbs.find((q) => !q.busy); if (!t) { if (this.thumbs.length > 3) return; t = new Thumb(); this.thumbs.push(t); }
+    t.busy = true; this.screen?.append(t.el); t.at(x, y, 1).set(1, 0.42);
+    this.clock.run(0.5, (k) => t.set(1 - k * 0.9, 0.42 * (1 - k * 0.6))).then(() => { t.busy = false; t.el.remove(); });
+  }
+
+  // ---- one line, low on the screen: comes like ink, goes like breath
+
+  whisper(text, { dur = 2.6, where = 'low' } = {}) {
+    const old = this.line; this.line = null;
+    if (old) { old.run?.stop(); const from = old.say.v; this.clock.run(0.22, (k) => old.say.fade(Math.max(k, 1 - from))).then(() => old.say.el.remove()); }
+    if (!text) return;
+    const say = new Say(text, 'whisper'), me = { say }; this.line = me; this.root.insertBefore(say.el, this.turn);
+    const h = this.vh, y = where === 'high' ? 0.16 : where === 'mid' ? 0.6 : 0.8;
+    say.el.style[where === 'high' ? 'top' : 'bottom'] = where === 'high' ? `calc(${Math.round(h * y)}px + var(--t))` : `calc(${Math.round(h * (1 - y))}px + var(--b))`;
+    say.el.setAttribute('role', 'status');
+    const come = 0.28 + 0.045 * say.words.length;
+    me.run = this.clock.add((dt, t) => {
+      if (this.line !== me) return false;
+      if (t < come) say.set(t / come); else if (t < come + dur) { if (say.v < 1) say.set(1); } else { const k = (t - come - dur) / 0.9; if (k >= 1) { say.el.remove(); if (this.line === me) this.line = null; return false; } say.fade(k); }
+    });
+    me.run.stop = me.run;
+  }
+
+  // ---- plumbing
+
+  // While one walks, the plates arrive one by one: no hand will open on an empty frame.
+  warm() {
+    if (this.warmed) return; this.warmed = true; const { WEAPONS = {}, RELICS = {} } = this.texts, list = ['frame', ...['page', ...Object.keys(WEAPONS), ...Object.keys(RELICS)].map((id) => 'plate_' + id)];
+    const next = () => { const f = list.shift(); if (f) image(`${this.base}ui/${f}.webp`).then(() => setTimeout(next, 150)); }; setTimeout(next, 3000);
+  }
+
+  measure() {
+    const r = this.root?.getBoundingClientRect(); this.vw = (r && r.width) || innerWidth || 390; this.vh = (r && r.height) || innerHeight || 844;
+    if (!this.probe) { this.probe = document.createElement('i'); this.probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding:var(--t) var(--r) var(--b) var(--l)'; this.root.append(this.probe); }
+    const c = getComputedStyle(this.probe), n = (v) => parseFloat(v) || 0; this.safe = { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) };
+  }
+  loadFonts() {
+    if (typeof FontFace === 'undefined' || !document.fonts) return Promise.resolve();
+    const f = (n, file, o) => { const x = new FontFace(n, `url(${this.base}fonts/${file}.woff2)`, o); document.fonts.add(x); return x.load().catch(() => null); };
+    this.letters = Promise.all([f('Veil24', 'veil-24'), f('Veil12', 'veil-12')]);
+    return Promise.all([this.letters, f('VeilText', 'veil-text'), f('VeilText', 'veil-text-italic', { style: 'italic' })]);
+  }
+  listen() {
+    let id = 0;
+    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) this.screen?.refit?.(); }); };
+    window.addEventListener('resize', this.onresize);
+    this.sideways = matchMedia('(orientation:landscape) and (max-height:520px) and (pointer:coarse)'); this.sideways.addEventListener?.('change', () => this.lie()); this.lie();
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.started && !this.busy) this.hold(); });
+    // A keyboard does what a thumb does: Enter or Space answers, arrows choose, Escape leaves.
+    this.onkey = (e) => {
+      if (e.repeat || e.ctrlKey || e.metaKey) return; const el = this.screen;
+      if (!el) { if (e.code === 'Escape' && this.started) this.hold(); return; }
+      const what = { Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', Escape: 'no', ArrowLeft: 'left', ArrowRight: 'right', KeyA: 'left', KeyQ: 'left', KeyD: 'right' }[e.code], act = what && el.keys?.[what]; if (!act) return;
+      if (what === 'ok' && el.contains(document.activeElement) && document.activeElement.matches('button')) return; // the browser clicks it
+      e.preventDefault(); act();
+    };
+    window.addEventListener('keydown', this.onkey);
+    for (const n of ['contextmenu', 'selectstart', 'dragstart', 'dblclick']) this.root.addEventListener(n, (e) => e.preventDefault());
+    for (const n of ['touchstart', 'touchmove']) this.root.addEventListener(n, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+  makeTurn() { const t = (this.turn = document.createElement('div')); t.className = 'turn'; const p = document.createElement('p'); p.textContent = this.texts?.UI?.rotate || ''; t.append(p); this.root.append(t); }
+  // The phone lies on its side: so does the eye. It is upright again when the hand is.
+  async lie() {
+    const t = this.turn; if (!this.turned || t.eye) return; t.eye = true;
+    const e = await new Eye(this.base + 'ui/').load().catch(() => null); if (!e) { t.eye = false; return; } // the words will do
+    const w = Math.round(Math.min(innerHeight * 0.94, innerWidth * 0.5, 460) / grid.dot), s = new Sheet(w, e.fit(w).h), box = document.createElement('div'), css = s.canvas.style;
+    e.open = 1; e.pupil = 1.3; print(s.px, e.compose(0), null, s.w, s.h); s.put();
+    box.style.cssText = `position:relative;width:${s.h * s.dot * 0.8}px;height:${s.w * s.dot}px`; css.position = 'absolute'; css.left = css.top = '50%'; css.margin = 0; css.transform = 'translate(-50%,-50%) rotate(90deg)'; box.append(s.canvas); t.prepend(box);
+  }
+
+  // Nothing is written there, but thumbs know: the top of the screen, touched, shows a sleeping eye. Touched again, the game waits.
+  makePeek() {
+    const p = (this.peek = document.createElement('div')); p.className = 'peek'; p.style.display = 'none'; this.root.append(p);
+    let seen = 0;
+    p.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); if (performance.now() - seen < 2400 && seen) { seen = 0; this.hold(); return; }
+      seen = performance.now(); const s = p.eye || (p.eye = sleepingEye()); p.append(s.canvas); s.set(1);
+      this.clock.run(2.4, (k) => s.set(k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3)).then(() => { if (performance.now() - seen >= 2300) s.canvas.remove(); });
+    });
+  }
+
+  // Drives the time by hand (tests, ?still=1).
+  step(dt) { this.clock.manual = true; for (let t = dt; t > 1e-6; t -= 1 / 30) this.clock.step(Math.min(t, 1 / 30)); }
+  dispose() { window.removeEventListener('resize', this.onresize); window.removeEventListener('keydown', this.onkey); this.root.remove(); }
+}
+export { Word, Say, Sheet, print, grid };

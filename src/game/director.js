@@ -1,0 +1,385 @@
+import { ENEMIES } from '../data/enemies.js';
+import { Enemy } from '../actors/enemy.js';
+import { clamp, damp, wrapPi } from '../core/mathx.js';
+import { bus as mainBus } from '../core/bus.js';
+import * as collide from '../world/collide.js';
+import { Flow } from '../world/flow.js';
+import { Strike } from '../combat/strike.js';
+import { applyHit } from '../combat/apply.js';
+
+// Holds every corpse of a place: who sleeps, who hunts, who has the right to strike now, who is still to come.
+// Fair rules live here: nobody strikes from outside the picture, two at most, never two blows landing together,
+// no blow lands within 0.75 s of being noticed, a breath after each wound.
+const MAX_ALIVE = 12, HANDS = 2, SURPRISE = 0.75;
+const VIEW = { w: 4.05, up: 12.5, down: 11 };            // metres round the camera that a phone shows
+// What the big crowns hide behind them: centre (sideways, then metres behind the foot) and half sizes of the patch of ground.
+const CROWNS = { tree_oak_a: [-0.2, 4.1, 3.3, 3.1], tree_oak_b: [-1.4, 3.9, 2.7, 3], tree_yew: [0.3, 3.9, 2.8, 2.9] };
+
+export class Director {
+  constructor(ctx) {
+    this.ctx = ctx; ctx.director = this;
+    ctx.bus ||= mainBus; ctx.enemies ||= [];
+    this.kit = { ...collide, Strike, applyHit, ...(ctx.kit || {}) };
+    this.time = 0; this.frozen = false; this.tempo = 1; this.stealth = 1; this.threat = 0; this.mercy = 0; this.lastStart = -9;
+    this.noise = 0; this.sound = { x: 0, z: 0, t: -9 };
+    this.holders = []; this.later = []; this.arrivals = []; this.rouses = []; this.targets = [];
+    this.cleared = true; this.grip = null; this.dt = 1 / 120; this.count = 0; this.kills = 0; this.released = -9; this.presence = 4; this.shadow = 0; this.look = 0; this.crowd = 0; this.behind = 0; this.dim = 0; this.early = false; this.crowns = []; this.tall = []; this.shown = [];
+    const on = (n, f) => ctx.bus.on(n, f);
+    this.off = [
+      on('hurt', () => { this.mercy = this.time + 0.8; }),
+      on('kill', (k) => this.onKill(k)),
+      on('hit', (h) => { if (h.attacker === ctx.hero) this.heard(7); }),
+      on('clash', () => this.heard(9)),
+      on('foot', (f) => this.onFoot(f)),
+    ];
+    this.pl = { x: 0, y: 0, z: 0, set: put }; this.pr = { x: 0, y: 0, z: 0, set: put }; this.ph = { x: 0, y: 0, z: 0, set: put };
+  }
+  destroy() { this.leave(); for (const f of this.off) f(); }
+
+  // ------------------------------------------------------------ places
+  enter(build, followers = []) {
+    this.leave();
+    const c = this.ctx, step = build.step ?? c.run?.step ?? 0, depth = c.meta?.depth ?? 0;
+    this.build = build; this.kit = { ...collide, Strike, applyHit, ...(c.kit || {}) };
+    this.time = 0; this.mercy = 0; this.lastStart = -9; this.noise = 0; this.count = 0; this.kills = 0; this.released = -9; this.presence = 3; this.threat = 0;
+    this.tempo = clamp(1.12 - 0.02 * step - 0.05 * depth, 0.85, 1.15); this.early = step <= 1 && depth === 0;      // the first place teaches
+    this.frozen = false; this.wide = null; this.dim = 0; if (c.stage) c.stage.shown = this.shown;
+    this.crowns = (build.props || []).filter((p) => CROWNS[p.id]).map((p) => { const [u, b, rx, rz] = CROWNS[p.id], s = p.s || 1; return { x: p.x + u * s * (p.flip ? -1 : 1), z: p.z - b * s, rx: rx * s, rz: rz * s, fx: p.x, fz: p.z }; });
+    this.tall = (build.solids || []).filter((q) => q.type === 'seg' && q.h > 1.3 && Math.abs(q.x2 - q.x1) > 0.05);
+    for (const s of build.spawns || []) {
+      const spec = { ...s, weak: !!s.weak };
+      this.count++;
+      if (s.trigger === 'later' || this.ctx.enemies.length >= MAX_ALIVE) this.later.push(spec); else this.add(spec);
+    }
+    (followers || []).slice(0, 3).forEach((f, i) => { this.count++; this.arrivals.push({ at: 3 + i * 0.55, spec: { ...f, trigger: 'hunt', group: 'followers' } }); });
+    this.cleared = this.count === 0;
+  }
+  add(spec) {
+    const e = new Enemy(spec.type, spec, this.ctx);
+    if (e.radius > 0.6 && !this.wide && this.ctx.world) this.wide = new Flow(this.ctx.world, { radius: e.radius + 0.05 });       // the big ones do not pass everywhere
+    e.group = spec.group; e.trigger = spec.trigger || 'sight';
+    const pose = spec.pose || (e.trigger === 'wake' ? 'lie' : 'stand');
+    if (e.trigger !== 'hunt') { if (pose === 'lie') e.lieDown(); else if (e.trigger === 'wake') e.sleep(pose); }
+    if (e.trigger === 'near') e.dull = 0.6;                       // lost in what it does: it must feel you close
+    if (spec.still) { e.still = true; this.count--; }             // never moves, never counts
+    this.ctx.enemies.push(e);
+    if (e.trigger === 'hunt') { e.aware = true; e.noticedAt = this.time; e.eyesTo = 0.8; this.ctx.bus.emit('notice', { who: e }); e.brain.go(e.brain.home || 'hunt'); }
+    return e;
+  }
+  leave() {
+    for (const e of this.ctx.enemies) e.dispose();
+    this.ctx.enemies.length = 0; this.holders.length = 0; this.later.length = 0; this.arrivals.length = 0; this.rouses.length = 0; this.shown.length = 0; this.cleared = true;
+  }
+  // Those who were after you when you left. Ask before leave().
+  get followers() {
+    return this.ctx.enemies.filter((e) => e.alive && e.aware && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && e.type !== 'abomination' && e.type !== 'precedent' && e.d < 12)
+      .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon, missing: e.missing, x: 0, z: 0, yaw: 0 }));
+  }
+
+  // ------------------------------------------------------------ one step
+  step(dt) {
+    if (dt <= 0) return;
+    const { hero, enemies, flow } = this.ctx;
+    this.time += dt; this.dt = dt;
+    this.stealth = hero.mods?.sight ?? 1;
+    this.listen(dt);
+    flow?.target?.(hero.x, hero.z); this.wide?.target(hero.x, hero.z);
+    this.wake(); this.arrive(); this.hold();
+    for (let i = 0; i < enemies.length; i++) enemies[i].step(dt);
+    this.apart(dt);
+    if ((this.look -= dt) <= 0) { this.look = 0.15; this.surround(); }
+    let alive = 0, load = 0;
+    for (const e of enemies) if (e.alive && !e.still) { alive++; if (e.aware) load += e.def.budget * (e.weak ? 0.5 : 1) * clamp(1.4 - e.d / 14, 0.25, 1); }
+    const to = hero.alive ? clamp(load > 0 ? 0.22 + load / 9 : 0) : 0;
+    this.threat = damp(this.threat, to, to > this.threat ? 2.2 : 0.35, dt);
+    if (!this.cleared && alive === 0 && !this.later.length && !this.arrivals.length) { this.cleared = true; this.ctx.bus.emit('clear', { build: this.build }); }
+  }
+  get alive() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && !e.still) n++; return n; }
+  get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware) n++; return n; }
+
+  // What the hero lets them hear: a run, a blow, a fall.
+  listen(dt) {
+    const h = this.ctx.hero, v = Math.hypot(h.vx || 0, h.vz || 0);
+    const r = h.phase === 'dodge' ? 4.5 : h.phase === 'hit' ? 5.5 : v > 3 ? 5.2 : v > 1 ? 1.7 : 0;
+    this.noise = Math.max(r, this.noise - 9 * dt);
+    if (r > 1) { this.sound.x = h.x; this.sound.z = h.z; this.sound.t = this.time; }
+  }
+  heard(r) { this.noise = Math.max(this.noise, r); const h = this.ctx.hero; this.sound.x = h.x; this.sound.z = h.z; this.sound.t = this.time; }
+
+  // A crowd opens round the hero: each one leaves the side where another already is.
+  surround() {
+    const L = this.ctx.enemies, h = this.ctx.hero; this.crowd = 0; this.behind = 0;
+    for (const e of L) {
+      e.spread = 0; if (!e.alive || !e.aware || e.d > 6) continue;
+      this.crowd++;
+      e.round = Math.atan2(e.x - h.x, e.z - h.z); e.front = Math.abs(wrapPi(e.round - h.yaw)) < 1.2;
+      if (!e.front) this.behind++;
+    }
+    // It comes out on the shorter side of what hides it.
+    for (const e of L) {
+      e.masked = e.alive && e.aware && e.d < 6.5 && this.masked(e.x, e.z); if (!e.masked) continue;
+      const a = Math.atan2(e.x - h.x, e.z - h.z);
+      for (let k = 0.3; k < 2 && !e.spread; k += 0.35) for (let s = -1; s < 2; s += 2) if (!this.masked(h.x + Math.sin(a - s * k) * e.d, h.z + Math.cos(a - s * k) * e.d)) { e.spread = s; break; }
+    }
+    this.reveal();
+    if (this.crowd < 2) return;
+    for (const e of L) {
+      if (!e.alive || !e.aware || e.d > 6 || e.masked) continue;
+      let gap = 9;
+      for (const o of L) { if (o === e || !o.alive || !o.aware || o.d > 6) continue; const a = wrapPi(e.round - o.round); if (Math.abs(a) < Math.abs(gap)) gap = a; }
+      // round = angle seen from the hero; walking with side = 1 makes it decrease
+      if (Math.abs(gap) < 1.9) e.spread = gap === 0 ? e.rng.sign() : gap > 0 ? -1 : 1;
+    }
+  }
+
+  // Round whom the picture must open its leaves: who is about to strike, then who is awake and hidden, the closest first. Two at most.
+  reveal() {
+    const S = this.shown; S.length = 0;
+    for (const e of this.holders) if (S.length < 2) S.push(e);
+    while (S.length < 2) { let best = null; for (const e of this.ctx.enemies) if (e.masked && e.alive && !S.includes(e) && (!best || e.d < best.d)) best = e; if (!best) break; S.push(best); }
+  }
+
+  // ------------------------------------------------------------ the right to strike
+  visible(e, m = 0) {
+    const t = this.ctx.stage?.cam?.target, h = this.ctx.hero, x = t && (t.x || t.z) ? t.x : h.x, z = t && (t.x || t.z) ? t.z : h.z;
+    return Math.abs(e.x - x) < VIEW.w + m && e.z - z > -VIEW.up - m && e.z - z < VIEW.down + m;
+  }
+  // Behind a crown of leaves or a high wall the player does not see it: nobody strikes from there. (The picture opens by itself round the hero.)
+  masked(x, z) {
+    const h = this.ctx.hero, near = Math.hypot(x - h.x, (z - h.z) * 0.67) < 1.5;
+    for (const c of this.crowns) {
+      if (near && c.fz > h.z + 0.3) continue;
+      const u = (x - c.x) / c.rx, b = (z - c.z) / c.rz;
+      if (u * u + b * b < 1 || (Math.abs(x - c.fx) < 0.5 && z < c.fz && z > c.fz - 2.5)) return true;
+    }
+    for (const w of this.tall) {
+      const k = (x - w.x1) / (w.x2 - w.x1); if (k < 0 || k > 1) continue;
+      const f = w.z1 + (w.z2 - w.z1) * k; if (f > z && w.h - (f - z) * 0.9 > 1.05 && !(near && f > h.z + 0.3)) return true;
+    }
+    return false;
+  }
+  may(e, wind) {
+    const h = this.ctx.hero, t = this.time;
+    if (this.frozen || !h.alive || t < this.mercy || t + wind - e.noticedAt < SURPRISE || !this.visible(e) || this.masked(e.x, e.z)) return false;
+    if (this.crowd > 2 && e.front && this.behind > 0 && e.rng.chance(0.6)) return false;      // those behind you go first
+    const at = t + wind, cost = e.def.cost || 1; let n = 0;
+    for (const o of this.holders) { if (o === e) continue; n += o.token; if (Math.abs(o.hitAt - at) < 0.3) return false; }
+    if (n + cost > HANDS || t - this.lastStart < (e.weak ? 0.28 : 0.18)) return false;
+    e.token = cost; e.hitAt = at; this.lastStart = t;
+    if (!this.holders.includes(e)) this.holders.push(e);
+    this.reveal();
+    return true;
+  }
+  release(e) { const i = this.holders.indexOf(e); if (i >= 0) this.holders.splice(i, 1); e.token = 0; }
+  // Is somebody else on him?
+  pressure(e) { let n = 0; for (const o of this.holders) if (o !== e) n++; return n; }
+  // Whom a blow can touch: the hero, and the other dead when it is wide enough.
+  targetsOf(e) {
+    const T = this.targets, h = this.ctx.hero; T.length = 0;
+    if (h.alive) T.push(h);
+    if (e.blow && e.blow.move.dmg > 0) for (const o of this.ctx.enemies) if (o !== e && o.alive && !o.lying && Math.abs(o.x - e.x) < 5 && Math.abs(o.z - e.z) < 5) T.push(o);
+    return T;
+  }
+
+  // ------------------------------------------------------------ who wakes, who comes
+  onNotice(e) {
+    this.voice(e, 'alert');
+    for (const o of this.ctx.enemies) {
+      if (o === e || !o.alive || o.aware || o.asleep || o.still) continue;
+      const d = Math.hypot(o.x - e.x, o.z - e.z);
+      if (o.group === e.group && d < 9) this.rouse(o, (o.weak ? 0.12 : 0.3) + d * (o.weak ? 0.05 : 0.1) + e.rng.range(0, 0.4));
+      else if (d < 5) o.suspicion = Math.max(o.suspicion, 0.45);
+    }
+  }
+  rouse(e, delay) { for (const r of this.rouses) if (r.e === e) { r.at = Math.min(r.at, this.time + delay); return; } this.rouses.push({ e, at: this.time + delay }); }
+  sleepers(e, r) { let n = this.later.length; for (const o of this.ctx.enemies) if (o !== e && o.alive && !o.aware && !o.still && Math.hypot(o.x - e.x, o.z - e.z) < r) n++; return n; }
+  scream(e, r) {
+    this.voice(e, 'scream');
+    this.ctx.bus.emit('scream', { who: e });
+    for (const o of this.ctx.enemies) if (o !== e && o.alive && !o.aware && !o.still && Math.hypot(o.x - e.x, o.z - e.z) < r) this.rouse(o, 0.4 + e.rng.range(0, 0.9));
+    this.called = true;
+  }
+  wake() {
+    const h = this.ctx.hero, R = this.rouses;
+    for (let i = R.length - 1; i >= 0; i--) if (this.time >= R[i].at) { const e = R[i].e; R.splice(i, 1); if (e.alive && !e.aware) { if (e.asleep) e.getUp(); else e.notice(); } }
+    if (!h.alive || this.frozen) return;
+    for (const e of this.ctx.enemies) {
+      if (!e.alive || !e.asleep || e.rising) continue;
+      if (e.trigger === 'near' && e.def.voice !== 'flayed' && e.d < 2.6) { e.getUp(); continue; }
+      // They let you walk past. Then the one behind you, then the others.
+      if (e.trigger === 'wake' && ((h.z < e.z - 1.6 && e.d < 7) || e.d < 1.05)) {
+        for (const o of this.ctx.enemies) if (o.alive && o.asleep && o.trigger === 'wake' && (o.group === e.group || o.d < 4)) this.rouse(o, o === e ? 0 : 0.25 + e.rng.range(0, 0.9) + (o.group === e.group ? 0 : 1.2));
+      }
+    }
+  }
+  // A hand on the ankle: the hero can strike, he cannot leave. A dodge tears him away.
+  snare(e, t) {
+    const h = this.ctx.hero; if (h.iframe || h.phase === 'dodge' || !h.alive) return;
+    this.grip = { e, t, x: h.x, z: h.z }; this.ctx.bus.emit('grab', { who: e, hero: h });
+  }
+  hold() {
+    const g = this.grip, h = this.ctx.hero; if (!g) return;
+    g.t -= this.dt;
+    if (g.t <= 0 || !g.e.alive || h.phase === 'dodge' || h.phase === 'stagger' || !h.alive) { this.grip = null; return; }
+    const dx = h.x - g.x, dz = h.z - g.z, d = Math.hypot(dx, dz), room = 0.16;
+    if (d > room) { h.x = g.x + (dx / d) * room; h.z = g.z + (dz / d) * room; h.vx *= 0.3; h.vz *= 0.3; }
+  }
+  arrive() {
+    const c = this.ctx;
+    for (let i = this.arrivals.length - 1; i >= 0; i--) {
+      const a = this.arrivals[i];
+      if (this.time < a.at || this.alive >= MAX_ALIVE) continue;
+      this.arrivals.splice(i, 1);
+      const p = c.build.entry || c.hero, out = this.kit.nearestFloor ? this.kit.nearestFloor(p.x + c.rng.range(-0.8, 0.8), p.z + 0.4, c.world, 0.4, {}) : p;
+      this.add({ ...a.spec, x: out.x, z: out.z, yaw: p.yaw ?? Math.PI });
+    }
+    if (!this.later.length || !c.hero.alive || this.frozen) return;
+    let alive = 0, awake = 0; for (const e of c.enemies) if (e.alive) { alive++; if (e.aware) awake++; }
+    const start = this.called || this.kills > 0 || awake > 0;
+    if (!start || awake > 1 || alive >= MAX_ALIVE || this.time - this.released < 2.2) return;
+    if (!this.called && this.kills === 0 && this.time < 6) return;
+    // the next group, two at a time, never out of thin air: from beyond the picture
+    const g = this.later[0].group; let n = 0;
+    for (let i = 0; i < this.later.length && n < 2; i++) {
+      const s = this.later[i]; if (s.group !== g) continue;
+      const at = this.beyond(s); if (!at) continue;
+      this.later.splice(i--, 1); n++;
+      this.add({ ...s, x: at.x, z: at.z, trigger: 'hunt' });
+    }
+    if (n) this.released = this.time;
+  }
+  beyond(s) {
+    if (!this.visible(s, 0.5)) return s;
+    const c = this.ctx, b = c.build, h = c.hero, far = [];
+    for (const p of [b.entry, ...(b.exits || [])]) if (p && !this.visible(p, 0.3)) far.push(p);
+    if (far.length) { const p = c.rng.pick(far); return { x: p.x, z: p.z }; }
+    void h; return this.time - this.released > 7 ? { x: s.x, z: s.z } : null;
+  }
+
+  // ------------------------------------------------------------ fear
+  onKill({ target, result }) {
+    if (!target || target.team !== 'dead') return;
+    this.kills++;
+    this.heard(6);
+    // A death cry carries. Those who stand next to it turn round, the others answer from the dark.
+    for (const o of this.ctx.enemies) if (o.alive && !o.aware && !o.asleep && !o.still && o.def.voice === 'flayed' && Math.hypot(o.x - target.x, o.z - target.z) < 17) this.rouse(o, (Math.hypot(o.x - target.x, o.z - target.z) < 5.5 ? 0.15 : 0.8) + o.rng.range(0, 0.9));
+    const head = result?.sever === 2, true_ = result?.crit || result?.truth;
+    if (!true_) return;
+    for (const o of this.ctx.enemies) if (o !== target && o.alive && o.aware && o.type !== 'noble' && o.type !== 'precedent' && Math.hypot(o.x - target.x, o.z - target.z) < 6.5) o.fear((head ? 0.9 : 0.5) * (o.def.budget > 5 ? 0.4 : 1) * o.rng.range(0.85, 1.15));
+  }
+
+  // The Eye. They stop where they are and look down.
+  eye(on) { this.frozen = on; for (const e of this.ctx.enemies) if (e.alive) e.freeze(on); if (!on) this.mercy = Math.max(this.mercy, this.time + 0.7); }
+
+  // Never two in the same place.
+  apart(dt) {
+    const L = this.ctx.enemies, h = this.ctx.hero, n = L.length;
+    for (let i = 0; i < n; i++) { const a = L[i]; a.sx = 0; a.sz = 0; }
+    if (this.frozen) return;
+    for (let i = 0; i < n; i++) {
+      const a = L[i]; if (!a.alive || a.lying) continue;
+      for (let j = i + 1; j < n; j++) {
+        const b = L[j]; if (!b.alive || b.lying) continue;
+        let dx = b.x - a.x, dz = b.z - a.z; const min = a.radius + b.radius, room = min + 0.55, d2 = dx * dx + dz * dz;
+        if (d2 > room * room) continue;
+        const d = Math.sqrt(d2) || 1e-3; dx /= d; dz /= d;
+        const k = 1 - (d - min) / 0.55, ma = b.mass / (a.mass + b.mass), mb = 1 - ma, s = clamp(k, 0, 1.5) * 1.7;
+        a.sx -= dx * s * ma * 2; a.sz -= dz * s * ma * 2; b.sx += dx * s * mb * 2; b.sz += dz * s * mb * 2;
+        if (d < min) { const p = Math.min((min - d) * 0.5, 2.4 * dt); a.nudge(-dx * p * ma * 2, -dz * p * ma * 2); b.nudge(dx * p * mb * 2, dz * p * mb * 2); }
+      }
+      if (!h.alive) continue;
+      const dx = a.x - h.x, dz = a.z - h.z, min = a.radius + h.radius, d2 = dx * dx + dz * dz;
+      if (d2 < min * min) {
+        const d = Math.sqrt(d2) || 1e-3, p = Math.min(min - d, 3 * dt);
+        a.nudge((dx / d) * p * (a.mass > 2 ? 0.2 : 0.7), (dz / d) * p * (a.mass > 2 ? 0.2 : 0.7));
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ signs: what the player reads
+  // The truth of a blow, always the same: eyes, a dull glint, a breath, `tell` seconds before it can touch.
+  tell(e, b) {
+    const s = this.ctx.stage, p = this.ph;
+    this.voice(e, 'attack');
+    if (!s?.fx?.glint) return;
+    if (e.armed && e.body.tip) e.body.tip(p); else if (e.body.hand) e.body.hand(p, b.move.hands === 'L' ? 'L' : 'R'); else p.set(e.x, e.def.height * 0.75, e.z);
+    s.fx.glint(p, e.def.height > 2.3 ? 1.5 : 1, 'warn');
+  }
+  // The ground answers.
+  quake(e, x, z, r) {
+    const s = this.ctx.stage;
+    s?.cam?.shake?.(0.16, 0.45); s?.fx?.wave?.(QP.set(x, 0.02, z), r * 1.25, 0.45); s?.fx?.dust?.(QP, r * 0.8, 16);
+    this.play(e.def.voice === 'abom' ? 'abom_slam' : 'swing_heavy', { x, z }, 1);
+    this.ctx.bus.emit('quake', { who: e, x, z, r });
+  }
+  impact(e, k) {
+    const s = this.ctx.stage;
+    s?.cam?.shake?.(0.12 * k, 0.4); s?.fx?.dust?.({ x: e.x, y: 0, z: e.z }, 1.4, 14); s?.fx?.chips?.({ x: e.x + Math.sin(e.yaw) * e.radius, y: 1.2, z: e.z + Math.cos(e.yaw) * e.radius }, { x: -Math.sin(e.yaw), y: 0.4, z: -Math.cos(e.yaw) }, 12);
+    this.play('abom_slam', e, 0.9);
+    this.ctx.bus.emit('crash', { who: e });
+  }
+  play(name, e, gain = 1, o = null) {
+    const a = this.ctx.audio; if (!a?.play) return;
+    const t = this.ctx.stage?.cam?.target, h = this.ctx.hero, dx = e.x - (t ? t.x : h.x), dz = e.z - (t ? t.z : h.z);
+    a.play(name, { x: dx, z: dz, gain, ...(o || {}) });
+  }
+  voice(e, what) {
+    const v = VOICES[e.def.voice]; if (!v) return;
+    const n = v[what]; if (!n) return;
+    const small = e.type === 'frais_f';
+    this.play(n, e, (what === 'idle' ? 0.55 : 1) * (e.weak ? 0.75 : 1), small ? { rate: 1.12 } : null);
+  }
+
+  // ------------------------------------------------------------ once per picture
+  frame(real, sim) {
+    const { stage, enemies, hero } = this.ctx, fx = stage?.fx;
+    for (const e of enemies) {
+      if (!e.alive) { if (e.lit) { e.lit = false; fx?.eyes?.(e.key, this.pl, this.pr, 0, 0); } continue; }
+      this.sockets(e);
+      const face = clamp(Math.cos(e.yaw + (e.body.lookYaw || 0)) * 0.5 + 0.5 + 0.15);
+      e.lit = true;
+      fx?.eyes?.(e.key, this.pl, this.pr, e.hasHead ? e.eyes : 0, face);
+      e.voiceT -= sim;
+      if (e.voiceT <= 0) { e.voiceT = e.rng.range(e.aware ? 2.5 : 4, e.aware ? 6 : 10); if (!e.lying && !this.frozen && e.d < 15 && !e.blow) this.voice(e, 'idle'); }
+    }
+    void hero; this.haunt(sim); if (this.build?.kind === 'boss') this.gloom(real);
+  }
+  // The last mood of the noble: the fires sink, the court goes away. It only comes back while his blade catches the light, before each blow.
+  gloom(dt) {
+    const L = this.ctx.stage?.lights; if (!L) return;
+    let n = null; for (const e of this.ctx.enemies) if (e.alive && e.type === 'noble' && e.brain.mood === 3) n = e;
+    if (!n && this.dim === 0) return;
+    const lit = n && n.flareT > 0; this.dim = damp(this.dim, n ? (lit ? 0.4 : 0.97) : 0, lit ? 22 : 1.8, dt); if (!n && this.dim < 0.02) this.dim = 0;
+    L.dark = this.dim;
+  }
+  sockets(e) {
+    const b = e.body, l = this.pl, r = this.pr;
+    if (b.eye && b.eye(l, 'l') && b.eye(r, 'r')) return;
+    const h = this.ph; h.set(e.x, e.def.height * 0.93, e.z); b.head?.(h);
+    const c = Math.cos(e.yaw), s = Math.sin(e.yaw);
+    l.set(h.x + s * 0.1 + c * 0.035, h.y + 0.02, h.z + c * 0.1 - s * 0.035); r.set(h.x + s * 0.1 - c * 0.035, h.y + 0.02, h.z + c * 0.1 + s * 0.035);
+  }
+  // Nobody is there. Somebody walks at your pace, a little late, and stops when you stop.
+  haunt(dt) {
+    if (this.engaged > 0 || this.frozen || !this.build || this.build.kind === 'feu' || this.build.kind === 'boss') { this.shadow = 0; return; }
+    if (this.shadow > 0) { this.shadow -= dt; return; }
+    if ((this.presence -= dt) > 0) return;
+    this.presence = this.ctx.rng.range(9, 20);
+    if (this.ctx.rng.chance(0.5)) { this.shadow = this.ctx.rng.range(4, 8); this.shadowX = this.ctx.rng.sign() * this.ctx.rng.range(3, 5); }
+    else { const h = this.ctx.hero, s = this.ctx.rng.sign(); this.play('flayed_idle', { x: h.x + s * 6, z: h.z - 5 }, 0.3); }
+  }
+  onFoot({ who, x, z }) {
+    if (who !== this.ctx.hero || !(this.shadow > 0)) return;
+    const stone = this.build && this.build.biome !== 'foret';
+    this.play(stone ? 'step_stone' : 'step_grass', { x: x + this.shadowX, z: z + 4 }, 0.35, { delay: 0.19, rate: 0.9 });
+  }
+}
+
+const QP = { x: 0, y: 0, z: 0, set: put };
+function put(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
+const VOICES = {
+  flayed: { idle: 'flayed_idle', alert: 'flayed_alert', attack: 'flayed_attack', scream: 'flayed_attack', death: 'flayed_death', swing: 'swing_light' },
+  bone: { idle: 'bone_idle', alert: 'bone_idle', attack: 'bone_attack', death: 'bone_death', swing: 'swing_sword' },
+  abom: { idle: 'abom_idle', alert: 'abom_idle', attack: 'abom_idle', roar: 'abom_roar', scream: 'abom_roar', death: 'abom_death', swing: 'swing_heavy' },
+};
+void ENEMIES; void wrapPi;

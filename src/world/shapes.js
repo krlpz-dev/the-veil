@@ -1,0 +1,55 @@
+// How much room every painted object takes, in metres at scale 1. Used only to compose and to collide; pictures come from env.json.
+// w: painted width. foot: radius kept free of other objects. crown: [half width, from, to, shift] = the mass that hides the ground behind it,
+// thin: how much of it stops the eye. seg: [dx, dz, r] half length of a long thing as it lies on the ground (mirrored with it).
+import { PROPS } from '../data/props.js';
+
+const S = {
+  tree_oak_a: { w: 7.3, foot: 1.3, crown: [3.3, 2.4, 8.0] }, tree_oak_b: { w: 7.2, foot: 1.35, crown: [2.6, 2.4, 7.4, -1.2] }, tree_yew: { w: 6.2, foot: 1.1, crown: [2.7, 2.3, 7.4] },
+  tree_dead_a: { w: 4.6, foot: 0.8, crown: [1.7, 1.2, 6.2, -0.1], thin: 0.55 }, tree_dead_b: { w: 3.7, foot: 0.75, crown: [1.3, 0.8, 4.9, -0.1], thin: 0.55 }, tree_red: { w: 2.2, foot: 0.45, crown: [0.95, 1.8, 4.5], thin: 0.4 },
+  canopy_a: { w: 5.2, foot: 0, crown: [2.5, -1.5, 2.7] }, canopy_b: { w: 5, foot: 0, crown: [2.4, -1.5, 2.6] },
+  stump: { w: 1.4, foot: 0.65 }, log: { w: 2.4, foot: 0.8, seg: [0.85, -0.45, 0.3] },
+  fern_green: { w: 1.5, foot: 0.42 }, fern_bronze: { w: 1.25, foot: 0.38 }, bush_dark: { w: 1.8, foot: 0.6 }, bush_red: { w: 1.4, foot: 0.52 }, thorn_dead: { w: 1.5, foot: 0.45 },
+  mushrooms: { w: 0.56, foot: 0.2 }, grass_a: { w: 0.7, foot: 0.22 }, grass_b: { w: 1.1, foot: 0.3 }, ivy: { w: 2.2, foot: 0.55 }, roots: { w: 2.6, foot: 0.5 },
+  boulders_a: { w: 2.6, foot: 1.05 }, boulders_b: { w: 1.8, foot: 0.72 }, slab: { w: 1.9, foot: 0.6 }, rubble_a: { w: 1.9, foot: 0.7 }, rubble_b: { w: 1.5, foot: 0.45 },
+  grave_a: { w: 0.84, foot: 0.42 }, grave_b: { w: 0.9, foot: 0.4 }, stele_eye: { w: 1.0, foot: 0.5, crown: [0.45, 0, 2] },
+  column: { w: 1.1, foot: 0.55, crown: [0.5, 0, 3.4] }, column_broken: { w: 1.0, foot: 0.52, crown: [0.4, 0, 1.9] }, column_fallen: { w: 2.7, foot: 0.9, seg: [1.0, -0.65, 0.34] },
+  statue_headless: { w: 1.16, foot: 0.62, crown: [0.5, 0, 2.6] }, statue_veiled: { w: 1.5, foot: 0.72, crown: [0.5, 0, 2.8] },
+  sarcophagus: { w: 2.3, foot: 1.05, seg: [0.5, -0.3, 0.55] }, well: { w: 1.84, foot: 0.95 }, altar: { w: 2.1, foot: 0.95 },
+  fence: { w: 1.7, foot: 0.6, seg: [0.6, -0.33, 0.12] }, stakes: { w: 1.8, foot: 0.65 }, cage: { w: 1.24, foot: 0.45, crown: [0.6, 0, 3.2, -0.4], thin: 0.5 }, cart: { w: 2.6, foot: 1.1 },
+  barrel: { w: 0.8, foot: 0.4 }, crates: { w: 1.4, foot: 0.62 }, weapon_rack: { w: 1.8, foot: 0.7 }, banner: { w: 1.5, foot: 0 },
+  brazier: { w: 0.9, foot: 0.45 }, candles: { w: 0.56, foot: 0.22 }, lantern_post: { w: 0.6, foot: 0.28 }, campfire: { w: 1.2, foot: 0.6 }, lectern: { w: 0.8, foot: 0.4 },
+  lady: { w: 0.5, foot: 0.4 }, bones: { w: 1.0, foot: 0.32 }, skulls: { w: 0.96, foot: 0.42 },
+  corpse_lying: { w: 1.6, foot: 0.6 }, corpse_seated: { w: 1.12, foot: 0.48 }, corpse_pile: { w: 2.0, foot: 0.9 },
+};
+// Things ENV painted on top of the list of src/data/props.js: h, solid, cast as there.
+const MORE = {
+  ivy_wall: { h: 2.5, solid: 0, cast: 0, w: 1.24, foot: 0.2 }, ruin_corner: { h: 1.6, solid: 0.95, cast: 0.7, w: 2.7, foot: 1.05 }, iron_fence: { h: 2.2, solid: 0.5, cast: 0.05, w: 1.5, foot: 0.55, seg: [0.6, 0.36, 0.1] },
+  corpse_seated_2: { h: 1, solid: 0.5, cast: 0.25, w: 1.44, foot: 0.6 }, chair: { h: 0.6, solid: 0.3, cast: 0.1, w: 0.84, foot: 0.36 }, shoes: { h: 0.15, solid: 0, cast: 0, w: 0.9, foot: 0.32 }, doll: { h: 0.1, solid: 0, cast: 0, w: 0.44, foot: 0.18 },
+  cradle: { h: 0.8, solid: 0.4, cast: 0.25, w: 0.96, foot: 0.45 }, bowls: { h: 0.1, solid: 0, cast: 0, w: 0.6, foot: 0.22 }, bundle: { h: 0.4, solid: 0, cast: 0, w: 0.96, foot: 0.36 }, clothesline: { h: 1.7, solid: 0, cast: 0, w: 1.8, foot: 0.55 },
+  bench: { h: 0.6, solid: 0.5, cast: 0.2, w: 1.7, foot: 0.65, seg: [0.62, 0.34, 0.2] }, bucket: { h: 0.3, solid: 0, cast: 0, w: 0.62, foot: 0.24 }, mirror: { h: 1.8, solid: 0.35, cast: 0.3, w: 0.84, foot: 0.42 },
+  grave_open: { h: 0.3, solid: 0.7, cast: 0, w: 2.3, foot: 0.95 }, cairn: { h: 0.9, solid: 0.3, cast: 0.3, w: 0.8, foot: 0.4 },
+  table: { h: 0.8, solid: 0.6, cast: 0.3, w: 1.45, foot: 0.72 },
+  // landmarks
+  head_fallen: { h: 1.6, solid: 1.05, cast: 0.9, w: 2.6, foot: 1.3 }, hand_stone: { h: 0.7, solid: 0.75, cast: 0.35, w: 2, foot: 0.95 }, bell: { h: 1.2, solid: 0.6, cast: 0.5, w: 1.3, foot: 0.7 },
+  tree_shoes: { h: 4.6, solid: 0.5, cast: 0.4, w: 3.6, foot: 0.8, crown: [1.4, 1.2, 4.8], thin: 0.55 }, bed: { h: 0.9, solid: 0.75, cast: 0.3, w: 2, foot: 0.95 }, door_alone: { h: 2.3, solid: 0.45, cast: 0.4, w: 1.05, foot: 0.6 },
+  boat: { h: 0.8, solid: 0.85, cast: 0.4, w: 3, foot: 1.2 }, clothes_folded: { h: 0.2, solid: 0, cast: 0, w: 0.62, foot: 0.24 },
+  // hung on a wall: painted from the front, anchor in the middle of the bottom edge
+  banner_2: { h: 2.1, solid: 0, cast: 0, w: 1.5, foot: 0 }, sconce: { h: 0.66, solid: 0, cast: 0, w: 0.3, foot: 0 }, chains: { h: 1.45, solid: 0, cast: 0, w: 0.9, foot: 0 }, window_bars: { h: 1.3, solid: 0, cast: 0, w: 0.95, foot: 0 }, coats: { h: 1.43, solid: 0, cast: 0, w: 1.6, foot: 0 }, plaque_eye: { h: 0.8, solid: 0, cast: 0, w: 0.8, foot: 0 },
+  ivy_hang: { h: 1.78, solid: 0, cast: 0, w: 1.85, foot: 0 }, roots_hang: { h: 1.73, solid: 0, cast: 0, w: 1.65, foot: 0 }, door: { h: 2.17, solid: 0, cast: 0, w: 1.65, foot: 0 }, portcullis: { h: 2.6, solid: 0, cast: 0, w: 2, foot: 0 }, cloth_nailed: { h: 1.15, solid: 0, cast: 0, w: 1.4, foot: 0 },
+};
+// Several paintings of the same thing.
+export const VARIANTS = {
+  fern_green: ['fern_green', 'fern_green_2'], fern_bronze: ['fern_bronze', 'fern_bronze_2'], bush_dark: ['bush_dark', 'bush_dark_2'], bush_red: ['bush_red', 'bush_red_2'], boulders_a: ['boulders_a', 'boulders_a_2'], boulders_b: ['boulders_b', 'boulders_b_2'],
+  grass_a: ['grass_a', 'grass_a_2', 'grass_a_3'], grass_b: ['grass_b', 'grass_b_2'], bones: ['bones', 'bones_2', 'bones_3'], tree_red: ['tree_red', 'tree_red_2'], corpse_lying: ['corpse_lying', 'corpse_lying_2'], grave_b: ['grave_b', 'grave_b_2'],
+  stakes: ['stakes', 'stakes_2'], cart: ['cart', 'cart_2'], barrel: ['barrel', 'barrel_2'], crates: ['crates', 'crates_2'], candles: ['candles', 'candles_2'], stump: ['stump', 'stump_2'], banner: ['banner', 'banner', 'banner_2'],
+  statue_veiled: ['statue_veiled', 'statue_veiled_2'], canopy_a: ['canopy_a', 'canopy_a_2'], canopy_b: ['canopy_b', 'canopy_b_2'],
+};
+const cache = new Map();
+// Everything known about an id, variants included.
+export function shape(id) {
+  let s = cache.get(id); if (s) return s;
+  const base = MORE[id] || PROPS[id] ? id : id.replace(/_\d+$/, ''), p = MORE[base] || PROPS[base];
+  if (!p) throw new Error('unknown prop ' + id);
+  s = { h: p.h, solid: p.solid, cast: p.cast, thin: 1, ...(S[base] || {}), ...(MORE[base] || {}), id, base }; cache.set(id, s);
+  return s;
+}

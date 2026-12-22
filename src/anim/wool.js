@@ -1,0 +1,68 @@
+import { DataTexture, Mesh, RepeatWrapping, RGBAFormat, SRGBColorSpace, LinearFilter, LinearMipmapLinearFilter } from 'three';
+import { Cape } from '../physics/cloth.js';
+import { makeRng } from '../core/rng.js';
+import { J, SEG } from './skeleton.js';
+import { qrot } from './flat.js';
+import { smooth } from '../core/mathx.js';
+import { twin } from './flesh.js';
+
+// The capes of those who still have one. PHYS makes the wool move; here it is cut, dyed and hung on a body.
+const CUT = {
+  hero: { cloth: { cols: 7, rows: 10, width: 0.92, length: 1.04, seed: 7 }, dye: [24, 28, 62], worn: [58, 60, 74] },
+  noble: { cloth: { cols: 7, rows: 10, width: 1.12, length: 1.3, torn: 0.2, seed: 3 }, dye: [42, 15, 16], worn: [96, 62, 40] },
+};
+const dyed = new Map();
+
+// Thick weave, darker folds, a hem eaten by mud and thorns.
+function wool(id, { dye, worn }) {
+  if (dyed.has(id)) return dyed.get(id);
+  const N = 128, d = new Uint8Array(N * N * 4), rng = makeRng(id.length * 97 + 5), row = new Float32Array(N), col = new Float32Array(N); let a = 0, b = 0;
+  for (let i = 0; i < N; i++) { a = a * 0.8 + (rng.next() - 0.5) * 0.5; b = b * 0.86 + (rng.next() - 0.5) * 0.6; row[i] = a; col[i] = b; }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = (y * N + x) * 4, v = y / N, weave = ((x + y) % 4 < 2 ? 1.08 : 0.94) * (y % 2 ? 1.03 : 0.97), hem = Math.max(0, 1 - v / 0.24) ** 1.5, edge = Math.max(0, 1 - Math.min(x, N - 1 - x) / 5) * 0.5; // v = 0: the hem
+    const k = weave * (0.95 + 0.5 * row[y] + 0.7 * col[x] + (rng.next() - 0.5) * 0.24), w = Math.min(1, (hem * 0.75 + edge) * (0.55 + 0.9 * rng.next()));
+    for (let c = 0; c < 3; c++) d[i + c] = Math.max(0, Math.min(255, (dye[c] * (1 - w) + worn[c] * w) * k)); d[i + 3] = 255;
+  }
+  const t = new DataTexture(d, N, N, RGBAFormat); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  dyed.set(id, t); return t;
+}
+
+// A hand kept behind the back lifts the wool instead of going through it. Two more volumes, which only exist while an arm is behind.
+const ARMS = [[J.LeftForeArm, J.LeftHand, SEG.foreL, 'L'], [J.RightForeArm, J.RightHand, SEG.foreR, 'R']], T = new Float32Array(3);
+function under(cape, body) {
+  const trunk = cape.body, C = cape.cap, chest = J.Spine * 3;
+  cape.body = function (pos, quat, list) {
+    trunk.call(this, pos, quat, list); for (let i = 0; i < 3; i++) C[i * 7 + 6] += 0.02;      // belts and pouches stand out of the trunk
+    for (const [e, h, seg, side] of ARMS) {
+      if (this.nc >= 12) return; const k = this.nc++ * 7, f = body.asset.fists[side]; qrot(T, 0, quat, h * 4, f.x, f.y, f.z);
+      for (let c = 0; c < 3; c++) { C[k + c] = pos[e * 3 + c]; C[k + 3 + c] = pos[h * 3 + c] + T[c]; }
+      const x = (C[k] + 2 * C[k + 3]) / 3 - pos[chest], y = (C[k + 1] + 2 * C[k + 4]) / 3 - pos[chest + 1], z = (C[k + 2] + 2 * C[k + 5]) / 3 - pos[chest + 2];
+      C[k + 6] = body.missing & (1 << seg) ? 0 : (f.r + 0.015) * smooth((x * this.bx + y * this.by + z * this.bz - 0.02) / 0.09);
+    }
+  };
+}
+
+// Heavy wool. It feels a start and a stop up to PULL (m/s2): what is more brutal carries it along. And it never flies faster than WHIP (m/s) round the one who wears it:
+// a lunge, a roll or a half turn raise it, they do not throw it over the head.
+const PULL = 45, WHIP = 4.5;
+function carried(cape) {
+  const step = cape.step, k = J.Spine * 3, V = new Float64Array(6); let known = false; // V: place and speed of the shoulders at the last step
+  cape.step = function (dt, pos, quat, list, wind) {
+    let q = 0, dx = 0, dy = 0, dz = 0; const v = this.v, from = this.cols * 3, x = (pos[k] - V[0]) / dt, y = (pos[k + 1] - V[1]) / dt, z = (pos[k + 2] - V[2]) / dt, sane = known && x * x + y * y + z * z < 900;
+    if (sane) { dx = x - V[3]; dy = y - V[4]; dz = z - V[5]; q = Math.max(0, 1 - (PULL * dt) / (Math.hypot(dx, dy, dz) || 1)); }
+    if (q > 0) { dx *= q; dy *= q; dz *= q; for (let i = from; i < v.length; i += 3) { v[i] += dx; v[i + 1] += dy; v[i + 2] += dz; } }
+    V[0] = pos[k]; V[1] = pos[k + 1]; V[2] = pos[k + 2]; if (sane) { V[3] = x; V[4] = y; V[5] = z; } else V.fill(0, 3); known = true;
+    step.call(this, dt, pos, quat, list, wind);
+    for (let i = from; i < v.length; i += 3) { const a = v[i] - V[3], b = v[i + 1] - V[4], c = v[i + 2] - V[5], s = a * a + b * b + c * c; if (s > WHIP * WHIP) { const e = WHIP / Math.sqrt(s); v[i] = V[3] + a * e; v[i + 1] = V[4] + b * e; v[i + 2] = V[5] + c * e; } }
+  };
+}
+
+// model: any rigid material of the stage (its light is shared, its picture is not). Returns { cape, mesh } or null.
+export function hangCape(body, model) {
+  const cut = CUT[body.asset.id]; if (!cut || !model) return null;
+  const cape = new Cape({ joints: body.asset.names, ...cut.cloth }), m = twin(model), t = wool(body.asset.id, cut);
+  if (m.uniforms?.map) m.uniforms.map = { value: t }; else m.map = t;
+  if (m.uniforms?.uShine) m.uniforms.uShine = { value: 0 };
+  under(cape, body); carried(cape); cape.lazy = true; const mesh = new Mesh(cape.geometry, m); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.name = 'cape';
+  return { cape, mesh };
+}

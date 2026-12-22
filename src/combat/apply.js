@@ -1,0 +1,88 @@
+import { bus } from '../core/bus.js';
+import { clamp, wrapPi, yawOf } from '../core/mathx.js';
+import { SEG } from '../anim/skeleton.js';
+import { NOTHING, resolve } from './resolve.js';
+
+const DODGED = Object.freeze({ ...NOTHING, kind: 'dodge' });
+
+// The only door through which anybody gets hurt, in both directions.
+export function applyHit(attacker, target, contact, move, weapon = null, mods = {}) {
+  const strike = contact.strike || null;
+  if (strike && (strike.stopped || strike.over(target))) return NOTHING; // the blade is already stuck in something, or two places were touched at once by a blow that is settled
+  if (contact.seg >= 0 && target.body?.missing & (1 << contact.seg)) return NOTHING; // it fell a moment ago, with what carried it
+  if (target.iframe) {
+    strike?.forget(target);
+    if (target.team === 'hero') bus.emit('dodge', { hero: target, perfect: true, attacker });
+    return DODGED;
+  }
+  const body = target.body, hero = target.team === 'hero', dead = !target.alive;
+  const ctx = context(attacker, target, contact, move, weapon, mods, strike);
+  if (!dead && !hero && !contact.weapon && target.parries?.(attacker, contact, move, weapon)) ctx.parry = true;
+  const r = resolve(contact, ctx);
+  strike?.spend(r);
+  const v = contact.vel, sp = contact.speed || Math.hypot(v.x, v.y, v.z) || 1, dir = { x: v.x / sp, y: v.y / sp, z: v.z / sp }, p = contact.point, at = { x: p.x, y: p.y, z: p.z, dy: dir.y };
+
+  if (r.kind === 'clash') return clash(attacker, target, contact, r, dir);
+  if (dead) return corpse(attacker, target, contact, r, dir, at);
+
+  // ---- wounds and life
+  const w = target.wounds || (target.wounds = { total: 0, seg: {} });
+  w.total++; if (contact.seg >= 0) w.seg[contact.seg] = (w.seg[contact.seg] || 0) + 1;
+  if (weapon?.mesh && (!strike || w.strike !== strike)) { w.by ||= {}; w.before = w.by[weapon.mesh] || 0; w.by[weapon.mesh] = w.before + 1; w.strike = strike; } // one blow is one wound, however much it opens
+  if (body.gore && contact.seg >= 0) body.gore[contact.seg] = clamp(body.gore[contact.seg] + 0.25 + r.dmg * 0.35 + r.bite * 0.5);
+  if (hero) { target.light = Math.max(0, target.light - r.bite); strike?.forget(target); }
+  else target.hp -= r.dmg;
+
+  // ---- the body answers
+  attacker.body?.anim?.bite?.(r.stop * (r.sever >= 0 ? 0.55 : r.through ? 0.8 : 1.35), r.sever >= 0 ? 0.6 : r.through ? 0.78 : 0.92);
+  body.flash?.();
+  if (weapon && r.kind !== 'blunt') attacker.body?.stain?.((ctx.flesh === 'black' ? 0.02 : 0.1) * (r.crit ? 2 : 1));
+  const push = r.power;
+  if (r.sever >= 0 && !r.kill && target.holds?.(r, contact, attacker)) r.sever = -1; // some do not come apart before the last blow
+  if (r.sever === SEG.head) r.kill = true;                              // nobody lives without a head...
+  if (r.kill && !hero) {
+    r.cling = !!target.clings?.(r, contact, attacker);                  // ...but some go on for a while
+    if (!r.cling) { target.alive = false; target.hp = Math.min(0, target.hp); target.phase = 'down'; } else r.kill = false;
+  }
+  body.shove?.(dir.x, dir.z, push, Math.max(contact.seg, 0), at);
+  if (r.sever >= 0) body.sever?.(r.sever, p, dir, push, r);
+  if (r.kill && !hero) body.die?.(dir, push, p, r);
+
+  target.onHit?.(r, contact, attacker);
+  bus.emit('hit', { attacker, target, contact, result: r });
+  if (r.sever >= 0) bus.emit('sever', { target, seg: r.sever, point: p, dir, result: r });
+  if (hero) bus.emit('hurt', { hero: target, bite: r.bite, attacker, contact, result: r });
+  if (r.kill && !hero) bus.emit('kill', { target, attacker, result: r, contact });
+  return r;
+}
+
+// Everything `resolve` wants to know, read from the two fighters.
+export function context(attacker, target, contact, move, weapon, mods, strike) {
+  const dx = attacker.x - target.x, dz = attacker.z - target.z, d = Math.hypot(dx, dz) || 1;
+  return {
+    move, weapon, mods, hero: target.team === 'hero', hp: target.hp ?? 1, light: target.light, energy: strike ? strike.energy : 1, power: strike?.power || move.power || 0, parry: false,
+    back: Math.abs(wrapPi(yawOf(dx, dz) - target.yaw)), closing: ((target.vx || 0) * dx + (target.vz || 0) * dz) / d, reply: (attacker.reply || 0) > 0 || target.phase === 'recover',
+    again: weapon?.mesh ? (strike && target.wounds?.strike === strike ? target.wounds.before : target.wounds?.by?.[weapon.mesh]) || 0 : 0, seg: target.wounds?.seg?.[contact.seg] || 0, flesh: target.body?.asset?.flesh || 'red', missing: target.body?.missing || 0,
+  };
+}
+
+// Steel on steel, or a guard that holds: both arms are thrown back.
+function clash(attacker, target, contact, r, dir) {
+  attacker.body?.anim?.recoil?.(1); attacker.body?.shove?.(-dir.x, -dir.z, 0.55, SEG.foreR);
+  if (contact.weapon) { if (target.strike) target.strike.stopped = true; if (target.phase === 'hit') target.body?.anim?.recoil?.(1); }
+  target.body?.shove?.(dir.x, dir.z, 0.6, SEG.foreR);
+  target.onHit?.(r, contact, attacker); attacker.onClash?.(target, contact);
+  bus.emit('clash', { a: attacker, b: target, point: contact.point, contact, result: r });
+  return r;
+}
+
+// What lies on the ground can still be cut and pushed.
+function corpse(attacker, target, contact, r, dir, at) {
+  const body = target.body; r.kill = false; r.crit = false; r.corpse = true; r.stop *= 0.4;
+  if (r.sever >= 0 && (body.missing & (1 << r.sever))) r.sever = -1;
+  body.shove?.(dir.x, dir.z, r.power * 0.8, Math.max(contact.seg, 0), at);
+  if (r.sever >= 0) body.sever?.(r.sever, contact.point, dir, r.power, r);
+  bus.emit('hit', { attacker, target, contact, result: r });
+  if (r.sever >= 0) bus.emit('sever', { target, seg: r.sever, point: contact.point, dir, result: r });
+  return r;
+}

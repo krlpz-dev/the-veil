@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Fonts of the interface: subset to what the game writes, capitals O and V redrawn, saved as woff2.
+
+    npm pack @fontsource/jacquard-24 @fontsource/jacquard-12 @fontsource/im-fell-english   (then unpack each one)
+    python3 tools/ui_fonts.py FOLDER_WITH_THE_UNPACKED_PACKAGES
+
+All of them are under the SIL Open Font License 1.1 (licences saved next to the fonts). The blackletter O of the
+Jacquard family reads as a D or a V in French words such as "Ouvrir" and "Oui", and its V as a D or a B ("Veil"): both
+are redrawn here with the strokes of its other capitals, on the same pixel grid. The modified fonts carry another name.
+"""
+import glob, os, shutil, sys
+from fontTools import subset
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.t2CharStringPen import T2CharStringPen
+from fontTools.ttLib import TTFont
+
+OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'fonts')
+CHARS = ''.join(chr(c) for c in range(32, 127)) + '\u00a0\u202fàâäçéèêëîïôöùûüœæÀÂÇÉÈÊËÎÏÔÙÛŒÆ’‘“”«»…–·°'
+
+O12 = """
+....#####....
+..##..#####..
+.##..##..###.
+.#..##.#..##.
+##.####.#..##
+##...##.#..##
+##.####.#..##
+##...##.#..##
+##...##.#..##
+.##.##....##.
+.###.....##..
+...######....
+"""
+O24 = """
+........########.........
+.....####..#######.......
+....###.....########.....
+...###.....###..######...
+..####....####....#####..
+..###.....####.....####..
+.####.....####..##..####.
+.###......####..##...###.
+####..########..##...####
+####..########..##...####
+####......####..##...####
+####......####..##...####
+####..########..##...####
+####..########..##...####
+####......####..##...####
+####......####..##...####
+####......####..##...####
+####......####..##...####
+#####....####.......####.
+.####...####........####.
+.#####.............####..
+..######.........#####...
+...#################.....
+.....#############.......
+.......#########.........
+"""
+V12 = """
+#.###...###..
+.#####.#.###.
+....##.....##
+..####..#..##
+....##..#..##
+..####..#..##
+....##..#..##
+....##..#..##
+....##....##.
+.....##..##..
+......####...
+.......##....
+"""
+V24 = """
+#...###..........###....
+##.#####.......#######..
+.########.....#########.
+..#######....#...######.
+....#####.........#####.
+.....####..........####.
+.....####..##......####.
+..#######..##......####.
+..#######..##......####.
+.....####..##......####.
+.....####..##......####.
+..#######..##......####.
+..#######..##......####.
+.....####..##......####.
+.....####..##......####.
+.....####..##......###..
+.....####..##......###..
+.....#####.##.....###...
+......#####.......###...
+.......#####.....###....
+........#####...###.....
+.........#####.###......
+..........#######.......
+............####........
+.............##.........
+"""
+
+
+def draw(font, char, rows, unit):
+    """Replaces a glyph by a bitmap, one square per pixel run, standing on the base line."""
+    rows = [r for r in rows.strip('\n').split('\n')]
+    name = font.getBestCmap()[ord(char)]
+    width = (len(rows[0]) + 1) * unit
+    pen = TTGlyphPen(None) if 'glyf' in font else T2CharStringPen(width, None)
+    for y, row in enumerate(rows):
+        top, x = (len(rows) - y) * unit, 0
+        while x < len(row):
+            if row[x] != '#':
+                x += 1
+                continue
+            e = x
+            while e < len(row) and row[e] == '#':
+                e += 1
+            a, b, c, d = x * unit, e * unit, top - unit, top
+            pen.moveTo((a, c)); pen.lineTo((a, d)); pen.lineTo((b, d)); pen.lineTo((b, c)); pen.closePath()
+            x = e
+    if 'glyf' in font:
+        font['glyf'][name] = pen.glyph()
+        font['hmtx'][name] = (width, 0)
+    else:
+        top_dict = font['CFF '].cff.topDictIndex[0]
+        cs = pen.getCharString(private=top_dict.Private, globalSubrs=font['CFF '].cff.GlobalSubrs)
+        top_dict.CharStrings[name] = cs
+        font['hmtx'][name] = (width, 0)
+
+
+def make(src, dst, family, patch=()):
+    font = TTFont(src)
+    for char, rows, unit in patch:
+        draw(font, char, rows, unit)
+    o = subset.Options()
+    o.layout_features = ['kern', 'liga', 'mark', 'mkmk', 'ccmp', 'locl']
+    o.flavor = 'woff2'; o.hinting = False; o.name_IDs = ['*']; o.notdef_outline = True
+    s = subset.Subsetter(o); s.populate(text=CHARS); s.subset(font)
+    for r in font['name'].names:
+        if r.nameID in (1, 3, 4, 16):
+            r.string = family
+        elif r.nameID == 6:
+            r.string = family.replace(' ', '')
+    font.flavor = 'woff2'
+    font.save(dst)
+    missing = [c for c in CHARS if ord(c) not in font.getBestCmap()]
+    print(os.path.basename(dst), os.path.getsize(dst), 'bytes, missing:', ' '.join(f'U+{ord(c):04X}' for c in missing) or 'none')
+
+
+def main(root):
+    os.makedirs(OUT, exist_ok=True)
+    pack = lambda n: glob.glob(os.path.join(root, f'*{n}-[0-9]*', '')) [0]
+    file = lambda n, style: os.path.join(pack(n), 'files', f'{n}-latin-400-{style}.woff2')
+    make(file('jacquard-24', 'normal'), os.path.join(OUT, 'veil-24.woff2'), 'Veil Blackletter 24', (('O', O24, 30), ('V', V24, 30)))
+    make(file('jacquard-12', 'normal'), os.path.join(OUT, 'veil-12.woff2'), 'Veil Blackletter 12', (('O', O12, 60), ('V', V12, 60)))
+    make(file('im-fell-english', 'normal'), os.path.join(OUT, 'veil-text.woff2'), 'Veil Text')
+    make(file('im-fell-english', 'italic'), os.path.join(OUT, 'veil-text-italic.woff2'), 'Veil Text Italic')
+    shutil.copy(os.path.join(pack('jacquard-24'), 'LICENSE'), os.path.join(OUT, 'OFL-Jacquard.txt'))
+    shutil.copy(os.path.join(pack('im-fell-english'), 'LICENSE'), os.path.join(OUT, 'OFL-IM-Fell-English.txt'))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

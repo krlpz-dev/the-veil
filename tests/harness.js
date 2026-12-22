@@ -1,0 +1,44 @@
+// The whole game without a browser: real rules, real bodies, real blades, real corpses. Used by tests/game.test.js.
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parts } from '../src/game/kit.js';
+import { Game } from '../src/game/game.js';
+import { Body } from '../src/actors/body.js';
+import { BLADES, readChar } from '../src/anim/assets.js';
+import { Bot } from '../sandbox/bot.js';
+import { SilentStage, SilentAudio, SilentUI, QueueInput, memory, reader } from './silent.js';
+
+const HOME = fileURLToPath(new URL('../public/assets/chars/', import.meta.url)), IDS = ['hero', 'frais', 'frais_f', 'ancien', 'abomination', 'noble'];
+const complete = (dir, id) => ['.glb', '.anim.json', '.anim.bin'].every((e) => fs.existsSync(dir + id + e));
+let chars = null;
+// dirs: where to look for the bodies, first come first served.
+export function allChars(dirs = [HOME]) {
+  if (chars) return chars;
+  chars = {};
+  for (const id of IDS) { const dir = dirs.find((d) => complete(d, id)); if (!dir) throw new Error('no body for ' + id); chars[id] = readChar(id, reader(dir)); }
+  return chars;
+}
+
+export function makeGame({ meta = null, dirs, real = {} } = {}) {
+  const store = memory(meta), assets = { chars: allChars(dirs), weapons: { meshes: {}, defs: BLADES } };
+  const kit = {
+    ...parts, stage: new SilentStage(), audio: new SilentAudio(), ui: new SilentUI(), input: new QueueInput(), assets,
+    newBody(id, a, stage) { const b = new Body(a.chars[id], null, a.weapons); stage.scene.add(b.group); stage.addCaster(b.group); const end = b.dispose.bind(b); b.dispose = () => { stage.removeCaster(b.group); end(); }; return b; },
+    meta: { ...parts.meta, loadMeta: () => parts.meta.loadMeta(store), saveMeta: (m) => parts.meta.saveMeta(m, store) }, ...real,
+  };
+  const game = new Game(kit); game.saved = () => store.json;
+  return game;
+}
+
+// Plays until `until(game)` or `max` seconds. The screens are given time to answer.
+export async function play(game, bot, { max = 600, dt = 1 / 60, until = () => false, each = null } = {}) {
+  let t = 0, n = 0; const s = game.ctx.input.sim;
+  while (t < max && !until(game)) {
+    if (bot) { const o = bot.think(dt); s.stick(o.mx, o.my); if (o.dodge) s.flick(o.dodge[0], o.dodge[1]); if (o.load) s.load(); if (o.release) s.release(); if (o.tap) s.tap(); }
+    game.frame(dt); each?.(game, t); t += dt;
+    if (++n % 4 === 0) await null;
+    if (n % 600 === 0) await new Promise((r) => setImmediate(r));
+  }
+  return t;
+}
+export { Bot, parts };

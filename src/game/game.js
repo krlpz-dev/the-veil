@@ -1,0 +1,196 @@
+import { bus } from '../core/bus.js';
+import { makeRng } from '../core/rng.js';
+import { clamp, damp, lerp } from '../core/mathx.js';
+import { Player } from '../actors/player.js';
+import { Relics } from './relics.js';
+import { Juice } from './juice.js';
+import { Run } from './run.js';
+
+// Holds the pieces together and owns time.
+//   real   seconds of the clock, never more than 1/20 per picture
+//   sim    what is left of it after hit-stops, slow motion and pauses; cut into equal steps of at most 1/120 s,
+//          so slow motion is as smooth as the rest and a hit-stop is a true stop
+const STEP = 1 / 120;
+const GAIN = { kill: 0.04, truth: 0.08 };                                       // light taken from the dead; a fire gives 0.4
+const QUIET = 0.1;                                                              // seconds without a word from a foot before its next step is heard
+const VIEW = { half: 3.4, up: 9, down: 9 };                                     // metres of the place kept round the camera's target
+
+export class Game {
+  constructor(kit) {
+    this.kit = kit;
+    const ctx = this.ctx = {
+      hero: null, enemies: [], world: null, flow: null, build: null, node: null, rng: makeRng(1),
+      stage: kit.stage, audio: kit.audio, ui: kit.ui, input: kit.input, bus, feel: kit.feel, phys: kit.phys, kit,
+      assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, director: null, time: 0,
+      makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts),
+      scorch: (e, dmg) => this.scorch(e, dmg),
+    };
+    this.time = 0; this.haste = 1; this.paused = 0; this.speed = 1; this.god = false; this.duel = 1; this.blow = null; this.idle = 0; this.owedSim = this.owedReal = 0;
+    ctx.stage.hero = { x: 0, y: 0, z: 0 };
+    ctx.hero = new Player(ctx);
+    ctx.relics = new Relics(ctx);
+    ctx.director = new kit.Director(ctx);
+    this.juice = new Juice(this);
+    this.run = ctx.run = new Run(this);
+    this.off = [
+      bus.on('dodge', (e) => { if (e.perfect && e.hero === ctx.hero && ctx.hero.onPerfect(e.attacker)) { ctx.relics.onPerfect(); bus.emit('perfect', { hero: ctx.hero, attacker: e.attacker }); } }),
+      bus.on('hurt', (e) => { if (e.hero === ctx.hero) this.wounded(e); }),
+      bus.on('kill', (e) => { if (e.target.team !== 'hero') this.killed(e); }),
+    ];
+  }
+
+  // Things the player keeps from one life to the next. fn: a pure function of src/game/meta.js.
+  remember(fn, ...args) { this.ctx.meta = fn(this.ctx.meta, ...args); this.kit.meta.saveMeta(this.ctx.meta); return this.ctx.meta; }
+
+  makeBody(id, weapon, opts = {}) {
+    const { kit, stage, assets } = this.ctx, body = kit.newBody(id, assets, stage, opts);
+    body.equip(typeof weapon === 'string' ? weapon : opts.weapon ?? null);
+    // A foot dragged too far under a turning body lands again at every step of the clock. It is heard once: when it had been silent.
+    const last = [-9, -9], land = body.onStep;
+    if (land) body.onStep = (side, speed) => { const t = this.ctx.time, was = last[side]; last[side] = t; if (t - was > QUIET || t < was) land(side, speed); };
+    return body;
+  }
+
+  spawnHero() {
+    const h = this.ctx.hero;
+    if (h.body) h.body.dispose();
+    h.body = this.makeBody('hero', null, { hero: true });
+    h.body.owner = h;
+    h.revive();
+    h.equip(h.weapon || 'epee');
+    this.blow = null;
+  }
+
+  // ---- one picture --------------------------------------------------------------------------------------------------
+  frame(elapsed) {
+    const real = Math.min(Math.max(elapsed, 0), 1 / 20) * this.speed, { kit, stage, ui, director, hero } = this.ctx;
+    if (ui.pause) { if (++this.idle % 6 === 0) stage.render(0, this.time, real); return; }        // somebody holds the game: nothing moves, almost nothing is drawn
+    if (stage.away || stage.renderer?.getContext?.().isContextLost?.()) { this.ctx.input.poll(); return; }        // the phone took the paintings away, they are coming back: nobody fights blind
+    this.time += real;
+    this.read();
+    let sim = 0;
+    if (!this.paused) sim = real * kit.feel.scale(real);
+    if (sim > 0) {
+      // While time is slowed by a perfect dodge, he is a little less slow than the others.
+      this.haste = hero.alive && hero.reply > 0.5 && kit.feel.k < 0.97 ? lerp(1, 1.7, clamp((1 - kit.feel.k) / 0.7)) : 1;
+      this.shuffle();
+      const n = Math.max(1, Math.ceil(sim / STEP - 1e-6)), h = sim / n;
+      for (let i = 0; i < n; i++) this.fixed(h);
+    }
+    this.run.update(real, sim);
+    director.frame?.(real, sim);
+    this.juice.frame(real, sim);
+    this.look(real);
+    // Behind a closed eyelid nothing is painted; behind a page one picture in three is enough. The phone stays cool.
+    this.owedSim = Math.min(0.1, this.owedSim + (this.paused ? real : sim)); this.owedReal = Math.min(0.1, this.owedReal + real);
+    const st = this.run.state; if (ui.busy && !this.warming && (st === 'ready' || ((this.paused || st === 'dead') && ++this.idle % 3))) return;
+    stage.render(this.owedSim, this.time, this.owedReal); this.owedSim = this.owedReal = 0;
+  }
+
+  fixed(h) {
+    const { hero, relics, director, phys } = this.ctx;
+    this.ctx.time += h;
+    hero.step(h * this.haste);
+    relics.step(h);
+    director.step(h);
+    phys.step(h);
+    if (hero.alive && hero.light <= 0) this.dying();
+  }
+
+  // The feet of the living push what lies on the ground.
+  shuffle() {
+    const { hero, enemies, phys } = this.ctx;
+    if (!phys.kick) return;
+    if (hero.alive && hero.speed > 0.4) phys.kick(hero.x, hero.z, hero.radius, hero.vx, hero.vz);
+    for (const e of enemies) if (e.alive && !e.lying && Math.abs(e.vx) + Math.abs(e.vz) > 0.4) phys.kick(e.x, e.z, e.radius, e.vx, e.vz);
+  }
+
+  // Draws once behind the closed eyelid, so that the first real picture is not the one that compiles everything.
+  warm() { const p = this.paused; this.paused = 1; this.warming = true; for (let i = 0; i < 2; i++) this.frame(1 / 60); this.paused = p; this.warming = false; }
+
+  // The thumbs, once per picture.
+  read() {
+    const { input, hero } = this.ctx, s = hero.steer, ok = this.run.playing && !this.paused, events = input.poll(), m = input.move;
+    const l = Math.hypot(m.x, m.y), k = l > 1 ? 1 / l : 1;
+    if (ok) { s.x = m.x * k; s.z = -m.y * k; s.mag = Math.min(1, l); } else { s.x = s.z = s.mag = 0; }
+    for (const e of events) { this.run.onInput(e); if (ok || e.type === 'release') hero.command(e); }        // a finger that leaves is always heard: nothing may stay loaded behind a closed eyelid
+  }
+
+  // ---- light: the only number that matters --------------------------------------------------------------------------
+  wounded(e) {
+    const { hero, relics } = this.ctx, v = e.contact?.vel, p = e.contact?.point;
+    if (!(e.bite > 0)) return;
+    if (this.god) hero.light = 1;
+    // what the last wound did to the body, in case it was the last
+    const b = this.blow ||= { x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, power: 1 };
+    let dx = v?.x ?? hero.x - (e.attacker?.x ?? hero.x), dy = v?.y ?? 0, dz = v?.z ?? hero.z - (e.attacker?.z ?? hero.z); const l = Math.hypot(dx, dy, dz) || 1;
+    b.x = dx / l; b.y = dy / l; b.z = dz / l; b.px = p?.x ?? hero.x; b.py = p?.y ?? 1.2; b.pz = p?.z ?? hero.z; b.power = clamp(0.8 + e.bite * 1.5, 0.8, 2.2);
+    relics.onHurt(e.bite, e.attacker);
+  }
+  dying() {
+    const { hero, relics } = this.ctx;
+    if (relics.onDeath()) return;
+    if (this.god) { hero.light = 1; return; }
+    this.run.death();
+  }
+  killed(e) {
+    const { hero, relics } = this.ctx;
+    if (!hero.alive) return;
+    const mine = e.attacker === hero || e.attacker?.echoOf === hero || e.result?.burn;
+    if (!mine) { if (e.target.type === 'noble') this.run.over(e.target); return; }                                // whoever did it, the king is dead
+    const gain = (e.result?.truth ? GAIN.truth : GAIN.kill) * relics.onKill(e.target, e.result);
+    this.juice.souls(e.target, gain, e.result?.truth ? 6 : 3);
+    this.run.killed(e);
+  }
+
+  // Fire on a corpse: no blade, no stop, only less and less of it.
+  scorch(e, dmg) {
+    if (!e.alive) return;
+    e.hp -= dmg; e.lastBy = this.ctx.hero;
+    if (e.hp > 0 || e.perish) return;                                         // a real corpse notices by itself that it is over
+    e.hp = 0; e.alive = false; e.phase = 'down';
+    e.body.die({ x: 0, y: 0, z: 0 }, 0.2, { x: e.x, y: 1, z: e.z });
+    bus.emit('kill', { target: e, attacker: this.ctx.hero, result: { burn: true, truth: null, kill: true, dmg, kind: 'burn' } });
+  }
+
+  // ---- where the picture looks --------------------------------------------------------------------------------------
+  look(real) {
+    const { hero, stage, build } = this.ctx, cam = stage.cam;
+    if (!hero.body || !build?.bounds) return;
+    const s = hero.steer, k = this.run.focus, o = AT;
+    o.x = hero.x; o.z = hero.z;
+    let duel = 1;
+    if (!hero.alive) { o.x = hero.body.x; o.z = hero.body.z; }                  // what is left of him
+    else if (k) { o.x = lerp(o.x, k.x, k.w); o.z = lerp(o.z, k.z, k.w); }
+    else {
+      const a = s.mag > 0.45 ? 0.9 : 0.45; o.x += s.x * a; o.z += s.z * a;
+      const f = hero.threatNear(7);
+      if (f) { o.x += (f.x - hero.x) * 0.16; o.z += (f.z - hero.z) * 0.16; }
+      duel = this.crowd();
+    }
+    this.frameIn(o);
+    this.tx = damp(this.tx ?? o.x, o.x, 5, real); this.tz = damp(this.tz ?? o.z, o.z, 5, real); this.duel = damp(this.duel, duel, 1.6, real);
+    if (this.cut) { this.tx = o.x; this.tz = o.z; this.duel = duel; this.cut = false; cam.cut?.(); }
+    cam.target.set(this.tx, 0, this.tz);
+    cam.zoom = this.run.zoom * this.duel;
+    const h = stage.hero; h.x = hero.body.x; h.y = 0; h.z = hero.body.z;
+  }
+  // One against one, the picture leans in. A crowd or a giant needs air.
+  crowd() {
+    const { hero, enemies } = this.ctx; let n = 0, big = false, near = false;
+    for (const e of enemies) { if (!e.alive || !e.awake || e.hidden) continue; const d = Math.hypot(e.x - hero.x, e.z - hero.z); if (d > 9) continue; n++; if (e.radius > 0.6) big = true; if (d < 5) near = true; }
+    return big ? 0.95 : n === 1 && near ? 1.06 : n > 3 ? 0.96 : 1;
+  }
+  // The picture never leaves what is painted.
+  frameIn(o) {
+    const b = this.ctx.build.bounds, z = this.run.zoom || 1, hw = VIEW.half / z;
+    if (b.maxX - b.minX > hw * 2) o.x = clamp(o.x, b.minX + hw, b.maxX - hw); else o.x = (b.minX + b.maxX) / 2;
+    if (b.maxZ - b.minZ > VIEW.up + VIEW.down) o.z = clamp(o.z, b.minZ + VIEW.up, b.maxZ - VIEW.down); else o.z = (b.minZ + b.maxZ) / 2;
+    return o;
+  }
+  // The very first picture of a place is already where it should be.
+  aim(x, z) { AT.x = x; AT.z = z; this.frameIn(AT); this.tx = AT.x; this.tz = AT.z; this.ctx.stage.cam.target.set(AT.x, 0, AT.z); this.cut = true; }
+
+  dispose() { for (const f of this.off) f(); this.juice.dispose(); this.run.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
+}
+const AT = { x: 0, z: 0 };

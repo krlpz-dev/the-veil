@@ -1,0 +1,183 @@
+// The castle: a court turned at 45 degrees, high walls behind, low battlements in front, mist all round.
+// The same bones serve three places: the court (walls on two sides), the gate seen at an angle, the gate seen from the front.
+import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
+import { Draft } from './draft.js';
+import { Splat } from './splat.js';
+import { slab, oval } from './geom.js';
+import { SCENES, sceneNames } from './scenes.js';
+import { arc, clipped, line, mend } from './masonry.js';
+import { clues, crowns } from './clues.js';
+import { shape } from './shapes.js';
+
+const Q = Math.SQRT1_2, R2 = Math.SQRT2, GATE = 2.7;
+
+export function cour(node, meta) {
+  const names = sceneNames('cour', node.kind), S = SCENES.cour;
+  const d = new Draft(node, meta, 18, (l) => (node.kind === 'boss' ? 31 : node.kind === 'feu' ? l.range(28.5, 31) : l.range(31, 34)));
+  d.scene = node.scene && S[node.scene] ? node.scene : d.r.pick(names); if (node.exits.length > 1 && S[d.scene].form === 'front') d.scene = names.find((k) => S[k].form !== 'front'); d.abyss = true; d.limit = 140;
+  return S[d.scene].form === 'front' ? gatehouse(d, node) : court(d, node, S[d.scene].form === 'angle');
+}
+
+// ---------------------------------------------------------------- the court
+function court(d, node, outside) {
+  const { r, b } = d, kind = node.kind, boss = kind === 'boss', a = boss ? 6.15 : outside ? r.range(5.3, 5.8) : r.range(5.7, 6.25), cz = b.minZ + 4.4 + a * R2, exits = node.exits, two = exits.length > 1;
+  const m = r.sign(), ex = m * r.range(2, 3.5), zi = b.maxZ - 5.2, by = cz + a * R2 - Math.abs(ex);
+  const C = d.C = { x: 0, z: cz, r: a * 0.92, side: r.sign(), a }; d.clearings.push({ x: 0, z: cz, r: a * 0.86 });
+  // P(k, s, o): on the wall of side k (-1 left, 1 right), s metres from the outer corner, o metres in from its axis
+  C.P = (k, s, o) => [k * (a * R2 - Q * s - Q * o), cz - Q * s + Q * o];
+  const sides = exits.length ? (two ? [-1, 1] : [m > 0 ? -1 : 1]) : [], sg = r.range(-0.9, 0.9), gate = (k, off, shut = false) => { const s = a + off, p = C.P(k, s, 0); return { x: p[0], z: p[1], k, s, shut }; }, gates = sides.map((k) => gate(k, two ? 0 : sg));
+  const shut = gates.length && !two && !outside && r.chance(0.42) ? gate(-sides[0], r.range(-1.4, 0.6), true) : null, gateOf = (k) => gates.find((q) => q.k === k) || (shut && shut.k === k ? shut : null); // the great gate, straight ahead, stays shut: the way is elsewhere
+  const start = [[ex, b.maxZ - 2.4, 1.9], [ex, zi, 1.9], [ex * 0.97, by, 1.9]];
+  if (gates.length) for (const g of gates) d.lane([...start, [ex * 0.5, cz + a * 0.45, 3], [g.k * a * 0.2, cz - a * 0.14, 3], [g.x - g.k * 1.6, g.z + 1.6, 2.1], [g.x, g.z, 1.8], [g.x + g.k * 1.7, g.z - 1.7, 1.7]]); else d.lane([...start, [ex * 0.4, cz + a * 0.4, 3], [0, cz, 3]]);
+  d.entry = { x: ex, z: zi, yaw: Math.PI };
+  exits.forEach((e, i) => { const g = gates[i]; d.exits.push({ x: g.x + g.k * 0.35, z: g.z - 0.35, r: 1.3, side: two ? (i ? 'right' : 'left') : 'only', next: e.next, to: e.to }); });
+
+  const F = d.field(); F.add(slab(0, cz, a + 0.5, a + 0.5, Math.PI / 4, 0.1), 0.05);
+  // a side court hangs beside the bridge, or a piece of the court has gone
+  const lower = !boss && r.chance(0.55), hole = !boss && r.chance(0.6);
+  if (lower) { const x = -m * r.range(3, 4), z = by + r.range(1.4, 2.4); F.add(slab(x, z, 2.6, 1.9, Math.PI / 4, 0.3), 0.3); d.lower = { x, z }; }
+  if (hole) { const k = lower ? m : -m, p = [k * a * Q * 1.12, cz + a * Q * 1.12]; if (d.toLane(p[0], p[1]) > 3.2) F.cut(oval(p[0], p[1], r.range(1.2, 1.9), r.range(1.2, 1.7), r.range(0, 3)), 0.25); }
+  F.rough(d.noise, 0.05, 0.8, 1); F.ribbon([[ex, b.maxZ - 2.4, 2.05], [ex, by + 0.5, 2.05]]); for (const g of shut ? [...gates, shut] : gates) F.ribbon([[g.x, g.z, 1.75], [g.x + g.k * 1.9, g.z - 1.9, 1.75]]);
+  d.land(F, 0.04); d.reserve(ex, zi, 1.7); for (const e of d.exits) d.reserve(e.x, e.z, 1.3); if (boss) d.reserve(0, cz, 4.7); if (shut) d.reserve(shut.x - shut.k * 1.1, shut.z + 1.1, 0.95);
+
+  // masonry: high walls behind, towers at the corners, battlements in front
+  const H = r.range(3.95, 4.35), t = 0.9, T = [0, cz - a * R2], B = [0, cz + a * R2], high = outside ? sides : [-1, 1], splat = d.splat = cobbles(d, C, boss);
+  for (const k of [-1, 1]) {
+    const g = gateOf(k), S = (s) => C.P(k, s, 0);
+    if (!high.includes(k)) { battlement(d, line(...S(0.9), ...S(a * 2 - 0.9)), boss, 0.2); continue; }
+    if (g) { d.wall([S(g.s - GATE / 2), S(0)], { h: H, t, crenel: true, trim: 0.5 }); d.wall([S(g.s + GATE / 2), S(a * 2)], { h: H, t, crenel: true, trim: 0.5 }); d.arch(g.x, g.z, k > 0 ? Math.PI * 0.75 : -Math.PI * 0.75, { w: GATE, h: H, t }); grille(d, g.x, g.z, -k * Math.PI / 4, H, GATE, t, g.shut); }
+    else if (!boss && r.chance(0.3)) { const u = r.range(0.35, 0.65) * a * 2; d.wall([S(0), S(u)], { h: H, t, ruin: 0.35 }); d.wall([S(u), S(a * 2)], { h: H, t, crenel: true }); } else d.wall([S(0), S(a * 2)], { h: H, t, crenel: true });
+    hangings(d, C, k, g, boss, outside, H);
+  }
+  if (shut) { const at = (s, o) => C.P(shut.k, shut.s + s, o), u = r.sign(), p = at(u * 2.05, 1); d.put('corpse_seated', p[0], p[1], { gap: 0.3, flip: shut.k < 0 }); for (const [id, x, o] of [['shoes', -0.5 * u, 1.05], ['clothes_folded', 0.45 * u, 1.1], ['candles', 1.2 * u, 0.85]]) { const q = at(x, o); d.put(id, q[0], q[1], { gap: 0.2 }); } } // somebody waited for it to open
+  const round = r.chance(0.35), tower = (p, h, q) => d.wall(round ? arc(p[0], p[1], q, 0, TAU, 12).slice(0, -1) : [[p[0], p[1] - q], [p[0] + q, p[1]], [p[0], p[1] + q], [p[0] - q, p[1]]], { h, t: 0.9, crenel: true, closed: true });
+  if (outside) for (const g of gates) { for (const u of [-1, 1]) tower(C.P(g.k, g.s + u * (GATE / 2 + 1.35), -0.25), H + 1.2, 0.85); tower(C.P(g.k, a * 2, 0), 2.2, 0.8); } else { tower(T, H + 1.3, 1.05); for (const k of [-1, 1]) tower([k * a * R2, cz], H + 0.7, 1.05); }
+  battlement(d, line(-a * R2, cz, ...B), boss); battlement(d, line(...B, a * R2, cz), boss);
+  bridge(d, ex, by, m, boss); if (d.lower) porch(d);
+
+  SCENES.cour[d.scene].run(d, C, splat); d.guard(d.landmark);
+  for (const k of high) bays(d, C, k, gateOf(k), boss, splat);
+  mend(d); finishing(d, C, boss, splat);
+  return d;
+}
+
+// The iron of a gate. Shut, it is down and stops everybody; open, only its teeth show, close behind the face of the wall or the vault would hide them
+// (two halves, so that it stays inside the stones).
+function grille(d, x, z, yaw, H, w, t, shut) {
+  const ax = Math.cos(yaw), az = -Math.sin(yaw), z2 = (w + 0.1) / 4, f = t / 2 - 0.16;
+  if (shut) { d.hang('portcullis', x, z, yaw, { force: true, y: 0, s: (w + 0.06) / 2 }); d.bar(x - (ax * w) / 2, z - (az * w) / 2, x + (ax * w) / 2, z + (az * w) / 2, 0.3, H); return; }
+  for (const k of [-1, 1]) d.hang('portcullis', x + ax * k * z2 + Math.sin(yaw) * f, z + az * k * z2 + Math.cos(yaw) * f, yaw, { force: true, y: Math.min(2.08, H - 0.08 - 2.61 * z2), s: z2, flip: k < 0 });
+}
+// What hangs along one straight face, side by side: nothing covers its neighbour. at(s, o): the point s metres along the wall, o metres in front of it.
+const HEIGHT = { window_bars: 1.85, chains: 0.8, coats: 0.75, plaque_eye: 1.75, door: 0, banner: 1.2, ivy_wall: 0 };
+function row(d, at, yaw, flip) {
+  const taken = [], half = (id, z) => shape(id).w * z * 0.5;
+  const fits = (id, s, z = 1) => taken.every((q) => Math.abs(q[0] - s) > q[1] + half(id, z) + 0.08);
+  const hang = (id, s, y, z = 1, off = 0) => { const p = at(s, off); taken.push([s, half(id, z)]); return d.hang(id, p[0], p[1], yaw, { force: true, y, s: z, flip }); };
+  return {
+    taken, fits, hang, some: (id, s, z = 1) => fits(id, s, z) && hang(id, s, HEIGHT[id], z),
+    fire(s) { const p = at(s, 0.2); hang('sconce', s, 1.5, 1.3, 0.06); d.light('torch', p[0], p[1], { y: 2.24 }); }, // the flame is on the head of the torch, 0.55 above its foot at scale 1
+    // a door that nobody opens any more; the ground in front of it stays free
+    door(a, b) { for (let i = 0; i < 14; i++) { const s = d.r.range(a, b); if (!fits('door', s, 1.06)) continue; const p = at(s, 0.9); d.reserve(p[0], p[1], 0.7); hang('door', s, 0, 1.06); return s; } return null; },
+    ivy(s, H) { const z = d.r.range(0.9, 1.2); if (fits('ivy_hang', s, z)) hang('ivy_hang', s, H - 1.78 * z + 0.1, z); },
+  };
+}
+// Flames and banners on a high wall; between them a door, a barred window, chains, coats that nobody came back for, and ivy falling from the battlements.
+function hangings(d, C, k, g, boss, outside, H) {
+  const { r } = d, len = C.a * 2, w = row(d, (s, o) => C.P(k, s, 0.45 + o), (-k * Math.PI) / 4, k < 0); (C.rows ||= {})[k] = w;
+  const flag = (s) => { if (s > 1.3 && s < len - 1.3) w.some('banner', s, r.range(1, 1.14)); };
+  if (g) {
+    w.taken.push([g.s, GATE / 2 + 0.36]); w.hang('plaque_eye', g.s, H - 0.76, 0.84); const u = GATE / 2 + (g.shut ? 0 : outside ? 2.3 : 0.5);
+    if (!g.shut) { w.fire(g.s - u); w.fire(g.s + u); } for (const e of [-1, 1]) flag(g.s + e * (u + 1.45)); if (r.chance(0.6)) flag(g.s - u - 3.5);
+  } else if (boss) { for (const s of [0.24, 0.5, 0.76]) flag(s * len); w.fire(0.37 * len); w.fire(0.63 * len); } else {
+    if (r.chance(0.5)) C.door = [k, w.door(2.2, len - 2.6)]; const n = r.int(2, 4); w.fire(C.door?.[1] ? C.door[1] + r.sign() * 1.3 : lerp(1.9, len - 1.9, 0.5 / Math.max(1, n - 1))); for (let i = 0; i < n; i++) flag(lerp(1.9, len - 1.9, n > 1 ? i / (n - 1) : 0.5));
+  }
+  const rest = boss ? ['window_bars'] : r.shuffle(['window_bars', 'chains', 'coats', 'window_bars', 'plaque_eye']);
+  for (let s = r.range(1.2, 2); s < len - 1.2; s += r.range(0.5, 1)) if (rest.length && r.chance(boss ? 0.2 : 0.4)) { if (w.some(rest[rest.length - 1], s)) rest.pop(); } else if (r.chance(0.4)) w.ivy(s, H);
+}
+
+// What stands against the walls, bay after bay. [id, metres along the wall, metres in front of it, scale]
+const BAYS = {
+  arms: [['weapon_rack', 0, 0.95, 1], ['barrel', 1.25, 0.95, 1], ['bones', -0.5, 1.7, 1]], bench: [['bench', 0, 0.95, 1], ['corpse_seated', 1.35, 0.9, 1], ['ivy', -1.2, 0.75, 1]],
+  rail: [['iron_fence', -0.6, 1.0, 1], ['iron_fence', 0.62, 1.0, 1], ['ivy', 0, 0.7, 1.1], ['grass_a', 1.3, 0.8, 1]], store: [['crates', 0, 1.0, 1], ['barrel', 1.05, 0.9, 1], ['barrel', 0.6, 1.6, 0.9], ['bucket', -0.9, 1.1, 1]],
+  statue: [['statue_veiled', 0, 1.05, 1.05], ['candles', -0.65, 1.5, 0.9], ['candles', 0.75, 1.4, 0.8], ['ivy', 1.4, 0.75, 1]], creeper: [['ivy_wall', -0.55, 0.45, 1.6], ['ivy_wall', 0.6, 0.45, 1.35], ['bush_dark', 0, 0.9, 1], ['ivy', 1.2, 0.8, 1.1]],
+  relics: [['skulls', 0, 0.95, 1], ['candles', 0.7, 1.05, 0.9], ['bones', -0.8, 1.2, 1]], tomb: [['sarcophagus', 0, 1.25, 1], ['grass_b', 1.3, 1.1, 1], ['ivy', -1.2, 0.8, 1.1]],
+};
+function bays(d, C, k, g, boss, splat) {
+  const { r } = d; let bag = [];
+  for (let s = r.range(1.9, 2.5); s < C.a * 2 - 1.7; s += r.range(2.5, 3.3)) {
+    if ((g && Math.abs(s - g.s) < 2.6) || (C.door?.[0] === k && Math.abs(s - C.door[1]) < 2)) continue; if (!bag.length) bag = r.shuffle(boss ? ['rail', 'creeper', 'bench', 'creeper'] : ['rail', 'creeper', 'bench', 'store', 'arms', 'statue', 'relics', 'tomb', 'creeper', 'rail']);
+    const id = bag.pop(), dir = r.sign(); let n = 0; for (const [q, u, o, c] of BAYS[id]) { const p = C.P(k, s + u * dir, o); if (q === 'ivy_wall' ? C.rows[k].some(q, s + u * dir, c * r.range(0.9, 1.1)) : d.put(q, p[0], p[1], { s: c * r.range(0.95, 1.06), gap: 0.4, hide: 24, flip: q === 'sarcophagus' ? k > 0 : q === 'bench' || q === 'iron_fence' ? k < 0 : undefined })) n++; }
+    if (n) { const p = C.P(k, s, 0.9); splat.dab(p[0], p[1], r.range(0.9, 1.4), 1, 0.7, d.noise, 1.5, k * Math.PI / 4); }
+  }
+}
+// Low walls one sees over; a stretch of them has gone somewhere.
+function battlement(d, path, boss, ruin = 0.12) {
+  const n = path.length, u = boss ? 9 : d.r.range(0.2, 0.8), w = boss ? 0 : d.r.range(1.1, 1.9), run = [[], []];
+  path.forEach((p, i) => { const s = (i / (n - 1) - u) * n * 0.5; if (Math.abs(s) > w) run[s < 0 || boss ? 0 : 1].push(p); });
+  for (const q of run) if (q.length > 2) clipped(d, q, { edge: true, h: 0.95, t: 0.6, crenel: true, ruin: boss ? 0 : ruin, min: 0.8, air: 0.2 });
+}
+// The way in: a long bridge with what is left of its parapets, two posts where it meets the court.
+function bridge(d, ex, by, m, boss) {
+  const { r, b } = d, z0 = b.maxZ - 2.6;
+  for (const k of [-1, 1]) {
+    const x = ex + k * 1.82; for (let z = z0; z > by + 1.4;) { const l = r.range(1.8, 4), z1 = Math.max(by + 1.1, z - l); if (z - z1 > 1) clipped(d, line(x, z, x, z1), { edge: true, h: r.range(0.62, 0.85), t: 0.4, ruin: r.range(0.1, 0.45), crenel: r.chance(0.4), min: 0.8 }); z = z1 - r.range(0.7, 1.9); }
+    const p = [ex + k * 1.95, by + 0.35 - k * m * 0.4], w = 0.3; if (d.clear(p[0], p[1], 0.55)) { d.wall([[p[0] - w, p[1] - w], [p[0] + w, p[1] - w], [p[0] + w, p[1] + w], [p[0] - w, p[1] + w]], { h: 1.55, t: 0.4, closed: true }); if (boss || r.chance(0.6)) { d.put('brazier', p[0], p[1] + 0.02, { force: true, y: 1.5, s: 0.62, flip: false }); d.light('brazier', p[0], p[1] + 0.02, { y: 1.95, radius: 4.8, intensity: 0.95 }); } }
+  }
+}
+// The small court beside the bridge: one thing on it, nobody comes.
+function porch(d) {
+  const { r } = d, { x, z } = d.lower; d.group(r.pick([[['statue_headless', 0, -0.4, 1], ['ivy', 1, 0.2, 1], ['bench', -1.2, 0.5, 1]], [['well', 0, -0.2, 1], ['bucket', 1.2, 0.4, 1], ['ivy', -1.2, 0, 1]], [['tree_red', 0, -0.2, 1], ['bush_dark', 1.1, 0.2, 1], ['ivy', -1, 0.3, 1.1]], [['cage', 0, -0.3, 1], ['bones', -0.7, 0.4, 1], ['skulls', 1, 0.3, 1]], [['grave_a', -0.7, -0.4, 1], ['grave_b', 0.3, -0.5, 1], ['grave_a', 1.2, -0.3, 0.95], ['grass_a', 0, 0.4, 1]]]), x, z, 1, 0, 0, 1, { mirror: r.chance(0.5) });
+}
+
+// ---------------------------------------------------------------- the gate seen from the front, with a fire at its foot
+function gatehouse(d, node) {
+  const { r, b } = d, m = r.sign(), ex = -m * r.range(1.6, 3), zi = b.maxZ - 5.2, zw = b.minZ + 6.2, gx = m * r.range(0, 1.4), C = { x: gx + m * 1.7, z: zw + 7.2, r: 4.6, side: m };
+  d.lane([[ex, b.maxZ - 2.4, 1.9], [ex, zi, 1.9], [ex * 0.8 + gx * 0.2, zw + 11.5, 1.9], [gx - m * 1.2, zw + 7.5, 2.4], [gx, zw + 3.2, 2.2], [gx, zw, 1.9], [gx, zw - 2.4, 1.7]]);
+  d.entry = { x: ex, z: zi, yaw: Math.PI }; const e = node.exits[0] || { next: 'boss' }; d.exits.push({ x: gx, z: zw - 0.5, r: 1.3, side: 'only', next: e.next, to: e.to }); d.clearings.push({ x: C.x, z: C.z, r: C.r });
+  const F = d.field(); F.add(slab(gx * 0.6, zw + 5.2, 7.3, r.range(5.2, 5.8), r.range(-0.05, 0.05), 1.6), 0.6); if (r.chance(0.7)) F.cut(oval(-m * 7.6, zw + r.range(7.5, 9.5), r.range(2, 3.2), r.range(1.6, 2.6), 0), 0.5); F.rough(d.noise, 0.14, 1.6);
+  F.ribbon([[ex, b.maxZ - 2.4, 2.05], [ex, zi, 2.05], [ex * 0.8 + gx * 0.2, zw + 11.5, 2.15], [gx - m * 1.2, zw + 7.5, 2.3]]); F.add(slab(gx, zw - 1.2, 1.9, 2.2, 0, 0.1), 0.05);
+  d.land(F, 0.05); d.reserve(ex, zi, 1.7); d.reserve(gx, zw - 0.5, 1.3); d.reserve(gx, zw + 1.6, 1.4);
+  const H = r.range(4.3, 4.9), t = 1, round = r.chance(0.5); d.arch(gx, zw, 0, { w: 2.8, h: H, t }); grille(d, gx, zw, 0, H, 2.8, t); d.hang('plaque_eye', gx, zw + t / 2, 0, { force: true, y: H - 0.98, s: 1.05 });
+  const beside = r.shuffle(['coats', 'window_bars', 'door', 'chains']);
+  for (const k of [-1, 1]) {
+    d.wall([[gx + k * 1.4, zw], [k * 8.9, zw]], { h: H, t, crenel: true, trim: 0.55 });
+    const tx = gx + k * 3.1; d.wall(round ? arc(tx, zw + 0.75, 0.75, 0, TAU, 12).slice(0, -1) : [[tx - 0.7, zw + 0.55], [tx + 0.7, zw + 0.55], [tx + 0.7, zw + 1.5], [tx - 0.7, zw + 1.5]], { h: H + 1.1, t: 0.8, crenel: true, closed: true });
+    const w = row(d, (s, o) => [gx + k * s, zw + t / 2 + o], 0, k < 0), end = 8.6 - k * gx; w.taken.push([3.1, 1.2]); w.fire(1.85); w.some('banner', r.range(5.25, 5.5), 1.12); const q = r.range(7, 7.3), id = beside.pop();
+    if (q + 0.8 < end && w.some(id, q) && id === 'door') d.reserve(gx + k * q, zw + 1.4, 0.7);
+    for (let s = 4.6; s < end - 0.5; s += r.range(0.5, 0.9)) if (r.chance(0.5)) w.ivy(s, H); else w.some('ivy_wall', s, r.range(1.1, 1.5));
+  }
+  const p = d.rim.filter((q) => q.nz > -0.3 && q.z > zw + 2.5); let run = [], last = null; const flush = () => { if (run.length > 3) clipped(d, run, { edge: true, h: r.range(0.75, 0.95), t: 0.5, ruin: r.range(0.1, 0.4), crenel: r.chance(0.5), min: 1 }); run = []; };
+  for (const q of p) { if (last && (q.i - last.i > 1 || r.chance(0.07))) flush(); run.push([q.x - q.nx * 0.28, q.z - q.nz * 0.28]); last = q; } flush();
+  const splat = d.splat = cobbles(d, C, false); SCENES.cour[d.scene].run(d, C, splat); d.guard(d.landmark);
+  // against the wall, on both sides of the gate
+  for (const k of [-1, 1]) for (let x = gx + k * 4.7; Math.abs(x) < 8; x += k * r.range(2.2, 2.9)) { const l = r.pick([[['weapon_rack', 0, 0, 1], ['barrel', 1.1, 0.1, 1]], [['statue_veiled', 0, 0, 1.05], ['candles', 0.7, 0.4, 0.9]], [['crates', 0, 0, 1], ['barrel', 1, 0, 1], ['bucket', -0.8, 0.3, 1]], [['corpse_seated', 0, 0, 1], ['bones', 0.9, 0.3, 1]], [['stakes', 0, 0.2, 1], ['skulls', 1, 0.1, 1]], [['bush_dark', 0, 0, 1.1], ['ivy', 0.9, 0.2, 1.1]]]); d.group(l, x, zw + 1.35, 1, 0, 0, 1, { mirror: r.chance(0.5) }); }
+  finishing(d, C, false, splat);
+  return d;
+}
+
+// ---------------------------------------------------------------- green at the foot of the stones, crowns of drowned trees in the mist
+function finishing(d, C, boss, splat) {
+  const { r, b } = d;
+  for (const w of d.walls) { const n = w.path.length + (w.closed ? 1 : 0); for (let i = 1; i < n; i++) {
+    const a = w.path[i - 1], q = w.path[i % w.path.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < 0.3) continue;
+    for (let s = r.range(0.1, 1.2); s < l; s += r.range(boss ? 0.9 : 0.75, boss ? 2.1 : 1.8)) {
+      const x = a[0] + ((q[0] - a[0]) * s) / l, z = a[1] + ((q[1] - a[1]) * s) / l, nx = -(q[1] - a[1]) / l, nz = (q[0] - a[0]) / l, k = d.depth(x + nx, z + nz) > 0.4 ? 1 : -1, o = w.t / 2 + r.range(0.12, 0.3), thick = d.noise(x, z, 4, 9) > -0.05;
+      if (!thick && r.chance(0.5)) continue; const p = d.put(thick ? r.pick(['ivy', 'ivy', 'grass_a', 'ivy', 'bush_dark']) : r.pick(['grass_a', 'grass_b', 'rubble_b', 'grass_b']), x + nx * k * o, z + nz * k * o, { gap: 0.55, s: r.range(0.8, 1.15) }); if (p) splat.dab(p.x, p.z, 0.75, 1, 0.65, d.noise);
+    }
+  } }
+  for (let k = 0; k < (boss ? 14 : 18); k++) { const a = r.range(0, TAU), q = Math.sqrt(r.next()) * C.r * 1.08, x = C.x + Math.cos(a) * q, z = C.z + Math.sin(a) * q; if (d.depth(x, z) < 0.6 || (boss && Math.hypot(x - C.x, z - C.z) < 3.8)) continue; if (d.put(r.pick(['grass_a', 'grass_b', 'grass_b']), x, z, { gap: 1.1, s: r.range(0.7, 0.95) })) splat.dab(x, z, r.range(0.4, 0.8), 1, 0.85, d.noise); if (r.chance(0.4)) d.decal(r.chance(0.5) ? 'moss' : 'moss_2', x, z, r.range(1.5, 2.6), { alpha: 0.8 }); }
+  for (let k = 0; k < 4; k++) { const a = r.range(0, TAU), q = r.range(0.55, 0.95); d.decal(r.chance(0.5) ? 'cracks' : 'cracks_2', C.x + Math.cos(a) * C.r * q, C.z + Math.sin(a) * C.r * q, r.range(2.2, 3.4), { alpha: 0.8 }); }
+  for (let k = 0; k < 900 && d.props.length < 66; k++) { const q = d.rim[r.int(0, d.rim.length - 1)], o = r.range(0.3, 0.7), x = q.x - q.nx * o, z = q.z - q.nz * o; if (Math.abs(z) < d.L / 2 - 2.5) d.put(r.pick(['ivy', 'grass_a', 'grass_b', 'rubble_b', 'ivy']), x, z, { gap: k < 200 ? 0.6 : k < 500 ? 0.4 : 0.2, s: r.range(0.8, 1.1) }); }
+  crowns(d);
+  clues(d);
+}
+
+function cobbles(d, C, boss) {
+  const { noise } = d;
+  return new Splat(d.b, 4).fill((x, z, o) => {
+    const e = -d.F.at(x, z), n = noise(x, z, 1.6), n2 = noise(x, z, 0.6, 1), rr = Math.hypot(x - C.x, z - C.z);
+    const g = clamp(smoothstep(0.62, 0.95, n + n2 * 0.3) * 0.8 + (1 - smoothstep(0.2, 0.9, e + n * 0.45)) * 0.4), dirt = smoothstep(0.6, 1, noise(x, z, 3.6, 2)) * 0.45, flags = boss ? 0 : (1 - smoothstep(0.7, 1.2, e)) * 0.4;
+    o[1] = g * (boss ? smoothstep(3.6, 4.6, rr) : 1); o[2] = dirt * (1 - g); o[3] = flags * (1 - g); o[0] = Math.max(0.05, 1 - o[1] - o[2] - o[3]);
+  });
+}

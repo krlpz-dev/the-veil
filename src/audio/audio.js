@@ -1,0 +1,354 @@
+// Every sound of the game. It never throws: without WebAudio, without network or before the first tap, it is silent.
+//
+//   voices  -> sfx --------------------------+
+//   loops   -> bed (ducked) -----------------+-> muffle (low-pass) -> hush -> master -> compressor -> out
+//   music   -> bed                           |                                             (soft clip)
+//   heartbeat -------------------------------------------------------^ (heard from inside, never muffled)
+
+const MASTER = 0.7;
+const VOICES = 24;
+const DECODE_RATE = 44100;
+const LOOP_RATE = 24000; // the loops hold nothing above 7 kHz: decoded at their own rate they take half the memory
+const BAR = { combat: 3, boss: 2.5 }; // seconds, first stroke on loopStart
+const EYE_CUT = 4.62; // eye_open ends in exactly nothing
+const KEEP = 150; // seconds of decoded loops kept in memory
+
+// How much the pitch may wander, and how many of the same family may sound together.
+const FAMILY = [
+  [/^step_/, 0.06, 4, 0], [/^abom_step/, 0.05, 3, 1], [/^swing_/, 0.05, 4, 1], [/^(hit_flesh|hit_bone|blood_|limb_|body_|clang|bone_break)/, 0.06, 5, 2],
+  [/^(hit_crit|sever)/, 0.03, 3, 4], [/^(flayed|bone|abom)_/, 0.045, 4, 2], [/^(dodge|hurt|wisp_absorb|fire_ignite)/, 0.04, 4, 3],
+  [/^(death|eye_open|ui_|void_open|page_touch)/, 0, 2, 5],
+];
+const family = (g) => { for (const f of FAMILY) if (f[0].test(g)) return f; return [null, 0, 3, 2]; };
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+export class AudioBox {
+  constructor(base = 'assets/audio/', { muted = false, context = null } = {}) {
+    this.base = base; this.muted = !!muted; this.ctx = null; this.given = context;
+    this.sprite = null; this.table = null; this.loopTable = null; this.groups = new Map(); this.shift = 0;
+    this.buffers = new Map(); this.bytes = new Map(); this.running = new Map(); this.voices = []; this.last = new Map(); this.stamp = new Map();
+    this.wanted = null; this.tune = null; this.dying = 0; this.uses = 0;
+    if (typeof document !== 'undefined') this.arm();
+  }
+
+  get playing() { return !!this.ctx && this.ctx.state === 'running'; }
+
+  // Fetches and decodes the one-shots. Safe before the first tap, called again it returns the same promise.
+  load() {
+    if (this.loading) return this.loading;
+    const json = (f) => fetch(this.base + f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
+    this.loading = Promise.all([json('sfx.json'), json('loops.json'), this.fetchBytes('sfx.mp3')]).then(async ([sfx, loops, data]) => {
+      this.loopTable = loops;
+      const buf = await this.decode(data, DECODE_RATE); this.bytes.delete('sfx.mp3');
+      const ch = buf.getChannelData(0), sr = buf.sampleRate;
+      let p = 0; for (let i = 0, m = 0, n = Math.min(ch.length, sr * 0.25); i < n; i++) { const v = Math.abs(ch[i]); if (v > m) { m = v; p = i; } }
+      this.shift = p / sr - sfx._sync[0]; if (Math.abs(this.shift) > 0.12) this.shift = 0;
+      for (const name of Object.keys(sfx)) {
+        if (name === '_sync') continue;
+        const g = name.replace(/_\d+$/, ''); if (!this.groups.has(g)) this.groups.set(g, []);
+        this.groups.get(g).push(name);
+      }
+      this.table = sfx; this.sprite = buf;
+      return true;
+    }).catch((e) => { this.loading = null; this.warn(e); return false; });
+    return this.loading;
+  }
+
+  // From the first tap. Resolves once the context is running, or gives up quietly.
+  async unlock() {
+    this.start();
+    const ctx = this.ctx;
+    if (!ctx) return false;
+    this.load().then((ok) => { if (ok) { for (const [n, l] of [...this.running]) if (l.waiting) this.loop(n, l.waiting); if (this.wanted !== (this.tune ? this.tune.kind : null)) this.music(this.wanted, { fade: this.wantedFade }); this.muffle(this.dying); } });
+    if (ctx.state !== 'running' && ctx.resume) {
+      try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 400))]); } catch { /* the next tap will do */ }
+    }
+    return ctx.state === 'running';
+  }
+
+  start() {
+    if (this.ctx) return;
+    const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+    try {
+      // The tap says "sound, please": without this the ring switch of an iPhone keeps WebAudio silent.
+      if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch { /* read-only on some versions */ }
+    try { this.ctx = this.given || (AC ? new AC({ latencyHint: 'interactive' }) : null); } catch { this.ctx = null; }
+    if (!this.ctx) return;
+    const c = this.ctx, gain = (v, to) => { const g = c.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
+    try {
+      this.comp = c.createDynamicsCompressor();
+      this.comp.threshold.value = -10; this.comp.ratio.value = 8; this.comp.attack.value = 0.003; this.comp.release.value = 0.12; this.comp.knee.value = 8;
+      // What the compressor lets through in its first milliseconds is rounded, never cut: tanh above 0.6, full scale at 0.98.
+      const half = gain(0.5, null), soft = c.createWaveShaper(), n = 4097, curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const u = (i / (n - 1)) * 4 - 2, a = Math.abs(u); curve[i] = a <= 0.6 ? u : Math.sign(u) * (0.6 + 0.38 * Math.tanh((a - 0.6) / 0.38)); }
+      curve[(n - 1) / 2] = 0; soft.curve = curve; this.comp.connect(half); half.connect(soft); soft.connect(c.destination); this.out = soft;
+      this.master = gain(this.muted ? 0 : MASTER, this.comp);
+      this.hushGain = gain(1, this.master);
+      this.low = c.createBiquadFilter(); this.low.type = 'lowpass'; this.low.frequency.value = 20000; this.low.Q.value = 0.4; this.low.connect(this.hushGain);
+      this.sfx = gain(1, this.low); this.bed = gain(1, this.low); this.inside = gain(1, this.hushGain);
+      for (let i = 0; i < VOICES; i++) {
+        const out = gain(0, null), pan = c.createStereoPanner ? c.createStereoPanner() : null, far = c.createBiquadFilter();
+        far.type = 'lowpass'; far.frequency.value = 20000;
+        far.connect(out); if (pan) { out.connect(pan); pan.connect(this.sfx); } else out.connect(this.sfx);
+        this.voices.push({ far, out, pan, src: null, group: '', name: '', end: 0, at: 0, rank: 0, id: 0, level: 0 });
+      }
+      const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(this.master); s.start(0); // wakes older iOS
+      this.oldPhone();
+    } catch (e) { this.warn(e); this.ctx = null; }
+  }
+
+  // Before iOS 16.4 there is no audioSession: a silent media element does the same job.
+  oldPhone() {
+    if (typeof navigator === 'undefined' || navigator.audioSession || this.given) return;
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!ios) return;
+    const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+    const a = document.createElement('audio'); a.setAttribute('x-webkit-airplay', 'deny'); a.preload = 'auto'; a.loop = true; a.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+    const p = a.play(); if (p && p.catch) p.catch(() => {}); this.silentTag = a;
+  }
+
+  // Tabs that sleep, calls that interrupt: the next touch wakes the sound again.
+  arm() {
+    const wake = () => { if (this.ctx && this.ctx.state !== 'running' && !document.hidden && !this.muted) this.ctx.resume?.()?.catch?.(() => {}); };
+    for (const n of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(n, wake, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!this.ctx) return;
+      if (document.hidden) { this.ctx.suspend?.()?.catch?.(() => {}); this.silentTag?.pause(); } else { wake(); this.silentTag?.play?.()?.catch?.(() => {}); }
+    });
+    window.addEventListener('pageshow', wake);
+  }
+
+  // Sound on or off (settings).
+  get on() { return !this.muted; }
+  set on(v) {
+    this.muted = !v; if (!this.ctx) return;
+    this.ramp(this.master.gain, v ? MASTER : 0, 0.05);
+    if (v) this.ctx.resume?.()?.catch?.(() => {}); else setTimeout(() => { if (this.muted) this.ctx.suspend?.()?.catch?.(() => {}); }, 120);
+  }
+
+  // ---- one-shots
+
+  // name: a sound ('death'), a family ('hit_flesh': any of its variants, never twice the same) or one of them ('hit_flesh_2').
+  // x, z: metres from the centre of the screen. delay: seconds; negative skips the beginning of the sound.
+  play(name, { gain = 1, rate = 1, x = 0, z = 0, delay = 0 } = {}) {
+    const c = this.ctx;
+    if (!c || this.muted) return null;
+    if (!this.sprite) { if (/^ui_/.test(name)) this.scratch(name, gain); return null; }
+    try {
+      const set = this.groups.get(name); let pick = name;
+      if (set) {
+        if (set.length > 1) { const was = this.last.get(name); do pick = set[(Math.random() * set.length) | 0]; while (pick === was); this.last.set(name, pick); } else pick = set[0];
+      }
+      const cut = this.table[pick]; if (!cut || pick === '_sync') return null;
+      const group = set ? name : name.replace(/_\d+$/, ''), [, wander, most, rank] = family(group), now = c.currentTime;
+      let level = gain;
+      const since = now - (this.stamp.get(group) ?? -1); this.stamp.set(group, now);
+      if (since < 0.03) level *= 0.55; // two of the same at once: thicker, not louder
+
+      const d = Math.hypot(x, z);
+      if (d > 4) level /= 1 + (d - 4) * 0.2 + (d - 4) ** 2 * 0.02;
+      if (level < 0.008) return null;
+
+      const v = this.voice(group, most, rank, now), s = c.createBufferSource();
+      const speed = rate * (1 + (Math.random() * 2 - 1) * wander), skip = Math.max(0, -delay) * speed, at = now + Math.max(0, delay), len = Math.max(0.02, cut[1] - skip);
+      s.buffer = this.sprite; s.playbackRate.value = speed;
+      const f = v.far.frequency, g = v.out.gain;
+      f.cancelScheduledValues(0); f.setValueAtTime(d > 5 ? clamp(20000 * Math.exp(-(d - 5) * 0.22), 1400, 20000) : 20000, now);
+      g.cancelScheduledValues(0); g.setValueAtTime(level, now);
+      if (v.pan) { v.pan.pan.cancelScheduledValues(0); v.pan.pan.setValueAtTime(clamp(x / 7, -0.8, 0.8), now); }
+      s.connect(v.far); s.start(at, Math.max(0, cut[0] + this.shift + skip), len);
+      v.src = s; v.group = group; v.name = pick; v.at = now; v.end = at + len / speed; v.rank = rank; v.level = level; const id = ++v.id;
+      s.onended = () => { if (v.id === id) { v.src = null; v.end = 0; } };
+      return v;
+    } catch (e) { this.warn(e); return null; }
+  }
+
+  // A free voice, or the least useful one.
+  voice(group, most, rank, now) {
+    let best = null, same = 0, oldest = null;
+    for (const v of this.voices) {
+      const busy = v.src && v.end > now;
+      if (!busy) { if (!best) best = v; } else if (v.group === group) { same++; if (!oldest || v.at < oldest.at) oldest = v; }
+    }
+    if (same >= most) best = oldest;
+    if (!best) for (const v of this.voices) if (!best || v.rank < best.rank || (v.rank === best.rank && v.at < best.at)) best = v;
+    if (best.src) { try { best.src.onended = null; best.src.stop(now + 0.008); } catch { /* already over */ } best.src = null; }
+    return best;
+  }
+
+  // The sprite is not here yet and a finger is already waiting: a nail on dry skin, made on the spot.
+  scratch(name, gain) {
+    try {
+      const c = this.ctx, n = Math.floor(c.sampleRate * 0.09), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) { const t = i / n; d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 9) * (Math.random() < 0.35 ? 1 : 0.25); }
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      f.type = 'bandpass'; f.frequency.value = name === 'ui_confirm' ? 900 : 2600; f.Q.value = 0.8; g.gain.value = 0.3 * gain;
+      s.buffer = b; s.connect(f); f.connect(g); g.connect(this.sfx); s.start();
+    } catch (e) { this.warn(e); }
+  }
+
+  // ---- loops
+
+  loop(name, { gain = 1, fade = 0.8, rate = 1, inside = false } = {}) {
+    const was = this.running.get(name);
+    if (!this.ctx || !this.loopTable) { this.running.set(name, { waiting: { gain, fade, rate, inside } }); return; }
+    const L = this.loopTable[name]; if (!L) return;
+    if (was && was.src) { was.stopping = false; was.level = gain; this.ramp(was.g.gain, L.gain * gain, fade); this.ramp(was.src.playbackRate, rate, fade); return; }
+    const slot = { waiting: { gain, fade, rate, inside } }; this.running.set(name, slot);
+    this.buffer(name).then((buf) => {
+      if (this.running.get(name) !== slot || !buf || !this.ctx) return;
+      const w = slot.waiting; slot.waiting = null;
+      this.emit(slot, L, buf, w.inside ? this.inside : this.bed, w.gain, w.fade, w.rate, this.ctx.currentTime);
+    });
+  }
+
+  emit(slot, L, buf, to, level, fade, rate, at) {
+    const c = this.ctx, s = c.createBufferSource(), g = c.createGain();
+    s.buffer = buf; s.loop = true; s.loopStart = L.loopStart; s.loopEnd = L.loopEnd; s.playbackRate.value = rate;
+    g.gain.setValueAtTime(fade > 0.02 ? 0 : L.gain * level, c.currentTime);
+    if (fade > 0.02) { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(L.gain * level, at + fade); }
+    s.connect(g); g.connect(to); s.start(at, L.loopStart);
+    slot.src = s; slot.g = g; slot.level = level; slot.t0 = at;
+  }
+
+  stop(name, { fade = 0.8 } = {}) {
+    if (!name) { for (const n of [...this.running.keys()]) this.stop(n, { fade }); return; }
+    const l = this.running.get(name);
+    if (l) { this.running.delete(name); if (l.src) this.end(l, fade); return; }
+    for (const v of this.voices) if (v.src && (v.name === name || v.group === name)) { this.ramp(v.out.gain, 0, Math.min(fade, 0.3)); const s = v.src; try { s.stop(this.ctx.currentTime + Math.min(fade, 0.3) + 0.02); } catch { /* over */ } }
+  }
+
+  end(l, fade, from) {
+    if (!this.ctx || !l.src) return;
+    const t = Math.max(this.ctx.currentTime, from || 0), f = Math.max(0.02, fade), g = l.g.gain, s = l.src;
+    try {
+      const v = this.valueOf(g); g.cancelScheduledValues(0); g.setValueAtTime(v, this.ctx.currentTime); g.setValueAtTime(v, t); g.linearRampToValueAtTime(0, t + f); s.stop(t + f + 0.05);
+      s.onended = () => { try { l.g.disconnect(); } catch { /* gone */ } };
+    } catch (e) { this.warn(e); }
+    l.src = null;
+  }
+
+  // Loads and decodes what will soon be needed: prepare('music_combat', 'amb_ruins').
+  prepare(...names) { return this.load().then((ok) => (ok && this.ctx ? Promise.all(names.flat().map((n) => this.buffer(n))) : ok && Promise.all(names.flat().map((n) => this.fetchBytes(this.loopTable[n]?.file).catch(() => null))))); }
+
+  // ---- music
+
+  // Changes of music fall on the bar: the old one leaves on its last stroke, the new one enters on its first.
+  music(kind, { fade = 1.6 } = {}) {
+    kind = kind || null; this.wanted = kind; this.wantedFade = fade;
+    if (!this.ctx || !this.loopTable) return;
+    const old = this.tune;
+    if (old && old.kind === kind) return;
+    const swap = (buf, L) => {
+      if (this.wanted !== kind || !this.ctx || (this.tune && this.tune.kind === kind)) return;
+      const c = this.ctx, now = c.currentTime + 0.02, was = this.tune;
+      let at = now, leave = now;
+      const bar = was && was.src && BAR[was.kind];
+      if (bar) { // the next downbeat of what is playing
+        const k = Math.ceil((now + 0.25 - was.t0) / bar); at = was.t0 + k * bar;
+        leave = Math.max(now, at - Math.min(fade, bar * 0.9));
+      }
+      if (was) this.end(was, bar ? at - leave : fade, leave);
+      if (!kind) { this.tune = null; return; }
+      const t = { kind }; this.tune = t;
+      // Bars start at once, on the skin. The drone comes from nowhere.
+      this.emit(t, L, buf, this.bed, 1, BAR[kind] ? 0.03 : Math.max(2, fade * 1.6), 1, BAR[kind] ? at : now);
+    };
+    if (!kind) { swap(null, null); return; }
+    const L = this.loopTable['music_' + kind]; if (!L) return;
+    this.buffer('music_' + kind).then((b) => { if (b) swap(b, L); });
+  }
+
+  // ---- what is done to everything
+
+  // Lowers what is around for a moment. What was launched in the last instant stays in front.
+  duck(amount = 0.8, seconds = 0.5) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, k = clamp(1 - amount, 0, 1), g = this.bed.gain;
+    try {
+      const v = this.valueOf(g); g.cancelScheduledValues(0); g.setValueAtTime(v, t); g.linearRampToValueAtTime(k, t + 0.03); g.setValueAtTime(k, t + Math.max(0.03, seconds)); g.linearRampToValueAtTime(1, t + Math.max(0.03, seconds) + 0.45);
+      for (const o of this.voices) if (o.src && t - o.at > 0.05 && o.rank < 5) this.ramp(o.out.gain, o.level * k, 0.04);
+    } catch (e) { this.warn(e); }
+  }
+
+  // Digital silence, then the world comes back slowly.
+  hush(seconds = 1, back = 0.9) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, g = this.hushGain.gain;
+    try { const v = this.valueOf(g); g.cancelScheduledValues(0); g.setValueAtTime(v, t); g.linearRampToValueAtTime(0, t + 0.004); g.setValueAtTime(0, t + seconds); g.linearRampToValueAtTime(1, t + seconds + back); } catch (e) { this.warn(e); }
+  }
+
+  // The Eye: its breath, everything else sinking under it, then exactly nothing for `after` seconds. Returns when the cut falls.
+  eye(after = 1.4) {
+    if (!this.ctx) return EYE_CUT;
+    const v = this.play('eye_open'); if (!v) return EYE_CUT;
+    const c = this.ctx, t = c.currentTime, g = this.hushGain.gain, b = this.bed.gain;
+    try {
+      const now = this.valueOf(b); b.cancelScheduledValues(0); b.setValueAtTime(now, t); b.linearRampToValueAtTime(0.12, t + 1.6); b.setValueAtTime(0.12, t + EYE_CUT + after); b.linearRampToValueAtTime(1, t + EYE_CUT + after + 2.5);
+      g.cancelScheduledValues(0); g.setValueAtTime(1, t); g.setValueAtTime(1, t + EYE_CUT - 0.002); g.linearRampToValueAtTime(0, t + EYE_CUT + 0.002); g.setValueAtTime(0, t + EYE_CUT + after); g.linearRampToValueAtTime(1, t + EYE_CUT + after + 1.6);
+    } catch (e) { this.warn(e); }
+    return EYE_CUT;
+  }
+
+  // 0: the world. 1: only the heart, and what is left of the world behind a door.
+  muffle(v = 0) {
+    v = clamp(v, 0, 1); this.dying = v;
+    if (!this.ctx) return;
+    this.ramp(this.low.frequency, v < 0.01 ? 20000 : 20000 * Math.pow(420 / 20000, Math.pow(v, 0.6)), 0.25, true);
+    this.ramp(this.low.Q, 0.4 + v * 0.9, 0.25);
+    if (v > 0.03) {
+      const g = 0.25 + v * 0.75, r = 1 + v * 0.4, h = this.running.get('heartbeat');
+      if (!h || h.waiting) this.loop('heartbeat', { gain: g, rate: r, fade: 0.5, inside: true });
+      else { this.ramp(h.g.gain, (this.loopTable.heartbeat?.gain ?? 1) * g, 0.3); this.ramp(h.src.playbackRate, r, 0.5); }
+    } else if (this.running.has('heartbeat')) this.stop('heartbeat', { fade: 1.2 });
+  }
+
+  // ---- plumbing
+
+  fetchBytes(file) {
+    if (!file) return Promise.reject(new Error('no file'));
+    if (!this.bytes.has(file)) {
+      const p = fetch(this.base + file).then((r) => { if (!r.ok) throw new Error(file + ' ' + r.status); return r.arrayBuffer(); });
+      p.catch(() => this.bytes.delete(file)); this.bytes.set(file, p);
+    }
+    return this.bytes.get(file);
+  }
+
+  decode(data, rate) {
+    const Off = typeof window !== 'undefined' && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
+    const run = (c, d) => new Promise((ok, no) => { const p = c.decodeAudioData(d, ok, no); if (p && p.then) p.then(ok, no); });
+    if (!Off) return run(this.ctx, data);
+    let c = null; try { c = new Off(1, 1, rate); } catch { c = this.ctx || new Off(1, 1, 44100); }
+    const copy = data.slice(0);
+    return run(c, data).catch(() => run(this.ctx || new Off(1, 1, 44100), copy));
+  }
+
+  // A decoded loop. The oldest unused ones are forgotten when they weigh too much.
+  buffer(name) {
+    const have = this.buffers.get(name);
+    if (have) { have.used = ++this.uses; return have.p; }
+    const L = this.loopTable && this.loopTable[name]; if (!L) return Promise.resolve(null);
+    const e = { used: ++this.uses, dur: 0 };
+    e.p = this.fetchBytes(L.file).then((d) => { this.bytes.delete(L.file); return this.decode(d, LOOP_RATE); }).then((b) => { e.dur = b.duration; this.forget(name); return b; }).catch((err) => { this.buffers.delete(name); this.warn(err); return null; });
+    this.buffers.set(name, e);
+    return e.p;
+  }
+
+  forget(keep) {
+    let total = 0; for (const e of this.buffers.values()) total += e.dur;
+    const busy = (n) => n === keep || this.running.has(n) || (this.tune && 'music_' + this.tune.kind === n) || (this.wanted && 'music_' + this.wanted === n);
+    for (const [n, e] of [...this.buffers].sort((a, b) => a[1].used - b[1].used)) { if (total <= KEEP) break; if (!e.dur || busy(n)) continue; this.buffers.delete(n); total -= e.dur; }
+  }
+
+  // The value a parameter has now, even in the middle of a ramp (Firefox reports the last value set).
+  valueOf(p) { return p.value; }
+
+  ramp(p, to, dur, log) {
+    const t = this.ctx.currentTime;
+    try { const v = p.value; p.cancelScheduledValues(0); p.setValueAtTime(log ? Math.max(1, v) : v, t); if (log) p.exponentialRampToValueAtTime(Math.max(1, to), t + Math.max(0.01, dur)); else p.linearRampToValueAtTime(to, t + Math.max(0.01, dur)); } catch (e) { this.warn(e); }
+  }
+
+  warn(e) { if (!this.said) { this.said = true; console.warn('[audio]', e && e.message ? e.message : e); } }
+}

@@ -1,0 +1,301 @@
+import { Group, Mesh, Sphere, Vector3 } from 'three';
+import { J, NJ, NSEG, PARENT, SEG } from '../anim/skeleton.js';
+import { qexp, qimul, qirot, qlog, qmul, qmuli, qnorm, qrot, rigidMul } from '../anim/flat.js';
+import { FlatSkeleton, plainBlade, skinned, twin } from '../anim/flesh.js';
+import { Animator } from '../anim/animator.js';
+import { Reactions } from '../anim/react.js';
+import { Feet } from '../anim/feet.js';
+import { SecondHand } from '../anim/hold.js';
+import { Aim } from '../anim/aim.js';
+import { Crawl } from '../anim/crawl.js';
+import { gaze, layers } from '../anim/layers.js';
+import { hangCape } from '../anim/wool.js';
+import { BLADES } from '../anim/assets.js';
+import { MASS, cut, shudder, stump } from '../combat/cut.js';
+import { clamp, damp, wrapPi } from '../core/mathx.js';
+import { bus } from '../core/bus.js';
+import { WEAPONS } from '../data/weapons.js';
+import { feel } from '../combat/feel.js';
+import { phys } from '../physics/phys.js';
+import { weaponShape } from '../physics/piece.js';
+
+// A body: what is seen, what moves and what can be cut. Alive it follows its animator, falling or dead it follows the physics.
+// Everything is flat arrays in world space; three.js only receives the result.
+const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), HIP = { x: 0, y: 0, z: 0 };
+const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+const HEFT = { epee_rouillee: 1.05, hachette: 0.9 }, bit = (s) => 1 << s;
+const LEGLESS = bit(SEG.pelvis) | bit(SEG.thighL) | bit(SEG.shinL) | bit(SEG.thighR) | bit(SEG.shinR);
+// a: where it begins, b: where it ends, p and q: the same one step ago, r: radius
+const edge = () => ({ ax: 0, ay: 0, az: 0, bx: 0, by: 0, bz: 0, px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, r: 0.02, on: false });
+
+export class Body {
+  // material: a material of its own, or a function that makes one. weapons: result of loadWeapons (or null in tests).
+  constructor(asset, material = null, weapons = null) {
+    this.asset = asset; this.skel = asset.skel; this.weapons = weapons; this.owner = null; this.scale = asset.height / 1.8;
+    this.x = 0; this.y = 0; this.z = 0; this.yaw = 0;                       // set by the owner before each update
+    this.root = { x: 0, y: 0, z: 0, yaw: 0, turn: 0, vx: 0, vz: 0 };        // where the body is really shown
+    this.dt = 1 / 120; this.ready = false; this.dead = false; this.erased = false; this.missing = 0; this.gore = new Float32Array(NSEG);
+    this.pos = new Float32Array(NJ * 3); this.quat = new Float32Array(NJ * 4); this.prevPos = new Float32Array(NJ * 3); this.prevQuat = new Float32Array(NJ * 4); this.lay = new Float32Array(NJ * 3);
+
+    const kg = (MASS[asset.id] || 70) / 70; this.anim = new Animator(asset.clips); this.react = new Reactions(); this.react.give = clamp(1 / Math.sqrt(kg), 0.4, 1.2); this.anim.weight = Math.max(1, Math.sqrt(this.scale) * kg ** 0.25);
+    this.feet = new Feet(asset.skel); this.left = new SecondHand(asset.skel);
+    this.aim = new Aim(); this.aimAt = null; this.held = 0;                                 // the body our blows are for: `aimAt` if set, otherwise owner.target.body
+    this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
+    this.crawl = null; this.tumble = null; this.fallT = 0; this.seat = null; this.slip = { x: 0, z: 0, yaw: 0 }; this.agony = 0;
+    this.rag = null; this.still = 0; this.loose = [];
+
+    this.capsules = asset.capsules.map((c) => ({ ...edge(), seg: c.seg, joint: c.joint, la: c.a, lb: c.b, r: c.r, on: true }));
+    this.skull = this.capsules.find((c) => c.seg === SEG.head) || this.capsules[0]; this.blade = edge(); this.haft = edge(); this.fists = { R: edge(), L: edge() }; this.weapon = null; this.def = null; this.heft = 1; this.reach = 0.75;
+
+    this.vx = 0; this.vz = 0; this.ax = 0; this.az = 0; this.leanX = 0; this.leanZ = 0; this.lastX = NaN; this.lastZ = 0; this.lastYaw = 0; this.spin = 0;
+    this.target = new Float32Array(3); this.looking = this.auto = false; this.lookYaw = 0; this.lookPitch = 0; this.lookW = 0; this.headFwd = new Float32Array(3); qirot(this.headFwd, 0, asset.skel.bindQuat, J.Head * 4, 0, 0, 1);
+    this.breath = this.anim.time = 0; this.walk = 1; this.stroll = new Float32Array([1, 0]); this.tired = 0; this.heel = 0; this.flashAt = -9; this.fire = 0; this.burnt = 0;
+
+    this.group = new Group(); this.group.matrixAutoUpdate = false; this.sphere = new Sphere(new Vector3(), asset.height * 0.95);
+    this.make = typeof material === 'function' ? material : null; this.material = this.make ? material(asset) : material; this.mesh = null; this.wmesh = null; this.cape = null; this.wind = null;
+    if (asset.geometry && this.material) this.dress();
+    this.applyMask();
+  }
+
+  dress() {
+    this.bones = new FlatSkeleton(this.asset, this.pos, this.quat);
+    this.mesh = skinned(this.asset.geometry, this.material, this.bones, this.sphere, this.asset.id); this.group.add(this.mesh);
+    this.mesh.onBeforeRender = () => { const f = this.u?.uFlash; if (f) f.value = feel.now - this.flashAt < 0.03 ? 1 : 0; }; // two pictures of real time, however long the world stands still
+    const m = this.weapons?.material, c = m ? hangCape(this, typeof m === 'function' ? m('cape') : m) : null;
+    if (c) { this.cape = c.cape; this.group.add(c.mesh); this.capeMesh = c.mesh; this.bones.also = () => c.cape.refresh(); }
+  }
+
+  get u() { return this.material?.uniforms || null; }
+
+  applyMask() {
+    const on = this.u?.uSegOn?.value; if (on) for (let s = 0; s < NSEG; s++) on[s] = this.missing & bit(s) ? 0 : 1;
+    for (const c of this.capsules) c.on = !(this.missing & bit(c.seg));
+  }
+
+  // ---- weapon
+  equip(id) {
+    if (this.wmesh) { this.group.remove(this.wmesh); this.steel?.dispose(); this.wmesh = null; }
+    const d = this.def = id ? this.weapons?.defs?.[id] || BLADES[id] || BLADES.epee : null; this.weapon = id || null;
+    this.heft = WEAPONS[id]?.weight ?? HEFT[id] ?? 1; this.blade.on = this.haft.on = !!d; this.reach = 0.75 * this.scale; this.left.w = 0; if (!d) return;
+    const g = this.asset.grip.R; this.gp = Float32Array.from(g.pos); this.gq = Float32Array.from(g.quat); qnorm(this.gq, 0); this.held = 0;
+    this.blade.r = d.radius || 0.022; this.haft.r = 0.02; this.haft.on = d.blade[0] > 0.25; this.reach = 0.62 * this.scale + d.blade[1];
+    if (this.material) {
+      const own = this.weapons?.meshes?.[id], m = this.weapons?.material, model = own ? (typeof m === 'function' ? m(id) : m) : this.weapons?.plain;
+      this.steel = model ? twin(model) : null; this.wmesh = new Mesh(own || plainBlade(d), this.steel || this.material);   // its own copy: each blade carries its own blood
+      this.wmesh.matrixAutoUpdate = false; this.wmesh.frustumCulled = false; this.wmesh.name = id; this.group.add(this.wmesh);
+    }
+    this.ready = false;
+  }
+
+  // The hand opens: the weapon belongs to the ground now.
+  drop(vx = 0, vy = 0.6, vz = 0) {
+    if (!this.weapon) return null;
+    const id = this.weapon, b = this.blade, dt = Math.max(this.dt, 1e-4), k = 0.5 / dt, w = 0.45 / dt, h = J.RightHand * 4, cap = (v, m) => clamp(v, -m, m);
+    this.weaponAt(V, 0, Q, 0); qmuli(Q, 4, this.quat, h, this.prevQuat, h); qlog(V, 6, Q, 4);
+    const vel = [cap((b.ax - b.px) * k, 4) + vx, cap((b.ay - b.py) * k, 3) + vy, cap((b.az - b.pz) * k, 4) + vz], ang = [cap(V[6] * w, 9) + vz * 0.8, cap(V[7] * w, 9), cap(V[8] * w, 9) - vx * 0.8];
+    const piece = phys.addPiece({ ...weaponShape(id, this.def), pos: [V[0], V[1], V[2]], quat: [Q[0], Q[1], Q[2], Q[3]], vel, ang, ref: this.owner || this });
+    this.loose.push({ piece, mesh: this.wmesh, bones: null, seg: -1, weapon: id, rest: false });
+    this.wmesh = null; this.weapon = null; this.def = null; this.blade.on = this.haft.on = false; this.reach = 0.75 * this.scale;
+    return piece;
+  }
+
+  // The hand slides up the haft: the iron comes closer by so many metres.
+  choke(c) { if (c === this.held) return; this.held = c; const g = this.asset.grip.R.pos; qrot(V, 0, this.gq, 0, 0, -c, 0); for (let k = 0; k < 3; k++) this.gp[k] = g[k] + V[k]; }
+
+  weaponAt(p, pi, q, qi) {
+    const h = J.RightHand; qrot(p, pi, this.quat, h * 4, this.gp[0], this.gp[1], this.gp[2]);
+    p[pi] += this.pos[h * 3]; p[pi + 1] += this.pos[h * 3 + 1]; p[pi + 2] += this.pos[h * 3 + 2]; qmul(q, qi, this.quat, h * 4, this.gq, 0);
+  }
+  // Blood stays on the steel.
+  stain(k) { const u = this.steel?.uniforms?.uBlood; if (u && this.wmesh) u.value = Math.min(0.85, u.value + k); }
+
+  // ---- being struck
+  // o: {x, y, z} where it lands, {dy} vertical part of the direction.
+  shove(dx, dz, power = 1, seg = 1, o = null) {
+    const dy = o?.dy || 0, l = Math.hypot(dx, dy, dz) || 1, c = o && o.x !== undefined ? null : this.capsules.find((k) => k.seg === seg) || this.capsules[0];
+    const px = c ? (c.ax + c.bx) / 2 : o.x, py = c ? (c.ay + c.by) / 2 : o.y, pz = c ? (c.az + c.bz) / 2 : o.z, r = this.rag || this.tumble;
+    if (r) r.impulse(px, py, pz, dx / l, dy / l, dz / l, power); else this.react.shove(this.pos, dx / l, dy / l, dz / l, power, seg, px, py, pz);
+  }
+  burn(on) { this.fire = on; }
+  flash() { this.flashAt = feel.now; }
+
+  // ---- where things are
+  look(x, y, z) { this.auto = false; if (x === null || x === undefined) this.looking = false; else { this.looking = true; this.target[0] = x; this.target[1] = y; this.target[2] = z; } }
+  // Whoever we fight holds our eyes, unless somebody has decided otherwise.
+  watch() {
+    if (this.looking && !this.auto) return; const t = this.owner?.target, o = t?.body;
+    if (o && o !== this && t.alive !== false && (o.x - this.x) ** 2 + (o.z - this.z) ** 2 < 20) { const c = o.skull; this.look((c.ax + c.bx) / 2, (c.ay + c.by) / 2, (c.az + c.bz) / 2); this.auto = true; } else if (this.auto) this.look(null);
+  }
+  at(o, j) { return o.set(this.pos[j * 3], this.pos[j * 3 + 1], this.pos[j * 3 + 2]); }
+  head(o) { const c = this.skull; return o.set((c.ax + c.bx) / 2, (c.ay + c.by) / 2, (c.az + c.bz) / 2); }                    // wherever they wear it
+  hand(o, side = 'R') { return this.at(o, side === 'L' ? J.LeftHand : J.RightHand); }
+  tip(o) { const b = this.blade; return b.on ? o.set(b.bx, b.by, b.bz) : this.hand(o, 'R'); }
+  hips() { HIP.x = this.pos[0]; HIP.y = this.pos[1]; HIP.z = this.pos[2]; return HIP; }
+  // World position of an eye. side: 'l' | 'r'. null when there is none any more.
+  eye(o, side) {
+    const e = this.asset.eyes; if (!e || this.missing & bit(SEG.head) || this.erased) return null;
+    const j = J[e.bone]; qrot(V, 0, this.quat, j * 4, e[side][0], e[side][1], e[side][2]); return o.set(V[0] + this.pos[j * 3], V[1] + this.pos[j * 3 + 1], V[2] + this.pos[j * 3 + 2]);
+  }
+  step(side, speed) { const j = side ? J.RightToeBase : J.LeftToeBase; bus.emit('foot', { who: this.owner || this, x: this.pos[j * 3], z: this.pos[j * 3 + 2], side: side ? 'R' : 'L', speed, yaw: this.root.yaw }); }
+
+  // ---- one step of the simulation
+  update(dt) {
+    if (dt <= 0) return; this.dt = dt; if (this.loose.length) this.scatter();
+    if (this.erased || (this.rag && this.asleep())) return;                       // a corpse at rest costs one draw call
+    const pp = this.prevPos, pq = this.prevQuat; pp.set(this.pos); pq.set(this.quat);
+    if (this.rag) { this.rag.read(this.pos, this.quat); this.x = this.pos[0]; this.z = this.pos[2]; }
+    else if (this.tumble) { this.tumble.read(this.pos, this.quat); this.falling(dt); }
+    else { this.motion(dt); this.watch(); if (this.crawl) this.drag(dt); this.anim.update(dt, this.yaw); layers(this, dt); this.pose(); }
+    this.volumes();
+    if (!this.ready) { this.ready = true; pp.set(this.pos); pq.set(this.quat); this.volumes(); this.volumes(); }
+    this.sphere.center.set(this.pos[0], this.pos[1], this.pos[2]);
+    if (this.cape) this.cape.step(dt, this.pos, this.quat, null, this.wind);
+    this.show(dt);
+  }
+
+  // Speed and acceleration measured on the ground: whoever moves us, the body feels it.
+  motion(dt) {
+    if (this.agony > 0) this.agonize(dt);
+    if (Number.isNaN(this.lastX)) this.breath = this.anim.time = Math.abs(this.x * 12.99 + this.z * 78.23) % 24; // nobody breathes in step with the others
+    if (Number.isNaN(this.lastX) || Math.hypot(this.x - this.lastX, this.z - this.lastZ) > 1.5) { this.lastX = this.x; this.lastZ = this.z; this.lastYaw = this.yaw; if (!this.crawl) this.ready = false; }
+    const vx = (this.x - this.lastX) / dt, vz = (this.z - this.lastZ) / dt, w = 30, ox = this.vx, oz = this.vz, r = this.root;
+    this.vx = damp(this.vx, vx, w, dt); this.vz = damp(this.vz, vz, w, dt);
+    this.ax = damp(this.ax, (this.vx - ox) / dt, 18, dt); this.az = damp(this.az, (this.vz - oz) / dt, 18, dt);
+    this.spin = damp(this.spin, wrapPi(this.yaw - this.lastYaw) / dt, 14, dt); this.lastX = this.x; this.lastZ = this.z; this.lastYaw = this.yaw;
+    r.x = this.x; r.y = this.y; r.z = this.z; r.yaw = this.yaw; r.vx = this.vx; r.vz = this.vz;
+  }
+
+  // Local pose + layers -> world transforms.
+  pose() {
+    const { pos, quat, skel, anim, crawl, root: r } = this, p = anim.out, h = this.react.h, off = skel.pos;
+    qexp(Q, 0, this.leanX, 0, this.leanZ); qexp(Q, 4, 0, r.yaw, 0); qmul(Q, 8, Q, 0, Q, 4); // root: tilt * yaw
+    qrot(pos, 0, Q, 8, p[0], p[1], p[2]); pos[0] += r.x + h[0]; pos[1] += r.y + (crawl ? Math.max(h[1], -0.03) : h[1] - this.aim.dip); pos[2] += r.z + h[2];
+    qmul(quat, 0, Q, 8, p, 3); this.tilt(0);
+    for (let i = 1; i < NJ; i++) {
+      const q = PARENT[i], i3 = i * 3, i4 = i * 4, q3 = q * 3, q4 = q * 4;
+      qrot(pos, i3, quat, q4, off[i3], off[i3 + 1], off[i3 + 2]); pos[i3] += pos[q3]; pos[i3 + 1] += pos[q3 + 1]; pos[i3 + 2] += pos[q3 + 2];
+      qmul(quat, i4, quat, q4, p, 3 + i4);
+      if (i === J.neck) gaze(this); // needs the chest, which is final here
+      this.tilt(i); qnorm(quat, i4);
+    }
+    if (crawl) { crawl.lock(pos, quat); return; }
+    const gait = anim.grounded(this.down); r.turn = anim.turn * this.walk;
+    if (!this.ready) this.feet.reset();
+    this.feet.update(p, pos, quat, r, this.down, gait, this.missing, this.dt, this.ready ? this.onStep : null);
+    { const l = J.LeftFoot * 3, k = J.RightFoot * 3, dx = pos[l] - pos[k], dz = pos[l + 2] - pos[k + 2], c = Math.cos(r.yaw), s = Math.sin(r.yaw); anim.lead[0] = dx * c - dz * s; anim.lead[1] = dx * s + dz * c; }
+    if (this.weapon) { this.ground(); this.weaponAt(V, 0, Q, 0); this.left.update(this, V, Q, this.dt); }
+  }
+  // Steel does not go into the ground: the wrist gives, the point scrapes along.
+  ground() {
+    const h = J.RightHand, h3 = h * 3, p = this.pos, low = this.y + 0.015; this.weaponAt(V, 0, Q, 0); qrot(V, 3, Q, 0, this.def.x || 0, this.def.blade[1], 0); const y = V[1] + V[4]; if (y >= low) { this.scraping = false; return; }
+    const dx = V[0] + V[3] - p[h3], dy = y - p[h3 + 1], dz = V[2] + V[5] - p[h3 + 2], l = Math.hypot(dx, dy, dz), f = Math.hypot(dx, dz) || 1e-3, a = Math.min(Math.asin(clamp((low - p[h3 + 1]) / l, -1, 1)) - Math.asin(clamp(dy / l, -1, 1)), 1.4);
+    qexp(Q, 12, (-dz / f) * a, 0, (dx / f) * a); qmul(this.quat, h * 4, Q, 12, this.quat, h * 4); qnorm(this.quat, h * 4);
+    if (!this.scraping) { this.scraping = true; const v = this.blade, s = Math.hypot(v.bx - v.qx, v.by - v.qy, v.bz - v.qz) / this.dt; if (s > 4 && this.ready) bus.emit('scrape', { who: this.owner || this, x: V[0] + V[3], z: V[2] + V[5], speed: s }); }
+  }
+  tilt(i) { const l = this.lay, i3 = i * 3; if (l[i3] || l[i3 + 1] || l[i3 + 2]) { qexp(Q, 12, l[i3], l[i3 + 1], l[i3 + 2]); qmul(this.quat, i * 4, Q, 12, this.quat, i * 4); } }
+
+  // Hit volumes, blade and fists in world space; what they were becomes the previous step.
+  volumes() {
+    const { pos, quat } = this;
+    for (const c of this.capsules) { const j = c.joint, k = j * 4, x = pos[j * 3], y = pos[j * 3 + 1], z = pos[j * 3 + 2]; qrot(V, 0, quat, k, c.la[0], c.la[1], c.la[2]); qrot(V, 3, quat, k, c.lb[0], c.lb[1], c.lb[2]); move(c, V[0] + x, V[1] + y, V[2] + z, V[3] + x, V[4] + y, V[5] + z); }
+    if (this.weapon) {
+      const d = this.def, x = d.x || 0; this.weaponAt(V, 0, Q, 0); this.along(this.blade, x, d.blade[0], d.blade[1]); if (this.haft.on) this.along(this.haft, 0, 0.1, x ? d.blade[1] : d.blade[0]);
+      if (this.wmesh) this.carry(this.wmesh, V, Q);
+    }
+    this.fist(this.fists.R, J.RightForeArm, J.RightHand, SEG.foreR, this.asset.fists.R); this.fist(this.fists.L, J.LeftForeArm, J.LeftHand, SEG.foreL, this.asset.fists.L);
+  }
+  along(s, x, y0, y1) { qrot(V, 3, Q, 0, x, y0, 0); qrot(V, 6, Q, 0, x, y1, 0); move(s, V[0] + V[3], V[1] + V[4], V[2] + V[5], V[0] + V[6], V[1] + V[7], V[2] + V[8]); }
+  // From the middle of the forearm to the knuckles.
+  fist(s, e, h, seg, f) { const p = this.pos, a = e * 3, b = h * 3; s.on = !(this.missing & bit(seg)); s.r = f.r; qrot(V, 9, this.quat, h * 4, f.x, f.y, f.z); move(s, (p[a] + p[b]) / 2, (p[a + 1] + p[b + 1]) / 2, (p[a + 2] + p[b + 2]) / 2, p[b] + V[9], p[b + 1] + V[10], p[b + 2] + V[11]); }
+
+  show(dt) {
+    if (this.bones) this.bones.dirty = true;
+    if (this.fire > 0) this.burnt = Math.min(0.72, this.burnt + dt * 0.3); else if (this.burnt > 0 && this.burnt < 1) this.burnt = Math.min(1, this.burnt + dt * 0.12); // what has burned stays black
+    const u = this.u; if (!u) return;
+    if (u.uBurn && this.burnt > 0) u.uBurn.value = this.burnt;
+    const g = u.uGore?.value; if (g) for (let s = 0; s < NSEG; s++) g[s] = this.gore[s];
+  }
+
+  // ---- being taken apart
+  // The segment and all that hangs from it leave the body. seg 1 is the waist: the upper half stays, the legs are the piece.
+  // point, dir: where and which way the blade goes (unit). Returns what was cut off { piece, mesh, seg }, or null.
+  sever(seg, point = null, dir = null, power = 1, result = null) {
+    const erased = !!result?.void, l = cut(this, seg, dir, power, erased); if (!l) return null;
+    if (this.rag || this.tumble) { (this.rag || this.tumble).setMissing(this.missing); return l; }
+    shudder(this, seg, dir);
+    if (this.missing & LEGLESS && !this.crawl && !(erased && result.kill)) this.topple();
+    return l;
+  }
+  stump(seg, p, d) { return stump(this, seg, p, d); }
+  // The loose piece that holds this segment, if it is still in this world.
+  part(seg) { return this.loose.find((l) => l.seg === seg && !l.piece.gone) || null; }
+
+  // ---- falling without dying
+  limp(missing = this.missing) {
+    if (!this.pos[1]) { const m = this.missing; this.missing = missing = 0; this.update(this.dt); this.missing = missing = m; } // struck before its first breath
+    const a = this.asset; a.rest ||= { names: a.names, parents: PARENT, pos: a.skel.bindPos, quat: a.skel.bindQuat };
+    return phys.addRagdoll({ rest: a.rest, pos: this.pos, quat: this.quat, prevPos: this.prevPos, prevQuat: this.prevQuat, dt: this.dt, missing, mass: MASS[a.id] || 70, ref: this.owner || this, capsules: a.capsules, mat: a.flesh === 'black' ? 'bone' : 'flesh' });
+  }
+  // A leg is gone: the whole weight goes down on that side. A moment later it starts again, from the ground.
+  topple() { if (!this.rag && !this.tumble) { this.tumble = this.limp(); this.fallT = 0; } }
+  falling(dt) {
+    const P = this.pos, n = J.neck * 3; this.fallT += dt; const settled = P[1] < this.y + 0.4 * this.scale && this.prevPos[1] - P[1] < 0.8 * dt;
+    if (this.fallT < 0.5 || (!settled && this.fallT < 1.15)) return;
+    // it goes on towards where its head has fallen
+    const yaw = Math.hypot(P[n] - P[0], P[n + 2] - P[2]) > 0.12 ? Math.atan2(P[n] - P[0], P[n + 2] - P[2]) : this.yaw;
+    this.tumble.remove(); this.tumble = null;
+    const pelvis = this.capsules.find((c) => c.seg === 0), c = (this.crawl = new Crawl(this.skel, this.asset.height, (pelvis?.r || 0.15 * this.scale) * 0.84)), s = (this.seat = { x: P[0] + Math.sin(yaw) * c.ahead, z: P[2] + Math.cos(yaw) * c.ahead, yaw });
+    c.onHold = (i, x, z, v) => bus.emit('foot', { who: this.owner || this, x, z, side: i ? 'R' : 'L', speed: 0.5 + 0.5 * v, yaw: this.root.yaw, hand: true });
+    c.begin(P, s.x, s.z, yaw); this.local(P, this.quat, s, A); this.local(this.prevPos, this.prevQuat, s, B); this.anim.adopt(A, B, dt); this.anim.low = c; this.anim.join(0.62); this.react.calm();
+    this.owner?.onFall?.(s.x, s.z, yaw);                      // whoever moves us may take us from here
+  }
+  // The body crawls to where its owner believes it is.
+  drag(dt) {
+    const r = this.root, s = this.slip, c = this.crawl;
+    if (this.seat) { s.x = this.seat.x - this.x; s.z = this.seat.z - this.z; s.yaw = wrapPi(this.seat.yaw - this.yaw); this.seat = null; this.vx = this.vz = this.ax = this.az = 0; }
+    const e = Math.exp(-1.7 * dt), f = Math.exp(-2.4 * dt); s.x *= e; s.z *= e; s.yaw *= f; r.x += s.x; r.z += s.z; r.yaw += s.yaw;
+    c.step(dt, r.x, r.y, r.z, r.yaw, this.missing, this.anim.act, !!this.weapon, this.gq);
+  }
+  local(pos, quat, at, o) {
+    qexp(Q, 0, 0, -at.yaw, 0); qrot(o, 0, Q, 0, pos[0] - at.x, pos[1] - this.y, pos[2] - at.z); qmul(o, 3, Q, 0, quat, 0);
+    for (let i = 1; i < NJ; i++) { qimul(o, 3 + i * 4, quat, PARENT[i] * 4, quat, i * 4); qnorm(o, 3 + i * 4); }
+  }
+
+  // ---- the end
+  // Muscles let go: the pose of this very instant and its speed become a corpse.
+  die(dir = null, power = 1, point = null, result = null) {
+    if (this.dead) { if (this.rag && point) this.rag.impulse(point.x, point.y, point.z, dir.x, dir.y || 0, dir.z, power); return; }
+    this.dead = true; this.looking = false; if (result?.void) { this.erased = true; return; }                    // the void leaves nothing to fall
+    if (this.weapon) this.drop((dir?.x || 0) * 0.7, 0.4, (dir?.z || 0) * 0.7);
+    const arms = !(this.missing & bit(SEG.foreL)) || !(this.missing & bit(SEG.foreR));
+    if (this.missing & 1 && arms && !(this.missing & bit(SEG.head)) && !this.crawl) { this.topple(); this.agony = 3.6; if (dir && point) this.tumble.impulse(point.x, point.y, point.z, dir.x, dir.y || 0, dir.z, power * 0.6); return; } // cut in two, it has not understood yet
+    this.collapse(dir, power, point);
+  }
+  collapse(dir, power, point) {
+    this.rag = this.tumble || this.limp(); this.tumble = null; this.still = 0; this.agony = 0;
+    if (dir && point) this.rag.impulse(point.x, point.y, point.z, dir.x, dir.y || 0, dir.z, power);
+  }
+  // The upper half pulls itself a little further, more and more slowly.
+  agonize(dt) {
+    if (!this.crawl) return; if (this.seat) { this.x = this.seat.x; this.z = this.seat.z; this.yaw = this.seat.yaw; }
+    this.agony -= dt; if (this.agony <= 0) { this.collapse(null, 0, null); return; }
+    const v = 1.1 * Math.max(0, Math.sin(this.agony * 5)) * clamp(this.agony / 2.4); this.x += Math.sin(this.yaw) * v * dt; this.z += Math.cos(this.yaw) * v * dt;
+  }
+  asleep() { if (!this.rag.asleep) { this.still = 0; return false; } if (this.rag.gone) this.group.visible = false; return ++this.still > 3; }
+
+  scatter() {
+    for (const l of this.loose) {
+      const p = l.piece; if (p.gone) { if (l.mesh) l.mesh.visible = false; continue; } if (p.asleep && l.rest) continue; l.rest = p.asleep; if (p.read) p.read(); if (!l.mesh) continue;
+      if (l.bones) { if (!p.read) { l.frame.pos.set(p.pos); l.frame.quat.set(p.quat); } l.bones.dirty = true; l.mesh.boundingSphere.center.set(p.pos[0], p.pos[1], p.pos[2]); } else this.carry(l.mesh, p.pos, p.quat);
+    }
+  }
+  carry(mesh, p, q) { rigidMul(mesh.matrix.elements, 0, p, 0, q, 0, UNIT, 0); mesh.matrixWorld.copy(mesh.matrix); }
+
+  dispose() {
+    for (const l of this.loose) { l.piece.remove(); l.bones?.dispose(); if (l.bones) l.mesh?.material.dispose(); } this.loose.length = 0;
+    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
+    this.gone = true;
+  }
+}
+
+function move(s, ax, ay, az, bx, by, bz) { s.px = s.ax; s.py = s.ay; s.pz = s.az; s.qx = s.bx; s.qy = s.by; s.qz = s.bz; s.ax = ax; s.ay = ay; s.az = az; s.bx = bx; s.by = by; s.bz = bz; }

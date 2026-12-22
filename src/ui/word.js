@@ -1,0 +1,48 @@
+import { Sheet, grid, print, inkOrder, wear, hash } from './press.js';
+
+// Blackletter, printed: the letters come from a pixel font, one pixel of the letter is one dot of the print.
+const FACES = { big: { family: 'Veil24', em: 43, up: 34, down: 10 }, small: { family: 'Veil12', em: 21, up: 17, down: 6 } };
+const bitmaps = new Map();
+
+function bitmap(text, face, width) {
+  const key = face + width + text; if (bitmaps.has(key)) return bitmaps.get(key);
+  const f = FACES[face], c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), font = `${f.em}px ${f.family}`;
+  g.font = font;
+  const parts = text.replace(/ ([?;:»])/g, '\u00a0$1').split(' '), cut = (max) => { const out = []; let line = ''; for (const w of parts) { const next = line ? line + ' ' + w : w; if (line && g.measureText(next).width > max) { out.push(line); line = w; } else line = next; } out.push(line); return out; };
+  let lines = cut(width); // then as narrow as it can be without one more line: no orphan at the end
+  if (lines.length > 1) for (let m = width * 0.96, n = lines.length; m > width * 0.4; m *= 0.96) { const l = cut(m); if (l.length > n || l.some((q) => g.measureText(q).width > width)) break; lines = l; }
+  const lh = f.up + f.down - (face === 'big' ? 2 : 1), pad = 3;
+  const w = Math.min(Math.ceil(Math.max(...lines.map((l) => g.measureText(l).width))) + pad * 2, 1200), h = lh * lines.length + pad * 2;
+  c.width = w; c.height = h; g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fontKerning = 'none';
+  lines.forEach((l, i) => g.fillText(l, Math.round((w - g.measureText(l).width) / 2), pad + f.up + i * lh));
+  const d = g.getImageData(0, 0, w, h).data, on = new Uint8Array(w * h);
+  for (let i = 0; i < on.length; i++) on[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+  const b = { on, w, h, lines: lines.length }; bitmaps.set(key, b);
+  return b;
+}
+
+export class Word {
+  // size: wished font size in css px (rounded to whole pixels of the screen). width: css px before the line breaks.
+  constructor(text, { face = 'small', size = 28, width = 360, seed = 1, tone = 250, worn = 0.42, dir = 1 } = {}) {
+    this.text = text; this.o = { face, size, width, seed, tone, worn, dir }; this.ink = 0; this.gain = 1; this.drawn = '';
+    this.el = document.createElement('span'); this.el.className = 'word';
+    this.build();
+  }
+  build() {
+    const { face, size, width, seed, tone, worn, dir } = this.o, f = FACES[face], k = Math.max(1, Math.round((size / f.em) * grid.dpr)), b = bitmap(this.text, face, (width * grid.dpr) / k - 6);
+    if (!this.sheet) { this.sheet = new Sheet(b.w, b.h, k); this.el.append(this.sheet.canvas); } else this.sheet.resize(b.w, b.h, k);
+    const t = (this.tone = new Uint8Array(b.w * b.h));
+    for (let i = 0; i < t.length; i++) if (b.on[i]) t[i] = tone;
+    // The lead was not flat: some letters took less ink at the bottom.
+    for (let y = 0, i = 0; y < b.h; y++) for (let x = 0; x < b.w; x++, i++) if (t[i]) t[i] *= 1 - 0.16 * hash(Math.floor(x / 9), 0, seed + 5) * ((y % (b.h / b.lines)) / (b.h / b.lines));
+    wear(t, b.w, b.h, seed, worn);
+    this.order = inkOrder(b.w, b.h, seed, dir); this.drawn = ''; this.draw();
+    return this;
+  }
+  // ink 0..1, gain: how strongly it is lit.
+  set(ink = this.ink, gain = this.gain) { this.ink = ink; this.gain = gain; this.draw(); return this; }
+  draw() {
+    const s = this.sheet, key = `${Math.round(this.ink * 60)}|${Math.round(this.gain * 30)}`; if (key === this.drawn) return; this.drawn = key;
+    print(s.px, this.tone, null, s.w, s.h, { ink: this.ink, order: this.order, gain: this.gain }); s.put();
+  }
+}

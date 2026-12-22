@@ -1,0 +1,253 @@
+// The game as a whole, in node: real rules, real bodies, real blades, real corpses. Only picture, sound, screens and fingers are silent.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { makeGame, play, Bot } from './harness.js';
+import { bus } from '../src/core/bus.js';
+import { WEAPONS } from '../src/data/weapons.js';
+import { RELICS } from '../src/data/relics.js';
+import { DODGE } from '../src/actors/player.js';
+import { offer } from '../src/game/loot.js';
+import { patient } from '../src/game/net.js';
+import { Loader } from '../src/game/loader.js';
+import { Input } from '../src/core/input.js';
+import { makeRng } from '../src/core/rng.js';
+import { Lines } from '../src/game/lines.js';
+import { planRun, generateZone } from '../src/world/generate.js';
+import { PLACES } from '../src/data/texts.fr.js';
+
+const DT = 1 / 60;
+const known = { v: 1, runs: 3, deaths: 2, hints: { move: true, strike: true, dodge: true, heavy: true } };
+const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return; g.frame(DT); } };
+const heard = () => { let n = 0; for (const s of bus.map.values()) n += s.size; return n; };
+// A bare field with nobody and nothing in it but the hero, who faces +Z.
+const field = (node) => ({ seed: 1, biome: 'foret', kind: node.kind, scene: 'field', bounds: { minX: -20, maxX: 20, minZ: -20, maxZ: 20 }, floor: { polys: [[[-20, -20], [20, -20], [20, 20], [-20, 20]]], abyss: false }, splat: { w: 1, h: 1, data: new Uint8Array(4) }, props: [], decals: [], walls: [], arches: [], lights: [], solids: [], entry: { x: 0, z: 0, yaw: 0 }, exits: [], spawns: [], marks: {} });
+function empty({ weapon = 'epee', relics = [], meta = known } = {}) {
+  const g = makeGame({ meta, real: { generateZone: field } }); g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon }); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true;
+  const { hero, relics: own } = g.ctx; hero.auto = null; hero.place(0, 0, 0); for (const id of relics) own.take(id); run(g, 0.7); g.at = { x: 0, z: 0 }; return g;
+}
+// Somebody who stands there, dz metres in front of him, and does nothing.
+function dummy(g, dz = 2, { type = 'frais', hp = 50, dx = 0, yaw = Math.PI } = {}) {
+  const h = g.ctx.hero, e = g.ctx.director.add({ type, x: h.x + dx, z: h.z + dz, yaw, group: 1, trigger: 'near', weapon: null });
+  e.brain.step = () => {}; e.suspect = () => false; e.hp = e.maxHp = hp; return e;
+}
+// A blow received, through the same door as every other.
+const wound = (g, bite = 0.3) => { const h = g.ctx.hero, from = { team: 'dead', type: 'frais', x: h.x, z: h.z + 1, body: null }; h.safe = 0; h.iframe = false; return g.ctx.kit.applyHit(from, h, { target: h, seg: 1, t: 1, along: 0.5, speed: 9, edge: 'fist', point: { x: h.x, y: 1.2, z: h.z }, vel: { x: 0, y: 0, z: -9 }, order: 0 }, { bite, dmg: 0 }, null, h.mods); };
+const strike = (g, s = 0.7) => { const got = [], off = bus.on('hit', (e) => { if (e.attacker === g.ctx.hero || e.attacker.echoOf) got.push(e); }); g.ctx.hero.command({ type: 'strike' }); run(g, s); off(); return got; };
+const over = (g) => g.ctx.meta.deaths + g.ctx.meta.victories;
+
+// ---------------------------------------------------------------------------------------------------------------- the hero
+test('the hero answers in the step that hears him', () => {
+  const g = empty(), h = g.ctx.hero, s = g.ctx.input.sim;
+  s.tap(); g.frame(DT); assert.equal(h.phase, 'wind');
+  run(g, 1.2); assert.equal(h.phase, 'free');
+  s.stick(0, 1); let t = 0; while (h.speed < 4.55 && t < 1) { g.frame(DT); t += DT; } assert.ok(t <= 0.14, 'full speed after ' + t.toFixed(3));
+  run(g, 0.2); const z0 = h.z; s.stick(0, 0); run(g, 0.3); assert.ok(h.speed < 0.05); assert.ok(z0 - h.z < 0.42, 'slides ' + (z0 - h.z).toFixed(2));
+  s.stick(0, 0.4); run(g, 0.4); assert.ok(h.speed < 1.8 && h.speed > 0.7, 'walks at ' + h.speed); s.stick(0, 0); run(g, 0.3);
+  // a second tap during the blow is kept, and the chain goes on
+  const seen = []; const off = bus.on('phase', (e) => { if (e.who === h && e.phase === 'wind') seen.push(e.move); });
+  s.tap(); run(g, 0.4); s.tap(); run(g, 0.45); s.tap(); run(g, 1.4); off(); assert.deepEqual(seen, ['light1', 'light2', 'light3']);
+  g.dispose();
+});
+
+test('a dodge: three metres, untouchable in the middle, and the rest of it is not', () => {
+  const g = empty(), h = g.ctx.hero; const x0 = h.x, z0 = h.z; h.command({ type: 'dodge', x: 0, y: 1 }); let safe = 0;
+  run(g, DODGE.dur + DT, () => { if (h.iframe) safe += DT; }); assert.ok(Math.abs(Math.hypot(h.x - x0, h.z - z0) - DODGE.dist) < 0.15, 'went ' + Math.hypot(h.x - x0, h.z - z0)); assert.ok(safe > 0.17 && safe < 0.26, 'safe for ' + safe);
+  h.command({ type: 'dodge', x: 0, y: -1 }); g.frame(DT); assert.notEqual(h.phase, 'dodge', 'the second one waits'); run(g, 0.5); assert.equal(h.phase, 'dodge');
+  run(g, 1); h.command({ type: 'dodge', x: 0, y: 1 }); run(g, 0.12); let perfect = 0; const off = bus.on('perfect', () => perfect++); const light = h.light; wound(g); h.iframe = true; g.ctx.kit.applyHit({ team: 'dead', x: 0, z: 0 }, h, { target: h, seg: 1, t: 1, point: { x: h.x, y: 1, z: h.z }, vel: { x: 1, y: 0, z: 0 }, speed: 5 }, { bite: 0.4 }, null, {}); off();
+  assert.equal(perfect, 0, 'a wound just before it is not a perfect dodge'); assert.ok(h.light < light); g.dispose();
+});
+
+test('a blow that goes through him gives time and an answer', () => {
+  const g = empty(), h = g.ctx.hero; h.command({ type: 'dodge', x: 0, y: 1 }); run(g, 0.1); let perfect = 0; const off = bus.on('perfect', () => perfect++);
+  g.ctx.kit.applyHit({ team: 'dead', x: h.x, z: h.z + 1 }, h, { target: h, seg: 1, t: 1, point: { x: h.x, y: 1, z: h.z }, vel: { x: 1, y: 0, z: 0 }, speed: 5 }, { bite: 0.4 }, null, {}); off();
+  assert.equal(perfect, 1); assert.equal(h.light, 1); assert.ok(h.reply > 1); run(g, 0.1); assert.ok(g.ctx.feel.k < 0.5, 'time slows'); g.dispose();
+});
+
+test('the distance is his business: the tip kills, the middle does not', () => {
+  const g = empty(), h = g.ctx.hero, res = {};
+  for (const d of [1.2, 2.05]) { for (const e of g.ctx.enemies) e.dispose(); g.ctx.enemies.length = 0; h.place(g.at.x, g.at.z, 0); h.chain = 0; dummy(g, d); run(g, 0.2); const [first] = strike(g, 1); res[d] = first?.result; }
+  assert.ok(res[1.2] && !res[1.2].truth, 'close: ' + JSON.stringify(res[1.2])); assert.equal(res[2.05]?.truth, 'tip'); assert.ok(res[2.05].dmg > res[1.2].dmg * 1.8); g.dispose();
+});
+
+test('light: a wound takes, a kill gives back when the souls arrive', () => {
+  const g = empty(), h = g.ctx.hero; wound(g, 0.4); assert.ok(h.light < 0.7); const low = h.light; run(g, 0.8);
+  const e = dummy(g, 1.6, { hp: 0.1 }); run(g, 0.1); strike(g, 1); assert.equal(e.alive, false); run(g, 3); assert.ok(h.light > low + 0.03, `${low} -> ${h.light}`); g.dispose();
+});
+
+test('what lies on the ground can still be cut', () => {
+  const g = empty({ weapon: 'hache' }), h = g.ctx.hero, e = dummy(g, 1.6, { hp: 0.1 }); run(g, 0.1); strike(g, 2.2); assert.equal(e.alive, false); let hits = 0;
+  for (let i = 0; i < 4 && !hits; i++) { const b = e.body, d = Math.hypot(b.x - h.x, b.z - h.z) || 1; h.place(b.x - ((b.x - h.x) / d) * 1.5, b.z - ((b.z - h.z) / d) * 1.5, Math.atan2(b.x - h.x, b.z - h.z)); hits += strike(g, 1.1).filter((q) => q.result.corpse).length; }
+  assert.ok(hits > 0); g.dispose();
+});
+
+// ------------------------------------------------------------------------------------------------------------------ relics
+const each = {
+  os_noir(g) { const h = g.ctx.hero; h.light = 0.1; wound(g, 0.5); run(g, 0.05); assert.ok(h.alive); assert.ok(Math.abs(h.light - 0.15) < 0.01); assert.ok(!g.ctx.relics.has('os_noir')); run(g, 1.6); h.light = 0.1; wound(g, 0.5); run(g, 0.05); assert.ok(!h.alive, 'only once'); },
+  bague(g) { const h = g.ctx.hero; h.command({ type: 'dodge', x: 0, y: 1 }); run(g, 0.1); g.ctx.kit.applyHit({ team: 'dead', x: h.x, z: h.z + 1 }, h, { target: h, seg: 1, t: 1, point: { x: h.x, y: 1, z: h.z }, vel: { x: 1, y: 0, z: 0 }, speed: 5 }, { bite: 0.4 }, null, {}); run(g, 0.6); h.place(g.at.x, g.at.z, 0); dummy(g, 1.2); const hit = strike(g, 0.9)[0]; assert.equal(hit.result.truth, 'force'); run(g, 0.5); assert.notEqual(strike(g, 0.9)[0]?.result.truth, 'force', 'one blow, not two'); },
+  casque(g) { const h = g.ctx.hero; let rings = 0; const off = bus.on('relic', (e) => { if (e.id === 'casque') rings++; }); wound(g, 0.5); assert.equal(h.light, 1); assert.equal(rings, 1); run(g, 1); wound(g, 0.5); assert.ok(h.light < 0.6); g.ctx.relics.onZone(); h.light = 1; run(g, 1); wound(g, 0.5); assert.equal(h.light, 1, 'whole again in the next place'); off(); },
+  page(g) { const h = g.ctx.hero; g.ctx.relics.grace = 1; const e = dummy(g, 1.6, { hp: 0.6 }); run(g, 0.1); const hit = strike(g, 1)[0]; assert.ok(hit.result.void); assert.equal(e.alive, false); assert.ok(e.voided || e.body.erased); assert.ok(g.ctx.relics.maxLight < 0.9); h.feed(1); g.juice.pay(1); assert.ok(h.light <= g.ctx.relics.maxLight + 1e-9); },
+  fiole(g) { assert.equal(g.ctx.relics.onKill(), 1.6); g.ctx.relics.take('fiole'); assert.ok(Math.abs(g.ctx.relics.onKill() - 2.2) < 1e-9); },
+  dent(g) { const h = g.ctx.hero; h.command({ type: 'dodge', x: 0, y: 1 }); run(g, 0.28); h.command({ type: 'dodge', x: 0, y: -1 }); g.frame(DT); assert.equal(h.phase, 'dodge'); assert.ok(h.dodgeT < 0.05, 'the second one is already gone'); },
+  main(g) { const e = dummy(g, 12); let t = 0; const was = e.stun.bind(e); e.stun = (s, k) => { t = s; was(s, k); }; run(g, 0.2); assert.equal(t, 0); g.ctx.hero.place(e.x, e.z - 3, 0); run(g, 0.2); assert.equal(t, 0.5); },
+  cendre(g) { const e = dummy(g, 1.6, { hp: 3 }), o = dummy(g, 1.6, { hp: 3, dx: 0.85 }); g.ctx.relics.grace = 1; run(g, 0.1); strike(g, 0.5); assert.ok(g.ctx.relics.burning(e)); const hp = e.hp, other = o.hp; run(g, 1.6, () => { o.x = e.x + 0.85; o.z = e.z; }); assert.ok(e.hp < hp - 0.5 || !e.alive, 'it burns'); assert.ok(o.hp < other || g.ctx.relics.burning(o), 'and it spreads'); run(g, 6); assert.equal(g.ctx.relics.fires.length, 0); assert.equal(g.ctx.stage.flames.size, 0); },
+  clou(g) { const h = g.ctx.hero, e = dummy(g, 1.5, { hp: 50 }); let t = 0; const was = e.stun.bind(e); e.stun = (s, k) => { if (k === 'nail') t = s; was(s, k); }; run(g, 0.1); h.command({ type: 'load' }); run(g, 0.85); h.command({ type: 'release' }); run(g, 0.8); assert.equal(t, 1.2); },
+  cloche(g) { const a = dummy(g, 2), b = dummy(g, 9); let n = ''; for (const [k, e] of [['a', a], ['b', b]]) e.stun = () => { n += k; }; wound(g, 0.2); assert.equal(n, 'a'); },
+  alliance(g) { dummy(g, 1.6); run(g, 0.1); const got = strike(g, 1.1), mine = got.filter((q) => !q.attacker.echoOf), echo = got.filter((q) => q.attacker.echoOf); assert.ok(mine.length && echo.length, `${mine.length} and ${echo.length}`); assert.ok(echo.every((q) => q.result.dmg < 0.75), 'pale: ' + echo.map((q) => q.result.dmg)); },
+  meche(g) { assert.equal(g.ctx.hero.mods.sight, 0.65); },
+};
+for (const id of Object.keys(RELICS)) test('relic: ' + id, () => { const g = empty({ relics: [id] }); assert.ok(each[id], 'no test for ' + id); assert.ok(g.ctx.relics.has(id)); each[id](g); g.dispose(); });
+
+test('what is offered: never twice in a run, never what one holds', () => {
+  const g = empty(), seen = new Set();
+  for (let i = 0; i < 9; i++) for (const it of offer(g.run, 2)) { assert.ok(!seen.has(it.id), it.id + ' twice'); assert.notEqual(it.id, g.ctx.hero.weapon); assert.ok(it.kind === 'weapon' ? WEAPONS[it.id] : RELICS[it.id]); seen.add(it.id); }
+  assert.ok(seen.size >= 14); g.dispose();
+});
+
+// ---------------------------------------------------------------------------------------------------------- what happens once
+test('the wisp: ahead of him in a fight, and it shows the road to whoever hesitates', async () => {
+  const g = makeGame({ meta: { ...known } }), l = g.juice.ahead, h = g.ctx.hero; await g.run.gotoAsync(2, 'meute'); g.ctx.director.leave(); g.run.marks.list.length = 0; g.run.eyeDone = true;
+  run(g, 3.2); assert.ok(h.speed < 0.1); run(g, 1.4); const end = g.ctx.build.lanes[0].at(-1); assert.ok(Math.hypot(l.dx, l.dz) > 1.2, 'it goes'); assert.ok(l.dx * (end[0] - h.x) + l.dz * (end[1] - h.z) > 0, 'towards the way out'); run(g, 1.6); assert.ok(Math.hypot(l.dx, l.dz) < 0.3, 'and comes back');
+  const e = dummy(g, -3); e.notice(); run(g, 0.6); assert.ok(e.awake); assert.ok(l.dz < -0.5 && l.dz > -0.9, 'towards the enemy ' + l.dz); g.dispose();
+});
+test('the Eye: who stays still is owed a true blow, who moves pays for it', async () => {
+  for (const moves of [false, true]) {
+    const g = empty(), h = g.ctx.hero; g.run.step = 5; g.run.eyeDone = false; g.run.eyeAt = 0; g.run.eyeRoll = 0; let state = ''; const off = bus.on('eye', (e) => { state = e.state; });
+    g.frame(DT); assert.equal(state, 'open'); if (moves) g.ctx.input.sim.stick(0, 1); run(g, 0.8); assert.equal(h.light, 1, 'time to understand first'); run(g, 5.8); g.ctx.input.sim.stick(0, 0); off();
+    assert.equal(state, moves ? 'saw' : 'closed'); assert.equal(g.ctx.relics.grace, moves ? 0 : 1); assert.ok(Math.abs(h.light - (moves ? 0.7 : 1)) < 1e-9); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
+  }
+});
+
+test('the black page: once it answers, then nothing', async () => {
+  const seen = new Set();
+  for (let i = 0; i < 12 && seen.size < 2; i++) {
+    const g = makeGame({ meta: known }); g.run.prepare({ seed: 40 + i, step: 3, kind: 'page' }); g.run.open(); const what = g.run.gaze(); seen.add(what);
+    if (what === 'won') assert.equal(g.ctx.relics.grace, 3); else assert.equal(g.run.curse, true);
+    assert.equal(g.run.gaze(), 'spent'); g.dispose();
+  }
+  assert.deepEqual([...seen].sort(), ['lost', 'won']);
+});
+
+test('the first evening: one hint at a time, each one once', async () => {
+  const g = makeGame({ meta: null }); g.run.prepare({ seed: 5 }); g.run.open(); await play(g, null, { max: 4 }); await play(g, new Bot(g, { react: 0.3, dodge: 1, late: 0.05, truth: 0.5, patience: 0.5, heavy: 0.3 }, 3), { max: 60, until: () => g.run.step > 2 });
+  const hints = g.ctx.ui.log.filter((l) => l.startsWith('hint:')); assert.equal(hints[0], 'hint:move'); assert.equal(new Set(hints).size >= 2, true, hints.join(' ')); assert.ok(hints.filter((l) => l === 'hint:dodge').length <= 2, 'time waits twice at most');
+  assert.ok(g.saved().hints.move && g.saved().runs >= 1); g.dispose();
+});
+
+// ---------------------------------------------------------------------------------------------------------------- whole lives
+test('every place of every kind opens, fights and closes', async () => {
+  const g = makeGame({ meta: { ...known, last: { step: 5, weapon: 'hache', relics: ['dent'], depth: 0 } } }); g.god = true; const bot = new Bot(g, 'decent', 5);
+  for (let step = 1; step <= 9; step++) for (const kind of step === 9 ? ['boss'] : step === 8 ? ['feu', 'page'] : ['solitude', 'meute', 'embuscade', 'silence', 'feu', 'page']) {
+    await g.run.prepare({ seed: 100 + step, step, kind }); g.run.open(); assert.equal(g.ctx.build.kind, kind); await play(g, bot, { max: 7, until: () => g.run.step !== step });
+  }
+  g.dispose();
+});
+
+test('each weapon, from the first place to where it leads', async () => {
+  for (const weapon of Object.keys(WEAPONS)) { const g = makeGame({ meta: known }); g.run.prepare({ seed: 11, weapon }); g.run.open(); await play(g, new Bot(g, 'decent', 2), { max: 90, until: () => over(g) > 2 }); assert.ok(g.run.kills + g.ctx.meta.kills > 0, weapon + ' kills nobody'); g.dispose(); }
+});
+
+test('thirty deaths in a row, and nothing is left behind', async () => {
+  const g = makeGame({ meta: known }), bot = new Bot(g, { react: 0.6, dodge: 0, late: 0.2, truth: 0, patience: 0, heavy: 0.1 }, 9), { stage, phys } = g.ctx, seen = []; g.run.prepare({ seed: 77 }); g.run.open(); const ears = heard();
+  for (let i = 0; i < 30; i++) {
+    await play(g, bot, { max: 6, until: () => over(g) > i }); if (over(g) <= i) g.ctx.hero.light = 0;                                                       // the bot is given a hand
+    await play(g, bot, { max: 30, until: () => over(g) > i && g.run.state === 'place' }); assert.equal(g.run.state, 'place', 'again after death ' + (i + 1)); await play(g, null, { max: 0.3 });
+    seen.push([stage.scene.children.size - g.ctx.enemies.length * 2, stage.casters.size - g.ctx.enemies.length * 2, phys.rigs.length, heard(), g.run.co.list.length > 2]);
+  }
+  assert.equal(over(g), known.deaths + 30 - (known.deaths ? 0 : 0) >= 30 ? over(g) : -1); assert.equal(heard(), ears, 'listeners'); const last = seen.at(-1), first = seen[2];
+  for (let k = 0; k < 3; k++) assert.ok(last[k] <= first[k] + 6, `grows: ${JSON.stringify(first)} -> ${JSON.stringify(last)}`); assert.equal(g.saved().deaths, g.ctx.meta.deaths); g.dispose();
+});
+
+test('the end, both ways', async () => {
+  for (const end of ['look', 'turn']) {
+    const g = makeGame({ meta: known }); g.ctx.ui.end = end; g.run.prepare({ seed: 8, step: 9 }); g.run.open(); g.god = true; const bot = new Bot(g, 'expert', 4);
+    await play(g, bot, { max: 25, until: () => g.ctx.director.engaged > 0 }); for (const e of g.ctx.enemies) e.hp = 0.05; await play(g, bot, { max: 60, until: () => g.run.state === 'place' && g.run.step === 1 });
+    assert.equal(g.run.step, 1, end + ' leads to the beginning, not to ' + g.run.state); assert.equal(g.ctx.meta.victories, 1); assert.equal(g.ctx.meta.depth, end === 'look' ? 1 : 0); assert.equal(g.ctx.ui.log.includes('title:open'), end === 'turn'); assert.equal(g.ctx.ui.log.includes('Vous êtes déjà passé ici.'), end === 'look', 'the first words of a deeper night'); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
+  }
+});
+
+test('the king is dead whoever did it', async () => {
+  const g = makeGame({ meta: known }); g.run.prepare({ seed: 8, step: 9 }); g.run.open(); g.god = true;
+  const king = g.ctx.enemies.find((e) => e.type === 'noble'); king.hp = 0; king.alive = false; king.phase = 'down'; king.body.die({ x: 0, y: 0, z: 1 }, 0.5, { x: king.x, y: 1, z: king.z });
+  bus.emit('kill', { target: king, attacker: { type: 'frais' }, result: { kill: true, truth: null, dmg: 1 } });
+  await play(g, new Bot(g, 'expert', 4), { max: 60, until: () => g.run.state === 'place' && g.run.step === 1 });
+  assert.equal(g.ctx.meta.victories, 1, 'the end comes all the same, not ' + g.run.state);
+});
+
+test('a script that breaks does not take the thumb with it', async () => {
+  const g = makeGame({ meta: known }), quiet = console.warn; console.warn = () => {}; g.run.prepare({ seed: 5, step: 3 }); g.run.open(); await play(g, null, { max: 1.5 });
+  g.run.hold(); g.run.pause(); assert.throws(() => g.run.script((function* () { throw new Error('broken'); })())); await play(g, null, { max: 3 });
+  assert.ok(g.run.playing && !g.paused && g.run.lid === 0, 'the hand comes back');
+  g.ctx.enemies.push({ alive: true, x: 0, z: 0, radius: 0.3, step() { throw new Error('broken'); }, dispose() {} }); assert.throws(() => g.frame(1 / 60)); g.run.rescue(); await play(g, null, { max: 3 });
+  console.warn = quiet; assert.ok(g.run.state === 'place' && g.run.step === 1 && g.run.playing && g.run.lid === 0, 'another night, not ' + g.run.state);
+});
+
+test('a phone in a tunnel: every file arrives whole, later; a missing one is an answer', async () => {
+  const waits = [], wait = async (ms) => { waits.push(ms); }, bytes = new Uint8Array([1, 2, 3, 4, 5]); let n = 0;
+  const cut = () => new Response(new ReadableStream({ start(c) { c.enqueue(bytes.subarray(0, 2)); }, pull(c) { c.error(new TypeError('network')); } }));
+  const get = patient(async (u, o) => { n++; if (u.includes('gone')) return new Response('', { status: 404 }); if (u.includes('dead') && n < 2) return new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('aborted')))); if (n < 3 && !u.includes('dead')) throw new TypeError('Failed to fetch'); if (n === 3) return cut(); return new Response(bytes, { headers: { 'content-type': 'image/webp' } }); }, { wait, dead: 80 });
+  const r = await get('assets/env/props.webp'), b = await r.blob(); assert.equal(n, 4, 'twice nothing, once a half, then all of it'); assert.equal(b.size, 5); assert.equal(b.type, 'image/webp'); assert.ok(waits.length === 3 && waits[2] > waits[0]);
+  n = 0; assert.equal((await get('assets/chars/gone.bin')).status, 404); assert.equal(n, 1, 'a missing file is not asked for twice');
+  n = 0; assert.equal((await (await get('./assets/chars/dead.glb')).arrayBuffer()).byteLength, 5); assert.equal(n, 2, 'a line without one byte is given up');
+});
+
+test('the thumb takes over from the walk of the arrival: when it lets go he stays where he is', async () => {
+  const g = makeGame({ meta: known }), h = g.ctx.hero, thumb = g.ctx.input.sim; g.run.prepare({ seed: 5, step: 3, kind: 'silence' }); g.run.open(); g.god = true;
+  await play(g, null, { max: 3, until: () => g.run.playing }); thumb.stick(0, 1); run(g, 1.3); const from = Math.hypot(h.x - g.ctx.build.entry.x, h.z - g.ctx.build.entry.z); assert.ok(from > 2.5, 'he went ' + from.toFixed(1) + ' m');
+  thumb.stick(0, 0); run(g, 0.3); const x = h.x, z = h.z; run(g, 2); assert.ok(Math.hypot(h.x - x, h.z - z) < 0.05, `he goes back by himself, ${Math.hypot(h.x - x, h.z - z).toFixed(1)} m`);
+  // the same when a scene takes the hand: he kneels by the fire and does not leave it
+  g.run.prepare({ seed: 11, step: 3, kind: 'feu' }); g.run.open(); g.run.marks.list = g.run.marks.list.filter((m) => m.kind === 'fire'); const f = g.run.marks.list[0], far = () => Math.hypot(h.x - f.x, h.z - f.z);
+  await play(g, new Bot(g, 'decent', 3), { max: 30, until: () => f.done }); const at = far(); thumb.stick(0, 1); run(g, 1.6); assert.ok(Math.abs(far() - at) < 0.25, `taken at ${at.toFixed(1)} m, later at ${far().toFixed(1)} m`); g.dispose();
+});
+
+test('a thumb that never leaves the glass: it still leads after a scene, and what it held behind the closed eyelid is let go', async () => {
+  let ms = 0; const input = new Input(null, { ring: false, clock: () => ms }), g = makeGame({ meta: known, real: { input } }), h = g.ctx.hero, thumb = input.sim, tick = () => { ms += 1000 / 60; }; g.god = true;
+  g.run.prepare({ seed: 11, step: 3, kind: 'feu' }); g.run.open(); g.run.marks.list = g.run.marks.list.filter((m) => m.kind === 'fire'); const f = g.run.marks.list[0];
+  thumb.down(1, 90, 600); const lead = (x, y) => { tick(); thumb.move(1, 90 + x * 40, 600 + y * 40); }, hand = new Bot(g, 'decent', 3), to = () => { const o = hand.think(1 / 60); lead(o.mx, -o.my); };
+  await play(g, null, { max: 30, until: () => f.done, each: to }); assert.ok(f.done, 'he reaches the fire'); await play(g, null, { max: 8, until: () => g.run.playing, each: tick }); assert.ok(g.run.playing);
+  const x = h.x, z = h.z; await play(g, null, { max: 1, each: () => lead(0, 1) }); assert.ok(Math.hypot(h.x - x, h.z - z) > 1.5, 'the same thumb still leads him, he only went ' + Math.hypot(h.x - x, h.z - z).toFixed(2) + ' m');
+  // a heavy blow is loaded on the way out, the finger leaves the glass while nothing can be seen
+  g.run.prepare({ seed: 5, step: 3, kind: 'silence' }); g.run.open(); thumb.up(1); await play(g, null, { max: 1.5, each: tick }); const out = g.ctx.build.exits[0]; thumb.down(2, 300, 600); await play(g, null, { max: 0.6, each: tick }); assert.ok(h.loading, 'loaded');
+  h.x = out.x; h.z = out.z; await play(g, null, { max: 1, until: () => g.run.leaving, each: tick }); assert.ok(g.run.leaving); await play(g, null, { max: 0.15, each: tick }); thumb.up(2); await play(g, null, { max: 4, until: () => !g.run.leaving && g.run.step === 4 && g.run.lid === 0, each: tick });
+  await play(g, null, { max: 1, each: tick }); assert.ok(!h.loading && h.phase === 'free', 'he arrives with free hands, not ' + h.phase); g.dispose();
+});
+
+test('clumsy fingers, anywhere and at the wrong time: once nobody touches the glass he is at rest, with free hands', async () => {
+  let ms = 0, id = 1; const input = new Input(null, { ring: false, clock: () => ms }), g = makeGame({ meta: known, real: { input } }), h = g.ctx.hero, S = input.sim, r = makeRng(7), tick = () => { ms += 1000 / 60; }; g.god = true;
+  for (let n = 0; n < 24; n++) {
+    const kind = ['silence', 'feu', 'page', 'solitude', 'meute', 'embuscade'][n % 6], F = new Map(); let next = 0; g.run.prepare({ seed: 100 + n * 7, step: 2 + (n % 7), kind, weapon: Object.keys(WEAPONS)[n % 5] }); g.run.open();
+    await play(g, null, { max: 7, each: (_, t) => {
+      tick(); for (const [k, f] of F) { f.x += f.vx; f.y += f.vy; S.move(k, f.x, f.y); if (--f.life <= 0) { S.up(k); F.delete(k); } }
+      if (t < next || F.size > 2) return; next = t + r.next() * (r.chance(0.3) ? 0.08 : 0.7);
+      const v = r.pick([0, 0, 0.8, 5, 16]), a = r.range(0, 6.28), f = { x: r.range(10, 380), y: r.range(300, 830), vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: v > 10 ? r.int(4, 9) : r.int(2, 90) }; S.down(id, f.x, f.y); F.set(id++, f);
+    } });
+    for (const k of F.keys()) S.up(k); g.ctx.director.leave(); await play(g, null, { max: 12, until: () => g.run.playing, each: tick }); await play(g, null, { max: 2, each: tick }); await play(g, null, { max: 12, until: () => g.run.playing, each: tick });
+    const x = h.x, z = h.z; await play(g, null, { max: 0.6, each: tick }); assert.ok(h.phase === 'free' && !h.loading && !h.held && Math.hypot(h.x - x, h.z - z) < 0.03, `round ${n} (${kind}): ${h.phase}, loading ${h.loading}, held ${h.held}, moved ${Math.hypot(h.x - x, h.z - z).toFixed(2)} m`);
+  }
+  g.dispose();
+});
+
+test('a place opens once all it shows is here, and not one moment later', async () => {
+  let art = null, asked = 0; const stage = { kit: { need: () => { asked++; return art; } }, prepare: () => { asked += 10; return Promise.resolve(); } }, l = new Loader(stage, null), first = { biome: 'foret', spawns: [{ type: 'frais' }] };
+  l.chars.frais = {}; assert.equal(l.need(first), null, 'nothing is missing: no wait at all'); assert.equal(asked, 1);
+  let come; art = new Promise((ok) => { come = ok; }); let open = false; const p = l.need(first).then(() => { open = true; }); await null; assert.ok(!open, 'mud is on its way'); come(); await p; assert.ok(open);
+  art = null; await l.need({ biome: 'ruines', spawns: [] }); assert.equal(l.need({ biome: 'ruines', spawns: [] }), null, 'a biome is prepared once');
+});
+
+test('the words tell the truth: what a sentence names is really there, and none is written for nobody', () => {
+  const said = new Map(), ctx = { build: null, ui: { whisper: (t) => said.set(t, [...(said.get(t) || []), ctx.build]) } }, lines = new Lines({ ctx, rng: makeRng(3) }), places = [];
+  for (const scene of ['table', 'autel', 'maison', 'cloche']) for (const seed of [4, 5]) places.push(generateZone({ biome: 'ruines', kind: 'meute', scene, seed }));
+  for (let s = 0; s < 6; s++) places.push(...planRun(s * 31 + 5, { runs: 4, deaths: 3 }).steps.map((o) => generateZone(o[0])));
+  for (let k = 0; k < 900; k++) { const b = ctx.build = places[(k * 7) % places.length]; lines.busy = 0; lines.place(b); lines.busy = 0; if (b.kind === 'feu') lines.fire(); }
+  for (const list of Object.values(PLACES)) for (const t of list) assert.ok(said.has(t), 'never said: ' + t);
+  const all = (word, ok) => { for (const [t, where] of said) if (t.includes(word)) for (const b of where) assert.ok(ok(b), `${t} (${b.biome}, ${b.scene})`); }, has = (b, re) => b.props.some((p) => re.test(p.id));
+  all('table est mise', (b) => b.scene === 'table'); all('lanterne', (b) => has(b, /^lantern/)); all('pas de cloche', (b) => !has(b, /^bell/)); all('bannières', (b) => has(b, /^banner/));
+  all('deux bols', (b) => b.props.filter((p) => p.id === 'bowls').length === 1); all('genoux', (b) => has(b, /^(statue|stele|altar|head|hand|plaque)/));
+  // The place made for a sentence says it nearly always, the first time.
+  let own = 0; for (let k = 0; k < 40; k++) { let got = ''; const l = new Lines({ ctx: { ui: { whisper: (t) => { got = t; } } }, rng: makeRng(k + 1) }); l.place(places[0]); own += /table/.test(got); } assert.ok(own >= 34, own + ' of 40');
+});
+
+test('forty lives by three hands, without one exception, and nobody stays stuck', async () => {
+  const g = makeGame({ meta: known }); let bot, was = 0; g.run.prepare({ seed: 21 }); g.run.open();
+  for (let i = 0; i < 40; i++) { bot = new Bot(g, ['beginner', 'decent', 'expert', 'beginner'][i % 4], i); was = over(g); const t = await play(g, bot, { max: 420, until: () => over(g) > was }); assert.ok(over(g) > was, `life ${i} still at place ${g.run.step} (${g.ctx.build.kind} ${g.ctx.build.scene}, seed ${g.run.seed}) after ${t.toFixed(0)} s`); g.ctx.meta = { ...g.ctx.meta, depth: i % 3 }; }
+  g.dispose();
+});

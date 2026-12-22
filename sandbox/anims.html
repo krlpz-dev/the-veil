@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Movements</title>
+<style>
+  html,body{margin:0;height:100%;background:#23262b;color:#cfc6ae;font:12px/1.4 system-ui,sans-serif;overflow:hidden;touch-action:none}
+  canvas{position:fixed;inset:0;display:block}
+  #ui{position:fixed;left:6px;right:6px;bottom:6px;display:flex;flex-wrap:wrap;gap:4px}
+  #ui button{background:#3a3f47;color:inherit;border:0;padding:6px 9px;border-radius:3px;font:inherit}
+  #ui button.on{background:#8c7a45;color:#14150f}
+  #ui hr{flex-basis:100%;border:0;margin:1px 0}
+  #info{position:fixed;left:8px;top:6px;white-space:pre;text-shadow:0 1px 2px #000;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="info"></div>
+<div id="ui"></div>
+<script type="module">
+// Every movement of every character, as it is in the files: the clip alone, without the layers that the game adds.
+// The post in front of the body stands at 1.5 m; its light band is the height that a blow must cross (1.0 to 1.55 m).
+// Drag: turn. ?char=hero&clip=light1&weapon=epee&view=game|side|front|back|top&rate=1&still=1&ui=0
+// T.sheet({char, clip, weapon, n, cols, views, w, h, ppm}) draws a whole clip as one picture. T.measure() gives heights and reach.
+import * as THREE from 'three';
+import { loadChar, loadWeapons } from '../src/anim/assets.js';
+import { FlatSkeleton, skinned } from '../src/anim/flesh.js';
+import { qmul, qrot } from '../src/anim/flat.js';
+import { J, NJ, POSE, fk } from '../src/anim/skeleton.js';
+
+const ARMS = { hero: ['epee', 'dague', 'lance', 'hache', 'or'], ancien: ['epee_rouillee', 'lance', 'hachette'], noble: ['or'], frais: [''], frais_f: [''], abomination: [''] };
+const FITS = { hero: { thrust: 'lance', chop: 'hache', stab1: 'dague', stab2: 'dague' }, ancien: { chop: 'hachette', thrust: 'lance' } };
+const HANDS = { abomination: { R: 0.53, L: 0.4 } };
+const q = new URLSearchParams(location.search), canvas = document.getElementById('c'), info = document.getElementById('info'), ui = document.getElementById('ui');
+const S = { char: q.get('char') || 'hero', clip: q.get('clip') || 'idle', weapon: q.get('weapon'), view: q.get('view') || 'game', rate: +(q.get('rate') || 1), turn: 0, t: 0, z: 0 };
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setClearColor(0x31343a); renderer.setPixelRatio(q.get('still') ? 1 : Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffffff, 2.6);
+sun.position.set(-3, 6, 4); scene.add(sun, new THREE.HemisphereLight(0xcfd8e8, 0x5a5650, 1.9), new THREE.GridHelper(60, 60, 0x767a70, 0x4b4f4c));
+const post = new THREE.Group(), bit = (r, y0, y1, c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, y1 - y0, 14), new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: 0.45 })); m.position.y = (y0 + y1) / 2; post.add(m); };
+bit(0.17, 0, 1.0, 0x5a5f58); bit(0.2, 1.0, 1.55, 0xb9a45a); bit(0.12, 1.55, 1.8, 0x5a5f58); scene.add(post);
+const TRAIL = 40, line = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL * 3), 3)), new THREE.LineBasicMaterial({ color: 0x7fe6ff }));
+line.frustumCulled = false; scene.add(line);
+
+const arms = await loadWeapons('../assets/weapons/'), steel = new THREE.MeshLambertMaterial({ map: arms.map, side: THREE.DoubleSide });
+const bodies = {}, pose = new Float32Array(POSE), pos = new Float32Array(NJ * 3), quat = new Float32Array(NJ * 4), V = new Float32Array(6), Q = new Float32Array(4);
+let body = null, clip = null, arm = null, blade = null;
+
+async function show(char, name, weapon) {
+  if (!bodies[char]) {
+    const a = await loadChar('../assets/chars/', char), g = new THREE.Group(), p = new Float32Array(NJ * 3), r = new Float32Array(NJ * 4), bones = new FlatSkeleton(a, p, r);
+    g.add(skinned(a.geometry, new THREE.MeshLambertMaterial({ map: a.maps.map }), bones, new THREE.Sphere(new THREE.Vector3(0, 1, 0), 99), char)); bodies[char] = { a, g, p, r, bones };
+  }
+  if (body) scene.remove(body.g); body = bodies[char]; scene.add(body.g);
+  S.char = char; S.clip = body.a.clips.has(name) ? name : 'idle'; clip = body.a.clips.get(S.clip);
+  S.weapon = weapon ?? FITS[char]?.[S.clip] ?? ARMS[char][0]; if (blade) scene.remove(blade); blade = null; arm = null;
+  if (S.weapon) { arm = arms.defs[S.weapon]; blade = new THREE.Mesh(arms.meshes[S.weapon], steel); blade.matrixAutoUpdate = false; blade.frustumCulled = false; scene.add(blade); }
+  S.t = 0; S.z = 0; line.visible = !!clip.marks; put(0); bar(); return T.state();
+}
+
+// metres done at time t: a blow carries the body, a gait is measured by its speed
+const gone = (t) => { const d = clip.def.travel; if (!d) return clip.speed * t; const f = Math.min(t * clip.fps, d.length - 1), i = f | 0; return d[i] + ((d[i + 1] ?? d[i]) - d[i]) * (f - i); };
+function at(t, z) { clip.sample(t, pose); fk(body.a.skel, pose, pos, quat); for (let i = 2; i < NJ * 3; i += 3) pos[i] += z; }
+function tip(o, y = arm ? arm.blade[1] : 0) {
+  if (!arm) { const s = clip.hands === 'L' ? 'L' : 'R', h = s === 'L' ? J.LeftHand : J.RightHand; qrot(V, 0, quat, h * 4, 0, HANDS[S.char]?.[s] || 0.17, 0); return o.set(pos[h * 3] + V[0], pos[h * 3 + 1] + V[1], pos[h * 3 + 2] + V[2]); }
+  const h = J.RightHand, g = body.a.grip.R; qmul(Q, 0, quat, h * 4, g.quat, 0); qrot(V, 0, quat, h * 4, g.pos[0], g.pos[1], g.pos[2]); qrot(V, 3, Q, 0, arm.x || 0, y, 0);
+  return o.set(pos[h * 3] + V[0] + V[3], pos[h * 3 + 1] + V[1] + V[4], pos[h * 3 + 2] + V[2] + V[5]);
+}
+function put(t) {
+  const z = clip.speed ? 0 : gone(t), P = new THREE.Vector3(), m = clip.marks, n = m ? Math.max(0, Math.min(1, (t - m.wind) / (m.hit1 + 0.12 - m.wind))) : 0, a = line.geometry.attributes.position;
+  if (m) for (let i = 0; i < TRAIL; i++) { const s = m.wind + (m.hit1 + 0.12 - m.wind) * Math.max(0, n - (1 - i / (TRAIL - 1)) * 0.6) * (n > 0 && n < 1 ? 1 : 0); at(s, gone(s)); tip(P); a.setXYZ(i, P.x, P.y, P.z); }
+  a.needsUpdate = true; line.visible = n > 0 && n < 1; S.z = z; at(t, z); body.p.set(pos); body.r.set(quat); body.bones.dirty = true;
+  if (blade) { tip(P, 0); blade.matrix.compose(P, new THREE.Quaternion(Q[0], Q[1], Q[2], Q[3]), new THREE.Vector3(1, 1, 1)); if (arm.x) { P.sub(new THREE.Vector3(arm.x, 0, 0).applyQuaternion(new THREE.Quaternion(Q[0], Q[1], Q[2], Q[3]))); blade.matrix.setPosition(P); } }
+  post.visible = !!m; post.position.z = 1.5 + (m ? gone(clip.dur) : 0);
+}
+
+const persp = new THREE.PerspectiveCamera(16, 1, 1, 90), ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60), FROM = { side: [1, 0.1, 0], front: [0, 0.1, 1], back: [0, 0.1, -1], top: [0, 1, 0.001], left: [-1, 0.1, 0] };
+function camera(view, w, h, ppm, z) {
+  if (FROM[view]) { const c = ortho, k = FROM[view]; c.left = -w / 2 / ppm; c.right = -c.left; c.top = h / 2 / ppm; c.bottom = -c.top; c.updateProjectionMatrix(); c.position.set(k[0] * 20, 0.95 + k[1] * 20, z + k[2] * 20); c.lookAt(0, 0.95, z); return c; }
+  const c = persp, d = h / ppm / 2 / Math.tan((8 * Math.PI) / 180), a = (42 * Math.PI) / 180, s = Math.sin(S.turn), k = Math.cos(S.turn);
+  c.aspect = w / h; c.near = Math.max(0.5, d - 20); c.far = d + 40; c.position.set(s * Math.cos(a) * d, 0.8 + Math.sin(a) * d, z + k * Math.cos(a) * d); c.lookAt(0, 0.8, z); c.updateProjectionMatrix(); return c;
+}
+function draw(view, x, y, w, h, ppm, z) { renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); const c = camera(view, w, h, ppm, z); c.updateMatrixWorld(); renderer.render(scene, c); }
+
+const long = () => (clip.loop ? clip.dur : (clip.n - 1) / clip.fps);
+const T = window.T = {
+  S, show, state: () => ({ char: S.char, clip: S.clip, weapon: S.weapon, t: +S.t.toFixed(3), frames: clip.n, marks: clip.def.marks || null, speed: clip.speed || 0 }),
+  step(dt = 1 / 30) { S.t += dt * S.rate; if (clip.loop) S.t %= clip.dur; else if (S.t > long() + 0.4) S.t = 0; put(Math.min(S.t, long())); T.render(); return S.t; },
+  render() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); draw(S.view, 0, 0, w, h, w / (S.char === 'abomination' ? 7.5 : 6.6), S.z); },
+  // Height and distance of the point (or of the knuckles) while the blow is dangerous.
+  measure() {
+    const m = clip.marks; if (!m) return null; const P = new THREE.Vector3(), o = { y: [9, -9], reach: [9, -9], speed: 0 }, L = new THREE.Vector3();
+    for (let t = m.hit0; t <= m.hit1 + 1e-6; t += 1 / 120) { const z = gone(t); at(t, z); tip(P); const r = Math.hypot(P.x, P.z - z); o.y = [Math.min(o.y[0], P.y), Math.max(o.y[1], P.y)]; o.reach = [Math.min(o.reach[0], r), Math.max(o.reach[1], r)]; if (t > m.hit0) o.speed = Math.max(o.speed, P.distanceTo(L) * 120); L.copy(P); }
+    put(Math.min(S.t, long())); for (const k of ['y', 'reach']) o[k] = o[k].map((v) => +v.toFixed(2)); o.speed = +o.speed.toFixed(1); return o;
+  },
+  async sheet(o = {}) {
+    await show(o.char || S.char, o.clip || S.clip, o.weapon); const n = o.n || 12, cols = o.cols || n, views = o.views || ['game', 'side'], w = o.w || 150, h = o.h || 170, ppm = o.ppm || 65, rows = Math.ceil(n / cols), a = o.from || 0, b = o.to || long();
+    renderer.setPixelRatio(1); renderer.setSize(cols * w, rows * views.length * h);
+    for (let i = 0; i < n; i++) { put(a + ((b - a) * i) / (clip.loop && !o.to ? n : n - 1)); views.forEach((v, r) => draw(v, (i % cols) * w, (rows * views.length - 1 - (Math.floor(i / cols) * views.length + r)) * h, w, h, ppm, o.stay ? 0.6 : S.z)); }
+    return { ...T.state(), hit: T.measure() };
+  },
+};
+
+function bar() {
+  if (q.get('ui') === '0') return;
+  ui.textContent = ''; const add = (t, on, f) => { const b = document.createElement('button'); b.textContent = t; b.className = on ? 'on' : ''; b.onclick = f; ui.append(b); }, cut = () => ui.append(document.createElement('hr'));
+  for (const c in ARMS) add(c, c === S.char, () => show(c, S.clip)); cut();
+  for (const n of body.a.clips.map.keys()) add(n, n === S.clip, () => show(S.char, n)); cut();
+  for (const w of ARMS[S.char]) if (w) add(w, w === S.weapon, () => show(S.char, S.clip, w));
+  for (const v of ['game', 'side', 'front', 'back', 'top']) add(v, v === S.view, () => { S.view = v; bar(); }); for (const r of [1, 0.5, 0.2]) add('x' + r, r === S.rate, () => { S.rate = r; bar(); });
+  const m = T.measure(); info.textContent = `${S.char} ${S.clip}  ${clip.n} frames${clip.loop ? ', loop' : ''}${clip.speed ? `  ${clip.speed} m/s` : ''}${clip.def.travel ? `  goes ${gone(99).toFixed(2)} m` : ''}` + (m ? `\npoint ${m.y[0]} to ${m.y[1]} m high, ${m.reach[0]} to ${m.reach[1]} m away, ${m.speed} m/s` : '');
+}
+
+let drag = null; canvas.onpointerdown = (e) => (drag = e.clientX); onpointerup = () => (drag = null); onpointermove = (e) => { if (drag !== null) { S.turn -= (e.clientX - drag) * 0.01; drag = e.clientX; } };
+await show(S.char, S.clip, S.weapon); T.render(); window.READY = true;
+if (!q.get('still')) { let last = performance.now(); renderer.setAnimationLoop((now) => { T.step(Math.min(0.05, (now - last) / 1000)); last = now; }); }
+</script>
+</body>
+</html>

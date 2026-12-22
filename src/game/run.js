@@ -1,0 +1,288 @@
+import { makeRng, hash } from '../core/rng.js';
+import { clamp, smooth, easeOut, easeIn } from '../core/mathx.js';
+import { BIOMES } from '../data/biomes.js';
+import { REMAINS, ENDING } from '../data/texts.fr.js';
+import { Co, tween } from './co.js';
+import { Lines } from './lines.js';
+import { Marks } from './marks.js';
+import { First } from './first.js';
+import { mayOpen, openEye } from './eye.js';
+
+// One life: nine places, one after the other, behind an eyelid that closes and opens.
+const SHUT = 0.3, OPEN = 0.5, BLACK = 0.14;
+
+export class Run {
+  constructor(game) {
+    this.g = game; this.ctx = game.ctx;
+    this.co = new Co();                    // clock time: eyelids, pages, menus
+    this.playing = false;                  // the thumb commands the hero
+    this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
+    this.rng = makeRng(1); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this);
+    this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
+    this.off = [this.ctx.bus.on('clear', () => this.cleared())];
+  }
+  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); }
+
+  // ---- small levers used by the scripts -------------------------------------------------------------------------------
+  script(gen) { return this.co.run(gen); }
+  hold() { this.playing = false; this.ctx.hero.steer.mag = 0; this.ctx.hero.auto = null; }
+  // What the thumbs said during the scene is forgotten, the thumbs are not: one that never left the glass goes on leading.
+  release() { if (this.ctx.hero.alive && this.state === 'place') { this.playing = true; this.ctx.input.poll(); } }
+  pause() { this.g.paused++; }
+  resume() { this.g.paused = Math.max(0, this.g.paused - 1); }
+  look(x, z, w = 0.5, zoom = 1) { if (x === null || x === undefined) { this.focus = null; this.zoom = 1; } else { this.focus = { x, z, w }; this.zoom = zoom; } }
+  setLid(v) { this.lid = v; this.ctx.stage.post.eyelid = v; }
+  *shut(d = SHUT) { const a = this.lid; yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
+  *raise(d = OPEN) { yield* tween(d, (k) => this.setLid(1 - easeOut(k, 2.2))); }
+  // Waking up: the lids fight a little.
+  *wake() { yield* tween(0.75, (k) => this.setLid(k < 0.34 ? 1 - 0.62 * smooth(k / 0.34) : k < 0.52 ? 0.38 + 0.34 * smooth((k - 0.34) / 0.18) : 0.72 * (1 - smooth((k - 0.52) / 0.48)))); }
+
+  // ---- a life -----------------------------------------------------------------------------------------------------------
+  // Builds the first place behind the closed eyelid. Nothing is visible, nothing moves yet.
+  prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = 'epee', kind = null } = {}) {
+    const { ctx, g } = this, { kit, hero, relics, stage } = ctx;
+    this.co.clear(); this.first.end(); kit.feel.reset?.(); g.paused = 0; g.haste = 1;
+    this.seed = seed; this.rng = makeRng(hash(seed, 77)); ctx.rng = makeRng(hash(seed, 78));
+    this.offered.clear(); this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null;
+    this.lines.since = 12; this.lines.busy = 0;
+    ctx.director.leave();
+    hero.weapon = weapon; g.spawnHero(); relics.reset();
+    stage.decals.clear?.(); stage.lights.dark = 0; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
+    stage.wisp.revive?.(1);
+    this.look(null); this.setLid(1);
+    this.plan = kit.planRun(seed, ctx.meta);
+    this.firstLife = kit.meta.isFirstRun(ctx.meta);
+    const node = this.nodeAt(step, kind);
+    this.state = 'waiting';
+    const go = () => { this.build(node); this.state = 'ready'; }, wait = kit.need?.(kit.generateZone(node, ctx.meta));
+    if (wait) return wait.then(go);
+    go(); return null;
+  }
+  async prepareAsync(o) { await this.prepare(o); }
+
+  // The place of the plan at a step (testers can ask for a kind the plan did not choose).
+  nodeAt(step, kind) {
+    const list = this.plan.steps[clamp(step, 1, this.plan.steps.length) - 1], n = (kind && list.find((q) => q.kind === kind)) || list[0];
+    return kind && n.kind !== kind ? { ...n, kind, scene: null, budget: undefined, id: n.id + '*' } : n;
+  }
+
+  // The eye opens on a new life.
+  open() {
+    const { ctx, g } = this;
+    if (this.state !== 'ready') return;
+    this.state = 'place'; this.playing = true; this.started = g.time;
+    g.remember(ctx.kit.meta.startRun);
+    this.ambience(1.6);
+    this.co.run(this.wake());
+    if (this.fell) { this.fell = false; this.lines.deeper(ctx.meta.depth); }       // it is not quite the same night any more
+    this.arrive();
+    if (this.firstLife || !ctx.meta.hints.dodge) this.first.begin();
+  }
+
+  // A place, from the plan to the ground under the feet.
+  build(node, followers = []) {
+    const { ctx, g } = this, { kit, stage, hero, director } = ctx;
+    this.node = ctx.node = node; this.step = node.step; this.leaving = false;
+    const b = ctx.build = kit.generateZone(node, ctx.meta);
+    if (this.curse) { this.haunt(b); this.curse = null; }
+    ctx.world = kit.makeWorld(b); ctx.flow = new kit.Flow(ctx.world);
+    kit.phys.clear?.();
+    kit.phys.setWorld(ctx.world);
+    hero.place(b.entry.x, b.entry.z, b.entry.yaw);
+    g.aim(hero.x, hero.z);
+    stage.build(b);
+    g.juice.lead(0, true);
+    ctx.relics.onZone(); hero.safe = 0.6;
+    this.marks.enter(b, node);
+    director.enter(b, followers);
+    this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
+    ctx.bus.emit('zone', { build: b, node });
+  }
+
+  arrive() {
+    const { hero, build } = this.ctx, e = build.entry;
+    hero.auto = { x: e.x + Math.sin(e.yaw) * 1.3, z: e.z + Math.cos(e.yaw) * 1.3, speed: 1.7 };
+    this.lines.place(build);
+    this.preload();
+  }
+  // What the deep places need arrives while one walks.
+  preload() { this.ctx.kit.ahead?.(this.step); }
+
+  ambience(fade = 1.2) {
+    const { audio, build } = this.ctx, b = BIOMES[build.biome];
+    if (this.amb !== b.ambience) { if (this.amb) audio.stop(this.amb, { fade }); this.amb = b.ambience; }
+    audio.loop(b.ambience, { gain: build.kind === 'feu' ? 0.45 : 0.9, fade }); audio.loop('wisp_hum', { gain: 0.16, fade: 2 });
+    const f = build.lights?.some((l) => l.kind === 'camp'); if (f) audio.loop('fire', { gain: 0.35, fade: 2 }); else audio.stop('fire', { fade: 0.6 });
+    this.score = build.kind === 'silence' || build.kind === 'boss' || build.kind === 'feu' ? null : this.step % 3 === 1 && this.step > 1 ? 'explore' : null;
+  }
+
+  // Who comes when the void has looked back from the wrong side.
+  haunt(b) {
+    const { meta } = this.ctx, lane = b.lanes?.[0], e = b.entry; let x = b.marks?.loot?.x ?? e.x, z = b.marks?.loot?.z ?? (b.bounds.minZ + b.bounds.maxZ) / 2;
+    if (lane?.length) { const p = lane[Math.floor(lane.length * 0.55)]; x = p[0]; z = p[1]; }
+    const deep = this.step >= 5, type = deep ? 'abomination' : 'precedent';
+    if (b.spawns.some((s) => s.type === type)) return;
+    b.spawns.push({ type, x, z, yaw: Math.PI, group: 99, trigger: 'sight', weapon: type === 'precedent' ? meta.last?.weapon || 'epee' : null });
+  }
+
+  // ---- from one place to the next --------------------------------------------------------------------------------------
+  leave(exit) {
+    if (this.leaving || this.state !== 'place') return;
+    this.leaving = true; this.playing = false;
+    const { hero } = this.ctx;
+    hero.safe = 2;
+    hero.auto = { x: hero.x + Math.sin(hero.yaw) * 3, z: hero.z + Math.cos(hero.yaw) * 3, speed: Math.max(2.2, Math.min(4.6, hero.speed)) };
+    this.co.run(this.pass(exit));
+  }
+  *pass(exit) {
+    const { ctx, g } = this, { director, kit } = ctx;
+    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide();
+    yield* this.shut();
+    const followers = director.followers || [], next = kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next);
+    director.leave();
+    g.remember(ctx.kit.meta.reachStep, next.step);
+    const wait = kit.need?.(kit.generateZone(next, ctx.meta), this.curse && next.step >= 5 ? ['abomination'] : []);
+    if (wait) yield wait;                                                     // a slow network: the eyelid simply stays closed a little longer
+    this.build(next, followers);
+    yield BLACK;
+    this.state = 'place'; this.playing = true;
+    this.ambience();
+    this.arrive();
+    yield* this.raise();
+  }
+
+  // ---- every picture ---------------------------------------------------------------------------------------------------
+  update(real, sim) {
+    const { hero, build, director } = this.ctx;
+    this.co.update(real); this.watch(real);
+    if (this.state !== 'place' || !build) return;
+    this.lines.update(real); this.first.update(real);
+    if (!hero.alive) return;
+    if (this.playing && sim > 0) {
+      this.t += sim;
+      this.marks.update(sim);
+      if (this.playing) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
+      if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }
+    }
+    if (build.kind === 'boss' && !this.met && director.engaged > 0) { this.met = true; this.lines.say(ENDING.kneel, 2.8, 'low', 4); }
+  }
+
+  // A script that breaks must not take the thumb with it: when nobody tells anything any more and the hand was never given back, give it back.
+  watch(real) {
+    const lost = !this.co.busy && !this.ctx.ui.busy && (this.state === 'place' ? !this.playing : this.state === 'dead' || this.state === 'over');
+    this.orphan = lost ? (this.orphan || 0) + real : 0;
+    if (this.orphan < 2) return;
+    this.orphan = 0; console.warn('[run] a script was lost in', this.state);
+    if (this.state !== 'place' || this.leaving) { this.rescue(); return; }
+    const { hero, stage } = this.ctx; this.g.paused = 0; hero.gaze = null; hero.body.anim.pose(null); stage.lights.dark = 0; this.look(null); this.setLid(0); this.release();
+  }
+  // Rather a new night than a dead picture.
+  rescue() { this.co.clear(); this.ctx.ui.close?.(); this.ctx.ui.whisper(null); const wait = this.prepare(); this.co.run(this.again(wait)); }
+
+  onInput(e) { this.tapped = true; if (this.state === 'dead' && e.type !== 'any') this.hurry = true; }
+
+  cleared() { this.marks.cleared(); this.score = null; }
+
+  killed(e) {
+    const { hero } = this.ctx, type = e.target.type;
+    this.kills++;
+    const first = e.result?.truth && e.result.truth !== 'force' && this.lines.truth(hero.weapon);
+    if (type === 'noble') { this.over(e.target); return; }
+    if (type === 'precedent') this.givesBack(e.target);
+    if (!first) this.lines.remains(type);
+  }
+
+  over(noble) { if (this.state === 'place') this.script(this.victory(noble)); }
+
+  // Your former body gives back one of the things it carried, or its weapon.
+  givesBack(t) {
+    const { ctx, g } = this, last = ctx.meta.last, own = (last?.relics || []).filter((id) => !ctx.relics.full(id));
+    const item = own.length ? { kind: 'relic', id: this.rng.pick(own) } : { kind: 'weapon', id: t.weapon?.mesh || (typeof t.weapon === 'string' ? t.weapon : last?.weapon) || 'epee' };
+    g.remember(ctx.kit.meta.forgetLast);
+    if (item.kind === 'weapon' && item.id === ctx.hero.weapon) return;
+    this.offered.add(item.id); this.marks.drop(t, [item]);
+  }
+
+  // ---- the black page --------------------------------------------------------------------------------------------------
+  gaze() {
+    const { relics } = this.ctx;
+    if (this.looked++ > 0) return 'spent';
+    if (this.rng.chance(0.6)) { relics.grace = 3; return 'won'; }
+    this.curse = true; return 'lost';
+  }
+
+  // ---- death -----------------------------------------------------------------------------------------------------------
+  death() {
+    if (this.state === 'dead') return;
+    const { ctx, g } = this, { hero, kit, stage, audio, relics } = ctx;
+    this.state = 'dead'; this.playing = false; this.hurry = false;
+    hero.alive = false; hero.phase = 'down'; hero.light = 0;
+    // first of all, what must not be lost
+    const rec = kit.meta.recordDeath(ctx.meta, { step: this.step, weapon: hero.weapon, relics: relics.list(), kills: this.kills });
+    ctx.meta = rec.meta; kit.meta.saveMeta(ctx.meta);
+    ctx.bus.emit('death', { step: this.step, kills: this.kills });
+    for (const h of this.co.list) this.co.stop(h);
+    this.first.end(); this.lines.busy = 0; g.paused = 0;
+    kit.feel.stop(0.13); kit.feel.slow(0.2, 1.3);
+    audio.music(null, { fade: 0.5 }); this.score = null; audio.play('death', { gain: 1 }); audio.duck(0.85, 2.6);
+    stage.wisp.die?.();
+    const d = g.blow || { x: 0, y: 0, z: 0, px: hero.x, py: 1.2, pz: hero.z, power: 0.4 };
+    hero.body.look?.(null); hero.body.die({ x: d.x, y: d.y, z: d.z }, d.power, { x: d.px, y: d.py, z: d.pz });
+    this.look(null); this.zoom = 1.15;
+    this.co.run(this.dying(rec.fresh));
+  }
+  *dying(fresh) {
+    const { ctx } = this, { ui, stage, kit, audio } = ctx;
+    let t = 0;
+    yield (dt) => { t += this.hurry ? dt * 3 : dt; stage.post.dying = clamp(t / 1.6); stage.post.desat = clamp(t / 1.2) * 0.7; return t >= 1.45; };
+    t = 0;
+    yield (dt) => { t += this.hurry ? dt * 3 : dt; const k = clamp(t / 1.15); stage.post.dying = 1; this.setLid(k < 0.55 ? 0.62 * smooth(k / 0.55) : k < 0.68 ? 0.62 - 0.12 * smooth((k - 0.55) / 0.13) : 0.5 + 0.5 * smooth((k - 0.68) / 0.32)); return t >= 1.15; };
+    audio.stop('fire', { fade: 0.5 }); audio.muffle(0);
+    const shown = ui.death({ uncovered: kit.meta.uncovered(ctx.meta), fresh, step: this.step, kills: this.kills, best: ctx.meta.best });
+    yield 0.35;                                                               // the page is drawn first, then the next life is built under it
+    this.prepare();
+    this.co.run(this.again(shown));
+  }
+  *again(shown) { yield shown; if (this.state !== 'ready') yield () => this.state === 'ready'; this.open(); }
+
+  // ---- the end ---------------------------------------------------------------------------------------------------------
+  *victory(noble) {
+    const { ctx } = this, { hero, stage, audio, ui, build } = ctx, m = build.marks?.medallion || { x: noble.x, z: noble.z };
+    hero.safe = 1e9; this.state = 'over';
+    audio.music(null, { fade: 0.2 }); audio.hush(1.6, 2.5); ctx.feel.slow(0.2, 1.5);
+    this.look(noble.x, noble.z, 0.6, 1.12);
+    yield 2.6;
+    this.look(null);
+    ui.whisper(REMAINS.noble[0], { dur: 3.2 });
+    yield 3.8;
+    // the fires go out one after the other, then the stone opens
+    yield* tween(1.6, (k) => { stage.lights.dark = k * 0.85; });
+    audio.play('void_open', { gain: 1 }); audio.loop('void_pulse', { gain: 0.9, fade: 2 });
+    stage.eye.open(m.x, m.z, 7.2); stage.cam.shake(0.08, 1.4); this.goal = m;                                 // the wisp shows it to whoever hesitates
+    ui.whisper(ENDING.hole, { dur: 3 });
+    let t = 0;
+    yield (dt) => { t += dt; stage.eye.look(hero.x, hero.z); return t > 1.2 && Math.hypot(hero.x - m.x, hero.z - m.z) < 2.3 && hero.phase === 'free'; };
+    this.playing = false; this.goal = null; hero.steer.mag = 0; hero.gaze = Math.atan2(m.x - hero.x, m.z - hero.z);
+    hero.body.anim.pose('kneel'); this.look(m.x, m.z, 0.6, 1.25);
+    yield 0.9;
+    const choice = yield ui.ending({ depth: ctx.meta.depth, kills: this.kills });
+    yield* this.finish(choice === 'look' || choice === true);
+  }
+  *finish(looked) {
+    const { ctx } = this, { stage, audio, ui, hero } = ctx;
+    ctx.meta = ctx.kit.meta.recordVictory(ctx.meta, { looked, kills: this.kills }); ctx.kit.meta.saveMeta(ctx.meta);
+    ctx.bus.emit('ending', { looked });
+    if (looked) audio.play('void_bolt', { gain: 1 }); else { stage.eye.close(); audio.play('wisp_absorb', { gain: 0.8 }); hero.light = ctx.relics.maxLight; }
+    yield* this.shut(looked ? 0.18 : 1.4);
+    audio.stop('void_pulse', { fade: 0.8 });
+    yield 0.4;
+    const wait = this.prepare(); if (wait) yield wait;
+    if (looked) { this.fell = true; this.open(); return; }
+    // back to the beginning, and this time the eye is already open
+    const p = ui.title({ deaths: ctx.meta.deaths, depth: ctx.meta.depth, open: true });
+    this.co.run(this.again(p));
+  }
+
+  // ---- testers ---------------------------------------------------------------------------------------------------------
+  async gotoAsync(step, kind = null) { this.ctx.ui.close?.(); this.ctx.ui.whisper(null); await this.prepare({ seed: this.seed ?? 1, step, weapon: this.ctx.hero.weapon || 'epee', kind }); this.open(); this.co.clear(); this.setLid(0); return this.ctx.build.kind; }
+}

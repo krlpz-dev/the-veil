@@ -1,0 +1,523 @@
+import { ENEMIES, LEFT } from '../data/enemies.js';
+import { clamp, wrapPi, yawOf, damp } from '../core/mathx.js';
+import { brainFor } from '../game/ai/index.js';
+import { J } from '../anim/skeleton.js';
+
+// A corpse that still moves (a Fighter). It has senses, weight, blows and wounds; what it wants is decided by its brain.
+// Time only enters through step(dt), dt may be anything up to 1/120 s.
+
+const BIT = { head: 4, armL: 8 | 16, armR: 32 | 64, legL: 128 | 256, legR: 512 | 1024 };
+const PUSH_DECAY = 9;                      // 1/s: a shove of v m/s moves a body v / 9 metres
+const TOP = 18;                            // m/s: nothing here goes faster
+// Weight of a hit (light 1, heavy 2.2, true 2.5, both 3.7) needed to break a blow, by poise: before the flare, after it.
+const BENDS = [2, 2.4, 2.4, 3.6], HOLDS = [2, 3.6, 3.6, 9];
+let serial = 0, swings = 0;
+
+export class Enemy {
+  constructor(type, spawn, ctx) {
+    const def = ENEMIES[type];
+    this.id = ++serial; this.key = 'dead' + this.id;
+    this.team = 'dead'; this.type = type; this.def = def; this.ctx = ctx; this.spawn = spawn;
+    this.rng = ctx.rng.fork();
+    this.x = spawn.x; this.z = spawn.z; this.y = 0; this.yaw = spawn.yaw || 0; this.spin = 0;
+    this.vx = 0; this.vz = 0;              // what it really did during the last step, m/s
+    this.mx = 0; this.mz = 0;              // its own legs
+    this.kx = 0; this.kz = 0;              // what pushed it
+    this.sx = 0; this.sz = 0;              // the room the others need
+    this.rolling = false; this.rising = false;
+    this.wx = 0; this.wz = 0; this.wyaw = null; this.wturn = 1;
+    this.radius = def.radius; this.mass = def.mass;
+    this.weak = !!spawn.weak;              // one of a pack: dies from one blow, clumsy
+    this.maxHp = this.hp = spawn.hp ?? (this.weak ? Math.min(0.5, def.hp * 0.55) : def.hp);
+    this.poise = def.poise; this.poiseLeft = def.poise; this.steady = 0;
+    this.alive = true; this.phase = 'free'; this.iframe = false; this.guard = false; this.ward = false;
+    this.wounds = { total: 0, seg: {} };
+    this.weapon = spawn.weapon ?? (def.weapons ? this.rng.pick(def.weapons) : null);
+    this.blows = { ...LEFT, ...def.blows };
+    this.blow = null; this.act = null; this.hold = 0; this.fright = 0; this.nailed = 0; this.doom = 0; this.frozen = false;
+    this._b = { name: '', move: null, spin: 1, t: 0, stage: '', strike: null };
+    // senses
+    this.d = 99; this.dx = 0; this.dz = 1; this.yawTo = 0; this.off = 0; this.closing = 0; this.blind = false; this.burst = 1; this.los = true; this.losT = this.rng.next() * 0.1;
+    this.aware = false; this.noticedAt = -99; this.suspicion = 0; this.lostFor = 0;
+    this.blocked = 0; this.hitSide = 0; this._way = { x: 0, z: 0 };
+    this.token = 0; this.hitAt = -9; this.struckAt = -9; this.spread = 0; this.masked = false;
+    this.eyes = 0; this.eyesTo = 0; this.flareT = 0; this.voiceT = this.rng.range(0.5, 5);
+    this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
+    this.body = ctx.makeBody(def.char, this.weapon, this.type === 'precedent' ? { tint: 'pale' } : undefined);
+    this.body.owner = this;
+    this.place();
+    this.brain = brainFor(type, this);
+  }
+
+  // --- what is left of it
+  get missing() { return this.body.missing | 0; }
+  get hasHead() { return !(this.missing & BIT.head); }
+  get hasR() { return !(this.missing & BIT.armR); }
+  get hasL() { return !(this.missing & BIT.armL); }
+  get legs() { return (this.missing & BIT.legL ? 0 : 1) + (this.missing & BIT.legR ? 0 : 1); }
+  get armed() { return !!this.weapon && this.hasR; }
+  get director() { return this.ctx.director; }
+  get kit() { return this.ctx.director.kit; }
+  get awake() { return this.aware; }                       // GAME: does it know that the hero is here
+  get hidden() { return this.lying; }                       // GAME: do not aim at it, it looks dead
+  get now() { return this.ctx.director.time; }
+
+  step(dt) {
+    if (!this.alive) { this.body.update(dt); return; }
+    this.sense(dt);
+    this.think(dt);
+    if (!this.alive) { this.body.update(dt); return; }
+    this.advance(dt);
+    this.move(dt);
+    if (!this.alive) { this.body.update(dt); return; }
+    this.show(dt);
+    this.place();
+    this.body.update(dt);
+    if (this.blow && this.blow.stage === 'hit') this.cut();
+  }
+
+  place() { const b = this.body; b.x = this.x; b.y = this.y; b.z = this.z; b.yaw = this.yaw; }
+
+  // ------------------------------------------------------------ senses
+  // What it goes after: the hero, or the last noise when it has nothing left to see him with.
+  get prey() { return this.blind ? this.director.sound : this.ctx.hero; }
+  sense(dt) {
+    const h = this.prey;
+    this.dx = h.x - this.x; this.dz = h.z - this.z;
+    this.d = Math.hypot(this.dx, this.dz) || 1e-4;
+    this.yawTo = Math.atan2(this.dx, this.dz);
+    this.off = wrapPi(this.yawTo - this.yaw);
+    this.closing = -((h.vx || 0) * this.dx + (h.vz || 0) * this.dz) / this.d;      // how fast he comes at it, m/s
+    this.losT -= dt;
+    if (this.losT <= 0) {
+      this.losT = 0.1;
+      this.los = this.blind || this.d < 1.2 || this.kit.lineOfSight(this.x, this.z, h.x, h.z, this.ctx.world) !== false;
+      this.lostFor = this.los ? 0 : this.lostFor + 0.1;
+    }
+  }
+  // Seen or heard? Suspicion fills up to 1. Half-way, it stops what it was doing and listens: that is the player's warning.
+  suspect(dt) {
+    const h = this.ctx.hero, def = this.def, dir = this.director;
+    if (!h.alive || dir.frozen) return false;
+    const light = h.light ?? 1, reach = def.sight * (0.6 + 0.6 * light) * dir.stealth * this.dull;
+    let gain = 0;
+    if (this.hasHead && this.los && this.d < reach && Math.abs(this.off) < def.fov) gain = 0.9 + 2.6 * (1 - this.d / reach);
+    const ear = dir.noise * (def.ears || 1) * (0.7 + 0.3 * this.dull);
+    if (this.d < ear && (this.los || this.d < 5)) gain = Math.max(gain, 5 + 8 * (1 - this.d / ear));             // a run is heard, a walk is not
+    if (this.d < 0.95) gain = Math.max(gain, 2.4);
+    this.suspicion = clamp(this.suspicion + (gain > 0 ? gain : -0.35) * dt, 0, 1);
+    return this.suspicion >= 1;
+  }
+  notice() {
+    if (this.aware || !this.alive || this.still) return;
+    this.aware = true; this.lying = this.asleep = false; this.suspicion = 1; this.noticedAt = this.now;
+    this.eyesTo = 0.8;
+    this.ctx.bus.emit('notice', { who: this });
+    this.director.onNotice(this);
+    this.brain.noticed();
+  }
+  // Among the dead, or on its knees, until something makes it get up.
+  lieDown() { this.lying = true; this.sleep('lie'); }
+  sleep(pose) { this.asleep = true; this.sleepPose = pose; this.eyes = this.eyesTo = 0; this.brain.go('lying'); }
+  getUp() {
+    if (!this.asleep || this.rising || !this.alive) return;
+    this.rising = true; this.eyesTo = 0.8; this.aware = true; this.noticedAt = this.now;
+    this.ctx.bus.emit('notice', { who: this });
+    this.director.onNotice(this);
+    const T = this.def.voice === 'bone' ? 1.35 : 1.05;
+    this.gesture('rise', T, { at: T * 0.35, fn: () => { this.lying = false; }, face: 0.35, then: this.brain.home || 'hunt' });
+    this.asleep = false;
+  }
+  // Where to walk when the straight line is closed.
+  way() { const f = (this.radius > 0.6 && this.director.wide) || this.ctx.flow; if (!f) return null; const o = this._way; o.x = o.z = o.d = 0; f.dir(this.x, this.z, o); return o.x || o.z ? o : null; }
+
+  // ------------------------------------------------------------ wishes, used by the brains
+  stop() { this.wx = this.wz = 0; }
+  run(yaw, speed) {
+    const g = this.def.gaits; if (g && speed > g[0] && speed < g[1]) speed = speed * 2 > g[0] + g[1] ? g[1] : g[0];     // a body walks or runs: in between the feet slide
+    this.wx = Math.sin(yaw) * speed; this.wz = Math.cos(yaw) * speed;
+    if (speed > 0.2) { this.wyaw = yaw; this.wturn = 1; }
+  }
+  turnTo(yaw, k = 1) { this.wyaw = yaw; this.wturn = k; }
+  faceHero(k = 1) { this.wyaw = this.yawTo; this.wturn = k; }
+  watch() { if (this.hasHead) this.lookAt = 1; }
+  rest() { this.lookAt = 0; }
+  pose(clip) { this.posing = clip; }
+
+  // ------------------------------------------------------------ mind
+  think(dt) {
+    this.posing = null; this.lookAt = this.aware ? 1 : 0; this.burst = 1; this.nerves = 0;
+    if (this.steady > 0) this.steady -= dt;
+    if (this.poiseLeft < this.poise) this.poiseLeft = Math.min(this.poise, this.poiseLeft + dt * this.poise * 0.3);
+    if (this.doom > 0) { this.doom -= dt; if (this.doom <= 0) { this.perish(Math.sin(this.yaw), Math.cos(this.yaw), 0.6, 'spent'); return; } }
+    if (this.hp <= 0 && !(this.doom > 0)) { this.perish(-this.dx, -this.dz, 1, 'spent'); return; }
+    if (this.frozen) { this.stop(); this.wyaw = null; this.lookAt = -1; return; }
+    if (this.nailed > 0) this.nailed -= dt;
+    if (this.hold > 0) {                                   // staggered or on the ground
+      this.hold -= dt; if (this.body.tumble && this.hold < 0.05) this.hold = 0.05; this.stop(); this.wyaw = null;
+      if (this.hold <= 0) { this.setPhase('free'); this.goOn(); }
+      return;
+    }
+    if (this.fright > 0) {
+      this.fright -= dt; this.stop(); this.wyaw = null; this.lookAt = 0;
+      if (this.fright <= 0) this.goOn();
+      return;
+    }
+    if (this.act) {
+      const a = this.act; a.t += dt; this.stop();
+      if (a.face) this.faceHero(a.face);
+      if (a.at >= 0 && a.t >= a.at) { a.at = -1; a.fn?.(); }
+      if (this.act === a && a.t >= a.dur) { this.act = null; if (a.then && !this.brain.special()) this.brain.go(a.then); else if (!a.then) this.goOn(); }
+      return;
+    }
+    if (this.blow) return;
+    this.brain.step(dt);
+  }
+  // Back to its own will. One without a head or without a leg has only one left.
+  goOn() { if (!this.brain.special()) this.brain.resume(); }
+  // A thing it does with its whole body and that can be interrupted: scream, roar, get up, scratch.
+  gesture(clip, dur, { at = -1, fn = null, then = null, face = 0, armour = false } = {}) {
+    this.cancel();
+    this.act = { clip, t: 0, dur, at, fn, then, face, armour };
+    this.body.anim.play(clip, { dur });
+    this.stop();
+  }
+
+  setPhase(p, move = null) {
+    if (this.phase === p) return;
+    this.phase = p;
+    this.ctx.bus.emit('phase', { who: this, phase: p, move: move || (this.blow ? this.blow.move : null) });
+  }
+
+  // ------------------------------------------------------------ blows
+  // Starts a blow if the Director allows it. o: {hold, feint, mirror, clip, k (tempo), bite, reach, aim, free}
+  attack(name, o = null) {
+    const base = this.blows[name];
+    if (!base || this.blow || this.act || this.phase !== 'free' || this.fright > 0 || !this.alive) return false;
+    const k = (o?.k ?? 1) * (this.weak ? 1.2 : 1) * this.director.tempo;
+    const wind = base.wind * k + (o?.hold ?? 0);
+    if (!o?.free && !this.director.may(this, wind)) return false;
+    const b = this._b, m = b.move = b.move && b.name === name ? b.move : Object.create(base);
+    const mirror = o?.mirror ?? false;
+    m.clip = o?.clip || base.clip || name; m.name = name;
+    m.wind = wind; m.bite = b.bite = base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1);
+    m.reach = base.reach; m.mirror = mirror;
+    m.hands = this.armed ? null : mirror ? (base.hands === 'L' ? 'R' : base.hands === 'both' ? 'both' : 'L') : base.hands || 'R';
+    b.name = name; b.t = 0; b.stage = 'wind'; b.wind = wind; b.hit = base.hit; b.end = base.end * (o?.end ?? 1);
+    b.tell = Math.min(base.tell || 0.24, wind * 0.62); b.feint = o?.feint ? wind * this.rng.range(0.5, 0.62) : 0;
+    b.locked = false; b.landed = false; b.touched = 0; b.leap = !!base.leap; b.step = o?.step ?? base.step; b.dist = 0; b.gone = 0; b.lead = o?.lead ?? 0.35; b.spin = o?.spin ?? 1; b.swung = false; b.released = false;
+    b.yaw = this.yaw; b.late = 0; b.after = 0; b.creep = o?.creep ?? 0; b.weaponDef = this.weaponDef(); b.serial = ++swings; b.moved = 0;
+    this.blow = b;
+    this.setPhase('wind', m);
+    const id = b.serial;
+    this.body.anim.play(m.clip, { wind, hit: b.hit, end: b.end, mirror, freeLegs: true, onPhase: (p) => this.onAnim(id, p) });
+    this.director.voice(this, 'load');
+    return true;
+  }
+  weaponDef() { return this.armed ? ARMS[this.weapon] || ARMS.epee_rouillee : null; }
+
+  // The body keeps the time of the dangerous part (a blade held by what it cuts lasts longer): onPhase says 'hit', 'recover', 'end'.
+  advance(dt) {
+    const b = this.blow; if (!b) return;
+    b.t += dt;
+    if (b.stage === 'wind') {
+      if (!b.locked) {
+        if (b.creep && this.d > this.radius + 0.9) { this.wx = Math.sin(this.yaw) * b.creep; this.wz = Math.cos(this.yaw) * b.creep; } else this.stop();
+        this.faceHero(b.spin);
+        if (b.feint && b.t >= b.feint) { this.cancel(); this.setPhase('free'); if (!this.brain.special()) this.brain.feinted(b.name); return; }
+        if (b.t >= b.wind - b.tell) this.lock(b);
+      }
+      if (!b.swung && b.t >= b.wind - 0.1) { b.swung = true; this.director.voice(this, 'swing'); }
+    } else if (b.stage === 'recover' && !b.released && (b.after += dt) > 0.12) { b.released = true; this.director.release(this); }
+    if (b.late > 0 && (b.late -= dt) <= 0) this.finish(b);
+  }
+  onAnim(serial, p) {
+    const b = this.blow;
+    if (!b || b.serial !== serial || !this.alive) return;
+    if (p === 'hit' && b.stage === 'wind') {
+      if (!b.locked) this.lock(b);
+      b.stage = 'hit'; b.strike = new this.kit.Strike(this.body, b.move, b.weaponDef);
+      this.setPhase('hit');
+    } else if (p === 'recover' && b.stage !== 'recover') {
+      if (b.move.blast && b.stage === 'hit' && b.strike) this.quake(b);
+      if (this.blow !== b) return;
+      b.stage = 'recover'; b.after = 0; b.strike = null;
+      if (!b.landed) this.ctx.bus.emit('miss', { attacker: this });
+      this.setPhase('recover');
+      this.brain.spent?.(b);
+    } else if (p === 'end') {
+      if (b.leap && !b.landed && this.def.fall) b.late = this.def.fall; else this.finish(b);      // it has thrown itself on the ground for nothing
+    }
+  }
+  finish(b) { this.blow = null; this.director.release(this); this.setPhase('free'); if (!this.brain.special()) this.brain.after(b.name, b.landed); }
+  // The fist reaches the ground: a shock all round it.
+  quake(b) {
+    const f = this.body.fists?.[b.move.hands === 'L' ? 'L' : 'R'], w = this.body.blade, s = this.armed && w?.on ? w : f?.on ? f : null;
+    const x = s ? s.bx : this.x + Math.sin(this.yaw) * b.move.reach * 0.7, z = s ? s.bz : this.z + Math.cos(this.yaw) * b.move.reach * 0.7;
+    this.director.quake(this, x, z, b.move.blast);
+    if (b.strike.blast) this.touch(b, b.strike.blast(this.director.targetsOf(this), x, z, b.move.blast));
+  }
+  // The truth of a blow: the eyes flare, the blade glints, the direction will not change any more.
+  lock(b) {
+    const h = this.prey, t = (b.tell + b.hit * 0.5) * b.lead;
+    const dx = this.dx + (h.vx || 0) * t, dz = this.dz + (h.vz || 0) * t, d = Math.hypot(dx, dz);
+    b.locked = true;
+    // The aim cannot leave what the body can still reach by turning.
+    const want = wrapPi(Math.atan2(dx, dz) - this.yaw), room = this.def.turn * b.spin * b.tell * 0.6;
+    b.yaw = this.yaw + clamp(want, -room, room);
+    b.dist = b.leap && !b.move.through ? clamp(d - 0.35, b.step * 0.35, b.step) : b.step;
+    this.wyaw = b.yaw; this.wturn = b.spin;
+    this.flareT = b.tell + b.hit;
+    this.director.tell(this, b);
+  }
+  cancel() {
+    const b = this.blow;
+    if (b) {
+      b.strike = null; this.blow = null;
+      const v = Math.hypot(this.mx, this.mz); if (v > 2.5) { this.mx *= 2.5 / v; this.mz *= 2.5 / v; }        // a leap cut short ends where it is
+    }
+    this.act = null;
+    this.body.anim.stop?.();
+    this.director.release(this);
+  }
+  // Metres made by the blow itself during this step, along its line, once it is locked. The clip says when the feet travel (`drive`), the blow says how far.
+  blowStep(b, dt) {
+    const drive = this.body.anim.drive || 0, near = this.d < this.radius + 0.62;
+    if (b.leap) return b.dist * drive;
+    if (near || b.stage === 'recover') return 0;
+    return b.creep && b.stage === 'wind' ? Math.max(b.step * drive, b.creep * dt) : b.step * drive;
+  }
+  cut() { const b = this.blow; this.touch(b, b.strike.step(this.director.targetsOf(this))); }
+  touch(b, contacts) {
+    if (!contacts) return;
+    for (let i = 0; i < contacts.length; i++) {
+      const c = contacts[i], t = c.target;
+      if (t === this) continue;
+      if (t.team === 'hero' && this.brain.weigh) b.move.bite = b.bite * this.brain.weigh(b, c);
+      const r = this.kit.applyHit(this, t, c, b.move, b.weaponDef, (t.team === 'hero' && t.mods) || NOMODS);
+      if (!r || r.kind === 'dodge') continue;
+      if (r.kind === 'clash' || r.kind === 'none') continue;
+      if (t.team === 'hero') b.landed = true; else b.touched++;
+      if (this.blow !== b) return;
+    }
+  }
+
+  // ------------------------------------------------------------ weight
+  move(dt) {
+    if (dt <= 0) return;
+    const def = this.def, b = this.blow, world = this.ctx.world;
+    // turning
+    if (this.wyaw !== null && !(this.nailed > 0)) {
+      const err = wrapPi(this.wyaw - this.yaw), max = def.turn * this.wturn * (this.legs < 2 ? 0.55 : 1);
+      const want = clamp(err * 14, -max, max), lim = def.turn * (def.mass > 2 ? 4 : 12) * dt;
+      this.spin += clamp(want - this.spin, -lim, lim);
+      const st = this.spin * dt;
+      this.yaw = wrapPi(this.yaw + (Math.abs(st) > Math.abs(err) && st * err > 0 ? err : st));
+    } else this.spin = damp(this.spin, 0, 14, dt);
+    // legs
+    let wx = this.wx, wz = this.wz, over = 0;
+    if (b && b.locked) {
+      const s = this.blowStep(b, dt), v = Math.min(s / dt, TOP); wx = Math.sin(b.yaw) * v; wz = Math.cos(b.yaw) * v;
+      if (b.stage !== 'recover' || b.leap) { this.mx = wx; this.mz = wz; over = s - v * dt; }       // a step of the hit stop lasts nearly nothing: what is above the top speed moves the body, it is not momentum
+    }
+    else if (!this.rolling) { wx += this.sx; wz += this.sz; }
+    if (this.nailed > 0) { wx = wz = this.mx = this.mz = 0; }
+    const ex = wx - this.mx, ez = wz - this.mz, e = Math.hypot(ex, ez);
+    if (e > 1e-5) {
+      const faster = wx * this.mx + wz * this.mz >= this.mx * this.mx + this.mz * this.mz;
+      const lim = (faster ? def.acc * this.burst : def.brake) * dt, k = e > lim ? lim / e : 1;
+      this.mx += ex * k; this.mz += ez * k;
+    }
+    // shoves
+    const f = Math.exp(-PUSH_DECAY * dt), kick = Math.hypot(this.kx, this.kz);
+    const px = (this.kx * (1 - f)) / PUSH_DECAY, pz = (this.kz * (1 - f)) / PUSH_DECAY;
+    this.kx *= f; this.kz *= f;
+    const dx = this.mx * dt + px + (over ? Math.sin(b.yaw) * over : 0), dz = this.mz * dt + pz + (over ? Math.cos(b.yaw) * over : 0);
+    if (dx === 0 && dz === 0) { this.vx = this.vz = 0; this.blocked = Math.max(0, this.blocked - dt); return; }
+    const loose = kick > 1.6 || (b && b.leap && b.stage === 'hit' && b.name === 'charge');   // can go over an edge
+    const x0 = this.x, z0 = this.z;
+    const m = this.kit.moveCircle(x0, z0, this.radius, dx, dz, world, loose ? PUSHED : WALKING);
+    this.x = m.x; this.z = m.z;
+    this.vx = clamp((this.x - x0) / dt, -TOP, TOP); this.vz = clamp((this.z - z0) / dt, -TOP, TOP);
+    // how much of the wanted way was refused
+    const want = Math.hypot(this.mx, this.mz), made = Math.hypot(this.vx, this.vz);
+    if (want > 0.5 && made < want * 0.45) {
+      this.blocked += dt;
+      const cross = this.mx * this.vz - this.mz * this.vx; this.hitSide = cross === 0 ? 0 : cross > 0 ? -1 : 1;
+      if (b && b.leap && b.stage === 'hit' && this.brain.crash) this.brain.crash(want);
+      this.mx = this.vx; this.mz = this.vz;
+    } else this.blocked = Math.max(0, this.blocked - dt * 2);
+    if (loose && this.kit.floorAt(this.x, this.z, world) < -1) this.fall();
+  }
+  // Another body in the same place.
+  nudge(dx, dz) { const m = this.kit.moveCircle(this.x, this.z, this.radius, dx, dz, this.ctx.world, WALKING); this.x = m.x; this.z = m.z; }
+  shove(dx, dz, v) { const l = Math.hypot(dx, dz) || 1; v /= this.mass; this.kx += (dx / l) * v; this.kz += (dz / l) * v; }
+
+  // ------------------------------------------------------------ wounds
+  // Asked by applyHit before anything else: does the guard stop this blade?
+  parries(by, contact, move) {
+    if (this.ward) { this.repel(9); this.brain.parried?.(by); return true; }          // it does not even look
+    if (!this.guard || !this.aware || this.phase !== 'free' || this.fright > 0 || this.frozen || this.act) return false;
+    if (move?.hold || move?.heavy || by.reply > 0) return false;                    // a heavy blow, or a reply
+    if (contact.seg >= 7 && contact.seg <= 10) return false;                        // the legs
+    if (Math.abs(wrapPi(yawOf(by.x - this.x, by.z - this.z) - this.yaw)) > 1.1) return false;
+    this.shove(this.x - by.x, this.z - by.z, 1.3);
+    this.brain.parried?.(by);
+    return true;
+  }
+  // Asked before something comes off (never for the last blow): true when it holds.
+  holds(r) { return !!this.brain.holds?.(r); }
+  // Throws the hero back, without a wound. v / 9 = metres.
+  repel(v) {
+    const h = this.ctx.hero; if (!h.alive || h.iframe) return;
+    h.kx = (h.kx || 0) + (this.dx / this.d) * v; h.kz = (h.kz || 0) + (this.dz / this.d) * v;
+  }
+  // Asked before it dies: true when the body goes on without knowing.
+  clings(result, contact) {
+    if (this.doom > 0 || this.weak) return false;
+    const head = result.sever === 2 || (contact && contact.seg === 2 && result.sever);
+    if (!head || !this.brain.headless) return false;
+    const t = this.brain.headless(); if (!(t > 0)) return false;
+    this.hp = 0.01; this.doom = t; this.eyesTo = 0; this.eyes = 0; this.blind = true;
+    if (!this.aware) { this.aware = true; this.noticedAt = this.now; }        // it had not seen anything coming: the arms still leave you the usual moment
+    return true;
+  }
+  onHit(r, contact, by) {
+    this.lastBy = by || this.lastBy; this.lastHit = r;
+    if (!this.alive) { this.over(); return; }
+    this.woken(by);
+    if (r.kind === 'clash' || (r.dmg <= 0 && !r.stun)) return;
+    const b = this.blow, gone = Number.isInteger(r.sever) && r.sever >= 0;
+    const weight = (r.crit ? 2.5 : 1) + (r.heavy ? 1.2 : 0);
+    // They do not feel. An ordinary cut never stops a blow that has begun: only a true or a heavy one does, or taking the arm that strikes.
+    // Once the eyes have flared, the older ones do not even stop for that.
+    const committed = b && b.stage !== 'recover' && !(gone && this.disarms(b)) && weight < (b.locked ? HOLDS : BENDS)[this.poise];
+    if (by) this.shove(this.x - by.x, this.z - by.z, (1.3 + 24 * (r.stop || 0.05) + (r.crit ? 1 : 0)) * (committed ? 0.3 : 1));
+    if (gone) this.maim();
+    const armoured = committed || this.steady > 0 || (this.act && this.act.armour);
+    this.poiseLeft -= weight;
+    if (this.poiseLeft <= 0 && !armoured) {
+      this.poiseLeft = this.poise;
+      if (weight < 2 && !gone && this.brain.shrugs?.(r)) { this.brain.hurt(r, by); return; }     // it has not felt anything
+      if (this.poise >= 1) this.steady = this.poise > 2 ? 4 : 2.2;
+      this.stagger(0.24 + 0.1 * weight);
+    }
+    this.brain.hurt(r, by);
+  }
+  // Does this blow still have something to be done with?
+  disarms(b) {
+    if (this.legs < 2 || !this.hasHead) return true;
+    const h = b.move.hands;
+    return !h || h === 'R' ? !this.hasR : h === 'L' ? !this.hasL : !(this.hasR || this.hasL);
+  }
+  // Its blade has met another one: the arc is lost.
+  onClash() { const b = this.blow; if (b && b.stage === 'hit' && b.strike) b.strike.stopped = true; }
+  woken(by) {
+    if (!this.aware && by && by.team === 'hero') { this.notice(); this.noticedAt = this.now - 0.2; }
+  }
+  stagger(t) {
+    if (this.act && this.act.armour) return;
+    this.cancel();
+    this.hold = Math.max(this.hold, t);
+    this.setPhase('stagger');
+    this.body.anim.play('hurt', { dur: t + 0.06, blend: 0.06 });
+  }
+  // From outside (relics, bell, another corpse).
+  // kind: 'stagger' (the body gives way), 'freeze' (it stops and stares), 'nail' (the feet do not come any more, the arms do).
+  stun(t, kind = 'stagger') {
+    if (!this.alive) return;
+    if (kind === 'freeze') { if (!this.aware) return; if (this.blow && this.blow.locked) return; if (this.blow || this.act) { this.cancel(); this.setPhase('free'); } this.fright = Math.max(this.fright, t); }
+    else if (kind === 'nail') { this.nailed = Math.max(this.nailed, t); this.stagger(Math.min(t, 0.55)); }
+    else this.stagger(t);
+  }
+  fear(t) {
+    if (!this.alive || !this.aware || this.doom > 0 || (this.blow && this.blow.locked) || this.hold > 0) return;
+    if (this.blow || this.act) { this.cancel(); this.setPhase('free'); }
+    this.fright = Math.max(this.fright, t);
+  }
+  // Something was cut off: the body falls on one side, the mind finds another way.
+  maim() {
+    if (this.weapon && !this.hasR) this.weapon = null;
+    this.brain.maimed();
+    if (this.legs < 2 && !this.crawling) {                 // it falls on the side that is not there, and starts again from the ground
+      this.crawling = true; this.guard = false;
+      this.cancel(); this.hold = Math.max(this.hold, 0.75); this.fright = 0; this.setPhase('down');
+    }
+  }
+  // The body has fallen like a thing, on the side that was not there any more. It goes on from where it lies.
+  onFall(x, z, yaw) {
+    if (!this.alive) return;
+    if (this.kit.floorAt(x, z, this.ctx.world) < -1) { this.x = x; this.z = z; this.fall(); return; }
+    const m = this.kit.moveCircle(x, z, this.radius, 0, 0, this.ctx.world, WALKING);
+    this.x = m.x; this.z = m.z; this.yaw = yaw; this.spin = this.mx = this.mz = this.kx = this.kz = 0; this.hold = clamp(this.hold, 0.3, 0.45);
+    if (!(this.hasR || this.hasL)) this.doom = 4;                          // nothing left to pull itself with
+  }
+  freeze(on) {
+    if (this.frozen === on) return;
+    this.frozen = on;
+    if (on) { if (this.blow || this.act) { this.cancel(); this.setPhase('free'); } this.eyesTo = 0.25; }
+    else { this.eyesTo = this.aware ? 0.8 : 0; if (this.aware && !(this.hold > 0)) this.goOn(); }
+  }
+  // Over the edge.
+  fall() { this.perish(this.kx + this.mx, this.kz + this.mz, 0.4, 'fall'); }
+  // Death that does not come straight from a blade: blood spent, fire, abyss.
+  perish(dx, dz, power, kind) {
+    if (!this.alive) return;
+    const l = Math.hypot(dx, dz) || 1;
+    this.alive = false; this.doom = 0;
+    this.body.die({ x: dx / l, y: 0.1, z: dz / l }, power, { x: this.x, y: 1.2, z: this.z });
+    this.over();
+    const r = this.lastHit && kind !== 'fall' ? { ...this.lastHit, kill: true, kind } : { dmg: 0, crit: false, truth: null, sever: -1, kill: true, stop: 0, bite: 0, kind };
+    this.ctx.bus.emit('kill', { target: this, attacker: this.lastBy, result: r });
+  }
+  // Once, when life has left, whoever took it.
+  over() {
+    if (this.buried) return;
+    this.buried = true;
+    const b = this.blow; if (b) { b.strike = null; this.blow = null; }
+    this.act = null; this.phase = 'down'; this.eyesTo = 0; this.eyes = 0; this.guard = false; this.crawling = false;
+    this.director.release(this);
+    this.director.voice(this, 'death');
+  }
+
+  // ------------------------------------------------------------ appearance
+  show(dt) {
+    const a = this.body.anim, still = !this.blow && !this.act && !(this.hold > 0);
+    if (this.flareT > 0) this.flareT -= dt;
+    const to = this.flareT > 0 ? 1.7 : this.eyesTo * (this.fright > 0 ? 0.35 : 1);
+    this.eyes = damp(this.eyes, to, this.flareT > 0 ? 40 : 7, dt);
+    if (still) {
+      const p = this.posing;
+      if (this.clipNow !== p) { this.clipNow = p; if (p === 'lie') a.pose('rise', { from: 0, rate: 0, loop: false }); else a.pose(p); }
+    } else this.clipNow = null;
+    // The legs go on walking under the loaded arm until the blow makes its own step.
+    const b = this.blow, v = Math.hypot(this.vx, this.vz), legs = still || (b && b.stage === 'wind' && !b.locked);
+    if (b) b.gone += a.drive || 0;
+    a.loco(legs ? v : 0, v > 0.05 ? Math.atan2(this.vx, this.vz) : this.yaw);
+    if (this.nerves > 0 && !b) this.twitch(dt);
+    if (this.guard !== this.stance) { this.stance = this.guard; this.brain.stance?.(a, this.guard); }
+    const h = this.ctx.hero;
+    if (this.lookAt === 1 && this.hasHead) this.body.look(h.x, 1.5, h.z);
+    else if (this.lookAt === -1) this.body.look(this.x + Math.sin(this.yaw) * 0.7, 0, this.z + Math.cos(this.yaw) * 0.7);
+    else this.body.look(null);
+  }
+  // They have forgotten how to stand still: the head, the back, one arm jump by themselves. `nerves`: how many times a second, asked by the brain.
+  twitch(dt) {
+    const r = this.body.react; if (!r?.kick || (this.ticT -= dt * this.nerves) > 0) return;
+    const n = ++this.tics * 11 + this.id * 3.7, any = (k) => { const v = Math.sin((n + k) * 91.73) * 43758.5; return (v - Math.floor(v)) * 2 - 1; };      // looks only: the dice of the fight are not touched
+    this.ticT = 0.4 + 1.2 * Math.abs(any(0));
+    r.kick(J.Head, 15 * any(1), 19 * any(2), 16 * any(3)); r.kick(J.Spine, 8 * any(4), 7 * any(5), 8 * any(6));
+    r.kick(any(7) > 0 ? J.LeftArm : J.RightArm, 17 * any(8), 8 * any(9), 17 * any(10));
+  }
+  dispose() { this.director?.release?.(this); this.body.dispose?.(); }
+}
+
+const WALKING = {}, PUSHED = { pushed: true }, NOMODS = {};
+// Weapons of the dead: only what COMBAT needs to know about them.
+const ARMS = {
+  epee_rouillee: { mesh: 'epee_rouillee', class: 'sword', weight: 1.05, dmg: 1, crit: 1, truth: null },
+  hachette: { mesh: 'hachette', class: 'axe', weight: 0.9, dmg: 1, crit: 1, truth: null },
+  lance: { mesh: 'lance', class: 'spear', weight: 1.1, dmg: 1, crit: 1, truth: null },
+  or: { mesh: 'or', class: 'sword', weight: 0.9, dmg: 1, crit: 1, truth: null },
+};
+export { ARMS as DEAD_ARMS };

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>world sandbox</title>
+<style>
+html,body{margin:0;background:#0b0c0f;color:#9aa;font:12px/1.4 ui-monospace,Menlo,monospace}
+#bar{position:fixed;z-index:3;left:0;top:0;padding:6px 8px;background:#0b0c0fcc;display:flex;flex-wrap:wrap;gap:4px}
+#bar button,#bar select{font:inherit;background:#1a1d22;color:#bcc;border:1px solid #333;padding:4px 7px}
+.still #bar{display:none}
+#grid{display:grid;gap:6px;padding:4px}
+#grid figure{margin:0;min-width:0}#grid canvas{display:block}#grid figcaption{padding:2px 2px 6px;font-size:11px;color:#cda;white-space:nowrap;overflow:hidden}
+#stage{position:fixed;inset:0;display:none;touch-action:none}
+</style></head>
+<body><div id="bar"></div><div id="grid"></div><canvas id="stage"></canvas>
+<script type="module" src="./world.js"></script></body></html>

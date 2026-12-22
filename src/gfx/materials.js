@@ -1,0 +1,188 @@
+import { ShaderMaterial, Color, Vector3, Vector4, DataTexture, RGBAFormat } from 'three';
+import { lightUniforms, LIGHT_GLSL } from './light.js';
+
+// Bodies, limbs, weapons, cloth: the same painting, the same night.
+
+const flat = (r, g, b, a = 255) => { const t = new DataTexture(new Uint8Array([r, g, b, a]), 1, 1, RGBAFormat); t.needsUpdate = true; return t; };
+const WHITE = flat(255, 255, 255), UP = flat(128, 128, 255), ROUGH = flat(255, 215, 0);
+
+const VERT = /* glsl */`
+#include <common>
+#include <skinning_pars_vertex>
+varying vec3 vPos, vNor, vRest; varying vec2 vUv1; varying float vCap, vGore;
+#ifdef SEGMENTS
+attribute float _seg; attribute float _cap;
+uniform float uSegOn[12]; uniform float uGore[12]; uniform vec4 uSegAt[12];     // middle and radius of each segment, at rest
+#endif
+#ifdef USE_COLOR
+varying vec3 vTone;
+#endif
+void main() {
+  vec3 transformed = position, objectNormal = normal;
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <skinning_vertex>
+  vec4 w = modelMatrix * vec4(transformed, 1.0);
+  vPos = w.xyz; vNor = mat3(modelMatrix) * objectNormal; vUv1 = uv; vRest = position; vCap = 0.0; vGore = 0.0;
+#ifdef USE_COLOR
+  vTone = color;
+#endif
+  gl_Position = projectionMatrix * viewMatrix * w;
+#ifdef SEGMENTS
+  int s = int(_seg + 0.5), c = int(_cap + 0.5);
+  vCap = _cap > 0.5 ? 1.0 : 0.0; vGore = 0.0;
+  for (int i = 0; i < 12; i++) if (uGore[i] > 0.0) vGore = max(vGore, uGore[i] * (1.0 - smoothstep(0.55, 1.9, distance(position, uSegAt[i].xyz) / uSegAt[i].w)));   // wounds ignore the seams
+  if (uSegOn[s] < 0.5 || (c > 0 && uSegOn[c - 1] > 0.5)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+#endif
+}`;
+
+const FRAG = /* glsl */`
+#define LIT_ACTOR
+${LIGHT_GLSL}
+varying vec3 vPos, vNor, vRest; varying vec2 vUv1; varying float vCap, vGore;
+#ifdef USE_COLOR
+varying vec3 vTone;
+#endif
+uniform sampler2D map, normalMap, ormMap, uNoise;
+#ifdef SEGMENTS
+#define LOD -0.6                                                          // painted faces must stay sharp at 70 pixels high
+#else
+#define LOD 0.0
+#endif
+uniform vec3 uTint; uniform float uSteel, uDim, uFlash, uVoid, uBurn, uDry, uShine, uRim, uBlood, uAlpha;
+vec3 tangentNormal(vec3 N, vec3 m) {
+  vec3 p1 = dFdx(vPos), p2 = dFdy(vPos); vec2 u1 = dFdx(vUv1), u2 = dFdy(vUv1);
+  vec3 a = cross(p2, N), b = cross(N, p1);
+  vec3 T = a * u1.x + b * u2.x, B = a * u1.y + b * u2.y;
+  float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
+  return normalize(T * k * m.x - B * k * m.y + N * m.z);
+}
+void main() {
+  vec3 N = normalize(gl_FrontFacing ? vNor : -vNor);
+#ifndef SEGMENTS
+  if (uShine < 0.01) N = normalize(dot(vNor, uView) < 0.0 ? -vNor : vNor);       // cloth: we always look at the side that faces us
+#endif
+  vec4 tex = texture(map, vUv1, LOD);
+  vec3 alb = tex.rgb * uTint, orm = texture(ormMap, vUv1).rgb;
+#ifdef USE_COLOR
+  alb *= vTone;
+#endif
+  vec3 n = tangentNormal(N, (texture(normalMap, vUv1, LOD * 0.6).xyz * 2.0 - 1.0) * vec3(2.0, 2.0, 1.0));       // seen from far away: relief is pushed
+  float ao = orm.r, rough = orm.g, metal = orm.b, thick = 0.0;
+  if (uSteel > 0.5) {                                                     // no metal map: steel is what is grey and light in the painting
+    float hi = max(tex.r, max(tex.g, tex.b)), sat = (hi - min(tex.r, min(tex.g, tex.b))) / max(hi, 0.001);
+    float k = max((1.0 - smoothstep(0.16, 0.38, sat)) * smoothstep(0.03, 0.14, hi), smoothstep(0.2, 0.4, hi) * step(tex.b, tex.g));                  // and gold is what is yellow and light
+    k *= min(uShine, 1.0); metal = k; rough = mix(rough, 0.34, k);
+  }
+  vec2 q = vec2(vRest.x + vRest.z * 0.8, vRest.y);
+  vec4 ns = texture(uNoise, q * vec2(1.35, 0.42)), nf = texture(uNoise, q * vec2(2.9, 2.6) + 0.37);
+  float gore = max(vGore, uBlood);
+
+  if (vCap > 0.5) {                                                       // the inside: skin, fat, muscle, bone, marrow
+    vec2 c = vUv1 - 0.5; float r = length(c) * 2.0, a = atan(c.y, c.x);
+    r += (texture(uNoise, vec2(a * 0.32, 0.7)).b - 0.5) * 0.16;
+    float fib = texture(uNoise, vec2(a * 1.9, r * 0.35)).a;
+    vec3 meat = mix(vec3(0.17, 0.012, 0.01), vec3(0.34, 0.035, 0.025), fib), fat = vec3(0.46, 0.27, 0.12), bone = vec3(0.62, 0.52, 0.38), skin = vec3(0.16, 0.05, 0.04);
+    meat = mix(meat, vec3(0.022, 0.018, 0.017) * (0.6 + fib), uDry); fat = mix(fat, vec3(0.05, 0.042, 0.036), uDry); bone = mix(bone, vec3(0.30, 0.27, 0.23), uDry); skin = mix(skin, vec3(0.03), uDry);
+    alb = mix(vec3(0.10, 0.006, 0.006) * (1.0 - uDry * 0.8), bone, smoothstep(0.13, 0.19, r));
+    alb = mix(alb, meat, smoothstep(0.30, 0.36, r));
+    alb = mix(alb, fat, smoothstep(0.80, 0.86, r) * (1.0 - uDry * 0.5));
+    alb = mix(alb, skin, smoothstep(0.91, 0.96, r));
+    n = normalize(N + vec3(fib - 0.5, 0.0, nf.r - 0.5) * 0.7);
+    rough = mix(0.22, 0.8, uDry); metal = 0.0; ao = mix(1.0, 0.75, smoothstep(0.2, 0.5, r));
+  } else if (gore > 0.004) {                                              // blood that has run down the cloth
+    float run = ns.g * 0.62 + nf.b * 0.38;
+    float k = smoothstep(1.02 - gore * 0.95, 1.10 - gore * 0.80, run + 0.1);
+    vec3 red = mix(vec3(0.078, 0.004, 0.004), vec3(0.014, 0.011, 0.010), uDry);
+    alb = mix(alb, mix(red, red * alb * 5.0, 0.35), k * 0.93);
+    rough = mix(rough, 0.28, k * (1.0 - uDry * 0.6)); metal *= 1.0 - k * 0.8;
+  }
+  float ember = 0.0;
+  if (uBurn > 0.001) {                                                    // fire eats the cloth from its edges
+    float f = nf.g * 0.55 + nf.r * 0.25 + texture(uNoise, q * vec2(7.0, 6.1)).b * 0.2 + (1.0 - uBurn * 1.4);
+    ember = smoothstep(0.62, 0.57, f) * smoothstep(0.47, 0.56, f) + smoothstep(0.5, 0.3, f) * smoothstep(0.62, 0.8, nf.b) * 0.35;
+    alb = mix(alb, vec3(0.006), smoothstep(0.66, 0.54, f));
+  }
+  if (uAlpha < 0.995 && uAlpha < bayer8(gl_FragCoord.xy) + 0.01) discard;
+
+  gBias = 0.55; gWrap = 0.0; gWisp = 1.4; gOwn = 0.5; gKey = 1.0;
+  float low = 1.0;
+#ifdef SEGMENTS
+  // painted like the rest: black hearts, pale tips, dark creases, feet in the dark. Bodies stay darker than the ground they stand on.
+  low = mix(0.5, 1.0, smoothstep(0.1, 1.2, vPos.y));
+  float pale = dot(alb, vec3(0.3, 0.59, 0.11));
+  if (vCap < 0.5) alb = max(mix(vec3(pale), alb, 1.3), 0.0) / (1.0 + 2.8 * pale);      // linen and bone never outshine the ground, blades do
+  alb *= mix(0.62, 1.32, smoothstep(0.006, 0.2, pale)) * mix(0.58, 1.0, ao) * (0.45 - 0.13 * metal) * low;
+#else
+  float wool = step(uShine, 0.01);                                        // dyed cloth keeps its colour, whatever the light
+  if (wool > 0.5) {
+    float l = dot(alb, vec3(0.3, 0.59, 0.11));
+    alb = alb * vec3(0.8, 1.0, 1.05) * 1.9 / (1.0 + l * 14.0) * mix(0.3, 1.0, smoothstep(0.45, 0.97, dot(N, uView)));
+    n = normalize(uView + (n - uView) * 1.9);                             // folds are pushed, as a painter would
+    gOwn = 0.85; gKey = 0.75; gWisp = 0.35;
+  }
+#endif
+  float nv = clamp(dot(n, uView), 0.0, 1.0), turn = 1.0 - clamp(dot(N, uView), 0.0, 1.0);
+  float bend = length(fwidth(N)), round_ = smoothstep(0.02, 0.16, bend) * (1.0 - smoothstep(0.7, 1.3, bend)), rim = smoothstep(0.4, 0.8, turn) * round_;      // flat cloth and tangled hair have no edge of light
+  vec3 c = shade(alb * uDim * mix(1.0, 0.3, smoothstep(0.35, 0.8, turn) * round_), n, vPos, clamp(rough, 0.12, 1.0), metal, ao, thick);
+  // silhouettes come off the ground by a line of ink, and off the dark by a cold line from the sky, a green one on the side of the wisp, a warm one near a fire
+  vec3 lw = uWispPos - vPos; float d2 = dot(lw, lw), fall = min(wispFall(d2), 2.6);
+  vec3 left = normalize(uMoonDir - uView * dot(uMoonDir, uView));
+  vec3 cold = mix(uMoon, dot(uMoon, vec3(0.4, 0.4, 0.2)) * vec3(0.8, 1.0, 1.3), 0.6);
+#ifndef SEGMENTS
+  rim *= 1.0 - 0.6 * wool;
+#endif
+  c += uRim * rim * (cold * clamp(dot(N, left) * 1.5 - 0.15, 0.0, 1.0) * (1.0 - uDark) + uWispCol * fall * 0.35 * clamp(dot(N, lw * inversesqrt(d2 + 1e-4)) * 1.3 - 0.1, 0.0, 1.0) + gEdge * 0.3) * (0.32 + alb * 2.0);
+  // steel holds whatever light there is
+  if (metal > 0.05) {
+    float e = dot(reflect(-uView, n), vec3(-0.53, 0.84, 0.1));
+#ifdef SEGMENTS
+    e = (0.12 + 1.1 * smoothstep(0.35, 0.97, e)) * low;                     // armour is dark, and shines by its edges
+#else
+    e = 0.3 + 0.7 * smoothstep(-0.2, 0.9, e);
+#endif
+    c += uShine * metal * (alb * 1.6 + 0.05) * e * ((uSky * 2.4 + uMoon * 1.2) * (1.0 - uDark) + mix(uWispCol, vec3(0.8, 1.0, 0.8), 0.4) * fall * 0.5) * ao;
+  }
+  c += ember * vec3(2.6, 0.62, 0.09) * (0.7 + 0.3 * sin(uTime * 23.0 + vRest.y * 40.0));
+  c += uFlash * (pow(1.0 - nv, 1.6) * vec3(1.5, 1.6, 1.45) + alb * 0.5);
+  vec3 o = finish(c, vPos, gl_FragCoord.xy);
+  if (uVoid > 0.0) {                                                      // taken away: no light, then no edge, then nothing
+    float hole = smoothstep(0.32, 1.0, uVoid) * 1.12;
+    if (hole > 0.0 && pow(nv, 0.7) * 0.72 + nf.g * 0.28 < hole) discard;
+    o *= 1.0 - smoothstep(0.0, 0.3, uVoid);
+  }
+  gl_FragColor = vec4(o, 1.0);
+}`;
+
+const NOWHERE = Array.from({ length: 12 }, () => new Vector4(0, 1, 0, 9));
+// Middle and radius of every segment of a body at rest, measured once per geometry.
+export function segmentsAt(geometry) {
+  const known = geometry.userData.segmentsAt; if (known) return known;
+  const p = geometry.attributes.position, s = geometry.attributes._seg, out = Array.from({ length: 12 }, () => new Vector4(0, 0, 0, 0)), n = new Float32Array(12);
+  if (!p || !s) return NOWHERE;
+  for (let i = 0; i < p.count; i++) { const k = Math.round(s.getX(i)), o = out[k]; o.x += p.getX(i); o.y += p.getY(i); o.z += p.getZ(i); n[k]++; }
+  for (let k = 0; k < 12; k++) if (n[k]) { out[k].x /= n[k]; out[k].y /= n[k]; out[k].z /= n[k]; }
+  for (let i = 0; i < p.count; i++) { const k = Math.round(s.getX(i)), o = out[k]; o.w += Math.hypot(p.getX(i) - o.x, p.getY(i) - o.y, p.getZ(i) - o.z); }
+  for (let k = 0; k < 12; k++) out[k].w = Math.max(0.05, n[k] ? (out[k].w / n[k]) * 1.35 : 0.05);
+  return (geometry.userData.segmentsAt = out);
+}
+const NOISE = { value: null };
+export const setNoise = (t) => { NOISE.value = t; };
+
+function make(o, segments) {
+  const uniforms = {
+    ...lightUniforms, uNoise: NOISE,
+    map: { value: o.map || WHITE }, normalMap: { value: o.normalMap || UP }, ormMap: { value: o.ormMap || ROUGH },
+    uTint: { value: new Vector3(1, 1, 1) }, uDim: { value: o.dim ?? (segments ? 0.8 : 1) }, uFlash: { value: 0 }, uVoid: { value: 0 }, uBurn: { value: 0 }, uAlpha: { value: 1 },
+    uSteel: { value: !segments && o.map && !o.ormMap ? 1 : 0 }, uDry: { value: o.flesh === 'black' ? 1 : 0 }, uShine: { value: o.shine ?? 1 }, uRim: { value: o.rim ?? 1 }, uBlood: { value: 0 },
+  };
+  if (segments) { uniforms.uSegOn = { value: new Float32Array(12).fill(1) }; uniforms.uGore = { value: new Float32Array(12) }; uniforms.uSegAt = { value: NOWHERE }; }
+  if (o.tint) { const t = o.tint; if (t.isColor) uniforms.uTint.value.set(t.r, t.g, t.b); else if (typeof t === 'number' || typeof t === 'string') { const c = new Color(t); uniforms.uTint.value.set(c.r, c.g, c.b); } else uniforms.uTint.value.fromArray(t.isVector3 ? t.toArray() : t); }
+  const m = new ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, defines: segments ? { SEGMENTS: '' } : {}, side: o.side ?? (segments ? 0 : 2), vertexColors: !!o.vertexColors });
+  m.name = segments ? 'body' : 'rigid';
+  return m;
+}
+// Skinned bodies cut in segments.
+export const charMaterial = (o) => make(o, true);
+// Weapons, capes, loose things. Same uniforms without the segments; uBlood is the blood on it (0..1).
+export const rigidMaterial = (o) => make(o, false);

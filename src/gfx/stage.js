@@ -1,0 +1,272 @@
+import { WebGLRenderer, WebGLRenderTarget, Scene, Vector3, Vector4, LinearFilter, NoColorSpace, RGBAFormat, UnsignedByteType } from 'three';
+import { lightUniforms, MAX_FIRES } from './light.js';
+import { Cam, SIN, COS } from './camera.js';
+import { PolarMap, CastMap } from './shadows.js';
+import { Kit } from './kit.js';
+import { Ground, Decals as FlatPaint, Abyss } from './ground.js';
+import { Masonry } from './masonry.js';
+import { Sprites, HIDE_GLSL } from './sprites.js';
+import { charMaterial, rigidMaterial, setNoise } from './materials.js';
+import { makeZoneMap } from './zonemap.js';
+import { makeFireMap } from './firemap.js';
+import { BIOMES } from '../data/biomes.js';
+import { PROPS } from '../data/props.js';
+import { clamp, damp, smoothstep } from '../core/mathx.js';
+import { Fx, Blood, Post, Eye, Wisp, BLOOD_GLSL, EYE_GLSL, flicker } from './fx/index.js';
+
+const ROWS = 24, REACH = 11;
+const NIGHT = { foret: 1.62, ruines: 1.2, cour: 2.0 };   // how much of the sky of data/biomes.js comes down
+const HUE = { foret: [1.0, 1.05, 0.88], ruines: [0.95, 1, 1.2], cour: [1, 1, 1] };   // over the abyss the night is bluer, under the trees it is not
+const GLOW = { foret: 1.22, ruines: 0.95, cour: 1 };      // leaves drink more of the wisp than stone gives back
+const v = new Vector3();
+
+export class Stage {
+  constructor(canvas, { width = 540, adaptive = true, debug = false } = {}) {
+    this.canvas = canvas;
+    const r = this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+    r.setPixelRatio(1); r.autoClear = false; r.info.autoReset = false; r.debug.checkShaderErrors = debug;
+    r.setClearColor(0x000000, 1);
+    this.scene = new Scene(); this.scene.matrixWorldAutoUpdate = false;
+    this.cam = new Cam(); this.camera = this.cam.camera;
+    this.quality = width; this.adaptive = adaptive; this.lowest = 400; this.highest = 720; this.pace = { sum: 0, n: 0, bad: 0, good: 0, ceiling: 720 };
+    this.css = { w: canvas.clientWidth || 432, h: canvas.clientHeight || 936, dpr: 1 };
+    this.target = new WebGLRenderTarget(4, 4, { format: RGBAFormat, type: UnsignedByteType, colorSpace: NoColorSpace, depthBuffer: true, stencilBuffer: false, generateMipmaps: false, minFilter: LinearFilter, magFilter: LinearFilter });
+    this.lights = { wisp: null, fires: [], dark: 0, fog: 1, exposure: 1 };
+    this.slots = new Array(MAX_FIRES).fill(null);
+    this.hideUniforms = { uHide: { value: new Vector4() }, uShow: { value: [new Vector4(), new Vector4()] }, uHideZ: { value: new Vector3() } };
+    this.hide = true; this.opening = 1.25;          // painted things open in front of the hero (metres), wider when he is not alone
+    this.shown = null; this.seen = [{ who: null, k: 0 }, { who: null, k: 0 }];      // shown: up to two {x, z} who are about to strike, given by the game
+    this.polar = new PolarMap(1024, 1); this.polarFire = new PolarMap(512, ROWS); this.cast = new CastMap();
+    lightUniforms.uPolar.value = this.polar.texture; lightUniforms.uPolarFire.value = this.polarFire.texture;
+    this.occluders = []; this.near = [];
+    this.zone = null; this.kit = null; this.map = null; this.time = 0; this.frame = 0;
+    this.mood = null; this.glow = 1;
+    // Effects. Their chunks are compiled into the ground, the walls and the sprites.
+    this.decals = new Blood(this); this.eye = new Eye(this); this.wisp = new Wisp(this);
+    this.lights.wisp = this.wisp.light || { pos: new Vector3(0, 1.35, 0), radius: 6.5, intensity: 1, color: new Vector3(0.36, 1, 0.42) };
+    this.chunks = { blood: BLOOD_GLSL, eye: EYE_GLSL, hide: HIDE_GLSL, shared: Object.assign({}, this.decals.uniforms, this.eye.uniforms) };
+    this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
+    this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.paint.mesh, this.sprites.live.mesh);
+    this.post = new Post(this); this.fx = new Fx(this);
+    canvas.addEventListener('webglcontextrestored', () => { this.restored = true; });
+    this.resize(this.css.w, this.css.h, 1);
+  }
+
+  async load(base = 'assets/', onProgress) {
+    const kit = new Kit(this.renderer, base);
+    kit.onProgress = onProgress;
+    await kit.load();
+    kit.onProgress = null; kit.fill();
+    this.kit = kit;
+    setNoise(kit.noise); this.abyss.uniforms.uNoise.value = kit.noise;
+    // Pictures that come after their place has been drawn.
+    kit.onArrival = () => { if (this.zone) { kit.layersOf(this.zone.biome, this.ground.uniforms); this.masonry.dress(kit); } };
+    if (this.zone) this.build(this.zone);
+    return this;
+  }
+  // Brings the pictures of a biome, or (given a zone) only those that this place shows. Resolves at once when they are here.
+  prepare(what) { return Promise.resolve(this.kit && (typeof what === 'string' ? this.kit.biome(what) : this.kit.need(what))); }
+
+  // ---- a new place
+  build(zone) {
+    this.zone = zone;
+    if (!this.kit) return;
+    const kit = this.kit;
+    kit.need(zone);
+    clearTimeout(this.rest); this.rest = setTimeout(() => kit.biome(zone.biome), 4000);      // the rest of the biome, while one walks
+    if (this.map) this.map.dispose();
+    this.map = makeZoneMap(zone, (id) => kit.props[id]);
+    this.ground.build(zone, this.map, kit);
+    this.masonry.build(zone, kit);
+    this.sprites.build(zone, this.map, kit);
+    this.paint.build(zone, this.map, kit);
+    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss);
+    this.occluders = this.findOccluders(zone);
+    this.buildFires(zone);
+    this.mood = this.moodOf(zone.biome);
+    this.cam.cut(); this.fresh = true;
+    if (this.decals.build) this.decals.build(zone);
+    if (this.eye.build) this.eye.build(zone);
+    if (this.fx.build) this.fx.build(zone);
+  }
+  // What stops light: walls, and the foot of every painted thing that has one.
+  findOccluders(zone) {
+    const out = [], props = zone.props || [];
+    for (const s of zone.solids || []) {
+      if (s.type === 'seg') { out.push(s); continue; }
+      const p = s.prop !== undefined ? props[s.prop] : props.find((q) => Math.abs(q.x - s.x) < 0.3 && Math.abs(q.z - s.z) < 0.3), d = p && (PROPS[p.id] || PROPS[p.id.replace(/_\d+$/, '')]);
+      const r = s.cast !== undefined ? s.cast : d ? d.cast * (p.s || 1) : s.r;
+      if (r > 0) out.push({ type: 'circle', x: s.x, z: s.z, r, h: s.h || (d ? d.h : 2), src: s });
+    }
+    return out;
+  }
+  buildFires(zone) {
+    const list = this.lights.fires; list.length = 0;
+    this.slots.fill(null);
+    (zone.lights || []).slice(0, ROWS).forEach((l, i) => {
+      const c = l.color || [1, 0.5, 0.2];
+      const f = { kind: l.kind, index: i, pos: new Vector3(l.x, l.y ?? 0.6, l.z), radius: l.radius || 5, intensity: l.intensity ?? 1, color: new Vector3(c[0], c[1], c[2]), light: Math.max(l.y ?? 0.6, 0.5) + 0.35, on: 0, lit: 1, slot: -1, row: i, now: 1 };
+      this.polarFire.build(i, f.pos.x, f.light, f.pos.z, this.occluders, f.radius);
+      list.push(f);
+    });
+    this.polarFire.texture.needsUpdate = true;
+    const U = lightUniforms; if (this.fireMap) this.fireMap.dispose();
+    this.fireMap = U.uFireMap.value = makeFireMap(this.map.rect, list, this.polarFire); U.uFireRect.value.fromArray(this.map.rect);
+  }
+  moodOf(id) {
+    const b = BIOMES[id] || BIOMES.foret;
+    const k = NIGHT[id] || 1, hue = HUE[id] || HUE.cour, by = (c) => c.map((v, i) => v * k * hue[i]);
+    return { sky: by(b.sky), under: by(b.under), moon: by(b.moon), fog: b.fog, mist: b.mist, glow: GLOW[id] || 1 };
+  }
+
+  // ---- materials and casters
+  charMaterial(o = {}) { return charMaterial(o); }
+  rigidMaterial(o = {}) { return rigidMaterial(o); }
+  addCaster(obj) { this.cast.add(obj); }
+  removeCaster(obj) { this.cast.remove(obj); }
+  sprite(id, x, z, o) { return this.sprites.sprite(id, x, z, o); }
+
+  // ---- size
+  resize(cssW, cssH, dpr = 1) {
+    this.css = { w: Math.max(1, cssW), h: Math.max(1, cssH), dpr };
+    const aspect = this.css.w / this.css.h, span = Math.max(this.cam.height, this.cam.width / aspect), ppm = this.quality / this.cam.width;
+    let h = span * ppm, w = h * aspect;
+    const k = Math.min(1, Math.sqrt(1000000 / (w * h)));
+    w = Math.max(2, Math.round((w * k) / 2) * 2); h = Math.max(2, Math.round((h * k) / 2) * 2);
+    this.w = w; this.h = h;
+    this.target.setSize(w, h);
+    const up = clamp((this.css.w * dpr) / w, 1, 2);
+    this.renderer.setSize(Math.round(w * up), Math.round(h * up), false);
+    if (this.fx && this.fx.resize) this.fx.resize(w, h);
+    this.canvas.style.width = this.css.w + 'px'; this.canvas.style.height = this.css.h + 'px';
+  }
+  // Follows the phone: a little less paint per metre when it cannot keep up. One step at a time, never back and forth.
+  watch(real) {
+    const p = this.pace;
+    if (!this.adaptive || real <= 0 || real > 0.25) return;
+    p.sum += real; p.n++;
+    if (p.n < 45) return;
+    const mean = p.sum / p.n; p.sum = 0; p.n = 0;
+    if (mean > 0.0195) { p.bad++; p.good = 0; } else if (mean < 0.0172) { p.good++; p.bad = 0; } else { p.bad = 0; p.good = 0; }
+    if (p.bad >= 2 && this.quality > this.lowest) { p.ceiling = this.quality - 20; this.quality = Math.max(this.lowest, Math.round(this.quality * 0.89 / 10) * 10); p.bad = 0; this.resize(this.css.w, this.css.h, this.css.dpr); }
+    else if (p.good >= 30 && this.quality + 40 <= Math.min(p.ceiling, this.highest)) { this.quality += 40; p.good = 0; this.resize(this.css.w, this.css.h, this.css.dpr); }
+  }
+
+  // ---- one picture
+  render(dt = 1 / 60, time = this.time + dt, realDt = dt) {
+    const r = this.renderer, L = this.lights, U = lightUniforms;
+    if (this.restored) { this.restored = false; this.away = this.restore().finally(() => { this.away = null; }); }
+    if (this.away) return;                          // the paintings are on their way back
+    r.info.reset();
+    this.time = time; this.frame++;
+    this.watch(realDt);
+    this.cam.update(realDt, this.w, this.h);
+    U.uTime.value = time; U.uDark.value = L.dark; U.uExposure.value = L.exposure;
+    U.uFocus.value.copy(this.cam.target);
+    this.wisp.update(dt, time, realDt);
+    if (this.eye.update) this.eye.update(dt, time, realDt);
+    const w = L.wisp;
+    U.uWispPos.value.copy(w.pos); U.uWispRad.value = Math.max(w.radius, 0.05); 
+    const c = w.color, r0 = c.isColor ? c.r : c.x, g0 = c.isColor ? c.g : c.y, b0 = c.isColor ? c.b : c.z;
+    U.uWispCol.value.set(r0 * 0.95, g0 * 1.02, b0 * 1.3);                      // emerald rather than lime
+    this.fades(realDt);
+    U.uWispInt.value = w.intensity * this.glow;
+    this.fires(realDt, time);
+    this.sprites.update(realDt, time);
+    this.hideHero(realDt);
+
+    // shadows of the wisp
+    this.polar.build(0, w.pos.x, Math.max(w.pos.y, 0.4), w.pos.z, this.occluders, Math.min(REACH, w.radius + 1));
+    this.polar.texture.needsUpdate = true;
+    this.scene.updateMatrixWorld();
+    this.abyss.update(this.camera);
+    this.cast.render(r, w.pos, this.bodyFire(), w.radius);
+
+    this.fx.update(dt, time, realDt);
+    if (this.decals.render) this.decals.render(dt); else if (this.decals.update) this.decals.update(dt, time);
+    this.scene.updateMatrixWorld();
+
+    r.setRenderTarget(this.target);
+    r.clear(true, true, false);
+    r.render(this.scene, this.camera);
+    r.setRenderTarget(null);
+    this.post.render(r, this.target.texture, dt, time, realDt);
+    this.count = { calls: r.info.render.calls, tris: r.info.render.triangles };
+  }
+  fades(dt) {
+    const m = this.mood; if (!m) return;
+    const U = lightUniforms, k = this.fresh ? 1 : 1 - Math.exp(-dt * 1.6);
+    const f = this.night = 0.4 + 0.6 * smoothstep(2.4, 6, this.lights.wisp.radius);     // the night closes in as the wisp dies
+    const go = (u, c, f) => { const a = u.value; a.x += (c[0] * f - a.x) * k; a.y += (c[1] * f - a.y) * k; a.z += (c[2] * f - a.z) * k; };
+    go(U.uSky, m.sky, f); go(U.uUnder, m.under, f); go(U.uMoon, m.moon, f); go(U.uFog, m.fog, this.lights.fog * f);
+    U.uMist.value += (m.mist - U.uMist.value) * k; this.glow += (m.glow - this.glow) * k;
+    this.fresh = false;
+  }
+  // The fires that matter, faded in and out so that none ever pops.
+  fires(dt, time) {
+    const list = this.lights.fires, U = lightUniforms, f0 = this.cam.at, s = this.slots;
+    for (const f of list) {
+      f.far = Math.max(0, Math.hypot(f.pos.x - f0.x, (f.pos.z - f0.z) * 0.6) - f.radius * 0.4 - (f.slot >= 0 ? 0.8 : 0));
+      f.want = false;
+    }
+    for (let n = 0; n < s.length; n++) {
+      let best = null;
+      for (const f of list) if (!f.want && f.lit > 0 && (!best || f.far < best.far)) best = f;
+      if (best && best.far < 14) best.want = true;
+    }
+    for (const f of list) {
+      f.on = this.frame < 3 ? (f.want ? 1 : 0) : damp(f.on, f.want ? 1 : 0, 7, dt);
+      if (!f.want && f.on < 0.02 && f.slot >= 0) { s[f.slot] = null; f.slot = -1; }
+      if (f.want && f.slot < 0) { const i = s.indexOf(null); if (i >= 0) { s[i] = f; f.slot = i; f.on = this.frame < 3 ? 1 : 0; } }
+      f.now = (typeof flicker === 'function' ? flicker(f.index, time) : 1) * f.intensity * f.lit * f.on;
+    }
+    for (let i = 0; i < s.length; i++) {
+      const f = s[i], p = U.uFirePos.value[i], c = U.uFireCol.value[i];
+      if (!f) { p.w = 0; c.set(0, 0, 0); continue; }
+      const j = f.index * 1.7;
+      p.set(f.pos.x + Math.sin(time * 7.1 + j) * 0.03, f.pos.y + 0.35 + Math.sin(time * 9.3 + j) * 0.03, f.pos.z + Math.cos(time * 6.3 + j) * 0.03, f.radius);
+      c.copy(f.color).multiplyScalar(f.now); c.y *= 0.88; c.z *= 0.75;                // the ground turns to rust, not to gold
+      U.uFireRow.value[i] = f.row; U.uFireChan.value[i].copy(f.channel);
+    }
+  }
+  // The fire closest to the hero gives a second shadow to the bodies around it.
+  bodyFire() {
+    let best = null, d = 1e9;
+    for (const f of this.slots) if (f && f.lit > 0) { const e = Math.hypot(f.pos.x - this.cam.target.x, f.pos.z - this.cam.target.z); if (e < d) { d = e; best = f; } }
+    if (!best || d > 9) return null;
+    const o = this.fireShadow || (this.fireShadow = new Vector3()); o.copy(best.pos); o.slot = best.slot;
+    return o;
+  }
+  hideHero(dt) {
+    const h = this.hideUniforms, t = this.hero || this.cam.target;         // hero: {x, y, z}, kept up to date by the game
+    const z = h.uHideZ.value;
+    this.opening = damp(this.opening, this.cast.crowd > 1 ? 2 : 1.25, 2.5, dt);
+    this.open(h.uHide.value, t.x, t.y, t.z, this.hide ? this.opening : 0); z.x = t.z;
+    const list = this.shown, seen = this.seen;
+    for (let i = 0; list && i < list.length; i++) if (seen[0].who !== list[i] && seen[1].who !== list[i]) { const s = !seen[0].who ? seen[0] : !seen[1].who ? seen[1] : null; if (s) { s.who = list[i]; s.k = 0; } }
+    for (let i = 0; i < 2; i++) {
+      const s = seen[i], here = !!s.who && !!list && list.includes(s.who);
+      s.k = damp(s.k, here ? 1 : 0, here ? 9 : 4, dt);
+      if (!here && s.k < 0.03) s.who = null;
+      if (s.who) { this.open(h.uShow.value[i], s.who.x, 0, s.who.z, this.hide ? s.k : 0); if (i) z.z = s.who.z; else z.y = s.who.z; } else h.uShow.value[i].z = 0;
+    }
+  }
+  open(u, x, y, z, r) {
+    v.set(x, y + 0.9, z).project(this.camera);
+    const ppm = 1 / this.cam.px;
+    u.set((v.x * 0.5 + 0.5) * this.w, (v.y * 0.5 + 0.5) * this.h, r * ppm, r * 1.12 * ppm);
+  }
+  toScreen(p) { v.copy(p).project(this.camera); return { x: (v.x * 0.5 + 0.5) * this.css.w, y: (0.5 - v.y * 0.5) * this.css.h }; }
+  // Point of the ground under a css pixel.
+  toGround(x, y) {
+    const t = Math.tan((this.camera.fov * Math.PI) / 360), nx = (x / this.css.w) * 2 - 1, ny = 1 - (y / this.css.h) * 2, c = this.camera.position;
+    const dx = nx * t * this.camera.aspect, dy = -SIN + ny * t * COS, dz = -COS - ny * t * SIN, k = -c.y / dy;
+    return { x: c.x + dx * k, z: c.z + dz * k };
+  }
+  async restore() {
+    if (this.kit) await this.kit.restore();
+    this.polar.texture.needsUpdate = true; this.polarFire.texture.needsUpdate = true;
+    if (this.decals.restore) this.decals.restore();
+  }
+  dispose() { clearTimeout(this.rest); this.cast.dispose(); this.target.dispose(); this.renderer.dispose(); }
+}
