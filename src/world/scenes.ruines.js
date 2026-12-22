@@ -95,7 +95,7 @@ export const SCENES = {
   maison: { at: [0.32, -0.28, 1.7], kinds: ['silence', 'embuscade', 'solitude', 'meute'], run(d, C, splat) {
     const { r } = d, s = C.side, x = C.x + s * C.r * 0.32, z = C.z - C.r * 0.28, w = 2.5, h = 1.9, L = (a, b, c, e, o) => clipped(d, line(x + s * a, z + b, x + s * c, z + e), { t: 0.5, min: 0.7, ...o });
     L(-w, -h, w, -h - 0.15, { h: 2.6, ruin: 0.55, tall: true }); L(w, -h, w + 0.1, h, { h: 1.5, ruin: 0.6 }); L(w, h, 0.9, h + 0.1, { h: 0.7, ruin: 0.4 }); L(-w, -h, -w, -h * 0.35, { h: 1.7, ruin: 0.5 });
-    const p = d.put('cradle', x + s * 1.2, z - 0.75, { s: 1.05, gap: 0.2, hide: 40 }); d.landmark = p || { x, z }; if (p) { d.put('doll', p.x - s * 0.7, p.z + 0.45, { gap: 0.2 }); const c = candle(d, p.x + s * 0.7, p.z + 0.35); if (c) d.light('candles', c.x, c.z, { radius: 3.8, intensity: 0.9 }); }
+    const bed = r.chance(0.45), p = d.put(bed ? 'bed' : 'cradle', x + s * (bed ? 0.95 : 1.2), z - (bed ? 0.95 : 0.75), { s: 1.05, gap: 0.2, hide: 40, flip: bed ? s < 0 : undefined }); d.landmark = p || { x, z }; // the bed keeps its head against the wall if (p) { d.put('doll', p.x - s * 0.7, p.z + 0.45, { gap: 0.2 }); const c = candle(d, p.x + s * 0.7, p.z + 0.35); if (c) d.light('candles', c.x, c.z, { radius: 3.8, intensity: 0.9 }); }
     d.put('chair', x - s * 0.5, z - 0.85, { gap: 0.3 }); d.put('bowls', x + s * 0.2, z + 0.4, { gap: 0.2 }); d.put('bucket', x + s * 2, z + 0.9, { gap: 0.3 }); d.put('clothesline', x - s * 1.2, z + h + 1.6, { gap: 0.4, hide: 30 }) || d.put('clothesline', x + s * 1.4, z + h + 1.4, { gap: 0.4, hide: 30 }); splat.dab(x + s * 0.6, z, 2.2, 2, 0.75, d.noise, 1.2);
   } },
   // Cages in a row, hung low enough for the children to see.

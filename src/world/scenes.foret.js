@@ -86,19 +86,13 @@ export const SCENES = {
     d.put('bucket', x - s * 1.4, z + 0.35, { gap: 0.3 }); d.put('chair', x + s * 1.7, z + 0.55, { gap: 0.3 }); d.put('shoes', x + s * 0.2, z + 0.85, { gap: 0.2 }); d.put('bench', x - s * 1.6, z - 1.1, { gap: 0.4, flip: s < 0 }); d.put('ruin_corner', C.x + s * C.r * 0.95, C.z + C.r * 0.05, { gap: 0.4, hide: 30 }); rail(d, 'fence', x + s * 0.4, z - 2.7, 3, s);
     splat.dab(x, z + 0.3, 1.5, 1, 0.65, d.noise, 1.8, s * 0.5); lamp(d, x - s * 2.6, z - 0.4);
   } },
-  // A cradle in the grass. Candles all round it, chairs that watch it.
-  berceau: { kinds: ['silence', 'solitude'], run(d, C, splat) {
-    const { r } = d, { x, z } = d.aside(C.x + C.side * C.r * 0.18, C.z - C.r * 0.15, 0.42), p = d.put('cradle', x, z, { s: 1.12, gap: 0.2, hide: 60, force: true }); d.landmark = p; d.reserve(x, z + 1, 0.4);
-    ring(d, 'candles', 7, x, z + 0.05, 1.25, 1.05, r.range(0, 1), { gap: 0.1, s: 0.85, hide: 40 }); d.light('candles', x, z + 0.5, { radius: 5, intensity: 1.05 }); d.lit = true; d.put('doll', x - C.side * 0.6, z + 1.75, { gap: 0.1 });
-    for (const a of [0.5, 1.5, 2.6, 5.6]) d.put(r.chance(0.65) ? 'chair' : 'bench', x + Math.cos(a) * 2.6, z - Math.abs(Math.sin(a)) * 2.1, { gap: 0.4 }); d.put('corpse_seated', x + C.side * 2.3, z - 0.3, { gap: 0.2, exact: true, flip: C.side > 0 }); splat.dab(x, z, 1.4, 1, 0.7, d.noise);
-  } },
   // Low water across the path, stones to cross it, somebody who did not cross.
   gue: { kinds: ['embuscade', 'meute', 'solitude'], run(d, C, splat) {
     const { r } = d, a = r.range(0.16, 0.34) * r.sign(), W = d.W / 2 + 1, z0 = C.z + r.range(-0.3, 0.6), at = (x) => z0 + Math.tan(a) * (x - C.x) + d.noise(x, 3, 4, 7) * 0.8; d.landmark = { x: C.x + C.side * 1.5, z: at(C.x + C.side * 1.5) };
     for (let x = -W; x <= W; x += 0.85) splat.dab(x, at(x), r.range(1.0, 1.35), 3, 1, d.noise, 1.2, a); for (let x = -W + 0.5; x < W; x += r.range(1.1, 1.7)) d.decal('puddle', x, at(x) + r.range(-0.2, 0.2), r.range(1.7, 2.5), { rot: a });
     for (let x = -W; x <= W; x += r.range(0.8, 1.5)) d.put(r.pick(['grass_b', 'grass_a', 'boulders_b', 'fern_green', 'grass_b', 'roots']), x, at(x) + r.sign() * r.range(1.2, 1.6), { gap: 0.6, s: r.range(0.8, 1.1) });
     const q = d.lanes[0].reduce((b, p) => (Math.abs(p[1] - at(p[0])) < Math.abs(b[1] - at(b[0])) ? p : b)); for (const k of [-1, 0, 1]) d.put('slab', q[0] + r.range(-0.35, 0.35), q[1] + k * 0.8, { gap: 0.5, s: 0.72 });
-    const c = C.x + C.side * C.r * 0.42; d.put('corpse_lying', c, at(c) + 0.2, { gap: 0.2 }); d.put('shoes', c - C.side * 1.4, at(c) + 1.4, { gap: 0.3 }); d.put('log', c + C.side * 1.8, at(c + C.side * 1.8) - 0.4, { gap: 0.3, s: 1.15 }); lamp(d, c + C.side * 0.6, at(c) - 1.7);
+    const c = C.x + C.side * C.r * 0.42; d.put('corpse_lying', c, at(c) + 0.2, { gap: 0.2 }); d.put('shoes', c - C.side * 1.4, at(c) + 1.4, { gap: 0.3 }); if (!(r.chance(0.55) && d.put('boat', c + C.side * 2.4, at(c + C.side * 2.4) - 0.1, { gap: 0.3, hide: 40, flip: C.side < 0 }))) d.put('log', c + C.side * 1.8, at(c + C.side * 1.8) - 0.4, { gap: 0.3, s: 1.15 }); lamp(d, c + C.side * 0.6, at(c) - 1.7);
   } },
   // Mushrooms in a circle. They danced. Nobody has moved the shoes.
   ronde: { kinds: ['silence', 'solitude'], run(d, C, splat) {
@@ -107,35 +101,11 @@ export const SCENES = {
     d.put('corpse_lying', x + 0.2, z - 0.1, { gap: 0.1 }); d.put('bones', x - 0.9, z + 0.6, { gap: 0.1 }); splat.dab(x, z, 1.5, 1, 0.55, d.noise); for (const a of [0.6, 2.5, 4.2, 5.4]) d.put('shoes', x + Math.cos(a) * 2.75, z + Math.sin(a) * 2.35, { gap: 0.3, s: 0.92 });
     d.put('stele_eye', x + C.side * 0.5, z - 2.9, { gap: 0.3, hide: 40, s: 1.15 }); wax(d, x - C.side * 0.35, z - 2.5, 1, true);
   } },
-  // A mirror under a cloth, against a tree. A chair in front of it.
-  miroir: { kinds: ['silence', 'page', 'solitude'], run(d, C, splat) {
-    const s = C.side, p = d.first('mirror', [[C.x + s * C.r * 0.28, C.z - C.r * 0.42], [C.x + s * C.r * 0.5, C.z - C.r * 0.3], [C.x + s * C.r * 0.7, C.z], [C.x - s * C.r * 0.6, C.z - C.r * 0.3]], { s: 1.15, gap: 0.3, hide: 60 }); if (!p) return; d.landmark = p;
-    d.put('tree_oak_b', p.x + s * 0.9, p.z - 1.7, { s: 1.08, gap: 0.2, hide: 60, flip: s < 0 }); d.put('chair', p.x - s * 0.1, p.z + 1.3, { gap: 0.2 }); wax(d, p.x - 0.95, p.z + 0.35); wax(d, p.x + 0.9, p.z + 0.5, 0.9); d.light('candles', p.x, p.z + 0.7, { radius: 4.6, intensity: 0.95 }); d.lit = true;
-    d.put('shoes', p.x + s * 1.3, p.z + 1.2, { gap: 0.2 }); d.put('bush_red', p.x + s * 1.9, p.z + 0.1, { gap: 0.4 }); splat.dab(p.x, p.z + 0.6, 1.4, 1, 0.7, d.noise, 1.3); if (d.node.kind === 'page') page(d, C, splat);
-  } },
   // A dead tree hung with shoes, by the hundred. The lowest ones are the smallest.
   souliers: { kinds: ['silence', 'solitude', 'embuscade', 'meute'], run(d, C, splat) {
     const s = C.side, p = d.first('tree_shoes', [[C.x + s * C.r * 0.34, C.z - C.r * 0.3], [C.x + s * C.r * 0.55, C.z - C.r * 0.3], [C.x + s * C.r * 0.8, C.z - C.r * 0.25]], { s: 1.12, gap: 0.3, hide: 60, flip: s < 0 }); if (!p) return; d.landmark = p; d.dead = 1;
     splat.dab(p.x, p.z + 0.4, 2.1, 1, 0.85, d.noise, 1.2); d.decal('roots_flat', p.x, p.z + 0.3, 4.4); for (const [x, z] of [[-1.2, 0.9], [0.5, 1.35], [1.6, 0.6]]) d.put('shoes', p.x + s * x, p.z + z, { gap: 0.2, s: 0.92 }); d.put('bundle', p.x - s * 2, p.z + 0.4, { gap: 0.3 });
     wax(d, p.x - s * 0.4, p.z + 0.95, 1, true); d.put('bush_red', p.x + s * 2.4, p.z - 0.2, { gap: 0.4 });
-  } },
-  // A bed in the wood, made this morning.
-  lit: { kinds: ['silence', 'solitude'], run(d, C, splat) {
-    const s = C.side, p = d.first('bed', [[C.x + s * C.r * 0.26, C.z - C.r * 0.2], [C.x + s * C.r * 0.5, C.z - C.r * 0.2], [C.x + s * C.r * 0.7, C.z - C.r * 0.05]], { s: 1.05, gap: 0.3, hide: 60 }); if (!p) return; d.landmark = p;
-    splat.dab(p.x, p.z + 0.2, 1.9, 1, 0.8, d.noise, 1.25); d.decal('leaves_brown', p.x, p.z + 0.6, 2.8); wax(d, p.x - s * 1.45, p.z + 0.1, 1, true); const c = d.put('chair', p.x + s * 1.6, p.z + 0.2, { gap: 0.2 }); if (c) d.put('clothes_folded', c.x + s * 0.7, c.z + 0.35, { gap: 0.1 });
-    d.put('shoes', p.x - s * 0.5, p.z + 1.25, { gap: 0.1, s: 0.9 }); d.put('doll', p.x + s * 0.9, p.z + 1.3, { gap: 0.1 }); lamp(d, p.x + s * 1.9, p.z - 1.2); d.put('bush_red', p.x - s * 2.3, p.z - 0.7, { gap: 0.4 });
-  } },
-  // A door that stands alone. It is night on the other side.
-  porte: { kinds: ['silence', 'embuscade', 'solitude'], run(d, C, splat) {
-    const s = C.side, p = d.first('door_alone', [[C.x + s * C.r * 0.24, C.z - C.r * 0.36], [C.x + s * C.r * 0.46, C.z - C.r * 0.36], [C.x + s * C.r * 0.68, C.z - C.r * 0.2]], { s: 1.15, gap: 0.3, hide: 60 }); if (!p) return; d.landmark = p;
-    for (let k = 0; k < 6; k++) splat.dab(p.x, p.z + 0.2 + k * 0.6, 0.62, 1, 0.85, d.noise); d.decal('scratches', p.x, p.z + 1.1, 1.8); wax(d, p.x - 0.95, p.z + 0.35); wax(d, p.x + 0.95, p.z + 0.4, 0.9); d.light('candles', p.x, p.z + 0.8, { radius: 4.6, intensity: 0.95 }); d.lit = true;
-    d.put('shoes', p.x + s * 0.7, p.z + 1.35, { gap: 0.1 }); d.put('bones', p.x - s * 1.4, p.z + 1.3, { gap: 0.3 }); for (const k of [-1, 1]) d.put('bush_dark', p.x + k * 1.9, p.z - 0.2, { gap: 0.4 }); d.put('stele_eye', p.x - s * 2.7, p.z - 0.9, { gap: 0.4, hide: 20 });
-  } },
-  // A boat, a day's walk from any water.
-  barque: { kinds: ['solitude', 'meute', 'embuscade', 'silence'], run(d, C, splat) {
-    const s = C.side, p = d.first('boat', [[C.x + s * C.r * 0.42, C.z - C.r * 0.24], [C.x + s * C.r * 0.6, C.z - C.r * 0.12], [C.x + s * C.r * 0.78, C.z + C.r * 0.05]], { s: 1, gap: 0.3, hide: 60, flip: s < 0 }); if (!p) return; d.landmark = p;
-    splat.dab(p.x, p.z + 0.2, 2, 1, 0.8, d.noise, 1.5); for (const k of [1.9, 3.6]) d.decal('drag_marks', p.x - s * k, p.z + 0.35, 3.2, { rot: d.r.range(-0.15, 0.15) }); d.put('corpse_lying', p.x - s * 2.2, p.z + 0.9, { gap: 0.4 }); d.put('bundle', p.x + s * 0.9, p.z + 1.35, { gap: 0.3 }); d.put('bucket', p.x - s * 0.6, p.z + 1.3, { gap: 0.3 });
-    d.put('thorn_dead', p.x + s * 2, p.z - 0.5, { gap: 0.4 }); lamp(d, p.x - s * 1.7, p.z - 0.9); d.put('skulls', p.x + s * 2, p.z + 0.8, { gap: 0.4 });
   } },
   // A fire in the open. Who sat there: camps.js. Behind them a broken fence, what is left of a house, or washing that never dried.
   feu: { kinds: ['feu'], run(d, C, splat) {

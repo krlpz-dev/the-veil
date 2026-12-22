@@ -20,27 +20,21 @@ const CAMPS = {
   veillee: [BOWLS, ['corpse_seated_2', 0.35, -1.78], ['corpse_seated', 1.55, -0.95], ['corpse_seated', 1.6, 0.5], ['corpse_seated', -0.85, -1.5], ['candles', 1.15, -1.6], ['bowls', 0.9, -0.75], ['bowls', 0.95, 0.35], ['bundle', 2.4, -0.2]],
   // He could see the fire. The bowls are just too far.
   cage: [['cage', 1.75, -1.1, { s: 1.12 }], ['bowls', 0.95, -0.6], ['chair', 0.2, -1.8], ['shoes', 2.35, -0.3], ['skulls', 2.6, -1.35], ['bucket', -0.75, -1.2], ['bench', 1.6, 0.85]],
-  // She was getting ready.
-  toilette: [BOWLS, ['mirror', 1.38, -1.4, { s: 1.08 }], ['chair', 0.3, -1.7], ['clothes_folded', 1.15, -0.5], ['bucket', 2.3, -0.6], ['candles', 2.12, -1.45], ['candles', 0.8, -2.1], ['shoes', 1.75, 0.35], ['bundle', -0.85, -1.2]],
   // They were leaving. Only the cradle was not loaded yet.
   fuite: [BOWLS, ['cart', 1.45, -2.35], ['cradle', 1.5, -0.45], ['chair', 0.1, -1.6], ['doll', 0.85, 0.85], ['bundle', -0.95, -1.2], ['bundle', 2.6, -0.85], ['clothes_folded', 2.2, 0.15]],
   // The one who digs is resting. One hole is still open.
   fossoyeur: [BOWLS, ['grave_open', 1.85, -0.85], ['corpse_seated', 0.15, -1.9], ['grave_a', 1.35, -2.4], ['grave_b', 2.45, -2.35], ['grave_a', 3.35, -1.55], ['shoes', 0.85, -1.15], ['bundle', -0.95, -1.2]],
   // Seats for three.
   bucherons: [BOWLS, ['stump', 1.75, -0.45], ['stump', 0.5, -1.9], ['stump', -1.1, -1.65], ['corpse_seated', 1.7, -1.55], ['log', 2.75, -2.2], ['log', 3.15, -1.2], ['bucket', 1.2, 0.85]],
-  // They had carried the bed out, close to the warmth.
-  chevet: [BOWLS, ['bed', 1.55, -1.2], ['chair', 0.15, -1.75], ['candles', 2.65, -1.7], ['candles', 0.95, -2.1, { s: 0.9 }], ['bowls', 1.0, 0.65], ['bucket', 2.3, 0.15], ['shoes', 1.0, -0.35], ['clothes_folded', -0.55, -1.3]],
   // In a broken tower, the last column has become a seat.
   colonne: [BOWLS, ['column_fallen', 1.7, -0.7], ['barrel', -1.7, -1.3], ['crates', -2.4, -0.9], ['corpse_seated', 0.35, -1.9], ['bench', -0.8, -1.9], ['bundle', 1.3, 0.9]],
   // At the feet of somebody made of stone.
   statue: [BOWLS, ['statue_headless', 1.2, -1.9, { s: 1.2 }], ['candles', 0.45, -1.3, { s: 0.9 }], ['candles', 1.95, -1.25, { s: 0.9 }], ['bench', -1.35, -1.35], ['corpse_seated', 1.75, -0.1], ['bundle', 1.2, 0.95]],
-  // Three cradles, close to the warmth. Whoever watched over them got up too fast.
-  berceaux: [BOWLS, ['cradle', 0.05, -1.7], ['cradle', 1.35, -1.1], ['cradle', 1.6, 0.35], ['chair', 0.85, -2.25], ['doll', 0.8, 0.95, { s: 1.3 }], ['clothes_folded', 2.15, -0.5], ['bucket', -0.95, -1.15]],
 };
 const AT = {
-  foret: ['halte', 'fuite', 'fossoyeur', 'bucherons', 'veillee', 'manteaux', 'berceaux'],
-  ruines: ['repas', 'colonne', 'statue', 'veillee', 'toilette', 'chevet', 'cage', 'manteaux'],
-  cour: ['garde', 'repas', 'veillee', 'cage', 'toilette', 'manteaux'],
+  foret: ['halte', 'fuite', 'fossoyeur', 'bucherons', 'veillee', 'manteaux'],
+  ruines: ['repas', 'colonne', 'statue', 'veillee', 'cage', 'manteaux'],
+  cour: ['garde', 'repas', 'veillee', 'cage', 'manteaux'],
 };
 export const campNames = (biome) => AT[biome] || [];
 
