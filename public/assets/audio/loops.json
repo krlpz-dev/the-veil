@@ -1,0 +1,62 @@
+{
+ "wisp_hum": {
+  "file": "wisp_hum.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 6.19604,
+  "gain": 0.55
+ },
+ "fire": {
+  "file": "fire.mp3",
+  "loopStart": 0.18453,
+  "loopEnd": 8.18453,
+  "gain": 0.8
+ },
+ "heartbeat": {
+  "file": "heartbeat.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 2.59604,
+  "gain": 1.0
+ },
+ "void_pulse": {
+  "file": "void_pulse.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 6.19604,
+  "gain": 0.9
+ },
+ "amb_forest": {
+  "file": "amb_forest.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 24.19604,
+  "gain": 0.8
+ },
+ "amb_ruins": {
+  "file": "amb_ruins.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 24.19604,
+  "gain": 0.8
+ },
+ "amb_crypt": {
+  "file": "amb_crypt.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 24.19604,
+  "gain": 0.9
+ },
+ "music_explore": {
+  "file": "music_explore.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 66.19604,
+  "gain": 0.7
+ },
+ "music_combat": {
+  "file": "music_combat.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 48.19604,
+  "gain": 0.75
+ },
+ "music_boss": {
+  "file": "music_boss.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 60.19604,
+  "gain": 0.75
+ }
+}
