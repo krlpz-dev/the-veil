@@ -8,24 +8,27 @@ import { twin } from './flesh.js';
 
 // The capes of those who still have one. PHYS makes the wool move; here it is cut, dyed and hung on a body.
 const CUT = {
-  hero: { cloth: { cols: 7, rows: 10, width: 0.92, length: 1.04, seed: 7 }, dye: [24, 28, 62], worn: [58, 60, 74] },
+  hero: { cloth: { cols: 7, rows: 12, width: 1.06, length: 1.36, torn: 0.1, seed: 7 }, dye: [146, 157, 156], worn: [84, 78, 68], streaks: 0.24 },      // cut from the same cloth as the hood, down to the ankles; the hem has seen the mud
   noble: { cloth: { cols: 7, rows: 10, width: 1.12, length: 1.3, torn: 0.2, seed: 3 }, dye: [42, 15, 16], worn: [96, 62, 40] },
 };
 const dyed = new Map();
 
 // Thick weave, darker folds, a hem eaten by mud and thorns.
-function wool(id, { dye, worn }) {
+function wool(id, { dye, worn, streaks = 1 }) {
   if (dyed.has(id)) return dyed.get(id);
   const N = 128, d = new Uint8Array(N * N * 4), rng = makeRng(id.length * 97 + 5), row = new Float32Array(N), col = new Float32Array(N); let a = 0, b = 0;
   for (let i = 0; i < N; i++) { a = a * 0.8 + (rng.next() - 0.5) * 0.5; b = b * 0.86 + (rng.next() - 0.5) * 0.6; row[i] = a; col[i] = b; }
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const i = (y * N + x) * 4, v = y / N, weave = ((x + y) % 4 < 2 ? 1.08 : 0.94) * (y % 2 ? 1.03 : 0.97), hem = Math.max(0, 1 - v / 0.24) ** 1.5, edge = Math.max(0, 1 - Math.min(x, N - 1 - x) / 5) * 0.5; // v = 0: the hem
-    const k = weave * (0.95 + 0.5 * row[y] + 0.7 * col[x] + (rng.next() - 0.5) * 0.24), w = Math.min(1, (hem * 0.75 + edge) * (0.55 + 0.9 * rng.next()));
+    const k = weave * (0.95 + (0.5 * row[y] + 0.7 * col[x]) * streaks + (rng.next() - 0.5) * 0.24), w = Math.min(1, (hem * 0.75 + edge) * (0.55 + 0.9 * rng.next()));
     for (let c = 0; c < 3; c++) d[i + c] = Math.max(0, Math.min(255, (dye[c] * (1 - w) + worn[c] * w) * k)); d[i + 3] = 255;
   }
   const t = new DataTexture(d, N, N, RGBAFormat); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
   dyed.set(id, t); return t;
 }
+
+// The relief and the grain of the model belong to what it was painted for: wool has none of its own, the folds are in the net.
+const plain = {}, flat = (k, ...c) => (plain[k] ||= Object.assign(new DataTexture(new Uint8Array([...c, 255]), 1, 1, RGBAFormat), { needsUpdate: true }));
 
 // A hand kept behind the back lifts the wool instead of going through it. Two more volumes, which only exist while an arm is behind.
 const ARMS = [[J.LeftForeArm, J.LeftHand, SEG.foreL, 'L'], [J.RightForeArm, J.RightHand, SEG.foreR, 'R']], T = new Float32Array(3);
@@ -63,6 +66,8 @@ export function hangCape(body, model) {
   const cape = new Cape({ joints: body.asset.names, ...cut.cloth }), m = twin(model), t = wool(body.asset.id, cut);
   if (m.uniforms?.map) m.uniforms.map = { value: t }; else m.map = t;
   if (m.uniforms?.uShine) m.uniforms.uShine = { value: 0 };
+  if (m.uniforms?.normalMap) m.uniforms.normalMap = { value: flat('normal', 128, 128, 255) };
+  if (m.uniforms?.ormMap) m.uniforms.ormMap = { value: flat('orm', 255, 235, 0) };
   under(cape, body); carried(cape); cape.lazy = true; const mesh = new Mesh(cape.geometry, m); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.name = 'cape';
   return { cape, mesh };
 }

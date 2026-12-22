@@ -4,7 +4,7 @@ import os
 from anims_rig import *
 
 ARGS = argparse.Namespace(src='', chars='', verbose=False)
-RAW = {'run': 'a016_runfast', 'guardwalk': 'a021_walk_fight', 'scratch': 'a036_scratch', 'slash': 'a097_left_slash', 'monster': 'a112_monster',
+RAW = {'run': 'a016_runfast', 'confident': 'a106_confident', 'injured': 'a111_injured', 'guardwalk': 'a021_walk_fight', 'scratch': 'a036_scratch', 'slash': 'a097_left_slash', 'monster': 'a112_monster',
        'drunk': 'a123_unsteady', 'roll': 'a158_roll', 'kneel': 'a237_axe_chop', 'lungecut': 'a240_thrust', 'spincut': 'a242_charged_slash',
        'standup': 'a344_standup', 'scream': 'a386_scream'}
 _CACHE = {}

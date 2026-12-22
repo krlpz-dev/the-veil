@@ -76,15 +76,16 @@ function guard(d, kind, { dx = 0, dy = 0, dz = 0, to = null } = {}) {
   return d.key();
 }
 function hero(set, asset) {
-  const d = new Dummy(asset), idle = set.map.get('idle'), rest = d.from(idle, 0).key();
+  const d = new Dummy(asset), rest = d.from(set.get(set.has('stance') ? 'stance' : 'idle'), 0).key();
   for (const kind in ACROSS) {
+    const mine = d.from(set.get(set.has(`idle_${kind}`) ? `idle_${kind}` : 'idle'), 0).key();                                    // the way he holds this one
     const stand = (drop, x, y, z, o) => guard(d.like(rest).hips(0, drop, -0.02).back(x, y, z), kind, o);
     const up = stand(-0.07, -3, -6, 0, { dy: 0.05, dz: 0.05 }), hold = stand(-0.14, 7, -8, 0), late = stand(-0.15, 9, -8, 1, { dy: -0.02, dz: -0.02 });
     d.like(rest).hips(0, -0.07, 0.01).back(17, -2, 3); d.turn('neck', 10, 0, 0).turn('Head', 8, 0, 0); if (kind === 'spear' || kind === 'axe') guard(d, kind, { dx: -0.06, dy: -0.36, dz: 0.02, to: [0.62, 0.05, 0.6] }); else { d.hold('R', [-0.40, 0.84, 0.16], [-0.12, -0.62, 0.7], [-0.55, -0.1, -0.85]); } const tired = d.key();
-    set.add(`parry_${kind}`, { ...film([[0, up], [0.02, up], [0.12, hold], [0.27, late], [0.52, tired], [0.95, rest]], 1), marks: { end: 0.27 } }, FPS);
+    set.add(`parry_${kind}`, { ...film([[0, up], [0.02, up], [0.12, hold], [0.27, late], [0.52, tired], [0.95, mine]], 1), marks: { end: 0.27 } }, FPS);
     // it holds: the shock goes into the elbows, then the arms throw it away
     const shock = stand(-0.17, -9, -10, 0, { dy: 0.0, dz: -0.1 }), out = guard(d.like(rest).hips(0, -0.09, 0.07).back(15, 14, 0), kind, { dx: 0.02, dy: 0.1, dz: 0.17, to: [0.72, 0.62, 0.46] }), high = d.like(rest).hips(0, -0.05, 0).back(-4, -14, 0) && (kind === 'spear' || kind === 'axe' ? guard(d, kind, { dx: -0.12, dy: 0.02, dz: -0.06, to: [0.55, 0.6, 0.62] }) : d.hold('R', [-0.46, 1.32, 0.04], [-0.35, 0.92, -0.2], [-0.8, -0.5, -0.3]).key());
-    set.add(`answer_${kind}`, { ...film([[0, shock], [0.035, shock], [0.095, out, 'hit'], [0.24, high], [0.62, rest]], 0.68), marks: { end: 0.24 } }, FPS);
+    set.add(`answer_${kind}`, { ...film([[0, shock], [0.035, shock], [0.095, out, 'hit'], [0.24, high], [0.62, mine]], 0.68), marks: { end: 0.24 } }, FPS);
   }
 }
 

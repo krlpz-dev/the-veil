@@ -114,16 +114,20 @@ void main() {
   if (vCap < 0.5) alb = max(mix(vec3(pale), alb, 1.3), 0.0) / (1.0 + 2.8 * pale);      // linen and bone never outshine the ground, blades do
   alb *= mix(0.62, 1.32, smoothstep(0.006, 0.2, pale)) * mix(0.58, 1.0, ao) * (0.45 - 0.13 * metal) * low;
 #else
-  float wool = step(uShine, 0.01);                                        // dyed cloth keeps its colour, whatever the light
+  float wool = step(uShine, 0.01), undyed = 0.0;                          // dyed cloth keeps its colour, whatever the light
   if (wool > 0.5) {
     float l = dot(alb, vec3(0.3, 0.59, 0.11));
-    alb = alb * vec3(0.8, 1.0, 1.05) * 1.9 / (1.0 + l * 14.0) * mix(0.3, 1.0, smoothstep(0.45, 0.97, dot(N, uView)));
-    n = normalize(uView + (n - uView) * 1.9);                             // folds are pushed, as a painter would
-    gOwn = 0.85; gKey = 0.75; gGaze = 0.35;
+    undyed = smoothstep(0.06, 0.24, l);                                    // pale wool turns into the dark, it does not go black
+    alb = alb * mix(vec3(0.8, 1.0, 1.05) * 1.9, vec3(1.52, 1.5, 1.66), undyed) / (1.0 + l * 14.0) * mix(mix(0.3, 0.72, undyed), 1.0, smoothstep(0.45 - 0.25 * undyed, 0.97 - 0.2 * undyed, dot(N, uView)));
+    n = normalize(uView + (n - uView) * (1.9 + 0.2 * undyed));                             // folds are pushed, as a painter would
+    gOwn = 0.85; gKey = mix(0.75, 0.55, undyed); gGaze = mix(0.35, 1.25, undyed); gWrap = 0.45 * undyed;
   }
 #endif
   float nv = clamp(dot(n, uView), 0.0, 1.0), turn = 1.0 - clamp(dot(N, uView), 0.0, 1.0);
   float bend = length(fwidth(N)), round_ = smoothstep(0.02, 0.16, bend) * (1.0 - smoothstep(0.7, 1.3, bend)), rim = smoothstep(0.4, 0.8, turn) * round_;      // flat cloth and tangled hair have no edge of light
+#ifndef SEGMENTS
+  round_ *= 1.0 - 0.7 * undyed;
+#endif
   vec3 c = shade(alb * uDim * mix(1.0, 0.3, smoothstep(0.35, 0.8, turn) * round_), n, vPos, clamp(rough, 0.12, 1.0), metal, ao, thick);
   // silhouettes come off the ground by a line of ink, and off the dark by a cold line from the sky, a green one on the side of the gaze, a warm one near a fire
   vec3 lw = uGazePos - vPos; float d2 = dot(lw, lw), fall = min(gazeFall(d2), 2.6);

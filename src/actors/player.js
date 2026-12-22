@@ -6,7 +6,7 @@ import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.j
 // Everything he does costs breath. With none left, nothing leaves.
 // He walks, he never runs: whatever wants him is faster. Wounded, he drags himself.
 // Once somebody is close he does not turn his back again: he comes at them, goes round them or backs away with his eyes on them.
-export const PACE = { walk: 2.0, hurt: 1.15, low: 0.25, sound: 0.62, side: 0.86, back: 0.7 };   // m/s whole and nearly out of light, the light at which each begins, and what is left of it sideways and backwards
+export const PACE = { walk: 1.65, hurt: 1.0, low: 0.25, sound: 0.62, side: 0.86, back: 0.7 };   // m/s whole and nearly out of light, the light at which each begins, and what is left of it sideways and backwards
 const TURN = 9, WATCH = 11, AIM = 17;
 const GUARD = { near: 4.6, far: 6, keep: 0.8 };                        // metres: his eyes go to somebody this close, leave them this far; another one must be closer by this much
 const REACH = { sword: 3.4, dagger: 3.2, spear: 4.4, axe: 3.4 };     // how far a blow looks for somebody to aim at
@@ -38,6 +38,7 @@ export class Player {
     this.side = 0; this.sideT = 0; this.lx = this.ly = 0; this.dodgeT = 0; this.restT = 0; this.parryT = 0; this.open = 0;
     this.breath = 1; this.winded = false; this.breathT = 0; this.gaspT = 0;
     this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.foe = null; this.locked = 0; this.auto = null; this.still = 0;
+    this.lame = false; this.kit = '';
     this.vx = this.vz = this.kx = this.kz = 0; this.wounds.total = 0; this.wounds.seg = {}; this.token++;
     this.act.move = null;
   }
@@ -145,6 +146,7 @@ export class Player {
     this.watch();
     this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= DODGE.safe1);
     if (this.loading) this.hold();
+    this.bearing();
     this.face(dt);
     this.walk(dt);
     b.x = this.x; b.z = this.z; b.yaw = this.yaw;
@@ -365,6 +367,11 @@ export class Player {
       const v = d - (e === was ? GUARD.keep : 0) - (e.phase === 'wind' || e.phase === 'hit' ? 1.2 : 0); if (v < bs) { bs = v; best = e; }
     }
     this.foe = best;
+  }
+  // How he carries himself: a leg drags once he has lost enough of himself, and does not hesitate between the two gaits.
+  bearing() {
+    const lame = this.hurt > (this.lame ? 0.4 : 0.6), a = this.body.anim; if (lame === this.lame && a.kit === this.kit) return;
+    this.lame = lame; this.kit = a.kit; a.carry?.(true, lame);
   }
   // What his legs still give.
   get pace() { return lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))); }

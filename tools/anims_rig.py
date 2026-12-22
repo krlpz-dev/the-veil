@@ -721,11 +721,11 @@ def spans(w):
     return [w] if np.isscalar(w[0]) else list(w)
 
 
-def gait(clip, v, windows, fade=3, heel=(-6, 0, 46), knee=None, clear=0.02, drag=None, wide=0.0, ahead=0.0, fold=None):
+def gait(clip, v, windows, fade=3, heel=(-6, 0, 46), knee=None, clear=0.02, drag=None, wide=0.0, ahead=0.0, fold=None, at=None):
     """locomotion loop played in place: during its windows (first, last frame, may wrap; one or several) each foot stays on the
     ground and moves back at v m/s; between them the source's own path is kept. heel: pitch at contact, in the middle, at
     lift-off (degrees). wide: metres added between the feet, ahead: in front of the body. drag: highest the foot is lifted,
-    fold: how far (degrees) the foot tips when it leaves the ground."""
+    fold: how far (degrees) the foot tips when it leaves the ground. at: {side: (x, z)}, where the middle of each support is, whatever the source did."""
     F = clip.F
     f = np.arange(F)
     todo = []
@@ -740,6 +740,8 @@ def gait(clip, v, windows, fade=3, heel=(-6, 0, 46), knee=None, clear=0.02, drag
             i = f[on]
             zm = np.mean(ball[i, 2] + v / FPS * (k[on] - n / 2))
             xm, ym = ball[i, 0].mean(), np.angle(np.exp(1j * yaw[i]).mean())
+            if at:
+                xm, zm = at[side]
             s = np.clip(k / n, 0, 1)
             T = np.stack([np.full(F, xm), np.zeros(F), zm - v / FPS * (k - n / 2)], 1)
             ptch = np.interp(s, [0, 0.18, 0.55, 1], [heel[0], heel[1], heel[1] + 4, heel[2]]) * D2R
@@ -786,6 +788,51 @@ def gait(clip, v, windows, fade=3, heel=(-6, 0, 46), knee=None, clear=0.02, drag
         nb = in_reach(clip, side, nb, yw, pt, ~plant)
         solve_foot(clip, side, nb, yw, pt, knee=None if knee is None else knee[side])
     return clip
+
+
+def tread(clip, v, support, at, contact=-16, off=50, flat=(0.2, 0.52), toes=8.0, clear=0.022, high=0.992, stretch=0.985, first='Left', tip=62):
+    """the legs of a walk, made from its geometry: each foot lands heel first, stays where it is while the body goes over it, rolls on its ball and swings to the next place.
+    v: m/s; support: share of the cycle on the ground; at: {side: (x, z)} middle of the way of the ball during its support; contact, off, tip: pitch when it lands, when it leaves, just after;
+    flat: part of the support with the sole down; toes: degrees outwards; high: tallest the hip joints may be (share of what they are at rest).
+    The hips ride as high as the leg that carries them allows: they pass over it like a pendulum. Returns the windows (frames)."""
+    from scipy.interpolate import CubicHermiteSpline, PchipInterpolator
+    F, sk = clip.F, clip.sk
+    T = F / FPS
+    P = clip.fk()[0]
+    legs, wins, low = [], {}, np.full(F, 9.0)
+    for side in ('Left', 'Right'):
+        g, k = foot_geo(sk, side), 1 if side == 'Left' else -1
+        ph = (np.arange(F) / F - (0 if side == first else 0.5)) % 1.0
+        x, z = at[side]
+        d = v * T * support
+        s, u = np.clip(ph / support, 0, 1), np.clip((ph - support) / (1 - support), 0, 1)
+        on = ph <= support + 1e-9
+        sw = T * (1 - support)
+        zs = CubicHermiteSpline([0, 0.55, 1], [z - d / 2, z + d * 0.20, z + d / 2], [-v * sw * 0.55, 2.0 * d, -v * sw * 0.45])(u)
+        ys = PchipInterpolator([0, 0.16, 0.45, 0.62, 0.84, 1], [0, 0.034, clear + 0.012, clear, 0.026, 0])(u)
+        ps = PchipInterpolator([0, 0.13, 0.42, 0.68, 0.88, 1], [off, tip, 34, 4, contact - 3, contact])(u)
+        ball = np.stack([np.full(F, x) - k * np.where(on, 0, 0.012 * np.sin(np.pi * u)), np.where(on, 0, ys), np.where(on, z + d / 2 - d * s, zs)], 1)
+        pitch = np.where(on, PchipInterpolator([0, flat[0], flat[1], 0.78, 1], [contact, 0, 1.5, 17, off])(s), ps) * D2R
+        yaw = np.full(F, k * toes * D2R)
+        R = qaxis(Y, yaw - g['yaw'])
+        Q = qexp(qrot(R, g['n']) * pitch[:, None])
+        a = np.where(pitch[:, None] >= 0, ball + qrot(qmul(Q, R), g['A'] - g['B']), ball + qrot(R, g['H'] - g['B']) + qrot(qmul(Q, R), g['A'] - g['H']))
+        hip = P[:, J[side + 'UpLeg']]
+        far = ((a - hip)[:, [0, 2]] ** 2).sum(1)
+        h = a[:, 1] + np.sqrt(np.maximum(((sk.thigh[side] + sk.shin[side]) * stretch) ** 2 - far, 0.05)) - hip[:, 1]      # how much the hips may go up from where they are
+        low = np.minimum(low, np.where(on, h, 9.0))
+        legs.append((side, ball, yaw, pitch))
+        n = int(np.floor(F * support + 1e-6))
+        a0 = 0 if side == first else F // 2
+        wins[side] = (a0, (a0 + n - 1) % F)
+    rest = sk.rp[J['LeftUpLeg']][1] * high - (P[:, J['LeftUpLeg'], 1] + P[:, J['RightUpLeg'], 1]) / 2
+    up = np.minimum(low, rest)
+    for _ in range(6):                                                           # smooth, and never above what the legs allow by more than a hair
+        up = np.minimum(lowpass(up, 1.1, loop=True), low + 0.002)
+    clip.h[:, 1] += lowpass(up, 0.8, loop=True)
+    for side, ball, yaw, pitch in legs:
+        solve_foot(clip, side, ball, yaw, pitch, auto=False, reach=0.995)
+    return wins
 
 
 def bounce(c, low, drop, rise, lag=0.0):

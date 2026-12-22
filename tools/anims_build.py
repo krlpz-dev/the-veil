@@ -15,12 +15,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anims_src
 from anims_rig import *
 from anims_hero import HERO
+from anims_carry import CARRY
 from anims_dead import FRAIS, FRAIS_F
 from anims_old import ANCIEN
 from anims_giant import ABOMINATION
 from anims_noble import NOBLE
 
-CLIPS = {'hero': HERO, 'frais': FRAIS, 'frais_f': FRAIS_F, 'ancien': ANCIEN, 'abomination': ABOMINATION, 'noble': NOBLE}
+CLIPS = {'hero': {**HERO, **CARRY}, 'frais': FRAIS, 'frais_f': FRAIS_F, 'ancien': ANCIEN, 'abomination': ABOMINATION, 'noble': NOBLE}
 
 
 def write(path, data, mode):

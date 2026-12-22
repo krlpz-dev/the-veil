@@ -100,7 +100,7 @@ export class Cape extends Cloth {
     const names = Array.isArray(joints) ? joints : joints.names, at = (s) => names.indexOf(s);
     this.cols = cols; this.rows = rows; this.length = length; this.width = width; this.pleats = pleats; this.floorAt = floorAt;
     this.jChest = at('Spine');
-    this.at = Object.fromEntries(names.map((n, i) => [n, i])); this.legs = [['LeftUpLeg', 'LeftLeg', 0.07, 0.158], ['LeftLeg', 'LeftFoot', 0.035, 0.1], ['RightUpLeg', 'RightLeg', 0.07, 0.158], ['RightLeg', 'RightFoot', 0.035, 0.1]].map(([a, b, z, r]) => [at(a), at(b), z, r]);
+    this.at = Object.fromEntries(names.map((n, i) => [n, i])); this.legs = [['LeftUpLeg', 'LeftLeg', 0.07, 0.158], ['LeftLeg', 'LeftFoot', 0.035, 0.1], ['RightUpLeg', 'RightLeg', 0.07, 0.158], ['RightLeg', 'RightFoot', 0.035, 0.1], ['LeftFoot', 'LeftToeBase', 0.02, 0.085], ['RightFoot', 'RightToeBase', 0.02, 0.085]].map(([a, b, z, r]) => [at(a), at(b), z, r]);
     this.grip = 0.25; this.share = 0.5; this.size = 0; this.bx = 0; this.by = 0; this.bz = -1; this.air = 2.4; this.skin = 0.5; this.rub = 4.5;
     // where the top row sits on the shoulders, in the space of the upper spine: an arc round the back of the neck
     const W = shoulders / 2, pin = (this.pin = F(cols * 3)), top = F(cols); this.a0 = F(cols * 3); this.a1 = F(cols * 3);

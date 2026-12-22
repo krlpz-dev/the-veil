@@ -56,6 +56,8 @@ export class Animator {
     if (this.still && speed > 0.08 && !(this.still.clip.speed > 0)) this.pose(null, STILL);
   }
 
+  // How he holds himself between two blows: both hands on what he carries, or nothing in them; legs that answer, or one that drags.
+  carry(armed, lame) { const k = this.kit === 'sword' ? '' : `_${this.kit}`; this.style(armed ? { idle: `idle${k}`, walk: `${lame ? 'limp' : 'walk'}${k}` } : { idle: 'rest', walk: lame ? 'limp_free' : 'stroll' }); }
   // Which clips stand for idle, walk and run (a guard, a limp...).
   style(o) { for (const k in o) if (this.use[k] !== o[k]) { this.use[k] = o[k]; this.join(0.25); } }
 
@@ -168,7 +170,7 @@ export class Animator {
       if (a.done) return; a.done = true; a.onPhase?.('end'); if (this.act !== a || a.stay) return;
       this.act = null; const t = this.clock(a, a.dur), whole = (a.clip.n - 1) / a.clip.fps;
       // the clip comes back to guard by itself: let it, unless something else is asked
-      if ((a.blow || a.tail) && a.clip.marks && whole - t > 0.12 && this.want < 0.08) this.still = { name: '', clip: a.clip, t, loop: false, rate: 1, tail: whole }; else this.join(a.blow ? 0.24 : 0.2, ALL, true);
+      if ((a.blow || a.tail) && a.clip.marks && whole - t > 0.12 && this.want < 0.08) this.still = { name: '', clip: a.clip, t, loop: false, rate: 1, from: t, tail: whole }; else this.join(a.blow ? 0.24 : 0.2, ALL, true);
     }
   }
 
@@ -241,7 +243,10 @@ export class Animator {
       a.c = this.clock(a, t); a.clip.sample(a.c, out);
       if (a.blow && this.amp[0] !== 0.5) this.shape?.apply(out, 0.5 + (this.amp[0] - 0.5) * this.rest(a, t));
       if (this.legs > 0) under(out, this.walkPose(A, back), this.legs);
-    } else if (this.still) this.still.clip.sample(this.still.loop || this.still.t < this.still.clip.dur ? this.still.t - back * this.still.rate : this.still.clip.dur, out);
+    } else if (this.still) {
+      const s = this.still, t = s.loop || s.t < s.clip.dur ? s.t - back * s.rate : s.clip.dur; s.clip.sample(t, out);
+      if (s.tail) { const u = smooth((t - s.from) / (s.tail - s.from)); if (u > 0) mix(out, out, this.walkPose(A, back), u); }      // the clip comes back to the guard it was made on, he comes back to his own
+    }
     else this.walkPose(out, back);
     return out;
   }

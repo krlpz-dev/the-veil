@@ -1,4 +1,4 @@
-"""The hero: a man who has carried this sword for too long. Everything starts from and comes back to one guard."""
+"""The hero: a man who has carried this sword for too long. Every blow starts from and comes back to one guard; how he stands and walks between them is in anims_carry.py."""
 from anims_src import *
 
 NT = (-0.94, -0.30, -0.10)                                                    # thumb up: plane of a thrust
@@ -17,29 +17,6 @@ def hero_stance(sk):
         x, z, yaw = foot_state(c, 0, s)
         steps(c, s, [(0, 0, x * 0.95, z * 0.88, yaw)])
     return c
-
-
-def hero_idle(sk):
-    F, p = 121, hero_stance(sk)
-    c = hold(p, 0, F)
-    t = c.t / (F - 1)
-    a = 2 * np.pi * t
-    br = 0.5 - 0.5 * np.cos(2 * a + 0.35 * np.sin(a))                       # two breaths, the second one longer
-    st = feet(p)
-    c.h += np.stack([0.012 * np.sin(a), -0.010 + 0.010 * br, 0.008 * np.cos(a)], 1)
-    n = noise(F - 1, 5, 0.5, loop=True)
-    n = np.concatenate([n, n[:1]])
-    spine(c, (np.outer(br, [-2.6, 0, 0]) + np.outer(np.sin(a), [0, 1.6, 0.8]) + n * [0.4, 0.5, 0.3]) * D2R, share=(0.2, 0.3, 0.5))
-    turn(c, 'neck', np.outer(np.roll(br, 6), [1.6, 0, 0]) * D2R)
-    turn(c, 'Head', (np.outer(np.sin(a - 0.7), [0.8, 3.0, 0]) + n * [0.5, 1.0, 0.4]) * D2R)
-    for s, k in (('Left', 1), ('Right', -1)):
-        turn(c, s + 'Shoulder', np.outer(np.roll(br, 3), [0, 0, 2.2 * k]) * D2R)
-    turn(c, 'RightArm', (np.outer(np.roll(br, 8), [0.6, 0, -1.4]) + np.roll(n, 9, 0) * [0.5, 0.5, 0.5]) * D2R)
-    turn(c, 'RightHand', (np.outer(np.roll(br, 12), [2.4, 0, 0]) + np.roll(n, 14, 0) * [0.8, 1.2, 0]) * D2R)
-    turn(c, 'LeftForeArm', np.outer(np.roll(br, 10), [-2.0, 0, 1.0]) * D2R)
-    for s in st:
-        steps(c, s, [(0, 9, *st[s])])
-    return out(cut(c, 0, F - 2), loop=True)
 
 
 def lunge_step(c, st, d, off, land, drag, ground, over=0.10, lift=0.05):
@@ -214,37 +191,6 @@ def hero_hurt(sk):
     return out(extract(c, travel), marks=dict(end=0.55))
 
 
-def hero_walk(sk):
-    """wary, heavy steps; the sword hangs and answers each step a little late"""
-    F, L = 28, sk.leg / 0.98
-    c = wrap_sample(src('guardwalk', sk), np.arange(F) / F)
-    v = 0.86 * 52 / F * L
-    k = F / 52
-    w = {'Left': (round(24 * k), round(53 * k)), 'Right': (round(50 * k), round(79 * k))}
-    ph = 2 * np.pi * np.arange(F) / F                                         # left contact near 13, right near 27
-    c.h[:, 1] += -0.035 * L + 0.016 * L * np.cos(2 * (ph - 2 * np.pi * 20.5 / F))
-    c.h[:, 0] += 0.022 * L * np.cos(ph - 2 * np.pi * 20 / F)
-    turn(c, 'Hips', deg(np.stack([np.full(F, 3.0), 5 * np.sin(ph - 2 * np.pi * 6 / F), 2.5 * np.cos(ph - 2 * np.pi * 20 / F)], 1)))
-    gait(c, v, w, fade=4, heel=(-14, 0, 38), drag=0.17, fold=78)
-    y = np.degrees(yaw_of(c, 'Spine'))
-    spine(c, deg(np.stack([9 + 1.5 * np.cos(2 * ph - 1.0), -y * 0.75 - 5 * np.sin(ph - 2 * np.pi * 8 / F), -2.0 * np.cos(ph - 2 * np.pi * 22 / F)], 1)))
-    look(c, (0, 1.30 * L, 3.0), 0.75)
-    turn(c, 'Head', deg(np.stack([6 + 1.5 * np.cos(2 * ph - 2.0), 0 * ph, 0 * ph], 1)))
-    P = c.fk()[0]
-    s1 = np.sin(ph - 2 * np.pi * 15 / F)
-    b2 = np.cos(2 * ph - 2.4)
-    pos = P[:, J['RightArm']] + (np.array([-0.15, -0.44, 0.02]) + np.outer(s1, [0.0, 0.01, 0.055]) + np.outer(b2, [0, 0.008, 0])) * L
-    d = np.stack([np.full(F, -0.42), -0.62 + 0.05 * b2, 0.66 + 0.07 * s1], 1)
-    hand_to(c, 'Right', pos, 1.0, np.array([-0.55, 0.0, -0.85]))
-    set_rot(c, 'RightHand', qmul(frame_q(d, np.array([-0.86, 0.10, -0.50])), qinv(grip_of(sk)[1])))
-    untwist(c, 'Right')
-    s2 = -s1
-    point(c, 'LeftArm', np.stack([np.full(F, 0.24), np.full(F, -0.93), 0.02 + 0.26 * s2], 1))
-    point(c, 'LeftForeArm', np.stack([np.full(F, 0.06), np.full(F, -0.86), 0.42 + 0.24 * np.sin(ph - 2 * np.pi * 15 / F - 0.35 + np.pi)], 1))
-    point(c, 'LeftHand', np.stack([np.full(F, 0.02), np.full(F, -0.90), 0.38 + 0.2 * np.sin(ph - 2 * np.pi * 15 / F - 0.8 + np.pi)], 1))
-    return out(c, loop=True, speed=v, windows=w)
-
-
 def hero_roll(sk):
     """over the left shoulder: the head goes down between the hands, the sword stays flat on his right and turns with him, he comes up on
     the front foot, still low. Made on the curve that the game gives to a dodge: 3 m in 0.36 s"""
@@ -394,5 +340,5 @@ def hero_kneel(sk, sword=0.97):
     return out(cut(c, 0, F - 2), loop=True)
 
 
-HERO = dict(idle=hero_idle, walk=hero_walk, run=hero_run, dodge=hero_dodge, roll=hero_roll, light1=hero_light1, light2=hero_light2, light3=hero_light3, heavy=hero_heavy,
+HERO = dict(run=hero_run, dodge=hero_dodge, roll=hero_roll, light1=hero_light1, light2=hero_light2, light3=hero_light3, heavy=hero_heavy,
             thrust=hero_thrust, chop=hero_chop, stab1=hero_stab1, stab2=hero_stab2, hurt=hero_hurt, kneel=hero_kneel)

@@ -278,7 +278,7 @@ test('a thumb that never leaves the glass: it still leads after a scene, and wha
   g.run.prepare({ seed: 11, step: 3, kind: 'feu' }); g.run.open(); g.run.marks.list = g.run.marks.list.filter((m) => m.kind === 'fire'); const f = g.run.marks.list[0];
   thumb.down(1, 90, 600); const lead = (x, y) => { tick(); thumb.move(1, 90 + x * 40, 600 + y * 40); }, hand = new Bot(g, 'decent', 3), to = () => { const o = hand.think(1 / 60); lead(o.mx, -o.my); };
   await play(g, null, { max: 30, until: () => f.done, each: to }); assert.ok(f.done, 'he reaches the fire'); await play(g, null, { max: 8, until: () => g.run.playing, each: tick }); assert.ok(g.run.playing);
-  const x = h.x, z = h.z; await play(g, null, { max: 1, each: () => lead(0, 1) }); assert.ok(Math.hypot(h.x - x, h.z - z) > 1.5, 'the same thumb still leads him, he only went ' + Math.hypot(h.x - x, h.z - z).toFixed(2) + ' m');
+  const x = h.x, z = h.z; await play(g, null, { max: 1, each: () => lead(0, 1) }); assert.ok(Math.hypot(h.x - x, h.z - z) > PACE.walk * 0.8, 'the same thumb still leads him, he only went ' + Math.hypot(h.x - x, h.z - z).toFixed(2) + ' m');
   // a heavy blow is loaded on the way out, the finger leaves the glass while nothing can be seen
   g.run.prepare({ seed: 5, step: 3, kind: 'silence' }); g.run.open(); thumb.up(1); await play(g, null, { max: 1.5, each: tick }); const out = g.ctx.build.exits[0]; thumb.down(2, 300, 600); await play(g, null, { max: 0.6, each: tick }); assert.ok(h.loading, 'loaded');
   h.x = out.x; h.z = out.z; await play(g, null, { max: 1, until: () => g.run.leaving, each: tick }); assert.ok(g.run.leaving); await play(g, null, { max: 0.15, each: tick }); thumb.up(2); await play(g, null, { max: 4, until: () => !g.run.leaving && g.run.step === 4 && g.run.lid === 0, each: tick });
@@ -322,6 +322,6 @@ test('the words tell the truth: what a sentence names is really there, and none 
 
 test('forty lives by three hands, without one exception, and nobody stays stuck', async () => {
   const g = makeGame({ meta: known }); let bot, was = 0; g.run.prepare({ seed: 21 }); g.run.open();
-  for (let i = 0; i < 40; i++) { bot = new Bot(g, ['beginner', 'decent', 'expert', 'beginner'][i % 4], i); was = over(g); const t = await play(g, bot, { max: 420, until: () => over(g) > was }); assert.ok(over(g) > was, `life ${i} still at place ${g.run.step} (${g.ctx.build.kind} ${g.ctx.build.scene}, seed ${g.run.seed}) after ${t.toFixed(0)} s`); g.ctx.meta = { ...g.ctx.meta, depth: i % 3 }; }
+  for (let i = 0; i < 40; i++) { bot = new Bot(g, ['beginner', 'decent', 'expert', 'beginner'][i % 4], i); was = over(g); const t = await play(g, bot, { max: 500, until: () => over(g) > was }); assert.ok(over(g) > was, `life ${i} still at place ${g.run.step} (${g.ctx.build.kind} ${g.ctx.build.scene}, seed ${g.run.seed}) after ${t.toFixed(0)} s`); g.ctx.meta = { ...g.ctx.meta, depth: i % 3 }; }
   g.dispose();
 });
