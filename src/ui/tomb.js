@@ -10,7 +10,7 @@ import { Slab, Loose, DARK, WALL } from './slab.js';
 //
 //   ui.who     what the game lets one see: { things, growth, light, dead, known, sealed, offer(), done() }     (src/game/game.js)
 //   await ui.tomb()              until he gets up
-//   await ui.scar({ choices })   between two places: only the flesh, and one of these has to open -> its id
+//   await ui.tomb({ choices })   only the flesh, and one of these scars has to open -> its id
 
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t);
 const LIFT = 54, TAP = 9;                                              // css px: how far above the finger a small thing hangs; a finger that has moved less than this has only touched

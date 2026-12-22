@@ -1,5 +1,5 @@
 import { makeRng, hash } from '../core/rng.js';
-import { clamp, smooth, easeOut, easeIn } from '../core/mathx.js';
+import { clamp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES } from '../data/biomes.js';
 import { REMAINS, ENDING, MEMORIES } from '../data/texts.en.js';
 import { Co, tween } from './co.js';
@@ -9,8 +9,8 @@ import { First } from './first.js';
 import { mayOpen, openEye } from './eye.js';
 import { bequeath, inherit } from './keep.js';
 
-// One life: nine places, one after the other, behind an eyelid that closes and opens.
-const SHUT = 0.3, OPEN = 0.5, BLACK = 0.14;
+// One life: one place after the other. The eye opens on it and closes on it, and never in between: there he only walks through the air of the country.
+const SHUT = 0.3, INTO = 0.5, OUT = 0.8;
 
 export class Run {
   constructor(game) {
@@ -36,8 +36,9 @@ export class Run {
   // The lid is the stone of the interface. Before it has been cut, and without an interface, the picture closes by itself.
   setLid(v) { const { ui, stage } = this.ctx, stone = ui.gate?.ready; this.lid = v; if (stone) ui.gate.pose(v); stage.post.eyelid = stone && v < 1 ? 0 : v; }
   *shut(d = SHUT) { const a = this.lid; this.blink(0.45); yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
-  *raise(d = OPEN) { yield* tween(d, (k) => this.setLid(1 - easeOut(k, 2.2))); }
-  // How hard the stone falls (from one place to the next it hardly makes a sound), and on whom: its eye is where he is.
+  // The air of a place: k of it between him and us.
+  air(k, biome = this.ctx.build?.biome) { this.ctx.stage.post.air?.(BIOMES[biome]?.air, k, this.turn); }
+  // How hard the stone falls, and on whom: its eye is where he is.
   blink(force, gain = 1, on = true) {
     const { ui, hero, stage } = this.ctx, g = ui.gate; if (!g) return; g.force = force; g.gain = gain; g.slit = 0; if (force > 0 && force < 1) ui.audio?.stone?.('grind', { dur: 0.3, gain: 0.13, rate: 1.1 });
     if (on) { const y = stage.toScreen?.({ x: hero.x, y: 1, z: hero.z })?.y / ui.vh; if (y > 0) g.place(clamp(y, 0.4, 0.62)); }
@@ -60,7 +61,7 @@ export class Run {
     hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); this.notches = []; this.quiet = 0;
     stage.decals.clear?.(); stage.lights.dark = 0; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
-    this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1);
+    this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1); this.air(0);
     this.plan = kit.planRun(seed, ctx.meta);
     this.firstLife = kit.meta.isFirstRun(ctx.meta);
     const node = this.nodeAt(step, kind);
@@ -146,27 +147,19 @@ export class Run {
   }
   *pass(exit) {
     const { ctx, g } = this, { director, kit } = ctx;
-    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide();
-    yield* this.shut();
-    if (ctx.growth.owed) yield* this.scar();
+    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next();
+    yield* tween(INTO, (k) => this.air(k));
     const followers = director.followers || [], next = kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next);
     director.leave();
     g.remember(ctx.kit.meta.reachStep, next.step);
     const wait = kit.need?.(kit.generateZone(next, ctx.meta), this.curse && next.step >= 5 ? ['abomination'] : []);
-    if (wait) yield wait;                                                     // a slow network: the eyelid simply stays closed a little longer
-    this.build(next, followers);
-    yield BLACK;
+    if (wait) yield wait;                                                     // a slow network: one simply walks a little longer
+    this.build(next, followers); this.air(1);
+    yield 0.06;                                                               // the first picture of a place is the slowest: nobody sees it
     this.state = 'place'; this.playing = true;
     this.ambience();
     this.arrive();
-    yield* this.raise();
-  }
-
-  // Between two places, behind the stone: what his body has learnt opens on it.
-  *scar() {
-    const { growth, ui } = this.ctx; this.pause();
-    while (growth.owed) { const choices = growth.offer(this.rng); if (!choices.length) break; const id = yield ui.scar({ choices }); growth.open(choices.includes(id) ? id : choices[0]); }
-    this.resume();
+    yield* tween(OUT, (k) => this.air((1 - k) ** 1.25));
   }
 
   // ---- every picture ---------------------------------------------------------------------------------------------------
@@ -201,7 +194,7 @@ export class Run {
     if (this.orphan < 2) return;
     this.orphan = 0; console.warn('[run] a script was lost in', this.state);
     if (this.state !== 'place' || this.leaving) { this.rescue(); return; }
-    const { hero, stage } = this.ctx; this.g.paused = 0; hero.gaze = null; hero.body.anim.pose(null); stage.lights.dark = 0; this.look(null); this.setLid(0); this.release();
+    const { hero, stage } = this.ctx; this.g.paused = 0; hero.gaze = null; hero.body.anim.pose(null); stage.lights.dark = 0; this.look(null); this.setLid(0); this.air(0); this.release();
   }
   // Rather a new night than a dead picture.
   rescue() { this.co.clear(); this.ctx.ui.close?.(); this.ctx.ui.whisper(null); const wait = this.prepare(); this.co.run(this.again(wait)); }
@@ -311,5 +304,5 @@ export class Run {
   }
 
   // ---- testers ---------------------------------------------------------------------------------------------------------
-  async gotoAsync(step, kind = null) { this.ctx.ui.close?.(); this.ctx.ui.whisper(null); await this.prepare({ seed: this.seed ?? 1, step, weapon: this.ctx.hero.weapon, kind }); this.open(); this.co.clear(); this.setLid(0); return this.ctx.build.kind; }
+  async gotoAsync(step, kind = null) { this.ctx.ui.close?.(); this.ctx.ui.whisper(null); await this.prepare({ seed: this.seed ?? 1, step, weapon: this.ctx.hero.weapon, kind }); this.open(); this.co.clear(); this.setLid(0); this.air(0); return this.ctx.build.kind; }
 }

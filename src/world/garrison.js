@@ -35,7 +35,7 @@ function settleLoot(d) {
 const PALE = { foret: 2, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
 // A flame that never closes a passage: a lantern or a brazier where there is room round it, candles on the ground elsewhere.
 function lamp(d, x, z) {
-  if (d.depth(x, z) < 0.5 || (d.landmark && Math.hypot(d.landmark.x - x, d.landmark.z - z) < 0.8)) return null;
+  if (d.depth(x, z) < 0.5 || (d.landmark && Math.hypot(d.landmark.x - x, d.landmark.z - z) < 0.8) || d.spawns.some((s) => Math.hypot(s.x - x, s.z - z) < 1.2)) return null; // nobody lies in the fire
   if (d.gap(x, z) > 1.45) { if (d.node.biome === 'foret') return d.post(x, z, {}, { radius: 5.2, intensity: 1.15 }); const p = d.put('brazier', x, z, { gap: 0.4, hide: 12, s: 1 }); if (p) { d.light('brazier', p.x, p.z); return p; } }
   const c = d.set('candles', x, z, { gap: 0.2, hide: 40, s: 1.1 }); if (c) d.light('candles', c.x, c.z, { radius: 4.8, intensity: 1.05 }); return c;
 }

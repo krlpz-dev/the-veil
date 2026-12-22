@@ -68,7 +68,6 @@ export class UI {
   // Whoever holds the game looks at himself, if there is somebody to look at.
   hold() { return this.held ? undefined : this.who?.here ? this.tomb() : hold(this); }
   tomb(o) { return this.guard(tomb(this, o), null); }
-  scar(o) { return this.guard(tomb(this, o), null); }
 
   // A broken screen must never stop the game: it closes, and gives the quiet answer.
   guard(p, quiet) { return Promise.resolve(p).catch((e) => { console.error('[ui]', e); this.close(); return quiet; }); }
