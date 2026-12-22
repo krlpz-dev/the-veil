@@ -34,7 +34,7 @@ export function layers(b, dt) {
   if (a.held) { a.shake = Math.min(1, a.shake + dt * 0.8); const t = a.time, k = a.shake; pitch(J.Spine, Math.sin(t * 47) * 0.006 * k); roll(J.RightArm, Math.sin(t * 53 + 1) * 0.02 * k); pitch(J.RightForeArm, Math.sin(t * 61) * 0.022 * k); pitch(J.LeftForeArm, Math.sin(t * 57 + 2) * 0.02 * k); } else a.shake = damp(a.shake, 0, 8, dt);
   // the steel stays behind the wrist, then passes it
   const r = b.react;
-  if (b.weapon && b.ready && !low) {
+  if (b.weapon && b.ready && !low && !b.sheath?.away) {
     const h = J.RightHand, t = r.tgt; qmuli(Q, 0, b.quat, h * 4, b.prevQuat, h * 4); qlog(V, 0, Q, 0);
     const k = (-0.0085 * b.heft) / dt; let x = V[0] * k, y = V[1] * k, z = V[2] * k; const n = Math.hypot(x, y, z), m = 0.32; if (n > m) { const s = m / n; x *= s; y *= s; z *= s; }
     t[h * 3] = damp(t[h * 3], x, 60, dt); t[h * 3 + 1] = damp(t[h * 3 + 1], y, 60, dt); t[h * 3 + 2] = damp(t[h * 3 + 2], z, 60, dt); r.live = true;

@@ -59,8 +59,8 @@ export class Feet {
       const u = SIDES[s][0] * 3, dx = o.x - pos[u], dz = o.z - pos[u + 2], L = (this.l1[s] + this.l2[s]) * 0.992, flat = Math.min(dx * dx + dz * dz, L * L * 0.8), y = Math.sqrt(L * L - flat);
       lower = Math.max(lower, pos[u + 1] - o.y - y);
     }
-    // the pelvis comes down when a leg is too short for its foothold
-    this.drop = damp(this.drop, clamp(lower, 0, 0.35 * scale), lower > this.drop ? 40 : 10, dt);
+    // the pelvis comes down when a leg is too short for its foothold; somebody who walks lets go of the ground instead
+    this.drop = damp(this.drop, clamp(lower, 0, (gait ? 0.075 : 0.35) * scale), lower > this.drop ? 40 : 10, dt);
     if (this.drop > 1e-4) for (let i = 1; i < pos.length; i += 3) pos[i] -= this.drop;
     for (let s = 0; s < 2; s++) if (!f[s].gone) this.bend(s, pos, quat, pose);
   }

@@ -29,7 +29,7 @@ export async function loadChar(base, id) {
 export function makeAsset(id, localPos, localQuat, info, animJson, animBin, mesh = null) {
   const skel = makeSkeleton(localPos, localQuat), i = info || {}, capsules = (i.capsules || guess(skel)).map((c) => ({ ...c, joint: J[c.bone] }));
   const asset = {
-    id, skel, names: JOINTS, clips: new ClipSet(skel, animJson, animBin, capsules), height: i.height || skel.bindPos[J.head_end * 3 + 1], flesh: i.flesh || 'red', eyes: i.eyes || null,
+    id, skel, names: JOINTS, clips: new ClipSet(skel, animJson, animBin, capsules), height: i.height || skel.bindPos[J.head_end * 3 + 1], flesh: i.flesh || 'red', eyes: i.eyes || null, stow: animJson?.stow || null,
     capsules,
     grip: { R: i.grip?.R || GRIP.R, L: i.grip?.L || GRIP.L }, fists: fists(skel, mesh?.geometry || mesh?.skin, mesh?.order, i.height || 1.8),
     geometry: mesh?.geometry || null, maps: mesh?.maps || {}, order: mesh?.order || Int8Array.from(JOINTS, (_, k) => k), ibm: mesh?.ibm || skel.ibm, pieces: new Map(),

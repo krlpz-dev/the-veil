@@ -6,6 +6,7 @@ import { Animator } from '../anim/animator.js';
 import { Reactions } from '../anim/react.js';
 import { Feet } from '../anim/feet.js';
 import { SecondHand } from '../anim/hold.js';
+import { Sheath } from '../anim/sheath.js';
 import { Aim } from '../anim/aim.js';
 import { Crawl } from '../anim/crawl.js';
 import { gaze, layers } from '../anim/layers.js';
@@ -38,7 +39,7 @@ export class Body {
     this.pos = new Float32Array(NJ * 3); this.quat = new Float32Array(NJ * 4); this.prevPos = new Float32Array(NJ * 3); this.prevQuat = new Float32Array(NJ * 4); this.lay = new Float32Array(NJ * 3);
 
     const kg = (MASS[asset.id] || 70) / 70; this.anim = new Animator(asset.clips); this.react = new Reactions(); this.react.give = clamp(1 / Math.sqrt(kg), 0.4, 1.2); this.anim.weight = Math.max(1, Math.sqrt(this.scale) * kg ** 0.25);
-    this.feet = new Feet(asset.skel); this.left = new SecondHand(asset.skel);
+    this.feet = new Feet(asset.skel); this.left = new SecondHand(asset.skel); this.sheath = new Sheath(this);
     this.aim = new Aim(); this.anim.crossing = (clip) => this.aim.crossing(this, clip); this.aimAt = null; this.held = 0;                                 // the body our blows are for: `aimAt` if set, otherwise owner.target.body
     this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
     this.crawl = null; this.tumble = null; this.fallT = 0; this.seat = null; this.slip = { x: 0, z: 0, yaw: 0 }; this.agony = 0;
@@ -74,7 +75,7 @@ export class Body {
 
   // ---- weapon
   equip(id) {
-    if (this.wmesh) { this.group.remove(this.wmesh); this.steel?.dispose(); this.wmesh = null; }
+    if (this.wmesh) { this.group.remove(this.wmesh); this.steel?.dispose(); this.wmesh = null; } this.sheath.strip();
     const d = this.def = id ? this.weapons?.defs?.[id] || BLADES[id] || BLADES.epee : null; this.weapon = id || null;
     this.anim.kit = WEAPONS[id]?.class || 'sword';
     this.heft = WEAPONS[id]?.weight ?? HEFT[id] ?? 1; this.blade.on = this.haft.on = !!d; this.reach = 0.75 * this.scale; this.left.w = 0; if (!d) return;
@@ -85,12 +86,20 @@ export class Body {
       this.steel = model ? twin(model) : null; this.wmesh = new Mesh(own || plainBlade(d), this.steel || this.material);   // its own copy: each blade carries its own blood
       this.wmesh.matrixAutoUpdate = false; this.wmesh.frustumCulled = false; this.wmesh.name = id; this.group.add(this.wmesh);
     }
-    this.ready = false;
+    this.sheath.fit(id); this.ready = false;
+  }
+  // The weapon goes back where it sleeps: a gesture of the arms, the legs go on. False when it has no such place.
+  stow() { return this.gesture('stow', 'in', this.sheath.state === 'hand'); }
+  // And comes out of it, before anything has to be struck. A blow does not wait for this: see sheath.snap().
+  bare() { return this.gesture('bare', 'out', this.sheath.state === 'home'); }
+  gesture(what, state, can) {
+    const name = `${what}_${this.weapon}`; if (!can || !this.sheath.at || !this.anim.clips.has(name) || this.anim.act) return false;
+    this.anim.play(name, { freeLegs: 2, blend: what === 'stow' ? 0.22 : 0.12 }); this.sheath.begin(state, name); return true;
   }
 
   // The hand opens: the weapon belongs to the ground now.
   drop(vx = 0, vy = 0.6, vz = 0) {
-    if (!this.weapon) return null;
+    if (!this.weapon || this.sheath.away) return null;                              // what sleeps in its leather stays there
     const id = this.weapon, b = this.blade, dt = Math.max(this.dt, 1e-4), k = 0.5 / dt, w = 0.45 / dt, h = J.RightHand * 4, cap = (v, m) => clamp(v, -m, m);
     this.weaponAt(V, 0, Q, 0); qmuli(Q, 4, this.quat, h, this.prevQuat, h); qlog(V, 6, Q, 4);
     const vel = [cap((b.ax - b.px) * k, 4) + vx, cap((b.ay - b.py) * k, 3) + vy, cap((b.az - b.pz) * k, 4) + vz], ang = [cap(V[6] * w, 9) + vz * 0.8, cap(V[7] * w, 9), cap(V[8] * w, 9) - vx * 0.8];
@@ -147,10 +156,10 @@ export class Body {
     if (this.rag) { this.rag.read(this.pos, this.quat); this.x = this.pos[0]; this.z = this.pos[2]; }
     else if (this.tumble) { this.tumble.read(this.pos, this.quat); this.falling(dt); }
     else { this.motion(dt); this.watch(); if (this.crawl) this.drag(dt); this.anim.update(dt, this.yaw); layers(this, dt); this.pose(); }
-    this.volumes();
+    if (!this.ready) this.sheath.swung = false; this.sheath.follow(dt); this.volumes();
     if (!this.ready) { this.ready = true; pp.set(this.pos); pq.set(this.quat); this.volumes(); this.volumes(); }
     this.sphere.center.set(this.pos[0], this.pos[1], this.pos[2]);
-    if (this.cape) this.cape.step(dt, this.pos, this.quat, null, this.wind);
+    if (this.cape) this.cape.strap = this.sheath.strap(), this.cape.step(dt, this.pos, this.quat, null, this.wind);
     this.show(dt);
   }
 
@@ -183,8 +192,8 @@ export class Body {
     const gait = anim.grounded(this.down); r.turn = anim.turn * this.walk;
     if (!this.ready) this.feet.reset(); const ft = this.feet, dr = anim.act?.drawn ? 1 : 0, wait = dr && anim.held && anim.legs < 0.3 ? 1 : 0; if (wait || ft.plant[0] || ft.plant[1]) { glide(ft.plant, wait, wait ? 20 : 22, this.dt); if (!wait && Math.abs(ft.plant[0]) + Math.abs(ft.plant[1]) < 1e-3) ft.plant.fill(0); } ft.soft = Math.abs(ft.soft - dr) < 0.01 ? dr : damp(ft.soft, dr, 30, this.dt);
     this.feet.update(p, pos, quat, r, this.down, gait, this.missing, this.dt, this.ready ? this.onStep : null);
-    { const l = J.LeftFoot * 3, k = J.RightFoot * 3, dx = pos[l] - pos[k], dz = pos[l + 2] - pos[k + 2], c = Math.cos(r.yaw), s = Math.sin(r.yaw); anim.lead[0] = dx * c - dz * s; anim.lead[1] = dx * s + dz * c; }
-    if (this.weapon) { this.ground(); this.weaponAt(V, 0, Q, 0); this.left.update(this, V, Q, this.dt); }
+    { const c = Math.cos(r.yaw), s = Math.sin(r.yaw), F = anim.stand; for (let i = 0; i < 2; i++) { const k = (i ? J.RightFoot : J.LeftFoot) * 3, x = pos[k] - r.x, z = pos[k + 2] - r.z; F[i * 2] = x * c - z * s; F[i * 2 + 1] = x * s + z * c; } }
+    if (this.weapon) { this.sheath.step(this.dt); if (this.sheath.away) this.left.w = 0; else { this.ground(); this.weaponAt(V, 0, Q, 0); this.left.update(this, V, Q, this.dt); } }
   }
   // Steel does not go into the ground: the wrist gives, the point scrapes along.
   ground() {
@@ -200,8 +209,8 @@ export class Body {
     const { pos, quat } = this;
     for (const c of this.capsules) { const j = c.joint, k = j * 4, x = pos[j * 3], y = pos[j * 3 + 1], z = pos[j * 3 + 2]; qrot(V, 0, quat, k, c.la[0], c.la[1], c.la[2]); qrot(V, 3, quat, k, c.lb[0], c.lb[1], c.lb[2]); move(c, V[0] + x, V[1] + y, V[2] + z, V[3] + x, V[4] + y, V[5] + z); }
     if (this.weapon) {
-      const d = this.def, x = d.x || 0; this.weaponAt(V, 0, Q, 0); this.along(this.blade, x, d.blade[0], d.blade[1]); if (this.haft.on) this.along(this.haft, 0, 0.1, x ? d.blade[1] : d.blade[0]);
-      if (this.wmesh) this.carry(this.wmesh, V, Q);
+      const d = this.def, x = d.x || 0; this.weaponAt(V, 0, Q, 0); this.sheath.place(V, 0, Q, 0); this.along(this.blade, x, d.blade[0], d.blade[1]); if (this.haft.on) this.along(this.haft, 0, 0.1, x ? d.blade[1] : d.blade[0]);
+      if (this.wmesh) this.carry(this.wmesh, V, Q); if (this.sheath.mesh) this.carry(this.sheath.mesh, this.sheath.p, this.sheath.q);
     }
     this.fist(this.fists.R, J.RightForeArm, J.RightHand, SEG.foreR, this.asset.fists.R); this.fist(this.fists.L, J.LeftForeArm, J.LeftHand, SEG.foreL, this.asset.fists.L);
   }
@@ -294,7 +303,7 @@ export class Body {
 
   dispose() {
     for (const l of this.loose) { l.piece.remove(); l.bones?.dispose(); if (l.bones) l.mesh?.material.dispose(); } this.loose.length = 0;
-    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
+    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.sheath.strip(); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
     this.gone = true;
   }
 }

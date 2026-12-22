@@ -59,6 +59,8 @@ export class Game {
     h.body.owner = h;
     h.revive();
     h.equip(h.weapon || 'epee');
+    if (h.body.sheath) h.body.sheath.tell = (what, dur) => this.ctx.bus.emit('sheath', { who: h, what, dur, id: h.weapon });
+    h.asleep();
     this.blow = null;
   }
 

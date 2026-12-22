@@ -22,7 +22,7 @@ export class Juice {
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
       on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
-      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape),
+      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath),
     ];
   }
   dispose() { for (const f of this.off) f(); }
@@ -45,6 +45,13 @@ export class Juice {
       this.play(swing, { gain: 0.62 + 0.36 * a.amp, rate: 1.14 - 0.26 * a.amp, delay: a.move.hit * 0.45 - (LEAD[swing] || 0.1) });
       if (a.amp > 0.55) this.ctx.stage.cam.kick(Math.sin(h.yaw), Math.cos(h.yaw), 0.05 * (a.amp - 0.3));
     } else if (phase === 'hit' && a.heavy) { this.play('swing_heavy', { gain: 1, rate: 1.12, delay: -0.14 }); this.play(swing === 'swing_heavy' ? 'swing_sword' : swing, { gain: 0.7, rate: 0.9, delay: -0.05 }); this.ctx.stage.cam.kick(Math.sin(h.yaw), Math.cos(h.yaw), 0.04); }
+  }
+
+  // Alone, he puts it away: one hears it because nothing else is to be heard.
+  sheath({ what, dur, id }) {
+    const { audio, hero } = this.ctx, small = id === 'dague' ? 1.3 : id === 'or' ? 0.88 : 1, haft = !!hero.body.sheath.at?.loop;
+    if (haft) { if (what === 'home') audio.leather?.('hang', { gain: 0.3 }); else if (what === 'out') audio.leather?.('hang', { gain: 0.16, rate: 1.25 }); }
+    else audio.leather?.(what, { dur, rate: small, gain: what === 'home' ? 0.24 : what === 'in' ? 0.16 : 0.2 });
   }
 
   charged({ hero }) {

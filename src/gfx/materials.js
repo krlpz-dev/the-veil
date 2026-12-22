@@ -129,6 +129,9 @@ void main() {
   round_ *= 1.0 - 0.7 * undyed;
 #endif
   vec3 c = shade(alb * uDim * mix(1.0, 0.3, smoothstep(0.35, 0.8, turn) * round_), n, vPos, clamp(rough, 0.12, 1.0), metal, ao, thick);
+#ifndef SEGMENTS
+  if (undyed > 0.0) c = mix(c, max(c, 0.56 * shade(alb * uDim, normalize(uView * 0.9 + n * 0.75 + vec3(-0.3, 0.2, 0.0)), vPos, 0.95, 0.0, 1.0, 0.0)), undyed);      // the side that turns its back on the moon is still the colour of the hood
+#endif
   // silhouettes come off the ground by a line of ink, and off the dark by a cold line from the sky, a green one on the side of the gaze, a warm one near a fire
   vec3 lw = uGazePos - vPos; float d2 = dot(lw, lw), fall = min(gazeFall(d2), 2.6);
   vec3 left = normalize(uMoonDir - uView * dot(uMoonDir, uView));

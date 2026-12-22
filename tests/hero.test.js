@@ -1,0 +1,74 @@
+// How the hero carries himself: his weapon when nobody is there, his first step.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { makeGame } from './harness.js';
+import { HINT_KEYS } from '../src/game/meta.js';
+import { WEAPONS } from '../src/data/weapons.js';
+
+const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
+const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; };
+const field = (node) => ({ seed: 1, biome: 'foret', kind: node.kind, scene: 'field', bounds: { minX: -40, maxX: 40, minZ: -40, maxZ: 40 }, floor: { polys: [[[-40, -40], [40, -40], [40, 40], [-40, 40]]], abyss: false }, splat: { w: 1, h: 1, data: new Uint8Array(4) }, props: [], decals: [], walls: [], arches: [], lights: [], solids: [], entry: { x: 0, z: 0, yaw: 0 }, exits: [], spawns: [], marks: {} });
+// A bare field, the hero in the middle of it, facing +Z.
+function alone(weapon) {
+  const g = makeGame({ meta: known, real: { generateZone: field } }); g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon }); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true;
+  const h = g.ctx.hero; h.auto = null; h.place(0, 0, 0); run(g, 0.7); return g;
+}
+const come = (g, d) => { const h = g.ctx.hero; g.ctx.director.add({ type: 'frais', x: h.x, z: h.z + d, yaw: Math.PI, group: 7, trigger: 'sight', weapon: null }); const e = g.ctx.enemies.at(-1); e.notice(); return e; };
+const tip = (h) => { const b = h.body.blade; return [b.bx - h.x, b.by, b.bz - h.z]; }, apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const NAMES = Object.keys(WEAPONS), WORN = NAMES.filter((w) => w !== 'lance');
+
+test('a life begins with the weapon asleep; three seconds after the last blow it goes back there', () => {
+  for (const w of WORN) {
+    const g = alone(w), h = g.ctx.hero, s = h.body.sheath; assert.ok(s.at, w + ' has a place on him'); assert.equal(s.state, 'home', w); assert.ok(!h.armed);
+    h.command({ type: 'strike' }); run(g, 1.6); assert.equal(s.state, 'hand', w + ': it stays out after a blow'); assert.ok(h.armed);
+    const t = run(g, 6, () => s.state !== 'home'); assert.ok(t > 1.2 && t < 4.2, `${w}: put away after ${t.toFixed(2)} s more`); assert.ok(s.away && s.slide === 0);
+    run(g, 0.6); assert.equal(h.body.anim.use.idle, 'rest', w); g.dispose();
+  }
+});
+
+test('a spear has no scabbard: it stays in his hand, at ease', () => {
+  const g = alone('lance'), h = g.ctx.hero; assert.equal(h.body.sheath.at, null); assert.ok(!h.armed); assert.equal(h.body.anim.use.walk, 'stroll_spear');
+  g.ctx.input.sim.stick(0, 1); let low = 9; run(g, 2.5, () => { const b = h.body.blade; low = Math.min(low, Math.min(b.ay, b.by)); }); assert.ok(h.body.sheath.state === 'hand' && low > -0.05, 'the shaft does not go into the ground: ' + low.toFixed(2));
+  come(g, 6); run(g, 0.5); assert.equal(h.body.anim.use.idle, 'idle_spear'); g.dispose();
+});
+
+test('somebody comes: the weapon is out before he is there', () => {
+  for (const w of WORN) {
+    const g = alone(w), h = g.ctx.hero, e = come(g, 11); g.god = true; let out = 0;
+    run(g, 8, () => { if (!out && h.body.sheath.state === 'hand') out = Math.hypot(e.x - h.x, e.z - h.z); return e.phase === 'free'; }); assert.ok(out > 5, `${w}: out when he is at ${out.toFixed(1)} m`);
+    assert.equal(h.body.anim.use.idle, { epee: 'idle', or: 'idle', dague: 'idle_dagger', hache: 'idle_axe' }[w]); g.dispose();
+  }
+});
+
+test('a blow does not wait for the leather: it leaves at the same time and goes the same way', () => {
+  for (const w of WORN) {
+    const see = (asleep) => {
+      const g = alone(w), h = g.ctx.hero; if (!asleep) { h.command({ type: 'strike' }); run(g, 2.4); h.side = 0; } assert.equal(h.body.sheath.state, asleep ? 'home' : 'hand');
+      h.command({ type: 'strike' }); let n = 0; const way = []; run(g, 1.2, () => { if (h.phase === 'hit') { way.push(tip(h)); assert.equal(h.body.sheath.state, 'hand', w); } else if (!way.length) n++; }); g.dispose(); return { n, way };
+    };
+    const a = see(true), b = see(false); assert.equal(a.n, b.n, `${w}: ${a.n} pictures before the cut instead of ${b.n}`); assert.ok(Math.abs(a.way.length - b.way.length) <= 1 && a.way.length > 3, w);
+    let far = 0; for (let i = 0; i < Math.min(a.way.length, b.way.length); i++) far = Math.max(far, apart(a.way[i], b.way[i])); assert.ok(far < 0.12, `${w}: the tip passes ${far.toFixed(2)} m from its way`);
+  }
+});
+
+test('disturbed in the middle of the gesture, the weapon ends in the hand or in the leather, never between', () => {
+  for (const w of WORN) for (let k = 0; k < 14; k++) {
+    const g = alone(w), h = g.ctx.hero, s = h.body.sheath; h.command({ type: 'strike' }); run(g, 5, () => s.state !== 'in' ); run(g, k * 0.08);
+    const what = k % 3; if (what === 0) h.command({ type: 'strike' }); else if (what === 1) h.command({ type: 'parry' }); else come(g, 6);
+    let last = null, jump = 0; run(g, 1.4, () => { const b = h.body.blade, p = [b.ax, b.ay, b.az]; if (last) jump = Math.max(jump, apart(p, last)); last = p; });
+    assert.equal(s.state, 'hand', `${w}, ${k}: ${s.state}`); assert.ok(s.k === 0 && h.armed); assert.ok(jump < 0.75, `${w}, ${k}: the grip jumps ${jump.toFixed(2)} m in one picture`); g.dispose();
+  }
+});
+
+test('he dies with his weapon in its leather: it stays there', () => {
+  const g = alone('epee'), h = g.ctx.hero; assert.equal(h.body.drop(), null); assert.equal(h.body.weapon, 'epee');
+  h.command({ type: 'strike' }); run(g, 1); assert.ok(h.body.drop(), 'and falls when it was in his hand'); g.dispose();
+});
+
+test('his first step leaves from where his feet are: he does not go down to take it', () => {
+  for (const w of ['epee', 'lance']) for (const armed of [true, false]) for (let i = 0; i < 8; i++) {
+    const g = alone(w), h = g.ctx.hero, a = i * Math.PI / 4; if (armed) { h.command({ type: 'strike' }); run(g, 2.2); }
+    g.ctx.input.sim.stick(Math.sin(a + h.yaw), -Math.cos(a + h.yaw)); let low = 0, far = 0; const x = h.x, z = h.z; run(g, 1.4, () => { low = Math.max(low, h.body.feet.drop); }); far = Math.hypot(h.x - x, h.z - z);
+    assert.ok(low < 0.08, `${w}, ${i * 45} degrees: the hips go down ${(low * 100).toFixed(0)} cm`); assert.ok(far > 1.9, `he has gone ${far.toFixed(2)} m`); g.dispose();
+  }
+});

@@ -11,6 +11,7 @@ const TURN = 9, WATCH = 11, AIM = 17;
 const GUARD = { near: 4.6, far: 6, keep: 0.8 };                        // metres: his eyes go to somebody this close, leave them this far; another one must be closer by this much
 const REACH = { sword: 3.4, dagger: 3.2, spear: 4.4, axe: 3.4 };     // how far a blow looks for somebody to aim at
 const GAP = { sword: 0.42, dagger: 0.16, spear: 0.7, axe: 0.34 };    // the step forward stops this far from their skin
+const PEACE = { wait: 3, near: 8 };                                  // seconds with nobody to strike before the weapon goes back where it sleeps, metres at which somebody brings it out again
 // One quick step, left, right or away, never a roll. Nobody near: there is nothing to step away from.
 export const DODGE = { dur: 0.32, dist: 2.05, safe0: 0.0, safe1: 0.2, rest: 0.2, near: 10 };
 export const PARRY = { window: 0.2, open: 0.25, turn: 1.75, front: 1.2, reply: 1.25 };   // the blade is up this long; turns this far towards who strikes; stops what comes from this far off his front
@@ -38,12 +39,14 @@ export class Player {
     this.side = 0; this.sideT = 0; this.lx = this.ly = 0; this.dodgeT = 0; this.restT = 0; this.parryT = 0; this.open = 0;
     this.breath = 1; this.winded = false; this.breathT = 0; this.gaspT = 0;
     this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.foe = null; this.locked = 0; this.auto = null; this.still = 0;
-    this.lame = false; this.kit = '';
+    this.lame = false; this.kit = ''; this.armed = this.ready = true; this.calm = 0;      // armed: the weapon should be in his hands; ready: how he carries himself now
     this.vx = this.vz = this.kx = this.kz = 0; this.wounds.total = 0; this.wounds.seg = {}; this.token++;
     this.act.move = null;
   }
 
-  equip(id) { this.weapon = id; this.weaponDef = WEAPONS[id]; this.side = 0; this.body?.equip(id); }
+  equip(id) { this.weapon = id; this.weaponDef = WEAPONS[id]; this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); }
+  // Nothing has begun yet: it sleeps.
+  asleep() { this.armed = false; this.calm = PEACE.wait; this.body?.sheath?.sleep(); }
   place(x, z, yaw) { this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
 
   // ---- commands -----------------------------------------------------------------------------------------------------
@@ -146,6 +149,7 @@ export class Player {
     this.watch();
     this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= DODGE.safe1);
     if (this.loading) this.hold();
+    this.peace(dt);
     this.bearing();
     this.face(dt);
     this.walk(dt);
@@ -368,10 +372,19 @@ export class Player {
     }
     this.foe = best;
   }
+  // Nobody near and nothing asked: after a while the weapon goes back where it sleeps. Somebody comes: it is out before he is there. A blow does not wait for it.
+  peace(dt) {
+    const p = this.phase, b = this.body, s = b.sheath, quiet = p === 'free' && !this.want && !this.waiting && !this.foe && !this.threatNear(PEACE.near);
+    this.calm = quiet ? this.calm + dt : 0; this.armed = !quiet || (this.armed && this.calm < PEACE.wait);
+    if (!s?.at) return;                                                          // a spear has no scabbard
+    if (!this.armed) { if (s.state === 'hand') b.stow(); }
+    else if (s.state === 'in') { if (!s.away) b.anim.stop(); }                    // he thinks better of it
+    else if (s.state === 'home') { if (p === 'free') b.bare(); else if (p !== 'stagger') s.snap(p === 'wind' ? Math.min(0.1, this.act.move.wind * 0.7) : undefined); }
+  }
   // How he carries himself: a leg drags once he has lost enough of himself, and does not hesitate between the two gaits.
   bearing() {
-    const lame = this.hurt > (this.lame ? 0.4 : 0.6), a = this.body.anim; if (lame === this.lame && a.kit === this.kit) return;
-    this.lame = lame; this.kit = a.kit; a.carry?.(true, lame);
+    const lame = this.hurt > (this.lame ? 0.4 : 0.6), a = this.body.anim; if (lame === this.lame && a.kit === this.kit && this.armed === this.ready) return;
+    this.lame = lame; this.kit = a.kit; this.ready = this.armed; a.carry?.(this.armed, lame);
   }
   // What his legs still give.
   get pace() { return lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))); }

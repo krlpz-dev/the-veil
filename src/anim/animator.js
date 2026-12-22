@@ -36,7 +36,7 @@ export class Animator {
     this.use = { idle: 'idle', walk: 'walk', run: 'run' };
     this.speed = 0; this.want = 0; this.wRun = this.wMove = 0; this.moveYaw = 0; this.phase01 = 0; this.time = 0; this.lastDt = 1 / 120;
     this.moves = new Float32Array(2); this.runs = new Float32Array(2);  // the walk and the run come in with some inertia
-    this.lead = new Float32Array([0, 1]);  // on the ground, from the right foot to the left one, seen from the body
+    this.stand = new Float32Array([0.1, 0.1, -0.1, -0.1]);  // where his feet are, seen from the body: left x z, right x z
     this.kit = 'sword';          // what he holds: some movements depend on it
     this.weight = 1;             // how much slower than a man this body changes its pose
     this.turn = 0;               // hips turned towards the way we walk, chest stays on the target
@@ -57,7 +57,10 @@ export class Animator {
   }
 
   // How he holds himself between two blows: both hands on what he carries, or nothing in them; legs that answer, or one that drags.
-  carry(armed, lame) { const k = this.kit === 'sword' ? '' : `_${this.kit}`; this.style(armed ? { idle: `idle${k}`, walk: `${lame ? 'limp' : 'walk'}${k}` } : { idle: 'rest', walk: lame ? 'limp_free' : 'stroll' }); }
+  carry(armed, lame) {
+    const k = this.kit === 'sword' ? '' : `_${this.kit}`, own = (n) => (this.clips.has(n + k) ? n + k : n);                  // what has no place on the back stays in the hand, at ease
+    this.style(armed ? { idle: `idle${k}`, walk: `${lame ? 'limp' : 'walk'}${k}` } : { idle: own('rest'), walk: own(lame ? 'limp_free' : 'stroll') });
+  }
   // Which clips stand for idle, walk and run (a guard, a limp...).
   style(o) { for (const k in o) if (this.use[k] !== o[k]) { this.use[k] = o[k]; this.join(0.25); } }
 
@@ -67,7 +70,7 @@ export class Animator {
   // `act.roll`, `act.amp` and `act.step` may change until the wind-up is over: the body follows.
   play(name, o = {}) {
     if (name === 'parry') return this.parry('parry', o);
-    const clip = this.clips.get(name, !!o.mirror), a = { name, clip, t: 0, phase: 'wind', onPhase: o.onPhase || null, hold: !!o.hold, held: !!o.hold, top: 0, n: 0, wind: 0, hit: 0, dur: 0, blow: false, stay: !!o.stay, mirror: !!o.mirror, blend: 0, c: 0, back: 0, freeLegs: !!o.freeLegs, roll: o.roll || 0, amp: o.amp ?? 0.5, step: o.step, drawn: o.roll !== undefined || o.amp !== undefined };
+    const clip = this.clips.get(name, !!o.mirror), a = { name, clip, t: 0, phase: 'wind', onPhase: o.onPhase || null, hold: !!o.hold, held: !!o.hold, top: 0, n: 0, wind: 0, hit: 0, dur: 0, blow: false, stay: !!o.stay, mirror: !!o.mirror, blend: 0, c: 0, back: 0, freeLegs: o.freeLegs === 2 ? 2 : !!o.freeLegs, roll: o.roll || 0, amp: o.amp ?? 0.5, step: o.step, drawn: o.roll !== undefined || o.amp !== undefined };
     const { g, c, m } = this.acts, mk = clip.marks;
     if (o.hit > 0) {
       const k = mk || { wind: clip.dur * 0.38, hit0: clip.dur * 0.46, hit1: clip.dur * 0.64, end: clip.dur }, W = Math.max(o.wind || 0.05, 0.03), H = o.hit, E = Math.max(o.end || 0.3, 0.05), end = Math.max(k.end || clip.dur, k.hit1 + 0.05);
@@ -89,7 +92,7 @@ export class Animator {
       a.hold = a.held = false; a.blend = o.blend ?? Math.min(0.16, a.dur * 0.35);
       g[0] = 0; c[0] = from; g[1] = Math.max((to - from) / rate, 1e-3); c[1] = to; m[0] = m[1] = rate; a.n = 2; a.phase = 'act'; a.top = 1e9;
     }
-    this.act = a; this.still = null; this.warp = this.tear = 0; this.rate = 1; this.advance = this.drive = 0; this.stride = 1;
+    this.act = a; this.still = null; this.warp = this.tear = 0; this.rate = 1; this.advance = this.drive = 0; this.stride = 1; if (a.freeLegs === 2) this.legs = 1;
     this.join(a.blend);
     return a;
   }
@@ -144,7 +147,7 @@ export class Animator {
     const st = this.still; if (st) { st.t += dt * st.rate * (st.clip.speed > 0 ? clamp(this.want / st.clip.speed, 0, 2.2) : 1); if (st.tail && st.t >= st.tail) { this.still = null; this.join(0.22, ALL, true); } }
     this.stepLoco(dt, bodyYaw);
     // Legs keep walking under a loaded arm.
-    const act = this.act, walk = act && (act.freeLegs || act.phase === 'wind') && (act.held || act.freeLegs) && this.want > 0.15 ? 1 : 0;
+    const act = this.act, walk = act && act.freeLegs === 2 ? 1 : act && (act.freeLegs || act.phase === 'wind') && (act.held || act.freeLegs) && this.want > 0.15 ? 1 : 0;
     if (walk !== (this.legsOn ? 1 : 0)) { this.legsOn = !!walk; }
     this.legs = damp(this.legs, walk, walk ? 14 : 22, dt); if (this.legs < 0.004) this.legs = 0;
 
@@ -198,16 +201,22 @@ export class Animator {
     const from = this.speed; this.speed = damp(from, this.want, this.want > from ? 13 : 17, dt); if (this.speed < 0.02 && this.want === 0) this.speed = 0;
     const moving = this.speed > 0.05, rel = moving ? wrapPi(this.moveYaw - bodyYaw) : 0;
     const wantBack = moving && Math.abs(rel) > (this.back < 0 ? 1.45 : 1.85) ? -1 : 1;
-    if (wantBack !== this.back) { this.back = wantBack; this.join(0.2, ALL); }
+    const other = wantBack !== this.back; if (other) { this.back = wantBack; this.join(0.2, ALL); }
     const t = this.back < 0 ? wrapPi(rel + Math.PI) : rel;
     this.turn = damp(this.turn, clamp(t, -1.25, 1.25), 11, dt);
-    if (from === 0 && this.speed > 0) this.phase01 = this.lead[0] * Math.sin(t) + this.lead[1] * Math.cos(t) > 0 ? 0.02 : 0.52; // the foot in front carries, the other one leaves
+    if (moving && (other || from <= 0.05)) this.phase01 = this.first(clamp(t, -1.25, 1.25));
     // Phase: 0 left foot lands, 0.5 right foot lands. One cycle covers `stride` metres.
     const w = this.clips.get(this.use.walk), r = this.clips.get(this.use.run), vw = w.speed || 1.4, vr = Math.max(r.speed || 4.4, vw + 0.5), s = this.speed;
     const go = clamp(s / (vw * 0.55)); this.wMove = clamp(glide(this.moves, go * (2 - go), 26, dt)); this.wRun = clamp(glide(this.runs, smooth((s - vw * 1.12) / (vr * 0.86 - vw * 1.12)), 26, dt));
     const stride = lerp(vw * w.dur * lerp(0.45, 1, clamp(s / vw)), vr * r.dur * lerp(0.8, 1, clamp(s / vr)), this.wRun);
-    const step = (s / Math.max(stride, 0.2)) * dt * this.back, p = this.phase01, n = p + step;
+    const step = (Math.max(s, this.want) / Math.max(stride, 0.2)) * dt * this.back, p = this.phase01, n = p + step;       // the feet go with the ground, also while he gathers speed
     this.phase01 = n - Math.floor(n);
+  }
+
+  // A walk begins on the feet as they are: the one already in front carries, from the place where it stands, and the other one leaves.
+  first(turn) {
+    const c = this.clips.get(this.use.walk), F = this.stand, s = Math.sin(turn), k = Math.cos(turn), l = F[0] * s + F[1] * k, r = F[2] * s + F[3] * k, side = this.back < 0 === l < r ? 0 : 1;
+    return c.ahead ? (c.carrying(side, side ? r : l) / c.dur + side * 0.5) % 1 : side * 0.5 + 0.02;
   }
 
   gait(clip, back, out) {

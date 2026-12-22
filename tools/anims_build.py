@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anims_src
 from anims_rig import *
 from anims_hero import HERO
-from anims_carry import CARRY
+from anims_carry import CARRY, stow_table
 from anims_dead import FRAIS, FRAIS_F
 from anims_old import ANCIEN
 from anims_giant import ABOMINATION
@@ -59,7 +59,8 @@ def main():
             if w and all(np.isscalar(x[0]) for x in w.values()):
                 d['feet'] = {s: [int(x[0]), int(x[1]) + (F if x[1] < x[0] else 0)] for s, x in w.items()}
             clips[n] = d
-        js = json.dumps({'fps': FPS, 'unit': 'int16', 'joints': JOINTS, 'clips': clips}, separators=(',', ':'))
+        own = {'stow': stow_table(sk)} if cid == 'hero' else {}                  # where his weapons sleep
+        js = json.dumps({'fps': FPS, 'unit': 'int16', 'joints': JOINTS, 'clips': clips, **own}, separators=(',', ':'))
         write(os.path.join(a.out, cid + '.anim.bin'), data, 'wb')
         write(os.path.join(a.out, cid + '.anim.json'), js, 'w')
         print('%s: %d clips, %.0f KB, %.1f s' % (cid, len(clips), (len(data) + len(js)) / 1024, time.time() - t0))

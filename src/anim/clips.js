@@ -44,6 +44,13 @@ export class Clip {
   // Is this foot (0 left, 1 right) on the ground at time t?
   down(side, t) { let f = Math.round(t * this.fps); if (this.loop) f = ((f % this.span) + this.span) % this.span; return this.feet[side][f < 0 ? 0 : f >= this.n ? this.n - 1 : f]; }
 
+  // Seconds after its landing at which this foot, on the ground, is that far in front of the body.
+  carrying(side, front) {
+    const z = this.ahead[side], from = Math.round(this.strike[side] * this.fps), n = this.span; let best = 0, far = 1e9;
+    for (let i = 0; i < n && this.feet[side][(from + i) % n]; i++) { const a = z[(from + i) % n] - front, b = z[(from + i + 1) % n] - front, u = a > 0 && b < 0 ? a / (a - b) : 0, d = u > 0 ? 0 : Math.abs(a); if (d < far) { far = d; best = i + u; } }
+    return best / this.fps;
+  }
+
   // Metres already travelled forward at time t, as a fraction of the whole blow.
   travelled(t) {
     const T = this.travel; if (!T) return -1;
@@ -114,6 +121,7 @@ function contacts(c, skel) {
     fk(skel, pose, p, q);
     for (let s = 0; s < 2; s++) { y[s][f] = Math.min(p[feet[s] * 3 + 1] - skel.bindPos[feet[s] * 3 + 1], p[toes[s] * 3 + 1] - skel.bindPos[toes[s] * 3 + 1]); z[s][f] = p[feet[s] * 3 + 2]; x[s][f] = p[feet[s] * 3]; }
   }
+  if (c.loop && c.speed > 0) c.ahead = z;                                                      // how far in front of the body each foot is
   c.feet = [new Uint8Array(n), new Uint8Array(n)]; c.strike = [0, 0.5 * c.dur];
   for (let s = 0; s < 2; s++) {
     let low = 1e9; for (let f = 0; f < n; f++) low = Math.min(low, y[s][f]);
@@ -153,6 +161,6 @@ function flip(c, skel) {
     }
   }
   const m = Object.create(Clip.prototype);
-  Object.assign(m, c, { data: out, base: 0, feet: [c.feet[1], c.feet[0]], strike: [c.strike[1], c.strike[0]], mirrored: c });
+  Object.assign(m, c, { data: out, base: 0, feet: [c.feet[1], c.feet[0]], strike: [c.strike[1], c.strike[0]], ahead: c.ahead && [c.ahead[1], c.ahead[0]], mirrored: c });
   return m;
 }

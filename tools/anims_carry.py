@@ -211,6 +211,182 @@ def hero_rest(sk):
     return out(cut(c, 0, F - 2), loop=True)
 
 
+# ---------------------------------------------------------------- the weapon put away, and fetched
+# Where each one sleeps on a body of 1.8 m standing straight (metres: x to his left, y up, z in front): the joint that carries it, where its grip is, where it points,
+# which way its flat side looks, how far it comes out before it is free. swing: it hangs. loop: a band round the haft, at this height of the weapon.
+STOW = {
+    'epee': dict(on='Hips', at=(0.225, 1.03, 0.15), way=(0.16, -0.82, -0.55), flat=(1, 0.1, 0), out=0.44, swing=True),
+    'dague': dict(on='Hips', at=(0.20, 1.02, 0.17), way=(0.12, -0.90, -0.42), flat=(1, 0.1, 0), out=0.24, swing=True),
+    'or': dict(on='Spine', at=(-0.20, 1.50, -0.25), way=(0.42, -0.905, -0.03), flat=(0, 0, 1), out=0.46),
+    'hache': dict(on='Spine', at=(-0.15, 1.36, -0.25), way=(0.40, -0.915, -0.03), flat=(0, 0, 1), out=0.34, loop=0.30),
+}
+
+
+def place(sk, id):
+    """the same in the frame of the joint: position, orientation (+Y along the weapon, +X its edge)"""
+    s, L, j = STOW[id], sk.leg / 0.98, J[STOW[id]['on']]
+    back = qinv(sk.rw[j])
+    return qrot(back, np.array(s['at'], float) * L - sk.rp[j]), qmul(back, frame_q(norm(np.array(s['way'], float)), np.array(s['flat'], float)))
+
+
+def stow_table(sk):
+    """what the game needs of it"""
+    r = lambda v: [round(float(x), 5) for x in np.ravel(v)]
+    t = {}
+    for id, s in STOW.items():
+        p, q = place(sk, id)
+        t[id] = dict(on=s['on'], p=r(p), q=r(q), out=s['out'], **({'swing': True} if s.get('swing') else {}), **({'loop': s['loop']} if 'loop' in s else {}))
+    return t
+
+
+def held(clip, f=0):
+    """where the weapon is in the right hand, and how it is turned"""
+    P, W = clip.fk()
+    gp, gq = grip_of(clip.sk)
+    j = J['RightHand']
+    return P[f, j] + qrot(W[f, j], gp), qmul(W[f, j], gq)
+
+
+def smoother(x):
+    x = np.clip(x, 0, 1)
+    return x * x * x * (x * (6 * x - 15) + 10)
+
+
+def asleep(c, id, gone):
+    """where a weapon is along the way into its place; gone: 0 when its point is at the mouth, 1 when it is home. Grip and orientation, (F,3) and (F,4)"""
+    s, (P, W) = STOW[id], c.fk()
+    p, q = place(c.sk, id)
+    j = J[s['on']]
+    q = qmul(W[:, j], q)
+    return P[:, j] + qrot(W[:, j], p) - qrot(q, Y) * (s['out'] * (1 - gone))[:, None], q
+
+
+KIND = {'epee': 'sword', 'or': 'sword', 'hache': 'axe', 'dague': 'dagger'}
+
+
+def gesture(sk, id, F, T, way, body, eyes, elbow, left, fetch=False):
+    """a weapon put away, or fetched: what the arms do between the guard and the place where it sleeps (the legs are those of the walk).
+    T: free, the point finds the mouth or leaves it; home, it is in, or the hand closes on it; hand, when the hand lets go, or starts to reach for it.
+    way: poses between the guard and the mouth [(t, grip, direction, normal)]; body, eyes, elbow: keys of the chest, of what he looks at, of where the right elbow points;
+    left: the other hand, keys of its weight and, when it steadies the leather, how far under the grip, its fingers and its palm"""
+    guard, c = hero_idle(sk, KIND[id])['clip'], hold(hero_rest(sk)['clip'], 0, F)
+    c.h[:, [0, 2]] += hero_rest(sk)['clip'].h[0, [0, 2]]
+    L, t, a, b = sk.leg / 0.98, c.t, T['free'], T['home']
+    rot(c, 'torso', body)
+    grip, turned = asleep(c, id, smoother((t - a) / (b - a)))
+    f = int(round(a * FPS))
+    mid = [(k, np.array(p, float) * L, frame_q(norm(np.array(d, float)), np.array(n, float))) for k, p, d, n in way]
+    ks = [(a, grip[f], turned[f])] + mid + [(t[-1], *held(guard))] if fetch else [(0, *held(guard))] + mid + [(a, grip[f], turned[f])]
+    free = (t > a if fetch else t < a)[:, None]
+    pos, q = np.where(free, path(t, [k[:2] for k in ks]), grip), qcont(np.where(free, spline_q(t, [(k, r) for k, _, r in ks]), turned))
+    # the hand is on the weapon, or free
+    w = smooth01((t - T['hand']) / (b - 0.01 - T['hand'])) if fetch else 1 - smooth01((t - T['hand']) / (t[-1] - 0.03 - T['hand']))
+    look(c, eyes, 0.75)
+    gp, gq = grip_of(sk)
+    carry(c, 'Right', pos - qrot(qmul(q, qinv(gq)), gp), q, weight=w, elbow=path(t, elbow))
+    weight, *steady = left
+    weight = keys(t, weight)
+    if steady:
+        down, fingers, palm = steady
+        grip, turned = asleep(c, id, np.ones(F))
+        fingers = np.array(fingers, float)
+        spot = grip + (qrot(turned, Y) * down + [0.035, 0, 0] - norm(fingers) * 0.085) * L
+        reach(c, 'Left', spot, hand_q(fingers, np.array(palm, float), 'Left'), weight=weight, elbow=np.array([0.55, -0.3, -0.85]))
+    else:                                                                        # it leaves the weapon, or comes back to it
+        P, W = guard.fk()
+        j = J['LeftHand']
+        reach(c, 'Left', P[0, j] + np.outer(1 - weight, [0.05, -0.05, 0.02]), W[0, j], weight=weight, elbow=np.array([0.75, -0.6, -0.2]))
+    return out(c, marks={'grab': b, 'free': a, 'end': t[-1]} if fetch else {'in': a, 'home': b, 'end': t[-1]})
+
+
+def stow_hip(sk, id):
+    """the point goes down along the left leg, finds the mouth without his looking for long, and slides home"""
+    s = 1 if id == 'epee' else 0.62
+    return gesture(sk, id, 31, dict(free=0.34, home=0.62, hand=0.68),
+                   way=[(0.17, (0.04, 1.27, 0.40), (0.42, -0.62, 0.62), (1, 0.4, 0.2))],
+                   body=[(0, (3, -6, 0)), (0.30, (9, 17, 0)), (0.62, (8, 13, 0)), (0.98, (0, 0, 0))],
+                   eyes=[(0, (0, 1.36, 3.2)), (0.22, (0.75, 0.75, 1.1)), (0.5, (0.65, 0.8, 1.2)), (0.85, (0, 1.4, 4.0))],
+                   elbow=[(0, (-0.55, -0.55, -0.65)), (0.3, (-0.75, 0.1, 0.4)), (0.62, (-0.7, -0.35, 0.3)), (0.98, (-0.75, -0.5, -0.4))],
+                   left=([(0, 0.0), (0.22, 1.0), (0.66, 1.0), (0.98, 0.0)], 0.17 * s, (-0.2, -0.45, 0.85), (-1, 0, -0.15)))
+
+
+def bare_hip(sk, id):
+    """thumb on the guard, and out"""
+    s = 1 if id == 'epee' else 0.62
+    return gesture(sk, id, 18, dict(free=0.33, home=0.14, hand=0.0),
+                   way=[(0.44, (0.02, 1.24, 0.42), (0.45, -0.25, 0.85), (1, 0.35, 0.2))],
+                   body=[(0, (2, 6, 0)), (0.14, (8, 16, 0)), (0.33, (4, -2, 0)), (0.56, (4, -9, 0))],
+                   eyes=[(0, (0.2, 1.3, 3.0)), (0.3, (0, 1.36, 3.2))],
+                   elbow=[(0, (-0.75, -0.4, 0.2)), (0.14, (-0.7, -0.3, 0.35)), (0.33, (-0.75, 0.1, 0.4)), (0.56, (-0.55, -0.55, -0.65))],
+                   left=([(0, 0.0), (0.11, 1.0), (0.30, 1.0), (0.46, 0.35), (0.56, 0.0)], 0.17 * s, (-0.2, -0.45, 0.85), (-1, 0, -0.15)), fetch=True)
+
+
+def stow_back(sk, id):
+    """over the shoulder: the iron goes up, passes behind the head and falls into place by its own weight"""
+    return gesture(sk, id, 34, dict(free=0.48, home=0.74, hand=0.80),
+                   way=[(0.17, (-0.20, 1.44, 0.34), (-0.05, 0.96, 0.27), (0, 0.27, -0.96)), (0.32, (-0.30, 1.80, 0.12), (-0.10, 0.30, -0.95), (0, -0.95, -0.30))],
+                   body=[(0, (3, -6, 0)), (0.32, (-3, -14, -5)), (0.50, (6, -10, -4)), (0.76, (8, -6, -3)), (1.06, (0, 0, 0))],
+                   eyes=[(0, (0, 1.36, 3.2)), (0.4, (0.9, 1.05, 2.4)), (0.75, (0.5, 1.15, 3.0)), (1.0, (0, 1.4, 4.0))],
+                   elbow=[(0, (-0.55, -0.55, -0.65)), (0.2, (-0.8, -0.3, 0.3)), (0.36, (-0.65, 0.45, 0.6)), (0.76, (-0.55, 0.65, 0.6)), (1.06, (-0.75, -0.5, -0.4))],
+                   left=([(0, 1.0), (0.08, 1.0), (0.42, 0.0)],))
+
+
+def bare_back(sk, id):
+    """the hand behind the neck, a pull, and the weight comes over the shoulder"""
+    return gesture(sk, id, 20, dict(free=0.35, home=0.16, hand=0.0),
+                   way=[(0.43, (-0.28, 1.76, 0.16), (-0.08, 0.55, -0.83), (0, -0.83, -0.55)), (0.52, (-0.18, 1.48, 0.36), (0.02, 0.95, 0.30), (0, 0.30, -0.95))],
+                   body=[(0, (2, 0, 0)), (0.16, (6, -10, -4)), (0.36, (-3, -14, -5)), (0.63, (4, -9, 0))],
+                   eyes=[(0, (0, 1.4, 4.0)), (0.3, (0.2, 1.3, 3.2)), (0.6, (0, 1.36, 3.2))],
+                   elbow=[(0, (-0.7, 0.2, 0.6)), (0.16, (-0.55, 0.65, 0.6)), (0.40, (-0.65, 0.45, 0.6)), (0.63, (-0.55, -0.55, -0.65))],
+                   left=([(0, 0.0), (0.40, 0.0), (0.60, 1.0)],), fetch=True)
+
+
+# ---------------------------------------------------------------- a spear has no scabbard: at peace it is a staff
+BUTT = 0.80                                                                   # metres from the hand to the end of the shaft
+
+
+def staff(c, foot, hand, loop=True):
+    """the spear upright in the right hand. foot: where its end is (F,3); hand: where he holds it, x and z (F,2): the shaft gives the height"""
+    d = hand - foot[:, [0, 2]]
+    grip = np.stack([hand[:, 0], foot[:, 1] + np.sqrt(BUTT ** 2 - (d ** 2).sum(1)), hand[:, 1]], 1)
+    q = frame_q(norm(grip - foot), np.array([1.0, 0, 0.2]))
+    gp, gq = grip_of(c.sk)
+    return carry(c, 'Right', grip - qrot(qmul(q, qinv(gq)), gp), q, elbow=np.array([-0.6, -0.35, -0.7]), loop=loop)
+
+
+def pilgrim(c, ph, way, start, share, front, at=0.12, swing=0.17):
+    """he walks with it: it comes down at `start`, stays where it is while he goes by, and is carried to the next place. way: metres in one cycle"""
+    u = (ph - start) % 1
+    k = np.clip((u - share) / (1 - share), 0, 1)
+    e = k * k * (3 - 2 * k)
+    z = np.where(u < share, front - way * u, front - way * share * (1 - e))
+    foot = np.stack([np.full(c.F, -0.37), 0.015 + 0.10 * np.sin(np.pi * k), z], 1)
+    return staff(c, foot, np.stack([np.full(c.F, -0.325), at + swing * np.cos(2 * np.pi * (u - 0.03))], 1))
+
+
+def spear_rest(sk):
+    o = hero_rest(sk)
+    c = o['clip']
+    b = np.sin(2 * np.pi * np.arange(c.F) / (c.F - 1))
+    staff(c, np.tile([-0.40, 0.015, 0.16], (c.F, 1)), np.stack([-0.335 + 0.006 * b, 0.13 + 0.008 * np.roll(b, 9)], 1))
+    return o
+
+
+def spear_stroll(sk):
+    c, w, ph, L = stride(sk)
+    bow(c, ph)
+    pend(c, 'Left', ph)
+    pilgrim(c, ph, WALK * L * c.F / FPS, 0.0, 0.56, 0.44)
+    return out(c, loop=True, speed=WALK * L, windows=w)
+
+
+def spear_limp(sk):
+    """the staff goes with the leg that drags, and carries its share"""
+    c, w, ph, L = limp(sk)
+    pilgrim(c, ph, LIMP * L * c.F / FPS, 0.46, 0.52, 0.38, at=0.14, swing=0.12)
+    return out(c, loop=True, speed=LIMP * L, windows=w)
+
+
 def of(f, kind):
     return lambda sk: f(sk, kind)
 
@@ -218,3 +394,7 @@ def of(f, kind):
 CARRY = dict(stance=lambda sk: out(hold(hero_stance(sk), 0, 2)), idle=hero_idle, walk=hero_walk, limp=hero_limp, rest=hero_rest, stroll=hero_stroll, limp_free=hero_limp_free)
 for _k in ('dagger', 'spear', 'axe'):
     CARRY.update({'idle_' + _k: of(hero_idle, _k), 'walk_' + _k: of(hero_walk, _k), 'limp_' + _k: of(hero_limp, _k)})
+CARRY.update(rest_spear=spear_rest, stroll_spear=spear_stroll, limp_free_spear=spear_limp)
+for _w, _s in STOW.items():
+    _in, _out = (stow_hip, bare_hip) if _s['on'] == 'Hips' else (stow_back, bare_back)
+    CARRY.update({'stow_' + _w: of(_in, _w), 'bare_' + _w: of(_out, _w)})

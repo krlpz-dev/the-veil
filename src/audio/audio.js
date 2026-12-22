@@ -6,6 +6,7 @@
 //   heartbeat -------------------------------------------------------^ (heard from inside, never muffled)
 
 import { stone } from './stone.js';
+import { leather } from './leather.js';
 
 const MASTER = 0.7;
 const VOICES = 24;
@@ -194,10 +195,12 @@ export class AudioBox {
     } catch (e) { this.warn(e); }
   }
 
-  // Stone on stone: 'grind' (drags for dur seconds), 'thud', 'crumbs'. It needs no file.
-  stone(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) {
+  // What is made on the spot and needs no file. Stone on stone: 'grind' (drags for dur seconds), 'thud', 'crumbs'. A blade and its leather: 'in', 'home', 'out', 'hang'.
+  stone(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) { this.once(stone, 22050, kind, dur, gain, rate); }
+  leather(kind, { dur = 0.25, gain = 1, rate = 1 } = {}) { this.once(leather, 32000, kind, dur, gain, rate); }
+  once(make, sr, kind, dur, gain, rate) {
     const c = this.ctx; if (!c || this.muted) return;
-    try { const sr = 22050, d = stone(kind, dur, sr), b = c.createBuffer(1, d.length, sr), s = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(d); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.start(); } catch (e) { this.warn(e); }
+    try { const d = make(kind, dur, sr), b = c.createBuffer(1, d.length, sr), s = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(d); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.start(); } catch (e) { this.warn(e); }
   }
 
   // ---- loops
