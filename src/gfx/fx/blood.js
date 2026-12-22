@@ -121,7 +121,7 @@ void bloodOn(vec2 xz, inout vec3 albedo, inout vec3 n, inout float rough, inout 
   vec2 fall = m - vec2(bField(uv + vec2(uBloodPx.x * 1.5, 0.)), bField(uv + vec2(0., uBloodPx.y * 1.5)));   // towards the outside of the stain
   float thick = clamp((f - .58) / .36, 0., 1.), wet = clamp(b.a * 1.4 - .4 * (1. - thick), 0., 1.);
   float kb = step(b.r, b.g) * step(b.b, b.g), kv = smoothstep(.49, .51, b.b + f - m), two = smoothstep(.40, .47, thick + (n2.x - .5) * .30);
-  // two flat tones, hardly any green in them: under this wisp anything else turns to rust. Dry, they go brown, then black.
+  // two flat tones, hardly any green in them: under this gaze anything else turns to rust. Dry, they go brown, then black.
   vec3 red = mix(mix(vec3(.060, .0060, .0035), vec3(.028, .0035, .0025), two), mix(vec3(.150, .0010, .0014), vec3(.044, .0004, .0007), two), wet);
   red *= mix(clamp(.45 + lum * 7., .4, 1.3), 1., clamp(.25 + thick * 2., 0., 1.));           // a thin film lets the painting through
   red *= .55 + .45 * smoothstep(.525, .565, f);                                              // it dries from the edge
@@ -130,10 +130,10 @@ void bloodOn(vec2 xz, inout vec3 albedo, inout vec3 n, inout float rough, inout 
   gOwn = max(gOwn, cover * .75);
 #endif
   n = normalize(mix(n, vec3(-n2.y * .10, 1., -n2.z * .10), cover * clamp(.35 + thick, 0., .95)));
-  // Wet: the wisp itself is seen in it, broken by the skin of the liquid, and the edge that faces it keeps a thread of light.
-  vec2 e = xz - uWispPos.xz - uView.xz * (uWispPos.y / uView.y) + n1.yz * .022 + n2.yz * .075;
+  // Wet: the gaze itself is seen in it, broken by the skin of the liquid, and the edge that faces it keeps a thread of light.
+  vec2 e = xz - uGazePos.xz - uView.xz * (uGazePos.y / uView.y) + n1.yz * .022 + n2.yz * .075;
   float seen = (1. - smoothstep(.040, .052, length(e * vec2(1., .55)))) * smoothstep(.10, .30, thick), g = length(fall);
-  vec2 az = normalize(normalize(uWispPos - vec3(xz.x, 0., xz.y)).xz + uView.xz);
+  vec2 az = normalize(normalize(uGazePos - vec3(xz.x, 0., xz.y)).xz + uView.xz);
   float edge = smoothstep(.72, .86, dot(fall, az) / (g + 1e-4)) * smoothstep(.535, .55, f) * (1. - smoothstep(.58, .62, f)) * step(.30, n1.x) * step(.010, g);
   float lump = step(.62, dot(n2.yz, az) * (.6 + .5 * n1.x)) * kb * thick;                    // tar is never flat
   albedo += (vec3(.34, .60, .38) * seen + vec3(.24, .21, .20) * edge + vec3(.030, .030, .034) * lump) * wet * cover * (1. - kv);

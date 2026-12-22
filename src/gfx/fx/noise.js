@@ -1,7 +1,7 @@
 import { DataTexture, RGBAFormat, UnsignedByteType, RepeatWrapping, LinearFilter } from 'three';
 import { makeRng } from '../../core/rng.js';
 
-// One small tiling noise shared by the flames, the mist, the wisp and the Eye.
+// One small tiling noise shared by the flames, the mist and the Eye.
 // R soft clouds, G finer clouds, B thin ridges, A white grain.
 const SIZE = 128;
 let shared = null;

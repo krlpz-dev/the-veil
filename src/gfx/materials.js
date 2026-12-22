@@ -105,7 +105,7 @@ void main() {
   }
   if (uAlpha < 0.995 && uAlpha < bayer8(gl_FragCoord.xy) + 0.01) discard;
 
-  gBias = 0.55; gWrap = 0.0; gWisp = 1.4; gOwn = 0.5; gKey = 1.0;
+  gBias = 0.55; gWrap = 0.0; gGaze = 1.4; gOwn = 0.5; gKey = 1.0;
   float low = 1.0;
 #ifdef SEGMENTS
   // painted like the rest: black hearts, pale tips, dark creases, feet in the dark. Bodies stay darker than the ground they stand on.
@@ -119,20 +119,20 @@ void main() {
     float l = dot(alb, vec3(0.3, 0.59, 0.11));
     alb = alb * vec3(0.8, 1.0, 1.05) * 1.9 / (1.0 + l * 14.0) * mix(0.3, 1.0, smoothstep(0.45, 0.97, dot(N, uView)));
     n = normalize(uView + (n - uView) * 1.9);                             // folds are pushed, as a painter would
-    gOwn = 0.85; gKey = 0.75; gWisp = 0.35;
+    gOwn = 0.85; gKey = 0.75; gGaze = 0.35;
   }
 #endif
   float nv = clamp(dot(n, uView), 0.0, 1.0), turn = 1.0 - clamp(dot(N, uView), 0.0, 1.0);
   float bend = length(fwidth(N)), round_ = smoothstep(0.02, 0.16, bend) * (1.0 - smoothstep(0.7, 1.3, bend)), rim = smoothstep(0.4, 0.8, turn) * round_;      // flat cloth and tangled hair have no edge of light
   vec3 c = shade(alb * uDim * mix(1.0, 0.3, smoothstep(0.35, 0.8, turn) * round_), n, vPos, clamp(rough, 0.12, 1.0), metal, ao, thick);
-  // silhouettes come off the ground by a line of ink, and off the dark by a cold line from the sky, a green one on the side of the wisp, a warm one near a fire
-  vec3 lw = uWispPos - vPos; float d2 = dot(lw, lw), fall = min(wispFall(d2), 2.6);
+  // silhouettes come off the ground by a line of ink, and off the dark by a cold line from the sky, a green one on the side of the gaze, a warm one near a fire
+  vec3 lw = uGazePos - vPos; float d2 = dot(lw, lw), fall = min(gazeFall(d2), 2.6);
   vec3 left = normalize(uMoonDir - uView * dot(uMoonDir, uView));
   vec3 cold = mix(uMoon, dot(uMoon, vec3(0.4, 0.4, 0.2)) * vec3(0.8, 1.0, 1.3), 0.6);
 #ifndef SEGMENTS
   rim *= 1.0 - 0.6 * wool;
 #endif
-  c += uRim * rim * (cold * clamp(dot(N, left) * 1.5 - 0.15, 0.0, 1.0) * (1.0 - uDark) + uWispCol * fall * 0.35 * clamp(dot(N, lw * inversesqrt(d2 + 1e-4)) * 1.3 - 0.1, 0.0, 1.0) + gEdge * 0.3) * (0.32 + alb * 2.0);
+  c += uRim * rim * (cold * clamp(dot(N, left) * 1.5 - 0.15, 0.0, 1.0) * (1.0 - uDark) + uGazeCol * fall * 0.35 * clamp(dot(N, lw * inversesqrt(d2 + 1e-4)) * 1.3 - 0.1, 0.0, 1.0) + gEdge * 0.3) * (0.32 + alb * 2.0);
 #ifdef SEGMENTS
   // what lives and wants you (uRim over 1): the night lies on its head and shoulders, whatever the ground is
   if (uRim > 1.01) c += cold * (uRim - 1.0) * (1.0 - uDark) * smoothstep(0.25, 0.95, dot(n, normalize(left + vec3(0.0, 0.9, 0.0)))) * (0.055 + alb * 2.6) * low * (1.0 - vCap);
@@ -145,7 +145,7 @@ void main() {
 #else
     e = 0.3 + 0.7 * smoothstep(-0.2, 0.9, e);
 #endif
-    c += uShine * metal * (alb * 1.6 + 0.05) * e * ((uSky * 2.4 + uMoon * 1.2) * (1.0 - uDark) + mix(uWispCol, vec3(0.8, 1.0, 0.8), 0.4) * fall * 0.5) * ao;
+    c += uShine * metal * (alb * 1.6 + 0.05) * e * ((uSky * 2.4 + uMoon * 1.2) * (1.0 - uDark) + mix(uGazeCol, vec3(0.8, 1.0, 0.8), 0.4) * fall * 0.5) * ao;
   }
   c += ember * vec3(2.6, 0.62, 0.09) * (0.7 + 0.3 * sin(uTime * 23.0 + vRest.y * 40.0));
   c += uFlash * (pow(1.0 - nv, 1.6) * vec3(1.5, 1.6, 1.45) + alb * 0.5);

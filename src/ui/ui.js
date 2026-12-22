@@ -32,7 +32,7 @@ export class UI {
     this.still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.values = { sound: true, vibration: true, ...(settings || {}) };
     injectStyle(); setGrid();
-    const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = 'fr'; this.host.append(el);
+    const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
     this.fonts = this.loadFonts(); this.measure();
     this.makeTurn(); this.makePeek(); this.listen();

@@ -1,4 +1,4 @@
-import { PLACES, REMAINS, WEAPONS as WORDS } from '../data/texts.fr.js';
+import { PLACES, REMAINS, WEAPONS as WORDS } from '../data/texts.en.js';
 
 // The first words after having looked into the pupil. Once, twice, and from then on.
 const DEEPER = [PLACES.silence[1], PLACES.ruines[2], PLACES.cour[2]];
@@ -6,14 +6,16 @@ const DEEPER = [PLACES.silence[1], PLACES.ruines[2], PLACES.cour[2]];
 // What a sentence names has to be there: [its word, where it may be said, the place it was written for].
 const has = (re) => (b) => b.props.some((p) => re.test(p.id)), scene = (id) => (b) => b.scene === id, NEVER = () => false;
 const NAMED = [
-  [/lanterne/, has(/^lantern/), NEVER],
-  [/attaché/, has(/^(fence|stakes|cart|well|door)/), NEVER],
-  [/table/, scene('table'), scene('table')],
-  [/genoux/, has(/^(statue|stele|altar|head|hand|plaque)/), scene('autel')],
-  [/portes/, () => true, scene('maison')],
-  [/pas de cloche/, (b) => !has(/^bell/)(b), NEVER],
-  [/bannières/, has(/^banner/), NEVER],
-  [/deux bols/, (b) => b.props.filter((p) => p.id === 'bowls').length === 1, NEVER],
+  [/lantern/, has(/^lantern/), NEVER],
+  [/dog was tied/, has(/^(fence|stakes|cart|well|door)/), NEVER],
+  [/laid for six/, scene('table'), scene('table')],
+  [/^Knees/, has(/^(statue|stele|altar|head|hand|plaque)/), scene('autel')],
+  [/^Every door/, () => true, scene('maison')],
+  [/no bell/, (b) => !has(/^bell/)(b), NEVER],
+  [/banners/, has(/^banner/), NEVER],
+  [/all standing/, has(/^stand_/), scene('audience')],
+  [/kept your place/, () => true, scene('banquet')],
+  [/two bowls/, (b) => b.props.filter((p) => p.id === 'bowls').length === 1, NEVER],
 ];
 // 0: it would be a lie here. 1: it may be said. 2: it is about this very place.
 export function suits(text, build) {

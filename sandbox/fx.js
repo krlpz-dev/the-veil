@@ -63,7 +63,7 @@ const T = window.T = {
 const at = (y) => V(T.foe.x, y, T.foe.z), buttons = {
   blow: () => T.strike('light1'), heavy: () => T.strike('heavy'), scratch: () => T.cut(0.2), wound: () => T.cut(0.55), kill: () => { T.cut(1); fx.gibs(at(1.1), V(1, 0, -0.2), 4); fx.glint(at(1.2)); stage.post.flash(); }, black: () => T.cut(0.8, 'black'), void: () => T.cut(0.8, 'void'),
   spurt: () => fx.spurt((o) => o.copy(at(1.4)), (o) => o.set(0.3, 1, 0.2), 4), souls: () => fx.soul(at(0.4), null, 8), sparks: () => fx.sparks(at(1.2), V(0.6, 0.4, 0.2), 14), wave: () => fx.wave(V(T.hero.x, 0, T.hero.z), 1.8), warn: () => { T.foe.eyes = T.foe.eyes > 1 ? 0.8 : 1.7; if (T.foe.eyes > 1) fx.glint(at(1.3), 1, 'warn'); },
-  pool: () => stage.decals.pool(T.hero.x + 0.4, T.hero.z + 0.6, 0.7, 5), hurt: () => { stage.wisp.wound(0.5, V(-1, 0, 0.3)); stage.post.hit(0.6); }, fear: () => { stage.wisp.fear = stage.wisp.fear ? 0 : 1; }, low: () => stage.wisp.set(0.12), full: () => stage.wisp.set(1), white: () => stage.wisp.setWhite((T.white = 1 - (T.white || 0))), die: () => stage.wisp.die(), live: () => stage.wisp.revive(1),
+  pool: () => stage.decals.pool(T.hero.x + 0.4, T.hero.z + 0.6, 0.7, 5), hurt: () => { stage.gaze.wound(0.5, V(-1, 0, 0.3)); stage.post.hit(0.6); }, fear: () => { stage.gaze.fear = stage.gaze.fear ? 0 : 1; }, low: () => stage.gaze.set(0.12), full: () => stage.gaze.set(1), white: () => stage.gaze.setWhite((T.white = 1 - (T.white || 0))), die: () => stage.gaze.die(), live: () => stage.gaze.revive(1),
   take: () => fx.void(T.foe.body, { dur: 1.1 }), blink: () => stage.post.lid(1, 0.3).then(() => stage.post.lid(0, 0.35)), dark: () => T.dark(stage.lights.dark > 0.5 ? 0 : 1), eye: () => { if (stage.eye.visible) { stage.eye.close(); T.dark(0); } else { stage.eye.open(T.hero.x, T.hero.z, 9); T.dark(1); } },
 };
 for (const k in buttons) { const b = document.createElement('button'); b.textContent = k; b.onclick = buttons[k]; document.getElementById('p').append(b); }
@@ -77,7 +77,7 @@ weapons = w; weapons.material = stage.rigidMaterial({ map: w.map });
 phys.setWorld(makeWorld(build));
 T.hero = await person('hero', spot[0], spot[1], 1.9, Q.get('weapon') || 'epee');
 T.foe = await person(zone === 'foret' ? 'frais' : 'ancien', spot[0] + 1.15, spot[1] - 0.45, -1.2); T.other = await person(zone === 'foret' ? 'frais_f' : 'ancien', spot[0] - 1.3, spot[1] - 3.4, 0.35);
-stage.cam.target.set(spot[0], 0, spot[1]); stage.build(build); stage.wisp.follow(T.hero, true);
-if (Q.has('life')) stage.wisp.revive(+Q.get('life')); if (Q.has('dark')) T.dark(+Q.get('dark'));
+stage.cam.target.set(spot[0], 0, spot[1]); stage.build(build); stage.gaze.follow(T.hero, true);
+if (Q.has('life')) stage.gaze.revive(+Q.get('life')); if (Q.has('dark')) T.dark(+Q.get('dark'));
 for (let i = 0; i < 3; i++) step(1 / 60); window.READY = true;
 if (!STILL) { let last = performance.now(); const loop = (now) => { step(Math.min(0.05, (now - last) / 1000)); last = now; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }

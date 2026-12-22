@@ -38,7 +38,7 @@ export class Noble extends Brain {
       if (what === 'load' && e.d < 3 && this.rng.chance(0.65)) this.patience = 0;
       if (what === 'recover' && e.d < 2.8 && this.rng.chance(this.mood === 1 ? 0.55 : 0.8)) this.patience = 0;
     }
-    if (e.closing > 2.4 && e.d < 4 && e.d > 2 && this.rng.chance(dt * (this.mood === 1 ? 4 : 7))) this.patience = 0;      // you run at it
+    if (e.closing > 1.55 && e.d < 4 && e.d > 2 && this.rng.chance(dt * (this.mood === 1 ? 4 : 7))) this.patience = 0;      // you come at it
     if (this.patience > 0 || Math.abs(e.off) > 0.45) return;
     this.ask -= dt; if (this.ask > 0) return; this.ask = 0.1;
     if (e.d > B.slash1.far + 0.1) {

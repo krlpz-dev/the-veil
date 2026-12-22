@@ -10,7 +10,7 @@ import { campNames } from '../src/world/camps.js';
 import { shape, VARIANTS } from '../src/world/shapes.js';
 import { KINDS } from '../src/data/biomes.js';
 import { ENEMIES } from '../src/data/enemies.js';
-import { PAGE_ORDER } from '../src/data/texts.fr.js';
+import { PAGE_ORDER } from '../src/data/texts.en.js';
 import { makeRng } from '../src/core/rng.js';
 import * as M from '../src/game/meta.js';
 import { existsSync, readFileSync } from 'node:fs';

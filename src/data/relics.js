@@ -1,4 +1,4 @@
-// Objects you can carry. The words are in texts.fr.js, the effects are applied by src/game/relics.js.
+// Objects you can carry. The words are in texts.en.js, the effects are applied by src/game/relics.js.
 export const RELICS = {
   os_noir: { max: 2, once: true },
   bague: { max: 1 },

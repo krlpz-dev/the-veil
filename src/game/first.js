@@ -1,4 +1,4 @@
-import { FIRST } from '../data/texts.fr.js';
+import { FIRST } from '../data/texts.en.js';
 import { HINT_KEYS } from './meta.js';
 
 // The very first steps, with a light hand. Each hint is given once in a lifetime and leaves as soon as the thumb has understood:

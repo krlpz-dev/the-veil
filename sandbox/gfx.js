@@ -7,7 +7,7 @@ import { Body } from '../src/actors/body.js';
 import { phys } from '../src/physics/phys.js';
 import { ZONES } from './gfx_zones.js';
 
-// The picture alone: a place, a hero, the dead, a wisp. Nothing plays.
+// The picture alone: a place, a hero, the dead, a gaze. Nothing plays.
 //   ?zone=foret|ruines|cour       a hand-made place        ?zone=foret:meute:3   the real one (biome:kind:seed)
 //   &still=1  no loop, window.T drives    &q=540  internal width    &empty=1  nobody
 const Q = new URLSearchParams(location.search), canvas = document.getElementById('c'), info = document.getElementById('info');
@@ -20,7 +20,7 @@ const BASE = Q.get('assets') || '../assets/', assets = {}, actors = [], DT = 1 /
 const real = window.fetch.bind(window); window.fetch = async (u, o) => { const r = await real(u, o); return /\.anim\.(json|bin)$/.test(u) && (!r.ok || /html/.test(r.headers.get('content-type') || '')) ? real(u.replace(/\w+\.anim/, 'frais.anim'), o) : r; };
 let weapons = null, time = 0, zone = null, world = null, hero = null;
 const CHAR = { precedent: 'hero' }, ARMS = { hero: 'epee', ancien: 'epee_rouillee', noble: 'or' };
-const S = window.S = { wisp: null, look: null };       // S.wisp = [x, z]: the wisp goes there instead of following the hero. S.look: the camera too
+const S = window.S = { gaze: null, look: null };       // S.gaze = [x, z]: the gaze goes there instead of following the hero. S.look: the camera too
 
 async function actor(type, x, z, yaw = 0, o = {}) {
   const id = CHAR[type] || type, a = assets[id] || (assets[id] = await loadChar(BASE + 'chars/', id));
@@ -77,9 +77,9 @@ function frame(dt) {
   time += dt;
   for (let left = dt; left > 1e-6; left -= DT) { const h = Math.min(left, DT); for (const b of actors) one(b, h); phys.step(h); }
   view();
-  const key = S.wisp ? 'at' : 'hero';
-  if (S.wisp) { ghost.x = S.wisp[0] + 0.42; ghost.z = S.wisp[1] - 0.18; }
-  if (S.tied !== key) { stage.wisp.follow(S.wisp ? ghost : hero, true); S.tied = key; }
+  const key = S.gaze ? 'at' : 'hero';
+  if (S.gaze) { ghost.x = S.gaze[0] + 0.42; ghost.z = S.gaze[1] - 0.18; }
+  if (S.tied !== key) { stage.gaze.follow(S.gaze ? ghost : hero, true); S.tied = key; }
   stage.render(dt, time, dt);
 }
 // Shows one of the internal maps on the whole screen: T.map(stage.cast.soft.texture, 'rrr')

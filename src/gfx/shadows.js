@@ -157,7 +157,7 @@ export function coarse(g) {
   return (u.coarse = t);
 }
 
-// Ground map around the wisp. R: bodies, thrown by the wisp. G: bodies, thrown by the nearest fire. B: walls, trunks, stones (from the polar map).
+// Ground map around the gaze. R: bodies, thrown by the gaze. G: bodies, thrown by the nearest fire. B: walls, trunks, stones (from the polar map).
 // A: contact of the bodies with the ground.
 export class CastMap {
   constructor(size = 512, metres = 15) {
@@ -173,20 +173,20 @@ export class CastMap {
     this.uMapW = { value: new Vector3() }; this.uMapF = { value: new Vector3() };
     this.outW = { value: new Vector4(1, 0, 0, 0) }; this.outF = { value: new Vector4(0, 1, 0, 0) };
     this.stat = fullScreen(/* glsl */`
-      varying vec2 vUv; uniform highp sampler2D uPolar; uniform vec3 uWispPos; uniform vec3 uMap;
+      varying vec2 vUv; uniform highp sampler2D uPolar; uniform vec3 uGazePos; uniform vec3 uMap;
       float at(int k, float d, int n) {
         vec4 o = texelFetch(uPolar, ivec2(k & (n - 1), 0), 0);
-        vec2 top = uWispPos.y * (1.0 - d * o.yw);
+        vec2 top = uGazePos.y * (1.0 - d * o.yw);
         vec2 s = smoothstep(o.xz, o.xz + 0.08, vec2(d)) * smoothstep(-0.12, 0.2, top);
         return max(s.x, s.y);
       }
       void main() {
-        vec2 q = (vUv - 0.5) / uMap.z + uMap.xy - uWispPos.xz;
+        vec2 q = (vUv - 0.5) / uMap.z + uMap.xy - uGazePos.xz;
         float d = length(q); int n = textureSize(uPolar, 0).x;
         float u = (atan(q.y, q.x) * 0.15915494 + 0.5) * float(n), s = 0.0;
         for (int i = 0; i < 9; i++) s += at(int(floor(u + (float(i) - 4.0) * float(n) * 0.0014)), d, n) * (1.0 - abs(float(i) - 4.0) * 0.17);
         gl_FragColor = vec4(0.0, 0.0, s / 5.6, 0.0);
-      }`, { uPolar: lightUniforms.uPolar, uWispPos: lightUniforms.uWispPos, uMap: this.uMapW });
+      }`, { uPolar: lightUniforms.uPolar, uGazePos: lightUniforms.uGazePos, uMap: this.uMapW });
     this.statScene = new Scene(); this.statScene.matrixWorldAutoUpdate = false; this.statScene.add(this.stat);
     // Penumbra: the farther from the light, the softer.
     this.blur = fullScreen(/* glsl */`
@@ -200,7 +200,7 @@ export class CastMap {
         gl_FragColor = c;
       }`, { uSrc: { value: this.raw.texture }, uTexel: { value: 1 / size }, uMetres: { value: metres } });
     this.blurScene = new Scene(); this.blurScene.matrixWorldAutoUpdate = false; this.blurScene.add(this.blur);
-    this.spots = new Spots(this.uMapW); this.crowd = 0;                 // how many bodies are close to the wisp
+    this.spots = new Spots(this.uMapW); this.crowd = 0;                 // how many bodies are close to the gaze
     this.draws = 0;
   }
   // One flat material per mesh: shares uSegOn with the material of the mesh.
@@ -221,7 +221,7 @@ export class CastMap {
   remove(obj) {
     const list = this.casters.get(obj);
     if (!list) return;
-    for (const e of list) { e.wisp.dispose(); if (e.fire) e.fire.dispose(); }
+    for (const e of list) { e.gaze.dispose(); if (e.fire) e.fire.dispose(); }
     this.casters.delete(obj);
   }
   // The meshes of a caster may change while it lives (weapon taken or dropped, cape): looked at each frame, cheap.
@@ -231,21 +231,21 @@ export class CastMap {
       if (!m.isMesh || m.userData.noCast) return;
       let e = list[n];
       if (!e || e.mesh !== m || e.src !== m.material) {
-        e = list.find((v) => v.mesh === m && v.src === m.material) || { mesh: m, src: m.material, wisp: this.flat(m, false), fire: null };
+        e = list.find((v) => v.mesh === m && v.src === m.material) || { mesh: m, src: m.material, gaze: this.flat(m, false), fire: null };
         const old = list.indexOf(e);
         if (old >= 0) list.splice(old, 1);
         list.splice(n, 0, e);
       }
       n++;
     });
-    while (list.length > n) { const e = list.pop(); e.wisp.dispose(); if (e.fire) e.fire.dispose(); }
+    while (list.length > n) { const e = list.pop(); e.gaze.dispose(); if (e.fire) e.fire.dispose(); }
     return n;
   }
-  render(renderer, wisp, fire, reach = 8) {
+  render(renderer, gaze, fire, reach = 8) {
     const half = this.metres / 2, scale = 1 / this.metres;
     // the map moves by whole texels: no crawling edges
-    const tex = this.metres / this.size, cx = Math.round(wisp.x / tex) * tex, cz = Math.round(wisp.z / tex) * tex;
-    this.uFromW.value.copy(wisp); this.uMapW.value.set(cx, cz, scale);
+    const tex = this.metres / this.size, cx = Math.round(gaze.x / tex) * tex, cz = Math.round(gaze.z / tex) * tex;
+    this.uFromW.value.copy(gaze); this.uMapW.value.set(cx, cz, scale);
     lightUniforms.uCastW.value.set(cx, cz, scale, 1);
     if (fire) {
       const fx = Math.round(fire.x / tex) * tex, fz = Math.round(fire.z / tex) * tex;
@@ -266,12 +266,12 @@ export class CastMap {
         const e = list[i], m = e.mesh, s = m.boundingSphere || m.geometry.boundingSphere;
         // bodies are skinned in world space, weapons are not: the sphere tells where a mesh really is
         if (s) at.copy(s.center).applyMatrix4(m.matrixWorld); else at.setFromMatrixPosition(m.matrixWorld);
-        const dx = at.x - wisp.x, dz = at.z - wisp.z;
+        const dx = at.x - gaze.x, dz = at.z - gaze.z;
         if (m.isSkinnedMesh && dx * dx + dz * dz < 18) this.crowd++;
         if (m.isSkinnedMesh && Math.abs(dx) < half && Math.abs(dz) < half) spots.body(m, s ? Math.max(0.8, s.radius / 1.7) : 1);
         const foe = m.userData.foe;                                 // what lives and wants you stands on darker ground, under a harder edge of night
         if (foe) { const up = foe.owner && foe.owner.alive !== false, u = m.material.uniforms; u.uRim.value += ((up ? FOE.rim : 1) - u.uRim.value) * 0.1; u.uDim.value += ((up ? FOE.dim : 0.8) - u.uDim.value) * 0.1; if (up && m.skeleton.pos) spots.put(m.skeleton.pos[J.Hips * 3], FOE.high, m.skeleton.pos[J.Hips * 3 + 2], FOE.pool, s ? Math.max(0.8, s.radius / 1.7) : 1); }
-        if (dx * dx + dz * dz < lim * lim) kids.push(this.stand(e, 'wisp'));
+        if (dx * dx + dz * dz < lim * lim) kids.push(this.stand(e, 'gaze'));
         if (fire) {
           const fx = at.x - fire.x, fz = at.z - fire.z;
           if (fx * fx + fz * fz < this.fireReach * this.fireReach) { if (!e.fire) e.fire = this.flat(m, true); kids.push(this.stand(e, 'fire')); }

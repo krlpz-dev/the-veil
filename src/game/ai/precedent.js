@@ -6,7 +6,7 @@ import { Brain } from './brain.js';
 // Your former body. It walks when you walk and waits when you wait. It does not make a sound.
 // It knows what you know: it leaves when your blow starts, it comes back when it ends, and it hates to see you hesitate.
 const HAND = { sword: { reach: 1.65, ideal: 2.9 }, dagger: { reach: 1.05, ideal: 2.4 }, spear: { reach: 2.35, ideal: 3.6 }, axe: { reach: 1.5, ideal: 2.8 } };
-const ROLL = { dur: 0.36, dist: 3, safe0: 0.03, safe1: 0.25 };
+const ROLL = { dur: 0.33, dist: 2.2, safe0: 0, safe1: 0.2 };
 
 export class Precedent extends Brain {
   constructor(e) {
@@ -44,8 +44,8 @@ export class Precedent extends Brain {
     const calm = Math.hypot(h.vx, h.vz) < 0.6 && h.phase === 'free';
     this.still = calm ? this.still + dt : 0;
     if (this.read()) return;
-    // You run at it: it goes first.
-    if (e.closing > 2.4 && e.now > this.metAt && Math.abs(e.off) < 0.5) {
+    // You come at it: it goes first.
+    if (e.closing > 1.5 && e.now > this.metAt && Math.abs(e.off) < 0.5) {
       const d = e.d - e.closing * (e.blows[this.def.light[0]].wind + 0.05);
       if (d < this.far - 0.25 && e.d < 4.6) { this.metAt = e.now + this.rng.range(0.5, 1.1); if (this.rng.chance(0.6)) { this.strike(0); return; } }
     }

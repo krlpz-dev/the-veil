@@ -2,8 +2,8 @@ import { clamp, lerp } from '../../core/mathx.js';
 import { MODE } from './batch.js';
 import { CELL } from './atlas.js';
 
-// What the player lives on. Each mote is torn out of the corpse on a thread that snaps, hesitates in the air like a spark
-// that has nowhere to go, sees the wisp, then rushes: arrivals are regular, like a scale being climbed.
+// What the player lives on: pale threads drawn out of the corpse. Each one holds, gives, hesitates in the air, then is pulled into him.
+// Arrivals are regular, like a scale being climbed.
 const MAX = 64, TAIL = 6;
 
 export class Souls {
@@ -37,18 +37,16 @@ export class Souls {
       else {
         const to = this._to(i), u = clamp((t - T1) / this.dur[i]), e = u * u * (0.35 + 0.65 * u) - 0.0559 * (1 - u), dx = to.x - hx, dy = to.y - hy, dz = to.z - hz, l = Math.sqrt(dx * dx + dz * dz) || 1, sd = Math.sin(u * Math.PI) * this.side[i] * Math.min(0.8, l * 0.30);
         x = hx + dx * e - (dz / l) * sd; y = hy + dy * e + Math.sin(u * Math.PI) * 0.22; z = hz + dz * e + (dx / l) * sd;
-        if (t >= T2) { this.on[i] = 0; const f = this.done[i]; this.getTo[i] = null; this.done[i] = null; f?.(this.idx[i]); this.fx.stage?.wisp?.feed?.(0.02); continue; }
+        if (t >= T2) { this.on[i] = 0; const f = this.done[i]; this.getTo[i] = null; this.done[i] = null; f?.(this.idx[i]); this.fx.stage?.gaze?.feed?.(0.02); continue; }
       }
       const rush = t > T1, o = i * TAIL * 3, f = 1 - Math.exp(-dt * (rush ? 62 : 30)); Q[o] = x; Q[o + 1] = y; Q[o + 2] = z;
       for (let k = 1, q = o + 3; k < TAIL; k++, q += 3) { Q[q] += (Q[q - 3] - Q[q]) * f; Q[q + 1] += (Q[q - 2] - Q[q + 1]) * f; Q[q + 2] += (Q[q - 1] - Q[q + 2]) * f; }
       for (let k = 0, q = o; k < TAIL - 1; k++, q += 3) {                        // the light it leaves behind: long only when it is fast
         const m = 1 - k / (TAIL - 1), dx = Q[q] - Q[q + 3], dy = Q[q + 1] - Q[q + 4], dz = Q[q + 2] - Q[q + 5]; if (dx * dx + dy * dy + dz * dz < 4e-4) break;
-        B.put(Q[q], Q[q + 1], Q[q + 2], rush && k < 2 ? 0.030 : 0, Q[q + 3], Q[q + 4], Q[q + 5], MODE.STREAK, 0.04 + 0.18 * m, 0.18 + 0.64 * m, 0.08 + 0.28 * m, 1, CELL.rope, 0, 0.7, 0.4);
+        B.put(Q[q], Q[q + 1], Q[q + 2], rush && k < 2 ? 0.024 : 0, Q[q + 3], Q[q + 4], Q[q + 5], MODE.STREAK, 0.10 + 0.52 * m, 0.10 + 0.50 * m, 0.09 + 0.42 * m, 1, CELL.rope, 0, 0.7, 0.4);
       }
-      // a spark: a white grain, four points of green round it that breathe one after the other
-      const beat = Math.sin(time * 9 + s * 3), w = rush || this.big[i] || beat > 0.55 ? 5 : 3, g = 0.72 + 0.28 * beat;
-      B.put(x, y, z, w, 0, 0, 0.1, MODE.PIXEL, 0.16 * g, 0.80 * g, 0.34 * g, 1, CELL.ember, 0, 0.35, 0.5); B.put(x, y, z, w === 5 ? 3 : 1, 0, 0, 0.11, MODE.PIXEL, 0.88, 1.0, 0.90, 1, CELL.ember, 0, 0, 0.5);
+      B.put(x, y, z, 1, 0, 0, 0.11, MODE.PIXEL, 0.80, 0.78, 0.68, 1, CELL.ember, 0, 0, 0.5);        // the end of the thread
     }
   }
-  _to(i) { const f = this.getTo[i], w = this.fx.stage?.wisp?.pos; const p = typeof f === 'function' ? f(this.to) || this.to : f || w || this.to; return p; }
+  _to(i) { const f = this.getTo[i], w = this.fx.stage?.hero; const p = typeof f === 'function' ? f(this.to) || this.to : f || w || this.to; return p; }
 }

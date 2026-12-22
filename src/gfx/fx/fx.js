@@ -139,25 +139,6 @@ export class Fx {
     }
   }
   _drip(s) { const P = this.parts, p = s.getP(_a) || _a, B = BLOOD[s.kind], i = P.spawn(1); if (i < 0) return; P.at(i, p.x + rr(-0.03, 0.03), p.y, p.z + rr(-0.03, 0.03), rr(-0.2, 0.2), 0, rr(-0.2, 0.2), 1.5, 0.03); P.draw[i] = DRAW.STREAK; P.cell[i] = CELL.tear; P.grav[i] = 12.5; P.kind[i] = s.kind; P.land[i] = LAND.SPLAT; P.lit[i] = B.wet; P.tint(i, B.a[0], B.a[1], B.a[2]); }
-  // The wisp is torn: threads of light that fly off, curl and go out.
-  _tear(p, d, amount, hue) {
-    const P = this.parts, n = 2 + Math.round(amount * 4);
-    for (let r = 0; r < n; r++) {
-      const v = rr(2.2, 5.5), ex = d.x * v + rr(-1.4, 1.4), ey = rr(-0.3, 2.4), ez = d.z * v + rr(-1.4, 1.4), life = rr(0.5, 1.25), seed = R(); let prev = -1;
-      for (let j = 0; j < 6; j++) {
-        const i = P.spawn(4); if (i < 0) return; const q = 1 - j * 0.10;
-        P.at(i, p.x - ex * j * 0.008, p.y - ey * j * 0.008, p.z - ez * j * 0.008, ex * q + rr(-0.25, 0.25), ey * q + rr(-0.25, 0.25), ez * q + rr(-0.25, 0.25), life * (1 - j * 0.05), 0.014);
-        P.draw[i] = DRAW.ROPE; P.cell[i] = CELL.rope; P.len[i] = 0.3; P.lit[i] = 0; P.add[i] = 1; P.drag[i] = 3.4; P.grav[i] = 0.5; P.sway[i] = 6; P.kind[i] = 12; P.land[i] = LAND.NONE; P.tint(i, hue.x, hue.y, hue.z); P.seed[i] = (seed + j * 0.06) % 1; P.link[i] = prev; prev = i;
-      }
-    }
-    for (let r = 0; r < 6 + amount * 12; r++) { const i = P.spawn(3); if (i < 0) return; const v = rr(0.8, 6); P.at(i, p.x, p.y, p.z, d.x * v + rr(-1.5, 1.5), rr(-0.5, 2.6), d.z * v + rr(-1.5, 1.5), rr(0.3, 1.0), R() < 0.3 ? 2 : 1); P.draw[i] = DRAW.PIXEL; P.cell[i] = CELL.dot; P.cut0[i] = P.cut1[i] = 0.1; P.lit[i] = 0; P.add[i] = 1; P.drag[i] = 3; P.grav[i] = 1.5; P.sway[i] = 6; P.kind[i] = 12; P.land[i] = LAND.NONE; P.tint(i, hue.x, hue.y, hue.z); }
-  }
-  _mote(p, v, hue) {
-    const P = this.parts, i = P.spawn(1); if (i < 0) return; const j = 0.05;
-    P.at(i, p.x + rr(-j, j), p.y + rr(-j, j) + 0.03, p.z + rr(-j, j), v.x * 0.12 + rr(-0.12, 0.12), rr(0.12, 0.45), v.z * 0.12 + rr(-0.12, 0.12), rr(0.5, 1.5), 1);
-    P.draw[i] = DRAW.PIXEL; P.cell[i] = CELL.dot; P.cut0[i] = P.cut1[i] = 0.1; P.lit[i] = 0; P.add[i] = 1; P.drag[i] = 0.8; P.grav[i] = -0.12; P.sway[i] = 2.4; P.kind[i] = 12; P.land[i] = LAND.NONE; P.tint(i, hue.x, hue.y, hue.z);
-  }
-
   // ---- matter ---------------------------------------------------------------------------------------------------
   gibs(p, dir, n = 4, kind = 'red') {
     const P = this.parts, k = kindOf(kind);
@@ -249,7 +230,7 @@ export class Fx {
     this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(dt, time, this); this.mist.update(dt, time, t); this.voids.update(dt);
     B.begin(); this._ambient(time, t); this._colours(); P.draw_(B); this.souls.update(dt, time, B); this._glints(real); this._eyes(); B.end(); this.frame++;
   }
-  // Light cools down: sparks go white, orange, dull red; shreds of the wisp fade in three flat steps.
+  // Light cools down: sparks go white, orange, dull red.
   _colours() {
     const P = this.parts;
     for (let i = 0; i < P.max; i++) {

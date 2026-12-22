@@ -97,12 +97,12 @@ export class Director {
   get alive() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && !e.still) n++; return n; }
   get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware) n++; return n; }
 
-  // What the hero lets them hear: a run, a blow, a fall.
+  // What the hero lets them hear: his step if he does not hold it back, a blow, a fall.
   listen(dt) {
     const h = this.ctx.hero, v = Math.hypot(h.vx || 0, h.vz || 0);
-    const r = h.phase === 'dodge' ? 4.5 : h.phase === 'hit' ? 5.5 : v > 3 ? 5.2 : v > 1 ? 1.7 : 0;
+    const r = h.phase === 'dodge' ? 4.5 : h.phase === 'hit' ? 5.5 : v > 1.6 ? 2.5 : v > 0.9 ? 1.2 : 0;
     this.noise = Math.max(r, this.noise - 9 * dt);
-    if (r > 1) { this.sound.x = h.x; this.sound.z = h.z; this.sound.t = this.time; }
+    if (r > 1.5) { this.sound.x = h.x; this.sound.z = h.z; this.sound.t = this.time; }
   }
   heard(r) { this.noise = Math.max(this.noise, r); const h = this.ctx.hero; this.sound.x = h.x; this.sound.z = h.z; this.sound.t = this.time; }
 

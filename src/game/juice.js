@@ -8,7 +8,7 @@ import { SEG } from '../anim/skeleton.js';
 //   a true blow    a white star, two frames of flash, the rest of the world goes quiet for half a second
 //   the last one   time itself hesitates
 const LEAD = { swing_light: 0.09, swing_sword: 0.12, swing_heavy: 0.25 };   // where each swing is loudest
-const GUIDE = { see: 5.5, out: 0.85, beside: 0.85, perch: 0.38, run: 0.12, max: 0.6, wait: 2.4, round: 3.4, far: 1.8 };   // metres and seconds: how far ahead of him the wisp may go, when it shows the way
+const GUIDE = { see: 5.5, out: 0.8, wait: 2.4, round: 3.4, far: 2 };   // metres and seconds: how far from him the light may look, towards somebody or up the road
 const vec = () => ({ x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
 const V = vec(), W = vec(), AX = vec(), BX = vec();
 const LIMB = { [SEG.head]: 2.4, [SEG.torso]: 2.2, [SEG.thighL]: 2, [SEG.thighR]: 2 };   // seconds a stump goes on beating
@@ -16,7 +16,7 @@ const LIMB = { [SEG.head]: 2.4, [SEG.torso]: 2.2, [SEG.thighL]: 2, [SEG.thighR]:
 export class Juice {
   constructor(game) {
     this.g = game; this.ctx = game.ctx; this.owed = []; this.musicK = null; this.quiet = 0; this.warned = new WeakMap(); this.low = 0; this.lowSent = -1; this.voids = []; this.steel = new WeakSet();
-    this.ahead = { x: 0, y: 0, z: 0, dx: 0, dz: 0, yaw: 0, height: 1.8 };       // whom the wisp believes it follows
+    this.ahead = { x: 0, z: 0, dx: 0, dz: 0 };                                  // the point the light looks at
     this.calm = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
@@ -150,7 +150,7 @@ export class Juice {
     stage.post.hit?.(bite); this.buzz(60);
     const p = contact?.point; V.set(p?.x ?? hero.x, p?.y ?? 1.25, p?.z ?? hero.z); W.set(dx / l * 5, 1.5, dz / l * 5);
     stage.fx.blood(V, W, 0.45 + bite * 0.45, 'red');
-    stage.wisp.wound?.(bite, W.set(dx / l, 0.3, dz / l));
+    stage.gaze.wound?.(bite);
     audio.duck(0.85, 0.45);                                                    // the fight goes away for an instant: only his own body is heard
     this.play('hit_flesh', { gain: 1, rate: 0.86 }); this.play('hurt', { gain: 1.25, delay: 0.03 });
   }
@@ -165,9 +165,8 @@ export class Juice {
   perfect({ hero }) {
     const { stage, feel, audio } = this.ctx;
     feel.slow(0.3, 0.4);
-    stage.wisp.stretch?.(hero.dx, hero.dz);
     audio.duck(0.6, 0.45);
-    this.play('swing_heavy', { gain: 0.75, rate: 0.6, delay: -0.08 }); this.play('wisp_absorb', { gain: 0.5, rate: 1.32 });
+    this.play('swing_heavy', { gain: 0.75, rate: 0.6, delay: -0.08 }); this.play('light_in', { gain: 0.5, rate: 1.32 });
     this.buzz(15);
   }
 
@@ -192,7 +191,7 @@ export class Juice {
     const mine = who === hero, big = who.type === 'abomination', near = Math.abs(x - hero.x) < 7 && Math.abs(z - hero.z) < 11;
     if (!near) return;
     if (hand) { this.play('limb_drop', this.at(x, z, { gain: 0.16, rate: 1.25 })); return; }                              // somebody who has no legs left
-    const v = clamp((speed || 0) / 4.6), wet = stage.decals.wet?.(x, z) || 0;
+    const v = clamp((speed || 0) / 3.6), wet = stage.decals.wet?.(x, z) || 0;
     if (big) { this.play('abom_step', this.at(x, z, { gain: 0.5 + 0.4 * v })); stage.cam.shake(0.02 + 0.03 * v, 0.18); stage.fx.dust(V.set(x, 0.03, z), 0.5, 6); }
     else this.play(biome.step, this.at(x, z, { gain: (mine ? 0.2 : 0.13) + 0.3 * v * (mine ? 1 : 0.7), rate: 0.94 + Math.random() * 0.12 }));
     if (wet > 0.3 && mine) this.play('limb_drop', { gain: 0.1 + 0.12 * v, rate: 1.5 });      // one walks in it
@@ -253,12 +252,12 @@ export class Juice {
 
   // ---- souls: what one lives on -------------------------------------------------------------------------------------
   souls(target, gain, n) {
-    const { stage } = this.ctx, w = stage.lights.wisp.pos, debt = { left: n, each: gain / n, t: 0 }, p = target.body?.dead ? target.body.pos : null;
+    const { stage } = this.ctx, debt = { left: n, each: gain / n, t: 0 }, p = target.body?.dead ? target.body.pos : null;
     this.owed.push(debt);
-    stage.fx.soul(V.set(p ? p[0] : target.x, p ? Math.max(0.3, p[1]) : 0.9, p ? p[2] : target.z), () => w, n, (i) => {
+    stage.fx.soul(V.set(p ? p[0] : target.x, p ? Math.max(0.3, p[1]) : 0.9, p ? p[2] : target.z), (o) => { const h = this.ctx.hero; o.x = h.x; o.y = 1.25; o.z = h.z; return o; }, n, (i) => {
       if (debt.left <= 0) return;
       debt.left--; this.pay(debt.each);
-      this.play('wisp_absorb', { gain: 0.3 + 0.03 * n, rate: 0.92 + 0.07 * ((i ?? 0) % 6) });
+      this.play('light_in', { gain: 0.3 + 0.03 * n, rate: 0.92 + 0.07 * ((i ?? 0) % 6) });
     });
   }
   pay(v) { const { hero, relics } = this.ctx; hero.feed(v); hero.light = Math.min(hero.light, relics.maxLight); }
@@ -268,8 +267,8 @@ export class Juice {
     const { hero, stage, audio, director, build, kit, relics } = this.ctx;
     for (let i = this.owed.length - 1; i >= 0; i--) { const d = this.owed[i]; d.t += sim; if (d.left > 0 && d.t > 4) { this.pay(d.left * d.each); d.left = 0; } if (d.left <= 0) this.owed.splice(i, 1); }
     // life
-    if (hero.alive) stage.wisp.set?.(hero.light);
-    const white = relics.grace > 0 ? 1 : 0; if (white !== this.white) { this.white = white; stage.wisp.setWhite?.(white); }
+    if (hero.alive) stage.gaze.set?.(hero.light);
+    const white = relics.grace > 0 ? 1 : 0; if (white !== this.white) { this.white = white; stage.gaze.setWhite?.(white); }
     const low = hero.alive && this.g.run.playing ? clamp((0.3 - hero.light) / 0.2) : 0;
     this.low = damp(this.low, low, 4, real); if (this.low < 0.004) this.low = 0;
     if (Math.abs(this.low - this.lowSent) > 0.02 || (this.low === 0) !== (this.lowSent === 0)) { this.lowSent = this.low; audio.muffle(this.low); }
@@ -286,43 +285,32 @@ export class Juice {
     }
     if (relics.fires.length) this.fires();
     for (let i = this.voids.length - 1; i >= 0; i--) { const v = this.voids[i]; v.t += sim; if (v.t > 1.1 || v.b.gone) { if (!v.b.gone) v.b.group.visible = false; this.voids.splice(i, 1); } }
-    // the wisp is afraid: somebody near is about to strike
+    // somebody near is about to strike: the light tightens
     let fear = 0;
     for (const e of this.ctx.enemies) if (e.alive && e.phase === 'wind' && Math.hypot(e.x - hero.x, e.z - hero.z) < 4) fear = 1;
-    stage.wisp.fear = fear;
+    stage.gaze.fear = fear;
     this.lead(real);
     this.music(real, director, build);
   }
 
-  // The wisp does not trail behind his runs, and in a fight it floats out towards the one he must see coming: beside that body, never
-  // over its face, where the blow is announced. When the blow comes it is back against his neck.
+  // In a fight the light leans a little towards the one he must see coming. When he hesitates and nobody is near, it looks up the
+  // road for a moment, then comes back to him.
   lead(real, snap = false) {
     const { hero, stage } = this.ctx, l = this.ahead, on = !snap && hero.alive && this.g.run.playing, f = on ? hero.threatNear(GUIDE.see) : null;
     let x = 0, z = 0;
-    if (f && !stage.wisp.fear) {
-      const dx = f.x - hero.x, dz = f.z - hero.z, d = Math.hypot(dx, dz) || 1, a = Math.min(GUIDE.out, d * 0.4); x = dx / d * a; z = dz / d * a;
-      const own = Math.cos(hero.yaw) * GUIDE.perch, off = x + own - dx;
-      if (dz < -0.4 && Math.abs(off) < GUIDE.beside) {                          // on the side where it hides nobody; if there is none it stays at home
-        const l1 = this.covers(f.x - GUIDE.beside), r1 = this.covers(f.x + GUIDE.beside), s = l1 === r1 ? (l.dx + own < dx ? -1 : 1) : l1 < r1 ? -1 : 1;
-        if (Math.min(l1, r1) > 0) x = z = 0; else x = dx + s * GUIDE.beside - own;
-      }
-    }
-    if (hero.alive) { const v = Math.hypot(hero.vx, hero.vz), k = Math.min(GUIDE.run, GUIDE.max / (v || 1)); x += hero.vx * k; z += hero.vz * k; }
-    // He hesitates and nobody is near: it goes a little way up the road and comes back, as a dog would.
+    if (f) { const dx = f.x - hero.x, dz = f.z - hero.z, d = Math.hypot(dx, dz) || 1, a = Math.min(GUIDE.out, d * 0.3); x = dx / d * a; z = dz / d * a; }
     if (on && !f && !this.g.run.eyeOpen && hero.phase === 'free' && hero.speed < 0.3) {
       this.lost += real; const t = this.lost - GUIDE.wait, r = this.road;
       if (t > 0) {
         const u = t % GUIDE.round; if (u < this.round) this.way(r); this.round = u;
-        if (r.on) { const k = smooth(clamp(u / 0.8)) * (1 - smooth(clamp((u - 1.9) / 0.8))), dx = r.x - hero.x, dz = r.z - hero.z, d = Math.hypot(dx, dz) || 1, a = Math.min(GUIDE.far, d) * k; x += dx / d * a; z += dz / d * a; }
+        if (r.on) { const k = smooth(clamp(u / 0.9)) * (1 - smooth(clamp((u - 1.9) / 0.9))), dx = r.x - hero.x, dz = r.z - hero.z, d = Math.hypot(dx, dz) || 1, a = Math.min(GUIDE.far, d) * k; x = dx / d * a; z = dz / d * a; }
       }
     } else { this.lost = 0; this.round = 9; }
-    l.dx = snap ? 0 : damp(l.dx, x, 7, real); l.dz = snap ? 0 : damp(l.dz, z, 7, real);
-    l.x = hero.x + l.dx; l.z = hero.z + l.dz; l.yaw = hero.yaw;
-    if (snap) stage.wisp.follow?.(l, true);
+    l.dx = snap ? 0 : damp(l.dx, x, 5, real); l.dz = snap ? 0 : damp(l.dz, z, 5, real);
+    l.x = hero.x + l.dx; l.z = hero.z + l.dz;
+    if (snap) stage.gaze.follow?.(l, true);
   }
-  // How many bodies further up the screen the wisp would hide if it stood at x.
-  covers(x) { const { hero, enemies } = this.ctx; let n = 0; for (const e of enemies) if (e.alive && !e.hidden && e.z < hero.z - 0.4 && e.z > hero.z - 4.5 && Math.abs(e.x - x) < 0.5) n++; return n; }
-  // What it would do in his place: a hand that is still closed, a fire, otherwise the road; one road, then the other. Never the black page.
+  // Where it looks: a hand that is still closed, a fire, otherwise the road; one road, then the other. Never the black page.
   way(r) {
     const { hero, build } = this.ctx, lanes = build.lanes || [], goal = this.g.run.goal; let bd = 13; r.on = false;
     if (goal) { r.x = goal.x; r.z = goal.z; r.on = true; return; }

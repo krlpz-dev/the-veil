@@ -1,6 +1,6 @@
 // What survives death. Pure functions on a plain object (each one returns a new object), and a thin storage layer
 // that never throws: private mode, full storage or a damaged save only mean that nothing is remembered.
-import { PAGE_ORDER } from '../data/texts.fr.js';
+import { PAGE_ORDER } from '../data/texts.en.js';
 import { WEAPONS } from '../data/weapons.js';
 import { RELICS } from '../data/relics.js';
 

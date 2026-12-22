@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fake pictures of the game made with the kit alone, to judge the paintings under the real light, without a browser.
-   python3 -I tools/env_scene.py public/assets/env OUT.png foret|ruines|cour [--wisp x,y,z] [--day] [--flat]
+   python3 -I tools/env_scene.py public/assets/env OUT.png foret|ruines|cour [--gaze x,y,z] [--day] [--flat]
 Same camera, same light formulas as src/gfx/light.js."""
 import argparse
 import json
@@ -65,7 +65,7 @@ class Scene:
         self.void = np.zeros((self.h, self.w), bool)
         self.fires, self.casters = [], []
         self.biome = biome or dict(sky=[.055, .075, .095], under=[.02, .028, .024], moon=[.1, .14, .2], fog=[.03, .045, .045], mist=.35)
-        self.wisp = dict(p=np.array([.7, 1.35, .4]), r=6.5, i=1.0, c=np.array([.36, 1.0, .42]))
+        self.gaze = dict(p=np.array([.7, 1.35, .4]), r=6.5, i=1.0, c=np.array([.36, 1.0, .42]))
 
     def px(self, x, y, z):
         return (x - self.cx) * self.S + self.w / 2, ((z - self.cz) * SIN - y * COS) * self.S + self.h / 2
@@ -314,7 +314,7 @@ class Scene:
         m = np.clip((n @ MOON + .15) / 1.15, 0, 1)[..., None]
         ao = self.ao[..., None]
         out = c * ((under + (sky - under) * (n[..., 1:2] * .5 + .5)) * ao + moon * m * (ao * .6 + .4))
-        lights = [(self.wisp['p'], self.wisp['r'], self.wisp['c'] * self.wisp['i'], 3.4, .7)] + \
+        lights = [(self.gaze['p'], self.gaze['r'], self.gaze['c'] * self.gaze['i'], 3.4, .7)] + \
                  [(np.array(f[0]), f[1], np.array(f[2]), 2.2, .45) for f in self.fires]
         for p, r, col, gain, soft in lights:
             L = p - self.pos
@@ -371,7 +371,7 @@ def foret(kit, rng):
             P.append((rng.choice(['grass_a', 'grass_b', 'grass_a_2', 'grass_b_2', 'grass_a_3']), x, z, rng.uniform(.7, 1.05), bool(rng.integers(0, 2))))
     place(s, P)
     s.hero(-.1, .8)
-    s.wisp['p'] = np.array([.35, 1.45, .3])
+    s.gaze['p'] = np.array([.35, 1.45, .3])
     s.fires = [((-2.3, .7, 10.2), 6.0, np.array([1.0, .45, .14]) * 1.5)]
     return s
 
@@ -404,7 +404,7 @@ def ruines(kit, rng):
          ('statue_headless', 3.7, 1.9, 1, False), ('bones_2', 1.5, .3, 1, False), ('ruin_corner', -3.0, -11.2, 1, False), ('tree_dead_b', 3.4, 5.6, .8, False), ('slab', -.3, 5.0, 1, False)]
     place(s, P)
     s.hero(.1, .9)
-    s.wisp['p'] = np.array([-.3, 1.45, .4])
+    s.gaze['p'] = np.array([-.3, 1.45, .4])
     s.fires = [((3.6, 1.35, -10.2), 5.5, np.array([1.0, .45, .14]) * 1.3)]
     return s
 
@@ -442,7 +442,7 @@ def cour(kit, rng):
          ('ivy_wall', 1.5, -7.6, 1.0, True), ('candles', .9, -6.7, 1, False), ('stele_eye', -.9, -7.3, 1, False), ('skulls', -2.6, 5.4, 1, False), ('canopy_a', -2.4, 14.6, 1, False), ('canopy_a_2', 3.4, 12.4, 1, True)]
     place(s, P)
     s.hero(1.0, 1.6)
-    s.wisp['p'] = np.array([.5, 1.45, 1.1])
+    s.gaze['p'] = np.array([.5, 1.45, 1.1])
     s.fires += [((-3.4, 1.35, 3.6), 6, np.array([1.0, .45, .14]) * 1.3), ((3.4, 1.35, -.3), 6, np.array([1.0, .45, .14]) * 1.3)]
     return s
 
@@ -459,10 +459,10 @@ def place(s, P):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('kit'); ap.add_argument('out'); ap.add_argument('scene')
-    ap.add_argument('--wisp'); ap.add_argument('--day', action='store_true'); ap.add_argument('--flat', action='store_true'); ap.add_argument('--seed', type=int, default=4)
+    ap.add_argument('--gaze'); ap.add_argument('--day', action='store_true'); ap.add_argument('--flat', action='store_true'); ap.add_argument('--seed', type=int, default=4)
     o = ap.parse_args()
     s = dict(foret=foret, ruines=ruines, cour=cour)[o.scene](Kit(o.kit), np.random.default_rng(o.seed))
-    if o.wisp:
-        s.wisp['p'] = np.array([float(v) for v in o.wisp.split(',')])
+    if o.gaze:
+        s.gaze['p'] = np.array([float(v) for v in o.gaze.split(',')])
     im = s.render(o.day, o.flat)
     cv2.imwrite(o.out, (np.clip(im, 0, 1)[..., ::-1] * 255).round().astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])

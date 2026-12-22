@@ -16,12 +16,12 @@ import { makeFireMap } from './firemap.js';
 import { BIOMES } from '../data/biomes.js';
 import { PROPS } from '../data/props.js';
 import { clamp, damp, smoothstep } from '../core/mathx.js';
-import { Fx, Blood, Post, Eye, Wisp, BLOOD_GLSL, EYE_GLSL, flicker } from './fx/index.js';
+import { Fx, Blood, Post, Eye, Gaze, BLOOD_GLSL, EYE_GLSL, flicker } from './fx/index.js';
 
 const ROWS = 24, REACH = 11;
 const NIGHT = { foret: 1.62, ruines: 1.2, cour: 2.0 };   // how much of the sky of data/biomes.js comes down
 const HUE = { foret: [1.0, 1.05, 0.88], ruines: [0.95, 1, 1.2], cour: [1, 1, 1] };   // over the abyss the night is bluer, under the trees it is not
-const GLOW = { foret: 1.22, ruines: 0.95, cour: 1 };      // leaves drink more of the wisp than stone gives back
+const GLOW = { foret: 1.04, ruines: 0.95, cour: 1 };      // leaves drink more of the gaze than stone gives back
 const v = new Vector3();
 
 export class Stage {
@@ -36,7 +36,7 @@ export class Stage {
     this.paper = width; this.adaptive = adaptive; this.pace = new Pace(adaptive ? level : 0); this.plan = LEVELS[this.pace.level]; this.quality = width * this.plan.width;
     this.css = { w: canvas.clientWidth || 432, h: canvas.clientHeight || 936, dpr: 1 };
     this.target = new WebGLRenderTarget(4, 4, { format: RGBAFormat, type: UnsignedByteType, colorSpace: NoColorSpace, depthBuffer: true, stencilBuffer: false, generateMipmaps: false, minFilter: LinearFilter, magFilter: LinearFilter });
-    this.lights = { wisp: null, fires: [], dark: 0, fog: 1, exposure: 1 };
+    this.lights = { gaze: null, fires: [], dark: 0, fog: 1, exposure: 1 };
     this.slots = new Array(MAX_FIRES).fill(null);
     this.hideUniforms = { uHide: { value: new Vector4() }, uShow: { value: [new Vector4(), new Vector4()] }, uHideZ: { value: new Vector3() } };
     this.hide = true; this.opening = 1.25;          // painted things open in front of the hero (metres), wider when he is not alone
@@ -47,8 +47,8 @@ export class Stage {
     this.zone = null; this.kit = null; this.map = null; this.time = 0; this.frame = 0; this.count = { calls: 0, tris: 0 };
     this.mood = null; this.glow = 1;
     // Effects. Their chunks are compiled into the ground, the walls and the sprites.
-    this.decals = new Blood(this); this.eye = new Eye(this); this.wisp = new Wisp(this);
-    this.lights.wisp = this.wisp.light || { pos: new Vector3(0, 1.35, 0), radius: 6.5, intensity: 1, color: new Vector3(0.36, 1, 0.42) };
+    this.decals = new Blood(this); this.eye = new Eye(this); this.gaze = new Gaze(this);
+    this.lights.gaze = this.gaze.light || { pos: new Vector3(0, 2.7, 0), radius: 6.5, intensity: 1, color: new Vector3(0.5, 0.96, 0.62) };
     this.chunks = { blood: BLOOD_GLSL, eye: EYE_GLSL, hide: HIDE_GLSL, shared: Object.assign({}, this.decals.uniforms, this.eye.uniforms) };
     this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
     this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.paint.mesh, this.sprites.live.mesh);
@@ -185,19 +185,19 @@ export class Stage {
     this.cam.update(realDt, this.w, this.h);
     U.uTime.value = time; U.uDark.value = L.dark; U.uExposure.value = L.exposure;
     U.uFocus.value.copy(this.cam.target);
-    this.wisp.update(dt, time, realDt);
+    this.gaze.update(dt, time);
     if (this.eye.update) this.eye.update(dt, time, realDt);
-    const w = L.wisp;
-    U.uWispPos.value.copy(w.pos); U.uWispRad.value = Math.max(w.radius, 0.05); 
+    const w = L.gaze;
+    U.uGazePos.value.copy(w.pos); U.uGazeRad.value = Math.max(w.radius, 0.05); 
     const c = w.color, r0 = c.isColor ? c.r : c.x, g0 = c.isColor ? c.g : c.y, b0 = c.isColor ? c.b : c.z;
-    U.uWispCol.value.set(r0 * 0.95, g0 * 1.02, b0 * 1.3);                      // emerald rather than lime
+    U.uGazeCol.value.set(r0 * 0.95, g0 * 1.02, b0 * 1.3);                      // emerald rather than lime
     this.fades(realDt);
-    U.uWispInt.value = w.intensity * this.glow;
+    U.uGazeInt.value = w.intensity * this.glow;
     this.fires(realDt, time);
     this.sprites.update(realDt, time);
     this.hideHero(realDt);
 
-    // shadows of the wisp
+    // shadows of the gaze
     this.polar.build(0, w.pos.x, Math.max(w.pos.y, 0.4), w.pos.z, this.occluders, Math.min(REACH, w.radius + 1));
     this.polar.texture.needsUpdate = true;
     this.scene.updateMatrixWorld();
@@ -220,7 +220,7 @@ export class Stage {
   fades(dt) {
     const m = this.mood; if (!m) return;
     const U = lightUniforms, k = this.fresh ? 1 : 1 - Math.exp(-dt * 1.6);
-    const f = this.night = 0.4 + 0.6 * smoothstep(2.4, 6, this.lights.wisp.radius);     // the night closes in as the wisp dies
+    const f = this.night = 0.4 + 0.6 * smoothstep(2.4, 6, this.lights.gaze.radius);     // the night closes in as the gaze dies
     const go = (u, c, f) => { const a = u.value; a.x += (c[0] * f - a.x) * k; a.y += (c[1] * f - a.y) * k; a.z += (c[2] * f - a.z) * k; };
     go(U.uSky, m.sky, f); go(U.uUnder, m.under, f); go(U.uMoon, m.moon, f); go(U.uFog, m.fog, this.lights.fog * f);
     U.uMist.value += (m.mist - U.uMist.value) * k; this.glow += (m.glow - this.glow) * k;

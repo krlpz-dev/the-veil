@@ -1,7 +1,7 @@
 // Every screen of the interface with invented data, over a painted lie of a forest. And a place to try one's thumbs.
 //   ?still=1 : nothing moves by itself. await T.show('loot'), await T.step(0.5)
 //   ?safe=1  : pretends there is a notch
-import * as texts from '../src/data/texts.fr.js';
+import * as texts from '../src/data/texts.en.js';
 import { UI } from '../src/ui/ui.js';
 import { Input } from '../src/core/input.js';
 import { AudioBox } from '../src/audio/audio.js';

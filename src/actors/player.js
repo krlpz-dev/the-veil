@@ -4,10 +4,15 @@ import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.j
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
 // Everything he does costs breath. With none left, nothing leaves.
-const RUN = 4.6, WALK = 1.75, TURN = 14, AIM = 17;
+// He walks, he never runs: whatever wants him is faster. Wounded, he drags himself.
+// Once somebody is close he does not turn his back again: he comes at them, goes round them or backs away with his eyes on them.
+export const PACE = { walk: 2.0, hurt: 1.15, low: 0.25, sound: 0.62, side: 0.86, back: 0.7 };   // m/s whole and nearly out of light, the light at which each begins, and what is left of it sideways and backwards
+const TURN = 9, WATCH = 11, AIM = 17;
+const GUARD = { near: 4.6, far: 6, keep: 0.8 };                        // metres: his eyes go to somebody this close, leave them this far; another one must be closer by this much
 const REACH = { sword: 3.4, dagger: 3.2, spear: 4.4, axe: 3.4 };     // how far a blow looks for somebody to aim at
 const GAP = { sword: 0.42, dagger: 0.16, spear: 0.7, axe: 0.34 };    // the step forward stops this far from their skin
-export const DODGE = { dur: 0.36, dist: 3.0, safe0: 0.03, safe1: 0.25, rest: 0.16 };
+// One quick step, left, right or away, never a roll. Nobody near: there is nothing to step away from.
+export const DODGE = { dur: 0.32, dist: 2.05, safe0: 0.0, safe1: 0.2, rest: 0.2, near: 10 };
 export const PARRY = { window: 0.2, open: 0.25, turn: 1.75, front: 1.2, reply: 1.25 };   // the blade is up this long; turns this far towards who strikes; stops what comes from this far off his front
 const KEEP = { load: 0.45, dodge: 0.42, parry: 0.22 }, LINES = 3;            // how long a command waits for its turn: no line is ever lost
 const CHARGE = 0.25;                                                 // held this long after the weapon is up: fully loaded
@@ -23,7 +28,7 @@ export class Player {
     this.steer = { x: 0, z: 0, mag: 0 };                             // where the thumb points, in world space
     this.act = { id: '', move: null, def: null, t: 0, pt: 0, heavy: false, advance: 0, charged: false, hits: 0, slot: 0, line: 0, amp: 0.5, roll: 0 };
     this.targets = []; this.queue = Array.from({ length: LINES }, () => ({ x: 0, y: 0, len: 0, id: 0, t: 0, px: 0, py: 0 })); this.waiting = 0;
-    this.body = null; this.strike = null; this.token = 0; this.slot = 0; this.noise = 0;
+    this.body = null; this.strike = null; this.token = 0; this.slot = 0;
     this.revive();
   }
 
@@ -32,13 +37,13 @@ export class Player {
     this.want = null; this.wantT = 0; this.wantX = this.wantZ = 0; this.waiting = 0;
     this.side = 0; this.sideT = 0; this.lx = this.ly = 0; this.dodgeT = 0; this.restT = 0; this.parryT = 0; this.open = 0;
     this.breath = 1; this.winded = false; this.breathT = 0; this.gaspT = 0;
-    this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.locked = 0; this.auto = null; this.still = 0;
+    this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.foe = null; this.locked = 0; this.auto = null; this.still = 0;
     this.vx = this.vz = this.kx = this.kz = 0; this.wounds.total = 0; this.wounds.seg = {}; this.token++;
     this.act.move = null;
   }
 
   equip(id) { this.weapon = id; this.weaponDef = WEAPONS[id]; this.side = 0; this.body?.equip(id); }
-  place(x, z, yaw) { this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
+  place(x, z, yaw) { this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
 
   // ---- commands -----------------------------------------------------------------------------------------------------
   // Events of src/core/input.js. y > 0 is up the screen, that is -z.
@@ -52,7 +57,7 @@ export class Player {
     if (k === 'line') this.draw(e);
     else if (k === 'strike') this.draw(this.next());                          // any blow, to the other side
     else if (k === 'load') { this.held = true; this.ask('load'); }
-    else if (k === 'dodge') { this.held = false; this.waiting = 0; this.ask('dodge', e.x || 0, -(e.y || 0)); }
+    else if (k === 'dodge') { if (!this.foe && !this.threatNear(DODGE.near)) return; this.held = false; this.waiting = 0; this.ask('dodge', e.x || 0, -(e.y || 0)); }
     else if (k === 'parry') { this.held = false; this.waiting = 0; if (this.want !== 'dodge') this.ask('parry'); }
     else return;
     this.auto = null;
@@ -130,7 +135,6 @@ export class Player {
     if (this.safe > 0) this.safe -= dt;
     if (this.reply > 0) this.reply -= dt;
     if (this.locked > 0) this.locked -= dt;
-    if (this.noise > 0) this.noise -= dt;
     if (this.phase === 'free' && this.sideT > 0) { this.sideT -= dt; if (this.sideT <= 0) this.side = 0; }
     if (this.phase === 'stagger') { this.stagger -= dt; if (this.stagger <= 0) this.setPhase('free'); }
     if (this.phase === 'dodge') { this.dodgeT += dt; if (this.dodgeT >= DODGE.dur) { this.restT = DODGE.rest; this.setPhase('free'); } } else if (this.restT > 0) this.restT -= dt;
@@ -138,6 +142,7 @@ export class Player {
     else if (this.open > 0) { this.open -= dt; if (this.open <= 0 && this.phase === 'recover' && !a.move) this.setPhase('free'); }
     this.breathe(dt);
     if (this.want || this.waiting) this.serve(dt);
+    this.watch();
     this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= DODGE.safe1);
     if (this.loading) this.hold();
     this.face(dt);
@@ -239,9 +244,10 @@ export class Player {
     else if (p === 'end' && (this.phase === 'recover' || this.phase === 'hit' || this.phase === 'wind')) this.setPhase('free');
   }
 
-  // Who is this blow for? The stick decides, otherwise whoever stands in front, then whoever is close. Somebody the line crosses on the glass comes first.
+  // Who is this blow for? The stick decides, unless his eyes are already on somebody; then whoever stands in front, or is close.
+  // Somebody the line crosses on the glass comes first.
   aim(lx = 0, ly = 0, px = 0, py = 0) {
-    const s = this.steer, led = s.mag > 0.25, face = led ? yawOf(s.x, s.z) : this.yaw, reach = REACH[this.weaponDef.class], stage = this.ctx.stage;
+    const s = this.steer, held = this.foe, led = s.mag > 0.25 && !held, face = led ? yawOf(s.x, s.z) : this.yaw, reach = REACH[this.weaponDef.class], stage = this.ctx.stage;
     let best = null, bs = 1e9;
     for (const e of this.ctx.enemies) {
       if (!e.alive || e.hidden) continue;
@@ -249,7 +255,7 @@ export class Player {
       if (d > reach) continue;
       const off = Math.abs(wrapPi(yawOf(dx, dz) - face));
       if (led && off > 1.31) continue;
-      let s0 = d + off * (led ? 1.6 : 0.9) - (e === this.target ? 0.35 : 0) - (e.phase === 'wind' || e.phase === 'hit' ? 0.3 : 0) - (e === this.replyTo && this.reply > 0 ? 0.8 : 0);
+      let s0 = d + off * (led ? 1.6 : 0.9) - (e === (held || this.target) ? 0.35 : 0) - (held && s.mag > 0.25 && Math.abs(wrapPi(yawOf(dx, dz) - yawOf(s.x, s.z))) < 0.6 ? 0.5 : 0) - (e.phase === 'wind' || e.phase === 'hit' ? 0.3 : 0) - (e === this.replyTo && this.reply > 0 ? 0.8 : 0);
       if ((lx || ly) && px && stage?.toScreen) { SPOT.x = e.x; SPOT.y = 1.15; SPOT.z = e.z; const g = stage.toScreen(SPOT), u = g.x - px, v = py - g.y, along = u * lx + v * ly; if (along > -90 && along < 150 && Math.abs(u * ly - v * lx) < 36) s0 -= 1.2; }
       if (s0 < bs) { bs = s0; best = e; }
     }
@@ -291,17 +297,19 @@ export class Player {
     return r;
   }
 
-  // ---- dodge --------------------------------------------------------------------------------------------------------
+  // ---- the quick step -----------------------------------------------------------------------------------------------
+  // Where the thumb was thrown, eyes on them. Sideways it goes round them, so that they stay within reach of the answer.
   dodge(x, z) {
-    let l = Math.hypot(x, z);
+    let l = Math.hypot(x, z); const f = this.foe || this.threatNear(DODGE.near);
     if (l < 0.2) { const s = this.steer; if (s.mag > 0.15) { x = s.x; z = s.z; } else { x = -Math.sin(this.yaw); z = -Math.cos(this.yaw); } l = Math.hypot(x, z) || 1; }
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null;
     this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.spend(BREATH.dodge);
-    this.perfect = false; this.seen = null;
-    const yaw = yawOf(this.dx, this.dz), back = Math.abs(wrapPi(yaw - this.yaw)) > 2.0;     // backwards: eyes stay on them
-    this.dodgeYaw = back ? yaw + Math.PI : yaw; this.dodgeBack = back;
+    this.perfect = false; this.seen = null; this.around = f; this.dodgeYaw = f ? yawOf(f.x - this.x, f.z - this.z) : this.yaw;
+    const off = wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw), far = Math.abs(off);
+    this.dodgeWay = far > 2.36 ? 'back' : far < 0.6 ? 'in' : off > 0 ? 'left' : 'right';                    // his own left and right
     this.setPhase('dodge');
-    this.body.anim.play(back ? 'dodge' : 'roll', { dur: DODGE.dur + 0.1, blend: 0.05 });
+    const has = this.body.anim.clips, clip = { left: 'step_l', right: 'step_r', back: 'dodge', in: 'step_in' }[this.dodgeWay];
+    if (has?.has?.(clip)) this.body.anim.play(clip, { dur: DODGE.dur + 0.1, blend: 0.05 }); else this.body.anim.stop?.();      // without a clip of its own, the legs follow the ground
     this.ctx.relics?.onDodge();
     this.ctx.bus.emit('dodge', { hero: this, perfect: false, attacker: null });
   }
@@ -343,12 +351,25 @@ export class Player {
   }
 
   // ---- facing and walking -------------------------------------------------------------------------------------------
-  // Walking softly near one of them: he does not take his eyes off it. Running: he goes where he goes.
   threatNear(range) {
     let best = null, bd = range;
     for (const e of this.ctx.enemies) { if (!e.alive || e.awake === false || e.hidden) continue; const d = Math.hypot(e.x - this.x, e.z - this.z) - e.radius; if (d < bd) { bd = d; best = e; } }
     return best;
   }
+  // Whom his eyes are on. He does not let go of somebody for the first one who comes a little closer.
+  watch() {
+    const was = this.foe; let best = null, bs = 1e9;
+    for (const e of this.ctx.enemies) {
+      if (!e.alive || e.awake === false || e.hidden) continue;
+      const d = Math.hypot(e.x - this.x, e.z - this.z) - e.radius; if (d > (e === was ? GUARD.far : GUARD.near)) continue;
+      const v = d - (e === was ? GUARD.keep : 0) - (e.phase === 'wind' || e.phase === 'hit' ? 1.2 : 0); if (v < bs) { bs = v; best = e; }
+    }
+    this.foe = best;
+  }
+  // What his legs still give.
+  get pace() { return lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))); }
+  get hurt() { return 1 - smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low))); }
+
   face(dt) {
     const p = this.phase, s = this.steer;
     if (p === 'wind') {
@@ -357,11 +378,11 @@ export class Player {
       else if (this.loading && s.mag > 0.2) this.yaw = turnTowards(this.yaw, yawOf(s.x, s.z), AIM * 0.6 * dt);
       else if (this.aimYaw !== null) this.yaw = turnTowards(this.yaw, this.aimYaw, AIM * dt);
       if (this.loading && (!t || !t.alive)) this.target = this.aim();
-    } else if (p === 'dodge') this.yaw = turnTowards(this.yaw, this.dodgeYaw, 30 * dt);
+    } else if (p === 'dodge') { const f = this.around; if (f && f.alive) this.dodgeYaw = yawOf(f.x - this.x, f.z - this.z); this.yaw = turnTowards(this.yaw, this.dodgeYaw, 20 * dt); }
     else if (p === 'parry') this.yaw = turnTowards(this.yaw, this.guardYaw, 34 * dt);
     else if (p === 'free') {
-      const run = s.mag >= 0.45, foe = run ? null : this.threatNear(s.mag > 0.08 ? 5 : 3.6);
-      if (foe) this.yaw = turnTowards(this.yaw, yawOf(foe.x - this.x, foe.z - this.z), (s.mag > 0.08 ? TURN * 0.7 : 6) * dt);
+      const foe = this.foe;
+      if (foe) this.yaw = turnTowards(this.yaw, yawOf(foe.x - this.x, foe.z - this.z), WATCH * dt);
       else if (s.mag > 0.08) this.yaw = turnTowards(this.yaw, yawOf(s.x, s.z), TURN * dt);
       else if (this.auto) this.yaw = turnTowards(this.yaw, yawOf(this.auto.x - this.x, this.auto.z - this.z), TURN * 0.5 * dt);
       else if (this.gaze != null) this.yaw = turnTowards(this.yaw, this.gaze, 5 * dt);
@@ -370,21 +391,25 @@ export class Player {
 
   walk(dt) {
     const p = this.phase, s = this.steer, a = this.act, free = this.locked <= 0;
-    let gx = 0, gz = 0, up = RUN / 0.12, down = RUN / 0.09;
+    const most = this.pace, up = PACE.walk / 0.17, down = PACE.walk / 0.13; let gx = 0, gz = 0;
     if (s.mag >= 0.08) this.auto = null;                                                                  // the thumb takes over for good, or he would go back to where he was being led once it lets go
     if ((p === 'free' || p === 'recover' || (p === 'wind' && this.loading)) && free) {
-      const m = s.mag; let v = m < 0.08 ? 0 : m < 0.45 ? lerp(0.7, WALK, (m - 0.08) / 0.37) : lerp(WALK, RUN, smooth((m - 0.45) / 0.12));
-      if (this.loading) v = Math.min(v, RUN * 0.35);
+      const m = s.mag; let v = m < 0.08 ? 0 : lerp(0.6, most, clamp((m - 0.08) / 0.52));
+      if (this.loading) v = Math.min(v, 1.4);
+      if (v > 0) { const c = (s.x * Math.sin(this.yaw) + s.z * Math.cos(this.yaw)) / m; if (this.foe) v *= c > 0 ? lerp(PACE.side, 1, c) : lerp(PACE.side, PACE.back, -c); }
       if (p === 'recover') { const k = a.move ? a.pt / a.move.end : 0; v *= a.move ? smooth((k - 0.45) / 0.4) : 0.3; if (k > 0.8 && m > 0.3) { this.token++; this.body.anim.stop?.(); this.setPhase('free'); } }
       if (v > 0) { gx = s.x / m * v; gz = s.z / m * v; }
     }
     if (p === 'free' && this.auto && s.mag < 0.08) {
       const ax = this.auto.x - this.x, az = this.auto.z - this.z, l = Math.hypot(ax, az);
-      if (l < 0.12) { this.auto.done?.(); this.auto = null; } else { const v = Math.min(this.auto.speed || WALK, l * 5); gx = ax / l * v; gz = az / l * v; }
+      if (l < 0.12) { this.auto.done?.(); this.auto = null; } else { const v = Math.min(this.auto.speed || PACE.walk, l * 5); gx = ax / l * v; gz = az / l * v; }
     }
     let vx = this.vx, vz = this.vz;
     if (p === 'dodge') {
-      const k = clamp(this.dodgeT / DODGE.dur), v = DODGE.dist / DODGE.dur * 1.6 * Math.pow(1 - k, 0.6);   // integrates to exactly DODGE.dist
+      const k = clamp(this.dodgeT / DODGE.dur), v = DODGE.dist / DODGE.dur * 1.6 * Math.pow(1 - k, 0.6), f = this.around;   // integrates to exactly DODGE.dist
+      if (f && f.alive && (this.dodgeWay === 'left' || this.dodgeWay === 'right')) {                     // round them: what brings him closer or further fades away
+        const rx = f.x - this.x, rz = f.z - this.z, r = Math.hypot(rx, rz) || 1, c = (this.dx * rx + this.dz * rz) / r, e = c * Math.min(1, 9 * dt); this.dx -= rx / r * e; this.dz -= rz / r * e; const l = Math.hypot(this.dx, this.dz) || 1; this.dx /= l; this.dz /= l;
+      }
       vx = this.dx * v; vz = this.dz * v;
     } else {
       const ex = gx - vx, ez = gz - vz, e = Math.hypot(ex, ez), faster = gx * gx + gz * gz > vx * vx + vz * vz;
@@ -404,9 +429,8 @@ export class Player {
     const m = this.ctx.kit.moveCircle(this.x, this.z, this.radius, dx, dz, this.ctx.world);
     this.x = m.x; this.z = m.z;
     this.speed = Math.hypot(vx, vz); this.moving = this.speed > 0.3;
-    if (this.speed > 3.2 && p === 'free') this.noise = 0.3;                                                // a run can be heard
     this.still = this.speed < 0.15 && p === 'free' ? this.still + dt : 0;
-    if (p === 'free' || this.loading) this.body.anim.loco(this.speed, this.speed > 0.05 ? yawOf(vx, vz) : this.yaw);
+    if (p === 'free' || p === 'dodge' || this.loading) this.body.anim.loco(this.speed, this.speed > 0.05 ? yawOf(vx, vz) : this.yaw);
     else this.body.anim.loco(0, this.yaw);
   }
 

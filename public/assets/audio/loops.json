@@ -1,10 +1,4 @@
 {
- "wisp_hum": {
-  "file": "wisp_hum.mp3",
-  "loopStart": 0.19604,
-  "loopEnd": 6.19604,
-  "gain": 0.55
- },
  "fire": {
   "file": "fire.mp3",
   "loopStart": 0.18453,

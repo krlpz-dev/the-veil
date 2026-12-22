@@ -10,7 +10,7 @@ export async function player(skill = 'decent', seed = 1, every = 6) {
     // Plays at most `seconds`, stops as soon as until() is true. Gives back a line of state.
     async go(seconds, until = () => false, { bot = true, budget = 45 } = {}) {
       const t0 = performance.now(); let t = 0;
-      stage.render = (d, at, r) => { dt += d; real += r; time = at; if (++n % p.every) { stage.wisp.update(d, at, r); return; } draw(dt, time, real); dt = real = 0; };      // the wisp floats at its own pace
+      stage.render = (d, at, r) => { dt += d; real += r; time = at; if (++n % p.every) { stage.gaze.update(d, at, r); return; } draw(dt, time, real); dt = real = 0; };      // the gaze floats at its own pace
       try {
         while (t < seconds && !until() && performance.now() - t0 < budget * 1000) {
           if (bot) obey(game.ctx.input.sim, hand.think(1 / 60));

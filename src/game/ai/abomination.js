@@ -28,7 +28,7 @@ export class Abomination extends Brain {
     const off = Math.abs(e.off);
     if (e.d > 3) {
       if (e.d < 8.6 && e.d > 3.6 && e.los && off < 0.3 && this.chargeIn <= 0 && this.may('charge', dt, { lead: 0.55 })) { this.chargeIn = this.rng.range(3, 5.5); return; }
-      if (e.d < 4.4 && e.closing > 2 && off < 0.5 && this.rng.chance(dt * 6) && this.arm('sweep', dt)) return;       // you run into the arm
+      if (e.d < 4.4 && e.closing > 1.55 && off < 0.5 && this.rng.chance(dt * 6) && this.arm('sweep', dt)) return;       // you walk into the arm
       this.chase(e.d > 4.4 ? 3.3 : e.def.walk, 0, dt);
       return;
     }

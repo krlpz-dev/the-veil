@@ -1,4 +1,4 @@
-import { FIRST } from '../data/texts.fr.js';
+import { FIRST } from '../data/texts.en.js';
 
 // The Eye. Once in a run at most, never explained: every light goes out except yours, the dead stop and look down,
 // and the ground opens an eyelid under everybody. Do not move.
@@ -31,7 +31,7 @@ export function* openEye(run) {
       seen = true;
       run.lines.say(FIRST, 2.6, 'low', 9);
       hero.light = Math.max(Math.min(hero.light, 0.06), hero.light - PRICE);
-      stage.wisp.wound?.(PRICE, { x: 0, y: 1, z: 0 }); stage.post.hit?.(0.8); run.g.juice.buzz(60);
+      stage.gaze.wound?.(PRICE); stage.post.hit?.(0.8); run.g.juice.buzz(60);
       stage.cam.shake(0.08, 0.5);
       bus.emit('eye', { state: 'seen' });
     }

@@ -47,10 +47,10 @@ export class Ancien extends Brain {
     for (const name of BLOWS) { const o = this.habit[name]; if (!o || d < o[0] || d > o[1]) continue; n += o[2]; if (this.rng.next() * n < o[2]) best = name; }
     return best;
   }
-  // You run at it. The blow leaves now, for the place where you will be.
+  // You come straight at it. The blow leaves now, for the place where you will be.
   meets() {
     const e = this.e, v = e.closing;
-    if (v < 2.2 || e.d > 5.2 || e.now < this.metAt) return false;
+    if (v < 1.55 || e.d > 5.2 || e.now < this.metAt) return false;
     for (const name of BLOWS) {
       const o = this.habit[name]; if (!o) continue;
       const t = e.blows[name].wind * e.director.tempo + 0.05, d = Math.max(1.4, e.d - v * t);

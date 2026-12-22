@@ -65,9 +65,9 @@ export class Bot {
     return s.t > this.k.react ? s : null;
   }
 
-  // Through the blow when one knows, otherwise away and to the side.
+  // Sideways when one knows, otherwise away and to the side.
   escape({ dx, dz }) {
-    const l = Math.hypot(dx, dz) || 1, x = dx / l, z = dz / l, s = this.r.chance(0.5) ? 1 : -1, c = this.r.chance(this.k.truth) ? 0.85 : -0.25, k = Math.sqrt(1 - c * c) * s;
+    const l = Math.hypot(dx, dz) || 1, x = dx / l, z = dz / l, s = this.r.chance(0.5) ? 1 : -1, c = this.r.chance(this.k.truth) ? 0.05 : -0.5, k = Math.sqrt(1 - c * c) * s;
     this.out.dodge = [x * c - z * k, -(z * c + x * k)]; this.hold = 0; this.wait = 0.08;
   }
 

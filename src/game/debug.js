@@ -31,9 +31,9 @@ export function attach(game) {
     if (acc < 0.2 || !text) return;
     const h = ctx.hero, s = ctx.stage, r = game.run;
     shown = `${Math.round(frames / acc)} fps  ${(ms / frames).toFixed(1)} ms  ${s.count?.calls} calls  ${Math.round((s.count?.tris || 0) / 1000)} k  ${s.w}x${s.h}\n`
-      + `graine ${r.seed}  lieu ${r.step} ${ctx.build?.biome} ${ctx.build?.kind} ${ctx.build?.scene ?? ''}  ${r.state}\n`
-      + `lumière ${h.light.toFixed(2)}  souffle ${h.breath.toFixed(2)}${h.winded ? ' vide' : ''}  ${h.phase} ${h.act.id} ${h.act.amp.toFixed(1)}  ${h.weapon}  ${ctx.relics.list().join(' ')}${game.god ? '  immortel' : ''}${game.speed !== 1 ? '  x' + game.speed : ''}\n`
-      + `menace ${(ctx.director.threat || 0).toFixed(2)}  musique ${game.juice.musicK}\n`
+      + `seed ${r.seed}  place ${r.step} ${ctx.build?.biome} ${ctx.build?.kind} ${ctx.build?.scene ?? ''}  ${r.state}\n`
+      + `light ${h.light.toFixed(2)}  breath ${h.breath.toFixed(2)}${h.winded ? ' empty' : ''}  ${h.phase} ${h.act.id} ${h.act.amp.toFixed(1)}  ${h.weapon}  ${ctx.relics.list().join(' ')}${game.god ? '  immortal' : ''}${game.speed !== 1 ? '  x' + game.speed : ''}\n`
+      + `threat ${(ctx.director.threat || 0).toFixed(2)}  music ${game.juice.musicK}\n`
       + ctx.enemies.filter((e) => e.alive).slice(0, 8).map((e) => `${e.type} ${e.hp.toFixed(2)} ${e.phase} ${e.brain?.state ?? ''} ${e.blow ? e.blow.name + ' ' + e.blow.t.toFixed(2) : ''}`).join('\n');
     box.textContent = shown; acc = 0; frames = 0; ms = 0;
   };

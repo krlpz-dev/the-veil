@@ -5,7 +5,7 @@ export class Say {
   constructor(text = '', cls = '') { this.el = document.createElement('p'); this.el.className = 'ink ' + cls; this.v = 0; this.write(text); }
   write(text) {
     this.text = text; this.el.textContent = ''; this.words = [];
-    // Non-breaking before the high punctuation of French, so that no line starts with it.
+    // Non-breaking before high punctuation, so that no line starts with it.
     text.replace(/ ([?;:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' ').forEach((w, i, a) => { const s = document.createElement('span'); s.textContent = w; this.el.append(s); if (i < a.length - 1) this.el.append(' '); this.words.push(s); });
     this.set(this.v); return this;
   }

@@ -74,7 +74,7 @@ T.open = () => {
   for (const [x, z] of L) { if (ctx.kit.floorAt(x, z, ctx.world) < -0.5 || Math.hypot(x - e.x, z - e.z) < 4) continue; let room = 9; for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, m = ctx.kit.moveCircle(x, z, 0.35, Math.sin(a) * 4, Math.cos(a) * 4, ctx.world, {}); room = Math.min(room, Math.hypot(m.x - x, m.z - z)); } if (room > best) { best = room; T.spot = { x, z }; } }
   return T.spot;
 };
-// Hero in the middle of it, corpse i at an angle (0 = above him in the picture, PI/2 = on his right) and a distance, face to face, waiting. The wisp has time to come.
+// Hero in the middle of it, corpse i at an angle (0 = above him in the picture, PI/2 = on his right) and a distance, face to face, waiting. The gaze has time to come.
 T.stage = (i = 0, a = 0.9, d = 2.4, turn = 0) => { const c = T.open(), x = c.x + Math.sin(a) * d, z = c.z - Math.cos(a) * d, yaw = Math.atan2(c.x - x, c.z - z), e = ctx.enemies[i]; T.put(-1, c.x, c.z, yaw + Math.PI); T.put(i, x, z, yaw + turn); if (!e.aware) { e.aware = true; e.eyesTo = 0.8; } e.noticedAt = -9; ctx.hero.auto = null; ctx.hero.gaze = yaw + Math.PI; const mind = e.brain.step; e.brain.step = () => e.stop(); T.go(1.6); T.put(-1, c.x, c.z, yaw + Math.PI); T.put(i, x, z, yaw + turn); T.go(0.05); e.brain.step = mind; return `${c.x.toFixed(1)} ${c.z.toFixed(1)}`; };
 game.run.open(); game.run.setLid(0); game.warm();
 if (bot && ctx.build.exits[0]) { const x = ctx.build.exits[0], flow = new ctx.kit.Flow(ctx.world); flow.target(x.x, x.z); bot.goal = { x: x.x, z: x.z, flow }; }      // it wants to leave, like everybody

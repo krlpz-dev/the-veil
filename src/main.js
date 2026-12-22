@@ -1,4 +1,4 @@
-import * as texts from './data/texts.fr.js';
+import * as texts from './data/texts.en.js';
 import { loadMeta, saveMeta, setSetting } from './game/meta.js';
 import { AudioBox } from './audio/audio.js';
 import { UI } from './ui/ui.js';

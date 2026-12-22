@@ -67,7 +67,7 @@ void main() {
     vec3 N = normalize(n.x * vec3(1., 0., 0.) + n.y * vec3(0., .743, -.669) + nz * vec3(0., .669, .743));
     vec3 alb = vCol.rgb * (t.b * 2.);
     if (vMix.y > 2.5) {                                        // blood: two flat tones and a hard glint, its own colour whatever the light (a cold glint on the black one)
-      vec3 l = lightAt(vPos), to = normalize(uWispPos - vPos); float e = dot(l, vec3(.30, .55, .15));
+      vec3 l = lightAt(vPos), to = normalize(uGazePos - vPos); float e = dot(l, vec3(.30, .55, .15));
       c = alb * e * (dot(N, to) > .12 ? 1.25 : .60) + min(e, 1.) * (vCol.r > vCol.g * 3. ? vec3(1., .80, .74) : vec3(.66, .84, .76)) * smoothstep(.950, .965, dot(N, normalize(to + uView))) * (vMix.y - 3.);
       c = finish(c, vPos, gl_FragCoord.xy);
     } else c = finish(shade(alb, N, vPos, vMix.y - 1., 0., 1., .35), vPos, gl_FragCoord.xy);

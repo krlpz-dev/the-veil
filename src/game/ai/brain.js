@@ -108,7 +108,7 @@ export class Brain {
   // How far it can strike from the ground: with its blade, with its good hand, with the other one.
   get grab() { const e = this.e; return e.armed ? 1.7 : e.hasR ? 1.15 : 0.75; }
   // You are running at it: no time for a long look.
-  get rushed() { return this.e.closing > 2.2 && this.e.d < 4.6; }
+  get rushed() { return this.e.closing > 1.55 && this.e.d < 4.6; }
   // Angle between the hero's back and me: 0 when he faces me, PI when I am behind him.
   get behind() { return Math.abs(wrapPi(this.e.yawTo + Math.PI - this.ctx.hero.yaw)); }
   get heroBusy() { const h = this.ctx.hero; return h.phase === 'wind' || h.phase === 'hit' || h.phase === 'recover'; }

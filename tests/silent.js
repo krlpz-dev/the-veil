@@ -12,7 +12,7 @@ export class SilentStage {
     this.scene = { children: new Set(), add(o) { this.children.add(o); o.parent = this; }, remove(o) { this.children.delete(o); o.parent = null; } };
     this.casters = new Set(); this.souls = []; this.voids = []; this.flames = new Set(); this.beats = []; this.time = 0;
     this.cam = { target: new Vector3(), zoom: 1, kick: (x, z, a) => num('kick', x, z, a), shake: (a, d) => num('shake', a, d), cut: () => note('cut') };
-    this.lights = { wisp: { pos: new Vector3(0, 1.5, 0), radius: 7, intensity: 1 }, fires: [], dark: 0, fog: 1, exposure: 1 };
+    this.lights = { gaze: { pos: new Vector3(0, 1.5, 0), radius: 7, intensity: 1 }, fires: [], dark: 0, fog: 1, exposure: 1 };
     const out = () => new Vector3();
     this.fx = {
       blood: (p, d, a) => num('blood', p.x, p.y, p.z, d.x, d.z, a), spurt: (getP, getDir, dur) => { num('spurt', dur); this.beats.push({ getP, getDir, dur, a: out(), b: out() }); },
@@ -24,7 +24,7 @@ export class SilentStage {
     this.decals = { splat: (x, z, s) => num('splat', x, z, s), pool: (x, z, r, d) => num('pool', x, z, r, d), drag: (a, b, c, d) => num('drag', a, b, c, d), foot: (x, z) => num('foot', x, z), walk: (who, x, z, y) => num('walk', x, z, y), wet: () => 0, clear: () => note('clear') };
     this.post = { eyelid: 0, desat: 0, dying: 0, flash: () => note('flash'), hit: (a) => num('hurt', a) };
     this.eye = { visible: false, open: (x, z, s) => { num('eye', x, z, s); this.eye.visible = true; }, look: (x, z) => num('look', x, z), close: () => { this.eye.visible = false; } };
-    this.wisp = { fear: 0, set: (v) => num('life', v), wound: nop, stretch: nop, feed: nop, setWhite: (k) => { this.wisp.white = k; }, follow: (o) => { this.wisp.owner = o; }, die: () => note('dies'), revive: () => note('revives') };
+    this.gaze = { fear: 0, set: (v) => num('life', v), wound: nop, stretch: nop, feed: nop, setWhite: (k) => { this.gaze.white = k; }, follow: (o) => { this.gaze.owner = o; }, die: () => note('dies'), revive: () => note('revives') };
   }
   async load(base, p) { p?.(1); return this; }
   async prepare() {}

@@ -1,7 +1,7 @@
 import { makeRng, hash } from '../core/rng.js';
 import { clamp, smooth, easeOut, easeIn } from '../core/mathx.js';
 import { BIOMES } from '../data/biomes.js';
-import { REMAINS, ENDING } from '../data/texts.fr.js';
+import { REMAINS, ENDING } from '../data/texts.en.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
 import { Marks } from './marks.js';
@@ -48,7 +48,7 @@ export class Run {
     ctx.director.leave();
     hero.weapon = weapon; g.spawnHero(); relics.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
-    stage.wisp.revive?.(1);
+    stage.gaze.revive?.(1);
     this.look(null); this.setLid(1);
     this.plan = kit.planRun(seed, ctx.meta);
     this.firstLife = kit.meta.isFirstRun(ctx.meta);
@@ -111,8 +111,7 @@ export class Run {
   ambience(fade = 1.2) {
     const { audio, build } = this.ctx, b = BIOMES[build.biome];
     if (this.amb !== b.ambience) { if (this.amb) audio.stop(this.amb, { fade }); this.amb = b.ambience; }
-    audio.loop(b.ambience, { gain: build.kind === 'feu' ? 0.45 : 0.9, fade }); audio.loop('wisp_hum', { gain: 0.16, fade: 2 });
-    const f = build.lights?.some((l) => l.kind === 'camp'); if (f) audio.loop('fire', { gain: 0.35, fade: 2 }); else audio.stop('fire', { fade: 0.6 });
+    audio.loop(b.ambience, { gain: build.kind === 'feu' ? 0.45 : 0.9, fade }); const f = build.lights?.some((l) => l.kind === 'camp'); if (f) audio.loop('fire', { gain: 0.35, fade: 2 }); else audio.stop('fire', { fade: 0.6 });
     this.score = build.kind === 'silence' || build.kind === 'boss' || build.kind === 'feu' ? null : this.step % 3 === 1 && this.step > 1 ? 'explore' : null;
   }
 
@@ -131,7 +130,7 @@ export class Run {
     this.leaving = true; this.playing = false;
     const { hero } = this.ctx;
     hero.safe = 2;
-    hero.auto = { x: hero.x + Math.sin(hero.yaw) * 3, z: hero.z + Math.cos(hero.yaw) * 3, speed: Math.max(2.2, Math.min(4.6, hero.speed)) };
+    hero.auto = { x: hero.x + Math.sin(hero.yaw) * 3, z: hero.z + Math.cos(hero.yaw) * 3, speed: hero.pace };
     this.co.run(this.pass(exit));
   }
   *pass(exit) {
@@ -225,7 +224,7 @@ export class Run {
     this.first.end(); this.lines.busy = 0; g.paused = 0;
     kit.feel.stop(0.13); kit.feel.slow(0.2, 1.3);
     audio.music(null, { fade: 0.5 }); this.score = null; audio.play('death', { gain: 1 }); audio.duck(0.85, 2.6);
-    stage.wisp.die?.();
+    stage.gaze.die?.();
     const d = g.blow || { x: 0, y: 0, z: 0, px: hero.x, py: 1.2, pz: hero.z, power: 0.4 };
     hero.body.look?.(null); hero.body.die({ x: d.x, y: d.y, z: d.z }, d.power, { x: d.px, y: d.py, z: d.pz });
     this.look(null); this.zoom = 1.15;
@@ -258,7 +257,7 @@ export class Run {
     // the fires go out one after the other, then the stone opens
     yield* tween(1.6, (k) => { stage.lights.dark = k * 0.85; });
     audio.play('void_open', { gain: 1 }); audio.loop('void_pulse', { gain: 0.9, fade: 2 });
-    stage.eye.open(m.x, m.z, 7.2); stage.cam.shake(0.08, 1.4); this.goal = m;                                 // the wisp shows it to whoever hesitates
+    stage.eye.open(m.x, m.z, 7.2); stage.cam.shake(0.08, 1.4); this.goal = m;                                 // the gaze shows it to whoever hesitates
     ui.whisper(ENDING.hole, { dur: 3 });
     let t = 0;
     yield (dt) => { t += dt; stage.eye.look(hero.x, hero.z); return t > 1.2 && Math.hypot(hero.x - m.x, hero.z - m.z) < 2.3 && hero.phase === 'free'; };
@@ -272,7 +271,7 @@ export class Run {
     const { ctx } = this, { stage, audio, ui, hero } = ctx;
     ctx.meta = ctx.kit.meta.recordVictory(ctx.meta, { looked, kills: this.kills }); ctx.kit.meta.saveMeta(ctx.meta);
     ctx.bus.emit('ending', { looked });
-    if (looked) audio.play('void_bolt', { gain: 1 }); else { stage.eye.close(); audio.play('wisp_absorb', { gain: 0.8 }); hero.light = ctx.relics.maxLight; }
+    if (looked) audio.play('void_bolt', { gain: 1 }); else { stage.eye.close(); audio.play('light_in', { gain: 0.8 }); hero.light = ctx.relics.maxLight; }
     yield* this.shut(looked ? 0.18 : 1.4);
     audio.stop('void_pulse', { fade: 0.8 });
     yield 0.4;

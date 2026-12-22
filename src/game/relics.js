@@ -1,6 +1,6 @@
 import { RELICS } from '../data/relics.js';
 
-// What you carry changes one rule each. The words are in texts.fr.js and never say more than that.
+// What you carry changes one rule each. The words are in texts.en.js and never say more than that.
 // Everything that can force a blow to be true lives here too: the ring, the void that looked back, the Eye that closed.
 const BURN = { dur: 2.5, dps: 0.62, reach: 1.2 }, ECHO = 0.18, AHEAD = 0.35, RING = 3.5;       // the echo walks a little ahead of you: the first blow has pushed them back
 
@@ -117,7 +117,7 @@ export class Relics {
       if (e.alive) this.ctx.scorch(e, BURN.dps * 0.3);
     }
     if (this.has('main') && hero.alive) {
-      const r = (stage.lights.wisp.radius || 5) * 0.8;
+      const r = (stage.lights.gaze.radius || 5) * 0.8;
       for (const e of enemies) if (e.alive && !this.lit.has(e) && Math.hypot(e.x - hero.x, e.z - hero.z) < r) { this.lit.add(e); e.stun?.(0.5, 'freeze'); this.ctx.bus.emit('relic', { id: 'main', target: e }); }
     }
     if (this.echo.live) this.stepEcho(dt);

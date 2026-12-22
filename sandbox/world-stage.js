@@ -28,7 +28,7 @@ export async function start(o, Q, nodeOf) {
       stage.cam.width = width0; stage.cam.offset.set(0, 0, -0.7); stage.resize(innerWidth, innerHeight, devicePixelRatio); T.pos(zone.entry.x, zone.entry.z); T.day(o.day || 0);
       return `${zone.biome}/${zone.kind} ${zone.scene} seed ${o.seed}: ${zone.props.length} props, ${zone.spawns.length} foes`;
     },
-    pos(x, z) { hero.x = x; hero.z = z; hero.mesh.position.set(x, 0, z); stage.wisp.follow(hero, true); T.look(); stage.cam.cut?.(); T.step(0.03); T.step(0.03); T.step(0.03); return [x, z]; },
+    pos(x, z) { hero.x = x; hero.z = z; hero.mesh.position.set(x, 0, z); stage.gaze.follow(hero, true); T.look(); stage.cam.cut?.(); T.step(0.03); T.step(0.03); T.step(0.03); return [x, z]; },
     // stands at the fraction u of the way (k: which way)
     at(u, k = 0) { const l = zone.lanes[k] || zone.lanes[0], e = zone.exits[k]?.z ?? l[l.length - 1][1], z = zone.entry.z + (e - zone.entry.z) * u; let b = l[0]; for (const q of l) if (Math.abs(q[1] - z) < Math.abs(b[1] - z)) b = q; return T.pos(b[0], b[1]); },
     // the view of the game (frameIn in src/game/game.js): on the hero, not too far out of the place, still when the place is short. &up= &down= try other limits

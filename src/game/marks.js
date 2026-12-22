@@ -40,7 +40,7 @@ export class Marks {
         if (m.glint <= 0 && d < 12) { m.glint = 1.5 + Math.random() * 0.7; m.hand = !m.hand; stage.fx.glint({ x: m.x + (m.hand ? 0.26 : -0.24), y: 0.26, z: m.z + 0.12 }, 0.9, 'load'); }
       }
       if (d > NEAR[m.kind] + 1.1) m.away = true;
-      const calm = !busy && hero.alive && hero.phase === 'free' && m.away && d < NEAR[m.kind] && hero.speed < 2.4;
+      const calm = !busy && hero.alive && hero.phase === 'free' && m.away && d < NEAR[m.kind] && (hero.speed < 0.3 || hero.steer.mag < 0.5);
       m.near = calm ? m.near + dt * (hero.speed < 0.3 ? 2 : 1) : 0;
       if (m.near > DWELL[m.kind]) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
     }
@@ -116,7 +116,7 @@ export class Marks {
   // ---- her ----------------------------------------------------------------------------------------------------------
   // At the edge of the light, for two seconds. When one looks properly there is nobody.
   watchLady(dt) {
-    const { hero, stage, audio } = this.ctx, l = this.lady, d = Math.hypot(hero.x - l.x, hero.z - l.z), r = stage.lights.wisp.radius || 6;
+    const { hero, stage, audio } = this.ctx, l = this.lady, d = Math.hypot(hero.x - l.x, hero.z - l.z), r = stage.lights.gaze.radius || 6;
     if (!l.sprite) {
       if (d > r * 1.55 + 1.5 || d < r * 0.7) return;
       l.sprite = stage.sprite?.('lady', l.x, l.z, { s: 1 }) || { alpha: 0, remove() {} };
@@ -124,7 +124,7 @@ export class Marks {
       audio.play('whisper', { gain: 0.28, x: l.x - hero.x, rate: 0.85 });
     }
     l.t += dt;
-    if (!l.gone && (l.t > 2.1 || d < r * 0.72)) { l.gone = true; l.t = 0; stage.lights.dark = 1; audio.play('wisp_fade', { gain: 0.25, rate: 1.3 }); }
+    if (!l.gone && (l.t > 2.1 || d < r * 0.72)) { l.gone = true; l.t = 0; stage.lights.dark = 1; audio.play('light_out', { gain: 0.25, rate: 1.3 }); }
     if (l.gone) { l.sprite.alpha = 0; stage.lights.dark = clamp(1 - l.t / 0.5); if (l.t > 0.5) { stage.lights.dark = 0; l.sprite.remove(); this.lady = null; } } else l.sprite.alpha = clamp(l.t / 0.35);
   }
 

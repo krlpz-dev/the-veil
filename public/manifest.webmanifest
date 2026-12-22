@@ -1,8 +1,8 @@
 {
   "name": "The Veil",
   "short_name": "The Veil",
-  "description": "Une nuit peinte. Une lumière verte. Quelqu’un vous attend.",
-  "lang": "fr",
+  "description": "A painted night. Someone is waiting for you.",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",

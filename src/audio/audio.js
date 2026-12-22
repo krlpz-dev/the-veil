@@ -16,7 +16,7 @@ const KEEP = 150; // seconds of decoded loops kept in memory
 // How much the pitch may wander, and how many of the same family may sound together.
 const FAMILY = [
   [/^step_/, 0.06, 4, 0], [/^abom_step/, 0.05, 3, 1], [/^swing_/, 0.05, 4, 1], [/^(hit_flesh|hit_bone|blood_|limb_|body_|clang|bone_break)/, 0.06, 5, 2],
-  [/^(hit_crit|sever)/, 0.03, 3, 4], [/^(flayed|bone|abom)_/, 0.045, 4, 2], [/^(dodge|hurt|wisp_absorb|fire_ignite)/, 0.04, 4, 3],
+  [/^(hit_crit|sever)/, 0.03, 3, 4], [/^(flayed|bone|abom)_/, 0.045, 4, 2], [/^(dodge|hurt|light_in|fire_ignite)/, 0.04, 4, 3],
   [/^(death|eye_open|ui_|void_open|page_touch)/, 0, 2, 5],
 ];
 // Measured in a real fight, against the bed (LUFS): the tick that announces a blow was 16 dB under the music, the hero's own sword 5 dB under it,

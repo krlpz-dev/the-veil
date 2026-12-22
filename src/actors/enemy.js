@@ -108,7 +108,7 @@ export class Enemy {
     let gain = 0;
     if (this.hasHead && this.los && this.d < reach && Math.abs(this.off) < def.fov) gain = 0.9 + 2.6 * (1 - this.d / reach);
     const ear = dir.noise * (def.ears || 1) * (0.7 + 0.3 * this.dull);
-    if (this.d < ear && (this.los || this.d < 5)) gain = Math.max(gain, 5 + 8 * (1 - this.d / ear));             // a run is heard, a walk is not
+    if (this.d < ear && (this.los || this.d < 5)) gain = Math.max(gain, 5 + 8 * (1 - this.d / ear));             // a held step is not heard
     if (this.d < 0.95) gain = Math.max(gain, 2.4);
     this.suspicion = clamp(this.suspicion + (gain > 0 ? gain : -0.35) * dt, 0, 1);
     return this.suspicion >= 1;

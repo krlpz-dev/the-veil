@@ -10,12 +10,14 @@ The night is seen from above. Everyone you meet used to be someone. You die in t
 
 | | Phone | Desktop |
 |---|---|---|
-| Walk | left thumb | arrows or WASD |
+| Walk | left thumb. There is no running, and wounds slow you down | arrows or WASD |
 | Strike | draw a line with the right thumb: its direction and its length are the blow | drag with the mouse |
 | Combo | draw back the other way, until you are out of breath | the same |
 | Heavy blow | rest the right thumb, wait, then draw | hold still, then drag |
 | Parry | two quick taps with the left thumb, as the blow lands | right click or F |
-| Dodge | swipe with the left thumb | Space |
+| Step aside | in a fight, swipe left or right with the left thumb | Space |
+
+Once somebody is close you keep your eyes on them: walk away from them and you walk backwards.
 
 What decides a fight is where the weapon touches. The tip of the sword, the back for the dagger, the spear on someone who comes at you, the axe on an open wound.
 
