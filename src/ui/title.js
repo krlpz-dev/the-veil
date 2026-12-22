@@ -1,116 +1,99 @@
-import { grid, print, inkOrder, COLD, level, noise } from './press.js';
+import { grid } from './press.js';
 import { Eye } from './eye.js';
 import { Paper } from './paper.js';
 import { Word } from './word.js';
 import { switches } from './pause.js';
 
-// Black. Then an eye, asleep, engraved. Under the lid something turns towards the thumb. One touch, and it opens, and it looks, and we fall in.
+// Black. One thread, then others above and under it, as if on a loom: a sheet that hangs, and breathes. Nothing to see.
+// Something leans on it from behind, and comes to the thumb. One touch, and the threads part round nothing, and we fall in.
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export async function title(ui, { deaths = 0, open = false, ready = null } = {}) {
-  const { clock, texts } = ui, el = ui.open('title', 'black');
-  const eye = await new Eye(ui.base + 'ui/').load(); await ui.letters;
-  if (ui.screen !== el) return;
+  const { clock, texts } = ui, el = ui.open('title', 'black'), eye = new Eye();
+  const nails = () => deaths > 0 && { n: deaths, y: ui.vh - ui.safe.b - 40, x0: Math.max(86, ui.vw / 2 - 170), x1: Math.min(ui.vw - 86, ui.vw / 2 + 170), rows: ui.vh < 600 ? 1 : ui.vh < 720 ? 2 : 4 }, paper = new Paper(ui.vw, ui.vh, { seed: 14, dust: 0.6, tally: nails() }); el.append(paper.canvas);
+  let name = null, call = null, sw = [], at = null, kept = !ready, dirty = true;
+  if (ready) Promise.resolve(ready).catch(() => {}).then(() => { kept = true; });
 
-  const nails = () => deaths > 0 && { n: deaths, y: ui.vh - ui.safe.b - 40, x0: Math.max(86, ui.vw / 2 - 170), x1: Math.min(ui.vw - 86, ui.vw / 2 + 170), rows: ui.vh < 600 ? 1 : ui.vh < 720 ? 2 : 4 }, paper = new Paper(ui.vw, ui.vh, { seed: 14, dust: 0.72, tally: nails() }); el.append(paper.canvas);
-  let W, H, ew, ex, ey, order, name, call, sw;
+  // The veil needs nothing: it is there at once. The words come when their letters have.
   const lay = () => {
-    W = paper.w; H = paper.h; const css = ui.vw, tall = ui.vh / ui.vw;
-    ew = Math.min(W, Math.round(460 / grid.dot), Math.round((H * 0.62) / eye.d.size[1] * eye.d.size[0])); eye.fit(ew);
-    ex = Math.round(W / 2 - eye.px); ey = Math.round(H * (tall > 1.9 ? 0.47 : 0.485) - eye.py); order = inkOrder(ew, eye.h, 12, 2);
-    name?.el.parentElement?.remove(); call?.remove(); sw?.forEach((s) => s.remove());
-    const top = document.createElement('div'); top.className = 'mid'; name = new Word(texts.TITLE || 'The Veil', { face: 'big', size: Math.min(css * 0.262, 118), worn: 0.7, tone: 255, seed: 29, dir: 1, width: css });
-    top.style.top = `calc(${Math.max(14, Math.round((ey * grid.dot + eye.h * grid.dot * 0.055) * 0.5 - name.sheet.h * name.sheet.dot * 0.5 + 8))}px + var(--t) * .6)`; top.append(name.el); el.append(top);
-    call = ui.choice(open ? texts.UI.again : texts.UI.open, null, { size: 44, seed: 4 });
-    call.style.position = 'absolute'; call.style.left = '50%'; call.style.transform = 'translateX(-50%)';
-    const low = (ey + eye.h * 0.93) * grid.dot; call.style.top = `${Math.round(low + (ui.vh - low) * (tall > 1.9 ? 0.36 : 0.24) - 32)}px`; el.append(call);
+    const { vw, vh } = ui, tall = vh / vw > 1.9, size = Math.min(vw * 0.262, 118), k = Math.max(1, Math.round((size / 43) * grid.dpr)) / grid.dpr, top = Math.round(vh * (tall ? 0.074 : 0.042) + ui.safe.t * 0.6), low = top + 50 * k, ask = Math.round(vh * (tall ? 0.835 : 0.822));
+    at = { size, top, ask, mid: (low + ask - 24) / 2 / vh };
+    eye.fit(paper.w, paper.h, { mid: at.mid, y0: (low - 26) / vh, y1: (ask + 4) / vh, soft: 0.2, r: Math.min(paper.w * 0.192, paper.h * 0.112) }); dirty = true;
+  };
+  const write = () => {
+    name?.el.parentElement?.remove(); call?.remove(); sw.forEach((s) => s.remove());
+    const top = document.createElement('div'); top.className = 'mid'; name = new Word(texts.TITLE || 'The Veil', { face: 'big', size: at.size, worn: 0.7, tone: 255, seed: 29, dir: 1, width: ui.vw }); top.style.top = `${at.top}px`; top.append(name.el); el.append(top);
+    call = ui.choice(open ? texts.UI.again : texts.UI.open, null, { size: 44, seed: 4 }); call.style.position = 'absolute'; call.style.left = '50%'; call.style.transform = 'translate(-50%,-50%)'; call.style.top = `${at.ask}px`; el.append(call);
     sw = switches(ui, el);
   };
-  lay();
-  el.refit = () => { paper.o.tally = nails(); paper.refit(ui.vw, ui.vh); lay(); name.set(1); call.word.set(1); dirty = true; };
+  lay(); eye.drawn = 0; eye.open = open ? 1 : 0;
   ui.audio?.load?.();
 
-  let ink = 0, dirty = true, phase = 'sleep', px = 0, py = 0, touchAt = -9, tx = 0, ty = 0, next = 1.4, blink = 5 + Math.random() * 4, acc = 0, breath = 1, waiting = false;
-  eye.open = open ? 1 : 0; eye.pupil = open ? 1.5 : 1; eye.gx = eye.gy = 0; eye.shiver = 0;
-
-  // Prints the eye on the paper.
-  const paint = (t) => {
-    const T = eye.compose(t), w = eye.w, h = eye.h, s = paper, b = s.base, front = ink * 345;
-    for (let y = 0; y < h; y++) {
-      const Y = ey + y; if (Y < 0 || Y >= H) continue;
-      let i = y * w, o = Y * W + ex;
-      for (let x = 0; x < w; x++, i++, o++) {
-        const X = ex + x; if (X < 0 || X >= W) continue;
-        let v = T[i];
-        if (v && ink < 1) { const a = (front - order[i]) / 90; v = a <= 0 ? 0 : a < 1 ? (v - (1 - a) * 90) * a : v; }
-        v = v <= 0 ? 0 : v * breath;
-        s.px[o] = v > 3 ? COLD[level(X, Y, v | 0)] || b[o] : b[o];
-      }
-    }
-    s.put(0, clamp(ey, 0, H), W, Math.min(H - Math.max(0, ey), h));
-  };
-
-  const look = (x, y) => { tx = clamp((x / ui.vw - 0.5) * 2.4, -1, 1); ty = clamp((y - (ey + eye.py) * grid.dot) / (ui.vh * 0.3), -1, 1); touchAt = clock.t; };
-  el.addEventListener('pointermove', (e) => look(e.clientX, e.clientY));
-  el.addEventListener('pointerdown', (e) => { look(e.clientX, e.clientY); });
+  let phase = 'sleep', x = 0, y = 0, tx = 0, ty = 0, lean = 0, want = 0, next = 3.4, touchAt = -9, held = false, acc = 0, loom = 0, tw = 0;
+  const look = (e, far) => { tx = clamp((e.clientX / grid.dot - eye.px) / (eye.r * 0.95), -1.25, 1.25) * far; ty = clamp((e.clientY / grid.dot - eye.py) / (eye.r * 0.85), -1.25, 1.25) * far; touchAt = clock.t; };
+  el.addEventListener('pointermove', (e) => look(e, phase === 'sleep' ? 1 : 0.4)); el.addEventListener('pointerdown', (e) => { held = true; look(e, phase === 'sleep' ? 1 : 0.4); });
+  for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; });
 
   const stop = clock.add((dt, t) => {
     if (ui.screen !== el) return false;
     if (phase === 'fall') return;
-    // Ink comes: first the eye, then the name, then what is asked.
-    if (ink < 1) { ink = Math.min(1, t / 1.15); paper.canvas.style.opacity = Math.min(1, t / 0.7); }
-    if (phase === 'sleep') { name.set(clamp((t - 0.55) / 0.9, 0, 1)); call.word.set(clamp((t - 1.0) / 0.7, 0, 1), 0.86 + 0.14 * Math.sin(t * 2.1)); for (const s of sw) s.ink(clamp((t - 1.5) / 0.5, 0, 1)); }
-    // The ball: towards the finger if there is one, or wherever dreams go.
-    if (clock.t - touchAt > 2.2) { if ((next -= dt) < 0) { next = 0.7 + Math.random() * 2.6; const a = Math.random() * 6.28, r = Math.random() ** 0.6; tx = Math.cos(a) * r; ty = Math.sin(a) * r * 0.8; } }
-    const k = 1 - Math.exp(-dt * (phase === 'sleep' ? 9 : 22)); px += (tx - px) * k; py += (ty - py) * k;
-    if (!ui.still) { eye.gx = px; eye.gy = py; }
-    if (phase === 'sleep' && !open && !ui.still) { // a slow breath, and now and then the lid almost gives way
-      breath = 0.95 + 0.05 * Math.sin(t * 1.25);
-      if ((blink -= dt) < 0) { blink = 6 + Math.random() * 6; clock.run(0.9, (q) => { if (phase === 'sleep') { eye.open = Math.sin(q * 3.14) * 0.09; eye.shiver = Math.sin(q * 3.14); } }); }
-    } else if ((open || waiting) && !ui.still && (blink -= dt) < 0) { blink = 4 + Math.random() * 5; const o = eye.open; clock.run(0.24, (q) => { if (phase !== 'fall') eye.open = o * (1 - Math.sin(q * 3.1416) * 1.04); }).then(() => { if (phase !== 'fall') eye.open = o; }); }
-    if ((acc += dt) < (phase === 'sleep' && t > 2.2 ? 1 / 24 : 1 / 60) && !dirty) return;
-    acc = 0; dirty = false; paint(t);
+    if (t < 0.8) paper.canvas.style.opacity = Math.min(1, t / 0.5);
+    // One thread, the horizon. Two fifths of the others come by themselves, the rest as the game arrives. Never faster than a hand could.
+    const load = kept ? 1 : clamp(ui.progress || 0, 0, 1), goal = Math.min(Math.min(1, t / 2.3) ** 1.7, 0.4 + 0.6 * load); loom += clamp(goal - loom, 0, dt * 0.95); eye.drawn = loom >= 0.999 ? 1 : loom;
+    if (name && phase === 'sleep') { tw += dt; name.set(clamp((tw - 0.35) / 0.9, 0, 1)); call.word.set(clamp((tw - 0.9) / 0.7, 0, 1), 0.88 + 0.12 * Math.sin(t * 2.1)); for (const s of sw) s.ink(clamp((tw - 1.4) / 0.5, 0, 1)); }
+    const mine = clock.t - touchAt < 2.4 || held;
+    if (!ui.still) {
+      if (phase === 'sleep' && !open) { // it comes, it waits, it goes away; a finger, and it is there
+        if (mine) want = held ? 1.12 : 0.9; else if ((next -= dt) < 0) { const go = Math.random() < 0.3; next = (go ? 2.4 : 1.5) + Math.random() * 3; want = go ? 0 : 0.6 + Math.random() * 0.4; if (!go) { const a = Math.random() * 6.283, r = Math.random() ** 0.6; tx = Math.cos(a) * r; ty = Math.sin(a) * r * 0.8; } }
+        lean += (want - lean) * (1 - Math.exp(-dt * (mine ? 7 : 1.7))); if (lean < 0.08 && !mine) { x = tx; y = ty; } eye.press = lean; eye.shiver += ((held ? 1 : 0) - eye.shiver) * Math.min(1, dt * 8);
+      } else if (!mine && (next -= dt) < 0) { next = 0.7 + Math.random() * 2.4; const a = Math.random() * 6.283, r = Math.random() * 0.34; tx = Math.cos(a) * r; ty = Math.sin(a) * r; } // open: it hesitates
+      const k = 1 - Math.exp(-dt * (phase === 'sleep' ? (mine ? 8 : 1.5) : 5)); x += (tx - x) * k; y += (ty - y) * k; eye.gx = x; eye.gy = y; eye.gain = 1 + 0.07 * Math.sin(t * 1.25);
+    }
+    if (open && phase === 'sleep') eye.pupil = 1 + 0.03 * Math.sin(t * 1.25);
+    if ((acc += dt) < (phase === 'sleep' && !held && !kept ? 1 / 31 : 1 / 61) && !dirty) return; acc = 0; dirty = false; eye.print(paper.px, paper.base, t); paper.put(); // while the game arrives, half of the pictures are for it
   });
-  // While it sleeps, the pointer is enough to be followed; the whole paper is the button.
+  el.refit = () => { paper.o.tally = nails(); paper.refit(ui.vw, ui.vh); lay(); if (name) { write(); name.set(1); call.word.set(1); } };
+  await ui.letters; if (ui.screen !== el) return; write();
+
+  // While it sleeps, the pointer is enough to be followed; the whole veil is the button.
   await new Promise((go) => {
     const hit = document.createElement('button'); hit.type = 'button'; hit.setAttribute('aria-label', open ? texts.UI.again : texts.UI.open); hit.style.cssText = 'position:absolute;inset:0'; el.append(hit); for (const s of sw) el.append(s);
-    hit.onlit = (on) => { call.word.set(1, on ? 1.5 : 1); if (!open) clock.run(0.12, (k) => { if (phase === 'sleep') eye.open = on ? -0.3 * k : eye.open; }); };
+    hit.onlit = (on) => { call.word.set(1, on ? 1.5 : 1); };
     el.keys = { ok: () => hit.click() };
-    ui.tap(hit, (e) => { if (phase !== 'sleep') return; ui.audio?.unlock?.(); if (e.clientX) look(e.clientX, e.clientY); go(); }, { sound: null });
+    ui.tap(hit, (e) => { if (phase !== 'sleep') return; ui.audio?.unlock?.(); if (e.clientX) look(e, 1); go(); }, { sound: null });
   });
 
   // ---- it wakes
-  phase = 'wake'; ink = 1; breath = 1; ui.sound('ui_confirm', { gain: 0.7 }); ui.sound('eye_open', { gain: 0.9 }); ui.buzz(18);
+  phase = 'wake'; held = false; ui.sound('ui_confirm', { gain: 0.7 }); ui.sound('eye_open', { gain: 0.9 }); ui.buzz(18);
   for (const s of sw) s.remove();
   clock.run(0.28, (k) => call.word.set(1 - k)); clock.run(0.8, (k) => name.set(1 - k), { delay: 0.25 });
-  let gone = 0; clock.run(0.95, (k) => { const b = paper.base; for (let i = Math.floor(gone * 97), n = Math.floor(k * 97); i < n; i++) for (let j = (i * 37) % 97; j < b.length; j += 97) { b[j] = 0; if (j < ey * W || j >= (ey + eye.h) * W) paper.px[j] = 0; } gone = k; paper.put(); }, { delay: 0.1 }); // the paper goes out, grain by grain
+  let gone = 0; clock.run(0.95, (k) => { const b = paper.base; for (let i = Math.floor(gone * 97), n = Math.floor(k * 97); i < n; i++) for (let j = (i * 37) % 97; j < b.length; j += 97) b[j] = 0; gone = k; }, { delay: 0.1 }); // the paper goes out, grain by grain
+  const { ease } = ui; next = 9;
   if (!open) {
-    const from = eye.open; eye.shiver = 1;
-    await clock.run(0.09, (k) => { eye.open = from + (-0.42 - from) * k; }); eye.shiver = 0; eye.pupil = 2.1;
-    await clock.run(0.36, (k) => { eye.open = -0.42 + 1.56 * k; }, { by: ui.ease.out });
+    const p = eye.press; await clock.run(0.13, (k) => { eye.press = p * (1 - k); }); eye.shiver = 0; // it draws back, the cloth hangs straight, for an instant there is nothing
+    eye.press = 0; await clock.wait(0.07); await clock.run(0.12, (k) => { eye.open = 0.16 * k; }, { by: ease.out }); await clock.wait(0.1);
+    await clock.run(0.34, (k) => { eye.open = 0.16 + 0.98 * k; }, { by: ease.out });
   }
-  await clock.run(0.3, (k) => { eye.open = 1.14 - 0.14 * k; eye.pupil = 2.1 - 1.45 * ui.ease.out(k); });
-  tx = 0; ty = 0.04; touchAt = clock.t + 1e3; // it was looking at the finger; now at you
+  const o1 = eye.open; await clock.run(0.3, (k) => { eye.open = o1 + (1 - o1) * k; });
+  tx = 0.1; ty = 0.06; touchAt = -9; next = 1.2; // it was where the finger is; now it is in front of you, almost
   await clock.wait(0.34);
-  // Nothing says "loading": it keeps looking, and its pupil opens as the game arrives (ui.progress, 0..1).
+  // Nothing says "loading": threads still come, and the hole widens as the game arrives (ui.progress, 0..1).
   if (ready) {
-    let kept = false; Promise.resolve(ready).catch(() => {}).then(() => { kept = true; }); await clock.wait(0.02); waiting = !kept; blink = 3; let wide = eye.pupil; const t0 = clock.t;
+    await clock.wait(0.02); let wide = 1; const t0 = clock.t;
     while (!kept && ui.screen === el) { // nobody tells how far we are: it opens all the same, less and less quickly
       const far = Math.max(Math.min(1, ui.progress || 0), 0.6 * (1 - Math.exp((t0 - clock.t) / 8)));
-      wide += (0.65 + 1.5 * far - wide) * 0.08; eye.pupil = wide + noise(clock.t * 1.3, 4, 2) * 0.22; await clock.wait(0.05);
+      wide += (1 + 0.42 * far - wide) * 0.06; eye.pupil = wide + 0.035 * Math.sin((clock.t - t0) * 1.9) - 0.12 * Math.max(0, Math.sin((clock.t - t0) * 0.83)) ** 14; await clock.wait(0.033);
     }
-    if (waiting) { waiting = false; tx = 0; ty = 0.04; touchAt = clock.t + 1e3; await clock.wait(0.3); }
   }
 
   // ---- and we fall
-  phase = 'fall'; const p0 = eye.pupil, cx0 = ex + eye.px + eye.gx * 0, cy0 = ey + eye.py, far = Math.hypot(W, H) * 0.56; stop();
-  const need = far / (eye.f * eye.d.iris * 0.97);
-  await clock.run(ui.still ? 0.25 : 0.62, (k) => {
-    eye.pupil = p0 + (3.06 - p0) * Math.min(1, ui.ease.smooth(k * 1.15)); const z = 1 + (need - 1) * k ** 3.2;
-    const c = ui.ease.smooth(k); eye.fall(paper.px, W, H, cx0 + (W / 2 - cx0) * c, cy0 + (H / 2 - cy0) * c, z); paper.put();
+  phase = 'fall'; const r0 = Math.max(4, eye.hole), x0 = eye.cx, y0 = eye.cy, t1 = clock.t; stop(); eye.gx = eye.gy = 0;
+  await clock.run(ui.still ? 0.25 : 0.78, (k) => {
+    const c = ease.smooth(k); eye.px = x0 + (paper.w / 2 - x0) * c; eye.py = y0 + (paper.h / 2 - y0) * c;
+    eye.rho = r0 * (eye.all / r0) ** (k ** 1.9) * (1 - 0.1 * Math.sin(Math.min(1, k * 4) * 3.1416)); eye.print(paper.px, paper.base, t1 + k); paper.put(); // it closes a little first, as one takes a breath
   });
-  paper.clear(); paper.put(); ui.audio?.stop?.('eye_open', { fade: 0.25 });
+  paper.px.fill(0xff000000); paper.put(); ui.audio?.stop?.('eye_open', { fade: 0.25 });
   ui.started = true;
   el.style.pointerEvents = 'none';
   clock.run(0.12, () => {}).then(() => { if (ui.screen === el) ui.close(el); });

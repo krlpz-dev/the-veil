@@ -2,10 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeGame, play, Bot } from './harness.js';
+import { SKILL } from '../sandbox/bot.js';
 import { bus } from '../src/core/bus.js';
-import { WEAPONS } from '../src/data/weapons.js';
+import { WEAPONS, blowOf } from '../src/data/weapons.js';
 import { RELICS } from '../src/data/relics.js';
-import { DODGE } from '../src/actors/player.js';
+import { DODGE, PARRY, readLine } from '../src/actors/player.js';
+import { HINT_KEYS, cleanMeta } from '../src/game/meta.js';
 import { offer } from '../src/game/loot.js';
 import { patient } from '../src/game/net.js';
 import { Loader } from '../src/game/loader.js';
@@ -16,7 +18,7 @@ import { planRun, generateZone } from '../src/world/generate.js';
 import { PLACES } from '../src/data/texts.fr.js';
 
 const DT = 1 / 60;
-const known = { v: 1, runs: 3, deaths: 2, hints: { move: true, strike: true, dodge: true, heavy: true } };
+const known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return; g.frame(DT); } };
 const heard = () => { let n = 0; for (const s of bus.map.values()) n += s.size; return n; };
 // A bare field with nobody and nothing in it but the hero, who faces +Z.
@@ -36,18 +38,68 @@ const strike = (g, s = 0.7) => { const got = [], off = bus.on('hit', (e) => { if
 const over = (g) => g.ctx.meta.deaths + g.ctx.meta.victories;
 
 // ---------------------------------------------------------------------------------------------------------------- the hero
+const phases = (h, what) => { const seen = [], off = bus.on('phase', (e) => { if (e.who === h && e.phase === what) seen.push(e.move); }); return { seen, off }; };
 test('the hero answers in the step that hears him', () => {
   const g = empty(), h = g.ctx.hero, s = g.ctx.input.sim;
-  s.tap(); g.frame(DT); assert.equal(h.phase, 'wind');
+  s.line(-1, 0, 110, 60); g.frame(DT); assert.equal(h.phase, 'wind');
   run(g, 1.2); assert.equal(h.phase, 'free');
   s.stick(0, 1); let t = 0; while (h.speed < 4.55 && t < 1) { g.frame(DT); t += DT; } assert.ok(t <= 0.14, 'full speed after ' + t.toFixed(3));
   run(g, 0.2); const z0 = h.z; s.stick(0, 0); run(g, 0.3); assert.ok(h.speed < 0.05); assert.ok(z0 - h.z < 0.42, 'slides ' + (z0 - h.z).toFixed(2));
-  s.stick(0, 0.4); run(g, 0.4); assert.ok(h.speed < 1.8 && h.speed > 0.7, 'walks at ' + h.speed); s.stick(0, 0); run(g, 0.3);
-  // a second tap during the blow is kept, and the chain goes on
-  const seen = []; const off = bus.on('phase', (e) => { if (e.who === h && e.phase === 'wind') seen.push(e.move); });
-  s.tap(); run(g, 0.4); s.tap(); run(g, 0.45); s.tap(); run(g, 1.4); off(); assert.deepEqual(seen, ['light1', 'light2', 'light3']);
-  g.dispose();
+  s.stick(0, 0.4); run(g, 0.4); assert.ok(h.speed < 1.8 && h.speed > 0.7, 'walks at ' + h.speed); s.stick(0, 0); run(g, 0.3); g.dispose();
 });
+
+test('one side, then the other: every line leaves, each from the end of the last, until the breath is gone', () => {
+  for (const weapon of Object.keys(WEAPONS)) {
+    const g = empty({ weapon }), h = g.ctx.hero, s = g.ctx.input.sim, { seen, off } = phases(h, 'wind'); let gasps = 0; const ear = bus.on('gasp', () => gasps++);
+    let k = 1; for (let i = 0; i < 3; i++) { s.line(k = -k, 0, 110, 90); run(g, 0.13); } run(g, 2.2); assert.equal(seen.length, 3, weapon + ' keeps lines drawn early'); assert.ok(seen[0] !== seen[1] && seen[1] !== seen[2] && seen.every((c) => /light[12]/.test(c)), seen.join(' '));
+    run(g, 2.5); assert.equal(h.breath, 1); let n = 0; for (; n < 40 && !h.winded; n++) { s.line(k = -k, 0, 170, 90); run(g, 0.3); } assert.ok(n >= 3 && n < 14, weapon + ' is out of breath after ' + n); run(g, 0.7); const was = seen.length; s.line(k = -k, 0, 170, 90); run(g, 0.1); assert.equal(seen.length, was, 'nothing leaves'); assert.ok(gasps > 0, 'and it is heard');
+    run(g, 2.8); assert.equal(h.breath, 1); s.line(1, 0, 110, 60); run(g, 0.2); assert.equal(seen.length, was + 1); off(); ear(); g.dispose();
+  }
+});
+
+test('the same facing and the same line are the same blow, and back is always the other one', () => {
+  const w = WEAPONS.epee, D = Math.PI / 180; let gap = 0, n = 0;
+  for (let f = 0; f < 360; f += 15) for (let a = 0; a < 360; a += 15) { const x = Math.cos(a * D), y = Math.sin(a * D), r = { ...readLine(w, f * D, x, y) }; assert.deepEqual({ ...readLine(w, f * D, x, y) }, r); gap += r.off; n++; if (r.side) assert.equal(readLine(w, f * D, -x, -y, r.side, -1).side, -r.side); assert.ok(Math.abs(r.roll) <= 1.048); }
+  assert.ok(gap / n < 0.3, 'the steel leaves the line by ' + (gap / n / D).toFixed(0) + ' degrees');
+  const up = Math.PI; assert.equal(readLine(w, up, -1, 0).clip, 'light1'); assert.equal(readLine(w, up, 1, 0).clip, 'light2'); assert.equal(readLine(w, up, 0, 1).clip, 'light3'); assert.equal(readLine(w, up, 0, -1).clip, 'chop'); assert.equal(readLine(w, 0, 1, 0).clip, 'light1'); assert.equal(readLine(WEAPONS.lance, up, 0.1, 1).clip, 'thrust');
+});
+
+test('the length of the line is the length of the step, its price and its rest', () => {
+  const way = {}, cost = {}, rest = {};
+  for (const len of [30, 110, 190]) { const g = empty(), h = g.ctx.hero, z = h.z; h.command({ type: 'line', x: -1, y: 0, len, id: 7 }); run(g, 0.36); cost[len] = 1 - h.breath; rest[len] = h.act.move.rest; run(g, 0.9); way[len] = Math.hypot(h.x, h.z - z); g.dispose(); }
+  assert.ok(way[30] < way[110] * 0.5 && way[190] > way[110] * 1.6, JSON.stringify(way)); assert.ok(Math.abs(cost[30] - 0.13) < 0.01 && Math.abs(cost[190] - 0.28) < 0.01, JSON.stringify(cost)); assert.ok(rest[30] < rest[110] && rest[110] < rest[190]);
+});
+
+test('the finger goes on after the blow has begun: the blow follows it', () => {
+  const g = empty(), h = g.ctx.hero, s = g.ctx.input.sim; s.down(1, 330, 600); let x = 330; for (let i = 0; i < 9; i++) { x -= 20; s.move(1, x, 600); g.frame(DT); if (i === 1) assert.equal(h.phase, 'wind', 'twenty px are enough'); } assert.ok(h.act.amp > 0.75, 'amp ' + h.act.amp); assert.ok(Math.abs(h.body.anim.act.amp - h.act.amp) < 1e-9, 'the body knows'); s.up(1); run(g, 1.5); assert.equal(h.phase, 'free'); g.dispose();
+});
+
+test('the weapon goes up and waits; it falls where the line says, or comes down for nothing', () => {
+  const g = empty(), h = g.ctx.hero, s = g.ctx.input.sim; s.load(); run(g, 0.8); assert.ok(h.loading); assert.equal(h.breath, 1); s.lower(); run(g, 0.4); assert.ok(!h.loading && h.phase === 'free' && h.breath === 1);
+  const e = dummy(g, 1.6), got = []; const off = bus.on('hit', (q) => { if (q.attacker === h) got.push(q.result.dmg); }); e.attack = () => false; s.load(); run(g, 0.8); s.line(0, -1, 120, 40); run(g, 1.6); const heavy = got[0]; got.length = 0; e.x = h.x; e.z = h.z + 1.6; h.yaw = 0; run(g, 0.4); s.line(1, 0, 90, 40); run(g, 1.2); off(); assert.ok(heavy > (got[0] || 0.4) * 1.5, `${heavy} against ${got[0]}`); assert.equal(h.phase, 'free'); g.dispose();
+});
+
+// Somebody who strikes him with a real blow. The second touch of the thumb lands `early` seconds before it does.
+function struck(early, { weapon = 'epee', type = 'frais', blow = 'claw1', yaw = 0, dz = 1.5, relics = [] } = {}) {
+  const g = empty({ weapon, relics }), h = g.ctx.hero, e = dummy(g, dz, { type }), out = { parried: 0, hurt: 0, opened: 0, touched: null, g, h, e }; h.place(h.x, h.z, yaw); h.gaze = yaw; h.threatNear = ((f) => (r) => (yaw ? null : f.call(h, r)))(h.threatNear);
+  const off = [bus.on('parry', () => { out.parried++; out.opened = e.opened; }), bus.on('hurt', () => out.hurt++)]; e.aware = true; run(g, 0.1); assert.ok(e.attack(blow, { free: true })); const due = e.due; let t = 0, said = early === null;
+  run(g, 2, () => { t += DT; if (!said && t >= due - early) { said = true; h.command({ type: 'parry' }); } if (out.parried || out.hurt) return (out.touched ??= t - due) === null; }); for (const f of off) f(); return out;
+}
+test('a parry: from the front, at the right moment, one blow at a time', () => {
+  for (const weapon of Object.keys(WEAPONS)) { const r = struck(0.1, { weapon }); assert.equal(r.parried, 1, weapon); assert.equal(r.hurt, 0); assert.ok(r.opened > 0.85, 'open for ' + r.opened); assert.equal(r.e.phase, 'stagger'); assert.ok(r.h.reply > 1 && r.h.breath === 1); run(r.g, 0.06); r.h.command({ type: 'strike' }); run(r.g, 0.1); assert.equal(r.h.phase, 'wind', 'he can answer at once'); r.g.dispose(); }
+  let r = struck(null); assert.equal(r.hurt, 1); assert.ok(Math.abs(r.touched) < 0.06, 'the cue tells the truth within ' + r.touched.toFixed(3)); r.g.dispose();
+  r = struck(0.34); assert.equal(r.parried, 0, 'too early'); assert.equal(r.hurt, 1); r.g.dispose(); r = struck(-0.04); assert.equal(r.parried, 0, 'too late'); r.g.dispose();
+  r = struck(0.1, { yaw: Math.PI }); assert.equal(r.parried, 0, 'behind him'); assert.equal(r.hurt, 1); r.g.dispose();
+  r = struck(0.1, { yaw: 1.5 }); assert.equal(r.parried, 1, 'he turns to it'); r.g.dispose();
+  r = struck(0.1, { weapon: 'dague' }); run(r.g, 0.6); const off = Math.abs(Math.atan2(Math.sin(r.e.yaw - Math.atan2(r.h.x - r.e.x, r.h.z - r.e.z)), Math.cos(r.e.yaw - Math.atan2(r.h.x - r.e.x, r.h.z - r.e.z)))); assert.ok(off > WEAPONS.dague.truth.from, 'its back is there: ' + off.toFixed(2)); r.g.dispose();
+  // for nothing: the breath is spent and he is open
+  const g = empty(), h = g.ctx.hero; h.command({ type: 'parry' }); run(g, 0.05); assert.equal(h.phase, 'parry'); assert.ok(h.breath < 0.85); run(g, PARRY.window); assert.equal(h.phase, 'recover'); h.command({ type: 'strike' }); run(g, 0.08); assert.equal(h.phase, 'recover'); run(g, 0.3); assert.equal(h.phase, 'wind', 'and the line that waited leaves'); g.dispose();
+});
+test('what steel cannot stop, and what throws him back all the same', () => {
+  let r = struck(0.1, { type: 'abomination', blow: 'slam', dz: 2.2 }); assert.equal(r.parried, 0); assert.equal(r.hurt, 1); r.g.dispose();
+  r = struck(0.1, { type: 'abomination', blow: 'sweep', dz: 2.4 }); assert.equal(r.parried, 1); const z = r.h.z; run(r.g, 0.8); assert.ok(z - r.h.z > 1, 'thrown back ' + (z - r.h.z).toFixed(2)); assert.ok(r.opened > 0.5); r.g.dispose();
+});
+test('a save of the first version is still a save', () => { const m = cleanMeta({ v: 1, runs: 7, deaths: 6, relics: ['dent', 'gone'], weapons: ['epee', 'or'], hints: { move: true, strike: true, dodge: true, heavy: true } }); assert.deepEqual(m.hints, { move: true }); assert.equal(m.runs, 7); assert.deepEqual(m.relics, ['dent']); });
 
 test('a dodge: three metres, untouchable in the middle, and the rest of it is not', () => {
   const g = empty(), h = g.ctx.hero; const x0 = h.x, z0 = h.z; h.command({ type: 'dodge', x: 0, y: 1 }); let safe = 0;
@@ -65,7 +117,7 @@ test('a blow that goes through him gives time and an answer', () => {
 
 test('the distance is his business: the tip kills, the middle does not', () => {
   const g = empty(), h = g.ctx.hero, res = {};
-  for (const d of [1.2, 2.05]) { for (const e of g.ctx.enemies) e.dispose(); g.ctx.enemies.length = 0; h.place(g.at.x, g.at.z, 0); h.chain = 0; dummy(g, d); run(g, 0.2); const [first] = strike(g, 1); res[d] = first?.result; }
+  for (const d of [1.2, 2.05]) { for (const e of g.ctx.enemies) e.dispose(); g.ctx.enemies.length = 0; h.place(g.at.x, g.at.z, 0); h.side = 0; dummy(g, d); run(g, 0.2); const [first] = strike(g, 1); res[d] = first?.result; }
   assert.ok(res[1.2] && !res[1.2].truth, 'close: ' + JSON.stringify(res[1.2])); assert.equal(res[2.05]?.truth, 'tip'); assert.ok(res[2.05].dmg > res[1.2].dmg * 1.8); g.dispose();
 });
 
@@ -87,7 +139,9 @@ const each = {
   casque(g) { const h = g.ctx.hero; let rings = 0; const off = bus.on('relic', (e) => { if (e.id === 'casque') rings++; }); wound(g, 0.5); assert.equal(h.light, 1); assert.equal(rings, 1); run(g, 1); wound(g, 0.5); assert.ok(h.light < 0.6); g.ctx.relics.onZone(); h.light = 1; run(g, 1); wound(g, 0.5); assert.equal(h.light, 1, 'whole again in the next place'); off(); },
   page(g) { const h = g.ctx.hero; g.ctx.relics.grace = 1; const e = dummy(g, 1.6, { hp: 0.6 }); run(g, 0.1); const hit = strike(g, 1)[0]; assert.ok(hit.result.void); assert.equal(e.alive, false); assert.ok(e.voided || e.body.erased); assert.ok(g.ctx.relics.maxLight < 0.9); h.feed(1); g.juice.pay(1); assert.ok(h.light <= g.ctx.relics.maxLight + 1e-9); },
   fiole(g) { assert.equal(g.ctx.relics.onKill(), 1.6); g.ctx.relics.take('fiole'); assert.ok(Math.abs(g.ctx.relics.onKill() - 2.2) < 1e-9); },
-  dent(g) { const h = g.ctx.hero; h.command({ type: 'dodge', x: 0, y: 1 }); run(g, 0.28); h.command({ type: 'dodge', x: 0, y: -1 }); g.frame(DT); assert.equal(h.phase, 'dodge'); assert.ok(h.dodgeT < 0.05, 'the second one is already gone'); },
+  dent(g) { const h = g.ctx.hero; h.command({ type: 'dodge', x: 0, y: 1 }); run(g, 0.1); assert.ok(Math.abs(1 - h.breath - 0.22 * 0.7) < 1e-9); },
+  corde(g) { const h = g.ctx.hero; h.equip('hache'); const w = blowOf(WEAPONS.hache, 'light1', 0.5, h), p = blowOf(WEAPONS.hache, 'light1', 0.5); assert.ok(w.wind < p.wind * 0.9 && w.rest < p.rest * 0.8); g.ctx.relics.take('corde'); assert.ok(h.force > 1.6); assert.ok(!g.ctx.relics.take('corde'), 'twice at most'); },
+  aiguille(g) { const h = g.ctx.hero, w = blowOf(WEAPONS.dague, 'light1', 0.5, h), p = blowOf(WEAPONS.dague, 'light1', 0.5); assert.ok(w.rest < p.rest * 0.8); g.ctx.relics.take('aiguille'); assert.ok(h.dexterite > 1.6); assert.ok(!g.ctx.relics.take('aiguille')); },
   main(g) { const e = dummy(g, 12); let t = 0; const was = e.stun.bind(e); e.stun = (s, k) => { t = s; was(s, k); }; run(g, 0.2); assert.equal(t, 0); g.ctx.hero.place(e.x, e.z - 3, 0); run(g, 0.2); assert.equal(t, 0.5); },
   cendre(g) { const e = dummy(g, 1.6, { hp: 3 }), o = dummy(g, 1.6, { hp: 3, dx: 0.85 }); g.ctx.relics.grace = 1; run(g, 0.1); strike(g, 0.5); assert.ok(g.ctx.relics.burning(e)); const hp = e.hp, other = o.hp; run(g, 1.6, () => { o.x = e.x + 0.85; o.z = e.z; }); assert.ok(e.hp < hp - 0.5 || !e.alive, 'it burns'); assert.ok(o.hp < other || g.ctx.relics.burning(o), 'and it spreads'); run(g, 6); assert.equal(g.ctx.relics.fires.length, 0); assert.equal(g.ctx.stage.flames.size, 0); },
   clou(g) { const h = g.ctx.hero, e = dummy(g, 1.5, { hp: 50 }); let t = 0; const was = e.stun.bind(e); e.stun = (s, k) => { if (k === 'nail') t = s; was(s, k); }; run(g, 0.1); h.command({ type: 'load' }); run(g, 0.85); h.command({ type: 'release' }); run(g, 0.8); assert.equal(t, 1.2); },
@@ -128,8 +182,8 @@ test('the black page: once it answers, then nothing', async () => {
 });
 
 test('the first evening: one hint at a time, each one once', async () => {
-  const g = makeGame({ meta: null }); g.run.prepare({ seed: 5 }); g.run.open(); await play(g, null, { max: 4 }); await play(g, new Bot(g, { react: 0.3, dodge: 1, late: 0.05, truth: 0.5, patience: 0.5, heavy: 0.3 }, 3), { max: 60, until: () => g.run.step > 2 });
-  const hints = g.ctx.ui.log.filter((l) => l.startsWith('hint:')); assert.equal(hints[0], 'hint:move'); assert.equal(new Set(hints).size >= 2, true, hints.join(' ')); assert.ok(hints.filter((l) => l === 'hint:dodge').length <= 2, 'time waits twice at most');
+  const g = makeGame({ meta: null }); g.run.prepare({ seed: 5 }); g.run.open(); await play(g, null, { max: 4 }); await play(g, new Bot(g, { ...SKILL.decent, sees: 1, heavy: 0.3 }, 3), { max: 60, until: () => g.run.step > 2 });
+  const hints = g.ctx.ui.log.filter((l) => l.startsWith('hint:')); assert.equal(hints[0], 'hint:move'); assert.equal(new Set(hints).size >= 2, true, hints.join(' ')); assert.ok(hints.filter((l) => l === 'hint:swipe').length <= 2 && hints.filter((l) => l === 'hint:parry').length <= 3, 'time does not wait for ever: ' + hints.join(' '));
   assert.ok(g.saved().hints.move && g.saved().runs >= 1); g.dispose();
 });
 
@@ -147,7 +201,7 @@ test('each weapon, from the first place to where it leads', async () => {
 });
 
 test('thirty deaths in a row, and nothing is left behind', async () => {
-  const g = makeGame({ meta: known }), bot = new Bot(g, { react: 0.6, dodge: 0, late: 0.2, truth: 0, patience: 0, heavy: 0.1 }, 9), { stage, phys } = g.ctx, seen = []; g.run.prepare({ seed: 77 }); g.run.open(); const ears = heard();
+  const g = makeGame({ meta: known }), bot = new Bot(g, { ...SKILL.beginner, react: 0.6, sees: 0, truth: 0, patience: 0, heavy: 0.1 }, 9), { stage, phys } = g.ctx, seen = []; g.run.prepare({ seed: 77 }); g.run.open(); const ears = heard();
   for (let i = 0; i < 30; i++) {
     await play(g, bot, { max: 6, until: () => over(g) > i }); if (over(g) <= i) g.ctx.hero.light = 0;                                                       // the bot is given a hand
     await play(g, bot, { max: 30, until: () => over(g) > i && g.run.state === 'place' }); assert.equal(g.run.state, 'place', 'again after death ' + (i + 1)); await play(g, null, { max: 0.3 });
@@ -159,14 +213,14 @@ test('thirty deaths in a row, and nothing is left behind', async () => {
 
 test('the end, both ways', async () => {
   for (const end of ['look', 'turn']) {
-    const g = makeGame({ meta: known }); g.ctx.ui.end = end; g.run.prepare({ seed: 8, step: 9 }); g.run.open(); g.god = true; const bot = new Bot(g, 'expert', 4);
+    const g = makeGame({ meta: known }); g.ctx.ui.end = end; g.run.prepare({ seed: 8, step: 9, kind: 'boss' }); g.run.open(); g.god = true; const bot = new Bot(g, 'expert', 4);
     await play(g, bot, { max: 25, until: () => g.ctx.director.engaged > 0 }); for (const e of g.ctx.enemies) e.hp = 0.05; await play(g, bot, { max: 60, until: () => g.run.state === 'place' && g.run.step === 1 });
     assert.equal(g.run.step, 1, end + ' leads to the beginning, not to ' + g.run.state); assert.equal(g.ctx.meta.victories, 1); assert.equal(g.ctx.meta.depth, end === 'look' ? 1 : 0); assert.equal(g.ctx.ui.log.includes('title:open'), end === 'turn'); assert.equal(g.ctx.ui.log.includes('Vous êtes déjà passé ici.'), end === 'look', 'the first words of a deeper night'); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
   }
 });
 
 test('the king is dead whoever did it', async () => {
-  const g = makeGame({ meta: known }); g.run.prepare({ seed: 8, step: 9 }); g.run.open(); g.god = true;
+  const g = makeGame({ meta: known }); g.run.prepare({ seed: 8, step: 9, kind: 'boss' }); g.run.open(); g.god = true;
   const king = g.ctx.enemies.find((e) => e.type === 'noble'); king.hp = 0; king.alive = false; king.phase = 'down'; king.body.die({ x: 0, y: 0, z: 1 }, 0.5, { x: king.x, y: 1, z: king.z });
   bus.emit('kill', { target: king, attacker: { type: 'frais' }, result: { kill: true, truth: null, dmg: 1 } });
   await play(g, new Bot(g, 'expert', 4), { max: 60, until: () => g.run.state === 'place' && g.run.step === 1 });

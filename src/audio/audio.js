@@ -19,6 +19,9 @@ const FAMILY = [
   [/^(hit_crit|sever)/, 0.03, 3, 4], [/^(flayed|bone|abom)_/, 0.045, 4, 2], [/^(dodge|hurt|wisp_absorb|fire_ignite)/, 0.04, 4, 3],
   [/^(death|eye_open|ui_|void_open|page_touch)/, 0, 2, 5],
 ];
+// Measured in a real fight, against the bed (LUFS): the tick that announces a blow was 16 dB under the music, the hero's own sword 5 dB under it,
+// and a head that falls drove the limiter so hard that the whole night sank with it.
+const TRIM = { ui_tick: 2.4, swing_sword: 1.6, swing_light: 1.5, clang: 1.35, hit_crit: 0.85, sever: 0.85, abom_roar: 0.75, abom_death: 0.85, void_bolt: 0.8 };
 const family = (g) => { for (const f of FAMILY) if (f[0].test(g)) return f; return [null, 0, 3, 2]; };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -143,7 +146,7 @@ export class AudioBox {
       }
       const cut = this.table[pick]; if (!cut || pick === '_sync') return null;
       const group = set ? name : name.replace(/_\d+$/, ''), [, wander, most, rank] = family(group), now = c.currentTime;
-      let level = gain;
+      let level = gain * (TRIM[group] || 1);
       const since = now - (this.stamp.get(group) ?? -1); this.stamp.set(group, now);
       if (since < 0.03) level *= 0.55; // two of the same at once: thicker, not louder
 
@@ -319,7 +322,7 @@ export class AudioBox {
   decode(data, rate) {
     const Off = typeof window !== 'undefined' && (window.OfflineAudioContext || window.webkitOfflineAudioContext);
     const run = (c, d) => new Promise((ok, no) => { const p = c.decodeAudioData(d, ok, no); if (p && p.then) p.then(ok, no); });
-    if (!Off) return run(this.ctx, data);
+    if (!Off) return this.ctx ? run(this.ctx, data) : Promise.reject(new Error('no audio here'));
     let c = null; try { c = new Off(1, 1, rate); } catch { c = this.ctx || new Off(1, 1, 44100); }
     const copy = data.slice(0);
     return run(c, data).catch(() => run(this.ctx || new Off(1, 1, 44100), copy));

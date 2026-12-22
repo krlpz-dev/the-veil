@@ -66,7 +66,7 @@ const ctx = (id, o = {}) => ({ move: MOVES.light1, weapon: WEAPONS[id], mods: {}
 test('each weapon has one way to be lethal, and its limit is exact', () => {
   const e = 1e-9, near = [ // weapon, just enough, not quite
     ['epee', [{ t: 0.72 }, {}], [{ t: 0.72 - e }, {}]], ['epee', [{ t: 1 }, {}], [{ t: 0 }, { back: 3, closing: 5, again: 3, reply: true }]],
-    ['dague', [{}, { back: 1.95 }], [{ t: 1 }, { back: 1.95 - e }]], ['lance', [{}, { closing: 1.6 }], [{ t: 1 }, { closing: 1.6 - e }]],
+    ['dague', [{}, { back: 1.95 }], [{ t: 1 }, { back: 1.95 - e }]], ['lance', [{}, { closing: 1.2 }], [{ t: 1 }, { closing: 1.2 - e }]],
     ['hache', [{}, { again: 1 }], [{ t: 1 }, { again: 0 }]], ['or', [{}, { reply: true }], [{ t: 1 }, { reply: false }]],
   ];
   for (const [id, yes, no] of near) {

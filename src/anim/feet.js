@@ -1,6 +1,6 @@
 import { J } from './skeleton.js';
-import { qarc, qexp, qmul, qnorm, qrot } from './flat.js';
-import { clamp, damp, wrapPi } from '../core/mathx.js';
+import { qarc, qexp, qmul, qnlerp, qnorm, qrot } from './flat.js';
+import { clamp, damp, lerp, smooth, wrapPi } from '../core/mathx.js';
 
 const V = new Float32Array(9), Q = new Float32Array(16), H = new Float32Array(3), HQ = new Float32Array(4);
 const SIDES = [[J.LeftUpLeg, J.LeftLeg, J.LeftFoot, J.LeftToeBase, 8], [J.RightUpLeg, J.RightLeg, J.RightFoot, J.RightToeBase, 10]];
@@ -12,6 +12,8 @@ export class Feet {
     this.skel = skel; this.l1 = []; this.l2 = [];
     for (const [, k, a] of SIDES) { this.l1.push(len(skel.pos, k)); this.l2.push(len(skel.pos, a)); }
     this.f = [foot(), foot()]; this.drop = 0; this.on = true; this.fresh = true;
+    this.plant = new Float32Array(2); // [now, speed]. 1: he waits with his blow loaded, and nobody waits on one leg: the foot in the air comes down flat
+    this.soft = 0; // 1: the plane of a knee that is almost straight goes over to the front of the hips little by little, not in one step
   }
   reset() { this.fresh = true; }
 
@@ -21,18 +23,19 @@ export class Feet {
     const { skel, f } = this, sp = Math.hypot(root.vx, root.vz), scale = skel.leg / 0.75;
     // where the clip alone would put the feet
     qexp(Q, 0, 0, root.yaw + root.turn, 0); qexp(Q, 4, 0, root.yaw, 0); qrot(H, 0, Q, 4, pose[0], pose[1], pose[2]); H[0] += root.x; H[1] += root.y; H[2] += root.z; qmul(HQ, 0, Q, 0, pose, 3);
-    let lower = 0;
+    let lower = 0; const plant = this.plant[0]; if (plant > 1e-3) qexp(Q, 8, 0, root.yaw + root.turn, 0);
     for (let s = 0; s < 2; s++) {
       const [u, k, a, , seg] = SIDES[s], o = f[s]; o.gone = !!(missing & (1 << seg)) || !!(missing & (1 << (seg - 1))); if (o.gone) continue;
       qmul(Q, 0, HQ, 0, pose, 3 + u * 4); qrot(V, 0, HQ, 0, skel.pos[u * 3], skel.pos[u * 3 + 1], skel.pos[u * 3 + 2]);
       qrot(V, 3, Q, 0, skel.pos[k * 3], skel.pos[k * 3 + 1], skel.pos[k * 3 + 2]); qmul(Q, 4, Q, 0, pose, 3 + k * 4); qrot(V, 6, Q, 4, skel.pos[a * 3], skel.pos[a * 3 + 1], skel.pos[a * 3 + 2]); qmul(o.q, 0, Q, 4, pose, 3 + a * 4); qnorm(o.q, 0);
       o.tx = H[0] + V[0] + V[3] + V[6]; o.ty = Math.max(H[1] + V[1] + V[4] + V[7], root.y + skel.bindPos[a * 3 + 1] * 0.72); o.tz = H[2] + V[2] + V[5] + V[8];
+      if (plant > 1e-3) { o.ty = lerp(o.ty, root.y + skel.bindPos[a * 3 + 1], plant); qmul(Q, 12, Q, 8, skel.bindQuat, a * 4); qnlerp(o.q, 0, o.q, 0, Q, 12, plant * 0.85); }
       if (this.fresh) { o.down = down[s] > 0; o.lx = o.tx; o.lz = o.tz; o.lyaw = root.yaw; o.ox = o.oz = o.oyaw = 0; o.step = 0; }
     }
     this.fresh = false;
     for (let s = 0; s < 2; s++) {
       const o = f[s], other = f[1 - s]; if (o.gone) continue;
-      const want = down[s] > 0;
+      const want = down[s] > 0 || plant > 0.93;
       if (o.step > 0) { // a step of its own: the offset is walked away
         o.step -= dt / o.time; const k = clamp(1 - o.step), e = k * k * (3 - 2 * k); o.ox = o.sx * (1 - e) + o.px * e; o.oz = o.sz * (1 - e) + o.pz * e; o.oyaw = o.syaw * (1 - e); o.lift = Math.sin(Math.PI * k) * o.high;
         if (o.step <= 0) { o.lift = 0; o.lx = o.tx + o.ox; o.lz = o.tz + o.oz; o.lyaw = root.yaw + o.oyaw; o.down = true; onStep?.(s, sp); }
@@ -63,7 +66,8 @@ export class Feet {
     const [u, k, a, t] = SIDES[s], o = this.f[s], l1 = this.l1[s], l2 = this.l2[s], hx = pos[u * 3], hy = pos[u * 3 + 1], hz = pos[u * 3 + 2];
     let ax = o.x - hx, ay = o.y - hy, az = o.z - hz, d = Math.hypot(ax, ay, az) || 1e-4; const m = (l1 + l2) * 0.998; ax /= d; ay /= d; az /= d; if (d > m) d = m;
     let kx = pos[k * 3] - hx, ky = pos[k * 3 + 1] - hy, kz = pos[k * 3 + 2] - hz; const along = kx * ax + ky * ay + kz * az; let px = kx - ax * along, py = ky - ay * along, pz = kz - az * along, pl = Math.hypot(px, py, pz);
-    if (pl < 0.02) { qrot(V, 0, HQ, 0, 0, 0, 1); const g = V[0] * ax + V[1] * ay + V[2] * az; px = V[0] - ax * g; py = V[1] - ay * g; pz = V[2] - az * g; pl = Math.hypot(px, py, pz) || 1; }
+    const w = this.soft > 0 ? lerp(pl < 0.02 ? 0 : 1, smooth((pl - 0.012) / 0.1), this.soft) : pl < 0.02 ? 0 : 1;
+    if (w < 1) { qrot(V, 0, HQ, 0, 0, 0, 1); const g = V[0] * ax + V[1] * ay + V[2] * az, fx = V[0] - ax * g, fy = V[1] - ay * g, fz = V[2] - az * g, fl = Math.hypot(fx, fy, fz) || 1, v = w > 0 ? w / pl : 0; px = px * v + (fx / fl) * (1 - w); py = py * v + (fy / fl) * (1 - w); pz = pz * v + (fz / fl) * (1 - w); pl = Math.hypot(px, py, pz) || 1; }
     px /= pl; py /= pl; pz /= pl;
     const c = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), sn = Math.sqrt(1 - c * c), nx = ax * c + px * sn, ny = ay * c + py * sn, nz = az * c + pz * sn;
     qarc(Q, 0, kx / l1, ky / l1, kz / l1, nx, ny, nz); qmul(quat, u * 4, Q, 0, quat, u * 4);

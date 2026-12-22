@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { generateZone, planRun, nextNode, findNode, STEPS } from '../src/world/generate.js';
 import { makeWorld, moveCircle, onFloor, floorAt, nearestFloor, lineOfSight } from '../src/world/collide.js';
 import { Flow } from '../src/world/flow.js';
-import { SCENES, sceneNames } from '../src/world/scenes.js';
+import { SCENES, ideaOf, sceneNames } from '../src/world/scenes.js';
 import { campNames } from '../src/world/camps.js';
 import { shape, VARIANTS } from '../src/world/shapes.js';
 import { KINDS } from '../src/data/biomes.js';
@@ -20,6 +20,7 @@ const segDist = (px, pz, s) => { const dx = s.x2 - s.x1, dz = s.z2 - s.z1, l = d
 const gap = (s, x, z) => (s.type === 'circle' ? Math.hypot(s.x - x, s.z - z) : segDist(x, z, s)) - s.r;
 const room = (z, x, y, skip) => { let m = 1e9; for (const s of z.solids) if (!skip || !skip(s)) m = Math.min(m, gap(s, x, y)); return m; };
 
+const total = { ancien: 0, lit: 0 };
 function nodeOf(biome, kind, s) {
   const exits = kind === 'boss' ? [] : s % 2 ? [{ side: 'left', next: KINDS[s % 6], to: 'a' }, { side: 'right', next: KINDS[(s + 3) % 6], to: 'b' }] : [{ side: 'only', next: KINDS[s % 6], to: 'a' }];
   const n = { biome, kind, seed: ((s * 7 + KINDS.indexOf(kind)) * 2654435761 + 17) >>> 0, exits, depth: s % 4 === 3 ? 2 : 0 };
@@ -39,12 +40,24 @@ function flood(z, w) {
 const PLANT = /grass|ivy|fern|bush|rubble|mushroom|canopy|tree|boulder|roots/;
 const HANGS = /^(ivy|banner|sconce|chains|window|coats|plaque|roots_hang|door$|portcullis|cloth_nailed|canopy)/;
 
+// Everything here must answer: who left this, doing what? Furniture outside belongs to a house that still has a wall, or to a cart.
+const FURNITURE = /^(bed|cradle|chair|table|table_long|mirror|bench|loom|chair_covered|door_alone|boat)$/;
+const homeless = (z) => z.props.filter((p) => FURNITURE.test(p.id) && !z.walls.some((w) => w.h > 1.05 && w.path.some((q) => Math.hypot(q[0] - p.x, q[1] - p.z) < 3.4)) && !z.props.some((c) => c.id.startsWith('cart') && Math.hypot(c.x - p.x, c.z - p.z) < 3.4) && !(z.marks.fire && Math.hypot(z.marks.fire.x - p.x, z.marks.fire.z - p.z) < 3.6));
+// Feet, belly and head of somebody who stands there, seen by a lens that looks down at 42 degrees. Written apart from draft.js on purpose.
+function hidden(z, s) {
+  const up = (h) => s.z - h * 1.1106; let most = 0;
+  const pts = [0.3, 0.85, 1.45].map(up);
+  for (const p of z.props) { const q = shape(p.id), c = q.crown; if (!c || p.y || p.z <= s.z + 0.1 || q.thin < 0.7) continue; const w = c[0] * p.s * 0.92, cx = p.x + (c[3] || 0) * p.s * (p.flip ? -1 : 1), a = p.z - c[1] * p.s * 1.1106, b = p.z - c[2] * p.s * 1.1106; most = Math.max(most, pts.filter((y) => ((s.x - cx) / w) ** 2 + ((y - (a + b) / 2) / ((a - b) / 2)) ** 2 < 1).length); }
+  for (const w of z.walls) if (w.h > 1.3) for (let i = 1; i < w.path.length; i++) { const [a, b] = [w.path[i - 1], w.path[i]], k = (s.x - a[0]) / (b[0] - a[0] || 1e-9); if (k < 0 || k > 1) continue; const f = a[1] + (b[1] - a[1]) * k; if (f > s.z) most = Math.max(most, pts.filter((y) => y > f - w.h * (1 - w.ruin * 0.5) * 1.1106).length); }
+  return most;
+}
+
 function check(z, node, tag) {
   const bad = [], fail = (m) => { bad.push(`${tag} ${z.scene}: ${m}`); }, b = z.bounds, W = b.maxX - b.minX, L = b.maxZ - b.minZ, w = makeWorld(z);
   JSON.stringify(z, (k, v) => { if (typeof v === 'number' && !Number.isFinite(v)) fail(`bad number in ${k}`); return v; });
   if (W < 14 || W > 18.01 || L < 26 || L > 46.01) fail(`size ${W} x ${L}`);
   if (z.props.length < 60 || z.props.length > 160) fail(`${z.props.length} props`);
-  for (const p of z.props) shape(p.id);
+  for (const p of z.props) { shape(p.id); if (!(p.s > 0)) fail(`${p.id} has no size`); }
   if (z.exits.length !== node.exits.length) fail('exits'); z.exits.forEach((e, i) => { if (e.next !== node.exits[i].next || e.side !== node.exits[i].side || e.to !== node.exits[i].to) fail('exit data'); });
   // the way: entry and exits on the floor, room round them, room along every axis, and a body really gets there
   const reach = flood(z, w), points = [['entry', z.entry], ...z.exits.map((e) => ['exit ' + e.side, e])];
@@ -64,6 +77,10 @@ function check(z, node, tag) {
     const a = Math.abs(((Math.atan2(z.entry.x - s.x, z.entry.z - s.z) - s.yaw + Math.PI * 9) % (Math.PI * 2)) - Math.PI);
     if (s.trigger === 'sight' && s.type !== 'precedent' && d < def.sight && a < def.fov && lineOfSight(s.x, s.z, z.entry.x, z.entry.z, w)) fail(`${s.type} sees the entry from ${d.toFixed(1)} m`);
   }
+  for (const s of z.spawns) if (hidden(z, s) > 2) fail(`${s.type} ${s.pose} is born hidden at ${s.x} ${s.z}`);
+  if (z.biome === 'foret') for (const p of homeless(z)) fail(`${p.id} has no house at ${p.x} ${p.z}`);
+  // black bones are read against a light
+  for (const s of z.spawns) if (s.type === 'ancien') { total.ancien++; if (z.lights.some((l) => !l.far && Math.hypot(l.x - s.x, l.z - s.z) < l.radius * 0.75)) total.lit++; }
   // nothing painted floats above the void, except what hangs on a wall and the crowns of the forest below
   if (z.floor.abyss) { for (const p of z.props) if (!p.y && !HANGS.test(p.id) && !onFloor(p.x, p.z, w)) fail(`${p.id} floats at ${p.x} ${p.z}`); for (const l of z.lights) if (!l.far && !onFloor(l.x, l.z, w) && room(z, l.x, l.z) > 0.35) fail(`light ${l.kind} floats`); }
   for (const s of z.solids) { if (s.prop !== undefined && !z.props[s.prop]) fail('solid of nothing'); if (s.wall !== undefined && !z.walls[s.wall]) fail('solid of no wall'); if (!(s.r > 0) || !(s.h > 0)) fail('flat solid'); }
@@ -88,6 +105,8 @@ for (const biome of Object.keys(SCENES)) test(`${biome}: ${SEEDS} seeds of every
   assert.ok(wide / still > 0.75, `only ${Math.round((100 * wide) / still)} % of the dead have 1.2 m round them`);
 });
 
+test('the old ones stand near a flame', () => { assert.ok(total.ancien > 50 && total.lit / total.ancien > 0.85, `${total.lit} of ${total.ancien}`); });
+
 test('every thing put down is painted, every painting is used', (t) => {
   const file = new URL('../public/assets/env/env.json', import.meta.url); if (!existsSync(file)) return t.skip('no atlas here');
   const env = JSON.parse(readFileSync(file, 'utf8')), used = new Set(), miss = new Set();
@@ -103,26 +122,40 @@ test('a place is built in less than 15 ms', () => {
   all.sort((a, b) => a - b); assert.ok(all[all.length >> 1] < 15, `median ${all[all.length >> 1].toFixed(1)} ms`);
 });
 
-test('a run: nine steps, choices, budgets, the former body', () => {
+test('a run: fourteen places in nine chapters, choices, budgets, the former body', () => {
+  const RUN = ['1 foret/solitude', '2 foret/embuscade foret/meute', '3 foret/(feu|page|silence) foret/(feu|page|silence)', '3 foret/solitude', '4 ruines/silence', '4 ruines/solitude', '5 ruines/embuscade ruines/meute', '6 ruines/feu ruines/page', '7 ruines/solitude', '8 cour/silence', '8 cour/solitude', '8 cour/embuscade cour/meute', '8 cour/feu', '9 cour/boss'];
   for (let s = 0; s < 200; s++) {
-    const p = planRun(s, { depth: 0, runs: 3, deaths: 2 }); assert.equal(p.steps.length, STEPS); assert.deepEqual(planRun(s, { depth: 0, runs: 3, deaths: 2 }), p);
-    const kinds = p.steps.map((o) => o.map((n) => `${n.biome}/${n.kind}`));
-    assert.deepEqual(kinds[0], ['foret/solitude']); assert.ok(['foret/meute', 'foret/embuscade'].includes(kinds[1][0])); assert.equal(kinds[2].length, 2); assert.ok(kinds[2].every((k) => /^foret\/(feu|page|silence)$/.test(k)));
-    assert.deepEqual(kinds[3], ['ruines/solitude']); assert.deepEqual([...kinds[4]].sort(), ['ruines/embuscade', 'ruines/meute']); assert.deepEqual([...kinds[5]].sort(), ['ruines/feu', 'ruines/page']); assert.deepEqual(kinds.slice(6), [['ruines/solitude'], ['cour/feu'], ['cour/boss']]);
-    // every exit leads to the next step, and the clue tells the truth
-    for (const o of p.steps) for (const n of o) { assert.equal(n.exits.length, n.step === STEPS ? 0 : p.steps[n.step].length); for (const e of n.exits) { const to = nextNode(p, e); assert.equal(to.step, n.step + 1); assert.equal(to.kind, e.next); assert.equal(findNode(p, to.id), to); } }
-    const scenes = p.steps.flat().map((n) => n.biome + n.scene); assert.equal(new Set(scenes).size, scenes.length, 'a scene comes twice in a run');
-    const fires = p.steps.flat().filter((n) => n.kind === 'feu').map((n) => n.camp); assert.ok(fires.length > 1 && fires.every(Boolean)); assert.equal(new Set(fires).size, fires.length, 'the same camp twice in a run');
-    const four = generateZone(p.steps[3][0]).spawns, seven = generateZone(p.steps[6][0]).spawns; assert.ok(four.some((q) => q.type === 'ancien' && q.weapon)); assert.ok(seven.some((q) => q.type === 'abomination'));
+    const p = planRun(s, { depth: 0, runs: 3, deaths: 2 }), all = p.steps.flat(); assert.equal(p.steps.length, RUN.length); assert.deepEqual(planRun(s, { depth: 0, runs: 3, deaths: 2 }), p); assert.equal(p.steps.at(-1)[0].step, STEPS);
+    p.steps.forEach((o, i) => { const text = `${o[0].step} ${o.map((n) => `${n.biome}/${n.kind}`).sort().join(' ')}`; assert.match(text, new RegExp(`^${RUN[i]}$`)); assert.ok(o.every((n) => n.place === i + 1)); if (o.length > 1) assert.notEqual(o[0].kind, o[1].kind, 'a choice between two and the same'); });
+    // every exit leads to the next place, and the clue tells the truth
+    p.steps.forEach((o, i) => { for (const n of o) { assert.equal(n.exits.length, p.steps[i + 1]?.length ?? 0); for (const e of n.exits) { const to = nextNode(p, e); assert.equal(to.place, n.place + 1); assert.equal(to.kind, e.next); assert.equal(findNode(p, to.id), to); } } });
+    assert.equal(new Set(all.map((n) => n.id)).size, all.length); const scenes = all.map((n) => n.biome + n.scene); assert.equal(new Set(scenes).size, scenes.length, 'a scene comes twice in a run');
+    p.steps.forEach((o, i) => { for (const n of o) for (const b of p.steps.slice(i + 1).flat()) assert.notEqual(ideaOf(n.biome, n.scene), ideaOf(b.biome, b.scene), `seed ${s}: ${n.scene} and ${b.scene} say the same thing`); });
+    const fires = all.filter((n) => n.kind === 'feu').map((n) => n.camp); assert.ok(fires.length > 1 && fires.every(Boolean)); assert.equal(new Set(fires).size, fires.length, 'the same camp twice in a run');
+    const who = (i) => generateZone(p.steps[i][0]).spawns.map((q) => q.type); assert.deepEqual(who(3).filter((t) => t === 'ancien'), ['ancien'], 'one of them, alone, in the forest'); assert.ok(who(5).includes('ancien')); assert.ok(who(8).includes('abomination'));
+    assert.equal(SCENES.foret[p.start.scene].people, undefined, 'the first place shows nobody but the dead');
   }
-  const a = planRun(7, { depth: 0, runs: 3 }), b = planRun(7, { depth: 2, runs: 3 }); assert.ok(b.steps[4][0].budget > a.steps[4][0].budget * 1.3);
+  const crowd = (p) => p.steps[6][0], a = planRun(7, { depth: 0, runs: 3 }), b = planRun(7, { depth: 2, runs: 3 }); assert.ok(crowd(b).budget > crowd(a).budget * 1.3);
   const first = planRun(3, {}); assert.ok(first.start.first); const z = generateZone(first.start); assert.equal(z.spawns.length, 2); assert.ok(z.spawns.every((s) => s.type === 'frais'));
-  const last = planRun(3, { runs: 4, deaths: 3, last: { step: 5, weapon: 'lance', relics: ['x'] } }); for (const n of last.steps[4]) { const s = generateZone(n).spawns.filter((q) => q.type === 'precedent'); assert.equal(s.length, 1); assert.equal(s[0].weapon, 'lance'); }
+  // the former body waits in one place of its chapter, the last one
+  for (let step = 1; step <= 9; step++) { const p = planRun(3, { runs: 4, deaths: 3, last: { step, weapon: 'lance', relics: ['x'] } }), at = p.steps.map((o, i) => (o[0].precedent ? i : -1)).filter((i) => i >= 0); assert.equal(at.length, 1); assert.equal(p.steps[at[0]][0].step, Math.min(8, step)); for (const n of p.steps[at[0]]) if (/solitude|meute|embuscade/.test(n.kind)) { const q = generateZone(n).spawns.filter((e) => e.type === 'precedent'); assert.equal(q.length, 1); assert.equal(q[0].weapon, 'lance'); } }
   // the place where one has just died does not come back harder, and the second place is lighter for the first three lives
   const force = (z) => z.spawns.reduce((a, q) => a + (q.weak ? 0.55 : { precedent: 4, ancien: 3 }[q.type] || 1), 0);
-  for (let s = 0; s < 60; s++) for (const step of [2, 5]) { const m = { runs: 9, deaths: 8 }, was = planRun(s, m).steps[step - 1], now = planRun(s, { ...m, last: { step, weapon: 'hache' } }).steps[step - 1]; was.forEach((n, i) => { const a = force(generateZone(n)), b = force(generateZone(now[i])); assert.ok(b <= Math.max(a * 1.25, 5.3), `place ${step} seed ${s} ${n.kind}: ${a.toFixed(1)} then ${b.toFixed(1)} with the former body`); }); }
+  for (let s = 0; s < 60; s++) for (const [step, i] of [[2, 1], [5, 6]]) { const m = { runs: 9, deaths: 8 }, was = planRun(s, m).steps[i], now = planRun(s, { ...m, last: { step, weapon: 'hache' } }).steps[i]; was.forEach((n, k) => { const a = force(generateZone(n)), b = force(generateZone(now[k])); assert.ok(b <= Math.max(a * 1.25, 5.3), `place ${i + 1} seed ${s} ${n.kind}: ${a.toFixed(1)} then ${b.toFixed(1)} with the former body`); }); }
   const pack = (m) => planRun(3, m).steps[1][0].budget; assert.ok(pack({}) < pack({ runs: 4, deaths: 3 })); assert.equal(pack({ runs: 2, deaths: 1, victories: 1 }), pack({ runs: 4, deaths: 3 }));
   assert.ok(sceneNames('foret', 'solitude').length >= 10);
+});
+
+test('the length of a run: a first blow soon, something to see all along, no long corridor', () => {
+  const WALK_S = 3, sum = []; // metres in a second, at a walk
+  for (let s = 0; s < 60; s++) {
+    const p = planRun(s, s % 2 ? { runs: 5, deaths: 4 } : {}); let m = 0;
+    p.steps.forEach((o, i) => { const n = o[s % o.length], z = generateZone(n), l = z.lanes[0], len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), at = l.findIndex((q) => Math.hypot(q[0] - z.entry.x, q[1] - z.entry.z) < 0.6); let d = 0; for (let k = Math.max(1, at + 1); k < l.length; k++) d += len(l[k], l[k - 1]); m += d;
+      if (!i) { const e = z.spawns[0]; assert.ok(Math.hypot(e.x - z.entry.x, e.z - z.entry.z) / WALK_S < 9, `seed ${s}: the first of them is ${Math.hypot(e.x - z.entry.x, e.z - z.entry.z).toFixed(0)} m away`); }
+      assert.ok(d / WALK_S < 16, `${n.biome}/${z.scene}: ${d.toFixed(0)} m to walk`); });
+    sum.push(m);
+  }
+  sum.sort((a, b) => a - b); const mid = sum[30]; assert.ok(mid > 270 && mid < 420, `${mid.toFixed(0)} m from the first eye to the last`);
 });
 
 test('bodies slide along walls, never cross them, and fall only when pushed', () => {

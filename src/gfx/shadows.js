@@ -137,9 +137,10 @@ class Spots {
   done() { this.geometry.instanceCount = this.n; this.a.needsUpdate = true; }
 }
 const at = new Vector3();
+export const FOE = { rim: 2.3, dim: 0.95, pool: 0.42, high: 0.22 };
 
 // A shadow is a soft shape: heavy meshes throw the shadow of a coarse twin. Same vertices, same skeleton and segments, a sixth of the triangles.
-function coarse(g) {
+export function coarse(g) {
   const u = g.userData; if (u.coarse) return u.coarse;
   const index = g.index, p = g.attributes.position; if (!index || index.count < 6000 || !p) return (u.coarse = g);
   const seg = g.attributes._seg, cap = g.attributes._cap, first = new Map(), to = new Uint32Array(p.count), out = [], seen = new Set(), S = 1 / 0.05;
@@ -268,6 +269,8 @@ export class CastMap {
         const dx = at.x - wisp.x, dz = at.z - wisp.z;
         if (m.isSkinnedMesh && dx * dx + dz * dz < 18) this.crowd++;
         if (m.isSkinnedMesh && Math.abs(dx) < half && Math.abs(dz) < half) spots.body(m, s ? Math.max(0.8, s.radius / 1.7) : 1);
+        const foe = m.userData.foe;                                 // what lives and wants you stands on darker ground, under a harder edge of night
+        if (foe) { const up = foe.owner && foe.owner.alive !== false, u = m.material.uniforms; u.uRim.value += ((up ? FOE.rim : 1) - u.uRim.value) * 0.1; u.uDim.value += ((up ? FOE.dim : 0.8) - u.uDim.value) * 0.1; if (up && m.skeleton.pos) spots.put(m.skeleton.pos[J.Hips * 3], FOE.high, m.skeleton.pos[J.Hips * 3 + 2], FOE.pool, s ? Math.max(0.8, s.radius / 1.7) : 1); }
         if (dx * dx + dz * dz < lim * lim) kids.push(this.stand(e, 'wisp'));
         if (fire) {
           const fx = at.x - fire.x, fz = at.z - fire.z;

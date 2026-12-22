@@ -1,5 +1,10 @@
 import { loadChar, loadWeapons } from '../anim/assets.js';
 import { ENEMIES } from '../data/enemies.js';
+import { glbPictures } from '../gfx/assets.js';
+import { coarse } from '../gfx/shadows.js';
+import { segmentsAt } from '../gfx/materials.js';
+
+const breath = () => new Promise((ok) => setTimeout(ok));                       // between two heavy things the picture moves
 
 // Brings things when they are about to be needed: first the forest, the hero and one villager, the rest while one walks.
 export class Loader {
@@ -19,21 +24,32 @@ export class Loader {
 
   async arms() {
     const w = await loadWeapons(this.base + 'weapons/');
+    if (w.map) w.map = await this.paint(w.map, 'weapons', 'weapons/weapons.glb');
     w.material = this.stage.rigidMaterial({ map: w.map });
-    this.weapons = w; this.upload([w.map]);
+    this.weapons = w;
     return w;
   }
 
   char(id) {
     let p = this.waiting.get(id);
     if (!p) {
-      p = loadChar(this.base + 'chars/', id).then((a) => { this.chars[id] = a; this.upload(Object.values(a.maps)); return a; });
+      p = loadChar(this.base + 'chars/', id).then(async (a) => { await this.dress(id, a); if (a.geometry) { await breath(); coarse(a.geometry); await breath(); segmentsAt(a.geometry); } this.chars[id] = a; return a; });
       this.waiting.set(id, p); p.catch(() => this.waiting.delete(id));        // it did not come: the next one who asks tries again
     }
     return p;
   }
-  // Textures go to the graphics card now, not in the middle of a fight.
-  upload(list) { const r = this.stage.renderer; if (r?.initTexture) for (const t of list) if (t) { try { r.initTexture(t); } catch { /* later then */ } } }
+  // Textures go to the graphics card now, not in the middle of a fight. A body is 115 pixels high on a phone: its skin has 350 texels per metre
+  // where 65 are shown, so the two largest levels of its relief are never read. They are not kept, nor is any decoded picture.
+  async dress(id, a) {
+    const file = `chars/${id}.glb`, { map, normalMap, ormMap } = a.maps, relief = id === 'abomination' ? 0 : 1;
+    const [m, n, o] = await Promise.all([this.paint(map, 'color', file), this.paint(normalMap, 'normal', file, { srgb: false, pack: false, drop: relief }), this.paint(ormMap, 'orm', file, { srgb: false, pack: false, drop: 1 })]);
+    a.maps = { map: m, normalMap: n, ormMap: o };
+  }
+  async paint(t, name, file, o = {}) {
+    const st = this.stage; if (!t?.image || !st.painting) return t;                                       // silent stages have no pictures
+    const url = this.base + file, all = (from) => { if (!from.has(url)) from.set(url, glbPictures(url)); return from.get(url); };
+    return st.painting(t.image, { ...o, aniso: 1 }, async (from) => (await all(from))[name]);
+  }
 
   // null when everybody of this place is here, otherwise a promise.
   need(build, extra = []) {

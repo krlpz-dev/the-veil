@@ -1,4 +1,4 @@
-// The door of the world: planRun(seed, meta) gives the nine places of a run, generateZone(node, meta) builds one of them.
+// The door of the world: planRun(seed, meta) gives the fourteen places of a run, generateZone(node, meta) builds one of them.
 // Pure and deterministic: the same node always gives the same place.
 import { hash } from '../core/rng.js';
 import { foret } from './foret.js';

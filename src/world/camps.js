@@ -9,7 +9,9 @@ const ROW = [-2.05, -1.52, -1.0, -0.48, 0.04], BOWLS = ['bowls', -0.95, 0.6];
 
 const CAMPS = {
   // Two bowls. Somebody has just left, somebody has not.
-  halte: [BOWLS, ['log', 1.75, -0.45, { flip: 0 }], ['bench', -1.55, -1.3], ['corpse_seated', 0.5, -1.95], ['bundle', 1.35, 0.75], ['shoes', 0.95, -1.05]],
+  halte: [BOWLS, ['log', 1.75, -0.45, { flip: 0 }], ['stump', -1.45, -1.3], ['corpse_seated', 0.5, -1.95], ['bundle', 1.35, 0.75], ['firewood', 2.5, -1.9]],
+  // They sit with their backs to the fire. They would rather watch the trees.
+  dos: [BOWLS, ['sit_a', -1.05, -1.75], ['sit_a', 0.15, -2.05], ['sit_a', 1.35, -1.75], ['stand_a', 2.35, -1.0], ['bundle', 1.5, 0.55], ['firewood', 2.6, 0.3]],
   // The last watch. The racks are full.
   garde: [BOWLS, ['crates', 1.9, -1.4], ['barrel', 2.7, -0.7], ['bench', 1.7, 0.2], ['corpse_seated', 0.4, -1.9], ['bundle', -0.9, -1.2], ['weapon_rack', 1, -3.1], ['bones', -0.3, 1.5], ['stakes', 3, 1.6]],
   // They all got up at the same time, except one.
@@ -20,24 +22,25 @@ const CAMPS = {
   veillee: [BOWLS, ['corpse_seated_2', 0.35, -1.78], ['corpse_seated', 1.55, -0.95], ['corpse_seated', 1.6, 0.5], ['corpse_seated', -0.85, -1.5], ['candles', 1.15, -1.6], ['bowls', 0.9, -0.75], ['bowls', 0.95, 0.35], ['bundle', 2.4, -0.2]],
   // He could see the fire. The bowls are just too far.
   cage: [['cage', 1.75, -1.1, { s: 1.12 }], ['bowls', 0.95, -0.6], ['chair', 0.2, -1.8], ['shoes', 2.35, -0.3], ['skulls', 2.6, -1.35], ['bucket', -0.75, -1.2], ['bench', 1.6, 0.85]],
-  // They were leaving. Only the cradle was not loaded yet.
-  fuite: [BOWLS, ['cart', 1.45, -2.35], ['cradle', 1.5, -0.45], ['chair', 0.1, -1.6], ['doll', 0.85, 0.85], ['bundle', -0.95, -1.2], ['bundle', 2.6, -0.85], ['clothes_folded', 2.2, 0.15]],
+  // The cart is loaded. They sat down for a moment, before leaving.
+  fuite: [BOWLS, ['cart', 1.5, -2.5], ['corpse_seated_2', 1.75, -0.55], ['bundle', 0.15, -1.9], ['bundle', -0.95, -1.35], ['bundle', 2.75, -1.2], ['doll', 1.0, 0.75], ['clothes_folded', 2.2, 0.35]],
   // The one who digs is resting. One hole is still open.
   fossoyeur: [BOWLS, ['grave_open', 1.85, -0.85], ['corpse_seated', 0.15, -1.9], ['grave_a', 1.35, -2.4], ['grave_b', 2.45, -2.35], ['grave_a', 3.35, -1.55], ['shoes', 0.85, -1.15], ['bundle', -0.95, -1.2]],
   // Seats for three.
-  bucherons: [BOWLS, ['stump', 1.75, -0.45], ['stump', 0.5, -1.9], ['stump', -1.1, -1.65], ['corpse_seated', 1.7, -1.55], ['log', 2.75, -2.2], ['log', 3.15, -1.2], ['bucket', 1.2, 0.85]],
+  bucherons: [BOWLS, ['stump', 1.75, -0.45], ['stump', 0.5, -1.9], ['stump', -1.1, -1.65], ['corpse_seated', 1.7, -1.55], ['log', 2.75, -2.2], ['log', 3.15, -1.2], ['firewood', 1.35, 0.8]],
   // In a broken tower, the last column has become a seat.
   colonne: [BOWLS, ['column_fallen', 1.7, -0.7], ['barrel', -1.7, -1.3], ['crates', -2.4, -0.9], ['corpse_seated', 0.35, -1.9], ['bench', -0.8, -1.9], ['bundle', 1.3, 0.9]],
   // At the feet of somebody made of stone.
   statue: [BOWLS, ['statue_headless', 1.2, -1.9, { s: 1.2 }], ['candles', 0.45, -1.3, { s: 0.9 }], ['candles', 1.95, -1.25, { s: 0.9 }], ['bench', -1.35, -1.35], ['corpse_seated', 1.75, -0.1], ['bundle', 1.2, 0.95]],
 };
 const AT = {
-  foret: ['halte', 'fuite', 'fossoyeur', 'bucherons', 'veillee', 'manteaux'],
-  ruines: ['repas', 'colonne', 'statue', 'veillee', 'cage', 'manteaux'],
-  cour: ['garde', 'repas', 'veillee', 'cage', 'manteaux'],
+  foret: ['halte', 'fuite', 'fossoyeur', 'bucherons', 'veillee', 'manteaux', 'dos'],
+  ruines: ['repas', 'colonne', 'statue', 'veillee', 'cage', 'manteaux', 'dos'],
+  cour: ['garde', 'repas', 'veillee', 'cage', 'manteaux', 'dos'],
 };
 export const campNames = (biome) => AT[biome] || [];
 
+const PEOPLE = /^(sit|stand|kneel)_/; // painted from behind: they all look the same way, whatever the camp turns round
 const NUDGE = [[0, 0], [0.4, -0.3], [-0.35, -0.35], [0.5, 0.4], [0.1, -0.8]]; // what finds no room moves a step, never across the fire
 
 // Lights the fire near (x0, z0), where the ways allow it. s: the side away from the way. earth: the layer of the brush it burns on.
@@ -50,7 +53,7 @@ export function camp(d, x0, z0, s, splat, earth = 2) {
   const at = (q, t) => (q === BOWLS ? [q[1], q[2]] : [q[1] * Math.cos(t) - q[2] * Math.sin(t), q[1] * Math.sin(t) + q[2] * Math.cos(t)]); let turn = 0, most = -1;
   for (const t of [0, 0.3, 0.6, 0.9, 1.2, -0.35]) { let n = 0; for (const q of L) { const S = shape(q[0]); if (!S.solid) continue; const [a, b] = at(q, t), u = x + s * a, v = z + b; if (d.clear(u, v, S.solid) && d.depth(u, v) > 0.35 && !d.bumps(u, v, S.foot, 0.1)) n++; } if (n > most) { most = n; turn = t; } }
   for (const q of L) {
-    const k = q[0], o = q[3], [a, b] = at(q, turn), u = s * a, flip = k === 'bench' ? u * b > 0 : k === 'log' ? (o ? s < 0 : u * b < 0) : LEFT[k] ? LEFT[k] * u < 0 : undefined;
+    const k = q[0], o = q[3], [a, b] = at(q, turn), u = s * a, flip = PEOPLE.test(k) ? s > 0 : k === 'bench' ? u * b > 0 : k === 'log' ? (o ? s < 0 : u * b < 0) : LEFT[k] ? LEFT[k] * u < 0 : undefined;
     for (const [e, f] of NUDGE) if (d.set(k, x + u + s * e, z + b + f, { gap: 0.1, hide: 40, ...o, flip })) break;
   }
   return { x, z, id };

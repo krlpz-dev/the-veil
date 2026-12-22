@@ -15,16 +15,20 @@ import { Loader } from './loader.js';
 // Every real part of the game, in one bag. Tests put silent ones in the same places.
 export const parts = { feel, phys, meta, Strike, applyHit, Director, planRun, nextNode, generateZone, makeWorld, moveCircle, lineOfSight, floorAt, Flow, blade: (body) => (body && body.blade && body.blade.on ? body.blade : null) };
 
-export async function makeKit({ canvas, ui, audio, quality = 540, adaptive = true }) {
-  const stage = new Stage(canvas, { width: quality, adaptive }), loader = new Loader(stage, audio), input = new Input(canvas);
+export async function makeKit({ canvas, ui, audio, quality = 540, adaptive = true, level = 0, pack = false }) {
+  const stage = new Stage(canvas, { width: quality, adaptive, level, pack }), loader = new Loader(stage, audio), input = new Input(canvas);
+  // A place is asked for twice: to know what it needs, then to walk in it. It is only imagined once.
+  const of = new WeakMap(); let spare = null;
   return {
     ...parts, stage, ui, audio, input, loader, assets: loader,
-    need: (build, extra) => loader.need(build, extra), ahead: (step) => loader.ahead(step),
+    generateZone(node, m) { const s = spare; spare = null; if (s && s.node === node && s.meta === m) return s.build; const build = generateZone(node, m); of.set(build, { node, meta: m }); return build; },
+    need(build, extra) { const o = of.get(build); if (o) spare = { ...o, build }; return loader.need(build, extra); }, ahead: (step) => loader.ahead(step),
     // A body in the scene, with its own copy of the material: each one bleeds by itself.
     newBody(id, assets, st, { tint = null } = {}) {
       const asset = assets.chars[id]; if (!asset) throw new Error('missing body: ' + id);
       const body = new Body(asset, (a) => st.charMaterial({ ...a.maps, flesh: a.flesh }), assets.weapons);
       if (tint && body.u?.uTint) body.u.uTint.value.set(1.5, 1.62, 1.72);     // the former body is paler than you
+      if (id !== 'hero' && body.u?.uRim) body.mesh.userData.foe = body;       // gfx/shadows.js makes it stand out as long as it lives
       st.scene.add(body.group); st.addCaster(body.group);
       const dispose = body.dispose.bind(body);
       body.dispose = () => { st.removeCaster(body.group); dispose(); body.material?.dispose?.(); };

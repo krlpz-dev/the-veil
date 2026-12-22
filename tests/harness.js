@@ -5,7 +5,7 @@ import { parts } from '../src/game/kit.js';
 import { Game } from '../src/game/game.js';
 import { Body } from '../src/actors/body.js';
 import { BLADES, readChar } from '../src/anim/assets.js';
-import { Bot } from '../sandbox/bot.js';
+import { Bot, obey } from '../sandbox/bot.js';
 import { SilentStage, SilentAudio, SilentUI, QueueInput, memory, reader } from './silent.js';
 
 const HOME = fileURLToPath(new URL('../public/assets/chars/', import.meta.url)), IDS = ['hero', 'frais', 'frais_f', 'ancien', 'abomination', 'noble'];
@@ -34,7 +34,7 @@ export function makeGame({ meta = null, dirs, real = {} } = {}) {
 export async function play(game, bot, { max = 600, dt = 1 / 60, until = () => false, each = null } = {}) {
   let t = 0, n = 0; const s = game.ctx.input.sim;
   while (t < max && !until(game)) {
-    if (bot) { const o = bot.think(dt); s.stick(o.mx, o.my); if (o.dodge) s.flick(o.dodge[0], o.dodge[1]); if (o.load) s.load(); if (o.release) s.release(); if (o.tap) s.tap(); }
+    if (bot) obey(s, bot.think(dt));
     game.frame(dt); each?.(game, t); t += dt;
     if (++n % 4 === 0) await null;
     if (n % 600 === 0) await new Promise((r) => setImmediate(r));

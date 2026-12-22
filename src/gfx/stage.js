@@ -1,8 +1,12 @@
-import { WebGLRenderer, WebGLRenderTarget, Scene, Vector3, Vector4, LinearFilter, NoColorSpace, RGBAFormat, UnsignedByteType } from 'three';
+import { WebGLRenderer, WebGLRenderTarget, Scene, Mesh, SkinnedMesh, BufferGeometry, BufferAttribute, Vector3, Vector4, LinearFilter, NoColorSpace, RGBAFormat, UnsignedByteType } from 'three';
 import { lightUniforms, MAX_FIRES } from './light.js';
 import { Cam, SIN, COS } from './camera.js';
 import { PolarMap, CastMap } from './shadows.js';
 import { Kit } from './kit.js';
+import { Packer } from './pack.js';
+import { Sheet } from './assets.js';
+import { watch } from './ledger.js';
+import { Pace, LEVELS } from './pace.js';
 import { Ground, Decals as FlatPaint, Abyss } from './ground.js';
 import { Masonry } from './masonry.js';
 import { Sprites, HIDE_GLSL } from './sprites.js';
@@ -21,14 +25,15 @@ const GLOW = { foret: 1.22, ruines: 0.95, cour: 1 };      // leaves drink more o
 const v = new Vector3();
 
 export class Stage {
-  constructor(canvas, { width = 540, adaptive = true, debug = false } = {}) {
+  constructor(canvas, { width = 540, adaptive = true, level = 0, debug = false, pack = false } = {}) {
     this.canvas = canvas;
     const r = this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
     r.setPixelRatio(1); r.autoClear = false; r.info.autoReset = false; r.debug.checkShaderErrors = debug;
     r.setClearColor(0x000000, 1);
+    this.ledger = watch(r.getContext()); this.packer = new Packer(r, pack); this.again = [];                 // again: what others have to bring back after a lost context
     this.scene = new Scene(); this.scene.matrixWorldAutoUpdate = false;
     this.cam = new Cam(); this.camera = this.cam.camera;
-    this.quality = width; this.adaptive = adaptive; this.lowest = 400; this.highest = 720; this.pace = { sum: 0, n: 0, bad: 0, good: 0, ceiling: 720 };
+    this.paper = width; this.adaptive = adaptive; this.pace = new Pace(adaptive ? level : 0); this.plan = LEVELS[this.pace.level]; this.quality = width * this.plan.width;
     this.css = { w: canvas.clientWidth || 432, h: canvas.clientHeight || 936, dpr: 1 };
     this.target = new WebGLRenderTarget(4, 4, { format: RGBAFormat, type: UnsignedByteType, colorSpace: NoColorSpace, depthBuffer: true, stencilBuffer: false, generateMipmaps: false, minFilter: LinearFilter, magFilter: LinearFilter });
     this.lights = { wisp: null, fires: [], dark: 0, fog: 1, exposure: 1 };
@@ -39,7 +44,7 @@ export class Stage {
     this.polar = new PolarMap(1024, 1); this.polarFire = new PolarMap(512, ROWS); this.cast = new CastMap();
     lightUniforms.uPolar.value = this.polar.texture; lightUniforms.uPolarFire.value = this.polarFire.texture;
     this.occluders = []; this.near = [];
-    this.zone = null; this.kit = null; this.map = null; this.time = 0; this.frame = 0;
+    this.zone = null; this.kit = null; this.map = null; this.time = 0; this.frame = 0; this.count = { calls: 0, tris: 0 };
     this.mood = null; this.glow = 1;
     // Effects. Their chunks are compiled into the ground, the walls and the sprites.
     this.decals = new Blood(this); this.eye = new Eye(this); this.wisp = new Wisp(this);
@@ -48,12 +53,13 @@ export class Stage {
     this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
     this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.paint.mesh, this.sprites.live.mesh);
     this.post = new Post(this); this.fx = new Fx(this);
+    canvas.addEventListener('webglcontextlost', () => this.ledger.reset());
     canvas.addEventListener('webglcontextrestored', () => { this.restored = true; });
     this.resize(this.css.w, this.css.h, 1);
   }
 
   async load(base = 'assets/', onProgress) {
-    const kit = new Kit(this.renderer, base);
+    const kit = new Kit(this.renderer, base, this.packer);
     kit.onProgress = onProgress;
     await kit.load();
     kit.onProgress = null; kit.fill();
@@ -66,6 +72,9 @@ export class Stage {
   }
   // Brings the pictures of a biome, or (given a zone) only those that this place shows. Resolves at once when they are here.
   prepare(what) { return Promise.resolve(this.kit && (typeof what === 'string' ? this.kit.biome(what) : this.kit.need(what))); }
+
+  // A picture of somebody else (bodies, weapons), kept as small as the eye allows. img is let go. again(): brings it back after a lost context.
+  async painting(img, o, again) { const s = new Sheet(this.renderer, this.packer, img.width, img.height, o); await s.put(img); this.again.push(async (from) => { s.make(); await s.put(await again(from)); }); return s.texture; }
 
   // ---- a new place
   build(zone) {
@@ -84,7 +93,7 @@ export class Stage {
     this.occluders = this.findOccluders(zone);
     this.buildFires(zone);
     this.mood = this.moodOf(zone.biome);
-    this.cam.cut(); this.fresh = true;
+    this.cam.cut(); this.fresh = true; this.pace.rest();
     if (this.decals.build) this.decals.build(zone);
     if (this.eye.build) this.eye.build(zone);
     if (this.fx.build) this.fx.build(zone);
@@ -135,22 +144,36 @@ export class Stage {
     w = Math.max(2, Math.round((w * k) / 2) * 2); h = Math.max(2, Math.round((h * k) / 2) * 2);
     this.w = w; this.h = h;
     this.target.setSize(w, h);
-    const up = clamp((this.css.w * dpr) / w, 1, 2);
+    const up = clamp((this.css.w * dpr) / w, 1, this.plan.out);
     this.renderer.setSize(Math.round(w * up), Math.round(h * up), false);
     if (this.fx && this.fx.resize) this.fx.resize(w, h);
     this.canvas.style.width = this.css.w + 'px'; this.canvas.style.height = this.css.h + 'px';
   }
-  // Follows the phone: a little less paint per metre when it cannot keep up. One step at a time, never back and forth.
-  watch(real) {
-    const p = this.pace;
-    if (!this.adaptive || real <= 0 || real > 0.25) return;
-    p.sum += real; p.n++;
-    if (p.n < 45) return;
-    const mean = p.sum / p.n; p.sum = 0; p.n = 0;
-    if (mean > 0.0195) { p.bad++; p.good = 0; } else if (mean < 0.0172) { p.good++; p.bad = 0; } else { p.bad = 0; p.good = 0; }
-    if (p.bad >= 2 && this.quality > this.lowest) { p.ceiling = this.quality - 20; this.quality = Math.max(this.lowest, Math.round(this.quality * 0.89 / 10) * 10); p.bad = 0; this.resize(this.css.w, this.css.h, this.css.dpr); }
-    else if (p.good >= 30 && this.quality + 40 <= Math.min(p.ceiling, this.highest)) { this.quality += 40; p.good = 0; this.resize(this.css.w, this.css.h, this.css.dpr); }
+  // Follows the phone: ms between two pictures, as the browser counts them.
+  follow(ms) { if (this.adaptive && this.pace.tick(ms)) this.level(this.pace.level); }
+  level(n) { this.plan = LEVELS[n]; this.quality = this.paper * this.plan.width; this.resize(this.css.w, this.css.h, this.css.dpr); }
+
+  // Every shader before the first picture, on the threads of the driver where it has some. One silent twin of each kind of body stays for ever:
+  // without it their shaders would go with the last body of a place, and be learnt again in the next one.
+  async warm() {
+    const r = this.renderer, was = r.getRenderTarget(), jobs = [], cast = this.cast;
+    if (!this.twins) {
+      const bare = new BufferGeometry(), full = new BufferGeometry(); for (const g of [bare, full]) g.setAttribute('position', new BufferAttribute(new Float32Array(9), 3));
+      full.setAttribute('normal', new BufferAttribute(new Float32Array(9), 3)); full.setAttribute('uv', new BufferAttribute(new Float32Array(6), 2));
+      const body = new SkinnedMesh(full, this.charMaterial({})), thing = new Mesh(full, this.rigidMaterial({})), t = this.twins = { real: new Scene(), flat: new Scene() };
+      t.real.add(body, thing); for (const g of [bare, full]) t.flat.add(new SkinnedMesh(g, cast.flat(body, false)), new Mesh(g, cast.flat(thing, false)));
+      t.flat.children.push(cast.spots.mesh);
+    }
+    const make = (scene, cam, target) => { r.setRenderTarget(target); jobs.push(r.compileAsync(scene, cam)); };
+    make(this.scene, this.camera, this.target); make(this.twins.real, this.camera, this.target); make(this.twins.flat, cast.camera, this.target);
+    make(cast.statScene, cast.camera, this.target); make(cast.blurScene, cast.camera, this.target);
+    if (this.decals.dryScene) { make(this.decals.scene, this.decals.cam, this.target); make(this.decals.dryScene, this.decals.cam, this.target); }
+    make(this.post.scene, this.post.cam, null);
+    r.setRenderTarget(was); this.keep();
+    await Promise.race([Promise.all(jobs), new Promise((ok) => setTimeout(ok, 8000))]).catch((e) => console.warn('[gfx]', e));
   }
+  // A shader once learnt is never forgotten.
+  keep() { const all = this.renderer.info.programs; for (const p of all) if (!p.kept) { p.kept = true; p.usedTimes++; } this.known = all.length; }
 
   // ---- one picture
   render(dt = 1 / 60, time = this.time + dt, realDt = dt) {
@@ -159,7 +182,6 @@ export class Stage {
     if (this.away) return;                          // the paintings are on their way back
     r.info.reset();
     this.time = time; this.frame++;
-    this.watch(realDt);
     this.cam.update(realDt, this.w, this.h);
     U.uTime.value = time; U.uDark.value = L.dark; U.uExposure.value = L.exposure;
     U.uFocus.value.copy(this.cam.target);
@@ -180,9 +202,10 @@ export class Stage {
     this.polar.texture.needsUpdate = true;
     this.scene.updateMatrixWorld();
     this.abyss.update(this.camera);
-    this.cast.render(r, w.pos, this.bodyFire(), w.radius);
+    if (this.plan.cast === 1 || this.frame & 1) this.cast.render(r, w.pos, this.bodyFire(), w.radius);
 
     this.fx.update(dt, time, realDt);
+    if (!this.plan.mist) this.fx.mist.mesh.visible = false;
     if (this.decals.render) this.decals.render(dt); else if (this.decals.update) this.decals.update(dt, time);
     this.scene.updateMatrixWorld();
 
@@ -191,7 +214,8 @@ export class Stage {
     r.render(this.scene, this.camera);
     r.setRenderTarget(null);
     this.post.render(r, this.target.texture, dt, time, realDt);
-    this.count = { calls: r.info.render.calls, tris: r.info.render.triangles };
+    if (r.info.programs.length !== this.known) this.keep();
+    this.count.calls = r.info.render.calls; this.count.tris = r.info.render.triangles;
   }
   fades(dt) {
     const m = this.mood; if (!m) return;
@@ -264,9 +288,11 @@ export class Stage {
     return { x: c.x + dx * k, z: c.z + dz * k };
   }
   async restore() {
-    if (this.kit) await this.kit.restore();
+    this.packer.start(); const from = new Map();
+    await Promise.all([this.kit && this.kit.restore(), ...this.again.map((f) => f(from))]);
     this.polar.texture.needsUpdate = true; this.polarFire.texture.needsUpdate = true;
     if (this.decals.restore) this.decals.restore();
+    await this.warm();
   }
   dispose() { clearTimeout(this.rest); this.cast.dispose(); this.target.dispose(); this.renderer.dispose(); }
 }

@@ -1,5 +1,5 @@
-import { fetchImage, picture, letGo, Stack, noiseTexture, dataTexture, luminance } from './assets.js';
-import { propRects } from './sprites.js';
+import { fetchImage, letGo, Sheet, noiseTexture, dataTexture, luminance } from './assets.js';
+import { propRects, trim } from './sprites.js';
 import { BIOMES } from '../data/biomes.js';
 
 // Everything painted for the world, on the graphics card: what the first place shows first, the rest when a place asks for it.
@@ -11,12 +11,12 @@ const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, m
 // Tiles laid wider than they were painted: on a phone a blade of grass must stay a blade. Relief: how much the hollows darken a painting.
 const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2 };
 const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8 };
-const STONES = ['wall', 'walltop', 'cliff'], SIZE = 1024;
+const STONES = ['wall', 'walltop', 'cliff'], SIZE = 1024;                  // pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
 const FIRST = ['grass', 'dirt', 'leaves'];                                 // what the first place always shows, the rest comes when asked for
 
 export class Kit {
-  constructor(renderer, base) {
-    this.renderer = renderer; this.base = base + 'env/';
+  constructor(renderer, base, packer) {
+    this.renderer = renderer; this.base = base + 'env/'; this.packer = packer; this.sheets = [];
     this.noise = noiseTexture(256, 11);
     this.jobs = new Map(); this.here = new Set(); this.shown = []; this.props = {}; this.decals = {}; this.done = 0; this.total = 0; this.onProgress = null;
     this.stoneMetres = { wall: 4, top: 4, cliff: 4 }; this.groundMetres = 8; this.gain = {};
@@ -47,21 +47,20 @@ export class Kit {
     return this;
   }
   async sheet(kind, file) {
-    const [c, n] = await Promise.all([this.image(file), this.image(file + '_n')]);
-    const C = c ? picture(c, { srgb: true, aniso: 2 }) : dataTexture(new Uint8Array(4), 1, 1), N = n ? picture(n, { srgb: false, aniso: 2 }) : dataTexture(new Uint8Array([128, 128, 128, 0]), 1, 1);
-    this[kind + 'C'] = C; this[kind + 'N'] = N;
-    const W = c ? c.width : 1, H = c ? c.height : 1;
-    for (const [t, im, name] of [[C, c, file], [N, n, file + '_n']]) {
-      if (!im) continue;
-      const put = (v) => { t.image = v; t.needsUpdate = true; this.renderer.initTexture(t); letGo(v); };
-      put(im); this.shown.push({ name, put });
+    const [c, n] = await Promise.all([this.image(file), this.image(file + '_n')]), W = c ? c.width : 1, H = c ? c.height : 1, rects = c ? propRects(this.env, W, H, kind + 's') : {};
+    if (c && kind === 'prop') await trim(c, rects);                            // while the picture is still in our hands
+    for (const [k, im, name, alpha] of [['C', c, file, true], ['N', n, file + '_n', false]]) {
+      if (!im) { this[kind + k] = dataTexture(new Uint8Array(alpha ? [0, 0, 0, 0] : [128, 128, 128, 0]), 1, 1); continue; }
+      const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { alpha, srgb: alpha, pack: alpha, repeat: false })); this[kind + k] = s.texture;
+      await s.put(im); this.shown.push({ name, put: (v) => s.put(v) });
     }
     this[kind + 'Texel'] = [1 / W, 1 / H];
-    this[kind + 's'] = c ? propRects(this.env, W, H, kind + 's') : {};
+    this[kind + 's'] = rects;
   }
+  own(s) { this.sheets.push(s); return s; }
   // The arrays exist from the start, layers fill when their pictures arrive.
   stack(key, size, layers, srgb) {
-    if (!this[key]) this[key] = new Stack(size, layers, { srgb, aniso: 4 });
+    if (!this[key]) this[key] = this.own(new Sheet(this.renderer, this.packer, size, size, { layers, srgb, pack: srgb, drop: srgb ? 0 : 1 }));
     return this[key];
   }
   async layer(key, i, name, srgb, layers) {
@@ -69,7 +68,7 @@ export class Kit {
     if (!im) return false;
     if (srgb) { const n = name.replace('ground_', ''); this.gain[n] = Math.min(2.6, Math.max(0.5, LEVEL[n] / luminance(im))); }
     const s = this.stack(key, SIZE, layers, srgb);
-    s.put(this.renderer, i, im); this.shown.push({ name, put: (v) => s.put(this.renderer, i, v) });
+    await s.put(im, i); this.shown.push({ name, put: (v) => s.put(v, i) });
     return true;
   }
   once(name, load) {
@@ -105,6 +104,7 @@ export class Kit {
   }
   // After a lost context: the pictures were let go, the browser still has the files.
   restore() {
+    for (const s of this.sheets) s.make();
     return Promise.all(this.shown.map(async (s) => { const im = await this.fetch(s.name, 6); if (im) s.put(im); }));
   }
 }

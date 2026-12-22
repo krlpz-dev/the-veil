@@ -22,10 +22,13 @@ export function layers(b, dt) {
   // he runs in armour: the back of the clip is too low, it straightens with speed and the neck pays for it
   const up = low ? 0 : (STAND[b.asset.id] || 0) * a.wRun * b.walk; if (up > 1e-3) { pitch(J.Spine02, -up * 0.4); pitch(J.Spine01, -up * 0.35); pitch(J.Spine, -up * 0.25); pitch(J.neck, up * 0.3); pitch(J.Head, up * 0.25); }
   if (b.heel) { roll(J.Spine01, -b.heel); roll(J.Spine, -b.heel * 0.7); roll(J.neck, b.heel); }
-  if (!low) { b.aim.step(b, dt); b.aim.bend(pitch, yaw); }
+  if (!low) { b.aim.step(b, dt); b.aim.bend(pitch, yaw, roll); }
   // breath: slow at rest, short after an effort
-  b.tired = damp(b.tired, clamp(speed / 4 + (a.act?.blow ? 0.7 : 0)), speed > 1 ? 0.35 : 0.22, dt);
+  // whoever counts his breath (the hero) shows what is left of it, and folds over his knees when there is none
+  const own = b.owner, left = own?.breath, effort = clamp(speed / 4 + (a.act?.blow ? 0.7 : 0));
+  if (left === undefined) b.tired = damp(b.tired, effort, speed > 1 ? 0.35 : 0.22, dt); else { const g = Math.max(1 - left, effort * 0.5) + (own.winded ? 0.5 : 0); b.tired = damp(b.tired, g, g > b.tired ? 5 : 1.6, dt); }
   b.breath += dt * (1.5 + b.tired * 3.2); const br = Math.sin(b.breath) * (0.016 + 0.024 * b.tired);
+  const bent = own?.winded && !a.act ? 1 : 0; if (bent || b.spent > 1e-3) { b.spent = damp(b.spent, bent, bent ? 7 : 4, dt); const w = b.spent * (1 + br * 5); pitch(J.Spine02, 0.07 * w); pitch(J.Spine01, 0.09 * w); pitch(J.Spine, 0.08 * w); pitch(J.neck, 0.1 * w); pitch(J.LeftArm, -0.12 * w); pitch(J.RightArm, -0.14 * w); }
   pitch(J.Spine01, br); pitch(J.Spine, br * 0.8); pitch(J.neck, -br * 1.4); if (!low) { roll(J.LeftArm, -br * 0.9); roll(J.RightArm, br * 0.9); }
   // a loaded blow trembles
   if (a.held) { a.shake = Math.min(1, a.shake + dt * 0.8); const t = a.time, k = a.shake; pitch(J.Spine, Math.sin(t * 47) * 0.006 * k); roll(J.RightArm, Math.sin(t * 53 + 1) * 0.02 * k); pitch(J.RightForeArm, Math.sin(t * 61) * 0.022 * k); pitch(J.LeftForeArm, Math.sin(t * 57 + 2) * 0.02 * k); } else a.shake = damp(a.shake, 0, 8, dt);

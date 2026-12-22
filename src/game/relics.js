@@ -36,7 +36,7 @@ export class Relics {
     for (const [id, n] of this.own) max += (RELICS[id].light || 0) * n;
     this.maxLight = max;
     if (!h) return;
-    h.maxCharges = this.has('dent') ? 2 : 1; h.charges = Math.min(Math.max(h.charges, 1), h.maxCharges);
+    h.lungs = this.has('dent') ? 0.7 : 1; h.force = 1 + 0.35 * this.n('corde'); h.dexterite = 1 + 0.35 * this.n('aiguille');
     h.mods.sight = this.has('meche') ? 0.65 : 1; h.mods.bite = this.helmet ? 0 : 1;   // the helmet takes the whole bite, once
     h.light = Math.min(h.light, max);
   }

@@ -6,12 +6,13 @@ import { clamp } from '../core/mathx.js';
 // contact: { seg, t (0 guard .. 1 tip), speed (m/s of the edge against the skin), along (0..1 along the limb), edge: 'blade'|'haft'|'fist'|'body'|'ground', weapon: true when it met a weapon }
 // ctx: { move, weapon (or null), mods, hero (the target is the player), hp, light, back (angle between the facing of the target and the attacker, rad),
 //        closing (m/s towards the attacker), again (wounds already received from this weapon), reply, seg (wounds on this segment), energy (what is left in the blade, 1 = whole),
-//        parry, flesh: 'red'|'black', missing, power (loaded heavy) }
+//        parry, open (thrown back by a parry), flesh: 'red'|'black', missing, power (loaded heavy) }
 
 // Share of the damage a segment takes. pelvis, torso, head, upper arm, forearm, ... thigh, shin.
 const TAKES = [0.95, 1, 2, 0.75, 0.6, 0.75, 0.6, 0.8, 0.65, 0.8, 0.65, 1];
 // Speed of the edge (m/s) that gives the nominal damage, by weapon class.
 const PACE = { sword: 17, dagger: 7, spear: 10, axe: 16 };
+const OPEN = 1.3;                                                                // thrown open by a parry: everything goes in
 export const NOTHING = Object.freeze({ dmg: 0, crit: false, truth: null, sever: -1, kill: false, stop: 0, bite: 0, kind: 'none', through: true, cost: 0, heavy: false, power: 0, void: false });
 
 // Is this blow a true one for this weapon?
@@ -48,6 +49,7 @@ export function resolve(contact, ctx) {
   if (crit) dmg = Math.max(dmg / speed, dmg) * weapon.crit * (mods.crit ?? 1);          // a true blow does not depend on luck
   if (blunt) dmg *= 0.38;
   if (ctx.power) dmg *= ctx.power;
+  if (ctx.open) dmg *= OPEN;
   const kill = ctx.hp - dmg <= 0;
 
   // What comes off. A blade near the elbow or the knee takes the next bone instead.

@@ -4,6 +4,7 @@ import { clamp, damp, lerp } from '../core/mathx.js';
 import { Player } from '../actors/player.js';
 import { Relics } from './relics.js';
 import { Juice } from './juice.js';
+import { Trace } from '../ui/trace.js';
 import { Run } from './run.js';
 
 // Holds the pieces together and owns time.
@@ -11,7 +12,7 @@ import { Run } from './run.js';
 //   sim    what is left of it after hit-stops, slow motion and pauses; cut into equal steps of at most 1/120 s,
 //          so slow motion is as smooth as the rest and a hit-stop is a true stop
 const STEP = 1 / 120;
-const GAIN = { kill: 0.04, truth: 0.08 };                                       // light taken from the dead; a fire gives 0.4
+const GAIN = { kill: 0.04, truth: 0.08, open: 0.15 };                           // light taken from the dead, a true blow gives twice, one who was thrown open by a parry gives the most; a fire gives 0.4
 const QUIET = 0.1;                                                              // seconds without a word from a foot before its next step is heard
 const VIEW = { half: 3.4, up: 9, down: 9 };                                     // metres of the place kept round the camera's target
 
@@ -30,7 +31,7 @@ export class Game {
     ctx.hero = new Player(ctx);
     ctx.relics = new Relics(ctx);
     ctx.director = new kit.Director(ctx);
-    this.juice = new Juice(this);
+    this.juice = new Juice(this); this.trace = new Trace(ctx);
     this.run = ctx.run = new Run(this);
     this.off = [
       bus.on('dodge', (e) => { if (e.perfect && e.hero === ctx.hero && ctx.hero.onPerfect(e.attacker)) { ctx.relics.onPerfect(); bus.emit('perfect', { hero: ctx.hero, attacker: e.attacker }); } }),
@@ -80,7 +81,7 @@ export class Game {
     this.run.update(real, sim);
     director.frame?.(real, sim);
     this.juice.frame(real, sim);
-    this.look(real);
+    this.look(real); this.trace.frame(real);
     // Behind a closed eyelid nothing is painted; behind a page one picture in three is enough. The phone stays cool.
     this.owedSim = Math.min(0.1, this.owedSim + (this.paused ? real : sim)); this.owedReal = Math.min(0.1, this.owedReal + real);
     const st = this.run.state; if (ui.busy && !this.warming && (st === 'ready' || ((this.paused || st === 'dead') && ++this.idle % 3))) return;
@@ -113,7 +114,8 @@ export class Game {
     const { input, hero } = this.ctx, s = hero.steer, ok = this.run.playing && !this.paused, events = input.poll(), m = input.move;
     const l = Math.hypot(m.x, m.y), k = l > 1 ? 1 / l : 1;
     if (ok) { s.x = m.x * k; s.z = -m.y * k; s.mag = Math.min(1, l); } else { s.x = s.z = s.mag = 0; }
-    for (const e of events) { this.run.onInput(e); if (ok || e.type === 'release') hero.command(e); }        // a finger that leaves is always heard: nothing may stay loaded behind a closed eyelid
+    for (const e of events) { this.run.onInput(e); if (ok || e.type === 'lower') hero.command(e); }        // a finger that leaves is always heard: nothing may stay up behind a closed eyelid
+    if (!ok) hero.waiting = 0;
   }
 
   // ---- light: the only number that matters --------------------------------------------------------------------------
@@ -138,8 +140,8 @@ export class Game {
     if (!hero.alive) return;
     const mine = e.attacker === hero || e.attacker?.echoOf === hero || e.result?.burn;
     if (!mine) { if (e.target.type === 'noble') this.run.over(e.target); return; }                                // whoever did it, the king is dead
-    const gain = (e.result?.truth ? GAIN.truth : GAIN.kill) * relics.onKill(e.target, e.result);
-    this.juice.souls(e.target, gain, e.result?.truth ? 6 : 3);
+    const open = e.target.opened > 0, gain = (open ? GAIN.open : e.result?.truth ? GAIN.truth : GAIN.kill) * relics.onKill(e.target, e.result);
+    this.juice.souls(e.target, gain, open ? 9 : e.result?.truth ? 6 : 3);
     this.run.killed(e);
   }
 
@@ -191,6 +193,6 @@ export class Game {
   // The very first picture of a place is already where it should be.
   aim(x, z) { AT.x = x; AT.z = z; this.frameIn(AT); this.tx = AT.x; this.tz = AT.z; this.ctx.stage.cam.target.set(AT.x, 0, AT.z); this.cut = true; }
 
-  dispose() { for (const f of this.off) f(); this.juice.dispose(); this.run.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
+  dispose() { for (const f of this.off) f(); this.juice.dispose(); this.trace.dispose(); this.run.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
 }
 const AT = { x: 0, z: 0 };

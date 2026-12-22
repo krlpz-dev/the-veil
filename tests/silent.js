@@ -61,13 +61,12 @@ export class SilentUI {
   async ending() { this.log.push('ending'); return this.end ?? 'look'; }
 }
 
-// The real gestures, without a screen: only the simulated thumb.
-export function silentInput() { try { return new Input(null); } catch { return new QueueInput(); } }
-export class QueueInput {
-  constructor() { this.move = { x: 0, y: 0 }; this.q = []; this.enabled = true; const put = (type, o) => this.q.push({ type, x: 0, y: 0, ...o }); this.sim = { stick: (x, y) => { this.move.x = x; this.move.y = y; }, tap: () => put('strike'), flick: (x, y) => put('dodge', { x, y }), load: () => put('load'), release: () => put('release') }; }
-  poll() { const q = this.q; this.q = []; return q; }
-  clear() { this.q.length = 0; }
+// The real gestures, without a screen: the simulated hand draws, with a clock that goes on by one picture each time somebody asks.
+export class QueueInput extends Input {
+  constructor() { const c = { ms: 0 }; super(null, { ring: false, clock: () => c.ms }); this.time = c; }
+  poll() { this.time.ms += 1000 / 60; return super.poll(); }
 }
+export const silentInput = () => new QueueInput();
 
 export const memory = (meta) => { let saved = meta ? JSON.stringify(meta) : null; return { getItem: () => saved, setItem: (k, v) => { saved = v; }, removeItem: () => { saved = null; }, get json() { return saved ? JSON.parse(saved) : null; } }; };
 export const reader = (dir) => (name) => fs.readFileSync(dir + name);

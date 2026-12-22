@@ -72,7 +72,9 @@ export class ClipSet {
     for (const c of this.map.values()) { if (capsules && !c.loop) surface(c, skel, capsules); contacts(c, skel); }
   }
 
-  has(name) { return this.map.has(name); }
+  has(name) { return this.map.has(name) || (name === 'parry' && this.map.has('parry_sword')); }
+  // A movement made here: { frames, data, marks, travel }
+  add(name, def, fps) { const c = new Clip(name, { loop: false, root: def.travel ? 'motion' : 'inplace', ...def }, def.data, 0, fps); contacts(c, this.skel); this.map.set(name, c); return c; }
 
   get(name, mirror = false) {
     const c = this.map.get(name) || this.map.get(stand(name, this.map)) || this.map.values().next().value;
@@ -85,6 +87,7 @@ export class ClipSet {
 const STAND = {
   light3: ['thrust', 'heavy', 'light1'], thrust: ['light3', 'light1', 'slash'], chop: ['heavy', 'light1', 'slash'], stab1: ['thrust', 'light1'], stab2: ['stab1', 'thrust', 'light2'], light2: ['light1'], heavy: ['chop', 'light1'],
   slash: ['light1'], slash1: ['slash', 'light1'], slash2: ['slash1', 'light2'], judgment: ['heavy', 'chop', 'slash1'], lunge: ['thrust', 'claw1', 'slash1', 'light1'], claw1: ['claw2'], claw2: ['claw1'], sweep: ['slam', 'claw1'], slam: ['sweep', 'claw1'], charge: ['run'],
+  parry: ['parry_sword', 'guard'], parried: ['hurt'],
   walk: ['advance', 'run'], run: ['walk'], advance: ['walk'], guard: ['idle'], scratch: ['idle'], kneel: ['idle'], roar: ['scream', 'idle'], scream: ['roar', 'idle'], roll: ['dodge'], dodge: ['roll', 'run'], rise: ['idle'], crawl: ['idle'], death: ['hurt'], hurt: ['idle'],
 };
 const stand = (name, map) => { for (const n of STAND[name] || []) if (map.has(n)) return n; return 'idle'; };

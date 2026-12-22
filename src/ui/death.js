@@ -1,7 +1,7 @@
 import { PalePage, lid } from './page.js';
 import { Strokes, lines } from './ink.js';
 import { Paper } from './paper.js';
-import { grid, inkOrder, COLD, level, Sheet, noise } from './press.js';
+import { grid, inkOrder, Sheet, noise } from './press.js';
 import { Eye } from './eye.js';
 import { Thumb } from './thumb.js';
 
@@ -29,7 +29,8 @@ function layout(ui) {
 function finish(ui, m, until) {
   if (!m.page.make(until)) return false; if (!m.clean) { m.clean = m.page.t.slice(); if (until < Infinity) return false; }
   if (!m.order) { m.order = inkOrder(m.page.w, m.page.h, 6, 2); if (until < Infinity) return false; }
-  if (!m.back) m.back = new Paper(ui.vw, ui.vh, { seed: 8, dust: 0.6 });
+  if (!m.back) { m.back = new Paper(ui.vw, ui.vh, { seed: 8, dust: 0.6 }); m.solid = m.back.base.map((v) => v || BLACK); if (until < Infinity) return false; }
+  if (!m.veil) { const { w, h } = m.back; m.veil = new Eye().fit(w, h, { pitch: 8, r: w * 0.2, mid: 0.47, y0: -0.4, y1: 1.4, side: 0.3, fold: 0.42, base: 0.12, seed: 9 }); m.veil.px = w / 2; }
   return true;
 }
 // Called when the game starts.
@@ -40,18 +41,19 @@ export function prepareDeath(ui) {
 }
 
 export async function death(ui, { uncovered = [], fresh = null, step = 0 } = {}) {
-  const { clock, texts } = ui, el = ui.open('death', 'black'), known = new Set(uncovered); known.delete(fresh);
+  const { clock, texts } = ui, el = ui.open('death'), known = new Set(uncovered); known.delete(fresh);
   await ui.fonts; if (ui.screen !== el) return;
-  const m = layout(ui); finish(ui, m, Infinity); const { tight, w, h, hText, text, spans, never, page, order, back, x0, y0, padY } = m; page.t.set(m.clean);
+  const m = layout(ui); finish(ui, m, Infinity); const { tight, w, h, hText, text, spans, never, page, order, back, veil, solid, x0, y0, padY } = m; page.t.set(m.clean);
 
   // ---- the words
   // What is covered does not exist before its ink is dry: nobody reads through it while the page comes.
   spans.forEach((s, n) => { s.style.color = ''; s.style.visibility = known.has(n) ? '' : 'hidden'; if (known.has(n)) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
-  el.append(back.canvas); back.canvas.style.opacity = 0;
+  // The threads close over the last thing that was seen.
+  let age = 0; const drape = (rho, gain) => { veil.rho = rho; veil.gain = gain; veil.print(back.px, solid, age, 0); back.put(); }; el.append(back.canvas); drape(veil.all, 0.9);
   const leaf = document.createElement('div'); leaf.className = 'at'; leaf.style.cssText = `left:${x0}px;top:${y0}px;width:${w}px;height:${h}px`; el.append(leaf);
   page.clear(); page.put(); page.canvas.style.position = 'absolute'; leaf.append(page.canvas, text); text.style.top = `${padY}px`; text.style.visibility = ''; text.style.opacity = 0;
 
-  // ---- how far: nine lids. Those one has gone through are open.
+  // ---- how far: nine marks. Those one has gone through have a hole.
   const pitch = Math.min(25, (page.w * 0.8) / 9), my = page.h - ((h - hText - padY) * 0.46) / grid.dot; for (let i = 0; i < 9; i++) lid(page, page.w / 2 + (i - 4) * pitch, my, i < step);
 
   // ---- the ink over them
@@ -69,8 +71,9 @@ export async function death(ui, { uncovered = [], fresh = null, step = 0 } = {})
   let pressed = false; el.keys = { ok: () => zone.click() }; ui.tap(zone, () => { if (!pressed) { pressed = true; again.word.set(1, 1.5); go(); } }, { fast: true, sound: 'ui_confirm', after: 0.3 });
 
   // ---- time
-  clock.run(0.36, (k) => { page.show(k, order); back.canvas.style.opacity = Math.min(1, k * 2); });
-  clock.run(0.2, (k) => { text.style.opacity = ink.sheet.canvas.style.opacity = k; }, { delay: 0.16 }).then(() => { for (const s of spans) s.style.visibility = ''; });
+  const wide = ui.still ? 0 : veil.all; clock.run(0.34, (k) => drape(wide * (1 - k) ** 1.5, 0.95 - 0.4 * k)).then(() => { let acc = 0; clock.add((dt) => { if (!el.isConnected || pressed) return false; age += dt; if ((acc += dt) > 0.05 && !ui.still) { acc = 0; drape(0, 0.55); } }); });
+  clock.run(0.36, (k) => page.show(k, order), { delay: 0.14 });
+  clock.run(0.2, (k) => { text.style.opacity = ink.sheet.canvas.style.opacity = k; }, { delay: 0.3 }).then(() => { for (const s of spans) s.style.visibility = ''; });
   clock.run(0.3, (k) => { if (!pressed) again.word.set(k); }, { delay: 0.2 }); clock.add((dt, t) => { if (!el.isConnected || pressed) return false; if (t > 0.6) again.word.set(1, 1.02 + 0.09 * Math.cos((t - 0.6) * 2.4)); });
 
   const sum = () => wet.reduce((s, b) => s + ink.left(b), 0), full = sum(); let freed = !wet.length, sounded = false;
@@ -81,7 +84,7 @@ export async function death(ui, { uncovered = [], fresh = null, step = 0 } = {})
   };
   const keep = () => spans.forEach((s, i) => { if (!known.has(i) && i !== fresh) cover(s, i * 3 + 1); }); // the neighbours' ink was under the same hand
   // By itself, from left to right, if no thumb helps.
-  if (wet.length) clock.add((dt, t) => { if (freed || !el.isConnected) return false; if (t < 0.42) return; let d = ((t - 0.42) / 0.62) * wet.reduce((s, b) => s + b.x1 - b.x0, 0) * 1.25; for (const b of wet) { const l = b.x1 - b.x0, y = (b.y0 + b.y1) / 2; if (d > -10) lift(b.x0 + Math.min(d, l + 8), y, 16, 14 * dt); if (d > l * 0.35) lift(b.x0 + Math.min(d, l) * 0.5, y, l * 0.6 + 8, 5 * dt); d -= l; } });
+  if (wet.length) clock.add((dt, t) => { if (freed || !el.isConnected) return false; if (t < 0.56) return; let d = ((t - 0.56) / 0.62) * wet.reduce((s, b) => s + b.x1 - b.x0, 0) * 1.25; for (const b of wet) { const l = b.x1 - b.x0, y = (b.y0 + b.y1) / 2; if (d > -10) lift(b.x0 + Math.min(d, l + 8), y, 16, 14 * dt); if (d > l * 0.35) lift(b.x0 + Math.min(d, l) * 0.5, y, l * 0.6 + 8, 5 * dt); d -= l; } });
 
   // ---- the thumb on the page
   let rubs = 0, opened = false, stained = 0, last = null; el.quiet = (e) => leaf.contains(e.target);
@@ -99,18 +102,16 @@ export async function death(ui, { uncovered = [], fresh = null, step = 0 } = {})
   await out;
   el.style.pointerEvents = 'none'; const all = ink.sheet;
   // The whole page is crossed out, by the same hand.
-  clock.run(0.18, (k) => { const { px, w: W, h: H } = all; for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (px[i] !== BLACK && noise((x * 0.88 - y * 0.47) / 64, (y * 0.88 + x * 0.47) / 6.5, 5) * 0.62 + noise(x / 60, y / 60, 9) * 0.38 < k * 1.06) px[i] = BLACK; all.put(); again.word.set(1 - k, 1.5); back.canvas.style.opacity = 1 - k; }).then(() => ui.close(el));
+  clock.run(0.13, (k) => { const { px, w: W, h: H } = all; for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (px[i] !== BLACK && noise((x * 0.88 - y * 0.47) / 64, (y * 0.88 + x * 0.47) / 6.5, 5) * 0.62 + noise(x / 60, y / 60, 9) * 0.38 < k * 1.06) px[i] = BLACK; all.put(); again.word.set(1 - k, 1.5); }).then(() => {
+    if (ui.still) return ui.close(el); leaf.remove(); const far = veil.all; clock.run(0.27, (k) => { age += 0.03; drape(2 + far * k ** 1.7, 0.55 + 0.4 * k); }).then(() => ui.close(el)); // and the threads part: behind them it has already begun again
+  });
 }
 
-// The crossed-out word opens for a moment: it is a lid. Nothing is heard while it looks.
+// The crossed-out word has threads, for a moment, and they part under the thumb. Nothing is heard meanwhile.
 async function glance(ui, leaf, b, e) {
-  const eye = await new Eye(ui.base + 'ui/').load(), wide = b.x1 - b.x0, w = Math.round((wide * 0.98) / ((eye.d.x[1] - eye.d.x[0]) / eye.d.size[0])); if (!leaf.isConnected) return; eye.fit(w);
-  const H = Math.round(w * 0.36), s = new Sheet(w, H), mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2, ox = (eye.x0 + eye.x1) / 2; Object.assign(s.canvas.style, { position: 'absolute', left: `${Math.round(mx - ox) * grid.dot}px`, top: `${Math.round(my - H / 2) * grid.dot}px` }); leaf.append(s.canvas);
-  const r = leaf.getBoundingClientRect(), gx = ((e.clientX - r.left) / grid.dot - mx) / (wide * 0.28); eye.gx = Math.max(-1, Math.min(1, gx)); eye.gy = 0.1; eye.pupil = 0.75; ui.audio?.hush?.(1.1, 0.6); ui.buzz([0, 60, 24]);
-  const oy = Math.round((eye.up[Math.round(ox)] + eye.low[Math.round(ox)]) / 2 - H / 2), draw = (k) => {
-    eye.open = k; const T = eye.compose(0);
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < w; x++, i++) { const Y = y + oy, a = Y - eye.e[x], c = eye.low[x] - Y, on = x >= eye.x0 && x <= eye.x1; s.px[i] = on && a > 0 && c > 0 ? COLD[level(x, y, Math.min(255, T[Y * w + x] * 1.12) | 0)] || 0xff0d0c0c : on && a > -3 && c > -3 ? 0xff0d0c0c : 0; }
-    s.put();
-  };
-  await ui.clock.run(0.13, (k) => draw(0.1 + k * 0.9), { by: ui.ease.out }); await ui.clock.wait(0.5); await ui.clock.run(0.08, (k) => draw(1 - k)); s.canvas.remove();
+  const w = b.x1 - b.x0 - 6, h = Math.round((b.y1 - b.y0) * 0.94), s = new Sheet(w, h), eye = new Eye().fit(w, h, { pitch: Math.max(3, h / 7), r: h * 0.27, mid: 0.5, y0: -0.3, y1: 1.3, side: 0.8, fold: 0.2, base: 0.34, rough: 0.5, seed: 2, reach: w }); if (!leaf.isConnected) return;
+  Object.assign(s.canvas.style, { position: 'absolute', left: `${(b.x0 + 3) * grid.dot}px`, top: `${(b.y0 + (b.y1 - b.y0 - h) / 2) * grid.dot}px` }); leaf.append(s.canvas);
+  const r = leaf.getBoundingClientRect(), none = new Uint32Array(w * h); eye.px = Math.max(h * 0.8, Math.min(w - h * 0.8, (e.clientX - r.left) / grid.dot - b.x0 - 3)); eye.py = h / 2; ui.audio?.hush?.(1.1, 0.6); ui.buzz([0, 60, 24]);
+  const draw = (t) => { eye.print(s.px, none, t); s.put(); };
+  await ui.clock.run(0.16, (k) => { eye.drawn = k; draw(k); }); await ui.clock.run(0.12, (k) => { eye.open = k; draw(k); }, { by: ui.ease.out }); await ui.clock.run(0.5, draw); await ui.clock.run(0.09, (k) => { eye.open = 1 - k; eye.gain = 1 - k * 0.8; draw(1); }); s.canvas.remove();
 }

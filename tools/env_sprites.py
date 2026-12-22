@@ -16,6 +16,7 @@ from scipy import ndimage as ndi
 
 from env_lib import (bands, bleed, blur, encode_normal, half_normal, load, lum, normal_from, pack, save_webp, shrink, slope, smooth,
                      split_sheet, tone, trim_edge)
+from env_mark import mark
 
 PPM = 90
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,6 +44,8 @@ SHEETS = {
     'statues': (2, 1, ['statue_veiled', 'statue_veiled_2']),
     'lady': (1, 1, ['lady']),
     'landmarks': (4, 2, ['head_fallen', 'bell', 'tree_shoes', 'bed', 'door_alone', 'boat', 'clothes_folded', 'hand_stone']),
+    'court': (4, 3, ['loom', 'stairs_down', 'collapse', 'chandelier', 'chair_covered', 'helmets', 'block', 'anvil', 'coffins', 'trough', 'scaffold', 'firewood']),
+    'people': (4, 3, ['kneel_a', 'kneel_b', 'kneel_c', 'kneel_d', 'stand_a', 'stand_b', 'stand_c', 'stand_d', 'sit_a', 'grave_man', 'grave_burst', 'table_long']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
 }
 
@@ -162,6 +165,34 @@ ITEMS = {
     'boat': dict(w=3.0, a=(.5, .62), m='wood', lum=.26, sat=.6, cut=4, like='cart', h=.8, solid=.85, cast=.4, set=['foret', 'ruines']),
     'clothes_folded': dict(w=.62, a=(.45, .73), m='cloth', lum=.27, sat=.65, cut=2, like='bones', h=.2, set=['foret', 'ruines', 'cour']),
 
+    # people who stopped in the middle of a gesture, all seen from behind, turned towards the upper left; one scale for the whole sheet
+    'kneel_a': dict(w=.60, a=(.5, .80), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.2, solid=.28, cast=.2, set=['foret', 'ruines', 'cour']),
+    'kneel_b': dict(w=1.16, a=(.64, .80), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=.8, solid=.3, cast=.2, set=['foret', 'ruines', 'cour']),
+    'kneel_c': dict(w=.74, a=(.5, .86), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.35, solid=.28, cast=.2, set=['foret', 'ruines', 'cour']),
+    'kneel_d': dict(w=.66, a=(.5, .82), m='cloth', lum=.26, sat=.55, cut=3, like='grave_a', h=1.15, solid=.28, cast=.2, set=['foret', 'ruines', 'cour']),
+    'stand_a': dict(w=.43, a=(.45, .95), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.7, solid=.24, cast=.2, set=['foret', 'ruines', 'cour']),
+    'stand_b': dict(w=.55, a=(.64, .95), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.68, solid=.24, cast=.2, set=['foret', 'ruines', 'cour']),
+    'stand_c': dict(w=.73, a=(.64, .95), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.7, solid=.24, cast=.2, set=['foret', 'ruines', 'cour']),
+    'stand_d': dict(w=.98, a=(.5, .95), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.7, solid=.42, cast=.25, set=['foret', 'ruines', 'cour']),
+    'sit_a': dict(w=.72, a=(.62, .84), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.25, solid=.28, cast=.2, set=['foret', 'ruines', 'cour']),
+    'grave_man': dict(w=1.75, a=(.52, .62), m='cloth', lum=.23, sat=.6, cut=3, like='grave_a', h=1.0, solid=.62, cast=.2, set=['foret', 'ruines']),
+    'grave_burst': dict(w=2.05, a=(.5, .6), m='stone', lum=.24, sat=.6, cut=3, like='grave_a', h=.5, solid=.7, cast=0, set=['foret', 'ruines']),
+    'table_long': dict(w=2.5, a=(.5, .66), m='wood', lum=.28, sat=.62, cut=4, like='crates', h=.8, solid=.62, cast=.35, set=['foret', 'ruines', 'cour']),
+
+    # what stands in the courts of the castle
+    'loom': dict(w=2.0, a=(.55, .80), m='wood', lum=.27, sat=.6, cut=3, like='crates', h=1.7, solid=.7, cast=.4, set=['ruines', 'cour']),
+    'stairs_down': dict(w=2.7, a=(.5, .56), m='stone', lum=.28, sat=.55, cut=2, like='sarcophagus', h=.1, solid=1.0, cast=0, flat=True, set=['ruines', 'cour']),
+    'collapse': dict(w=3.2, a=(.5, .68), m='stone', lum=.27, sat=.6, cut=2, like='rubble_a', h=1.5, solid=1.1, cast=.8, set=['ruines', 'cour']),
+    'chandelier': dict(w=1.9, a=(.5, .68), m='iron', lum=.24, sat=.7, cut=1, keep=.3, like='crates', h=.9, solid=.7, cast=.2, set=['ruines', 'cour']),
+    'chair_covered': dict(w=1.15, a=(.5, .82), m='cloth', lum=.28, sat=.6, cut=3, like='crates', h=1.6, solid=.42, cast=.35, set=['ruines', 'cour']),
+    'helmets': dict(w=1.35, a=(.5, .62), m='iron', lum=.25, sat=.6, cut=2, like='bones', h=.3, set=['ruines', 'cour']),
+    'block': dict(w=.95, a=(.47, .78), m='wood', lum=.26, sat=.62, cut=3, like='barrel', h=.9, solid=.38, cast=.25, set=['ruines', 'cour']),
+    'anvil': dict(w=.95, a=(.5, .78), m='iron', lum=.24, sat=.62, cut=3, like='barrel', h=.9, solid=.36, cast=.25, set=['ruines', 'cour']),
+    'coffins': dict(w=2.3, a=(.5, .70), m='wood', lum=.26, sat=.6, cut=3, like='crates', h=1.2, solid=.85, cast=.55, set=['ruines', 'cour']),
+    'trough': dict(w=1.9, a=(.45, .68), m='stone', lum=.27, sat=.6, cut=3, like='sarcophagus', h=.7, solid=.65, cast=.35, set=['ruines', 'cour']),
+    'scaffold': dict(w=2.0, a=(.52, .80), m='wood', lum=.26, sat=.62, cut=2, like='crates', h=2.0, solid=.6, cast=.3, set=['ruines', 'cour']),
+    'firewood': dict(w=1.25, a=(.5, .70), m='wood', lum=.27, sat=.65, cut=2, like='barrel', h=.6, solid=.42, cast=.25, set=['foret', 'ruines', 'cour']),
+
     'banner_2': dict(w=1.5, a=(.5, 1), m='cloth', lum=.2, sat=1.0, cut=2, like='banner', h=2.1, hang=True),
     'sconce': dict(w=.3, a=(.22, 1), m='iron', lum=.22, sat=.7, cut=2, like='banner', h=.66, sway=0, hang=True, fire=[[0, .55]]),
     'chains': dict(w=.9, a=(.5, 1), m='iron', lum=.24, sat=.65, cut=2, like='banner', h=1.6, sway=0, hang=True),
@@ -279,6 +310,7 @@ def cut(raw, only=None):
                 s[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w), 3] = 0
             if it.get('worn'):
                 s = rub(s, it['worn'])
+            s = mark(name, s)
             s = trim_edge(s, it.get('cut', 0))
             xs = np.where((s[..., 3] > .4).any(0))[0]
             ys = np.where((s[..., 3] > .4).any(1))[0]

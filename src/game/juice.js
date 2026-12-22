@@ -21,7 +21,7 @@ export class Juice {
     this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
-      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('kill', this.kill), on('clash', this.clash), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
+      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
       on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape),
     ];
   }
@@ -41,9 +41,9 @@ export class Juice {
     const h = this.ctx.hero;
     if (who !== h) return;
     const swing = h.weaponDef.swing, a = h.act;
-    if (phase === 'wind' && a.move && !a.heavy) {
-      const lead = LEAD[swing] || 0.1;
-      this.play(swing, { gain: 0.8, delay: a.move.wind + a.move.hit * 0.45 - lead });
+    if (phase === 'hit' && a.move && !a.heavy) {                                  // a wrist whistles, a whole back roars
+      this.play(swing, { gain: 0.62 + 0.36 * a.amp, rate: 1.14 - 0.26 * a.amp, delay: a.move.hit * 0.45 - (LEAD[swing] || 0.1) });
+      if (a.amp > 0.55) this.ctx.stage.cam.kick(Math.sin(h.yaw), Math.cos(h.yaw), 0.05 * (a.amp - 0.3));
     } else if (phase === 'hit' && a.heavy) { this.play('swing_heavy', { gain: 1, rate: 1.12, delay: -0.14 }); this.play(swing === 'swing_heavy' ? 'swing_sword' : swing, { gain: 0.7, rate: 0.9, delay: -0.05 }); this.ctx.stage.cam.kick(Math.sin(h.yaw), Math.cos(h.yaw), 0.04); }
   }
 
@@ -117,6 +117,29 @@ export class Juice {
     stage.fx.sparks(point, V.set(0, 1, 0), 14);
     if (a === hero || b === hero) { feel.stop(0.07); stage.cam.shake(0.06, 0.2); this.buzz(18); }
   }
+
+  // The best instant of the night: everything stops, one clear note, the picture leans towards the one who is thrown open, then time comes back slowly.
+  parry({ hero, attacker, point: p, x, z, heavy }) {
+    const { stage, feel, audio } = this.ctx, dx = attacker.x - hero.x, dz = attacker.z - hero.z, l = Math.hypot(dx, dz) || 1, o = this.at(p.x, p.z);
+    feel.stop(0.09); feel.slow(0.28, heavy ? 0.42 : 0.34);
+    audio.duck(0.7, 0.5);
+    this.play('clang', { ...o, gain: 1.25, rate: heavy ? 0.78 : 1.04 }); this.play('hit_bone', { ...o, gain: 0.7, rate: 0.72 }); this.play('swing_heavy', { gain: 0.6, rate: 0.55, delay: 0.02 });
+    W.set(dx / l * 4 - x * 5, 2.4, dz / l * 4 - z * 5); stage.fx.sparks(p, W, heavy ? 34 : 26); stage.fx.sparks(p, V.set(-dz / l * 3, 3, dx / l * 3), 8);
+    stage.fx.glint(p, 1.5, 'true'); this.flash();
+    stage.cam.kick(dx / l, dz / l, 0.19); stage.cam.shake(heavy ? 0.12 : 0.07, 0.22);
+    stage.fx.dust(V.set(hero.x, 0.04, hero.z), 0.4, heavy ? 12 : 6);
+    this.buzz(heavy ? 55 : 35);
+  }
+  guard() { this.play('swing_light', { gain: 0.4, rate: 1.45, delay: -0.05 }); this.play('clang', { gain: 0.07, rate: 2.1 }); }
+  // Now. Always the same star, always the same small dry sound, on the hand or on the point that is coming.
+  cue({ who, hand }) {
+    const { stage, hero } = this.ctx, b = who.body; if (Math.hypot(who.x - hero.x, who.z - hero.z) > 7) return;
+    if (who.armed && b.tip) b.tip(V); else if (b.hand) b.hand(V, hand); else V.set(who.x, who.def.height * 0.75, who.z);
+    stage.fx.glint(V, who.def.height > 2.3 ? 1.7 : 1.25, 'load');
+    this.play('ui_tick', this.at(who.x, who.z, { gain: 1, rate: 0.8 }));
+  }
+  // Nothing left in the chest.
+  gasp({ hero: h }) { this.play('hurt', { gain: 0.4, rate: 0.64 }); this.ctx.stage.fx.dust(V.set(h.x + Math.sin(h.yaw) * 0.3, 1.5, h.z + Math.cos(h.yaw) * 0.3), 0.12, 3); this.buzz(10); }
 
   // ---- the hero's body ----------------------------------------------------------------------------------------------
   hurt({ hero, bite, attacker, contact }) {

@@ -3,13 +3,16 @@ import { clamp, wrapPi, yawOf } from '../core/mathx.js';
 import { SEG } from '../anim/skeleton.js';
 import { NOTHING, resolve } from './resolve.js';
 
-const DODGED = Object.freeze({ ...NOTHING, kind: 'dodge' });
+const DODGED = Object.freeze({ ...NOTHING, kind: 'dodge' }), TURNED = Object.freeze({ ...NOTHING, kind: 'parry', stop: 0.09 });
+
+const COMES = 1.3;                                                               // m/s: who strikes at you is coming to you, whatever its feet do
 
 // The only door through which anybody gets hurt, in both directions.
 export function applyHit(attacker, target, contact, move, weapon = null, mods = {}) {
   const strike = contact.strike || null;
   if (strike && (strike.stopped || strike.over(target))) return NOTHING; // the blade is already stuck in something, or two places were touched at once by a blow that is settled
   if (contact.seg >= 0 && target.body?.missing & (1 << contact.seg)) return NOTHING; // it fell a moment ago, with what carried it
+  if (target.team === 'hero' && target.deflect?.(attacker, contact, move)) return deflected(attacker, target, contact, move, weapon, strike);
   if (target.iframe) {
     strike?.forget(target);
     if (target.team === 'hero') bus.emit('dodge', { hero: target, perfect: true, attacker });
@@ -61,8 +64,8 @@ export function context(attacker, target, contact, move, weapon, mods, strike) {
   const dx = attacker.x - target.x, dz = attacker.z - target.z, d = Math.hypot(dx, dz) || 1;
   return {
     move, weapon, mods, hero: target.team === 'hero', hp: target.hp ?? 1, light: target.light, energy: strike ? strike.energy : 1, power: strike?.power || move.power || 0, parry: false,
-    back: Math.abs(wrapPi(yawOf(dx, dz) - target.yaw)), closing: ((target.vx || 0) * dx + (target.vz || 0) * dz) / d, reply: (attacker.reply || 0) > 0 || target.phase === 'recover',
-    again: weapon?.mesh ? (strike && target.wounds?.strike === strike ? target.wounds.before : target.wounds?.by?.[weapon.mesh]) || 0 : 0, seg: target.wounds?.seg?.[contact.seg] || 0, flesh: target.body?.asset?.flesh || 'red', missing: target.body?.missing || 0,
+    back: Math.abs(wrapPi(yawOf(dx, dz) - target.yaw)), closing: ((target.vx || 0) * dx + (target.vz || 0) * dz) / d + (target.blow && target.phase !== 'recover' ? COMES : 0), reply: (attacker.reply || 0) > 0 || target.phase === 'recover',
+    open: target.opened > 0, again: weapon?.mesh ? (strike && target.wounds?.strike === strike ? target.wounds.before : target.wounds?.by?.[weapon.mesh]) || 0 : 0, seg: target.wounds?.seg?.[contact.seg] || 0, flesh: target.body?.asset?.flesh || 'red', missing: target.body?.missing || 0,
   };
 }
 
@@ -74,6 +77,15 @@ function clash(attacker, target, contact, r, dir) {
   target.onHit?.(r, contact, attacker); attacker.onClash?.(target, contact);
   bus.emit('clash', { a: attacker, b: target, point: contact.point, contact, result: r });
   return r;
+}
+
+// The blade came up at the right moment: the blow stops dead, and the arm that struck is thrown behind.
+function deflected(attacker, hero, contact, move, weapon, strike) {
+  if (strike) strike.stopped = true;
+  const p = contact.point, v = contact.vel, l = Math.hypot(v?.x || 0, v?.z || 0) || 1;
+  attacker.thrown?.(hero, move, hero.weaponDef?.class === 'dagger');
+  bus.emit('parry', { hero, attacker, point: p, x: (v?.x || 0) / l, z: (v?.z || 0) / l, heavy: !!move.crush });
+  return TURNED;
 }
 
 // What lies on the ground can still be cut and pushed.

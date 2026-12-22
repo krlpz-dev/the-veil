@@ -12,4 +12,6 @@ export const RELICS = {
   cloche: { max: 1 },
   alliance: { max: 1 },
   meche: { max: 1 },
+  corde: { max: 2 },
+  aiguille: { max: 2 },
 };

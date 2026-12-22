@@ -7,11 +7,16 @@ import { Sheet, grid, COLD } from './press.js';
 const up = (a, b, t) => Math.max(0, Math.min(1, (t - a) / (b - a))), smooth = (v) => v * v * (3 - 2 * v);
 
 // t: seconds in the loop -> [dx, dy, ink, light, scale] for each print. Distances in css px.
+// A stroke: the print slides, its shadow follows late, then the thumb leaves. from, to: css px.
+const stroke = (loop, x0, x1, lift, t0 = 0.3, dur = 0.24) => (t) => [0, 0.04, 0.08].map((late, i) => { const g = smooth(up(t0 + late, t0 + dur + late, t)); return [x0 + (x1 - x0) * g, -lift * Math.sin(g * 3.1416), up(0.05, 0.18, t) * (1 - up(t0 + dur + 0.1, t0 + dur + 0.42 - i * 0.1, t)) * (i ? (g > 0 && g < 1 ? 0.55 : 0) : 1), i ? 0.5 : 1.05, 1]; });
 const GESTURES = {
   move: { x: 0.26, y: 0.75, loop: 2.7, ring: true, at: (t) => { const g = smooth(up(0.35, 1.0, t)); return [[8 * Math.sin(g * 3) * g, -52 * g, up(0, 0.12, t) * (1 - up(2.05, 2.4, t)), 0.95, 1]]; } },
-  strike: { x: 0.74, y: 0.75, loop: 1.9, at: (t) => { const one = (a) => up(a, a + 0.05, t) * (1 - up(a + 0.12, a + 0.42, t)); const a = one(0.1), b = one(0.62); return [[0, 0, Math.max(a, b), 1.15, 1 - 0.05 * Math.max(a, b)]]; } },
-  dodge: { x: 0.82, y: 0.74, loop: 1.7, at: (t) => [0, 0.05, 0.1].map((late, i) => { const g = up(0.3 + late, 0.46 + late, t) ** 0.8; return [-128 * g, -20 * g, up(0.05, 0.18, t) * (1 - up(0.5 + i * 0.02, 0.95 - i * 0.12, t)) * (i ? (g > 0 && g < 1 ? 0.6 : 0) : 1), i ? 0.5 : 1.05, 1]; }) },
-  heavy: { x: 0.74, y: 0.75, loop: 2.6, at: (t) => { const k = up(0.15, 1.35, t), shake = k > 0.6 && t < 1.45 ? Math.sin(t * 90) * 1.1 : 0; return [[shake, 0, up(0.05, 0.16, t) * (1 - up(1.5, 1.85, t)), 0.55 + 0.75 * k + (t > 1.45 && t < 1.62 ? 1 : 0), 1 - 0.07 * k + 0.16 * up(1.45, 1.55, t)]]; } },
+  trace: { x: 0.72, y: 0.7, loop: 1.7, at: stroke(1.7, 72, -72, 16) },
+  // the same thumb, without leaving the glass: there, and back
+  back: { x: 0.72, y: 0.7, loop: 2.1, at: (t) => { const g = smooth(up(0.25, 0.47, t)) - smooth(up(0.62, 0.86, t)); return [[72 - 144 * g, -14 * g, up(0.03, 0.14, t) * (1 - up(1.0, 1.35, t)), 1.05, 1]]; } },
+  parry: { x: 0.27, y: 0.75, loop: 1.6, at: (t) => { const one = (a) => up(a, a + 0.03, t) * (1 - up(a + 0.07, a + 0.13, t)), a = one(0.25), b = up(0.43, 0.46, t) * (1 - up(0.58, 0.95, t)), k = Math.max(a, b); return [[0, 0, k, 1.2, 1.04 - 0.07 * k]]; } },
+  swipe: { x: 0.3, y: 0.75, loop: 1.7, at: stroke(1.7, 40, -74, 6, 0.3, 0.15) },
+  hold: { x: 0.8, y: 0.7, loop: 2.9, at: (t) => { const k = up(0.15, 1.3, t), g = smooth(up(1.5, 1.68, t)), shake = k > 0.6 && g === 0 ? Math.sin(t * 90) * 1.1 : 0; return [[shake - 140 * g, 6 * g, up(0.05, 0.16, t) * (1 - up(1.8, 2.15, t)), 0.55 + 0.75 * k, 1 - 0.07 * k + 0.1 * g]]; } },
 };
 
 export function hint(ui, key) {

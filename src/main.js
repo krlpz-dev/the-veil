@@ -3,42 +3,59 @@ import { loadMeta, saveMeta, setSetting } from './game/meta.js';
 import { AudioBox } from './audio/audio.js';
 import { UI } from './ui/ui.js';
 import { patient } from './game/net.js';
+import { Beat, remember, remembered } from './gfx/pace.js';
 
 // The door. The title needs almost nothing and shows at once; the game itself arrives behind it.
-// ?seed= ?node=1..9 ?kind=meute ?weapon=hache ?width=540 ?skip=1 (no title) ?mute=1 ?debug=1 ?still=1 (nothing moves by itself, window.T drives)
+// ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute ?weapon=hache ?width=540 ?skip=1 (no title) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?still=1 (nothing moves by itself, window.T drives)
 const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
 const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still');
 
 async function load(ui, audio) {
   const [{ makeKit }, { Game }, { makeT }] = await Promise.all([import('./game/kit.js'), import('./game/game.js'), import('./game/testapi.js')]);
-  const kit = await makeKit({ canvas, ui, audio, quality: num('width', 540), adaptive: !still });
+  const kit = await makeKit({ canvas, ui, audio, quality: num('width', 540), adaptive: !still && !q.has('width'), level: remembered(), pack: flag('pack') });
   const game = (window.GAME = new Game(kit)), size = () => kit.stage.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3));
   size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
   await kit.loader.first((v) => { ui.progress = v; });                       // the pupil of the title widens with it
   window.T = makeT(game, still);
   await game.run.prepareAsync({ seed: q.has('seed') ? num('seed', 1) : undefined, step: num('node', 1), kind: q.get('kind'), weapon: q.get('weapon') || 'epee' });
   if (flag('debug')) (await import('./game/debug.js')).attach(game);
-  await game.warm();
+  await kit.stage.warm(); await game.warm();
   if (!still) loop(game);
   window.READY = true;
   return game;
 }
 
-// One picture per refresh, one in two on the screens that refresh 120 times a second (they would only heat the phone); nothing at all while nobody looks.
+// Sixty pictures a second whatever the screen (see gfx/pace.js); nothing at all while nobody looks.
 function loop(game) {
-  let last = performance.now(), id = 0, broken = 0, saved = 0;
+  const stage = game.ctx.stage, beat = new Beat(), meter = flag('perf') ? perf(stage, beat) : null;
+  let last = performance.now(), id = 0, broken = 0, saved = 0, kept = stage.pace.level, held = 0;
   // An error that comes back forty pictures in a row will not go away by itself: another night, three times at most.
   const frame = (dt) => { try { game.frame(dt); broken = 0; } catch (e) { if (!broken++) console.error(e); if (broken > 40 && saved < 3) { broken = 0; saved++; game.run.rescue(); } } };
-  const tick = (now) => { id = requestAnimationFrame(tick); const dt = (now - last) / 1000; if (dt < 0.01) return; last = now; frame(dt); };
+  const tick = (now) => {
+    id = requestAnimationFrame(tick);
+    if (!beat.due(now) || now - last < 4) return;
+    const ms = now - last; last = now; stage.follow(ms);
+    if (stage.pace.level === kept || stage.pace.trial) held = 0; else if ((held += ms) > 8000) remember(kept = stage.pace.level);     // for the next visit
+    const from = meter ? performance.now() : 0; frame(ms / 1000); if (meter) meter(ms, performance.now() - from);
+  };
   id = requestAnimationFrame(tick);
-  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(id); if (!document.hidden) { last = performance.now(); id = requestAnimationFrame(tick); } });
+  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(id); if (!document.hidden) { last = performance.now(); stage.pace.rest(1000); id = requestAnimationFrame(tick); } });
+}
+
+// What a phone says about itself, twice a second.
+function perf(stage, beat) {
+  const el = document.createElement('div'), gl = stage.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).replace(/ANGLE \(|\)$/g, '').slice(0, 34);
+  el.style.cssText = 'position:fixed;left:4px;top:calc(env(safe-area-inset-top, 0px) + 3px);z-index:99;padding:1px 4px;font:10px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#d8d0ba;background:rgba(0,0,0,.72);pointer-events:none;white-space:pre'; document.body.append(el);
+  let n = 0, sum = 0, work = 0, worst = 0;
+  return (ms, cpu) => {
+    n++; sum += ms; work += cpu; worst = Math.max(worst, ms); if (sum < 500) return;
+    el.textContent = `${(sum / n).toFixed(1)} ms  js ${(work / n).toFixed(1)}  max ${worst.toFixed(0)}  ${Math.round(beat.hz || 60)} Hz  level ${stage.pace.level}  ${stage.w}>${stage.canvas.width}\n${stage.count.calls} calls  ${Math.round(stage.count.tris / 1000)}k tri  ${(stage.ledger.textures / 1048576).toFixed(0)} MB${stage.packer.on ? ' etc2' : ''}  ${gpu}`;
+    n = sum = work = worst = 0;
+  };
 }
 
 // On a slow network the eye comes first: the ten megabytes of the game wait until it is there (three seconds at most).
-function eye(ui) {
-  const picture = (n) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = `assets/ui/${n}.webp`; });
-  return Promise.race([Promise.all([ui.letters, picture('eye_open'), picture('eye_lid')]), new Promise((ok) => setTimeout(ok, 3000))]);
-}
+const eye = (ui) => Promise.race([ui.letters, new Promise((ok) => setTimeout(ok, 3000))]);
 
 // The code itself was lost on the way: begin again when the network is back, three times at most.
 function lost(e) {

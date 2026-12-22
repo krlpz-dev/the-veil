@@ -6,6 +6,7 @@ import { RELICS } from '../data/relics.js';
 
 export const KEY = 'the-veil';
 export const VERSION = 1;
+export const HINT_KEYS = ['move', 'trace', 'back', 'parry', 'swipe', 'hold'];                          // what the hand has to learn. The first saves knew other words: only the first one still means the same thing
 
 export function freshMeta() {
   return {
@@ -36,7 +37,7 @@ export function cleanMeta(raw) {
   if (!m.weapons.includes('epee')) m.weapons.unshift('epee');
   const l = raw.last;
   if (l && typeof l === 'object' && int(l.step) >= 1 && int(l.step) <= 9 && Object.hasOwn(WEAPONS, l.weapon)) m.last = { step: int(l.step), weapon: l.weapon, relics: ids(l.relics, RELICS), depth: int(l.depth) };
-  if (raw.hints && typeof raw.hints === 'object') for (const k of ['move', 'strike', 'dodge', 'heavy']) if (raw.hints[k] === true) m.hints[k] = true;
+  if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true;
   if (raw.settings && typeof raw.settings === 'object') for (const k of ['sound', 'vibration']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k];
   return m;
 }

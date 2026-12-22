@@ -1,132 +1,107 @@
-import { image, tones, level, COLD, noise } from './press.js';
+import { noise, hash, level, COLD } from './press.js';
 
-// One engraving, two states of its lids. Everything between them is computed: the lid folds and slides over the ball,
-// the lashes hang from it, the ball turns, the pupil breathes. Then we fall into it.
+// The mark. The words say eye; there is none: a veil, and its threads pushed aside by nothing. The hole is a little wider than the threads know:
+// those that pass too near run into it and end.
+// Closed, only parallel lines: a sheet, a horizon. Open, they part round a disc of black and close again behind it,
+// like water round a stone (psi = (r - R²/r) sin a). As in old engravings, the thickness of each line carries the light.
+// Nothing is loaded: every thread is a curve, solved once per column of dots.
 //
-//   open   0 closed, 1 open. A little under 0 it is squeezed, a little over 1 it is wide.
-//   gx,gy  where it looks, -1..1. Under a closed lid the ball moves too, and it shows.
-//   pupil  1 as engraved
+//   open    0 closed, 1 open: radius of the hole, in rest radii. Between the two it hesitates, then the cloth gives way.
+//   press   0..1, something leans on the closed veil from behind. It makes no hole.
+//   gx, gy  -1..1, where it is. Never quite in the middle: that is its direction.
+//   pupil   size of the hole, 1 as drawn.   rho: radius forced, in dots (the fall).
+//   drawn   0..1, the threads that are there: the first one is the horizon, the others come one by one above and under it.
+const FLOW = 0.8, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);        // FLOW: the hole the threads believe in, over the real one (less when it is small: few threads round it would draw a lid)
+export const step = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const REST = 0.42; // how far under the engraved closed line the lid really rests
-const LASH = 44;
+// Light on hanging cloth: a few wide folds, soft on one side and short on the other.
+const N = 4096, FOLD = new Float32Array(N);
+{ const g = Array.from({ length: N + 9 }, (_, i) => noise((i % N) / 74, 1, 3) * 0.7 + noise((i % N) / 33, 9, 4) * 0.24 + noise((i % N) / 15, 2, 6) * 0.06); for (let i = 0; i < N; i++) FOLD[i] = clamp(0.4 + (g[i + 9] - g[i]) * 5 + (g[i] - 0.5) * 0.6, 0, 1); }
 
 export class Eye {
-  constructor(base) { this.base = base; this.open = 0; this.gx = this.gy = 0; this.pupil = 1; this.shiver = 0; }
+  constructor() {
+    this.open = this.press = this.gx = this.gy = this.shiver = 0; this.pupil = this.gain = this.drawn = 1; this.rho = -1; this.hole = 0; this.M = new Uint8Array(1); this.J = 0;
+    this.d = { x: [0, 1], size: [1, 1] };                                       // for those who ask how wide it is
+  }
+  async load() { return this; }
 
-  async load() {
-    const [d, a, b] = await Promise.all([fetch(this.base + 'eye.json').then((r) => r.json()), image(this.base + 'eye_open.webp'), image(this.base + 'eye_lid.webp')]);
-    if (!a || !b) throw new Error('eye');
-    this.d = d; this.a = a; this.b = b; this.ratio = d.size[1] / d.size[0];
-    this.full = { O: tones(a, d.size[0], d.size[1]), w: d.size[0], h: d.size[1] };
+  // w, h: dots. pitch: from one thread to the next. r: radius of the open hole. mid: height of the horizon. y0, y1: where the light begins and ends (fractions of h).
+  // side: how much is lost at both ends. fold: how strong the folds are. base: what light there is in the shade.
+  fit(w, h = 0, { pitch = 6.6, r = 0, mid = 0.47, y0 = 0.12, y1 = 0.84, side = 0.55, fold = 0.46, base = 0.09, soft = 0.24, seed = 0, rough = 1, slide = 900, reach = 0 } = {}) {
+    if (!h) { const tall = typeof innerHeight === 'number' && innerHeight > innerWidth; h = Math.round(w * (tall ? (innerHeight / innerWidth) * 1.24 : 0.9)); }
+    const key = [w, h, pitch, r, mid, y0, y1, side, fold, base, seed, reach].join(); if (key === this.key) return this; this.key = key;
+    Object.assign(this, { w, h, f: w / 293, r: r || Math.min(w * 0.192, h * 0.21), fold, base, slide, pitch }); this.px = w * 0.47; this.py = h * mid - 4; this.x0 = 0; this.x1 = w - 1; this.reach = reach || Math.min(w, h * 0.7);
+    const L = []; for (const s of [-1, 1]) for (let i = 0; ; i++) { const y = h * mid + s * (i + 0.5) * pitch; if (y < -pitch * 3 || y > h + pitch * 3) break; L.push({ y, rank: i * 2 + (s > 0 ? 1 : 0) }); }
+    const n = (this.n = L.length), Y = (this.Y = new Float32Array(n)), O = (this.order = new Float32Array(n)), J = (this.bend = new Float32Array(n * w)), K = (this.ink = new Float32Array(n * w)), e = new Float32Array(w), c = w * 0.46;
+    for (let x = 0; x < w; x++) { const u = Math.abs(x - c) / (this.reach / 2); e[x] = (1 - side * Math.min(1, u) ** 2) * (1 - step(1.05, 2.3, u)); }
+    L.forEach((l, i) => {                                                       // no two threads were spun alike
+      const id = i + seed * 97; Y[i] = l.y + (hash(id, 1, 9) - 0.5) * pitch * 0.14; O[i] = l.rank; const k = 0.8 + 0.4 * hash(id, 5, 2);
+      for (let x = 0; x < w; x++) {
+        J[i * w + x] = ((noise(x / 46, id * 3.7, 5) - 0.5) * 1.9 + (noise(x / 9, id * 5.1, 6) - 0.5) * 0.5) * rough;
+        K[i * w + x] = k * e[x] * (0.76 + 0.48 * noise(x / 19, id * 7.7, 12)) * (0.25 + 0.75 * step(0.05, 0.13, noise(x / 11, id * 9.1, 13)));   // here and there the ink missed
+      }
+    });
+    const V = (this.V = new Float32Array(h + 1)); for (let y = 0; y <= h; y++) V[y] = step(y0, y0 + soft, y / h) * (1 - step(y1 - soft, y1, y / h));
+    const Q = (this.lean = new Float32Array(h + 1)); for (let y = 0; y <= h; y++) Q[y] = (y - h * 0.47) * 0.12 + (noise(y / 120, 3, 2 + seed) - 0.5) * 26;
+    this.S = new Float32Array(w * 2 + 2); this.C = new Float32Array(w * 2 + 2); this.out = new Uint8Array(w * h); this.e = new Float32Array(w); this.low = new Float32Array(w);
     return this;
   }
 
-  // Prepares the plates for a width of w dots.
-  fit(w) {
-    const { d } = this, h = Math.round(w * this.ratio), f = w / d.size[0];
-    if (this.w === w) return this;
-    this.w = w; this.h = h; this.f = f;
-    this.O = tones(this.a, w, h, 0, 0, d.size[0], d.size[1], 0.75);
-    // The closed state is only a patch of the picture.
-    const [l, t, r, b] = d.lid, x0 = Math.round(l * f), y0 = Math.round(t * f), pw = Math.round((r - l) * f), ph = Math.round((b - t) * f), patch = tones(this.b, pw, ph, 0, 0, this.b.width, this.b.height, 0.75);
-    const C = (this.C = this.O.slice());
-    for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) {
-      const m = Math.min(1, Math.min(x, y, pw - 1 - x, ph - 1 - y) / 5), i = (y0 + y) * w + x0 + x; // feathered: the two prints meet without a seam
-      C[i] = this.O[i] + (patch[y * pw + x] - this.O[i]) * m;
-    }
-    this.px = d.pupil[0] * f; this.py = d.pupil[1] * f; this.R = d.iris * f; this.r0 = d.hole * f;
-    this.x0 = Math.ceil(d.x[0] * f); this.x1 = Math.floor(d.x[1] * f);
-    const n = d.up.length - 1, at = (c, x) => { const u = clamp(((x / f - d.x[0]) / (d.x[1] - d.x[0])) * n, 0, n - 1e-4), i = u | 0; return (c[i] + (c[i + 1] - c[i]) * (u - i)) * f; };
-    const line = (c) => { const o = new Float32Array(w); for (let x = 0; x < w; x++) o[x] = at(c, x); return o; };
-    this.up = line(d.up); this.low = line(d.low); this.fold = line(d.fold); this.shut = line(d.shut);
-    // The white behind the iris, for when it looks elsewhere: each row goes from what is on its left to what is on its right.
-    const W = (this.W = this.O.slice()), Q = this.R + 5;
-    for (let y = Math.ceil(this.py - Q); y <= this.py + Q; y++) {
-      const yy = clamp(y, this.py - Q * 0.5, this.py + Q * 0.6), d = Math.sqrt(Q * Q - (yy - this.py) ** 2), x0 = Math.round(this.px - d), x1 = Math.round(this.px + d), r = Math.round(yy) * w;
-      let a = 0, b = 0; for (let n = 1; n < 6; n++) { a += this.O[r + x0 - n] / 5; b += this.O[r + x1 + n] / 5; }
-      for (let x = x0; x <= x1; x++) { if (Math.hypot(x - this.px, y - this.py) > Q) continue; const u = smooth(0, 1, (x - x0) / (x1 - x0)); W[y * w + x] = clamp((a + (b - a) * u) * (0.94 + 0.2 * (noise(x / 2.2, y / 7, 4) - 0.5)), 0, 255); }
-    }
-    // Lashes: what is darker than its surroundings under the closed line.
-    const J = (this.J = Math.round((LASH * w) / 293)), M = (this.M = new Uint8Array(w * J));
-    for (let x = this.x0 + 4; x < this.x1 - 4; x++) for (let j = 0; j < J; j++) {
-      const y = Math.round(this.shut[x] + j); let s = 0, c = 0;
-      for (let v = -3; v <= 3; v += 2) for (let u = -5; u <= 5; u += 2) { s += C[(y + v) * w + x + u]; c++; }
-      const mean = s / c + 10; M[j * w + x] = clamp(((mean - C[y * w + x] - 6) / mean) * 1.9, 0, 1) * 255 * (1 - smooth(J * 0.72, J, j));
-    }
-    this.e = new Float32Array(w); this.top = Math.floor(Math.min(...this.fold.subarray(this.x0, this.x1))); this.bottom = Math.min(h - 1, Math.ceil(Math.max(...this.low) + J * 0.9));
-    this.out = new Uint8Array(this.O); return this;
-  }
+  // Where the hole is now, in dots.
+  get cx() { return this.px + clamp(this.gx, -1.3, 1.3) * this.r * 0.95; }
+  get cy() { return this.py + clamp(this.gy, -1.3, 1.3) * this.r * 0.85; }
 
   // Tones of the whole picture for the present state, in this.out (w x h).
   compose(time = 0) {
-    const { w, O, C, W, M, J, out, up, low, fold, shut, e, px, py, R, r0 } = this, t = clamp(this.open, -0.6, 1.25), to = clamp(t, 0, 1);
-    const f = w / 293, gx = Math.round(clamp(this.gx, -1, 1) * 15 * f), gy = Math.round(clamp(this.gy, -1, 1) * 9 * f);
-    const rest = REST - Math.min(0, t) * 0.9, shake = this.shiver * (noise(time * 13, 1.5) - 0.5) * 3 * f;
-    const fade = smooth(0.18, 0.85, to), lash = 1 - smooth(0.25, 0.8, to), squash = 1 / (1 - 0.62 * to), ball = smooth(0.0, 0.16, to);
-    const cx = px + gx, cy = py + gy, hole = Math.min(r0 * this.pupil, R * 0.94), stretch = (R - r0) / (R - hole);
-    // The ball under the lid: a bump lit from the upper left.
-    const bx = px + clamp(this.gx, -1, 1) * 44 * f, by = shut[Math.round(px)] - 22 * f + clamp(this.gy, -1, 1) * 11 * f, bs = 21 * f, bump = (1 - smooth(0.1, 0.6, to)) * 118;
-    for (let x = this.x0; x <= this.x1; x++) {
-      const yS = shut[x] + Math.max(0, low[x] - shut[x]) * Math.min(1, rest), v = Math.min(yS, yS + (up[x] - yS) * t) + (gy > 0 ? gy * 0.45 * to : gy * 0.2 * to) * smooth(0, 30 * f, Math.min(x - this.x0, this.x1 - x)) + shake * smooth(0, 60 * f, Math.min(x - this.x0, this.x1 - x));
-      e[x] = Math.max(fold[x] + 2, v);
-    }
-    for (let y = this.top; y <= this.bottom; y++) {
-      const row = y * w;
-      for (let x = this.x0; x <= this.x1; x++) {
-        const yF = fold[x], yE = e[x], i = row + x; let v;
-        if (y < yF) { out[i] = O[i]; continue; }
-        if (y < yE) { // the skin of the upper lid
-          const u = (y - yF) / (yE - yF), a = yF + u * (shut[x] - yF), b = yF + u * (up[x] - yF);
-          v = fade >= 1 ? pick(O, w, x, b) : fade <= 0 ? pick(C, w, x, a) : pick(C, w, x, a) * (1 - fade) + pick(O, w, x, b) * fade;
-          v *= 1 - 0.12 * (1 - fade);
-          if (bump > 1) { const dx = (x - bx) / bs, dy = (y - by) / bs, d = dx * dx + dy * dy; if (d < 7) { const g = -(dx * 0.62 + dy * 0.78) * Math.exp(-d * 0.5); v += g * bump * (g > 0 ? 0.75 : 0.62); } }
-        } else {
-          const yL = low[x];
-          if (y < yL) {
-            let b = 0;
-            if (ball > 0) {
-              const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy);
-              if (r < hole) b = 0;
-              else {
-                let k = row + x;
-                if (r < R) {
-                  const q = (r0 + (r - hole) * stretch) / r, sx = clamp(Math.round(px + dx * q), this.x0 + 14, this.x1 - 16);
-                  k = clamp(Math.round(py + dy * q), Math.ceil(up[sx]) + 3, Math.floor(low[sx]) - 2) * w + sx; b = O[k];
-                } else b = W[k];
-              }
-              if (r >= R && r < R + 3) b *= 0.55 + 0.15 * (r - R); // the iris keeps its dark ring
-              b *= 0.3 + 0.7 * Math.min(1, (y - yE) / (9 * f)); // the shadow of the lid
-            }
-            // Closed, what shows under the lid is only its wet edge.
-            const c = ball < 1 ? 26 + 120 * ((y - yE) / Math.max(1, yL - yE)) ** 1.5 : 0;
-            v = b * ball + c * (1 - ball);
-          } else v = O[i];
-          if (lash > 0) { const j = ((y - yE) * squash) | 0; if (j < J) v *= 1 - (M[j * w + x] / 255) * lash; }
+    const { w, h, n, Y, order, bend, ink, V, lean, out, r: R0, pitch, fold, base, gain, S, C } = this, o = Math.max(0, this.open), cx = this.cx, cy = this.cy, free = this.rho >= 0;
+    // The cloth stretches over what leans on it (a); as soon as it gives way there is only the hole, and the threads hug it.
+    const give = step(0, 0.1, o), A = free ? 0 : R0 * 1.07 * Math.max(this.press, step(0, 0.05, o)) * (1 - give), want = free ? this.rho : R0 * this.pupil * o ** 0.8, a2 = A * A, know = 1 - (1 - FLOW + 0.22 * (1 - step(3, 9, want / pitch))) * give, R2 = want * want * know * know + a2 * (0.56 + 0.44 * give);
+    const rho = (this.hole = Math.sqrt(Math.max(0, want * want + a2 * (0.56 + 0.44 * give) - a2))), rho2 = rho * rho, in2 = rho2 * know * know, pit = step(0, R0 * 0.5, rho), lump = (A / (R0 * 1.07)) * (1 - pit), wide = 1 / Math.max(1, Math.min(rho, R0 * 3) * 1.15), ls = 1 / Math.max(1, R0 * 0.84), ls2 = ls * ls;
+    const far = time * 1.3 + this.slide, count = this.drawn * (n + 7), shake = this.shiver * (noise(time * 15, 1.5) - 0.5) * 2.4, most = pitch * 1.35, ride = fold * pitch * 1.9; // threads ride over the folds
+    out.fill(0); for (let x = 0; x <= w; x++) { S[x] = Math.sin(x * 0.021 - time * 0.7); C[x] = Math.cos(x * 0.021 - time * 0.7); S[w + 1 + x] = Math.sin(x * 0.047 + time * 0.43); C[w + 1 + x] = Math.cos(x * 0.047 + time * 0.43); }
+    for (let i = 0; i < n; i++) {
+      const wy = Y[i], come = (count - order[i]) / 7; if (come <= 0 || wy < 0 || wy >= h || V[wy | 0] <= 0) continue;   // what is in the dark is only pushed further into it
+      const c0 = wy - cy, s = c0 < 0 ? -1 : 1, slip = rho > 0 ? step(0.2, 0.5, Math.abs(c0) / pitch) : 1, row = i * w, from = come >= 1 || order[i] & 1 ? 0 : Math.floor(w * (1 - come)), to = come >= 1 || !(order[i] & 1) ? w : Math.ceil(w * come);   // seven at a time on the loom, each from the other side
+      const sa = Math.sin(wy * 0.013) * 0.8, ca = Math.cos(wy * 0.013) * 0.8, sb = Math.sin(wy * 0.021) * 0.5, cb = Math.cos(wy * 0.021) * 0.5, c02 = c0 * c0, dip = (lean[wy | 0] + far) | 0; let y = Math.abs(c0) + 1, P0 = 0, t0 = 0, l0 = 0;
+      for (let x = 0; x < w + 1; x += 2) {                                       // one column in two is solved, the other lies between
+        const X = x - cx, x2 = X * X, u = x < w ? x : w - 1;
+        let c = (c0 + S[u] * ca + C[u] * sa + S[w + 1 + u] * cb - C[w + 1 + u] * sb + bend[row + u] - ride * (FOLD[(u + dip + 14) & 4095] - 0.4) + (shake ? shake / (1 + (x2 + c02) / (R0 * R0 * 2)) : 0)) * s; if (c < 0.15) c = 0.15;
+        let f1 = 1;
+        if (R2 > 0) {                                                             // which height has this value of the stream? three steps of Newton, from the dot before
+          const lo = x2 < in2 ? Math.sqrt(in2 - x2) + 0.02 : 0, up = (c + Math.sqrt(c * c + 4 * R2)) / 2; if (y < lo) y = lo; if (y > up) y = up;
+          for (let k = 0; k < 3; k++) { const d = x2 + y * y + a2, q = R2 / d; f1 = 1 - (q * (x2 + a2 - y * y)) / d; if (f1 < 0.12) f1 = 0.12; y -= (y - q * y - c) / f1; if (y < lo) y = lo; else if (y > up) y = up; }
+        } else y = c;
+        if (slip < 1) f1 = 1 + (f1 - 1) * slip;                                   // the one on the axis is not pushed at all
+        const at = slip < 1 ? c + (y - c) * slip : y; if (x2 + at * at < rho2) { P0 = cy + s * at; t0 = l0 = 0; continue; }   // it runs into the hole and ends there
+        const P = cy + s * at; let l = 0, th = 0;
+        if (P >= 0 && P < h && x + 2 > from && x < to) {
+          const v = V[P | 0]; if (v > 0) {
+            l = base + fold * FOLD[(x + lean[P | 0] + far) & 4095]; const D = P - cy, r2 = x2 + D * D;
+            if (lump > 0.01) { const z = r2 * ls2, q = lump / (1 + z * (0.5 + z * 0.22)); l += (0.12 - l * 0.25 - (X * 0.55 + D * 0.83) * ls * 0.42) * q; }   // a back against the cloth, lit from the upper left
+            if (pit > 0) { const r = Math.sqrt(r2), d = r > rho ? (r - rho) * wide : 0, q = pit / (1 + d + d * d * 0.7), g = (X * 0.42 + D * 0.9) / (r + 0.01); l += (0.2 + 0.33 * g + 0.1 * g * g - l * 0.45) * q; }   // the cloth sinks into the hole
+            l *= ink[row + u] * v * gain; if (l < 0.006) l = 0; else if (l > 0.72) l = 0.72; th = Math.min(most, pitch / f1) * l;
+          }
         }
-        out[i] = v < 0 ? 0 : v > 255 ? 255 : v;
+        if (x > 0 && (l0 > 0 || l > 0)) { if (x - 1 >= from && x - 1 < to) dot(out, w, h, x - 1, (P0 + P) / 2, (t0 + th) / 2, (l0 + l) / 2); } if (l > 0 && x < w && x >= from && x < to) dot(out, w, h, x, P, th, l);
+        P0 = P; t0 = th; l0 = l;
       }
     }
+    const { e, low } = this; for (let x = 0; x < w; x++) { const X = x - cx, b = rho2 - X * X; if (b > 0) { const q = Math.sqrt(b); e[x] = cy - q; low[x] = cy + q; } else e[x] = low[x] = cy; }
     return out;
   }
 
-  // Falling in: the picture grows around the pupil, the dots do not. Fills px (W x H), pupil at (cx, cy), `zoom` times the present size.
-  fall(px, W, H, cx, cy, zoom) {
-    const { full, d } = this, s = this.f * zoom, inv = 1 / s, O = full.O, w = full.w, h = full.h, p0 = d.pupil[0], q0 = d.pupil[1], R = d.iris, r0 = d.hole, hole = Math.min(r0 * this.pupil, R * 0.97), stretch = (R - r0) / (R - hole);
-    for (let y = 0, i = 0; y < H; y++) {
-      const v0 = (y - cy) * inv;
-      for (let x = 0; x < W; x++, i++) {
-        const u0 = (x - cx) * inv, r = Math.sqrt(u0 * u0 + v0 * v0);
-        if (r < hole) { px[i] = 0; continue; }
-        const q = r < R ? (r0 + (r - hole) * stretch) / r : 1, u = p0 + u0 * q, v = q0 + v0 * q;
-        if (u < 1 || v < 1 || u >= w - 2 || v >= h - 2) { px[i] = 0; continue; }
-        const a = u | 0, b = v | 0, fu = u - a, fv = v - b, k = b * w + a;
-        const t = (O[k] * (1 - fu) + O[k + 1] * fu) * (1 - fv) + (O[k + w] * (1 - fu) + O[k + w + 1] * fu) * fv;
-        px[i] = COLD[level(x, y, t | 0)];
-      }
-    }
+  // Prints it on a paper of the same size (base: its bare dots). hole: what is seen through it, black by default, 0 for whatever is behind.
+  print(px, base, time = 0, hole = 0xff000000) {
+    const { w, h } = this, T = this.compose(time), cx = this.cx, cy = this.cy, r = this.hole;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { const v = T[i]; px[i] = v ? COLD[level(x, y, v)] || base[i] : base[i]; }
+    if (r > 0.6) for (let y = Math.max(0, Math.ceil(cy - r - 0.5)), e = Math.min(h - 1, cy + r - 0.5); y <= e; y++) { const d = y + 0.5 - cy, k = Math.sqrt(Math.max(0, r * r - d * d)), a = Math.max(0, Math.round(cx - k)), b = Math.min(w, Math.round(cx + k)); if (b > a) px.fill(hole, y * w + a, y * w + b); }
   }
+  // How large the hole must be for nothing else to be left.
+  get all() { const { w, h, cx, cy } = this; return Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) + 3; }
 }
 
-function pick(T, w, x, y) { const j = y | 0, f = y - j, i = j * w + x; return T[i] * (1 - f) + T[i + w] * f; }
+// One dot of a thread: th thick, at height P. Thin lines take less ink.
+function dot(out, w, h, x, P, th, l) {
+  const H = th * 0.5 + 0.5, tone = (110 + 300 * l) * Math.min(1, th * 1.15), a = Math.ceil(P - H - 0.5), b = Math.floor(P + H - 0.5), e = b < h ? b : h - 1;
+  for (let j = a < 0 ? 0 : a; j <= e; j++) { const m = H - Math.abs(j + 0.5 - P), q = m >= 1 ? tone : m * tone, k = j * w + x; if (q > out[k]) out[k] = q > 255 ? 255 : q; }
+}

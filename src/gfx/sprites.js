@@ -28,12 +28,14 @@ attribute vec4 iRect;     // u0 v0 u1 v1
 attribute vec4 iBox;      // metres in the picture plane: left, right, above the foot, below it
 attribute vec4 iMisc;     // sway, light radius of the foot, real height, alpha
 attribute vec3 iKind;     // 0 standing, 1 flat on the ground, 2 hung on a wall; tone; yaw of the wall
+attribute vec4 iCutA, iCutB; attribute float aBand;     // for each of the eight bands of the card: from where to where it is painted
 varying vec3 vPos; varying vec2 vUv1; varying vec4 vMisc; varying vec4 vInfo; varying vec2 vWall;
 uniform float uTime; uniform vec4 uGust;
 ${EYE_SINK_GLSL}
 void main() {
   float s = abs(iPos.z), side = sign(iPos.z);
-  float px = mix(-iBox.x, iBox.y, position.x) * s;
+  float cut = aBand < 3.5 ? iCutA[int(aBand + 0.5)] : iCutB[int(aBand - 3.5)];
+  float across = mix(floor(cut / 256.0), mod(cut, 256.0), position.x) / 255.0, px = mix(-iBox.x, iBox.y, across) * s;
   float sink = iMisc.z < 1.1 ? 1.0 - eyeSink(iPos.xy) : 1.0;                  // small things go down when the ground opens
   float top = position.y * iBox.z * sink, low = (1.0 - position.y) * iBox.w * sink;
   vec3 w = vec3(iPos.x + px * side, iPos.w, iPos.y);
@@ -58,7 +60,7 @@ void main() {
     w.z += low * s / SINP;
     w.y += 0.012;
   }
-  vPos = w; vUv1 = vec2(mix(iRect.x, iRect.z, position.x), v);
+  vPos = w; vUv1 = vec2(mix(iRect.x, iRect.z, across), v);
   vMisc = iMisc; vInfo = vec4(side, iKind.x, iKind.y, seed);
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
 }`;
@@ -103,16 +105,44 @@ ${blood ? '  if (up < 0.16) { vec3 nn = n, st = alb; bloodOn(vPos.xz, st, nn, ro
   gl_FragColor = vec4(finish(lit3 * mix(0.45, 1.0, inside), vPos, gl_FragCoord.xy), 1.0);
 }`;
 
-const CARD = new Float32Array([0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0]);
-const CARD_INDEX = [0, 1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 7];
+// The empty paper around a branch costs as much as the branch: a card is cut into eight bands, six above the foot, two under it,
+// each as wide as what is painted there. Position: side, height in its part, above or below the foot.
+const UP = 6, LOW = 2, CARD = [], BAND = [], CARD_INDEX = [];
+for (let b = 0; b < UP + LOW; b++) {
+  const n = b < UP ? UP : LOW, k = b < UP ? b : b - UP, o = b * 4;
+  for (const [x, y] of [[0, k / n], [1, k / n], [0, (k + 1) / n], [1, (k + 1) / n]]) { CARD.push(x, y, b < UP ? 1 : 0); BAND.push(b); }
+  CARD_INDEX.push(o, o + 1, o + 2, o + 2, o + 1, o + 3);
+}
+const FULL = new Float32Array(UP + LOW).fill(255);
+
+// Reads the paper once, before it is let go: rects[id].cut for a thing that stands, .hung for a thing on a wall.
+export async function trim(img, rects) {
+  const W = img.width, H = img.height, S = 256, c = document.createElement('canvas'), list = Object.values(rects); c.width = W; c.height = S;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  for (const r of list) { r.x0 = Math.floor(r.u0 * W); r.y0 = Math.floor(r.v0 * H); const foot = (r.up / (r.up + r.down)) * r.h; r.foot = foot; r.lim = [new Int32Array(UP + LOW), new Int32Array(UP + LOW)].map((a) => new Int32Array(a.length * 2).map((_, i) => (i & 1 ? -1 : 1e6))); }
+  // which band the row y of the picture belongs to, for a thing that stands and for a thing that hangs
+  const standing = (r, y) => (y < r.foot ? Math.min(UP - 1, Math.floor((1 - y / r.foot) * UP)) : UP + Math.min(LOW - 1, Math.floor((1 - (y - r.foot) / Math.max(r.h - r.foot, 1)) * LOW))), hung = (r, y) => Math.min(UP - 1, Math.floor((1 - y / r.h) * UP));
+  for (let top = 0; top < H; top += S) {
+    g.clearRect(0, 0, W, S); g.drawImage(img, 0, -top);
+    const d = g.getImageData(0, 0, W, S).data;
+    for (const r of list) for (let y = Math.max(top, r.y0), end = Math.min(top + S, r.y0 + r.h, H); y < end; y++) {
+      const o = ((y - top) * W + r.x0) * 4 + 3; let a = 0, b = r.w - 1;
+      while (a < r.w && d[o + a * 4] < 24) a++; if (a === r.w) continue; while (d[o + b * 4] < 24) b--;
+      for (const q of [y - r.y0 - 1, y - r.y0 + 1]) { const v = Math.min(Math.max(q, 0), r.h - 0.01); [standing(r, v), hung(r, v)].forEach((k, i) => { const l = r.lim[i]; if (a < l[k * 2]) l[k * 2] = a; if (b > l[k * 2 + 1]) l[k * 2 + 1] = b; }); }
+    }
+    await new Promise((ok) => setTimeout(ok));
+  }
+  c.width = c.height = 0;
+  for (const r of list) { [r.cut, r.hung] = r.lim.map((l) => Float32Array.from({ length: UP + LOW }, (_, k) => (l[k * 2 + 1] < 0 ? 0 : Math.max(0, Math.floor(((l[k * 2] - 3) / r.w) * 255)) * 256 + Math.min(255, Math.ceil(((l[k * 2 + 1] + 4) / r.w) * 255))))); delete r.lim; }
+}
 
 class Batch {
   constructor(material, count) {
     const g = this.geometry = new InstancedBufferGeometry();
-    g.setAttribute('position', new BufferAttribute(CARD, 3));
+    g.setAttribute('position', new BufferAttribute(new Float32Array(CARD), 3)); g.setAttribute('aBand', new BufferAttribute(new Float32Array(BAND), 1));
     g.setIndex(CARD_INDEX);
     this.a = {};
-    for (const [name, size] of [['iPos', 4], ['iRect', 4], ['iBox', 4], ['iMisc', 4], ['iKind', 3]]) {
+    for (const [name, size] of [['iPos', 4], ['iRect', 4], ['iBox', 4], ['iMisc', 4], ['iKind', 3], ['iCutA', 4], ['iCutB', 4]]) {
       this.a[name] = new InstancedBufferAttribute(new Float32Array(count * size), size);
       g.setAttribute(name, this.a[name]);
     }
@@ -129,6 +159,7 @@ class Batch {
     a.iBox.setXYZW(i, r.left, r.right, r.up * k, r.down * k);
     a.iMisc.setXYZW(i, r.sway, r.cast * s, r.h3 * s, alpha);
     a.iKind.setXYZ(i, wall !== undefined ? 2 : r.flat ? 1 : 0, tone, wall || 0);
+    const c = (wall !== undefined ? r.hung : r.cut) || FULL; a.iCutA.setXYZW(i, c[0], c[1], c[2], c[3]); a.iCutB.setXYZW(i, c[4], c[5], c[6], c[7]);
   }
   count(n) { this.geometry.instanceCount = n; this.mesh.visible = n > 0; for (const k in this.a) this.a[k].needsUpdate = true; }
 }

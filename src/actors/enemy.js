@@ -11,6 +11,11 @@ const PUSH_DECAY = 9;                      // 1/s: a shove of v m/s moves a body
 const TOP = 18;                            // m/s: nothing here goes faster
 // Weight of a hit (light 1, heavy 2.2, true 2.5, both 3.7) needed to break a blow, by poise: before the flare, after it.
 const BENDS = [2, 2.4, 2.4, 3.6], HOLDS = [2, 3.6, 3.6, 9];
+// What steel cannot stop, and what throws him back all the same.
+const WILD = new Set(['charge', 'slam']), CRUSH = new Set(['sweep', 'judgment']);
+// Seconds between the start of the dangerous part and the moment it usually reaches him, as a share of `hit` (measured).
+const LANDS = { lunge: 0.55, ram: 0.5, sweep: 0.67, thrust: 0.3, slash2: 0.3, claw2: 0.38 }, LAND = 0.43;
+export const CUE = 0.38;                   // seconds before contact: the cold glint that says "now". Two touches of a thumb take a tenth, the eye takes two
 let serial = 0, swings = 0;
 
 export class Enemy {
@@ -40,7 +45,7 @@ export class Enemy {
     this.d = 99; this.dx = 0; this.dz = 1; this.yawTo = 0; this.off = 0; this.closing = 0; this.blind = false; this.burst = 1; this.los = true; this.losT = this.rng.next() * 0.1;
     this.aware = false; this.noticedAt = -99; this.suspicion = 0; this.lostFor = 0;
     this.blocked = 0; this.hitSide = 0; this._way = { x: 0, z: 0 };
-    this.token = 0; this.hitAt = -9; this.struckAt = -9; this.spread = 0; this.masked = false;
+    this.token = 0; this.opened = 0; this.due = 0; this.twist = 0; this.hitAt = -9; this.struckAt = -9; this.spread = 0; this.masked = false;
     this.eyes = 0; this.eyesTo = 0; this.flareT = 0; this.voiceT = this.rng.range(0.5, 5);
     this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     this.body = ctx.makeBody(def.char, this.weapon, this.type === 'precedent' ? { tint: 'pale' } : undefined);
@@ -154,8 +159,10 @@ export class Enemy {
     if (this.frozen) { this.stop(); this.wyaw = null; this.lookAt = -1; return; }
     if (this.nailed > 0) this.nailed -= dt;
     if (this.hold > 0) {                                   // staggered or on the ground
+      if (this.opened > 0) this.opened -= dt;
+      if (this.twist) { const v = clamp(this.twist, -15 * dt, 15 * dt); this.yaw += v; this.twist = Math.abs(this.twist) < 0.02 ? 0 : this.twist - v; }
       this.hold -= dt; if (this.body.tumble && this.hold < 0.05) this.hold = 0.05; this.stop(); this.wyaw = null;
-      if (this.hold <= 0) { this.setPhase('free'); this.goOn(); }
+      if (this.hold <= 0) { this.opened = this.twist = 0; this.setPhase('free'); this.goOn(); }
       return;
     }
     if (this.fright > 0) {
@@ -207,11 +214,13 @@ export class Enemy {
     b.tell = Math.min(base.tell || 0.24, wind * 0.62); b.feint = o?.feint ? wind * this.rng.range(0.5, 0.62) : 0;
     b.locked = false; b.landed = false; b.touched = 0; b.leap = !!base.leap; b.step = o?.step ?? base.step; b.dist = 0; b.gone = 0; b.lead = o?.lead ?? 0.35; b.spin = o?.spin ?? 1; b.swung = false; b.released = false;
     b.yaw = this.yaw; b.late = 0; b.after = 0; b.creep = o?.creep ?? 0; b.weaponDef = this.weaponDef(); b.serial = ++swings; b.moved = 0;
+    m.wild = WILD.has(name); m.crush = CRUSH.has(name);
+    b.lands = b.hit * (LANDS[name] ?? LAND); b.cued = false; this.due = wind + b.lands;
     this.blow = b;
     this.setPhase('wind', m);
     const id = b.serial;
     this.body.anim.play(m.clip, { wind, hit: b.hit, end: b.end, mirror, freeLegs: true, onPhase: (p) => this.onAnim(id, p) });
-    this.director.voice(this, 'load');
+    if (m.wild) this.director.tell(this, b); else if (!o?.quiet) this.director.voice(this, 'attack');      // what cannot be stopped is announced from its very first instant, and in red
     return true;
   }
   weaponDef() { return this.armed ? ARMS[this.weapon] || ARMS.epee_rouillee : null; }
@@ -219,7 +228,8 @@ export class Enemy {
   // The body keeps the time of the dangerous part (a blade held by what it cuts lasts longer): onPhase says 'hit', 'recover', 'end'.
   advance(dt) {
     const b = this.blow; if (!b) return;
-    b.t += dt;
+    b.t += dt; if (this.due > 0) this.due -= dt;
+    if (!b.cued && !b.move.wild && this.due <= CUE && !b.feint && b.stage !== 'recover') { b.cued = true; this.ctx.bus.emit('cue', { who: this, hand: b.move.hands === 'L' ? 'L' : 'R' }); }
     if (b.stage === 'wind') {
       if (!b.locked) {
         if (b.creep && this.d > this.radius + 0.9) { this.wx = Math.sin(this.yaw) * b.creep; this.wz = Math.cos(this.yaw) * b.creep; } else this.stop();
@@ -267,8 +277,7 @@ export class Enemy {
     b.yaw = this.yaw + clamp(want, -room, room);
     b.dist = b.leap && !b.move.through ? clamp(d - 0.35, b.step * 0.35, b.step) : b.step;
     this.wyaw = b.yaw; this.wturn = b.spin;
-    this.flareT = b.tell + b.hit;
-    this.director.tell(this, b);
+    this.flareT = b.tell + b.hit; if (b.move.wild) this.director.tell(this, b);
   }
   cancel() {
     const b = this.blow;
@@ -296,6 +305,7 @@ export class Enemy {
       if (t.team === 'hero' && this.brain.weigh) b.move.bite = b.bite * this.brain.weigh(b, c);
       const r = this.kit.applyHit(this, t, c, b.move, b.weaponDef, (t.team === 'hero' && t.mods) || NOMODS);
       if (!r || r.kind === 'dodge') continue;
+      if (r.kind === 'parry') return;
       if (r.kind === 'clash' || r.kind === 'none') continue;
       if (t.team === 'hero') b.landed = true; else b.touched++;
       if (this.blow !== b) return;
@@ -388,7 +398,7 @@ export class Enemy {
     this.woken(by);
     if (r.kind === 'clash' || (r.dmg <= 0 && !r.stun)) return;
     const b = this.blow, gone = Number.isInteger(r.sever) && r.sever >= 0;
-    const weight = (r.crit ? 2.5 : 1) + (r.heavy ? 1.2 : 0);
+    const weight = (r.crit ? 2.5 : 1) + (r.heavy ? 1.2 : r.power > 1.35 && !r.crit ? 1 : 0);      // the last one is an axe: even its plain blows weigh
     // They do not feel. An ordinary cut never stops a blow that has begun: only a true or a heavy one does, or taking the arm that strikes.
     // Once the eyes have flared, the older ones do not even stop for that.
     const committed = b && b.stage !== 'recover' && !(gone && this.disarms(b)) && weight < (b.locked ? HOLDS : BENDS)[this.poise];
@@ -421,6 +431,15 @@ export class Enemy {
     this.hold = Math.max(this.hold, t);
     this.setPhase('stagger');
     this.body.anim.play('hurt', { dur: t + 0.06, blend: 0.06 });
+  }
+  // Steel met its blow: the arm goes behind, the chest is open. The heavy ones only lose their balance. spin: the clash turned it round, its back is there.
+  thrown(by, move, spin) {
+    const t = this.mass > 4 ? 0.62 : this.mass > 1.5 ? 0.72 : 0.92;
+    this.act = null; this.cancel(); this.fright = 0; this.steady = 0; this.poiseLeft = Math.min(this.poiseLeft, 1);
+    this.hold = this.opened = t; this.setPhase('stagger');
+    this.shove(this.x - by.x, this.z - by.z, 3.2);
+    const off = wrapPi(yawOf(by.x - this.x, by.z - this.z) - this.yaw); if (spin && this.mass < 4) this.twist = (off > 0 ? -1 : 1) * 2.5 + off;
+    this.body.anim.play(this.body.anim.clips?.has?.('parried') ? 'parried' : 'hurt', { dur: t, blend: 0.045 });
   }
   // From outside (relics, bell, another corpse).
   // kind: 'stagger' (the body gives way), 'freeze' (it stops and stares), 'nail' (the feet do not come any more, the arms do).

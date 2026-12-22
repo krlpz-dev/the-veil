@@ -18,7 +18,7 @@ export function clipped(d, path, o = {}) {
   const t = o.t ?? 0.42, out = []; let run = [];
   const flush = () => {
     let l = 0; for (let i = 1; i < run.length; i++) l += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
-    if (l > (o.min ?? 0.9)) { let h = o.h ?? 0.9; if (h > 1.15 && !o.tall && veil(d, run, h) > 2) h = Math.min(h, d.r.range(0.85, 1.1)); out.push(d.wall(run, { ...o, h, t })); } run = [];
+    if (l > (o.min ?? 0.9)) { let h = o.h ?? 0.9; if (h > 1.15 && (!o.tall || d.bare) && veil(d, run, h) > (d.bare ? 0 : 2)) h = Math.min(h, d.r.range(0.85, 1.1)); out.push(d.wall(run, { ...o, h, t })); } run = [];
   };
   const ok = (x, z) => d.clear(x, z, t / 2 + 0.09 + (o.air ?? 0)) && (o.edge || d.depth(x, z) > t * 0.35) && !d.bumps(x, z, 0.12, 0.7); let last = path[0];
   for (const p of path) { // where a path leaps (the outside of a sharp bend), what lies between is looked at as well

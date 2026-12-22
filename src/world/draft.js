@@ -6,6 +6,7 @@ import { Field, makeNoise, spline, simplify, nearestOnPath, inPoly, resample } f
 
 export const LANE = 1.2;       // nothing solid closer than this to the axis of a way
 const COT = 1.1106;            // 1 / tan(42 degrees): a thing of height h hides h * COT metres of ground behind it
+export const FRAME = 3.5;      // the subject of a scene ends at most this far from the way: a phone shows 4.2 m on each side of the hero
 const r2 = (v) => Math.round(v * 1000) / 1000;
 
 export class Draft {
@@ -16,6 +17,7 @@ export class Draft {
     this.abyss = false; this.lanes = []; this.clearings = []; this.keep = []; this.samples = [];
     this.props = []; this.decals = []; this.walls = []; this.arches = []; this.lights = []; this.solids = []; this.spawns = []; this.exits = []; this.marks = {};
     this.entry = { x: 0, z: this.b.maxZ - 5, yaw: Math.PI }; this.polys = []; this.trees = []; this.hard = []; this.limit = 148;
+    this.bare = node.kind === 'solitude' && (node.budget ?? 0) >= 8; // the largest of them walks here: no crown, no wall hides a step of it
   }
 
   // ---- ways. pts: [x, z, half width], from the entry to the exit.
@@ -80,7 +82,22 @@ export class Draft {
     return n * q.thin;
   }
   // Nothing planted later may stand in front of this.
-  guard(q, w = 5) { if (q) for (const k of [0, 1.1, 2.2]) this.samples.push([q.x, q.z - k, w]); }
+  guard(q, w = 6) { if (q) for (const k of [0, 1.1, 2.2]) for (const u of [0, -0.8, 0.8]) this.samples.push([q.x + u, q.z - k, u ? w * 0.6 : w]); }
+  // Would somebody who stands there be behind a crown of leaves or a high wall? 0 in plain sight .. 1 entirely hidden.
+  veiled(x, z, tall = 1.7) {
+    let most = 0;
+    for (const p of this.props) {
+      const q = shape(p.id), c = q.crown; if (p.z < z + 0.1 || p.y || (!c && q.h < 1.15)) continue; const s = p.s; let n = 0;
+      if (c) { const hw = c[0] * s, z1 = p.z - c[1] * s * COT, z0 = p.z - c[2] * s * COT, cx = p.x + (c[3] || 0) * s * (p.flip ? -1 : 1), zc = (z0 + z1) / 2, hz = (z1 - z0) / 2; for (const k of [0.15, 0.5, 0.85]) { const u = (x - cx) / hw, v = (z - tall * k * COT - zc) / hz; if (u * u + v * v < 1) n++; } n *= 0.45 + 0.55 * q.thin; }
+      if (Math.abs(p.x - x) < Math.min(0.45, q.w * 0.35) * s && (!c || q.base.startsWith('tree'))) for (const k of [0.15, 0.5, 0.85]) { const v = p.z - (z - tall * k * COT); if (v > 0 && v < q.h * s * COT) n = Math.max(n, k > 0.6 ? 3 : 2); } // the trunk or the stone itself
+      most = Math.max(most, n / 3);
+    }
+    for (const q of this.solids) {
+      if (q.wall === undefined || q.h < 1.15 || Math.abs(q.x2 - q.x1) < 0.05) continue; const k = (x - q.x1) / (q.x2 - q.x1), e = 0.6 / Math.abs(q.x2 - q.x1); if (k < -e || k > 1 + e) continue; // the stones go a little farther than what stops a body
+      const f = q.z1 + (q.z2 - q.z1) * k; if (f > z) most = Math.max(most, clamp((q.h - (f - z) / COT) / tall));
+    }
+    return most;
+  }
   // Marks every half metre that a body can walk to from the entry. Done once, when all the solids are down.
   flood(r = 0.4) {
     const { b, F } = this, C = 0.5, w = Math.ceil((b.maxX - b.minX) / C), h = Math.ceil((b.maxZ - b.minZ) / C), g = new Uint8Array(w * h);
@@ -122,7 +139,7 @@ export class Draft {
       if (seg) { for (const k of [-1, 0, 1]) if (!this.clear(x + seg[0] * k, z + seg[1] * k, seg[2])) return null; } else if (solid > 0 && !this.clear(x, z, solid)) return null;
       if (this.abyss && !o.any && this.polys.length && this.depth(x, z) < Math.min(0.25, solid * 0.6 + 0.08)) return null;
       if (this.bumps(x, z, S.foot * s, o.gap ?? 0.8, o.over)) return null;
-      if (S.crown && this.hides(x, z, id, s, flip) > (o.hide ?? 5)) return null;
+      if (S.crown && this.hides(x, z, id, s, flip) > (this.bare ? Math.min(1, o.hide ?? 5) : o.hide ?? 5)) return null; // bare: the largest of them must be seen wherever it stands
     }
     const p = { id, x: r2(x), z: r2(z), s: r2(s), flip, rot: o.rot ?? 0 };
     if (o.y) p.y = r2(o.y); if (o.wall !== undefined) p.wall = r2(o.wall);
@@ -149,7 +166,7 @@ export class Draft {
   // The subject of a picture: the first of these places where it can stand, as near the way as it may, so that one who passes beside it sees it whole.
   // wide: how far its company spreads on each side.
   first(id, spots, o = {}) {
-    const m = 4.05 - (o.wide ?? shape(id).w * (o.s ?? 1) * 0.5);
+    const m = FRAME - (o.wide ?? shape(id).w * (o.s ?? 1) * 0.5);
     for (const [x, z] of spots) { const a = this.beside(x, z, m); for (let k = a === x ? 4 : 0; k <= 4; k++) { const p = this.set(id, a + ((x - a) * k) / 4, z, o); if (p) return p; } }
     return null;
   }
@@ -193,7 +210,7 @@ export class Draft {
       floor: { polys: this.polys.map((p) => p.map((q) => [r2(q[0]), r2(q[1])])), abyss: this.abyss }, splat: this.splat.bake(),
       props: this.props, decals: this.decals, walls: this.walls, arches: this.arches, lights: this.lights, solids: this.solids,
       entry: this.entry, exits: this.exits, spawns: this.spawns, marks: this.marks,
-      lanes: this.lanes.map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), clearings: this.clearings, choke: this.choke || null,
+      lanes: this.lanes.map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), clearings: this.clearings, choke: this.choke || null, form: this.form || null, place: n.place ?? null,
     };
   }
 }

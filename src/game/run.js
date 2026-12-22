@@ -60,9 +60,9 @@ export class Run {
   }
   async prepareAsync(o) { await this.prepare(o); }
 
-  // The place of the plan at a step (testers can ask for a kind the plan did not choose).
+  // The first place of a chapter (testers can ask for a kind the plan did not choose). A chapter may hold several places: plan.js.
   nodeAt(step, kind) {
-    const list = this.plan.steps[clamp(step, 1, this.plan.steps.length) - 1], n = (kind && list.find((q) => q.kind === kind)) || list[0];
+    const all = this.plan.steps.flat(), c = clamp(step, 1, all[all.length - 1].step), list = all.filter((q) => q.step === c), n = (kind && list.find((q) => q.kind === kind)) || list[0];
     return kind && n.kind !== kind ? { ...n, kind, scene: null, budget: undefined, id: n.id + '*' } : n;
   }
 

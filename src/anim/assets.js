@@ -1,6 +1,7 @@
 import { J, JOINTS, SEG_JOINT, makeSkeleton } from './skeleton.js';
 import { qirot } from './flat.js';
 import { ClipSet } from './clips.js';
+import { handmade } from './made.js';
 
 // Closed right hand: the blade leaves the fist on the thumb side, tilted 25 degrees towards the fingers. Used until chars.json says better.
 const GRIP = { R: { pos: [-0.03, 0.09, 0], quat: [0.536, 0, 0, 0.844] }, L: { pos: [0.03, 0.09, 0], quat: [0.536, 0, 0, 0.844] } };
@@ -27,12 +28,13 @@ export async function loadChar(base, id) {
 
 export function makeAsset(id, localPos, localQuat, info, animJson, animBin, mesh = null) {
   const skel = makeSkeleton(localPos, localQuat), i = info || {}, capsules = (i.capsules || guess(skel)).map((c) => ({ ...c, joint: J[c.bone] }));
-  return {
+  const asset = {
     id, skel, names: JOINTS, clips: new ClipSet(skel, animJson, animBin, capsules), height: i.height || skel.bindPos[J.head_end * 3 + 1], flesh: i.flesh || 'red', eyes: i.eyes || null,
     capsules,
     grip: { R: i.grip?.R || GRIP.R, L: i.grip?.L || GRIP.L }, fists: fists(skel, mesh?.geometry || mesh?.skin, mesh?.order, i.height || 1.8),
     geometry: mesh?.geometry || null, maps: mesh?.maps || {}, order: mesh?.order || Int8Array.from(JOINTS, (_, k) => k), ibm: mesh?.ibm || skel.ibm, pieces: new Map(),
   };
+  handmade(asset); return asset;
 }
 
 // The same asset without pictures, for tests and bots in node. read(name) returns a Buffer.

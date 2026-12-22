@@ -1,3 +1,4 @@
+import { HINT_KEYS } from './meta.js';
 // window.T: what bots, testers and picture takers use to drive the game.
 // manual: the page does not move by itself, the clock of the interface is ours too.
 export function makeT(game, manual = false) {
@@ -10,7 +11,7 @@ export function makeT(game, manual = false) {
     input(o = {}) {
       const s = input.sim;
       if (o.move) s.stick(o.move[0], o.move[1]);
-      if (o.strike) s.tap(); if (o.dodge) s.flick(o.dodge[0], o.dodge[1]); if (o.load) s.load(); if (o.release) s.release();
+      if (o.line) s.line(...o.line); if (o.strike) s.line(T.way = -(T.way || 1), 0, 120, 90); if (o.dodge) s.flick(o.dodge[0], o.dodge[1]); if (o.load) s.load(); if (o.lower) s.lower(); if (o.parry) s.parry();
     },
     goto(step, kind) { return game.run.gotoAsync(step, kind); },
     start() { game.run.open(); },
@@ -27,7 +28,7 @@ export function makeT(game, manual = false) {
     give(id) { const { hero, relics } = ctx; if (relics.take(id)) return 'relic ' + id; hero.equip(id); return 'weapon ' + id; },
     god(v = true) { game.god = v; },
     // Not the first evening: no hint, no time that waits.
-    known() { ctx.meta = { ...ctx.meta, runs: Math.max(1, ctx.meta.runs), hints: { move: true, strike: true, dodge: true, heavy: true } }; game.run.first.end(); },
+    known() { ctx.meta = { ...ctx.meta, runs: Math.max(1, ctx.meta.runs), hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }; game.run.first.end(); },
     spawn(type, x = ctx.hero.x, z = ctx.hero.z - 4, weapon = null) { const e = ctx.director.add({ type, x, z, yaw: 0, group: 7, trigger: 'sight', weapon }); return e.type; },
     kill() { for (const e of ctx.enemies) if (e.alive) { e.hp = 0; } },
   };

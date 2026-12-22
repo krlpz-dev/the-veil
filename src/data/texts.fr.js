@@ -43,9 +43,11 @@ export const UI = {
 // First steps only.
 export const HINTS = {
   move: 'Avancez.',
-  strike: 'Touchez pour frapper.',
-  dodge: 'Glissez pour vous dérober.',
-  heavy: 'Maintenez. Relâchez.',
+  trace: 'Tracez le coup.',
+  back: 'Puis de l’autre côté.',
+  parry: 'Quand il frappe, deux touches à gauche.',
+  swipe: 'Balayez à gauche pour vous dérober.',
+  hold: 'Posez le doigt. Attendez. Tracez.',
 };
 
 // One line when a place opens, or none.
@@ -172,10 +174,20 @@ export const RELICS = {
     line: 'Quelque chose s’y dépose, puis remonte.',
     effect: 'Les morts vous rendent plus de lumière.',
   },
+  corde: {
+    name: 'Corde de chanvre',
+    line: 'Elle garde la forme du poignet qu’elle serrait.',
+    effect: 'Ce qui est lourd pèse moins.',
+  },
+  aiguille: {
+    name: 'Aiguille d’os',
+    line: 'Elle a recousu autre chose que du tissu.',
+    effect: 'Vos coups se suivent de plus près.',
+  },
   dent: {
     name: 'Dent de lait',
     line: 'Quelqu’un l’avait gardée.',
-    effect: 'Deux esquives se suivent.',
+    effect: 'Vous vous essoufflez moins vite.',
   },
   main: {
     name: 'Main sèche',

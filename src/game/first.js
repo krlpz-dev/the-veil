@@ -1,58 +1,67 @@
 import { FIRST } from '../data/texts.fr.js';
+import { HINT_KEYS } from './meta.js';
 
-// The very first steps, with a light hand. Each hint is given once in a lifetime and leaves as soon as the thumb has understood.
+// The very first steps, with a light hand. Each hint is given once in a lifetime and leaves as soon as the thumb has understood:
+// walk, draw, draw back, stop a blow, get away, let the weapon weigh.
+const CLOSE = 3.3, NOW = 0.15, SLOW = 0.045;      // metres; seconds before it touches when time begins to wait; what is left of time meanwhile
+
 export class First {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.off = []; this.now = null; }
 
   has(k) { return !!this.ctx.meta.hints[k]; }
   done(k) { if (!this.has(k)) this.run.g.remember(this.ctx.kit.meta.hintDone, k); if (this.now === k) { this.now = null; this.ctx.ui.hint(null); } }
-  show(k) { if (this.has(k) || this.now === k) return; this.now = k; this.ctx.ui.hint(k); }
+  show(k, s = 1e9) { if (this.has(k) || this.now === k) return; this.now = k; this.left = s; this.ctx.ui.hint(k); }
   hide() { if (this.now) { this.now = null; this.ctx.ui.hint(null); } }
 
   begin() {
     this.end();
-    if (this.has('move') && this.has('strike') && this.has('dodge') && this.has('heavy')) return;
+    if (HINT_KEYS.every((k) => this.has(k))) return;
     const { bus, hero } = this.ctx;
-    this.walked = 0; this.lx = hero.x; this.lz = hero.z; this.kills = 0; this.t = 0; this.wait = 0; this.slowed = 0; this.active = true;
+    this.walked = 0; this.lx = hero.x; this.lz = hero.z; this.kills = 0; this.wait = 0; this.waits = { parry: 0, swipe: 0 }; this.asked = new WeakSet(); this.said = {}; this.active = true;
     this.off = [
-      bus.on('phase', (e) => this.phase(e)),
-      bus.on('dodge', (e) => { if (e.hero === hero && !e.perfect) { if (this.slow) { this.slow = false; this.ctx.feel.slow(1, 0.01); } this.done('dodge'); } }),
-      bus.on('hit', (e) => { if (e.attacker === hero) { this.done('strike'); if (hero.act.heavy) this.done('heavy'); } }),
+      bus.on('phase', ({ who, phase }) => { if (who === hero && phase === 'wind' && !hero.loading) this.blow(hero.act); }),
+      bus.on('guard', () => { this.go('parry'); }),
+      bus.on('parry', () => { this.done('parry'); }),
+      bus.on('dodge', (e) => { if (e.hero === hero && !e.perfect) { this.go('swipe'); this.done('swipe'); } }),
+      bus.on('hurt', () => this.go()),
       bus.on('kill', (e) => { if (e.attacker === hero) this.kills++; }),
     ];
     if (!this.has('move')) { this.run.lines.say(FIRST, 2.4, 'low', 5); this.wait = 2.9; }
   }
 
-  phase({ who, phase }) {
-    const { hero, feel } = this.ctx;
-    if (who === hero) { if (phase === 'wind' && this.now === 'strike') this.done('strike'); return; }
-    // Time waits for the thumb at the first blow, and once more if it has not understood. After that the night is the night.
-    if (phase !== 'wind' || this.has('dodge') || this.slow || this.slowed >= 2 || !hero.alive) return;
-    if (Math.hypot(who.x - hero.x, who.z - hero.z) > 3.6) return;
-    this.slow = true; this.slowed++; this.left = 2.5; this.now = null; this.show('dodge');
-    feel.slow(0.12, 2.5);
+  blow(a) {
+    if (a.heavy) { this.done('hold'); return; }
+    if (!this.has('trace')) { this.done('trace'); return; }
+    if (a.born) this.done('back');
   }
+
+  // Time waits for the thumb, just before the first blows touch. Whoever answers then has already understood when.
+  hold(k, e) { this.asked.add(e.blow); this.waits[k]++; this.slow = k; this.serial = e.blow.serial; this.t = 2.6; this.now = null; this.show(k); this.ctx.feel.slow(SLOW, 2.6); }
+  go() { if (!this.slow) return; if (this.now === this.slow) this.hide(); this.slow = null; this.ctx.feel.slowLeft = 0; }
 
   // real: seconds of the clock, because this must be readable while time is slowed.
   update(real) {
     if (!this.active) return;
     const { hero, enemies } = this.ctx;
-    this.t += real;
-    if (this.slow) { this.left -= real; if (this.left <= 0) { this.slow = false; if (this.now === 'dodge') this.hide(); } return; }
+    if (this.slow) { this.t -= real; if (this.t <= 0 || !hero.alive) this.go(); return; }
     this.walked += Math.min(0.3, Math.hypot(hero.x - this.lx, hero.z - this.lz)); this.lx = hero.x; this.lz = hero.z;
     if (this.wait > 0) { this.wait -= real; return; }
-    if (!this.has('move')) { if (this.walked > 3) this.done('move'); else this.show('move'); return; }
-    if (!this.has('strike')) {
-      let near = false; for (const e of enemies) if (e.alive && Math.hypot(e.x - hero.x, e.z - hero.z) < 2.6) near = true;
-      if (near) this.show('strike'); else if (this.now === 'strike') this.hide();
-      return;
+    if (this.now && this.now !== 'move' && this.now !== 'trace' && (this.left -= real) <= 0) this.hide();
+    let near = 99, foe = null;
+    for (const e of enemies) {
+      if (!e.alive || e.hidden) continue; const d = Math.hypot(e.x - hero.x, e.z - hero.z); if (d < near) near = d;
+      if (e.blow && e.blow.stage !== 'recover' && e.due > 0 && e.due <= NOW && d < e.blow.move.reach + 0.8 && hero.alive && !hero.safe) foe = e;
     }
-    if (!this.has('heavy') && this.has('dodge') && this.kills >= 2 && !this.now) {
-      let near = false; for (const e of enemies) if (e.alive && Math.hypot(e.x - hero.x, e.z - hero.z) < 6) near = true;
-      if (near && !this.saidHeavy) { this.saidHeavy = true; this.show('heavy'); this.heavyT = 5; }
+    if (foe && this.serial !== foe.blow.serial && (hero.phase === 'free' || hero.phase === 'recover' || hero.phase === 'wind') && !hero.winded) {
+      const wild = foe.blow.move.wild;
+      if (!wild && !this.has('parry') && this.waits.parry < 3) { this.hold('parry', foe); return; }
+      if (!this.has('swipe') && (wild || this.has('parry')) && this.waits.swipe < 2) { this.hold('swipe', foe); return; }
     }
-    if (this.now === 'heavy') { this.heavyT -= real; if (this.heavyT <= 0) this.hide(); }
+    if (!this.has('move')) { if (this.walked > 3) this.done('move'); else this.show('move'); if (near > CLOSE) return; }
+    if (!this.has('trace')) { if (near < CLOSE) this.show('trace'); else if (this.now === 'trace') this.hide(); return; }
+    if (!this.has('back')) { if (near < CLOSE && !this.now && !this.said.back) { this.said.back = true; this.show('back', 4); } }
+    if (!this.has('hold') && this.has('parry') && this.kills >= 3 && !this.now && !this.said.hold && near < 6) { this.said.hold = true; this.show('hold', 5); }
   }
 
-  end() { for (const f of this.off) f(); this.off.length = 0; this.active = false; this.slow = false; this.hide(); }
+  end() { for (const f of this.off) f(); this.off.length = 0; this.active = false; this.slow = null; this.hide(); }
 }

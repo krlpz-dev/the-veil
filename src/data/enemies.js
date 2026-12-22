@@ -22,7 +22,7 @@ export const ENEMIES = {
     voice: 'flayed',
   },
   ancien: {
-    char: 'ancien', height: 1.82, hp: 3.8, walk: 1.25, run: 2.6, acc: 6, brake: 10, turn: 4.5, radius: 0.34, mass: 0.9, poise: 1, sight: 9, fov: 1.3, ears: 1.25, budget: 3,
+    char: 'ancien', height: 1.82, hp: 2.4, walk: 1.25, run: 2.6, acc: 6, brake: 10, turn: 4.5, radius: 0.34, mass: 0.9, poise: 1, sight: 9, fov: 1.3, ears: 1.25, budget: 3,
     weapons: ['epee_rouillee', 'hachette', 'lance'],
     // By weapon: the distance it keeps, how fast it steps back, where the iron is at the end of a blow, and for each blow [nearest, farthest, how often].
     habits: {
@@ -38,7 +38,7 @@ export const ENEMIES = {
     voice: 'bone',
   },
   abomination: {
-    char: 'abomination', height: 2.7, hp: 7.5, walk: 2.1, run: 5.2, gaits: [2.1, 4.2], acc: 5, brake: 7, turn: 3.2, radius: 0.75, mass: 5, poise: 3, sight: 11, fov: 1.0, ears: 1.6, budget: 8,
+    char: 'abomination', height: 2.7, hp: 5.8, walk: 2.1, run: 5.2, gaits: [2.1, 4.2], acc: 5, brake: 7, turn: 3.2, radius: 0.75, mass: 5, poise: 3, sight: 11, fov: 1.0, ears: 1.6, budget: 8,
     blows: {
       slam: { near: 0, far: 3.0, reach: 2.4, wind: 0.8, hit: 0.14, end: 1.05, step: 0.8, bite: 0.9, blast: 1.55, dmg: 3, hands: 'R', tell: 0.34 },
       sweep: { near: 1.3, far: 3.2, reach: 2.7, wind: 0.62, hit: 0.22, end: 0.9, step: 0.9, bite: 0.72, dmg: 1.4, hands: 'R', tell: 0.3 },
@@ -50,12 +50,12 @@ export const ENEMIES = {
     char: 'hero', height: 1.8, hp: 3, walk: 1.6, run: 4.0, acc: 18, brake: 24, turn: 8, radius: 0.32, mass: 1, poise: 0, sight: 10, fov: 1.4, budget: 4, voice: null,
   },
   noble: {
-    char: 'noble', height: 2.0, hp: 21, walk: 1.4, run: 4.4, gaits: [1.5, 2.8], acc: 6, brake: 10, turn: 6, radius: 0.38, mass: 2, poise: 3, sight: 30, fov: 3.2, budget: 12, weapons: ['or'],
+    char: 'noble', height: 2.0, hp: 13, walk: 1.4, run: 4.4, gaits: [1.5, 2.8], acc: 6, brake: 10, turn: 6, radius: 0.38, mass: 2, poise: 3, sight: 30, fov: 3.2, budget: 12, weapons: ['or'],
     blows: {
-      slash1: { near: 0, far: 3.2, reach: 2.1, wind: 0.6, hit: 0.14, end: 0.5, step: 1.2, bite: 0.8, dmg: 2, tell: 0.3 },
-      slash2: { near: 0, far: 3.0, reach: 2.1, wind: 0.34, hit: 0.14, end: 0.7, step: 1.0, bite: 0.8, dmg: 2, tell: 0.24 },
-      lunge: { near: 3.0, far: 4.9, reach: 4.2, wind: 0.7, hit: 0.24, end: 0.85, step: 3.3, bite: 0.8, dmg: 2, tell: 0.34, leap: true },
-      judgment: { near: 0, far: 3.4, reach: 2.6, wind: 1.05, hit: 0.14, end: 1.15, step: 1.0, bite: 0.95, blast: 1.8, dmg: 4, tell: 0.42 },
+      slash1: { near: 0, far: 3.2, reach: 2.1, wind: 0.6, hit: 0.14, end: 0.5, step: 1.2, bite: 0.62, dmg: 2, tell: 0.3 },
+      slash2: { near: 0, far: 3.0, reach: 2.1, wind: 0.34, hit: 0.14, end: 0.7, step: 1.0, bite: 0.62, dmg: 2, tell: 0.24 },
+      lunge: { near: 3.0, far: 4.9, reach: 4.2, wind: 0.7, hit: 0.24, end: 0.85, step: 3.3, bite: 0.62, dmg: 2, tell: 0.34, leap: true },
+      judgment: { near: 0, far: 3.4, reach: 2.6, wind: 1.05, hit: 0.14, end: 1.15, step: 1.0, bite: 0.8, blast: 1.8, dmg: 4, tell: 0.42 },
     },
     voice: null,
   },

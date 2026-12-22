@@ -44,10 +44,10 @@ export class PalePage extends Sheet {
   }
 }
 
-// ---- lids, drawn with a pen: one is shut, the other is not
-const SHUT = ['#.............#', '.#...........#.', '..##.......##..', '.#..#######..#.', '.#..#..#..#..#.', '...#...#...#...'], OPEN = ['....#######....', '..###.....###..', '.##..#####..##.', '##..#######..##', '.##..#####..##.', '..###.....###..', '....#######....'];
+// ---- the mark, drawn with a pen: three lines, or three lines and what goes through them
+const SHUT = ['.#############.', '...............', '#############..', '...............', '..#############'], OPEN = ['......###......', '#####.....#####', '.....#####.....', '####.#####.####', '.....#####.....', '#####.....#####', '......###......'];
 export function lid(page, cx, cy, open) {
-  const m = open ? OPEN : SHUT, w = m[0].length, h = m.length, x0 = Math.round(cx - w / 2), y0 = Math.round(cy - (open ? h / 2 : 1)), { t } = page, W = page.w;
+  const m = open ? OPEN : SHUT, w = m[0].length, h = m.length, x0 = Math.round(cx - w / 2), y0 = Math.round(cy - h / 2), { t } = page, W = page.w;
   for (let y = -2; y < h + 2; y++) for (let x = -2; x < w + 2; x++) { const i = (y0 + y) * W + x0 + x; if (page.alpha[i]) t[i] = Math.max(t[i], 176); } // the pen looks for clean paper
-  m.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') t[(y0 + y) * W + x0 + x] = open ? 2 : 46; }));
+  m.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') t[(y0 + y) * W + x0 + x] = open ? 2 : 58; }));
 }

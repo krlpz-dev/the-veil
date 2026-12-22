@@ -29,6 +29,7 @@ export class Fx {
     this.stage = stage; this.time = 0; this.wind = 0.4; this.biome = 'foret';
     this.parts = new Particles(600); this.batch = new Batch(1100); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.souls = new Souls(this); this.voids = new Voids();
     this.parts.onLand = (i, vx, vy, vz) => this._land(i, vx, vy, vz);
+    this.struck = { x: 0, y: 0, z: 0, t: 9 };                                   // where the last true blow went in, and how long ago
     this.glintsN = 0; this.gl = Array.from({ length: GLINTS }, () => ({ on: false, x: 0, y: 0, z: 0, size: 1, t: 0, dur: 0.12, kind: 0, rot: 0 }));
     this.eyeN = 0; this.ey = Array.from({ length: EYES }, () => ({ ax: 0, ay: 0, az: 0, bx: 0, by: 0, bz: 0, k: 0, seed: 0 }));
     this.sp = Array.from({ length: SPURTS }, () => ({ on: false, getP: null, getDir: null, t: 0, dur: 1, kind: 0, phase: 0, last: -1, acc: 0 }));
@@ -220,7 +221,7 @@ export class Fx {
 
   // ---- signs ----------------------------------------------------------------------------------------------------
   // 'true': the lethal blow. 'warn': the top of a wind-up, what the player learns to read. 'load': the hero's own blade is ready.
-  glint(p, size = 1, kind = 'true') { if (kind === 'true') this._glint(p.x, p.y, p.z, 1.9 * size, 0.13, 0); else if (kind === 'load') this._glint(p.x, p.y, p.z, 0.6 * size, 0.16, 2); else this._glint(p.x, p.y, p.z, 0.8 * size, 0.24, 1); }
+  glint(p, size = 1, kind = 'true') { if (kind === 'true') { const k = this.struck; k.x = p.x; k.y = p.y; k.z = p.z; k.t = 0; this._glint(p.x, p.y, p.z, 1.9 * size, 0.13, 0); } else if (kind === 'load') this._glint(p.x, p.y, p.z, 0.6 * size, 0.16, 2); else this._glint(p.x, p.y, p.z, 0.8 * size, 0.24, 1); }
   _glint(x, y, z, size, dur, kind) { let g = this.gl.find((q) => !q.on) || this.gl[0]; g.on = true; g.x = x; g.y = y; g.z = z; g.size = size; g.dur = dur; g.t = 0; g.kind = kind; g.rot = kind === 1 ? Math.PI / 2 + rr(-0.22, 0.22) : -rr(0.6, 1); }
   // Two points of light, called every frame for every head. intensity: 0 off, 1 normal, 2 and more: about to strike.
   // facing: 1 towards the camera, 0.65 in profile, 0.15 away (number), or the forward vector of the head.
@@ -260,6 +261,7 @@ export class Fx {
   }
   // Never two strokes at a right angle: a star, not a cross.
   _glints(dt) {
+    this.struck.t += dt;
     const B = this.batch, cut = this.cut;
     for (const g of this.gl) {
       if (!g.on) continue; const t = g.t / g.dur, c = g.kind; g.t += dt; if (t >= 1) { g.on = false; continue; }

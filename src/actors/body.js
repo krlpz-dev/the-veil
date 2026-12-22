@@ -1,6 +1,6 @@
 import { Group, Mesh, Sphere, Vector3 } from 'three';
 import { J, NJ, NSEG, PARENT, SEG } from '../anim/skeleton.js';
-import { qexp, qimul, qirot, qlog, qmul, qmuli, qnorm, qrot, rigidMul } from '../anim/flat.js';
+import { glide, qexp, qimul, qirot, qlog, qmul, qmuli, qnorm, qrot, rigidMul } from '../anim/flat.js';
 import { FlatSkeleton, plainBlade, skinned, twin } from '../anim/flesh.js';
 import { Animator } from '../anim/animator.js';
 import { Reactions } from '../anim/react.js';
@@ -39,7 +39,7 @@ export class Body {
 
     const kg = (MASS[asset.id] || 70) / 70; this.anim = new Animator(asset.clips); this.react = new Reactions(); this.react.give = clamp(1 / Math.sqrt(kg), 0.4, 1.2); this.anim.weight = Math.max(1, Math.sqrt(this.scale) * kg ** 0.25);
     this.feet = new Feet(asset.skel); this.left = new SecondHand(asset.skel);
-    this.aim = new Aim(); this.aimAt = null; this.held = 0;                                 // the body our blows are for: `aimAt` if set, otherwise owner.target.body
+    this.aim = new Aim(); this.anim.crossing = (clip) => this.aim.crossing(this, clip); this.aimAt = null; this.held = 0;                                 // the body our blows are for: `aimAt` if set, otherwise owner.target.body
     this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
     this.crawl = null; this.tumble = null; this.fallT = 0; this.seat = null; this.slip = { x: 0, z: 0, yaw: 0 }; this.agony = 0;
     this.rag = null; this.still = 0; this.loose = [];
@@ -49,7 +49,7 @@ export class Body {
 
     this.vx = 0; this.vz = 0; this.ax = 0; this.az = 0; this.leanX = 0; this.leanZ = 0; this.lastX = NaN; this.lastZ = 0; this.lastYaw = 0; this.spin = 0;
     this.target = new Float32Array(3); this.looking = this.auto = false; this.lookYaw = 0; this.lookPitch = 0; this.lookW = 0; this.headFwd = new Float32Array(3); qirot(this.headFwd, 0, asset.skel.bindQuat, J.Head * 4, 0, 0, 1);
-    this.breath = this.anim.time = 0; this.walk = 1; this.stroll = new Float32Array([1, 0]); this.tired = 0; this.heel = 0; this.flashAt = -9; this.fire = 0; this.burnt = 0;
+    this.breath = this.anim.time = 0; this.walk = 1; this.stroll = new Float32Array([1, 0]); this.tired = 0; this.spent = 0; this.heel = 0; this.flashAt = -9; this.fire = 0; this.burnt = 0;
 
     this.group = new Group(); this.group.matrixAutoUpdate = false; this.sphere = new Sphere(new Vector3(), asset.height * 0.95);
     this.make = typeof material === 'function' ? material : null; this.material = this.make ? material(asset) : material; this.mesh = null; this.wmesh = null; this.cape = null; this.wind = null;
@@ -76,6 +76,7 @@ export class Body {
   equip(id) {
     if (this.wmesh) { this.group.remove(this.wmesh); this.steel?.dispose(); this.wmesh = null; }
     const d = this.def = id ? this.weapons?.defs?.[id] || BLADES[id] || BLADES.epee : null; this.weapon = id || null;
+    this.anim.kit = WEAPONS[id]?.class || 'sword';
     this.heft = WEAPONS[id]?.weight ?? HEFT[id] ?? 1; this.blade.on = this.haft.on = !!d; this.reach = 0.75 * this.scale; this.left.w = 0; if (!d) return;
     const g = this.asset.grip.R; this.gp = Float32Array.from(g.pos); this.gq = Float32Array.from(g.quat); qnorm(this.gq, 0); this.held = 0;
     this.blade.r = d.radius || 0.022; this.haft.r = 0.02; this.haft.on = d.blade[0] > 0.25; this.reach = 0.62 * this.scale + d.blade[1];
@@ -169,7 +170,7 @@ export class Body {
   pose() {
     const { pos, quat, skel, anim, crawl, root: r } = this, p = anim.out, h = this.react.h, off = skel.pos;
     qexp(Q, 0, this.leanX, 0, this.leanZ); qexp(Q, 4, 0, r.yaw, 0); qmul(Q, 8, Q, 0, Q, 4); // root: tilt * yaw
-    qrot(pos, 0, Q, 8, p[0], p[1], p[2]); pos[0] += r.x + h[0]; pos[1] += r.y + (crawl ? Math.max(h[1], -0.03) : h[1] - this.aim.dip); pos[2] += r.z + h[2];
+    qrot(pos, 0, Q, 8, p[0], p[1], p[2]); pos[0] += r.x + h[0]; pos[1] += r.y + (crawl ? Math.max(h[1], -0.03) : h[1] - this.aim.dip - this.aim.sink[0]); pos[2] += r.z + h[2];
     qmul(quat, 0, Q, 8, p, 3); this.tilt(0);
     for (let i = 1; i < NJ; i++) {
       const q = PARENT[i], i3 = i * 3, i4 = i * 4, q3 = q * 3, q4 = q * 4;
@@ -180,7 +181,7 @@ export class Body {
     }
     if (crawl) { crawl.lock(pos, quat); return; }
     const gait = anim.grounded(this.down); r.turn = anim.turn * this.walk;
-    if (!this.ready) this.feet.reset();
+    if (!this.ready) this.feet.reset(); const ft = this.feet, dr = anim.act?.drawn ? 1 : 0, wait = dr && anim.held && anim.legs < 0.3 ? 1 : 0; if (wait || ft.plant[0] || ft.plant[1]) { glide(ft.plant, wait, wait ? 20 : 22, this.dt); if (!wait && Math.abs(ft.plant[0]) + Math.abs(ft.plant[1]) < 1e-3) ft.plant.fill(0); } ft.soft = Math.abs(ft.soft - dr) < 0.01 ? dr : damp(ft.soft, dr, 30, this.dt);
     this.feet.update(p, pos, quat, r, this.down, gait, this.missing, this.dt, this.ready ? this.onStep : null);
     { const l = J.LeftFoot * 3, k = J.RightFoot * 3, dx = pos[l] - pos[k], dz = pos[l + 2] - pos[k + 2], c = Math.cos(r.yaw), s = Math.sin(r.yaw); anim.lead[0] = dx * c - dz * s; anim.lead[1] = dx * s + dz * c; }
     if (this.weapon) { this.ground(); this.weaponAt(V, 0, Q, 0); this.left.update(this, V, Q, this.dt); }

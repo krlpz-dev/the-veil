@@ -1,0 +1,41 @@
+# The Veil
+
+A short, cruel, painted dark fantasy rogue-lite for phones, played in the browser.
+
+The night is seen from above. Everyone you meet used to be someone. You die in two or three wounds, and so do they.
+
+**Play:** https://krlpz-dev.github.io/the-veil/ (phone, upright, sound on)
+
+## Controls
+
+| | Phone | Desktop |
+|---|---|---|
+| Walk | left thumb | arrows or WASD |
+| Strike | draw a line with the right thumb: its direction and its length are the blow | drag with the mouse |
+| Combo | draw back the other way, until you are out of breath | the same |
+| Heavy blow | rest the right thumb, wait, then draw | hold still, then drag |
+| Parry | two quick taps with the left thumb, as the blow lands | right click or F |
+| Dodge | swipe with the left thumb | Space |
+
+What decides a fight is where the weapon touches. The tip of the sword, the back for the dagger, the spear on someone who comes at you, the axe on an open wound.
+
+## Run it
+
+```
+npm install
+npm run dev
+npm test
+npm run build
+```
+
+Built with [three.js](https://threejs.org). Everything else (steel, bodies, light, physics, enemies) is written here in plain JavaScript, one small file per idea:
+
+- `src/anim`, `src/combat`: skeletons, blades, and the exact path of the edge through a body
+- `src/physics`: what falls, what rolls, what is cut off
+- `src/gfx`: the painted night, its lights and its shadows
+- `src/world`: how a night is laid out
+- `src/actors`, `src/game`: the hands, the dead, and the run
+- `src/ui`, `src/audio`: ink, threads and sound
+- `tools`: how the paintings, bodies and movements are prepared
+
+Fonts: Jacquard and IM Fell English, under the SIL Open Font License (see `public/assets/fonts`).

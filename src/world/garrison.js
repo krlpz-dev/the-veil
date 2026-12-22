@@ -4,6 +4,7 @@ import { ENEMIES } from '../data/enemies.js';
 
 export const COST = { frais: 1, frais_f: 1.2, ancien: 3, abomination: 8, precedent: 4, noble: 0 };
 const WEAK = 0.55; // a member of a pack counts for about half
+export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
 const r2 = (v) => Math.round(v * 1000) / 1000;
 
 export function garrison(d) {
@@ -19,7 +20,7 @@ export function garrison(d) {
 
 export function defaultBudget(node) {
   const { step = 1, depth = 0, kind, biome } = node;
-  const base = kind === 'solitude' ? (step <= 1 ? 2 : step >= 7 ? 8 : step >= 4 ? 3 : 2.2) : kind === 'meute' ? (step <= 2 ? 3.4 : step <= 5 ? 5.2 : 6.2) : kind === 'embuscade' ? (step <= 2 ? 3.4 : step <= 5 ? 6.2 : 7) : 0;
+  const base = kind === 'solitude' ? (node.alone ? (node.first ? 2.2 : 3) : node.guard ? 6.4 : step <= 1 ? 2 : step >= 7 ? 8 : step >= 4 ? 3 : 2.2) : kind === 'meute' ? (step <= 2 ? 3.8 : step <= 5 ? 6 : 7) : kind === 'embuscade' ? (step <= 2 ? 3.8 : step <= 5 ? 6.8 : 7.6) : 0;
   return base * (1 + 0.22 * depth) * (biome === 'cour' && kind !== 'solitude' ? 1.1 : 1);
 }
 
@@ -29,6 +30,14 @@ function settleLoot(d) {
   if (!l || near(l.x, l.z)) return;
   delete d.marks.loot;
   for (let k = 0; k < 24; k++) { const q = d.at(d.r.range(0.2, 0.85)), s = d.r.sign(), x = q.x + q.nx * s * q.w * 0.8, z = q.z + q.nz * s * q.w * 0.8; if (near(x, z) && d.put('corpse_lying', x, z, { s: 1, gap: 0.6 })) { d.marks.loot = { x: r2(x), z: r2(z) }; return; } }
+}
+
+const PALE = { foret: 2, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
+// A flame that never closes a passage: a lantern or a brazier where there is room round it, candles on the ground elsewhere.
+function lamp(d, x, z) {
+  if (d.depth(x, z) < 0.5 || (d.landmark && Math.hypot(d.landmark.x - x, d.landmark.z - z) < 0.8)) return null;
+  if (d.gap(x, z) > 1.45) { if (d.node.biome === 'foret') return d.post(x, z, {}, { radius: 5.2, intensity: 1.15 }); const p = d.put('brazier', x, z, { gap: 0.4, hide: 12, s: 1 }); if (p) { d.light('brazier', p.x, p.z); return p; } }
+  const c = d.set('candles', x, z, { gap: 0.2, hide: 40, s: 1.1 }); if (c) d.light('candles', c.x, c.z, { radius: 4.8, intensity: 1.05 }); return c;
 }
 
 class Garrison {
@@ -57,13 +66,13 @@ class Garrison {
   free(x, z, r) {
     const { d } = this; if (!d.reached(x, z) || d.depth(x, z) < 0.55) return false;
     for (const s of d.spawns) if (Math.hypot(s.x - x, s.z - z) < 0.95) return false;
-    return Math.hypot(x - d.entry.x, z - d.entry.z) > 5 && d.gap(x, z) >= r;
+    return Math.hypot(x - d.entry.x, z - d.entry.z) > 5 && d.gap(x, z) >= r && d.veiled(x, z) < SEEN; // nobody is born behind a crown or a wall
   }
   // Somebody can stand against this trunk or this wall: feet on the ground, and one can walk up to him.
   against(s) {
     const { d } = this; if (d.depth(s.x, s.z) < 0.34 || d.gap(s.x, s.z) < 0.32 || ![0, 1, 1.6].some((k) => d.reached(s.x + (s.x - s.ax) * k, s.z + (s.z - s.az) * k))) return false;
     for (const q of d.spawns) if (Math.hypot(q.x - s.x, q.z - s.z) < 0.95) return false;
-    return Math.hypot(s.x - d.entry.x, s.z - d.entry.z) > 5;
+    return Math.hypot(s.x - d.entry.x, s.z - d.entry.z) > 5 && d.veiled(s.x, s.z) < SEEN;
   }
   // The way the crowd looks: towards the landmark, or up the path.
   gaze(x, z) { const l = this.d.landmark || this.d.exits[0]; return yawOf(l.x - x, l.z - z); }
@@ -78,18 +87,27 @@ class Garrison {
     const p = this.spot(q.x, q.z, 1.8); return p && this.add(type, p.x, p.z, Math.PI + d.r.range(-0.5, 0.5), { pose: 'stand', ...o });
   }
   arm() { return this.d.r.pick(ENEMIES.ancien.weapons); }
+  // Black bones on black stones cannot be read: room to turn round him, a flame behind him and pale earth under his feet.
+  ancien(x, z, spread, yaw, o = {}) {
+    const { d } = this, p = this.near(x, z, spread, 1.55) || this.near(x, z, spread * 1.5, 1.25) || this.spot(x, z, spread, 0.9); if (!p) return null;
+    const s = this.add('ancien', p.x, p.z, typeof yaw === 'number' ? yaw : this.gaze(p.x, p.z), { weapon: this.arm(), ...o }); if (!s) return null;
+    if (!d.lights.some((l) => !l.far && Math.hypot(l.x - p.x, l.z - p.z + 0.6) < 2.8)) for (const [u, v] of [[-0.9, -1.7], [0.9, -1.7], [0, -2.1], [-1.6, -1.2], [1.6, -1.2], [-1.4, -2.4], [1.4, -2.4], [2, -0.6], [-2, -0.6]]) {
+      if (lamp(d, p.x + u, p.z + v)) break;
+    }
+    d.splat.dab(p.x, p.z - 0.4, 2.1, PALE[d.node.biome], 0.55, d.noise, 1.3); return s;
+  }
 
   // One or two people one sees first. They have their back to us and something to scratch.
   solitude(budget) {
     const { d } = this, { r, node } = d;
     if (budget >= COST.abomination) {
-      const c = d.clearings[0], p = this.spot(c.x, c.z - c.r * 0.35, 1.6, 1.1); if (p) this.add('abomination', p.x, p.z, Math.PI + r.range(-0.6, 0.6), { pose: 'stand', group: 0 }); budget -= COST.abomination;
+      const c = d.clearings[0], p = this.near(c.x, c.z - c.r * 0.3, 2.2, 2) || this.near(c.x, c.z, 3, 1.7) || this.spot(c.x, c.z - c.r * 0.35, 1.6, 1.1); if (p) this.add('abomination', p.x, p.z, Math.PI + r.range(-0.6, 0.6), { pose: 'stand', group: 0 }); budget -= COST.abomination;
       for (let k = 0; budget >= 1 && k < 3; k++, budget -= 1) this.scratcher(r.chance(0.5) ? 'frais' : 'frais_f', 0.84, { group: 1, trigger: 'near' });
       return;
     }
     if (budget >= COST.ancien) {
-      const c = d.clearings[0], p = this.spot(c.x, c.z - c.r * 0.3, 1.5, 0.9); if (p) this.add('ancien', p.x, p.z, this.gaze(p.x, p.z), { weapon: this.arm(), group: 0 }); budget -= COST.ancien;
-      if (budget >= COST.ancien) { const q = d.at(0.8), e = this.spot(q.x, q.z, 1.4); if (e) this.add('ancien', e.x, e.z, Math.PI, { weapon: this.arm(), group: 1 }); budget -= COST.ancien; }
+      const c = d.clearings[0]; this.ancien(c.x, c.z - c.r * 0.3, 1.5, null, { group: 0 }); budget -= COST.ancien;
+      if (budget >= COST.ancien) { const q = d.at(0.8); this.ancien(q.x, q.z, 1.6, Math.PI, { group: 1 }); budget -= COST.ancien; }
       if (budget >= 0.9) this.scratcher('frais', 0.76, { group: 1 }); return;
     }
     this.scratcher('frais', node.first ? 0.36 : r.range(0.36, 0.5), { group: 0 }); budget -= 1;
@@ -102,7 +120,7 @@ class Garrison {
     const down = Math.min(3, Math.floor(n * 0.28)), deep = node.step >= 5 && budget > 5.8;
     for (let k = 0; k < down; k++) { const q = d.choke ? { x: d.choke.x, z: d.choke.z - 1.6 } : c, p = this.near(q.x, q.z - k * 0.9, 2.6, 0.55); if (p) this.add(r.chance(0.5) ? 'frais' : 'frais_f', p.x, p.z, r.range(0, TAU), { pose: 'lie', trigger: 'near', group: 1, weak: true }); }
     n -= down; const late = n > 7 ? n - 7 : 0; n -= late;
-    if (deep) { const p = this.near(c.x, c.z - c.r * 0.4, 1.4); if (p) { this.add('ancien', p.x, p.z, this.gaze(p.x, p.z), { weapon: this.arm(), group: 0 }); n -= 3; } }
+    if (deep) { if (this.ancien(c.x, c.z - c.r * 0.4, 1.4, null, { group: 0 })) n -= 3; }
     for (let k = 0; k < n; k++) { const p = this.near(c.x, c.z - c.r * 0.25, c.r * 0.8, 0.5); if (p) this.add(r.chance(0.62) ? 'frais' : 'frais_f', p.x, p.z, this.gaze(p.x, p.z) + r.range(-0.25, 0.25), { group: 0, weak: true }); }
     for (let k = 0; k < late; k++) { const e = d.at(0.92), p = this.spot(e.x, e.z, 1.6, 0.5); if (p) this.add('frais', p.x, p.z, 0, { group: 2, weak: true, trigger: 'later' }); }
   }
@@ -117,7 +135,7 @@ class Garrison {
       if (!p) continue;
       this.add(type, p.x, p.z, r.range(0, TAU), { pose: 'lie', trigger: 'wake', group: back ? 0 : 1 }); budget -= COST[type];
     }
-    if (heavy) { const q = d.at(Math.min(0.9, uc + 0.26)), p = this.spot(q.x, q.z, 1.5, 0.7); if (p) this.add('ancien', p.x, p.z, 0, { weapon: this.arm(), group: 1, trigger: 'wake', pose: 'kneel' }); }
+    if (heavy) { const q = d.at(Math.min(0.9, uc + 0.26)); this.ancien(q.x, q.z, 1.5, 0, { group: 1, trigger: 'wake', pose: 'kneel' }); }
   }
 
   boss() {

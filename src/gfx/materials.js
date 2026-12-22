@@ -133,6 +133,10 @@ void main() {
   rim *= 1.0 - 0.6 * wool;
 #endif
   c += uRim * rim * (cold * clamp(dot(N, left) * 1.5 - 0.15, 0.0, 1.0) * (1.0 - uDark) + uWispCol * fall * 0.35 * clamp(dot(N, lw * inversesqrt(d2 + 1e-4)) * 1.3 - 0.1, 0.0, 1.0) + gEdge * 0.3) * (0.32 + alb * 2.0);
+#ifdef SEGMENTS
+  // what lives and wants you (uRim over 1): the night lies on its head and shoulders, whatever the ground is
+  if (uRim > 1.01) c += cold * (uRim - 1.0) * (1.0 - uDark) * smoothstep(0.25, 0.95, dot(n, normalize(left + vec3(0.0, 0.9, 0.0)))) * (0.055 + alb * 2.6) * low * (1.0 - vCap);
+#endif
   // steel holds whatever light there is
   if (metal > 0.05) {
     float e = dot(reflect(-uView, n), vec3(-0.53, 0.84, 0.1));

@@ -1,56 +1,67 @@
-// A hand that plays by itself, for tests and pictures. It only uses what a thumb can do (move, tap, hold, flick)
-// and what an eye can see: the start of a gesture, the flare of the eyes. Its skill is a reaction time and a few habits.
+// A hand that plays by itself, for tests and pictures. It only uses what two thumbs can do (walk, draw lines, rest, two touches, swipe)
+// and what an eye and an ear can catch: the start of a gesture, the cold glint that says "now", the red one that says "not this one".
 import { makeRng } from '../src/core/rng.js';
+import { breathOf } from '../src/data/weapons.js';
 
 //  react    seconds between what is shown and what the thumb does about it
-//  dodge    how often it finds the dodge at all, late: how badly it may be timed
-//  truth    how often it cares about the distance and the side its weapon wants
-//  patience waits for the end of a blow before answering
-//  heavy    how often it loads
+//  sees     how often it answers a blow at all          parry   and how often with the blade instead of the feet
+//  late     how badly that answer may be timed (s)
+//  truth    how often it cares about the distance, the length of its line and the side its weapon wants
+//  patience waits for the end of a blow before answering, and keeps some breath for the next one
+//  heavy    how often it loads       pace   seconds between two lines of the same combo
 export const SKILL = {
-  beginner: { react: 0.36, dodge: 0.3, late: 0.16, truth: 0.12, patience: 0.15, heavy: 0.05 },
-  decent: { react: 0.27, dodge: 0.62, late: 0.1, truth: 0.45, patience: 0.5, heavy: 0.12 },
-  expert: { react: 0.21, dodge: 0.9, late: 0.05, truth: 0.8, patience: 0.85, heavy: 0.18 },
+  beginner: { react: 0.36, sees: 0.34, parry: 0.35, late: 0.13, truth: 0.12, patience: 0.12, heavy: 0.05, pace: 0.34, spare: 0 },
+  decent: { react: 0.27, sees: 0.66, parry: 0.5, late: 0.075, truth: 0.45, patience: 0.5, heavy: 0.1, pace: 0.27, spare: 0.2 },
+  expert: { react: 0.21, sees: 0.92, parry: 0.6, late: 0.04, truth: 0.8, patience: 0.85, heavy: 0.14, pace: 0.22, spare: 0.3 },
 };
-const GOOD = { sword: [1.45, 1.8], dagger: [0.4, 1.35], spear: [2, 2.75], axe: [1.0, 1.8] };       // from chest to skin, where each weapon is at its best (measured)
+const GOOD = { sword: [1.2, 2.05], dagger: [0.35, 1.35], spear: [1.8, 2.8], axe: [0.95, 1.85] };     // from chest to skin, where each weapon is at its best
+const IDEAL = { sword: 1.62, dagger: 0.85, spear: 2.3, axe: 1.4 };                                   // the same for a line of middle length: closer asks for a shorter one
 const LOAD = { sword: 2.4, dagger: 1.5, spear: 2.8, axe: 1.9 };                                      // where one begins to load: the blow brings its own step
+const UP = 0.669;
+
+// What the hand has decided, given to the simulated thumbs.
+export function obey(s, o) { s.stick(o.mx, o.my); if (o.dodge) s.flick(o.dodge[0], o.dodge[1]); if (o.parry) s.parry(); if (o.load) s.load(); if (o.lower) s.lower(); if (o.line) s.line(o.line[0], o.line[1], o.line[2], o.line[3]); }
 
 export class Bot {
   constructor(game, skill = 'decent', seed = 1, opts = {}) {
     this.g = game; this.ctx = game.ctx; this.k = typeof skill === 'string' ? SKILL[skill] : skill; this.r = makeRng(seed); this.o = { marks: true, flee: false, ...opts };
     this.seen = new WeakMap(); this.wait = 0; this.t = 0; this.along = 0; this.ax = this.az = 0; this.build = null; this.stuck = 0; this.hold = 0; this.side = 1; this.v = { x: 0, z: 0 }; this.w = { x: 0, z: 0 };
-    this.out = { mx: 0, my: 0, tap: false, load: false, release: false, dodge: null };
+    this.way = 1; this.combo = 0; this.stroke = [0, 0, 0, 0]; this.out = { mx: 0, my: 0, line: null, load: false, lower: false, parry: false, dodge: null };
   }
 
   // Decides what the hand does during the next picture.
   think(dt) {
     const { hero, build } = this.ctx, o = this.out, run = this.g.run;
-    o.mx = o.my = 0; o.tap = o.load = o.release = false; o.dodge = null; this.t += dt; this.wait -= dt;
-    if (!run.playing || !hero.alive || !build) { if (this.hold > 0) { this.hold = 0; o.release = true; } return o; }          // a finger always leaves the glass in the end
+    o.mx = o.my = 0; o.line = o.dodge = null; o.load = o.lower = o.parry = false; this.t += dt; this.wait -= dt;
+    if (!run.playing || !hero.alive || !build) { if (this.hold > 0) { this.hold = 0; o.lower = true; } return o; }          // a finger always leaves the glass in the end
     if (build !== this.build) this.enter(build);
-    if (run.eyeOpen) { if (this.calm === undefined) this.calm = this.r.chance(this.k.patience); if (this.calm) { if (this.hold > 0) { this.hold = 0; o.release = true; } return o; } } else this.calm = undefined;
+    if (run.eyeOpen) { if (this.calm === undefined) this.calm = this.r.chance(this.k.patience); if (this.calm) { if (this.hold > 0) { this.hold = 0; o.lower = true; } return o; } } else this.calm = undefined;
 
-    let foe = null, fd = 1e9, danger = null;
+    let foe = null, fd = 1e9, danger = null; this.soon = 9;
     for (const e of this.ctx.enemies) {
       if (!e.alive || e.hidden) continue;
       const dx = e.x - hero.x, dz = e.z - hero.z, d = Math.hypot(dx, dz) - e.radius;
       if ((e.awake || d < 2.2) && d < fd) { fd = d; foe = e; }
-      const s = this.watch(e, dt);
-      if (s && s.will && d < e.blow.move.reach + 0.75 && s.left < s.when && (!danger || s.left < danger.left)) danger = { e, left: s.left, dx, dz };
+      const s = this.watch(e, dt); if (s && d < e.blow.move.reach + 0.75) this.soon = Math.min(this.soon, s.left);
+      if (s && s.will && d < e.blow.move.reach + 0.75 && s.left < (s.blade ? s.when : s.when + 0.05) && (!danger || s.left < danger.left)) danger = { e, left: s.left, dx, dz, s };
     }
-    if (danger && hero.phase !== 'dodge' && hero.charges > 0) { this.escape(danger); return o; }
+    if (danger && hero.phase !== 'dodge' && hero.phase !== 'parry' && !hero.winded && hero.breath > 0) {
+      danger.s.will = false;                                                     // one answer for each blow
+      if (danger.s.blade) { o.parry = true; this.hold = 0; this.wait = this.k.react * 0.8; this.combo = 0; } else this.escape(danger);
+      return o;
+    }
     if (foe && fd < 7 && !(this.o.flee && fd > 2)) return this.fight(dt, foe, fd);
-    if (this.hold > 0) { this.hold = 0; o.release = true; }
+    if (this.hold > 0) { this.hold = 0; o.lower = true; }
     return this.travel(dt);
   }
 
-  // What the eye has understood of this blow so far. Nothing before the reaction time has gone by.
+  // What the eye has understood of this blow so far. Nothing before the reaction time has gone by. left: seconds before it touches.
   watch(e, dt) {
     const b = e.blow;
     if (!b || b.stage === 'recover') { this.seen.delete(e); return null; }
     let s = this.seen.get(e);
-    if (!s || s.serial !== b.serial) { const k = this.k; s = { serial: b.serial, t: 0, will: this.r.chance(k.dodge), when: 0.13 + (this.r.next() * 2 - 1) * k.late, left: 9 }; this.seen.set(e, s); }
-    s.t += dt; s.left = b.stage === 'hit' ? 0 : b.wind - b.t;
+    if (!s || s.serial !== b.serial) { const k = this.k; s = { serial: b.serial, t: 0, will: this.r.chance(k.sees), blade: !b.move.wild && this.r.chance(k.parry), when: 0.11 + (this.r.next() + this.r.next() - 1) * k.late * 1.6, left: 9 }; this.seen.set(e, s); }
+    s.t += dt; s.left = Math.max(0, e.due);
     return s.t > this.k.react ? s : null;
   }
 
@@ -61,19 +72,28 @@ export class Bot {
   }
 
   fight(dt, foe, d) {
-    const { hero } = this.ctx, o = this.out, k = this.k, dx = foe.x - hero.x, dz = foe.z - hero.z, l = Math.hypot(dx, dz) || 1, good = GOOD[hero.weaponDef.class];
+    const { hero } = this.ctx, o = this.out, k = this.k, dx = foe.x - hero.x, dz = foe.z - hero.z, l = Math.hypot(dx, dz) || 1, cls = hero.weaponDef.class, good = GOOD[cls];
     if (this.pickT === undefined || (this.pickT -= dt) < 0) { this.pickT = 0.7; this.exact = this.r.chance(k.truth); this.wise = this.r.chance(k.patience); this.big = this.r.chance(k.heavy); if (this.r.chance(0.3)) this.side = -this.side; }
-    const lo = this.exact ? good[0] : 0.5, hi = this.exact ? good[1] : good[1] + 0.08;
-    if (this.hold > 0) { this.hold += dt; if (this.hold > 0.9 || d < hi + 0.15 && this.hold > 0.72) { this.hold = 0; this.big = false; o.release = true; this.wait = 0.4; } else if (d > hi + 0.25 && this.hold > 0.5) this.go(dx / l, dz / l, 0.42); return o; }
-    const busy = foe.phase === 'wind' || foe.phase === 'hit', risky = busy && this.wise;
-    if (risky && d < 3) { this.go(-dx / l * 0.7 - dz / l * 0.7 * this.side, -dz / l * 0.7 + dx / l * 0.7 * this.side, 0.44); return o; }        // keeps his distance and waits for the end of it
-    if (this.big && !busy && hero.phase === 'free' && this.wait <= 0 && d < LOAD[hero.weaponDef.class] && d > lo) { o.load = true; this.hold = 0.01; return o; }
-    if (d > hi) { const s = d > hi + 1.2 ? 1 : 0.44; this.path(foe, d > 3); this.go(this.w.x, this.w.z, s); } else if (d < lo && foe.phase !== 'recover') this.go(-dx / l, -dz / l, 0.42);
-    if (d <= hi + 0.1 && this.wait <= 0) {
-      o.tap = true;
-      this.wait = (hero.act.slot === 2 ? 0.55 : 0.26) + this.r.next() * 0.25 * (1.2 - k.truth);
-    }
+    const lo = this.exact ? good[0] : 0.5, hi = this.exact ? good[1] : good[1] + 0.08, open = foe.opened > 0;
+    if (this.hold > 0) { this.hold += dt; if (this.hold > 0.9 || d < hi + 0.15 && this.hold > 0.55) { this.hold = 0; this.big = false; this.wait = 0.5; this.trace(foe, dx, dz, d, true); } else if (d > hi + 0.25 && this.hold > 0.5) this.go(dx / l, dz / l, 0.42); return o; }
+    const busy = foe.phase === 'wind' || foe.phase === 'hit', risky = (busy || this.soon < 0.5) && this.wise && !(open && this.soon > 0.35), short = !open && hero.breath < k.spare + 0.02;
+    if ((risky || short && busy) && d < 3) { this.go(-dx / l * 0.7 - dz / l * 0.7 * this.side, -dz / l * 0.7 + dx / l * 0.7 * this.side, 0.44); return o; }        // keeps his distance and waits for the end of it
+    if (this.big && !busy && !short && hero.phase === 'free' && this.wait <= 0 && d < LOAD[cls] && d > lo) { o.load = true; this.hold = 0.01; return o; }
+    if (d > hi) { const s = d > hi + 1.2 ? 1 : 0.44; this.path(foe, d > 3); this.go(this.w.x, this.w.z, s); } else if (d < lo && foe.phase !== 'recover' && !open) this.go(-dx / l, -dz / l, 0.42);
+    if (d <= hi + 0.1 && this.wait <= 0 && !hero.winded && !short && hero.waiting < 2) {
+      this.trace(foe, dx, dz, d, false); this.combo++;
+      const stop = !open && this.combo >= 2 + (this.r.next() * 3 | 0);           // after two, three or four lines the hand looks again
+      this.wait = stop ? 0.45 + this.r.next() * 0.3 * (1.3 - k.truth) : k.pace + this.r.next() * 0.1; if (stop) this.combo = 0;
+    } else if (d > hi + 0.6) this.combo = 0;
     return o;
+  }
+  // One side, then the other. The length is chosen for the distance by those who know, at random by the others.
+  trace(foe, dx, dz, d, loaded) {
+    const { hero, input } = this.ctx, k = this.k, cls = hero.weaponDef.class, l = Math.hypot(dx, dz) || 1, s = this.stroke, u = input.unit || 1; let x, y;
+    if (this.exact && (cls === 'spear' || (cls === 'dagger' && this.r.chance(0.5)))) { x = dx / l; y = -dz / l * UP; } else { this.way = -this.way; const a = (this.r.next() - 0.5) * 0.9; x = this.way * Math.cos(a); y = Math.sin(a); if (Math.abs(dx) > Math.abs(dz) * 1.6) { const t = x; x = y; y = t; } }
+    let amp = this.exact ? 0.5 + (d - IDEAL[cls]) * 0.95 + (this.r.next() - 0.5) * 0.24 : 0.5 + (d - IDEAL[cls] + 0.1) * 0.6 + (this.r.next() - 0.5) * 0.8;      // everybody feels that further asks for longer, few know how much amp = Math.max(0, Math.min(1, amp));
+    if (this.wise && !loaded) while (amp > 0.1 && breathOf(hero.weaponDef, amp, false) > hero.breath + 0.03) amp -= 0.1;
+    s[0] = x; s[1] = y; s[2] = (30 + 160 * amp) * u; s[3] = 60 + 110 * amp; this.out.line = s;
   }
   // Straight on, or round what is in the way.
   path(p, far) {
