@@ -22,7 +22,7 @@ export class Juice {
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
       on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
-      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath),
+      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath), on('notch', this.notch),
     ];
   }
   dispose() { for (const f of this.off) f(); }
@@ -53,6 +53,9 @@ export class Juice {
     if (haft) { if (what === 'home') audio.leather?.('hang', { gain: 0.3 }); else if (what === 'out') audio.leather?.('hang', { gain: 0.16, rate: 1.25 }); }
     else audio.leather?.(what, { dur, rate: small, gain: what === 'home' ? 0.24 : what === 'in' ? 0.16 : 0.2 });
   }
+
+  // He has learnt something, in the middle of it: a nail on stone, and the mark shows for a moment. It is told once nobody is near.
+  notch() { this.ctx.audio.stone?.('grind', { dur: 0.13, gain: 0.2, rate: 1.9 }); this.ctx.ui.glimpse?.(); }
 
   charged({ hero }) {
     const { stage } = this.ctx, b = this.ctx.kit.blade?.(hero.body);

@@ -2,7 +2,10 @@ import { bus } from '../core/bus.js';
 import { makeRng } from '../core/rng.js';
 import { clamp, damp, lerp } from '../core/mathx.js';
 import { Player } from '../actors/player.js';
+import { MEMORIES } from '../data/texts.en.js';
 import { Relics } from './relics.js';
+import { Growth } from './growth.js';
+import { Things } from './things.js';
 import { Juice } from './juice.js';
 import { Trace } from '../ui/trace.js';
 import { Run } from './run.js';
@@ -22,22 +25,45 @@ export class Game {
     const ctx = this.ctx = {
       hero: null, enemies: [], world: null, flow: null, build: null, node: null, rng: makeRng(1),
       stage: kit.stage, audio: kit.audio, ui: kit.ui, input: kit.input, bus, feel: kit.feel, phys: kit.phys, kit,
-      assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, director: null, time: 0,
+      assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, growth: null, things: null, director: null, time: 0,
       makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts),
       scorch: (e, dmg) => this.scorch(e, dmg),
     };
     this.time = 0; this.haste = 1; this.paused = 0; this.speed = 1; this.god = false; this.duel = 1; this.blow = null; this.idle = 0; this.owedSim = this.owedReal = 0;
     ctx.stage.hero = { x: 0, y: 0, z: 0 };
     ctx.hero = new Player(ctx);
-    ctx.relics = new Relics(ctx);
+    ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx);
     ctx.director = new kit.Director(ctx);
     this.juice = new Juice(this); this.trace = new Trace(ctx);
     this.run = ctx.run = new Run(this);
+    ctx.ui.who = this.who();
     this.off = [
       bus.on('dodge', (e) => { if (e.perfect && e.hero === ctx.hero && ctx.hero.onPerfect(e.attacker)) { ctx.relics.onPerfect(); bus.emit('perfect', { hero: ctx.hero, attacker: e.attacker }); } }),
       bus.on('hurt', (e) => { if (e.hero === ctx.hero) this.wounded(e); }),
       bus.on('kill', (e) => { if (e.target.team !== 'hero') this.killed(e); }),
+      bus.on('given', (e) => { ctx.hero.light = Math.min(ctx.relics.maxLight, ctx.hero.light + e.light); }),
     ];
+  }
+
+  // What the interface may know of him when he looks at himself: src/ui/tomb.js.
+  who() {
+    const { ctx } = this, g = this;
+    return {
+      things: ctx.things, growth: ctx.growth,
+      get light() { return clamp(ctx.hero.light); },
+      get dead() { return g.run.kills; },
+      // The last thing he was told about it.
+      memory: (path) => MEMORIES[path][Math.min(ctx.meta.heard[path], MEMORIES[path].length) - 1] || '',
+      get known() { return ctx.kit.meta.knownIds(ctx.meta); },
+      // Something he has not looked at yet.
+      get waits() { return ctx.growth.owed > 0 || ctx.things.fresh.size > 0; },
+      // Only between two gestures of his: not while the stone shuts, not once he is dead.
+      get here() { return g.run.state === 'place' && ctx.hero.alive && !g.run.leaving; },
+      // With one of them that close he can look, and that is all.
+      get sealed() { return ctx.director.engaged > 0 || !ctx.hero.alive || ctx.hero.phase !== 'free'; },
+      offer: () => ctx.growth.offer(ctx.rng),
+      done: () => g.run.marks.left(ctx.things.leave()),
+    };
   }
 
   // Things the player keeps from one life to the next. fn: a pure function of src/game/meta.js.
@@ -91,10 +117,10 @@ export class Game {
   }
 
   fixed(h) {
-    const { hero, relics, director, phys } = this.ctx;
+    const { hero, relics, growth, director, phys } = this.ctx;
     this.ctx.time += h;
     hero.step(h * this.haste);
-    relics.step(h);
+    relics.step(h); growth.step(h);
     director.step(h);
     phys.step(h);
     if (hero.alive && hero.light <= 0) this.dying();
@@ -195,6 +221,6 @@ export class Game {
   // The very first picture of a place is already where it should be.
   aim(x, z) { AT.x = x; AT.z = z; this.frameIn(AT); this.tx = AT.x; this.tz = AT.z; this.ctx.stage.cam.target.set(AT.x, 0, AT.z); this.cut = true; }
 
-  dispose() { for (const f of this.off) f(); this.juice.dispose(); this.trace.dispose(); this.run.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
+  dispose() { for (const f of this.off) f(); this.ctx.growth.dispose(); this.juice.dispose(); this.trace.dispose(); this.run.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
 }
 const AT = { x: 0, z: 0 };

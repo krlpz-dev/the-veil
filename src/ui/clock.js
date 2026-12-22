@@ -5,7 +5,7 @@ export const ease = {
 };
 
 export class Clock {
-  constructor() { this.list = new Set(); this.manual = false; this.t = 0; this.loop = this.loop.bind(this); this.id = 0; }
+  constructor() { this.list = new Set(); this.manual = false; this.t = 0; this.loop = this.loop.bind(this); this.id = 0; this.busy = false; }
   // fn(dt, age) every picture until it returns false. Returns a function that stops it.
   add(fn) { const e = { fn, age: 0 }; this.list.add(e); this.wake(); return () => this.list.delete(e); }
   // Runs fn(0..1) for `dur` seconds. Resolves at the end, or at once when stopped with .stop().
@@ -16,8 +16,9 @@ export class Clock {
     p.stop = end; return p;
   }
   wait(s) { return this.run(Math.max(0.001, s), () => {}); }
-  wake() { if (!this.manual && !this.id && typeof requestAnimationFrame !== 'undefined') { this.last = performance.now(); this.id = requestAnimationFrame(this.loop); } }
-  loop(now) { this.id = 0; if (this.manual) return; const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000)); this.last = now; this.step(dt); if (this.list.size) this.id = requestAnimationFrame(this.loop); }
+  // One loop, whatever is added while it runs.
+  wake() { if (!this.manual && !this.id && !this.busy && typeof requestAnimationFrame !== 'undefined') { this.last = performance.now(); this.id = requestAnimationFrame(this.loop); } }
+  loop(now) { this.id = 0; if (this.manual) return; const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000)); this.last = now; this.busy = true; this.step(dt); this.busy = false; if (this.list.size) this.id = requestAnimationFrame(this.loop); }
   step(dt) {
     this.t += dt;
     for (const e of [...this.list]) { if (!this.list.has(e)) continue; e.age += dt; let go = false; try { go = e.fn(dt, e.age) !== false; } catch (err) { console.error(err); } if (!go) this.list.delete(e); }

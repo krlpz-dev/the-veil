@@ -1,11 +1,12 @@
 import { yawOf, clamp } from '../core/mathx.js';
 import { offer, take } from './loot.js';
+import { BODY } from '../data/texts.en.js';
 import { tween } from './co.js';
 
 // What can be found in a place: a fire, a page, a hand that is still closed, somebody who should not be there.
 // Nothing has a button. One comes near, one stops, it happens.
-const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25 };
-const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.12 };
+const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9 };
+const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.12, rest: 0.25 };
 const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
 
 export class Marks {
@@ -28,6 +29,12 @@ export class Marks {
   // The former body, or something larger, falls with its hands full.
   drop(target, items) { const m = this.add('body', target); m.items = items; m.waits = true; m.body = target.body; return m; }
   cleared() { for (const m of this.list) m.waits = false; }
+  // What he has put down stays where he stood. He has to walk away before he can want it again.
+  left(items) {
+    if (!items.length) return; const { hero } = this.ctx, old = this.list.find((m) => m.kind === 'rest' && !m.done && Math.hypot(m.x - hero.x, m.z - hero.z) < 1);
+    if (old) { old.items.push(...items); old.away = false; return; }
+    const m = this.add('rest', hero); m.items = items; m.away = false; this.ctx.audio.play('step_grass', { gain: 0.3, rate: 0.6 });
+  }
 
   update(dt) {
     const { hero, director, stage } = this.ctx, busy = director.engaged > 0;
@@ -35,7 +42,7 @@ export class Marks {
       if (m.done || m.waits) continue;
       if (m.body) { m.x = m.body.x; m.z = m.body.z; }                          // it may still be sliding
       const d = Math.hypot(hero.x - m.x, hero.z - m.z);
-      if (m.kind === 'loot' || m.kind === 'body') {
+      if (m.kind !== 'page' && m.kind !== 'fire') {
         m.glint -= dt;
         if (m.glint <= 0 && d < 12) { m.glint = 1.5 + Math.random() * 0.7; m.hand = !m.hand; stage.fx.glint({ x: m.x + (m.hand ? 0.26 : -0.24), y: 0.26, z: m.z + 0.12 }, 0.9, 'load'); }
       }
@@ -60,12 +67,25 @@ export class Marks {
     const id = yield ui.loot({ items: m.items, known: kit.meta.knownIds(meta), single: m.items.length < 2 });
     run.resume();
     const got = m.items.find((i) => i.id === id);
-    if (got) { m.done = true; take(run, got); }
+    if (got) { m.done = true; yield* this.keep(got); }
     hero.body.anim.pose(null); hero.gaze = null; run.look(null);
     yield 0.12;
     run.release();
   }
   body(m) { return this.loot(m); }
+  // It goes where it is worn, or in the bag, and one line says so. With no room left he has to look at himself and choose.
+  *keep(item) {
+    const { things, ui } = this.ctx, run = this.run, place = take(run, item);
+    if (things.ground.length) { run.pause(); yield ui.tomb(); run.resume(); return; }
+    run.lines.say(BODY[place.replace(/\d$/, '')].goes, 1.8, 'low', 2);
+  }
+  // What he had put down himself: it is at his feet again, and he looks for a place for it.
+  *rest(m) {
+    const { hero, ui, things } = this.ctx, run = this.run;
+    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); hero.body.anim.pose('kneel'); yield 0.3;
+    m.items.splice(0, 2).forEach((t, i) => { things.at['ground' + i] = t; }); m.done = !m.items.length; run.pause(); yield ui.tomb(); run.resume();
+    hero.body.anim.pose(null); hero.gaze = null; yield 0.12; run.release();
+  }
 
   // ---- the fire -----------------------------------------------------------------------------------------------------
   *fire(m) {
@@ -85,7 +105,7 @@ export class Marks {
       run.pause();
       const id = yield ui.loot({ items: m.items, known: kit.meta.knownIds(meta), fire: true });
       run.resume();
-      take(run, m.items.find((i) => i.id === id));
+      const got = m.items.find((i) => i.id === id); if (got) yield* this.keep(got);
     }
     hero.body.anim.pose(null); hero.gaze = null; run.look(null);
     audio.loop('fire', { gain: 0.45, fade: 2 });

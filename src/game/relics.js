@@ -1,59 +1,51 @@
 import { RELICS } from '../data/relics.js';
 
-// What you carry changes one rule each. The words are in texts.en.js and never say more than that.
+// What you wear changes one rule each. The words are in texts.en.js and never say more than that. Where things are: things.js.
 // Everything that can force a blow to be true lives here too: the ring, the void that looked back, the Eye that closed.
 const BURN = { dur: 2.5, dps: 0.62, reach: 1.2 }, ECHO = 0.18, AHEAD = 0.35, RING = 3.5;       // the echo walks a little ahead of you: the first blow has pushed them back
 
 export class Relics {
   constructor(ctx) {
-    this.ctx = ctx; this.own = new Map(); this.fires = []; this.echo = { live: false, t: 0, n: 0, i: 0, path: [], act: {}, strike: null };
+    this.ctx = ctx; this.own = new Set(); this.fires = []; this.echo = { live: false, t: 0, n: 0, i: 0, path: [], act: {}, strike: null };
     this.m = { dmg: 1, forceTrue: false, void: false, stun: 0, echo: false };
     this.reset();
   }
 
   reset() {
-    this.own.clear(); this.clearFires(); this.grace = 0; this.ring = 0; this.helmet = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1;
+    this.own.clear(); this.clearFires(); this.grace = 0; this.ring = 0; this.struck = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1;
     this.apply();
   }
 
-  n(id) { return this.own.get(id) || 0; }
+  // What is on him now. Nothing else acts.
+  wear(ids) { this.own = new Set(ids); this.apply(); }
   has(id) { return this.own.has(id); }
-  full(id) { return this.n(id) >= (RELICS[id]?.max ?? 1); }
-  list() { const o = []; for (const [id, n] of this.own) for (let i = 0; i < n; i++) o.push(id); return o; }
+  // The helmet takes one blow in each place. Taking it off and putting it on again does not mend it.
+  get helmet() { return this.has('casque') && !this.struck; }
 
-  take(id) {
-    if (!RELICS[id] || this.full(id)) return false;
-    this.own.set(id, this.n(id) + 1);
-    if (id === 'casque') this.helmet = true;
-    this.apply();
-    return true;
-  }
-  lose(id) { const n = this.n(id); if (!n) return false; if (n === 1) this.own.delete(id); else this.own.set(id, n - 1); this.apply(); return true; }
-
-  // The rules that are simply true as long as you carry the thing.
+  // The rules that are simply true as long as you wear the thing, over what your body has become (growth.js).
   apply() {
-    const h = this.ctx.hero; let max = 1;
-    for (const [id, n] of this.own) max += (RELICS[id].light || 0) * n;
+    const h = this.ctx.hero, g = this.ctx.growth, k = (path) => (g ? g.factor(path) : 1); let max = 1;
+    for (const id of this.own) max += RELICS[id].light || 0;
     this.maxLight = max;
     if (!h) return;
-    h.lungs = this.has('dent') ? 0.7 : 1; h.force = 1 + 0.35 * this.n('corde'); h.dexterite = 1 + 0.35 * this.n('aiguille');
+    h.lungs = (this.has('dent') ? 0.7 : 1) * k('breath'); h.force = (this.has('corde') ? 1.35 : 1) * k('strength'); h.dexterite = (this.has('aiguille') ? 1.35 : 1) * k('dexterity');
     h.mods.sight = this.has('meche') ? 0.65 : 1; h.mods.bite = this.helmet ? 0 : 1;   // the helmet takes the whole bite, once
     h.light = Math.min(h.light, max);
   }
 
-  onZone() { this.helmet = this.has('casque'); this.apply(); this.clearFires(); this.lit = new WeakSet(); this.echo.live = false; }
+  onZone() { this.struck = false; this.apply(); this.clearFires(); this.lit = new WeakSet(); this.echo.live = false; }
 
   // ---- blows --------------------------------------------------------------------------------------------------------
   get forced() { return this.grace > 0 || this.ring > 0; }
   onStrike(act) {
-    act.forced = false;
+    act.forced = !!this.ctx.growth?.opens(act);
     if (this.has('alliance') && !act.heavy) { const e = this.echo; e.live = true; e.t = 0; e.n = e.i = 0; e.done = false; e.strike = null; e.act.id = act.id; e.act.move = act.move; e.act.heavy = false; e.act.charged = false; e.act.hits = 0; e.act.forced = false; }
   }
 
   modsFor(hero, target, act, echo) {
     const m = this.m;
     if (!act.forced && this.forced) { act.forced = true; if (this.ring > 0) this.ring = 0; else { this.grace--; this.ctx.bus.emit('grace', { left: this.grace }); } }
-    m.dmg = (act.charged ? 1.25 : 1) * (echo ? 0.4 : 1);
+    m.dmg = (act.charged ? 1.25 : 1) * (echo ? 0.4 : 1) * (this.ctx.growth?.dmg(target, act) ?? 1);
     m.forceTrue = act.forced; m.void = this.has('page'); m.echo = echo; m.stun = 0; m.reply = hero.reply > 0;
     return m;
   }
@@ -67,12 +59,12 @@ export class Relics {
 
   onDodge() {}
   onPerfect() { if (this.has('bague')) this.ring = RING; }
-  onKill() { return this.n('fiole') ? 1 + 0.6 * this.n('fiole') : 1; }       // how much more light the dead give back
+  onKill() { return this.has('fiole') ? 1.6 : 1; }       // how much more light the dead give back
 
   // The dented helmet: the first wound of each place costs nothing. True: it took this one.
   guard(attacker) {
     if (!this.helmet) return false;
-    this.helmet = false; this.apply();
+    this.struck = true; this.apply();
     const h = this.ctx.hero; h.safe = Math.max(h.safe, 0.5);
     const dx = h.x - (attacker?.x ?? h.x), dz = h.z - (attacker?.z ?? h.z), l = Math.hypot(dx, dz) || 1; h.kx = dx / l * 3.5; h.kz = dz / l * 3.5;
     this.ctx.bus.emit('relic', { id: 'casque' });
@@ -83,7 +75,8 @@ export class Relics {
 
   // The split black bone breaks instead of you.
   onDeath() {
-    if (!this.lose('os_noir')) return false;
+    if (!this.has('os_noir')) return false;
+    this.ctx.things.lose('os_noir');
     const h = this.ctx.hero; h.light = 0.15; h.safe = 1.4;
     this.around(5, 1.3);
     this.ctx.bus.emit('relic', { id: 'os_noir' });

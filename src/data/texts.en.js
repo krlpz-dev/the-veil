@@ -38,6 +38,84 @@ export const UI = {
   hand: 'Something in the palm.',
   unknown: 'You do not know yet.',
   rotate: 'Hold it upright.',
+  carried: 'Carried',
+  flesh: 'Flesh',
+  dead: 'Dead',
+  count: (n) => (n === 0 ? 'None by your hand. Not tonight.' : n === 1 ? 'One, by your hand.' : `${n}, by your hand.`),
+  near: 'They are too close.',
+  feed: 'It keeps what it is given.',
+  never: 'Your hands are never empty.',
+  scar: 'Something wants to open.',
+  trace: 'Draw it, and it is yours.',
+};
+
+// Where a thing can be: its name on the stone, and what is said when it goes there.
+export const BODY = {
+  held: { name: 'Hands', goes: 'In your hands.' },
+  rest: { name: 'Back', goes: 'On your back.' },
+  brow: { name: 'Brow', goes: 'On your brow.' },
+  throat: { name: 'Throat', goes: 'At your throat.' },
+  hand: { name: 'Hand', goes: 'On your hand.' },
+  belt: { name: 'Belt', goes: 'At your belt.' },
+  bag: { name: 'Bag', goes: 'In the bag. It sleeps.' },
+  ground: { name: 'Ground', goes: 'At your feet.' },
+  none: 'Nothing there.',
+};
+
+// What the body learns by doing. Each notch gives back one more sentence of somebody's life.
+export const PATHS = {
+  strength: { name: 'Strength', line: 'It comes from striking hard.', effect: 'Your blows weigh more, and what you carry weighs less.' },
+  dexterity: { name: 'Dexterity', line: 'It comes from not being there.', effect: 'Your blows follow each other. Your blade stays up longer.' },
+  breath: { name: 'Breath', line: 'It comes from running out of it.', effect: 'Everything costs less, and comes back sooner.' },
+};
+export const MEMORIES = {
+  strength: [
+    'You remember carrying stones.',
+    'You remember the wall, and who asked for it.',
+    'You remember mixing the mortar at night.',
+    'You remember a knock, from the other side.',
+    'You remember putting in the next stone.',
+    'You remember the knocking getting slower.',
+    'You remember being thanked.',
+    'You remember that it was your door.',
+  ],
+  dexterity: [
+    'You remember a needle, and very little light.',
+    'You remember that the cloth was warm.',
+    'You remember small stitches, so that nobody would see.',
+    'You remember being told not to look at the face.',
+    'You remember looking at the face.',
+    'You remember it trying to say your name.',
+    'You remember sewing the mouth first.',
+    'You remember the thread running out.',
+  ],
+  breath: [
+    'You remember hiding under a bed.',
+    'You remember counting to a hundred.',
+    'You remember feet stopping beside the bed.',
+    'You remember somebody lying down, to see better.',
+    'You remember that it was your mother’s dress.',
+    'You remember that it was not your mother.',
+    'You remember holding your breath.',
+    'You remember that you are still holding it.',
+  ],
+  after: 'You remember.',
+};
+
+// The scars. They were there before you.
+export const SCARS = {
+  palm: { name: 'Butcher’s Palm', line: 'A clean cut, by a hand that knew the work.', effect: 'What you cut off gives you some breath back.' },
+  shoulder: { name: 'Split Shoulder', line: 'It closed badly. It does not feel much any more.', effect: 'A wound no longer stops your blow.' },
+  ribs: { name: 'Broken Rib', line: 'It was set by somebody in a hurry.', effect: 'Your heavy blows are ready sooner.' },
+  knees: { name: 'Gravedigger’s Knees', line: 'Worn through, both of them.', effect: 'When one of them falls, those beside him stagger.' },
+  lip: { name: 'Stitched Lip', line: 'Small stitches. Somebody took their time.', effect: 'Whoever has not seen you falls at the first blow.' },
+  finger: { name: 'Missing Finger', line: 'It still itches when it rains.', effect: 'Your blade stays up longer when you parry.' },
+  ankle: { name: 'Rope Burn', line: 'It goes all the way round.', effect: 'Stepping aside costs half the breath.' },
+  hip: { name: 'Old Cut at the Hip', line: 'From your own blade.', effect: 'The first blow out of the scabbard cuts through.' },
+  lung: { name: 'Drowned Lung', line: 'There is still water in it.', effect: 'Out of breath, you recover twice as fast.' },
+  belly: { name: 'Hollow Belly', line: 'It has been empty for a long time.', effect: 'Each of the dead gives you your breath back.' },
+  lid: { name: 'Burnt Lid', line: 'It never closes all the way.', effect: 'When your light is low, you strike faster.' },
+  heart: { name: 'Late Heart', line: 'One beat in four is missing.', effect: 'After a wound, nothing costs you breath for a moment.' },
 };
 
 // First steps only.

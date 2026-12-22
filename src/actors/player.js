@@ -39,14 +39,14 @@ export class Player {
     this.side = 0; this.sideT = 0; this.lx = this.ly = 0; this.dodgeT = 0; this.restT = 0; this.parryT = 0; this.open = 0;
     this.breath = 1; this.winded = false; this.breathT = 0; this.gaspT = 0;
     this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.foe = null; this.locked = 0; this.auto = null; this.still = 0;
-    this.lame = false; this.kit = ''; this.armed = this.ready = true; this.calm = 0;      // armed: the weapon should be in his hands; ready: how he carries himself now
+    this.lame = false; this.kit = ''; this.armed = this.ready = true; this.calm = 0; this.first = false;      // armed: the weapon should be in his hands; ready: how he carries himself now; first: it has not struck since it was asleep
     this.vx = this.vz = this.kx = this.kz = 0; this.wounds.total = 0; this.wounds.seg = {}; this.token++;
     this.act.move = null;
   }
 
   equip(id) { this.weapon = id; this.weaponDef = WEAPONS[id]; this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); }
   // Nothing has begun yet: it sleeps.
-  asleep() { this.armed = false; this.calm = PEACE.wait; this.body?.sheath?.sleep(); }
+  asleep() { this.armed = false; this.first = true; this.calm = PEACE.wait; this.body?.sheath?.sleep(); }
   place(x, z, yaw) { this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
 
   // ---- commands -----------------------------------------------------------------------------------------------------
@@ -113,9 +113,12 @@ export class Player {
 
   // ---- breath -------------------------------------------------------------------------------------------------------
   spend(v) {
-    this.breath -= v * this.lungs; this.breathT = BREATH.wait;
-    if (this.breath <= 0.004) { this.breath = 0; this.winded = true; this.breathT = BREATH.empty; }
+    const g = this.ctx.growth; this.breathT = BREATH.wait; if (g?.free > 0) return;                        // there are wounds after which nothing costs anything, for a while
+    this.breath -= v * this.lungs; g?.spent(v);
+    if (this.breath <= 0.004) { this.breath = 0; this.winded = true; this.breathT = BREATH.empty * (g?.empty ?? 1); g?.emptied(); }
   }
+  // Air, at once.
+  inhale(v) { this.breath = Math.min(1, this.breath + v); this.winded = false; this.breathT = Math.min(this.breathT, 0.15); }
   // Is there enough to begin something? Whatever is left is enough.
   able() {
     if (this.breath > 0 && !this.winded) return true;
@@ -126,7 +129,7 @@ export class Player {
     if (this.gaspT > 0) this.gaspT -= dt;
     if (this.breath >= 1) return;
     if (this.breathT > 0) { if (this.phase !== 'hit' && !(this.phase === 'wind' && !this.loading)) this.breathT -= dt; return; }
-    this.breath = Math.min(1, this.breath + dt / BREATH.full * (this.loading ? 0.4 : 1));
+    this.breath = Math.min(1, this.breath + dt / BREATH.full * (this.loading ? 0.4 : 1) * (this.ctx.growth?.back ?? 1) * (this.ctx.things?.ease ?? 1));      // what he has learnt, under what he carries
     if (this.winded && this.breath > 0.12) this.winded = false;
   }
 
@@ -142,7 +145,7 @@ export class Player {
     if (this.phase === 'free' && this.sideT > 0) { this.sideT -= dt; if (this.sideT <= 0) this.side = 0; }
     if (this.phase === 'stagger') { this.stagger -= dt; if (this.stagger <= 0) this.setPhase('free'); }
     if (this.phase === 'dodge') { this.dodgeT += dt; if (this.dodgeT >= DODGE.dur) { this.restT = DODGE.rest; this.setPhase('free'); } } else if (this.restT > 0) this.restT -= dt;
-    if (this.phase === 'parry') { this.parryT += dt; if (this.parryT > PARRY.window) { this.open = PARRY.open; this.setPhase('recover'); } }
+    if (this.phase === 'parry') { this.parryT += dt; if (this.parryT > this.window) { this.open = PARRY.open; this.setPhase('recover'); } }
     else if (this.open > 0) { this.open -= dt; if (this.open <= 0 && this.phase === 'recover' && !a.move) this.setPhase('free'); }
     this.breathe(dt);
     if (this.want || this.waiting) this.serve(dt);
@@ -194,7 +197,7 @@ export class Player {
     a.t = a.pt = 0; a.advance = 0; a.hits = 0; a.swung = false; if (!loaded) a.charged = false;
     this.side = r.side; this.lx = q.x; this.ly = q.y;
     this.loading = false; this.auto = null; this.still = 0; this.open = 0;
-    if (!again) { a.paid = breathOf(w, loaded ? amp : 0, loaded, this.force); this.spend(a.paid); }
+    if (!again) { a.paid = breathOf(w, loaded ? amp : 0, loaded, this.force); this.spend(a.paid); a.first = this.first; this.first = false; }
     this.start(m, r.roll, amp, a.born ? 0.05 : loaded ? 0.09 : 0.06, false, amp < 0.55 ? blowOf(w, r.clip, 0.55, a).end : m.end);      // the finger has only begun: the arms expect a line of middle length
     if (!again) this.ctx.relics?.onStrike(a);
   }
@@ -210,14 +213,14 @@ export class Player {
   load() {
     const w = this.weaponDef, a = this.act, h = heavyOf(w.heavy, w.class);
     this.aimYaw = null; this.target = this.aim(0, 0); this.body.aimAt = null;
-    a.id = w.heavy; a.def = h; a.move = { ...h, wind: Math.min(h.wind, 0.2 + w.wind * 0.6), rest: h.end * 0.8 }; a.heavy = true; a.charged = false; a.t = a.pt = 0; a.advance = 0; a.hits = 0; a.swung = false; a.line = 0; a.amp = 0.5; a.roll = 0;
+    a.id = w.heavy; a.def = h; a.move = { ...h, wind: Math.min(h.wind, 0.2 + w.wind * 0.6) * (this.ctx.growth?.load ?? 1), rest: h.end * 0.8 }; a.heavy = true; a.charged = false; a.t = a.pt = 0; a.advance = 0; a.hits = 0; a.swung = false; a.line = 0; a.amp = 0.5; a.roll = 0;
     this.loading = true; this.auto = null; this.still = 0; this.side = 0; this.open = 0;
     this.start(a.move, 0, 0.5, 0.12, true);
     if (!this.held) this.lower();
   }
   hold() {
     const a = this.act;
-    if (!a.charged && a.t >= a.move.wind + CHARGE) { a.charged = true; this.ctx.bus.emit('charged', { hero: this }); }
+    if (!a.charged && a.t >= a.move.wind + CHARGE * (this.ctx.growth?.load ?? 1)) { a.charged = true; this.ctx.bus.emit('charged', { hero: this }); }
   }
   // The line that lets it fall. A weapon that was hardly up gives a plain blow.
   fall(e) {
@@ -229,7 +232,7 @@ export class Player {
     // The pose is the right one already: it leaves from there.
     const w = this.weaponDef, amp = Math.max(0.35, ampOf(e.len || 0, this.ctx.input?.unit)); a.born = a.same = false; a.loaded = true; a.force = this.force; a.dexterite = this.dexterite;
     const m = blowOf(w, clip, amp, a); a.id = clip; a.move = m; a.wind = m.wind; a.amp = amp; a.roll = a.sent = r.roll; a.line = e.id || 0; a.t = 0; a.def = MOVES[clip];
-    this.loading = false; this.side = 0; this.lx = e.x; this.ly = e.y; this.strike.move = m; a.paid = breathOf(w, amp, true, this.force); this.spend(a.paid);
+    this.loading = false; this.side = 0; this.lx = e.x; this.ly = e.y; this.strike.move = m; a.paid = breathOf(w, amp, true, this.force); this.spend(a.paid); a.first = this.first; this.first = false;
     const c = this.body.anim.act; if (c) { c.roll = r.roll; c.amp = amp; c.step = m.step; }
     this.body.anim.release?.(); this.ctx.relics?.onStrike(a);
   }
@@ -309,7 +312,7 @@ export class Player {
     let l = Math.hypot(x, z); const f = this.foe || this.threatNear(DODGE.near);
     if (l < 0.2) { const s = this.steer; if (s.mag > 0.15) { x = s.x; z = s.z; } else { x = -Math.sin(this.yaw); z = -Math.cos(this.yaw); } l = Math.hypot(x, z) || 1; }
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null;
-    this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.spend(BREATH.dodge);
+    this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.spend(BREATH.dodge * (this.ctx.growth?.aside ?? 1));
     this.perfect = false; this.seen = null; this.around = f; this.dodgeYaw = f ? yawOf(f.x - this.x, f.z - this.z) : this.yaw;
     const off = wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw), far = Math.abs(off);
     this.dodgeWay = far > 2.36 ? 'back' : far < 0.6 ? 'in' : off > 0 ? 'left' : 'right';                    // his own left and right
@@ -331,7 +334,7 @@ export class Player {
     if (f) { const off = wrapPi(yawOf(f.x - this.x, f.z - this.z) - this.yaw); if (Math.abs(off) <= PARRY.turn) this.guardYaw = this.yaw + off; }
     this.spend(BREATH.parry);
     this.setPhase('parry');
-    this.body.anim.play(this.body.anim.clips?.has?.('parry') ? 'parry' : 'light2', { dur: PARRY.window + 0.07, wind: 0.06, hit: 0.1, end: 0.3, blend: 0.05 });
+    this.body.anim.play(this.body.anim.clips?.has?.('parry') ? 'parry' : 'light2', { dur: this.window + 0.07, wind: 0.06, hit: 0.1, end: 0.3, blend: 0.05 });
     this.ctx.bus.emit('guard', { hero: this });
   }
   // Whoever is about to touch him, the nearest first.
@@ -346,7 +349,7 @@ export class Player {
   }
   // Called first by applyHit when something reaches him. True: steel met it.
   deflect(attacker, contact, move) {
-    if (this.phase !== 'parry' || this.parryT > PARRY.window || !attacker || attacker.alive === false || move?.wild || contact.edge === 'ground') return false;
+    if (this.phase !== 'parry' || this.parryT > this.window || !attacker || attacker.alive === false || move?.wild || contact.edge === 'ground') return false;
     if (Math.abs(wrapPi(yawOf(attacker.x - this.x, attacker.z - this.z) - this.yaw)) > PARRY.front) return false;
     const heavy = !!move?.crush, dx = this.x - attacker.x, dz = this.z - attacker.z, l = Math.hypot(dx, dz) || 1;
     this.breath = Math.min(1, this.breath + BREATH.back); this.winded = false; this.breathT = Math.min(this.breathT, 0.15);
@@ -376,6 +379,7 @@ export class Player {
   peace(dt) {
     const p = this.phase, b = this.body, s = b.sheath, quiet = p === 'free' && !this.want && !this.waiting && !this.foe && !this.threatNear(PEACE.near);
     this.calm = quiet ? this.calm + dt : 0; this.armed = !quiet || (this.armed && this.calm < PEACE.wait);
+    if (!this.armed) this.first = true;
     if (!s?.at) return;                                                          // a spear has no scabbard
     if (!this.armed) { if (s.state === 'hand') b.stow(); }
     else if (s.state === 'in') { if (!s.away) b.anim.stop(); }                    // he thinks better of it
@@ -386,6 +390,10 @@ export class Player {
     const lame = this.hurt > (this.lame ? 0.4 : 0.6), a = this.body.anim; if (lame === this.lame && a.kit === this.kit && this.armed === this.ready) return;
     this.lame = lame; this.kit = a.kit; this.ready = this.armed; a.carry?.(this.armed, lame);
   }
+  // Nothing stops the blow that has begun.
+  get firm() { return !!this.ctx.growth?.has('shoulder') && (this.phase === 'hit' || (this.phase === 'wind' && !this.loading)); }
+  // How long his blade stays up when he parries.
+  get window() { return PARRY.window * (this.ctx.growth?.window ?? 1); }
   // What his legs still give.
   get pace() { return lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))); }
   get hurt() { return 1 - smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low))); }
@@ -484,6 +492,7 @@ export class Player {
   onHit(r, contact, attacker) {
     if (!this.alive) return;
     if (!(r.bite > 0) && this.ctx.relics?.guard(attacker)) return;            // the dented helmet took it
+    if (this.firm) { this.safe = 0.55; return; }                              // it hurts just as much. The blow leaves all the same
     this.token++; this.strike = null; this.loading = false; this.held = false; this.want = null; this.auto = null; this.side = 0; this.waiting = 0; this.open = 0; this.act.move = null;
     const heavy = clamp((r.bite || 0.3) / 0.6, 0.6, 1.5);
     let dx = this.x - (attacker?.x ?? this.x), dz = this.z - (attacker?.z ?? this.z), l = Math.hypot(dx, dz) || 1;

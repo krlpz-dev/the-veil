@@ -1,12 +1,13 @@
 import { makeRng, hash } from '../core/rng.js';
 import { clamp, smooth, easeOut, easeIn } from '../core/mathx.js';
 import { BIOMES } from '../data/biomes.js';
-import { REMAINS, ENDING } from '../data/texts.en.js';
+import { REMAINS, ENDING, MEMORIES } from '../data/texts.en.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
 import { Marks } from './marks.js';
 import { First } from './first.js';
 import { mayOpen, openEye } from './eye.js';
+import { bequeath, inherit } from './keep.js';
 
 // One life: nine places, one after the other, behind an eyelid that closes and opens.
 const SHUT = 0.3, OPEN = 0.5, BLACK = 0.14;
@@ -19,7 +20,8 @@ export class Run {
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
     this.rng = makeRng(1); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this);
     this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
-    this.off = [this.ctx.bus.on('clear', () => this.cleared())];
+    this.notches = []; this.quiet = 0;
+    this.off = [this.ctx.bus.on('clear', () => this.cleared()), this.ctx.bus.on('notch', (e) => this.notches.push(e))];
   }
   dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); }
 
@@ -48,14 +50,14 @@ export class Run {
 
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place behind the closed eyelid. Nothing is visible, nothing moves yet.
-  prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = 'epee', kind = null } = {}) {
-    const { ctx, g } = this, { kit, hero, relics, stage } = ctx;
+  prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null } = {}) {
+    const { ctx, g } = this, { kit, hero, relics, growth, things, stage } = ctx, from = inherit(); if (weapon) from.weapon = weapon;
     this.co.clear(); this.first.end(); kit.feel.reset?.(); g.paused = 0; g.haste = 1;
     this.seed = seed; this.rng = makeRng(hash(seed, 77)); ctx.rng = makeRng(hash(seed, 78));
     this.offered.clear(); this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null;
     this.lines.since = 12; this.lines.busy = 0;
     ctx.director.leave();
-    hero.weapon = weapon; g.spawnHero(); relics.reset();
+    hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); this.notches = []; this.quiet = 0;
     stage.decals.clear?.(); stage.lights.dark = 0; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1);
@@ -146,6 +148,7 @@ export class Run {
     const { ctx, g } = this, { director, kit } = ctx;
     this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide();
     yield* this.shut();
+    if (ctx.growth.owed) yield* this.scar();
     const followers = director.followers || [], next = kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next);
     director.leave();
     g.remember(ctx.kit.meta.reachStep, next.step);
@@ -159,6 +162,13 @@ export class Run {
     yield* this.raise();
   }
 
+  // Between two places, behind the stone: what his body has learnt opens on it.
+  *scar() {
+    const { growth, ui } = this.ctx; this.pause();
+    while (growth.owed) { const choices = growth.offer(this.rng); if (!choices.length) break; const id = yield ui.scar({ choices }); growth.open(choices.includes(id) ? id : choices[0]); }
+    this.resume();
+  }
+
   // ---- every picture ---------------------------------------------------------------------------------------------------
   update(real, sim) {
     const { hero, build, director } = this.ctx;
@@ -166,6 +176,7 @@ export class Run {
     if (this.state !== 'place' || !build) return;
     this.lines.update(real); this.first.update(real);
     if (!hero.alive) return;
+    this.tell(real);
     if (this.playing && sim > 0) {
       this.t += sim;
       this.marks.update(sim);
@@ -173,6 +184,14 @@ export class Run {
       if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }
     }
     if (build.kind === 'boss' && !this.met && director.engaged > 0) { this.met = true; this.lines.say(ENDING.kneel, 2.8, 'low', 4); }
+  }
+
+  // What his body has learnt is told once nobody is near any more, one notch at a time. The stories go on from one life to the next.
+  tell(real) {
+    const { director, ui, kit, meta } = this.ctx; this.quiet = director.engaged > 0 || !this.playing ? 0 : this.quiet + real;
+    if (!this.notches.length || this.quiet < 0.9 || this.lines.busy > 0) return;
+    const { path, n, scar } = this.notches.shift(), line = MEMORIES[path][meta.heard[path]] || MEMORIES.after;
+    this.g.remember(kit.meta.hear, path); this.lines.busy = 3.8; this.lines.weight = 2; ui.notch({ path, n, line, scar });
   }
 
   // A script that breaks must not take the thumb with it: when nobody tells anything any more and the hand was never given back, give it back.
@@ -204,10 +223,10 @@ export class Run {
 
   // Your former body gives back one of the things it carried, or its weapon.
   givesBack(t) {
-    const { ctx, g } = this, last = ctx.meta.last, own = (last?.relics || []).filter((id) => !ctx.relics.full(id));
+    const { ctx, g } = this, last = ctx.meta.last, own = (last?.relics || []).filter((id) => !ctx.things.has(id));
     const item = own.length ? { kind: 'relic', id: this.rng.pick(own) } : { kind: 'weapon', id: t.weapon?.mesh || (typeof t.weapon === 'string' ? t.weapon : last?.weapon) || 'epee' };
     g.remember(ctx.kit.meta.forgetLast);
-    if (item.kind === 'weapon' && item.id === ctx.hero.weapon) return;
+    if (item.kind === 'weapon' && ctx.things.has(item.id)) return;
     this.offered.add(item.id); this.marks.drop(t, [item]);
   }
 
@@ -222,11 +241,11 @@ export class Run {
   // ---- death -----------------------------------------------------------------------------------------------------------
   death() {
     if (this.state === 'dead') return;
-    const { ctx, g } = this, { hero, kit, stage, audio, relics } = ctx;
+    const { ctx, g } = this, { hero, kit, stage, audio } = ctx;
     this.state = 'dead'; this.playing = false; this.hurry = false;
     hero.alive = false; hero.phase = 'down'; hero.light = 0;
     // first of all, what must not be lost
-    const rec = kit.meta.recordDeath(ctx.meta, { step: this.step, weapon: hero.weapon, relics: relics.list(), kills: this.kills });
+    const rec = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, kills: this.kills });
     ctx.meta = rec.meta; kit.meta.saveMeta(ctx.meta);
     ctx.bus.emit('death', { step: this.step, kills: this.kills });
     for (const h of this.co.list) this.co.stop(h);
@@ -292,5 +311,5 @@ export class Run {
   }
 
   // ---- testers ---------------------------------------------------------------------------------------------------------
-  async gotoAsync(step, kind = null) { this.ctx.ui.close?.(); this.ctx.ui.whisper(null); await this.prepare({ seed: this.seed ?? 1, step, weapon: this.ctx.hero.weapon || 'epee', kind }); this.open(); this.co.clear(); this.setLid(0); return this.ctx.build.kind; }
+  async gotoAsync(step, kind = null) { this.ctx.ui.close?.(); this.ctx.ui.whisper(null); await this.prepare({ seed: this.seed ?? 1, step, weapon: this.ctx.hero.weapon, kind }); this.open(); this.co.clear(); this.setLid(0); return this.ctx.build.kind; }
 }

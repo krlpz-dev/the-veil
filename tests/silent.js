@@ -59,6 +59,10 @@ export class SilentUI {
   async pageResult(k) { this.log.push('page:' + k); }
   async death(o) { this.log.push('death'); this.last = o; }
   async ending() { this.log.push('ending'); return this.end ?? 'look'; }
+  notch({ path, n, line }) { if (!line || !(n > 0)) throw new Error('an empty notch'); this.log.push(`notch:${path}:${n}`); }
+  async scar({ choices }) { if (!choices?.length) throw new Error('no scar'); this.log.push('scar:' + choices); return this.wound ? this.wound(choices) : choices[0]; }
+  // Whoever looks at himself and leaves everything as it is.
+  async tomb() { this.log.push('tomb'); await this.sort?.(this.who); this.who.done(); }
 }
 
 // The real gestures, without a screen: the simulated hand draws, with a clock that goes on by one picture each time somebody asks.

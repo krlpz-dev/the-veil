@@ -40,7 +40,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
   attacker.body?.anim?.bite?.(r.stop * (r.sever >= 0 ? 0.55 : r.through ? 0.8 : 1.35), r.sever >= 0 ? 0.6 : r.through ? 0.78 : 0.92);
   body.flash?.();
   if (weapon && r.kind !== 'blunt') attacker.body?.stain?.((ctx.flesh === 'black' ? 0.02 : 0.1) * (r.crit ? 2 : 1));
-  const push = r.power;
+  const push = r.power * (target.firm ? 0.2 : 1);
   if (r.sever >= 0 && !r.kill && target.holds?.(r, contact, attacker)) r.sever = -1; // some do not come apart before the last blow
   if (r.sever === SEG.head) r.kill = true;                              // nobody lives without a head...
   if (r.kill && !hero) {

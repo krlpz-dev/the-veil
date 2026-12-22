@@ -1,6 +1,4 @@
-import { ear, hand, eye } from './icons.js';
-
-export const sleepingEye = (base) => eye(base);
+import { ear, hand } from './icons.js';
 
 // Sound and vibration: an ear, a hand. Lit, or scratched out.
 export function switches(ui, el) {

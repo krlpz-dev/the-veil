@@ -9,10 +9,14 @@ import { loot } from './loot.js';
 import { page, pageResult } from './abyss.js';
 import { death, prepareDeath } from './death.js';
 import { ending } from './ending.js';
-import { hold, sleepingEye } from './pause.js';
+import { hold } from './pause.js';
+import { eye } from './icons.js';
+import { tomb } from './tomb.js';
+import { load } from './slab.js';
 import { Gate } from './gate.js';
 import { Stone } from './stone.js';
 import { hint } from './hint.js';
+import { notch } from './notch.js';
 
 // The interface: sentences, plates, choices. During play there is nothing on the screen.
 //
@@ -24,6 +28,7 @@ import { hint } from './hint.js';
 //   await ui.page() -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused')
 //   await ui.death({uncovered, fresh, step, kills, best})   resolves at the tap on "Encore"
 //   await ui.ending({depth}) -> 'look' | 'turn'
+//   ui.notch({path, n, line, scar})                   he has learnt something: notch.js.  ui.glimpse(): the mark at the top shows that he did, at once
 //   ui.gate       the stone that shuts on the picture: gate.js
 //   ui.pause      true while the interface holds the game (pause, phone on its side)
 //   ui.hold()     opens the pause.  ui.busy: a screen is open.  ui.settings, ui.onSetting(key, value), ui.buzz(ms)
@@ -59,13 +64,17 @@ export class UI {
   death(o) { return this.guard(death(this, o), undefined); }
   ending(o) { return this.guard(ending(this, o), 'turn'); }
   hint(key) { hint(this, key); }
-  hold() { return hold(this); }
+  notch(o) { if (this.screen) return; this.whisper(null); try { notch(this, o); } catch (e) { console.error('[ui]', e); } }
+  // Whoever holds the game looks at himself, if there is somebody to look at.
+  hold() { return this.held ? undefined : this.who?.here ? this.tomb() : hold(this); }
+  tomb(o) { return this.guard(tomb(this, o), null); }
+  scar(o) { return this.guard(tomb(this, o), null); }
 
   // A broken screen must never stop the game: it closes, and gives the quiet answer.
   guard(p, quiet) { return Promise.resolve(p).catch((e) => { console.error('[ui]', e); this.close(); return quiet; }); }
 
   open(name, cls = '') {
-    this.close(); this.whisper(null); this.hint(null);
+    this.close(); this.whisper(null); this.hint(null); this.noted?.();
     const el = document.createElement('div'); el.className = `screen ${name} ${cls}`; this.root.insertBefore(el, this.turn); this.screen = el; el.dataset.name = name;
     el.addEventListener('pointerdown', (e) => { if (e.isPrimary !== false && !el.quiet?.(e)) this.touch(e.clientX, e.clientY); });
     this.peek.style.display = 'none';
@@ -121,7 +130,7 @@ export class UI {
   whisper(text, { dur = 2.6, where = 'low' } = {}) {
     const old = this.line; this.line = null;
     if (old) { old.run?.stop(); const from = old.say.v; this.clock.run(0.22, (k) => old.say.fade(Math.max(k, 1 - from))).then(() => old.say.el.remove()); }
-    if (!text) return;
+    if (!text) return; this.noted?.();
     const say = new Say(text, 'whisper'), me = { say }; this.line = me; this.root.insertBefore(say.el, this.turn);
     const h = this.vh, y = where === 'high' ? 0.16 : where === 'mid' ? 0.6 : 0.8;
     say.el.style[where === 'high' ? 'top' : 'bottom'] = where === 'high' ? `calc(${Math.round(h * y)}px + var(--t))` : `calc(${Math.round(h * (1 - y))}px + var(--b))`;
@@ -139,7 +148,7 @@ export class UI {
   // While one walks, the plates arrive one by one: no hand will open on an empty frame.
   warm() {
     if (this.warmed) return; this.warmed = true; const { WEAPONS = {}, RELICS = {} } = this.texts, list = ['frame', ...['page', ...Object.keys(WEAPONS), ...Object.keys(RELICS)].map((id) => 'plate_' + id)];
-    const next = () => { const f = list.shift(); if (f) image(`${this.base}ui/${f}.webp`).then(() => setTimeout(next, 150)); }; setTimeout(next, 3000);
+    const next = () => { const f = list.shift(); if (f) image(`${this.base}ui/${f}.webp`).then(() => setTimeout(next, 150)); }; setTimeout(() => load(this.base + 'ui/').catch(() => {}).then(next), 2500);
   }
 
   measure() {
@@ -181,14 +190,16 @@ export class UI {
     box.style.cssText = `position:relative;width:${s.h * s.dot * 0.8}px;height:${s.w * s.dot}px`; css.position = 'absolute'; css.left = css.top = '50%'; css.margin = 0; css.transform = 'translate(-50%,-50%) rotate(90deg)'; box.append(s.canvas); t.prepend(box);
   }
 
-  // Nothing is written there, but thumbs know: the top of the screen, touched, shows a sleeping eye. Touched again, the game waits.
+  // A small stone, shut, at the top of the picture, as long as nobody is near. Touched, he looks at himself. It beats when something new waits for him there.
+  // In a fight it is not there: it takes two touches, so that no thumb ever does it by mistake.
   makePeek() {
-    const p = (this.peek = document.createElement('div')); p.className = 'peek'; p.style.display = 'none'; this.root.append(p);
-    let seen = 0;
-    p.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); if (performance.now() - seen < 2400 && seen) { seen = 0; this.hold(); return; }
-      seen = performance.now(); const s = p.eye || (p.eye = sleepingEye(this.base + 'ui/')); p.append(s.canvas); s.set(1);
-      this.clock.run(2.4, (k) => s.set(k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3)).then(() => { if (performance.now() - seen >= 2300) s.canvas.remove(); });
+    const p = (this.peek = document.createElement('div')); p.className = 'peek'; p.style.display = 'none'; this.root.append(p); let seen = -9, v = 0, calm = 0, flash = 0, drawn = '';
+    this.glimpse = () => { flash = 1; };
+    p.addEventListener('pointerdown', (e) => { e.preventDefault(); const t = this.clock.t; if (v > 0.2 && (calm > 0 || t - seen < 2.4)) { seen = -9; this.buzz(7); this.hold(); } else seen = t; });
+    this.clock.add((dt) => {
+      if (this.screen || !this.started) { v = calm = flash = 0; return; } const { who } = this, quiet = !!who?.here && !who.sealed; calm = quiet ? calm + dt : 0; flash = Math.max(0, flash - dt * 1.3);
+      const t = this.clock.t, waits = quiet && who.waits, want = Math.max(t - seen < 2.4 ? 1 : 0, calm > 1 ? (waits ? 0.74 + 0.26 * Math.sin(t * 3.4) : 0.6) : 0, flash > 0 ? Math.min(1, flash * 1.6) : 0); v += (want - v) * Math.min(1, dt * (want > v ? 7 : 5));
+      const step = Math.round(v * 24), key = `${step} ${waits}`; if (key === drawn) return; drawn = key; const s = p.eye || (p.eye = eye()); if (!s.canvas.isConnected) p.append(s.canvas); s.canvas.style.visibility = step ? '' : 'hidden'; if (step) s.set(step / 24, waits);
     });
   }
 

@@ -21,6 +21,7 @@ const CSS = `
 .veil .choice .cur{position:absolute;right:100%;margin-right:-12px;top:0;bottom:0;display:flex;align-items:center}
 .veil .choice:focus-visible .word,.veil .icon:focus-visible .dots{outline:1px dotted #617c71;outline-offset:6px}
 .veil .icon{position:absolute;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+.veil .tomb .icon{background:radial-gradient(closest-side,rgba(12,12,13,.94),rgba(12,12,13,.86) 52%,rgba(12,12,13,0))}
 .veil .sheet{position:absolute;left:0;top:0;transform-origin:50% 50%}
 .veil .plate{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .veil .plate button{position:absolute;inset:-6px}

@@ -5,6 +5,8 @@ import * as texts from '../src/data/texts.en.js';
 import { UI } from '../src/ui/ui.js';
 import { Input } from '../src/core/input.js';
 import { AudioBox } from '../src/audio/audio.js';
+import { Things } from '../src/game/things.js';
+import { Growth } from '../src/game/growth.js';
 
 const q = new URLSearchParams(location.search), still = q.get('still') === '1', $ = (id) => document.getElementById(id), canvas = $('game'), log = $('log');
 document.body.classList.toggle('still', still);
@@ -28,6 +30,14 @@ if (q.has('safe')) { ui.root.style.setProperty('--t', '47px'); ui.root.style.set
 const input = new Input(canvas); input.enabled = true;
 const lines = []; function say(s) { lines.push(s); while (lines.length > 9) lines.shift(); log.textContent = lines.join('\n'); }
 
+// ---- somebody who carries things and has scars: the real rules, on a man of straw
+function somebody({ give = ['casque', 'dent', 'fiole', 'bague', 'cloche', 'corde', 'hache'], learn = { strength: 7, dexterity: 4, breath: 2 }, scars = ['shoulder'], owed = 1, light = 0.7, dead = 23, sealed = false } = {}) {
+  const man = { weapon: 'epee', weaponDef: {}, alive: true, light, body: null }, bus = { on: () => () => {}, emit: (n, e) => { if (n === 'given') man.light = Math.min(1, man.light + e.light); say(`${n} ${e.thing?.id || e.id || e.path || ''} ${e.place || ''}`); } };
+  const ctx = { hero: man, bus, enemies: [], relics: { apply() {}, wear() {}, maxLight: 1 } }, rng = { next: Math.random }; ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); const { growth, things } = ctx;
+  for (const id of give) things.accept({ kind: texts.WEAPONS[id] ? 'weapon' : 'relic', id }); things.fresh.clear(); Object.assign(growth.n, learn); for (const id of scars) growth.scars.add(id); growth.owed = owed; growth.part.strength = 1.4;
+  return (ui.who = { things, growth, get light() { return man.light; }, dead, memory: (id) => texts.MEMORIES[id][growth.n[id] - 1] || '', known: new Set(['dent', 'epee', 'casque']), here: true, sealed, waits: false, offer: () => growth.offer(rng), done: () => { T.left = things.leave().map((t) => t.id); } });
+}
+
 const order = texts.PAGE_ORDER, upTo = (n) => ({ uncovered: order.slice(0, n), fresh: n ? order[n - 1] : null });
 const pairs = [['relic:bague', 'relic:dent'], ['weapon:hache', 'relic:main'], ['relic:alliance', 'relic:meche'], ['weapon:or', 'weapon:lance'], ['relic:page', 'relic:cendre']], items = (l) => l.map((s) => { const [kind, id] = s.split(':'); return { kind, id }; });
 let turn = 0, deaths = 7;
@@ -40,7 +50,9 @@ const SHOW = {
   page: async (o = {}) => { const yes = await ui.page(); const r = !yes ? 'refused' : o.result || ['won', 'lost', 'spent'][turn++ % 3]; await ui.pageResult(r); return r; },
   death: (o = {}) => { const n = o.n ?? deaths++; return ui.death({ ...upTo(Math.min(15, n)), step: 1 + (n % 8), kills: n * 2, best: 6, ...(n > 15 ? { fresh: null } : {}), ...o }); },
   ending: (o) => ui.ending({ depth: 0, ...o }),
-  hold: () => ui.hold(),
+  hold: () => { ui.who = null; return ui.hold(); },
+  tomb: (o) => { somebody(o); return ui.hold(); }, scar: (o) => { const w = somebody(o); return ui.scar({ choices: w.offer() }); },
+  notch: (o = {}) => { const path = texts.PATHS[o.path] ? o.path : ['strength', 'dexterity', 'breath'][turn++ % 3]; ui.notch({ path, n: turn + 3, line: texts.MEMORIES[path][turn % 8], scar: turn % 3 === 0, ...o }); },
   move: () => ui.hint('move'), strike: () => ui.hint('strike'), dodge: () => ui.hint('dodge'), heavy: () => ui.hint('heavy'), 'no hint': () => ui.hint(null),
   sound: () => { audio.unlock(); audio.play('hit_flesh'); say('hit_flesh'); }, forest: () => { audio.unlock(); audio.loop('amb_forest', { gain: 0.8, fade: 1 }); audio.music(['explore', 'combat', 'boss', null][turn++ % 4], { fade: 1.5 }); }, hush: () => audio.hush(1.5, 1),
 };
