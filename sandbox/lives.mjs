@@ -7,7 +7,7 @@ import { HINT_KEYS } from '../src/game/meta.js';
 
 const [, , skill = 'decent', lives = 40, seed = 1] = process.argv, budget = +(process.env.SEC || 60) * 1000;
 const dirs = [fileURLToPath(new URL('../public/assets/chars/', import.meta.url)), process.env.CHARS2 && process.env.CHARS2.replace(/\/?$/, '/')].filter(Boolean);
-const S = { step: {}, blow: {}, fights: {}, bites: {}, hits: 0, truths: 0, sever: 0, dur: [], wins: 0, perfect: 0, dodges: 0, guards: 0, parries: 0, gasps: 0, miss: 0, swings: 0, time: {}, seen: {} };
+const S = { step: {}, blow: {}, fights: {}, bites: {}, hits: 0, truths: 0, sever: 0, dur: [], wins: 0, perfect: 0, dodges: 0, guards: 0, parries: 0, gasps: 0, miss: 0, swings: 0, time: {}, seen: {}, notch: {}, scars: 0, weight: 0, spare: 0, learnt: [] };
 const inc = (o, k, v = 1) => { o[k] = (o[k] || 0) + v; }, first = new Map();
 let g = null, last = null;
 bus.on('notice', (e) => { if (!first.has(e.who)) first.set(e.who, { t: g.ctx.time, n: 0 }); });
@@ -21,6 +21,8 @@ bus.on('kill', (e) => { const f = first.get(e.target); if (!f) return; const k =
 bus.on('perfect', () => S.perfect++); bus.on('guard', () => S.guards++); bus.on('parry', () => S.parries++); bus.on('gasp', () => S.gasps++); bus.on('dodge', (e) => { if (!e.perfect) S.dodges++; }); bus.on('miss', (e) => { if (e.attacker === g?.ctx.hero) S.miss++; });
 bus.on('phase', (e) => { if (e.who === g?.ctx.hero && e.phase === 'hit') S.swings++; });
 bus.on('death', (e) => { inc(S.step, e.step); inc(S.blow, `${last?.type}:${last?.blow || 'late'}`); });
+
+bus.on('notch', (e) => { inc(S.notch, e.path); S.life = (S.life || 0) + 1; }); bus.on('scar', () => S.scars++); bus.on('things', () => { S.weight = Math.max(S.weight, g?.ctx.things?.weight || 0); });
 
 g = makeGame({ dirs }); for (const k of HINT_KEYS) g.ctx.meta.hints[k] = true;       // not the first evening
 g.ctx.meta.runs = 1; g.god = !!process.env.GOD; g.run.prepare({ seed: +seed }); g.run.open();
@@ -36,7 +38,7 @@ while (n < +lives && performance.now() - t0 < budget) {
     break;
   }
   if (g.ctx.meta.victories > wins) S.wins++;
-  S.dur.push(g.time - at); n++; g.ctx.meta = { ...g.ctx.meta, depth: 0 };
+  S.dur.push(g.time - at); S.learnt.push(S.life || 0); S.life = 0; n++; g.ctx.meta = { ...g.ctx.meta, depth: 0 };
 }
 S.dur.sort((a, b) => a - b);
 const pc = (a, b) => Math.round((100 * a) / Math.max(b, 1)) + '%';
@@ -44,5 +46,6 @@ console.log(`${skill}: ${n} lives, ${S.wins} reach the end (${pc(S.wins, n)}); a
 console.log('  dies in place', JSON.stringify(S.step), 'of', JSON.stringify(S.blow));
 console.log('  wounds per life', (Object.values(S.bites).reduce((a, b) => a + b, 0) / n).toFixed(1), JSON.stringify(S.bites));
 console.log(`  blows ${S.swings}, hits ${S.hits}, true ${pc(S.truths, S.hits)}, severed ${pc(S.sever, S.hits)}, missed ${pc(S.miss, S.swings)}; dodges ${S.dodges}, perfect ${S.perfect}; blades up ${S.guards}, parried ${S.parries} (${pc(S.parries, S.guards)}); out of breath ${S.gasps}`);
+S.learnt.sort((a, b) => a - b); console.log(`  notches per life ${(S.learnt.reduce((a, b) => a + b, 0) / n).toFixed(1)}, half of them have ${S.learnt[n >> 1]}, at most ${S.learnt[n - 1]}; ${JSON.stringify(S.notch)}; scars per life ${(S.scars / n).toFixed(1)}; the heaviest bag ${S.weight}`);
 console.log('  seconds spent per place', JSON.stringify(Object.fromEntries(Object.entries(S.time).map(([k, v]) => [k, Math.round(v / S.seen[k])]))));
 for (const [k, f] of Object.entries(S.fights)) console.log(`  ${k.padEnd(12)} ${String(f.n).padStart(4)} killed, ${(f.h / f.n).toFixed(1)} hits, ${(f.t / f.n).toFixed(1)} s from the first look to death, ${pc(f.true, f.n)} by a true blow`);

@@ -60,6 +60,17 @@ test('disturbed in the middle of the gesture, the weapon ends in the hand or in 
   }
 });
 
+test('a blow asked for at any moment of the gesture leaves, and ends', () => {
+  for (const w of WORN) {
+    const g = alone(w), h = g.ctx.hero, s = h.body.sheath; let hits = 0, tries = 0; const off = g.ctx.bus.on('phase', (e) => { if (e.who === h && e.phase === 'hit') hits++; });
+    for (let late = 0; late < 1.5; late += 0.06) {
+      h.command({ type: 'strike' }); run(g, 9, () => h.phase !== 'free' || s.state !== 'in'); assert.equal(s.state, 'in', w); run(g, late); hits = 0; tries++;
+      h.command({ type: 'strike' }); run(g, 0.05); const t = run(g, 3, () => h.phase !== 'free'); assert.ok(t < 2.5, `${w}: ${late.toFixed(2)} s into the gesture, the blow never ends (${h.phase})`); assert.equal(hits, 1, `${w}: ${late.toFixed(2)} s into the gesture, it does not leave`);
+    }
+    assert.ok(tries > 20); off(); g.dispose();
+  }
+});
+
 test('he dies with his weapon in its leather: it stays there', () => {
   const g = alone('epee'), h = g.ctx.hero; assert.equal(h.body.drop(), null); assert.equal(h.body.weapon, 'epee');
   h.command({ type: 'strike' }); run(g, 1); assert.ok(h.body.drop(), 'and falls when it was in his hand'); g.dispose();

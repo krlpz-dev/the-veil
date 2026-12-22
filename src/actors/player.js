@@ -159,6 +159,7 @@ export class Player {
     b.x = this.x; b.z = this.z; b.yaw = this.yaw;
     b.update(dt);
     if (this.phase === 'hit' && this.strike) this.cut();
+    if ((this.phase === 'wind' || this.phase === 'hit') && b.anim.act === null) { this.loading = false; this.setPhase('free'); }      // his arms are doing something else: nobody would ever tell him that the blow is over
   }
 
   serve(dt) {
@@ -382,7 +383,7 @@ export class Player {
     if (!this.armed) this.first = true;
     if (!s?.at) return;                                                          // a spear has no scabbard
     if (!this.armed) { if (s.state === 'hand') b.stow(); }
-    else if (s.state === 'in') { if (!s.away) b.anim.stop(); }                    // he thinks better of it
+    else if (s.state === 'in') { if (!s.away && p === 'free') b.anim.stop(); }    // he thinks better of it. A blow has taken his arms already: it must not be stopped
     else if (s.state === 'home') { if (p === 'free') b.bare(); else if (p !== 'stagger') s.snap(p === 'wind' ? Math.min(0.1, this.act.move.wind * 0.7) : undefined); }
   }
   // How he carries himself: a leg drags once he has lost enough of himself, and does not hesitate between the two gaits.
