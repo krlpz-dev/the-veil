@@ -6,7 +6,7 @@ import { Animator } from '../anim/animator.js';
 import { Reactions } from '../anim/react.js';
 import { Feet } from '../anim/feet.js';
 import { SecondHand } from '../anim/hold.js';
-import { Sheath } from '../anim/sheath.js';
+import { Sheath, beside } from '../anim/sheath.js';
 import { Aim } from '../anim/aim.js';
 import { Crawl } from '../anim/crawl.js';
 import { gaze, layers } from '../anim/layers.js';
@@ -39,7 +39,7 @@ export class Body {
     this.pos = new Float32Array(NJ * 3); this.quat = new Float32Array(NJ * 4); this.prevPos = new Float32Array(NJ * 3); this.prevQuat = new Float32Array(NJ * 4); this.lay = new Float32Array(NJ * 3);
 
     const kg = (MASS[asset.id] || 70) / 70; this.anim = new Animator(asset.clips); this.react = new Reactions(); this.react.give = clamp(1 / Math.sqrt(kg), 0.4, 1.2); this.anim.weight = Math.max(1, Math.sqrt(this.scale) * kg ** 0.25);
-    this.feet = new Feet(asset.skel); this.left = new SecondHand(asset.skel); this.sheath = new Sheath(this);
+    this.feet = new Feet(asset.skel); this.left = new SecondHand(asset.skel); this.sheath = new Sheath(this); this.other = new Sheath(this); this.second = null; // other: the weapon he does not use, asleep on him
     this.aim = new Aim(); this.anim.crossing = (clip) => this.aim.crossing(this, clip); this.aimAt = null; this.held = 0;                                 // the body our blows are for: `aimAt` if set, otherwise owner.target.body
     this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
     this.crawl = null; this.tumble = null; this.fallT = 0; this.seat = null; this.slip = { x: 0, z: 0, yaw: 0 }; this.agony = 0;
@@ -87,6 +87,14 @@ export class Body {
       this.wmesh.matrixAutoUpdate = false; this.wmesh.frustumCulled = false; this.wmesh.name = id; this.group.add(this.wmesh);
     }
     this.sheath.fit(id); this.ready = false;
+  }
+  // The one he does not use. It sleeps where the other one leaves it room.
+  bear(id) {
+    const o = this.other, d = id ? this.weapons?.defs?.[id] || BLADES[id] : null; if (this.smesh) { this.group.remove(this.smesh); this.smesh.material.dispose(); this.smesh = null; }
+    this.second = d ? id : null; o.fit(this.second, d, d ? beside(this.asset, this.weapon, id) : null); if (!o.at) return; o.sleep(); this.ready = false;
+    const m = this.weapons?.material, model = this.material && m ? (typeof m === 'function' ? m(id) : m) : null; if (!model) return;
+    const iron = twin(model), u = iron.uniforms; if (u?.uDim) { u.uDim = { value: u.uDim.value * 0.62 }; u.uShine = { value: 0.4 }; }                          // only what he holds shines
+    this.smesh = new Mesh(this.weapons.meshes?.[id] || plainBlade(d), iron); this.smesh.matrixAutoUpdate = false; this.smesh.frustumCulled = false; this.smesh.name = 'second'; this.group.add(this.smesh);
   }
   // The weapon goes back where it sleeps: a gesture of the arms, the legs go on. False when it has no such place.
   stow() { return this.gesture('stow', 'in', this.sheath.state === 'hand'); }
@@ -156,10 +164,10 @@ export class Body {
     if (this.rag) { this.rag.read(this.pos, this.quat); this.x = this.pos[0]; this.z = this.pos[2]; }
     else if (this.tumble) { this.tumble.read(this.pos, this.quat); this.falling(dt); }
     else { this.motion(dt); this.watch(); if (this.crawl) this.drag(dt); this.anim.update(dt, this.yaw); layers(this, dt); this.pose(); }
-    if (!this.ready) this.sheath.swung = false; this.sheath.follow(dt); this.volumes();
+    if (!this.ready) this.sheath.swung = this.other.swung = false; this.sheath.follow(dt); this.other.follow(dt); this.volumes();
     if (!this.ready) { this.ready = true; pp.set(this.pos); pq.set(this.quat); this.volumes(); this.volumes(); }
     this.sphere.center.set(this.pos[0], this.pos[1], this.pos[2]);
-    if (this.cape) this.cape.strap = this.sheath.strap(), this.cape.step(dt, this.pos, this.quat, null, this.wind);
+    if (this.cape) { const [a, b] = this.cape.straps; a.ends = this.sheath.strap(); b.ends = this.other.strap(); this.cape.step(dt, this.pos, this.quat, null, this.wind); }
     this.show(dt);
   }
 
@@ -212,6 +220,7 @@ export class Body {
       const d = this.def, x = d.x || 0; this.weaponAt(V, 0, Q, 0); this.sheath.place(V, 0, Q, 0); this.along(this.blade, x, d.blade[0], d.blade[1]); if (this.haft.on) this.along(this.haft, 0, 0.1, x ? d.blade[1] : d.blade[0]);
       if (this.wmesh) this.carry(this.wmesh, V, Q); if (this.sheath.mesh) this.carry(this.sheath.mesh, this.sheath.p, this.sheath.q);
     }
+    { const o = this.other; if (o.mesh) this.carry(o.mesh, o.p, o.q); if (this.smesh) this.carry(this.smesh, o.p, o.q); }
     this.fist(this.fists.R, J.RightForeArm, J.RightHand, SEG.foreR, this.asset.fists.R); this.fist(this.fists.L, J.LeftForeArm, J.LeftHand, SEG.foreL, this.asset.fists.L);
   }
   along(s, x, y0, y1) { qrot(V, 3, Q, 0, x, y0, 0); qrot(V, 6, Q, 0, x, y1, 0); move(s, V[0] + V[3], V[1] + V[4], V[2] + V[5], V[0] + V[6], V[1] + V[7], V[2] + V[8]); }
@@ -303,7 +312,7 @@ export class Body {
 
   dispose() {
     for (const l of this.loose) { l.piece.remove(); l.bones?.dispose(); if (l.bones) l.mesh?.material.dispose(); } this.loose.length = 0;
-    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.sheath.strip(); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
+    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.sheath.strip(); this.bear(null); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
     this.gone = true;
   }
 }

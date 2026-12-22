@@ -120,7 +120,7 @@ export class Cape extends Cloth {
     this.from = new Int32Array(this.n); this.reach = F(this.n);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { this.from[id(c, r)] = c; this.reach[id(c, r)] = r * row * 1.015; }
     this.cap = F(12 * 7); this.cap0 = F(12 * 7); this.old = F(3); this.go = F(3); this.time = 0;
-    this.strap = null; this.s0 = F(6); this.s1 = F(6); this.tied = false;      // strap: the two ends of what is worn over the wool
+    this.straps = [null, null].map(() => ({ ends: null, a: F(6), b: F(6), tied: false }));      // what is worn over the wool: its two ends now, or null, and where they were
     this.build(torn, makeRng(seed));
   }
 
@@ -157,20 +157,20 @@ export class Cape extends Cloth {
     const wk = 1 / dt, e = 1 - Math.exp(-dt * 20), g = this.go; g[0] += (dx * wk - g[0]) * e; g[1] += (dy * wk - g[1]) * e; g[2] += (dz * wk - g[2]) * e; if (!(Math.abs(g[0]) + Math.abs(g[1]) + Math.abs(g[2]) < 20)) g.fill(0);
     const hip = this.at.Hips * 3, n = Math.max(1, Math.ceil(dt * RATE - 1e-6)), h = dt / n, w = wind || NONE, floor = !this.floorAt || this.floorAt(pos[k], pos[k + 2]) > -1 ? 0.014 : -1e9;
     const gust = 1 + 0.5 * Math.sin(this.time * 1.7) + 0.35 * Math.sin(this.time * 4.1 + 1), { bx, by, bz, main } = this;
-    this.share = 1 / n; const strap = this.strap; if (strap) { this.s0.set(this.tied ? this.s1 : strap); this.s1.set(strap); } this.tied = !!strap;
+    this.share = 1 / n; const { straps } = this; for (const o of straps) { if (o.ends) { o.a.set(o.tied ? o.b : o.ends); o.b.set(o.ends); } o.tied = !!o.ends; }
     for (let s = 1; s <= n; s++) {
       const t = s / n; this.normals();
       this.fall(h, w.x * gust, w.y * gust, w.z * gust, G, g);
       for (let i = 0; i < cols * 3; i++) x[i] = a0[i] + (a1[i] - a0[i]) * t;
-      this.hold(); this.hold(main); this.tether(this.from, this.reach); this.collide(t, floor, bx, by, bz); this.hold(main); if (strap) this.press(t); this.collide(t, floor, bx, by, bz);
+      this.hold(); this.hold(main); this.tether(this.from, this.reach); this.collide(t, floor, bx, by, bz); this.hold(main); for (const o of straps) if (o.ends) this.press(o, t); this.collide(t, floor, bx, by, bz);
       this.behind(pos[k], pos[k + 2], pos[hip], pos[hip + 2]); this.speeds(h); this.smooth(h);
     }
     for (let i = 0; i < x.length; i++) if (!(Math.abs(x[i]) < 1e6)) { this.reset(pos, quat); v.fill(0); break; }
     if (!this.lazy) this.refresh();
   }
-  // A scabbard on the back holds the wool against it: along that line the cloth does not pass over the leather.
-  press(t) {
-    const { cols, n, x, o, bx, by, bz, s0, s1 } = this, u = 1 - t, ax = s0[0] * u + s1[0] * t, ay = s0[1] * u + s1[1] * t, az = s0[2] * u + s1[2] * t, ex = s0[3] * u + s1[3] * t - ax, ey = s0[4] * u + s1[4] * t - ay, ez = s0[5] * u + s1[5] * t - az, L = ex * ex + ey * ey + ez * ez || 1;
+  // A scabbard on the back holds the wool against him: along that line the cloth does not pass over the leather.
+  press({ a: s0, b: s1 }, t) {
+    const { cols, n, x, o, bx, by, bz } = this, u = 1 - t, ax = s0[0] * u + s1[0] * t, ay = s0[1] * u + s1[1] * t, az = s0[2] * u + s1[2] * t, ex = s0[3] * u + s1[3] * t - ax, ey = s0[4] * u + s1[4] * t - ay, ez = s0[5] * u + s1[5] * t - az, L = ex * ex + ey * ey + ez * ez || 1;
     for (let i = cols; i < n; i++) {
       const a = i * 3, px = x[a] - ax, py = x[a + 1] - ay, pz = x[a + 2] - az; let s = (px * ex + py * ey + pz * ez) / L; s = s < 0 ? 0 : s > 1 ? 1 : s;
       const dx = px - ex * s, dy = py - ey * s, dz = pz - ez * s, b = dx * bx + dy * by + dz * bz + 0.03; if (b <= 0) continue;

@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, Mesh, RGBAFormat, SRGBColorSpace } from 'three';
 import { J } from './skeleton.js';
-import { qarc, qmul, qnlerp, qnorm, qrot } from './flat.js';
+import { qarc, qimul, qirot, qmul, qnlerp, qnorm, qrot } from './flat.js';
+import { frame } from './limb.js';
 import { clamp, lerp, smooth } from '../core/mathx.js';
 import { makeRng } from '../core/rng.js';
 import { twin } from './flesh.js';
@@ -23,8 +24,8 @@ export class Sheath {
   get awake() { return this.state === 'hand' || this.state === 'out' || this.state === 'snap'; }
 
   // Another weapon: its leather comes with it.
-  fit(id) {
-    this.strip(); const b = this.b, d = b.def; this.at = (id && b.asset.stow?.[id]) || null; this.state = 'hand'; this.k = this.slide = 0; this.swung = false; if (!this.at || !d) { this.at = null; return; }
+  fit(id, d = this.b.def, at = this.b.asset.stow?.[id]) {
+    this.strip(); const b = this.b; this.at = (id && at) || null; this.state = 'hand'; this.k = this.slide = 0; this.swung = false; if (!this.at || !d) { this.at = null; return; }
     this.len = d.blade[1];
     const m = b.weapons?.material, model = b.material && m ? (typeof m === 'function' ? m(id) : m) : null; if (!model) return;
     const own = twin(model); if (own.uniforms?.map) { own.uniforms.map = { value: hide() }; own.uniforms.normalMap = { value: flat(128, 128, 255) }; own.uniforms.ormMap = { value: flat(255, 190, 0) }; }
@@ -64,7 +65,7 @@ export class Sheath {
 
   // Worn on the back, over the cape: the two ends of the leather. Null for what hangs from the belt.
   strap() {
-    const w = this.at; if (!w || w.swing) return null; const o = this.ends, { p, q } = this, a = w.loop ? -0.12 : 0.06, b = this.len;
+    const w = this.at; if (!w || w.swing) return null; const o = this.ends, { p, q } = this, [a, b] = w.tie || [w.loop ? -0.12 : 0.06, this.len];
     qrot(o, 0, q, 0, 0, a, 0); qrot(o, 3, q, 0, 0, b, 0); for (let i = 0; i < 6; i++) o[i] += p[i % 3]; return o;
   }
 
@@ -74,6 +75,22 @@ export class Sheath {
     if (k <= 0) return; const { p, q } = this; qrot(P, 0, q, 0, 0, -this.slide, 0);
     for (let i = 0; i < 3; i++) o[oi + i] = lerp(o[oi + i], p[i] + P[i], k); qnlerp(r, ri, r, ri, q, 0, k); qnorm(r, ri);
   }
+}
+
+// ---------- two weapons on one body
+// Where the second one sleeps when the first has taken its place: the other hip, the other shoulder. A spear crosses the back, iron up.
+// Measured like the places of tools/anims_carry.py, on somebody of 1.8 m who stands straight: x to his left, y up, z in front; way: where the point looks, flat: where its flat side does.
+const BESIDE = {
+  epee: { on: 'Spine', at: [-0.2, 1.5, -0.25], way: [0.42, -0.905, -0.03], flat: [0, 0, 1] },
+  dague: { on: 'Hips', at: [-0.21, 1.02, 0.12], way: [-0.12, -0.9, -0.42], flat: [1, -0.1, 0], swing: true },
+  or: { on: 'Spine', at: [0.2, 1.5, -0.285], way: [-0.42, -0.905, -0.03], flat: [0, 0, 1] },
+  hache: { on: 'Spine', at: [0.15, 1.36, -0.285], way: [-0.4, -0.915, -0.03], flat: [0, 0, 1], loop: 0.3 },
+  lance: { on: 'Spine', at: [0, 1.12, -0.285], way: [0.36, 0.93, 0.02], flat: [0, 0, 1], loop: 0.2, tie: [-0.7, 0.45] },
+};
+export function beside(asset, used, id) {
+  const own = asset.stow?.[id], his = asset.stow?.[used], w = BESIDE[id]; if (!asset.stow) return null; if (own && own.on !== his?.on) return own; if (!w) return null;
+  const { bindPos: b, bindQuat: r, hipsY } = asset.skel, k = hipsY / 0.98, j = J[w.on], l = Math.hypot(...w.way), p = new Float32Array(3), q = new Float32Array(4);
+  qirot(p, 0, r, j * 4, w.at[0] * k - b[j * 3], w.at[1] * k - b[j * 3 + 1], w.at[2] * k - b[j * 3 + 2]); frame(Q, 0, w.way[0] / l, w.way[1] / l, w.way[2] / l, ...w.flat); qimul(q, 0, r, j * 4, Q, 0); qnorm(q, 0); return { ...w, p, q };
 }
 
 // ---------- leather, once per weapon
@@ -88,11 +105,11 @@ function hide() {
 }
 // Rings of six points along the blade: [height, half width, half thickness, v].
 function leather(id, d, w) {
-  if (made.has(id)) return made.get(id); const a = d.blade[0], b = d.blade[1] + 0.012, k = clamp(d.length / 1.02, 0.62, 1.05);
+  const own = `${id} ${w.loop || ''}`; if (made.has(own)) return made.get(own); const a = d.blade[0], b = d.blade[1] + 0.012, k = clamp(d.length / 1.02, 0.62, 1.05);
   const rows = w.loop ? [[w.loop - 0.035, 0.026, 0.026, 0.5], [w.loop + 0.035, 0.026, 0.026, 0.95]] : [
     [a, 0.037 * k, 0.019 * k, 0.02], [a + 0.05 * k, 0.036 * k, 0.018 * k, 0.2], [a + 0.05 * k, 0.032 * k, 0.0155 * k, 0.3], [lerp(a, b, 0.5), 0.028 * k, 0.0135 * k, 0.65], [b - 0.1 * k, 0.022 * k, 0.012 * k, 0.98], [b - 0.1 * k, 0.026 * k, 0.015 * k, 0.2], [b - 0.02 * k, 0.018 * k, 0.012 * k, 0.05], [b, 0.006, 0.005, 0.02]];
   const N = 6, pos = [], uv = [], nor = [], idx = [];
   rows.forEach(([y, x, z, v]) => { for (let i = 0; i <= N; i++) { const t = (i / N) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), l = Math.hypot(c / x, s / z); pos.push(c * x, y, s * z); nor.push(c / x / l, 0, s / z / l); uv.push(i / N, v); } });
   for (let r = 0; r + 1 < rows.length; r++) for (let i = 0; i < N; i++) { const o = r * (N + 1) + i, u = o + N + 1; idx.push(o, u, o + 1, o + 1, u, u + 1); }
-  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); made.set(id, g); return g;
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); made.set(own, g); return g;
 }

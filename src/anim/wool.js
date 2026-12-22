@@ -42,8 +42,10 @@ function under(cape, body) {
       const x = (C[k] + 2 * C[k + 3]) / 3 - pos[chest], y = (C[k + 1] + 2 * C[k + 4]) / 3 - pos[chest + 1], z = (C[k + 2] + 2 * C[k + 5]) / 3 - pos[chest + 2];
       C[k + 6] = body.missing & (1 << seg) ? 0 : (f.r + 0.015) * smooth((x * this.bx + y * this.by + z * this.bz - 0.02) / 0.09);
     }
-    const s = body.sheath, w = s?.at; if (!w?.swing || this.nc >= 12) return; const k = this.nc++ * 7;       // a scabbard at the belt lifts the edge of the cape
-    qrot(T, 0, s.q, 0, 0, s.len * 0.45, 0); for (let c = 0; c < 3; c++) C[k + c] = s.p[c] + T[c]; qrot(T, 0, s.q, 0, 0, s.len, 0); for (let c = 0; c < 3; c++) C[k + 3 + c] = s.p[c] + T[c]; C[k + 6] = 0.03;
+    for (const s of [body.sheath, body.other]) {
+      if (!s?.at?.swing) continue; if (this.nc >= 12) return; const k = this.nc++ * 7;       // a scabbard at the belt lifts the edge of the cape
+      qrot(T, 0, s.q, 0, 0, s.len * 0.45, 0); for (let c = 0; c < 3; c++) C[k + c] = s.p[c] + T[c]; qrot(T, 0, s.q, 0, 0, s.len, 0); for (let c = 0; c < 3; c++) C[k + 3 + c] = s.p[c] + T[c]; C[k + 6] = 0.03;
+    }
   };
 }
 

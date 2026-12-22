@@ -37,7 +37,7 @@ export class Player {
   revive() {
     this.light = 1; this.alive = true; this.phase = 'free'; this.iframe = false; this.loading = false; this.held = false;
     this.want = null; this.wantT = 0; this.wantX = this.wantZ = 0; this.waiting = 0;
-    this.side = 0; this.sideT = 0; this.lx = this.ly = 0; this.dodgeT = 0; this.restT = 0; this.parryT = 0; this.open = 0;
+    this.second = null; this.side = 0; this.sideT = 0; this.lx = this.ly = 0; this.dodgeT = 0; this.restT = 0; this.parryT = 0; this.open = 0;
     this.breath = 1; this.winded = false; this.breathT = 0; this.gaspT = 0;
     this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.foe = null; this.locked = 0; this.auto = null; this.still = 0;
     this.lame = false; this.kit = ''; this.armed = this.ready = true; this.calm = 0; this.first = false;      // armed: the weapon should be in his hands; ready: how he carries himself now; first: it has not struck since it was asleep
@@ -45,7 +45,9 @@ export class Player {
     this.act.move = null;
   }
 
-  equip(id) { this.weapon = id; this.weaponDef = WEAPONS[id]; this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); }
+  equip(id) { this.weapon = id; this.weaponDef = WEAPONS[id]; this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); this.bear(this.second); }
+  // The weapon he carries and does not use.
+  bear(id) { this.second = id; this.body?.bear?.(id); }
   // Nothing has begun yet: it sleeps.
   asleep() { this.armed = false; this.first = true; this.calm = PEACE.wait; this.body?.sheath?.sleep(); }
   place(x, z, yaw) { this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }

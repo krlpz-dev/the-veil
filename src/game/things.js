@@ -83,6 +83,6 @@ export class Things {
   act() {
     const { relics, hero } = this.ctx, id = this.at.held.id;
     relics.wear(WORN.map((p) => this.at[p]?.id).filter(Boolean));
-    if (hero.weapon !== id || !hero.weaponDef) { if (hero.body) hero.equip(id); else hero.weapon = id; }
+    const rest = this.at.rest?.id || null; if (hero.weapon !== id || !hero.weaponDef) { if (hero.body) hero.equip(id); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
   }
 }

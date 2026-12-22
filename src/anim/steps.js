@@ -26,7 +26,7 @@ const BOW = [[0, 0], [0.06, 6], [0.2, 6], [0.29, 9], [0.42, 1], [END, 0]];
 const OPEN = [[0, 0], [0.06, 12], [0.2, 10], [0.36, 2], [END, 0]];
 
 function step(d, guard, way) {
-  const { d: [dx, dz], push, lead, heel, edge, land, over } = way, n = Math.round(END * FPS) + 1, out = new Int16Array(n * POSE), side = Math.abs(dx); d.like(guard).stand();
+  const { d: [dx, dz], push, lead, heel, edge, land, over } = way, n = Math.round(END * FPS) + 1, out = new Int16Array(n * POSE); d.like(guard).stand();
   const ball = (k) => d.sole[k].ball.map((v) => v / d.s), P = ball(push), L = ball(lead), along = (b) => b[0] * dx + b[2] * dz, p0 = along(P), l0 = along(L), l1 = STEP.dist + l0 + over, p1 = STEP.dist + p0;
   const nose = (k) => { const u = d.sole[k].up, l = Math.hypot(u[0], u[2]) || 1; return [-u[0] / l, -u[2] / l]; }, fp = nose(push), fl = nose(lead);
   const body = (t) => {

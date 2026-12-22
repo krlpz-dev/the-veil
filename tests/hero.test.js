@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { makeGame } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { WEAPONS } from '../src/data/weapons.js';
+import { J } from '../src/anim/skeleton.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; };
@@ -94,5 +95,14 @@ test('a quick step: both hands stay on the weapon, his eyes on them, and the foo
     });
     assert.ok(way > 1.85 && way < 2.15, `${name}: ${way.toFixed(2)} m`); assert.ok(slide < 0.02, `${name}: a foot slides ${(slide * 100).toFixed(1)} cm in a picture`); if (two) assert.ok(grip > 0.9, `${name}: the left hand lets go (${grip.toFixed(2)})`);
     assert.ok(low > 0.66, `${name}: hips at ${low.toFixed(2)} m`); assert.ok(off < 0.5, `${name}: ${off.toFixed(2)} rad off them`); assert.ok(air > 5, `${name}: ${air} pictures off the ground`); g.dispose();
+  }
+});
+
+test('the other weapon is on him, and never where the first one sleeps', () => {
+  for (const a of NAMES) for (const b of NAMES) {
+    if (a === b) continue; const g = alone(b), h = g.ctx.hero, T = g.ctx.things, o = () => h.body.other, name = `${a} in his hand, ${b} on him`; assert.equal(o().at, null); T.accept({ kind: 'weapon', id: a }); run(g, 0.5);
+    assert.equal(h.body.weapon, a, name); assert.equal(h.body.second, b, name); assert.ok(o().at && o().away, name + ': it has a place'); const p = h.body.pos, chest = J.Spine * 3, d = Math.hypot(o().p[0] - p[chest], o().p[1] - p[chest + 1], o().p[2] - p[chest + 2]); assert.ok(d < 0.8, `${name}: ${d.toFixed(2)} m from his chest`);
+    const s = h.body.sheath; if (s.at) assert.ok(apart(o().p, s.p) > 0.25, `${name}: ${apart(o().p, s.p).toFixed(2)} m between the two grips`);
+    assert.ok(T.move('rest', 'held')); run(g, 0.2); assert.equal(h.body.weapon, b); assert.equal(h.body.second, a, name + ', then the other way round'); T.move('rest', 'ground0'); run(g, 0.1); assert.equal(o().at, null, 'left on the ground, it is not on him any more'); g.dispose();
   }
 });
