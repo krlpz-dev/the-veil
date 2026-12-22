@@ -7,7 +7,7 @@ import { Thumb } from './thumb.js';
 import { title } from './title.js';
 import { loot } from './loot.js';
 import { page, pageResult } from './abyss.js';
-import { death, prepareDeath } from './death.js';
+import { death } from './death.js';
 import { ending } from './ending.js';
 import { hold } from './pause.js';
 import { eye } from './icons.js';
@@ -26,7 +26,7 @@ import { notch } from './notch.js';
 //   ui.hint('move'|'strike'|'dodge'|'heavy'|null)
 //   await ui.loot({items:[{kind, id}], known})        -> id | null
 //   await ui.page() -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused')
-//   await ui.death({uncovered, fresh, step, kills, best})   resolves at the tap on "Encore"
+//   await ui.death({places, kills})                   resolves at the tap on "Again".  ui.gone(): his body is no longer there
 //   await ui.ending({depth}) -> 'look' | 'turn'
 //   ui.notch({path, n, line, scar})                   he has learnt something: notch.js.  ui.glimpse(): the mark at the top shows that he did, at once
 //   ui.gate       the stone that shuts on the picture: gate.js
@@ -57,11 +57,12 @@ export class UI {
   sound(name, o) { try { this.audio?.play?.(name, o); } catch (e) { console.warn(e); } }
 
   // ---- screens
-  title(o) { return this.guard(title(this, o), undefined).then(() => { prepareDeath(this); this.warm(); }); }
+  title(o) { return this.guard(title(this, o), undefined).then(() => this.warm()); }
   loot(o) { return this.guard(loot(this, o), null); }
   page(o) { return this.guard(page(this, o), false); }
   pageResult(key) { return this.guard(pageResult(this, key), undefined); }
   death(o) { return this.guard(death(this, o), undefined); }
+  gone() { this.screen?.gone?.(); }
   ending(o) { return this.guard(ending(this, o), 'turn'); }
   hint(key) { hint(this, key); }
   notch(o) { if (this.screen) return; this.whisper(null); try { notch(this, o); } catch (e) { console.error('[ui]', e); } }

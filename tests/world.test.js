@@ -10,7 +10,6 @@ import { campNames } from '../src/world/camps.js';
 import { shape, VARIANTS } from '../src/world/shapes.js';
 import { KINDS } from '../src/data/biomes.js';
 import { ENEMIES } from '../src/data/enemies.js';
-import { PAGE_ORDER } from '../src/data/texts.en.js';
 import { makeRng } from '../src/core/rng.js';
 import * as M from '../src/game/meta.js';
 import { existsSync, readFileSync } from 'node:fs';
@@ -188,12 +187,16 @@ test('the pack finds the way round walls, even thin ones, even from against them
   assert.ok(lost <= 1, `${lost} of ${n} walkers are lost`);
 });
 
-test('what survives death', () => {
-  let m = M.freshMeta(); assert.ok(M.isFirstRun(m)); const out = [];
-  for (let k = 0; k < PAGE_ORDER.length + 2; k++) { m = M.startRun(m); const r = M.recordDeath(m, { step: (k % 9) + 1, weapon: 'hache', relics: [], kills: 3 }); m = r.meta; out.push(r.fresh); }
-  assert.deepEqual(out.slice(0, PAGE_ORDER.length), PAGE_ORDER); assert.deepEqual(out.slice(-2), [null, null]); assert.deepEqual(M.uncovered(m), PAGE_ORDER); assert.equal(m.best, 9); assert.equal(m.last.weapon, 'hache'); assert.ok(!M.isFirstRun(m));
+test('nothing survives death but the counts, what the thumb has learnt, and a body', () => {
+  let m = M.freshMeta(); assert.ok(M.isFirstRun(m));
+  for (let k = 0; k < 9; k++) {
+    m = M.startRun(m); for (const id of ['dent', 'cloche']) m = M.knowRelic(m, id); m = M.knowTruth(m, 'dague'); m = M.hear(m, 'breath'); m = M.hintDone(m, 'parry'); m = { ...m, depth: 2 };
+    m = M.recordDeath(m, { step: (k % 9) + 1, weapon: 'hache', relics: ['dent'], kills: 3 });
+    assert.deepEqual([m.relics, m.truths, m.weapons, m.heard, m.depth], [[], [], ['epee'], { strength: 0, dexterity: 0, breath: 0 }, 0]); assert.deepEqual(m.last, { step: (k % 9) + 1, weapon: 'hache', relics: ['dent'], depth: 2 });
+  }
+  assert.equal(m.best, 9); assert.equal(m.deaths, 9); assert.equal(m.kills, 27); assert.ok(m.hints.parry); assert.ok(!M.isFirstRun(m));
   const v = M.recordVictory(m, { looked: true }); assert.equal(v.depth, 1); assert.equal(v.last, null); assert.equal(M.recordVictory(m).depth, 0);
-  for (const bad of [null, 3, 'x', [], { runs: -4, best: 99, last: { step: 40, weapon: 'x' }, relics: ['nope', 3], settings: { sound: 'yes' }, fragments: 1e9 }]) { const c = M.cleanMeta(bad); assert.equal(c.v, M.VERSION); assert.ok(c.best <= 9 && c.runs >= 0 && c.fragments <= PAGE_ORDER.length); assert.equal(c.last, null); assert.deepEqual(c.relics, []); assert.equal(c.settings.sound, true); }
+  for (const bad of [null, 3, 'x', [], { runs: -4, best: 99, last: { step: 40, weapon: 'x' }, relics: ['nope', 3], settings: { sound: 'yes' }, fragments: 1e9 }]) { const c = M.cleanMeta(bad); assert.equal(c.v, M.VERSION); assert.ok(c.best <= 9 && c.runs >= 0 && !('fragments' in c)); assert.equal(c.last, null); assert.deepEqual(c.relics, []); assert.equal(c.settings.sound, true); }
   const store = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, x) { this.d[k] = x; }, removeItem(k) { delete this.d[k]; } }; assert.ok(M.saveMeta(m, store)); assert.deepEqual(M.loadMeta(store), M.cleanMeta(m)); M.wipeMeta(store); assert.deepEqual(M.loadMeta(store), M.freshMeta());
   const angry = { getItem() { throw new Error('private'); }, setItem() { throw new Error('full'); }, removeItem() { throw new Error('no'); } }; assert.deepEqual(M.loadMeta(angry), M.freshMeta()); assert.equal(M.saveMeta(m, angry), false); assert.equal(M.wipeMeta(angry), false);
   store.d[M.KEY] = '{half'; assert.deepEqual(M.loadMeta(store), M.freshMeta());

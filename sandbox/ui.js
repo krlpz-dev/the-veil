@@ -38,20 +38,19 @@ function somebody({ give = ['casque', 'dent', 'fiole', 'bague', 'cloche', 'corde
   return (ui.who = { things, growth, get light() { return man.light; }, dead, memory: (id) => texts.MEMORIES[id][growth.n[id] - 1] || '', known: new Set(['dent', 'epee', 'casque']), here: true, sealed, waits: false, offer: () => growth.offer(rng), done: () => { T.left = things.leave().map((t) => t.id); } });
 }
 
-const order = texts.PAGE_ORDER, upTo = (n) => ({ uncovered: order.slice(0, n), fresh: n ? order[n - 1] : null });
 const pairs = [['relic:bague', 'relic:dent'], ['weapon:hache', 'relic:main'], ['relic:alliance', 'relic:meche'], ['weapon:or', 'weapon:lance'], ['relic:page', 'relic:cendre']], items = (l) => l.map((s) => { const [kind, id] = s.split(':'); return { kind, id }; });
 let turn = 0, deaths = 7;
 const SHOW = {
   title: (o) => ui.title({ deaths: 7, ...o }),
   'title, open': () => ui.title({ deaths: 23, open: true }),
-  whisper: (o = {}) => ui.whisper(o.text || texts.PLACES.foret[turn++ % 6], { dur: 2.4, ...o }),
+  whisper: (o = {}) => ui.whisper(o.text || texts.SIGHTS.foret_chene.lines[turn++ % 2], { dur: 2.4, ...o }),
   loot: (o = {}) => ui.loot({ items: items(o.items || pairs[turn++ % pairs.length]), known: new Set(o.known || ['dent']) }),
   'loot, one': (o = {}) => ui.loot({ items: items(o.items || ['relic:os_noir']), known: new Set() }),
   page: async (o = {}) => { const yes = await ui.page(); const r = !yes ? 'refused' : o.result || ['won', 'lost', 'spent'][turn++ % 3]; await ui.pageResult(r); return r; },
-  death: (o = {}) => { const n = o.n ?? deaths++; return ui.death({ ...upTo(Math.min(15, n)), step: 1 + (n % 8), kills: n * 2, best: 6, ...(n > 15 ? { fresh: null } : {}), ...o }); },
+  death: (o = {}) => { const n = o.n ?? deaths++; return ui.death({ places: n % 8, kills: n * 2, ...o }); }, gone: () => ui.gone(),
   ending: (o) => ui.ending({ depth: 0, ...o }),
   hold: () => { ui.who = null; return ui.hold(); },
-  tomb: (o) => { somebody(o); return ui.hold(); }, scar: (o) => { const w = somebody(o); return ui.scar({ choices: w.offer() }); },
+  tomb: (o) => { somebody(o); return ui.hold(); },
   notch: (o = {}) => { const path = texts.PATHS[o.path] ? o.path : ['strength', 'dexterity', 'breath'][turn++ % 3]; ui.notch({ path, n: turn + 3, line: texts.MEMORIES[path][turn % 8], scar: turn % 3 === 0, ...o }); },
   move: () => ui.hint('move'), strike: () => ui.hint('strike'), dodge: () => ui.hint('dodge'), heavy: () => ui.hint('heavy'), 'no hint': () => ui.hint(null),
   sound: () => { audio.unlock(); audio.play('hit_flesh'); say('hit_flesh'); }, forest: () => { audio.unlock(); audio.loop('amb_forest', { gain: 0.8, fade: 1 }); audio.music(['explore', 'combat', 'boss', null][turn++ % 4], { fade: 1.5 }); }, hush: () => audio.hush(1.5, 1),

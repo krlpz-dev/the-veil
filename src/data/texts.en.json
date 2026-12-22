@@ -10,40 +10,6 @@
     "spent": "You feel nothing.",
     "refused": "You choose to look away."
   },
-  "PAGE": [
-    "I copied out",
-    "the sentence",
-    "without reading it.",
-    "By morning",
-    "the town",
-    "was scratching",
-    "at my door.",
-    "Since then",
-    "I go down.",
-    "Each time",
-    "someone waits for me.",
-    "He is wearing",
-    "my hands.",
-    "He must not",
-    "be told"
-  ],
-  "PAGE_ORDER": [
-    5,
-    12,
-    8,
-    4,
-    10,
-    3,
-    2,
-    9,
-    6,
-    1,
-    7,
-    11,
-    14,
-    0,
-    13
-  ],
   "UI": {
     "open": "Open the eye",
     "again": "Again",
@@ -224,40 +190,450 @@
     "swipe": "Swipe with the left thumb to step aside.",
     "hold": "Press. Wait. Draw."
   },
-  "PLACES": {
-    "foret": [
-      "The birds left before you came.",
-      "Someone has scratched the bark, at the height of a man.",
-      "The path is packed hard. Many feet, all one way.",
-      "There is no wind. The leaves are moving.",
-      "Somebody left a lantern. It is still warm.",
-      "A dog was tied here. The rope is new."
-    ],
-    "ruines": [
-      "The wall goes on under the mist.",
-      "The table is laid for six.",
-      "Far below, something is walking at your pace.",
-      "Every door was shut from the outside.",
-      "Knees have worn the stone here.",
-      "A bell rang. There is no bell."
-    ],
-    "cour": [
-      "They were all standing, turned to the same spot.",
-      "The banners are clean.",
-      "They have kept your place."
-    ],
-    "feu": [
-      "The fire does not need wood.",
-      "Someone has just got up.",
-      "You sleep with your eyes open.",
-      "There are two bowls."
-    ],
-    "silence": [
-      "Nothing.",
-      "You have been here before.",
-      "She left no tracks."
-    ]
+  "SIGHTS": {
+    "foret_chene": {
+      "name": "An immense oak. Somebody sat down against it.",
+      "lines": [
+        "He sat down for a moment.",
+        "The tree is older than the road."
+      ]
+    },
+    "foret_tombes": {
+      "name": "A man has dug a grave for each of them. He stands in the last one.",
+      "lines": [
+        "The last one is the best dug.",
+        "He is waiting for somebody to cover him."
+      ]
+    },
+    "foret_dedans": {
+      "name": "Graves opened from below, but one. All the tracks go the same way.",
+      "lines": [
+        "The earth was pushed from below.",
+        "All of them but one."
+      ]
+    },
+    "foret_charrette": {
+      "name": "A loaded cart that did not reach the village, and a man beside it.",
+      "lines": [
+        "He is still unloading.",
+        "They had packed for a few nights."
+      ]
+    },
+    "foret_coupe": {
+      "name": "A clearing of stumps. The pile of wood is neat, the work is not finished.",
+      "lines": [
+        "Nobody came for the wood.",
+        "They stopped in the middle of a day."
+      ]
+    },
+    "foret_steles": {
+      "name": "Standing stones, all turned towards the same puddle.",
+      "lines": [
+        "They all look at the same water.",
+        "The water is not deep. You do not check."
+      ]
+    },
+    "foret_gibet": {
+      "name": "An iron cage beside the path, and people sitting in front of it.",
+      "lines": [
+        "They brought something to sit on.",
+        "He was fed until the end."
+      ]
+    },
+    "foret_voile": {
+      "name": "A woman of stone under a veil of stone. Somebody kneels before her.",
+      "lines": [
+        "Somebody is still asking for something.",
+        "She was carved with her eyes shut. Under the veil, one can tell."
+      ]
+    },
+    "foret_genoux": {
+      "name": "They kneel in rows, turned towards the trees. One place is empty.",
+      "lines": [
+        "There is nothing between the trees.",
+        "One of them got up."
+      ]
+    },
+    "foret_puits": {
+      "name": "A queue at a well. A bucket keeps somebody's place.",
+      "lines": [
+        "They were here before you.",
+        "She left her bucket to keep her place."
+      ]
+    },
+    "foret_repas": {
+      "name": "Three broken walls, a meal still laid, a stool nobody sits on.",
+      "lines": [
+        "Nobody has started.",
+        "There is a stool left."
+      ]
+    },
+    "foret_linge": {
+      "name": "Washing on the line, and the one who hangs it.",
+      "lines": [
+        "It has been dry for years.",
+        "The house went first."
+      ]
+    },
+    "foret_bord": {
+      "name": "Shoes in a line at the edge of low water, clothes folded behind them.",
+      "lines": [
+        "They folded everything first.",
+        "The water would not reach your knees."
+      ]
+    },
+    "foret_gue": {
+      "name": "Stones across a shallow stream. Somebody did not reach the other side.",
+      "lines": [
+        "It is a small river.",
+        "He was nearly across."
+      ]
+    },
+    "foret_souliers": {
+      "name": "A dead tree hung with shoes, by the hundred.",
+      "lines": [
+        "The lowest ones are the smallest.",
+        "There is room for another pair."
+      ]
+    },
+    "foret_deux": {
+      "name": "Two people, hand in hand, looking at the trees.",
+      "lines": [
+        "They put their things down first.",
+        "Neither of them has let go."
+      ]
+    },
+    "foret_pupitre": {
+      "name": "Somebody read aloud at the foot of a wall. They are still listening.",
+      "lines": [
+        "They are still listening.",
+        "It was not a long text."
+      ]
+    },
+    "ruines_colonnade": {
+      "name": "Two rows of columns, and a statue without a head.",
+      "lines": [
+        "Somebody took the head and left the rest.",
+        "The fire was lit for her."
+      ]
+    },
+    "ruines_tour": {
+      "name": "Half a tower, open on one side, a stone with an eye inside.",
+      "lines": [
+        "It was built to see far away.",
+        "It fell outwards. Something had been leaning on it."
+      ]
+    },
+    "ruines_table": {
+      "name": "A table laid for six. Four have come.",
+      "lines": [
+        "The table is laid for six.",
+        "Four have come."
+      ]
+    },
+    "ruines_crypte": {
+      "name": "Tombs in rows.",
+      "lines": [
+        "They are all the same length. The people were not.",
+        "The dust is thinner on this one."
+      ]
+    },
+    "ruines_autel": {
+      "name": "A veiled woman of stone. They kneel, and one place is empty.",
+      "lines": [
+        "Knees have worn the stone here.",
+        "They have not got up."
+      ]
+    },
+    "ruines_fosse": {
+      "name": "The place where they threw them.",
+      "lines": [
+        "The cart came back empty every evening.",
+        "There are fewer than there were."
+      ]
+    },
+    "ruines_puits": {
+      "name": "A well in the middle of nothing.",
+      "lines": [
+        "The rope goes down farther than the ground.",
+        "You do not hear the bottom."
+      ]
+    },
+    "ruines_cloitre": {
+      "name": "A garden inside four low walls.",
+      "lines": [
+        "They walked round it all their lives.",
+        "The gallery is worn on one side."
+      ]
+    },
+    "ruines_gouffre": {
+      "name": "A round hall built about a hole.",
+      "lines": [
+        "The hall was built round it.",
+        "Nobody remembers which came first."
+      ]
+    },
+    "ruines_souliers": {
+      "name": "Shoes in a row at the edge of the void, clothes folded, a doll.",
+      "lines": [
+        "They folded everything first.",
+        "The doll was put down last."
+      ]
+    },
+    "ruines_metier": {
+      "name": "Somebody weaves in a house without a roof.",
+      "lines": [
+        "The cloth goes on into the next room.",
+        "It has rained on it for years."
+      ]
+    },
+    "ruines_maison": {
+      "name": "A shut door. Things have been pushed against it, from this side.",
+      "lines": [
+        "The furniture is on this side.",
+        "They are waiting until they hear nothing more."
+      ]
+    },
+    "ruines_gibets": {
+      "name": "Cages in a row, and people sitting in front of them.",
+      "lines": [
+        "They came to see, and stayed.",
+        "The last cage is open."
+      ]
+    },
+    "ruines_escalier": {
+      "name": "Stairs that go down under the terrace.",
+      "lines": [
+        "Whoever dug this started from below.",
+        "They left their shoes at the top."
+      ]
+    },
+    "ruines_rebord": {
+      "name": "They stand in line at the edge and look down. One pair of shoes is empty.",
+      "lines": [
+        "Far below, something is walking at your pace.",
+        "One of them has gone to see."
+      ]
+    },
+    "ruines_tete": {
+      "name": "A head of stone, larger than a cart.",
+      "lines": [
+        "It fell with its eyes closed.",
+        "The rest of it is not here."
+      ]
+    },
+    "ruines_cloche": {
+      "name": "A bell that came down one night.",
+      "lines": [
+        "The ground still hums.",
+        "It was ringing when it fell."
+      ]
+    },
+    "ruines_main": {
+      "name": "A hand of stone, palm up.",
+      "lines": [
+        "Something was put in it, and taken back.",
+        "The palm is worn."
+      ]
+    },
+    "ruines_pupitre": {
+      "name": "Somebody read aloud here. They are still listening.",
+      "lines": [
+        "They are still listening.",
+        "Nobody turned round when you came."
+      ]
+    },
+    "cour_garde": {
+      "name": "The last watch, behind a barricade that faces the castle.",
+      "lines": [
+        "It was built on the wrong side.",
+        "They knew where it would come from."
+      ]
+    },
+    "cour_auge": {
+      "name": "A trough, and people kneeling at it.",
+      "lines": [
+        "There were never any horses.",
+        "They wait for it to be filled."
+      ]
+    },
+    "cour_banquet": {
+      "name": "Long tables in a hall. Everybody sits. One stool is empty.",
+      "lines": [
+        "The bread is cut. Nobody has begun.",
+        "They have kept your place."
+      ]
+    },
+    "cour_audience": {
+      "name": "They stand in rows before a chair with a sheet over it.",
+      "lines": [
+        "They were all standing, turned to the same spot.",
+        "The sheet moved."
+      ]
+    },
+    "cour_lustre": {
+      "name": "A chandelier has come down on them, and still burns.",
+      "lines": [
+        "Nobody moved out of the way.",
+        "It still burns."
+      ]
+    },
+    "cour_metier": {
+      "name": "One of them weaves. The others wait on their knees.",
+      "lines": [
+        "They are waiting for theirs.",
+        "She has not looked up."
+      ]
+    },
+    "cour_supplice": {
+      "name": "They queue before a block. The first one is already on his knees.",
+      "lines": [
+        "There is nobody to hold the axe.",
+        "Nobody is pushing."
+      ]
+    },
+    "cour_forge": {
+      "name": "A smith with his hand in the fire.",
+      "lines": [
+        "It has been there a long time.",
+        "He is waiting for it to take colour."
+      ]
+    },
+    "cour_escalier": {
+      "name": "Stairs that go down, in the middle of the paving.",
+      "lines": [
+        "These stairs were not here before.",
+        "All the tracks go down."
+      ]
+    },
+    "cour_cercueils": {
+      "name": "A coffin for each of them. They stand beside theirs.",
+      "lines": [
+        "One is your size.",
+        "Somebody counted them."
+      ]
+    },
+    "cour_chantier": {
+      "name": "A wall being closed, from the inside.",
+      "lines": [
+        "There is one stone left to lay.",
+        "They were working from the inside."
+      ]
+    },
+    "cour_releve": {
+      "name": "Helmets in rows before a gate.",
+      "lines": [
+        "They left them in order.",
+        "The last one is still warm."
+      ]
+    },
+    "cour_citerne": {
+      "name": "They lean over the edge of a cistern. One of them is no longer there.",
+      "lines": [
+        "One of them is no longer there.",
+        "It does not give your face back."
+      ]
+    },
+    "cour_arbre": {
+      "name": "One tree in the middle of the stones.",
+      "lines": [
+        "It has eaten well.",
+        "The paving has moved to let it through."
+      ]
+    },
+    "cour_pupitre": {
+      "name": "A sheet on a stand, a ring of candles round it.",
+      "lines": [
+        "Somebody changes the candles."
+      ]
+    },
+    "feu": {
+      "name": "Any fire, once one sits by it.",
+      "lines": [
+        "The fire does not need wood.",
+        "Someone has just got up.",
+        "You sleep with your eyes open.",
+        "There are two bowls."
+      ]
+    },
+    "feu_halte": {
+      "name": "A fire on the road. Somebody sits against a tree.",
+      "lines": [
+        "He has been waiting for the water to boil."
+      ]
+    },
+    "feu_dos": {
+      "name": "They sit with their backs to the fire.",
+      "lines": [
+        "They would rather watch the dark."
+      ]
+    },
+    "feu_garde": {
+      "name": "The last watch. The racks are full.",
+      "lines": [
+        "Nobody took a weapon."
+      ]
+    },
+    "feu_repas": {
+      "name": "A table by the fire. Everybody has got up but one.",
+      "lines": [
+        "They all got up at the same time."
+      ]
+    },
+    "feu_manteaux": {
+      "name": "Shoes in a row round the fire, clothes folded behind them.",
+      "lines": [
+        "They went in barefoot. The small ones as well."
+      ]
+    },
+    "feu_veillee": {
+      "name": "Four of them round the fire. One place is left.",
+      "lines": [
+        "There is one place left."
+      ]
+    },
+    "feu_cage": {
+      "name": "A cage near the fire, and bowls just too far from it.",
+      "lines": [
+        "He could see the fire."
+      ]
+    },
+    "feu_fuite": {
+      "name": "A loaded cart. They sat down for a moment before leaving.",
+      "lines": [
+        "They meant to leave before dark."
+      ]
+    },
+    "feu_fossoyeur": {
+      "name": "The one who digs is resting. One hole is still open.",
+      "lines": [
+        "One of them is still open."
+      ]
+    },
+    "feu_bucherons": {
+      "name": "Three stumps to sit on, and one who sleeps.",
+      "lines": [
+        "They were three."
+      ]
+    },
+    "feu_colonne": {
+      "name": "A fire in a broken tower. The last column is a seat.",
+      "lines": [
+        "The smoke goes up where the floors were."
+      ]
+    },
+    "feu_statue": {
+      "name": "A fire at the feet of somebody made of stone.",
+      "lines": [
+        "She has her back warm."
+      ]
+    }
   },
+  "DEEPER": [
+    "You have been here before.",
+    "Far below, something is walking at your pace.",
+    "They have kept your place."
+  ],
   "REMAINS": {
     "frais": [
       "A wedding ring.",
@@ -291,6 +667,16 @@
     "noble": [
       "Under the veil, nobody."
     ]
+  },
+  "DEATH": {
+    "here": "Here you lie.",
+    "gone": "Here you lay.",
+    "places0": "The first place.",
+    "places1": "One place behind you.",
+    "placesN": "{n} places behind you.",
+    "kills0": "",
+    "kills1": "One of them fell.",
+    "killsN": "{n} of them fell."
   },
   "WEAPONS": {
     "epee": {

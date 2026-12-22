@@ -2,6 +2,10 @@
 // A list may grow or shrink: nothing in the game counts on its length.
 import T from './texts.en.json' with { type: 'json' };
 
-export const { TITLE, FIRST, VOID, PAGE, PAGE_ORDER, BODY, PATHS, MEMORIES, SCARS, HINTS, PLACES, REMAINS, WEAPONS, RELICS, ENDING } = T;
+export const { TITLE, FIRST, VOID, BODY, PATHS, MEMORIES, SCARS, HINTS, SIGHTS, DEEPER, REMAINS, WEAPONS, RELICS, ENDING } = T;
 export const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
-export const UI = { ...T.UI, count: (n) => fill(n === 0 ? T.UI.count0 : n === 1 ? T.UI.count1 : T.UI.countN, { n }) };
+const NUMBERS = 'none one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+// A sentence for none, one for one, one for more. A small number is written in letters, with a capital where a sentence begins.
+const count = (t, key, n) => fill(n === 0 ? t[key + '0'] : n === 1 ? t[key + '1'] : t[key + 'N'], { n: NUMBERS[n] ?? n }).replace(/(^|\. )([a-z])/g, (_, a, b) => a + b.toUpperCase());
+export const UI = { ...T.UI, count: (n) => count(T.UI, 'count', n) };
+export const DEATH = { ...T.DEATH, places: (n) => count(T.DEATH, 'places', n), kills: (n) => count(T.DEATH, 'kills', n) };

@@ -11,6 +11,7 @@ import { bequeath, inherit } from './keep.js';
 
 // One life: one place after the other. The eye opens on it and closes on it, and never in between: there he only walks through the air of the country.
 const SHUT = 0.3, INTO = 0.5, OUT = 0.8;
+const LAST = 0.36, STAYS = 9; // the light that is left on a dead man; how long he lies in it, in seconds
 
 export class Run {
   constructor(game) {
@@ -59,7 +60,7 @@ export class Run {
     this.lines.since = 12; this.lines.busy = 0;
     ctx.director.leave();
     hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); this.notches = []; this.quiet = 0;
-    stage.decals.clear?.(); stage.lights.dark = 0; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
+    stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1); this.air(0);
     this.plan = kit.planRun(seed, ctx.meta);
@@ -114,7 +115,7 @@ export class Run {
   arrive() {
     const { hero, build } = this.ctx, e = build.entry;
     hero.auto = { x: e.x + Math.sin(e.yaw) * 1.3, z: e.z + Math.cos(e.yaw) * 1.3, speed: 1.7 };
-    this.lines.place(build);
+    this.lines.enter(build);
     this.preload();
   }
   // What the deep places need arrives while one walks.
@@ -172,7 +173,7 @@ export class Run {
     this.tell(real);
     if (this.playing && sim > 0) {
       this.t += sim;
-      this.marks.update(sim);
+      this.marks.update(sim); this.lines.look(hero, director.engaged === 0);
       if (this.playing) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
       if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }
     }
@@ -238,8 +239,7 @@ export class Run {
     this.state = 'dead'; this.playing = false; this.hurry = false;
     hero.alive = false; hero.phase = 'down'; hero.light = 0;
     // first of all, what must not be lost
-    const rec = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, kills: this.kills });
-    ctx.meta = rec.meta; kit.meta.saveMeta(ctx.meta);
+    ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, kills: this.kills }); kit.meta.saveMeta(ctx.meta);
     ctx.bus.emit('death', { step: this.step, kills: this.kills });
     for (const h of this.co.list) this.co.stop(h);
     this.first.end(); this.lines.busy = 0; g.paused = 0;
@@ -248,20 +248,25 @@ export class Run {
     stage.gaze.die?.();
     const d = g.blow || { x: 0, y: 0, z: 0, px: hero.x, py: 1.2, pz: hero.z, power: 0.4 };
     hero.body.look?.(null); hero.body.die({ x: d.x, y: d.y, z: d.z }, d.power, { x: d.px, y: d.py, z: d.pz });
-    this.look(null); this.zoom = 1.15;
-    this.co.run(this.dying(rec.fresh));
+    this.look(null);
+    this.co.run(this.dying());
   }
-  *dying(fresh) {
-    const { ctx } = this, { ui, stage, kit, audio } = ctx;
-    let t = 0;
-    yield (dt) => { t += this.hurry ? dt * 3 : dt; stage.post.dying = clamp(t / 1.6); stage.post.desat = clamp(t / 1.2) * 0.7; return t >= 1.45; };
-    t = 0; this.blink(1);
-    yield (dt) => { t += this.hurry ? dt * 3 : dt; const k = clamp(t / 1.15); stage.post.dying = 1; this.setLid(k < 0.55 ? 0.62 * smooth(k / 0.55) : k < 0.68 ? 0.62 - 0.12 * smooth((k - 0.55) / 0.13) : 0.5 + 0.5 * smooth((k - 0.68) / 0.32)); return t >= 1.15; };
+  // His light draws back on him and stays there, and one line says it. Whatever killed him is still in the picture.
+  // Whoever does not get up at once sees the light go out. When it comes back there is nobody on the ground any more: he will be met again.
+  *dying() {
+    const { ctx } = this, { ui, stage, audio, hero } = ctx; let t = 0, over = false, gone = false;
+    const dim = (k) => { const out = k > LAST ? (k - LAST) / (1 - LAST) : 0; stage.post.dying = k; stage.post.desat = clamp(t / 1.2) * 0.12; stage.lights.dark = Math.max(0.7 * clamp(t / 2), out); stage.lights.exposure = 1 + 0.6 * clamp(t / 2); stage.gaze.left = 1 - out; this.zoom = 1.1 + 0.35 * smooth(clamp(t / 8)); };
+    yield (dt) => { t += this.hurry ? dt * 3 : dt; dim(LAST * smooth(t / 2)); return t >= 1.3; };
+    ui.death({ places: this.step - 1, kills: this.kills }).then(() => { over = true; });
+    yield (dt) => {
+      t += dt; const u = t - STAYS;
+      dim(u < 0 ? LAST * smooth(t / 2) : u < 0.5 ? LAST + (1 - LAST) * easeIn(u / 0.5, 1.6) : u < 1.3 ? 1 : 1 - (1 - LAST) * smooth((u - 1.3) / 1.4));
+      if (u > 0.9 && !gone) { gone = true; hero.body.group.visible = false; ui.gone(); }
+      return over;
+    };
+    this.blink(1); yield* this.shut(0.32);
     audio.stop('fire', { fade: 0.5 }); audio.muffle(0);
-    const shown = ui.death({ uncovered: kit.meta.uncovered(ctx.meta), fresh, step: this.step, kills: this.kills, best: ctx.meta.best });
-    yield 0.35;                                                               // the page is drawn first, then the next life is built under it
-    this.prepare();
-    this.co.run(this.again(shown));
+    const wait = this.prepare(); this.co.run(this.again(wait));
   }
   *again(shown) { yield shown; if (this.state !== 'ready') yield () => this.state === 'ready'; this.open(); }
 

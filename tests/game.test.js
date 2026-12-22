@@ -15,7 +15,9 @@ import { Input } from '../src/core/input.js';
 import { makeRng } from '../src/core/rng.js';
 import { Lines } from '../src/game/lines.js';
 import { planRun, generateZone } from '../src/world/generate.js';
-import { PLACES } from '../src/data/texts.en.js';
+import { SIGHTS, DEEPER } from '../src/data/texts.en.js';
+import { SCENES } from '../src/world/scenes.js';
+import { campNames } from '../src/world/camps.js';
 
 const DT = 1 / 60;
 const known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
@@ -231,11 +233,18 @@ test('thirty deaths in a row, and nothing is left behind', async () => {
   for (let k = 0; k < 3; k++) assert.ok(last[k] <= first[k] + 6, `grows: ${JSON.stringify(first)} -> ${JSON.stringify(last)}`); assert.equal(g.saved().deaths, g.ctx.meta.deaths); g.dispose();
 });
 
+test('he lies there until somebody gets up: then the light goes out, and he is gone', async () => {
+  const g = makeGame({ meta: known }), { ui, stage, hero } = g.ctx; let up; ui.stays = new Promise((r) => { up = r; }); g.run.prepare({ seed: 8, step: 4, kind: 'solitude' }); g.run.open(); await play(g, null, { max: 2 });
+  const body = hero.body; hero.light = 0; await play(g, null, { max: 3 }); assert.equal(g.run.state, 'dead'); assert.deepEqual([ui.last.places, ui.last.kills], [3, 0]); assert.ok(body.group.visible && stage.gaze.left === 1 && stage.post.dying > 0.2 && stage.post.dying < 0.5, 'one still sees him');
+  await play(g, null, { max: 8.4 }); assert.ok(ui.log.includes('gone') && !body.group.visible); await play(g, null, { max: 3 }); assert.ok(stage.gaze.left === 1 && stage.post.dying < 0.5, 'the light is back'); assert.equal(g.run.state, 'dead', 'and it waits for as long as one wants');
+  up(); await play(g, null, { max: 4, until: () => g.run.state === 'place' }); assert.equal(g.run.step, 1); assert.equal(stage.lights.exposure, 1); assert.equal(stage.post.dying, 0); g.dispose();
+});
+
 test('the end, both ways', async () => {
   for (const end of ['look', 'turn']) {
     const g = makeGame({ meta: known }); g.ctx.ui.end = end; g.run.prepare({ seed: 8, step: 9, kind: 'boss' }); g.run.open(); g.god = true; const bot = new Bot(g, 'expert', 4);
     await play(g, bot, { max: 25, until: () => g.ctx.director.engaged > 0 }); for (const e of g.ctx.enemies) e.hp = 0.05; await play(g, bot, { max: 60, until: () => g.run.state === 'place' && g.run.step === 1 });
-    assert.equal(g.run.step, 1, end + ' leads to the beginning, not to ' + g.run.state); assert.equal(g.ctx.meta.victories, 1); assert.equal(g.ctx.meta.depth, end === 'look' ? 1 : 0); assert.equal(g.ctx.ui.log.includes('title:open'), end === 'turn'); assert.equal(g.ctx.ui.log.includes(PLACES.silence[1]), end === 'look', 'the first words of a deeper night'); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
+    assert.equal(g.run.step, 1, end + ' leads to the beginning, not to ' + g.run.state); assert.equal(g.ctx.meta.victories, 1); assert.equal(g.ctx.meta.depth, end === 'look' ? 1 : 0); assert.equal(g.ctx.ui.log.includes('title:open'), end === 'turn'); assert.equal(g.ctx.ui.log.includes(DEEPER[0]), end === 'look', 'the first words of a deeper night'); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
   }
 });
 
@@ -307,17 +316,20 @@ test('a place opens once all it shows is here, and not one moment later', async 
   art = null; await l.need({ biome: 'ruines', spawns: [] }); assert.equal(l.need({ biome: 'ruines', spawns: [] }), null, 'a biome is prepared once');
 });
 
-test('the words tell the truth: what a sentence names is really there, and none is written for nobody', () => {
-  const said = new Map(), ctx = { build: null, ui: { whisper: (t) => said.set(t, [...(said.get(t) || []), ctx.build]) } }, lines = new Lines({ ctx, rng: makeRng(3) }), places = [];
-  for (const scene of ['table', 'autel', 'maison', 'cloche']) for (const seed of [4, 5]) places.push(generateZone({ biome: 'ruines', kind: 'meute', scene, seed }));
-  for (let s = 0; s < 6; s++) places.push(...planRun(s * 31 + 5, { runs: 4, deaths: 3 }).steps.map((o) => generateZone(o[0])));
-  for (let k = 0; k < 900; k++) { const b = ctx.build = places[(k * 7) % places.length]; lines.busy = 0; lines.place(b); lines.busy = 0; if (b.kind === 'feu') lines.fire(); }
-  for (const list of Object.values(PLACES)) for (const t of list) assert.ok(said.has(t), 'never said: ' + t);
-  const all = (word, ok) => { for (const [t, where] of said) if (t.includes(word)) for (const b of where) assert.ok(ok(b), `${t} (${b.biome}, ${b.scene})`); }, has = (b, re) => b.props.some((p) => re.test(p.id));
-  all('table est mise', (b) => b.scene === 'table'); all('lanterne', (b) => has(b, /^lantern/)); all('pas de cloche', (b) => !has(b, /^bell/)); all('bannières', (b) => has(b, /^banner/));
-  all('deux bols', (b) => b.props.filter((p) => p.id === 'bowls').length === 1); all('genoux', (b) => has(b, /^(statue|stele|altar|head|hand|plaque)/));
-  // The place made for a sentence says it nearly always, the first time.
-  let own = 0; for (let k = 0; k < 40; k++) { let got = ''; const l = new Lines({ ctx: { ui: { whisper: (t) => { got = t; } } }, rng: makeRng(k + 1) }); l.place(places[0]); own += /table/.test(got); } assert.ok(own >= 34, own + ' of 40');
+test('what speaks is what stands there: one line for each thing somebody left, and none for nobody', () => {
+  const FIRES = { foret: ['feu'], ruines: ['feu'], cour: ['porte', 'barbacane'] }, things = new Set(Object.keys(SCENES).flatMap((b) => Object.keys(SCENES[b]).filter((s) => s !== 'boss' && !FIRES[b].includes(s)).map((s) => `${b}_${s}`))), camps = new Set(Object.keys(SCENES).flatMap((b) => campNames(b)));
+  for (const k of things) assert.ok(SIGHTS[k]?.lines.length && SIGHTS[k].name, 'nothing to say about ' + k); for (const k of Object.keys(SIGHTS)) assert.ok(k === 'feu' || things.has(k) || camps.has(k.replace('feu_', '')), 'about nobody: ' + k); for (const c of camps) assert.ok(SIGHTS['feu_' + c], 'no fire called ' + c);
+  let near = 0, said = 0, early = 0;
+  for (let k = 0; k < 160; k++) {
+    const [biome, scene] = [...things][k % things.size].split('_'), at = SCENES[biome][scene], b = generateZone({ biome, scene, kind: at.kinds[k % at.kinds.length], seed: k * 13 + 1 }); let heard = [];
+    const l = new Lines({ ctx: { build: b, ui: { whisper: (t) => heard.push(t) } }, rng: makeRng(k + 1) }); l.enter(b); if (heard.length) early++;
+    const hero = { x: b.entry.x, z: b.entry.z }, go = (x, z, calm) => { hero.x = x; hero.z = z; l.look(hero, calm); }; go(b.entry.x, b.entry.z, true); if (Math.hypot(b.entry.x - b.landmark.x, b.entry.z - b.landmark.z) > 4.3 && heard.length) early++;
+    near++; go(b.landmark.x, b.landmark.z + 1.5, false); assert.equal(heard.length && !l.thing ? 1 : 0, heard.length, 'never while somebody is there to fight'); go(b.landmark.x, b.landmark.z + 1.5, true); go(b.landmark.x, b.landmark.z + 1, true);
+    assert.ok(heard.length <= 1); if (heard.length) { said++; assert.ok(SIGHTS[`${biome}_${scene}`].lines.includes(heard[0])); }
+  }
+  assert.equal(early, 0, 'a place says nothing when one comes in'); assert.ok(said > near * 0.65 && said < near * 0.95, `${said} of ${near}`);
+  // the same line only comes back once the others have been heard
+  const l = new Lines({ ctx: {}, rng: makeRng(5) }), list = ['a', 'b', 'c']; let was = ''; for (let k = 0; k < 30; k++) { const t = l.pick('x', list); assert.notEqual(t, was); was = t; }
 });
 
 test('forty lives by three hands, without one exception, and nobody stays stuck', async () => {

@@ -100,8 +100,8 @@ test('a notch is felt, and every third one leaves a scar to choose', () => {
   for (let i = 0; i < 60; i++) { notch(g, PATHS[i % 3]); if (growth.owed) { const o = growth.offer(g.run.rng); assert.ok(o.length && o.every((id) => !growth.has(id))); growth.open(o[0]); } } assert.equal(growth.scars.size, Object.keys(SCARS).length); assert.equal(growth.owed, 0); assert.ok(growth.notches > 40 && EVERY === 3); g.dispose();
 });
 
-test('what he has learnt is told when nobody is near, and the story goes on in the next life', () => {
-  const g = empty(), { ui, meta } = g.ctx; notch(g, 'strength', 2); run(g, 0.5); assert.ok(!ui.log.some((l) => l.startsWith('notch'))); run(g, 12); assert.deepEqual(ui.log.filter((l) => l.startsWith('notch')), ['notch:strength:1', 'notch:strength:2']); assert.equal(g.ctx.meta.heard.strength, 2); assert.equal(meta.heard.strength, 0, 'a new save each time');
+test('what he has learnt is told when nobody is near, one thing at a time', () => {
+  const g = empty(), { ui, meta } = g.ctx; g.run.quiet = 0; notch(g, 'strength', 2); run(g, 0.5); assert.ok(!ui.log.some((l) => l.startsWith('notch'))); run(g, 12); assert.deepEqual(ui.log.filter((l) => l.startsWith('notch')), ['notch:strength:1', 'notch:strength:2']); assert.equal(g.ctx.meta.heard.strength, 2); assert.equal(meta.heard.strength, 0, 'a new save each time');
   assert.equal(cleanMeta(g.saved()).heard.strength, 2); assert.deepEqual(cleanMeta({ v: 1, runs: 1, heard: { strength: 'x', breath: 3 } }).heard, { strength: 0, dexterity: 0, breath: 3 }); g.dispose();
 });
 

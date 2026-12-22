@@ -1,6 +1,5 @@
-// What survives death. Pure functions on a plain object (each one returns a new object), and a thin storage layer
+// What the game remembers. Pure functions on a plain object (each one returns a new object), and a thin storage layer
 // that never throws: private mode, full storage or a damaged save only mean that nothing is remembered.
-import { PAGE_ORDER } from '../data/texts.en.js';
 import { WEAPONS } from '../data/weapons.js';
 import { RELICS } from '../data/relics.js';
 
@@ -14,10 +13,9 @@ export function freshMeta() {
     runs: 0, deaths: 0, kills: 0, victories: 0,
     depth: 0,            // how many times the player looked into the pupil: later runs are harder
     best: 0,             // farthest step ever reached (1..9)
-    fragments: 0,        // how many fragments of the page are out of the ink (order: PAGE_ORDER)
-    relics: [],          // relics held at least once
+    relics: [],          // relics held in this life
     truths: [],          // weapons whose truth is understood
-    weapons: ['epee'],   // weapons held at least once
+    weapons: ['epee'],   // weapons held in this life
     last: null,          // the former body: { step, weapon, relics, depth }
     heard: { strength: 0, dexterity: 0, breath: 0 }, // how far into each of the three stories the player has been told
     hints: {},           // hints already given: { move: true... }
@@ -33,7 +31,7 @@ export function cleanMeta(raw) {
   const m = freshMeta();
   if (!raw || typeof raw !== 'object') return m;
   for (const k of ['runs', 'deaths', 'kills', 'victories', 'depth', 'best']) m[k] = int(raw[k]);
-  m.best = Math.min(m.best, 9); m.fragments = Math.min(int(raw.fragments), PAGE_ORDER.length);
+  m.best = Math.min(m.best, 9);
   m.relics = ids(raw.relics, RELICS); m.truths = ids(raw.truths, WEAPONS); m.weapons = ids(raw.weapons, WEAPONS);
   if (!m.weapons.includes('epee')) m.weapons.unshift('epee');
   const l = raw.last;
@@ -47,19 +45,14 @@ export function cleanMeta(raw) {
 export const isFirstRun = (m) => m.runs === 0 && m.deaths === 0;
 export const startRun = (m) => ({ ...m, runs: m.runs + 1 });
 
-// Fragments of the page already readable: indexes in PAGE, in the order they came out.
-export const uncovered = (m) => PAGE_ORDER.slice(0, m.fragments);
-export const nextFragment = (m) => (m.fragments < PAGE_ORDER.length ? PAGE_ORDER[m.fragments] : null);
-
-// run: { step, weapon, relics, kills }. Returns { meta, fresh }: fresh = index in PAGE of the fragment this death uncovers, or null.
+// Everything is lost: what he held, what he had understood, how deep he had gone. Only the counts stay, what the thumb has learnt, and a body.
+// run: { step, weapon, relics, kills }.
 export function recordDeath(m, { step = 1, weapon = 'epee', relics = [], kills = 0 } = {}) {
-  const fresh = nextFragment(m);
+  const bare = freshMeta();
   return {
-    fresh,
-    meta: {
-      ...m, deaths: m.deaths + 1, kills: m.kills + int(kills), best: Math.max(m.best, int(step)), fragments: fresh === null ? m.fragments : m.fragments + 1,
-      last: { step: int(step, 1), weapon: Object.hasOwn(WEAPONS, weapon) ? weapon : 'epee', relics: ids(relics, RELICS), depth: m.depth },
-    },
+    ...m, deaths: m.deaths + 1, kills: m.kills + int(kills), best: Math.max(m.best, int(step)),
+    relics: bare.relics, truths: bare.truths, weapons: bare.weapons, heard: bare.heard, depth: bare.depth,
+    last: { step: int(step, 1), weapon: Object.hasOwn(WEAPONS, weapon) ? weapon : 'epee', relics: ids(relics, RELICS), depth: m.depth },
   };
 }
 // The end of a run. looked: the player looked into the pupil, the next descent goes deeper.
