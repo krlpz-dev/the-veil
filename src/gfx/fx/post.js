@@ -26,10 +26,7 @@ void main() {
   // the lethal blow: around the wound only (uHit: uv, radius), first nothing is left but what shines, then everything at once; no colour
   if (uA.z > 0.) { float k = 1. - smoothstep(.45, 1., length((vUv - uHit.xy) * vec2(uGazeS.w, 1.)) / uHit.z); if (k > 0.) c = mix(c, uA.z > 1.5 ? vec3(smoothstep(.50, .58, l)) : vec3(.72, .74, .76) * smoothstep(.13, .30, l), .85 * k); }
   c += (h(floor(vUv * uSrcSize)) - .5) * uB.z * (.35 + l);
-  if (uA.x > 0.) {                                                             // the veil closes: black threads, thicker and thicker from both ends of the picture towards one last line
-    float n = 36. * uOutSize.y / uOutSize.x, y = vUv.y * n + .55 * sin(q.x * 2.3 + .8) + .22 * sin(q.x * 6.1 - .5), at = abs((floor(y) + .5) / n * 2. - .94);
-    float k = 1.25 - 1.25 * clamp((1.6 * (1. - uA.x) - at) * 2., 0., 1.); c *= smoothstep(k - .25, k, abs(fract(y) - .5) * 2.);
-  }
+  if (uA.x > 0.) { float k = 1.1 - 1.16 * uA.x; c *= 1. - smoothstep(k - .08, k, abs(q.y - .1)); }   // the picture shuts. In the game this is hidden: a stone does it (src/ui/gate.js)
   gl_FragColor = vec4(c, 1.);
 }`;
 

@@ -98,7 +98,7 @@ export async function title(ui, { deaths = 0, open = false, ready = null } = {})
   // ---- it stops, on us. Nothing moves any more, not even the dust.
   { const x0 = gx, y0 = gy, dur = 0.42 + 0.5 * Math.hypot(gx, gy); snd('grind', { dur: dur * 0.85, gain: 0.3 }); await go(dur, (k) => { const q = k ** 1.7; gx = x0 * (1 - q); gy = y0 * (1 - q); }); }
   gx = gy = 0; drag(1.8); eye.crumble(10, { at: 'rim', wide: 0.6 }); snd('thud', { dur: 0.05, gain: 0.9 }); ui.buzz(26); haste = Math.min(haste, 1.6);
-  const f0 = flow, r0 = lamp.r; await go(0.16, (k) => { flow = f0 * (1 - k); }); still = !ui.still; const p0 = { x: lamp.x, y: lamp.y };
+  const f0 = flow, r0 = lamp.r; await go(0.16, (k) => { flow = f0 * (1 - k); }); still = !ui.still; const p0 = { x: lamp.x, y: lamp.y }; ui.gate.load().catch(() => {}); // nothing moves: the moment to cut the large one
   await go(open ? 0.45 : 0.85, (k) => { const q = ease.smooth(clamp(k * 1.7, 0, 1)); lamp.r = r0 + (0.62 - r0) * q; lamp.low = 0.2 - 0.17 * q; aim = { x: p0.x + (eye.bx - p0.x) * q * 0.7, y: p0.y + (eye.by - p0.y) * q * 0.7 }; touchAt = t; });
 
   // ---- and we fall
@@ -111,7 +111,7 @@ export async function title(ui, { deaths = 0, open = false, ready = null } = {})
     if (k < 0.16) { const m = (k / 0.16) * 255; for (let i = 0, p = paper.px; i < p.length; i++) if (order8(i, W) > m) p[i] = front[i]; } // what we were looking at melts into it
     paper.put();
   });
-  paper.px.fill(0xff000000); paper.put(); ui.audio?.stop?.('eye_open', { fade: 0.25 });
+  paper.px.fill(0xff000000); paper.put(); ui.audio?.stop?.('eye_open', { fade: 0.25 }); ui.gate.gain = 0; // from this black the other stone comes, and it is shut
   ui.started = true;
   el.style.pointerEvents = 'none';
   clock.run(0.12, () => {}).then(() => { if (ui.screen === el) ui.close(el); });

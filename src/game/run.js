@@ -31,11 +31,20 @@ export class Run {
   pause() { this.g.paused++; }
   resume() { this.g.paused = Math.max(0, this.g.paused - 1); }
   look(x, z, w = 0.5, zoom = 1) { if (x === null || x === undefined) { this.focus = null; this.zoom = 1; } else { this.focus = { x, z, w }; this.zoom = zoom; } }
-  setLid(v) { this.lid = v; this.ctx.stage.post.eyelid = v; }
-  *shut(d = SHUT) { const a = this.lid; yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
+  // The lid is the stone of the interface. Before it has been cut, and without an interface, the picture closes by itself.
+  setLid(v) { const { ui, stage } = this.ctx, stone = ui.gate?.ready; this.lid = v; if (stone) ui.gate.pose(v); stage.post.eyelid = stone && v < 1 ? 0 : v; }
+  *shut(d = SHUT) { const a = this.lid; this.blink(0.45); yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
   *raise(d = OPEN) { yield* tween(d, (k) => this.setLid(1 - easeOut(k, 2.2))); }
+  // How hard the stone falls (from one place to the next it hardly makes a sound), and on whom: its eye is where he is.
+  blink(force, gain = 1, on = true) {
+    const { ui, hero, stage } = this.ctx, g = ui.gate; if (!g) return; g.force = force; g.gain = gain; g.slit = 0; if (force > 0 && force < 1) ui.audio?.stone?.('grind', { dur: 0.3, gain: 0.13, rate: 1.1 });
+    if (on) { const y = stage.toScreen?.({ x: hero.x, y: 1, z: hero.z })?.y / ui.vh; if (y > 0) g.place(clamp(y, 0.4, 0.62)); }
+  }
   // Waking up: the lids fight a little.
-  *wake() { yield* tween(0.75, (k) => this.setLid(k < 0.34 ? 1 - 0.62 * smooth(k / 0.34) : k < 0.52 ? 0.38 + 0.34 * smooth((k - 0.34) / 0.18) : 0.72 * (1 - smooth((k - 0.52) / 0.48)))); }
+  *wake() {
+    const g = this.ctx.ui.gate, l0 = g ? g.gain : 1; this.blink(0, l0); this.setLid(1); if (g) g.force = 0.6;
+    yield* tween(0.85, (k) => { if (g) g.gain = l0 + (1 - l0) * smooth(Math.min(1, k * 4)); this.setLid(k < 0.34 ? 1 - 0.5 * smooth(k / 0.34) : k < 0.52 ? 0.5 + 0.28 * smooth((k - 0.34) / 0.18) : 0.78 * (1 - smooth((k - 0.52) / 0.48))); });
+  }
 
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place behind the closed eyelid. Nothing is visible, nothing moves yet.
@@ -49,7 +58,7 @@ export class Run {
     hero.weapon = weapon; g.spawnHero(); relics.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
-    this.look(null); this.setLid(1);
+    this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1);
     this.plan = kit.planRun(seed, ctx.meta);
     this.firstLife = kit.meta.isFirstRun(ctx.meta);
     const node = this.nodeAt(step, kind);
@@ -234,7 +243,7 @@ export class Run {
     const { ctx } = this, { ui, stage, kit, audio } = ctx;
     let t = 0;
     yield (dt) => { t += this.hurry ? dt * 3 : dt; stage.post.dying = clamp(t / 1.6); stage.post.desat = clamp(t / 1.2) * 0.7; return t >= 1.45; };
-    t = 0;
+    t = 0; this.blink(1);
     yield (dt) => { t += this.hurry ? dt * 3 : dt; const k = clamp(t / 1.15); stage.post.dying = 1; this.setLid(k < 0.55 ? 0.62 * smooth(k / 0.55) : k < 0.68 ? 0.62 - 0.12 * smooth((k - 0.55) / 0.13) : 0.5 + 0.5 * smooth((k - 0.68) / 0.32)); return t >= 1.15; };
     audio.stop('fire', { fade: 0.5 }); audio.muffle(0);
     const shown = ui.death({ uncovered: kit.meta.uncovered(ctx.meta), fresh, step: this.step, kills: this.kills, best: ctx.meta.best });
@@ -272,7 +281,7 @@ export class Run {
     ctx.meta = ctx.kit.meta.recordVictory(ctx.meta, { looked, kills: this.kills }); ctx.kit.meta.saveMeta(ctx.meta);
     ctx.bus.emit('ending', { looked });
     if (looked) audio.play('void_bolt', { gain: 1 }); else { stage.eye.close(); audio.play('light_in', { gain: 0.8 }); hero.light = ctx.relics.maxLight; }
-    yield* this.shut(looked ? 0.18 : 1.4);
+    yield* this.shut(looked ? 0.18 : 1.4); if (looked) this.blink(1, 0, false);          // there is nothing but black in front of it: it comes out of it with the next life
     audio.stop('void_pulse', { fade: 0.8 });
     yield 0.4;
     const wait = this.prepare(); if (wait) yield wait;

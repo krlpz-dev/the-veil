@@ -10,7 +10,8 @@ import { page, pageResult } from './abyss.js';
 import { death, prepareDeath } from './death.js';
 import { ending } from './ending.js';
 import { hold, sleepingEye } from './pause.js';
-import { Eye } from './eye.js';
+import { Gate } from './gate.js';
+import { Stone } from './stone.js';
 import { hint } from './hint.js';
 
 // The interface: sentences, plates, choices. During play there is nothing on the screen.
@@ -23,6 +24,7 @@ import { hint } from './hint.js';
 //   await ui.page() -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused')
 //   await ui.death({uncovered, fresh, step, kills, best})   resolves at the tap on "Encore"
 //   await ui.ending({depth}) -> 'look' | 'turn'
+//   ui.gate       the stone that shuts on the picture: gate.js
 //   ui.pause      true while the interface holds the game (pause, phone on its side)
 //   ui.hold()     opens the pause.  ui.busy: a screen is open.  ui.settings, ui.onSetting(key, value), ui.buzz(ms)
 export class UI {
@@ -35,7 +37,7 @@ export class UI {
     const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
     this.fonts = this.loadFonts(); this.measure();
-    this.makeTurn(); this.makePeek(); this.listen();
+    this.gate = new Gate(this); this.makeTurn(); this.makePeek(); this.listen();
     if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound;
   }
 
@@ -153,7 +155,7 @@ export class UI {
   }
   listen() {
     let id = 0;
-    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) this.screen?.refit?.(); }); };
+    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) { if (this.gate.ready) this.gate.load(); this.screen?.refit?.(); } }); };
     window.addEventListener('resize', this.onresize);
     this.sideways = matchMedia('(orientation:landscape) and (max-height:520px) and (pointer:coarse)'); this.sideways.addEventListener?.('change', () => this.lie()); this.lie();
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.started && !this.busy) this.hold(); });
@@ -170,12 +172,12 @@ export class UI {
     for (const n of ['touchstart', 'touchmove']) this.root.addEventListener(n, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   }
   makeTurn() { const t = (this.turn = document.createElement('div')); t.className = 'turn'; const p = document.createElement('p'); p.textContent = this.texts?.UI?.rotate || ''; t.append(p); this.root.append(t); }
-  // The phone lies on its side: so does the eye. It is upright again when the hand is.
+  // The phone lies on its side: so does the stone. It is upright again when the hand is.
   async lie() {
     const t = this.turn; if (!this.turned || t.eye) return; t.eye = true;
-    const e = await new Eye(this.base + 'ui/').load().catch(() => null); if (!e) { t.eye = false; return; } // the words will do
-    const w = Math.round(Math.min(innerHeight * 0.94, innerWidth * 0.5, 460) / grid.dot), s = new Sheet(w, e.fit(w).h), box = document.createElement('div'), css = s.canvas.style;
-    e.open = 1; e.pupil = 1.3; print(s.px, e.compose(0), null, s.w, s.h); s.put();
+    const e = await new Stone(this.base + 'ui/').load().catch(() => null); if (!e) { t.eye = false; return; } // the words will do
+    const w = Math.round(Math.min(innerHeight * 1.3, innerWidth * 0.62, 560) / grid.dot), h = Math.round(w * 0.72), s = new Sheet(w, h), box = document.createElement('div'), css = s.canvas.style; e.fit(w);
+    e.sink = 1; e.lift = [1, 1, 1]; e.gx = -0.5; e.gy = 0.1; e.light = { x: e.bx - 40 * e.f, y: e.by - 40 * e.f, r: w * 0.55, k: 1.1, low: 0.12 }; e.print(s.px, new Uint32Array(w * h), w, h, 0, Math.round(h * 0.47 - e.by)); s.put();
     box.style.cssText = `position:relative;width:${s.h * s.dot * 0.8}px;height:${s.w * s.dot}px`; css.position = 'absolute'; css.left = css.top = '50%'; css.margin = 0; css.transform = 'translate(-50%,-50%) rotate(90deg)'; box.append(s.canvas); t.prepend(box);
   }
 
@@ -185,7 +187,7 @@ export class UI {
     let seen = 0;
     p.addEventListener('pointerdown', (e) => {
       e.preventDefault(); if (performance.now() - seen < 2400 && seen) { seen = 0; this.hold(); return; }
-      seen = performance.now(); const s = p.eye || (p.eye = sleepingEye()); p.append(s.canvas); s.set(1);
+      seen = performance.now(); const s = p.eye || (p.eye = sleepingEye(this.base + 'ui/')); p.append(s.canvas); s.set(1);
       this.clock.run(2.4, (k) => s.set(k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3)).then(() => { if (performance.now() - seen >= 2300) s.canvas.remove(); });
     });
   }

@@ -1,5 +1,5 @@
 import { Sheet, print } from './press.js';
-import { Eye } from './eye.js';
+import { Stone } from './stone.js';
 
 // Small drawings, one character per dot (# line, + shade): an ear for the sound, a hand that trembles for the vibration. And the mark, small.
 const EAR = `
@@ -59,9 +59,9 @@ export class Icon extends Sheet {
     print(this.px, this.tone, null, this.w, this.h, { gain }); this.put(); return this;
   }
 }
-// Seven threads and the hole.
+// The stone, very small and shut.
 class Mark extends Sheet {
-  constructor() { super(46, 25); this.eye = new Eye().fit(46, 25, { pitch: 3.4, r: 5.4, mid: 0.5, y0: -0.3, y1: 1.3, side: 0.9, fold: 0, base: 0.4, rough: 0.35, seed: 4, reach: 46 }); this.eye.px = 23; this.eye.py = 12.5; this.eye.open = 1; }
-  set(gain) { this.eye.gain = gain; print(this.px, this.eye.compose(0), null, this.w, this.h); this.put(); return this; }
+  constructor(base) { super(74, 40); this.stone = new Stone(base); this.none = new Uint32Array(74 * 40); this.gain = 0; this.stone.load().then((s) => { s.fit(120); s.light = { x: s.bx - 6, y: s.by - 4, r: 44, k: 1.5, low: 0 }; this.set(this.gain); }).catch(() => {}); }
+  set(gain) { this.gain = gain; const s = this.stone; if (s.light) { s.print(this.px, this.none, this.w, this.h, Math.round(37 - s.bx), Math.round(21 - s.by), { gain }); this.put(); } return this; }
 }
-export const ear = () => new Icon(EAR), hand = () => new Icon(HAND), eye = () => new Mark();
+export const ear = () => new Icon(EAR), hand = () => new Icon(HAND), eye = (base) => new Mark(base);

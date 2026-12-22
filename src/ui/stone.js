@@ -10,11 +10,13 @@ import { image, tones, level, COLD, noise } from './press.js';
 //   turn      how far the whirl has flowed inwards, in turns of itself.   oil: its size, 1 as drawn.   gain: light on it
 //   sx, sy    the whole block is shaken, in dots
 //   light     { x, y, r, k, low }: the only light there is, in dots of the stone; k in its middle, low far from it
+//   hollow    there is no ball: one looks through it. see: 0 stone, else 1 + how much of what is behind gets past the edge (0..254)
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const TURN = 1024, ROWS = 240, HUB = 0.5; // HUB: radius of the oil at rest, over the radius of the ball
 const PLATE = 0, STRIP = 1, SIDE = 2, FRONT = [PLATE, SIDE, STRIP]; // from front to back
+const DARK = 0xff0d0c0c, SCREEN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) * 16);
 
 // What does not depend on the size of the screen. Loaded once.
 let kept = null;
@@ -77,10 +79,10 @@ export class Stone {
 
   // Tones of the opening for the present state, in this.win (rows y0..y1 of the block).
   compose(time = 0) {
-    const { w, C, O, L, D, lift, tilt, mid, crack, rim, mouth, low, across, x0, x1, y0, y1, win, bx, by, R, S, skin, edge, f } = this, K = S * 2 + 1, sink = clamp(this.sink, 0, 1), k = f * 2.6;
+    const { w, C, O, L, D, lift, tilt, mid, crack, rim, mouth, low, across, x0, x1, y0, y1, win, bx, by, R, S, skin, edge, f, hollow } = this, K = S * 2 + 1, sink = clamp(this.sink, 0, 1), k = f * 2.6;
     const ya = clamp(this.gx, -1.2, 1.2) * 0.62, pa = clamp(this.gy, -1.2, 1.2) * 0.36, cy = Math.cos(ya), sy = Math.sin(ya), cp = Math.cos(pa), sp = Math.sin(pa), hub = HUB * this.oil, hole = hub * 0.15;
-    win.set(O.subarray(y0 * w, (y1 + 1) * w));
-    const up = [0, 0, 0];
+    win.set(O.subarray(y0 * w, (y1 + 1) * w)); const see = hollow ? (this.see?.length === win.length ? this.see.fill(0) : (this.see = new Uint8Array(win.length))) : null;
+    const up = [0, 0, 0], ajar = smooth(0.02, 0.3, lift[0] + lift[1] + lift[2]); // shut, there is no light between the lid and the stone
     for (let x = x0; x <= x1; x++) {
       for (let p = 0; p < 3; p++) up[p] = lift[p] * (D + 3 * k) + tilt[p] * (x - mid[p]);
       const top = rim[x], bottom = low[x], c0 = Math.max(y0, Math.round(crack[x])), under = across[x] - up[PLATE]; let e = top; // e: the lowest edge above the ball
@@ -93,7 +95,8 @@ export class Stone {
           v = C[sy2 * w + x]; if (sink > 0) { v *= 1 - sink * (0.16 + 0.5 * (1 - Math.min(1, (y - top) / (5 * k)))); if (p === STRIP && x < mid[2] + 60 * f) v *= 1 - 0.55 * sink * (1 - clamp((y - under) / (4 * k), 0, 1)) * smooth(0.02, 0.1, lift[STRIP] - lift[PLATE] + 0.02); }
           e = y + 1; break;
         }
-        if (v < 0) {
+        if (v < 0 && see) { if (ajar > 0) { see[o] = 1 + 254 * ajar * clamp((y - e + 0.8) / (3.4 * k), 0, 1) * Math.min(1, (bottom - y + 0.7) / (1.3 * k)); v = 0; } else v = C[i]; }
+        else if (v < 0) {
           const nx = (x - bx) / R, ny = (y - by) / R, r2 = nx * nx + ny * ny, shade = Math.min(1, (y - e + 0.6) / (5.2 * k)), foot = Math.min(1, (bottom - y + 0.5) / (1.6 * k));
           if (r2 >= 0.985) v = O[i] * 0.7 * shade; // the corners were never anything but stone
           else {
@@ -132,6 +135,30 @@ export class Stone {
     if (this.bits.length) this.crumbs(px, W, H, ox, oy, g);
   }
 
+  // The block as large as the screen, and hollow: it shuts on whatever is behind the paper. After compose().
+  // apart: how far its two halves are from each other, in dots. (ox, oy): its upper left corner when they meet.
+  gate(px, W, H, ox, oy, { apart = 0, gain = 1 } = {}) {
+    const { w, h, O, y0, y1, x0, x1, low, rim, win, see, f } = this, g = this.light || { x: this.bx, y: this.by, r: w * 0.6, k: 1, low: 1 }, r2 = 1 / (g.r * g.r), B = DARK; ox = Math.round(ox + this.sx); oy = Math.round(oy + this.sy);
+    const du = Math.round(apart * 0.56), dd = Math.round(apart * 0.44), jl = rim[x0], jr = rim[x1], up = new Float32Array(W), down = new Float32Array(W), off = new Float32Array(W); let top = h, end = 0;
+    // Where each half ends, column by column. On both sides of the eye they meet along a crack.
+    for (let X = 0; X < W; X++) { const x = X - ox; if (x >= x0 && x <= x1) { up[X] = low[x]; down[X] = low[x]; } else up[X] = down[X] = (x < x0 ? jl : jr) + (noise(x / 7, 3, 5) - 0.5) * 7 * f; off[X] = (x - g.x) ** 2 * r2; if (down[X] < top) top = down[X]; if (up[X] > end) end = up[X]; }
+    for (let Y = 0; Y < H; Y++) {
+      const yu = Y - oy + du, yd = Y - oy - dd, o0 = Y * W; if (yu > end && yd <= top - 4 * f) { px.fill(0, o0, o0 + W); continue; }
+      const uy = ((yu - g.y) * 0.84) ** 2 * r2, dy = ((yd - g.y) * 0.84) ** 2 * r2, inner = yu >= y0 && yu <= y1, wr = (yu - y0) * w, ur = yu * w, dr = yd * w, sr = (Y & 3) << 2;
+      for (let X = 0, o = o0; X < W; X++, o++) {
+        const x = X - ox, wide = x >= x0 && x <= x1; let v = 0, d = 0;
+        if (yu <= up[X] && !(wide && inner && see[wr + x])) { if (yu < 0 || x < 0 || x >= w) { px[o] = B; continue; } v = wide && inner ? win[wr + x] : O[ur + x]; d = 1 - off[X] - uy; if (!wide && up[X] - yu < 1.6) v *= 0.25; }
+        else if (yd > down[X]) { if (yd >= h || x < 0 || x >= w) { px[o] = B; continue; } v = O[dr + x]; d = 1 - off[X] - dy; if (!wide && yd - down[X] < 1.6) v *= 0.25; }
+        else { // what is still seen, less near the stone
+          const a = wide ? (inner && yu <= up[X] ? see[wr + x] : 255) : ((yu - up[X]) / (9 * f)) * 255, b = ((down[X] - yd + 0.7) / (4 * f)) * 255; px[o] = (a < b ? a : b) > SCREEN[sr | (X & 3)] ? 0 : B; continue;
+        }
+        if (v) v *= (d > 0 ? g.low + (g.k - g.low) * d * d : g.low) * gain;
+        px[o] = v > 3 ? COLD[level(X, Y, v > 255 ? 255 : v | 0)] || B : B;
+      }
+    }
+    if (this.bits.length) this.crumbs(px, W, H, ox, oy, g);
+  }
+
   // ---- crumbs and dust, in dots of the block
 
   crumble(n, { x = 0, wide = 1, at = 'edge', speed = 1 } = {}) {
@@ -155,6 +182,15 @@ export class Stone {
     for (const b of this.bits) {
       const X = Math.round(b.x) + ox, Y = Math.round(b.y) + oy, d = 1 - ((b.x - g.x) ** 2 + (b.y - g.y) ** 2) / (g.r * g.r), v = clamp(b.v * (0.35 + 0.75 * Math.max(0, d)) * Math.min(1, (b.life - b.t) * 3), 0, 255) | 0, n = b.big;
       for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = X + i, y = Y + j; if (x < 0 || y < 0 || x >= W || y >= H) continue; const c = b.big ? COLD[Math.max(1, level(x, y, v))] : COLD[level(x, y, v)]; if (c) px[y * W + x] = c; }
+    }
+  }
+
+  // The oil without its stone: a whirl of radius r round (cx, cy), wherever there is some. Nothing where there is none.
+  whirl(px, W, H, cx, cy, r, { gain = 1 } = {}) {
+    for (let y = 0, o = 0; y < H; y++) for (let x = 0; x < W; x++, o++) {
+      const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) / r; px[o] = 0; if (d > 1.6) continue;
+      const a = Math.atan2(dy, dx) / 6.2832 + (noise(x / 13, y / 13, 3) - 0.5) * 0.05, l = Math.log(Math.max(d, 1e-3)), reach = 0.62 + 0.92 * this.arm(a, l); if (d > reach) continue;
+      const v = this.at(a, l, 1) * smooth(0.13, 0.36, d) * (1 - 0.8 * smooth(reach * 0.6, reach, d)) * gain; px[o] = v > 3 ? COLD[level(x, y, v > 255 ? 255 : v | 0)] || DARK : DARK;
     }
   }
 

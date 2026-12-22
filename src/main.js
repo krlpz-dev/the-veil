@@ -70,6 +70,7 @@ async function boot() {
   const meta = loadMeta(), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound });
   const ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
   const door = !flag('skip') && !q.has('node'), ready = (door ? eye(ui) : Promise.resolve()).then(() => load(ui, audio)), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
+  if (!door) ui.gate.load().catch(() => {});
   if (door) await ui.title({ deaths: meta.deaths, depth: meta.depth, ready: failed });
   if (await failed) { document.getElementById('sorry').style.display = 'flex'; return; }
   (await ready).run.open();

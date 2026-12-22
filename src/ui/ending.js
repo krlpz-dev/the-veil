@@ -1,47 +1,59 @@
-import { grid, noise } from './press.js';
-import { Eye } from './eye.js';
+import { grid, inkOrder } from './press.js';
+import { Stone, smooth } from './stone.js';
 import { Paper } from './paper.js';
 import { dimmer } from './loot.js';
 
-// The veil of the beginning, much closer. This time nobody asks to part it. It is open, and it waits.
-// 'look': the hole takes everything. 'turn': we turn our head, and there is only cloth; what was behind it has not moved.
+// The stone of the beginning, much closer. Nobody has to open it this time: it is open, and what is in it comes out of it.
+// 'look': we go in, and there is nothing else. 'turn': we turn our head, the stone goes by, and it follows us as long as it can.
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export async function ending(ui, { depth = 0 } = {}) {
-  const { clock, texts, ease } = ui, T = texts.UI, el = ui.open('ending'), dim = dimmer(ui, el, 0.1);
+  const { clock, texts, ease } = ui, T = texts.UI, el = ui.open('ending'), dim = dimmer(ui, el, 0.1), eye = new Stone(ui.base + 'ui/'), snd = (kind, o) => ui.audio?.stone?.(kind, o);
   dim(0); clock.run(0.7, (k) => { dim(k); el.style.background = `rgba(12,12,13,${(k * k * k).toFixed(3)})`; });
-  await ui.letters; if (ui.screen !== el) return 'turn';
-  const paper = new Paper(ui.vw, ui.vh, { seed: 12 + depth, dust: 0.5 }), W = paper.w, H = paper.h, tight = ui.vh < 700; el.append(paper.canvas); paper.base.fill(0); paper.clear(); paper.put();
-  const eye = new Eye().fit(W, H, { pitch: 8.4, r: Math.min(W * 0.3, H * 0.165), mid: 0.4, y0: -0.34, y1: tight ? 0.8 : 0.79, soft: 0.3, side: 0.4, fold: 0.44, base: 0.1, seed: 3 }); eye.open = 1; eye.drawn = 0;
-  let phase = 'wait', x = 0, y = 0, tx = 0.1, ty = 0.08, acc = 0;
-  const look = (e) => { tx = clamp((e.clientX / ui.vw - 0.5) * 1.1, -0.6, 0.6); ty = clamp((e.clientY / grid.dot - eye.py) / (H * 0.4), -0.6, 0.6); };
-  el.addEventListener('pointerdown', look); el.addEventListener('pointermove', look);
-  const stop = clock.add((dt, t) => {
-    if (ui.screen !== el) return false; if (phase === 'done') return;
-    if (eye.drawn < 1) eye.drawn = clamp((t - 0.35) / 1.2, 0, 1);
-    const k = 1 - Math.exp(-dt * 5); x += (tx - x) * k; y += (ty - y) * k; eye.gx = x; eye.gy = y;
-    if (phase === 'wait') eye.pupil = 1 + 0.085 * Math.max(0, Math.sin(t * 2.35)) ** 6 + (noise(t * 0.7, 2, 3) - 0.5) * 0.08; // it beats
-    if ((acc += dt) < 1 / 61) return; acc = 0; eye.print(paper.px, paper.base, t); paper.put();
+  await Promise.all([ui.letters, eye.load()]); if (ui.screen !== el) return 'turn';
+  const paper = new Paper(ui.vw, ui.vh, { seed: 12 + depth, dust: 0.4 }), W = paper.w, H = paper.h, tight = ui.vh < 700, show = (k) => { paper.canvas.style.opacity = k; };
+  eye.fit(Math.min(W * 1.95, 640)); eye.sink = 1; eye.lift = [1, 1, 1]; eye.oil = 1.16; show(0); el.append(paper.canvas); eye.table(W, H, 40, Math.round(H * 0.14));
+  const cx = W / 2, cy = Math.round(H * 0.4), order = inkOrder(W, H, 7, 2), hub = eye.R * 0.5 * eye.oil, light = (k) => { eye.light = { x: eye.bx - 46 * eye.f, y: eye.by - 40 * eye.f, r: W * 0.86, k: 1.12 * k, low: 0.05 * k }; };
+  let phase = 'wait', gx = -0.35, gy = 0.2, tx = 0, ty = 0, t = 0, acc = 0, ink = 0, off = 0, out = 0, speed = 0.05; light(1);
+  // It looks at the thumb, when there is one. Otherwise at us.
+  const look = (e) => { tx = clamp((e.clientX / ui.vw - 0.5) * 0.8, -0.45, 0.45); ty = clamp((e.clientY / ui.vh - 0.4) * 0.9, -0.4, 0.4); };
+  el.addEventListener('pointerdown', look); el.addEventListener('pointermove', look); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { tx = ty = 0; });
+  const paint = () => {
+    const beat = 1 + 0.07 * Math.max(0, Math.sin(t * 2.35)) ** 6; eye.gx = gx; eye.gy = gy; eye.compose(t);
+    if (out > 0) eye.plunge(paper.px, W, H, cx + off, cy, { zoom: 1, spread: hub * (0.7 + out * 1.05) * beat, hole: hub * (0.1 + 0.2 * out) * beat, gain: 1.05, base: paper.base }); else eye.print(paper.px, paper.base, W, H, Math.round(cx + off - eye.bx), Math.round(cy - eye.by), { time: t });
+    if (ink < 1) { const m = ink * 330; for (let i = 0, p = paper.px; i < p.length; i++) if (order[i] > m) p[i] = paper.base[i] || 0xff0d0c0c; } paper.put();
+  };
+  const stop = clock.add((dt, age) => {
+    if (ui.screen !== el) return false; if (phase === 'done') return; t += dt;
+    if (ink < 1) { ink = clamp((age - 0.35) / 1.1, 0, 1); show(clamp((age - 0.3) / 0.3, 0, 1)); }
+    if (!ui.still) { const k = 1 - Math.exp(-dt * 2.6); gx += (tx - gx) * k; gy += (ty - gy) * k; eye.turn += speed * dt; }
+    if (phase === 'wait' && age > 1.2) out = Math.min(1, out + dt * 0.42); // it comes out, slowly, and it goes on
+    if ((acc += dt) < 1 / 31) return; acc = 0; paint();
   });
+  snd('grind', { dur: 1.1, gain: 0.3, rate: 0.75 });
 
   const foot = document.createElement('div'); foot.className = 'mid'; foot.style.cssText = `flex-direction:column;gap:${tight ? 0 : 8}px;bottom:calc(${Math.round(ui.vh * (tight ? 0.03 : 0.06))}px + var(--b))`; el.append(foot);
   let answer; const done = new Promise((r) => { answer = r; }); el.onclose = () => answer('turn');
   const a = ui.choice(T.look, () => answer('look'), { size: 50, seed: 3, sound: 'ui_confirm', after: 0.4 }), b = ui.choice(T.turn, () => answer('turn'), { size: 43, seed: 8, after: 0.4 }); foot.append(a, b); el.keys = { ok: () => a.click(), no: () => b.click() };
   clock.run(0.5, (k) => a.word.set(k), { delay: 1.5 }); clock.run(0.5, (k) => b.word.set(k, 0.8), { delay: 1.8 });
-  const said = await done; foot.style.pointerEvents = 'none'; clock.run(0.2, (k) => { foot.style.opacity = 1 - k; }); eye.drawn = 1;
+  const said = await done; foot.style.pointerEvents = 'none'; clock.run(0.2, (k) => { foot.style.opacity = 1 - k; }); ink = 1; show(1); if (ui.screen !== el) return said;
 
   if (said === 'look') {
-    ui.buzz(24); phase = 'fall'; const p0 = eye.pupil; tx = ty = 0; await clock.run(0.24, (k) => { eye.pupil = p0 + (0.82 - p0) * k; });
-    phase = 'done'; stop(); const r0 = Math.max(4, eye.hole), x0 = eye.cx, y0 = eye.cy, t0 = clock.t; eye.gx = eye.gy = 0;
-    await clock.run(ui.still ? 0.25 : 0.95, (k) => { const c = ease.smooth(k); eye.px = x0 + (W / 2 - x0) * c; eye.py = y0 + (H / 2 - y0) * c; eye.rho = r0 * (eye.all / r0) ** (k ** 1.7); eye.print(paper.px, paper.base, t0 + k); paper.put(); });
+    ui.buzz([24, 140, 18, 90, 26, 60, 40]); phase = 'fall'; tx = ty = 0; snd('thud', { dur: 0.05, gain: 0.9 }); await clock.run(ui.still ? 0.05 : 0.5, (k) => { gx *= 1 - k; gy *= 1 - k; speed = 0.05 * (1 - k); });
+    phase = 'done'; stop(); const s0 = hub * (0.7 + out * 1.05), h0 = hub * (0.1 + 0.2 * out), far = Stone.far(W, H, W / 2, H / 2); let last = 0;
+    await clock.run(ui.still ? 0.25 : 1.5, (k) => {
+      const c = ease.smooth(k), dt = k - last; last = k; eye.turn -= dt * (0.1 + 2.4 * k * k);
+      eye.plunge(paper.px, W, H, cx, cy + (H / 2 - cy) * c, { zoom: 1 + 1.8 * k ** 2.4, spread: s0 * ((far * 2.4) / s0) ** (ease.smooth(clamp(k / 0.7, 0, 1)) ** 1.3), hole: h0 * ((far * 1.02) / h0) ** (clamp((k - 0.25) / 0.75, 0, 1) ** 1.8), gain: 1.05 }); paper.put();
+    });
     paper.px.fill(0xff000000); paper.put(); el.style.pointerEvents = 'none'; clock.wait(0.45).then(() => ui.close(el)); return said;
   }
-  phase = 'slide'; el.style.pointerEvents = 'none'; tx = ty = 0;
+  phase = 'turn'; el.style.pointerEvents = 'none';
   if (ui.still) await clock.run(0.3, (k) => { el.style.opacity = 1 - k; });
-  else {
-    const p0 = eye.px, s0 = eye.slide; await clock.run(0.66, (k) => { eye.px = p0 - (p0 + eye.r * 2.4) * k; eye.slide = s0 + W * 1.3 * k; }, { by: ease.inout }); // the folds go by with it
-    await clock.run(0.45, (k) => { eye.gain = 1 - k; dim(1 - k); el.style.background = `rgba(12,12,13,${(1 - k).toFixed(3)})`; }); phase = 'done'; stop();
+  else { // the ball turns against us: it does not let go
+    const x0 = off, g0 = out; snd('grind', { dur: 1.3, gain: 0.35, rate: 0.9 });
+    await clock.run(1.5, (k) => { const c = ease.inout(k); off = x0 - c * W * 1.35; tx = smooth(0.1, 0.55, k) * 1.2; gx += (tx - gx) * 0.35; out = g0 * (1 - smooth(0, 0.24, k)); if (k > 0.24) out = 0; });
+    phase = 'done'; stop(); await clock.run(0.45, (k) => { show(1 - k); dim(1 - k); el.style.background = `rgba(12,12,13,${(1 - k).toFixed(3)})`; });
   }
   ui.close(el); return said;
 }

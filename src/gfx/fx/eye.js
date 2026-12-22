@@ -1,16 +1,15 @@
 import { Vector4 } from 'three';
 import { clamp, damp, smooth } from '../../core/mathx.js';
 
-// The only shape the void has, and it is the absence of one. Thin black lines on the earth, parallel. Then they part round a disc of nothing,
-// and the earth, the grass, the dust and the light go round it with them. It paints nothing and it lights nothing: it takes the ground away.
-// The lines are those of a stream round a stone: psi = y (1 - k / r²), one line wherever psi is a multiple of the pitch. The same mark as on the title:
-// the hole is wider than the stream knows (FLOW), so what comes too near is not pushed aside, it is cut.
+// What turns in the stone, on the earth. The ground goes round, slowly, and in the middle there is none. It paints nothing and it lights nothing:
+// it takes the ground away, in arms that reach out, and the grass, the dust and the light go down with it.
+// The same whirl as in the eye of the title: spirals of the same slope at every distance, that flow inwards and are never there.
 // Space of the hole: e = (xz - centre) / unit, taller than wide on the ground, so that seen from the camera it is a disc: it does not lie there, it faces us.
-const TALL = 1.42, PITCH = 0.165, UNIT = 0.147, FLOW = 0.76;             // unit: in widths of what is asked. pitch: in units
+const TALL = 1.42, UNIT = 0.147;                                         // unit: in widths of what is asked
 export const EYE_SINK_GLSL = /* glsl */`
 #ifndef EYE_SHAPE
 #define EYE_SHAPE
-uniform vec4 uEyeA, uEyeB, uEyeC;            // centre xz, unit in metres, radius of the hole in units | where the hole is, in units, how deep the furrows are, presence 0..1 | time, seed, lines drawn so far (units from the first), height
+uniform vec4 uEyeA, uEyeB, uEyeC;            // centre xz, unit in metres, radius of the hole in units | where the hole is, in units, how much the ground is caught in it, presence 0..1 | time, seed, how far its arms reach (units from the first), height
 vec2 eyeSpace(vec2 xz) { return (xz - uEyeA.xy) / (uEyeA.z * vec2(1., uEyeC.w)); }
 // How much of what stands there has lost its ground.
 float eyeSink(vec2 xz) { return uEyeB.w < .001 || uEyeA.w < .01 ? 0. : 1. - smoothstep(uEyeA.w, uEyeA.w + .16, length(eyeSpace(xz) - uEyeB.xy)); }
@@ -22,16 +21,14 @@ export const EYE_GLSL = EYE_SINK_GLSL + /* glsl */`
 #define EYE_ON
 float eHash(vec2 p) { return fract(sin(dot(p, vec2(17.13, 141.7))) * 33758.5453); }
 float eNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(eHash(i), eHash(i + vec2(1., 0.)), f.x), mix(eHash(i + vec2(0., 1.)), eHash(i + 1.), f.x), f.y); }
-// The stream (x), and its gradient (yz): how tight the lines are, and which way they run.
-vec3 eyeStream(vec2 e) {
-  vec2 g = e - uEyeB.xy; float k = uEyeA.w * uEyeA.w * ${(FLOW * FLOW).toFixed(4)}, r2 = max(dot(g, g), k * .98 + 1e-4), q = k / r2;
-  return vec3(g.y * (1. - q) + uEyeB.y, 2. * q * g.x * g.y / r2, 1. - q * (g.x * g.x - g.y * g.y) / r2);
-}
-// What is painted here comes from where it was before it was pushed aside.
+// How much of the ground is caught there: it has turned by that angle, and it was that much further out.
+vec2 eyeCaught(float r) { return vec2(2.3, .55) * uEyeB.z * exp(-r * vec2(1.05, 1.5)); }
+// What is painted here comes from where it was before it was drawn in.
 vec2 eyeBend(vec2 xz) {
   if (uEyeB.w < .001) return xz;
-  vec2 e = eyeSpace(xz); if (dot(e, e) > 64.) return xz;
-  return uEyeA.xy + vec2(e.x, eyeStream(e).x) * uEyeA.z * vec2(1., uEyeC.w);
+  vec2 g = eyeSpace(xz) - uEyeB.xy; float r = length(g); if (r > 6.) return xz;
+  vec2 k = eyeCaught(r); float c = cos(k.x), s = sin(k.x); g = mat2(c, s, -s, c) * g * (1. + k.y / max(r, .12));
+  return uEyeA.xy + (g + uEyeB.xy) * uEyeA.z * vec2(1., uEyeC.w);
 }
 // The same for something painted on a flat card lying there: uv is its own coordinate at xz.
 vec2 eyeBendUv(vec2 xz, vec2 uv) {
@@ -40,26 +37,20 @@ vec2 eyeBendUv(vec2 xz, vec2 uv) {
 }
 void eyeOn(vec2 xz, inout vec3 albedo, inout vec3 n, inout float light) {
   float pw = uEyeB.w; if (pw < .001) return;
-  vec2 e = eyeSpace(xz); float far = length(e); if (far > 5.2) return;
-  vec2 g = e - uEyeB.xy; float r = length(g), rho = uEyeA.w, T = uEyeC.x, sd = uEyeC.y, in_ = rho > .005 ? 1. - smoothstep(rho - .012, rho + .004, r) : 0.;
+  vec2 g = eyeSpace(xz) - uEyeB.xy; float r = length(g); if (r > 5.) return;
+  float rho = max(uEyeA.w, .02), T = uEyeC.x, sd = uEyeC.y, reach = uEyeC.z * .62, l = log(max(r, .01) + .12), a = atan(g.y, g.x) + l * 2.15 - T * .34;
+  // Along an arm nothing changes; across it there is oil, then earth, then oil. Read on a circle: it closes on itself.
+  vec2 q = vec2(cos(a), sin(a)); float arm = eNoise(q * 1.7 + sd + l * .5) * .62 + eNoise(q * 4.6 + sd * 3. + l * .9) * .28 + eNoise(q * 15. + sd * 7. + l * 2.2 + T * .06) * .13;
+  float need = mix(.02, .41, smoothstep(rho * .85, rho * 1.12 + .05, r)) + .63 * smoothstep(rho, rho + reach * .84, r), oil = smoothstep(need - .035, need + .02, arm) * step(.001, uEyeA.w + uEyeB.z) * smoothstep(0., .25, pw);
+  float in_ = uEyeA.w > .005 ? 1. - smoothstep(uEyeA.w - .03, uEyeA.w + .01, r) : 0.; oil = max(oil, in_);
 #ifdef HAS_GBODY
-  gBody = 1. - in_;                                                          // nobody has a shadow here
+  gBody = 1. - oil;                                                          // nobody has a shadow here
 #endif
-  if (in_ > .999) { albedo = vec3(0.); light = 0.; return; }
-  vec3 s = eyeStream(e); float grad = max(length(s.yz), .16);
-  // no two lines are straight, and they are never quite still
-  float w = s.x + (eNoise(vec2(e.x * 1.5 + sd, s.x * 1.2)) - .5) * .075 + (eNoise(vec2(e.x * 7., s.x * 6. + sd)) - .5) * .014 + .010 * sin(e.x * 1.9 + s.x * 2.3 - T * .55);
-  float id = floor(w / ${PITCH} + .5), f = w - id * ${PITCH}, d = abs(f) / grad, own = eHash(vec2(id, sd));
-  // one after the other, from the middle, each from the other side
-  float side = mod(id, 2.) < .5 ? 1. : -1., come = smoothstep(0., .5, uEyeC.z - abs(id) * ${PITCH} - (e.x * side + 4.2) * .11);
-  float edge = 1. - smoothstep(2.3, 4.3, far + (eNoise(e * 1.7 + sd) - .5) * .9), near = rho > .005 ? exp(-(r - rho) * 2.6 / (rho + .25)) * smoothstep(0., .5, rho) : 0.;
-  float dry = .55 + .9 * eNoise(vec2(e.x * 2.3 + own * 31., id * 1.7)), th = (.0105 + .010 * own) * dry * come * edge * (.35 + .65 * pw) + .062 * near * near * (.7 + .6 * eNoise(vec2(e.x * 5. + own * 9., id)));
-  float px = max(fwidth(e.x), fwidth(e.y)) * .75, line = (1. - smoothstep(th - px, th + px, d)) * min(1., th / px * 1.2);
-  // the earth between two lines is a furrow: it catches the light on one side
-  float furrow = sin(w / ${PITCH} * 6.2832) * uEyeB.z * come * edge * pw; vec2 dir = s.yz / grad; n = normalize(n + vec3(dir.x, 0., dir.y) * furrow * .62);
-  // and it goes down to the hole
-  if (rho > .005) { n = normalize(n - vec3(g.x, 0., g.y) / max(r, .01) * near * .55); light *= mix(1., smoothstep(-.02, .42, r - rho), .55 * smoothstep(0., .4, rho)); }
-  albedo *= 1. - line; light *= 1. - .9 * line;
+  if (oil > .999 && in_ > .999) { albedo = vec3(0.); light = 0.; return; }
+  // threads of light in the oil, as thin as hairs; the edge of the earth is wet and goes down
+  float hair = eNoise(q * 34. + l * 3.1 + sd) * eNoise(q * 11. + l * 1.7 + sd * 2.), lip = smoothstep(need - .16, need - .02, arm) * (1. - oil), out_ = max(r, .01), glint = smoothstep(.42, .62, hair) * smoothstep(uEyeA.w, uEyeA.w + .5, r);
+  n = normalize(n - vec3(g.x, 0., g.y) / out_ * (.75 * lip + .35 * exp(-r * .8) * uEyeB.z));
+  albedo = mix(albedo * (1. - .55 * lip), vec3(.10, .135, .125) * glint, oil); light *= mix(1. - .35 * lip, .75, oil);
   albedo *= 1. - in_; light *= 1. - in_;
 }
 #endif
