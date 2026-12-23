@@ -987,29 +987,23 @@
   },
   "RIFT": {
     "signs": [
-      "Something is pushing from under the ground.",
-      "The birds have all left at once.",
-      "The ground moves a little under you."
+      "The ground is shaking.",
+      "Something is pushing under the earth."
     ],
     "opens": [
-      "There is a piece of the ground missing.",
-      "The ground has opened, and something is coming up."
+      "The ground has opened."
     ],
     "wet": [
-      "It does not wet you.",
-      "You cannot tell whether it is cold.",
-      "Your feet are still there, but you cannot see them."
+      "Your feet disappear into the black."
     ],
     "rises": [
-      "The dead are getting up.",
-      "The ones without a head stay down."
+      "The dead are rising."
     ],
     "hand": [
-      "Your hand has come back, and it is darker than it was.",
-      "It has given back what you had used."
+      "Your hand comes out blacker, and your spells return."
     ],
     "bone": [
-      "There was something in it, and your hand has closed on it."
+      "Your hand closes on a bone."
     ]
   },
   "DEATH": {
