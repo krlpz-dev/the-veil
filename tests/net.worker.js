@@ -9,7 +9,7 @@ let time = 0; const errors = []; const wrong = console.error; console.error = (.
 const game = makeGame({ meta: { v: 1, runs: 5, deaths: W.seat === 0 ? 4 : 0 } }), { ctx } = game, party = new Party({ tie: (c) => near(c, { lag: W.lag ?? 0.04 }), game, version: W.version || '1', clock: () => time, delay: 0.12 }); ctx.ui.party = party;
 ctx.meta = { ...ctx.meta, hints: { move: true, trace: true, back: true, parry: true, swipe: true, hold: true, use: true, search: true, tool: true } };
 game.run.prepare({ seed: 100 + W.seat, ...W.start }); const bot = new Bot(game, W.skill || 'decent', 5 + W.seat, { marks: false, ...W.bot }), log = [], seen = new Map(), T = { game, ctx, party, bot, log, errors };
-for (const k of ['kill', 'clear', 'zone', 'death']) ctx.bus.on(k, (e) => log.push({ k, t: +time.toFixed(2), n: e.target?.nid, who: e.attacker?.ally ? e.attacker.seat : e.attacker === ctx.hero ? party.me : null, node: e.node?.id }));
+for (const k of ['kill', 'clear', 'zone', 'death']) ctx.bus.on(k, (e) => log.push({ k, t: +time.toFixed(2), n: e.target?.nid, p: ctx.net?.epoch, who: e.attacker?.ally ? e.attacker.seat : e.attacker === ctx.hero ? party.me : null, node: e.node?.id }));
 const drive = W.drive ? (await import(W.drive))[W.how] : null;
 parentPort.on('message', async (m) => {
   if (m.k === 'step') { for (let i = 0; i < m.n; i++) { time += 1 / 60; drive?.(T, 1 / 60); if (bot.build && bot.build === ctx.build) bot.exit = ctx.build.exits[0] || null; if (!W.idle) obey(ctx.input.sim, bot.think(1 / 60)); else ctx.input.sim.stick(...(T.stick || [0, 0])); game.frame(1 / 60); } await null; parentPort.postMessage({ k: 'done' }); }

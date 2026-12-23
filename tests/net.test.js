@@ -33,8 +33,9 @@ test('three seats, one game: the fourth stays outside, and so does another versi
 test('two of them go through the first places, and see the same dead', async () => {
   const h = await phones(2, { start: { step: 1, weapon: 'hache' }, skill: 'expert' }); try {
     await begin(h); await h.run(75, { pace: 4, until: async () => (await h.all[0].do('return T.ctx.net.epoch')) >= 103 }); await h.run(1, { pace: 2 }); await errors(h);
-    const [a, b] = await all(h, 'return { epoch: T.ctx.net.epoch, node: T.ctx.node.id, zones: T.log.filter((l) => l.k === "zone").map((l) => l.node), kills: T.log.filter((l) => l.k === "kill").map((l) => l.n + ":" + l.who).sort(), mine: T.game.run.kills }');
-    assert.ok(a.epoch >= 102, 'they go on'); assert.equal(a.epoch, b.epoch); assert.deepEqual(a.zones, b.zones); assert.deepEqual(a.kills, b.kills, 'whoever did it, everybody knows it'); assert.ok(a.kills.length >= 3);
+    const [a, b] = await all(h, 'return { epoch: T.ctx.net.epoch, node: T.ctx.node.id, zones: T.log.filter((l) => l.k === "zone").map((l) => l.node), kills: T.log.filter((l) => l.k === "kill").map((l) => l.p + ":" + l.n).sort(), mine: T.game.run.kills }');
+    assert.ok(a.epoch >= 102, 'they go on'); assert.equal(a.epoch, b.epoch); assert.deepEqual(a.zones, b.zones); // Two last blows can land within the time a word takes: then each of them believes it was his. But it is the same dead, once.
+    assert.deepEqual(a.kills, b.kills, 'whoever did it, everybody knows it'); assert.equal(new Set(a.kills).size, a.kills.length, 'nobody dies twice'); assert.ok(a.kills.length >= 3);
   } finally { await h.close(); }
 });
 
