@@ -9,7 +9,8 @@ import { image, tones, level, COLD, noise } from './press.js';
 //   gx, gy    where it looks, -1..1
 //   turn      how far the whirl has flowed inwards, in turns of itself.   oil: its size, 1 as drawn.   gain: light on it
 //   sx, sy    the whole block is shaken, in dots
-//   light     { x, y, r, k, low }: the only light there is, in dots of the stone; k in its middle, low far from it
+//   light     { x, y, r, k, low }: the light, in dots of the stone; k in its middle, low far from it
+//   her       { x, y, r, k } or null: what somebody standing before it gives, over the other
 //   hollow    there is no ball: one looks through it. see: 0 stone, else 1 + how much of what is behind gets past the edge (0..254)
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -36,7 +37,7 @@ const load = (base) => kept || (kept = (async () => {
 })().catch((e) => { kept = null; throw e; }));
 
 export class Stone {
-  constructor(base) { this.base = base; this.lift = [0, 0, 0]; this.tilt = [0, 0, 0]; this.sink = this.gx = this.gy = this.turn = this.sx = this.sy = 0; this.oil = this.gain = 1; this.light = null; this.bits = []; }
+  constructor(base) { this.base = base; this.lift = [0, 0, 0]; this.tilt = [0, 0, 0]; this.sink = this.gx = this.gy = this.turn = this.sx = this.sy = 0; this.oil = this.gain = 1; this.light = this.her = null; this.bits = []; }
 
   async load() { Object.assign(this, await load(this.base)); this.ratio = this.d.size[1] / this.d.size[0]; return this; }
 
@@ -120,14 +121,14 @@ export class Stone {
 
   // Prints the block on a paper of W x H dots, its upper left corner at (ox, oy). ink 0..1 with order: how much has come through.
   print(px, base, W, H, ox, oy, { time = 0, ink = 1, order = null, gain = 1 } = {}) {
-    const { w, h, O, y0, y1 } = this, win = this.compose(time), g = this.light || { x: this.bx, y: this.by, r: w * 0.6, k: 1, low: 1 }, r2 = 1 / (g.r * g.r), front = ink * 345; ox += this.sx; oy += this.sy;
+    const { w, h, O, y0, y1, her } = this, win = this.compose(time), g = this.light || { x: this.bx, y: this.by, r: w * 0.6, k: 1, low: 1 }, r2 = 1 / (g.r * g.r), front = ink * 345; ox += this.sx; oy += this.sy;
     for (let Y = 0, o = 0; Y < H; Y++) {
       const y = Y - oy; if (y < 0 || y >= h) { for (let X = 0; X < W; X++, o++) px[o] = base[o]; continue; }
-      const T = y >= y0 && y <= y1 ? win : O, row = (T === win ? y - y0 : y) * w, dy = (y - g.y) * 0.84, d2 = dy * dy;
+      const T = y >= y0 && y <= y1 ? win : O, row = (T === win ? y - y0 : y) * w, dy = (y - g.y) * 0.84, d2 = dy * dy, h2 = her ? 1 - ((y - her.y) / her.r) ** 2 : 0;
       for (let X = 0; X < W; X++, o++) {
         const x = X - ox; if (x < 0 || x >= w) { px[o] = base[o]; continue; }
         let v = T[row + x]; if (!v) { px[o] = base[o]; continue; }
-        const dx = x - g.x, d = 1 - (dx * dx + d2) * r2; v *= (d > 0 ? g.low + (g.k - g.low) * d * d : g.low) * gain;
+        const dx = x - g.x, d = 1 - (dx * dx + d2) * r2; let l = d > 0 ? g.low + (g.k - g.low) * d * d : g.low; if (h2 > 0) { const e = h2 - ((x - her.x) / her.r) ** 2; if (e > 0) l += her.k * e * e; } v *= l * gain;
         if (ink < 1) { const a = (front - order[y * w + x]) / 90; if (a <= 0) v = 0; else if (a < 1) v = (v - (1 - a) * 90) * a; }
         px[o] = v > 3 ? COLD[level(X, Y, v > 255 ? 255 : v | 0)] || base[o] : base[o];
       }
@@ -206,13 +207,13 @@ export class Stone {
   // cx, cy: where the eye is on the paper.  zoom: of the block.  spread: how far the oil has come, hole: the black in its middle (radii, in dots).
   plunge(px, W, H, cx, cy, { zoom = 1, spread = 0, hole = 0, gain = 1, base = null } = {}) {
     if (!this.polar || this.polar.W !== W || this.polar.H !== H) this.table(W, H);
-    const { polar: P, w, h, O, bx, by, mips, twist, turn, light } = this, le = Math.log(Math.max(1, spread)), lh = Math.log(Math.max(0.5, hole)), scale = Math.log(HUB * this.R * zoom), g = light || { x: bx, y: by, r: w, k: 1, low: 1 }, r2 = 1 / (g.r * g.r), iz = 1 / zoom, off = turn * ROWS, pe = this.perE;
+    const { polar: P, w, h, O, bx, by, mips, twist, turn, light, her } = this, le = Math.log(Math.max(1, spread)), lh = Math.log(Math.max(0.5, hole)), scale = Math.log(HUB * this.R * zoom), g = light || { x: bx, y: by, r: w, k: 1, low: 1 }, r2 = 1 / (g.r * g.r), iz = 1 / zoom, off = turn * ROWS, pe = this.perE;
     const fx = clamp(P.cx - Math.round(cx), 0, P.w - W), fy = clamp(P.cy - Math.round(cy), 0, P.h - H), over = le - 0.42 > P.E[(fy + (cy > H / 2 ? 0 : H - 1)) * P.w + fx + (cx > W / 2 ? 0 : W - 1)];
     // How far the arms reach is asked every fourth dot, and drawn as if it had been asked for each of them.
     const Q = 4, gw = Math.ceil(W / Q) + 2, gh = Math.ceil(H / Q) + 2, G = this.lips?.length === gw * gh ? this.lips : (this.lips = new Float32Array(gw * gh));
     if (!over) for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const k = Math.min(P.h - 1, j * Q + fy) * P.w + Math.min(P.w - 1, i * Q + fx); G[j * gw + i] = le + (this.arm(P.A[k] / TURN, P.E[k] - scale) - 0.45) * 0.9; }
     for (let y = 0, o = 0; y < H; y++) {
-      let i = (y + fy) * P.w + fx; const sy = by + (y - cy) * iz, yi = Math.round(sy), dy = (sy - g.y) * 0.84, d2 = dy * dy, gj = (y >> 2) * gw, gy = (y & 3) / Q;
+      let i = (y + fy) * P.w + fx; const sy = by + (y - cy) * iz, yi = Math.round(sy), dy = (sy - g.y) * 0.84, d2 = dy * dy, h2 = her ? 1 - ((sy - her.y) / her.r) ** 2 : 0, gj = (y >> 2) * gw, gy = (y & 3) / Q;
       for (let x = 0; x < W; x++, i++, o++) {
         const l = P.E[i]; if (l < lh) { px[o] = 0xff000000; continue; }
         let lip = 99; if (!over) { const c = gj + (x >> 2), u = (x & 3) / Q, p = G[c] + (G[c + 1] - G[c]) * u, q = G[c + gw] + (G[c + gw + 1] - G[c + gw]) * u; lip = p + (q - p) * gy; }
@@ -221,7 +222,7 @@ export class Stone {
           const a = (l - lh) * 1.5; if (a < 1) v *= a; const b = (lip - l) * 7; if (b < 1) v *= b * b; px[o] = v > 3 ? COLD[level(x, y, v > 255 ? 255 : v | 0)] || 0xff000000 : 0xff000000;
         } else {
           const sx = bx + (x - cx) * iz, xi = Math.round(sx); let v = 0;
-          if (xi >= 0 && yi >= 0 && xi < w && yi < h) { const dx = sx - g.x, d = 1 - (dx * dx + d2) * r2; v = (yi >= this.y0 && yi <= this.y1 ? this.win[(yi - this.y0) * w + xi] : O[yi * w + xi]) * (d > 0 ? g.low + (g.k - g.low) * d * d : g.low); const b = (l - lip) * 9; if (b < 1) v *= b; }
+          if (xi >= 0 && yi >= 0 && xi < w && yi < h) { const dx = sx - g.x, d = 1 - (dx * dx + d2) * r2, e = h2 > 0 ? h2 - ((sx - her.x) / her.r) ** 2 : 0; v = (yi >= this.y0 && yi <= this.y1 ? this.win[(yi - this.y0) * w + xi] : O[yi * w + xi]) * ((d > 0 ? g.low + (g.k - g.low) * d * d : g.low) + (e > 0 ? her.k * e * e : 0)); const b = (l - lip) * 9; if (b < 1) v *= b; }
           px[o] = v > 3 ? COLD[level(x, y, v > 255 ? 255 : v | 0)] || (base ? base[o] : 0xff000000) : base ? base[o] : 0xff000000;
         }
       }

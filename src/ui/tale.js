@@ -1,5 +1,6 @@
 import { Sheet, grid, image, noise, hash, level, COLD } from './press.js';
 import { Word } from './word.js';
+import { sheet as lady, figure, sway, COMES as WALK, PALM } from './white.js';
 import { LAND } from '../data/land.js';
 
 // What happened, told again at the beginning of every life. A village under the sky, what came over the sky, what went through the village, who was left in it.
@@ -19,7 +20,7 @@ const LEAVE = 0.24;                                                             
 
 // ---- in metres, from where one looks
 const EYES = 2, WIND = 52, LADY = { x: 1.02, z: 24, tall: 1.86 };
-const BLACK = 0xff0d0c0c, WALK = [0, 0, 384, 700], PALM = [0, 700, 384, 480];
+const BLACK = 0xff0d0c0c;
 
 // A square of cloth, or of smoke, that can be laid next to itself without a seam, and the same seen from further and further.
 // threads: how many of them across, along, and how much they count.
@@ -39,7 +40,7 @@ function weave(threads, seed, fold = false) {
 }
 let made = null; const stuffs = () => (made ||= { folds: weave([[3, 5, 0.6], [7, 12, 0.27], [17, 27, 0.13]], 31, true), smoke: weave([[3, 4, 0.5], [7, 9, 0.28], [16, 19, 0.15], [37, 41, 0.07]], 32), hem: weave([[4, 3, 0.5], [11, 5, 0.32], [29, 9, 0.18]], 33)[0], rags: weave([[31, 2, 0.6], [83, 3, 0.4]], 34)[0] });
 
-export const pictures = (base) => Promise.all([image(`${base}ui/land.webp`), image(`${base}ui/lady.webp`)]);
+export const pictures = (base) => Promise.all([image(`${base}ui/land.webp`), lady(base)]);
 
 export async function tale(ui) {
   const { clock, texts, audio } = ui, T = texts.PROLOGUE, el = ui.open('tale', 'black'), calm = ui.still;
@@ -52,7 +53,7 @@ export async function tale(ui) {
   // The pictures are asked for long before. If they are still on their way, the words go on without them.
   let land = null, white = null; const wait = pictures(ui.base).then(([a, b]) => { land = a; white = b; }).catch(() => {}); await Promise.race([Promise.all([wait, ui.letters]), clock.wait(1.6)]); if (ui.screen !== el) return;
 
-  const flip = Math.random() < 0.5, { folds, smoke, hem, rags } = stuffs(), sheet = new Sheet(8, 8), pad = document.createElement('canvas'), pen = pad.getContext('2d', { willReadFrequently: true }), bit = document.createElement('canvas'), ink = bit.getContext('2d', { willReadFrequently: true });
+  const flip = Math.random() < 0.5, { folds, smoke, hem, rags } = stuffs(), sheet = new Sheet(8, 8), pad = document.createElement('canvas'), pen = pad.getContext('2d', { willReadFrequently: true });
   el.prepend(sheet.canvas); sheet.canvas.style.position = 'absolute'; sheet.canvas.style.left = '50%'; sheet.canvas.style.transform = 'translateX(-50%)'; sheet.canvas.style.top = 0;
   let W, H, side, yh, s, lh, top, film, rest, base, tone, xc, lamps, birds, shown = -1, moment = -1; const F = () => LAND.focal * s;
   const lay = () => {
@@ -73,9 +74,6 @@ export async function tale(ui) {
     const d = pen.getImageData(0, 0, W, lh).data, [a, b] = out; for (let k = 0, q = 0; k < a.length; k++, q += 4) { a[k] = (d[q + 1] * d[q + 3]) / 255; b[k] = d[q + 3]; }
   };
   const who = (k) => { for (const [x, y, w, h, y0, per] of LAND.who) pen.clearRect(x * k, y * k, w * k, h * k), pen.drawImage(land, (moment % per) * w, y0 + Math.floor(moment / per) * h, w, h, x * k, y * k, w * k, h * k); };
-
-  // Her, h dots tall; or her hand.
-  const figure = ([sx, sy, sw, sh], h) => { const w = Math.max(2, Math.round((sw / sh) * h)); h = Math.max(2, Math.round(h)); if (bit.width < w || bit.height < h) { bit.width = w; bit.height = h; } ink.clearRect(0, 0, w, h); ink.imageSmoothingQuality = 'high'; ink.drawImage(white, sx, sy, sw, sh, 0, 0, w, h); return { d: ink.getImageData(0, 0, w, h).data, w, h }; };
 
   // ---- what is heard
   const stuff = (kind, o) => heard.push(audio?.stuff?.(kind, o)), cue = [
@@ -135,13 +133,13 @@ export async function tale(ui) {
     }
     // ---- her. She was there before, she is there after
     let fig = null, fx = 0, fy = 0, hx = 0, hy = 0, hr = 1, hk = 0, palm = null, pk = 0, py = 0; if (white) {
-      const far = (LADY.tall * F()) / LADY.z, big = H * 0.86, h = far * (big / far) ** (near ** 1.35), p = clamp((h - far) / (big - far)), sway = near > 0 ? Math.sin(t * 5.2) * h * 0.008 : 0, foot = yh + (EYES * F()) / LADY.z, x = xc + (flip ? -1 : 1) * ((LADY.x * F()) / LADY.z) * (1 - p) + sway;
-      fig = figure(WALK, h); fx = Math.round(x - fig.w / 2); fy = Math.round(foot + (H * 0.99 - foot) * p - fig.h + Math.abs(Math.sin(t * 2.6)) * h * 0.006 * near); hx = x; hy = fy + fig.h * 0.42; hr = 14 + h * 0.62; hk = 0.34 + 0.66 * smooth(9.2, 10.8, t); pk = smooth(HAND[0], HAND[1], t);
-      if (pk > 0) { palm = figure(PALM, Math.min(H * 0.72, W * 1.2)); py = Math.round(-palm.h * 0.3 * (1 - smooth(HAND[0], END, t)) + H * 0.02); }
+      const far = (LADY.tall * F()) / LADY.z, big = H * 0.86, h = far * (big / far) ** (near ** 1.35), p = clamp((h - far) / (big - far)), step = near > 0 ? Math.sin(t * 5.2) * h * 0.008 : 0, foot = yh + (EYES * F()) / LADY.z, x = xc + (flip ? -1 : 1) * ((LADY.x * F()) / LADY.z) * (1 - p) + step;
+      fig = figure(white, WALK, h); fx = Math.round(x - fig.w / 2); fy = Math.round(foot + (H * 0.99 - foot) * p - fig.h + Math.abs(Math.sin(t * 2.6)) * h * 0.006 * near); hx = x; hy = fy + fig.h * 0.42; hr = 14 + h * 0.62; hk = 0.34 + 0.66 * smooth(9.2, 10.8, t); pk = smooth(HAND[0], HAND[1], t);
+      if (pk > 0) { palm = figure(white, PALM, Math.min(H * 0.72, W * 1.2)); py = Math.round(-palm.h * 0.3 * (1 - smooth(HAND[0], END, t)) + H * 0.02); }
     }
-    const dim = 1 - 0.93 * smooth(HAND[0] - 0.25, HAND[0] + 0.3, t), S = smoke[0], px0 = palm ? Math.round((W - palm.w) / 2) : 0, wind = t * 2.1;
+    const dim = 1 - 0.93 * smooth(HAND[0] - 0.25, HAND[0] + 0.3, t), S = smoke[0], px0 = palm ? Math.round((W - palm.w) / 2) : 0;
     for (let y = 0; y < H; y++) {
-      const sy = clamp(y + jy, 0, H - 1), o = sy * W, dx = shift[y] + jx, g = y - fy, inside = fig && g >= 0 && g < fig.h, sag = inside ? Math.round(Math.sin(g / (fig.h * 0.09 + 4) - wind) * fig.h * 0.012 * (g / fig.h) ** 2) : 0, vy = (y - hy) / hr, lit = hk > 0 && vy * vy < 5, ly = y - top, ground = land && ly >= 0 && ly < lh, foot_ = 1 - 0.94 * smooth(H * 0.7, H * 0.8, y) * smooth(10.6, 11.4, t), q = y - py, over_ = palm && q >= 0 && q < palm.h; let i = y * W;
+      const sy = clamp(y + jy, 0, H - 1), o = sy * W, dx = shift[y] + jx, g = y - fy, inside = fig && g >= 0 && g < fig.h, sag = inside ? sway(g, fig.h, t) : 0, vy = (y - hy) / hr, lit = hk > 0 && vy * vy < 5, ly = y - top, ground = land && ly >= 0 && ly < lh, foot_ = 1 - 0.94 * smooth(H * 0.7, H * 0.8, y) * smooth(10.6, 11.4, t), q = y - py, over_ = palm && q >= 0 && q < palm.h; let i = y * W;
       for (let x = 0; x < W; x++, i++) {
         let v = tone[o + clamp(x + dx, 0, W - 1)];
         if (come < 1.45) v *= clamp((come - S[((y & 255) << 8) + (x & 255)]) / 0.42);

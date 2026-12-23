@@ -3,11 +3,14 @@ import { Stone, smooth } from './stone.js';
 import { Paper } from './paper.js';
 import { Word } from './word.js';
 import { switches } from './pause.js';
+import { sheet as lady, figure, stand, STAND, COMES } from './white.js';
 
-// Black, and in the black a stone, and in the stone a lid. The only light there is goes where the thumb goes.
-// One touch: it opens, and it is hard, it has not opened for so long. It looks elsewhere. It turns, slowly. Then it stops, on us, and we fall in.
+// Black, and in the black a stone, and in the stone a lid. A light goes where the thumb goes, and before the lid somebody in white stands and looks at us.
+// One touch: it opens, and it is hard, it has not opened for so long. It looks elsewhere. It turns, slowly. Then it stops, on us, and nothing moves any more but her:
+// she comes. What was in the eye covers everything behind her, and we fall in.
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const CLOSER = (deaths) => 1 + 0.5 * (1 - Math.exp(-deaths / 9)); // one does not notice it from one life to the next
 // How the lid gives way: when, for how long, then where the plate, the strip and the side piece are at the end of it, the slope of the side piece,
 // how hard it shakes, how much falls. Between two of them nothing moves, and it strains.
 const GIVE = [
@@ -21,11 +24,12 @@ export async function title(ui, { deaths = 0, open = false, ready = null } = {})
   let kept = !ready; if (ready) Promise.resolve(ready).catch(() => {}).then(() => { kept = true; });
   await Promise.all([eye.load(), ui.letters]); if (ui.screen !== el) return;
 
-  let W, H, ox, oy, order, name = null, call = null, sw = [], dirty = true;
+  let W, H, ox, oy, order, name = null, call = null, sw = [], dirty = true, white = null; const she = { here: 0, comes: 0, tall: 0, x: 0, y: 0 }; lady(ui.base).then((i) => { white = i; });
   const lay = () => {
     const { vw, vh } = ui, tall = vh / vw > 1.9, size = Math.min(vw * 0.262, 118), k = Math.max(1, Math.round((size / 43) * grid.dpr)) / grid.dpr, top = Math.round(vh * (tall ? 0.066 : 0.036) + ui.safe.t * 0.6), low = top + 50 * k, ask = Math.round(vh * (tall ? 0.862 : 0.85));
     W = paper.w; H = paper.h; eye.fit(Math.min(W * 1.3, 620 / grid.dot, (((ask - low + 96) / grid.dot) * 1.02) / eye.ratio)); // the block is larger than the light that falls on it
     ox = Math.round(W / 2 - eye.bx - 3 * eye.f); oy = Math.round((low + ask) / 2 / grid.dot - eye.by - 4 * eye.f); order = inkOrder(eye.w, eye.h, 12, 2);
+    { const near = CLOSER(deaths); she.tall = eye.h * 0.172 * near; she.x = ox + eye.bx; she.y = Math.min(oy + eye.h * (0.836 + 0.05 * (near - 1)), (ask - 24) / grid.dot); she.still = null; } // at the foot of it; closer, then lower
     name?.el.parentElement?.remove(); call?.remove(); sw.forEach((s) => s.remove());
     const head = document.createElement('div'); head.className = 'mid'; name = new Word(texts.TITLE || 'The Veil', { face: 'big', size, worn: 0.7, tone: 255, seed: 29, dir: 1, width: vw }); head.style.top = `${top}px`; head.append(name.el); el.append(head);
     call = ui.choice(open ? texts.UI.again : texts.UI.open, null, { size: 44, seed: 4 }); call.style.position = 'absolute'; call.style.left = '50%'; call.style.transform = 'translate(-50%,-50%)'; call.style.top = `${ask}px`; el.append(call);
@@ -44,12 +48,18 @@ export async function title(ui, { deaths = 0, open = false, ready = null } = {})
 
   // A step of the wake, that a hurried thumb can shorten.
   const go = (dur, fn = () => {}) => new Promise((ok) => { let q = 0; clock.add((dt) => { if (ui.screen !== el) { ok(); return false; } q += (dt * haste) / Math.max(0.001, dur); fn(Math.min(1, q), dt * haste); if (q >= 1) { ok(); return false; } }); });
-  const paint = () => { eye.print(paper.px, paper.base, W, H, ox, oy, { time: t, ink, order }); paper.put(); };
+  // Her. comes 0: she stands there. 1: there would be nothing else to see.
+  const her = () => {
+    if (!white || she.here <= 0) { eye.her = null; return null; }
+    const big = H * 0.7, u = she.comes ** 1.2, h = she.tall * (big / she.tall) ** u, p = (h - she.tall) / (big - she.tall), f = u > 0 ? figure(white, COMES, h) : (she.still ||= figure(white, STAND, h)), glow = she.here * (1 + 0.05 * Math.sin(t * 1.9) + 0.03 * Math.sin(t * 5.3));
+    const x = she.x + (u > 0 ? Math.sin(t * 5.2) * h * 0.008 : 0), y = she.y + (H * 0.97 - she.y) * p + (u > 0 ? Math.abs(Math.sin(t * 2.6)) * h * 0.006 : 0); eye.her = { x: x - ox, y: y - oy - h * 0.46, r: h * 2, k: 0.52 * glow }; return { f, x, y, gain: u > 0 ? 1.12 : 1.4 };
+  };
+  const paint = () => { const w = her(); eye.print(paper.px, paper.base, W, H, ox, oy, { time: t, ink, order }); if (w) stand(paper.px, W, H, w.f, w.x, w.y, { t, solid: she.here, gain: w.gain }); paper.put(); };
 
   const stop = clock.add((dt, age) => {
     if (ui.screen !== el) return false; if (phase === 'fall') return;
     t += dt; if (age < 0.8) paper.canvas.style.opacity = Math.min(1, age / 0.5);
-    if (ink < 1) ink = clamp((age - 0.1) / 1.5, 0, 1);
+    if (ink < 1) ink = clamp((age - 0.1) / 1.5, 0, 1); if (white && she.here < 1 && age > 1.7) she.here = Math.min(1, she.here + dt / 1.6); // she was not there a moment ago
     if (phase === 'sleep') { name.set(clamp((age - 0.7) / 0.9, 0, 1)); call.word.set(clamp((age - 1.25) / 0.7, 0, 1), 0.88 + 0.12 * Math.sin(age * 2.1)); for (const s of sw) s.ink(clamp((age - 1.7) / 0.5, 0, 1)); }
     if (!ui.still) {
       const mine = held || t - touchAt < 2.6, h = mine ? aim : home(), k = 1 - Math.exp(-dt * (mine ? 3.4 : 1.1)); lamp.x += (h.x - lamp.x) * k; lamp.y += (h.y - lamp.y) * k;
@@ -95,20 +105,22 @@ export async function title(ui, { deaths = 0, open = false, ready = null } = {})
   if (!open && !(deaths > 0 && kept)) { await wander(0.46, 0.05, 1.5); await go(0.35); }
   if (!kept) { phase = 'wait'; tx = gx; ty = gy; next = 0.3; while (!kept && ui.screen === el) { eye.oil += (1 + 0.22 * Math.min(1, ui.progress || 0) - eye.oil) * 0.05; await clock.wait(0.04); } phase = 'wake'; }
 
-  // ---- it stops, on us. Nothing moves any more, not even the dust.
+  // ---- it stops, on us. Nothing moves any more, not even the dust. But she does
   { const x0 = gx, y0 = gy, dur = 0.42 + 0.5 * Math.hypot(gx, gy); snd('grind', { dur: dur * 0.85, gain: 0.3 }); await go(dur, (k) => { const q = k ** 1.7; gx = x0 * (1 - q); gy = y0 * (1 - q); }); }
   gx = gy = 0; drag(1.8); eye.crumble(10, { at: 'rim', wide: 0.6 }); snd('thud', { dur: 0.05, gain: 0.9 }); ui.buzz(26); haste = Math.min(haste, 1.6);
   const f0 = flow, r0 = lamp.r; await go(0.16, (k) => { flow = f0 * (1 - k); }); still = !ui.still; const p0 = { x: lamp.x, y: lamp.y }; ui.gate.load().catch(() => {}); // nothing moves: the moment to cut the large one
-  await go(open ? 0.45 : 0.85, (k) => { const q = ease.smooth(clamp(k * 1.7, 0, 1)); lamp.r = r0 + (0.62 - r0) * q; lamp.low = 0.2 - 0.17 * q; aim = { x: p0.x + (eye.bx - p0.x) * q * 0.7, y: p0.y + (eye.by - p0.y) * q * 0.7 }; touchAt = t; });
+  const cloth = (gain) => ui.audio?.stuff?.('cloth', { dur: 0.7, gain }), comes = !ui.still && white; if (comes) { cloth(0.16); ui.audio?.play?.('light_in', { gain: 0.3, rate: 0.7 }); }
+  await go(open ? 0.9 : 1.5, (k) => { if (comes) she.comes = 0.002 + 0.4 * k; const q = ease.smooth(clamp(k * 2.4, 0, 1)); lamp.r = r0 + (0.62 - r0) * q; lamp.low = 0.2 - 0.17 * q; aim = { x: p0.x + (eye.bx - p0.x) * q * 0.7, y: p0.y + (eye.by - p0.y) * q * 0.7 }; touchAt = t; });
 
   // ---- and we fall
   phase = 'fall'; stop(); if (!eye.polar) eye.table(W, H); const x0 = ox + eye.bx, y0 = oy + eye.by, far = Stone.far(W, H, W / 2, H / 2), hub = eye.R * 0.5 * eye.oil, front = new Uint32Array(W * H); front.set(paper.px); eye.sx = eye.sy = 0; let last = 0;
-  ui.buzz([0, 120, 18, 90, 26, 60, 40]);
-  await clock.run(ui.still ? 0.25 : 1.25, (k) => {
+  ui.buzz([0, 120, 18, 90, 26, 60, 40]); if (comes) cloth(0.24);
+  const long = ui.still ? 0.25 : comes ? 1.7 : 1.25; await clock.run(long, (k) => {
     const c = ease.smooth(Math.min(1, k * 1.2)), dt = k - last; last = k; eye.turn -= dt * (0.12 + 2.1 * k * k);
     const spread = hub * 1.12 * ((far * 2.4) / hub) ** (ease.smooth(clamp(k / 0.74, 0, 1)) ** 1.35), hole = Math.max(1, hub * 0.15) * ((far * 1.02) / (hub * 0.15)) ** (clamp((k - 0.3) / 0.7, 0, 1) ** 1.9);
-    eye.plunge(paper.px, W, H, x0 + (W / 2 - x0) * c, y0 + (H / 2 - y0) * c, { zoom: 1 + 2.3 * k ** 2.4, spread, hole, gain: 1.05 });
+    eye.plunge(paper.px, W, H, x0 + (W / 2 - x0) * c, y0 + (H / 2 - y0) * c, { zoom: 1 + 2.3 * k ** 2.4, spread, hole, gain: 1.05 }); if (comes) { t += dt * long; she.comes = 0.402 + 0.56 * k; }
     if (k < 0.16) { const m = (k / 0.16) * 255; for (let i = 0, p = paper.px; i < p.length; i++) if (order8(i, W) > m) p[i] = front[i]; } // what we were looking at melts into it
+    const w = comes && her(); if (w) stand(paper.px, W, H, w.f, w.x, w.y, { t, solid: 1 - clamp((k - 0.78) / 0.2, 0, 1), gain: w.gain });
     paper.put();
   });
   paper.px.fill(0xff000000); paper.put(); ui.audio?.stop?.('eye_open', { fade: 0.25 }); ui.gate.gain = 0; // from this black the other stone comes, and it is shut
