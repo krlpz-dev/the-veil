@@ -4,7 +4,8 @@
     python3 tools/ui_icons.py STONE.png CUT.png public        [--look DIR]
 
 STONE.png: the painted stone. CUT.png: the same with nothing behind it.
-Writes the icon of the game at every size a phone or a browser asks for (public/icons), and the two halves the page shows while the game comes
+Writes the icon of the game at every size a phone or a browser asks for (public/icons. A phone that has the game already only takes a new icon when its name in
+manifest.webmanifest is new), and the two halves the page shows while the game comes
 (public/assets/ui/eye.webp: the left half, then the right one, a dot for a pixel. See src/eye.js)."""
 import base64
 import io
@@ -130,13 +131,13 @@ def plain(v):
 def main(stone, cut, out, *more):
     s = Stone(stone, cut)
     os.makedirs(os.path.join(out, 'icons'), exist_ok=True)
-    pics = {'icon-512': dots(s.tones(128, .92, clear=.15), 4), 'icon-192': dots(s.tones(96, .94, clear=.25), 2), 'icon-180': dots(s.tones(90, .92, clear=.25), 2),
-            'icon-maskable-512': dots(s.tones(128, .78, clear=.25), 4), 'icon-32': plain(s.tones(32, 1., clear=.6))}
+    pics = {'eye-512': dots(s.tones(128, .92, clear=.15), 4), 'eye-192': dots(s.tones(96, .94, clear=.25), 2), 'eye-180': dots(s.tones(90, .92, clear=.25), 2),
+            'eye-maskable-512': dots(s.tones(128, .78, clear=.25), 4), 'eye-32': plain(s.tones(32, 1., clear=.6))}
     for name, im in pics.items():
         im.save(os.path.join(out, 'icons', name + '.png'), optimize=True)
     b = io.BytesIO()
     dots(s.tones(64, 1., clear=.5), 1).save(b, 'PNG', optimize=True)
-    open(os.path.join(out, 'icons', 'icon.svg'), 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><image width="64" height="64" style="image-rendering:pixelated" href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}"/></svg>\n')
+    open(os.path.join(out, 'icons', 'eye.svg'), 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><image width="64" height="64" style="image-rendering:pixelated" href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}"/></svg>\n')
     v, at, x = s.tones(HALF, .985), s.crack(HALF, .985)[:, None], np.arange(HALF)[None]
     halves = Image.fromarray((np.hstack([v * (x < at), v * (x >= at)]) * 255 + .5).astype(np.uint8))
     halves.save(os.path.join(out, 'assets', 'ui', 'eye.webp'), quality=80, method=6)
