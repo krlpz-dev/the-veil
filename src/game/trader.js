@@ -77,14 +77,12 @@ export class Trader {
   get his() { const { things } = this.ctx; return ['rest', ...BAG, ...QUICK].map((place) => ({ place, t: things.at[place] })).filter(({ t }) => t && !t.black).map((o) => ({ ...o, gives: worth(o.t) })); }
   can(i) { const { things } = this.ctx, t = this.shelf[i]; return !t || this.sold.has(i) || this.gone ? 'gone' : things.coins < price(t) ? 'short' : things.finds(t) ? 'yes' : 'full'; }
   buys(i) {
-    const { things, net, bus } = this.ctx, t = this.shelf[i], how = this.can(i); if (how !== 'yes') return how; const n = price(t);
-    things.pay(n); this.sold.add(i); this.run.offered.add(t.id); this.run.marks.puts(t); net?.say?.('sold', { i }); bus.emit('trade', { what: 'buys', thing: t, coins: n }); return 'yes';
+    const { things, bus } = this.ctx, t = this.shelf[i], how = this.can(i); if (how !== 'yes') return how; const n = price(t);
+    things.pay(n); this.sold.add(i); this.run.offered.add(t.id); this.run.marks.puts(t); bus.emit('trade', { what: 'buys', thing: t, coins: n }); return 'yes';
   }
   sells(place) { const { things, bus } = this.ctx, t = things.at[place]; if (!t || t.black || this.gone || !things.lets(t)) return 0; const n = worth(t); if (!things.lose(t)) return 0; things.earn(n); bus.emit('trade', { what: 'sells', thing: t, coins: n }); return n; }
-  // Somebody comes in later: he hears what is sold, and whether anybody still sells.
-  welcomes(seat) { const { net } = this.ctx; if (this.gone) net.say('fled', {}, seat); else if (this.at) for (const i of this.sold) net.say('sold', { i }, seat); }
-  // One of the others was quicker.
-  taken(i) { if (!this.sold) return; this.sold.add(i); this.ctx.ui.screen?.onsold?.(i); }
+  // Somebody comes in later: he hears whether anybody still sells. What each of them has bought is his own business: the old man has the same for the others.
+  welcomes(seat) { if (this.gone) this.ctx.net.say('fled', {}, seat); }
 
   // He goes round the cloth, kneels down, and the old man lets him look.
   *deals(m) {

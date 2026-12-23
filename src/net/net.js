@@ -220,10 +220,9 @@ export class Net {
   // What one of them has laid down is there for the others.
   on_left({ i, x, z, l }) { this.ctx.run.marks.lay?.(i, x, z, l); }
   on_took({ i, l }) { this.ctx.run.marks.taken?.(i, l); }
-  // What the merchant has is sold once. Whoever strikes him drives him away from all of them (game/trader.js).
-  on_sold({ i }) { this.ctx.run.trader?.taken(i); }
+  // Whoever strikes the merchant drives him away from all of them (game/trader.js).
   on_fled() { this.ctx.run.trader?.flees(true); }
-  // Somebody beside the way is answered once, for all of them (game/meets.js).
+  // Somebody beside the way: what he says, whether he is dead, what was spared. Each of them answers for himself (game/meets.js).
   on_met({ how, id }) { this.ctx.run.meets?.told(how, id); }
 
   // ---- time ------------------------------------------------------------------------------------------------------------

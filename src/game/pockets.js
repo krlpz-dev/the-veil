@@ -19,11 +19,12 @@ const HAS = {
 export const bone = (magic, rng) => { const l = Object.keys(BONES), n = l.filter((id) => !magic?.knows(BONES[id].spell)); return thing(rng.pick(n.length && rng.chance(0.7) ? n : l)); };
 
 // { coins: n }, { kind, id }, { page: true }, or null. Nothing that he has no place for, except what is worth making some room.
-export function pocket(run, who) {
-  const { things, magic } = run.ctx, rng = run.rng, { most, ...w } = HAS[who] || HAS.frais, free = (t) => fits(t).some((p) => !things.at[p]), any = (all) => Object.keys(all).filter((id) => !run.offered.has(id));
-  if (!magic || Object.keys(SPELLS).every((id) => magic.knows(id))) delete w.page;                   // there is nothing left to be taught
+// rng: the same for all of them when they are several. Where one has found something nobody finds nothing.
+export function pocket(run, who, rng = run.rng) {
+  const { things, magic } = run.ctx, { most, ...w } = HAS[who] || HAS.frais, free = (t) => fits(t).some((p) => !things.at[p]), any = (all) => Object.keys(all).filter((id) => !run.offered.has(id));
+  const full = !magic || Object.keys(SPELLS).every((id) => magic.knows(id)); if (full && !run.shared) delete w.page;                   // there is nothing left to be taught
   const what = draw(rng, w); let t = null;
-  if (what === 'none') return null; if (what === 'page') return { page: true };
+  if (what === 'none') return null; if (what === 'page' && !full) return { page: true };
   if (what === 'trinket') { const l = any(TRINKETS); t = l.length ? thing(rng.pick(l)) : null; }
   else if (what === 'item') t = remedy(rng); else if (what === 'bone') t = bone(magic, rng);
   else if (what === 'good') { const l = any(GEAR).filter((id) => GEAR[id].worth && !things.has(id)); if (l.length && rng.chance(0.5)) t = thing(rng.pick(l)); else [t = null] = offer(run, 1, { weapon: 0.45 }); }

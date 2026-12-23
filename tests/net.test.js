@@ -60,18 +60,31 @@ test('one falls, the other stays beside him and shares his light; when both are 
   for (const r of await all(h, 'return [T.party.life, T.ctx.net.epoch, T.game.run.state, T.ctx.hero.alive, T.ctx.meta.deaths > 0, T.game.run.seed]')) assert.deepEqual(r.slice(0, 5), [2, 201, 'place', true, true]);
 }));
 
-test('whoever is met beside the way is answered once: he is gone for both of them, and what was spared is remembered by both', async () => {
+test('whoever is met beside the way holds it out to each of them, and what was spared is remembered by both', async () => {
   const h = await phones(2, { idle: true, start: { step: 4, weapon: 'epee', kind: 'solitude', biome: 'foret' } }), [a, b] = h.all, met = 'const r = T.game.run.meets; '; try {
     await all(h, "T.game.run.meets.sure = 'anneau'"); await begin(h); await inside(h); const seen = await all(h, met + 'return [!!r.who?.here, r.at]'); assert.equal(seen[0][0], true, 'it is there'); assert.deepEqual(seen[0], seen[1], 'the same for both, at the same place');
-    await a.do(met + "r.answers('no'); r.who.sinks()"); await h.run(2.6); for (const r of await all(h, met + 'return [r.how, r.who.here, r.who.gone, r.mercy, r.mark.done]')) assert.deepEqual(r, ['no', false, true, true, true]); await errors(h);
+    await a.do(met + "r.answers('yes'); T.game.run.script(r.who.ends('yes'))"); await h.run(2.8); assert.deepEqual(await a.do(met + "return [r.who.gone, T.ctx.things.has('bague')]"), [true, true]); assert.deepEqual(await b.do(met + "return [r.who.here, r.mark.done, T.ctx.things.has('bague')]"), [true, false, false], 'it is still there for the other one');
+    await b.do(met + "r.answers('no'); r.who.sinks()"); await h.run(2.6); assert.deepEqual(await all(h, met + 'return [r.how, r.who.gone, r.mercy]'), [['yes', true, true], ['no', true, true]]); await errors(h);
   } finally { await h.close(); }
 });
 
-test('somebody sells to both of them: what one buys the other cannot, and who strikes him drives him away from both', async () => {
+test('somebody sells to both of them: each of them can buy the same thing, and who strikes him drives him away from both', async () => {
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee', kind: 'feu' } }), [a, b] = h.all, sells = 'const r = T.game.run.trader; '; try {
     await all(h, 'T.game.run.trader.sure = true'); await begin(h); await inside(h); const shelf = await all(h, sells + 'return [r.here, r.shelf.map((t) => t.id), T.ctx.build.marks.trader]'); assert.equal(shelf[0][0], true, 'he is there'); assert.deepEqual(shelf[0], shelf[1], 'the same for both, at the same place');
-    await all(h, 'T.ctx.things.earn(60)'); const i = await a.do(sells + 'const w = r.wares[0]; if (r.buys(w.i) !== "yes") throw new Error("he does not sell"); return w.i'); await h.run(0.6); assert.equal(await b.do(sells + `return r.buys(${i})`), 'gone'); assert.equal(await b.do('return T.ctx.things.coins'), 60); assert.ok(!(await b.do(sells + 'return r.wares.map((w) => w.i)')).includes(i));
+    await all(h, 'T.ctx.things.earn(60)'); const i = await a.do(sells + 'const w = r.wares[0]; if (r.buys(w.i) !== "yes") throw new Error("he does not sell"); return w.i'); await h.run(0.6); assert.equal(await a.do(sells + `return r.buys(${i})`), 'gone'); assert.equal(await b.do('return T.ctx.things.coins'), 60); assert.equal(await b.do(sells + `return r.buys(${i})`), 'yes', 'the old man has one for him too');
     await b.do(sells + 'r.flees()'); await h.run(1.6); for (const r of await all(h, sells + 'return [r.here, r.gone, T.ctx.stage.lights.dark, T.game.run.plan.steps.flat().some((n) => n.trader)]')) assert.deepEqual(r, [false, true, 0, false]); await errors(h);
+  } finally { await h.close(); }
+});
+
+test('whatever there is to be found, each of them finds his own, even when somebody has been there before him', async () => {
+  const h = await phones(3, { idle: true, start: { step: 4, weapon: 'epee', kind: 'solitude', biome: 'foret' } }), [a, b, c] = h.all; try {
+    await begin(h); await inside(h); const lies = await all(h, "return T.game.run.marks.list.filter((m) => m.kind === 'stash' || m.kind === 'loot').map((m) => [m.kind, +m.x.toFixed(2), +m.z.toFixed(2)])"); assert.deepEqual(lies[0], lies[1]); assert.deepEqual(lies[0], lies[2]);
+    await a.do("const h = T.ctx.hero; for (let i = 0; i < 9; i++) T.ctx.director.add({ type: ['frais', 'gueux', 'ancien'][i % 3], x: h.x + Math.sin(i) * 2.5, z: h.z - 2 + Math.cos(i) * 1.5, yaw: 0, group: 7, trigger: 'sight', still: true })"); await h.run(0.7); await all(h, 'T.game.god = true'); await a.do('for (const e of T.ctx.enemies) if (e.alive) { T.ctx.net.claim(e); T.ctx.scorch(e, 99); }'); await h.run(1.2);
+    assert.deepEqual(await all(h, 'return T.ctx.enemies.filter((e) => e.nid && !e.alive).length >= 9'), [true, true, true]);
+    // One after the other, all of them, and those who were lying there before.
+    const goes = `const run = T.game.run, { marks } = run, { things, hero, enemies } = T.ctx; T.found = {}; T.over = false; const all = [...enemies.filter((e) => !e.alive && e.nid).map((e) => ['e' + e.nid, e]), ...marks.laid.map((p, i) => ['p' + i, p])]; run.script((function* () { for (const [k, o] of all) { const n = things.coins, l = T.ctx.ui.log.length; yield* marks.search(o); T.found[k] = things.coins > n || T.ctx.ui.log.slice(l).some((s) => /^(take|page)/.test(s)); for (const p of ['bag0', 'bag1', 'bag2', 'bag3', 'bag4', 'bag5', 'quick0', 'quick1', 'quick2']) things.at[p] = null; } T.over = true; })())`, found = [];
+    for (const p of [a, b, c]) { await p.do(goes); await h.run(60, { pace: 12, until: () => p.do('return T.over') }); found.push(await p.do('return T.found')); }
+    assert.ok(Object.values(found[0]).filter(Boolean).length >= 5, JSON.stringify(found[0])); assert.deepEqual(found[1], found[0], 'the second one'); assert.deepEqual(found[2], found[0], 'the third one'); await errors(h);
   } finally { await h.close(); }
 });
 

@@ -15,9 +15,9 @@ import { Word } from './word.js';
 //   await ui.trade({ says, wares, his, coins, can, buy, sell })
 //     says            what he says when one kneels down, or nothing
 //     wares           [{ t, i, cost }]     his   [{ place, t, gives }]     coins   what is in the purse.  All three are read again each time
-//     can(i), buy(i)  'yes', 'short': not enough coins, 'full': no room for it, 'gone': somebody else was quicker
+//     can(i), buy(i)  'yes', 'short': not enough coins, 'full': no room for it, 'gone': it has been sold, or he is not there any more
 //     sell(place)     how much he gave. 0: he did not
-//   el.onsold(i)      one of the others has just bought it.   el.onfled()   he is not there any more
+//   el.onfled()       he is not there any more: one of the others has struck him
 const HERE = { buy: [[0.31, 0.706, 0.094], [0.678, 0.704, 0.094], [0.262, 0.832, 0.104], [0.73, 0.834, 0.104]], sell: [0.708, 0.834] };      // where on the painting, and how large: in heights of it. What one could leave him: two rows
 const HAND = [0.47, 0.6], LINE = 0.632, NEAR = 0.8;                          // where coins go, and where they come from; how high his words are; how near the cloth is (scene.js)
 const COMES = 1.6, GOES = 0.4, LAID = 0.75, EACH = 0.11, FALLS = 0.24, STAYS = 3.6, FLIES = 0.4, COINS = 0.46, STEP = 0.055, MOST = 10;      // seconds; coins one can see
@@ -114,7 +114,7 @@ export async function trade(ui, page) {
   audio?.stuff?.('cloth', { dur: 0.6, gain: 0.4, rate: 0.75 }); audio?.stuff?.('tin', { dur: 0.7, gain: 0.16, rate: 0.95 }); lays(LAID); if (page.says && lie.length) says(page.says, 0.8);
 
   el.keys = { no: () => (near?.c ? near.c.shut() : leave()), left: () => turn('buy'), right: () => turn('sell') }; el.refit = () => { near?.c?.shut(true); fit(); lays(); if (said) says(''); };
-  el.onsold = (i) => { const q = mode === 'buy' && lie.find((p) => p.o.i === i); if (!q) return; if (near?.q === q) near.c?.shut(true); removes(q); }; el.onfled = () => leave();
+  el.onfled = () => leave();
   el.state = { scene, turn, leave, spot: (id) => { const q = lie.find((p) => p.o.t.id === id) || lie[0], a = scene.at(q.x, q.y, NEAR); return [a.x, a.y]; }, get lie() { return lie.map((q) => q.o.t.id); }, get shown() { return shown; }, plate: () => { const r = el.querySelector('.plate3')?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, mode: (m) => { const r = words[m === 'buy' ? 0 : 1].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; } };
 
   async function leave() {
