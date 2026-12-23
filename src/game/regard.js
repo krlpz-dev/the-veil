@@ -2,7 +2,7 @@ import { clamp } from '../core/mathx.js';
 
 // What looks at him from under the ground. It looks a little harder with every minute, with everybody he puts down, with every black thing he touches, and it never looks away.
 // Nobody says it, nothing on the glass shows it: the world does. All that is strong or weak in a place comes from here.
-export const TIME = 1 / 105, DEAD = 0.05, SEEN = 0.8, MOST = 9;                    // of a level: a second, somebody he puts down, the page he looked into
+export const TIME = 1 / 105, DEAD = 0.05, SEEN = 0.8, BROKEN = 0.15, MOST = 9;     // of a level: a second, somebody he puts down, the page he looked into, a black bone he breaks
 
 export class Regard {
   constructor(ctx) { this.ctx = ctx; this.reset(); }

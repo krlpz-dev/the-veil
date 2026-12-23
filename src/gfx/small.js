@@ -1,8 +1,8 @@
-import { BufferGeometry, Float32BufferAttribute } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 
-// What is in his left hand while he uses it: a flask, leaves, a roll of linen, a pot. Turned on a wheel or folded, a hand high: on a phone it is ten dots of the right colour in the right place.
+// What is in his left hand while he uses it: a flask, leaves, a roll of linen, a pot, a black bone. Turned on a wheel, folded or bent, a hand high: on a phone it is ten dots of the right colour in the right place.
 // Local frame of the palm: y goes out of the fist on the side of the thumb, the thing is held by its middle.
-const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18];
+const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WORN = [0.4, 0.38, 0.345];
 
 const shape = (pos, col) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); g.computeVertexNormals(); return g; };
 // rings: [radius, height, colour of the band that ends there]. n: sides.
@@ -23,11 +23,35 @@ function leaves(n, long, pos = [], col = []) {
   }
   return [pos, col];
 }
+// A bone: round, and as thick as r(t) says, along at(t), t from 0 to 1. Worn where it is thick, black in between.
+function bone(at, r, n = 10, sides = 6, pos = [], col = []) {
+  const ring = (t) => {
+    const p = at(t), a = at(Math.max(0, t - 0.02)), b = at(Math.min(1, t + 0.02)), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, [x, y, z] = d.map((v) => v / l), k = Math.hypot(y, z) || 1, u = [0, z / k, -y / k], v = [y * u[2] - z * u[1], z * u[0] - x * u[2], x * u[1] - y * u[0]];
+    return Array.from({ length: sides + 1 }, (_, i) => { const c = Math.cos((i / sides) * 6.2832) * r(t), s = Math.sin((i / sides) * 6.2832) * r(t); return [0, 1, 2].map((j) => p[j] + u[j] * c + v[j] * s); });
+  };
+  let q = ring(0), thick = 0; for (let i = 0; i <= n; i++) thick = Math.max(thick, r(i / n));
+  for (let i = 1; i <= n; i++) { const w = ring(i / n), k = (r((i - 0.5) / n) / thick) ** 6, c = COAL.map((v, j) => v + (WORN[j] - v) * k); for (let j = 0; j < sides; j++) { pos.push(...q[j], ...q[j + 1], ...w[j], ...w[j], ...q[j + 1], ...w[j + 1]); for (let m = 0; m < 6; m++) col.push(...c); } q = w; }
+  return [pos, col];
+}
+const knob = (t, a, w) => Math.exp(-(((t - a) / w) ** 2)), curve = (r, from, to) => (t) => { const a = from + (to - from) * t; return [Math.cos(a) * r, Math.sin(a) * r, 0]; };
 const MAKE = {
   flask: () => shape(...wheel([[0, -0.085, DARK], [0.036, -0.085, DARK], [0.052, -0.05, CLAY], [0.056, -0.005, CLAY], [0.045, 0.04, CLAY], [0.02, 0.068, DARK], [0.016, 0.1, CLAY], [0.024, 0.108, PALE], [0.012, 0.108, DARK]])),
   salve: () => shape(...wheel([[0, -0.03, DARK], [0.04, -0.03, DARK], [0.05, 0.0, CLAY], [0.045, 0.028, CLAY], [0.05, 0.034, PALE], [0.04, 0.036, PALE], [0, 0.03, FAT]])),
   bandage: () => shape(...wheel([[0, -0.05, PALE], [0.036, -0.05, PALE], [0.04, -0.03, LINEN], [0.04, 0.03, LINEN], [0.036, 0.05, PALE], [0.012, 0.05, DARK]])),
   herbs: () => shape(...leaves(11, 0.17)),
+  // a rib, a finger, a vertebra and its three thorns, a jaw, a shoulder blade, the smallest bone of an ear
+  bone_tear: () => shape(...bone(curve(0.13, -0.95, 1.05), (t) => 0.012 + 0.009 * knob(t, 0, 0.12) + 0.004 * t, 12)),
+  bone_thread: () => shape(...bone((t) => [0.012 * Math.sin(t * 2.6), t * 0.2 - 0.09, 0], (t) => 0.01 + 0.009 * (knob(t, 0, 0.07) + knob(t, 0.45, 0.07) + knob(t, 0.78, 0.06)), 14)),
+  bone_noon: () => { const g = bone((t) => [0, t * 0.07 - 0.035, 0], (t) => 0.034 + 0.008 * Math.abs(t * 2 - 1), 4, 8); for (const a of [-1.9, 0, 1.9]) bone((t) => [Math.sin(a) * (0.02 + t * 0.09), t * 0.02, Math.cos(a) * (0.02 + t * 0.09)], (t) => 0.016 - 0.011 * t, 3, 5, ...g); return shape(...g); },
+  bone_rubbed: () => shape(...bone(curve(0.075, -2.5, 2.5), (t) => 0.015 + 0.007 * (knob(t, 0, 0.1) + knob(t, 1, 0.1)), 14)),
+  bone_cloth: () => { const g = bone((t) => [0.05 - t * 0.09, t * 0.19 - 0.1, 0], (t) => 0.012 + 0.012 * knob(t, 1, 0.12), 6); bone((t) => [0.05 - t * 0.02, t * 0.19 - 0.1, 0], (t) => 0.03 - 0.02 * Math.abs(t - 0.6), 6, 4, ...g); return shape(...g); },
+  bone_hush: () => shape(...bone(curve(0.03, -1.9, 2.4), (t) => 0.007 + 0.006 * knob(t, 0, 0.16), 8, 5)),
 };
 const made = new Map();
 export const small = (id) => { if (!MAKE[id]) id = 'flask'; if (!made.has(id)) made.set(id, MAKE[id]()); return made.get(id); };
+// On the ground, on its side, and larger than it was in the hand: from where one looks at it, it has to be seen. by: { shape, material }, as his hands have it.
+const LARGER = 1.75;
+export function lying(by, id, x, z, yaw = 0) {
+  const m = new Mesh(by.shape(id), by.material), k = LARGER, c = Math.cos(yaw) * k, s = Math.sin(yaw) * k; m.matrixAutoUpdate = false; m.name = 'small';
+  m.matrix.set(s, c, 0, x, 0, 0, k, 0.05, c, -s, 0, z, 0, 0, 0, 1); m.matrixWorld.copy(m.matrix); return m;
+}

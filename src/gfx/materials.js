@@ -71,6 +71,9 @@ uniform sampler2D map, normalMap, ormMap;
 #define LOD 0.0
 #endif
 uniform vec3 uTint; uniform float uSteel, uDim, uFlash, uVoid, uBurn, uDry, uShine, uRim, uBlood, uAlpha, uHatch, uStars, uApart;
+#ifdef SEGMENTS
+uniform vec4 uArm; uniform vec3 uArmTo;                                           // his left arm at rest, from the shoulder to the end of the fingers, and how much of it has gone black
+#endif
 vec3 tangentNormal(vec3 N, vec3 m) {
   vec3 p1 = dFdx(vPos), p2 = dFdy(vPos); vec2 u1 = dFdx(vUv1), u2 = dFdy(vUv1);
   vec3 a = cross(p2, N), b = cross(N, p1);
@@ -129,6 +132,15 @@ void main() {
     alb = mix(alb, mix(red, red * alb * 5.0, 0.35), k * 0.93);
     rough = mix(rough, 0.28, k * (1.0 - uDry * 0.6)); metal *= 1.0 - k * 0.8;
   }
+#ifdef SEGMENTS
+  if (uArm.w > 0.0) {                                                     // what he has read and called climbs in him, from the fingers up; its roots are a little ahead of it
+    vec3 v = uArmTo - uArm.xyz, o = vRest - uArm.xyz; float s = dot(o, v) / dot(v, v), up = s - 1.0 + uArm.w * 1.12;
+    if (s > -0.14 && up > -0.2 && length(o - v * s) < 0.17) {
+      float root = texture(uNoise, vec2(vRest.y * 5.5 + vRest.z * 4.0, s * 0.85)).b, k = max(smoothstep(-0.02, 0.03, up + (nf.r - 0.5) * 0.10), smoothstep(-0.2, 0.0, up) * smoothstep(0.52, 0.62, root));
+      alb = mix(alb, vec3(0.0035, 0.0035, 0.005) + vec3(0.05, 0.055, 0.06) * smoothstep(0.66, 0.74, root) * step(0.05, up), k); rough = mix(rough, 0.42, k); metal *= 1.0 - k;
+    }
+  }
+#endif
   float ember = 0.0;
   if (uBurn > 0.001) {                                                    // fire eats the cloth from its edges
     float f = nf.g * 0.55 + nf.r * 0.25 + texture(uNoise, q * vec2(7.0, 6.1)).b * 0.2 + (1.0 - uBurn * 1.4);
@@ -237,7 +249,7 @@ function make(o, segments) {
     uTint: { value: new Vector3(1, 1, 1) }, uDim: { value: o.dim ?? (segments ? 0.8 : 1) }, uFlash: { value: 0 }, uVoid: { value: 0 }, uBurn: { value: 0 }, uAlpha: { value: 1 }, uHatch: { value: 0 }, uStars: { value: 0 }, uApart: { value: 0 },
     uSteel: { value: !segments && o.map && !o.ormMap ? 1 : 0 }, uDry: { value: o.flesh === 'black' ? 1 : 0 }, uShine: { value: o.shine ?? 1 }, uRim: { value: o.rim ?? 1 }, uBlood: { value: 0 },
   };
-  if (segments) { uniforms.uSegOn = { value: new Float32Array(12).fill(1) }; uniforms.uGore = { value: new Float32Array(12) }; uniforms.uSegAt = { value: NOWHERE }; }
+  if (segments) { uniforms.uSegOn = { value: new Float32Array(12).fill(1) }; uniforms.uGore = { value: new Float32Array(12) }; uniforms.uSegAt = { value: NOWHERE }; uniforms.uArm = { value: new Vector4() }; uniforms.uArmTo = { value: new Vector3(1, 0, 0) }; }
   else uniforms.uTuck = { value: 0 };
   if (o.layers) { uniforms.uLayer = { value: o.layers }; uniforms.uDye = { value: o.dyes }; }
   if (o.tint) { const t = o.tint; if (t.isColor) uniforms.uTint.value.set(t.r, t.g, t.b); else if (typeof t === 'number' || typeof t === 'string') { const c = new Color(t); uniforms.uTint.value.set(c.r, c.g, c.b); } else uniforms.uTint.value.fromArray(t.isVector3 ? t.toArray() : t); }

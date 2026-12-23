@@ -10,6 +10,7 @@ uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise;                
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
+uniform float uLost;                                                                            // how much of his mind is gone
 uniform vec4 uRip; uniform vec3 uTorn;                                                          // from, to (uv) | how far it opens (heights of the picture), how far it has run, where in the noise
 varying vec2 vUv;
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + uSeed) * 43758.5453); }
@@ -75,6 +76,10 @@ void main() {
   c *= 1. - smoothstep(1.2, 3.2, r) * uB.x * .30;
   if (uB.w > 0.) c = mix(c, vec3(l) * vec3(.93, .98, 1.04), clamp(uB.w * (.30 + 1.1 * smoothstep(.0, .85, edge)), 0., 1.));      // the colours go first, from the edges in
   if (still > 0.) c = mix(c, print_(c), still);
+  if (uLost > 0.) {                                                            // it comes in from the edges, dot by dot: there the picture is only a print of itself, and he is the last to be one
+    vec2 g = floor(vUv * uSrcSize), p = (vUv - uGazeS.xy) * vec2(1.8, 1.25); float w = dot(p, p) + (texture2D(uNoise, vec2(vUv.x * uGazeS.w, vUv.y) * vec2(1.7, 1.5)).r - .5) * .5 - mix(1.12, .02, uLost);
+    if (w > 0. && w / .30 > b2(g * .5) * .25 + b2(g)) c = print_(c);
+  }
   if (sea > -.12) c *= 1. - smoothstep(-.009, .004, sea) - .55 * smoothstep(-.12, -.009, sea) * (1. - smoothstep(-.009, .004, sea));
   float hu = uA.y * smoothstep(.02, .80, edge);
   c = mix(c, vec3(l), clamp(max(uA.w, hu * 1.3), 0., 1.)); c *= 1. - hu * .92;
@@ -90,8 +95,8 @@ void main() {
 const AIRS = ['leaves', 'mist', 'dark'], GAPE = 0.021;               // heights of the picture: half of what is missing where it is widest
 export class Post {
   constructor(stage) {
-    this.stage = stage; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.tide = 0; this.swell = 0; this.torn = null;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
-    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
+    this.stage = stage; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
+    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
     this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, depthTest: false, depthWrite: false, blending: NoBlending });
     this.scene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const m = new Mesh(new PlaneGeometry(2, 2), this.material); m.frustumCulled = false; this.scene.add(m);
     this.v = new Vector3(); this.size = new Vector2();
@@ -110,7 +115,7 @@ export class Post {
     const sh = s?.cam?.shift; if (sh) U.uShift.value.set(sh[0], sh[1]);
     const t = renderer.getRenderTarget(); if (t) U.uOutSize.value.set(t.width, t.height); else renderer.getDrawingBufferSize(U.uOutSize.value);
     if (w && s.camera) { this.v.copy(w.pos).project(s.camera); const a = s.camera.aspect || 0.46, hgt = 2 * Math.tan((s.camera.fov * Math.PI) / 360) * s.camera.position.distanceTo(w.pos); U.uGazeS.value.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, Math.max(0.03, w.light.radius / hgt), a); }
-    U.uA.value.set(clamp(this.night), clamp(hurt), this.flashN > 0 ? this.flashN : 0, clamp(this.desat)); U.uB.value.set(this.vignette, clamp(this.dying), this.grain, clamp(this.drain)); U.uTide.value.set(clamp(this.tide), time, this.swell); U.uSeed.value = (Math.floor(time * 24) * 0.137) % 1; U.uPass.value.z = time;
+    U.uA.value.set(clamp(this.night), clamp(hurt), this.flashN > 0 ? this.flashN : 0, clamp(this.desat)); U.uB.value.set(this.vignette, clamp(this.dying), this.grain, clamp(this.drain)); U.uTide.value.set(clamp(this.tide), time, this.swell); U.uLost.value = clamp(this.lost); U.uSeed.value = (Math.floor(time * 24) * 0.137) % 1; U.uPass.value.z = time;
     const S = s?.still, H = U.uHush.value; H.w = 0;
     if (S && S.k > 0 && s.camera) { this.v.set(S.x, 0.9, S.z); const tall = 2 * Math.tan((s.camera.fov * Math.PI) / 360) * s.camera.position.distanceTo(this.v); this.v.project(s.camera); H.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, S.r / tall, clamp(S.k)); }
     const T = this.torn, O = U.uTorn.value; O.x = 0;

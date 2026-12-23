@@ -332,12 +332,14 @@ export class Player {
     else if (p === 'end' && (this.phase === 'recover' || this.phase === 'hit' || this.phase === 'wind')) this.setPhase('free');
   }
 
+  // Whom he sees: those who are there, and those who are only in his mind (game/mind.js).
+  get foes() { const f = this.ctx.mind?.figures; return f?.length ? [...this.ctx.enemies, ...f.filter((e) => !e.leaving)] : this.ctx.enemies; }
   // Who is this blow for? The stick decides, unless his eyes are already on somebody; then whoever stands in front, or is close.
   // Somebody the line crosses on the glass comes first.
   aim(lx = 0, ly = 0, px = 0, py = 0) {
     const s = this.steer, held = this.foe, led = s.mag > 0.25 && !held, face = led ? yawOf(s.x, s.z) : this.yaw, reach = REACH[this.weaponDef.class], stage = this.ctx.stage;
     let best = null, bs = 1e9;
-    for (const e of this.ctx.enemies) {
+    for (const e of this.foes) {
       if (!e.alive || e.hidden) continue;
       const dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) - e.radius;
       if (d > reach) continue;
@@ -363,9 +365,9 @@ export class Player {
 
   cut() {
     const list = this.targets, a = this.act; list.length = 0;
-    for (const e of this.ctx.enemies) if (e.alive && Math.abs(e.x - this.x) < 5 && Math.abs(e.z - this.z) < 5) list.push(e);
+    for (const e of this.foes) if (e.alive && Math.abs(e.x - this.x) < 5 && Math.abs(e.z - this.z) < 5) list.push(e);
     const cs = this.strike.step(list);
-    for (let i = 0; i < cs.length; i++) { a.hits++; this.land(cs[i], a, false); }
+    for (let i = 0; i < cs.length; i++) { const { target: t } = cs[i]; if (t.unreal) { this.ctx.mind.fades(t, true); continue; } a.hits++; this.land(cs[i], a, false); }
     this.hack(a);
   }
   // What has just fallen can still be cut. It does not slow the blade meant for the living.
@@ -450,7 +452,7 @@ export class Player {
   // Whoever is about to touch him, the nearest first.
   striker() {
     let best = null, bs = 1e9;
-    for (const e of this.ctx.enemies) {
+    for (const e of this.foes) {
       if (!e.alive || (e.phase !== 'wind' && e.phase !== 'hit')) continue;
       const d = Math.hypot(e.x - this.x, e.z - this.z) - e.radius; if (d > 6) continue;
       const s = d + (e.due > 0 ? e.due * 3 : e.phase === 'hit' ? 0 : 2); if (s < bs) { bs = s; best = e; }
@@ -475,13 +477,13 @@ export class Player {
   // ---- facing and walking -------------------------------------------------------------------------------------------
   threatNear(range) {
     let best = null, bd = range;
-    for (const e of this.ctx.enemies) { if (!e.alive || e.awake === false || e.hidden) continue; const d = Math.hypot(e.x - this.x, e.z - this.z) - e.radius; if (d < bd) { bd = d; best = e; } }
+    for (const e of this.foes) { if (!e.alive || e.awake === false || e.hidden) continue; const d = Math.hypot(e.x - this.x, e.z - this.z) - e.radius; if (d < bd) { bd = d; best = e; } }
     return best;
   }
   // Whom his eyes are on. He does not let go of somebody for the first one who comes a little closer.
   watch() {
     const was = this.foe; let best = null, bs = 1e9;
-    for (const e of this.ctx.enemies) {
+    for (const e of this.foes) {
       if (!e.alive || e.awake === false || e.hidden) continue;
       const d = Math.hypot(e.x - this.x, e.z - this.z) - e.radius; if (d > (e === was ? GUARD.far : GUARD.near)) continue;
       const v = d - (e === was ? GUARD.keep : 0) - (e.phase === 'wind' || e.phase === 'hit' ? 1.2 : 0); if (v < bs) { bs = v; best = e; }

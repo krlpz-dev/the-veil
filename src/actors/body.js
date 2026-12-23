@@ -28,6 +28,7 @@ const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3 }, bit = (s) => 1 << s;
 const PLAIN = [1, 1, 1], RISES = { clip: 'rise', from: 0 }, LIES = 0.72;        // how a body gets up when nobody says better; seconds it stays down at least
+const FINGERS = 0.72;                                                          // of his forearm: from the wrist to the end of the fingers
 const LEGLESS = bit(SEG.pelvis) | bit(SEG.thighL) | bit(SEG.shinL) | bit(SEG.thighR) | bit(SEG.shinR);
 // a: where it begins, b: where it ends, p and q: the same one step ago, r: radius
 const edge = () => ({ ax: 0, ay: 0, az: 0, bx: 0, by: 0, bz: 0, px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, r: 0.02, on: false });
@@ -320,9 +321,16 @@ export class Body {
   hatch(k) { this.crossed = k; this.wash('uHatch', k); }
   stars(k) { this.starry = k; this.wash('uStars', k); }
   apart(k) { this.alone = k; this.wash('uApart', k); }
+  // His left arm goes black, k of it, from the end of the fingers to the shoulder (game/mind.js).
+  blacken(k) {
+    this.black = k; const u = this.u, b = this.skel.bindPos; if (!u?.uArm || !b) return; const at = (j, i) => b[j * 3 + i], a = J.LeftArm, e = J.LeftForeArm, h = J.LeftHand;
+    u.uArm.value.set(at(a, 0), at(a, 1), at(a, 2), k); u.uArmTo.value.set(...[0, 1, 2].map((i) => at(h, i) + (at(h, i) - at(e, i)) * FINGERS));
+  }
+  // How little of him is there: 0 all of him, 1 nobody. It is not the black that takes him, he is only not there.
+  fade(k) { this.faint = k; this.wash('uAlpha', 1 - k); }
   wash(name, k) { for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms]) if (u?.[name]) u[name].value = k; }
   // Something new on him has to look like the rest.
-  rewash() { if (this.dusk) this.veil(this.dusk); if (this.crossed) this.hatch(this.crossed); if (this.starry) this.stars(this.starry); if (this.alone) this.apart(this.alone); }
+  rewash() { if (this.dusk) this.veil(this.dusk); if (this.crossed) this.hatch(this.crossed); if (this.starry) this.stars(this.starry); if (this.alone) this.apart(this.alone); if (this.faint) this.fade(this.faint); if (this.black) this.blacken(this.black); }
 
   // The segment and all that hangs from it leave the body. seg 1 is the waist: the upper half stays, the legs are the piece.
   // point, dir: where and which way the blade goes (unit). Returns what was cut off { piece, mesh, seg }, or null.

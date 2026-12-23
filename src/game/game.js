@@ -6,6 +6,7 @@ import { Relics } from './relics.js';
 import { Growth } from './growth.js';
 import { Things } from './things.js';
 import { Magic } from './magic.js';
+import { Mind } from './mind.js';
 import { Wounds } from './wounds.js';
 import { Juice } from './juice.js';
 import { Trace } from '../ui/trace.js';
@@ -26,14 +27,14 @@ export class Game {
     const ctx = this.ctx = {
       hero: null, enemies: [], world: null, flow: null, build: null, node: null, rng: makeRng(1),
       stage: kit.stage, audio: kit.audio, ui: kit.ui, input: kit.input, bus, feel: kit.feel, phys: kit.phys, kit,
-      assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, growth: null, things: null, magic: null, director: null, net: null, time: 0,
+      assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, growth: null, things: null, magic: null, mind: null, director: null, net: null, time: 0,
       makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts),
       scorch: (e, dmg) => this.scorch(e, dmg),
     };
     this.time = 0; this.haste = 1; this.paused = 0; this.speed = 1; this.god = false; this.duel = 1; this.blow = null; this.idle = 0; this.owedSim = this.owedReal = 0;
     ctx.stage.hero = { x: 0, y: 0, z: 0 };
     ctx.hero = new Player(ctx);
-    ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.magic = new Magic(ctx); ctx.wounds = new Wounds(ctx);
+    ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.magic = new Magic(ctx); ctx.mind = new Mind(ctx); ctx.wounds = new Wounds(ctx);
     ctx.director = new kit.Director(ctx);
     this.juice = new Juice(this); this.trace = new Trace(ctx);
     this.run = ctx.run = new Run(this);
@@ -132,7 +133,7 @@ export class Game {
     this.ctx.time += h;
     hero.step(h * this.haste);
     relics.step(h); growth.step(h); magic.step(h); this.ctx.wounds.step();
-    director.step(h);
+    director.step(h); this.ctx.mind.step(h);
     phys.step(h); this.ctx.net?.step(h);
     if (hero.alive && hero.light <= 0) this.dying();
   }
@@ -237,6 +238,6 @@ export class Game {
   // The very first picture of a place is already where it should be.
   aim(x, z) { AT.x = x; AT.z = z; this.frameIn(AT); this.tx = AT.x; this.tz = AT.z; this.ctx.stage.cam.target.set(AT.x, 0, AT.z); this.cut = true; }
 
-  dispose() { for (const f of this.off) f(); this.ctx.growth.dispose(); this.ctx.wounds.dispose(); this.juice.dispose(); this.trace.dispose(); this.run.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
+  dispose() { for (const f of this.off) f(); this.ctx.growth.dispose(); this.ctx.wounds.dispose(); this.ctx.mind.dispose(); this.juice.dispose(); this.trace.dispose(); this.run.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
 }
 const AT = { x: 0, z: 0 };

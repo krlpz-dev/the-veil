@@ -10,7 +10,7 @@ import { First } from './first.js';
 import { mayOpen, openEye } from './eye.js';
 import { bequeath, inherit } from './keep.js';
 import { hide, rise, up } from './wake.js';
-import { DEAD, Regard, SEEN } from './regard.js';
+import { BROKEN, DEAD, Regard, SEEN } from './regard.js';
 import { Omens } from './omens.js';
 import { Hunt } from './hunt.js';
 import { wakes } from './lady.js';
@@ -29,7 +29,7 @@ export class Run {
     this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this); this.tally = new Tally(this.ctx);
     this.tells = false; this.told = false; this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
-    const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who))];
+    const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who)), on('cast', (e) => { if (e.bone && e.what === 'sent' && e.hero === this.ctx.hero) this.regard.add(BROKEN); })];
   }
   // What the world remembers: his own past, or that of whoever opened the door.
   get world() { return this.shared || this.ctx.meta; }
@@ -66,7 +66,7 @@ export class Run {
     this.seed = seed; this.rng = makeRng(this.salt ? hash(seed, 77, this.salt) : hash(seed, 77)); ctx.rng = makeRng(this.salt ? hash(seed, 78, this.salt) : hash(seed, 78));
     this.offered.clear(); this.told = this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null; this.tally.reset();
     this.lines.since = 12; this.lines.busy = 0;
-    hero.weapon = from.weapon; g.spawnHero(); ctx.wounds.reset(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); hero.manner?.reset();
+    hero.weapon = from.weapon; g.spawnHero(); ctx.wounds.reset(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); ctx.mind.reset(seed); hero.manner?.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.setLid(1); this.air(0);
@@ -117,7 +117,7 @@ export class Run {
     this.look(null); g.aim(hero.x, hero.z);                                    // whatever he was looking at has stayed behind
     stage.build(b);
     g.juice.lead(0, true);
-    ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); hero.safe = 0.6;
+    ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node);
     director.enter(b, followers); this.omens.enter(b); this.hunt.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
@@ -181,7 +181,7 @@ export class Run {
   // ---- every picture ---------------------------------------------------------------------------------------------------
   update(real, sim) {
     const { hero, build, director } = this.ctx;
-    this.co.update(real); this.watch(real); this.omens.update(real, sim);
+    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.omens.update(real, sim);
     if (this.state !== 'place' || !build) return;
     if (sim > 0 && !this.leaving && this.ctx.net?.busy && (this.playing || this.fallen)) this.ctx.net.leave(sim, build);
     this.lines.update(real); this.first.update(real);
@@ -189,7 +189,7 @@ export class Run {
     this.hunt.show(real); if (sim > 0) this.tally.step(sim);
     if (this.playing && sim > 0) {
       this.t += sim; this.regard.step(sim); this.hunt.step(sim);
-      this.marks.update(sim); this.lines.look(hero, director.engaged === 0);
+      this.marks.update(sim); this.lines.look(hero, director.engaged === 0); this.ctx.mind.haunts(sim);
       if (this.playing && !this.ctx.net?.busy) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
       if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }
     }
@@ -214,7 +214,7 @@ export class Run {
 
   killed(e) {
     const type = e.target.type;
-    this.kills++; this.regard.add(DEAD);
+    this.kills++; this.regard.add(DEAD); if (e.attacker === this.ctx.hero) this.marks.leaves(e);
     if (type === 'noble') { this.over(e.target); return; }
     if (type === 'precedent') this.putDown(e.target);
     this.lines.remains(type);
@@ -233,7 +233,7 @@ export class Run {
   gaze(m) {
     const p = m.page; if (p.spent) return 'spent'; this.looked++; this.regard.add(SEEN);
     if (this.rng.chance(p.tries++ ? 0.9 : 0.72)) { p.spent = true; return 'won'; }
-    this.curse = true; return 'lost';
+    this.curse = true; this.ctx.mind.looked(); return 'lost';
   }
 
   // ---- death -----------------------------------------------------------------------------------------------------------

@@ -233,8 +233,8 @@ export class Net {
     if (run.fallen && !this.hope) run.death();
     this.owed = Math.min(EVERY * 2, this.owed + real); if (this.owed < EVERY) return; this.owed -= EVERY; if (this.busy) this.tell();
   }
-  // What he wears, when it changes.
-  mirror() { const h = this.ctx.hero, m = { look: h.look, weapon: h.snapped ? null : h.weapon, second: h.second || null }, key = JSON.stringify(m); if (key === this.dress || !h.body) return; this.dress = key; this.say('me', m); }
+  // What he wears, when it changes, and how much of his left arm is black (game/mind.js).
+  mirror() { const h = this.ctx.hero, m = { look: h.look, weapon: h.snapped ? null : h.weapon, second: h.second || null, arm: +(1 - (this.ctx.mind?.top ?? 1)).toFixed(2) }, key = JSON.stringify(m); if (key === this.dress || !h.body) return; this.dress = key; this.say('me', m); }
   tell() {
     const { hero, enemies, run } = this.ctx, k = this.packet, n = ++this.tick; if (!hero.body) return; k.begin(this.seat, this.epoch, this.now * 1000);
     k.add({ id: 60000 + this.seat, turn: 0, x: hero.x, z: hero.z, yaw: hero.yaw, hp: Math.max(0, hero.light), eyes: 0, flags: code(hero.phase) | (hero.alive ? 0 : F.dead) | (run.waking || run.state !== 'place' && hero.alive ? F.waking : 0) | (hero.body.sheath?.away ? F.away : 0) | (hero.iframe ? F.safe : 0) }, hero.body);

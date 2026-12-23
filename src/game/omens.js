@@ -7,7 +7,7 @@ import { roosts } from '../world/roosts.js';
 // What the world shows of the thing that looks at him (regard.js). No gauge, no number, nothing on the glass.
 //   weight  slowly, all along a life: the crows go away, the colours, the far sounds; black threads come up in the ground
 //   near    a few seconds: something is on its way. The black comes from where he came from, over the ground and up the picture, and the country stops talking
-const HEAR = 8;                                                              // metres: how far a blow frightens a bird
+const HEAR = 8, DEAF = 0.72;                                                 // metres: how far a blow frightens a bird; how much of the country he does not hear any more when his mind is gone (mind.js)
 
 export class Omens {
   constructor(run) {
@@ -42,12 +42,12 @@ export class Omens {
     if (!hero.alive) this.mourn(real, birds);
     this.k = damp(this.k, smooth(this.run.regard.weight), 0.4, real); this.near = damp(this.near, hero.alive ? this.to : 0, this.to > this.near ? 2.6 : 0.8, real); if (this.near < 0.004) this.near = 0;
     if (this.at) { const s = 1 - Math.exp(-0.9 * real); this.from.x += (this.at.x - this.from.x) * s; this.from.z += (this.at.z - this.from.z) * s; }
-    const k = this.k, n = this.near, u = stage.ground?.uniforms, fog = stage.fx?.mist?.uniforms?.uAmount;
-    if (fog) fog.value = this.mist * (1 + 0.45 * k + 1.1 * n);
+    const k = this.k, n = this.near, lost = this.ctx.mind?.shown || 0, u = stage.ground?.uniforms, fog = stage.fx?.mist?.uniforms?.uAmount;
+    if (fog) fog.value = this.mist * (1 + 0.45 * k + 1.1 * n + 0.8 * lost);
     stage.lights.fog = 1 + 0.25 * k + 0.45 * n;
     stage.post.drain = 0.2 * k + 0.55 * n; stage.post.tide = 0.8 * smooth((n - 0.25) / 0.75);
     if (u?.uVein) { u.uVein.value.set(this.from.x, this.from.z, 16.5 * n, 3 * smooth((n - 0.35) / 0.65)); u.uVeil.value = k * k; }
-    const still = this.ctx.director?.hushed ? 0.72 : 0; this.hush = damp(this.hush, still, still ? 1.6 : 0.7, real); audio?.shut?.(Math.max(0.12 * k + 0.78 * n, this.hush));
+    const still = this.ctx.director?.hushed ? 0.72 : 0; this.hush = damp(this.hush, still, still ? 1.6 : 0.7, real); audio?.shut?.(Math.max(0.12 * k + 0.78 * n, this.hush, DEAF * lost ** 0.8));
     const beat = Math.round(clamp((n - 0.15) / 0.85) * 8) / 8; if (beat !== this.pulse && audio?.loop) { if (beat > 0) audio.loop('void_pulse', { gain: 0.62 * beat, fade: 0.7 }); else audio.stop('void_pulse', { fade: 1.4 }); this.pulse = beat; }
   }
   // They come back for whoever has stopped moving. Not for those it was looking at too hard: nothing wants to eat that.

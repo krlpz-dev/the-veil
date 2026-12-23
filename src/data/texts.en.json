@@ -1499,6 +1499,12 @@
       "Put it down and look behind you.",
       "Somebody is reading this with you.",
       "You have been awake for a very long time."
+    ],
+    "steps": [
+      "The sounds are further away than they were.",
+      "What you carry does not tell you the truth any more.",
+      "Somebody is standing there who does not cast a shadow.",
+      "Your left hand no longer waits for you."
     ]
   },
   "PARTY": {

@@ -52,7 +52,7 @@ export function pieceGeometry(asset, mask) {
 }
 
 // The same material for somebody else: light, time and fog stay shared, blood and wounds do not.
-const OWN = ['uSegOn', 'uGore', 'uFlash', 'uVoid', 'uTint', 'uBurn', 'uAlpha', 'uBlood'];
+const OWN = ['uSegOn', 'uGore', 'uFlash', 'uVoid', 'uTint', 'uBurn', 'uAlpha', 'uBlood', 'uArm', 'uArmTo'];
 export function twin(material) {
   const u = material.uniforms; if (!u) return material.clone();
   material.uniforms = {}; const m = material.clone(); material.uniforms = u; m.uniforms = {};

@@ -4,11 +4,11 @@ import { soundOf } from '../data/weapons.js';
 const STUFF = { casque: 'iron', clou: 'iron', cle: 'iron', cloche: 'bell', dent: 'bone', os_noir: 'bone', bague: 'bone', aiguille: 'bone', horse: 'bone', whistle: 'bone', tally: 'bone', alliance: 'ring', de: 'ring', fiole: 'glass', flask: 'glass', salve: 'glass', spectacles: 'glass' };   // what is not in the list is soft
 export const stuffOf = (t) => (t.kind === 'weapon' ? 'iron' : t.kind === 'bone' ? 'bone' : STUFF[t.id] || 'cloth');
 
-// { name, line, effect }, whatever it is. A tool that is about to give way has another line, and nothing else tells it.
+// { name, line, effect }, whatever it is. A tool that is about to give way has another line, and nothing else tells it. lie: what he reads there when he is not himself any more (game/mind.js).
 const TIRED = 0.4;
 export function wordsOf(texts, t) {
   const w = (({ weapon: texts.WEAPONS, relic: texts.RELICS, wear: texts.GEAR, item: texts.ITEMS, trinket: texts.TRINKETS, spell: texts.SPELLS, bone: texts.BONES })[t.kind] || {})[t.id] || { name: t.id, line: '' };
-  return w.worn && soundOf(t) < TIRED ? { ...w, line: w.worn } : w;
+  return t.lie ? { ...w, line: t.lie } : w.worn && soundOf(t) < TIRED ? { ...w, line: w.worn } : w;
 }
 
 export function handled(ui, t, gain = 1) {

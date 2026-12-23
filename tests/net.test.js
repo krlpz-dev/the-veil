@@ -83,6 +83,7 @@ test('what one of them calls is there for both: at the same place, for whoever i
   assert.equal((await b.do(who))[0], false, 'the second one moves it'); await a.do("T.ctx.magic.learn('noon'); T.ctx.magic.learn('thread'); T.ctx.input.sim.cast(1)"); await h.run(1.6);
   const [p, q] = await all(h, open); assert.equal(p.length, 1); assert.deepEqual(p, q); const e = await b.do(who); assert.ok(e[1] < 2.3, 'whoever moves it empties it ' + e[1]); assert.deepEqual(await b.do('return [T.ctx.hero.light, T.ctx.hero.mire]'), [1, 1], 'the other one is not touched by it');
   await a.do('T.ctx.input.sim.cast(2)'); await h.run(1.2); const [x, y] = await all(h, who); assert.equal(x[0], false, 'whoever pulls it has it'); assert.equal(y[0], true); assert.ok(x[2] < 4.4, 'and it has come, as far as its weight lets it ' + x[2]); await h.run(6); assert.deepEqual(await all(h, 'return T.ctx.magic.running.length'), [0, 0], 'nothing of it is left');
+  const arms = await all(h, 'return [T.ctx.net.allies[0].arm, T.ctx.net.allies[0].body.black]'); assert.ok(arms[1][0] > 0.49 && arms[1][0] < 0.54 && arms[1][1] === arms[1][0], 'his left arm has gone black, and the other one sees it ' + arms); assert.equal(arms[0][0], 0);
 }));
 
 test('the first of them leaves in the middle of it: the others go on, and the second one is the first', () => still(3, { start: { step: 3, weapon: 'epee', kind: 'solitude' } }, async (h, [a, b, c]) => {
