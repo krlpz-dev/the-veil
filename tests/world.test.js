@@ -10,6 +10,7 @@ import { campNames } from '../src/world/camps.js';
 import { shape, VARIANTS } from '../src/world/shapes.js';
 import { KINDS } from '../src/data/biomes.js';
 import { ENEMIES } from '../src/data/enemies.js';
+import { MEETS, suits } from '../src/data/meets.js';
 import { makeRng } from '../src/core/rng.js';
 import { wrapPi } from '../src/core/mathx.js';
 import * as M from '../src/game/meta.js';
@@ -28,6 +29,7 @@ function nodeOf(biome, kind, s) {
   if (s % 7 === 5 && kind !== 'boss') n.precedent = { weapon: 'hache', relics: [] };
   if (kind === 'solitude' && s % 5 === 4) { n.step = 7; n.budget = 9; }
   if (/feu|solitude/.test(kind) && !n.precedent && s % 3 === 1) n.trader = true; if (s % 4 < 2) for (const x of exits) if (/feu|solitude/.test(x.next)) x.trader = true;      // somebody sells here, or where this way leads
+  if (s % 5 === 2) for (const k of Object.keys(MEETS)) if (suits(n, k) && (!n.meet || s % 2)) n.meet = k;      // somebody is met here
   return n;
 }
 
@@ -90,6 +92,8 @@ function check(z, node, tag) {
   for (const s of z.solids) { if (s.prop !== undefined && !z.props[s.prop]) fail('solid of nothing'); if (s.wall !== undefined && !z.walls[s.wall]) fail('solid of no wall'); if (!(s.r > 0) || !(s.h > 0)) fail('flat solid'); }
   // whoever sells sits in front of everybody, and there is room to kneel before his cloth
   if (node.trader) { const m = z.marks.trader; if (!m) fail('nobody sells'); else if (![0, 0.5, -0.5, 0.9, -0.9].some((a) => { const x = m.cloth.x + Math.sin(m.yaw + a) * 0.92, y = m.cloth.z + Math.cos(m.yaw + a) * 0.92; return reach(x, y, 0.3) && room(z, x, y) > 0.25; })) fail('nobody can kneel before what he sells'); else if (Math.hypot(m.x - z.entry.x, m.z - z.entry.z) < 6.9) fail('he sits in the way in'); } else if (z.marks.trader) fail('somebody sells here');
+  // whoever is met beside the way can be come up to, and does not stand in it
+  if (node.meet) { const m = z.marks.meet, near = MEETS[node.meet].near; if (m) { const from = Math.atan2(m.at.x - m.x, m.at.z - m.z); if (m.key !== node.meet || z.solids[m.solid].x !== m.x) fail('somebody else is met'); else if (![0, 0.45, -0.45, 0.9, -0.9].some((a) => { const x = m.x + Math.sin(from + a) * near, y = m.z + Math.cos(from + a) * near; return reach(x, y, 0.3) && room(z, x, y) > 0.25; })) fail('one cannot stop in front of him'); else if (Math.hypot(m.x - z.entry.x, m.z - z.entry.z) < 6.4) fail('he sits in the way in'); } } else if (z.marks.meet) fail('nobody was to be met');
   for (const k of ['fire', 'page', 'loot']) if (z.marks[k] && !reach(z.marks[k].x, z.marks[k].z, 1.35)) fail(`${k} out of reach`);
   if (z.kind === 'depart') { const { chest: c, stash } = z.marks; if (!c || !reach(c.x, c.z, 1.35)) fail('nothing to open'); else if (Math.hypot(c.x - z.entry.x, c.z - z.entry.z) > 3.4) fail('his things are far away'); if (!(stash?.length > 1) || stash.some((q) => !reach(q.x, q.z, 1.1))) fail('nothing to look for'); if (!z.spawns.length || z.spawns.some((q) => !/^(frais|gueux)/.test(q.type) || !q.weak)) fail('somebody strong is there'); }
   if (z.kind === 'feu') { const f = z.marks.fire; if (!f || !z.camp) fail('no fire'); else if (z.props.filter((p) => Math.hypot(p.x - f.x, p.z - f.z) < 3.4 && !PLANT.test(p.id)).length < 5) fail(`${z.camp}: nothing left round the fire`); } if (z.kind === 'page' && !z.marks.page) fail('no page'); if (z.kind === 'boss' && !z.marks.medallion) fail('no medallion'); if ((z.kind === 'feu' || z.kind === 'page' || z.kind === 'silence') && z.spawns.some((s) => !s.still && s.type !== 'precedent')) fail('somebody in a safe place');
@@ -121,7 +125,7 @@ test('every thing put down is painted, every painting is used', (t) => {
   const env = JSON.parse(readFileSync(file, 'utf8')), used = new Set(), miss = new Set();
   for (const biome of Object.keys(SCENES)) for (const kind of kindsOf(biome)) for (let s = 0; s < 24; s++) { const z = generateZone(nodeOf(biome, kind, s)); for (const p of z.props) { used.add(p.id); if (!env.props[p.id]) miss.add(p.id); } for (const d of z.decals) { used.add(d.id); if (!env.decals[d.id]) miss.add(d.id); } }
   for (const l of Object.values(VARIANTS)) for (const id of l) if (!env.props[id]) miss.add(id);
-  assert.deepEqual([...miss], []); const later = new Set(['lady', 'lady_wake', 'chest_open', 'barrel_open', 'trader_pack', 'trader_wares']), idle = [...Object.keys(env.props), ...Object.keys(env.decals)].filter((k) => !used.has(k) && !later.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k], k + ': the game stands it there itself');
+  assert.deepEqual([...miss], []); const later = new Set(['lady', 'lady_wake', 'chest_open', 'barrel_open', 'trader_pack', 'trader_wares', 'hand_ring', 'hand_open', 'hand_shut']), idle = [...Object.keys(env.props), ...Object.keys(env.decals)].filter((k) => !used.has(k) && !later.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k], k + ': the game stands it there itself');
 });
 
 test('the villagers: two ways of being dressed in one place, one scythe, one fork, and the work of each where it can be done', () => {

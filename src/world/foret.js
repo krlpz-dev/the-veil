@@ -8,6 +8,7 @@ import { shape } from './shapes.js';
 import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
 import { clues } from './clues.js';
+import { meets } from './meets.js';
 import { overgrow } from './masonry.js';
 
 const SIZE = { solitude: [17, 35, 40], meute: [18, 37, 44], silence: [17, 29, 34], embuscade: [18, 37, 44], feu: [16.5, 27, 30], page: [16.5, 28, 31], boss: [18, 31, 34], depart: [17, 28, 28] };
@@ -39,7 +40,7 @@ export function foret(node, meta) {
   play(d, scene, C, splat); if (kind === 'page') page(d, C, splat); d.guard(d.landmark);
   if (d.walls.length && !starts) overgrow(d, splat, 0, 2);
   if (nook) lootNook(d, nook, splat);
-  if (d.lanes.length > 1) fork(d);
+  if (d.lanes.length > 1) fork(d); meets(d);
 
   // 3. the masses
   if (kind === 'solitude') scratchTree(d);

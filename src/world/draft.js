@@ -14,7 +14,7 @@ export class Draft {
   constructor(node, meta, W, L) {
     this.node = node; this.meta = meta; this.r = makeRng(node.seed); this.noise = makeNoise(this.r.fork()); if (typeof L === 'function') L = L(this.r);
     this.b = { minX: -W / 2, maxX: W / 2, minZ: -L / 2, maxZ: L / 2 }; this.W = W; this.L = L;
-    this.abyss = false; this.lanes = []; this.clearings = []; this.keep = []; this.samples = [];
+    this.abyss = false; this.lanes = []; this.clearings = []; this.keep = []; this.samples = []; this.lone = [];
     this.props = []; this.decals = []; this.blood = []; this.walls = []; this.arches = []; this.lights = []; this.solids = []; this.smokes = []; this.spawns = []; this.exits = []; this.marks = {};
     this.entry = { x: 0, z: this.b.maxZ - 5, yaw: Math.PI }; this.polys = []; this.trees = []; this.hard = []; this.limit = 148;
     this.bare = node.kind === 'solitude' && (node.budget ?? 0) >= 8; // the largest of them walks here: no crown, no wall hides a step of it
@@ -62,6 +62,8 @@ export class Draft {
 
   // ---- things
   reserve(x, z, r) { this.keep.push([x, z, r]); }
+  // Not even grass there: something will stand on it that the game brings itself.
+  alone(x, z, r) { this.lone.push([x, z, r]); }
   clear(x, z, r) {
     const m = LANE + r + 0.04, v = this.A ? this.A.at(x, z) : -1; if (this.A && v < m - 0.12) return false; if ((!this.A || v < m + 0.12) && this.exact(x, z) < m) return false;
     for (const k of this.keep) if (Math.hypot(k[0] - x, k[1] - z) < k[2] + r) return false;
@@ -69,6 +71,7 @@ export class Draft {
   }
   bumps(x, z, foot, tight, over = false) {
     for (const p of this.props) { const m = (foot + shape(p.id).foot * p.s) * tight; if (Math.abs(p.x - x) < m && Math.abs(p.z - z) < m && Math.hypot(p.x - x, p.z - z) < m) return true; }
+    for (const k of this.lone) if (Math.hypot(k[0] - x, k[1] - z) < k[2] + foot * tight) return true;
     if (!over) for (const h of this.hard) if (Math.abs(h.x - x) < h.r + foot && Math.abs(h.z - z) < h.r + foot && segDist(x, z, h.s) < h.s.r + foot * 0.55) return true;
     return false;
   }

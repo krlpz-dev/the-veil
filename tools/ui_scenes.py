@@ -3,16 +3,23 @@ python3 tools/ui_scenes.py <folder of the paintings> public/assets/ui [name ...]
 
 Where things are in a painting is written once, in src/data/scenes.json, in parts of its width and of its height. The game reads the same file (src/ui/scene.js).
   lamp     [x, y, size]        the flame that lights it all
-  swings   by, of, most, beat  what hangs: from where, its outline, how far it swings (degrees), how long that takes (seconds). Three at most
+  cold                         no flame: the light comes from the sky, and a little mist goes past. night: how much of it is left far from where one looks
+  swings   by, of, most, beat  what hangs or grows: from where, its outline, how far it swings (degrees), how long that takes (seconds). Three at most. soft: how gently its outline ends
+           shakes              it trembles instead.  away: somebody who walks: how much smaller he is in the end
   eyes     [x, y, rx, ry]      they shut now and then
   breath   by, of, head        what rises when he breathes, and what is only carried by it
   near     [v, outline]        how close things are, 0 far to 1 near, one laid over the other. ground: [y0, y1, v0, v1]
+  fold     by, of, first, second  something that closes, a hand: along which line, where, how much shorter it is when it has closed, how much longer the closed one is before. Closed: a second painting of the same place
+  grips    outline             what is in front of whatever it has closed on
+  thing    name, at            what lies there and can be taken, [x, y, rx, ry]: it is cut out, and the place under it is painted over
+  mouth    [x, y, r]           it opens a little when he speaks
   lies     y                   from there down it gets darker while something is laid in front of it
   pool     by, of, flat, wide  black water in place of what swings: its middle, its shore, how flat one sees it, half its width
 
 held_hand.webp          his left hand and its sleeve, as he sees them himself: tones above, shape below. It reaches into all of them (hand, on the command line)
 scene_<name>.webp       the painting, in grey
-scene_<name>_map.webp   two cells. Left, R G B: the three that swing, or R: the black water. Right, R: his breath, G: how near, B: what is only carried"""
+scene_<name>_map.webp   two cells. Left, R G B: the three that swing, or R: the black water. B, with grips: what is in front. Right, R: his breath, G: how near, B: what is only carried, or what closes
+scene_<name>_2.webp     the same, closed      held_<thing>.webp   what lay there: tones above, shape below"""
 import json, sys
 from pathlib import Path
 
@@ -24,7 +31,9 @@ HERE = Path(__file__).resolve().parent.parent
 # What is done to each of them before it is printed. fix: what the painter has put there and nobody had then: a spot to paint over. over: the same for something large, a piece of ground is laid over it: from, to, half its size, in dots of W x H
 # tone: gamma, how far the lines stand out, white
 RAW = {'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, .85, .92)),
-       'pool': dict(src='pool_2.png', over=[((330, 720), (460, 158), (62, 78)), ((300, 900), (440, 782), (74, 66))], tone=(.80, .9, .84))}
+       'pool': dict(src='pool_2.png', over=[((330, 720), (460, 158), (62, 78)), ((300, 900), (440, 782), (74, 66))], tone=(.80, .9, .84)),
+       'mud': dict(src='hand_4.png', closed='hand_4b.png', bare=[((286, 409), (295, 349), (42, 38))], hole=(.5165, .3385, .0290, .0135), tone=(.92, .95, .84)),
+       'gift': dict(src='gift_1.png', tone=(.74, .9, .84)), 'gone': dict(src='gift_1b.png', tone=(.80, .9, .74))}
 soft = lambda a, s: cv2.GaussianBlur(np.asarray(a, np.float32), (0, 0), s)
 
 
@@ -35,10 +44,12 @@ def area(outline, blur, w=CW, h=CH, k=4):
     return cv2.resize(soft(m, blur * k), (w, h), interpolation=cv2.INTER_AREA) / 255
 
 
-def picture(name, src):
+# closed: the second painting of it. bare: without what lies there
+def picture(name, src, closed=False, bare=False):
     o = RAW[name]
-    i = cv2.imread(str(src / o['src']), cv2.IMREAD_GRAYSCALE); h, w = i.shape
-    for (sx, sy), (dx, dy), (rx, ry) in o.get('over', []):
+    i = cv2.imread(str(src / o['closed' if closed else 'src']), cv2.IMREAD_GRAYSCALE); h, w = i.shape
+    if closed: i = cv2.resize(i, (1152, 2048), interpolation=cv2.INTER_CUBIC); h, w = i.shape
+    for (sx, sy), (dx, dy), (rx, ry) in o.get('over', []) + (o.get('bare', []) if bare else []):
         k = w // W; c = cv2.cvtColor(i, cv2.COLOR_GRAY2BGR); p = c[(sy - ry) * k:(sy + ry) * k, (sx - rx) * k:(sx + rx) * k]; m = np.zeros(p.shape[:2], np.uint8)
         cv2.ellipse(m, (rx * k, ry * k), (int(rx * k * .93), int(ry * k * .93)), 0, 0, 360, 255, -1); i = cv2.seamlessClone(p, c, m, (dx * k, dy * k), cv2.NORMAL_CLONE)[..., 0]
     for x, y, rx, ry in o.get('fix', []):
@@ -49,9 +60,20 @@ def picture(name, src):
     return np.clip(a + (a - soft(a, 1.6)) * lines + (a - soft(a, 14)) * .18, 0, 1)
 
 
+# What lies there, cut out as it is painted: the outline of it, without the hole in its middle.
+def taken(name, src, d):
+    x, y, rx, ry = d['thing']['at']; a = picture(name, src); k = 4; m = np.zeros((H * k, W * k), np.uint8); at = lambda x, y, rx, ry, v: cv2.ellipse(m, (int(x * W * k), int(y * H * k)), (int(rx * W * k), int(ry * H * k)), 0, 0, 360, v, -1, cv2.LINE_AA)
+    at(x, y, rx, ry, 255); hole = RAW[name].get('hole')
+    if hole: at(*hole, 0)
+    m = cv2.resize(m, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; r = np.s_[round((y - ry) * H) - 4:round((y + ry) * H) + 4, round((x - rx) * W) - 4:round((x + rx) * W) + 4]
+    return np.vstack([a[r], m[r]])
+
+
 def parts(d):
     m = np.zeros((CH, CW * 2, 3), np.float32)
-    for k, s in enumerate(d.get('swings', [])[:3]): m[:, :CW, k] = area(s['of'], 1.3)
+    for k, s in enumerate(d.get('swings', [])[:3]): m[:, :CW, k] = area(s['of'], s.get('soft', 1.3))
+    if 'grips' in d: m[:, :CW, 2] = area(d['grips'], .5)
+    if 'fold' in d: m[:, CW:, 2] = area(d['fold']['of'], 2.2)
     if 'pool' in d: m[:, :CW, 0] = area(d['pool']['of'], .7)
     b = d.get('breath')
     if b: m[:, CW:, 0] = area(b['of'], 7); m[:, CW:, 2] = area(b['head'], 3.2)
@@ -87,9 +109,11 @@ def main():
     if not names or 'hand' in names: a = arm(src); f = out / 'held_hand.webp'; cv2.imwrite(str(f), np.clip(a * 255 + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 72]); print('hand', f.stat().st_size)
     for name, d in places.items():
         if names and name not in names: continue
-        a, m = picture(name, src), parts(d); save = lambda f, i, q: cv2.imwrite(str(out / f), np.clip(i * 255 + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])
+        a, m = picture(name, src, bare=True), parts(d); save = lambda f, i, q: cv2.imwrite(str(out / f), np.clip(i * 255 + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])
         save(f'scene_{name}.webp', a, 66); save(f'scene_{name}_map.webp', m[..., ::-1], 92)
-        print(name, [(out / f'scene_{name}{e}.webp').stat().st_size for e in ('', '_map')], 'median', round(float(np.median(a)), 3))
+        if 'fold' in d: save(f'scene_{name}_2.webp', picture(name, src, closed=True), 66)
+        if 'thing' in d: save(f"held_{d['thing']['name']}.webp", taken(name, src, d), 84)
+        print(name, [(out / f).stat().st_size for f in (f'scene_{name}.webp', f'scene_{name}_map.webp', f'scene_{name}_2.webp') if (out / f).exists()], 'median', round(float(np.median(a)), 3))
 
 
 if __name__ == '__main__': main()

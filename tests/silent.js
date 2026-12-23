@@ -70,6 +70,11 @@ export class SilentUI {
   async trade(o) { this.log.push('trade'); for (const w of o.wares) if (!(w.cost > 0) || !w.t.id) throw new Error('sold for nothing'); await this.deal?.(o); }
   // Kneels at the shore of a breach. `dips`: what he puts in it, 'hand' if there is something in it for her, else his cape; null, nothing.
   async dip(o) { this.log.push('dip'); this.dipped = o; if (!o.hand && !o.cape) throw new Error('nothing to put in it'); for (const q of [o.hand, o.cape]) if (q && !(q.line && q.does)) throw new Error('a choice without its words'); const w = this.dips === undefined ? (o.hand ? 'hand' : 'cape') : typeof this.dips === 'function' ? await this.dips(o) : this.dips; if (w && !o[w]) throw new Error('that was not there to choose'); return w; }
+  // Stops in front of somebody. `answers`: what she answers, 'yes', 'no', or null when she goes on without a word; a voice is heard to its end.
+  async meet(o) {
+    this.log.push('meet:' + o.art); this.met = o; if (!o.art) throw new Error('nothing to look at'); if (o.talk ? !o.talk.length || o.talk.some((q) => !q.says) : !(o.line && o.ways.length > 1 && o.ways.every((w) => w.how && w.text && o.ends[w.how]))) throw new Error('somebody without his words');
+    const how = this.answers === undefined ? (o.talk ? 'heard' : 'yes') : typeof this.answers === 'function' ? await this.answers(o) : this.answers; if (how && !o.talk) { if (!o.ends[how]) throw new Error('that was not there to choose'); o.chosen(how); await null; } return how;
+  }
   coins(n, at) { if (!(n > 0) || !Number.isFinite(at.x + at.y)) throw new Error('coins from nowhere'); this.log.push('coins:' + n); }
   async page() { this.log.push('page'); return this.look ?? true; }
   // `lets`: which of the three he knows he lets go of, false when he leaves this one.

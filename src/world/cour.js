@@ -7,6 +7,7 @@ import { slab, oval } from './geom.js';
 import { SCENES, sceneNames } from './scenes.js';
 import { arc, clipped, line, mend } from './masonry.js';
 import { clues, crowns } from './clues.js';
+import { meets } from './meets.js';
 import { shape } from './shapes.js';
 
 const Q = Math.SQRT1_2, R2 = Math.SQRT2, GATE = 2.7;
@@ -71,7 +72,7 @@ function court(d, node, form) {
   if (!boss && d.clear(B[0], B[1], 1.3)) { tower(B, 1.7, 0.72); d.put('brazier', B[0], B[1] + 0.02, { force: true, y: 1.62, s: 0.7, flip: false }); d.light('brazier', B[0], B[1] + 0.02, { y: 2.1, radius: 5, intensity: 1 }); } // the fire at the front corner
   bridge(d, ex, by, m, boss); if (d.lower) porch(d); inner(d, C, form, la, lb, splat);
 
-  SCENES.cour[d.scene].run(d, C, splat); d.guard(d.landmark);
+  SCENES.cour[d.scene].run(d, C, splat); d.guard(d.landmark); meets(d);
   for (const k of high) bays(d, C, k, gateOf(k), boss, splat);
   mend(d); finishing(d, C, boss, splat);
   return d;
@@ -179,7 +180,7 @@ function gatehouse(d, node) {
   }
   const p = d.rim.filter((q) => q.nz > -0.3 && q.z > zw + 2.5); let run = [], last = null; const flush = () => { if (run.length > 3) clipped(d, run, { edge: true, h: r.range(0.75, 0.95), t: 0.5, ruin: r.range(0.1, 0.4), crenel: r.chance(0.5), min: 1 }); run = []; };
   for (const q of p) { if (last && (q.i - last.i > 1 || r.chance(0.07))) flush(); run.push([q.x - q.nx * 0.28, q.z - q.nz * 0.28]); last = q; } flush();
-  const splat = d.splat = cobbles(d, C, false); SCENES.cour[d.scene].run(d, C, splat); d.guard(d.landmark);
+  const splat = d.splat = cobbles(d, C, false); SCENES.cour[d.scene].run(d, C, splat); d.guard(d.landmark); meets(d);
   // against the wall, on both sides of the gate
   for (const k of [-1, 1]) for (let x = gx + k * 4.7; Math.abs(x) < 8; x += k * r.range(2.2, 2.9)) { const l = r.pick([[['weapon_rack', 0, 0, 1], ['barrel', 1.1, 0.1, 1]], [['statue_veiled', 0, 0, 1.05], ['candles', 0.7, 0.4, 0.9]], [['crates', 0, 0, 1], ['barrel', 1, 0, 1], ['bucket', -0.8, 0.3, 1]], [['corpse_seated', 0, 0, 1], ['bones', 0.9, 0.3, 1]], [['stakes', 0, 0.2, 1], ['skulls', 1, 0.1, 1]], [['bush_dark', 0, 0, 1.1], ['ivy', 0.9, 0.2, 1.1]]]); d.group(l, x, zw + 1.35, 1, 0, 0, 1, { mirror: r.chance(0.5) }); }
   finishing(d, C, false, splat);

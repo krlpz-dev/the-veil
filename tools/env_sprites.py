@@ -49,6 +49,8 @@ SHEETS = {
     'people': (4, 3, ['kneel_a', 'kneel_b', 'kneel_c', 'kneel_d', 'stand_a', 'stand_b', 'stand_c', 'stand_d', 'sit_a', 'grave_man', 'grave_burst', 'table_long']),
     'start': (4, 3, ['chest', 'chest_open', 'barrel_open', 'bag', 'beams', 'hearth', 'trapdoor', 'wall_burnt', 'cave', 'blankets', 'mule', 'ash_heap']),
     'trader': (3, 1, ['trader_pack', 'trader_wares', 'trader_sign']),
+    'hands': (3, 1, ['hand_ring', 'hand_open', 'hand_shut']),
+    'cellar': (1, 1, ['cellar']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
 }
 
@@ -215,6 +217,12 @@ ITEMS = {
     'trader_pack': dict(w=1.0, a=(.5, .93), m='wood', lum=.24, sat=.6, cut=1, like='lectern', h=1.9, solid=.34, cast=.3, set=['foret', 'ruines', 'cour']),
     'trader_wares': dict(w=1.75, a=(.5, .52), m='cloth', lum=.36, sat=.85, cut=1, like='bones', h=.2, flat=True, set=['foret', 'ruines', 'cour']),
     'trader_sign': dict(w=.88, a=(.52, .95), m='wood', lum=.25, sat=.6, cut=1, keep=.3, like='lantern_post', h=1.9, solid=.1, cast=.08, set=['foret', 'ruines', 'cour']),
+
+    # those one meets beside the way (src/data/meets.js): a hand that comes out of the mud, a cellar that somebody holds shut. The hands are cut twice as large as they stand there: one has to see what they hold
+    'hand_ring': dict(w=.66, a=(.5, .885), m='bone', lum=.39, sat=.5, cut=3, like='bones', h=1.2, set=['foret', 'ruines']),
+    'hand_open': dict(w=.66, a=(.5, .885), m='bone', lum=.39, sat=.5, cut=3, like='bones', h=1.2, set=['foret', 'ruines']),
+    'hand_shut': dict(w=.66, a=(.5, .875), m='bone', lum=.36, sat=.5, cut=3, like='bones', h=1.0, set=['foret', 'ruines']),
+    'cellar': dict(w=4.5, a=(.5, .87), m='stone', lum=.24, sat=.65, cut=1, like='boulders_a', h=2.2, solid=.9, cast=.7, set=['foret', 'ruines', 'cour']),
 
     'banner_2': dict(w=1.5, a=(.5, 1), m='cloth', lum=.2, sat=1.0, cut=2, like='banner', h=2.1, hang=True),
     'sconce': dict(w=.3, a=(.22, 1), m='iron', lum=.22, sat=.7, cut=2, like='banner', h=.66, sway=0, hang=True, fire=[[0, .55]]),

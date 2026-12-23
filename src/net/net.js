@@ -67,7 +67,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -223,6 +223,8 @@ export class Net {
   // What the merchant has is sold once. Whoever strikes him drives him away from all of them (game/trader.js).
   on_sold({ i }) { this.ctx.run.trader?.taken(i); }
   on_fled() { this.ctx.run.trader?.flees(true); }
+  // Somebody beside the way is answered once, for all of them (game/meets.js).
+  on_met({ how }) { this.ctx.run.meets?.told(how); }
 
   // ---- time ------------------------------------------------------------------------------------------------------------
   step(dt) {

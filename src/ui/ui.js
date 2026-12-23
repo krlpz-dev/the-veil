@@ -16,6 +16,7 @@ import { take } from './take.js';
 import { Scene } from './scene.js';
 import { trade } from './trade.js';
 import { dip } from './dip.js';
+import { meet } from './meet.js';
 import { coins } from './purse.js';
 import { Stone } from './stone.js';
 import { hint } from './hint.js';
@@ -75,6 +76,8 @@ export class UI {
   trade(o) { return this.guard(trade(this, o), null); }
   // What he puts into the black: dip.js.
   dip(o) { return this.guard(dip(this, o), null); }
+  // Whoever one comes across: meet.js.
+  meet(o) { return this.guard(meet(this, o), null); }
   // The painting of somebody who is not far away: it is there when he is met.
   brings(id) { return Scene.brings(this, id).catch(() => null); }
   coins(n, at) { try { coins(this, n, at); } catch (e) { console.error('[ui]', e); this.falling?.done(); } }

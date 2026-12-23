@@ -12,7 +12,7 @@ export { planRun, nextNode, findNode, ripe, STEPS } from './plan.js';
 const BUILD = { foret, ruines, cour };
 const STEP = { foret: { solitude: 1, meute: 2, embuscade: 2 }, ruines: { solitude: 4, meute: 5, embuscade: 5, feu: 6, page: 6 }, cour: { feu: 8, boss: 9 } };
 
-// node: { biome, kind, seed } is enough; step, depth, scene, budget, exits, precedent, lady, trader come from planRun.
+// node: { biome, kind, seed } is enough; step, depth, scene, budget, exits, precedent, lady, trader, meet come from planRun.
 export function generateZone(node, meta = {}) {
   const biome = BUILD[node.biome] ? node.biome : 'foret', kind = node.kind || 'solitude';
   const n = { depth: 0, step: STEP[biome][kind] ?? 3, exits: undefined, ...node, biome, kind, seed: (node.seed ?? hash(1, 2)) >>> 0 };

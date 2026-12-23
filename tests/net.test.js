@@ -60,6 +60,13 @@ test('one falls, the other stays beside him and shares his light; when both are 
   for (const r of await all(h, 'return [T.party.life, T.ctx.net.epoch, T.game.run.state, T.ctx.hero.alive, T.ctx.meta.deaths > 0, T.game.run.seed]')) assert.deepEqual(r.slice(0, 5), [2, 201, 'place', true, true]);
 }));
 
+test('whoever is met beside the way is answered once: he is gone for both of them, and what was spared is remembered by both', async () => {
+  const h = await phones(2, { idle: true, start: { step: 4, weapon: 'epee', kind: 'solitude', biome: 'foret' } }), [a, b] = h.all, met = 'const r = T.game.run.meets; '; try {
+    await all(h, "T.game.run.meets.sure = 'anneau'"); await begin(h); await inside(h); const seen = await all(h, met + 'return [!!r.who?.here, r.at]'); assert.equal(seen[0][0], true, 'it is there'); assert.deepEqual(seen[0], seen[1], 'the same for both, at the same place');
+    await a.do(met + "r.answers('no'); r.who.sinks()"); await h.run(2.6); for (const r of await all(h, met + 'return [r.how, r.who.here, r.who.gone, r.mercy, r.mark.done]')) assert.deepEqual(r, ['no', false, true, true, true]); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('somebody sells to both of them: what one buys the other cannot, and who strikes him drives him away from both', async () => {
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee', kind: 'feu' } }), [a, b] = h.all, sells = 'const r = T.game.run.trader; '; try {
     await all(h, 'T.game.run.trader.sure = true'); await begin(h); await inside(h); const shelf = await all(h, sells + 'return [r.here, r.shelf.map((t) => t.id), T.ctx.build.marks.trader]'); assert.equal(shelf[0][0], true, 'he is there'); assert.deepEqual(shelf[0], shelf[1], 'the same for both, at the same place');

@@ -8,6 +8,7 @@ import { arc, clipped, mend, overgrow } from './masonry.js';
 import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
 import { clues, crowns } from './clues.js';
+import { meets } from './meets.js';
 
 const SIZE = { solitude: [18, 37, 42], meute: [18, 39, 45], silence: [17.5, 30, 35], embuscade: [18, 38, 44], feu: [17, 28, 31], page: [17, 28, 31], boss: [18, 32, 35] };
 const RADIUS = { solitude: 4.5, meute: 5.3, silence: 4.4, embuscade: 4.9, feu: 4.5, page: 4.2, boss: 6.4 };
@@ -31,7 +32,7 @@ export function ruines(node, meta) {
   play(d, scene, C, splat); if (kind === 'page') page(d, C, splat); d.guard(d.landmark);
   if (d.nook) corpse(d, d.nook, splat);
   if (d.bastions) for (const t of d.bastions) d.wall(arc(t.x, t.z, t.r, 0, TAU, 14).slice(0, -1), { h: t.h, t: 0.42, crenel: true, closed: true, ruin: 0.12 });
-  partitions(d, C, form); jambs(d, C); rampart(d, C); isles(); annexes(d, C, splat); mend(d); ivy(d, splat); small(d, C); crowns(d); clues(d);
+  meets(d); partitions(d, C, form); jambs(d, C); rampart(d, C); isles(); annexes(d, C, splat); mend(d); ivy(d, splat); small(d, C); crowns(d); clues(d);
   return d;
 }
 
