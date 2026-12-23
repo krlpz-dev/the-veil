@@ -16,14 +16,14 @@ import { Hunt } from './hunt.js';
 import { wakes } from './lady.js';
 import { Tally } from './tally.js';
 
-// One life: one place after the other, until he falls. The eye opens on it and closes on it, and never in between: there he only walks through the air of the country.
-const SHUT = 0.3, INTO = 0.5, OUT = 0.8;
+// One life: one place after the other, until he falls. Night before it and night after it, and never in between: there he only walks through the air of the country.
+const SHUT = 0.3, DAWN = 1.7, INTO = 0.5, OUT = 0.8;
 const LIGHT = 0.35, LAST = 0.36, STAYS = 9; // the light that is left on a dead man; how long he lies in it, in seconds
 
 export class Run {
   constructor(game) {
     this.g = game; this.ctx = game.ctx;
-    this.co = new Co();                    // clock time: eyelids, pages, menus
+    this.co = new Co();                    // clock time: nights, pages, menus
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
     this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this); this.tally = new Tally(this.ctx);
@@ -43,27 +43,18 @@ export class Run {
   pause() { this.g.paused++; }
   resume() { this.g.paused = Math.max(0, this.g.paused - 1); }
   look(x, z, w = 0.5, zoom = 1) { if (x === null || x === undefined) { this.focus = null; this.zoom = 1; } else { this.focus = { x, z, w }; this.zoom = zoom; } }
-  // The lid is the stone of the interface. Before it has been cut, and without an interface, the picture closes by itself.
-  setLid(v) { const { ui, stage } = this.ctx, stone = ui.gate?.ready; this.lid = v; if (stone) ui.gate.pose(v); stage.post.eyelid = stone && v < 1 ? 0 : v; }
-  *shut(d = SHUT) { const a = this.lid; this.blink(0.45); yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
+  // The night between two lives, v of it. It takes him last and gives him back first.
+  setLid(v) { this.lid = v; this.ctx.stage.post.night = v; }
+  *shut(d = SHUT) { const a = this.lid; yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
+  *wake() { this.setLid(1); yield* tween(DAWN, (k) => this.setLid(1 - smooth(k))); }
   // The air of a place: k of it between him and us.
   air(k, biome = this.ctx.build?.biome) { this.ctx.stage.post.air?.(BIOMES[biome]?.air, k, this.turn); }
-  // How hard the stone falls, and on whom: its eye is where he is.
-  blink(force, gain = 1, on = true) {
-    const { ui, hero, stage } = this.ctx, g = ui.gate; if (!g) return; g.force = force; g.gain = gain; g.slit = 0; if (force > 0 && force < 1) ui.audio?.stone?.('grind', { dur: 0.3, gain: 0.13, rate: 1.1 });
-    if (on) { const y = stage.toScreen?.({ x: hero.x, y: 1, z: hero.z })?.y / ui.vh; if (y > 0) g.place(clamp(y, 0.4, 0.62)); }
-  }
-  // Waking up: the lids fight a little.
-  *wake() {
-    const g = this.ctx.ui.gate, l0 = g ? g.gain : 1; this.blink(0, l0); this.setLid(1); if (g) g.force = 0.6;
-    yield* tween(0.85, (k) => { if (g) g.gain = l0 + (1 - l0) * smooth(Math.min(1, k * 4)); this.setLid(k < 0.34 ? 1 - 0.5 * smooth(k / 0.34) : k < 0.52 ? 0.5 + 0.28 * smooth((k - 0.34) / 0.18) : 0.78 * (1 - smooth((k - 0.52) / 0.48))); });
-  }
 
   // ---- a life -----------------------------------------------------------------------------------------------------------
-  // Builds the first place behind the closed eyelid. Nothing is visible, nothing moves yet.
+  // Builds the first place in the dark. Nothing is visible, nothing moves yet.
   // depart: the name of the place where he was hidden. Whoever is given a weapon (testers) was not hidden: his way begins on the road.
   prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null, wear = null, biome = null, depart = null, shared = null, salt = 0 } = {}) {
-    this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.fallen = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
+    this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.fallen = this.telling = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
     this.co.clear(); this.first.end(); kit.feel.reset?.(); g.paused = 0; g.haste = 1; this.state = 'waiting'; ctx.director.leave(); this.setLid(1);
     hero.look = { ...somebody(makeRng(salt ? hash(seed, 79, salt) : hash(seed, 79))), ...from.wear };                    // somebody else, every time
     const start = depart || (!weapon && !kind && step === 1), go = () => this.begin(from, { seed, step, kind, biome, start }), wait = kit.clothes?.(hero.look); return wait ? wait.then(go) : go();
@@ -76,7 +67,7 @@ export class Run {
     hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); hero.manner?.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
-    this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1); this.air(0);
+    this.look(null); this.setLid(1); this.air(0);
     this.plan = kit.planRun(seed, this.world, { start }); this.regard.reset(step); this.omens.reset(); this.hunt.reset(seed);
     this.firstLife = kit.meta.isFirstRun(ctx.meta);
     const node = this.nodeAt(step, kind, biome);
@@ -92,20 +83,21 @@ export class Run {
     return fit(n) ? n : { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: null, budget: undefined, id: n.id + '*' };
   }
 
-  // The eye opens on a new life.
+  // A new life: words first, then the light comes back.
   open() {
     const { ctx, g } = this;
     if (this.state !== 'ready' || (ctx.ui.party && !ctx.ui.party.through(this))) return;
-    if (this.tells && this.hidden && !this.told && !this.fell) { this.told = true; this.co.run(this.before()); return; }
+    if (this.tells && this.hidden && !this.told && !this.fell) { this.told = this.telling = true; this.co.run(this.before()); return; }
+    if (this.telling) return;
     this.state = 'place'; this.playing = !this.hidden; this.started = g.time;
     g.remember(ctx.kit.meta.startRun);
-    this.ambience(1.6);
+    this.ambience(1.6); ctx.ui.reveal?.();
     this.co.run(this.wake());
     if (this.fell) { this.fell = false; this.lines.deeper(ctx.meta.depth); }       // it is not quite the same night any more
     if (this.hidden) this.co.run(this.comes(this.hidden)); else { this.arrive(); this.teach(); }
   }
   // What happened, before him (ui/tale.js). tells: false for whoever comes to look at one place only.
-  *before() { yield this.ctx.ui.tale(); this.open(); }
+  *before() { yield this.ctx.ui.tale(); this.telling = false; this.open(); }
   // He was hidden. He comes out, and then he is ours.
   *comes(way) { this.hidden = null; if (this.told) this.co.run(wakes(this, way.beside)); this.waking = true; this.lines.enter(this.ctx.build); this.preload(); yield* rise(this, way); this.waking = false; this.release(); this.teach(); }
   teach() { if (this.firstLife || !this.ctx.meta.hints.dodge) this.first.begin(); }
@@ -287,13 +279,13 @@ export class Run {
       if (u > 0.9 && !gone) { gone = true; hero.body.group.visible = false; ui.gone(); }
       return over;
     };
-    this.blink(1); yield* this.shut(0.32);
+    yield* this.shut(0.32);
     audio.stop('fire', { fade: 0.5 }); audio.muffle(0);
     const wait = this.prepare(); this.co.run(this.again(wait));
   }
   // The others are ready, or the first of them is: a new life, the same one for all of them, whatever this phone was showing.
   joined({ seed, meta, salt, life, own, ...o }) {
-    const { ui } = this.ctx, door = ui.screen?.begin ? ui.screen : null; this.co.clear(); let shut = null; if (door) { shut = new Promise((ok) => { door.onclose = ok; }); door.begin(); } else ui.close?.(); ui.whisper(null); const wait = this.prepare({ ...o, seed, salt, shared: { ...this.ctx.meta, ...meta, own } }); this.life = life; this.co.run(this.again(Promise.all([wait, shut])));
+    const { ui } = this.ctx, door = ui.screen?.begin ? ui.screen : null; this.co.clear(); if (door) door.begin(); else ui.close?.(); ui.whisper(null); const wait = this.prepare({ ...o, seed, salt, shared: { ...this.ctx.meta, ...meta, own } }); this.life = life; this.co.run(this.again(Promise.all([wait, door?.white])));
   }
   *again(shown) { yield shown; if (this.state !== 'ready') yield () => this.state === 'ready'; this.open(); }
 
@@ -325,13 +317,12 @@ export class Run {
     ctx.meta = ctx.kit.meta.recordVictory(ctx.meta, { looked, kills: this.kills }); ctx.kit.meta.saveMeta(ctx.meta);
     ctx.bus.emit('ending', { looked });
     if (looked) audio.play('void_bolt', { gain: 1 }); else { stage.eye.close(); audio.play('light_in', { gain: 0.8 }); hero.light = ctx.relics.maxLight; }
-    yield* this.shut(looked ? 0.18 : 1.4); if (looked) this.blink(1, 0, false);          // there is nothing but black in front of it: it comes out of it with the next life
+    yield* this.shut(looked ? 0.18 : 1.4);
     audio.stop('void_pulse', { fade: 0.8 });
     yield 0.4;
     const wait = this.prepare(); if (wait) yield wait;
     if (looked) { this.fell = true; this.open(); return; }
-    // back to the beginning, and this time the eye is already open
-    const p = ui.title({ deaths: ctx.meta.deaths, depth: ctx.meta.depth, open: true });
+    const p = ui.title({ open: true });                                       // back to the beginning, and she is there
     this.co.run(this.again(p));
   }
 

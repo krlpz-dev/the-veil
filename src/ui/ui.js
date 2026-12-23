@@ -18,7 +18,7 @@ import { found } from './found.js';
 import { Gate } from './gate.js';
 import { Stone } from './stone.js';
 import { hint } from './hint.js';
-import { tale, pictures } from './tale.js';
+import { tale } from './tale.js';
 import { cards } from './cards.js';
 import { Powers } from './powers.js';
 import { character } from './character.js';
@@ -27,9 +27,10 @@ import { POOR } from '../data/weapons.js';
 
 // The interface: sentences, plates, choices. During play there is nothing on the screen.
 //
-//   await ui.title({deaths, depth, open, ready})      ready: a promise; the eye waits open, looking, until it is kept.
-//   await ui.tale()                                   what happened, before every life. A touch and it is over.  ui.untold(): its pictures, asked for in advance
-//   ui.progress = 0..1                                what has been loaded: the pupil of the waiting eye opens with it
+//   await ui.title({open, ready})                     the Lady. ready: a promise; she waits, her eyes shut, until it is kept.  ui.party?.mount(el): who else is there
+//   await ui.tale()                                   what happened, before every life: words, one paragraph after the other, and a way to skip them
+//   ui.vapour                                         what both of them are printed with: vapour.js
+//   ui.progress = 0..1                                what has been loaded: the ring behind her head fills with it
 //   ui.whisper(text, {dur, where})                    where: 'low' (default), 'mid', 'high'
 //   ui.hint('move'|'strike'|'dodge'|'heavy'|null)
 //   await ui.loot({items:[{kind, id}]})               -> { id, how: 'equip' | 'stow' } | null
@@ -70,7 +71,6 @@ export class UI {
   // ---- screens
   title(o) { return this.guard(title(this, o), undefined).then(() => this.warm()); }
   tale() { return this.guard(tale(this), undefined); }
-  untold() { return pictures(this.base).catch(() => {}); }
   loot(o) { return this.guard(loot(this, o), null); }
   spread(o) { return this.guard(spread(this, o), undefined); }
   found(what, at) { this.guard(found(this, what, at), undefined); }
@@ -85,6 +85,9 @@ export class UI {
   // Whoever holds the game looks at himself, if there is somebody to look at.
   hold() { return this.held ? undefined : this.who?.here ? this.tomb() : hold(this); }
   tomb(o) { return this.guard(tomb(this, o), null); }
+
+  // The night is there: what is left on the glass goes by itself.
+  reveal(dur = 1.1) { const el = this.screen; if (el) this.clock.run(dur, (k) => { el.style.opacity = 1 - ease.smooth(k); }).then(() => { if (this.screen === el) this.close(el); }); }
 
   // A broken screen must never stop the game: it closes, and gives the quiet answer.
   guard(p, quiet) { return Promise.resolve(p).catch((e) => { console.error('[ui]', e); this.close(); return quiet; }); }

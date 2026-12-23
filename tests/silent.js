@@ -22,7 +22,7 @@ export class SilentStage {
       soul: (p, to, k, done) => { num('soul', p.x, p.y, p.z, k); this.souls.push({ t: 0, k, i: 0, to, done }); }, void: (t, { dur = 1, onDone } = {}) => { note('void'); this.voids.push({ t: 0, dur, onDone }); },
     };
     this.decals = { splat: (x, z, s) => num('splat', x, z, s), pool: (x, z, r, d) => num('pool', x, z, r, d), drag: (a, b, c, d) => num('drag', a, b, c, d), foot: (x, z) => num('foot', x, z), walk: (who, x, z, y) => num('walk', x, z, y), wet: () => 0, clear: () => note('clear') };
-    this.post = { eyelid: 0, desat: 0, dying: 0, flash: () => note('flash'), hit: (a) => num('hurt', a) };
+    this.post = { night: 0, desat: 0, dying: 0, flash: () => note('flash'), hit: (a) => num('hurt', a) };
     this.eye = { visible: false, open: (x, z, s) => { num('eye', x, z, s); this.eye.visible = true; }, look: (x, z) => num('look', x, z), close: () => { this.eye.visible = false; } };
     this.gaze = { fear: 0, set: (v) => num('life', v), wound: nop, stretch: nop, feed: nop, setWhite: (k) => { this.gaze.white = k; }, follow: (o) => { this.gaze.owner = o; }, die: () => note('dies'), revive: () => note('revives') };
   }
@@ -60,7 +60,7 @@ export class SilentUI {
   progress() {} whisper(t) { if (t) this.log.push(t); } hint(k) { if (k) this.log.push('hint:' + k); }
   async title(o) { this.log.push('title' + (o?.open ? ':open' : '')); }
   // `telling`: how long it lasts.
-  async tale() { this.log.push('tale'); await this.telling; } untold() {}
+  async tale() { this.log.push('tale'); await this.telling; }
   async loot({ items, fire }) { if (!items?.length) throw new Error('empty hands'); this.log.push((fire ? 'fire:' : 'loot:') + items.map((i) => i.id)); const id = this.choose ? this.choose(items) : items[0].id; return id && { id, how: this.how || 'equip' }; }
   // Takes everything that is in it, one thing after the other. `leaves`: how many it does not want.
   async spread({ items, from, to, take }) { this.log.push('spread:' + items.map((i) => i.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('spread: nowhere'); for (const t of items.slice(0, items.length - (this.leaves || 0))) if (take(t) === false) return; }

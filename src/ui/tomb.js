@@ -97,7 +97,7 @@ export async function tomb(ui, { choices = null } = {}) {
     if (what.thing) { const w = wordsOf(texts, what.thing); tell(w.name, w.line, w.effect); }
     else if (what.scar) { const s = texts.SCARS[what.scar]; tell(s.name, growth.has(what.scar) ? s.line : asked.includes(what.scar) && !growth.scars.size ? T.trace : s.line, s.effect, true); }
     else if (what.path) { const p = texts.PATHS[what.path]; tell(p.name, who.memory(what.path) || p.line, p.effect); }
-    else if (what.dead) tell(T.dead, T.count(who.dead)); else { const bare = texts.GEAR[UNDER[what.place]]; tell(bare?.name || texts.BODY[what.place.replace(/\d$/, '')].name, bare?.line || texts.BODY.none); }
+    else if (what.dead) tell(T.dead, String(who.dead)); else { const bare = texts.GEAR[UNDER[what.place]]; tell(bare?.name || texts.BODY[what.place.replace(/\d$/, '')].name, bare?.line || texts.BODY.none); }
   }
 
   // ---- what he can do with it

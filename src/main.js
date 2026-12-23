@@ -2,6 +2,7 @@ import * as texts from './data/texts.en.js';
 import { loadMeta, saveMeta, setSetting } from './game/meta.js';
 import { AudioBox } from './audio/audio.js';
 import { UI } from './ui/ui.js';
+import { image } from './ui/press.js';
 import { patient } from './game/net.js';
 import { Beat, remember, remembered } from './gfx/pace.js';
 import { GEAR } from './data/wear.js';
@@ -16,10 +17,10 @@ async function load(ui, audio) {
   const kit = await makeKit({ canvas, ui, audio, quality: num('width', 540), adaptive: !still && !q.has('width'), level: remembered(), pack: flag('pack') });
   const game = (window.GAME = new Game(kit)), size = () => kit.stage.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3));
   size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
-  await kit.loader.first((v) => { ui.progress = v; });                       // the pupil of the title widens with it
+  await kit.loader.first((v) => { ui.progress = v; });                       // the ring behind her head fills with it
   window.T = makeT(game, still);
   await game.run.prepareAsync({ seed: q.has('seed') ? num('seed', 1) : undefined, step: num('node', 1), kind: q.get('kind'), weapon: q.get('weapon') || (q.has('node') || q.has('kind') ? 'epee' : null), wear: q.has('wear') ? dressed(q.get('wear')) : null, biome: q.get('biome'), depart: q.get('depart') });
-  game.run.tells = flag('tale') || (!flag('skip') && !q.has('node')); if (game.run.tells) ui.untold();                       // the story is asked for while the door is still shut
+  game.run.tells = flag('tale') || (!flag('skip') && !q.has('node'));
   if (flag('debug')) (await import('./game/debug.js')).attach(game);
   await kit.stage.warm(); await game.warm();
   if (!still) loop(game);
@@ -39,7 +40,7 @@ function loop(game) {
   const tick = (now) => {
     id = requestAnimationFrame(tick);
     if (!beat.due(now) || now - last < 4) return;
-    const ms = now - last; last = now; stage.follow(ms);
+    const ms = now - last; last = now; if (game.ctx.ui.vapour?.canvas.isConnected) stage.pace.rest(600); else stage.follow(ms);     // the title has a painting of its own: how long that takes says nothing about this one
     if (stage.pace.level === kept || stage.pace.trial) held = 0; else if ((held += ms) > 8000) remember(kept = stage.pace.level);     // for the next visit
     const from = meter ? performance.now() : 0; frame(ms / 1000); if (meter) meter(ms, performance.now() - from);
   };
@@ -59,8 +60,8 @@ function perf(stage, beat) {
   };
 }
 
-// On a slow network the eye comes first: the ten megabytes of the game wait until it is there (three seconds at most).
-const eye = (ui) => Promise.race([ui.letters, new Promise((ok) => setTimeout(ok, 3000))]);
+// On a slow network the Lady comes first: the ten megabytes of the game wait until she is there (three seconds at most).
+const her = (ui) => Promise.race([Promise.all([ui.letters, image('assets/ui/title.webp')]), new Promise((ok) => setTimeout(ok, 3000))]);
 
 // The code itself was lost on the way: begin again when the network is back, three times at most.
 function lost(e) {
@@ -83,10 +84,9 @@ async function boot() {
   window.fetch = patient();
   const meta = loadMeta(), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound });
   const ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
-  const door = !flag('skip') && !q.has('node'), ready = (door ? eye(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
-  if (!door) ui.gate.load().catch(() => {});
-  if (door) { await met; await ui.title({ deaths: meta.deaths, depth: meta.depth, ready: failed }); }
-  if (await failed) { document.getElementById('sorry').style.display = 'flex'; return; }
+  const door = !flag('skip') && !q.has('node'), ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
+  if (door) { await met; await ui.title({ ready: failed }); }
+  if (await failed) { ui.close(); document.getElementById('sorry').style.display = 'flex'; return; }
   (await ready).run.open();
 }
 boot();

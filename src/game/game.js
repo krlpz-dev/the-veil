@@ -121,7 +121,7 @@ export class Game {
     director.frame?.(real, sim);
     this.juice.frame(real, sim);
     this.look(real); this.trace.frame(real);
-    // Behind a closed eyelid nothing is painted; behind a page one picture in three is enough. The phone stays cool.
+    // Between two lives nothing is painted; behind a page one picture in three is enough. The phone stays cool.
     this.owedSim = Math.min(0.1, this.owedSim + (this.paused ? real : sim)); this.owedReal = Math.min(0.1, this.owedReal + real);
     const st = this.run.state; if (ui.busy && !this.warming && (st === 'ready' || ((this.paused || st === 'dead') && ++this.idle % 3))) return;
     stage.render(this.owedSim, this.time, this.owedReal); this.owedSim = this.owedReal = 0;
@@ -145,7 +145,7 @@ export class Game {
     for (const e of enemies) if (e.alive && !e.lying && Math.abs(e.vx) + Math.abs(e.vz) > 0.4) phys.kick(e.x, e.z, e.radius, e.vx, e.vz);
   }
 
-  // Draws once behind the closed eyelid, so that the first real picture is not the one that compiles everything.
+  // Draws once in the dark, so that the first real picture is not the one that compiles everything.
   warm() { const p = this.paused; this.paused = 1; this.warming = true; for (let i = 0; i < 2; i++) this.frame(1 / 60); this.paused = p; this.warming = false; }
 
   // The thumbs, once per picture.
@@ -153,7 +153,7 @@ export class Game {
     const { input, hero, ui } = this.ctx, s = hero.steer, ok = this.run.playing && !this.paused && !ui.pause, events = input.poll(), m = input.move;
     const l = Math.hypot(m.x, m.y), k = l > 1 ? 1 / l : 1;
     if (ok) { s.x = m.x * k; s.z = -m.y * k; s.mag = Math.min(1, l); } else { s.x = s.z = s.mag = 0; }
-    for (const e of events) { this.run.onInput(e); if (ok || e.type === 'lower') hero.command(e); }        // a finger that leaves is always heard: nothing may stay up behind a closed eyelid
+    for (const e of events) { this.run.onInput(e); if (ok || e.type === 'lower') hero.command(e); }        // a finger that leaves is always heard: nothing may stay up in the dark
     if (!ok) hero.waiting = 0;
   }
 

@@ -1,11 +1,11 @@
 import { ear, hand } from './icons.js';
 
 // Sound and vibration: an ear, a hand. Lit, or scratched out.
-export function switches(ui, el) {
+export function switches(ui, el, top = false) {
   const list = [['sound', ear, 'left', ui.texts.UI.sound]];
   if (typeof navigator !== 'undefined' && navigator.vibrate && matchMedia('(pointer:coarse)').matches) list.push(['vibration', hand, 'right', 'Vibration']);
   return list.map(([key, make, side, label]) => {
-    const b = document.createElement('button'), i = make(); b.type = 'button'; b.className = 'icon'; b.style.left = `calc(${side === 'left' ? 10 : 78}px + var(--l))`; b.style.bottom = 'calc(8px + var(--b))'; b.append(i.canvas);
+    const b = document.createElement('button'), i = make(); b.type = 'button'; b.className = 'icon'; b.style[side] = `calc(10px + var(--${side[0]}))`; b.style[top ? 'top' : 'bottom'] = `calc(8px + var(--${top ? 't' : 'b'}))`; b.append(i.canvas);
     let ink = 1; const show = () => { b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', !!ui.settings[key]); i.set(0.8 * ink, !ui.settings[key]); };
     b.ink = (v) => { if (v !== ink) { ink = v; show(); } }; show();
     b.addEventListener('pointerdown', (e) => e.stopPropagation());

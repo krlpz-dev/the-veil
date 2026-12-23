@@ -1,5 +1,5 @@
 // A phone loses its network now and then: a tunnel, a lift, the wifi of the house left behind. Whoever asks for a file of the game gets
-// the whole of it, a little later if it must be: a missing file is an answer, silence is not. The eyelid simply stays closed longer.
+// the whole of it, a little later if it must be: a missing file is an answer, silence is not. The night simply lasts longer.
 const DEAD = 9000, REST = [400, 800, 1600, 3000, 5000];      // ms without one byte for anybody: the line is dead, ask again. Then how long between two tries
 let heard = 0;                                               // when the last byte of any file arrived: a file that only waits for its turn is not lost
 const now = () => performance.now();

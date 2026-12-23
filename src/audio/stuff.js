@@ -7,6 +7,7 @@
 //   caw     a crow, once or twice                              wings   it leaves
 //   crack   a haft opens along the grain and still holds        snap    it does not hold any more
 //   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
+//   halo    light that swells, takes everything and goes
 const BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
   TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]], BELL = [[0.5, 0.75, 1.5], [1, 1, 0.95], [1.19, 0.62, 0.72], [1.51, 0.3, 0.55], [2, 0.72, 0.5], [2.53, 0.3, 0.3], [2.66, 0.34, 0.27], [3.02, 0.4, 0.22], [4.16, 0.28, 0.13], [5.43, 0.2, 0.08], [6.8, 0.14, 0.05]], STICK = [[330, 0.8, 0.013], [710, 1, 0.009], [1480, 0.75, 0.006], [2900, 0.5, 0.0035]];
 
@@ -33,6 +34,15 @@ function croak(d, at, n, sr, pitch, open, mouth, rough, rnd) {
 const hump = (p) => (k) => Math.sin(Math.PI * k) ** p, tick = (n, rnd) => Float32Array.from({ length: n }, (_, i) => (rnd() * 2 - 1) * (1 - i / n));
 
 const MAKE = {
+  // A few voices on one open chord, the high ones later than the low ones, each of them a little beside itself, and air through all of them.
+  halo(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round(dur * sr)), TOP = 0.64, swell = (k, late) => (k < TOP ? (k / TOP) ** late : (1 - (k - TOP) / (1 - TOP)) ** 1.7);
+    for (const [m, a] of [[1, 0.9], [1.5, 0.62], [2, 0.72], [3, 0.42], [4, 0.36], [4.5, 0.2], [6, 0.17], [8, 0.09], [9, 0.06]]) for (const side of [-1, 1]) {
+      const w = (2 * Math.PI * 146.8 * m * (1 + side * (0.0011 + rnd() * 0.0022))) / sr, c = 2 * Math.cos(w), late = 1.1 + m * 0.28, slow = (2 * Math.PI * (0.5 + rnd() * 1.3)) / sr, at = rnd() * 6.28; let y1 = Math.sin(at - w), y2 = Math.sin(at - 2 * w), g = 0;
+      for (let i = 0; i < n; i++) { const y = c * y1 - y2; y2 = y1; y1 = y; if (!(i & 31)) g = a * 0.5 * swell(i / n, late) * (1 + 0.22 * Math.sin(slow * i + at)); d[i] += y * g; }
+    }
+    rub(d, 0, n, sr, 2600, 8200, 210, (k) => 0.42 * swell(k, 2.4), rnd);
+  },
   // It comes from behind, very low; it is there; then it is further and further. What it sings changes with what it meets.
   gale(d, dur, sr, rnd) {
     const n = Math.min(d.length, Math.round(dur * sr)), HIT = 0.11; let l1 = 0, b1 = 0, l2 = 0, b2 = 0, a = 0, r = 0, w = 0, w1 = rnd(), g = 0;

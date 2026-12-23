@@ -24,7 +24,7 @@ Up to three can play the same life together: the icon at the bottom right of the
 | Use an active card | touch it, on the right edge. It needs time before it is ready again | click |
 | What you carry | touch the top of the screen, when nobody is near. Touch a thing to equip it, stow it or drop it, or carry it with your finger | Escape |
 
-Every life opens on what happened before it. A touch anywhere passes over it.
+Every life opens on a few words about what happened before it. A touch brings the next ones, and Skip goes straight to the game.
 
 Once somebody is close you keep your eyes on them: walk away from them and you walk backwards.
 
@@ -55,4 +55,4 @@ Built with [three.js](https://threejs.org). Everything else (steel, bodies, ligh
 
 The body under the clothes comes from [MakeHuman](http://www.makehumancommunity.org) (CC0); what covers it was cut and sewn on it by `tools/wear_*.py`.
 
-Fonts: Jacquard and IM Fell English, under the SIL Open Font License (see `public/assets/fonts`).
+Fonts: Jacquard, IM Fell English and the figures of EB Garamond, under the SIL Open Font License (see `public/assets/fonts`).

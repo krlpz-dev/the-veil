@@ -7,7 +7,7 @@ const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
 uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark), seconds, where in the noise
-uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // eyelid, hurt, flash, desat | vignette, dying, grain, how much colour has gone
+uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uRip; uniform vec3 uTorn;                                                          // from, to (uv) | how far it opens (heights of the picture), how far it has run, where in the noise
 varying vec2 vUv;
@@ -18,8 +18,14 @@ vec3 pick(vec2 uv) {                                                           /
   f = (f - clamp(f, -e, e)) * s + .5;
   return texture2D(uSrc, (floor(t) + f) / uSrcSize).rgb;
 }
+// The light goes out around him, last of all where he is, and comes back there first. k: how much of it has gone.
+float dark(float k, float r) {
+  float e = mix(2.6, -.25, k) + (texture2D(uNoise, (vec2(vUv.x * uGazeS.w, vUv.y) + uPass.w) * vec2(.42, .75) + uPass.z * vec2(.020, .011)).r - .5) * .5;
+  return max(smoothstep(e, e + .85, r * .8 + (1. - vUv.y) * .3), smoothstep(.74, 1., k));
+}
 // He walks out of one country and into the next. It comes from ahead, over him, and goes back ahead of him: always from the top of the picture.
 vec3 through(vec3 c, float r) {
+  if (uPass.y > 1.5) return mix(c, uAir, dark(uPass.x, r));
   vec2 p = vec2(vUv.x * uGazeS.w, vUv.y) + uPass.w; float k = uPass.x, up = 1. - vUv.y, side = abs(vUv.x - .5);
   if (uPass.y < .5) {                                                          // boughs between him and us: first their shade, then themselves
     vec4 a = texture2D(uNoise, p * .55 + vec2(uPass.z * .012, 0.)), b = texture2D(uNoise, p * 2.3 - vec2(uPass.z * .02, 0.));
@@ -28,11 +34,7 @@ vec3 through(vec3 c, float r) {
     return mix(c, uAir * (.55 + .9 * step(.52, b.g) * step(.34, a.r)), smoothstep(0., .035, w));
   }
   vec4 a = texture2D(uNoise, p * vec2(.42, .75) + vec2(uPass.z * .020, uPass.z * .011)), b = texture2D(uNoise, p * vec2(1.1, 1.9) + vec2(uPass.z * .035, -uPass.z * .016));
-  if (uPass.y < 1.5) {                                                         // a bank of mist
-    float n = a.r * .68 + b.g * .32, w = k * 1.62 - .22 - up * .45 - (n - .5) * .75 + step(.985, k);
-    return mix(c, uAir * (.62 + .76 * n), smoothstep(0., .62, w));
-  }
-  float e = mix(2.6, -.25, k) + (a.r - .5) * .5; return mix(c, uAir, smoothstep(e, e + .85, r * .8 + up * .3));     // the light goes out around him, last of all where he is
+  float n = a.r * .68 + b.g * .32, w = k * 1.62 - .22 - up * .45 - (n - .5) * .75 + step(.985, k); return mix(c, uAir * (.62 + .76 * n), smoothstep(0., .62, w));                         // a bank of mist
 }
 // What comes from behind him lights nothing and has no edge: it moves what it has not reached yet. p: heights of the picture, from the bottom left. More than 0: inside.
 float tide(vec2 p) {
@@ -72,14 +74,14 @@ void main() {
   if (uA.z > 0.) { float k = 1. - smoothstep(.45, 1., length((vUv - uHit.xy) * vec2(uGazeS.w, 1.)) / uHit.z); if (k > 0.) c = mix(c, uA.z > 1.5 ? vec3(smoothstep(.50, .58, l)) : vec3(.72, .74, .76) * smoothstep(.13, .30, l), .85 * k); }
   if (uPass.x > 0.) c = through(c, r);
   c += (h(floor(vUv * uSrcSize)) - .5) * uB.z * (.35 + l);
-  if (uA.x > 0.) { float k = 1.1 - 1.16 * uA.x; c *= 1. - smoothstep(k - .08, k, abs(q.y - .1)); }   // the picture shuts. In the game this is hidden: a stone does it (src/ui/gate.js)
+  if (uA.x > 0.) c = mix(c, vec3(12., 12., 13.) / 255., dark(uA.x, r));                              // the night between two lives, as black as the paper of the interface
   gl_FragColor = vec4(c, 1.);
 }`;
 
 const AIRS = ['leaves', 'mist', 'dark'], GAPE = 0.021;               // heights of the picture: half of what is missing where it is widest
 export class Post {
   constructor(stage) {
-    this.stage = stage; this.eyelid = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.lidTo = null; this.wait = null; this.drain = 0; this.tide = 0; this.swell = 0; this.torn = null;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
+    this.stage = stage; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.tide = 0; this.swell = 0; this.torn = null;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
     this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uTide: { value: new Vector3() }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
     this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, depthTest: false, depthWrite: false, blending: NoBlending });
     this.scene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const m = new Mesh(new PlaneGeometry(2, 2), this.material); m.frustumCulled = false; this.scene.add(m);
@@ -91,18 +93,15 @@ export class Post {
   hit(amount = 0.5) { this.beat = 0.0001; this.beatK = clamp(0.45 + amount * 0.8); }
   // The air of a country (data/biomes.js), k of it. From one to another it changes while nothing else can be seen.
   air(a, k, turn = 0) { const U = this.uniforms, p = U.uPass.value; p.x = clamp(k); if (!a) return; p.y = AIRS.indexOf(a.kind); p.w = turn; U.uAir.value.fromArray(a.color); }
-  // Moves the eyelid by itself: await post.lid(1, 0.3)
-  lid(to, dur = 0.3) { return new Promise((ok) => { this.lidTo = { from: this.eyelid, to, dur: Math.max(0.01, dur), t: 0, ok }; }); }
   render(renderer, src, dt = 0.016, time = 0, real = Math.max(dt, 1 / 60)) {
     const U = this.uniforms, s = this.stage, w = s?.gaze;
-    if (this.lidTo) { const L = this.lidTo; L.t += real; const k = clamp(L.t / L.dur); this.eyelid = L.from + (L.to - L.from) * (L.to > L.from ? k * k * (3 - 2 * k) : 1 - Math.pow(1 - k, 2.2)); if (k >= 1) { this.lidTo = null; L.ok(); } }
     let hurt = this.hurt; this.quiet -= real;
     if (this.beat > 0) { this.beat += real; const b = this.beat, k = Math.exp(-b * 7) + 0.75 * Math.exp(-Math.max(0, b - 0.32) * 6) * (b > 0.32 ? 1 : 0); hurt = Math.max(hurt, k * this.beatK); if (b > 1.4) this.beat = 0; }
     U.uSrc.value = src.isTexture ? src : src.texture; const img = U.uSrc.value.image; if (img?.width) U.uSrcSize.value.set(img.width, img.height);
     const sh = s?.cam?.shift; if (sh) U.uShift.value.set(sh[0], sh[1]);
     const t = renderer.getRenderTarget(); if (t) U.uOutSize.value.set(t.width, t.height); else renderer.getDrawingBufferSize(U.uOutSize.value);
     if (w && s.camera) { this.v.copy(w.pos).project(s.camera); const a = s.camera.aspect || 0.46, hgt = 2 * Math.tan((s.camera.fov * Math.PI) / 360) * s.camera.position.distanceTo(w.pos); U.uGazeS.value.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, Math.max(0.03, w.light.radius / hgt), a); }
-    U.uA.value.set(clamp(this.eyelid), clamp(hurt), this.flashN > 0 ? this.flashN : 0, clamp(this.desat)); U.uB.value.set(this.vignette, clamp(this.dying), this.grain, clamp(this.drain)); U.uTide.value.set(clamp(this.tide), time, this.swell); U.uSeed.value = (Math.floor(time * 24) * 0.137) % 1; U.uPass.value.z = time;
+    U.uA.value.set(clamp(this.night), clamp(hurt), this.flashN > 0 ? this.flashN : 0, clamp(this.desat)); U.uB.value.set(this.vignette, clamp(this.dying), this.grain, clamp(this.drain)); U.uTide.value.set(clamp(this.tide), time, this.swell); U.uSeed.value = (Math.floor(time * 24) * 0.137) % 1; U.uPass.value.z = time;
     const T = this.torn, O = U.uTorn.value; O.x = 0;
     if (T && T.open > 0 && s?.camera) {
       const v = this.v, R = U.uRip.value; v.set(T.x, T.y, T.z).project(s.camera); R.x = v.x * 0.5 + 0.5; R.y = v.y * 0.5 + 0.5; v.set(T.x + T.ux * T.len, T.y, T.z + T.uz * T.len).project(s.camera); R.z = v.x * 0.5 + 0.5; R.w = v.y * 0.5 + 0.5;
