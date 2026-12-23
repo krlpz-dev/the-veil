@@ -63,7 +63,7 @@ class Someone {
   dies({ x, y, z, dir }) {
     const { ctx, run } = this.me, { stage, feel, audio } = ctx, b = this.body; this.me.frees(); this.here = false; this.dead = true; b.look(null); if (this.lets) b.equip(null);
     feel.stop(0.07); stage.cam.kick?.(dir.x, dir.z, 0.12); stage.fx.blood({ x, y, z }, { x: dir.x * 4, y: 0.8, z: dir.z * 4 }, 0.7, 'red'); stage.decals.splat?.(b.x, b.z, 0.5); audio.play('hit_flesh', { gain: 0.95, rate: 0.9 }); audio.play('blood_splat', { gain: 0.5, delay: 0.2 }); ctx.ui.buzz?.(16);
-    b.die(dir, 1.1, { x, y, z }); if (this.lets) { const m = run.marks.add('rest', { x: b.x + 0.3 * Math.sin(b.yaw), z: b.z + 0.3 * Math.cos(b.yaw) }); m.items = [thing(this.lets)]; m.after = 1; }
+    b.die(dir, 1.1, { x, y, z }); if (this.lets) { const m = run.marks.add('rest', { x: b.x + 0.3 * Math.sin(b.yaw), z: b.z + 0.3 * Math.cos(b.yaw) }); m.items = [thing(this.lets)]; m.after = 1; m.uid = 'his ' + this.lets; run.marks.hears(m); }
   }
   update(dt) { const b = this.body; if (!b || this.gone) return; if (!this.dead) { if (this.dim) this.fades(dt); else this.lives(dt); } if (this.gone) return; b.update(dt); this.after?.(dt); }
   struck(c) { if (this.dead || !this.body || this.dim) return false; this.dies(c); return true; }

@@ -35,7 +35,7 @@ export class Run {
     this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who)), on('cast', (e) => { if (e.bone && e.what === 'sent' && e.hero === this.ctx.hero) this.regard.add(BROKEN); })];
   }
-  // Whether there is something, and what kind of thing it is. When they are several it falls the same way for all of them, whoever comes first, and each of them has his own of it. of: whose pockets, which place.
+  // Whether there is something somewhere. When they are several it falls the same way for all of them: what one of them takes, the others find empty (marks.js). of: which question this is.
   dice(...of) { return this.shared ? makeRng(hash(this.seed, this.node?.seed ?? 0, ...of)) : this.rng; }
   // What the world remembers: his own past, or that of whoever opened the door.
   get world() { return this.shared || this.ctx.meta; }

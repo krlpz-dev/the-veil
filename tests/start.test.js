@@ -5,7 +5,7 @@ import { makeGame, play } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { GEAR, ON } from '../src/data/wear.js';
 import { pocket } from '../src/game/pockets.js';
-import { outfit, better } from '../src/game/start.js';
+import { outfit, outfits, better } from '../src/game/start.js';
 import { makeRng } from '../src/core/rng.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp'];
@@ -102,4 +102,8 @@ test('off the paths, something for his wounds: where he can go, near something s
     g.dispose();
   }
   assert.ok(n > places * 0.35 && n < places * 0.85, `${n} in ${places}`); assert.ok(ids.herbs && ids.bandage, Object.keys(ids).join());
+});
+
+test('several of them at the same chest: another weapon and other things for each', () => {
+  for (let i = 1; i < 200; i++) { const L = outfits(makeRng(i), 3); assert.equal(new Set(L.map((o) => o[0].id)).size, 3); for (const o of L) assert.equal(o.length, outfit(makeRng(i)).length); for (let k = 0; k < L[0].length; k++) assert.notEqual(L[0][k].id, L[1][k].id, `${i}: ${L[0][k].id}`); }
 });

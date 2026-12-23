@@ -1,7 +1,7 @@
 import { yawOf, clamp } from '../core/mathx.js';
 import { offer, take } from './loot.js';
 import { pocket } from './pockets.js';
-import { better, luck, outfit, purse, remedy, used } from './start.js';
+import { better, luck, outfit, outfits, purse, remedy, used } from './start.js';
 import { growing } from './nooks.js';
 import { WEAPONS } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
@@ -12,6 +12,7 @@ import { SPELLS } from '../data/spells.js';
 import { lying } from '../gfx/small.js';
 import { hash, makeRng } from '../core/rng.js';
 import { tween } from './co.js';
+import { SEATS } from '../net/seats.js';
 import { comes, kneels, leans, opens, rises, walk } from './reach.js';
 
 // What can be found in a place: a chest, a fire, a page, a hand that is still closed, somebody who should not be there.
@@ -22,6 +23,7 @@ const SEES = { stash: 4.2 }, FAR = 12;                                         /
 const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
 const FINGER = 92, OVER = 1.5, WALKS = 3.4;                                    // css px round what is touched; metres: he stands over a dead man; he goes there by himself
 const V = new Float32Array(3);
+const ONCE = new Set(['loot', 'page', 'fire', 'stash']);
 const PLAIN = new Set(['corpse_lying', 'corpse_lying_2', 'corpse_seated', 'corpse_seated_2']);
 const KNEELS = 0.62, STOOPS = 0.3;                                             // seconds with both hands in somebody's pockets; and to pick up what he was holding
 const MOST = 7, STILL = 2.4;                                                   // things in the air at once; seconds one leaves him alone once he is down
@@ -30,10 +32,10 @@ const LEAVES = 0.4, GONE = 1.05;                                               /
 const plain = (t) => Object.fromEntries(Object.entries(t).filter(([k, v]) => k !== 'lie' && (v === null || typeof v !== 'object' && typeof v !== 'function')));
 const TOUCHED = { chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6 };           // what a finger can ask for, and how high its middle is
 export class Marks {
-  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.lady = null; }
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.lady = null; this.hands = new Set(); this.held = new Map(); this.out = new Map(); }
 
   enter(build, node) {
-    this.wipes(); this.list.length = 0; this.lady?.sprite?.remove(); this.lady?.light?.remove(); this.lady = this.seat = null;
+    this.wipes(); this.list.length = 0; for (const l of [this.hands, this.held, this.out]) l.clear(); this.lady?.sprite?.remove(); this.lady?.light?.remove(); this.lady = this.seat = null;
     const m = build.marks || {}, run = this.run, r = run.dice(1);
     this.laid = (build.props || []).filter((p) => PLAIN.has(p.id)); this.shine = 0;
     if (m.chest) this.closed(m.chest, m.stash); if (m.grave && node.precedent) this.hoard(m.grave);
@@ -48,11 +50,13 @@ export class Marks {
     for (const p of growing(this.ctx, r, this.list)) Object.assign(this.add('stash', p), { found: p.found });
     if (m.lady && !run.ladySeen) this.lady = { x: m.lady.x, z: m.lady.z, t: 0, sprite: null };
   }
-  add(kind, p, afterFight = false) { const m = { kind, x: p.x, z: p.z, waits: afterFight, near: 0, away: true, done: false, glint: 0.8 }; this.list.push(m); return m; }
+  // key: its name for all of them (see: once for all of them). What is made afterwards has another one, or none.
+  add(kind, p, afterFight = false) { const m = { kind, key: ONCE.has(kind) ? `${kind} ${Math.round(p.x * 10)} ${Math.round(p.z * 10)}` : null, x: p.x, z: p.z, waits: afterFight, near: 0, away: true, done: false, glint: 0.8 }; this.list.push(m); return m; }
   // Where he was hidden: his things, or somebody's, in the first thing that could be shut. And what only those find who look for it.
   closed(at, hidden = []) {
     const { run, ctx } = this, { stage, hero, kit, meta } = ctx, rng = run.rng, d = run.dice(2), c = this.add('chest', at); c.id = at.id; c.flip = [at.flip, !at.flip].sort((a, b) => walk(hero, { ...at, flip: a }, ctx.world) - walk(hero, { ...at, flip: b }, ctx.world))[0]; c.sprite = stage.sprite?.(at.id, at.x, at.z, { flip: c.flip }) || null;
-    c.items = outfit(rng, meta.deaths === 0 && run.firstLife); const more = d.shuffle([...hidden]), stash = (o, p) => { if (!p) return; const m = this.add('stash', p); Object.assign(m, o); };
+    c.items = run.shared ? outfits(run.dice(5), SEATS)[ctx.net?.seat || 0] : outfit(rng, meta.deaths === 0 && run.firstLife);          // the only chest that is there for each of them
+    const more = d.shuffle([...hidden]), stash = (o, p) => { if (!p) return; const m = this.add('stash', p); Object.assign(m, o); };
     stash({ coins: purse(rng) }, more[0]); const good = d.chance(run.shared ? 0.45 : luck(c.items)) ? better(rng, c.items) : null; if (good) stash({ found: good }, more[1]); stash({ found: remedy(rng) }, more[2]); if (d.chance(0.3)) stash({ coins: purse(rng, 4) }, more[3]);
     const cloth = [...c.items, good].filter((t) => t?.kind === 'wear'); kit.clothes?.({ ...hero.look, ...Object.fromEntries(cloth.map((t) => [this.on(t), t.id])) })?.catch?.(() => {});      // they are on their way before the lid is lifted
   }
@@ -61,14 +65,14 @@ export class Marks {
   hoard({ x, z, yaw }) { const s = Math.sin(yaw), c = Math.cos(yaw), at = { x: x - s * 0.5 + c * 0.2, z: z - c * 0.5 - s * 0.2 }; this.seat = { ...at, flip: c < 0, sprite: this.ctx.stage.sprite?.('bag', at.x, at.z, { flip: c < 0 }) || null }; }
   // He is down. What he had on him comes off him piece by piece, what he had put aside is where he sat. on, bag: ids. Nobody gives twice what one has already.
   spoils(e, { on = [], bag = [], coins = 0, left = {}, black = [] }) {
-    const m = this.add('body', e), all = (l) => l.map((id) => again(id, { left, black })).filter(Boolean), arms = (l) => [...l.filter((t) => t.kind === 'weapon'), ...l.filter((t) => t.kind !== 'weapon')]; m.items = arms(all(on)); m.him = e; m.body = e.body; m.after = STILL; this.searched.add(e);
+    const m = this.add('body', e), all = (l) => l.map((id) => again(id, { left, black })).filter(Boolean), arms = (l) => [...l.filter((t) => t.kind === 'weapon'), ...l.filter((t) => t.kind !== 'weapon')]; m.items = arms(all(on)); m.him = e; m.body = e.body; m.after = STILL; m.uid = 'him'; this.searched.add(e); this.hears(m);
     for (const t of m.items) this.run.offered.add(t.id); if (!this.seat || !(bag.length || coins)) return;
-    const c = this.add('chest', this.seat); c.id = 'bag'; c.flip = this.seat.flip; c.items = arms(all(bag)); c.coins = coins; c.sprite = this.seat.sprite; c.after = STILL; for (const t of c.items) if (t.kind !== 'item') this.run.offered.add(t.id);
+    const c = this.add('chest', this.seat); c.id = 'bag'; c.flip = this.seat.flip; c.items = arms(all(bag)); c.coins = coins; c.sprite = this.seat.sprite; c.after = STILL; c.uid = 'his bag'; this.hears(c); for (const t of c.items) if (t.kind !== 'item') this.run.offered.add(t.id);
   }
   cleared() { for (const m of this.list) m.waits = false; }
-  // Whoever a black spell has taken leaves nothing, except sometimes one bone, black all the way through: what took him is still in it. One for each of them.
+  // Whoever a black spell has taken leaves nothing, except sometimes one bone, black all the way through: what took him is still in it.
   leaves({ target: e, result }) {
-    if (!SPELLS[result?.spell] || !this.run.dice(3, e.nid || 0).chance(LEAVES)) return; const m = this.add('rest', e); m.items = [thing('bone_' + result.spell)]; m.body = e.body; m.after = GONE; m.falls = true;
+    if (!SPELLS[result?.spell] || !this.run.dice(3, e.nid || 0).chance(LEAVES)) return; const m = this.add('rest', e); m.items = [thing('bone_' + result.spell)]; m.body = e.body; m.after = GONE; m.falls = true; if (e.nid) { m.uid = 'bone ' + e.nid; this.hears(m); }
   }
   // It lies there, and it can be seen.
   shows(m) {
@@ -84,15 +88,36 @@ export class Marks {
   *meet(m) { yield* this.run.meets.deals(m); }
   // What he has put down stays where he stood. He has to walk away before he can want it again.
   left(items) {
-    if (!items.length) return; const { hero, net } = this.ctx, old = this.list.find((m) => m.kind === 'rest' && !m.done && (m.uid || !net?.busy) && Math.hypot(m.x - hero.x, m.z - hero.z) < 1);
+    if (!items.length) return; const { hero, net } = this.ctx, old = this.list.find((m) => m.kind === 'rest' && !m.done && (!net?.busy || (m.uid && !this.held.has(m.uid))) && Math.hypot(m.x - hero.x, m.z - hero.z) < 1);
     if (old) { old.items.push(...items); old.away = false; this.shows(old); this.share(old); return; }
     const m = this.add('rest', hero); m.items = items; m.away = false; m.asked = true; this.shows(m); this.share(m); this.ctx.audio.play('step_grass', { gain: 0.3, rate: 0.6 });
   }
 
-  // What one of them lays down, any of them can take, and then it is gone (src/net/net.js). It is the only thing there is once for all of them: whatever they find, each of them finds his own.
+  // ---- once for all of them -------------------------------------------------------------------------------------------
+  // Whatever there is, is there once: whoever takes it has it, and the others find the place empty. Only the chest beside which they wake has something for each of them.
+  // Every place has a name that is the same on all the phones. A hand that goes into it is said at once, and nobody else puts his there meanwhile; when two of them do it in the same instant, it is for the one who sits first.
+  //   reaches(k)   he puts his hand there. False: somebody has his in it, or it is empty        has(k)   it is still his to take
+  //   empties(k, m)   he has taken something. m: what is left in it, or nothing                 lets(k)  he has taken nothing
+  // hands: ours. held: name -> the seat of whoever has his in it. out: what has been taken, for what is not there yet on this phone.
+  reaches(k) { const { net } = this.ctx; if (!k || !net?.busy) return !k || !this.out.has(k); if (this.held.has(k) || this.out.has(k)) return false; this.hands.add(k); net.say('hand', { i: k }); return true; }
+  has(k) { return !k || !this.ctx.net?.busy || this.hands.has(k); }
+  empties(k, m = null) { const { net } = this.ctx, left = m && { l: m.items.map(plain), c: m.coins || 0 }; if (!k || !this.run.shared) return; this.hands.delete(k); if (!left?.l.length && !left?.c) this.out.set(k, null); if (net?.busy) net.say('took', { i: k, ...left }); }
+  lets(k) { if (this.hands.delete(k)) this.ctx.net?.say('free', { i: k }); }
+  // The others.
+  hand(k, seat) { if (this.hands.has(k)) { if (seat > this.ctx.net.seat) return; this.hands.delete(k); } this.held.set(k, seat); }
+  free(k, seat) { if (this.held.get(k) === seat) this.held.delete(k); }
+  gone(seat) { for (const [k, s] of [...this.held]) if (s === seat) this.held.delete(k); }
+  taken(k, l = [], c = 0) { this.held.delete(k); this.hands.delete(k); this.out.set(k, l.length || c ? { l, c } : null); const m = this.list.find((q) => (q.uid || q.key) === k); if (m) this.hears(m); else if (k === 'rift') this.run.rift.given = true; else if (k[0] === 'w') for (const e of this.ctx.enemies) for (const q of e.body?.loose || []) if (this.iron(e, q) === k && q.mesh) q.mesh.visible = false; }
+  // What has been said about it before it was there, or just now.
+  hears(m) {
+    const k = m.uid || m.key; if (!this.out.has(k)) return; const left = this.out.get(k), was = m.items || []; if (left) this.out.delete(k); if (m.kind === 'fire') return; if (m.page) { m.page.spent = true; return; }
+    m.items = left?.l || []; m.coins = left?.c || 0; m.done = !left; if (m.him) for (const t of was) if (!m.items.some((q) => q.id === t.id)) this.bares(m.him, t);
+  }
+  pockets(o) { if (o.nid) return 'e ' + o.nid; const i = this.laid.indexOf(o); return i < 0 ? null : 'p ' + i; }
+  iron(e, l) { return e.nid ? `w ${e.nid} ${l.weapon}` : null; }
   share(m) { const { net } = this.ctx; if (!net?.busy) return; m.uid ||= net.seat * 1000 + (this.uid = (this.uid || 0) + 1); net.say('left', { i: m.uid, x: m.x, z: m.z, l: m.items.map(plain) }); }
-  lay(uid, x, z, items) { let m = this.list.find((q) => q.uid === uid); if (!m) { m = this.add('rest', { x, z }); m.uid = uid; m.asked = true; } m.items = items; m.done = !items.length; this.shows(m); }
-  taken(uid, items) { const m = this.list.find((q) => q.uid === uid); if (m) { m.items = items; m.done = !items.length; } }
+  // What one of them has laid down.
+  lay(uid, x, z, items) { this.out.delete(uid); let m = this.list.find((q) => q.uid === uid); if (!m) { m = this.add('rest', { x, z }); m.uid = uid; m.asked = true; } m.items = items; m.done = !items.length; this.shows(m); }
 
   update(dt) {
     const { hero, director, stage } = this.ctx, busy = director.engaged > 0;
@@ -109,7 +134,7 @@ export class Marks {
       if (d > NEAR[m.kind] + 1.1) m.away = true; if (m.asked) continue;                                            // he has seen what is there: only a finger opens it again
       const calm = !busy && hero.alive && hero.phase === 'free' && m.away && d < NEAR[m.kind] && (hero.speed < 0.3 || hero.steer.mag < 0.5);
       m.near = calm ? m.near + dt * (hero.speed < 0.3 ? 2 : 1) : 0;
-      if (m.near > DWELL[m.kind]) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
+      if (m.near > DWELL[m.kind] && !this.held.has(m.uid || m.key)) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
     }
     if (!busy) this.gleam(dt);
     if (this.lady) this.watchLady(dt);
@@ -117,7 +142,9 @@ export class Marks {
 
   // ---- a finger -----------------------------------------------------------------------------------------------------
   // The dead one can go through, and where each of them lies.
-  *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !this.searched.has(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && !this.sunk(p)) yield p; }
+  *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && this.shut(p) && !this.sunk(p)) yield p; }
+  // Nobody has been through his pockets, and nobody is doing it.
+  shut(o) { const k = this.pockets(o); return !this.out.has(k) && !this.held.has(k); }
   // The black is over it (rift.js): it cannot be seen, and nobody puts his hand there to find out.
   sunk(p) { const { rift } = this.run; return !!rift && rift.depth(p) > 0.05; }
   lies(o) { return o.body || o; }
@@ -125,7 +152,7 @@ export class Marks {
   *arms() {
     const { enemies, hero, kit } = this.ctx, of = (e) => e.body?.loose || [];
     for (const e of [...enemies, hero]) if (!e.voided && e.type !== 'precedent') for (const l of of(e)) {
-      if (!WEAPONS[l.weapon] || l.piece.gone || l.mesh?.visible === false) continue; const { pos: p, quat: q } = l.piece, d = e.body.weapons?.defs?.[l.weapon]?.blade || [0.2, 0.8]; if (p[1] < -1 || this.sunk({ x: p[0], z: p[2] })) continue;
+      if (!WEAPONS[l.weapon] || l.piece.gone || l.mesh?.visible === false || this.out.has(this.iron(e, l)) || this.held.has(this.iron(e, l))) continue; const { pos: p, quat: q } = l.piece, d = e.body.weapons?.defs?.[l.weapon]?.blade || [0.2, 0.8]; if (p[1] < -1 || this.sunk({ x: p[0], z: p[2] })) continue;
       yield { l, e, at: [0, d[1] * 0.5, d[1]].map((y) => { qrot(V, 0, q, 0, 0, y, 0); return { x: p[0] + V[0], y: p[1] + V[1], z: p[2] + V[2] }; }) };
     }
   }
@@ -154,21 +181,22 @@ export class Marks {
 
   // Both hands in his pockets. The world does not wait.
   *search(o) {
-    const { hero, audio, stage } = this.ctx, run = this.run, p = this.lies(o), still = () => hero.alive && hero.phase === 'free'; let t = 0; this.searched.add(o); this.ctx.bus.emit('search', { hero, x: p.x, z: p.z });
+    const { hero, audio, stage } = this.ctx, run = this.run, p = this.lies(o), still = () => hero.alive && hero.phase === 'free', k = this.pockets(o); if (!this.reaches(k)) return; let t = 0; this.searched.add(o); this.ctx.bus.emit('search', { hero, x: p.x, z: p.z });
     run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); kneels(hero); audio.stuff?.('cloth', { dur: 0.55, gain: 0.32 }); stage.fx.dust({ x: p.x, y: 0.05, z: p.z }, 0.25, 2);
-    yield (dt) => (t += dt) > KNEELS || !still(); if (!still()) { this.searched.delete(o); hero.gaze = null; run.release(); return; }
-    const dice = run.dice(4, o.nid || -1 - this.laid.indexOf(o)), got = pocket(run, o.body ? o.type : 'laid', dice); if (!got?.page) yield* this.gives(got, p); if (!got) run.lines.say(BODY.none, 0.9);
+    yield (dt) => (t += dt) > KNEELS || !still(); if (!still()) { this.searched.delete(o); this.lets(k); hero.gaze = null; run.release(); return; }
+    const got = this.has(k) ? pocket(run, o.body ? o.type : 'laid') : null; if (this.has(k)) this.empties(k); if (!got?.page) yield* this.gives(got, p); if (!got) run.lines.say(BODY.none, 0.9);
     rises(hero); hero.gaze = null; yield 0.08; run.release();
-    if (got?.page) { const m = this.written(this.add('page', p), Math.floor(dice.next() * 1e9)); m.low = m.asked = true; m.away = false; yield* this.page(m); }      // it was against his skin
+    if (got?.page) { const m = this.written(Object.assign(this.add('page', p), { key: null }), Math.floor(run.rng.next() * 1e9)); m.low = m.asked = true; m.away = false; yield* this.page(m); }      // it was against his skin
   }
   // What one of them was holding. It has served, and nobody made it for this. Of two that are the same he keeps the better one.
   *picks({ l, e, at: ends }) {
-    const { hero, things, director } = this.ctx, run = this.run, p = this.end({ at: ends }), still = () => hero.alive && hero.phase === 'free'; let t = 0;
-    run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); kneels(hero); yield (dt) => (t += dt) > STOOPS || !still(); hero.gaze = null; if (!still() || l.piece.gone || !l.weapon) { rises(hero); run.release(); return; }
-    const id = l.weapon, w = WEAPONS[id], had = things.of(id), his = () => { if (l.mesh) l.mesh.visible = false; l.piece.remove(); l.weapon = null; }; if (w.lasts) l.left ??= used(run.rng, id, 0.35, 0.8).left; this.ctx.bus.emit('pick', { hero, id }); const t0 = { kind: 'weapon', id, left: l.left };
+    const { hero, things, director } = this.ctx, run = this.run, p = this.end({ at: ends }), still = () => hero.alive && hero.phase === 'free', k = this.iron(e, l); if (!this.reaches(k)) return; let t = 0;
+    run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); kneels(hero); yield (dt) => (t += dt) > STOOPS || !still(); hero.gaze = null; if (!still() || l.piece.gone || !l.weapon || !this.has(k)) { this.lets(k); rises(hero); run.release(); return; }
+    const id = l.weapon, w = WEAPONS[id], had = things.of(id), his = () => { if (l.mesh) l.mesh.visible = false; l.piece.remove(); l.weapon = null; this.empties(k); }; if (w.lasts) l.left ??= used(run.rng, id, 0.35, 0.8).left; this.ctx.bus.emit('pick', { hero, id }); const t0 = { kind: 'weapon', id, left: l.left };
     if (had) { const n = had.left ?? w.lasts; if (w.lasts && l.left > n) { had.left = l.left; l.left = n; } if (things.where(had) === 'rest') things.move('rest', 'held'); this.ctx.audio.play('clang', { gain: 0.14, rate: 1.1 }); }
     else if (!hero.weapon || director.engaged > 0) { this.puts(t0); his(); }                                               // no time to look at it
     else yield* this.offers([t0], p, { kept: his, left: () => {} });
+    this.lets(k);
     rises(hero); yield 0.05; run.release();
   }
   // Coins go into his purse by themselves. A thing comes up from where it was, and he decides.
@@ -193,9 +221,9 @@ export class Marks {
   // ---- where his things are ---------------------------------------------------------------------------------------------
   // The lid goes up, and what is inside comes up with it. Each thing he touches is on him at once. What he leaves stays there.
   *chest(m) {
-    const { hero, stage } = this.ctx, run = this.run, look = (z, zoom) => run.look(m.x * 0.6 + hero.x * 0.4, m.z - z, 1, zoom); run.hold(); look(0.5, 1.35); yield* comes(this.ctx, m);
+    if (!this.reaches(m.uid)) return; const { hero, stage } = this.ctx, run = this.run, look = (z, zoom) => run.look(m.x * 0.6 + hero.x * 0.4, m.z - z, 1, zoom); run.hold(); look(0.5, 1.35); yield* comes(this.ctx, m);
     if (m.open) { look(3.1, 1.5); leans(hero, m); yield 0.55; } else { m.open = true; yield* opens(this.ctx, m, (what) => { this.yields(m, what); if (what === 'gives') look(3.1, 1.5); }); }
-    if (m.coins) { yield* this.gives({ coins: m.coins }, m); m.coins = 0; if (m.items.length) yield 1.5; }
+    if (m.coins) { if (this.has(m.uid)) yield* this.gives({ coins: m.coins }, m); m.coins = 0; if (m.items.length) yield 1.5; }
     yield* this.lays(m); run.lines.busy = Math.max(run.lines.busy, 2.7); run.lines.weight = 1;
     rises(hero); hero.gaze = null; run.look(null); yield 0.3; run.release();
   }
@@ -210,10 +238,12 @@ export class Marks {
   }
   // What was in there. What he does not want stays in it. gone(t): this one is not there any more.
   *lays(m, gone = null) {
-    const { things } = this.ctx; m.items = m.items.filter((t) => t.kind === 'item' || !things.has(t.id)); yield* this.offers(m.items, { x: m.x, z: m.z, high: 0.45 }, { kept: (t) => { m.items.splice(m.items.indexOf(t), 1); gone?.(t); }, left: () => {} }); m.done = !m.items.length; m.away = false; m.asked = true;
+    const { things } = this.ctx; const his = m.items.filter((t) => t.kind === 'item' || !things.has(t.id)), k = m.uid; if (!k || !this.ctx.net?.busy) m.items = his;          // alone, what he has already is not there; the others may want it
+    if (this.has(k)) yield* this.offers(his, { x: m.x, z: m.z, high: 0.45 }, { kept: (t) => { m.items.splice(m.items.indexOf(t), 1); gone?.(t); }, left: () => {} }); if (this.has(k)) this.empties(k, m); m.done = !m.items.length; m.away = false; m.asked = true;
   }
   // Somebody who had his hands. He takes his own things off him, and what he takes is not on him any more.
   *body(m) {
+    if (!this.reaches(m.uid)) return;
     const { hero, audio, stage } = this.ctx, run = this.run;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); run.look((m.x + hero.x) / 2, Math.min(m.z, hero.z) - 2.6, 1, 1.45); yield 0.4;
     audio.stuff?.('cloth', { dur: 0.8, gain: 0.42, rate: 0.82 }); stage.fx.dust({ x: m.x, y: 0.05, z: m.z }, 0.3, 3); yield 0.35;
@@ -229,27 +259,31 @@ export class Marks {
   puts(t) { const { hero, stage } = this.ctx, on = t.kind === 'wear' && this.on(t); if (!take(this.run, t)) return; stage.fx.dust({ x: hero.x, y: on === 'legs' ? 0.3 : 0.9, z: hero.z + 0.15 }, 0.28, 3); if (t.kind === 'weapon' || on) hero.body.shrug?.(on ? 1 : 0.6); }
   // Behind a stone, under a plank.
   *stash(m) {
+    if (!this.reaches(m.key)) return;
     const { hero, audio } = this.ctx, run = this.run; m.done = true;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.5;
-    yield* this.gives(m.coins ? { coins: m.coins } : m.found, m); rises(hero); hero.gaze = null; yield 0.1; run.release();
+    if (this.has(m.key)) { this.empties(m.key); yield* this.gives(m.coins ? { coins: m.coins } : m.found, m); } rises(hero); hero.gaze = null; yield 0.1; run.release();
   }
 
   // ---- a hand still closed on something -----------------------------------------------------------------------------
   *loot(m) {
+    if (!this.reaches(m.key)) return;
     const { hero, audio } = this.ctx, run = this.run; m.done = true;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.38;
-    yield* this.offers(offer(run), m); rises(hero); hero.gaze = null; yield 0.12; run.release();
+    if (this.has(m.key)) { this.empties(m.key); yield* this.offers(offer(run), m); } rises(hero); hero.gaze = null; yield 0.12; run.release();
   }
   // What he had thrown away, or laid down himself. He has touched it: he wants to see it again.
   *rest(m) {
-    const { hero, net } = this.ctx, run = this.run; run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); yield 0.3;
-    yield* this.offers(m.items, m, { kept: (t) => { m.items.splice(m.items.indexOf(t), 1); if (m.uid) net?.say('took', { i: m.uid, l: m.items.map(plain) }); }, left: () => {} }); m.done = !m.items.length; m.away = false; m.asked = true;
+    if (!this.reaches(m.uid)) return;
+    const { hero } = this.ctx, run = this.run; run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); yield 0.3;
+    if (this.has(m.uid)) { yield* this.offers(m.items, m, { kept: (t) => { m.items.splice(m.items.indexOf(t), 1); }, left: () => {} }); if (m.uid && this.has(m.uid)) this.empties(m.uid, m); } m.done = !m.items.length; m.away = false; m.asked = true;
     rises(hero); hero.gaze = null; yield 0.12; run.release();
   }
 
   // ---- the fire -----------------------------------------------------------------------------------------------------
+  // It warms each of them. What lies beside it is there once.
   *fire(m) {
-    const { hero, ui, audio, stage } = this.ctx, run = this.run;
+    const { hero, ui, audio, stage } = this.ctx, run = this.run, mine = this.reaches(m.key);
     run.hold(); m.done = true;
     hero.gaze = yawOf(m.x - hero.x, m.z - hero.z);
     kneels(hero);
@@ -260,7 +294,7 @@ export class Marks {
     stage.fx.embers({ x: m.x, y: 0.5, z: m.z }, 14);
     this.ctx.wounds.rest(); this.ctx.magic.mend(); this.ctx.mind.rests(); run.g.juice.souls({ x: m.x, z: m.z }, 1, 12);   // the fire gives back everything the night took
     yield 2.3;
-    run.look(null); yield* this.offers(offer(run, 1, { weapon: 0.35 }), m);
+    run.look(null); if (mine && this.has(m.key)) { this.empties(m.key); yield* this.offers(offer(run, 1, { weapon: 0.35 }), m); }
     rises(hero); hero.gaze = null;
     audio.loop('fire', { gain: 0.45, fade: 2 });
     yield 0.2;
@@ -269,11 +303,13 @@ export class Marks {
 
   // ---- the page -----------------------------------------------------------------------------------------------------
   *page(m) {
+    if (!m.page.spent && !this.reaches(m.key)) return;
     const { hero, ui, audio, stage } = this.ctx, run = this.run;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z);
     run.look(m.x, m.z, 0.5, 1.14);
     audio.play('page_touch', { gain: 0.9 });
     yield* tween(0.45, (k) => { stage.lights.dark = k * 0.75; });
+    if (!m.page.spent && !this.has(m.key)) { stage.lights.dark = 0; hero.gaze = null; run.look(null); run.release(); return; }          // somebody else had it in his hand
     run.pause();
     const { magic } = this.ctx, sign = this.sign(m), yes = yield ui.page({ sign: m.page.spent ? null : sign }), what = yes ? run.gaze(m) : 'refused', full = magic.known.length === SPELL.length;
     if (what === 'won') audio.play('void_open', { gain: 0.8, delay: -0.9 });
@@ -283,6 +319,7 @@ export class Marks {
     run.resume();
     yield* tween(0.6, (k) => { stage.lights.dark = (1 - k) * 0.75; });
     hero.gaze = null; run.look(null); run.release();
+    if (what === 'won') this.empties(m.key); else this.lets(m.key);
     if (what === 'spent' || (m.low && what === 'won')) m.done = true;
   }
 

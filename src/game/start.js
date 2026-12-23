@@ -20,6 +20,12 @@ export const remedy = (rng, all = CARE) => thing(draw(rng, all));
 // first: the very first life has a sword. Whoever was hidden had thought of his wounds.
 export const outfit = (rng, first = false) => [first ? thing('epee') : used(rng, draw(rng, { ...ARMS, ...TOOLS }), 0.55, 0.95), ...ON.map((p) => thing(draw(rng, wears(p)))), remedy(rng, { herbs: 1, bandage: 1 })];
 
+// Several of them, in the same chest: each finds his own things there, and nobody the same as another as long as there is something else. n: how many of them.
+export function outfits(rng, n) {
+  const had = new Set(), other = (w) => { const l = Object.fromEntries(Object.entries(w).filter(([id]) => !had.has(id))), id = draw(rng, Object.keys(l).length ? l : w); had.add(id); return id; };
+  return Array.from({ length: n }, () => [used(rng, other({ ...ARMS, ...TOOLS }), 0.55, 0.95), ...ON.map((p) => thing(other(wears(p)))), thing(other({ herbs: 1, bandage: 1, flask: 1 }))]);
+}
+
 // Whoever looks behind things sometimes finds better than what was in the chest: a piece of clothing, or a weapon somebody made. More often when there was only a tool in it.
 export const luck = (items) => (items.some(poor) ? 0.55 : 0.38);
 export function better(rng, items) {

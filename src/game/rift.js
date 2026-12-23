@@ -165,7 +165,7 @@ export class Rift {
   // ---- what he puts in it ----------------------------------------------------------------------------------------------
   // Its shore, on the way from him to the middle.
   shore() { const { hero, director, world } = this.ctx, { map } = this, a0 = yawOf(hero.x - map.x, hero.z - map.z), on = (a) => { const d = map.shore(a, this.level) + REACH; return { x: map.x + Math.sin(a) * d, z: map.z + Math.cos(a) * d }; }; for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) { const p = on(a0 + k); if (director.kit.onFloor(p.x, p.z, world)) return p; } return on(a0); }
-  get offers() { return this.open && this.t > RISES * 0.8 && !this.given; }
+  get offers() { return this.open && this.t > RISES * 0.8 && !this.given && !this.run.marks.held.has('rift'); }
   // What there is in it for his hand: his calls, if one of them has been used, or a bone if he knows none.
   get calls() { const { magic } = this.ctx, l = magic.known; return !l.length ? 'bone' : l.some((t) => t.uses < magic.most(t.id)) ? 'spells' : null; }
   // The cape he has on, as long as it has a colour.
@@ -180,8 +180,8 @@ export class Rift {
   page() { const { calls, cape } = this, { dip } = RIFT; return { asks: dip.asks, hand: calls && { name: dip.hand, line: dip[calls], does: dip.does }, cape: cape && { t: cape, line: dip.cape, does: dip.does } }; }
   *dips() {
     const { ctx, run, map } = this, { hero, audio, magic, mind, ui, bus } = ctx, still = () => hero.alive && hero.phase === 'free'; let t = 0; const lasts = (s) => { t = 0; return (dt) => (t += dt) > s || !still(); };
-    this.given = true; run.hold(); run.first.done('rift'); hero.gaze = yawOf(map.x - hero.x, map.z - hero.z); kneels(hero); run.look(lerp(hero.x, map.x, 0.4), lerp(hero.z, map.z, 0.4) - 1.2, 1, 1.5); yield lasts(0.75);
-    const what = still() ? yield* reads(run, ui.dip(this.page()), still) : null; this.given = !!what; if (what) { this.under = true; bus.emit('rift', { what, x: map.x, z: map.z }); audio.play?.('void_open', { gain: 0.4, rate: 0.8 }); }
+    if (!run.marks.reaches('rift')) return; this.given = true; run.hold(); run.first.done('rift'); hero.gaze = yawOf(map.x - hero.x, map.z - hero.z); kneels(hero); run.look(lerp(hero.x, map.x, 0.4), lerp(hero.z, map.z, 0.4) - 1.2, 1, 1.5); yield lasts(0.75);
+    const asked = still() ? yield* reads(run, ui.dip(this.page()), still) : null, what = run.marks.has('rift') ? asked : null; if (what) run.marks.empties('rift'); else run.marks.lets('rift'); this.given = !!what || run.marks.out.has('rift'); if (what) { this.under = true; bus.emit('rift', { what, x: map.x, z: map.z }); audio.play?.('void_open', { gain: 0.4, rate: 0.8 }); }
     if (what === 'cape') { this.dyes(this.cape); yield lasts(1.1); }
     if (what === 'hand') {
       const l = magic.known.length, b = l ? null : bone(magic, run.rng); mind.keeps(HAND); mind.takes(HAND); run.regard.add(DIPPED); if (l) { magic.mend(); ui.sound?.('ui_tick', { gain: 0.5, rate: 0.7 }); }

@@ -4,7 +4,7 @@
 //   seeking   he has been invited, and looks for the others     seated   he has a place, and waits for the first of them
 //   full, old, lost     no place left; their game is not the same as his (somebody has to load the page again); no way leads to them
 // The first seat opened the door. Should he leave, whoever sits next is the first one: seats do not change, and the door stays open.
-export const SEATS = 3;
+export { SEATS } from './seats.js';
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789', LENGTH = 10, PATIENCE = 25, MINE = 7, KNOCK = 2.5;      // nothing that can be read for something else; seconds before one says that nobody has been found
 export const codeOf = (h) => { const m = /[#&]([jh])=([a-z0-9]{6,20})\b/.exec(h || ''); return m && { host: m[1] === 'h', code: m[2] }; };
 export const newCode = (random = crypto.getRandomValues(new Uint8Array(LENGTH))) => Array.from(random, (b) => LETTERS[b % LETTERS.length]).join('');

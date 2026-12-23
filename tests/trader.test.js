@@ -59,7 +59,7 @@ test('whoever strikes him has seen him for the last time: no light, no wares, an
   assert.ok(!g.run.plan.steps.flat().some((n) => n.trader || n.exits.some((x) => x.trader))); const before = ui.log.filter((l) => l === 'trade').length; hero.place(0, -1.75, Math.PI); await settle(g, 2); assert.equal(ui.log.filter((l) => l === 'trade').length, before); assert.equal(tr.buys(0), 'gone'); tr.enter(g.ctx.build, g.run.node); assert.ok(!tr.here); assert.ok(world.solids.every((s) => s.off)); g.dispose();
 });
 
-test('with others: what he buys is nobody else\'s business, and whoever comes later hears only that nobody sells any more', () => {
-  const g = there({ coins: 100 }), tr = g.run.trader, said = []; g.ctx.net = { say: (k, m, seat) => said.push([k, m, seat]), busy: true }; const [a] = tr.wares; assert.equal(tr.buys(a.i), 'yes'); assert.equal(tr.buys(a.i), 'gone'); tr.welcomes(2); assert.deepEqual(said, []);
-  let off = null; g.ctx.ui.screen = { onfled: () => { off = 'fled'; } }; tr.flees(true); assert.equal(said.length, 0, 'he was told, he does not tell'); assert.equal(off, 'fled'); tr.welcomes(1); assert.deepEqual(said, [['fled', {}, 1]]); g.ctx.net = null; g.ctx.ui.screen = null; g.dispose();
+test('with others: what one of them buys is gone for all of them, and whoever comes later hears it', () => {
+  const g = there({ coins: 100 }), tr = g.run.trader, said = []; g.ctx.net = { say: (k, m, seat) => said.push([k, m, seat]), busy: true }; const [a, b] = tr.wares; assert.equal(tr.buys(a.i), 'yes'); assert.deepEqual(said, [['sold', { i: a.i }, undefined]]); let off = null; g.ctx.ui.screen = { onsold: (i) => { off = i; }, onfled: () => { off = 'fled'; } }; tr.taken(b.i); assert.equal(off, b.i); assert.equal(tr.buys(b.i), 'gone'); assert.equal(tr.wares.length, 2);
+  said.length = 0; tr.welcomes(2); assert.deepEqual(said, [['sold', { i: a.i }, 2], ['sold', { i: b.i }, 2]]); said.length = 0; tr.flees(true); assert.equal(said.length, 0, 'he was told, he does not tell'); assert.equal(off, 'fled'); tr.welcomes(1); assert.deepEqual(said, [['fled', {}, 1]]); g.ctx.net = null; g.ctx.ui.screen = null; g.dispose();
 });

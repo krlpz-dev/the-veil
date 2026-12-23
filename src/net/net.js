@@ -38,7 +38,7 @@ export class Net {
   get leads() { return this.leader === this.seat; }
   ally(seat) { return this.allies.find((a) => a.seat === seat) || null; }
   comes(seat, id) { if (this.ally(seat)) return; const a = new Ally(this, seat, id); this.allies.push(a); this.allies.sort((p, q) => p.seat - q.seat); this.dress = ''; }
-  leaves(seat) { const a = this.ally(seat); if (!a) return; this.allies.splice(this.allies.indexOf(a), 1); a.dispose(); this.inherit(seat); }
+  leaves(seat) { const a = this.ally(seat); if (!a) return; this.allies.splice(this.allies.indexOf(a), 1); a.dispose(); this.ctx.run.marks.gone(seat); this.inherit(seat); }
   // Nobody moves what he was moving any more.
   inherit(seat) { if (this.leads) for (const e of this.ctx.enemies) if (e.alive && e.strings && e.owner === seat) this.claim(e); }
   say(k, m = {}, seat) { this.send({ k, e: this.epoch, ...m }, seat); }
@@ -219,10 +219,14 @@ export class Net {
   on_rift(m) { this.ctx.run.rift.echo(m); }
   // What one of them has laid down is there for the others.
   on_left({ i, x, z, l }) { this.ctx.run.marks.lay?.(i, x, z, l); }
-  on_took({ i, l }) { this.ctx.run.marks.taken?.(i, l); }
-  // Whoever strikes the merchant drives him away from all of them (game/trader.js).
+  // Whatever there is to be found is there once: a hand goes into it, takes it or lets it go (game/marks.js).
+  on_hand({ i }, a) { this.ctx.run.marks.hand(i, a.seat); }
+  on_free({ i }, a) { this.ctx.run.marks.free(i, a.seat); }
+  on_took({ i, l, c }) { this.ctx.run.marks.taken(i, l, c); }
+  // What the merchant has is sold once. Whoever strikes him drives him away from all of them (game/trader.js).
+  on_sold({ i }) { this.ctx.run.trader?.taken(i); }
   on_fled() { this.ctx.run.trader?.flees(true); }
-  // Somebody beside the way: what he says, whether he is dead, what was spared. Each of them answers for himself (game/meets.js).
+  // Somebody beside the way is answered once, for all of them (game/meets.js).
   on_met({ how, id }) { this.ctx.run.meets?.told(how, id); }
 
   // ---- time ------------------------------------------------------------------------------------------------------------

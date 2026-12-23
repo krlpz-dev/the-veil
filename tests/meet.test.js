@@ -68,10 +68,9 @@ test('nobody is there for somebody who already has it, nor while the others are 
   const more = (b) => { b.spawns = [{ type: 'frais', x: 0, z: -18, yaw: 0, group: 1, trigger: 'near', nid: 1 }]; }, w = there('anneau', { kind: 'meute', more }); for (const e of w.ctx.enemies) { e.brain.step = () => {}; e.suspect = () => false; } nears(w); await settle(w, 2); assert.equal(asked(w), 0, 'not in the middle of that'); for (const e of [...w.ctx.enemies]) w.scorch(e, 99); leaves(w); await settle(w, 3); nears(w); await settle(w, 5); assert.equal(asked(w), 1); w.dispose();
 });
 
-test('each of them answers for himself; the others hear that he is dead, and that somebody was spared', () => {
-  const h = there('anneau'); h.run.meets.told('mercy'); run(h, 2.4); assert.ok(h.run.meets.who.here && !h.run.meets.mark.done && h.run.meets.mercy, 'the ring is still held out'); h.dispose(); const k = there('dague'); k.run.meets.told('killed'); assert.ok(k.run.meets.who.dead && k.run.meets.mark.done); run(k, 1); k.dispose();
-  const said = [], net = { say: (m, o, seat) => said.push([m, o.how, seat]), busy: false }, q = there('anneau'); q.ctx.net = net; q.run.meets.answers('no'); q.run.meets.welcomes(2); assert.deepEqual(said, [['met', 'mercy', undefined], ['met', 'mercy', 2]]); q.ctx.net = null; q.dispose();
-  said.length = 0; const g = there('dague'); g.ctx.net = net; g.run.meets.answers('yes'); g.run.meets.welcomes(2); assert.deepEqual(said, []); g.ctx.net = null; g.dispose();
+test('what one of them has answered holds for the others too', () => {
+  const g = there('dague'), me = g.run.meets, { who } = me; me.told('yes'); assert.ok(who.leaves && !g.ctx.things.has('dague')); assert.ok(me.mark.done); g.dispose(); const h = there('anneau'); h.run.meets.told('no'); run(h, 2.4); assert.ok(h.run.meets.who.gone && h.run.meets.mercy); h.dispose(); const k = there('dague'); k.run.meets.told('killed'); assert.ok(k.run.meets.who.dead && k.run.meets.mark.done); run(k, 1); k.dispose();
+  const said = [], q = there('anneau'); q.ctx.net = { say: (m, o, seat) => said.push([m, o.how, seat]), busy: false }; q.run.meets.answers('no'); q.run.meets.welcomes(2); assert.deepEqual(said, [['met', 'no', undefined], ['met', 'no', 2], ['met', 'mercy', 2]]); q.ctx.net = null; q.dispose();
 });
 
 // ---- those who speak

@@ -43,14 +43,14 @@ export class Meets {
   }
 
   // ---- what one answers --------------------------------------------------------------------------------------------------
-  // He has answered. The others will be asked too, and have the same from him: what is held out is there for each of them. Only what was spared is remembered by all.
-  answers(how) { if (this.how) return; this.how = how; if (this.mark) this.mark.done = true; this.who?.turns(how); if (this.at?.key === 'anneau' && how === 'no') { this.mercy = true; this.say('mercy'); } }
+  // It has been answered, by him or by one of the others: nobody else will be asked.
+  answers(how, told = false) { if (this.how) return; this.how = how; if (this.mark) this.mark.done = true; this.who?.turns(how); if (this.at?.key === 'anneau' && how === 'no') this.mercy = true; if (!told) this.say(how); }
   say(how, seat, id) { this.ctx.net?.say?.('met', id ? { how, id } : { how }, seat); }
   // He says this. Whoever comes back to him finds him where he was: at the last thing he said.
   hears(id) { this.from = id; if (this.who?.hears?.(id)) { this.last = id; this.say('hears', undefined, id); } }
-  // One of the others has seen it.
-  told(how, id) { const { who } = this; if (how === 'mercy') { this.mercy = true; return; } if (!who) return; if (how === 'hears') { who.hears?.(this.last = id); return; } if (how === 'killed') { if (!who.dead && who.body) { const { x, z } = who.body; who.struck({ x, y: 1, z, dir: { x: 0, y: 0.1, z: 1 } }); } if (this.mark) this.mark.done = true; } }
-  welcomes(seat) { if (this.who?.dead) this.say('killed', seat); else if (this.last) this.say('hears', seat, this.last); if (this.mercy) this.say('mercy', seat); }
+  // One of the others was there first.
+  told(how, id) { const { who } = this; if (how === 'mercy') { this.mercy = true; return; } if (!who) return; if (how === 'hears') { who.hears?.(this.last = id); return; } if (how === 'killed') { if (!who.dead && who.body) { const { x, z } = who.body; who.struck({ x, y: 1, z, dir: { x: 0, y: 0.1, z: 1 } }); } if (this.mark) this.mark.done = true; return; } this.answers(how, true); who.sinks?.(); }
+  welcomes(seat) { if (this.who?.dead) this.say('killed', seat); else if (this.how) this.say(this.how, seat); else if (this.last) this.say('hears', seat, this.last); if (this.mercy) this.say('mercy', seat); }
 
   *deals(m) {
     const { ctx, run, at, who, def } = this, { hero, world, ui } = ctx; if (!who?.here) return; run.hold(); let to = null; const from = Math.atan2(at.at.x - at.x, at.at.z - at.z);
