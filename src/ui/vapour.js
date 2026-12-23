@@ -29,7 +29,9 @@ const vec2 HEART = vec2(.535, .420), FACE = vec2(.472, .276), MOUTH = vec2(.464,
 const float AURA = .62, HIGH = .80, LOW = .905;                              // the air round her | where the night begins under her, and where the word needs all of it, in heights of the screen
 vec2 at(vec2 q) { return HEART + vec2(q.x / uWide, q.y); }
 vec2 her(vec2 q) { vec2 u = at(q); return vec2(1. - abs(1. - u.x), u.y); }          // past the edge of the picture the wave of her veil comes back, for a while
-const vec2 SHEET = vec2(1613., 1800.), CELL = vec2(600., 450.), STEPS = vec2(4.5, 7.);       // STEPS: for how long the two behind her walk, and how long they take to stop
+const vec2 SHEET = vec2(1613., 1800.), CELL = vec2(600., 450.);
+// The two behind her. STEPS: for how long they walk, and how long they take to stop. SEEN: what one still sees inside their shape, 0 nothing at all. EDGE: the light that is left on their outline. LEAN: how far from the middle of his cell the one with the dagger stands (tools/ui_title.py says it). MIST: how pale the air is behind them, and by how much it takes the one who is farther
+const vec2 STEPS = vec2(1.9, 2.7), MIST = vec2(.42, .18); const float SEEN = .17, EDGE = .10, LEAN = 10.6;
 // Something that grows between her and whoever looks at her. n: its cell. at: what holds it. by: by which point of its cell. wide: its cell. a: how it is turned. m: -1, the other way round. soft: how much the wind bends it
 vec2 leaf(vec2 q, float n, vec2 at, vec2 by, float wide, float a, float m, float soft) {
   vec2 r = q - at; float far = length(r) / wide, blow = sin(uT * .71 + n * 2.1 + m) * .6 + sin(uT * 1.27 + n * 4.3 + m * 2. + far * 2.5) * .4; a += soft * far * (blow + .5) * (1. + 2.6 * uHer.x);
@@ -38,16 +40,16 @@ vec2 leaf(vec2 q, float n, vec2 at, vec2 by, float wide, float a, float m, float
   vec2 d = normalize(vec2(0., .10) - q), b = w + vec2(0., .5); d = vec2((c * d.x + s * d.y) * m, c * d.y - s * d.x) * 1.5 / (wide * uFit.z) * CELL.x / SHEET; float y = textureLod(uOver, b, l).r;
   return vec2(textureLod(uOver, w, l).r * .62 + 1.15 * y * (1. - textureLod(uOver, b + d, l).r), y);                       // the edge that looks at her is the brightest of it
 }
-// Somebody behind her: flayed, and part of him is bones already. n: which of the two. at: where his feet are. tall: how tall he is. z: where he is in his step.
-// The first is bent and drags a leg, a long dagger in his hand; the other stands straight, one side of his chest open on his ribs. Their legs are lost in the mist
+// Somebody far behind her, a black shape against the mist. n: which of the two. at: where his feet are. tall: how tall he is. z: where he is in his step.
+// The first is bent, a skull and rags, and holds a great dagger away from him, in the paler air between them; the other stands straight, and the light goes through the ribs of one side of his chest, and one of his arms ends at the elbow. Their legs are lost in the mist
 vec2 comer(vec2 q, float n, vec2 at, float tall, float z) {
-  vec2 r = (q - at) / tall; if (abs(r.x) > .30 || r.y < -1.05 || r.y > .02) return vec2(0.); float up = -r.y, s = sin(z), one = 1. - n, hip = mix(.45, .55, n), leg = smoothstep(hip + .04, .05, up), side = smoothstep(-.05, .05, r.x + .01), top = smoothstep(hip - .10, .85, up);
+  float turned = 2. * n - 1.; vec2 r = (q - at) / tall; r.x *= turned; if (abs(r.x) > .30 || r.y < -1.05 || r.y > .02) return vec2(0.); float up = -r.y, s = sin(z), one = 1. - n, hip = mix(.45, .55, n), leg = smoothstep(hip + .04, .05, up), side = smoothstep(-.05, .05, r.x + .01), top = smoothstep(hip - .10, .85, up);
   // the weight goes from one leg to the other: hips and shoulders lean the other way, one foot comes nearer
   r.x -= s * (.016 * smoothstep(0., .5, up) - .020 * top); r.y -= .006 * cos(z * 2.) * (1. - leg) + s * r.x * .10 * top + (side * 2. - 1.) * s * leg * .026 * mix(1., .35, one * side); r.x -= (side * 2. - 1.) * s * .012 * sin(3.14 * leg) * leg;
   float arm = (1. - smoothstep(.76, .88, up)) * smoothstep(.10, .40, up), out_ = arm * smoothstep(.09, .15, abs(r.x)); vec2 to = r - vec2(sign(r.x) * .12, -.80); float a = s * .045 * out_ * mix(1., .55, one * step(0., r.x)); r += vec2(to.y, -to.x) * a;      // his arms hang and swing
   vec2 neck = r - mix(vec2(-.09, -.83), vec2(0., -.84), n); float head = smoothstep(.82, .88, up) * mix(smoothstep(.02, -.04, neck.x), 1., n); a = (.05 * sin(z * .5 + n * 2.) + .03 * s) * head; r += vec2(neck.y, -neck.x) * a;
-  vec2 b = vec2((n * 256. + 128. + clamp(r.x * 496., -126., 126.)) / 512., (504. + r.y * 496.) / 512.), d = normalize(vec2(0., .02) - q) * 1.4 / (tall * uFit.z) * .97; float l = max(0., log2(496. / (tall * uFit.z))); vec2 c = textureLod(uFar, b, l).rg;
-  return vec2(c.r + (1. - textureLod(uFar, b + d, l).g) * .22, c.g * smoothstep(.02, .30, up));
+  vec2 b = vec2((n * 256. + clamp(128. - LEAN * one + r.x * 496., 2., 254.)) / 512., (504. + r.y * 496.) / 512.), d = normalize(vec2(0., .02) - q) * vec2(turned, 1.) * 1.4 / (tall * uFit.z) * .97; float l = max(0., log2(496. / (tall * uFit.z))); vec2 c = textureLod(uFar, b, l).rg;
+  return vec2(c.r * SEEN + (1. - textureLod(uFar, b + d, l).g) * EDGE, c.g * smoothstep(.01, .15, up));
 }
 float threads(vec2 q) { q = vec2(dot(q, vec2(.885, -.465)), dot(q, vec2(.465, .885))) + turn(q * 1.3 + .2) * .05; return mist(q * vec2(.9, 3.6) + .1) * .62 + mist(q * vec2(2.3, 9.7) + .6) * .38; }   // drawn out along the wind
 void main() {
@@ -80,11 +82,11 @@ void main() {
     float shape = w.x > 0. && w.x < 1. && w.y < 1. ? textureLod(uOver, (vec2(1208., 0.) + w * vec2(405., 720.)) / SHEET, 0.).r * (1. - smoothstep(.05, .62, g)) * ends : 0.;
     float back = bark * (1. - .94 * smoothstep(-.03, .12, abs(b.x - .5) - .5)) * (.15 + (.23 + .72 * light) * lamp) * mix(.42, 1., smoothstep(.02, .22, down)) * mix(hush, 1., open * .42), white = fog * (.10 + (.16 + .5 * light) * lamp);
     // and two of them. They take a few steps towards us while she comes, each one slower than the last, and stop in the middle of one
-    float e = min(side, .33), k1 = clamp((t - STEPS.x) / STEPS.y, 0., 1.), walk = (min(t, STEPS.x) + STEPS.y * (k1 - k1 * k1 * k1 + .5 * k1 * k1 * k1 * k1)) / (STEPS.x + STEPS.y * .5), there = smoothstep(.6, 3.2, t); vec2 one = vec2(e - .074, .350 + .016 * walk), two = vec2(e - .130, .268 + .008 * walk);
-    float pale = smoothstep(1.25, .45, length((q - vec2(e - .085, .155)) * vec2(5.2, 4.5)) + (mist(q * vec2(2.1, 3.3) + vec2(-t * .017, t * .009)) - .5) * .9);
-    back = mix(back, (.10 + .34 * mist(q * vec2(1.3, 2.9) + vec2(-t * .015, .3))) * (.45 + 1.1 * lamp * (.5 + light)), pale * .85) + white * .55;
-    vec2 c = comer(q, 1., two, .268 * (.94 + .06 * walk), walk * 9.6 + 2.2); c.y *= there; back = mix(back, c.x * (.66 + .60 * light) * (.62 + .38 * lamp), c.y * .97); dead = c.y;
-    c = comer(q, 0., one, .330 * (.93 + .07 * walk), walk * 11.); c.y *= there; back = mix(back, c.x * (.74 + .66 * light) * (.70 + .30 * lamp), c.y * .98); dead = max(dead, c.y) * uDeep * (1. - shape);
+    float e = min(side, .33), k1 = clamp((t - STEPS.x) / STEPS.y, 0., 1.), walk = (min(t, STEPS.x) + STEPS.y * (k1 - k1 * k1 * k1 + .5 * k1 * k1 * k1 * k1)) / (STEPS.x + STEPS.y * .5), there = smoothstep(.5, 2.2, t); k1 = min(1., e / .306); vec2 one = vec2(e - .064 * k1, .423 - .131 * k1 + .010 * walk), two = vec2(e - .176 * k1, .353 - .103 * k1 + .006 * walk);      // a narrow screen has less room beside her: they are farther still
+    float pale = smoothstep(1.25, .40, length((q - vec2(e - .095, .150)) * vec2(5.2, 5.0)) + (mist(q * vec2(2.1, 3.3) + vec2(-t * .017, t * .009)) - .5) * .9);
+    float haze = (MIST.x * .45 + MIST.x * mist(q * vec2(1.3, 2.9) + vec2(-t * .015, .3))) * (.45 + 1.1 * lamp * (.5 + light)); back = mix(back, haze, pale * .9) + white * .55;
+    vec2 c = comer(q, 1., two, .206 * k1 * (.96 + .04 * walk), walk * 4.2 + 2.2); c.y *= there; back = mix(back, mix(c.x, haze, MIST.y), c.y); dead = c.y;
+    c = comer(q, 0., one, .262 * k1 * (.95 + .05 * walk), walk * 4.6); c.y *= there; back = mix(back, mix(c.x, haze, MIST.y * .35), c.y); dead = max(dead, c.y) * uDeep * (1. - shape);
     v = v * mix(hush, 1. - smoothstep(LOW - .03, LOW + .02, down), steel) + (back + white * .45) * uDeep * (1. - shape);
     // and what grows in front of her: thin branches and their leaves, a thicket, dead wood, moved by the wind that takes her veils. She is behind them, so they are nearly black. Her sword is in front of them
     float dark = (.16 + (.20 + .75 * light) * lamp) * mix(hush, 1., open * .85); vec2 k0 = q + vec2(sin(t * .13), cos(t * .097)) * .006;

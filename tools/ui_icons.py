@@ -22,7 +22,7 @@ EYE, WIDE, CRACK = (987, 954), (639, 549), (987, 15)                            
 UP = [(212, 463), (250, 424), (300, 394), (350, 374), (410, 358), (470, 349), (545, 356), (600, 374), (650, 399), (700, 434), (766, 479)]        # the edge of the lids, in thousandths
 LOW = [(738, 487), (690, 515), (640, 545), (570, 569), (500, 578), (440, 578), (380, 562), (330, 538), (280, 505), (238, 474)]
 WET = ((372, 405), (66, 40), -28)                                                                               # a glint the painter left on it. Glass this old has none
-HALF = 208                                                                                                      # dots of the stone while the game comes
+HALF = 166                                                                                                      # dots of the stone while the game comes
 
 
 def soft(a, s):

@@ -6,10 +6,10 @@
 // Not there with ?still.
 window.EYE = ((src) => {
   if (/[?&]still(?!=0)/.test(location.search)) return null;
-  const N = 208, M = 34, S = N + 2 * M, COMES = 0.8, STAYS = 0.35, GOES = 1.6;       // dots of the stone, of the air round it, of both | seconds: one half, both of them, the end of it
-  const dpr = Math.min(4, window.devicePixelRatio || 1), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let k = Math.max(1, Math.round(1.33 * dpr)); if ((N * k) / dpr < 0.34 * Math.min(innerWidth, innerHeight)) k *= 2;
-  const canvas = document.createElement('canvas'), g = canvas.getContext('2d'), img = g.createImageData(S, S), px = new Uint32Array(img.data.buffer), size = (S * k) / dpr, mid = (v) => Math.round(((v - size) / 2) * dpr) / dpr;
-  const night = document.createElement('div'), place = () => { canvas.style.cssText = `position:absolute;left:${mid(innerWidth)}px;top:${mid(innerHeight)}px;width:${size}px;height:${size}px;image-rendering:pixelated`; };
+  const N = 166, M = 34, S = N + 2 * M, COMES = 0.8, STAYS = 0.35, GOES = 1.6;       // dots of the stone, of the air round it, of both | seconds: one half, both of them, the end of it
+  const dpr = Math.min(4, window.devicePixelRatio || 1), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let k = Math.max(1, Math.round(1.33 * dpr)); if ((N * k) / dpr < 0.272 * Math.min(innerWidth, innerHeight)) k *= 2;
+  const canvas = document.createElement('canvas'), g = canvas.getContext('2d'), img = g.createImageData(S, S), px = new Uint32Array(img.data.buffer), size = (S * k) / dpr;
+  const night = document.createElement('div');
   const INK = [0, 0xff32321f, 0xff6c765c, 0xffb0c8ce, 0xffe8f4f6], SCREEN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);       // those of the Lady (ui/vapour.js)
   // a smooth cloud, n lumps wide
   const cloud = (n, seed) => {
@@ -35,7 +35,7 @@ window.EYE = ((src) => {
     }
     g.putImageData(img, 0, 0);
   };
-  const end = () => { over = true; night.remove(); removeEventListener('resize', place); removeEventListener('pointerdown', hurry); told(); }, hurry = () => { fast = 2.5; };
+  const end = () => { over = true; night.remove(); removeEventListener('pointerdown', hurry); told(); }, hurry = () => { fast = 2.5; };
   const tick = (now) => {
     if (over) return; requestAnimationFrame(tick); if (now - then < 24) return; const dt = Math.min(0.05, (now - then) / 1000) * fast; then = now; if (!here) return;
     // the page is on its way: even when nobody says anything, a little more of it comes
@@ -47,6 +47,6 @@ window.EYE = ((src) => {
     const c = document.createElement('canvas'), q = c.getContext('2d', { willReadFrequently: true }); c.width = 2 * N; c.height = N; q.drawImage(pic, 0, 0); const d = q.getImageData(0, 0, 2 * N, N).data;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = (y + M) * S + x + M, i = (y * 2 * N + x) * 4; left[o] = d[i] / 255; right[o] = d[i + N * 4] / 255; } here = true;
   };
-  pic.src = src; canvas.width = canvas.height = S; night.setAttribute('aria-hidden', 'true'); night.style.cssText = 'position:fixed;inset:0;z-index:15;background:#000;pointer-events:none'; place(); night.append(canvas); document.body.append(night); addEventListener('resize', place); addEventListener('pointerdown', hurry); requestAnimationFrame(tick);
+  pic.src = src; canvas.width = canvas.height = S; night.setAttribute('aria-hidden', 'true'); night.style.cssText = 'position:fixed;inset:0;z-index:15;background:#000;pointer-events:none'; canvas.style.cssText = `position:absolute;inset:0;margin:auto;width:${size}px;height:${size}px;image-rendering:pixelated`; night.append(canvas); document.body.append(night); addEventListener('pointerdown', hurry); requestAnimationFrame(tick);
   return { half: (n, v) => { may[n] = Math.max(may[n], Math.min(1, v)); }, gone, off: end };
 })(__EYE__);

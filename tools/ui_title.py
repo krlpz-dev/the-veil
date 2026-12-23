@@ -193,8 +193,10 @@ pair = np.zeros((512, 512, 3), np.float32)
 for k, name in enumerate(args[4:6]):
     i = cv2.imread(name, cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
     m, t = i[..., 3], i[..., :3].max(2)
-    rows, body = np.where((m > .4).sum(1) > 8)[0], np.where((m > .4)[: int(m.shape[0] * .6)].any(0))[0]        # its shadow on the ground is no part of it
-    f, cx = 496 / (rows[-1] - rows[0]), (body[0] + body[-1]) / 2
+    rows, body = np.where((m > .4).sum(1) > 8)[0], np.where((m > .4)[: int(m.shape[0] * .6)].sum(0) > 8)[0]        # its shadow on the ground is no part of it
+    f, cx, every = 496 / (rows[-1] - rows[0]), (body[0] + body[-1]) / 2, np.where((m > .4).sum(0) > 2)[0]
+    aside = float(np.clip(cx, every[-1] - 122 / f, every[0] + 122 / f) - cx) * f; cx += aside / f                  # what he holds must fit in his cell too: LEAN in vapour.js
+    print('one' if k == 0 else 'two', 'aside', round(aside, 1))
     move = np.float32([[f, 0, 128 - cx * f], [0, f, 504 - rows[-1] * f]])
     small = lambda a: cv2.warpAffine(soft(a, .42 / f), move, (256, 512), flags=cv2.INTER_LINEAR)
     m2 = small(m)
