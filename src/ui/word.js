@@ -4,15 +4,20 @@ import { BLOOD, COLD, Sheet, grid, hash, inkOrder, print, wear } from './press.j
 const FACES = { big: { family: 'Veil24', em: 43, up: 34, down: 10 }, small: { family: 'Veil12', em: 21, up: 17, down: 6 } };
 const bitmaps = new Map();
 
+// Where a text is cut, in dots of its letters: as few lines as `width` allows, then as narrow as they can be without one more, so that no word is alone at the end.
+// { lines: [{ text, wide, words: [{ text, x }] }], wide }   x: from the left of its line. wide: of the longest one (it can be more than what was asked for: a word is never cut)
+export function breaks(text, width, face = 'big') {
+  const f = FACES[face], g = (breaks.g ||= document.createElement('canvas').getContext('2d')), wide = (s) => g.measureText(s).width, parts = text.replace(/ ([?!;:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' '); g.font = `${f.em}px ${f.family}`; g.fontKerning = 'none';
+  const cut = (max) => { const out = []; let line = ''; for (const w of parts) { const next = line ? line + ' ' + w : w; if (line && wide(next) > max) { out.push(line); line = w; } else line = next; } out.push(line); return out; };
+  let lines = cut(width); if (lines.length > 1) for (let m = width * 0.96, n = lines.length; m > width * 0.4; m *= 0.96) { const l = cut(m); if (l.length > n || l.some((q) => wide(q) > width)) break; lines = l; }
+  const out = lines.map((l) => { let had = ''; return { text: l, wide: wide(l), words: l.split(' ').map((w) => { const x = Math.round(wide(had)); had += w + ' '; return { text: w, x }; }) }; }); return { lines: out, wide: Math.max(...out.map((l) => l.wide)) };
+}
+
 function bitmap(text, face, width, left = false) {
   const key = face + width + left + text; if (bitmaps.has(key)) return bitmaps.get(key);
-  const f = FACES[face], c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), font = `${f.em}px ${f.family}`;
-  g.font = font;
-  const parts = text.replace(/ ([?;:»])/g, '\u00a0$1').split(' '), cut = (max) => { const out = []; let line = ''; for (const w of parts) { const next = line ? line + ' ' + w : w; if (line && g.measureText(next).width > max) { out.push(line); line = w; } else line = next; } out.push(line); return out; };
-  let lines = cut(width); // then as narrow as it can be without one more line: no orphan at the end
-  if (lines.length > 1) for (let m = width * 0.96, n = lines.length; m > width * 0.4; m *= 0.96) { const l = cut(m); if (l.length > n || l.some((q) => g.measureText(q).width > width)) break; lines = l; }
+  const f = FACES[face], c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), font = `${f.em}px ${f.family}`, laid = breaks(text, width, face), lines = laid.lines.map((l) => l.text);
   const lh = f.up + f.down - (face === 'big' ? 2 : 1), pad = 3;
-  const w = Math.min(Math.ceil(Math.max(...lines.map((l) => g.measureText(l).width))) + pad * 2, 1200), h = lh * lines.length + pad * 2;
+  const w = Math.min(Math.ceil(laid.wide) + pad * 2, 1200), h = lh * lines.length + pad * 2;
   c.width = w; c.height = h; g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fontKerning = 'none';
   lines.forEach((l, i) => g.fillText(l, left ? pad : Math.round((w - g.measureText(l).width) / 2), pad + f.up + i * lh));
   const d = g.getImageData(0, 0, w, h).data, on = new Uint8Array(w * h);

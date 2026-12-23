@@ -1,36 +1,49 @@
+import { Word, breaks } from './word.js';
+import { grid } from './press.js';
 import { Vapour } from './vapour.js';
 
-// What happened, before every life: words, large, on nothing. They come out of the light the Lady left, stay for as long as it takes to read them, and make room for the next ones.
-// A touch and the next ones come; a touch on Skip, that breathes at the bottom, and it is over.
+// What happened, before every life: words on nothing, large, in the letters of the title. They come one by one, as somebody would say them, stay as long as it takes to have read them, and make room for the next ones.
+// A touch: those that are missing come at once, then the next paragraph. A touch on Skip, that breathes at the bottom, and it is over.
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-const COME = (n) => clamp(0.9 + n * 0.021, 1.4, 3.4), STAY = (n) => 0.9 + n * 0.012, GO = 1.15, NEXT = 0.72;        // for n letters, in seconds; the next ones come when so much of this has gone
+const INKS = 0.4, STAY = (n) => 1.3 + n * 0.009, GOES = 0.65, DIES = 1.3;        // seconds: a word takes its ink; a paragraph of n letters stays, then goes; the white of the title goes out
+const SAID = (w) => 0.1 + w.length * 0.026 + (/[.?!…]$/.test(w) ? 0.32 : /[,;:]$/.test(w) ? 0.2 : 0);              // from one word to the next
+const EM = 43, LINE = 43, LARGE = 74;                                          // dots of the letters: a body, a line. And how large they may be, in css px
+
+// Whole pixels for each dot of the letters, as many as leave all the paragraphs inside the screen.
+function fits(all, vw, vh) {
+  for (let k = Math.max(1, Math.round((LARGE / EM) * grid.dpr)); ; k--) { const dot = k / grid.dpr, wide = Math.min(vw - 34, EM * dot * 11) / dot, laid = all.map((t) => breaks(t, wide)); if (k === 1 || laid.every((l) => l.wide <= wide && l.lines.length * LINE * dot < vh * 0.62)) return { k, dot, laid }; }
+}
 
 export async function tale(ui) {
-  const { clock, texts, audio } = ui, all = Object.values(texts.PROLOGUE).filter(Boolean), white = ui.screen?.dataset.name === 'title', el = ui.open('tale', 'black'), air = (ui.vapour ||= new Vapour());
+  const { clock, texts, audio, ease } = ui, all = Object.values(texts.PROLOGUE).filter(Boolean), white = ui.screen?.dataset.name === 'title', el = ui.open('tale', 'black');
   let over; const done = new Promise((ok) => { over = ok; }); el.onclose = () => over();
   const heard = []; let left = false, hurry = false; const leave = () => { left = true; for (const s of heard) s?.stop?.(0.5); };
   const next = document.createElement('button'); next.type = 'button'; next.tabIndex = -1; next.setAttribute('aria-hidden', 'true'); next.style.cssText = 'position:absolute;inset:0'; ui.tap(next, () => { hurry = true; }, { sound: null, after: 0.3 });
   const skip = ui.choice(texts.UI.skip, leave, { size: 38, seed: 6, worn: 0.35, fast: true }); skip.style.cssText = 'position:absolute;left:50%;bottom:calc(26px + var(--b));transform:translateX(-50%);padding:14px 60px'; el.keys = { ok: leave, no: leave };
-  el.append(air.canvas, next, skip); air.canvas.style.display = ''; air.canvas.style.opacity = 1; air.fit(ui.vw, ui.vh); air.said.length = 0; if (white) air.say({ t: 0, white: 1 }); const live = document.createElement('p'); live.className = 'spoken'; live.setAttribute('role', 'status'); el.append(live);
-  await Promise.race([ui.fonts, clock.wait(1.6)]); if (ui.screen !== el) return done;
+  const live = document.createElement('p'), page = document.createElement('div'); live.className = 'spoken'; live.setAttribute('role', 'status'); page.setAttribute('aria-hidden', 'true'); page.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+  // The white in which she left goes out by itself, dot after dot.
+  const air = white && (ui.vapour ||= new Vapour()).on ? ui.vapour : null; let light = air ? 1 : 0; const pales = () => air.lady({ t: 0, gone: 1, white: 1, dim: light }); if (air) { air.canvas.style.display = ''; air.canvas.style.opacity = 1; el.append(air.canvas); pales(); }
+  el.append(page, next, skip, live); await Promise.race([ui.letters, clock.wait(1.6)]); if (ui.screen !== el) return done;
 
-  // Without a graphics card that knows how, the words are ink, as everywhere else.
-  const plain = air.on ? null : all.map(() => null), say = (i) => { live.textContent = all[i]; if (plain) return; air.write(i & 1, all[i]); }, two = [[0, 0], [0, 0]]; let t = 0, light = white ? 1 : 0, i = -1, age = 0, phase = 'dark', shown = 0;
-  el.refit = () => { air.fit(ui.vw, ui.vh); }; audio?.loop?.('amb_ruins', { gain: 0.42, fade: 2.2 });
-  const breath = () => heard.push(audio?.stuff?.('halo', { dur: 3.4, gain: 0.11, rate: 0.5 }));
+  // One paragraph, each word on its own piece of paper.
+  let size = fits(all, ui.vw, ui.vh), words = [], i = -1, t = 0, age = 0, said = 0, phase = 'dark', gone = 0, shown = 0;          // age: of the phase; said: how far one has come in the paragraph, in seconds
+  const lay = () => {
+    const { k, dot, laid } = size, { lines } = laid[i], W = Math.ceil(ui.vw / dot), top = Math.round((ui.vh * 0.455) / dot - (lines.length * LINE) / 2); let at = 0; words = []; page.replaceChildren();
+    lines.forEach((l, y) => { for (const { text, x } of l.words) { const w = new Word(text, { face: 'big', size: (EM * k) / grid.dpr, width: 4000, seed: 11 + words.length * 5 + i * 31, worn: 0.5, tone: 255 }); w.el.style.cssText = `position:absolute;left:${(Math.round((W - l.wide) / 2) + x - 3) * dot}px;top:${(top + y * LINE - 3) * dot}px`; w.at = at; at += SAID(text); words.push(w); page.append(w.el); } });
+  };
+  const opens = (n) => { i = n; said = gone = 0; phase = 'come'; hurry = false; live.textContent = all[i]; lay(); heard.push(audio?.stuff?.('halo', { dur: 3.4, gain: 0.1, rate: 0.5 })); };
+  const paint = () => { for (const w of words) { const k = clamp((said - w.at) / INKS); w.set(ease.smooth(k) * (1 - gone), 0.7 + 0.5 * k); } };
+  el.refit = () => { air?.fit(ui.vw, ui.vh); size = fits(all, ui.vw, ui.vh); if (i >= 0) { lay(); paint(); } }; audio?.loop?.('amb_ruins', { gain: 0.42, fade: 2.2 });
   await new Promise((ok) => {
     clock.add((dt) => {
-      if (ui.screen !== el) { ok(); return false; } t += dt; age += dt; light = Math.max(0, light - dt / 1.7);
-      const n = i < 0 ? 0 : all[i].length, me = two[i & 1], quick = left ? 4 : hurry ? 2.6 : 1;
-      if (phase === 'dark') { if (age > (white ? 0.55 : 0.35) || left) { if (left) { ok(); return false; } i = 0; say(0); two[0] = [0, 0]; phase = 'come'; breath(); } }
-      else if (phase === 'come') { me[0] = Math.min(1, me[0] + (dt * quick) / COME(n)); if (left) phase = 'go'; else if (me[0] >= 1) { phase = 'stay'; age = 0; hurry = false; } }
-      else if (phase === 'stay') { if (age > STAY(n) || hurry || left) { phase = 'go'; hurry = false; } }
-      else { me[1] = Math.min(1, me[1] + (dt * (left ? 2.4 : 1)) / GO); if (!left && me[1] >= NEXT && i < all.length - 1) { i++; two[i & 1] = [0, 0]; say(i); phase = 'come'; breath(); } else if (me[1] >= 1) { ok(); return false; } }
-      const old = two[(i + 1) & 1]; if (i > 0 && phase !== 'dark' && old[1] < 1) old[1] = Math.min(1, old[1] + dt / GO);
-      shown = left ? Math.max(0, shown - dt * 5) : Math.min(1, shown + dt / 0.9 * (light < 0.4 ? 1 : 0)); skip.word.set(shown, 1.05); skip.style.opacity = 0.66 - 0.34 * Math.cos(t * 2.7);          // softly
-      air.say({ t, one: two[0], two: two[1], white: light });
+      if (ui.screen !== el) { ok(); return false; } t += dt; age += dt;
+      if (light > 0) { light = Math.max(0, light - dt / DIES); if (light > 0) pales(); else air.canvas.remove(); }
+      if (phase === 'dark') { if (left) { ok(); return false; } if (age > (air ? DIES * 0.75 : 0.35)) opens(0); }
+      else if (phase === 'come') { said += dt * (hurry ? 9 : 1); paint(); if (left) phase = 'go'; else if (said >= words.at(-1).at + INKS) { phase = 'stay'; age = 0; hurry = false; } }
+      else if (phase === 'stay') { if (age > STAY(all[i].length) || hurry || left) { phase = 'go'; hurry = false; } }
+      else { gone = Math.min(1, gone + dt / GOES); paint(); if (gone >= 1) { if (left || i === all.length - 1) { ok(); return false; } opens(i + 1); } }
+      shown = left ? Math.max(0, shown - dt * 5) : Math.min(1, shown + (light < 0.3 ? dt / 0.9 : 0)); skip.word.set(shown, 1.05); skip.style.opacity = 0.66 - 0.34 * Math.cos(t * 2.7);          // softly
     });
   });
-  if (ui.screen === el) { air.say({ t }); ui.close(el); } return done;
+  if (ui.screen === el) ui.close(el); return done;
 }

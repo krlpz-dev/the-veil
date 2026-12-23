@@ -2,9 +2,8 @@ import { grid, image } from './press.js';
 
 // Light, printed dot by dot. The rest of the interface is laid on paper once and stays there; this never stops moving, so the graphics card does it.
 //   lady(s)   the Lady of the title. Her veils float, she gives off a little light, and she can go away in it until nothing is left but white
-//   say(s)    large words that come out of that light, stay, and go back to it
-// One canvas for both and for the whole visit: from the white of one screen one falls into the other without a seam.
-//   air.fit(vw, vh)  air.load(base)  air.write(slot, text)  air.lines(text)
+// One canvas for the whole visit: the white she leaves goes out behind the first words (tale.js).
+//   air.fit(vw, vh)  air.load(base)
 
 const HEAD = /* glsl */`#version 300 es
 precision highp float;
@@ -22,7 +21,7 @@ float smoke(vec2 q) { return smoothstep(.17, .56, mist(q * vec2(.8, 1.3) + vec2(
 // Distances are in heights of the picture, from the light between her hands.
 const LADY = /* glsl */`
 uniform sampler2D uPic, uMap; uniform vec3 uFit, uTouch;       // where her hands are and how tall the picture is, in dots | a finger: where, how much
-uniform vec4 uHer; uniform float uWhite, uWide;                // how much of her is gone, how bright, her lids, how many of the rays are lit | the white | width of the picture for a height of one
+uniform vec4 uHer; uniform float uWhite, uWide, uDim;          // how much of her is gone, how bright, her lids, how many of the rays are lit | the white | width of the picture for a height of one | all of it, on its way out
 const vec2 HEART = vec2(.5, .452), HALO = vec2(.5014, .2906);
 vec2 at(vec2 q) { return HEART + vec2(q.x / uWide, q.y); }
 void main() {
@@ -55,25 +54,7 @@ void main() {
     if (max(abs(f.x), abs(f.y)) < .5) v += (.22 + .75 * far) * smoothstep(.1, .9, sin(t * (.4 + dice(id) * .5) + dice(id + 5.) * 40.));
   }
   if (uWhite > 0.) v = mix(v, 1.05, smoothstep(-.36, .18, uWhite * 2.3 - .60 - R * 1.1 - (curls(q * 1.25 + vec2(0., t * .05)) - .5) * .62));
-  ink(p, v);
-}`;
-
-const SAY = /* glsl */`
-uniform sampler2D uOne, uTwo; uniform vec4 uCome; uniform float uWhite;       // of one and of the other: how much has come, how much has gone
-float words(sampler2D s, vec2 p, vec2 q, float come, float gone) {
-  vec2 u = p / uSize; float n = mist(q * 3.1 + .17), a = clamp((come * 1.44 - texture(s, u).g - (n - .5) * .14 - .07) / .30, 0., 1.); if (a <= 0.) return 0.;
-  float g = 1. - a, out_ = clamp((gone * 1.85 - mist(q * vec2(1.5, 2.6) + .53) * .9) / .85, 0., 1.), far = g * g * .0125 + out_ * out_ * .030; vec2 b = q;
-  if (far > 0.) for (int i = 0; i < 5; i++) b -= (turn(b * 2.1 + vec2(uT * .010, uT * .025)) * 1.25 + vec2(.35 * g, -.5)) * far;
-  float l = textureLod(s, (b * uSize.y + uSize * .5) / uSize, g * 3.2 + out_ * 3.2).r, loose = clamp((g + out_) * 2.5, 0., 1.);
-  float v = mix(smoothstep(.20, .74, l), l * 1.9, loose) * .92 * smoothstep(0., .22, a) * (1. - smoothstep(.25, .90, out_));
-  return v + textureLod(s, u, 4.6).r * 4. * a * g * (.55 + n);                 // the light that leaves them there
-}
-void main() {
-  vec2 p = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y), q = (p - uSize * .5) / uSize.y; float v = smoke(q * 1.15 + .2) * .125;
-  if (uCome.x > 0. && uCome.y < 1.) v += words(uOne, p, q, uCome.x, uCome.y);
-  if (uCome.z > 0. && uCome.w < 1.) v += words(uTwo, p, q, uCome.z, uCome.w);
-  if (uWhite > 0.) v = mix(v, 1.05, smoothstep(0., .8, uWhite * 1.7 - .9 * curls(q * 1.1 + vec2(0., uT * .05))));
-  ink(p, v);
+  ink(p, v * uDim);
 }`;
 
 const N = 256;
@@ -95,7 +76,7 @@ function flow() {
 
 export class Vapour {
   constructor() {
-    const c = (this.canvas = document.createElement('canvas')); c.className = 'dots'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;left:0;top:0'; this.w = this.h = 1; this.kept = new Map(); this.said = [];
+    const c = (this.canvas = document.createElement('canvas')); c.className = 'dots'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;left:0;top:0'; this.w = this.h = 1; this.kept = new Map();
     this.gl = c.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });                     // without it there is no night either: the words alone will do
     c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.on = false; }); c.addEventListener('webglcontextrestored', () => this.make()); this.make();
   }
@@ -103,13 +84,11 @@ export class Vapour {
   make() {
     const { gl } = this; this.on = false; if (!gl || gl.isContextLost()) return;
     const part = (kind, text) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); return s; }, face = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }';
-    const all = [LADY, SAY].map((f) => { const p = gl.createProgram(); gl.attachShader(p, part(gl.VERTEX_SHADER, face)); gl.attachShader(p, part(gl.FRAGMENT_SHADER, HEAD + f)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return p; });
-    [this.herself, this.words] = all.map((p) => {
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { for (const s of gl.getAttachedShaders(p)) console.warn('[vapour]', gl.getShaderInfoLog(s)); return null; }
-      const at = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const { name } = gl.getActiveUniform(p, i); at[name] = gl.getUniformLocation(p, name); } return { p, at };
-    });
+    const p = gl.createProgram(); gl.attachShader(p, part(gl.VERTEX_SHADER, face)); gl.attachShader(p, part(gl.FRAGMENT_SHADER, HEAD + LADY)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { for (const s of gl.getAttachedShaders(p)) console.warn('[vapour]', gl.getShaderInfoLog(s)); return; }
+    const at = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const { name } = gl.getActiveUniform(p, i); at[name] = gl.getUniformLocation(p, name); } this.herself = { p, at };
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.of(-1, -1, 3, -1, -1, 3), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); this.maps = {}; this.on = !!(this.herself && this.words);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); this.maps = {}; this.on = true;
     this.keep('uFlow', (this.air ||= flow()), { w: N, h: N, as: gl.RGBA8, of: gl.RGBA, wrap: true }); for (const [name, a] of this.kept) if (name !== 'uFlow') this.keep(name, ...a);
   }
   keep(name, what, o = {}) {
@@ -122,7 +101,7 @@ export class Vapour {
   // Finer than the rest of the interface: about one dot for one css px, always a whole number of pixels of the screen.
   fit(vw, vh) {
     const k = Math.max(1, Math.round(grid.dpr)); this.dot = k / grid.dpr; this.w = Math.ceil(vw / this.dot); this.h = Math.ceil(vh / this.dot);
-    const { canvas: c, w, h } = this; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.style.width = w * this.dot + 'px'; c.style.height = h * this.dot + 'px'; this.said.forEach((t, i) => t && this.write(i, t)); return this;
+    const { canvas: c, w, h } = this; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.style.width = w * this.dot + 'px'; c.style.height = h * this.dot + 'px'; return this;
   }
   async load(base) { const [a, b] = await Promise.all([image(`${base}ui/title.webp`), image(`${base}ui/title_map.webp`)]); if (!a || !b) return false; this.wide = a.width / a.height; const { gl } = this; if (gl) { this.keep('uPic', a); this.keep('uMap', b, { as: gl.RG8, of: gl.RG }); } return this.on; }
 
@@ -132,23 +111,7 @@ export class Vapour {
     gl.activeTexture(gl.TEXTURE0); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // tall: heights of the screen.  y: where her hands are on it.  touch: [x, y, k], in css px.
-  lady({ t, gone = 0, light = 0.3, lids = 0, rays = 1, white = 0, tall = 1.12, y = 0.48, touch = null }) {
-    const H = this.h * tall, x0 = this.w / 2, y0 = this.h * y; this.draw(this.herself, { uSize: [this.w, this.h], uT: t, uFit: [x0, y0, H], uTouch: touch ? [(touch[0] / this.dot - x0) / H, (touch[1] / this.dot - y0) / H, touch[2]] : [0, 0, 0], uHer: [gone, light, lids, rays * 1.06], uWhite: white, uWide: this.wide || 0.5625 });
-  }
-  say({ t, one = [0, 0], two = [0, 0], white = 0 }) { this.draw(this.words, { uSize: [this.w, this.h], uT: t, uCome: [...one, ...two], uWhite: white }); }
-
-  // One paragraph in the middle of the screen, as large as it can be. slot: 0 or 1.
-  write(slot, text) {
-    this.said[slot] = text; const { w, h } = this, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h;
-    let size = Math.min(w * 0.098, h * 0.052), lines; for (;; size *= 0.94) { lines = this.cut(g, text, size, Math.min(w * 0.86, size * 14)); if (lines.length * size * 1.24 < h * 0.6 || size < 12) break; }
-    const lh = size * 1.24, top = h * 0.475 - (lines.length * lh) / 2, ends = lines.map((l) => g.measureText(l).width / 2); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; lines.forEach((l, i) => g.fillText(l, w / 2, top + (i + 0.76) * lh));
-    const d = g.getImageData(0, 0, w, h).data, px = new Uint8Array(w * h * 2), n = lines.length;                               // green: when each of them comes, in the order one reads
-    for (let y = 0, i = 0; y < h; y++) { const at = Math.max(0, Math.min(n - 0.001, (y - top) / lh)), l = Math.floor(at), f = at - l, e = ends[l], k = l + 0.55 * (f - 0.5) + 0.45 * (f < 0.2 ? f / 0.4 - 0.5 : f > 0.95 ? (f - 0.95) / 0.4 : 0); for (let x = 0; x < w; x++, i++) { px[i * 2] = d[i * 4 + 3]; px[i * 2 + 1] = Math.max(0, Math.min(1, (k + Math.max(0, Math.min(1, (x - w / 2 + e) / (2 * e)))) / n)) * 255; } }
-    if (this.gl) this.keep(slot ? 'uTwo' : 'uOne', px, { w, h, as: this.gl.RG8, of: this.gl.RG }); return n;
-  }
-  // As few lines as possible, then as narrow as they can be: no word alone at the end.
-  cut(g, text, size, wide) {
-    g.font = `${size.toFixed(1)}px VeilText`; const parts = text.replace(/ ([?;:»])/g, '\u00a0$1').split(' '), go = (max) => { const out = []; let line = ''; for (const p of parts) { const next = line ? `${line} ${p}` : p; if (line && g.measureText(next).width > max) { out.push(line); line = p; } else line = next; } out.push(line); return out; };
-    let best = go(wide); for (let m = wide * 0.97; m > wide * 0.4; m *= 0.97) { const l = go(m); if (l.length > best.length || l.some((q) => g.measureText(q).width > wide)) break; best = l; } return best;
+  lady({ t, gone = 0, light = 0.3, lids = 0, rays = 1, white = 0, dim = 1, tall = 1.12, y = 0.48, touch = null }) {
+    const H = this.h * tall, x0 = this.w / 2, y0 = this.h * y; this.draw(this.herself, { uSize: [this.w, this.h], uT: t, uFit: [x0, y0, H], uTouch: touch ? [(touch[0] / this.dot - x0) / H, (touch[1] / this.dot - y0) / H, touch[2]] : [0, 0, 0], uHer: [gone, light, lids, rays * 1.06], uWhite: white, uDim: dim, uWide: this.wide || 0.5625 });
   }
 }

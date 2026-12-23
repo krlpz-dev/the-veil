@@ -10,6 +10,7 @@ const CSS = `
 .veil .screen{position:absolute;inset:0;pointer-events:auto;touch-action:none;overflow:hidden}
 .veil .black{background:#0c0c0d}
 .veil .at{position:absolute}
+.veil .spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .veil .line{position:absolute;left:0;right:0;text-align:center;text-wrap:balance}
 .veil .line .word,.veil .mid .word{margin:0 auto}
 .veil .mid{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center}

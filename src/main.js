@@ -40,7 +40,7 @@ function loop(game) {
   const tick = (now) => {
     id = requestAnimationFrame(tick);
     if (!beat.due(now) || now - last < 4) return;
-    const ms = now - last; last = now; if (game.ctx.ui.vapour?.canvas.isConnected) stage.pace.rest(600); else stage.follow(ms);     // the title has a painting of its own: how long that takes says nothing about this one
+    const ms = now - last; last = now; if (/idle|waiting|ready/.test(game.run.state)) stage.pace.rest(600); else stage.follow(ms);     // before a life the title and the words have the screen: how long they take says nothing about this picture
     if (stage.pace.level === kept || stage.pace.trial) held = 0; else if ((held += ms) > 8000) remember(kept = stage.pace.level);     // for the next visit
     const from = meter ? performance.now() : 0; frame(ms / 1000); if (meter) meter(ms, performance.now() - from);
   };
