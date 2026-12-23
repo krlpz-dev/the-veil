@@ -63,8 +63,8 @@ export class Meets {
     if (who.kneels) rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.mine = false; if (!how || def.talks) { m.away = false; m.asked = !!how; }      // whoever speaks can be spoken to again, with a finger
   }
   page(m) {
-    const { art, talks } = this.def, { key } = this.at, T = (talks ? VOICES : ENCOUNTERS)[key], chosen = (how) => { m.mine = true; this.answers(how); };
-    return talks ? { art, line: T.line, talk: T.talk, from: this.from || undefined, hears: (id) => { m.mine = true; this.hears(id); } } : { art, line: T.line, ways: [{ how: 'yes', text: T.yes }, { how: 'no', text: T.no }], ends: { yes: T.taken, no: T.left }, chosen, ...(key === 'bouche_cousue' && { writes: this.run.boons.named() }) };
+    const { art, talks } = this.def, { key } = this.at, T = (talks ? VOICES : ENCOUNTERS)[key], chosen = (way) => { const how = this.who?.plays?.(way) ?? way; m.mine = true; this.answers(how); return how; };       // not everything that happens is his to choose
+    return talks ? { art, line: T.line, talk: T.talk, from: this.from || undefined, hears: (id) => { m.mine = true; this.hears(id); } } : { art, line: T.line, ways: [{ how: 'yes', text: T.yes }, { how: 'no', text: T.no }], ends: { yes: T.taken, no: T.left, ...(T.lost && { lost: T.lost }) }, chosen, ...(key === 'bouche_cousue' && { writes: this.run.boons.named() }) };
   }
 }
 const HIT = { s: 0, t: 0, d2: 0 };

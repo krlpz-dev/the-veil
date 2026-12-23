@@ -151,14 +151,17 @@ export class Enemy {
   // Among the dead, or on its knees, until something makes it get up.
   lieDown() { this.lying = true; this.sleep('lie'); }
   sleep(pose) { this.asleep = true; this.sleepPose = pose; this.eyes = this.eyesTo = 0; this.brain.go('lying'); }
+  // It was not going to move, and nobody counted it. Now it is one of them.
+  stirs() { if (!this.still) return; this.still = false; const d = this.director; d.count++; d.cleared = false; }
+  // up: another way to do it than from the ground [clip, seconds].
   getUp() {
     if (!this.asleep || this.rising || !this.alive) return;
     if (this.strings) { this.ctx.net.rouse(this); return; }
+    this.stirs(); const [clip, T] = this.spawn.up || ['rise', this.def.voice === 'bone' ? 1.35 : 1.05];
     this.rising = true; this.eyesTo = 0.8; this.aware = true; this.noticedAt = this.now;
     this.ctx.bus.emit('notice', { who: this });
     this.director.onNotice(this);
-    const T = this.def.voice === 'bone' ? 1.35 : 1.05;
-    this.gesture('rise', T, { at: T * 0.35, fn: () => { this.lying = false; }, face: 0.35, then: this.brain.home || 'hunt' });
+    this.gesture(clip, T, { at: T * 0.35, fn: () => { this.lying = false; }, face: 0.35, then: this.brain.home || 'hunt' });
     this.asleep = false;
   }
   // Where to walk when the straight line is closed.
@@ -510,7 +513,7 @@ export class Enemy {
   // Its blade has met another one: the arc is lost.
   onClash() { const b = this.blow; if (b && b.stage === 'hit' && b.strike) b.strike.stopped = true; }
   woken(by) {
-    if (!this.aware && by && by.team === 'hero') { this.notice(); this.noticedAt = this.now - 0.2; }
+    if (!this.aware && by && by.team === 'hero') { if (this.asleep && this.spawn.up) this.stirs(); this.notice(); this.noticedAt = this.now - 0.2; }
   }
   stagger(t) {
     if (this.act && this.act.armour) return;

@@ -226,7 +226,7 @@ export class Run {
 
   killed(e) {
     const type = e.target.type;
-    this.kills++; this.regard.add(DEAD); if (e.attacker === this.ctx.hero) this.marks.leaves(e);
+    this.kills++; this.regard.add(DEAD); this.boons.lays(); if (e.attacker === this.ctx.hero) this.marks.leaves(e);
     if (type === 'noble') { this.over(e.target); return; }
     if (type === 'precedent') this.putDown(e.target);
     this.lines.remains(type);

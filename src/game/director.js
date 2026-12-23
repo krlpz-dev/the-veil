@@ -64,7 +64,7 @@ export class Director {
     const pose = spec.pose || (e.trigger === 'wake' ? 'lie' : 'stand');
     if (e.trigger !== 'hunt') { if (pose === 'lie') e.lieDown(); else if (e.trigger === 'wake') e.sleep(pose); }
     if (e.trigger === 'near') e.dull = 0.6;                       // lost in what it does: it must feel you close
-    if (spec.still) { e.still = true; this.count--; }             // never moves, never counts
+    if (spec.still) { e.still = true; this.count--; }             // never moves, never counts, unless something wakes it (enemy.js: stirs)
     this.ctx.enemies.push(e); this.ctx.net?.born(e, this.entering);
     if (e.trigger === 'hunt') { e.aware = true; e.noticedAt = this.time; e.eyesTo = 0.8; this.ctx.bus.emit('notice', { who: e }); e.brain.go(e.brain.home || 'hunt'); }
     return e;
@@ -213,11 +213,11 @@ export class Director {
     for (let i = R.length - 1; i >= 0; i--) if (this.time >= R[i].at) { const e = R[i].e; R.splice(i, 1); if (e.alive && !e.aware) { if (e.asleep) e.getUp(); else e.notice(); } }
     if (!h.alive || this.frozen) return;
     for (const e of this.ctx.enemies) {
-      if (!e.alive || !e.asleep || e.rising || e.strings) continue;
+      if (!e.alive || !e.asleep || e.still || e.rising || e.strings) continue;
       if (e.trigger === 'near' && e.def.voice !== 'flayed' && e.d < 2.6) { e.getUp(); continue; }
       // They let you walk past. Then the one behind you, then the others.
       if (e.trigger === 'wake' && ((h.z < e.z - 1.6 && e.d < 7) || e.d < 1.05)) {
-        for (const o of this.ctx.enemies) if (o.alive && o.asleep && o.trigger === 'wake' && (o.group === e.group || o.d < 4)) this.rouse(o, o === e ? 0 : 0.25 + e.rng.range(0, 0.9) + (o.group === e.group ? 0 : 1.2));
+        for (const o of this.ctx.enemies) if (o.alive && o.asleep && !o.still && o.trigger === 'wake' && (o.group === e.group || o.d < 4)) this.rouse(o, o === e ? 0 : 0.25 + e.rng.range(0, 0.9) + (o.group === e.group ? 0 : 1.2));
       }
     }
   }
@@ -286,9 +286,9 @@ export class Director {
     for (let i = 0; i < n; i++) { const a = L[i]; a.sx = 0; a.sz = 0; }
     if (this.frozen) return;
     for (let i = 0; i < n; i++) {
-      const a = L[i]; if (!a.alive || a.lying) continue;
+      const a = L[i]; if (!a.alive || a.lying || (a.still && a.asleep)) continue;
       for (let j = i + 1; j < n; j++) {
-        const b = L[j]; if (!b.alive || b.lying) continue;
+        const b = L[j]; if (!b.alive || b.lying || (b.still && b.asleep)) continue;
         let dx = b.x - a.x, dz = b.z - a.z; const min = a.radius + b.radius, room = min + 0.55, d2 = dx * dx + dz * dz;
         if (d2 > room * room) continue;
         const d = Math.sqrt(d2) || 1e-3; dx /= d; dz /= d;

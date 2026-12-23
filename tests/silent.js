@@ -73,7 +73,7 @@ export class SilentUI {
   // Stops in front of somebody. `answers`: what she answers, 'yes', 'no', or null when she goes on without a word; a voice is heard to its end.
   async meet(o) {
     this.log.push('meet:' + o.art); this.met = o; if (!o.art) throw new Error('nothing to look at'); if (o.talk ? !o.talk.length || o.talk.some((q) => !q.says) : !(o.line && o.ways.length > 1 && o.ways.every((w) => w.how && w.text && o.ends[w.how]))) throw new Error('somebody without his words');
-    const how = this.answers === undefined ? (o.talk ? 'heard' : 'yes') : typeof this.answers === 'function' ? await this.answers(o) : this.answers; if (how && !o.talk) { if (!o.ends[how]) throw new Error('that was not there to choose'); o.chosen(how); await null; } return how;
+    const how = this.answers === undefined ? (o.talk ? 'heard' : 'yes') : typeof this.answers === 'function' ? await this.answers(o) : this.answers; if (!how || o.talk) return how; if (!o.ways.some((w) => w.how === how)) throw new Error('that was not there to choose'); const given = o.chosen(how) || how; if (!o.ends[given]) throw new Error('nothing says what happened'); await null; return given;
   }
   coins(n, at) { if (!(n > 0) || !Number.isFinite(at.x + at.y)) throw new Error('coins from nowhere'); this.log.push('coins:' + n); }
   async page() { this.log.push('page'); return this.look ?? true; }

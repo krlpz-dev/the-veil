@@ -52,6 +52,9 @@ SHEETS = {
     'hands': (3, 1, ['hand_ring', 'hand_open', 'hand_shut']),
     'cellar': (1, 1, ['cellar']),
     'cellar_open': (1, 1, ['cellar_open']),
+    'wake': (1, 1, ['wake']),
+    'wake_bare': (1, 1, ['wake_bare']),
+    'gaming': (1, 1, ['gaming']), 'gaming_bare': (1, 1, ['gaming_bare']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
 }
 
@@ -225,6 +228,11 @@ ITEMS = {
     'hand_shut': dict(w=.66, a=(.5, .875), m='bone', lum=.36, sat=.5, cut=3, like='bones', h=1.0, set=['foret', 'ruines']),
     'cellar': dict(w=4.5, a=(.5, .885), m='stone', lum=.24, sat=.65, cut=1, like='boulders_a', h=2.5, solid=.9, cast=.7, set=['foret', 'ruines', 'cour']),
     'cellar_open': dict(w=4.5, a=(.5, .885), m='stone', lum=.24, sat=.65, cut=1, like='boulders_a', h=2.5, solid=.9, cast=.7, set=['foret', 'ruines', 'cour']),
+    # a stone with somebody on it, under a cloth, then with the cloth only: the same stone, at the same place. The flat stone two of them have played on
+    'wake': dict(w=2.35, a=(.5008, .656), m='cloth', tint=(.56, .56, .57), sat=.75, cut=1, like='bones', h=.6, set=['foret', 'ruines', 'cour']),
+    'wake_bare': dict(w=2.341, a=(.5016, .5958), m='cloth', tint=(.56, .56, .57), sat=.75, cut=1, like='bones', h=.6, set=['foret', 'ruines', 'cour']),
+    'gaming': dict(w=.8, a=(.495, .625), m='stone', tint=(.5, .5, .5), sat=.9, cut=1, like='bones', h=.2, set=['foret', 'ruines']),
+    'gaming_bare': dict(w=.8, a=(.495, .625), m='stone', tint=(.5, .5, .5), sat=.9, cut=1, like='bones', h=.2, set=['foret', 'ruines']),
 
     'banner_2': dict(w=1.5, a=(.5, 1), m='cloth', lum=.2, sat=1.0, cut=2, like='banner', h=2.1, hang=True),
     'sconce': dict(w=.3, a=(.22, 1), m='iron', lum=.22, sat=.7, cut=2, like='banner', h=.66, sway=0, hang=True, fire=[[0, .55]]),

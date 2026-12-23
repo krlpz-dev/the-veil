@@ -8,6 +8,7 @@ import { CALM, MEETS, suits } from '../src/data/meets.js';
 import { ENCOUNTERS, RELICS, VOICES } from '../src/data/texts.en.js';
 import SCENES from '../src/data/scenes.json' with { type: 'json' };
 import { offer } from '../src/game/loot.js';
+import { pocket } from '../src/game/pockets.js';
 import { STRANGERS } from '../src/game/strangers.js';
 import { generateZone } from '../src/world/generate.js';
 import { planRun } from '../src/world/plan.js';
@@ -143,4 +144,50 @@ test('the thread is cut: he screams, his knife stays there, and one of the Void 
 test('what the four of them have been told holds for the others: the way is kept for all, the strength is for one', () => {
   const told = (key, how) => { const g = there(key); g.ctx.net = { say() {}, busy: false, there: [], allies: [], step() {}, frame() {}, leads: false }; g.run.meets.told(how); run(g, 1.6); g.ctx.net = null; return g; };
   let g = told('soldat_debout', 'no'); assert.ok(g.run.boons.guard > 0); g.dispose(); g = told('soldat_debout', 'yes'); assert.ok(who(g).dead && !g.ctx.things.has('lance')); g.dispose(); g = told('noble_cape', 'yes'); assert.ok(!g.run.boons.covered && who(g).first === 'shelters_shut'); g.dispose(); g = told('moine_brule', 'yes'); assert.ok(!g.run.boons.warm && !g.ctx.stage.flames.size); g.dispose(); g = told('bouche_cousue', 'no'); assert.ok(!g.run.boons.name && who(g).first === 'offers_kept'); g.dispose();
+});
+
+// ---- the dead, and what is still with them
+const lit = (g) => { const light = { lit: 1 }; g.ctx.stage.lights.fires = [light]; return light; }, stands = (g, id) => g.ctx.stage.stood.some((s) => s.id === id && !s.gone);
+// The two of them on both sides of their stone, as the place puts them there.
+const seated = (b, node) => { beyond(b, node); if (node.step > 4) return; for (const x of [1, 2.6]) b.solids.push({ type: 'circle', x, z: -4.1, r: 0.32 }); b.marks.meet.seats = [1, 2]; b.spawns = [-1, 1].map((k, i) => ({ type: 'gueux', x: 1.8 + k * 0.8, z: -4.1, yaw: -k * 0.96, group: 'players', trigger: 'wake', weapon: '', pose: 'plays_out', still: true, up: ['plays_up', 1.62], nid: i + 1 })); };
+const players = (over) => { const g = there('osselets', { more: seated }), fair = g.run.rng.chance; g.wins = (v) => { g.run.rng.chance = v === undefined ? fair : () => v; }; over?.(g); return g; }, both = (g) => g.ctx.enemies.filter((e) => e.group === 'players');
+
+test('the candle lit for the dead man: whoever he lays down gives him back some life, until the next fire', async () => {
+  const g = there('bougies_corps', { more: beyond }), { hero, stage, magic } = g.ctx, { boons } = g.run; assert.ok(stands(g, 'wake')); assert.equal(stage.flames.size, 0, 'it is out'); nears(g); await settle(g, 4); assert.equal(asked(g), 1); assert.equal(stage.flames.size, 1); const [f] = stage.flames; assert.ok(Math.hypot(f.x - 1.8, f.z + 4) < 1.2 && f.y > 0.6 && f.y < 0.95, `it stands on the stone: ${f.y}`); assert.ok(boons.wake); assert.ok(stands(g, 'wake') && !stands(g, 'wake_bare'));
+  const lays = async (step) => { await goes(g, step, 'meute'); const [e] = g.ctx.enemies; hero.light = 0.4; g.scorch(e, 99); await settle(g, 0.3); return hero.light; }; const after = await lays(5); assert.ok(after > 0.46 && after < 0.48, `${after}`); assert.ok((await lays(6)) > 0.46, 'and the next one'); await goes(g, 7, 'feu'); assert.ok(!boons.wake); const cold = await lays(8); assert.ok(cold < 0.401, `${cold}`); assert.ok(magic); g.dispose();
+  const h = there('bougies_corps'); h.ctx.ui.answers = 'no'; nears(h); await settle(h, 4); assert.ok(stands(h, 'wake_bare') && !stands(h, 'wake'), 'nobody is under it'); assert.ok(!h.run.boons.wake && !h.ctx.stage.flames.size); leaves(h); await settle(h, 0.5); nears(h); await settle(h, 2); assert.equal(asked(h), 1); h.dispose();
+});
+
+test('the bird leaves whatever one does, and its luck only goes with whoever has opened her hands', async () => {
+  const g = there('oiseau_main'), { boons } = g.run; assert.equal(who(g).body.anim.still?.name, 'cups_out'); const { bird } = who(g), { stage } = g.ctx; assert.ok(!bird.gone); nears(g); await settle(g, 4); assert.equal(boons.luck, 1); assert.equal(who(g).first, 'cups_open'); assert.ok(bird.gone, 'he has seen it go'); await settle(g, 4); assert.ok(!who(g).moon, 'the light goes out after it'); assert.ok(stage); g.dispose();
+  const h = there('oiseau_main'); h.ctx.ui.answers = 'no'; nears(h); await settle(h, 4); assert.equal(h.run.boons.luck, 0); assert.equal(who(h).first, 'cups_kept'); assert.ok(who(h).bird.gone); h.dispose();
+  const k = there('oiseau_main'); cuts(k); assert.ok(who(k).dead); await settle(k, 0.5); await settle(k, 3); assert.ok(who(k).bird.gone, 'it has flown up'); assert.equal(k.run.boons.luck, 0); k.dispose();
+});
+
+test('with luck there is more in their pockets', () => {
+  const g = there('oiseau_main'), { run: r } = g, seen = (luck) => { r.boons.luck = luck; let none = 0, coins = 0, n = 0, good = 0; for (let i = 0; i < 700; i++) { r.offered.clear(); const t = pocket(r, 'gueux'); if (!t) none++; else if (t.coins) { coins += t.coins; n++; } else if (t.kind && t.kind !== 'item' && t.kind !== 'bone') good++; } return [none / 700, coins / n, good / 700]; };
+  const [a, b, c] = [0, 1, 3].map(seen); assert.ok(b[0] < a[0] * 0.8 && c[0] < b[0] * 0.8, `empty: ${a[0]} ${b[0]} ${c[0]}`); assert.ok(b[1] > a[1] + 0.6 && c[1] > b[1] + 1, `coins: ${a[1]} ${b[1]} ${c[1]}`); assert.ok(c[2] > a[2], `good things: ${a[2]} ${c[2]}`); g.dispose();
+});
+
+test('the game of the two dead men: won, their coins; lost, they stand up and it is a fight', async () => {
+  const g = players((q) => q.wins(true)), { things, director } = g.ctx; assert.equal(both(g).length, 2); assert.ok(both(g).every((e) => e.asleep && e.still)); assert.ok(director.count === 0, 'they are only sitting there'); assert.ok(stands(g, 'gaming')); nears(g); await settle(g, 5); assert.equal(asked(g), 1); assert.ok(things.coins >= 9 && things.coins <= 15, `${things.coins}`); assert.ok(stands(g, 'gaming_bare')); await settle(g, 3); assert.ok(both(g).every((e) => e.asleep && e.still && !e.aware), 'they do not care'); g.dispose();
+  const h = players((q) => q.wins(false)), { world } = h.ctx; let ends = null; h.ctx.ui.answers = async (o) => { ends = o.ends; return 'yes'; }; h.ctx.hero.guarded = true; nears(h); await settle(h, 1.6); assert.equal(h.run.meets.how, 'lost'); assert.equal(ends.lost, ENCOUNTERS.osselets.lost); assert.equal(h.ctx.things.coins, 0); await settle(h, 2.4); assert.ok(both(h).every((e) => !e.asleep && !e.still && e.aware), 'they are up'); assert.equal(h.ctx.director.count, 2); assert.ok(!h.ctx.director.cleared); assert.ok(world.solids[1].off && world.solids[2].off, 'their places are free'); assert.ok(!world.solids[0].off, 'the stone stays'); h.dispose();
+});
+
+test('he walks on: the third one comes out of the dark, and the two others go on sitting there', async () => {
+  const g = players(); g.ctx.ui.answers = 'no'; nears(g); await settle(g, 3); const third = g.ctx.enemies.filter((e) => e.group === 'third'); assert.equal(third.length, 1); assert.ok(third[0].aware && third[0].weapon === 'serpe' || third[0].spawn.weapon === 'serpe'); assert.ok(both(g).every((e) => e.asleep && e.still)); assert.ok(!g.ctx.director.cleared); g.dispose();
+});
+
+test('one of the two is struck where he sits: both get up', async () => {
+  const g = players(), [a, b] = both(g); g.ctx.hero.place(0, 9, Math.PI); g.scorch(a, 0.2); a.woken(g.ctx.hero); await settle(g, 3); assert.ok(a.aware && b.aware && !a.asleep && !b.asleep); assert.ok(!a.still && !b.still); assert.equal(g.ctx.director.count, 2); assert.ok(g.run.meets.mark.done, 'nobody plays with them any more'); nears(g); await settle(g, 1); assert.equal(asked(g), 0); g.dispose();
+});
+
+test('luck weighs on what he plays for, but nobody is sure to win', () => {
+  const g = players(), odds = (luck) => { g.run.boons.luck = luck; let n = 0; for (let i = 0; i < 1500; i++) if (who(g).plays('yes') === 'yes') n++; return n / 1500; }, [a, b, c] = [0, 2, 9].map(odds); assert.ok(Math.abs(a - 0.5) < 0.05, `${a}`); assert.ok(b > a + 0.15, `${b}`); assert.ok(c > 0.8 && c < 0.9, `${c}`); assert.equal(who(g).plays('no'), 'no'); g.dispose();
+});
+
+test('what the others are told of the dead: the candle, the bird, the game', () => {
+  const told = (key, how, o = {}) => { const g = there(key, o); g.ctx.net = { say() {}, busy: true, there: [], allies: [], step() {}, frame() {}, leave() {}, crowd: [], leads: false }; g.run.meets.told(how); run(g, 4); g.ctx.net = null; return g; };
+  let g = told('bougies_corps', 'yes'); assert.equal(g.ctx.stage.flames.size, 1); assert.ok(!g.run.boons.wake, 'it is lit for all, and gives to one'); g.dispose(); g = told('oiseau_main', 'yes'); assert.equal(g.run.boons.luck, 0); assert.ok(who(g).bird.gone); g.dispose();
+  g = told('osselets', 'yes', { more: seated }); assert.equal(g.ctx.things.coins, 0); assert.ok(stands(g, 'gaming_bare')); g.dispose();
 });

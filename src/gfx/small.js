@@ -33,6 +33,18 @@ function bone(at, r, n = 10, sides = 6, pos = [], col = [], by = null) {
   for (let i = 1; i <= n; i++) { const w = ring(i / n), k = (r((i - 0.5) / n) / thick) ** 6, c = by || COAL.map((v, j) => v + (WORN[j] - v) * k); for (let j = 0; j < sides; j++) { pos.push(...q[j], ...q[j + 1], ...w[j], ...w[j], ...q[j + 1], ...w[j + 1]); for (let m = 0; m < 6; m++) col.push(...c); } q = w; }
   return [pos, col];
 }
+// Something that has feathers, along z: rings [how thick, how high, how far]. Dark above, pale below. beak: from this ring on it is horn.
+const SLATE = [0.036, 0.036, 0.040], BREAST = [0.46, 0.40, 0.32], HORN = [0.10, 0.085, 0.06];
+function feathers(rings, beak = 99, sides = 8, pos = [], col = []) {
+  const at = ([r, y, z], k) => { const a = (k / sides) * 6.2832; return [Math.sin(a) * r * 0.92, y - Math.cos(a) * r, z]; };
+  for (let i = 1; i < rings.length; i++) for (let k = 0; k < sides; k++) { const p = at(rings[i - 1], k), q = at(rings[i - 1], k + 1), u = at(rings[i], k), v = at(rings[i], k + 1), low = Math.cos(((k + 0.5) / sides) * 6.2832); pos.push(...p, ...q, ...u, ...u, ...q, ...v); for (let m = 0; m < 6; m++) col.push(...(i >= beak ? HORN : low > 0.3 && i > 2 ? BREAST : SLATE).map((c) => c * (0.85 + 0.3 * ((i * 7 + k * 5) % 3) / 2))); }
+  return [pos, col];
+}
+// One wing, open: from its shoulder outwards, three long feathers wide.
+function wing(k) {
+  const pos = [], col = [], edge = [[0, 0, 0.040], [0.070, 0.010, 0.052], [0.150, 0.006, 0.030], [0.215, -0.004, -0.024]], back = [[0, 0, -0.062], [0.066, 0.004, -0.072], [0.132, 0.000, -0.070], [0.190, -0.006, -0.066]], put = (a, b, c, d) => { for (const [p, q, r] of [[a, b, c], [c, b, d], [a, c, b], [c, d, b]]) pos.push(p[0] * k, p[1], p[2], q[0] * k, q[1], q[2], r[0] * k, r[1], r[2]); };
+  for (let i = 1; i < 4; i++) { put(edge[i - 1], edge[i], back[i - 1], back[i]); for (let m = 0; m < 12; m++) col.push(...SLATE.map((c) => c * (m > 5 ? 2.2 : 0.8 + 0.25 * i))); } return [pos, col];
+}
 const knob = (t, a, w) => Math.exp(-(((t - a) / w) ** 2)), curve = (r, from, to) => (t) => { const a = from + (to - from) * t; return [Math.cos(a) * r, Math.sin(a) * r, 0]; };
 const MAKE = {
   flask: () => shape(...wheel([[0, -0.085, DARK], [0.036, -0.085, DARK], [0.052, -0.05, CLAY], [0.056, -0.005, CLAY], [0.045, 0.04, CLAY], [0.02, 0.068, DARK], [0.016, 0.1, CLAY], [0.024, 0.108, PALE], [0.012, 0.108, DARK]])),
@@ -72,9 +84,18 @@ const MAKE = {
   },
   stitches: () => { const g = bone((t) => [t * 0.062 - 0.031, 1.583, 0.158 - 0.010 * (t * 2 - 1) ** 2], () => 0.0032, 4, 4, [], [], COAL); for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.0092; bone((t) => [x + 0.002 * (i % 2), 1.569 + t * 0.028, 0.161 - x * x * 9], () => 0.0026, 2, 4, ...g, COAL); } return shape(...g); },
   bone_hush: () => shape(...bone(curve(0.03, -1.9, 2.4), (t) => 0.007 + 0.006 * knob(t, 0, 0.16), 8, 5)),
+  // a small bird, larger than it would be: its body with the wings shut, from its tail on, its head, and each of its wings when they are open. It looks along z; its feet are at 0, its neck at BIRD.neck, its shoulders at BIRD.wing
+  bird: () => shape(...feathers([[0.001, 0.034, -0.196], [0.011, 0.036, -0.150], [0.015, 0.040, -0.110], [0.037, 0.049, -0.066], [0.054, 0.058, -0.014], [0.053, 0.069, 0.034], [0.038, 0.088, 0.066], [0.029, 0.103, 0.080]])),
+  bird_head: () => shape(...feathers([[0.026, -0.010, -0.010], [0.036, 0.008, 0.002], [0.034, 0.017, 0.020], [0.020, 0.015, 0.040], [0.008, 0.012, 0.050], [0.0055, 0.010, 0.060], [0.0008, 0.006, 0.076]], 4)),
+  bird_wing_l: () => shape(...wing(1)), bird_wing_r: () => shape(...wing(-1)),
 };
+export const BIRD = { neck: [0, 0.100, 0.076], wing: [0.036, 0.082, 0.028] };
 const made = new Map();
 export const small = (id) => { if (!MAKE[id]) id = 'flask'; if (!made.has(id)) made.set(id, MAKE[id]()); return made.get(id); };
+// It stands there, k times as large as in a hand. y: where its foot is. foot: how far that is under its middle.
+export function standing(by, id, { x, y, z, k = 1, yaw = 0, foot = 0 }) {
+  const m = new Mesh(by.shape(id), by.material), c = Math.cos(yaw) * k, s = Math.sin(yaw) * k; m.matrixAutoUpdate = false; m.name = 'small'; m.matrix.set(c, 0, s, x, 0, k, 0, y + foot * k, -s, 0, c, z, 0, 0, 0, 1); m.matrixWorld.copy(m.matrix); return m;
+}
 // On the ground, on its side, and larger than it was in the hand: from where one looks at it, it has to be seen. by: { shape, material }, as his hands have it.
 const LARGER = 1.75;
 export function lying(by, id, x, z, yaw = 0) {

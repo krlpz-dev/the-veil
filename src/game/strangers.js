@@ -1,9 +1,10 @@
 import { Mesh } from 'three';
 import { poses } from '../anim/beside.js';
 import { twin } from '../anim/flesh.js';
-import { qarc, qmuli, qrot } from '../anim/flat.js';
+import { qarc, qmul, qmuli, qrot } from '../anim/flat.js';
 import { J } from '../anim/skeleton.js';
 import { villager } from '../data/wear.js';
+import { BIRD, standing } from '../gfx/small.js';
 import { nearestOnPath } from '../world/geom.js';
 import { thing } from './things.js';
 
@@ -239,4 +240,108 @@ export class Sewn extends Someone {
   *ends(how) { yield how === 'yes' ? 0.6 : 0.3; if (how === 'no') this.me.run.boons.names(); }
 }
 
-export const STRANGERS = { anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn };
+// ---- those who are already dead --------------------------------------------------------------------------------------------
+const WAX = { foot: 0.075, wick: 0.083, over: 0.015 };                         // a candle, in metres of what one has in his hand: from its middle down to its foot, up to its wick; from there to its flame
+// A candle that stands somewhere, larger than it would be. size: how large its flame is.
+class Candle {
+  constructor(ctx, at, k, size) { this.ctx = ctx; this.size = size; const by = ctx.hero.body?.weapons?.small; this.tip = { x: at.x, y: at.y + (WAX.foot + WAX.wick + WAX.over) * k, z: at.z }; if (by?.shape && ctx.stage.scene) { this.mesh = standing(by, 'candle', { ...at, k, foot: WAX.foot, yaw: 0.7 }); ctx.stage.scene.add(this.mesh); } }
+  lights(index) { if (this.flame) return; this.flame = this.ctx.stage.fx.flame?.(this.tip, this.size, 'candles') || null; if (this.flame && index !== undefined) this.flame.index = index; }
+  goesOut() { this.flame?.remove(); this.flame = null; }
+  dispose() { this.goesOut(); this.mesh?.removeFromParent(); this.mesh = null; }
+}
+
+// Somebody under a cloth, on a stone, among candles. One of them has gone out. Under the cloth there is nobody.
+const LONE = [0.86, 0.415, 0.33];                                              // where it stands: on the stone, at the end that is on the side of the way
+export class Wake {
+  constructor(me) {
+    this.me = me; this.kneels = true; this.high = 0.55; this.here = true; this.gone = false; const { ctx, at } = me; this.sprite = ctx.stage.sprite?.('wake', at.x, at.z, { s: 1, flip: at.side < 0 }) || { ...none };
+    this.candle = new Candle(ctx, { x: at.x + LONE[0] * at.side, y: LONE[1], z: at.z + LONE[2] }, 2, 1.25);
+  }
+  turns(how) { this.here = false; if (how === 'yes') this.candle.lights(this.me.at.light); else { this.sprite.id = 'wake_bare'; this.me.ctx.audio.stuff?.('cloth', { dur: 0.6, gain: 0.3, rate: 0.8 }); } }
+  *ends(how) { if (how === 'yes') this.me.run.boons.wakes(); yield 0.4; }
+  update() {}
+  struck() { return false; }
+  dispose() { this.sprite.remove(); this.candle.dispose(); }
+}
+
+// Something small and alive in the hollow of two hands. It turns by little jumps, and looks with one eye, then with the other. When it goes, it goes up.
+const HOPS = [0.7, 2.6], LEAVES = 1.9, BEATS = 8, SITS = 0.020;                 // seconds between two of its jumps; how long one sees it go; how often its wings beat; metres from the hollow of the hands to its feet
+class Bird {
+  constructor(b) {
+    const s = b.weapons?.small; this.b = b; this.on = !!(s && b.material); this.yaw = this.to = 0.4; this.look = this.eye = 0; this.next = 1; this.t = -1; this.p = new Float32Array(9); this.q = new Float32Array(16); if (!this.on) return;
+    const one = (id) => { const m = new Mesh(s.shape(id), s.material); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = id; b.group.add(m); return m; }; [this.body, this.head, this.left, this.right] = ['bird', 'bird_head', 'bird_wing_l', 'bird_wing_r'].map(one); this.left.visible = this.right.visible = false;
+  }
+  // at: [x, y, z] where it sits
+  update(dt, at, facing) {
+    if (!this.on || this.gone) return; const { p, q, b } = this; let pitch = -0.12, roll = 0, flap = 0;
+    if (this.t < 0) {
+      this.next -= dt; if (this.next <= 0) { this.next = HOPS[0] + Math.random() * (HOPS[1] - HOPS[0]); if (Math.random() < 0.4) this.to = (Math.random() - 0.5) * 2.4; else this.eye = (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.6); }
+      const k = 1 - Math.exp(-24 * dt); this.yaw += (this.to - this.yaw) * k; this.look += (this.eye - this.look) * k; p[0] = at[0]; p[1] = at[1]; p[2] = at[2]; this.way = facing + this.yaw;
+    } else {
+      this.t += dt; const u = this.t / LEAVES; if (u >= 1) { this.gone = true; this.drops(); return; } const { from, dir } = this, e = u * u * (3 - 2 * u); this.look *= 1 - Math.min(1, dt * 6);
+      p[0] = from[0] + dir[0] * (e * 3.6 + u * 0.3); p[1] = from[1] + 4.6 * u ** 1.35 + 0.05 * Math.sin(this.t * BEATS * 6.2832); p[2] = from[2] + dir[1] * (e * 3.6 + u * 0.3); this.way = Math.atan2(dir[0], dir[1]); pitch = -0.75 + 0.35 * u; roll = 0.25 * Math.sin(this.t * 5); flap = Math.sin(this.t * BEATS * 6.2832) * 0.95 + 0.25;
+    }
+    turned(q, 0, this.way, pitch, roll); b.carry(this.body, p, q);
+    const put = (m, [x, y, z], yaw, bow, lean) => { qrot(p, 3, q, 0, x, y, z); p[6] = p[0] + p[3]; p[7] = p[1] + p[4]; p[8] = p[2] + p[5]; turned(q, 4, yaw, bow, lean); qmul(q, 8, q, 0, q, 4); b.carry(m, p.subarray(6), q.subarray(8)); };
+    put(this.head, BIRD.neck, this.look, this.t < 0 ? 0.1 : 0.3, 0); if (this.t < 0) return; const [x, y, z] = BIRD.wing; put(this.left, [x, y, z], 0, 0, flap); put(this.right, [-x, y, z], 0, 0, -flap);
+  }
+  // dir: that way over the ground
+  flies(dir) { if (this.gone || this.t >= 0) return; if (!this.on) { this.gone = true; return; } this.t = 0; this.from = [...this.p.subarray(0, 3)]; this.dir = dir; this.left.visible = this.right.visible = true; }
+  drops() { for (const m of [this.body, this.head, this.left, this.right]) m?.removeFromParent(); this.gone = true; }
+}
+// yaw, then what bows it, then what leans it
+const turned = (q, o, yaw, bow, lean) => { const a = Math.sin(yaw / 2), b = Math.cos(yaw / 2), c = Math.sin(bow / 2), d = Math.cos(bow / 2), e = Math.sin(lean / 2), f = Math.cos(lean / 2), x = b * c, y = a * d, z = -a * c, w = b * d; q[o] = x * f + y * e; q[o + 1] = y * f - x * e; q[o + 2] = z * f + w * e; q[o + 3] = w * f - z * e; };
+
+// A dead woman on a stone. What she has in her hands is alive, and has not found out that it could go.
+const DEAD = { hair: 'hair_mane', beard: null, top: 'gown', legs: 'rags', cape: null, dyes: { hair: [0.30, 0.26, 0.25], skin: [2.2, 3.1, 4.0], top: [5.2, 5.5, 5.9] } };
+const DARK = 3.5, MOON = { y: 1.5, radius: 2.7, intensity: 0.75 };               // seconds, once it has gone; a little light that comes down to her through the branches, as long as something is alive there
+export class Bearer extends Someone {
+  constructor(me) { super(me, DEAD, null, 'cups_out'); this.high = 0.85; this.kneels = true; this.dry = true; const { ctx, at } = me; this.moon = ctx.stage.pale?.(at.x + 0.1 * at.side, MOON.y, at.z + 0.55, MOON); }
+  get makes() { return 'cups'; }
+  has(b) { this.bird = new Bird(b); if (!this.here) this.bird.drops(); }
+  // Between the two palms. After it has gone the hands are what they are.
+  after(dt) { const b = this.body, { bird, moon } = this; if (moon && bird && (bird.gone || bird.t >= 0) && (moon.lit -= dt / DARK) <= 0) { moon.remove(); this.moon = null; } if (!b || !bird || bird.gone) return; if (!this.dead) { b.palm(P, Q); const g = b.asset.grip.R.pos, h = J.RightHand; qrot(P, 3, b.quat, h * 4, g[0], g[1], g[2]); for (let i = 0; i < 3; i++) SEAT[i] = (P[i] + P[3 + i] + b.pos[h * 3 + i]) / 2; SEAT[1] += SITS; } bird.update(dt, SEAT, b.yaw); }
+  goes() { const { at, ctx } = this.me, { hero, audio } = ctx, dx = at.x - hero.x, l = Math.hypot(dx, 1.4) || 1; if (!this.bird || this.bird.gone || this.bird.t >= 0) return; this.bird.flies([dx / l || -at.side * 0.5, -1.4 / l]); audio.stuff?.('wings', { dur: 0.9, gain: 0.5, rate: 1.5, x: dx }); }
+  lives() {}
+  // He has seen it go on the page. The others see it go here.
+  turns(how) { this.here = false; this.holds(how === 'yes' ? 'cups_open' : 'cups_kept'); if (this.me.mark?.mine) this.bird?.drops(); else this.goes(); }
+  *ends(how) { if (how === 'yes') this.me.run.boons.lucky(); yield 0.4; }
+  dies(c) { this.goes(); super.dies(c); }
+  dispose() { this.moon?.remove(); super.dispose(); }
+}
+const SEAT = [0, 0, 0];
+
+// Two dead men on both sides of a game. They are two of the dead of the place (src/world/meets.js), and they sleep: whoever loses wakes them, and so does whoever strikes one of them. There was a third one, and he is not far.
+const HAND = [-0.27, 0.115, 0.03], WINS = [0.5, 0.12, 0.85], STAKE = [9, 7], GETS = 0.35, COMES = [3.2, 0.4], WAITS = 3;      // the candle on their stone; how often one wins, with each level of luck, and at most; how many coins, at least and more; seconds between the two of them; metres: from behind the stone; seconds the others give to whoever is still behind his page
+export class Players {
+  constructor(me) {
+    const { ctx, at } = me, a = ctx.assets?.chars?.gueux; this.me = me; this.kneels = true; this.high = 0.35; this.here = true; this.gone = false; this.t = -1; if (a?.clips?.skel) poses(a, this.makes);
+    this.stone = ctx.stage.sprite?.('gaming', at.x, at.z, { s: 1, flip: at.side < 0 }) || { ...none }; this.candle = new Candle(ctx, { x: at.x + HAND[0] * at.side, y: HAND[1], z: at.z + HAND[2] }, 1.5, 1); this.candle.lights(at.light);
+    this.off = ctx.bus.on('kill', ({ target }) => this.leaves(target));
+  }
+  get makes() { return 'plays'; }
+  get both() { return (this._both ||= (() => { const l = this.me.ctx.enemies.filter((e) => e.group === 'players' && e.spawn.up); return l.length ? l : null; })()) || []; }
+  // His place is free as soon as he is not on it any more.
+  leaves(e) { const i = this.both.indexOf(e), s = this.me.ctx.world?.solids?.[this.me.at.seats?.[i]]; if (s) s.off = true; }
+  // Is it his? The small bones say so.
+  plays(how) { const { run } = this.me, [half, more, most] = WINS; return how !== 'yes' || run.rng.chance(Math.min(most, half + more * run.boons.luck)) ? how : 'lost'; }
+  turns(how) { this.here = false; if (how === 'yes') this.stone.id = 'gaming_bare'; if (how === 'lost') for (const e of this.both) if (e.asleep) e.sleepPose = 'plays_kept'; }
+  *ends(how) {
+    const { run, at } = this.me; if (how === 'yes') { yield* run.marks.gives({ coins: STAKE[0] + Math.floor(run.rng.next() * STAKE[1]) }, { x: at.x, z: at.z }); yield 0.4; } else { this.comes(how); yield 0.2; }
+  }
+  // One of the others was there. He has not closed his page yet.
+  sinks() { if (this.me.how !== 'yes') this.t = WAITS; }
+  comes(how) {
+    if (this.came) return; this.came = true; if (how === 'lost') { this.wakes(); return; } const { ctx, at } = this.me, { director, net, hero, kit } = ctx; if (net?.busy && !net.leads) return;
+    const p = { x: at.x + COMES[1] * at.side, z: at.z - COMES[0] }, q = kit.nearestFloor?.(p.x, p.z, ctx.world, 0.45, {}) || p, e = director.add({ type: 'gueux', x: q.x, z: q.z, yaw: Math.atan2(hero.x - q.x, hero.z - q.z), group: 'third', trigger: 'hunt', weapon: 'serpe', look: villager(ctx.rng.fork(), 'reaper') }); director.cleared = false; e?.emerge?.();
+  }
+  wakes() { if (this.up !== undefined) return; this.up = 0; this.here = false; if (this.me.mark) this.me.mark.done = true; }
+  update(dt) {
+    const { both } = this; if (this.t > 0 && (this.t -= dt) <= 0) this.comes(this.me.how); for (const e of both) if (e.alive && e.aware) e.stirs(); if (both.some((e) => !e.alive || e.aware)) this.wakes(); if (this.up === undefined) return;
+    this.up += dt; both.forEach((e, i) => { if (!e.alive || e.rising || !e.asleep) { if (!e.asleep && (e.rose = (e.rose || 0) + dt) > 0.8) this.leaves(e); return; } if (this.up >= i * GETS) e.getUp(); });
+  }
+  struck() { return false; }
+  dispose() { this.off(); this.stone.remove(); this.candle.dispose(); }
+}
+
+export const STRANGERS = { anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players };

@@ -44,8 +44,8 @@ export class Marks {
     if (m.loot) {
       const fight = FIGHTS.has(build.kind);
       // The first place always gives something from the second life on: two lives never start the same way.
-      const p = !fight ? 0.6 : node.step <= 1 ? (run.world.deaths > 0 ? 1 : 0) : node.step === 2 ? 0.45 : node.step === 7 ? 1 : 0.42;
-      if (r.chance(p)) this.add('loot', m.loot, fight);
+      const p = !fight ? 0.6 : node.step <= 1 ? (run.world.deaths > 0 ? 1 : 0) : node.step === 2 ? 0.45 : node.step === 7 ? 1 : 0.42, luck = run.shared ? 0 : run.boons?.luck || 0;      // what is there is the same for all of them: their luck does not count
+      if (r.chance(1 - (1 - p) * 0.8 ** luck)) this.add('loot', m.loot, fight);
     }
     for (const p of growing(this.ctx, r, this.list)) Object.assign(this.add('stash', p), { found: p.found });
     if (m.lady && !run.ladySeen) this.lady = { x: m.lady.x, z: m.lady.z, t: 0, sprite: null };
