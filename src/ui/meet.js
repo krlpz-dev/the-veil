@@ -1,7 +1,8 @@
 import { plate } from './closer.js';
-import { image } from './press.js';
+import { grid, image } from './press.js';
 import { Say } from './say.js';
 import { Scene } from './scene.js';
+import { breaks } from './word.js';
 
 // Somebody one comes across, or something. A painting that lives, one sentence that says what is there, and two plates. What he has chosen happens before his eyes, one sentence says how it ended, and it goes out by itself.
 //
@@ -12,6 +13,13 @@ import { Scene } from './scene.js';
 const COMES = 1.6, GOES = 0.5, TELLS = 0.8, ASKS = 0.45, STAYS = 2.6, SPEAKS = 0.052, LETTERS = [0.55, 1.5];      // seconds: out of the dark, back into it; until the words, until the plates after them; how long the last sentence stays; for each letter he says; how long a sentence takes to be there
 const LINE = 21, TIP = 0.045, TALL = 0.98, BROAD = 0.52;                     // css px; where the end of his fingers is on the picture of his arm, how tall that is, in heights of the screen; a screen narrower than this for its height shows it smaller
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t), mix = (a, b, k) => a + (b - a) * k, make = (cls) => { const e = document.createElement('div'); e.className = cls; return e; };
+
+// The letters on the plates: as large as the longest of them allows, the same on all of them, and a plate grows a little before they shrink. each, most: how wide a plate is, and may be. [css px of a letter, css px of a plate]
+const LARGE = 28, EM = 21, RIM = 34;
+function letters(list, each, most = each) {
+  const dots = Math.max(...list.map((q) => breaks(q.text, 1e4, 'small').wide)); let k = Math.max(1, Math.round((LARGE / EM) * grid.dpr)); while (k > 1 && (dots * k) / grid.dpr + RIM > most) k--;
+  return [(k * EM) / grid.dpr, Math.max(each, Math.min(most, Math.ceil((dots * k) / grid.dpr + RIM)))];
+}
 
 // ---- his own hand ---------------------------------------------------------------------------------------------------------
 // It comes from under the screen. goes(x, y, k): the end of its fingers on its way to that point of the painting.
@@ -92,8 +100,8 @@ export async function meet(ui, page) {
   }
   const room = (list) => { ways = make('pick3'); ways.style.height = `${list * 58 + (list - 1) * 10}px`; foot.append(ways); };                                       // what can be pressed has its place before it is there, and after
   function offers(list, fn) {
-    const W = ui.vw, side = !page.talk && list.length === 2 && list.every((q) => q.text.length < 13), each = side ? Math.min(190, (W - 42) / 2) : Math.min(360, W - 40), box = ways; let used = false; box.replaceChildren(); box.className = side ? 'pick3' : 'pick3 high'; box.style.pointerEvents = '';
-    for (const q of list) { const size = Math.min(side && each < 160 ? 25 : 28, Math.floor((each - 36) / Math.max(q.text.length * 0.44, 1))), b = plate(ui, q.text, () => { if (used || over) return; used = true; fn(q); }, { how: q.how || q.id, main: false, size, wide: each }); box.append(b); } box.style.opacity = 0; clock.run(0.35, (k) => { box.style.opacity = k; });
+    const W = ui.vw, side = !page.talk && list.length === 2 && list.every((q) => q.text.length < 13), [size, each] = side ? letters(list, Math.min(190, (W - 42) / 2)) : letters(list, Math.min(360, W - 40), W - 36), box = ways; let used = false; box.replaceChildren(); box.className = side ? 'pick3' : 'pick3 high'; box.style.pointerEvents = '';
+    for (const q of list) { const b = plate(ui, q.text, () => { if (used || over) return; used = true; fn(q); }, { how: q.how || q.id, main: false, size, wide: each }); box.append(b); } box.style.opacity = 0; clock.run(0.35, (k) => { box.style.opacity = k; });
   }
   async function clears() { ways.style.pointerEvents = 'none'; await clock.run(0.2, (k) => { ways.style.opacity = 1 - k; }); ways.replaceChildren(); }
 
