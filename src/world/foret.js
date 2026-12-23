@@ -8,7 +8,7 @@ import { shape } from './shapes.js';
 import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
 import { clues } from './clues.js';
-import { meets } from './meets.js';
+import { meets, widens } from './meets.js';
 import { overgrow } from './masonry.js';
 
 const SIZE = { solitude: [17, 35, 40], meute: [18, 37, 44], silence: [17, 29, 34], embuscade: [18, 37, 44], feu: [16.5, 27, 30], page: [16.5, 28, 31], boss: [18, 31, 34], depart: [17, 28, 28] };
@@ -29,7 +29,7 @@ export function foret(node, meta) {
   const starts = kind === 'depart', C = starts ? hideout(d, scene) : way(d, form), F = d.field();
   for (const l of d.lanes) F.ribbon(l.filter((_, i) => i % 2 === 0 || i === l.length - 1));
   F.add(oval(C.x, C.z, C.r * 1.08, C.r * 0.96, r.range(-0.4, 0.4)), 1.3);
-  const nook = kind === 'boss' || starts ? null : pocket(d, C); if (nook) F.add(disc(nook.x, nook.z, 1.8), 0.9);
+  const nook = kind === 'boss' || starts ? null : pocket(d, C); if (nook) F.add(disc(nook.x, nook.z, 1.8), 0.9); widens(d, F, [nook]);
   F.rough(d.noise, 0.4, 3).rough(d.noise, 0.12, 0.9, 1);
   if (!starts) F.cut(slab(0, d.entry.z + 6.8, W, 5), 0.5); F.cut(slab(0, b.minZ + 4.6 - 6.9, W, 5), 0.5);
   d.land(F);

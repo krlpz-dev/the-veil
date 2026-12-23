@@ -1221,6 +1221,11 @@
       "name": "Deep Hood",
       "line": "",
       "effect": "It protects the head well."
+    },
+    "sheet": {
+      "name": "Black Sheet",
+      "line": "A black cloth, strangely light.",
+      "effect": "It protects the chest a little."
     }
   },
   "ITEMS": {

@@ -14,7 +14,7 @@ const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const REST = 0.84, LOW = 0.83;                                          // the size of a weapon that sleeps, and of what lies in the low niches
 // Where there is no niche: his hands, and what is on him.
 const NONE = { held: [231, 157, 100, 509], cape: [168, 8, 226, 112], top: [152, 120, 258, 214], legs: [180, 334, 202, 346] };
-const ON = ['top', 'legs', 'cape'], FALLS = { hood: 'hood_fall', cloak: 'cloak_fall' }, OVER = { hood: 'hood', cloak: 'cape', mantle: 'cape' }, SKIN = { top: 'shirt', legs: 'rags', cape: null };
+const ON = ['top', 'legs', 'cape'], FALLS = { hood: 'hood_fall', cloak: 'cloak_fall', sheet: 'cloak_fall' }, OVER = { hood: 'hood', cloak: 'cape', mantle: 'cape', sheet: 'cape' }, SKIN = { top: 'shirt', legs: 'rags', cape: null };
 // Where he can be open: two ends and a point between them, in dots of the engraving. His left is on our right.
 const CUTS = { head: [[258, 76, 271, 95, 286, 112]], chest: [[298, 193, 322, 212, 347, 219], [306, 214, 324, 226, 342, 231]], armL: [[362, 138, 374, 160, 378, 188]], armR: [[196, 138, 184, 160, 180, 188]], legL: [[310, 376, 324, 400, 328, 434]], legR: [[252, 376, 238, 400, 234, 434]] };
 const LEFT = new Set([3, 4, 7, 8]), cutsOf = (o) => CUTS[o.part === 'arm' || o.part === 'leg' ? o.part + (LEFT.has(o.seg) ? 'L' : 'R') : o.part] || CUTS.chest;
@@ -39,9 +39,9 @@ export class Slab {
   // What is drawn on an empty lid, as a shape.
   shape(draw) { const [w, h] = this.d.size, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; draw(g); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); return tones(c, this.w, this.h, 0, 0, w, h); }
 
-  // His stone, then his clothes, one over the other. A cape that has been in a breach is black on him too.
+  // His stone, then his clothes, one over the other. A cape that has been in a breach is black on him too, and so is the sheet of a mirror.
   dress(at, away = new Set()) {
-    const id = (p) => { const t = at[p]; return t && !away.has(t) ? t.id : SKIN[p]; }, top = id('top'), legs = id('legs'), cape = id('cape'), night = !!cape && !!at.cape?.black, key = [top, legs, cape, night].join(); if (key === this.worn) return; this.worn = key; this.on = { top, legs, cape };
+    const id = (p) => { const t = at[p]; return t && !away.has(t) ? t.id : SKIN[p]; }, top = id('top'), legs = id('legs'), cape = id('cape'), night = cape === 'sheet' || (!!cape && !!at.cape?.black), key = [top, legs, cape, night].join(); if (key === this.worn) return; this.worn = key; this.on = { top, legs, cape };
     const [w, h] = this.d.size, c = (this.man ||= document.createElement('canvas')), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h; g.drawImage(this.tomb, 0, 0, w, h, 0, 0, w, h);
     for (const name of [FALLS[cape], legs, top, OVER[cape]]) this.put(g, name, night && (name === FALLS[cape] || name === OVER[cape])); this.lid0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
   }

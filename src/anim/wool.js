@@ -10,6 +10,7 @@ import { twin } from './flesh.js';
 const CUT = {
   hero: { cloth: { cols: 7, rows: 12, width: 1.06, length: 1.36, torn: 0.1, seed: 7 }, dye: [146, 157, 156], worn: [84, 78, 68], streaks: 0.24 },      // cut from the same cloth as the hood, down to the ankles; the hem has seen the mud
   cloak: { cloth: { cols: 7, rows: 11, width: 1.0, length: 1.24, back: 0.135, drop: 0.09, torn: 0.22, seed: 11 }, dye: [92, 78, 62], worn: [70, 60, 48], streaks: 0.4, under: 0.12 },      // it comes out from under the short one
+  sheet: { cloth: { cols: 7, rows: 12, width: 1.12, length: 1.3, back: 0.135, drop: 0.08, torn: 0.03, seed: 5 }, dye: [150, 150, 156], worn: [112, 110, 110], streaks: 0.16, under: 0.12 },      // what covered a mirror: fine, whole, and it touches the ground
   noble: { cloth: { cols: 7, rows: 10, width: 1.12, length: 1.3, torn: 0.2, seed: 3 }, dye: [42, 15, 16], worn: [96, 62, 40] },
 };
 const dyed = new Map();

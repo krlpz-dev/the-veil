@@ -23,6 +23,9 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
   lies     y                   from there down it gets darker while something is laid in front of it
   throws                       things roll over its ground: small bones, coins (scene.js)
   pool     by, of, flat, wide  black water in place of what swings: its middle, its shore, how flat one sees it, half its width
+  sucks    [x, y, r]           a cloth over a mouth: it goes in there and out again with every breath. r: how large the mouth is, in parts of the height
+           fold, drops: true   what closes is a cloth, and it comes down: by: where the ground is
+  dust     [x0, y0, x1, y1]    the wall dust runs down when somebody strikes it from behind
 
 held_hand.webp          his left hand and its sleeve, as he sees them himself: tones above, shape below. It reaches into all of them (hand, on the command line)
 scene_<name>.webp       the painting, in grey
@@ -39,7 +42,11 @@ W, H, CW, CH = 576, 1024, 162, 288
 HERE = Path(__file__).resolve().parent.parent
 # What is done to each of them before it is printed. fix: what the painter has put there and nobody had then: a spot to paint over. over: the same for something large, a piece of ground is laid over it: from, to, half its size, in dots of W x H
 # moved: a piece of it is laid somewhere else: from, to, half its size, how large it is then, how far it is turned (degrees); 'light': only where it is brighter than what is there.  cap: outline, v: no large part of what is in there is brighter than v
+# shifts: outline, [dx, dy]: what is in there is laid somewhere else, and stays where it was as well where nothing covers it.  dims: x, y, near, far, low: it is lit from there, and how much is left of that light beyond far.  gains: outline, how much brighter it is in there, 1 when this is not for the second painting.  keeps: outline: nothing of all this is done to what is in there
 # less: the whole of it is made smaller, and stands that far from the top: the night goes on round it. Below zero: what is above goes out of the picture.  lays: another painting of the same place, and the outline of what is taken from it  tone: gamma, how far the lines stand out, white
+GLOW = ([[.27, .66], [.34, .63], [.44, .66], [.47, .74], [.44, .82], [.27, .82]], .74)
+CANDLE = [[.322, .722], [.336, .722], [.342, .742], [.340, .756], [.320, .756], [.318, .742]]
+HORSES = [[0, .80], [.10, .785], [.17, .745], [.25, .725], [.33, .728], [.42, .695], [.52, .69], [.62, .69], [.72, .73], [.78, .77], [.86, .775], [.97, .77], [1, .80], [1, 1.2], [0, 1.2]]
 ALL, SHIRT = [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, .40], [.14, .39], [.32, .35], [.36, .345], [.40, .42], [.50, .56], [.58, .46], [.64, .345], [.68, .345], [.84, .39], [1, .42], [1, .72], [.80, .70], [.68, .76], [.56, .80], [.40, .78], [.24, .70], [0, .74]]
 RAW = {'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, .85, .92)),
        'pool': dict(src='pool_2.png', over=[((330, 720), (460, 158), (62, 78)), ((300, 900), (440, 782), (74, 66))], tone=(.80, .9, .84)),
@@ -53,7 +60,12 @@ RAW = {'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], ton
        'sewn': dict(src='sewn_2.png', cap=[(SHIRT, .50)], less=(.73, .02), tone=(.98, .9, .92)), 'scream': dict(src='sewn_2b.png', cap=[(SHIRT, .50)], less=(.73, .02), tone=(.98, .9, .92)),
        'wake': dict(src='wake_3.png', cap=[(ALL, .66)], less=(1, -.12), tone=(1.0, .9, .94)), 'bare': dict(src='wake_3b.png', cap=[(ALL, .66)], less=(1, -.12), tone=(1.0, .9, .94)),
        'bird': dict(src='bird_1.png', closed='bird_1b.png', cap=[(ALL, .62)], tone=(1.0, .95, .90)),
-       'bones': dict(src='bones_1.png', lays=[('bones_1b.png', [[0, .505], [.30, .505], [.36, .49], [.42, .50], [.55, .50], [.58, .49], [.65, .53], [1, .55], [1, 1], [0, 1]])], fix=[(.4845, .4510, .012, .0065)], tone=(.86, .9, .84)), 'stare': dict(src='bones_1b.png', tone=(.86, .9, .84))}
+       'bones': dict(src='bones_1.png', lays=[('bones_1b.png', [[0, .505], [.30, .505], [.36, .49], [.42, .50], [.55, .50], [.58, .49], [.65, .53], [1, .55], [1, 1], [0, 1]])], fix=[(.4845, .4510, .012, .0065)], tone=(.86, .9, .84)), 'stare': dict(src='bones_1b.png', tone=(.86, .9, .84)),
+       'roots': dict(src='roots_3.png', cap=[(ALL, .72)], less=(1, -.05), tone=(1.0, .95, .84)), 'freed': dict(src='roots_3b.png', cap=[(ALL, .72)], less=(1, -.05), tone=(1.0, .95, .84)),
+       'coach': dict(src='coach_3.png', closed='coach_3b.png', shifts=[(HORSES, (0, -.08))], gains=[([[.499, .215], [.513, .215], [.526, .35], [.488, .35]], .22, 1)], cap=[(ALL, .62), ([[0, 0], [1, 0], [1, .14], [.7, .082], [.3, .082], [0, .16]], .30)], less=(.86, -.02), tone=(1.0, .95, .84)),
+       'veil': dict(src='veil_3.png', closed='veil_3b.png', gains=[([[.46, .24], [.52, .21], [.58, .23], [.60, .30], [.58, .35], [.53, .37], [.47, .33]], 1.6, 1)], cap=[(ALL, .50)], tone=(1.0, .95, .78)),
+       'wall': dict(src='wall_3.png', gains=[GLOW], dims=(.33, .72, .04, .47, .05), cap=[(ALL, .72)], keeps=[CANDLE], less=(1, -.14), tone=(1.30, .95, .92)),
+       'open': dict(src='wall_3b.png', gains=[([[.40, .70], [.40, .51], [.44, .485], [.44, .43], [.49, .42], [.54, .43], [.54, .485], [.58, .51], [.58, .70]], 6.0), GLOW], dims=(.33, .72, .04, .47, .05), cap=[(ALL, .72)], keeps=[CANDLE], less=(1, -.14), tone=(1.30, .95, .92))}
 soft = lambda a, s: cv2.GaussianBlur(np.asarray(a, np.float32), (0, 0), s)
 
 
@@ -86,10 +98,17 @@ def picture(name, src, closed=False, bare=False):
         p = light.pop() if light and not isinstance(light[-1], str) else i; M = cv2.getRotationMatrix2D((sx * w, sy * h), -turn, k); M[0, 2] += (dx - sx) * w; M[1, 2] += (dy - sy) * h; m = np.zeros((h, w), np.float32)
         cv2.ellipse(m, (int(sx * w), int(sy * h)), (int(rx * w * .86), int(ry * h * .86)), 0, 0, 360, 1, -1) if light else cv2.rectangle(m, (int((sx - rx) * w), int((sy - ry) * h)), (int((sx + rx) * w), int((sy + ry) * h)), 1, -1)
         m = soft(m, rx * w * .12 if light else 2); p, m = cv2.warpAffine(p, M, (w, h), flags=cv2.INTER_CUBIC).astype(np.float32), cv2.warpAffine(m, M, (w, h)); i = (i + (np.maximum(p - i, 0) if light else p - i) * m).clip(0, 255).astype(np.uint8)
+    first = i
+    for outline, (dx, dy) in o.get('shifts', []):
+        m = cv2.resize(area(outline, .8), (w, h), interpolation=cv2.INTER_LINEAR); M = np.float32([[1, 0, dx * w], [0, 1, dy * h]]); m = cv2.warpAffine(m, M, (w, h)); i = (i * (1 - m) + cv2.warpAffine(i, M, (w, h)) * m).clip(0, 255).astype(np.uint8)
+    if 'dims' in o:
+        x, y, near, far, low = o['dims']; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); d = np.clip((np.hypot((xx / w - x) * W / H, yy / h - y) - near) / (far - near), 0, 1); i = (i * (1 - (1 - low) * d * d * (3 - 2 * d))).clip(0, 255).astype(np.uint8)
+    for outline, k in ((q[0], q[1]) for q in o.get('gains', []) if not (closed and len(q) > 2)): i = (i * (1 + (k - 1) * cv2.resize(area(outline, 3), (w, h), interpolation=cv2.INTER_LINEAR))).clip(0, 255).astype(np.uint8)
     for outline, v in o.get('cap', []):
         m = cv2.resize(area(outline, 1.2), (w, h), interpolation=cv2.INTER_LINEAR); u = i.astype(np.float32) / 255; q = cv2.resize(u, (w // 4, h // 4), interpolation=cv2.INTER_AREA)
         for _ in range(3): q = cv2.bilateralFilter(q, 0, .16, 9)
         q = cv2.resize(q, (w, h), interpolation=cv2.INTER_LINEAR); low = np.where(q > v * .6, v * .6 + v * .4 * np.tanh((q - v * .6) / (v * .4) * .55), q); i = (u * (1 + (low / np.maximum(q, .02) - 1) * m) * 255).clip(0, 255).astype(np.uint8)
+    for outline in o.get('keeps', []): m = cv2.resize(area(outline, .7), (w, h), interpolation=cv2.INTER_LINEAR); i = (i * (1 - m) + first * m).astype(np.uint8)
     a = cv2.resize(i, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     if 'less' in o:
         k, top = o['less']; b = cv2.resize(i, (round(W * k), round(H * k)), interpolation=cv2.INTER_AREA).astype(np.float32)[max(0, round(-H * top)):] / 255; bh, bw = b.shape; t, x = max(0, round(H * top)), (W - bw) // 2; a = cv2.copyMakeBorder(b, t, max(0, H - bh - t), x, W - bw - x, cv2.BORDER_REFLECT_101)[:H]

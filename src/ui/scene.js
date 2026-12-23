@@ -20,6 +20,7 @@ import { Vapour } from './vapour.js';
 //   s.sheet [x, y, open]  a cloth hangs from his fingers, there, and hides what is behind it. open: how far it falls to both sides
 //   s.looks(k)            a bird turns its head: 1 the eye that was painted, -1 the other one. By itself it does so now and then (data: swings, looks)
 //   s.things              what rolls over the ground (data: throws): { x, y, high, size, kind, q }. x, y: where it lies in the painting. high, size: in heights of it. kind: 1 a small bone, 2 a coin, 3 a black one. q: how it is turned, seen from here
+//   s.breathes 0..1       how much of his breath is left      s.strikes(k)   somebody strikes this wall from behind: dust runs down from between its stones (data: dust)
 //   s.behind 0..1         what is held (n = 1) is not in front of the painting, it stands behind those who are near in it
 //   s.heart               [x, y]: from where the light comes, and where it goes back to. Its flame, unless somebody says otherwise
 //   s.becomes(id)         another painting in the place of this one. It has to be asked for before (brings), and nobody sees it happen in the dark
@@ -27,7 +28,7 @@ import { Vapour } from './vapour.js';
 const FACE = 0.36, NEARER = 0.035, SLOW = 46;                                // where one looks, in heights of it; how much nearer one comes, and in how many seconds
 const BLINK = [2.6, 6.5], SHUT = 0.2, BREATH = 4.4;                          // seconds between two of them; how long one lasts; from one breath to the next
 const BENDS = 0.38, SINKS = 0.13;                                            // how much larger it is when he bends over it, how much lower, in heights of the screen
-const WITH = { pool: ['held_hand'], mud: ['held_hand', 'held_ring', 'scene_mud_2'], gift: ['scene_gone', 'scene_gone_map'], guard: ['held_hand', 'scene_fallen', 'scene_fallen_map'], flame: ['held_hand'], sewn: ['scene_scream', 'scene_scream_map'], wake: ['held_hand', 'scene_bare', 'scene_bare_map'], bird: ['held_hand', 'held_bird', 'held_feather', 'scene_bird_2'], bones: ['held_hand', 'held_third', 'scene_stare', 'scene_stare_map'] };      // what is held in front of a painting, or comes after it, and has to be there as soon as it is
+const WITH = { pool: ['held_hand'], mud: ['held_hand', 'held_ring', 'scene_mud_2'], gift: ['scene_gone', 'scene_gone_map'], guard: ['held_hand', 'scene_fallen', 'scene_fallen_map'], flame: ['held_hand'], sewn: ['scene_scream', 'scene_scream_map'], wake: ['held_hand', 'scene_bare', 'scene_bare_map'], bird: ['held_hand', 'held_bird', 'held_feather', 'scene_bird_2'], bones: ['held_hand', 'held_third', 'scene_stare', 'scene_stare_map'], roots: ['held_hand', 'large/flask', 'scene_freed', 'scene_freed_map'], coach: ['held_hand', 'large/herbs', 'scene_coach_2'], veil: ['held_hand', 'scene_veil_2'], wall: ['held_hand', 'scene_open', 'scene_open_map'] };      // what is held in front of a painting, or comes after it, and has to be there as soon as it is
 const EASES = 2.4, COUNTS = 6;                                               // how fast what moves calms down; a finger that counts: so many beats, and the last of them it waits
 const GOES = 9, CHEWS = 0.19;                                                // seconds in which somebody who walks away gets as small as he will be; from one syllable to the next
 const LOOKS = [0.5, 2.1], TURNS = 0.085, MANY = 9;                             // seconds between two looks of a bird; how long its head needs; how many things can roll at once
@@ -57,10 +58,35 @@ float water(vec2 w) {
 #endif
 #ifdef FOLD
 uniform sampler2D uAfter; uniform vec4 uFold;                                // the same place, closed | how far it is closed, the line it closes along, how much shorter it is then, how much longer the closed one is before
+#ifdef DROPS
+// A cloth that is pulled off. Its upper edge comes down, one side before the other, and what was behind it is there. k: how much of this point belongs to it.
+float closes(vec2 w, float k) {
+  float c = uFold.x, l = max(0., log2(1024. / uFit.z)); if (c <= 0.) return textureLod(uScene, clamp(w, .002, .998), l).r; float after = textureLod(uAfter, clamp(w, .002, .998), l).r, e = clamp(c * 1.7 - (w.x - .24) * 1.1, 0., 1.); e *= e;
+  vec2 p = w; p.x += (mist(vec2(w.y * 2.6 - c * 1.7, 1.3)) - .5) * .16 * e * (1. - e) * 4.; float up = uFold.y - w.y; if (up > 0.) { p.y = uFold.y - up / mix(1., uFold.z, e); k = smoothstep(.35, .6, part(p, 1.).b) * step(0., p.y); }
+  return mix(after, textureLod(uScene, clamp(p, .002, .998), l).r * (1. - .30 * e), k * smoothstep(1., .92, c));
+}
+#else
 // k: how much of this point belongs to what closes. The open one shrinks towards that line, the closed one was longer than it is: they meet halfway, and one eats into the other.
 float closes(vec2 w, float k) {
   float c = uFold.x, y = uFold.y - w.y, l = max(0., log2(1024. / uFit.z)), n = mist(w * vec2(2.7, 4.1)) * .34; vec2 p = w, q = w; if (y > 0.) { p.y = uFold.y - y / mix(1., mix(1., uFold.z, c), k); q.y = uFold.y - y / mix(1., mix(uFold.w, 1., c), k); }
   return mix(textureLod(uScene, clamp(p, .002, .998), l).r, textureLod(uAfter, clamp(q, .002, .998), l).r, smoothstep(.20 + n, .46 + n, c));
+}
+#endif
+#endif
+#ifdef SUCKS
+uniform vec4 uSucks;                                                         // a mouth behind a cloth: where, how large, how far the cloth has gone in; below zero, how far out
+#endif
+#ifdef DUST
+uniform vec4 uDust; uniform vec2 uShook;                                     // the wall it runs down on: two corners | seconds since somebody has struck it, how hard
+// Threads of it, each from one of the joints, and each a little later than the others.
+float runs(vec2 w) {
+  vec2 u = (w - uDust.xy) / (uDust.zw - uDust.xy); float v = 0.; if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.04 || uShook.x > 3.4) return 0.;
+  for (int j = 0; j < 2; j++) {
+    float z = float(j), n = 15. + z * 11., id = floor(u.x * n + z * .5), r = dice(vec2(id, 3. + z)), s = uShook.x - r * .35; if (dice(vec2(id, 7. + z)) > .30 + .55 * uShook.y || s <= 0.) continue;
+    float top = floor(dice(vec2(id, 11. + z)) * 8.) / 10., y = u.y - top, fall = s * .22 + s * s * .50, x = fract(u.x * n + z * .5) - .5 + (mist(vec2(u.y * 2.3, id * .37)) - .5) * .9;
+    v += smoothstep(.34, .06, abs(x)) * smoothstep(0., .015, y) * smoothstep(fall, fall * .86, y) * smoothstep(fall - .10 - s * .5, fall, y) * (.30 + .70 * dice(floor(vec2(u.x * 210., u.y * 150. - s * 40.))));
+  }
+  return v * (.35 + .65 * uShook.y) * exp(-uShook.x * .95);
 }
 #endif
 #ifdef LOOKS
@@ -168,6 +194,9 @@ void main() {
 #else
 #ifdef FOLD
   float hand = b.b; w.y += b.r * uBreath.z * .0032; w = swing(w, uS0, a.r); w = swing(w, uS1, a.g);
+#ifdef SUCKS
+  vec2 m = (w - uSucks.xy) * vec2(uWide, 1.) / uSucks.z; float into = max(uSucks.w, 0.); w += (w - uSucks.xy) * (exp(-dot(m, m) * .30) * uSucks.w * .20 - b.r * uBreath.z * .010);      // whatever is round it goes in there with it, and swells again
+#endif
 #ifdef GRIPS
   front = a.b * smoothstep(.42, .62, uFold.x);
 #else
@@ -196,6 +225,9 @@ void main() {
 #else
   float v = seen(clamp(w, .002, .998));
 #endif
+#ifdef SUCKS
+  v += into * .15 * smoothstep(.35, 1., sin(atan(m.y, m.x) * 8. + 1.3 + length(m) * .5)) * exp(-pow(length(m) - 1.7, 2.) * 1.3); v *= 1. - .75 * into * exp(-dot(m, m * vec2(1., .72)) * 1.5);      // folds that run to it from all sides, and it is dark in there
+#endif
   v = shuts(w, uE0, v); v = shuts(w, uE1, v); v = mix(v, .05, gap); float d = length((q - uLamp.xy * vec2(uWide, 1.)) * vec2(1., .82)), lit = uLamp.w;
   v *= (1. + (lit - 1.) * smoothstep(1.05, .05, d)) * mix(1., NIGHT, smoothstep(.14, .74, d)); v += smoothstep(.55, .15, b.g) * smoothstep(.72, .30, q.y) * smoke(q * vec2(.8, 1.2) + .2) * .15;
 #else
@@ -217,6 +249,9 @@ void main() {
 #endif
 #ifdef WICK
   vec2 from = w - uWick.xy; float e = length(from * vec2(uWide, 1.) + vec2(0., .014)); v *= mix(1. - .50 * smoothstep(.40, .04, e), 1. + .16 * exp(-e * e * 30.), uWick.z); v += thread(from, uWick.w); v = min(v, mix(1., mix(.70, .58, smoothstep(.030, .012, e)), uWick.z * exp(-e * e * 26.))); v = max(v, flame(from, .046 * uWick.z));
+#endif
+#ifdef DUST
+  v += runs(w) * .62;
 #endif
 #ifdef THROWS
   things(q, v); front = uBehind * smoothstep(.20, .42, b.g);
@@ -251,10 +286,18 @@ void main() {
 }`;
 
 // Only what there is in a painting is asked of the card.
-const text = (d, held) => `${held ? '#define HELD\n' : ''}#define LIES ${(d.lies ?? 0.605).toFixed(3)}\n#define NIGHT ${(d.night ?? 0.4).toFixed(2)}\n#define TILT ${(d.tilt ?? 0).toFixed(3)}\n${['pool', 'cold', 'fold', 'mouth', 'dies', 'covers', 'grips', 'flames', 'wick', 'throws'].filter((k) => d[k]).map((k) => `#define ${k.toUpperCase()}\n`).join('')}${d.swings?.some((s) => s.looks) ? '#define LOOKS\n' : ''}#define MANY ${MANY}\n${TEXT}`;
+const text = (d, held) => `${held ? '#define HELD\n' : ''}#define LIES ${(d.lies ?? 0.605).toFixed(3)}\n#define NIGHT ${(d.night ?? 0.4).toFixed(2)}\n#define TILT ${(d.tilt ?? 0).toFixed(3)}\n${['pool', 'cold', 'fold', 'mouth', 'dies', 'covers', 'grips', 'flames', 'wick', 'throws', 'sucks', 'dust'].filter((k) => d[k]).map((k) => `#define ${k.toUpperCase()}\n`).join('')}${d.swings?.some((s) => s.looks) ? '#define LOOKS\n' : ''}${d.fold?.drops ? '#define DROPS\n' : ''}#define MANY ${MANY}\n${TEXT}`;
+
+// The large engraving of a thing as something that can be held in front of a painting: what is not joined to its paper is part of it, even where it is dark.
+export function engraved(img, w = img.width, h = Math.round(img.width * 1.25)) {
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h * 2; g.drawImage(img, 0, 0, w, h, 0, 0, w, h); const d = g.getImageData(0, 0, w, h), px = d.data, out_ = new Uint8Array(w * h), go = [], ask = (i) => { if (!out_[i] && px[i * 4] < 20) { out_[i] = 1; go.push(i); } };
+  for (let x = 0; x < w; x++) { ask(x); ask((h - 1) * w + x); } for (let y = 0; y < h; y++) { ask(y * w); ask(y * w + w - 1); }
+  while (go.length) { const i = go.pop(), x = i % w; if (x) ask(i - 1); if (x < w - 1) ask(i + 1); if (i >= w) ask(i - w); if (i < w * (h - 1)) ask(i + w); }
+  for (let i = 0; i < w * h; i++) { const v = out_[i] ? 0 : 255; px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v; px[i * 4 + 3] = 255; } g.putImageData(d, 0, h); return c;
+}
 
 export class Scene {
-  constructor(ui, id) { this.ui = ui; this.held = []; this.is(id); this.turns = 0; this.bows = 0; this.heart = null; this.word = 0; this.open = 0; this.nears = 0; this.under = 0; this.fell = 9; this.hard = 0; this.t = Math.random() * 40; this.t0 = 0; this.come = 0; this.hush = 0; this.lids = 0; this.rush = 0; this.wide = 0.5625; this.shut = -1; this.next = 2.4; this.fire = 1; this.out = 0; this.hit = null; this.flies = null; this.cover = 0; this.wick = 0; this.twig = null; this.sheet = null; this.things = []; this.behind = 0; this.look = 1; }
+  constructor(ui, id) { this.ui = ui; this.held = []; this.is(id); this.turns = 0; this.bows = 0; this.heart = null; this.word = 0; this.open = 0; this.nears = 0; this.under = 0; this.fell = 9; this.hard = 0; this.t = Math.random() * 40; this.t0 = 0; this.come = 0; this.hush = 0; this.lids = 0; this.rush = 0; this.wide = 0.5625; this.shut = -1; this.next = 2.4; this.fire = 1; this.out = 0; this.hit = null; this.flies = null; this.cover = 0; this.wick = 0; this.twig = null; this.sheet = null; this.things = []; this.behind = 0; this.look = 1; this.breathes = 1; this.shook = [9, 0]; }
   is(id) { this.id = id; this.d = SCENES[id]; this.text = text(this.d, this.held.length); this.a = (this.d.swings || []).map((s, i) => ({ s, a: 0, v: 0, z: i * 2.3, on: s.pulls ? 0 : 1, to: s.pulls ? 0 : 1 })); this.t0 = 0; }
   get air() { return (this.ui.vapour ||= new Vapour()); }
   get canvas() { return this.air.canvas; }
@@ -268,6 +311,7 @@ export class Scene {
   says(dur) { this.word = Math.max(this.word, dur); }
   moves(n, k) { const o = this.a[n]; if (o) o.to = k; }
   jolts(k = 1) { this.hit = { k, t: 0 }; }
+  strikes(k = 1) { this.shook = [0, k]; this.jolts(k * 0.45); }
   looks(k, wait = 1) { const o = this.a.find((q) => q.s.looks); if (!o) return; o.side = k; o.next = wait; o.aim = (Math.random() * 2 - 1) * o.s.most * 0.4; }
   // As tall as the screen. A narrow screen cuts its sides, on a wide one the night begins beside it. fits: what has to stay on the screen, from its middle, in parts of its width.
   fit() {
@@ -288,11 +332,11 @@ export class Scene {
       const w = (2 * Math.PI) / o.s.beat, aim = Math.sin(t * 0.21 + o.z) * 0.0025; o.v += (-(o.a - aim) * w * w - o.v * 0.28) * dt + (Math.random() - 0.5) * (0.010 + 0.09 * this.rush) * Math.sqrt(dt) * w; o.a = clamp(o.a + o.v * dt, -most, most); }
     if ((this.next -= dt) <= 0) { this.shut = 0; this.next = BLINK[0] + Math.random() * (BLINK[1] - BLINK[0]); } if (this.shut >= 0 && (this.shut += dt) > SHUT) this.shut = -1;
     this.low = (this.low || 0) + (this.lids - (this.low || 0)) * Math.min(1, dt * 9); const lids = Math.max(this.low * 0.55, this.shut >= 0 ? Math.sin((this.shut / SHUT) * Math.PI) ** 0.6 : 0);
-    const fl = 1 + 0.05 * Math.sin(t * 2.3) * Math.sin(t * 1.1 + 1) + 0.04 * Math.sin(t * 5.3 + Math.sin(t * 1.7) * 2) + 0.12 * this.rush * Math.sin(t * 9), long = d.breath?.beat || BREATH, breath = d.breath?.still ? 0 : (Math.sin((t / long) * 2 * Math.PI) + 0.25 * Math.sin((t / long) * 4 * Math.PI + 1)) * 0.8 * (d.breath?.most || 1);
+    const fl = 1 + 0.05 * Math.sin(t * 2.3) * Math.sin(t * 1.1 + 1) + 0.04 * Math.sin(t * 5.3 + Math.sin(t * 1.7) * 2) + 0.12 * this.rush * Math.sin(t * 9), long = d.breath?.beat || BREATH, breath = d.breath?.still ? 0 : (Math.sin((t / long) * 2 * Math.PI) + 0.25 * Math.sin((t / long) * 4 * Math.PI + 1)) * 0.8 * (d.breath?.most || 1) * this.breathes; this.shook[0] += dt; this.breath = breath;
     this.lean = [0.011 * (Math.sin(t * 0.33) * 0.7 + Math.sin(t * 0.19 + 2) * 0.5), 0.0045 * Math.sin(t * 0.27 + 1)]; if (this.hit && (this.hit.t += dt) > 0.7) this.hit = null; if (this.hit) { const q = this.hit, k = q.k * Math.exp(-q.t * 8); this.lean[0] += 0.016 * k * Math.sin(q.t * 62); this.lean[1] += 0.030 * k * Math.sin(q.t * 34 + 0.35); } this.out = this.fire > 0 ? 0 : this.out + dt; const swing = (i) => { const o = this.a[i]; return o ? [...o.s.by, o.a, o.k ?? 1] : [0, 0, 0, 1]; }, eye = (i) => d.eyes?.[i] || [-9, -9, 1, 1], H = this.tall * z, a = this.at(0, 0), B = d.breath;
     this.word = Math.max(0, this.word - dt); const syllable = this.word > 0 ? Math.max(0, Math.sin((t / CHEWS) * Math.PI) * 0.7 + Math.sin((t / CHEWS) * 1.63 * Math.PI + 1) * 0.5) * Math.min(1, this.word * 5) : 0; this.open += (Math.min(1, syllable) - this.open) * Math.min(1, dt * 16);
     if (d.pool && (this.fell += dt) > (this.quiet ||= 3.5)) { this.falls(0.22 + 0.16 * Math.random()); this.quiet = 4 + Math.random() * 4; }                         // now and then something comes up through it by itself
-    air.other(this.text, { uSize: [air.w, air.h], uT: t, uFit: [a.x / dot, a.y / dot, H / dot], uWide: this.wide, uGo: [this.come, lids, this.hush, this.beside], uLamp: [...(this.heart || d.lamp.slice(0, 2)), d.lamp[2], d.cold ? 1 + (fl - 1) * (d.flickers ?? 0.35) : fl], uS0: swing(0), uS1: swing(1), uS2: swing(2), uE0: eye(0), uE1: eye(1), uBreath: B ? [...B.by, breath, breath * 0.0011 - this.bows * 0.017] : [0.5, 0.5, 0, 0], uLean: this.lean, ...(d.fold && { uFold: [this.turns, d.fold.by, d.fold.first, d.fold.second] }), ...(d.mouth && { uMouth: [...d.mouth.slice(0, 3), this.open * (d.mouth[3] ?? 1)] }), ...(d.dies && { uFire: [this.fire, ...d.dies, this.out], uGoes: this.flies || [0, 0, 0] }), ...(d.covers && { uCover: this.cover }), ...(d.wick && this.lights(dt)), ...(d.throws && this.rolls()), uLook: this.look, ...(d.pool && { uPool: [...d.pool.by, d.pool.flat, d.pool.wide], uDrop: [this.fell, this.hard, this.under] }), ...(this.held.length && this.shows()) });
+    air.other(this.text, { uSize: [air.w, air.h], uT: t, uFit: [a.x / dot, a.y / dot, H / dot], uWide: this.wide, uGo: [this.come, lids, this.hush, this.beside], uLamp: [...(this.heart || d.lamp.slice(0, 2)), d.lamp[2], d.cold ? 1 + (fl - 1) * (d.flickers ?? 0.35) : fl], uS0: swing(0), uS1: swing(1), uS2: swing(2), uE0: eye(0), uE1: eye(1), uBreath: B ? [...B.by, breath, breath * 0.0011 - this.bows * 0.017] : [0.5, 0.5, 0, 0], uLean: this.lean, ...(d.fold && { uFold: [this.turns, d.fold.by, d.fold.first, d.fold.second] }), ...(d.mouth && { uMouth: [...d.mouth.slice(0, 3), this.open * (d.mouth[3] ?? 1)] }), ...(d.dies && { uFire: [this.fire, ...d.dies, this.out], uGoes: this.flies || [0, 0, 0] }), ...(d.covers && { uCover: this.cover }), ...(d.wick && this.lights(dt)), ...(d.throws && this.rolls()), uLook: this.look, ...(d.sucks && { uSucks: [...d.sucks, -breath] }), ...(d.dust && { uDust: d.dust, uShook: this.shook }), ...(d.pool && { uPool: [...d.pool.by, d.pool.flat, d.pool.wide], uDrop: [this.fell, this.hard, this.under] }), ...(this.held.length && this.shows()) });
   }
   shows() {
     const { ui } = this, o = {}, mid = ui.vw / 2 / Math.max(ui.vh, 1), at = (h) => (h ? [mid + h.x, h.y, h.tall, h.turn] : [0, 0, 0, 0]), wet = (h) => (h ? [h.line ?? (h.side > 0 ? -9 : 9), h.side, h.wet, h.light] : [0, 1, 0, 1]); for (const n of [0, 1]) { o['uHold' + n] = at(this.held[n]); o['uWet' + n] = wet(this.held[n]); const h = this.held[n] || HOLD; o['uMeet' + n] = [mid + h.x + h.round[0], h.round[1]]; } for (const n of [0, 1]) { const h = this.held[n] || HOLD; o['uCell' + n] = [h.n, h.of, h.casts]; } o.uSway = [this.held[0]?.sway || 0, this.held[1]?.sway || 0]; return o;

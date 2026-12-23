@@ -171,7 +171,7 @@ export class Run {
     this.co.run(this.pass(exit, sent));
   }
   // Who follows, what hunts, and the place behind this edge.
-  onward(exit) { const { kit, director } = this.ctx; this.hunt.follow(); return { followers: director.followers || [], next: kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level), pack: this.hunt.pack, near: this.hunt.near }; }
+  onward(exit) { const { kit, director } = this.ctx; this.hunt.follow(); return { followers: director.followers || [], next: this.meets.locks(kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level)), pack: this.hunt.pack, near: this.hunt.near }; }
   // sent: the same, already decided for all of them (src/net/net.js).
   *pass(exit, sent) {
     const { ctx, g } = this, { director, kit } = ctx;

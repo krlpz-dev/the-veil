@@ -1,0 +1,68 @@
+import { Mesh } from 'three';
+import { poses } from '../anim/beside.js';
+import { qmuli, qrot } from '../anim/flat.js';
+import { J } from '../anim/skeleton.js';
+import { standing } from '../gfx/small.js';
+import { nearestOnPath } from '../world/geom.js';
+
+// What those one meets are made of (strangers.js, shut.js).
+export const none = { remove() {}, visible: true, alpha: 1, y: 0 };
+const SEES = 6, TURNS = 1.1, WALKS = 0.95, FAR = 8.2, FADES = 0.9;             // metres and radians: whom he looks at; metres a second: how he goes away; how far from everybody he is when nobody sees him any more; seconds
+
+// Somebody made of flesh: he breathes, he looks up, he can be killed. What falls from his hands is iron like any other (marks.js), and has the same name on all the phones.
+export class Someone {
+  constructor(me, look, weapon, first) {
+    this.me = me; this.here = true; this.gone = false; this.nid = 'met'; this.first = first; this.body = null; const { ctx, at } = me, make = () => {
+      if (this.over) return; const b = (this.body = ctx.makeBody('hero', weapon, { hero: true, look })); b.x = at.x; b.y = 0; b.z = at.z; b.yaw = at.yaw; if (b.asset?.clips?.skel) poses(b.asset, this.makes); this.stands(b); this.has?.(b); b.update(1 / 60); this.after?.(0);
+    }, wait = ctx.kit.clothes?.(look); if (wait) wait.then(make, make); else make();
+  }
+  stands(b) { b.anim.pose(this.first, { loop: true, blend: 0 }); }
+  // Another posture. Behind a page nothing moves: he is found in it when it goes out.
+  holds(name, slow = 0.9) { this.first = name; this.body?.anim.pose(name, { loop: true, blend: this.me.run.g.paused ? 0 : slow }); }
+  watches() {
+    const { body: b, me: { at, ctx: { hero } } } = this, dx = hero.x - b.x, dz = hero.z - b.z, off = Math.atan2(dx, dz) - b.yaw, turn = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))); if (at && hero.alive && Math.hypot(dx, dz) < SEES && turn < TURNS) b.look(hero.x, hero.body?.anim?.still ? 1.0 : this.lifts || 1.55, hero.z); else b.look(null);
+  }
+  // Along the way, in the direction one goes, until nobody sees him any more.
+  goes(dt, fast = WALKS) {
+    const { body: b, me: { build, ctx } } = this, { hero, net } = ctx, l = this.road ||= road(build, b); if (this.i === undefined) { this.i = l.findIndex((p) => p === near(l, b)); this.pace = 0; }
+    while (this.i < l.length - 1 && Math.hypot(l[this.i][0] - b.x, l[this.i][1] - b.z) < 0.7) this.i++; const [x, z] = l[this.i], dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz) || 1, want = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(want - b.yaw), Math.cos(want - b.yaw));
+    b.yaw += Math.max(-2.6 * dt, Math.min(2.6 * dt, turn)); this.pace += (fast * Math.max(0.25, Math.cos(turn)) - this.pace) * Math.min(1, dt * 3); b.x += Math.sin(b.yaw) * this.pace * dt; b.z += Math.cos(b.yaw) * this.pace * dt; b.anim.loco(this.pace, b.yaw);
+    const eyes = [hero, ...(net?.there || [])], away = Math.min(...eyes.map((h) => Math.hypot(h.x - b.x, h.z - b.z))); if (away > FAR || (this.i >= l.length - 1 && d < 0.8)) this.dim = 1e-3;
+  }
+  // What he has let fall stays where it is.
+  fades(dt) { const b = this.body; this.dim = Math.min(1, this.dim + dt / (this.quick || FADES)); b.fade(this.dim); if (this.dim >= 1) { this.gone = true; for (const m of b.group.children) if (!b.loose.some((l) => l.mesh === m)) m.visible = false; } }
+  // He falls where he is, and nothing of him is in the way any more.
+  dies(c) { this.me.frees(); this.bleeds(c); this.body.die(c.dir, 1.1, { x: c.x, y: c.y, z: c.z }); }
+  bleeds({ x, y, z, dir }) {
+    const { stage, feel, audio, ui } = this.me.ctx, b = this.body; this.here = false; this.dead = true; b.look(null); feel.stop(0.07); stage.cam.kick?.(dir.x, dir.z, 0.12); audio.play('hit_flesh', { gain: 0.95, rate: 0.9 }); ui.buzz?.(16);
+    if (this.dry) { stage.fx.dust({ x, y, z }, 0.3, 9); audio.play('body_fall', { gain: 0.6, rate: 0.85, delay: 0.45 }); } else { stage.fx.blood({ x, y, z }, { x: dir.x * 4, y: 0.8, z: dir.z * 4 }, 0.7, 'red'); stage.decals.splat?.(b.x, b.z, 0.5); audio.play('blood_splat', { gain: 0.5, delay: 0.2 }); }
+  }
+  update(dt) { const b = this.body; if (!b || this.gone) return; if (!this.dead) { if (this.dim) this.fades(dt); else this.lives(dt); } if (this.gone) return; b.update(dt); this.after?.(dt); }
+  struck(c) { if (this.dead || !this.body || this.dim) return false; this.dies(c); return true; }
+  dispose() { this.over = true; this.body?.dispose(); this.body = null; }
+}
+const near = (l, p) => l.reduce((a, q) => (Math.hypot(q[0] - p.x, q[1] - p.z) < Math.hypot(a[0] - p.x, a[1] - p.z) ? q : a));
+const road = (build, p) => build.lanes.reduce((a, l) => (nearestOnPath(p.x, p.z, l, A).d < nearestOnPath(p.x, p.z, a, B).d ? l : a)), A = {}, B = {};
+
+// Something that is on his head whatever he does. id: its shape, made where the head is when one only stands there.
+export function wears(b, id) {
+  const s = b.weapons?.small; if (!s || !b.material) return () => {}; const m = new Mesh(s.shape(id), s.material), p = new Float32Array(3), q = new Float32Array(4), { bindPos: at, bindQuat: by } = b.skel, h = J.Head; m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = id; b.group.add(m);
+  return () => { qmuli(q, 0, b.quat, h * 4, by, h * 4); qrot(p, 0, q, 0, -at[h * 3], -at[h * 3 + 1], -at[h * 3 + 2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; b.carry(m, p, q); };
+}
+// He has a flame, whatever holds it.
+export class Lit extends Someone {
+  get light() { return this.me.ctx.stage.lights?.fires?.[this.me.at.light]; }
+  lights(b, size) { this.tip = { x: b.x, y: 0.8, z: b.z }; if (this.out) return; const f = (this.flame = this.me.ctx.stage.fx.flame?.(this.tip, size, 'candles') || null); if (f && this.me.at.light !== undefined) f.index = this.me.at.light; }
+  goesOut() { if (this.out) return false; this.out = true; this.flame?.remove(); this.flame = null; if (this.light) this.light.lit = 0; return true; }
+  dies(c) { super.dies(c); this.body.bring(null); if (this.goesOut()) this.me.ctx.audio.play('light_out', { gain: 0.3 }); }
+  dispose() { this.flame?.remove(); this.flame = null; super.dispose(); }
+}
+
+const WAX = { foot: 0.075, wick: 0.083, over: 0.015 };                         // a candle, in metres of what one has in his hand: from its middle down to its foot, up to its wick; from there to its flame
+// A candle that stands somewhere, larger than it would be. size: how large its flame is.
+export class Candle {
+  constructor(ctx, at, k, size) { this.ctx = ctx; this.size = size; const by = ctx.hero.body?.weapons?.small; this.tip = { x: at.x, y: at.y + (WAX.foot + WAX.wick + WAX.over) * k, z: at.z }; if (by?.shape && ctx.stage.scene) { this.mesh = standing(by, 'candle', { ...at, k, foot: WAX.foot, yaw: 0.7 }); ctx.stage.scene.add(this.mesh); } }
+  lights(index) { if (this.flame) return; this.flame = this.ctx.stage.fx.flame?.(this.tip, this.size, 'candles') || null; if (this.flame && index !== undefined) this.flame.index = index; }
+  goesOut() { this.flame?.remove(); this.flame = null; }
+  dispose() { this.goesOut(); this.mesh?.removeFromParent(); this.mesh = null; }
+}

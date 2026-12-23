@@ -3,7 +3,7 @@ import { copy, ink, picture } from './fine.js';
 import { cross } from './icons.js';
 import { image } from './press.js';
 import { Say } from './say.js';
-import { Scene } from './scene.js';
+import { Scene, engraved } from './scene.js';
 import { handled, wordsOf } from './stuff.js';
 import { Word } from './word.js';
 
@@ -19,13 +19,6 @@ const TIP = 0.045, WRIST = 0.30, LINE = 0.598, BROAD = 0.52;                 // 
 const COMES = 1.5, GOES = 0.45, TELLS = 0.7, DARK = 0.12, BACK = 0.36;                    // seconds: out of the dark, back into it; until the words. How little of it is left while something is in it
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t), out = (t) => 1 - (1 - t) ** 3, mix = (a, b, k) => a + (b - a) * k, make = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
 
-// The large engraving of a garment as something that can go into water: what is not joined to its paper is part of it, even where it is dark.
-function shaped(img, w = img.width, h = Math.round(img.width * 1.25)) {
-  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h * 2; g.drawImage(img, 0, 0, w, h, 0, 0, w, h); const d = g.getImageData(0, 0, w, h), px = d.data, out_ = new Uint8Array(w * h), go = [], ask = (i) => { if (!out_[i] && px[i * 4] < 20) { out_[i] = 1; go.push(i); } };
-  for (let x = 0; x < w; x++) { ask(x); ask((h - 1) * w + x); } for (let y = 0; y < h; y++) { ask(y * w); ask(y * w + w - 1); }
-  while (go.length) { const i = go.pop(), x = i % w; if (x) ask(i - 1); if (x < w - 1) ask(i + 1); if (i >= w) ask(i - w); if (i < w * (h - 1)) ask(i + w); }
-  for (let i = 0; i < w * h; i++) { const v = out_[i] ? 0 : 255; px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v; px[i * 4 + 3] = 255; } g.putImageData(d, 0, h); return c;
-}
 // His hand alone, for the wooden frame.
 function hand(img) {
   const [x, y, w, h] = [22, 26, 252, 315], c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h; const read = (from) => { g.drawImage(img, x, y + from, w, h, 0, 0, w, h); return g.getImageData(0, 0, w, h); }, m = read(img.height / 2).data, d = read(0);
@@ -37,7 +30,7 @@ export async function dip(ui, page) {
   el.quiet = () => true; el.onclose = () => { over = true; scene.leaves(); answer(given); }; const [ok, arm, wool] = await Promise.all([scene.load(), image(`${ui.base}ui/held_hand.webp`), cape && image(`${ui.base}ui/large/${cape.t.id}.webp`), ui.fonts, ui.letters]); if (over) return done;
   const spots = ['hand', 'cape'].filter((w) => page[w]), where = (w) => (spots.length > 1 ? w : w === 'cape' ? 'only' : 'alone'), art = async (w) => (w === 'cape' ? copy(await picture(ui, cape.t), 100, 100) : arm && hand(arm));
   const slim = () => Math.min(1, ui.vw / ui.vh / BROAD), fits = (o, s = slim()) => ({ ...o, x: o.x * s, y: 1 - (1 - o.y) * s, ...(o.tall ? { tall: o.tall * s } : { w: o.w * s, h: o.h * s }) });      // from the middle of the lower edge
-  const all = {}; if (ok) for (const w of spots) { const map = w === 'cape' ? wool && shaped(wool) : arm, at = fits(REST[where(w)]); if (map) all[w] = { what: w, at, k: 0, lit: 0, h: scene.holds(Object.keys(all).length, map, { ...at, y: at.y + 0.5 }) }; }
+  const all = {}; if (ok) for (const w of spots) { const map = w === 'cape' ? wool && engraved(wool) : arm, at = fits(REST[where(w)]); if (map) all[w] = { what: w, at, k: 0, lit: 0, h: scene.holds(Object.keys(all).length, map, { ...at, y: at.y + 0.5 }) }; }
 
   const x = cross(), stop = make('button', 'icon'); x.set(0.95); stop.type = 'button'; stop.setAttribute('aria-label', texts.PACK.close); stop.style.cssText = 'right:calc(6px + var(--r));top:calc(8px + var(--t))'; stop.append(x.canvas); stop.onlit = (on) => x.set(on ? 1.6 : 0.95); ui.tap(stop, () => leave(), { after: 0.3 }); stop.style.opacity = 0;
   const name = (w) => (w === 'cape' ? wordsOf(texts, cape.t).name : page.hand.name), plates = Object.fromEntries(spots.map((w) => { const b = make('button', 'held3'); b.type = 'button'; b.setAttribute('aria-label', name(w)); b.onlit = (on) => { if (all[w]) all[w].lit = on ? 1 : 0; }; ui.tap(b, () => looks(w), { sound: null, after: 0.8 }); return [w, b]; }));

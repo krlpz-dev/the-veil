@@ -99,7 +99,7 @@ void main() {
   float foot = mix(0.5, 1.0, smoothstep(0.0, 0.55, up / max(min(vMisc.z, 2.0), 0.25)));
   float zone = texture(uZone, (vPos.xz - uZoneRect.xy) * uZoneRect.zw).a;
   float inside = smoothstep(-0.15, 0.7, zone);
-  float rough = 0.85, spec = 0.0;
+  float rough = mix(1.0, 0.85, smoothstep(0.0016, 0.0050, l0)), spec = 0.0;                              // a hole does not shine
 ${blood ? '  if (up < 0.16) { vec3 nn = n, st = alb; bloodOn(vPos.xz, st, nn, rough, spec); alb = mix(st, alb, smoothstep(0.02, 0.16, up)); }' : ''}
   gBias = vMisc.y + 0.12; gWrap = 0.22; gGaze = hung ? 1.0 : mix(1.0, 0.3, smoothstep(1.0, 3.4, up));   // it floats at shoulder height: crowns stay with the night
   vec3 lit3 = shade(alb, n, vPos, clamp(rough - spec, 0.1, 1.0), 0.0, foot * mix(0.45, 1.0, inside), thick);

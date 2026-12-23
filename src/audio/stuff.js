@@ -13,6 +13,7 @@
 //   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
 //   halo    light that swells, takes everything and goes
 //   tin     a few pots that touch, on somebody's back
+//   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
 const POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
   BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
   TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], DEEP = [[58, 0.7, 0.15], [97, 0.9, 0.10], [149, 1, 0.07], [226, 0.8, 0.045], [338, 0.5, 0.03]], SLATE = [[310, 0.9, 0.016], [640, 1, 0.011], [1130, 0.8, 0.007], [2050, 0.5, 0.005]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]], BELL = [[0.5, 0.75, 1.5], [1, 1, 0.95], [1.19, 0.62, 0.72], [1.51, 0.3, 0.55], [2, 0.72, 0.5], [2.53, 0.3, 0.3], [2.66, 0.34, 0.27], [3.02, 0.4, 0.22], [4.16, 0.28, 0.13], [5.43, 0.2, 0.08], [6.8, 0.14, 0.05]], STICK = [[330, 0.8, 0.013], [710, 1, 0.009], [1480, 0.75, 0.006], [2900, 0.5, 0.0035]];
@@ -130,6 +131,16 @@ const MAKE = {
     const n = Math.max(1, Math.round(dur / 0.42)); for (let k = 0; k < n; k++) for (let f = 0; f < 4; f++) { const at = Math.round(((k + 0.10 * rnd()) * (dur / n) + f * (0.012 + rnd() * 0.016)) * sr), len = Math.round((dur / n) * (0.42 + rnd() * 0.3) * sr), top = 2100 + rnd() * 1500; rub(d, at, len, sr, top * 0.4, top, 120 + Math.floor(rnd() * 90), (u) => hump(0.35)(u) * (0.7 + 0.3 * Math.sin(u * 60 + f)), rnd); }
     for (let k = 0; k < n * 9; k++) ring(tick(12, rnd), sr, d, BOARD, 0.10 + rnd() * 0.16, Math.round(rnd() * dur * 0.86 * sr));                               // the boards answer
   },
+  // His chest lets go two or three times, each time with less in it, and then he has to look for air.
+  cough(d, dur, sr, rnd) {
+    const n = dur > 0.8 ? 3 : 2, f = 0.94 + rnd() * 0.12; let t = 0.01;
+    for (let k = 0; k < n; k++) {
+      const len = (0.21 - k * 0.022) * (0.9 + rnd() * 0.2), at = Math.round(t * sr), g = [1, 0.86, 0.62][k], go = (u) => Math.min(1, u * 26) * (1 - u) ** 1.9; ring(tick(150, rnd), sr, d, [[118 * f, 1, 0.022], [235 * f, 0.7, 0.014]], 1.5 * g, at);
+      croak(d, at, Math.round(len * sr), sr, (u) => (172 - 74 * u) * f, (u) => g * go(u), [[560 * f, 1, 0.0032], [1120 * f, 0.75, 0.0024], [2350 * f, 0.35, 0.0015]], 1.5, rnd); rub(d, at, Math.round(len * 0.9 * sr), sr, 320, 2300, 26, (u) => 1.15 * g * go(u), rnd); t += len + 0.07 + rnd() * 0.05;
+    }
+    rub(d, Math.round((t + 0.02) * sr), Math.round(0.34 * sr), sr, 700, 2100, 320, (u) => 0.22 * hump(1.1)(u), rnd); let y = 0, z = 0; const a = 1 - Math.exp((-2 * Math.PI * 1500) / sr); for (let i = 0; i < d.length; i++) { y += (d[i] - y) * a; d[i] = z += (y - z) * a; }
+  },
+  breath(d, dur, sr, rnd) { const n = Math.round(dur * sr), go = (u) => hump(1.3)(u ** 0.75); rub(d, 0, n, sr, 260, 900, 520, (u) => 1.1 * go(u), rnd); rub(d, 0, n, sr, 900, 2700, 380, (u) => 0.55 * go(u), rnd); },
   tear(d, dur, sr, rnd) { const n = Math.round(dur * sr); rub(d, 0, n, sr, 900, 4800, 46, (k) => (0.4 + 0.6 * k) * hump(0.4)(Math.min(1, k * 1.02)), rnd); for (let k = 0; k < dur * 90; k++) ring(tick(8, rnd), sr, d, [[1900 + rnd() * 1800, 1, 0.003]], 0.5, Math.round(rnd() * n)); },
 };
 

@@ -1,5 +1,5 @@
 import { WEAPONS } from '../data/weapons.js';
-import { GEAR, ON } from '../data/wear.js';
+import { FOUND, GEAR, ON } from '../data/wear.js';
 import { thing } from './things.js';
 
 // What is in the chest beside which he wakes: something to hold, something for each part of him. What is worth more is rarer. More often than not the weapon was a tool, and it has served.
@@ -7,7 +7,7 @@ const ARMS = { dague: 3, epee: 3, hache: 2, lance: 2 }, TOOLS = { fourche: 2, se
 const OFTEN = { 1: 3, 2: 1 };
 
 export function draw(rng, w) { let s = 0, q; for (const k in w) s += w[k]; q = rng.next() * s; for (const k in w) if ((q -= w[k]) <= 0) return k; return Object.keys(w).pop(); }
-const wears = (p, least = 1) => Object.fromEntries(Object.entries(GEAR).filter(([, g]) => g.on === p && g.worth >= least).map(([id, g]) => [id, OFTEN[g.worth]]));
+const wears = (p, least = 1) => Object.fromEntries(FOUND.filter((id) => GEAR[id].on === p && GEAR[id].worth >= least).map((id) => [id, OFTEN[GEAR[id].worth]]));
 
 // A weapon that has been in other hands: from and to are parts of what it can do whole.
 export const used = (rng, id, from, to) => thing(id, WEAPONS[id].lasts && Math.max(3, Math.round(WEAPONS[id].lasts * rng.range(from, to))));

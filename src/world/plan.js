@@ -15,7 +15,7 @@ const LANDS = ['foret', 'ruines', 'cour'], STRETCH = [3, 5], FAR = 12;          
 const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14 };
 const LEARNS = [3, 4], APART = 2, OFTEN = 0.6;                                  // the first page is offered there, counted from 0, so that he has time to become somebody else; places between two of them, and then how often there is one
 const FOLLOWS = [3, 5], AGAIN = [3, 4], SITS = { feu: 3, solitude: 2 };          // whoever sells: where he is met first, counted from 0, and how many places later he is met again; where he sits down
-const FIRST = [1, 2], BETWEEN = [2, 3], ALSO = 0.45;                             // those one meets once (src/data/meets.js): where the first of them is, counted from 0, and how many places there are from one to the next; how often whoever can also be found where a pack was is there at all: he would be there every time
+const FIRST = [1, 2], BETWEEN = [2, 3], ALSO = 0.3;                              // those one meets once (src/data/meets.js): where the first of them is, counted from 0, and how many places there are from one to the next; how often whoever can also be found where a pack was is there at all: he would be there every time
 const FORK = 0.68, STRANGE = 0.14;                                              // how often two ways lead out when what comes next allows it; how often somebody does not belong there
 
 // The country of each place. It always begins in the forest.
@@ -76,7 +76,7 @@ function follows(steps, r, always) {
 // Strangers beside the way, one here, one there, never the same twice. Of two ways, the other one leads to him as well when he could be there too. only: the one a tester wants to see, everywhere.
 function strangers(steps, r, only) {
   if (only) { for (const n of steps.flat()) if (suits(n, only)) n.meet = only; return; }
-  const left = r.shuffle(Object.keys(MEETS)).filter((key) => MEETS[key].calm || r.chance(ALSO)); let i = r.int(...FIRST);
+  const chance = (key) => r.next() * steps.filter((l) => l.some((n) => suits(n, key))).length ** 0.35, left = Object.keys(MEETS).filter((key) => MEETS[key].calm || r.chance(ALSO)).map((key) => [chance(key), key]).sort((a, b) => a[0] - b[0]).map((e) => e[1]); let i = r.int(...FIRST);      // whoever can only be in a few places comes before the others
   while (left.length && i < steps.length - 2) { const k = left.findIndex((key) => steps[i].some((n) => suits(n, key))); if (k < 0) { i++; continue; } const [key] = left.splice(k, 1); for (const n of steps[i]) if (suits(n, key)) n.meet = key; i += r.int(...BETWEEN); }
 }
 
@@ -102,6 +102,17 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   for (const n of steps.flat()) if (n.kind === 'silence') n.lady = r.chance(0.7);
   strangers(steps, makeRng(hash(seed, 577)), meet);
   return { seed, depth, steps, start: steps[0][0] };
+}
+// Somebody knows where one can rest: one of the next places becomes a fire that was not on the way. The same one for all of them. Gives back its node, or null.
+const NEXT = 3;                                                                // that many places from here, at most
+export function rests(plan, id) {
+  const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.precedent || n.trader || n.lady; if (i < 0) return null;
+  for (let j = i + 1; j <= i + NEXT && j < steps.length - 2; j++) {
+    const l = steps[j], free = l.some((n) => n.kind === 'feu') ? [] : l.filter((n) => !taken(n)); if (!free.length) continue;
+    const r = makeRng(hash(free[0].seed, 61)), alone = free.filter((n) => !n.meet), n = r.pick(alone.length ? alone : free); for (const k of ['meet', 'odd', 'mild']) delete n[k];
+    n.kind = 'feu'; n.scene = r.pick(sceneNames(n.biome, 'feu', n.exits.length)); n.camp = r.pick(campNames(n.biome)); n.budget = defaultBudget(n); for (const q of steps[j - 1]) for (const e of q.exits) if (e.to === n.id) e.next = 'feu'; return n;
+  }
+  return null;
 }
 // The same place for somebody who is looked at this hard: what stands in it is stronger or weaker, nothing else changes.
 export const ripe = (node, step) => (node.kind === 'boss' ? node : { ...node, step, budget: defaultBudget({ ...node, step }) });

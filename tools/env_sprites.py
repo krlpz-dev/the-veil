@@ -55,6 +55,9 @@ SHEETS = {
     'wake': (1, 1, ['wake']),
     'wake_bare': (1, 1, ['wake_bare']),
     'gaming': (1, 1, ['gaming']), 'gaming_bare': (1, 1, ['gaming_bare']),
+    'trunk': (1, 1, ['trunk']), 'coach': (1, 1, ['coach']), 'horse_a': (1, 1, ['horse_a']), 'horse_b': (1, 1, ['horse_b']),
+    'glass_sheet': (1, 1, ['glass_sheet']), 'glass_fallen': (1, 1, ['glass_fallen']), 'glass': (1, 1, ['glass']),
+    'walled': (1, 1, ['walled']), 'walled_open': (1, 1, ['walled_open']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
 }
 
@@ -233,6 +236,16 @@ ITEMS = {
     'wake_bare': dict(w=2.341, a=(.5016, .5958), m='cloth', tint=(.56, .56, .57), sat=.75, cut=1, like='bones', h=.6, set=['foret', 'ruines', 'cour']),
     'gaming': dict(w=.8, a=(.495, .625), m='stone', tint=(.5, .5, .5), sat=.9, cut=1, like='bones', h=.2, set=['foret', 'ruines']),
     'gaming_bare': dict(w=.8, a=(.495, .625), m='stone', tint=(.5, .5, .5), sat=.9, cut=1, like='bones', h=.2, set=['foret', 'ruines']),
+    # a tree that holds somebody; a carriage and what drew it; a mirror under a sheet, with the sheet at its foot, without it; an arch somebody has walled up, and the same with its stones on the ground
+    'trunk': dict(w=2.462, a=(.5884, .7699), m='bark', lum=.23, sat=.7, cut=1, keep=.3, like='tree_dead_a', h=2.8, sway=0, solid=.5, cast=.42, set=['foret']),
+    'coach': dict(w=3.865, a=(.4388, .9783), m='wood', lum=.19, sat=.7, cut=1, keep=.3, like='cart', h=2.2, solid=.9, cast=.6, set=['foret']),
+    'horse_a': dict(w=2.103, a=(.4997, .8728), m='bone', lum=.33, sat=.6, cut=2, keep=.35, like='bones', h=.47, set=['foret']),
+    'horse_b': dict(w=2.131, a=(.4997, .8705), m='bone', lum=.3, sat=.6, cut=2, keep=.35, like='bones', h=.46, set=['foret']),
+    'glass_sheet': dict(w=.988, a=(.6022, .9408), m='cloth', lum=.15, sat=.5, cut=2, like='lectern', h=1.87, solid=.35, cast=.3, set=['cour']),
+    'glass_fallen': dict(w=.837, a=(.4762, .947), m='wood', tint=(.72, .72, .74), sat=.6, cut=2, keep=.3, like='lectern', h=1.86, solid=.35, cast=.3, set=['cour']),
+    'glass': dict(w=.812, a=(.501, .9547), m='wood', tint=(.72, .72, .74), sat=.6, cut=2, keep=.3, like='lectern', h=1.87, solid=.35, cast=.3, set=['cour']),
+    'walled': dict(w=3.005, a=(.4294, .957), m='stone', tint=(.62, .62, .63), sat=.7, cut=1, keep=.3, like='boulders_a', h=2.57, solid=.9, cast=.7, set=['ruines', 'cour']),
+    'walled_open': dict(w=3.005, a=(.4294, .8981), m='stone', tint=(.62, .62, .63), sat=.7, cut=1, keep=.3, like='boulders_a', h=2.57, solid=.9, cast=.7, set=['ruines', 'cour']),
 
     'banner_2': dict(w=1.5, a=(.5, 1), m='cloth', lum=.2, sat=1.0, cut=2, like='banner', h=2.1, hang=True),
     'sconce': dict(w=.3, a=(.22, 1), m='iron', lum=.22, sat=.7, cut=2, like='banner', h=.66, sway=0, hang=True, fire=[[0, .55]]),

@@ -32,6 +32,18 @@ function stands(d, set) {
 function hangs(d, side, x, y, z) { const k = side === 'L' ? 1 : -1; d.push(side, [x, y, z], [-k, 0, 0], [0, -1, 0.05], [k * 0.4, 0, -1]); }
 
 const MADE = {
+  // An old man at the foot of a tree, its roots across him. They tighten, his breath stops, and it comes back. Afterwards he only breathes and looks at whoever is there; or his head has fallen, and one of his hands is open.
+  bound(set, asset) {
+    const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key();
+    const at = ({ y = 0.34, tilt = -13, bow = 4, twist = 0, lean = 0, head = [-20, 0, 0], r = [0, 0, 0], open = 0 }) => {
+      high(d, rest, { y, z: -0.03, tilt, bow, twist, lean, head, wide: 0.2, L: 0.56, R: 0.47, out: 16, knee: 0.5 });
+      d.push('R', [-0.17 + r[0], 0.545 + r[1], 0.27 + r[2]], open ? [0.1, 1, 0.12] : [0.15, -1, 0.1], open ? [0.35, 0.05, 0.93] : [0.42, -0.12, 0.9], [-1, -0.35, -0.3]).push('L', [0.27, 0.50, 0.25], [-0.2, -1, 0.1], [-0.35, -0.1, 0.92], [1, -0.4, -0.3]); return d.key();
+    };
+    const calm = (k) => at({ y: 0.34 + k * 0.003, bow: 4 - k * 1.4, head: [-20 + k * 2, 3, 2] }), tight = (k) => at({ y: 0.336, tilt: -17, bow: 1, lean: k, twist: k * 2, head: [-31, -9 * k, 5 * k], r: [0.01, 0.028, -0.02] });
+    set.add('bound_out', { ...film([[0, calm(0)], [0.8, calm(1)], [1.7, calm(0)], [2.5, calm(1)], [3.3, calm(0)], [3.6, tight(1), 'hit'], [3.75, tight(-0.6)], [4.0, tight(0.8)], [4.3, tight(0.2)], [5.0, at({ bow: 9, head: [-8, 2, 3] })], [5.6, calm(1)], [6.2, calm(0)]], 6.2), loop: true }, FPS);
+    const kept = (k) => at({ y: 0.34 + k * 0.003, bow: 6 - k * 1.6, head: [-23 + k * 1.5, 2, 1] }); set.add('bound_kept', { ...film([[0, kept(0)], [1.7, kept(1)], [3.8, kept(0)]], 3.8), loop: true }, FPS);
+    const dead = () => at({ y: 0.325, tilt: -9, bow: 13, lean: -4, twist: -3, head: [24, 12, 13], r: [-0.02, -0.03, 0.06], open: 1 }); set.add('bound_dead', { ...film([[0, dead()], [1, dead()]], 1), loop: true }, FPS);
+  },
   // His dagger lies across both his hands, and they do not stop trembling. Afterwards they are empty, or he has kept it: they lie on his knees.
   gives(set, asset) {
     const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key();

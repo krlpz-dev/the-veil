@@ -2,7 +2,7 @@
 //   on       the place it takes: top, legs, or cape (what covers the head and the shoulders)
 //   guard    what it keeps away from the flesh, by part of the body (0..1)
 //   weight   what it costs to have it on him
-//   worth    0: what one wakes up in. 1: what any chest may hold. 2: rarer
+//   worth    0: what one wakes up in. 1: what any chest may hold. 2: rarer. 3: nobody finds one, there is a single one and he has taken it from somewhere (game/shut.js)
 export const GEAR = {
   shirt: { on: 'top', weight: 0, worth: 0, guard: {} },
   jerkin: { on: 'top', weight: 1, worth: 1, guard: { torso: 0.16 } },
@@ -13,7 +13,9 @@ export const GEAR = {
   mantle: { on: 'cape', weight: 0, worth: 1, guard: { torso: 0.06 } },
   cloak: { on: 'cape', weight: 1, worth: 1, guard: { torso: 0.1 } },
   hood: { on: 'cape', weight: 1, worth: 2, guard: { head: 0.2, torso: 0.06 } },
+  sheet: { on: 'cape', weight: 0, worth: 3, guard: { torso: 0.1 } },
 };
+export const FOUND = Object.keys(GEAR).filter((id) => GEAR[id].worth === 1 || GEAR[id].worth === 2);
 export const ON = ['top', 'legs', 'cape'], BARE = { top: 'shirt', legs: 'rags', cape: null };
 // A cape that has been in the black of a breach (game/rift.js) is still the same cape, and it has no colour left. What hunts him does not see it well, and he does not stay himself for long under it.
 //   seen     how much is left of what the regard gains (game/regard.js)         sent   and of what brings the next hunt closer (game/hunt.js)
@@ -21,7 +23,8 @@ export const ON = ['top', 'legs', 'cape'], BARE = { top: 'shirt', legs: 'rags', 
 //   mind     what it takes from him every second he has it on, and for good (game/mind.js)
 //   mire     what is left of his steps in a breach: it does not hold him, and takes nothing from him
 export const BLACK = [0.05, 0.055, 0.065], VEILED = { seen: 0.4, sent: 0.5, eyes: 0.5, mind: 1 / 260, forever: 1 / 1500, mire: 0.8 };
-export const capeDye = (look) => (look?.black ? BLACK : look?.dyes?.cape);
+const SHEET = [0.21, 0.215, 0.245];                                                           // black by nature: it is a cloth like another, and it has been under the dust
+export const capeDye = (look) => (look?.black ? BLACK : look?.cape === 'sheet' ? SHEET : look?.dyes?.cape);
 // The same things on, whoever wears them.
 export const sameWear = (a, b) => !a?.black === !b?.black && ON.every((k) => a?.[k] === b?.[k]);
 
@@ -61,7 +64,7 @@ export function layersOf(look) {
   else if (legs === 'hose') add('hose', 'hose', 'legs', d.legs);
   else { add('body', 'legs', 'flesh', d.skin); add('rags', 'rags', 'legs', d.legs); }
   add('body', 'cuts', 'flesh');
-  return { list: out, mask, closed, hang: hood ? 'hero' : cape === 'cloak' ? 'cloak' : null };
+  return { list: out, mask, closed, hang: hood ? 'hero' : cape === 'cloak' || cape === 'sheet' ? cape : null };
 }
 
 // Somebody else, every time. rng: of the life that begins.

@@ -1,11 +1,12 @@
 import { Mesh } from 'three';
 import { poses } from '../anim/beside.js';
 import { twin } from '../anim/flesh.js';
-import { qarc, qmul, qmuli, qrot } from '../anim/flat.js';
+import { qarc, qmul, qrot } from '../anim/flat.js';
 import { J } from '../anim/skeleton.js';
 import { villager } from '../data/wear.js';
 import { BIRD, standing } from '../gfx/small.js';
-import { nearestOnPath } from '../world/geom.js';
+import { Candle, Lit, Someone, none, wears } from './someone.js';
+import { Coach, Glass, Walled } from './shut.js';
 import { thing } from './things.js';
 
 // Each of those one meets (src/data/meets.js): what there is of him in the place, how he passes the time, and what happens there once he has been answered.
@@ -14,12 +15,13 @@ import { thing } from './things.js';
 //   here              he is still there, and can be spoken to           gone       there is nothing left of him: his place is free
 //   update(dt)        every picture                                     struck(c)  steel has found him. c: { x, y, z, dir }
 //   turns(how)        he has been answered. The page still hides him    *ends(how) the page has gone out: what one gets
+//   page()            what his page has that the others have not: ways, which answers there are for whoever has not everything; what the painting needs to know (src/ui/meet.js)
+//   stays(how)        this answer changes nothing: he waits, and one can come back to him
 //   hears(id)         he says this now, to him or to one of the others (VOICES). True when something about him is not as it was afterwards
 //   not(ctx)          (static) he is not there at all for somebody who has this already
-const none = { remove() {}, visible: true, alpha: 1, y: 0 };
 const PALE = 0.53, RING = 0.47, FROM = 12, GLINTS = [1.5, 2.3], SINKS = 1.7, DEEP = 0.68;     // the scale of the hand (its picture is twice too large); metres: how high the ring is, from where one sees it shine, or a blade; seconds between two glints; how long it takes to go down, and how far
 const RAGS = { hair: 'hair_mane', beard: 'beard_long', top: 'shirt', legs: 'rags', cape: null, dyes: { hair: [0.62, 0.58, 0.54], skin: [0.95, 0.9, 0.86], shirt: [0.86, 0.8, 0.72], legs: [0.78, 0.73, 0.68] } };
-const SEES = 6, TURNS = 1.1, WALKS = 0.95, FAR = 8.2, FADES = 0.9, HOLDS = 0.62, GOES = 1.6;  // metres and radians: whom he looks at; metres a second: how he goes away; how far from everybody he is when nobody sees him any more; seconds; metres: how high his dagger is; seconds: one sees him get up and go
+const HOLDS = 0.62, GOES = 1.6;                                                // metres: how high his dagger is; seconds: one sees him get up and go
 
 const glints = () => GLINTS[0] + Math.random() * (GLINTS[1] - GLINTS[0]);
 
@@ -39,41 +41,6 @@ export class Hand {
   struck() { return false; }
   dispose() { this.sprite.remove(); }
 }
-
-// Somebody made of flesh: he breathes, he looks up, he can be killed. What falls from his hands is iron like any other (marks.js), and has the same name on all the phones.
-class Someone {
-  constructor(me, look, weapon, first) {
-    this.me = me; this.here = true; this.gone = false; this.nid = 'met'; this.first = first; this.body = null; const { ctx, at } = me, make = () => {
-      if (this.over) return; const b = (this.body = ctx.makeBody('hero', weapon, { hero: true, look })); b.x = at.x; b.y = 0; b.z = at.z; b.yaw = at.yaw; if (b.asset?.clips?.skel) poses(b.asset, this.makes); this.stands(b); this.has?.(b); b.update(1 / 60); this.after?.(0);
-    }, wait = ctx.kit.clothes?.(look); if (wait) wait.then(make, make); else make();
-  }
-  stands(b) { b.anim.pose(this.first, { loop: true, blend: 0 }); }
-  // Another posture. Behind a page nothing moves: he is found in it when it goes out.
-  holds(name, slow = 0.9) { this.first = name; this.body?.anim.pose(name, { loop: true, blend: this.me.run.g.paused ? 0 : slow }); }
-  watches() {
-    const { body: b, me: { at, ctx: { hero } } } = this, dx = hero.x - b.x, dz = hero.z - b.z, off = Math.atan2(dx, dz) - b.yaw, turn = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))); if (at && hero.alive && Math.hypot(dx, dz) < SEES && turn < TURNS) b.look(hero.x, hero.body?.anim?.still ? 1.0 : this.lifts || 1.55, hero.z); else b.look(null);
-  }
-  // Along the way, in the direction one goes, until nobody sees him any more.
-  goes(dt, fast = WALKS) {
-    const { body: b, me: { build, ctx } } = this, { hero, net } = ctx, l = this.road ||= road(build, b); if (this.i === undefined) { this.i = l.findIndex((p) => p === near(l, b)); this.pace = 0; }
-    while (this.i < l.length - 1 && Math.hypot(l[this.i][0] - b.x, l[this.i][1] - b.z) < 0.7) this.i++; const [x, z] = l[this.i], dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz) || 1, want = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(want - b.yaw), Math.cos(want - b.yaw));
-    b.yaw += Math.max(-2.6 * dt, Math.min(2.6 * dt, turn)); this.pace += (fast * Math.max(0.25, Math.cos(turn)) - this.pace) * Math.min(1, dt * 3); b.x += Math.sin(b.yaw) * this.pace * dt; b.z += Math.cos(b.yaw) * this.pace * dt; b.anim.loco(this.pace, b.yaw);
-    const eyes = [hero, ...(net?.there || [])], away = Math.min(...eyes.map((h) => Math.hypot(h.x - b.x, h.z - b.z))); if (away > FAR || (this.i >= l.length - 1 && d < 0.8)) this.dim = 1e-3;
-  }
-  // What he has let fall stays where it is.
-  fades(dt) { const b = this.body; this.dim = Math.min(1, this.dim + dt / (this.quick || FADES)); b.fade(this.dim); if (this.dim >= 1) { this.gone = true; for (const m of b.group.children) if (!b.loose.some((l) => l.mesh === m)) m.visible = false; } }
-  // He falls where he is, and nothing of him is in the way any more.
-  dies({ x, y, z, dir }) {
-    const { stage, feel, audio, ui } = this.me.ctx, b = this.body; this.me.frees(); this.here = false; this.dead = true; b.look(null); feel.stop(0.07); stage.cam.kick?.(dir.x, dir.z, 0.12); audio.play('hit_flesh', { gain: 0.95, rate: 0.9 }); ui.buzz?.(16);
-    if (this.dry) { stage.fx.dust({ x, y, z }, 0.3, 9); audio.play('body_fall', { gain: 0.6, rate: 0.85, delay: 0.45 }); } else { stage.fx.blood({ x, y, z }, { x: dir.x * 4, y: 0.8, z: dir.z * 4 }, 0.7, 'red'); stage.decals.splat?.(b.x, b.z, 0.5); audio.play('blood_splat', { gain: 0.5, delay: 0.2 }); }
-    b.die(dir, 1.1, { x, y, z });
-  }
-  update(dt) { const b = this.body; if (!b || this.gone) return; if (!this.dead) { if (this.dim) this.fades(dt); else this.lives(dt); } if (this.gone) return; b.update(dt); this.after?.(dt); }
-  struck(c) { if (this.dead || !this.body || this.dim) return false; this.dies(c); return true; }
-  dispose() { this.over = true; this.body?.dispose(); this.body = null; }
-}
-const near = (l, p) => l.reduce((a, q) => (Math.hypot(q[0] - p.x, q[1] - p.z) < Math.hypot(a[0] - p.x, a[1] - p.z) ? q : a));
-const road = (build, p) => build.lanes.reduce((a, l) => (nearestOnPath(p.x, p.z, l, A).d < nearestOnPath(p.x, p.z, a, B).d ? l : a)), A = {}, B = {};
 
 // A man in rags who gives his dagger away.
 export class Giver extends Someone {
@@ -124,19 +91,6 @@ export class Keeper extends Someone {
   dispose() { super.dispose(); this.door?.remove(); this.door = null; }
 }
 
-// Something that is on his head whatever he does. id: its shape, made where the head is when one only stands there.
-function wears(b, id) {
-  const s = b.weapons?.small; if (!s || !b.material) return () => {}; const m = new Mesh(s.shape(id), s.material), p = new Float32Array(3), q = new Float32Array(4), { bindPos: at, bindQuat: by } = b.skel, h = J.Head; m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = id; b.group.add(m);
-  return () => { qmuli(q, 0, b.quat, h * 4, by, h * 4); qrot(p, 0, q, 0, -at[h * 3], -at[h * 3 + 1], -at[h * 3 + 2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; b.carry(m, p, q); };
-}
-// He has a flame, whatever holds it.
-class Lit extends Someone {
-  get light() { return this.me.ctx.stage.lights?.fires?.[this.me.at.light]; }
-  lights(b, size) { this.tip = { x: b.x, y: 0.8, z: b.z }; if (this.out) return; const f = (this.flame = this.me.ctx.stage.fx.flame?.(this.tip, size, 'candles') || null); if (f && this.me.at.light !== undefined) f.index = this.me.at.light; }
-  goesOut() { if (this.out) return false; this.out = true; this.flame?.remove(); this.flame = null; if (this.light) this.light.lit = 0; return true; }
-  dies(c) { super.dies(c); this.body.bring(null); if (this.goesOut()) this.me.ctx.audio.play('light_out', { gain: 0.3 }); }
-  dispose() { this.flame?.remove(); this.flame = null; super.dispose(); }
-}
 // A scholar who has bound his own eyes. The candle is for his skin: he feels it go. It goes, before he asks whether it still burns.
 export class Scholar extends Lit {
   constructor(me) { super(me, ROBE, null, 'minds_out'); this.high = 0.95; this.kneels = false; }
@@ -227,6 +181,7 @@ export class Burnt extends Lit {
 export class Sewn extends Someone {
   constructor(me) { super(me, YOUNG, 'dague', 'offers_out'); this.high = 1.05; this.kneels = false; this.shine = 1; this.cry = 0; }
   get makes() { return 'offers'; }
+  page() { return { writes: this.me.run.boons.named() }; }
   has(b) { if (!this.open) this.binds = wears(b, 'stitches'); }
   after() { if (!this.open) this.binds?.(); }
   lives(dt) {
@@ -240,16 +195,30 @@ export class Sewn extends Someone {
   *ends(how) { yield how === 'yes' ? 0.6 : 0.3; if (how === 'no') this.me.run.boons.names(); }
 }
 
-// ---- those who are already dead --------------------------------------------------------------------------------------------
-const WAX = { foot: 0.075, wick: 0.083, over: 0.015 };                         // a candle, in metres of what one has in his hand: from its middle down to its foot, up to its wick; from there to its flame
-// A candle that stands somewhere, larger than it would be. size: how large its flame is.
-class Candle {
-  constructor(ctx, at, k, size) { this.ctx = ctx; this.size = size; const by = ctx.hero.body?.weapons?.small; this.tip = { x: at.x, y: at.y + (WAX.foot + WAX.wick + WAX.over) * k, z: at.z }; if (by?.shape && ctx.stage.scene) { this.mesh = standing(by, 'candle', { ...at, k, foot: WAX.foot, yaw: 0.7 }); ctx.stage.scene.add(this.mesh); } }
-  lights(index) { if (this.flame) return; this.flame = this.ctx.stage.fx.flame?.(this.tip, this.size, 'candles') || null; if (this.flame && index !== undefined) this.flame.index = index; }
-  goesOut() { this.flame?.remove(); this.flame = null; }
-  dispose() { this.goesOut(); this.mesh?.removeFromParent(); this.mesh = null; }
+// ---- an old man in the roots of a tree -------------------------------------------------------------------------------------
+const ROOTED = { hair: 'hair_mane', beard: 'beard_long', top: 'shirt', legs: 'rags', cape: null, dyes: { hair: [5.4, 8.2, 13], skin: [1, 0.95, 0.9], shirt: [0.17, 0.165, 0.16], legs: [0.36, 0.42, 0.48] } };
+const TIGHTEN = { every: 6.2, from: 3.45, to: 5.1, much: 0.045 }, KEY = 'met cle';       // seconds, as in his gesture (beside.js), and how much nearer to him they come; the key at his feet, for all of them
+// They hold him, and tighten now and then. Cut, he dies with a key in his hand. If he may drink, he says where there is a fire. Struck, he dies where he sits, and the key is on the ground.
+export class Rooted extends Someone {
+  constructor(me) { super(me, ROOTED, null, 'bound_out'); this.high = 0.85; this.kneels = true; }
+  get makes() { return 'bound'; }
+  has(b) { const { stage, hero } = this.me.ctx, by = hero.body?.weapons?.small; this.t = 0; if (!by?.shape || !stage.scene) return; this.by = by; this.roots = standing(by, this.cut ? 'roots_cut' : 'roots_hold', { x: b.x, y: 0, z: b.z, yaw: b.yaw }); this.rest = this.roots.matrix.clone(); stage.scene.add(this.roots); }
+  squeeze(k) { const m = this.roots?.matrix, r = this.rest; if (!m) return; for (const i of [0, 1, 2, 8, 9, 10]) m.elements[i] = r.elements[i] * (1 - TIGHTEN.much * k); this.roots.matrixWorld.copy(m); }
+  lives(dt) {
+    if (this.first !== 'bound_out') { this.watches(); return; } const { every, from, to } = TIGHTEN, { ctx, at } = this.me, was = this.t; this.t = (was + dt) % every; this.squeeze(Math.max(0, Math.min(1, (this.t - from) / 0.2, (to - this.t) / 1.1)));
+    const d = Math.hypot(ctx.hero.x - at.x, ctx.hero.z - at.z); if (was < from && this.t >= from && d < HEARD) ctx.audio.stuff?.('crack', { dur: 0.8, gain: 0.13 * (1 - d / HEARD) + 0.02, rate: 0.42 });
+  }
+  turns(how) {
+    this.here = false; this.squeeze(0); if (how === 'no') { this.holds('bound_kept'); this.me.rests(); return; }
+    this.cut = this.dead = true; this.body?.look(null); this.holds('bound_dead'); if (this.roots) this.roots.geometry = this.by.shape('roots_cut');
+  }
+  *ends(how) { const { run, at } = this.me; if (how === 'yes') { yield 0.5; yield* run.marks.offers([thing('cle')], { x: at.x, z: at.z, high: 0.6 }); } }
+  // He does not fall: they still have him.
+  dies(c) { const { run, at } = this.me, s = Math.sin(at.yaw), k = Math.cos(at.yaw); this.squeeze(0); this.bleeds(c); this.holds('bound_dead', 0.45); if (!run.marks.out.has(KEY)) run.marks.lay(KEY, at.x + s * 0.95 - k * 0.3, at.z + k * 0.95 + s * 0.3, [thing('cle')]); }
+  dispose() { this.roots?.removeFromParent(); this.roots = null; super.dispose(); }
 }
 
+// ---- those who are already dead --------------------------------------------------------------------------------------------
 // Somebody under a cloth, on a stone, among candles. One of them has gone out. Under the cloth there is nobody.
 const LONE = [0.86, 0.415, 0.33];                                              // where it stands: on the stone, at the end that is on the side of the way
 export class Wake {
@@ -344,4 +313,5 @@ export class Players {
   dispose() { this.off(); this.stone.remove(); this.candle.dispose(); }
 }
 
-export const STRANGERS = { anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players };
+export const STRANGERS = { anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players,
+  homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled };

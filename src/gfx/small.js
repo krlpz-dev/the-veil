@@ -45,6 +45,29 @@ function wing(k) {
   const pos = [], col = [], edge = [[0, 0, 0.040], [0.070, 0.010, 0.052], [0.150, 0.006, 0.030], [0.215, -0.004, -0.024]], back = [[0, 0, -0.062], [0.066, 0.004, -0.072], [0.132, 0.000, -0.070], [0.190, -0.006, -0.066]], put = (a, b, c, d) => { for (const [p, q, r] of [[a, b, c], [c, b, d], [a, c, b], [c, d, b]]) pos.push(p[0] * k, p[1], p[2], q[0] * k, q[1], q[2], r[0] * k, r[1], r[2]); };
   for (let i = 1; i < 4; i++) { put(edge[i - 1], edge[i], back[i - 1], back[i]); for (let m = 0; m < 12; m++) col.push(...SLATE.map((c) => c * (m > 5 ? 2.2 : 0.8 + 0.25 * i))); } return [pos, col];
 }
+// Roots, each of them through its points, as thick as that at one end and at the other: round, with knots, and furrows that run along them. In metres, from the middle of whoever sits in them; x to his left, z in front of him.
+// part: what is left of one that has been cut, and it is pale there. The points of the others are where they are lost behind the tree or in the ground.
+const BARK = [0.060, 0.057, 0.053], SAP = [0.34, 0.28, 0.20], SIDES = 8;
+function roots(list) {
+  const pos = [], nor = [], col = [];
+  list.forEach(([points, [thick, thin], part = [0, 1]], id) => {
+    const n = points.length - 1, [from, to] = part, rings = Math.max(6, Math.round(n * 5 * (to - from))), wild = (v, k) => Math.sin(v * n * 2.3 + id * 2.1 + k * 1.9) * 0.6 + Math.sin(v * n * 5.1 + id * 0.7 + k * 2.7) * 0.4;
+    const at = (v) => { const u = Math.max(0, Math.min(n - 1e-6, v * n)), i = Math.floor(u), f = u - i, [a, b, c, d] = [-1, 0, 1, 2].map((k) => points[Math.max(0, Math.min(n, i + k))]); return [0, 1, 2].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * f + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * f * f + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * f * f * f) + wild(v, j) * thick * 0.28); };
+    const ring = (v) => {
+      const p = at(v), q = at(v - 0.01), w = at(v + 0.01), d = [0, 1, 2].map((j) => w[j] - q[j]), l = Math.hypot(...d) || 1, [x, y, z] = d.map((c) => c / l), k = Math.hypot(y, z) || 1, e = [0, z / k, -y / k], g = [y * e[2] - z * e[1], z * e[0] - x * e[2], x * e[1] - y * e[0]], r = (thick + (thin - thick) * v) * (1 + 0.24 * wild(v * 1.7, 5) + 0.42 * Math.max(0, Math.sin(v * n * 3.7 + id * 2.9)) ** 9);
+      return Array.from({ length: SIDES + 1 }, (_, i) => { const s = i % SIDES, h = (s / SIDES) * 6.2832 + v * 2.2, R = r * (1 + 0.24 * Math.sin(s * 2.7 + id + v * n * 1.3)), c = [0, 1, 2].map((j) => e[j] * Math.cos(h) + g[j] * Math.sin(h)), dark = 0.12 + 1.9 * Math.abs(Math.sin(s * 1.9 + id * 1.3 + v * n * 0.8)) ** 3; return { p: p.map((o, j) => o + c[j] * R), n: c, c: BARK.map((o) => o * dark) }; });
+    };
+    const put = (...l) => { for (const o of l) { pos.push(...o.p); nor.push(...o.n); col.push(...o.c); } }; let q = null;
+    for (let i = 0; i <= rings; i++) { const w = ring(from + ((to - from) * i) / rings); if (q) for (let j = 0; j < SIDES; j++) put(q[j], q[j + 1], w[j], w[j], q[j + 1], w[j + 1]); q = w; }
+    if (to < 1) { const m = at(to), a = at(to - 0.02), d = m.map((c, j) => c - a[j]), l = Math.hypot(...d) || 1, f = d.map((c) => c / l); for (let j = 0; j < SIDES; j++) put({ p: q[j].p, n: f, c: SAP }, { p: q[j + 1].p, n: f, c: SAP }, { p: m, n: f, c: SAP.map((c) => c * 1.3) }); }
+  });
+  const g = new BufferGeometry(); for (const [name, l, k] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', new Float32Array((pos.length / 3) * 2), 2]]) g.setAttribute(name, new Float32BufferAttribute(l, k)); return g;
+}
+// Over his chest, over his belly, round one arm and before his shins: those can be cut. On both sides of him, those that nobody could cut. And the thin ones, that are everywhere.
+const OVER = [[[[0.33, 1.42, -0.44], [0.37, 1.20, -0.35], [0.33, 1.02, -0.20], [0.20, 0.88, 0.02], [0.04, 0.74, 0.15], [-0.14, 0.60, 0.195], [-0.31, 0.44, 0.18], [-0.43, 0.20, 0.25], [-0.52, -0.04, 0.38]], [0.044, 0.026]], [[[-0.40, 1.16, -0.44], [-0.45, 0.98, -0.34], [-0.38, 0.82, -0.18], [-0.25, 0.72, 0.02], [-0.07, 0.61, 0.18], [0.14, 0.53, 0.245], [0.35, 0.47, 0.26], [0.48, 0.24, 0.37], [0.47, -0.04, 0.60]], [0.038, 0.022]],
+  [[[0.62, 0.98, -0.44], [0.58, 0.84, -0.33], [0.53, 0.76, -0.14], [0.46, 0.68, 0.05], [0.34, 0.60, 0.19], [0.14, 0.55, 0.33], [0.03, 0.40, 0.46], [0.02, 0.16, 0.56], [0.08, -0.04, 0.74]], [0.042, 0.020]], [[[-0.62, -0.02, 0.36], [-0.44, 0.15, 0.54], [-0.18, 0.24, 0.62], [0.06, 0.20, 0.64], [0.28, 0.25, 0.62], [0.52, 0.10, 0.60], [0.66, -0.03, 0.64]], [0.027, 0.018]]];
+const ASIDE = [[[[-0.52, 0.80, -0.45], [-0.62, 0.66, -0.33], [-0.68, 0.52, -0.08], [-0.63, 0.36, 0.20], [-0.60, 0.18, 0.46], [-0.70, 0.02, 0.72], [-0.88, -0.06, 0.90]], [0.074, 0.034]], [[[0.70, 0.70, -0.45], [0.78, 0.58, -0.32], [0.80, 0.45, -0.05], [0.70, 0.30, 0.24], [0.68, 0.14, 0.50], [0.80, 0.01, 0.74], [1.00, -0.06, 0.88]], [0.070, 0.032]]];
+const THIN = [[[[-0.62, 0.22, 0.40], [-0.52, 0.12, 0.60], [-0.42, 0.02, 0.76], [-0.36, -0.03, 0.92]], [0.026, 0.008]], [[[0.68, 0.18, 0.44], [0.58, 0.10, 0.64], [0.52, 0.02, 0.82], [0.42, -0.03, 0.98]], [0.026, 0.008]], [[[-0.68, 0.12, 0.62], [-0.84, 0.06, 0.70], [-1.02, 0.01, 0.66], [-1.20, -0.03, 0.74]], [0.020, 0.006]], [[[0.76, 0.10, 0.62], [0.94, 0.05, 0.62], [1.10, 0.01, 0.52], [1.28, -0.03, 0.56]], [0.020, 0.006]], [[[-0.46, 0.03, 0.72], [-0.30, 0.025, 0.86], [-0.10, 0.015, 0.90], [0.10, -0.02, 1.02]], [0.013, 0.005]], [[[0.50, 0.03, 0.84], [0.34, 0.025, 0.92], [0.20, 0.01, 1.04], [0.04, -0.02, 1.08]], [0.012, 0.005]]];
 const knob = (t, a, w) => Math.exp(-(((t - a) / w) ** 2)), curve = (r, from, to) => (t) => { const a = from + (to - from) * t; return [Math.cos(a) * r, Math.sin(a) * r, 0]; };
 const MAKE = {
   flask: () => shape(...wheel([[0, -0.085, DARK], [0.036, -0.085, DARK], [0.052, -0.05, CLAY], [0.056, -0.005, CLAY], [0.045, 0.04, CLAY], [0.02, 0.068, DARK], [0.016, 0.1, CLAY], [0.024, 0.108, PALE], [0.012, 0.108, DARK]])),
@@ -83,6 +106,9 @@ const MAKE = {
     return shape(pos, col);
   },
   stitches: () => { const g = bone((t) => [t * 0.062 - 0.031, 1.583, 0.158 - 0.010 * (t * 2 - 1) ** 2], () => 0.0032, 4, 4, [], [], COAL); for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.0092; bone((t) => [x + 0.002 * (i % 2), 1.569 + t * 0.028, 0.161 - x * x * 9], () => 0.0026, 2, 4, ...g, COAL); } return shape(...g); },
+  // the roots of a tree round an old man who sits at its foot; and what is left of them when they have been cut
+  roots_hold: () => roots([...OVER, ...ASIDE, ...THIN]),
+  roots_cut: () => roots([...ASIDE, ...THIN, ...OVER.flatMap(([p, r], i) => [[p, r, [0, i > 2 ? 0.14 : 0.26]], [[...p].reverse(), [r[1], r[0]], [0, i > 2 ? 0.15 : 0.22]]])]),
   bone_hush: () => shape(...bone(curve(0.03, -1.9, 2.4), (t) => 0.007 + 0.006 * knob(t, 0, 0.16), 8, 5)),
   // a small bird, larger than it would be: its body with the wings shut, from its tail on, its head, and each of its wings when they are open. It looks along z; its feet are at 0, its neck at BIRD.neck, its shoulders at BIRD.wing
   bird: () => shape(...feathers([[0.001, 0.034, -0.196], [0.011, 0.036, -0.150], [0.015, 0.040, -0.110], [0.037, 0.049, -0.066], [0.054, 0.058, -0.014], [0.053, 0.069, 0.034], [0.038, 0.088, 0.066], [0.029, 0.103, 0.080]])),

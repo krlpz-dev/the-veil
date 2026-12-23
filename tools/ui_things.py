@@ -19,11 +19,12 @@ import ui_magic
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'ui')
 SHEETS = [('things_a.png', 4, ['casque', 'cendre', 'meche', 'dent', 'cloche', 'os_noir', 'bague', 'alliance', 'corde', 'aiguille', 'fiole', 'clou', 'main', 'page', 'de', 'cle']),
           ('things_b.png', 4, ['bandage', 'herbs', 'flask', 'salve', 'coins', 'purse', 'flint', 'kindling', 'log', 'horse', 'spectacles', 'letter', 'whistle', 'tally', 'glove', 'doll']),
-          ('wear_a.png', 3, ['shirt', 'jerkin', 'coat', 'rags', 'hose', 'boots', 'mantle', 'cloak', 'hood'])]
+          ('wear_a.png', 3, ['shirt', 'jerkin', 'coat', 'rags', 'hose', 'boots', 'mantle', 'cloak', 'hood']),
+          ('wear_b.png', 1, ['sheet'])]
 CELL, COLS = 112, 7
 # white point, gamma: what is black by nature has to be lit more
 LIGHT = {'casque': (.62, .74), 'cendre': (.34, .62), 'meche': (.8, .9), 'dent': (.92, 1.05), 'cloche': (.6, .74), 'os_noir': (.42, .66), 'bague': (.44, .68), 'alliance': (.56, .72), 'corde': (.66, .8),
-         'aiguille': (.78, .85), 'fiole': (.58, .74), 'clou': (.44, .68), 'main': (.6, .76), 'page': (.3, .72), 'de': (.62, .78), 'cle': (.5, .7)}
+         'aiguille': (.78, .85), 'fiole': (.58, .74), 'clou': (.44, .68), 'main': (.6, .76), 'page': (.3, .72), 'de': (.62, .78), 'cle': (.5, .7), 'sheet': (.95, 1.15)}
 HOLLOW = {'bague', 'alliance', 'corde', 'aiguille', 'cle', 'spectacles'}   # one sees through them
 # The sheets of weapons, 975 high. For each: its columns, how tall it is beside the others (of 975), white point, gamma, and what is under it on the sheet and not his.
 # The second one was painted over tools/ui_arms.py, which draws the models of the game: what one sees here is what he holds.

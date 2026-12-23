@@ -14,7 +14,7 @@ export function nook(ctx, rng, not = []) {
   }
   return out.length ? rng.pick(out) : null;
 }
-// What this place has for him: [{ x, z, found }].
-export function growing(ctx, rng, not) {
-  const { kind } = ctx.build; if (kind === 'depart' || kind === 'boss') return []; const id = draw(rng, kind === 'feu' ? REST : SOME), p = id === 'none' ? null : nook(ctx, rng, not); return p ? [{ ...p, found: thing(id) }] : [];
+// What this place has for him: [{ x, z, found }]. sure: what grows there in any case, because somebody there will ask for it.
+export function growing(ctx, rng, not, sure = null) {
+  const { kind } = ctx.build; if (kind === 'depart' || kind === 'boss') return []; const some = draw(rng, kind === 'feu' ? REST : SOME), id = sure || some, p = id === 'none' ? null : nook(ctx, rng, not); return p ? [{ ...p, found: thing(id) }] : [];
 }
