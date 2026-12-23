@@ -2,7 +2,7 @@ import * as texts from './data/texts.en.js';
 import { loadMeta, saveMeta, setSetting } from './game/meta.js';
 import { AudioBox } from './audio/audio.js';
 import { UI } from './ui/ui.js';
-import { image } from './ui/press.js';
+import { readies } from './ui/title.js';
 import { patient } from './game/net.js';
 import { Beat, remember, remembered } from './gfx/pace.js';
 import { GEAR } from './data/wear.js';
@@ -10,21 +10,21 @@ import { GEAR } from './data/wear.js';
 // The door. The title needs almost nothing and shows at once; the game itself arrives behind it.
 // ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute ?biome=ruines ?depart=grotte ?weapon=hache ?know=tear,noon (what the black pages have taught him) ?rift=1 (the ground gives way wherever he goes) ?width=540 ?skip=1 (no title) ?tale=1 (what happened before, even with ?skip) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?still=1 (nothing moves by itself, window.T drives)
 const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
-const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still');
+const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still'), eye = window.EYE;       // eye: the stone that shows while all this comes (eye.js, inside the page). Its left half: these lines and the title. Its right half: the game
 
 async function load(ui, audio) {
   const [{ makeKit }, { Game }, { makeT }] = await Promise.all([import('./game/kit.js'), import('./game/game.js'), import('./game/testapi.js')]);
   const kit = await makeKit({ canvas, ui, audio, quality: num('width', 540), adaptive: !still && !q.has('width'), level: remembered(), pack: flag('pack') });
   const game = (window.GAME = new Game(kit)), size = () => kit.stage.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3));
   size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
-  await kit.loader.first((v) => { ui.progress = v; });                       // the ring behind her head fills with it
+  await kit.loader.first((v) => { ui.progress = v; eye?.half(1, v * 0.8); });
   window.T = makeT(game, still);
   game.run.rift.sure = flag('rift');
   await game.run.prepareAsync({ seed: q.has('seed') ? num('seed', 1) : undefined, step: num('node', 1), kind: q.get('kind'), weapon: q.get('weapon') || (q.has('node') || q.has('kind') ? 'epee' : null), wear: q.has('wear') ? dressed(q.get('wear')) : null, biome: q.get('biome'), depart: q.get('depart') });
   if (q.has('know')) window.T.knows(...q.get('know').split(','));
   game.run.tells = flag('tale') || (!flag('skip') && !q.has('node'));
   if (flag('debug')) (await import('./game/debug.js')).attach(game);
-  await kit.stage.warm(); await game.warm();
+  eye?.half(1, 0.9); await kit.stage.warm(); await game.warm();
   if (!still) loop(game);
   window.READY = true;
   return game;
@@ -62,8 +62,8 @@ function perf(stage, beat) {
   };
 }
 
-// On a slow network the Lady comes first: the ten megabytes of the game wait until she is there (three seconds at most).
-const her = (ui) => Promise.race([Promise.all([ui.letters, image('assets/ui/title.webp')]), new Promise((ok) => setTimeout(ok, 3000))]);
+// On a slow network the Lady comes first: the ten megabytes of the game wait until she is there (three seconds at most). The stone does not keep anybody longer than LONG: what is still on its way then comes behind her.
+const LONG = 8000, after = (ms) => new Promise((ok) => setTimeout(ok, ms)), her = (ui) => { const all = readies(ui).catch(() => {}); all.then(() => eye?.half(0, 1)); return Promise.race([all, after(3000)]); };
 
 // The code itself was lost on the way: begin again when the network is back, three times at most.
 function lost(e) {
@@ -83,11 +83,11 @@ async function company(ui, game) {
 }
 
 async function boot() {
-  window.fetch = patient();
+  window.fetch = patient(); eye?.half(0, 0.6); after(Math.max(0, LONG - performance.now())).then(() => { eye?.half(0, 1); eye?.half(1, 1); });
   const meta = loadMeta(), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound });
   const ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
   const door = !flag('skip') && !q.has('node'), ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
-  if (door) { await met; await ui.title({ ready: failed }); }
+  failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { await met; await eye?.gone; await ui.title({ ready: failed }); }
   if (await failed) { ui.close(); document.getElementById('sorry').style.display = 'flex'; return; }
   (await ready).run.open();
 }

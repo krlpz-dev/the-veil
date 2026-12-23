@@ -4,7 +4,7 @@ import { grid, image } from './press.js';
 //   lady(s)   the Lady of the title. Her veils float, she gives off a little light, and she can go away in it until nothing is left but white.
 //             A wood is round her, as far as that light goes: a great trunk beside her, others behind, and some leaves in front of her
 // One canvas for the whole visit: the white she leaves goes out behind the first words (tale.js).
-//   air.fit(vw, vh)  air.load(base)
+//   air.fit(vw, vh)  air.load(base)  air.wood
 
 const HEAD = /* glsl */`#version 300 es
 precision highp float;
@@ -149,12 +149,13 @@ export class Vapour {
     const { k } = grid; this.dot = k / grid.dpr; this.w = Math.ceil(vw / this.dot); this.h = Math.ceil(vh / this.dot);
     const { canvas: c, w, h } = this; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.style.width = w * this.dot + 'px'; c.style.height = h * this.dot + 'px'; return this;
   }
-  // She comes as soon as she is there. The wood follows: `deep` says so.
-  async load(base) {
-    const get = (...l) => Promise.all(l.map((n) => image(`${base}ui/${n}.webp`))), [a, b] = await get('title', 'title_map'); if (!a || !b) return false; this.wide = a.width / a.height; const { gl } = this; if (!gl) return false; this.keep('uPic', a); this.keep('uMap', b, { as: gl.RGB8, of: gl.RGB });
-    get('title_wood', 'title_over', 'title_far').then(([c, d, e]) => { if (!c || !d || !e || !this.kept.has('uPic')) return; this.keep('uWood', c); this.keep('uOver', d); this.keep('uFar', e, { as: gl.RGB8, of: gl.RGB }); this.deep = true; }); return this.on;
+  // She comes as soon as she is there. The wood follows: `deep` says so, and `wood` is kept. Asked twice, it is done once.
+  load(base) { return (this.asked ||= this.get(base)); }
+  async get(base) {
+    const get = (...l) => Promise.all(l.map((n) => image(`${base}ui/${n}.webp`))), wood = get('title_wood', 'title_over', 'title_far'), [a, b] = await get('title', 'title_map'), { gl } = this; if (!a || !b || !gl) { this.asked = null; return false; } this.wide = a.width / a.height; this.keep('uPic', a); this.keep('uMap', b, { as: gl.RGB8, of: gl.RGB });
+    this.wood = wood.then(([c, d, e]) => { if (!c || !d || !e || !this.kept.has('uPic')) return; this.keep('uWood', c); this.keep('uOver', d); this.keep('uFar', e, { as: gl.RGB8, of: gl.RGB }); this.deep = true; }); return this.on;
   }
-  leave() { this.deep = false; this.forget('uPic', 'uMap', 'uWood', 'uOver', 'uFar'); }
+  leave() { this.deep = false; this.asked = null; this.forget('uPic', 'uMap', 'uWood', 'uOver', 'uFar'); }
 
   draw(which, set) {
     const { gl } = this; if (!this.on || gl.isContextLost()) return; gl.viewport(0, 0, this.w, this.h); gl.useProgram(which.p); let n = 0;

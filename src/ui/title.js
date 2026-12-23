@@ -13,6 +13,9 @@ const COMES = 3.2, BREATHES = 4.8;                                            //
 const GOES = 2.7, LEAVES = 2, WHITE = [1.05, 2.7];                            // from the touch: all of it; she is gone; the white, from, to
 const REST = 0.26;                                                            // what she gives off when nothing happens
 
+// All that she needs, before anybody looks at her. A promise.
+export const readies = async (ui) => { const air = (ui.vapour ||= new Vapour()); await Promise.all([ui.letters, air.load(ui.base)]); await air.wood; };
+
 export async function title(ui, { open = false, ready = null } = {}) {
   const { clock, texts, ease } = ui, el = ui.open('title', 'black'), air = (ui.vapour ||= new Vapour()).fit(ui.vw, ui.vh), call = open ? texts.UI.again : texts.UI.begin;
   let kept = !ready, here = -1, t = 0, acc = 0, dark = 1; if (ready) Promise.resolve(ready).catch(() => {}).then(() => { kept = true; });
