@@ -20,14 +20,14 @@ float smoke(vec2 q) { return smoothstep(.17, .56, mist(q * vec2(.8, 1.3) + vec2(
 `;
 
 // Distances are in heights of the picture, from her heart. The wind comes from the left.
-// The leaves are cut out of one sheet (tools/ui_wood.py): four cells, what they show above and their shapes under it, and her own shape on the right.
+// What grows is cut out of one sheet (tools/ui_wood.py): four cells, what they show above and their shapes under it, and her own shape on the right.
 const LADY = /* glsl */`
 uniform sampler2D uPic, uMap, uWood, uOver; uniform vec3 uFit, uTouch;       // where her heart is and how tall the picture is, in dots | a finger: where, how much
 uniform float uDeep;                                                         // how much of the wood there is
 uniform vec4 uHer; uniform float uWhite, uWide, uDim;          // how much of her is gone, what she gives off, how high the light has come on her, her breath | the white | width of the picture for a height of one | all of it, on its way out
 const vec2 HEART = vec2(.475, .400), FACE = vec2(.468, .285), MOUTH = vec2(.4647, .3165), WIND = vec2(.80, -.42);
 vec2 at(vec2 q) { return HEART + vec2(q.x / uWide, q.y); }
-const vec2 SHEET = vec2(1213., 1200.), CELL = vec2(400., 300.);
+const vec2 SHEET = vec2(1613., 1800.), CELL = vec2(600., 450.);
 // Something that grows between her and whoever looks at her. n: its cell. at: what holds it. by: by which point of its cell. wide: its cell. a: how it is turned. m: -1, the other way round. soft: how much the wind bends it
 vec2 leaf(vec2 q, float n, vec2 at, vec2 by, float wide, float a, float m, float soft) {
   vec2 r = q - at; float far = length(r) / wide, blow = sin(uT * .71 + n * 2.1) * .6 + sin(uT * 1.27 + n * 4.3 + far * 2.5) * .4; a += soft * far * (blow + .5) * (1. + 2.6 * uHer.x);
@@ -57,14 +57,13 @@ void main() {
   if (uDeep > 0.) {
     // the wood. It has no other light than hers, and it is behind her: where she thins out, it comes back
     vec2 b = at(q * .965 + vec2(-.012, .012) + vec2(sin(t * .13), cos(t * .097)) * .0045); float lamp = exp(-max(0., length((q - vec2(0., .06)) * vec2(1., .6)) - .10) * 3.4), bark = textureLod(uWood, vec2(1. - abs(1. - abs(b.x)), b.y), max(0., log2(1440. / uFit.z))).r;
-    float shape = w.x > 0. && w.x < 1. && w.y < 1. ? textureLod(uOver, (vec2(808., 0.) + w * vec2(405., 720.)) / SHEET, 0.).r * (1. - smoothstep(.05, .62, g)) : 0.;
+    float shape = w.x > 0. && w.x < 1. && w.y < 1. ? textureLod(uOver, (vec2(1208., 0.) + w * vec2(405., 720.)) / SHEET, 0.).r * (1. - smoothstep(.05, .62, g)) : 0.;
     v = v * hush + bark * uDeep * (1. - .94 * smoothstep(-.03, .12, abs(b.x - .5) - .5)) * (.15 + (.23 + .72 * light) * lamp) * mix(.42, 1., smoothstep(.02, .22, down)) * mix(hush, 1., open * .42) * (1. - shape);
-    // and the leaves in front of her: she is behind them, so they are nearly black
-    float e = min(side, .33), dark = .16 + (.20 + .75 * light) * lamp; vec2 k0 = q + vec2(sin(t * .13), cos(t * .097)) * .006;
-    vec2 l = leaf(k0, 1., vec2(e + .035, .295), vec2(1., .10), .33, -.03, 1., .050); v = mix(v, l.x * dark, l.y * uDeep);
-    l = leaf(k0, 2., vec2(-e + .053, .52), vec2(.42, .98), .40, -.12, 1., .030); v = mix(v, l.x * dark, l.y * uDeep);
-    l = leaf(k0, 0., vec2(e + .16, .355), vec2(.0, .06), .36, .04, -1., .045); v = mix(v, l.x * dark * .85, l.y * uDeep);
-    l = leaf(k0, 3., vec2(e - .01, .60), vec2(.60, .98), .32, .06, 1., .022); v = mix(v, l.x * dark * .75, l.y * uDeep);
+    // and what grows in front of her: a bramble that crosses the path, a thicket, dead wood. She is behind them, so they are nearly black
+    float e = min(side, .33), dark = (.16 + (.20 + .75 * light) * lamp) * mix(hush, 1., open * .85); vec2 k0 = q + vec2(sin(t * .13), cos(t * .097)) * .006;
+    vec2 l = leaf(k0, 1., vec2(e + .03, .335), vec2(1., .62), .40, -.04, 1., .050); v = mix(v, l.x * dark, l.y * uDeep);
+    l = leaf(k0, 3., vec2(e + .02, .665), vec2(.50, .90), .66, .02, 1., .014); v = mix(v, l.x * dark * .85, l.y * uDeep);
+    l = leaf(k0, 2., vec2(-e + .04, .655), vec2(.50, .90), .72, -.03, 1., .018); v = mix(v, l.x * dark, l.y * uDeep);
   } else v *= hush;
   v += smoke(q + vec2(-t * .010, 0.)) * .17 * smoothstep(.06, .50, q.y);
   for (int j = 0; j < 2; j++) {                                              // dust, in the light and in the wind

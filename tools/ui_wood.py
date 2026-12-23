@@ -5,7 +5,7 @@
 
 wood.png        the same tall frame as hers, at night, lit from where she stands.  leaves.png: four pieces on pure green.  lady_cut.png: her painting with her shape in its alpha
 title_wood.webp the wood, grey. Most of it stays under the second ink
-title_over.webp grey, two things in one sheet: on the left four cells of 400 x 300, their tones above and their shapes below (CELL, PIECES in src/ui/vapour.js), on the right her shape, half as large as she is
+title_over.webp grey, two things in one sheet: on the left four cells of 600 x 450, their tones above and their shapes below (CELL, PIECES in src/ui/vapour.js), on the right her shape, half as large as she is
 """
 import sys
 from pathlib import Path
@@ -14,7 +14,7 @@ import numpy as np
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 out = Path(args[3] if len(args) > 3 else Path(__file__).resolve().parent.parent / 'public/assets/ui')
-W, H, CW, CH = 810, 1440, 400, 300
+W, H, CW, CH = 810, 1440, 600, 450
 grey = lambda p: cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
 save = lambda name, a, q: cv2.imwrite(str(out / name), (np.clip(a, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])
 
