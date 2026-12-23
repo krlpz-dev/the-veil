@@ -1,8 +1,7 @@
 import { grid } from './press.js';
 import { Slab, Loose } from './slab.js';
 import { Word } from './word.js';
-import { handled } from './spread.js';
-import { wordsOf } from './tomb.js';
+import { handled, wordsOf } from './stuff.js';
 
 // What his fingers find without looking. At the top on the right, as small as it can be, and only when there is something: a touch there and it comes closer, a touch on one of them and he uses it.
 // Nothing waits meanwhile. A line that begins in that corner is still a blow: only a short touch opens it.

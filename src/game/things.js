@@ -96,23 +96,18 @@ export class Things {
     this.at = next; this.act(); this.ctx.bus.emit('things', { thing: t, place: b }); return true;
   }
 
-  // A weapon goes to his hands, and the one he had goes to rest. He carries two: of three, he lets go of the one nobody made for this. When none of them is that, he has to choose.
-  arm(t) {
-    const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor;
-    if (held && rest) {
-      const out = tool(rest) ? rest : held; if (tool(out)) this.ctx.hero.lays?.(out); else { const to = GROUND.find((p) => !this.at[p]); if (!to) return null; this.at[to] = out; }
-      if (out === rest) this.at.rest = held;
-    } else if (held) this.at.rest = held;
-    this.at.held = t; return 'held';
+  // Where something would go if he took it: { place, out }. A garment that is better than the one he has on goes over him, and the other one into his bag. He carries two weapons: out is the one he lets go of
+  // for a third, a tool nobody made for this if he has one, else the one on his back. null: he has no room left.
+  finds(t) {
+    if (t.kind === 'weapon') { const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor; return { place: 'held', out: held && rest ? (tool(rest) || !tool(held) ? rest : held) : null }; }
+    const place = fits(t).find((p) => !this.at[p]); if (!place) return null; const on = t.kind === 'wear' && GEAR[t.id].on, his = on && this.at[on]; return { place: his && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
   }
-  // Something found. Worn if there is nothing there yet, else in the bag. how: what he has decided himself, equip or stow.
-  // Gives back its place. When he has no room left something is on the ground, and he has to choose.
-  accept(t, how = null) {
-    const free = (list) => list.find((p) => !this.at[p]), arm = t.kind === 'weapon'; let p;
-    if (arm && (how !== 'stow' || !this.at.held)) { p = this.arm(t); if (!p) return null; }
-    else { p = free([...(arm ? ['rest'] : how === 'stow' ? BAG : fits(t)), ...(t.kind === 'spell' ? [] : GROUND)]); if (!p) return null; this.at[p] = t; }
-    if (how === 'equip' && !arm) { const on = this.goes(t, how); if (on && this.move(p, on)) p = on; }
-    this.fresh.add(t); this.act(); this.ctx.bus.emit('things', { thing: t, place: p, found: true }); return p;
+  // It is his. Gives back its place, or null: no room, and nothing has moved.
+  accept(t) {
+    const f = this.finds(t); if (!f) return null; const { at } = this, { place, out } = f;
+    if (t.kind === 'weapon') { if (out) { if (out === at.rest) at.rest = null; else at.held = null; this.ctx.hero.lays?.(out); } if (at.held) at.rest = at.held; }
+    else if (at[place]) at[BAG.find((p) => !at[p])] = at[place];
+    at[place] = t; this.fresh.add(t); this.act(); this.ctx.bus.emit('things', { thing: t, place, found: true }); return place;
   }
   // Coins. False when he has not so many.
   pay(n) { if (this.coins < n) return false; this.coins -= n; this.ctx.bus.emit('coins', { n: -n, all: this.coins }); return true; }

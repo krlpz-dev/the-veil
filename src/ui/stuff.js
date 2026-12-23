@@ -1,0 +1,18 @@
+import { soundOf } from '../data/weapons.js';
+
+// What a thing is made of, how it sounds when a hand takes it, and its words.
+const STUFF = { casque: 'iron', clou: 'iron', cle: 'iron', cloche: 'bell', dent: 'bone', os_noir: 'bone', bague: 'bone', aiguille: 'bone', horse: 'bone', whistle: 'bone', tally: 'bone', alliance: 'ring', de: 'ring', fiole: 'glass', flask: 'glass', salve: 'glass', spectacles: 'glass' };   // what is not in the list is soft
+export const stuffOf = (t) => (t.kind === 'weapon' ? 'iron' : t.kind === 'bone' ? 'bone' : STUFF[t.id] || 'cloth');
+
+// { name, line, effect }, whatever it is. A tool that is about to give way has another line, and nothing else tells it.
+const TIRED = 0.4;
+export function wordsOf(texts, t) {
+  const w = (({ weapon: texts.WEAPONS, relic: texts.RELICS, wear: texts.GEAR, item: texts.ITEMS, trinket: texts.TRINKETS, spell: texts.SPELLS, bone: texts.BONES })[t.kind] || {})[t.id] || { name: t.id, line: '' };
+  return w.worn && soundOf(t) < TIRED ? { ...w, line: w.worn } : w;
+}
+
+export function handled(ui, t, gain = 1) {
+  const s = stuffOf(t), { audio } = ui;
+  if (s === 'iron') ui.sound('clang', { gain: 0.2 * gain, rate: t.kind === 'weapon' ? 1.15 : 1.6 }); else if (s === 'ring' || s === 'bell') ui.sound('clang', { gain: 0.08 * gain, rate: 2.6 }); else if (s === 'glass') ui.sound('ui_tick', { gain: 0.5 * gain, rate: 1.9 }); else if (s === 'bone') ui.sound('hit_bone', { gain: 0.16 * gain, rate: 1.7 });
+  else audio?.stuff?.('cloth', { dur: 0.4, gain: 0.42 * gain, rate: t.id === 'jerkin' || t.id === 'boots' ? 0.75 : 1 });
+}

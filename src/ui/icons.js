@@ -47,7 +47,22 @@ const HAND = `
 ........#....#....#.
 ........#....#...#..
 ........######......`;
-export const parse = (s) => { const r = s.trim().split('\n'), w = Math.max(...r.map((l) => l.length)), t = new Uint8Array(w * r.length); r.forEach((l, y) => [...l].forEach((c, x) => { t[y * w + x] = c === '#' ? 100 : c === '+' ? 34 : 0; })); return { w, h: r.length, t }; };
+// Enough: a cross.
+const CROSS = `
+##.........##
+###.......###
+.###.....###.
+..###...###..
+...###.###...
+....#####....
+.....###.....
+....#####....
+...###.###...
+..###...###..
+.###.....###.
+###.......###
+##.........##`;
+export const parse = (s) => { const r = s.replace(/^\n|\n$/g, '').split('\n'), w = Math.max(...r.map((l) => l.length)), t = new Uint8Array(w * r.length); r.forEach((l, y) => [...l].forEach((c, x) => { t[y * w + x] = c === '#' ? 100 : c === '+' ? 34 : c === '-' ? 1 : 0; })); return { w, h: r.length, t }; };
 export class Icon extends Sheet {
   constructor(src, tone = 245) { const p = parse(src); super(p.w + 4, p.h + 4); this.p = p; this.tone = new Uint8Array(this.w * this.h); this.full = tone; }
   // on: lit. Off: dim, and crossed by one scratch.
@@ -78,4 +93,4 @@ class Mark extends Sheet {
     this.put(); return this;
   }
 }
-export const ear = () => new Icon(EAR), hand = () => new Icon(HAND), eye = () => new Mark();
+export const ear = () => new Icon(EAR), hand = () => new Icon(HAND), eye = () => new Mark(), cross = () => new Icon(CROSS, 220);

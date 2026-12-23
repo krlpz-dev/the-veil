@@ -1,7 +1,6 @@
-import { grid, inkOrder } from './press.js';
+import { grid, inkOrder, dimmer } from './press.js';
 import { Stone, smooth } from './stone.js';
 import { Paper } from './paper.js';
-import { dimmer } from './loot.js';
 
 // The stone of the beginning, much closer. Nobody has to open it this time: it is open, and what is in it comes out of it.
 // 'look': we go in, and there is nothing else. 'turn': we turn our head, the stone goes by, and it follows us as long as it can.

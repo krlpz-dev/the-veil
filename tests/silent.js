@@ -61,11 +61,12 @@ export class SilentUI {
   async title(o) { this.log.push('title' + (o?.open ? ':open' : '')); }
   // `telling`: how long it lasts.
   async tale() { this.log.push('tale'); await this.telling; }
-  async loot({ items, fire }) { if (!items?.length) throw new Error('empty hands'); this.log.push((fire ? 'fire:' : 'loot:') + items.map((i) => i.id)); const id = this.choose ? this.choose(items) : items[0].id; return id && { id, how: this.how || 'equip' }; }
-  // Takes everything that is in it, one thing after the other. `leaves`: how many it does not want.
-  async spread({ items, from, to, take }) { this.log.push('spread:' + items.map((i) => i.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('spread: nowhere'); for (const t of items.slice(0, items.length - (this.leaves || 0))) if (take(t) === false) return; }
+  // Takes all he is shown, one after the other, as long as there is room. `choose(t)`: false, he throws it away; null, he leaves it where it is. `leaves`: how many he does not want.
+  async take({ items, from, to, finds, keep, leave }) {
+    if (!items.length) throw new Error('empty hands'); this.log.push('take:' + items.map((t) => t.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('take: nowhere');
+    for (const t of items.slice(0, items.length - (this.leaves || 0))) { const yes = this.choose ? this.choose(t) : true; if (yes === false) leave(t); else if (yes !== null && finds(t)) keep(t); }
+  }
   coins(n, at) { if (!(n > 0) || !Number.isFinite(at.x + at.y)) throw new Error('coins from nowhere'); this.log.push('coins:' + n); }
-  found(what, at) { if (!(what.coins > 0) && !(what.kind && what.id)) throw new Error('found nothing'); if (!Number.isFinite(at.x + at.y)) throw new Error('found nowhere'); this.log.push('found:' + (what.coins || what.id)); }
   async page() { this.log.push('page'); return this.look ?? true; }
   async pageResult(k) { this.log.push('page:' + k); }
   async death(o) { this.log.push('death'); this.last = o; if (this.stays) await this.stays; }

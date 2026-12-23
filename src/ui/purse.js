@@ -1,10 +1,11 @@
 import { Sheet, grid, hash, image, level, tones } from './press.js';
+import { LEATHER, outline } from './bag.js';
 
 // Coins. They jump up from where they were and fall one after the other into an old leather purse. It pulls its cord, and goes back where he keeps his things. Nothing waits for it.
 //   ui.coins(n, { x, y })      how many he has just found, and where, in css px. The world counts them at once (things.earn), the purse as they fall
 //   purse(ui, high)            the same purse, for whoever wants to show it: { sheet, draw({ open, fat, tall, gain }) }
-const LEATHER = Uint32Array.of(0xff090b0e, 0xff1a2334, 0xff3a5678, 0xff8cb8d4), BRASS = Uint32Array.of(0xff080c0e, 0xff18344a, 0xff3c7ca0, 0xff98d8ee);      // four tones of each, as ImageData wants them
-const EDGE = 0xb0080a0b, CORD = 0.235, LIP = 0.085, HIGH = 60, COIN = 7;                                       // of its height, from the top: where the cord goes round, where the mouth is. Dots
+const BRASS = Uint32Array.of(0xff080c0e, 0xff18344a, 0xff3c7ca0, 0xff98d8ee);      // as ImageData wants them
+const CORD = 0.235, LIP = 0.085, HIGH = 60, COIN = 7;                                       // of its height, from the top: where the cord goes round, where the mouth is. Dots
 const COMES = 0.15, UP = 0.4, STEP = 0.06, MOST = 12, SHUTS = 0.13, STAYS = 0.5, GOES = 0.22;                          // seconds; coins one can see
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t), out = (t) => 1 - (1 - t) ** 3, back = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;
 
@@ -24,7 +25,7 @@ export function purse(ui, high = HIGH) {
         if (q >= 0) px[y * W + x] = LEATHER[level(x, y, q | 0)];
       }
     }
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (!px[i] && ((x && px[i - 1] > EDGE) || (x < W - 1 && px[i + 1] > EDGE) || (y && px[i - W] > EDGE) || (y < H - 1 && px[i + W] > EDGE))) px[i] = EDGE;      // black right round it
+    outline(px, W, H);
     sheet.put();
   }
   return me;

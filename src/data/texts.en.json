@@ -26,12 +26,14 @@
     "stow": "Stow",
     "drop": "Drop",
     "leave": "Leave",
+    "keep": "Keep",
+    "away": "Throw away",
+    "swap": "It takes the place of your {name}.",
+    "bag": "Your bag is full, touch it to make room.",
     "look": "Look",
     "turn": "Turn away",
     "sound": "Sound",
     "silence": "Silence",
-    "hands": "He is holding something in each hand.",
-    "hand": "Something in the palm.",
     "full": "There is no room left.",
     "rotate": "Hold it upright.",
     "carried": "Carried",
@@ -1551,7 +1553,11 @@
     ]
   },
   "PARTY": {
-    "seats": ["J1", "J2", "J3"],
+    "seats": [
+      "J1",
+      "J2",
+      "J3"
+    ],
     "invite": "Invite",
     "share": "Come and open the eye with me.",
     "copied": "The link is copied. Send it to a friend.",

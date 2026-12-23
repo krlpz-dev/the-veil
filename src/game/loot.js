@@ -2,7 +2,7 @@ import { RELICS } from '../data/relics.js';
 import { WEAPONS } from '../data/weapons.js';
 
 // What a dead hand can hold. Nothing is proposed twice in a run; what you have never held comes first.
-export function offer(run, n = 2, { weapon = 0.55 } = {}) {
+export function offer(run, n = 1, { weapon = 0.55 } = {}) {
   const { things, meta } = run.ctx, rng = run.rng, step = run.step, out = [];
   const relicPool = Object.keys(RELICS).filter((id) => !run.offered.has(id) && !things.has(id)).map((id) => ({ kind: 'relic', id, w: meta.relics.includes(id) ? 1 : 2.4 }));
   const weaponPool = Object.keys(WEAPONS).filter((id) => !WEAPONS[id].poor && !things.has(id) && !run.offered.has(id))
@@ -21,9 +21,9 @@ export function offer(run, n = 2, { weapon = 0.55 } = {}) {
   return items;
 }
 
-// It is his. how: what he has decided, equip or stow, else where there is room. Gives back where it went.
-export function take(run, item, how = null) {
-  const { ctx, g } = run, k = ctx.kit.meta, weapon = item.kind === 'weapon', wood = weapon && WEAPONS[item.id].poor && !WEAPONS[item.id].leaves, place = ctx.things.accept({ kind: item.kind, id: item.id, ...(item.left > 0 && { left: item.left }) }, how);
+// It is his. Gives back where it went, or null when he has no room left.
+export function take(run, item) {
+  const { ctx, g } = run, k = ctx.kit.meta, weapon = item.kind === 'weapon', wood = weapon && WEAPONS[item.id].poor && !WEAPONS[item.id].leaves, place = ctx.things.accept({ kind: item.kind, id: item.id, ...(item.left > 0 && { left: item.left }) }); if (!place) return null;
   g.remember(weapon ? k.knowWeapon : k.knowRelic, item.id); if (weapon) ctx.audio.play('clang', { gain: wood ? 0.12 : 0.3, rate: wood ? 0.85 : 1.25 });
   ctx.bus.emit('loot', item); return place;
 }

@@ -76,6 +76,16 @@ export class Slab {
     }
     this.made.set(key, s); return s;
   }
+  // Anything, in a square of n dots. A weapon lies across it, its point up on the right; a small one fills less of it.
+  icon(t, n) {
+    const key = `icon ${t.id} ${n}`; if (this.made.has(key)) return this.made.get(key); let part;
+    if (t.kind === 'weapon') {
+      const a = this.d.arms[t.id], S = Math.ceil(n * 2), k = ((S * 1.414) / (a.h + a.w * 0.8)) * Math.pow(a.h / this.d.tall, 0.3);
+      part = (y) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = S; g.imageSmoothingQuality = 'high'; g.translate(S / 2, S / 2); g.rotate(-2.356); g.scale(k, k); g.drawImage(this.arms, a.x, y, a.w, a.h, -a.w / 2, -a.h / 2, a.w, a.h); return tones(c, n, n, 0, 0, S, S, y ? 0 : 0.6); };
+      part = [part(0), part(this.d.tall)];
+    } else { const { cell: C, cols, things } = this.d, i = things.indexOf(t.id), at = (y) => tones(this.things, n, n, (i % cols) * C, ((i / cols) | 0) * C + y, C, C, y ? 0 : 0.6); part = [at(0), at(C * Math.ceil(things.length / cols))]; }
+    const s = { w: n, h: n, t: part[0], m: part[1] }; this.made.set(key, s); return s;
+  }
   // Where a thing lies when it is there.
   spot(t, place) {
     const [x, y, w, h] = this.box(place);

@@ -35,11 +35,19 @@ const CSS = `
 .veil .sheet{position:absolute;left:0;top:0;transform-origin:50% 50%}
 .veil .plate{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .veil .plate button{position:absolute;inset:-6px}
+.veil .print{left:0;top:0;transform-origin:50% 50%;will-change:transform,opacity}
+.veil .told{left:0;right:0;pointer-events:none;text-align:center;font-size:19px;line-height:1.28;color:#aaa48f;text-shadow:0 0 3px #0b0b0c,0 1px 8px #0b0b0c}
+.veil .said{position:absolute;left:0;right:0;top:0;padding:0 34px}
+.veil .said p{text-wrap:balance}
+.veil .said .effect{color:#e2d8bd;margin-top:3px}
+.veil .said .swap{color:#c4684e;margin-top:5px}
+.veil .cues{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:clamp(8px,5vw,34px);pointer-events:none}
+.veil .cue{display:flex;align-items:center;gap:8px;min-height:58px;padding:2px 6px;font-size:22px;line-height:1.1;color:#cfc7ae;text-align:left;text-shadow:0 0 3px #0b0b0c,0 1px 8px #0b0b0c}
 .veil .thumb{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity}
 .veil .dark::before{content:"";position:absolute;inset:-34%;opacity:var(--k,0);background:radial-gradient(closest-side,rgba(7,9,9,.92),rgba(7,9,9,.72) 50%,rgba(7,9,9,0))}
 .veil .thumb .dots{position:relative}
-.veil .peek{position:absolute;left:50%;top:0;width:132px;height:calc(46px + var(--t));margin-left:-66px;pointer-events:auto;touch-action:none}
-.veil .peek .dots{position:absolute;left:50%;bottom:8px;transform:translateX(-50%)}
+.veil .peek{position:absolute;left:50%;top:0;width:128px;height:calc(62px + var(--t));margin-left:-64px;pointer-events:auto;touch-action:none}
+.veil .peek .dots{position:absolute;left:50%;top:calc(var(--t) - 2px);transform:translateX(-50%)}
 .veil .card{position:absolute;padding:0;text-align:left;color:#cfc6ae;will-change:transform,opacity}
 .veil .card:not(.rare){z-index:1}
 .veil .card>.dots{position:relative}

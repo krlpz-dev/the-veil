@@ -1,8 +1,7 @@
 import { Plate, RATIO } from './plate.js';
 import { Word } from './word.js';
 import { Stone, smooth } from './stone.js';
-import { dimmer } from './loot.js';
-import { COLD, level, hash } from './press.js';
+import { COLD, level, hash, dimmer } from './press.js';
 
 // The black page. The hands that hold it, the hole in it, and one question. The dust falls into it and does not come out.
 // Far behind it, very small, there is a stone.

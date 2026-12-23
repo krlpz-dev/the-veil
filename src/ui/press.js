@@ -144,3 +144,11 @@ export function maskInk(el, v) {
   el.style.visibility = n ? '' : 'hidden';
   if (n && n < 16) { el.style.webkitMaskImage = el.style.maskImage = m[n]; el.style.webkitMaskSize = el.style.maskSize = m.size; } else el.style.webkitMaskImage = el.style.maskImage = '';
 }
+
+// The picture behind, put out: darker where one reads.
+export function dimmer(ui, el, low = 0.5) {
+  const s = new Sheet(Math.ceil(ui.vw / grid.dot), Math.ceil(ui.vh / grid.dot)); s.canvas.classList.add('sheet'); el.append(s.canvas);
+  const f = new Uint8Array(s.w * s.h), INK = [0, 0x780c0b0b, 0xc40c0b0b, 0xee0c0b0b];
+  for (let y = 0, i = 0; y < s.h; y++) { const d = 150 + 70 * Math.min(1, Math.max(0, (y / s.h - low + 0.15) / 0.4)); for (let x = 0; x < s.w; x++, i++) { const e = Math.abs(x / s.w - 0.5) * 2, t = d + e * e * 46 + (noise(x / 40, y / 40, 6) - 0.5) * 34; f[i] = t > 255 ? 255 : t; } }
+  return (k) => { const { w, h, px } = s; for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) px[i] = INK[level(x, y, (f[i] * k) | 0)]; s.put(); };
+}

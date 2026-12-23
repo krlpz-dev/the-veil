@@ -42,13 +42,13 @@ test('the chest beside him: he is touched, he opens it, and everything in it is 
   for (const depart of HIDES) {
     const g = begin(depart, 7), { hero, things, ui } = g.ctx; await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'); assert.ok(m, depart); assert.equal(m.items.length, 5); assert.deepEqual(m.items.slice(1, 4).map((t) => GEAR[t.id].on), ON); assert.equal(m.items[4].kind, 'item', 'and something for his wounds'); const ids = m.items.map((t) => t.id);
     let near = false; for (let i = 0; i < 4 && !m.done; i++) { near = Math.hypot(hero.x - m.x, hero.z - m.z) < 3.2; if (near) { touch(g, m, 0.4); await wait(g, 6, () => m.done && awake(g)); } else { hero.place(m.x, m.z + 2.4, Math.PI); await wait(g, 0.3); } }
-    assert.ok(m.done, `${depart}: still shut`); assert.ok(ui.log.includes('spread:' + ids)); assert.equal(hero.weapon, ids[0]); assert.deepEqual(ON.map((p) => things.get(p)?.id), ids.slice(1, 4)); assert.equal(things.get('quick0').id, ids[4]); assert.equal(hero.look.top, ids[1]); assert.ok(awake(g) && !g.paused && !g.run.focus); g.dispose();
+    assert.ok(m.done, `${depart}: still shut`); assert.ok(ui.log.includes('take:' + ids)); assert.equal(hero.weapon, ids[0]); assert.deepEqual(ON.map((p) => things.get(p)?.id), ids.slice(1, 4)); assert.equal(things.get('quick0').id, ids[4]); assert.equal(hero.look.top, ids[1]); assert.ok(awake(g) && !g.paused && !g.run.focus); g.dispose();
   }
 });
 
 test('what he leaves in the chest is still there when he comes back', async () => {
   const g = begin('maison', 9), { hero, ui, things } = g.ctx; await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'), ids = m.items.map((t) => t.id); ui.leaves = 3; hero.place(m.x, m.z + 1.2, Math.PI); await wait(g, 5, () => m.items.length === 3 && awake(g)); assert.ok(!m.done);
-  assert.equal(things.get('cape'), null); await wait(g, 2); assert.equal(ui.log.filter((l) => l.startsWith('spread')).length, 1, 'it does not open again under his nose'); ui.leaves = 0; touch(g, m, 0.4); await wait(g, 5, () => m.done && awake(g)); assert.ok(m.done); assert.ok(ui.log.includes('spread:' + ids.slice(2))); assert.equal(things.get('cape').id, ids[3]); g.dispose();
+  assert.equal(things.get('cape'), null); await wait(g, 2); assert.equal(ui.log.filter((l) => l.startsWith('take')).length, 1, 'it does not open again under his nose'); ui.leaves = 0; touch(g, m, 0.4); await wait(g, 5, () => m.done && awake(g)); assert.ok(m.done); assert.ok(ui.log.includes('take:' + ids.slice(2))); assert.equal(things.get('cape').id, ids[3]); g.dispose();
 });
 
 test('whoever looks behind things finds a few coins, sometimes better than what was in the chest', async () => {

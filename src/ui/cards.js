@@ -1,6 +1,6 @@
 import { Card } from './card.js';
 import { Word } from './word.js';
-import { dimmer } from './loot.js';
+import { dimmer } from './press.js';
 import { CARDS } from '../data/cards.js';
 
 // A level is owed to him. Three cards are laid down, one is touched: the two others go out, and it goes into him.

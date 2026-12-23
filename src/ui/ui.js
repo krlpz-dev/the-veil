@@ -5,16 +5,14 @@ import { Word } from './word.js';
 import { Say } from './say.js';
 import { Thumb } from './thumb.js';
 import { title } from './title.js';
-import { loot } from './loot.js';
 import { page, pageResult } from './abyss.js';
 import { death } from './death.js';
 import { ending } from './ending.js';
 import { hold } from './pause.js';
-import { eye } from './icons.js';
+import { Bag } from './bag.js';
 import { tomb } from './tomb.js';
 import { load } from './slab.js';
-import { spread } from './spread.js';
-import { found } from './found.js';
+import { take } from './take.js';
 import { coins } from './purse.js';
 import { Gate } from './gate.js';
 import { Stone } from './stone.js';
@@ -34,8 +32,7 @@ import { POOR } from '../data/weapons.js';
 //   ui.progress = 0..1                                what has been loaded: the ring behind her head fills with it
 //   ui.whisper(text, {dur, where})                    where: 'low' (default), 'mid', 'high'
 //   ui.hint('move'|'strike'|'dodge'|'heavy'|null)
-//   await ui.loot({items:[{kind, id}]})               -> { id, how: 'equip' | 'stow' } | null
-//   await ui.spread({items, from, to, take})          what was in a chest, one touch for each thing: spread.js.  ui.found(thing, {x, y}): something small, while the world goes on
+//   await ui.take({items, from, to, finds, keep, leave})   what he has found, large: a touch and it is his, a stroke upwards and it is thrown away: take.js
 //   ui.coins(n, {x, y})                               coins, from there into his purse: purse.js
 //   await ui.page() -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused')
 //   await ui.death({places, kills})                   resolves at the tap on "Again".  ui.gone(): his body is no longer there
@@ -73,9 +70,7 @@ export class UI {
   // ---- screens
   title(o) { return this.guard(title(this, o), undefined).then(() => this.warm()); }
   tale() { return this.guard(tale(this), undefined); }
-  loot(o) { return this.guard(loot(this, o), null); }
-  spread(o) { return this.guard(spread(this, o), undefined); }
-  found(what, at) { this.guard(found(this, what, at), undefined); }
+  take(o) { return this.guard(take(this, o), null); }
   coins(n, at) { try { coins(this, n, at); } catch (e) { console.error('[ui]', e); this.falling?.done(); } }
   page(o) { return this.guard(page(this, o), false); }
   pageResult(key) { return this.guard(pageResult(this, key), undefined); }
@@ -212,16 +207,20 @@ export class UI {
     box.style.cssText = `position:relative;width:${s.h * s.dot * 0.8}px;height:${s.w * s.dot}px`; css.position = 'absolute'; css.left = css.top = '50%'; css.margin = 0; css.transform = 'translate(-50%,-50%) rotate(90deg)'; box.append(s.canvas); t.prepend(box);
   }
 
-  // A small stone, shut, at the top of the picture, as long as nobody is near. Touched, he looks at himself. It beats when something new waits for him there.
-  // In a fight it is not there: it takes two touches, so that no thumb ever does it by mistake.
+  // His bag hangs at the top of the picture as long as nobody is near. A touch and it opens; what he picks up falls into it. In a fight it is not there: it takes two touches, so that no thumb ever does it by mistake.
+  //   ui.hangs(true)   a screen that wants it above itself (its own onbag() answers).   ui.bags(k)   something falls into it
   makePeek() {
-    const p = (this.peek = document.createElement('div')); p.className = 'peek'; p.style.display = 'none'; this.root.append(p); let seen = -9, v = 0, calm = 0, flash = 0, drawn = '';
-    this.glimpse = () => { flash = 1; };
-    p.addEventListener('pointerdown', (e) => { e.preventDefault(); const t = this.clock.t; if (v > 0.2 && (calm > 0 || t - seen < 2.4)) { seen = -9; this.buzz(7); this.hold(); } else seen = t; });
+    const p = (this.peek = document.createElement('div')), bag = (this.bag = new Bag(this)); p.className = 'peek'; p.style.display = 'none'; p.append(bag.sheet.canvas); this.root.append(p); let seen = -9, v = 0, calm = 0, up = false;
+    Object.defineProperties(bag, { x: { get: () => this.vw / 2 }, y: { get: () => this.safe.t + (bag.h * grid.dot) * 0.72 } });
+    this.hangs = (on) => { up = on; p.style.display = on || (!this.screen && this.started) ? '' : 'none'; }; this.bags = (k = 1) => bag.bump(k);
+    p.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); const t = this.clock.t; if (up) { this.buzz(7); bag.bump(-0.5); this.screen?.onbag?.(); return; }
+      if (v > 0.2 && (calm > 0 || t - seen < 2.4)) { seen = -9; this.buzz(7); bag.bump(-0.5); this.hold(); } else seen = t;
+    });
     this.clock.add((dt) => {
-      if (this.screen || !this.started) { v = calm = flash = 0; return; } const { who } = this, quiet = !!who?.here && !who.sealed; calm = quiet ? calm + dt : 0; flash = Math.max(0, flash - dt * 1.3);
-      const t = this.clock.t, waits = quiet && who.waits, want = Math.max(t - seen < 2.4 ? 1 : 0, calm > 1 ? (waits ? 1 : 0.6) : 0, flash > 0 ? Math.min(1, flash * 1.6) : 0); v += (want - v) * Math.min(1, dt * (want > v ? 7 : 5));
-      const step = Math.round(v * 24), key = `${step} ${waits}`; if (key === drawn) return; drawn = key; const s = p.eye || (p.eye = eye()); if (!s.canvas.isConnected) p.append(s.canvas); s.canvas.style.visibility = step ? '' : 'hidden'; if (step) s.set(step / 24, waits);
+      const { who } = this, t = this.clock.t; if (up) { v = Math.min(1, v + dt * 6); calm = 1; } else if (this.screen || !this.started) { v = calm = 0; return; }
+      else { calm = who?.here && !who.sealed ? calm + dt : 0; const want = calm > 0.6 || t - seen < 2.4 ? 1 : 0; v += (want - v) * Math.min(1, dt * (want > v ? 7 : 5)); }
+      p.style.opacity = v.toFixed(2); p.style.visibility = v > 0.02 ? '' : 'hidden'; if (v > 0.02) bag.step(dt, { news: !up && !!who?.waits });
     });
   }
 

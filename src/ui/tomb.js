@@ -4,7 +4,7 @@ import { Word } from './word.js';
 import { switches } from './pause.js';
 import { deeds } from './deeds.js';
 import { Slab, Loose, DARK, WALL } from './slab.js';
-import { soundOf } from '../data/weapons.js';
+import { stuffOf, wordsOf } from './stuff.js';
 
 // He looks at himself. The stone shuts, its eye goes up, and his own tomb comes out of the ground.
 // On the lid, what he carries: one takes a thing with a finger and puts it down somewhere else, or one touches it, and three words under it do the same. Pushed aside, the lid uncovers what he has become.
@@ -17,14 +17,6 @@ import { soundOf } from '../data/weapons.js';
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t);
 const UNDER = { top: 'shirt', legs: 'rags' };                          // what is under his clothes
 const LIFT = 54, TAP = 9;                                              // css px: how far above the finger a small thing hangs; a finger that has moved less than this has only touched
-const STUFF = { casque: 'iron', clou: 'iron', cle: 'iron', cloche: 'bell', dent: 'bone', os_noir: 'bone', bague: 'bone', aiguille: 'bone', horse: 'bone', whistle: 'bone', tally: 'bone', alliance: 'ring', de: 'ring', fiole: 'glass', flask: 'glass', salve: 'glass', spectacles: 'glass' };   // what is not in the list is soft
-export const stuffOf = (t) => (t.kind === 'weapon' ? 'iron' : STUFF[t.id] || 'cloth');
-// The words of a thing, whatever it is: { name, line, effect }. A tool that is about to give way has another line, and nothing else tells it.
-const TIRED = 0.4;
-export function wordsOf(texts, t) {
-  const w = (({ weapon: texts.WEAPONS, relic: texts.RELICS, wear: texts.GEAR, item: texts.ITEMS, trinket: texts.TRINKETS })[t.kind] || {})[t.id] || { name: t.id, line: '' };
-  return w.worn && soundOf(t) < TIRED ? { ...w, line: w.worn } : w;
-}
 
 export async function tomb(ui, { choices = null } = {}) {
   const { who, clock, gate, audio, texts } = ui, { things, growth } = who, T = texts.UI, el = ui.open('tomb'), k0 = gate.k, y0 = gate.y; let over = false, answer;
