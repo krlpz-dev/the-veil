@@ -14,6 +14,7 @@ import { DEAD, Regard, SEEN } from './regard.js';
 import { Omens } from './omens.js';
 import { Hunt } from './hunt.js';
 import { wakes } from './lady.js';
+import { Tally } from './tally.js';
 
 // One life: one place after the other, until he falls. The eye opens on it and closes on it, and never in between: there he only walks through the air of the country.
 const SHUT = 0.3, INTO = 0.5, OUT = 0.8;
@@ -25,11 +26,11 @@ export class Run {
     this.co = new Co();                    // clock time: eyelids, pages, menus
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
-    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this);
+    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this); this.tally = new Tally(this.ctx);
     this.tells = false; this.told = false; this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who))];
   }
-  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.hunt.dispose(); }
+  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.hunt.dispose(); this.tally.dispose(); }
 
   // ---- small levers used by the scripts -------------------------------------------------------------------------------
   script(gen) { return this.co.run(gen); }
@@ -67,7 +68,7 @@ export class Run {
   begin(from, { seed, step, kind, biome, start }) {
     const { ctx, g } = this, { kit, hero, relics, growth, things, stage } = ctx;
     this.seed = seed; this.rng = makeRng(hash(seed, 77)); ctx.rng = makeRng(hash(seed, 78));
-    this.offered.clear(); this.told = this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null;
+    this.offered.clear(); this.told = this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null; this.tally.reset();
     this.lines.since = 12; this.lines.busy = 0;
     hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); hero.manner?.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
@@ -109,7 +110,7 @@ export class Run {
   // A place, from the plan to the ground under the feet.
   build(node, followers = []) {
     const { ctx, g } = this, { kit, stage, hero, director } = ctx;
-    this.node = ctx.node = node; this.step = node.step; this.leaving = false;
+    this.node = ctx.node = node; this.step = node.step; this.leaving = false; this.tally.moved();
     const b = ctx.build = kit.generateZone(node, ctx.meta);
     if (this.curse) { this.haunt(b); this.curse = null; }
     ctx.world = kit.makeWorld(b); ctx.flow = new kit.Flow(ctx.world);
@@ -184,7 +185,7 @@ export class Run {
     if (this.state !== 'place' || !build) return;
     this.lines.update(real); this.first.update(real);
     if (!hero.alive) return;
-    this.hunt.show(real);
+    this.hunt.show(real); if (sim > 0) this.tally.step(sim);
     if (this.playing && sim > 0) {
       this.t += sim; this.regard.step(sim); this.hunt.step(sim);
       this.marks.update(sim); this.lines.look(hero, director.engaged === 0);
@@ -260,7 +261,7 @@ export class Run {
     const { ctx } = this, { ui, stage, audio, hero } = ctx; let t = 0, over = false, gone = false;
     const dim = (k) => { const out = k > LAST ? (k - LAST) / (1 - LAST) : 0; stage.post.dying = k; stage.post.desat = clamp(t / 1.2) * 0.12; stage.lights.dark = Math.max(0.7 * clamp(t / 2), out); stage.lights.exposure = 1 + 0.6 * clamp(t / 2); stage.gaze.left = 1 - out; this.zoom = 1.1 + 0.35 * smooth(clamp(t / 8)); };
     yield (dt) => { t += this.hurry ? dt * 3 : dt; dim(LAST * smooth(t / 2)); return t >= 1.3; };
-    ui.death({ places: this.node.place - 1, kills: this.kills }).then(() => { over = true; });
+    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins }).then(() => { over = true; });
     yield (dt) => {
       t += dt; const u = t - STAYS;
       dim(u < 0 ? LAST * smooth(t / 2) : u < 0.5 ? LAST + (1 - LAST) * easeIn(u / 0.5, 1.6) : u < 1.3 ? 1 : 1 - (1 - LAST) * smooth((u - 1.3) / 1.4));

@@ -1,21 +1,27 @@
+import { clockOf, metres } from '../game/tally.js';
 import { Word } from './word.js';
-import { Say } from './say.js';
+import { maskInk } from './press.js';
 
-// One line says that he is dead. The picture stays behind it: he lies there, in what is left of his light.
+// One line says that he is dead, and under it what this life comes to: names on the left, figures on the right, no sentence. The picture stays behind it: he lies there, in what is left of his light.
 //
-//   await ui.death({ places, kills })   how many places are behind him, how many he has put down. Resolves at the tap on "Again".
+//   await ui.death({ walked, time, places, kills, parries, coins })   metres, seconds, and plain numbers. Resolves at the tap on "Again".
 //   ui.gone()                           there is nobody on the ground any more: the line is put in the past
 
-export async function death(ui, { places = 0, kills = 0 } = {}) {
+const ROWS = [['walked', metres], ['time', clockOf], ['places', Math.round], ['kills', Math.round], ['parries', Math.round], ['coins', Math.round]], ROW = 0.16, COUNTS = 0.7;
+
+export async function death(ui, life = {}) {
   const { clock, texts } = ui, T = texts.DEATH, el = ui.open('death'), tight = ui.vh < 700;
   let go; const done = new Promise((r) => { go = r; }); el.onclose = go;
   await ui.letters; if (ui.screen !== el) return;
 
   // ---- the line, high in the picture: he lies in the middle of it
-  const head = document.createElement('div'), small = [T.places(places), T.kills(kills)].filter(Boolean).map((t) => new Say(t, 'after')); head.className = 'epitaph'; head.style.top = `calc(${Math.round(ui.vh * (tight ? 0.09 : 0.13))}px + var(--t))`; el.append(head);
+  const head = document.createElement('div'), sum = document.createElement('dl'); sum.className = 'sum'; head.className = 'epitaph'; head.style.top = `calc(${Math.round(ui.vh * (tight ? 0.09 : 0.13))}px + var(--t))`; el.append(head);
   const carve = (text, seed) => new Word(text, { face: 'big', size: tight ? 50 : 57, seed, width: ui.vw - 36, worn: 0.5 }); let line = carve(T.here, 5);
-  head.append(line.el, ...small.map((s) => s.el)); head.setAttribute('role', 'status'); head.setAttribute('aria-label', T.here);
-  clock.run(1, (k) => line.set(k, 0.95)); small.forEach((s, i) => clock.run(0.7, (k) => s.set(k), { delay: 0.9 + i * 0.45 }));
+  head.append(line.el, sum); head.setAttribute('role', 'status'); head.setAttribute('aria-label', T.here);
+  const rows = ROWS.map(([key, say]) => { const a = document.createElement('dt'), dots = document.createElement('i'), b = document.createElement('dd'), row = document.createElement('div'); a.textContent = T[key]; b.textContent = say(life[key] || 0); row.append(a, dots, b); sum.append(row); maskInk(row, 0); return { row, b, say, n: life[key] || 0 }; });
+  clock.run(1, (k) => line.set(k, 0.95)); rows.forEach(({ row, b, say, n }, i) => {                                        // the figures run up to what they are
+    clock.run(0.3, (k) => maskInk(row, k), { delay: 0.8 + i * ROW }); if (n > 0) { b.textContent = say(0); clock.run(COUNTS, (k) => { b.textContent = say(k >= 1 ? n : n * (1 - (1 - k) ** 3)); }, { delay: 0.8 + i * ROW }); }
+  });
 
   // ---- again
   const again = ui.choice(texts.UI.again, null, { size: tight ? 50 : 57, seed: 13 }); again.style.cssText += `;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(${tight ? 14 : 30}px + var(--b))`; el.append(again);

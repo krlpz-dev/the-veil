@@ -147,6 +147,9 @@ void main() {
     gOwn = 0.85; gKey = mix(0.75, 0.55, undyed); gGaze = mix(0.35, 1.25, undyed); gWrap = 0.45 * undyed;
   }
 #endif
+#ifndef SEGMENTS
+  if (metal > 0.01) { vec3 dn = fwidth(n); rough = sqrt(min(rough * rough + min(dot(dn, dn) * 0.5, 0.3), 1.0)); }          // a glint narrower than a dot comes and goes: it spreads instead
+#endif
   float nv = clamp(dot(n, uView), 0.0, 1.0), turn = 1.0 - clamp(dot(N, uView), 0.0, 1.0);
   float bend = length(fwidth(N)), round_ = smoothstep(0.02, 0.16, bend) * (1.0 - smoothstep(0.7, 1.3, bend)), rim = smoothstep(0.4, 0.8, turn) * round_;      // flat cloth and tangled hair have no edge of light
 #ifndef SEGMENTS

@@ -93,7 +93,7 @@ export class Stage {
     this.occluders = this.findOccluders(zone);
     this.buildFires(zone);
     this.mood = this.moodOf(zone.biome);
-    this.cam.cut(); this.fresh = true; this.pace.rest();
+    this.cam.cut(); this.fresh = true; if (this.adaptive && this.pace.turn()) this.level(this.pace.level); this.pace.rest();
     if (this.decals.build) this.decals.build(zone);
     if (this.eye.build) this.eye.build(zone);
     if (this.fx.build) this.fx.build(zone);

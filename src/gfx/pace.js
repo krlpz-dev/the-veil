@@ -1,12 +1,12 @@
 // How much paint this phone can carry. Fed with the time between two pictures, answers with a level.
-// Down fast (two seconds at most), up slowly, and never twice into the same wall. A step down that brings nothing is given back:
+// Down fast (two seconds at most), up slowly, only while the picture is black between two places, and never twice into the same wall. A step down that brings nothing is given back:
 // the brake is then elsewhere (battery saver, a frame that is only allowed 30 pictures a second), and paint is not the price of it.
 export const LEVELS = [
   { width: 1, out: 2, cast: 1, mist: true },            // as it was painted
   { width: 1, out: 1.5, cast: 1, mist: true },          // the same painting, laid on fewer pixels of the screen
-  { width: 0.9, out: 1.4, cast: 2, mist: true },        // cast: the moving shadows are drawn one picture in two
-  { width: 0.8, out: 1.25, cast: 2, mist: true },
-  { width: 0.7, out: 1.1, cast: 2, mist: false },
+  { width: 0.9, out: 1.4, cast: 1, mist: true },
+  { width: 0.8, out: 1.25, cast: 1, mist: true },
+  { width: 0.7, out: 1.1, cast: 2, mist: false },         // cast: the moving shadows are drawn one picture in two, and tremble a little under those who walk
   { width: 0.6, out: 1, cast: 2, mist: false },
 ];
 const WINDOW = 500, SLOW = 18.4, FAST = 17.4, KEY = 'the-veil.pace';        // milliseconds
@@ -15,10 +15,12 @@ export class Pace {
   constructor(level = 0, last = LEVELS.length - 1) {
     this.level = Math.min(Math.max(level | 0, 0), last); this.last = last;
     this.ring = new Float64Array(90); this.n = 0; this.sum = 0; this.hold = 1500; this.mean = 0;
-    this.bad = 0; this.good = 0; this.wait = 20000; this.trial = null; this.given = 0; this.deaf = 0; this.long = 0;
+    this.bad = 0; this.good = 0; this.wait = 20000; this.trial = null; this.given = 0; this.deaf = 0; this.long = 0; this.ready = false;
   }
   // What comes right after a new place, a return to the page or a new size says nothing about the phone.
   rest(ms = 700) { this.hold = Math.max(this.hold, ms); this.n = 0; this.sum = 0; }
+  // Another place, seen by nobody yet: the moment to try better paint. True when the level has changed.
+  turn() { if (!this.ready || this.level < 1) return false; this.ready = false; this.trial = { up: true }; return this.go(this.level - 1); }
   // ms between two pictures. Returns true when the level has changed.
   tick(ms) {
     if (!(ms > 0)) return false;
@@ -44,7 +46,7 @@ export class Pace {
     if (this.bad >= 2 && this.level < this.last) { if (!t) this.trial = { from: this.level, mean }; return this.go(this.level + (mean > 30 ? 2 : 1)); }
     if (this.bad >= 2 && t && mean > t.mean * 0.93) return this.back(t);    // all the way down and nothing gained
     if (this.good > 3000 && t) this.trial = null;                          // the step down was the right one
-    if (this.good > this.wait && this.level > 0) { this.trial = { up: true }; return this.go(this.level - 1); }
+    this.ready = this.good > this.wait && this.level > 0;
     return false;
   }
   back(t) { this.trial = null; this.deaf = ++this.given > 1 ? Infinity : 60000; return this.go(t.from); }

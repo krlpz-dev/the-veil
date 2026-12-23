@@ -40,10 +40,7 @@
     "feed": "It keeps what it is given.",
     "never": "Your hands are never empty.",
     "scar": "Something wants to open.",
-    "trace": "Draw it, and it is yours.",
-    "count0": "You have killed nobody tonight.",
-    "count1": "One, by your hand.",
-    "countN": "{n}, by your hand."
+    "trace": "Draw it, and it is yours."
   },
   "BODY": {
     "held": {
@@ -1226,12 +1223,12 @@
   "DEATH": {
     "here": "Here you lie.",
     "gone": "Here you lay.",
-    "places0": "The first place.",
-    "places1": "One place behind you.",
-    "placesN": "{n} places behind you.",
-    "kills0": "",
-    "kills1": "One of them fell.",
-    "killsN": "{n} of them fell."
+    "walked": "Distance",
+    "time": "Time",
+    "places": "Places",
+    "kills": "Victims",
+    "parries": "Blows parried",
+    "coins": "Coins"
   },
   "WEAPONS": {
     "epee": {

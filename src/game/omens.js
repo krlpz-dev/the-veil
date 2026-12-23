@@ -46,7 +46,7 @@ export class Omens {
     if (fog) fog.value = this.mist * (1 + 0.45 * k + 1.1 * n);
     stage.lights.fog = 1 + 0.25 * k + 0.45 * n;
     stage.post.drain = 0.2 * k + 0.55 * n; stage.post.tide = 0.8 * smooth((n - 0.25) / 0.75);
-    if (u?.uVein) { u.uVein.value.set(this.from.x, this.from.z, n > 0 ? 2 + 14.5 * n : 0, 3 * smooth((n - 0.35) / 0.65)); u.uVeil.value = k * k; }
+    if (u?.uVein) { u.uVein.value.set(this.from.x, this.from.z, 16.5 * n, 3 * smooth((n - 0.35) / 0.65)); u.uVeil.value = k * k; }
     const still = this.ctx.director?.hushed ? 0.72 : 0; this.hush = damp(this.hush, still, still ? 1.6 : 0.7, real); audio?.shut?.(Math.max(0.12 * k + 0.78 * n, this.hush));
     const beat = Math.round(clamp((n - 0.15) / 0.85) * 8) / 8; if (beat !== this.pulse && audio?.loop) { if (beat > 0) audio.loop('void_pulse', { gain: 0.62 * beat, fade: 0.7 }); else audio.stop('void_pulse', { fade: 1.4 }); this.pulse = beat; }
   }

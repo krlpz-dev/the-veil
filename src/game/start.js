@@ -13,8 +13,12 @@ const wears = (p, least = 1) => Object.fromEntries(Object.entries(GEAR).filter((
 export const used = (rng, id, from, to) => thing(id, WEAPONS[id].lasts && Math.max(3, Math.round(WEAPONS[id].lasts * rng.range(from, to))));
 const poor = (t) => t.kind === 'weapon' && !!WEAPONS[t.id].poor;
 
-// first: the very first life has a sword.
-export const outfit = (rng, first = false) => [first ? thing('epee') : used(rng, draw(rng, { ...ARMS, ...TOOLS }), 0.55, 0.95), ...ON.map((p) => thing(draw(rng, wears(p))))];
+// What closes a wound: what everybody could make for himself is found more often than what somebody had to brew.
+const CARE = { herbs: 40, bandage: 36, flask: 24, salve: 9 };
+export const remedy = (rng, all = CARE) => thing(draw(rng, all));
+
+// first: the very first life has a sword. Whoever was hidden had thought of his wounds.
+export const outfit = (rng, first = false) => [first ? thing('epee') : used(rng, draw(rng, { ...ARMS, ...TOOLS }), 0.55, 0.95), ...ON.map((p) => thing(draw(rng, wears(p)))), remedy(rng, { herbs: 1, bandage: 1 })];
 
 // Whoever looks behind things sometimes finds better than what was in the chest: a piece of clothing, or a weapon somebody made. More often when there was only a tool in it.
 export const luck = (items) => (items.some(poor) ? 0.55 : 0.38);

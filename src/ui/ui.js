@@ -176,7 +176,7 @@ export class UI {
     if (typeof FontFace === 'undefined' || !document.fonts) return Promise.resolve();
     const f = (n, file, o) => { const x = new FontFace(n, `url(${this.base}fonts/${file}.woff2)`, o); document.fonts.add(x); return x.load().catch(() => null); };
     this.letters = Promise.all([f('Veil24', 'veil-24'), f('Veil12', 'veil-12')]);
-    return Promise.all([this.letters, f('VeilText', 'veil-text'), f('VeilText', 'veil-text-italic', { style: 'italic' })]);
+    return Promise.all([this.letters, f('VeilText', 'veil-text'), f('VeilText', 'veil-text-italic', { style: 'italic' }), f('VeilText', 'veil-num', { unicodeRange: 'U+30-39' })]);          // the figures of the old one read as letters
   }
   listen() {
     let id = 0;
@@ -214,7 +214,7 @@ export class UI {
     p.addEventListener('pointerdown', (e) => { e.preventDefault(); const t = this.clock.t; if (v > 0.2 && (calm > 0 || t - seen < 2.4)) { seen = -9; this.buzz(7); this.hold(); } else seen = t; });
     this.clock.add((dt) => {
       if (this.screen || !this.started) { v = calm = flash = 0; return; } const { who } = this, quiet = !!who?.here && !who.sealed; calm = quiet ? calm + dt : 0; flash = Math.max(0, flash - dt * 1.3);
-      const t = this.clock.t, waits = quiet && who.waits, want = Math.max(t - seen < 2.4 ? 1 : 0, calm > 1 ? (waits ? 0.74 + 0.26 * Math.sin(t * 3.4) : 0.6) : 0, flash > 0 ? Math.min(1, flash * 1.6) : 0); v += (want - v) * Math.min(1, dt * (want > v ? 7 : 5));
+      const t = this.clock.t, waits = quiet && who.waits, want = Math.max(t - seen < 2.4 ? 1 : 0, calm > 1 ? (waits ? 1 : 0.6) : 0, flash > 0 ? Math.min(1, flash * 1.6) : 0); v += (want - v) * Math.min(1, dt * (want > v ? 7 : 5));
       const step = Math.round(v * 24), key = `${step} ${waits}`; if (key === drawn) return; drawn = key; const s = p.eye || (p.eye = eye()); if (!s.canvas.isConnected) p.append(s.canvas); s.canvas.style.visibility = step ? '' : 'hidden'; if (step) s.set(step / 24, waits);
     });
   }

@@ -294,7 +294,7 @@ export class Body {
 
   show(dt) {
     if (this.bones) this.bones.dirty = true;
-    { const s = this.steel?.uniforms?.uShine; if (s) s.value = damp(s.value, this.sheath.away ? 0.4 : 1, 8, dt); }                                         // asleep at his side it shines no more
+    { const u = this.steel?.uniforms, away = this.sheath.away; if (u?.uShine) { u.uShine.value = damp(u.uShine.value, away ? 0.14 : 1, 8, dt); u.uDim.value = damp(u.uDim.value, away ? 0.3 : 1, 8, dt); } }          // asleep at his side it shines no more: a guard seen between two folds would blink
     if (this.fire > 0) this.burnt = Math.min(0.72, this.burnt + dt * 0.3); else if (this.burnt > 0 && this.burnt < 1) this.burnt = Math.min(1, this.burnt + dt * 0.12); // what has burned stays black
     const u = this.u; if (!u) return;
     if (u.uBurn && this.burnt > 0) u.uBurn.value = this.burnt;

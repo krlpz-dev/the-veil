@@ -235,7 +235,7 @@ test('thirty deaths in a row, and nothing is left behind', async () => {
 
 test('he lies there until somebody gets up: then the light goes out, and he is gone', async () => {
   const g = makeGame({ meta: known }), { ui, stage, hero } = g.ctx; let up; ui.stays = new Promise((r) => { up = r; }); g.run.prepare({ seed: 8, step: 4, kind: 'solitude' }); g.run.open(); await play(g, null, { max: 2 });
-  const body = hero.body; hero.light = 0; await play(g, null, { max: 3 }); assert.equal(g.run.state, 'dead'); assert.deepEqual([ui.last.places, ui.last.kills], [g.run.node.place - 1, 0]); assert.ok(body.group.visible && stage.gaze.left === 1 && stage.post.dying > 0.2 && stage.post.dying < 0.5, 'one still sees him');
+  const body = hero.body; hero.light = 0; await play(g, null, { max: 3 }); assert.equal(g.run.state, 'dead'); assert.deepEqual([ui.last.places, ui.last.kills, ui.last.parries, ui.last.coins], [g.run.node.place, 0, 0, 0]); assert.ok(ui.last.walked > 0.5 && ui.last.walked < 12 && ui.last.time > 1 && ui.last.time < 6, `${ui.last.walked} m in ${ui.last.time} s`); assert.ok(body.group.visible && stage.gaze.left === 1 && stage.post.dying > 0.2 && stage.post.dying < 0.5, 'one still sees him');
   await play(g, null, { max: 8.4 }); assert.ok(ui.log.includes('gone') && !body.group.visible); await play(g, null, { max: 3 }); assert.ok(stage.gaze.left === 1 && stage.post.dying < 0.5, 'the light is back'); assert.equal(g.run.state, 'dead', 'and it waits for as long as one wants');
   up(); await play(g, null, { max: 4, until: () => g.run.state === 'place' }); assert.equal(g.run.step, 1); assert.equal(stage.lights.exposure, 1); assert.equal(stage.post.dying, 0); g.dispose();
 });

@@ -99,6 +99,14 @@ export const BLADES = {
   beche: { length: 1.65, blade: [0.68, 0.945], radius: 0.06, second: [0, -0.4, 0], edge: 'both', y: [-0.71, 0.955] },
 };
 
+// A blade seen from its edge is thinner than a dot of the picture, and comes and goes as he walks. z is the thin way of every weapon: no flat of a blade is
+// closer than this to its middle. The cutting edges, which are on it, stay where they are.
+const FLAT = 0.0085;
+export function stout(geo) {
+  const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), a = Math.abs(z); if (a > 3e-4 && a < FLAT) p.setZ(i, Math.sign(z) * FLAT); }
+  p.needsUpdate = true; return geo;
+}
+
 // { meshes: {id: geometry}, defs: {id: numbers}, maps: {weapons, tools: textures}, sheet: {id: which one}, material: set by the caller, one or a function of the id }
 export async function loadWeapons(base) {
   const defs = {}; for (const k in BLADES) defs[k] = { ...BLADES[k] };
@@ -108,7 +116,7 @@ export async function loadWeapons(base) {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
     await Promise.all(['weapons', 'tools'].map(async (file) => {
       const g = await new GLTFLoader().loadAsync(`${base}${file}.glb`); g.scene.updateMatrixWorld(true);
-      g.scene.traverse((o) => { if (!o.isMesh) return; const n = o.name in defs ? o.name : o.parent?.name; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); if (n) { out.meshes[n] = geo; out.sheet[n] = file; } out.maps[file] ||= o.material.map; });
+      g.scene.traverse((o) => { if (!o.isMesh) return; const n = o.name in defs ? o.name : o.parent?.name; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); if (n) { out.meshes[n] = stout(geo); out.sheet[n] = file; } out.maps[file] ||= o.material.map; });
     }));
   } catch { /* plain blades are drawn instead */ }
   return out;

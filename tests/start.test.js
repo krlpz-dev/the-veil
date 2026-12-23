@@ -40,25 +40,25 @@ test('what happened is told once a life, before anything moves; she bends over h
 
 test('the chest beside him: he is touched, he opens it, and everything in it is on him', async () => {
   for (const depart of HIDES) {
-    const g = begin(depart, 7), { hero, things, ui } = g.ctx; await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'); assert.ok(m, depart); assert.equal(m.items.length, 4); assert.deepEqual(m.items.slice(1).map((t) => GEAR[t.id].on), ON); const ids = m.items.map((t) => t.id);
+    const g = begin(depart, 7), { hero, things, ui } = g.ctx; await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'); assert.ok(m, depart); assert.equal(m.items.length, 5); assert.deepEqual(m.items.slice(1, 4).map((t) => GEAR[t.id].on), ON); assert.equal(m.items[4].kind, 'item', 'and something for his wounds'); const ids = m.items.map((t) => t.id);
     let near = false; for (let i = 0; i < 4 && !m.done; i++) { near = Math.hypot(hero.x - m.x, hero.z - m.z) < 3.2; if (near) { touch(g, m, 0.4); await wait(g, 6, () => m.done && awake(g)); } else { hero.place(m.x, m.z + 2.4, Math.PI); await wait(g, 0.3); } }
-    assert.ok(m.done, `${depart}: still shut`); assert.ok(ui.log.includes('spread:' + ids)); assert.equal(hero.weapon, ids[0]); assert.deepEqual(ON.map((p) => things.get(p)?.id), ids.slice(1)); assert.equal(hero.look.top, ids[1]); assert.ok(awake(g) && !g.paused && !g.run.focus); g.dispose();
+    assert.ok(m.done, `${depart}: still shut`); assert.ok(ui.log.includes('spread:' + ids)); assert.equal(hero.weapon, ids[0]); assert.deepEqual(ON.map((p) => things.get(p)?.id), ids.slice(1, 4)); assert.equal(things.get('quick0').id, ids[4]); assert.equal(hero.look.top, ids[1]); assert.ok(awake(g) && !g.paused && !g.run.focus); g.dispose();
   }
 });
 
 test('what he leaves in the chest is still there when he comes back', async () => {
-  const g = begin('maison', 9), { hero, ui, things } = g.ctx; await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'), ids = m.items.map((t) => t.id); ui.leaves = 2; hero.place(m.x, m.z + 1.2, Math.PI); await wait(g, 5, () => m.items.length === 2 && awake(g)); assert.ok(!m.done);
+  const g = begin('maison', 9), { hero, ui, things } = g.ctx; await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'), ids = m.items.map((t) => t.id); ui.leaves = 3; hero.place(m.x, m.z + 1.2, Math.PI); await wait(g, 5, () => m.items.length === 3 && awake(g)); assert.ok(!m.done);
   assert.equal(things.get('cape'), null); await wait(g, 2); assert.equal(ui.log.filter((l) => l.startsWith('spread')).length, 1, 'it does not open again under his nose'); ui.leaves = 0; touch(g, m, 0.4); await wait(g, 5, () => m.done && awake(g)); assert.ok(m.done); assert.ok(ui.log.includes('spread:' + ids.slice(2))); assert.equal(things.get('cape').id, ids[3]); g.dispose();
 });
 
 test('whoever looks behind things finds a few coins, sometimes better than what was in the chest', async () => {
-  let coins = 0, good = 0;
+  let coins = 0, good = 0, care = 0;
   for (let seed = 1; seed < 13; seed++) {
     const g = begin(HIDES[seed % 3], seed), { hero, things, ui } = g.ctx; g.run.regard.reset(1); await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'); for (const t of m.items.splice(0)) things.accept(t); m.done = true;
-    for (const s of mark(g, 'stash')) { const had = things.coins; hero.place(s.x, s.z + 0.7, Math.PI); await wait(g, 4, () => s.done && awake(g)); assert.ok(s.done && awake(g)); if (s.coins) { coins++; assert.equal(things.coins, had + s.coins); assert.ok(ui.log.includes('found:' + s.coins)); } else { good++; assert.ok(things.has(s.found.id)); if (s.found.kind === 'wear') { const p = GEAR[s.found.id].on; assert.equal(things.get(p).id, s.found.id, 'worn at once'); assert.ok(GEAR[s.found.id].worth === 2); } else assert.equal(hero.weapon, s.found.id); } }
+    for (const s of mark(g, 'stash')) { const had = things.coins; hero.place(s.x, s.z + 0.7, Math.PI); await wait(g, 4, () => s.done && awake(g)); assert.ok(s.done && awake(g)); if (s.coins) { coins++; assert.equal(things.coins, had + s.coins); assert.ok(ui.log.includes('found:' + s.coins)); } else if (s.found.kind === 'item') { care++; assert.ok(things.has(s.found.id)); } else { good++; assert.ok(things.has(s.found.id)); if (s.found.kind === 'wear') { const p = GEAR[s.found.id].on; assert.equal(things.get(p).id, s.found.id, 'worn at once'); assert.ok(GEAR[s.found.id].worth === 2); } else assert.equal(hero.weapon, s.found.id); } }
     g.dispose();
   }
-  assert.ok(coins >= 10 && good >= 2 && good <= 9, `${coins} and ${good}`);
+  assert.ok(coins >= 10 && good >= 2 && good <= 9 && care >= 8, `${coins}, ${good} and ${care}`);
 });
 
 test('what is in a chest is drawn by lot, and what is worth more is rarer', () => {
@@ -81,5 +81,15 @@ test('from further away he walks there first, and gives up when something is in 
 
 test('the pockets of the dead: often a few coins, rarely more, and nothing twice that is one of a kind', () => {
   const g = begin('camp', 3), r = {}, one = {}; for (let i = 0; i < 1500; i++) { const got = pocket(g.run, 'frais'); const k = !got ? 'none' : got.coins ? 'coins' : got.kind; r[k] = (r[k] || 0) + 1; if (got?.coins) assert.ok(got.coins >= 1 && got.coins <= 9); if (got?.kind === 'trinket') { assert.ok(!one[got.id], got.id + ' twice'); one[got.id] = 1; } }
-  assert.ok(r.coins > 700 && r.none > 200 && (r.item || 0) > 100, JSON.stringify(r)); assert.ok(Object.keys(one).length >= 8); g.dispose();
+  assert.ok(r.coins > 650 && r.none > 120 && r.item > 280 && r.item < 480, JSON.stringify(r)); assert.ok(Object.keys(one).length >= 8); g.dispose();
+});
+
+test('off the paths, something for his wounds: where he can go, near something solid, and not in every place', async () => {
+  let n = 0, places = 0; const ids = {};
+  for (let seed = 1; seed < 9; seed++) for (const kind of ['solitude', 'feu', 'silence']) {
+    const g = makeGame({ meta: known }); g.run.prepare({ seed, step: 3, kind, weapon: 'epee' }); g.run.open(); places++; const { build, flow } = g.ctx;
+    for (const s of mark(g, 'stash')) { n++; assert.equal(s.found.kind, 'item'); ids[s.found.id] = 1; const k = flow.cell(s.x, s.z); assert.equal(flow.area[k], flow.main, 'he can get there'); for (const e of build.exits) assert.ok(Math.hypot(e.x - s.x, e.z - s.z) > 3.3); }
+    g.dispose();
+  }
+  assert.ok(n > places * 0.35 && n < places * 0.85, `${n} in ${places}`); assert.ok(ids.herbs && ids.bandage, Object.keys(ids).join());
 });

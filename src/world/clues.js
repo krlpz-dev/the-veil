@@ -20,12 +20,12 @@ const SIGNS = {
     for (const b of [-1.15, 1.15]) { const [x, z] = at(-0.9, b); d.put('candles', x, z, { ...ON, s: 0.95 }); }
     const [x, z] = at(-1.0, 0.12); d.put('shoes', x, z, { ...ON, s: 1, flip: s > 0 }); d.light('candles', ...at(-0.8, 0), { radius: 3, intensity: 0.75 });
   },
-  // A crowd: their backs, on the other side. A gate in a slanting wall hides what is behind it: there they stand in the gate itself, and he goes out before he touches them.
+  // There were many of them, and somebody had tried to keep them on the other side: stakes on both sides of the way, what was dragged between them, and what is left.
   meute(d, e, s, at) {
-    const gate = !!e.out, list = gate ? [[0.35, -s * 0.95 - 0.3, 'stand_a'], [0.35, -s * 0.95 + 0.4, 'stand_b'], [-0.45, -0.66, 'stand_b'], [-0.5, 0.02, 'stand_a'], [-0.45, 0.68, 'stand_a']]
-      : [[1.0, -0.62, 'stand_a'], [1.15, 0.55, 'stand_b'], [1.75, -0.05, 'stand_a'], [2.0, 0.95, 'stand_a'], [2.1, -1.0, 'stand_b']];
-    for (const [a, b, id] of list) { const [x, z] = at(a, b); if (d.depth(x, z) > (d.abyss ? 0.15 : -0.4)) d.set(id, x, z, { ...ON, flip: s > 0, exact: true, s: d.r.range(0.96, 1.06), soft: true }); }
-    d.light('moon', ...at(gate ? -0.6 : 1.2, 0), { far: true });
+    const gate = !!e.out; for (const b of [-1.5, 1.5]) { const [x, z] = at(gate ? -1.1 : -0.35, b); if (d.depth(x, z) > (d.abyss ? 0.15 : -0.4)) d.set('stakes', x, z, { ...ON, flip: b * s > 0, s: d.r.range(0.8, 0.92), soft: true }); }
+    for (const [a, b, k] of [[-2.2, 0.35, 1.5], [-1.2, -0.4, 1.35], [-0.2, 0.2, 1.5]]) d.decal('scratches', ...at(a, b), k, { rot: d.r.range(-0.5, 0.5) });
+    for (const [id, a, b] of [['bones_2', -1.9, -1.0], ['bones_3', -0.9, 0.75]]) { const [x, z] = at(a, b * s); if (d.depth(x, z) > 0.3) d.set(id, x, z, { ...ON, s: 0.8, soft: true }); }
+    d.light('moon', ...at(gate ? -0.6 : -0.4, 0), { radius: 3.2, intensity: 0.55, far: true });
   },
   // Somebody did not get through on his own feet. He held on to the ground.
   embuscade(d, e, s, at) {

@@ -43,7 +43,7 @@ export class Souls {
       for (let k = 1, q = o + 3; k < TAIL; k++, q += 3) { Q[q] += (Q[q - 3] - Q[q]) * f; Q[q + 1] += (Q[q - 2] - Q[q + 1]) * f; Q[q + 2] += (Q[q - 1] - Q[q + 2]) * f; }
       for (let k = 0, q = o; k < TAIL - 1; k++, q += 3) {                        // the light it leaves behind: long only when it is fast
         const m = 1 - k / (TAIL - 1), dx = Q[q] - Q[q + 3], dy = Q[q + 1] - Q[q + 4], dz = Q[q + 2] - Q[q + 5]; if (dx * dx + dy * dy + dz * dz < 4e-4) break;
-        B.put(Q[q], Q[q + 1], Q[q + 2], rush && k < 2 ? 0.024 : 0, Q[q + 3], Q[q + 4], Q[q + 5], MODE.STREAK, 0.10 + 0.52 * m, 0.10 + 0.50 * m, 0.09 + 0.42 * m, 1, CELL.rope, 0, 0.7, 0.4);
+        B.put(Q[q], Q[q + 1], Q[q + 2], rush && k < 2 ? 0.034 : 0.022, Q[q + 3], Q[q + 4], Q[q + 5], MODE.STREAK, 0.10 + 0.52 * m, 0.10 + 0.50 * m, 0.09 + 0.42 * m, 1, CELL.rope, 0, 0.7, 0.4);
       }
       B.put(x, y, z, 1, 0, 0, 0.11, MODE.PIXEL, 0.80, 0.78, 0.68, 1, CELL.ember, 0, 0, 0.5);        // the end of the thread
     }

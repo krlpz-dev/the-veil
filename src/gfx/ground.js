@@ -21,7 +21,7 @@ ${eye || ''}
 // Black in the ground, that gives nothing back: no light, no mist in front of it. uVein: where it comes from, how far it has come, how much of it stands there. uVeil: what is left of it everywhere.
 float vein(vec2 p, vec4 big) {
   vec4 a = texture(uNoise, p * 0.071 + (big.xy - 0.5) * 0.05), b = texture(uNoise, p * 0.213 - 0.37);
-  float d = distance(p, uVein.xy) + (a.b - 0.5) * 3.2, k = clamp(1.0 - d / max(uVein.z, 0.01), 0.0, 1.0);
+  float far = min(uVein.z * 0.2, 1.0), d = distance(p, uVein.xy) + (a.b - 0.5) * 3.2 * far, k = clamp(1.0 - d / max(uVein.z, 0.01), 0.0, 1.0) * far;                   // it begins as a thread
   float w = 0.055 * k * sqrt(k) + 0.010 * uVeil * smoothstep(0.42, 0.62, big.a), r = min(abs(a.r - 0.5), abs(b.g - 0.5) * 0.62 + 0.012 * (1.0 - k));
   float ink = w > 0.001 ? 1.0 - smoothstep(w * 0.45, w, r) : 0.0;
   return uVein.w > 0.01 ? max(ink, 1.0 - smoothstep(uVein.w * 0.62, uVein.w, d + (b.r - 0.5) * 0.9)) : ink;

@@ -18,6 +18,11 @@ const CSS = `
 .veil .whisper{position:absolute;left:0;right:0;text-align:center;text-wrap:balance;padding:0 34px;font-size:21px;line-height:1.3;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}
 .veil .screen:not(.title):not(.tale)~.whisper,.veil .screen~.gest{visibility:hidden}
 .veil .epitaph{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.veil .sum{width:min(296px,78vw);margin-top:10px;font-size:21px;line-height:1.2;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c}
+.veil .sum div{display:flex;align-items:baseline;padding:4px 0}
+.veil .sum dt{color:#a59e89}
+.veil .sum i{flex:1;margin:0 9px;height:2px;align-self:flex-end;margin-bottom:7px;background:repeating-linear-gradient(90deg,#617c71 0 1.5px,transparent 1.5px 7px);opacity:.75}
+.veil .sum dd{font-variant-numeric:tabular-nums lining-nums}
 .veil .after{font-size:20px;line-height:1.5;color:#b9b19b;text-shadow:0 0 3px #0b0b0c,0 1px 9px #0b0b0c}
 .veil .choice{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:64px;min-width:112px;padding:8px 14px}
 .veil .deeds{position:absolute;left:0;right:0;display:flex;justify-content:center;pointer-events:none}

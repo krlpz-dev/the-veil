@@ -32,7 +32,7 @@ export class Quick {
     if (!this.slab) { this.need(); return; }
     if (list.length && (list.length !== this.mini.length || list.some((o, i) => o.t !== this.mini[i].t))) this.lay(list);
     const hurt = clamp((0.55 - (ui.who?.light ?? 1)) / 0.2); this.flash = Math.max(0, this.flash - dt * 0.7);
-    const want = list.length && !this.column ? 0.5 + 0.5 * Math.max(this.flash, hurt * (0.5 + 0.5 * Math.sin(ui.clock.t * 3.1))) : 0; this.v += (want - this.v) * Math.min(1, dt * (want > this.v ? 9 : 14)); this.few.style.opacity = this.v.toFixed(2);
+    const want = list.length && !this.column ? 0.5 + 0.5 * Math.max(this.flash, hurt) : 0; this.v += (want - this.v) * Math.min(1, dt * (want > this.v ? 9 : 14)); this.few.style.opacity = this.v.toFixed(2);
   }
   // One beside the other, from the corner inwards.
   lay(list) {

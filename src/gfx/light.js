@@ -211,7 +211,12 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
     sum *= 1.0 - 0.5 * (1.0 - vis) * smoothstep(0.0, 0.5, a);                  // a shadow is darker than the night around it
 #endif
     a *= gGaze * vis * (1.0 - 0.62 * clamp(heat * 0.7, 0.0, 1.0));             // a small light next to a fire
-    sum += (dif * k.x * mix(ao, 1.0, 0.35) + spc * k.y) * mix(uGazeCol, vec3(0.72, 0.95, 0.66), gOwn * 0.7) * a;
+#ifdef LIT_ACTOR
+    float shine = min(a, 1.2);                                                 // he carries the light: steel at arm's length from it would burn white, and blink
+#else
+    float shine = a;
+#endif
+    sum += (dif * k.x * mix(ao, 1.0, 0.35) * a + spc * k.y * shine) * mix(uGazeCol, vec3(0.72, 0.95, 0.66), gOwn * 0.7);
   }
   sum += warm;
   return sum;

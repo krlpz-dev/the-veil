@@ -1,7 +1,8 @@
 import { yawOf, clamp } from '../core/mathx.js';
 import { offer, take } from './loot.js';
 import { pocket } from './pockets.js';
-import { better, luck, outfit, purse, used } from './start.js';
+import { better, luck, outfit, purse, remedy, used } from './start.js';
+import { growing } from './nooks.js';
 import { WEAPONS } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
 import { BODY } from '../data/texts.en.js';
@@ -37,6 +38,7 @@ export class Marks {
       const p = !fight ? 0.6 : node.step <= 1 ? (this.ctx.meta.deaths > 0 ? 1 : 0) : node.step === 2 ? 0.45 : node.step === 7 ? 1 : 0.42;
       if (r.chance(p)) this.add('loot', m.loot, fight);
     }
+    for (const p of growing(this.ctx, r, this.list)) Object.assign(this.add('stash', p), { found: p.found });
     if (m.lady && !run.ladySeen) this.lady = { x: m.lady.x, z: m.lady.z, t: 0, sprite: null };
   }
   add(kind, p, afterFight = false) { const m = { kind, x: p.x, z: p.z, waits: afterFight, near: 0, away: true, done: false, glint: 0.8 }; this.list.push(m); return m; }
@@ -44,7 +46,7 @@ export class Marks {
   closed(at, hidden = []) {
     const { run, ctx } = this, { stage, hero, kit, meta } = ctx, rng = run.rng, c = this.add('chest', at); c.id = at.id; c.flip = at.flip; c.sprite = stage.sprite?.(at.id, at.x, at.z, { flip: at.flip }) || null;
     c.items = outfit(rng, meta.deaths === 0 && run.firstLife); const more = rng.shuffle([...hidden]), stash = (o, p) => { if (!p) return; const m = this.add('stash', p); Object.assign(m, o); };
-    stash({ coins: purse(rng) }, more[0]); const good = rng.chance(luck(c.items)) ? better(rng, c.items) : null; if (good) stash({ found: good }, more[1]); if (rng.chance(0.3)) stash({ coins: purse(rng, 4) }, more[2]);
+    stash({ coins: purse(rng) }, more[0]); const good = rng.chance(luck(c.items)) ? better(rng, c.items) : null; if (good) stash({ found: good }, more[1]); stash({ found: remedy(rng) }, more[2]); if (rng.chance(0.3)) stash({ coins: purse(rng, 4) }, more[3]);
     const cloth = [...c.items, good].filter((t) => t?.kind === 'wear'); kit.clothes?.({ ...hero.look, ...Object.fromEntries(cloth.map((t) => [this.on(t), t.id])) })?.catch?.(() => {});      // they are on their way before the lid is lifted
   }
   on(t) { return ON.find((p) => this.ctx.things.fits(t)[0] === p); }
