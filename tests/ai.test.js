@@ -146,10 +146,10 @@ test('the strong ones let two blows in, then answer', () => {
 test('the deeper the night, the less they wait; two blows never land together', () => {
   const press = (depth, step) => {
     let blows = 0, near = 9; const off = bus.on('phase', (p) => { if (p.phase === 'wind' && p.who.team === 'dead') blows++; });
-    for (let i = 0; i < 8; i++) { const s = new Sim({ seed: 300 + i, level: null, depth }); s.enter(generateZone({ biome: 'ruines', kind: 'meute', seed: 40 + i, step, budget: 7 })); const m = s.ctx.enemies[0]; s.hero.place(m.x, m.z + 2, Math.PI); s.hero.light = 1e6; const D = s.director; run(s, 14, () => { for (const a of D.holders) for (const b of D.holders) if (a !== b) near = Math.min(near, Math.abs(a.hitAt - b.hitAt)); }); s.dispose(); }
+    for (let i = 0; i < 24; i++) { const s = new Sim({ seed: 300 + i, level: null, depth }); s.enter(generateZone({ biome: 'ruines', kind: 'meute', seed: 40 + i, step, budget: 7 })); const m = s.ctx.enemies[0]; s.hero.place(m.x, m.z + 2, Math.PI); s.hero.light = 1e6; const D = s.director; run(s, 14, () => { for (const a of D.holders) for (const b of D.holders) if (a !== b) near = Math.min(near, Math.abs(a.hitAt - b.hitAt)); }); s.dispose(); }
     off(); assert.ok(near > 0.29, 'two blows ' + near + ' s apart'); return blows;
   };
-  const calm = press(0, 2), deep = press(3, 2); assert.ok(calm > 40, 'blows ' + calm); assert.ok(deep > calm * 1.15, `${calm} blows, then ${deep}`);
+  const calm = press(0, 2), deep = press(3, 2); assert.ok(calm > 80, 'blows ' + calm); assert.ok(deep > calm * 1.15, `${calm} blows, then ${deep}`);
 });
 
 test('nobody strikes from behind a crown or a high wall: it comes out first', () => {
