@@ -2,7 +2,7 @@ import { Word } from './word.js';
 import { switches } from './pause.js';
 import { Vapour } from './vapour.js';
 
-// Somebody in white stands in the dark, turned towards whoever is there. One guesses a face under the cloth, and that it breathes. The wind never lets go of her veils.
+// Somebody in white stands in a wood at night, beside a great trunk, turned towards whoever is there. One guesses a face under the cloth, and that it breathes. The wind never lets go of her veils.
 // One touch on the word: the wind takes her away in her own light, the ends of the cloth first, her face and her heart last, and the light takes everything.
 //   el.begin()   the same without a touch: the first of them has begun, on another phone.  el.white: a promise, kept when there is nothing but white.
 // The corner at the bottom right belongs to ui.party (party.js). The white stays until somebody takes it: the words (tale.js), or the game (ui.reveal).
@@ -30,12 +30,13 @@ export async function title(ui, { open = false, ready = null } = {}) {
   const touch = [0, 0, 0]; let held = false; const point = (e) => { touch[0] = e.clientX; touch[1] = e.clientY; };
   el.addEventListener('pointerdown', (e) => { if (e.target.closest?.('button')) return; held = true; point(e); }); el.addEventListener('pointermove', (e) => { if (held) point(e); }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; });
 
-  const s = { gone: 1, light: 0, rise: 0, breath: 0, white: 0 }; let left = -1, waits = 0;
+  const s = { gone: 1, light: 0, rise: 0, breath: 0, white: 0, deep: 0 }; let left = -1, waits = 0;
   const paint = () => { air.lady({ t, ...s, touch, tall: 1 + 0.05 * (1 - Math.exp(-t / 40)) }); };
   const stop = clock.add((dt, age) => {
     if (ui.screen !== el) return false; if (left < 0) { name.set(smooth(0.2, 1.5, age)); word.word.set(smooth(1.2, 2.1, age), word.on ? 1.5 : 0.94 + 0.1 * Math.sin(age * 1.9)); for (const b of sw) b.ink(smooth(1.6, 2.2, age)); }
     if (here < 0) return; t += dt; here += dt; if (dark > 0) { dark = Math.max(0, dark - dt * 3); air.canvas.style.opacity = 1 - dark; }
     touch[2] += ((held ? 1 : 0) - touch[2]) * Math.min(1, dt * (held ? 4 : 1.6)); const come = clamp(here / (ui.still ? 0.4 : COMES)), to = Math.min(ease.smooth(come), kept ? 1 : 0.12 + 0.66 * clamp(ui.progress || 0));
+    if (air.deep) s.deep += (smooth(0.3, 1, come) - s.deep) * Math.min(1, dt * 1.5);                    // the dark round her was full of trees
     s.rise += (to - s.rise) * Math.min(1, dt * 3.5); s.breath = Math.sin((t / BREATHES) * Math.PI * 2) * smooth(0.2, 1, come);                    // the light stops on its way up while the night is not there yet, and her face is the last thing it finds
     if (left < 0) { s.gone = 0.34 * (1 - smooth(0, 0.8, come)); s.light = REST * (0.35 + 0.65 * come) + 0.05 * Math.sin(t * 1.35) + 0.02 * Math.sin(t * 3.1) + (waits ? 0.16 + 0.10 * Math.sin((waits += dt) * 2.6) : 0); }
     if ((acc += dt) < (left < 0 ? 1 / 45 : 0)) return; acc = 0; paint();
@@ -51,5 +52,5 @@ export async function title(ui, { open = false, ready = null } = {}) {
     const q = (k * GOES), go = clamp(q / LEAVES) ** 1.1, l = clamp((q - 0.1) / 1.5); name.set(n0 * (1 - smooth(0.1, 0.9, q)));
     s.gone = ui.still ? 0 : Math.max(from.gone, go); s.rise = from.rise + (1 - from.rise) * clamp(q / 0.5); s.light = from.light + (0.9 - from.light) * l * l; s.white = clamp((q - WHITE[0]) / (WHITE[1] - WHITE[0])) ** 1.15;
   });
-  stop(); s.white = s.rise = 1; paint(); ui.started = true; el.style.pointerEvents = 'none'; air.forget('uPic', 'uMap'); if (!air.on) air.canvas.style.display = 'none'; all();
+  stop(); s.white = s.rise = 1; paint(); ui.started = true; el.style.pointerEvents = 'none'; air.leave(); if (!air.on) air.canvas.style.display = 'none'; all();
 }
