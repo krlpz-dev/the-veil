@@ -13,7 +13,9 @@
     "won": "The void looks back at you.",
     "lost": "Something prowls, but does not see you.",
     "spent": "You feel nothing.",
-    "refused": "You choose to look away."
+    "refused": "You choose to look away.",
+    "full": "You can only hold three of them. Which one do you let go?",
+    "leave": "Leave this one"
   },
   "UI": {
     "open": "Open the eye",
@@ -219,7 +221,8 @@
     "hold": "Press, wait, then draw.",
     "use": "Touch the corner to use what you carry.",
     "search": "Touch the dead to search them.",
-    "tool": "Touch a weapon on the ground to pick it up."
+    "tool": "Touch a weapon on the ground to pick it up.",
+    "cast": "Tap twice with your right thumb to call it."
   },
   "SIGHTS": {
     "foret_maison": {
@@ -1004,6 +1007,87 @@
       "name": "Key",
       "line": "Filed down until it opens nothing."
     }
+  },
+  "SPELLS": {
+    "tear": {
+      "name": "Void Stroke",
+      "line": "The page showed a line, and nothing on either side of it.",
+      "effect": "Opens the air in front of you and takes whoever was standing there."
+    },
+    "thread": {
+      "name": "Black Thread",
+      "line": "Somebody is holding the other end.",
+      "effect": "Pulls one of them to you and brings him down on his knees."
+    },
+    "noon": {
+      "name": "Black Noon",
+      "line": "The sun went under the ground that day and is still there.",
+      "effect": "Opens a dark place on the ground that slows and empties whoever stands in it."
+    },
+    "rubbed": {
+      "name": "Struck Out",
+      "line": "The same name was written there and crossed out many times.",
+      "effect": "For a moment nobody can see you, and your next blow goes through."
+    },
+    "cloth": {
+      "name": "Night Cloth",
+      "line": "There are stars in the folds, and none that you know.",
+      "effect": "Takes the next blow meant for you, along with the arm that gave it."
+    },
+    "hush": {
+      "name": "Hush",
+      "line": "The mouth on the page had been sewn shut with care.",
+      "effect": "Those around you stop and listen until something touches them."
+    }
+  },
+  "BONES": {
+    "bone_tear": {
+      "name": "Black Rib",
+      "line": "It was still inside somebody who was walking.",
+      "effect": "Break it and the air opens in front of you, once."
+    },
+    "bone_thread": {
+      "name": "Black Finger",
+      "line": "It still points at something.",
+      "effect": "Break it and one of them is pulled to you, once."
+    },
+    "bone_noon": {
+      "name": "Black Vertebra",
+      "line": "It is only cold on one side.",
+      "effect": "Break it and a dark place opens on the ground, once."
+    },
+    "bone_rubbed": {
+      "name": "Black Jaw",
+      "line": "The teeth have been worn flat by the same word.",
+      "effect": "Break it and nobody can see you for a moment, once."
+    },
+    "bone_cloth": {
+      "name": "Black Shoulder Blade",
+      "line": "It carried something heavy for a long time.",
+      "effect": "Break it and the next blow is taken for you, once."
+    },
+    "bone_hush": {
+      "name": "Black Ear Bone",
+      "line": "It is the smallest one in the body and it has heard everything.",
+      "effect": "Break it and those around you stop and listen, once."
+    }
+  },
+  "MIND": {
+    "lines": [
+      "It was heavier yesterday.",
+      "There used to be a name on it, and it was yours.",
+      "You have already lost this one once.",
+      "It smells like the house.",
+      "Somebody has put it back the wrong way round.",
+      "It is warm, as if it had just been put down."
+    ],
+    "calls": [
+      "Are you sure that it is you they are calling?",
+      "You said that you would not look again.",
+      "Put it down and look behind you.",
+      "Somebody is reading this with you.",
+      "You have been awake for a very long time."
+    ]
   },
   "ENDING": {
     "kneel": "He knew who you were.",

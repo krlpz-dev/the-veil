@@ -70,7 +70,7 @@ export class Run {
     this.seed = seed; this.rng = makeRng(hash(seed, 77)); ctx.rng = makeRng(hash(seed, 78));
     this.offered.clear(); this.told = this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null;
     this.lines.since = 12; this.lines.busy = 0;
-    hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); hero.manner?.reset(); this.notches = []; this.quiet = 0;
+    hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); hero.manner?.reset(); this.notches = []; this.quiet = 0;
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1); this.air(0);
@@ -120,7 +120,7 @@ export class Run {
     g.aim(hero.x, hero.z);
     stage.build(b);
     g.juice.lead(0, true);
-    ctx.relics.onZone(); hero.safe = 0.6;
+    ctx.relics.onZone(); ctx.magic.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node);
     director.enter(b, followers); this.omens.enter(b); this.hunt.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
@@ -215,7 +215,7 @@ export class Run {
   // Rather a new night than a dead picture.
   rescue() { this.co.clear(); this.ctx.ui.close?.(); this.ctx.ui.whisper(null); const wait = this.prepare(); this.co.run(this.again(wait)); }
 
-  onInput(e) { this.tapped = true; if (this.waking || (this.state === 'dead' && e.type !== 'any')) this.hurry = true; if (e.type === 'tap' && !this.ctx.ui.quick?.touch(e.px, e.py)) this.marks.touch(e); }
+  onInput(e) { this.tapped = true; if (this.waking || (this.state === 'dead' && e.type !== 'any')) this.hurry = true; if (e.type === 'cast' && (this.took || !this.ctx.magic.which(null))) e.type = 'tap'; if (e.type === 'tap') this.took = !!(this.ctx.ui.quick?.touch(e.px, e.py) || this.marks.touch(e)); }      // two touches on something there is to take are two touches
 
   cleared() { this.marks.cleared(); this.score = null; }
 

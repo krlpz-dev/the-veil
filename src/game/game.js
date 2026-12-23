@@ -6,6 +6,7 @@ import { MEMORIES } from '../data/texts.en.js';
 import { Relics } from './relics.js';
 import { Growth } from './growth.js';
 import { Things } from './things.js';
+import { Magic } from './magic.js';
 import { Juice } from './juice.js';
 import { Trace } from '../ui/trace.js';
 import { Run } from './run.js';
@@ -25,14 +26,14 @@ export class Game {
     const ctx = this.ctx = {
       hero: null, enemies: [], world: null, flow: null, build: null, node: null, rng: makeRng(1),
       stage: kit.stage, audio: kit.audio, ui: kit.ui, input: kit.input, bus, feel: kit.feel, phys: kit.phys, kit,
-      assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, growth: null, things: null, director: null, time: 0,
+      assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, growth: null, things: null, magic: null, director: null, time: 0,
       makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts),
       scorch: (e, dmg) => this.scorch(e, dmg),
     };
     this.time = 0; this.haste = 1; this.paused = 0; this.speed = 1; this.god = false; this.duel = 1; this.blow = null; this.idle = 0; this.owedSim = this.owedReal = 0;
     ctx.stage.hero = { x: 0, y: 0, z: 0 };
     ctx.hero = new Player(ctx);
-    ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx);
+    ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.magic = new Magic(ctx);
     ctx.director = new kit.Director(ctx);
     this.juice = new Juice(this); this.trace = new Trace(ctx);
     this.run = ctx.run = new Run(this);
@@ -49,7 +50,7 @@ export class Game {
   who() {
     const { ctx } = this, g = this;
     return {
-      things: ctx.things, growth: ctx.growth,
+      things: ctx.things, growth: ctx.growth, magic: ctx.magic,
       get light() { return clamp(ctx.hero.light); },
       get dead() { return g.run.kills; },
       // The last thing he was told about it.
@@ -61,8 +62,11 @@ export class Game {
       // With one of them that close he can look, and that is all.
       get sealed() { return ctx.director.engaged > 0 || !ctx.hero.alive || ctx.hero.phase !== 'free'; },
       // What he uses up, from the places he finds without looking.
-      get using() { return ctx.hero.using?.thing || null; },
-      use: (place) => { const h = ctx.hero; if (!g.run.playing || g.paused || !h.alive || h.phase === 'use' || !ctx.things.get(place)) return false; h.command({ type: 'use', place }); return h.want === 'use'; },
+      get using() { return ctx.hero.using?.thing || (ctx.hero.casting?.bone && ctx.hero.casting.thing) || null; },
+      use: (place) => {
+        const h = ctx.hero, t = ctx.things.get(place), type = t?.kind === 'spell' || t?.kind === 'bone' ? 'cast' : 'use'; if (!t || !g.run.playing || g.paused || !h.alive || h.phase === 'use' || h.phase === 'cast') return false;
+        h.command({ type, place }); return h.want === type && (type === 'use' || ctx.magic.ready(t));
+      },
       at: () => ctx.stage.toScreen({ x: ctx.hero.x, y: 1.05, z: ctx.hero.z }),
       offer: () => ctx.growth.offer(ctx.rng),
       done: () => g.run.marks.left(ctx.things.leave()),
@@ -121,10 +125,10 @@ export class Game {
   }
 
   fixed(h) {
-    const { hero, relics, growth, director, phys } = this.ctx;
+    const { hero, relics, growth, magic, director, phys } = this.ctx;
     this.ctx.time += h;
     hero.step(h * this.haste);
-    relics.step(h); growth.step(h);
+    relics.step(h); growth.step(h); magic.step(h);
     director.step(h);
     phys.step(h);
     if (hero.alive && hero.light <= 0) this.dying();

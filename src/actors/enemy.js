@@ -475,6 +475,11 @@ export class Enemy {
     this.setPhase('stagger');
     this.body.anim.play('hurt', { dur: t + 0.06, blend: 0.06 });
   }
+  // What he was standing with has gone out of him: whatever he was about to do, he does it on his knees. Those who crawl are there already.
+  kneel(t) {
+    const clip = this.legs > 1 && !this.low && this.body.anim.clips?.has?.('knees'); this.act = null; this.steady = 0; if (!clip) { this.stagger(t); return; }
+    this.cancel(); this.fright = this.twist = 0; this.hold = Math.max(this.hold, t); this.opened = this.hold; this.setPhase('stagger'); this.body.anim.play('knees', { dur: this.hold + 0.04, blend: 0.05 });
+  }
   // Swept off its feet: it falls like a thing, lies there, and gets up. Not the heavy ones, and not twice in a row.
   fell({ vel, speed, point, strike }) {
     if (this.low || this.legs < 2 || this.mass > 1.5 || this.steady > 0 || this.doom > 0 || this.nailed > 0 || this.act?.armour || !this.body.flatten) return false; const l = Math.max(speed, 1e-3);
@@ -498,11 +503,12 @@ export class Enemy {
     this.body.anim.play(this.body.anim.clips?.has?.('parried') ? 'parried' : 'hurt', { dur: t, blend: 0.045 });
   }
   // From outside (relics, bell, another corpse).
-  // kind: 'stagger' (the body gives way), 'freeze' (it stops and stares), 'nail' (the feet do not come any more, the arms do).
+  // kind: 'stagger' (the body gives way), 'freeze' (it stops and stares), 'nail' (the feet do not come any more, the arms do), 'knees' (nothing it was doing goes on).
   stun(t, kind = 'stagger') {
     if (!this.alive) return;
     if (kind === 'freeze') { if (!this.aware) return; if (this.blow && this.blow.locked) return; if (this.blow || this.act) { this.cancel(); this.setPhase('free'); } this.fright = Math.max(this.fright, t); }
     else if (kind === 'nail') { this.nailed = Math.max(this.nailed, t); this.stagger(Math.min(t, 0.55)); }
+    else if (kind === 'knees') this.kneel(t);
     else this.stagger(t);
   }
   fear(t) {

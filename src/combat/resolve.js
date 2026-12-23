@@ -46,9 +46,9 @@ export function resolve(contact, ctx) {
   const kind = ctx.flesh === 'black' ? 'bone' : 'flesh', heavy = (move.sever ?? 1) >= 1.5, blunt = contact.edge === 'haft' || contact.edge === 'fist', dull = !blunt && dullOf(weapon, move);
   // Corpse against corpse, or bare hands: a plain number.
   if (!weapon) {
-    const dmg = (move.dmg ?? 0.4) * (contact.falloff ?? 1) * energy * (mods.dmg ?? 1), kill = ctx.hp - dmg <= 0 && !ctx.least, big = dmg >= 1.1;
+    const dmg = (move.dmg ?? 0.4) * (contact.falloff ?? 1) * energy * (mods.dmg ?? 1), kill = ctx.hp - dmg <= 0 && !ctx.least, big = dmg >= 1.1, taken = !!mods.void && dmg > 0;      // taken: by black magic (game/magic.js), which is true by itself
     const sever = big && isLimb(seg) && dmg > 0 ? seg : big && kill && seg === SEG.head ? seg : -1;
-    return { ...NOTHING, dmg, kill, sever, stop: dmg > 0 ? 0.05 : 0, kind, through: sever >= 0, cost: 0.6, heavy: big, power: Math.min(0.8 + dmg * 0.6, 2.4) };
+    return { ...NOTHING, dmg, kill, sever, void: taken, crit: taken, truth: taken ? 'void' : null, spell: mods.spell, stop: dmg > 0 ? 0.05 : 0, kind, through: sever >= 0, cost: 0.6, heavy: big, power: Math.min(0.8 + dmg * 0.6, 2.4) };
   }
 
   const truth = blunt ? null : truthOf(contact, ctx), crit = !!truth;

@@ -107,14 +107,14 @@ export class Marks {
   under(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const o of this.dead()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } } return best; }
   // Touched: the chest, somebody he stands over, a weapon on the ground. From a little further he walks there first. Nobody searches pockets with one of them near; with nothing in his hands he picks up what he can.
   touch(e) {
-    const { hero, stage, director } = this.ctx, run = this.run, busy = director.engaged > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || (busy && hero.weapon)) return;
+    const { hero, stage, director } = this.ctx, run = this.run, busy = director.engaged > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || (busy && hero.weapon)) return false;
     const seen = (p, y = 0.25) => { const q = stage.toScreen({ x: p.x, y, z: p.z }); return Math.hypot(q.x - e.px, q.y - e.py); }, him = seen(hero, 0.8), far = (p) => Math.hypot(p.x - hero.x, p.z - hero.z);
     let best = null, bd = FINGER; for (const m of this.list) if (!busy && (m.kind === 'chest' || m.kind === 'body') && !m.done && !(m.after > 0) && far(m) < WALKS) { const d = seen(m, 0.4); if (d < bd) { bd = d; best = { m }; } }
     if (!busy) for (const o of this.dead()) { const p = this.lies(o), r = far(p); if (r > WALKS) continue; const d = Math.min(seen(p), r < OVER ? him + 20 : 1e9); if (d < bd) { bd = d; best = { o, p }; } }
     for (const a of this.arms()) { const p = this.end(a), r = far(p); if (r > WALKS) continue; const d = Math.min(...a.at.map((q) => seen(q, q.y)), r < OVER ? him + 26 : 1e9) + 10; if (d < bd) { bd = d; best = { a, p }; } }      // when the finger is not sure, the pockets come first
-    if (!best) return; const { a } = best; if (a) { if (far(best.p) < 0.9) run.script(this.picks(a)); else this.go(best.p, 0.5, () => { if (run.playing && hero.phase === 'free' && far(this.end(a)) < 1.3) run.script(this.picks(a)); }); return; }
-    if (best.m) { best.m.away = true; if (far(best.m) > NEAR[best.m.kind] * 0.9) this.go(best.m, NEAR[best.m.kind] * 0.72); else best.m.near = 9; return; }
-    if (far(best.p) < OVER) run.script(this.search(best.o)); else this.go(best.p, 0.55, () => { if (run.playing && director.engaged === 0 && far(best.p) < OVER + 0.3) run.script(this.search(best.o)); });
+    if (!best) return false; const { a } = best; if (a) { if (far(best.p) < 0.9) run.script(this.picks(a)); else this.go(best.p, 0.5, () => { if (run.playing && hero.phase === 'free' && far(this.end(a)) < 1.3) run.script(this.picks(a)); }); return true; }
+    if (best.m) { best.m.away = true; if (far(best.m) > NEAR[best.m.kind] * 0.9) this.go(best.m, NEAR[best.m.kind] * 0.72); else best.m.near = 9; return true; }
+    if (far(best.p) < OVER) run.script(this.search(best.o)); else this.go(best.p, 0.55, () => { if (run.playing && director.engaged === 0 && far(best.p) < OVER + 0.3) run.script(this.search(best.o)); }); return true;
   }
   go(p, stop, done) { const { hero } = this.ctx, a = Math.atan2(hero.x - p.x, hero.z - p.z); hero.auto = { x: p.x + Math.sin(a) * stop, z: p.z + Math.cos(a) * stop, speed: hero.pace, done }; }
 

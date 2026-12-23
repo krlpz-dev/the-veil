@@ -20,7 +20,7 @@ const PEACE = { wait: 3, near: 8 };                                  // seconds 
 // One quick step, left, right or away, never a roll. Nobody near: there is nothing to step away from.
 export const DODGE = { ...STEP, safe0: 0.0, safe1: 0.2, rest: 0.2, near: 10 };
 export const PARRY = { window: 0.2, open: 0.25, turn: 1.75, front: 1.2, reply: 1.25 };   // the blade is up this long; turns this far towards who strikes; stops what comes from this far off his front
-const KEEP = { load: 0.45, dodge: 0.42, parry: 0.22, use: 0.6 }, LINES = 3;            // how long a command waits for its turn: no line is ever lost
+const KEEP = { load: 0.45, dodge: 0.42, parry: 0.22, use: 0.6, cast: 0.6 }, LINES = 3;            // how long a command waits for its turn: no line is ever lost
 const CHARGE = 0.25;                                                 // held this long after the weapon is up: fully loaded
 const WORN = 4, BREAKS = 0.32, FAR = 1.1, HOLDS = 0.24;              // it can be heard giving way for its last bodies; seconds before he lets go of what is left of it; metres looked at behind somebody; seconds somebody hangs on the tines
 
@@ -38,6 +38,7 @@ export class Player {
     this.body = null; this.strike = null; this.token = 0; this.slot = 0; this.look = { ...BARE };
     this.manner = new Manner();                                      // how he fights: what will be left of it in his body
     this.using = null; this.cures = [];                              // what he is drinking, eating or tying; what goes on working in him: { left (seconds), rate }
+    this.casting = null;                                             // what his open hand is calling: game/magic.js
     this.revive();
   }
 
@@ -49,7 +50,7 @@ export class Player {
     this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.foe = null; this.locked = 0; this.auto = null; this.still = 0;
     this.lame = false; this.kit = ''; this.armed = this.ready = true; this.calm = 0; this.first = false;      // armed: the weapon should be in his hands; ready: how he carries himself now; first: it has not struck since it was asleep
     this.vx = this.vz = this.kx = this.kz = 0; this.wounds.total = 0; this.wounds.seg = {}; this.token++;
-    this.act.move = null; this.using = null; this.cures.length = 0; this.body?.bring?.(null); this.snapped = 0;
+    this.act.move = null; this.using = this.casting = null; this.cures.length = 0; this.body?.bring?.(null); this.snapped = 0;
   }
 
   equip(id) { if (this.snapped) { this.snapped = 0; this.body?.drop?.(); } this.weapon = id || null; this.weaponDef = armOf(id); this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); this.bear(this.second); }
@@ -82,6 +83,7 @@ export class Player {
     else if (k === 'strike') this.draw(this.next());                          // any blow, to the other side
     else if (k === 'load') { this.held = true; this.ask('load'); }
     else if (k === 'use') { if (this.phase === 'use') return; this.held = false; this.waiting = 0; this.wantAt = e.place || 'quick' + (e.x || 0); this.ask('use'); }
+    else if (k === 'cast') { if (this.phase === 'cast') return; this.held = false; this.waiting = 0; this.castAt = { place: e.place || (e.x > 0 ? 'spell' + (e.x - 1) : null), px: e.px || 0, py: e.py || 0 }; this.ask('cast'); }
     else if (k === 'dodge') { if (!this.foe && !this.threatNear(DODGE.near)) return; this.held = false; this.waiting = 0; this.ask('dodge', e.x || 0, -(e.y || 0)); }
     else if (k === 'parry') { this.held = false; this.waiting = 0; if (this.want !== 'dodge') this.ask('parry'); }
     else return;
@@ -125,11 +127,11 @@ export class Player {
   }
   canDodge() {
     const p = this.phase, a = this.act; if (this.restT > 0) return false;
-    return p === 'free' || p === 'recover' || (p === 'wind' && (this.loading || a.t < a.move.wind * 0.6)) || (p === 'stagger' && this.stagger < 0.1);
+    return p === 'free' || p === 'recover' || (p === 'cast' && this.casting?.sent) || (p === 'wind' && (this.loading || a.t < a.move.wind * 0.6)) || (p === 'stagger' && this.stagger < 0.1);
   }
   canParry() {
     const p = this.phase, a = this.act;
-    return p === 'free' || (p === 'recover' && (!a.move || a.pt >= a.move.rest * 0.2)) || (p === 'wind' && (this.loading || a.t < a.move.wind * 0.85)) || (p === 'dodge' && this.dodgeT > 0.26) || (p === 'stagger' && this.stagger < 0.06);
+    return p === 'free' || (p === 'cast' && this.casting?.sent) || (p === 'recover' && (!a.move || a.pt >= a.move.rest * 0.2)) || (p === 'wind' && (this.loading || a.t < a.move.wind * 0.85)) || (p === 'dodge' && this.dodgeT > 0.26) || (p === 'stagger' && this.stagger < 0.06);
   }
 
   canUse() { return this.phase === 'free' || (this.phase === 'recover' && this.canStrike()); }
@@ -152,7 +154,21 @@ export class Player {
     const his = b.anim.still?.name === u.name; if (u.t < m.end && (this.phase === 'use' || his)) return; if (his) b.anim.pose(null, { blend: 0.2 }); this.using = null;
   }
   // Somebody has struck him, or it is over.
-  spoil() { const u = this.using; if (!u) return; this.using = null; this.body.bring?.(null); if (!u.done) this.ctx.bus.emit('use', { hero: this, thing: u.thing, item: u.item, what: 'broken', rate: u.rate }); }
+  spoil() { const u = this.using, c = this.casting; if (c) { this.casting = null; this.body.bring?.(null); if (!c.sent) this.ctx.bus.emit('cast', { hero: this, thing: c.thing, id: c.id, bone: c.bone, what: 'broken', call: c }); } if (!u) return; this.using = null; this.body.bring?.(null); if (!u.done) this.ctx.bus.emit('use', { hero: this, thing: u.thing, item: u.item, what: 'broken', rate: u.rate }); }
+  // ---- black magic --------------------------------------------------------------------------------------------------
+  // His open hand, for as long as it takes (src/data/spells.js). He stands there, and there is no way out of it before it has left him. A blow in between, and nothing has been spent.
+  cast({ place, px, py }) {
+    const { magic, bus } = this.ctx, c = magic?.answer(this, place, px, py); if (!c) return false;
+    const { anim } = this.body, name = `cast_${c.bone ? 'bone' : c.def.how}`, own = `${name}_${this.ready ? anim.kit : anim.kit === 'spear' ? 'easy' : 'free'}`, clip = anim.clips.has?.(own) ? own : 'hurt', m = clip === own ? anim.clips.get(own).def.marks : { go: 0.3, end: 0.55 };
+    this.loading = false; this.auto = null; this.side = 0; this.waiting = 0; this.open = 0; this.act.move = null; this.still = 0; this.target = null; this.casting = c;
+    this.setPhase('cast'); anim.play(clip, { rate: m.go / c.wind, blend: 0.1 }); if (c.bone) this.body.bring?.(c.thing.id); bus.emit('cast', { hero: this, thing: c.thing, id: c.id, bone: c.bone, what: 'begin', call: c }); return true;
+  }
+  conjure(dt) {
+    const c = this.casting; if (this.phase !== 'cast') { this.casting = null; return; } c.t += dt;                         // a step aside: what has left him does not need him any more
+    if (!c.sent && c.t >= c.wind) { c.sent = true; if (c.bone) this.body.bring?.(null); this.ctx.magic.send(this, c); }
+    if (c.sent && c.t >= c.wind + c.rest) { this.casting = null; this.setPhase('free'); }
+  }
+
   // It goes on working for a while.
   mend(dt) {
     const l = this.cures, most = this.ctx.relics?.maxLight ?? 1;
@@ -197,7 +213,7 @@ export class Player {
     else if (this.open > 0) { this.open -= dt; if (this.open <= 0 && this.phase === 'recover' && !a.move) this.setPhase('free'); }
     if (this.skewer && (this.skewer.t -= dt) <= 0) { this.skewer.rag.loosen(); this.skewer = null; }
     if (this.snapped && (this.snapped += dt) > BREAKS && (this.phase === 'free' || this.snapped > 0.9)) this.letGo();
-    this.breathe(dt); if (this.cures.length) this.mend(dt); if (this.using) this.consume(dt);
+    this.breathe(dt); if (this.cures.length) this.mend(dt); if (this.using) this.consume(dt); if (this.casting) this.conjure(dt);
     if (this.want || this.waiting) this.serve(dt);
     this.watch(); if (this.foe) this.manner.near(dt);
     this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= DODGE.safe1);
@@ -214,7 +230,7 @@ export class Player {
 
   serve(dt) {
     const w = this.want === 'load' && this.waiting ? null : this.want;                     // the lines already drawn leave first
-    if (w === 'use') { if (this.canUse()) { this.want = null; this.use(this.wantAt); } else if ((this.wantT -= dt) <= 0) this.want = null; }
+    if (w === 'use' || w === 'cast') { if (this.canUse()) { this.want = null; if (w === 'use') this.use(this.wantAt); else this.cast(this.castAt); } else if ((this.wantT -= dt) <= 0) this.want = null; }
     else if (w) {
       if (w === 'dodge' ? this.canDodge() : w === 'parry' ? this.canParry() : this.canStrike()) {
         this.want = null; if (!this.able()) return;
@@ -463,7 +479,7 @@ export class Player {
   }
   // Nobody near and nothing asked: after a while the weapon goes back where it sleeps. Somebody comes: it is out before he is there. A blow does not wait for it.
   peace(dt) {
-    if (this.using) return; const p = this.phase, b = this.body, s = b.sheath, quiet = p === 'free' && !this.want && !this.waiting && !this.foe && !this.threatNear(PEACE.near);
+    if (this.using || this.casting) return; const p = this.phase, b = this.body, s = b.sheath, quiet = p === 'free' && !this.want && !this.waiting && !this.foe && !this.threatNear(PEACE.near);
     this.calm = quiet ? this.calm + dt : 0; this.armed = !quiet || (this.armed && this.calm < PEACE.wait);
     if (!this.armed) this.first = true;
     if (!s?.at) return;                                                          // a spear has no scabbard
@@ -494,6 +510,7 @@ export class Player {
       if (this.loading && (!t || !t.alive)) this.target = this.aim();
     } else if (p === 'dodge') { const f = this.around; if (f && f.alive) this.dodgeYaw = yawOf(f.x - this.x, f.z - this.z); this.yaw = turnTowards(this.yaw, this.dodgeYaw, 20 * dt); }
     else if (p === 'parry') this.yaw = turnTowards(this.yaw, this.guardYaw, 34 * dt);
+    else if (p === 'cast') { const c = this.casting, t = c?.target; if (c && !c.sent) this.yaw = turnTowards(this.yaw, t?.alive ? yawOf(t.x - this.x, t.z - this.z) : c.yaw, AIM * dt); }
     else if (p === 'free') {
       const foe = this.foe;
       if (foe) this.yaw = turnTowards(this.yaw, yawOf(foe.x - this.x, foe.z - this.z), WATCH * dt);

@@ -6,7 +6,8 @@
 //   right half   a line is a blow, said as soon as its direction can be read; it grows until the finger stops, lifts or turns back,
 //                and a finger that turns back begins the next line without leaving the glass
 //                a finger that does not move: the weapon goes up. The line that follows lets it fall, lifting the finger lowers it
-//   mouse        a drag anywhere is a line, the other button parries.   keys: arrows, WASD or ZQSD, Space dodges, F parries, J strikes, 1 2 3 use what is in the quick places
+//                two short touches at the same place: black magic, said when the second one leaves (one that becomes a line is a blow)
+//   mouse        a drag anywhere is a line, the other button parries.   keys: arrows, WASD or ZQSD, Space dodges, F parries, J strikes, 1 2 3 use what is in the quick places, E calls black magic, 4 5 6 choose which
 //
 //   anywhere     a short touch that said nothing else is a touch of the thing itself, there on the glass
 //
@@ -19,6 +20,7 @@
 //                        'load'   the finger rests: the weapon goes up                       'lower' it left without a line
 //                        'parry'  'dodge' (x, y: direction, 0 0 when there is none)
 //                        'tap'    a short touch that has not moved: px, py          'use'  x: which of the quick places
+//                        'cast'   black magic: px, py where the finger is (px 0: no finger), x: 0 the one at his fingertips, 1 2 3 which of the three
 //   input.sim            hands without a body, for bots and tests
 
 const RADIUS = 56; // css px: the stick at full stretch
@@ -34,14 +36,14 @@ const TRAIL = 48;
 const NONE = Object.freeze([]);
 const KEYS = {
   KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  ShiftLeft: 'slow', ShiftRight: 'slow', Space: 'dodge', KeyK: 'dodge', KeyF: 'parry', KeyL: 'parry', KeyJ: 'act', Enter: 'act', Digit1: 'use0', Digit2: 'use1', Digit3: 'use2',
+  ShiftLeft: 'slow', ShiftRight: 'slow', Space: 'dodge', KeyK: 'dodge', KeyF: 'parry', KeyL: 'parry', KeyJ: 'act', Enter: 'act', Digit1: 'use0', Digit2: 'use1', Digit3: 'use2', KeyE: 'cast0', Digit4: 'cast1', Digit5: 'cast2', Digit6: 'cast3',
 };
 
 class Touch {
   constructor() { this.id = null; this.trail = new Float64Array(TRAIL * 3); this.n = 0; this.mode = FREE; }
   start(id, x, y, t) {
     this.id = id; this.x = this.x0 = this.bx = this.ox = this.ax = this.rx = x; this.y = this.y0 = this.by = this.oy = this.ay = this.ry = y;
-    this.t = this.t0 = this.rt = this.at = t; this.al = this.said = this.most = 0; this.line = 0; this.n = 0; this.moved = t; this.push(x, y, t);
+    this.t = this.t0 = this.rt = this.at = t; this.al = this.said = this.most = 0; this.line = 0; this.n = 0; this.moved = t; this.twice = false; this.push(x, y, t);
   }
   push(x, y, t) {
     const i = (this.n++ % TRAIL) * 3; this.trail[i] = x; this.trail[i + 1] = y; this.trail[i + 2] = t; this.x = x; this.y = y; this.t = t;
@@ -64,8 +66,9 @@ export class Input {
     this.on = true; this.queue = []; this.stick = null; this.serial = 0; this.unit = 1;
     this.touches = Array.from({ length: 6 }, () => new Touch());
     this.tap = { x: 0, y: 0, t: -1e9 };       // the first half of a parry
+    this.first = { x: 0, y: 0, t: -1e9 };     // the same, from the other hand: the first half of black magic
     this.end = { x: 0, y: 0, t: -1e9 };       // where the last line left the glass: the next one often begins there
-    this.keys = new Set(); this.pad = { act: 0, dodge: false, parry: false, line: 0 }; this.side = 1;
+    this.keys = new Set(); this.pad = { act: 0, dodge: false, parry: false, cast: false, line: 0 }; this.side = 1;
     this.clock = clock; // () => ms, when time is not the real one (bots)
     this.drawn = []; // lines drawn by nobody (bots, keyboard)
     this.usesPad = false; this.off = [];
@@ -99,7 +102,7 @@ export class Input {
   clear() {
     const up = this.touches.some((p) => p.id !== null && p.mode === LOAD) || this.pad.act === 2;
     for (const p of this.touches) { p.id = null; p.mode = FREE; }
-    this.stick = null; this.keys.clear(); this.queue.length = 0; this.drawn.length = 0; this.pad.act = this.pad.line = 0; this.pad.dodge = this.pad.parry = false; this.tap.t = -1e9; this.move.x = this.move.y = 0; this.showRing();
+    this.stick = null; this.keys.clear(); this.queue.length = 0; this.drawn.length = 0; this.pad.act = this.pad.line = 0; this.pad.dodge = this.pad.parry = this.pad.cast = false; this.tap.t = this.first.t = -1e9; this.move.x = this.move.y = 0; this.showRing();
     if (up) this.say('lower', null);
   }
 
@@ -118,6 +121,8 @@ export class Input {
     this.queue.push({ type, x, y, len, px: p ? p.x : this.w * 0.72, py: p ? p.y : this.h * 0.62, id });
   }
 
+  call(n = 0) { this.say('cast', null, n); this.queue[this.queue.length - 1].px = 0; }            // without a finger
+
   // Which hand is this? The right one draws, also when it begins the way back a little left of the middle.
   draws(x, y, t) {
     if (x >= this.w * 0.5) return true;
@@ -133,7 +138,7 @@ export class Input {
     if (size > 130) { p.mode = IDLE; p.x0 = this.w; return; }                       // a palm
     if (mouse || this.draws(x, y, t)) {
       for (const q of this.touches) if (q !== p && q.id !== null && q.mode > STICK && q.mode < IDLE) { if (q.mode === LOAD) this.say('lower', q); else if (q.mode === LINE) this.cut(q); q.mode = IDLE; }      // the last finger that lands is the one that draws
-      p.mode = NEW; return;
+      const f = this.first; p.twice = t - f.t < TWICE && Math.hypot(x - f.x, y - f.y) < NEAR * this.unit; f.t = -1e9; p.mode = NEW; return;
     }
     const k = this.tap, s = this.stick;
     if (s && (t - s.moved < 260 || Math.hypot(s.x - s.bx, s.y - s.by) > 10)) { p.mode = IDLE; return; }      // the stick is in use: something else touched the glass
@@ -181,7 +186,7 @@ export class Input {
     const age = t - p.t0;
     if (p.mode === LOAD) this.say('lower', p);
     else if (p.mode === LINE) this.cut(p);
-    else if (!cancelled && p.mode === NEW) { if (age < SHORT && p.most < SHAKE) this.say('tap', p); }
+    else if (!cancelled && p.mode === NEW) { if (age < SHORT && p.most < SHAKE) { if (p.twice) this.say('cast', p); else { const f = this.first; f.x = p.x0; f.y = p.y0; f.t = p.t0; this.say('tap', p); } } }
     else if (p.mode === STICK && !cancelled) {
       if (this.thrown(p, t, age)) { const l = Math.hypot(G.x, G.y) || 1; this.say('dodge', p, G.x / l, G.y / l); this.tap.t = -1e9; }
       else if (age < SHORT && p.most < SHAKE) { this.tap.t = p.t0; this.tap.x = p.x0; this.tap.y = p.y0; this.say('tap', p); }
@@ -215,7 +220,7 @@ export class Input {
     this.showRing();
   }
 
-  // Left stick walks, right stick thrown draws, a trigger held loads. A or B dodge, X, Y or a shoulder parry.
+  // Left stick walks, right stick thrown draws, a trigger held loads. A or B dodge, X or a shoulder parry, Y calls black magic.
   readPad(t) {
     this.padX = this.padY = 0;
     if (!this.usesPad || typeof navigator === 'undefined' || !navigator.getGamepads) return;
@@ -227,10 +232,10 @@ export class Input {
       const X = g.axes[2] || 0, Y = g.axes[3] || 0, L = Math.hypot(X, Y), len = 60 + 120 * Math.min(1, Math.max(0, (L - 0.55) / 0.4));
       if (!P.line && L > 0.55) { P.line = ++this.serial; P.act = P.act === 2 ? 3 : P.act; this.say('line', null, X / L, -Y / L, len, P.line); P.x = X / L; P.y = -Y / L; P.len = len; }
       else if (P.line && L < 0.35) { this.say('cut', null, P.x, P.y, P.len, P.line); P.line = 0; } else if (P.line && len > P.len + 4) { P.len = len; this.say('grow', null, P.x, P.y, len, P.line); }
-      const act = on(7) || on(6), dodge = on(0) || on(1), parry = on(2) || on(3) || on(4) || on(5);
+      const act = on(7) || on(6), dodge = on(0) || on(1), parry = on(2) || on(4) || on(5), cast = on(3);
       if (act && !P.act) { P.act = 2; this.say('load', null); } else if (!act && P.act) { if (P.act === 2) this.say('lower', null); P.act = 0; }
-      if (dodge && !P.dodge) this.say('dodge', null, this.padX, this.padY); if (parry && !P.parry) this.say('parry', null);
-      P.dodge = dodge; P.parry = parry;
+      if (dodge && !P.dodge) this.say('dodge', null, this.padX, this.padY); if (parry && !P.parry) this.say('parry', null); if (cast && !P.cast) this.call();
+      P.dodge = dodge; P.parry = parry; P.cast = cast;
       return;
     }
     void t;
@@ -287,7 +292,7 @@ export class Input {
       stop(e); if (e.repeat) return;
       this.keys.add(k); this.say('any', null);
       if (k === 'dodge') { this.steer(); this.say('dodge', null, this.move.x, this.move.y); } else if (k === 'parry') this.say('parry', null);
-      else if (k.startsWith('use')) this.say('use', null, +k[3]);
+      else if (k.startsWith('use')) this.say('use', null, +k[3]); else if (k.startsWith('cast')) this.call(+k[4]);
       else if (k === 'act') { this.side = -this.side; this.sim.line(this.side, 0, this.keys.has('slow') ? 60 : 120, 60); }
     });
     on(win, 'keyup', (e) => { const k = KEYS[e.code]; if (k) this.keys.delete(k); });
@@ -351,6 +356,7 @@ export class Input {
       parry: () => this.say('parry', null),
       tap: (x, y) => this.say('tap', { x, y }),
       use: (i = 0) => this.say('use', null, i),
+      cast: (i = 0, x = 0, y = 0) => { this.call(i); if (x > 0) { const e = this.queue[this.queue.length - 1]; e.px = x; e.py = y; } },
       flick: (x = 0, y = 0) => { const l = Math.hypot(x, y) || 1; this.say('dodge', null, x / l, y / l); },
       // Raw fingers, through the real recogniser. Times in ms.
       down: (id, x, y, t, size) => this.down(id, x, y, at(t), false, size),

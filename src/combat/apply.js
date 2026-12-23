@@ -51,7 +51,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
   if (r.sever >= 0) body.sever?.(r.sever, p, dir, push, r);
   if (r.burst) r.burst = !!body.burst?.(contact.seg);
   if (r.kill && !hero) body.die?.(dir, push, p, r);
-  r.push = weapon?.push; r.fells = !hero && !r.kill && r.sever < 0 && (contact.edge === 'blade' || contact.edge === 'haft') && fellsOf(weapon, move);
+  r.push = weapon?.push ?? mods.push; r.fells = !hero && !r.kill && r.sever < 0 && (contact.edge === 'blade' || contact.edge === 'haft') && fellsOf(weapon, move);
 
   target.onHit?.(r, contact, attacker);
   bus.emit('hit', { attacker, target, contact, result: r });

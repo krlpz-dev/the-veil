@@ -22,7 +22,7 @@ export class Juice {
     this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
-      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
+      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
       on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath), on('notch', this.notch), on('mood', this.mood),
     ];
   }
@@ -68,6 +68,7 @@ export class Juice {
   hit({ attacker, target, contact, result: r }) {
     const { hero, stage, feel, audio } = this.ctx;
     if (target === hero || !r || r.kind === 'none' || r.kind === 'dodge') return;
+    if (r.spell) { this.taken(attacker, target, contact.point, r); return; }
     const mine = this.mine(attacker), echo = !!attacker?.echoOf, p = contact.point, v = contact.vel, voided = this.erased(attacker, r), kind = voided ? 'void' : this.kind(target), bone = kind === 'black', cut = r.sever >= 0, truth = r.truth && !r.corpse;
     if (mine) {
       if (!echo) feel.stop(truth ? 0.078 : r.stop || 0.05);
@@ -191,6 +192,30 @@ export class Juice {
     else if (what === 'take') { if (how === 'drink') audio.stuff?.('gulp', { dur: 0.72 * s, gain: 0.55, delay: 0.52 * s }); else if (how === 'eat') audio.stuff?.('chew', { dur: 0.62 * s, gain: 0.5, delay: 0.24 * s }); else for (let i = 0; i < 3; i++) audio.stuff?.('cloth', { dur: 0.3 * s, gain: 0.32, rate: 1.1 + 0.08 * i, delay: (0.4 + 0.38 * i) * s }); }
     else if (what === 'done') { this.play('light_in', { gain: 0.4, rate: 0.7 }); stage.gaze.feed?.(0.12); this.buzz([8, 40, 14]); this.play('hurt', { gain: 0.2, rate: 0.6, delay: 0.12 }); }
     else if (what === 'broken') { audio.stuff?.('cloth', { dur: 0.2, gain: 0.4, rate: 0.8 }); if (how === 'drink') this.play('clang', { gain: 0.1, rate: 0.6 }); }
+  }
+
+  // ---- black magic --------------------------------------------------------------------------------------------------
+  // It makes no light and it does not shout. Everything else goes quiet first, and what it does is heard as something that is missing.
+  cast({ hero: h, id, bone, what, call: c, work, empty }) {
+    const { stage, audio, feel } = this.ctx, mine = h === this.ctx.hero, F = stage.fx.field, o = this.at(h.x, h.z);
+    if (what === 'deaf') { if (!mine) return; audio.stuff?.('cloth', { dur: 0.18, gain: 0.3 }); this.play('ui_tick', { gain: 0.35, rate: empty ? 0.42 : 0.6 }); this.buzz(6); }
+    else if (what === 'begin') {
+      if (mine) audio.duck(0.8, c.wind + 0.5); audio.stuff?.('cloth', { dur: 0.3, gain: 0.32, ...o }); this.play('whisper', { ...o, gain: 0.5, rate: 1.5 }); if (bone) audio.stuff?.('crack', { dur: 0.16, gain: 0.5, delay: c.wind * 0.6, ...o });
+      if (id === 'tear') F?.open((l) => { const s = Math.sin(h.yaw), k = Math.cos(h.yaw); l.ax = h.x + s * 0.5; l.az = h.z + k * 0.5; l.ay = 1.2; l.bx = h.x + s * c.def.reach; l.bz = h.z + k * c.def.reach; l.by = 1.12; });
+    } else if (what === 'broken') { F?.close(false); audio.stuff?.('cloth', { dur: 0.2, gain: 0.35, rate: 0.8, ...o }); }
+    else if (what === 'sent') {
+      F?.close(true); if (bone) { this.play('bone_break', { ...o, gain: 0.8 }); stage.fx.gibs(V.set(h.x + Math.sin(h.yaw) * 0.5, 1.2, h.z + Math.cos(h.yaw) * 0.5), W.set(0, 0.4, 0), 4, 'void'); }
+      if (id === 'tear') {
+        stage.post.torn = work; feel.stop(0.075); stage.cam.kick(-work.ux, -work.uz, 0.16); stage.cam.shake(0.05, 0.3);
+        audio.stuff?.('tear', { dur: 0.26, gain: 1.1, rate: 0.62, ...o }); this.play('void_bolt', { ...o, gain: 0.75, rate: 1.1 }); this.buzz([34, 30, 12]);
+      }
+    }
+  }
+  // One of them was there. No blood, and no star: it is only that something of him is not there any more.
+  taken(by, target, p, r) {
+    const { stage, feel } = this.ctx, v = W.set(target.x - by.x, 1, target.z - by.z), o = this.at(p.x, p.z);
+    this.play('hit_bone', { ...o, gain: 0.55, rate: 0.55 }); this.play('sever', { ...o, gain: 0.5, rate: 0.6 }); if (r.corpse) return; if (this.mine(by)) { feel.stop(0.05); this.buzz(18); }
+    stage.fx.blood(p, v, r.kill ? 0.55 : 0.75, 'void'); if (r.kill) this.swallow(target);
   }
 
   // ---- the hero's body ----------------------------------------------------------------------------------------------
