@@ -13,7 +13,7 @@ export async function far(code, { relays } = {}) {
   const say = room.makeAction('say'), show = room.makeAction('show'), late = () => {};      // somebody who has just left hears nothing any more
   room.onPeerJoin(({ peerId }) => on.join(peerId)); room.onPeerLeave(({ peerId }) => on.leave(peerId)); say.onMessage((m, { peerId }) => on.say(m, peerId)); show.onMessage((b, { peerId }) => on.show(b instanceof Uint8Array ? b : new Uint8Array(b), peerId));
   room.onError((e) => { console.warn('[link]', e.code, e.message); on.trouble(e.code === 'peer-connect-failed' ? 'path' : e.code === 'relay-failed' ? 'relay' : e.code === 'room-full' ? 'full' : 'other'); });
-  return { id: (await room.getSelf()).peerId, on, say: (m, to) => { say.send(m, to ? { target: to } : undefined).catch(late); }, show: (b, to) => { show.send(b, to ? { target: to } : undefined).catch(late); }, close: () => { room.leave().catch(late); } };
+  return { id: (await room.getSelf()).peerId, on, say: (m, to) => { say.send(m, to ? { target: to } : undefined).catch(late); }, show: (b, to) => { show.send(b, to ? { target: to } : undefined).catch(late); }, close: () => room.leave().catch(late) };
 }
 
 // Between two pages of the same machine: tests, and pictures. lag: seconds each word takes.

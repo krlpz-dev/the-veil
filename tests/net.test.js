@@ -30,6 +30,21 @@ test('three seats, one game: the fourth stays outside, and so does another versi
   } finally { await h.close(); }
 });
 
+test('two games that are not the same: whichever is older is loaded again, and nobody is told unless that has not helped', async () => {
+  const h = await phones(4, { each: [{ version: 'b', made: 2 }, { version: 'a', made: 1 }, { version: 'c', made: 3 }, { version: 'a', made: 1, stuck: true }] }), [a, b, c, d] = h.all; try {
+    await a.do(`await T.party.open('${h.code}')`); await b.do(`await T.party.join('${h.code}')`); await h.rest(400); assert.deepEqual(await b.do('return [T.renewed, T.party.state]'), [['b', h.code, false], 'seeking']); assert.equal(await a.do('return T.renewed || null'), null);
+    await d.do(`await T.party.join('${h.code}')`); await h.rest(400); assert.equal(await d.do('return T.party.state'), 'old'); await c.do(`await T.party.join('${h.code}')`); await h.rest(400); assert.deepEqual(await a.do('return T.renewed'), ['c', h.code, true]); assert.equal(await c.do('return T.party.state'), 'seeking');
+  } finally { await h.close(); }
+});
+
+test('nobody answers, or the phone has slept: the same door again, from nothing', async () => {
+  const h = await phones(2, { patience: 1 }), [a, b] = h.all; try {
+    await b.do(`await T.party.join('${h.code}'); T.was = T.party.link.id`); await h.rest(3400); assert.deepEqual(await b.do('return [T.party.trouble, T.party.link.id !== T.was]'), ['nobody', true]);
+    await a.do(`await T.party.open('${h.code}'); T.was = T.party.link.id; await T.party.again()`); await h.rest(3200); assert.deepEqual(await all(h, 'return [T.party.state, T.party.me, T.party.size, T.party.trouble]'), [['open', 0, 2, null], ['seated', 1, 2, null]]); assert.ok(await a.do('return T.party.link.id !== T.was && T.party.seats[0] === T.party.link.id'));
+    const id = await a.do('return T.party.link.id'); await a.do('await T.party.again()'); assert.equal(await a.do('return T.party.link.id'), id, 'not while somebody is there');
+  } finally { await h.close(); }
+});
+
 test('it begins on a phone that has not shown its title yet: what hangs over the picture is there all the same', async () => {
   const h = await phones(2, { idle: true, start: { step: 3, weapon: 'epee', kind: 'feu' } }); try {
     await h.all[1].do('T.ctx.ui.started = false; T.ctx.ui.stone = new Promise((ok) => { T.gone = ok; })'); await h.gather(); await h.all[0].do('T.game.run.open()'); await h.run(1.5);

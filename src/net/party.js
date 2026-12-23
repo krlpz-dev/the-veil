@@ -2,16 +2,17 @@
 //   alone     nobody has been asked
 //   opening   the door is being opened     open   it is, and the code is known: whoever has it can come in
 //   seeking   he has been invited, and looks for the others     seated   he has a place, and waits for the first of them
-//   full, old, lost     no place left; their game is not the same as his (somebody has to load the page again); no way leads to them
+//   full, old, lost     no place left; their game is not the same as his, and loading the page again has not helped; no way leads to them
 // The first seat opened the door. Should he leave, whoever sits next is the first one: seats do not change, and the door stays open.
 export { SEATS } from './seats.js';
-const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789', LENGTH = 10, PATIENCE = 25, MINE = 7, KNOCK = 2.5;      // nothing that can be read for something else; seconds before one says that nobody has been found
+const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789', LENGTH = 10, PATIENCE = 25, MINE = 7, KNOCK = 2.5, BACK = 3;      // nothing that can be read for something else; seconds before one says that nobody has been found, and begins again from nothing; seconds a phone that has been looked at again waits for somebody
 export const codeOf = (h) => { const m = /[#&]([jh])=([a-z0-9]{6,20})\b/.exec(h || ''); return m && { host: m[1] === 'h', code: m[2] }; };
 export const newCode = (random = crypto.getRandomValues(new Uint8Array(LENGTH))) => Array.from(random, (b) => LETTERS[b % LETTERS.length]).join('');
 
 export class Party {
-  // tie(code): a promise of a link (link.js). game: a promise of the game. version: of what is played. clock, delay: tests.
-  constructor({ tie, game, version = '0', clock, delay }) { this.tie = tie; this.game = Promise.resolve(game); this.version = version; this.o = { clock, delay }; this.state = 'alone'; this.code = null; this.link = null; this.seats = [null, null, null]; this.net = null; this.life = 0; this.trouble = null; this.playing = false; this.heard = new Set(); }
+  // tie(code): a promise of a link (link.js). game: a promise of the game. version, made: of what is played, and when it was made. renew(version, code, host): loads the page again to have that one; false when it has not helped. clock, delay, patience: tests.
+ 
+  constructor({ tie, game, version = '0', made = 0, renew = () => false, patience = PATIENCE, clock, delay }) { this.tie = tie; this.game = Promise.resolve(game); this.version = version; this.made = made; this.renew = renew; this.patience = patience; this.o = { clock, delay }; this.state = 'alone'; this.code = null; this.link = null; this.seats = [null, null, null]; this.net = null; this.life = 0; this.trouble = null; this.playing = false; this.heard = new Set(); }
   on(f) { this.heard.add(f); return () => this.heard.delete(f); }
   tell(what, seat) { for (const f of [...this.heard]) f(what, seat); }
   set(state) { if (this.state !== state) { this.state = state; this.tell('state'); } }
@@ -25,28 +26,36 @@ export class Party {
 
   async open(code = newCode()) { if (this.state !== 'alone') return this.code; this.code = code; this.set('opening'); if (!(await this.hold(code))) return null; this.seats[0] = this.link.id; this.set('open'); this.seated(); return code; }
   // mine: he had opened this door himself, and has loaded the page again. If nobody is in there any more, he sits where he was.
-  async join(code, mine = false) { if (this.state !== 'alone') return; this.code = code; this.set('seeking'); if (!(await this.hold(code))) return; const from = Date.now();
+  async join(code, mine = false) { if (this.state !== 'alone') return; this.code = code; this.set('seeking'); if (!(await this.hold(code))) return; const from = (this.since = Date.now());
     this.timer = setInterval(() => {
-      if (this.me >= 0 || !this.link) { clearInterval(this.timer); return; } if (mine && Date.now() - from > MINE * 1000) { clearInterval(this.timer); this.seats[0] = this.link.id; this.trouble = null; this.set('open'); return; }
-      this.link.say({ k: 'knock', v: this.version }); if (Date.now() - from > PATIENCE * 1000 && this.state === 'seeking' && !this.trouble) { this.trouble = 'nobody'; this.tell('state'); }
+      if (this.tying) return; if (this.me >= 0 || !this.link) { clearInterval(this.timer); return; } if (mine && Date.now() - from > MINE * 1000) { clearInterval(this.timer); this.seats[0] = this.link.id; this.trouble = null; this.set('open'); return; }
+      this.knock(); if (this.state !== 'seeking' || Date.now() - this.since < this.patience * 1000) return; this.since = Date.now(); if (!this.trouble) { this.trouble = 'nobody'; this.tell('state'); } this.again();
     }, KNOCK * 1000);
   }
+  knock(id) { this.link?.say({ k: 'knock', v: this.version, at: this.made }, id); }
+  // A way that was half open when a phone went to sleep never opens any more: the same door, from nothing.
+  async again() {
+    if (this.tying || !this.link || this.others.length || this.playing) return; this.tying = true; const { code, link, me } = this; this.link = null; try { await link.close(); if (this.code !== code) return; await this.hold(code); this.since = Date.now(); if (this.code !== code) { this.link?.close(); this.link = null; return; } if (me >= 0 && this.link) { this.seats = [null, null, null]; this.seats[me] = this.link.id; } } finally { this.tying = false; }
+  }
+  // Somebody looks at this phone again. He may have been away to send the link, and the relays have not waited for him.
+  back() { clearTimeout(this.soon); if (this.state === 'open' && !this.others.length) this.soon = setTimeout(() => { if (this.state === 'open') this.again(); }, BACK * 1000); }
   async hold(code) {
     let l; try { l = await this.tie(code); } catch (e) { console.error('[party]', e); this.trouble = 'relay'; this.set('lost'); return false; }
     this.link = l; const { on } = l; on.join = (id) => this.met(id); on.leave = (id) => this.gone(id); on.say = (m, id) => this.hear(m, id); on.show = (b, id) => { const s = this.seats.indexOf(id); if (s >= 0) this.net?.see(b, s); }; on.trouble = (k) => { if (k === 'path' || k === 'relay') { this.trouble = k; this.tell('trouble'); } }; return true;
   }
-  close() { clearInterval(this.timer); this.link?.close(); this.link = null; this.net?.dispose(); this.net = null; this.seats = [null, null, null]; this.code = null; this.trouble = null; this.playing = false; this.life = 0; this.set('alone'); }
+  close() { clearInterval(this.timer); clearTimeout(this.soon); this.link?.close(); this.link = null; this.net?.dispose(); this.net = null; this.seats = [null, null, null]; this.code = null; this.trouble = null; this.playing = false; this.life = 0; this.set('alone'); }
 
   // ---- at the door ----------------------------------------------------------------------------------------------------
-  met(id) { if (this.me < 0) this.link.say({ k: 'knock', v: this.version }, id); }
+  met(id) { this.since = Date.now(); if (this.me < 0) this.knock(id); }
   hear(m, id) {
     const seat = this.seats.indexOf(id);
     if (m.k === 'knock') { if (this.me >= 0 && this.first) this.sit(m, id); }
-    else if (m.k === 'seats') this.placed(m); else if (m.k === 'no') { if (this.me < 0 && !(m.why === 'full' && this.state === 'seated')) { this.trouble = null; this.set(m.why); } }
+    else if (m.k === 'seats') this.placed(m); else if (m.k === 'no') { if (this.me < 0 && !(m.why === 'full' && this.state === 'seated')) { if (m.why === 'old' && m.at > this.made && this.renew(m.v, this.code, false)) return; this.trouble = null; this.set(m.why); } }
     else if (m.k === 'start') { if (seat >= 0) this.start(m); } else if (seat >= 0) this.net?.hear(m, seat);
   }
-  sit({ v }, id) {
-    if (v !== this.version) { this.link.say({ k: 'no', why: 'old' }, id); return; } let s = this.seats.indexOf(id); if (s < 0) s = this.seats.indexOf(null); if (s < 0) { this.link.say({ k: 'no', why: 'full' }, id); return; }
+  // Whichever of the two games is the older one loads itself again, and comes back to the same door.
+  sit({ v, at = 0 }, id) {
+    if (v !== this.version) { if (at > this.made && !this.playing && this.renew(v, this.code, true)) return; this.link.say({ k: 'no', why: 'old', v: this.version, at: this.made }, id); return; } let s = this.seats.indexOf(id); if (s < 0) s = this.seats.indexOf(null); if (s < 0) { this.link.say({ k: 'no', why: 'full' }, id); return; }
     this.seats[s] = id; for (const o of this.others) this.link.say({ k: 'seats', seats: this.seats, playing: this.playing }, o.id); this.seated(); this.tell('come', s);
   }
   placed({ seats, playing }) { const was = this.seats; this.seats = seats; if (this.me < 0) return; clearInterval(this.timer); this.trouble = null; this.running = playing; this.set('seated'); this.seated(); seats.forEach((id, s) => { if (id && id !== was[s]) this.tell('come', s); }); }
