@@ -1,4 +1,4 @@
-import { Sheet, grid, print, inkOrder, wear, hash } from './press.js';
+import { BLOOD, COLD, Sheet, grid, hash, inkOrder, print, wear } from './press.js';
 
 // Blackletter, printed: the letters come from a pixel font, one pixel of the letter is one dot of the print.
 const FACES = { big: { family: 'Veil24', em: 43, up: 34, down: 10 }, small: { family: 'Veil12', em: 21, up: 17, down: 6 } };
@@ -23,8 +23,8 @@ function bitmap(text, face, width, left = false) {
 
 export class Word {
   // size: wished font size in css px (rounded to whole pixels of the screen). width: css px before the line breaks.
-  constructor(text, { face = 'small', size = 28, width = 360, seed = 1, tone = 250, worn = 0.42, dir = 1, left = false } = {}) {
-    this.text = text; this.o = { face, size, width, seed, tone, worn, dir, left }; this.ink = 0; this.gain = 1; this.drawn = '';
+  constructor(text, { face = 'small', size = 28, width = 360, seed = 1, tone = 250, worn = 0.42, dir = 1, left = false, red = false } = {}) {
+    this.text = text; this.o = { face, size, width, seed, tone, worn, dir, left, red }; this.ink = 0; this.gain = 1; this.drawn = '';
     this.el = document.createElement('span'); this.el.className = 'word';
     this.build();
   }
@@ -43,6 +43,6 @@ export class Word {
   set(ink = this.ink, gain = this.gain) { this.ink = ink; this.gain = gain; this.draw(); return this; }
   draw() {
     const s = this.sheet, key = `${Math.round(this.ink * 60)}|${Math.round(this.gain * 30)}`; if (key === this.drawn) return; this.drawn = key;
-    print(s.px, this.tone, null, s.w, s.h, { ink: this.ink, order: this.order, gain: this.gain }); s.put();
+    print(s.px, this.tone, null, s.w, s.h, { ink: this.ink, order: this.order, gain: this.gain, pal: this.o.red ? BLOOD : COLD }); s.put();
   }
 }

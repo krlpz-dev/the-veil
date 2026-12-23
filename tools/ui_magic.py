@@ -2,15 +2,15 @@
 
     python3 tools/ui_magic.py [public/assets/ui]
 
-Nothing is painted here: the signs are the strokes of src/data/glyphs.json, the leaves are cut and the bones are modelled by calculation, then lit from the upper left like everything else in the tomb.
-Adds its cells after those of things.webp (tone on top, silhouette under it) and their names to tomb.json. Run again, it replaces its own.
+Nothing is painted here: the signs are the strokes of src/data/glyphs.json, the leaves are cut and the bones are modelled by calculation, then lit from the upper left like all that can be carried (tools/ui_things.py calls this one).
+Adds its cells after those of things.webp (tone on top, silhouette under it) and their names to things.json. Run again, it replaces its own.
 """
 import json, os, sys
 import cv2
 import numpy as np
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../public/assets/ui'); GLYPHS = json.load(open(os.path.join(HERE, '../src/data/glyphs.json')))
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 and __name__ == '__main__' else os.path.join(HERE, '../public/assets/ui'); GLYPHS = json.load(open(os.path.join(HERE, '../src/data/glyphs.json')))
 CELL, S = 112, 448                                      # a cell, and what it is worked at
 
 
@@ -105,13 +105,13 @@ def small(v): return cv2.resize(v.astype(np.float32), (CELL, CELL), interpolatio
 
 
 def main():
-    meta = json.load(open(f'{OUT}/tomb.json')); old = np.array(Image.open(f'{OUT}/things.webp').convert('L')); cols = meta['cols']; rows = old.shape[0] // CELL // 2
+    meta = json.load(open(f'{OUT}/things.json')); old = np.array(Image.open(f'{OUT}/things.webp').convert('L')); cols = meta['cols']; rows = old.shape[0] // CELL // 2
     kept = [i for i in meta['things'] if i not in GLYPHS and not i.startswith('bone_')]; ids = kept + [k for g in GLYPHS for k in (g, 'bone_' + g)]; R = -(-len(ids) // cols); T = np.zeros((R * CELL, cols * CELL), np.uint8); M = np.zeros_like(T)
     cell = lambda i: np.s_[i // cols * CELL:(i // cols + 1) * CELL, i % cols * CELL:(i % cols + 1) * CELL]
     for i, id in enumerate(kept): j = meta['things'].index(id); T[cell(i)] = old[cell(j)]; M[cell(i)] = old[rows * CELL:][cell(j)]
     for k, g in enumerate(GLYPHS):
         for id, (t, m) in ((g, leaf(g, 100 + k * 37)), ('bone_' + g, bone(g, 300 + k * 11))): i = ids.index(id); a = small(m); T[cell(i)] = np.clip(small(t * m) / np.maximum(a, .02), 0, 255) * (a > .02); M[cell(i)] = a * 255
-    Image.fromarray(np.vstack([T, M])).convert('RGB').save(f'{OUT}/things.webp', quality=80, method=6); meta['things'] = ids; json.dump(meta, open(f'{OUT}/tomb.json', 'w'), separators=(',', ':')); print(len(ids), 'things', T.shape, os.path.getsize(f'{OUT}/things.webp'))
+    Image.fromarray(np.vstack([T, M])).convert('RGB').save(f'{OUT}/things.webp', quality=80, method=6); meta['things'] = ids; json.dump(meta, open(f'{OUT}/things.json', 'w'), separators=(',', ':')); print(len(ids), 'things', T.shape, os.path.getsize(f'{OUT}/things.webp'))
 
 
 if __name__ == '__main__': main()

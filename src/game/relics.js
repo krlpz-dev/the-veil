@@ -26,7 +26,7 @@ export class Relics {
   apply() {
     const h = this.ctx.hero, g = this.ctx.growth, k = (path) => (g ? g.factor(path) : 1); let max = 1;
     for (const id of this.own) max += RELICS[id].light || 0;
-    this.maxLight = max;
+    this.maxLight = max = Math.max(0.2, max - (this.ctx.wounds?.less ?? 0));                                                                 // what is open on him (wounds.js)
     if (!h) return;
     h.lungs = (this.has('dent') ? 0.7 : 1) * k('breath'); h.force = (this.has('corde') ? 1.35 : 1) * k('strength'); h.dexterite = (this.has('aiguille') ? 1.35 : 1) * k('dexterity');
     h.mods.sight = (this.has('meche') ? 0.65 : 1) * (g?.seen ?? 1); h.mods.bite = this.helmet ? 0 : g?.bite ?? 1;   // the helmet takes the whole bite, once

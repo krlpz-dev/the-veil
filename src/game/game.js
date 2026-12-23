@@ -6,9 +6,11 @@ import { Relics } from './relics.js';
 import { Growth } from './growth.js';
 import { Things } from './things.js';
 import { Magic } from './magic.js';
+import { Wounds } from './wounds.js';
 import { Juice } from './juice.js';
 import { Trace } from '../ui/trace.js';
 import { Run } from './run.js';
+import { Doll } from '../gfx/doll.js';
 
 // Holds the pieces together and owns time.
 //   real   seconds of the clock, never more than 1/20 per picture
@@ -32,7 +34,7 @@ export class Game {
     this.time = 0; this.haste = 1; this.paused = 0; this.speed = 1; this.god = false; this.duel = 1; this.blow = null; this.idle = 0; this.owedSim = this.owedReal = 0;
     ctx.stage.hero = { x: 0, y: 0, z: 0 };
     ctx.hero = new Player(ctx);
-    ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.magic = new Magic(ctx);
+    ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.magic = new Magic(ctx); ctx.wounds = new Wounds(ctx);
     ctx.director = new kit.Director(ctx);
     this.juice = new Juice(this); this.trace = new Trace(ctx);
     this.run = ctx.run = new Run(this);
@@ -41,23 +43,22 @@ export class Game {
       bus.on('dodge', (e) => { if (e.perfect && e.hero === ctx.hero && ctx.hero.onPerfect(e.attacker)) { ctx.relics.onPerfect(); bus.emit('perfect', { hero: ctx.hero, attacker: e.attacker }); } }),
       bus.on('hurt', (e) => { if (e.hero === ctx.hero) this.wounded(e); }),
       bus.on('kill', (e) => { if (e.target.team !== 'hero') this.killed(e); }),
-      bus.on('given', (e) => { ctx.hero.light = Math.min(ctx.relics.maxLight, ctx.hero.light + e.light); }),
     ];
   }
 
-  // What the interface may know of him when he looks at himself: src/ui/tomb.js.
+  // What the interface may know of him when he looks at himself: src/ui/pack.js.
   who() {
     const { ctx } = this, g = this;
     return {
       things: ctx.things, growth: ctx.growth, magic: ctx.magic,
-      get light() { return clamp(ctx.hero.light); },
-      get dead() { return g.run.kills; },
+      get light() { return clamp(ctx.hero.light); }, get most() { return clamp(ctx.relics.maxLight); },
+      // What is open on him, and what takes care of it: wounds.js.
+      wounds: ctx.wounds.list, heals: (t) => ctx.wounds.heals(t), treat: (t, o) => ctx.wounds.treats(t, o),
       // The others do not stop while he looks at himself, or chooses.
       get together() { return !!ctx.net?.busy; },
-      memory: () => '',
       // Something he has not looked at yet.
       get waits() { return ctx.things.fresh.size > 0; },
-      // Only between two gestures of his: not while the stone shuts, not once he is dead.
+      // Only between two gestures of his, and not once he is dead.
       get here() { return g.run.state === 'place' && ctx.hero.alive && !g.run.leaving; },
       // With one of them that close he can look, and that is all.
       get sealed() { return ctx.director.engaged > 0 || !ctx.hero.alive || ctx.hero.phase !== 'free'; },
@@ -68,12 +69,13 @@ export class Game {
         h.command({ type, place }); return h.want === type && (type === 'use' || ctx.magic.ready(t));
       },
       at: () => ctx.stage.toScreen({ x: ctx.hero.x, y: 1.05, z: ctx.hero.z }),
-      offer: () => [],
       // A level is owed to him: the three cards, and the one he takes. power: one of those he uses with his thumb.
       draw: () => ctx.growth.offer(ctx.rng), take: (id) => ctx.growth.take(id),
       power: (id) => g.run.playing && !g.paused && ctx.growth.use(id),
-      done: () => g.run.marks.left(ctx.things.leave()),
-      sheds: () => { const t = ctx.things.sheds(); if (t) g.run.marks.left([t]); },
+      // Himself, for the page where he looks at what he carries.
+      figure: () => g.figure(),
+      // He lets go of something: it lies at his feet.
+      drop: (place) => { const t = ctx.things.drops(place); if (t) g.run.marks.left([t]); return !!t; },
     };
   }
 
@@ -87,6 +89,12 @@ export class Game {
     const last = [-9, -9], land = body.onStep;
     if (land) body.onStep = (side, speed) => { const t = this.ctx.time, was = last[side]; last[side] = t; if (t - was > QUIET || t < was) land(side, speed); };
     return body;
+  }
+
+  // Somebody who looks like him and stands apart: src/gfx/doll.js. see(): what he has on him has changed.
+  figure() {
+    const { ctx } = this, { hero, things, stage, assets } = ctx, d = new Doll(stage, this.makeBody('hero', null, { hero: true, look: hero.look }), assets.chars.hero); d.look = hero.look;
+    d.see = (now) => { d.dress(hero.look, assets.wardrobe); d.takes(things.get('held')?.id || null, things.get('rest')?.id || null, now); }; d.see(true); d.bleeds([], hero.body?.gore); return d;
   }
 
   spawnHero() {
@@ -131,7 +139,7 @@ export class Game {
     const { hero, relics, growth, magic, director, phys } = this.ctx;
     this.ctx.time += h;
     hero.step(h * this.haste);
-    relics.step(h); growth.step(h); magic.step(h);
+    relics.step(h); growth.step(h); magic.step(h); this.ctx.wounds.step();
     director.step(h);
     phys.step(h); this.ctx.net?.step(h);
     if (hero.alive && hero.light <= 0) this.dying();
@@ -237,6 +245,6 @@ export class Game {
   // The very first picture of a place is already where it should be.
   aim(x, z) { AT.x = x; AT.z = z; this.frameIn(AT); this.tx = AT.x; this.tz = AT.z; this.ctx.stage.cam.target.set(AT.x, 0, AT.z); this.cut = true; }
 
-  dispose() { for (const f of this.off) f(); this.ctx.growth.dispose(); this.juice.dispose(); this.trace.dispose(); this.run.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
+  dispose() { for (const f of this.off) f(); this.ctx.growth.dispose(); this.ctx.wounds.dispose(); this.juice.dispose(); this.trace.dispose(); this.run.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
 }
 const AT = { x: 0, z: 0 };

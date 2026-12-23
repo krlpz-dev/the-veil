@@ -64,7 +64,7 @@ export class Run {
     this.seed = seed; this.rng = makeRng(this.salt ? hash(seed, 77, this.salt) : hash(seed, 77)); ctx.rng = makeRng(this.salt ? hash(seed, 78, this.salt) : hash(seed, 78));
     this.offered.clear(); this.told = this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null; this.tally.reset();
     this.lines.since = 12; this.lines.busy = 0;
-    hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); hero.manner?.reset();
+    hero.weapon = from.weapon; g.spawnHero(); ctx.wounds.reset(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); hero.manner?.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.setLid(1); this.air(0);

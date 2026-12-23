@@ -159,7 +159,7 @@ export class Marks {
         items: some, from: () => stage.toScreen({ x: p.x, y, z: p.z }), to: () => stage.toScreen({ x: hero.x, y: 0.9, z: hero.z }), finds: (t) => things.finds(t),
         keep: (t) => { if (!things.finds(t)) return false; out(t); this.puts(t); kept?.(t); return true; }, leave: (t) => { out(t); left(t); },
       });
-      if (how === 'bag') yield ui.tomb(); else if (n - list.length < some.length) break;                                   // what is left there was his choice
+      if (how === 'bag') yield ui.pack(); else if (n - list.length < some.length) break;                                   // what is left there was his choice
     }
     if (waits) run.resume();
   }
@@ -232,7 +232,7 @@ export class Marks {
     yield 0.7;
     run.lines.fire();
     stage.fx.embers({ x: m.x, y: 0.5, z: m.z }, 14);
-    run.g.juice.souls({ x: m.x, z: m.z }, 0.4, 9);                    // the fire gives back what the night took
+    this.ctx.wounds.rest(); run.g.juice.souls({ x: m.x, z: m.z }, 1, 12);   // the fire gives back everything the night took
     yield 2.3;
     run.look(null); yield* this.offers(offer(run, 1, { weapon: 0.35 }), m);
     rises(hero); hero.gaze = null; run.look(null);

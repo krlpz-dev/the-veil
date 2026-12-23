@@ -95,7 +95,7 @@ const BESIDE = {
 export function beside(asset, used, id) {
   const own = stowOf(asset, id), his = stowOf(asset, used), like = BESIDE[likeOf(id)], w = like && { ...like, ...LIKE[id]?.[1] }; if (!asset.stow) return null; if (own && own.on !== his?.on) return own; if (!w) return null;
   const { bindPos: b, bindQuat: r, hipsY } = asset.skel, k = hipsY / 0.98, j = J[w.on], l = Math.hypot(...w.way), p = new Float32Array(3), q = new Float32Array(4);
-  qirot(p, 0, r, j * 4, w.at[0] * k - b[j * 3], w.at[1] * k - b[j * 3 + 1], w.at[2] * k - b[j * 3 + 2]); frame(Q, 0, w.way[0] / l, w.way[1] / l, w.way[2] / l, ...w.flat); qimul(q, 0, r, j * 4, Q, 0); qnorm(q, 0); return { ...w, p, q };
+  qirot(p, 0, r, j * 4, w.at[0] * k - b[j * 3], w.at[1] * k - b[j * 3 + 1], w.at[2] * k - b[j * 3 + 2]); frame(Q, 0, w.way[0] / l, w.way[1] / l, w.way[2] / l, ...w.flat); qimul(q, 0, r, j * 4, Q, 0); qnorm(q, 0); return { out: own?.out ?? 0.3, ...w, p, q };       // out: metres it slides before the hand has it
 }
 
 // ---------- leather, once per weapon

@@ -76,7 +76,7 @@ export class SilentUI {
   async cards() { const { who } = this, got = []; while (who.growth.owed) { const three = who.draw(); if (!three.length) break; const c = this.card ? this.card(three) : three[0]; if (!who.take(c.id)) throw new Error('not one of the three'); got.push(c.id); this.log.push(`card:${c.id}:${c.tier}`); } return got; }
   get powers() { return (this.thumb ||= { learn: (path, n = 0) => { if (!path) throw new Error('learnt nothing'); if (n) this.log.push(`rank:${path}:${n}`); }, touch: () => false }); }
   // Whoever looks at himself and leaves everything as it is.
-  async tomb() { this.log.push('tomb'); await this.sort?.(this.who); this.who.done(); }
+  async pack() { this.log.push('pack'); await this.sort?.(this.who); }
 }
 
 // The real gestures, without a screen: the simulated hand draws, with a clock that goes on by one picture each time somebody asks.

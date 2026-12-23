@@ -12,14 +12,12 @@ import { inherit } from './keep.js';
 //   spell0 .. spell2              what the black pages have left in him, with how many times it still answers (`uses`) and how long before it does (`wait`): magic.js. It cannot be put down
 //   quick0 .. quick2              what his fingers find without looking: bandages, herbs, a flask, a black bone
 //   bag0 .. bag5                  what is in the bag does nothing. It only weighs
-//   ground0, ground1              at his feet while he looks at himself. What is still there when he gets up is not his any more
 //   coins                         a number, not a thing
 // A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it. What does not last has `left`, the bodies it can still open; nothing there: it is whole (soundOf, src/data/weapons.js).
 const row = (name, n) => Array.from({ length: n }, (_, i) => name + i);
-export const ARMS = ['held', 'rest'], WORN = ['brow', 'throat', 'hand', 'belt'], SPELL = row('spell', 3), QUICK = row('quick', 3), BAG = row('bag', 6), GROUND = row('ground', 2);
-export const HIS = [...ARMS, ...ON, ...WORN, ...SPELL, ...QUICK, ...BAG], PLACES = [...HIS, ...GROUND];
+export const ARMS = ['held', 'rest'], WORN = ['brow', 'throat', 'hand', 'belt'], SPELL = row('spell', 3), QUICK = row('quick', 3), BAG = row('bag', 6);
+export const PLACES = [...ARMS, ...ON, ...WORN, ...SPELL, ...QUICK, ...BAG];
 export const ROOM = 9, SLOW = 0.2;                     // what he carries without feeling it; each weight above that and his breath comes back this much later
-const GIFT = 0.25, HEAVY = 0.08;                       // light the eye gives back for a thing, and for each of its weights
 
 // Where each kind goes, the place it is made for first, and what it weighs.
 export const KINDS = {
@@ -51,47 +49,42 @@ export class Things {
 
   get(p) { return this.at[p]; }
   where(t) { return PLACES.find((p) => this.at[p] === t) || null; }
-  of(id) { return HIS.map((p) => this.at[p]).find((t) => t?.id === id) || null; }
+  of(id) { return PLACES.map((p) => this.at[p]).find((t) => t?.id === id) || null; }
   has(id) { return !!this.of(id); }
   // Every relic he has, worn or not.
-  list() { return HIS.map((p) => this.at[p]).filter((t) => t?.kind === 'relic').map((t) => t.id); }
-  get ground() { return GROUND.map((p) => this.at[p]).filter(Boolean); }
+  list() { return PLACES.map((p) => this.at[p]).filter((t) => t?.kind === 'relic').map((t) => t.id); }
   // What is on him, and what is in his bag.
   get onHim() { return [...ARMS, ...ON, ...WORN].map((p) => this.at[p]).filter(Boolean); }
   get inBag() { return [...QUICK, ...BAG].map((p) => this.at[p]).filter(Boolean); }
 
-  get weight() { let n = 0; for (const p of HIS) if (this.at[p]) n += weightOf(this.at[p]); return n; }
+  get weight() { let n = 0; for (const p of PLACES) if (this.at[p]) n += weightOf(this.at[p]); return n; }
   get room() { return ROOM + (this.ctx.growth?.room || 0); }
   // How fast his breath comes back under all this. 1: he does not feel it.
   get ease() { return 1 / (1 + SLOW * Math.max(0, this.weight - this.room)); }
 
   weigh(t) { return weightOf(t); }
   fits(t) { return fits(t); }
-  // Whether a thing can lie there, whatever is there now. The eye takes everything, except the last weapon.
-  may(t, p) {
-    if (t.kind === 'spell') return SPELL.includes(p);
-    const last = t === this.at.held && !this.at.rest;
-    if (p === 'eye') return !last;
-    if (GROUND.includes(p)) return !last || this.at[p]?.kind === 'weapon';
-    return fits(t).includes(p);
-  }
+  // Whether a thing can lie there, whatever is there now.
+  may(t, p) { return fits(t).includes(p); }
 
-  // The three things he can do with something: have it on him or in his hands (equip), put it away (stow), let go of it (drop). Gives back the place it would go to.
+  // What he can do with something: have it on him or in his hands (equip), or put it away (stow). Gives back the place it would go to.
   // null: it is already so, or it is not made for that. '': it could, and there is no room. false: his hands would be empty.
   goes(t, how) {
     if (t.kind === 'spell') return null; if (t === this.at.held && !this.at.rest && how !== 'equip') return false; const at = this.where(t), arm = t.kind === 'weapon', all = fits(t), away = arm ? ['rest'] : all.filter((p) => BAG.includes(p)), on = all.filter((p) => !away.includes(p)), free = (list) => list.find((p) => !this.at[p]);
     if (how === 'equip') return on.includes(at) ? null : free(on) || on[0] || null;
-    if (how === 'stow') return away.includes(at) ? null : free(away) || (arm ? 'rest' : '');
-    return GROUND.includes(at) ? null : free(GROUND) || '';
+    return away.includes(at) ? null : free(away) || (arm ? 'rest' : '');
   }
 
-  // From one place to another. What was there takes its place if it can, else it goes where there is room for it, else to the ground. What he picks up from the ground
-  // pushes nothing down there as long as there is room for it on him. Once he has held a weapon his hands are never empty again: when he lets go of it, the other one is in them.
+  // He lets go of it. Gives it back, or null when his hands would be empty: once he has held a weapon they never are.
+  lets(t) { return t.kind !== 'spell' && !(t === this.at.held && !this.at.rest); }
+  drops(p) { const t = this.at[p]; if (!t || !this.lets(t)) return null; this.at[p] = null; if (p === 'held') { this.at.held = this.at.rest; this.at.rest = null; } this.act(); this.ctx.bus.emit('things', { thing: t, place: null }); return t; }
+
+  // From one place to another. What was there takes its place if it can, else it goes where there is room for it. Once he has held a weapon his hands are never empty again: when he puts it away, the other one is in them.
   // False: it cannot be, and nothing has moved.
   move(a, b) {
     const t = this.at[a], u = this.at[b]; if (!t || a === b || !this.may(t, b)) return false;
     const next = { ...this.at, [a]: null, [b]: t };
-    if (u) { const free = (list) => list.find((p) => p !== b && !next[p]), to = (GROUND.includes(a) && free(fits(u))) || (this.may(u, a) ? a : free([...fits(u), ...GROUND])); if (!to) return false; next[to] = u; }
+    if (u) { const to = this.may(u, a) ? a : fits(u).find((p) => p !== b && !next[p]); if (!to) return false; next[to] = u; }
     if (!next.held && this.at.held) { if (!next.rest || next.rest === t) return false; next.held = next.rest; next.rest = null; }
     this.at = next; this.act(); this.ctx.bus.emit('things', { thing: t, place: b }); return true;
   }
@@ -113,23 +106,12 @@ export class Things {
   pay(n) { if (this.coins < n) return false; this.coins -= n; this.ctx.bus.emit('coins', { n: -n, all: this.coins }); return true; }
   earn(n) { this.coins += n; this.ctx.bus.emit('coins', { n, all: this.coins }); }
 
-  // To the eye. It does not give things back. How much light it is worth; 0 when he cannot part with it.
-  worth(t) { return GIFT + HEAVY * weightOf(t); }
-  give(a) {
-    const t = this.at[a]; if (!t || !this.may(t, 'eye')) return 0;
-    this.at[a] = null; if (a === 'held') { this.at.held = this.at.rest; this.at.rest = null; }
-    this.act(); const light = this.worth(t); this.ctx.bus.emit('given', { thing: t, light }); return light;
-  }
   // It broke, on him, or it is used up.
   lose(what) { const t = typeof what === 'string' ? this.of(what) : what, p = t && this.where(t); if (!p) return false; this.at[p] = null; this.act(); return true; }
   // It broke in his hands. He has not let go of what is left of it yet: nobody acts on this before he does (hero.letGo).
   broke(t) { if (this.at.held !== t) return; t.left = 0; this.at.held = this.at.rest; this.at.rest = null; }
   // It broke, and what is left of it is another weapon. It is still the same thing.
   turns(t, id) { t.id = id; delete t.left; this.fresh.add(t); }
-  // There are two places at his feet. What was in the first one is behind him now.
-  sheds() { const t = this.at.ground0; this.at.ground0 = null; return t; }
-  // He gets up. What lies at his feet.
-  leave() { const o = this.ground; for (const p of GROUND) this.at[p] = null; return o; }
 
   // Only what is worn acts, only what is held strikes, and what covers him is seen.
   act() {

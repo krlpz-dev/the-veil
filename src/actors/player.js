@@ -11,7 +11,7 @@ import { SUBTREE } from '../anim/skeleton.js';
 // Everything he does costs breath. With none left, nothing leaves.
 // He walks, he never runs: whatever wants him is faster. Wounded, he drags himself.
 // Once somebody is close he does not turn his back again: he comes at them, goes round them or backs away with his eyes on them.
-export const PACE = { walk: 1.65, hurt: 1.0, low: 0.25, sound: 0.62, side: 0.86, back: 0.7 };   // m/s whole and nearly out of light, the light at which each begins, and what is left of it sideways and backwards
+export const PACE = { walk: 1.65, hurt: 1.0, least: 0.9, low: 0.25, sound: 0.62, side: 0.86, back: 0.7 };   // m/s whole, nearly out of light and at the very worst, the light at which the first two begin, and what is left of it sideways and backwards
 const TURN = 9, WATCH = 11, AIM = 17;
 const GUARD = { near: 4.6, far: 6, keep: 0.8 };                        // metres: his eyes go to somebody this close, leave them this far; another one must be closer by this much
 const REACH = { sword: 3.4, dagger: 3.2, spear: 4.4, axe: 3.4, hand: 3 };     // how far a blow looks for somebody to aim at
@@ -195,7 +195,7 @@ export class Player {
     if (this.gaspT > 0) this.gaspT -= dt;
     if (this.breath >= 1) return;
     if (this.breathT > 0) { if (this.phase !== 'hit' && !(this.phase === 'wind' && !this.loading)) this.breathT -= dt; return; }
-    this.breath = Math.min(1, this.breath + dt / BREATH.full * (this.loading ? 0.4 : 1) * (this.ctx.growth?.back ?? 1) * (this.ctx.things?.ease ?? 1));      // what he has learnt, under what he carries
+    this.breath = Math.min(1, this.breath + dt / BREATH.full * (this.loading ? 0.4 : 1) * (this.ctx.growth?.back ?? 1) * (this.ctx.things?.ease ?? 1) * this.cost('back'));      // what he has learnt, under what he carries, with what is open on him
     if (this.winded && this.breath > 0.12) this.winded = false;
   }
 
@@ -270,7 +270,7 @@ export class Player {
     a.t = a.pt = 0; a.advance = 0; a.hits = 0; a.swung = false; if (!loaded) a.charged = false;
     this.side = r.side; this.lx = q.x; this.ly = q.y;
     this.loading = false; this.auto = null; this.still = 0; this.open = 0;
-    if (!again) { a.paid = breathOf(w, loaded ? amp : 0, loaded, this.force); this.spend(a.paid); a.first = this.first; this.first = false; }
+    if (!again) { a.paid = breathOf(w, loaded ? amp : 0, loaded, this.force) * this.cost('blow'); this.spend(a.paid); a.first = this.first; this.first = false; }
     this.start(m, r.roll, amp, a.born ? 0.05 : loaded ? 0.09 : 0.06, false, amp < 0.55 ? blowOf(w, r.clip, 0.55, a).end : m.end);      // the finger has only begun: the arms expect a line of middle length
     if (!again) this.ctx.relics?.onStrike(a);
   }
@@ -305,7 +305,7 @@ export class Player {
     // The pose is the right one already: it leaves from there.
     const w = this.weaponDef, amp = Math.max(0.35, ampOf(e.len || 0, this.ctx.input?.unit)); a.born = a.same = false; a.loaded = true; a.force = this.force; a.dexterite = this.dexterite;
     const m = blowOf(w, clip, amp, a); a.id = clip; a.move = m; a.wind = m.wind; a.amp = amp; a.roll = a.sent = r.roll; a.line = e.id || 0; a.t = 0; a.def = MOVES[clip];
-    this.loading = false; this.side = 0; this.lx = e.x; this.ly = e.y; this.strike.move = m; a.paid = breathOf(w, amp, true, this.force); this.spend(a.paid); a.first = this.first; this.first = false;
+    this.loading = false; this.side = 0; this.lx = e.x; this.ly = e.y; this.strike.move = m; a.paid = breathOf(w, amp, true, this.force) * this.cost('blow'); this.spend(a.paid); a.first = this.first; this.first = false;
     const c = this.body.anim.act; if (c) { c.roll = r.roll; c.amp = amp; c.step = m.step; }
     this.body.anim.release?.(); this.ctx.relics?.onStrike(a);
   }
@@ -320,7 +320,7 @@ export class Player {
     const a = this.act; a.pt = 0;
     if (p === 'hit') {
       this.loading = false;
-      const v = breathOf(this.weaponDef, a.amp, a.heavy, this.force) - (a.paid || 0); if (v > 0) this.spend(v); a.paid = 0;       // the length of the line is known: it is paid for
+      const v = breathOf(this.weaponDef, a.amp, a.heavy, this.force) * this.cost('blow') - (a.paid || 0); if (v > 0) this.spend(v); a.paid = 0;       // the length of the line is known: it is paid for
       this.setPhase('hit'); this.manner.blow(a.id, a.heavy);
     } else if (p === 'recover') { if (this.phase === 'hit' && !a.hits) this.ctx.bus.emit('miss', { attacker: this }); this.setPhase('recover'); }
     else if (p === 'end' && (this.phase === 'recover' || this.phase === 'hit' || this.phase === 'wind')) this.setPhase('free');
@@ -491,15 +491,17 @@ export class Player {
   }
   // How he carries himself: a leg drags once he has lost enough of himself, and does not hesitate between the two gaits.
   bearing() {
-    const lame = this.hurt > (this.lame ? 0.4 : 0.6), a = this.body.anim, ready = this.armed && !!this.weapon; if (lame === this.lame && a.kit === this.kit && ready === this.ready) return;
+    const lame = this.hurt > (this.lame ? 0.4 : 0.6) || !!this.ctx.wounds?.has('leg'), a = this.body.anim, ready = this.armed && !!this.weapon; if (lame === this.lame && a.kit === this.kit && ready === this.ready) return;
     this.lame = lame; this.kit = a.kit; this.ready = ready; a.carry?.(ready, lame);
   }
   // Nothing stops the blow that has begun.
   get firm() { return !!this.ctx.growth?.firm && (this.phase === 'hit' || (this.phase === 'wind' && !this.loading)); }
+  // What the wounds that are still open cost him: src/game/wounds.js.
+  cost(what) { return this.ctx.wounds?.cost(what) ?? 1; }
   // How long his blade stays up when he parries.
-  get window() { return PARRY.window * (this.ctx.growth?.window ?? 1); }
+  get window() { return PARRY.window * (this.ctx.growth?.window ?? 1) * this.cost('window'); }
   // What his legs still give.
-  get pace() { return lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))); }
+  get pace() { return Math.max(PACE.least, lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))) * this.cost('pace')); }
   get hurt() { return 1 - smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low))); }
 
   face(dt) {

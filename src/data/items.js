@@ -3,11 +3,12 @@
 // What is used up. He needs both hands and some time for it: nothing protects him while he does.
 //   light   what it gives back, over `last` seconds once it is done       breath   what it gives back at once
 //   time    seconds before it does anything: a blow in between, and it is not used        how   the gesture
+//   closes  it closes one of his wounds as well (src/game/wounds.js)
 export const ITEMS = {
-  bandage: { weight: 0, light: 0.38, last: 2.4, breath: 0, time: 2.1, how: 'bind', worth: 1 },
-  herbs: { weight: 0, light: 0.2, last: 5, breath: 0.4, time: 1.1, how: 'eat', worth: 1 },
+  bandage: { weight: 0, light: 0.38, last: 2.4, breath: 0, time: 2.1, how: 'bind', worth: 1, closes: true },
+  herbs: { weight: 0, light: 0.2, last: 5, breath: 0.4, time: 1.1, how: 'eat', worth: 1, closes: true },
   flask: { weight: 1, light: 0.6, last: 1.2, breath: 1, time: 1.55, how: 'drink', worth: 2 },
-  salve: { weight: 0, light: 0.8, last: 14, breath: 0, time: 1.9, how: 'bind', worth: 2 },
+  salve: { weight: 0, light: 0.8, last: 14, breath: 0, time: 1.9, how: 'bind', worth: 2, closes: true },
 };
 
 // What serves no purpose, and was in somebody's pocket all the same.

@@ -1,4 +1,5 @@
 import { ear, hand } from './icons.js';
+import { dimmer } from './press.js';
 
 // Sound and vibration: an ear, a hand. Lit, or scratched out.
 export function switches(ui, el, top = false) {
@@ -14,20 +15,13 @@ export function switches(ui, el, top = false) {
   });
 }
 
-// The pause: the stone shuts on the picture, not quite to the end.
+// The pause: the picture goes dark, and a touch anywhere brings it back.
 export async function hold(ui) {
   if (ui.held) return; ui.held = true; ui.audio?.duck?.(0.85, 0.4);
-  const { clock, gate } = ui, el = ui.open('hold'), k0 = gate.k, free = () => { ui.held = false; if (gate.slit) { gate.slit = 0; gate.pose(k0); } }; el.onclose = free;
-  await Promise.all([gate.load().catch(() => el.classList.add('black')), ui.letters]); if (ui.screen !== el) return;
-  gate.gain = gate.force = 1; if (!k0) gate.place(); await gate.shut({ slit: 0.2, dur: 0.5 }); if (ui.screen !== el) return;
-  const go = ui.choice(ui.texts.UI.open, null, { size: 44, seed: 4 }); go.style.cssText += `;position:absolute;left:50%;transform:translateX(-50%);top:${Math.round(ui.vh * 0.765)}px`; el.append(go);
-  const sw = switches(ui, el); clock.run(0.35, (k) => { go.word.set(k); });
-  await new Promise((ok) => {
-    const hit = document.createElement('button'); hit.type = 'button'; hit.setAttribute('aria-label', ui.texts.UI.open); hit.style.cssText = 'position:absolute;inset:0'; hit.onlit = (on) => go.word.set(1, on ? 1.5 : 1); el.append(hit, ...sw);
-    ui.tap(hit, () => { ui.audio?.unlock?.(); hit.remove(); ok(); }, { sound: 'ui_confirm' }); el.keys = { ok, no: ok }; el.onclose = () => { free(); ok(); };
-  });
-  if (ui.screen !== el) return;
-  for (const b of sw) b.remove(); clock.run(0.12, (k) => go.word.set(1 - k));
-  await gate.part({ dur: 0.34, to: k0 });
-  ui.close(el);
+  const { clock } = ui, el = ui.open('hold'), dim = dimmer(ui, el, 0.3), T = ui.texts.UI; let ok; const done = new Promise((r) => { ok = r; }); el.onclose = () => { ui.held = false; ok(); }; el.keys = { ok, no: ok };
+  dim(0); clock.run(0.25, dim); await ui.letters; if (ui.screen !== el) return;
+  const go = ui.choice(T.resume, null, { size: 50, seed: 4 }), row = document.createElement('div'); row.className = 'mid'; row.style.cssText = 'inset:0;pointer-events:none'; row.append(go);
+  const hit = document.createElement('button'); hit.type = 'button'; hit.setAttribute('aria-label', T.resume); hit.style.cssText = 'position:absolute;inset:0'; hit.onlit = (on) => go.word.set(1, on ? 1.5 : 1); ui.tap(hit, () => { ui.audio?.unlock?.(); ok(); }, { sound: 'ui_confirm' });
+  el.append(row, hit); switches(ui, el); clock.run(0.35, (k) => { go.word.set(k); });
+  await done; if (ui.screen !== el) return; await clock.run(0.16, (k) => { el.style.opacity = 1 - k; }); ui.close(el);
 }

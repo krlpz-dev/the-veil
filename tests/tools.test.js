@@ -56,6 +56,13 @@ test('it can be heard giving way, then it breaks: the last blow is a true one, t
   }
 });
 
+test('when it breaks, the one that slept on him is in his hand, and never nowhere', () => {
+  for (const id of ['hachette', 'fourche']) for (const rest of ['lance', 'or', 'dague', 'faux']) {
+    const g = armed(id, 1, rest), h = g.ctx.hero, e = stands(g, 0, 1.5); let off = 0, seen = 0; const each = () => { const b = g.ctx.kit.blade(h.body); if (!h.body.weapon) return; seen++; if (!Number.isFinite(b.ax + b.ay + b.az + b.bx + b.by + b.bz)) off++; else assert.ok(Math.hypot(b.ax - h.x, b.az - h.z) < 2.4, `${rest}: ${Math.hypot(b.ax - h.x, b.az - h.z).toFixed(1)} m from him`); };
+    for (let i = 0; i < 6 && h.weapon === id; i++) { h.breath = 1; h.command({ type: 'line', x: i % 2 ? 1 : -1, y: 0, len: 150 }); run(g, 1.4, each); e.x = 0; e.z = h.z + 1.5; } run(g, 1, each); assert.equal(h.weapon, rest, `${id}, then ${rest}`); assert.equal(off, 0, `${id}, then ${rest}: it is nowhere in ${off} pictures of ${seen}`); g.dispose();
+  }
+});
+
 test('the rusted sword breaks into the broken one, which is still a sword', () => {
   const g = armed('epee_rouillee', 1), h = g.ctx.hero, l = hits(g); stands(g, 0, 1.7); line(g, 1, 0, 150, 1.4); assert.ok(l[0]?.result.crit); assert.equal(has(g).held, 'troncon'); assert.equal(h.weapon, 'troncon'); assert.equal(g.ctx.things.get('held').left, undefined, 'that one does not break again'); const n = l.length; g.ctx.enemies[0].z = h.z + 1.1; g.ctx.enemies[0].x = h.x; line(g, -1, 0, 130, 1); assert.ok(l.length > n, 'and it cuts'); l.off(); g.dispose();
 });
@@ -63,7 +70,7 @@ test('the rusted sword breaks into the broken one, which is still a sword', () =
 test('he picks up what a dead man was holding: the new one is in his hands, the other on his back', async () => {
   const g = armed('epee'), e = stands(g, 0.3, 2.2, { type: 'gueux', weapon: 'fourche' }); await kill(e, g); const [a] = iron(g, 'fourche'); assert.ok(a, 'it lies there'); let picked = 0; const off = bus.on('pick', () => picked++);
   touch(g, a); await wait(g, 5, () => has(g).held === 'fourche'); assert.deepEqual(has(g), { held: 'fourche', rest: 'epee' }); assert.equal(picked, 1); assert.equal(iron(g).length, 0, 'it is not on the ground any more'); const s = soundOf(g.ctx.things.get('held')); assert.ok(s >= 0.3 && s < 0.85, `it has served: ${s}`);
-  await wait(g, 1); const b = stands(g, 0.2, g.ctx.hero.z + 2, { type: 'gueux', weapon: 'beche' }); b.x = g.ctx.hero.x + 0.2; await kill(b, g); touch(g, iron(g, 'beche')[0]); await wait(g, 5, () => has(g).held === 'beche'); assert.deepEqual(has(g), { held: 'beche', rest: 'epee' }, 'of the two poor ones the new one stays, and the sword is not left behind'); assert.equal(iron(g, 'fourche').length, 1, 'the fork is at his feet'); assert.equal(g.ctx.things.ground.length, 0, 'nothing to choose');
+  await wait(g, 1); const b = stands(g, 0.2, g.ctx.hero.z + 2, { type: 'gueux', weapon: 'beche' }); b.x = g.ctx.hero.x + 0.2; await kill(b, g); touch(g, iron(g, 'beche')[0]); await wait(g, 5, () => has(g).held === 'beche'); assert.deepEqual(has(g), { held: 'beche', rest: 'epee' }, 'of the two poor ones the new one stays, and the sword is not left behind'); assert.equal(iron(g, 'fourche').length, 1, 'the fork is at his feet');
   for (let i = 0; i < 3 && has(g).held !== 'fourche'; i++) { touch(g, iron(g, 'fourche')[0]); await wait(g, 3, () => has(g).held === 'fourche'); }                      // the pockets may come first assert.equal(has(g).held, 'fourche', 'and he can change his mind'); off(); g.dispose();
 });
 

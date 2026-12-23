@@ -3,7 +3,7 @@
 
     python3 tools/ui_arms.py OUT.png [--fast]
 
-The sheet has the same layout as the painted one (tools/ui_tomb.py reads both): 975 high, every weapon point down, black round them,
+The sheet has the same layout as the painted one (tools/ui_things.py reads both): 975 high, every weapon point down, black round them,
 the light from the upper left. Needs Blender as a module (bpy). Nothing private goes in: only public/assets/weapons."""
 import math, os, sys
 import bpy, numpy as np

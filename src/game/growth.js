@@ -23,7 +23,7 @@ export class Growth {
 
   reset(from = inherit()) {
     const zero = () => Object.fromEntries(SKILLS.map((p) => [p, 0]));
-    this.n = { ...zero(), ...from.skills }; this.part = zero(); this.trend = zero(); this.cards = new Map(Object.entries(from.cards || {})); this.scars = new Set();
+    this.n = { ...zero(), ...from.skills }; this.part = zero(); this.trend = zero(); this.cards = new Map(Object.entries(from.cards || {}));
     this.level = from.level || 0; this.xp = 0; this.owed = 0; this.dry = 0; this.choices = null;
     this.free = 0; this.low = false; this.hard = 0; this.sure = 0; this.gone = 0; this.next = 0; this.dolls = 1; this.row = 0; this.rowT = 0; this.told = { how: '', t: 0 }; this.waits = {}; this.grudges = new WeakSet();
     this.count();

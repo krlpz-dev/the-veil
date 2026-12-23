@@ -31,7 +31,19 @@ const CSS = `
 .veil .choice .cur{position:absolute;right:100%;margin-right:-12px;top:0;bottom:0;display:flex;align-items:center}
 .veil .choice:focus-visible .word,.veil .icon:focus-visible .dots{outline:1px dotted #617c71;outline-offset:6px}
 .veil .icon{position:absolute;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
-.veil .tomb .icon{background:radial-gradient(closest-side,rgba(12,12,13,.94),rgba(12,12,13,.86) 52%,rgba(12,12,13,0))}
+.veil .tag{font-size:15px;line-height:1;color:#8c9c8f;white-space:nowrap;pointer-events:none}
+.veil .tab{display:flex;align-items:center;justify-content:center}
+.veil .pack .coins{pointer-events:none}
+.veil .told2{display:flex;flex-direction:column;pointer-events:none}
+.veil .words{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px;font-size:clamp(16px,4.2vw,19px);line-height:1.26;color:#a59f8a}
+.veil .words p{text-wrap:balance}
+.veil .words .effect{color:#e2d8bd;margin-top:3px}
+.veil .words .note{color:#b6b09a;margin-top:5px}
+.veil .words .note.red{color:#cf6f54}
+.veil .ways{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:auto;padding:6px 0 8px}
+.veil .way{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;flex:none}
+.veil .way.high{flex-direction:column;gap:3px}
+.veil .sore{left:0;right:0;top:calc(60px + var(--t));display:flex;flex-direction:column;align-items:center;pointer-events:none;text-align:center;font-size:18px;line-height:1.2;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c}
 .veil .sheet{position:absolute;left:0;top:0;transform-origin:50% 50%}
 .veil .plate{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .veil .plate button{position:absolute;inset:-6px}

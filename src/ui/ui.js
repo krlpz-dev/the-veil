@@ -10,11 +10,10 @@ import { death } from './death.js';
 import { ending } from './ending.js';
 import { hold } from './pause.js';
 import { Bag } from './bag.js';
-import { tomb } from './tomb.js';
-import { load } from './slab.js';
+import { pack } from './pack.js';
+import { load } from './prints.js';
 import { take } from './take.js';
 import { coins } from './purse.js';
-import { Gate } from './gate.js';
 import { Stone } from './stone.js';
 import { hint } from './hint.js';
 import { tale } from './tale.js';
@@ -39,10 +38,9 @@ import { POOR } from '../data/weapons.js';
 //   await ui.ending({depth}) -> 'look' | 'turn'
 //   await ui.cards()                                  a level is owed: three cards, he takes one: cards.js.  ui.character(host): what he has become, for the page that gives it room
 //   ui.powers     what he learns, the mark of a level, and the cards he uses with his thumb: powers.js
-//   ui.gate       the stone that shuts on the picture: gate.js
 //   ui.quick      what he can use at once, in the corner: quick.js
 //   ui.pause      true while the interface holds the game (pause, phone on its side)
-//   ui.hold()     opens the pause.  ui.busy: a screen is open.  ui.settings, ui.onSetting(key, value), ui.buzz(ms)
+//   ui.looks()    what he carries: pack.js.  ui.hold()  the pause.  ui.busy: a screen is open.  ui.settings, ui.onSetting(key, value), ui.buzz(ms)
 export class UI {
   constructor(root, { texts, audio = null, base = 'assets/', settings = null, onSetting = null } = {}) {
     this.texts = texts; this.audio = audio; this.base = base; this.onSetting = onSetting;
@@ -53,7 +51,7 @@ export class UI {
     const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
     this.fonts = this.loadFonts(); this.measure();
-    this.gate = new Gate(this); this.makeTurn(); this.makePeek(); this.quick = new Quick(this); this.powers = new Powers(this); this.listen();
+    this.makeTurn(); this.makePeek(); this.quick = new Quick(this); this.powers = new Powers(this); this.listen();
     if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound;
   }
 
@@ -80,9 +78,10 @@ export class UI {
   hint(key, at) { hint(this, key, at); }
   cards() { return this.guard(cards(this), []); }
   character(host) { return character(this, host); }
-  // Whoever holds the game looks at himself, if there is somebody to look at.
-  hold() { return this.held ? undefined : this.who?.here ? this.tomb() : hold(this); }
-  tomb(o) { return this.guard(tomb(this, o), null); }
+  // What he carries, if there is somebody to look at. The pause, when the phone is put away in the middle of something.
+  looks() { return this.held ? undefined : this.who?.here ? this.pack() : this.hold(); }
+  pack(o) { return this.guard(pack(this, o), null); }
+  hold() { return this.held ? undefined : hold(this); }
 
   // The night is there: what is left on the glass goes by itself.
   reveal(dur = 1.1) { const el = this.screen; if (el) this.clock.run(dur, (k) => { el.style.opacity = 1 - ease.smooth(k); }).then(() => { if (this.screen === el) this.close(el); }); }
@@ -160,6 +159,13 @@ export class UI {
     me.run.stop = me.run;
   }
 
+  // Something has been opened on him: what it is and what it costs him, there where his bag hangs, because that is where he will take care of it.
+  wounded(o) {
+    const w = this.texts.WOUNDS?.[o.part], T = 3.4; if (!w) return; this.sore?.remove(); const el = (this.sore = document.createElement('div')), name = new Word(w.name, { face: 'small', size: 31, seed: w.name.length, worn: 0.3, red: true }), say = new Say(w.effect);
+    el.className = 'at sore'; el.setAttribute('role', 'status'); el.append(name.el, say.el); this.root.insertBefore(el, this.turn);
+    this.clock.run(T, (k) => { const t = k * T; name.set(Math.min(1, t / 0.25), 1.3); say.set(Math.min(1, (t - 0.15) / 0.45)); el.style.opacity = this.screen ? 0 : Math.min(1, (T - t) / 0.7); }).then(() => { el.remove(); if (this.sore === el) this.sore = null; });
+  }
+
   // ---- plumbing
 
   // While one walks, the plates arrive one by one: no hand will open on an empty frame.
@@ -181,14 +187,14 @@ export class UI {
   }
   listen() {
     let id = 0;
-    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) { if (this.gate.ready) this.gate.load(); this.quick.refit(); this.powers.refit(); this.screen?.refit?.(); } }); };
+    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) { this.quick.refit(); this.powers.refit(); this.screen?.refit?.(); } }); };
     window.addEventListener('resize', this.onresize);
     this.sideways = matchMedia('(orientation:landscape) and (max-height:520px) and (pointer:coarse)'); this.sideways.addEventListener?.('change', () => this.lie()); this.lie();
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.started && !this.busy) this.hold(); });
     // A keyboard does what a thumb does: Enter or Space answers, arrows choose, Escape leaves.
     this.onkey = (e) => {
       if (e.repeat || e.ctrlKey || e.metaKey) return; const el = this.screen;
-      if (!el) { if (e.code === 'Escape' && this.started) this.hold(); return; }
+      if (!el) { if (e.code === 'Escape' && this.started) this.looks(); return; }
       const what = { Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', Escape: 'no', ArrowLeft: 'left', ArrowRight: 'right', KeyA: 'left', KeyQ: 'left', KeyD: 'right' }[e.code], act = what && el.keys?.[what]; if (!act) return;
       if (what === 'ok' && el.contains(document.activeElement) && document.activeElement.matches('button')) return; // the browser clicks it
       e.preventDefault(); act();
@@ -215,12 +221,12 @@ export class UI {
     this.hangs = (on) => { up = on; p.style.display = on || (!this.screen && this.started) ? '' : 'none'; }; this.bags = (k = 1) => bag.bump(k);
     p.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation(); const t = this.clock.t; if (up) { this.buzz(7); bag.bump(-0.5); this.screen?.onbag?.(); return; }
-      if (v > 0.2 && (calm > 0 || t - seen < 2.4)) { seen = -9; this.buzz(7); bag.bump(-0.5); this.hold(); } else seen = t;
+      if (v > 0.2 && (calm > 0 || t - seen < 2.4)) { seen = -9; this.buzz(7); bag.bump(-0.5); this.looks(); } else seen = t;
     });
     this.clock.add((dt) => {
       const { who } = this, t = this.clock.t; if (up) { v = Math.min(1, v + dt * 6); calm = 1; } else if (this.screen || !this.started) { v = calm = 0; return; }
       else { calm = who?.here && !who.sealed ? calm + dt : 0; const want = calm > 0.6 || t - seen < 2.4 ? 1 : 0; v += (want - v) * Math.min(1, dt * (want > v ? 7 : 5)); }
-      p.style.opacity = v.toFixed(2); p.style.visibility = v > 0.02 ? '' : 'hidden'; if (v > 0.02) bag.step(dt, { news: !up && !!who?.waits });
+      p.style.opacity = v.toFixed(2); p.style.visibility = v > 0.02 ? '' : 'hidden'; if (v > 0.02) bag.step(dt, { news: !up && !!who?.waits, hurt: !up && !!who?.wounds?.length });
     });
   }
 

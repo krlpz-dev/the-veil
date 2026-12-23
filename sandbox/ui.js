@@ -5,8 +5,10 @@ import * as texts from '../src/data/texts.en.js';
 import { UI } from '../src/ui/ui.js';
 import { Input } from '../src/core/input.js';
 import { AudioBox } from '../src/audio/audio.js';
-import { Things } from '../src/game/things.js';
+import { Things, thing } from '../src/game/things.js';
 import { Growth } from '../src/game/growth.js';
+import { Wounds } from '../src/game/wounds.js';
+import { SEG } from '../src/anim/skeleton.js';
 
 const q = new URLSearchParams(location.search), still = q.get('still') === '1', $ = (id) => document.getElementById(id), canvas = $('game'), log = $('log');
 document.body.classList.toggle('still', still);
@@ -30,12 +32,14 @@ if (q.has('safe')) { ui.root.style.setProperty('--t', '47px'); ui.root.style.set
 const input = new Input(canvas); input.enabled = true;
 const lines = []; function say(s) { lines.push(s); while (lines.length > 9) lines.shift(); log.textContent = lines.join('\n'); }
 
-// ---- somebody who carries things and has scars: the real rules, on a man of straw
-function somebody({ give = ['casque', 'dent', 'fiole', 'bague', 'cloche', 'corde', 'hache'], learn = { strength: 7, dexterity: 4, breath: 2 }, cards = { edge: 2, knees: 1, cry: 1, skin: 1 }, three = null, owed = 1, light = 0.7, dead = 23, sealed = false } = {}) {
-  const man = { weapon: 'epee', weaponDef: {}, alive: true, light, body: null, breath: 0.3, inhale() {}, bear() {}, act: {}, mods: {} }, bus = { on: () => () => {}, emit: (n, e) => { if (n === 'learn') ui.powers.learn(e.path); if (n === 'notch') ui.powers.learn(e.path, e.n); if (n === 'given') man.light = Math.min(1, man.light + e.light); say(`${n} ${e.thing?.id || e.id || e.path || ''} ${e.place || ''}`); } };
-  const ctx = { hero: man, bus, enemies: [], relics: { apply() {}, wear() {}, maxLight: 1, ignite() {}, burning: () => false } }, rng = { next: Math.random }; ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); const { growth, things } = ctx;
-  for (const id of give) things.accept({ kind: texts.WEAPONS[id] ? 'weapon' : 'relic', id }); things.fresh.clear(); Object.assign(growth.n, learn); for (const id in cards) growth.cards.set(id, cards[id]); growth.count(); growth.level = 3 + owed; growth.xp = 1.2; growth.owed = owed; if (three) growth.choices = three; growth.part.strength = 1.4;
-  return (ui.who = { things, growth, get light() { return man.light; }, dead, memory: () => '', known: new Set(['dent', 'epee', 'casque']), here: true, sealed, waits: false, offer: () => [], draw: () => growth.offer(rng), take: (id) => growth.take(id), power: (id) => growth.use(id), at: () => ({ x: innerWidth / 2, y: innerHeight * 0.52 }), done: () => { T.left = things.leave().map((t) => t.id); } });
+// ---- somebody who carries things and is hurt: the real rules, on a man of straw
+const SEGS = { head: SEG.head, chest: SEG.torso, arm: SEG.foreR, leg: SEG.thighL };
+function somebody({ give = ['casque', 'dent', 'fiole', 'bague', 'cloche', 'corde', 'hache', 'herbs', 'bandage'], learn = { strength: 7, dexterity: 4, breath: 2 }, cards = { edge: 2, knees: 1, cry: 1, skin: 1 }, three = null, owed = 1, light = 0.7, hurt = [], sealed = false } = {}) {
+  const man = { weapon: 'epee', weaponDef: {}, alive: true, light, body: null, breath: 0.3, x: 0, z: 0, yaw: 0, inhale() {}, bear() {}, act: {}, mods: {} }, bus = { on: () => () => {}, emit: (n, e) => { if (n === 'learn') ui.powers.learn(e.path); if (n === 'notch') ui.powers.learn(e.path, e.n); say(`${n} ${e.thing?.id || e.id || e.path || e.wound?.part || ''} ${e.place || ''}`); } };
+  const ctx = { hero: man, bus, enemies: [], relics: { apply() {}, wear() {}, maxLight: 1, ignite() {}, burning: () => false } }, rng = { next: Math.random }; ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.wounds = new Wounds(ctx); const { growth, things, wounds } = ctx;
+  growth.give = (v) => { man.light = Math.min(1, man.light + v); }; for (const part of hurt) wounds.opens({ hero: man, bite: 0.3, contact: { seg: SEGS[part] } });
+  for (const id of give) things.accept(thing(id)); things.fresh.clear(); Object.assign(growth.n, learn); for (const id in cards) growth.cards.set(id, cards[id]); growth.count(); growth.level = 3 + owed; growth.xp = 1.2; growth.owed = owed; if (three) growth.choices = three; growth.part.strength = 1.4;
+  return (ui.who = { things, growth, get light() { return man.light; }, wounds: wounds.list, heals: (t) => wounds.heals(t), treat: (t, o) => wounds.treats(t, o), drop: (p) => !!things.drops(p), here: true, sealed, waits: false, draw: () => growth.offer(rng), take: (id) => growth.take(id), power: (id) => growth.use(id), at: () => ({ x: innerWidth / 2, y: innerHeight * 0.52 }) });
 }
 
 const finds = [['relic:main'], ['weapon:epee', 'wear:coat', 'wear:boots', 'wear:hood', 'item:herbs'], ['weapon:fourche'], ['item:flask'], ['trinket:letter'], ['weapon:or', 'relic:page', 'item:salve']], items = (l) => l.map((s) => { const [kind, id] = s.split(':'); return { kind, id }; });
@@ -49,7 +53,7 @@ const SHOW = {
   death: (o = {}) => { const n = o.n ?? deaths++; return ui.death({ places: n % 8, kills: n * 2, ...o }); }, gone: () => ui.gone(),
   ending: (o) => ui.ending({ depth: 0, ...o }),
   hold: () => { ui.who = null; return ui.hold(); },
-  tomb: (o) => { somebody(o); return ui.hold(); },
+  pack: (o) => { somebody(o); return ui.pack(); }, 'pack, hurt': () => { somebody({ hurt: ['chest', 'leg'] }); return ui.pack(); },
   cards: (o) => { somebody(o); return ui.cards(); }, play: (o) => { somebody(o); }, learn: (o = {}) => { ui.who.growth.learn(o.path || 'strength', o.v ?? 0.4); },
   character: (o) => { somebody(o); const el = ui.open('test', 'black'); ui.page_ = ui.character(el); },
   move: () => ui.hint('move'), strike: () => ui.hint('strike'), dodge: () => ui.hint('dodge'), heavy: () => ui.hint('heavy'), 'no hint': () => ui.hint(null),

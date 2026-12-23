@@ -105,6 +105,6 @@ test('the other weapon is on him, and never where the first one sleeps', () => {
     if (a === b) continue; const g = alone(b), h = g.ctx.hero, T = g.ctx.things, o = () => h.body.other, name = `${a} in his hand, ${b} on him`; assert.equal(o().at, null); T.accept({ kind: 'weapon', id: a }); run(g, 0.5);
     assert.equal(h.body.weapon, a, name); assert.equal(h.body.second, b, name); assert.ok(o().at && o().away, name + ': it has a place'); const p = h.body.pos, chest = J.Spine * 3, d = Math.hypot(o().p[0] - p[chest], o().p[1] - p[chest + 1], o().p[2] - p[chest + 2]); assert.ok(d < 0.8, `${name}: ${d.toFixed(2)} m from his chest`);
     const s = h.body.sheath; if (s.at) assert.ok(apart(o().p, s.p) > 0.25, `${name}: ${apart(o().p, s.p).toFixed(2)} m between the two grips`);
-    assert.ok(T.move('rest', 'held')); run(g, 0.2); assert.equal(h.body.weapon, b); assert.equal(h.body.second, a, name + ', then the other way round'); T.move('rest', 'ground0'); run(g, 0.1); assert.equal(o().at, null, 'left on the ground, it is not on him any more'); g.dispose();
+    assert.ok(T.move('rest', 'held')); run(g, 0.2); assert.equal(h.body.weapon, b); assert.equal(h.body.second, a, name + ', then the other way round'); assert.equal(T.drops('rest').id, a); run(g, 0.1); assert.equal(o().at, null, 'left on the ground, it is not on him any more'); g.dispose();
   }
 });

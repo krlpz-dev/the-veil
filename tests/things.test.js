@@ -41,19 +41,18 @@ test('two weapons: the new one is in his hands, the other sleeps, and his hands 
   assert.equal(things.accept(arm('hache')), 'held'); assert.equal(hero.weapon, 'hache'); assert.equal(at(g, 'rest'), 'epee');
   assert.ok(things.move('rest', 'held')); assert.equal(hero.weapon, 'epee'); assert.equal(at(g, 'rest'), 'hache');
   assert.deepEqual(things.finds(arm('dague')), { place: 'held', out: things.get('rest') }, 'no room for three'); assert.equal(things.accept(arm('dague')), 'held'); assert.equal(at(g, 'rest'), 'epee'); assert.ok(!things.has('hache')); assert.ok(hero.body.loose.some((l) => l.weapon === 'hache'), 'it is on the ground'); assert.equal(hero.weapon, 'dague');
-  assert.ok(!things.move('held', 'bag0'), 'nor in the bag'); assert.ok(things.move('held', 'ground1')); assert.equal(hero.weapon, 'epee', 'the other one is in his hands at once'); assert.equal(at(g, 'rest'), null);
-  assert.ok(!things.move('held', 'rest'), 'the last one stays'); assert.ok(things.move('held', 'ground1'), 'or is exchanged'); assert.equal(hero.weapon, 'dague'); assert.equal(at(g, 'ground1'), 'epee');
-  assert.deepEqual(things.leave().map((t) => t.id), ['epee']); assert.ok(!things.move('held', 'ground0')); assert.equal(things.give('held'), 0); g.dispose();
+  assert.ok(!things.move('held', 'bag0'), 'nor in the bag'); assert.equal(things.drops('held').id, 'dague'); assert.equal(hero.weapon, 'epee', 'the other one is in his hands at once'); assert.equal(at(g, 'rest'), null);
+  assert.ok(!things.move('held', 'rest'), 'the last one stays'); assert.ok(!things.lets(things.get('held'))); assert.equal(things.drops('held'), null); assert.equal(things.drops('rest'), null, 'nothing there'); assert.equal(hero.weapon, 'epee'); g.dispose();
 });
 
 test('three words do what a finger does: have it on him, put it away, let go of it', () => {
-  const g = empty(), { things, hero } = g.ctx, HOWS = ['equip', 'stow', 'drop'], can = (p) => HOWS.map((h) => things.goes(things.get(p), h)), go = (p, how) => things.move(p, things.goes(things.get(p), how));
-  assert.deepEqual(can('held'), [null, false, false], 'his hands would be empty'); things.accept(arm('hache')); assert.deepEqual(can('held'), [null, 'rest', 'ground0']); assert.deepEqual(can('rest'), ['held', null, 'ground0']);
-  assert.ok(go('rest', 'equip')); assert.equal(hero.weapon, 'epee'); assert.ok(go('held', 'stow')); assert.equal(hero.weapon, 'hache'); assert.ok(go('rest', 'drop')); assert.deepEqual(can('ground0'), ['held', 'rest', null]); assert.ok(go('ground0', 'equip')); assert.equal(hero.weapon, 'epee'); assert.equal(at(g, 'rest'), 'hache', 'the other one is put away, not thrown down');
-  for (const id of ['dent', 'cloche', 'horse', 'bandage']) things.accept(thing(id)); assert.deepEqual([can('throat'), can('bag0'), can('bag1'), can('quick0')], [[null, 'bag2', 'ground0'], ['throat', null, 'ground0'], [null, null, 'ground0'], [null, 'bag2', 'ground0']]);
+  const g = empty(), { things, hero } = g.ctx, can = (p) => { const t = things.get(p); return [things.goes(t, 'equip'), things.goes(t, 'stow'), things.lets(t)]; }, go = (p, how) => things.move(p, things.goes(things.get(p), how));
+  assert.deepEqual(can('held'), [null, false, false], 'his hands would be empty'); things.accept(arm('hache')); assert.deepEqual(can('held'), [null, 'rest', true]); assert.deepEqual(can('rest'), ['held', null, true]);
+  assert.ok(go('rest', 'equip')); assert.equal(hero.weapon, 'epee'); assert.ok(go('held', 'stow')); assert.equal(hero.weapon, 'hache'); assert.equal(at(g, 'rest'), 'epee', 'the other one is put away, not thrown down');
+  for (const id of ['dent', 'cloche', 'horse', 'bandage']) things.accept(thing(id)); assert.deepEqual([can('throat'), can('bag0'), can('bag1'), can('quick0')], [[null, 'bag2', true], ['throat', null, true], [null, null, true], [null, 'bag2', true]]);
   assert.ok(go('bag0', 'equip')); assert.deepEqual([at(g, 'throat'), at(g, 'bag0')], ['cloche', 'dent']); assert.ok(go('quick0', 'stow')); assert.ok(go('bag2', 'equip')); assert.equal(at(g, 'quick0'), 'bandage');
   for (const id of ['letter', 'doll', 'cle', 'tally', 'glove']) if (BAG.some((p) => !things.get(p))) things.accept(thing(id)); assert.ok(BAG.every((p) => things.get(p))); assert.equal(things.goes(things.get('throat'), 'stow'), '', 'there is no room');
-  for (const p of ['ground0', 'ground1']) { if (!things.get(p)) assert.ok(things.move(BAG.find((q) => things.get(q)?.kind === 'trinket') || 'bag0', p)); } assert.equal(things.goes(things.get('throat'), 'drop'), ''); const first = things.get('ground0'); assert.equal(things.sheds(), first); assert.equal(things.goes(things.get('throat'), 'drop'), 'ground0'); g.dispose();
+  assert.equal(things.drops('throat').id, 'cloche'); assert.ok(!g.ctx.relics.has('cloche')); assert.equal(at(g, 'throat'), null); g.dispose();
 });
 
 test('of three weapons the one he lets go of is the tool nobody made for this, and a poor garment does not cover a good one', () => {
@@ -72,13 +71,8 @@ test('whatever is done to them, nothing appears, nothing disappears, and everyth
   assert.ok(moved > 150, moved + ' moves'); g.dispose();
 });
 
-test('what is given to the eye is gone, and comes back as light: the heavier, the more', () => {
-  const g = empty(), { things, hero } = g.ctx; things.accept(relic('casque')); things.accept(relic('page')); hero.light = 0.2; const v = things.give('brow'); assert.ok(v > 0.35 && v < 0.5); assert.ok(Math.abs(hero.light - 0.2 - v) < 1e-9); assert.ok(!things.has('casque'));
-  hero.light = 0.8; assert.ok(things.give('belt') > 0.2); assert.ok(hero.light <= g.ctx.relics.maxLight); assert.equal(things.give('belt'), 0); g.dispose();
-});
-
 test('the helmet is not mended by taking it off, and the bone breaks where it is worn', () => {
-  const g = empty(), { things, hero } = g.ctx; things.accept(relic('casque')); wound(g); assert.equal(hero.light, 1); things.move('brow', 'bag0'); things.move('bag0', 'brow'); run(g, 1); wound(g); assert.ok(hero.light < 1); g.ctx.relics.onZone(); hero.light = 1; run(g, 1); wound(g); assert.equal(hero.light, 1);
+  const g = empty(), { things, hero } = g.ctx; things.accept(relic('casque')); wound(g); assert.equal(hero.light, 1); things.move('brow', 'bag0'); things.move('bag0', 'brow'); run(g, 1); wound(g); assert.ok(hero.light < 1); g.ctx.relics.onZone(); const most = (hero.light = g.ctx.relics.maxLight); run(g, 1); wound(g); assert.equal(hero.light, most);
   things.accept(relic('os_noir')); hero.light = 0; run(g, 0.05); assert.ok(hero.alive && !things.has('os_noir')); assert.equal(at(g, 'throat'), null); g.dispose();
 });
 
@@ -86,11 +80,6 @@ test('above what he can carry, his breath comes back more slowly, and never fast
   const g = empty({ weapon: 'hache' }), { things, hero } = g.ctx, back = () => { hero.breath = 0.2; hero.breathT = 0; const b = hero.breath; run(g, 0.3); return (hero.breath - b) / 0.3; }; assert.equal(things.weight, weightOf(arm('hache'))); const free = back(); assert.ok(Math.abs(free - 1 / BREATH.full) < 0.05);
   for (const id of ['casque', 'os_noir', 'fiole', 'hood', 'boots']) things.accept(thing(id)); assert.equal(things.weight, ROOM); assert.ok(Math.abs(back() - free) < 0.01); for (const id of ['main', 'clou', 'cendre']) things.accept(relic(id)); assert.equal(things.weight, ROOM + 3); assert.ok(Math.abs(back() / free - 1 / (1 + 3 * SLOW)) < 0.02);
   notch(g, 'strength', 6); assert.ok(Math.abs(back() - free) < 0.02, 'a stronger man carries more'); g.dispose();
-});
-
-test('what he puts down waits where he stood, and is his again if he comes back', () => {
-  const g = empty(), { things, hero, ui } = g.ctx; things.accept(relic('dent')); things.accept(arm('hache')); things.move('throat', 'ground0'); ui.who.done(); const m = g.run.marks.list.at(-1); assert.equal(m.kind, 'rest'); assert.ok(Math.hypot(m.x - hero.x, m.z - hero.z) < 0.01);
-  run(g, 1); assert.ok(!ui.log.includes('tomb'), 'not while he is still there'); hero.place(0, 4, 0); run(g, 0.2); hero.place(m.x, m.z, 0); ui.sort = async (who) => { assert.equal(who.things.get('ground0').id, 'dent'); who.things.move('ground0', 'throat'); };
 });
 
 // What he does with what the dead have left him.
@@ -102,20 +91,25 @@ test('a touch and it is his; thrown away, it lies at his feet, and only a finger
   ui.choose = null; hero.place(0, 6, 0); await goes(g, 0.5); hero.place(m.x, m.z, 0); await goes(g, 1); assert.equal(says('casque'), 1, 'not by itself'); const q = stage.toScreen({ x: m.x, y: 0.4, z: m.z }); input.sim.tap(q.x, q.y); await goes(g, 2);
   assert.equal(says('casque'), 2); assert.equal(at(g, 'brow'), 'casque'); assert.ok(m.done && still()); g.dispose();
 });
+test('what he lets go of while he looks at himself waits where he stood, and is his again at a touch', async () => {
+  const g = empty(), { things, hero, ui, stage, input } = g.ctx; things.accept(relic('dent')); things.accept(arm('hache')); assert.ok(ui.who.drop('throat')); assert.ok(!things.has('dent') && !ui.who.drop('throat')); const m = g.run.marks.list.at(-1); assert.equal(m.kind, 'rest'); assert.ok(Math.hypot(m.x - hero.x, m.z - hero.z) < 0.01);
+  await goes(g, 1); assert.ok(!ui.log.includes('take:dent'), 'not by itself'); hero.place(0, 4, 0); await goes(g, 0.4); hero.place(m.x, m.z, 0); await goes(g, 0.4); const q = stage.toScreen({ x: m.x, y: 0.4, z: m.z }); input.sim.tap(q.x, q.y); await goes(g, 2); assert.equal(at(g, 'throat'), 'dent'); assert.ok(m.done);
+  assert.ok(ui.who.drop('held')); assert.equal(hero.weapon, 'epee'); assert.ok(!ui.who.drop('held'), 'his hands are never empty'); assert.equal(hero.weapon, 'epee'); g.dispose();
+});
 test('what he does not want of a dead man stays on him', async () => {
   const g = empty(), { things, ui } = g.ctx; ui.choose = (t) => t.id === 'dent'; await finds(g, ['casque', 'dent']); const m = g.run.marks.list.at(-1); assert.ok(things.has('dent') && !things.has('casque')); assert.deepEqual([m.kind, m.done, m.items.map((t) => t.id)], ['body', false, ['casque']]); g.dispose();
 });
 test('when there is no room left he stays with nothing, or looks into his bag first', async () => {
   const g = empty(), { things, ui } = g.ctx, { take } = ui; for (const id of ['casque', 'dent', 'bague', 'fiole', 'cendre', 'cloche', 'corde', 'clou', 'horse', 'letter']) things.accept(thing(id)); assert.equal(things.finds(thing('main')), null); assert.equal(things.accept(thing('main')), null); assert.ok(!things.has('main'));
-  let n = 0; ui.take = async (o) => (++n === 1 ? 'bag' : take.call(ui, o)); ui.sort = async (who) => { assert.ok(who.things.lose('cendre')); }; await finds(g, ['main']); assert.equal(n, 2); assert.ok(ui.log.includes('tomb')); assert.ok(things.has('main')); assert.ok(g.run.playing); assert.equal(g.paused, 0); g.dispose();
+  let n = 0; ui.take = async (o) => (++n === 1 ? 'bag' : take.call(ui, o)); ui.sort = async (who) => { assert.ok(who.things.lose('cendre')); }; await finds(g, ['main']); assert.equal(n, 2); assert.ok(ui.log.includes('pack')); assert.ok(things.has('main')); assert.ok(g.run.playing); assert.equal(g.paused, 0); g.dispose();
 });
 
 test('what covers him: one garment on each place, his shirt and his rags under it, and nothing in the bag protects', () => {
   const g = empty(), { things, hero } = g.ctx; assert.deepEqual([hero.look.top, hero.look.legs, hero.look.cape], ['shirt', 'rags', null]); const bare = [...hero.keeps];
   assert.equal(things.accept(thing('jerkin')), 'top'); assert.equal(hero.look.top, 'jerkin'); assert.ok(hero.keeps[0] !== bare[0]); assert.equal(things.accept(thing('coat')), 'top', 'it is better'); assert.equal(hero.look.top, 'coat'); assert.equal(at(g, 'bag0'), 'jerkin');
   assert.ok(things.move('bag0', 'top')); assert.equal(hero.look.top, 'jerkin'); assert.equal(at(g, 'bag0'), 'coat', 'they change places'); assert.ok(!things.move('top', 'legs')); assert.ok(!things.move('top', 'quick0'));
-  assert.ok(things.move('top', 'bag3')); assert.equal(hero.look.top, 'shirt', 'never naked'); assert.deepEqual([...hero.keeps], bare); assert.ok(things.move('bag3', 'ground0')); assert.equal(hero.look.top, 'shirt');
-  things.accept(thing('boots')); things.accept(thing('hood')); assert.deepEqual([hero.look.legs, hero.look.cape], ['boots', 'hood']); assert.ok(things.give('cape') > 0); assert.equal(hero.look.cape, null); for (const id of Object.values(BARE)) assert.ok(!id || !things.has(id), 'his own shirt is not a thing'); g.dispose();
+  assert.ok(things.move('top', 'bag3')); assert.equal(hero.look.top, 'shirt', 'never naked'); assert.deepEqual([...hero.keeps], bare); assert.equal(things.drops('bag3').id, 'jerkin'); assert.equal(hero.look.top, 'shirt');
+  things.accept(thing('boots')); things.accept(thing('hood')); assert.deepEqual([hero.look.legs, hero.look.cape], ['boots', 'hood']); assert.equal(things.drops('cape').id, 'hood'); assert.equal(hero.look.cape, null); for (const id of Object.values(BARE)) assert.ok(!id || !things.has(id), 'his own shirt is not a thing'); g.dispose();
 });
 
 test('what heals goes where his fingers find it, then in the bag, and coins are only a number', () => {
@@ -127,7 +121,7 @@ test('what heals goes where his fingers find it, then in the bag, and coins are 
 
 test('his hands are empty until the first weapon, and never again after it', () => {
   const g = empty({ weapon: null }), { things, hero } = g.ctx; assert.equal(hero.weapon, null); assert.equal(hero.weaponDef.class, 'hand'); const e = dummy(g, 1.1); hero.command({ type: 'strike' }); run(g, 0.9); assert.ok(e.hp < e.maxHp, 'fists hurt a little'); assert.ok(e.hp > e.maxHp - 1);
-  assert.equal(things.accept(arm('dague')), 'held'); assert.equal(hero.weapon, 'dague'); assert.equal(at(g, 'rest'), null); assert.ok(!things.move('held', 'ground0')); assert.equal(things.give('held'), 0); assert.equal(hero.weapon, 'dague'); g.dispose();
+  assert.equal(things.accept(arm('dague')), 'held'); assert.equal(hero.weapon, 'dague'); assert.equal(at(g, 'rest'), null); assert.equal(things.drops('held'), null); assert.equal(hero.weapon, 'dague'); g.dispose();
 });
 
 // ------------------------------------------------------------------------------------------------------------- what his body learns
@@ -144,7 +138,7 @@ test('each weapon teaches what it asks for', () => {
 test('every thing and every skill has its words, and a place to be', () => {
   for (const id of Object.keys(RELICS)) { assert.ok(texts.RELICS[id].name && texts.RELICS[id].effect, id); assert.ok(WORN.includes(RELICS[id].on)); assert.ok(RELICS[id].weight >= 0); }
   for (const id of Object.keys(WEAPONS)) assert.ok(weightOf(arm(id)) >= 1 && texts.WEAPONS[id].line, id);
-  for (const p of SKILLS) assert.ok(texts.PATHS[p].name && texts.PATHS[p].line && texts.PATHS[p].effect); for (const p of [...WORN, ...ON, 'held', 'rest', 'bag', 'quick', 'ground']) assert.ok(texts.BODY[p].goes, p); assert.equal(BAG.length, 6);
+  for (const p of SKILLS) assert.ok(texts.PATHS[p].name && texts.PATHS[p].line && texts.PATHS[p].effect); for (const p of [...WORN, ...ON, 'held', 'rest', 'bag', 'quick']) assert.ok(texts.BODY[p].name, p); assert.equal(BAG.length, 6);
   for (const [all, words] of [[GEAR, texts.GEAR], [ITEMS, texts.ITEMS], [TRINKETS, texts.TRINKETS]]) for (const id of Object.keys(all)) assert.ok(words[id]?.name && words[id]?.line, id);
-  const all = JSON.stringify([texts.CARDS, texts.SETS, texts.LEVEL, texts.PATHS, texts.BODY]); assert.ok(!/[—!]/.test(all), 'no dash, nobody shouts');
+  const all = JSON.stringify([texts.CARDS, texts.SETS, texts.LEVEL, texts.PATHS, texts.BODY, texts.PACK, texts.WOUNDS]); assert.ok(!/[—!]/.test(all), 'no dash, nobody shouts');
 });

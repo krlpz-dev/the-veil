@@ -22,7 +22,7 @@ export class Juice {
     this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
-      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
+      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
       on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
     ];
   }
@@ -203,8 +203,8 @@ export class Juice {
   gasp({ hero: h }) { this.play('hurt', { gain: 0.4, rate: 0.64 }); this.ctx.stage.fx.dust(V.set(h.x + Math.sin(h.yaw) * 0.3, 1.5, h.z + Math.cos(h.yaw) * 0.3), 0.12, 3); this.buzz(10); }
 
   // He drinks, he chews, he ties a knot. rate: how fast his hands go; the sounds follow them.
-  use({ hero: h, item, what, rate }) {
-    const { audio, stage } = this.ctx, how = item.how, s = 1 / rate; if (h !== this.ctx.hero) return;
+  use({ hero: h, item, what, rate, chosen }) {
+    const { audio, stage } = this.ctx, how = item.how, s = 1 / rate; if (h !== this.ctx.hero || chosen) return;                 // chosen: he is looking at himself, and that page has sounds of its own
     if (what === 'begin') { audio.stuff?.('cloth', { dur: 0.34, gain: 0.3 }); if (how === 'bind') audio.stuff?.('tear', { dur: 0.34 * s, gain: 0.34, delay: 0.5 * s }); }
     else if (what === 'take') { if (how === 'drink') audio.stuff?.('gulp', { dur: 0.72 * s, gain: 0.55, delay: 0.52 * s }); else if (how === 'eat') audio.stuff?.('chew', { dur: 0.62 * s, gain: 0.5, delay: 0.24 * s }); else for (let i = 0; i < 3; i++) audio.stuff?.('cloth', { dur: 0.3 * s, gain: 0.32, rate: 1.1 + 0.08 * i, delay: (0.4 + 0.38 * i) * s }); }
     else if (what === 'done') { this.play('light_in', { gain: 0.4, rate: 0.7 }); stage.gaze.feed?.(0.12); this.buzz([8, 40, 14]); this.play('hurt', { gain: 0.2, rate: 0.6, delay: 0.12 }); }
@@ -234,6 +234,9 @@ export class Juice {
     this.play('hit_bone', { ...o, gain: 0.55, rate: 0.55 }); this.play('sever', { ...o, gain: 0.5, rate: 0.6 }); if (r.corpse) return; if (this.mine(by)) { feel.stop(0.05); this.buzz(18); }
     stage.fx.blood(p, v, r.kill ? 0.55 : 0.75, 'void'); if (r.kill) this.swallow(target);
   }
+
+  // It has gone deep: what it has opened is said at the top of the picture, where his bag hangs, because that is where it can be taken care of.
+  wound({ hero, wound }) { if (hero === this.ctx.hero) this.ctx.ui.wounded?.(wound); }
 
   // ---- the hero's body ----------------------------------------------------------------------------------------------
   hurt({ hero, bite, attacker, contact }) {
