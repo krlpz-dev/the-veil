@@ -399,6 +399,64 @@ LINEN = dict(L=.80, hue=(.001, .009), mottle=.045, grain=9, thread=.016, form=1.
 ROPE = dict(L=.44, hue=(.012, .046), mottle=.06, grain=60, thread=.03, form=.8, crease=.6, edge=(.10, .012, .05), rough=.9)
 
 
+# ---- the dress of the women one meets ----
+
+def pattern_gown(b, log, hem=.085, frames=58):
+    """Gathered under the chest by a cord, wide enough to walk in. The sleeves stop under the elbow."""
+    ys, top = np.arange(.02, 1.52, .02), np.arange(.88, 1.52, .02)
+    T = trunk_sections(b, top)
+    S = np.stack([np.interp(ys, top, T[:, i]) for i in range(3)], 1)
+    S[:, 0] += np.interp(ys, [.05, .5, .92, 1.10, 1.25, 1.45], [.150, .115, .062, .032, .044, 0])
+    S[:, 1] += np.interp(ys, [.05, .5, .92, 1.10, 1.25, 1.45], [.175, .135, .070, .036, .040, 0])
+    up = own(b['W'], 'Spine', 'Spine01', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'neck') > .5
+    far, arms = skin_far(b, up), arm_lines(b, .20)
+    folds = lambda p: np.interp(p[:, 1], [.05, .7, 1.06], [.020, .013, 0]) * np.sin(13 * np.arctan2(p[:, 0], p[:, 2]) + 5 * p[:, 1])
+
+    def field(p):
+        d = sew.stack(p, ys, S, 2.15) + folds(p)
+        d = np.where(p[:, 1] > 1.46, np.maximum(d, p[:, 1] - 1.46), d)
+        d = sew.smin(d, far(p) - .013, .02)
+        for a in arms:
+            d = sew.smin(d, sew.tube(p, a, (.080, .086, .084, .074)), .03)
+        return d
+
+    def neck(v):
+        x = np.abs(v[:, 0])
+        return np.where(x > .115, 1, 1.432 - (v[:, 1] + .50 * v[:, 2]) - .20 * np.maximum(0, .082 - x) * step(-.02, .05, v[:, 2]))
+    low = lambda v: v[:, 1] - (hem + .010 * np.sin(v[:, 0] * 31 + 1) + .008 * np.sin(v[:, 2] * 37 + v[:, 0] * 11))
+
+    def ends(v):
+        o = np.ones(len(v))
+        for a in arms:
+            s, d = sew.along(v, a)
+            o = np.where(d < .15, np.minimum(o, np.linalg.norm(np.diff(a, axis=0), axis=1).sum() - .004 - s), o)
+        return o
+    P, F = sew.mesh(field, ((-.62, hem - .04, -.44), (.62, 1.50, .46)), .0125, (neck, low, ends))
+    P, F = biggest(P, F)
+    P, F = sew.even(P, F, .0135)
+    log('pattern', len(P), 'points')
+    cord = bump(P[:, 1], 1.125, .014) * (np.abs(P[:, 0]) < .24)
+    cuff = np.max([bump(sew.along(P, a)[0], np.linalg.norm(np.diff(a, axis=0), axis=1).sum() - .035, .010) * (sew.along(P, a)[1] < .13) for a in arms], 0)
+    D = sew.drape(P, F, (b['V'], b['F']), frames=frames, shrink=np.maximum(cord, cuff * .8), tight=.30, mass=.24, stiff=9, bend=.16)
+    return P, F, D, {'y': P[:, 1], 'x': P[:, 0], 'cord': cord, 'cuff': cuff}
+
+
+def paint_gown(q, c):
+    P, y = q.P, q.A['y']
+    mud = np.clip(fbm(P, 11, 71) * 1.5 + .5, 0, 1)
+    c = stains(q, c, step(.52, .10, y + .10 * (mud - .5)) * (.45 + .75 * mud), .30, .010, .028)              # she has walked through all of it
+    c = stains(q, c, step(.62, .90, mud) * .45, .55, .004, .018)
+    c = stains(q, c, step(.62, .82, np.clip(noise(P * [1, .8, 1] + [.2, 0, 0], 8, 77) * .5 + .5 - 1.4 * np.abs(q.x - .05) - .7 * np.abs(y - .84), 0, 1)) * .6, .34, .020, .020)
+    c[..., 0] -= .10 * q.A['cord'] + .06 * q.A['cuff']
+    q.lift -= .002 * q.A['cord']
+    c = patch(q, c, (-.12, .50, .27), (.036, .042), .1, (-.07, .002, .008))
+    c[..., 0] *= 1 - .45 * step(.5, .6, q.A['in']) * (1 - q.wide)
+    return c
+
+
+FLAX = dict(L=.70, hue=(.002, .014), mottle=.05, grain=9, thread=.018, form=1.2, crease=.55, edge=(.05, .003, .012), rough=.93)
+
+
 # ---- what is left of his trousers ----
 
 def pattern_rags(b, log, hem=(.235, .285), wide=(.028, .034, .040), top=.985, tear=1.0, frames=46):
@@ -454,6 +512,7 @@ PIECES = {
     'hair_short': hair_piece('short', 900), 'hair_mane': hair_piece('mane', 1100), 'hair_tied': hair_piece('tied', 900), 'hair_ring': hair_piece('ring', 800),
     'beard': hair_piece('beard', 420), 'beard_long': hair_piece('long_beard', 520),
     'shirt': dict(make=sewn('shirt', pattern_shirt), tris=2300, page=512, what=lambda q: {'linen': 1, 'rope': step(.4, .6, q.A['rope'])}, look={'linen': LINEN, 'rope': ROPE}, extra=paint_shirt, around=lambda b, w: [b], skin=.016, off=.003),
+    'gown': dict(make=sewn('gown', pattern_gown), tris=2300, page=512, what=lambda q: {'flax': 1}, look={'flax': FLAX}, extra=paint_gown, around=lambda b, w: [b], skin=.016, off=.003),
     'rags': dict(make=sewn('rags', pattern_rags), tris=1500, page=512, what=lambda q: {'wool': 1}, look={'wool': WOOL}, extra=paint_rags, around=lambda b, w: [b], skin=.016, off=.003),
 }
 

@@ -1,4 +1,8 @@
+import { Mesh } from 'three';
 import { poses } from '../anim/beside.js';
+import { qmuli, qrot } from '../anim/flat.js';
+import { J } from '../anim/skeleton.js';
+import { villager } from '../data/wear.js';
 import { nearestOnPath } from '../world/geom.js';
 import { thing } from './things.js';
 
@@ -8,6 +12,7 @@ import { thing } from './things.js';
 //   here              he is still there, and can be spoken to           gone       there is nothing left of him: his place is free
 //   update(dt)        every picture                                     struck(c)  steel has found him. c: { x, y, z, dir }
 //   turns(how)        he has been answered. The page still hides him    *ends(how) the page has gone out: what one gets
+//   hears(id)         he says this now, to him or to one of the others (VOICES). True when something about him is not as it was afterwards
 //   not(ctx)          (static) he is not there at all for somebody who has this already
 const none = { remove() {}, visible: true, alpha: 1, y: 0 };
 const PALE = 0.53, RING = 0.47, FROM = 12, GLINTS = [1.5, 2.3], SINKS = 1.7, DEEP = 0.68;     // the scale of the hand (its picture is twice too large); metres: how high the ring is, from where one sees it shine, or a blade; seconds between two glints; how long it takes to go down, and how far
@@ -37,12 +42,14 @@ export class Hand {
 class Someone {
   constructor(me, look, weapon, first) {
     this.me = me; this.here = true; this.gone = false; this.first = first; this.body = null; const { ctx, at } = me, make = () => {
-      if (this.over) return; const b = (this.body = ctx.makeBody('hero', weapon, { hero: true, look })); b.x = at.x; b.y = 0; b.z = at.z; b.yaw = at.yaw; if (b.asset?.clips?.skel) poses(b.asset, this.makes); this.stands(b); b.update(1 / 60);
+      if (this.over) return; const b = (this.body = ctx.makeBody('hero', weapon, { hero: true, look })); b.x = at.x; b.y = 0; b.z = at.z; b.yaw = at.yaw; if (b.asset?.clips?.skel) poses(b.asset, this.makes); this.stands(b); this.has?.(b); b.update(1 / 60); this.after?.(0);
     }, wait = ctx.kit.clothes?.(look); if (wait) wait.then(make, make); else make();
   }
   stands(b) { b.anim.pose(this.first, { loop: true, blend: 0 }); }
+  // Another posture. Behind a page nothing moves: he is found in it when it goes out.
+  holds(name, slow = 0.9) { this.first = name; this.body?.anim.pose(name, { loop: true, blend: this.me.run.g.paused ? 0 : slow }); }
   watches() {
-    const { body: b, me: { at, ctx: { hero } } } = this, dx = hero.x - b.x, dz = hero.z - b.z, off = Math.atan2(dx, dz) - b.yaw, turn = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))); if (at && hero.alive && Math.hypot(dx, dz) < SEES && turn < TURNS) b.look(hero.x, hero.body?.anim?.still ? 1.0 : 1.55, hero.z); else b.look(null);
+    const { body: b, me: { at, ctx: { hero } } } = this, dx = hero.x - b.x, dz = hero.z - b.z, off = Math.atan2(dx, dz) - b.yaw, turn = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))); if (at && hero.alive && Math.hypot(dx, dz) < SEES && turn < TURNS) b.look(hero.x, hero.body?.anim?.still ? 1.0 : this.lifts || 1.55, hero.z); else b.look(null);
   }
   // Along the way, in the direction one goes, until nobody sees him any more.
   goes(dt) {
@@ -52,13 +59,13 @@ class Someone {
     const eyes = [hero, ...(net?.there || [])], away = Math.min(...eyes.map((h) => Math.hypot(h.x - b.x, h.z - b.z))); if (away > FAR || (this.i >= l.length - 1 && d < 0.8)) this.dim = 1e-3;
   }
   fades(dt) { this.dim = Math.min(1, this.dim + dt / FADES); this.body.fade(this.dim); if (this.dim >= 1) { this.gone = true; this.body.group.visible = false; } }
-  // He falls where he is.
+  // He falls where he is, and nothing of him is in the way any more.
   dies({ x, y, z, dir }) {
-    const { ctx, run } = this.me, { stage, feel, audio } = ctx, b = this.body; this.here = false; this.dead = true; b.look(null); if (this.lets) b.equip(null);
+    const { ctx, run } = this.me, { stage, feel, audio } = ctx, b = this.body; this.me.frees(); this.here = false; this.dead = true; b.look(null); if (this.lets) b.equip(null);
     feel.stop(0.07); stage.cam.kick?.(dir.x, dir.z, 0.12); stage.fx.blood({ x, y, z }, { x: dir.x * 4, y: 0.8, z: dir.z * 4 }, 0.7, 'red'); stage.decals.splat?.(b.x, b.z, 0.5); audio.play('hit_flesh', { gain: 0.95, rate: 0.9 }); audio.play('blood_splat', { gain: 0.5, delay: 0.2 }); ctx.ui.buzz?.(16);
     b.die(dir, 1.1, { x, y, z }); if (this.lets) { const m = run.marks.add('rest', { x: b.x + 0.3 * Math.sin(b.yaw), z: b.z + 0.3 * Math.cos(b.yaw) }); m.items = [thing(this.lets)]; m.after = 1; }
   }
-  update(dt) { const b = this.body; if (!b || this.gone) return; if (!this.dead) { if (this.dim) this.fades(dt); else this.lives(dt); } if (!this.gone) b.update(dt); }
+  update(dt) { const b = this.body; if (!b || this.gone) return; if (!this.dead) { if (this.dim) this.fades(dt); else this.lives(dt); } if (this.gone) return; b.update(dt); this.after?.(dt); }
   struck(c) { if (this.dead || !this.body || this.dim) return false; this.dies(c); return true; }
   dispose() { this.over = true; this.body?.dispose(); this.body = null; }
 }
@@ -78,4 +85,76 @@ export class Giver extends Someone {
   *ends(how) { const { run, at } = this.me; if (how === 'yes') { yield GOES; yield* run.marks.offers([thing('dague')], { x: at.x + 0.35 * Math.sin(at.yaw), z: at.z + 0.35 * Math.cos(at.yaw), high: HOLDS }); } }
 }
 
-export const STRANGERS = { anneau: Hand, dague: Giver };
+// ---- those who speak ------------------------------------------------------------------------------------------------------
+const GREY = { hair: 'hair_mane', beard: 'beard_long', top: 'shirt', legs: 'rags', cape: 'mantle', dyes: { hair: [5.4, 8.2, 13], skin: [1, 0.95, 0.9], shirt: [0.15, 0.135, 0.125], legs: [0.5, 0.48, 0.46], cape: [0.62, 0.6, 0.62] } };
+const SHAWL = { hair: 'hair_mane', beard: null, top: 'gown', legs: 'rags', cape: 'mantle', dyes: { hair: [0.7, 0.66, 0.62], skin: [1, 1, 1], top: [1, 1, 1], cape: [0.5, 0.52, 0.56] } };
+const ROBE = { hair: 'hair_mane', beard: 'beard_long', top: 'shirt', legs: 'hose', cape: 'mantle', dyes: { hair: [2.4, 3.2, 4.4], skin: [1, 0.95, 0.9], shirt: [0.085, 0.09, 0.115], legs: [0.5, 0.5, 0.5], cape: [0.5, 0.58, 0.8] } };
+const FATHER = { hair: 'hair_short', beard: 'beard', top: 'shirt', legs: 'hose', cape: null, dyes: { hair: [0.7, 0.66, 0.64], skin: [1, 0.97, 0.94], shirt: [1, 0.96, 0.9], legs: [0.7, 0.68, 0.68] } };
+const COAT = { empty: true, top: 'shirt', legs: null, cape: null, dyes: { top: [0.065, 0.066, 0.08] } };
+const HEARD = 9, SCRATCH = [3.6, 6.8], OPENS = 1.9, WICK = 0.098, FLAME = 0.62, HELD = [0.17, -0.2];       // metres: from there one hears the door; seconds between two times somebody scratches at it; until it opens by itself; the flame above the hand that has the candle, and how large; the coat in his arms: metres in front of him, and lower than on somebody
+
+// An old man who counts on his fingers. He begins again until he has said for whom.
+export class Counter extends Someone {
+  constructor(me) { super(me, GREY, null, 'counts_out'); this.high = 1.25; this.kneels = false; }
+  get makes() { return 'counts'; }
+  lives() { if (this.first === 'counts_kept') this.watches(); }
+  hears(id) { if (id !== 'r99epi1' || this.first === 'counts_kept') return false; this.holds('counts_kept'); return true; }
+}
+
+// A woman with her back against a door, and her husband on the other side of it. Once she has said that he listens, he does. Whoever strikes her down lets him out.
+export class Keeper extends Someone {
+  constructor(me) { super(me, SHAWL, null, 'holds_out'); this.high = 1.2; this.lifts = 2.2; this.kneels = false; this.next = 2; me.ctx.audio.keep?.('claws', 0.9, 3); const { x, z, id, flip } = me.at.door || {}; this.door = id ? me.ctx.stage.sprite?.(id, x, z, { s: 1, flip }) || null : null; }
+  get makes() { return 'holds'; }
+  lives(dt) {
+    const { at, ctx: { hero, audio } } = this.me, b = this.body, d = Math.hypot(hero.x - at.x, hero.z - at.z); if (this.jolt > 0 && (this.jolt -= dt) <= 0) b.anim.pose(this.first, { loop: true, blend: 0.25 }); if (d < 2.6) this.watches();
+    if (this.first === 'holds_kept' || (this.next -= dt) > 0) return; this.next = SCRATCH[0] + Math.random() * (SCRATCH[1] - SCRATCH[0]); if (d > HEARD) return;
+    audio.stuff?.('claws', { dur: 0.6 + Math.random() * 0.5, gain: 0.5 * (1 - d / HEARD) ** 0.8, rate: 0.85 + Math.random() * 0.25, x: at.x - hero.x }); b.anim.pose('holds_struck', { blend: 0.06 }); this.jolt = 1;
+  }
+  hears(id) { if (id !== 'porte6' || this.first === 'holds_kept') return false; this.jolt = 0; this.holds('holds_kept'); return true; }
+  dies(c) { super.dies(c); this.opens = OPENS; }
+  // Nobody holds it any more.
+  after(dt) {
+    if (!(this.opens > 0) || (this.opens -= dt) > 0) return; const { ctx, at } = this.me, { stage, audio, hero, director } = ctx, { x } = at, z = at.door?.z ?? at.z - 0.3; if (this.door) this.door.id = `${at.door.id}_open`;
+    audio.stuff?.('knock', { dur: 0.25, gain: 0.9, rate: 0.45, x: x - hero.x }); audio.stuff?.('crack', { dur: 0.5, gain: 0.5, rate: 0.6, x: x - hero.x }); stage.cam.kick?.(0, 1, 0.1); stage.fx.dust({ x, y: 0.1, z: z + 0.2 }, 0.5, 6);
+    if (ctx.net?.busy && !ctx.net.leads) return; const e = director.add({ type: 'gueux', x: x + 0.1, z: z + 0.35, yaw: 0, group: 'door', trigger: 'sight', look: villager(ctx.rng.fork(), 'plain') }); director.cleared = false; e?.emerge?.();
+  }
+  dispose() { super.dispose(); this.door?.remove(); this.door = null; }
+}
+
+// Something that is on his head whatever he does. id: its shape, made where the head is when one only stands there.
+function wears(b, id) {
+  const s = b.weapons?.small; if (!s || !b.material) return () => {}; const m = new Mesh(s.shape(id), s.material), p = new Float32Array(3), q = new Float32Array(4), { bindPos: at, bindQuat: by } = b.skel, h = J.Head; m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = id; b.group.add(m);
+  return () => { qmuli(q, 0, b.quat, h * 4, by, h * 4); qrot(p, 0, q, 0, -at[h * 3], -at[h * 3 + 1], -at[h * 3 + 2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; b.carry(m, p, q); };
+}
+// A scholar who has bound his own eyes. The candle is for his skin: he feels it go. It goes, before he asks whether it still burns.
+export class Scholar extends Someone {
+  constructor(me) { super(me, ROBE, null, 'minds_out'); this.high = 0.95; this.kneels = false; }
+  get makes() { return 'minds'; }
+  get light() { return this.me.ctx.stage.lights?.fires?.[this.me.at.light]; }
+  has(b) { b.bring('candle'); this.binds = wears(b, 'blindfold'); this.tip = { x: b.x, y: 0.8, z: b.z }; if (this.out) return; const f = (this.flame = this.me.ctx.stage.fx.flame?.(this.tip, FLAME, 'candles') || null); if (f && this.me.at.light !== undefined) f.index = this.me.at.light; }
+  after() { const b = this.body; if (!b) return; this.binds?.(); const f = this.flame; if (!f || this.dead) return; b.palm(P, Q); qrot(P, 3, Q, 0, 0, WICK, 0); f.x = P[0] + P[3]; f.y = P[1] + P[4]; f.z = P[2] + P[5]; }
+  lives() { this.body.look(null); }
+  goesOut() { if (this.out) return false; this.out = true; this.flame?.remove(); this.flame = null; if (this.light) this.light.lit = 0; return true; }
+  hears(id) { if (id !== 'aveugle6' || !this.goesOut()) return false; this.holds('minds_kept'); return true; }
+  dies(c) { super.dies(c); this.body.bring(null); if (this.goesOut()) this.me.ctx.audio.play('light_out', { gain: 0.3 }); }
+  dispose() { this.flame?.remove(); this.flame = null; super.dispose(); }
+}
+const P = new Float32Array(6), Q = new Float32Array(16);
+
+// A man who rocks a coat. It is a second body with nobody in it, that goes where he goes by the same clock.
+export class Father extends Someone {
+  constructor(me) { super(me, FATHER, null, 'rocks_out'); this.high = 1.35; this.kneels = false; }
+  get makes() { return 'rocks'; }
+  has(b) {
+    const { ctx } = this.me, make = () => { if (this.over || this.dead) return; const c = (this.coat = ctx.makeBody('hero', null, { hero: true, look: COAT })), [far, high] = HELD; c.x = b.x + Math.sin(b.yaw) * far; c.z = b.z + Math.cos(b.yaw) * far; c.y = high; c.yaw = b.yaw; this.pairs(0); }, wait = ctx.kit.clothes?.(COAT); if (wait) wait.then(make, () => {}); else make();
+  }
+  // Both of them from the beginning of the same movement.
+  pairs(blend) { const kept = this.first === 'rocks_kept'; this.body.anim.pose(this.first, { loop: true, blend }); this.coat?.anim.pose(kept ? 'rocks_coat_kept' : 'rocks_coat', { loop: true, blend }); }
+  after(dt) { if (dt > 0) this.coat?.update(dt); }
+  lives() {}
+  hears(id) { const to = id === 'manteau2' || id === 'manteau4' ? 'rocks_kept' : 'rocks_out'; if (to === this.first) return false; this.first = to; this.pairs(this.me.run.g.paused ? 0 : 1.1); return true; }
+  dies(c) { super.dies(c); this.coat?.die({ x: c.dir.x * 0.3, y: 0, z: c.dir.z * 0.3 }, 0.25, { x: c.x, y: 1, z: c.z }); }
+  dispose() { super.dispose(); this.coat?.dispose(); this.coat = null; }
+}
+
+export const STRANGERS = { anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father };

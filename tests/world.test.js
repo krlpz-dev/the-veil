@@ -125,7 +125,7 @@ test('every thing put down is painted, every painting is used', (t) => {
   const env = JSON.parse(readFileSync(file, 'utf8')), used = new Set(), miss = new Set();
   for (const biome of Object.keys(SCENES)) for (const kind of kindsOf(biome)) for (let s = 0; s < 24; s++) { const z = generateZone(nodeOf(biome, kind, s)); for (const p of z.props) { used.add(p.id); if (!env.props[p.id]) miss.add(p.id); } for (const d of z.decals) { used.add(d.id); if (!env.decals[d.id]) miss.add(d.id); } }
   for (const l of Object.values(VARIANTS)) for (const id of l) if (!env.props[id]) miss.add(id);
-  assert.deepEqual([...miss], []); const later = new Set(['lady', 'lady_wake', 'chest_open', 'barrel_open', 'trader_pack', 'trader_wares', 'hand_ring', 'hand_open', 'hand_shut']), idle = [...Object.keys(env.props), ...Object.keys(env.decals)].filter((k) => !used.has(k) && !later.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k], k + ': the game stands it there itself');
+  assert.deepEqual([...miss], []); const later = new Set(['lady', 'lady_wake', 'chest_open', 'barrel_open', 'trader_pack', 'trader_wares', 'hand_ring', 'hand_open', 'hand_shut', 'cellar_open']), idle = [...Object.keys(env.props), ...Object.keys(env.decals)].filter((k) => !used.has(k) && !later.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k], k + ': the game stands it there itself');
 });
 
 test('the villagers: two ways of being dressed in one place, one scythe, one fork, and the work of each where it can be done', () => {

@@ -51,6 +51,7 @@ SHEETS = {
     'trader': (3, 1, ['trader_pack', 'trader_wares', 'trader_sign']),
     'hands': (3, 1, ['hand_ring', 'hand_open', 'hand_shut']),
     'cellar': (1, 1, ['cellar']),
+    'cellar_open': (1, 1, ['cellar_open']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
 }
 
@@ -222,7 +223,8 @@ ITEMS = {
     'hand_ring': dict(w=.66, a=(.5, .885), m='bone', lum=.39, sat=.5, cut=3, like='bones', h=1.2, set=['foret', 'ruines']),
     'hand_open': dict(w=.66, a=(.5, .885), m='bone', lum=.39, sat=.5, cut=3, like='bones', h=1.2, set=['foret', 'ruines']),
     'hand_shut': dict(w=.66, a=(.5, .875), m='bone', lum=.36, sat=.5, cut=3, like='bones', h=1.0, set=['foret', 'ruines']),
-    'cellar': dict(w=4.5, a=(.5, .87), m='stone', lum=.24, sat=.65, cut=1, like='boulders_a', h=2.2, solid=.9, cast=.7, set=['foret', 'ruines', 'cour']),
+    'cellar': dict(w=4.5, a=(.5, .885), m='stone', lum=.24, sat=.65, cut=1, like='boulders_a', h=2.5, solid=.9, cast=.7, set=['foret', 'ruines', 'cour']),
+    'cellar_open': dict(w=4.5, a=(.5, .885), m='stone', lum=.24, sat=.65, cut=1, like='boulders_a', h=2.5, solid=.9, cast=.7, set=['foret', 'ruines', 'cour']),
 
     'banner_2': dict(w=1.5, a=(.5, 1), m='cloth', lum=.2, sat=1.0, cut=2, like='banner', h=2.1, hang=True),
     'sconce': dict(w=.3, a=(.22, 1), m='iron', lum=.22, sat=.7, cut=2, like='banner', h=.66, sway=0, hang=True, fire=[[0, .55]]),

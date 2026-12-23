@@ -224,7 +224,7 @@ export class Net {
   on_sold({ i }) { this.ctx.run.trader?.taken(i); }
   on_fled() { this.ctx.run.trader?.flees(true); }
   // Somebody beside the way is answered once, for all of them (game/meets.js).
-  on_met({ how }) { this.ctx.run.meets?.told(how); }
+  on_met({ how, id }) { this.ctx.run.meets?.told(how, id); }
 
   // ---- time ------------------------------------------------------------------------------------------------------------
   step(dt) {

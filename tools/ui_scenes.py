@@ -5,14 +5,17 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
   lamp     [x, y, size]        the flame that lights it all
   cold                         no flame: the light comes from the sky, and a little mist goes past. night: how much of it is left far from where one looks
   swings   by, of, most, beat  what hangs or grows: from where, its outline, how far it swings (degrees), how long that takes (seconds). Three at most. soft: how gently its outline ends
-           shakes              it trembles instead.  away: somebody who walks: how much smaller he is in the end
+           shakes              it trembles instead.  taps: it goes down and up again, over and over, a finger that counts.  rocks: it goes to and fro and never misses, somebody who puts a child to sleep
+           away                somebody who walks: how much smaller he is in the end
   eyes     [x, y, rx, ry]      they shut now and then
   breath   by, of, head        what rises when he breathes, and what is only carried by it
   near     [v, outline]        how close things are, 0 far to 1 near, one laid over the other. ground: [y0, y1, v0, v1]
   fold     by, of, first, second  something that closes, a hand: along which line, where, how much shorter it is when it has closed, how much longer the closed one is before. Closed: a second painting of the same place
   grips    outline             what is in front of whatever it has closed on
   thing    name, at            what lies there and can be taken, [x, y, rx, ry]: it is cut out, and the place under it is painted over
-  mouth    [x, y, r]           it opens a little when he speaks
+  mouth    [x, y, r, far]      it opens a little when he speaks. far: how far, 1 by default, less for a mouth that was painted open
+  tilt     how far his face leans to one side, radians: his eyes and his mouth with it
+  dies     [x, y]              where the wick is of a flame that can go out
   lies     y                   from there down it gets darker while something is laid in front of it
   pool     by, of, flat, wide  black water in place of what swings: its middle, its shore, how flat one sees it, half its width
 
@@ -33,7 +36,9 @@ HERE = Path(__file__).resolve().parent.parent
 RAW = {'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, .85, .92)),
        'pool': dict(src='pool_2.png', over=[((330, 720), (460, 158), (62, 78)), ((300, 900), (440, 782), (74, 66))], tone=(.80, .9, .84)),
        'mud': dict(src='hand_4.png', closed='hand_4b.png', bare=[((286, 409), (295, 349), (42, 38))], hole=(.5165, .3385, .0290, .0135), tone=(.92, .95, .84)),
-       'gift': dict(src='gift_1.png', tone=(.74, .9, .84)), 'gone': dict(src='gift_1b.png', tone=(.80, .9, .74))}
+       'gift': dict(src='gift_1.png', tone=(.74, .9, .84)), 'gone': dict(src='gift_1b.png', tone=(.80, .9, .74)),
+       'count': dict(src='count_1.png', fix=[(.4925, .4515, .037, .031)], tone=(.86, .9, .86)), 'door': dict(src='door_2.png', tone=(.90, .9, .88)),
+       'blind': dict(src='blind_1.png', tone=(.92, .9, .92)), 'coat': dict(src='coat_2.png', tone=(1.10, .9, .98))}
 soft = lambda a, s: cv2.GaussianBlur(np.asarray(a, np.float32), (0, 0), s)
 
 

@@ -20,7 +20,7 @@ WAYS = {TOP: (['shirt/shirt', HEAD], ['coat/coat', 'mantle/mantle', HEAD]), MANT
 STEEP = {COAT: 50}
 WAIST = .79                                     # no top is shorter than that: whatever the hips are, nothing of the legs shows above
 COLLAR = 1.46                                   # and the coat is closed up to there
-UNDER = {'body/head': (COAT,), 'shirt/shirt': (MANTLE, JERKIN, HOOD), 'jerkin/jerkin': (MANTLE, HOOD), 'coat/coat': (MANTLE,), 'rags/rags': (TOP,), 'breeches/breeches': (TOP,), 'hose/hose': (TOP,)}
+UNDER = {'body/head': (COAT,), 'shirt/shirt': (MANTLE, JERKIN, HOOD), 'jerkin/jerkin': (MANTLE, HOOD), 'gown/gown': (MANTLE, HOOD), 'coat/coat': (MANTLE,), 'rags/rags': (TOP,), 'breeches/breeches': (TOP,), 'hose/hose': (TOP,)}
 DEEP = {TOP: .07, MANTLE: .035, HOOD: .035, JERKIN: .055, COAT: .05}          # cloth that sticks out by less than that is hidden too
 
 

@@ -6,7 +6,7 @@ import { Scene } from './scene.js';
 // Somebody one comes across, or something. A painting that lives, one sentence that says what is there, and two plates. What he has chosen happens before his eyes, one sentence says how it ended, and it goes out by itself.
 //
 //   await ui.meet({ art, line, ways: [{ how, text }], ends: { how: line }, chosen })          how, or null: he could not stay. chosen(how): as soon as he has touched it
-//   await ui.meet({ art, talk: [{ id, says, answers: [{ id, text, to }] }] })         somebody who speaks. to: what he says then, 'end': nothing more. Gives back the last answer, or 'heard'
+//   await ui.meet({ art, line, talk: [{ id, says, answers: [{ id, text, to }] }], from, hears })   somebody who speaks. to: what he says then, 'end': nothing more. from: where he begins, the first by default. hears(id): he says this now. Gives back the last answer, or 'heard'. line: only for those who cannot see the painting
 //     art        which painting (scene.js), what happens in it: ACTS
 //   el.state     for whoever drives it: plate(how), plates()
 const COMES = 1.6, GOES = 0.5, TELLS = 0.8, ASKS = 0.45, STAYS = 2.6, SPEAKS = 0.052, LETTERS = [0.55, 1.5];      // seconds: out of the dark, back into it; until the words, until the plates after them; how long the last sentence stays; for each letter he says; how long a sentence takes to be there
@@ -27,6 +27,8 @@ async function lies(o) {
 
 // ---- what happens ---------------------------------------------------------------------------------------------------------
 // comes: before anybody has chosen anything. Then one for each thing one can choose: it calls tells() when the last sentence may come. o: { ui, scene, clock, over(), tells(), sound(...) }
+// Of those who speak: says(o, id): what happens before he says this, he waits for it.  leaves(o, id): one has left him, and this was the last thing he said.  tone: how high his voice is.  o.each(dt): every picture
+const claws = (o, k = 1) => { const { scene, clock } = o, dur = 0.55 + Math.random() * 0.6; o.sound('claws', { dur, gain: 0.42 * k, rate: 0.85 + Math.random() * 0.25 }); for (const at of [0.10, 0.34 + Math.random() * 0.12]) if (at < dur) clock.wait(at).then(() => { if (!o.over()) scene.jolts(0.30 * k); }); };
 export const ACTS = {
   // A hand that offers a ring. It closes, on his or on what it had.
   mud: {
@@ -52,11 +54,34 @@ export const ACTS = {
     },
     async no(o) { const { scene, clock } = o; o.tells(); o.sound('cloth', { dur: 0.5, gain: 0.25, rate: 0.7 }); await clock.run(0.9, (k) => { scene.lids = ease(k); scene.bows = ease(k); }); },
   },
+  // An old man who counts on his fingers. When he hopes, he does not count any more.
+  count: {
+    tone: 0.62,
+    async says(o, id) { const { scene, clock } = o; if (id !== 'r99epi1') return; scene.moves(2, 0); for (const n of [0, 1]) scene.moves(n, 0.4); await clock.run(1.2, (k) => { scene.lids = 0.85 * ease(k); scene.bows = 0.8 * ease(k); }); },
+  },
+  // A woman with her back against a door, and somebody behind it. He scratches, until he listens.
+  door: {
+    tone: 1.28,
+    comes(o) { let next = 1.5; o.quiet = o.from === 'porte6'; o.each = (dt) => { if (o.quiet || o.over() || (next -= dt) > 0) return; next = 3.8 + Math.random() * 3.4; claws(o); }; },
+    async says(o, id) { const { clock, ui } = o; if (id === 'porte3') { claws(o, 1.5); ui.buzz(14); await clock.wait(1.0); } if (id === 'porte6' && !o.quiet) { claws(o, 1.2); await clock.wait(0.9); o.quiet = true; await clock.wait(1.5); } },
+    leaves(o, id) { if (id !== 'porte6') return; o.sound('knock', { dur: 0.2, gain: 0.9, rate: 0.5 }); o.scene.jolts(1.5); o.ui.buzz([30, 40, 16]); },
+  },
+  // A man who has bound his own eyes, with a candle in his hands. It goes out before he asks about it.
+  blind: {
+    tone: 0.8,
+    comes(o) { if (o.from === 'aveugle6') o.scene.fire = 0; },
+    async says(o, id) {
+      const { scene, clock, ui } = o; if (id !== 'aveugle6' || scene.fire <= 0) return; await clock.wait(0.5); if (o.over()) return; o.sound('gale', { dur: 1.6, gain: 0.10, rate: 1.4 });
+      await clock.run(1.5, (k) => { scene.fire = Math.max(0.12, (1 - 0.72 * k) * (0.80 + 0.20 * Math.sin(k * 31)) - 0.25 * Math.max(0, Math.sin(k * 13 + 1)) * k); }); if (o.over()) return; ui.sound('light_out', { gain: 0.22, rate: 1.3 }); await clock.run(0.22, (k) => { scene.fire = 0.12 * (1 - k); }); scene.fire = 0; await clock.wait(1.3);
+    },
+  },
+  // A man who rocks an empty coat. He stops when somebody has said it, and when he says it himself.
+  coat: { tone: 0.7, says(o, id) { o.scene.moves(0, id === 'manteau2' || id === 'manteau4' ? 0 : 1); } },
 };
 
 export async function meet(ui, page) {
   const { clock, audio } = ui, el = ui.open('meet', 'black'), scene = new Scene(ui, page.art), foot = make('foot3'), acts = ACTS[page.art] || {}; let over = false, answer, given = null, said = null, ways = null, t = 0, acc = 1, ends = null, last = false; const done = new Promise((ok) => { answer = ok; });
-  const o = { ui, scene, clock, audio, over: () => over, sound: (name, q) => audio?.stuff?.(name, q), tells: () => ends?.() };
+  const o = { ui, scene, clock, audio, from: page.from, over: () => over, sound: (name, q) => audio?.stuff?.(name, q), tells: () => ends?.(), quiet: false }; let now = null;
   el.quiet = () => true; el.onclose = () => { over = true; scene.leaves(); answer(given); }; const [ok] = await Promise.all([scene.load(), ui.fonts, ui.letters]); if (over) return done; if (ok) await acts.comes?.(o); if (over) return done; el.append(scene.canvas, foot); const fit = () => scene.fit(); fit();
 
 
@@ -67,7 +92,7 @@ export async function meet(ui, page) {
   }
   const room = (list) => { ways = make('pick3'); ways.style.height = `${list * 58 + (list - 1) * 10}px`; foot.append(ways); };                                       // what can be pressed has its place before it is there, and after
   function offers(list, fn) {
-    const W = ui.vw, side = list.length === 2 && list.every((q) => q.text.length < 13), each = side ? Math.min(190, (W - 42) / 2) : Math.min(360, W - 40), box = ways; let used = false; box.replaceChildren(); box.className = side ? 'pick3' : 'pick3 high'; box.style.pointerEvents = '';
+    const W = ui.vw, side = !page.talk && list.length === 2 && list.every((q) => q.text.length < 13), each = side ? Math.min(190, (W - 42) / 2) : Math.min(360, W - 40), box = ways; let used = false; box.replaceChildren(); box.className = side ? 'pick3' : 'pick3 high'; box.style.pointerEvents = '';
     for (const q of list) { const size = Math.min(side && each < 160 ? 25 : 28, Math.floor((each - 36) / Math.max(q.text.length * 0.44, 1))), b = plate(ui, q.text, () => { if (used || over) return; used = true; fn(q); }, { how: q.how || q.id, main: false, size, wide: each }); box.append(b); } box.style.opacity = 0; clock.run(0.35, (k) => { box.style.opacity = k; });
   }
   async function clears() { ways.style.pointerEvents = 'none'; await clock.run(0.2, (k) => { ways.style.opacity = 1 - k; }); ways.replaceChildren(); }
@@ -79,7 +104,8 @@ export async function meet(ui, page) {
   }
   // ---- somebody who speaks
   async function speaks(id) {
-    const at = page.talk.find((q) => q.id === id); if (!at || over) return leave(); scene.says(at.says.length * SPEAKS); ui.sound('whisper', { gain: 0.10, rate: 0.7 + Math.random() * 0.2 }); await says(at.says); if (over) return;
+    const at = page.talk.find((q) => q.id === id); if (!at || over) return leave(); if (acts.says) { if (said) await says(''); if (over) return; await acts.says(o, id); if (over) return; } now = id; page.hears?.(id);
+    scene.says(at.says.length * SPEAKS); ui.sound('whisper', { gain: 0.10, rate: (acts.tone || 0.8) * (0.94 + Math.random() * 0.12) }); await says(at.says); if (over) return;
     if (!at.answers.length) { given = 'heard'; last = true; await clock.wait(STAYS + at.says.length * 0.02); leave(); return; }
     offers(at.answers, async (q) => { given = q.id; ui.buzz(6); await clears(); if (over) return; if (q.to === 'end') leave(); else speaks(q.to); });
   }
@@ -91,10 +117,10 @@ export async function meet(ui, page) {
   });
   audio?.stuff?.('cloth', { dur: 0.6, gain: 0.25, rate: 0.6 }); el.refit = fit; el.addEventListener('pointerup', () => { if (last) leave(); }); el.keys = { ok: () => { if (last) leave(); } };
   el.state = { scene, leave, plates: () => [...el.querySelectorAll('.pick3 .plate3')].map((b) => b.dataset.how), plate: (how) => { const b = [...el.querySelectorAll('.pick3 .plate3')].find((q) => !how || q.dataset.how === how), r = b?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; } };
-  clock.wait(TELLS).then(async () => { if (over) return; if (page.talk) speaks(page.talk[0].id); else { await says(page.line); if (over) return; await clock.wait(ASKS - 0.3); if (!over) offers(page.ways, chooses); } });
+  clock.wait(TELLS).then(async () => { if (over) return; if (page.talk) { if (!ok && page.line) { await says(page.line); await clock.wait(STAYS); if (over) return; } speaks(page.from || page.talk[0].id); } else { await says(page.line); if (over) return; await clock.wait(ASKS - 0.3); if (!over) offers(page.ways, chooses); } });
 
   async function leave() {
-    if (over) return; over = true; el.style.pointerEvents = 'none'; const from = scene.come; clock.run(GOES * 0.6, (k) => { foot.style.opacity = 1 - k; }); await clock.run(GOES, (k) => { scene.come = from * (1 - ease(k)) * 0.96; for (const h of scene.held) if (h) h.light = 1 - k; }); ui.close(el);
+    if (over) return; over = true; el.style.pointerEvents = 'none'; acts.leaves?.(o, now); const from = scene.come; clock.run(GOES * 0.6, (k) => { foot.style.opacity = 1 - k; }); await clock.run(GOES, (k) => { scene.come = from * (1 - ease(k)) * 0.96; for (const h of scene.held) if (h) h.light = 1 - k; }); ui.close(el);
   }
   return done;
 }

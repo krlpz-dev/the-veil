@@ -86,7 +86,7 @@ const CSS = `
 .veil .mode.on::before{content:"";position:absolute;left:32%;right:32%;bottom:8px;height:2px;background:#d9d0b8}
 .veil .sum3{display:flex;align-items:center;justify-content:center;gap:8px;min-width:104px;pointer-events:none}
 .veil .foot3{position:absolute;left:0;right:0;bottom:calc(18px + var(--b));display:flex;flex-direction:column;align-items:center;gap:18px}
-.veil .line3{padding:0 32px;text-align:center;font-size:21px;line-height:1.25;color:#d8d0ba;text-wrap:balance;pointer-events:none;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}
+.veil .line3{padding:0 32px;box-sizing:border-box;max-width:560px;margin:0 auto;text-align:center;font-size:21px;line-height:1.25;color:#d8d0ba;text-wrap:balance;pointer-events:none;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}
 .veil .pick3{display:flex;gap:10px;justify-content:center}
 .veil .pick3.high{flex-direction:column}
 .veil .his{position:absolute;left:0;right:0;padding:0 34px;text-align:center;font-size:21px;line-height:1.25;color:#d8d0ba;text-wrap:balance;pointer-events:none;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}

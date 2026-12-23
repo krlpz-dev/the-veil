@@ -17,13 +17,13 @@ export class Meets {
 
   // ---- a place --------------------------------------------------------------------------------------------------------
   enter(build) {
-    this.leaves(); const { ctx, run } = this, at = build.marks?.meet, Who = at && STRANGERS[at.key]; if (!at) return; this.at = at; this.build = build; this.how = null; this.def = MEETS[at.key];
+    this.leaves(); const { ctx, run } = this, at = build.marks?.meet, Who = at && STRANGERS[at.key]; if (!at) return; this.at = at; this.build = build; this.how = this.from = this.last = null; this.def = MEETS[at.key];
     if (!Who || Who.not?.(ctx)) { this.frees(); this.at = null; return; }
     this.who = new Who(this); const m = (this.mark = run.marks.add('meet', at, /meute|embuscade/.test(build.kind))); m.high = this.who.high; ctx.ui.brings?.(this.def.art);
   }
   // Nobody is there any more: one walks through.
   frees() { const s = this.ctx.world?.solids?.[this.at?.solid]; if (s) s.off = true; }
-  leaves() { this.who?.dispose(); this.who = this.at = this.build = this.mark = null; this.how = null; this.free = false; }
+  leaves() { this.who?.dispose(); this.who = this.at = this.build = this.mark = null; this.how = this.from = this.last = null; this.free = false; }
   dispose() { this.leaves(); }
   // One of them has seen that he left the ring where it was: in the next place where somebody waits, somebody does not move.
   passes(build) {
@@ -45,10 +45,12 @@ export class Meets {
   // ---- what one answers --------------------------------------------------------------------------------------------------
   // It has been answered, by him or by one of the others: nobody else will be asked.
   answers(how, told = false) { if (this.how) return; this.how = how; if (this.mark) this.mark.done = true; this.who?.turns(how); if (this.at?.key === 'anneau' && how === 'no') this.mercy = true; if (!told) this.say(how); }
-  say(how, seat) { this.ctx.net?.say?.('met', { how }, seat); }
+  say(how, seat, id) { this.ctx.net?.say?.('met', id ? { how, id } : { how }, seat); }
+  // He says this. Whoever comes back to him finds him where he was: at the last thing he said.
+  hears(id) { this.from = id; if (this.who?.hears?.(id)) { this.last = id; this.say('hears', undefined, id); } }
   // One of the others was there first.
-  told(how) { const { who } = this; if (how === 'mercy') { this.mercy = true; return; } if (!who) return; if (how === 'killed') { if (!who.dead && who.body) { const { x, z } = who.body; who.struck({ x, y: 1, z, dir: { x: 0, y: 0.1, z: 1 } }); } if (this.mark) this.mark.done = true; return; } this.answers(how, true); who.sinks?.(); }
-  welcomes(seat) { if (this.who?.dead) this.say('killed', seat); else if (this.how) this.say(this.how, seat); if (this.mercy) this.say('mercy', seat); }
+  told(how, id) { const { who } = this; if (how === 'mercy') { this.mercy = true; return; } if (!who) return; if (how === 'hears') { who.hears?.(this.last = id); return; } if (how === 'killed') { if (!who.dead && who.body) { const { x, z } = who.body; who.struck({ x, y: 1, z, dir: { x: 0, y: 0.1, z: 1 } }); } if (this.mark) this.mark.done = true; return; } this.answers(how, true); who.sinks?.(); }
+  welcomes(seat) { if (this.who?.dead) this.say('killed', seat); else if (this.how) this.say(this.how, seat); else if (this.last) this.say('hears', seat, this.last); if (this.mercy) this.say('mercy', seat); }
 
   *deals(m) {
     const { ctx, run, at, who, def } = this, { hero, world, ui } = ctx; if (!who?.here) return; run.hold(); let to = null; const from = Math.atan2(at.at.x - at.x, at.at.z - at.z);
@@ -57,12 +59,12 @@ export class Meets {
     const still = () => hero.alive && hero.phase === 'free' && this.who === who && (who.here || !!m.mine); if (!still()) { run.release(); return; }
     hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); run.look((at.x + hero.x) / 2, Math.min(at.z, hero.z) - 0.5, 0.9, 1.55); yield 0.25; if (who.kneels) { kneels(hero); yield 0.45; }
     let how = null; m.mine = false; if (still()) how = yield* reads(run, ui.meet(this.page(m)), still);
-    if (how && this.who === who) { this.answers(how); yield* who.ends(how); }
-    if (who.kneels) rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.mine = false; if (!how) { m.away = false; m.asked = false; }
+    if (how && this.who === who && !def.talks) { this.answers(how); yield* who.ends(how); }
+    if (who.kneels) rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.mine = false; if (!how || def.talks) { m.away = false; m.asked = !!how; }      // whoever speaks can be spoken to again, with a finger
   }
   page(m) {
     const { art, talks } = this.def, { key } = this.at, T = (talks ? VOICES : ENCOUNTERS)[key], chosen = (how) => { m.mine = true; this.answers(how); };
-    return talks ? { art, talk: T.talk } : { art, line: T.line, ways: [{ how: 'yes', text: T.yes }, { how: 'no', text: T.no }], ends: { yes: T.taken, no: T.left }, chosen };
+    return talks ? { art, line: T.line, talk: T.talk, from: this.from || undefined, hears: (id) => { m.mine = true; this.hears(id); } } : { art, line: T.line, ways: [{ how: 'yes', text: T.yes }, { how: 'no', text: T.no }], ends: { yes: T.taken, no: T.left }, chosen };
   }
 }
 const HIT = { s: 0, t: 0, d2: 0 };

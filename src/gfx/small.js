@@ -2,7 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 
 // What is in his left hand while he uses it: a flask, leaves, a roll of linen, a pot, a black bone. Turned on a wheel, folded or bent, a hand high: on a phone it is ten dots of the right colour in the right place.
 // Local frame of the palm: y goes out of the fist on the side of the thumb, the thing is held by its middle.
-const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WORN = [0.4, 0.38, 0.345];
+const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WAX = [0.72, 0.64, 0.49], WORN = [0.4, 0.38, 0.345];
 
 const shape = (pos, col) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); g.computeVertexNormals(); return g; };
 // rings: [radius, height, colour of the band that ends there]. n: sides.
@@ -23,14 +23,14 @@ function leaves(n, long, pos = [], col = []) {
   }
   return [pos, col];
 }
-// A bone: round, and as thick as r(t) says, along at(t), t from 0 to 1. Worn where it is thick, black in between.
-function bone(at, r, n = 10, sides = 6, pos = [], col = []) {
+// A bone: round, and as thick as r(t) says, along at(t), t from 0 to 1. Worn where it is thick, black in between. by: something else than a bone, of this colour.
+function bone(at, r, n = 10, sides = 6, pos = [], col = [], by = null) {
   const ring = (t) => {
     const p = at(t), a = at(Math.max(0, t - 0.02)), b = at(Math.min(1, t + 0.02)), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, [x, y, z] = d.map((v) => v / l), k = Math.hypot(y, z) || 1, u = [0, z / k, -y / k], v = [y * u[2] - z * u[1], z * u[0] - x * u[2], x * u[1] - y * u[0]];
     return Array.from({ length: sides + 1 }, (_, i) => { const c = Math.cos((i / sides) * 6.2832) * r(t), s = Math.sin((i / sides) * 6.2832) * r(t); return [0, 1, 2].map((j) => p[j] + u[j] * c + v[j] * s); });
   };
   let q = ring(0), thick = 0; for (let i = 0; i <= n; i++) thick = Math.max(thick, r(i / n));
-  for (let i = 1; i <= n; i++) { const w = ring(i / n), k = (r((i - 0.5) / n) / thick) ** 6, c = COAL.map((v, j) => v + (WORN[j] - v) * k); for (let j = 0; j < sides; j++) { pos.push(...q[j], ...q[j + 1], ...w[j], ...w[j], ...q[j + 1], ...w[j + 1]); for (let m = 0; m < 6; m++) col.push(...c); } q = w; }
+  for (let i = 1; i <= n; i++) { const w = ring(i / n), k = (r((i - 0.5) / n) / thick) ** 6, c = by || COAL.map((v, j) => v + (WORN[j] - v) * k); for (let j = 0; j < sides; j++) { pos.push(...q[j], ...q[j + 1], ...w[j], ...w[j], ...q[j + 1], ...w[j + 1]); for (let m = 0; m < 6; m++) col.push(...c); } q = w; }
   return [pos, col];
 }
 const knob = (t, a, w) => Math.exp(-(((t - a) / w) ** 2)), curve = (r, from, to) => (t) => { const a = from + (to - from) * t; return [Math.cos(a) * r, Math.sin(a) * r, 0]; };
@@ -45,6 +45,15 @@ const MAKE = {
   bone_noon: () => { const g = bone((t) => [0, t * 0.07 - 0.035, 0], (t) => 0.034 + 0.008 * Math.abs(t * 2 - 1), 4, 8); for (const a of [-1.9, 0, 1.9]) bone((t) => [Math.sin(a) * (0.02 + t * 0.09), t * 0.02, Math.cos(a) * (0.02 + t * 0.09)], (t) => 0.016 - 0.011 * t, 3, 5, ...g); return shape(...g); },
   bone_rubbed: () => shape(...bone(curve(0.075, -2.5, 2.5), (t) => 0.015 + 0.007 * (knob(t, 0, 0.1) + knob(t, 1, 0.1)), 14)),
   bone_cloth: () => { const g = bone((t) => [0.05 - t * 0.09, t * 0.19 - 0.1, 0], (t) => 0.012 + 0.012 * knob(t, 1, 0.12), 6); bone((t) => [0.05 - t * 0.02, t * 0.19 - 0.1, 0], (t) => 0.03 - 0.02 * Math.abs(t - 0.6), 6, 4, ...g); return shape(...g); },
+  // a stub of candle that has run down on one side
+  candle: () => { const g = wheel([[0, -0.075, WAX], [0.026, -0.075, WAX], [0.023, -0.03, WAX], [0.0205, 0.045, WAX], [0.022, 0.066, PALE], [0.014, 0.062, WAX], [0.0035, 0.06, WAX], [0.003, 0.082, COAL], [0, 0.083, COAL]], 8); return shape(...bone((t) => [0.021, 0.055 - t * 0.075, 0.006], (t) => 0.004 + 0.005 * knob(t, 0.9, 0.3), 4, 5, ...g, WAX)); },
+  // a band of linen wound twice round somebody's eyes, and its knot behind. In metres, where his head has it when he only stands there
+  blindfold: () => {
+    const pos = [], col = [], n = 18, rows = [[-0.030, 0], [-0.012, 0.006], [0.001, 0.0015], [0.016, 0.007], [0.030, 0.001]];
+    const at = (i, [h, out]) => { const a = (i / n) * 6.2832, c = Math.cos(a), w = 0.0022 * Math.sin(i * 2.7 + h * 90) + 0.0015 * Math.sin(i * 5.1); return [Math.sin(a) * (0.0965 + out + w), 1.642 + h - 0.012 * c + 0.003 * Math.sin(i * 1.9), 0.034 + c * (0.124 + out + w)]; };
+    for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) { const p = at(i, rows[j - 1]), q = at((i + 1) % n, rows[j - 1]), u = at(i, rows[j]), v = at((i + 1) % n, rows[j]), k = j === 2 ? 0.62 : j === 4 ? 0.86 : i % 3 ? 1 : 0.9; pos.push(...p, ...q, ...u, ...u, ...q, ...v); for (let m = 0; m < 6; m++) col.push(...LINEN.map((x) => x * k)); }
+    return shape(...bone((t) => [0.02 - t * 0.05, 1.66 - t * 0.02, -0.1], (t) => 0.012 + 0.008 * knob(t, 0.5, 0.3), 4, 6, pos, col, PALE));
+  },
   bone_hush: () => shape(...bone(curve(0.03, -1.9, 2.4), (t) => 0.007 + 0.006 * knob(t, 0, 0.16), 8, 5)),
 };
 const made = new Map();

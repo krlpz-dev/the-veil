@@ -24,8 +24,8 @@ export function trader(d) {
 const off = (d, p) => Math.min(...d.lanes.map((l) => nearestOnPath(p.x, p.z, l, _v).d)), _v = {};
 
 // Stops nobody, hides nothing, and nothing hangs on it.
-const little = (p) => { const q = shape(p.id); return !q.solid && !q.crown && q.h < 0.75 && !p.y && p.wall === undefined; };
-function sweeps(d, { x, z }, m) { for (let i = d.props.length; i--;) { const p = d.props[i]; if (!little(p) || Math.hypot(p.x - x, p.z - z) > m + shape(p.id).foot * p.s * 0.5) continue; d.props.splice(i, 1); for (const s of d.solids) if (s.prop > i) s.prop--; } }
+export const little = (p) => { const q = shape(p.id); return !q.solid && !q.crown && q.h < 0.75 && !p.y && p.wall === undefined; };
+export function sweeps(d, { x, z }, m) { for (let i = d.props.length; i--;) { const p = d.props[i]; if (!little(p) || Math.hypot(p.x - x, p.z - z) > m + shape(p.id).foot * p.s * 0.5) continue; d.props.splice(i, 1); for (const s of d.solids) if (s.prop > i) s.prop--; } }
 
 // The best place beside this way: in plain sight, nothing on it, and near enough to be on the picture of somebody who only walks past.
 function seat(d, lane, tight, best) {
