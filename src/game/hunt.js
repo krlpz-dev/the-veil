@@ -17,6 +17,7 @@ import { Habit } from './habit.js';
 // Under black cloth (rift.js) fewer of them find him, those who have found him lose him again, and nobody follows him to the next place who does not see him leave.
 const FIRST = 75, EVERY = [110, 50], SIGN = 5.6;                              // seconds: before the first ones; between two hunts when it hardly looks, when it cannot look any harder; from the first bird to the first of them
 const ROOM = 5.6, LATE = 14, MOST = 5;                                       // metres between him and the place where they come out; seconds they wait for that much room before they go round; how many follow him from one place to the next
+const MUTE = 1.2;                                                              // seconds without a word from the one who is hunted
 const SAFE = new Set(['feu', 'boss', 'depart']);
 const BESIDE = 3.5, DOUBTS = 1.2, LOOKS = [3, 5];                              // under black cloth: metres round him where they still know where he is; seconds until they do not any more, seconds they look for him
 // Who comes, by how hard it looks (1..9). ' : one of a pack, it falls at the first blow.
@@ -40,7 +41,7 @@ export class Hunt {
   }
   dispose() { for (const f of this.off) f(); }
   // A new life. seed: of the run, so that the same life is hunted by the same ones.
-  reset(seed) { this.rng = makeRng(hash(seed, 83)); this.state = 'wait'; this.left = FIRST * this.rng.range(0.9, 1.15); this.k = 0; this.n = 0; this.pack = []; this.gap = 0; this.waited = 0; this.other = null; this.wait = null; this.told = false; this.shown = 0; this.quiet = 0; this.lost = false; this.habit.reset(); }
+  reset(seed) { this.rng = makeRng(hash(seed, 83)); this.state = 'wait'; this.left = FIRST * this.rng.range(0.9, 1.15); this.k = 0; this.n = 0; this.pack = []; this.gap = 0; this.waited = 0; this.other = null; this.wait = null; this.told = false; this.shown = 0; this.quiet = 0; this.lost = false; this.mute = 0; this.habit.reset(); }
   // How many of his gestures they can keep in mind.
   get mind() { return this.run.regard.level > 4 ? 2 : 1; }
   // His arm goes up. Those who know this one put something in the way.
@@ -120,13 +121,14 @@ export class Hunt {
     }
   }
   // Several of them: the first one is hunted, the others see the same birds. False when it is not for this phone to decide.
+  // When he has his nose in his bag, or lies on the ground, nothing comes any closer and he says nothing: the others have their colours back until it goes on.
   follows(dt) {
     const { net, build } = this.ctx, O = this.run.omens;
     if (net.leads) { if (((this.spoke = (this.spoke || 0) - dt) <= 0 || this.said !== this.state) && (this.state !== 'wait' || this.said !== 'wait')) { this.spoke = 0.5; this.said = this.state; const q = this.state === 'sign' || this.state === 'come' ? this.behind() : build.entry; net.hunted({ s: this.state, q: this.k, n: this.n, x: q.x, z: q.z, w: this.left, pack: this.pack }); } return true; }
-    if (this.state === 'sign') this.k = Math.min(1, this.k + dt / SIGN); if (this.at && this.state !== 'wait') O.sign(this.state === 'outside' ? 0.4 : this.state === 'on' ? 0.3 : smooth(this.k), this.at.x, this.at.z); else O.sign(0); if (this.quiet > 0) this.quiet -= dt; return false;
+    this.mute += dt; const on = this.mute < MUTE; if (on && this.state === 'sign') this.k = Math.min(1, this.k + dt / SIGN); if (on && this.at && this.state !== 'wait') O.sign(this.state === 'outside' ? 0.4 : this.state === 'on' ? 0.3 : smooth(this.k), this.at.x, this.at.z); else O.sign(0); if (this.quiet > 0) this.quiet -= dt; return false;
   }
   echo({ s, q, n, x, z, w, pack }) {
-    if (s === 'sign' && this.state === 'wait') { this.run.omens.flight(10, x, z); this.ctx.ui?.buzz?.([14, 90, 22]); this.habit.tell(this.mind); this.pack = pack; this.fetch(); } this.state = s; this.k = q; this.n = n; this.left = w; this.pack = pack; this.at = { x, z };
+    if (s === 'sign' && this.state === 'wait') { this.run.omens.flight(10, x, z); this.ctx.ui?.buzz?.([14, 90, 22]); this.habit.tell(this.mind); this.pack = pack; this.fetch(); } this.state = s; this.k = q; this.n = n; this.left = w; this.pack = pack; this.at = { x, z }; this.mute = 0;
   }
   send(s, q) {
     const { director, hero, audio, stage } = this.ctx, side = this.rng.range(-0.75, 0.75), e = director.hunter(s, q.x + side, q.z); if (!e) return; if (this.ctx.things.black) e.lose(e.rng.range(...LOOKS));            // it only knows where he was

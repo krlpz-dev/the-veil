@@ -141,6 +141,12 @@ test('whoever wears black cloth is in black for the other one too, and whoever i
   assert.deepEqual(await b.do("return Object.entries(T.ctx.things.at).filter(([, t]) => t?.id === 'cloak').map(([p, t]) => [p, t.black])"), [['bag0', true]], 'black in the bag of whoever takes it');
 }));
 
+test('the colours go for all of them when something comes, and come back while the first of them is busy with something else', () => still(3, { start: { step: 3, weapon: 'epee', kind: 'solitude' } }, async (h, [a]) => {
+  await inside(h); const near = 'return [T.game.run.hunt.state, T.game.run.omens.near]'; await a.do('T.game.run.hunt.begin()'); await h.run(3, { pace: 4 }); for (const [s, n] of await all(h, near)) { assert.equal(s, 'sign'); assert.ok(n > 0.2, `${n}`); }
+  await a.do('T.game.run.script((function* () { T.game.run.hold(); yield 9; T.game.run.release(); })())'); await h.run(7, { pace: 4 }); for (const [, n] of (await all(h, near)).slice(1)) assert.ok(n < 0.1, `${n}`);
+  await h.run(4, { pace: 4 }); for (const [, n] of await all(h, near)) assert.ok(n > 0.3, `it goes on: ${n}`);
+}));
+
 test('the dead go to whoever is nearest, are taken by whoever strikes them, and strike both', () => still(2, {}, async (h, [a, b]) => {
   await inside(h); await a.do(put(0, 0)); await b.do(put(0, -6)); await h.run(0.4); await a.do("T.spawnedAt = 1; const o = T.ctx.net.allies[0], e = T.ctx.director.add({ type: 'ancien', x: o.x, z: o.z - 0.4, yaw: 0, group: 7, trigger: 'hunt', weapon: 'epee_rouillee' }); e.nid"); await h.run(4, { until: his(b) });
   const who = 'const e = T.ctx.enemies[0]; return [e.owner, !!e.strings, e.alive, +e.hp.toFixed(2)]'; assert.deepEqual((await b.do(who)).slice(0, 2), [1, false], 'it is nearer to the second one'); assert.deepEqual((await a.do(who)).slice(0, 2), [1, true]);
