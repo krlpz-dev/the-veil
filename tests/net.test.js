@@ -119,6 +119,16 @@ test('only the first chest is there for each of them, and nobody finds the same 
   } finally { await h.close(); }
 });
 
+test('what each of them takes from the first chest is in his hands for the others too, and goes back to its place with him', async () => {
+  const h = await phones(3, { idle: true, start: { step: 1, depart: true } }); try {
+    await begin(h); await h.run(25, { pace: 4, until: async () => (await all(h, 'return T.game.run.playing')).every(Boolean) }); await all(h, "T.ctx.hero.equip('epee'); T.ctx.hero.weapon = 'epee'; T.ctx.hero.body.sheath.snap()"); await h.run(1.6);
+    const seen = 'return T.ctx.net.allies.map((a) => [a.body.weapon, a.body.sheath.away])', his = 'return [T.ctx.hero.body.weapon, T.ctx.hero.body.sheath.away]'; for (const p of h.all) assert.deepEqual(await p.do(his), ['epee', false]); for (const p of h.all) assert.deepEqual(await p.do(seen), [['epee', false], ['epee', false]], 'in his hand');
+    await h.all[2].do('T.ctx.hero.asleep()'); await h.run(0.6); assert.deepEqual((await h.all[0].do(seen))[1], ['epee', true], 'asleep'); await h.all[2].do('T.ctx.hero.armed = true; T.ctx.hero.calm = 0; T.ctx.hero.body.sheath.snap()'); await h.run(0.8); for (const p of h.all.slice(0, 2)) assert.deepEqual((await p.do(seen))[1], ['epee', false], 'and out again');
+    // He takes a sword while his new coat is still on its way.
+    await h.all[0].do("const a = T.ctx.net.allies[1], kit = T.ctx.kit, was = kit.clothes; let go; kit.clothes = () => new Promise((ok) => { go = ok; }); const look = { ...a.look, top: 'coat' }; a.wear({ look, weapon: null }); a.wear({ look, weapon: 'hache' }); go(); await null; await null; kit.clothes = was; T.a = [a.body.weapon, a.worn === JSON.stringify(look)]"); assert.deepEqual(await h.all[0].do('return T.a'), ['hache', true]); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('taken away in the middle of his sleep, he is on his feet in the next place, and the others see him', async () => {
   const h = await phones(2, { idle: true, start: { step: 1, depart: 'grotte' } }), [a, b] = h.all; try {
     await begin(h); assert.deepEqual(await all(h, 'return [T.game.run.waking, T.ctx.stage.hide, T.ctx.hero.body.feet.on]'), [[true, false, false], [true, false, false]]);

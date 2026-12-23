@@ -229,7 +229,7 @@ export class Body {
     if (this.erased || (this.rag && this.asleep())) return;                       // a corpse at rest costs one draw call
     const pp = this.prevPos, pq = this.prevQuat; pp.set(this.pos); pq.set(this.quat);
     if (this.rag) { this.rag.read(this.pos, this.quat); this.x = this.pos[0]; this.z = this.pos[2]; }
-    else if (this.strings) { this.motion(dt); this.strings.pull(this); }
+    else if (this.strings) { this.motion(dt); this.strings.pull(this); if (this.weapon) this.sheath.step(dt); }          // his weapon comes to his hand here too
     else if (this.tumble) { this.tumble.read(this.pos, this.quat); this.falling(dt); }
     else { this.motion(dt); this.watch(); if (this.crawl) this.drag(dt); else if (this.slip.x || this.slip.z) this.aside(dt); this.anim.update(dt, this.yaw); layers(this, dt); this.pose(); }
     if (!this.ready) this.sheath.swung = this.other.swung = false; this.sheath.follow(dt); this.other.follow(dt); this.volumes();

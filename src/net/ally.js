@@ -6,7 +6,8 @@ export class Ally {
   constructor(net, seat, id) {
     this.net = net; this.ctx = net.ctx; this.seat = seat; this.id = id; this.team = 'hero'; this.ally = true; this.radius = 0.32; this.mods = {}; this.firm = false;
     this.x = 0; this.z = 0; this.yaw = 0; this.vx = 0; this.vz = 0; this.light = 1; this.alive = true; this.waking = true; this.phase = 'free'; this.iframe = false; this.dark = 1; this.raised = 0;
-    this.strings = new Strings(); this.epoch = 0; this.heard = net.now; this.off = null; this.away = false; this.body = null; this.dress = ''; this.turn = 0;
+    this.strings = new Strings(); this.epoch = 0; this.heard = net.now; this.off = null; this.away = false; this.body = null; this.dress = this.worn = '';          // worn: what his body here has on, which may still be what he wore a moment ago
+    this.turn = 0;
   }
   // Is he in this place, with us?
   get here() { return this.epoch === this.net.epoch && !this.away && !!this.body && this.strings.n > 0; }
@@ -19,9 +20,9 @@ export class Ally {
   // What he looks like. A phone that has never seen this coat has to fetch it first.
   wear({ look, weapon, second, arm = 0 }) {
     this.arm = arm; this.body?.blacken?.(arm);
-    const key = JSON.stringify([look, weapon, second]); if (key === this.dress) return; const { kit } = this.ctx, was = this.dress && JSON.parse(this.dress); this.dress = key; this.look = look; this.weapon = weapon; this.second = second;
-    if (was && this.body && JSON.stringify(was[0]) === JSON.stringify(look)) { this.hold(); return; }
-    const make = () => { if (this.gone || this.dress !== key) return; const b = this.net.game.makeBody('hero', null, { hero: true, look }); this.body?.dispose(); this.body = b; b.owner = this; b.strings = this.strings; b.group.visible = false; b.blacken?.(this.arm); this.hold(); this.dark = Math.max(this.dark, 0.02); };
+    const key = JSON.stringify([look, weapon, second]); if (key === this.dress) return; const { kit } = this.ctx, as = JSON.stringify(look); this.dress = key; this.look = look; this.weapon = weapon; this.second = second;
+    if (this.body && this.worn === as) { this.hold(); return; }
+    const make = () => { if (this.gone || this.dress !== key) return; const b = this.net.game.makeBody('hero', null, { hero: true, look }); this.body?.dispose(); this.body = b; this.worn = as; b.owner = this; b.strings = this.strings; b.group.visible = false; b.blacken?.(this.arm); this.hold(); this.dark = Math.max(this.dark, 0.02); };
     const wait = kit.clothes?.(look); if (wait) wait.then(make, make); else make();
   }
   hold() { const b = this.body; b.equip(this.weapon || null); b.bear?.(this.second || null); b.sheath?.sleep?.(); this.put = true; }

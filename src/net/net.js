@@ -239,6 +239,7 @@ export class Net {
     this.now = this.clock(); if (!this.epoch) return; const { run } = this.ctx;
     for (const a of this.allies) if (!a.away && this.now - a.heard > AWAY) { a.away = true; this.inherit(a.seat); }
     if ((this.asked -= real) <= 0) { this.asked = 0.25; if (run.state === 'place') this.share(); this.mirror(); }
+    if ((this.again = (this.again || 0) - real) <= 0) { this.again = 4; this.dress = ''; }          // a word can be lost: what he holds is said again
     if ((this.minds -= real) <= 0) { this.minds = 1; for (const e of this.ctx.enemies) if (e.alive && !e.strings && e.aware && (ALONE.has(e.type) || e.type === 'ancien')) this.say('mind', { n: e.nid, s: this.mindOf(e) }); }
     if (run.fallen && !this.hope) run.death();
     this.owed = Math.min(EVERY * 2, this.owed + real); if (this.owed < EVERY) return; this.owed -= EVERY; if (this.busy) this.tell();
