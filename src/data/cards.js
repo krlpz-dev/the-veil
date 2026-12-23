@@ -46,7 +46,7 @@ export const CARDS = {
   grudge: { of: 'endurance', rare: 1, art: 'grudge', tiers: [{ back_at: 1.4 }, { back_at: 1.8 }] },
   doll: { of: 'endurance', rare: 2, art: 'doll', tiers: [{ left: 0.15 }] },
   stone: { of: 'endurance', rare: 1, art: 'stone', cool: [60, 45], tiers: [{ lasts: 4, takes: 0.3 }, { lasts: 6, takes: 0.3 }] },
-  suture: { of: 'endurance', rare: 1, art: 'suture', cool: [90, 70], tiers: [{ gives: 0.2 }, { gives: 0.35 }] },
+  suture: { of: 'endurance', rare: 1, art: 'suture', cool: [90, 70], tiers: [{ gives: 0.2 }, { gives: 0.35, all: 1 }] },
   // ---- stealth
   hood: { of: 'stealth', rare: 0, art: 'hood', tiers: [{ seen: 0.88 }, { seen: 0.76 }, { seen: 0.62 }] },
   patience: { of: 'stealth', rare: 0, art: 'patience', tiers: [{ wait_for: 2, after: 1.4 }, { wait_for: 1.5, after: 1.8 }] },

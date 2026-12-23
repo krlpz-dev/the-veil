@@ -6,6 +6,7 @@ import { CARDS } from '../data/cards.js';
 // A level is owed to him. Three cards are laid down, one is touched: the two others go out, and it goes into him.
 //
 //   await ui.cards()      deals as long as something is owed. ui.who.draw() -> [{id, tier}], ui.who.take(id)
+// He begins at level 1 on the screen, and growth.level counts those he has gained.
 // The game holds its breath meanwhile, unless he is not alone (ui.who.together).
 const EARLY = 0.55, clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -14,7 +15,7 @@ export async function cards(ui) {
   const el = ui.open('deal'), holds = !who.together; let gone = false; if (holds) { ui.held = true; ui.audio?.duck?.(0.6, 0.4); }
   el.onclose = () => { if (gone) return; gone = true; if (holds) ui.held = false; ui.audio?.duck?.(0, 0.4); };
   const dim = dimmer(ui, el, 0.2); dim(0); clock.run(0.25, dim, { by: ui.ease.out }); await ui.fonts;
-  while (growth.owed > 0 && ui.screen === el) { const three = who.draw(); if (!three.length) break; const id = await deal(ui, el, three, growth.level - growth.owed + 1); if (!id) break; taken.push(id); }
+  while (growth.owed > 0 && ui.screen === el) { const three = who.draw(); if (!three.length) break; const id = await deal(ui, el, three, growth.level - growth.owed + 2); if (!id) break; taken.push(id); }
   if (ui.screen === el) { el.style.pointerEvents = 'none'; await clock.run(0.25, (k) => dim(1 - k)); ui.close(el); } return taken;
 }
 

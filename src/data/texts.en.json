@@ -436,8 +436,8 @@
       "name": "Suture",
       "line": "",
       "effects": [
-        "You close your wounds and get 20% of your life back.",
-        "You close your wounds and get 35% of your life back."
+        "You close your worst wound and get 20% of your life back.",
+        "You close all your wounds and get 35% of your life back."
       ]
     },
     "hood": {

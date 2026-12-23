@@ -8,7 +8,7 @@ export const use = {
   second: (ctx, g, t) => { g.free = Math.max(g.free, t.lasts); ctx.hero.inhale(1); return true; },
   bleed: ({ hero }, g, t) => { if (hero.breath > 0.95 || hero.light <= t.costs + 0.02) return false; hero.light -= t.costs; hero.inhale(1); return true; },
   stone: (ctx, g, t) => { g.hard = t.lasts; ctx.relics.apply(); return true; },
-  suture: ({ hero, relics }, g, t) => { if (hero.light >= relics.maxLight - 0.01) return false; g.give(t.gives); return true; },
+  suture: ({ hero, relics, wounds }, g, t) => { if (!wounds.list.length && hero.light >= relics.maxLight - 0.01) return false; if (t.all) wounds.rest(); else wounds.closes(wounds.worst); g.give(t.gives); return true; },
   smoke: (ctx, g, t) => { const l = near(ctx, t.reach).filter((e) => e.awake !== false); if (!l.length) return false; for (const e of l) e.stun?.(t.stun, 'freeze'); g.sure = Math.max(g.sure, t.stun + 1); return true; },
   cinder: (ctx, g, t) => { const l = near(ctx, t.reach).slice(0, 5); for (const e of l) ctx.relics.ignite(e); return l.length > 0; },
   blackstep: ({ hero }, g, t) => { hero.safe = Math.max(hero.safe, t.lasts); g.gone = t.lasts; return true; },

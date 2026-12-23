@@ -117,7 +117,9 @@ const EACH = {
   second(g) { const { hero, growth } = g.ctx; hero.breath = 0.1; assert.ok(growth.use('second')); near(hero.breath, 1); strike(g, 0.5); near(hero.breath, 1); },
   bleed(g) { const { hero, growth } = g.ctx; assert.ok(!growth.use('bleed'), 'he has all his breath'); hero.breath = 0.1; hero.light = 0.5; assert.ok(growth.use('bleed')); near(hero.breath, 1); near(hero.light, 0.42); growth.waits = {}; hero.breath = 0.1; hero.light = 0.09; assert.ok(!growth.use('bleed'), 'never to death'); },
   stone(g) { const { hero, growth } = g.ctx; growth.use('stone'); near(hero.mods.bite, 0.3); assert.ok(growth.firm); run(g, 4.2); near(hero.mods.bite, 1); assert.ok(!growth.firm); },
-  suture(g) { const { hero, growth } = g.ctx; hero.light = growth.ctx.relics.maxLight; assert.ok(!growth.use('suture')); hero.light = 0.4; assert.ok(growth.use('suture')); assert.ok(hero.light >= 0.6 - 1e-9); },
+  suture(g) { const { hero, growth } = g.ctx; hero.light = growth.ctx.relics.maxLight; assert.ok(!growth.use('suture')); hero.light = 0.4; assert.ok(growth.use('suture')); assert.ok(hero.light >= 0.6 - 1e-9);
+    const { wounds } = g.ctx, opens = () => { wounds.reset(); wounds.list.push({ part: 'arm', side: 1, seg: 1, bite: 0.3 }, { part: 'leg', side: 1, seg: 1, bite: 0.5 }); growth.waits = {}; hero.light = growth.ctx.relics.maxLight; };
+    opens(); assert.ok(growth.use('suture')); assert.deepEqual(wounds.list.map((o) => o.part), ['arm'], 'the worst one'); growth.gain('suture'); opens(); assert.ok(growth.use('suture')); assert.equal(wounds.list.length, 0); },
   smoke(g) { const { growth } = g.ctx, e = dummy(g, 3); e.aware = true; assert.ok(growth.use('smoke')); assert.ok(opens(g).sure); },
   cinder(g) { const { growth, relics } = g.ctx, e = dummy(g, 3); assert.ok(growth.use('cinder')); assert.ok(relics.burning(e)); },
   blackstep(g) { const { hero, growth } = g.ctx; hero.safe = 0; assert.ok(growth.use('blackstep')); assert.ok(hero.safe >= 1.5); run(g, 0.5); assert.ok(hero.safe > 0.9); },

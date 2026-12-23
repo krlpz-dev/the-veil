@@ -17,7 +17,7 @@ export function character(ui, host) {
 
   const refresh = () => {
     const { growth: g } = ui.who, wide = el.clientWidth || host.clientWidth || ui.vw, inner = wide - 32; page.replaceChildren();
-    const top = make('div', 'top'), word = new Word(texts.fill(L.level, { n: g.level }), { face: 'big', size: 43, seed: g.level + 4 }); word.set(1, 1.1); top.append(word.el, strip(inner / grid.dot, g.full, true)); page.append(top);
+    const top = make('div', 'top'), word = new Word(texts.fill(L.level, { n: g.level + 1 }), { face: 'big', size: 43, seed: g.level + 4 }); word.set(1, 1.1); top.append(word.el, strip(inner / grid.dot, g.full, true)); page.append(top);
     const list = make('div', 'skills');
     for (const p of SKILLS) {
       const row = make('div', 'skill'), head = make('div', 'head'), n = g.held(p), set = g.set(p), name = new Word(texts.PATHS[p].name, { face: 'small', size: 23, seed: p.length, worn: 0.3 }), rank = new Word(String(g.n[p]), { face: 'small', size: 23, seed: 3, worn: 0.2 }); name.set(1, 1); rank.set(1, 1.2);
