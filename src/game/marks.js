@@ -266,7 +266,7 @@ export class Marks {
   watchLady(dt) {
     const { hero, stage, audio } = this.ctx, l = this.lady, d = Math.hypot(hero.x - l.x, hero.z - l.z), r = stage.lights.gaze.radius || 6;
     if (!l.sprite) {
-      if (d > r * 1.55 + 1.5 || d < r * 0.7) return;
+      if (d > r * 1.55 + 1.5 || d < r * 0.7 || Math.abs(hero.x - l.x) > 3.7) return;                      // on the picture, or it is for nobody
       l.sprite = stage.sprite?.('lady', l.x, l.z, { own: 0.75, flip: l.x > hero.x }) || { alpha: 0, remove() {} }; l.light = stage.pale?.(l.x, 1.2, l.z + 0.4, { radius: 3.4, intensity: 0.5 });
       l.sprite.alpha = 0; this.run.ladySeen = true;
       audio.play('whisper', { gain: 0.28, x: l.x - hero.x, rate: 0.85 });

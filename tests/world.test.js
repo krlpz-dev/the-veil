@@ -17,6 +17,7 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const SEEDS = +(process.env.SEEDS || 60), WALK = 0.45, LANE = 1.2;
 const segDist = (px, pz, s) => { const dx = s.x2 - s.x1, dz = s.z2 - s.z1, l = dx * dx + dz * dz, t = l < 1e-9 ? 0 : Math.max(0, Math.min(1, ((px - s.x1) * dx + (pz - s.z1) * dz) / l)); return Math.hypot(px - s.x1 - dx * t, pz - s.z1 - dz * t); };
+const COT = 1.1106, standsBefore = (s, p) => { const f = s.z1 + ((s.z2 - s.z1) * (p.x - s.x1)) / (s.x2 - s.x1); return f > p.z ? (s.h - (f - p.z) / COT) / 1.9 : 0; }; // how much of somebody a wall hides from the picture
 const gap = (s, x, z) => (s.type === 'circle' ? Math.hypot(s.x - x, s.z - z) : segDist(x, z, s)) - s.r;
 const room = (z, x, y, skip) => { let m = 1e9; for (const s of z.solids) if (!skip || !skip(s)) m = Math.min(m, gap(s, x, y)); return m; };
 
@@ -88,7 +89,9 @@ function check(z, node, tag) {
   for (const k of ['fire', 'page', 'loot']) if (z.marks[k] && !reach(z.marks[k].x, z.marks[k].z, 1.35)) fail(`${k} out of reach`);
   if (z.kind === 'depart') { const { chest: c, stash } = z.marks; if (!c || !reach(c.x, c.z, 1.35)) fail('nothing to open'); else if (Math.hypot(c.x - z.entry.x, c.z - z.entry.z) > 3.4) fail('his things are far away'); if (!(stash?.length > 1) || stash.some((q) => !reach(q.x, q.z, 1.1))) fail('nothing to look for'); if (!z.spawns.length || z.spawns.some((q) => !/^(frais|gueux)/.test(q.type) || !q.weak)) fail('somebody strong is there'); }
   if (z.kind === 'feu') { const f = z.marks.fire; if (!f || !z.camp) fail('no fire'); else if (z.props.filter((p) => Math.hypot(p.x - f.x, p.z - f.z) < 3.4 && !PLANT.test(p.id)).length < 5) fail(`${z.camp}: nothing left round the fire`); } if (z.kind === 'page' && !z.marks.page) fail('no page'); if (z.kind === 'boss' && !z.marks.medallion) fail('no medallion'); if ((z.kind === 'feu' || z.kind === 'page' || z.kind === 'silence') && z.spawns.some((s) => !s.still && s.type !== 'precedent')) fail('somebody in a safe place');
-  if (z.marks.lady) { const p = z.marks.lady; if (!onFloor(p.x, p.z, w) || Math.hypot(p.x - z.entry.x, p.z - z.entry.z) < 9) fail('the lady is badly placed'); }
+  if (z.marks.lady) { const p = z.marks.lady; if (!onFloor(p.x, p.z, w) || Math.hypot(p.x - z.entry.x, p.z - z.entry.z) < 9) fail('the lady is badly placed');
+    if (z.arches.some((a) => a.z > p.z && a.z - p.z < a.h * COT && Math.abs(a.x - p.x) < a.w / 2 + 0.6) || z.solids.some((s) => s.wall !== undefined && Math.abs(s.x2 - s.x1) > 0.05 && (p.x - s.x1) * (p.x - s.x2) < 0 && standsBefore(s, p) > 0.35)) fail('the lady is behind a wall');
+    if (!z.lanes.some((l) => l.some(([x, y]) => { const e = Math.hypot(x - p.x, y - p.z); return e > 5.4 && e < 13 && Math.abs(x - p.x) < 3.6; }))) fail('he never has the lady before his eyes'); }
   const n = z.splat.w * z.splat.h * 4; if (z.splat.data.length !== n || z.splat.w !== Math.round(W * 4) || z.splat.h !== Math.round(L * 4)) fail('splat size');
   return { wide, still, bad };
 }

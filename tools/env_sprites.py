@@ -133,8 +133,8 @@ ITEMS = {
     'stump_2': dict(w=1.5, a=(.5, .6), m='wood', lum=.25, sat=.65, cut=4, like='stump'),
     'table': dict(w=1.45, a=(.49, .75), m='wood', lum=.26, sat=.62, cut=4, like='crates', h=.8, solid=.6, cast=.4, set=['foret', 'ruines']),
 
-    'lady': dict(w=.86, a=(.42, .93), m='cloth', lum=.62, sat=.3, cut=1),
-    'lady_wake': dict(w=1.06, a=(.44, .92), m='cloth', lum=.62, sat=.3, cut=1),
+    'lady': dict(w=1.16, a=(.40, .93), m='cloth', lum=.47, sat=1, cut=1),
+    'lady_wake': dict(w=1.13, a=(.38, .92), m='cloth', lum=.47, sat=1, cut=1),
     'bones': dict(w=0.88, a=(.5, .55), m='bone', lum=.36, sat=.6, cut=2, flat=True),
     'bones_2': dict(w=0.95, a=(.5, .60), m='bone', lum=.36, sat=.6, cut=2, flat=True, like='bones'),
     'bones_3': dict(w=0.72, a=(.5, .60), m='bone', lum=.36, sat=.6, cut=2, flat=True, like='bones'),
