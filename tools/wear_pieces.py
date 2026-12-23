@@ -735,3 +735,58 @@ def paint_flayed(q, c):
 
 
 PIECES['flayed'] = {**PIECES['body'], 'shape': 'body', 'extra': paint_flayed}
+
+
+# ---- him, without his clothes ----
+
+HEM, BELT = .665, .985
+
+
+def braies(P):
+    """Where his linen drawers are, 0..1."""
+    x, y = np.abs(P[..., 0]), P[..., 1]
+    return step(HEM - .004, HEM + .004, y) * step(BELT + .003, BELT - .003, y) * step(.30, .28, x)
+
+
+def make_bare(b, work, log):
+    """The whole of him. The drawers are his own shape, a little wider, with folds."""
+    s = make_body(b, work, log)
+    V, F = s['V'], s['F']
+    a = V[F]
+    n = np.zeros_like(V)
+    np.add.at(n, F.ravel(), np.repeat(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), 3, 0))
+    n = norm(n)
+    k = braies(V)
+    fall = np.clip((BELT - V[:, 1]) / (BELT - HEM), 0, 1)
+    fold = fbm(V * [1, .30, 1], 26, 21, 3)
+    s['V'] = V + n * (k * (.009 + .013 * fall + .010 * fold * (.4 + fall)))[:, None]
+    s['covered'] = None
+    return s
+
+
+def what_bare(q):
+    return {'skin': 1, 'linen': braies(q.P), 'eye': step(.4, .6, q.A['eye'])}
+
+
+def paint_bare(q, c):
+    c = PIECES['body']['extra'](q, c)
+    P, x, y, z, ax = q.P, q.x, q.y, q.z, np.abs(q.x)
+    k = q.W['linen']
+    front = step(-.01, .03, z)
+    trunk = step(.98, 1.02, y) * step(1.46, 1.40, y) * q.W['skin']
+    c[..., 0] -= .10 * trunk * front * bump(ax, .072, .013) * bump(y, 1.262, .013)                         # nipples
+    c[..., 1] += .018 * trunk * front * bump(ax, .072, .013) * bump(y, 1.262, .013)
+    c[..., 0] -= .16 * trunk * front * bump(ax, 0, .006) * bump(y, 1.045, .008)                            # navel
+    c = seam(q, c, np.where(k > .5, y - HEM - .012, 1), .0016, .06, y * 0 + x)
+    c = seam(q, c, np.where(k > .5, y - BELT + .026, 1), .0022, .07)
+    c = seam(q, c, np.where((k > .5) & (z > .0) & (y > .82), ax - .004, 1), .0018, .06)
+    c = stains(q, c, k * step(.55, .85, np.clip(noise(P, 12, 71) * .5 + .5, 0, 1)) * .6, .16, .014, .022)
+    return c
+
+
+def parts_bare(m, planes):
+    return {'bare': soup(m)}
+
+
+PIECES['bare'] = {**PIECES['body'], 'make': make_bare, 'tris': 4600, 'what': what_bare, 'extra': paint_bare, 'parts': parts_bare,
+                  'look': {**PIECES['body']['look'], 'linen': {**LINEN, 'L': .33, 'hue': (.006, .022), 'form': 1.5}}}

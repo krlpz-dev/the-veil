@@ -1,0 +1,18 @@
+import { Word } from './word.js';
+import { copy, engraving } from './fine.js';
+import { SKILLS } from '../data/skills.js';
+
+// How far he has come: his level, then each of the six skills with its rank, how close the next one is, and what it changes for him in one sentence. Nothing has a frame here.
+//
+//   const page = attributes(ui, host)     fills host, which has a width and a height.   page.remove()
+const ART = { strength: 'grudge', dexterity: 's_finger', breath: 's_lung', endurance: 's_ribs', stealth: 'hood', void: 'remous' };
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, clamp = (v) => Math.min(1, Math.max(0, v)), bar = (k) => { const b = make('em'), i = make('i'); i.style.width = `${(clamp(k) * 100).toFixed(0)}%`; b.append(i); return b; };
+
+export function attributes(ui, host) {
+  const { texts, clock } = ui, { growth: g } = ui.who, el = make('div', 'who'), H = host.clientHeight || ui.vh, tight = H < 580, top = make('div', 'top3'), high = (H - (tight ? 58 : 84)) / SKILLS.length, level = new Word(texts.fill(texts.LEVEL.level, { n: g.level + 1 }), { face: 'big', size: tight ? 34 : 43, seed: g.level + 4, worn: 0.25 }); level.set(1, 1.15); top.style.height = `${tight ? 58 : 84}px`; top.append(level.el, bar(g.full)); el.append(top);
+  const rows = SKILLS.map((p) => {
+    const r = make('div', 'skill3'), art = make('div', 'art3'), said = make('div', 'said3'), line = make('div', 'name3'), name = new Word(texts.PATHS[p].name, { face: 'small', left: true, size: tight ? 25 : 30, seed: p.length, worn: 0.25 }), side = Math.min(84, high - 10); name.set(1, 1.15); r.style.height = `${high}px`; r.dataset.skill = p; art.style.width = `${side}px`; engraving(ui, ART[p]).then((c) => art.append(copy(c, side, high - 8)));
+    line.append(name.el, make('b', '', String(g.n[p]))); said.append(line, bar(g.along(p)), make('p', '', texts.PATHS[p].effect)); r.append(art, said); el.append(r); return r;
+  });
+  host.append(el); if (!ui.still) rows.forEach((r, i) => { r.style.opacity = 0; clock.run(0.22, (k) => { r.style.opacity = k; r.style.transform = `translateX(${(1 - ui.ease.out(k)) * 14}px)`; }, { delay: i * 0.035 }); }); return { el, remove() { el.remove(); } };
+}

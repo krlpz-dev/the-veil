@@ -80,6 +80,13 @@
     "none": "Nothing there."
   },
   "PACK": {
+    "equipment": "Equipment",
+    "flesh": "Flesh",
+    "attributes": "Attributes",
+    "skills": "Skills",
+    "part": "Touch a part of him to see what can go there.",
+    "fits": "{name}. You carry this:",
+    "nofit": "You carry nothing for it.",
     "inventory": "Inventory",
     "character": "Character",
     "close": "Close",
@@ -600,7 +607,7 @@
     "set": "With {n} {skill} cards:",
     "cards": "Cards",
     "none": "No card yet.",
-    "touch": "Touch a star to read the card."
+    "touch": "Touch a card to see what it does."
   },
   "HINTS": {
     "move": "Walk with your left thumb.",

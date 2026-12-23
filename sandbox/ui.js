@@ -55,7 +55,7 @@ const SHOW = {
   hold: () => { ui.who = null; return ui.hold(); },
   pack: (o) => { somebody(o); return ui.pack(); }, 'pack, hurt': () => { somebody({ hurt: ['chest', 'leg'] }); return ui.pack(); },
   cards: (o) => { somebody(o); return ui.cards(); }, play: (o) => { somebody(o); }, learn: (o = {}) => { ui.who.growth.learn(o.path || 'strength', o.v ?? 0.4); },
-  character: (o) => { somebody(o); const el = ui.open('test', 'black'); ui.page_ = ui.character(el); },
+  attributes: (o) => { somebody(o); return ui.pack({ tab: 3 }); }, deck: (o) => { somebody(o); return ui.pack({ tab: 4 }); },
   move: () => ui.hint('move'), strike: () => ui.hint('strike'), dodge: () => ui.hint('dodge'), heavy: () => ui.hint('heavy'), 'no hint': () => ui.hint(null),
   sound: () => { audio.unlock(); audio.play('hit_flesh'); say('hit_flesh'); }, forest: () => { audio.unlock(); audio.loop('amb_forest', { gain: 0.8, fade: 1 }); audio.music(['explore', 'combat', 'boss', null][turn++ % 4], { fade: 1.5 }); }, hush: () => audio.hush(1.5, 1),
 };

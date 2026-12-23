@@ -19,7 +19,6 @@ import { hint } from './hint.js';
 import { tale } from './tale.js';
 import { cards } from './cards.js';
 import { Powers } from './powers.js';
-import { character } from './character.js';
 import { Quick } from './quick.js';
 import { POOR } from '../data/weapons.js';
 
@@ -36,7 +35,7 @@ import { POOR } from '../data/weapons.js';
 //   await ui.page() -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused')
 //   await ui.death({places, kills})                   resolves at the tap on "Again".  ui.gone(): his body is no longer there
 //   await ui.ending({depth}) -> 'look' | 'turn'
-//   await ui.cards()                                  a level is owed: three cards, he takes one: cards.js.  ui.character(host): what he has become, for the page that gives it room
+//   await ui.cards()                                  a level is owed: three cards, he takes one: cards.js
 //   ui.powers     what he learns, the mark of a level, and the cards he uses with his thumb: powers.js
 //   ui.quick      what he can use at once, in the corner: quick.js
 //   ui.pause      true while the interface holds the game (pause, phone on its side)
@@ -77,7 +76,6 @@ export class UI {
   ending(o) { return this.guard(ending(this, o), 'turn'); }
   hint(key, at) { hint(this, key, at); }
   cards() { return this.guard(cards(this), []); }
-  character(host) { return character(this, host); }
   // What he carries, if there is somebody to look at. The pause, when the phone is put away in the middle of something.
   looks() { return this.held ? undefined : this.who?.here ? this.pack() : this.hold(); }
   pack(o) { return this.guard(pack(this, o), null); }
