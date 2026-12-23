@@ -1,6 +1,7 @@
 import { Word } from './word.js';
 import { switches } from './pause.js';
 import { Vapour } from './vapour.js';
+import { choose, kept as song, wanted } from './song.js';
 
 // Somebody in white stands in a wood at night, beside a great trunk, turned towards whoever is there. One guesses a face under the cloth, and that it breathes. The wind never lets go of her veils.
 // One touch on the word: the wind takes her away in her own light, the ends of the cloth first, her face and her heart last, and the light takes everything.
@@ -26,6 +27,14 @@ export async function title(ui, { open = false, ready = null } = {}) {
   };
   lay(); el.keys = { ok: () => word.click() }; ui.party?.mount?.(el, { call: word }); el.refit = () => { lay(); acc = 1; ui.party?.refresh?.(true); };
 
+  // The music, for whoever has put some in this browser (song.js).
+  const plays = (v) => { if (v && ui.screen === el) ui.audio?.theme?.(v.file, { at: v.at }); return v; }, tune = song().then(plays).catch(() => null);
+  const asks = (name) => {                                                    // the word that asks for a file, then the name of what one hears
+    el.music?.remove(); const m = el.music = ui.choice(name || 'Music', () => { choose().then(plays).then((v) => { if (v) asks(v.name); }); }, { face: name ? 'small' : 'big', size: name ? 24 : 32, seed: 9, sound: null });
+    m.style.cssText = `position:absolute;left:50%;transform:translate(-50%,-50%);padding:14px 40px;top:${Math.round(ui.vh * 0.835 - ui.safe.b * 0.7)}px`; m.word.set(name ? 0.7 : 1); el.append(m);
+  };
+  if (wanted) tune.then((v) => asks(v?.name));
+
   // A finger on her: the light goes there, and the veils make way.
   const touch = [0, 0, 0]; let held = false; const point = (e) => { touch[0] = e.clientX; touch[1] = e.clientY; };
   el.addEventListener('pointerdown', (e) => { if (e.target.closest?.('button')) return; held = true; point(e); }); el.addEventListener('pointermove', (e) => { if (held) point(e); }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; });
@@ -44,7 +53,7 @@ export async function title(ui, { open = false, ready = null } = {}) {
 
   clock.wait(3.4).then(() => ui.audio?.keep?.('halo', 3.4, 1)); await pressed; if (ui.screen !== el) return;
   // ---- the word is touched
-  el.keys = {}; word.style.pointerEvents = 'none'; for (const b of sw) b.remove(); el.onbegin?.(); ui.sound('ui_confirm', { gain: 0.7 }); ui.buzz(14); const w0 = word.word.ink, n0 = name.ink; left = 0; clock.run(0.3, (k) => word.word.set(w0 * (1 - k)));
+  el.keys = {}; word.style.pointerEvents = 'none'; el.music?.remove(); for (const b of sw) b.remove(); el.onbegin?.(); ui.sound('ui_confirm', { gain: 0.7 }); ui.buzz(14); const w0 = word.word.ink, n0 = name.ink; left = 0; clock.run(0.3, (k) => word.word.set(w0 * (1 - k)));
   if (!kept) { left = -1; waits = 0.001; word.word.set(0); word.word.set = () => {}; while (!kept && ui.screen === el) await clock.wait(0.05); if (ui.screen !== el) return; left = 0; }          // she has heard. The night is not there yet
   const from = { ...s }, long = ui.still ? 0.9 : GOES; ui.audio?.stuff?.('halo', { dur: 3.4, gain: 0.5 }); ui.audio?.stuff?.('cloth', { dur: 0.9, gain: 0.14, delay: 0.3 }); ui.audio?.play?.('light_in', { gain: 0.3, rate: 0.7 }); ui.buzz([0, 500, 12, 260, 16, 200, 22, 150, 30]);
   if (here < 0) await Promise.race([pic, clock.wait(0.2)]);

@@ -4,6 +4,7 @@
 //   loops   -> bed (ducked) -> shut (*) -----+-> muffle (low-pass) -> hush -> master -> compressor -> out
 //   music   -> bed                           |                                             (soft clip)
 //   heartbeat -------------------------------------------------------^ (heard from inside, never muffled)
+//   the piece of the title ----------------------------------------------------^ (while it plays, the world is further away)
 //   (*) the world goes away, what is close stays as it is: his own steps, a breath
 
 import { stone } from './stone.js';
@@ -95,7 +96,7 @@ export class AudioBox {
       this.master = gain(this.muted ? 0 : MASTER, this.comp);
       this.hushGain = gain(1, this.master);
       this.low = c.createBiquadFilter(); this.low.type = 'lowpass'; this.low.frequency.value = 20000; this.low.Q.value = 0.4; this.low.connect(this.hushGain);
-      this.sfx = gain(1, this.low); this.far = c.createBiquadFilter(); this.far.type = 'lowpass'; this.far.frequency.value = 20000; this.far.Q.value = 0.3; this.farGain = gain(1, this.low); this.far.connect(this.farGain); this.bed = gain(1, this.far); this.inside = gain(1, this.hushGain);
+      this.sfx = gain(1, this.low); this.far = c.createBiquadFilter(); this.far.type = 'lowpass'; this.far.frequency.value = 20000; this.far.Q.value = 0.3; this.under = gain(1, this.low); this.farGain = gain(1, this.under); this.far.connect(this.farGain); this.bed = gain(1, this.far); this.inside = gain(1, this.hushGain);
       for (let i = 0; i < VOICES; i++) {
         const out = gain(0, null), pan = c.createStereoPanner ? c.createStereoPanner() : null, far = c.createBiquadFilter();
         far.type = 'lowpass'; far.frequency.value = 20000;
@@ -120,11 +121,11 @@ export class AudioBox {
 
   // Tabs that sleep, calls that interrupt: the next touch wakes the sound again.
   arm() {
-    const wake = () => { if (this.ctx && this.ctx.state !== 'running' && !document.hidden && !this.muted) this.ctx.resume?.()?.catch?.(() => {}); };
+    const wake = () => { if (document.hidden || this.muted) return; if (this.ctx && this.ctx.state !== 'running') this.ctx.resume?.()?.catch?.(() => {}); this.sing(); };
     for (const n of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(n, wake, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => {
       if (!this.ctx) return;
-      if (document.hidden) { this.ctx.suspend?.()?.catch?.(() => {}); this.silentTag?.pause(); } else { wake(); this.silentTag?.play?.()?.catch?.(() => {}); }
+      if (document.hidden) { this.ctx.suspend?.()?.catch?.(() => {}); this.silentTag?.pause(); this.rest(); } else { wake(); this.silentTag?.play?.()?.catch?.(() => {}); }
     });
     window.addEventListener('pageshow', wake);
   }
@@ -134,7 +135,7 @@ export class AudioBox {
   set on(v) {
     this.muted = !v; if (!this.ctx) return;
     this.ramp(this.master.gain, v ? MASTER : 0, 0.05);
-    if (v) this.ctx.resume?.()?.catch?.(() => {}); else setTimeout(() => { if (this.muted) this.ctx.suspend?.()?.catch?.(() => {}); }, 120);
+    if (v) { this.ctx.resume?.()?.catch?.(() => {}); this.sing(); } else { this.rest(); setTimeout(() => { if (this.muted) this.ctx.suspend?.()?.catch?.(() => {}); }, 120); }
   }
 
   // ---- one-shots
@@ -287,6 +288,25 @@ export class AudioBox {
     const L = this.loopTable['music_' + kind]; if (!L) return;
     this.buffer('music_' + kind).then((b) => { if (b) swap(b, L); });
   }
+
+  // ---- the piece of the title
+
+  // One long piece, that is read as it is heard and never decoded as a whole. src: an address, or a file (Blob). at: the second it begins at, and comes back to.
+  // A browser says nothing before it has been touched: it begins at once where that is allowed, else with the first touch. Without src it goes away.
+  theme(src, { at = 0, gain = 0.8, fade = 2 } = {}) {
+    const old = this.song; if (old && src && old.src === src && old.at === at) return; this.song = null;
+    if (old) { const out = Math.max(0.05, fade); if (old.g) this.ramp(old.g.gain, 0, out); setTimeout(() => { old.el.pause(); old.el.removeAttribute('src'); old.el.load(); if (old.url) URL.revokeObjectURL(old.url); try { old.g?.disconnect(); } catch { /* gone */ } }, out * 1000 + 60); }
+    if (!src || typeof Audio !== 'function') { if (this.ctx) this.ramp(this.under.gain, 1, Math.max(0.05, fade)); return; }
+    const el = new Audio(), url = typeof src === 'string' ? null : URL.createObjectURL(src), s = this.song = { src, at, gain, fade, el, url, g: null, on: false, asks: false }, from = () => { if (at > 0 && at < (el.duration || 1e9) && el.currentTime < at) el.currentTime = at; };
+    el.preload = 'auto'; el.addEventListener('loadedmetadata', from); el.addEventListener('ended', () => { el.currentTime = at < el.duration ? at : 0; if (this.song === s && s.on) el.play().catch(() => {}); }); el.src = url || src; this.sing();
+  }
+  sing() {
+    const s = this.song; if (!s || s.on || s.asks || this.muted) return; this.start(); const c = this.ctx; if (!c) return; s.asks = true;
+    try { if (!s.g) { const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(s.el).connect(g); g.connect(this.master); s.g = g; } if (c.state !== 'running') c.resume?.()?.catch?.(() => {}); } catch (e) { this.warn(e); }
+    s.el.play().then(() => { s.asks = false; if (this.song !== s) return; s.on = true; if (s.g) this.ramp(s.g.gain, s.gain, s.fade); this.ramp(this.under.gain, 0.3, s.fade); }, () => { s.asks = false; });
+  }
+  // Nobody listens: it waits where it is.
+  rest() { const s = this.song; if (!s) return; s.on = false; s.el.pause(); }
 
   // ---- what is done to everything
 

@@ -93,7 +93,7 @@ export class Run {
     if (this.telling) return;
     this.state = 'place'; this.playing = !this.hidden; this.started = g.time;
     g.remember(ctx.kit.meta.startRun);
-    this.ambience(1.6); ctx.ui.reveal?.();
+    this.ambience(1.6); ctx.audio.theme?.(null, { fade: 7 }); ctx.ui.reveal?.();
     this.co.run(this.wake());
     if (this.fell) { this.fell = false; this.lines.deeper(ctx.meta.depth); }       // it is not quite the same night any more
     if (this.hidden) this.co.run(this.comes(this.hidden)); else { this.arrive(); this.teach(); }
