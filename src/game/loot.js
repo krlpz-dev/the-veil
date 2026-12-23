@@ -13,7 +13,8 @@ export function offer(run, n = 1, { weapon = 0.55 } = {}) {
     for (let i = 0; i < pool.length; i++) { r -= pool[i].w; if (r <= 0) return pool.splice(i, 1)[0]; }
     return pool.pop();
   };
-  if (weaponPool.length && rng.chance(things.get('rest') ? weapon * 0.55 : weapon)) out.push(draw(weaponPool));
+  const told = run.boons?.due(), i = relicPool.findIndex((p) => p.id === told); if (i >= 0) out.push(...relicPool.splice(i, 1));                                       // somebody had written its name
+  if (out.length < n && weaponPool.length && rng.chance(things.get('rest') ? weapon * 0.55 : weapon)) out.push(draw(weaponPool));
   while (out.length < n && relicPool.length) out.push(draw(relicPool));
   while (out.length < n && weaponPool.length) out.push(draw(weaponPool));
   const items = rng.shuffle(out).map(({ kind, id }) => ({ kind, id }));

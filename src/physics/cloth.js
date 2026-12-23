@@ -120,8 +120,14 @@ export class Cape extends Cloth {
     this.from = new Int32Array(this.n); this.reach = F(this.n);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { this.from[id(c, r)] = c; this.reach[id(c, r)] = r * row * 1.015; }
     this.cap = F(12 * 7); this.cap0 = F(12 * 7); this.old = F(3); this.go = F(3); this.time = 0;
+    this.caught = null;
     this.straps = [null, null].map(() => ({ ends: null, a: F(6), b: F(6), tied: false }));      // what is worn over the wool: its two ends now, or null, and where they were
     this.build(torn, makeRng(seed));
+  }
+
+  // A hand that keeps it open. { joint, c, r, at }: which point of the net it has, and where that is from the joint. null: it lets go, and the wool falls back.
+  catches(o) {
+    if (this.caught) this.free[this.caught.i] = 1; this.caught = o ? { i: o.r * this.cols + o.c, c: o.c, j: this.at[o.joint], at: o.at, from: F(3), to: F(3), known: false } : null; if (o) this.free[this.caught.i] = 0;
   }
 
   // Bodies the cloth must stay out of: 7 numbers each, ends and radius. Without a list: a clothed torso, a skirt that follows the thighs, calves.
@@ -157,11 +163,12 @@ export class Cape extends Cloth {
     const wk = 1 / dt, e = 1 - Math.exp(-dt * 20), g = this.go; g[0] += (dx * wk - g[0]) * e; g[1] += (dy * wk - g[1]) * e; g[2] += (dz * wk - g[2]) * e; if (!(Math.abs(g[0]) + Math.abs(g[1]) + Math.abs(g[2]) < 20)) g.fill(0);
     const hip = this.at.Hips * 3, n = Math.max(1, Math.ceil(dt * RATE - 1e-6)), h = dt / n, w = wind || NONE, floor = !this.floorAt || this.floorAt(pos[k], pos[k + 2]) > -1 ? 0.014 : -1e9;
     const gust = 1 + 0.5 * Math.sin(this.time * 1.7) + 0.35 * Math.sin(this.time * 4.1 + 1), { bx, by, bz, main } = this;
+    const { caught } = this; if (caught) { const { from, to, at, j: q } = caught; from.set(to); turn(quat, q * 4, at[0], at[1], at[2], to, 0, pos[q * 3], pos[q * 3 + 1], pos[q * 3 + 2]); if (!caught.known) { caught.known = true; from.set(to); } }
     this.share = 1 / n; const { straps } = this; for (const o of straps) { if (o.ends) { o.a.set(o.tied ? o.b : o.ends); o.b.set(o.ends); } o.tied = !!o.ends; }
     for (let s = 1; s <= n; s++) {
       const t = s / n; this.normals();
       this.fall(h, w.x * gust, w.y * gust, w.z * gust, G, g);
-      for (let i = 0; i < cols * 3; i++) x[i] = a0[i] + (a1[i] - a0[i]) * t;
+      for (let i = 0; i < cols * 3; i++) x[i] = a0[i] + (a1[i] - a0[i]) * t; if (caught) for (let i = 0; i < 3; i++) x[caught.i * 3 + i] = caught.from[i] + (caught.to[i] - caught.from[i]) * t;
       this.hold(); this.hold(main); this.tether(this.from, this.reach); this.collide(t, floor, bx, by, bz); this.hold(main); for (const o of straps) if (o.ends) this.press(o, t); this.collide(t, floor, bx, by, bz);
       this.behind(pos[k], pos[k + 2], pos[hip], pos[hip + 2]); this.speeds(h); this.smooth(h);
     }
@@ -181,7 +188,8 @@ export class Cape extends Cloth {
   // The cape belongs to the back: a quick turn wraps it round a shoulder, never round the chest.
   behind(px, pz, qx, qz) {
     const { cols, n, x, o, bx, bz } = this, l = Math.sqrt(bx * bx + bz * bz); if (l < 0.55) return; const Bx = bx / l, Bz = bz / l;
-    for (let i = cols; i < n; i++) {
+    const { caught } = this; for (let i = cols; i < n; i++) {
+      if (caught && Math.abs((i % cols) - caught.c) < 4) continue;                               // the side that is held can be anywhere
       const a = i * 3, t = Math.min(1, i / n * 1.6), dx = x[a] - px - (qx - px) * t, dz = x[a + 2] - pz - (qz - pz) * t, b = dx * Bx + dz * Bz, s = dx * Bz - dz * Bx, w = s < 0 ? -s : s, k = 0.1 + 0.35 * t, over = -k * w - b; // b: behind, s: aside
       if (over <= 0) continue;
       const c = over / (1 + k * k), sg = s < 0 ? -1 : 1, eb = c, es = sg * c * k; // to the nearest point of the allowed side

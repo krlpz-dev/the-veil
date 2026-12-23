@@ -1,6 +1,7 @@
 import { Mesh } from 'three';
 import { poses } from '../anim/beside.js';
-import { qmuli, qrot } from '../anim/flat.js';
+import { twin } from '../anim/flesh.js';
+import { qarc, qmuli, qrot } from '../anim/flat.js';
 import { J } from '../anim/skeleton.js';
 import { villager } from '../data/wear.js';
 import { nearestOnPath } from '../world/geom.js';
@@ -38,10 +39,10 @@ export class Hand {
   dispose() { this.sprite.remove(); }
 }
 
-// Somebody made of flesh: he breathes, he looks up, he can be killed.
+// Somebody made of flesh: he breathes, he looks up, he can be killed. What falls from his hands is iron like any other (marks.js), and has the same name on all the phones.
 class Someone {
   constructor(me, look, weapon, first) {
-    this.me = me; this.here = true; this.gone = false; this.first = first; this.body = null; const { ctx, at } = me, make = () => {
+    this.me = me; this.here = true; this.gone = false; this.nid = 'met'; this.first = first; this.body = null; const { ctx, at } = me, make = () => {
       if (this.over) return; const b = (this.body = ctx.makeBody('hero', weapon, { hero: true, look })); b.x = at.x; b.y = 0; b.z = at.z; b.yaw = at.yaw; if (b.asset?.clips?.skel) poses(b.asset, this.makes); this.stands(b); this.has?.(b); b.update(1 / 60); this.after?.(0);
     }, wait = ctx.kit.clothes?.(look); if (wait) wait.then(make, make); else make();
   }
@@ -52,18 +53,19 @@ class Someone {
     const { body: b, me: { at, ctx: { hero } } } = this, dx = hero.x - b.x, dz = hero.z - b.z, off = Math.atan2(dx, dz) - b.yaw, turn = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))); if (at && hero.alive && Math.hypot(dx, dz) < SEES && turn < TURNS) b.look(hero.x, hero.body?.anim?.still ? 1.0 : this.lifts || 1.55, hero.z); else b.look(null);
   }
   // Along the way, in the direction one goes, until nobody sees him any more.
-  goes(dt) {
+  goes(dt, fast = WALKS) {
     const { body: b, me: { build, ctx } } = this, { hero, net } = ctx, l = this.road ||= road(build, b); if (this.i === undefined) { this.i = l.findIndex((p) => p === near(l, b)); this.pace = 0; }
     while (this.i < l.length - 1 && Math.hypot(l[this.i][0] - b.x, l[this.i][1] - b.z) < 0.7) this.i++; const [x, z] = l[this.i], dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz) || 1, want = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(want - b.yaw), Math.cos(want - b.yaw));
-    b.yaw += Math.max(-2.6 * dt, Math.min(2.6 * dt, turn)); this.pace += (WALKS * Math.max(0.25, Math.cos(turn)) - this.pace) * Math.min(1, dt * 3); b.x += Math.sin(b.yaw) * this.pace * dt; b.z += Math.cos(b.yaw) * this.pace * dt; b.anim.loco(this.pace, b.yaw);
+    b.yaw += Math.max(-2.6 * dt, Math.min(2.6 * dt, turn)); this.pace += (fast * Math.max(0.25, Math.cos(turn)) - this.pace) * Math.min(1, dt * 3); b.x += Math.sin(b.yaw) * this.pace * dt; b.z += Math.cos(b.yaw) * this.pace * dt; b.anim.loco(this.pace, b.yaw);
     const eyes = [hero, ...(net?.there || [])], away = Math.min(...eyes.map((h) => Math.hypot(h.x - b.x, h.z - b.z))); if (away > FAR || (this.i >= l.length - 1 && d < 0.8)) this.dim = 1e-3;
   }
-  fades(dt) { this.dim = Math.min(1, this.dim + dt / FADES); this.body.fade(this.dim); if (this.dim >= 1) { this.gone = true; this.body.group.visible = false; } }
+  // What he has let fall stays where it is.
+  fades(dt) { const b = this.body; this.dim = Math.min(1, this.dim + dt / (this.quick || FADES)); b.fade(this.dim); if (this.dim >= 1) { this.gone = true; for (const m of b.group.children) if (!b.loose.some((l) => l.mesh === m)) m.visible = false; } }
   // He falls where he is, and nothing of him is in the way any more.
   dies({ x, y, z, dir }) {
-    const { ctx, run } = this.me, { stage, feel, audio } = ctx, b = this.body; this.me.frees(); this.here = false; this.dead = true; b.look(null); if (this.lets) b.equip(null);
-    feel.stop(0.07); stage.cam.kick?.(dir.x, dir.z, 0.12); stage.fx.blood({ x, y, z }, { x: dir.x * 4, y: 0.8, z: dir.z * 4 }, 0.7, 'red'); stage.decals.splat?.(b.x, b.z, 0.5); audio.play('hit_flesh', { gain: 0.95, rate: 0.9 }); audio.play('blood_splat', { gain: 0.5, delay: 0.2 }); ctx.ui.buzz?.(16);
-    b.die(dir, 1.1, { x, y, z }); if (this.lets) { const m = run.marks.add('rest', { x: b.x + 0.3 * Math.sin(b.yaw), z: b.z + 0.3 * Math.cos(b.yaw) }); m.items = [thing(this.lets)]; m.after = 1; m.uid = 'his ' + this.lets; run.marks.hears(m); }
+    const { stage, feel, audio, ui } = this.me.ctx, b = this.body; this.me.frees(); this.here = false; this.dead = true; b.look(null); feel.stop(0.07); stage.cam.kick?.(dir.x, dir.z, 0.12); audio.play('hit_flesh', { gain: 0.95, rate: 0.9 }); ui.buzz?.(16);
+    if (this.dry) { stage.fx.dust({ x, y, z }, 0.3, 9); audio.play('body_fall', { gain: 0.6, rate: 0.85, delay: 0.45 }); } else { stage.fx.blood({ x, y, z }, { x: dir.x * 4, y: 0.8, z: dir.z * 4 }, 0.7, 'red'); stage.decals.splat?.(b.x, b.z, 0.5); audio.play('blood_splat', { gain: 0.5, delay: 0.2 }); }
+    b.die(dir, 1.1, { x, y, z });
   }
   update(dt) { const b = this.body; if (!b || this.gone) return; if (!this.dead) { if (this.dim) this.fades(dt); else this.lives(dt); } if (this.gone) return; b.update(dt); this.after?.(dt); }
   struck(c) { if (this.dead || !this.body || this.dim) return false; this.dies(c); return true; }
@@ -75,13 +77,13 @@ const road = (build, p) => build.lanes.reduce((a, l) => (nearestOnPath(p.x, p.z,
 // A man in rags who gives his dagger away.
 export class Giver extends Someone {
   static not = ({ things }) => things.has('dague');
-  constructor(me) { super(me, RAGS, 'dague', 'gives_out'); this.high = HOLDS; this.kneels = false; this.lets = 'dague'; this.shine = 1; }
+  constructor(me) { super(me, RAGS, 'dague', 'gives_out'); this.high = HOLDS; this.kneels = false; this.shine = 1; }
   get makes() { return 'gives'; }
   lives(dt) {
     if (this.leaves) { this.goes(dt); return; } if (!this.here) { this.body.look(null); return; } this.watches();
     if ((this.shine -= dt) <= 0) { const { stage, hero } = this.me.ctx, b = this.body, e = b.blade; this.shine = glints(); if (e && Math.hypot(hero.x - b.x, hero.z - b.z) < FROM) stage.fx.glint({ x: e.bx, y: e.by + 0.02, z: e.bz + 0.03 }, 0.8, 'load'); }
   }
-  turns(how) { const b = this.body; this.here = false; if (!b) return; if (how === 'yes') { this.lets = null; b.equip(null); b.anim.pose(null, { blend: 0.6 }); this.leaves = true; } else b.anim.pose('gives_kept', { loop: true, blend: 0.5 }); }
+  turns(how) { const b = this.body; this.here = false; if (!b) return; if (how === 'yes') { b.equip(null); b.anim.pose(null, { blend: 0.6 }); this.leaves = true; } else b.anim.pose('gives_kept', { loop: true, blend: 0.5 }); }
   *ends(how) { const { run, at } = this.me; if (how === 'yes') { yield GOES; yield* run.marks.offers([thing('dague')], { x: at.x + 0.35 * Math.sin(at.yaw), z: at.z + 0.35 * Math.cos(at.yaw), high: HOLDS }); } }
 }
 
@@ -126,18 +128,22 @@ function wears(b, id) {
   const s = b.weapons?.small; if (!s || !b.material) return () => {}; const m = new Mesh(s.shape(id), s.material), p = new Float32Array(3), q = new Float32Array(4), { bindPos: at, bindQuat: by } = b.skel, h = J.Head; m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = id; b.group.add(m);
   return () => { qmuli(q, 0, b.quat, h * 4, by, h * 4); qrot(p, 0, q, 0, -at[h * 3], -at[h * 3 + 1], -at[h * 3 + 2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; b.carry(m, p, q); };
 }
-// A scholar who has bound his own eyes. The candle is for his skin: he feels it go. It goes, before he asks whether it still burns.
-export class Scholar extends Someone {
-  constructor(me) { super(me, ROBE, null, 'minds_out'); this.high = 0.95; this.kneels = false; }
-  get makes() { return 'minds'; }
+// He has a flame, whatever holds it.
+class Lit extends Someone {
   get light() { return this.me.ctx.stage.lights?.fires?.[this.me.at.light]; }
-  has(b) { b.bring('candle'); this.binds = wears(b, 'blindfold'); this.tip = { x: b.x, y: 0.8, z: b.z }; if (this.out) return; const f = (this.flame = this.me.ctx.stage.fx.flame?.(this.tip, FLAME, 'candles') || null); if (f && this.me.at.light !== undefined) f.index = this.me.at.light; }
-  after() { const b = this.body; if (!b) return; this.binds?.(); const f = this.flame; if (!f || this.dead) return; b.palm(P, Q); qrot(P, 3, Q, 0, 0, WICK, 0); f.x = P[0] + P[3]; f.y = P[1] + P[4]; f.z = P[2] + P[5]; }
-  lives() { this.body.look(null); }
+  lights(b, size) { this.tip = { x: b.x, y: 0.8, z: b.z }; if (this.out) return; const f = (this.flame = this.me.ctx.stage.fx.flame?.(this.tip, size, 'candles') || null); if (f && this.me.at.light !== undefined) f.index = this.me.at.light; }
   goesOut() { if (this.out) return false; this.out = true; this.flame?.remove(); this.flame = null; if (this.light) this.light.lit = 0; return true; }
-  hears(id) { if (id !== 'aveugle6' || !this.goesOut()) return false; this.holds('minds_kept'); return true; }
   dies(c) { super.dies(c); this.body.bring(null); if (this.goesOut()) this.me.ctx.audio.play('light_out', { gain: 0.3 }); }
   dispose() { this.flame?.remove(); this.flame = null; super.dispose(); }
+}
+// A scholar who has bound his own eyes. The candle is for his skin: he feels it go. It goes, before he asks whether it still burns.
+export class Scholar extends Lit {
+  constructor(me) { super(me, ROBE, null, 'minds_out'); this.high = 0.95; this.kneels = false; }
+  get makes() { return 'minds'; }
+  has(b) { b.bring('candle'); this.binds = wears(b, 'blindfold'); this.lights(b, FLAME); }
+  after() { const b = this.body; if (!b) return; this.binds?.(); const f = this.flame; if (!f || this.dead) return; b.palm(P, Q); qrot(P, 3, Q, 0, 0, WICK, 0); f.x = P[0] + P[3]; f.y = P[1] + P[4]; f.z = P[2] + P[5]; }
+  lives() { this.body.look(null); }
+  hears(id) { if (id !== 'aveugle6' || !this.goesOut()) return false; this.holds('minds_kept'); return true; }
 }
 const P = new Float32Array(6), Q = new Float32Array(16);
 
@@ -157,4 +163,80 @@ export class Father extends Someone {
   dispose() { super.dispose(); this.coat?.dispose(); this.coat = null; }
 }
 
-export const STRANGERS = { anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father };
+// ---- those who have only one thing left to give ----------------------------------------------------------------------------
+const GUARD = { hair: null, beard: 'beard', top: 'coat', legs: 'boots', cape: 'mantle', dyes: { skin: [0.46, 0.52, 0.55], top: [0.52, 0.55, 0.62], feet: [0.7, 0.7, 0.72], cape: [0.36, 0.38, 0.46] } };
+const NOBLE = { hair: null, beard: null, top: 'coat', legs: 'boots', cape: 'hood', black: true, dyes: { skin: [0.05, 0.05, 0.06], top: [0.17, 0.175, 0.2], feet: [0.2, 0.2, 0.23] } };
+const BURNT = { hair: 'hair_ring', beard: 'beard_long', top: 'shirt', legs: 'hose', cape: 'mantle', dyes: { hair: [4.6, 6.8, 10.5], skin: [1, 0.93, 0.86], shirt: [0.115, 0.085, 0.066], legs: [0.36, 0.32, 0.3], cape: [0.52, 0.42, 0.34] } };
+const YOUNG = { hair: 'hair_short', beard: null, top: 'shirt', legs: 'hose', cape: null, dyes: { hair: [0.6, 0.54, 0.5], skin: [1.4, 1.46, 1.55], shirt: [1.12, 1.07, 0.99], legs: [0.62, 0.58, 0.55] } };
+const FOOT = [-0.36, 0.17], BUTT = 0.79, FALLS = 2.6, EDGE = { joint: 'RightHand', c: 0, r: 5, at: [0, 0.07, 0.02] };      // where the spear stands on the ground, from the middle of him; metres from its butt to the middle of its haft; seconds he takes to lie still; which point of his cloak the noble has in his hand
+const RUNS = 2.7, CRIES = 0.7, SMALL = 0.74, ABOVE = 0.055;                    // metres a second; seconds after which somebody has heard; the flame that nothing holds: how large, and how far above his hands
+
+// A soldier who has died on his feet. Only his spear keeps him up.
+export class Guard extends Someone {
+  static not = ({ things }) => things.has('lance');
+  constructor(me) { super(me, GUARD, null, 'leans_out'); this.high = 1.35; this.kneels = false; this.dry = true; }
+  get makes() { return 'leans'; }
+  has(b) {
+    this.binds = wears(b, 'helm'); const { weapons: w } = b, g = w?.meshes?.lance; if (!g || !b.material) return; const m = w.material; this.spear = new Mesh(g, twin(typeof m === 'function' ? m('lance') : m)); this.spear.matrixAutoUpdate = false; this.spear.frustumCulled = false; b.group.add(this.spear);
+  }
+  // It stands on the ground, and goes through his fist.
+  after() {
+    const b = this.body; if (!b) return; this.binds?.(); if (!this.spear) return; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), h = J.RightHand, g = b.asset.grip.R.pos, x = b.x + FOOT[0] * c + FOOT[1] * s, z = b.z - FOOT[0] * s + FOOT[1] * c;
+    qrot(P, 0, b.quat, h * 4, g[0], g[1], g[2]); const dx = P[0] + b.pos[h * 3] - x, dy = P[1] + b.pos[h * 3 + 1], dz = P[2] + b.pos[h * 3 + 2] - z, l = Math.hypot(dx, dy, dz) || 1; qarc(Q, 0, 0, 1, 0, dx / l, dy / l, dz / l); P[0] = x + (dx / l) * BUTT; P[1] = (dy / l) * BUTT; P[2] = z + (dz / l) * BUTT; b.carry(this.spear, P, Q);
+  }
+  unhands() { const { body: b, spear: s } = this; if (s) { b.group.remove(s); s.material.dispose(); this.spear = null; } }
+  lives() {}
+  turns(how) {
+    const { run } = this.me, b = this.body; this.here = false; if (how === 'no') { this.holds('leans_kept'); run.boons.guards(); return; } if (!b) return; this.unhands(); this.me.frees(); this.dead = true; const s = Math.sin(b.yaw), c = Math.cos(b.yaw); b.die({ x: s * 0.4 - c * 0.7, y: 0, z: c * 0.4 + s * 0.7 }, 0.35, { x: b.x, y: 1.2, z: b.z }); run.co.run(this.falls(run));
+  }
+  // The game waits behind the page. He does not: he has the time to fall, a little at every picture.
+  *falls({ g }) { for (let n = 0; n < FALLS * 60 && g.paused && !this.over; n++) { this.me.ctx.kit.phys.step(1 / 60); this.body.update(1 / 60); if (n % 5 === 4) yield; } }
+  *ends(how) { const { run, at } = this.me; if (how === 'yes') { yield 0.35; yield* run.marks.offers([thing('lance')], { x: at.x, z: at.z, high: 0.7 }); } }
+  dies(c) { this.unhands(); super.dies(c); this.body.putDown('lance'); }
+  dispose() { this.unhands(); super.dispose(); }
+}
+
+// A noble with a black veil before his face, who holds his cloak open for whoever is cold. Nobody has ever touched one of them against his will: under the steel there is nobody.
+export class Noble extends Someone {
+  constructor(me) { super(me, NOBLE, null, 'shelters_out'); this.high = 1.15; this.kneels = false; }
+  get makes() { return 'shelters'; }
+  has(b) { this.binds = wears(b, 'veil'); b.cape?.catches?.(EDGE); }
+  after() { this.binds?.(); }
+  lives() { if (this.first === 'shelters_kept') this.watches(); }
+  turns(how) { this.here = false; if (how === 'no') this.body?.cape?.catches?.(null); this.holds(how === 'yes' ? 'shelters_shut' : 'shelters_kept', 1.4); }
+  *ends(how) { if (how === 'yes') { this.me.run.boons.shelters(); yield 0.4; } }
+  struck({ x, y, z }) {
+    if (!this.body || this.dim || this.gone) return false; const { ctx } = this.me, { stage, audio, feel } = ctx; this.here = false; this.quick = 0.35; this.dim = 1e-3; this.me.frees(); this.body.look(null); feel.stop(0.05); stage.fx.dust({ x, y, z }, 0.7, 14); audio.play('light_out', { gain: 0.6, rate: 0.7 }); audio.stuff?.('cloth', { dur: 0.5, gain: 0.5, rate: 0.6 }); return true;
+  }
+}
+
+// An old scholar who has burnt his hands to keep a flame alive.
+export class Burnt extends Lit {
+  constructor(me) { super(me, BURNT, null, 'lights_out'); this.high = 0.9; this.kneels = true; }
+  get makes() { return 'lights'; }
+  has(b) { this.lights(b, SMALL); }
+  // In the hollow of both hands.
+  after() { const b = this.body, f = this.flame; if (!b || !f || this.dead) return; b.palm(P, Q); const g = b.asset.grip.R.pos, h = J.RightHand; qrot(P, 3, b.quat, h * 4, g[0], g[1], g[2]); f.x = (P[0] + P[3] + b.pos[h * 3]) / 2; f.y = (P[1] + P[4] + b.pos[h * 3 + 1]) / 2 + ABOVE; f.z = (P[2] + P[5] + b.pos[h * 3 + 2]) / 2; }
+  lives() { if (this.first === 'lights_kept') this.body.look(null); else this.watches(); }
+  turns(how) { this.here = false; if (!this.body) return; this.goesOut(); this.holds(how === 'yes' ? 'lights_empty' : 'lights_kept'); }
+  *ends(how) { if (how === 'yes') { this.me.run.boons.warms(); yield 0.4; } }
+}
+
+// Somebody has sewn up his mouth. Whoever cuts the thread hears why.
+export class Sewn extends Someone {
+  constructor(me) { super(me, YOUNG, 'dague', 'offers_out'); this.high = 1.05; this.kneels = false; this.shine = 1; this.cry = 0; }
+  get makes() { return 'offers'; }
+  has(b) { if (!this.open) this.binds = wears(b, 'stitches'); }
+  after() { if (!this.open) this.binds?.(); }
+  lives(dt) {
+    const { run } = this.me; if (this.leaves) { if (this.cry > 0 && (this.cry -= dt) <= 0) run.hunt.calls([{ type: run.regard.level > 5 ? 'abomination' : 'ancien', weak: false }]); this.goes(dt, RUNS); return; }
+    this.watches();
+  }
+  turns(how) {
+    const b = this.body; this.here = false; if (how === 'no') { this.holds('offers_kept'); return; } if (!b) return; this.open = true; for (const m of b.group.children) if (m.name === 'stitches') m.visible = false;
+    b.drop(Math.sin(b.yaw) * 0.5, 0.2, Math.cos(b.yaw) * 0.5); b.anim.pose(null, { blend: 0.25 }); this.leaves = true; this.cry = CRIES;
+  }
+  *ends(how) { yield how === 'yes' ? 0.6 : 0.3; if (how === 'no') this.me.run.boons.names(); }
+}
+
+export const STRANGERS = { anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn };

@@ -107,7 +107,7 @@ export class Marks {
   hand(k, seat) { if (this.hands.has(k)) { if (seat > this.ctx.net.seat) return; this.hands.delete(k); } this.held.set(k, seat); }
   free(k, seat) { if (this.held.get(k) === seat) this.held.delete(k); }
   gone(seat) { for (const [k, s] of [...this.held]) if (s === seat) this.held.delete(k); }
-  taken(k, l = [], c = 0) { this.held.delete(k); this.hands.delete(k); this.out.set(k, l.length || c ? { l, c } : null); const m = this.list.find((q) => (q.uid || q.key) === k); if (m) this.hears(m); else if (k === 'rift') this.run.rift.given = true; else if (k[0] === 'w') for (const e of this.ctx.enemies) for (const q of e.body?.loose || []) if (this.iron(e, q) === k && q.mesh) q.mesh.visible = false; }
+  taken(k, l = [], c = 0) { this.held.delete(k); this.hands.delete(k); this.out.set(k, l.length || c ? { l, c } : null); const m = this.list.find((q) => (q.uid || q.key) === k); if (m) this.hears(m); else if (k === 'rift') this.run.rift.given = true; else if (k[0] === 'w') for (const e of this.armed) for (const q of e.body?.loose || []) if (this.iron(e, q) === k && q.mesh) q.mesh.visible = false; }
   // What has been said about it before it was there, or just now.
   hears(m) {
     const k = m.uid || m.key; if (!this.out.has(k)) return; const left = this.out.get(k), was = m.items || []; if (left) this.out.delete(k); if (m.kind === 'fire') return; if (m.page) { m.page.spent = true; return; }
@@ -141,6 +141,8 @@ export class Marks {
   }
 
   // ---- a finger -----------------------------------------------------------------------------------------------------
+  // Whoever can have let something fall: those he fights, those one meets, himself.
+  get armed() { const { enemies, hero } = this.ctx, { who } = this.run.meets || {}; return who?.nid ? [...enemies, hero, who] : [...enemies, hero]; }
   // The dead one can go through, and where each of them lies.
   *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && this.shut(p) && !this.sunk(p)) yield p; }
   // Nobody has been through his pockets, and nobody is doing it.
@@ -150,8 +152,8 @@ export class Marks {
   lies(o) { return o.body || o; }
   // What they were holding, and what he has laid down himself: { l, e, at } with three places along it, from the hand to the iron. What was his alone is given back with the rest of it.
   *arms() {
-    const { enemies, hero, kit } = this.ctx, of = (e) => e.body?.loose || [];
-    for (const e of [...enemies, hero]) if (!e.voided && e.type !== 'precedent') for (const l of of(e)) {
+    const of = (e) => e.body?.loose || [];
+    for (const e of this.armed) if (!e.voided && e.type !== 'precedent') for (const l of of(e)) {
       if (!WEAPONS[l.weapon] || l.piece.gone || l.mesh?.visible === false || this.out.has(this.iron(e, l)) || this.held.has(this.iron(e, l))) continue; const { pos: p, quat: q } = l.piece, d = e.body.weapons?.defs?.[l.weapon]?.blade || [0.2, 0.8]; if (p[1] < -1 || this.sunk({ x: p[0], z: p[2] })) continue;
       yield { l, e, at: [0, d[1] * 0.5, d[1]].map((y) => { qrot(V, 0, q, 0, 0, y, 0); return { x: p[0] + V[0], y: p[1] + V[1], z: p[2] + V[2] }; }) };
     }

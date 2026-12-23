@@ -13,6 +13,7 @@ import { Habit } from './habit.js';
 //   on       they are here
 //   outside  he sits by a fire: they stand where its light ends, and wait for him to get up
 // They have been told how he strikes (habit.js), and they learn the rest from the ones who fall.
+// Somebody he has met can stand in their way, or hide him, or bring one of them (boons.js, strangers.js).
 // Under black cloth (rift.js) fewer of them find him, those who have found him lose him again, and nobody follows him to the next place who does not see him leave.
 const FIRST = 75, EVERY = [110, 50], SIGN = 5.6;                              // seconds: before the first ones; between two hunts when it hardly looks, when it cannot look any harder; from the first bird to the first of them
 const ROOM = 5.6, LATE = 14, MOST = 5;                                       // metres between him and the place where they come out; seconds they wait for that much room before they go round; how many follow him from one place to the next
@@ -74,8 +75,10 @@ export class Hunt {
   }
   room(q) { return Math.hypot(q.x - this.ctx.hero.x, q.z - this.ctx.hero.z); }
 
-  begin() {
-    const { ctx, run } = this; this.state = 'sign'; this.k = 0; this.waited = 0; this.other = null; this.cried = false; this.pack = this.muster(run.regard.level); this.habit.tell(this.mind); this.fetch();
+  // Something has been heard: it is this one that comes, and it does not wait.
+  calls(pack) { const { net } = this.ctx; if (net?.busy && !net.leads) return; if (this.state === 'wait') this.begin(pack); else { this.pack.push(...pack); this.fetch(); if (this.state === 'on') this.state = 'come'; } }
+  begin(pack = null) {
+    const { ctx, run } = this; this.state = 'sign'; this.k = 0; this.waited = 0; this.other = null; this.cried = false; this.pack = pack || this.muster(run.regard.level); this.habit.tell(this.mind); this.fetch();
     const q = this.behind(); run.omens.flight(Math.round(lerp(8, 13, this.rng.next())), q.x, q.z); ctx.ui?.buzz?.([14, 90, 22]);
     if (this.n === 0 || this.rng.chance(0.3)) this.line = this.rng.pick(HUNT.signs);
     this.n++; ctx.bus.emit('hunt', { state: 'sign', pack: this.pack });
@@ -97,9 +100,9 @@ export class Hunt {
     if (this.quiet > 0) this.quiet -= dt; if (this.saying > 0 && (this.saying -= dt) <= 0 && run.lines.say(this.line, 2.6, 'low', 3)) this.line = null;
     if (this.state === 'outside') { O.sign(0.4, build.entry.x, build.entry.z); return; }
     if (this.state === 'wait') {
-      if (SAFE.has(build.kind)) return;                                       // nothing finds him by a fire
+      if (SAFE.has(build.kind) || (run.boons.covered && !ctx.net?.busy)) return;                  // nothing finds him by a fire, nor whoever cannot be seen
       if ((this.left -= dt * (ctx.things.black ? VEILED.sent : 1)) > 0 || run.eyeOpen || director.engaged > (run.regard.level > 4 ? 2 : 0) || (run.t < 6 && this.n === 0)) return;
-      this.begin();
+      if (run.boons.stops()) { this.left = this.rest(); return; } this.begin();
     }
     if (this.state === 'sign') {
       const q = this.behind(), far = this.room(q) >= ROOM; this.k = Math.min(1, this.k + dt / SIGN); O.sign(smooth(this.k), q.x, q.z);
@@ -133,7 +136,7 @@ export class Hunt {
   // He goes on to another place. Those who are on his heels come with him, and so do those who had not arrived yet.
   // The more they have lost, the less they are: a wound does not close on the road.
   follow() {
-    const { enemies, things: { black } } = this.ctx, on = enemies.filter((e) => e.alive && e.hunter && e.aware && !(black && e.astray > 0) && e.legs === 2 && !e.doom).sort((a, b) => a.d - b.d).slice(0, MOST)
+    const { enemies, things } = this.ctx, black = things.black || this.run.boons.covered, on = enemies.filter((e) => e.alive && e.hunter && e.aware && !(black && e.astray > 0) && e.legs === 2 && !e.doom).sort((a, b) => a.d - b.d).slice(0, MOST)
       .map((e) => ({ type: e.type, weak: e.weak, hp: Math.max(e.hp, e.maxHp * 0.35), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing }));
     this.near = on.length > 0; this.pack = [...on, ...(this.state === 'on' || black ? [] : this.pack)].slice(0, MOST); this.lost = black && !on.length;
   }

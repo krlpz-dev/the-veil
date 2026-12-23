@@ -5,8 +5,9 @@ import { field, makeGame } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { thing } from '../src/game/things.js';
 import { CALM, MEETS, suits } from '../src/data/meets.js';
-import { ENCOUNTERS, VOICES } from '../src/data/texts.en.js';
+import { ENCOUNTERS, RELICS, VOICES } from '../src/data/texts.en.js';
 import SCENES from '../src/data/scenes.json' with { type: 'json' };
+import { offer } from '../src/game/loot.js';
 import { STRANGERS } from '../src/game/strangers.js';
 import { generateZone } from '../src/world/generate.js';
 import { planRun } from '../src/world/plan.js';
@@ -21,12 +22,19 @@ function there(key, { step = 4, seed = 5, kind = 'solitude', has = [], more } = 
 }
 const nears = (g) => { const { at } = g.ctx.build.marks.meet; g.ctx.hero.place(at.x, at.z + 0.3, Math.PI); }, asked = (g) => g.ctx.ui.log.filter((l) => l.startsWith('meet:')).length, leaves = (g) => g.ctx.hero.place(0, 9, Math.PI), who = (g) => g.run.meets.who;
 
+// The next place, in the same life.
+const goes = async (g, step, kind, biome = 'foret') => { g.run.hunt.follow(); g.ctx.director.leave(); g.run.build(g.run.nodeAt(step, kind, biome)); g.run.state = 'place'; g.run.playing = true; await settle(g, 0.6); };
+// Beyond the first place there is nobody to be met, and those who wait there do nothing.
+const beyond = (b, node) => { if (node.step < 5) return; b.marks = {}; b.solids = []; if (node.kind === 'meute') b.spawns = [{ type: 'frais', x: 0, z: -18, yaw: 0, group: 1, trigger: 'near', nid: 1 }]; };
+// Whatever has fallen from somebody's hands is picked up where it lies.
+const picks = async (g, id) => { const a = [...g.run.marks.arms()].find((q) => q.l.weapon === id); assert.ok(a, `${id} lies there`); const { hero, stage } = g.ctx, p = g.run.marks.end(a); hero.place(p.x, p.z + 0.4, Math.PI); stage.cam.target.set(hero.x, 0, hero.z); await settle(g, 0.2); const s = stage.toScreen(a.at[1]); assert.ok(g.run.marks.touch({ px: s.x, py: s.y })); await settle(g, 3); };
+
 test('one of them every few places, never twice in a life, and only where he could be', () => {
   const N = 300, first = [], often = {}; let met = 0; for (let seed = 1; seed <= N; seed++) {
     const { steps } = planRun(seed), at = new Map(); steps.forEach((l, i) => { for (const n of l) if (n.meet) { assert.ok(suits(n, n.meet), `${n.meet} in ${n.biome} ${n.kind}`); if (!at.has(n.meet)) at.set(n.meet, i); assert.equal(at.get(n.meet), i, 'never twice'); } });
     const l = [...at.values()].sort((a, b) => a - b); met += l.length; for (const key of at.keys()) often[key] = (often[key] || 0) + 1; if (l.length) first.push(l[0]); for (let k = 1; k < l.length; k++) assert.ok(l[k] - l[k - 1] >= 2, 'one after the other');
   }
-  assert.ok(Math.min(...first) === 1, 'not before he knows how to walk'); assert.ok(met / N > 1.3 && met / N <= Object.keys(MEETS).length, `${met / N} in a life`); assert.ok(first.filter((i) => i <= 5).length / N > 0.7, 'one does not wait for the first'); for (const key in MEETS) assert.ok(often[key] / N > 0.15 && often[key] / N < 0.75, `${key}: ${often[key] / N} of the lives`); assert.deepEqual(planRun(9), planRun(9));
+  assert.ok(Math.min(...first) === 1, 'not before he knows how to walk'); assert.ok(met / N > 1.3 && met / N <= Object.keys(MEETS).length, `${met / N} in a life`); assert.ok(first.filter((i) => i <= 5).length / N > 0.7, 'one does not wait for the first'); const mean = met / N / Object.keys(MEETS).length; for (const key in MEETS) assert.ok(often[key] / N > mean * 0.4 && often[key] / N < mean * 2.1, `${key}: ${often[key] / N} of the lives, ${mean} on the average`); assert.deepEqual(planRun(9), planRun(9));
   const sure = planRun(3, {}, { meet: 'dague' }).steps.flat(); for (const n of sure) assert.equal(n.meet === 'dague', suits(n, 'dague'), 'whom a tester wants to see is wherever he could be');
 });
 
@@ -56,7 +64,7 @@ test('the man in rags gives his dagger, gets up and goes away along the way unti
 test('refused, he keeps it; struck down, he leaves it there', async () => {
   const g = there('dague'), { hero, things, director } = g.ctx, me = g.run.meets, { who } = me; g.ctx.ui.answers = 'no'; nears(g); await settle(g, 4); assert.ok(!things.has('dague')); assert.equal(who.body.anim.still?.name, 'gives_kept'); assert.ok(!who.gone && !who.dead); leaves(g); await settle(g, 0.5); nears(g); await settle(g, 3); assert.equal(asked(g), 1, 'he has been answered');
   const near = (n) => Object.defineProperty(director, 'engaged', { value: n, configurable: true }), cut = () => { hero.phase = 'hit'; Object.assign(hero.body.blade, { on: true, ax: 1.7, ay: 0.7, az: -3.4, bx: 1.8, by: 0.6, bz: -4.1, qx: 1.2, qz: -4.1 }); me.step(); hero.phase = 'free'; }; near(1); cut(); assert.ok(!who.dead, 'in a fight nobody means him'); near(0); cut(); assert.ok(who.dead);
-  const left = g.run.marks.list.find((m) => m.kind === 'rest'); assert.equal(left.items[0].id, 'dague'); leaves(g); await settle(g, 0.5); hero.place(left.x, left.z + 0.3, Math.PI); await settle(g, 4); assert.ok(things.has('dague'), 'one takes it from the ground'); g.dispose();
+  await settle(g, 1.5); await picks(g, 'dague'); assert.ok(things.has('dague'), 'one takes it from the ground'); assert.ok(![...g.run.marks.arms()].length, 'it is not there any more'); g.dispose();
 });
 
 test('whoever is torn away from the page before he has answered can come back', async () => {
@@ -102,4 +110,37 @@ test('the candle goes out before he asks whether it burns, for all of them, and 
 test('she holds the door as long as she lives; then somebody comes out', async () => {
   const g = there('porte'), { audio, stage, director } = g.ctx, me = g.run.meets, door = stage.stood.find((s) => s.id === 'cellar'); assert.ok(door); leaves(g); g.ctx.hero.place(1.8, 1.5, Math.PI); me.mark.asked = true; await settle(g, 9); assert.ok(audio.n['stuff claws'] >= 1, 'one hears him'); talks(g, [0, 0, 0, 0, 0]); me.mark.asked = false; nears(g); await settle(g, 4); assert.equal(who(g).first, 'holds_kept'); const n = audio.n['stuff claws']; await settle(g, 9); assert.equal(audio.n['stuff claws'], n, 'he listens');
   me.told('killed'); assert.ok(who(g).dead); assert.equal(g.ctx.enemies.length, 0); await settle(g, 3); assert.equal(door.id, 'cellar_open'); assert.equal(g.ctx.enemies.length, 1); const e = g.ctx.enemies[0]; assert.equal(e.type, 'gueux'); assert.ok(Math.hypot(e.x - 1.8, e.z + 4) < 2.5); assert.ok(!director.cleared); g.dispose(); assert.ok(door.gone);
+});
+
+// ---- those who have only one thing left to give
+const cuts = (g) => { const { hero } = g.ctx, { x, z } = who(g).body; hero.phase = 'hit'; Object.assign(hero.body.blade, { on: true, ax: x - 0.1, ay: 1.1, az: z + 0.6, bx: x, by: 1, bz: z - 0.1, qx: x - 0.6, qz: z - 0.1 }); g.run.meets.step(); hero.phase = 'free'; };
+
+test('the dead guard: his spear comes with his fall, or he keeps the way behind them for a few places', async () => {
+  const g = there('soldat_debout'), { things, world } = g.ctx; assert.equal(who(g).body.anim.still?.name, 'leans_out'); nears(g); await settle(g, 5); assert.equal(asked(g), 1); assert.ok(things.has('lance')); assert.ok(who(g).dead && who(g).body.pos[1] < 0.45, `he lies: ${who(g).body.pos[1]}`); assert.ok(world.solids[0].off); assert.ok(!g.run.boons.guard); g.dispose();
+  const h = there('soldat_debout', { more: beyond }), { hunt, boons } = h.run, { audio } = h.ctx; h.ctx.ui.answers = 'no'; nears(h); await settle(h, 4); assert.equal(who(h).body.anim.still?.name, 'leans_kept'); assert.ok(!h.ctx.things.has('lance') && !who(h).dead); let stopped = 0; for (const step of [5, 6, 7]) { await goes(h, step, 'solitude'); const n = audio.n.clang || 0; h.run.t = 20; hunt.left = 0.01; await settle(h, 0.3); assert.equal(hunt.state, 'wait', `place ${step}`); assert.ok(hunt.left > 20); assert.ok((audio.n.clang || 0) >= n + 2, 'one hears it'); stopped++; } assert.equal(stopped, 3);
+  await goes(h, 8, 'solitude'); assert.equal(boons.guard, 0); h.run.t = 20; hunt.left = 0.01; await settle(h, 0.3); assert.equal(hunt.state, 'sign', 'he is too far away'); h.dispose();
+  const k = there('soldat_debout'); cuts(k); assert.ok(who(k).dead); await settle(k, 1.5); await picks(k, 'lance'); assert.ok(k.ctx.things.has('lance')); k.dispose(); const l = there('soldat_debout', { has: ['lance'] }); assert.ok(!who(l), 'nobody is there for somebody who has one'); l.dispose();
+});
+
+test('the cloak of the noble: nobody sees him until he has crossed a place where somebody waited, or until he strikes', async () => {
+  const g = there('noble_cape', { more: beyond }), { hero, magic } = g.ctx, { boons, hunt } = g.run; assert.equal(who(g).body.anim.still?.name, 'shelters_out'); nears(g); await settle(g, 4); assert.ok(boons.covered && hero.unseen > 100); assert.equal(who(g).first, 'shelters_shut'); assert.ok(!who(g).gone);
+  await goes(g, 5, 'solitude'); assert.ok(boons.covered && hero.unseen > 100, 'nobody waited there'); g.run.t = 20; hunt.left = 0.01; await settle(g, 0.3); assert.equal(hunt.state, 'wait'); await goes(g, 6, 'meute'); assert.ok(hero.unseen > 100); assert.equal(magic.running.length, 1); const [e] = g.ctx.enemies; hero.place(e.x, e.z + 1.6, Math.PI); await settle(g, 2); assert.ok(e.alive && !e.aware, 'it looks through him'); await goes(g, 7, 'meute'); assert.ok(!boons.covered && !(hero.unseen > 0), 'it was for one of them'); g.dispose();
+  const h = there('noble_cape', { more: beyond }); nears(h); await settle(h, 4); assert.ok(h.ctx.hero.unseen > 0); h.ctx.hero.phase = 'hit'; h.ctx.magic.step(DT); h.ctx.hero.phase = 'free'; await settle(h, 0.6); assert.ok(!(h.ctx.hero.unseen > 0) && !h.run.boons.covered, 'he has struck'); h.dispose();
+  const k = there('noble_cape', { more: beyond }); k.ctx.ui.answers = 'no'; nears(k); await settle(k, 4); assert.equal(who(k).first, 'shelters_kept'); assert.ok(!(k.ctx.hero.unseen > 0)); cuts(k); await settle(k, 0.6); assert.ok(who(k).gone && !who(k).dead && k.ctx.world.solids[0].off, 'there was nobody under it'); k.dispose();
+});
+
+test('the flame that does not burn: all his strength, and it goes on coming back; blown out, it is dark', async () => {
+  const g = there('moine_brule', { more: beyond }), { hero, stage, relics } = g.ctx, light = { lit: 1 }; stage.lights.fires = [light]; assert.equal(stage.flames.size, 1); const [f] = stage.flames, b = who(g).body; assert.ok(Math.hypot(f.x - b.x, f.z - b.z) < 0.7 && f.y > 0.5 && f.y < 1.1, 'in his hands'); hero.light = 0.2; nears(g); await settle(g, 4); assert.equal(hero.light, relics.maxLight); assert.equal(stage.flames.size, 0); assert.equal(light.lit, 0); assert.equal(who(g).first, 'lights_empty');
+  for (const step of [5, 6, 7]) { await goes(g, step, 'solitude'); hero.light = 0.3; await settle(g, 10); assert.ok(hero.light > 0.34 && hero.light < 0.4, `place ${step}: ${hero.light}`); } await goes(g, 8, 'solitude'); hero.light = 0.3; await settle(g, 5); assert.ok(hero.light < 0.301, 'it is gone'); g.dispose();
+  const h = there('moine_brule'); h.ctx.stage.lights.fires = [light]; light.lit = 1; h.ctx.hero.light = 0.2; h.ctx.ui.answers = 'no'; nears(h); await settle(h, 4); assert.ok(h.ctx.hero.light < 0.21); assert.equal(light.lit, 0); assert.equal(who(h).first, 'lights_kept'); assert.ok(!h.run.boons.warm); h.dispose();
+});
+
+test('the thread is cut: he screams, his knife stays there, and one of the Void comes; or he has written what one finds next', async () => {
+  const g = there('bouche_cousue', { more: beyond }), { things } = g.ctx, { hunt } = g.run; nears(g); await settle(g, 5); assert.ok(who(g).leaves && !who(g).body.weapon); assert.ok(hunt.busy, 'something has heard'); assert.deepEqual(hunt.pack.map((s) => s.type), ['ancien']); await settle(g, 9); assert.equal(g.ctx.enemies.filter((e) => e.hunter).length, 1); for (const e of [...g.ctx.enemies]) g.scorch(e, 99); await settle(g, 8); assert.ok(who(g).gone); const l = [...g.run.marks.arms()].find((a) => a.l.weapon === 'dague'); assert.ok(l && !(l.l.mesh?.visible === false)); await picks(g, 'dague'); assert.ok(things.has('dague')); g.dispose();
+  const h = there('bouche_cousue', { more: beyond }), { boons, offered } = h.run; let page = null; h.ctx.ui.answers = async (o) => { page = o; return 'no'; }; nears(h); await settle(h, 4); assert.equal(who(h).first, 'offers_kept'); assert.ok(page.writes && RELICS[boons.name].name === page.writes, 'he has written it'); assert.ok(!h.run.hunt.busy); const id = boons.name; assert.ok(!offer(h.run, 2).some((t) => t.id === id), 'it is not here'); boons.name = id; await goes(h, 5, 'solitude'); assert.ok(offer(h.run, 1).some((t) => t.id === id && t.kind === 'relic')); assert.equal(boons.name, null); h.dispose();
+});
+
+test('what the four of them have been told holds for the others: the way is kept for all, the strength is for one', () => {
+  const told = (key, how) => { const g = there(key); g.ctx.net = { say() {}, busy: false, there: [], allies: [], step() {}, frame() {}, leads: false }; g.run.meets.told(how); run(g, 1.6); g.ctx.net = null; return g; };
+  let g = told('soldat_debout', 'no'); assert.ok(g.run.boons.guard > 0); g.dispose(); g = told('soldat_debout', 'yes'); assert.ok(who(g).dead && !g.ctx.things.has('lance')); g.dispose(); g = told('noble_cape', 'yes'); assert.ok(!g.run.boons.covered && who(g).first === 'shelters_shut'); g.dispose(); g = told('moine_brule', 'yes'); assert.ok(!g.run.boons.warm && !g.ctx.stage.flames.size); g.dispose(); g = told('bouche_cousue', 'no'); assert.ok(!g.run.boons.name && who(g).first === 'offers_kept'); g.dispose();
 });

@@ -44,7 +44,7 @@ const pairs = (...l) => l.map(([a, b]) => a * 12 + b);
 const COAT_CUTS = pairs([0, 1], [1, 3], [3, 4], [1, 5], [5, 6], [0, 7], [0, 9], [7, 9]), HOOD_CUTS = pairs([1, 2]), BOOT_CUTS = pairs([7, 8], [9, 10]);
 const NAVY = [0.62, 0.8, 1.12];
 
-// look: { hair, beard, top, legs, cape, dyes: { hair, skin, top, legs, cape }, flayed, black: his cape has been in a breach, empty: only what is on his back, and nobody in it }. Gives back the meshes to put together: { file, mesh, page, slot, dye }, what covers what, and the cape that hangs.
+// look: { hair, beard, top, legs, cape, dyes: { hair, skin, shirt, top, legs, feet, cape }, flayed, black: his cape has been in a breach, empty: only what is on his back, and nobody in it }. Gives back the meshes to put together: { file, mesh, page, slot, dye }, what covers what, and the cape that hangs.
 // flayed: he has scratched himself to the bone. The same body with another page: what is under the skin.
 export function layersOf(look) {
   const { top, legs, cape } = look, coat = top === 'coat', gown = top === 'gown', hood = cape === 'hood', d = look.dyes || {}, wool = capeDye(look), out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
@@ -53,11 +53,11 @@ export function layersOf(look) {
   if (hood) { add('hood', 'hood', 'cape', wool); if (!coat) add('hood', 'strap', 'cape', wool); add('hood', 'cuts', 'cape', wool); close(HOOD_CUTS); }
   else { add('body', 'head', 'flesh', d.skin); if (look.hair) add(look.hair, look.hair, 'hair', d.hair); if (look.beard) add(look.beard, look.beard, 'beard', d.hair); }
   if (!hood && (cape || coat)) add('mantle', 'mantle', 'cape', cape ? wool : NAVY);          // the coat alone still has its own shoulders
-  if (coat) { add('coat', 'coat', 'top', d.top); add('coat', 'cuts', 'top'); close(COAT_CUTS); }
+  if (coat) { add('coat', 'coat', 'top', d.top); add('coat', 'cuts', 'top', d.top); close(COAT_CUTS); }
   else if (gown) { add('body', 'arms', 'flesh', d.skin); add('gown', 'gown', 'top', d.top); }        // what the women one meets have on: nothing is worn under it, and nobody finds one
   else { add('body', 'arms', 'flesh', d.skin); add('shirt', 'shirt', 'shirt', d.shirt); if (top === 'jerkin') add('jerkin', 'jerkin', 'top', d.top); }
   if (gown) add('body', 'legs', 'flesh', d.skin);
-  else if (legs === 'boots') { add('boots', 'boots', 'feet'); if (coat) add('boots', 'hose', 'feet'); else add('breeches', 'breeches', 'legs', d.legs); add('boots', 'cuts', 'feet'); close(BOOT_CUTS); }
+  else if (legs === 'boots') { add('boots', 'boots', 'feet', d.feet); if (coat) add('boots', 'hose', 'feet', d.feet); else add('breeches', 'breeches', 'legs', d.legs); add('boots', 'cuts', 'feet', d.feet); close(BOOT_CUTS); }
   else if (legs === 'hose') add('hose', 'hose', 'legs', d.legs);
   else { add('body', 'legs', 'flesh', d.skin); add('rags', 'rags', 'legs', d.legs); }
   add('body', 'cuts', 'flesh');

@@ -16,6 +16,7 @@ import { Hunt } from './hunt.js';
 import { Rift } from './rift.js';
 import { Trader } from './trader.js';
 import { Meets } from './meets.js';
+import { Boons } from './boons.js';
 import { suits } from '../data/meets.js';
 import { wakes } from './lady.js';
 import { Tally } from './tally.js';
@@ -30,7 +31,7 @@ export class Run {
     this.co = new Co();                    // clock time: nights, pages, menus
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
-    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.rift = new Rift(this); this.trader = new Trader(this); this.meets = new Meets(this); this.first = new First(this); this.tally = new Tally(this.ctx);
+    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.rift = new Rift(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.first = new First(this); this.tally = new Tally(this.ctx);
     this.tells = false; this.told = false; this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who)), on('cast', (e) => { if (e.bone && e.what === 'sent' && e.hero === this.ctx.hero) this.regard.add(BROKEN); })];
@@ -76,7 +77,7 @@ export class Run {
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.setLid(1); this.air(0);
-    this.trader.reset(); this.meets.reset(); this.plan = kit.planRun(seed, this.world, { start, trader: this.trader.sure, meet: this.meets.sure }); this.regard.reset(step); this.omens.reset(); this.hunt.reset(seed); this.rift.reset(seed);
+    this.trader.reset(); this.meets.reset(); this.boons.reset(); this.plan = kit.planRun(seed, this.world, { start, trader: this.trader.sure, meet: this.meets.sure }); this.regard.reset(step); this.omens.reset(); this.hunt.reset(seed); this.rift.reset(seed);
     this.firstLife = kit.meta.isFirstRun(ctx.meta);
     const node = this.shows(this.nodeAt(step, kind, biome));
     const go = () => { this.build(node); this.hidden = hide(this); this.state = 'ready'; }, wait = kit.need?.(kit.generateZone(node, this.world));
@@ -130,7 +131,7 @@ export class Run {
     g.juice.lead(0, true);
     ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node); this.trader.enter(b, node); this.meets.passes(b); this.meets.enter(b);
-    director.enter(b, followers); this.omens.enter(b); this.hunt.enter(b); this.rift.enter(b);
+    director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.hunt.enter(b); this.rift.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
     ctx.bus.emit('zone', { build: b, node }); net?.entered();
   }
@@ -199,7 +200,7 @@ export class Run {
     if (!hero.alive) return;
     this.hunt.show(real); if (sim > 0) this.tally.step(sim);
     if (this.playing && sim > 0) {
-      this.t += sim; this.regard.step(sim); this.hunt.step(sim);
+      this.t += sim; this.regard.step(sim); this.boons.step(sim); this.hunt.step(sim);
       this.marks.update(sim); this.lines.look(hero, director.engaged === 0); this.ctx.mind.haunts(sim);
       if (this.playing && !this.ctx.net?.busy) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
       if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }

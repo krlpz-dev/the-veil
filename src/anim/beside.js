@@ -72,4 +72,42 @@ const MADE = {
     const round = (f) => Array.from({ length: 13 }, (_, i) => [(i / 12) * T, f((i % 12) / 12)]), still = (f) => [[0, f(0, 0)], [T, f(0, 0)]];
     for (const [name, f] of [['rocks_out', him], ['rocks_coat', coat]]) { set.add(name, { ...film(round(f), T), loop: true }, FPS); set.add(name === 'rocks_out' ? 'rocks_kept' : 'rocks_coat_kept', { ...film(still(f), T), loop: true }, FPS); }
   },
+  // A dead man on his feet: his weight is on his fist, and his fist is on a spear. He does not breathe; the wind moves him a little. Afterwards his head is up.
+  leans(set, asset) {
+    const d = new Dummy(asset), up = stands(d, set), FEET = { R: [-0.13, 0.13], L: [0.15, -0.02] };
+    const at = ({ bow = 0, lean = 0, head = [0, 0, 0] }) => { up({ x: -0.055, y: -0.045, z: 0.01, tilt: 5, bow: 13 + bow, twist: 6, lean: 5 + lean, head, feet: FEET }); d.hold('R', [-0.345, 1.215, 0.165], [0.02, 1, -0.02], [-0.75, -0.62, -0.2]); hangs(d, 'L', 0.255, 0.70, 0.13); return d.key(); };
+    const out = (k) => at({ lean: 0.5 * k, head: [31 + k, -9, 7 + 1.2 * k] }); set.add('leans_out', { ...film([[0, out(0)], [2.1, out(1)], [4.6, out(-0.7)], [6.8, out(0)]], 6.8), loop: true }, FPS);
+    const kept = (k) => at({ bow: -10, lean: -3 + 0.4 * k, head: [-27, 3, 0] }); set.add('leans_kept', { ...film([[0, kept(0)], [2.4, kept(1)], [6.8, kept(0)]], 6.8), loop: true }, FPS);
+  },
+  // He sits very straight, one arm out with a side of his cloak in his fist: there is room for one under it. Then it closes, or his hand goes back to his knee.
+  shelters(set, asset) {
+    const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key(), HIPS = [0, 0.52, -0.02], KNEE = { R: [-0.17, 0.52, 0.40], L: [0.18, 0.52, 0.42] };
+    const sat = ({ tilt = -7, bow = 6, twist = 0, lean = 0, head = [0, 0, 0] }) => {
+      d.like(rest); d.p[0] = HIPS[0]; d.p[1] = HIPS[1]; d.p[2] = HIPS[2] * d.s; d.fk().turn('Hips', tilt, 0, 0).back(bow, twist, lean).turn('neck', head[0] * 0.5, head[1] * 0.5, head[2] * 0.5).turn('Head', head[0] * 0.5, head[1] * 0.5, head[2] * 0.5);
+      for (const f of ['R', 'L']) { const k = f === 'L' ? 1 : -1; d.foot(f, [k * 0.17, 0.02, f === 'L' ? 0.50 : 0.40], 0, k * 14, 0, [k * 0.3, 0.6, 1]); } return d;
+    };
+    const flat = (f) => { const k = f === 'L' ? 1 : -1, [x, y, z] = KNEE[f]; d.push(f, [x, y + 0.095, z - 0.06], [0, -1, 0.05], [-0.12 * k, -0.12, 0.98], [0.75 * k, -0.4, -0.5]); };
+    const out = (k) => { sat({ bow: 4 + k, twist: -4, lean: 2, head: [-15 - k, 4, 0] }); flat('L'); d.hold('R', [-0.60, 1.24 + 0.006 * k, 0.20], [0.35, 0.2, 0.9], [-0.35, -0.9, -0.25]); return d.key(); }; set.add('shelters_out', { ...film([[0, out(0)], [2.6, out(1)], [5.6, out(0)]], 5.6), loop: true }, FPS);
+    const shut = (k) => { sat({ bow: 9 + k, head: [-10 - k, 0, 0] }); flat('L'); d.hold('R', [0.07, 0.93, 0.25], [0.9, 0.35, 0.1], [-0.7, -0.7, 0.05]); return d.key(); }; set.add('shelters_shut', { ...film([[0, shut(0)], [2.8, shut(-1.2)], [6, shut(0)]], 6), loop: true }, FPS);
+    const kept = (k) => { sat({ bow: 5 + k, head: [-12 - k, 0, 0] }); flat('L'); flat('R'); return d.key(); }; set.add('shelters_kept', { ...film([[0, kept(0)], [2.8, kept(-1.2)], [6, kept(0)]], 6), loop: true }, FPS);
+  },
+  // An old man on his heels, a flame in the hollow of his hands. Once it is given he looks at them. Once it is out he feels the ground for wood, on this side, then on the other.
+  lights(set, asset) {
+    const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key(), IN_R = [-0.8, -0.6, -0.15], IN_L = [0.8, -0.6, -0.15];
+    const out = ({ b = 0, z = 0, y = 0 }) => { low(d, rest, { bow: 17 + b, head: [-26 - b, 0, 0] }); return d.push('R', [-0.058, 0.70 + y, 0.40 + z], [0.42, 0.88, -0.2], [0.42, 0.06, 0.9], IN_R).push('L', [0.058, 0.70 + y, 0.40 + z], [-0.42, 0.88, -0.2], [-0.42, 0.06, 0.9], IN_L).key(); };
+    set.add('lights_out', { ...film([[0, out({})], [1.9, out({ b: 2, z: 0.03, y: 0.012 })], [3.1, out({ b: 1.6, z: 0.028, y: 0.008 })], [5.2, out({})]], 5.2), loop: true }, FPS);
+    const empty = (b) => { low(d, rest, { bow: 24 + b, tilt: 2, head: [23 - b, 0, 3] }); return d.push('R', [-0.13, 0.43, 0.27], [0.15, 1, -0.05], [0.25, 0.1, 0.95], [-0.8, -0.5, -0.4]).push('L', [0.14, 0.43, 0.28], [-0.15, 1, -0.05], [-0.25, 0.1, 0.95], [0.8, -0.5, -0.4]).key(); };
+    set.add('lights_empty', { ...film([[0, empty(0)], [2.5, empty(-2)], [5.4, empty(0)]], 5.4), loop: true }, FPS);
+    const feels = ({ r, l, twist = 0, head = 0 }) => { low(d, rest, { y: 0.31, bow: 52, tilt: 14, twist, head: [-6, head, 0] }); return d.push('R', [r[0], 0.05 + (r[2] || 0), r[1]], [0, -1, 0.1], [-0.12, -0.2, 0.97], [-0.8, 0.2, -0.5]).push('L', [l[0], 0.05 + (l[2] || 0), l[1]], [0, -1, 0.1], [0.12, -0.2, 0.97], [0.8, 0.2, -0.5]).key(); };
+    const K = [[0, { r: [-0.20, 0.58], l: [0.16, 0.50] }], [0.5, { r: [-0.36, 0.60, 0.05], l: [0.16, 0.50], twist: -9, head: -14 }], [0.85, { r: [-0.45, 0.52], l: [0.17, 0.50], twist: -13, head: -18 }], [1.45, { r: [-0.37, 0.40], l: [0.17, 0.51], twist: -11, head: -16 }], [2.1, { r: [-0.18, 0.50, 0.03], l: [0.18, 0.55, 0.02] }], [2.6, { r: [-0.17, 0.50], l: [0.35, 0.60, 0.05], twist: 9, head: 14 }], [2.95, { r: [-0.17, 0.50], l: [0.44, 0.50], twist: 13, head: 18 }], [3.6, { r: [-0.18, 0.51], l: [0.36, 0.39], twist: 11, head: 15 }], [4.3, { r: [-0.20, 0.56, 0.03], l: [0.18, 0.50, 0.02] }]], first = feels(K[0][1]);
+    set.add('lights_kept', { ...film([...K.map(([t, o], i) => [t, i ? feels(o) : first]), [4.8, first]], 4.8), loop: true }, FPS);
+  },
+  // A knife across his hands, for whoever will cut. He shakes, and he does not take his eyes off you. Refused, he is on his knees, and he has written.
+  offers(set, asset) {
+    const d = new Dummy(asset), up = stands(d, set), FEET = { R: [-0.10, 0.02], L: [0.11, 0.10] };
+    const out = (i) => { const q = (k, m) => some(i, k) * m, x = q(1, 0.005), y = 1.04 + q(2, 0.006), z = 0.37 + q(3, 0.005); up({ y: -0.03, bow: 9 + q(4, 0.6), lean: q(5, 0.5), head: [-22 + q(6, 0.9), 4 + q(7, 1), q(8, 0.8)], feet: FEET }); return d.hold('R', [-0.13 + x, y + 0.02, z - 0.005], [1, 0.02 + q(9, 0.03), 0.12], [-0.72, -0.8, -0.1]).push('L', [0.12 + x, y - 0.005 + q(10, 0.004), z], [0, 1, 0.06], [-0.55, 0.02, 0.83], [0.75, -0.8, 0]).key(); };
+    set.add('offers_out', { ...film(shakes(26, 2.5, out), 2.5), loop: true }, FPS);
+    const kept = (b) => { low(d, up.rest, { bow: 26 + b, tilt: 2, head: [-25 - b, 0, 2] }); d.hold('R', [-0.17, 0.41, 0.31], [0.55, -0.35, 0.75], [-0.8, -0.5, -0.4]).push('L', [0.14, 0.42, 0.28], [0, -1, 0.1], [-0.3, 0.05, 0.95], [0.8, -0.5, -0.4]); return d.key(); };
+    set.add('offers_kept', { ...film([[0, kept(0)], [2.1, kept(-2)], [4.4, kept(0)]], 4.4), loop: true }, FPS);
+  },
 };

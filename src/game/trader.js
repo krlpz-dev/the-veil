@@ -12,7 +12,7 @@ import { BAG, QUICK, thing } from './things.js';
 // An old man who walks behind the disaster with his shop on his back. He sits down beside the way, lays out what he has found, and follows whoever comes with his eyes.
 // The dead do not look at him. Whoever strikes him has seen him for the last time.
 //   what there is of him in a place: src/world/trader.js. When he is met: src/world/plan.js. What things cost: src/data/prices.js. His page: src/ui/trade.js
-const LOOK = { hair: null, beard: null, top: 'coat', legs: 'boots', cape: 'hood', dyes: { cape: [0.92, 0.8, 0.66], top: [0.98, 0.86, 0.7], legs: [0.8, 0.74, 0.66] } };
+const LOOK = { hair: null, beard: null, top: 'coat', legs: 'boots', cape: 'hood', dyes: { cape: [0.92, 0.8, 0.66] } };
 const SEES = 6.5, TURNS = 1.25, SKIN = 0.2;                                     // metres: he looks at who is that near; radians: his neck goes no farther; the thickness of him
 const POTS = [6, 13], HEARD = 13;                                               // seconds between two sounds of his pots; metres: from there one hears them
 const WICKS = [[0, 0.54], [-0.14, 0.35], [0.13, 0.33], [0, 0.15]], NIGHT = 0.9;  // where his candles burn; seconds of dark in which he goes

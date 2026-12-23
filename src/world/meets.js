@@ -24,6 +24,7 @@ export function meets(d) {
     const flip = side < 0, p = d.put(m.shuts, x + (flip ? LEAF : -LEAF), z - STEP, { s: 1, flip, force: true, soft: true, exact: true, live: true, rot: 0 }); more.door = { id: m.shuts, ...at2(p), flip }; d.guard({ x, z: z + 0.6 }, 8); for (const k of [-1.3, 1.3]) d.guard({ x: x + k, z: z - STEP }, 4);
     d.solids.push({ type: 'seg', x1: r2(p.x - HALF + 0.5), z1: r2(p.z - 0.55), x2: r2(p.x + HALF - 0.5), z2: r2(p.z - 0.55), r: 0.5, h: 2.4, cast: 0.7, prop: d.props.length - 1 }); for (const k of [-1.2, 0, 1.2]) d.reserve(p.x + k, p.z - 0.5, 0.9); for (const k of [-0.7, 0.7]) d.alone(x + k, z + 0.75, 0.85);
   }
+  if (m.sits) { const { id, s, back } = m.sits, bx = x - Math.sin(yaw) * back, bz = z - Math.cos(yaw) * back; d.put(id, bx, bz, { s, flip: side < 0, force: true, soft: true, exact: true, rot: 0 }); d.solids.push({ type: 'circle', x: r2(bx), z: r2(bz), r: 0.42, h: 0.5, cast: 0.3, prop: d.props.length - 1 }); d.reserve(bx, bz, 0.8); d.guard({ x: bx, z: bz }, 5); }
   if (m.lit) { const [y, radius, intensity] = m.lit; d.light('candles', x + Math.sin(yaw) * 0.34, z + Math.cos(yaw) * 0.34, { y, radius, intensity }); more.light = d.lights.length - 1; }
   d.splat.dab(x + (m.shuts ? 0 : side * 0.12), z + (m.shuts ? 0.45 : 0.16), m.shuts ? 1.35 : m.body > 0.2 ? 0.95 : 1.15, BARE[biome], 0.92, d.noise, 1.35, m.shuts ? 0 : side * -0.3);
   return (d.marks.meet = { key, ...at2(best), yaw: r2(yaw), side, at: at2(at), solid, ...more });

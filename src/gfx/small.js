@@ -2,7 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 
 // What is in his left hand while he uses it: a flask, leaves, a roll of linen, a pot, a black bone. Turned on a wheel, folded or bent, a hand high: on a phone it is ten dots of the right colour in the right place.
 // Local frame of the palm: y goes out of the fist on the side of the thumb, the thing is held by its middle.
-const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WAX = [0.72, 0.64, 0.49], WORN = [0.4, 0.38, 0.345];
+const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WAX = [0.72, 0.64, 0.49], WORN = [0.4, 0.38, 0.345], IRON = [0.052, 0.055, 0.061], RIM = [0.135, 0.139, 0.147], RUST = [0.085, 0.055, 0.038], NIGHT = [0.0055, 0.0058, 0.0075];
 
 const shape = (pos, col) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); g.computeVertexNormals(); return g; };
 // rings: [radius, height, colour of the band that ends there]. n: sides.
@@ -54,6 +54,23 @@ const MAKE = {
     for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) { const p = at(i, rows[j - 1]), q = at((i + 1) % n, rows[j - 1]), u = at(i, rows[j]), v = at((i + 1) % n, rows[j]), k = j === 2 ? 0.62 : j === 4 ? 0.86 : i % 3 ? 1 : 0.9; pos.push(...p, ...q, ...u, ...u, ...q, ...v); for (let m = 0; m < 6; m++) col.push(...LINEN.map((x) => x * k)); }
     return shape(...bone((t) => [0.02 - t * 0.05, 1.66 - t * 0.02, -0.1], (t) => 0.012 + 0.008 * knob(t, 0.5, 0.3), 4, 6, pos, col, PALE));
   },
+  // an iron cap that comes down over the neck and leaves his face open; a thin black cloth in front of somebody's face, down to his chest; a thread that goes through both his lips. In metres too, where his head is when he only stands there
+  helm: () => {
+    const n = 24, rows = [[1.510, 0.110], [1.548, 0.116], [1.602, 0.1205], [1.645, 0.122], [1.650, 0.1285], [1.673, 0.1285], [1.677, 0.1215], [1.712, 0.1145], [1.750, 0.0985], [1.786, 0.074], [1.814, 0.044], [1.830, 0.001]], pos = [], col = [], quad = (p, q, u, v, c) => { pos.push(...p, ...q, ...u, ...u, ...q, ...v); for (let m = 0; m < 6; m++) col.push(...c); };
+    const at = (i, j) => { const a = (i / n) * 6.2832, [y, r] = rows[j], R = r + (j > 5 && i % 12 === 0 ? 0.007 : j === 4 || j === 5 ? 0 : 0.0024 * Math.sin(i * 4.7 + j * 2.9) + 0.0018 * Math.sin(i * 9.1 - j * 1.7)); return [Math.sin(a) * R * 0.88, y, 0.020 + Math.cos(a) * R * 1.10]; };
+    for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) {
+      if (j < 4 && Math.abs(((i + 0.5) / n) * 2 - 1) > 0.70) continue; const k = 0.62 + 0.62 * Math.abs(Math.sin(i * 12.9 + j * 78.2)), comb = j > 5 && (i % 12 === 0 || i % 12 === 11);
+      quad(at(i, j - 1), at(i + 1, j - 1), at(i, j), at(i + 1, j), (j === 5 ? RIM : comb ? RIM.map((v) => v * 0.72) : j < 3 && i % 5 < 2 ? RUST : IRON).map((v) => v * k));
+    }
+    quad([-0.008, 1.592, 0.178], [0.008, 1.592, 0.178], [-0.012, 1.662, 0.164], [0.012, 1.662, 0.164], RIM); return shape(pos, col);
+  },
+  veil: () => {
+    const n = 14, rows = [[1.772, 0.092], [1.722, 0.134], [1.650, 0.150], [1.575, 0.146], [1.505, 0.141], [1.435, 0.146], [1.372, 0.154], [1.318, 0.160]], pos = [], col = [];
+    const at = (i, j) => { const a = ((i / n) * 2 - 1) * 1.12, [y, r] = rows[j], w = 0.011 * Math.sin(i * 2.4) * (j / 7); return [Math.sin(a) * (r + w) * 0.84, y + (j === 7 ? 0.026 * Math.sin(i * 1.7) : 0), 0.014 + Math.cos(a) * (r + w)]; };
+    for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) { const p = at(i, j - 1), q = at(i + 1, j - 1), u = at(i, j), v = at(i + 1, j), c = NIGHT.map((x) => x * (0.35 + 1.5 * Math.max(0, Math.sin(i * 2.4 + 1)) ** 2)); pos.push(...u, ...v, ...p, ...p, ...v, ...q); for (let m = 0; m < 6; m++) col.push(...c); }
+    return shape(pos, col);
+  },
+  stitches: () => { const g = bone((t) => [t * 0.062 - 0.031, 1.583, 0.158 - 0.010 * (t * 2 - 1) ** 2], () => 0.0032, 4, 4, [], [], COAL); for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.0092; bone((t) => [x + 0.002 * (i % 2), 1.569 + t * 0.028, 0.161 - x * x * 9], () => 0.0026, 2, 4, ...g, COAL); } return shape(...g); },
   bone_hush: () => shape(...bone(curve(0.03, -1.9, 2.4), (t) => 0.007 + 0.006 * knob(t, 0, 0.16), 8, 5)),
 };
 const made = new Map();

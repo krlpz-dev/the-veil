@@ -64,7 +64,7 @@ export class Meets {
   }
   page(m) {
     const { art, talks } = this.def, { key } = this.at, T = (talks ? VOICES : ENCOUNTERS)[key], chosen = (how) => { m.mine = true; this.answers(how); };
-    return talks ? { art, line: T.line, talk: T.talk, from: this.from || undefined, hears: (id) => { m.mine = true; this.hears(id); } } : { art, line: T.line, ways: [{ how: 'yes', text: T.yes }, { how: 'no', text: T.no }], ends: { yes: T.taken, no: T.left }, chosen };
+    return talks ? { art, line: T.line, talk: T.talk, from: this.from || undefined, hears: (id) => { m.mine = true; this.hears(id); } } : { art, line: T.line, ways: [{ how: 'yes', text: T.yes }, { how: 'no', text: T.no }], ends: { yes: T.taken, no: T.left }, chosen, ...(key === 'bouche_cousue' && { writes: this.run.boons.named() }) };
   }
 }
 const HIT = { s: 0, t: 0, d2: 0 };
