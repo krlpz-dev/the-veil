@@ -321,6 +321,8 @@ export class Body {
   hatch(k) { this.crossed = k; this.wash('uHatch', k); }
   stars(k) { this.starry = k; this.wash('uStars', k); }
   apart(k) { this.alone = k; this.wash('uApart', k); }
+  // The line around it, for whoever stands in what has no light (game/rift.js).
+  outline(k) { this.edge = k; this.wash('uEdge', k); }
   // His left arm goes black, k of it, from the end of the fingers to the shoulder (game/mind.js).
   blacken(k) {
     this.black = k; const u = this.u, b = this.skel.bindPos; if (!u?.uArm || !b) return; const at = (j, i) => b[j * 3 + i], a = J.LeftArm, e = J.LeftForeArm, h = J.LeftHand;
@@ -330,7 +332,7 @@ export class Body {
   fade(k) { this.faint = k; this.wash('uAlpha', 1 - k); }
   wash(name, k) { for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms]) if (u?.[name]) u[name].value = k; }
   // Something new on him has to look like the rest.
-  rewash() { if (this.dusk) this.veil(this.dusk); if (this.crossed) this.hatch(this.crossed); if (this.starry) this.stars(this.starry); if (this.alone) this.apart(this.alone); if (this.faint) this.fade(this.faint); if (this.black) this.blacken(this.black); }
+  rewash() { if (this.dusk) this.veil(this.dusk); if (this.crossed) this.hatch(this.crossed); if (this.starry) this.stars(this.starry); if (this.alone) this.apart(this.alone); if (this.edge) this.outline(this.edge); if (this.faint) this.fade(this.faint); if (this.black) this.blacken(this.black); }
 
   // The segment and all that hangs from it leave the body. seg 1 is the waist: the upper half stays, the legs are the piece.
   // point, dir: where and which way the blade goes (unit). Returns what was cut off { piece, mesh, seg }, or null.

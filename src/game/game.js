@@ -132,7 +132,7 @@ export class Game {
     const { hero, relics, growth, magic, director, phys } = this.ctx;
     this.ctx.time += h;
     hero.step(h * this.haste);
-    relics.step(h); growth.step(h); magic.step(h); this.ctx.wounds.step();
+    relics.step(h); growth.step(h); magic.step(h); this.run.rift.step(h); this.ctx.wounds.step();
     director.step(h); this.ctx.mind.step(h);
     phys.step(h); this.ctx.net?.step(h);
     if (hero.alive && hero.light <= 0) this.dying();

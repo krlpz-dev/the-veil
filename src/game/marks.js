@@ -115,13 +115,15 @@ export class Marks {
 
   // ---- a finger -----------------------------------------------------------------------------------------------------
   // The dead one can go through, and where each of them lies.
-  *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !this.searched.has(e) && e.body.group?.visible !== false) yield e; for (const p of this.laid) if (!this.searched.has(p)) yield p; }
+  *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !this.searched.has(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && !this.sunk(p)) yield p; }
+  // The black is over it (rift.js): it cannot be seen, and nobody puts his hand there to find out.
+  sunk(p) { const { rift } = this.run; return !!rift && rift.depth(p) > 0.05; }
   lies(o) { return o.body || o; }
   // What they were holding, and what he has laid down himself: { l, e, at } with three places along it, from the hand to the iron. What was his alone is given back with the rest of it.
   *arms() {
     const { enemies, hero, kit } = this.ctx, of = (e) => e.body?.loose || [];
     for (const e of [...enemies, hero]) if (!e.voided && e.type !== 'precedent') for (const l of of(e)) {
-      if (!WEAPONS[l.weapon] || l.piece.gone || l.mesh?.visible === false) continue; const { pos: p, quat: q } = l.piece, d = e.body.weapons?.defs?.[l.weapon]?.blade || [0.2, 0.8]; if (p[1] < -1) continue;
+      if (!WEAPONS[l.weapon] || l.piece.gone || l.mesh?.visible === false) continue; const { pos: p, quat: q } = l.piece, d = e.body.weapons?.defs?.[l.weapon]?.blade || [0.2, 0.8]; if (p[1] < -1 || this.sunk({ x: p[0], z: p[2] })) continue;
       yield { l, e, at: [0, d[1] * 0.5, d[1]].map((y) => { qrot(V, 0, q, 0, 0, y, 0); return { x: p[0] + V[0], y: p[1] + V[1], z: p[2] + V[2] }; }) };
     }
   }
@@ -137,7 +139,7 @@ export class Marks {
   under(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const o of this.dead()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } } return best; }
   // Touched: the chest, the page, a fire, somebody he stands over, a weapon on the ground. From a little further he walks there first. Nobody searches pockets with one of them near; with nothing in his hands he picks up what he can.
   touch(e) {
-    const { hero, stage, director } = this.ctx, run = this.run, busy = director.engaged > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || (busy && hero.weapon)) return false;
+    const { hero, stage, director } = this.ctx, run = this.run, busy = director.engaged > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || (busy && hero.weapon)) return false; if (!busy && run.rift?.touch(e)) return true;
     const seen = (p, y = 0.25) => { const q = stage.toScreen({ x: p.x, y, z: p.z }); return Math.hypot(q.x - e.px, q.y - e.py); }, him = seen(hero, 0.8), far = (p) => Math.hypot(p.x - hero.x, p.z - hero.z);
     let best = null, bd = FINGER; for (const m of this.list) if (!busy && TOUCHED[m.kind] && !m.done && !(m.after > 0) && far(m) < WALKS) { const d = seen(m, m.low ? 0.2 : TOUCHED[m.kind]); if (d < bd) { bd = d; best = { m }; } }
     if (!busy) for (const o of this.dead()) { const p = this.lies(o), r = far(p); if (r > WALKS) continue; const d = Math.min(seen(p), r < OVER ? him + 20 : 1e9); if (d < bd) { bd = d; best = { o, p }; } }

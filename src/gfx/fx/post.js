@@ -10,6 +10,7 @@ uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise;                
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
+uniform vec4 uHeave;                                                                           // the ground has given way: where (uv), how far it is felt already (heights of the picture), how much it moves things
 uniform float uLost;                                                                            // how much of his mind is gone
 uniform vec4 uRip; uniform vec3 uTorn;                                                          // from, to (uv) | how far it opens (heights of the picture), how far it has run, where in the noise
 varying vec2 vUv;
@@ -65,6 +66,7 @@ vec3 print_(vec3 c) {
 void main() {
   vec2 at = vUv; float sea = -1., torn = 1., still = 0.;
   if (uHush.w > 0.) { vec2 p = (vUv - uHush.xy) * vec2(uGazeS.w, 1.5); float d = length(p), a = d - uHush.z; still = uHush.w * step(a + (texture2D(uNoise, p * 3.).r - .5) * .03, 0.); at -= p / max(d, .001) / vec2(uGazeS.w, 1.5) * .011 * exp(-a * a * 1200.) * smoothstep(.06, .18, uHush.z); }
+  if (uHeave.w > 0.) { vec2 p = (vUv - uHeave.xy) * vec2(uGazeS.w, 1.5); float d = length(p), a = d - uHeave.z; at -= p / max(d, .001) / vec2(uGazeS.w, 1.5) * uHeave.w * smoothstep(0.02, 0.16, d) * exp(-a * a * 420.); }
   if (uTorn.x > 0.) torn = rip(at);
   if (uTide.x > 0.) { sea = tide(vec2(vUv.x * uGazeS.w, vUv.y)); float k = smoothstep(-.11, .01, sea); at += vec2((texture2D(uNoise, vUv * vec2(.9, 1.4) + uTide.y * .03).g - .5) * .05, .045) * k * k * uTide.x; }
   vec4 src = pick(at + uShift / uSrcSize); vec3 c = src.rgb; still *= src.a;       // the camera moves by whole pixels, the rest is here
@@ -92,17 +94,19 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`;
 
-const AIRS = ['leaves', 'mist', 'dark'], GAPE = 0.021;               // heights of the picture: half of what is missing where it is widest
+const AIRS = ['leaves', 'mist', 'dark'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
     this.stage = stage; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
-    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
+    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uHeave: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
     this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, depthTest: false, depthWrite: false, blending: NoBlending });
     this.scene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const m = new Mesh(new PlaneGeometry(2, 2), this.material); m.frustumCulled = false; this.scene.add(m);
     this.v = new Vector3(); this.size = new Vector2();
   }
   // Two pictures, a thumb's width, and then not again for seven seconds: a screen that flashes hurts some people, and what comes often is no longer an event.
   flash(frames = 2) { if (this.quiet > 0) return; this.quiet = 7; this.flashN = frames; }
+  // It has no light and no colour: it moves what is there, once, from that point outwards.
+  heaves(x, z) { this.heave = { x, z, t: 0 }; }
   // Two beats of a heart that missed one.
   hit(amount = 0.5) { this.beat = 0.0001; this.beatK = clamp(0.45 + amount * 0.8); }
   // The air of a country (data/biomes.js), k of it. From one to another it changes while nothing else can be seen.
@@ -118,6 +122,7 @@ export class Post {
     U.uA.value.set(clamp(this.night), clamp(hurt), this.flashN > 0 ? this.flashN : 0, clamp(this.desat)); U.uB.value.set(this.vignette, clamp(this.dying), this.grain, clamp(this.drain)); U.uTide.value.set(clamp(this.tide), time, this.swell); U.uLost.value = clamp(this.lost); U.uSeed.value = (Math.floor(time * 24) * 0.137) % 1; U.uPass.value.z = time;
     const S = s?.still, H = U.uHush.value; H.w = 0;
     if (S && S.k > 0 && s.camera) { this.v.set(S.x, 0.9, S.z); const tall = 2 * Math.tan((s.camera.fov * Math.PI) / 360) * s.camera.position.distanceTo(this.v); this.v.project(s.camera); H.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, S.r / tall, clamp(S.k)); }
+    const E = this.heave, W = U.uHeave.value; W.w = 0; if (E && s?.camera) { E.t += dt; if (E.t > HEAVE) this.heave = null; else { this.v.set(E.x, 0, E.z).project(s.camera); W.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, E.t * 1.15, 0.017 * (1 - E.t / HEAVE)); } }
     const T = this.torn, O = U.uTorn.value; O.x = 0;
     if (T && T.open > 0 && s?.camera) {
       const v = this.v, R = U.uRip.value; v.set(T.x, T.y, T.z).project(s.camera); R.x = v.x * 0.5 + 0.5; R.y = v.y * 0.5 + 0.5; v.set(T.x + T.ux * T.len, T.y, T.z + T.uz * T.len).project(s.camera); R.z = v.x * 0.5 + 0.5; R.w = v.y * 0.5 + 0.5;

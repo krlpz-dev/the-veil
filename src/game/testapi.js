@@ -33,6 +33,8 @@ export function makeT(game, manual = false) {
     give(id) { const t = thing(id); return t && `${t.kind} ${id} ${ctx.things.accept(t)}`; },
     // These spells, as if he had read them on their pages.
     knows(...ids) { for (const id of ids) if (SPELLS[id]) ctx.magic.learn(id); return ctx.magic.known.map((t) => t.id); },
+    // The ground gives way there, now.
+    rift(x = ctx.hero.x, z = ctx.hero.z - 2.6) { const { rift } = game.run; rift.clear(); rift.enter(ctx.build); rift.begins(x, z); return rift.state; },
     // So many ranks of one skill, as if he had earned them. card: one more, as if he had chosen it. level: so many levels owed to him.
     learn(path, n = 1) { for (let i = 0; i < n; i++) ctx.growth.learn(path, need(ctx.growth.n[path]) - ctx.growth.part[path] + 1e-6); return ctx.growth.n[path]; },
     card(...ids) { for (const id of ids) ctx.growth.gain(id); return Object.fromEntries(ctx.growth.cards); },

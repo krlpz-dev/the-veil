@@ -620,7 +620,8 @@
     "search": "Touch the dead to search them.",
     "tool": "Touch a weapon on the ground to pick it up.",
     "cast": "Tap twice with your right thumb to call it.",
-    "wound": "Open your bag and touch a wound to treat it."
+    "wound": "Open your bag and touch a wound to treat it.",
+    "rift": "Touch the black to put your hand in it."
   },
   "SIGHTS": {
     "foret_maison": {
@@ -1170,6 +1171,33 @@
       "It has seen that one before.",
       "Not that way again.",
       "They are learning your hand."
+    ]
+  },
+  "RIFT": {
+    "signs": [
+      "Something is pushing from under the ground.",
+      "The birds have all left at once.",
+      "The ground moves a little under you."
+    ],
+    "opens": [
+      "There is a piece of the ground missing.",
+      "The ground has opened, and something is coming up."
+    ],
+    "wet": [
+      "It does not wet you.",
+      "You cannot tell whether it is cold.",
+      "Your feet are still there, but you cannot see them."
+    ],
+    "rises": [
+      "The dead are getting up.",
+      "The ones without a head stay down."
+    ],
+    "hand": [
+      "Your hand has come back, and it is darker than it was.",
+      "It has given back what you had used."
+    ],
+    "bone": [
+      "There was something in it, and your hand has closed on it."
     ]
   },
   "DEATH": {

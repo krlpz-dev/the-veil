@@ -7,11 +7,12 @@
 //   earth   what was on the spade, thrown aside                mow     a long blade through dry grass
 //   caw     a crow, once or twice                              wings   it leaves
 //   crack   a haft opens along the grain and still holds        snap    it does not hold any more
+//   split   the ground gives a little, from below              breach  it gives way
 //   nail    one stroke of a nail on dry skin
 //   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
 //   halo    light that swells, takes everything and goes
 const BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
-  TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]], BELL = [[0.5, 0.75, 1.5], [1, 1, 0.95], [1.19, 0.62, 0.72], [1.51, 0.3, 0.55], [2, 0.72, 0.5], [2.53, 0.3, 0.3], [2.66, 0.34, 0.27], [3.02, 0.4, 0.22], [4.16, 0.28, 0.13], [5.43, 0.2, 0.08], [6.8, 0.14, 0.05]], STICK = [[330, 0.8, 0.013], [710, 1, 0.009], [1480, 0.75, 0.006], [2900, 0.5, 0.0035]];
+  TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], DEEP = [[58, 0.7, 0.15], [97, 0.9, 0.10], [149, 1, 0.07], [226, 0.8, 0.045], [338, 0.5, 0.03]], SLATE = [[310, 0.9, 0.016], [640, 1, 0.011], [1130, 0.8, 0.007], [2050, 0.5, 0.005]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]], BELL = [[0.5, 0.75, 1.5], [1, 1, 0.95], [1.19, 0.62, 0.72], [1.51, 0.3, 0.55], [2, 0.72, 0.5], [2.53, 0.3, 0.3], [2.66, 0.34, 0.27], [3.02, 0.4, 0.22], [4.16, 0.28, 0.13], [5.43, 0.2, 0.08], [6.8, 0.14, 0.05]], STICK = [[330, 0.8, 0.013], [710, 1, 0.009], [1480, 0.75, 0.006], [2900, 0.5, 0.0035]];
 
 function ring(x, sr, out, modes, gain = 1, at = 0) {
   for (const [f, a, len] of modes) {
@@ -81,6 +82,19 @@ const MAKE = {
     const at = Math.round((0.022 + rnd() * 0.012) * sr), f = 0.9 + rnd() * 0.2; for (let k = 0; k < 3; k++) ring(tick(9, rnd), sr, d, STICK.map(([m, a, l]) => [m * 1.2, a, l * 0.6]), 0.4 + rnd() * 0.4, Math.round(rnd() * at));
     ring(tick(46, rnd), sr, d, STICK.map(([m, a, l]) => [m * f, a, l * 1.5]), 3.4, at); ring(tick(90, rnd), sr, d, TRUNK, 1.1, at); rub(d, at, Math.round(0.03 * sr), sr, 1100, 7000, 5, (u) => 2.6 * (1 - u) ** 3, rnd);
     for (let k = 0; k < 7; k++) ring(tick(8, rnd), sr, d, [[1500 + rnd() * 2200, 1, 0.004]], 0.25 + rnd() * 0.35, at + Math.round((0.05 + rnd() * dur) * sr));
+  },
+  // Something heavy moves under it, a line runs through it, and what was on both sides of the line falls in.
+  split(d, dur, sr, rnd) {
+    ring(tick(170, rnd), sr, d, DEEP, 0.55, 0);
+    for (let k = 0; k < 9 + dur * 16; k++) { const u = rnd() ** 1.3, f = 0.7 + rnd() * 1.1; ring(tick(16, rnd), sr, d, SLATE.map(([m, a, l]) => [m * f, a, l]), (0.7 + rnd() * 1.2) * (1 - 0.6 * u), Math.round((0.01 + u * dur * 0.55) * sr)); }
+    for (let k = 0; k < 12; k++) { const u = 0.25 + 0.75 * rnd(), f = 0.9 + rnd() * 1.8; ring(tick(24, rnd), sr, d, CLOD.map(([m, a, l]) => [m * f, a, l]), 0.3 + rnd() * 0.45, Math.round(u * dur * sr)); }
+    rub(d, 0, Math.round(dur * 0.9 * sr), sr, 300, 1900, 70, (u) => 0.9 * (1 - u) ** 1.4, rnd);
+  },
+  breach(d, dur, sr, rnd) {
+    ring(tick(420, rnd), sr, d, DEEP.map(([m, a, l]) => [m * 0.85, a, l * 1.7]), 0.9, 0); ring(tick(220, rnd), sr, d, DEEP, 0.6, Math.round(0.11 * sr));
+    for (let k = 0; k < 46; k++) { const u = rnd() ** 1.9, f = 0.45 + rnd() * 1.1; ring(tick(20, rnd), sr, d, SLATE.map(([m, a, l]) => [m * f, a, l * 1.3]), (0.7 + rnd() * 1.4) * (1 - 0.75 * u), Math.round(u * dur * 0.6 * sr)); }
+    for (let k = 0; k < 40; k++) { const u = 0.08 + 0.92 * rnd(), f = 0.6 + rnd() * 1.7; ring(tick(30, rnd), sr, d, CLOD.map(([m, a, l]) => [m * f, a, l]), (0.35 + rnd() * 0.8) * (1 - 0.7 * u), Math.round(u * dur * sr)); }
+    rub(d, 0, Math.round(dur * 0.8 * sr), sr, 160, 1100, 120, (u) => 2.4 * (1 - u) ** 1.7, rnd); rub(d, 0, Math.round(dur * 0.3 * sr), sr, 800, 4600, 30, (u) => 1.5 * (1 - u) ** 2.2, rnd);
   },
   caw(d, dur, sr, rnd) {
     const n = dur > 0.5 ? 2 : 1, f = 0.9 + rnd() * 0.2, hz = (330 + rnd() * 70) * f, one = Math.min(0.34, dur / n * 0.72);

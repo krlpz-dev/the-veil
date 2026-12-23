@@ -12,6 +12,7 @@ import { Crows } from './crows.js';
 import { Voids } from './void.js';
 import { Field } from './field.js';
 import { Black } from './black.js';
+import { Rift } from './rift.js';
 import { kindOf } from './blood.js';
 import { lightUniforms } from './lighting.js';
 import { BIOMES } from '../../data/biomes.js';
@@ -31,7 +32,7 @@ const wrap = (v, s) => v - Math.floor(v / s + 0.5) * s;
 export class Fx {
   constructor(stage) {
     this.stage = stage; this.time = 0; this.wind = 0.4; this.biome = 'foret';
-    this.parts = new Particles(600); this.batch = new Batch(1400); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.souls = new Souls(this); this.voids = new Voids(); this.field = new Field(); this.black = new Black(); this.crows = new Crows();
+    this.parts = new Particles(600); this.batch = new Batch(1400); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.souls = new Souls(this); this.voids = new Voids(); this.field = new Field(); this.black = new Black(); this.crows = new Crows(); this.rift = new Rift(stage);
     this.parts.onLand = (i, vx, vy, vz) => this._land(i, vx, vy, vz);
     this.struck = { x: 0, y: 0, z: 0, t: 9 };                                   // where the last true blow went in, and how long ago
     this.glintsN = 0; this.gl = Array.from({ length: GLINTS }, () => ({ on: false, x: 0, y: 0, z: 0, size: 1, t: 0, dur: 0.12, kind: 0, rot: 0 }));
@@ -59,7 +60,7 @@ export class Fx {
     }
     lights.forEach((l, i) => { if (!own[i] && !l.far && l.kind !== 'candles' && l.kind !== 'embers') this.flames.add(l.x, l.y ?? 0, l.z, 1, FIRE[l.kind] ? l.kind : 'torch', i); });
   }
-  clear() { this.parts.clear(); this.trails.clear(); this.souls.clear(); this.voids.clear(); this.field.clear(); this.black.clear(); this.crows.clear(); for (const g of this.gl) g.on = false; for (const s of this.sp) s.on = false; for (const q of this.late) q.t = 0; }
+  clear() { this.parts.clear(); this.trails.clear(); this.souls.clear(); this.voids.clear(); this.field.clear(); this.black.clear(); this.crows.clear(); this.rift.close(); for (const g of this.gl) g.on = false; for (const s of this.sp) s.on = false; for (const q of this.late) q.t = 0; }
   // Coarse map of where there is ground, so that blood and stones fall into the abyss instead of landing on it.
   _floor(zone) {
     const f = zone?.floor, b = zone?.bounds; if (!f?.abyss || !b) { this.parts.floorAt = null; return; }
@@ -233,7 +234,7 @@ export class Fx {
     this.time = time; const P = this.parts, B = this.batch, t = lightUniforms.uFocus.value;
     this.wind = 0.4 + 0.3 * Math.sin(slow * 0.31) + 0.2 * Math.sin(slow * 0.83);
     this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(left, slow, this); this.mist.update(left, slow, t); this.smoke.update(left, this); this.voids.update(dt); this.crows.draw();
-    B.begin(); this._ambient(slow, t); this._colours(); P.draw_(B); this.field.draw(B, dt, time); this.black.draw(B, dt, time); this.souls.update(dt, time, B); this._glints(real); this._eyes(); B.end(); this.frame++;
+    B.begin(); this._ambient(slow, t); this._colours(); P.draw_(B); this.field.draw(B, dt, time); this.black.draw(B, dt, time); this.rift.draw(B, dt); this.souls.update(dt, time, B); this._glints(real); this._eyes(); B.end(); this.frame++;
   }
   // Light cools down: sparks go white, orange, dull red.
   _colours() {

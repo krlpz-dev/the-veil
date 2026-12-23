@@ -190,6 +190,7 @@ export class Sprites {
     const list = (zone.props || []).filter((p) => kit.props[p.id] && !p.live).sort((a, b) => b.z - a.z);
     const b = this.batch = new Batch(this.material, Math.max(1, list.length));
     b.mesh.name = 'sprites';
+    this.at = new Map(list.map((p, i) => [p, i])); this.leaving = [];
     list.forEach((p, i) => {
       const h = Math.sin(p.x * 91.7 + p.z * 47.3) * 43758.5, tone = 0.86 + (h - Math.floor(h)) * 0.26;
       b.put(i, kit.props[p.id], p.x, p.z, p.s || 1, p.flip, p.y || 0, 1, tone, p.wall);
@@ -198,6 +199,8 @@ export class Sprites {
     this.stage.scene.add(b.mesh);
     this.alive.length = 0; this.live.count(0);
   }
+  // One of the things of the place goes away, in dur seconds.
+  fade(p, to = 0, dur = 0.6) { const i = this.at?.get(p); if (i !== undefined) this.leaving.push({ i, to, dur, from: this.batch.a.iMisc.getW(i), t: 0 }); }
   // One sprite that belongs to somebody: { x, z, y, s, alpha, own, visible, remove() }. own: how much it shines by itself, 0..1.
   sprite(id, x, z, { s = 1, flip = false, y = 0, alpha = 1, wall, own = 0 } = {}) {
     const o = { id, x, z, y, s, flip, alpha, wall, own, visible: true, remove: () => { const i = this.alive.indexOf(o); if (i >= 0) this.alive.splice(i, 1); } };
@@ -209,6 +212,7 @@ export class Sprites {
     g.t -= dt; if (g.t <= 0) { g.t = 2.5 + Math.random() * 5; g.to = Math.random() < 0.5 ? 0 : Math.random() * 1.4 - 0.4; }
     g.v += (g.to - g.v) * Math.min(1, dt * 0.8);
     this.uniforms.uGust.value.x = g.v;
+    if (this.leaving?.length) { const a = this.batch.a.iMisc; this.leaving = this.leaving.filter((o) => { o.t = Math.min(1, o.t + dt / o.dur); a.setW(o.i, o.from + (o.to - o.from) * o.t); return o.t < 1; }); a.needsUpdate = true; }
     const kit = this.stage.kit;
     if (!kit) return;
     let n = 0;

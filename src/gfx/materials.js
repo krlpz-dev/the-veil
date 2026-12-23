@@ -70,7 +70,7 @@ uniform sampler2D map, normalMap, ormMap;
 #else
 #define LOD 0.0
 #endif
-uniform vec3 uTint; uniform float uSteel, uDim, uFlash, uVoid, uBurn, uDry, uShine, uRim, uBlood, uAlpha, uHatch, uStars, uApart;
+uniform vec3 uTint; uniform float uSteel, uDim, uFlash, uVoid, uBurn, uDry, uShine, uRim, uBlood, uAlpha, uHatch, uStars, uApart, uEdge;
 #ifdef SEGMENTS
 uniform vec4 uArm; uniform vec3 uArmTo;                                           // his left arm at rest, from the shoulder to the end of the fingers, and how much of it has gone black
 #endif
@@ -209,6 +209,7 @@ void main() {
     if (hole > 0.0 && pow(nv, 0.7) * 0.72 + nf.g * 0.28 < hole) discard;
     o *= 1.0 - smoothstep(0.0, 0.3, uVoid);
   }
+  if (uEdge > 0.0) o += uEdge * vec3(0.36, 0.40, 0.44) * smoothstep(0.50, 0.85, turn) * round_ * smoothstep(0.30, 0.55, nf.b);                 // black before black: a line around it, broken here and there, is all that tells it apart
 #ifdef LAYERS
   float worn = vCloth;
 #elif defined(SEGMENTS)
@@ -246,7 +247,7 @@ function make(o, segments) {
   const uniforms = {
     ...lightUniforms, uNoise: NOISE,
     map: { value: o.map || WHITE }, normalMap: { value: o.normalMap || UP }, ormMap: { value: o.ormMap || ROUGH },
-    uTint: { value: new Vector3(1, 1, 1) }, uDim: { value: o.dim ?? (segments ? 0.8 : 1) }, uFlash: { value: 0 }, uVoid: { value: 0 }, uBurn: { value: 0 }, uAlpha: { value: 1 }, uHatch: { value: 0 }, uStars: { value: 0 }, uApart: { value: 0 },
+    uTint: { value: new Vector3(1, 1, 1) }, uDim: { value: o.dim ?? (segments ? 0.8 : 1) }, uFlash: { value: 0 }, uVoid: { value: 0 }, uBurn: { value: 0 }, uAlpha: { value: 1 }, uHatch: { value: 0 }, uStars: { value: 0 }, uApart: { value: 0 }, uEdge: { value: 0 },
     uSteel: { value: !segments && o.map && !o.ormMap ? 1 : 0 }, uDry: { value: o.flesh === 'black' ? 1 : 0 }, uShine: { value: o.shine ?? 1 }, uRim: { value: o.rim ?? 1 }, uBlood: { value: 0 },
   };
   if (segments) { uniforms.uSegOn = { value: new Float32Array(12).fill(1) }; uniforms.uGore = { value: new Float32Array(12) }; uniforms.uSegAt = { value: NOWHERE }; uniforms.uArm = { value: new Vector4() }; uniforms.uArmTo = { value: new Vector3(1, 0, 0) }; }
