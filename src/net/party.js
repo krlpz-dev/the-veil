@@ -49,7 +49,7 @@ export class Party {
     if (v !== this.version) { this.link.say({ k: 'no', why: 'old' }, id); return; } let s = this.seats.indexOf(id); if (s < 0) s = this.seats.indexOf(null); if (s < 0) { this.link.say({ k: 'no', why: 'full' }, id); return; }
     this.seats[s] = id; for (const o of this.others) this.link.say({ k: 'seats', seats: this.seats, playing: this.playing }, o.id); this.seated(); this.tell('come', s);
   }
-  placed({ seats, playing }) { const was = this.seats; this.seats = seats; if (this.me < 0) return; clearInterval(this.timer); this.trouble = null; this.running = playing; this.set('seated'); this.seated(); seats.forEach((id, s) => { if (id && id !== was[s] && id !== this.link.id) this.tell('come', s); }); }
+  placed({ seats, playing }) { const was = this.seats; this.seats = seats; if (this.me < 0) return; clearInterval(this.timer); this.trouble = null; this.running = playing; this.set('seated'); this.seated(); seats.forEach((id, s) => { if (id && id !== was[s]) this.tell('come', s); }); }
   gone(id) { const s = this.seats.indexOf(id); if (s < 0) return; this.seats[s] = null; this.net?.leaves(s); this.tell('leave', s); if (this.state === 'seated' && !this.others.length && !this.playing) { this.trouble = 'nobody'; this.tell('state'); } }
 
   // ---- when it begins ---------------------------------------------------------------------------------------------------
