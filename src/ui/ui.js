@@ -20,6 +20,7 @@ import { tale } from './tale.js';
 import { cards } from './cards.js';
 import { Powers } from './powers.js';
 import { Quick } from './quick.js';
+import { signs } from './signs.js';
 import { POOR } from '../data/weapons.js';
 
 // The interface: sentences, plates, choices. During play there is nothing on the screen.
@@ -50,7 +51,7 @@ export class UI {
     const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
     this.fonts = this.loadFonts(); this.measure();
-    this.makeTurn(); this.makePeek(); this.quick = new Quick(this); this.powers = new Powers(this); this.listen();
+    signs(this.base); this.makeTurn(); this.makePeek(); this.quick = new Quick(this); this.powers = new Powers(this); this.listen();
     if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound;
   }
 

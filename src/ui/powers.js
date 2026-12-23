@@ -48,7 +48,7 @@ export class Powers {
     for (let y = 0, i = 0; y < 5; y++) for (let x = 0; x < BAR; x++, i++) { const edge = !y || y === 4 || !x || x === BAR - 1; s.px[i] = edge ? 0xd00c0b0b : x <= n ? COLD[y === 1 || x === n ? 3 : 2] : 0xb0211c18; } s.put();
   }
   badge(n) {
-    this.count = n; const s = this.sign || (this.sign = new Sign('level', 34)); if (!s.canvas.isConnected) this.mark.append(s.canvas); this.mark.setAttribute('aria-label', this.ui.texts.LEVEL.up); s.set(1.1);
+    this.count = n; const s = this.sign || (this.sign = new Sign('level', 40)); if (!s.canvas.isConnected) this.mark.append(s.canvas); this.mark.setAttribute('aria-label', this.ui.texts.LEVEL.up); s.set(1.1);
     this.many?.el.remove(); this.many = null; if (n > 1) { this.many = new Word(String(n), { face: 'small', size: 21, worn: 0.1 }); this.many.set(1, 1.3); this.many.el.classList.add('at'); this.many.el.style.cssText = 'left:100%;bottom:-5px;margin-left:-5px'; this.mark.append(this.many.el); }
   }
 

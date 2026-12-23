@@ -10,7 +10,7 @@ import { Sign } from './signs.js';
 import { Slab } from './slab.js';
 import { handled, wordsOf } from './stuff.js';
 
-// What he has, and what he is, on five pages. A drawing for each of them is at the bottom, where the thumb is. Nothing is written that can be seen.
+// What he has, and what he is, on five pages. An engraving for each of them is at the bottom, where the thumb is. Nothing is written that can be seen.
 //   equipment     he lies there carved in stone, in what he wears, with the rest of it in the niches round him and his bag at his feet (slab.js). A touch on a part of him lights it, and what he carries that could go there
 //   flesh         the lid is pushed aside: the same man with nothing on, and what is open on him
 //   inventory     what he finds without looking, and his bag
@@ -45,7 +45,7 @@ export async function pack(ui, { tab = last } = {}) {
   // Three things side by side, with their names.
   const magic = SPELLS.some((p) => things.at[p]), rows = magic ? 4 : 3, footH = tight ? 44 : 58, gap = 12, apart = tight ? 12 : 22, cw = (wide - pad * 2 - gap * 2) / 3, ch = Math.min(cw * 1.2, (H - footH - apart * (magic ? 3 : 2) - rows * gap) / rows); let y = Math.max(0, (H - footH - apart * (magic ? 3 : 2) - rows * (ch + gap)) * 0.4);
   for (const list of [QUICK, BAG, ...(magic ? [SPELLS] : [])]) { list.forEach((p, i) => put(bag, p, pad + (i % 3) * (cw + gap), y + ((i / 3) | 0) * (ch + gap), cw, ch)); y += Math.ceil(list.length / 3) * (ch + gap) + apart; }
-  const sum = make('div', 'at coins purse', `left:${pad}px;top:${H - footH}px;height:${footH - 4}px`), many = make('span'), load = make('div', 'at coins purse load', `right:${pad}px;top:${H - footH}px;height:${footH - 4}px`), much = make('span'); many.textContent = String(things.coins); sum.setAttribute('aria-label', `${texts.BODY.coins.name} ${things.coins}`); sum.append(many); load.append(much, new Sign('weight', 24).set(1).canvas); bag.el.append(sum, load); picture(ui, relic('purse')).then((c) => sum.prepend(copy(c, 48, footH - 8)));
+  const sum = make('div', 'at coins purse', `left:${pad}px;top:${H - footH}px;height:${footH - 4}px`), many = make('span'), load = make('div', 'at coins purse load', `right:${pad}px;top:${H - footH}px;height:${footH - 4}px`), much = make('span'); many.textContent = String(things.coins); sum.setAttribute('aria-label', `${texts.BODY.coins.name} ${things.coins}`); sum.append(many); load.append(much, new Sign('weight', 30).set(1).canvas); bag.el.append(sum, load); sum.prepend(new Sign('coins', 34).set(1.1).canvas);
 
   // ---- a place, and what is in it
   let grab = null, near = null, asks = null, sel = null, one = null; const away = new Set();          // one: the wound he looks at. near: what is large, in the middle. asks: the remedy he is choosing a wound for. sel: the part of him that is lit
@@ -147,9 +147,9 @@ export async function pack(ui, { tab = last } = {}) {
   }
 
   // ---- the five pages, and the way out
-  const bar = make('div', 'at tabs', `left:${x0}px;width:${wide}px;bottom:${ui.safe.b + lift}px;height:${nav}px`), tabs = PAGES.map((name, i) => { const b = make('button', 'tab3'), s = new Sign(MARK[i], tight ? 30 : 36); b.type = 'button'; b.dataset.tab = name; b.setAttribute('aria-label', P[name]); b.append(s.canvas); b.sign = s; b.onlit = (on) => { b.lit = on; dots(); }; ui.tap(b, () => { if (!near) turn(i); }, { sound: 'page_touch' }); bar.append(b); return b; }); el.append(bar);
+  const bar = make('div', 'at tabs', `left:${x0}px;width:${wide}px;bottom:${ui.safe.b + lift}px;height:${nav}px`), tabs = PAGES.map((name, i) => { const b = make('button', 'tab3'), s = new Sign(MARK[i], tight ? 38 : 48); b.type = 'button'; b.dataset.tab = name; b.setAttribute('aria-label', P[name]); b.append(s.canvas); b.sign = s; b.onlit = (on) => { b.lit = on; dots(); }; ui.tap(b, () => { if (!near) turn(i); }, { sound: 'page_touch' }); bar.append(b); return b; }); el.append(bar);
   // The page he is on is lit. A mark on those where something waits for him.
-  const dots = () => tabs.forEach((b, i) => b.sign.set(i === at || b.lit ? 1.2 : 0.78, { hurt: i === 1 && wounds().length > 0, news: i === 2 && [...things.fresh].some((t) => /^(bag|quick)/.test(things.where(t) || '')) }));
+  const dots = () => tabs.forEach((b, i) => b.sign.set(i === at || b.lit ? 1.3 : 0.86, { hurt: i === 1 && wounds().length > 0, news: i === 2 && [...things.fresh].some((t) => /^(bag|quick)/.test(things.where(t) || '')) }));
   function turn(i) {
     if (grab) return; if (i < 2) lid.to = i ? slab.most : 0; if (at === i) return; const was = page(), first = at < 0 || at > 1; at = last = i; asks = one = null; sel = null; tabs.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); const g = pages[i];
     for (const o of sets) { o.el.style.display = o === g ? '' : 'none'; o.live?.remove(); o.live = null; } if (i < 2 && first) lid.x = lid.to; else if (i < 2 && !ui.still) audio?.stone?.('grind', { dur: 0.36, gain: 0.3, rate: 0.85 });
