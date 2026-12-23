@@ -19,6 +19,8 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'ui')
 NAMES = ['equipment', 'flesh', 'bag', 'arm', 'skills', 'level', 'hand', 'wind', 'shield', 'hood', 'swirl', 'weight', 'coins']
 CELL, S = 160, 640
 ARM = [(128, 290), (128, 215), (148, 160), (190, 122), (235, 116), (272, 135), (275, 165), (243, 220), (226, 262), (224, 330), (202, 400), (188, 430), (250, 414), (303, 398), (355, 350), (405, 328), (470, 330), (492, 350), (482, 380), (488, 402), (480, 442), (440, 456), (400, 467), (330, 478), (250, 502), (170, 538), (110, 563), (70, 567), (48, 530), (46, 500), (68, 430), (92, 360)]
+# His muscles, made larger than they were: middle, how far, how much.
+STRONG = [((196, 300), 175, .54), ((200, 180), 140, .24), ((180, 480), 150, .44)]
 yy, xx = np.mgrid[:S, :S].astype(np.float32)
 blur = nd.gaussian_filter
 rng = np.random.default_rng(5)
@@ -47,6 +49,12 @@ def cut(t, m, turn=0, flip=False, fill=.94):
 def plain(t, m, soft=1.0, hi=.8, gamma=.8):
     """Less of what is fine, more light."""
     t = blur(t, soft); t = t + (t - blur(t, 7)) * .7; top = np.percentile(t[m > .5], 96); return np.clip(t / top * hi / .8, 0, 1) ** gamma * m, m
+
+
+def swell(v, pad=120):
+    v = np.pad(v, pad, mode='edge'); y, x = np.mgrid[:v.shape[0], :v.shape[1]].astype(np.float32)
+    for (cx, cy), r, k in STRONG: dx, dy = x - cx - pad, y - cy - pad; f = 1 - k * np.clip(1 - (dx * dx + dy * dy) / (r * r), 0, 1) ** 2; x, y = cx + pad + dx * f, cy + pad + dy * f
+    return nd.map_coordinates(v, [y, x], order=1, mode='nearest')
 
 
 # ---- cut here
@@ -125,7 +133,7 @@ def main(src):
     im = np.asarray(Image.open(os.path.join(src, 'flesh_a.png')).convert('L').crop((440, 400, 440 + S, 400 + S))).astype(np.float32) / 255; one = {}
     def take(name, t, m, **o): one[name] = cut(*plain(t, m, o.pop('soft', 1.6), o.pop('hi', .84), o.pop('gamma', .75)), **o)
     for name, file, o in (('equipment', 'plate_casque', dict(gamma=.62)), ('bag', 'large/purse', {}), ('hand', 'cards/s_palm', dict(turn=180)), ('hood', 'large/hood', dict(gamma=.62))): t = art(file); take(name, t, solid(t), **o)
-    t = art('cards/s_ribs'); m = solid(t, .09); m[520:] = 0; t *= np.clip((520 - yy[:, :t.shape[1]]) / 110, 0, 1); take('flesh', t, m, gamma=1.25, soft=1.2); m = blur(poly(ARM), 1); take('arm', im, m, turn=62)
+    t = art('cards/s_ribs'); m = solid(t, .09); m[520:] = 0; t *= np.clip((520 - yy[:, :t.shape[1]]) / 110, 0, 1); take('flesh', t, m, gamma=1.25, soft=1.2); m = blur(poly(ARM), 1); take('arm', swell(im), swell(m), turn=62)
     one['skills'] = cut(*over(over(card(196, 340, 250, 400, -17), card(444, 340, 250, 400, 17)), card(320, 318, 270, 430, 0, sword))); one['level'] = cut(*over(card(235, 350, 330, 470, -9), card(350, 310, 350, 500, 4, rises)))
     for name, fn in (('wind', wind), ('shield', shield), ('swirl', swirl), ('weight', weight)): one[name] = cut(*fn())
     sheet = np.asarray(Image.open(os.path.join(OUT, 'things.webp')).convert('L')).astype(np.float32) / 255; i, C = 20, 112; at = lambda y: sheet[(i // 7) * C + y:(i // 7 + 1) * C + y, (i % 7) * C:(i % 7 + 1) * C]; one['coins'] = cut(at(0), at(sheet.shape[0] // 2))
