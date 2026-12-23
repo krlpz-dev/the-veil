@@ -3,7 +3,7 @@
 
 // How a new life starts. What he will wear and hold lies in a chest not far from him (src/game/start.js).
 export function inherit() {
-  return { weapon: null, wear: {}, worn: {}, bag: [], coins: 0, notches: { strength: 0, dexterity: 0, breath: 0 }, scars: [] };
+  return { weapon: null, wear: {}, worn: {}, bag: [], coins: 0, level: 0, skills: {}, cards: {} };
 }
 
 // The dead man himself stays in the world, on what he had: his clothes, his weapon and his way of using it. Whoever puts him down takes it all back.

@@ -2,7 +2,6 @@ import { bus } from '../core/bus.js';
 import { makeRng } from '../core/rng.js';
 import { clamp, damp, lerp } from '../core/mathx.js';
 import { Player } from '../actors/player.js';
-import { MEMORIES } from '../data/texts.en.js';
 import { Relics } from './relics.js';
 import { Growth } from './growth.js';
 import { Things } from './things.js';
@@ -53,10 +52,9 @@ export class Game {
       things: ctx.things, growth: ctx.growth, magic: ctx.magic,
       get light() { return clamp(ctx.hero.light); },
       get dead() { return g.run.kills; },
-      // The last thing he was told about it.
-      memory: (path) => MEMORIES[path][Math.min(ctx.meta.heard[path], MEMORIES[path].length) - 1] || '',
+      memory: () => '',
       // Something he has not looked at yet.
-      get waits() { return ctx.growth.owed > 0 || ctx.things.fresh.size > 0; },
+      get waits() { return ctx.things.fresh.size > 0; },
       // Only between two gestures of his: not while the stone shuts, not once he is dead.
       get here() { return g.run.state === 'place' && ctx.hero.alive && !g.run.leaving; },
       // With one of them that close he can look, and that is all.
@@ -68,7 +66,10 @@ export class Game {
         h.command({ type, place }); return h.want === type && (type === 'use' || ctx.magic.ready(t));
       },
       at: () => ctx.stage.toScreen({ x: ctx.hero.x, y: 1.05, z: ctx.hero.z }),
-      offer: () => ctx.growth.offer(ctx.rng),
+      offer: () => [],
+      // A level is owed to him: the three cards, and the one he takes. power: one of those he uses with his thumb.
+      draw: () => ctx.growth.offer(ctx.rng), take: (id) => ctx.growth.take(id),
+      power: (id) => g.run.playing && !g.paused && ctx.growth.use(id),
       done: () => g.run.marks.left(ctx.things.leave()),
       sheds: () => { const t = ctx.things.sheds(); if (t) g.run.marks.left([t]); },
     };
@@ -167,7 +168,7 @@ export class Game {
   }
   dying() {
     const { hero, relics } = this.ctx;
-    if (relics.onDeath()) return;
+    if (this.ctx.growth.survive() || relics.onDeath()) return;
     if (this.god) { hero.light = 1; return; }
     this.run.death();
   }

@@ -142,13 +142,13 @@ export class Player {
     const { things, bus } = this.ctx, t = things?.get(place), item = t?.kind === 'item' ? ITEMS[t.id] : null; if (!item) return false;
     const name = 'use_' + item.how, { anim } = this.body, m = anim.clips.has?.(name) ? anim.clips.get(name).def.marks : { take: 0.3, done: item.time, gone: item.time, end: item.time + 0.3 };
     this.loading = false; this.auto = null; this.side = 0; this.waiting = 0; this.open = 0; this.act.move = null; this.still = 0; this.target = null;
-    this.using = { thing: t, item, name, m, t: 0, rate: m.done / item.time, has: false, done: false, gone: false };
+    this.using = { thing: t, item, name, m, t: 0, rate: (m.done / item.time) * (this.ctx.growth?.hands ?? 1), has: false, done: false, gone: false };
     this.setPhase('use'); anim.pose(name, { from: 0, rate: this.using.rate, blend: 0.12, loop: false }); bus.emit('use', { hero: this, thing: t, item, what: 'begin', rate: this.using.rate }); return true;
   }
   consume(dt) {
     const u = this.using, { m, item, thing } = u, { bus, things } = this.ctx, b = this.body, tell = (what) => bus.emit('use', { hero: this, thing, item, what, rate: u.rate }); u.t += dt * u.rate;
     if (!u.has && u.t >= m.take) { u.has = true; b.bring?.(thing.id); tell('take'); }
-    if (!u.done && u.t >= m.done) { u.done = true; things.lose(thing); if (item.breath) this.inhale(item.breath); this.cures.push({ left: item.last, rate: item.light / item.last }); tell('done'); }
+    if (!u.done && u.t >= m.done) { u.done = true; things.lose(thing); if (item.breath) this.inhale(item.breath); this.cures.push({ left: item.last, rate: (item.light / item.last) * (this.ctx.growth?.heal ?? 1) }); tell('done'); }
     if (!u.gone && u.t >= m.gone) { u.gone = true; b.bring?.(null); }
     if (this.phase === 'use' && u.done && u.gone) this.setPhase('free');                                      // his hands are his own again. What is left of the movement goes on if he has nothing better to do
     const his = b.anim.still?.name === u.name; if (u.t < m.end && (this.phase === 'use' || his)) return; if (his) b.anim.pose(null, { blend: 0.2 }); this.using = null;
@@ -493,7 +493,7 @@ export class Player {
     this.lame = lame; this.kit = a.kit; this.ready = ready; a.carry?.(ready, lame);
   }
   // Nothing stops the blow that has begun.
-  get firm() { return !!this.ctx.growth?.has('shoulder') && (this.phase === 'hit' || (this.phase === 'wind' && !this.loading)); }
+  get firm() { return !!this.ctx.growth?.firm && (this.phase === 'hit' || (this.phase === 'wind' && !this.loading)); }
   // How long his blade stays up when he parries.
   get window() { return PARRY.window * (this.ctx.growth?.window ?? 1); }
   // What his legs still give.

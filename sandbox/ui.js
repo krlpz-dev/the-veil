@@ -31,11 +31,11 @@ const input = new Input(canvas); input.enabled = true;
 const lines = []; function say(s) { lines.push(s); while (lines.length > 9) lines.shift(); log.textContent = lines.join('\n'); }
 
 // ---- somebody who carries things and has scars: the real rules, on a man of straw
-function somebody({ give = ['casque', 'dent', 'fiole', 'bague', 'cloche', 'corde', 'hache'], learn = { strength: 7, dexterity: 4, breath: 2 }, scars = ['shoulder'], owed = 1, light = 0.7, dead = 23, sealed = false } = {}) {
-  const man = { weapon: 'epee', weaponDef: {}, alive: true, light, body: null }, bus = { on: () => () => {}, emit: (n, e) => { if (n === 'given') man.light = Math.min(1, man.light + e.light); say(`${n} ${e.thing?.id || e.id || e.path || ''} ${e.place || ''}`); } };
-  const ctx = { hero: man, bus, enemies: [], relics: { apply() {}, wear() {}, maxLight: 1 } }, rng = { next: Math.random }; ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); const { growth, things } = ctx;
-  for (const id of give) things.accept({ kind: texts.WEAPONS[id] ? 'weapon' : 'relic', id }); things.fresh.clear(); Object.assign(growth.n, learn); for (const id of scars) growth.scars.add(id); growth.owed = owed; growth.part.strength = 1.4;
-  return (ui.who = { things, growth, get light() { return man.light; }, dead, memory: (id) => texts.MEMORIES[id][growth.n[id] - 1] || '', known: new Set(['dent', 'epee', 'casque']), here: true, sealed, waits: false, offer: () => growth.offer(rng), done: () => { T.left = things.leave().map((t) => t.id); } });
+function somebody({ give = ['casque', 'dent', 'fiole', 'bague', 'cloche', 'corde', 'hache'], learn = { strength: 7, dexterity: 4, breath: 2 }, cards = { edge: 2, knees: 1, cry: 1, skin: 1 }, three = null, owed = 1, light = 0.7, dead = 23, sealed = false } = {}) {
+  const man = { weapon: 'epee', weaponDef: {}, alive: true, light, body: null, breath: 0.3, inhale() {}, bear() {}, act: {}, mods: {} }, bus = { on: () => () => {}, emit: (n, e) => { if (n === 'learn') ui.powers.learn(e.path); if (n === 'notch') ui.powers.learn(e.path, e.n); if (n === 'given') man.light = Math.min(1, man.light + e.light); say(`${n} ${e.thing?.id || e.id || e.path || ''} ${e.place || ''}`); } };
+  const ctx = { hero: man, bus, enemies: [], relics: { apply() {}, wear() {}, maxLight: 1, ignite() {}, burning: () => false } }, rng = { next: Math.random }; ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); const { growth, things } = ctx;
+  for (const id of give) things.accept({ kind: texts.WEAPONS[id] ? 'weapon' : 'relic', id }); things.fresh.clear(); Object.assign(growth.n, learn); for (const id in cards) growth.cards.set(id, cards[id]); growth.count(); growth.level = 3 + owed; growth.xp = 1.2; growth.owed = owed; if (three) growth.choices = three; growth.part.strength = 1.4;
+  return (ui.who = { things, growth, get light() { return man.light; }, dead, memory: () => '', known: new Set(['dent', 'epee', 'casque']), here: true, sealed, waits: false, offer: () => [], draw: () => growth.offer(rng), take: (id) => growth.take(id), power: (id) => growth.use(id), at: () => ({ x: innerWidth / 2, y: innerHeight * 0.52 }), done: () => { T.left = things.leave().map((t) => t.id); } });
 }
 
 const pairs = [['relic:bague', 'relic:dent'], ['weapon:hache', 'relic:main'], ['relic:alliance', 'relic:meche'], ['weapon:or', 'weapon:lance'], ['relic:page', 'relic:cendre']], items = (l) => l.map((s) => { const [kind, id] = s.split(':'); return { kind, id }; });
@@ -51,7 +51,8 @@ const SHOW = {
   ending: (o) => ui.ending({ depth: 0, ...o }),
   hold: () => { ui.who = null; return ui.hold(); },
   tomb: (o) => { somebody(o); return ui.hold(); },
-  notch: (o = {}) => { const path = texts.PATHS[o.path] ? o.path : ['strength', 'dexterity', 'breath'][turn++ % 3]; ui.notch({ path, n: turn + 3, line: texts.MEMORIES[path][turn % 8], scar: turn % 3 === 0, ...o }); },
+  cards: (o) => { somebody(o); return ui.cards(); }, play: (o) => { somebody(o); }, learn: (o = {}) => { ui.who.growth.learn(o.path || 'strength', o.v ?? 0.4); },
+  character: (o) => { somebody(o); const el = ui.open('test', 'black'); ui.page_ = ui.character(el); },
   move: () => ui.hint('move'), strike: () => ui.hint('strike'), dodge: () => ui.hint('dodge'), heavy: () => ui.hint('heavy'), 'no hint': () => ui.hint(null),
   sound: () => { audio.unlock(); audio.play('hit_flesh'); say('hit_flesh'); }, forest: () => { audio.unlock(); audio.loop('amb_forest', { gain: 0.8, fade: 1 }); audio.music(['explore', 'combat', 'boss', null][turn++ % 4], { fade: 1.5 }); }, hush: () => audio.hush(1.5, 1),
 };
@@ -63,7 +64,7 @@ let last = performance.now(), loaded = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (!ui.busy && !ui.pause) {
-    for (const e of input.poll()) { if (e.type === 'any') continue; say(`${e.type}${e.type === 'dodge' ? ` ${e.x.toFixed(2)} ${e.y.toFixed(2)}` : ''}${e.held ? ` ${e.held.toFixed(2)} s` : ''}`); flash = 0.12; if (e.type === 'dodge') { hero.x += e.x * 0.16; hero.y -= e.y * 0.08; } if (e.type === 'load') loaded = 1; if (e.type === 'release') loaded = 0; }
+    for (const e of input.poll()) { if (e.type === 'any') continue; if (e.type === 'tap' && ui.powers.touch(e.px, e.py)) continue; say(`${e.type}${e.type === 'dodge' ? ` ${e.x.toFixed(2)} ${e.y.toFixed(2)}` : ''}${e.held ? ` ${e.held.toFixed(2)} s` : ''}`); flash = 0.12; if (e.type === 'dodge') { hero.x += e.x * 0.16; hero.y -= e.y * 0.08; } if (e.type === 'load') loaded = 1; if (e.type === 'release') loaded = 0; }
     const m = input.move, s = Math.hypot(m.x, m.y); if (s) { hero.x += m.x * dt * 0.34; hero.y -= m.y * dt * 0.16; hero.a = Math.atan2(m.y, m.x); }
     hero.x = Math.min(0.95, Math.max(0.05, hero.x)); hero.y = Math.min(0.92, Math.max(0.08, hero.y));
   }
@@ -73,7 +74,7 @@ if (!still) requestAnimationFrame(frame);
 
 const breath = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
 const T = (window.T = {
-  ui, input, audio, texts, items, order,
+  ui, input, audio, texts, items,
   // Starts a screen and gives the pictures time to load. Does not wait for its answer (T.last).
   async show(name, o, warm = 0) { ui.started = true; show(name, o); for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 15)); if (i > 8 && !document.querySelector('.veil img[loading]')) break; } if (warm) await T.step(warm); },
   async step(dt = 1 / 30) { for (let t = dt; t > 1e-6; t -= 1 / 30) { ui.clock.manual = true; ui.clock.step(Math.min(t, 1 / 30)); await breath(); } },

@@ -1,43 +1,94 @@
-import { PATHS, DEEDS, NOTCH, SCARS, EVERY, need } from '../data/scars.js';
+import { ACTIVES, CARDS, LUCK, SETS, STEPS } from '../data/cards.js';
+import { DEEDS, RANK, SKILLS, bar, need } from '../data/skills.js';
 import { heft } from '../data/weapons.js';
 import { inherit } from './keep.js';
+import { use } from './actives.js';
 
-// He becomes what he does. What he strikes with, how he gets away, the breath he spends: each deed goes a little way along one of three paths.
-// At the end of it, a notch, felt at once. Every third notch a scar is owed to him, and he chooses which.
+// He becomes what he does. Each deed teaches one skill a little, and each rank of it changes him a little.
+// Everything he learns fills the same bar. When it is full a level is owed to him: three cards, and he takes one. Its cards are what he is made of (src/data/cards.js).
+const ANSWER = 1.3, BURST = 3;                                          // seconds he has to answer after a parry or a step at the last moment; how much a rank adds to the bar, in deeds: 1 / BURST of what it asked
+const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1 }, NONE = { room: 0, uses: 0 };
+const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
 export class Growth {
   constructor(ctx) {
-    this.ctx = ctx; const on = (n, f) => ctx.bus.on(n, f.bind(this));
-    this.off = [on('hit', this.hit), on('kill', this.kill), on('sever', this.sever), on('hurt', this.hurt), on('parry', () => this.learn('dexterity', DEEDS.parry)), on('perfect', () => this.learn('dexterity', DEEDS.aside))];
+    this.ctx = ctx; const on = (n, f) => ctx.bus.on(n, f.bind(this)), his = (f) => (e) => { if (!e?.hero || e.hero === ctx.hero) f(e); };
+    this.off = [
+      on('hit', this.hit), on('kill', this.kill), on('sever', this.sever), on('hurt', this.hurt), on('parry', his(() => { this.answer('parry'); this.learn('dexterity', DEEDS.parry); })), on('perfect', his(() => { this.answer('step'); this.learn('dexterity', DEEDS.aside); })),
+      on('use', his((e) => { if (e.what === 'done') this.learn('endurance', DEEDS.mended); })), on('cast', his((e) => { if (e.what === 'sent') { this.after(); this.learn('void', DEEDS.cast); } })),
+    ];
     this.reset();
   }
   dispose() { for (const f of this.off) f(); }
 
   reset(from = inherit()) {
-    this.n = { ...from.notches }; this.part = Object.fromEntries(PATHS.map((p) => [p, 0])); this.scars = new Set(from.scars); this.owed = 0; this.free = 0; this.low = false; this.choices = null;
-    this.ctx.relics.apply();
+    const zero = () => Object.fromEntries(SKILLS.map((p) => [p, 0]));
+    this.n = { ...zero(), ...from.skills }; this.part = zero(); this.trend = zero(); this.cards = new Map(Object.entries(from.cards || {})); this.scars = new Set();
+    this.level = from.level || 0; this.xp = 0; this.owed = 0; this.dry = 0; this.choices = null;
+    this.free = 0; this.low = false; this.hard = 0; this.sure = 0; this.gone = 0; this.next = 0; this.dolls = 1; this.row = 0; this.rowT = 0; this.told = { how: '', t: 0 }; this.waits = {}; this.grudges = new WeakSet();
+    this.count();
   }
-  has(id) { return this.scars.has(id); }
-  get notches() { return PATHS.reduce((s, p) => s + this.n[p], 0); }
+
+  // ---- what he holds ------------------------------------------------------------------------------------------------
+  // The version he has of a card, or null.
+  tier(id) { const n = this.cards.get(id); return n ? CARDS[id].tiers[n - 1] : null; }
+  has(id) { return this.cards.has(id); }
+  // How many cards of one skill, each version counted.
+  held(of) { let n = 0; for (const [id, k] of this.cards) if (CARDS[id].of === of) n += k; return n; }
+  set(of, n = this.held(of)) { let k = 0; while (k < STEPS.length && n >= STEPS[k]) k++; return k; }
+  // Those he uses with his thumb, in the order he took them.
+  get actives() { return [...this.cards.keys()].filter((id) => CARDS[id].cool); }
+
+  // Everything that multiplies or adds, once and for all until the next card.
+  count() {
+    const m = (this.m = { ...ONE, ...NONE }), put = (t) => { for (const k in t) if (k in ONE) m[k] *= t[k]; else if (k in NONE) m[k] += t[k]; };
+    for (const id of this.cards.keys()) put(this.tier(id)); for (const of of SKILLS) { const k = this.set(of); if (k) put(SETS[of][k - 1]); }
+    const g = this.tier('ghost'), n = this.held('stealth'); if (g) { m.seen *= g.each ** n; m.aside *= g.each ** n; } this.ctx.relics.apply();
+  }
 
   // ---- what it changes ----------------------------------------------------------------------------------------------
   // The three numbers of the hero that the things he wears change as well: relics.js multiplies them.
   factor(path) {
-    const n = this.n[path], haste = this.low ? SCARS.lid.haste : 1;
-    return path === 'breath' ? 1 / (1 + NOTCH.lungs * n) : (1 + (path === 'strength' ? NOTCH.force : NOTCH.skill) * n) * haste;
+    const { m, n } = this, lid = this.low ? this.tier('lid').haste : 1;
+    return path === 'breath' ? m.lungs / (1 + RANK.lungs * n.breath) : path === 'strength' ? (1 + RANK.force * n.strength) * m.force * lid : (1 + RANK.skill * n.dexterity) * m.skill * lid;
   }
+  get bite() { return (this.m.bite * (this.hard > 0 ? this.tier('stone')?.takes ?? 1 : 1)) / (1 + RANK.bite * this.n.endurance); }      // what a wound takes from him
+  get seen() { return this.m.seen / (1 + RANK.seen * this.n.stealth); }                                                               // how far they see him
+  get window() { return (1 + RANK.window * this.n.dexterity) * this.m.window; }                                                       // how long the blade stays up
+  get aside() { return this.m.aside / (1 + RANK.aside * this.n.dexterity); }                                                          // what a step aside costs
+  get back() { return (1 + RANK.back * this.n.breath) * this.m.back; }                                                                // how fast his breath comes back
+  get empty() { return this.m.empty; }                                                                                                // how long he stays without any
+  get load() { return this.m.load; }                                                                                                  // how long the weapon takes to go up
+  get firm() { return this.has('shoulder') || this.hard > 0; }                                                                        // a wound does not stop his blow
+  get light() { return this.m.light; }                                                                                                // what the dead give back
+  get heal() { return this.m.heal; }                                                                                                  // what a remedy gives
+  get hands() { return this.m.hands; }                                                                                                // how fast he uses one
+  get room() { return Math.floor(this.n.strength / 2) + this.m.room; }                                                                // what he carries without feeling it
+  get magic() { const w = this.tier('watched'); return { power: this.m.power * (1 + RANK.power * this.n.void) * (w ? 1 + w.each * this.held('void') : 1), wait: this.m.wait, wind: this.m.wind, uses: this.m.uses }; }
+
+  // A blow begins. What it will be worth is known now: whatever made it better is spent. True: it cuts through, whatever it touches.
+  opens(act) {
+    const { hero } = this.ctx, { m } = this, rip = this.tier('riposte'), water = this.tier('still'), dregs = this.tier('dregs'), wait = this.tier('patience'), then = this.tier('aftermath'), t = this.told; let k = 1, sure = !!act.first && this.has('hip');
+    if (t.t > 0) { k *= m.answer; if (t.how === 'parry' && rip) { k *= rip.after; if (rip.true) sure = true; } if (t.how === 'step' && water) k *= water.after; t.t = 0; }
+    if (dregs && hero.breath < dregs.under) k *= dregs.last; if (wait && this.calm >= wait.wait_for) k *= wait.after; if (this.next > 0 && then) { k *= then.after; this.next = 0; } if (this.sure > 0) { sure = true; this.sure = 0; }
+    this.calm = 0; act.bonus = k; act.sly = false; return sure;
+  }
+  answer(how) { this.told.how = how; this.told.t = ANSWER; }
+  after() { const t = this.tier('aftermath'); if (t) this.next = t.lasts; }
+
   // How hard this blow falls, on this one.
   dmg(target, act) {
-    let k = 1 + NOTCH.dmg * this.n.strength;
-    if (this.has('lip') && !act.heavy && target.alive && target.awake === false) k *= SCARS.lip.dmg;
+    const { m, n } = this; let k = (1 + RANK.dmg * n.strength) * m.dmg * (act.bonus ?? 1), t; if (!target.alive) return k;
+    if (target.awake === false) { act.sly = true; k *= m.sly * (this.tier('lip')?.unseen ?? 1); }
+    if (act.charged && (t = this.tier('ribs')?.heavy)) k *= t;
+    if ((t = this.tier('woodcutter')) && target.wounds?.total > 0) k *= t.again;
+    if ((t = this.tier('headsman')) && target.hp < target.maxHp * t.under) k *= t.dmg_low;
+    if ((t = this.tier('grudge')) && this.grudges.has(target)) k *= t.back_at;
+    if ((t = this.tier('ashes')) && this.ctx.relics.burning(target)) k *= t.burns;
+    if ((t = this.tier('harvest')) && this.rowT > 0) k *= 1 + t.each * this.row;
+    if ((t = this.tier('trade'))) k *= 1 + t.each * this.held('strength'); if ((t = this.tier('watched'))) k *= 1 + t.each * this.held('void');
     return k;
   }
-  // The first blow since the weapon was last asleep.
-  opens(act) { return !!act.first && this.has('hip'); }
-  get window() { return (1 + NOTCH.window * this.n.dexterity) * (this.has('finger') ? SCARS.finger.window : 1); }     // how long the blade stays up
-  get aside() { return (this.has('ankle') ? SCARS.ankle.aside : 1) / (1 + NOTCH.aside * this.n.dexterity); }           // what a step aside costs
-  get back() { return (1 + NOTCH.back * this.n.breath) * (this.has('lung') ? SCARS.lung.back : 1); }                  // how fast his breath comes back
-  get empty() { return this.has('lung') ? SCARS.lung.empty : 1; }                                                     // how long he stays without any
-  get load() { return this.has('ribs') ? SCARS.ribs.load : 1; }                                                       // how long the weapon takes to go up
 
   // ---- deeds --------------------------------------------------------------------------------------------------------
   mine(who) { const h = this.ctx.hero; return who === h || who?.echoOf === h; }
@@ -45,53 +96,86 @@ export class Growth {
   arm(v) { const f = heft(this.ctx.hero.weaponDef); this.learn('strength', v * f); this.learn('dexterity', v * (1 - f)); }
 
   hit({ attacker, target, result: r }) {
-    if (!this.mine(attacker) || target === this.ctx.hero || !r || r.corpse || r.kind === 'none' || r.kind === 'dodge') return;
-    this.arm((DEEDS.blow * (this.ctx.hero.act.heavy ? 2 : 1) + (r.truth ? DEEDS.truth : 0)) * (attacker.echoOf ? 0.5 : 1));
+    const { act } = this.ctx.hero; if (!this.mine(attacker) || target === this.ctx.hero || !r || r.corpse || r.kind === 'none' || r.kind === 'dodge') return;
+    if (r.spell) return; this.arm((DEEDS.blow * (act.heavy ? 2 : 1) + (r.truth ? DEEDS.truth : 0)) * (attacker.echoOf ? 0.5 : 1)); if (act.sly && !attacker.echoOf) { this.learn('stealth', DEEDS.unseen); act.sly = 'seen'; }
   }
   kill({ attacker, target, result }) {
     if (!this.mine(attacker) && !result?.burn) return;
-    const { hero, enemies } = this.ctx; this.arm(DEEDS.kill * Math.sqrt(target.def?.budget || 1));
+    const { hero, enemies } = this.ctx, v = DEEDS.kill * Math.sqrt(target.def?.budget || 1); let t; if (result?.spell || result?.burn) this.learn('void', v); else this.arm(v);
     if (this.has('belly')) hero.inhale(1);
-    if (this.has('knees')) { const { reach, stun } = SCARS.knees; for (const e of enemies) if (e !== target && e.alive && Math.hypot(e.x - target.x, e.z - target.z) < reach + e.radius) e.stun?.(stun, 'stagger'); }
+    if ((t = this.tier('knees'))) for (const e of enemies) if (e !== target && e.alive && far(e, target) < t.reach + e.radius) e.stun?.(t.stun, 'stagger');
+    if ((t = this.tier('harvest'))) { this.row = this.rowT > 0 ? Math.min(t.most, this.row + 1) : 1; this.rowT = t.lasts; }
+    if ((t = this.tier('throat')) && hero.act.sly && !result?.burn && !result?.spell) this.give(t.life);
+    if ((t = this.tier('swirl'))) for (const id in this.waits) this.waits[id] = Math.max(0, this.waits[id] - t.back_by);
   }
-  sever({ target, result }) { if (this.has('palm') && !result?.corpse && target !== this.ctx.hero) this.ctx.hero.inhale(SCARS.palm.breath); }
-  hurt({ hero, bite }) { if (hero !== this.ctx.hero || !(bite > 0) || !(hero.light > 0)) return; this.learn('breath', DEEDS.wound); if (this.has('heart')) this.free = SCARS.heart.free; }
+  sever({ target, result }) { const t = this.tier('palm'); if (!t || result?.corpse || target === this.ctx.hero || !(this.mine(target.lastBy) || target.lastBy == null)) return; this.ctx.hero.inhale(t.breath); this.give(t.life); }
+  hurt({ hero, bite, attacker }) {
+    if (hero !== this.ctx.hero || !(bite > 0)) return; if (attacker && this.has('grudge')) this.grudges.add(attacker);
+    if (!(hero.light > 0)) return; this.learn('endurance', DEEDS.wound); const t = this.tier('heart'); if (t) this.free = Math.max(this.free, t.free);
+  }
   // The hero says so himself: v in parts of a full chest.
   spent(v) { this.learn('breath', DEEDS.spent * v); }
   emptied() { this.learn('breath', DEEDS.empty); }
+  give(v) { const { hero, relics } = this.ctx; if (v > 0 && hero.alive) hero.light = Math.max(hero.light, Math.min(relics.maxLight, hero.light + v)); }
 
   learn(path, v) {
     const { hero, relics, bus } = this.ctx; if (!(v > 0) || !hero.alive) return;
-    this.part[path] += v;
-    while (this.part[path] >= need(this.n[path])) {
-      this.part[path] -= need(this.n[path]); this.n[path]++;
-      const scar = this.notches % EVERY === 0 && this.scars.size + this.owed < Object.keys(SCARS).length; if (scar) this.owed++;
-      relics.apply(); bus.emit('notch', { path, n: this.n[path], scar });
-    }
+    this.part[path] += v; this.trend[path] += v; let gain = v;
+    while (this.part[path] >= need(this.n[path])) { const all = need(this.n[path]); this.part[path] -= all; this.n[path]++; gain += all / BURST; relics.apply(); bus.emit('notch', { path, n: this.n[path] }); }
+    this.xp += gain;
+    while (this.xp >= bar(this.level)) { this.xp -= bar(this.level); this.level++; if (this.pool().length) { this.owed++; bus.emit('level', { level: this.level }); } }
+    bus.emit('learn', { path, v });
   }
-  // How far along the path he is, 0..1.
+  // How far along a skill he is, and how full the bar is, 0..1.
   along(path) { return this.part[path] / need(this.n[path]); }
+  get full() { return this.xp / bar(this.level); }
 
-  // ---- scars --------------------------------------------------------------------------------------------------------
-  // The three that may open now: from the paths he has walked most, rarely all from the same one. They stay the same until he has chosen.
+  // ---- cards --------------------------------------------------------------------------------------------------------
+  // Those that could be in his hand now: the next version of what he has, or something new. pick: the ones already drawn.
+  pool() {
+    const thumb = this.actives.length >= ACTIVES, knows = this.n.void + this.part.void > 0 || !!this.ctx.magic?.known.length;
+    return Object.keys(CARDS).filter((id) => { const c = CARDS[id], n = this.cards.get(id) || 0; return n < c.tiers.length && (n || !((c.cool && thumb) || (c.magic && !knows))); });
+  }
+  // The three he may choose from. What he has done since the last level weighs more, what answers his other cards a little more too. They stay the same until he has chosen.
   offer(rng) {
     if (!this.owed) return []; if (this.choices) return this.choices;
-    let pool = Object.keys(SCARS).filter((id) => !this.has(id)).map((id) => ({ id, w: 0.35 + this.n[SCARS[id].of] })); const out = [];
+    let pool = this.pool(); const out = [], all = SKILLS.reduce((s, p) => s + this.trend[p], 0) || 1, chance = LUCK.rare + LUCK.more * this.dry, used = {};
     while (out.length < 3 && pool.length) {
-      let r = rng.next() * pool.reduce((s, p) => s + p.w, 0), i = 0; while (i < pool.length - 1 && (r -= pool[i].w) > 0) i++;
-      const [{ id }] = pool.splice(i, 1), { of, by } = SCARS[id], apart = pool.filter((p) => SCARS[p.id].by !== by); out.push(id);
-      if (apart.length >= 3 - out.length) pool = apart; for (const p of pool) if (SCARS[p.id].of === of) p.w *= 0.4;
+      const luck = rng.next(), want = luck < chance ? 2 : luck < chance + LUCK.fine ? 1 : 0, of = (r) => pool.filter((id) => CARDS[id].rare === r), list = [want, 1, 0, 2].map(of).find((l) => l.length);
+      const w = list.map((id) => { const c = CARDS[id]; return (0.12 + this.trend[c.of] / all + 0.03 * this.held(c.of)) * (this.cards.has(id) ? 2 : 1) * 0.3 ** (used[c.of] || 0); });
+      let r = rng.next() * w.reduce((a, b) => a + b, 0), i = 0; while (i < w.length - 1 && (r -= w[i]) > 0) i++;
+      const id = list[i], c = CARDS[id]; used[c.of] = (used[c.of] || 0) + 1; out.push({ id, tier: (this.cards.get(id) || 0) + 1 }); pool = pool.filter((q) => q !== id && !(c.cool && CARDS[q].cool));      // one at most that asks for his thumb
     }
     return (this.choices = out);
   }
-  open(id) {
-    if (!this.owed || !SCARS[id] || this.has(id)) return false;
-    this.scars.add(id); this.owed--; this.choices = null; this.ctx.relics.apply(); this.ctx.bus.emit('scar', { id }); return true;
+  take(id) {
+    const c = this.choices?.find((q) => q.id === id); if (!this.owed || !c) return false;
+    this.dry = this.choices.some((q) => CARDS[q.id].rare === 2) ? 0 : this.dry + 1; this.owed--; this.choices = null; for (const p of SKILLS) this.trend[p] *= 0.25; this.gain(id); return true;
   }
+  // It is his, whoever gave it.
+  gain(id) { const n = Math.min(CARDS[id].tiers.length, (this.cards.get(id) || 0) + 1); this.cards.set(id, n); this.count(); this.ctx.bus.emit('card', { id, tier: n }); }
+
+  // ---- those he uses with his thumb -----------------------------------------------------------------------------------
+  cool(id) { return CARDS[id].cool[this.cards.get(id) - 1] * this.m.cool; }
+  // How long before it answers again, 0..1.
+  left(id) { return this.waits[id] > 0 ? Math.min(1, this.waits[id] / this.cool(id)) : 0; }
+  use(id) {
+    const { hero, bus } = this.ctx, c = CARDS[id]; if (!c?.cool || !this.has(id) || this.waits[id] > 0 || !hero.alive || hero.phase === 'stagger' || !use[id](this.ctx, this, this.tier(id))) return false;
+    this.waits[id] = this.cool(id); if (id !== 'verdict') this.after(); bus.emit('power', { hero, id }); return true;
+  }
+  // The rag doll dies in his place, once in each place.
+  survive() { const t = this.tier('doll'), { hero, relics, bus } = this.ctx; if (!t || this.dolls < 1) return false; this.dolls--; hero.light = Math.min(relics.maxLight, t.left); hero.safe = 1.4; relics.around(4, 1.2); bus.emit('power', { hero, id: 'doll' }); return true; }
+  onZone() { this.dolls = 1; }
 
   // ---- every step ---------------------------------------------------------------------------------------------------
   step(dt) {
-    if (this.free > 0) this.free -= dt;
-    const low = this.has('lid') && this.ctx.hero.light < SCARS.lid.light; if (low !== this.low) { this.low = low; this.ctx.relics.apply(); }
+    const { hero, enemies, director, relics } = this.ctx; let t;
+    if (this.free > 0) this.free -= dt; if (this.sure > 0) this.sure -= dt; if (this.next > 0) this.next -= dt; if (this.told.t > 0) this.told.t -= dt; if (this.rowT > 0) this.rowT -= dt;
+    if (this.hard > 0 && (this.hard -= dt) <= 0) relics.apply();
+    for (const id in this.waits) if (this.waits[id] > 0) this.waits[id] = Math.max(0, this.waits[id] - dt);
+    const low = this.has('lid') && hero.light < this.tier('lid').life; if (low !== this.low) { this.low = low; relics.apply(); }
+    if (!hero.alive) return; this.calm = hero.still > 0 ? hero.still : hero.phase === 'free' ? 0 : this.calm || 0;
+    if ((t = this.tier('embers')) && hero.light < t.upto && !(director?.engaged > 0)) hero.light = Math.min(t.upto, hero.light + t.rate * dt);
+    if (hero.speed > 0.3 && enemies.some((e) => e.alive && e.awake === false && !e.hidden && far(e, hero) < 7)) this.learn('stealth', DEEDS.near * dt);
   }
 }

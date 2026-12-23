@@ -70,7 +70,9 @@ export class SilentUI {
   async death(o) { this.log.push('death'); this.last = o; if (this.stays) await this.stays; }
   gone() { this.log.push('gone'); } buzz() {}
   async ending() { this.log.push('ending'); return this.end ?? 'look'; }
-  notch({ path, n, line }) { if (!line || !(n > 0)) throw new Error('an empty notch'); this.log.push(`notch:${path}:${n}`); }
+  // Chooses at once: `card` changes its mind.
+  async cards() { const { who } = this, got = []; while (who.growth.owed) { const three = who.draw(); if (!three.length) break; const c = this.card ? this.card(three) : three[0]; if (!who.take(c.id)) throw new Error('not one of the three'); got.push(c.id); this.log.push(`card:${c.id}:${c.tier}`); } return got; }
+  get powers() { return (this.thumb ||= { learn: (path, n = 0) => { if (!path) throw new Error('learnt nothing'); if (n) this.log.push(`rank:${path}:${n}`); }, touch: () => false }); }
   // Whoever looks at himself and leaves everything as it is.
   async tomb() { this.log.push('tomb'); await this.sort?.(this.who); this.who.done(); }
 }

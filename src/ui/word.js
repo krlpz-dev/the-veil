@@ -4,8 +4,8 @@ import { Sheet, grid, print, inkOrder, wear, hash } from './press.js';
 const FACES = { big: { family: 'Veil24', em: 43, up: 34, down: 10 }, small: { family: 'Veil12', em: 21, up: 17, down: 6 } };
 const bitmaps = new Map();
 
-function bitmap(text, face, width) {
-  const key = face + width + text; if (bitmaps.has(key)) return bitmaps.get(key);
+function bitmap(text, face, width, left = false) {
+  const key = face + width + left + text; if (bitmaps.has(key)) return bitmaps.get(key);
   const f = FACES[face], c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), font = `${f.em}px ${f.family}`;
   g.font = font;
   const parts = text.replace(/ ([?;:»])/g, '\u00a0$1').split(' '), cut = (max) => { const out = []; let line = ''; for (const w of parts) { const next = line ? line + ' ' + w : w; if (line && g.measureText(next).width > max) { out.push(line); line = w; } else line = next; } out.push(line); return out; };
@@ -14,7 +14,7 @@ function bitmap(text, face, width) {
   const lh = f.up + f.down - (face === 'big' ? 2 : 1), pad = 3;
   const w = Math.min(Math.ceil(Math.max(...lines.map((l) => g.measureText(l).width))) + pad * 2, 1200), h = lh * lines.length + pad * 2;
   c.width = w; c.height = h; g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fontKerning = 'none';
-  lines.forEach((l, i) => g.fillText(l, Math.round((w - g.measureText(l).width) / 2), pad + f.up + i * lh));
+  lines.forEach((l, i) => g.fillText(l, left ? pad : Math.round((w - g.measureText(l).width) / 2), pad + f.up + i * lh));
   const d = g.getImageData(0, 0, w, h).data, on = new Uint8Array(w * h);
   for (let i = 0; i < on.length; i++) on[i] = d[i * 4 + 3] > 127 ? 1 : 0;
   const b = { on, w, h, lines: lines.length }; bitmaps.set(key, b);
@@ -23,13 +23,13 @@ function bitmap(text, face, width) {
 
 export class Word {
   // size: wished font size in css px (rounded to whole pixels of the screen). width: css px before the line breaks.
-  constructor(text, { face = 'small', size = 28, width = 360, seed = 1, tone = 250, worn = 0.42, dir = 1 } = {}) {
-    this.text = text; this.o = { face, size, width, seed, tone, worn, dir }; this.ink = 0; this.gain = 1; this.drawn = '';
+  constructor(text, { face = 'small', size = 28, width = 360, seed = 1, tone = 250, worn = 0.42, dir = 1, left = false } = {}) {
+    this.text = text; this.o = { face, size, width, seed, tone, worn, dir, left }; this.ink = 0; this.gain = 1; this.drawn = '';
     this.el = document.createElement('span'); this.el.className = 'word';
     this.build();
   }
   build() {
-    const { face, size, width, seed, tone, worn, dir } = this.o, f = FACES[face], k = Math.max(1, Math.round((size / f.em) * grid.dpr)), b = bitmap(this.text, face, (width * grid.dpr) / k - 6);
+    const { face, size, width, seed, tone, worn, dir, left } = this.o, f = FACES[face], k = Math.max(1, Math.round((size / f.em) * grid.dpr)), b = bitmap(this.text, face, (width * grid.dpr) / k - 6, left);
     if (!this.sheet) { this.sheet = new Sheet(b.w, b.h, k); this.el.append(this.sheet.canvas); } else this.sheet.resize(b.w, b.h, k);
     const t = (this.tone = new Uint8Array(b.w * b.h));
     for (let i = 0; i < t.length; i++) if (b.on[i]) t[i] = tone;

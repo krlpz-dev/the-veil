@@ -84,9 +84,9 @@ if (want('tomb')) {
   for (let i = 0; i < 12; i++) { await ev(() => { T.show('tomb'); }); await wait(i % 3 ? 90 : 900); await ev(() => T.ui.close()); await wait(30); } await wait(500); ok((await ev(() => document.querySelectorAll('.veil *').length)) < 60 && (await ev(() => !T.ui.pause)), 'tomb: cut short twelve times, it leaves nothing behind', `${await ev(() => document.querySelectorAll('.veil *').length)} nodes`); await ev(() => { T.ui.gate.pose(1); T.ui.who = null; });
 }
 
-// a notch: told low on the screen, through which the thumbs go
-if (want('notch')) {
-  await ev(() => T.ui.notch({ path: 'breath', n: 6, line: 'You remember counting to a hundred.', scar: true })); await wait(1500); ok(await ev(() => document.elementFromPoint(195, 720).id === 'game' && [...document.querySelectorAll('.veil .ink')].some((e) => /hundred/.test(e.textContent))), 'notch: it is told, and the thumbs go through it'); await wait(3600); ok(await ev(() => ![...document.querySelectorAll('.veil .ink')].some((e) => /hundred/.test(e.textContent))), 'notch: then it is gone');
+// a level: three cards, one touch, and the game goes on
+if (want('cards')) {
+  await ev(() => { T.show('cards', { owed: 1 }); }); await wait(1500); const c = await spot('.card'); ok(c && c[3] > 100, 'cards: three of them, wide enough'); await tap(c[0], c[1]); await wait(1900); ok(await ev(() => !T.ui.busy && !T.ui.pause && T.ui.who.growth.owed === 0), 'cards: one touch, and it is his'); await ev(() => { T.ui.who = null; });
 }
 
 // a keyboard

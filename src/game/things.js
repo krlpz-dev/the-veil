@@ -61,7 +61,7 @@ export class Things {
   get inBag() { return [...QUICK, ...BAG].map((p) => this.at[p]).filter(Boolean); }
 
   get weight() { let n = 0; for (const p of HIS) if (this.at[p]) n += weightOf(this.at[p]); return n; }
-  get room() { return ROOM + (this.ctx.growth?.n.strength || 0); }
+  get room() { return ROOM + (this.ctx.growth?.room || 0); }
   // How fast his breath comes back under all this. 1: he does not feel it.
   get ease() { return 1 / (1 + SLOW * Math.max(0, this.weight - this.room)); }
 

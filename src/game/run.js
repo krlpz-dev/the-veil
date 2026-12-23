@@ -2,7 +2,7 @@ import { makeRng, hash } from '../core/rng.js';
 import { clamp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES } from '../data/biomes.js';
 import { GEAR, ON, somebody } from '../data/wear.js';
-import { REMAINS, ENDING, MEMORIES } from '../data/texts.en.js';
+import { REMAINS, ENDING } from '../data/texts.en.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
 import { Marks } from './marks.js';
@@ -27,8 +27,7 @@ export class Run {
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
     this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this);
     this.tells = false; this.told = false; this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
-    this.notches = []; this.quiet = 0;
-    const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('notch', (e) => this.notches.push(e)), on('former', (e) => this.lines.former(e.who))];
+    const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who))];
   }
   dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.hunt.dispose(); }
 
@@ -70,7 +69,7 @@ export class Run {
     this.seed = seed; this.rng = makeRng(hash(seed, 77)); ctx.rng = makeRng(hash(seed, 78));
     this.offered.clear(); this.told = this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null;
     this.lines.since = 12; this.lines.busy = 0;
-    hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); hero.manner?.reset(); this.notches = []; this.quiet = 0;
+    hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); hero.manner?.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1); this.air(0);
@@ -120,7 +119,7 @@ export class Run {
     g.aim(hero.x, hero.z);
     stage.build(b);
     g.juice.lead(0, true);
-    ctx.relics.onZone(); ctx.magic.onZone(); hero.safe = 0.6;
+    ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node);
     director.enter(b, followers); this.omens.enter(b); this.hunt.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
@@ -185,7 +184,7 @@ export class Run {
     if (this.state !== 'place' || !build) return;
     this.lines.update(real); this.first.update(real);
     if (!hero.alive) return;
-    this.tell(real); this.hunt.show(real);
+    this.hunt.show(real);
     if (this.playing && sim > 0) {
       this.t += sim; this.regard.step(sim); this.hunt.step(sim);
       this.marks.update(sim); this.lines.look(hero, director.engaged === 0);
@@ -193,14 +192,6 @@ export class Run {
       if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }
     }
     if (build.kind === 'boss' && !this.met && director.engaged > 0) { this.met = true; this.lines.say(ENDING.kneel, 2.8, 'low', 4); }
-  }
-
-  // What his body has learnt is told once nobody is near any more, one notch at a time. The stories go on from one life to the next.
-  tell(real) {
-    const { director, ui, kit, meta } = this.ctx; this.quiet = director.engaged > 0 || !this.playing ? 0 : this.quiet + real;
-    if (!this.notches.length || this.quiet < 0.9 || this.lines.busy > 0) return;
-    const { path, n, scar } = this.notches.shift(), line = MEMORIES[path][meta.heard[path]] || MEMORIES.after;
-    this.g.remember(kit.meta.hear, path); this.lines.busy = 3.8; this.lines.weight = 2; ui.notch({ path, n, line, scar });
   }
 
   // A script that breaks must not take the thumb with it: when nobody tells anything any more and the hand was never given back, give it back.
@@ -215,7 +206,7 @@ export class Run {
   // Rather a new night than a dead picture.
   rescue() { this.co.clear(); this.ctx.ui.close?.(); this.ctx.ui.whisper(null); const wait = this.prepare(); this.co.run(this.again(wait)); }
 
-  onInput(e) { this.tapped = true; if (this.waking || (this.state === 'dead' && e.type !== 'any')) this.hurry = true; if (e.type === 'cast' && (this.took || !this.ctx.magic.which(null))) e.type = 'tap'; if (e.type === 'tap') this.took = !!(this.ctx.ui.quick?.touch(e.px, e.py) || this.marks.touch(e)); }      // two touches on something there is to take are two touches
+  onInput(e) { this.tapped = true; if (this.waking || (this.state === 'dead' && e.type !== 'any')) this.hurry = true; if (e.type === 'cast' && (this.took || !this.ctx.magic.which(null))) e.type = 'tap'; if (e.type === 'tap') this.took = !!(this.ctx.ui.powers?.touch(e.px, e.py) || this.ctx.ui.quick?.touch(e.px, e.py) || this.marks.touch(e)); }      // two touches on something there is to take are two touches
 
   cleared() { this.marks.cleared(); this.score = null; }
 

@@ -19,7 +19,9 @@ import { Gate } from './gate.js';
 import { Stone } from './stone.js';
 import { hint } from './hint.js';
 import { tale, pictures } from './tale.js';
-import { notch } from './notch.js';
+import { cards } from './cards.js';
+import { Powers } from './powers.js';
+import { character } from './character.js';
 import { Quick } from './quick.js';
 import { POOR } from '../data/weapons.js';
 
@@ -35,7 +37,8 @@ import { POOR } from '../data/weapons.js';
 //   await ui.page() -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused')
 //   await ui.death({places, kills})                   resolves at the tap on "Again".  ui.gone(): his body is no longer there
 //   await ui.ending({depth}) -> 'look' | 'turn'
-//   ui.notch({path, n, line, scar})                   he has learnt something: notch.js.  ui.glimpse(): the mark at the top shows that he did, at once
+//   await ui.cards()                                  a level is owed: three cards, he takes one: cards.js.  ui.character(host): what he has become, for the page that gives it room
+//   ui.powers     what he learns, the mark of a level, and the cards he uses with his thumb: powers.js
 //   ui.gate       the stone that shuts on the picture: gate.js
 //   ui.quick      what he can use at once, in the corner: quick.js
 //   ui.pause      true while the interface holds the game (pause, phone on its side)
@@ -50,7 +53,7 @@ export class UI {
     const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
     this.fonts = this.loadFonts(); this.measure();
-    this.gate = new Gate(this); this.makeTurn(); this.makePeek(); this.quick = new Quick(this); this.listen();
+    this.gate = new Gate(this); this.makeTurn(); this.makePeek(); this.quick = new Quick(this); this.powers = new Powers(this); this.listen();
     if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound;
   }
 
@@ -77,7 +80,8 @@ export class UI {
   gone() { this.screen?.gone?.(); }
   ending(o) { return this.guard(ending(this, o), 'turn'); }
   hint(key, at) { hint(this, key, at); }
-  notch(o) { if (this.screen) return; this.whisper(null); try { notch(this, o); } catch (e) { console.error('[ui]', e); } }
+  cards() { return this.guard(cards(this), []); }
+  character(host) { return character(this, host); }
   // Whoever holds the game looks at himself, if there is somebody to look at.
   hold() { return this.held ? undefined : this.who?.here ? this.tomb() : hold(this); }
   tomb(o) { return this.guard(tomb(this, o), null); }
@@ -176,7 +180,7 @@ export class UI {
   }
   listen() {
     let id = 0;
-    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) { if (this.gate.ready) this.gate.load(); this.quick.refit(); this.screen?.refit?.(); } }); };
+    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) { if (this.gate.ready) this.gate.load(); this.quick.refit(); this.powers.refit(); this.screen?.refit?.(); } }); };
     window.addEventListener('resize', this.onresize);
     this.sideways = matchMedia('(orientation:landscape) and (max-height:520px) and (pointer:coarse)'); this.sideways.addEventListener?.('change', () => this.lie()); this.lie();
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.started && !this.busy) this.hold(); });

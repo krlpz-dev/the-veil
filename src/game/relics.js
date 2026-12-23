@@ -29,7 +29,7 @@ export class Relics {
     this.maxLight = max;
     if (!h) return;
     h.lungs = (this.has('dent') ? 0.7 : 1) * k('breath'); h.force = (this.has('corde') ? 1.35 : 1) * k('strength'); h.dexterite = (this.has('aiguille') ? 1.35 : 1) * k('dexterity');
-    h.mods.sight = this.has('meche') ? 0.65 : 1; h.mods.bite = this.helmet ? 0 : 1;   // the helmet takes the whole bite, once
+    h.mods.sight = (this.has('meche') ? 0.65 : 1) * (g?.seen ?? 1); h.mods.bite = this.helmet ? 0 : g?.bite ?? 1;   // the helmet takes the whole bite, once
     h.light = Math.min(h.light, max);
   }
 
@@ -59,7 +59,7 @@ export class Relics {
 
   onDodge() {}
   onPerfect() { if (this.has('bague')) this.ring = RING; }
-  onKill() { return this.has('fiole') ? 1.6 : 1; }       // how much more light the dead give back
+  onKill() { return (this.has('fiole') ? 1.6 : 1) * (this.ctx.growth?.light ?? 1); }       // how much more light the dead give back
 
   // The dented helmet: the first wound of each place costs nothing. True: it took this one.
   guard(attacker) {

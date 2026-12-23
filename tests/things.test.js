@@ -5,7 +5,7 @@ import { makeGame } from './harness.js';
 import { bus } from '../src/core/bus.js';
 import { WEAPONS } from '../src/data/weapons.js';
 import { RELICS } from '../src/data/relics.js';
-import { PATHS, SCARS, EVERY, NOTCH, need } from '../src/data/scars.js';
+import { SKILLS, need } from '../src/data/skills.js';
 import * as texts from '../src/data/texts.en.js';
 import { PLACES, WORN, BAG, QUICK, ROOM, SLOW, weightOf, thing } from '../src/game/things.js';
 import { GEAR, ON, BARE } from '../src/data/wear.js';
@@ -86,7 +86,7 @@ test('the helmet is not mended by taking it off, and the bone breaks where it is
 test('above what he can carry, his breath comes back more slowly, and never faster below', () => {
   const g = empty({ weapon: 'hache' }), { things, hero } = g.ctx, back = () => { hero.breath = 0.2; hero.breathT = 0; const b = hero.breath; run(g, 0.3); return (hero.breath - b) / 0.3; }; assert.equal(things.weight, weightOf(arm('hache'))); const free = back(); assert.ok(Math.abs(free - 1 / BREATH.full) < 0.05);
   for (const id of ['casque', 'os_noir', 'fiole', 'hood', 'boots']) things.accept(thing(id)); assert.equal(things.weight, ROOM); assert.ok(Math.abs(back() - free) < 0.01); for (const id of ['main', 'clou', 'cendre']) things.accept(relic(id)); assert.equal(things.weight, ROOM + 3); assert.ok(Math.abs(back() / free - 1 / (1 + 3 * SLOW)) < 0.02);
-  notch(g, 'strength', 3); assert.ok(Math.abs(back() - free) < 0.02, 'a stronger man carries more'); g.dispose();
+  notch(g, 'strength', 6); assert.ok(Math.abs(back() - free) < 0.02, 'a stronger man carries more'); g.dispose();
 });
 
 test('what he puts down waits where he stood, and is his again if he comes back', () => {
@@ -131,45 +131,10 @@ test('each weapon teaches what it asks for', () => {
   assert.ok(got.hache.strength > got.epee.strength && got.epee.strength > got.dague.strength, JSON.stringify(got)); assert.ok(got.dague.dexterity > got.hache.dexterity); for (const w in got) assert.ok(got[w].breath > 0.05, w + ' spends breath');
 });
 
-test('a notch is felt, and every third one leaves a scar to choose', () => {
-  const g = empty({ weapon: 'hache' }), { growth, hero } = g.ctx, seen = [], off = bus.on('notch', (e) => seen.push(e)); notch(g, 'strength'); assert.ok(Math.abs(hero.force - 1 - NOTCH.force) < 1e-9); assert.ok(growth.dmg({ alive: true, awake: true }, {}) > 1.03); assert.equal(growth.owed, 0);
-  notch(g, 'dexterity'); notch(g, 'breath'); assert.ok(hero.lungs < 1); assert.equal(growth.owed, 1); assert.deepEqual(seen.map((e) => e.scar), [false, false, true]); const three = growth.offer(g.run.rng); assert.equal(new Set(three).size, 3); assert.equal(growth.offer(g.run.rng), three, 'they do not change while he hesitates');
-  assert.ok(!growth.open('nothing')); assert.ok(growth.open(three[1])); assert.ok(growth.has(three[1])); assert.equal(growth.owed, 0); assert.ok(!growth.open(three[0]), 'one'); assert.deepEqual(growth.offer(g.run.rng), []); off();
-  for (let i = 0; i < 60; i++) { notch(g, PATHS[i % 3]); if (growth.owed) { const o = growth.offer(g.run.rng); assert.ok(o.length && o.every((id) => !growth.has(id))); growth.open(o[0]); } } assert.equal(growth.scars.size, Object.keys(SCARS).length); assert.equal(growth.owed, 0); assert.ok(growth.notches > 40 && EVERY === 3); g.dispose();
-});
-
-test('what he has learnt is told when nobody is near, one thing at a time', () => {
-  const g = empty(), { ui, meta } = g.ctx; g.run.quiet = 0; notch(g, 'strength', 2); run(g, 0.5); assert.ok(!ui.log.some((l) => l.startsWith('notch'))); run(g, 12); assert.deepEqual(ui.log.filter((l) => l.startsWith('notch')), ['notch:strength:1', 'notch:strength:2']); assert.equal(g.ctx.meta.heard.strength, 2); assert.equal(meta.heard.strength, 0, 'a new save each time');
-  assert.equal(cleanMeta(g.saved()).heard.strength, 2); assert.deepEqual(cleanMeta({ v: 1, runs: 1, heard: { strength: 'x', breath: 3 } }).heard, { strength: 0, dexterity: 0, breath: 3 }); g.dispose();
-});
-
-const open = (g, id) => { g.ctx.growth.owed = 1; assert.ok(g.ctx.growth.open(id)); };
-const each = {
-  palm(g) { const { hero } = g.ctx, e = dummy(g, 1.6); hero.breath = 0.2; bus.emit('sever', { target: e, seg: 3, point: { x: 0, y: 1, z: 0 }, dir: { x: 0, y: 0, z: 1 }, result: { corpse: true } }); assert.equal(hero.breath, 0.2, 'not from what lies there'); g.ctx.growth.sever({ target: e, result: {} }); assert.ok(Math.abs(hero.breath - 0.5) < 1e-9); },
-  shoulder(g) { const { hero } = g.ctx, e = dummy(g, 1.6); let hits = 0; const off = bus.on('hit', (q) => { if (q.attacker === hero && q.target === e) hits++; }); hero.command({ type: 'strike' }); run(g, 0.08); assert.equal(hero.phase, 'wind'); const l = hero.light; wound(g); assert.ok(hero.light < l, 'it hurts'); run(g, 1.2); off(); assert.ok(hits > 0, 'the blow left'); },
-  ribs(g) { const { hero } = g.ctx; hero.command({ type: 'load' }); let t = 0; run(g, 2, () => { t += DT; return !hero.act.charged; }); const b = empty(); let u = 0; b.ctx.hero.command({ type: 'load' }); run(b, 2, () => { u += DT; return !b.ctx.hero.act.charged; }); b.dispose(); assert.ok(t < u * 0.75, `${t} against ${u}`); },
-  knees(g) { const a = dummy(g, 2), b = dummy(g, 2, { dx: 1 }), c = dummy(g, 9), got = []; for (const [k, e] of [['a', a], ['b', b], ['c', c]]) e.stun = () => got.push(k); g.ctx.growth.kill({ attacker: g.ctx.hero, target: a, result: {} }); assert.deepEqual(got, ['b']); },
-  lip(g) { const { growth } = g.ctx; assert.ok(growth.dmg({ alive: true, awake: false }, {}) > 2.5); assert.equal(growth.dmg({ alive: true, awake: true }, {}), 1); const e = dummy(g, 1.4, { hp: 1.15 }); assert.equal(e.awake, false); g.ctx.hero.command({ type: 'strike' }); run(g, 0.6); assert.ok(!e.alive, 'at the first blow'); },
-  finger(g) { assert.equal(g.ctx.hero.window, 0.2 * SCARS.finger.window); },
-  ankle(g) { const { hero } = g.ctx, e = dummy(g, 2); e.aware = true; run(g, 0.3); hero.command({ type: 'dodge', x: 1, y: 0 }); run(g, 0.05); assert.ok(Math.abs(1 - hero.breath - BREATH.dodge / 2) < 1e-6); },
-  hip(g) { const { hero } = g.ctx, got = [], off = bus.on('hit', (q) => { if (q.attacker === hero && !q.result.corpse) got.push(q.result.truth); }); run(g, 3.6); assert.ok(hero.first && !hero.armed, 'it sleeps'); const e = dummy(g, 1.3); e.aware = true; run(g, 0.5); hero.command({ type: 'strike' }); run(g, 1.2); hero.command({ type: 'strike' }); run(g, 1.2); off(); assert.ok(got[0], 'the first one'); assert.ok(!hero.first); },
-  lung(g) { const { hero } = g.ctx; hero.breath = 0.01; hero.command({ type: 'strike' }); run(g, 0.05); assert.ok(hero.winded); assert.ok(hero.breathT < BREATH.empty * 0.6); },
-  belly(g) { const { hero } = g.ctx, e = dummy(g, 2); hero.breath = 0.1; g.ctx.growth.kill({ attacker: hero, target: e, result: {} }); assert.equal(hero.breath, 1); },
-  lid(g) { const { hero } = g.ctx; assert.equal(hero.force, 1); hero.light = 0.2; run(g, 0.1); assert.equal(hero.force, SCARS.lid.haste); hero.light = 1; run(g, 0.1); assert.equal(hero.force, 1); },
-  heart(g) { const { hero } = g.ctx; wound(g); run(g, 0.7); const b = hero.breath; hero.command({ type: 'strike' }); run(g, 0.5); assert.ok(hero.breath >= b, 'free'); run(g, 3); hero.command({ type: 'strike' }); run(g, 0.3); assert.ok(hero.breath < 1); },
-};
-for (const id of Object.keys(SCARS)) test('scar: ' + id, () => { const g = empty(); assert.ok(each[id], 'no test for ' + id); open(g, id); each[id](g); g.dispose(); });
-
-test('every thing, every scar and every path has its words, and a place to be', () => {
+test('every thing and every skill has its words, and a place to be', () => {
   for (const id of Object.keys(RELICS)) { assert.ok(texts.RELICS[id].name && texts.RELICS[id].effect, id); assert.ok(WORN.includes(RELICS[id].on)); assert.ok(RELICS[id].weight >= 0); }
-  for (const id of Object.keys(WEAPONS)) assert.ok(weightOf(arm(id)) >= 1 && texts.WEAPONS[id].line, id); for (const id of Object.keys(SCARS)) { const t = texts.SCARS[id]; assert.ok(t.name && t.line && t.effect, id); assert.ok(PATHS.includes(SCARS[id].of)); }
-  for (const p of PATHS) { assert.ok(texts.PATHS[p].name && texts.PATHS[p].line); assert.ok(texts.MEMORIES[p].length >= 6); } for (const p of [...WORN, ...ON, 'held', 'rest', 'bag', 'quick', 'ground']) assert.ok(texts.BODY[p].goes, p); assert.equal(BAG.length, 6);
+  for (const id of Object.keys(WEAPONS)) assert.ok(weightOf(arm(id)) >= 1 && texts.WEAPONS[id].line, id);
+  for (const p of SKILLS) assert.ok(texts.PATHS[p].name && texts.PATHS[p].line && texts.PATHS[p].effect); for (const p of [...WORN, ...ON, 'held', 'rest', 'bag', 'quick', 'ground']) assert.ok(texts.BODY[p].goes, p); assert.equal(BAG.length, 6);
   for (const [all, words] of [[GEAR, texts.GEAR], [ITEMS, texts.ITEMS], [TRINKETS, texts.TRINKETS]]) for (const id of Object.keys(all)) assert.ok(words[id]?.name && words[id]?.line, id);
-  const all = JSON.stringify([texts.SCARS, texts.MEMORIES, texts.PATHS, texts.BODY]); assert.ok(!/[—!]/.test(all), 'no dash, nobody shouts');
-});
-
-test('three scars that ask to open are never on the same part of the body, as long as there is a choice', () => {
-  const g = empty(), { growth } = g.ctx; let s = 3; const rng = { next: () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; } };
-  for (let i = 0; i < 400; i++) { growth.choices = null; growth.owed = 1; const three = growth.offer(rng); assert.equal(new Set(three).size, 3); assert.equal(new Set(three.map((id) => SCARS[id].by)).size, 3, three.join(' ')); }
-  for (const id of ['palm', 'shoulder', 'knees', 'ankle', 'hip', 'belly', 'finger', 'lip']) growth.scars.add(id); growth.choices = null; assert.equal(growth.offer(rng).length, 3, 'and when there is none, three all the same'); g.dispose();
+  const all = JSON.stringify([texts.CARDS, texts.SETS, texts.LEVEL, texts.PATHS, texts.BODY]); assert.ok(!/[—!]/.test(all), 'no dash, nobody shouts');
 });

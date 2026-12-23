@@ -115,6 +115,21 @@
       "name": "Breath",
       "line": "It comes from running out of it.",
       "effect": "Everything costs less, and comes back sooner."
+    },
+    "endurance": {
+      "name": "Endurance",
+      "line": "It comes from being wounded and staying up.",
+      "effect": "Wounds take less from you."
+    },
+    "stealth": {
+      "name": "Stealth",
+      "line": "It comes from walking close to those who have not seen you.",
+      "effect": "They see you from less far away."
+    },
+    "void": {
+      "name": "Void",
+      "line": "It comes from using what should be left alone.",
+      "effect": "Your magic is stronger."
     }
   },
   "MEMORIES": {
@@ -211,6 +226,454 @@
       "line": "One beat in four is missing.",
       "effect": "After a wound, nothing costs you breath for a moment."
     }
+  },
+  "CARDS": {
+    "edge": {
+      "name": "Whetstone",
+      "line": "",
+      "effects": [
+        "Your blows do 8% more damage.",
+        "Your blows do 16% more damage.",
+        "Your blows do 26% more damage."
+      ]
+    },
+    "ribs": {
+      "name": "Broken Rib",
+      "line": "It was set by somebody in a hurry.",
+      "effects": [
+        "Your heavy blows are ready 40% sooner.",
+        "Your heavy blows are ready 40% sooner and do 30% more damage."
+      ]
+    },
+    "woodcutter": {
+      "name": "Woodcutter",
+      "line": "",
+      "effects": [
+        "20% more damage to those who are already wounded.",
+        "35% more damage to those who are already wounded."
+      ]
+    },
+    "palm": {
+      "name": "Butcher’s Palm",
+      "line": "A clean cut, by a hand that knew the work.",
+      "effects": [
+        "Cutting off a limb gives you back 30% of your breath.",
+        "Cutting off a limb gives you back half of your breath and a little life."
+      ]
+    },
+    "shoulder": {
+      "name": "Split Shoulder",
+      "line": "It closed badly and hardly feels anything now.",
+      "effects": [
+        "A wound no longer stops your blow."
+      ]
+    },
+    "knees": {
+      "name": "Gravedigger’s Knees",
+      "line": "Worn through, both of them.",
+      "effects": [
+        "When you kill, those beside the body stagger.",
+        "When you kill, everybody around the body staggers for longer."
+      ]
+    },
+    "headsman": {
+      "name": "Headsman",
+      "line": "",
+      "effects": [
+        "40% more damage to those who have less than 40% of their life.",
+        "70% more damage to those who have less than half of their life."
+      ]
+    },
+    "harvest": {
+      "name": "Harvest",
+      "line": "",
+      "effects": [
+        "Each kill adds 12% damage for 8 seconds, up to 5 times.",
+        "Each kill adds 16% damage for 12 seconds, up to 6 times."
+      ]
+    },
+    "trade": {
+      "name": "A Bad Trade",
+      "line": "",
+      "effects": [
+        "5% more damage for each Strength card you own."
+      ]
+    },
+    "cry": {
+      "name": "The Bell Inside",
+      "line": "",
+      "effects": [
+        "You shout, and everybody close to you staggers.",
+        "You shout, and everybody around you staggers for longer."
+      ]
+    },
+    "verdict": {
+      "name": "Verdict",
+      "line": "",
+      "effects": [
+        "Your next blow within 6 seconds cuts through anything.",
+        "Your next blow within 8 seconds cuts through anything."
+      ]
+    },
+    "needle": {
+      "name": "Quick Hand",
+      "line": "",
+      "effects": [
+        "You strike 8% faster.",
+        "You strike 16% faster.",
+        "You strike 25% faster."
+      ]
+    },
+    "finger": {
+      "name": "Missing Finger",
+      "line": "It still itches when it rains.",
+      "effects": [
+        "Your parry lasts 35% longer.",
+        "Your parry lasts 70% longer."
+      ]
+    },
+    "ankle": {
+      "name": "Rope Burn",
+      "line": "It goes all the way round.",
+      "effects": [
+        "Stepping aside costs half the breath.",
+        "Stepping aside costs almost no breath."
+      ]
+    },
+    "riposte": {
+      "name": "Riposte",
+      "line": "",
+      "effects": [
+        "After a parry, your next blow does 50% more damage.",
+        "After a parry, your next blow does 50% more damage and cuts through anything."
+      ]
+    },
+    "still": {
+      "name": "Still Water",
+      "line": "",
+      "effects": [
+        "After a step aside at the last moment, your next blow does 50% more damage.",
+        "After a step aside at the last moment, your next blow does twice the damage."
+      ]
+    },
+    "hip": {
+      "name": "Old Cut at the Hip",
+      "line": "From your own blade.",
+      "effects": [
+        "The first blow out of the scabbard cuts through anything."
+      ]
+    },
+    "nail": {
+      "name": "Coffin Nail",
+      "line": "",
+      "effects": [
+        "The closest enemy is nailed to the ground for 3 seconds.",
+        "The closest enemy is nailed to the ground for 4 seconds."
+      ]
+    },
+    "held": {
+      "name": "Held Breath",
+      "line": "",
+      "effects": [
+        "Everything costs 8% less breath.",
+        "Everything costs 16% less breath.",
+        "Everything costs 25% less breath."
+      ]
+    },
+    "lung": {
+      "name": "Drowned Lung",
+      "line": "There is still water in it.",
+      "effects": [
+        "Your breath comes back 20% faster. Out of breath, you recover twice as fast.",
+        "Your breath comes back 40% faster. Out of breath, you recover four times as fast."
+      ]
+    },
+    "belly": {
+      "name": "Hollow Belly",
+      "line": "It has been empty for a long time.",
+      "effects": [
+        "Each kill gives you all your breath back."
+      ]
+    },
+    "heart": {
+      "name": "Late Heart",
+      "line": "One beat in four is missing.",
+      "effects": [
+        "After a wound, nothing costs you breath for 3 seconds.",
+        "After a wound, nothing costs you breath for 5 seconds."
+      ]
+    },
+    "dregs": {
+      "name": "Dregs",
+      "line": "",
+      "effects": [
+        "When you are short of breath, your blows do 35% more damage.",
+        "When you are short of breath, your blows do 60% more damage."
+      ]
+    },
+    "lid": {
+      "name": "Burnt Lid",
+      "line": "It never closes all the way.",
+      "effects": [
+        "With less than 35% of your life, you strike 40% faster."
+      ]
+    },
+    "second": {
+      "name": "Second Wind",
+      "line": "",
+      "effects": [
+        "You get your breath back, and nothing costs you any for 5 seconds.",
+        "You get your breath back, and nothing costs you any for 8 seconds."
+      ]
+    },
+    "bleed": {
+      "name": "Bloodletting",
+      "line": "",
+      "effects": [
+        "You lose 8% of your life and get all your breath back.",
+        "You lose 4% of your life and get all your breath back."
+      ]
+    },
+    "skin": {
+      "name": "Thick Skin",
+      "line": "",
+      "effects": [
+        "Wounds take 8% less from you.",
+        "Wounds take 15% less from you.",
+        "Wounds take 23% less from you."
+      ]
+    },
+    "candle": {
+      "name": "Stolen Candle",
+      "line": "",
+      "effects": [
+        "The dead give you back 40% more life.",
+        "The dead give you back 80% more life."
+      ]
+    },
+    "herbalist": {
+      "name": "Herbalist",
+      "line": "",
+      "effects": [
+        "Herbs, bandages and potions heal 30% more.",
+        "Herbs, bandages and potions heal 60% more."
+      ]
+    },
+    "nurse": {
+      "name": "Steady Hands",
+      "line": "",
+      "effects": [
+        "You use herbs, bandages and potions 40% faster.",
+        "You use herbs, bandages and potions 80% faster."
+      ]
+    },
+    "mule": {
+      "name": "Pack Mule",
+      "line": "",
+      "effects": [
+        "You can carry more before the weight slows you down.",
+        "You can carry much more before the weight slows you down."
+      ]
+    },
+    "embers": {
+      "name": "Embers",
+      "line": "",
+      "effects": [
+        "Away from fights, your life slowly comes back, up to half.",
+        "Away from fights, your life comes back, up to 70%."
+      ]
+    },
+    "grudge": {
+      "name": "Grudge",
+      "line": "",
+      "effects": [
+        "40% more damage to anybody who has wounded you.",
+        "80% more damage to anybody who has wounded you."
+      ]
+    },
+    "doll": {
+      "name": "Rag Doll",
+      "line": "",
+      "effects": [
+        "Once in each place, you survive a blow that should have killed you."
+      ]
+    },
+    "stone": {
+      "name": "Turn to Stone",
+      "line": "",
+      "effects": [
+        "For 4 seconds, wounds take 70% less from you and cannot stop you.",
+        "For 6 seconds, wounds take 70% less from you and cannot stop you."
+      ]
+    },
+    "suture": {
+      "name": "Suture",
+      "line": "",
+      "effects": [
+        "You close your wounds and get 20% of your life back.",
+        "You close your wounds and get 35% of your life back."
+      ]
+    },
+    "hood": {
+      "name": "Low Hood",
+      "line": "",
+      "effects": [
+        "They see you from 12% less far away.",
+        "They see you from 24% less far away.",
+        "They see you from 38% less far away."
+      ]
+    },
+    "patience": {
+      "name": "Patience",
+      "line": "",
+      "effects": [
+        "Stand still for 2 seconds, and your next blow does 40% more damage.",
+        "Stand still for a moment, and your next blow does 80% more damage."
+      ]
+    },
+    "throat": {
+      "name": "Open Throat",
+      "line": "",
+      "effects": [
+        "Killing somebody who has not seen you gives you 8% of your life back.",
+        "Killing somebody who has not seen you gives you 15% of your life back."
+      ]
+    },
+    "lip": {
+      "name": "Stitched Lip",
+      "line": "Somebody took their time over the small stitches.",
+      "effects": [
+        "Twice the damage to those who have not seen you.",
+        "Three times the damage to those who have not seen you."
+      ]
+    },
+    "ghost": {
+      "name": "Nobody",
+      "line": "",
+      "effects": [
+        "For each Stealth card you own, they see you from 7% less far away and stepping aside costs 7% less."
+      ]
+    },
+    "smoke": {
+      "name": "Borrowed Shadow",
+      "line": "",
+      "effects": [
+        "Those around you lose sight of you for 2 seconds, and your next blow cuts through anything.",
+        "Those around you lose sight of you for nearly 3 seconds, and your next blow cuts through anything."
+      ]
+    },
+    "tally": {
+      "name": "The Count",
+      "line": "",
+      "effects": [
+        "Your active cards are ready 15% sooner.",
+        "Your active cards are ready 30% sooner."
+      ]
+    },
+    "ashes": {
+      "name": "Ashes",
+      "line": "",
+      "effects": [
+        "30% more damage to those who are burning.",
+        "60% more damage to those who are burning."
+      ]
+    },
+    "aftermath": {
+      "name": "Aftermath",
+      "line": "",
+      "effects": [
+        "After an active card or a spell, your next blow does 50% more damage.",
+        "After an active card or a spell, your next blow does 90% more damage."
+      ]
+    },
+    "swirl": {
+      "name": "The Swirl",
+      "line": "",
+      "effects": [
+        "Each kill makes your active cards ready 4 seconds sooner."
+      ]
+    },
+    "watched": {
+      "name": "Watched",
+      "line": "",
+      "effects": [
+        "6% more damage and magic power for each Void card you own."
+      ]
+    },
+    "cinder": {
+      "name": "Cinders",
+      "line": "",
+      "effects": [
+        "Everybody close to you catches fire.",
+        "Everybody around you catches fire."
+      ]
+    },
+    "blackstep": {
+      "name": "Black Step",
+      "line": "",
+      "effects": [
+        "Nothing can touch you for a second and a half.",
+        "Nothing can touch you for more than two seconds."
+      ]
+    },
+    "tongue": {
+      "name": "The Other Tongue",
+      "line": "",
+      "effects": [
+        "Your spells are 20% stronger.",
+        "Your spells are 40% stronger."
+      ]
+    },
+    "wick": {
+      "name": "Short Wick",
+      "line": "",
+      "effects": [
+        "You cast 20% faster and your spells are ready 15% sooner.",
+        "You cast 40% faster and your spells are ready 30% sooner."
+      ]
+    },
+    "marrow": {
+      "name": "Black Marrow",
+      "line": "",
+      "effects": [
+        "Each black bone holds one more spell.",
+        "Each black bone holds two more spells."
+      ]
+    }
+  },
+  "SETS": {
+    "strength": [
+      "10% more damage.",
+      "22% more damage."
+    ],
+    "dexterity": [
+      "After a parry or a step aside at the last moment, your next blow does 25% more damage.",
+      "After a parry or a step aside at the last moment, your next blow does 50% more damage."
+    ],
+    "breath": [
+      "Everything costs 12% less breath.",
+      "Everything costs 24% less breath."
+    ],
+    "endurance": [
+      "Wounds take 10% less from you.",
+      "Wounds take 20% less from you."
+    ],
+    "stealth": [
+      "30% more damage to those who have not seen you.",
+      "60% more damage to those who have not seen you."
+    ],
+    "void": [
+      "Active cards are ready 15% sooner and magic is 10% stronger.",
+      "Active cards are ready 30% sooner and magic is 25% stronger."
+    ]
+  },
+  "LEVEL": {
+    "up": "Level up",
+    "level": "Level {n}",
+    "every": "Ready every {n} s",
+    "set": "With {n} {skill} cards:",
+    "cards": "Cards",
+    "none": "No card yet."
   },
   "HINTS": {
     "move": "Walk with your left thumb.",

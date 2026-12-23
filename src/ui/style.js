@@ -34,6 +34,35 @@ const CSS = `
 .veil .thumb .dots{position:relative}
 .veil .peek{position:absolute;left:50%;top:0;width:132px;height:calc(46px + var(--t));margin-left:-66px;pointer-events:auto;touch-action:none}
 .veil .peek .dots{position:absolute;left:50%;bottom:8px;transform:translateX(-50%)}
+.veil .card{position:absolute;padding:0;text-align:left;color:#cfc6ae;will-change:transform,opacity}
+.veil .card:not(.rare){z-index:1}
+.veil .card>.dots{position:relative}
+.veil .card .words{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:.28em;line-height:1.2;overflow:hidden;pointer-events:none}
+.veil .card .word{align-self:flex-start;margin-left:-3px}
+.veil .card .of{display:flex;align-items:center;gap:8px;color:#8ba497;font-size:.86em}
+.veil .card .cool{color:#8ba497;font-size:.86em}
+.veil .card .also,.veil .who .also{color:#c4684e;font-size:.9em}
+.veil .aura{position:absolute;inset:3px;border-radius:5px;opacity:0;box-shadow:0 0 16px 4px rgba(226,214,176,.75),0 0 44px 12px rgba(190,205,170,.42)}
+.veil .aura.far{inset:-2px;box-shadow:0 0 70px 20px rgba(214,206,160,.4)}
+.veil .rise .dots,.veil .gain .dots{position:relative}
+.veil .rise::before{content:"";position:absolute;inset:-26px;opacity:var(--k,0);background:radial-gradient(closest-side,rgba(226,214,176,.8),rgba(200,205,170,.3) 48%,rgba(190,205,170,0))}
+.veil .gain{filter:drop-shadow(0 0 3px #0b0b0c) drop-shadow(0 0 6px #0b0b0c)}
+.veil .gain .word{display:block;margin:2px 0 0 -3px}
+.veil .who{position:absolute;inset:0;overflow:hidden;touch-action:none;pointer-events:auto;font-size:16px;line-height:1.25}
+.veil .who .page{padding:14px 16px 40px;will-change:transform}
+.veil .who .top{text-align:center;margin-bottom:18px}
+.veil .who .top .dots{margin:0 auto}
+.veil .who .skill{margin-bottom:13px}
+.veil .who .head{display:flex;justify-content:space-between;margin:0 -3px -3px}
+.veil .who .skill>p{margin-top:4px;color:#a9a28d}
+.veil .who .also{display:flex;align-items:center;gap:9px}
+.veil .who .title{margin:8px 0 8px -3px}
+.veil .who .none{color:#a9a28d}
+.veil .who .hand{display:flex;flex-wrap:wrap;gap:8px}
+.veil .who .small{position:relative;display:block;padding:0}
+.veil .who .small.rare{box-shadow:0 0 14px 2px rgba(226,214,176,.55)}
+.veil .who .small .word{position:absolute;right:0;bottom:0;filter:drop-shadow(0 0 2px #0b0b0c) drop-shadow(0 0 3px #0b0b0c)}
+.veil .who .near{position:absolute;inset:0;background:rgba(9,9,10,.86)}
 .veil .turn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:34px;background:#0c0c0d;pointer-events:auto;z-index:9;font-size:22px}
 .veil .turn .dots{transform:rotate(90deg);margin:14px}
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){.veil .turn{display:flex}}

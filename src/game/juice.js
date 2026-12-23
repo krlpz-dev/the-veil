@@ -23,7 +23,7 @@ export class Juice {
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
       on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
-      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath), on('notch', this.notch), on('mood', this.mood),
+      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
     ];
   }
   dispose() { for (const f of this.off) f(); }
@@ -55,8 +55,25 @@ export class Juice {
     else audio.leather?.(what, { dur, rate: small, gain: what === 'home' ? 0.24 : what === 'in' ? 0.16 : 0.2 });
   }
 
-  // He has learnt something, in the middle of it: a nail on stone, and the mark shows for a moment. It is told once nobody is near.
-  notch() { this.ctx.audio.stone?.('grind', { dur: 0.13, gain: 0.2, rate: 1.9 }); this.ctx.ui.glimpse?.(); }
+  // He has learnt something, in the middle of it: the bar shows, and a nail on stone for a new rank. A whole level is heard from further away, and light goes out from him once.
+  learn({ path, v }) { if (v > 0.005) this.ctx.ui.powers?.learn(path); }
+  notch({ path, n }) { this.ctx.audio.stone?.('grind', { dur: 0.13, gain: 0.2, rate: 1.9 }); this.ctx.ui.powers?.learn(path, n); }
+  level() { const { hero, stage } = this.ctx; this.play('bell_far', { gain: 0.55, rate: 1.5, delay: 0.25 }); this.play('light_in', { gain: 0.6, rate: 0.9 }); stage.fx.wave(V.set(hero.x, 0.02, hero.z), 2.6, 0.9); stage.fx.embers(V.set(hero.x, 0.4, hero.z), 10); this.buzz([14, 60, 24]); }
+  // A card he uses with his thumb. What it does to the others is seen on them.
+  power({ hero, id }) {
+    const { stage, feel, kit } = this.ctx, { fx } = stage, low = V.set(hero.x, 0.02, hero.z), wave = (r, t) => fx.wave(low, r, t), up = (y) => W.set(hero.x, y, hero.z); this.buzz(18);
+    if (id === 'cry') { this.play('bell_far', { gain: 1, rate: 0.8 }); this.play('abom_slam', { gain: 0.4, rate: 1.3 }); wave(5, 0.5); stage.cam.shake(0.1, 0.35); feel.stop(0.05); }
+    else if (id === 'verdict') { this.play('clang', { gain: 0.35, rate: 1.7 }); const b = kit.blade?.(hero.body); if (b) fx.glint(AX.set(b.bx, b.by, b.bz), 1.4, 'load'); }
+    else if (id === 'nail') this.play('swing_light', { gain: 0.6, rate: 1.5 });
+    else if (id === 'second') { this.play('dodge', { gain: 0.6, rate: 0.7 }); fx.dust(low, 0.7, 7); }
+    else if (id === 'bleed') { this.play('sever', { gain: 0.35, rate: 1.5 }); fx.blood(up(1.1), BX.set(0.4, 0.6, 0.4), 0.5); stage.decals.splat(hero.x, hero.z, 0.3); }
+    else if (id === 'stone') { this.ctx.audio.stone?.('grind', { dur: 0.5, gain: 0.7, rate: 0.7 }); this.play('step_stone', { gain: 0.9, rate: 0.6 }); fx.dust(low, 0.9, 12); fx.chips(up(0.6), BX.set(0, 1.4, 0), 6); }
+    else if (id === 'suture') { this.play('light_in', { gain: 0.7, rate: 1.1 }); fx.embers(up(0.9), 8); }
+    else if (id === 'smoke') { this.play('light_out', { gain: 0.8, rate: 0.8 }); fx.dust(low, 1.6, 26); wave(3.5, 0.7); }
+    else if (id === 'cinder') { this.play('fire_ignite', { gain: 1, rate: 0.9 }); fx.embers(up(0.5), 26); wave(4.5, 0.5); }
+    else if (id === 'blackstep') { this.play('void_open', { gain: 0.7, rate: 1.5 }); fx.dust(low, 0.8, 10); wave(1.6, 0.5); }
+    else if (id === 'doll') { this.play('limb_drop', { gain: 0.8, rate: 0.8 }); this.play('light_in', { gain: 0.9, rate: 0.7 }); feel.stop(0.12); feel.slow?.(0.2, 0.6); wave(4, 0.7); this.flash(); }
+  }
 
   charged({ hero }) {
     const { stage } = this.ctx, b = this.ctx.kit.blade?.(hero.body);
