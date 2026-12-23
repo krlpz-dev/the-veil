@@ -123,9 +123,18 @@ export class Juice {
 
   clash({ a, b, point }) {
     const { stage, feel, hero } = this.ctx;
+    if (b !== hero && b.act?.ward && !b.armed) { this.bone(a, b, point); return; }
     this.play('clang', this.at(point.x, point.z, { gain: 1 }));
     stage.fx.sparks(point, V.set(0, 1, 0), 14);
     if (a === hero || b === hero) { feel.stop(0.07); stage.cam.shake(0.06, 0.2); this.buzz(18); }
+  }
+
+  // It knew. The blade is in the bone of an arm, as in a dry trunk, and it stays there.
+  bone(a, b, p) {
+    const { stage, feel } = this.ctx, dx = a.x - b.x, dz = a.z - b.z, l = Math.hypot(dx, dz) || 1, o = this.at(p.x, p.z);
+    this.play('hit_bone', { ...o, gain: 1.2, rate: 0.66 }); this.play('clang', { ...o, gain: 0.34, rate: 0.52 });
+    stage.fx.chips(p, V.set(dx / l * 0.5, 0.5, dz / l * 0.5), 9, 'black'); stage.fx.sparks(p, V, 3);
+    feel.stop(0.095); stage.cam.kick(-dx / l, -dz / l, 0.08); stage.cam.shake(0.07, 0.2); this.buzz([22, 30, 14]);
   }
 
   // The best instant of the night: everything stops, one clear note, the picture leans towards the one who is thrown open, then time comes back slowly.

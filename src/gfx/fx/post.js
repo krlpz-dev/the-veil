@@ -7,7 +7,8 @@ const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
 uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark), seconds, where in the noise
-uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // eyelid, hurt, flash, desat | vignette, dying, grain, void
+uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // eyelid, hurt, flash, desat | vignette, dying, grain, how much colour has gone
+uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 varying vec2 vUv;
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + uSeed) * 43758.5453); }
 vec3 pick(vec2 uv) {                                                           // sharp bilinear: painted pixels, clean edges
@@ -31,13 +32,22 @@ vec3 through(vec3 c, float r) {
   }
   float e = mix(2.6, -.25, k) + (a.r - .5) * .5; return mix(c, uAir, smoothstep(e, e + .85, r * .8 + up * .3));     // the light goes out around him, last of all where he is
 }
+// What comes from behind him lights nothing and has no edge: it moves what it has not reached yet. p: heights of the picture, from the bottom left. More than 0: inside.
+float tide(vec2 p) {
+  vec4 a = texture2D(uNoise, vec2(p.x * .50 + uTide.z, p.y * .34 - uTide.y * .021)), b = texture2D(uNoise, vec2(p.x * 1.55 - uTide.z, p.y * .80 - uTide.y * .058));
+  return uTide.x * (.015 + .16 * a.r + .115 * a.b * b.r + .045 * b.b) - p.y;
+}
 void main() {
-  vec3 c = pick(vUv + uShift / uSrcSize);                                       // the camera moves by whole pixels, the rest is here
+  vec2 at = vUv; float sea = -1.;
+  if (uTide.x > 0.) { sea = tide(vec2(vUv.x * uGazeS.w, vUv.y)); float k = smoothstep(-.11, .01, sea); at += vec2((texture2D(uNoise, vUv * vec2(.9, 1.4) + uTide.y * .03).g - .5) * .05, .045) * k * k * uTide.x; }
+  vec3 c = pick(at + uShift / uSrcSize);                                        // the camera moves by whole pixels, the rest is here
   vec2 d = (vUv - uGazeS.xy) * vec2(uGazeS.w, 1.);
   float r = length(d) / max(uGazeS.z, .02), l = dot(c, vec3(.30, .59, .11));
   vec2 q = vUv * 2. - 1.; float edge = dot(q * vec2(.9, .75), q * vec2(.9, .75));
   c *= 1. - uB.x * smoothstep(.35, 1.9, edge) * .62;                           // vignette
   c *= 1. - smoothstep(1.2, 3.2, r) * uB.x * .30;
+  if (uB.w > 0.) c = mix(c, vec3(l) * vec3(.93, .98, 1.04), clamp(uB.w * (.30 + 1.1 * smoothstep(.0, .85, edge)), 0., 1.));      // the colours go first, from the edges in
+  if (sea > -.12) c *= 1. - smoothstep(-.009, .004, sea) - .55 * smoothstep(-.12, -.009, sea) * (1. - smoothstep(-.009, .004, sea));
   float hu = uA.y * smoothstep(.02, .80, edge);
   c = mix(c, vec3(l), clamp(max(uA.w, hu * 1.3), 0., 1.)); c *= 1. - hu * .92;
   if (uB.y > 0.) { float k = mix(1.9, .02, sqrt(uB.y)); c = mix(c, vec3(l), uB.y * .7) * (1. - smoothstep(k, k + .30, r)); }
@@ -52,8 +62,8 @@ void main() {
 const AIRS = ['leaves', 'mist', 'dark'];
 export class Post {
   constructor(stage) {
-    this.stage = stage; this.eyelid = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.lidTo = null; this.wait = null;
-    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
+    this.stage = stage; this.eyelid = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.lidTo = null; this.wait = null; this.drain = 0; this.tide = 0; this.swell = 0;
+    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uTide: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
     this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, depthTest: false, depthWrite: false, blending: NoBlending });
     this.scene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const m = new Mesh(new PlaneGeometry(2, 2), this.material); m.frustumCulled = false; this.scene.add(m);
     this.v = new Vector3(); this.size = new Vector2();
@@ -75,7 +85,7 @@ export class Post {
     const sh = s?.cam?.shift; if (sh) U.uShift.value.set(sh[0], sh[1]);
     const t = renderer.getRenderTarget(); if (t) U.uOutSize.value.set(t.width, t.height); else renderer.getDrawingBufferSize(U.uOutSize.value);
     if (w && s.camera) { this.v.copy(w.pos).project(s.camera); const a = s.camera.aspect || 0.46, hgt = 2 * Math.tan((s.camera.fov * Math.PI) / 360) * s.camera.position.distanceTo(w.pos); U.uGazeS.value.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, Math.max(0.03, w.light.radius / hgt), a); }
-    U.uA.value.set(clamp(this.eyelid), clamp(hurt), this.flashN > 0 ? this.flashN : 0, clamp(this.desat)); U.uB.value.set(this.vignette, clamp(this.dying), this.grain, 0); U.uSeed.value = (Math.floor(time * 24) * 0.137) % 1; U.uPass.value.z = time;
+    U.uA.value.set(clamp(this.eyelid), clamp(hurt), this.flashN > 0 ? this.flashN : 0, clamp(this.desat)); U.uB.value.set(this.vignette, clamp(this.dying), this.grain, clamp(this.drain)); U.uTide.value.set(clamp(this.tide), time, this.swell); U.uSeed.value = (Math.floor(time * 24) * 0.137) % 1; U.uPass.value.z = time;
     if (this.flashN > 0) {
       const at = s?.fx?.struck, p = at && at.t < 0.4 ? at : s?.hero || s?.cam?.target;
       if (p && s.camera) { this.v.set(p.x, at === p ? p.y : (p.y || 0) + 1, p.z).project(s.camera); U.uHit.value.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, 0.095); }

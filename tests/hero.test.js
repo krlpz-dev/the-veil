@@ -11,7 +11,7 @@ const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?
 const field = (node) => ({ seed: 1, biome: 'foret', kind: node.kind, scene: 'field', bounds: { minX: -40, maxX: 40, minZ: -40, maxZ: 40 }, floor: { polys: [[[-40, -40], [40, -40], [40, 40], [-40, 40]]], abyss: false }, splat: { w: 1, h: 1, data: new Uint8Array(4) }, props: [], decals: [], walls: [], arches: [], lights: [], solids: [], entry: { x: 0, z: 0, yaw: 0 }, exits: [], spawns: [], marks: {} });
 // A bare field, the hero in the middle of it, facing +Z.
 function alone(weapon) {
-  const g = makeGame({ meta: known, real: { generateZone: field } }); g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon }); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true;
+  const g = makeGame({ meta: known, real: { generateZone: field } }); g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon }); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true; g.run.hunt.left = Infinity;      // nobody is sent after him here
   const h = g.ctx.hero; h.auto = null; h.place(0, 0, 0); run(g, 0.7); return g;
 }
 const come = (g, d) => { const h = g.ctx.hero; g.ctx.director.add({ type: 'frais', x: h.x, z: h.z + d, yaw: Math.PI, group: 7, trigger: 'sight', weapon: null }); const e = g.ctx.enemies.at(-1); e.notice(); return e; };

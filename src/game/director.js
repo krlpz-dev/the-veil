@@ -68,13 +68,18 @@ export class Director {
     if (e.trigger === 'hunt') { e.aware = true; e.noticedAt = this.time; e.eyesTo = 0.8; this.ctx.bus.emit('notice', { who: e }); e.brain.go(e.brain.home || 'hunt'); }
     return e;
   }
+  // Somebody who was sent. It comes out of the black, it knows where he is, and it does not belong to this place: the place is not less empty when it is dead.
+  hunter(spec, x, z) {
+    const c = this.ctx, out = this.kit.nearestFloor ? this.kit.nearestFloor(x, z, c.world, 0.4, {}) : { x, z };
+    const e = this.add({ ...spec, x: out.x, z: out.z, yaw: Math.atan2(c.hero.x - out.x, c.hero.z - out.z), trigger: 'hunt', group: 'hunt', hunter: true }); return e;
+  }
   leave() {
     for (const e of this.ctx.enemies) e.dispose();
     this.ctx.enemies.length = 0; this.holders.length = 0; this.later.length = 0; this.arrivals.length = 0; this.rouses.length = 0; this.shown.length = 0; this.cleared = true;
   }
   // Those who were after you when you left. Ask before leave().
   get followers() {
-    return this.ctx.enemies.filter((e) => e.alive && e.aware && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && e.type !== 'abomination' && e.type !== 'precedent' && e.d < 12)
+    return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && e.type !== 'abomination' && e.type !== 'precedent' && e.d < 12)
       .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing, x: 0, z: 0, yaw: 0 }));
   }
 
@@ -233,7 +238,7 @@ export class Director {
       if (this.time < a.at || this.alive >= MAX_ALIVE) continue;
       this.arrivals.splice(i, 1);
       const p = c.build.entry || c.hero, out = this.kit.nearestFloor ? this.kit.nearestFloor(p.x + c.rng.range(-0.8, 0.8), p.z + 0.4, c.world, 0.4, {}) : p;
-      this.add({ ...a.spec, x: out.x, z: out.z, yaw: p.yaw ?? Math.PI });
+      this.add({ ...a.spec, x: out.x, z: out.z, yaw: p.yaw ?? Math.PI }).emerge?.();
     }
     if (!this.later.length || !c.hero.alive || this.frozen) return;
     let alive = 0, awake = 0; for (const e of c.enemies) if (e.alive) { alive++; if (e.aware) awake++; }

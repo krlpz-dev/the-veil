@@ -71,4 +71,26 @@ function thrown(set, asset) {
   set.add('parried', { ...f, travel, marks: { end: T } }, FPS);
 }
 
-export function handmade(asset) { if (asset.id === 'hero') { hero(asset.clips, asset); rise(asset.clips, asset); steps(asset.clips, asset); } else if (asset.clips.has('hurt')) thrown(asset.clips, asset); }
+// ---------------------------------------------------------------- those who have seen it before (game/hunt.js): something hard is there before the blade
+// They face him: what goes towards his left comes from theirs. An arm up to the elbow in the way, bone against steel; those who hold something put that there instead.
+const GUARDED = {
+  left: { back: [7, 26, 10], L: [[0.2, 1.63, 0.3], [1, 0, 0.35], [-0.12, 1, 0.1], [0.75, -1, 0.45]], R: [[-0.3, 1.0, 0.1], [0.4, 0, 1], [0, 0.4, 1], [-0.8, -0.7, -0.4]], tool: [[0.15, 1.12, 0.43], [0.28, 0.95, 0.06], 0.42, [0.9, 0.1, -0.2]] },
+  right: { back: [7, -26, -10], R: [[-0.2, 1.63, 0.3], [-1, 0, 0.35], [0.12, 1, 0.1], [-0.75, -1, 0.45]], L: [[0.3, 1.0, 0.1], [-0.4, 0, 1], [0, 0.4, 1], [0.8, -0.7, -0.4]], tool: [[-0.37, 1.14, 0.33], [-0.2, 0.97, 0.1], 0, null] },
+  down: { back: [9, 0, 0], low: -0.11, R: [[0.1, 1.74, 0.33], [0, 0.4, 1], [0.75, 0.65, 0], [-1, -0.25, 0.3]], L: [[-0.1, 1.72, 0.27], [0, 0.4, 1], [-0.75, 0.65, 0], [1, -0.25, 0.3]], tool: [[-0.36, 1.6, 0.34], [1, 0.16, 0.12], 0.62, [0, 1, 0.25]] },
+  up: { back: [17, 0, 0], low: -0.13, R: [[0.11, 0.9, 0.43], [0, -0.3, 1], [0.75, -0.6, 0.25], [-1, 0.1, 0]], L: [[-0.1, 0.93, 0.38], [0, -0.3, 1], [-0.75, -0.6, 0.25], [1, 0.1, 0]], tool: [[-0.32, 0.86, 0.4], [1, -0.06, 0.12], 0.6, [0, -1, 0.3]] },
+  ahead: { back: [2, 34, 0], R: [[0.05, 1.45, 0.42], [1, 0, 0.2], [0.05, 1, 0.12], [-0.5, -1, 0.2]], L: [[0.36, 1.0, -0.04], [0, 0, 1], [0.2, 0.2, 1], [0.8, -0.6, -0.5]], tool: [[-0.02, 1.0, 0.42], [0.36, 0.92, 0.1], 0.42, [0.9, 0.1, -0.2]] },
+};
+function guarded(set, asset) {
+  const d = new Dummy(asset), rest = d.from(set.map.get(['idle_t', 'guard', 'idle'].find((n) => set.map.has(n))), 0).key(), tool = asset.id === 'gueux' || asset.id === 'ancien', y = asset.id === 'abomination' ? -0.3 : 0, T = 0.6;
+  for (const way in GUARDED) {
+    const G = GUARDED[way], pose = (k, z) => {
+      d.like(rest).hips(0, (G.low ?? -0.07) * k, -0.03 * k).back(G.back[0] * k, G.back[1] * k, G.back[2] * k); const at = (p) => [p[0], p[1] + y, p[2] + z];
+      if (tool) { const [p, v, m, n] = G.tool, l = Math.hypot(...v), q = at(p); d.hold('R', q, v, way === 'right' ? [-0.7, -0.7, -0.1] : way === 'down' ? [-1, -0.3, 0] : DOWN_R); if (m) d.push('L', q.map((c, i) => c + v[i] / l * m - (i === 2 ? 0.03 : 0)), n, way === 'down' || way === 'up' ? [-0.5, 0.2, 0.9] : [0.1, 0.9, 0.4], DOWN_L); }
+      else for (const s of ['R', 'L']) d.push(s, at(G[s][0]), G[s][1], G[s][2], G[s][3]);
+      return d.key();
+    };
+    const up = pose(1, 0.03), sag = pose(0.75, -0.05); set.add(`ward_${way}`, { ...film([[0, up], [0.09, up], [0.34, sag], [T, rest]], T), marks: { end: T } }, FPS);
+  }
+}
+
+export function handmade(asset) { if (asset.id === 'hero') { hero(asset.clips, asset); rise(asset.clips, asset); steps(asset.clips, asset); } else if (asset.clips.has('hurt')) { thrown(asset.clips, asset); if (asset.id !== 'noble') guarded(asset.clips, asset); } }

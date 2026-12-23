@@ -52,7 +52,7 @@ export class Stage {
     this.chunks = { blood: BLOOD_GLSL, eye: EYE_GLSL, hide: HIDE_GLSL, shared: Object.assign({}, this.decals.uniforms, this.eye.uniforms) };
     this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
     this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.paint.mesh, this.sprites.live.mesh);
-    this.post = new Post(this); this.fx = new Fx(this);
+    this.post = new Post(this); this.fx = new Fx(this); this.cast.extras.push(this.fx.crows.shade(this.cast.uMapW));
     canvas.addEventListener('webglcontextlost', () => this.ledger.reset());
     canvas.addEventListener('webglcontextrestored', () => { this.restored = true; });
     this.resize(this.css.w, this.css.h, 1);
@@ -163,7 +163,7 @@ export class Stage {
       const body = new SkinnedMesh(full, this.charMaterial({})), thing = new Mesh(full, this.rigidMaterial({})), t = this.twins = { real: new Scene(), flat: new Scene() };
       const dressed = new SkinnedMesh(full, this.charMaterial({ layers: new Float32Array(8), dyes: Array.from({ length: 8 }, () => new Vector3(1, 1, 1)) }));
       const toned = full.clone(); toned.setAttribute('color', new BufferAttribute(new Float32Array(9), 3)); t.real.add(body, dressed, thing, new Mesh(toned, this.rigidMaterial({ vertexColors: true }))); for (const g of [bare, full]) t.flat.add(new SkinnedMesh(g, cast.flat(body, false)), new Mesh(g, cast.flat(thing, false)));
-      t.flat.children.push(cast.spots.mesh);
+      t.flat.children.push(cast.spots.mesh, ...cast.extras);
     }
     const make = (scene, cam, target) => { r.setRenderTarget(target); jobs.push(r.compileAsync(scene, cam)); };
     make(this.scene, this.camera, this.target); make(this.twins.real, this.camera, this.target); make(this.twins.flat, cast.camera, this.target);

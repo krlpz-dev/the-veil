@@ -1,9 +1,10 @@
 // Every sound of the game. It never throws: without WebAudio, without network or before the first tap, it is silent.
 //
 //   voices  -> sfx --------------------------+
-//   loops   -> bed (ducked) -----------------+-> muffle (low-pass) -> hush -> master -> compressor -> out
+//   loops   -> bed (ducked) -> shut (*) -----+-> muffle (low-pass) -> hush -> master -> compressor -> out
 //   music   -> bed                           |                                             (soft clip)
 //   heartbeat -------------------------------------------------------^ (heard from inside, never muffled)
+//   (*) the world goes away, what is close stays as it is: his own steps, a breath
 
 import { stone } from './stone.js';
 import { leather } from './leather.js';
@@ -35,7 +36,7 @@ export class AudioBox {
     this.base = base; this.muted = !!muted; this.ctx = null; this.given = context;
     this.sprite = null; this.table = null; this.loopTable = null; this.groups = new Map(); this.shift = 0;
     this.buffers = new Map(); this.bytes = new Map(); this.running = new Map(); this.voices = []; this.last = new Map(); this.stamp = new Map();
-    this.wanted = null; this.tune = null; this.dying = 0; this.uses = 0;
+    this.wanted = null; this.tune = null; this.dying = 0; this.uses = 0; this.kept = new Map(); this.shutTo = 0;
     if (typeof document !== 'undefined') this.arm();
   }
 
@@ -94,7 +95,7 @@ export class AudioBox {
       this.master = gain(this.muted ? 0 : MASTER, this.comp);
       this.hushGain = gain(1, this.master);
       this.low = c.createBiquadFilter(); this.low.type = 'lowpass'; this.low.frequency.value = 20000; this.low.Q.value = 0.4; this.low.connect(this.hushGain);
-      this.sfx = gain(1, this.low); this.bed = gain(1, this.low); this.inside = gain(1, this.hushGain);
+      this.sfx = gain(1, this.low); this.far = c.createBiquadFilter(); this.far.type = 'lowpass'; this.far.frequency.value = 20000; this.far.Q.value = 0.3; this.farGain = gain(1, this.low); this.far.connect(this.farGain); this.bed = gain(1, this.far); this.inside = gain(1, this.hushGain);
       for (let i = 0; i < VOICES; i++) {
         const out = gain(0, null), pan = c.createStereoPanner ? c.createStereoPanner() : null, far = c.createBiquadFilter();
         far.type = 'lowpass'; far.frequency.value = 20000;
@@ -197,15 +198,17 @@ export class AudioBox {
   }
 
   // What is made on the spot and needs no file. Stone on stone: 'grind' (drags for dur seconds), 'thud', 'crumbs'. A blade and its leather: 'in', 'home', 'out', 'hang'.
-  // What he carries: 'cloth', 'lid', 'coins', 'gulp', 'chew', 'tear'.
+  // What he carries: 'cloth', 'lid', 'coins', 'gulp', 'chew', 'tear'. What lives there: 'caw', 'wings'.
   stone(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) { this.once(stone, 22050, kind, dur, gain, rate); }
   leather(kind, { dur = 0.25, gain = 1, rate = 1 } = {}) { this.once(leather, 32000, kind, dur, gain, rate); }
   // x, z: metres from the centre of the screen, for what somebody else does over there.
   stuff(kind, { dur = 0.4, gain = 1, rate = 1, delay = 0, x = 0, z = 0 } = {}) { this.once(stuff, 32000, kind, dur, gain, rate, delay, x, z); }
+  // Made beforehand, while nothing is happening: a few of each are enough, and none has to be made in the middle of a fight.
+  keep(kind, dur, most = 3) { try { const l = this.kept.get(kind) || []; if (l.length < most) { l.push(stuff(kind, dur, 32000)); this.kept.set(kind, l); } } catch (e) { this.warn(e); } }
   once(make, sr, kind, dur, gain, rate, delay = 0, x = 0, z = 0) {
     const c = this.ctx, d = Math.hypot(x, z), level = gain * heard(d); if (!c || this.muted || level < 0.008) return;
     try {
-      const w = make(kind, dur, sr), b = c.createBuffer(1, w.length, sr), s = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(w); s.buffer = b; s.playbackRate.value = rate; g.gain.value = level; let end = g; s.connect(g);
+      const l = this.kept.get(kind), w = l ? l[(Math.random() * l.length) | 0] : make(kind, dur, sr), b = c.createBuffer(1, w.length, sr), s = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(w); s.buffer = b; s.playbackRate.value = rate; g.gain.value = level; let end = g; s.connect(g);
       if (d > 5) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = clamp(20000 * Math.exp(-(d - 5) * 0.22), 1400, 20000); g.connect(f); end = f; }
       if (Math.abs(x) > 0.5 && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(x / 7, -0.8, 0.8); end.connect(p); end = p; }
       end.connect(this.sfx); s.start(delay > 0 ? c.currentTime + delay : 0);
@@ -326,6 +329,12 @@ export class AudioBox {
       if (!h || h.waiting) this.loop('heartbeat', { gain: g, rate: r, fade: 0.5, inside: true });
       else { this.ramp(h.g.gain, (this.loopTable.heartbeat?.gain ?? 1) * g, 0.3); this.ramp(h.src.playbackRate, r, 0.5); }
     } else if (this.running.has('heartbeat')) this.stop('heartbeat', { fade: 1.2 });
+  }
+
+  // 0: the country as it is. 1: it has stopped talking, and only what is close to him still makes a sound.
+  shut(v = 0, over = 0.5) {
+    v = clamp(v, 0, 1); if (!this.ctx || Math.abs(v - (this.shutTo || 0)) < 0.02) return; this.shutTo = v;
+    this.ramp(this.far.frequency, 20000 * Math.pow(300 / 20000, Math.pow(v, 0.7)), over, true); this.ramp(this.farGain.gain, 1 - 0.55 * v, over);
   }
 
   // ---- plumbing

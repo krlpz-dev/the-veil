@@ -27,8 +27,8 @@ export class Abomination extends Brain {
     e.wrest(); e.taken.n = 0; this.again = 0; this.other = e.hasR && e.hasL ? e.off < 0 : !e.hasR; this.state = 'hunt';
     if (e.attack('sweep', { spin: 2, k: 0.95, lead: 0.4, mirror: this.other })) { this.last = 'sweep'; e.steady = 1; }
   }
-  // Heard, seen, or felt.
-  get knows() { const e = this.e; return e.d < 2.6 || e.d < e.director.noise * e.def.ears || (e.los && Math.abs(e.off) < e.def.fov && e.d < 6.5); }
+  // Heard, seen, or felt. One that was sent after him has somebody else's eye: standing still does not hide him from it.
+  get knows() { const e = this.e; return e.hunter || e.d < 2.6 || e.d < e.director.noise * e.def.ears || (e.los && Math.abs(e.off) < e.def.fov && e.d < 6.5); }
   hunt(dt) {
     const e = this.e, h = this.ctx.hero;
     e.watch(); e.nerves = 1.5;

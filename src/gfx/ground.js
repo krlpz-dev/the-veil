@@ -15,9 +15,17 @@ varying vec3 vPos;
 uniform sampler2DArray uGroundC, uGroundN;
 uniform sampler2D uSplat, uZone, uNoise;
 uniform vec4 uBounds, uZoneRect, uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn;
-uniform float uAbyss; uniform vec2 uTile;
+uniform float uAbyss, uVeil; uniform vec2 uTile; uniform vec4 uVein;
 ${blood || ''}
 ${eye || ''}
+// Black in the ground, that gives nothing back: no light, no mist in front of it. uVein: where it comes from, how far it has come, how much of it stands there. uVeil: what is left of it everywhere.
+float vein(vec2 p, vec4 big) {
+  vec4 a = texture(uNoise, p * 0.071 + (big.xy - 0.5) * 0.05), b = texture(uNoise, p * 0.213 - 0.37);
+  float d = distance(p, uVein.xy) + (a.b - 0.5) * 3.2, k = clamp(1.0 - d / max(uVein.z, 0.01), 0.0, 1.0);
+  float w = 0.055 * k * sqrt(k) + 0.010 * uVeil * smoothstep(0.42, 0.62, big.a), r = min(abs(a.r - 0.5), abs(b.g - 0.5) * 0.62 + 0.012 * (1.0 - k));
+  float ink = w > 0.001 ? 1.0 - smoothstep(w * 0.45, w, r) : 0.0;
+  return uVein.w > 0.01 ? max(ink, 1.0 - smoothstep(uVein.w * 0.62, uVein.w, d + (b.r - 0.5) * 0.9)) : ink;
+}
 void main() {
   vec3 p = vPos;
   vec4 zone = texture(uZone, (p.xz - uZoneRect.xy) * uZoneRect.zw);
@@ -74,7 +82,9 @@ ${eye ? '  eyeOn(p.xz, alb, n, light);' : ''}
   float inside = smoothstep(0.02, 0.86, zone.a);                          // the land dies under the trees
   vec3 c = shade(alb * mix(0.55, 1.0, zone.r), n, p, clamp(rough - spec, 0.05, 1.0), 0.0, ao * zone.b * mix(0.3, 1.0, inside), 0.0);
   c *= light * mix(0.4, 1.0, inside);
-  gl_FragColor = vec4(finish(c, p, gl_FragCoord.xy), 1.0);
+  c = finish(c, p, gl_FragCoord.xy);
+  if (uVein.z + uVeil > 0.0) c *= 1.0 - vein(xz, big);
+  gl_FragColor = vec4(c, 1.0);
 }`;
 
 // Nothing in nature stops on a line: the weights are spread over half a metre, the relief of the paintings does the rest.
@@ -96,7 +106,7 @@ export class Ground {
     this.uniforms = {
       ...lightUniforms, uGroundC: { value: null }, uGroundN: { value: null }, uSplat: { value: null }, uZone: { value: null }, uNoise: { value: null },
       uBounds: { value: new Vector4() }, uZoneRect: { value: new Vector4() }, uLayer: { value: new Vector4() }, uGain: { value: new Vector4(1, 1, 1, 1) }, uLevel: { value: new Vector4(1, 1, 1, 1) }, uPunch: { value: new Vector4() },
-      uTile: { value: new Vector2() }, uTurn: { value: new Vector4() }, uScale: { value: new Vector4() }, uRelief: { value: new Vector4() }, uWorn: { value: new Vector4() }, uAbyss: { value: 0 },
+      uTile: { value: new Vector2() }, uTurn: { value: new Vector4() }, uScale: { value: new Vector4() }, uRelief: { value: new Vector4() }, uWorn: { value: new Vector4() }, uAbyss: { value: 0 }, uVein: { value: new Vector4() }, uVeil: { value: 0 },
     };
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array([-0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0, 0.5]), 3));

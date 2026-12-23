@@ -4,6 +4,7 @@
 //   chew    dry leaves between the teeth                       tear    a strip of linen
 //   knock   iron that goes into a trunk                        spade   iron that goes into the ground
 //   earth   what was on the spade, thrown aside                mow     a long blade through dry grass
+//   caw     a crow, once or twice                              wings   it leaves
 const BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
   TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]];
 
@@ -17,6 +18,15 @@ function ring(x, sr, out, modes, gain = 1, at = 0) {
 function rub(d, at, n, sr, lo, hi, grain, level, rnd) {
   let a = 0, b = 0, g = 1; const ka = 1 - Math.exp((-2 * Math.PI * hi) / sr), kb = 1 - Math.exp((-2 * Math.PI * lo) / sr);
   for (let i = 0; i < n && at + i < d.length; i++) { if (i % grain === 0) g = 0.35 + rnd() * 0.9; a += ((rnd() * 2 - 1) * g - a) * ka; b += (a - b) * kb; d[at + i] += (a - b) * level(i / n); }
+}
+// A throat: pulses that are never quite on time, breath in each of them, and what the mouth makes of it. pitch(k), open(k), k 0..1.
+function croak(d, at, n, sr, pitch, open, mouth, rough, rnd) {
+  const x = new Float32Array(n); let ph = 0, jit = 1, br = 0;
+  for (let i = 0; i < n; i++) {
+    const k = i / n; ph += (pitch(k) * jit) / sr; if (ph >= 1) { ph -= 1; jit = 1 + (rnd() - 0.5) * 0.16 * rough; }
+    br += (rnd() * 2 - 1 - br) * 0.6; const p = Math.exp(-ph * 13) - 0.077; x[i] = (p + br * rough * (0.12 + Math.exp(-ph * 4))) * open(k);
+  }
+  ring(x, sr, d, mouth, 1, at);
 }
 const hump = (p) => (k) => Math.sin(Math.PI * k) ** p, tick = (n, rnd) => Float32Array.from({ length: n }, (_, i) => (rnd() * 2 - 1) * (1 - i / n));
 
@@ -33,6 +43,20 @@ const MAKE = {
   earth(d, dur, sr, rnd) {
     for (let k = 0; k < 26; k++) { const at = Math.round(rnd() ** 1.7 * dur * sr), f = 0.8 + rnd() * 1.6; ring(tick(30, rnd), sr, d, CLOD.map(([m, a, l]) => [m * f, a, l]), (0.25 + rnd() * 0.75) * (1 - (0.6 * at) / (dur * sr)), at); }
     rub(d, 0, Math.round(dur * 0.8 * sr), sr, 700, 3000, 60, (u) => 0.5 * (1 - u) ** 1.6, rnd);
+  },
+  caw(d, dur, sr, rnd) {
+    const n = dur > 0.5 ? 2 : 1, f = 0.9 + rnd() * 0.2, hz = (330 + rnd() * 70) * f, one = Math.min(0.34, dur / n * 0.72);
+    for (let k = 0; k < n; k++) croak(d, Math.round(k * (dur / n) * (0.94 + rnd() * 0.12) * sr), Math.round(one * (k ? 0.86 : 1) * sr), sr, (u) => hz * (0.86 + 0.2 * Math.sin(Math.PI * Math.min(1, u * 1.35)) - 0.1 * u), (u) => Math.min(1, u * 14) * (1 - u) ** 0.55 * (k ? 0.8 : 1),
+      [[1250 * f, 1, 0.0013], [1880 * f, 1, 0.0011], [3050 * f, 0.7, 0.0008], [4700 * f, 0.35, 0.0006]], 0.7, rnd);
+    for (let i = 0, was = 0; i < d.length; i++) { const v = d[i]; d[i] = v - 0.86 * was; was = v; }                                                                       // no chest at all
+  },
+  wings(d, dur, sr, rnd) {
+    let t = 0; const beat = 1 / (8.5 + rnd() * 1.5); for (let k = 0; t < dur; k++) {
+      const fade = (1 - t / dur) ** 0.8, w = beat * (0.62 + rnd() * 0.1);
+      rub(d, Math.round(t * sr), Math.round(w * sr), sr, 170, 900, 40, (u) => fade * (1.25 * hump(1.6)(u ** 0.7)), rnd); rub(d, Math.round((t + w * 0.42) * sr), Math.round(0.014 * sr), sr, 500, 2600, 8, (u) => fade * 0.9 * (1 - u), rnd);
+      t += beat * (0.95 + rnd() * 0.12) * (1 - 0.03 * Math.max(0, 3 - k));
+    }
+    let y = 0; const a = 1 - Math.exp((-2 * Math.PI * 1500) / sr); for (let i = 0; i < d.length; i++) d[i] = y += (d[i] - y) * a;
   },
   mow(d, dur, sr, rnd) { rub(d, 0, Math.round(dur * sr), sr, 1300, 6200, 22, (u) => hump(1.7)(u ** 0.8), rnd); rub(d, 0, Math.round(dur * sr), sr, 240, 900, 90, (u) => 0.6 * hump(2)(u), rnd); },
   cloth(d, dur, sr, rnd) { let t = 0; const n = 2 + (rnd() < 0.5 ? 1 : 0); for (let k = 0; k < n; k++) { const len = (dur / n) * (0.75 + rnd() * 0.5); rub(d, Math.round(t * sr), Math.round(len * sr), sr, 420 + rnd() * 260, 1900 + rnd() * 1500, 130, (u) => hump(0.8)(u) * (1 - k * 0.22), rnd); t += len * (0.7 + rnd() * 0.25); } },

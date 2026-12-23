@@ -1,0 +1,136 @@
+import { clamp, lerp, smooth } from '../core/mathx.js';
+import { hash, makeRng } from '../core/rng.js';
+import { villager } from '../data/wear.js';
+import { HUNT } from '../data/texts.en.js';
+import { WAY } from '../data/weapons.js';
+import { Habit } from './habit.js';
+
+// The longer it looks at him, the more it sends after him: from behind, by the way he came, blackened by what sent them.
+// Nothing falls out of the air. The birds leave, the country stops talking, the black comes up over the ground from where they will come, and a few seconds later they are there.
+//   wait     nobody has found him yet
+//   sign     the world says it (omens.js)
+//   come     they walk out of the black, one after the other
+//   on       they are here
+//   outside  he sits by a fire: they stand where its light ends, and wait for him to get up
+// They have been told how he strikes (habit.js), and they learn the rest from the ones who fall.
+const FIRST = 75, EVERY = [110, 50], SIGN = 5.6;                              // seconds: before the first ones; between two hunts when it hardly looks, when it cannot look any harder; from the first bird to the first of them
+const ROOM = 5.6, LATE = 14, MOST = 5;                                       // metres between him and the place where they come out; seconds they wait for that much room before they go round; how many follow him from one place to the next
+const SAFE = new Set(['feu', 'boss', 'depart']);
+// Who comes, by how hard it looks (1..9). ' : one of a pack, it falls at the first blow.
+const PACKS = [
+  ['frais'],
+  ['frais frais_f', "gueux frais'"],
+  ['gueux frais', "frais frais_f' frais_f'"],
+  ['gueux gueux', 'frais frais frais_f'],
+  ["ancien frais_f'", 'gueux frais frais'],
+  ['ancien gueux', "ancien frais_f' frais_f' frais'"],
+  ['ancien ancien frais', "gueux gueux frais_f frais'"],
+  ['abomination', "ancien ancien gueux frais_f'"],
+  ["abomination frais_f' frais_f'", 'ancien ancien gueux gueux'],
+];
+const TOOLS = ['serpe', 'gourdin', 'fourche', 'beche', 'troncon', 'serpe', 'gourdin'];
+
+export class Hunt {
+  constructor(run) {
+    this.run = run; this.ctx = run.ctx; this.habit = new Habit(); this.reset(1);
+    const on = (n, f) => this.ctx.bus.on(n, f.bind(this)); this.off = [on('phase', this.watch), on('hit', this.felt), on('ward', this.met)];
+  }
+  dispose() { for (const f of this.off) f(); }
+  // A new life. seed: of the run, so that the same life is hunted by the same ones.
+  reset(seed) { this.rng = makeRng(hash(seed, 83)); this.state = 'wait'; this.left = FIRST * this.rng.range(0.9, 1.15); this.k = 0; this.n = 0; this.pack = []; this.gap = 0; this.waited = 0; this.other = null; this.wait = null; this.told = false; this.shown = 0; this.quiet = 0; this.habit.reset(); }
+  // How many of his gestures they can keep in mind.
+  get mind() { return this.run.regard.level > 4 ? 2 : 1; }
+  // His arm goes up. Those who know this one put something in the way.
+  watch({ who, phase }) { const h = this.ctx.hero; if (who !== h || phase !== 'wind' || h.act.heavy || !this.habit.knows(h.act.id)) return; for (const e of this.ctx.enemies) if (e.hunter) e.brace(WAY[h.act.id]); }
+  // His blade has gone into somebody.
+  felt({ attacker, target, contact, result: r }) {
+    const h = this.ctx.hero, way = WAY[h.act?.id]; if (attacker !== h || !target || target.team !== 'dead' || !r || r.corpse || r.kind === 'clash' || h.act.heavy || !way) return;
+    if (this.habit.add(way, contact.strike || h.strike) && target.hunter) this.habit.learn(way, this.mind);
+  }
+  met() { if (this.shown === 0 || (this.quiet <= 0 && this.rng.chance(0.3))) { this.shown++; this.quiet = 40; this.line = this.rng.pick(HUNT.knows); this.saying = 0.35; } }
+  get busy() { return this.state !== 'wait'; }
+  get here() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.hunter) n++; return n; }
+
+  // Who comes next, and with what.
+  muster(level) {
+    const r = this.rng, list = PACKS[clamp(level, 1, PACKS.length) - 1], out = [];
+    for (const w of r.pick(list).split(' ')) { const weak = w.endsWith("'"), type = weak ? w.slice(0, -1) : w, s = { type, weak }; if (type === 'gueux') { s.weapon = r.pick(TOOLS); s.look = villager(r); } out.push(s); }
+    return out;
+  }
+
+  // Where they come from: the way he came by, just out of the picture; when there is not enough of it behind him, the very edge of the place.
+  // He does not move from there: they have gone round, and the black crosses the ground with them.
+  behind() {
+    const { build, hero, director } = this.ctx, e = build.entry, round = this.waited > LATE - 5; let best = null, bd = 18;
+    for (const l of build.lanes || []) for (const [x, z] of l) { if (z < hero.z + 3 || z > e.z + 0.3) continue; const d = Math.hypot(x - hero.x, z - hero.z); if (d < bd && !director.visible({ x, z }, 0.7)) { bd = d; best = { x, z }; } }
+    if (best || !round || this.room(e) >= ROOM) return best || { x: e.x, z: e.z };
+    if (this.other && this.room(this.other) >= ROOM) return this.other;
+    for (const l of build.lanes || []) for (const [x, z] of l) { if (z > e.z + 0.3) continue; const d = Math.hypot(x - hero.x, z - hero.z), far = d + (director.visible({ x, z }, 0) ? 5 : 0); if (d >= ROOM + 0.6 && far < bd) { bd = far; best = { x, z }; } }
+    return (this.other = best) || { x: e.x, z: e.z };
+  }
+  room(q) { return Math.hypot(q.x - this.ctx.hero.x, q.z - this.ctx.hero.z); }
+
+  begin() {
+    const { ctx, run } = this; this.state = 'sign'; this.k = 0; this.waited = 0; this.other = null; this.cried = false; this.pack = this.muster(run.regard.level); this.habit.tell(this.mind); this.fetch();
+    const q = this.behind(); run.omens.flight(Math.round(lerp(8, 13, this.rng.next())), q.x, q.z); ctx.ui?.buzz?.([14, 90, 22]);
+    if (this.n === 0 || this.rng.chance(0.3)) this.line = this.rng.pick(HUNT.signs);
+    this.n++; ctx.bus.emit('hunt', { state: 'sign', pack: this.pack });
+  }
+  // Their bodies, before they are needed. A slow network: they are a little late.
+  fetch() { const w = this.ctx.kit.bodies?.(this.pack); this.wait = w || null; w?.then?.(() => { if (this.wait === w) this.wait = null; }, () => { if (this.wait === w) { this.wait = null; this.pack = []; } }); }
+
+  // Every simulated step while he is free to move.
+  step(dt) {
+    const { ctx, run } = this, { build, hero, director } = ctx, O = run.omens; if (!build || !hero.alive) return;
+    if (this.quiet > 0) this.quiet -= dt; if (this.saying > 0 && (this.saying -= dt) <= 0 && run.lines.say(this.line, 2.6, 'low', 3)) this.line = null;
+    if (this.state === 'outside') { O.sign(0.4, build.entry.x, build.entry.z); return; }
+    if (this.state === 'wait') {
+      if (SAFE.has(build.kind)) return;                                       // nothing finds him by a fire
+      if ((this.left -= dt) > 0 || run.eyeOpen || director.engaged > (run.regard.level > 4 ? 2 : 0) || (run.t < 6 && this.n === 0)) return;
+      this.begin();
+    }
+    if (this.state === 'sign') {
+      const q = this.behind(), far = this.room(q) >= ROOM; this.k = Math.min(1, this.k + dt / SIGN); O.sign(smooth(this.k), q.x, q.z);
+      if (this.line && this.k > 0.22 && run.lines.say(this.line, 2.8, 'low', 3)) this.line = null;
+      if (!this.cried && this.k > 0.62) { this.cried = true; const t = ctx.stage?.cam?.target || hero; ctx.audio?.play?.('flayed_alert', { x: q.x - t.x, z: q.z - t.z + 4, gain: 1.3, rate: 0.72 }); }
+      if (this.k >= 1) { this.waited += dt; if (!this.wait && !run.eyeOpen && ((far && q !== this.other) || this.waited > LATE)) { this.state = 'come'; this.gap = 0; } }
+    }
+    if (this.state === 'come') {
+      if ((this.gap -= dt) <= 0 && this.pack.length && director.alive < 12) { const s = this.pack.shift(); this.send(s, this.behind()); this.gap = this.rng.range(0.45, 0.95); }
+      if (!this.pack.length) { this.state = 'on'; ctx.bus.emit('hunt', { state: 'on' }); }
+    }
+    if (this.state === 'on') {
+      const n = this.here; O.sign(n ? 0.3 : 0); if (n) return;
+      this.state = 'wait'; this.left = lerp(EVERY[0], EVERY[1], run.regard.weight) * this.rng.range(0.85, 1.2); ctx.bus.emit('hunt', { state: 'over' });
+    }
+  }
+  send(s, q) {
+    const { director, hero, audio, stage } = this.ctx, side = this.rng.range(-0.75, 0.75), e = director.hunter(s, q.x + side, q.z); if (!e) return;
+    const t = stage?.cam?.target || hero; audio?.play?.(s.type === 'abomination' ? 'abom_roar' : s.type === 'ancien' ? 'bone_attack' : 'flayed_attack', { x: e.x - t.x, z: e.z - t.z, gain: s.weak ? 0.6 : 1, rate: 0.84 });
+  }
+
+  // He goes on to another place. Those who are on his heels come with him, and so do those who had not arrived yet.
+  // The more they have lost, the less they are: a wound does not close on the road.
+  follow() {
+    const { enemies } = this.ctx, on = enemies.filter((e) => e.alive && e.hunter && e.legs === 2 && !e.doom).sort((a, b) => a.d - b.d).slice(0, MOST)
+      .map((e) => ({ type: e.type, weak: e.weak, hp: Math.max(e.hp, e.maxHp * 0.35), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing }));
+    this.near = on.length > 0; this.pack = [...on, ...(this.state === 'on' ? [] : this.pack)].slice(0, MOST);
+  }
+  enter(build) {
+    if (this.state === 'wait') return;
+    if (!this.pack.length || build.kind === 'boss') { this.state = 'wait'; this.left = Math.max(this.left, 30); this.pack = []; this.run.omens.sign(0); return; }
+    const e = build.entry; this.fetch(); this.waited = 0; this.other = null; this.cried = true;
+    if (build.kind === 'feu') { this.state = 'outside'; if (!this.told) { this.told = true; this.line = null; this.say = 4.5; } return; }
+    this.state = 'sign'; this.k = this.near ? 0.35 : Math.min(this.k, 0.3); this.run.omens.sign(this.k, e.x, e.z);
+  }
+  // Every picture. By the fire one only sees their eyes.
+  show(real) {
+    if (this.state !== 'outside') return; const { build, stage } = this.ctx, fx = stage?.fx, e = build?.entry; if (!fx?.eyes || !e) return;
+    if (this.say > 0 && (this.say -= real) <= 0) this.run.lines.say(HUNT.fire, 3, 'low', 3);
+    this.pack.forEach((s, i) => {
+      const big = s.type === 'abomination' ? 1.5 : 1, x = e.x + (((i * 2 + 1) % MOST) - 2) * 0.95 + Math.sin(this.run.t * 0.31 + i * 2) * 0.12, y = (1.55 + 0.12 * Math.sin(i * 5)) * big, z = e.z + 0.5 + (i % 2) * 0.9;
+      A.x = x - 0.036 * big; B.x = x + 0.036 * big; A.y = B.y = y; A.z = B.z = z; fx.eyes('outside' + i, A, B, 1, 1);
+    });
+  }
+}
+const A = { x: 0, y: 0, z: 0 }, B = { x: 0, y: 0, z: 0 };

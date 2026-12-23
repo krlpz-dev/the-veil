@@ -2,7 +2,7 @@
 // A list may grow or shrink: nothing in the game counts on its length.
 import T from './texts.en.json' with { type: 'json' };
 
-export const { TITLE, FIRST, VOID, BODY, PATHS, MEMORIES, SCARS, HINTS, SIGHTS, DEEPER, REMAINS, WEAPONS, RELICS, GEAR, ITEMS, TRINKETS, ENDING } = T;
+export const { TITLE, FIRST, VOID, BODY, PATHS, MEMORIES, SCARS, HINTS, SIGHTS, DEEPER, REMAINS, HUNT, WEAPONS, RELICS, GEAR, ITEMS, TRINKETS, ENDING } = T;
 export const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
 const NUMBERS = 'none one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
 // A sentence for none, one for one, one for more. A small number is written in letters, with a capital where a sentence begins.

@@ -2,6 +2,7 @@ import { ENEMIES, LEFT } from '../data/enemies.js';
 import { clamp, wrapPi, yawOf, damp } from '../core/mathx.js';
 import { brainFor } from '../game/ai/index.js';
 import { J } from '../anim/skeleton.js';
+import { WAY } from '../data/weapons.js';
 
 // A corpse that still moves (a Fighter). It has senses, weight, blows and wounds; what it wants is decided by its brain.
 // Time only enters through step(dt), dt may be anything up to 1/120 s.
@@ -15,6 +16,7 @@ const BENDS = [2, 2.4, 2.4, 3.6], HOLDS = [2, 3.6, 3.6, 9];
 const WILD = new Set(['charge', 'slam']), CRUSH = new Set(['sweep', 'judgment']);
 // Seconds between the start of the dangerous part and the moment it usually reaches him, as a share of `hit` (measured).
 const LANDS = { lunge: 0.55, ram: 0.5, sweep: 0.67, thrust: 0.3, slash2: 0.3, claw2: 0.38, hack: 0.5, hack2: 0.27, stab: 0.5, mow: 0.48, fell: 0.33 }, LAND = 0.43;
+const STAIN = 0.11;                        // of the black (Body.veil)
 export const CUE = 0.38;                   // seconds before contact: the cold glint that says "now". Two touches of a thumb take a tenth, the eye takes two
 let serial = 0, swings = 0;
 
@@ -50,6 +52,9 @@ export class Enemy {
     this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     this.body = ctx.makeBody(def.char, this.weapon, { tint: this.type === 'precedent' ? 'pale' : null, look: spawn.look || null });
     this.body.owner = this;
+    this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
+    if (spawn.missing) this.body.lose(spawn.missing);
+    if (this.hunter) this.emerge();
     if (spawn.look?.flayed) for (let s = 0; s < this.body.gore.length; s++) this.body.gore[s] = this.rng.next() ** 2 * 0.55;       // it has been at it for a long time
     this.place();
     this.brain = brainFor(type, this);
@@ -68,7 +73,10 @@ export class Enemy {
   get hidden() { return this.lying; }                       // GAME: do not aim at it, it looks dead
   get now() { return this.ctx.director.time; }
 
+  // It was not there: it comes out of the dark. What was sent keeps some of it on, for good.
+  emerge() { this.dark = 1; this.body.veil?.(0.95); }
   step(dt) {
+    if (this.dark > 0) { this.dark = Math.max(0, this.dark - dt / 1.25); this.body.veil?.(Math.max(this.hunter ? STAIN : 0, 0.95 * this.dark ** 0.8)); }
     if (!this.alive) { this.body.update(dt); return; }
     this.sense(dt);
     this.think(dt);
@@ -189,6 +197,14 @@ export class Enemy {
     this.act = { clip, t: 0, dur, at, fn, then, face, armour };
     this.body.anim.play(clip, { dur });
     this.stop();
+  }
+
+  // It has seen this one before (game/hunt.js): an arm is there before the blade. Not while it strikes itself, and not without something to put in the way.
+  brace(way) {
+    if (this.weak || !this.alive || !this.aware || this.blow || this.phase !== 'free' || this.hold > 0 || this.fright > 0 || this.nailed > 0 || this.frozen || this.doom > 0 || !this.hasHead || this.legs < 2 || (this.act && !this.act.ward)) return false;
+    if (this.d > 3.6 || Math.abs(this.off) > 1.2 || !(this.armed || (way === 'left' ? this.hasL : way === 'right' ? this.hasR : this.hasL || this.hasR))) return false;
+    const clip = 'ward_' + way; if (!this.body.anim.clips?.has?.(clip)) return false;
+    this.act = { clip, t: 0, dur: 0.6, at: -1, fn: null, then: null, face: 1.3, armour: false, ward: way }; this.body.anim.play(clip, { dur: 0.6, blend: 0.05 }); this.stop(); return true;
   }
 
   setPhase(p, move = null) {
@@ -368,6 +384,7 @@ export class Enemy {
   // Asked by applyHit before anything else: does the guard stop this blade?
   parries(by, contact, move) {
     if (this.ward) { this.repel(9); this.brain.parried?.(by); return true; }          // it does not even look
+    if (this.act?.ward) return this.meets(by, contact, move);
     if (!this.guard || !this.aware || this.phase !== 'free' || this.fright > 0 || this.frozen || this.act) return false;
     if (move?.hold || move?.heavy || by.reply > 0) return false;                    // a heavy blow, or a reply
     if (contact.seg >= 7 && contact.seg <= 10) return false;                        // the legs
@@ -375,6 +392,11 @@ export class Enemy {
     this.shove(this.x - by.x, this.z - by.z, 1.3);
     this.brain.parried?.(by);
     return true;
+  }
+  // The arm is where he always strikes. It stops nothing else, nothing that goes under it, and nothing that falls with all of his weight.
+  meets(by, contact, move) {
+    const a = this.act; if (a.ward !== WAY[move?.clip] || (contact.seg >= 7 && contact.seg <= 10) || move.heavy || move.hold || by.reply > 0 || Math.abs(wrapPi(yawOf(by.x - this.x, by.z - this.z) - this.yaw)) > 1.3) return false;
+    a.dur = Math.min(a.dur, a.t + 0.2); this.shove(this.x - by.x, this.z - by.z, 1.3); this.brain.parried?.(by); this.ctx.bus.emit('ward', { who: this, by, way: a.ward, point: contact.point }); return true;
   }
   // What no wound can take from it for now.
   get least() { return this.brain.least || 0; }

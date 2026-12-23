@@ -1,0 +1,58 @@
+import { clamp, damp, smooth } from '../core/mathx.js';
+import { hash, makeRng } from '../core/rng.js';
+import { BIOMES } from '../data/biomes.js';
+import { air, floorAt } from '../world/collide.js';
+import { roosts } from '../world/roosts.js';
+
+// What the world shows of the thing that looks at him (regard.js). No gauge, no number, nothing on the glass.
+//   weight  slowly, all along a life: the crows go away, the colours, the far sounds; black threads come up in the ground
+//   near    a few seconds: something is on its way. The black comes from where he came from, over the ground and up the picture, and the country stops talking
+const HEAR = 8;                                                              // metres: how far a blow frightens a bird
+
+export class Omens {
+  constructor(run) {
+    this.run = run; this.ctx = run.ctx; this.from = { x: 0, z: 0 }; this.mist = 0.8; this.reset();
+    const on = (n, f) => this.ctx.bus.on(n, f), h = (r) => (e) => { const p = e.point || e.target || e.who || this.ctx.hero; this.birds?.scare(p.x, p.z, r); };
+    this.off = [on('hit', h(HEAR)), on('kill', h(HEAR + 3)), on('clash', h(HEAR + 2)), on('quake', h(14)), on('crash', h(12)), on('scream', h(16))];
+    if (this.birds) this.birds.onLeave = (c) => this.gone(c);
+  }
+  dispose() { for (const f of this.off) f(); if (this.birds) this.birds.onLeave = null; }
+  get birds() { return this.ctx.stage?.fx?.crows; }
+  // A new life: it has not found him yet.
+  reset() { this.k = 0; this.near = this.to = 0; this.pulse = 0; this.wake = 0; }
+
+  enter(build) {
+    const { stage, world, director } = this.ctx, b = this.birds, w = this.run.regard.weight; this.mist = (BIOMES[build.biome]?.mist ?? 0.35) * 2.2; this.k = smooth(w); this.wake = 0;
+    if (stage?.post && this.near < 0.02) stage.post.swell = this.run.rng.next();
+    if (!b) return; if (build.kind === 'boss') { b.clear(); return; }
+    b.settle(roosts(build, w, makeRng(hash(build.seed ?? 1, 91 + (build.step | 0))), (x, z) => floorAt(x, z, world) === 0 && air(x, z, x, z, world, 0) > 0.1, (x, z) => !director?.masked?.(x, z)));
+    this.ctx.audio?.keep?.('wings', 1.1); this.ctx.audio?.keep?.('caw', this.run.rng.chance(0.5) ? 0.34 : 0.8);
+  }
+
+  // How near they are (0 nobody, 1 they are here), and where the black comes from.
+  sign(k, x, z) { if (this.near < 0.02 || this.to === 0) { this.from.x = x; this.from.z = z; } this.to = clamp(k); this.at = x === undefined ? null : { x, z }; }
+  // Everything that has wings leaves, and more of them come over from behind him: they have seen it.
+  flight(n, x, z) { const b = this.birds, { hero } = this.ctx; if (!b) return; b.scare(hero.x, hero.z, 40, 0.9); b.flight(n, hero.x, Math.min(z, hero.z + 11)); this.call('wings', { x: 0, z: 6 }, 0.5); this.call('caw', { x: -2, z: 5 }, 0.42, 0.25); this.call('caw', { x: 2.5, z: 2 }, 0.34, 0.9); }
+  gone(c) { const t = this.ctx.stage.cam.target, at = { x: c.x - t.x, z: c.z - t.z }; this.call('wings', at, 0.34); if (Math.random() < 0.3) this.call('caw', at, 0.3, 0.1 + Math.random() * 0.4); }
+  call(kind, at, gain, delay = 0) { this.ctx.audio?.stuff?.(kind, { dur: kind === 'wings' ? 1.1 : 0.34, gain, rate: 0.92 + Math.random() * 0.18, delay, ...at }); }
+
+  update(real, sim) {
+    const { stage, hero, audio } = this.ctx, birds = this.birds; if (!stage?.post) return;
+    if (birds && sim > 0) birds.step(sim, hero.alive ? hero : null);
+    if (!hero.alive) this.mourn(real, birds);
+    this.k = damp(this.k, smooth(this.run.regard.weight), 0.4, real); this.near = damp(this.near, hero.alive ? this.to : 0, this.to > this.near ? 2.6 : 0.8, real); if (this.near < 0.004) this.near = 0;
+    if (this.at) { const s = 1 - Math.exp(-0.9 * real); this.from.x += (this.at.x - this.from.x) * s; this.from.z += (this.at.z - this.from.z) * s; }
+    const k = this.k, n = this.near, u = stage.ground?.uniforms, fog = stage.fx?.mist?.uniforms?.uAmount;
+    if (fog) fog.value = this.mist * (1 + 0.45 * k + 1.1 * n);
+    stage.lights.fog = 1 + 0.25 * k + 0.45 * n;
+    stage.post.drain = 0.2 * k + 0.55 * n; stage.post.tide = 0.8 * smooth((n - 0.25) / 0.75);
+    if (u?.uVein) { u.uVein.value.set(this.from.x, this.from.z, n > 0 ? 2 + 14.5 * n : 0, 3 * smooth((n - 0.35) / 0.65)); u.uVeil.value = k * k; }
+    audio?.shut?.(0.12 * k + 0.78 * n);
+    const beat = Math.round(clamp((n - 0.15) / 0.85) * 8) / 8; if (beat !== this.pulse && audio?.loop) { if (beat > 0) audio.loop('void_pulse', { gain: 0.62 * beat, fade: 0.7 }); else audio.stop('void_pulse', { fade: 1.4 }); this.pulse = beat; }
+  }
+  // They come back for whoever has stopped moving. Not for those it was looking at too hard: nothing wants to eat that.
+  mourn(real, birds) {
+    const was = this.wake; this.wake += real; if (!birds || this.k > 0.55) return; const h = this.ctx.hero;
+    for (const [at, a, r] of [[2.6, 0.7, 1.0], [4.1, -0.9, 1.25], [5.2, 2.4, 0.9]]) if (was < at && this.wake >= at) birds.land(h.x + Math.sin(a) * r * 1.2, h.z + Math.cos(a) * r);
+  }
+}

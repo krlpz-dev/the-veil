@@ -58,6 +58,9 @@ export const MOVES = {
   stab2: { clip: 'stab2', wind: 0.11, hit: 0.09, end: 0.24, step: 0.6, dmg: 1, sever: 0.5, stop: 0.035, chain: 0.5 },
 };
 
+// The way a blow goes, for whoever stands in front and has already seen it: towards his left, towards his right, down on them, up from the ground, straight at them.
+export const WAY = { light1: 'left', light2: 'right', chop: 'down', heavy: 'down', rise: 'up', light3: 'ahead', thrust: 'ahead', stab1: 'ahead', stab2: 'ahead' };
+
 // ---- the length of the line ----------------------------------------------------------------------------------------
 // amp 0: a wrist, close to the body. 0.5: the blow of the table above. 1: the whole back, he goes with it and pays for it.
 const by = (a, b, c, k) => (k < 0.5 ? a + (b - a) * k * 2 : b + (c - b) * (k * 2 - 1)), clamp = (v) => Math.max(0, Math.min(1, v));

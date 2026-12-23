@@ -11,6 +11,8 @@ import { mayOpen, openEye } from './eye.js';
 import { bequeath, inherit } from './keep.js';
 import { hide, rise } from './wake.js';
 import { DEAD, Regard, SEEN } from './regard.js';
+import { Omens } from './omens.js';
+import { Hunt } from './hunt.js';
 
 // One life: one place after the other, until he falls. The eye opens on it and closes on it, and never in between: there he only walks through the air of the country.
 const SHUT = 0.3, INTO = 0.5, OUT = 0.8;
@@ -22,12 +24,12 @@ export class Run {
     this.co = new Co();                    // clock time: eyelids, pages, menus
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
-    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this);
+    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this);
     this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.notches = []; this.quiet = 0;
     this.off = [this.ctx.bus.on('clear', () => this.cleared()), this.ctx.bus.on('notch', (e) => this.notches.push(e))];
   }
-  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); }
+  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.hunt.dispose(); }
 
   // ---- small levers used by the scripts -------------------------------------------------------------------------------
   script(gen) { return this.co.run(gen); }
@@ -71,7 +73,7 @@ export class Run {
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1); this.air(0);
-    this.plan = kit.planRun(seed, ctx.meta, { start }); this.regard.reset(step);
+    this.plan = kit.planRun(seed, ctx.meta, { start }); this.regard.reset(step); this.omens.reset(); this.hunt.reset(seed);
     this.firstLife = kit.meta.isFirstRun(ctx.meta);
     const node = this.nodeAt(step, kind, biome);
     const go = () => { this.build(node); this.hidden = hide(this); this.state = 'ready'; }, wait = kit.need?.(kit.generateZone(node, ctx.meta));
@@ -116,7 +118,7 @@ export class Run {
     g.juice.lead(0, true);
     ctx.relics.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node);
-    director.enter(b, followers);
+    director.enter(b, followers); this.omens.enter(b); this.hunt.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
     ctx.bus.emit('zone', { build: b, node });
   }
@@ -159,7 +161,7 @@ export class Run {
     const { ctx, g } = this, { director, kit } = ctx;
     this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next();
     yield* tween(INTO, (k) => this.air(k));
-    const followers = director.followers || [], next = kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level);
+    this.hunt.follow(); const followers = director.followers || [], next = kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level);
     director.leave();
     g.remember(ctx.kit.meta.reachStep, next.step);
     const wait = kit.need?.(kit.generateZone(next, ctx.meta), this.curse && next.step >= 5 ? ['abomination'] : []);
@@ -175,13 +177,13 @@ export class Run {
   // ---- every picture ---------------------------------------------------------------------------------------------------
   update(real, sim) {
     const { hero, build, director } = this.ctx;
-    this.co.update(real); this.watch(real);
+    this.co.update(real); this.watch(real); this.omens.update(real, sim);
     if (this.state !== 'place' || !build) return;
     this.lines.update(real); this.first.update(real);
     if (!hero.alive) return;
-    this.tell(real);
+    this.tell(real); this.hunt.show(real);
     if (this.playing && sim > 0) {
-      this.t += sim; this.regard.step(sim);
+      this.t += sim; this.regard.step(sim); this.hunt.step(sim);
       this.marks.update(sim); this.lines.look(hero, director.engaged === 0);
       if (this.playing) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
       if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }

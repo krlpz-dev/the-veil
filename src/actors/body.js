@@ -259,6 +259,11 @@ export class Body {
   }
 
   // ---- being taken apart
+  // What it had already lost when it was last seen does not grow back.
+  lose(mask) { this.missing |= mask; for (let s = 0; s < NSEG; s++) if (mask & bit(s)) this.gore[s] = 1; this.applyMask(); }
+  // How much of it the black has kept: a little and it gives back less light, a lot and there are holes in it, 1 and there is nobody.
+  veil(k) { for (const u of [this.u, this.steel?.uniforms]) if (u?.uVoid) u.uVoid.value = k; }
+
   // The segment and all that hangs from it leave the body. seg 1 is the waist: the upper half stays, the legs are the piece.
   // point, dir: where and which way the blade goes (unit). Returns what was cut off { piece, mesh, seg }, or null.
   sever(seg, point = null, dir = null, power = 1, result = null) {

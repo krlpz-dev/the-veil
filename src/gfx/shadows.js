@@ -200,6 +200,7 @@ export class CastMap {
         gl_FragColor = c;
       }`, { uSrc: { value: this.raw.texture }, uTexel: { value: 1 / size }, uMetres: { value: metres } });
     this.blurScene = new Scene(); this.blurScene.matrixWorldAutoUpdate = false; this.blurScene.add(this.blur);
+    this.extras = [];                               // what draws its own shadow in the map: birds
     this.spots = new Spots(this.uMapW); this.crowd = 0;                 // how many bodies are close to the gaze
     this.draws = 0;
   }
@@ -279,6 +280,7 @@ export class CastMap {
       }
     }
     if (spots.n) { spots.done(); kids.push(spots.mesh); }
+    for (const m of this.extras) if (m.visible) kids.push(m);
     if (kids.length) { renderer.render(root, this.camera); this.draws += kids.length; }
     renderer.setRenderTarget(this.soft);
     renderer.render(this.blurScene, this.camera);

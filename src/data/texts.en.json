@@ -720,6 +720,20 @@
       "Under the veil, nobody."
     ]
   },
+  "HUNT": {
+    "signs": [
+      "The birds have gone.",
+      "Something has found your tracks.",
+      "The road behind you has gone dark.",
+      "It is not the wind that walks like that."
+    ],
+    "fire": "They wait where the light stops.",
+    "knows": [
+      "It has seen that one before.",
+      "Not that way again.",
+      "They are learning your hand."
+    ]
+  },
   "DEATH": {
     "here": "Here you lie.",
     "gone": "Here you lay.",

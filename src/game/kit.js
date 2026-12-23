@@ -22,7 +22,7 @@ export async function makeKit({ canvas, ui, audio, quality = 540, adaptive = tru
   return {
     ...parts, stage, ui, audio, input, loader, assets: loader,
     generateZone(node, m) { const s = spare; spare = null; if (s && s.node === node && s.meta === m) return s.build; const build = generateZone(node, m); of.set(build, { node, meta: m }); return build; },
-    need(build, extra) { const o = of.get(build); if (o) spare = { ...o, build }; return loader.need(build, extra); }, ahead: (o) => loader.ahead(o),
+    need(build, extra) { const o = of.get(build); if (o) spare = { ...o, build }; return loader.need(build, extra); }, ahead: (o) => loader.ahead(o), bodies: (spawns) => loader.bodies(spawns),
     // null when these clothes are here, otherwise a promise.
     clothes: (look) => (loader.wardrobe.ready(look) ? null : loader.wardrobe.need(look)),
     // A body in the scene, with its own copy of the material: each one bleeds by itself.

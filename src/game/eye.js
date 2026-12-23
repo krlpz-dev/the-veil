@@ -6,7 +6,7 @@ const OPEN = 4.6, GRACE = 0.85, MOVE = 0.8, PRICE = 0.3;
 
 export function mayOpen(run) {
   const { build, director, hero } = run.ctx;
-  if (run.eyeDone || !hero.alive || run.step < 4 || build.kind === 'boss' || build.kind === 'feu') return false;
+  if (run.eyeDone || !hero.alive || run.step < 4 || build.kind === 'boss' || build.kind === 'feu' || run.hunt?.busy) return false;
   return build.kind === 'silence' || director.engaged > 0;
 }
 

@@ -62,13 +62,20 @@ export class Loader {
 
   // null when everybody of this place is here, otherwise a promise.
   need(build, extra = []) {
-    const ids = new Set(extra); for (const s of build.spawns) ids.add(ENEMIES[s.type].char);
-    const miss = [...ids].filter((id) => !this.chars[id]), jobs = miss.map((id) => this.char(id));
+    const jobs = this.cast(build.spawns, extra);
     if (!this.done.has(build.biome) && build.biome !== 'foret') jobs.push(this.biome(build.biome));
     const art = this.stage.kit?.need?.(build); if (art) jobs.push(art);        // a wall or mud in the first forest: only what this place shows
-    for (const { look } of build.spawns) if (look && !this.wardrobe.sewn(look)) jobs.push(this.wardrobe.need(look).then(breath).then(() => this.wardrobe.cut(look)));      // somebody who still has his clothes on
     return jobs.length ? Promise.all(jobs) : null;
   }
+  // Bodies, and what those who still have their clothes on are wearing.
+  cast(spawns, extra = []) {
+    const ids = new Set(extra); for (const s of spawns) ids.add(ENEMIES[s.type].char);
+    const jobs = [...ids].filter((id) => !this.chars[id]).map((id) => this.char(id));
+    for (const { look } of spawns) if (look && !this.wardrobe.sewn(look)) jobs.push(this.wardrobe.need(look).then(breath).then(() => this.wardrobe.cut(look)));
+    return jobs;
+  }
+  // The same for somebody who arrives while one plays: null when they can come at once.
+  bodies(spawns) { const jobs = this.cast(spawns); return jobs.length ? Promise.all(jobs) : null; }
   // Those who still have their clothes on: how they move, and everything they may be dressed with.
   folk() { return Promise.all([this.char('gueux'), ...Object.keys(FOLK).map((as) => this.wardrobe.need({ ...FOLK[as], flayed: true }))]); }
   biome(id) { const p = Promise.resolve(this.stage.prepare?.(id)).then(() => this.done.add(id)); return p; }

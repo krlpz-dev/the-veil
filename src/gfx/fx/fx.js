@@ -8,6 +8,7 @@ import { Flames, FIRE, burns } from './flames.js';
 import { Mist } from './mist.js';
 import { Smoke } from './smoke.js';
 import { Souls } from './souls.js';
+import { Crows } from './crows.js';
 import { Voids } from './void.js';
 import { kindOf } from './blood.js';
 import { lightUniforms } from './lighting.js';
@@ -28,7 +29,7 @@ const wrap = (v, s) => v - Math.floor(v / s + 0.5) * s;
 export class Fx {
   constructor(stage) {
     this.stage = stage; this.time = 0; this.wind = 0.4; this.biome = 'foret';
-    this.parts = new Particles(600); this.batch = new Batch(1100); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.souls = new Souls(this); this.voids = new Voids();
+    this.parts = new Particles(600); this.batch = new Batch(1100); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.souls = new Souls(this); this.voids = new Voids(); this.crows = new Crows();
     this.parts.onLand = (i, vx, vy, vz) => this._land(i, vx, vy, vz);
     this.struck = { x: 0, y: 0, z: 0, t: 9 };                                   // where the last true blow went in, and how long ago
     this.glintsN = 0; this.gl = Array.from({ length: GLINTS }, () => ({ on: false, x: 0, y: 0, z: 0, size: 1, t: 0, dur: 0.12, kind: 0, rot: 0 }));
@@ -37,7 +38,7 @@ export class Fx {
     this.late = Array.from({ length: 12 }, () => ({ t: 0, x: 0, z: 0, size: 0, stretch: 1, angle: 0, kind: 0 }));
     this.cut = { x: 1, y: 0, z: 0, n: -1, side: 1 }; this.frame = 0;
     this.motes = new Float32Array(64 * 5); for (let i = 0; i < this.motes.length; i++) this.motes[i] = R();
-    const s = stage?.scene; if (s) s.add(this.mist.mesh, this.smoke.mesh, this.flames.mesh, this.trails.mesh, this.batch.mesh);
+    const s = stage?.scene; if (s) s.add(this.mist.mesh, this.smoke.mesh, this.flames.mesh, this.trails.mesh, this.batch.mesh, this.crows.mesh);
   }
   resize(w, h) { this.batch.uniforms.uRes.value.set(w, h); }
   build(zone) {
@@ -56,7 +57,7 @@ export class Fx {
     }
     lights.forEach((l, i) => { if (!own[i] && !l.far && l.kind !== 'candles' && l.kind !== 'embers') this.flames.add(l.x, l.y ?? 0, l.z, 1, FIRE[l.kind] ? l.kind : 'torch', i); });
   }
-  clear() { this.parts.clear(); this.trails.clear(); this.souls.clear(); this.voids.clear(); for (const g of this.gl) g.on = false; for (const s of this.sp) s.on = false; for (const q of this.late) q.t = 0; }
+  clear() { this.parts.clear(); this.trails.clear(); this.souls.clear(); this.voids.clear(); this.crows.clear(); for (const g of this.gl) g.on = false; for (const s of this.sp) s.on = false; for (const q of this.late) q.t = 0; }
   // Coarse map of where there is ground, so that blood and stones fall into the abyss instead of landing on it.
   _floor(zone) {
     const f = zone?.floor, b = zone?.bounds; if (!f?.abyss || !b) { this.parts.floorAt = null; return; }
@@ -151,12 +152,12 @@ export class Fx {
     }
   }
   chips(p, dir, n = 6, mat = 'bone') {
-    const P = this.parts, wood = mat === 'wood', earth = mat === 'earth', stone = mat === 'stone' || earth;
+    const P = this.parts, wood = mat === 'wood', earth = mat === 'earth', stone = mat === 'stone' || earth, black = mat === 'black';
     for (let r = 0; r < n; r++) {
       const i = P.spawn(2); if (i < 0) return; const v = rr(1.5, 5);
       P.at(i, p.x, p.y, p.z, (dir?.x ?? 0) * v + rr(-1.2, 1.2), (dir?.y ?? 0) * v * 0.4 + rr(0.8, 3.4), (dir?.z ?? 0) * v + rr(-1.2, 1.2), rr(2.5, 6), rr(0.04, 0.085));
       P.cell[i] = wood ? pick([CELL.splinter, CELL.woodB]) : stone ? pick([CELL.stoneA, CELL.stoneB]) : pick([CELL.boneB, CELL.boneC, CELL.shard]); P.rot[i] = R() * TAU; P.spin[i] = rr(-22, 22); P.grav[i] = 13; P.drag[i] = 0.5; P.bounce[i] = 0.42; P.land[i] = LAND.REST; P.lit[i] = 1.75; P.kind[i] = 9;
-      if (wood) P.tint(i, 0.2, 0.13, 0.08); else if (earth) P.tint(i, 0.1, 0.075, 0.05); else if (stone) P.tint(i, 0.2, 0.2, 0.21); else P.tint(i, 0.5, 0.42, 0.32);
+      if (wood) P.tint(i, 0.2, 0.13, 0.08); else if (earth) P.tint(i, 0.1, 0.075, 0.05); else if (stone) P.tint(i, 0.2, 0.2, 0.21); else if (black) P.tint(i, 0.07, 0.062, 0.06); else P.tint(i, 0.5, 0.42, 0.32);
     }
   }
   sparks(p, dir, n = 10) {
@@ -228,7 +229,7 @@ export class Fx {
   update(dt, time = this.time + dt, real = Math.max(dt, 1 / 60)) {
     this.time = time; const P = this.parts, B = this.batch, t = lightUniforms.uFocus.value;
     this.wind = 0.4 + 0.3 * Math.sin(time * 0.31) + 0.2 * Math.sin(time * 0.83);
-    this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(dt, time, this); this.mist.update(dt, time, t); this.smoke.update(dt, this); this.voids.update(dt);
+    this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(dt, time, this); this.mist.update(dt, time, t); this.smoke.update(dt, this); this.voids.update(dt); this.crows.draw();
     B.begin(); this._ambient(time, t); this._colours(); P.draw_(B); this.souls.update(dt, time, B); this._glints(real); this._eyes(); B.end(); this.frame++;
   }
   // Light cools down: sparks go white, orange, dull red.

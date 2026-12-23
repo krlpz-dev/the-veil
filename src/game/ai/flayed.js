@@ -11,7 +11,7 @@ export class Flayed extends Brain {
     super(e);
     this.home = 'hunt';
     this.stopAt = e.rng.range(2.25, 2.8);
-    this.itch = e.rng.range(3, 8); this.idle = 0; this.seen = ''; this.met = false;
+    this.itch = e.rng.range(3, 8); this.idle = 0; this.seen = ''; this.met = this.sure = false;
   }
   get claw() { return this.e.blows.claw1 ? 'claw1' : 'claw2'; }                          // the blow that leaves without being thought of
   go(state, until = 0) { return super.go(state, IDLE[state] ? until * this.haste : until); }
@@ -169,7 +169,9 @@ export class Flayed extends Brain {
     e.run(this.round(e.yawTo + Math.PI + this.side * 0.5, dt), 1.6); e.faceHero();
     if (this.t > this.until || e.d > 3.3) this.go('hunt');
   }
-  resume() { if (this.rng.chance(0.5)) this.go('draw', this.rng.range(0.25, 0.6)); else this.decide(); }
+  resume() { if (!this.sure && this.rng.chance(0.5)) this.go('draw', this.rng.range(0.25, 0.6)); else { this.sure = false; this.decide(); } }
+  // It knew. Your blade is in the bone of its arm, and the other arm is free.
+  parried() { this.sure = true; this.nerve = 1; }
 
   // --- what is left
   special() {
@@ -203,7 +205,7 @@ export class Frais extends Flayed {}
 export class FraisF extends Flayed {
   constructor(e) { super(e); this.home = 'stalk'; this.called = false; }
   after(name, landed) { void name; void landed; this.go('flee', this.rng.range(0.55, 0.95)); }
-  resume() { this.go('flee', this.rng.range(0.4, 0.7)); }
+  resume() { if (this.sure) { this.sure = false; this.go('rush', 0.9); } else this.go('flee', this.rng.range(0.4, 0.7)); }
   stare() {
     const e = this.e;
     e.stop(); e.faceHero(0.6); e.watch(); e.nerves = 1.6;
