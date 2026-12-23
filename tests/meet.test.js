@@ -14,6 +14,7 @@ import { generateZone } from '../src/world/generate.js';
 import { planRun } from '../src/world/plan.js';
 import { FOUND } from '../src/data/wear.js';
 import { SOLD } from '../src/data/prices.js';
+import { LULLS } from '../src/anim/beside.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; }, settle = async (g, s = 2, each) => { for (let t = 0; t < s; t += DT) { if (each?.(t) === false) return t; g.frame(DT); await null; } return s; };
@@ -192,6 +193,39 @@ test('what the others are told of the dead: the candle, the bird, the game', () 
   const told = (key, how, o = {}) => { const g = there(key, o); g.ctx.net = { say() {}, busy: true, there: [], allies: [], step() {}, frame() {}, leave() {}, crowd: [], leads: false }; g.run.meets.told(how); run(g, 4); g.ctx.net = null; return g; };
   let g = told('bougies_corps', 'yes'); assert.equal(g.ctx.stage.flames.size, 1); assert.ok(!g.run.boons.wake, 'it is lit for all, and gives to one'); g.dispose(); g = told('oiseau_main', 'yes'); assert.equal(g.run.boons.luck, 0); assert.ok(who(g).bird.gone); g.dispose();
   g = told('osselets', 'yes', { more: seated }); assert.equal(g.ctx.things.coins, 0); assert.ok(stands(g, 'gaming_bare')); g.dispose();
+});
+
+// ---- those who sit there with something on their hands
+const sewing = (b, node) => { beyond(b, node); if (node.step < 5) Object.assign(b.marks.meet, { him: { x: 2.42, z: -4.05 }, stool: { x: 3.48, z: -3.64 } }); };
+const cradle = (b, node) => { beyond(b, node); if (node.step > 4) return; b.solids.push({ type: 'circle', x: 2.72, z: -3.88, r: 0.32 }); Object.assign(b.marks.meet, { stool: { x: 0.56, z: -3.3 }, seats: [1] }); b.spawns = [{ type: 'gueux', x: 2.72, z: -3.88, yaw: -1.86, group: 'mother', trigger: 'wake', weapon: '', pose: 'lulls_out', still: true, up: ['lulls_up', LULLS.up], nid: 1 }]; };
+const relics = (g) => Object.keys(RELICS).filter((id) => g.ctx.things.has(id)), mother = (g) => g.ctx.enemies.find((e) => e.group === 'mother');
+
+test('the old woman sews up his wounds and then his lips: he sits on her stool, and drinks nothing until the thread gives way', async () => {
+  const g = there('couturiere', { more: sewing }), { hero, relics, things, wounds, audio } = g.ctx, { boons } = g.run; assert.equal(who(g).body.anim.still?.name, 'sews_out'); assert.equal(who(g).man.anim.still?.name, 'sews_dead'); assert.ok(stands(g, 'stool')); wounds.list.push({ part: 'chest', seg: 1 }); hero.light = 0.2; nears(g); let sat = 0; await settle(g, 5, () => { if (hero.body.anim.still?.name.startsWith('seat_')) sat++; }); assert.equal(asked(g), 1); assert.ok(sat > 20, 'he sits there');
+  assert.ok(hero.phase === 'free' && !hero.body.anim.still && g.run.playing, 'and he has got up'); assert.equal(wounds.list.length, 0); assert.equal(hero.light, relics.maxLight); for (const id of ['flask', 'herbs']) things.accept(thing(id)); hero.light = 0.4; assert.ok(boons.refuses(things.get('quick0')) && !boons.refuses(things.get('quick1'))); assert.ok(!hero.use('quick0') && things.has('flask'), 'his lips are sewn'); await goes(g, 5, 'solitude'); hero.light = 0.4; assert.ok(hero.use('quick1'), 'herbs go on a wound'); await settle(g, 4); assert.ok(!things.has('herbs'));
+  for (const step of [6, 7]) { await goes(g, step, 'solitude'); assert.ok(boons.sewn > 0, `place ${step}`); } await goes(g, 8, 'solitude'); assert.ok(!boons.sewn && audio.n['stuff snap'], 'the thread gives way'); hero.light = 0.4; assert.ok(hero.use('quick0')); g.dispose();
+  const h = there('couturiere', { more: sewing }); h.ctx.ui.answers = 'no'; h.ctx.wounds.list.push({ part: 'chest', seg: 1 }); nears(h); await settle(h, 4); assert.ok(!h.run.boons.sewn && h.ctx.wounds.list.length === 1); assert.ok(!who(h).dead && who(h).body.anim.still?.name === 'sews_out', 'she goes on'); cuts(h); const { man } = who(h); assert.ok(who(h).dead && man.rag, 'nobody holds him any more'); await settle(h, 1); h.dispose();
+});
+
+test('the woman who sings to stones: whoever sits down has all his strength again, and she goes on', async () => {
+  const g = there('nourrice', { more: cradle }), { hero, relics, audio, stage, director } = g.ctx, she = mother(g), bed = stage.stood.find((s) => s.id === 'cradle_stones'); assert.ok(she.asleep && she.still && director.count === 0); assert.equal(she.body.anim.still?.name, 'lulls_out'); let left = 0, right = 0; run(g, LULLS.beat, () => { if (bed.turn > 0.02) left++; if (bed.turn < -0.02) right++; }); assert.ok(left > 40 && right > 40, 'it goes one way and the other'); assert.equal(audio.songs.length, 1); const [song] = audio.songs; assert.ok(Math.hypot(song.x, song.z) > 9, 'from afar');
+  leaves(g); run(g, 0.5); hero.place(1.8, 1, Math.PI); run(g, 0.5); assert.ok(Math.hypot(song.x, song.z) < 6, 'and from nearer'); song.over = true; run(g, 3); assert.equal(audio.songs.length, 2, 'and once more'); hero.light = 0.2; nears(g); let sat = 0; await settle(g, 6, () => { if (hero.body.anim.still?.name.startsWith('seat_')) sat++; }); assert.ok(sat > 60, 'he listens'); assert.equal(hero.light, relics.maxLight); assert.ok(audio.songs[1].over, 'the page has its own song'); assert.ok(!audio.songs.at(-1).over && audio.songs.length > 2); assert.ok(she.asleep && she.still && !who(g).up && director.cleared); assert.ok(hero.phase === 'free' && !hero.body.anim.still); g.dispose();
+});
+
+test('a stone is taken: something was under it, she has seen him, and nobody rocks the cradle any more', async () => {
+  const g = there('nourrice', { more: cradle }), { hero, audio, stage, director, things, world } = g.ctx, she = mother(g), bed = stage.stood.find((s) => s.id === 'cradle_stones'), was = things.list().length; g.ctx.ui.answers = 'no'; hero.guarded = true; nears(g); let turned = 0; await settle(g, 4, () => { if (she.body.anim.still?.name === 'lulls_kept') turned++; return !who(g).up; }); assert.ok(turned > 20, 'one sees her face'); assert.equal(things.list().length, was + 1); assert.ok(relics(g).length === 1); assert.ok(audio.songs.every((s) => s.over)); let far = 0; await settle(g, 1.2, () => { far = Math.max(far, Math.abs(bed.turn)); });
+  assert.ok(far > 0.02, 'it goes on alone'); await settle(g, 1.6); assert.ok(!she.asleep && !she.still && she.aware && she.alive); assert.equal(director.count, 1); assert.ok(world.solids[1].off && !world.solids[0].off, 'her place is free, the cradle stays'); she.hp = 9; hero.place(0, 20, 0); await settle(g, 7); assert.ok(Math.abs(bed.turn) < 0.002, 'and it stops'); assert.equal(asked(g), 1); g.dispose();
+});
+
+test('struck where she sits, she gets up; laid down, she sings no more', async () => {
+  const g = there('nourrice', { more: cradle }), she = mother(g); leaves(g); run(g, 1); g.scorch(she, 0.2); she.woken(g.ctx.hero); await settle(g, 3); assert.ok(she.aware && !she.asleep && who(g).up && g.run.meets.mark.done); assert.ok(g.ctx.audio.songs.every((s) => s.over)); nears(g); await settle(g, 1); assert.equal(asked(g), 0, 'nobody sits down with her now'); g.dispose();
+  const h = there('nourrice', { more: cradle }); run(h, 1); h.scorch(mother(h), 99); await settle(h, 2); assert.ok(!mother(h)?.alive && h.ctx.audio.songs.every((s) => s.over)); assert.ok(h.ctx.world.solids[1].off); const n = h.ctx.audio.songs.length; await settle(h, 4); assert.equal(h.ctx.audio.songs.length, n); h.dispose();
+});
+
+test('what the others are told of the two women: his lips only are sewn, and she gets up for all', () => {
+  const told = (key, how, more) => { const g = there(key, { more }); g.ctx.net = new Proxy({ busy: true, there: [], allies: [], crowd: [], leads: true }, { get: (t, k) => (k in t ? t[k] : () => {}) }); g.run.meets.told(how); run(g, 5.5); g.ctx.net = null; return g; };
+  let g = told('couturiere', 'yes', sewing); assert.ok(!g.run.boons.sewn && !g.ctx.hero.body.anim.still?.name.startsWith('seat_')); assert.ok(g.run.meets.mark.done); g.dispose(); g = told('nourrice', 'yes', cradle); assert.ok(mother(g).asleep && !who(g).up); g.dispose();
+  g = told('nourrice', 'no', cradle); assert.ok(!mother(g).asleep && mother(g).aware && !relics(g).length); g.dispose();
 });
 
 // ---- the man in the roots, and what is shut

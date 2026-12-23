@@ -1,11 +1,13 @@
 import { Mesh } from 'three';
-import { poses } from '../anim/beside.js';
+import { LULLS, poses } from '../anim/beside.js';
 import { twin } from '../anim/flesh.js';
 import { qarc, qmul, qrot } from '../anim/flat.js';
 import { J } from '../anim/skeleton.js';
 import { villager } from '../data/wear.js';
 import { BIRD, standing } from '../gfx/small.js';
-import { Candle, Lit, Someone, none, wears } from './someone.js';
+import { getsUp, sits } from './reach.js';
+import { Candle, Lit, Someone, none, onHead, wears } from './someone.js';
+import { offer } from './loot.js';
 import { Coach, Glass, Walled } from './shut.js';
 import { thing } from './things.js';
 
@@ -218,6 +220,41 @@ export class Rooted extends Someone {
   dispose() { this.roots?.removeFromParent(); this.roots = null; super.dispose(); }
 }
 
+// ---- an old woman who sews -------------------------------------------------------------------------------------------------
+const OLD = { hair: 'hair_tied', beard: null, top: 'gown', legs: 'rags', cape: 'mantle', dyes: { hair: [9, 13.5, 21], skin: [1.2, 1.2, 1.2], top: [0.42, 0.42, 0.46], cape: [0.5, 0.5, 0.58] } };
+const LAID = { hair: 'hair_short', beard: null, top: 'shirt', legs: 'hose', cape: null, dyes: { hair: [0.5, 0.46, 0.44], skin: [2.0, 4.5, 8.6], shirt: [1.3, 1.45, 1.65], legs: [0.42, 0.42, 0.44] } };
+const LAP = [-0.64, 0.23], LIPS = [0, 1.578, 0.166], TIPS = 1.15, PULL = { every: 3, at: 1.36, looks: 2.3 }, GLOW = [-0.5, 0.62], STOOL = 0.86;      // metres: where his hips are, from her; his mouth, when one stands; how far her fingers go, for each metre to the middle of her palm; seconds, as in her gesture (beside.js): the thread is tight, she looks up until then; her candle, from the middle of all that; how large the stool is
+// She sews up the mouth of a dead man whose head is on her lap, and she would do the same for whoever sits down: she closes everything. He is a second body, by the same clock as her hand, and the thread is between them.
+export class Seamstress extends Someone {
+  constructor(me) {
+    super(me, OLD, null, 'sews_out'); this.high = 0.7; this.lifts = 1.5; this.kneels = false; this.t = 0; const { ctx, at } = me; ctx.audio.keep?.('thread', 0.8, 2);
+    this.candle = new Candle(ctx, { x: at.x + GLOW[0], y: 0, z: at.z + GLOW[1] }, 1.5, 1); this.candle.lights(at.light); this.stool = (at.stool && ctx.stage.sprite?.('stool', at.stool.x, at.stool.z, { s: STOOL })) || { ...none };
+  }
+  get makes() { return 'sews'; }
+  has(b) {
+    const { ctx } = this.me, s = b.weapons?.small, make = () => {
+      if (this.over || this.dead) return; const m = (this.man = ctx.makeBody('hero', null, { hero: true, look: LAID })); m.x = b.x + LAP[0]; m.y = 0; m.z = b.z + LAP[1]; m.yaw = -Math.PI / 2; m.anim.pose('sews_dead', { loop: true, blend: 0, from: b.anim.still?.t || 0 }); m.update(1 / 60); this.binds = wears(m, 'stitches');
+      if (s && b.material) { const t = (this.thread = new Mesh(s.shape('thread'), s.material)); t.matrixAutoUpdate = false; t.frustumCulled = false; b.group.add(t); } this.after(0);
+    }, wait = ctx.kit.clothes?.(LAID); if (wait) wait.then(make, () => {}); else make();
+  }
+  // From his mouth to the ends of her fingers.
+  after(dt) {
+    const { body: b, man: m, thread } = this; if (!m) return; if (dt > 0) m.update(dt); this.binds?.(); if (!thread) return; if (this.dead) { thread.visible = false; return; }
+    onHead(P, m, ...LIPS); const g = b.asset.grip.R.pos, h = J.RightHand; qrot(P, 3, b.quat, h * 4, g[0] * TIPS, g[1] * TIPS, g[2] * TIPS); for (let i = 0; i < 3; i++) P[3 + i] += b.pos[h * 3 + i] - P[i];
+    const l = Math.hypot(P[3], P[4], P[5]) || 1, e = thread.matrix.elements; qarc(Q, 0, 0, 1, 0, P[3] / l, P[4] / l, P[5] / l); b.carry(thread, P, Q); for (const i of [4, 5, 6]) e[i] *= l; thread.matrixWorld.copy(thread.matrix);
+  }
+  lives(dt) {
+    const { ctx: { hero, audio, stage } } = this.me, b = this.body, was = this.t % PULL.every, d = Math.hypot(hero.x - b.x, hero.z - b.z); this.t += dt; const t = this.t % PULL.every;
+    if (this.here && this.t % (2 * PULL.every) > PULL.every && t > PULL.at && t < PULL.looks) this.watches(); else b.look(null);
+    if (was >= PULL.at || t < PULL.at) return; if (d < HEARD) audio.stuff?.('thread', { dur: 0.8, gain: 0.3 * (1 - d / HEARD) ** 0.8, rate: 0.95 + Math.random() * 0.1, x: b.x - hero.x }); if (this.thread && d < FROM) stage.fx.glint({ x: P[0] + P[3], y: P[1] + P[4], z: P[2] + P[5] + 0.03 }, 0.55, 'load');
+  }
+  // He finds himself on the stool.
+  turns(how) { const { ctx, at, mark } = this.me; this.here = false; if (how === 'yes' && mark?.mine && at.stool && ctx.hero.body) sits(ctx.hero, at.stool, at.him); }
+  *ends(how) { const { run, ctx } = this.me; if (how !== 'yes') { yield 0.4; return; } run.boons.sews(); yield 0.6; yield* getsUp(ctx.hero); }
+  dies(c) { super.dies(c); this.man?.die({ x: 0, y: 0, z: 0.2 }, 0.15, { x: this.man.x, y: 0.3, z: this.man.z }); }
+  dispose() { super.dispose(); this.man?.dispose(); this.man = null; this.stool.remove(); this.candle.dispose(); }
+}
+
 // ---- those who are already dead --------------------------------------------------------------------------------------------
 // Somebody under a cloth, on a stone, among candles. One of them has gone out. Under the cloth there is nobody.
 const LONE = [0.86, 0.415, 0.33];                                              // where it stands: on the stone, at the end that is on the side of the way
@@ -313,5 +350,42 @@ export class Players {
   dispose() { this.off(); this.stone.remove(); this.candle.dispose(); }
 }
 
+// A woman who rocks a cradle, and there are stones in it. One hears her sing from the other end of the place. Whoever sits down and listens gets up with all his strength. Whoever takes one of the stones finds something under it, and sees her face.
+const SONG = { dur: 12.8, gain: 0.42, breath: 1.7, every: 0.2 }, ROCKS = 0.044, ALONE = { k: 1.5, beat: 1.9, dies: 1.5 }, CREAKS = 7, LISTENS = 1.5, SEEN = 0.9, WARM = [0.40, 0.64];      // seconds: a verse, what is between two of them, how often one asks where she is; radians: how far the cradle leans; alone it goes farther, faster, and less and less; metres: the wood creaks; seconds: he stays on the stool, he sees what she is; where her candle is
+export class Nurse {
+  constructor(me) {
+    const { ctx, at } = me, { stage, audio, assets } = ctx, a = assets?.chars?.gueux; this.me = me; this.kneels = false; this.high = 0.72; this.here = true; this.gone = false; this.t = -1; this.wait = 0.6; this.due = 0; this.beat = 0; this.k = 1; this.side = 0; if (a?.clips?.skel) poses(a, this.makes);
+    for (let i = 0; i < 2; i++) audio.keep?.('hum', SONG.dur, 2); this.cradle = stage.sprite?.('cradle_stones', at.x, at.z, { s: 1 }) || { ...none }; this.stool = (at.stool && stage.sprite?.('stool', at.stool.x, at.stool.z, { s: STOOL })) || { ...none };
+    this.candle = new Candle(ctx, { x: at.x + WARM[0], y: 0, z: at.z + WARM[1] }, 1.5, 1); this.candle.lights(at.light); this.off = ctx.bus.on('kill', ({ target }) => { if (target === this.she) this.stops(); });
+  }
+  get makes() { return 'lulls'; }
+  // The shadow of whoever sits behind the cradle would fall on the side of it that is lit: she has one when she is on her feet.
+  get she() { return (this._she ||= this.me.ctx.enemies.find((e) => e.group === 'mother' && e.spawn.up) || null); }
+  // The page has its own song.
+  page() { this.hush(0.7); this.quiet = true; return {}; }
+  turns(how) { const { me: { ctx, at, mark, run }, she } = this; this.here = false; if (how === 'yes') { if (mark?.mine && at.stool && ctx.hero.body) sits(ctx.hero, at.stool, at); return; } this.k = 0; this.hush(0.1); if (she?.asleep) { she.sleepPose = 'lulls_kept'; she.body.anim.pose('lulls_kept', { loop: true, blend: run.g.paused ? 0 : 0.35 }); } }
+  *ends(how) {
+    const { run, ctx, at } = this.me; if (how === 'yes') { ctx.growth.give(9); yield LISTENS; yield* getsUp(ctx.hero); return; }
+    yield SEEN; yield* run.marks.offers(offer(run, 1, { weapon: 0 }), { x: at.x, z: at.z, high: 0.6 }); this.wakes(); yield 0.2;
+  }
+  // One of the others was there. He has not closed his page yet.
+  sinks() { if (this.me.how === 'no') this.t = WAITS; }
+  wakes() { if (this.up) return; this.up = true; this.here = false; if (this.me.mark) this.me.mark.done = true; this.me.ctx.stage.addCaster?.(this.she?.body.group); this.stops(); }
+  // Nobody rocks it any more: it goes on by itself for a while.
+  stops() { this.hush(0.12); if (this.alone === undefined) this.alone = 0; const s = this.me.ctx.world?.solids?.[this.me.at?.seats?.[0]]; if (s && this.she && !this.she.alive) s.off = true; }
+  hush(fade) { this.song?.stop(fade); this.song = null; this.wait = 1.1; }
+  update(dt) {
+    const { me: { ctx, at }, she, cradle } = this, { hero, audio, ui, stage } = ctx; if (this.t > 0 && (this.t -= dt) <= 0) this.wakes(); if (this.quiet && !ui.busy) this.quiet = false; if (!she) return;
+    if (!this.face) { this.face = wears(she.body, 'hollow'); stage.removeCaster?.(she.body.group); } this.face(); if (she.alive && she.aware && !this.up) { she.stirs(); this.wakes(); }
+    if (this.up && she.alive && she.asleep && !she.rising) she.getUp(); if (this.up && !she.asleep && (this.rose = (this.rose || 0) + dt) > 0.8) { const s = ctx.world?.solids?.[at.seats?.[0]]; if (s) s.off = true; }
+    let lean = 0; if (this.alone !== undefined) { this.alone += dt; lean = ROCKS * ALONE.k * Math.exp(-this.alone / ALONE.dies) * Math.sin((this.alone / ALONE.beat) * 6.2832); } else { this.beat = she.body.anim.still?.t ?? this.beat + dt; lean = ROCKS * this.k * Math.cos((this.beat / LULLS.beat) * 6.2832); }
+    const d = Math.hypot(hero.x - at.x, hero.z - at.z), side = Math.sign(lean - cradle.turn); if (side && side !== this.side && Math.abs(lean) > 0.008 && d < CREAKS && !this.quiet) audio.stuff?.('crack', { dur: 0.22, gain: 0.07 * (1 - d / CREAKS), rate: 0.4 + 0.06 * side, x: at.x - hero.x }); if (side) this.side = side; cradle.turn = lean;
+    if (this.up || this.quiet || !she.alive || this.me.how === 'no') return; const x = she.x - hero.x, z = she.z - hero.z;
+    if (this.song?.over) { this.song = null; this.wait = SONG.breath; } if (this.song) { if ((this.due -= dt) <= 0) { this.due = SONG.every; this.song.at(x, z); } } else if ((this.wait -= dt) <= 0) { this.song = audio.sings?.('hum', { dur: SONG.dur, gain: SONG.gain, x, z }) || null; if (!this.song) this.wait = 2; }
+  }
+  struck() { return false; }
+  dispose() { this.off(); this.hush(0.5); this.cradle.remove(); this.stool.remove(); this.candle.dispose(); }
+}
+
 export const STRANGERS = { anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players,
-  homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled };
+  homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled, couturiere: Seamstress, nourrice: Nurse };

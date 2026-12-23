@@ -36,10 +36,10 @@ async function has(o, arm, id, at, tall) {
   const { ui, scene } = o, img = await image(`${ui.base}ui/large/${id}.webp`); if (!img || !arm) return () => {}; const h = scene.holds(1, engraved(img), { tall: 0, casts: 0.7 }), s = arm.h.tall / TALL;
   const puts = (k = 1, turn = 0) => { const [x, y] = arm.on(at); Object.assign(h, { x, y, tall: tall * s * k, turn: arm.h.turn + turn }); }; puts.h = h; return puts;
 }
-// What lies there and can be taken: it stays where it was painted until his hand has it.
-async function lies(o) {
+// What lies there and can be taken: it stays where it was painted until his hand has it. on: which of the things that swing it lies on.
+async function lies(o, on = -1, near = 0.66) {
   const { ui, scene } = o, t = scene.d.thing, img = await image(`${ui.base}ui/held_${t.name}.webp`); if (!img) return null; const [x, y] = t.at, h = scene.holds(1, img, { tall: 0, light: 1 }), high = img.height / 2 / 1024;
-  const stays = () => { const p = scene.at(x, y, 0.66); h.x = (p.x - ui.vw / 2) / ui.vh; h.y = p.y / ui.vh; h.tall = (high * scene.tall * scene.zoom) / ui.vh; }; return { h, stays, x, y, with: null };
+  const stays = () => { const p = scene.at(...scene.after(on, x, y), near); h.turn = scene.a[on]?.a || 0; h.x = (p.x - ui.vw / 2) / ui.vh; h.y = p.y / ui.vh; h.tall = (high * scene.tall * scene.zoom) / ui.vh; }; return { h, stays, x, y, with: null };
 }
 
 // One letter after the other, with a nail in the dirt. y: where, in heights of the screen.
@@ -309,6 +309,64 @@ export const ACTS = {
       const h = gift && scene.holds(1, engraved(gift), { tall: 0, casts: 0.9, side: 1, round: [9, 0.01] }); o.sound('nail', { dur: 0.7, gain: 0.35, rate: 0.5 }); o.sound('claws', { dur: 0.6, gain: 0.16, rate: 0.5 }); ui.buzz([5, 50, 5, 50, 5]);
       const lies = (k) => { if (!h) return; const p = scene.at(0.485, mix(foot - 0.058, foot + 0.040, k), 0.74), e = scene.at(0.485, foot + 0.004, 0.74); h.tall = 0.140 * scene.zoom; h.x = (p.x - ui.vw / 2) / ui.vh; h.y = p.y / ui.vh; h.line = e.y / ui.vh; h.turn = 0.5; }; await clock.run(0.95, (k) => lies(0.62 * ease(clamp(k * 1.6)) + 0.38 * ease(clamp(k * 1.9 - 0.9)))); const each = o.each; o.each = (dt) => { each?.(dt); lies(1); }; if (o.over()) return; await clock.wait(0.35); if (!o.over()) o.tells();
     },
+  },
+  // An old woman sews, and she does not stop because somebody is looking. Whoever sits down is the next one.
+  // o.lead: 1 her hand has come down and the thread is slack, 0 she has pulled it tight.  o.end: where its other end is, in heights of the screen: his lips, unless somebody says otherwise.
+  sews: {
+    comes(o) {
+      const { ui, scene } = o, HAND = [0.2821, 0.1855], LIPS = [0.5110, 0.4235], BEAT = 3.0, y = (scene.yarn = { a: [0, 0], b: [0, 0], slack: 0, broad: 1, k: 1, shivers: 0 }), on = ([x, v], near) => { const p = scene.at(x, v, near); return [(p.x - ui.vw / 2) / ui.vh, p.y / ui.vh]; };
+      let t = BEAT * 0.80, tight = 0; o.lead = 0; o.end = null; o.pulls = (gain = 0.3, dur = 0.85, rate = 1) => { o.sound('thread', { dur, gain, rate: rate * (0.94 + Math.random() * 0.12) }); };
+      o.each = (dt) => {
+        if (!o.quiet) { const was_ = (t % BEAT) / BEAT; t += dt; const u = (t % BEAT) / BEAT; o.lead = u < 0.30 ? ease(u / 0.30) : u < 0.42 ? 1 : u < 0.72 ? 1 - ease((u - 0.42) / 0.30) : 0; if (was_ < 0.44 && u >= 0.44 && !o.over()) o.pulls(0.20); }
+        tight += ((o.lead < 0.06 ? 1 : 0) - tight) * Math.min(1, dt * 7); scene.leads(0, o.lead); scene.leads(1, o.end ? 0 : tight * 0.8); y.a = on(scene.after(0, ...HAND), 0.6); y.b = o.end || on(scene.after(1, ...LIPS), 0.62); y.slack = 0.012 + (o.hangs ?? 0.075) * o.lead; y.shivers = 0.0016 * tight * (1 - tight) * 4;
+      };
+    },
+    async yes(o) {
+      const { ui, scene, clock } = o, y = scene.yarn, arm = await reaches(o, 0.10), X = 0.500, Y = 0.520, CUT = [[92, 212], [139, 297]], to = (from, at, k) => [mix(from[0], at[0], k), mix(from[1], at[1], k)]; if (o.over()) return; o.quiet = true;
+      const lead = o.lead; await clock.run(0.40 * lead + 0.05, (k) => { o.lead = lead * (1 - ease(k)); }); if (o.over()) return; o.sound('snap', { dur: 0.16, gain: 0.30, rate: 1.7 });
+      // The end of it falls out of his lips, and he holds out his hand to her.
+      let from = y.b; const hangs = (k) => { const w = Math.sin(k * 8) * 0.03 * (1 - k); return [y.a[0] + 0.014 + w, y.a[1] + 0.185]; }; await clock.run(0.75, (k) => { o.end = to(from, hangs(k), 1 - (1 - k) ** 2.2); }); if (o.over()) return;
+      const s = (scene.seam = { a: [0, 9], b: [0, 9], open: 1, done: 0 }), each = o.each, here = (k, sink = 0) => arm?.goes(X, Y, k, sink), hole = (i) => { const u = (i + 0.5) / 5; return to(s.a, s.b, u); }; o.each = (dt) => { each(dt); if (arm) [s.a, s.b] = CUT.map((p) => arm.on(p)); };
+      o.sound('cloth', { dur: 0.6, gain: 0.3, rate: 0.8 }); await clock.run(1.05, (k) => { here(ease(k)); scene.nears = 0.10 * ease(k); }); if (o.over()) return; o.hangs = 0.055;
+      for (const [i, wait] of [1.0, 0.82, 0.68, 0.58, 0.54].entries()) {
+        from = o.end; await clock.run(wait * 0.40, (k) => { o.lead = ease(k); o.end = to(from, hole(i), ease(k)); here(1); }); if (o.over()) return; ui.buzz(14); o.sound('nail', { dur: 0.05, gain: 0.16, rate: 1.5 });
+        await clock.run(wait * 0.16, (k) => { here(1, 0.006 * Math.sin(k * Math.PI)); o.end = hole(i); }); if (o.over()) return; o.pulls(0.34, wait * 0.46, 1 + i * 0.04); await clock.run(wait * 0.44, (k) => { o.lead = 1 - ease(k); s.done = i + 0.05 + 0.95 * ease(k); here(1, -0.005 * ease(k) * (1 - k)); o.end = hole(i); }); if (o.over()) return;
+      }
+      await clock.wait(0.30); if (o.over()) return;
+      // Then she comes nearer.
+      from = o.end; const LIPS = [0, 1.02]; clock.run(0.7, (k) => here(1 - ease(k))).then(() => { if (arm) arm.h.tall = 0; scene.seam = null; }); o.hangs = 0.10; await clock.run(1.0, (k) => { const e = ease(k); o.end = to(from, LIPS, e); y.broad = 1 + 2.4 * e; scene.nears = 0.10 + 0.34 * e; o.lead = e; scene.heart = [mix(scene.d.lamp[0], 0.42, e), mix(scene.d.lamp[1], 0.20, e)]; }); if (o.over()) return;
+      for (const [i, wait] of [0.86, 0.74, 0.66, 0.60].entries()) {
+        if (i) { await clock.run(wait * 0.36, (k) => { o.lead = ease(k); }); if (o.over()) return; } ui.buzz([16, 30, 8]); o.pulls(0.44, wait * 0.5, 0.80); scene.jolts(0.22); o.end = [(i - 1.5) * 0.020, 1.02]; const lit = scene.come; await clock.run(wait * 0.5, (k) => { o.lead = 1 - ease(k); scene.come = mix(lit, [0.66, 0.50, 0.37, 0.26][i], ease(k)); }); if (o.over()) return;
+      }
+      o.sound('snap', { dur: 0.18, gain: 0.45, rate: 1.4 }); clock.run(0.35, (k) => { y.k = 1 - k; }); await clock.wait(0.35); if (!o.over()) o.tells(); await clock.run(1.8, (k) => { scene.nears = 0.44 - 0.20 * ease(k); scene.come = mix(0.26, 0.40, ease(k)); });
+    },
+    async no(o) {
+      const { scene, clock } = o; await clock.wait(0.35); if (o.over()) return; for (const [low, dur] of [[1.7, 0.75], [1.0, 0.65]]) { await clock.run(dur, (k) => { scene.bows = low * Math.sin(k * Math.PI) ** 1.2; }); if (o.over()) return; } o.tells(); await clock.run(2.0, (k) => { scene.come = mix(1, 0.72, ease(k)); });
+    },
+  },
+  // A woman who sings to a cradle, and there are stones in it. It rocks as long as she sings.
+  cradle: {
+    async comes(o) {
+      const { scene } = o, { beat } = scene.d.swings[0], BARS = 4; o.stone = await lies(o, 0, 0.5); let next = 0.5, was_ = 0;
+      o.sings = (k = 1) => { o.song = o.sound('hum', { dur: BARS * beat, gain: 0.34 * k }); };
+      o.each = (dt) => { const s = o.stone; if (s) { if (s.with) { [s.h.x, s.h.y] = s.with.on([128, 142]); s.h.turn = s.with.h.turn; } else { s.stays(); s.h.light = ease(clamp((scene.come * 1.75 - 0.24) / 0.26)) * scene.glow; } } if (o.quiet || o.over()) return; if ((next -= dt) < 0) { next = BARS * beat; o.sings(); } const u = Math.sin((scene.t / beat) * 2 * Math.PI) > 0; if (u !== was_) { was_ = u; o.sound('crack', { dur: 0.22, gain: 0.05, rate: 0.40 + 0.06 * u }); } };
+    },
+    async yes(o) {
+      const { ui, scene, clock } = o; o.sound('cloth', { dur: 0.7, gain: 0.3, rate: 0.7 }); await clock.run(1.5, (k) => { scene.nears = 0.22 * ease(k); }); if (o.over()) return;
+      // His eyes shut, and she goes on. When they open there is more light than before.
+      await clock.run(1.7, (k) => { scene.come = 1 - 0.95 * ease(k); }); if (o.over()) return; o.tells(); for (const at of [0.2, 1.1]) clock.wait(at).then(() => { if (!o.over()) ui.buzz([7, 110, 5]); }); await clock.wait(1.7); if (o.over()) return;
+      await clock.run(2.2, (k) => { scene.come = 0.05 + 0.95 * ease(k); scene.glow = 1 + 0.42 * ease(k); });
+    },
+    async no(o) {
+      const { ui, scene, clock, stone } = o, arm = await reaches(o, 0.06, [128, 142]), [x, y] = scene.d.thing.at, there = (k, dx = 0, dy = 0) => { const [X, Y] = scene.after(0, x, y); arm?.goes(X + dx, Y + dy, k); }; if (o.over()) return; o.sound('cloth', { dur: 0.6, gain: 0.26, rate: 0.8 });
+      await clock.run(1.15, (k) => there(ease(k))); if (o.over()) return; ui.buzz(10); await clock.run(0.35, () => there(1)); if (o.over()) return; if (stone) stone.with = arm; o.sound('knock', { dur: 0.10, gain: 0.32, rate: 1.7 });
+      // She stops, and so does the cradle.
+      await clock.run(0.40, (k) => there(1, 0.010 * ease(k), 0.020 * ease(k))); if (o.over()) return; o.quiet = true; o.song?.stop?.(0.10); for (const n of [0, 1, 2]) scene.moves(n, 0); await clock.run(0.95, () => there(1, 0.010, 0.020)); if (o.over()) return;
+      o.sound('cloth', { dur: 0.22, gain: 0.5, rate: 1.25 }); await clock.run(0.14, (k) => { scene.come = 1 - ease(k); there(1, 0.010, 0.020 + 0.2 * k); }); if (o.over()) return; for (const h of scene.held) if (h) h.tall = 0; o.stone = null; const turned = await scene.becomes('turned'); if (o.over() || !turned) return;
+      scene.heart = [0.50, 0.13]; await clock.wait(0.45); if (o.over()) return; ui.buzz([50, 30, 70]); scene.jolts(0.7); o.audio?.play?.('hit_heavy', { gain: 0.28, rate: 0.55 }); o.sound('breath', { dur: 1.1, gain: 0.5, rate: 0.62 }); clock.wait(0.7).then(() => o.tells());
+      await clock.run(0.22, (k) => { scene.come = 0.42 * ease(k); scene.nears = 0.30; }); if (o.over()) return; await clock.run(2.8, (k) => { scene.come = 0.42 + 0.12 * k; scene.nears = 0.30 + 0.38 * ease(k); scene.leads(0, ease(clamp(k * 1.6))); });
+    },
+    leaves(o) { o.song?.stop?.(0.6); },
   },
   // A man who rocks an empty coat. He stops when somebody has said it, and when he says it himself.
   coat: { tone: 0.7, says(o, id) { o.scene.moves(0, id === 'manteau2' || id === 'manteau4' ? 0 : 1); } },

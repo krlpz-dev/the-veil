@@ -147,7 +147,7 @@ export class Player {
   // ---- what he uses up ----------------------------------------------------------------------------------------------
   // It takes both hands and a moment (src/data/items.js). He stands there: no step, no blade, no way out of it before it is down. A blow in between and it is still in his bag, for the next time he dares.
   use(place) {
-    const { things, bus } = this.ctx, t = things?.get(place), item = t?.kind === 'item' ? ITEMS[t.id] : null; if (!item) return false;
+    const { things, bus, run } = this.ctx, t = things?.get(place), sewn = run?.boons?.sewn > 0; let item = t?.kind === 'item' ? ITEMS[t.id] : null; if (!item || run?.boons?.refuses(t)) return false; if (sewn && item.how === 'eat') item = { ...item, how: 'bind' };       // his lips are sewn: he lays them on his wound
     const name = 'use_' + item.how, { anim } = this.body, m = anim.clips.has?.(name) ? anim.clips.get(name).def.marks : { take: 0.3, done: item.time, gone: item.time, end: item.time + 0.3 };
     this.loading = false; this.auto = null; this.side = 0; this.waiting = 0; this.open = 0; this.act.move = null; this.still = 0; this.target = null;
     this.using = { thing: t, item, name, m, t: 0, rate: (m.done / item.time) * (this.ctx.growth?.hands ?? 1), has: false, done: false, gone: false };

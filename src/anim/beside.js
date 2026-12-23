@@ -4,6 +4,7 @@ import { Dummy, FPS, film } from './dummy.js';
 export function poses(asset, what) { const { clips } = asset; if (MADE[what] && !clips.has(`${what}_kept`)) MADE[what](clips, asset); return clips; }
 
 const shakes = (n, end, make) => { const keys = []; for (let i = 0; i < n; i++) keys.push([(i * end) / n, make(i)]); keys.push([end, keys[0][1]]); return keys; };      // one posture after another, and back to the first
+export const LULLS = { beat: 3.2, up: 1.55 };                                                                                                                                   // seconds: a cradle goes there and back; she gets up
 const some = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };                                                  // -1..1, always the same
 
 // Both knees on the ground, and he sits on his heels.
@@ -12,10 +13,10 @@ function low(d, rest, { y = 0.27, z = -0.06, tilt = 4, bow = 14, twist = 0, lean
   for (const f of ['R', 'L']) { const k = f === 'L' ? 1 : -1; d.foot(f, [k * 0.13, 0.05, z - 0.15], 74, k * -8, 0, [k * 0.34, -0.25, 1], 0.35); } return d;
 }
 
-// On a stone, his feet on the ground in front of him. feet: how far apart they are, how far in front of him each of them is, how much they turn outwards.
+// On a stone, his feet on the ground in front of him. turn: how far his hips are turned from there. feet: how far apart they are, how far in front of him each of them is, how much they turn outwards.
 const HIPS = [0, 0.52, -0.02];
-function high(d, rest, { y = HIPS[1], z = HIPS[2], tilt = -7, bow = 6, twist = 0, lean = 0, head = [0, 0, 0], wide = 0.17, L = 0.50, R = 0.40, out = 14, knee = 0.3 }) {
-  d.like(rest); d.p[0] = HIPS[0]; d.p[1] = y; d.p[2] = z * d.s; d.fk().turn('Hips', tilt, 0, 0).back(bow, twist, lean).turn('neck', head[0] * 0.5, head[1] * 0.5, head[2] * 0.5).turn('Head', head[0] * 0.5, head[1] * 0.5, head[2] * 0.5);
+function high(d, rest, { y = HIPS[1], z = HIPS[2], tilt = -7, turn = 0, bow = 6, twist = 0, lean = 0, head = [0, 0, 0], wide = 0.17, L = 0.50, R = 0.40, out = 14, knee = 0.3 }) {
+  d.like(rest); d.p[0] = HIPS[0]; d.p[1] = y; d.p[2] = z * d.s; d.fk().turn('Hips', tilt, turn, 0).back(bow, twist, lean).turn('neck', head[0] * 0.5, head[1] * 0.5, head[2] * 0.5).turn('Head', head[0] * 0.5, head[1] * 0.5, head[2] * 0.5);
   for (const f of ['R', 'L']) { const k = f === 'L' ? 1 : -1; d.foot(f, [k * wide, 0.02, f === 'L' ? L : R], 0, k * out, 0, [k * knee, 0.6, 1]); } return d;
 }
 
@@ -142,6 +143,37 @@ const MADE = {
     };
     const leans = knee(0.40, -0.02, 46, -34, [-0.30, 0.07, 0.42], [0.22, 0.50, 0.36]), pushes = knee(0.66, 0.05, 34, -26, [-0.34, 0.52, 0.34], [0.26, 0.62, 0.34]);
     set.add('plays_up', { ...film([[0, out], [0.34, kept], [0.78, leans], [1.14, pushes], [1.62, rest]], 1.62), marks: { end: 1.62 } }, FPS);
+  },
+  // An old woman on her heels, the head of a dead man on her lap. Her hand goes up with the thread and her eyes go with it, it is tight, and it comes down to his mouth again. He is on his back across her knees, and his head gives a little each time she pulls: he goes by the same clock.
+  sews(set, asset) {
+    const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key(), T = 3, { s } = d;
+    const her = (k, { b = 0, r = [0, 0, 0], nod = 0 } = {}) => {
+      low(d, rest, { bow: 24 + b - 13 * k, tilt: 3 - 2 * k, twist: -5 - 6 * k, lean: 2 * k, head: [15 - 47 * k + nod, -9 - 8 * k, 2 - 5 * k] });
+      return d.push('R', [-0.205 - 0.135 * k + r[0], 0.565 + 0.43 * k + r[1], 0.255 + 0.10 * k + r[2]], [0.45 - 0.1 * k, -0.75 + 0.35 * k, -0.45], [0.62 - 0.2 * k, -0.38 + 0.7 * k, 0.3 - 0.1 * k], [-0.85, -0.45, -0.35]).push('L', [0.045, 0.505, 0.265], [-0.35, -0.9, 0.1], [-0.72, -0.1, 0.55], [0.9, -0.35, -0.35]).key();
+    };
+    const round = [[0, her(0)], [0.16, her(0, { b: 1.5, r: [0.02, -0.025, 0] }), 'hit'], [0.34, her(0.03)], [1.25, her(1)], [1.42, her(1.06, { b: -1, r: [-0.01, 0.012, 0] }), 'hit'], [1.75, her(1.02)], [2.6, her(0.04, { r: [-0.02, 0.03, 0.02] })], [T, her(0)]];
+    for (const name of ['sews_out', 'sews_kept']) set.add(name, { ...film(round, T), loop: true }, FPS);
+    const him = (k) => {
+      d.like(rest); d.p[0] = 0; d.p[1] = 0.115 * s; d.p[2] = 0; d.fk().turn('Hips', -80, 0, 4).back(19, 0, -3).turn('neck', 9 + k * 1.2, 0, 2).turn('Head', -7 + k * 1.4, 7, 2);
+      d.foot('R', [-0.14, 0.15, 0.88], -66, 0, -16, [-0.25, 1, 0.1]).foot('L', [0.13, 0.055, 0.60], -4, 6, 0, [0.22, 1, 0.1]);
+      return d.push('L', [0.42, 0.045, -0.12], [0.1, 1, 0.05], [0.35, -0.05, 0.93], [0.6, 0.5, -0.4]).push('R', [-0.02, 0.27, -0.16], [0.1, -1, 0.05], [0.8, -0.12, 0.35], [-0.8, 0.35, -0.3]).key();
+    };
+    set.add('sews_dead', { ...film([[0, him(0)], [0.16, him(-0.4), 'hit'], [0.34, him(0)], [1.25, him(0.5)], [1.42, him(1), 'hit'], [1.75, him(0.8)], [2.2, him(0)], [T, him(0)]], T), loop: true }, FPS);
+  },
+  // A woman on a stool, bent over a cradle. Her left hand rocks it and the other one goes over what is in it: one does not see her face, only her hair. Then she has turned round, or somebody has struck her, and she gets up.
+  // The cradle goes by the same clock (LULLS): it leans one way when this begins, and the other way half a beat later.
+  lulls(set, asset) {
+    const base = ['rest', 'idle_t', 'guard', 'idle'].find((n) => set.has(n)), d = new Dummy(asset), rest = d.from(set.get(base), 0).stand().key(), B = LULLS.beat, SEAT = { y: 0.50, z: -0.13, tilt: 2, wide: 0.13, L: 0.22, R: 0.12, out: 10 };
+    const her = (k, c) => {
+      high(d, rest, { ...SEAT, bow: 25 + 1.5 * k, twist: -3 + 2 * c, lean: 1 - k, head: [27 + 2 * k, -4 + 5 * c, 3 - 2 * c] });
+      return d.push('L', [0.14, 0.855 + 0.02 * k, 0.53 + 0.026 * k], [-0.1, -0.97, 0.2], [-0.62, -0.12, 0.77], [0.9, -0.25, -0.35]).push('R', [-0.02 - 0.06 * c, 0.72 + 0.008 * k, 0.66 + 0.05 * c], [0.1, -0.93, -0.3], [0.05, -0.5, 0.86], [-0.9, 0.1, -0.35]).key();
+    };
+    set.add('lulls_out', { ...film([[0, her(1, 0)], [B / 2, her(-1, 0.35)], [B, her(1, 1)], [B * 1.5, her(-1, 0.7)], [B * 2, her(1, 0)]], B * 2), loop: true }, FPS);
+    const kept = (k) => { high(d, rest, { ...SEAT, tilt: -3, turn: 24, bow: 12 - k, twist: 30, lean: 2, head: [-30 + 1.5 * k, 42, 6 + k] }); return d.push('L', [0.14, 0.855, 0.53], [-0.1, -0.97, 0.2], [-0.62, -0.12, 0.77], [0.9, -0.25, -0.35]).push('R', [-0.13, 0.575, 0.27], [0.15, -0.98, 0.1], [0.35, -0.15, 0.92], [-0.95, -0.25, -0.2]).key(); };
+    set.add('lulls_kept', { ...film([[0, kept(0)], [2.4, kept(1)], [5.2, kept(0)]], 5.2), loop: true }, FPS);
+    const leans = () => { high(d, rest, { ...SEAT, y: 0.58, z: 0.0, tilt: 6, turn: 16, bow: 34, twist: 20, head: [-42, 30, 5], L: 0.20, R: 0.08 }); return d.push('L', [0.16, 0.86, 0.50], [-0.1, -0.98, 0.1], [-0.5, -0.1, 0.86], [0.9, 0.1, -0.4]).push('R', [-0.20, 0.60, 0.30], [0.1, -0.98, 0.1], [0.1, -0.2, 0.97], [-0.9, 0.1, -0.4]).key(); };
+    const half = () => { high(d, rest, { ...SEAT, y: 0.80, z: 0.06, tilt: 6, turn: 7, bow: 26, twist: 10, head: [-32, 16, 4], L: 0.17, R: 0.02 }); return d.push('L', [0.25, 0.72, 0.36], [-0.3, -0.9, 0.1], [0.0, -0.4, 0.92], [0.9, 0.1, -0.4]).push('R', [-0.25, 0.68, 0.30], [0.3, -0.9, 0.1], [0.0, -0.45, 0.9], [-0.9, 0.1, -0.4]).key(); };
+    set.add('lulls_up', { ...film([[0, kept(0)], [0.5, leans()], [0.95, half()], [LULLS.up, rest]], LULLS.up), marks: { end: LULLS.up } }, FPS);
   },
   // A knife across his hands, for whoever will cut. He shakes, and he does not take his eyes off you. Refused, he is on his knees, and he has written.
   offers(set, asset) {

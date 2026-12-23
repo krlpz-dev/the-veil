@@ -1,7 +1,7 @@
 import { Mesh } from 'three';
 import { poses } from '../anim/beside.js';
-import { qmuli, qrot } from '../anim/flat.js';
-import { J } from '../anim/skeleton.js';
+import { qimul, qirot, qmul, qmuli, qrot } from '../anim/flat.js';
+import { J, SEG } from '../anim/skeleton.js';
 import { standing } from '../gfx/small.js';
 import { nearestOnPath } from '../world/geom.js';
 
@@ -12,8 +12,8 @@ const SEES = 6, TURNS = 1.1, WALKS = 0.95, FAR = 8.2, FADES = 0.9;             /
 // Somebody made of flesh: he breathes, he looks up, he can be killed. What falls from his hands is iron like any other (marks.js), and has the same name on all the phones.
 export class Someone {
   constructor(me, look, weapon, first) {
-    this.me = me; this.here = true; this.gone = false; this.nid = 'met'; this.first = first; this.body = null; const { ctx, at } = me, make = () => {
-      if (this.over) return; const b = (this.body = ctx.makeBody('hero', weapon, { hero: true, look })); b.x = at.x; b.y = 0; b.z = at.z; b.yaw = at.yaw; if (b.asset?.clips?.skel) poses(b.asset, this.makes); this.stands(b); this.has?.(b); b.update(1 / 60); this.after?.(0);
+    this.me = me; this.here = true; this.gone = false; this.nid = 'met'; this.first = first; this.body = null; const { ctx, at } = me, { x, z } = at.him || at, make = () => {
+      if (this.over) return; const b = (this.body = ctx.makeBody('hero', weapon, { hero: true, look })); b.x = x; b.y = 0; b.z = z; b.yaw = at.yaw; if (b.asset?.clips?.skel) poses(b.asset, this.makes); this.stands(b); this.has?.(b); b.update(1 / 60); this.after?.(0);
     }, wait = ctx.kit.clothes?.(look); if (wait) wait.then(make, make); else make();
   }
   stands(b) { b.anim.pose(this.first, { loop: true, blend: 0 }); }
@@ -44,10 +44,20 @@ export class Someone {
 const near = (l, p) => l.reduce((a, q) => (Math.hypot(q[0] - p.x, q[1] - p.z) < Math.hypot(a[0] - p.x, a[1] - p.z) ? q : a));
 const road = (build, p) => build.lanes.reduce((a, l) => (nearestOnPath(p.x, p.z, l, A).d < nearestOnPath(p.x, p.z, a, B).d ? l : a)), A = {}, B = {};
 
-// Something that is on his head whatever he does. id: its shape, made where the head is when one only stands there.
+// Where a point of his head is now. x, y, z: where it was when one only stands there.
+export function onHead(p, b, x, y, z) { const { bindPos: at, bindQuat: by } = b.skel, h = J.Head; qmuli(R, 0, b.quat, h * 4, by, h * 4); qrot(p, 0, R, 0, x - at[h * 3], y - at[h * 3 + 1], z - at[h * 3 + 2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; return p; }
+const R = new Float32Array(4);
+// Something that is on his head whatever he does, and goes with it when it comes off. id: its shape, made where the head is when one only stands there.
 export function wears(b, id) {
-  const s = b.weapons?.small; if (!s || !b.material) return () => {}; const m = new Mesh(s.shape(id), s.material), p = new Float32Array(3), q = new Float32Array(4), { bindPos: at, bindQuat: by } = b.skel, h = J.Head; m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = id; b.group.add(m);
-  return () => { qmuli(q, 0, b.quat, h * 4, by, h * 4); qrot(p, 0, q, 0, -at[h * 3], -at[h * 3 + 1], -at[h * 3 + 2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; b.carry(m, p, q); };
+  const s = b.weapons?.small; if (!s || !b.material) return () => {}; const m = new Mesh(s.shape(id), s.material), p = new Float32Array(3), q = new Float32Array(4), { bindPos: at, bindQuat: by } = b.skel, h = J.Head; m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = id; b.group.add(m); let off = null;
+  return () => {
+    if (b.missing & (1 << SEG.head)) {
+      const o = b.part(SEG.head)?.piece; if (!o) { m.visible = false; return; }
+      if (!off) { off = { p: new Float32Array(3), q: new Float32Array(4) }; qimul(off.q, 0, o.quat, 0, q, 0); qirot(off.p, 0, o.quat, 0, p[0] - o.pos[0], p[1] - o.pos[1], p[2] - o.pos[2]); }
+      qmul(q, 0, o.quat, 0, off.q, 0); qrot(p, 0, o.quat, 0, off.p[0], off.p[1], off.p[2]); for (let i = 0; i < 3; i++) p[i] += o.pos[i];
+    } else { qmuli(q, 0, b.quat, h * 4, by, h * 4); qrot(p, 0, q, 0, -at[h * 3], -at[h * 3 + 1], -at[h * 3 + 2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; }
+    b.carry(m, p, q);
+  };
 }
 // He has a flame, whatever holds it.
 export class Lit extends Someone {

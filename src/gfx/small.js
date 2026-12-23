@@ -106,6 +106,20 @@ const MAKE = {
     return shape(pos, col);
   },
   stitches: () => { const g = bone((t) => [t * 0.062 - 0.031, 1.583, 0.158 - 0.010 * (t * 2 - 1) ** 2], () => 0.0032, 4, 4, [], [], COAL); for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.0092; bone((t) => [x + 0.002 * (i % 2), 1.569 + t * 0.028, 0.161 - x * x * 9], () => 0.0026, 2, 4, ...g, COAL); } return shape(...g); },
+  // where half of a face is missing: black, and a pale broken edge all round. In metres, where a head is when one only stands there; FACE is how far the left half of it comes out, in millimetres
+  hollow: () => {
+    const pos = [], col = [], n = 22, FACE = [[0, 0, 0, 0, 0, 0], [144, 138, 125, 107, 60, 40], [145, 142, 134, 123, 103, 60], [152, 149, 139, 131, 116, 74], [167, 154, 138, 133, 120, 91], [158, 146, 136, 132, 124, 106], [146, 141, 140, 137, 126, 109], [149, 149, 147, 143, 134, 110], [146, 146, 145, 140, 129, 94], [143, 142, 139, 134, 120, 83], [133, 132, 128, 121, 103, 56]];
+    const out = (x, y) => { const u = Math.min(4.999, Math.max(0, x / 0.0125)), v = Math.min(9.999, Math.max(1, (y - 1.50) / 0.02)), i = u | 0, j = v | 0, a = FACE[j], b = FACE[Math.min(10, j + 1)], f = u - i, g = v - j; return ((a[i] * (1 - f) + a[i + 1] * f) * (1 - g) + (b[i] * (1 - f) + b[i + 1] * f) * g) / 1000; };
+    const rough = (i) => 1 + 0.13 * Math.sin(i * 2.9 + 0.6) + 0.10 * Math.sin(i * 5.3), at = (i, k, up) => { const a = (i / n) * 6.2832, x = 0.0345 + Math.cos(a) * 0.027 * rough(i % n) * k, y = 1.632 + Math.sin(a) * 0.069 * rough((i % n) + 3) * k; return [x, y, out(x, y) + up]; };
+    const face = (p, q, u, c) => { pos.push(...p, ...q, ...u); for (let m = 0; m < 3; m++) col.push(...c); };
+    for (let i = 0; i < n; i++) {
+      for (const [k0, k1] of [[0, 0.45], [0.45, 0.8], [0.8, 1]]) { const p = at(i, k0, 0.006), q = at(i + 1, k0, 0.006), u = at(i, k1, 0.006), v = at(i + 1, k1, 0.006); if (k0) face(p, u, q, COAL); face(q, u, v, COAL); }
+      const c = PALE.map((v) => v * (0.8 + 0.5 * ((i * 7) % 5) / 4)), p = at(i, 0.97, 0.008), q = at(i + 1, 0.97, 0.008), u = at(i, 1.17, 0.003), v = at(i + 1, 1.17, 0.003); face(p, u, q, c); face(q, u, v, c);
+    }
+    return shape(pos, col);
+  },
+  // a metre of thread, for whoever pulls it between two points
+  thread: () => shape(...bone((t) => [0, t, 0], () => 0.0055, 1, 4, [], [], LINEN)),
   // the roots of a tree round an old man who sits at its foot; and what is left of them when they have been cut
   roots_hold: () => roots([...OVER, ...ASIDE, ...THIN]),
   roots_cut: () => roots([...ASIDE, ...THIN, ...OVER.flatMap(([p, r], i) => [[p, r, [0, i > 2 ? 0.14 : 0.26]], [[...p].reverse(), [r[1], r[0]], [0, i > 2 ? 0.15 : 0.22]]])]),

@@ -3,11 +3,14 @@
 //     x, z, yaw   where he is, and where he looks: towards the way, and towards whoever watches      side   +1 or -1, from him to the way
 //     at          where one stops in front of him                                                    solid  which solid of the place he is: it goes when he goes
 //     door        what he stands against, or the thing itself { id, x, z, flip, s }: the game draws it, it can change     light  which light of the place is his
-//     seats       which solids are those of the two who are asleep beside it: each goes when one of them gets up
+//     seats       which solids are those of the ones who are asleep beside it: each goes when one of them gets up
+//     him         where he is himself, when it is not in the middle of what is there        stool  where there is a stool, that the game draws
 //   marks.lock  { id, x, z, flip }   somebody of them has a key (n.locked, src/game/meets.js): here is what it opens
 import { hash, makeRng } from '../core/rng.js';
 import { MEETS } from '../data/meets.js';
-import { villager } from '../data/wear.js';
+import { MOTHER, villager } from '../data/wear.js';
+import { LULLS } from '../anim/beside.js';
+import { BEHIND } from '../anim/seat.js';
 import { nearestOnPath, slab } from './geom.js';
 import { shape } from './shapes.js';
 import { little, sweeps } from './trader.js';
@@ -17,10 +20,13 @@ const DOOR = 6.5, EXIT = 3.4, LOOT = 1.9, SUBJECT = 2.3, FREE = 0.55;           
 const BARE = { foret: 3, ruines: 2, cour: 2 }, LOOK = [0.722, 0.692], SOUTH = [0, 1], _w = {}, _v = {};                 // the earth of each country, trodden and wet; half towards the way, half towards us; or only towards us
 const WIDE = [0, 0.25, 0.55, 0.85, 1.25, 1.65, 2.15], BESIDE = 1.05, LEAST = 2.4, CLEAR = [1.75, 2.3], EDGE = 0.45;           // the same for what is large, and seen from the front: how much farther from the way than its near end lets it be; that end from the way; how far its middle is at least; the ground in front of it where nothing stands; what may be lost of each of its ends
 const LOCK = { body: 0.42, near: 1, low: true };                                  // the chest: how thick it is, from where one opens it; and it is low
-const SEAT = 0.32, TURNED = 0.96, WAKES = ['plays_up', 1.62], CORNER = 1.95;                  // those who are asleep on both sides of a game: how thick one of them is, how much of him looks at us, and how he gets up (src/anim/beside.js); how far from the middle one goes round them
+const SEAT = 0.32, TURNED = 0.96, WAKES = ['plays_up', 1.62], UNDER = 0.13, CORNER = 1.95;                  // those who are asleep on both sides of a game: how thick one of them is, how much of him looks at us, and how he gets up (src/anim/beside.js); how far behind her the middle of her stool is; how far from the middle one goes round them
 const r2 = (v) => Math.round(v * 1000) / 1000, at2 = (p) => ({ x: r2(p.x), z: r2(p.z) });
-// Where else it needs some room: its two ends, or those who sit on both sides of it.
-const ends = (m, { x, z, side }) => [-1, 1].flatMap((k) => (m.long ? [{ x: x + m.long[0] * k * side, z: z + m.long[1] * k, r: m.long[2] }] : m.two ? [{ x: x + m.two[0] * k, z: z + m.two[1], r: SEAT, k }] : []));
+// Where else it needs some room: its two ends, or those who sit on both sides of it; and whoever sits beside it, the last one.
+const ends = (m, { x, z, side }) => { const l = [-1, 1].flatMap((k) => (m.long ? [{ x: x + m.long[0] * k * side, z: z + m.long[1] * k, r: m.long[2] }] : m.two ? [{ x: x + m.two[0] * k, z: z + m.two[1], r: SEAT, k }] : [])); if (m.one) l.push({ x: x + m.one[0], z: z + m.one[1], r: SEAT }); return l; };
+
+// A stool beside him, and where one is when one gets up from it: turned towards him.
+const rests = (m, { x, z }) => { if (!m.stool) return []; const [a, b] = m.stool, [u, v] = m.him || [0, 0], l = Math.hypot(u - a, v - b); return [{ x: x + a, z: z + b, r: 0.26 }, { x: x + a + ((u - a) / l) * BEHIND, z: z + b + ((v - b) / l) * BEHIND, r: 0.3 }]; };
 
 // How one walks up to it: straight from the way, or round one of its ends, on firm ground. Nothing stands there, and nothing will.
 function walk(d, lane, m, p, at, tight) {
@@ -47,10 +53,11 @@ export function widens(d, F, not = []) {
 export function meets(d) { const m = met(d); if (d.node.locked) locks(d); return m; }
 
 function met(d) {
-  const { meet: key, biome } = d.node, m = MEETS[key], S = m?.shuts, find = S ? against : seat; if (!m) return null; let best = null;
+  const { meet: key, biome } = d.node, S = MEETS[key]?.shuts, find = S ? against : seat; let m = MEETS[key], best = null; if (!m) return null;
   d.keep = d.keep.filter((k) => k[3] !== 'bay'); const looks = () => { for (const tight of [1, 0.7, 0.4]) { for (const l of d.lanes) best = find(d, l, m, tight, best); if (best) break; } }; looks();
   if (!best && S) { const all = d.props; d.props = all.filter((p) => !little(p)); looks(); d.props = all; if (best) for (const [u, v, r] of [[0, 0.6, 1.3], [-0.9, 0.7, 1.1], [0.9, 0.7, 1.1], ...along(S, best.side).map((u) => [u, -0.8, 1.2]), ...(m.room || []).map(([u, v, r]) => [u * best.side, v, r + 0.3])]) sweeps(d, { x: best.x + u, z: best.z + v }, r); }      // no room is left for it: it stands where there are only bushes and pebbles
-  if (!best) return null; const { x, z, yaw, side, at } = best, solid = m.body ? d.solids.length : undefined, more = {}, two = ends(m, best);
+  if (!best && m.stool) { m = { ...m, stool: null }; looks(); }                  // without the stool, then
+  if (!best) return null; const { x, z, yaw, at } = best, side = m.same ? 1 : best.side, solid = m.body ? d.solids.length : undefined, more = {}, two = ends(m, best);
   if (m.long) d.solids.push({ type: 'seg', x1: r2(two[0].x), z1: r2(two[0].z), x2: r2(two[1].x), z2: r2(two[1].z), r: m.long[2], h: 0.5, cast: 0 }); else if (m.body) d.solids.push({ type: 'circle', ...at2(best), r: m.body, h: m.two ? 0.2 : 0.6, cast: m.body > 0.2 && !m.two ? 0.22 : 0 }); d.reserve(x, z, m.body + FREE); d.reserve(at.x, at.z, 0.5); for (const p of best.path || []) d.reserve(p.x, p.z, 0.6); d.alone(x, z, m.body + 0.3); d.alone(at.x, at.z, 0.35); d.guard({ x, z }, 8);
   const by = (m.by || []).map(([id, u, v, s]) => [id, x + u * side, z + v, s]).filter(([id, bx, bz]) => d.depth(bx, bz) > (shape(id).seg && !d.abyss ? -1.3 : 0.12) && !d.bumps(bx, bz, 0.12, 0.8));       // before he has made room for himself
   if (S) {
@@ -59,15 +66,20 @@ function met(d) {
     if (m.wall) { const [from, to, v, high] = m.wall; d.wall([[x + from * side, z + v], [x + to * side, z + v]], { h: high, t: 0.44, ruin: 0.5 }); }
   }
   if (m.sits) { const { id, s, back, r = 0.42 } = m.sits, { h, crown } = shape(id), bx = x - Math.sin(yaw) * back, bz = z - Math.cos(yaw) * back; d.put(id, bx, bz, { s, flip: side < 0, force: true, soft: true, exact: true, rot: 0 }); d.solids.push({ type: 'circle', x: r2(bx), z: r2(bz), r, h: crown ? h : 0.5, cast: 0.3, prop: d.props.length - 1 }); d.reserve(bx, bz, r + 0.38); d.guard({ x: bx, z: bz }, 5); }
+  if (m.him) more.him = at2({ x: x + m.him[0], z: z + m.him[1] }); if (m.stool) { const l = rests(m, best); more.stool = at2(l[0]); for (const e of l) { d.reserve(e.x, e.z, e.r + 0.3); d.alone(e.x, e.z, e.r); } d.guard(l[0], 6); }
   for (const e of two) { d.reserve(e.x, e.z, e.r + FREE); d.alone(e.x, e.z, e.r + 0.25); d.guard(e, 6); }
   for (const [id, bx, bz, s] of by) { d.put(id, bx, bz, { s, flip: side < 0, force: true, soft: !shape(id).seg, exact: true, rot: 0 }); if (shape(id).seg) { d.reserve(bx, bz, 0.9); d.guard({ x: bx, z: bz }, 4); } }
   if (m.two) {
     const r = makeRng(hash(d.node.seed, 911)); more.seats = two.map((e) => d.solids.push({ type: 'circle', ...at2(e), r: e.r, h: 0.9, cast: 0.25 }) - 1);
     for (const e of two) d.spawns.push({ type: 'gueux', ...at2(e), yaw: r2(-e.k * TURNED), group: 'players', trigger: 'wake', weapon: '', pose: 'plays_out', look: villager(r, 'reaper'), still: true, up: WAKES });
   }
-  if (m.lit) { const [y, radius, intensity, far = 0.34] = m.lit; d.light('candles', x + Math.sin(yaw) * far, z + Math.cos(yaw) * far, { y, radius, intensity }); more.light = d.lights.length - 1; }
+  if (m.one) {
+    const e = two.at(-1), turned = m.one[2]; more.seats = [d.solids.push({ type: 'circle', ...at2(e), r: e.r, h: 0.9, cast: 0.25 }) - 1]; d.put('stool', e.x - Math.sin(turned) * UNDER, e.z - Math.cos(turned) * UNDER, { s: 0.86, force: true, soft: true, exact: true, rot: 0 });
+    d.spawns.push({ type: 'gueux', ...at2(e), yaw: turned, group: 'mother', trigger: 'wake', weapon: '', pose: 'lulls_out', look: MOTHER, still: true, up: ['lulls_up', LULLS.up] });
+  }
+  if (m.lit) { const [y, radius, intensity, far = 0.34, aside = 0] = m.lit; d.light('candles', x + Math.sin(yaw) * far + aside * side, z + Math.cos(yaw) * far, { y, radius, intensity }); more.light = d.lights.length - 1; }
   d.splat.dab(x + (S ? 0 : side * 0.12), z + (S ? 0.45 : 0.16), S || m.long || m.two ? 1.35 : m.body > 0.2 ? 0.95 : 1.15, BARE[biome], 0.92, d.noise, 1.35, S ? 0 : side * -0.3);
-  return (d.marks.meet = { key, ...at2(best), yaw: r2(yaw), side, at: at2(at), solid, ...more });
+  return (d.marks.meet = { key, ...at2(best), yaw: r2(yaw), side: best.side, at: at2(at), solid, ...more });
 }
 
 // A chest that is shut, beside the way.
@@ -87,6 +99,7 @@ function seat(d, lane, m, tight, best) {
     if (far(entry, x, z) < DOOR || exits.some((e) => far(e, x, z) < EXIT) || (loot && far(loot, x, z) < LOOT) || (L && far(L, x, z) < SUBJECT * tight)) continue;
     if (d.exact(x, z) < 1.35 + m.body || d.depth(x, z) < m.body + 0.24 || d.depth(at.x, at.z) < 0.45 || !d.clear(x, z, m.body) || d.bumps(x, z, m.body + 0.25, tight) || d.bumps(at.x, at.z, 0.3, tight) || d.gap(x, z) < 0.55 * tight || d.gap(at.x, at.z) < 0.42) continue;
     if (ends(m, { x, z, side }).some((e) => far(entry, e.x, e.z) < DOOR || exits.some((p) => far(p, e.x, e.z) < EXIT) || (loot && far(loot, e.x, e.z) < 1.2) || (L && far(L, e.x, e.z) < SUBJECT * tight * 0.8) || d.depth(e.x, e.z) < e.r + 0.12 || !d.clear(e.x, e.z, e.r) || d.bumps(e.x, e.z, e.r + 0.15, tight) || d.gap(e.x, e.z) < e.r + 0.2 * tight || d.veiled(e.x, e.z, 0.9) > 0.34)) continue;
+    if (rests(m, { x, z }).some((e) => far(entry, e.x, e.z) < DOOR - 0.6 || exits.some((p) => far(p, e.x, e.z) < EXIT - 0.6) || (loot && far(loot, e.x, e.z) < 1.2) || d.depth(e.x, e.z) < e.r + 0.1 || !d.clear(e.x, e.z, e.r) || d.bumps(e.x, e.z, e.r + 0.1, tight) || d.gap(e.x, e.z) < e.r || d.veiled(e.x, e.z, 0.5) > 0.2)) continue;
     if (m.sits?.r) { const bx = x - Math.sin(Math.atan2(side * look[0], look[1])) * m.sits.back, bz = z - look[1] * m.sits.back, f = shape(m.sits.id).foot; if (d.depth(bx, bz) < 0.2 || !d.clear(bx, bz, m.sits.r) || d.bumps(bx, bz, f, tight) || d.gap(bx, bz) < 0.6 * tight || d.hides(bx, bz, m.sits.id, m.sits.s, side < 0) > 6) continue; }
     if (d.spawns.some((s) => far(s, x, z) < 1.6) || (m.low && covered(d, x, z))) continue; const hid = d.veiled(x, z, m.body > 0.2 ? 1.2 : 0.6); if (hid > 0.34) continue; const path = m.front ? walk(d, lane, m, { x, z, side }, at, tight) : []; if (!path) continue;
     const v = Math.abs(w.d - 2.1) * 1.2 + hid * 6 + (core ? Math.max(0, 1 - far(core, x, z) / core.r) * 3 : 0) + Math.max(0, Math.abs(x) - d.W / 2 + 2.4) * 0.8 + r.next() * 1.1; if (!best || v < best.v) best = { v, x, z, yaw: Math.atan2(side * look[0], look[1]), side, at, path };

@@ -5,8 +5,9 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
   lamp     [x, y, size]        the flame that lights it all
   cold                         no flame: the light comes from the sky, and a little mist goes past. night: how much of it is left far from where one looks
   swings   by, of, most, beat  what hangs or grows: from where, its outline, how far it swings (degrees), how long that takes (seconds). Three at most. soft: how gently its outline ends
-           shakes              it trembles instead.  taps: it goes down and up again, over and over, a finger that counts.  rocks: it goes to and fro and never misses, somebody who puts a child to sleep
+           shakes              it trembles instead.  taps: it goes down and up again, over and over, a finger that counts.  rocks: it goes to and fro and never misses, somebody who puts a child to sleep. late: so much later than the others, in parts of its beat
            away                somebody who walks: how much smaller he is in the end.  pulls: it leans that far when a hand has it, and not before
+           less                with pulls: how much smaller it is then, a hand that comes nearer to its elbow
            looks               a bird's head: it turns at once, and shows one eye or the other. by: the middle of its neck
   eyes     [x, y, rx, ry]      they shut now and then
   breath   by, of, head        what rises when he breathes, and what is only carried by it. still: he does not breathe any more, but his head can still move. beat, most: how long a breath lasts, how deep it is, for what is smaller than a man
@@ -26,6 +27,7 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
   sucks    [x, y, r]           a cloth over a mouth: it goes in there and out again with every breath. r: how large the mouth is, in parts of the height
            fold, drops: true   what closes is a cloth, and it comes down: by: where the ground is
   dust     [x0, y0, x1, y1]    the wall dust runs down when somebody strikes it from behind
+  sews                         a thread goes from one hand to somebody, and a cut can be closed with it: the game draws both (scene.js)
 
 held_hand.webp          his left hand and its sleeve, as he sees them himself: tones above, shape below. It reaches into all of them (hand, on the command line)
 scene_<name>.webp       the painting, in grey
@@ -47,6 +49,7 @@ HERE = Path(__file__).resolve().parent.parent
 GLOW = ([[.27, .66], [.34, .63], [.44, .66], [.47, .74], [.44, .82], [.27, .82]], .74)
 CANDLE = [[.322, .722], [.336, .722], [.342, .742], [.340, .756], [.320, .756], [.318, .742]]
 HORSES = [[0, .80], [.10, .785], [.17, .745], [.25, .725], [.33, .728], [.42, .695], [.52, .69], [.62, .69], [.72, .73], [.78, .77], [.86, .775], [.97, .77], [1, .80], [1, 1.2], [0, 1.2]]
+CLOTH = ([[.13, .425], [.30, .40], [.42, .39], [.56, .44], [.70, .475], [.55, .525], [.45, .55], [.30, .52]], .74)
 ALL, SHIRT = [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, .40], [.14, .39], [.32, .35], [.36, .345], [.40, .42], [.50, .56], [.58, .46], [.64, .345], [.68, .345], [.84, .39], [1, .42], [1, .72], [.80, .70], [.68, .76], [.56, .80], [.40, .78], [.24, .70], [0, .74]]
 RAW = {'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, .85, .92)),
        'pool': dict(src='pool_2.png', over=[((330, 720), (460, 158), (62, 78)), ((300, 900), (440, 782), (74, 66))], tone=(.80, .9, .84)),
@@ -65,6 +68,9 @@ RAW = {'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], ton
        'coach': dict(src='coach_3.png', closed='coach_3b.png', shifts=[(HORSES, (0, -.08))], gains=[([[.499, .215], [.513, .215], [.526, .35], [.488, .35]], .22, 1)], cap=[(ALL, .62), ([[0, 0], [1, 0], [1, .14], [.7, .082], [.3, .082], [0, .16]], .30)], less=(.86, -.02), tone=(1.0, .95, .84)),
        'veil': dict(src='veil_3.png', closed='veil_3b.png', gains=[([[.46, .24], [.52, .21], [.58, .23], [.60, .30], [.58, .35], [.53, .37], [.47, .33]], 1.6, 1)], cap=[(ALL, .50)], tone=(1.0, .95, .78)),
        'wall': dict(src='wall_3.png', gains=[GLOW], dims=(.33, .72, .04, .47, .05), cap=[(ALL, .72)], keeps=[CANDLE], less=(1, -.14), tone=(1.30, .95, .92)),
+       'sews': dict(src='sews_1t.png', cap=[(ALL, .74)], tone=(1.0, .95, .90)),
+       'cradle': dict(src='cradle_1.png', bare=[((286, 462), (309, 517), (22, 17))], gains=[CLOTH], cap=[(ALL, .70)], tone=(1.0, .95, .90)),
+       'turned': dict(src='cradle_1.png', lays=[('cradle_1b.png', [[.33, .05], [.62, .045], [.71, .11], [.71, .16], [.60, .22], [.45, .25], [.35, .21]])], over=[((286, 462), (309, 517), (22, 17))], gains=[CLOTH], cap=[(ALL, .70)], tone=(1.0, .95, .90)),
        'open': dict(src='wall_3b.png', gains=[([[.40, .70], [.40, .51], [.44, .485], [.44, .43], [.49, .42], [.54, .43], [.54, .485], [.58, .51], [.58, .70]], 6.0), GLOW], dims=(.33, .72, .04, .47, .05), cap=[(ALL, .72)], keeps=[CANDLE], less=(1, -.14), tone=(1.30, .95, .92))}
 soft = lambda a, s: cv2.GaussianBlur(np.asarray(a, np.float32), (0, 0), s)
 

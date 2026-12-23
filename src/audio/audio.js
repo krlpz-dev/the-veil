@@ -30,6 +30,7 @@ const FAMILY = [
 const TRIM = { ui_tick: 2.4, swing_sword: 1.6, swing_light: 1.5, clang: 1.35, hit_crit: 0.85, sever: 0.85, abom_roar: 0.75, abom_death: 0.85, void_bolt: 0.8 };
 const family = (g) => { for (const f of FAMILY) if (f[0].test(g)) return f; return [null, 0, 3, 2]; };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const SAMPLES = { hum: 16000 };                                                   // how many a second, where nothing is high: half the work
 const heard = (d) => (d > 4 ? 1 / (1 + (d - 4) * 0.2 + (d - 4) ** 2 * 0.02) : 1); // what is left of a sound at d metres
 
 export class AudioBox {
@@ -203,17 +204,27 @@ export class AudioBox {
   stone(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) { this.once(stone, 22050, kind, dur, gain, rate); }
   leather(kind, { dur = 0.25, gain = 1, rate = 1 } = {}) { this.once(leather, 32000, kind, dur, gain, rate); }
   // x, z: metres from the centre of the screen, for what somebody else does over there.
-  stuff(kind, { dur = 0.4, gain = 1, rate = 1, delay = 0, x = 0, z = 0 } = {}) { return this.once(stuff, 32000, kind, dur, gain, rate, delay, x, z); }
+  stuff(kind, { dur = 0.4, gain = 1, rate = 1, delay = 0, x = 0, z = 0 } = {}) { return this.once(stuff, SAMPLES[kind] || 32000, kind, dur, gain, rate, delay, x, z); }
   // Made beforehand, while nothing is happening: a few of each are enough, and none has to be made in the middle of a fight.
-  keep(kind, dur, most = 3) { try { const l = this.kept.get(kind) || []; if (l.length < most) { l.push(stuff(kind, dur, 32000)); this.kept.set(kind, l); } } catch (e) { this.warn(e); } }
+  keep(kind, dur, most = 3) { try { const l = this.kept.get(kind) || []; if (l.length < most) { l.push(stuff(kind, dur, SAMPLES[kind] || 32000)); this.kept.set(kind, l); } } catch (e) { this.warn(e); } }
   once(make, sr, kind, dur, gain, rate, delay = 0, x = 0, z = 0) {
     const c = this.ctx, d = Math.hypot(x, z), level = gain * heard(d); if (!c || this.muted || level < 0.008) return null;
     try {
-      const l = this.kept.get(kind), w = l ? l[(Math.random() * l.length) | 0] : make(kind, dur, sr), b = c.createBuffer(1, w.length, sr), s = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(w); s.buffer = b; s.playbackRate.value = rate; g.gain.value = level; let end = g; s.connect(g);
+      const s = this.source(make, sr, kind, dur, rate), g = c.createGain(); g.gain.value = level; let end = g; s.connect(g);
       if (d > 5) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = clamp(20000 * Math.exp(-(d - 5) * 0.22), 1400, 20000); g.connect(f); end = f; }
       if (Math.abs(x) > 0.5 && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(x / 7, -0.8, 0.8); end.connect(p); end = p; }
       end.connect(this.sfx); s.start(delay > 0 ? c.currentTime + delay : 0);
       return { stop: (fade = 0.3) => { try { this.ramp(g.gain, 0, fade); s.stop(c.currentTime + fade + 0.05); } catch { /* over */ } } };
+    } catch (e) { this.warn(e); return null; }
+  }
+  source(make, sr, kind, dur, rate) { const c = this.ctx, l = this.kept.get(kind), w = l ? l[(Math.random() * l.length) | 0] : make(kind, dur, sr), b = c.createBuffer(1, w.length, sr), s = c.createBufferSource(); b.getChannelData(0).set(w); s.buffer = b; s.playbackRate.value = rate; return s; }
+  // Somebody sings over there, and it goes on while he walks. { at(x, z), stop(fade), over }: at says where it is from the centre of the screen now, a few times a second.
+  sings(kind, { dur = 4, gain = 1, rate = 1, x = 0, z = 0 } = {}) {
+    const c = this.ctx; if (!c || this.muted) return null;
+    try {
+      const s = this.source(stuff, SAMPLES[kind] || 32000, kind, dur, rate), g = c.createGain(), f = c.createBiquadFilter(), p = c.createStereoPanner?.() || null, o = { over: false }; f.type = 'lowpass'; g.gain.value = 0; s.connect(g); g.connect(f); if (p) f.connect(p); (p || f).connect(this.sfx);
+      o.at = (x, z, slow = 0.25) => { const d = Math.hypot(x, z); this.ramp(g.gain, gain * heard(d), slow); this.ramp(f.frequency, clamp(20000 * Math.exp(-Math.max(0, d - 5) * 0.22), 1400, 20000), slow); if (p) this.ramp(p.pan, clamp(x / 7, -0.8, 0.8), slow); };
+      o.stop = (fade = 0.3) => { if (o.over) return; o.over = true; o.at = () => {}; try { this.ramp(g.gain, 0, fade); s.stop(c.currentTime + fade + 0.05); } catch { /* over */ } }; s.onended = () => { o.over = true; }; o.at(x, z, 0.4); s.start(); return o;
     } catch (e) { this.warn(e); return null; }
   }
 

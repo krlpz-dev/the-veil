@@ -50,6 +50,7 @@ export class SilentAudio {
   constructor() { this.n = {}; this.on = true; this.loops = new Set(); }
   async unlock() { return true; } async load() {} async prepare() {}
   stuff(k, o) { this.play('stuff ' + k, o); }
+  sings(k, o) { this.play('sings ' + k, o); const s = { over: false, x: o.x, z: o.z, at(x, z) { if (!Number.isFinite(x + z)) throw new Error('song: not a number'); s.x = x; s.z = z; }, stop() { s.over = true; } }; (this.songs ||= []).push(s); return s; }
   play(k, o) { this.n[k] = (this.n[k] || 0) + 1; if (o) for (const v of Object.values(o)) if (!Number.isFinite(v)) throw new Error('sound ' + k + ': not a number'); }
   loop(k) { this.loops.add(k); } stop(k) { this.loops.delete(k); } music(m) { this.m = m; } duck() {} hush() {} muffle(v) { if (!Number.isFinite(v)) throw new Error('muffle'); } eye() { return 4.62; }
 }

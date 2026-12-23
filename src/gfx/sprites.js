@@ -27,7 +27,7 @@ attribute vec4 iPos;      // x, z, scale (negative: mirrored), height above the 
 attribute vec4 iRect;     // u0 v0 u1 v1
 attribute vec4 iBox;      // metres in the picture plane: left, right, above the foot, below it
 attribute vec4 iMisc;     // sway, light radius of the foot, real height, alpha
-attribute vec3 iKind;     // 0 standing, 1 flat on the ground, 2 hung on a wall; tone; yaw of the wall
+attribute vec3 iKind;     // 0 standing, 1 flat on the ground, 2 hung on a wall; tone; yaw of the wall, or how far it leans when it stands
 attribute vec4 iCutA, iCutB; attribute float aBand;     // for each of the eight bands of the card: from where to where it is painted
 varying vec3 vPos; varying vec2 vUv1; varying vec4 vMisc; varying vec4 vInfo; varying vec2 vWall;
 uniform float uTime; uniform vec4 uGust;
@@ -59,6 +59,11 @@ void main() {
     v = iRect.w - position.y * iBox.w / (iBox.z + iBox.w) * (iRect.w - iRect.y);
     w.z += low * s / SINP;
     w.y += 0.012;
+  }
+  // It rocks: it turns about its foot in the plane of the picture. What goes under the fold lies down, what comes over it stands up.
+  if (iKind.x < 0.5 && iKind.z != 0.0) {
+    float c = cos(iKind.z), n = sin(iKind.z), a = px * side, q = position.z > 0.5 ? top * s : -low * s, h = a * n + q * c;
+    w = vec3(iPos.x + a * c - q * n, iPos.w + (h > 0.0 ? h / COSP : 0.012), iPos.y - min(h, 0.0) / SINP);
   }
   vPos = w; vUv1 = vec2(mix(iRect.x, iRect.z, across), v);
   vMisc = iMisc; vInfo = vec4(side, iKind.x, iKind.y, seed);
@@ -153,7 +158,7 @@ class Batch {
     this.mesh = new Mesh(g, material);
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 20; this.mesh.visible = false;
   }
-  put(i, r, x, z, s, flip, y, alpha, tone, wall) {
+  put(i, r, x, z, s, flip, y, alpha, tone, wall, turn = 0) {
     const a = this.a;
     a.iPos.setXYZW(i, x, z, flip ? -s : s, y);
     a.iRect.setXYZW(i, r.u0, r.v0, r.u1, r.v1);
@@ -161,7 +166,7 @@ class Batch {
     const k = wall !== undefined && !r.hang ? 1 / COS : 1;               // on a wall, what was painted from the camera gets its real height back
     a.iBox.setXYZW(i, r.left, r.right, r.up * k, r.down * k);
     a.iMisc.setXYZW(i, r.sway, r.cast * s, r.h3 * s, alpha);
-    a.iKind.setXYZ(i, wall !== undefined ? 2 : r.flat ? 1 : 0, tone, wall || 0);
+    a.iKind.setXYZ(i, wall !== undefined ? 2 : r.flat ? 1 : 0, tone, wall || turn);
     const c = (wall !== undefined ? r.hung : r.cut) || FULL; a.iCutA.setXYZW(i, c[0], c[1], c[2], c[3]); a.iCutB.setXYZW(i, c[4], c[5], c[6], c[7]);
   }
   count(n) { this.geometry.instanceCount = n; this.mesh.visible = n > 0; for (const k in this.a) this.a[k].needsUpdate = true; }
@@ -201,9 +206,9 @@ export class Sprites {
   }
   // One of the things of the place goes away, in dur seconds.
   fade(p, to = 0, dur = 0.6) { const i = this.at?.get(p); if (i !== undefined) this.leaving.push({ i, to, dur, from: this.batch.a.iMisc.getW(i), t: 0 }); }
-  // One sprite that belongs to somebody: { x, z, y, s, alpha, own, visible, remove() }. own: how much it shines by itself, 0..1.
+  // One sprite that belongs to somebody: { x, z, y, s, alpha, own, turn, visible, remove() }. own: how much it shines by itself, 0..1. turn: how far it leans to our left, in radians.
   sprite(id, x, z, { s = 1, flip = false, y = 0, alpha = 1, wall, own = 0 } = {}) {
-    const o = { id, x, z, y, s, flip, alpha, wall, own, visible: true, remove: () => { const i = this.alive.indexOf(o); if (i >= 0) this.alive.splice(i, 1); } };
+    const o = { id, x, z, y, s, flip, alpha, wall, own, turn: 0, visible: true, remove: () => { const i = this.alive.indexOf(o); if (i >= 0) this.alive.splice(i, 1); } };
     if (this.alive.length < 16) this.alive.push(o);
     return o;
   }
@@ -216,7 +221,7 @@ export class Sprites {
     const kit = this.stage.kit;
     if (!kit) return;
     let n = 0;
-    for (const o of this.alive) if (o.visible && o.alpha > 0.01 && kit.props[o.id]) this.live.put(n++, kit.props[o.id], o.x, o.z, o.s, o.flip, o.y, Math.min(o.alpha, 1), o.own > 0 ? 2 + Math.min(o.own, 1) : 1, o.wall);
+    for (const o of this.alive) if (o.visible && o.alpha > 0.01 && kit.props[o.id]) this.live.put(n++, kit.props[o.id], o.x, o.z, o.s, o.flip, o.y, Math.min(o.alpha, 1), o.own > 0 ? 2 + Math.min(o.own, 1) : 1, o.wall, o.turn);
     if (n || this.live.geometry.instanceCount) this.live.count(n);
   }
 }

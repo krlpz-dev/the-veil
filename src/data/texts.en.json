@@ -80,7 +80,10 @@
       "name": "Coins",
       "goes": "Old, worn coins."
     },
-    "none": "Nothing there."
+    "none": "Nothing there.",
+    "sewn": {
+      "name": "Your lips are sewn."
+    }
   },
   "PACK": {
     "equipment": "Equipment",

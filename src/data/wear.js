@@ -83,6 +83,8 @@ export function villager(rng, as = null) {
   const p = (l) => l[Math.floor(rng.next() * l.length)], hair = rng.next() < 0.3 ? 'hair_mane' : null;
   return { flayed: true, hair, beard: null, ...FOLK[as || p(Object.keys(FOLK))], dyes: { skin: p(OPEN), shirt: p(FILTH), top: p(MUD), legs: p(MUD), cape: p(NIGHT), hair: p(MUD) } };
 }
+// The woman who sings to a cradle. She has been there long enough for her clothes to have lost their colour.
+export const MOTHER = { hair: 'hair_tied', beard: null, top: 'gown', legs: 'rags', cape: 'mantle', dyes: { hair: [0.5, 0.43, 0.38], skin: [1.3, 1.36, 1.44], top: [0.66, 0.62, 0.6], cape: [0.6, 0.54, 0.5] } };
 // Somebody one has been, where he has stayed. His own clothes, so that he is known at first sight, after the rain, the ground and his own nails.
 // far: the void has looked back at him. What it has touched is darker than what only the Veil has gnawed.
 export function former(look, far = false) {

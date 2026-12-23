@@ -1,6 +1,7 @@
 import { clamp, lerp, smooth, wrapPi, yawOf } from '../core/mathx.js';
 import { air } from '../world/collide.js';
 import { FROM } from '../anim/opens.js';
+import { BEHIND, RISES } from '../anim/seat.js';
 
 // What he does with his hands when there is nobody to fight: he goes in front of something, kneels, opens it, looks for what is in it, gets up. The gestures are in src/anim/opens.js; here is where he stands for them, and when.
 const kind = (h) => (h.ready ? h.kit : h.kit === 'spear' ? 'easy' : 'free');       // as in casts.js: what is in his hands
@@ -9,6 +10,11 @@ const play = (h, what, o) => { const { anim } = h.body, name = `${what}_${kind(h
 // One knee on the ground, and his left hand looks for it. He stays there until he gets up.
 export const kneels = (h) => { if (!play(h, 'down', { next: 'seek' })) h.body.anim.pose('kneel'); };
 export const rises = (h) => { const s = h.body.anim.still; if (!s) return; if (/^(seek|over_chest|over_bag|down|open_chest|open_bag)_/.test(s.name)) play(h, 'up', { ends: true, blend: 0.18 }); else h.body.anim.pose(null, { blend: 0.35 }); };
+
+// He sits on a low stool, turned towards somebody. It was decided behind a page: one finds him there, and sees him get up.
+const seated = (h) => (h.ready ? h.kit : h.kit === 'spear' ? 'spear' : 'hand'), ROUSED = 0.3;                                                                   // seconds of his getting up that nobody needs to see
+export function sits(h, at, to) { const yaw = yawOf(to.x - at.x, to.z - at.z), name = `seat_${seated(h)}`, { anim } = h.body; h.place(at.x + Math.sin(yaw) * BEHIND, at.z + Math.cos(yaw) * BEHIND, yaw); h.gaze = yaw; if (anim.clips.has?.(name)) anim.pose(name, { loop: true, blend: 0 }); }
+export function* getsUp(h) { const { anim } = h.body, s = anim.still; if (!s?.name.startsWith('seat_')) return; anim.pose('un' + s.name, { from: ROUSED, loop: false, blend: 0.16, ends: true }); yield RISES - ROUSED; }
 
 // A page in front of him while he is on his knees. Alone, nothing moves until he closes it. When there are several of them the world goes on, and whoever is struck is out of it at once. Gives back what the page answers.
 //   still()   whether he is still there to look at it

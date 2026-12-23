@@ -13,6 +13,8 @@
 //   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
 //   halo    light that swells, takes everything and goes
 //   tin     a few pots that touch, on somebody's back
+//   hum     a woman who puts a child to sleep: four bars of three, with her mouth shut
+//   thread  a waxed thread that is pulled through something that holds it
 //   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
 const POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
   BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
@@ -132,6 +134,20 @@ const MAKE = {
     for (let k = 0; k < n * 9; k++) ring(tick(12, rnd), sr, d, BOARD, 0.10 + rnd() * 0.16, Math.round(rnd() * dur * 0.86 * sr));                               // the boards answer
   },
   // His chest lets go two or three times, each time with less in it, and then he has to look for air.
+  // Notes in beats of twelve, [when, how many half tones above the lowest]. She slides from one to the next, and takes a breath before the last bar. It ends high or low, so that it can go on.
+  // Her mouth is shut: what is near 300 is loud, a little comes through her nose further up, and it changes with the note.
+  hum(d, dur, sr, rnd) {
+    const q = 32000 / sr, n = Math.min(d.length, Math.round(dur * sr)), low = 164.8 * (1 + (rnd() - 0.5) * 0.004), song = rnd() < 0.5 ? [[0, 0], [1, 5], [3, 8], [4, 7], [6, 5], [7, 3], [8, 0], [9, 5]] : [[0, 5], [1, 8], [3, 7], [4, 3], [6, 5], [7, 1], [8, 3], [9, 0]], LAST = song.length - 1;
+    const near = (f, at, wide) => Math.exp(-(((f - at) / wide) ** 2)), nose = (f) => near(f, 300, 230) + 0.36 * near(f, 1050, 260) + 0.13 * near(f, 2150, 430) + 0.03, amp = new Float32Array(9), to_ = new Float32Array(9), ph = Float32Array.from(amp, () => rnd());
+    let at = 0, hz = low * 2 ** (song[0][1] / 12), g = 0, br = 0, a = 0, b = 0, slow = 0, wave = 0, loud = 0;
+    for (let i = 0; i < n; i++) {
+      const u = (i / n) * 12; while (at < LAST && u >= song[at + 1][0]) at++; const since = u - song[at][0], left = (song[at + 1]?.[0] ?? 12) - u; if (i % Math.round(5200 / q) === 0) slow = rnd() - 0.5; br += (slow - br) * 0.00022 * q; wave += (4.7 + br * 1.4) / sr;
+      hz += (low * 2 ** (song[at][1] / 12) - hz) * 0.00042 * q; const shakes = Math.min(1, Math.max(0, since - 0.35) * 1.1) * Math.sin(wave * 6.283185), f = hz * (1 + 0.0062 * shakes + br * 0.011);
+      if (!(i & 63)) { const goes = at === LAST || at === LAST - 1, in_ = Math.min(1, since * 4 + (at && at !== LAST ? 0.45 : 0)), out_ = Math.min(1, left * (at === LAST ? 0.62 : goes ? 3 : 7) + (goes ? 0 : 0.42)); loud = in_ * out_ * (0.74 + 0.30 * Math.sin(Math.min(1, since * 0.75) * Math.PI * 0.9)) * (1 + 0.09 * shakes + br * 0.35) * (at === 1 || at === 2 ? 1.08 : 0.94); for (let k = 0; k < 9; k++) to_[k] = nose(f * (k + 1)) * (0.94 + 0.12 * Math.sin(u * (1.3 + k * 0.7) + k)); }
+      g += (loud - g) * 0.0013 * q; let y = 0; for (let k = 0; k < 9; k++) { amp[k] += (to_[k] - amp[k]) * 0.002 * q; ph[k] += (f * (k + 1)) / sr; if (ph[k] >= 1) ph[k] -= 1; y += Math.sin(6.283185 * ph[k]) * amp[k]; } const x = rnd() * 2 - 1; a += (x - a) * Math.min(0.9, 0.34 * q); b += (a - b) * 0.05 * q; d[i] += (y * 0.30 + (a - b) * 0.06) * g;
+    }
+  },
+  thread(d, dur, sr, rnd) { const n = Math.round(dur * sr), way = (k) => (0.22 + 0.78 * k) * Math.min(1, (1 - k) * 9) * Math.min(1, k * 14), catches = 46 + rnd() * 20; rub(d, 0, n, sr, 1900, 6400, 24, (k) => 0.9 * way(k) * (0.62 + 0.38 * Math.sin(k * catches)), rnd); rub(d, 0, n, sr, 520, 1500, 80, (k) => 0.55 * way(k), rnd); ring(tick(10, rnd), sr, d, [[1450 + rnd() * 400, 0.7, 0.004], [3900, 0.4, 0.002]], 0.8, Math.round(n * 0.9)); },
   cough(d, dur, sr, rnd) {
     const n = dur > 0.8 ? 3 : 2, f = 0.94 + rnd() * 0.12; let t = 0.01;
     for (let k = 0; k < n; k++) {
