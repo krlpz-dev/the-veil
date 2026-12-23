@@ -1,6 +1,7 @@
 // What he has in his hands and on his back, and what others go on doing in the distance, made on the spot.
 //   cloth   wool drawn over wool, in a few strokes            lid     a hinge that has not turned for years, then the boards
-//   coins   a few of them falling into a palm                 gulp    somebody drinks
+//   coins   a few of them falling into a palm                 coin    one more, on those that are already in the purse
+//   gulp    somebody drinks
 //   chew    dry leaves between the teeth                       tear    a strip of linen
 //   knock   iron that goes into a trunk                        spade   iron that goes into the ground
 //   earth   what was on the spade, thrown aside                mow     a long blade through dry grass
@@ -102,6 +103,7 @@ const MAKE = {
     ring(tick(90, rnd), sr, d, BOARD, 2.6, Math.round((dur * 0.8 + 0.03) * sr)); ring(tick(60, rnd), sr, d, BOARD, 1.1, Math.round((dur * 0.8 + 0.13) * sr));
   },
   coins(d, dur, sr, rnd) { const n = 3 + Math.floor(rnd() * 4); for (let k = 0; k < n; k++) { const f = 2700 + rnd() * 1900; ring(tick(10, rnd), sr, d, COIN.map(([m, a, l]) => [f * m, a, l * (0.7 + rnd() * 0.6)]), 0.4 + rnd() * 0.6, Math.round(dur * (k / n) ** 0.8 * (0.85 + rnd() * 0.3) * sr)); } },
+  coin(d, dur, sr, rnd) { const f = 3000 + rnd() * 1500; ring(tick(9, rnd), sr, d, COIN.map(([m, a, l]) => [f * m, a, l * 0.62]), 1); ring(tick(7, rnd), sr, d, COIN.map(([m, a, l]) => [f * 1.09 * m, a, l * 0.4]), 0.42, Math.round((0.03 + rnd() * 0.022) * sr)); ring(tick(70, rnd), sr, d, [[172, 1, 0.012], [390, 0.6, 0.008]], 0.7); },
   gulp(d, dur, sr, rnd) { const n = Math.max(2, Math.round(dur / 0.42)); for (let k = 0; k < n; k++) { const at = Math.round((k / n) * dur * sr), len = Math.round(0.075 * sr); for (let i = 0; i < len; i++) { const u = i / len; d[at + i] += Math.sin(2 * Math.PI * (170 * (i / sr) + 1500 * (i / sr) ** 2)) * Math.sin(Math.PI * u) ** 1.5 * 0.9; } ring(tick(60, rnd), sr, d, THROAT, 0.8, at + Math.round(0.05 * sr)); rub(d, at + len, Math.round(0.12 * sr), sr, 300, 1400, 90, (u) => 0.35 * (1 - u), rnd); } },
   chew(d, dur, sr, rnd) { for (let t = 0; t < dur; t += 0.24 + rnd() * 0.06) for (let k = 0; k < 13; k++) { const at = Math.round((t + (rnd() ** 1.4) * 0.12) * sr); rub(d, at, Math.round((0.003 + rnd() * 0.01) * sr), sr, 1500, 5200, 9, (u) => (1 - u) * (0.3 + rnd() * 0.9), rnd); } },
   tear(d, dur, sr, rnd) { const n = Math.round(dur * sr); rub(d, 0, n, sr, 900, 4800, 46, (k) => (0.4 + 0.6 * k) * hump(0.4)(Math.min(1, k * 1.02)), rnd); for (let k = 0; k < dur * 90; k++) ring(tick(8, rnd), sr, d, [[1900 + rnd() * 1800, 1, 0.003]], 0.5, Math.round(rnd() * n)); },

@@ -15,6 +15,7 @@ import { tomb } from './tomb.js';
 import { load } from './slab.js';
 import { spread } from './spread.js';
 import { found } from './found.js';
+import { coins } from './purse.js';
 import { Gate } from './gate.js';
 import { Stone } from './stone.js';
 import { hint } from './hint.js';
@@ -34,7 +35,8 @@ import { POOR } from '../data/weapons.js';
 //   ui.whisper(text, {dur, where})                    where: 'low' (default), 'mid', 'high'
 //   ui.hint('move'|'strike'|'dodge'|'heavy'|null)
 //   await ui.loot({items:[{kind, id}]})               -> { id, how: 'equip' | 'stow' } | null
-//   await ui.spread({items, from, to, take})          what was in a chest, one touch for each thing: spread.js.  ui.found(thing | {coins}, {x, y}): something small, while the world goes on
+//   await ui.spread({items, from, to, take})          what was in a chest, one touch for each thing: spread.js.  ui.found(thing, {x, y}): something small, while the world goes on
+//   ui.coins(n, {x, y})                               coins, from there into his purse: purse.js
 //   await ui.page() -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused')
 //   await ui.death({places, kills})                   resolves at the tap on "Again".  ui.gone(): his body is no longer there
 //   await ui.ending({depth}) -> 'look' | 'turn'
@@ -74,6 +76,7 @@ export class UI {
   loot(o) { return this.guard(loot(this, o), null); }
   spread(o) { return this.guard(spread(this, o), undefined); }
   found(what, at) { this.guard(found(this, what, at), undefined); }
+  coins(n, at) { try { coins(this, n, at); } catch (e) { console.error('[ui]', e); this.falling?.done(); } }
   page(o) { return this.guard(page(this, o), false); }
   pageResult(key) { return this.guard(pageResult(this, key), undefined); }
   death(o) { return this.guard(death(this, o), undefined); }

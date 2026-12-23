@@ -146,7 +146,7 @@ export class Marks {
   // Coins, or a thing: it comes up from where it was, and it is his.
   *gives(got, at) {
     if (!got) return; const { ui, audio, things } = this.ctx, run = this.run;
-    if (got.coins) { things.earn(got.coins); audio.stuff?.('coins', { dur: 0.3 + got.coins * 0.03, gain: 0.45 }); ui.found?.(got, at); return; }
+    if (got.coins) { things.earn(got.coins); ui.coins?.(got.coins, at); return; }
     ui.found?.(got, at); take(run, got); if (got.kind !== 'weapon') audio.stuff?.('cloth', { dur: 0.35, gain: 0.3 }); if (things.ground.length) { yield 0.7; run.pause(); yield ui.tomb(); run.resume(); }
   }
 
