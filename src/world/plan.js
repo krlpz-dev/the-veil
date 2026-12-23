@@ -13,6 +13,7 @@ export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
 const LANDS = ['foret', 'ruines', 'cour'], STRETCH = [3, 5], FAR = 12;          // places in one country before the next one; the court of the castle ends the way as soon as it has gone this far
 const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14 };
 const LEARNS = [3, 4], APART = 2, OFTEN = 0.6;                                  // the first page is offered there, counted from 0, so that he has time to become somebody else; places between two of them, and then how often there is one
+const FOLLOWS = [3, 5], AGAIN = [3, 4], SITS = { feu: 3, solitude: 2 };          // whoever sells: where he is met first, counted from 0, and how many places later he is met again; where he sits down
 const FORK = 0.68, STRANGE = 0.14;                                              // how often two ways lead out when what comes next allows it; how often somebody does not belong there
 
 // The country of each place. It always begins in the forest.
@@ -60,9 +61,19 @@ function grave(steps, dead) {
   return same ? steps[row] : null;
 }
 
+// Somebody follows all this and sells what he finds. He comes back often enough to be waited for, only sits down where nobody fights, and is always at the last fire. Of two ways, one leads to him.
+function follows(steps, r, always) {
+  if (always) { for (const n of steps.flat()) if (SITS[n.kind] && !n.precedent) n.trader = true; return; }
+  const last = steps.length - 2, seats = (i) => (steps[i] || []).filter((n) => SITS[n.kind] && !n.precedent), sits = (i) => { const l = seats(i), all = l.reduce((v, n) => v + SITS[n.kind], 0); let q = r.next() * all; const n = l.find((n) => (q -= SITS[n.kind]) <= 0) || l[0]; if (n) n.trader = true; };
+  for (let want = r.int(...FOLLOWS), low = FOLLOWS[0], by = [0, -1, 1, -2, 2, 3]; ; by = [0, 1, -1, 2, 3, 4]) {      // nowhere to sit there: a place close to it
+    const i = by.map((d) => want + d).find((i) => i >= low && i <= last - 2 && seats(i).length); if (i === undefined) break; sits(i); low = i + AGAIN[0]; want = i + r.int(...AGAIN);
+  }
+  sits(last);
+}
+
 // Returns { seed, depth, steps: [[node], [node, node], ...], start }: steps[i] = the places one may choose there. A node knows its exits: { side, next: kind, to: node id }.
-// start: the run begins where somebody was hidden. true, or the name of that place.
-export function planRun(seed, meta = {}, { start = null } = {}) {
+// start: the run begins where somebody was hidden. true, or the name of that place. trader: he sits wherever he can (testers).
+export function planRun(seed, meta = {}, { start = null, trader = false } = {}) {
   const r = makeRng(hash(seed, 9137)), depth = Math.max(0, meta.depth | 0), first = !(meta.runs > 1 || meta.deaths > 0 || meta.victories > 0), green = !(meta.victories > 0 || meta.deaths > 2);
   const land = lands(r), shape = kinds(r, land.length, start, first), told = new Set(), t = makeRng(hash(seed, 411));
   const steps = shape.map((list, i) => list.map((kind, k) => {
@@ -73,7 +84,8 @@ export function planRun(seed, meta = {}, { start = null } = {}) {
     return node;
   }));
   const used = new Set(), dead = meta.last ? grave(steps, meta.last) : null; if (dead) for (const n of dead) used.add(ideaOf(n.biome, n.scene));
-  steps.forEach((opts, i) => { const next = steps[i + 1]; for (const n of opts) n.exits = next ? next.map((q, k) => ({ side: next.length > 1 ? (k ? 'right' : 'left') : 'only', next: q.kind, to: q.id })) : []; });
+  follows(steps, makeRng(hash(seed, 733)), trader);
+  steps.forEach((opts, i) => { const next = steps[i + 1]; for (const n of opts) n.exits = next ? next.map((q, k) => ({ side: next.length > 1 ? (k ? 'right' : 'left') : 'only', next: q.kind, to: q.id, ...(q.trader && { trader: true }) })) : []; });
   // A scene never comes twice in a run, nor another that says the same thing: the places with the least choice are served first. The first ones show nobody but the dead.
   const wish = steps.flat().filter((n) => !n.scene).map((n, i) => ({ n, i, names: n.kind === 'depart' && SCENES[n.biome][start]?.wake ? [start] : sceneNames(n.biome, n.kind, n.exits.length).filter((q) => n.place > 1 || !SCENES[n.biome][q].people) })).sort((a, b) => a.names.length - b.names.length || a.i - b.i);
   for (const { n, names } of wish) { const left = names.filter((q) => !used.has(ideaOf(n.biome, q))); n.scene = r.pick(left.length ? left : names); used.add(ideaOf(n.biome, n.scene)); }

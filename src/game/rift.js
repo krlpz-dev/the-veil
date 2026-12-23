@@ -66,11 +66,11 @@ export class Rift {
   // ---- where ----------------------------------------------------------------------------------------------------------
   // On the picture, beside him, where the dead are. The harder it looks, the closer. Never over a way out, never over something he has not found yet.
   spot() {
-    const { hero, world, build, director, stage } = this.ctx, { kit } = director, { rng, map: { r } } = this, w = this.run.regard.weight, mid = stage?.cam?.target?.x || hero.x, least = lerp(r + 0.9, 1.6, w), want = lerp(4.8, 2.6, w), dead = [...this.dead()].map((o) => this.lies(o)), list = this.run.marks.list;
+    const { hero, world, build, director, stage } = this.ctx, { kit } = director, { rng, map: { r } } = this, w = this.run.regard.weight, mid = stage?.cam?.target?.x || hero.x, least = lerp(r + 0.9, 1.6, w), want = lerp(4.8, 2.6, w), dead = [...this.dead()].map((o) => this.lies(o)), list = this.run.marks.list, sits = this.run.trader?.at;
     const tries = [...dead.flatMap((p) => [0, 1, 2].map(() => ({ x: p.x + rng.range(-0.8, 0.8), z: p.z + rng.range(-0.8, 0.8) }))), ...Array.from({ length: 30 }, () => { const a = rng.range(0, Math.PI * 2), d = rng.range(least, 7); return { x: hero.x + Math.sin(a) * d, z: hero.z + Math.cos(a) * d }; })];
     let best = null, top = 0; for (const q of tries) {
       const far = (p) => Math.hypot(p.x - q.x, p.z - q.z), d = far(hero); if (d < least || d > 8 || Math.abs(q.x - mid) > 3.3 || !director.visible(q, -1.2)) continue;
-      if (build.exits.some((x) => far(x) < x.r + r + 0.9) || far(build.entry) < r + 1 || list.some((m) => !m.done && m.kind !== 'body' && far(m) < r + 0.7)) continue;
+      if (build.exits.some((x) => far(x) < x.r + r + 0.9) || far(build.entry) < r + 1 || list.some((m) => !m.done && m.kind !== 'body' && far(m) < r + 0.7) || (sits && (far(sits) < r + 1 || far(sits.pack) < r + 0.8))) continue;
       let ground = 0; for (let i = 0; i < 25; i++) { const a = i * 2.4, k = Math.sqrt(i / 25) * r, x = q.x + Math.sin(a) * k, z = q.z + Math.cos(a) * k; if (kit.onFloor(x, z, world)) ground++; } if (ground < 17) continue;
       const v = 1 + Math.min(3, dead.filter((p) => far(p) < r * 0.75).length) * 1.6 + ground * 0.08 - Math.abs(d - want) * 0.3 - (director.masked(q.x, q.z) ? 2 : 0) + rng.range(0, 0.5); if (v > top) { top = v; best = q; }
     }

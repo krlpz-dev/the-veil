@@ -4,11 +4,16 @@ const ON = { force: true };
 export function clues(d) {
   const { r } = d, page = (x, z, size) => { if (d.depth(x, z) > 0.4) d.decal('page_ground', x, z, size, { rot: r.range(-0.7, 0.7) + (r.chance(0.5) ? Math.PI : 0) }); };
   const p = d.marks.page; if (p) for (let k = 0, a = r.range(0, 6); k < 5; k++, a += r.range(1, 1.5)) page(p.x + Math.cos(a) * r.range(0.9, 2.3), p.z + Math.sin(a) * r.range(0.9, 1.9), r.range(0.52, 0.74)); // the same torn sheets lie there
-  for (const e of d.exits) {
+  for (const [i, e] of d.exits.entries()) {
     const s = e.x > 0 ? 1 : -1, [ox, oz] = e.out || [0, -1];                                    // which way it leads
     const at = (ahead, side) => [e.x + ox * ahead - oz * side, e.z + oz * ahead + ox * side];   // metres beyond the threshold, metres to its right
-    SIGNS[e.next]?.(d, e, s, at, page);
+    SIGNS[e.next]?.(d, e, s, at, page); if (d.node.exits[i]?.trader) sells(d, s, at);
   }
+}
+// Somebody sells there. He leaves one thing of each kind on a post, where whoever comes sees it, with something that burns.
+function sells(d, s, at) {
+  const put = (a, b) => { const [x, z] = at(a, b); return d.depth(x, z) > (d.abyss ? 0.12 : -0.35) ? d.set('trader_sign', x, z, { ...ON, s: 1.15, flip: b * s < 0, soft: true }) : null; };
+  const o = s * (d.exits.length > 1 ? 1 : d.r.chance(0.5) ? 1 : -1), p = put(-1.7, 1.75 * o) || put(-1.7, -1.75 * o) || put(-2.3, 1.4 * o) || put(-2.3, -1.4 * o) || put(-0.8, 1.45 * o) || put(-0.8, -1.45 * o); if (p) d.light('candles', p.x, p.z + 0.35, { y: 0.9, radius: 3.4, intensity: 0.95, far: true });
 }
 const SIGNS = {
   // Its light comes to meet us through the opening.

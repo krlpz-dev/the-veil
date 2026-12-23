@@ -1006,6 +1006,17 @@
       "Your hand closes on a bone."
     ]
   },
+  "TRADER": {
+    "first": "Have a look, I buy things too.",
+    "again": "You are still alive, good.",
+    "short": "You do not have enough coins.",
+    "full": "Your bag is full.",
+    "empty": "He has nothing left to sell.",
+    "none": "You have nothing to sell.",
+    "gone": "He will not come back.",
+    "buy": "Buy",
+    "sell": "Sell"
+  },
   "DEATH": {
     "here": "Here you lie.",
     "gone": "Here you lay.",

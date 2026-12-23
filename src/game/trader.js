@@ -1,0 +1,103 @@
+import { segSeg } from '../core/mathx.js';
+import { hash, makeRng } from '../core/rng.js';
+import { price, SOLD, worth } from '../data/prices.js';
+import { TRADER } from '../data/texts.en.js';
+import { GEAR } from '../data/wear.js';
+import { BEHIND } from '../anim/seat.js';
+import { air } from '../world/collide.js';
+import { kneels, rises } from './reach.js';
+import { remedy } from './start.js';
+import { BAG, QUICK, thing } from './things.js';
+
+// An old man who walks behind the disaster with his shop on his back. He sits down beside the way, lays out what he has found, and follows whoever comes with his eyes.
+// The dead do not look at him. Whoever strikes him has seen him for the last time.
+//   what there is of him in a place: src/world/trader.js. When he is met: src/world/plan.js. What things cost: src/data/prices.js. His page: src/ui/trade.js
+const LOOK = { hair: null, beard: null, top: 'coat', legs: 'boots', cape: 'hood', dyes: { cape: [0.92, 0.8, 0.66], top: [0.98, 0.86, 0.7], legs: [0.8, 0.74, 0.66] } };
+const SEES = 6.5, TURNS = 1.25, SKIN = 0.2;                                     // metres: he looks at who is that near; radians: his neck goes no farther; the thickness of him
+const POTS = [6, 13], HEARD = 13;                                               // seconds between two sounds of his pots; metres: from there one hears them
+const WICKS = [[0, 0.54], [-0.14, 0.35], [0.13, 0.33], [0, 0.15]], NIGHT = 0.9;  // where his candles burn; seconds of dark in which he goes
+const SHELF = 4, SPARE = 7, STANDS = [0, 0.5, -0.5, 0.9, -0.9], FRONT = 0.92, ROOM = 0.25;   // what lies on his cloth, and what he has to replace what somebody already owns; from where one looks at it, best first: radians, metres
+
+// What he has with him: something for the wounds, something to wear, something to hold, and what nobody understands. The same for all of them who are there.
+export function stock(seed, step = 5) {
+  const rng = makeRng(hash(seed, 911)), out = [], good = step >= 6, add = (t) => { if (t && !out.some((q) => q.id === t.id)) out.push(t); }, any = (l) => thing(rng.pick(l));
+  const wear = () => any(SOLD.wear.filter((id) => good || GEAR[id].worth < 2 || rng.chance(0.4))), arm = () => any(SOLD.weapon.filter((id) => id !== 'or' || (good && rng.chance(0.3))));
+  add(remedy(rng)); add(rng.chance(0.62) ? wear() : arm()); add(rng.chance(0.7) ? any(SOLD.relic) : any(SOLD.bone)); add(rng.chance(0.5) ? remedy(rng) : arm());
+  for (let k = 0; out.length < SPARE && k < 40; k++) add([wear, arm, () => any(SOLD.relic), () => remedy(rng)][k % 4]());
+  return out;
+}
+
+export class Trader {
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.sure = false; this.reset(); }        // sure: for whoever wants to meet him (?trader=1)
+  reset() { this.leaves(); this.met = 0; this.gone = false; }
+  get here() { return !!this.at && !this.gone; }
+
+  // ---- a place --------------------------------------------------------------------------------------------------------
+  enter(build, node) {
+    this.leaves(); const { ctx, run } = this, at = build.marks?.trader; if (!at) return; if (this.gone) { this.empties(at); return; } const { stage, audio } = ctx, put = (id, p, o) => stage.sprite?.(id, p.x, p.z, o) || { remove() {} }, flip = at.side < 0;
+    this.at = at; this.build = build; this.shelf = stock(node.seed ?? 1, node.step); this.sold = new Set(); this.laid = null; this.pots = 2.5; this.said = false;
+    const s = Math.sin(at.yaw), c = Math.cos(at.yaw), him = { x: at.x + s * BEHIND * 0.5, z: at.z + c * BEHIND * 0.5 };                                                                    // his feet are in front of the middle of him
+    this.load = [put('trader_pack', at.pack, { flip }), put('bundle', { x: him.x - s * BEHIND, z: him.z - c * BEHIND - 0.04 }, { flip, s: 0.95 }), put('trader_wares', at.cloth, { flip }), put('candles', at.candle, { s: 0.9 })];
+    this.fires = WICKS.map(([x, y]) => stage.fx.flame?.({ x: at.candle.x + x * 0.9, y: y * 0.9, z: at.candle.z }, 0.9, 'candles')).filter(Boolean); for (const f of this.fires) f.index = at.light;
+    const make = () => { if (this.at !== at || this.gone) return; const b = (this.body = ctx.makeBody('hero', null, { hero: true, look: LOOK })); b.x = him.x; b.y = 0; b.z = him.z; b.yaw = at.yaw; b.anim.pose('seat_hand', { loop: true, blend: 0 }); b.sheath?.sleep?.(); b.update(1 / 60); }, wait = ctx.kit.clothes?.(LOOK); if (wait) wait.then(make, make); else make();
+    const m = run.marks.add('trader', at.cloth); m.waits = false; audio.keep?.('tin', 0.7, 3); ctx.ui.brings?.('pedlar'); this.mark = m;
+  }
+  // Nobody sits there any more: one walks through, and there is no light.
+  empties(at) { const { stage, world } = this.ctx, f = stage.lights?.fires?.[at.light]; for (let i = at.from; i < at.to; i++) if (world.solids?.[i]) world.solids[i].off = true; if (f) f.lit = 0; }
+  leaves() { for (const o of [...(this.load || []), ...(this.fires || [])]) o.remove(); this.body?.dispose(); this.load = this.fires = this.body = this.at = this.build = this.mark = null; }
+  dispose() { this.leaves(); }
+
+  // ---- every picture ---------------------------------------------------------------------------------------------------
+  update(dt) {
+    const { at, body: b } = this; if (!at || this.gone || !b) return; const { hero, audio } = this.ctx, dx = hero.x - b.x, dz = hero.z - b.z, d = Math.hypot(dx, dz);
+    const off = Math.atan2(dx, dz) - at.yaw, turn = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))); if (hero.alive && d < SEES && turn < TURNS) b.look(hero.x, 1.25, hero.z); else b.look(null);
+    b.update(dt); if ((this.pots -= dt) > 0) return; this.pots = POTS[0] + Math.random() * (POTS[1] - POTS[0]);
+    if (d < HEARD) audio.stuff?.('tin', { dur: 0.7, gain: 0.2 * (1 - d / HEARD) ** 0.7, rate: 0.85 + Math.random() * 0.2, x: at.pack.x - hero.x });
+  }
+  // Every step of the clock: is there iron in him? In a fight nobody means him.
+  step() {
+    const { at, body: b } = this, { hero, director } = this.ctx; if (!at || this.gone || !b || hero.phase !== 'hit' || director.engaged > 0) return; const e = hero.body?.blade; if (!e?.on || !hero.weapon) return;
+    if (segSeg(e.ax, e.ay, e.az, e.bx, e.by, e.bz, b.x, 0.35, b.z, b.x, 1.2, b.z, HIT).d2 < (SKIN + e.r) ** 2) this.flees();
+  }
+  // His light goes out. When one sees again there is only the grass he had flattened, and he will not come back. told: one of the others has done it.
+  flees(told = false) {
+    if (this.gone) return; this.gone = true; const { ctx, run, at } = this, { stage, audio, net } = ctx; for (const n of run.plan?.steps.flat() || []) { delete n.trader; for (const x of n.exits) delete x.trader; } if (!told) net?.say?.('fled', {});
+    if (!at) return; if (this.mark) this.mark.done = true; ctx.ui.screen?.onfled?.(); this.empties(at);
+    audio.play('light_out', { gain: 0.5 }); audio.stuff?.('tin', { dur: 0.7, gain: 0.4, rate: 0.7, x: at.x - ctx.hero.x }); let t = 0; stage.lights.dark = 1; for (const o of [...this.load, ...this.fires]) o.remove(); if (this.body) this.body.group.visible = false;
+    run.script((function* () { yield (dt) => { t += dt; stage.lights.dark = Math.max(0, 1 - Math.max(0, t - NIGHT * 0.45) / (NIGHT * 0.55)); return t >= NIGHT; }; stage.lights.dark = 0; run.lines.say(TRADER.gone, 2.6, 'low', 3); })());
+  }
+
+  // ---- what is bought and sold ------------------------------------------------------------------------------------------
+  // What still lies there for him. What he already has is not laid down, unless it is something one uses up; what was sold leaves an empty place.
+  get wares() {
+    const { things } = this.ctx, wanted = (t) => t.kind === 'item' || t.kind === 'bone' || !things.has(t.id); this.laid ||= this.shelf.map((t, i) => i).filter((i) => !this.sold.has(i) && wanted(this.shelf[i])).slice(0, SHELF);
+    return this.laid.filter((i) => !this.sold.has(i)).map((i) => ({ t: this.shelf[i], i, cost: price(this.shelf[i]) }));
+  }
+  // What he could leave there: the weapon on his back, what is in his bag and under his fingers, never what he holds or wears.
+  get his() { const { things } = this.ctx; return ['rest', ...BAG, ...QUICK].map((place) => ({ place, t: things.at[place] })).filter(({ t }) => t).map((o) => ({ ...o, gives: worth(o.t) })); }
+  can(i) { const { things } = this.ctx, t = this.shelf[i]; return !t || this.sold.has(i) || this.gone ? 'gone' : things.coins < price(t) ? 'short' : things.finds(t) ? 'yes' : 'full'; }
+  buys(i) {
+    const { things, net, bus } = this.ctx, t = this.shelf[i], how = this.can(i); if (how !== 'yes') return how; const n = price(t);
+    things.pay(n); this.sold.add(i); this.run.offered.add(t.id); this.run.marks.puts(t); net?.say?.('sold', { i }); bus.emit('trade', { what: 'buys', thing: t, coins: n }); return 'yes';
+  }
+  sells(place) { const { things, bus } = this.ctx, t = things.at[place]; if (!t || this.gone || !things.lets(t)) return 0; const n = worth(t); if (!things.lose(t)) return 0; things.earn(n); bus.emit('trade', { what: 'sells', thing: t, coins: n }); return n; }
+  // Somebody comes in later: he hears what is sold, and whether anybody still sells.
+  welcomes(seat) { const { net } = this.ctx; if (this.gone) net.say('fled', {}, seat); else if (this.at) for (const i of this.sold) net.say('sold', { i }, seat); }
+  // One of the others was quicker.
+  taken(i) { if (!this.sold) return; this.sold.add(i); this.ctx.ui.screen?.onsold?.(i); }
+
+  // He goes round the cloth, kneels down, and the old man lets him look.
+  *deals(m) {
+    const { ctx, run, at } = this, { hero, world, ui, net } = ctx; run.hold(); let to = null; for (const a of STANDS) { const x = at.cloth.x + Math.sin(at.yaw + a) * FRONT, z = at.cloth.z + Math.cos(at.yaw + a) * FRONT; if (air(x, z, x, z, world, 0) > ROOM) { to = { x, z }; break; } }
+    if (to && Math.hypot(hero.x - to.x, hero.z - to.z) > 0.25) { let t = 0; const on = (hero.auto = { ...to, speed: hero.pace }); yield (dt) => (t += dt) > 2.6 || hero.auto !== on || Math.hypot(hero.x - to.x, hero.z - to.z) < 0.12; hero.auto = null; }
+    const still = () => hero.alive && hero.phase === 'free' && this.here; if (!still()) { run.release(); return; }
+    hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); run.look(at.x * 0.5 + at.cloth.x * 0.5, at.cloth.z - 0.6, 0.9, 1.5); yield 0.22; kneels(hero); yield 0.42;
+    if (still()) { const waits = !net?.busy; if (waits) run.pause(); yield ui.trade(this.page()); if (waits) run.resume(); }
+    this.met++; rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.away = false; m.asked = false;
+  }
+  page() {
+    const me = this, { things } = this.ctx, says = !this.said ? (this.met ? TRADER.again : TRADER.first) : ''; this.said = true;
+    return { says, get wares() { return me.wares; }, get his() { return me.his; }, get coins() { return things.coins; }, can: (i) => me.can(i), buy: (i) => me.buys(i), sell: (p) => me.sells(p) };
+  }
+}
+const HIT = { s: 0, t: 0, d2: 0 };

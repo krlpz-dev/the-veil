@@ -96,9 +96,13 @@ export const level = (x, y, t) => LEVEL[(B4[((y & 3) << 2) | (x & 3)] << 8) | t]
 
 // ---- pictures
 
-const cache = new Map();
+// A picture, fetched once, or null. A phone loses its network now and then: a few tries, further and further apart.
+const cache = new Map(), TRIES = 3;
 export function image(url) {
-  if (!cache.has(url)) cache.set(url, new Promise((ok) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => { cache.delete(url); ok(null); }; i.src = url; }));
+  if (!cache.has(url)) cache.set(url, new Promise((ok) => {
+    const go = (n) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => { if (n < TRIES) setTimeout(go, 500 * n * n, n + 1); else { cache.delete(url); ok(null); } }; i.src = url; };
+    go(1);
+  }));
   return cache.get(url);
 }
 

@@ -66,6 +66,8 @@ export class SilentUI {
     if (!items.length) throw new Error('empty hands'); this.log.push('take:' + items.map((t) => t.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('take: nowhere');
     for (const t of items.slice(0, items.length - (this.leaves || 0))) { const yes = this.choose ? this.choose(t) : true; if (yes === false) leave(t); else if (yes !== null && finds(t)) keep(t); }
   }
+  // Kneels down in front of whoever sells. `deal`: what is done there with his page.
+  async trade(o) { this.log.push('trade'); for (const w of o.wares) if (!(w.cost > 0) || !w.t.id) throw new Error('sold for nothing'); await this.deal?.(o); }
   coins(n, at) { if (!(n > 0) || !Number.isFinite(at.x + at.y)) throw new Error('coins from nowhere'); this.log.push('coins:' + n); }
   async page() { this.log.push('page'); return this.look ?? true; }
   // `lets`: which of the three he knows he lets go of, false when he leaves this one.

@@ -13,6 +13,8 @@ import { Bag } from './bag.js';
 import { pack } from './pack.js';
 import { load } from './prints.js';
 import { take } from './take.js';
+import { Scene } from './scene.js';
+import { trade } from './trade.js';
 import { coins } from './purse.js';
 import { Stone } from './stone.js';
 import { hint } from './hint.js';
@@ -69,6 +71,9 @@ export class UI {
   title(o) { return this.guard(title(this, o), undefined).then(() => this.warm()); }
   tale() { return this.guard(tale(this), undefined); }
   take(o) { return this.guard(take(this, o), null); }
+  trade(o) { return this.guard(trade(this, o), null); }
+  // The painting of somebody who is not far away: it is there when he is met.
+  brings(id) { return Scene.brings(this, id).catch(() => null); }
   coins(n, at) { try { coins(this, n, at); } catch (e) { console.error('[ui]', e); this.falling?.done(); } }
   page(o) { return this.guard(page(this, o), false); }
   pageResult(key, o) { return this.guard(pageResult(this, key, o), null); }

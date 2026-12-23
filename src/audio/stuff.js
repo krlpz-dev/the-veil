@@ -11,7 +11,9 @@
 //   nail    one stroke of a nail on dry skin
 //   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
 //   halo    light that swells, takes everything and goes
-const BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
+//   tin     a few pots that touch, on somebody's back
+const POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
+  BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
   TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], DEEP = [[58, 0.7, 0.15], [97, 0.9, 0.10], [149, 1, 0.07], [226, 0.8, 0.045], [338, 0.5, 0.03]], SLATE = [[310, 0.9, 0.016], [640, 1, 0.011], [1130, 0.8, 0.007], [2050, 0.5, 0.005]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]], BELL = [[0.5, 0.75, 1.5], [1, 1, 0.95], [1.19, 0.62, 0.72], [1.51, 0.3, 0.55], [2, 0.72, 0.5], [2.53, 0.3, 0.3], [2.66, 0.34, 0.27], [3.02, 0.4, 0.22], [4.16, 0.28, 0.13], [5.43, 0.2, 0.08], [6.8, 0.14, 0.05]], STICK = [[330, 0.8, 0.013], [710, 1, 0.009], [1480, 0.75, 0.006], [2900, 0.5, 0.0035]];
 
 function ring(x, sr, out, modes, gain = 1, at = 0) {
@@ -117,6 +119,7 @@ const MAKE = {
     while (t < go) { const k = t / go; ring(tick(24, rnd), sr, d, HINGE.map(([f, a, l]) => [f * (0.9 + k * 0.25), a, l]), (0.9 + rnd() * 1.1) * Math.sin(Math.PI * Math.min(1, k * 1.1 + 0.05)) ** 0.7, Math.round(t * sr)); rate += (rnd() - 0.42) * 9; t += (0.7 + rnd() * 0.6) / Math.max(16, rate); }
     ring(tick(90, rnd), sr, d, BOARD, 2.6, Math.round((dur * 0.8 + 0.03) * sr)); ring(tick(60, rnd), sr, d, BOARD, 1.1, Math.round((dur * 0.8 + 0.13) * sr));
   },
+  tin(d, dur, sr, rnd) { const n = 2 + Math.floor(rnd() * 3); let t = 0.01; for (let k = 0; k < n; k++) { const f = (rnd() < 0.5 ? 520 : 830) * (0.9 + rnd() * 0.25); ring(tick(26, rnd), sr, d, POT.map(([m, a, l]) => [f * m, a, l * (0.7 + rnd() * 0.6)]), (0.35 + rnd() * 0.5) * (1 - 0.6 * (t / dur)), Math.round(t * sr)); t += dur * (0.1 + rnd() * 0.22); } },
   coins(d, dur, sr, rnd) { const n = 3 + Math.floor(rnd() * 4); for (let k = 0; k < n; k++) { const f = 2700 + rnd() * 1900; ring(tick(10, rnd), sr, d, COIN.map(([m, a, l]) => [f * m, a, l * (0.7 + rnd() * 0.6)]), 0.4 + rnd() * 0.6, Math.round(dur * (k / n) ** 0.8 * (0.85 + rnd() * 0.3) * sr)); } },
   coin(d, dur, sr, rnd) { const f = 3000 + rnd() * 1500; ring(tick(9, rnd), sr, d, COIN.map(([m, a, l]) => [f * m, a, l * 0.62]), 1); ring(tick(7, rnd), sr, d, COIN.map(([m, a, l]) => [f * 1.09 * m, a, l * 0.4]), 0.42, Math.round((0.03 + rnd() * 0.022) * sr)); ring(tick(70, rnd), sr, d, [[172, 1, 0.012], [390, 0.6, 0.008]], 0.7); },
   gulp(d, dur, sr, rnd) { const n = Math.max(2, Math.round(dur / 0.42)); for (let k = 0; k < n; k++) { const at = Math.round((k / n) * dur * sr), len = Math.round(0.075 * sr); for (let i = 0; i < len; i++) { const u = i / len; d[at + i] += Math.sin(2 * Math.PI * (170 * (i / sr) + 1500 * (i / sr) ** 2)) * Math.sin(Math.PI * u) ** 1.5 * 0.9; } ring(tick(60, rnd), sr, d, THROAT, 0.8, at + Math.round(0.05 * sr)); rub(d, at + len, Math.round(0.12 * sr), sr, 300, 1400, 90, (u) => 0.35 * (1 - u), rnd); } },

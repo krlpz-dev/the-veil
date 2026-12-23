@@ -5,8 +5,9 @@ import { grid, image } from './press.js';
 //             A wood is round her, as far as that light goes: a great trunk beside her, others behind, and some leaves in front of her
 // One canvas for the whole visit: the white she leaves goes out behind the first words (tale.js).
 //   air.fit(vw, vh)  air.load(base)  air.wood
+// What moves in the paintings of those one meets is printed with it too: scene.js.
 
-const HEAD = /* glsl */`#version 300 es
+export const HEAD = /* glsl */`#version 300 es
 precision highp float;
 uniform vec2 uSize; uniform float uT; uniform sampler2D uFlow; out vec4 o;
 const float SCREEN[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
@@ -135,9 +136,13 @@ export class Vapour {
   make() {
     const { gl } = this; this.on = false; if (!gl || gl.isContextLost()) return;
     const part = (kind, text) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); return s; }, face = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }';
-    const p = gl.createProgram(); gl.attachShader(p, part(gl.VERTEX_SHADER, face)); gl.attachShader(p, part(gl.FRAGMENT_SHADER, HEAD + LADY)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { for (const s of gl.getAttachedShaders(p)) console.warn('[vapour]', gl.getShaderInfoLog(s)); return; }
-    const at = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const { name } = gl.getActiveUniform(p, i); at[name] = gl.getUniformLocation(p, name); } this.herself = { p, at };
+    // text: what is painted. It comes with what all of them know (HEAD). Null when the card does not understand it.
+    this.brew = (text) => {
+      const p = gl.createProgram(); gl.attachShader(p, part(gl.VERTEX_SHADER, face)); gl.attachShader(p, part(gl.FRAGMENT_SHADER, HEAD + text)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { for (const s of gl.getAttachedShaders(p)) console.warn('[vapour]', gl.getShaderInfoLog(s)); return null; }
+      const at = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const { name } = gl.getActiveUniform(p, i); at[name] = gl.getUniformLocation(p, name); } return { p, at };
+    };
+    this.brewed = new Map(); if (!(this.herself = this.brew(LADY))) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.of(-1, -1, 3, -1, -1, 3), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); this.maps = {}; this.on = true;
     this.keep('uFlow', (this.air ||= flow()), { w: N, h: N, as: gl.RGBA8, of: gl.RGBA, wrap: true }); for (const [name, a] of this.kept) if (name !== 'uFlow') this.keep(name, ...a);
@@ -167,6 +172,8 @@ export class Vapour {
     for (const [name, at] of Object.entries(which.at)) { const map = this.maps[name], v = set[name]; if (map) { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, map); gl.uniform1i(at, n++); } else if (typeof v === 'number') gl.uniform1f(at, v); else if (v) gl[`uniform${v.length}f`](at, ...v); }
     gl.activeTexture(gl.TEXTURE0); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
+  // Another painting than hers (scene.js): text is brewed the first time it is asked for.
+  other(text, set) { if (!this.on) return; if (!this.brewed.has(text)) this.brewed.set(text, this.brew(text)); const which = this.brewed.get(text); if (which) this.draw(which, set); }
   // tall: 1, or a little nearer.  y: where her heart is on the screen.  touch: [x, y, k], in css px.
   // deep: how far into the wood one sees.
   lady({ t, gone = 0, light = 0.3, rise = 1, breath = 0, white = 0, dim = 1, tall = 1, y = HEIGHT, touch = null, deep = 0 }) {

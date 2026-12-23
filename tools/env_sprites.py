@@ -48,6 +48,7 @@ SHEETS = {
     'court': (4, 3, ['loom', 'stairs_down', 'collapse', 'chandelier', 'chair_covered', 'helmets', 'block', 'anvil', 'coffins', 'trough', 'scaffold', 'firewood']),
     'people': (4, 3, ['kneel_a', 'kneel_b', 'kneel_c', 'kneel_d', 'stand_a', 'stand_b', 'stand_c', 'stand_d', 'sit_a', 'grave_man', 'grave_burst', 'table_long']),
     'start': (4, 3, ['chest', 'chest_open', 'barrel_open', 'bag', 'beams', 'hearth', 'trapdoor', 'wall_burnt', 'cave', 'blankets', 'mule', 'ash_heap']),
+    'trader': (3, 1, ['trader_pack', 'trader_wares', 'trader_sign']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
 }
 
@@ -209,6 +210,11 @@ ITEMS = {
     'blankets': dict(w=1.55, a=(.5, .60), m='cloth', lum=.27, sat=.6, cut=2, like='bones', h=.2, flat=True, set=['foret', 'ruines']),
     'mule': dict(w=2.3, a=(.52, .66), m='cloth', lum=.24, sat=.65, cut=2, like='corpse_lying', h=.6, solid=.55, cast=.2, set=['foret', 'ruines']),
     'ash_heap': dict(w=1.7, a=(.5, .60), m='stone', lum=.24, sat=.6, cut=1, like='bones', h=.3, set=['foret', 'ruines']),
+
+    # who follows behind, and sells what he finds there: what he bears, what he has laid down, and what he hangs where he has passed
+    'trader_pack': dict(w=1.0, a=(.5, .93), m='wood', lum=.24, sat=.6, cut=1, like='lectern', h=1.9, solid=.34, cast=.3, set=['foret', 'ruines', 'cour']),
+    'trader_wares': dict(w=1.75, a=(.5, .52), m='cloth', lum=.36, sat=.85, cut=1, like='bones', h=.2, flat=True, set=['foret', 'ruines', 'cour']),
+    'trader_sign': dict(w=.88, a=(.52, .95), m='wood', lum=.25, sat=.6, cut=1, keep=.3, like='lantern_post', h=1.9, solid=.1, cast=.08, set=['foret', 'ruines', 'cour']),
 
     'banner_2': dict(w=1.5, a=(.5, 1), m='cloth', lum=.2, sat=1.0, cut=2, like='banner', h=2.1, hang=True),
     'sconce': dict(w=.3, a=(.22, 1), m='iron', lum=.22, sat=.7, cut=2, like='banner', h=.66, sway=0, hang=True, fire=[[0, .55]]),

@@ -72,6 +72,21 @@ const CSS = `
 .veil .plate3.main i{border-color:#6f897e}
 .veil .plate3.lit{filter:brightness(1.45);box-shadow:inset 0 2px 6px #000c,0 0 0 2px #0b0d0d,0 0 0 3px #6f897e}
 .veil .late{position:absolute;left:0;right:0;padding:0 30px;text-align:center;font-size:19px;line-height:1.25;color:#8ba497;pointer-events:none;text-shadow:0 0 4px #0b0b0c,0 0 10px #0b0b0c,0 0 2px #0b0b0c}
+.veil .all{inset:0;pointer-events:none}
+.veil .ware{position:absolute;left:0;top:0;padding:0;display:flex;align-items:flex-end;justify-content:center;will-change:transform}
+.veil .cost{display:flex;align-items:center;justify-content:center;gap:5px;font-size:24px;line-height:1;color:#ead9ac;font-variant-numeric:lining-nums;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 8px #0b0b0c;pointer-events:none}
+.veil .cost b{font-weight:400}
+.veil .cost.dear{color:#b9b19b;opacity:.6}
+.veil .cost.red b{color:#d8775b}
+.veil .cost.alone{margin-top:14px;font-size:28px}
+.veil .plate3 .cost{margin-left:14px;font-size:27px}
+.veil .bar{position:absolute;left:0;right:0;bottom:calc(6px + var(--b));height:64px;display:flex;align-items:center;justify-content:center;gap:4px}
+.veil .mode{position:relative;width:min(33vw,170px);height:64px;display:flex;align-items:center;justify-content:center;padding:0}
+.veil .mode.on::before{content:"";position:absolute;left:32%;right:32%;bottom:8px;height:2px;background:#d9d0b8}
+.veil .sum3{display:flex;align-items:center;justify-content:center;gap:8px;min-width:104px;pointer-events:none}
+.veil .his{position:absolute;left:0;right:0;padding:0 34px;text-align:center;font-size:21px;line-height:1.25;color:#d8d0ba;text-wrap:balance;pointer-events:none;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}
+.veil .sum3 .dots{margin-right:-15px}
+.veil .flies{left:0;top:0;z-index:3;pointer-events:none}
 .veil .others{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px}
 .veil .cure{display:flex;flex-direction:column;align-items:stretch;gap:8px;font-size:18px;line-height:1.1;color:#d9d0b8}
 .veil .cure .slot{position:relative}

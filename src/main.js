@@ -8,7 +8,7 @@ import { Beat, remember, remembered } from './gfx/pace.js';
 import { GEAR } from './data/wear.js';
 
 // The door. The title needs almost nothing and shows at once; the game itself arrives behind it.
-// ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute ?biome=ruines ?depart=grotte ?weapon=hache ?know=tear,noon (what the black pages have taught him) ?rift=1 (the ground gives way wherever he goes) ?width=540 ?skip=1 (no title) ?tale=1 (what happened before, even with ?skip) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?still=1 (nothing moves by itself, window.T drives)
+// ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute ?biome=ruines ?depart=grotte ?weapon=hache ?know=tear,noon (what the black pages have taught him) ?rift=1 (the ground gives way wherever he goes) ?trader=1 (somebody sells wherever he can sit down) ?width=540 ?skip=1 (no title) ?tale=1 (what happened before, even with ?skip) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?still=1 (nothing moves by itself, window.T drives)
 const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
 const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still'), eye = window.EYE;       // eye: the stone that shows while all this comes (eye.js, inside the page). Its left half: these lines and the title. Its right half: the game
 
@@ -19,7 +19,7 @@ async function load(ui, audio) {
   size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
   await kit.loader.first((v) => { ui.progress = v; eye?.half(1, v * 0.8); });
   window.T = makeT(game, still);
-  game.run.rift.sure = flag('rift');
+  game.run.rift.sure = flag('rift'); game.run.trader.sure = flag('trader');
   await game.run.prepareAsync({ seed: q.has('seed') ? num('seed', 1) : undefined, step: num('node', 1), kind: q.get('kind'), weapon: q.get('weapon') || (q.has('node') || q.has('kind') ? 'epee' : null), wear: q.has('wear') ? dressed(q.get('wear')) : null, biome: q.get('biome'), depart: q.get('depart') });
   if (q.has('know')) window.T.knows(...q.get('know').split(','));
   game.run.tells = flag('tale') || (!flag('skip') && !q.has('node'));

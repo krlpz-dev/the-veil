@@ -14,6 +14,7 @@ import { BROKEN, DEAD, Regard, SEEN } from './regard.js';
 import { Omens } from './omens.js';
 import { Hunt } from './hunt.js';
 import { Rift } from './rift.js';
+import { Trader } from './trader.js';
 import { wakes } from './lady.js';
 import { Tally } from './tally.js';
 
@@ -27,14 +28,14 @@ export class Run {
     this.co = new Co();                    // clock time: nights, pages, menus
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
-    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.rift = new Rift(this); this.first = new First(this); this.tally = new Tally(this.ctx);
+    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.rift = new Rift(this); this.trader = new Trader(this); this.first = new First(this); this.tally = new Tally(this.ctx);
     this.tells = false; this.told = false; this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who)), on('cast', (e) => { if (e.bone && e.what === 'sent' && e.hero === this.ctx.hero) this.regard.add(BROKEN); })];
   }
   // What the world remembers: his own past, or that of whoever opened the door.
   get world() { return this.shared || this.ctx.meta; }
-  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.hunt.dispose(); this.tally.dispose(); }
+  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.hunt.dispose(); this.trader.dispose(); this.tally.dispose(); }
 
   // ---- small levers used by the scripts -------------------------------------------------------------------------------
   script(gen) { return this.co.run(gen); }
@@ -71,7 +72,7 @@ export class Run {
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.setLid(1); this.air(0);
-    this.plan = kit.planRun(seed, this.world, { start }); this.regard.reset(step); this.omens.reset(); this.hunt.reset(seed); this.rift.reset(seed);
+    this.trader.reset(); this.plan = kit.planRun(seed, this.world, { start, trader: this.trader.sure }); this.regard.reset(step); this.omens.reset(); this.hunt.reset(seed); this.rift.reset(seed);
     this.firstLife = kit.meta.isFirstRun(ctx.meta);
     const node = this.nodeAt(step, kind, biome);
     const go = () => { this.build(node); this.hidden = hide(this); this.state = 'ready'; }, wait = kit.need?.(kit.generateZone(node, this.world));
@@ -83,7 +84,7 @@ export class Run {
   // The first place that is about this hard (testers can ask for a kind or a country the plan did not choose there).
   nodeAt(step, kind = null, biome = null) {
     const all = this.plan.steps.flat(), near = Math.min(...all.map((q) => Math.abs(q.step - step))), list = all.filter((q) => Math.abs(q.step - step) === near), fit = (q) => (!kind || q.kind === kind) && (!biome || q.biome === biome), n = list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0];
-    return fit(n) ? n : { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: null, budget: undefined, id: n.id + '*' };
+    return fit(n) ? n : { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: null, budget: undefined, trader: this.trader.sure && /feu|solitude/.test(kind || n.kind), id: n.id + '*' };
   }
 
   // A new life: words first, then the light comes back.
@@ -119,7 +120,7 @@ export class Run {
     stage.build(b);
     g.juice.lead(0, true);
     ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6;
-    this.marks.enter(b, node);
+    this.marks.enter(b, node); this.trader.enter(b, node);
     director.enter(b, followers); this.omens.enter(b); this.hunt.enter(b); this.rift.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
     ctx.bus.emit('zone', { build: b, node }); net?.entered();
@@ -182,7 +183,7 @@ export class Run {
   // ---- every picture ---------------------------------------------------------------------------------------------------
   update(real, sim) {
     const { hero, build, director } = this.ctx;
-    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.rift.update(real); this.omens.update(real, sim);
+    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.rift.update(real); this.trader.update(real); this.omens.update(real, sim);
     if (this.state !== 'place' || !build) return;
     if (sim > 0 && !this.leaving && this.ctx.net?.busy && (this.playing || this.fallen)) this.ctx.net.leave(sim, build);
     this.lines.update(real); this.first.update(real);
