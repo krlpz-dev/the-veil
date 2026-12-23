@@ -31,7 +31,7 @@ export const lightUniforms = {
   uGazeCol: { value: new Vector3(0.36, 1.0, 0.42) },
   uFirePos: { value: array(MAX_FIRES, () => new Vector4(0, -99, 0, 0)) },   // xyz, radius in metres (0: off)
   uFireCol: { value: array(MAX_FIRES, () => new Vector3(0, 0, 0)) },        // colour x intensity x flicker
-  uFireRow: { value: new Float32Array(MAX_FIRES) },                         // row of the fire in uPolarFire
+  uFireRow: { value: new Float32Array(MAX_FIRES) },                         // row of the fire in uPolarFire (-1: it goes through everything)
   uFireChan: { value: array(MAX_FIRES, () => new Vector4(1, 0, 0, 0)) },    // its channel in uFireMap
   uFireMap: { value: ALL_LIT },                      // ground: what each fire of the place reaches
   uFireRect: { value: new Vector4(0, 0, 1, 1) },     // corner xz, 1 / size
@@ -141,6 +141,7 @@ float fireVis(int i, vec3 p) {
 #if defined(LIT_PLAIN)
   return 1.0;
 #else
+  if (uFireRow[i] < 0.0) return 1.0;                                           // somebody's own light: nothing stands in its way
 #ifdef LIT_GROUND
   if (gFires.x < 0.0) gFires = textureLod(uFireMap, (p.xz - uFireRect.xy) * uFireRect.zw, 0.0);
   float v = dot(gFires, uFireChan[i]);

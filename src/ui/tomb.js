@@ -2,14 +2,15 @@ import { grid, Sheet, COLD, BLOOD } from './press.js';
 import { Say } from './say.js';
 import { Word } from './word.js';
 import { switches } from './pause.js';
+import { deeds } from './deeds.js';
 import { Slab, Loose, DARK, WALL } from './slab.js';
 import { soundOf } from '../data/weapons.js';
 
 // He looks at himself. The stone shuts, its eye goes up, and his own tomb comes out of the ground.
-// On the lid, what he carries: one takes a thing with a finger and puts it down somewhere else. Pushed aside, the lid uncovers what he has become.
+// On the lid, what he carries: one takes a thing with a finger and puts it down somewhere else, or one touches it, and three words under it do the same. Pushed aside, the lid uncovers what he has become.
 // A thing that is brought to the eye is swallowed, and gives back some light. What is left at his feet stays on the ground.
 //
-//   ui.who     what the game lets one see: { things, growth, light, dead, known, sealed, offer(), done() }     (src/game/game.js)
+//   ui.who     what the game lets one see: { things, growth, light, dead, sealed, offer(), sheds(), done() }     (src/game/game.js)
 //   await ui.tomb()              until he gets up
 //   await ui.tomb({ choices })   only the flesh, and one of these scars has to open -> its id
 
@@ -34,7 +35,7 @@ export async function tomb(ui, { choices = null } = {}) {
   await Promise.all([slab.load(), ui.fonts, shut]); if (ui.screen !== el) return done;
 
   // ---- where things go
-  const dot = grid.dot, tight = ui.vh < 700, W = Math.ceil(ui.vw / dot), H = Math.ceil(ui.vh / dot), head = (tight ? 74 : 112) + ui.safe.t * 0.7, foot = (tight ? 108 : 142) + ui.safe.b, room = (ui.vh - head - foot) / dot;
+  const dot = grid.dot, tight = ui.vh < 700, W = Math.ceil(ui.vw / dot), H = Math.ceil(ui.vh / dot), head = (tight ? 74 : 112) + ui.safe.t * 0.7, foot = (tight ? 146 : 170) + ui.safe.b, room = (ui.vh - head - foot) / dot;
   slab.fit(W, Math.floor(Math.min(W - 6, room / slab.ratio, 470 / dot))); const top = Math.round(head / dot + Math.max(0, room - slab.H) * 0.4) * dot, left = slab.x * dot, low = top + slab.H * dot, most = Math.round(slab.w * 0.9), eyeY = clamp((ui.safe.t * 0.6 + (tight ? 40 : 58)) / ui.vh, 0.03, 0.12);
   const paper = new Sheet(W, slab.H); paper.canvas.classList.add('at'); Object.assign(paper.canvas.style, { left: 0, top: `${top}px` }); el.append(paper.canvas);
   const pad = document.createElement('div'); pad.className = 'at'; pad.style.inset = 0; el.append(pad);
@@ -42,7 +43,7 @@ export async function tomb(ui, { choices = null } = {}) {
 
   // ---- the state of it
   const lid = { x: choices ? most : 0, v: 0, to: choices ? most : 0, held: false, sound: 0 }, away = new Set(), air = new Set(), lit = {}; let sel = null, grab = null, finger = null, wanted = {}, dirty = true, skin = true, bump = 0, pulse = 0, fed = 0, slit = 0, life = who.light, cut = null, risen = 0, asked = choices || (growth.owed ? who.offer() : []), skinAt = 0;
-  const lay = () => { slab.lay(things.at, away, sel?.thing || null); dirty = true; weigh(); count(); };
+  const lay = () => { slab.lay(things.at, away, sel?.thing || null); dirty = true; weigh(); count(); offers(); };
   const words = { dead: T.dead }, bare = () => { slab.flesh({ paths: Object.keys(growth.n).map((id) => ({ id, name: texts.PATHS[id].name, n: growth.n[id], part: growth.along(id) })), dead: who.dead, words, scars: [...growth.scars], asked, cut, pulse, lit: sel?.path || (sel?.dead ? 'dead' : null) }); dirty = true; };
   const thud = (hard, x = null, y = 0, wide = 20) => { audio?.stone?.('thud', { dur: 0.05, gain: 0.1 + 0.3 * hard, rate: 1.25 - 0.3 * hard }); ui.buzz(Math.round(4 + 11 * hard)); if (ui.still) return; bump = Math.max(bump, hard); if (x !== null) slab.crumble(x, y, wide, Math.round(3 + 9 * hard)); };
   const ring = (t, gain = 1) => { const s = stuffOf(t); if (s === 'iron') ui.sound('clang', { gain: 0.16 * gain, rate: t.kind === 'weapon' ? 1.1 : 1.6 }); else if (s === 'bell') ui.sound('bell_far', { gain: 0.3 * gain, rate: 1.7 }); else if (s === 'ring') ui.sound('clang', { gain: 0.07 * gain, rate: 2.6 }); else if (s === 'glass') ui.sound('ui_tick', { gain: 0.5 * gain, rate: 1.9 }); else if (s === 'bone') ui.sound('hit_bone', { gain: 0.16 * gain, rate: 1.7 }); else ui.sound('page_touch', { gain: 0.3 * gain, rate: 1.3 }); };
@@ -66,10 +67,10 @@ export async function tomb(ui, { choices = null } = {}) {
   }
 
   // ---- the words under it
-  const band = document.createElement('div'); band.className = 'at'; band.style.cssText = `left:0;right:0;top:${low + 15}px;bottom:var(--b);pointer-events:none`; el.append(band);
+  const wide = Math.min(ui.vw, 470), high = foot - ui.safe.b - 15, ROW = tight ? 42 : 52, band = document.createElement('div'); band.className = 'at'; band.style.cssText = `left:${(ui.vw - wide) / 2}px;width:${wide}px;top:${low + 15}px;height:${high}px;pointer-events:none`; el.append(band);
   const ink = (w, v, g) => w.word.set(v, g), at = (b, x, y) => { b.style.cssText += `;position:absolute;left:${x}%;top:${y}px;transform:translateX(-50%);min-height:${tight ? 40 : 46}px;min-width:104px;padding:4px 8px;white-space:nowrap`; band.append(b); return b; };
   const page = ui.choice(T.carried, () => slide(0), { face: 'small', size: 28, seed: 3 }), under = ui.choice(T.flesh, () => slide(1), { face: 'small', size: 28, seed: 5 }), go = ui.choice(T.open, () => leave(), { size: tight ? 36 : 42, seed: 4, sound: 'ui_confirm' });
-  if (!choices) { at(page, 27, tight ? 2 : 8); at(under, 73, tight ? 2 : 8); at(go, 50, tight ? 42 : 58); }
+  if (!choices) { at(page, 27, tight ? 10 : 14); at(under, 73, tight ? 10 : 14); at(go, 50, tight ? 62 : 72); }
   let shown = 0, block = null; const face = () => (lid.to > most / 2 ? 1 : 0);
   const menu = (v) => { shown = v; ink(page, v, face() ? 0.55 : 1.15); ink(under, v, face() ? 1.15 : asked.length ? 0.75 + 0.3 * Math.sin(pulse * 4) : 0.55); ink(go, v, 1); for (const b of [page, under, go]) b.style.visibility = v > 0 ? '' : 'hidden'; };
   menu(0);
@@ -79,22 +80,44 @@ export async function tomb(ui, { choices = null } = {}) {
     if (!name && !line) { clock.run(0.2, (k) => { if (!block && !over) menu(Math.max(from, k)); }); return; }
     clock.run(0.1, (k) => { if (block) menu(from * (1 - k)); });
     const b = (block = document.createElement('div')); b.className = 'at'; b.style.cssText = `left:0;right:0;top:${tight ? 0 : 6}px;text-align:center;padding:0 22px`; const add = (o, css) => { o.el.style.cssText += css; b.append(o.el); return o; };
-    const w = name && add(new Word(name, { face: 'small', size: 28, seed: name.length, width: ui.vw - 40 }), ''), l = line && add(new Say(line, 'say'), `;padding:0;font-size:${tight ? 16 : 17}px;line-height:1.22;color:#98a295;text-wrap:balance;margin-top:${name ? (tight ? 0 : 3) : tight ? 16 : 24}px`), e = effect && add(new Say(effect, 'say'), `;padding:0;font-size:${tight ? 17 : 18.5}px;line-height:1.24;color:${red ? '#c4684e' : '#cfc6ae'};text-wrap:balance;margin-top:${tight ? 1 : 4}px`); band.append(b);
+    const w = name && add(new Word(name, { face: 'small', size: 28, seed: name.length, width: wide - 40 }), ''), l = line && add(new Say(line, 'say'), `;padding:0;font-size:calc(var(--s) * 1px);line-height:1.22;color:#98a295;text-wrap:balance;margin-top:${name ? (tight ? 0 : 3) : tight ? 16 : 24}px`), e = effect && add(new Say(effect, 'say'), `;padding:0;font-size:calc(var(--s) * 1.08px);line-height:1.24;color:${red ? '#c4684e' : '#cfc6ae'};text-wrap:balance;margin-top:${tight ? 1 : 4}px`); band.append(b);
+    let size = tight ? 16 : 17; do b.style.setProperty('--s', size); while (sel?.thing && b.offsetTop + b.offsetHeight > high - ROW && (size -= 0.5) >= 13);
     clock.run(0.24, (k) => { w?.set(k); }); clock.run(0.3, (k) => { l?.set?.(k); }, { delay: 0.03 }); clock.run(0.32, (k) => { e?.set?.(k); }, { delay: 0.08 }); return b;
   }
 
   // Said once. Then the words come back.
-  function murmur(line, dur = 2.6) { const b = tell(null, line); clock.wait(dur).then(() => { if (block !== b || over || choices) return; const was = sel; sel = null; if (was) { sel = null; look(was); } else tell(); }); }
+  let hushed = null; const again = () => { const was = sel; sel = hushed = null; if (was) look(was); else tell(); };
+  function murmur(line, dur = 2.6) { const b = (hushed = tell(null, line)); clock.wait(dur).then(() => { if (block === b && !over && !choices) again(); }); }
 
   // What is being looked at: { thing }, { place }, { path }, { scar }, { dead }, or nothing.
   const same = (a, b) => a === b || (!!a && !!b && ['thing', 'place', 'path', 'scar', 'dead'].every((k) => a[k] === b[k]));
   function look(what, say = true) {
     const was = sel; sel = what; if (same(was, what)) return; lay(); skin = true; if (!say) return;
     if (!what) { if (choices) tell(null, T.scar); else tell(); return; }
-    if (what.thing) { const t = what.thing, w = wordsOf(texts, t), secret = t.kind === 'weapon' || t.kind === 'relic'; tell(w.name, w.line, secret && !who.known.has(t.id) ? T.unknown : w.truth || w.effect); }
+    if (what.thing) { const w = wordsOf(texts, what.thing); tell(w.name, w.line, w.effect); }
     else if (what.scar) { const s = texts.SCARS[what.scar]; tell(s.name, growth.has(what.scar) ? s.line : asked.includes(what.scar) && !growth.scars.size ? T.trace : s.line, s.effect, true); }
     else if (what.path) { const p = texts.PATHS[what.path]; tell(p.name, who.memory(what.path) || p.line, p.effect); }
     else if (what.dead) tell(T.dead, T.count(who.dead)); else { const bare = texts.GEAR[UNDER[what.place]]; tell(bare?.name || texts.BODY[what.place.replace(/\d$/, '')].name, bare?.line || texts.BODY.none); }
+  }
+
+  // ---- what he can do with it
+  const HOWS = ['equip', 'stow', 'drop'], row = choices ? null : deeds(ui, HOWS.map((h) => [h, T[h]]), (how) => act(how), { size: tight ? 30 : 34 }); if (row) { row.el.style.bottom = `${tight ? 0 : 4}px`; band.append(row.el); }
+  // Told again each time something has moved. The two places at his feet are never full: see sink.
+  let told = 0;
+  function offers() {
+    if (!row) return; const t = sel?.thing, on = t ? 1 : 0; if (t) row.can(Object.fromEntries(HOWS.map((h) => { const to = things.goes(t, h); return [h, to === null ? null : !who.sealed && (to !== '' || h === 'drop') && to !== false]; })));
+    if (on === told) return; told = on; const from = row.ink; clock.run(on ? 0.3 : 0.12, (k) => { if (told === on && !over) row.show(from + (on - from) * k); }, { delay: on ? 0.12 : 0 });
+  }
+  function act(how) {
+    const t = sel?.thing, from = t && things.where(t); if (!from || over || grab || away.has(t)) return; if (who.sealed) { murmur(T.near); thud(0.1); return; }
+    let to = things.goes(t, how); if (to === null) return; if (to === '' && how === 'drop') { sink(); to = things.goes(t, how); }
+    const was = { ...things.at }; if (!to || !things.move(from, to)) { murmur(to === '' ? T.full : T.never); thud(0.15); return; } audio?.stone?.('crumbs', { dur: 0.12, gain: 0.12 + 0.05 * heavy(t) }); if (hushed === block) again(); settle(was);
+  }
+  // Everything that has changed place goes there through the air, except what he has in his fingers. was: where things were.
+  function settle(was, mine = null) { for (const p of slab.places) { const t = things.at[p]; if (!t || was[p] === t || t === mine) continue; const o = slab.places.find((q) => was[q] === t); fly(lift(t, o), p, 0.3); } lay(); }
+  // No room left at his feet: what lay there first goes under.
+  function sink() {
+    const t = things.at.ground0, l = lift(t, 'ground0'), y = l.y; who.sheds(); l.flying = true; lay(); clock.run(ui.still ? 0.02 : 0.34, (k) => { l.y = y + 26 * k * k; l.sheet.canvas.style.opacity = 1 - k; }).then(() => { l.remove(); air.delete(l); away.delete(t); });
   }
 
   // ---- what is under a finger, in dots of the slab
@@ -129,8 +152,7 @@ export async function tomb(ui, { choices = null } = {}) {
     const { l } = grab, to = grab.over; grab = null; wanted = {};
     if (to === 'eye') { swallow(l); return; } const was = { ...things.at };
     if (!to || !things.move(l.from, to)) { fly(l, l.from, 0.2, true); if (to) murmur(T.never); return; }
-    for (const p of slab.places) { const t = things.at[p]; if (!t || was[p] === t || t === l.t) continue; const o = slab.places.find((q) => was[q] === t), n = lift(t, o); fly(n, p, 0.3); }
-    lay(); fly(l, things.where(l.t), 0.13);
+    settle(was, l.t); fly(l, things.where(l.t), 0.13);
   }
   // Falls into its place, with all its weight.
   function fly(l, place, dur, back = false) {
@@ -174,7 +196,7 @@ export async function tomb(ui, { choices = null } = {}) {
     if (g.cut && cut && cut.u < 1) { const c = cut, u = c.u; c.on = false; clock.run(0.3, (k) => { if (cut === c && !finger) { c.u = u * (1 - k); skin = true; } }).then(() => { if (cut === c && c.u <= 0) cut = null; }); }
     if (grab) {
       const { l } = grab; if (!tapped) { drop(); return; } grab = null; wanted = {}; const to = same(g.was, { thing: l.t }) ? belongs(l.t, l.from) : null;
-      if (to) { const was = { ...things.at }; if (things.move(l.from, to)) { for (const p of slab.places) { const t = things.at[p]; if (t && was[p] !== t && t !== l.t) fly(lift(t, slab.places.find((q) => was[q] === t)), p, 0.3); } lay(); fly(l, to, 0.26); return; } } fly(l, l.from, 0.1, true); return;
+      if (to) { const was = { ...things.at }; if (things.move(l.from, to)) { settle(was, l.t); fly(l, to, 0.26); return; } } fly(l, l.from, 0.1, true); return;
     }
     if (!tapped) return;
     if (g.what.eye) { if (!choices) { ui.sound('ui_confirm', { gain: 0.8 }); leave(); } } else if (g.what.scar || g.sealed) return; else if (g.what.place) look(same(g.was, { place: g.what.place }) ? null : { place: g.what.place }); else if (g.what.path) look({ path: g.what.path }); else if (g.what.dead) look({ dead: true }); else look(null);
@@ -239,7 +261,7 @@ export async function tomb(ui, { choices = null } = {}) {
   // ---- he gets up
   async function leave(id = null) {
     if (over) return; over = true; el.style.pointerEvents = 'none'; for (const l of air) l.remove(); for (const b of sw) b.remove(); const from = shown, b = block; up(); if (gate.slit) { gate.slit = slit = 0; gate.touch(); }
-    clock.run(0.12, (k) => { menu(from * (1 - k)); if (b) b.style.opacity = 1 - k; scale.canvas.style.opacity = 1 - k; if (purse) purse.style.opacity = 1 - k; }); if (!ui.still) audio?.stone?.('grind', { dur: 0.3, gain: 0.3, rate: 0.8 });
+    clock.run(0.12, (k) => { menu(from * (1 - k)); if (b) b.style.opacity = 1 - k; if (row) row.el.style.opacity = 1 - k; scale.canvas.style.opacity = 1 - k; if (purse) purse.style.opacity = 1 - k; }); if (!ui.still) audio?.stone?.('grind', { dur: 0.3, gain: 0.3, rate: 0.8 });
     await clock.run(ui.still ? 0.05 : 0.32, (k) => { gate.place(eyeY + (y0 - eyeY) * ease(k)); set(0.999 * (1 - k ** 1.8)); }); gate.place(y0); paper.canvas.style.display = 'none';
     if (!choices) await gate.part({ dur: 0.32, to: k0 }); ui.close(el); answer(id);
   }

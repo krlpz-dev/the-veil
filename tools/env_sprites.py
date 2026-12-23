@@ -43,6 +43,7 @@ SHEETS = {
     'story': (4, 3, ['chair', 'shoes', 'doll', 'cradle', 'bowls', 'bundle', 'clothesline', 'bench', 'bucket', 'mirror', 'grave_open', 'cairn']),
     'statues': (2, 1, ['statue_veiled', 'statue_veiled_2']),
     'lady': (1, 1, ['lady']),
+    'lady_wake': (1, 1, ['lady_wake']),
     'landmarks': (4, 2, ['head_fallen', 'bell', 'tree_shoes', 'bed', 'door_alone', 'boat', 'clothes_folded', 'hand_stone']),
     'court': (4, 3, ['loom', 'stairs_down', 'collapse', 'chandelier', 'chair_covered', 'helmets', 'block', 'anvil', 'coffins', 'trough', 'scaffold', 'firewood']),
     'people': (4, 3, ['kneel_a', 'kneel_b', 'kneel_c', 'kneel_d', 'stand_a', 'stand_b', 'stand_c', 'stand_d', 'sit_a', 'grave_man', 'grave_burst', 'table_long']),
@@ -132,7 +133,8 @@ ITEMS = {
     'stump_2': dict(w=1.5, a=(.5, .6), m='wood', lum=.25, sat=.65, cut=4, like='stump'),
     'table': dict(w=1.45, a=(.49, .75), m='wood', lum=.26, sat=.62, cut=4, like='crates', h=.8, solid=.6, cast=.4, set=['foret', 'ruines']),
 
-    'lady': dict(w=0.45, a=(.5, .97), m='cloth', lum=.5, sat=.4, cut=1),
+    'lady': dict(w=.86, a=(.42, .93), m='cloth', lum=.62, sat=.3, cut=1),
+    'lady_wake': dict(w=1.06, a=(.44, .92), m='cloth', lum=.62, sat=.3, cut=1),
     'bones': dict(w=0.88, a=(.5, .55), m='bone', lum=.36, sat=.6, cut=2, flat=True),
     'bones_2': dict(w=0.95, a=(.5, .60), m='bone', lum=.36, sat=.6, cut=2, flat=True, like='bones'),
     'bones_3': dict(w=0.72, a=(.5, .60), m='bone', lum=.36, sat=.6, cut=2, flat=True, like='bones'),

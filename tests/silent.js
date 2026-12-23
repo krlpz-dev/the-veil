@@ -30,7 +30,9 @@ export class SilentStage {
   async prepare() {}
   build(zone) { this.zone = zone; this.flames.clear(); this.beats.length = 0; }
   addCaster(o) { this.casters.add(o); } removeCaster(o) { this.casters.delete(o); }
-  sprite(id, x, z) { return { id, x, z, y: 0, s: 1, alpha: 1, visible: true, remove: nop }; }
+  // What was stood somewhere, and who took a light with them: both can be looked for afterwards.
+  sprite(id, x, z, o = {}) { const s = { id, x, z, y: 0, s: 1, alpha: 1, visible: true, ...o, remove: () => { s.gone = true; } }; (this.stood ||= []).push(s); return s; }
+  pale(x, y, z, { radius = 4, intensity = 1 } = {}) { const l = { pos: new Vector3(x, y, z), radius, intensity, lit: 1, remove: () => { l.gone = true; } }; if (!Number.isFinite(x + y + z + radius + intensity)) throw new Error('pale: not a number'); (this.pales ||= []).push(l); return l; }
   resize() {}
   // Seen from the south, the hero in the middle, 36 dots to a metre.
   toScreen(p) { const t = this.cam.target; return { x: 224 + (p.x - t.x) * 36 * this.cam.zoom, y: 450 + (p.z - t.z) * 36 * this.cam.zoom - (p.y || 0) * 40 }; }
@@ -57,7 +59,9 @@ export class SilentUI {
   constructor() { this.log = []; this.pause = false; this.settings = { sound: true, vibration: true }; }
   progress() {} whisper(t) { if (t) this.log.push(t); } hint(k) { if (k) this.log.push('hint:' + k); }
   async title(o) { this.log.push('title' + (o?.open ? ':open' : '')); }
-  async loot({ items, fire }) { if (!items?.length) throw new Error('empty hands'); this.log.push((fire ? 'fire:' : 'loot:') + items.map((i) => i.id)); return this.choose ? this.choose(items) : items[0].id; }
+  // `telling`: how long it lasts.
+  async tale() { this.log.push('tale'); await this.telling; } untold() {}
+  async loot({ items, fire }) { if (!items?.length) throw new Error('empty hands'); this.log.push((fire ? 'fire:' : 'loot:') + items.map((i) => i.id)); const id = this.choose ? this.choose(items) : items[0].id; return id && { id, how: this.how || 'equip' }; }
   // Takes everything that is in it, one thing after the other. `leaves`: how many it does not want.
   async spread({ items, from, to, take }) { this.log.push('spread:' + items.map((i) => i.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('spread: nowhere'); for (const t of items.slice(0, items.length - (this.leaves || 0))) if (take(t) === false) return; }
   found(what, at) { if (!(what.coins > 0) && !(what.kind && what.id)) throw new Error('found nothing'); if (!Number.isFinite(at.x + at.y)) throw new Error('found nowhere'); this.log.push('found:' + (what.coins || what.id)); }

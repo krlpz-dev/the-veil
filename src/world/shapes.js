@@ -18,7 +18,7 @@ const S = {
   fence: { w: 1.7, foot: 0.6, seg: [0.6, -0.33, 0.12] }, stakes: { w: 1.8, foot: 0.65 }, cage: { w: 1.24, foot: 0.45, crown: [0.6, 0, 3.2, -0.4], thin: 0.5 }, cart: { w: 2.6, foot: 1.1 },
   barrel: { w: 0.8, foot: 0.4 }, crates: { w: 1.4, foot: 0.62 }, weapon_rack: { w: 1.8, foot: 0.7 }, banner: { w: 1.5, foot: 0 },
   brazier: { w: 0.9, foot: 0.45 }, candles: { w: 0.56, foot: 0.22 }, lantern_post: { w: 0.6, foot: 0.28 }, campfire: { w: 1.2, foot: 0.6 }, lectern: { w: 0.8, foot: 0.4 },
-  lady: { w: 0.5, foot: 0.4 }, bones: { w: 1.0, foot: 0.32 }, skulls: { w: 0.96, foot: 0.42 },
+  lady: { w: 0.86, foot: 0.4 }, lady_wake: { w: 1.06, foot: 0.4 }, bones: { w: 1.0, foot: 0.32 }, skulls: { w: 0.96, foot: 0.42 },
   corpse_lying: { w: 1.6, foot: 0.6 }, corpse_seated: { w: 1.12, foot: 0.48 }, corpse_pile: { w: 2.0, foot: 0.9 },
 };
 // Things ENV painted on top of the list of src/data/props.js: h, solid, cast as there.

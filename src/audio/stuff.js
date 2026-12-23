@@ -6,8 +6,9 @@
 //   earth   what was on the spade, thrown aside                mow     a long blade through dry grass
 //   caw     a crow, once or twice                              wings   it leaves
 //   crack   a haft opens along the grain and still holds        snap    it does not hold any more
+//   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
 const BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
-  TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]], STICK = [[330, 0.8, 0.013], [710, 1, 0.009], [1480, 0.75, 0.006], [2900, 0.5, 0.0035]];
+  TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]], BELL = [[0.5, 0.75, 1.5], [1, 1, 0.95], [1.19, 0.62, 0.72], [1.51, 0.3, 0.55], [2, 0.72, 0.5], [2.53, 0.3, 0.3], [2.66, 0.34, 0.27], [3.02, 0.4, 0.22], [4.16, 0.28, 0.13], [5.43, 0.2, 0.08], [6.8, 0.14, 0.05]], STICK = [[330, 0.8, 0.013], [710, 1, 0.009], [1480, 0.75, 0.006], [2900, 0.5, 0.0035]];
 
 function ring(x, sr, out, modes, gain = 1, at = 0) {
   for (const [f, a, len] of modes) {
@@ -32,6 +33,20 @@ function croak(d, at, n, sr, pitch, open, mouth, rough, rnd) {
 const hump = (p) => (k) => Math.sin(Math.PI * k) ** p, tick = (n, rnd) => Float32Array.from({ length: n }, (_, i) => (rnd() * 2 - 1) * (1 - i / n));
 
 const MAKE = {
+  // It comes from behind, very low; it is there; then it is further and further. What it sings changes with what it meets.
+  gale(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round(dur * sr)), HIT = 0.11; let l1 = 0, b1 = 0, l2 = 0, b2 = 0, a = 0, r = 0, w = 0, w1 = rnd(), g = 0;
+    for (let i = 0; i < n; i++) {
+      const k = i / n, x = rnd() * 2 - 1, away = Math.max(0, (k - HIT) / (1 - HIT)), level = k < HIT ? (k / HIT) ** 3 : (1 - away) ** 2.1; if (i % 1900 === 0) { w = w1; w1 = rnd(); } g += (w + (w1 - w) * ((i % 1900) / 1900) - g) * 0.002;
+      const f1 = 2 * Math.sin((Math.PI * (k < HIT ? 70 + 330 * (k / HIT) ** 2 : 400 - 290 * away ** 0.6 + 70 * g)) / sr), h1 = x - l1 - 0.34 * b1; b1 += f1 * h1; l1 += f1 * b1;                      // the body of it
+      const f2 = 2 * Math.sin((Math.PI * (620 + 900 * level * (0.6 + 0.8 * g))) / sr), h2 = x - l2 - 0.12 * b2; b2 += f2 * h2; l2 += f2 * b2;                                          // what whistles in the holes
+      r += (x - r) * 0.004; a += (x - a) * 0.5; d[i] += (b1 * 1.1 + b2 * 0.16 * (0.4 + g) + r * 9 * Math.exp(-(((k - HIT) / 0.12) ** 2)) + a * 0.32 * Math.exp(-(((k - HIT) / 0.035) ** 2))) * level * (0.65 + 0.7 * g);
+    }
+  },
+  bell(d, dur, sr, rnd) {
+    const f = 392 * (0.97 + rnd() * 0.06), hit = Math.round(0.01 * sr); ring(tick(30, rnd), sr, d, BELL.map(([m, a, l]) => [m * f, a, l]), 1, hit); ring(tick(30, rnd), sr, d, BELL.map(([m, a, l]) => [m * f * 1.0045, a * 0.55, l * 0.8]), 1, hit);  // two of each, that beat against one another
+    const again = Math.round((0.95 + rnd() * 0.2) * sr); ring(tick(24, rnd), sr, d, BELL.map(([m, a, l]) => [m * f * 0.996, a, l * 0.14]), 0.75, again); ring(tick(90, rnd), sr, d, CLOD, 1.6, again + Math.round(0.02 * sr));                                                       // it is on the ground
+  },
   knock(d, dur, sr, rnd) {
     const f = 0.92 + rnd() * 0.16; ring(tick(70, rnd), sr, d, TRUNK.map(([m, a, l]) => [m * f, a, l]), 2.6, 40);
     for (let k = 0; k < 7; k++) ring(tick(9, rnd), sr, d, [[1300 + rnd() * 1900, 1, 0.005]], 0.5 + rnd() * 0.5, 40 + Math.round(rnd() ** 1.6 * 0.09 * sr));      // the bark

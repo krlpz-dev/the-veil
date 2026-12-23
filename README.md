@@ -18,7 +18,9 @@ The night is seen from above. Everyone you meet used to be someone. You die in t
 | Step aside | in a fight, swipe left or right with the left thumb | Space |
 | Drink, eat, bind a wound | touch the top right corner, then what you want. It takes both hands and a moment | 1, 2, 3 |
 | Search | touch a chest, a bag, or somebody who does not move any more. What they were holding can be picked up the same way | click |
-| What you carry | touch the top of the screen, when nobody is near | Escape |
+| What you carry | touch the top of the screen, when nobody is near. Touch a thing to equip it, stow it or drop it, or carry it with your finger | Escape |
+
+Every life opens on what happened before it. A touch anywhere passes over it.
 
 Once somebody is close you keep your eyes on them: walk away from them and you walk backwards.
 

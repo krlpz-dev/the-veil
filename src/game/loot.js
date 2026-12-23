@@ -21,9 +21,9 @@ export function offer(run, n = 2, { weapon = 0.55 } = {}) {
   return items;
 }
 
-// It is his. Gives back where it went.
-export function take(run, item) {
-  const { ctx, g } = run, k = ctx.kit.meta, weapon = item.kind === 'weapon', wood = weapon && WEAPONS[item.id].poor && !WEAPONS[item.id].leaves, place = ctx.things.accept({ kind: item.kind, id: item.id, ...(item.left > 0 && { left: item.left }) });
+// It is his. how: what he has decided, equip or stow, else where there is room. Gives back where it went.
+export function take(run, item, how = null) {
+  const { ctx, g } = run, k = ctx.kit.meta, weapon = item.kind === 'weapon', wood = weapon && WEAPONS[item.id].poor && !WEAPONS[item.id].leaves, place = ctx.things.accept({ kind: item.kind, id: item.id, ...(item.left > 0 && { left: item.left }) }, how);
   g.remember(weapon ? k.knowWeapon : k.knowRelic, item.id); if (weapon) ctx.audio.play('clang', { gain: wood ? 0.12 : 0.3, rate: wood ? 0.85 : 1.25 });
   ctx.bus.emit('loot', item); return place;
 }

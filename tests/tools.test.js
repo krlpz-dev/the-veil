@@ -30,7 +30,7 @@ const iron = (g, id) => [...g.run.marks.arms()].filter((a) => !id || a.l.weapon 
 const has = (g) => ({ held: g.ctx.things.get('held')?.id || null, rest: g.ctx.things.get('rest')?.id || null });
 
 test('eight of them, each with its words, and none is offered or found instead of a made one', () => {
-  assert.equal(POOR.length, 8); for (const id of POOR) { const t = WORDS[id]; assert.ok(t.name && t.line && t.truth, id); assert.equal(!!t.worn, !!WEAPONS[id].lasts, `${id}: what one sees when it gives way`); }
+  assert.equal(POOR.length, 8); for (const id of POOR) { const t = WORDS[id]; assert.ok(t.name && t.line, id); assert.equal(!!t.worn, !!WEAPONS[id].lasts, `${id}: what one sees when it gives way`); }
   const g = armed('epee'); for (let i = 0; i < 60; i++) for (const t of offer(g.run, 3)) assert.ok(!WEAPONS[t.id]?.poor, t.id); g.dispose();
   const got = {}, r = makeRng(3); let poor = 0; for (let i = 0; i < 900; i++) { const w = outfit(r, false).find((t) => t.kind === 'weapon'), b = better(r, []); got[w.id] = 1; if (WEAPONS[w.id].poor) { poor++; if (WEAPONS[w.id].lasts) assert.ok(soundOf(w) >= 0.5 && soundOf(w) < 1, `${w.id} has served: ${soundOf(w)}`); } if (b?.kind === 'weapon') assert.ok(!WEAPONS[b.id].poor, 'what is hidden is better'); }
   assert.ok(Object.keys(got).length >= 12 && poor > 400 && poor < 640, `${poor} of 900`); assert.equal(outfit(makeRng(1), true).find((t) => t.kind === 'weapon').id, 'epee', 'the first evening');

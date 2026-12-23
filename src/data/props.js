@@ -56,6 +56,7 @@ export const PROPS = {
   lectern: { h: 1.2, solid: 0.35, cast: 0.25, sway: 0, set: ['foret', 'ruines', 'cour'] },
   // the dead
   lady: { h: 1.95, solid: 0, cast: 0, sway: 0.15, set: [] },
+  lady_wake: { h: 1.7, solid: 0, cast: 0, sway: 0.1, set: [] },
   bones: { h: 0.35, solid: 0, cast: 0, sway: 0, set: ['foret', 'ruines', 'cour'] },
   skulls: { h: 0.6, solid: 0.35, cast: 0.2, sway: 0, set: ['ruines', 'cour'] },
   corpse_lying: { h: 0.4, solid: 0, cast: 0, sway: 0, set: ['foret', 'ruines', 'cour'] },

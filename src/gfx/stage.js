@@ -22,7 +22,7 @@ const ROWS = 24, REACH = 11;
 const NIGHT = { foret: 1.62, ruines: 1.2, cour: 2.0 };   // how much of the sky of data/biomes.js comes down
 const HUE = { foret: [1.0, 1.05, 0.88], ruines: [0.95, 1, 1.2], cour: [1, 1, 1] };   // over the abyss the night is bluer, under the trees it is not
 const GLOW = { foret: 1.04, ruines: 0.95, cour: 1 };      // leaves drink more of the gaze than stone gives back
-const v = new Vector3();
+const v = new Vector3(), NOWHERE = new Vector4(0, 0, 0, 0);
 
 export class Stage {
   constructor(canvas, { width = 540, adaptive = true, level = 0, debug = false, pack = false } = {}) {
@@ -227,6 +227,11 @@ export class Stage {
     U.uMist.value += (m.mist - U.uMist.value) * k; this.glow += (m.glow - this.glow) * k;
     this.fresh = false;
   }
+  // A light that goes about: { pos, radius, intensity, lit, remove() }. No wall stops it, and it does not tremble. It lasts as long as the place does.
+  pale(x, y, z, { radius = 4, intensity = 1, color = [0.9, 1, 1.06] } = {}) {
+    const list = this.lights.fires, f = { kind: 'pale', index: 0, pos: new Vector3(x, y, z), radius, intensity, color: new Vector3(...color), light: y, on: 1, lit: 1, slot: -1, row: -1, now: 1, channel: NOWHERE, remove: () => { f.lit = 0; const i = list.indexOf(f), k = this.slots.indexOf(f); if (i >= 0) list.splice(i, 1); if (k >= 0) this.slots[k] = null; } };
+    list.push(f); return f;
+  }
   // The fires that matter, faded in and out so that none ever pops.
   fires(dt, time) {
     const list = this.lights.fires, U = lightUniforms, f0 = this.cam.at, s = this.slots;
@@ -243,11 +248,12 @@ export class Stage {
       f.on = this.frame < 3 ? (f.want ? 1 : 0) : damp(f.on, f.want ? 1 : 0, 7, dt);
       if (!f.want && f.on < 0.02 && f.slot >= 0) { s[f.slot] = null; f.slot = -1; }
       if (f.want && f.slot < 0) { const i = s.indexOf(null); if (i >= 0) { s[i] = f; f.slot = i; f.on = this.frame < 3 ? 1 : 0; } }
-      f.now = (f.kind === 'moon' ? 1 : flicker(f.index, time)) * f.intensity * f.lit * f.on;
+      f.now = (f.kind === 'moon' || f.kind === 'pale' ? 1 : flicker(f.index, time)) * f.intensity * f.lit * f.on;
     }
     for (let i = 0; i < s.length; i++) {
       const f = s[i], p = U.uFirePos.value[i], c = U.uFireCol.value[i];
       if (!f) { p.w = 0; c.set(0, 0, 0); continue; }
+      if (f.kind === 'pale') { p.set(f.pos.x, f.pos.y, f.pos.z, f.radius); c.copy(f.color).multiplyScalar(f.now); U.uFireRow.value[i] = -1; U.uFireChan.value[i].copy(f.channel); continue; }
       const j = f.index * 1.7;
       p.set(f.pos.x + Math.sin(time * 7.1 + j) * 0.03, f.pos.y + 0.35 + Math.sin(time * 9.3 + j) * 0.03, f.pos.z + Math.cos(time * 6.3 + j) * 0.03, f.radius);
       c.copy(f.color).multiplyScalar(f.now); c.y *= 0.88; c.z *= 0.75;                // the ground turns to rust, not to gold

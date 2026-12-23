@@ -1,5 +1,10 @@
 {
   "TITLE": "The Veil",
+  "PROLOGUE": {
+    "veil": "After the black veil appeared in the sky, an unknown force came and ravaged everything on its way north.",
+    "left": "It left only the flayed and the mad behind it.",
+    "light": "You come out of the rubble, drawn by a delicate light."
+  },
   "FIRST": "The eye sees you.",
   "VOID": {
     "ask": "Do you want to look into the void?",
@@ -13,7 +18,10 @@
   "UI": {
     "open": "Open the eye",
     "again": "Again",
-    "take": "Take",
+    "skip": "Skip",
+    "equip": "Equip",
+    "stow": "Stow",
+    "drop": "Drop",
     "leave": "Leave",
     "look": "Look",
     "turn": "Turn away",
@@ -21,7 +29,7 @@
     "silence": "Silence",
     "hands": "He is holding something in each hand.",
     "hand": "Something in the palm.",
-    "unknown": "You do not know yet.",
+    "full": "There is no room left.",
     "rotate": "Hold it upright.",
     "carried": "Carried",
     "flesh": "Flesh",
@@ -762,74 +770,61 @@
   "WEAPONS": {
     "epee": {
       "name": "Blunted Sword",
-      "line": "Uneven notches, as if it had been striking stone.",
-      "truth": "Only the point remembers."
+      "line": "Uneven notches, as if it had been striking stone."
     },
     "dague": {
       "name": "Rusted Dagger",
-      "line": "The grip was worn down by a hand smaller than yours.",
-      "truth": "It only knows the way in through the back."
+      "line": "The grip was worn down by a hand smaller than yours."
     },
     "lance": {
       "name": "Yew Spear",
-      "line": "Somebody stood waiting for a long time with this spear, too long to hide.",
-      "truth": "Let them come."
+      "line": "Somebody stood waiting for a long time with this spear, too long to hide."
     },
     "hache": {
       "name": "Woodcutter’s Axe",
-      "line": "The iron smells of resin, then of something else.",
-      "truth": "It finishes what it started."
+      "line": "The iron smells of resin, then of something else."
     },
     "or": {
       "name": "Blackened Gold Sword",
-      "line": "It weighs less than it should.",
-      "truth": "It strikes best right after a parry."
+      "line": "It weighs less than it should."
     },
     "fourche": {
       "name": "Hay Fork",
       "line": "One of its three tines is bent.",
-      "truth": "It kills those who have their back against something.",
       "worn": "The handle has split along its length."
     },
     "serpe": {
       "name": "Reaping Hook",
       "line": "It has been sharpened so often that little of the blade is left.",
-      "truth": "It kills from the side or from behind.",
       "worn": "The blade is loose in its handle."
     },
     "gourdin": {
       "name": "Nailed Club",
       "line": "Somebody spent an evening driving nails into it at even distances.",
-      "truth": "It kills when it lands on the head.",
       "worn": "The wood is opening under the iron band."
     },
     "troncon": {
       "name": "Broken Sword",
-      "line": "Somebody went on fighting with it after it broke.",
-      "truth": "It kills when you stand very close to them."
+      "line": "Somebody went on fighting with it after it broke."
     },
     "beche": {
       "name": "Spade",
       "line": "It has dug more graves than its owner could count.",
-      "truth": "It kills those who are already on the ground.",
       "worn": "The iron is loose on its handle."
     },
     "faux": {
       "name": "Scythe",
       "line": "The tip is missing but the rest of the blade has been kept sharp.",
-      "truth": "It kills the second one it goes through.",
       "worn": "The handle bends every time you swing it."
     },
     "epee_rouillee": {
       "name": "Rusted Sword",
       "line": "It has spent several winters outside.",
-      "truth": "It kills with the point.",
       "worn": "A crack runs across the middle of the blade."
     },
     "hachette": {
       "name": "Hatchet",
       "line": "It was used to cut kindling.",
-      "truth": "It kills on the second blow to the same body.",
       "worn": "The head slides on its handle."
     }
   },

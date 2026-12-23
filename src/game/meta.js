@@ -17,7 +17,6 @@ export function freshMeta() {
     depth: 0,            // how many times the player looked into the pupil: later runs are harder
     best: 0,             // farthest step ever reached (1..9)
     relics: [],          // relics held in this life
-    truths: [],          // weapons whose truth is understood
     weapons: [],         // weapons held in this life
     last: null,          // the former body, and what it sits on:
                          //   step, place, depth   how far he had gone        at     { biome, kind, scene, seed, ways, x, z }: the very place, and where in it. null when nobody can wait there
@@ -39,7 +38,7 @@ export function cleanMeta(raw) {
   if (!raw || typeof raw !== 'object') return m;
   for (const k of ['runs', 'deaths', 'kills', 'victories', 'depth', 'best']) m[k] = int(raw[k]);
   m.best = Math.min(m.best, 9);
-  m.relics = ids(raw.relics, RELICS); m.truths = ids(raw.truths, WEAPONS); m.weapons = ids(raw.weapons, WEAPONS);
+  m.relics = ids(raw.relics, RELICS); m.weapons = ids(raw.weapons, WEAPONS);
   m.last = cleanLast(raw.last);
   if (raw.heard && typeof raw.heard === 'object') for (const k of Object.keys(m.heard)) m.heard[k] = int(raw.heard[k]);
   if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true;
@@ -68,7 +67,7 @@ export function recordDeath(m, { step = 1, place = 1, kills = 0, ...life } = {})
   const bare = freshMeta();
   return {
     ...m, deaths: m.deaths + 1, kills: m.kills + int(kills), best: Math.max(m.best, int(step)),
-    relics: bare.relics, truths: bare.truths, weapons: bare.weapons, heard: bare.heard, depth: bare.depth,
+    relics: bare.relics, weapons: bare.weapons, heard: bare.heard, depth: bare.depth,
     last: cleanLast({ ...life, step: int(step, 1), place: int(place, 1), weapon: isWeapon(life.weapon) ? life.weapon : null, depth: m.depth }),
   };
 }
@@ -83,8 +82,6 @@ export const forgetLast = (m) => (m.last ? { ...m, last: null } : m);
 const add = (m, k, id, all) => (!Object.hasOwn(all, id) || m[k].includes(id) ? m : { ...m, [k]: [...m[k], id] });
 export const knowRelic = (m, id) => add(m, 'relics', id, RELICS);
 export const knowWeapon = (m, id) => add(m, 'weapons', id, WEAPONS);
-export const knowTruth = (m, id) => add(knowWeapon(m, id), 'truths', id, WEAPONS);
-export const knownIds = (m) => new Set([...m.relics, ...m.truths]); // for ui.loot: their effect or truth can be shown
 export const hear = (m, path) => ({ ...m, heard: { ...m.heard, [path]: m.heard[path] + 1 } });
 export const hintDone = (m, key) => (m.hints[key] ? m : { ...m, hints: { ...m.hints, [key]: true } });
 export const setSetting = (m, key, value) => ({ ...m, settings: { ...m.settings, [key]: !!value } });

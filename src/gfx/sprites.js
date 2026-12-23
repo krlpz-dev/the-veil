@@ -93,8 +93,9 @@ void main() {
   vec3 n = hung ? normalize(vec3(vWall.y * t.x + vWall.x * tz, t.y, -vWall.x * t.x + vWall.y * tz)) : normalize(vec3(t.x, t.y * COSP + tz * SINP, -t.y * SINP + tz * COSP));
   float thick = nt.b * step(0.05, vMisc.x);
   float l0 = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+  float own = max(vInfo.z - 2.0, 0.0), tint = own > 0.0 ? 1.0 : vInfo.z;                                    // what shines by itself says so with its tone
   float leaf = hung ? 0.0 : step(0.05, vMisc.x) * smoothstep(1.0, 3.2, vMisc.z);
-  vec3 alb = mix(c.rgb, vec3(l0), 0.3 * leaf) * vInfo.z * mix(0.32, 1.7, smoothstep(0.012, 0.15, l0));      // black hearts, pale tips
+  vec3 alb = mix(c.rgb, vec3(l0), 0.3 * leaf) * tint * mix(0.32, 1.7, smoothstep(0.012, 0.15, l0));      // black hearts, pale tips
   float foot = mix(0.5, 1.0, smoothstep(0.0, 0.55, up / max(min(vMisc.z, 2.0), 0.25)));
   float zone = texture(uZone, (vPos.xz - uZoneRect.xy) * uZoneRect.zw).a;
   float inside = smoothstep(-0.15, 0.7, zone);
@@ -102,7 +103,9 @@ void main() {
 ${blood ? '  if (up < 0.16) { vec3 nn = n, st = alb; bloodOn(vPos.xz, st, nn, rough, spec); alb = mix(st, alb, smoothstep(0.02, 0.16, up)); }' : ''}
   gBias = vMisc.y + 0.12; gWrap = 0.22; gGaze = hung ? 1.0 : mix(1.0, 0.3, smoothstep(1.0, 3.4, up));   // it floats at shoulder height: crowns stay with the night
   vec3 lit3 = shade(alb, n, vPos, clamp(rough - spec, 0.1, 1.0), 0.0, foot * mix(0.45, 1.0, inside), thick);
-  gl_FragColor = vec4(finish(lit3 * mix(0.45, 1.0, inside), vPos, gl_FragCoord.xy), 1.0);
+  lit3 *= mix(0.45, 1.0, inside);
+  if (own > 0.0) lit3 = mix(lit3, c.rgb * vec3(0.96, 1.02, 1.0) * mix(0.42, 1.5, smoothstep(0.05, 1.1, up)), own);     // her feet are already in the night
+  gl_FragColor = vec4(finish(lit3, vPos, gl_FragCoord.xy), 1.0);
 }`;
 
 // The empty paper around a branch costs as much as the branch: a card is cut into eight bands, six above the foot, two under it,
@@ -195,9 +198,9 @@ export class Sprites {
     this.stage.scene.add(b.mesh);
     this.alive.length = 0; this.live.count(0);
   }
-  // One sprite that belongs to somebody: { x, z, y, s, alpha, visible, remove() }.
-  sprite(id, x, z, { s = 1, flip = false, y = 0, alpha = 1, wall } = {}) {
-    const o = { id, x, z, y, s, flip, alpha, wall, visible: true, remove: () => { const i = this.alive.indexOf(o); if (i >= 0) this.alive.splice(i, 1); } };
+  // One sprite that belongs to somebody: { x, z, y, s, alpha, own, visible, remove() }. own: how much it shines by itself, 0..1.
+  sprite(id, x, z, { s = 1, flip = false, y = 0, alpha = 1, wall, own = 0 } = {}) {
+    const o = { id, x, z, y, s, flip, alpha, wall, own, visible: true, remove: () => { const i = this.alive.indexOf(o); if (i >= 0) this.alive.splice(i, 1); } };
     if (this.alive.length < 16) this.alive.push(o);
     return o;
   }
@@ -209,7 +212,7 @@ export class Sprites {
     const kit = this.stage.kit;
     if (!kit) return;
     let n = 0;
-    for (const o of this.alive) if (o.visible && o.alpha > 0.01 && kit.props[o.id]) this.live.put(n++, kit.props[o.id], o.x, o.z, o.s, o.flip, o.y, Math.min(o.alpha, 1), 1, o.wall);
+    for (const o of this.alive) if (o.visible && o.alpha > 0.01 && kit.props[o.id]) this.live.put(n++, kit.props[o.id], o.x, o.z, o.s, o.flip, o.y, Math.min(o.alpha, 1), o.own > 0 ? 2 + Math.min(o.own, 1) : 1, o.wall);
     if (n || this.live.geometry.instanceCount) this.live.count(n);
   }
 }

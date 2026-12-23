@@ -13,6 +13,7 @@ import { hide, rise } from './wake.js';
 import { DEAD, Regard, SEEN } from './regard.js';
 import { Omens } from './omens.js';
 import { Hunt } from './hunt.js';
+import { wakes } from './lady.js';
 
 // One life: one place after the other, until he falls. The eye opens on it and closes on it, and never in between: there he only walks through the air of the country.
 const SHUT = 0.3, INTO = 0.5, OUT = 0.8;
@@ -25,7 +26,7 @@ export class Run {
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
     this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this);
-    this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
+    this.tells = false; this.told = false; this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.notches = []; this.quiet = 0;
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('notch', (e) => this.notches.push(e)), on('former', (e) => this.lines.former(e.who))];
   }
@@ -67,7 +68,7 @@ export class Run {
   begin(from, { seed, step, kind, biome, start }) {
     const { ctx, g } = this, { kit, hero, relics, growth, things, stage } = ctx;
     this.seed = seed; this.rng = makeRng(hash(seed, 77)); ctx.rng = makeRng(hash(seed, 78));
-    this.offered.clear(); this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null;
+    this.offered.clear(); this.told = this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null;
     this.lines.since = 12; this.lines.busy = 0;
     hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); hero.manner?.reset(); this.notches = []; this.quiet = 0;
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
@@ -92,6 +93,7 @@ export class Run {
   open() {
     const { ctx, g } = this;
     if (this.state !== 'ready') return;
+    if (this.tells && this.hidden && !this.told && !this.fell) { this.told = true; this.co.run(this.before()); return; }
     this.state = 'place'; this.playing = !this.hidden; this.started = g.time;
     g.remember(ctx.kit.meta.startRun);
     this.ambience(1.6);
@@ -99,8 +101,10 @@ export class Run {
     if (this.fell) { this.fell = false; this.lines.deeper(ctx.meta.depth); }       // it is not quite the same night any more
     if (this.hidden) this.co.run(this.comes(this.hidden)); else { this.arrive(); this.teach(); }
   }
+  // What happened, before him (ui/tale.js). tells: false for whoever comes to look at one place only.
+  *before() { yield this.ctx.ui.tale(); this.open(); }
   // He was hidden. He comes out, and then he is ours.
-  *comes(way) { this.hidden = null; this.waking = true; this.lines.enter(this.ctx.build); this.preload(); yield* rise(this, way); this.waking = false; this.release(); this.teach(); }
+  *comes(way) { this.hidden = null; if (this.told) this.co.run(wakes(this, way.beside)); this.waking = true; this.lines.enter(this.ctx.build); this.preload(); yield* rise(this, way); this.waking = false; this.release(); this.teach(); }
   teach() { if (this.firstLife || !this.ctx.meta.hints.dodge) this.first.begin(); }
 
   // A place, from the plan to the ground under the feet.
@@ -216,12 +220,11 @@ export class Run {
   cleared() { this.marks.cleared(); this.score = null; }
 
   killed(e) {
-    const { hero } = this.ctx, type = e.target.type;
+    const type = e.target.type;
     this.kills++; this.regard.add(DEAD);
-    const first = e.result?.truth && e.result.truth !== 'force' && this.lines.truth(hero.weapon);
     if (type === 'noble') { this.over(e.target); return; }
     if (type === 'precedent') this.putDown(e.target);
-    if (!first) this.lines.remains(type);
+    this.lines.remains(type);
   }
 
   over(noble) { if (this.state === 'place') this.script(this.victory(noble)); }

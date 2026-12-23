@@ -18,6 +18,7 @@ import { found } from './found.js';
 import { Gate } from './gate.js';
 import { Stone } from './stone.js';
 import { hint } from './hint.js';
+import { tale, pictures } from './tale.js';
 import { notch } from './notch.js';
 import { Quick } from './quick.js';
 import { POOR } from '../data/weapons.js';
@@ -25,10 +26,11 @@ import { POOR } from '../data/weapons.js';
 // The interface: sentences, plates, choices. During play there is nothing on the screen.
 //
 //   await ui.title({deaths, depth, open, ready})      ready: a promise; the eye waits open, looking, until it is kept.
+//   await ui.tale()                                   what happened, before every life. A touch and it is over.  ui.untold(): its pictures, asked for in advance
 //   ui.progress = 0..1                                what has been loaded: the pupil of the waiting eye opens with it
 //   ui.whisper(text, {dur, where})                    where: 'low' (default), 'mid', 'high'
 //   ui.hint('move'|'strike'|'dodge'|'heavy'|null)
-//   await ui.loot({items:[{kind, id}], known})        -> id | null
+//   await ui.loot({items:[{kind, id}]})               -> { id, how: 'equip' | 'stow' } | null
 //   await ui.spread({items, from, to, take})          what was in a chest, one touch for each thing: spread.js.  ui.found(thing | {coins}, {x, y}): something small, while the world goes on
 //   await ui.page() -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused')
 //   await ui.death({places, kills})                   resolves at the tap on "Again".  ui.gone(): his body is no longer there
@@ -64,6 +66,8 @@ export class UI {
 
   // ---- screens
   title(o) { return this.guard(title(this, o), undefined).then(() => this.warm()); }
+  tale() { return this.guard(tale(this), undefined); }
+  untold() { return pictures(this.base).catch(() => {}); }
   loot(o) { return this.guard(loot(this, o), null); }
   spread(o) { return this.guard(spread(this, o), undefined); }
   found(what, at) { this.guard(found(this, what, at), undefined); }

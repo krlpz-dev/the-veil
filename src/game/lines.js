@@ -1,4 +1,4 @@
-import { SIGHTS, DEEPER, FORMER, REMAINS, WEAPONS as WORDS } from '../data/texts.en.js';
+import { SIGHTS, DEEPER, FORMER, REMAINS } from '../data/texts.en.js';
 
 // The few sentences of a run. One at a time, never twice in a row, and most of the time none at all: a place says nothing when one comes in.
 // What speaks is what somebody left there. One stands before it, nobody is left to fight, and one line comes.
@@ -33,16 +33,6 @@ export class Lines {
   deeper(depth) { this.say(DEEPER[Math.min(depth, DEEPER.length) - 1] || DEEPER[0], 3.2, 'low', 5); }
   // A fire speaks once one sits by it: of whoever sat there before, or of itself.
   fire() { const camp = `feu_${this.ctx.build.camp}`, key = SIGHTS[camp]?.lines.length && this.run.rng.chance(0.65) ? camp : 'feu'; this.say(this.pick(key, SIGHTS[key].lines), 3.2, 'low', 2); }
-
-  // The first time a weapon kills the way it wants to: its secret, once in a life.
-  truth(weapon) {
-    const { meta } = this.ctx;
-    if (meta.truths.includes(weapon)) return false;
-    this.run.g.remember(this.ctx.kit.meta.knowTruth, weapon);
-    this.say(WORDS[weapon].truth, 2.6, 'low', 3);
-    this.since = 0;
-    return true;
-  }
 
   // One kill in five leaves something to the eye. Never two in twenty-five seconds.
   remains(type) {

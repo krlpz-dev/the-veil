@@ -54,7 +54,6 @@ export class Game {
       get dead() { return g.run.kills; },
       // The last thing he was told about it.
       memory: (path) => MEMORIES[path][Math.min(ctx.meta.heard[path], MEMORIES[path].length) - 1] || '',
-      get known() { return ctx.kit.meta.knownIds(ctx.meta); },
       // Something he has not looked at yet.
       get waits() { return ctx.growth.owed > 0 || ctx.things.fresh.size > 0; },
       // Only between two gestures of his: not while the stone shuts, not once he is dead.
@@ -67,6 +66,7 @@ export class Game {
       at: () => ctx.stage.toScreen({ x: ctx.hero.x, y: 1.05, z: ctx.hero.z }),
       offer: () => ctx.growth.offer(ctx.rng),
       done: () => g.run.marks.left(ctx.things.leave()),
+      sheds: () => { const t = ctx.things.sheds(); if (t) g.run.marks.left([t]); },
     };
   }
 

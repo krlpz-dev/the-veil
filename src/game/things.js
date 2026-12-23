@@ -71,12 +71,22 @@ export class Things {
     return fits(t).includes(p);
   }
 
-  // From one place to another. What was there takes its place if it can, else it goes where there is room for it, else to the ground. Once he has held a weapon his hands
-  // are never empty again: when he lets go of it, the other one is in them. False: it cannot be, and nothing has moved.
+  // The three things he can do with something: have it on him or in his hands (equip), put it away (stow), let go of it (drop). Gives back the place it would go to.
+  // null: it is already so, or it is not made for that. '': it could, and there is no room. false: his hands would be empty.
+  goes(t, how) {
+    if (t === this.at.held && !this.at.rest && how !== 'equip') return false; const at = this.where(t), arm = t.kind === 'weapon', all = fits(t), away = arm ? ['rest'] : all.filter((p) => BAG.includes(p)), on = all.filter((p) => !away.includes(p)), free = (list) => list.find((p) => !this.at[p]);
+    if (how === 'equip') return on.includes(at) ? null : free(on) || on[0] || null;
+    if (how === 'stow') return away.includes(at) ? null : free(away) || (arm ? 'rest' : '');
+    return GROUND.includes(at) ? null : free(GROUND) || '';
+  }
+
+  // From one place to another. What was there takes its place if it can, else it goes where there is room for it, else to the ground. What he picks up from the ground
+  // pushes nothing down there as long as there is room for it on him. Once he has held a weapon his hands are never empty again: when he lets go of it, the other one is in them.
+  // False: it cannot be, and nothing has moved.
   move(a, b) {
     const t = this.at[a], u = this.at[b]; if (!t || a === b || !this.may(t, b)) return false;
     const next = { ...this.at, [a]: null, [b]: t };
-    if (u) { const to = this.may(u, a) ? a : [...fits(u), ...GROUND].find((p) => p !== b && !next[p]); if (!to) return false; next[to] = u; }
+    if (u) { const free = (list) => list.find((p) => p !== b && !next[p]), to = (GROUND.includes(a) && free(fits(u))) || (this.may(u, a) ? a : free([...fits(u), ...GROUND])); if (!to) return false; next[to] = u; }
     if (!next.held && this.at.held) { if (!next.rest || next.rest === t) return false; next.held = next.rest; next.rest = null; }
     this.at = next; this.act(); this.ctx.bus.emit('things', { thing: t, place: b }); return true;
   }
@@ -90,11 +100,13 @@ export class Things {
     } else if (held) this.at.rest = held;
     this.at.held = t; return 'held';
   }
-  // Something found. Worn if there is nothing there yet, else in the bag.
+  // Something found. Worn if there is nothing there yet, else in the bag. how: what he has decided himself, equip or stow.
   // Gives back its place. When he has no room left something is on the ground, and he has to choose.
-  accept(t) {
-    const free = (list) => list.find((p) => !this.at[p]); let p;
-    if (t.kind === 'weapon') { p = this.arm(t); if (!p) return null; } else { p = free([...fits(t), ...GROUND]); if (!p) return null; this.at[p] = t; }
+  accept(t, how = null) {
+    const free = (list) => list.find((p) => !this.at[p]), arm = t.kind === 'weapon'; let p;
+    if (arm && (how !== 'stow' || !this.at.held)) { p = this.arm(t); if (!p) return null; }
+    else { p = free([...(arm ? ['rest'] : how === 'stow' ? BAG : fits(t)), ...GROUND]); if (!p) return null; this.at[p] = t; }
+    if (how === 'equip' && !arm) { const on = this.goes(t, how); if (on && this.move(p, on)) p = on; }
     this.fresh.add(t); this.act(); this.ctx.bus.emit('things', { thing: t, place: p, found: true }); return p;
   }
   // Coins. False when he has not so many.
@@ -114,6 +126,8 @@ export class Things {
   broke(t) { if (this.at.held !== t) return; t.left = 0; this.at.held = this.at.rest; this.at.rest = null; }
   // It broke, and what is left of it is another weapon. It is still the same thing.
   turns(t, id) { t.id = id; delete t.left; this.fresh.add(t); }
+  // There are two places at his feet. What was in the first one is behind him now.
+  sheds() { const t = this.at.ground0; this.at.ground0 = null; return t; }
   // He gets up. What lies at his feet.
   leave() { const o = this.ground; for (const p of GROUND) this.at[p] = null; return o; }
 

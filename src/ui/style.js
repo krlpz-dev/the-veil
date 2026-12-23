@@ -16,10 +16,12 @@ const CSS = `
 .veil .ink span{display:inline-block;white-space:pre}
 .veil .say{padding:0 calc(26px + var(--l)) 0 calc(26px + var(--r))}
 .veil .whisper{position:absolute;left:0;right:0;text-align:center;text-wrap:balance;padding:0 34px;font-size:21px;line-height:1.3;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}
-.veil .screen:not(.title)~.whisper,.veil .screen~.gest{visibility:hidden}
+.veil .screen:not(.title):not(.tale)~.whisper,.veil .screen~.gest{visibility:hidden}
 .veil .epitaph{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .veil .after{font-size:20px;line-height:1.5;color:#b9b19b;text-shadow:0 0 3px #0b0b0c,0 1px 9px #0b0b0c}
 .veil .choice{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:64px;min-width:112px;padding:8px 14px}
+.veil .deeds{position:absolute;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+.veil .deeds .choice{flex:1 1 0;min-width:0;max-width:140px;min-height:48px;padding:4px 2px}
 .veil .choice .cur{position:absolute;right:100%;margin-right:-12px;top:0;bottom:0;display:flex;align-items:center}
 .veil .choice:focus-visible .word,.veil .icon:focus-visible .dots{outline:1px dotted #617c71;outline-offset:6px}
 .veil .icon{position:absolute;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
@@ -30,10 +32,6 @@ const CSS = `
 .veil .thumb{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity}
 .veil .dark::before{content:"";position:absolute;inset:-34%;opacity:var(--k,0);background:radial-gradient(closest-side,rgba(7,9,9,.92),rgba(7,9,9,.72) 50%,rgba(7,9,9,0))}
 .veil .thumb .dots{position:relative}
-.veil .text{color:#15120d;font-style:italic}
-.veil div.text{position:absolute;text-align:left;white-space:nowrap}
-.veil .slip{position:relative;display:inline-block;text-align:center}
-.veil .slip .text{position:relative;text-wrap:balance}
 .veil .peek{position:absolute;left:50%;top:0;width:132px;height:calc(46px + var(--t));margin-left:-66px;pointer-events:auto;touch-action:none}
 .veil .peek .dots{position:absolute;left:50%;bottom:8px;transform:translateX(-50%)}
 .veil .turn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:34px;background:#0c0c0d;pointer-events:auto;z-index:9;font-size:22px}

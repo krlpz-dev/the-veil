@@ -25,7 +25,7 @@ export class Marks {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.lady = null; }
 
   enter(build, node) {
-    this.list.length = 0; this.lady?.sprite?.remove(); this.lady = this.seat = null;
+    this.list.length = 0; this.lady?.sprite?.remove(); this.lady?.light?.remove(); this.lady = this.seat = null;
     const m = build.marks || {}, run = this.run, r = run.rng;
     this.laid = (build.props || []).filter((p) => PLAIN.has(p.id)); this.shine = 0;
     if (m.chest) this.closed(m.chest, m.stash); if (m.grave && node.precedent) this.hoard(m.grave);
@@ -194,7 +194,7 @@ export class Marks {
 
   // ---- a hand still closed on something -----------------------------------------------------------------------------
   *loot(m) {
-    const { hero, ui, meta, kit, audio } = this.ctx, run = this.run;
+    const { hero, ui, audio } = this.ctx, run = this.run;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z);
     hero.body.anim.pose('kneel');
     audio.play('step_grass', { gain: 0.25, rate: 0.8 });
@@ -202,17 +202,16 @@ export class Marks {
     yield 0.38;
     if (!m.items) m.items = offer(run, 2);
     m.seen = true; run.pause();
-    const id = yield ui.loot({ items: m.items, known: kit.meta.knownIds(meta), single: m.items.length < 2 });
+    const his = yield ui.loot({ items: m.items }), got = his && m.items.find((i) => i.id === his.id);
     run.resume();
-    const got = m.items.find((i) => i.id === id);
-    if (got) { m.done = true; yield* this.keep(got); }
+    if (got) { m.done = true; yield* this.keep(got, his.how); }
     hero.body.anim.pose(null); hero.gaze = null; run.look(null);
     yield 0.12;
     run.release();
   }
   // It goes where it is worn, or in the bag, and one line says so. With no room left he has to look at himself and choose.
-  *keep(item) {
-    const { things, ui } = this.ctx, run = this.run, place = take(run, item);
+  *keep(item, how) {
+    const { things, ui } = this.ctx, run = this.run, place = take(run, item, how);
     if (things.ground.length) { run.pause(); yield ui.tomb(); run.resume(); return; }
     run.lines.say(BODY[place.replace(/\d$/, '')].goes, 1.8, 'low', 2);
   }
@@ -226,7 +225,7 @@ export class Marks {
 
   // ---- the fire -----------------------------------------------------------------------------------------------------
   *fire(m) {
-    const { hero, ui, meta, kit, audio, stage } = this.ctx, run = this.run;
+    const { hero, ui, audio, stage } = this.ctx, run = this.run;
     run.hold(); m.done = true;
     hero.gaze = yawOf(m.x - hero.x, m.z - hero.z);
     hero.body.anim.pose('kneel');
@@ -240,9 +239,8 @@ export class Marks {
     if (!m.items) m.items = offer(run, 2, { weapon: 0.35 });
     if (m.items.length) {
       run.pause();
-      const id = yield ui.loot({ items: m.items, known: kit.meta.knownIds(meta), fire: true });
-      run.resume();
-      const got = m.items.find((i) => i.id === id); if (got) yield* this.keep(got);
+      const his = yield ui.loot({ items: m.items, fire: true }), got = his && m.items.find((i) => i.id === his.id);
+      run.resume(); if (got) yield* this.keep(got, his.how);
     }
     hero.body.anim.pose(null); hero.gaze = null; run.look(null);
     audio.loop('fire', { gain: 0.45, fade: 2 });
@@ -276,14 +274,15 @@ export class Marks {
     const { hero, stage, audio } = this.ctx, l = this.lady, d = Math.hypot(hero.x - l.x, hero.z - l.z), r = stage.lights.gaze.radius || 6;
     if (!l.sprite) {
       if (d > r * 1.55 + 1.5 || d < r * 0.7) return;
-      l.sprite = stage.sprite?.('lady', l.x, l.z, { s: 1 }) || { alpha: 0, remove() {} };
+      l.sprite = stage.sprite?.('lady', l.x, l.z, { own: 0.75, flip: l.x > hero.x }) || { alpha: 0, remove() {} }; l.light = stage.pale?.(l.x, 1.2, l.z + 0.4, { radius: 3.4, intensity: 0.5 });
       l.sprite.alpha = 0; this.run.ladySeen = true;
       audio.play('whisper', { gain: 0.28, x: l.x - hero.x, rate: 0.85 });
     }
     l.t += dt;
     if (!l.gone && (l.t > 2.1 || d < r * 0.72)) { l.gone = true; l.t = 0; stage.lights.dark = 1; audio.play('light_out', { gain: 0.25, rate: 1.3 }); }
     if (l.gone) { l.sprite.alpha = 0; stage.lights.dark = clamp(1 - l.t / 0.5); if (l.t > 0.5) { stage.lights.dark = 0; l.sprite.remove(); this.lady = null; } } else l.sprite.alpha = clamp(l.t / 0.35);
+    if (l.light) { l.light.lit = l.gone ? 0 : clamp(l.t / 0.6); if (!this.lady) l.light.remove(); }
   }
 
-  dispose() { this.lady?.sprite?.remove(); this.lady = null; this.list.length = 0; this.laid = []; }
+  dispose() { this.lady?.sprite?.remove(); this.lady?.light?.remove(); this.lady = null; this.list.length = 0; this.laid = []; }
 }

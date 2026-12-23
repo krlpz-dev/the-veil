@@ -114,7 +114,7 @@ test('every thing put down is painted, every painting is used', (t) => {
   const env = JSON.parse(readFileSync(file, 'utf8')), used = new Set(), miss = new Set();
   for (const biome of Object.keys(SCENES)) for (const kind of kindsOf(biome)) for (let s = 0; s < 24; s++) { const z = generateZone(nodeOf(biome, kind, s)); for (const p of z.props) { used.add(p.id); if (!env.props[p.id]) miss.add(p.id); } for (const d of z.decals) { used.add(d.id); if (!env.decals[d.id]) miss.add(d.id); } }
   for (const l of Object.values(VARIANTS)) for (const id of l) if (!env.props[id]) miss.add(id);
-  assert.deepEqual([...miss], []); const idle = [...Object.keys(env.props), ...Object.keys(env.decals)].filter((k) => !used.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 8, idle.join(' '));
+  assert.deepEqual([...miss], []); const later = new Set(['lady', 'lady_wake', 'chest_open', 'barrel_open']), idle = [...Object.keys(env.props), ...Object.keys(env.decals)].filter((k) => !used.has(k) && !later.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k], k + ': the game stands it there itself');
 });
 
 test('the villagers: two ways of being dressed in one place, one scythe, one fork, and the work of each where it can be done', () => {
@@ -216,10 +216,10 @@ test('the pack finds the way round walls, even thin ones, even from against them
 test('nothing survives death but the counts, what the thumb has learnt, and a body', () => {
   let m = M.freshMeta(); assert.ok(M.isFirstRun(m)); const LOOK = { hair: null, beard: null, top: 'coat', legs: 'rags', cape: null, dyes: {} };
   for (let k = 0; k < 9; k++) {
-    m = M.startRun(m); for (const id of ['dent', 'cloche']) m = M.knowRelic(m, id); m = M.knowTruth(m, 'dague'); m = M.hear(m, 'breath'); m = M.hintDone(m, 'parry'); m = { ...m, depth: 2 };
+    m = M.startRun(m); for (const id of ['dent', 'cloche']) m = M.knowRelic(m, id); m = M.knowWeapon(m, 'dague'); m = M.hear(m, 'breath'); m = M.hintDone(m, 'parry'); m = { ...m, depth: 2 };
     const at = k % 2 ? { biome: 'foret', kind: 'meute', scene: 'camp', seed: 12.5, ways: 1, x: 1.5, z: -4 } : null, manner = k > 4 ? { ways: { left: 0.6, ahead: 0.4 }, load: 0.2, step: 0.3, parry: 0, rush: 1, sure: 0.5 } : null;
     const life = { weapon: k ? 'hache' : null, on: k ? ['hache', 'coat', 'dent'] : ['coat', 'dent'], left: {}, bag: ['bandage'], coins: 4 + k, look: LOOK, manner, void: k % 3 === 0 }; m = M.recordDeath(m, { step: (k % 9) + 1, place: k + 3, at, kills: 3, ...life });
-    assert.deepEqual([m.relics, m.truths, m.weapons, m.heard, m.depth], [[], [], [], { strength: 0, dexterity: 0, breath: 0 }, 0]); assert.deepEqual(m.last, { step: (k % 9) + 1, place: k + 3, depth: 2, at, ...life }); assert.deepEqual(M.cleanMeta(JSON.parse(JSON.stringify(m))).last, m.last, 'what is written is read again');
+    assert.deepEqual([m.relics, m.weapons, m.heard, m.depth], [[], [], { strength: 0, dexterity: 0, breath: 0 }, 0]); assert.deepEqual(m.last, { step: (k % 9) + 1, place: k + 3, depth: 2, at, ...life }); assert.deepEqual(M.cleanMeta(JSON.parse(JSON.stringify(m))).last, m.last, 'what is written is read again');
   }
   const old = M.cleanMeta({ last: { step: 4, weapon: 'hache', relics: ['dent', 'nothing'] } }).last; assert.deepEqual([old.on, old.bag, old.coins, old.at, old.void], [['hache', 'dent'], [], 0, null, false], 'what an older version wrote');
   const worn = (left) => M.cleanMeta({ last: { step: 4, weapon: 'fourche', left } }).last.left; assert.deepEqual([worn({ fourche: 5 }), worn({ fourche: 99, epee: 3, dent: 2, serpe: 0 }), worn('x'), worn(null)], [{ fourche: 5 }, {}, {}, {}], 'what his tools could still do');

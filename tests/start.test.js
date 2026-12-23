@@ -28,6 +28,16 @@ test('he is hidden when it begins: he comes out by himself, nothing hurries him 
   }
 });
 
+test('what happened is told once a life, before anything moves; she bends over him, and what she gave off waits at the way out', async () => {
+  for (const depart of HIDES) {
+    const g = makeGame({ meta: known }), { hero, ui, stage } = g.ctx, her = () => (stage.stood || []).filter((s) => s.id === 'lady_wake'); let over; ui.telling = new Promise((ok) => { over = ok; }); g.run.tells = true; g.run.prepare({ seed: 5, depart }); g.run.open(); await wait(g, 1);
+    const told = () => ui.log.filter((l) => l === 'tale').length; assert.equal(told(), 1); assert.equal(g.run.state, 'ready'); assert.equal(her().length, 0, 'not before the end of it'); over(); await wait(g, 0.5); const [w] = her(), [l] = stage.pales; assert.ok(w && !w.gone, depart); const d = Math.hypot(w.x - hero.x, w.z - hero.z); assert.ok(d > 0.6 && d < 1.8, `${depart}: ${d.toFixed(2)} m from him`); assert.ok(l.lit > 0.5);
+    await wait(g, 12, () => awake(g)); assert.ok(w.gone, 'when he moves there is nobody'); await wait(g, 12, () => Math.hypot(l.pos.x - g.ctx.build.exits[0].x, l.pos.z - g.ctx.build.exits[0].z) < 1.2); const [out] = g.ctx.build.exits; assert.ok(Math.hypot(l.pos.x - out.x, l.pos.z - out.z) < 1.2, `${depart}: her light has not gone there`); assert.ok(!l.gone);
+    hero.auto = null; hero.place(out.x, out.z + 3, Math.PI); await wait(g, 3, () => l.gone); assert.ok(l.gone, 'and nobody ever stands in it'); assert.equal(told(), 1); assert.equal(her().length, 1); g.dispose();
+  }
+  const g = begin('camp'); await wait(g, 1); assert.ok(!g.ctx.ui.log.includes('tale'), 'only for whoever plays from the beginning'); g.dispose();
+});
+
 test('the chest beside him: he is touched, he opens it, and everything in it is on him', async () => {
   for (const depart of HIDES) {
     const g = begin(depart, 7), { hero, things, ui } = g.ctx; await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'); assert.ok(m, depart); assert.equal(m.items.length, 4); assert.deepEqual(m.items.slice(1).map((t) => GEAR[t.id].on), ON); const ids = m.items.map((t) => t.id);
