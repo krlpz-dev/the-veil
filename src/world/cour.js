@@ -64,7 +64,7 @@ function court(d, node, form) {
     else if (!boss && r.chance(0.3)) { const u = r.range(0.35, 0.65) * l; d.wall([S(0), S(u)], { h: H1, t, ruin: 0.35 }); d.wall([S(u), S(l)], { h: H1, t, crenel: true }); } else d.wall([S(0), S(l)], { h: H1, t, crenel: true });
     hangings(d, C, k, g, boss, outside, H1);
   }
-  if (shut) { const at = (s, o) => P(shut.k, shut.s + s, o), u = r.sign(), p = at(u * 2.05, 1); d.put('corpse_seated', p[0], p[1], { gap: 0.3, flip: shut.k < 0 }); for (const [id, x, o] of [['shoes', -0.5 * u, 1.05], ['clothes_folded', 0.45 * u, 1.1], ['candles', 1.2 * u, 0.85]]) { const q = at(x, o); d.put(id, q[0], q[1], { gap: 0.2 }); } } // somebody waited for it to open
+  if (shut) { const at = (s, o) => P(shut.k, shut.s + s, o), u = r.sign(), p = at(u * 2.05, 1); d.put('corpse_seated', p[0], p[1], { gap: 0.3, flip: shut.k < 0 }); for (const [id, x, o] of [['bundle', -0.5 * u, 1.1], ['bowls', 0.5 * u, 1.05], ['candles', 1.2 * u, 0.85]]) { const q = at(x, o); d.put(id, q[0], q[1], { gap: 0.2 }); } } // somebody waited for it to open
   const round = r.chance(0.35), tower = (p, h, q) => d.wall(round ? arc(p[0], p[1], q, 0, TAU, 12).slice(0, -1) : [[p[0], p[1] - q], [p[0] + q, p[1]], [p[0], p[1] + q], [p[0] - q, p[1]]], { h, t: 0.9, crenel: true, closed: true });
   if (outside) for (const g of gates) { for (const u of [-1, 1]) tower(P(g.k, g.s + u * (GATE / 2 + 1.35), -0.25), H1 + 1.2, 0.85); tower(P(g.k, L[g.k], 0), 2.2, 0.8); } else { tower(T, H1 + 1.3, 1.05); for (const k of [-1, 1]) tower(E[k], H1 + 0.7, 1.05); }
   battlement(d, line(...E[-1], ...B), boss); battlement(d, line(...B, ...E[1]), boss);

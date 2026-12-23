@@ -20,10 +20,10 @@ const SIGNS = {
   feu(d, e, s) { d.light('camp', e.x - (d.abyss ? 0 : s * 0.6), e.z - (d.abyss ? 1.5 : 3), { y: 0.8, radius: 7, intensity: 1.4, far: true }); },
   // Black sheets, blown here from over there.
   page(d, e, s, at, page) { for (const [a, b, k] of [[-3.1, 0.55, 0.6], [-2.2, -0.45, 0.78], [-1.2, 0.35, 0.68], [-0.2, -0.2, 0.84]]) { const [x, z] = at(a + d.r.range(-0.12, 0.12), b + d.r.range(-0.12, 0.12)); page(x, z, k); } },
-  // Somebody went in on tiptoe: a pair of shoes on the way, a candle on each side of it.
+  // Nobody makes a noise there: a candle on each side of the way.
   silence(d, e, s, at) {
     for (const b of [-1.15, 1.15]) { const [x, z] = at(-0.9, b); d.put('candles', x, z, { ...ON, s: 0.95 }); }
-    const [x, z] = at(-1.0, 0.12); d.put('shoes', x, z, { ...ON, s: 1, flip: s > 0 }); d.light('candles', ...at(-0.8, 0), { radius: 3, intensity: 0.75 });
+    d.light('candles', ...at(-0.8, 0), { radius: 3, intensity: 0.75 });
   },
   // There were many of them, and somebody had tried to keep them on the other side: stakes on both sides of the way, what was dragged between them, and what is left.
   meute(d, e, s, at) {

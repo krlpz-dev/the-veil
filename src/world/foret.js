@@ -101,7 +101,7 @@ function lootNook(d, n, splat) {
   if (!p) return;
   d.marks.loot = { x: p.x, z: p.z }; d.samples.push([p.x, p.z, 6]);
   splat.dab(p.x, p.z + 0.1, 1.3, 1, 0.75, d.noise, 1.3); d.decal('stain', p.x, p.z + 0.1, 1.3, { alpha: 0.7 });
-  d.put(r.pick(['bundle', 'shoes', 'bucket', 'bowls', 'mushrooms']), p.x - k * 0.75, p.z + 0.5, { gap: 0.4 }); d.put('fern_bronze', n.x + k * 1.35, n.z + 0.7, { s: 0.9, gap: 0.5 });
+  d.put(r.pick(['bundle', 'blankets', 'bucket', 'bowls', 'mushrooms']), p.x - k * 0.75, p.z + 0.5, { gap: 0.4 }); d.put('fern_bronze', n.x + k * 1.35, n.z + 0.7, { s: 0.9, gap: 0.5 });
 }
 
 // Where the path splits, something that both ways walk past.

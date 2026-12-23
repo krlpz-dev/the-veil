@@ -43,9 +43,10 @@ const crawls = (z) => (z.kind === 'depart' ? (s) => Math.hypot((s.x ?? s.x1) - z
 const PLANT = /grass|ivy|fern|bush|rubble|mushroom|canopy|tree|boulder|roots/;
 const HANGS = /^(ivy|banner|sconce|chains|window|coats|plaque|roots_hang|door$|portcullis|cloth_nailed|canopy)/;
 
-// Everything here must answer: who left this, doing what? Furniture outside belongs to a house that still has a wall, or to a cart.
-const FURNITURE = /^(bed|cradle|chair|table|table_long|mirror|bench|loom|chair_covered|door_alone|boat)$/;
+// Everything here must answer: who left this, doing what? Furniture outside belongs to a house that still has a wall, or to a cart. A boat lies beside water.
+const FURNITURE = /^(bed|cradle|chair|table|table_long|mirror|bench|loom|chair_covered|door_alone)$/;
 const homeless = (z) => z.props.filter((p) => FURNITURE.test(p.id) && !z.walls.some((w) => w.h > (z.kind === 'depart' ? 0.75 : 1.05) && w.path.some((q) => Math.hypot(q[0] - p.x, q[1] - p.z) < 3.4)) && !z.props.some((c) => c.id.startsWith('cart') && Math.hypot(c.x - p.x, c.z - p.z) < 3.4) && !(z.marks.fire && Math.hypot(z.marks.fire.x - p.x, z.marks.fire.z - p.z) < 3.6));
+const dry = (z) => z.props.filter((p) => p.id === 'boat' && z.decals.filter((d) => d.id === 'puddle' && d.size > 1.5 && Math.hypot(d.x - p.x, d.z - p.z) < 3.6).length < 2);
 // Feet, belly and head of somebody who stands there, seen by a lens that looks down at 42 degrees. Written apart from draft.js on purpose.
 function hidden(z, s) {
   const up = (h) => s.z - h * 1.1106; let most = 0;
@@ -81,7 +82,7 @@ function check(z, node, tag) {
     if (s.trigger === 'sight' && s.type !== 'precedent' && d < def.sight && a < def.fov && lineOfSight(s.x, s.z, z.entry.x, z.entry.z, w)) fail(`${s.type} sees the entry from ${d.toFixed(1)} m`);
   }
   for (const s of z.spawns) if (hidden(z, s) > 2) fail(`${s.type} ${s.pose} is born hidden at ${s.x} ${s.z}`);
-  if (z.biome === 'foret') for (const p of homeless(z)) fail(`${p.id} has no house at ${p.x} ${p.z}`);
+  if (z.biome === 'foret') for (const p of homeless(z)) fail(`${p.id} has no house at ${p.x} ${p.z}`); for (const p of dry(z)) fail(`a boat far from the water at ${p.x} ${p.z}`);
   // black bones are read against a light
   for (const s of z.spawns) if (s.type === 'ancien') { total.ancien++; if (z.lights.some((l) => !l.far && Math.hypot(l.x - s.x, l.z - s.z) < l.radius * 0.75)) total.lit++; }
   // nothing painted floats above the void, except what hangs on a wall and the crowns of the forest below

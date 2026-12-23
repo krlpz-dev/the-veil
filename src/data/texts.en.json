@@ -679,15 +679,15 @@
       ]
     },
     "foret_genoux": {
-      "name": "They kneel in rows, turned towards the trees. One place is empty.",
+      "name": "They kneel in rows, turned towards the trees.",
       "lines": []
     },
     "foret_puits": {
-      "name": "A queue at a well. A bucket keeps somebody's place.",
+      "name": "A queue at a well.",
       "lines": []
     },
     "foret_repas": {
-      "name": "Three broken walls, a meal still laid, a stool nobody sits on.",
+      "name": "Three broken walls, and a meal still laid.",
       "lines": []
     },
     "foret_linge": {
@@ -695,7 +695,7 @@
       "lines": []
     },
     "foret_bord": {
-      "name": "Shoes in a line at the edge of low water, clothes folded behind them.",
+      "name": "An old boat on the mud, at the edge of low water.",
       "lines": []
     },
     "foret_gue": {
@@ -717,7 +717,7 @@
       "lines": []
     },
     "foret_absents": {
-      "name": "Shoes in rows before a sheet on a stand, and nobody in them.",
+      "name": "The dead lie in rows before a sheet on a stand, wrapped in linen.",
       "lines": []
     },
     "ruines_colonnade": {
@@ -737,7 +737,7 @@
       "lines": []
     },
     "ruines_autel": {
-      "name": "A veiled woman of stone. They kneel, and one place is empty.",
+      "name": "A veiled woman of stone, and people kneeling before her.",
       "lines": []
     },
     "ruines_fosse": {
@@ -761,7 +761,7 @@
       ]
     },
     "ruines_souliers": {
-      "name": "Shoes in a row at the edge of the void, clothes folded, a doll.",
+      "name": "Shoes in a row at the edge of the void, and a doll.",
       "lines": []
     },
     "ruines_metier": {
@@ -781,7 +781,7 @@
       "lines": []
     },
     "ruines_rebord": {
-      "name": "They stand in line at the edge and look down. One pair of shoes is empty.",
+      "name": "They stand in line at the edge and look down.",
       "lines": []
     },
     "ruines_tete": {
@@ -811,7 +811,7 @@
       "lines": []
     },
     "cour_banquet": {
-      "name": "Long tables in a hall. Everybody sits. One stool is empty.",
+      "name": "Long tables in a hall. Everybody sits.",
       "lines": [
         "The meal is served and nobody has touched it."
       ]
@@ -855,11 +855,11 @@
       ]
     },
     "cour_releve": {
-      "name": "Helmets in rows before a gate.",
+      "name": "The post of the guard, before a gate.",
       "lines": []
     },
     "cour_citerne": {
-      "name": "They lean over the edge of a cistern. One of them is no longer there.",
+      "name": "They lean over the edge of a cistern.",
       "lines": []
     },
     "cour_arbre": {
@@ -871,7 +871,7 @@
       "lines": []
     },
     "cour_plis": {
-      "name": "Clothes folded in rows before a sheet on a stand, helmets on top.",
+      "name": "Benches before a sheet on a stand.",
       "lines": []
     },
     "feu": {
@@ -895,11 +895,11 @@
       "lines": []
     },
     "feu_manteaux": {
-      "name": "Shoes in a row round the fire, clothes folded behind them.",
+      "name": "Clothes drying by the fire, and one who sleeps.",
       "lines": []
     },
     "feu_veillee": {
-      "name": "Four of them round the fire. One place is left.",
+      "name": "Four of them round the fire.",
       "lines": []
     },
     "feu_cage": {

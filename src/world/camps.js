@@ -4,8 +4,7 @@ import { shape } from './shapes.js';
 // Two bowls in every camp: the game may speak of them.
 // [id, metres away from the way, metres towards the lens, options]. What has a front looks at the fire.
 const LEFT = { corpse_seated: 1, corpse_seated_2: 1, bed: 1, cage: 1, cart: 1, bucket: 1, mirror: -1, weapon_rack: -1 }; // which way it was painted
-const round = (id, rx, rz, turns, o) => turns.map((t) => [id, Math.cos(t) * rx, Math.sin(t) * rz, o]);
-const ROW = [-2.05, -1.52, -1.0, -0.48, 0.04], BOWLS = ['bowls', -0.95, 0.6];
+const BOWLS = ['bowls', -0.95, 0.6];
 
 const CAMPS = {
   // Two bowls. Somebody has just left, somebody has not.
@@ -16,16 +15,16 @@ const CAMPS = {
   garde: [BOWLS, ['crates', 1.9, -1.4], ['barrel', 2.7, -0.7], ['bench', 1.7, 0.2], ['corpse_seated', 0.4, -1.9], ['bundle', -0.9, -1.2], ['weapon_rack', 1, -3.1], ['bones', -0.3, 1.5], ['stakes', 3, 1.6]],
   // They all got up at the same time, except one.
   repas: [BOWLS, ['table', 1.35, -1.55, { s: 1.05 }], ['chair', 0.25, -2.0], ['chair', 2.4, -1.7], ['chair', 1.75, -0.4], ['corpse_seated', -0.75, -1.65], ['barrel', 2.7, -0.8], ['bucket', 1.0, 0.95]],
-  // They folded everything, put their shoes in a row, and went in barefoot. The small ones as well.
-  manteaux: [BOWLS, ...round('shoes', 1.4, 1.2, ROW, { s: 1 }), ...round('clothes_folded', 2.05, 1.8, ROW, { s: 1.12 }), ['doll', 2.2, 0.75, { s: 1.15 }]],
-  // Four round the fire. One place is left.
+  // They were drying their clothes by the fire.
+  manteaux: [BOWLS, ['clothesline', 0.35, -2.2, { s: 1.05 }], ['clothesline', 2.05, -1.65, { s: 1 }], ['corpse_seated', 1.65, -0.2], ['blankets', 1.15, 0.95], ['bucket', -1.0, -1.35], ['firewood', 2.75, 0.55]],
+  // Four round the fire.
   veillee: [BOWLS, ['corpse_seated_2', 0.35, -1.78], ['corpse_seated', 1.55, -0.95], ['corpse_seated', 1.6, 0.5], ['corpse_seated', -0.85, -1.5], ['candles', 1.15, -1.6], ['bowls', 0.9, -0.75], ['bowls', 0.95, 0.35], ['bundle', 2.4, -0.2]],
   // He could see the fire. The bowls are just too far.
-  cage: [['cage', 1.75, -1.1, { s: 1.12 }], ['bowls', 0.95, -0.6], ['chair', 0.2, -1.8], ['shoes', 2.35, -0.3], ['skulls', 2.6, -1.35], ['bucket', -0.75, -1.2], ['bench', 1.6, 0.85]],
+  cage: [['cage', 1.75, -1.1, { s: 1.12 }], ['bowls', 0.95, -0.6], ['chair', 0.2, -1.8], ['skulls', 2.6, -1.35], ['bucket', -0.75, -1.2], ['bench', 1.6, 0.85]],
   // The cart is loaded. They sat down for a moment, before leaving.
-  fuite: [BOWLS, ['cart', 1.5, -2.5], ['corpse_seated_2', 1.75, -0.55], ['bundle', 0.15, -1.9], ['bundle', -0.95, -1.35], ['bundle', 2.75, -1.2], ['doll', 1.0, 0.75], ['clothes_folded', 2.2, 0.35]],
+  fuite: [BOWLS, ['cart', 1.5, -2.5], ['corpse_seated_2', 1.75, -0.55], ['bundle', 0.15, -1.9], ['bundle', -0.95, -1.35], ['bundle', 2.75, -1.2], ['doll', 1.0, 0.75], ['blankets', 2.2, 0.35]],
   // The one who digs is resting. One hole is still open.
-  fossoyeur: [BOWLS, ['grave_open', 1.85, -0.85], ['corpse_seated', 0.15, -1.9], ['grave_a', 1.35, -2.4], ['grave_b', 2.45, -2.35], ['grave_a', 3.35, -1.55], ['shoes', 0.85, -1.15], ['bundle', -0.95, -1.2]],
+  fossoyeur: [BOWLS, ['grave_open', 1.85, -0.85], ['corpse_seated', 0.15, -1.9], ['grave_a', 1.35, -2.4], ['grave_b', 2.45, -2.35], ['grave_a', 3.35, -1.55], ['bucket', 0.85, -1.15], ['bundle', -0.95, -1.2]],
   // Seats for three.
   bucherons: [BOWLS, ['stump', 1.75, -0.45], ['stump', 0.5, -1.9], ['stump', -1.1, -1.65], ['corpse_seated', 1.7, -1.55], ['log', 2.75, -2.2], ['log', 3.15, -1.2], ['firewood', 1.35, 0.8]],
   // In a broken tower, the last column has become a seat.

@@ -121,7 +121,7 @@ function balcony(d, C) {
 function corpse(d, n, splat) {
   const { r } = d, p = d.put(r.chance(0.25) ? 'corpse_seated_2' : 'corpse_seated', n.x + n.s * 0.85, n.z - 0.4, { s: 1, flip: n.s > 0, gap: 0.2, exact: true }) || d.put('corpse_lying', n.x + n.s * 0.5, n.z, { s: 1, gap: 0.2 }); if (!p) return;
   d.marks.loot = { x: p.x, z: p.z }; d.samples.push([p.x, p.z, 6]); d.decal('stain', p.x, p.z + 0.15, 1.4, { alpha: 0.75 });
-  d.put(r.pick(['column_broken', 'rubble_a', 'ruin_corner', 'barrel']), p.x + n.s * 0.75, p.z - 0.85, { gap: 0.3 }); d.put('ivy', p.x - n.s * 0.2, p.z - 0.9, { gap: 0.2 }); d.put(r.pick(['shoes', 'bundle', 'bowls', 'bucket']), p.x - n.s * 0.75, p.z + 0.45, { gap: 0.3 });
+  d.put(r.pick(['column_broken', 'rubble_a', 'ruin_corner', 'barrel']), p.x + n.s * 0.75, p.z - 0.85, { gap: 0.3 }); d.put('ivy', p.x - n.s * 0.2, p.z - 0.9, { gap: 0.2 }); d.put(r.pick(['blankets', 'bundle', 'bowls', 'bucket']), p.x - n.s * 0.75, p.z + 0.45, { gap: 0.3 });
 }
 
 // Pieces of floor that have come loose, too far to reach.
