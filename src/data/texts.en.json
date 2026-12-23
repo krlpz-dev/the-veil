@@ -1004,6 +1004,21 @@
     ],
     "bone": [
       "Your hand closes on a bone."
+    ],
+    "dip": {
+      "asks": "What do you put in it?",
+      "hand": "Left Hand",
+      "spells": "Your spells come back, but a part of your mind is lost for good.",
+      "bone": "There is a black bone at the bottom, but a part of your mind is lost for good.",
+      "cape": "The Void will see you less, but your mind will suffer as long as you wear it.",
+      "does": "Put it in"
+    },
+    "black": {
+      "line": "It came out of the black dry and cold.",
+      "effect": "The Void sees you less, and your mind suffers as long as you wear it."
+    },
+    "cape": [
+      "Your cape comes out black."
     ]
   },
   "TRADER": {

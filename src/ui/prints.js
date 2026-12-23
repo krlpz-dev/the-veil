@@ -1,9 +1,9 @@
-import { COLD, Sheet, grid, image, level, tones } from './press.js';
+import { COLD, Sheet, blackened, grid, image, level, tones } from './press.js';
 
 // The small engravings of all that can be carried: one sheet of things, one of weapons (tools/ui_things.py). They are cut to the size that is asked for, and kept.
 //
 //   const p = new Prints(base); await p.load()
-//   p.icon(t, n)          in a square of n dots. A weapon lies across it, its point up on the right
+//   p.icon(t, n)          in a square of n dots. A weapon lies across it, its point up on the right. A cape that has been in a breach is black
 //   p.lying(t, w, h)      a weapon on its side, its point to the right, as large as w x h dots allow. A small one is drawn a little larger than it is
 //   p.laid(t, k)          the same, k times as large as on its sheet, with nothing round it
 //   -> { w, h, t, m }     tones and shape, 0..255
@@ -28,6 +28,7 @@ export class Prints {
     return { w, h, t: part(0), m: part(this.d.tall) };
   }
   icon(t, n) {
+    if (t.black) return this.keep(`icon ${t.id} ${n} black`, () => blackened(this.icon({ kind: t.kind, id: t.id }, n)));
     return this.keep(`icon ${t.id} ${n}`, () => {
       if (t.kind === 'weapon') { const a = this.d.arms[t.id]; return this.turned(t, n, n, -2.356, ((n * 1.414) / (a.h + a.w * 0.8)) * Math.pow(a.h / this.d.tall, 0.3)); }
       const { cell: C, cols, things } = this.d, i = things.indexOf(t.id), at = (y) => tones(this.things, n, n, (i % cols) * C, ((i / cols) | 0) * C + y, C, C, y ? 0 : 0.6); return { w: n, h: n, t: at(0), m: at(C * Math.ceil(things.length / cols)) };

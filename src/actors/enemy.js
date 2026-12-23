@@ -2,6 +2,7 @@ import { ENEMIES, LEFT } from '../data/enemies.js';
 import { clamp, wrapPi, yawOf, damp } from '../core/mathx.js';
 import { brainFor } from '../game/ai/index.js';
 import { J } from '../anim/skeleton.js';
+import { VEILED } from '../data/wear.js';
 import { WAY } from '../data/weapons.js';
 import { hash, makeRng } from '../core/rng.js';
 
@@ -123,11 +124,13 @@ export class Enemy {
       this.lostFor = this.los ? 0 : this.lostFor + 0.1;
     }
   }
+  // It was sent, and what he has on his shoulders comes from where it comes from: it sees him badly.
+  get veiled() { return this.hunter && !!this.ctx.things?.black; }
   // Seen or heard? Suspicion fills up to 1. Half-way, it stops what it was doing and listens: that is the player's warning.
   suspect(dt) {
     const h = this.ctx.hero, def = this.def, dir = this.director;
     if (!h.alive || dir.frozen) return false;
-    const light = h.light ?? 1, reach = def.sight * (0.6 + 0.6 * light) * dir.stealth * this.dull;
+    const light = h.light ?? 1, reach = def.sight * (0.6 + 0.6 * light) * dir.stealth * this.dull * (this.veiled ? VEILED.eyes : 1);
     let gain = 0;
     if (this.hasHead && this.los && this.d < reach && Math.abs(this.off) < def.fov) gain = 0.9 + 2.6 * (1 - this.d / reach);
     const ear = dir.noise * (def.ears || 1) * (0.7 + 0.3 * this.dull);
@@ -220,10 +223,10 @@ export class Enemy {
     else { this.stop(); const k = this.lookT % 1.7; if (k < dt) this.seek = this.yaw + (this.lookT % 3.4 < 1.7 ? 1 : -1) * this.rng.range(0.9, 1.7); if (this.seek !== null) this.turnTo(this.seek, 0.45); }
     if (this.astray <= 0) this.found();
   }
-  // Either he is in front of its eyes again, or there has never been anybody.
+  // Either he is in front of its eyes again, or there has never been anybody. Whoever was sent always finds him, except under black cloth.
   found() {
-    this.astray = 0; this.seek = null; const h = this.ctx.hero, dx = h.x - this.x, dz = h.z - this.z, d = Math.hypot(dx, dz), sees = d < this.def.sight * 0.8 && Math.abs(wrapPi(Math.atan2(dx, dz) - this.yaw)) < this.def.fov * 1.3 && this.kit.lineOfSight(this.x, this.z, h.x, h.z, this.ctx.world) !== false;
-    if (sees || this.hunter || this.back || this.def.mute || this.type === 'noble') { this.noticedAt = this.now; this.goOn(); return; }
+    this.astray = 0; this.seek = null; const h = this.ctx.hero, dx = h.x - this.x, dz = h.z - this.z, d = Math.hypot(dx, dz), sees = d < this.def.sight * (this.veiled ? VEILED.eyes : 0.8) && Math.abs(wrapPi(Math.atan2(dx, dz) - this.yaw)) < this.def.fov * 1.3 && this.kit.lineOfSight(this.x, this.z, h.x, h.z, this.ctx.world) !== false;
+    if (sees || (this.hunter && !this.veiled) || this.back || this.def.mute || this.type === 'noble') { this.noticedAt = this.now; this.goOn(); return; }
     this.aware = false; this.suspicion = 0.5; this.eyesTo = 0; this.goOn();
   }
   // A thing it does with its whole body and that can be interrupted: scream, roar, get up, scratch.

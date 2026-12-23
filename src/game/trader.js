@@ -5,7 +5,7 @@ import { TRADER } from '../data/texts.en.js';
 import { GEAR } from '../data/wear.js';
 import { BEHIND } from '../anim/seat.js';
 import { air } from '../world/collide.js';
-import { kneels, rises } from './reach.js';
+import { kneels, reads, rises } from './reach.js';
 import { remedy } from './start.js';
 import { BAG, QUICK, thing } from './things.js';
 
@@ -73,14 +73,14 @@ export class Trader {
     const { things } = this.ctx, wanted = (t) => t.kind === 'item' || t.kind === 'bone' || !things.has(t.id); this.laid ||= this.shelf.map((t, i) => i).filter((i) => !this.sold.has(i) && wanted(this.shelf[i])).slice(0, SHELF);
     return this.laid.filter((i) => !this.sold.has(i)).map((i) => ({ t: this.shelf[i], i, cost: price(this.shelf[i]) }));
   }
-  // What he could leave there: the weapon on his back, what is in his bag and under his fingers, never what he holds or wears.
-  get his() { const { things } = this.ctx; return ['rest', ...BAG, ...QUICK].map((place) => ({ place, t: things.at[place] })).filter(({ t }) => t).map((o) => ({ ...o, gives: worth(o.t) })); }
+  // What he could leave there: the weapon on his back, what is in his bag and under his fingers, never what he holds or wears. He does not touch what has been in a breach.
+  get his() { const { things } = this.ctx; return ['rest', ...BAG, ...QUICK].map((place) => ({ place, t: things.at[place] })).filter(({ t }) => t && !t.black).map((o) => ({ ...o, gives: worth(o.t) })); }
   can(i) { const { things } = this.ctx, t = this.shelf[i]; return !t || this.sold.has(i) || this.gone ? 'gone' : things.coins < price(t) ? 'short' : things.finds(t) ? 'yes' : 'full'; }
   buys(i) {
     const { things, net, bus } = this.ctx, t = this.shelf[i], how = this.can(i); if (how !== 'yes') return how; const n = price(t);
     things.pay(n); this.sold.add(i); this.run.offered.add(t.id); this.run.marks.puts(t); net?.say?.('sold', { i }); bus.emit('trade', { what: 'buys', thing: t, coins: n }); return 'yes';
   }
-  sells(place) { const { things, bus } = this.ctx, t = things.at[place]; if (!t || this.gone || !things.lets(t)) return 0; const n = worth(t); if (!things.lose(t)) return 0; things.earn(n); bus.emit('trade', { what: 'sells', thing: t, coins: n }); return n; }
+  sells(place) { const { things, bus } = this.ctx, t = things.at[place]; if (!t || t.black || this.gone || !things.lets(t)) return 0; const n = worth(t); if (!things.lose(t)) return 0; things.earn(n); bus.emit('trade', { what: 'sells', thing: t, coins: n }); return n; }
   // Somebody comes in later: he hears what is sold, and whether anybody still sells.
   welcomes(seat) { const { net } = this.ctx; if (this.gone) net.say('fled', {}, seat); else if (this.at) for (const i of this.sold) net.say('sold', { i }, seat); }
   // One of the others was quicker.
@@ -88,11 +88,11 @@ export class Trader {
 
   // He goes round the cloth, kneels down, and the old man lets him look.
   *deals(m) {
-    const { ctx, run, at } = this, { hero, world, ui, net } = ctx; run.hold(); let to = null; for (const a of STANDS) { const x = at.cloth.x + Math.sin(at.yaw + a) * FRONT, z = at.cloth.z + Math.cos(at.yaw + a) * FRONT; if (air(x, z, x, z, world, 0) > ROOM) { to = { x, z }; break; } }
+    const { ctx, run, at } = this, { hero, world, ui } = ctx; run.hold(); let to = null; for (const a of STANDS) { const x = at.cloth.x + Math.sin(at.yaw + a) * FRONT, z = at.cloth.z + Math.cos(at.yaw + a) * FRONT; if (air(x, z, x, z, world, 0) > ROOM) { to = { x, z }; break; } }
     if (to && Math.hypot(hero.x - to.x, hero.z - to.z) > 0.25) { let t = 0; const on = (hero.auto = { ...to, speed: hero.pace }); yield (dt) => (t += dt) > 2.6 || hero.auto !== on || Math.hypot(hero.x - to.x, hero.z - to.z) < 0.12; hero.auto = null; }
     const still = () => hero.alive && hero.phase === 'free' && this.here; if (!still()) { run.release(); return; }
     hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); run.look(at.x * 0.5 + at.cloth.x * 0.5, at.cloth.z - 0.6, 0.9, 1.5); yield 0.22; kneels(hero); yield 0.42;
-    if (still()) { const waits = !net?.busy; if (waits) run.pause(); yield ui.trade(this.page()); if (waits) run.resume(); }
+    if (still()) yield* reads(run, ui.trade(this.page()), still);
     this.met++; rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.away = false; m.asked = false;
   }
   page() {

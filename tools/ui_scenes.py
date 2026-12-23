@@ -7,9 +7,12 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
   eyes     [x, y, rx, ry]      they shut now and then
   breath   by, of, head        what rises when he breathes, and what is only carried by it
   near     [v, outline]        how close things are, 0 far to 1 near, one laid over the other. ground: [y0, y1, v0, v1]
+  lies     y                   from there down it gets darker while something is laid in front of it
+  pool     by, of, flat, wide  black water in place of what swings: its middle, its shore, how flat one sees it, half its width
 
+held_hand.webp          his left hand and its sleeve, as he sees them himself: tones above, shape below. It reaches into all of them (hand, on the command line)
 scene_<name>.webp       the painting, in grey
-scene_<name>_map.webp   two cells. Left, R G B: the three that swing. Right, R: his breath, G: how near, B: what is only carried"""
+scene_<name>_map.webp   two cells. Left, R G B: the three that swing, or R: the black water. Right, R: his breath, G: how near, B: what is only carried"""
 import json, sys
 from pathlib import Path
 
@@ -18,8 +21,10 @@ import numpy as np
 
 W, H, CW, CH = 576, 1024, 162, 288
 HERE = Path(__file__).resolve().parent.parent
-# What is done to each of them before it is printed. fix: what the painter has put there and nobody had then: a spot to paint over. tone: gamma, how far the lines stand out, white
-RAW = {'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, .85, .92))}
+# What is done to each of them before it is printed. fix: what the painter has put there and nobody had then: a spot to paint over. over: the same for something large, a piece of ground is laid over it: from, to, half its size, in dots of W x H
+# tone: gamma, how far the lines stand out, white
+RAW = {'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, .85, .92)),
+       'pool': dict(src='pool_2.png', over=[((330, 720), (460, 158), (62, 78)), ((300, 900), (440, 782), (74, 66))], tone=(.80, .9, .84))}
 soft = lambda a, s: cv2.GaussianBlur(np.asarray(a, np.float32), (0, 0), s)
 
 
@@ -33,7 +38,10 @@ def area(outline, blur, w=CW, h=CH, k=4):
 def picture(name, src):
     o = RAW[name]
     i = cv2.imread(str(src / o['src']), cv2.IMREAD_GRAYSCALE); h, w = i.shape
-    for x, y, rx, ry in o['fix']:
+    for (sx, sy), (dx, dy), (rx, ry) in o.get('over', []):
+        k = w // W; c = cv2.cvtColor(i, cv2.COLOR_GRAY2BGR); p = c[(sy - ry) * k:(sy + ry) * k, (sx - rx) * k:(sx + rx) * k]; m = np.zeros(p.shape[:2], np.uint8)
+        cv2.ellipse(m, (rx * k, ry * k), (int(rx * k * .93), int(ry * k * .93)), 0, 0, 360, 255, -1); i = cv2.seamlessClone(p, c, m, (dx * k, dy * k), cv2.NORMAL_CLONE)[..., 0]
+    for x, y, rx, ry in o.get('fix', []):
         m = np.zeros_like(i); cv2.ellipse(m, (int(x * w), int(y * h)), (int(rx * w), int(ry * h)), 0, 0, 360, 255, -1); i = cv2.inpaint(i, m, 7, cv2.INPAINT_TELEA)
     a = cv2.resize(i, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     g, lines, white = o['tone']
@@ -44,19 +52,39 @@ def picture(name, src):
 def parts(d):
     m = np.zeros((CH, CW * 2, 3), np.float32)
     for k, s in enumerate(d.get('swings', [])[:3]): m[:, :CW, k] = area(s['of'], 1.3)
+    if 'pool' in d: m[:, :CW, 0] = area(d['pool']['of'], .7)
     b = d.get('breath')
     if b: m[:, CW:, 0] = area(b['of'], 7); m[:, CW:, 2] = area(b['head'], 3.2)
     near = np.zeros((CH, CW), np.float32)
     for v, outline in d.get('near', []): a = area(outline, 3); near = near * (1 - a) + v * a
     if 'ground' in d:
         y0, y1, v0, v1 = d['ground']; y = np.linspace(0, 1, CH)[:, None]; near = np.maximum(near, np.where(y > y0, np.interp(y, [y0, y1], [v0, v1]), 0))
-    m[:, CW:, 1] = soft(near, 2)
+    if 'pool' in d: near = near - .28 * area(d['pool']['of'], 1.5)                # the water lies lower than its shore
+    m[:, CW:, 1] = np.clip(soft(near, 2), 0, 1)
     return m
+
+
+# His left hand, painted on white paper and cut out of it (tools/ui_scenes.py does not do that part). It is turned until its arm hangs straight down, and its sleeve, which the painter has cut off, is engraved here: strokes across the arm, thicker where the light lies on a fold.
+ARM, REST = (320, 960), dict(src='lefthand_1_cut.png', turn=-24, size=.335, at=(300, 370))
+def arm(src):
+    w, h = ARM; a = cv2.imread(str(src / REST['src']), cv2.IMREAD_UNCHANGED)[::-1]; c = a.shape[0] / 2
+    M = cv2.getRotationMatrix2D((c, c), REST['turn'], REST['size']); M[0, 2] += REST['at'][0] - c; M[1, 2] += REST['at'][1] - c
+    turned = lambda v: cv2.resize(cv2.warpAffine(v.astype(np.float32), M, (w * 2, h * 2), flags=cv2.INTER_AREA), (w, h), interpolation=cv2.INTER_AREA)
+    g, m, there = turned(cv2.cvtColor(a[..., :3], cv2.COLOR_BGR2GRAY) / 255), turned(a[..., 3] / 255), turned(np.ones(a.shape[:2]))
+    v = np.clip((g - .04) / .80, 0, 1) ** 2.3; v = np.clip(v + (v - soft(v, 1.3)) * 1.7 + (v - soft(v, 9)) * .45, 0, 1)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32); k = np.clip((y - 330) / (h - 330), 0, 1); left, right = 57 - 35 * k - 6 * np.sin(y * .021 + 1) * k, 184 + 52 * k + 5 * np.sin(y * .017) * k
+    noise = lambda r, c, seed: cv2.resize(np.random.default_rng(seed).random((r, c)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); u = np.clip((x - left) / (right - left), 0, 1) * 2 - 1
+    slant, bent = y + u * 34 * np.sin(y * .012 + .7) + 26 * u * u, (noise(26, 6, 1) - .5) * 60; fold = np.sin((slant + bent) * .055) * .5 + np.sin((slant * 1.7 - bent * 1.3) * .047 + 2) * .5; z = np.sqrt(np.clip(1 - u * u, 0, 1))
+    tone = (.03 + .62 * np.clip(z * .62 - u * .60 + fold * .34 * z, 0, 1) ** 1.8) * (1 - .45 * k); stroke = .5 + .5 * np.cos((slant + bent * .25 + (noise(240, 40, 3) - .5) * 3) * 2 * np.pi / 5.2)
+    cloth = np.maximum(np.clip(tone * .35 + np.clip((stroke - (1 - tone * 1.25)) * 2.6, 0, 1) * (.26 + .56 * tone), 0, 1), np.clip(1 - np.abs(u + .965) / .03, 0, 1) * .5 * (noise(200, 3, 5) > .35))
+    under = ((x > left) & (x < right) & (y > 293 + (x - 56) * .33)).astype(np.float32); own = np.clip((soft(m, .8) - .35) / .4, 0, 1) * (there > .97); seam = np.where(under > 0, np.clip((soft(there, 5) - .80) / .18, 0, 1), 1)
+    return np.vstack([np.where(own > .5, v * seam + cloth * (1 - seam), cloth * under), np.maximum(own, under)])
 
 
 def main():
     src, out, names = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
     places = json.loads((HERE / 'src/data/scenes.json').read_text())
+    if not names or 'hand' in names: a = arm(src); f = out / 'held_hand.webp'; cv2.imwrite(str(f), np.clip(a * 255 + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 72]); print('hand', f.stat().st_size)
     for name, d in places.items():
         if names and name not in names: continue
         a, m = picture(name, src), parts(d); save = lambda f, i, q: cv2.imwrite(str(out / f), np.clip(i * 255 + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])

@@ -1,7 +1,7 @@
 import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf } from '../data/weapons.js';
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
-import { BARE, ON, guardOf } from '../data/wear.js';
+import { BARE, guardOf, sameWear } from '../data/wear.js';
 import { ITEMS } from '../data/items.js';
 import { Manner } from '../game/manner.js';
 import { SUBTREE } from '../anim/skeleton.js';
@@ -61,12 +61,12 @@ export class Player {
   bear(id) { this.second = id; this.body?.bear?.(id); }
   // Who he is and what he has on: src/data/wear.js.
   wear(on = null) {
-    const look = { ...this.look, ...on }, same = this.look && ON.every((k) => look[k] === this.look[k]); this.look = look; if (!same || !this.keeps) this.keeps = guardOf(look);
+    const look = { ...this.look, ...on }, same = this.look && sameWear(look, this.look); this.look = look; if (!same || !this.keeps) this.keeps = guardOf(look);
     if (!same) this.dons();
   }
   // What he should have on goes on his body: now, or when it arrives. One that got lost is asked for again in the next place.
   dons() {
-    const { look, body: b } = this, w = this.ctx.assets?.wardrobe; if (!w || !look || !b?.mesh || ON.every((k) => b.asset.look?.[k] === look[k])) return;
+    const { look, body: b } = this, w = this.ctx.assets?.wardrobe; if (!w || !look || !b?.mesh || sameWear(look, b.asset.look)) return;
     const put = () => { if (this.look === look && this.body === b) b.wear(w.dress(this.ctx.assets.chars.hero, look)); };
     if (w.ready(look)) put(); else w.need(look).then(put, () => {});
   }

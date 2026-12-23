@@ -7,7 +7,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
 import { BODY } from '../data/texts.en.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
-import { SPELL, thing } from './things.js';
+import { SPELL, again, thing } from './things.js';
 import { SPELLS } from '../data/spells.js';
 import { lying } from '../gfx/small.js';
 import { hash, makeRng } from '../core/rng.js';
@@ -60,8 +60,8 @@ export class Marks {
   // The bag of somebody one has been: he sits on it.
   hoard({ x, z, yaw }) { const s = Math.sin(yaw), c = Math.cos(yaw), at = { x: x - s * 0.5 + c * 0.2, z: z - c * 0.5 - s * 0.2 }; this.seat = { ...at, flip: c < 0, sprite: this.ctx.stage.sprite?.('bag', at.x, at.z, { flip: c < 0 }) || null }; }
   // He is down. What he had on him comes off him piece by piece, what he had put aside is where he sat. on, bag: ids. Nobody gives twice what one has already.
-  spoils(e, { on = [], bag = [], coins = 0, left = {} }) {
-    const m = this.add('body', e), all = (l) => l.map((id) => thing(id, left[id])).filter(Boolean), arms = (l) => [...l.filter((t) => t.kind === 'weapon'), ...l.filter((t) => t.kind !== 'weapon')]; m.items = arms(all(on)); m.him = e; m.body = e.body; m.after = STILL; this.searched.add(e);
+  spoils(e, { on = [], bag = [], coins = 0, left = {}, black = [] }) {
+    const m = this.add('body', e), all = (l) => l.map((id) => again(id, { left, black })).filter(Boolean), arms = (l) => [...l.filter((t) => t.kind === 'weapon'), ...l.filter((t) => t.kind !== 'weapon')]; m.items = arms(all(on)); m.him = e; m.body = e.body; m.after = STILL; this.searched.add(e);
     for (const t of m.items) this.run.offered.add(t.id); if (!this.seat || !(bag.length || coins)) return;
     const c = this.add('chest', this.seat); c.id = 'bag'; c.flip = this.seat.flip; c.items = arms(all(bag)); c.coins = coins; c.sprite = this.seat.sprite; c.after = STILL; for (const t of c.items) if (t.kind !== 'item') this.run.offered.add(t.id);
   }

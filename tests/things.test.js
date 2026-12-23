@@ -12,6 +12,7 @@ import { GEAR, ON, BARE } from '../src/data/wear.js';
 import { ITEMS, TRINKETS } from '../src/data/items.js';
 import { HINT_KEYS, cleanMeta } from '../src/game/meta.js';
 import { BREATH } from '../src/data/weapons.js';
+import { wordsOf } from '../src/ui/stuff.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return; g.frame(DT); } };
@@ -110,6 +111,13 @@ test('what covers him: one garment on each place, his shirt and his rags under i
   assert.ok(things.move('bag0', 'top')); assert.equal(hero.look.top, 'jerkin'); assert.equal(at(g, 'bag0'), 'coat', 'they change places'); assert.ok(!things.move('top', 'legs')); assert.ok(!things.move('top', 'quick0'));
   assert.ok(things.move('top', 'bag3')); assert.equal(hero.look.top, 'shirt', 'never naked'); assert.deepEqual([...hero.keeps], bare); assert.equal(things.drops('bag3').id, 'jerkin'); assert.equal(hero.look.top, 'shirt');
   things.accept(thing('boots')); things.accept(thing('hood')); assert.deepEqual([hero.look.legs, hero.look.cape], ['boots', 'hood']); assert.equal(things.drops('cape').id, 'hood'); assert.equal(hero.look.cape, null); for (const id of Object.values(BARE)) assert.ok(!id || !things.has(id), 'his own shirt is not a thing'); g.dispose();
+});
+
+test('a black cape has its name still, and other words; it is black in his bag, on the ground and in his hand again', async () => {
+  const g = empty(), { things, hero } = g.ctx, white = wordsOf(texts, thing('hood')), black = wordsOf(texts, { ...thing('hood'), black: true }); assert.equal(black.name, white.name); assert.equal(black.line, texts.RIFT.black.line); assert.equal(black.effect, texts.RIFT.black.effect); assert.ok(black.line && black.effect !== white.effect);
+  things.accept(thing('hood')); things.at.cape.black = true; things.act(); assert.ok(things.black && hero.look.black); assert.equal(things.accept(thing('mantle')), 'bag0', 'it stays on him until he takes it off'); assert.ok(things.move('cape', 'bag1')); assert.ok(!things.black && !hero.look.black && !hero.look.cape); assert.ok(things.get('bag1').black, 'black all the same');
+  assert.ok(things.move('bag0', 'cape')); assert.ok(!hero.look.black); assert.ok(things.move('bag1', 'cape')); assert.ok(things.black && hero.look.black); assert.ok(!things.get('bag1').black);
+  const t = things.drops('cape'); assert.ok(t.black && !things.black); g.run.marks.spoils({ x: 0, z: 0, body: { x: 0, z: 0, loose: [] } }, { on: ['cloak'], black: ['cloak'] }); await goes(g, 5); const p = PLACES.find((q) => things.get(q)?.id === 'cloak'); assert.match(p, /^bag/, 'it does not go on him by itself'); assert.ok(things.get(p).black && !things.black); g.dispose();
 });
 
 test('what heals goes where his fingers find it, then in the bag, and coins are only a number', () => {

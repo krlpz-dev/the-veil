@@ -227,7 +227,7 @@ export class Run {
   // Somebody one has been. Everything he had is there to be taken back, and nobody will meet him any more. One that was only your reflection, the black takes back.
   putDown(t) {
     if (t.spawn.own) { this.g.juice.swallow(t); return; } const p = this.node.precedent;
-    if (!this.shared || this.shared.own) this.g.remember(this.ctx.kit.meta.forgetLast); this.marks.spoils(t, p || { on: [t.spawn.weapon, ...ON.map((k) => t.look?.[k])].filter((id) => id && GEAR[id]?.worth !== 0) });
+    if (!this.shared || this.shared.own) this.g.remember(this.ctx.kit.meta.forgetLast); this.marks.spoils(t, p || { on: [t.spawn.weapon, ...ON.map((k) => t.look?.[k])].filter((id) => id && GEAR[id]?.worth !== 0), black: t.look?.black ? [t.look.cape] : [] });
   }
 
   // ---- the black page --------------------------------------------------------------------------------------------------

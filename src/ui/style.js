@@ -73,6 +73,7 @@ const CSS = `
 .veil .plate3.lit{filter:brightness(1.45);box-shadow:inset 0 2px 6px #000c,0 0 0 2px #0b0d0d,0 0 0 3px #6f897e}
 .veil .late{position:absolute;left:0;right:0;padding:0 30px;text-align:center;font-size:19px;line-height:1.25;color:#8ba497;pointer-events:none;text-shadow:0 0 4px #0b0b0c,0 0 10px #0b0b0c,0 0 2px #0b0b0c}
 .veil .all{inset:0;pointer-events:none}
+.veil .held3{position:absolute;padding:0}
 .veil .ware{position:absolute;left:0;top:0;padding:0;display:flex;align-items:flex-end;justify-content:center;will-change:transform}
 .veil .cost{display:flex;align-items:center;justify-content:center;gap:5px;font-size:24px;line-height:1;color:#ead9ac;font-variant-numeric:lining-nums;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 8px #0b0b0c;pointer-events:none}
 .veil .cost b{font-weight:400}

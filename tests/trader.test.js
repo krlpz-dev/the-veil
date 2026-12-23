@@ -49,6 +49,10 @@ test('he takes what is in the bag, gives less than it costs, and never asks for 
   const sword = his.find((o) => o.t.id === 'epee'), n = tr.sells(sword.place); assert.equal(sword.place, 'rest', 'the one on his back'); assert.equal(n, sword.gives); assert.ok(n >= 1 && n < price(sword.t)); assert.equal(things.coins, n); assert.ok(!things.has('epee')); assert.equal(things.at.held.id, 'hache'); assert.equal(tr.sells(sword.place), 0, 'there is nothing left there'); assert.equal(things.coins, n); g.dispose();
 });
 
+test('a cape that has been in the black is worth nothing to him, wherever it is', () => {
+  const g = there(), { things } = g.ctx, tr = g.run.trader; things.at.bag0 = { ...thing('cloak'), black: true }; things.at.bag1 = thing('mantle'); assert.deepEqual(tr.his.map((o) => o.t.id).filter((id) => id !== 'epee'), ['mantle']); assert.ok(!tr.sells('bag0')); assert.equal(things.coins, 0); assert.ok(things.has('cloak')); g.dispose();
+});
+
 test('whoever strikes him has seen him for the last time: no light, no wares, and nobody at the other fires', async () => {
   const g = there(), { hero, stage, world, ui } = g.ctx, tr = g.run.trader; assert.ok(g.run.plan.steps.flat().some((n) => n.trader)); hero.place(0.95, -3.7, -Math.PI / 2); run(g, 0.2); assert.ok(tr.here); hero.phase = 'hit'; const e = hero.body.blade; Object.assign(e, { on: true, ax: 0.8, ay: 0.9, az: -3.8, bx: -0.3, by: 0.8, bz: -3.95 });
   const near = (n) => Object.defineProperty(g.ctx.director, 'engaged', { value: n, configurable: true }); near(1); tr.step(); assert.ok(tr.here, 'in a fight nobody means him'); near(0); tr.step(); assert.ok(!tr.here && tr.gone); assert.equal(stage.lights.dark, 1); assert.equal(stage.lights.fires[0].lit, 0); assert.ok(world.solids.every((s) => s.off), 'one walks through'); hero.phase = 'free'; await settle(g, 1.4); assert.equal(stage.lights.dark, 0); assert.ok(ui.log.some((l) => /not come back/.test(l)));

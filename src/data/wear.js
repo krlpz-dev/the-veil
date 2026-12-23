@@ -15,6 +15,15 @@ export const GEAR = {
   hood: { on: 'cape', weight: 1, worth: 2, guard: { head: 0.2, torso: 0.06 } },
 };
 export const ON = ['top', 'legs', 'cape'], BARE = { top: 'shirt', legs: 'rags', cape: null };
+// A cape that has been in the black of a breach (game/rift.js) is still the same cape, and it has no colour left. What hunts him does not see it well, and he does not stay himself for long under it.
+//   seen     how much is left of what the regard gains (game/regard.js)         sent   and of what brings the next hunt closer (game/hunt.js)
+//   eyes     how far those who are sent can see him, of what they would see otherwise (actors/enemy.js)
+//   mind     what it takes from him every second he has it on, and for good (game/mind.js)
+//   mire     what is left of his steps in a breach: it does not hold him, and takes nothing from him
+export const BLACK = [0.05, 0.055, 0.065], VEILED = { seen: 0.4, sent: 0.5, eyes: 0.5, mind: 1 / 260, forever: 1 / 1500, mire: 0.8 };
+export const capeDye = (look) => (look?.black ? BLACK : look?.dyes?.cape);
+// The same things on, whoever wears them.
+export const sameWear = (a, b) => !a?.black === !b?.black && ON.every((k) => a?.[k] === b?.[k]);
 
 // How much of a blow stays in the cloth, by segment of the body (SEG, src/anim/skeleton.js).
 const COVERS = { torso: [0, 1], head: [2], arms: [3, 4, 5, 6], legs: [7, 8, 9, 10] };
@@ -35,14 +44,14 @@ const pairs = (...l) => l.map(([a, b]) => a * 12 + b);
 const COAT_CUTS = pairs([0, 1], [1, 3], [3, 4], [1, 5], [5, 6], [0, 7], [0, 9], [7, 9]), HOOD_CUTS = pairs([1, 2]), BOOT_CUTS = pairs([7, 8], [9, 10]);
 const NAVY = [0.62, 0.8, 1.12];
 
-// look: { hair, beard, top, legs, cape, dyes: { hair, skin, top, legs, cape }, flayed }. Gives back the meshes to put together: { file, mesh, page, slot, dye }, what covers what, and the cape that hangs.
+// look: { hair, beard, top, legs, cape, dyes: { hair, skin, top, legs, cape }, flayed, black: his cape has been in a breach }. Gives back the meshes to put together: { file, mesh, page, slot, dye }, what covers what, and the cape that hangs.
 // flayed: he has scratched himself to the bone. The same body with another page: what is under the skin.
 export function layersOf(look) {
-  const { top, legs, cape } = look, coat = top === 'coat', hood = cape === 'hood', d = look.dyes || {}, out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
+  const { top, legs, cape } = look, coat = top === 'coat', hood = cape === 'hood', d = look.dyes || {}, wool = capeDye(look), out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
   const add = (file, mesh, slot, dye) => out.push({ file, mesh, page: look.flayed && slot === 'flesh' ? 'flayed' : file, slot: SLOT[slot], dye: dye || null }), close = (l) => l.forEach((p) => closed.add(p));
-  if (hood) { add('hood', 'hood', 'cape', d.cape); if (!coat) add('hood', 'strap', 'cape', d.cape); add('hood', 'cuts', 'cape'); close(HOOD_CUTS); }
+  if (hood) { add('hood', 'hood', 'cape', wool); if (!coat) add('hood', 'strap', 'cape', wool); add('hood', 'cuts', 'cape', wool); close(HOOD_CUTS); }
   else { add('body', 'head', 'flesh', d.skin); if (look.hair) add(look.hair, look.hair, 'hair', d.hair); if (look.beard) add(look.beard, look.beard, 'beard', d.hair); }
-  if (!hood && (cape || coat)) add('mantle', 'mantle', 'cape', cape ? d.cape : NAVY);          // the coat alone still has its own shoulders
+  if (!hood && (cape || coat)) add('mantle', 'mantle', 'cape', cape ? wool : NAVY);          // the coat alone still has its own shoulders
   if (coat) { add('coat', 'coat', 'top', d.top); add('coat', 'cuts', 'top'); close(COAT_CUTS); }
   else { add('body', 'arms', 'flesh', d.skin); add('shirt', 'shirt', 'shirt', d.shirt); if (top === 'jerkin') add('jerkin', 'jerkin', 'top', d.top); }
   if (legs === 'boots') { add('boots', 'boots', 'feet'); if (coat) add('boots', 'hose', 'feet'); else add('breeches', 'breeches', 'legs', d.legs); add('boots', 'cuts', 'feet'); close(BOOT_CUTS); }
@@ -79,5 +88,5 @@ export function cleanLook(l) {
   if (!l || typeof l !== 'object') return null;
   const known = (v, list) => (list.includes(v) ? v : null), worn = (p) => (typeof l[p] === 'string' && Object.hasOwn(GEAR, l[p]) && GEAR[l[p]].on === p ? l[p] : BARE[p]), dyes = {};
   for (const k of ['hair', 'skin', 'shirt', 'top', 'legs', 'cape']) { const d = l.dyes?.[k]; if (Array.isArray(d) && d.length === 3 && d.every((x) => Number.isFinite(x) && x >= 0 && x <= 4)) dyes[k] = [...d]; }
-  return { hair: known(l.hair, HAIR), beard: known(l.beard, BEARD), top: worn('top'), legs: worn('legs'), cape: worn('cape'), dyes };
+  return { hair: known(l.hair, HAIR), beard: known(l.beard, BEARD), top: worn('top'), legs: worn('legs'), cape: worn('cape'), dyes, ...(l.black === true && { black: true }) };
 }

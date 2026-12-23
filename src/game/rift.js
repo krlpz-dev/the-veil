@@ -2,9 +2,9 @@ import { crack } from '../world/cracks.js';
 import { clamp, damp, lerp, smooth, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { RIFT } from '../data/texts.en.js';
-import { villager } from '../data/wear.js';
+import { VEILED, villager } from '../data/wear.js';
 import { bone } from './pockets.js';
-import { kneels, rises } from './reach.js';
+import { kneels, reads, rises } from './reach.js';
 import { DIPPED } from './regard.js';
 
 // A breach. Somewhere near him the ground gives way, and something black comes up through it and stays there. It makes nobody: it takes whoever is lying around it, and gives him back.
@@ -16,7 +16,8 @@ import { DIPPED } from './regard.js';
 // What fills it behaves like water and wets nothing. It weighs on whoever walks in it, and it takes from him: his light, and his mind (mind.js).
 //   the dead   it covers them, and they get up. The ones without a head stay down
 //   the living who stay in it for a moment belong to what hunts him, from then on
-//   he         can put his left hand in it: his calls have all their strength again, and he pays with his mind
+//   he         can kneel at its shore, once, and put something in it (ui/dip.js). His left hand: his calls have all their strength again, or there is a bone at the bottom, and he pays with his mind.
+//              Or the cape he has on: it comes out black. What hunts him does not see him well under it, and he pays with his mind for as long as he wears it (VEILED, data/wear.js)
 const FIRST = 0.08, MORE = 0.075, LACKS = 0.05, MOST = 0.8;                    // how likely it is in a place: when it hardly looks at him, for each level of the regard, for each place without one
 const PLACES = new Set(['solitude', 'meute', 'embuscade', 'page', 'feu']), CALM = new Set(['solitude', 'page']);
 const SIGN = 4.6, PUSH = [0.5, 1.9, 3.3], RUNS = [0.5, 0.85, 1.25], OPENS = [0.022, 0.030, 0.038];      // seconds; when it pushes; how far the cracks have run then (radii) and half their width (metres)
@@ -46,8 +47,8 @@ export class Rift {
     if (!will) { this.lack++; return; } this.lack = 0; this.state = 'wait'; this.tries = 0; this.hums();
     this.left = sure ? 3 : build.kind === 'feu' ? rng.range(40, 70) : CALM.has(build.kind) ? rng.range(8, 20) : rng.range(28, 55);
   }
-  // What it will sound like, made while nobody is looking.
-  hums() { const { audio } = this.ctx; audio?.keep?.('split', 0.55, 2); audio?.keep?.('breach', 1.5, 1); }
+  // What it will sound like, made while nobody is looking, and what he will see when he kneels there.
+  hums() { const { audio, ui } = this.ctx; audio?.keep?.('split', 0.55, 2); audio?.keep?.('breach', 1.5, 1); ui?.brings?.('pool'); }
   shape(seed, r) { this.form = { seed, r }; this.map = crack(seed, r); }
   // They are all down: that is when it likes to come.
   cleared() { if (this.state === 'wait') this.left = Math.min(this.left, this.rng.range(2.5, 7)); }
@@ -121,9 +122,10 @@ export class Rift {
   depth(p) { return this.state === 'open' && this.level > 0 ? Math.max(0, this.map.depth(p.x, p.z, this.level)) : 0; }
 
   stands(dt) {
-    const { hero, enemies, mind, director } = this.ctx, q = 1 - Math.exp(-9 * dt), u = clamp((this.t - 0.25) / RISES); this.walk += (12 - this.walk) * q; this.wide += (WIDE - this.wide) * q; this.lift += (1 - this.lift) * q; this.level = FULL * (1 - (1 - u) ** 2.1) * (1 + CREEPS * (1 - Math.exp(-this.t / SLOWLY)));
-    // he
-    if (hero.alive && !hero.iframe && this.depth(hero) > SHALLOW) {
+    const { hero, enemies, mind, director, things } = this.ctx, q = 1 - Math.exp(-9 * dt), u = clamp((this.t - 0.25) / RISES); this.walk += (12 - this.walk) * q; this.wide += (WIDE - this.wide) * q; this.lift += (1 - this.lift) * q; this.level = FULL * (1 - (1 - u) ** 2.1) * (1 + CREEPS * (1 - Math.exp(-this.t / SLOWLY)));
+    // he. What he has on has already been in there: it does not hold him, and it wants nothing from him
+    if (things.black) { this.wet = 0; if (hero.alive && this.depth(hero) > SHALLOW) hero.mire = Math.min(hero.mire, VEILED.mire); }
+    else if (hero.alive && !hero.iframe && this.depth(hero) > SHALLOW) {
       this.wet += dt; hero.mire = Math.min(hero.mire, MIRE); this.once('wet');
       if (this.wet > GRACE) { hero.light = Math.max(Math.min(hero.light, LEAST), hero.light - COLD * dt); mind.takes(DAZE * dt); mind.keeps(FOREVER * dt); }
     } else this.wet = Math.max(0, this.wet - dt * 2);
@@ -160,26 +162,35 @@ export class Rift {
     if (c.t < 0.55) return; c.over = true; if (!c.e.alive) return; c.e.getUp(); this.once('rises'); const at = this.at(c.e.x, c.e.z); audio.play?.('flayed_alert', { ...at, gain: 0.8, rate: 0.7 }); this.ctx.bus.emit('rift', { what: 'rises', x: c.e.x, z: c.e.z, who: c.e });
   }
 
-  // ---- his hand in it -------------------------------------------------------------------------------------------------
+  // ---- what he puts in it ----------------------------------------------------------------------------------------------
   // Its shore, on the way from him to the middle.
   shore() { const { hero, director, world } = this.ctx, { map } = this, a0 = yawOf(hero.x - map.x, hero.z - map.z), on = (a) => { const d = map.shore(a, this.level) + REACH; return { x: map.x + Math.sin(a) * d, z: map.z + Math.cos(a) * d }; }; for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) { const p = on(a0 + k); if (director.kit.onFloor(p.x, p.z, world)) return p; } return on(a0); }
   get offers() { return this.open && this.t > RISES * 0.8 && !this.given; }
+  // What there is in it for his hand: his calls, if one of them has been used, or a bone if he knows none.
+  get calls() { const { magic } = this.ctx, l = magic.known; return !l.length ? 'bone' : l.some((t) => t.uses < magic.most(t.id)) ? 'spells' : null; }
+  // The cape he has on, as long as it has a colour.
+  get cape() { const t = this.ctx.things.at.cape; return t && !t.black ? t : null; }
   // Is there something in it for him?
-  get worth() { const { magic } = this.ctx, l = magic.known; return this.offers && (!l.length || l.some((t) => t.uses < magic.most(t.id))); }
+  get worth() { return this.offers && !!(this.calls || this.cape); }
   // A finger on it.
   touch(e) {
-    if (!this.offers) return false; const { hero, stage } = this.ctx, g = stage.toGround?.(e.px, e.py); if (!g || this.map.depth(g.x, g.z, this.level) < -0.12) return false; const p = this.shore(), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d > WALKS && !this.depth(hero)) return false;
-    const go = () => { if (this.run.playing && this.offers && hero.phase === 'free' && this.ctx.director.engaged === 0) this.run.script(this.dips()); }; if (d < 0.25) go(); else hero.auto = { x: p.x, z: p.z, speed: hero.pace, done: go }; return true;
+    if (!this.worth) return false; const { hero, stage } = this.ctx, g = stage.toGround?.(e.px, e.py); if (!g || this.map.depth(g.x, g.z, this.level) < -0.12) return false; const p = this.shore(), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d > WALKS && !this.depth(hero)) return false;
+    const go = () => { if (this.run.playing && this.worth && hero.phase === 'free' && this.ctx.director.engaged === 0) this.run.script(this.dips()); }; if (d < 0.25) go(); else hero.auto = { x: p.x, z: p.z, speed: hero.pace, done: go }; return true;
   }
+  page() { const { calls, cape } = this, { dip } = RIFT; return { asks: dip.asks, hand: calls && { name: dip.hand, line: dip[calls], does: dip.does }, cape: cape && { t: cape, line: dip.cape, does: dip.does } }; }
   *dips() {
-    const { ctx, run, map } = this, { hero, audio, magic, mind, ui, stage } = ctx, still = () => hero.alive && hero.phase === 'free'; let t = 0; const lasts = (s) => { t = 0; return (dt) => (t += dt) > s || !still(); };
+    const { ctx, run, map } = this, { hero, audio, magic, mind, ui, bus } = ctx, still = () => hero.alive && hero.phase === 'free'; let t = 0; const lasts = (s) => { t = 0; return (dt) => (t += dt) > s || !still(); };
     this.given = true; run.hold(); run.first.done('rift'); hero.gaze = yawOf(map.x - hero.x, map.z - hero.z); kneels(hero); run.look(lerp(hero.x, map.x, 0.4), lerp(hero.z, map.z, 0.4) - 1.2, 1, 1.5); yield lasts(0.75);
-    if (still()) {
-      this.under = true; ui.buzz?.([12, 120, 14, 160, 18]); ctx.bus.emit('rift', { what: 'hand', x: map.x, z: map.z }); mind.keeps(HAND); mind.takes(HAND); run.regard.add(DIPPED); yield lasts(1.5); this.under = false;
-      if (still()) { const l = magic.known.length; if (l) { magic.mend(); ui.sound?.('ui_tick', { gain: 0.5, rate: 0.7 }); } audio.play?.('void_open', { gain: 0.4, rate: 0.8 }); run.lines.say(run.lines.pick('rift hand', l ? RIFT.hand : RIFT.bone), 3, 'low', 4); yield lasts(0.5); if (!l && still()) yield* run.marks.offers([bone(magic, run.rng)], { x: hero.x + Math.sin(hero.yaw) * 0.6, z: hero.z + Math.cos(hero.yaw) * 0.6 }); }
+    const what = still() ? yield* reads(run, ui.dip(this.page()), still) : null; this.given = !!what; if (what) { this.under = true; bus.emit('rift', { what, x: map.x, z: map.z }); audio.play?.('void_open', { gain: 0.4, rate: 0.8 }); }
+    if (what === 'cape') { this.dyes(this.cape); yield lasts(1.1); }
+    if (what === 'hand') {
+      const l = magic.known.length, b = l ? null : bone(magic, run.rng); mind.keeps(HAND); mind.takes(HAND); run.regard.add(DIPPED); if (l) { magic.mend(); ui.sound?.('ui_tick', { gain: 0.5, rate: 0.7 }); }
+      run.lines.say(run.lines.pick('rift hand', l ? RIFT.hand : RIFT.bone), 3, 'low', 4); yield lasts(l ? 1.1 : 0.7); if (b) { if (still()) yield* run.marks.offers([b], { x: hero.x + Math.sin(hero.yaw) * 0.6, z: hero.z + Math.cos(hero.yaw) * 0.6 }); else run.marks.left([b]); }
     }
     this.under = false; if (hero.phase === 'free') rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release();
   }
+  // It has no colour left, and it will not get it back.
+  dyes(t) { if (!t) return; const { things } = this.ctx, { lines } = this.run; t.black = true; things.fresh.add(t); things.act(); lines.say(lines.pick('rift cape', RIFT.cape), 3, 'low', 4); }
 
   // ---- several of them --------------------------------------------------------------------------------------------------
   // What the first of them says about it.

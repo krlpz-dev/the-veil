@@ -2,10 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allChars, field, makeGame } from './harness.js';
-import { HINT_KEYS } from '../src/game/meta.js';
+import { HINT_KEYS, cleanMeta } from '../src/game/meta.js';
+import { bequeath } from '../src/game/keep.js';
 import { Manner, cleanManner } from '../src/game/manner.js';
 import { habits } from '../src/game/ai/precedent.js';
-import { thing } from '../src/game/things.js';
+import { PLACES, thing } from '../src/game/things.js';
 import { FORMER } from '../src/data/texts.en.js';
 import { BARE, former } from '../src/data/wear.js';
 import { WAY, WEAPONS, armOf } from '../src/data/weapons.js';
@@ -87,6 +88,13 @@ test('all that he had comes back, once, and it is not on him any more', async ()
   for (const m of [body, bag]) { h.place(m.x + 5, m.z, 0); await run(g, 1.5); h.place(m.x + 0.4, m.z + 0.3, 0); await run(g, 9, () => !m.done); assert.ok(m.done, m.kind); await run(g, 0.6); assert.ok(g.run.playing && g.paused === 0); }
   for (const id of ['epee', 'hache', 'coat', 'boots', 'hood', 'dent', 'bague', 'flask', 'mantle']) assert.ok(things.has(id), id); assert.equal(things.list().filter((t) => (t.id || t) === 'dent').length, 1, 'never twice'); assert.equal(things.coins, 12); assert.ok(things.list().length > had);
   assert.deepEqual([e.look.top, e.look.legs, e.look.cape], [BARE.top, BARE.legs, BARE.cape]); assert.ok(!e.body.second && !e.body.loose.some((l) => l.weapon && l.mesh?.visible)); assert.deepEqual([h.look.top, h.look.legs, h.look.cape], ['coat', 'boots', 'hood'], 'he puts on what is better'); assert.ok(e.look.flayed); g.dispose();
+});
+
+test('the cape he had put in the black is still black when it is yours again, and it goes in the bag', async () => {
+  const { g, h, e } = meet({ d: 1.4 }), { things } = g.ctx; things.accept(thing('cloak')); things.at.cape.black = true; things.act(); assert.ok(h.look.black);
+  const last = cleanMeta({ v: 1, last: { step: 3, ...JSON.parse(JSON.stringify(bequeath(g.ctx))) } }).last; assert.deepEqual(last.black, ['cloak']); assert.ok(last.look.black, 'one knows him by it'); assert.deepEqual(cleanMeta({ v: 1, last: { ...last, black: ['epee', 'cloak', 7] } }).last.black, ['cloak'], 'only a cape can be');
+  things.lose(things.at.cape); things.act(); assert.ok(!h.look.black && !h.look.cape); g.ctx.meta = { ...g.ctx.meta, last: { step: 3 } }; g.run.node.precedent = last; await run(g, 0.2); falls(e); g.run.putDown(e); await run(g, 1.5);
+  const [body] = g.run.marks.list.slice(-1); h.place(body.x + 5, body.z, 0); await run(g, 1.5); h.place(body.x + 0.4, body.z + 0.3, 0); await run(g, 9, () => !body.done); assert.ok(things.has('cloak')); const at = PLACES.find((p) => things.get(p)?.id === 'cloak'); assert.match(at, /^bag/); assert.ok(things.get(at).black); assert.ok(!things.black && !h.look.cape, 'he has it on when he wants to'); g.dispose();
 });
 
 test('your own reflection leaves nothing', async () => {

@@ -69,6 +69,14 @@ export function wear(tone, w, h, seed = 1, amount = 0.5) {
   return tone;
 }
 
+// What has been in the black of a breach (game/rift.js): the light has gone out of its folds, only their highest lines and its outline are left. s: { w, h, t, m }, tones and shape; the shape stays what it is.
+export const spent = (v) => 150 * Math.pow(v / 255, 2.5);
+export function blackened(s, rim = 118) {
+  const { w, h, t, m } = s, out = new Uint8Array(t.length), in_ = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m[y * w + x] > 110;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { const v = spent(t[i]); out[i] = in_(x, y) && !(in_(x - 1, y) && in_(x + 1, y) && in_(x, y - 1) && in_(x, y + 1)) ? Math.max(rim, v) : v; }
+  return { ...s, t: out };
+}
+
 // ---- printing
 
 // Prints tones (and the third ink) into px. ink: 0..1, how much has come through, in the order given by `order`.

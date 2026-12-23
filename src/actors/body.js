@@ -17,6 +17,7 @@ import { segmentsAt } from '../gfx/materials.js';
 import { MASS, cut, shudder, stump } from '../combat/cut.js';
 import { clamp, damp, wrapPi } from '../core/mathx.js';
 import { bus } from '../core/bus.js';
+import { capeDye } from '../data/wear.js';
 import { WEAPONS } from '../data/weapons.js';
 import { feel } from '../combat/feel.js';
 import { phys } from '../physics/phys.js';
@@ -75,7 +76,7 @@ export class Body {
     this.cape = c.cape; this.group.add(c.mesh); this.capeMesh = c.mesh; this.bones.also = () => c.cape.refresh(); this.ready = false; this.tint();
   }
   // It has the colour of what it is sewn to.
-  tint() { const u = this.capeMesh?.material.uniforms, d = this.asset.look?.dyes?.cape; if (u?.uTint) u.uTint.value.set(...(d || PLAIN)); this.rewash(); }
+  tint() { const u = this.capeMesh?.material.uniforms, d = capeDye(this.asset.look); if (u?.uTint) u.uTint.value.set(...(d || PLAIN)); this.rewash(); }
   // Other clothes on the same man (src/gfx/wardrobe.js). What was cut off keeps the sleeve it had.
   wear(asset) {
     const was = this.asset; this.asset = asset; if (!this.mesh) return;

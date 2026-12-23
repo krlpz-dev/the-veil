@@ -83,6 +83,13 @@ test('no blade of theirs can touch the other; what one lays down the other can t
   await b.do(`T.game.run.script(T.game.run.marks.rest(${rest}))`); await h.run(1.5); assert.equal(await a.do(`return ${rest}.done`), true, 'it is not there any more for whoever laid it down');
 }));
 
+test('whoever wears black cloth is in black for the other one too, and whoever is sent looks for each of them in his own way', () => still(2, {}, async (h, [a, b]) => {
+  const seen = 'const l = T.ctx.net.allies[0].look; return [l.cape, !!l.black]'; await a.do("T.ctx.things.accept({ kind: 'wear', id: 'cloak' })"); await h.run(0.6); assert.deepEqual(await b.do(seen), ['cloak', false]);
+  await a.do('T.ctx.things.at.cape.black = true; T.ctx.things.act()'); await h.run(0.6); assert.deepEqual(await b.do(seen), ['cloak', true]); assert.deepEqual(await all(h, 'return !!T.ctx.things.black'), [true, false], 'the price is his alone');
+  await a.do(put(0, 0) + "T.game.run.marks.left([T.ctx.things.drops('cape')])"); await b.do(put(1.3, 0)); await h.run(0.6); assert.deepEqual(await b.do(seen), [null, false], 'he has given it away'); const rest = "T.game.run.marks.list.find((m) => m.kind === 'rest')"; await b.do(`T.game.run.script(T.game.run.marks.rest(${rest}))`); await h.run(1.5);
+  assert.deepEqual(await b.do("return Object.entries(T.ctx.things.at).filter(([, t]) => t?.id === 'cloak').map(([p, t]) => [p, t.black])"), [['bag0', true]], 'black in the bag of whoever takes it');
+}));
+
 test('the dead go to whoever is nearest, are taken by whoever strikes them, and strike both', () => still(2, {}, async (h, [a, b]) => {
   await inside(h); await a.do(put(0, 0)); await b.do(put(0, -6)); await h.run(0.4); await a.do("T.spawnedAt = 1; const o = T.ctx.net.allies[0], e = T.ctx.director.add({ type: 'ancien', x: o.x, z: o.z - 0.4, yaw: 0, group: 7, trigger: 'hunt', weapon: 'epee_rouillee' }); e.nid"); await h.run(4, { until: his(b) });
   const who = 'const e = T.ctx.enemies[0]; return [e.owner, !!e.strings, e.alive, +e.hp.toFixed(2)]'; assert.deepEqual((await b.do(who)).slice(0, 2), [1, false], 'it is nearer to the second one'); assert.deepEqual((await a.do(who)).slice(0, 2), [1, true]);

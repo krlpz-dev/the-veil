@@ -13,6 +13,8 @@ import { KINDS } from '../src/data/biomes.js';
 import { LEAVE, roosts } from '../src/world/roosts.js';
 import { makeRng } from '../src/core/rng.js';
 import { SEG } from '../src/anim/skeleton.js';
+import { thing } from '../src/game/things.js';
+import { VEILED } from '../src/data/wear.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; };
@@ -103,4 +105,26 @@ test('two of them opened the same way: the third one knows', () => {
 
 test('a blow with all of his weight goes through what they know', () => {
   const { g, h, e } = facing('frais'); e.hp = e.maxHp = 50; g.run.hunt.habit.known = ['down', 'left']; e.x = 0; e.z = h.z - 1.5; g.ctx.input.sim.load(); run(g, 1.2); g.ctx.input.sim.line(0, -1, 130, 60); const w = g.ctx.stage.n.chips || 0; void w; run(g, 1.5); assert.ok(e.hp < 50, 'it goes through'); g.dispose();
+});
+
+// What he has on has been in a breach.
+const veils = (g) => { const { things } = g.ctx; things.accept(thing('cloak')); things.at.cape.black = true; things.act(); assert.ok(things.black); };
+
+test('under black cloth they lose him as soon as he is not beside them, look for him, and give up', () => {
+  for (const type of ['frais', 'frais_f', 'gueux', 'ancien', 'abomination']) for (const black of [false, true]) {
+    const g = place(), { hero, enemies } = g.ctx; if (black) veils(g); hero.place(0, 0, Math.PI); g.run.hunt.send({ type, ...(type === 'gueux' && { weapon: 'serpe' }) }, { x: 0, z: -9.5 }); const e = enemies.at(-1); let lost = 0, left = 0, near = 99; run(g, 0.2); assert.ok(e.aware, type);
+    run(g, 13, (t) => { if (e.astray > 0 && !lost) lost = t || DT; if (lost && hero.x < 7) hero.place(Math.min(7, hero.x + 0.05), hero.z, Math.PI); if (!e.aware && !left) left = t; near = Math.min(near, Math.hypot(e.x - hero.x, e.z - hero.z)); }); if (black) { assert.ok(lost > 0 && lost < 3, `${type} loses him after ${lost}`); assert.ok(left > lost + 2, `${type} looks for him first: ${left - lost}`); assert.ok(!e.aware && e.alive, `${type} has given up`); } else { assert.equal(lost, 0, type); assert.ok(e.aware); assert.ok(near < 3, `${type} comes to ${near}`); }
+    if (black) { hero.place(e.x + Math.sin(e.yaw) * 1.6, e.z + Math.cos(e.yaw) * 1.6, Math.PI); run(g, 2.5); assert.ok(e.aware, `${type}: in front of its eyes he is there again`); } g.dispose();
+  }
+});
+
+test('whoever is beside him under black cloth keeps him, and so does whoever hears him', () => {
+  const g = place(), { hero, director } = g.ctx; veils(g); hero.place(0, 0, Math.PI); const e = director.hunter({ type: 'ancien' }, 0, -3.4); let lost = false; run(g, 4, () => { if (e.astray > 0) lost = true; }); assert.ok(!lost && e.aware); const f = director.hunter({ type: 'frais' }, 0, 9); run(g, 3, () => { director.heard(12); if (f.astray > 0) lost = true; }); assert.ok(!lost, 'he makes noise'); g.dispose();
+});
+
+test('under black cloth the next ones take longer, and nobody follows him who did not see him leave', () => {
+  const wait = (black) => { const g = place(), H = g.run.hunt; if (black) veils(g); H.left = 40; g.run.t = 30; run(g, 10); const n = 40 - H.left; g.dispose(); return n; }; const [bare, veiled] = [wait(false), wait(true)]; assert.ok(Math.abs(veiled / bare - VEILED.sent) < 0.02, `${veiled / bare}`);
+  const g = place(), H = g.run.hunt, { hero, director } = g.ctx; hero.place(0, 0, Math.PI); veils(g); H.state = 'on'; const e = director.hunter({ type: 'frais' }, 0, -9.5); e.brain.step = () => {}; run(g, 0.5); e.lose(5); goTo(g, 'silence'); assert.equal(H.state, 'wait'); assert.equal(H.pack.length, 0); assert.ok(H.left > 40, `${H.left} seconds of peace`);
+  H.state = 'sign'; H.pack = [{ type: 'frais' }]; goTo(g, 'silence'); assert.equal(H.state, 'wait', 'those who had not arrived yet do not find him either'); g.dispose();
+  const k = place(), K = k.run.hunt; K.state = 'on'; k.ctx.hero.place(0, 0, Math.PI); k.ctx.director.hunter({ type: 'frais' }, 0, -3); run(k, 0.4); goTo(k, 'silence'); assert.equal(K.state, 'sign', 'without it they are on his heels'); k.dispose();
 });

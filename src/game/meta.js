@@ -2,7 +2,7 @@
 // that never throws: private mode, full storage or a damaged save only mean that nothing is remembered.
 import { WEAPONS } from '../data/weapons.js';
 import { RELICS } from '../data/relics.js';
-import { cleanLook } from '../data/wear.js';
+import { GEAR, cleanLook } from '../data/wear.js';
 import { kindOf } from './things.js';
 import { cleanManner } from './manner.js';
 
@@ -54,7 +54,7 @@ function cleanLast(l) {
   const a = l.at, name = (s) => typeof s === 'string' && /^[a-z_0-9]{1,24}$/.test(s), there = a && typeof a === 'object' && name(a.biome) && FIGHTS.includes(a.kind) && name(a.scene) && [a.seed, a.x, a.z].every(Number.isFinite);
   return {
     step: int(l.step), place: int(l.place) || Math.round(int(l.step) * 1.6), depth: int(l.depth), at: there ? { biome: a.biome, kind: a.kind, scene: a.scene, seed: a.seed, ways: a.ways === 2 ? 2 : 1, x: a.x, z: a.z } : null,
-    weapon: l.weapon, on: carried(l.on || [l.weapon, ...(l.relics || [])]), bag: carried(l.bag), left: lasting(l.left), coins: int(l.coins), look: cleanLook(l.look), manner: cleanManner(l.manner), void: l.void === true,
+    weapon: l.weapon, on: carried(l.on || [l.weapon, ...(l.relics || [])]), bag: carried(l.bag), left: lasting(l.left), black: carried(l.black).filter((id) => GEAR[id]?.on === 'cape'), coins: int(l.coins), look: cleanLook(l.look), manner: cleanManner(l.manner), void: l.void === true,
   };
 }
 

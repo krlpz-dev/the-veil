@@ -1,4 +1,4 @@
-import { Sheet, hash, image, level, noise, tones, COLD, BLOOD } from './press.js';
+import { Sheet, blackened, hash, image, level, noise, tones, COLD, BLOOD } from './press.js';
 import { load as sheets } from './prints.js';
 
 // The tomb, printed. On its lid, the man as they carved him, in what he really has on, with what he carries in the niches round him. Under the lid the same man, with nothing but a cloth.
@@ -39,13 +39,16 @@ export class Slab {
   // What is drawn on an empty lid, as a shape.
   shape(draw) { const [w, h] = this.d.size, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; draw(g); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); return tones(c, this.w, this.h, 0, 0, w, h); }
 
-  // His stone, then his clothes, one over the other.
+  // His stone, then his clothes, one over the other. A cape that has been in a breach is black on him too.
   dress(at, away = new Set()) {
-    const id = (p) => { const t = at[p]; return t && !away.has(t) ? t.id : SKIN[p]; }, top = id('top'), legs = id('legs'), cape = id('cape'), key = [top, legs, cape].join(); if (key === this.worn) return; this.worn = key; this.on = { top, legs, cape };
+    const id = (p) => { const t = at[p]; return t && !away.has(t) ? t.id : SKIN[p]; }, top = id('top'), legs = id('legs'), cape = id('cape'), night = !!cape && !!at.cape?.black, key = [top, legs, cape, night].join(); if (key === this.worn) return; this.worn = key; this.on = { top, legs, cape };
     const [w, h] = this.d.size, c = (this.man ||= document.createElement('canvas')), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h; g.drawImage(this.tomb, 0, 0, w, h, 0, 0, w, h);
-    for (const name of [FALLS[cape], legs, top, OVER[cape]]) this.put(g, name); this.lid0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
+    for (const name of [FALLS[cape], legs, top, OVER[cape]]) this.put(g, name, night && (name === FALLS[cape] || name === OVER[cape])); this.lid0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
   }
-  put(g, name) { const q = this.d.dress[name]; if (q) g.drawImage(this.cloth, q[0], q[1], q[2], q[3], q[4], q[5], q[2], q[3]); }
+  put(g, name, night = false) {
+    const q = this.d.dress[name]; if (!q) return; if (!night) { g.drawImage(this.cloth, q[0], q[1], q[2], q[3], q[4], q[5], q[2], q[3]); return; }
+    const c = document.createElement('canvas'), o = c.getContext('2d'); c.width = q[2]; c.height = q[3]; o.drawImage(this.cloth, q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); o.globalCompositeOperation = 'source-atop'; o.fillStyle = 'rgba(0,0,0,.76)'; o.fillRect(0, 0, q[2], q[3]); g.drawImage(c, q[4], q[5]);
+  }
   // The shape of what he has there, as large as the lid. Nothing on his shoulders: where it would be.
   mask(p) {
     const { on } = this, own = p === 'held' ? this.at?.held?.id : on[p], key = `mask ${p} ${own} ${p === 'cape' ? '' : on.cape} ${p === 'legs' ? on.top : ''}`; if (this.made.has(key)) return this.made.get(key); let m;
@@ -69,11 +72,11 @@ export class Slab {
 
   // A small print of one thing: tones, and its shape. k: its size for a weapon.
   sprite(t, k = 1) {
-    const key = `${t.id} ${k}`; if (this.made.has(key)) return this.made.get(key); let s;
+    const key = `${t.id} ${k}${t.black ? ' black' : ''}`; if (this.made.has(key)) return this.made.get(key); let s;
     if (t.kind === 'weapon') {
       const a = this.sheet.arms[t.id], [axis, top] = this.d.grips[t.id], w = Math.max(3, Math.round(a.w * this.f * k)), h = Math.round(a.h * this.f * k), part = (y) => tones(this.arms, w, h, a.x, y, a.w, a.h, y ? 0 : 0.5); s = { w, h, t: part(0), m: part(this.sheet.tall), axis: axis * this.f * k, top: top * this.f };
     } else {
-      const { cell: C, cols, things } = this.sheet, i = things.indexOf(t.id), n = Math.round(this.d.niches.brow[2] * this.f * 0.9 * k), part = (y) => tones(this.things, n, n, (i % cols) * C, ((i / cols) | 0) * C + y, C, C, y ? 0 : 0.6); s = { w: n, h: n, t: part(0), m: part(C * Math.ceil(things.length / cols)) };
+      const { cell: C, cols, things } = this.sheet, i = things.indexOf(t.id), n = Math.round(this.d.niches.brow[2] * this.f * 0.9 * k), part = (y) => tones(this.things, n, n, (i % cols) * C, ((i / cols) | 0) * C + y, C, C, y ? 0 : 0.6); s = { w: n, h: n, t: part(0), m: part(C * Math.ceil(things.length / cols)) }; if (t.black) s = blackened(s);
     }
     this.made.set(key, s); return s;
   }

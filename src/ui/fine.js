@@ -1,4 +1,4 @@
-import { grid, image } from './press.js';
+import { grid, image, spent } from './press.js';
 
 // The same engravings in fine tones, for the pages one takes the time to look at: nothing is reduced to dots, the lines stay as thin as they were drawn, in the same inks.
 //
@@ -20,16 +20,17 @@ const read = (img, x, y, w, h) => { const g = canvas(w, h).getContext('2d', { wi
 const keep = (key, fn) => { if (!kept.has(key)) kept.set(key, fn().catch(() => { kept.delete(key); return canvas(1, 1); })); return kept.get(key); };
 
 // Tones above, red ink or silhouette under them. solid: the lower half is the silhouette. cut: nothing is kept round it.
-async function tinted(url, { x = 0, y = 0, w = 0, h = 0, under = 0, solid = false, cut = true, gain = 1 } = {}) {
+// black: what is left of it once it has been in a breach.
+async function tinted(url, { x = 0, y = 0, w = 0, h = 0, under = 0, solid = false, cut = true, gain = 1, black = false } = {}) {
   const img = await image(url); if (!img) throw new Error(url); w ||= img.width; h ||= img.height >> 1; under ||= h;
   const a = read(img, x, y, w, h), b = read(img, x, y + under, w, h), c = canvas(w, h), g = c.getContext('2d'), out = g.createImageData(w, h); let l = w, r = 0, t = h, d = 0;
-  for (let Y = 0, i = 0; Y < h; Y++) for (let X = 0; X < w; X++, i++) { const v = a[i * 4 + 1], u = b[i * 4 + 1], k = solid ? u : Math.min(255, v * CLEAR); ink(out.data, i, v * gain, solid ? 0 : u, k); if (k > 90) { if (X < l) l = X; if (X > r) r = X; if (Y < t) t = Y; if (Y > d) d = Y; } }
+  for (let Y = 0, i = 0; Y < h; Y++) for (let X = 0; X < w; X++, i++) { const v = a[i * 4 + 1], u = b[i * 4 + 1], k = solid ? u : Math.min(255, v * CLEAR); ink(out.data, i, black ? spent(v) : v * gain, solid ? 0 : u, k); if (k > 90) { if (X < l) l = X; if (X > r) r = X; if (Y < t) t = Y; if (Y > d) d = Y; } }
   g.putImageData(out, 0, 0); if (!cut || r <= l) return c; const o = canvas(r - l + 1, d - t + 1); o.getContext('2d').drawImage(c, -l, -t); return o;
 }
 
 let sheet = null;
-export const picture = (ui, t) => keep(`${t.kind === 'weapon' ? 'arm' : 'thing'} ${t.id}`, async () => {
-  const base = ui.base + 'ui/'; if (t.kind !== 'weapon') return tinted(`${base}${ONPLATE.has(t.id) ? 'plate_' : 'large/'}${t.id}.webp`);
+export const picture = (ui, t) => keep(`${t.kind === 'weapon' ? 'arm' : 'thing'} ${t.id}${t.black ? ' black' : ''}`, async () => {
+  const base = ui.base + 'ui/'; if (t.kind !== 'weapon') return tinted(`${base}${ONPLATE.has(t.id) ? 'plate_' : 'large/'}${t.id}.webp`, { black: !!t.black });
   sheet ||= await fetch(base + 'things.json').then((r) => r.json()); const a = sheet.arms[t.id], up = await tinted(base + 'arms.webp', { x: a.x, w: a.w, h: a.h, under: sheet.tall, solid: true, gain: 1.1 }), c = canvas(up.height, up.width), g = c.getContext('2d');
   g.setTransform(0, 1, -1, 0, c.width, 0); g.drawImage(up, 0, 0); return c;
 });

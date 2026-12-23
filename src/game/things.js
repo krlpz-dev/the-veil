@@ -14,6 +14,7 @@ import { inherit } from './keep.js';
 //   bag0 .. bag5                  what is in the bag does nothing. It only weighs
 //   coins                         a number, not a thing
 // A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it. What does not last has `left`, the bodies it can still open; nothing there: it is whole (soundOf, src/data/weapons.js).
+// A cape that has been in a breach is `black` (rift.js, VEILED in src/data/wear.js).
 const row = (name, n) => Array.from({ length: n }, (_, i) => name + i);
 export const ARMS = ['held', 'rest'], WORN = ['brow', 'throat', 'hand', 'belt'], SPELL = row('spell', 3), QUICK = row('quick', 3), BAG = row('bag', 6);
 export const PLACES = [...ARMS, ...ON, ...WORN, ...SPELL, ...QUICK, ...BAG];
@@ -31,6 +32,8 @@ export const KINDS = {
 };
 export const kindOf = (id) => Object.keys(KINDS).find((k) => Object.hasOwn(KINDS[k].all, id)) || null;
 export const thing = (id, left) => { const kind = kindOf(id); return kind ? { kind, id, ...(left > 0 && { left }) } : null; };
+// The same, as somebody one has been has left it (keep.js).
+export const again = (id, { left = {}, black = [] } = {}) => { const t = thing(id, left[id]); return t && black.includes(id) ? { ...t, black: true } : t; };
 export const weightOf = (t) => { const k = KINDS[t.kind]; return k.weight(k.all[t.id]); };
 export const fits = (t) => { const k = KINDS[t.kind]; return k.fits(k.all[t.id]); };
 
@@ -53,6 +56,8 @@ export class Things {
   has(id) { return !!this.of(id); }
   // Every relic he has, worn or not.
   list() { return PLACES.map((p) => this.at[p]).filter((t) => t?.kind === 'relic').map((t) => t.id); }
+  // Is he under black cloth?
+  get black() { return !!this.at.cape?.black; }
   // What is on him, and what is in his bag.
   get onHim() { return [...ARMS, ...ON, ...WORN].map((p) => this.at[p]).filter(Boolean); }
   get inBag() { return [...QUICK, ...BAG].map((p) => this.at[p]).filter(Boolean); }
@@ -90,10 +95,10 @@ export class Things {
   }
 
   // Where something would go if he took it: { place, out }. A garment that is better than the one he has on goes over him, and the other one into his bag. He carries two weapons: out is the one he lets go of
-  // for a third, a tool nobody made for this if he has one, else the one on his back. null: he has no room left.
+  // for a third, a tool nobody made for this if he has one, else the one on his back. A black cape stays on him until he takes it off himself, and never goes on him by itself. null: he has no room left.
   finds(t) {
     if (t.kind === 'weapon') { const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor; return { place: 'held', out: held && rest ? (tool(rest) || !tool(held) ? rest : held) : null }; }
-    const place = fits(t).find((p) => !this.at[p]); if (!place) return null; const on = t.kind === 'wear' && GEAR[t.id].on, his = on && this.at[on]; return { place: his && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
+    const place = fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && this.at[on]; return { place: his && !his.black && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
   }
   // It is his. Gives back its place, or null: no room, and nothing has moved.
   accept(t) {
@@ -118,6 +123,6 @@ export class Things {
     const { relics, hero } = this.ctx, id = this.at.held?.id || null, rest = this.at.rest?.id || null;
     relics.wear(WORN.map((p) => this.at[p]?.id).filter(Boolean));
     if (hero.weapon !== id || !hero.weaponDef) { if (hero.body) hero.equip(id); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
-    hero.wear?.(Object.fromEntries(ON.map((p) => [p, this.at[p]?.id || BARE[p]])));
+    hero.wear?.({ ...Object.fromEntries(ON.map((p) => [p, this.at[p]?.id || BARE[p]])), black: this.black });
   }
 }

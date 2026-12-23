@@ -10,6 +10,12 @@ const play = (h, what, o) => { const { anim } = h.body, name = `${what}_${kind(h
 export const kneels = (h) => { if (!play(h, 'down', { next: 'seek' })) h.body.anim.pose('kneel'); };
 export const rises = (h) => { const s = h.body.anim.still; if (!s) return; if (/^(seek|over_chest|over_bag|down|open_chest|open_bag)_/.test(s.name)) play(h, 'up', { ends: true, blend: 0.18 }); else h.body.anim.pose(null, { blend: 0.35 }); };
 
+// A page in front of him while he is on his knees. Alone, nothing moves until he closes it. When there are several of them the world goes on, and whoever is struck is out of it at once. Gives back what the page answers.
+//   still()   whether he is still there to look at it
+export function* reads(run, page, still) {
+  const { ui, net } = run.ctx, waits = !net?.busy; let got = null, over = false; const ends = (v) => { got = v ?? null; over = true; }; if (waits) run.pause(); page.then(ends, () => ends(null)); yield () => { if (!over && !still()) ui.close?.(); return over; }; if (waits) run.resume(); return got;
+}
+
 // From which side he opens it, best first: degrees, from the side one sees towards the side its front looks at. One has to see his hands: he is never quite in the way.
 const SIDES = { chest: [48, 60, 36, 72, 24, 88, 8], bag: [70, 56, 84, 40, 100, 20], barrel: [-76, -62, -90, -48, -104, 60, 90] }, SOLID = { chest: 0.42, bag: 0.12, barrel: 0.34 }, BODY = 0.24, WIDE = 0.6;     // metres
 export const front = (m, w) => {

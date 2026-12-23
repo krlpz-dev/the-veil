@@ -3,7 +3,7 @@ import { NOTHING } from '../combat/resolve.js';
 import { clamp, damp, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { MIND } from '../data/texts.en.js';
-import { villager } from '../data/wear.js';
+import { VEILED, villager } from '../data/wear.js';
 import { Brain } from './ai/brain.js';
 
 // What black magic takes from him. Every page he has read keeps a part of him for good, and every call a little more of it. The rest comes back where it is warm: by a fire, beside somebody, when she has looked at him.
@@ -106,6 +106,7 @@ export class Mind {
   }
   // Every simulated second in which the thumb leads him (game/run.js).
   haunts(dt) {
+    if (this.ctx.things.black) { this.takes(VEILED.mind * dt); this.keeps(VEILED.forever * dt); }                          // what he has on his shoulders
     const { ctx, deep, rng } = this, { run, build, director } = ctx, calm = director.engaged === 0; if (deep !== this.was) { if (deep > this.was) this.wait = 2.6; this.was = deep; this.twists(Object.values(ctx.things.at)); }
     if (this.wait > 0) this.wait -= dt; else if (deep > this.told && calm && run.lines.say(MIND.steps[this.told], 3.2, 'low', 3)) { this.told++; this.wait = 7; }
     if (deep < 3 || CALM.has(build.kind)) return;

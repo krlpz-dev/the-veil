@@ -1,6 +1,6 @@
 import { clamp, lerp, smooth } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
-import { villager } from '../data/wear.js';
+import { VEILED, villager } from '../data/wear.js';
 import { HUNT } from '../data/texts.en.js';
 import { WAY } from '../data/weapons.js';
 import { Habit } from './habit.js';
@@ -13,9 +13,11 @@ import { Habit } from './habit.js';
 //   on       they are here
 //   outside  he sits by a fire: they stand where its light ends, and wait for him to get up
 // They have been told how he strikes (habit.js), and they learn the rest from the ones who fall.
+// Under black cloth (rift.js) fewer of them find him, those who have found him lose him again, and nobody follows him to the next place who does not see him leave.
 const FIRST = 75, EVERY = [110, 50], SIGN = 5.6;                              // seconds: before the first ones; between two hunts when it hardly looks, when it cannot look any harder; from the first bird to the first of them
 const ROOM = 5.6, LATE = 14, MOST = 5;                                       // metres between him and the place where they come out; seconds they wait for that much room before they go round; how many follow him from one place to the next
 const SAFE = new Set(['feu', 'boss', 'depart']);
+const BESIDE = 3.5, DOUBTS = 1.2, LOOKS = [3, 5];                              // under black cloth: metres round him where they still know where he is; seconds until they do not any more, seconds they look for him
 // Who comes, by how hard it looks (1..9). ' : one of a pack, it falls at the first blow.
 const PACKS = [
   ['frais'],
@@ -37,7 +39,7 @@ export class Hunt {
   }
   dispose() { for (const f of this.off) f(); }
   // A new life. seed: of the run, so that the same life is hunted by the same ones.
-  reset(seed) { this.rng = makeRng(hash(seed, 83)); this.state = 'wait'; this.left = FIRST * this.rng.range(0.9, 1.15); this.k = 0; this.n = 0; this.pack = []; this.gap = 0; this.waited = 0; this.other = null; this.wait = null; this.told = false; this.shown = 0; this.quiet = 0; this.habit.reset(); }
+  reset(seed) { this.rng = makeRng(hash(seed, 83)); this.state = 'wait'; this.left = FIRST * this.rng.range(0.9, 1.15); this.k = 0; this.n = 0; this.pack = []; this.gap = 0; this.waited = 0; this.other = null; this.wait = null; this.told = false; this.shown = 0; this.quiet = 0; this.lost = false; this.habit.reset(); }
   // How many of his gestures they can keep in mind.
   get mind() { return this.run.regard.level > 4 ? 2 : 1; }
   // His arm goes up. Those who know this one put something in the way.
@@ -49,7 +51,9 @@ export class Hunt {
   }
   met() { if (this.shown === 0 || (this.quiet <= 0 && this.rng.chance(0.3))) { this.shown++; this.quiet = 40; this.line = this.rng.pick(HUNT.knows); this.saying = 0.35; } }
   get busy() { return this.state !== 'wait'; }
-  get here() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.hunter) n++; return n; }
+  get here() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.hunter && (e.aware || e.asleep)) n++; return n; }
+  // Seconds until the next ones.
+  rest() { return lerp(EVERY[0], EVERY[1], this.run.regard.weight) * this.rng.range(0.85, 1.2); }
 
   // Who comes next, and with what.
   muster(level) {
@@ -79,15 +83,22 @@ export class Hunt {
   // Their bodies, before they are needed. A slow network: they are a little late.
   fetch() { const w = this.ctx.kit.bodies?.(this.pack); this.wait = w || null; w?.then?.(() => { if (this.wait === w) this.wait = null; }, () => { if (this.wait === w) { this.wait = null; this.pack = []; } }); }
 
+  // He has black cloth on. Whoever is not beside him and does not hear him has soon lost him: it goes to where it saw him last, and looks for him there (actors/enemy.js).
+  veiled(dt) {
+    const { hero, enemies, director, things } = this.ctx; if (!things.black || !hero.alive) return;
+    for (const e of enemies) { if (!e.alive || !e.hunter || !e.aware || e.strings) continue; e.doubt = e.astray > 0 || e.blow || e.d < Math.max(BESIDE, director.noise * (e.def.ears || 1)) ? 0 : (e.doubt || 0) + dt; if (e.doubt > DOUBTS) { e.doubt = 0; e.lose(e.rng.range(...LOOKS)); } }
+  }
+
   // Every simulated step while he is free to move.
   step(dt) {
+    this.veiled(dt);
     if (this.ctx.net?.busy && !this.follows(dt)) return;
     const { ctx, run } = this, { build, hero, director } = ctx, O = run.omens; if (!build || !hero.alive) return;
     if (this.quiet > 0) this.quiet -= dt; if (this.saying > 0 && (this.saying -= dt) <= 0 && run.lines.say(this.line, 2.6, 'low', 3)) this.line = null;
     if (this.state === 'outside') { O.sign(0.4, build.entry.x, build.entry.z); return; }
     if (this.state === 'wait') {
       if (SAFE.has(build.kind)) return;                                       // nothing finds him by a fire
-      if ((this.left -= dt) > 0 || run.eyeOpen || director.engaged > (run.regard.level > 4 ? 2 : 0) || (run.t < 6 && this.n === 0)) return;
+      if ((this.left -= dt * (ctx.things.black ? VEILED.sent : 1)) > 0 || run.eyeOpen || director.engaged > (run.regard.level > 4 ? 2 : 0) || (run.t < 6 && this.n === 0)) return;
       this.begin();
     }
     if (this.state === 'sign') {
@@ -102,7 +113,7 @@ export class Hunt {
     }
     if (this.state === 'on') {
       const n = this.here; O.sign(n ? 0.3 : 0); if (n) return;
-      this.state = 'wait'; this.left = lerp(EVERY[0], EVERY[1], run.regard.weight) * this.rng.range(0.85, 1.2); ctx.bus.emit('hunt', { state: 'over' });
+      this.state = 'wait'; this.left = this.rest(); ctx.bus.emit('hunt', { state: 'over' });
     }
   }
   // Several of them: the first one is hunted, the others see the same birds. False when it is not for this phone to decide.
@@ -115,20 +126,20 @@ export class Hunt {
     if (s === 'sign' && this.state === 'wait') { this.run.omens.flight(10, x, z); this.ctx.ui?.buzz?.([14, 90, 22]); this.habit.tell(this.mind); this.pack = pack; this.fetch(); } this.state = s; this.k = q; this.n = n; this.left = w; this.pack = pack; this.at = { x, z };
   }
   send(s, q) {
-    const { director, hero, audio, stage } = this.ctx, side = this.rng.range(-0.75, 0.75), e = director.hunter(s, q.x + side, q.z); if (!e) return;
+    const { director, hero, audio, stage } = this.ctx, side = this.rng.range(-0.75, 0.75), e = director.hunter(s, q.x + side, q.z); if (!e) return; if (this.ctx.things.black) e.lose(e.rng.range(...LOOKS));            // it only knows where he was
     const t = stage?.cam?.target || hero; audio?.play?.(s.type === 'abomination' ? 'abom_roar' : s.type === 'ancien' ? 'bone_attack' : 'flayed_attack', { x: e.x - t.x, z: e.z - t.z, gain: s.weak ? 0.6 : 1, rate: 0.84 });
   }
 
   // He goes on to another place. Those who are on his heels come with him, and so do those who had not arrived yet.
   // The more they have lost, the less they are: a wound does not close on the road.
   follow() {
-    const { enemies } = this.ctx, on = enemies.filter((e) => e.alive && e.hunter && e.legs === 2 && !e.doom).sort((a, b) => a.d - b.d).slice(0, MOST)
+    const { enemies, things: { black } } = this.ctx, on = enemies.filter((e) => e.alive && e.hunter && e.aware && !(black && e.astray > 0) && e.legs === 2 && !e.doom).sort((a, b) => a.d - b.d).slice(0, MOST)
       .map((e) => ({ type: e.type, weak: e.weak, hp: Math.max(e.hp, e.maxHp * 0.35), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing }));
-    this.near = on.length > 0; this.pack = [...on, ...(this.state === 'on' ? [] : this.pack)].slice(0, MOST);
+    this.near = on.length > 0; this.pack = [...on, ...(this.state === 'on' || black ? [] : this.pack)].slice(0, MOST); this.lost = black && !on.length;
   }
   enter(build) {
     if (this.state === 'wait') return;
-    if (!this.pack.length || build.kind === 'boss') { this.state = 'wait'; this.left = Math.max(this.left, 30); this.pack = []; this.run.omens.sign(0); return; }
+    if (!this.pack.length || build.kind === 'boss') { this.state = 'wait'; this.left = Math.max(this.left, this.lost ? this.rest() : 30); this.pack = []; this.run.omens.sign(0); return; }
     const e = build.entry; this.fetch(); this.waited = 0; this.other = null; this.cried = true;
     if (build.kind === 'feu') { this.state = 'outside'; if (!this.told) { this.told = true; this.line = null; this.say = 4.5; } return; }
     this.state = 'sign'; this.k = this.near ? 0.35 : Math.min(this.k, 0.3); this.run.omens.sign(this.k, e.x, e.z);
