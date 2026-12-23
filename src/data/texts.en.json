@@ -1746,6 +1746,119 @@
       "no": "Refuse",
       "taken": "He thanks you, then walks away without looking back.",
       "left": "He lowers his eyes and keeps the dagger."
+    },
+    "porte_qui_frappe": {
+      "name": "Wall of New Stones",
+      "line": "Somebody is knocking behind a wall of new stones.",
+      "yes": "Open",
+      "no": "Answer",
+      "taken": "The stones fall, and somebody stands behind them.",
+      "left": "The noise stops, and something slides under the wall."
+    },
+    "couturiere": {
+      "name": "Seamstress",
+      "line": "An old woman is sewing up a face, and points you to a stool.",
+      "yes": "Sit down",
+      "no": "Step back",
+      "taken": "She sews up your wounds, then your lips.",
+      "left": "She nods and goes back to her work."
+    },
+    "miroir_voile": {
+      "name": "Covered Mirror",
+      "line": "A black sheet covers a mirror, and something is breathing behind it.",
+      "yes": "Look",
+      "no": "Take the sheet",
+      "taken": "You see yourself dead in it, with a weapon in your body.",
+      "left": "You put the sheet on your shoulders without looking at the mirror."
+    },
+    "nourrice": {
+      "name": "Woman with a Cradle",
+      "line": "A woman rocks a cradle full of stones and sings in a low voice.",
+      "yes": "Sit down",
+      "no": "Steal a stone",
+      "taken": "You listen to her sing, and your strength comes back.",
+      "left": "She turns round, and half of her face is missing."
+    },
+    "homme_racines": {
+      "name": "Man Caught in Roots",
+      "line": "The roots of a tree hold an old man who is still alive.",
+      "yes": "Cut them",
+      "no": "Give him water",
+      "taken": "He thanks you and dies with a key in his hand.",
+      "left": "He drinks, then tells you of a place where you can rest."
+    },
+    "noble_cape": {
+      "name": "Veiled Noble",
+      "line": "A veiled noble sitting by the road opens his cloak to shelter you.",
+      "yes": "Take shelter",
+      "no": "Walk on",
+      "taken": "The cloak closes, and nobody can see you any more.",
+      "left": "He looks at your face for a long time and says nothing."
+    },
+    "soldat_debout": {
+      "name": "Dead Guard",
+      "line": "A guard died standing, leaning on his spear, with a password in his hand.",
+      "yes": "Take the spear",
+      "no": "Say the word",
+      "taken": "He collapses, and the spear is yours.",
+      "left": "He stays on his feet and guards the way behind you."
+    },
+    "moine_brule": {
+      "name": "Scholar with Burnt Hands",
+      "line": "An old scholar shelters a small flame in his hands, then holds it out to you.",
+      "yes": "Take it",
+      "no": "Blow it out",
+      "taken": "The flame does not burn, and your strength comes back.",
+      "left": "The flame goes out, and he looks for wood on his knees."
+    },
+    "cocher": {
+      "name": "Damaged Carriage",
+      "line": "Behind the closed curtains of a carriage, a man coughs and asks for herbs.",
+      "yes": "Give some",
+      "no": "Walk on",
+      "taken": "He thanks you and wishes you luck.",
+      "left": "You can still hear him cough as you walk away."
+    },
+    "oiseau_main": {
+      "name": "Woman with a Bird",
+      "line": "A dead woman holds a live bird in her hands.",
+      "yes": "Open her hands",
+      "no": "Do nothing",
+      "taken": "The bird flies away, and luck goes with you.",
+      "left": "The bird flies away."
+    },
+    "chien_garde": {
+      "name": "Thin Dog",
+      "line": "A dog lying on his master pushes the dead man’s hand towards you.",
+      "yes": "Kneel",
+      "no": "Search the body",
+      "taken": "The dog gets up and follows you.",
+      "left": "You take his coins, and the dog stays with him."
+    },
+    "bouche_cousue": {
+      "name": "Man with a Sewn Mouth",
+      "line": "A young man with a sewn mouth holds out a knife to you.",
+      "yes": "Cut the thread",
+      "no": "Refuse",
+      "taken": "He screams, and something has heard him.",
+      "left": "He writes the name of an object on the ground."
+    },
+    "bougies_corps": {
+      "name": "Body in State",
+      "line": "A body lies under a cloth among candles, and one of them is out.",
+      "yes": "Light it",
+      "no": "Lift the cloth",
+      "taken": "The candle lights, and you feel stronger.",
+      "left": "There is nothing under the cloth."
+    },
+    "osselets": {
+      "name": "Knucklebone Players",
+      "line": "Two dead men sit before a game of knucklebones.",
+      "yes": "Play",
+      "no": "Walk on",
+      "taken": "You win, and their coins are yours.",
+      "left": "The third player comes out of the dark and attacks you.",
+      "lost": "You lose, and the dead stand up."
     }
   }
 }
