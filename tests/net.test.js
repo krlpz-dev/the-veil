@@ -41,6 +41,8 @@ test('two of them go through the first places, and see the same dead', async () 
 
 // They stand still, and everything is said to them.
 const still = async (n, o, f) => { const h = await phones(n, { idle: true, start: { step: 3, weapon: 'epee', kind: 'feu' }, ...o }); try { await begin(h); await f(h, h.all); await errors(h); } finally { await h.close(); } };
+// Along the way, because there is always room on it.  inside: once they have both walked in.  his: the first of the dead is moved by that phone now
+const inside = (h) => h.run(4, { until: async () => (await all(h, 'return T.game.run.playing && !T.ctx.hero.auto')).every(Boolean) }), his = (p) => async () => p.do(`return T.ctx.enemies[0]?.owner === ${p.seat} && !T.ctx.enemies[0].strings`);
 const put = (x, z) => `const h = T.ctx.hero, e = T.ctx.build.entry; h.x = h.body.x = e.x + ${x}; h.z = h.body.z = e.z - 3 + ${z}; h.safe = 0;`;
 
 test('one falls, the other stays beside him and shares his light; when both are down it is over, and the next life begins for both', () => still(2, {}, async (h, [a, b]) => {
@@ -67,12 +69,20 @@ test('no blade of theirs can touch the other; what one lays down the other can t
 }));
 
 test('the dead go to whoever is nearest, are taken by whoever strikes them, and strike both', () => still(2, {}, async (h, [a, b]) => {
-  await a.do(put(-3, 0)); await b.do(put(3, 0)); await h.run(0.4); await a.do("T.spawnedAt = 1; const e = T.ctx.director.add({ type: 'ancien', x: T.ctx.hero.x + 4.5, z: T.ctx.hero.z, yaw: 0, group: 7, trigger: 'hunt', weapon: 'epee_rouillee' }); e.nid"); await h.run(1.6);
+  await inside(h); await a.do(put(0, 0)); await b.do(put(0, -6)); await h.run(0.4); await a.do("T.spawnedAt = 1; const o = T.ctx.net.allies[0], e = T.ctx.director.add({ type: 'ancien', x: o.x, z: o.z - 0.4, yaw: 0, group: 7, trigger: 'hunt', weapon: 'epee_rouillee' }); e.nid"); await h.run(4, { until: his(b) });
   const who = 'const e = T.ctx.enemies[0]; return [e.owner, !!e.strings, e.alive, +e.hp.toFixed(2)]'; assert.deepEqual((await b.do(who)).slice(0, 2), [1, false], 'it is nearer to the second one'); assert.deepEqual((await a.do(who)).slice(0, 2), [1, true]);
   await h.run(9, { until: async () => (await b.do('return T.ctx.hero.light')) < 1 }); assert.ok(await b.do('return T.ctx.hero.light') < 1, 'and it hurts him');
   await a.do("const e = T.ctx.enemies[0], h = T.ctx.hero; T.ctx.kit.applyHit(h, e, { target: e, seg: 1, t: 0.5, along: 0.5, edge: 'blade', point: { x: e.x, y: 1.2, z: e.z, set() {} }, vel: { x: 8, y: 0, z: 0 }, speed: 8, u: 1, weapon: false }, { name: 'slash', dmg: 0.6, bite: 0.3 }, h.weaponDef, {})");
   assert.equal((await a.do(who))[1], false, 'struck: ours in the same instant'); await h.run(0.5); const [x, y] = await all(h, who); assert.ok(Math.abs(x[3] - y[3]) < 0.02 && x[3] < 2.4, 'the wound is the same on both sides');
   await a.do('T.ctx.scorch(T.ctx.enemies[0], 99)'); await h.run(0.5); assert.deepEqual((await all(h, 'return T.ctx.enemies[0].alive')), [false, false]);
+}));
+
+test('what one of them calls is there for both: at the same place, for whoever it was meant, and never against the other one', () => still(2, {}, async (h, [a, b]) => {
+  await inside(h); await a.do(put(0, 0) + 'h.yaw = Math.PI; h.safe = 1e9;'); await b.do(put(0, -6) + 'h.safe = 1e9;'); await h.run(0.4); await a.do("const o = T.ctx.net.allies[0]; T.ctx.director.add({ type: 'ancien', x: o.x, z: o.z - 0.4, yaw: 0, group: 7, trigger: 'hunt', weapon: 'epee_rouillee' })"); await h.run(4, { until: his(b) });
+  const who = 'const e = T.ctx.enemies[0]; return [!!e.strings, +e.hp.toFixed(2), +Math.hypot(e.x - T.ctx.hero.x, e.z - T.ctx.hero.z).toFixed(2)]', open = "return T.ctx.magic.running.filter((w) => w.id === 'noon').map((w) => [+w.x.toFixed(1), +w.z.toFixed(1)])";
+  assert.equal((await b.do(who))[0], false, 'the second one moves it'); await a.do("T.ctx.magic.learn('noon'); T.ctx.magic.learn('thread'); T.ctx.input.sim.cast(1)"); await h.run(1.6);
+  const [p, q] = await all(h, open); assert.equal(p.length, 1); assert.deepEqual(p, q); const e = await b.do(who); assert.ok(e[1] < 2.3, 'whoever moves it empties it ' + e[1]); assert.deepEqual(await b.do('return [T.ctx.hero.light, T.ctx.hero.mire]'), [1, 1], 'the other one is not touched by it');
+  await a.do('T.ctx.input.sim.cast(2)'); await h.run(1.2); const [x, y] = await all(h, who); assert.equal(x[0], false, 'whoever pulls it has it'); assert.equal(y[0], true); assert.ok(x[2] < 4.4, 'and it has come, as far as its weight lets it ' + x[2]); await h.run(6); assert.deepEqual(await all(h, 'return T.ctx.magic.running.length'), [0, 0], 'nothing of it is left');
 }));
 
 test('the first of them leaves in the middle of it: the others go on, and the second one is the first', () => still(3, { start: { step: 3, weapon: 'epee', kind: 'solitude' } }, async (h, [a, b, c]) => {

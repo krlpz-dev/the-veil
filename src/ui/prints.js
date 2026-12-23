@@ -50,13 +50,13 @@ export class Loose {
     const k = 620 / (1 + weight * 0.55), c = 2 * Math.sqrt(k) * 0.82; this.vx += ((tx - this.x) * k - this.vx * c) * dt; this.vy += ((ty - this.y) * k - this.vy * c) * dt; this.x += this.vx * dt; this.y += this.vy * dt;
     this.sway += (clamp(-this.vx * 0.012 * (1 + weight * 0.2), -5, 5) - this.sway) * Math.min(1, dt * 9);
   }
-  // Prints it, and puts it where it is.
-  draw(gain = 1.2) {
-    const { s, sheet } = this, d = grid.dot, up = Math.round(this.up), sw = Math.round(this.sway * 2) / 2, z = Math.round(this.size * 20) / 20, key = [up, sw, z, gain.toFixed(1)].join(); sheet.canvas.style.transform = `translate(${((this.x - sheet.w / 2) * d).toFixed(1)}px,${((this.y - sheet.h / 2) * d).toFixed(1)}px)`;
+  // Prints it, and puts it where it is. lit: 0..1, how much of it the light has come back into, from below.
+  draw(gain = 1.2, lit = 1) {
+    const { s, sheet } = this, d = grid.dot, up = Math.round(this.up), sw = Math.round(this.sway * 2) / 2, z = Math.round(this.size * 20) / 20, from = Math.round(s.h * (1 - lit)), key = [up, sw, z, gain.toFixed(1), from].join(); sheet.canvas.style.transform = `translate(${((this.x - sheet.w / 2) * d).toFixed(1)}px,${((this.y - sheet.h / 2) * d).toFixed(1)}px)`;
     if (key === this.last) return; this.last = key; const { px, w: W, h: H } = sheet; px.fill(0);
     const shift = (y) => Math.round(sw * (y / s.h - 0.3) * 1.6), at = (x, y) => { const X = Math.round((x - s.w / 2) / z + s.w / 2), Y = Math.round((y - s.h / 2) / z + s.h / 2); return X < 0 || Y < 0 || X >= s.w || Y >= s.h ? -1 : Y * s.w + X; };
     if (up > 0) for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const i = at(x, y); if (i < 0 || s.m[i] < 110) continue; const X = PAD + x + shift(y) + Math.round(up * 0.5), Y = PAD + y + up; if (X >= 0 && X < W && Y < H && level(X, Y, 150)) px[Y * W + X] = level(X, Y, 150) > 1 || (X + Y) & 1 ? DARK : 0; }
-    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const i = at(x, y); if (i < 0 || s.m[i] < 90) continue; const X = PAD + x + shift(y), Y = PAD + y; if (X >= 0 && X < W) px[Y * W + X] = COLD[level(X, Y, Math.min(255, s.t[i] * gain) | 0)] || DARK; }
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const i = at(x, y); if (i < 0 || s.m[i] < 90) continue; const X = PAD + x + shift(y), Y = PAD + y; if (X >= 0 && X < W) px[Y * W + X] = COLD[level(X, Y, Math.min(255, s.t[i] * (y < from ? 0.42 : gain)) | 0)] || DARK; }
     sheet.put();
   }
   remove() { this.sheet.canvas.remove(); }

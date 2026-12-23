@@ -3,7 +3,7 @@ import { HINT_KEYS } from './meta.js';
 import { QUICK } from './things.js';
 
 // The very first steps, with a light hand. Each hint is given once in a lifetime and leaves as soon as the thumb has understood:
-// walk, draw, draw back, stop a blow, get away, let the weapon weigh. Later: what is in the corner, what the dead have on them, what they had in their hands, and how a wound is taken care of.
+// walk, draw, draw back, stop a blow, get away, let the weapon weigh. Later: what is in the corner, what the dead have on them, what they had in their hands, how a wound is taken care of, and how what a page has taught is called.
 const CLOSE = 3.3, NOW = 0.15, SLOW = 0.045;      // metres; seconds before it touches when time begins to wait; what is left of time meanwhile
 const LATER = ['use', 'search', 'tool', 'wound'];          // what is only said when nobody is near
 
@@ -19,7 +19,7 @@ export class First {
     this.end();
     if (HINT_KEYS.every((k) => this.has(k))) return;
     const { bus, hero } = this.ctx;
-    this.walked = 0; this.lx = hero.x; this.lz = hero.z; this.kills = 0; this.wait = 0; this.waits = { parry: 0, swipe: 0, use: 0, search: 0, tool: 0, wound: 0 }; this.quiet = 0; this.asked = new WeakSet(); this.said = {}; this.active = true;
+    this.walked = 0; this.lx = hero.x; this.lz = hero.z; this.kills = 0; this.wait = 0; this.waits = { parry: 0, swipe: 0, use: 0, search: 0, tool: 0, wound: 0, cast: 0 }; this.quiet = 0; this.asked = new WeakSet(); this.said = {}; this.active = true;
     this.off = [
       bus.on('phase', ({ who, phase }) => { if (who === hero && phase === 'wind' && !hero.loading) this.blow(hero.act); }),
       bus.on('guard', () => { this.go('parry'); }),
@@ -27,7 +27,7 @@ export class First {
       bus.on('dodge', (e) => { if (e.hero === hero && !e.perfect) { this.go('swipe'); this.done('swipe'); } }),
       bus.on('hurt', () => this.go()),
       bus.on('kill', (e) => { if (e.attacker === hero) this.kills++; }),
-      bus.on('use', () => this.done('use')), bus.on('search', () => this.done('search')), bus.on('pick', () => this.done('tool')), bus.on('healed', () => this.done('wound')),
+      bus.on('use', () => this.done('use')), bus.on('search', () => this.done('search')), bus.on('pick', () => this.done('tool')), bus.on('healed', () => this.done('wound')), bus.on('cast', (e) => { if (e.hero === hero && e.what === 'begin') this.done('cast'); }),
     ];
     if (!this.has('move')) { this.run.lines.say(FIRST, 2.4, 'low', 5); this.wait = 2.9; }
   }
@@ -65,8 +65,11 @@ export class First {
     if (!this.has('trace')) { if (near < CLOSE) this.show('trace'); else if (this.now === 'trace') this.hide(); return; }
     if (!this.has('back')) { if (near < CLOSE && !this.now && !this.said.back) { this.said.back = true; this.show('back', 4); } }
     if (!this.has('hold') && this.has('parry') && this.kills >= 3 && !this.now && !this.said.hold && near < 6) { this.said.hold = true; this.show('hold', 5); }
+    if (!this.has('cast') && !this.now && this.waits.cast < 3 && near > 2 && near < 7 && this.said.cast !== this.run.step && this.answers) { this.said.cast = this.run.step; this.waits.cast++; this.show('cast', 5); }
     this.calm(real, near);
   }
+  // Something would come if he called.
+  get answers() { const { magic } = this.ctx, t = magic.which(null); return !!t && t.kind === 'spell' && magic.ready(t); }
   // Nobody is near: there is time to look into the corner, or into a pocket.
   calm(real, near) {
     const { hero, director, things, stage, wounds } = this.ctx, { marks } = this.run, alone = near > 7 && !director.engaged && hero.phase === 'free' && this.run.playing; this.quiet = alone ? this.quiet + real : 0;

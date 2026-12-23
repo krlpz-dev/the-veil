@@ -199,7 +199,7 @@ export class AudioBox {
   }
 
   // What is made on the spot and needs no file. Stone on stone: 'grind' (drags for dur seconds), 'thud', 'crumbs'. A blade and its leather: 'in', 'home', 'out', 'hang'.
-  // What he carries: 'cloth', 'lid', 'coins', 'coin', 'gulp', 'chew', 'tear', 'crack', 'snap'. What lives there: 'caw', 'wings'.
+  // What he carries: 'cloth', 'lid', 'coins', 'coin', 'gulp', 'chew', 'tear', 'crack', 'snap', 'nail'. What lives there: 'caw', 'wings'.
   stone(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) { this.once(stone, 22050, kind, dur, gain, rate); }
   leather(kind, { dur = 0.25, gain = 1, rate = 1 } = {}) { this.once(leather, 32000, kind, dur, gain, rate); }
   // x, z: metres from the centre of the screen, for what somebody else does over there.

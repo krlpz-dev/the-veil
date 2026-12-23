@@ -18,6 +18,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
     if (target.team === 'hero') bus.emit('dodge', { hero: target, perfect: true, attacker });
     return DODGED;
   }
+  if (target.team === 'hero' && target.wrapped?.(attacker, contact, move)) { if (strike) strike.stopped = true; return TURNED; }      // it has gone into what he wears (game/works.js, cloth)
   target.claim?.();                                                                       // another phone was moving it
   const body = target.body, hero = target.team === 'hero', dead = !target.alive;
   const ctx = context(attacker, target, contact, move, weapon, mods, strike);
@@ -39,7 +40,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
 
   // ---- the body answers
   attacker.body?.anim?.bite?.(r.stop * (r.sever >= 0 ? 0.55 : r.through ? 0.8 : 1.35), r.sever >= 0 ? 0.6 : r.through ? 0.78 : 0.92);
-  body.flash?.();
+  if (!r.void) body.flash?.();                                          // what takes gives no light
   if (weapon && r.kind !== 'blunt') attacker.body?.stain?.((ctx.flesh === 'black' ? 0.02 : 0.1) * (r.crit ? 2 : 1));
   const push = r.power * (target.firm ? 0.2 : 1);
   if (r.sever >= 0 && !r.kill && target.holds?.(r, contact, attacker)) r.sever = -1; // some do not come apart before the last blow

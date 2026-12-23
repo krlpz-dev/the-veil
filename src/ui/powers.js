@@ -31,7 +31,7 @@ export class Powers {
     const { ui } = this, { who } = ui, g = who?.growth, here = this.here; if (!g) return;
     // ---- under his thumb
     const ids = g.actives, key = ids.map((id) => id + g.cards.get(id)).join() + grid.k; if (key !== this.key) { this.key = key; this.lay(ids); }
-    this.v += ((here && ids.length ? 1 : 0) - this.v) * Math.min(1, dt * 9); this.row.style.opacity = this.v.toFixed(2);
+    this.v += ((here && ids.length && !ui.quick.column ? 1 : 0) - this.v) * Math.min(1, dt * 9); this.row.style.opacity = this.v.toFixed(2);
     if (this.v > 0.02) for (const p of this.all) { const left = g.left(p.id); if (!left && p.left) { p.flash = 1; ui.sound('ui_tick', { gain: 0.5, rate: 1.3 }); } p.left = left; p.flash = Math.max(0, p.flash - dt * 1.8); p.no = Math.max(0, p.no - dt * 4); this.draw(p); }
     // ---- what the bar says
     const full = g.level !== this.level ? 1 : g.full; this.full += (full - this.full) * Math.min(1, dt * 7); if (g.level !== this.level && (this.full > 0.985 || g.level < this.level)) { this.level = g.level; this.full = 0; }

@@ -7,7 +7,7 @@ import { WORKS } from './works.js';
 // `wait` seconds before it answers again. A black bone holds one of them too, and gives it once to whoever breaks it.
 // What has left somebody's hand goes on by itself in here, step after step, whoever he was.
 const NOVICE = { power: 1, wait: 1, wind: 1, uses: 0 };
-const FINGER = 90, FRONT = 1.1, AWAY = 1.2;              // css px round the finger; radians in front of him; metres: a finger that points closer than this points at nothing
+const FINGER = 90, FRONT = 1.1, AWAY = 1.2, AHEAD = 2.8; // css px round the finger; radians in front of him; metres: a finger that points closer than this points at nothing, and then it is for the place that lies this far ahead
 
 export class Magic {
   constructor(ctx) { this.ctx = ctx; this.running = []; this.last = null; }
@@ -42,7 +42,8 @@ export class Magic {
     const t = this.which(place); if (!t) return null;
     if (!this.ready(t)) { this.ctx.bus.emit('cast', { hero: who, thing: t, id: t.id, what: 'deaf', empty: !(t.uses > 0) }); return null; }
     const bone = t.kind === 'bone', id = bone ? BONES[t.id].spell : t.id, def = SPELLS[id], { power, wind } = this.skill, target = def.self ? null : this.aim(who, def.reach, px, py);
-    return { thing: t, id, def, bone, target, yaw: target ? yawOf(target.x - who.x, target.z - who.z) : this.point(who, px, py), t: 0, power, wind: def.wind * wind, rest: def.rest, sent: false };
+    if (def.needs && !target) { this.ctx.bus.emit('cast', { hero: who, thing: t, id, what: 'deaf', nobody: true }); return null; }
+    return { thing: t, id, def, bone, target, at: def.how === 'down' && !def.self ? this.spot(who, def.reach, target, px, py) : null, yaw: target ? yawOf(target.x - who.x, target.z - who.z) : this.point(who, px, py), t: 0, power, wind: def.wind * wind, rest: def.rest, sent: false };
   }
   // Whom it is for: whoever is under the finger, else the one his eyes are on, else the nearest who wants him, else whoever is in front of him and has not seen him.
   aim(who, reach, px, py) {
@@ -56,9 +57,15 @@ export class Magic {
   // Nobody: where the finger is, or straight ahead.
   point(who, px, py) { const g = px > 0 ? this.ctx.stage.toGround?.(px, py) : null, x = g ? g.x - who.x : 0, z = g ? g.z - who.z : 0; return Math.hypot(x, z) > AWAY ? yawOf(x, z) : who.yaw; }
 
-  // It leaves him, and it is spent.
+  // The place on the ground where it is to open: under whoever it is for, else under the finger, else a few steps ahead.
+  spot(who, reach, target, px = 0, py = 0) {
+    const g = !target && px > 0 ? this.ctx.stage.toGround?.(px, py) : null; let x = (target || g || who).x - who.x, z = (target || g || who).z - who.z; const l = Math.hypot(x, z);
+    if (!target && l < AWAY) return { x: who.x + Math.sin(who.yaw) * AHEAD, z: who.z + Math.cos(who.yaw) * AHEAD }; const k = l > reach ? reach / l : 1; return { x: who.x + x * k, z: who.z + z * k };
+  }
+
+  // It leaves him, and it is spent. Whoever it was for has gone on moving in the meantime, or somebody else has put him down.
   send(who, c) {
-    const { things, bus } = this.ctx, { thing: t, id, def, bone } = c; if (bone) things.lose(t); else { t.uses--; t.wait = def.wait * this.skill.wait; this.last = id; }
+    const { things, bus } = this.ctx, { thing: t, id, def, bone } = c; if (c.target && !c.target.alive) c.target = this.aim(who, def.reach, 0, 0); if (c.at && c.target) c.at = this.spot(who, def.reach + 0.8, c.target); if (bone) things.lose(t); else { t.uses--; t.wait = def.wait * this.skill.wait; this.last = id; }
     const w = WORKS[id](this.ctx, who, def, c); bus.emit('cast', { hero: who, thing: t, id, bone, what: 'sent', call: c, work: w || null }); if (w?.step) this.running.push(w);
   }
 

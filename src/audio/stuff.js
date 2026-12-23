@@ -7,6 +7,7 @@
 //   earth   what was on the spade, thrown aside                mow     a long blade through dry grass
 //   caw     a crow, once or twice                              wings   it leaves
 //   crack   a haft opens along the grain and still holds        snap    it does not hold any more
+//   nail    one stroke of a nail on dry skin
 //   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
 //   halo    light that swells, takes everything and goes
 const BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
@@ -106,6 +107,7 @@ const MAKE = {
   coin(d, dur, sr, rnd) { const f = 3000 + rnd() * 1500; ring(tick(9, rnd), sr, d, COIN.map(([m, a, l]) => [f * m, a, l * 0.62]), 1); ring(tick(7, rnd), sr, d, COIN.map(([m, a, l]) => [f * 1.09 * m, a, l * 0.4]), 0.42, Math.round((0.03 + rnd() * 0.022) * sr)); ring(tick(70, rnd), sr, d, [[172, 1, 0.012], [390, 0.6, 0.008]], 0.7); },
   gulp(d, dur, sr, rnd) { const n = Math.max(2, Math.round(dur / 0.42)); for (let k = 0; k < n; k++) { const at = Math.round((k / n) * dur * sr), len = Math.round(0.075 * sr); for (let i = 0; i < len; i++) { const u = i / len; d[at + i] += Math.sin(2 * Math.PI * (170 * (i / sr) + 1500 * (i / sr) ** 2)) * Math.sin(Math.PI * u) ** 1.5 * 0.9; } ring(tick(60, rnd), sr, d, THROAT, 0.8, at + Math.round(0.05 * sr)); rub(d, at + len, Math.round(0.12 * sr), sr, 300, 1400, 90, (u) => 0.35 * (1 - u), rnd); } },
   chew(d, dur, sr, rnd) { for (let t = 0; t < dur; t += 0.24 + rnd() * 0.06) for (let k = 0; k < 13; k++) { const at = Math.round((t + (rnd() ** 1.4) * 0.12) * sr); rub(d, at, Math.round((0.003 + rnd() * 0.01) * sr), sr, 1500, 5200, 9, (u) => (1 - u) * (0.3 + rnd() * 0.9), rnd); } },
+  nail(d, dur, sr, rnd) { const n = Math.round(dur * sr), top = 3600 + rnd() * 1500; rub(d, 0, n, sr, top * 0.42, top, 15, (k) => (k < 0.08 ? k / 0.08 : 1 - 0.55 * k) * (0.75 + 0.25 * Math.sin(k * 40)), rnd); rub(d, 0, n, sr, 300, 1100, 70, (k) => 0.5 * hump(0.5)(k), rnd); ring(tick(14, rnd), sr, d, [[880 + rnd() * 300, 1, 0.006], [2300, 0.5, 0.003]], 1.1); },
   tear(d, dur, sr, rnd) { const n = Math.round(dur * sr); rub(d, 0, n, sr, 900, 4800, 46, (k) => (0.4 + 0.6 * k) * hump(0.4)(Math.min(1, k * 1.02)), rnd); for (let k = 0; k < dur * 90; k++) ring(tick(8, rnd), sr, d, [[1900 + rnd() * 1800, 1, 0.003]], 0.5, Math.round(rnd() * n)); },
 };
 

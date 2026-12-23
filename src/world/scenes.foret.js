@@ -144,6 +144,8 @@ export const SCENES = {
   } },
   // Somebody read aloud, at the foot of a wall. They are still listening.
   pupitre: { people: true, idea: 'lecture', kinds: ['page'], run(d, C, splat) { page(d, C, splat); listeners(d, C, splat); const m = d.marks.page; clipped(d, arc(m.x, m.z + 0.3, 2.7, Math.PI * 1.16, Math.PI * 0.68), { h: 2.3, t: 0.5, ruin: 0.55, min: 1.0, tall: true, edge: true }); } },
+  // They took off their shoes to come and hear it. The shoes are still in rows.
+  absents: { idea: 'absents', kinds: ['page'], run(d, C, splat) { page(d, C, splat); absent(d, C, splat, ['shoes'], [2, 3, 3]); const m = d.marks.page; d.put('stump', m.x - C.side * 1.9, m.z - 0.7, { gap: 0.3, hide: 30 }); d.decal('leaves_brown', m.x + C.side * 0.8, m.z + 2.6, 2.6, { alpha: 0.8 }); } },
   // Nothing at all but the eye of the ground.
   boss: { kinds: ['boss'], run(d, C, splat) { d.marks.medallion = { x: C.x, z: C.z }; d.decal('medallion', C.x, C.z, 7.2, { rot: 0 }); d.landmark = { x: C.x, z: C.z }; splat.dab(C.x, C.z, 4.4, 1, 0.9, d.noise); } },
 };
@@ -214,6 +216,11 @@ export function page(d, C, splat) {
   const { x, z } = d.aside(C.x, C.z, 0.42); d.marks.page = { x, z }; d.landmark = { x, z };
   d.put('lectern', x, z, { s: 1.05, force: true, flip: false }); splat.dab(x, z, 1.4, d.abyss ? 2 : 1, 0.7, d.noise, 1.2);
   d.light('candles', x + 0.1, z + 0.5, { y: 0.9, radius: 3.8, intensity: 0.8 }); d.lit = true; d.reserve(x - C.side * 0.8, z + 0.6, 0.55); // one can always walk up to it
+}
+// What those who came to hear it have left, in the order they were in. ids: what each of them has left.
+export function absent(d, C, splat, ids, counts, o = {}) {
+  const m = d.marks.page, s = C.side, x = m.x + s * 1.55, z = m.z + 1.5; splat.dab(x, z, 1.9, d.abyss ? 2 : 1, 0.7, d.noise, 1.3); rows(d, ids, counts, x, z, s < 0, { step: 1.05, deep: 0.9, side: s, gap: 0.06, hide: 0, ...o });
+  for (const [a, b] of [[-1.15, -0.35], [1.0, -0.5]]) d.put('candles', m.x + s * a, m.z + b, { gap: 0.1, s: 0.9, hide: 40 });
 }
 // Those who came to hear the page, on their knees, on the side away from the way. All look at the one who reads; nobody reads.
 export function listeners(d, C, splat, ids = ['kneel_a', 'kneel_d', 'kneel_a']) {

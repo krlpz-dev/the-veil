@@ -51,6 +51,7 @@ export const lightUniforms = {
   uCast: { value: NO_CAST },                         // ground map around the gaze. R bodies, G bodies from the nearest fire, B walls and props, A contact
   uCastW: { value: new Vector4(0, 0, 0, 0) },        // centre xz, 1 / size, on
   uCastF: { value: new Vector4(0, 0, 0, -1) },       // the same for the fire. w: index of the fire, or -1
+  uPit: { value: array(2, () => new Vector4(0, 0, 0, 0)) },                 // what black magic opens in the ground: centre xz, radius (0: none), where in its own noise
 };
 
 export const LIGHT_GLSL = /* glsl */`
@@ -237,11 +238,32 @@ vec3 toScreen(vec3 c) {
   c = 1.0 - exp(-max(c, 0.0) * uExposure * 1.12);
   return mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41666)) - 0.055, step(vec3(0.0031308), c));
 }
+// A place where the picture has no ground any more. Its edge is the one of torn paper, broken lines with a little bare fibre, and whoever stands in it has no feet.
+uniform vec4 uPit[2];
+float jag(vec2 p) {
+  vec2 i = floor(p), f = p - i; vec4 h = fract(sin(vec4(dot(i, vec2(12.99, 78.23)), dot(i + vec2(1.0, 0.0), vec2(12.99, 78.23)), dot(i + vec2(0.0, 1.0), vec2(12.99, 78.23)), dot(i + 1.0, vec2(12.99, 78.23)))) * 4375.85);
+  return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y) - 0.5;
+}
+vec3 pits(vec3 c, vec3 p) {
+  const vec3 BARE = vec3(0.50, 0.47, 0.39);
+  for (int i = 0; i < 2; i++) {
+    vec2 q = p.xz - uPit[i].xy; float r = uPit[i].z, d = length(q); if (r <= 0.0 || d > r + 1.3) continue;
+    vec2 u = p.xz + uPit[i].w; float fine = jag(u * 7.0) * 0.20 + jag(u * 23.0) * 0.075, up = max(p.y, 0.0), edge = r - d + (jag(u * 1.9 + uTime * 0.11) * 0.62 + fine) * min(1.0, r);      // over zero: inside
+    float e = up < 0.05 ? edge : min(edge, smoothstep(0.0, 0.8, edge) * 0.40 + 0.05 + fine * 0.8 - up), bare = 0.016 + 0.075 * max(jag(u * 29.0) + 0.14, 0.0);
+    if (e <= 0.0) { c = e > -bare ? BARE * (0.46 + 1.8 * dot(c, vec3(0.333))) : c * mix(0.45, 1.0, smoothstep(0.0, 0.7, max(-edge, up * 1.5))); continue; }
+    c = vec3(0.0); if (up > 0.05) continue;
+    // far under the ground, something round is still there, and it turns its back on us
+    float a = atan(q.y, q.x) + uTime * 0.05, w = d - r * 0.42 - jag(vec2(a * 5.0, 3.0)) * 0.05, thin = 0.022 + 0.05 * max(jag(vec2(a * 9.0 + 40.0, uTime * 0.2)), 0.0);
+    c = BARE * step(abs(w), thin) * (0.34 + 0.62 * jag(vec2(a * 3.0, uTime * 0.13 + 9.0))) * smoothstep(0.75, 1.0, r / 2.3);
+  }
+  return max(c, 0.0);
+}
 // Mist, tone curve, sRGB, and a little ordered noise so that the dark never bands.
 vec3 finish(vec3 lin, vec3 wpos, vec2 frag) {
   float deep = 1.0 - exp(min(wpos.y, 0.0) * 0.42);                             // what falls sinks in the clouds
   float far = smoothstep(6.0, 18.0, distance(wpos.xz, uFocus.xz)) * exp(-max(wpos.y, 0.0) * 0.55) * 0.3 * uMist;
   lin = mix(lin, uFog * mix(0.8, 0.3, step(far, deep)) * (1.0 - uDark), clamp(max(deep, far), 0.0, 1.0));
-  return max(toScreen(lin) + (bayer8(frag) - 0.5) * (1.6 / 255.0), 0.0);
+  vec3 c = max(toScreen(lin) + (bayer8(frag) - 0.5) * (1.6 / 255.0), 0.0);
+  return uPit[0].z + uPit[1].z > 0.0 ? pits(c, wpos) : c;
 }
 `;

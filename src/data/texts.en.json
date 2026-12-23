@@ -766,6 +766,13 @@
         "The text was short."
       ]
     },
+    "foret_absents": {
+      "name": "Shoes in rows before a sheet on a stand, and nobody in them.",
+      "lines": [
+        "They took their shoes off to listen.",
+        "None of the shoes point away from it."
+      ]
+    },
     "ruines_colonnade": {
       "name": "Two rows of columns, and a statue without a head.",
       "lines": [
@@ -1001,6 +1008,13 @@
       "name": "A sheet on a stand, a ring of candles round it.",
       "lines": [
         "Somebody changes the candles."
+      ]
+    },
+    "cour_plis": {
+      "name": "Clothes folded in rows before a sheet on a stand, helmets on top.",
+      "lines": [
+        "Everything was folded before they left.",
+        "They left in the middle of winter."
       ]
     },
     "feu": {

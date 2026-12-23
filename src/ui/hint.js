@@ -19,6 +19,8 @@ const GESTURES = {
   hold: { x: 0.8, y: 0.7, loop: 2.9, at: (t) => { const k = up(0.15, 1.3, t), g = smooth(up(1.5, 1.68, t)), shake = k > 0.6 && g === 0 ? Math.sin(t * 90) * 1.1 : 0; return [[shake - 140 * g, 6 * g, up(0.05, 0.16, t) * (1 - up(1.8, 2.15, t)), 0.55 + 0.75 * k, 1 - 0.07 * k + 0.1 * g]]; } },
 };
 
+GESTURES.cast = { x: 0.72, y: 0.7, loop: 1.6, at: GESTURES.parry.at };
+
 // Two short touches of one finger, there where the thing is.
 const touch = (t) => { const one = (a) => up(a, a + 0.05, t) * (1 - up(a + 0.12, a + 0.3, t)), k = Math.max(one(0.3), one(1.0)); return [[0, 0, k, 1.15, 1.06 - 0.09 * k]]; };
 GESTURES.use = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw - ui.safe.r - 40, y: ui.safe.t + 42 }) };

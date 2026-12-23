@@ -39,11 +39,12 @@ export class Player {
     this.manner = new Manner();                                      // how he fights: what will be left of it in his body
     this.using = null; this.cures = [];                              // what he is drinking, eating or tying; what goes on working in him: { left (seconds), rate }
     this.casting = null;                                             // what his open hand is calling: game/magic.js
+    this.unseen = 0; this.cloak = null; this.mire = 1;               // what it has done to him: seconds during which nobody sees him, what he wears over himself, what is left of his steps in it
     this.revive();
   }
 
   revive() {
-    this.light = 1; this.alive = true; this.phase = 'free'; this.iframe = false; this.loading = false; this.held = false;
+    this.light = 1; this.alive = true; this.phase = 'free'; this.iframe = false; this.loading = false; this.held = false; this.unseen = 0; this.cloak = null; this.mire = 1;
     this.want = null; this.wantT = 0; this.wantX = this.wantZ = 0; this.waiting = 0;
     this.second = null; this.side = 0; this.sideT = 0; this.lx = this.ly = 0; this.dodgeT = 0; this.restT = 0; this.parryT = 0; this.open = 0;
     this.breath = 1; this.winded = false; this.breathT = 0; this.gaspT = 0;
@@ -468,6 +469,9 @@ export class Player {
     return true;
   }
 
+  // Asked next: does it go into the night he wears (game/works.js)? True: it has never reached him.
+  wrapped(attacker, contact, move) { return !!this.cloak && this.alive && !this.iframe && !!attacker && this.cloak.take(attacker, contact, move); }
+
   // ---- facing and walking -------------------------------------------------------------------------------------------
   threatNear(range) {
     let best = null, bd = range;
@@ -506,7 +510,7 @@ export class Player {
   // How long his blade stays up when he parries.
   get window() { return PARRY.window * (this.ctx.growth?.window ?? 1) * this.cost('window'); }
   // What his legs still give.
-  get pace() { return Math.max(PACE.least, lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))) * this.cost('pace')); }
+  get pace() { return Math.max(PACE.least, lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))) * this.cost('pace')) * this.mire; }
   get hurt() { return 1 - smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low))); }
 
   face(dt) {
@@ -557,7 +561,7 @@ export class Player {
       const lim = (p === 'wind' && !this.loading ? 34 : p === 'hit' ? 60 : faster ? up : down) * dt;
       if (e <= lim) { vx = gx; vz = gz; } else { vx += ex / e * lim; vz += ez / e * lim; }
     }
-    this.vx = vx; this.vz = vz;
+    this.vx = vx; this.vz = vz; this.mire = 1;
     let dx = vx * dt, dz = vz * dt;
     if (a.move && (p === 'wind' || p === 'hit') && !(this.loading && s.mag > 0.08)) {                       // the step that carries the blow; a loaded one begins it too, unless he is already walking
       const drive = this.body.anim.drive; let part = drive;

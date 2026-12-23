@@ -229,10 +229,10 @@ export class Run {
   }
 
   // ---- the black page --------------------------------------------------------------------------------------------------
-  gaze() {
-    const { relics } = this.ctx;
-    if (this.looked++ > 0) return 'spent';
-    this.regard.add(SEEN); if (this.rng.chance(0.6)) { relics.grace = 3; return 'won'; }
+  // He looks. Something that has not seen him the first time finds him more easily the second one, and every look is one more that it owes him. m: the page (marks.js)
+  gaze(m) {
+    const p = m.page; if (p.spent) return 'spent'; this.looked++; this.regard.add(SEEN);
+    if (this.rng.chance(p.tries++ ? 0.9 : 0.72)) { p.spent = true; return 'won'; }
     this.curse = true; return 'lost';
   }
 

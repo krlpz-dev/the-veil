@@ -19,7 +19,7 @@ varying vec3 vTone;
 #endif
 #ifdef LAYERS
 attribute float _slot; uniform float uLayer[8]; uniform vec3 uDye[8];           // several garments, one body: which page each one is painted on, and its dye
-flat varying float vLayer; flat varying vec3 vDye;
+flat varying float vLayer, vCloth; flat varying vec3 vDye;
 #endif
 #ifndef SEGMENTS
 uniform float uTuck;                                                           // metres: the top of a cape lies under what covers the shoulders
@@ -35,7 +35,7 @@ void main() {
   vTone = color;
 #endif
 #ifdef LAYERS
-  int slot = int(_slot + 0.5); vLayer = uLayer[slot]; vDye = uDye[slot];
+  int slot = int(_slot + 0.5); vLayer = uLayer[slot]; vDye = uDye[slot]; vCloth = slot > 2 ? 1.0 : 0.0;       // SLOT of data/wear.js: flesh, hair and beard come first
 #endif
   gl_Position = projectionMatrix * viewMatrix * w;
 #ifndef SEGMENTS
@@ -59,7 +59,7 @@ varying vec3 vTone;
 uniform sampler2D uNoise;
 #ifdef LAYERS
 uniform sampler2DArray map, normalMap, ormMap;
-flat varying float vLayer; flat varying vec3 vDye;
+flat varying float vLayer, vCloth; flat varying vec3 vDye;
 #define AT vec3(vUv1, vLayer)
 #else
 uniform sampler2D map, normalMap, ormMap;
@@ -70,13 +70,21 @@ uniform sampler2D map, normalMap, ormMap;
 #else
 #define LOD 0.0
 #endif
-uniform vec3 uTint; uniform float uSteel, uDim, uFlash, uVoid, uBurn, uDry, uShine, uRim, uBlood, uAlpha;
+uniform vec3 uTint; uniform float uSteel, uDim, uFlash, uVoid, uBurn, uDry, uShine, uRim, uBlood, uAlpha, uHatch, uStars, uApart;
 vec3 tangentNormal(vec3 N, vec3 m) {
   vec3 p1 = dFdx(vPos), p2 = dFdy(vPos); vec2 u1 = dFdx(vUv1), u2 = dFdy(vUv1);
   vec3 a = cross(p2, N), b = cross(N, p1);
   vec3 T = a * u1.x + b * u2.x, B = a * u1.y + b * u2.y;
   float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
   return normalize(T * k * m.x - B * k * m.y + N * m.z);
+}
+float chance(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// Another night, seen through what he wears: it is far behind him, and it follows him only a little.
+vec3 beyond(vec2 dot_) {
+  dot_ = floor(dot_ + vec2(uFocus.x, -uFocus.z * 0.67) * 21.0);
+  vec2 cell = floor(dot_ / 6.0), at = dot_ - cell * 6.0, home = floor(vec2(chance(cell), chance(cell + 7.7)) * 5.0); float big = step(0.93, chance(cell + 3.1)), on = step(0.42, chance(cell + 1.3));
+  vec2 far = abs(at - home - 0.5 * big); float star = on * step(max(far.x, far.y), 0.5 * big + 0.01), cloud = texture(uNoise, dot_ * vec2(0.0052, 0.0083)).r * 0.65 + texture(uNoise, dot_ * vec2(0.021, 0.027)).g * 0.35;
+  return mix(vec3(0.012, 0.014, 0.022), vec3(0.075, 0.085, 0.115), step(bayer4(dot_) * 0.22 + 0.52, cloud)) + star * mix(vec3(0.36, 0.38, 0.42), vec3(0.86, 0.90, 0.95), max(big, chance(cell + 5.9)));
 }
 void main() {
   vec3 N = normalize(gl_FrontFacing ? vNor : -vNor);
@@ -189,7 +197,22 @@ void main() {
     if (hole > 0.0 && pow(nv, 0.7) * 0.72 + nf.g * 0.28 < hole) discard;
     o *= 1.0 - smoothstep(0.0, 0.3, uVoid);
   }
-  gl_FragColor = vec4(o, 1.0);
+#ifdef LAYERS
+  float worn = vCloth;
+#elif defined(SEGMENTS)
+  const float worn = 0.0;
+#else
+  float worn = wool;
+#endif
+  if (uStars * worn > 0.0) {                                              // what he wears opens, from his shoulders down
+    float down = clamp(1.0 - vPos.y / 1.7, 0.0, 1.0) * 0.75 + nf.r * 0.25, open_ = uStars * 1.12 - down;
+    if (open_ > 0.0) o = beyond(gl_FragCoord.xy) + vec3(0.34, 0.38, 0.44) * smoothstep(0.55, 0.9, turn) * round_ + vec3(0.50, 0.47, 0.39) * (1.0 - smoothstep(0.0, 0.035, open_)) * step(uStars, 0.999);
+  }
+  if (uHatch > 0.0) {                                                     // struck out: what is between the strokes is not him any more
+    vec2 g = floor(gl_FragCoord.xy); float along = g.x + g.y * 0.5, k = g.y - g.x * 0.5 + floor(2.2 * sin(along * 0.045) + 1.4 * sin(along * 0.19)), n = floor(k / 6.0), at = k - n * 6.0 + floor(chance(vec2(n, floor(along / 23.0))) * 2.0);
+    if (chance(vec2(n, 4.0)) < uHatch * 1.05) { if (at > 3.5) { if (bayer4(g) < uHatch * 1.05) discard; } else o = at > 2.5 ? vec3(0.50, 0.47, 0.39) * (0.55 + 0.7 * chance(vec2(floor(along / 5.0), n))) : vec3(0.0); }
+  }
+  gl_FragColor = vec4(o, 1.0 - uApart);                                   // uApart: nothing that is done to the picture is done to him (fx/post.js)
 }`;
 
 const NOWHERE = Array.from({ length: 12 }, () => new Vector4(0, 1, 0, 9));
@@ -211,7 +234,7 @@ function make(o, segments) {
   const uniforms = {
     ...lightUniforms, uNoise: NOISE,
     map: { value: o.map || WHITE }, normalMap: { value: o.normalMap || UP }, ormMap: { value: o.ormMap || ROUGH },
-    uTint: { value: new Vector3(1, 1, 1) }, uDim: { value: o.dim ?? (segments ? 0.8 : 1) }, uFlash: { value: 0 }, uVoid: { value: 0 }, uBurn: { value: 0 }, uAlpha: { value: 1 },
+    uTint: { value: new Vector3(1, 1, 1) }, uDim: { value: o.dim ?? (segments ? 0.8 : 1) }, uFlash: { value: 0 }, uVoid: { value: 0 }, uBurn: { value: 0 }, uAlpha: { value: 1 }, uHatch: { value: 0 }, uStars: { value: 0 }, uApart: { value: 0 },
     uSteel: { value: !segments && o.map && !o.ormMap ? 1 : 0 }, uDry: { value: o.flesh === 'black' ? 1 : 0 }, uShine: { value: o.shine ?? 1 }, uRim: { value: o.rim ?? 1 }, uBlood: { value: 0 },
   };
   if (segments) { uniforms.uSegOn = { value: new Float32Array(12).fill(1) }; uniforms.uGore = { value: new Float32Array(12) }; uniforms.uSegAt = { value: NOWHERE }; }

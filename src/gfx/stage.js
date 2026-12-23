@@ -44,6 +44,7 @@ export class Stage {
     this.polar = new PolarMap(1024, 1); this.polarFire = new PolarMap(512, ROWS); this.cast = new CastMap();
     lightUniforms.uPolar.value = this.polar.texture; lightUniforms.uPolarFire.value = this.polarFire.texture;
     this.occluders = []; this.near = [];
+    this.still = null; this.lag = 0;                // still: a silence that has been laid over the place (game/works.js), { x, z, r, k, over }: everything that goes by itself stops
     this.zone = null; this.kit = null; this.map = null; this.time = 0; this.frame = 0; this.count = { calls: 0, tris: 0 };
     this.mood = null; this.glow = 1;
     // Effects. Their chunks are compiled into the ground, the walls and the sprites.
@@ -184,7 +185,8 @@ export class Stage {
     r.info.reset();
     this.time = time; this.frame++;
     this.cam.update(realDt, this.w, this.h);
-    U.uTime.value = time; U.uDark.value = L.dark; U.uExposure.value = L.exposure;
+    if (this.still?.over) this.still = null; const go = 1 - (this.still?.k || 0); this.lag += dt * (1 - go); const slow = time - this.lag;
+    U.uTime.value = slow; U.uDark.value = L.dark; U.uExposure.value = L.exposure;
     U.uFocus.value.copy(this.cam.target);
     this.gaze.update(dt, time);
     if (this.eye.update) this.eye.update(dt, time, realDt);
@@ -194,8 +196,8 @@ export class Stage {
     U.uGazeCol.value.set(r0 * 0.95, g0 * 1.02, b0 * 1.3);                      // emerald rather than lime
     this.fades(realDt);
     U.uGazeInt.value = w.intensity * this.glow;
-    this.fires(realDt, time);
-    this.sprites.update(realDt, time);
+    this.fires(realDt, slow);
+    this.sprites.update(realDt * go, slow);
     this.hideHero(realDt);
 
     // shadows of the gaze
@@ -205,7 +207,7 @@ export class Stage {
     this.abyss.update(this.camera);
     if (this.plan.cast === 1 || this.frame & 1) this.cast.render(r, w.pos, this.bodyFire(), w.radius);
 
-    this.fx.update(dt, time, realDt);
+    this.fx.update(dt, time, realDt, slow, dt * go);
     if (!this.plan.mist) this.fx.mist.mesh.visible = false;
     if (this.decals.render) this.decals.render(dt); else if (this.decals.update) this.decals.update(dt, time);
     this.scene.updateMatrixWorld();

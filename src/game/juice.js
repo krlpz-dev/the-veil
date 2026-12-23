@@ -22,7 +22,7 @@ export class Juice {
     this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
-      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
+      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
       on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
     ];
   }
@@ -213,20 +213,39 @@ export class Juice {
 
   // ---- black magic --------------------------------------------------------------------------------------------------
   // It makes no light and it does not shout. Everything else goes quiet first, and what it does is heard as something that is missing.
-  cast({ hero: h, id, bone, what, call: c, work, empty }) {
-    const { stage, audio, feel } = this.ctx, mine = h === this.ctx.hero, F = stage.fx.field, o = this.at(h.x, h.z);
-    if (what === 'deaf') { if (!mine) return; audio.stuff?.('cloth', { dur: 0.18, gain: 0.3 }); this.play('ui_tick', { gain: 0.35, rate: empty ? 0.42 : 0.6 }); this.buzz(6); }
+  cast({ hero: h, id, bone, what, call: c, work, empty, nobody }) {
+    const { stage, audio, feel } = this.ctx, mine = h === this.ctx.hero, F = stage.fx.field, o = this.at(h.x, h.z), hand = (l) => { const s = Math.sin(h.yaw), k = Math.cos(h.yaw); l.ax = h.x + s * 0.5; l.az = h.z + k * 0.5; l.ay = 1.2; return l; };
+    if (what === 'deaf') { if (!mine) return; audio.stuff?.('cloth', { dur: 0.18, gain: 0.3 }); this.play('ui_tick', { gain: 0.35, rate: nobody ? 0.8 : empty ? 0.42 : 0.6 }); this.buzz(6); }
     else if (what === 'begin') {
       if (mine) audio.duck(0.8, c.wind + 0.5); audio.stuff?.('cloth', { dur: 0.3, gain: 0.32, ...o }); this.play('whisper', { ...o, gain: 0.5, rate: 1.5 }); if (bone) audio.stuff?.('crack', { dur: 0.16, gain: 0.5, delay: c.wind * 0.6, ...o });
-      if (id === 'tear') F?.open((l) => { const s = Math.sin(h.yaw), k = Math.cos(h.yaw); l.ax = h.x + s * 0.5; l.az = h.z + k * 0.5; l.ay = 1.2; l.bx = h.x + s * c.def.reach; l.bz = h.z + k * c.def.reach; l.by = 1.12; });
+      if (id === 'tear' || (id === 'thread' && !c.target)) F?.open((l) => { hand(l); l.bx = h.x + Math.sin(h.yaw) * c.def.reach; l.bz = h.z + Math.cos(h.yaw) * c.def.reach; l.by = 1.12; });
+      else if (id === 'thread') F?.open((l) => { hand(l); l.bx = c.target.x; l.bz = c.target.z; l.by = 1.15; }, 0.4);
+      else if (id === 'noon' && c.at) F?.open((l) => { hand(l); l.ay = 0.35; l.bx = c.at.x; l.bz = c.at.z; l.by = 0.02; }, 0.35);
     } else if (what === 'broken') { F?.close(false); audio.stuff?.('cloth', { dur: 0.2, gain: 0.35, rate: 0.8, ...o }); }
     else if (what === 'sent') {
-      F?.close(true); if (bone) { this.play('bone_break', { ...o, gain: 0.8 }); stage.fx.gibs(V.set(h.x + Math.sin(h.yaw) * 0.5, 1.2, h.z + Math.cos(h.yaw) * 0.5), W.set(0, 0.4, 0), 4, 'void'); }
+      F?.close(true); if (bone) { this.play('bone_break', { ...o, gain: 0.8 }); stage.fx.gibs(V.set(h.x + Math.sin(h.yaw) * 0.5, 1.2, h.z + Math.cos(h.yaw) * 0.5), W.set(0, 0.4, 0), 4, 'void'); } stage.fx.black?.add(work);
       if (id === 'tear') {
         stage.post.torn = work; if (mine) feel.stop(0.075); stage.cam.kick(-work.ux, -work.uz, 0.16); stage.cam.shake(0.05, 0.3);
         audio.stuff?.('tear', { dur: 0.26, gain: 1.1, rate: 0.62, ...o }); this.play('void_bolt', { ...o, gain: 0.75, rate: 1.1 }); this.buzz([34, 30, 12]);
-      }
+      } else if (id === 'thread') { audio.stuff?.('nail', { dur: 0.13, gain: 0.8, rate: 1.5, ...o }); this.play('swing_light', { ...o, gain: 0.5, rate: 1.7 }); if (mine) this.buzz(12); }
+      else if (id === 'noon') {
+        const at = this.at(work.x, work.z); this.play('void_open', { ...at, gain: 0.95, rate: 0.62 }); this.play('abom_slam', { ...at, gain: 0.3, rate: 0.55 }); audio.stuff?.('tear', { dur: 0.42, gain: 0.7, rate: 0.45, ...at });
+        if (mine) { feel.stop(0.05); audio.duck(0.75, 1.6); this.buzz([16, 50, 40]); } stage.cam.shake(0.06, 0.5); stage.fx.dust(V.set(work.x, 0.05, work.z), 1.8, 14);
+      } else if (id === 'rubbed') { for (let i = 0; i < 7; i++) audio.stuff?.('nail', { dur: 0.075, gain: 0.75, rate: i % 2 ? 0.92 : 1.12, delay: 0.05 * i, ...o }); if (mine) this.buzz([8, 42, 8, 42, 8, 42, 8]); }
+      else if (id === 'cloth') { audio.stuff?.('cloth', { dur: 0.5, gain: 0.7, rate: 0.62, ...o }); audio.stuff?.('cloth', { dur: 0.36, gain: 0.45, rate: 0.8, delay: 0.24, ...o }); this.play('void_open', { ...o, gain: 0.3, rate: 1.7 }); if (mine) this.buzz([10, 60, 10]); }
+      else if (id === 'hush') { stage.still = work; for (const b of [h.body, this.ctx.hero.body]) b?.apart?.(1); audio.hush(0.75, 0.5); audio.duck(1, Math.max(0.8, work.left - 0.4)); if (mine) feel.stop(0.06); this.buzz(24); }
     }
+  }
+  // What has left his hand goes on, and something comes of it (game/works.js).
+  work({ hero: h, id, what, work: w, target: e }) {
+    const { stage, audio, feel, hero } = this.ctx, mine = h === hero, p = e || w.target || h, o = this.at(p.x, p.z);
+    if (id === 'thread' && what === 'has') { this.play('hit_bone', { ...o, gain: 0.6, rate: 0.5 }); audio.leather?.('hang', { gain: 0.5, rate: 0.8 }); if (mine) feel.stop(0.05); }
+    else if (id === 'thread' && what === 'pulls') { audio.stuff?.('cloth', { dur: 0.3, gain: 0.7, rate: 1.5, ...o }); audio.stuff?.('crack', { dur: 0.12, gain: 0.55, rate: 1.3, ...o }); if (mine) { const l = Math.hypot(p.x - h.x, p.z - h.z) || 1; stage.cam.kick(-(p.x - h.x) / l, -(p.z - h.z) / l, 0.12); this.buzz([10, 24, 30]); } }
+    else if (id === 'noon' && what === 'has') this.play('whisper', { ...o, gain: 0.55, rate: 0.62 });
+    else if (id === 'cloth' && what === 'takes') { audio.hush?.(0.16, 0.5); this.play('void_open', { ...o, gain: 0.55, rate: 1.5, delay: 0.12 }); if (mine) { feel.stop(0.1); feel.slow?.(0.35, 0.35); this.buzz(46); } }
+    else if (id === 'cloth') audio.stuff?.('cloth', { dur: 0.4, gain: 0.4, rate: 0.75, ...o });
+    else if (id === 'rubbed') { audio.stuff?.('nail', { dur: 0.16, gain: 0.45, rate: 0.7, ...o }); audio.stuff?.('cloth', { dur: 0.2, gain: 0.3, ...o }); }
+    else if (id === 'hush') { for (const b of [h.body, hero.body]) b?.apart?.(0); if (mine) this.play('whisper', { gain: 0.4, rate: 1.2 }); }
   }
   // One of them was there. No blood, and no star: it is only that something of him is not there any more.
   taken(by, target, p, r) {

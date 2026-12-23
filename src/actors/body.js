@@ -74,7 +74,7 @@ export class Body {
     this.cape = c.cape; this.group.add(c.mesh); this.capeMesh = c.mesh; this.bones.also = () => c.cape.refresh(); this.ready = false; this.tint();
   }
   // It has the colour of what it is sewn to.
-  tint() { const u = this.capeMesh?.material.uniforms, d = this.asset.look?.dyes?.cape; if (u?.uTint) u.uTint.value.set(...(d || PLAIN)); if (this.dusk) this.veil(this.dusk); }
+  tint() { const u = this.capeMesh?.material.uniforms, d = this.asset.look?.dyes?.cape; if (u?.uTint) u.uTint.value.set(...(d || PLAIN)); this.rewash(); }
   // Other clothes on the same man (src/gfx/wardrobe.js). What was cut off keeps the sleeve it had.
   wear(asset) {
     const was = this.asset; this.asset = asset; if (!this.mesh) return;
@@ -104,7 +104,7 @@ export class Body {
       this.steel = model ? twin(model) : null; if (this.steel?.uniforms?.uShine) this.steel.uniforms.uShine = { value: 1 }; this.wmesh = new Mesh(mesh || plainBlade(d), this.steel || this.material);   // its own copy: each blade carries its own blood
       this.wmesh.matrixAutoUpdate = false; this.wmesh.frustumCulled = false; this.wmesh.name = id; this.group.add(this.wmesh);
     }
-    this.sheath.fit(id); this.ready = false; if (this.dusk) this.veil(this.dusk);
+    this.sheath.fit(id); this.ready = false; this.rewash();
   }
   // The one he does not use. It sleeps where the other one leaves it room.
   bear(id) {
@@ -112,7 +112,7 @@ export class Body {
     this.second = d ? id : null; o.fit(this.second, d, d ? beside(this.asset, this.weapon, id) : null); if (!o.at) return; o.sleep(); this.ready = false;
     const m = this.weapons?.material, model = this.material && m ? (typeof m === 'function' ? m(id) : m) : null; if (!model) return;
     const iron = twin(model), u = iron.uniforms; if (u?.uDim) { u.uDim = { value: u.uDim.value * 0.62 }; u.uShine = { value: 0.4 }; }                          // only what he holds shines
-    this.smesh = new Mesh(this.weapons.meshes?.[id] || plainBlade(d), iron); this.smesh.matrixAutoUpdate = false; this.smesh.frustumCulled = false; this.smesh.name = 'second'; this.group.add(this.smesh); if (this.dusk) this.veil(this.dusk);
+    this.smesh = new Mesh(this.weapons.meshes?.[id] || plainBlade(d), iron); this.smesh.matrixAutoUpdate = false; this.smesh.frustumCulled = false; this.smesh.name = 'second'; this.group.add(this.smesh); this.rewash();
   }
   // The weapon goes back where it sleeps: a gesture of the arms, the legs go on. False when it has no such place.
   stow() { return this.gesture('stow', 'in', this.sheath.state === 'hand'); }
@@ -315,7 +315,14 @@ export class Body {
   // What it had already lost when it was last seen does not grow back.
   lose(mask) { this.missing |= mask; for (let s = 0; s < NSEG; s++) if (mask & bit(s)) this.gore[s] = 1; this.applyMask(); }
   // How much of it the black has kept: a little and it gives back less light, a lot and there are holes in it, 1 and there is nobody.
-  veil(k) { this.dusk = k; for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms]) if (u?.uVoid) u.uVoid.value = k; }
+  veil(k) { this.dusk = k; this.wash('uVoid', k); }
+  // What black magic makes of the way he is seen (game/works.js): k of him struck out; k of what he wears open on another night; or left out of what is done to the whole picture.
+  hatch(k) { this.crossed = k; this.wash('uHatch', k); }
+  stars(k) { this.starry = k; this.wash('uStars', k); }
+  apart(k) { this.alone = k; this.wash('uApart', k); }
+  wash(name, k) { for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms]) if (u?.[name]) u[name].value = k; }
+  // Something new on him has to look like the rest.
+  rewash() { if (this.dusk) this.veil(this.dusk); if (this.crossed) this.hatch(this.crossed); if (this.starry) this.stars(this.starry); if (this.alone) this.apart(this.alone); }
 
   // The segment and all that hangs from it leave the body. seg 1 is the waist: the upper half stays, the legs are the piece.
   // point, dir: where and which way the blade goes (unit). Returns what was cut off { piece, mesh, seg }, or null.

@@ -192,12 +192,11 @@ test('the Eye: who stays still is owed a true blow, who moves pays for it', asyn
   }
 });
 
-test('the black page: once it answers, then nothing', async () => {
+test('the black page: it answers once, and who looks again is found more easily', async () => {
   const seen = new Set();
-  for (let i = 0; i < 12 && seen.size < 2; i++) {
-    const g = makeGame({ meta: known }); g.run.prepare({ seed: 40 + i, step: 3, kind: 'page' }); g.run.open(); const what = g.run.gaze(); seen.add(what);
-    if (what === 'won') assert.equal(g.ctx.relics.grace, 3); else assert.equal(g.run.curse, true);
-    assert.equal(g.run.gaze(), 'spent'); g.dispose();
+  for (let i = 0; i < 24 && seen.size < 2; i++) {
+    const g = makeGame({ meta: known }); await g.run.prepare({ seed: 40 + i, step: 3, kind: 'page' }); g.run.open(); const m = g.run.marks.list.find((q) => q.kind === 'page'), was = g.run.regard.value, what = g.run.gaze(m); seen.add(what); assert.ok(g.run.regard.value > was, 'and whatever it is has turned its head');
+    if (what === 'lost') { assert.equal(g.run.curse, true); for (let k = 0; k < 40 && !m.page.spent; k++) g.run.gaze(m); } assert.equal(m.page.spent, true); assert.equal(g.run.gaze(m), 'spent'); g.dispose();
   }
   assert.deepEqual([...seen].sort(), ['lost', 'won']);
 });

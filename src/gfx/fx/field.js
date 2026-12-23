@@ -9,9 +9,9 @@ const R = Math.random;
 
 export class Field {
   constructor() { this.on = false; this.f = new Float32Array(N * W); this.l = { ax: 0, ay: 1.2, az: 0, bx: 0, by: 1.12, bz: 0 }; }
-  // line(o): fills where the two ends are now. He may still be turning.
-  open(line) {
-    const f = this.f; this.line = line; this.t = 0; this.end = -1; this.kept = false; this.on = true;
+  // line(o): fills where the two ends are now. He may still be turning. many: how much of the ash is in it, 0 to 1.
+  open(line, many = 1) {
+    const f = this.f; this.line = line; this.n = Math.round(N * many); this.t = 0; this.end = -1; this.kept = false; this.on = true;
     for (let i = 0, o = 0; i < N; i++, o += W) {
       const s = (R() + R() + R() - 1.5) * 1.9, ash = R() < 0.72, low = R() < 0.62;                  // along, across, height, the way it lay, when it wakes, length, width, colour
       f[o] = -0.1 + 1.2 * R(); f[o + 1] = s; f[o + 2] = low ? 0.02 + 0.1 * R() : 0.2 + 1.7 * R() * R(); f[o + 3] = R() * Math.PI; f[o + 4] = 0.13 * R(); f[o + 5] = 0.16 + 0.46 * R() * R(); f[o + 6] = 0.017;
@@ -25,7 +25,7 @@ export class Field {
   draw(B, dt, time) {
     if (!this.on) return; const f = this.f, l = this.l; this.t += dt; if (this.end >= 0) this.end += dt; else this.line?.(l); if (this.end > FALLS) { this.on = false; return; }
     const dx = l.bx - l.ax, dy = l.by - l.ay, dz = l.bz - l.az, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L, e = this.end, drunk = e >= 0 && !this.kept ? clamp(e / DRINKS) ** 2 : 0, fall = e >= 0 ? clamp(e / FALLS) : 0;
-    for (let i = 0, o = 0; i < N; i++, o += W) {
+    for (let i = 0, o = 0; i < this.n; i++, o += W) {
       const k = smooth((this.t - f[o + 4]) / 0.2), u = f[o], s0 = f[o + 1], near = Math.abs(s0) < 1.15, s = near ? s0 * (1 - drunk) : s0, h = f[o + 2], y = near ? h + (l.ay + dy * u - h) * drunk : Math.max(0.02, h * (1 - 0.8 * fall * fall));
       if (near && drunk >= 1) continue; const x = l.ax + dx * u + nx * s, z = l.az + dz * u + nz * s;
       // the way a needle turns between two poles

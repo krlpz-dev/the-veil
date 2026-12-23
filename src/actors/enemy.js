@@ -51,6 +51,7 @@ export class Enemy {
     this.blocked = 0; this.hitSide = 0; this._way = { x: 0, z: 0 };
     this.token = 0; this.opened = 0; this.due = 0; this.twist = 0; this.hitAt = -9; this.struckAt = -9; this.spread = 0; this.masked = false;
     this.eyes = 0; this.eyesTo = 0; this.flareT = 0; this.voiceT = this.rng.range(0.5, 5);
+    this.mud = 1; this.drawn = null; this.astray = 0; this.trace = { x: 0, z: 0 }; this.lookT = 0; this.seek = null; this.harks = false;      // black magic (game/works.js): what slows it, what pulls it, how long it will look for somebody who is not there any more, and where
     this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back }); if (spawn.second) this.body.bear?.(spawn.second);
     this.body.owner = this;
@@ -83,7 +84,8 @@ export class Enemy {
   step(dt) {
     if (this.dark > 0) { this.dark = Math.max(0, this.dark - dt / 1.25); this.body.veil?.(Math.max(this.stain, 0.95 * this.dark ** 0.8)); }
     if (!this.alive) { this.body.update(dt); return; }
-    if (this.strings) { this.ctx.net.hang(this, dt); return; }
+    if (this.strings) { this.mud = 1; this.ctx.net.hang(this, dt); return; }
+    if (this.mud < 1) { dt *= this.mud; this.mud = 1; }                   // what it stands in holds all of it back: its legs, its arm, its thoughts
     if (this.settles) this.settle();
     this.sense(dt);
     this.think(dt);
@@ -105,8 +107,8 @@ export class Enemy {
   settle() { this.settles = false; if (this.hold > 0 || this.blow || this.act || this.fright > 0) return; this.phase = 'free'; const b = this.brain; if (this.asleep) b.go('lying'); else if (!b.special() && this.aware) b.resume(); }
 
   // ------------------------------------------------------------ senses
-  // What it goes after: the hero, or the last noise when it has nothing left to see him with.
-  get prey() { return this.blind ? this.director.sound : this.ctx.hero; }
+  // What it goes after: the hero, or the place where he was struck out, or the last noise when it has nothing left to see him with.
+  get prey() { return this.astray > 0 ? this.trace : this.blind ? this.director.sound : this.ctx.hero; }
   sense(dt) {
     const h = this.prey;
     this.dx = h.x - this.x; this.dz = h.z - this.z;
@@ -130,7 +132,7 @@ export class Enemy {
     if (this.hasHead && this.los && this.d < reach && Math.abs(this.off) < def.fov) gain = 0.9 + 2.6 * (1 - this.d / reach);
     const ear = dir.noise * (def.ears || 1) * (0.7 + 0.3 * this.dull);
     if (this.d < ear && (this.los || this.d < 5)) gain = Math.max(gain, 5 + 8 * (1 - this.d / ear));             // a held step is not heard
-    if (this.d < 0.95) gain = Math.max(gain, 2.4);
+    if (this.d < 0.95 && dir.stealth > 0) gain = Math.max(gain, 2.4);
     this.suspicion = clamp(this.suspicion + (gain > 0 ? gain : -0.35) * dt, 0, 1);
     return this.suspicion >= 1;
   }
@@ -185,7 +187,7 @@ export class Enemy {
       if (this.opened > 0) this.opened -= dt;
       if (this.twist) { const v = clamp(this.twist, -15 * dt, 15 * dt); this.yaw += v; this.twist = Math.abs(this.twist) < 0.02 ? 0 : this.twist - v; }
       this.hold -= dt; if (this.body.tumble && this.hold < 0.05) this.hold = 0.05; this.stop(); this.wyaw = null;
-      if (this.hold <= 0) { this.opened = this.twist = 0; this.setPhase('free'); this.goOn(); }
+      if (this.hold <= 0) { this.opened = this.twist = 0; this.harks = false; this.setPhase('free'); this.goOn(); }
       return;
     }
     if (this.fright > 0) {
@@ -201,10 +203,29 @@ export class Enemy {
       return;
     }
     if (this.blow) return;
+    if (this.astray > 0) { this.search(dt); return; }
     this.brain.step(dt);
   }
-  // Back to its own will. One without a head or without a leg has only one left.
-  goOn() { if (!this.brain.special()) this.brain.resume(); }
+  // Back to its own will. One without a head or without a leg has only one left. One who had seen nobody goes back to seeing nobody.
+  goOn() { if (this.brain.special()) return; if (this.aware) this.brain.resume(); else this.brain.go(this.asleep ? 'lying' : 'dormant'); }
+
+  // He was there, and he is not. It goes to where it saw him, looks on both sides of that place, and begins to doubt.
+  lose(t) {
+    if (this.strings || !this.alive || !this.aware || this.blind) return; const h = this.ctx.hero; if (!(this.astray > 0)) { this.trace.x = h.x; this.trace.z = h.z; this.lookT = 0; } this.astray = Math.max(this.astray, t);
+    if (this.blow && !this.blow.locked) { this.cancel(); this.setPhase('free'); }
+  }
+  search(dt) {
+    this.astray -= dt; this.lookT += dt; this.lookAt = 0; this.guard = false;
+    if (this.d > this.radius + 0.75) { this.lookT = 0; this.run(this.brain.round(this.yawTo, dt), this.def.walk * (this.hunter ? 1.5 : 1.15)); }
+    else { this.stop(); const k = this.lookT % 1.7; if (k < dt) this.seek = this.yaw + (this.lookT % 3.4 < 1.7 ? 1 : -1) * this.rng.range(0.9, 1.7); if (this.seek !== null) this.turnTo(this.seek, 0.45); }
+    if (this.astray <= 0) this.found();
+  }
+  // Either he is in front of its eyes again, or there has never been anybody.
+  found() {
+    this.astray = 0; this.seek = null; const h = this.ctx.hero, dx = h.x - this.x, dz = h.z - this.z, d = Math.hypot(dx, dz), sees = d < this.def.sight * 0.8 && Math.abs(wrapPi(Math.atan2(dx, dz) - this.yaw)) < this.def.fov * 1.3 && this.kit.lineOfSight(this.x, this.z, h.x, h.z, this.ctx.world) !== false;
+    if (sees || this.hunter || this.back || this.def.mute || this.type === 'noble') { this.noticedAt = this.now; this.goOn(); return; }
+    this.aware = false; this.suspicion = 0.5; this.eyesTo = 0; this.goOn();
+  }
   // A thing it does with its whole body and that can be interrupted: scream, roar, get up, scratch.
   gesture(clip, dur, { at = -1, fn = null, then = null, face = 0, armour = false, from = 0, blend } = {}) {
     this.cancel();
@@ -351,8 +372,16 @@ export class Enemy {
   }
 
   // ------------------------------------------------------------ weight
+  // Something has hold of its chest: it goes there in `dur` seconds, whatever its feet do about it, and over an edge if there is one in between.
+  drag(x, z, dur) { this.claim(); this.drawn = { x0: this.x, z0: this.z, x, z, t: 0, dur }; this.mx = this.mz = this.kx = this.kz = 0; }
+  tow(dt) {
+    const d = this.drawn, a = d.t / d.dur, b = (d.t = Math.min(d.dur, d.t + dt)) / d.dur, k = b * b * (3 - 2 * b) - a * a * (3 - 2 * a), x0 = this.x, z0 = this.z, m = this.kit.moveCircle(x0, z0, this.radius, (d.x - d.x0) * k, (d.z - d.z0) * k, this.ctx.world, PUSHED);
+    this.x = m.x; this.z = m.z; this.vx = clamp((m.x - x0) / dt, -TOP, TOP); this.vz = clamp((m.z - z0) / dt, -TOP, TOP); if (d.t >= d.dur) this.drawn = null;
+    if (this.kit.floorAt(this.x, this.z, this.ctx.world) < -1) { this.drawn = null; this.kx = this.vx; this.kz = this.vz; this.fall(); }
+  }
   move(dt) {
     if (dt <= 0) return;
+    if (this.drawn) { this.tow(dt); return; }
     const def = this.def, b = this.blow, world = this.ctx.world;
     // turning
     if (this.wyaw !== null && !(this.nailed > 0)) {
@@ -450,7 +479,7 @@ export class Enemy {
   onHit(r, contact, by) {
     this.lastBy = by || this.lastBy; this.lastHit = r;
     if (!this.alive) { this.over(); return; }
-    this.woken(by);
+    this.woken(by); if (this.harks) { this.harks = false; this.hold = Math.min(this.hold, 0.2); this.opened = 0; }      // it hears you now
     if (r.kind === 'clash' || (r.dmg <= 0 && !r.stun)) return;
     const b = this.blow, gone = Number.isInteger(r.sever) && r.sever >= 0;
     const weight = (r.crit ? 2.5 : 1) + (r.heavy ? 1.2 : r.power > 1.35 && !r.crit ? 1 : 0);      // the last one is an axe: even its plain blows weigh
@@ -488,9 +517,14 @@ export class Enemy {
     this.body.anim.play('hurt', { dur: t + 0.06, blend: 0.06 });
   }
   // What he was standing with has gone out of him: whatever he was about to do, he does it on his knees. Those who crawl are there already.
-  kneel(t) {
-    const clip = this.legs > 1 && !this.low && this.body.anim.clips?.has?.('knees'); this.act = null; this.steady = 0; if (!clip) { this.stagger(t); return; }
-    this.cancel(); this.fright = this.twist = 0; this.hold = Math.max(this.hold, t); this.opened = this.hold; this.setPhase('stagger'); this.body.anim.play('knees', { dur: this.hold + 0.04, blend: 0.05 });
+  kneel(t, name = 'knees') {
+    const clip = this.legs > 1 && !this.low && this.body.anim.clips?.has?.(name); this.act = null; this.steady = 0; if (!clip) { this.stagger(t); return; }
+    this.cancel(); this.fright = this.twist = 0; this.hold = Math.max(this.hold, t); this.opened = this.hold; this.setPhase('stagger'); this.body.anim.play(name, { dur: this.hold + 0.04, blend: 0.05 });
+  }
+  // Somebody has said nothing, and it has heard it. It stands there with its arms down, and listens. What touches it then goes all the way in.
+  hark(t) {
+    this.cancel(); this.steady = this.fright = this.twist = 0; this.hold = Math.max(this.hold, t); this.opened = this.hold; this.harks = true; this.setPhase('stagger');
+    if (this.legs > 1 && !this.low && this.body.anim.clips?.has?.('listen')) this.body.anim.play('listen', { dur: this.hold + 0.04, blend: 0.22 }); else this.body.anim.play('hurt', { dur: this.hold + 0.06, blend: 0.2 });
   }
   // Swept off its feet: it falls like a thing, lies there, and gets up. Not the heavy ones, and not twice in a row.
   fell({ vel, speed, point, strike }) {
@@ -515,12 +549,13 @@ export class Enemy {
     this.body.anim.play(this.body.anim.clips?.has?.('parried') ? 'parried' : 'hurt', { dur: t, blend: 0.045 });
   }
   // From outside (relics, bell, another corpse).
-  // kind: 'stagger' (the body gives way), 'freeze' (it stops and stares), 'nail' (the feet do not come any more, the arms do), 'knees' (nothing it was doing goes on).
+  // kind: 'stagger' (the body gives way), 'freeze' (it stops and stares), 'nail' (the feet do not come any more, the arms do), 'knees' (nothing it was doing goes on), 'haul' (the same, but its chest goes first), 'listen' (it hears something else).
   stun(t, kind = 'stagger') {
     if (!this.alive) return; this.claim();
     if (kind === 'freeze') { if (!this.aware) return; if (this.blow && this.blow.locked) return; if (this.blow || this.act) { this.cancel(); this.setPhase('free'); } this.fright = Math.max(this.fright, t); }
     else if (kind === 'nail') { this.nailed = Math.max(this.nailed, t); this.stagger(Math.min(t, 0.55)); }
-    else if (kind === 'knees') this.kneel(t);
+    else if (kind === 'knees' || kind === 'haul') this.kneel(t, kind === 'haul' ? 'hauled' : 'knees');
+    else if (kind === 'listen') this.hark(t);
     else this.stagger(t);
   }
   fear(t) {
@@ -589,7 +624,7 @@ export class Enemy {
     a.loco(legs ? v : 0, v > 0.05 ? Math.atan2(this.vx, this.vz) : this.yaw);
     if (this.nerves > 0 && !b) this.twitch(dt);
     if (this.guard !== this.stance) { this.stance = this.guard; this.brain.stance?.(a, this.guard); }
-    const h = this.ctx.hero;
+    const h = this.prey;
     if (this.lookAt === 1 && this.hasHead) this.body.look(h.x, 1.5, h.z);
     else if (this.lookAt === -1) this.body.look(this.x + Math.sin(this.yaw) * 0.7, 0, this.z + Math.cos(this.yaw) * 0.7);
     else this.body.look(null);

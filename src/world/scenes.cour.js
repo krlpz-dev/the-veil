@@ -1,7 +1,7 @@
 // Castle: what the court is used for. C {x, z, r, a, side, up, k, P, H}: P(k, s, o) = beside the high wall of side k, s metres from its outer corner, o metres in;
 // H(along, across) = from the middle, towards the far end, towards the long high wall. form: the plan of the place, see cour.js.
 import { TAU } from '../core/mathx.js';
-import { page, onTable } from './scenes.foret.js';
+import { absent, page, onTable } from './scenes.foret.js';
 import { camp } from './camps.js';
 import { folk, rows, gaze } from './folk.js';
 
@@ -106,6 +106,8 @@ export const SCENES = {
     for (const [x, z] of [[0.6, 1.1], [-0.9, 0.9], [1.4, -0.2]]) d.put('grass_a', p.x + x, p.z + z, { gap: 0.3 }); const q = C.P(-s, C.a * 1.2, 1.4); brazier(d, q[0], q[1]);
   } },
   pupitre: { kinds: ['page'], run(d, C, splat) { page(d, C, splat); const m = d.marks.page; for (let k = 0; k < 7; k++) { const a = (k * TAU) / 7; d.put('candles', m.x + Math.cos(a) * 1.9, m.z + Math.sin(a) * 1.6, { gap: 0.2 }); } } },
+  // They took off all they had on, folded it, and put the helmet on top.
+  plis: { idea: 'plis', kinds: ['page'], run(d, C, splat) { page(d, C, splat); absent(d, C, splat, ['clothes_folded', 'clothes_folded', 'helmets'], [3, 3, 2], { step: 1.15, deep: 1.0 }); const m = d.marks.page; d.put('weapon_rack', m.x - C.side * 2.3, m.z - 1.1, { gap: 0.3, hide: 30 }); } },
   // The gate of the castle and the last fire before it. Who sat there: camps.js.
   porte: { form: 'front', kinds: ['feu'], run(d, C, splat) { const s = C.side, f = camp(d, C.x - s * d.r.range(0.7, 1.2), C.z + d.r.range(-0.8, 0.6), s, splat); weight(d, splat, [[-s * 3.4, C.z - 3.4], [-s * 4.6, C.z - 2.6], [f.x - s * 6, C.z - 1]]); } },
   barbacane: { form: 'angle', kinds: ['feu'], run(d, C, splat) { const s = -Math.sign(d.exits[0]?.x || 1); camp(d, C.x + s * d.r.range(1.2, 2.4), C.z + d.r.range(-0.9, 0.5), s, splat); weight(d, splat, [[C.x - s * 4.3, C.z + 1.3], [C.x - s * 3.4, C.z + 2.3], [C.x - s * 5, C.z + 0.6]]); } },

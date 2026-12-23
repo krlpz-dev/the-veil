@@ -29,6 +29,7 @@ void main() {
   float k = smoothstep(0., .55, b * .8 + (a - .5) * 1.5 - .42);
   vec4 z = texture2D(uZone, (vP.xz - uZoneRect.xy) * uZoneRect.zw);                          // none over the abyss, none against what stands: a sheet would be cut there
   k *= smoothstep(.50, .72, z.g) * smoothstep(.45, .95, min(z.r, z.b));
+  for (int i = 0; i < 2; i++) if (uPit[i].z > 0.) k *= smoothstep(uPit[i].z * .95, uPit[i].z + .7, distance(vP.xz, uPit[i].xy));          // nor over a place that is not there any more
   if (k < .02) discard;
   k *= .11 * uAmount * (1. - uDark);
   gl_FragColor = vec4((toScreen(lightAt(vP) * .26 + uFog * .8) + (bayer8(gl_FragCoord.xy) - .5) * .035) * k, k);

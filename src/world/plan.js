@@ -11,7 +11,8 @@ import { defaultBudget } from './garrison.js';
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
 const LANDS = ['foret', 'ruines', 'cour'], STRETCH = [3, 5], FAR = 12;          // places in one country before the next one; the court of the castle ends the way as soon as it has gone this far
-const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14, page: 11 };
+const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14 };
+const LEARNS = [3, 4], APART = 2, OFTEN = 0.6;                                  // the first page is offered there, counted from 0, so that he has time to become somebody else; places between two of them, and then how often there is one
 const FORK = 0.68, STRANGE = 0.14;                                              // how often two ways lead out when what comes next allows it; how often somebody does not belong there
 
 // The country of each place. It always begins in the forest.
@@ -24,18 +25,18 @@ function lands(r) {
   }
 }
 
-// What each place is: [one kind] or [two, one for each exit]. After a crowd one breathes; a fire is never very far; nobody meets three lonely ones in a row.
+// What each place is: [one kind] or [two, one for each exit]. After a crowd one breathes; a fire is never very far; nobody meets three lonely ones in a row. The first black page comes early, and always beside another way: nobody has to look.
 function kinds(r, n, start, first) {
-  const last = { fire: 1, page: 3, silence: 2, alone: 0, crowd: false }, out = [];
+  const last = { fire: 1, page: 0, silence: 2, alone: 0, crowd: false }, out = [], learns = r.pick(LEARNS);
   const draw = (w) => { let s = 0, q; for (const k in w) s += w[k]; if (!s) return null; q = r.next() * s; for (const k in w) if (w[k] && (q -= w[k]) <= 0) return k; return null; };
   for (let i = 0; i < n; i++) {
     let list;
     if (i < 2) list = [i || !start ? 'solitude' : 'depart']; else if (i === n - 1) list = ['boss']; else if (i === n - 2) list = ['feu'];                             // the last fire is always in front of him
     else if (i === 2) list = first ? ['meute'] : r.shuffle(CROWD);
     else {
-      const w = { ...WISH }; if (last.crowd) w.meute = w.embuscade = 0; if (last.alone > 1) w.solitude = 0; if (last.page < 4) w.page = 0; if (last.silence < 3) w.silence = 0; w.feu *= last.fire < 3 ? 0 : 1 + (last.fire - 3) * 1.2;
-      if (last.fire > 5) w.solitude = w.meute = w.embuscade = w.page = w.silence = 0;
-      const a = draw(w), b = !r.chance(FORK) ? null : CROWD.includes(a) ? CROWD.find((k) => k !== a) : a === 'solitude' ? null : draw({ feu: last.fire < 3 ? 0 : 1, page: last.page < 4 ? 0 : 1, silence: last.silence < 3 ? 0 : 1, [a]: 0 });
+      const w = { ...WISH }; if (last.crowd) w.meute = w.embuscade = 0; if (last.alone > 1) w.solitude = 0; if (last.silence < 3) w.silence = 0; w.feu *= last.fire < 3 ? 0 : 1 + (last.fire - 3) * 1.2;
+      if (last.fire > 5) w.solitude = w.meute = w.embuscade = w.silence = 0;
+      const reads = i === learns || (i > learns && last.page >= APART && r.chance(OFTEN)), a = reads ? 'page' : draw(w), b = reads ? draw(w) : !r.chance(FORK) ? null : CROWD.includes(a) ? CROWD.find((k) => k !== a) : a === 'solitude' ? null : draw({ feu: last.fire < 3 ? 0 : 1, silence: last.silence < 3 ? 0 : 1, [a]: 0 });
       list = b ? r.shuffle([a, b]) : [a];
     }
     last.crowd = CROWD.includes(list[0]); last.alone = list[0] === 'solitude' ? last.alone + 1 : 0; for (const [k, v] of [['fire', 'feu'], ['page', 'page'], ['silence', 'silence']]) last[k] = list.includes(v) ? 0 : last[k] + 1;

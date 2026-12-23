@@ -7,7 +7,9 @@ import { WEAPONS } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
 import { BODY } from '../data/texts.en.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
-import { thing } from './things.js';
+import { SPELL, thing } from './things.js';
+import { SPELLS } from '../data/spells.js';
+import { hash, makeRng } from '../core/rng.js';
 import { tween } from './co.js';
 import { comes, kneels, leans, opens, rises, walk } from './reach.js';
 
@@ -24,6 +26,7 @@ const KNEELS = 0.62, STOOPS = 0.3;                                             /
 const MOST = 7, STILL = 2.4;                                                   // things in the air at once; seconds one leaves him alone once he is down
 
 const plain = (t) => Object.fromEntries(Object.entries(t).filter(([, v]) => v === null || typeof v !== 'object' && typeof v !== 'function'));
+const TOUCHED = { chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95 };           // what a finger can ask for, and how high its middle is
 export class Marks {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.lady = null; }
 
@@ -33,7 +36,7 @@ export class Marks {
     this.laid = (build.props || []).filter((p) => PLAIN.has(p.id)); this.shine = 0;
     if (m.chest) this.closed(m.chest, m.stash); if (m.grave && node.precedent) this.hoard(m.grave);
     if (m.fire) this.add('fire', m.fire);
-    if (m.page) this.add('page', m.page);
+    if (m.page) this.written(this.add('page', m.page), node.seed);
     if (m.loot) {
       const fight = FIGHTS.has(build.kind);
       // The first place always gives something from the second life on: two lives never start the same way.
@@ -61,6 +64,9 @@ export class Marks {
     const c = this.add('chest', this.seat); c.id = 'bag'; c.flip = this.seat.flip; c.items = arms(all(bag)); c.coins = coins; c.sprite = this.seat.sprite; c.after = STILL; for (const t of c.items) if (t.kind !== 'item') this.run.offered.add(t.id);
   }
   cleared() { for (const m of this.list) m.waits = false; }
+  // What is on a black page: the same for everybody who bends over it, and never something he already knows. seed: where it lies.
+  written(m, seed) { m.page = { all: makeRng(hash(seed, 613)).shuffle(Object.keys(SPELLS)), tries: 0, spent: false }; return m; }
+  sign(m) { return m.page.all.find((id) => !this.ctx.magic.knows(id)) || m.page.all[0]; }
   // What he has put down stays where he stood. He has to walk away before he can want it again.
   left(items) {
     if (!items.length) return; const { hero } = this.ctx, old = this.list.find((m) => m.kind === 'rest' && !m.done && Math.hypot(m.x - hero.x, m.z - hero.z) < 1);
@@ -114,11 +120,11 @@ export class Marks {
     else if (best) stage.fx.glint({ x: best.x + (Math.random() - 0.5) * 0.5, y: 0.24, z: best.z + 0.1 }, 0.5, 'load');
   }
   under(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const o of this.dead()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } } return best; }
-  // Touched: the chest, somebody he stands over, a weapon on the ground. From a little further he walks there first. Nobody searches pockets with one of them near; with nothing in his hands he picks up what he can.
+  // Touched: the chest, the page, a fire, somebody he stands over, a weapon on the ground. From a little further he walks there first. Nobody searches pockets with one of them near; with nothing in his hands he picks up what he can.
   touch(e) {
     const { hero, stage, director } = this.ctx, run = this.run, busy = director.engaged > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || (busy && hero.weapon)) return false;
     const seen = (p, y = 0.25) => { const q = stage.toScreen({ x: p.x, y, z: p.z }); return Math.hypot(q.x - e.px, q.y - e.py); }, him = seen(hero, 0.8), far = (p) => Math.hypot(p.x - hero.x, p.z - hero.z);
-    let best = null, bd = FINGER; for (const m of this.list) if (!busy && (m.kind === 'chest' || m.kind === 'body' || m.kind === 'rest') && !m.done && !(m.after > 0) && far(m) < WALKS) { const d = seen(m, 0.4); if (d < bd) { bd = d; best = { m }; } }
+    let best = null, bd = FINGER; for (const m of this.list) if (!busy && TOUCHED[m.kind] && !m.done && !(m.after > 0) && far(m) < WALKS) { const d = seen(m, TOUCHED[m.kind]); if (d < bd) { bd = d; best = { m }; } }
     if (!busy) for (const o of this.dead()) { const p = this.lies(o), r = far(p); if (r > WALKS) continue; const d = Math.min(seen(p), r < OVER ? him + 20 : 1e9); if (d < bd) { bd = d; best = { o, p }; } }
     for (const a of this.arms()) { const p = this.end(a), r = far(p); if (r > WALKS) continue; const d = Math.min(...a.at.map((q) => seen(q, q.y)), r < OVER ? him + 26 : 1e9) + 10; if (d < bd) { bd = d; best = { a, p }; } }      // when the finger is not sure, the pockets come first
     if (!best) return false; const { a } = best; if (a) { if (far(best.p) < 0.9) run.script(this.picks(a)); else this.go(best.p, 0.5, () => { if (run.playing && hero.phase === 'free' && far(this.end(a)) < 1.3) run.script(this.picks(a)); }); return true; }
@@ -232,7 +238,7 @@ export class Marks {
     yield 0.7;
     run.lines.fire();
     stage.fx.embers({ x: m.x, y: 0.5, z: m.z }, 14);
-    this.ctx.wounds.rest(); run.g.juice.souls({ x: m.x, z: m.z }, 1, 12);   // the fire gives back everything the night took
+    this.ctx.wounds.rest(); this.ctx.magic.mend(); run.g.juice.souls({ x: m.x, z: m.z }, 1, 12);   // the fire gives back everything the night took
     yield 2.3;
     run.look(null); yield* this.offers(offer(run, 1, { weapon: 0.35 }), m);
     rises(hero); hero.gaze = null;
@@ -249,12 +255,11 @@ export class Marks {
     audio.play('page_touch', { gain: 0.9 });
     yield* tween(0.45, (k) => { stage.lights.dark = k * 0.75; });
     run.pause();
-    const yes = yield ui.page();
-    let what = 'refused';
-    if (yes) { what = run.gaze(); }
+    const { magic } = this.ctx, sign = this.sign(m), yes = yield ui.page({ sign: m.page.spent ? null : sign }), what = yes ? run.gaze(m) : 'refused', full = magic.known.length === SPELL.length;
     if (what === 'won') audio.play('void_open', { gain: 0.8, delay: -0.9 });
     else if (what === 'lost') audio.play('whisper', { gain: 0.9 });
-    yield ui.pageResult(what);                                        // the same page answers, then closes by itself
+    const gone = yield ui.pageResult(what, what === 'won' ? { sign, known: full ? magic.known.map((t) => t.id) : null, how: !run.first.has('cast') } : undefined);      // the same page answers, then closes by itself
+    if (what === 'won' && !(full && (gone ?? false) === false)) magic.learn(sign, full ? SPELL[gone] : null);
     run.resume();
     yield* tween(0.6, (k) => { stage.lights.dark = (1 - k) * 0.75; });
     hero.gaze = null; run.look(null); run.release();
