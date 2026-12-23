@@ -1,12 +1,13 @@
-// The first thing anybody sees: a stone broken in two with an eye in it, while the game comes. Its left half comes out of the dark, then the right one; when both are there, the stone goes back to the dark and the title may begin.
+// The first thing anybody sees: nothing at all, then a stone broken in two with an eye in it, while the game comes. Its left half comes out of the dark, then the right one; when both are there, the stone goes back to the dark and the title may begin.
 // It waits for nothing: the build puts these lines and the picture inside index.html (vite.config.js). The picture is made by tools/ui_icons.py: the left half, then the right one, a dot for a pixel.
 //   EYE.half(n, v)   how much of the left half (0) or of the right one (1) has a reason to be seen, 0..1
 //   EYE.gone         a promise: only the last of it is still on the screen
 //   EYE.off()        at once
 // Not there with ?still.
+// An installed game is opened by the phone itself, on a picture of its own: that one is black too (icons/night.png, tools/ui_icons.py).
 window.EYE = ((src) => {
   if (/[?&]still(?!=0)/.test(location.search)) return null;
-  const N = 166, M = 34, S = N + 2 * M, COMES = 0.8, STAYS = 0.35, GOES = 1.6;       // dots of the stone, of the air round it, of both | seconds: one half, both of them, the end of it
+  const N = 166, M = 34, S = N + 2 * M, NIGHT = 0.45, COMES = 0.8, STAYS = 0.35, GOES = 1.6;       // dots of the stone, of the air round it, of both | seconds: nothing yet, one half, both of them, the end of it
   const dpr = Math.min(4, window.devicePixelRatio || 1), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let k = Math.max(1, Math.round(1.33 * dpr)); if ((N * k) / dpr < 0.272 * Math.min(innerWidth, innerHeight)) k *= 2;
   const canvas = document.createElement('canvas'), g = canvas.getContext('2d'), img = g.createImageData(S, S), px = new Uint32Array(img.data.buffer), size = (S * k) / dpr;
   const night = document.createElement('div');
@@ -19,7 +20,7 @@ window.EYE = ((src) => {
   };
   const big = cloud(5, 7), small = cloud(17, 11), air = cloud(6, 23), left = new Float32Array(S * S), right = new Float32Array(S * S), last = new Float32Array(S * S);
   for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i++) last[i] = Math.min(1, Math.hypot(x - S / 2 + 4, (y - S / 2 + 6) * 1.25) / (N * 0.52)) * 0.62 + (big[i] * 0.6 + small[i] * 0.4) * 0.38;      // what looks at us is the last of it to go
-  const may = [0.3, 0], has = [0, 0]; let here = false, stays = 0, out = 0, then = 0, fast = 1, over = false, told; const gone = new Promise((ok) => { told = ok; });
+  const may = [0.3, 0], has = [0, 0]; let here = false, dark = 0, stays = 0, out = 0, then = 0, fast = 1, over = false, told; const gone = new Promise((ok) => { told = ok; });
   const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const draw = () => {
     const [a, b] = has, wide = 3.5 * smooth(0, 0.7, out);
@@ -37,7 +38,7 @@ window.EYE = ((src) => {
   };
   const end = () => { over = true; night.remove(); removeEventListener('pointerdown', hurry); told(); }, hurry = () => { fast = 2.5; };
   const tick = (now) => {
-    if (over) return; requestAnimationFrame(tick); if (now - then < 24) return; const dt = Math.min(0.05, (now - then) / 1000) * fast; then = now; if (!here) return;
+    if (over) return; requestAnimationFrame(tick); if (now - then < 24) return; const dt = Math.min(0.05, (now - then) / 1000) * fast; then = now; if ((dark += dt) < NIGHT || !here) return;
     // the page is on its way: even when nobody says anything, a little more of it comes
     for (const n of [0, 1]) { if (n === 0 || has[0] >= 1) { may[n] = Math.max(may[n], Math.min(0.9, may[n] + dt * (0.9 - may[n]) * 0.22)); has[n] = Math.min(may[n], has[n] + dt / COMES); } }
     if (has[1] >= 1 && (stays += dt) > STAYS) out = Math.min(1, out + dt / GOES);
@@ -48,5 +49,8 @@ window.EYE = ((src) => {
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = (y + M) * S + x + M, i = (y * 2 * N + x) * 4; left[o] = d[i] / 255; right[o] = d[i + N * 4] / 255; } here = true;
   };
   pic.src = src; canvas.width = canvas.height = S; night.setAttribute('aria-hidden', 'true'); night.style.cssText = 'position:fixed;inset:0;z-index:15;background:#000;pointer-events:none'; canvas.style.cssText = `position:absolute;inset:0;margin:auto;width:${size}px;height:${size}px;image-rendering:pixelated`; night.append(canvas); document.body.append(night); addEventListener('pointerdown', hurry); requestAnimationFrame(tick);
+  g.putImageData(img, 0, 0);          // drawn on, and empty: the browser shows a page as soon as there is something on it, and until then it leaves the last one where it was
+  // Only a phone opens it on that picture. Elsewhere the same place in the list would be the icon itself.
+  if (!/Android/.test(navigator.userAgent)) { const l = document.querySelector('link[rel=manifest]'); if (l) l.href = l.href.replace('manifest.', 'manifest.desk.'); }
   return { half: (n, v) => { may[n] = Math.max(may[n], Math.min(1, v)); }, gone, off: end };
 })(__EYE__);

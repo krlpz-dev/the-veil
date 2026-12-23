@@ -6,7 +6,11 @@
 STONE.png: the painted stone. CUT.png: the same with nothing behind it.
 Writes the icon of the game at every size a phone or a browser asks for (public/icons. A phone that has the game already only takes a new icon when its name in
 manifest.webmanifest is new), and the two halves the page shows while the game comes
-(public/assets/ui/eye.webp: the left half, then the right one, a dot for a pixel. See src/eye.js)."""
+(public/assets/ui/eye.webp: the left half, then the right one, a dot for a pixel. See src/eye.js).
+
+night.png is what an Android phone shows while it opens the installed game: nothing. The phone has no other way to ask for it than the size of the icon: 83 dp for the home screen,
+128 dp for that picture, and the smallest `maskable` one that is large enough. So the two of them share the sizes in manifest.webmanifest, each one a dot apart from the other, and
+tests/icons.test.js looks at what comes out of it on every screen. A computer would take the black one for the icon: it reads manifest.desk.webmanifest."""
 import base64
 import io
 import os
@@ -135,6 +139,7 @@ def main(stone, cut, out, *more):
             'eye-maskable-512': dots(s.tones(128, .78, clear=.25), 4), 'eye-32': plain(s.tones(32, 1., clear=.6))}
     for name, im in pics.items():
         im.save(os.path.join(out, 'icons', name + '.png'), optimize=True)
+    Image.new('L', (512, 512), 0).save(os.path.join(out, 'icons', 'night.png'), optimize=True)
     b = io.BytesIO()
     dots(s.tones(64, 1., clear=.5), 1).save(b, 'PNG', optimize=True)
     open(os.path.join(out, 'icons', 'eye.svg'), 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><image width="64" height="64" style="image-rendering:pixelated" href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}"/></svg>\n')
