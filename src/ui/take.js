@@ -82,7 +82,7 @@ export async function take(ui, { items, from, to, finds, keep, leave }) {
   };
 
   // ---- what becomes of them
-  const his = (p) => (p.startsWith('bag') ? { x: bag.x, y: bag.y } : p.startsWith('quick') ? { x: ui.vw - ui.safe.r - 30, y: ui.safe.t + 30 } : to()), left = () => all.filter((o) => o.state === 'here' || o.state === 'in' || o.state === 'held').length, hide = (o) => { const ink = o.name.ink; clock.run(0.14, (k) => o.name.set(ink * (1 - k))); };
+  const his = (p) => (p.startsWith('bag') ? { x: bag.x, y: bag.y } : p.startsWith('quick') ? { x: ui.vw - ui.safe.r - 30, y: ui.safe.t + 42 } : to()), left = () => all.filter((o) => o.state === 'here' || o.state === 'in' || o.state === 'held').length, hide = (o) => { const ink = o.name.ink; clock.run(0.14, (k) => o.name.set(ink * (1 - k))); };
   function keeps(o) {
     if (over || !['here', 'held'].includes(o.state)) return; const f = finds(o.t); if (!f) { refuses(o); return; }
     o.state = 'go'; o.t0 = 0; o.place = f.place; o.x0 = o.px; o.y0 = o.py; hide(o); ui.buzz(10); handled(ui, o.t, 0.6); c.all[0].lit = 1; if (one) tell(null);

@@ -36,12 +36,10 @@ const COAT_CUTS = pairs([0, 1], [1, 3], [3, 4], [1, 5], [5, 6], [0, 7], [0, 9], 
 const NAVY = [0.62, 0.8, 1.12];
 
 // look: { hair, beard, top, legs, cape, dyes: { hair, skin, top, legs, cape }, flayed }. Gives back the meshes to put together: { file, mesh, page, slot, dye }, what covers what, and the cape that hangs.
-// bare: he has taken everything off but his linen, to look at his wounds.
 // flayed: he has scratched himself to the bone. The same body with another page: what is under the skin.
 export function layersOf(look) {
   const { top, legs, cape } = look, coat = top === 'coat', hood = cape === 'hood', d = look.dyes || {}, out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
   const add = (file, mesh, slot, dye) => out.push({ file, mesh, page: look.flayed && slot === 'flesh' ? 'flayed' : file, slot: SLOT[slot], dye: dye || null }), close = (l) => l.forEach((p) => closed.add(p));
-  if (look.bare) { add('bare', 'bare', 'flesh', d.skin); if (look.hair) add(look.hair, look.hair, 'hair', d.hair); if (look.beard) add(look.beard, look.beard, 'beard', d.hair); return { list: out, mask: 0, closed, hang: null }; }          // his linen, and nothing over it
   if (hood) { add('hood', 'hood', 'cape', d.cape); if (!coat) add('hood', 'strap', 'cape', d.cape); add('hood', 'cuts', 'cape'); close(HOOD_CUTS); }
   else { add('body', 'head', 'flesh', d.skin); if (look.hair) add(look.hair, look.hair, 'hair', d.hair); if (look.beard) add(look.beard, look.beard, 'beard', d.hair); }
   if (!hood && (cape || coat)) add('mantle', 'mantle', 'cape', cape ? d.cape : NAVY);          // the coat alone still has its own shoulders

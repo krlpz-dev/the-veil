@@ -5,7 +5,7 @@ import { copy, engraving } from './fine.js';
 import { hash } from './press.js';
 import { CARDS, STEPS } from '../data/cards.js';
 
-// His cards. They lie in one pile, and open at once, side by side. A finger pushes them along, two and a half are seen at a time; a touch on one lifts it, and what it does is written under it.
+// His cards. They lie in one pile, and open at once, side by side. A finger pushes them along, two and a half are seen at a time; one of them is always lifted, and what it does is written under it: the first one, then the one he touches.
 //
 //   const page = deck(ui, host)     fills host, which has a width and a height.   page.remove()
 const SEEN = 2.5, GAP = 10, PAD = 14, OPENS = 0.42, LATE = 0.05, TAP = 8;
@@ -21,8 +21,8 @@ export function deck(ui, host) {
   const place = () => all.forEach((o, i) => { const k = ui.ease.out(clamp((open - LATE * Math.min(i, 5)) / OPENS)), at = PAD + i * (w + GAP) - x, pile = (W - w) / 2 + i * 1.5; o.b.style.transform = `translate(${(pile + (at - pile) * k).toFixed(1)}px,${(-o.up * 10 + (1 - k) * 8).toFixed(1)}px) rotate(${(o.lean * (1 - k)).toFixed(2)}deg)`; });
   // What is written under them: what the card does, how often, and what the cards of its skill do together.
   function choose(id) {
-    sel = sel === id ? null : id; for (const o of all) o.b.classList.toggle('on', o.id === sel); under.replaceChildren(); const says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); under.append(s.el); says.push(s); };
-    if (!sel) add(mine.length ? L.touch : L.none, 'quiet'); else {
+    if (id && sel === id) return; sel = id; for (const o of all) o.b.classList.toggle('on', o.id === sel); under.replaceChildren(); const says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); under.append(s.el); says.push(s); };
+    if (!sel) add(L.none, 'quiet'); else {
       const c = CARDS[id], t = texts.CARDS[id], tier = g.cards.get(id), of = texts.PATHS[c.of].name, n = g.held(c.of), set = g.set(c.of), i = all.findIndex((o) => o.id === id), word = new Word(t.name + (tier > 1 ? ' ' + ROMAN[tier] : ''), { face: 'small', size: tight ? 30 : 36, seed: id.length + 3, width: W - 40, worn: 0.25 }), line = make('div', 'of3'); clock.run(0.2, (k) => word.set(k, 1.15)); line.append(make('span', '', of), pips(n).canvas); under.append(word.el, line);
       add(t.effects[tier - 1], 'does'); add(c.cool ? texts.fill(L.every, { n: c.cool[tier - 1] }) : '', 'quiet'); const next = set || 1; if (STEPS[next - 1]) add(`${texts.fill(L.set, { n: STEPS[next - 1], skill: of })} ${texts.SETS[c.of][next - 1]}`, set ? 'has' : 'quiet'); const a = PAD + i * (w + GAP) - x; if (a < PAD) glide(x + a - PAD); else if (a + w > W - PAD) glide(x + a + w - W + PAD);
     }
@@ -34,5 +34,5 @@ export function deck(ui, host) {
   const lets = (e) => { const d = drag; if (e.pointerId !== d?.id) return; drag = null; if (d.far <= TAP) { v = 0; if (e.type === 'pointerup' && d.card && open > 0.2) { ui.sound('page_touch', { gain: 0.35, rate: 1.3 }); ui.buzz(6); choose(d.card); } return; } const step = w + GAP; goal = clamp(Math.round((x + v * 0.22) / step) * step, 0, most); };        // it stops where a card begins
   el.addEventListener('pointerup', lets); el.addEventListener('pointercancel', lets);
   const stop = clock.add((dt) => { if (!el.isConnected) return false; open += dt; if (!drag && goal !== null) { x += (goal - x) * Math.min(1, dt * 11); if (Math.abs(goal - x) < 0.3) { x = goal; goal = null; } } for (const o of all) o.up += ((o.id === sel ? 1 : 0) - o.up) * Math.min(1, dt * 14); place(); });
-  if (mine.length) ui.sound('page_touch', { gain: 0.3, rate: 0.9 }); sel = ''; choose(''); place(); return { el, choose, remove() { stop(); el.remove(); } };
+  if (mine.length) ui.sound('page_touch', { gain: 0.3, rate: 0.9 }); choose(mine[0]?.[0] ?? null); place(); return { el, choose, remove() { stop(); el.remove(); } };
 }

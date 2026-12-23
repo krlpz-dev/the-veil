@@ -4,7 +4,6 @@ import { LEATHER, outline } from './bag.js';
 // Coins. They jump up from where they were and fall one after the other into an old leather purse. It pulls its cord, and goes back where he keeps his things. Nothing waits for it.
 //   ui.coins(n, { x, y })      how many he has just found, and where, in css px. The world counts them at once (things.earn), the purse as they fall
 //   purse(ui, high)            the same purse, for whoever wants to show it: { sheet, draw({ open, fat, tall, gain }) }
-const BRASS = Uint32Array.of(0xff080c0e, 0xff18344a, 0xff3c7ca0, 0xff98d8ee);      // as ImageData wants them
 const CORD = 0.235, LIP = 0.085, HIGH = 60, COIN = 7;                                       // of its height, from the top: where the cord goes round, where the mouth is. Dots
 const COMES = 0.15, UP = 0.4, STEP = 0.06, MOST = 12, SHUTS = 0.13, STAYS = 0.5, GOES = 0.22;                          // seconds; coins one can see
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t), out = (t) => 1 - (1 - t) ** 3, back = (t) => 1 + 2.6 * (t - 1) ** 3 + 1.6 * (t - 1) ** 2;
@@ -39,7 +38,7 @@ function face(turn) {
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const a = (x - c) / COIN, b = (y - c) / ry, d = Math.hypot(a, b), low = Math.hypot(a, (y - c - edge * 1.3) / ry), i = y * S + x; let v = -1;
     if (d <= 1) { const rim = d > 0.8, lit = 0.5 - 0.42 * (a * 0.7 + b * 0.7); v = rim ? 150 + 105 * lit : 74 + 120 * lit; if (!rim && (side ? Math.abs(a) < 0.16 || Math.abs(b) < 0.14 : Math.abs(d - 0.42) < 0.13)) v += 74; if (hash(x, y, 5) < 0.06) v *= 0.6; } else if (low <= 1.02) v = 60; else if (Math.min(d, low) < 1 + 1.25 / Math.max(2, ry)) v = 0;
-    if (v >= 0) px[i] = BRASS[level(x, y, Math.min(255, v) | 0)];
+    if (v >= 0) px[i] = LEATHER[level(x, y, Math.min(255, v) | 0)];
   }
   FACES.set(key, px); return px;
 }

@@ -53,7 +53,7 @@ export function sew(garments, look) {
   g.setIndex(new BufferAttribute(index, 1)); return g;
 }
 
-const key = (o) => (o.bare ? [o.hair, o.beard, 'bare'] : [o.hair, o.beard, o.top, o.legs, o.cape]).join();
+const key = (o) => [o.hair, o.beard, o.top, o.legs, o.cape].join();
 const WHITE = [1, 1, 1];
 
 export class Wardrobe {

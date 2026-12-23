@@ -8,7 +8,7 @@ import { handled, wordsOf } from './stuff.js';
 //   ui.quick.touch(x, y)    a short touch of the glass. True when it was for the corner
 //   ui.who.use(place)       he begins. False: his hands are not free
 //   ui.who.at()             where he is on the screen
-const PLACES = ['quick0', 'quick1', 'quick2'], ZONE = 88, SMALL = 21, BIG = 52, STEP = 86, STAYS = 3, COMES = 0.2, GOES = 0.24;         // css px, dots, dots, css px, seconds
+const PLACES = ['quick0', 'quick1', 'quick2'], ZONE = 104, SMALL = 32, BIG = 52, STEP = 86, STAYS = 3, COMES = 0.2, GOES = 0.24;         // css px, dots, dots, css px, seconds
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), out = (t) => 1 - (1 - t) ** 3;
 
 export class Quick {
@@ -31,17 +31,17 @@ export class Quick {
     if (!this.prints) { this.need(); return; }
     if (list.length && (list.length !== this.mini.length || list.some((o, i) => o.t !== this.mini[i].t))) this.lay(list);
     const hurt = clamp((0.55 - (ui.who?.light ?? 1)) / 0.2); this.flash = Math.max(0, this.flash - dt * 0.7);
-    const want = list.length && !this.column ? 0.5 + 0.5 * Math.max(this.flash, hurt) : 0; this.v += (want - this.v) * Math.min(1, dt * (want > this.v ? 9 : 14)); this.few.style.opacity = this.v.toFixed(2);
+    const want = list.length && !this.column ? 0.82 + 0.18 * Math.max(this.flash, hurt) : 0; this.v += (want - this.v) * Math.min(1, dt * (want > this.v ? 9 : 14)); this.few.style.opacity = this.v.toFixed(2);
   }
   // One beside the other, from the corner inwards.
   lay(list) {
-    const { ui, prints } = this, d = grid.dot, w = SMALL + 3, was = new Set(this.mini.map((m) => m.t)); if (list.some((o) => !was.has(o.t))) this.flash = 1; for (const m of this.mini) m.l.remove();
-    this.mini = list.map(({ p, t }, i) => { const s = prints.icon(t, SMALL), l = new Loose(this.few, { s, x: (ui.vw - ui.safe.r - 12) / d - w * (i + 1), y: (ui.safe.t + 11) / d }); l.draw(1.25); return { p, t, l }; });
+    const { ui, prints } = this, d = grid.dot, w = SMALL + 5, was = new Set(this.mini.map((m) => m.t)); if (list.some((o) => !was.has(o.t))) this.flash = 1; for (const m of this.mini) m.l.remove();
+    this.mini = list.map(({ p, t }, i) => { const s = prints.icon(t, SMALL), l = new Loose(this.few, { s, x: (ui.vw - ui.safe.r - 18) / d - w * (i + 1) + 5, y: (ui.safe.t + 20) / d }); l.draw(1.25); return { p, t, l }; });
   }
-  spot(i) { const { ui } = this; return { x: ui.vw - ui.safe.r - 46, y: ui.safe.t + 54 + i * STEP }; }
+  spot(i) { const { ui } = this; return { x: ui.vw - ui.safe.r - 52, y: ui.safe.t + 64 + i * STEP }; }
 
   touch(x, y) {
-    const { ui } = this, c = this.column, mine = x > ui.vw - ui.safe.r - ZONE && y < ui.safe.t + ZONE;
+    const { ui } = this, c = this.column, mine = x > ui.vw - ui.safe.r - Math.max(ZONE, 24 + this.mini.length * (SMALL + 5) * grid.dot) && y < ui.safe.t + ZONE;
     if (c) { if (!c.gone) c.left = Math.min(c.left, 0); return mine; }
     if (!mine || !this.here || !this.prints) return false; const list = this.list; if (!list.length) return false; this.open(list); return true;
   }
@@ -69,7 +69,7 @@ export class Quick {
     for (const o of c.all) {
       o.age += dt; const k = clamp(o.age / COMES), e = out(k), { l } = o; if (o.no > 0) o.no -= dt;
       if (o === c.taken) { o.go += dt; const g = clamp(o.go / 0.3), s = g * g * (1.6 - 0.6 * g); l.x = o.fx + (him.x / d - o.fx) * s; l.y = o.fy + (him.y / d - o.fy) * s - Math.sin(Math.PI * g) * 12; l.size = 1 - 0.8 * s; l.draw(1.35); l.sheet.canvas.style.opacity = g < 0.85 ? 1 : 1 - (g - 0.85) / 0.15; }
-      else { const x0 = (ui.vw - ui.safe.r - 24) / d, y0 = (ui.safe.t + 22) / d; l.x = x0 + (o.x - x0) * e + (o.no > 0 ? Math.sin(o.no * 60) * 3 : 0); l.y = y0 + (o.y - y0) * e + Math.sin(t * 1.8 - o.i) * 0.8; l.size = 0.4 + 0.6 * e; l.draw(1.15 + 0.1 * Math.sin(t * 2.4 - o.i)); l.sheet.canvas.style.opacity = fade; }
+      else { const x0 = (ui.vw - ui.safe.r - 38) / d, y0 = (ui.safe.t + 40) / d; l.x = x0 + (o.x - x0) * e + (o.no > 0 ? Math.sin(o.no * 60) * 3 : 0); l.y = y0 + (o.y - y0) * e + Math.sin(t * 1.8 - o.i) * 0.8; l.size = 0.4 + 0.6 * e; l.draw(1.15 + 0.1 * Math.sin(t * 2.4 - o.i)); l.sheet.canvas.style.opacity = fade; }
       o.name.set(clamp((o.age - 0.1) / 0.2) * fade, 0.9); o.box.style.setProperty('--k', (e * fade * 0.9).toFixed(2));
     }
     if (c.gone > 0) for (const o of c.all) o.box.style.pointerEvents = 'none';

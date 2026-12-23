@@ -10,7 +10,6 @@ import { Wounds } from './wounds.js';
 import { Juice } from './juice.js';
 import { Trace } from '../ui/trace.js';
 import { Run } from './run.js';
-import { Doll } from '../gfx/doll.js';
 
 // Holds the pieces together and owns time.
 //   real   seconds of the clock, never more than 1/20 per picture
@@ -73,7 +72,6 @@ export class Game {
       draw: () => ctx.growth.offer(ctx.rng), take: (id) => ctx.growth.take(id),
       power: (id) => g.run.playing && !g.paused && ctx.growth.use(id),
       // Himself, for the page where he looks at what he carries.
-      figure: () => g.figure(),
       // He lets go of something: it lies at his feet.
       drop: (place) => { const t = ctx.things.drops(place); if (t) g.run.marks.left([t]); return !!t; },
     };
@@ -89,14 +87,6 @@ export class Game {
     const last = [-9, -9], land = body.onStep;
     if (land) body.onStep = (side, speed) => { const t = this.ctx.time, was = last[side]; last[side] = t; if (t - was > QUIET || t < was) land(side, speed); };
     return body;
-  }
-
-  // Somebody who looks like him and stands apart: src/gfx/doll.js. see(now, off): what he has on him has changed.
-  figure() {
-    const { ctx } = this, { hero, things, stage, assets } = ctx, look = assets.wardrobe.ready(hero.look) ? hero.look : hero.body?.asset.look, d = new Doll(stage, this.makeBody('hero', null, { hero: true, look }), assets.chars.hero); d.look = look;        // what is still on its way is put on when it comes
-    const bare = { ...hero.look, bare: true }; assets.wardrobe.need(bare).catch(() => {});
-    // off: without his clothes. Until they have come off he keeps them on, and he says so.
-    d.see = (now, off = d.off) => { d.off = off; const l = off ? bare : hero.look; d.dress(l, assets.wardrobe); d.takes(off ? null : things.get('held')?.id || null, off ? null : things.get('rest')?.id || null, now); return assets.wardrobe.ready(l); }; d.see(true); d.bleeds([], hero.body?.gore); return d;
   }
 
   // Another body, and only then the end of the one he had: he is never without. What he should wear and is still on its way comes later, over what is there.

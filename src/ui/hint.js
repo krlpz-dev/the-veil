@@ -21,9 +21,9 @@ const GESTURES = {
 
 // Two short touches of one finger, there where the thing is.
 const touch = (t) => { const one = (a) => up(a, a + 0.05, t) * (1 - up(a + 0.12, a + 0.3, t)), k = Math.max(one(0.3), one(1.0)); return [[0, 0, k, 1.15, 1.06 - 0.09 * k]]; };
-GESTURES.use = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw - ui.safe.r - 34, y: ui.safe.t + 36 }) };
+GESTURES.use = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw - ui.safe.r - 40, y: ui.safe.t + 42 }) };
 GESTURES.search = { loop: 2.2, at: touch };
-GESTURES.wound = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw / 2, y: ui.safe.t + 36 }) };
+GESTURES.wound = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw / 2, y: ui.safe.t + 44 }) };
 
 // at: a function that says where on the glass, for what moves with the picture.
 export function hint(ui, key, at = null) {
