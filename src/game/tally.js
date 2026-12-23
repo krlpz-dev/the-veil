@@ -1,6 +1,6 @@
 // What a life comes to, in plain figures: how far he walked, how long he lasted, how many fell. The death screen shows them as they are.
 export class Tally {
-  constructor(ctx) { this.ctx = ctx; this.off = [ctx.bus.on('parry', () => { this.parries++; })]; this.reset(); }
+  constructor(ctx) { this.ctx = ctx; this.off = [ctx.bus.on('parry', ({ hero } = {}) => { if (!hero || hero === ctx.hero) this.parries++; })]; this.reset(); }
   dispose() { for (const f of this.off) f(); }
   reset() { this.walked = this.time = this.parries = 0; this.x = null; }
   // Another place: what lies between the two is not counted twice.

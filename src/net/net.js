@@ -1,0 +1,247 @@
+import { DEAD_ARMS } from '../actors/enemy.js';
+import { ENEMIES } from '../data/enemies.js';
+import { PARTY } from '../data/texts.en.js';
+import { SPELLS } from '../data/spells.js';
+import { WORKS } from '../game/works.js';
+import { WEAPONS } from '../data/weapons.js';
+import { hash, makeRng } from '../core/rng.js';
+import { Ally } from './ally.js';
+import { DELAY, F, PHASES, Packet, Strings, headOf, idAt, turnAt } from './strings.js';
+
+// Two or three of them in the same place, each on his own phone. There is no master of the game: each phone moves its own man, exactly as when he is alone,
+// and each of the dead is moved by one phone only, that of whoever is nearest. Whoever strikes one of them takes it from the others in the same instant:
+// a blade never waits for the network. The others see it a tenth of a second later (strings.js).
+//   leads     the phone of the first of them who is there also decides who comes, when they are hunted, and which place is next
+//   epoch     which place of which life a word is about. What is said of a place one has not reached yet waits for him at the door
+const EVERY = 1 / 20, AWAY = 3.5, LOST = 3, NEARER = 1.5, KEEPS = 1;      // seconds between two packets; without a word from him: he is somewhere else; without a word from who moves it; metres; seconds before it changes hands again
+const RAISE = { near: 1.3, time: 2.5, light: 0.35, cost: 0.2, least: 0.12 };      // how one of them gets the other back on his feet: how close, how long, with how much light, of which this much is his own
+const WAITS = 2.6, SHARE = 0.5, WIDE = 0.62;                                     // metres round an exit where one waits; what a death gives to those who only watched; how close two of them can stand
+const MORE = 0.4, HARDER = 0.5, ALONE = new Set(['noble', 'abomination', 'precedent']);      // for each one more of them: how many more dead, how much longer the great ones last
+const SMALL = (o) => { const r = {}; for (const k in o) { const v = o[k]; if (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'boolean' || typeof v === 'string') r[k] = v; } return r; };
+const xyz = (p) => (p ? [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)] : [0, 0, 0]), of3 = (a) => ({ x: a[0], y: a[1], z: a[2], set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
+const RESULT = ['kind', 'dmg', 'sever', 'crit', 'truth', 'kill', 'power', 'stop', 'heavy', 'corpse', 'void', 'burst', 'bite', 'through', 'spell', 'burn'], brief = (r) => { const o = {}; for (const k of RESULT) if (r?.[k] !== undefined && r[k] !== null && r[k] !== false) o[k] = r[k]; return o; };
+
+export class Net {
+  // say(what, seat), show(bytes): to the others who are playing. clock: seconds.
+  constructor(game, { seat, say, show, clock = () => performance.now() / 1000, delay = DELAY }) {
+    this.game = game; this.ctx = game.ctx; this.seat = seat; this.send = say; this.show = show; this.clock = clock; this.delay = delay; this.now = clock(); this.life = 0; this.epoch = 0; this.next = 0; this.allies = []; this.later = []; this.births = []; this.packet = new Packet(); this.tick = 0; this.owed = 0; this.count = 0; this.wait = 0; this.asked = 0; this.minds = 0; this.dress = '';
+    const on = (n, f) => this.ctx.bus.on(n, f.bind(this)); this.off = [on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('kill', this.kill), on('cast', this.cast), on('hurt', this.hurt), on('power', this.power)]; this.ctx.net = this;
+  }
+  dispose() { for (const f of this.off) f(); for (const a of this.allies) a.dispose(); this.allies.length = 0; if (this.ctx.net === this) this.ctx.net = null; for (const e of this.ctx.enemies) if (e.strings) this.take(e); }
+
+  // ---- who is there ---------------------------------------------------------------------------------------------------
+  get there() { return this.allies.filter((a) => a.here && !a.waking); }
+  get size() { return 1 + this.allies.length; }
+  get busy() { return this.allies.length > 0; }
+  // The first of them who is there.
+  get leader() { let s = this.seat; for (const a of this.allies) if (!a.away && a.seat < s) s = a.seat; return s; }
+  get leads() { return this.leader === this.seat; }
+  ally(seat) { return this.allies.find((a) => a.seat === seat) || null; }
+  comes(seat, id) { if (this.ally(seat)) return; const a = new Ally(this, seat, id); this.allies.push(a); this.allies.sort((p, q) => p.seat - q.seat); this.dress = ''; }
+  leaves(seat) { const a = this.ally(seat); if (!a) return; this.allies.splice(this.allies.indexOf(a), 1); a.dispose(); this.inherit(seat); }
+  // Nobody moves what he was moving any more.
+  inherit(seat) { if (this.leads) for (const e of this.ctx.enemies) if (e.alive && e.strings && e.owner === seat) this.claim(e); }
+  say(k, m = {}, seat) { this.send({ k, e: this.epoch, ...m }, seat); }
+
+  // ---- a life, a place ------------------------------------------------------------------------------------------------
+  begin(life) { this.life = life; this.next = life * 100 + 1; this.later = this.later.filter((q) => q.m.e >= this.next); for (const a of this.allies) { a.dark = 1; a.raised = 0; } }
+  // Before the place is filled. The more they are, the more there is in it.
+  enter(build) {
+    this.epoch = this.next; this.count = 0; this.wait = 0; this.pending = new Map(); this.crowd(build);
+    for (const a of this.allies) { a.seen = false; a.raised = 0; }
+  }
+  entered() { this.dress = ''; this.say('here'); const L = this.later; this.later = []; for (const q of L) this.hear(q.m, q.seat); }
+  crowd(build) {
+    const n = this.size - 1; if (n < 1 || build.crowd || !build.spawns?.length) return; build.crowd = n; const rng = makeRng(hash(build.seed || 0, 91)), L = build.spawns, plain = L.filter((s) => !ALONE.has(s.type) && !s.still);
+    for (const s of L) if (ALONE.has(s.type)) s.hp = (s.hp ?? ENEMIES[s.type].hp) * (1 + HARDER * n);
+    const more = Math.min(plain.length * n, Math.round(plain.length * MORE * n)); for (const s of rng.shuffle([...plain, ...plain]).slice(0, more)) { const a = rng.range(0, Math.PI * 2), q = this.floor(build, s.x + Math.sin(a) * 1.3, s.z + Math.cos(a) * 1.3, s); L.push({ ...s, x: q.x, z: q.z, yaw: s.yaw + rng.range(-0.7, 0.7) }); }
+  }
+  floor(build, x, z, or) { const { kit } = this.ctx, w = this.ctx.world, f = kit.floorAt(x, z, w); if (f < -0.5) return or; const m = kit.moveCircle(or.x, or.z, 0.35, x - or.x, z - or.z, w, {}); return { x: m.x, z: m.z }; }
+  // They do not all come in by the same foot of ground.
+  door(e) { const s = this.seat - (this.size - 1) / 2, x = e.x + Math.cos(e.yaw) * s * 0.8, z = e.z - Math.sin(e.yaw) * s * 0.8; return this.floor(null, x, z, e); }
+
+  // ---- words ----------------------------------------------------------------------------------------------------------
+  hear(m, seat) {
+    const a = this.ally(seat); if (!a) return; a.heard = this.now = this.clock(); if (m.k !== 'away') a.away = false;
+    if (m.e > this.epoch) { this.later.push({ m, seat }); return; } if (m.e < this.epoch && m.k !== 'me' && m.k !== 'away') return;
+    const f = this['on_' + m.k]; if (f) f.call(this, m, a);
+  }
+  on_me(m, a) { a.wear(m); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); }
+  on_away(m, a) { a.away = true; this.inherit(a.seat); }
+
+  // Where everybody is.
+  see(bytes, seat) {
+    const a = this.ally(seat); if (!a || bytes.byteLength < 8) return; const h = headOf(bytes); if (h.kind !== 1) return; this.now = this.clock(); a.tick(h.ms); if (h.epoch !== a.epoch) { a.epoch = h.epoch; a.strings.n = 0; a.seen = false; } if (h.epoch !== this.epoch) return; const t = h.ms / 1000;
+    for (let i = 0; i < h.n; i++) {
+      const id = idAt(h, i); if (id >= 60000) { a.strings.push(h, i, t); continue; }
+      const e = this.find(id), u = turnAt(h, i); if (!e || !e.alive) continue; if (u !== e.turn || e.owner !== seat) { if (!this.better(e, u, seat)) continue; this.give(e, seat, u); } e.strings?.push(h, i, t); e.heard = this.now;
+    }
+  }
+  find(nid) { for (const e of this.ctx.enemies) if (e.nid === nid) return e; return null; }
+
+  // ---- whose they are -------------------------------------------------------------------------------------------------
+  better(e, turn, seat) { return turn > e.turn || (turn === e.turn && seat < e.owner); }
+  born(e, quiet) {
+    e.turn = 0; e.owner = this.leader; e.since = e.heard = this.now; if (!e.nid) e.nid = 1000 * (this.seat + 1) + ++this.count;
+    if (this.coming) { e.owner = this.coming.seat; } else if (!quiet) { e.owner = this.seat; const s = { ...e.spawn, nid: e.nid, weapon: e.weapon || '' }, m = { k: 'born', e: this.epoch, s, y: e.dark > 0 ? 1 : 0 }; this.births = this.births.filter((q) => q.e === this.epoch); this.births.push(m); this.send(m); }
+    if (e.owner !== this.seat) this.tie(e);
+  }
+  on_born({ s, y }, a) {
+    const { director, kit } = this.ctx; if (this.find(s.nid)) return; const at = this.epoch; this.pending.set(s.nid, 1);
+    const make = () => { if (at !== this.epoch || !this.pending.delete(s.nid) || this.find(s.nid)) return; this.drop(s.nid); this.coming = { seat: a.seat }; try { const e = director.add(s); director.cleared = false; if (y && !e.hunter) e.emerge(); } finally { this.coming = null; } };
+    const wait = kit.bodies?.([s]); if (wait?.then) wait.then(make, () => this.pending.delete(s.nid)); else make();
+  }
+  // It is not to come any more: it is here, or it has been.
+  drop(nid) { const { later, arrivals } = this.ctx.director, i = later.findIndex((s) => s.nid === nid), k = arrivals.findIndex((q) => q.spec.nid === nid); if (i >= 0) later.splice(i, 1); if (k >= 0) arrivals.splice(k, 1); }
+  tie(e) { if (e.strings) return; if (e.blow || e.act) e.cancel(); this.ctx.director.release(e); e.hold = e.fright = e.opened = e.twist = 0; e.felled = false; e.strings = new Strings(); e.body.tie(e.strings); e.heard = this.now; }
+  give(e, seat, turn) { e.turn = turn; e.owner = seat; e.since = this.now; if (seat === this.seat) this.take(e); else this.tie(e); }
+  // It is ours: its own muscles, its own will. mind: what it was thinking, when whoever gives it has said so.
+  take(e, mind = e.mind) {
+    if (!e.strings) return; const lies = e.body.untie(), b = e.brain; e.strings = null; e.owner = this.seat; e.since = this.now; e.noticedAt = e.now; e.spin = e.mx = e.mz = e.kx = e.kz = 0; e.clipNow = null; e.settles = true; e.crawling = false;
+    if (mind) { for (const k in mind) if (k !== 'state' && k !== 't' && k in b && typeof b[k] !== 'function') { try { b[k] = mind[k]; } catch { /* only read */ } } } if (e.missing) { if (e.weapon && !e.hasR) e.weapon = null; b.maimed(); }
+    if (lies && !e.lying && !e.asleep) { e.body.topple(); e.hold = 0.75; if (e.legs < 2) e.crawling = true; else e.felled = true; }
+  }
+  claim(e) { if (!e.strings) return; e.turn++; this.take(e); this.say('mine', { n: e.nid, u: e.turn }); }
+  on_mine({ n, u }, a) { const e = this.find(n); if (e?.alive && this.better(e, u, a.seat)) this.give(e, a.seat, u); }
+  on_yours({ n, to, u, s }) {
+    const e = this.find(n); if (!e?.alive || !this.better(e, u, to)) return; if (to === this.seat && e.strings) { e.hp = s.hp; e.aware = s.aware; e.asleep = s.asleep; e.lying = s.lying; e.poiseLeft = s.poise; e.guard = false; e.eyesTo = e.aware ? 0.8 : 0; this.note(e, s.mind); }
+    this.give(e, to, u);
+  }
+  note(e, mind) { e.mind = mind; }
+  on_mind({ n, s }, a) { const e = this.find(n); if (e?.strings && e.owner === a.seat) this.note(e, s); }
+  mindOf(e) { const s = SMALL(e.brain); delete s.state; delete s.t; return s; }
+  // Each of them goes to whoever is clearly nearer.
+  share() {
+    const { hero, enemies } = this.ctx, L = this.there.filter((a) => a.alive);
+    for (const e of enemies) {
+      if (!e.alive) continue; if (e.strings) { if (this.now - e.heard > LOST && this.leads) this.claim(e); continue; }
+      if (!L.length || e.blow || e.act || e.hold > 0 || e.fright > 0 || e.doom > 0 || e.dark > 0.3 || e.rising || e.body.tumble || this.now - e.since < KEEPS) continue;
+      let to = null, bd = hero.alive && !this.ctx.run.waking ? Math.hypot(e.x - hero.x, e.z - hero.z) - NEARER : 1e9; for (const a of L) { const d = Math.hypot(e.x - a.x, e.z - a.z); if (d < bd) { bd = d; to = a; } } if (!to) continue;
+      const u = e.turn + 1; this.say('yours', { n: e.nid, to: to.seat, u, s: { hp: e.hp, aware: e.aware, asleep: e.asleep, lying: e.lying, poise: e.poiseLeft, mind: this.mindOf(e) } }); this.give(e, to.seat, u);
+    }
+  }
+  rouse(e) { if (this.now - (e.roused || -9) < 1) return; e.roused = this.now; this.say('rouse', { n: e.nid }, e.owner); }
+  on_rouse({ n }) { const e = this.find(n); if (e?.alive && !e.strings) { if (e.asleep) e.getUp(); else e.notice(); } }
+
+  // One step of somebody another phone moves.
+  hang(e, dt) {
+    const a = this.ally(e.owner), o = a && e.strings.at(a.time(this.delay)), d = this.ctx.director, x = e.x, z = e.z;
+    if (o) {
+      const f = o.flags, p = PHASES[f & 7]; e.x = o.x; e.z = o.z; e.yaw = o.yaw; const k = 1 - Math.exp(-14 * dt), far = Math.hypot(e.x - x, e.z - z) > 1.5; e.vx += ((far ? 0 : (e.x - x) / dt) - e.vx) * k; e.vz += ((far ? 0 : (e.z - z) / dt) - e.vz) * k;
+      e.hp = Math.min(e.hp, Math.max(o.hp, 0.001)); e.eyes = e.eyesTo = o.eyes; e.guard = !!(f & F.guard); e.ward = !!(f & F.ward); e.lying = !!(f & F.lying); e.asleep = !!(f & F.asleep); e.crawling = e.legs < 2; e.felled = !!(f & F.low) && !e.asleep && !e.crawling; e.opened = f & F.open ? 0.2 : 0;
+      if (p !== e.phase) { e.phase = p; if (p === 'wind') d.voice(e, 'attack'); else if (p === 'hit') d.voice(e, 'swing'); }
+      if (f & F.aware && !e.aware) { e.aware = true; e.noticedAt = e.now; e.suspicion = 1; this.ctx.bus.emit('notice', { who: e }); if (!e.def.mute) d.voice(e, 'alert'); }
+      const lost = o.missing & ~e.missing; if (lost) { e.body.lose(lost); if (e.weapon && !e.hasR) { e.body.drop(); e.weapon = null; } }        // the word that said how has not come
+    } else e.vx = e.vz = 0;
+    const h = this.ctx.hero; e.dx = h.x - e.x; e.dz = h.z - e.z; e.d = Math.hypot(e.dx, e.dz) || 1e-4; e.yawTo = Math.atan2(e.dx, e.dz); e.los = true; e.place(); e.body.update(dt);
+  }
+
+  // ---- what happens to them -------------------------------------------------------------------------------------------
+  mine(who) { const h = this.ctx.hero; return who === h || who?.echoOf === h; }
+  // Our blade in one of them, a blow in our own flesh: the others see and hear it.
+  hit({ attacker, target, contact: c, result: r }) {
+    if (this.hearing || !r || r.kind === 'none' || r.kind === 'dodge') return; const me = target === this.ctx.hero; if (!me && (!this.mine(attacker) || !target.nid)) return;
+    this.say('hit', { n: me ? -1 : target.nid, s: c.seg, g: c.edge, p: xyz(c.point), v: xyz(c.vel), r: brief(r) });
+  }
+  told(f) { this.hearing = true; try { f(); } finally { this.hearing = false; } }
+  on_hit({ n, s, g, p, v, r }, a) {
+    const target = n === -1 ? a : this.find(n); if (!target?.body) return; const vel = of3(v), result = { sever: -1, stop: 0.05, dmg: 0, bite: 0, power: 1, ...r }, contact = { target, seg: s, edge: g, point: of3(p), vel, speed: Math.hypot(...v) }; if (target !== a) target.lastBy = a;
+    target.body.flash?.(); if (target.body.gore && s >= 0) target.body.gore[s] = Math.min(1, target.body.gore[s] + 0.25 + result.dmg * 0.35 + result.bite * 0.5); this.told(() => this.ctx.bus.emit('hit', { attacker: a, target, contact, result }));
+  }
+  sever({ target, seg, point, dir, result }) { if (!this.hearing && target.nid && !result?.corpse && !target.strings) this.say('cut', { n: target.nid, s: seg, p: xyz(point), d: xyz(dir), r: brief(result) }); }
+  burst({ target, seg, point, dir, result }) { if (!this.hearing && target.nid && !result?.corpse && !target.strings) this.say('cut', { n: target.nid, s: seg, p: xyz(point), d: xyz(dir), r: brief(result), b: 1 }); }
+  on_cut({ n, s, p, d, r, b }, a) {
+    const e = this.find(n); if (!e?.body || (!b && e.missing & (1 << s))) return; const point = of3(p), dir = of3(d), result = { ...r }; e.lastBy = a; if (b) { if (!e.body.burst?.(s)) return; } else e.body.sever(s, point, dir, r.power || 1, result); if (e.weapon && !e.hasR) e.weapon = null;
+    this.told(() => this.ctx.bus.emit(b ? 'burst' : 'sever', { target: e, seg: s, point, dir, result }));
+  }
+  kill({ target: e, result: r, contact: c }) {
+    if (this.hearing || !e.nid || e.strings) return; const v = c?.vel, l = v ? Math.hypot(v.x, v.y, v.z) || 1 : 1, h = this.ctx.hero, fall = r?.kind === 'fall';
+    this.say('dead', { n: e.nid, r: brief(r), k2: r?.kind, d: v ? [v.x / l, v.y / l, v.z / l] : fall ? [0, 0, 0] : [Math.sin(e.yaw) * 0.6, 0.1, Math.cos(e.yaw) * 0.6], p: c?.point ? xyz(c.point) : [e.x, 1.2, e.z], m: this.mine(e.lastBy) || e.lastBy === h ? 1 : 0 });
+    if (e.type === 'precedent') this.forget();
+  }
+  on_dead({ n, r = {}, d = [0, 0, 0], p, q, m }, a) {
+    this.pending?.delete(n); this.drop(n); const e = this.find(n); if (!e?.alive) return; if (e.blow || e.act) e.cancel(); const result = { sever: -1, dmg: 0, bite: 0, power: 1, truth: null, crit: false, kind: 'flesh', ...r, kill: true, burn: undefined }, dir = of3(d), point = of3(p || [e.x, 1, e.z]);
+    e.strings = e.body.strings = null; e.alive = false; e.hp = 0; e.lastBy = a; e.body.die(dir, q ? 0.2 : result.power, point, result); if (q) { e.buried = true; e.phase = 'down'; e.eyes = e.eyesTo = 0; this.ctx.director.release(e); this.ctx.director.kills++; return; }
+    e.over(); this.told(() => this.ctx.bus.emit('kill', { target: e, attacker: a, result, other: true })); if (e.type === 'precedent') this.forget(); if (m && e.type !== 'noble') this.game.witness(e, SHARE);
+  }
+  // Who he was before is laid to rest, whoever did it: it was the life of the one who opened the door.
+  forget() { if (this.game.run.shared?.own) this.game.remember(this.ctx.kit.meta.forgetLast); }
+
+  // One of ours reaches one of them. He is the only one who knows whether his blade was up.
+  strike(e, a, c, b) { this.say('struck', { n: e.nid, s: c.seg, g: c.edge, p: xyz(c.point), v: xyz(c.vel), o: c.falloff ?? 1, m: SMALL(b.move), w: e.armed ? e.weapon : null }, a.seat); }
+  on_struck({ n, s, g, p, v, o, m, w }) {
+    const { hero, kit } = this.ctx, e = this.find(n); if (!e || !hero.alive) return; const vel = of3(v), point = of3(p), contact = { target: hero, seg: s, edge: g, point, vel, speed: Math.hypot(...v), falloff: o, t: 0.5, along: 0.5, u: 1, order: 0, weapon: false, waist: false, level: 0, strike: null };
+    const r = kit.applyHit(e, hero, contact, m, w ? DEAD_ARMS[w] || null : null, hero.mods || {}); if (r && !['dodge', 'parry', 'none', 'clash'].includes(r.kind) && m.push) e.repel(m.push);
+  }
+  hurt({ hero }) { if (hero === this.ctx.hero && this.game.paused && this.busy) this.ctx.ui.close?.(); }          // nobody goes on looking into his bag while they eat him
+  whistle(a) { const j = this.game.juice, d = WEAPONS[a.weapon], h = this.ctx.hero; if (Math.hypot(a.x - h.x, a.z - h.z) < 12) j.play(d?.swing || 'swing_light', j.at(a.x, a.z, { gain: 0.5 })); }
+  power({ hero, id }) { if (hero === this.ctx.hero) this.say('power', { i: id }); }
+  on_power({ i }, a) { const h = this.ctx.hero; if (a.here && Math.hypot(a.x - h.x, a.z - h.z) < 14) this.ctx.bus.emit('power', { hero: a, id: i }); }
+  // Black magic is seen by everybody. What it does is done by whoever called it.
+  cast({ hero, id, what, call }) { if (hero !== this.ctx.hero || !['begin', 'broken', 'sent'].includes(what)) return; this.say('cast', { i: id, w: what, y: hero.yaw, c: { wind: call?.wind, power: call?.power } }); }
+  on_cast({ i, w, y, c }, a) {
+    const { magic, bus, hero } = this.ctx, def = SPELLS[i]; if (!def || !a.here || Math.hypot(a.x - hero.x, a.z - hero.z) > 14) return; a.yaw = y; const work = w === 'sent' ? WORKS[i]?.({ ...this.ctx, enemies: [] }, a, def, c) : null;
+    bus.emit('cast', { hero: a, id: i, what: w, call: { ...c, def }, work: work || null }); if (work?.step) magic.running.push(work);
+  }
+
+  // ---- those who fall -------------------------------------------------------------------------------------------------
+  // Is anybody of them still on his feet?
+  get hope() { return this.allies.some((a) => !a.away && (a.alive || a.epoch !== this.epoch)); }
+  fell(a) { this.ctx.audio.play('death', { gain: 0.35 }); this.ctx.ui.buzz?.([20, 60, 20]); this.game.run.lines.say?.(PARTY.down, 2.8, 'low', 5); a.raised = 0; }
+  // Whoever stands beside him, quietly, for long enough, gives him some of his own light.
+  raise(dt) {
+    const { hero, director, stage } = this.ctx, calm = hero.alive && hero.phase === 'free' && hero.speed < 0.4 && director.engaged === 0;
+    for (const a of this.allies) {
+      if (!a.here || a.alive) { a.raised = 0; continue; } const p = a.body.pos, near = calm && Math.hypot(p[0] - hero.x, p[2] - hero.z) < RAISE.near; a.raised = near ? a.raised + dt : Math.max(0, a.raised - dt * 2);
+      if (near && Math.floor(a.raised * 5) !== Math.floor((a.raised - dt) * 5)) stage.fx.soul?.({ x: hero.x, y: 1.2, z: hero.z }, (o) => { o.x = p[0]; o.y = 0.3; o.z = p[2]; return o; }, 1, () => {});
+      if (a.raised > RAISE.time) { a.raised = 0; hero.light = Math.max(Math.min(hero.light, RAISE.least), hero.light - RAISE.cost); this.say('up', {}, a.seat); this.game.juice.play('light_in', { gain: 0.7 }); }
+    }
+  }
+  on_up() { this.game.run.raised(RAISE.light); }
+
+  // ---- the way out ----------------------------------------------------------------------------------------------------
+  // The place lets them go when they are all at the same edge of it. Those who lie on the ground are carried.
+  leave(dt, build) {
+    const { hero, run, ui } = this.ctx, up = [...(hero.alive ? [hero] : []), ...this.allies.filter((a) => !a.away && (a.alive || a.epoch !== this.epoch))], at = (p, x, r) => Math.hypot(p.x - x.x, p.z - x.z) < x.r + r; this.wait = Math.max(0, this.wait - dt);
+    for (let i = 0; i < build.exits.length; i++) {
+      const x = build.exits[i], here = hero.alive && at(hero, x, 0), all = up.every((p) => (p === hero || p.here) && at(p, x, WAITS)); if (here && !all && this.wait <= 0) { this.wait = 7; ui.whisper(PARTY.wait, { dur: 2.6 }); }
+      if (!this.leads || !all || !up.some((p) => at(p, x, 0)) || run.leaving) continue; const sent = run.onward(x), m = { i, t: this.epoch + 1, ...sent }; this.say('pass', m); this.on_pass(m); return;
+    }
+  }
+  on_pass({ i, t, next, followers, pack, near }) { const { run, build } = this.ctx; if (this.next >= t) return; this.next = t; run.leave(build.exits[i], { next, followers, pack, near }); }
+
+  // ---- what hunts them -------------------------------------------------------------------------------------------------
+  hunted(m) { this.say('hunt', m); }
+  on_hunt(m, a) { if (a.seat === this.leader) this.ctx.run.hunt.echo?.(m); }
+  // What one of them has laid down is there for the others.
+  on_left({ i, x, z, l }) { this.ctx.run.marks.lay?.(i, x, z, l); }
+  on_took({ i, l }) { this.ctx.run.marks.taken?.(i, l); }
+
+  // ---- time ------------------------------------------------------------------------------------------------------------
+  step(dt) {
+    const { hero, kit, world, run } = this.ctx; for (const a of this.allies) a.step(dt, this.delay);
+    if (hero.alive && run.playing) for (const a of this.there) { if (!a.alive) continue; const dx = hero.x - a.x, dz = hero.z - a.z, d = Math.hypot(dx, dz); if (d < WIDE) { const p = Math.min(WIDE - d, 1.1 * dt), u = d > 0.02 ? dx / d : Math.cos(this.seat * 2.1), v = d > 0.02 ? dz / d : Math.sin(this.seat * 2.1), m = kit.moveCircle(hero.x, hero.z, hero.radius, u * p, v * p, world, {}); hero.x = m.x; hero.z = m.z; } }
+    this.raise(dt);
+  }
+  frame(real) {
+    this.now = this.clock(); if (!this.epoch) return; const { run } = this.ctx;
+    for (const a of this.allies) if (!a.away && this.now - a.heard > AWAY) { a.away = true; this.inherit(a.seat); }
+    if ((this.asked -= real) <= 0) { this.asked = 0.25; if (run.state === 'place') this.share(); this.mirror(); }
+    if ((this.minds -= real) <= 0) { this.minds = 1; for (const e of this.ctx.enemies) if (e.alive && !e.strings && e.aware && (ALONE.has(e.type) || e.type === 'ancien')) this.say('mind', { n: e.nid, s: this.mindOf(e) }); }
+    if (run.fallen && !this.hope) run.death();
+    this.owed = Math.min(EVERY * 2, this.owed + real); if (this.owed < EVERY) return; this.owed -= EVERY; if (this.busy) this.tell();
+  }
+  // What he wears, when it changes.
+  mirror() { const h = this.ctx.hero, m = { look: h.look, weapon: h.snapped ? null : h.weapon, second: h.second || null }, key = JSON.stringify(m); if (key === this.dress || !h.body) return; this.dress = key; this.say('me', m); }
+  tell() {
+    const { hero, enemies, run } = this.ctx, k = this.packet, n = ++this.tick; if (!hero.body) return; k.begin(this.seat, this.epoch, this.now * 1000);
+    k.add({ id: 60000 + this.seat, turn: 0, x: hero.x, z: hero.z, yaw: hero.yaw, hp: Math.max(0, hero.light), eyes: 0, flags: code(hero.phase) | (hero.alive ? 0 : F.dead) | (run.waking || run.state !== 'place' && hero.alive ? F.waking : 0) | (hero.body.sheath?.away ? F.away : 0) | (hero.iframe ? F.safe : 0) }, hero.body);
+    for (const e of enemies) {
+      if (!e.alive || e.strings || !e.body.ready || !(e.aware ? n % 4 : (n + e.nid) % 6 === 0)) continue; if (!k.room) { this.show(k.done()); k.begin(this.seat, this.epoch, this.now * 1000); }
+      k.add({ id: e.nid, turn: e.turn, x: e.x, z: e.z, yaw: e.yaw, hp: e.hp, eyes: e.eyes, flags: code(e.phase) | (e.guard ? F.guard : 0) | (e.ward ? F.ward : 0) | (e.low ? F.low : 0) | (e.opened > 0 ? F.open : 0) | (e.aware ? F.aware : 0) | (e.asleep ? F.asleep : 0) | (e.lying ? F.lying : 0) }, e.body);
+    }
+    this.show(k.done());
+  }
+}
+const code = (p) => Math.max(0, PHASES.indexOf(p === 'cast' || p === 'use' ? 'free' : p));

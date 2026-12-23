@@ -48,12 +48,13 @@ export class Director {
     this.frozen = false; this.wide = null; this.dim = 0; if (c.stage) c.stage.shown = this.shown;
     this.crowns = (build.props || []).filter((p) => CROWNS[p.id]).map((p) => { const [u, b, rx, rz] = CROWNS[p.id], s = p.s || 1; return { x: p.x + u * s * (p.flip ? -1 : 1), z: p.z - b * s, rx: rx * s, rz: rz * s, fx: p.x, fz: p.z }; });
     this.tall = (build.solids || []).filter((q) => q.type === 'seg' && q.h > 1.3 && Math.abs(q.x2 - q.x1) > 0.05);
+    this.entering = true; let nid = 0;                                                       // these are the same for everybody who comes in: nobody has to announce them
     for (const s of build.spawns || []) {
-      const spec = { ...s, weak: !!s.weak };
+      const spec = { ...s, weak: !!s.weak, nid: ++nid };
       this.count++;
       if (s.trigger === 'later' || this.ctx.enemies.length >= MAX_ALIVE) this.later.push(spec); else this.add(spec);
     }
-    (followers || []).slice(0, 3).forEach((f, i) => { this.count++; this.arrivals.push({ at: 3 + i * 0.55, spec: { ...f, trigger: 'hunt', group: 'followers' } }); });
+    (followers || []).slice(0, 3).forEach((f, i) => { this.count++; this.arrivals.push({ at: 3 + i * 0.55, spec: { ...f, trigger: 'hunt', group: 'followers', nid: 900 + i } }); }); this.entering = false;
     this.cleared = this.count === 0;
   }
   add(spec) {
@@ -64,7 +65,7 @@ export class Director {
     if (e.trigger !== 'hunt') { if (pose === 'lie') e.lieDown(); else if (e.trigger === 'wake') e.sleep(pose); }
     if (e.trigger === 'near') e.dull = 0.6;                       // lost in what it does: it must feel you close
     if (spec.still) { e.still = true; this.count--; }             // never moves, never counts
-    this.ctx.enemies.push(e);
+    this.ctx.enemies.push(e); this.ctx.net?.born(e, this.entering);
     if (e.trigger === 'hunt') { e.aware = true; e.noticedAt = this.time; e.eyesTo = 0.8; this.ctx.bus.emit('notice', { who: e }); e.brain.go(e.brain.home || 'hunt'); }
     return e;
   }
@@ -103,7 +104,7 @@ export class Director {
     if (!this.cleared && alive === 0 && !this.later.length && !this.arrivals.length) { this.cleared = true; this.ctx.bus.emit('clear', { build: this.build }); }
   }
   get alive() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && !e.still) n++; return n; }
-  get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware) n++; return n; }
+  get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.strings && e.d > 9)) n++; return n; }          // what is after somebody else, further away, is his
 
   // What the hero lets them hear: his step if he does not hold it back, a blow, a fall.
   listen(dt) {
@@ -184,7 +185,7 @@ export class Director {
   // Whom a blow can touch: the hero, and the other dead when it is wide enough.
   targetsOf(e) {
     const T = this.targets, h = this.ctx.hero; T.length = 0;
-    if (h.alive) T.push(h);
+    if (h.alive) T.push(h); if (this.ctx.net) for (const a of this.ctx.net.there) if (a.alive) T.push(a);
     if (e.blow && e.blow.move.dmg > 0) for (const o of this.ctx.enemies) if (o !== e && o.alive && !o.lying && Math.abs(o.x - e.x) < 5 && Math.abs(o.z - e.z) < 5) T.push(o);
     return T;
   }
@@ -212,7 +213,7 @@ export class Director {
     for (let i = R.length - 1; i >= 0; i--) if (this.time >= R[i].at) { const e = R[i].e; R.splice(i, 1); if (e.alive && !e.aware) { if (e.asleep) e.getUp(); else e.notice(); } }
     if (!h.alive || this.frozen) return;
     for (const e of this.ctx.enemies) {
-      if (!e.alive || !e.asleep || e.rising) continue;
+      if (!e.alive || !e.asleep || e.rising || e.strings) continue;
       if (e.trigger === 'near' && e.def.voice !== 'flayed' && e.d < 2.6) { e.getUp(); continue; }
       // They let you walk past. Then the one behind you, then the others.
       if (e.trigger === 'wake' && ((h.z < e.z - 1.6 && e.d < 7) || e.d < 1.05)) {
@@ -233,7 +234,7 @@ export class Director {
     if (d > room) { h.x = g.x + (dx / d) * room; h.z = g.z + (dz / d) * room; h.vx *= 0.3; h.vz *= 0.3; }
   }
   arrive() {
-    const c = this.ctx;
+    const c = this.ctx; if (c.net && !c.net.leads) return;                                  // one phone decides who comes, and says it
     for (let i = this.arrivals.length - 1; i >= 0; i--) {
       const a = this.arrivals[i];
       if (this.time < a.at || this.alive >= MAX_ALIVE) continue;
@@ -265,10 +266,10 @@ export class Director {
   }
 
   // ------------------------------------------------------------ fear
-  onKill({ target, result }) {
+  onKill({ target, result, other }) {
     if (!target || target.team !== 'dead') return;
     this.kills++;
-    this.heard(6);
+    if (!other) this.heard(6);
     // A death cry carries. Those who stand next to it turn round, the others answer from the dark.
     for (const o of this.ctx.enemies) if (o.alive && !o.aware && !o.asleep && !o.still && o.def.voice === 'flayed' && Math.hypot(o.x - target.x, o.z - target.z) < 17) this.rouse(o, (Math.hypot(o.x - target.x, o.z - target.z) < 5.5 ? 0.15 : 0.8) + o.rng.range(0, 0.9));
     const head = result?.sever === 2, true_ = result?.crit || result?.truth;
@@ -295,6 +296,7 @@ export class Director {
         a.sx -= dx * s * ma * 2; a.sz -= dz * s * ma * 2; b.sx += dx * s * mb * 2; b.sz += dz * s * mb * 2;
         if (d < min) { const p = Math.min((min - d) * 0.5, 2.4 * dt); a.nudge(-dx * p * ma * 2, -dz * p * ma * 2); b.nudge(dx * p * mb * 2, dz * p * mb * 2); }
       }
+      if (this.ctx.net && !a.strings) for (const o of this.ctx.net.there) if (o.alive) { const x = a.x - o.x, z = a.z - o.z, d = Math.hypot(x, z) || 1e-3, p = Math.min(a.radius + o.radius - d, 3 * dt); if (p > 0) a.nudge((x / d) * p * 0.7, (z / d) * p * 0.7); }
       if (!h.alive) continue;
       const dx = a.x - h.x, dz = a.z - h.z, min = a.radius + h.radius, d2 = dx * dx + dz * dz;
       if (d2 < min * min) {

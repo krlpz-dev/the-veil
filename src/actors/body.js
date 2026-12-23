@@ -46,7 +46,7 @@ export class Body {
     this.aim = new Aim(); this.anim.crossing = (clip) => this.aim.crossing(this, clip); this.aimAt = null; this.held = 0;                                 // the body our blows are for: `aimAt` if set, otherwise owner.target.body
     this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
     this.crawl = null; this.tumble = null; this.fallT = 0; this.seat = null; this.slip = { x: 0, z: 0, yaw: 0 }; this.agony = 0;
-    this.rag = null; this.still = 0; this.loose = []; this.stuck = []; this.dusk = 0;      // loose: what it left on the ground, stuck: what somebody left in it
+    this.rag = null; this.strings = null; this.still = 0; this.loose = []; this.stuck = []; this.dusk = 0;      // loose: what it left on the ground, stuck: what somebody left in it
 
     this.capsules = asset.capsules.map((c) => ({ ...edge(), seg: c.seg, joint: c.joint, la: c.a, lb: c.b, r: c.r, on: true }));
     this.skull = this.capsules.find((c) => c.seg === SEG.head) || this.capsules[0]; this.blade = edge(); this.haft = edge(); this.fists = { R: edge(), L: edge() }; this.weapon = null; this.def = null; this.edge = null; this.heft = 1; this.reach = 0.75;
@@ -227,6 +227,7 @@ export class Body {
     if (this.erased || (this.rag && this.asleep())) return;                       // a corpse at rest costs one draw call
     const pp = this.prevPos, pq = this.prevQuat; pp.set(this.pos); pq.set(this.quat);
     if (this.rag) { this.rag.read(this.pos, this.quat); this.x = this.pos[0]; this.z = this.pos[2]; }
+    else if (this.strings) { this.motion(dt); this.strings.pull(this); }
     else if (this.tumble) { this.tumble.read(this.pos, this.quat); this.falling(dt); }
     else { this.motion(dt); this.watch(); if (this.crawl) this.drag(dt); else if (this.slip.x || this.slip.z) this.aside(dt); this.anim.update(dt, this.yaw); layers(this, dt); this.pose(); }
     if (!this.ready) this.sheath.swung = this.other.swung = false; this.sheath.follow(dt); this.other.follow(dt); this.volumes();
@@ -301,6 +302,15 @@ export class Body {
     const g = u.uGore?.value; if (g) for (let s = 0; s < NSEG; s++) g[s] = this.gore[s];
   }
 
+  // ---- in somebody else's hands (src/net/strings.js)
+  tie(strings) { this.tumble?.remove(); this.tumble = this.crawl = this.seat = null; this.anim.low = null; this.anim.stop?.(); this.strings = strings; }
+  // Its own muscles again, from the pose in which it was held. True when it was on the ground and has to begin with that.
+  untie() {
+    if (!this.strings) return false; const held = this.strings.now.t >= 0; this.strings = null; this.anim.pose(null); if (!held || !this.ready || this.dead) return false; const s = { x: this.x, z: this.z, yaw: this.yaw };
+    this.local(this.pos, this.quat, s, A); this.local(this.prevPos, this.prevQuat, s, B); this.anim.adopt(A, B, this.dt); this.anim.join(0.25); this.react.calm(); this.feet.reset(); this.slip.x = this.slip.z = 0; this.lastX = this.x; this.lastZ = this.z; this.lastYaw = this.yaw;
+    return !!(this.missing & LEGLESS) || this.pos[1] < 0.45 * this.scale;
+  }
+
   // ---- being taken apart
   // What it had already lost when it was last seen does not grow back.
   lose(mask) { this.missing |= mask; for (let s = 0; s < NSEG; s++) if (mask & bit(s)) this.gore[s] = 1; this.applyMask(); }
@@ -329,7 +339,7 @@ export class Body {
     return phys.addRagdoll({ rest: a.rest, pos: this.pos, quat: this.quat, prevPos: this.prevPos, prevQuat: this.prevQuat, dt: this.dt, missing, mass: MASS[a.id] || 70, ref: this.owner || this, capsules: a.capsules, mat: a.flesh === 'black' ? 'bone' : 'flesh' });
   }
   // A leg is gone: the whole weight goes down on that side. A moment later it starts again, from the ground.
-  topple() { if (!this.rag && !this.tumble) { this.tumble = this.limp(); this.fallT = 0; } }
+  topple() { if (!this.rag && !this.tumble && !this.strings) { this.tumble = this.limp(); this.fallT = 0; } }
   // Swept off its feet, whole. It lies where it falls, and gets up from there.
   flatten(dir, power, point) {
     if (this.rag || this.tumble || this.crawl || this.erased) return false; this.topple(); this.anim.stop?.();

@@ -47,7 +47,7 @@ const HAND = `
 ........#....#....#.
 ........#....#...#..
 ........######......`;
-const parse = (s) => { const r = s.trim().split('\n'), w = Math.max(...r.map((l) => l.length)), t = new Uint8Array(w * r.length); r.forEach((l, y) => [...l].forEach((c, x) => { t[y * w + x] = c === '#' ? 100 : c === '+' ? 34 : 0; })); return { w, h: r.length, t }; };
+export const parse = (s) => { const r = s.trim().split('\n'), w = Math.max(...r.map((l) => l.length)), t = new Uint8Array(w * r.length); r.forEach((l, y) => [...l].forEach((c, x) => { t[y * w + x] = c === '#' ? 100 : c === '+' ? 34 : 0; })); return { w, h: r.length, t }; };
 export class Icon extends Sheet {
   constructor(src, tone = 245) { const p = parse(src); super(p.w + 4, p.h + 4); this.p = p; this.tone = new Uint8Array(this.w * this.h); this.full = tone; }
   // on: lit. Off: dim, and crossed by one scratch.

@@ -2,7 +2,7 @@ import { makeRng, hash } from '../core/rng.js';
 import { clamp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES } from '../data/biomes.js';
 import { GEAR, ON, somebody } from '../data/wear.js';
-import { REMAINS, ENDING } from '../data/texts.en.js';
+import { REMAINS, ENDING, PARTY } from '../data/texts.en.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
 import { Marks } from './marks.js';
@@ -18,7 +18,7 @@ import { Tally } from './tally.js';
 
 // One life: one place after the other, until he falls. The eye opens on it and closes on it, and never in between: there he only walks through the air of the country.
 const SHUT = 0.3, INTO = 0.5, OUT = 0.8;
-const LAST = 0.36, STAYS = 9; // the light that is left on a dead man; how long he lies in it, in seconds
+const LIGHT = 0.35, LAST = 0.36, STAYS = 9; // the light that is left on a dead man; how long he lies in it, in seconds
 
 export class Run {
   constructor(game) {
@@ -28,8 +28,11 @@ export class Run {
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
     this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this); this.tally = new Tally(this.ctx);
     this.tells = false; this.told = false; this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
+    this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who))];
   }
+  // What the world remembers: his own past, or that of whoever opened the door.
+  get world() { return this.shared || this.ctx.meta; }
   dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.hunt.dispose(); this.tally.dispose(); }
 
   // ---- small levers used by the scripts -------------------------------------------------------------------------------
@@ -59,25 +62,25 @@ export class Run {
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place behind the closed eyelid. Nothing is visible, nothing moves yet.
   // depart: the name of the place where he was hidden. Whoever is given a weapon (testers) was not hidden: his way begins on the road.
-  prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null, wear = null, biome = null, depart = null } = {}) {
-    const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
+  prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null, wear = null, biome = null, depart = null, shared = null, salt = 0 } = {}) {
+    this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.fallen = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
     this.co.clear(); this.first.end(); kit.feel.reset?.(); g.paused = 0; g.haste = 1; this.state = 'waiting'; ctx.director.leave(); this.setLid(1);
-    hero.look = { ...somebody(makeRng(hash(seed, 79))), ...from.wear };                    // somebody else, every time
+    hero.look = { ...somebody(makeRng(salt ? hash(seed, 79, salt) : hash(seed, 79))), ...from.wear };                    // somebody else, every time
     const start = depart || (!weapon && !kind && step === 1), go = () => this.begin(from, { seed, step, kind, biome, start }), wait = kit.clothes?.(hero.look); return wait ? wait.then(go) : go();
   }
   begin(from, { seed, step, kind, biome, start }) {
     const { ctx, g } = this, { kit, hero, relics, growth, things, stage } = ctx;
-    this.seed = seed; this.rng = makeRng(hash(seed, 77)); ctx.rng = makeRng(hash(seed, 78));
+    this.seed = seed; this.rng = makeRng(this.salt ? hash(seed, 77, this.salt) : hash(seed, 77)); ctx.rng = makeRng(this.salt ? hash(seed, 78, this.salt) : hash(seed, 78));
     this.offered.clear(); this.told = this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null; this.tally.reset();
     this.lines.since = 12; this.lines.busy = 0;
     hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); hero.manner?.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1); this.air(0);
-    this.plan = kit.planRun(seed, ctx.meta, { start }); this.regard.reset(step); this.omens.reset(); this.hunt.reset(seed);
+    this.plan = kit.planRun(seed, this.world, { start }); this.regard.reset(step); this.omens.reset(); this.hunt.reset(seed);
     this.firstLife = kit.meta.isFirstRun(ctx.meta);
     const node = this.nodeAt(step, kind, biome);
-    const go = () => { this.build(node); this.hidden = hide(this); this.state = 'ready'; }, wait = kit.need?.(kit.generateZone(node, ctx.meta));
+    const go = () => { this.build(node); this.hidden = hide(this); this.state = 'ready'; }, wait = kit.need?.(kit.generateZone(node, this.world));
     if (wait) return wait.then(go);
     go(); return null;
   }
@@ -92,7 +95,7 @@ export class Run {
   // The eye opens on a new life.
   open() {
     const { ctx, g } = this;
-    if (this.state !== 'ready') return;
+    if (this.state !== 'ready' || (ctx.ui.party && !ctx.ui.party.through(this))) return;
     if (this.tells && this.hidden && !this.told && !this.fell) { this.told = true; this.co.run(this.before()); return; }
     this.state = 'place'; this.playing = !this.hidden; this.started = g.time;
     g.remember(ctx.kit.meta.startRun);
@@ -111,20 +114,20 @@ export class Run {
   build(node, followers = []) {
     const { ctx, g } = this, { kit, stage, hero, director } = ctx;
     this.node = ctx.node = node; this.step = node.step; this.leaving = false; this.tally.moved();
-    const b = ctx.build = kit.generateZone(node, ctx.meta);
+    const b = ctx.build = kit.generateZone(node, this.world), net = ctx.net;
     if (this.curse) { this.haunt(b); this.curse = null; }
     ctx.world = kit.makeWorld(b); ctx.flow = new kit.Flow(ctx.world);
     kit.phys.clear?.();
-    kit.phys.setWorld(ctx.world);
-    hero.place(b.entry.x, b.entry.z, b.entry.yaw);
+    kit.phys.setWorld(ctx.world); net?.enter(b);
+    const at = net?.busy && b.kind !== 'depart' ? net.door(b.entry) : b.entry; hero.place(at.x, at.z, b.entry.yaw);
     g.aim(hero.x, hero.z);
     stage.build(b);
     g.juice.lead(0, true);
     ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node);
     director.enter(b, followers); this.omens.enter(b); this.hunt.enter(b);
-    this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
-    ctx.bus.emit('zone', { build: b, node });
+    this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
+    ctx.bus.emit('zone', { build: b, node }); net?.entered();
   }
 
   arrive() {
@@ -153,22 +156,25 @@ export class Run {
   }
 
   // ---- from one place to the next --------------------------------------------------------------------------------------
-  leave(exit) {
+  leave(exit, sent = null) {
     if (this.leaving || this.state !== 'place') return;
     this.leaving = true; this.playing = false;
-    const { hero } = this.ctx;
+    const { hero } = this.ctx; if (sent) { this.g.paused = 0; for (const h of this.co.list) this.co.stop(h); this.ctx.ui.close?.(); this.look(null); hero.gaze = null; if (hero.alive) hero.body.anim.pose(null); }     // the others are going: whatever he was looking at stays here
     hero.safe = 2;
     hero.auto = { x: hero.x + Math.sin(hero.yaw) * 3, z: hero.z + Math.cos(hero.yaw) * 3, speed: hero.pace };
-    this.co.run(this.pass(exit));
+    this.co.run(this.pass(exit, sent));
   }
-  *pass(exit) {
+  // Who follows, what hunts, and the place behind this edge.
+  onward(exit) { const { kit, director } = this.ctx; this.hunt.follow(); return { followers: director.followers || [], next: kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level), pack: this.hunt.pack, near: this.hunt.near }; }
+  // sent: the same, already decided for all of them (src/net/net.js).
+  *pass(exit, sent) {
     const { ctx, g } = this, { director, kit } = ctx;
     this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next();
     yield* tween(INTO, (k) => this.air(k));
-    this.hunt.follow(); const followers = director.followers || [], next = kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level);
-    director.leave();
+    const { followers, next, pack, near } = sent || this.onward(exit); this.hunt.pack = pack; this.hunt.near = near;
+    director.leave(); if (this.fallen) this.stands();
     g.remember(ctx.kit.meta.reachStep, next.step);
-    const wait = kit.need?.(kit.generateZone(next, ctx.meta), this.curse && next.step >= 5 ? ['abomination'] : []);
+    const wait = kit.need?.(kit.generateZone(next, this.world), this.curse && next.step >= 5 ? ['abomination'] : []);
     if (wait) yield wait;                                                     // a slow network: one simply walks a little longer
     this.build(next, followers); this.air(1);
     yield 0.06;                                                               // the first picture of a place is the slowest: nobody sees it
@@ -183,13 +189,14 @@ export class Run {
     const { hero, build, director } = this.ctx;
     this.co.update(real); this.watch(real); this.omens.update(real, sim);
     if (this.state !== 'place' || !build) return;
+    if (sim > 0 && !this.leaving && this.ctx.net?.busy && (this.playing || this.fallen)) this.ctx.net.leave(sim, build);
     this.lines.update(real); this.first.update(real);
     if (!hero.alive) return;
     this.hunt.show(real); if (sim > 0) this.tally.step(sim);
     if (this.playing && sim > 0) {
       this.t += sim; this.regard.step(sim); this.hunt.step(sim);
       this.marks.update(sim); this.lines.look(hero, director.engaged === 0);
-      if (this.playing) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
+      if (this.playing && !this.ctx.net?.busy) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
       if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }
     }
     if (build.kind === 'boss' && !this.met && director.engaged > 0) { this.met = true; this.lines.say(ENDING.kneel, 2.8, 'low', 4); }
@@ -197,7 +204,7 @@ export class Run {
 
   // A script that breaks must not take the thumb with it: when nobody tells anything any more and the hand was never given back, give it back.
   watch(real) {
-    const lost = !this.co.busy && !this.ctx.ui.busy && (this.state === 'place' ? !this.playing : this.state === 'dead' || this.state === 'over');
+    const lost = !this.fallen && !this.co.busy && !this.ctx.ui.busy && (this.state === 'place' ? !this.playing : this.state === 'dead' || this.state === 'over');
     this.orphan = lost ? (this.orphan || 0) + real : 0;
     if (this.orphan < 2) return;
     this.orphan = 0; console.warn('[run] a script was lost in', this.state);
@@ -219,12 +226,12 @@ export class Run {
     this.lines.remains(type);
   }
 
-  over(noble) { if (this.state === 'place') this.script(this.victory(noble)); }
+  over(noble) { if (this.fallen) this.raised(LIGHT); if (this.state === 'place') this.script(this.victory(noble)); }
 
   // Somebody one has been. Everything he had is there to be taken back, and nobody will meet him any more. One that was only your reflection, the black takes back.
   putDown(t) {
     if (t.spawn.own) { this.g.juice.swallow(t); return; } const p = this.node.precedent;
-    this.g.remember(this.ctx.kit.meta.forgetLast); this.marks.spoils(t, p || { on: [t.spawn.weapon, ...ON.map((k) => t.look?.[k])].filter((id) => id && GEAR[id]?.worth !== 0) });
+    if (!this.shared || this.shared.own) this.g.remember(this.ctx.kit.meta.forgetLast); this.marks.spoils(t, p || { on: [t.spawn.weapon, ...ON.map((k) => t.look?.[k])].filter((id) => id && GEAR[id]?.worth !== 0) });
   }
 
   // ---- the black page --------------------------------------------------------------------------------------------------
@@ -237,8 +244,8 @@ export class Run {
 
   // ---- death -----------------------------------------------------------------------------------------------------------
   death() {
-    if (this.state === 'dead') return;
-    const { ctx, g } = this, { hero, kit, stage, audio } = ctx;
+    if (this.state === 'dead') return; if (!this.fallen && this.state === 'place' && this.ctx.net?.hope) { this.falls(); return; }
+    const { ctx, g } = this, { hero, kit, stage, audio } = ctx, was = this.fallen; this.fallen = false;
     this.state = 'dead'; this.playing = false; this.hurry = false;
     hero.spoil(); hero.alive = false; hero.phase = 'down'; hero.light = 0;
     // first of all, what must not be lost
@@ -251,14 +258,26 @@ export class Run {
     audio.music(null, { fade: 0.5 }); this.score = null; audio.play('death', { gain: 1 }); audio.duck(0.85, 2.6);
     stage.gaze.die?.();
     const d = g.blow || { x: 0, y: 0, z: 0, px: hero.x, py: 1.2, pz: hero.z, power: 0.4 };
-    hero.body.look?.(null); hero.body.die({ x: d.x, y: d.y, z: d.z }, d.power, { x: d.px, y: d.py, z: d.pz });
+    hero.body.look?.(null); if (!was) hero.body.die({ x: d.x, y: d.y, z: d.z }, d.power, { x: d.px, y: d.py, z: d.pz });
     this.look(null);
     this.co.run(this.dying());
   }
+  // He is down, and he is not alone: nothing is over. He lies there and looks at the others, until one of them comes and stays beside him, or until there is nobody left.
+  falls() {
+    const { ctx, g } = this, { hero, stage, audio, feel } = ctx, d = g.blow || { x: 0, y: 0, z: 0, px: hero.x, py: 1.2, pz: hero.z, power: 0.4 }; this.fallen = true; this.playing = false; for (const h of this.co.list) if (!this.leaving) this.co.stop(h); g.paused = 0; ctx.ui.close?.(); this.look(null);
+    hero.spoil(); hero.alive = false; hero.phase = 'down'; hero.light = 0; feel.stop(0.13); feel.slow(0.2, 1.1); audio.play('death', { gain: 0.8 }); hero.body.look?.(null); hero.body.die({ x: d.x, y: d.y, z: d.z }, d.power, { x: d.px, y: d.py, z: d.pz }); stage.post.desat = 0.55; this.lines.say(PARTY.fallen, 3.4, 'low', 6);
+  }
+  // On his feet again, with what the other one had to give, or carried as far as the next place.
+  stands(light = LIGHT) {
+    const { hero, stage } = this.ctx, { x, z } = hero.body, yaw = hero.yaw; this.fallen = false; this.g.spawnHero(); hero.place(x, z, yaw); hero.alive = true; hero.light = light; hero.safe = 1.6; stage.post.desat = 0; hero.steer.mag = 0; this.g.blow = null;
+  }
+  raised(light) { if (!this.fallen || this.leaving) return; this.stands(light); this.co.run(this.gathers()); }
+  *gathers() { const { hero, audio } = this.ctx; audio.play('light_in', { gain: 0.8 }); hero.body.anim.pose('kneel'); yield 0.7; hero.body.anim.pose(null); yield 0.25; this.release(); }
   // His light draws back on him and stays there, and one line says it. Whatever killed him is still in the picture.
   // Whoever does not get up at once sees the light go out. When it comes back there is nobody on the ground any more: he will be met again.
   *dying() {
     const { ctx } = this, { ui, stage, audio, hero } = ctx; let t = 0, over = false, gone = false;
+    if (ctx.net) ui.whisper(null);        // nobody can raise him any more
     const dim = (k) => { const out = k > LAST ? (k - LAST) / (1 - LAST) : 0; stage.post.dying = k; stage.post.desat = clamp(t / 1.2) * 0.12; stage.lights.dark = Math.max(0.7 * clamp(t / 2), out); stage.lights.exposure = 1 + 0.6 * clamp(t / 2); stage.gaze.left = 1 - out; this.zoom = 1.1 + 0.35 * smooth(clamp(t / 8)); };
     yield (dt) => { t += this.hurry ? dt * 3 : dt; dim(LAST * smooth(t / 2)); return t >= 1.3; };
     ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins }).then(() => { over = true; });
@@ -271,6 +290,10 @@ export class Run {
     this.blink(1); yield* this.shut(0.32);
     audio.stop('fire', { fade: 0.5 }); audio.muffle(0);
     const wait = this.prepare(); this.co.run(this.again(wait));
+  }
+  // The others are ready, or the first of them is: a new life, the same one for all of them, whatever this phone was showing.
+  joined({ seed, meta, salt, life, own, ...o }) {
+    const { ui } = this.ctx, door = ui.screen?.begin ? ui.screen : null; this.co.clear(); let shut = null; if (door) { shut = new Promise((ok) => { door.onclose = ok; }); door.begin(); } else ui.close?.(); ui.whisper(null); const wait = this.prepare({ ...o, seed, salt, shared: { ...this.ctx.meta, ...meta, own } }); this.life = life; this.co.run(this.again(Promise.all([wait, shut])));
   }
   *again(shown) { yield shown; if (this.state !== 'ready') yield () => this.state === 'ready'; this.open(); }
 

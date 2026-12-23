@@ -1,0 +1,71 @@
+// Two and three phones that play together: each one is a thread with the whole game in it (net.worker.js), and what they say to each other takes the time it takes.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { phones } from './net.hub.js';
+import { F, Packet, Strings, headOf, idAt, turnAt, SIZE, HEAD } from '../src/net/strings.js';
+import { codeOf, newCode } from '../src/net/party.js';
+import { NJ } from '../src/anim/skeleton.js';
+
+const errors = async (h) => { for (const p of h.all) assert.deepEqual(await p.do('return T.errors'), [], `phone ${p.seat + 1}`); };
+const begin = async (h) => { await h.gather(); await Promise.all(h.all.map((p) => p.do('T.game.run.open()'))); await h.run(1.5, { until: async () => (await Promise.all(h.all.map((p) => p.do("return T.game.run.state === 'place' && T.ctx.net?.allies.every((a) => a.here)")))).every(Boolean) }); };
+const all = (h, code) => Promise.all(h.all.map((p) => p.do(code)));
+
+test('a body goes through the wire and comes out the same', () => {
+  const quat = new Float32Array(NJ * 4), pos = new Float32Array(NJ * 3); for (let i = 0; i < NJ; i++) { const q = [Math.sin(i), Math.cos(i * 2), Math.sin(i * 3 + 1), Math.cos(i + 2)], l = Math.hypot(...q); q.forEach((v, k) => { quat[i * 4 + k] = v / l; }); } pos.set([-12.34, 0.97, 41.2]);
+  const p = new Packet(); p.begin(2, 1203, 123456); p.add({ id: 3007, turn: 9, x: -12.3, z: 41.25, yaw: -3.1, flags: 2 | F.aware | F.safe, hp: 7.25, eyes: 1.7 }, { pos, quat, missing: 0x311 }); const b = p.done(), h = headOf(b), s = new Strings();
+  assert.equal(b.length, HEAD + SIZE); assert.deepEqual([h.seat, h.epoch, h.ms, h.n, idAt(h, 0), turnAt(h, 0)], [2, 1203, 123456, 1, 3007, 9]); s.push(h, 0, 1); const o = s.at(1);
+  for (const [a, w] of [[o.x, -12.3], [o.z, 41.25], [o.yaw, -3.1], [o.hp, 7.25], [o.eyes, 1.7], [o.hips[0], -12.34], [o.hips[1], 0.97], [o.hips[2], 41.2]]) assert.ok(Math.abs(a - w) < 2e-3, `${a} ${w}`); assert.equal(o.missing, 0x311); assert.equal(o.flags, 2 | F.aware | F.safe);
+  for (const i of [0, 4, 11, 15, 23]) { let d = 0; for (let k = 0; k < 4; k++) d += o.quat[i * 4 + k] * quat[i * 4 + k]; assert.ok(Math.abs(d) > 0.99999, `bone ${i}`); }
+});
+
+test('the code of a party survives being sent', () => {
+  const c = newCode(); assert.match(c, /^[a-z2-9]{10}$/); assert.deepEqual(codeOf('#j=' + c), { host: false, code: c }); assert.deepEqual(codeOf('#h=' + c), { host: true, code: c }); assert.equal(codeOf(''), null); assert.equal(codeOf('#j=<b>'), null);
+});
+
+test('three seats, one game: the fourth stays outside, and so does another version', async () => {
+  const h = await phones(5, { each: [{}, {}, {}, {}, { version: 'older' }] }); try {
+    const c = h.code; await h.all[0].do(`await T.party.open('${c}')`); await h.all[4].do(`await T.party.join('${c}')`); for (const i of [1, 2]) { await h.all[i].do(`await T.party.join('${c}')`); await h.rest(400); } await h.all[3].do(`await T.party.join('${c}')`); await h.rest(400);
+    assert.deepEqual(await all(h, 'return [T.party.state, T.party.me]'), [['open', 0], ['seated', 1], ['seated', 2], ['full', -1], ['old', -1]]);
+    await h.all[1].do('T.party.close()'); await h.rest(3200); assert.deepEqual(await h.all[3].do('return [T.party.state, T.party.me]'), ['seated', 1], 'the place of whoever leaves is free');
+  } finally { await h.close(); }
+});
+
+test('two of them go through the first places, and see the same dead', async () => {
+  const h = await phones(2, { start: { step: 1, weapon: 'hache' }, skill: 'expert' }); try {
+    await begin(h); await h.run(75, { pace: 4, until: async () => (await h.all[0].do('return T.ctx.net.epoch')) >= 103 }); await h.run(1, { pace: 2 }); await errors(h);
+    const [a, b] = await all(h, 'return { epoch: T.ctx.net.epoch, node: T.ctx.node.id, zones: T.log.filter((l) => l.k === "zone").map((l) => l.node), kills: T.log.filter((l) => l.k === "kill").map((l) => l.n + ":" + l.who).sort(), mine: T.game.run.kills }');
+    assert.ok(a.epoch >= 102, 'they go on'); assert.equal(a.epoch, b.epoch); assert.deepEqual(a.zones, b.zones); assert.deepEqual(a.kills, b.kills, 'whoever did it, everybody knows it'); assert.ok(a.kills.length >= 3);
+  } finally { await h.close(); }
+});
+
+// They stand still, and everything is said to them.
+const still = async (n, o, f) => { const h = await phones(n, { idle: true, start: { step: 3, weapon: 'epee', kind: 'feu' }, ...o }); try { await begin(h); await f(h, h.all); await errors(h); } finally { await h.close(); } };
+const put = (x, z) => `const h = T.ctx.hero, e = T.ctx.build.entry; h.x = h.body.x = e.x + ${x}; h.z = h.body.z = e.z - 3 + ${z}; h.safe = 0;`;
+
+test('one falls, the other stays beside him and shares his light; when both are down it is over, and the next life begins for both', () => still(2, {}, async (h, [a, b]) => {
+  await a.do(put(0, 0)); await b.do(put(0.9, 0)); await h.run(0.5); await b.do('T.ctx.hero.light = 0'); await h.run(0.6);
+  assert.deepEqual(await b.do('return [T.game.run.state, T.game.run.fallen, T.ctx.hero.alive]'), ['place', true, false]); assert.equal(await a.do('return T.ctx.net.allies[0].alive'), false); await h.run(4.2);
+  assert.deepEqual(await b.do('return [T.game.run.playing, T.game.run.fallen, T.ctx.hero.alive]'), [true, false, true]); assert.ok(Math.abs(await b.do('return T.ctx.hero.light') - 0.35) < 0.02); assert.ok(Math.abs(await a.do('return T.ctx.hero.light') - 0.8) < 0.02);
+  await a.do(put(6, -3) + 'h.light = 0;'); await h.run(1); await b.do('T.ctx.hero.light = 0'); await h.run(9, { pace: 3, until: async () => (await a.do('return T.party.life')) > 1 }); await h.run(4);
+  for (const r of await all(h, 'return [T.party.life, T.ctx.net.epoch, T.game.run.state, T.ctx.hero.alive, T.ctx.meta.deaths > 0, T.game.run.seed]')) assert.deepEqual(r.slice(0, 5), [2, 201, 'place', true, true]);
+}));
+
+test('no blade of theirs can touch the other; what one lays down the other can take', () => still(2, {}, async (h, [a, b]) => {
+  await a.do(put(0, 0) + 'h.yaw = Math.PI / 2;'); await b.do(put(1.3, 0)); await h.run(0.4); for (let i = 0; i < 4; i++) { await a.do('T.ctx.input.sim.line(1, 0, 120, 90)'); await h.run(0.8); } assert.equal(await b.do('return T.ctx.hero.light'), 1);
+  await a.do("T.game.run.marks.left([{ kind: 'item', id: 'herbs' }, { kind: 'item', id: 'bandage' }])"); await h.run(0.5); const rest = "T.game.run.marks.list.find((m) => m.kind === 'rest')"; assert.deepEqual(await b.do(`return ${rest}.items.map((t) => t.id)`), ['herbs', 'bandage']);
+  await b.do(`T.game.run.script(T.game.run.marks.rest(${rest}))`); await h.run(1.5); assert.equal(await a.do(`return ${rest}.done`), true, 'it is not there any more for whoever laid it down');
+}));
+
+test('the dead go to whoever is nearest, are taken by whoever strikes them, and strike both', () => still(2, {}, async (h, [a, b]) => {
+  await a.do(put(-3, 0)); await b.do(put(3, 0)); await h.run(0.4); await a.do("T.spawnedAt = 1; const e = T.ctx.director.add({ type: 'ancien', x: T.ctx.hero.x + 4.5, z: T.ctx.hero.z, yaw: 0, group: 7, trigger: 'hunt', weapon: 'epee_rouillee' }); e.nid"); await h.run(1.6);
+  const who = 'const e = T.ctx.enemies[0]; return [e.owner, !!e.strings, e.alive, +e.hp.toFixed(2)]'; assert.deepEqual((await b.do(who)).slice(0, 2), [1, false], 'it is nearer to the second one'); assert.deepEqual((await a.do(who)).slice(0, 2), [1, true]);
+  await h.run(9, { until: async () => (await b.do('return T.ctx.hero.light')) < 1 }); assert.ok(await b.do('return T.ctx.hero.light') < 1, 'and it hurts him');
+  await a.do("const e = T.ctx.enemies[0], h = T.ctx.hero; T.ctx.kit.applyHit(h, e, { target: e, seg: 1, t: 0.5, along: 0.5, edge: 'blade', point: { x: e.x, y: 1.2, z: e.z, set() {} }, vel: { x: 8, y: 0, z: 0 }, speed: 8, u: 1, weapon: false }, { name: 'slash', dmg: 0.6, bite: 0.3 }, h.weaponDef, {})");
+  assert.equal((await a.do(who))[1], false, 'struck: ours in the same instant'); await h.run(0.5); const [x, y] = await all(h, who); assert.ok(Math.abs(x[3] - y[3]) < 0.02 && x[3] < 2.4, 'the wound is the same on both sides');
+  await a.do('T.ctx.scorch(T.ctx.enemies[0], 99)'); await h.run(0.5); assert.deepEqual((await all(h, 'return T.ctx.enemies[0].alive')), [false, false]);
+}));
+
+test('the first of them leaves in the middle of it: the others go on, and the second one is the first', () => still(3, { start: { step: 3, weapon: 'epee', kind: 'solitude' } }, async (h, [a, b, c]) => {
+  await a.do('T.party.close()'); await h.run(1); assert.deepEqual(await Promise.all([b, c].map((p) => p.do('return [T.ctx.net.leads, T.ctx.net.allies.length, T.ctx.enemies.every((e) => !e.alive || e.owner > 0), T.ctx.enemies.length > 0]'))), [[true, 1, true, true], [false, 1, true, true]]); assert.equal(await a.do('return T.ctx.net'), null);
+  for (const p of [b, c]) await p.do('T.game.god = true; T.ctx.director.leave(); const x = T.ctx.build.exits[0], h = T.ctx.hero; h.x = h.body.x = x.x; h.z = h.body.z = x.z'); await h.run(4); assert.deepEqual(await Promise.all([b, c].map((p) => p.do('return T.ctx.net.epoch'))), [102, 102]);
+}));

@@ -1549,6 +1549,25 @@
       "You have been awake for a very long time."
     ]
   },
+  "PARTY": {
+    "seats": ["J1", "J2", "J3"],
+    "invite": "Invite",
+    "share": "Come and open the eye with me.",
+    "copied": "The link is copied. Send it to a friend.",
+    "opening": "The door is opening.",
+    "seeking": "Looking for the others.",
+    "seated": "Waiting for the first of you to begin.",
+    "running": "The others are already walking. You will wake up with them next time.",
+    "nobody": "Nobody answers yet. Ask your friend to keep the game open.",
+    "full": "There are already three of you.",
+    "old": "Your two games are not the same. Load the page again on both phones.",
+    "relay": "The network does not answer.",
+    "path": "These two phones cannot reach each other. Try with the same wifi.",
+    "wait": "Wait for the others.",
+    "fallen": "They can still raise you.",
+    "down": "One of you has fallen. Stay close to them.",
+    "gone": "One of you has left."
+  },
   "ENDING": {
     "kneel": "He knew who you were.",
     "hole": "The pupil is open."

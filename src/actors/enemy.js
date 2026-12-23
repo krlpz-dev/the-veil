@@ -3,6 +3,7 @@ import { clamp, wrapPi, yawOf, damp } from '../core/mathx.js';
 import { brainFor } from '../game/ai/index.js';
 import { J } from '../anim/skeleton.js';
 import { WAY } from '../data/weapons.js';
+import { hash, makeRng } from '../core/rng.js';
 
 // A corpse that still moves (a Fighter). It has senses, weight, blows and wounds; what it wants is decided by its brain.
 // Time only enters through step(dt), dt may be anything up to 1/120 s.
@@ -25,7 +26,8 @@ export class Enemy {
     const kind = ENEMIES[type], far = !!(spawn.void && kind.far), def = far ? { ...kind, ...kind.far } : kind;
     this.id = ++serial; this.key = 'dead' + this.id;
     this.team = 'dead'; this.type = type; this.def = def; this.ctx = ctx; this.spawn = spawn;
-    this.rng = ctx.rng.fork();
+    this.rng = ctx.net && spawn.nid ? makeRng(hash(ctx.build?.seed || 0, spawn.nid)) : ctx.rng.fork();          // the same one on every phone
+    this.strings = null; this.nid = spawn.nid || 0;      // strings: another phone moves it (src/net/net.js)
     this.x = spawn.x; this.z = spawn.z; this.y = 0; this.yaw = spawn.yaw || 0; this.spin = 0;
     this.vx = 0; this.vz = 0;              // what it really did during the last step, m/s
     this.mx = 0; this.mz = 0;              // its own legs
@@ -81,6 +83,8 @@ export class Enemy {
   step(dt) {
     if (this.dark > 0) { this.dark = Math.max(0, this.dark - dt / 1.25); this.body.veil?.(Math.max(this.stain, 0.95 * this.dark ** 0.8)); }
     if (!this.alive) { this.body.update(dt); return; }
+    if (this.strings) { this.ctx.net.hang(this, dt); return; }
+    if (this.settles) this.settle();
     this.sense(dt);
     this.think(dt);
     if (!this.alive) { this.body.update(dt); return; }
@@ -94,6 +98,11 @@ export class Enemy {
   }
 
   place() { const b = this.body; b.x = this.x; b.y = this.y; b.z = this.z; b.yaw = this.yaw; }
+
+  // Whoever touches it moves it from now on.
+  claim() { if (this.strings) this.ctx.net.claim(this); }
+  // The blow that took it from the others is over with: it begins to want something again.
+  settle() { this.settles = false; if (this.hold > 0 || this.blow || this.act || this.fright > 0) return; this.phase = 'free'; const b = this.brain; if (this.asleep) b.go('lying'); else if (!b.special() && this.aware) b.resume(); }
 
   // ------------------------------------------------------------ senses
   // What it goes after: the hero, or the last noise when it has nothing left to see him with.
@@ -127,6 +136,7 @@ export class Enemy {
   }
   notice() {
     if (this.aware || !this.alive || this.still) return;
+    if (this.strings) { this.ctx.net.rouse(this); return; }
     this.aware = true; this.lying = this.asleep = false; this.suspicion = 1; this.noticedAt = this.now;
     this.eyesTo = 0.8;
     this.ctx.bus.emit('notice', { who: this });
@@ -138,6 +148,7 @@ export class Enemy {
   sleep(pose) { this.asleep = true; this.sleepPose = pose; this.eyes = this.eyesTo = 0; this.brain.go('lying'); }
   getUp() {
     if (!this.asleep || this.rising || !this.alive) return;
+    if (this.strings) { this.ctx.net.rouse(this); return; }
     this.rising = true; this.eyesTo = 0.8; this.aware = true; this.noticedAt = this.now;
     this.ctx.bus.emit('notice', { who: this });
     this.director.onNotice(this);
@@ -204,7 +215,7 @@ export class Enemy {
 
   // It has seen this one before (game/hunt.js): an arm is there before the blade. Not while it strikes itself, and not without something to put in the way.
   brace(way) {
-    if (this.weak || !this.alive || !this.aware || this.blow || this.phase !== 'free' || this.hold > 0 || this.fright > 0 || this.nailed > 0 || this.frozen || this.doom > 0 || !this.hasHead || this.legs < 2 || (this.act && !this.act.ward)) return false;
+    if (this.strings || this.weak || !this.alive || !this.aware || this.blow || this.phase !== 'free' || this.hold > 0 || this.fright > 0 || this.nailed > 0 || this.frozen || this.doom > 0 || !this.hasHead || this.legs < 2 || (this.act && !this.act.ward)) return false;
     if (this.d > 3.6 || Math.abs(this.off) > 1.2 || !(this.armed || (way === 'left' ? this.hasL : way === 'right' ? this.hasR : this.hasL || this.hasR))) return false;
     const clip = 'ward_' + way; if (!this.body.anim.clips?.has?.(clip)) return false;
     this.act = { clip, t: 0, dur: 0.6, at: -1, fn: null, then: null, face: 1.3, armour: false, ward: way }; this.body.anim.play(clip, { dur: 0.6, blend: 0.05 }); this.stop(); return true;
@@ -328,6 +339,7 @@ export class Enemy {
     for (let i = 0; i < contacts.length; i++) {
       const c = contacts[i], t = c.target;
       if (t === this) continue;
+      if (t.ally) { if (c.seg >= 0) { this.ctx.net.strike(this, t, c, b); b.landed = true; b.strike?.forget(t); } continue; }          // he will say himself what it has done to him
       if (t.team === 'hero' && this.brain.weigh) b.move.bite = b.bite * this.brain.weigh(b, c);
       const r = this.kit.applyHit(this, t, c, b.move, b.weaponDef, (t.team === 'hero' && t.mods) || NOMODS);
       if (!r || r.kind === 'dodge') continue;
@@ -386,7 +398,7 @@ export class Enemy {
     if (loose && this.kit.floorAt(this.x, this.z, world) < -1) this.fall();
   }
   // Another body in the same place.
-  nudge(dx, dz) { const m = this.kit.moveCircle(this.x, this.z, this.radius, dx, dz, this.ctx.world, WALKING); this.x = m.x; this.z = m.z; }
+  nudge(dx, dz) { if (this.strings) return; const m = this.kit.moveCircle(this.x, this.z, this.radius, dx, dz, this.ctx.world, WALKING); this.x = m.x; this.z = m.z; }
   shove(dx, dz, v) { const l = Math.hypot(dx, dz) || 1; v /= this.mass; this.kx += (dx / l) * v; this.kz += (dz / l) * v; }
 
   // ------------------------------------------------------------ wounds
@@ -495,7 +507,7 @@ export class Enemy {
   }
   // Steel met its blow: the arm goes behind, the chest is open. The heavy ones only lose their balance. spin: the clash turned it round, its back is there.
   thrown(by, move, spin) {
-    const t = this.mass > 4 ? 0.62 : this.mass > 1.5 ? 0.72 : 0.92;
+    this.claim(); const t = this.mass > 4 ? 0.62 : this.mass > 1.5 ? 0.72 : 0.92;
     this.act = null; this.cancel(); this.fright = 0; this.steady = 0; this.poiseLeft = Math.min(this.poiseLeft, 1);
     this.hold = this.opened = t; this.setPhase('stagger');
     this.shove(this.x - by.x, this.z - by.z, 3.2);
@@ -505,14 +517,14 @@ export class Enemy {
   // From outside (relics, bell, another corpse).
   // kind: 'stagger' (the body gives way), 'freeze' (it stops and stares), 'nail' (the feet do not come any more, the arms do), 'knees' (nothing it was doing goes on).
   stun(t, kind = 'stagger') {
-    if (!this.alive) return;
+    if (!this.alive) return; this.claim();
     if (kind === 'freeze') { if (!this.aware) return; if (this.blow && this.blow.locked) return; if (this.blow || this.act) { this.cancel(); this.setPhase('free'); } this.fright = Math.max(this.fright, t); }
     else if (kind === 'nail') { this.nailed = Math.max(this.nailed, t); this.stagger(Math.min(t, 0.55)); }
     else if (kind === 'knees') this.kneel(t);
     else this.stagger(t);
   }
   fear(t) {
-    if (!this.alive || !this.aware || this.doom > 0 || (this.blow && this.blow.locked) || this.hold > 0) return;
+    if (this.strings || !this.alive || !this.aware || this.doom > 0 || (this.blow && this.blow.locked) || this.hold > 0) return;
     if (this.blow || this.act) { this.cancel(); this.setPhase('free'); }
     this.fright = Math.max(this.fright, t);
   }
@@ -534,7 +546,7 @@ export class Enemy {
     if (!(this.hasR || this.hasL)) this.doom = 4;                          // nothing left to pull itself with
   }
   freeze(on) {
-    if (this.frozen === on) return;
+    if (this.frozen === on || this.strings) return;
     this.frozen = on;
     if (on) { if (this.blow || this.act) { this.cancel(); this.setPhase('free'); } this.eyesTo = 0.25; }
     else { this.eyesTo = this.aware ? 0.8 : 0; if (this.aware && !(this.hold > 0)) this.goOn(); }

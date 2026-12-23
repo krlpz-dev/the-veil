@@ -6,6 +6,8 @@ The night is seen from above. Everyone you meet used to be someone. You die in t
 
 **Play:** https://krlpz-dev.github.io/the-veil/ (phone, upright, sound on)
 
+Up to three can play the same life together: the icon at the bottom right of the title sends a link (`src/net`, `src/ui/party.js`). The phones speak to each other directly; public relays only introduce them. Two pages on one machine: `?wire=near`, or `?relay=ws://…` with a relay of your own.
+
 ## Controls
 
 | | Phone | Desktop |

@@ -61,8 +61,8 @@ export class Juice {
   level() { const { hero, stage } = this.ctx; this.play('bell_far', { gain: 0.55, rate: 1.5, delay: 0.25 }); this.play('light_in', { gain: 0.6, rate: 0.9 }); stage.fx.wave(V.set(hero.x, 0.02, hero.z), 2.6, 0.9); stage.fx.embers(V.set(hero.x, 0.4, hero.z), 10); this.buzz([14, 60, 24]); }
   // A card he uses with his thumb. What it does to the others is seen on them.
   power({ hero, id }) {
-    const { stage, feel, kit } = this.ctx, { fx } = stage, low = V.set(hero.x, 0.02, hero.z), wave = (r, t) => fx.wave(low, r, t), up = (y) => W.set(hero.x, y, hero.z); this.buzz(18);
-    if (id === 'cry') { this.play('bell_far', { gain: 1, rate: 0.8 }); this.play('abom_slam', { gain: 0.4, rate: 1.3 }); wave(5, 0.5); stage.cam.shake(0.1, 0.35); feel.stop(0.05); }
+    const { stage, kit } = this.ctx, mine = hero === this.ctx.hero, feel = mine ? this.ctx.feel : null, { fx } = stage, low = V.set(hero.x, 0.02, hero.z), wave = (r, t) => fx.wave(low, r, t), up = (y) => W.set(hero.x, y, hero.z); if (mine) this.buzz(18);
+    if (id === 'cry') { this.play('bell_far', { gain: 1, rate: 0.8 }); this.play('abom_slam', { gain: 0.4, rate: 1.3 }); wave(5, 0.5); stage.cam.shake(0.1, 0.35); feel?.stop(0.05); }
     else if (id === 'verdict') { this.play('clang', { gain: 0.35, rate: 1.7 }); const b = kit.blade?.(hero.body); if (b) fx.glint(AX.set(b.bx, b.by, b.bz), 1.4, 'load'); }
     else if (id === 'nail') this.play('swing_light', { gain: 0.6, rate: 1.5 });
     else if (id === 'second') { this.play('dodge', { gain: 0.6, rate: 0.7 }); fx.dust(low, 0.7, 7); }
@@ -72,7 +72,7 @@ export class Juice {
     else if (id === 'smoke') { this.play('light_out', { gain: 0.8, rate: 0.8 }); fx.dust(low, 1.6, 26); wave(3.5, 0.7); }
     else if (id === 'cinder') { this.play('fire_ignite', { gain: 1, rate: 0.9 }); fx.embers(up(0.5), 26); wave(4.5, 0.5); }
     else if (id === 'blackstep') { this.play('void_open', { gain: 0.7, rate: 1.5 }); fx.dust(low, 0.8, 10); wave(1.6, 0.5); }
-    else if (id === 'doll') { this.play('limb_drop', { gain: 0.8, rate: 0.8 }); this.play('light_in', { gain: 0.9, rate: 0.7 }); feel.stop(0.12); feel.slow?.(0.2, 0.6); wave(4, 0.7); this.flash(); }
+    else if (id === 'doll') { this.play('limb_drop', { gain: 0.8, rate: 0.8 }); this.play('light_in', { gain: 0.9, rate: 0.7 }); feel?.stop(0.12); feel?.slow?.(0.2, 0.6); wave(4, 0.7); if (mine) this.flash(); }
   }
 
   charged({ hero }) {
@@ -223,7 +223,7 @@ export class Juice {
     else if (what === 'sent') {
       F?.close(true); if (bone) { this.play('bone_break', { ...o, gain: 0.8 }); stage.fx.gibs(V.set(h.x + Math.sin(h.yaw) * 0.5, 1.2, h.z + Math.cos(h.yaw) * 0.5), W.set(0, 0.4, 0), 4, 'void'); }
       if (id === 'tear') {
-        stage.post.torn = work; feel.stop(0.075); stage.cam.kick(-work.ux, -work.uz, 0.16); stage.cam.shake(0.05, 0.3);
+        stage.post.torn = work; if (mine) feel.stop(0.075); stage.cam.kick(-work.ux, -work.uz, 0.16); stage.cam.shake(0.05, 0.3);
         audio.stuff?.('tear', { dur: 0.26, gain: 1.1, rate: 0.62, ...o }); this.play('void_bolt', { ...o, gain: 0.75, rate: 1.1 }); this.buzz([34, 30, 12]);
       }
     }

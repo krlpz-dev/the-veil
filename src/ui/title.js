@@ -81,7 +81,8 @@ export async function title(ui, { deaths = 0, open = false, ready = null } = {})
   await new Promise((yes) => {
     const hit = document.createElement('button'); hit.type = 'button'; hit.setAttribute('aria-label', open ? texts.UI.again : texts.UI.open); hit.style.cssText = 'position:absolute;inset:0'; el.append(hit); for (const s of sw) el.append(s);
     hit.onlit = (on) => { call.word.set(1, on ? 1.5 : 1); }; el.keys = { ok: () => hit.click() };
-    ui.tap(hit, () => { if (phase !== 'sleep') return; ui.audio?.unlock?.(); yes(); hit.remove(); }, { sound: null });
+    const begin = (el.begin = () => { if (phase !== 'sleep' || !hit.isConnected) return; yes(); hit.remove(); ui.party?.leaves?.(); }); ui.party?.mount?.(el, { call });            // begin: also said by the first of them, on another phone
+    ui.tap(hit, () => { if (phase !== 'sleep') return; ui.audio?.unlock?.(); begin(); ui.party?.begins?.(); }, { sound: null });
   });
 
   // ---- it wakes

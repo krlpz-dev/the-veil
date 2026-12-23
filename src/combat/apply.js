@@ -18,6 +18,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
     if (target.team === 'hero') bus.emit('dodge', { hero: target, perfect: true, attacker });
     return DODGED;
   }
+  target.claim?.();                                                                       // another phone was moving it
   const body = target.body, hero = target.team === 'hero', dead = !target.alive;
   const ctx = context(attacker, target, contact, move, weapon, mods, strike);
   if (!dead && !hero && !contact.weapon && target.parries?.(attacker, contact, move, weapon)) ctx.parry = true;

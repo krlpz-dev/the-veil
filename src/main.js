@@ -70,13 +70,22 @@ function lost(e) {
   return true;
 }
 
+// Playing with somebody: nothing of it is loaded, and nobody is spoken to, before he asks for it or has been asked (src/net). #j=code: he is invited. ?wire=near: two pages of the same phone (tests).
+async function company(ui, game) {
+  const [{ Party, codeOf }, { PartyView }, link] = await Promise.all([import('./net/party.js'), import('./ui/party.js'), import('./net/link.js')]), at = codeOf(location.hash), local = q.get('wire') === 'near';
+  const party = new Party({ tie: (code) => (local ? link.near(code, { lag: num('lag', 0) }) : link.far(code, { relays: q.get('relay')?.split(',') })), game, version: __BUILD__ }), view = (ui.party = new PartyView(ui, party)); window.PARTY = party;
+  party.on(() => { const h = party.state === 'open' && party.code ? `#h=${party.code}` : null; if (h && location.hash !== h) history.replaceState(null, '', h); });      // loaded again, the page finds its friends again
+  document.addEventListener('visibilitychange', () => { if (document.hidden) party.away(); }); addEventListener('pagehide', () => party.link?.close());
+  if (at) party.join(at.code, at.host); return view;
+}
+
 async function boot() {
   window.fetch = patient();
   const meta = loadMeta(), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound });
   const ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
-  const door = !flag('skip') && !q.has('node'), ready = (door ? eye(ui) : Promise.resolve()).then(() => load(ui, audio)), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
+  const door = !flag('skip') && !q.has('node'), ready = (door ? eye(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
   if (!door) ui.gate.load().catch(() => {});
-  if (door) await ui.title({ deaths: meta.deaths, depth: meta.depth, ready: failed });
+  if (door) { await met; await ui.title({ deaths: meta.deaths, depth: meta.depth, ready: failed }); }
   if (await failed) { document.getElementById('sorry').style.display = 'flex'; return; }
   (await ready).run.open();
 }

@@ -81,6 +81,7 @@ export class Hunt {
 
   // Every simulated step while he is free to move.
   step(dt) {
+    if (this.ctx.net?.busy && !this.follows(dt)) return;
     const { ctx, run } = this, { build, hero, director } = ctx, O = run.omens; if (!build || !hero.alive) return;
     if (this.quiet > 0) this.quiet -= dt; if (this.saying > 0 && (this.saying -= dt) <= 0 && run.lines.say(this.line, 2.6, 'low', 3)) this.line = null;
     if (this.state === 'outside') { O.sign(0.4, build.entry.x, build.entry.z); return; }
@@ -103,6 +104,15 @@ export class Hunt {
       const n = this.here; O.sign(n ? 0.3 : 0); if (n) return;
       this.state = 'wait'; this.left = lerp(EVERY[0], EVERY[1], run.regard.weight) * this.rng.range(0.85, 1.2); ctx.bus.emit('hunt', { state: 'over' });
     }
+  }
+  // Several of them: the first one is hunted, the others see the same birds. False when it is not for this phone to decide.
+  follows(dt) {
+    const { net, build } = this.ctx, O = this.run.omens;
+    if (net.leads) { if (((this.spoke = (this.spoke || 0) - dt) <= 0 || this.said !== this.state) && (this.state !== 'wait' || this.said !== 'wait')) { this.spoke = 0.5; this.said = this.state; const q = this.state === 'sign' || this.state === 'come' ? this.behind() : build.entry; net.hunted({ s: this.state, q: this.k, n: this.n, x: q.x, z: q.z, w: this.left, pack: this.pack }); } return true; }
+    if (this.state === 'sign') this.k = Math.min(1, this.k + dt / SIGN); if (this.at && this.state !== 'wait') O.sign(this.state === 'outside' ? 0.4 : this.state === 'on' ? 0.3 : smooth(this.k), this.at.x, this.at.z); else O.sign(0); if (this.quiet > 0) this.quiet -= dt; return false;
+  }
+  echo({ s, q, n, x, z, w, pack }) {
+    if (s === 'sign' && this.state === 'wait') { this.run.omens.flight(10, x, z); this.ctx.ui?.buzz?.([14, 90, 22]); this.habit.tell(this.mind); this.pack = pack; this.fetch(); } this.state = s; this.k = q; this.n = n; this.left = w; this.pack = pack; this.at = { x, z };
   }
   send(s, q) {
     const { director, hero, audio, stage } = this.ctx, side = this.rng.range(-0.75, 0.75), e = director.hunter(s, q.x + side, q.z); if (!e) return;

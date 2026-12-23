@@ -25,7 +25,7 @@ export class Game {
     const ctx = this.ctx = {
       hero: null, enemies: [], world: null, flow: null, build: null, node: null, rng: makeRng(1),
       stage: kit.stage, audio: kit.audio, ui: kit.ui, input: kit.input, bus, feel: kit.feel, phys: kit.phys, kit,
-      assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, growth: null, things: null, magic: null, director: null, time: 0,
+      assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, growth: null, things: null, magic: null, director: null, net: null, time: 0,
       makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts),
       scorch: (e, dmg) => this.scorch(e, dmg),
     };
@@ -52,6 +52,8 @@ export class Game {
       things: ctx.things, growth: ctx.growth, magic: ctx.magic,
       get light() { return clamp(ctx.hero.light); },
       get dead() { return g.run.kills; },
+      // The others do not stop while he looks at himself, or chooses.
+      get together() { return !!ctx.net?.busy; },
       memory: () => '',
       // Something he has not looked at yet.
       get waits() { return ctx.things.fresh.size > 0; },
@@ -102,12 +104,12 @@ export class Game {
   // ---- one picture --------------------------------------------------------------------------------------------------
   frame(elapsed) {
     const real = Math.min(Math.max(elapsed, 0), 1 / 20) * this.speed, { kit, stage, ui, director, hero } = this.ctx;
-    if (ui.pause) { if (++this.idle % 6 === 0) stage.render(0, this.time, real); return; }        // somebody holds the game: nothing moves, almost nothing is drawn
+    if (ui.pause && !this.ctx.net?.busy) { if (++this.idle % 6 === 0) stage.render(0, this.time, real); return; }        // somebody holds the game: nothing moves, almost nothing is drawn
     if (stage.away || stage.renderer?.getContext?.().isContextLost?.()) { this.ctx.input.poll(); return; }        // the phone took the paintings away, they are coming back: nobody fights blind
     this.time += real;
     this.read();
     let sim = 0;
-    if (!this.paused) sim = real * kit.feel.scale(real);
+    if (!this.paused || this.ctx.net?.busy) sim = real * kit.feel.scale(real);
     if (sim > 0) {
       // While time is slowed by a perfect dodge, he is a little less slow than the others.
       this.haste = hero.alive && hero.reply > 0.5 && kit.feel.k < 0.97 ? lerp(1, 1.7, clamp((1 - kit.feel.k) / 0.7)) : 1;
@@ -115,7 +117,7 @@ export class Game {
       const n = Math.max(1, Math.ceil(sim / STEP - 1e-6)), h = sim / n;
       for (let i = 0; i < n; i++) this.fixed(h);
     }
-    this.run.update(real, sim);
+    this.run.update(real, sim); this.ctx.net?.frame(real);
     director.frame?.(real, sim);
     this.juice.frame(real, sim);
     this.look(real); this.trace.frame(real);
@@ -131,7 +133,7 @@ export class Game {
     hero.step(h * this.haste);
     relics.step(h); growth.step(h); magic.step(h);
     director.step(h);
-    phys.step(h);
+    phys.step(h); this.ctx.net?.step(h);
     if (hero.alive && hero.light <= 0) this.dying();
   }
 
@@ -148,7 +150,7 @@ export class Game {
 
   // The thumbs, once per picture.
   read() {
-    const { input, hero } = this.ctx, s = hero.steer, ok = this.run.playing && !this.paused, events = input.poll(), m = input.move;
+    const { input, hero, ui } = this.ctx, s = hero.steer, ok = this.run.playing && !this.paused && !ui.pause, events = input.poll(), m = input.move;
     const l = Math.hypot(m.x, m.y), k = l > 1 ? 1 / l : 1;
     if (ok) { s.x = m.x * k; s.z = -m.y * k; s.mag = Math.min(1, l); } else { s.x = s.z = s.mag = 0; }
     for (const e of events) { this.run.onInput(e); if (ok || e.type === 'lower') hero.command(e); }        // a finger that leaves is always heard: nothing may stay up behind a closed eyelid
@@ -174,17 +176,20 @@ export class Game {
   }
   killed(e) {
     const { hero, relics } = this.ctx;
-    if (!hero.alive) return;
-    const mine = e.attacker === hero || e.attacker?.echoOf === hero || e.result?.burn;
+    if (!hero.alive && e.target.type !== 'noble') return;
+    const mine = !e.other && (e.attacker === hero || e.attacker?.echoOf === hero || e.result?.burn);
     if (!mine) { if (e.target.type === 'noble') this.run.over(e.target); return; }                                // whoever did it, the king is dead
     const open = e.target.opened > 0, gain = (open ? GAIN.open : e.result?.truth ? GAIN.truth : GAIN.kill) * LESS ** this.ctx.meta.depth * relics.onKill(e.target, e.result);
     this.juice.souls(e.target, gain, open ? 9 : e.result?.truth ? 6 : 3);
     this.run.killed(e);
   }
 
+  // One of the others has put him down. Whoever was there has a part of the light.
+  witness(target, k) { const { hero, meta } = this.ctx; if (hero.alive && Math.hypot(target.x - hero.x, target.z - hero.z) < 14) this.juice.souls(target, GAIN.kill * k * LESS ** (this.run.world.depth ?? meta.depth), 2); }
+
   // Fire on a corpse: no blade, no stop, only less and less of it.
   scorch(e, dmg) {
-    if (!e.alive) return;
+    if (!e.alive) return; e.claim?.();
     e.hp = Math.max(e.least || 0, e.hp - dmg); e.lastBy = this.ctx.hero;
     if (e.hp > 0 || e.perish) return;                                         // a real corpse notices by itself that it is over
     e.hp = 0; e.alive = false; e.phase = 'down';
@@ -199,7 +204,9 @@ export class Game {
     const s = hero.steer, k = this.run.focus, o = AT;
     o.x = hero.x; o.z = hero.z;
     let duel = 1;
-    if (!hero.alive) { o.x = hero.body.x; o.z = hero.body.z; }                  // what is left of him
+    const eyes = this.run.fallen && this.ctx.net?.there.find((a) => a.alive);           // he lies there, and looks at those who are still standing
+    if (eyes) { o.x = eyes.x; o.z = eyes.z; }
+    else if (!hero.alive) { o.x = hero.body.x; o.z = hero.body.z; }                  // what is left of him
     else if (k) { o.x = lerp(o.x, k.x, k.w); o.z = lerp(o.z, k.z, k.w); }
     else {
       const a = s.mag > 0.45 ? 0.9 : 0.45; o.x += s.x * a; o.z += s.z * a;
@@ -212,7 +219,7 @@ export class Game {
     if (this.cut) { this.tx = o.x; this.tz = o.z; this.duel = duel; this.cut = false; cam.cut?.(); }
     cam.target.set(this.tx, 0, this.tz);
     cam.zoom = this.run.zoom * this.duel;
-    const h = stage.hero; h.x = hero.body.x; h.y = 0; h.z = hero.body.z;
+    const h = stage.hero; h.x = eyes ? eyes.x : hero.body.x; h.y = 0; h.z = eyes ? eyes.z : hero.body.z;
   }
   // One against one, the picture leans in. A crowd or a giant needs air.
   crowd() {

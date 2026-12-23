@@ -22,6 +22,7 @@ const PLAIN = new Set(['corpse_lying', 'corpse_lying_2', 'corpse_seated', 'corps
 const KNEELS = 0.62, STOOPS = 0.3;                                             // seconds with both hands in somebody's pockets; and to pick up what he was holding
 const MOST = 7, STILL = 2.4;                                                   // things in the air at once; seconds one leaves him alone once he is down
 
+const plain = (t) => Object.fromEntries(Object.entries(t).filter(([, v]) => v === null || typeof v !== 'object' && typeof v !== 'function'));
 export class Marks {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.lady = null; }
 
@@ -62,9 +63,14 @@ export class Marks {
   // What he has put down stays where he stood. He has to walk away before he can want it again.
   left(items) {
     if (!items.length) return; const { hero } = this.ctx, old = this.list.find((m) => m.kind === 'rest' && !m.done && Math.hypot(m.x - hero.x, m.z - hero.z) < 1);
-    if (old) { old.items.push(...items); old.away = false; return; }
-    const m = this.add('rest', hero); m.items = items; m.away = false; this.ctx.audio.play('step_grass', { gain: 0.3, rate: 0.6 });
+    if (old) { old.items.push(...items); old.away = false; this.share(old); return; }
+    const m = this.add('rest', hero); m.items = items; m.away = false; this.share(m); this.ctx.audio.play('step_grass', { gain: 0.3, rate: 0.6 });
   }
+
+  // What one of them lays down, any of them can take (src/net/net.js).
+  share(m) { const { net } = this.ctx; if (!net?.busy) return; m.uid ||= net.seat * 1000 + (this.uid = (this.uid || 0) + 1); net.say('left', { i: m.uid, x: m.x, z: m.z, l: m.items.map(plain) }); }
+  lay(uid, x, z, items) { let m = this.list.find((q) => q.uid === uid); if (!m) { m = this.add('rest', { x, z }); m.uid = uid; } m.items = items; m.done = !items.length; }
+  taken(uid, items) { const m = this.list.find((q) => q.uid === uid); if (m) { m.items = items; m.done = !items.length; } }
 
   update(dt) {
     const { hero, director, stage } = this.ctx, busy = director.engaged > 0;
@@ -221,7 +227,7 @@ export class Marks {
   *rest(m) {
     const { hero, ui, things } = this.ctx, run = this.run;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); hero.body.anim.pose('kneel'); yield 0.3;
-    m.items.splice(0, 2).forEach((t, i) => { things.at['ground' + i] = t; }); m.done = !m.items.length; run.pause(); yield ui.tomb(); run.resume();
+    m.items.splice(0, 2).forEach((t, i) => { things.at['ground' + i] = t; }); m.done = !m.items.length; if (m.uid) this.ctx.net?.say('took', { i: m.uid, l: m.items.map(plain) }); run.pause(); yield ui.tomb(); run.resume();
     hero.body.anim.pose(null); hero.gaze = null; yield 0.12; run.release();
   }
 
