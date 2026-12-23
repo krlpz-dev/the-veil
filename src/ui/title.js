@@ -44,7 +44,7 @@ export async function title(ui, { open = false, ready = null } = {}) {
   el.addEventListener('pointerdown', (e) => { if (e.target.closest?.('button')) return; held = true; point(e); }); el.addEventListener('pointermove', (e) => { if (held) point(e); }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; });
 
   const s = { gone: 1, light: 0, rise: 0, breath: 0, white: 0, deep: 0 }; let left = -1, waits = 0;
-  const paint = () => { air.lady({ t, ...s, touch, tall: 1 + 0.05 * (1 - Math.exp(-t / 40)) }); };
+  const paint = () => { air.lady({ t, ...s, touch, tall: 1 + 0.03 * (1 - Math.exp(-t / 40)) }); };
   const stop = clock.add((dt, age) => {
     if (ui.screen !== el) return false; if (born < 0) born = age; if (left < 0) { name.set(smooth(0.2, 1.5, age)); (deaf ? listen : word).word.set(smooth(1.2, 2.1, age - born), word.on ? 1.5 : 0.94 + 0.1 * Math.sin(age * 1.9)); for (const b of sw) b.ink(smooth(1.6, 2.2, age)); if (knows) tells(); if (deaf && ui.audio?.song?.on) hears(); }
     if (here < 0 || deaf) return; t += dt; here += dt; if (dark > 0) { dark = Math.max(0, dark - dt * 3); air.canvas.style.opacity = 1 - dark; }
