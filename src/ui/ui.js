@@ -30,7 +30,7 @@ import { POOR } from '../data/weapons.js';
 // The interface: sentences, plates, choices. During play there is nothing on the screen.
 //
 //   await ui.title({open, ready})                     the Lady. ready: a promise; she waits, her eyes shut, until it is kept.  ui.party?.mount(el): who else is there
-//   await ui.tale()                                   what happened, before every life: words, one paragraph after the other, and a way to skip them
+//   await ui.tale(again)                              what happened, before every life: words, one paragraph after the other, and a way to skip them. again: he knows it, and this is somebody else
 //   ui.vapour                                         what both of them are printed with: vapour.js
 //   ui.progress = 0..1                                what has been loaded: the ring behind her head fills with it
 //   ui.whisper(text, {dur, where})                    where: 'low' (default), 'mid', 'high'
@@ -71,7 +71,7 @@ export class UI {
 
   // ---- screens
   title(o) { return this.guard(title(this, o), undefined).then(() => this.warm()); }
-  tale() { return this.guard(tale(this), undefined); }
+  tale(again) { return this.guard(tale(this, again), undefined); }
   take(o) { return this.guard(take(this, o), null); }
   trade(o) { return this.guard(trade(this, o), null); }
   // What he puts into the black: dip.js.

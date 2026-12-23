@@ -60,7 +60,7 @@ export class SilentUI {
   progress() {} whisper(t) { if (t) this.log.push(t); } hint(k) { if (k) this.log.push('hint:' + k); }
   async title(o) { this.log.push('title' + (o?.open ? ':open' : '')); }
   // `telling`: how long it lasts.
-  async tale() { this.log.push('tale'); await this.telling; }
+  async tale(again) { this.log.push(again ? 'tale:next' : 'tale'); await this.telling; }
   // Takes all he is shown, one after the other, as long as there is room. `choose(t)`: false, he throws it away; null, he leaves it where it is. `leaves`: how many he does not want.
   async take({ items, from, to, finds, keep, leave }) {
     if (!items.length) throw new Error('empty hands'); this.log.push('take:' + items.map((t) => t.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('take: nowhere');

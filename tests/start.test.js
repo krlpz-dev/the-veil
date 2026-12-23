@@ -7,6 +7,7 @@ import { GEAR, ON } from '../src/data/wear.js';
 import { pocket } from '../src/game/pockets.js';
 import { outfit, outfits, better } from '../src/game/start.js';
 import { makeRng } from '../src/core/rng.js';
+import { PROLOGUE_NEXT } from '../src/data/texts.en.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp'];
 const awake = (g) => g.run.playing, begin = (depart, seed = 5, meta = known) => { const g = makeGame({ meta }); g.run.prepare({ seed, depart }); g.run.open(); return g; };
@@ -26,6 +27,11 @@ test('he is hidden when it begins: he comes out by himself, nothing hurries him 
     await wait(g, 1.6); assert.ok(Math.hypot(hero.x - x, hero.z - z) > 0.5, `${depart}: then he obeys`); g.dispose();
     const h = begin(depart); await wait(h, 0.4); h.ctx.input.sim.tap(200, 500); const quick = await wait(h, 12, () => awake(h)); assert.ok(quick < slow * 0.62, `${depart}: ${quick.toFixed(1)} s against ${slow.toFixed(1)}`); h.dispose();
   }
+});
+
+test('whoever begins again after his death is somebody else: that is all he is told', async () => {
+  const g = makeGame({ meta: known }), { hero, ui } = g.ctx, told = () => ui.log.filter((l) => l.startsWith('tale')), dies = async (n) => { await wait(g, 40, () => { if (g.run.playing) hero.light = 0; return told().length > n; }); }; g.run.tells = true; g.run.prepare({ seed: 5, depart: 'camp' }); g.run.open(); await wait(g, 12, () => awake(g)); assert.deepEqual(told(), ['tale']);
+  await dies(1); assert.deepEqual(told(), ['tale', 'tale:next']); await wait(g, 12, () => awake(g)); await dies(2); assert.deepEqual(told(), ['tale', 'tale:next', 'tale:next']); assert.ok(ui.log.filter((l) => l === 'death').length === 2); assert.equal(Object.keys(PROLOGUE_NEXT).length, 1, 'one paragraph'); g.dispose();
 });
 
 test('what happened is told once a life, before anything moves; she bends over him, and what she gave off waits at the way out', async () => {

@@ -3,6 +3,7 @@ import { grid } from './press.js';
 import { Vapour } from './vapour.js';
 
 // What happened, before every life: words on nothing, large, in the letters of the title. They come one by one, as somebody would say them, stay as long as it takes to have read them, and make room for the next ones.
+// again: he has heard it since he sat down to play. Then it is only said that this is somebody else.
 // A touch: those that are missing come at once, then the next paragraph. A touch on Skip, that breathes at the bottom, and it is over.
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const INKS = 0.4, STAY = (n) => 1.3 + n * 0.009, GOES = 0.65, DIES = 1.3;        // seconds: a word takes its ink; a paragraph of n letters stays, then goes; the white of the title goes out
@@ -14,8 +15,8 @@ function fits(all, vw, vh) {
   for (let k = Math.max(1, Math.round((LARGE / EM) * grid.dpr)); ; k--) { const dot = k / grid.dpr, wide = Math.min(vw - 34, EM * dot * 11) / dot, laid = all.map((t) => breaks(t, wide)); if (k === 1 || laid.every((l) => l.wide <= wide && l.lines.length * LINE * dot < vh * 0.62)) return { k, dot, laid }; }
 }
 
-export async function tale(ui) {
-  const { clock, texts, audio, ease } = ui, all = Object.values(texts.PROLOGUE).filter(Boolean), white = ui.screen?.dataset.name === 'title', el = ui.open('tale', 'black');
+export async function tale(ui, again = false) {
+  const { clock, texts, audio, ease } = ui, all = Object.values(again ? texts.PROLOGUE_NEXT : texts.PROLOGUE).filter(Boolean), white = ui.screen?.dataset.name === 'title', el = ui.open('tale', 'black');
   let over; const done = new Promise((ok) => { over = ok; }); el.onclose = () => over();
   const heard = []; let left = false, hurry = false; const leave = () => { left = true; for (const s of heard) s?.stop?.(0.5); };
   const next = document.createElement('button'); next.type = 'button'; next.tabIndex = -1; next.setAttribute('aria-hidden', 'true'); next.style.cssText = 'position:absolute;inset:0'; ui.tap(next, () => { hurry = true; }, { sound: null, after: 0.3 });

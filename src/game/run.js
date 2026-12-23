@@ -32,7 +32,7 @@ export class Run {
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
     this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.rift = new Rift(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.first = new First(this); this.tally = new Tally(this.ctx);
-    this.tells = false; this.told = false; this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
+    this.tells = this.told = this.heard = false; this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who)), on('cast', (e) => { if (e.bone && e.what === 'sent' && e.hero === this.ctx.hero) this.regard.add(BROKEN); })];
   }
@@ -110,8 +110,8 @@ export class Run {
     if (this.fell) { this.fell = false; this.lines.deeper(ctx.meta.depth); }       // it is not quite the same night any more
     if (this.hidden) this.co.run(this.comes(this.hidden)); else { this.arrive(); this.teach(); }
   }
-  // What happened, before him (ui/tale.js). tells: false for whoever comes to look at one place only.
-  *before() { yield this.ctx.ui.tale(); this.telling = false; this.open(); }
+  // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
+  *before() { const { heard } = this; this.heard = true; yield this.ctx.ui.tale(heard); this.telling = false; this.open(); }
   // He was hidden. He comes out, and then he is ours.
   *comes(way) { this.hidden = null; if (this.told) this.co.run(wakes(this, way.beside)); this.waking = true; this.lines.enter(this.ctx.build); this.preload(); yield* rise(this, way); this.waking = false; this.release(); this.teach(); }
   teach() { if (this.firstLife || !this.ctx.meta.hints.dodge) this.first.begin(); }

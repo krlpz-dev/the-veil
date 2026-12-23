@@ -1,5 +1,5 @@
-import { ALL, J, LEGS, NJ, POSE } from './skeleton.js';
-import { glide, qexp, qimul, qlog, qmul, qmuli, qnlerp, qnorm } from './flat.js';
+import { ALL, J, LEGS, NJ, PARENT, POSE } from './skeleton.js';
+import { glide, qexp, qimul, qirot, qlog, qmul, qmuli, qnlerp, qnorm, qrot } from './flat.js';
 import { clamp, damp, lerp, smooth, wrapPi } from '../core/mathx.js';
 import { Shape } from './shape.js';
 
@@ -24,6 +24,8 @@ const FREE = new Float32Array(NJ); for (const [n, v] of [['Hips', 0.11], ['Spine
 const QUICK = new Float32Array(NJ).fill(0.055); for (const n of ['RightShoulder', 'RightArm', 'RightForeArm', 'RightHand']) QUICK[J[n]] = 0.028;
 const RISE = 0.5;  // seconds per metre of the hips: nobody stands up in one picture
 const TRUNK = [J.Hips, J.Spine02, J.Spine01, J.Spine], BEND = 0.12; // seconds per radian of the chest: these four carry it together
+// After a parry an arm comes down from in front of his face. It has two ways to go, and the one behind his back can be the shorter: that one is not for him. Seconds during which one looks at it; radians from there on it is worth asking; how far behind him his elbow would be, half way.
+const RAISED = 0.6, ROUND = 1.7, BEHIND = -0.15;
 
 // Chooses, times and joins movements. Output: one local pose (`out`), continuous in position and speed whatever is asked.
 export class Animator {
@@ -46,6 +48,7 @@ export class Animator {
     this.warp = 0; this.warpRate = 1; this.tear = 0; this.rate = 1; this.shake = 0;
     this.drive = 0; this.advance = 0; this.stride = 1; this.fresh = true; this.pend = 0; this.pendBlend = 0.18; this.pendAuto = false;
     this.shape = clips.skel ? new Shape(clips.skel) : null; this.crossing = null; this.amp = new Float32Array([0.5, 0]); // how much of himself he puts in this blow, and when its edge crosses the target
+    this.arms = clips.skel ? shoulders(clips.skel) : null; this.raised = 0;         // until when his arms may still be in front of his face
     this.low = null;             // those who cannot stand any more: { out, was }, a pose made elsewhere replaces the clips
   }
 
@@ -101,7 +104,7 @@ export class Animator {
   parry(what, o) {
     const kind = `${what}_${this.kit}`, name = this.clips.has(kind) ? kind : what, clip = this.clips.get(name), core = clip.def.marks?.end || clip.dur, dur = o.dur || core, { g, c, m } = this.acts;
     const a = (this.act = { name: what, clip, t: 0, phase: 'act', onPhase: o.onPhase || null, hold: false, held: false, top: 1e9, n: 2, wind: 0, hit: 0, dur, blow: false, stay: !!o.stay, mirror: false, blend: what === 'parry' ? Math.min(o.blend ?? 1, 0.04) : o.blend ?? 0.045, c: 0, back: 0, freeLegs: false, tail: true, fast: true });
-    g[0] = c[0] = 0; g[1] = dur; c[1] = core; m[0] = m[1] = core / dur; this.still = null; this.warp = this.tear = 0; this.rate = 1; this.advance = this.drive = 0; this.stride = 1; this.join(a.blend); return a;
+    g[0] = c[0] = 0; g[1] = dur; c[1] = core; m[0] = m[1] = core / dur; this.still = null; this.warp = this.tear = 0; this.rate = 1; this.advance = this.drive = 0; this.stride = 1; this.raised = dur + RAISED; this.join(a.blend); return a;
   }
 
   release() { if (this.act) this.act.held = false; }
@@ -138,7 +141,7 @@ export class Animator {
   // ---- one step
   update(dt, bodyYaw = 0) {
     if (dt <= 0) return;
-    this.time += dt; this.drive = 0;
+    this.time += dt; this.drive = 0; if (this.raised > 0) this.raised -= dt;
     let k = dt; // time of the clip, slowed by what the blade is cutting
     if (this.warp > 0) { this.warp -= dt; k = dt * this.warpRate; this.rate = this.warpRate; if (this.warp <= 0) this.tear = 0.09; }
     else if (this.tear > 0) { this.tear -= dt; this.rate = damp(this.rate, 1.35, 45, dt); k = dt * this.rate; } else this.rate = 1;
@@ -274,7 +277,7 @@ export class Animator {
     for (let i = 0; i < NJ; i++) {
       if (!(m & (1 << i))) continue;
       const k = 3 + i * 4, j = i * 3;
-      qmuli(q0, 0, this.out, k, C, k); qlog(r0, 0, q0, 0);
+      qmuli(q0, 0, this.out, k, C, k); qlog(r0, 0, q0, 0); if (this.raised > 0 && this.arms?.[i]) this.front(i, r0);
       qmuli(q0, 0, this.out, k, this.was, k); qlog(r1, 0, q0, 0);
       const ax = r1[0] / this.lastDt, ay = r1[1] / this.lastDt, az = r1[2] / this.lastDt;
       qmuli(q0, 0, this.src, k, C, k); qlog(r1, 0, q0, 0);
@@ -289,6 +292,13 @@ export class Animator {
       this.hipy = 4.98 / clamp(Math.hypot(this.hip[0], this.hip[1], this.hip[2]) * RISE * this.weight, blend, room);
       if (drawn) { for (let c = 0; c < 3; c++) { this.hfar[c] = this.hip[c]; this.hip[c] = 0; } this.hfar[3] = 0; this.hfarw = 6.3 / Math.max(drawn * ORDER[0], 0.05); } else this.hfar.fill(0);
     }
+  }
+
+  // r: the turn that takes this arm from the new movement (C) back to where it is. If it goes through behind him, the other way round.
+  front(i, r) {
+    const a = Math.hypot(r[0], r[1], r[2]); if (a < ROUND) return; const { bone, ahead } = this.arms[i], half = (k) => {
+      qexp(q1, 0, r[0] * k, r[1] * k, r[2] * k); qmul(q1, 0, q1, 0, C, 3 + i * 4); qrot(r1, 0, q1, 0, bone[0], bone[1], bone[2]); qrot(r1, 0, this.out, 3 + PARENT[i] * 4, r1[0], r1[1], r1[2]); return r1[0] * ahead[0] + r1[1] * ahead[1] + r1[2] * ahead[2];
+    }, other = 1 - (2 * Math.PI) / a, z = half(0.5); if (z < BEHIND && half(other * 0.5) > z) for (let c = 0; c < 3; c++) r[c] *= other;
   }
 
   decay(dt) {
@@ -307,6 +317,11 @@ export class Animator {
     const w = this.hipy, e = Math.exp(-w * dt);
     for (let c = 0; c < 3; c++) { const jv = this.hipv[c] + this.hip[c] * w; this.hip[c] = e * (this.hip[c] + jv * dt); this.hipv[c] = e * (this.hipv[c] - jv * w * dt); out[c] = src[c] + this.hip[c] + h[c] * hg; }
   }
+}
+
+// Each upper arm: which way its bone goes, seen from itself, and what is in front of him, seen from his chest.
+function shoulders(skel) {
+  const o = {}, z = new Float32Array(3); qirot(z, 0, skel.bindQuat, J.Spine * 4, 0, 0, 1); for (const [i, e] of [[J.LeftArm, J.LeftForeArm], [J.RightArm, J.RightForeArm]]) { const p = skel.pos.slice(e * 3, e * 3 + 3), l = Math.hypot(...p) || 1; o[i] = { bone: p.map((v) => v / l), ahead: z }; } return o;
 }
 
 // Speed at the joint of two pieces: the harmonic mean never overshoots, and equal speeds stay exactly equal.

@@ -115,6 +115,13 @@ test('parry: across the body in 0.07 s, held, then either the answer or nothing'
   }
 });
 
+test('after a parry his left hand comes down in front of him, never behind his back', () => {
+  const bad = []; for (const w of ARMS) for (const met of [false, true]) {
+    const { y, h } = pair(w), b = h.body, c = J.Spine * 3, o = J.LeftHand * 3; y.run(0.5); b.anim.play('parry', {}); y.run(0.12); if (met) b.anim.recoil(0.6); let far = 0;
+    y.run(1.3, () => { const [x, z] = local(h, b.pos[o], b.pos[o + 2]), [u, v] = local(h, b.pos[c], b.pos[c + 2]); if (Math.abs(x - u) < 0.26 && b.pos[o + 1] < b.pos[c + 1] + 0.2) far = Math.max(far, v - z); }); if (far > 0.08) bad.push(`${w}${met ? ', met' : ''}: ${far.toFixed(2)} m`); y.end();
+  } assert.deepEqual(bad, []);
+});
+
 test('parried: every one of the dead is thrown open, long enough to be read', () => {
   for (const type of ['frais', 'frais_f', 'ancien', 'noble', 'abomination']) {
     const y = new Yard(), f = y.add(type), b = f.body, s = joints(f); y.run(0.4); assert.ok(b.anim.clips.has('parried'), type); b.anim.play('parried', { dur: 0.9 }); let open = 0, back = 9;
