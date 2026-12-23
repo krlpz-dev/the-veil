@@ -19,6 +19,7 @@ import { Gate } from './gate.js';
 import { Stone } from './stone.js';
 import { hint } from './hint.js';
 import { notch } from './notch.js';
+import { Quick } from './quick.js';
 
 // The interface: sentences, plates, choices. During play there is nothing on the screen.
 //
@@ -33,6 +34,7 @@ import { notch } from './notch.js';
 //   await ui.ending({depth}) -> 'look' | 'turn'
 //   ui.notch({path, n, line, scar})                   he has learnt something: notch.js.  ui.glimpse(): the mark at the top shows that he did, at once
 //   ui.gate       the stone that shuts on the picture: gate.js
+//   ui.quick      what he can use at once, in the corner: quick.js
 //   ui.pause      true while the interface holds the game (pause, phone on its side)
 //   ui.hold()     opens the pause.  ui.busy: a screen is open.  ui.settings, ui.onSetting(key, value), ui.buzz(ms)
 export class UI {
@@ -45,7 +47,7 @@ export class UI {
     const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
     this.fonts = this.loadFonts(); this.measure();
-    this.gate = new Gate(this); this.makeTurn(); this.makePeek(); this.listen();
+    this.gate = new Gate(this); this.makeTurn(); this.makePeek(); this.quick = new Quick(this); this.listen();
     if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound;
   }
 
@@ -69,7 +71,7 @@ export class UI {
   death(o) { return this.guard(death(this, o), undefined); }
   gone() { this.screen?.gone?.(); }
   ending(o) { return this.guard(ending(this, o), 'turn'); }
-  hint(key) { hint(this, key); }
+  hint(key, at) { hint(this, key, at); }
   notch(o) { if (this.screen) return; this.whisper(null); try { notch(this, o); } catch (e) { console.error('[ui]', e); } }
   // Whoever holds the game looks at himself, if there is somebody to look at.
   hold() { return this.held ? undefined : this.who?.here ? this.tomb() : hold(this); }
@@ -169,7 +171,7 @@ export class UI {
   }
   listen() {
     let id = 0;
-    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) { if (this.gate.ready) this.gate.load(); this.screen?.refit?.(); } }); };
+    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) { if (this.gate.ready) this.gate.load(); this.quick.refit(); this.screen?.refit?.(); } }); };
     window.addEventListener('resize', this.onresize);
     this.sideways = matchMedia('(orientation:landscape) and (max-height:520px) and (pointer:coarse)'); this.sideways.addEventListener?.('change', () => this.lie()); this.lie();
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.started && !this.busy) this.hold(); });

@@ -21,7 +21,7 @@ export class Juice {
     this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
-      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
+      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
       on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath), on('notch', this.notch), on('mood', this.mood),
     ];
   }
@@ -150,6 +150,15 @@ export class Juice {
   }
   // Nothing left in the chest.
   gasp({ hero: h }) { this.play('hurt', { gain: 0.4, rate: 0.64 }); this.ctx.stage.fx.dust(V.set(h.x + Math.sin(h.yaw) * 0.3, 1.5, h.z + Math.cos(h.yaw) * 0.3), 0.12, 3); this.buzz(10); }
+
+  // He drinks, he chews, he ties a knot. rate: how fast his hands go; the sounds follow them.
+  use({ hero: h, item, what, rate }) {
+    const { audio, stage } = this.ctx, how = item.how, s = 1 / rate; if (h !== this.ctx.hero) return;
+    if (what === 'begin') { audio.stuff?.('cloth', { dur: 0.34, gain: 0.3 }); if (how === 'bind') audio.stuff?.('tear', { dur: 0.34 * s, gain: 0.34, delay: 0.5 * s }); }
+    else if (what === 'take') { if (how === 'drink') audio.stuff?.('gulp', { dur: 0.72 * s, gain: 0.55, delay: 0.52 * s }); else if (how === 'eat') audio.stuff?.('chew', { dur: 0.62 * s, gain: 0.5, delay: 0.24 * s }); else for (let i = 0; i < 3; i++) audio.stuff?.('cloth', { dur: 0.3 * s, gain: 0.32, rate: 1.1 + 0.08 * i, delay: (0.4 + 0.38 * i) * s }); }
+    else if (what === 'done') { this.play('light_in', { gain: 0.4, rate: 0.7 }); stage.gaze.feed?.(0.12); this.buzz([8, 40, 14]); this.play('hurt', { gain: 0.2, rate: 0.6, delay: 0.12 }); }
+    else if (what === 'broken') { audio.stuff?.('cloth', { dur: 0.2, gain: 0.4, rate: 0.8 }); if (how === 'drink') this.play('clang', { gain: 0.1, rate: 0.6 }); }
+  }
 
   // ---- the hero's body ----------------------------------------------------------------------------------------------
   hurt({ hero, bite, attacker, contact }) {

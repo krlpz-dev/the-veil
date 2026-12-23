@@ -61,6 +61,10 @@ export class Game {
       get here() { return g.run.state === 'place' && ctx.hero.alive && !g.run.leaving; },
       // With one of them that close he can look, and that is all.
       get sealed() { return ctx.director.engaged > 0 || !ctx.hero.alive || ctx.hero.phase !== 'free'; },
+      // What he uses up, from the places he finds without looking.
+      get using() { return ctx.hero.using?.thing || null; },
+      use: (place) => { const h = ctx.hero; if (!g.run.playing || g.paused || !h.alive || h.phase === 'use' || !ctx.things.get(place)) return false; h.command({ type: 'use', place }); return h.want === 'use'; },
+      at: () => ctx.stage.toScreen({ x: ctx.hero.x, y: 1.05, z: ctx.hero.z }),
       offer: () => ctx.growth.offer(ctx.rng),
       done: () => g.run.marks.left(ctx.things.leave()),
     };

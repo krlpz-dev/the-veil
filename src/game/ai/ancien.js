@@ -29,11 +29,11 @@ export class Ancien extends Brain {
     if (e.d > R + 0.9) return;
     this.patience -= dt;
     // what the hero has just started to do
-    const what = h.phase === 'wind' && h.loading ? 'load' : h.phase === 'recover' ? 'open' : h.phase;
+    const what = h.phase === 'wind' && h.loading ? 'load' : h.phase === 'recover' ? 'open' : h.phase;                      // 'use': his head is back, his hands are full
     if (what !== this.seen) {
       this.seen = what;
       if (what === 'load' && this.rng.chance(0.55)) this.patience = Math.min(this.patience, 0.05);
-      if (what === 'open' && this.rng.chance(0.5)) this.patience = Math.min(this.patience, 0.08);
+      if ((what === 'open' && this.rng.chance(0.5)) || (what === 'use' && this.rng.chance(0.85))) this.patience = Math.min(this.patience, 0.08);
     }
     if (e.d < 1.6 && this.patience > 0.2 && this.rng.chance(dt * 2.4)) this.patience = 0;   // too close: it does not like that
     if (this.patience > 0) return;

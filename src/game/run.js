@@ -209,7 +209,7 @@ export class Run {
   // Rather a new night than a dead picture.
   rescue() { this.co.clear(); this.ctx.ui.close?.(); this.ctx.ui.whisper(null); const wait = this.prepare(); this.co.run(this.again(wait)); }
 
-  onInput(e) { this.tapped = true; if (this.waking || (this.state === 'dead' && e.type !== 'any')) this.hurry = true; if (e.type === 'tap') this.marks.touch(e); }
+  onInput(e) { this.tapped = true; if (this.waking || (this.state === 'dead' && e.type !== 'any')) this.hurry = true; if (e.type === 'tap' && !this.ctx.ui.quick?.touch(e.px, e.py)) this.marks.touch(e); }
 
   cleared() { this.marks.cleared(); this.score = null; }
 
@@ -246,7 +246,7 @@ export class Run {
     if (this.state === 'dead') return;
     const { ctx, g } = this, { hero, kit, stage, audio } = ctx;
     this.state = 'dead'; this.playing = false; this.hurry = false;
-    hero.alive = false; hero.phase = 'down'; hero.light = 0;
+    hero.spoil(); hero.alive = false; hero.phase = 'down'; hero.light = 0;
     // first of all, what must not be lost
     ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, place: this.node.place, kills: this.kills }); kit.meta.saveMeta(ctx.meta);
     ctx.bus.emit('death', { step: this.step, kills: this.kills });

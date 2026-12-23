@@ -16,6 +16,7 @@ The night is seen from above. Everyone you meet used to be someone. You die in t
 | Heavy blow | rest the right thumb, wait, then draw | hold still, then drag |
 | Parry | two quick taps with the left thumb, as the blow lands | right click or F |
 | Step aside | in a fight, swipe left or right with the left thumb | Space |
+| Drink, eat, bind a wound | touch the top right corner, then what you want. It takes both hands and a moment | 1, 2, 3 |
 | Search | touch a chest, a bag, or somebody who does not move any more | click |
 | What you carry | touch the top of the screen, when nobody is near | Escape |
 

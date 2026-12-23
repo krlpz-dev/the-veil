@@ -78,10 +78,10 @@ export class Marks {
   lies(o) { return o.body || o; }
   // Under his feet, somebody who still has his pockets shut.
   gleam(dt) {
-    if ((this.shine -= dt) > 0) return; const { hero, stage } = this.ctx; this.shine = 0.9; let best = null, bd = 2.4;
-    for (const o of this.dead()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } }
+    if ((this.shine -= dt) > 0) return; const { stage } = this.ctx; this.shine = 0.9; const best = this.under(2.4);
     if (best) stage.fx.glint({ x: best.x + (Math.random() - 0.5) * 0.5, y: 0.24, z: best.z + 0.1 }, 0.5, 'load');
   }
+  under(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const o of this.dead()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } } return best; }
   // Touched: the chest, or somebody he stands over. From a little further he walks there first. Nobody searches pockets with one of them near.
   touch(e) {
     const { hero, stage, director } = this.ctx, run = this.run; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || director.engaged > 0) return;
@@ -95,7 +95,7 @@ export class Marks {
 
   // Both hands in his pockets. The world does not wait.
   *search(o) {
-    const { hero, audio, stage } = this.ctx, run = this.run, p = this.lies(o), still = () => hero.alive && hero.phase === 'free'; let t = 0; this.searched.add(o);
+    const { hero, audio, stage } = this.ctx, run = this.run, p = this.lies(o), still = () => hero.alive && hero.phase === 'free'; let t = 0; this.searched.add(o); this.ctx.bus.emit('search', { hero, x: p.x, z: p.z });
     run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); hero.body.anim.pose('kneel'); audio.stuff?.('cloth', { dur: 0.55, gain: 0.32 }); stage.fx.dust({ x: p.x, y: 0.05, z: p.z }, 0.25, 2);
     yield (dt) => (t += dt) > KNEELS || !still(); if (!still()) { this.searched.delete(o); hero.gaze = null; run.release(); return; }
     const got = pocket(run, o.body ? o.type : 'laid'), at = stage.toScreen({ x: p.x, y: 0.3, z: p.z }); yield* this.gives(got, at); if (!got) run.lines.say(BODY.none, 0.9);

@@ -41,4 +41,9 @@ export async function play(game, bot, { max = 600, dt = 1 / 60, until = () => fa
   }
   return t;
 }
+// A bare field, half as wide as `r`: nothing on it, no way out.
+export const field = (r = 20) => (node) => ({
+  seed: 1, biome: 'foret', kind: node.kind, scene: 'field', bounds: { minX: -r, maxX: r, minZ: -r, maxZ: r }, floor: { polys: [[[-r, -r], [r, -r], [r, r], [-r, r]]], abyss: false }, splat: { w: 1, h: 1, data: new Uint8Array(4) },
+  props: [], decals: [], walls: [], arches: [], lights: [], solids: [], lanes: [], spawns: [], exits: [], marks: {}, entry: { x: 0, z: Math.min(15, r - 5), yaw: Math.PI },
+});
 export { Bot, parts };

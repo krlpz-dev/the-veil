@@ -17,12 +17,13 @@ from anims_rig import *
 from anims_hero import HERO
 from anims_carry import CARRY, stow_table
 from anims_wake import WAKE
+from anims_use import USE
 from anims_dead import FRAIS, FRAIS_F
 from anims_old import ANCIEN
 from anims_giant import ABOMINATION
 from anims_noble import NOBLE
 
-CLIPS = {'hero': {**HERO, **CARRY, **WAKE}, 'frais': FRAIS, 'frais_f': FRAIS_F, 'ancien': ANCIEN, 'abomination': ABOMINATION, 'noble': NOBLE}
+CLIPS = {'hero': {**HERO, **CARRY, **WAKE, **USE}, 'frais': FRAIS, 'frais_f': FRAIS_F, 'ancien': ANCIEN, 'abomination': ABOMINATION, 'noble': NOBLE}
 
 
 def write(path, data, mode):

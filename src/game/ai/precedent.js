@@ -62,6 +62,7 @@ export class Precedent extends Brain {
       if (this.rng.chance(0.45)) { this.strike(0); return true; }
     }
     if (h.phase === 'recover' && e.d < this.far + 0.5 && this.rng.chance(0.7)) { this.strike(); return true; }
+    if (h.phase === 'use' && this.rng.chance(0.85)) { this.strike(0.5); return true; }                          // it knows what is in the flask
     if (was === 'dodge' && e.d < this.far + 0.7 && this.rng.chance(0.4)) { this.strike(0); return true; }
     return false;
   }

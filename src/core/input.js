@@ -6,7 +6,7 @@
 //   right half   a line is a blow, said as soon as its direction can be read; it grows until the finger stops, lifts or turns back,
 //                and a finger that turns back begins the next line without leaving the glass
 //                a finger that does not move: the weapon goes up. The line that follows lets it fall, lifting the finger lowers it
-//   mouse        a drag anywhere is a line, the other button parries.   keys: arrows, WASD or ZQSD, Space dodges, F parries, J strikes
+//   mouse        a drag anywhere is a line, the other button parries.   keys: arrows, WASD or ZQSD, Space dodges, F parries, J strikes, 1 2 3 use what is in the quick places
 //
 //   anywhere     a short touch that said nothing else is a touch of the thing itself, there on the glass
 //
@@ -18,7 +18,7 @@
 //                        'grow'   the same line is longer, or its direction settles          'cut'  it is finished: last direction, whole length
 //                        'load'   the finger rests: the weapon goes up                       'lower' it left without a line
 //                        'parry'  'dodge' (x, y: direction, 0 0 when there is none)
-//                        'tap'    a short touch that has not moved: px, py
+//                        'tap'    a short touch that has not moved: px, py          'use'  x: which of the quick places
 //   input.sim            hands without a body, for bots and tests
 
 const RADIUS = 56; // css px: the stick at full stretch
@@ -34,7 +34,7 @@ const TRAIL = 48;
 const NONE = Object.freeze([]);
 const KEYS = {
   KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  ShiftLeft: 'slow', ShiftRight: 'slow', Space: 'dodge', KeyK: 'dodge', KeyF: 'parry', KeyL: 'parry', KeyJ: 'act', Enter: 'act',
+  ShiftLeft: 'slow', ShiftRight: 'slow', Space: 'dodge', KeyK: 'dodge', KeyF: 'parry', KeyL: 'parry', KeyJ: 'act', Enter: 'act', Digit1: 'use0', Digit2: 'use1', Digit3: 'use2',
 };
 
 class Touch {
@@ -287,6 +287,7 @@ export class Input {
       stop(e); if (e.repeat) return;
       this.keys.add(k); this.say('any', null);
       if (k === 'dodge') { this.steer(); this.say('dodge', null, this.move.x, this.move.y); } else if (k === 'parry') this.say('parry', null);
+      else if (k.startsWith('use')) this.say('use', null, +k[3]);
       else if (k === 'act') { this.side = -this.side; this.sim.line(this.side, 0, this.keys.has('slow') ? 60 : 120, 60); }
     });
     on(win, 'keyup', (e) => { const k = KEYS[e.code]; if (k) this.keys.delete(k); });
@@ -349,6 +350,7 @@ export class Input {
       lower: () => this.say('lower', null),
       parry: () => this.say('parry', null),
       tap: (x, y) => this.say('tap', { x, y }),
+      use: (i = 0) => this.say('use', null, i),
       flick: (x = 0, y = 0) => { const l = Math.hypot(x, y) || 1; this.say('dodge', null, x / l, y / l); },
       // Raw fingers, through the real recogniser. Times in ms.
       down: (id, x, y, t, size) => this.down(id, x, y, at(t), false, size),

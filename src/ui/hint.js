@@ -19,7 +19,13 @@ const GESTURES = {
   hold: { x: 0.8, y: 0.7, loop: 2.9, at: (t) => { const k = up(0.15, 1.3, t), g = smooth(up(1.5, 1.68, t)), shake = k > 0.6 && g === 0 ? Math.sin(t * 90) * 1.1 : 0; return [[shake - 140 * g, 6 * g, up(0.05, 0.16, t) * (1 - up(1.8, 2.15, t)), 0.55 + 0.75 * k, 1 - 0.07 * k + 0.1 * g]]; } },
 };
 
-export function hint(ui, key) {
+// Two short touches of one finger, there where the thing is.
+const touch = (t) => { const one = (a) => up(a, a + 0.05, t) * (1 - up(a + 0.12, a + 0.3, t)), k = Math.max(one(0.3), one(1.0)); return [[0, 0, k, 1.15, 1.06 - 0.09 * k]]; };
+GESTURES.use = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw - ui.safe.r - 34, y: ui.safe.t + 36 }) };
+GESTURES.search = { loop: 2.2, at: touch };
+
+// at: a function that says where on the glass, for what moves with the picture.
+export function hint(ui, key, at = null) {
   const old = ui.hinting; ui.hinting = null;
   if (old) { old.stop(); ui.clock.run(0.3, (k) => { old.el.style.opacity = 1 - k; }).then(() => old.el.remove()); }
   const text = key && ui.texts?.HINTS?.[key], g = GESTURES[key]; if (!text || !g) return;
@@ -27,7 +33,7 @@ export function hint(ui, key) {
 
   const el = document.createElement('div'); el.className = 'at gest'; el.style.cssText = 'inset:0;pointer-events:none'; ui.root.insertBefore(el, ui.turn);
   const say = new Say(text, 'whisper'); say.el.style.bottom = `calc(${Math.round(ui.vh * 0.105)}px + var(--b))`; say.el.setAttribute('role', 'status'); el.append(say.el);
-  const x0 = ui.vw * g.x, y0 = ui.vh * g.y, prints = [];
+  const where = g.spot ? () => g.spot(ui) : at, first = where?.() || null, prints = []; let x0 = first ? first.x : ui.vw * (g.x ?? 0.5), y0 = first ? first.y : ui.vh * (g.y ?? 0.5);
   let ring = null;
   if (g.ring) { // where the thumb rests, a stick is born
     const r = Math.round(56 / grid.dot); ring = new Sheet(r * 2 + 3, r * 2 + 3); for (let i = 0; i < 44; i++) { const a = (i / 44) * 6.2832; ring.px[Math.round(r + 1 + Math.sin(a) * r) * ring.w + Math.round(r + 1 + Math.cos(a) * r)] = COLD[i & 1 ? 2 : 3]; } ring.put();
@@ -37,6 +43,7 @@ export function hint(ui, key) {
   me.stop = ui.clock.add((dt, age) => {
     if (ui.line || quiet) { quiet = Math.max(0, Math.min(1, quiet + (ui.line ? dt * 6 : -dt * 3))); el.style.opacity = 1 - quiet; } // the night says something: the thumb waits, they would be on top of each other
     if (age < 0.45 + 0.05 * say.words.length) say.set(age / (0.4 + 0.05 * say.words.length)); else if (say.v < 1) say.set(1);
+    if (where) { const p = where(); if (p) { x0 = p.x; y0 = p.y; } }
     const all = g.at(ui.still ? g.loop * 0.45 : Math.max(0, age - 0.25) % g.loop);
     for (let i = all.length - 1; i >= 0; i--) { let p = prints[i]; if (!p) { p = prints[i] = new Thumb(); if (!i) p.el.classList.add('dark'); el.append(p.el); } const [dx, dy, ink, light, s] = all[i]; p.at(x0 + dx, y0 + dy, s * 1.12).set(ink, light); if (!i) p.el.style.setProperty('--k', (0.86 * ink).toFixed(2)); }
     if (ring) ring.canvas.style.opacity = all[0][2] * 0.5;

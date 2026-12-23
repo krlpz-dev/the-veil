@@ -5,6 +5,7 @@ import { glbPictures } from '../gfx/assets.js';
 import { coarse } from '../gfx/shadows.js';
 import { segmentsAt } from '../gfx/materials.js';
 import { Wardrobe } from '../gfx/wardrobe.js';
+import { small } from '../gfx/small.js';
 
 const breath = () => new Promise((ok) => setTimeout(ok));                       // between two heavy things the picture moves
 
@@ -29,7 +30,7 @@ export class Loader {
   async arms() {
     const w = await loadWeapons(this.base + 'weapons/');
     if (w.map) w.map = await this.paint(w.map, 'weapons', 'weapons/weapons.glb');
-    w.material = this.stage.rigidMaterial({ map: w.map });
+    w.material = this.stage.rigidMaterial({ map: w.map }); w.small = { shape: small, material: this.stage.rigidMaterial({ vertexColors: true, shine: 0.3 }) };
     this.weapons = w;
     return w;
   }

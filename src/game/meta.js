@@ -6,7 +6,7 @@ import { cleanLook } from '../data/wear.js';
 
 export const KEY = 'the-veil';
 export const VERSION = 1;
-export const HINT_KEYS = ['move', 'trace', 'back', 'parry', 'swipe', 'hold'];                          // what the hand has to learn. The first saves knew other words: only the first one still means the same thing
+export const HINT_KEYS = ['move', 'trace', 'back', 'parry', 'swipe', 'hold', 'use', 'search'];                          // what the hand has to learn. The first saves knew other words: only the first one still means the same thing
 
 export function freshMeta() {
   return {

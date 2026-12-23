@@ -20,19 +20,19 @@ const LOAD = { hand: 1.3, sword: 2.4, dagger: 1.5, spear: 2.8, axe: 1.9 };      
 const UP = 0.669;
 
 // What the hand has decided, given to the simulated thumbs.
-export function obey(s, o) { s.stick(o.mx, o.my); if (o.dodge) s.flick(o.dodge[0], o.dodge[1]); if (o.parry) s.parry(); if (o.load) s.load(); if (o.lower) s.lower(); if (o.line) s.line(o.line[0], o.line[1], o.line[2], o.line[3]); if (o.tap) s.tap(o.tap[0], o.tap[1]); }
+export function obey(s, o) { s.stick(o.mx, o.my); if (o.dodge) s.flick(o.dodge[0], o.dodge[1]); if (o.parry) s.parry(); if (o.load) s.load(); if (o.lower) s.lower(); if (o.line) s.line(o.line[0], o.line[1], o.line[2], o.line[3]); if (o.tap) s.tap(o.tap[0], o.tap[1]); if (o.use >= 0) s.use(o.use); }
 
 export class Bot {
   constructor(game, skill = 'decent', seed = 1, opts = {}) {
     this.g = game; this.ctx = game.ctx; this.k = typeof skill === 'string' ? SKILL[skill] : skill; this.r = makeRng(seed); this.o = { marks: true, flee: false, ...opts };
     this.seen = new WeakMap(); this.wait = 0; this.t = 0; this.along = 0; this.ax = this.az = 0; this.build = null; this.stuck = 0; this.hold = 0; this.side = 1; this.v = { x: 0, z: 0 }; this.w = { x: 0, z: 0 };
-    this.way = 1; this.combo = 0; this.stroke = [0, 0, 0, 0]; this.out = { mx: 0, my: 0, line: null, load: false, lower: false, parry: false, dodge: null, tap: null }; this.asked = new WeakSet();
+    this.way = 1; this.combo = 0; this.stroke = [0, 0, 0, 0]; this.out = { mx: 0, my: 0, line: null, load: false, lower: false, parry: false, dodge: null, tap: null, use: -1 }; this.asked = new WeakSet();
   }
 
   // Decides what the hand does during the next picture.
   think(dt) {
     const { hero, build } = this.ctx, o = this.out, run = this.g.run;
-    o.mx = o.my = 0; o.line = o.dodge = o.tap = null; o.load = o.lower = o.parry = false; this.t += dt; this.wait -= dt;
+    o.mx = o.my = 0; o.line = o.dodge = o.tap = null; o.load = o.lower = o.parry = false; o.use = -1; this.t += dt; this.wait -= dt;
     if (!run.playing || !hero.alive || !build) { if (this.hold > 0) { this.hold = 0; o.lower = true; } return o; }          // a finger always leaves the glass in the end
     if (build !== this.build) this.enter(build);
     if (run.eyeOpen) { if (this.calm === undefined) this.calm = this.r.chance(this.k.patience); if (this.calm) { if (this.hold > 0) { this.hold = 0; o.lower = true; } return o; } } else this.calm = undefined;
@@ -50,9 +50,17 @@ export class Bot {
       if (danger.s.blade) { o.parry = true; this.hold = 0; this.wait = this.k.react * 0.8; this.combo = 0; } else this.escape(danger);
       return o;
     }
+    if (this.hold <= 0 && this.cure(fd)) return o;
     if (foe && fd < 7 && !(this.o.flee && fd > 2)) return this.fight(dt, foe, fd);
     if (this.hold > 0) { this.hold = 0; o.lower = true; }
     return this.travel(dt);
+  }
+
+  // Whoever is hurt drinks what he has. The wise ones make sure first that nobody is near enough to punish it.
+  cure(fd) {
+    const { hero, things } = this.ctx; if (hero.phase !== 'free' || hero.auto || hero.cures.length || hero.light > 0.6 || fd < (this.k.patience > 0.6 ? 6.5 : 3.5) || this.t < (this.sip || 0)) return false;
+    for (let i = 0; i < 3; i++) if (things?.get('quick' + i)?.kind === 'item') { this.sip = this.t + 3; this.out.use = i; return true; }
+    return false;
   }
 
   // What the eye has understood of this blow so far. Nothing before the reaction time has gone by. left: seconds before it touches.

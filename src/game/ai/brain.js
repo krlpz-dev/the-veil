@@ -113,5 +113,5 @@ export class Brain {
   get rushed() { return this.e.closing > 1.55 && this.e.d < 4.6; }
   // Angle between the hero's back and me: 0 when he faces me, PI when I am behind him.
   get behind() { return Math.abs(wrapPi(this.e.yawTo + Math.PI - this.ctx.hero.yaw)); }
-  get heroBusy() { const h = this.ctx.hero; return h.phase === 'wind' || h.phase === 'hit' || h.phase === 'recover'; }
+  get heroBusy() { const h = this.ctx.hero; return h.phase === 'wind' || h.phase === 'hit' || h.phase === 'recover' || h.phase === 'use'; }
 }

@@ -2,6 +2,7 @@ import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf } from '../data/weapons.j
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
 import { BARE, ON, guardOf } from '../data/wear.js';
+import { ITEMS } from '../data/items.js';
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
@@ -17,7 +18,7 @@ const PEACE = { wait: 3, near: 8 };                                  // seconds 
 // One quick step, left, right or away, never a roll. Nobody near: there is nothing to step away from.
 export const DODGE = { ...STEP, safe0: 0.0, safe1: 0.2, rest: 0.2, near: 10 };
 export const PARRY = { window: 0.2, open: 0.25, turn: 1.75, front: 1.2, reply: 1.25 };   // the blade is up this long; turns this far towards who strikes; stops what comes from this far off his front
-const KEEP = { load: 0.45, dodge: 0.42, parry: 0.22 }, LINES = 3;            // how long a command waits for its turn: no line is ever lost
+const KEEP = { load: 0.45, dodge: 0.42, parry: 0.22, use: 0.6 }, LINES = 3;            // how long a command waits for its turn: no line is ever lost
 const CHARGE = 0.25;                                                 // held this long after the weapon is up: fully loaded
 
 export class Player {
@@ -32,6 +33,7 @@ export class Player {
     this.act = { id: '', move: null, def: null, t: 0, pt: 0, heavy: false, advance: 0, charged: false, hits: 0, slot: 0, line: 0, amp: 0.5, roll: 0 };
     this.targets = []; this.queue = Array.from({ length: LINES }, () => ({ x: 0, y: 0, len: 0, id: 0, t: 0, px: 0, py: 0 })); this.waiting = 0;
     this.body = null; this.strike = null; this.token = 0; this.slot = 0; this.look = { ...BARE };
+    this.using = null; this.cures = [];                              // what he is drinking, eating or tying; what goes on working in him: { left (seconds), rate }
     this.revive();
   }
 
@@ -43,7 +45,7 @@ export class Player {
     this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.foe = null; this.locked = 0; this.auto = null; this.still = 0;
     this.lame = false; this.kit = ''; this.armed = this.ready = true; this.calm = 0; this.first = false;      // armed: the weapon should be in his hands; ready: how he carries himself now; first: it has not struck since it was asleep
     this.vx = this.vz = this.kx = this.kz = 0; this.wounds.total = 0; this.wounds.seg = {}; this.token++;
-    this.act.move = null;
+    this.act.move = null; this.using = null; this.cures.length = 0; this.body?.bring?.(null);
   }
 
   equip(id) { this.weapon = id || null; this.weaponDef = armOf(id); this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); this.bear(this.second); }
@@ -73,6 +75,7 @@ export class Player {
     if (k === 'line') this.draw(e);
     else if (k === 'strike') this.draw(this.next());                          // any blow, to the other side
     else if (k === 'load') { this.held = true; this.ask('load'); }
+    else if (k === 'use') { if (this.phase === 'use') return; this.held = false; this.waiting = 0; this.wantAt = e.place || 'quick' + (e.x || 0); this.ask('use'); }
     else if (k === 'dodge') { if (!this.foe && !this.threatNear(DODGE.near)) return; this.held = false; this.waiting = 0; this.ask('dodge', e.x || 0, -(e.y || 0)); }
     else if (k === 'parry') { this.held = false; this.waiting = 0; if (this.want !== 'dodge') this.ask('parry'); }
     else return;
@@ -123,6 +126,33 @@ export class Player {
     return p === 'free' || (p === 'recover' && (!a.move || a.pt >= a.move.rest * 0.2)) || (p === 'wind' && (this.loading || a.t < a.move.wind * 0.85)) || (p === 'dodge' && this.dodgeT > 0.26) || (p === 'stagger' && this.stagger < 0.06);
   }
 
+  canUse() { return this.phase === 'free' || (this.phase === 'recover' && this.canStrike()); }
+
+  // ---- what he uses up ----------------------------------------------------------------------------------------------
+  // It takes both hands and a moment (src/data/items.js). He stands there: no step, no blade, no way out of it before it is down. A blow in between and it is still in his bag, for the next time he dares.
+  use(place) {
+    const { things, bus } = this.ctx, t = things?.get(place), item = t?.kind === 'item' ? ITEMS[t.id] : null; if (!item) return false;
+    const name = 'use_' + item.how, { anim } = this.body, m = anim.clips.has?.(name) ? anim.clips.get(name).def.marks : { take: 0.3, done: item.time, gone: item.time, end: item.time + 0.3 };
+    this.loading = false; this.auto = null; this.side = 0; this.waiting = 0; this.open = 0; this.act.move = null; this.still = 0; this.target = null;
+    this.using = { thing: t, item, name, m, t: 0, rate: m.done / item.time, has: false, done: false, gone: false };
+    this.setPhase('use'); anim.pose(name, { from: 0, rate: this.using.rate, blend: 0.12, loop: false }); bus.emit('use', { hero: this, thing: t, item, what: 'begin', rate: this.using.rate }); return true;
+  }
+  consume(dt) {
+    const u = this.using, { m, item, thing } = u, { bus, things } = this.ctx, b = this.body, tell = (what) => bus.emit('use', { hero: this, thing, item, what, rate: u.rate }); u.t += dt * u.rate;
+    if (!u.has && u.t >= m.take) { u.has = true; b.bring?.(thing.id); tell('take'); }
+    if (!u.done && u.t >= m.done) { u.done = true; things.lose(thing); if (item.breath) this.inhale(item.breath); this.cures.push({ left: item.last, rate: item.light / item.last }); tell('done'); }
+    if (!u.gone && u.t >= m.gone) { u.gone = true; b.bring?.(null); }
+    if (this.phase === 'use' && u.done && u.gone) this.setPhase('free');                                      // his hands are his own again. What is left of the movement goes on if he has nothing better to do
+    const his = b.anim.still?.name === u.name; if (u.t < m.end && (this.phase === 'use' || his)) return; if (his) b.anim.pose(null, { blend: 0.2 }); this.using = null;
+  }
+  // Somebody has struck him, or it is over.
+  spoil() { const u = this.using; if (!u) return; this.using = null; this.body.bring?.(null); if (!u.done) this.ctx.bus.emit('use', { hero: this, thing: u.thing, item: u.item, what: 'broken', rate: u.rate }); }
+  // It goes on working for a while.
+  mend(dt) {
+    const l = this.cures, most = this.ctx.relics?.maxLight ?? 1;
+    for (let i = l.length - 1; i >= 0; i--) { const c = l[i], d = Math.min(dt, c.left); this.light = Math.max(this.light, Math.min(most, this.light + d * c.rate)); if ((c.left -= d) <= 1e-6) l.splice(i, 1); }
+  }
+
   // ---- breath -------------------------------------------------------------------------------------------------------
   spend(v) {
     const g = this.ctx.growth; this.breathT = BREATH.wait; if (g?.free > 0) return;                        // there are wounds after which nothing costs anything, for a while
@@ -159,7 +189,7 @@ export class Player {
     if (this.phase === 'dodge') { this.dodgeT += dt; if (this.dodgeT >= DODGE.dur) { this.restT = DODGE.rest; this.setPhase('free'); } } else if (this.restT > 0) this.restT -= dt;
     if (this.phase === 'parry') { this.parryT += dt; if (this.parryT > this.window) { this.open = PARRY.open; this.setPhase('recover'); } }
     else if (this.open > 0) { this.open -= dt; if (this.open <= 0 && this.phase === 'recover' && !a.move) this.setPhase('free'); }
-    this.breathe(dt);
+    this.breathe(dt); if (this.cures.length) this.mend(dt); if (this.using) this.consume(dt);
     if (this.want || this.waiting) this.serve(dt);
     this.watch();
     this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= DODGE.safe1);
@@ -176,7 +206,8 @@ export class Player {
 
   serve(dt) {
     const w = this.want === 'load' && this.waiting ? null : this.want;                     // the lines already drawn leave first
-    if (w) {
+    if (w === 'use') { if (this.canUse()) { this.want = null; this.use(this.wantAt); } else if ((this.wantT -= dt) <= 0) this.want = null; }
+    else if (w) {
       if (w === 'dodge' ? this.canDodge() : w === 'parry' ? this.canParry() : this.canStrike()) {
         this.want = null; if (!this.able()) return;
         if (w === 'dodge') this.dodge(this.wantX, this.wantZ); else if (w === 'parry') this.parry(); else this.load();
@@ -387,7 +418,7 @@ export class Player {
   }
   // Nobody near and nothing asked: after a while the weapon goes back where it sleeps. Somebody comes: it is out before he is there. A blow does not wait for it.
   peace(dt) {
-    const p = this.phase, b = this.body, s = b.sheath, quiet = p === 'free' && !this.want && !this.waiting && !this.foe && !this.threatNear(PEACE.near);
+    if (this.using) return; const p = this.phase, b = this.body, s = b.sheath, quiet = p === 'free' && !this.want && !this.waiting && !this.foe && !this.threatNear(PEACE.near);
     this.calm = quiet ? this.calm + dt : 0; this.armed = !quiet || (this.armed && this.calm < PEACE.wait);
     if (!this.armed) this.first = true;
     if (!s?.at) return;                                                          // a spear has no scabbard
@@ -504,7 +535,7 @@ export class Player {
     if (!this.alive) return;
     if (!(r.bite > 0) && this.ctx.relics?.guard(attacker)) return;            // the dented helmet took it
     if (this.firm) { this.safe = 0.55; return; }                              // it hurts just as much. The blow leaves all the same
-    this.token++; this.strike = null; this.loading = false; this.held = false; this.want = null; this.auto = null; this.side = 0; this.waiting = 0; this.open = 0; this.act.move = null;
+    this.token++; this.strike = null; this.loading = false; this.held = false; this.want = null; this.auto = null; this.side = 0; this.waiting = 0; this.open = 0; this.act.move = null; this.spoil();
     const heavy = clamp((r.bite || 0.3) / 0.6, 0.6, 1.5);
     let dx = this.x - (attacker?.x ?? this.x), dz = this.z - (attacker?.z ?? this.z), l = Math.hypot(dx, dz) || 1;
     this.kx = dx / l * 6.5 * heavy; this.kz = dz / l * 6.5 * heavy; this.vx = this.vz = 0;

@@ -200,10 +200,10 @@ export class AudioBox {
   // What he carries: 'cloth', 'lid', 'coins', 'gulp', 'chew', 'tear'.
   stone(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) { this.once(stone, 22050, kind, dur, gain, rate); }
   leather(kind, { dur = 0.25, gain = 1, rate = 1 } = {}) { this.once(leather, 32000, kind, dur, gain, rate); }
-  stuff(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) { this.once(stuff, 32000, kind, dur, gain, rate); }
-  once(make, sr, kind, dur, gain, rate) {
+  stuff(kind, { dur = 0.4, gain = 1, rate = 1, delay = 0 } = {}) { this.once(stuff, 32000, kind, dur, gain, rate, delay); }
+  once(make, sr, kind, dur, gain, rate, delay = 0) {
     const c = this.ctx; if (!c || this.muted) return;
-    try { const d = make(kind, dur, sr), b = c.createBuffer(1, d.length, sr), s = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(d); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.start(); } catch (e) { this.warn(e); }
+    try { const d = make(kind, dur, sr), b = c.createBuffer(1, d.length, sr), s = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(d); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.start(delay > 0 ? c.currentTime + delay : 0); } catch (e) { this.warn(e); }
   }
 
   // ---- loops

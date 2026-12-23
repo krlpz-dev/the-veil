@@ -208,7 +208,9 @@
     "back": "Then from the other side.",
     "parry": "As it strikes, tap twice with the left.",
     "swipe": "Swipe with the left thumb to step aside.",
-    "hold": "Press. Wait. Draw."
+    "hold": "Press. Wait. Draw.",
+    "use": "Touch the corner. Use what you carry.",
+    "search": "Touch the dead to search them."
   },
   "SIGHTS": {
     "foret_maison": {
