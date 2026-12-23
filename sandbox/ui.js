@@ -47,7 +47,7 @@ let turn = 0, deaths = 7;
 const SHOW = {
   title: (o) => ui.title({ deaths: 7, ...o }),
   'title, open': () => ui.title({ deaths: 23, open: true }),
-  whisper: (o = {}) => ui.whisper(o.text || texts.SIGHTS.foret_chene.lines[turn++ % 2], { dur: 2.4, ...o }),
+  whisper: (o = {}) => ui.whisper(o.text || texts.HUNT.signs[turn++ % texts.HUNT.signs.length], { dur: 2.4, ...o }),
   take: (o = {}) => { somebody(o); const { things } = ui.who, at = (x, y) => () => ({ x: innerWidth * x, y: innerHeight * y }); return ui.take({ items: items(o.items || finds[turn++ % finds.length]), from: at(0.6, 0.66), to: at(0.45, 0.62), finds: (t) => things.finds(t), keep: (t) => things.accept(t) !== null, leave: (t) => say(`thrown away: ${t.id}`) }); },
   page: async (o = {}) => { const yes = await ui.page(); const r = !yes ? 'refused' : o.result || ['won', 'lost', 'spent'][turn++ % 3]; await ui.pageResult(r); return r; },
   death: (o = {}) => { const n = o.n ?? deaths++; return ui.death({ places: n % 8, kills: n * 2, ...o }); }, gone: () => ui.gone(),

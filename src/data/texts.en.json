@@ -14,7 +14,7 @@
     "lost": "Something prowls, but does not see you.",
     "spent": "You feel nothing.",
     "refused": "You choose to look away.",
-    "full": "You can only hold three of them. Which one do you let go?",
+    "full": "You can only remember three spells. Which one do you forget?",
     "leave": "Leave this one"
   },
   "UI": {
@@ -35,9 +35,9 @@
     "sound": "Sound",
     "silence": "Silence",
     "full": "There is no room left.",
-    "rotate": "Hold it upright.",
-    "near": "They are too close.",
-    "never": "Your hands are never empty."
+    "rotate": "Hold the phone upright.",
+    "near": "The enemies are too close.",
+    "never": "You must keep a weapon in hand."
   },
   "BODY": {
     "held": {
@@ -75,7 +75,7 @@
     },
     "coins": {
       "name": "Coins",
-      "goes": "The faces on them have been rubbed out."
+      "goes": "Old, worn coins."
     },
     "none": "Nothing there."
   },
@@ -109,54 +109,54 @@
   "WOUNDS": {
     "head": {
       "name": "Wounded Head",
-      "line": "The blood runs into one of your eyes.",
-      "effect": "You have less time to stop a blow."
+      "line": "Blood runs into your eyes.",
+      "effect": "You have less time to parry."
     },
     "chest": {
       "name": "Wounded Chest",
-      "line": "It hurts every time you breathe in.",
+      "line": "You breathe with difficulty.",
       "effect": "Your breath comes back more slowly."
     },
     "arm": {
       "name": "Wounded Arm",
-      "line": "The hand closes later than you ask.",
-      "effect": "Every blow you strike takes more breath."
+      "line": "Your hand barely obeys.",
+      "effect": "Your blows cost more breath."
     },
     "leg": {
       "name": "Wounded Leg",
-      "line": "The boot is slowly filling up.",
+      "line": "You are limping.",
       "effect": "You walk more slowly."
     }
   },
   "PATHS": {
     "strength": {
       "name": "Strength",
-      "line": "It comes from striking hard.",
-      "effect": "Your blows weigh more, and what you carry weighs less."
+      "line": "It grows when you strike hard.",
+      "effect": "Your blows are stronger, and what you carry weighs less."
     },
     "dexterity": {
       "name": "Dexterity",
-      "line": "It comes from stepping aside in time.",
-      "effect": "Your blows follow each other and your blade stays up longer."
+      "line": "It grows when you parry or step aside at the last moment.",
+      "effect": "Your blows follow each other better and you have more time to parry."
     },
     "breath": {
       "name": "Breath",
-      "line": "It comes from running out of it.",
-      "effect": "Everything costs less, and comes back sooner."
+      "line": "It grows when you spend all your strength.",
+      "effect": "Your actions cost less breath, and it comes back faster."
     },
     "endurance": {
       "name": "Endurance",
-      "line": "It comes from being wounded and staying up.",
+      "line": "It grows when you are wounded and survive.",
       "effect": "Wounds take less from you."
     },
     "stealth": {
       "name": "Stealth",
-      "line": "It comes from walking close to those who have not seen you.",
-      "effect": "They see you from less far away."
+      "line": "It grows when you come close to enemies unseen.",
+      "effect": "Enemies see you from less far away."
     },
     "void": {
       "name": "Void",
-      "line": "It comes from using what should be left alone.",
+      "line": "It grows when you use black magic.",
       "effect": "Your magic is stronger."
     }
   },
@@ -172,7 +172,7 @@
     },
     "ribs": {
       "name": "Broken Rib",
-      "line": "It was set by somebody in a hurry.",
+      "line": "",
       "effects": [
         "Your heavy blows are ready 40% sooner.",
         "Your heavy blows are ready 40% sooner and do 30% more damage."
@@ -188,7 +188,7 @@
     },
     "palm": {
       "name": "Butcher’s Palm",
-      "line": "A clean cut, by a hand that knew the work.",
+      "line": "",
       "effects": [
         "Cutting off a limb gives you back 30% of your breath.",
         "Cutting off a limb gives you back half of your breath and a little life."
@@ -196,14 +196,14 @@
     },
     "shoulder": {
       "name": "Split Shoulder",
-      "line": "It closed badly and hardly feels anything now.",
+      "line": "",
       "effects": [
         "A wound no longer stops your blow."
       ]
     },
     "knees": {
       "name": "Gravedigger’s Knees",
-      "line": "Worn through, both of them.",
+      "line": "",
       "effects": [
         "When you kill, those beside the body stagger.",
         "When you kill, everybody around the body staggers for longer."
@@ -259,7 +259,7 @@
     },
     "finger": {
       "name": "Missing Finger",
-      "line": "It still itches when it rains.",
+      "line": "",
       "effects": [
         "Your parry lasts 35% longer.",
         "Your parry lasts 70% longer."
@@ -267,7 +267,7 @@
     },
     "ankle": {
       "name": "Rope Burn",
-      "line": "It goes all the way round.",
+      "line": "",
       "effects": [
         "Stepping aside costs half the breath.",
         "Stepping aside costs almost no breath."
@@ -291,7 +291,7 @@
     },
     "hip": {
       "name": "Old Cut at the Hip",
-      "line": "From your own blade.",
+      "line": "",
       "effects": [
         "The first blow out of the scabbard cuts through anything."
       ]
@@ -315,7 +315,7 @@
     },
     "lung": {
       "name": "Drowned Lung",
-      "line": "There is still water in it.",
+      "line": "",
       "effects": [
         "Your breath comes back 20% faster. Out of breath, you recover twice as fast.",
         "Your breath comes back 40% faster. Out of breath, you recover four times as fast."
@@ -323,14 +323,14 @@
     },
     "belly": {
       "name": "Hollow Belly",
-      "line": "It has been empty for a long time.",
+      "line": "",
       "effects": [
         "Each kill gives you all your breath back."
       ]
     },
     "heart": {
       "name": "Late Heart",
-      "line": "One beat in four is missing.",
+      "line": "",
       "effects": [
         "After a wound, nothing costs you breath for 3 seconds.",
         "After a wound, nothing costs you breath for 5 seconds."
@@ -346,7 +346,7 @@
     },
     "lid": {
       "name": "Burnt Lid",
-      "line": "It never closes all the way.",
+      "line": "",
       "effects": [
         "With less than 35% of your life, you strike 40% faster."
       ]
@@ -474,7 +474,7 @@
     },
     "lip": {
       "name": "Stitched Lip",
-      "line": "Somebody took their time over the small stitches.",
+      "line": "",
       "effects": [
         "Twice the damage to those who have not seen you.",
         "Three times the damage to those who have not seen you."
@@ -612,14 +612,14 @@
   "HINTS": {
     "move": "Walk with your left thumb.",
     "trace": "Draw the blow with your right thumb.",
-    "back": "Then from the other side.",
-    "parry": "As it strikes, tap twice with the left.",
+    "back": "Then trace another one the other way.",
+    "parry": "When the enemy strikes, tap twice with the left thumb to parry.",
     "swipe": "Swipe with the left thumb to step aside.",
     "hold": "Press, wait, then draw.",
-    "use": "Touch the corner to use what you carry.",
+    "use": "Tap the corner to use an item.",
     "search": "Touch the dead to search them.",
     "tool": "Touch a weapon on the ground to pick it up.",
-    "cast": "Tap twice with your right thumb to call it.",
+    "cast": "Tap twice with the right thumb to cast a spell.",
     "wound": "Open your bag and touch a wound to treat it.",
     "rift": "Touch the black to put your hand in it."
   },
@@ -627,519 +627,336 @@
     "foret_maison": {
       "name": "A burnt village, still smoking. He comes up through the floor of a house.",
       "lines": [
-        "They searched the house without looking under the floor.",
-        "The smoke left when they did.",
-        "Somebody put the rug back over you."
+        "You were hidden under the floor."
       ]
     },
     "foret_grotte": {
       "name": "A road after an attack: a mule, a cart, people. He comes out from behind the stones.",
       "lines": [
-        "The mule did not know how to be quiet.",
-        "You counted the screams until the last one.",
-        "Nobody thought of looking under the stone."
+        "You hid while the convoy was attacked."
       ]
     },
     "foret_camp": {
       "name": "A camp at dawn. The blankets are still there, the others are not.",
       "lines": [
-        "There were four of you by the fire.",
-        "The blankets are still warm.",
-        "They took the others by the feet."
+        "The others were taken during the night."
       ]
     },
     "foret_chene": {
       "name": "An immense oak. Somebody sat down against it.",
-      "lines": [
-        "He sat down for a moment.",
-        "The tree is older than the road."
-      ]
+      "lines": []
     },
     "foret_tombes": {
       "name": "A man has dug a grave for each of them. He stands in the last one.",
       "lines": [
-        "The last one is the best dug.",
-        "He is waiting for somebody to cover him."
+        "He dug a grave for each of them, and the last one for himself."
       ]
     },
     "foret_dedans": {
       "name": "Graves opened from below, but one. All the tracks go the same way.",
-      "lines": [
-        "The earth was pushed from below.",
-        "All of them but one."
-      ]
+      "lines": []
     },
     "foret_charrette": {
       "name": "A loaded cart that did not reach the village, and a man beside it.",
-      "lines": [
-        "He is still unloading.",
-        "They had packed for a few nights."
-      ]
+      "lines": []
     },
     "foret_coupe": {
       "name": "A clearing of stumps. The pile of wood is neat, the work is not finished.",
-      "lines": [
-        "Nobody came for the wood.",
-        "They stopped in the middle of a day."
-      ]
+      "lines": []
     },
     "foret_steles": {
       "name": "Standing stones, all turned towards the same puddle.",
-      "lines": [
-        "They all look at the same water.",
-        "The water looks shallow and you walk on without checking."
-      ]
+      "lines": []
     },
     "foret_gibet": {
       "name": "An iron cage beside the path, and people sitting in front of it.",
-      "lines": [
-        "They brought something to sit on.",
-        "He was fed until the end."
-      ]
+      "lines": []
     },
     "foret_voile": {
       "name": "A woman of stone under a veil of stone. Somebody kneels before her.",
       "lines": [
-        "Somebody is still asking for something.",
-        "One can tell under the veil that her eyes are shut."
+        "A woman of stone, her eyes closed under her veil."
       ]
     },
     "foret_genoux": {
       "name": "They kneel in rows, turned towards the trees. One place is empty.",
-      "lines": [
-        "There is nothing between the trees.",
-        "One of them got up."
-      ]
+      "lines": []
     },
     "foret_puits": {
       "name": "A queue at a well. A bucket keeps somebody's place.",
-      "lines": [
-        "They were here before you.",
-        "She left her bucket to keep her place."
-      ]
+      "lines": []
     },
     "foret_repas": {
       "name": "Three broken walls, a meal still laid, a stool nobody sits on.",
-      "lines": [
-        "Nobody has started.",
-        "There is a stool left."
-      ]
+      "lines": []
     },
     "foret_linge": {
       "name": "Washing on the line, and the one who hangs it.",
-      "lines": [
-        "It has been dry for years.",
-        "The house went first."
-      ]
+      "lines": []
     },
     "foret_bord": {
       "name": "Shoes in a line at the edge of low water, clothes folded behind them.",
-      "lines": [
-        "They folded everything first.",
-        "The water would hardly reach your knees."
-      ]
+      "lines": []
     },
     "foret_gue": {
       "name": "Stones across a shallow stream. Somebody did not reach the other side.",
-      "lines": [
-        "It is a small river.",
-        "He was nearly across."
-      ]
+      "lines": []
     },
     "foret_souliers": {
       "name": "A dead tree hung with shoes, by the hundred.",
       "lines": [
-        "The lowest ones are the smallest.",
-        "There is room for another pair."
+        "Hundreds of shoes hang from the branches."
       ]
     },
     "foret_deux": {
       "name": "Two people, hand in hand, looking at the trees.",
-      "lines": [
-        "They put their things down first.",
-        "Neither of them has let go."
-      ]
+      "lines": []
     },
     "foret_pupitre": {
       "name": "Somebody read aloud at the foot of a wall. They are still listening.",
-      "lines": [
-        "They are still listening.",
-        "The text was short."
-      ]
+      "lines": []
     },
     "foret_absents": {
       "name": "Shoes in rows before a sheet on a stand, and nobody in them.",
-      "lines": [
-        "They took their shoes off to listen.",
-        "None of the shoes point away from it."
-      ]
+      "lines": []
     },
     "ruines_colonnade": {
       "name": "Two rows of columns, and a statue without a head.",
-      "lines": [
-        "Somebody took the head and left the rest.",
-        "The fire was lit for her."
-      ]
+      "lines": []
     },
     "ruines_tour": {
       "name": "Half a tower, open on one side, a stone with an eye inside.",
-      "lines": [
-        "It was built to see far away.",
-        "It fell outwards, as if something had been leaning on it."
-      ]
+      "lines": []
     },
     "ruines_table": {
       "name": "A table laid for six. Four have come.",
-      "lines": [
-        "The table is laid for six.",
-        "Four have come."
-      ]
+      "lines": []
     },
     "ruines_crypte": {
       "name": "Tombs in rows.",
-      "lines": [
-        "All the tombs are the same length.",
-        "The dust is thinner on this one."
-      ]
+      "lines": []
     },
     "ruines_autel": {
       "name": "A veiled woman of stone. They kneel, and one place is empty.",
-      "lines": [
-        "Knees have worn the stone here.",
-        "They have not got up."
-      ]
+      "lines": []
     },
     "ruines_fosse": {
       "name": "The place where they threw them.",
       "lines": [
-        "The cart came back empty every evening.",
-        "There are fewer than there were."
+        "The dead were thrown in here."
       ]
     },
     "ruines_puits": {
       "name": "A well in the middle of nothing.",
-      "lines": [
-        "The rope goes down farther than the ground.",
-        "You do not hear the bottom."
-      ]
+      "lines": []
     },
     "ruines_cloitre": {
       "name": "A garden inside four low walls.",
-      "lines": [
-        "They walked round it all their lives.",
-        "The gallery is worn on one side."
-      ]
+      "lines": []
     },
     "ruines_gouffre": {
       "name": "A round hall built about a hole.",
       "lines": [
-        "The hall was built round it.",
-        "Nobody remembers which came first."
+        "The hall was built around the hole."
       ]
     },
     "ruines_souliers": {
       "name": "Shoes in a row at the edge of the void, clothes folded, a doll.",
-      "lines": [
-        "They folded everything first.",
-        "The doll was put down last."
-      ]
+      "lines": []
     },
     "ruines_metier": {
       "name": "Somebody weaves in a house without a roof.",
-      "lines": [
-        "The cloth goes on into the next room.",
-        "It has rained on it for years."
-      ]
+      "lines": []
     },
     "ruines_maison": {
       "name": "A shut door. Things have been pushed against it, from this side.",
-      "lines": [
-        "The furniture is on this side.",
-        "They are waiting until they hear nothing more."
-      ]
+      "lines": []
     },
     "ruines_gibets": {
       "name": "Cages in a row, and people sitting in front of them.",
-      "lines": [
-        "They came to see, and stayed.",
-        "The last cage is open."
-      ]
+      "lines": []
     },
     "ruines_escalier": {
       "name": "Stairs that go down under the terrace.",
-      "lines": [
-        "Whoever dug this started from below.",
-        "They left their shoes at the top."
-      ]
+      "lines": []
     },
     "ruines_rebord": {
       "name": "They stand in line at the edge and look down. One pair of shoes is empty.",
-      "lines": [
-        "Far below, something is walking at your pace.",
-        "One of them has gone to see."
-      ]
+      "lines": []
     },
     "ruines_tete": {
       "name": "A head of stone, larger than a cart.",
-      "lines": [
-        "It fell with its eyes closed.",
-        "The rest of it is not here."
-      ]
+      "lines": []
     },
     "ruines_cloche": {
       "name": "A bell that came down one night.",
       "lines": [
-        "The ground still hums.",
-        "It was ringing when it fell."
+        "The bell has fallen, and the ground still hums."
       ]
     },
     "ruines_main": {
       "name": "A hand of stone, palm up.",
-      "lines": [
-        "Something was put in it, and taken back.",
-        "The palm is worn."
-      ]
+      "lines": []
     },
     "ruines_pupitre": {
       "name": "Somebody read aloud here. They are still listening.",
-      "lines": [
-        "They are still listening.",
-        "Nobody turned round when you came."
-      ]
+      "lines": []
     },
     "cour_garde": {
       "name": "The last watch, behind a barricade that faces the castle.",
-      "lines": [
-        "It was built on the wrong side.",
-        "They knew where it would come from."
-      ]
+      "lines": []
     },
     "cour_auge": {
       "name": "A trough, and people kneeling at it.",
-      "lines": [
-        "There were never any horses.",
-        "They wait for it to be filled."
-      ]
+      "lines": []
     },
     "cour_banquet": {
       "name": "Long tables in a hall. Everybody sits. One stool is empty.",
       "lines": [
-        "The bread is cut and nobody has begun.",
-        "They have kept your place."
+        "The meal is served and nobody has touched it."
       ]
     },
     "cour_audience": {
       "name": "They stand in rows before a chair with a sheet over it.",
       "lines": [
-        "They were all standing, turned to the same spot.",
-        "The sheet moved."
+        "They are still waiting for their lord."
       ]
     },
     "cour_lustre": {
       "name": "A chandelier has come down on them, and still burns.",
-      "lines": [
-        "Nobody moved out of the way.",
-        "It still burns."
-      ]
+      "lines": []
     },
     "cour_metier": {
       "name": "One of them weaves. The others wait on their knees.",
-      "lines": [
-        "They are waiting for theirs.",
-        "She has not looked up."
-      ]
+      "lines": []
     },
     "cour_supplice": {
       "name": "They queue before a block. The first one is already on his knees.",
       "lines": [
-        "There is nobody to hold the axe.",
-        "Nobody is pushing."
+        "They are queuing in front of the block."
       ]
     },
     "cour_forge": {
       "name": "A smith with his hand in the fire.",
-      "lines": [
-        "It has been there a long time.",
-        "He is waiting for it to take colour."
-      ]
+      "lines": []
     },
     "cour_escalier": {
       "name": "Stairs that go down, in the middle of the paving.",
-      "lines": [
-        "These stairs were not here before.",
-        "All the tracks go down."
-      ]
+      "lines": []
     },
     "cour_cercueils": {
       "name": "A coffin for each of them. They stand beside theirs.",
-      "lines": [
-        "One is your size.",
-        "Somebody counted them."
-      ]
+      "lines": []
     },
     "cour_chantier": {
       "name": "A wall being closed, from the inside.",
       "lines": [
-        "There is one stone left to lay.",
-        "They were working from the inside."
+        "They walled themselves in."
       ]
     },
     "cour_releve": {
       "name": "Helmets in rows before a gate.",
-      "lines": [
-        "They left them in order.",
-        "The last one is still warm."
-      ]
+      "lines": []
     },
     "cour_citerne": {
       "name": "They lean over the edge of a cistern. One of them is no longer there.",
-      "lines": [
-        "One of them is no longer there.",
-        "You look for your face in the water and do not find it."
-      ]
+      "lines": []
     },
     "cour_arbre": {
       "name": "One tree in the middle of the stones.",
-      "lines": [
-        "It has eaten well.",
-        "The paving has moved to let it through."
-      ]
+      "lines": []
     },
     "cour_pupitre": {
       "name": "A sheet on a stand, a ring of candles round it.",
-      "lines": [
-        "Somebody changes the candles."
-      ]
+      "lines": []
     },
     "cour_plis": {
       "name": "Clothes folded in rows before a sheet on a stand, helmets on top.",
-      "lines": [
-        "Everything was folded before they left.",
-        "They left in the middle of winter."
-      ]
+      "lines": []
     },
     "feu": {
       "name": "Any fire, once one sits by it.",
-      "lines": [
-        "The fire does not need wood.",
-        "Someone has just got up.",
-        "You sleep with your eyes open.",
-        "There are two bowls."
-      ]
+      "lines": []
     },
     "feu_halte": {
       "name": "A fire on the road. Somebody sits against a tree.",
-      "lines": [
-        "He has been waiting for the water to boil."
-      ]
+      "lines": []
     },
     "feu_dos": {
       "name": "They sit with their backs to the fire.",
-      "lines": [
-        "They would rather watch the dark."
-      ]
+      "lines": []
     },
     "feu_garde": {
       "name": "The last watch. The racks are full.",
-      "lines": [
-        "Nobody took a weapon."
-      ]
+      "lines": []
     },
     "feu_repas": {
       "name": "A table by the fire. Everybody has got up but one.",
-      "lines": [
-        "They all got up at the same time."
-      ]
+      "lines": []
     },
     "feu_manteaux": {
       "name": "Shoes in a row round the fire, clothes folded behind them.",
-      "lines": [
-        "They all went in barefoot, even the small ones."
-      ]
+      "lines": []
     },
     "feu_veillee": {
       "name": "Four of them round the fire. One place is left.",
-      "lines": [
-        "There is one place left."
-      ]
+      "lines": []
     },
     "feu_cage": {
       "name": "A cage near the fire, and bowls just too far from it.",
-      "lines": [
-        "He could see the fire."
-      ]
+      "lines": []
     },
     "feu_fuite": {
       "name": "A loaded cart. They sat down for a moment before leaving.",
-      "lines": [
-        "They meant to leave before dark."
-      ]
+      "lines": []
     },
     "feu_fossoyeur": {
       "name": "The one who digs is resting. One hole is still open.",
-      "lines": [
-        "One of them is still open."
-      ]
+      "lines": []
     },
     "feu_bucherons": {
       "name": "Three stumps to sit on, and one who sleeps.",
-      "lines": [
-        "They were three."
-      ]
+      "lines": []
     },
     "feu_colonne": {
       "name": "A fire in a broken tower. The last column is a seat.",
-      "lines": [
-        "The smoke goes up where the floors were."
-      ]
+      "lines": []
     },
     "feu_statue": {
       "name": "A fire at the feet of somebody made of stone.",
-      "lines": [
-        "She has her back warm."
-      ]
+      "lines": []
     }
   },
   "DEEPER": [
     "You have been here before.",
-    "Far below, something is walking at your pace.",
-    "They have kept your place."
+    "Something is walking below you.",
+    "You were expected."
   ],
   "REMAINS": {
     "frais": [
       "A wedding ring.",
-      "About ten keys.",
+      "A bunch of keys.",
       "A thimble.",
-      "He had tied his apron that morning.",
-      "Flour, under the nails he still has.",
-      "A milk tooth, in a handkerchief."
+      "An apron covered in flour."
     ],
     "frais_f": [
       "A ribbon in her hair.",
-      "Her hands were clean.",
-      "A wedding ring, on a string.",
-      "An embroidered first name that you avoid reading."
+      "A wedding ring on a string.",
+      "A name embroidered on the dress."
     ],
     "gueux": [
-      "The handle is worn to the shape of his hands.",
-      "Earth, still fresh, on the iron.",
-      "Somebody had mended his shirt.",
-      "He had not finished."
+      "Dirt under the nails.",
+      "A shirt mended many times."
     ],
     "ancien": [
-      "A worn name on the collar.",
-      "The hand will not open.",
-      "He was standing guard.",
-      "The bones are warm."
+      "A faded name on the collar.",
+      "He was standing guard."
     ],
     "abomination": [
-      "A page, under the tongue.",
-      "He is still holding on to something."
+      "A black page, under the tongue."
     ],
     "precedent": [
-      "Your hands.",
-      "He walked the way you do.",
-      "He held out for as short a time as you."
+      "It was you."
     ],
     "noble": [
       "Under the veil, nobody."
@@ -1147,30 +964,25 @@
   },
   "FORMER": {
     "here": [
-      "You fell here.",
-      "You have lain on this ground before."
+      "You died here."
     ],
     "else": [
-      "You know those clothes.",
-      "Somebody sits there the way you sit."
+      "He is wearing your clothes."
     ],
     "void": [
-      "Your clothes have become too small for him.",
-      "It has gone on growing without you."
+      "The Void has taken your body."
     ]
   },
   "HUNT": {
     "signs": [
-      "The birds have gone.",
-      "Something has found your tracks.",
-      "The road behind you has gone dark.",
-      "Something is walking with the wind."
+      "The birds are gone.",
+      "Something is following your tracks.",
+      "Something is coming."
     ],
-    "fire": "They wait where the light stops.",
+    "fire": "They are waiting outside the light.",
     "knows": [
-      "It has seen that one before.",
-      "Not that way again.",
-      "They are learning your hand."
+      "He already knows this blow.",
+      "This blow no longer surprises him."
     ]
   },
   "RIFT": {
@@ -1217,322 +1029,322 @@
     },
     "dague": {
       "name": "Rusted Dagger",
-      "line": "The grip was worn down by a hand smaller than yours."
+      "line": "A danger to its bearer above all."
     },
     "lance": {
       "name": "Yew Spear",
-      "line": "Somebody stood waiting for a long time with this spear, too long to hide."
+      "line": "A guard’s long spear."
     },
     "hache": {
       "name": "Woodcutter’s Axe",
-      "line": "The iron smells of resin, then of something else."
+      "line": "A woodcutter’s axe, heavy and chipped."
     },
     "or": {
       "name": "Blackened Gold Sword",
-      "line": "It weighs less than it should."
+      "line": "A gilded, blackened sword, strangely light."
     },
     "fourche": {
       "name": "Hay Fork",
-      "line": "One of its three tines is bent.",
-      "worn": "The handle has split along its length."
+      "line": "A farm fork with one bent tine.",
+      "worn": "The handle is split."
     },
     "serpe": {
       "name": "Reaping Hook",
-      "line": "It has been sharpened so often that little of the blade is left.",
+      "line": "A small curved blade, worn down by sharpening.",
       "worn": "The blade is loose in its handle."
     },
     "gourdin": {
       "name": "Nailed Club",
-      "line": "Somebody spent an evening driving nails into it at even distances.",
-      "worn": "The wood is opening under the iron band."
+      "line": "A thick piece of wood with nails driven into it.",
+      "worn": "The wood is splitting."
     },
     "troncon": {
       "name": "Broken Sword",
-      "line": "Somebody went on fighting with it after it broke."
+      "line": "A blade without a point. Useless."
     },
     "beche": {
       "name": "Spade",
-      "line": "It has dug more graves than its owner could count.",
-      "worn": "The iron is loose on its handle."
+      "line": "A flat, heavy blade on a long handle.",
+      "worn": "The blade is loose on its handle."
     },
     "faux": {
       "name": "Scythe",
-      "line": "The tip is missing but the rest of the blade has been kept sharp.",
+      "line": "The point is broken, but the blade still cuts.",
       "worn": "The handle bends every time you swing it."
     },
     "epee_rouillee": {
       "name": "Rusted Sword",
-      "line": "It has spent several winters outside.",
-      "worn": "A crack runs across the middle of the blade."
+      "line": "An old sword eaten by rust.",
+      "worn": "The blade is cracked."
     },
     "hachette": {
       "name": "Hatchet",
-      "line": "It was used to cut kindling.",
-      "worn": "The head slides on its handle."
+      "line": "A small axe for splitting wood.",
+      "worn": "The head is slipping on its handle."
     }
   },
   "RELICS": {
     "os_noir": {
       "name": "Split Black Bone",
-      "line": "A cold and brittle shard of bone.",
-      "effect": "Breaks in your place, once."
+      "line": "A brittle, icy splinter.",
+      "effect": "It saves you from death once, then breaks."
     },
     "bague": {
       "name": "Black Bone Ring",
-      "line": "A circle of polished bone, warm on your skin as if it were breathing.",
-      "effect": "After a step aside at the last moment, your next blow cuts through."
+      "line": "A circle of black bone, polished until it shines, that stays cold on the finger.",
+      "effect": "After a step aside at the last moment, your next blow cuts through anything."
     },
     "casque": {
       "name": "Dented Helmet",
-      "line": "You can picture the strength of the blow that dented the metal.",
+      "line": "A deep blow has dented the metal.",
       "effect": "In each place, the first wound does not count."
     },
     "page": {
       "name": "Burnt Black Page",
-      "line": "A crumbling parchment without ink that seems to drink the light.",
+      "line": "A crumbling parchment with no visible ink. Its dull surface seems to draw in the light.",
       "effect": "Your critical blows erase what they touch."
     },
     "fiole": {
       "name": "Cloudy Vial",
-      "line": "Something settles in it, then rises again.",
-      "effect": "The dead give you back more light."
+      "line": "A small vial whose cloudy liquid stirs by itself.",
+      "effect": "The dead give you back more life."
     },
     "corde": {
       "name": "Hemp Rope",
-      "line": "It has kept the shape of the wrist it was tied around.",
-      "effect": "Heavy things weigh less."
+      "line": "A piece of rope tied into a bracelet that cannot be undone.",
+      "effect": "Heavy things weigh less on you."
     },
     "aiguille": {
       "name": "Bone Needle",
-      "line": "It has sewn up something other than cloth.",
-      "effect": "Your blows follow each other more closely."
+      "line": "A long bone needle that trembles when blood is near.",
+      "effect": "Your blows follow each other faster."
     },
     "dent": {
       "name": "Milk Tooth",
-      "line": "Someone had kept it.",
+      "line": "A small tooth in a scrap of cloth.",
       "effect": "You run out of breath more slowly."
     },
     "main": {
       "name": "Dried Hand",
-      "line": "Five fingers closed on a wick that burns when nobody is looking.",
-      "effect": "Those your light uncovers hesitate."
+      "line": "A severed, dried hand holding a candle whose wax does not melt.",
+      "effect": "Enemies caught in your light stop for a moment."
     },
     "cendre": {
       "name": "Warm Ash",
-      "line": "It stays warm.",
-      "effect": "Your critical blows set them on fire."
+      "line": "A handful of ash that never goes cold.",
+      "effect": "Your critical blows set enemies on fire."
     },
     "clou": {
       "name": "Iron Nail",
-      "line": "It has been used before.",
-      "effect": "Your heavy blows nail them where they stand."
+      "line": "A long, bent iron nail that always falls point down.",
+      "effect": "Your heavy blows nail enemies where they stand."
     },
     "cloche": {
       "name": "Bell Without a Clapper",
-      "line": "You are sure you heard it.",
-      "effect": "When you are wounded, everything close to you staggers."
+      "line": "A small bell without a clapper that sometimes rings.",
+      "effect": "When you are wounded, nearby enemies stagger."
     },
     "alliance": {
       "name": "Wedding Ring",
       "line": "Your name is engraved on the inside.",
-      "effect": "Your gestures are repeated."
+      "effect": "Your light blows strike a second time, more weakly."
     },
     "meche": {
       "name": "Lock of White Hair",
-      "line": "It has no smell and floats a little.",
-      "effect": "They are slower to notice you."
+      "line": "A few white hairs tied together that move without wind.",
+      "effect": "Enemies take longer to notice you."
     }
   },
   "GEAR": {
     "shirt": {
       "name": "Linen Shirt",
-      "line": "It was white."
+      "line": "A dirty linen shirt."
     },
     "jerkin": {
       "name": "Leather Jerkin",
-      "line": "Somebody else tied these laces.",
-      "effect": "A little of every blow to the chest stays in the leather."
+      "line": "",
+      "effect": "It protects the chest."
     },
     "coat": {
       "name": "Quilted Coat",
-      "line": "Heavy, and still warm inside.",
-      "effect": "Chest and arms take less."
+      "line": "",
+      "effect": "It protects the chest and arms well."
     },
     "rags": {
       "name": "Rags",
-      "line": "They have walked a long way without you."
+      "line": "Torn trousers."
     },
     "hose": {
       "name": "Wool Hose",
-      "line": "The linen strips hold the ankles.",
-      "effect": "The legs take a little less."
+      "line": "",
+      "effect": "They protect the legs a little."
     },
     "boots": {
       "name": "Worn Boots",
-      "line": "The left one is older than the right.",
-      "effect": "The legs take much less."
+      "line": "",
+      "effect": "They protect the legs well."
     },
     "mantle": {
       "name": "Short Mantle",
-      "line": "One corner is burnt.",
-      "effect": "The shoulders take a little less."
+      "line": "",
+      "effect": "It protects the shoulders a little."
     },
     "cloak": {
       "name": "Long Cloak",
-      "line": "Two people have slept in it.",
-      "effect": "The chest takes a little less."
+      "line": "",
+      "effect": "It protects the chest a little."
     },
     "hood": {
       "name": "Deep Hood",
-      "line": "Nobody asks who you are.",
-      "effect": "The head takes less."
+      "line": "",
+      "effect": "It protects the head well."
     }
   },
   "ITEMS": {
     "bandage": {
       "name": "Bandage",
-      "line": "It has been boiled twice and is still stained.",
+      "line": "",
       "effect": "It closes a wound and gives back a good part of your life."
     },
     "herbs": {
       "name": "Bitter Herbs",
-      "line": "Picked at night, by somebody who knew.",
+      "line": "",
       "effect": "They close a wound, then slowly give back some life and your breath."
     },
     "flask": {
       "name": "Clay Flask",
-      "line": "Somebody has scraped off the word written on it.",
+      "line": "",
       "effect": "It gives back more than half of your life if you stop to drink."
     },
     "salve": {
       "name": "Pot of Salve",
-      "line": "It smells of fat and of church.",
+      "line": "",
       "effect": "It closes a wound and gives back most of your life while you walk."
     }
   },
   "TRINKETS": {
     "horse": {
       "name": "Wooden Horse",
-      "line": "One leg was mended with great care."
+      "line": "A small wooden toy."
     },
     "spectacles": {
       "name": "Spectacles",
-      "line": "The glass is scratched on the inside."
+      "line": "A pair of spectacles with scratched lenses."
     },
     "letter": {
       "name": "Sealed Letter",
-      "line": "The seal is whole but the name has run."
+      "line": "A letter still closed with a wax seal."
     },
     "whistle": {
       "name": "Bone Whistle",
-      "line": "When you blow, a dog stops barking far away."
+      "line": "A small whistle carved from bone."
     },
     "tally": {
       "name": "Tally Stick",
-      "line": "Nineteen notches, the last one left unfinished."
+      "line": "A wooden stick marked with notches."
     },
     "glove": {
       "name": "Left Glove",
-      "line": "Still bent, as if around another hand."
+      "line": "An old leather glove."
     },
     "doll": {
       "name": "Rag Doll",
-      "line": "Its face has been unpicked, stitch by stitch."
+      "line": "An old doll without a face."
     },
     "de": {
       "name": "Thimble",
-      "line": "Too small for any of your fingers."
+      "line": "A metal thimble."
     },
     "cle": {
       "name": "Key",
-      "line": "Filed down until it opens nothing."
+      "line": "An old iron key."
     }
   },
   "SPELLS": {
     "tear": {
       "name": "Void Stroke",
-      "line": "The page showed a line, and nothing on either side of it.",
-      "effect": "Opens the air in front of you and takes whoever was standing there."
+      "line": "A black line that seems to open when you look at it.",
+      "effect": "Tears the air in front of you and badly wounds whoever stands there."
     },
     "thread": {
       "name": "Black Thread",
-      "line": "Somebody is holding the other end.",
-      "effect": "Pulls one of them to you and brings him down on his knees."
+      "line": "A black thread whose other end is lost in the void.",
+      "effect": "Pulls an enemy to you and brings him to his knees."
     },
     "noon": {
       "name": "Black Noon",
-      "line": "The sun went under the ground that day and is still there.",
-      "effect": "Opens a dark place on the ground that slows and empties whoever stands in it."
+      "line": "A black sun that darkens the page around it.",
+      "effect": "Opens a dark place in the ground that slows and wounds whoever stands in it."
     },
     "rubbed": {
       "name": "Struck Out",
-      "line": "The same name was written there and crossed out many times.",
-      "effect": "For a moment nobody can see you, and your next blow goes through."
+      "line": "A crossed-out name that you forget as soon as you read it.",
+      "effect": "You become invisible for a moment, and your next blow cuts through anything."
     },
     "cloth": {
       "name": "Night Cloth",
-      "line": "There are stars in the folds, and none that you know.",
-      "effect": "Takes the next blow meant for you, along with the arm that gave it."
+      "line": "A black cloth where unknown stars shine.",
+      "effect": "Stops the next blow and wounds the arm that dealt it."
     },
     "hush": {
       "name": "Hush",
-      "line": "The mouth on the page had been sewn shut with care.",
-      "effect": "Those around you stop and listen until something touches them."
+      "line": "A sewn mouth, and silence falls around the page.",
+      "effect": "Nearby enemies stop for a while, unless they are touched."
     }
   },
   "BONES": {
     "bone_tear": {
       "name": "Black Rib",
-      "line": "It was still inside somebody who was walking.",
-      "effect": "Break it and the air opens in front of you, once."
+      "line": "A black, icy rib, sharper than a blade.",
+      "effect": "Break it to tear the air in front of you, once."
     },
     "bone_thread": {
       "name": "Black Finger",
-      "line": "It still points at something.",
-      "effect": "Break it and one of them is pulled to you, once."
+      "line": "A blackened finger that always turns towards somebody.",
+      "effect": "Break it to pull an enemy to you, once."
     },
     "bone_noon": {
       "name": "Black Vertebra",
-      "line": "It is only cold on one side.",
-      "effect": "Break it and a dark place opens on the ground, once."
+      "line": "A black vertebra that swallows the light.",
+      "effect": "Break it to open a dark place in the ground, once."
     },
     "bone_rubbed": {
       "name": "Black Jaw",
-      "line": "The teeth have been worn flat by the same word.",
-      "effect": "Break it and nobody can see you for a moment, once."
+      "line": "A black jaw that whispers when you hold it.",
+      "effect": "Break it to become invisible for a moment, once."
     },
     "bone_cloth": {
       "name": "Black Shoulder Blade",
-      "line": "It carried something heavy for a long time.",
-      "effect": "Break it and the next blow is taken for you, once."
+      "line": "A black shoulder blade that nothing can scratch.",
+      "effect": "Break it to stop the next blow, once."
     },
     "bone_hush": {
       "name": "Black Ear Bone",
-      "line": "It is the smallest one in the body and it has heard everything.",
-      "effect": "Break it and those around you stop and listen, once."
+      "line": "A small black bone that muffles the sounds around it.",
+      "effect": "Break it to stop nearby enemies for a while, once."
     }
   },
   "MIND": {
     "lines": [
       "It was heavier yesterday.",
-      "There used to be a name on it, and it was yours.",
-      "You have already lost this one once.",
-      "It smells like the house.",
-      "Somebody has put it back the wrong way round.",
-      "It is warm, as if it had just been put down."
+      "Your name is written on it.",
+      "You have already lost it once.",
+      "It smells of your house.",
+      "Somebody has moved it.",
+      "It is still warm."
     ],
     "calls": [
-      "Are you sure that it is you they are calling?",
-      "You said that you would not look again.",
-      "Put it down and look behind you.",
-      "Somebody is reading this with you.",
-      "You have been awake for a very long time."
+      "Somebody is calling you.",
+      "You promised not to look again.",
+      "Look behind you.",
+      "Somebody is reading with you.",
+      "You have not slept in a long time."
     ],
     "steps": [
-      "The sounds are further away than they were.",
-      "What you carry does not tell you the truth any more.",
-      "Somebody is standing there who does not cast a shadow.",
-      "Your left hand no longer waits for you."
+      "Sounds seem farther away.",
+      "You doubt what you are carrying.",
+      "Somebody stands there, without a shadow.",
+      "Your left hand no longer obeys you."
     ]
   },
   "PARTY": {
@@ -1542,12 +1354,12 @@
       "J3"
     ],
     "invite": "Invite",
-    "share": "Come and open the eye with me.",
+    "share": "Come and play The Veil with me.",
     "copied": "The link is copied. Send it to a friend.",
-    "opening": "The door is opening.",
+    "opening": "Opening the game.",
     "seeking": "Looking for the others.",
-    "seated": "Waiting for the first of you to begin.",
-    "running": "The others are already walking. You will wake up with them next time.",
+    "seated": "Waiting for the game to start.",
+    "running": "The game has already started. You will join the others next time.",
     "nobody": "Nobody answers yet. Ask your friend to keep the game open.",
     "full": "There are already three of you.",
     "old": "Your two games are not the same. Load the page again on both phones.",
@@ -1561,5 +1373,359 @@
   "ENDING": {
     "kneel": "He knew who you were.",
     "hole": "The pupil is open."
+  },
+  "VOICES": {
+    "compteur": {
+      "name": "Worried Old Man",
+      "line": "An old man fidgets frantically.",
+      "talk": [
+        {
+          "id": "robzum1",
+          "says": "... Two, three, four... The count is not right.",
+          "answers": [
+            {
+              "id": "apq2wgr",
+              "text": "Say nothing.",
+              "to": "rr80olq"
+            }
+          ]
+        },
+        {
+          "id": "rr80olq",
+          "says": "... Eight, nine. There were ten of them, is that right?",
+          "answers": [
+            {
+              "id": "alre4cd",
+              "text": "Say nothing.",
+              "to": "r99epi1"
+            },
+            {
+              "id": "ayso3pj",
+              "text": "Leave the old man alone.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "r99epi1",
+          "says": "I hope that... If you find them... Or if they find you first... Poor children...",
+          "answers": []
+        }
+      ]
+    },
+    "porte": {
+      "name": "Frightened Woman",
+      "line": "A woman holds a door shut with her back.",
+      "talk": [
+        {
+          "id": "porte1",
+          "says": "Stay back... This door has to stay shut.",
+          "answers": [
+            {
+              "id": "porte1_1",
+              "text": "What is behind it?",
+              "to": "porte2"
+            },
+            {
+              "id": "porte1_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte2",
+          "says": "My husband. He has not been the same since the sky went black.",
+          "answers": [
+            {
+              "id": "porte2_1",
+              "text": "Is he dangerous?",
+              "to": "porte3"
+            },
+            {
+              "id": "porte2_2",
+              "text": "Let me in.",
+              "to": "porte4"
+            }
+          ]
+        },
+        {
+          "id": "porte3",
+          "says": "He scratches at the door all night... In the morning he calls me by my name.",
+          "answers": [
+            {
+              "id": "porte3_1",
+              "text": "You have to leave this place.",
+              "to": "porte5"
+            },
+            {
+              "id": "porte3_2",
+              "text": "Say nothing.",
+              "to": "porte5"
+            }
+          ]
+        },
+        {
+          "id": "porte4",
+          "says": "No. You are armed, and I know what you would do to him.",
+          "answers": [
+            {
+              "id": "porte4_1",
+              "text": "He is suffering.",
+              "to": "porte5"
+            },
+            {
+              "id": "porte4_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte5",
+          "says": "If I leave, he will die alone... And if I open, he will kill me.",
+          "answers": [
+            {
+              "id": "porte5_1",
+              "text": "Say nothing.",
+              "to": "porte6"
+            },
+            {
+              "id": "porte5_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte6",
+          "says": "Go away now. He has stopped scratching, he is listening to us.",
+          "answers": [
+            {
+              "id": "porte6_1",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "aveugle": {
+      "name": "Blindfolded Scholar",
+      "line": "A blindfolded man holds a lit candle.",
+      "talk": [
+        {
+          "id": "aveugle1",
+          "says": "Is somebody there? Mind the candle, I cannot see it.",
+          "answers": [
+            {
+              "id": "aveugle1_1",
+              "text": "Why did you light it?",
+              "to": "aveugle2"
+            },
+            {
+              "id": "aveugle1_2",
+              "text": "What happened to your eyes?",
+              "to": "aveugle3"
+            }
+          ]
+        },
+        {
+          "id": "aveugle2",
+          "says": "To know when the dark comes near... I can feel the warmth fade.",
+          "answers": [
+            {
+              "id": "aveugle2_1",
+              "text": "What happened to your eyes?",
+              "to": "aveugle3"
+            },
+            {
+              "id": "aveugle2_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle3",
+          "says": "Nothing, they are unharmed. I read a black page, and I could not stop.",
+          "answers": [
+            {
+              "id": "aveugle3_1",
+              "text": "What did it say?",
+              "to": "aveugle4"
+            },
+            {
+              "id": "aveugle3_2",
+              "text": "I found one too.",
+              "to": "aveugle5"
+            }
+          ]
+        },
+        {
+          "id": "aveugle4",
+          "says": "I no longer know... I was a scholar, and that page is all I remember.",
+          "answers": [
+            {
+              "id": "aveugle4_1",
+              "text": "I found one too.",
+              "to": "aveugle5"
+            },
+            {
+              "id": "aveugle4_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle5",
+          "says": "Then burn it, if you still can. I kept mine.",
+          "answers": [
+            {
+              "id": "aveugle5_1",
+              "text": "Say nothing.",
+              "to": "aveugle6"
+            },
+            {
+              "id": "aveugle5_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle6",
+          "says": "Before you go... Tell me if the candle is still burning.",
+          "answers": [
+            {
+              "id": "aveugle6_1",
+              "text": "It is still burning.",
+              "to": "end"
+            },
+            {
+              "id": "aveugle6_2",
+              "text": "Say nothing.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "manteau": {
+      "name": "Man with a Coat",
+      "line": "A man holds an empty coat in his arms.",
+      "talk": [
+        {
+          "id": "manteau1",
+          "says": "Quietly... She has just fallen asleep.",
+          "answers": [
+            {
+              "id": "manteau1_1",
+              "text": "There is nobody in that coat.",
+              "to": "manteau2"
+            },
+            {
+              "id": "manteau1_2",
+              "text": "Who is she?",
+              "to": "manteau3"
+            }
+          ]
+        },
+        {
+          "id": "manteau2",
+          "says": "I know... Give me a little longer.",
+          "answers": [
+            {
+              "id": "manteau2_1",
+              "text": "Who was she?",
+              "to": "manteau4"
+            },
+            {
+              "id": "manteau2_2",
+              "text": "Leave him alone.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau3",
+          "says": "My daughter. She was cold, so I gave her my coat.",
+          "answers": [
+            {
+              "id": "manteau3_1",
+              "text": "Where is she?",
+              "to": "manteau4"
+            },
+            {
+              "id": "manteau3_2",
+              "text": "Leave him alone.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau4",
+          "says": "I was carrying my daughter on the road when the sky went black... Afterwards there was only the coat.",
+          "answers": [
+            {
+              "id": "manteau4_1",
+              "text": "She may be alive.",
+              "to": "manteau5"
+            },
+            {
+              "id": "manteau4_2",
+              "text": "Say nothing.",
+              "to": "manteau6"
+            }
+          ]
+        },
+        {
+          "id": "manteau5",
+          "says": "Then she walks with them... I would rather believe she is asleep.",
+          "answers": [
+            {
+              "id": "manteau5_1",
+              "text": "Say nothing.",
+              "to": "manteau6"
+            },
+            {
+              "id": "manteau5_2",
+              "text": "Leave him alone.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau6",
+          "says": "It is cold at night. If you meet her, tell her I am waiting here.",
+          "answers": [
+            {
+              "id": "manteau6_1",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ENCOUNTERS": {
+    "anneau": {
+      "name": "Pale Hand",
+      "line": "A white hand comes out of the mud and holds out a black ring.",
+      "yes": "Take it",
+      "no": "Leave it",
+      "taken": "The hand closes on yours, then lets go.",
+      "left": "The fingers close on the ring."
+    },
+    "dague": {
+      "name": "Man with a Dagger",
+      "line": "A man in rags holds out a dagger to you with trembling hands.",
+      "yes": "Take it",
+      "no": "Refuse",
+      "taken": "He thanks you, then walks away without looking back.",
+      "left": "He lowers his eyes and keeps the dagger."
+    }
   }
 }

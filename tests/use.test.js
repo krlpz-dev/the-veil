@@ -18,7 +18,7 @@ const heard = (what, fn) => { const got = [], off = bus.on('use', (e) => { if (e
 
 test('every remedy has a gesture on his body, a name, and does him good', () => {
   const g = hurt(null), clips = g.ctx.hero.body.anim.clips;
-  for (const [id, it] of Object.entries(ITEMS)) { const c = clips.get('use_' + it.how), m = c?.def?.marks; assert.ok(m, id); assert.ok(m.take > 0 && m.take < m.done && m.take < m.gone && Math.max(m.done, m.gone) <= m.end, id); assert.ok(it.light > 0.1 && it.time >= 0.9, id); assert.ok(WORDS[id]?.name && WORDS[id]?.line, id); }
+  for (const [id, it] of Object.entries(ITEMS)) { const c = clips.get('use_' + it.how), m = c?.def?.marks; assert.ok(m, id); assert.ok(m.take > 0 && m.take < m.done && m.take < m.gone && Math.max(m.done, m.gone) <= m.end, id); assert.ok(it.light > 0.1 && it.time >= 0.9, id); assert.ok(WORDS[id]?.name && WORDS[id]?.effect, id); }
   assert.ok(HINTS.use && HINTS.search); g.dispose();
 });
 

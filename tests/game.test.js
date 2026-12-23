@@ -315,18 +315,18 @@ test('a place opens once all it shows is here, and not one moment later', async 
   art = null; await l.need({ biome: 'ruines', spawns: [] }); assert.equal(l.need({ biome: 'ruines', spawns: [] }), null, 'a biome is prepared once');
 });
 
-test('what speaks is what stands there: one line for each thing somebody left, and none for nobody', () => {
+test('what speaks is what stands there: most places are silent, and none speaks for nobody', () => {
   const FIRES = { foret: ['feu'], ruines: ['feu'], cour: ['porte', 'barbacane'] }, things = new Set(Object.keys(SCENES).flatMap((b) => Object.keys(SCENES[b]).filter((s) => s !== 'boss' && !FIRES[b].includes(s)).map((s) => `${b}_${s}`))), camps = new Set(Object.keys(SCENES).flatMap((b) => campNames(b)));
-  for (const k of things) assert.ok(SIGHTS[k]?.lines.length && SIGHTS[k].name, 'nothing to say about ' + k); for (const k of Object.keys(SIGHTS)) assert.ok(k === 'feu' || things.has(k) || camps.has(k.replace('feu_', '')), 'about nobody: ' + k); for (const c of camps) assert.ok(SIGHTS['feu_' + c], 'no fire called ' + c);
+  for (const k of things) assert.ok(Array.isArray(SIGHTS[k]?.lines) && SIGHTS[k].name, 'nobody has looked at ' + k); for (const k of Object.keys(SIGHTS)) assert.ok(k === 'feu' || things.has(k) || camps.has(k.replace('feu_', '')), 'about nobody: ' + k); for (const c of camps) assert.ok(SIGHTS['feu_' + c], 'no fire called ' + c);
   let near = 0, said = 0, early = 0;
-  for (let k = 0; k < 160; k++) {
-    const [biome, scene] = [...things][k % things.size].split('_'), at = SCENES[biome][scene], b = generateZone({ biome, scene, kind: at.kinds[k % at.kinds.length], seed: k * 13 + 1 }); let heard = [];
+  for (let k = 0; k < 480; k++) {
+    const [biome, scene] = [...things][k % things.size].split('_'), at = SCENES[biome][scene], b = generateZone({ biome, scene, kind: at.kinds[k % at.kinds.length], seed: k * 13 + 1 }); let heard = []; if (!b.landmark) continue;
     const l = new Lines({ ctx: { build: b, ui: { whisper: (t) => heard.push(t) } }, rng: makeRng(k + 1) }); l.enter(b); if (heard.length) early++;
     const hero = { x: b.entry.x, z: b.entry.z }, go = (x, z, calm) => { hero.x = x; hero.z = z; l.look(hero, calm); }; go(b.entry.x, b.entry.z, true); if (Math.hypot(b.entry.x - b.landmark.x, b.entry.z - b.landmark.z) > 4.3 && heard.length) early++;
-    near++; go(b.landmark.x, b.landmark.z + 1.5, false); assert.equal(heard.length && !l.thing ? 1 : 0, heard.length, 'never while somebody is there to fight'); go(b.landmark.x, b.landmark.z + 1.5, true); go(b.landmark.x, b.landmark.z + 1, true);
+    if (SIGHTS[`${biome}_${scene}`].lines.length) near++; go(b.landmark.x, b.landmark.z + 1.5, false); assert.equal(heard.length && !l.thing ? 1 : 0, heard.length, 'never while somebody is there to fight'); go(b.landmark.x, b.landmark.z + 1.5, true); go(b.landmark.x, b.landmark.z + 1, true);
     assert.ok(heard.length <= 1); if (heard.length) { said++; assert.ok(SIGHTS[`${biome}_${scene}`].lines.includes(heard[0])); }
   }
-  assert.equal(early, 0, 'a place says nothing when one comes in'); assert.ok(said > near * 0.65 && said < near * 0.95, `${said} of ${near}`);
+  assert.equal(early, 0, 'a place says nothing when one comes in'); assert.ok(near > 60, 'some of them still speak'); assert.ok(said > near * 0.65 && said < near * 0.95, `${said} of ${near}`);
   // the same line only comes back once the others have been heard
   const l = new Lines({ ctx: {}, rng: makeRng(5) }), list = ['a', 'b', 'c']; let was = ''; for (let k = 0; k < 30; k++) { const t = l.pick('x', list); assert.notEqual(t, was); was = t; }
 });

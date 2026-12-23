@@ -139,6 +139,6 @@ test('every thing and every skill has its words, and a place to be', () => {
   for (const id of Object.keys(RELICS)) { assert.ok(texts.RELICS[id].name && texts.RELICS[id].effect, id); assert.ok(WORN.includes(RELICS[id].on)); assert.ok(RELICS[id].weight >= 0); }
   for (const id of Object.keys(WEAPONS)) assert.ok(weightOf(arm(id)) >= 1 && texts.WEAPONS[id].line, id);
   for (const p of SKILLS) assert.ok(texts.PATHS[p].name && texts.PATHS[p].line && texts.PATHS[p].effect); for (const p of [...WORN, ...ON, 'held', 'rest', 'bag', 'quick']) assert.ok(texts.BODY[p].name, p); assert.equal(BAG.length, 6);
-  for (const [all, words] of [[GEAR, texts.GEAR], [ITEMS, texts.ITEMS], [TRINKETS, texts.TRINKETS]]) for (const id of Object.keys(all)) assert.ok(words[id]?.name && words[id]?.line, id);
+  for (const [all, words] of [[GEAR, texts.GEAR], [ITEMS, texts.ITEMS], [TRINKETS, texts.TRINKETS]]) for (const id of Object.keys(all)) assert.ok(words[id]?.name && (words[id].line || words[id].effect), id); // a plain thing only says what it does
   const all = JSON.stringify([texts.CARDS, texts.SETS, texts.LEVEL, texts.PATHS, texts.BODY, texts.PACK, texts.WOUNDS]); assert.ok(!/[—!]/.test(all), 'no dash, nobody shouts');
 });
