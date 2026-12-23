@@ -5,13 +5,14 @@ import { makeGame } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { WEAPONS } from '../src/data/weapons.js';
 import { J } from '../src/anim/skeleton.js';
+import { Body } from '../src/actors/body.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; };
 const field = (node) => ({ seed: 1, biome: 'foret', kind: node.kind, scene: 'field', bounds: { minX: -40, maxX: 40, minZ: -40, maxZ: 40 }, floor: { polys: [[[-40, -40], [40, -40], [40, 40], [-40, 40]]], abyss: false }, splat: { w: 1, h: 1, data: new Uint8Array(4) }, props: [], decals: [], walls: [], arches: [], lights: [], solids: [], entry: { x: 0, z: 0, yaw: 0 }, exits: [], spawns: [], marks: {} });
 // A bare field, the hero in the middle of it, facing +Z.
-function alone(weapon) {
-  const g = makeGame({ meta: known, real: { generateZone: field } }); g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon }); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true; g.run.hunt.left = Infinity;      // nobody is sent after him here
+function alone(weapon, real = {}) {
+  const g = makeGame({ meta: known, real: { generateZone: field, ...real } }); g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon }); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true; g.run.hunt.left = Infinity;      // nobody is sent after him here
   const h = g.ctx.hero; h.auto = null; h.place(0, 0, 0); run(g, 0.7); return g;
 }
 const come = (g, d) => { const h = g.ctx.hero; g.ctx.director.add({ type: 'frais', x: h.x, z: h.z + d, yaw: Math.PI, group: 7, trigger: 'sight', weapon: null }); const e = g.ctx.enemies.at(-1); e.notice(); return e; };
@@ -107,4 +108,13 @@ test('the other weapon is on him, and never where the first one sleeps', () => {
     const s = h.body.sheath; if (s.at) assert.ok(apart(o().p, s.p) > 0.25, `${name}: ${apart(o().p, s.p).toFixed(2)} m between the two grips`);
     assert.ok(T.move('rest', 'held')); run(g, 0.2); assert.equal(h.body.weapon, b); assert.equal(h.body.second, a, name + ', then the other way round'); assert.equal(T.drops('rest').id, a); run(g, 0.1); assert.equal(o().at, null, 'left on the ground, it is not on him any more'); g.dispose();
   }
+});
+
+test('clothes that are still on their way never leave him without a body: they are put on when they come', async () => {
+  const here = new Set(['shirt', 'rags']), asked = [], ready = (l) => ['top', 'legs', 'cape'].every((k) => !l[k] || here.has(l[k])), dress = (a, look) => { assert.ok(ready(look), 'cut out of nothing'); return Object.assign(Object.create(a), { look }); };
+  const newBody = (id, a, stage, { look = null } = {}) => { const b = new Body(look ? dress(a.chars[id], look) : a.chars[id], null, a.weapons); b.mesh = {}; b.wear = (asset) => { b.asset = asset; }; stage.scene.add(b.group); const end = b.dispose.bind(b); b.dispose = () => { stage.scene.remove(b.group); end(); }; return b; };
+  const g = alone('epee', { newBody }), h = g.ctx.hero, seen = () => { assert.equal(g.ctx.stage.scene.children.size, 1, 'one of him'); assert.ok(g.ctx.stage.scene.children.has(h.body.group)); return h.body.asset.look?.top; };
+  g.ctx.assets.wardrobe = { ready, dress, need: (look) => new Promise((ok, no) => { asked.push({ look, ok, no }); }) }; h.look = { ...h.look, top: 'shirt', legs: 'rags', cape: null }; g.spawnHero(); assert.equal(seen(), 'shirt');
+  h.wear({ top: 'jerkin' }); assert.equal(seen(), 'shirt'); asked.pop().no(new Error('a tunnel')); await null; await null; g.spawnHero(); assert.equal(seen(), 'shirt', 'what he had'); assert.equal(asked.at(-1).look.top, 'jerkin', 'he asks again'); here.add('jerkin'); asked.pop().ok(); await null; await null; assert.equal(seen(), 'jerkin');
+  h.look = { ...h.look, top: 'coat' }; h.body.asset = { ...h.body.asset, look: { ...h.look, top: 'mantle' } }; g.spawnHero(); assert.equal(seen(), undefined, 'nothing he has is here: himself'); here.add('coat'); g.run.arrive(); assert.equal(seen(), 'coat', 'a new place, and he tries again'); g.dispose();
 });

@@ -73,6 +73,16 @@ test('a dead man is touched: he is searched once, and never while somebody is ne
   touch(g, p); await wait(g, 0.3); assert.ok(!awake(g), 'both hands in his pockets'); await wait(g, 3, () => awake(g)); assert.ok(awake(g)); assert.ok(!lying(g, e)); const n = ui.log.length; touch(g, p); await wait(g, 1.5); assert.ok(awake(g)); assert.equal(ui.log.length, n, 'there is nothing left'); g.dispose();
 });
 
+// When something comes up from the ground the picture goes down to it. It is lent: the place he leaves keeps nothing of it, or he would walk alone where nobody looks.
+test('whatever he picks up, the picture comes back on him, and none of it stays where he was looking', async () => {
+  const g = makeGame({ meta: known }), { hero, stage, ui } = g.ctx, { run } = g, off = () => Math.hypot(stage.cam.target.x - hero.x, stage.cam.target.z - hero.z); run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); run.marks.list.length = 0; run.marks.laid.length = 0; run.eyeDone = true; run.hunt.left = Infinity;
+  const taken = () => ui.log.filter((l) => l.startsWith('take:')).length, free = async (what) => { await wait(g, 4, () => awake(g)); assert.ok(awake(g), what); assert.equal(run.focus, null, `${what}: the picture stayed there`); assert.equal(run.zoom, 1, what); };
+  let close = 0; const see = stage.render.bind(stage); stage.render = (...a) => { see(...a); close = Math.max(close, run.zoom); };
+  for (let i = 0; i < 16 && taken() < 2; i++) { const e = await fallen(g, 0, -1.1); touch(g, run.marks.lies(e)); await wait(g, 0.3); await free('pockets'); } assert.ok(taken() >= 2, 'one of them had something'); assert.ok(close > 1.2, 'one sees it from nearer');
+  const e = g.ctx.director.add({ type: 'gueux', x: hero.x, z: hero.z - 1.2, yaw: 0, group: 1, trigger: 'near', weapon: 'hachette' }); await wait(g, 0.4); g.scorch(e, 99); await wait(g, 2.6); const [a] = run.marks.arms(); assert.ok(a, 'it is on the ground'); const n = taken(), q = stage.toScreen(a.at[1]); g.ctx.input.sim.tap(q.x, q.y); await wait(g, 6, () => taken() > n); assert.equal(taken(), n + 1); await free('a weapon on the ground');
+  run.look(hero.x + 30, hero.z + 20, 1, 1.45); run.leave(g.ctx.build.exits[0]); await wait(g, 9, () => !run.leaving && run.playing); await wait(g, 1.5); assert.equal(run.focus, null); assert.ok(off() < 3, `${off().toFixed(1)} m from him`); g.dispose();
+});
+
 test('from further away he walks there first, and gives up when something is in his way', async () => {
   const g = makeGame({ meta: known }), { hero } = g.ctx; g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); g.run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); g.run.marks.list.length = 0; g.run.marks.laid.length = 0; g.run.eyeDone = true;
   const e = await fallen(g, 0, -2.6), p = g.run.marks.lies(e); assert.ok(Math.hypot(p.x - hero.x, p.z - hero.z) > 1.6); touch(g, p); await wait(g, 0.4); assert.ok(hero.auto && awake(g)); await wait(g, 6, () => !lying(g, e)); assert.ok(!lying(g, e), 'he got there'); await wait(g, 3, () => awake(g));

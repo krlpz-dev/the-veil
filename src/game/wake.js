@@ -28,5 +28,7 @@ export function* rise(run, way) {
   yield () => {
     if (!anim.still || hero.body.rag) return true; anim.still.rate = run.hurry ? FAST : 1; run.zoom = 1 + (CLOSE - 1) * (1 - smooth(clamp(anim.still.t / end * 1.7 - 0.65))); while (i < way.heard.length && way.heard[i][0] <= anim.still.t) hear(way.heard[i++][1]); return anim.still.t >= end - 0.03;
   };
-  anim.pose(null, { blend: 0.12 }); feet.on = true; stage.hide = true; run.look(null);
+  up(run);
 }
+// On his feet, however far he was in his sleep.
+export function up(run) { const { hero, stage } = run.ctx; run.asleep = false; hero.body.anim.pose(null, { blend: 0.12 }); hero.body.feet.on = true; stage.hide = true; run.look(null); }

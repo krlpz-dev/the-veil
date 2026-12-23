@@ -9,7 +9,7 @@ import { Marks } from './marks.js';
 import { First } from './first.js';
 import { mayOpen, openEye } from './eye.js';
 import { bequeath, inherit } from './keep.js';
-import { hide, rise } from './wake.js';
+import { hide, rise, up } from './wake.js';
 import { DEAD, Regard, SEEN } from './regard.js';
 import { Omens } from './omens.js';
 import { Hunt } from './hunt.js';
@@ -38,8 +38,10 @@ export class Run {
   // ---- small levers used by the scripts -------------------------------------------------------------------------------
   script(gen) { return this.co.run(gen); }
   hold() { this.playing = false; this.ctx.hero.steer.mag = 0; this.ctx.hero.auto = null; }
-  // What the thumbs said during the scene is forgotten, the thumbs are not: one that never left the glass goes on leading.
-  release() { if (this.ctx.hero.alive && this.state === 'place') { this.playing = true; this.ctx.input.poll(); } }
+  // What the thumbs said during the scene is forgotten, the thumbs are not: one that never left the glass goes on leading. The picture is his again, whoever had borrowed it.
+  release() { if (this.ctx.hero.alive && this.state === 'place') { this.playing = true; this.look(null); this.ctx.input.poll(); } }
+  // Whatever was being told stops there, in the middle of a word: nobody is asleep any more and nothing is held.
+  breaks() { for (const h of this.co.list) this.co.stop(h); this.g.paused = 0; if (this.waking) { this.waking = false; up(this); } this.look(null); }
   pause() { this.g.paused++; }
   resume() { this.g.paused = Math.max(0, this.g.paused - 1); }
   look(x, z, w = 0.5, zoom = 1) { if (x === null || x === undefined) { this.focus = null; this.zoom = 1; } else { this.focus = { x, z, w }; this.zoom = zoom; } }
@@ -55,9 +57,9 @@ export class Run {
   // depart: the name of the place where he was hidden. Whoever is given a weapon (testers) was not hidden: his way begins on the road.
   prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null, wear = null, biome = null, depart = null, shared = null, salt = 0 } = {}) {
     this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.fallen = this.telling = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
-    this.co.clear(); this.first.end(); kit.feel.reset?.(); g.paused = 0; g.haste = 1; this.state = 'waiting'; ctx.director.leave(); this.setLid(1);
+    this.co.clear(); this.waking = this.asleep = false; ctx.stage.hide = true; this.first.end(); kit.feel.reset?.(); g.paused = 0; g.haste = 1; this.state = 'waiting'; ctx.director.leave(); this.setLid(1);
     hero.look = { ...somebody(makeRng(salt ? hash(seed, 79, salt) : hash(seed, 79))), ...from.wear };                    // somebody else, every time
-    const start = depart || (!weapon && !kind && step === 1), go = () => this.begin(from, { seed, step, kind, biome, start }), wait = kit.clothes?.(hero.look); return wait ? wait.then(go) : go();
+    const start = depart || (!weapon && !kind && step === 1), go = () => this.begin(from, { seed, step, kind, biome, start }), wait = kit.clothes?.(hero.look); return wait ? wait.then(go, go) : go();           // a garment that got lost on the way does not keep him from living
   }
   begin(from, { seed, step, kind, biome, start }) {
     const { ctx, g } = this, { kit, hero, relics, growth, things, stage } = ctx;
@@ -112,7 +114,7 @@ export class Run {
     kit.phys.clear?.();
     kit.phys.setWorld(ctx.world); net?.enter(b);
     const at = net?.busy && b.kind !== 'depart' ? net.door(b.entry) : b.entry; hero.place(at.x, at.z, b.entry.yaw);
-    g.aim(hero.x, hero.z);
+    this.look(null); g.aim(hero.x, hero.z);                                    // whatever he was looking at has stayed behind
     stage.build(b);
     g.juice.lead(0, true);
     ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); hero.safe = 0.6;
@@ -126,7 +128,7 @@ export class Run {
     const { hero, build } = this.ctx, e = build.entry;
     hero.auto = { x: e.x + Math.sin(e.yaw) * 1.3, z: e.z + Math.cos(e.yaw) * 1.3, speed: 1.7 };
     this.lines.enter(build);
-    this.preload();
+    hero.dons(); this.preload();
   }
   // What the next places need arrives while one walks.
   preload() { const { ctx, plan } = this, i = Math.max(0, plan.steps.findIndex((l) => l.some((n) => n.id === ctx.node.id))); ctx.kit.ahead?.({ level: this.regard.level, next: plan.steps.slice(i, i + 4).flat(), worn: new Set([ctx.hero, ...ctx.enemies].map((w) => { const g = w.body?.mesh?.geometry; return g?.userData.of || g; })) }); }
@@ -151,7 +153,7 @@ export class Run {
   leave(exit, sent = null) {
     if (this.leaving || this.state !== 'place') return;
     this.leaving = true; this.playing = false;
-    const { hero } = this.ctx; if (sent) { this.g.paused = 0; for (const h of this.co.list) this.co.stop(h); this.ctx.ui.close?.(); this.look(null); hero.gaze = null; if (hero.alive) hero.body.anim.pose(null); }     // the others are going: whatever he was looking at stays here
+    const { hero } = this.ctx; if (sent) { this.breaks(); this.ctx.ui.close?.(); hero.gaze = null; if (hero.alive) hero.body.anim.pose(null); }     // the others are going: whatever he was looking at stays here
     hero.safe = 2;
     hero.auto = { x: hero.x + Math.sin(hero.yaw) * 3, z: hero.z + Math.cos(hero.yaw) * 3, speed: hero.pace };
     this.co.run(this.pass(exit, sent));
@@ -244,19 +246,17 @@ export class Run {
     const n = this.node, at = { biome: n.biome, kind: n.kind, scene: n.scene || ctx.build.scene, seed: n.seed, ways: n.exits?.length || 1, x: hero.x, z: hero.z };
     ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, place: n.place, at, void: this.looked > 0, kills: this.kills }); kit.meta.saveMeta(ctx.meta);
     ctx.bus.emit('death', { step: this.step, kills: this.kills });
-    for (const h of this.co.list) this.co.stop(h);
-    this.first.end(); this.lines.busy = 0; g.paused = 0;
+    this.breaks(); this.first.end(); this.lines.busy = 0;
     kit.feel.stop(0.13); kit.feel.slow(0.2, 1.3);
     audio.music(null, { fade: 0.5 }); this.score = null; audio.play('death', { gain: 1 }); audio.duck(0.85, 2.6);
     stage.gaze.die?.();
     const d = g.blow || { x: 0, y: 0, z: 0, px: hero.x, py: 1.2, pz: hero.z, power: 0.4 };
     hero.body.look?.(null); if (!was) hero.body.die({ x: d.x, y: d.y, z: d.z }, d.power, { x: d.px, y: d.py, z: d.pz });
-    this.look(null);
     this.co.run(this.dying());
   }
   // He is down, and he is not alone: nothing is over. He lies there and looks at the others, until one of them comes and stays beside him, or until there is nobody left.
   falls() {
-    const { ctx, g } = this, { hero, stage, audio, feel } = ctx, d = g.blow || { x: 0, y: 0, z: 0, px: hero.x, py: 1.2, pz: hero.z, power: 0.4 }; this.fallen = true; this.playing = false; for (const h of this.co.list) if (!this.leaving) this.co.stop(h); g.paused = 0; ctx.ui.close?.(); this.look(null);
+    const { ctx, g } = this, { hero, stage, audio, feel } = ctx, d = g.blow || { x: 0, y: 0, z: 0, px: hero.x, py: 1.2, pz: hero.z, power: 0.4 }; this.fallen = true; this.playing = false; if (this.leaving) { g.paused = 0; this.look(null); } else this.breaks(); ctx.ui.close?.();
     hero.spoil(); hero.alive = false; hero.phase = 'down'; hero.light = 0; feel.stop(0.13); feel.slow(0.2, 1.1); audio.play('death', { gain: 0.8 }); hero.body.look?.(null); hero.body.die({ x: d.x, y: d.y, z: d.z }, d.power, { x: d.px, y: d.py, z: d.pz }); stage.post.desat = 0.55; this.lines.say(PARTY.fallen, 3.4, 'low', 6);
   }
   // On his feet again, with what the other one had to give, or carried as far as the next place.

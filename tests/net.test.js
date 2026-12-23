@@ -51,6 +51,15 @@ test('one falls, the other stays beside him and shares his light; when both are 
   for (const r of await all(h, 'return [T.party.life, T.ctx.net.epoch, T.game.run.state, T.ctx.hero.alive, T.ctx.meta.deaths > 0, T.game.run.seed]')) assert.deepEqual(r.slice(0, 5), [2, 201, 'place', true, true]);
 }));
 
+test('taken away in the middle of his sleep, he is on his feet in the next place, and the others see him', async () => {
+  const h = await phones(2, { idle: true, start: { step: 1, depart: 'grotte' } }), [a, b] = h.all; try {
+    await begin(h); assert.deepEqual(await all(h, 'return [T.game.run.waking, T.ctx.stage.hide, T.ctx.hero.body.feet.on]'), [[true, false, false], [true, false, false]]);
+    await a.do('const r = T.game.run, m = { i: 0, t: T.ctx.net.epoch + 1, ...r.onward(T.ctx.build.exits[0]) }; T.ctx.net.say("pass", m); T.ctx.net.on_pass(m)'); await h.run(5);
+    assert.deepEqual(await all(h, 'return [T.ctx.net.epoch, T.game.run.playing, T.game.run.waking, T.game.run.asleep, T.game.run.focus, T.ctx.stage.hide, T.ctx.hero.body.feet.on]'), Array(2).fill([102, true, false, false, null, true, true]));
+    assert.deepEqual(await all(h, 'return [T.ctx.net.there.length, T.ctx.net.allies[0].body.group.visible]'), [[1, true], [1, true]]); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('no blade of theirs can touch the other; what one lays down the other can take', () => still(2, {}, async (h, [a, b]) => {
   await a.do(put(0, 0) + 'h.yaw = Math.PI / 2;'); await b.do(put(1.3, 0)); await h.run(0.4); for (let i = 0; i < 4; i++) { await a.do('T.ctx.input.sim.line(1, 0, 120, 90)'); await h.run(0.8); } assert.equal(await b.do('return T.ctx.hero.light'), 1);
   await a.do("T.game.run.marks.left([{ kind: 'item', id: 'herbs' }, { kind: 'item', id: 'bandage' }])"); await h.run(0.5); const rest = "T.game.run.marks.list.find((m) => m.kind === 'rest')"; assert.deepEqual(await b.do(`return ${rest}.items.map((t) => t.id)`), ['herbs', 'bandage']);

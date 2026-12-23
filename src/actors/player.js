@@ -58,10 +58,15 @@ export class Player {
   lays(t) { this.body?.putDown?.(t.id, t.left); }
   // The weapon he carries and does not use.
   bear(id) { this.second = id; this.body?.bear?.(id); }
-  // Who he is and what he has on: src/data/wear.js. Clothes that are still on their way are put on when they arrive.
+  // Who he is and what he has on: src/data/wear.js.
   wear(on = null) {
-    const look = { ...this.look, ...on }, w = this.ctx.assets?.wardrobe, b = this.body, same = this.look && ON.every((k) => look[k] === this.look[k]); this.look = look; if (!same || !this.keeps) this.keeps = guardOf(look);
-    if (same || !w || !b?.mesh) return; const put = () => { if (this.look === look && this.body === b) b.wear(w.dress(this.ctx.assets.chars.hero, look)); };
+    const look = { ...this.look, ...on }, same = this.look && ON.every((k) => look[k] === this.look[k]); this.look = look; if (!same || !this.keeps) this.keeps = guardOf(look);
+    if (!same) this.dons();
+  }
+  // What he should have on goes on his body: now, or when it arrives. One that got lost is asked for again in the next place.
+  dons() {
+    const { look, body: b } = this, w = this.ctx.assets?.wardrobe; if (!w || !look || !b?.mesh || ON.every((k) => b.asset.look?.[k] === look[k])) return;
+    const put = () => { if (this.look === look && this.body === b) b.wear(w.dress(this.ctx.assets.chars.hero, look)); };
     if (w.ready(look)) put(); else w.need(look).then(put, () => {});
   }
   // What his clothes keep of a blow there.

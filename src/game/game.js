@@ -99,11 +99,11 @@ export class Game {
     d.see = (now, off = d.off) => { d.off = off; const l = off ? bare : hero.look; d.dress(l, assets.wardrobe); d.takes(off ? null : things.get('held')?.id || null, off ? null : things.get('rest')?.id || null, now); return assets.wardrobe.ready(l); }; d.see(true); d.bleeds([], hero.body?.gore); return d;
   }
 
+  // Another body, and only then the end of the one he had: he is never without. What he should wear and is still on its way comes later, over what is there.
   spawnHero() {
-    const h = this.ctx.hero;
-    if (h.body) h.body.dispose();
-    h.body = this.makeBody('hero', null, { hero: true, look: h.look });
-    h.body.owner = h;
+    const { hero: h, assets } = this.ctx, old = h.body, here = (look) => (look && (assets.wardrobe?.ready(look) ?? true) ? look : null);
+    h.body = this.makeBody('hero', null, { hero: true, look: here(h.look) || here(old?.asset.look) }); old?.dispose();
+    h.body.owner = h; h.dons();
     h.revive();
     h.equip(h.weapon);
     if (h.body.sheath) h.body.sheath.tell = (what, dur) => this.ctx.bus.emit('sheath', { who: h, what, dur, id: h.weapon });

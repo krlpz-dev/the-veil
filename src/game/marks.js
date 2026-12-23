@@ -152,7 +152,7 @@ export class Marks {
   }
   // All of them wait in the air until he has decided, and the world waits too, except where nobody has found him yet. kept(t), left(t): what becomes of each. What he throws away lies at his feet, unless somebody says otherwise.
   *offers(items, p, { kept = null, left = (t) => this.left([t]) } = {}) {
-    const { hero, ui, stage, things } = this.ctx, run = this.run, waits = this.ctx.build.kind !== 'depart', list = [...items], y = p.high || 0.3; if (!run.focus) run.look((p.x + hero.x) / 2, Math.min(p.z, hero.z) - 2.7, 1, 1.45); if (waits) run.pause();
+    const { hero, ui, stage, things } = this.ctx, run = this.run, waits = this.ctx.build.kind !== 'depart', list = [...items], y = p.high || 0.3, near = !run.focus; if (near) run.look((p.x + hero.x) / 2, Math.min(p.z, hero.z) - 2.7, 1, 1.45); if (waits) run.pause();
     const out = (t) => { const i = list.indexOf(t); if (i >= 0) list.splice(i, 1); };
     while (list.length) {
       const some = list.slice(0, MOST), n = list.length, how = yield ui.take({
@@ -161,7 +161,7 @@ export class Marks {
       });
       if (how === 'bag') yield ui.pack(); else if (n - list.length < some.length) break;                                   // what is left there was his choice
     }
-    if (waits) run.resume();
+    if (waits) run.resume(); if (near) run.look(null);
   }
 
   // ---- where his things are ---------------------------------------------------------------------------------------------
@@ -205,20 +205,20 @@ export class Marks {
   *stash(m) {
     const { hero, audio } = this.ctx, run = this.run; m.done = true;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.5;
-    yield* this.gives(m.coins ? { coins: m.coins } : m.found, m); rises(hero); hero.gaze = null; run.look(null); yield 0.1; run.release();
+    yield* this.gives(m.coins ? { coins: m.coins } : m.found, m); rises(hero); hero.gaze = null; yield 0.1; run.release();
   }
 
   // ---- a hand still closed on something -----------------------------------------------------------------------------
   *loot(m) {
     const { hero, audio } = this.ctx, run = this.run; m.done = true;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.38;
-    yield* this.offers(offer(run), m); rises(hero); hero.gaze = null; run.look(null); yield 0.12; run.release();
+    yield* this.offers(offer(run), m); rises(hero); hero.gaze = null; yield 0.12; run.release();
   }
   // What he had thrown away, or laid down himself. He has touched it: he wants to see it again.
   *rest(m) {
     const { hero, net } = this.ctx, run = this.run; run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); yield 0.3;
     yield* this.offers(m.items, m, { kept: (t) => { m.items.splice(m.items.indexOf(t), 1); if (m.uid) net?.say('took', { i: m.uid, l: m.items.map(plain) }); }, left: () => {} }); m.done = !m.items.length; m.away = false; m.asked = true;
-    rises(hero); hero.gaze = null; run.look(null); yield 0.12; run.release();
+    rises(hero); hero.gaze = null; yield 0.12; run.release();
   }
 
   // ---- the fire -----------------------------------------------------------------------------------------------------
@@ -235,7 +235,7 @@ export class Marks {
     this.ctx.wounds.rest(); run.g.juice.souls({ x: m.x, z: m.z }, 1, 12);   // the fire gives back everything the night took
     yield 2.3;
     run.look(null); yield* this.offers(offer(run, 1, { weapon: 0.35 }), m);
-    rises(hero); hero.gaze = null; run.look(null);
+    rises(hero); hero.gaze = null;
     audio.loop('fire', { gain: 0.45, fade: 2 });
     yield 0.2;
     run.release();
