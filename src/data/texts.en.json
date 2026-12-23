@@ -599,7 +599,8 @@
     "every": "Ready every {n} s",
     "set": "With {n} {skill} cards:",
     "cards": "Cards",
-    "none": "No card yet."
+    "none": "No card yet.",
+    "touch": "Touch a star to read the card."
   },
   "HINTS": {
     "move": "Walk with your left thumb.",

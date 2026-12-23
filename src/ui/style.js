@@ -34,16 +34,63 @@ const CSS = `
 .veil .tag{font-size:15px;line-height:1;color:#8c9c8f;white-space:nowrap;pointer-events:none}
 .veil .tab{display:flex;align-items:center;justify-content:center}
 .veil .pack .coins{pointer-events:none}
-.veil .told2{display:flex;flex-direction:column;pointer-events:none}
 .veil .words{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px;font-size:clamp(16px,4.2vw,19px);line-height:1.26;color:#a59f8a}
 .veil .words p{text-wrap:balance}
 .veil .words .effect{color:#e2d8bd;margin-top:3px}
 .veil .words .note{color:#b6b09a;margin-top:5px}
 .veil .words .note.red{color:#cf6f54}
-.veil .ways{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:auto;padding:6px 0 8px}
-.veil .way{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;flex:none}
-.veil .way.high{flex-direction:column;gap:3px}
 .veil .sore{left:0;right:0;top:calc(60px + var(--t));display:flex;flex-direction:column;align-items:center;pointer-events:none;text-align:center;font-size:18px;line-height:1.2;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c}
+.veil .pack{background:#0b0d0d}
+.veil .glow{background:radial-gradient(60% 52% at 50% 44%,#22312e,#0b0d0d00)}
+.veil .rule{height:1px;background:linear-gradient(90deg,#4a625b00,#4a625b 12%,#4a625b 88%,#4a625b00)}
+.veil .web{left:0;top:0;pointer-events:none}
+.veil .web path{stroke:#8ba497;stroke-opacity:.5;fill:none}
+.veil .web circle{fill:#d9d0b8}
+.veil .slot{display:flex;align-items:center;justify-content:center}
+.veil .slot::before{content:"";position:absolute;inset:-6px;opacity:var(--lit,0);background:radial-gradient(closest-side,rgba(217,208,184,.5),rgba(217,208,184,0))}
+.veil .slot canvas{position:relative;display:block}
+.veil .slot.ghost canvas{opacity:.16}
+.veil .slot.bare:not(.ghost)::after{content:"";width:5px;height:5px;border-radius:50%;background:#3b524d}
+.veil .slot.fresh::after{content:"";position:absolute;right:6px;top:4px;width:7px;height:7px;border-radius:50%;background:#e2d9c0;box-shadow:0 0 0 2px #0b0d0d}
+.veil .loose{left:0;top:0;z-index:2;pointer-events:none;filter:drop-shadow(4px 9px 5px rgba(0,0,0,.7))}
+.veil .purse{display:flex;align-items:center;justify-content:center;gap:8px}
+.veil .life{height:4px;background:#2c1512}
+.veil .life i,.veil .life b{position:absolute;top:0;bottom:0;left:0;background:#a33a28}
+.veil .life b{left:auto;right:0;background:repeating-linear-gradient(90deg,#0b0d0d 0 3px,#6a2419 3px 5px)}
+.veil .murmur{text-align:center;padding:0 60px;font-size:19px;line-height:1.25;color:#d8d0ba;pointer-events:none;text-wrap:balance;text-shadow:0 0 3px #0b0b0c,0 0 4px #0b0b0c,0 1px 10px #0b0b0c,0 0 18px #0b0b0c}
+.veil .murmur .red,.veil .closer .red{color:#d8775b}
+.veil .closer{position:absolute;inset:0;z-index:2;pointer-events:auto;touch-action:none;overflow:hidden}
+.veil .closer::before{content:"";position:absolute;inset:0;opacity:var(--k,0);background:radial-gradient(70% 46% at 50% 58%,rgba(26,38,35,.97),rgba(10,12,12,.97))}
+.veil .told3{position:absolute;left:0;right:0;padding:0 34px;text-align:center;font-size:21px;line-height:1.28;color:#d9d0b8;pointer-events:none}
+.veil .told3 p{text-wrap:balance;margin-top:8px}
+.veil .told3 .effect,.veil .told3 .note{color:#8ba497}
+.veil .big{will-change:transform;pointer-events:none}
+.veil .ways3{position:absolute;left:0;right:0;bottom:calc(18px + var(--b));display:flex;justify-content:center;gap:4px}
+.veil .way3{position:relative;min-width:104px;min-height:64px;padding:8px 12px;display:flex;align-items:center;justify-content:center}
+.veil .way3+.way3::before{content:"";position:absolute;left:-2px;top:16px;bottom:16px;width:1px;background:#5d746b}
+.veil .late{position:absolute;left:0;right:0;padding:0 30px;text-align:center;font-size:19px;line-height:1.25;color:#8ba497;pointer-events:none;text-shadow:0 0 4px #0b0b0c,0 0 10px #0b0b0c}
+.veil .others{position:absolute;left:0;right:0}
+.veil .closer .others:has(.cure){display:flex;align-items:center;justify-content:center;gap:10px}
+.veil .cure{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:8px 4px;font-size:18px;line-height:1.15;color:#d9d0b8}
+.veil .sets{padding:20px 34px;text-align:center;font-size:19px;line-height:1.3;color:#5d746b}
+.veil .sets p{margin-bottom:20px;text-wrap:balance}
+.veil .sets b{display:block;font-weight:400}
+.veil .sets .on{color:#d9d0b8}
+.veil .who{position:absolute;inset:0;overflow:hidden;touch-action:none;pointer-events:auto}
+.veil .sky{position:absolute;inset:0;background:radial-gradient(72% 48% at 50% 48%,#1a2a29,#0b0d0d00)}
+.veil .lines,.veil .star,.veil .skill3,.veil .core{position:absolute}
+.veil .lines{left:0;top:0;pointer-events:none}
+.veil .star{padding:0;border-radius:50%}
+.veil .star i{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#0c0f0f;border:1.5px solid #8ba497;display:flex;justify-content:center;align-items:center}
+.veil .star i canvas{flex:none}
+.veil .star.rare{box-shadow:0 0 16px 4px rgba(217,208,184,.5)}
+.veil .star .word{position:absolute;right:-7px;bottom:-7px;filter:drop-shadow(0 0 2px #0b0b0c) drop-shadow(0 0 3px #0b0b0c)}
+.veil .skill3{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:21px;line-height:1;color:#8ba497;font-variant-numeric:lining-nums}
+.veil .skill3 em{position:relative;width:46px;height:2px;margin-top:5px;background:#263734}
+.veil .skill3 em i{position:absolute;left:0;top:0;bottom:0;background:#8ba497}
+.veil .core{display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.veil .core .word+.word{margin-top:-6px}
+.veil .touch{position:absolute;left:0;right:0;bottom:calc(8px + var(--b));text-align:center;font-size:18px;color:#5d746b;pointer-events:none}
 .veil .sheet{position:absolute;left:0;top:0;transform-origin:50% 50%}
 .veil .plate{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .veil .plate button{position:absolute;inset:-6px}
@@ -67,28 +114,12 @@ const CSS = `
 .veil .card .word{align-self:flex-start;margin-left:-3px}
 .veil .card .of{display:flex;align-items:center;gap:8px;color:#8ba497;font-size:.86em}
 .veil .card .cool{color:#8ba497;font-size:.86em}
-.veil .card .also,.veil .who .also{color:#c4684e;font-size:.9em}
-.veil .aura{position:absolute;inset:3px;border-radius:5px;opacity:0;box-shadow:0 0 16px 4px rgba(226,214,176,.75),0 0 44px 12px rgba(190,205,170,.42)}
+.veil .card .also,.veil .aura{position:absolute;inset:3px;border-radius:5px;opacity:0;box-shadow:0 0 16px 4px rgba(226,214,176,.75),0 0 44px 12px rgba(190,205,170,.42)}
 .veil .aura.far{inset:-2px;box-shadow:0 0 70px 20px rgba(214,206,160,.4)}
 .veil .rise .dots,.veil .gain .dots{position:relative}
 .veil .rise::before{content:"";position:absolute;inset:-26px;opacity:var(--k,0);background:radial-gradient(closest-side,rgba(226,214,176,.8),rgba(200,205,170,.3) 48%,rgba(190,205,170,0))}
 .veil .gain{filter:drop-shadow(0 0 3px #0b0b0c) drop-shadow(0 0 6px #0b0b0c)}
 .veil .gain .word{display:block;margin:2px 0 0 -3px}
-.veil .who{position:absolute;inset:0;overflow:hidden;touch-action:none;pointer-events:auto;font-size:16px;line-height:1.25}
-.veil .who .page{padding:14px 16px 40px;will-change:transform}
-.veil .who .top{text-align:center;margin-bottom:18px}
-.veil .who .top .dots{margin:0 auto}
-.veil .who .skill{margin-bottom:13px}
-.veil .who .head{display:flex;justify-content:space-between;margin:0 -3px -3px}
-.veil .who .skill>p{margin-top:4px;color:#a9a28d}
-.veil .who .also{display:flex;align-items:center;gap:9px}
-.veil .who .title{margin:8px 0 8px -3px}
-.veil .who .none{color:#a9a28d}
-.veil .who .hand{display:flex;flex-wrap:wrap;gap:8px}
-.veil .who .small{position:relative;display:block;padding:0}
-.veil .who .small.rare{box-shadow:0 0 14px 2px rgba(226,214,176,.55)}
-.veil .who .small .word{position:absolute;right:0;bottom:0;filter:drop-shadow(0 0 2px #0b0b0c) drop-shadow(0 0 3px #0b0b0c)}
-.veil .who .near{position:absolute;inset:0;background:rgba(9,9,10,.86)}
 .veil .turn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:34px;background:#0c0c0d;pointer-events:auto;z-index:9;font-size:22px}
 .veil .turn .dots{transform:rotate(90deg);margin:14px}
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){.veil .turn{display:flex}}

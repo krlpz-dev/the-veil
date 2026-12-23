@@ -93,7 +93,7 @@ export class Game {
 
   // Somebody who looks like him and stands apart: src/gfx/doll.js. see(): what he has on him has changed.
   figure() {
-    const { ctx } = this, { hero, things, stage, assets } = ctx, d = new Doll(stage, this.makeBody('hero', null, { hero: true, look: hero.look }), assets.chars.hero); d.look = hero.look;
+    const { ctx } = this, { hero, things, stage, assets } = ctx, look = assets.wardrobe.ready(hero.look) ? hero.look : hero.body?.asset.look, d = new Doll(stage, this.makeBody('hero', null, { hero: true, look }), assets.chars.hero); d.look = look;        // what is still on its way is put on when it comes
     d.see = (now) => { d.dress(hero.look, assets.wardrobe); d.takes(things.get('held')?.id || null, things.get('rest')?.id || null, now); }; d.see(true); d.bleeds([], hero.body?.gore); return d;
   }
 
