@@ -22,7 +22,7 @@ float smoke(vec2 q) { return smoothstep(.17, .56, mist(q * vec2(.8, 1.3) + vec2(
 // Distances are in heights of the picture, from her heart. The wind comes from the left.
 // What grows is cut out of one sheet (tools/ui_title.py): four cells, what they show above and their shapes under it, and her own shape on the right.
 const LADY = /* glsl */`
-uniform sampler2D uPic, uMap, uWood, uOver; uniform vec3 uFit, uTouch;       // where her heart is and how tall the picture is, in dots | a finger: where, how much
+uniform sampler2D uPic, uMap, uWood, uOver, uFar; uniform vec3 uFit, uTouch;       // where her heart is and how tall the picture is, in dots | a finger: where, how much
 uniform float uDeep;                                                         // how much of the wood there is
 uniform vec4 uHer; uniform float uWhite, uWide, uDim;          // how much of her is gone, what she gives off, how high the light has come on her, her breath | the white | width of the picture for a height of one | all of it, on its way out
 const vec2 HEART = vec2(.535, .420), FACE = vec2(.472, .276), MOUTH = vec2(.464, .297), WIND = vec2(.80, -.42);
@@ -37,6 +37,14 @@ vec2 leaf(vec2 q, float n, vec2 at, vec2 by, float wide, float a, float m, float
   if (r.x < .004 || r.x > .996 || r.y < .004 || r.y > .746) return vec2(0.); vec2 w = (vec2(mod(n, 2.), floor(n / 2.)) * CELL + r * CELL.x) / SHEET; float l = max(0., log2(CELL.x / (wide * uFit.z)));
   vec2 d = normalize(vec2(0., .10) - q), b = w + vec2(0., .5); d = vec2((c * d.x + s * d.y) * m, c * d.y - s * d.x) * 1.5 / (wide * uFit.z) * CELL.x / SHEET; float y = textureLod(uOver, b, l).r;
   return vec2(textureLod(uOver, w, l).r * .62 + 1.15 * y * (1. - textureLod(uOver, b + d, l).r), y);                       // the edge that looks at her is the brightest of it
+}
+// Somebody who comes out of the wood behind her: flayed, black, hardly more than bones. n: which of the two. at: where its feet are. tall: how tall it is. z: where it is in its step. It limps, its head falls from one side to the other, its legs are lost in the mist, and it never gets here
+vec2 comer(vec2 q, float n, vec2 at, float tall, float z) {
+  vec2 r = (q - at) / tall; if (abs(r.x) > .32 || r.y < -1.08 || r.y > .02) return vec2(0.); float s = sin(z + .7 * sin(z)), leg = smoothstep(.50, .0, -r.y), top = smoothstep(.46, .74, -r.y), w = clamp(r.x * 14., -1., 1.);
+  r.x -= s * .026 * smoothstep(0., .8, -r.y); r.y += .011 * abs(cos(z + .7 * sin(z))) * (1. - leg) + w * s * .034 * leg - r.x * s * .11 * top + (1. - top) * (1. - leg) * abs(w) * w * s * .012;
+  float up = -r.y, head = smoothstep(.80, .90, up), a = .12 * sin(z * .5 + n * 2.) + .16 * smoothstep(.96, 1., sin(uT * .43 + n * 2.4)) * sin(uT * 19.); r += vec2(-a * (up - .84), -a * r.x) * head;
+  vec2 b = vec2((n * 256. + 128. + clamp(r.x * 496., -126., 126.)) / 512., (504. + r.y * 496.) / 512.), d = normalize(vec2(0., .02) - q) * 1.4 / (tall * uFit.z) * .97; float l = max(0., log2(496. / (tall * uFit.z))); vec2 c = textureLod(uFar, b, l).rg;
+  return vec2(c.r * mix(.42, 1., head) + (1. - textureLod(uFar, b + d, l).g) * .70, c.g * smoothstep(.03, .34, up));
 }
 float threads(vec2 q) { q = vec2(dot(q, vec2(.885, -.465)), dot(q, vec2(.465, .885))) + turn(q * 1.3 + .2) * .05; return mist(q * vec2(.9, 3.6) + .1) * .62 + mist(q * vec2(2.3, 9.7) + .6) * .38; }   // drawn out along the wind
 void main() {
@@ -61,14 +69,22 @@ void main() {
   float past = smoothstep(.96, 1.04, at((uSize - uFit.xy) / uFit.z).x), ends = mix(1., smoothstep(1.24, .94, u.x + mist(q * vec2(1.6, 2.4) + vec2(-t * .03, 0.)) * .20), past);
   v *= mix(ends, 1., steel) * step(0., u.x) * smoothstep(0., .05, u.y);
   float down = p.y / uSize.y, side = (uSize.x - uFit.x) / uFit.z, open = smoothstep(.09, .24, abs(q.x)), hush = 1. - .94 * smoothstep(HIGH, LOW, down); v *= mix(.30, 1., smoothstep(.115, .185, down));      // the word at the bottom has the dark for itself
+  float dead = 0.;
   if (uDeep > 0.) {
     // the wood. It has no other light than hers, and it is behind her: where she thins out, it comes back
     vec2 b = at(q * .965 + vec2(-.012, .012) + vec2(sin(t * .13), cos(t * .097)) * .0045); float lamp = exp(-max(0., length((q - vec2(0., .06)) * vec2(1., .6)) - .10) * 3.4), ground = smoothstep(.47, .64, down); vec2 far = vec2(1. - abs(1. - abs(b.x)), b.y); float bark = mix(textureLod(uWood, far, fine).r, textureLod(uWood, far, fine + 3.4).r * .62, ground * .88);
     float fog = (mist(q * vec2(.9, 2.1) + vec2(-t * .013, .2)) * .62 + mist(q * vec2(2.3, 4.7) + vec2(-t * .021, t * .006)) * .38) * smoothstep(.36, .60, down) * (1. - smoothstep(.76, .90, down));      // the ground is lost in the mist: whatever stands in front of it is seen against it
     float shape = w.x > 0. && w.x < 1. && w.y < 1. ? textureLod(uOver, (vec2(1208., 0.) + w * vec2(405., 720.)) / SHEET, 0.).r * (1. - smoothstep(.05, .62, g)) * ends : 0.;
-    v = v * mix(hush, 1. - smoothstep(LOW - .03, LOW + .02, down), steel) + bark * uDeep * (1. - .94 * smoothstep(-.03, .12, abs(b.x - .5) - .5)) * (.15 + (.23 + .72 * light) * lamp) * mix(.42, 1., smoothstep(.02, .22, down)) * mix(hush, 1., open * .42) * (1. - shape) + fog * uDeep * (.10 + (.16 + .5 * light) * lamp) * (1. - shape);
+    float back = bark * (1. - .94 * smoothstep(-.03, .12, abs(b.x - .5) - .5)) * (.15 + (.23 + .72 * light) * lamp) * mix(.42, 1., smoothstep(.02, .22, down)) * mix(hush, 1., open * .42), white = fog * (.10 + (.16 + .5 * light) * lamp);
+    // and two of them come, one behind the other, black against a paler mist. One hardly sees them: they are the blackest of what is there
+    float e = min(side, .33), walk = 1. - exp(-t / 45.), there = smoothstep(1.5, 7., t); vec2 one = vec2(e - .050, .352 + .030 * walk), two = vec2(e - .142, .262 + .016 * walk);
+    float pale = smoothstep(1.25, .45, length((q - vec2(e - .085, .155)) * vec2(5.2, 4.5)) + (mist(q * vec2(2.1, 3.3) + vec2(-t * .017, t * .009)) - .5) * .9);
+    back = mix(back, (.10 + .34 * mist(q * vec2(1.3, 2.9) + vec2(-t * .015, .3))) * (.45 + 1.1 * lamp * (.5 + light)), pale * .85) + white * .55;
+    vec2 c = comer(q, 1., two, .232 * (1. + .14 * walk + .10 * gone), t * 1.55 + 2.); c.y *= there; back = mix(back, c.x * (.16 + .50 * light) * lamp, c.y * .86); dead = c.y;
+    c = comer(q, 0., one, .345 * (1. + .18 * walk + .16 * gone), t * 1.9); c.y *= there; back = mix(back, c.x * (.18 + .55 * light) * lamp, c.y * .95); dead = max(dead, c.y) * uDeep * (1. - shape);
+    v = v * mix(hush, 1. - smoothstep(LOW - .03, LOW + .02, down), steel) + (back + white * .45) * uDeep * (1. - shape);
     // and what grows in front of her: thin branches and their leaves, a thicket, dead wood, moved by the wind that takes her veils. She is behind them, so they are nearly black. Her sword is in front of them
-    float e = min(side, .33), dark = (.16 + (.20 + .75 * light) * lamp) * mix(hush, 1., open * .85); vec2 k0 = q + vec2(sin(t * .13), cos(t * .097)) * .006;
+    float dark = (.16 + (.20 + .75 * light) * lamp) * mix(hush, 1., open * .85); vec2 k0 = q + vec2(sin(t * .13), cos(t * .097)) * .006;
     vec2 l = leaf(k0, 3., vec2(e - .02, .600), vec2(.50, .90), .62, .02, 1., .030); v = mix(v, l.x * dark * .85, l.y * uDeep * (1. - .94 * steel));
     l = leaf(k0, 2., vec2(-e + .05, .610), vec2(.50, .90), .70, -.03, 1., .036); v = mix(v, l.x * dark, l.y * uDeep * (1. - .94 * steel));
     l = leaf(k0, 1., vec2(e + .03, .385), vec2(1., .62), .46, -.02, 1., .085); v = mix(v, l.x * dark, l.y * uDeep * (1. - .94 * steel));
@@ -76,7 +92,7 @@ void main() {
   } else v *= hush;
   // a light white air all round her, painted with her. It breathes with her and thins out into the night dot by dot. It follows the mass of her body, and is no ring round her head
   vec2 x = clamp(w, vec2(.003), vec2(.997)); float air = textureLod(uOver, (vec2(1208., 720.) + x * vec2(405., 720.)) / SHEET, 0.).r * (1. - smoothstep(.20, .92, textureLod(uMap, w, 0.).g * ends)) * mix(1., smoothstep(1.30, .86, u.x + mist(q * vec2(1.6, 2.4) + vec2(-t * .03, 0.)) * .20), past) * smoothstep(-.12, .10, u.x);
-  v += air * (AURA + .30 * light) * (.80 + .26 * mist(q * 1.1 + vec2(-t * .016, t * .010)) + .10 * uHer.w) * (1. - smoothstep(.05, .6, g)) * (1. - .97 * smoothstep(HIGH - .10, LOW - .03, down)) * smoothstep(.04, .14, down) * lit;
+  v += air * (1. - .62 * dead) * (AURA + .30 * light) * (.80 + .26 * mist(q * 1.1 + vec2(-t * .016, t * .010)) + .10 * uHer.w) * (1. - smoothstep(.05, .6, g)) * (1. - .97 * smoothstep(HIGH - .10, LOW - .03, down)) * smoothstep(.04, .14, down) * lit;
   v += smoke(q + vec2(-t * .010, 0.)) * .17 * smoothstep(.06, .50, q.y);
   for (int j = 0; j < 2; j++) {                                              // dust, in the light and in the wind
     float c = 52. + 18. * float(j), z = float(j) * 7.; vec2 b = p + vec2(sin(t * .22 + z) * 6. - t * (6. + 3. * float(j)), t * (2. + 1.4 * float(j))), id = floor(b / c), f = b - id * c - (vec2(dice(id + z), dice(id + z + 31.)) * .8 + .1) * c;
@@ -136,9 +152,9 @@ export class Vapour {
   // She comes as soon as she is there. The wood follows: `deep` says so.
   async load(base) {
     const get = (...l) => Promise.all(l.map((n) => image(`${base}ui/${n}.webp`))), [a, b] = await get('title', 'title_map'); if (!a || !b) return false; this.wide = a.width / a.height; const { gl } = this; if (!gl) return false; this.keep('uPic', a); this.keep('uMap', b, { as: gl.RGB8, of: gl.RGB });
-    get('title_wood', 'title_over').then(([c, d]) => { if (!c || !d || !this.kept.has('uPic')) return; this.keep('uWood', c); this.keep('uOver', d); this.deep = true; }); return this.on;
+    get('title_wood', 'title_over', 'title_far').then(([c, d, e]) => { if (!c || !d || !e || !this.kept.has('uPic')) return; this.keep('uWood', c); this.keep('uOver', d); this.keep('uFar', e, { as: gl.RGB8, of: gl.RGB }); this.deep = true; }); return this.on;
   }
-  leave() { this.deep = false; this.forget('uPic', 'uMap', 'uWood', 'uOver'); }
+  leave() { this.deep = false; this.forget('uPic', 'uMap', 'uWood', 'uOver', 'uFar'); }
 
   draw(which, set) {
     const { gl } = this; if (!this.on || gl.isContextLost()) return; gl.viewport(0, 0, this.w, this.h); gl.useProgram(which.p); let n = 0;

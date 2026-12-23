@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """The Lady of the title: from one tall painting on black, everything the title prints of her, and what is round her.
 
-    python3 tools/ui_title.py her.png her_cut.png wood.png leaves.png [public/assets/ui] [--look]
+    python3 tools/ui_title.py her.png her_cut.png wood.png leaves.png one_cut.png other_cut.png [public/assets/ui] [--look]
 
 her.png         the painting.  her_cut.png: the same with her shape in its alpha.  wood.png: the same tall frame, at night, lit from where she stands.  leaves.png: four pieces on pure green
+one_cut.png, other_cut.png: two flayed figures, seen from the front, with their shapes in their alpha
 title.webp      she, engraved: the tones break into lines that follow the folds, her face and her arms stay smooth, and nothing is as white as her sword
 title_map.webp  R: how much the wind moves this part (0 her body and her sword, 1 the ends of the cloth). G: what is her (1) and what is behind her (0). B: how far along the cloth, from her body outwards: the waves run that way. Small and soft
 title_wood.webp the wood, grey. Most of it stays under the second ink
+title_far.webp  who comes behind her, two cells of 256 x 512, their feet at 504. R: their tones. G: their shapes
 title_over.webp grey, a sheet: on the left four cells of 600 x 450, the tones of the leaves above and their shapes below; on the right, half as large as she is, her shape, the light air round her, and under them her sword, a quarter as large (src/ui/vapour.js)
 """
 import sys
@@ -15,7 +17,7 @@ import cv2
 import numpy as np
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
-out = Path(args[4] if len(args) > 4 else Path(__file__).resolve().parent.parent / 'public/assets/ui')
+out = Path(args[6] if len(args) > 6 else Path(__file__).resolve().parent.parent / 'public/assets/ui')
 W, H, CW, CH = 810, 1440, 600, 450
 DOT = 1.9                                                                     # how many points of the picture one dot of a phone covers
 
@@ -186,6 +188,20 @@ for k, i in enumerate(big):
     sheet[cy:cy + th, cx:cx + tw] = flat
     sheet[CH * 2 + cy:CH * 2 + cy + th, cx:cx + tw] = m2
 
+# ---- who comes behind her
+pair = np.zeros((512, 512, 3), np.float32)
+for k, name in enumerate(args[4:6]):
+    i = cv2.imread(name, cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
+    m, t = i[..., 3], i[..., :3].max(2)
+    rows, body = np.where((m > .4).sum(1) > 8)[0], np.where((m > .4)[: int(m.shape[0] * .6)].any(0))[0]        # its shadow on the ground is no part of it
+    f, cx = 496 / (rows[-1] - rows[0]), (body[0] + body[-1]) / 2
+    move = np.float32([[f, 0, 128 - cx * f], [0, f, 504 - rows[-1] * f]])
+    small = lambda a: cv2.warpAffine(soft(a, .42 / f), move, (256, 512), flags=cv2.INTER_LINEAR)
+    m2 = small(m)
+    t2 = small(t * m) / np.maximum(m2, .05)
+    pair[:, k * 256:k * 256 + 256] = np.dstack([np.clip(t2 + (t2 - soft(t2, 7)) * .8, 0, 1), np.clip((m2 - .12) / .76, 0, 1), np.zeros_like(m2)])
+save('title_far.webp', pair[..., ::-1], 90)
+
 # ---- her shape, the air round her, her sword
 hw, hh, x0 = W // 2, H // 2, CW * 2 + 8
 sheet[:hh, x0:] = fit(cv2.erode(her, np.ones((3, 3), np.uint8)), hw, hh)
@@ -197,7 +213,7 @@ air = lambda i, s: soft(cv2.copyMakeBorder(i, P, P, P, P, cv2.BORDER_REPLICATE),
 sheet[hh:H, x0:] = np.clip(.50 * air(near, 7) ** 1.2 + .62 * air(mass, 22) ** 1.15 + .42 * air(mass, 52), 0, 1)
 sheet[H:H + hh // 2, x0:x0 + hw // 2] = fit(steel, hw // 2, hh // 2)
 save('title_over.webp', sheet, 82)
-print('sheet', sheet.shape[::-1], {p: (out / p).stat().st_size for p in ('title.webp', 'title_map.webp', 'title_wood.webp', 'title_over.webp')})
+print('sheet', sheet.shape[::-1], {p: (out / p).stat().st_size for p in ('title.webp', 'title_map.webp', 'title_wood.webp', 'title_far.webp', 'title_over.webp')})
 
 if '--look' in sys.argv:
     o = cv2.cvtColor((b * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR).astype(np.float32)
