@@ -1,7 +1,7 @@
 import { makeRng, hash } from '../core/rng.js';
 import { clamp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES } from '../data/biomes.js';
-import { somebody } from '../data/wear.js';
+import { GEAR, ON, somebody } from '../data/wear.js';
 import { REMAINS, ENDING, MEMORIES } from '../data/texts.en.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
@@ -27,7 +27,7 @@ export class Run {
     this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.first = new First(this);
     this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.notches = []; this.quiet = 0;
-    this.off = [this.ctx.bus.on('clear', () => this.cleared()), this.ctx.bus.on('notch', (e) => this.notches.push(e))];
+    const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('notch', (e) => this.notches.push(e)), on('former', (e) => this.lines.former(e.who))];
   }
   dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.hunt.dispose(); }
 
@@ -69,7 +69,7 @@ export class Run {
     this.seed = seed; this.rng = makeRng(hash(seed, 77)); ctx.rng = makeRng(hash(seed, 78));
     this.offered.clear(); this.ladySeen = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null;
     this.lines.since = 12; this.lines.busy = 0;
-    hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); this.notches = []; this.quiet = 0;
+    hero.weapon = from.weapon; g.spawnHero(); relics.reset(); growth.reset(from); things.reset(from); hero.manner?.reset(); this.notches = []; this.quiet = 0;
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.blink(0, ctx.ui.gate?.gain, false); this.setLid(1); this.air(0);
@@ -130,7 +130,7 @@ export class Run {
     this.preload();
   }
   // What the next places need arrives while one walks.
-  preload() { const { ctx, plan } = this, i = Math.max(0, plan.steps.findIndex((l) => l.some((n) => n.id === ctx.node.id))); ctx.kit.ahead?.({ level: this.regard.level, next: plan.steps.slice(i, i + 4).flat(), worn: new Set([ctx.hero, ...ctx.enemies].map((w) => w.body?.mesh?.geometry)) }); }
+  preload() { const { ctx, plan } = this, i = Math.max(0, plan.steps.findIndex((l) => l.some((n) => n.id === ctx.node.id))); ctx.kit.ahead?.({ level: this.regard.level, next: plan.steps.slice(i, i + 4).flat(), worn: new Set([ctx.hero, ...ctx.enemies].map((w) => { const g = w.body?.mesh?.geometry; return g?.userData.of || g; })) }); }
 
   ambience(fade = 1.2) {
     const { audio, build } = this.ctx, b = BIOMES[build.biome];
@@ -141,11 +141,11 @@ export class Run {
 
   // Who comes when the void has looked back from the wrong side.
   haunt(b) {
-    const { meta } = this.ctx, lane = b.lanes?.[0], e = b.entry; let x = b.marks?.loot?.x ?? e.x, z = b.marks?.loot?.z ?? (b.bounds.minZ + b.bounds.maxZ) / 2;
+    const { hero } = this.ctx, lane = b.lanes?.[0], e = b.entry; let x = b.marks?.loot?.x ?? e.x, z = b.marks?.loot?.z ?? (b.bounds.minZ + b.bounds.maxZ) / 2;
     if (lane?.length) { const p = lane[Math.floor(lane.length * 0.55)]; x = p[0]; z = p[1]; }
     const deep = this.step >= 5, type = deep ? 'abomination' : 'precedent';
     if (b.spawns.some((s) => s.type === type)) return;
-    b.spawns.push({ type, x, z, yaw: Math.PI, group: 99, trigger: 'sight', weapon: type === 'precedent' ? meta.last?.weapon || 'epee' : null });
+    b.spawns.push({ type, x, z, yaw: Math.PI, group: 99, trigger: 'sight', weapon: null, ...(deep ? {} : { weapon: hero.weapon, look: hero.look, manner: hero.manner?.sum() || null, second: hero.second, own: true }) });       // it is you, as you are now
   }
 
   // ---- from one place to the next --------------------------------------------------------------------------------------
@@ -220,19 +220,16 @@ export class Run {
     this.kills++; this.regard.add(DEAD);
     const first = e.result?.truth && e.result.truth !== 'force' && this.lines.truth(hero.weapon);
     if (type === 'noble') { this.over(e.target); return; }
-    if (type === 'precedent') this.givesBack(e.target);
+    if (type === 'precedent') this.putDown(e.target);
     if (!first) this.lines.remains(type);
   }
 
   over(noble) { if (this.state === 'place') this.script(this.victory(noble)); }
 
-  // Your former body gives back one of the things it carried, or its weapon.
-  givesBack(t) {
-    const { ctx, g } = this, last = ctx.meta.last, own = (last?.relics || []).filter((id) => !ctx.things.has(id));
-    const item = own.length ? { kind: 'relic', id: this.rng.pick(own) } : { kind: 'weapon', id: t.weapon?.mesh || (typeof t.weapon === 'string' ? t.weapon : last?.weapon) || 'epee' };
-    g.remember(ctx.kit.meta.forgetLast);
-    if (item.kind === 'weapon' && ctx.things.has(item.id)) return;
-    this.offered.add(item.id); this.marks.drop(t, [item]);
+  // Somebody one has been. Everything he had is there to be taken back, and nobody will meet him any more. One that was only your reflection, the black takes back.
+  putDown(t) {
+    if (t.spawn.own) { this.g.juice.swallow(t); return; } const p = this.node.precedent;
+    this.g.remember(this.ctx.kit.meta.forgetLast); this.marks.spoils(t, p || { on: [t.spawn.weapon, ...ON.map((k) => t.look?.[k])].filter((id) => id && GEAR[id]?.worth !== 0) });
   }
 
   // ---- the black page --------------------------------------------------------------------------------------------------
@@ -250,7 +247,8 @@ export class Run {
     this.state = 'dead'; this.playing = false; this.hurry = false;
     hero.spoil(); hero.alive = false; hero.phase = 'down'; hero.light = 0;
     // first of all, what must not be lost
-    ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, place: this.node.place, kills: this.kills }); kit.meta.saveMeta(ctx.meta);
+    const n = this.node, at = { biome: n.biome, kind: n.kind, scene: n.scene || ctx.build.scene, seed: n.seed, ways: n.exits?.length || 1, x: hero.x, z: hero.z };
+    ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, place: n.place, at, void: this.looked > 0, kills: this.kills }); kit.meta.saveMeta(ctx.meta);
     ctx.bus.emit('death', { step: this.step, kills: this.kills });
     for (const h of this.co.list) this.co.stop(h);
     this.first.end(); this.lines.busy = 0; g.paused = 0;

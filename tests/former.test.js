@@ -1,0 +1,102 @@
+// Somebody one has been: how he fought is remembered, he waits where he fell, and whoever puts him down takes back all he had.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { allChars, field, makeGame } from './harness.js';
+import { HINT_KEYS } from '../src/game/meta.js';
+import { Manner, cleanManner } from '../src/game/manner.js';
+import { habits } from '../src/game/ai/precedent.js';
+import { thing } from '../src/game/things.js';
+import { FORMER } from '../src/data/texts.en.js';
+import { BARE, former } from '../src/data/wear.js';
+import { WAY, WEAPONS, armOf } from '../src/data/weapons.js';
+import { generateZone } from '../src/world/generate.js';
+import { planRun } from '../src/world/plan.js';
+import { risen } from '../src/anim/grow.js';
+import { SEAT } from '../src/anim/seat.js';
+import { Dummy } from '../src/anim/dummy.js';
+import { J } from '../src/anim/skeleton.js';
+import { bus } from '../src/core/bus.js';
+import { Sim, yard } from '../sandbox/ai/sim.js';
+
+const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
+const LEFT = { ways: { left: 1 }, load: 0, step: 0, parry: 0, rush: 0.5, sure: 1 }, GUARDED = { ...LEFT, parry: 1.5 }, CLOTHED = { hair: 'hair_mane', beard: null, top: 'coat', legs: 'boots', cape: 'hood', dyes: {} };
+const run = async (g, s, each) => { let n = 0; for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); if (++n % 4 === 0) await null; } return s; };
+// A bare field, him with a sword, and somebody who was him.
+function meet({ d = 9, off = 0, o = {}, god = true } = {}) {
+  const g = makeGame({ meta: known, real: { generateZone: field(26) } }); g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true; g.run.state = 'place'; g.run.playing = true; g.god = god;
+  for (const e of [...g.ctx.enemies]) e.dispose(); g.ctx.enemies.length = 0; g.ctx.director.later.length = 0; g.run.hunt.left = Infinity; const h = g.ctx.hero; h.auto = null; h.place(Math.sin(off) * d, Math.cos(off) * d, Math.PI + off);
+  const e = g.ctx.director.add({ type: 'precedent', x: 0, z: 0, yaw: 0, group: 'former', trigger: 'sight', pose: 'seat', weapon: 'epee', look: former(CLOTHED, !!o.void), ...o }); return { g, h, e, s: g.ctx.input.sim };
+}
+const falls = (e) => { e.hp = 0; e.alive = false; e.phase = 'down'; e.body.die({ x: 0, y: 0, z: -1 }, 0.3, { x: e.x, y: 1, z: e.z }); };
+
+test('how he fights is told by his blows, and a few blows tell nothing', () => {
+  const m = new Manner(), blows = (clip, n, loaded = false) => { for (let i = 0; i < n; i++) m.blow(clip, loaded); }; blows('light1', 3); assert.equal(m.sum(), null);
+  blows('light1', 9); blows('chop', 6); blows('light2', 2, true); for (let i = 0; i < 4; i++) m.aside(); m.near(20); const s = m.sum(); assert.ok(s.ways.left > 0.5 && s.ways.left < 0.65, JSON.stringify(s)); assert.ok(Math.abs(Object.values(s.ways).reduce((a, b) => a + b) - 1) < 0.03);
+  assert.ok(s.step > 0.15 && s.step < 0.25 && s.parry === 0 && s.load > 0.08 && s.load < 0.15); assert.ok(s.sure > 0.6 && s.sure < 1); assert.deepEqual(cleanManner(JSON.parse(JSON.stringify(s))), s);
+  blows('stab1', 140); assert.ok((m.sum().ways.left || 0) < 0.12, 'what he used to do goes away'); m.reset(); assert.equal(m.sum(), null);
+  for (const bad of [null, 4, {}, { ways: 3 }, { ways: { left: 'x', nowhere: 1 } }]) assert.equal(cleanManner(bad), null); assert.deepEqual(cleanManner({ ways: { left: 7 }, step: 99, load: NaN }), { ways: { left: 1 }, load: 0, step: 1.5, parry: 0, rush: 0, sure: 0 });
+});
+
+test('his way of fighting is what one meets, more or less clearly, whatever he held', () => {
+  const sum = (w) => Object.values(w).reduce((a, b) => a + b); for (const id of [...Object.keys(WEAPONS), null]) { const d = armOf(id), a = habits(null, d), l = habits(LEFT, d), f = habits({ ...LEFT, ways: { down: 1 } }, d); assert.ok(Math.abs(sum(a.ways) - 1) < 0.04); assert.ok(l.ways.left > 0.95 && !l.ways.right, String(id)); assert.ok(d.class === 'dagger' || d.class === 'spear' ? !f.ways.down && f.ways.ahead > 0.95 : f.ways.down > 0.95, `${id}: a blow from above`); }
+  const half = habits({ ...LEFT, sure: 0.2 }, armOf('epee')); assert.ok(half.ways.left > 0.55 && half.ways.left < 0.95 && half.ways.right > 0.05);
+  const { g, e } = meet({ o: { manner: { ...LEFT, ways: { left: 0.7, down: 0.3 } } } }), n = {}; for (let i = 0; i < 400; i++) { const k = (e.brain.last = e.brain.pick()); n[k] = (n[k] || 0) + 1; } assert.ok(n.left > n.down && n.down > 100 && !n.right && !n.ahead, 'they alternate, and nothing else comes: ' + JSON.stringify(n)); g.dispose();
+});
+
+test('he waits where one fell, or not far from there in the same country, sitting on what he had', () => {
+  let met = 0, same = 0; const N = 60, gaps = [];
+  for (let s = 0; s < N; s++) {
+    const first = planRun(s * 7919 + 3), n = first.steps.flat().filter((q) => ['solitude', 'meute', 'embuscade'].includes(q.kind) && q.place > 2)[s % 3], b = generateZone(n), q = b.lanes[0][Math.floor(b.lanes[0].length * (0.35 + 0.1 * (s % 4)))];
+    const last = { step: n.step, place: n.place, depth: 0, at: { biome: n.biome, kind: n.kind, scene: n.scene || b.scene, seed: n.seed, ways: n.exits.length, x: q[0], z: q[1] }, weapon: s % 5 ? 'hache' : null, on: ['hache', 'epee', 'coat'], bag: ['flask'], coins: 3, look: CLOTHED, manner: LEFT, void: s % 2 === 0 };
+    const plan = planRun(s * 104729 + 11, { last }), where = plan.steps.flat().filter((p) => p.precedent); assert.ok(where.length, 'he is somewhere'); assert.equal(new Set(where.map((p) => p.place)).size, 1, 'in one place only'); const z = generateZone(where[0], { last }), e = z.spawns.filter((p) => p.type === 'precedent'); assert.equal(e.length, 1);
+    const [p] = e; assert.deepEqual([p.pose, p.group, p.weapon, p.manner, !!p.void], ['seat', 'former', last.weapon, LEFT, last.void]); assert.equal(p.second, last.weapon ? 'epee' : 'hache', 'the other one on his back'); assert.ok(p.look.flayed && p.look.top === 'coat' && p.look.hair === 'hair_mane'); assert.deepEqual(z.marks.grave && [z.marks.grave.x, z.marks.grave.z], [p.x, p.z]); met++;
+    assert.ok(Math.hypot(p.x - z.entry.x, p.z - z.entry.z) > 5, 'one sees him before one is on him'); assert.ok(Math.cos(p.yaw - Math.atan2(z.entry.x - p.x, z.entry.z - p.z)) > 0.9, 'he faces the way in');
+    if (where[0].same) { same++; assert.equal(z.scene, last.at.scene); if (Math.hypot(q[0] - z.entry.x, q[1] - z.entry.z) > 7) gaps.push(Math.hypot(p.x - q[0], p.z - q[1])); }
+  }
+  gaps.sort((a, b) => a - b); assert.ok(gaps[gaps.length >> 1] < 0.1 && gaps.at(-1) < 2.2, `half of the time ${gaps[gaps.length >> 1].toFixed(2)} m from where he fell, ${gaps.at(-1).toFixed(2)} at most`);
+  assert.equal(met, N); assert.ok(same > N * 0.4, `${same} times out of ${N} the very same place`);
+});
+
+test('he lets one come, gets up without moving his feet, and does not say a word', async () => {
+  const { g, h, e } = meet({ d: 11 }), foot = () => [J.LeftFoot, J.RightFoot].flatMap((j) => [e.body.pos[j * 3], e.body.pos[j * 3 + 2]]); await run(g, 5); assert.equal(e.brain.state, 'seated'); assert.ok(!e.awake && e.body.pos[1] < SEAT + 0.2, 'he sits'); assert.ok(!g.ctx.ui.log.some((t) => Object.values(FORMER).flat().includes(t)), 'too far to know him'); assert.ok(!g.ctx.director.hushed);
+  h.place(0, 6.5, Math.PI); await run(g, 1); assert.equal(e.brain.state, 'seated'); assert.ok(g.ctx.director.hushed, 'the silence comes before him'); assert.ok(g.ctx.ui.log.some((t) => [...FORMER.here, ...FORMER.else].includes(t)), 'one knows him before he gets up'); const was = foot();
+  h.place(0, 4.3, Math.PI); let t = await run(g, 4, () => e.brain.state === 'seated' || !!e.act); assert.ok(t > 1.4 && t < 2.4, `${t.toFixed(2)} s to be on his feet`); assert.ok(e.body.pos[1] > 0.8); foot().forEach((v, i) => assert.ok(Math.abs(v - was[i]) < 0.09, `a foot moved ${Math.abs(v - was[i]).toFixed(3)}`));
+  assert.equal(e.brain.state, 'mirror'); assert.ok(e.awake); assert.ok(g.ctx.director.hushed, 'alone with him'); g.ctx.director.add({ type: 'frais', x: 4, z: -3, yaw: 0, group: 3, trigger: 'sight' }).notice(); await run(g, 0.3); assert.ok(!g.ctx.director.hushed); g.dispose();
+  const back = meet({ d: 3.4, off: Math.PI }); await run(back.g, 3); assert.equal(back.e.brain.state, 'seated', 'behind him one has a little time'); await run(back.g, 5); assert.notEqual(back.e.brain.state, 'seated', 'not for ever'); back.g.dispose();
+});
+
+test('his steel is where your blow comes when yours used to be, never in front of a heavy one, and his answer leaves you time', async () => {
+  // Somebody who only comes and strikes, left then right.
+  const count = (manner) => {
+    let clashes = 0, blows = 0, least = 9; for (let i = 0; i < 10; i++) {
+      const s = new Sim({ seed: 900 + i, level: null }); s.enter(yard('solitude', [{ type: 'precedent', x: 0, z: -1, yaw: Math.PI, group: 'former', trigger: 'sight', pose: 'seat', weapon: 'epee', manner }], { l: 22, step: 1 })); const e = s.ctx.enemies[0], h = s.hero; let wait = 0, side = 1, at = -9;
+      const off = [bus.on('clash', (x) => { if (x.b === e) { clashes++; at = s.t; } }), bus.on('hurt', () => { if (at > 0) { least = Math.min(least, s.t - at); at = -9; } })];
+      while (s.t < 40 && h.alive && e.alive) { const d = Math.hypot(e.x - h.x, e.z - h.z), k = d > 1.75 ? 1 : 0; h.steer.x = ((e.x - h.x) / d) * k; h.steer.z = ((e.z - h.z) / d) * k; h.steer.mag = k; wait -= 1 / 120; if (d < 2.25 && wait <= 0 && e.awake && !e.act?.clip?.startsWith('unseat')) { blows++; h.command({ type: 'line', x: side, y: 0, len: 110 }); side = -side; wait = 0.8; } s.step(1 / 120); }
+      off.forEach((f) => f()); s.dispose();
+    } return { clashes, share: clashes / blows, least };
+  };
+  const with_ = count(GUARDED), without = count(LEFT); assert.ok(with_.share > 0.2, `${(with_.share * 100).toFixed(0)} % of the blows stopped`); assert.equal(without.clashes, 0, 'who never put his steel in the way does not learn it by dying'); assert.ok(with_.least > 0.4, `${with_.least.toFixed(2)} s after the clash`);
+  const { g, h, e } = meet({ d: 1.6, o: { manner: GUARDED } }), by = { x: h.x, z: h.z, reply: 0 }, c = { seg: 1, point: { x: 0, y: 1, z: 0.4 } }; e.notice(); await run(g, 2.6); e.brain.step = () => { e.stop(); }; e.cancel(); e.phase = 'free'; e.yaw = 0;
+  const tries = (move, who = by) => { e.act = null; e.blow = null; assert.ok(e.parry(0.4, 0.3)); e.act.t = 0.1; return e.meets(who, c, move); }; assert.ok(tries({ clip: 'light1' })); assert.ok(!tries({ clip: 'heavy', heavy: true }), 'nothing stops a blow with all of him behind it'); assert.ok(!tries({ clip: 'light1' }, { ...by, reply: 1 }), 'nor an answer'); assert.ok(!tries({ clip: 'light1' }, { ...by, z: -2 }), 'nor what comes from behind');
+  e.act = null; assert.ok(e.parry(0.4, 0.3)); e.act.t = 0.5; assert.ok(!e.meets(by, c, { clip: 'light1' }), 'too late'); g.dispose();
+});
+
+test('all that he had comes back, once, and it is not on him any more', async () => {
+  const { g, h, e } = meet({ d: 1.4, o: { second: 'hache' } }), { things, ui } = g.ctx; g.ctx.meta = { ...g.ctx.meta, last: { step: 3 } }; g.run.node.precedent = { on: ['epee', 'hache', 'coat', 'boots', 'hood', 'dent', 'bague'], bag: ['flask', 'mantle'], coins: 12 }; g.run.marks.hoard({ x: e.x, z: e.z, yaw: 0 }); things.accept(thing('dent'));
+  await run(g, 0.2); const had = things.list().length; falls(e); g.run.putDown(e); assert.equal(g.ctx.meta.last, null, 'nobody meets him twice'); const [body, bag] = g.run.marks.list.slice(-2); assert.deepEqual([body.kind, bag.kind], ['body', 'chest']); await run(g, 1.5); assert.ok(!body.done && !ui.log.some((l) => l.startsWith?.('spread')), 'not before he lies still');
+  for (const m of [body, bag]) { h.place(m.x + 5, m.z, 0); await run(g, 1.5); h.place(m.x + 0.4, m.z + 0.3, 0); await run(g, 9, () => !m.done); assert.ok(m.done, m.kind); await run(g, 0.6); assert.ok(g.run.playing && g.paused === 0); }
+  for (const id of ['epee', 'hache', 'coat', 'boots', 'hood', 'dent', 'bague', 'flask', 'mantle']) assert.ok(things.has(id), id); assert.equal(things.list().filter((t) => (t.id || t) === 'dent').length, 1, 'never twice'); assert.equal(things.coins, 12); assert.ok(things.list().length > had);
+  assert.deepEqual([e.look.top, e.look.legs, e.look.cape], [BARE.top, BARE.legs, BARE.cape]); assert.ok(!e.body.second && !e.body.loose.some((l) => l.weapon && l.mesh?.visible)); assert.deepEqual([h.look.top, h.look.legs, h.look.cape], ['coat', 'boots', 'hood'], 'he puts on what is better'); assert.ok(e.look.flayed); g.dispose();
+});
+
+test('your own reflection leaves nothing', async () => {
+  const { g, e } = meet({ d: 5, o: { own: true } }), n = g.run.marks.list.length; await run(g, 0.2); falls(e); g.run.putDown(e); await run(g, 3); assert.equal(g.run.marks.list.length, n); g.dispose();
+});
+
+test('the void has pulled on him: longer everywhere, on his feet all the same, and his blows go as far as his arms', () => {
+  const a = allChars().hero, near = risen(a), far = risen(a, true), low = (d) => Math.min(...[J.LeftToeBase, J.RightToeBase].map((j) => d.pos[j * 3 + 1])); assert.equal(near.skel, a.skel); assert.ok(near.eyes && !a.eyes, 'he has eyes now, and the living one has none of these'); assert.ok(far.height > 2.2 && far.height < 2.45, far.height.toFixed(2)); assert.equal(risen(a, true).skel, far.skel, 'made once');
+  const was = new Dummy(a), is = new Dummy(far); for (const id of ['idle', 'walk', 'seat_sword', 'seat_hand', 'unseat_sword', 'light1', 'parry']) {
+    const c = a.clips.get(id), f = far.clips.get(id); assert.ok(f, id); assert.equal(f.dur, c.dur, id); if (/^seat|idle|^unseat/.test(id)) for (let i = 0; i <= 8; i++) { const t = (c.dur * i) / 8.01; was.from(c, t).fk(); is.from(f, t).fk(); assert.ok(Math.abs(low(is) - low(was)) < 0.05, `${id} at ${t.toFixed(2)} s: ${low(is).toFixed(3)} instead of ${low(was).toFixed(3)}`); }
+  }
+  const short = meet({ d: 3 }), long = meet({ d: 3, o: { void: true } }); for (const id of ['left', 'ahead', 'load']) assert.ok(long.e.blows[id].far > short.e.blows[id].far * 1.15, id); assert.ok(long.e.maxHp > short.e.maxHp && long.e.radius > short.e.radius); assert.ok(!long.e.look.shirt); short.g.dispose(); long.g.dispose(); void WAY;
+});

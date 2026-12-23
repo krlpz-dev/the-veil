@@ -99,8 +99,11 @@ export class Wardrobe {
     return Object.assign(out, { geometry: g, pieces: g.userData.pieces, layers, dyes, look, hang, maps: s ? { map: s.color.texture, normalMap: s.normal.texture, ormMap: s.orm.texture } : {} });
   }
   // Only the last looks are kept, and those that somebody still wears.
-  tidy(worn, most = 8) { for (const [id, g] of this.made) { if (this.made.size <= most) return; if (!worn.has(g)) { this.made.delete(id); g.dispose(); for (const p of g.userData.pieces?.values() || []) p.dispose(); if (g.userData.coarse !== g) g.userData.coarse?.dispose(); } } }
+  tidy(worn, most = 8) { for (const [id, g] of this.made) { if (this.made.size <= most) return; if (!worn.has(g)) { this.made.delete(id); drop(g); } } }
 }
+
+// The cloth, what was cut out of it, its shadow, and the same one on somebody who is too long for it (src/anim/grow.js).
+function drop(g) { const u = g.userData; g.dispose(); for (const p of u.pieces?.values() || []) p.dispose(); if (u.coarse && u.coarse !== g) u.coarse.dispose(); if (u.long) drop(u.long); }
 
 // Hair is painted on smaller pages than cloth: the arrays want one size.
 async function fitted(blob, size) {

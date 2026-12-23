@@ -2,7 +2,8 @@
 import { TAU, clamp, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { ENEMIES } from '../data/enemies.js';
-import { villager } from '../data/wear.js';
+import { WEAPONS } from '../data/weapons.js';
+import { former, villager } from '../data/wear.js';
 
 export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, ancien: 3, abomination: 8, precedent: 4, noble: 0 };
 const WEAK = 0.55; // a member of a pack counts for about half
@@ -18,7 +19,7 @@ export function garrison(d) {
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (kind === 'silence') { if (node.lady !== false) G.lady(); if (node.watcher) G.watcher(); return; }
   let budget = node.budget ?? defaultBudget(node);
-  if (node.precedent) { G.precedent(node.precedent); budget = Math.max(1, budget - COST.precedent); }
+  if (node.precedent) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') G.ambush(budget);
 }
 
@@ -210,10 +211,12 @@ class Garrison {
     const { d } = this, m = d.marks.medallion || d.clearings[0];
     this.add('noble', m.x, m.z, Math.PI, { weapon: 'or', pose: 'kneel', trigger: 'near' });
   }
-  // The former body, upright, in the middle of the way, where the light will find it.
+  // The former body, sitting on what it had: where he fell if this is the place and one does not walk straight into him, else in the middle of the way, where the light will find him.
   precedent(p) {
-    const { d } = this, c = d.clearings[0], q = d.at(clamp(d.uAt(c.z) - 0.1)), s = this.spot(q.x, q.z, 1.2, 0.8); if (!s) return;
-    this.add('precedent', s.x, s.z, yawOf(d.entry.x - s.x, d.entry.z - s.z), { weapon: p.weapon, look: p.look, group: 0 });
+    const { d } = this, here = d.node.same && p.at, near = here && Math.hypot(here.x - d.entry.x, here.z - d.entry.z) > 6.5; let s = near ? this.spot(here.x, here.z, 0.35, 0.6) : null;
+    if (!s) { const c = d.clearings[0], q = d.at(clamp(d.uAt(c.z) - 0.1)); s = this.spot(q.x, q.z, 1.2, 0.8); } if (!s) return;
+    const yaw = yawOf(d.entry.x - s.x, d.entry.z - s.z), e = this.add('precedent', s.x, s.z, yaw, { weapon: p.weapon, look: former(p.look, p.void), group: 'former', pose: 'seat' }); e.manner = p.manner || null; if (p.void) e.void = true; const other = (p.on || []).find((id) => WEAPONS[id] && id !== p.weapon); if (other) e.second = other;
+    d.marks.grave = { x: e.x, z: e.z, yaw: e.yaw }; d.decal('stain', s.x, s.z + 0.1, 2.2, { alpha: 0.9 }); d.bleed({ x: s.x + 0.25, z: s.z + 0.2, r: 0.62 });
   }
   // Seen once, very far, between two trunks.
   lady() {

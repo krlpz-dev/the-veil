@@ -52,6 +52,9 @@ export class Things {
   // Every relic he has, worn or not.
   list() { return HIS.map((p) => this.at[p]).filter((t) => t?.kind === 'relic').map((t) => t.id); }
   get ground() { return GROUND.map((p) => this.at[p]).filter(Boolean); }
+  // What is on him, and what is in his bag.
+  get onHim() { return [...ARMS, ...ON, ...WORN].map((p) => this.at[p]).filter(Boolean); }
+  get inBag() { return [...QUICK, ...BAG].map((p) => this.at[p]).filter(Boolean); }
 
   get weight() { let n = 0; for (const p of HIS) if (this.at[p]) n += weightOf(this.at[p]); return n; }
   get room() { return ROOM + (this.ctx.growth?.n.strength || 0); }

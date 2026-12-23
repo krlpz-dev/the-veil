@@ -5,6 +5,7 @@ import { parts } from '../src/game/kit.js';
 import { Game } from '../src/game/game.js';
 import { Body } from '../src/actors/body.js';
 import { BLADES, readChar } from '../src/anim/assets.js';
+import { risen } from '../src/anim/grow.js';
 import { Bot, obey } from '../sandbox/bot.js';
 import { SilentStage, SilentAudio, SilentUI, QueueInput, memory, reader } from './silent.js';
 
@@ -21,9 +22,10 @@ export function allChars(dirs = [HOME]) {
 
 export function makeGame({ meta = null, dirs, real = {} } = {}) {
   const store = memory(meta), assets = { chars: allChars(dirs), weapons: { meshes: {}, defs: BLADES } };
+  const shape = (id, look, back) => (back ? risen(assets.chars[id], back === 'far') : assets.chars[id]);
   const kit = {
-    ...parts, stage: new SilentStage(), audio: new SilentAudio(), ui: new SilentUI(), input: new QueueInput(), assets,
-    newBody(id, a, stage) { const b = new Body(a.chars[id], null, a.weapons); stage.scene.add(b.group); stage.addCaster(b.group); const end = b.dispose.bind(b); b.dispose = () => { stage.removeCaster(b.group); end(); }; return b; },
+    ...parts, stage: new SilentStage(), audio: new SilentAudio(), ui: new SilentUI(), input: new QueueInput(), assets, shape,
+    newBody(id, a, stage, { look = null, back = null } = {}) { const b = new Body(shape(id, look, back), null, a.weapons); stage.scene.add(b.group); stage.addCaster(b.group); const end = b.dispose.bind(b); b.dispose = () => { stage.removeCaster(b.group); end(); }; return b; },
     meta: { ...parts.meta, loadMeta: () => parts.meta.loadMeta(store), saveMeta: (m) => parts.meta.saveMeta(m, store) }, ...real,
   };
   const game = new Game(kit); game.saved = () => store.json;

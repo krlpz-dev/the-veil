@@ -3,6 +3,8 @@
 import { WEAPONS } from '../data/weapons.js';
 import { RELICS } from '../data/relics.js';
 import { cleanLook } from '../data/wear.js';
+import { kindOf } from './things.js';
+import { cleanManner } from './manner.js';
 
 export const KEY = 'the-veil';
 export const VERSION = 1;
@@ -17,7 +19,10 @@ export function freshMeta() {
     relics: [],          // relics held in this life
     truths: [],          // weapons whose truth is understood
     weapons: [],         // weapons held in this life
-    last: null,          // the former body: { step, place, weapon, relics, look, depth }. weapon: null when he died with empty hands
+    last: null,          // the former body, and what it sits on:
+                         //   step, place, depth   how far he had gone        at     { biome, kind, scene, seed, ways, x, z }: the very place, and where in it. null when nobody can wait there
+                         //   weapon               in his hands, or null      on, bag, coins   what he had on him, in his bag, in his purse
+                         //   look, manner         who he was, how he fought  void   it had looked back at him: he is not one of the flayed
     heard: { strength: 0, dexterity: 0, breath: 0 }, // how far into each of the three stories the player has been told
     hints: {},           // hints already given: { move: true... }
     settings: { sound: true, vibration: true },
@@ -35,25 +40,35 @@ export function cleanMeta(raw) {
   for (const k of ['runs', 'deaths', 'kills', 'victories', 'depth', 'best']) m[k] = int(raw[k]);
   m.best = Math.min(m.best, 9);
   m.relics = ids(raw.relics, RELICS); m.truths = ids(raw.truths, WEAPONS); m.weapons = ids(raw.weapons, WEAPONS);
-  const l = raw.last;
-  if (l && typeof l === 'object' && int(l.step) >= 1 && int(l.step) <= 9 && (l.weapon === null || isWeapon(l.weapon))) m.last = { step: int(l.step), place: int(l.place) || Math.round(int(l.step) * 1.6), weapon: l.weapon, relics: ids(l.relics, RELICS), look: cleanLook(l.look), depth: int(l.depth) };
+  m.last = cleanLast(raw.last);
   if (raw.heard && typeof raw.heard === 'object') for (const k of Object.keys(m.heard)) m.heard[k] = int(raw.heard[k]);
   if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true;
   if (raw.settings && typeof raw.settings === 'object') for (const k of ['sound', 'vibration']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k];
   return m;
 }
 
+const carried = (a, most = 9) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && kindOf(x)).slice(0, most) : []);
+const FIGHTS = ['solitude', 'meute', 'embuscade'];
+function cleanLast(l) {
+  if (!l || typeof l !== 'object' || int(l.step) < 1 || int(l.step) > 9 || !(l.weapon === null || isWeapon(l.weapon))) return null;
+  const a = l.at, name = (s) => typeof s === 'string' && /^[a-z_0-9]{1,24}$/.test(s), there = a && typeof a === 'object' && name(a.biome) && FIGHTS.includes(a.kind) && name(a.scene) && [a.seed, a.x, a.z].every(Number.isFinite);
+  return {
+    step: int(l.step), place: int(l.place) || Math.round(int(l.step) * 1.6), depth: int(l.depth), at: there ? { biome: a.biome, kind: a.kind, scene: a.scene, seed: a.seed, ways: a.ways === 2 ? 2 : 1, x: a.x, z: a.z } : null,
+    weapon: l.weapon, on: carried(l.on || [l.weapon, ...(l.relics || [])]), bag: carried(l.bag), coins: int(l.coins), look: cleanLook(l.look), manner: cleanManner(l.manner), void: l.void === true,
+  };
+}
+
 export const isFirstRun = (m) => m.runs === 0 && m.deaths === 0;
 export const startRun = (m) => ({ ...m, runs: m.runs + 1 });
 
 // Everything is lost: what he held, what he had understood, how deep he had gone. Only the counts stay, what the thumb has learnt, and a body.
-// run: { step, place, weapon, relics, look, kills }.
-export function recordDeath(m, { step = 1, place = 1, weapon = null, relics = [], look = null, kills = 0 } = {}) {
+// life: { step, place, at, void, kills } and what keep.js leaves of him.
+export function recordDeath(m, { step = 1, place = 1, kills = 0, ...life } = {}) {
   const bare = freshMeta();
   return {
     ...m, deaths: m.deaths + 1, kills: m.kills + int(kills), best: Math.max(m.best, int(step)),
     relics: bare.relics, truths: bare.truths, weapons: bare.weapons, heard: bare.heard, depth: bare.depth,
-    last: { step: int(step, 1), place: int(place, 1), weapon: isWeapon(weapon) ? weapon : null, relics: ids(relics, RELICS), look: cleanLook(look), depth: m.depth },
+    last: cleanLast({ ...life, step: int(step, 1), place: int(place, 1), weapon: isWeapon(life.weapon) ? life.weapon : null, depth: m.depth }),
   };
 }
 // The end of a run. looked: the player looked into the pupil, the next descent goes deeper.

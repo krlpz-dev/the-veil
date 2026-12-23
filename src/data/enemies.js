@@ -74,7 +74,10 @@ export const ENEMIES = {
     voice: 'abom',
   },
   precedent: {
-    char: 'hero', height: 1.8, hp: 3, walk: 1.6, run: 4.0, acc: 18, brake: 24, turn: 8, radius: 0.32, mass: 1, poise: 0, sight: 10, fov: 1.4, budget: 4, voice: null,
+    char: 'hero', height: 1.8, hp: 2.4, walk: 1.6, run: 3.4, acc: 18, brake: 24, turn: 8, radius: 0.32, mass: 1, poise: 0, sight: 10, fov: 1.4, budget: 4, voice: null,
+    mute: true,          // nothing of him is heard but his steel, and while he is alone with you nothing else either
+    // The void has looked back at him: there is more of him than there was. Only what is not the same.
+    far: { height: 2.31, hp: 4.4, walk: 2.1, run: 5.2, acc: 13, brake: 18, turn: 6, radius: 0.4, mass: 2.2, poise: 1, budget: 8 },
   },
   noble: {
     char: 'noble', height: 2.0, hp: 18, walk: 1.4, run: 4.4, gaits: [1.5, 2.8], acc: 6, brake: 10, turn: 6, radius: 0.38, mass: 2, poise: 3, sight: 30, fov: 3.2, budget: 12, weapons: ['or'],

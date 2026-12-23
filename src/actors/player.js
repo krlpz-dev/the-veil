@@ -3,6 +3,7 @@ import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.j
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
 import { BARE, ON, guardOf } from '../data/wear.js';
 import { ITEMS } from '../data/items.js';
+import { Manner } from '../game/manner.js';
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
@@ -33,6 +34,7 @@ export class Player {
     this.act = { id: '', move: null, def: null, t: 0, pt: 0, heavy: false, advance: 0, charged: false, hits: 0, slot: 0, line: 0, amp: 0.5, roll: 0 };
     this.targets = []; this.queue = Array.from({ length: LINES }, () => ({ x: 0, y: 0, len: 0, id: 0, t: 0, px: 0, py: 0 })); this.waiting = 0;
     this.body = null; this.strike = null; this.token = 0; this.slot = 0; this.look = { ...BARE };
+    this.manner = new Manner();                                      // how he fights: what will be left of it in his body
     this.using = null; this.cures = [];                              // what he is drinking, eating or tying; what goes on working in him: { left (seconds), rate }
     this.revive();
   }
@@ -191,7 +193,7 @@ export class Player {
     else if (this.open > 0) { this.open -= dt; if (this.open <= 0 && this.phase === 'recover' && !a.move) this.setPhase('free'); }
     this.breathe(dt); if (this.cures.length) this.mend(dt); if (this.using) this.consume(dt);
     if (this.want || this.waiting) this.serve(dt);
-    this.watch();
+    this.watch(); if (this.foe) this.manner.near(dt);
     this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= DODGE.safe1);
     if (this.loading) this.hold();
     this.peace(dt);
@@ -292,7 +294,7 @@ export class Player {
     if (p === 'hit') {
       this.loading = false;
       const v = breathOf(this.weaponDef, a.amp, a.heavy, this.force) - (a.paid || 0); if (v > 0) this.spend(v); a.paid = 0;       // the length of the line is known: it is paid for
-      this.setPhase('hit');
+      this.setPhase('hit'); this.manner.blow(a.id, a.heavy);
     } else if (p === 'recover') { if (this.phase === 'hit' && !a.hits) this.ctx.bus.emit('miss', { attacker: this }); this.setPhase('recover'); }
     else if (p === 'end' && (this.phase === 'recover' || this.phase === 'hit' || this.phase === 'wind')) this.setPhase('free');
   }
@@ -356,7 +358,7 @@ export class Player {
     let l = Math.hypot(x, z); const f = this.foe || this.threatNear(DODGE.near);
     if (l < 0.2) { const s = this.steer; if (s.mag > 0.15) { x = s.x; z = s.z; } else { x = -Math.sin(this.yaw); z = -Math.cos(this.yaw); } l = Math.hypot(x, z) || 1; }
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null;
-    this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.spend(BREATH.dodge * (this.ctx.growth?.aside ?? 1));
+    this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.manner.aside(); this.spend(BREATH.dodge * (this.ctx.growth?.aside ?? 1));
     this.perfect = false; this.seen = null; this.around = f; this.dodgeYaw = f ? yawOf(f.x - this.x, f.z - this.z) : this.yaw;
     this.dodgeWay = wayOf(wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw));
     this.setPhase('dodge'); takeStep(this.body.anim, this.dodgeWay);
@@ -373,7 +375,7 @@ export class Player {
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null; this.act.id = 'parry';
     this.parryT = 0; this.guardYaw = this.yaw;
     if (f) { const off = wrapPi(yawOf(f.x - this.x, f.z - this.z) - this.yaw); if (Math.abs(off) <= PARRY.turn) this.guardYaw = this.yaw + off; }
-    this.spend(BREATH.parry);
+    this.spend(BREATH.parry); this.manner.guard();
     this.setPhase('parry');
     this.body.anim.play(this.body.anim.clips?.has?.('parry') ? 'parry' : 'light2', { dur: this.window + 0.07, wind: 0.06, hit: 0.1, end: 0.3, blend: 0.05 });
     this.ctx.bus.emit('guard', { hero: this });

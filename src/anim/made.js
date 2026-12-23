@@ -3,6 +3,7 @@ import { qmul, qnlerp, qrot } from './flat.js';
 import { Dummy, FPS, film, pack } from './dummy.js';
 import { LEAN } from './aim.js';
 import { steps } from './steps.js';
+import { seats } from './seat.js';
 import { clamp, smooth } from '../core/mathx.js';
 
 // The movements nobody recorded: a blade that comes up across the body, and what happens to somebody whose blow has just met it.
@@ -93,4 +94,4 @@ function guarded(set, asset) {
   }
 }
 
-export function handmade(asset) { if (asset.id === 'hero') { hero(asset.clips, asset); rise(asset.clips, asset); steps(asset.clips, asset); } else if (asset.clips.has('hurt')) { thrown(asset.clips, asset); if (asset.id !== 'noble') guarded(asset.clips, asset); } }
+export function handmade(asset) { if (asset.id === 'hero') { hero(asset.clips, asset); rise(asset.clips, asset); steps(asset.clips, asset); seats(asset.clips, asset); } else if (asset.clips.has('hurt')) { thrown(asset.clips, asset); if (asset.id !== 'noble') guarded(asset.clips, asset); } }

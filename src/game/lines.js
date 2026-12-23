@@ -1,4 +1,4 @@
-import { SIGHTS, DEEPER, REMAINS, WEAPONS as WORDS } from '../data/texts.en.js';
+import { SIGHTS, DEEPER, FORMER, REMAINS, WEAPONS as WORDS } from '../data/texts.en.js';
 
 // The few sentences of a run. One at a time, never twice in a row, and most of the time none at all: a place says nothing when one comes in.
 // What speaks is what somebody left there. One stands before it, nobody is left to fight, and one line comes.
@@ -52,6 +52,9 @@ export class Lines {
     if (!sure && !this.run.rng.chance(0.2)) return;
     if (this.say(this.pick('r:' + type, list), 2.2)) this.since = 0;
   }
+
+  // Somebody sits there, and he has your clothes on.
+  former(e) { const s = e.spawn; if (s.own) return; const k = s.void ? 'void' : this.run.node.same ? 'here' : 'else'; this.say(this.pick('f:' + k, FORMER[k]), 2.8, 'low', 3); }
 
   update(dt) { this.since += dt; if (this.busy > 0) this.busy -= dt; }
 }

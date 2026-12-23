@@ -24,7 +24,7 @@ export class Director {
     this.time = 0; this.frozen = false; this.tempo = 1; this.stealth = 1; this.threat = 0; this.mercy = 0; this.lastStart = -9;
     this.noise = 0; this.sound = { x: 0, z: 0, t: -9 };
     this.holders = []; this.later = []; this.arrivals = []; this.rouses = []; this.targets = [];
-    this.cleared = true; this.grip = null; this.dt = 1 / 120; this.count = 0; this.kills = 0; this.released = -9; this.presence = 4; this.shadow = 0; this.look = 0; this.crowd = 0; this.behind = 0; this.dim = 0; this.early = false; this.hunger = 0; this.crowns = []; this.tall = []; this.shown = [];
+    this.cleared = true; this.hushed = false; this.grip = null; this.dt = 1 / 120; this.count = 0; this.kills = 0; this.released = -9; this.presence = 4; this.shadow = 0; this.look = 0; this.crowd = 0; this.behind = 0; this.dim = 0; this.early = false; this.hunger = 0; this.crowns = []; this.tall = []; this.shown = [];
     const on = (n, f) => ctx.bus.on(n, f);
     this.off = [
       on('hurt', () => { this.mercy = this.time + 0.8 - 0.2 * Math.min(this.hunger, 1.5); }),
@@ -75,7 +75,7 @@ export class Director {
   }
   leave() {
     for (const e of this.ctx.enemies) e.dispose();
-    this.ctx.enemies.length = 0; this.holders.length = 0; this.later.length = 0; this.arrivals.length = 0; this.rouses.length = 0; this.shown.length = 0; this.cleared = true;
+    this.ctx.enemies.length = 0; this.holders.length = 0; this.later.length = 0; this.arrivals.length = 0; this.rouses.length = 0; this.shown.length = 0; this.cleared = true; this.hushed = false;
   }
   // Those who were after you when you left. Ask before leave().
   get followers() {
@@ -95,8 +95,9 @@ export class Director {
     for (let i = 0; i < enemies.length; i++) enemies[i].step(dt);
     this.apart(dt);
     if ((this.look -= dt) <= 0) { this.look = 0.15; this.surround(); }
-    let alive = 0, load = 0;
-    for (const e of enemies) if (e.alive && !e.still) { alive++; if (e.aware) load += e.def.budget * (e.weak ? 0.5 : 1) * clamp(1.4 - e.d / 14, 0.25, 1); }
+    let alive = 0, load = 0, mute = false;
+    for (const e of enemies) if (e.alive && !e.still) { alive++; if (e.def.mute) mute ||= e.d < (e.aware ? 14 : 9.5); else if (e.aware) load += e.def.budget * (e.weak ? 0.5 : 1) * clamp(1.4 - e.d / 14, 0.25, 1); }
+    this.hushed = mute && load === 0;                                      // alone with somebody one has been, even before he gets up: nothing makes a sound but their steel
     const to = hero.alive ? clamp(load > 0 ? 0.22 + load / 9 : 0) : 0;
     this.threat = damp(this.threat, to, to > this.threat ? 2.2 : 0.35, dt);
     if (!this.cleared && alive === 0 && !this.later.length && !this.arrivals.length) { this.cleared = true; this.ctx.bus.emit('clear', { build: this.build }); }
@@ -190,7 +191,7 @@ export class Director {
 
   // ------------------------------------------------------------ who wakes, who comes
   onNotice(e) {
-    this.voice(e, 'alert');
+    if (e.def.mute) return; this.voice(e, 'alert');
     for (const o of this.ctx.enemies) {
       if (o === e || !o.alive || o.aware || o.asleep || o.still) continue;
       const d = Math.hypot(o.x - e.x, o.z - e.z);
@@ -198,7 +199,7 @@ export class Director {
       else if (d < 5) o.suspicion = Math.max(o.suspicion, 0.45);
     }
   }
-  rouse(e, delay) { for (const r of this.rouses) if (r.e === e) { r.at = Math.min(r.at, this.time + delay); return; } this.rouses.push({ e, at: this.time + delay }); }
+  rouse(e, delay) { if (e.def.mute) return; for (const r of this.rouses) if (r.e === e) { r.at = Math.min(r.at, this.time + delay); return; } this.rouses.push({ e, at: this.time + delay }); }
   sleepers(e, r) { let n = this.later.length; for (const o of this.ctx.enemies) if (o !== e && o.alive && !o.aware && !o.still && Math.hypot(o.x - e.x, o.z - e.z) < r) n++; return n; }
   scream(e, r) {
     this.voice(e, 'scream');
@@ -353,7 +354,7 @@ export class Director {
       this.sockets(e);
       const face = clamp(Math.cos(e.yaw + (e.body.lookYaw || 0)) * 0.5 + 0.5 + 0.15);
       e.lit = true;
-      fx?.eyes?.(e.key, this.pl, this.pr, e.hasHead ? e.eyes : 0, face);
+      fx?.eyes?.(e.key, this.pl, this.pr, e.hasHead ? e.eyes : 0, face, e.body.hooded);
       e.voiceT -= sim;
       if (e.voiceT <= 0) { e.voiceT = e.rng.range(e.aware ? 2.5 : 4, e.aware ? 6 : 10); if (!e.lying && !this.frozen && e.d < 15 && !e.blow) this.voice(e, 'idle'); }
     }

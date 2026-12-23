@@ -1,7 +1,7 @@
 import { Group, Mesh, Sphere, Vector3 } from 'three';
 import { J, NJ, NSEG, PARENT, SEG } from '../anim/skeleton.js';
 import { glide, qexp, qimul, qirot, qlog, qmul, qmuli, qnorm, qrot, rigidMul } from '../anim/flat.js';
-import { FlatSkeleton, plainBlade, skinned, twin } from '../anim/flesh.js';
+import { FlatSkeleton, pieceGeometry, plainBlade, skinned, twin } from '../anim/flesh.js';
 import { Animator } from '../anim/animator.js';
 import { Reactions } from '../anim/react.js';
 import { Feet } from '../anim/feet.js';
@@ -26,6 +26,7 @@ import { weaponShape } from '../physics/piece.js';
 const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), HIP = { x: 0, y: 0, z: 0 };
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3 }, bit = (s) => 1 << s;
+const PLAIN = [1, 1, 1];
 const LEGLESS = bit(SEG.pelvis) | bit(SEG.thighL) | bit(SEG.shinL) | bit(SEG.thighR) | bit(SEG.shinR);
 // a: where it begins, b: where it ends, p and q: the same one step ago, r: radius
 const edge = () => ({ ax: 0, ay: 0, az: 0, bx: 0, by: 0, bz: 0, px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, r: 0.02, on: false });
@@ -44,7 +45,7 @@ export class Body {
     this.aim = new Aim(); this.anim.crossing = (clip) => this.aim.crossing(this, clip); this.aimAt = null; this.held = 0;                                 // the body our blows are for: `aimAt` if set, otherwise owner.target.body
     this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
     this.crawl = null; this.tumble = null; this.fallT = 0; this.seat = null; this.slip = { x: 0, z: 0, yaw: 0 }; this.agony = 0;
-    this.rag = null; this.still = 0; this.loose = [];
+    this.rag = null; this.still = 0; this.loose = []; this.dusk = 0;
 
     this.capsules = asset.capsules.map((c) => ({ ...edge(), seg: c.seg, joint: c.joint, la: c.a, lb: c.b, r: c.r, on: true }));
     this.skull = this.capsules.find((c) => c.seg === SEG.head) || this.capsules[0]; this.blade = edge(); this.haft = edge(); this.fists = { R: edge(), L: edge() }; this.weapon = null; this.def = null; this.edge = null; this.heft = 1; this.reach = 0.75;
@@ -69,13 +70,16 @@ export class Body {
   hang() {
     if (this.cape) { this.group.remove(this.capeMesh); this.cape.dispose(); this.capeMesh.material.dispose(); this.cape = this.capeMesh = this.bones.also = null; }
     const m = this.weapons?.material, c = m ? hangCape(this, typeof m === 'function' ? m('cape') : m) : null; if (!c) return;
-    this.cape = c.cape; this.group.add(c.mesh); this.capeMesh = c.mesh; this.bones.also = () => c.cape.refresh(); this.ready = false;
+    this.cape = c.cape; this.group.add(c.mesh); this.capeMesh = c.mesh; this.bones.also = () => c.cape.refresh(); this.ready = false; this.tint();
   }
+  // It has the colour of what it is sewn to.
+  tint() { const u = this.capeMesh?.material.uniforms, d = this.asset.look?.dyes?.cape; if (u?.uTint) u.uTint.value.set(...(d || PLAIN)); if (this.dusk) this.veil(this.dusk); }
   // Other clothes on the same man (src/gfx/wardrobe.js). What was cut off keeps the sleeve it had.
   wear(asset) {
     const was = this.asset; this.asset = asset; if (!this.mesh) return;
-    this.mesh.geometry = asset.geometry; const u = this.u; if (u?.uLayer) { u.uLayer.value = asset.layers; u.uDye.value = asset.dyes; u.uSegAt.value = segmentsAt(asset.geometry); }
-    if (was.hang !== asset.hang) this.hang();
+    const dress = (mesh, g) => { mesh.geometry = g; const u = mesh.material.uniforms; if (u?.uLayer) { u.uLayer.value = asset.layers; u.uDye.value = asset.dyes; u.uSegAt.value = segmentsAt(asset.geometry); } };
+    dress(this.mesh, asset.geometry); for (const l of this.loose) if (l.mask && l.mesh) dress(l.mesh, pieceGeometry(asset, l.mask));          // and on what has been cut off him
+    if (was.hang !== asset.hang) this.hang(); else this.tint();
   }
 
   get u() { return this.material?.uniforms || null; }
@@ -99,7 +103,7 @@ export class Body {
       this.steel = model ? twin(model) : null; if (this.steel?.uniforms?.uShine) this.steel.uniforms.uShine = { value: 1 }; this.wmesh = new Mesh(own || plainBlade(d), this.steel || this.material);   // its own copy: each blade carries its own blood
       this.wmesh.matrixAutoUpdate = false; this.wmesh.frustumCulled = false; this.wmesh.name = id; this.group.add(this.wmesh);
     }
-    this.sheath.fit(id); this.ready = false;
+    this.sheath.fit(id); this.ready = false; if (this.dusk) this.veil(this.dusk);
   }
   // The one he does not use. It sleeps where the other one leaves it room.
   bear(id) {
@@ -107,7 +111,7 @@ export class Body {
     this.second = d ? id : null; o.fit(this.second, d, d ? beside(this.asset, this.weapon, id) : null); if (!o.at) return; o.sleep(); this.ready = false;
     const m = this.weapons?.material, model = this.material && m ? (typeof m === 'function' ? m(id) : m) : null; if (!model) return;
     const iron = twin(model), u = iron.uniforms; if (u?.uDim) { u.uDim = { value: u.uDim.value * 0.62 }; u.uShine = { value: 0.4 }; }                          // only what he holds shines
-    this.smesh = new Mesh(this.weapons.meshes?.[id] || plainBlade(d), iron); this.smesh.matrixAutoUpdate = false; this.smesh.frustumCulled = false; this.smesh.name = 'second'; this.group.add(this.smesh);
+    this.smesh = new Mesh(this.weapons.meshes?.[id] || plainBlade(d), iron); this.smesh.matrixAutoUpdate = false; this.smesh.frustumCulled = false; this.smesh.name = 'second'; this.group.add(this.smesh); if (this.dusk) this.veil(this.dusk);
   }
   // The weapon goes back where it sleeps: a gesture of the arms, the legs go on. False when it has no such place.
   stow() { return this.gesture('stow', 'in', this.sheath.state === 'hand'); }
@@ -171,10 +175,11 @@ export class Body {
   hand(o, side = 'R') { return this.at(o, side === 'L' ? J.LeftHand : J.RightHand); }
   tip(o) { const b = this.blade; return b.on ? o.set(b.bx, b.by, b.bz) : this.hand(o, 'R'); }
   hips() { HIP.x = this.pos[0]; HIP.y = this.pos[1]; HIP.z = this.pos[2]; return HIP; }
-  // World position of an eye. side: 'l' | 'r'. null when there is none any more.
+  get hooded() { return this.asset.look?.cape === 'hood'; }
+  // World position of an eye. side: 'l' | 'r'. null when there is none any more. Under a hood it is the hole one sees.
   eye(o, side) {
     const e = this.asset.eyes; if (!e || this.missing & bit(SEG.head) || this.erased) return null;
-    const j = J[e.bone]; qrot(V, 0, this.quat, j * 4, e[side][0], e[side][1], e[side][2]); return o.set(V[0] + this.pos[j * 3], V[1] + this.pos[j * 3 + 1], V[2] + this.pos[j * 3 + 2]);
+    const j = J[e.bone], h = this.hooded ? 1 : 0; qrot(V, 0, this.quat, j * 4, e[side][0], e[side][1] - 0.045 * h, e[side][2] + 0.03 * h); return o.set(V[0] + this.pos[j * 3], V[1] + this.pos[j * 3 + 1], V[2] + this.pos[j * 3 + 2]);
   }
   step(side, speed) { const j = side ? J.RightToeBase : J.LeftToeBase; bus.emit('foot', { who: this.owner || this, x: this.pos[j * 3], z: this.pos[j * 3 + 2], side: side ? 'R' : 'L', speed, yaw: this.root.yaw }); }
 
@@ -262,7 +267,7 @@ export class Body {
   // What it had already lost when it was last seen does not grow back.
   lose(mask) { this.missing |= mask; for (let s = 0; s < NSEG; s++) if (mask & bit(s)) this.gore[s] = 1; this.applyMask(); }
   // How much of it the black has kept: a little and it gives back less light, a lot and there are holes in it, 1 and there is nobody.
-  veil(k) { for (const u of [this.u, this.steel?.uniforms]) if (u?.uVoid) u.uVoid.value = k; }
+  veil(k) { this.dusk = k; for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms]) if (u?.uVoid) u.uVoid.value = k; }
 
   // The segment and all that hangs from it leave the body. seg 1 is the waist: the upper half stays, the legs are the piece.
   // point, dir: where and which way the blade goes (unit). Returns what was cut off { piece, mesh, seg }, or null.

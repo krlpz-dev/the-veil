@@ -6,7 +6,9 @@ export function inherit() {
   return { weapon: null, wear: {}, worn: {}, bag: [], coins: 0, notches: { strength: 0, dexterity: 0, breath: 0 }, scars: [] };
 }
 
-// The dead man himself stays in the world, with his clothes and what he had. Whoever puts him down takes it back.
+// The dead man himself stays in the world, on what he had: his clothes, his weapon and his way of using it. Whoever puts him down takes it all back.
+//   on, bag   ids of things: what he had on him, what was in his bag        manner   how he fought (manner.js)
 export function bequeath({ things, hero }) {
-  return { weapon: things.get('held')?.id || null, relics: things.list(), look: hero.look || null };
+  const ids = (l) => l.map((t) => t.id);
+  return { weapon: things.get('held')?.id || null, on: ids(things.onHim), bag: ids(things.inBag), coins: things.coins, look: hero.look || null, manner: hero.manner?.sum() || null };
 }

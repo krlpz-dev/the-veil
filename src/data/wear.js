@@ -68,6 +68,12 @@ export function villager(rng, as = null) {
   const p = (l) => l[Math.floor(rng.next() * l.length)], hair = rng.next() < 0.3 ? 'hair_mane' : null;
   return { flayed: true, hair, beard: null, ...FOLK[as || p(Object.keys(FOLK))], dyes: { skin: p(OPEN), shirt: p(FILTH), top: p(MUD), legs: p(MUD), cape: p(NIGHT), hair: p(MUD) } };
 }
+// Somebody one has been, where he has stayed. His own clothes, so that he is known at first sight, after the rain, the ground and his own nails.
+// far: the void has looked back at him. What it has touched is darker than what only the Veil has gnawed.
+export function former(look, far = false) {
+  const k = far ? 0.82 : 1, d = look?.dyes || {}, old = (c, r, g, b) => (c || [1, 1, 1]).map((v, i) => v * [r, g, b][i] * k);
+  return { ...BARE, hair: null, beard: null, ...look, flayed: true, dyes: { hair: old(d.hair, 0.62, 0.6, 0.6), skin: OPEN[far ? 3 : 1], shirt: old(d.shirt, 0.6, 0.555, 0.52), top: old(d.top, 0.78, 0.74, 0.7), legs: old(d.legs, 0.74, 0.7, 0.67), cape: old(d.cape, 0.8, 0.76, 0.74) } };
+}
 // The same somebody, read back from a save: only what exists is kept.
 export function cleanLook(l) {
   if (!l || typeof l !== 'object') return null;

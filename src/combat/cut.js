@@ -44,13 +44,14 @@ export function cut(body, seg, dir, power, erased) {
     piece = phys.addPiece({ ...limbShape(caps, { mass: (kg * (MASS[asset.id] || 70)) / 70, mat, what: head ? 'head' : 'limb' }), pos: frame.pos, quat: frame.quat, vel, ang, ref: body.owner || body });
   }
 
-  const l = { piece, mesh: null, bones: null, seg, frame, rest: false };
+  const l = { piece, mesh: null, bones: null, seg, mask: gone, frame, rest: false };
   if (body.mesh) {
     l.bones = piece instanceof Legs ? new FlatSkeleton(asset, piece.pos, piece.quat) : new FrozenSkeleton(asset, pos, quat, frame); const m = body.make ? body.make(asset) : twin(body.material), u = m.uniforms;
     if (u?.uSegOn) for (let i = 0; i < NSEG; i++) u.uSegOn.value[i] = gone & bit(i) ? 1 : 0;
     if (u?.uGore) for (let i = 0; i < NSEG; i++) u.uGore.value[i] = Math.max(body.gore[i], 0.35);
     if (u?.uTint && body.u?.uTint) { if (u.uTint.value?.copy) u.uTint.value.copy(body.u.uTint.value); else u.uTint.value = body.u.uTint.value; }
     if (u?.uBurn && body.u?.uBurn) u.uBurn.value = body.u.uBurn.value;
+    if (u?.uVoid && body.dusk) u.uVoid.value = body.dusk;
     l.mesh = skinned(pieceGeometry(asset, gone), m, l.bones, new Sphere(new Vector3().fromArray(frame.pos), 0.7 * scale), 'piece'); body.group.add(l.mesh);
   }
   body.loose.push(l); body.missing |= gone; body.applyMask();

@@ -5,7 +5,7 @@ import { bus } from '../../src/core/bus.js';
 
 const nop = () => {};
 // arc: half angle swept, r0, r1: guard and tip, metres from the axis of the body
-const HERO = { light1: [1.25, 0.72, 1.66], light2: [1.25, 0.72, 1.66], light3: [0.22, 0.85, 1.85], heavy: [0.75, 0.72, 1.72], thrust: [0.16, 1.2, 2.3], chop: [0.3, 0.75, 1.5], stab1: [0.4, 0.55, 1.02], stab2: [0.4, 0.55, 1.02] };
+const HERO = { light1: [1.25, 0.72, 1.66], light2: [1.25, 0.72, 1.66], light3: [0.22, 0.85, 1.85], heavy: [0.75, 0.72, 1.72], thrust: [0.16, 1.2, 2.3], chop: [0.3, 0.75, 1.5], stab1: [0.4, 0.55, 1.02], stab2: [0.4, 0.55, 1.02], rise: [0.5, 0.72, 1.6] };
 const LEN = { sword: 0, dagger: -0.42, spear: 0.62, axe: -0.1 };
 const DEAD = {
   claw1: [0.95, 0.3, 1.12], claw2: [0.95, 0.3, 1.08], claw: [0.9, 0.3, 1.1], ankle: [0.6, 0.2, 1.0], ram: [0.6, 0, 0.6], lunge: [0.5, 0, 0.95],

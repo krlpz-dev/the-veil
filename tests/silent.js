@@ -59,7 +59,7 @@ export class SilentUI {
   async title(o) { this.log.push('title' + (o?.open ? ':open' : '')); }
   async loot({ items, fire }) { if (!items?.length) throw new Error('empty hands'); this.log.push((fire ? 'fire:' : 'loot:') + items.map((i) => i.id)); return this.choose ? this.choose(items) : items[0].id; }
   // Takes everything that is in it, one thing after the other. `leaves`: how many it does not want.
-  async spread({ items, from, to, take }) { this.log.push('spread:' + items.map((i) => i.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('spread: nowhere'); for (const t of items.slice(0, items.length - (this.leaves || 0))) take(t); }
+  async spread({ items, from, to, take }) { this.log.push('spread:' + items.map((i) => i.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('spread: nowhere'); for (const t of items.slice(0, items.length - (this.leaves || 0))) if (take(t) === false) return; }
   found(what, at) { if (!(what.coins > 0) && !(what.kind && what.id)) throw new Error('found nothing'); if (!Number.isFinite(at.x + at.y)) throw new Error('found nowhere'); this.log.push('found:' + (what.coins || what.id)); }
   async page() { this.log.push('page'); return this.look ?? true; }
   async pageResult(k) { this.log.push('page:' + k); }

@@ -44,11 +44,26 @@ function kinds(r, n, start, first) {
   return out;
 }
 
+// The former body waits where it fell. The way goes through that very place again when there is a place like it about as far; otherwise he is somewhere in the same country.
+// Gives back the nodes that are the very same place, which already know their scene, or null.
+const FIGHTS = ['solitude', ...CROWD];
+function grave(steps, dead) {
+  const at = clamp((dead.place || Math.round(dead.step * 1.6)) - 1, 2, steps.length - 3), here = dead.at && sceneNames(dead.at.biome, dead.at.kind, dead.at.ways).includes(dead.at.scene) ? dead.at : null, loud = (l) => l?.some((n) => CROWD.includes(n.kind)); let row = -1, same = false, least = 1e9;
+  for (let i = 2; i < steps.length - 1; i++) {
+    const l = steps[i]; if (!l.every((n) => FIGHTS.includes(n.kind))) continue;
+    const land = !here || l[0].biome === here.biome, it = !!here && land && steps[i + 1].length === here.ways && !(CROWD.includes(here.kind) && (loud(steps[i - 1]) || loud(steps[i + 1]))), far = Math.abs(i - at) + (land ? 0 : 6) + (it ? 0 : 3);
+    if (far < least) { least = far; row = i; same = it; }
+  }
+  if (row < 0) return null;
+  for (const n of steps[row]) { n.precedent = dead; n.odd = 0; if (same) { Object.assign(n, { kind: here.kind, scene: here.scene, seed: here.seed, same: true }); n.budget = defaultBudget(n); } }
+  return same ? steps[row] : null;
+}
+
 // Returns { seed, depth, steps: [[node], [node, node], ...], start }: steps[i] = the places one may choose there. A node knows its exits: { side, next: kind, to: node id }.
 // start: the run begins where somebody was hidden. true, or the name of that place.
 export function planRun(seed, meta = {}, { start = null } = {}) {
   const r = makeRng(hash(seed, 9137)), depth = Math.max(0, meta.depth | 0), first = !(meta.runs > 1 || meta.deaths > 0 || meta.victories > 0), green = !(meta.victories > 0 || meta.deaths > 2);
-  const land = lands(r), shape = kinds(r, land.length, start, first), used = new Set(), told = new Set(), t = makeRng(hash(seed, 411));
+  const land = lands(r), shape = kinds(r, land.length, start, first), told = new Set(), t = makeRng(hash(seed, 411));
   const steps = shape.map((list, i) => list.map((kind, k) => {
     const node = { id: `${i + 1}${list.length > 1 ? 'ab'[k] : ''}`, step: clamp(1 + Math.floor(i * 0.6), 1, STEPS), place: i + 1, biome: land[i], kind, scene: null, seed: hash(seed, i + 1, k, 31), depth, first: first && i < 2, exits: [] };
     if (kind === 'boss') node.step = STEPS; if (i > 1 && (kind === 'solitude' || CROWD.includes(kind))) { const u = t.next(); node.odd = u < STRANGE ? 1 : u > 1 - STRANGE ? -1 : 0; } if (green && i === 2) node.mild = true;     // one body less in the first crowd, for the first three lives
@@ -56,13 +71,13 @@ export function planRun(seed, meta = {}, { start = null } = {}) {
     if (kind === 'feu') { const c = campNames(land[i]), l = c.filter((q) => !told.has(q)); node.camp = t.pick(l.length ? l : c); told.add(node.camp); }          // who sat at that fire: never the same story twice in a run
     return node;
   }));
+  const used = new Set(), dead = meta.last ? grave(steps, meta.last) : null; if (dead) for (const n of dead) used.add(ideaOf(n.biome, n.scene));
   steps.forEach((opts, i) => { const next = steps[i + 1]; for (const n of opts) n.exits = next ? next.map((q, k) => ({ side: next.length > 1 ? (k ? 'right' : 'left') : 'only', next: q.kind, to: q.id })) : []; });
   // A scene never comes twice in a run, nor another that says the same thing: the places with the least choice are served first. The first ones show nobody but the dead.
-  const wish = steps.flat().map((n, i) => ({ n, i, names: n.kind === 'depart' && SCENES[n.biome][start]?.wake ? [start] : sceneNames(n.biome, n.kind, n.exits.length).filter((q) => n.place > 1 || !SCENES[n.biome][q].people) })).sort((a, b) => a.names.length - b.names.length || a.i - b.i);
+  const wish = steps.flat().filter((n) => !n.scene).map((n, i) => ({ n, i, names: n.kind === 'depart' && SCENES[n.biome][start]?.wake ? [start] : sceneNames(n.biome, n.kind, n.exits.length).filter((q) => n.place > 1 || !SCENES[n.biome][q].people) })).sort((a, b) => a.names.length - b.names.length || a.i - b.i);
   for (const { n, names } of wish) { const left = names.filter((q) => !used.has(ideaOf(n.biome, q))); n.scene = r.pick(left.length ? left : names); used.add(ideaOf(n.biome, n.scene)); }
-  // The white lady shows herself in the silent places. The former body waits about where it fell.
+  // The white lady shows herself in the silent places.
   for (const n of steps.flat()) if (n.kind === 'silence') n.lady = r.chance(0.7);
-  const dead = meta.last; if (dead) { const at = clamp((dead.place ?? Math.round(dead.step * 1.6)) - 1, 2, steps.length - 3); let row = null; for (const [i, l] of steps.entries()) if (i > 1 && l.every((n) => n.kind === 'solitude' || CROWD.includes(n.kind)) && (row === null || Math.abs(i - at) < Math.abs(row - at))) row = i; for (const n of steps[row] || []) n.precedent = { weapon: dead.weapon, relics: dead.relics || [], look: dead.look || null }; }
   return { seed, depth, steps, start: steps[0][0] };
 }
 // The same place for somebody who is looked at this hard: what stands in it is stronger or weaker, nothing else changes.

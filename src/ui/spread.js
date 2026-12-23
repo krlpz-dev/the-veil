@@ -9,7 +9,7 @@ import { stuffOf, wordsOf } from './tomb.js';
 //   await ui.spread({ items, from, to, take })
 //     items      [{ kind, id }]
 //     from(), to()   where the chest and the man are on the screen, in css px: the picture behind still moves
-//     take(t)    it is his. Called when the engraving has reached him
+//     take(t)    it is his. Called when the engraving has reached him. false: he cannot carry more
 // It ends with the last thing, or with a touch under them: what is left stays where it was.
 const INK = [0, 0x7a0c0b0b, 0xc80c0b0b, 0xf00c0b0b], RISE = 0.6, GO = 0.36, BREATH = 1.9;        // seconds
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t);
@@ -60,7 +60,7 @@ export async function spread(ui, { items, from, to, take }) {
   function grab(o) {
     if (over || o.gone || o.age < RISE * 0.5) return; o.gone = true; o.go = 0; left--; ui.buzz(9); handled(ui, o.t, 0.6); const { x, y } = o.l; o.x0 = x; o.y0_ = y; const ink = o.w.ink; clock.run(0.16, (k) => o.w.set(ink * (1 - k)));
   }
-  const arrive = (o) => { o.l.remove(); o.landed = true; handled(ui, o.t); ui.buzz(14); take(o.t); const text = wordsOf(texts, o.t).line; if (left || all.some((q) => q.gone && !q.landed)) say(text); else leave(text); };
+  const arrive = (o) => { o.l.remove(); o.landed = true; handled(ui, o.t); ui.buzz(14); const more = take(o.t) !== false, text = wordsOf(texts, o.t).line; if (more && (left || all.some((q) => q.gone && !q.landed))) say(text); else leave(text); };
 
   clock.add((dt) => {
     if (!el.isConnected) return false; t += dt; const a = from(), b = to();

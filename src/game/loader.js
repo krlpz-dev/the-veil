@@ -1,4 +1,5 @@
 import { loadChar, loadWeapons } from '../anim/assets.js';
+import { risen } from '../anim/grow.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { FOLK } from '../data/wear.js';
@@ -71,8 +72,11 @@ export class Loader {
   cast(spawns, extra = []) {
     const ids = new Set(extra); for (const s of spawns) ids.add(ENEMIES[s.type].char);
     const jobs = [...ids].filter((id) => !this.chars[id]).map((id) => this.char(id));
-    for (const { look } of spawns) if (look && !this.wardrobe.sewn(look)) jobs.push(this.wardrobe.need(look).then(breath).then(() => this.wardrobe.cut(look)));
+    for (const s of spawns) if (s.look) { const w = this.wardrobe, long = !!(s.void && ENEMIES[s.type].far); if (!w.sewn(s.look) || (long && !w.cut(s.look).userData.long)) jobs.push(w.need(s.look).then(breath).then(() => w.cut(s.look)).then(() => long && this.stretch(ENEMIES[s.type].char, s.look))); }
     return jobs;
+  }
+  // Somebody the void has looked back at: the same clothes, on what he has become.
+  async stretch(id, look) { await breath(); const g = risen(this.wardrobe.dress(await this.char(id), look), true).geometry; await breath(); coarse(g); segmentsAt(g);
   }
   // The same for somebody who arrives while one plays: null when they can come at once.
   bodies(spawns) { const jobs = this.cast(spawns); return jobs.length ? Promise.all(jobs) : null; }

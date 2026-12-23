@@ -112,7 +112,7 @@ export class Juice {
   swallow(target) {
     const b = target.body; target.voided = true;
     if (!b.mesh) return;
-    this.vanish(b.mesh, 1.1); if (b.u?.uVoid) this.voids.push({ b, t: 0 });
+    for (const m of [b.mesh, b.capeMesh, b.wmesh, b.smesh, ...b.loose.map((l) => l.mesh)]) if (m) this.vanish(m, 1.1); if (b.u?.uVoid) this.voids.push({ b, t: 0 });
     this.play('void_open', this.at(target.x, target.z, { gain: 0.35, rate: 1.5, delay: -0.95 }));
   }
 
@@ -227,6 +227,7 @@ export class Juice {
     const { hero, stage, build } = this.ctx, biome = BIOMES[build?.biome]; if (!biome || !who) return;
     const mine = who === hero, big = who.type === 'abomination', near = Math.abs(x - hero.x) < 7 && Math.abs(z - hero.z) < 11;
     if (!near) return;
+    if (who.def?.mute) { stage.decals.walk?.(who, x, z, yaw ?? who.yaw); return; }                                          // he leaves his steps on the ground, not in the air
     if (hand) { this.play('limb_drop', this.at(x, z, { gain: 0.16, rate: 1.25 })); return; }                              // somebody who has no legs left
     const v = clamp((speed || 0) / 3.6), wet = stage.decals.wet?.(x, z) || 0;
     if (big) { this.play('abom_step', this.at(x, z, { gain: 0.5 + 0.4 * v })); stage.cam.shake(0.02 + 0.03 * v, 0.18); stage.fx.dust(V.set(x, 0.03, z), 0.5, 6); }
@@ -366,6 +367,7 @@ export class Juice {
     const r = this.g.run, a = this.ctx.audio; let want = this.musicK;
     if (!r.playing || !build) want = r.state === 'place' ? this.musicK : r.score ?? null;
     else if (build.kind === 'boss') want = director.engaged > 0 ? 'boss' : null;
+    else if (director.hushed) want = null;
     else if ((director.threat || 0) > 0.45) { want = 'combat'; this.quiet = 0; }
     else if (this.musicK === 'combat') { this.quiet += real; if (this.quiet > 3.5) want = null; }
     else want = r.score ?? null;

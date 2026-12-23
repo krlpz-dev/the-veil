@@ -80,7 +80,7 @@ test('what he puts down waits where he stood, and is his again if he comes back'
 
 test('the hand that has no room left has to choose', async () => {
   const g = empty(), { things, ui } = g.ctx; for (const id of ['casque', 'dent', 'bague', 'fiole', 'cendre', 'cloche', 'corde', 'clou', 'horse', 'letter']) things.accept(thing(id)); assert.equal(things.list().length, 8); let seen = null; ui.sort = async (who) => { seen = who.things.get('ground0').id; assert.ok(who.things.move('ground0', 'bag0')); };
-  g.run.marks.drop({ x: 0, z: 0, body: { x: 0, z: 0 } }, [relic('main')]); g.run.marks.cleared(); for (let i = 0; i < 240; i++) { g.frame(DT); if (i % 4 === 0) await null; }
+  g.run.marks.spoils({ x: 0, z: 0, body: { x: 0, z: 0, loose: [] } }, { on: ['main'] }); for (let i = 0; i < 300; i++) { g.frame(DT); if (i % 4 === 0) await null; }
   assert.equal(seen, 'main'); assert.ok(things.has('main') && !things.has('cendre')); assert.equal(g.run.marks.list.at(-1).items[0].id, 'cendre', 'what he left is on the ground'); assert.ok(g.run.playing); assert.equal(g.paused, 0); g.dispose();
 });
 

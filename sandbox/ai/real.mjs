@@ -1,6 +1,7 @@
 // The same fights with the real bodies of COMBAT (skeletons, clips, blades), still without pictures. Node only.
 import fs from 'node:fs';
 import { readChar } from '../../src/anim/assets.js';
+import { risen } from '../../src/anim/grow.js';
 import { Body } from '../../src/actors/body.js';
 import { Strike } from '../../src/combat/strike.js';
 import { applyHit } from '../../src/combat/apply.js';
@@ -18,4 +19,4 @@ export function asset(id) {
 }
 const weapons = { defs: null, meshes: {} };
 export const REAL = { Strike, applyHit, moveCircle, lineOfSight, floorAt };
-export const realBody = (id, w) => { const b = new Body(asset(id), null, weapons); b.equip(w); return b; };
+export const realBody = (id, w, { back = null } = {}) => { const a = asset(id), b = new Body(back ? risen(a, back === 'far') : a, null, weapons); b.equip(w); return b; };

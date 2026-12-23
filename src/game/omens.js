@@ -19,7 +19,7 @@ export class Omens {
   dispose() { for (const f of this.off) f(); if (this.birds) this.birds.onLeave = null; }
   get birds() { return this.ctx.stage?.fx?.crows; }
   // A new life: it has not found him yet.
-  reset() { this.k = 0; this.near = this.to = 0; this.pulse = 0; this.wake = 0; }
+  reset() { this.k = 0; this.near = this.to = 0; this.pulse = 0; this.wake = 0; this.hush = 0; }
 
   enter(build) {
     const { stage, world, director } = this.ctx, b = this.birds, w = this.run.regard.weight; this.mist = (BIOMES[build.biome]?.mist ?? 0.35) * 2.2; this.k = smooth(w); this.wake = 0;
@@ -47,7 +47,7 @@ export class Omens {
     stage.lights.fog = 1 + 0.25 * k + 0.45 * n;
     stage.post.drain = 0.2 * k + 0.55 * n; stage.post.tide = 0.8 * smooth((n - 0.25) / 0.75);
     if (u?.uVein) { u.uVein.value.set(this.from.x, this.from.z, n > 0 ? 2 + 14.5 * n : 0, 3 * smooth((n - 0.35) / 0.65)); u.uVeil.value = k * k; }
-    audio?.shut?.(0.12 * k + 0.78 * n);
+    const still = this.ctx.director?.hushed ? 0.72 : 0; this.hush = damp(this.hush, still, still ? 1.6 : 0.7, real); audio?.shut?.(Math.max(0.12 * k + 0.78 * n, this.hush));
     const beat = Math.round(clamp((n - 0.15) / 0.85) * 8) / 8; if (beat !== this.pulse && audio?.loop) { if (beat > 0) audio.loop('void_pulse', { gain: 0.62 * beat, fade: 0.7 }); else audio.stop('void_pulse', { fade: 1.4 }); this.pulse = beat; }
   }
   // They come back for whoever has stopped moving. Not for those it was looking at too hard: nothing wants to eat that.

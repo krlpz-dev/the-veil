@@ -720,6 +720,20 @@
       "Under the veil, nobody."
     ]
   },
+  "FORMER": {
+    "here": [
+      "You fell here.",
+      "You know this ground. You have lain on it."
+    ],
+    "else": [
+      "You know those clothes.",
+      "Somebody sits there the way you sit."
+    ],
+    "void": [
+      "Your clothes. There is too much of you in them.",
+      "It has gone on growing without you."
+    ]
+  },
   "HUNT": {
     "signs": [
       "The birds have gone.",

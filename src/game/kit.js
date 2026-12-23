@@ -11,6 +11,7 @@ import { makeWorld, moveCircle, lineOfSight, floorAt } from '../world/collide.js
 import { Flow } from '../world/flow.js';
 import * as meta from './meta.js';
 import { Loader } from './loader.js';
+import { risen } from '../anim/grow.js';
 
 // Every real part of the game, in one bag. Tests put silent ones in the same places.
 export const parts = { feel, phys, meta, Strike, applyHit, Director, planRun, nextNode, ripe, generateZone, makeWorld, moveCircle, lineOfSight, floorAt, Flow, blade: (body) => (body && body.blade && body.blade.on ? body.blade : null) };
@@ -25,13 +26,13 @@ export async function makeKit({ canvas, ui, audio, quality = 540, adaptive = tru
     need(build, extra) { const o = of.get(build); if (o) spare = { ...o, build }; return loader.need(build, extra); }, ahead: (o) => loader.ahead(o), bodies: (spawns) => loader.bodies(spawns),
     // null when these clothes are here, otherwise a promise.
     clothes: (look) => (loader.wardrobe.ready(look) ? null : loader.wardrobe.need(look)),
+    // What such a body is with these things on. look: src/data/wear.js. back: he is somebody one has been, 'near' or 'far' (src/anim/grow.js).
+    shape(id, look = null, back = null) {
+      let asset = loader.chars[id]; if (!asset) throw new Error('missing body: ' + id); if (look) asset = loader.wardrobe.dress(asset, look); return back ? risen(asset, back === 'far') : asset;
+    },
     // A body in the scene, with its own copy of the material: each one bleeds by itself.
-    // look: what a survivor has on (src/data/wear.js).
-    newBody(id, assets, st, { tint = null, look = null } = {}) {
-      let asset = assets.chars[id]; if (!asset) throw new Error('missing body: ' + id);
-      if (look) asset = assets.wardrobe.dress(asset, look);
-      const body = new Body(asset, (a) => st.charMaterial({ ...a.maps, flesh: a.flesh, layers: a.layers, dyes: a.dyes }), assets.weapons);
-      if (tint && body.u?.uTint) body.u.uTint.value.set(1.5, 1.62, 1.72);     // the former body is paler than you
+    newBody(id, assets, st, { look = null, back = null } = {}) {
+      const asset = this.shape(id, look, back), body = new Body(asset, (a) => st.charMaterial({ ...a.maps, flesh: a.flesh, layers: a.layers, dyes: a.dyes }), assets.weapons);
       if (id !== 'hero' && body.u?.uRim) body.mesh.userData.foe = body;       // gfx/shadows.js makes it stand out as long as it lives
       st.scene.add(body.group); st.addCaster(body.group);
       const dispose = body.dispose.bind(body);

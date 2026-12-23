@@ -217,9 +217,11 @@ test('nothing survives death but the counts, what the thumb has learnt, and a bo
   let m = M.freshMeta(); assert.ok(M.isFirstRun(m)); const LOOK = { hair: null, beard: null, top: 'coat', legs: 'rags', cape: null, dyes: {} };
   for (let k = 0; k < 9; k++) {
     m = M.startRun(m); for (const id of ['dent', 'cloche']) m = M.knowRelic(m, id); m = M.knowTruth(m, 'dague'); m = M.hear(m, 'breath'); m = M.hintDone(m, 'parry'); m = { ...m, depth: 2 };
-    m = M.recordDeath(m, { step: (k % 9) + 1, place: k + 3, weapon: k ? 'hache' : null, relics: ['dent'], look: LOOK, kills: 3 });
-    assert.deepEqual([m.relics, m.truths, m.weapons, m.heard, m.depth], [[], [], [], { strength: 0, dexterity: 0, breath: 0 }, 0]); assert.deepEqual(m.last, { step: (k % 9) + 1, place: k + 3, weapon: k ? 'hache' : null, relics: ['dent'], look: LOOK, depth: 2 }); assert.deepEqual(M.cleanMeta(JSON.parse(JSON.stringify(m))).last, m.last, 'what is written is read again');
+    const at = k % 2 ? { biome: 'foret', kind: 'meute', scene: 'camp', seed: 12.5, ways: 1, x: 1.5, z: -4 } : null, manner = k > 4 ? { ways: { left: 0.6, ahead: 0.4 }, load: 0.2, step: 0.3, parry: 0, rush: 1, sure: 0.5 } : null;
+    const life = { weapon: k ? 'hache' : null, on: k ? ['hache', 'coat', 'dent'] : ['coat', 'dent'], bag: ['bandage'], coins: 4 + k, look: LOOK, manner, void: k % 3 === 0 }; m = M.recordDeath(m, { step: (k % 9) + 1, place: k + 3, at, kills: 3, ...life });
+    assert.deepEqual([m.relics, m.truths, m.weapons, m.heard, m.depth], [[], [], [], { strength: 0, dexterity: 0, breath: 0 }, 0]); assert.deepEqual(m.last, { step: (k % 9) + 1, place: k + 3, depth: 2, at, ...life }); assert.deepEqual(M.cleanMeta(JSON.parse(JSON.stringify(m))).last, m.last, 'what is written is read again');
   }
+  const old = M.cleanMeta({ last: { step: 4, weapon: 'hache', relics: ['dent', 'nothing'] } }).last; assert.deepEqual([old.on, old.bag, old.coins, old.at, old.void], [['hache', 'dent'], [], 0, null, false], 'what an older version wrote');
   assert.equal(m.best, 9); assert.equal(m.deaths, 9); assert.equal(m.kills, 27); assert.ok(m.hints.parry); assert.ok(!M.isFirstRun(m));
   const v = M.recordVictory(m, { looked: true }); assert.equal(v.depth, 1); assert.equal(v.last, null); assert.equal(M.recordVictory(m).depth, 0);
   for (const bad of [null, 3, 'x', [], { runs: -4, best: 99, last: { step: 40, weapon: 'x' }, relics: ['nope', 3], settings: { sound: 'yes' }, fragments: 1e9 }]) { const c = M.cleanMeta(bad); assert.equal(c.v, M.VERSION); assert.ok(c.best <= 9 && c.runs >= 0 && !('fragments' in c)); assert.equal(c.last, null); assert.deepEqual(c.relics, []); assert.equal(c.settings.sound, true); }

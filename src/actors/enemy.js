@@ -16,13 +16,13 @@ const BENDS = [2, 2.4, 2.4, 3.6], HOLDS = [2, 3.6, 3.6, 9];
 const WILD = new Set(['charge', 'slam']), CRUSH = new Set(['sweep', 'judgment']);
 // Seconds between the start of the dangerous part and the moment it usually reaches him, as a share of `hit` (measured).
 const LANDS = { lunge: 0.55, ram: 0.5, sweep: 0.67, thrust: 0.3, slash2: 0.3, claw2: 0.38, hack: 0.5, hack2: 0.27, stab: 0.5, mow: 0.48, fell: 0.33 }, LAND = 0.43;
-const STAIN = 0.11;                        // of the black (Body.veil)
+const STAIN = 0.11, WORN = 0.05, FAR = 0.12, MIRROR = 0.42;      // of the black (Body.veil): on what was sent, on somebody one has been, on one the void has looked back at, on one who is only its reflection
 export const CUE = 0.38;                   // seconds before contact: the cold glint that says "now". Two touches of a thumb take a tenth, the eye takes two
 let serial = 0, swings = 0;
 
 export class Enemy {
   constructor(type, spawn, ctx) {
-    const def = ENEMIES[type];
+    const kind = ENEMIES[type], far = !!(spawn.void && kind.far), def = far ? { ...kind, ...kind.far } : kind;
     this.id = ++serial; this.key = 'dead' + this.id;
     this.team = 'dead'; this.type = type; this.def = def; this.ctx = ctx; this.spawn = spawn;
     this.rng = ctx.rng.fork();
@@ -50,9 +50,10 @@ export class Enemy {
     this.token = 0; this.opened = 0; this.due = 0; this.twist = 0; this.hitAt = -9; this.struckAt = -9; this.spread = 0; this.masked = false;
     this.eyes = 0; this.eyesTo = 0; this.flareT = 0; this.voiceT = this.rng.range(0.5, 5);
     this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
-    this.body = ctx.makeBody(def.char, this.weapon, { tint: this.type === 'precedent' ? 'pale' : null, look: spawn.look || null });
+    const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back }); if (spawn.second) this.body.bear?.(spawn.second);
     this.body.owner = this;
     this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
+    this.stain = this.hunter ? STAIN : !back ? 0 : spawn.own ? MIRROR : far ? FAR : WORN; if (this.stain) this.body.veil?.(this.stain);
     if (spawn.missing) this.body.lose(spawn.missing);
     if (this.hunter) this.emerge();
     if (spawn.look?.flayed) for (let s = 0; s < this.body.gore.length; s++) this.body.gore[s] = this.rng.next() ** 2 * 0.55;       // it has been at it for a long time
@@ -76,7 +77,7 @@ export class Enemy {
   // It was not there: it comes out of the dark. What was sent keeps some of it on, for good.
   emerge() { this.dark = 1; this.body.veil?.(0.95); }
   step(dt) {
-    if (this.dark > 0) { this.dark = Math.max(0, this.dark - dt / 1.25); this.body.veil?.(Math.max(this.hunter ? STAIN : 0, 0.95 * this.dark ** 0.8)); }
+    if (this.dark > 0) { this.dark = Math.max(0, this.dark - dt / 1.25); this.body.veil?.(Math.max(this.stain, 0.95 * this.dark ** 0.8)); }
     if (!this.alive) { this.body.update(dt); return; }
     this.sense(dt);
     this.think(dt);
@@ -205,6 +206,12 @@ export class Enemy {
     if (this.d > 3.6 || Math.abs(this.off) > 1.2 || !(this.armed || (way === 'left' ? this.hasL : way === 'right' ? this.hasR : this.hasL || this.hasR))) return false;
     const clip = 'ward_' + way; if (!this.body.anim.clips?.has?.(clip)) return false;
     this.act = { clip, t: 0, dur: 0.6, at: -1, fn: null, then: null, face: 1.3, armour: false, ward: way }; this.body.anim.play(clip, { dur: 0.6, blend: 0.05 }); this.stop(); return true;
+  }
+
+  // As he used to do it: for `up` seconds whatever comes from the front meets steel, or his arms. Then they are open for `open` more.
+  parry(up, open) {
+    if (this.blow || this.phase !== 'free') return false; this.cancel();
+    this.act = { clip: 'parry', t: 0, dur: up + open, at: -1, fn: null, then: null, face: 1.4, armour: false, ward: 'any', up }; this.body.anim.play('parry', { dur: up + 0.07, blend: 0.05 }); this.stop(); return true;
   }
 
   setPhase(p, move = null) {
@@ -395,8 +402,9 @@ export class Enemy {
   }
   // The arm is where he always strikes. It stops nothing else, nothing that goes under it, and nothing that falls with all of his weight.
   meets(by, contact, move) {
-    const a = this.act; if (a.ward !== WAY[move?.clip] || (contact.seg >= 7 && contact.seg <= 10) || move.heavy || move.hold || by.reply > 0 || Math.abs(wrapPi(yawOf(by.x - this.x, by.z - this.z) - this.yaw)) > 1.3) return false;
-    a.dur = Math.min(a.dur, a.t + 0.2); this.shove(this.x - by.x, this.z - by.z, 1.3); this.brain.parried?.(by); this.ctx.bus.emit('ward', { who: this, by, way: a.ward, point: contact.point }); return true;
+    const a = this.act, all = a.ward === 'any'; if (all ? a.t > a.up : a.ward !== WAY[move?.clip] || (contact.seg >= 7 && contact.seg <= 10)) return false;
+    if (move.heavy || move.hold || by.reply > 0 || Math.abs(wrapPi(yawOf(by.x - this.x, by.z - this.z) - this.yaw)) > 1.3) return false;
+    a.dur = Math.min(a.dur, a.t + 0.2); this.shove(this.x - by.x, this.z - by.z, 1.3); this.brain.parried?.(by); if (all) this.body.anim.recoil?.(0.7); else this.ctx.bus.emit('ward', { who: this, by, way: a.ward, point: contact.point }); return true;
   }
   // What no wound can take from it for now.
   get least() { return this.brain.least || 0; }

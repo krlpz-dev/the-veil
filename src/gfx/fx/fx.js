@@ -208,11 +208,11 @@ export class Fx {
   _glint(x, y, z, size, dur, kind) { let g = this.gl.find((q) => !q.on) || this.gl[0]; g.on = true; g.x = x; g.y = y; g.z = z; g.size = size; g.dur = dur; g.t = 0; g.kind = kind; g.rot = kind === 1 ? Math.PI / 2 + rr(-0.22, 0.22) : -rr(0.6, 1); }
   // Two points of light, called every frame for every head. intensity: 0 off, 1 normal, 2 and more: about to strike.
   // facing: 1 towards the camera, 0.65 in profile, 0.15 away (number), or the forward vector of the head.
-  eyes(key, pl, pr, intensity = 1, facing = 1) {
+  eyes(key, pl, pr, intensity = 1, facing = 1, hooded = false) {
     if (this.eyeN >= EYES) return; let f = facing; if (typeof f === 'object' && f) f = (f.y * 0.669 + f.z * 0.743) * 0.5 + 0.65;
     const seen = clamp((f - 0.44) / 0.2); let k = intensity * seen; if (k < 0.05) return;
     const s = hash(key), t = this.time + s * 17, c = t % (3.7 + s * 3.1); if (intensity < 1.5 && c < 0.11) return;                        // a rare blink
-    const e = this.ey[this.eyeN++]; e.ax = pl.x; e.ay = pl.y; e.az = pl.z; e.bx = pr.x; e.by = pr.y; e.bz = pr.z; e.k = k; e.seed = s;
+    const e = this.ey[this.eyeN++]; e.ax = pl.x; e.ay = pl.y; e.az = pl.z; e.bx = pr.x; e.by = pr.y; e.bz = pr.z; e.k = k; e.seed = s; e.push = hooded && k < 1.4 ? 0.04 : 0.16;               // cloth hides them, but never what is about to strike
   }
   trail(key, base, tip, strength = 1, style) { this.trails.add(key, base, tip, strength, style === 'claw' || style === 1 ? 1 : 0); }
   flame(p, size = 1, kind = 'camp') { return this.flames.add(p.x, p.y ?? 0, p.z, size, kind); }
@@ -264,7 +264,7 @@ export class Fx {
     const B = this.batch;
     for (let i = 0; i < this.eyeN; i++) {
       const e = this.ey[i], hot = e.k > 1.4, s = hot ? 3 : e.k > 0.75 ? 2 : 1, c = hot ? 1 : 0.55 + 0.4 * Math.min(1, e.k), w = hot ? CELL.ember : CELL.dot;
-      B.put(e.ax, e.ay, e.az, s, 0, 0, 0.16, MODE.PIXEL, c, c, c * 0.97, 1, w, 0, 0, 0.45); B.put(e.bx, e.by, e.bz, s, 0, 0, 0.16, MODE.PIXEL, c, c, c * 0.97, 1, w, 0, 0, 0.45);
+      B.put(e.ax, e.ay, e.az, s, 0, 0, e.push, MODE.PIXEL, c, c, c * 0.97, 1, w, 0, 0, 0.45); B.put(e.bx, e.by, e.bz, s, 0, 0, e.push, MODE.PIXEL, c, c, c * 0.97, 1, w, 0, 0, 0.45);
       if (!hot) continue; const l = 0.045 + 0.13 * Math.min(1, e.k - 1);                       // about to strike: the two points become one line of light
       B.put(e.ax - l, e.ay, e.az, 0, e.ax + l, e.ay, e.az, MODE.STREAK, 0.95, 0.90, 0.86, 1, CELL.needle, 0, 0, 0.35); B.put(e.bx - l, e.by, e.bz, 0, e.bx + l, e.by, e.bz, MODE.STREAK, 0.95, 0.90, 0.86, 1, CELL.needle, 0, 0, 0.35);
     }
