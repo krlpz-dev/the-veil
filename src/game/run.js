@@ -128,7 +128,7 @@ export class Run {
     this.preload();
   }
   // What the next places need arrives while one walks.
-  preload() { const { ctx, plan } = this, i = Math.max(0, plan.steps.findIndex((l) => l.some((n) => n.id === ctx.node.id))); ctx.kit.ahead?.({ level: this.regard.level, next: plan.steps.slice(i, i + 4).flat() }); }
+  preload() { const { ctx, plan } = this, i = Math.max(0, plan.steps.findIndex((l) => l.some((n) => n.id === ctx.node.id))); ctx.kit.ahead?.({ level: this.regard.level, next: plan.steps.slice(i, i + 4).flat(), worn: new Set([ctx.hero, ...ctx.enemies].map((w) => w.body?.mesh?.geometry)) }); }
 
   ambience(fade = 1.2) {
     const { audio, build } = this.ctx, b = BIOMES[build.biome];

@@ -75,7 +75,7 @@ export class Director {
   // Those who were after you when you left. Ask before leave().
   get followers() {
     return this.ctx.enemies.filter((e) => e.alive && e.aware && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && e.type !== 'abomination' && e.type !== 'precedent' && e.d < 12)
-      .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon, missing: e.missing, x: 0, z: 0, yaw: 0 }));
+      .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing, x: 0, z: 0, yaw: 0 }));
   }
 
   // ------------------------------------------------------------ one step
@@ -311,25 +311,33 @@ export class Director {
   quake(e, x, z, r) {
     const s = this.ctx.stage;
     s?.cam?.shake?.(0.16, 0.45); s?.fx?.wave?.(QP.set(x, 0.02, z), r * 1.25, 0.45); s?.fx?.dust?.(QP, r * 0.8, 16);
-    this.play(e.def.voice === 'abom' ? 'abom_slam' : 'swing_heavy', { x, z }, 1);
+    if (e.type === 'gueux') this.play('abom_slam', { x, z }, 0.42, { rate: 1.4 }); else this.play(e.def.voice === 'abom' ? 'abom_slam' : 'swing_heavy', { x, z }, 1);
     this.ctx.bus.emit('quake', { who: e, x, z, r });
   }
-  impact(e, k) {
+  impact(e, k, d = e.radius) {
     const s = this.ctx.stage;
-    s?.cam?.shake?.(0.12 * k, 0.4); s?.fx?.dust?.({ x: e.x, y: 0, z: e.z }, 1.4, 14); s?.fx?.chips?.({ x: e.x + Math.sin(e.yaw) * e.radius, y: 1.2, z: e.z + Math.cos(e.yaw) * e.radius }, { x: -Math.sin(e.yaw), y: 0.4, z: -Math.cos(e.yaw) }, 12);
-    this.play('abom_slam', e, 0.9);
+    s?.cam?.shake?.(0.12 * k, 0.4); s?.fx?.dust?.({ x: e.x, y: 0, z: e.z }, 1.4, 14); s?.fx?.chips?.({ x: e.x + Math.sin(e.yaw) * d, y: 1.2, z: e.z + Math.cos(e.yaw) * d }, { x: -Math.sin(e.yaw), y: 0.4, z: -Math.cos(e.yaw) }, 12);
+    if (e.type === 'gueux') this.ctx.audio?.stuff?.('knock', { dur: 0.2, gain: 1, ...this.from(e) }); else this.play('abom_slam', e, 0.9);
     this.ctx.bus.emit('crash', { who: e });
   }
-  play(name, e, gain = 1, o = null) {
-    const a = this.ctx.audio; if (!a?.play) return;
-    const t = this.ctx.stage?.cam?.target, h = this.ctx.hero, dx = e.x - (t ? t.x : h.x), dz = e.z - (t ? t.z : h.z);
-    a.play(name, { x: dx, z: dz, gain, ...(o || {}) });
+  // What it was doing before you came. One hears it before one sees it. what: the work, n: which stroke of it.
+  toil(e, what, n) {
+    const { stage, audio } = this.ctx, fx = stage?.fx, p = this.ph, at = this.from(e), s = Math.sin(e.yaw), c = Math.cos(e.yaw), near = Math.hypot(at.x, at.z) < 15, hard = e.spawn.on === 'stone';
+    if (e.body.tip) e.body.tip(p); else p.set(e.x + s, 0.5, e.z + c);
+    if (what === 'reap') audio?.stuff?.('mow', { dur: 0.55, gain: 0.34, ...at });
+    else if (what === 'dig' && !n) { audio?.stuff?.('spade', { dur: 0.2, gain: 0.6, ...at }); if (near) fx?.dust?.(p.set(p.x, 0, p.z), 0.25, 3); }
+    else if (what === 'dig') { audio?.stuff?.('earth', { dur: 0.55, gain: 0.4, delay: 0.16, ...at }); if (near) fx?.chips?.(p, { x: c, y: 0.5, z: -s }, 7, 'earth'); }                    // over the left shoulder
+    else if (what === 'hew') { if (hard) this.play('clang', e, 0.42, { rate: 0.72 }); else audio?.stuff?.('knock', { dur: 0.2, gain: 0.85, rate: e.weapon === 'gourdin' ? 0.82 : 1.06, ...at }); if (near) fx?.chips?.(p, { x: -s, y: 0.4, z: -c }, 4, hard ? 'stone' : 'wood'); }
+    else { this.play('hit_flesh', e, n ? 0.6 : 0.42, { rate: 0.86 }); if (near) fx?.blood?.(p, { x: -s * 0.4, y: 0.9, z: -c * 0.4 }, n ? 0.3 : 0.18); }
   }
+  // Measured from the middle of the picture.
+  from(e) { const t = this.ctx.stage?.cam?.target || this.ctx.hero; return { x: e.x - t.x, z: e.z - t.z }; }
+  play(name, e, gain = 1, o = null) { this.ctx.audio?.play?.(name, { ...this.from(e), gain, ...(o || {}) }); }
   voice(e, what) {
     const v = VOICES[e.def.voice]; if (!v) return;
     const n = v[what]; if (!n) return;
-    const small = e.type === 'frais_f';
-    this.play(n, e, (what === 'idle' ? 0.55 : 1) * (e.weak ? 0.75 : 1), small ? { rate: 1.12 } : null);
+    const rate = e.type === 'frais_f' ? 1.12 : e.type === 'gueux' && what !== 'swing' ? 0.84 + 0.02 * (e.id % 7) : 0;       // they have not all the same throat
+    this.play((what === 'swing' && e.armed && e.weaponDef().swing) || n, e, (what === 'idle' ? 0.55 : 1) * (e.weak ? 0.75 : 1), rate ? { rate } : null);
   }
 
   // ------------------------------------------------------------ once per picture

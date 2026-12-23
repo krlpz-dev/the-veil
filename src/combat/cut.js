@@ -7,7 +7,7 @@ import { phys } from '../physics/phys.js';
 import { limbShape } from '../physics/piece.js';
 
 // Taking a body apart. What is cut keeps its shape, its speed and its weight; what is left feels the difference.
-export const MASS = { hero: 72, frais: 64, frais_f: 54, ancien: 34, abomination: 300, noble: 88 };
+export const MASS = { hero: 72, gueux: 66, frais: 64, frais_f: 54, ancien: 34, abomination: 300, noble: 88 };
 const WEIGHT = [30, 26, 5.5, 3.2, 1.7, 3.2, 1.7, 8.5, 4.2, 8.5, 4.2, 2]; // kilos of each segment of a 70 kg body
 const V = new Float32Array(3), bit = (s) => 1 << s;
 

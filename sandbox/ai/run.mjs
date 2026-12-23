@@ -9,7 +9,7 @@ const avg = (a, f) => a.reduce((s, x) => s + f(x), 0) / Math.max(1, a.length), p
 const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
 if (what === 'duels') {
   console.log('enemy        player     win   time(med)  wounds  light lost  perfect  blows seen  true kills  top cause');
-  for (const type of ['frais', 'frais_f', 'ancien', 'abomination', 'precedent', 'noble']) {
+  for (const type of ['frais', 'frais_f', 'gueux', 'ancien', 'abomination', 'precedent', 'noble']) {
     if (only && only !== type && only !== '-') continue;
     for (const level of LEVELS) {
       const R = []; for (let i = 0; i < N; i++) R.push(duel(type, { seed: 1000 + S0 + i, level, weapon, max: 120, ...B }));

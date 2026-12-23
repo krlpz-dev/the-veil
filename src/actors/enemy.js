@@ -14,7 +14,7 @@ const BENDS = [2, 2.4, 2.4, 3.6], HOLDS = [2, 3.6, 3.6, 9];
 // What steel cannot stop, and what throws him back all the same.
 const WILD = new Set(['charge', 'slam']), CRUSH = new Set(['sweep', 'judgment']);
 // Seconds between the start of the dangerous part and the moment it usually reaches him, as a share of `hit` (measured).
-const LANDS = { lunge: 0.55, ram: 0.5, sweep: 0.67, thrust: 0.3, slash2: 0.3, claw2: 0.38 }, LAND = 0.43;
+const LANDS = { lunge: 0.55, ram: 0.5, sweep: 0.67, thrust: 0.3, slash2: 0.3, claw2: 0.38, hack: 0.5, hack2: 0.27, stab: 0.5, mow: 0.48, fell: 0.33 }, LAND = 0.43;
 export const CUE = 0.38;                   // seconds before contact: the cold glint that says "now". Two touches of a thumb take a tenth, the eye takes two
 let serial = 0, swings = 0;
 
@@ -48,8 +48,9 @@ export class Enemy {
     this.token = 0; this.opened = 0; this.due = 0; this.twist = 0; this.hitAt = -9; this.struckAt = -9; this.spread = 0; this.masked = false;
     this.eyes = 0; this.eyesTo = 0; this.flareT = 0; this.voiceT = this.rng.range(0.5, 5);
     this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
-    this.body = ctx.makeBody(def.char, this.weapon, this.type === 'precedent' ? { tint: 'pale', look: spawn.look } : undefined);
+    this.body = ctx.makeBody(def.char, this.weapon, { tint: this.type === 'precedent' ? 'pale' : null, look: spawn.look || null });
     this.body.owner = this;
+    if (spawn.look?.flayed) for (let s = 0; s < this.body.gore.length; s++) this.body.gore[s] = this.rng.next() ** 2 * 0.55;       // it has been at it for a long time
     this.place();
     this.brain = brainFor(type, this);
   }
@@ -214,7 +215,7 @@ export class Enemy {
     b.tell = Math.min(base.tell || 0.24, wind * 0.62); b.feint = o?.feint ? wind * this.rng.range(0.5, 0.62) : 0;
     b.locked = false; b.landed = false; b.touched = 0; b.leap = !!base.leap; b.step = o?.step ?? base.step; b.dist = 0; b.gone = 0; b.lead = o?.lead ?? 0.35; b.spin = o?.spin ?? 1; b.swung = false; b.released = false;
     b.yaw = this.yaw; b.late = 0; b.after = 0; b.creep = o?.creep ?? 0; b.weaponDef = this.weaponDef(); b.serial = ++swings; b.moved = 0;
-    m.wild = WILD.has(name); m.crush = CRUSH.has(name);
+    m.wild = WILD.has(name) || !!base.wild; m.crush = CRUSH.has(name);
     b.lands = b.hit * (LANDS[name] ?? LAND); b.cued = false; this.due = wind + b.lands;
     this.blow = b;
     this.setPhase('wind', m);
@@ -232,7 +233,7 @@ export class Enemy {
     if (!b.cued && !b.move.wild && this.due <= CUE && !b.feint && b.stage !== 'recover') { b.cued = true; this.ctx.bus.emit('cue', { who: this, hand: b.move.hands === 'L' ? 'L' : 'R' }); }
     if (b.stage === 'wind') {
       if (!b.locked) {
-        if (b.creep && this.d > this.radius + 0.9) { this.wx = Math.sin(this.yaw) * b.creep; this.wz = Math.cos(this.yaw) * b.creep; } else this.stop();
+        if (b.creep < 0 ? this.d < 2 : b.creep && this.d > this.radius + 0.9) { this.wx = Math.sin(this.yaw) * b.creep; this.wz = Math.cos(this.yaw) * b.creep; } else this.stop();
         this.faceHero(b.spin);
         if (b.feint && b.t >= b.feint) { this.cancel(); this.setPhase('free'); if (!this.brain.special()) this.brain.feinted(b.name); return; }
         if (b.t >= b.wind - b.tell) this.lock(b);
@@ -307,7 +308,7 @@ export class Enemy {
       if (!r || r.kind === 'dodge') continue;
       if (r.kind === 'parry') return;
       if (r.kind === 'clash' || r.kind === 'none') continue;
-      if (t.team === 'hero') b.landed = true; else b.touched++;
+      if (t.team === 'hero') { b.landed = true; if (b.move.push) this.repel(b.move.push); } else b.touched++;
       if (this.blow !== b) return;
     }
   }
@@ -427,7 +428,7 @@ export class Enemy {
   // Does this blow still have something to be done with?
   disarms(b) {
     if (this.legs < 2 || !this.hasHead) return true;
-    const h = b.move.hands;
+    const h = b.move.hands; if (!h && this.def.habits?.[this.weapon]?.two && !(this.hasR && this.hasL)) return true;      // what is held with both hands
     return !h || h === 'R' ? !this.hasR : h === 'L' ? !this.hasL : !(this.hasR || this.hasL);
   }
   // Its blade has met another one: the arc is lost.
@@ -548,5 +549,11 @@ const ARMS = {
   hachette: { mesh: 'hachette', class: 'axe', weight: 0.9, dmg: 1, crit: 1, truth: null },
   lance: { mesh: 'lance', class: 'spear', weight: 1.1, dmg: 1, crit: 1, truth: null },
   or: { mesh: 'or', class: 'sword', weight: 0.9, dmg: 1, crit: 1, truth: null },
+  fourche: { mesh: 'fourche', class: 'spear', weight: 1.1, dmg: 1, crit: 1, truth: null, swing: 'swing_sword' },
+  serpe: { mesh: 'serpe', class: 'dagger', weight: 0.5, dmg: 1, crit: 1, truth: null },
+  gourdin: { mesh: 'gourdin', class: 'axe', weight: 1.35, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
+  faux: { mesh: 'faux', class: 'axe', weight: 1.25, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
+  troncon: { mesh: 'troncon', class: 'sword', weight: 0.7, dmg: 1, crit: 1, truth: null },
+  beche: { mesh: 'beche', class: 'axe', weight: 1.3, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
 };
 export { ARMS as DEAD_ARMS };

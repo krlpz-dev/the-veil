@@ -20,10 +20,13 @@ from anims_wake import WAKE
 from anims_use import USE
 from anims_dead import FRAIS, FRAIS_F
 from anims_old import ANCIEN
+from anims_poor import GUEUX
 from anims_giant import ABOMINATION
 from anims_noble import NOBLE
 
-CLIPS = {'hero': {**HERO, **CARRY, **WAKE, **USE}, 'frais': FRAIS, 'frais_f': FRAIS_F, 'ancien': ANCIEN, 'abomination': ABOMINATION, 'noble': NOBLE}
+CLIPS = {'hero': {**HERO, **CARRY, **WAKE, **USE}, 'frais': FRAIS, 'frais_f': FRAIS_F, 'gueux': GUEUX, 'ancien': ANCIEN, 'abomination': ABOMINATION, 'noble': NOBLE}
+
+BODY = {'gueux': 'hero'}                                                         # the same bones as somebody else, moved otherwise
 
 
 def write(path, data, mode):
@@ -43,14 +46,15 @@ def main():
     grips = set_grips(os.path.join(a.out, 'chars.json'))
     for cid in (a.only.split(',') if a.only else CLIPS):
         t0 = time.time()
-        sk = anims_src.rig(os.path.join(a.chars, cid + '.glb'), cid, grips.get(cid))
+        who = BODY.get(cid, cid)
+        sk = anims_src.rig(os.path.join(a.chars, who + '.glb'), cid, grips.get(who))
         made = {n: f(sk) for n, f in CLIPS[cid].items()}
         data, meta = quantise({n: o['clip'] for n, o in made.items()})
         clips = {}
         for n, o in made.items():
             c, (off, F) = o['clip'], meta[n]
             d = {'frames': F, 'loop': bool(o['loop']), 'offset': off, 'root': 'motion' if abs(c.travel).max() > 1e-4 else 'inplace',
-                 'marks': {k: round(v, 3) for k, v in o['marks'].items()}}
+                 'marks': {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in o['marks'].items()}}
             if d['root'] == 'motion':
                 d['travel'] = [round(float(x), 3) for x in c.travel]
             if 'speed' in o:

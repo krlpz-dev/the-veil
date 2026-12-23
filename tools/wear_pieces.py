@@ -2,6 +2,7 @@
 import os
 import numpy as np
 import cv2
+import wear_flesh as wf
 import wear_hair as wh
 import wear_sew as sew
 from chars_glb import JI, SI, norm
@@ -726,3 +727,11 @@ def paint_skin(q, c):
 
 
 PIECES['body']['extra'] = paint_skin
+
+
+def paint_flayed(q, c):
+    BODY['names'] = JI
+    return wf.painter(BODY)(q, c)
+
+
+PIECES['flayed'] = {**PIECES['body'], 'shape': 'body', 'extra': paint_flayed}

@@ -1,6 +1,7 @@
 import { loadChar, loadWeapons } from '../anim/assets.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
+import { FOLK } from '../data/wear.js';
 import { glbPictures } from '../gfx/assets.js';
 import { coarse } from '../gfx/shadows.js';
 import { segmentsAt } from '../gfx/materials.js';
@@ -28,9 +29,9 @@ export class Loader {
   }
 
   async arms() {
-    const w = await loadWeapons(this.base + 'weapons/');
-    if (w.map) w.map = await this.paint(w.map, 'weapons', 'weapons/weapons.glb');
-    w.material = this.stage.rigidMaterial({ map: w.map }); w.small = { shape: small, material: this.stage.rigidMaterial({ vertexColors: true, shine: 0.3 }) };
+    const w = await loadWeapons(this.base + 'weapons/'), m = {};
+    for (const f in w.maps) m[f] = this.stage.rigidMaterial({ map: (w.maps[f] = await this.paint(w.maps[f], f, `weapons/${f}.glb`)) });
+    w.material = (id) => m[w.sheet[id]] || m.weapons; w.small = { shape: small, material: this.stage.rigidMaterial({ vertexColors: true, shine: 0.3 }) };
     this.weapons = w;
     return w;
   }
@@ -38,7 +39,10 @@ export class Loader {
   char(id) {
     let p = this.waiting.get(id);
     if (!p) {
-      p = loadChar(this.base + 'chars/', id).then(async (a) => { await this.dress(id, a); if (a.geometry) { await breath(); coarse(a.geometry); await breath(); segmentsAt(a.geometry); } this.chars[id] = a; return a; });
+      p = loadChar(this.base + 'chars/', id, (k) => this.char(k)).then(async (a) => {
+        if (Object.hasOwn(a, 'maps')) { await this.dress(id, a); if (a.geometry) { await breath(); coarse(a.geometry); await breath(); segmentsAt(a.geometry); } }      // who borrows a body borrows its skin, which is there already
+        this.chars[id] = a; return a;
+      });
       this.waiting.set(id, p); p.catch(() => this.waiting.delete(id));        // it did not come: the next one who asks tries again
     }
     return p;
@@ -62,16 +66,20 @@ export class Loader {
     const miss = [...ids].filter((id) => !this.chars[id]), jobs = miss.map((id) => this.char(id));
     if (!this.done.has(build.biome) && build.biome !== 'foret') jobs.push(this.biome(build.biome));
     const art = this.stage.kit?.need?.(build); if (art) jobs.push(art);        // a wall or mud in the first forest: only what this place shows
-    for (const s of build.spawns) if (s.look && !this.wardrobe.ready(s.look)) jobs.push(this.wardrobe.need(s.look));      // somebody who still has his clothes on
+    for (const { look } of build.spawns) if (look && !this.wardrobe.sewn(look)) jobs.push(this.wardrobe.need(look).then(breath).then(() => this.wardrobe.cut(look)));      // somebody who still has his clothes on
     return jobs.length ? Promise.all(jobs) : null;
   }
+  // Those who still have their clothes on: how they move, and everything they may be dressed with.
+  folk() { return Promise.all([this.char('gueux'), ...Object.keys(FOLK).map((as) => this.wardrobe.need({ ...FOLK[as], flayed: true }))]); }
   biome(id) { const p = Promise.resolve(this.stage.prepare?.(id)).then(() => this.done.add(id)); return p; }
 
   // Called on entering a place: what comes next arrives while one walks. next: the places in front of him, this one first. level: how strong those who stand there may be.
-  ahead({ level, next }) {
+  // worn: the clothes that somebody has on now, the others may go.
+  ahead({ level, next, worn }) {
+    if (worn) this.wardrobe.tidy(worn);
     const later = (ms, f) => setTimeout(() => f().catch?.((e) => console.warn(e)), ms), once = (k, f, ms = 900) => { if (!this.done.has(k)) { this.done.add(k); later(ms, f); } };
     const hear = (name) => this.audio.prepare?.(name) ?? Promise.resolve(), odd = next.some((n) => n.odd > 0);
-    once('frais_f', () => this.char('frais_f'), 100); once('music', () => hear('music_combat'), 300); once('ancien', () => this.char('ancien'), odd ? 100 : 2200);
+    once('frais_f', () => this.char('frais_f'), 100); once('folk', () => this.folk(), 100); once('music', () => hear('music_combat'), 300); once('ancien', () => this.char('ancien'), odd ? 100 : 2200);
     for (const n of next.slice(1)) { once('land ' + n.biome, () => this.biome(n.biome), n.biome === 'foret' ? 3200 : 900); once('air ' + n.biome, () => hear(BIOMES[n.biome].ambience), 2500); }
     if (level >= 4 || (level >= 2 && odd)) once('abomination', () => this.char('abomination'));
     if (next.some((n) => n.kind === 'boss')) { once('noble', () => this.char('noble'), 1500); once('last', () => hear('music_boss'), 4000); }

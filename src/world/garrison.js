@@ -1,11 +1,15 @@
 // Who is there, where they stand, what they look at. Every placement tells the player something before the first blow.
 import { TAU, clamp, yawOf } from '../core/mathx.js';
+import { hash, makeRng } from '../core/rng.js';
 import { ENEMIES } from '../data/enemies.js';
+import { villager } from '../data/wear.js';
 
-export const COST = { frais: 1, frais_f: 1.2, ancien: 3, abomination: 8, precedent: 4, noble: 0 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, ancien: 3, abomination: 8, precedent: 4, noble: 0 };
 const WEAK = 0.55; // a member of a pack counts for about half
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
 const r2 = (v) => Math.round(v * 1000) / 1000;
+// What the villagers have in their hands: how often each tool comes, and what they go on doing with it. ROOM: metres between him and what he hits.
+const TOOLS = { serpe: 3, gourdin: 3, fourche: 2.4, beche: 2, troncon: 1.7, faux: 1.3 }, WORK = { faux: 'reap', beche: 'dig', fourche: 'dig' }, ROOM = { gourdin: 1.1, serpe: 0.84, troncon: 0.88 };
 
 export function garrison(d) {
   const { node, r } = d, kind = node.kind;
@@ -22,7 +26,7 @@ export function garrison(d) {
 export const hard = (node) => clamp((node.step ?? 1) + 3 * (node.odd || 0), 1, 9);
 export function defaultBudget(node) {
   const { depth = 0, kind, biome } = node, step = hard(node);
-  const base = kind === 'solitude' ? (step <= 1 ? 2 : step <= 3 ? 2.2 : step <= 5 ? (node.seed % 3 ? 4.2 : 3) : step <= 6 ? 6.4 : node.seed % 3 ? 8 : 6.4) : kind === 'meute' ? (step <= 2 ? 3.8 : step <= 5 ? 6 : 7) : kind === 'embuscade' ? (step <= 2 ? 3.8 : step <= 5 ? 6.8 : 7.6) : kind === 'depart' ? 0.9 : 0;
+  const base = kind === 'solitude' ? (step <= 1 ? 2 : step <= 3 ? 2.7 : step <= 5 ? (node.seed % 3 ? 4.2 : 3) : step <= 6 ? 6.4 : node.seed % 3 ? 8 : 6.4) : kind === 'meute' ? (step <= 2 ? 3.8 : step <= 5 ? 6 : 7) : kind === 'embuscade' ? (step <= 2 ? 3.8 : step <= 5 ? 6.8 : 7.6) : kind === 'depart' ? 0.9 : 0;
   return base * (1 + 0.22 * depth) * (biome === 'cour' && kind !== 'solitude' ? 1.1 : 1) * (node.mild ? 0.8 : 1);
 }
 
@@ -35,6 +39,7 @@ function settleLoot(d) {
   for (let k = 0; k < 24; k++) { const q = d.at(d.r.range(0.2, 0.85)), s = d.r.sign(), x = q.x + q.nx * s * q.w * 0.8, z = q.z + q.nz * s * q.w * 0.8; if (near(x, z) && d.put('corpse_lying', x, z, { s: 1, gap: 0.6 })) { d.marks.loot = { x: r2(x), z: r2(z) }; return; } }
 }
 
+const DIRT = { foret: 1, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
 const PALE = { foret: 2, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
 // A flame that never closes a passage: a lantern or a brazier where there is room round it, candles on the ground elsewhere.
 function lamp(d, x, z) {
@@ -44,11 +49,11 @@ function lamp(d, x, z) {
 }
 
 class Garrison {
-  constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); }
+  constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); this.v = makeRng(hash(d.node.seed, 733)); this.folk = this.v.shuffle(['plain', 'worker', 'shawl', 'booted']).slice(0, 2); this.seen = {}; }
   add(type, x, z, yaw, o = {}) {
     const { d } = this; if (this.n >= 12 && o.trigger !== 'later') return null;
     const s = { type, x: r2(x), z: r2(z), yaw: r2(yaw), group: o.group ?? 0, trigger: o.trigger ?? 'sight', weapon: o.weapon ?? null, pose: o.pose ?? 'stand' };
-    if (o.weak) s.weak = true; if (o.at) s.at = o.at; if (o.look) s.look = o.look;
+    if (o.weak) s.weak = true; if (o.at) s.at = o.at; if (o.on) s.on = o.on; if (o.look) s.look = o.look;
     d.spawns.push(s); this.n++; return s;
   }
   // A free standing place near (x, z): with 1.2 m of room all round if there is one, with at least r otherwise.
@@ -90,6 +95,49 @@ class Garrison {
     const p = this.spot(q.x, q.z, 1.8); return p && this.add(type, p.x, p.z, Math.PI + d.r.range(-0.5, 0.5), { pose: 'stand', ...o });
   }
   arm() { return this.d.r.pick(ENEMIES.ancien.weapons); }
+
+  // Those who still have their clothes on, two ways of being dressed in one place. One scythe and one fork are enough.
+  tool(short = false) {
+    const { v, seen } = this, w = { ...TOOLS }; for (const k in w) if ((short && WORK[k]) || (seen[k] && WORK[k])) w[k] = 0;
+    let s = 0, q; for (const k in w) s += w[k]; q = v.next() * s; for (const k in w) if (w[k] && (q -= w[k]) <= 0) { seen[k] = true; return k; }
+    return 'serpe';
+  }
+  villager(x, z, yaw, { weapon = this.tool(), ...o } = {}) { return this.add('gueux', x, z, yaw, { weapon, look: villager(this.v, weapon === 'faux' ? 'reaper' : this.v.pick(this.folk)), ...o }); }
+  // One who goes on with what he was doing when it took him: lost in it, his back to those who come, and heard from far away.
+  worker(u, { weapon = this.tool(), ...o } = {}) {
+    const { d, v } = this, q = d.at(u), job = WORK[weapon], how = { weapon, trigger: 'near', ...o };
+    if (!job) return (v.chance(0.5) && this.over(q, how)) || this.hewer(q, how) || this.over(q, how) || this.standing(q, how);
+    const p = this.near(q.x + q.nx * v.sign() * q.w * 0.4, q.z, 1.9, 1.1); if (!p) return this.standing(q, how);
+    const yaw = job === 'dig' ? v.sign() * v.range(1.45, 2.2) : Math.PI + v.range(-0.9, 0.9), [a, b] = [Math.sin(yaw), Math.cos(yaw)];        // a spade is only seen from the side
+    if (job === 'dig') { d.splat.dab(p.x + a * 0.95, p.z + b * 0.95, 0.75, DIRT[d.node.biome], 1, d.noise, 1.5, v.range(0, 3)); d.splat.dab(p.x + b * 1.1, p.z - a * 1.1, 0.8, DIRT[d.node.biome], 0.85, d.noise, 1.3); }      // the hole, and what came out of it
+    return this.villager(p.x, p.z, yaw, { pose: job, ...how });
+  }
+  standing(q, how) { const p = this.spot(q.x, q.z, 1.8); return p && this.villager(p.x, p.z, Math.PI + this.v.range(-0.5, 0.5), how); }
+  // Against a trunk, or a wall, or a column: it is cut to the heart and he has not finished.
+  hewer(q, how) {
+    const { d } = this, D = ROOM[how.weapon]; let best = null, bs = 1e9;
+    for (const s of this.spots) {
+      if (s.used || Math.hypot(s.x - d.entry.x, s.z - d.entry.z) < 6) continue; const l = Math.hypot(s.x - s.ax, s.z - s.az), t = { ...s, of: s, x: s.ax + ((s.x - s.ax) / l) * D, z: s.az + ((s.z - s.az) / l) * D };
+      const v = Math.hypot(t.x - q.x, (t.z - q.z) * 1.2) + (s.facing > -0.1 ? 4 : 0) + Math.max(0, s.off - 1.6) * 1.5 + (s.tree ? 0 : 1); if (v < bs && this.against(t)) { bs = v; best = t; }
+    }
+    if (!best || bs > 7.5) return null; best.of.used = true;
+    return this.villager(best.x, best.z, best.yaw, { pose: 'hew', at: { x: r2(best.ax), z: r2(best.az) }, on: best.tree ? 'wood' : 'stone', ...how });
+  }
+  // On somebody who lies there, and who has not moved for a long time.
+  over(q, how) {
+    const { d, v } = this, D = ROOM[how.weapon];
+    for (let k = 0; k < 14; k++) {
+      const s = v.sign(), x = q.x + q.nx * s * q.w * v.range(0.05, 0.6) + v.range(-0.4, 0.4), z = q.z + v.range(-1.6, 1.6); if (!this.free(x, z, 0.5) || d.bumps(x, z, 0.5, 0.8)) continue;
+      for (const g of [s, -s]) {
+        const a = g * v.range(1.15, 1.75), px = x + Math.sin(a) * D, pz = z + Math.cos(a) * D; if (!this.free(px, pz, 0.5)) continue;
+        d.set('corpse_lying', x, z, { s: 1, force: true, flip: g > 0 });                                              // one more, even where the wood is full
+        d.decal('stain', x, z + 0.05, 2, { alpha: 0.9 }); d.bleed({ x: x + v.range(-0.2, 0.2), z: z + v.range(0, 0.2), r: v.range(0.42, 0.6) });
+        return this.villager(px, pz, a + Math.PI, { pose: 'butcher', at: { x: r2(x), z: r2(z) }, ...how });
+      }
+    }
+    return null;
+  }
+
   // Black bones on black stones cannot be read: room to turn round him, a flame behind him and pale earth under his feet.
   ancien(x, z, spread, yaw, o = {}) {
     const { d } = this, p = this.near(x, z, spread, 1.55) || this.near(x, z, spread * 1.5, 1.25) || this.spot(x, z, spread, 0.9); if (!p) return null;
@@ -105,21 +153,27 @@ class Garrison {
     const { d } = this, { r, node } = d;
     if (budget >= COST.abomination) {
       const c = d.clearings[0], p = this.near(c.x, c.z - c.r * 0.3, 2.2, 2) || this.near(c.x, c.z, 3, 1.7) || this.spot(c.x, c.z - c.r * 0.35, 1.6, 1.1); if (p) this.add('abomination', p.x, p.z, Math.PI + r.range(-0.6, 0.6), { pose: 'stand', group: 0 }); budget -= COST.abomination;
-      for (let k = 0; budget >= 1 && k < 3; k++, budget -= 1) this.scratcher(r.chance(0.5) ? 'frais' : 'frais_f', 0.84, { group: 1, trigger: 'near' });
+      for (let k = 0; budget >= 1 && k < 3; k++, budget -= 1) { const who = r.chance(0.5) ? 'frais' : 'frais_f'; if (!this.v.chance(0.4) || !this.worker(0.84, { group: 1, weak: true })) this.scratcher(who, 0.84, { group: 1, trigger: 'near' }); }
       return;
+    }
+    if (budget >= COST.ancien && budget < 2 * COST.ancien && this.v.chance(0.38)) {                                   // two of a village rather than one of the old ones
+      const us = [r.range(0.4, 0.5), r.range(0.66, 0.78)]; for (const [k, u] of us.entries()) if (budget >= COST.gueux && this.worker(u, { group: k })) budget -= COST.gueux;
+      if (budget >= 0.9) this.scratcher(r.chance(0.5) ? 'frais' : 'frais_f', 0.86, { group: 1, trigger: 'near' }); return;
     }
     if (budget >= COST.ancien) {
       const c = d.clearings[0]; this.ancien(c.x, c.z - c.r * 0.3, 1.5, null, { group: 0 }); budget -= COST.ancien;
       if (budget >= COST.ancien) { const q = d.at(0.8); this.ancien(q.x, q.z, 1.6, Math.PI, { group: 1 }); budget -= COST.ancien; }
-      if (budget >= 0.9) this.scratcher('frais', 0.76, { group: 1 }); return;
+      if (budget >= 0.9 && !(this.v.chance(0.5) && this.worker(0.76, { group: 1, weak: true }))) this.scratcher('frais', 0.76, { group: 1 }); return;
     }
-    this.scratcher('frais', node.first ? 0.36 : r.range(0.36, 0.5), { group: 0 }); budget -= 1;
-    if (budget >= 1) this.scratcher(node.first || r.chance(0.6) ? 'frais' : 'frais_f', r.range(0.66, 0.78), { group: 1, trigger: 'near' });
+    const works = (u, p, o) => budget >= COST.gueux && !node.first && this.v.chance(p) && this.worker(u, o) && (budget -= COST.gueux), one = node.first ? 0.36 : r.range(0.36, 0.5), two = r.range(0.66, 0.78);
+    if (!works(one, hard(node) <= 1 ? 0.45 : 0.6, { group: 0 })) { this.scratcher('frais', one, { group: 0 }); budget -= 1; }
+    if (budget >= 1 && !works(two, 0.7, { group: 1 })) this.scratcher(node.first || r.chance(0.6) ? 'frais' : 'frais_f', two, { group: 1, trigger: 'near' });
   }
 
   // Where a life begins: far enough to have found something to hold, one who has not much left. Sometimes another behind it.
   first(budget) {
-    const { r } = this.d; this.scratcher(r.chance(0.6) ? 'frais' : 'frais_f', r.range(0.64, 0.72), { group: 0, weak: true });
+    const { r, node } = this.d, u = r.range(0.64, 0.72), who = r.chance(0.6) ? 'frais' : 'frais_f';
+    if (node.first || !this.v.chance(node.scene === 'maison' ? 0.75 : 0.5) || !this.worker(u, { weapon: this.tool(true), group: 0, weak: true })) this.scratcher(who, u, { group: 0, weak: true });      // around the houses, one of those who lived in them
     if (budget >= 1) this.scratcher('frais', r.range(0.84, 0.9), { group: 1, trigger: 'near', weak: true });
   }
 
@@ -130,8 +184,12 @@ class Garrison {
     for (let k = 0; k < down; k++) { const q = d.choke ? { x: d.choke.x, z: d.choke.z - 1.6 } : c, p = this.near(q.x, q.z - k * 0.9, 2.6, 0.55); if (p) this.add(r.chance(0.5) ? 'frais' : 'frais_f', p.x, p.z, r.range(0, TAU), { pose: 'lie', trigger: 'near', group: 1, weak: true }); }
     n -= down; const late = n > 7 ? n - 7 : 0; n -= late;
     if (deep) { if (this.ancien(c.x, c.z - c.r * 0.4, 1.4, null, { group: 0 })) n -= 3; }
-    for (let k = 0; k < n; k++) { const p = this.near(c.x, c.z - c.r * 0.25, c.r * 0.8, 0.5); if (p) this.add(r.chance(0.62) ? 'frais' : 'frais_f', p.x, p.z, this.gaze(p.x, p.z) + r.range(-0.25, 0.25), { group: 0, weak: true }); }
-    for (let k = 0; k < late; k++) { const e = d.at(0.92), p = this.spot(e.x, e.z, 1.6, 0.5); if (p) this.add('frais', p.x, p.z, 0, { group: 2, weak: true, trigger: 'later' }); }
+    let folk = node.first ? 0 : 4; const some = (p) => folk > 0 && this.v.chance(p) && folk--, held = () => (this.v.chance(0.25) ? '' : this.tool());      // four of them still have their clothes on, at most
+    for (let k = 0; k < n; k++) {
+      const p = this.near(c.x, c.z - c.r * 0.25, c.r * 0.8, 0.5), who = r.chance(0.62) ? 'frais' : 'frais_f'; if (!p) continue; const yaw = this.gaze(p.x, p.z) + r.range(-0.25, 0.25), o = { group: 0, weak: true };
+      if (some(0.42)) this.villager(p.x, p.z, yaw, { ...o, weapon: held() }); else this.add(who, p.x, p.z, yaw, o);
+    }
+    for (let k = 0; k < late; k++) { const e = d.at(0.92), p = this.spot(e.x, e.z, 1.6, 0.5), o = { group: 2, weak: true, trigger: 'later' }; if (p) { if (some(0.3)) this.villager(p.x, p.z, 0, { ...o, weapon: held() }); else this.add('frais', p.x, p.z, 0, o); } }
   }
 
   // Bodies on the ground. The ones already behind you are the ones that get up.
@@ -142,7 +200,8 @@ class Garrison {
       const type = k % 3 === 2 ? 'frais_f' : 'frais', back = k % 3 !== 1, u = back ? uc - r.range(0.05, 0.24) : uc + r.range(0.04, 0.2), q = d.at(u), s = r.sign();
       const p = this.near(q.x + q.nx * s * q.w * 0.7, q.z, 1.7, 0.6) || this.near(c.x, c.z, c.r * 0.8, 0.6); k++;
       if (!p) continue;
-      this.add(type, p.x, p.z, r.range(0, TAU), { pose: 'lie', trigger: 'wake', group: back ? 0 : 1 }); budget -= COST[type];
+      const yaw = r.range(0, TAU), o = { pose: 'lie', trigger: 'wake', group: back ? 0 : 1 };
+      if (budget >= COST.gueux && this.v.chance(0.34)) { this.villager(p.x, p.z, yaw, o); budget -= COST.gueux; } else { this.add(type, p.x, p.z, yaw, o); budget -= COST[type]; }
     }
     if (heavy) { const q = d.at(Math.min(0.9, uc + 0.26)); this.ancien(q.x, q.z, 1.5, 0, { group: 1, trigger: 'wake', pose: 'kneel' }); }
   }

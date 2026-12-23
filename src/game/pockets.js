@@ -8,6 +8,7 @@ import { fits, thing } from './things.js';
 //   old     the flayed who have been walking for a long time have kept more. laid: he was lying there before, and others have been through his pockets
 const HAS = {
   frais: { coins: 50, none: 21, trinket: 14, item: 12, good: 3, most: 4 },
+  gueux: { coins: 52, none: 14, trinket: 17, item: 14, good: 3, most: 6 },
   ancien: { coins: 46, none: 12, trinket: 12, item: 18, good: 12, most: 9 },
   abomination: { coins: 12, none: 40, trinket: 10, item: 8, good: 30, most: 12 },
   laid: { coins: 30, none: 42, trinket: 18, item: 9, good: 1, most: 3 },

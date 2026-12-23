@@ -59,7 +59,7 @@ function rise(set, asset) {
 
 // ---------------------------------------------------------------- the dead: the arm that struck is thrown behind them, everything else is open
 function thrown(set, asset) {
-  const d = new Dummy(asset), rest = d.from(set.map.get(set.map.has('guard') ? 'guard' : 'idle'), 0).key(), hurt = set.map.get('hurt'), big = asset.id === 'abomination', T = 0.92; if (!hurt) return;
+  const d = new Dummy(asset), rest = d.from(set.map.get(['idle_t', 'guard', 'idle'].find((n) => set.map.has(n))), 0).key(), hurt = set.map.get('hurt'), big = asset.id === 'abomination', T = 0.92; if (!hurt) return;
   const open = (k, arm, lift, o = 0) => {
     d.like(rest).hips(0, -0.03 * k, -0.02 * k).back(-27 * k, -30 * k, 10 * k); d.turn('neck', -14 * k, 14 * k, -8 * k).turn('Head', -16 * k, 10 * k, -10 * k); const s = d.s, x = d.pos, R = J.RightArm * 3, L = J.LeftArm * 3, l = (d.K.R.l1 + d.K.R.l2) / s, m = (d.K.L.l1 + d.K.L.l2) / s, at = (i, v, r) => [x[i] / s + v[0] * r, x[i + 1] / s + v[1] * r, x[i + 2] / s + v[2] * r];
     d.hold('R', at(R, arm, l * 0.98), lift, [-0.3, -0.5, -0.9]); d.hold('L', at(L, [0.8, -0.18 - o, 0.42], m * 0.9), [0.35, 0.9, 0.2], [0.2, -0.9, -0.3]); return d.key();

@@ -113,7 +113,7 @@ export class Animator {
     if (!name) { if (this.still) { this.still = null; this.join(o.blend ?? 0.25); } return; }
     if (this.still && this.still.name === name && !this.act) { this.still.rate = o.rate ?? this.still.rate; return; }
     const clip = this.clips.get(name, !!o.mirror);
-    this.still = { name, clip, t: o.from ?? (clip.loop ? (this.time * 0.77) % clip.dur : 0), loop: o.loop ?? clip.loop, rate: o.rate ?? 1 }; this.act = null; this.join(o.blend ?? 0.28);
+    this.still = { name, clip, t: o.from ?? (clip.loop && !clip.def.marks?.at ? (this.time * 0.77) % clip.dur : 0), loop: o.loop ?? clip.loop, rate: o.rate ?? 1 }; this.act = null; this.join(o.blend ?? 0.28);
   }
 
   stop(blend = 0.22) { if (this.act) { this.act = null; this.join(blend, ALL, true); } }

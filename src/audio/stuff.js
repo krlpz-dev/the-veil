@@ -1,8 +1,11 @@
-// What he has in his hands and on his back, made on the spot.
+// What he has in his hands and on his back, and what others go on doing in the distance, made on the spot.
 //   cloth   wool drawn over wool, in a few strokes            lid     a hinge that has not turned for years, then the boards
 //   coins   a few of them falling into a palm                 gulp    somebody drinks
 //   chew    dry leaves between the teeth                       tear    a strip of linen
-const BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]];
+//   knock   iron that goes into a trunk                        spade   iron that goes into the ground
+//   earth   what was on the spade, thrown aside                mow     a long blade through dry grass
+const BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
+  TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]];
 
 function ring(x, sr, out, modes, gain = 1, at = 0) {
   for (const [f, a, len] of modes) {
@@ -18,6 +21,20 @@ function rub(d, at, n, sr, lo, hi, grain, level, rnd) {
 const hump = (p) => (k) => Math.sin(Math.PI * k) ** p, tick = (n, rnd) => Float32Array.from({ length: n }, (_, i) => (rnd() * 2 - 1) * (1 - i / n));
 
 const MAKE = {
+  knock(d, dur, sr, rnd) {
+    const f = 0.92 + rnd() * 0.16; ring(tick(70, rnd), sr, d, TRUNK.map(([m, a, l]) => [m * f, a, l]), 2.6, 40);
+    for (let k = 0; k < 7; k++) ring(tick(9, rnd), sr, d, [[1300 + rnd() * 1900, 1, 0.005]], 0.5 + rnd() * 0.5, 40 + Math.round(rnd() ** 1.6 * 0.09 * sr));      // the bark
+    rub(d, 40, Math.round(0.05 * sr), sr, 500, 2600, 12, (u) => 0.9 * (1 - u) ** 2, rnd);
+  },
+  spade(d, dur, sr, rnd) {
+    rub(d, 20, Math.round(0.15 * sr), sr, 420, 3600, 34, (u) => 1.5 * u ** 0.25 * (1 - u) ** 1.2, rnd); ring(tick(80, rnd), sr, d, CLOD, 1.5, Math.round(0.03 * sr));
+    for (let k = 0; k < 5; k++) ring(tick(7, rnd), sr, d, [[1900 + rnd() * 2200, 1, 0.007]], 0.35 + rnd() * 0.5, Math.round((0.01 + rnd() * 0.12) * sr));             // the stones it meets
+  },
+  earth(d, dur, sr, rnd) {
+    for (let k = 0; k < 26; k++) { const at = Math.round(rnd() ** 1.7 * dur * sr), f = 0.8 + rnd() * 1.6; ring(tick(30, rnd), sr, d, CLOD.map(([m, a, l]) => [m * f, a, l]), (0.25 + rnd() * 0.75) * (1 - (0.6 * at) / (dur * sr)), at); }
+    rub(d, 0, Math.round(dur * 0.8 * sr), sr, 700, 3000, 60, (u) => 0.5 * (1 - u) ** 1.6, rnd);
+  },
+  mow(d, dur, sr, rnd) { rub(d, 0, Math.round(dur * sr), sr, 1300, 6200, 22, (u) => hump(1.7)(u ** 0.8), rnd); rub(d, 0, Math.round(dur * sr), sr, 240, 900, 90, (u) => 0.6 * hump(2)(u), rnd); },
   cloth(d, dur, sr, rnd) { let t = 0; const n = 2 + (rnd() < 0.5 ? 1 : 0); for (let k = 0; k < n; k++) { const len = (dur / n) * (0.75 + rnd() * 0.5); rub(d, Math.round(t * sr), Math.round(len * sr), sr, 420 + rnd() * 260, 1900 + rnd() * 1500, 130, (u) => hump(0.8)(u) * (1 - k * 0.22), rnd); t += len * (0.7 + rnd() * 0.25); } },
   lid(d, dur, sr, rnd) {
     const go = dur * 0.72; let t = 0.02, rate = 26 + rnd() * 10;                               // it catches and lets go, quicker and quicker

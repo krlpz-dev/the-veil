@@ -81,17 +81,20 @@ export class Wardrobe {
   // After a lost context: the same pages in the same places.
   async restore() { if (!this.sheets) return; for (const k in this.sheets) this.sheets[k].make(); for (const [id, g] of this.garments) await this.paint(id, g.pages); }
 
-  files(look) { return [...new Set(layersOf(look).list.map((l) => l.file))]; }
+  files(look) { return [...new Set(layersOf(look).list.flatMap((l) => [l.file, l.page]))]; }
   ready(look) { return this.files(look).every((f) => this.garments.has(f)); }
+  sewn(look) { return this.ready(look) && this.made.has(key(look)); }
   need(look) { return Promise.all(this.files(look).map((f) => this.file(f))); }
 
+  // The cloth itself, once for everybody who wears the same things.
+  cut(look) {
+    const id = key(look); let g = this.made.get(id); if (g) this.made.delete(id); else { g = sew(this.garments, look); coarse(g); segmentsAt(g); }
+    this.made.set(id, g); return g;
+  }
   // The same man in other clothes: everything of `asset` but his skin.
   dress(asset, look) {
-    const id = key(look); let g = this.made.get(id);
-    if (g) this.made.delete(id); else { g = sew(this.garments, look); coarse(g); segmentsAt(g); }
-    this.made.set(id, g);
-    const { list, hang } = layersOf(look), layers = new Float32Array(8), dyes = Array.from({ length: 8 }, () => new Vector3(1, 1, 1));
-    for (const l of list) { layers[l.slot] = this.layer.get(l.file) ?? 0; dyes[l.slot].fromArray(l.dye || WHITE); }
+    const g = this.cut(look), { list, hang } = layersOf(look), layers = new Float32Array(8), dyes = Array.from({ length: 8 }, () => new Vector3(1, 1, 1));
+    for (const l of list) { layers[l.slot] = this.layer.get(l.page) ?? 0; dyes[l.slot].fromArray(l.dye || WHITE); }
     const s = this.sheets, out = Object.create(asset); g.userData.pieces ||= new Map();
     return Object.assign(out, { geometry: g, pieces: g.userData.pieces, layers, dyes, look, hang, maps: s ? { map: s.color.texture, normalMap: s.normal.texture, ormMap: s.orm.texture } : {} });
   }

@@ -8,8 +8,8 @@ import { BLADES, readChar } from '../src/anim/assets.js';
 import { Bot, obey } from '../sandbox/bot.js';
 import { SilentStage, SilentAudio, SilentUI, QueueInput, memory, reader } from './silent.js';
 
-const HOME = fileURLToPath(new URL('../public/assets/chars/', import.meta.url)), IDS = ['hero', 'frais', 'frais_f', 'ancien', 'abomination', 'noble'];
-const complete = (dir, id) => ['.glb', '.anim.json', '.anim.bin'].every((e) => fs.existsSync(dir + id + e));
+const HOME = fileURLToPath(new URL('../public/assets/chars/', import.meta.url)), IDS = ['hero', 'frais', 'frais_f', 'gueux', 'ancien', 'abomination', 'noble'];
+const complete = (dir, id) => ['.glb', '.anim.json', '.anim.bin'].every((e) => fs.existsSync(dir + id + e) || (id === 'gueux' && e === '.glb'));      // he has the hero's body
 let chars = null;
 // dirs: where to look for the bodies, first come first served.
 export function allChars(dirs = [HOME]) {

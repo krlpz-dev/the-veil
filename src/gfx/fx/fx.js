@@ -151,12 +151,12 @@ export class Fx {
     }
   }
   chips(p, dir, n = 6, mat = 'bone') {
-    const P = this.parts, wood = mat === 'wood', stone = mat === 'stone';
+    const P = this.parts, wood = mat === 'wood', earth = mat === 'earth', stone = mat === 'stone' || earth;
     for (let r = 0; r < n; r++) {
       const i = P.spawn(2); if (i < 0) return; const v = rr(1.5, 5);
       P.at(i, p.x, p.y, p.z, (dir?.x ?? 0) * v + rr(-1.2, 1.2), (dir?.y ?? 0) * v * 0.4 + rr(0.8, 3.4), (dir?.z ?? 0) * v + rr(-1.2, 1.2), rr(2.5, 6), rr(0.04, 0.085));
       P.cell[i] = wood ? pick([CELL.splinter, CELL.woodB]) : stone ? pick([CELL.stoneA, CELL.stoneB]) : pick([CELL.boneB, CELL.boneC, CELL.shard]); P.rot[i] = R() * TAU; P.spin[i] = rr(-22, 22); P.grav[i] = 13; P.drag[i] = 0.5; P.bounce[i] = 0.42; P.land[i] = LAND.REST; P.lit[i] = 1.75; P.kind[i] = 9;
-      if (wood) P.tint(i, 0.2, 0.13, 0.08); else if (stone) P.tint(i, 0.2, 0.2, 0.21); else P.tint(i, 0.5, 0.42, 0.32);
+      if (wood) P.tint(i, 0.2, 0.13, 0.08); else if (earth) P.tint(i, 0.1, 0.075, 0.05); else if (stone) P.tint(i, 0.2, 0.2, 0.21); else P.tint(i, 0.5, 0.42, 0.32);
     }
   }
   sparks(p, dir, n = 10) {

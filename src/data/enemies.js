@@ -2,7 +2,7 @@
 // hp: a normal sword blow takes 0.5 to 0.9 (one or two bones), a true one 1.3 to 1.9. bite: how much light (0..1) their blow takes from you.
 // near, far: distance to the hero at which a blow is started. step: metres travelled during the blow. reach: metres from the chest to the end of the arm or blade.
 // tell: seconds before the dangerous part when the eyes flare. From that instant the direction is locked: the flare never lies, a feint has none.
-// dmg: what the same blow does to another corpse (friendly fire). blast: radius of the shock on the ground. hands: which hand strikes when unarmed.
+// push: how hard it throws him back (m/s, a ninth of it in metres). dmg: what the same blow does to another corpse (friendly fire). blast: radius of the shock on the ground. hands: which hand strikes when unarmed.
 // acc, brake: how fast weight starts and stops (m/s2). gaits: fastest walk and slowest run of this body, nothing in between. fov: half angle of the eyes. ears: 1 hears a run at 5 m. budget: what it costs in a place.
 export const ENEMIES = {
   frais: {
@@ -18,6 +18,33 @@ export const ENEMIES = {
     blows: {
       claw2: { near: 0, far: 1.7, reach: 1.1, wind: 0.38, hit: 0.13, end: 0.55, step: 0.8, bite: 0.34, dmg: 0, hands: 'L', tell: 0.22 },
       lunge: { near: 1.8, far: 3.2, reach: 3, wind: 0.5, hit: 0.3, end: 0.9, step: 2.7, bite: 0.38, dmg: 0, hands: 'both', tell: 0.25, leap: true },
+    },
+    voice: 'flayed',
+  },
+  // Those who still have their clothes on, and in their hands what they worked with. The tool decides how they come: game/ai/gueux.js.
+  gueux: {
+    char: 'gueux', height: 1.8, hp: 1.3, walk: 0.85, run: 4.1, gaits: [1.5, 2.4], acc: 14, brake: 22, turn: 6.5, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.6,
+    weapons: ['serpe', 'troncon', 'gourdin', 'fourche', 'faux', 'beche'],
+    // By tool: how it is carried between two blows, whether it needs both hands, the blow that comes first, how often a second one follows, where the iron is at the end,
+    // the distance it keeps (none: it does not keep any) and how fast it steps back; then for each blow [nearest, farthest, how often].
+    habits: {
+      serpe: { loops: 'short', quick: 'hack', then: 0.72, end: 1.05, hack: [0, 1.95, 1] },
+      troncon: { loops: 'short', quick: 'hack', then: 0.5, end: 1.1, hack: [0, 2, 1] },
+      gourdin: { loops: 'short', quick: 'hack', then: 0, end: 1.35, smash: [0.9, 2.6, 4], hack: [0, 1.7, 1] },
+      fourche: { loops: 'long', two: true, quick: 'stab', then: 0, end: 1.95, range: 2.9, back: 1.5, stab: [0, 3.5, 1] },
+      faux: { loops: 'long', two: true, quick: 'mow', then: 0.5, end: 1.7, mow: [0, 2.8, 1] },
+      beche: { loops: 'long', two: true, quick: 'mow', then: 0, end: 1.6, fell: [0.9, 2.6, 3], mow: [0, 2.3, 2] },
+    },
+    blows: {
+      claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.37, dmg: 0, hands: 'R', tell: 0.24 },
+      lunge: { near: 1.7, far: 2.9, reach: 2.6, wind: 0.55, hit: 0.3, end: 0.95, step: 2.3, bite: 0.42, dmg: 0, hands: 'both', tell: 0.26, leap: true },
+      push: { near: 0, far: 1.4, reach: 1, wind: 0.36, hit: 0.12, end: 0.55, step: 0.45, bite: 0.2, dmg: 0.1, tell: 0.2, push: 14 },
+      hack: { near: 0, far: 2, reach: 1.4, wind: 0.5, hit: 0.14, end: 0.66, step: 0.72, bite: 0.42, dmg: 0.8, tell: 0.26 },
+      hack2: { near: 0, far: 1.9, reach: 1.4, wind: 0.33, hit: 0.13, end: 0.62, step: 0.6, bite: 0.36, dmg: 0.8, tell: 0.2 },
+      smash: { near: 0.9, far: 2.6, reach: 1.7, wind: 0.95, hit: 0.12, end: 1.25, step: 0.6, bite: 0.8, dmg: 2.2, blast: 0.75, tell: 0.36, wild: true },
+      fell: { near: 0.9, far: 2.6, reach: 1.8, wind: 0.8, hit: 0.12, end: 1.1, step: 0.6, bite: 0.7, dmg: 1.8, tell: 0.33, clip: 'smash' },
+      stab: { near: 0, far: 3.5, reach: 2.5, wind: 0.58, hit: 0.13, end: 0.8, step: 1.1, bite: 0.5, dmg: 1.2, tell: 0.3 },
+      mow: { near: 0, far: 2.8, reach: 2, wind: 0.76, hit: 0.2, end: 0.95, step: 0.65, bite: 0.6, dmg: 1.6, tell: 0.33 },
     },
     voice: 'flayed',
   },

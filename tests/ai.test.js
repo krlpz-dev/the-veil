@@ -7,7 +7,7 @@ import { Sim, duel, yard, trunks, descend } from '../sandbox/ai/sim.js';
 import { Rules } from '../sandbox/ai/rules.js';
 
 const DT = 1 / 120;
-const TYPES = ['frais', 'frais_f', 'ancien', 'abomination', 'precedent', 'noble'];
+const TYPES = ['frais', 'frais_f', 'gueux', 'ancien', 'abomination', 'precedent', 'noble'];
 const alone = (type, o = {}) => { const s = new Sim({ seed: o.seed ?? 3, level: null, weapon: o.weapon }); s.enter(yard(o.kind || 'solitude', [{ type, x: 0, z: 2, yaw: 0, group: 0, trigger: 'hunt', ...o.spawn }], o.yard)); s.hero.place(o.x ?? 0, o.z ?? 6, Math.PI); return s; };
 const tame = (e) => { e.brain.step = () => {}; e.cancel(); e.setPhase('free'); e.noticedAt = -9; };
 const run = (s, t, each) => { for (let i = 0; i < t / DT; i++) { s.step(DT); each?.(i * DT); } };
@@ -22,8 +22,8 @@ test('the promises hold through hundreds of fights', () => {
   const bad = {}, first = {};
   let overlap = 0, steps = 0, jitter = 0, tell = 9;
   const watch = (s, max) => { const r = new Rules(s); while (s.t < max && s.hero.alive && !s.director.cleared) { s.step(DT); r.step(DT); } r.dispose(); for (const k in r.bad) { bad[k] = (bad[k] || 0) + r.bad[k]; first[k] ||= r.first[k]; } overlap += r.stats.overlap; steps += r.stats.steps; jitter += r.stats.jitter; tell = Math.min(tell, r.stats.minTell); s.dispose(); };
-  for (let i = 0; i < 90; i++) {
-    const type = TYPES[i % 6], s = new Sim({ seed: 40 + i, level: ['beginner', 'decent', 'expert'][i % 3], weapon: ['epee', 'dague', 'lance', 'hache', 'or'][i % 5] });
+  for (let i = 0; i < 105; i++) {
+    const type = TYPES[i % 7], s = new Sim({ seed: 40 + i, level: ['beginner', 'decent', 'expert'][i % 3], weapon: ['epee', 'dague', 'lance', 'hache', 'or'][i % 5] });
     s.enter(yard(type === 'noble' ? 'boss' : 'solitude', [{ type, x: 0, z: -1, yaw: Math.PI, group: 0, trigger: 'sight' }], { l: 24, step: 1 + (i % 8), solids: trunks(makeRng(i), 4, 14, 24).filter((t) => Math.hypot(t.x, t.z + 1) > t.r + 1) }));
     watch(s, 40);
   }
@@ -92,8 +92,25 @@ test('who has lost a leg never stands up again, who has lost its head never sees
   }
 });
 
+test('a villager fights the way his tool was made for', () => {
+  const OF = { serpe: ['hack', 'hack2'], troncon: ['hack', 'hack2'], gourdin: ['smash', 'hack'], fourche: ['stab', 'push'], faux: ['mow', 'push'], beche: ['fell', 'mow', 'push'] };
+  for (const weapon in OF) {
+    const s = alone('gueux', { spawn: { weapon }, z: 9 }), e = s.ctx.enemies[0], used = new Set(); s.hero.light = 1e6; let near = 0, held = 0, quick = 0;
+    const off = bus.on('phase', (p) => { if (p.phase === 'wind' && p.who === e) used.add(e.blow.name); });
+    run(s, 26, () => { if (e.blow) return; if (e.brain.state === 'poise') { held++; if (e.d < 1.7) near++; } if (e.brain.state === 'hunt' && e.d < 6) quick = Math.max(quick, Math.hypot(e.vx, e.vz)); }); off();
+    assert.ok(used.size && [...used].every((n) => OF[weapon].includes(n)), `${weapon}: ${[...used]}`); assert.ok(used.has(OF[weapon][0]), `${weapon} never ${OF[weapon][0]}`); assert.ok(s.log.hurts > 2, `${weapon} touches ${s.log.hurts} times`);
+    if (weapon === 'faux') assert.ok(quick < 2, 'the reaper hurries, ' + quick.toFixed(1)); if (weapon === 'fourche') assert.ok(held > 60 && near < held * 0.15, `the fork lets you in, ${near} of ${held}`); s.dispose();
+  }
+});
+
+test('nothing stops the club, wood stops the fork, and what takes two hands falls with one of them', () => {
+  const c = alone('gueux', { spawn: { weapon: 'gourdin' }, z: 4.2 }), g = c.ctx.enemies[0]; run(c, 0.1); tame(g); g.hp = g.maxHp = 50; assert.ok(g.attack('smash', { free: true })); assert.ok(g.blow.move.wild); run(c, 0.3); strikeAt(c, g, { move: { dmg: 0.1 } }); assert.equal(g.blow?.name, 'smash'); c.dispose();
+  const f = alone('gueux', { spawn: { weapon: 'fourche' }, z: 12, yard: { solids: [{ type: 'circle', x: 0, z: 5, r: 0.5, h: 6 }] } }), e = f.ctx.enemies[0]; run(f, 0.1); e.brain.go('rush'); let stuck = false; run(f, 1.6, () => { stuck ||= e.phase === 'stagger' && e.opened > 0.5; }); assert.ok(stuck, 'the points go into the trunk'); f.dispose();
+  for (const [weapon, left] of [['faux', null], ['serpe', 'serpe']]) { const s = alone('gueux', { spawn: { weapon } }), v = s.ctx.enemies[0]; run(s, 0.3); v.hp = v.maxHp = 50; v.body.sever(3); v.maim(); assert.equal(v.weapon, left, weapon + ' with one arm less'); let n = 0; const off = bus.on('phase', (p) => { if (p.phase === 'wind' && p.who === v) n++; }); s.hero.light = 1e6; run(s, 10); off(); assert.ok(n > 1, 'it still strikes'); s.dispose(); }
+});
+
 test('a body walks or runs, nothing in between', () => {
-  for (const type of ['frais', 'frais_f', 'abomination', 'noble']) {
+  for (const type of ['frais', 'frais_f', 'gueux', 'abomination', 'noble']) {
     const s = alone(type), e = s.ctx.enemies[0], [a, b] = e.def.gaits; run(s, 0.05); tame(e);
     for (let v = 0.3; v < 5; v += 0.1) { e.run(0, v); const w = Math.hypot(e.wx, e.wz); assert.ok(w <= a + 1e-6 || w >= b - 1e-6, `${type} at ${w}`); }
     s.dispose();

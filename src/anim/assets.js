@@ -10,7 +10,10 @@ const jsons = new Map();
 const json = (url) => { if (!jsons.has(url)) jsons.set(url, fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null)); return jsons.get(url); };
 
 // Everything one kind of body needs: skeleton, movements, hit volumes, mesh and textures. Shared by all bodies of that kind.
-export async function loadChar(base, id) {
+// body(id): where to find another one, for those who have no flesh of their own.
+export async function loadChar(base, id, body = (k) => loadChar(base, k)) {
+  const own = (await json(`${base}chars.json`))?.[id];
+  if (own?.of) { const [of, aj, bin] = await Promise.all([body(own.of), json(`${base}${id}.anim.json`), fetch(`${base}${id}.anim.bin`).then((r) => r.arrayBuffer())]); return borrow(of, id, own, aj, bin); }
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const [gltf, info, aj, ab] = await Promise.all([
     new GLTFLoader().loadAsync(`${base}${id}.glb`), json(`${base}chars.json`), json(`${base}${id}.anim.json`),
@@ -36,14 +39,19 @@ export function makeAsset(id, localPos, localQuat, info, animJson, animBin, mesh
   };
   handmade(asset); return asset;
 }
+// The body of somebody else, with movements of its own: `of` in chars.json. The wardrobe can dress it.
+function borrow(of, id, info, animJson, animBin) {
+  const asset = Object.assign(Object.create(of), { id, clips: new ClipSet(of.skel, animJson, animBin, of.capsules), eyes: info.eyes || null, stow: null, hang: null, pieces: new Map() });
+  handmade(asset); return asset;
+}
 
 // The same asset without pictures, for tests and bots in node. read(name) returns a Buffer.
 export function readChar(id, read) {
+  const own = JSON.parse(read('chars.json').toString())[id]; if (own?.of) return borrow(readChar(own.of, read), id, own, JSON.parse(read(`${id}.anim.json`).toString()), read(`${id}.anim.bin`));
   const glb = read(`${id}.glb`), n = glb.readUInt32LE(12), g = JSON.parse(glb.subarray(20, 20 + n).toString()), pos = [], quat = [];
   for (const name of JOINTS) { const o = g.nodes.find((k) => k.name === name); pos.push(...(o.translation || [0, 0, 0])); quat.push(...(o.rotation || [0, 0, 0, 1])); }
-  let info = null; try { info = JSON.parse(read('chars.json').toString())[id]; } catch { /* nominal values */ }
   const at = g.meshes[0].primitives[0].attributes, bin = glb.subarray(28 + n), a = (k) => attribute(g, bin, at[k]), skin = { position: a('POSITION'), skinIndex: a('JOINTS_0'), skinWeight: a('WEIGHTS_0') };
-  return makeAsset(id, pos, quat, info, JSON.parse(read(`${id}.anim.json`).toString()), read(`${id}.anim.bin`), { skin: { attributes: skin }, order: Int8Array.from(g.skins[0].joints, (k) => J[g.nodes[k].name]) });
+  return makeAsset(id, pos, quat, own, JSON.parse(read(`${id}.anim.json`).toString()), read(`${id}.anim.bin`), { skin: { attributes: skin }, order: Int8Array.from(g.skins[0].joints, (k) => J[g.nodes[k].name]) });
 }
 // One accessor of a .glb, with the four getters of a BufferAttribute.
 function attribute(g, bin, i) {
@@ -83,18 +91,25 @@ export const BLADES = {
   or: { length: 1.12, blade: [0.13, 1.03], radius: 0.022, second: [0, -0.09, 0], edge: 'both' },
   epee_rouillee: { length: 0.95, blade: [0.12, 0.83], radius: 0.022, second: null, edge: 'both' },
   hachette: { length: 0.62, blade: [0.36, 0.52], radius: 0.04, second: null, edge: 'x+' },
+  fourche: { length: 1.95, blade: [0.86, 1.165], radius: 0.045, second: [0, -0.42, 0], edge: 'both', y: [-0.78, 1.165] },
+  serpe: { length: 0.51, blade: [0.12, 0.405], radius: 0.045, second: null, edge: 'x+', x: 0.012 },
+  gourdin: { length: 0.92, blade: [0.46, 0.755], radius: 0.062, second: [0, -0.11, 0], edge: 'both', y: [-0.15, 0.765] },
+  faux: { length: 1.68, blade: [0.86, 0.9], radius: 0.04, second: [0, -0.44, 0], edge: 'x+', y: [-0.74, 0.955], x: 0.04, line: [0.029, 0.9, 0.465, 0.856] },      // line: a blade that leaves the haft sideways, x and y of its two ends
+  troncon: { length: 0.58, blade: [0.09, 0.435], radius: 0.024, second: null, edge: 'both' },
+  beche: { length: 1.65, blade: [0.68, 0.945], radius: 0.06, second: [0, -0.4, 0], edge: 'both', y: [-0.71, 0.955] },
 };
 
-// { meshes: {id: geometry}, defs: {id: numbers}, map: texture, material: set by the caller (stage.rigidMaterial({ map })) }
+// { meshes: {id: geometry}, defs: {id: numbers}, maps: {weapons, tools: textures}, sheet: {id: which one}, material: set by the caller, one or a function of the id }
 export async function loadWeapons(base) {
   const defs = {}; for (const k in BLADES) defs[k] = { ...BLADES[k] };
-  const out = { meshes: {}, defs, map: null, material: null };
+  const out = { meshes: {}, defs, maps: {}, sheet: {}, material: null, get map() { return this.maps.weapons || null; } };
   const j = await json(`${base}weapons.json`); if (j) for (const k in j) defs[k] = { ...defs[k], ...j[k] };
   try {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-    const g = await new GLTFLoader().loadAsync(`${base}weapons.glb`);
-    g.scene.updateMatrixWorld(true);
-    g.scene.traverse((o) => { if (!o.isMesh) return; const n = o.name in defs ? o.name : o.parent?.name; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); if (n) out.meshes[n] = geo; out.map ||= o.material.map; });
+    await Promise.all(['weapons', 'tools'].map(async (file) => {
+      const g = await new GLTFLoader().loadAsync(`${base}${file}.glb`); g.scene.updateMatrixWorld(true);
+      g.scene.traverse((o) => { if (!o.isMesh) return; const n = o.name in defs ? o.name : o.parent?.name; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); if (n) { out.meshes[n] = geo; out.sheet[n] = file; } out.maps[file] ||= o.material.map; });
+    }));
   } catch { /* plain blades are drawn instead */ }
   return out;
 }

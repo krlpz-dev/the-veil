@@ -10,10 +10,10 @@ export class Flayed extends Brain {
   constructor(e) {
     super(e);
     this.home = 'hunt';
-    this.claw = e.blows.claw1 ? 'claw1' : 'claw2';
     this.stopAt = e.rng.range(2.25, 2.8);
     this.itch = e.rng.range(3, 8); this.idle = 0; this.seen = ''; this.met = false;
   }
+  get claw() { return this.e.blows.claw1 ? 'claw1' : 'claw2'; }                          // the blow that leaves without being thought of
   go(state, until = 0) { return super.go(state, IDLE[state] ? until * this.haste : until); }
   step(dt) {
     if (this.e.aware && READY[this.state] && this.comes(dt)) return;
@@ -40,9 +40,11 @@ export class Flayed extends Brain {
     if (e.still) { if (e.d < 4.5) { e.watch(); e.eyesTo = 0.5; } else e.eyesTo = 0; return; }        // it knows. It does not move.
     if (e.suspicion > 0.4) { this.idle = 0.6; if (e.suspicion > 0.7) e.watch(); }
     else if (this.idle <= 0 && (this.itch -= dt) <= 0) { this.itch = this.rng.range(4, 9); this.idle = this.rng.range(0.7, 1.6); }
-    if (this.idle > 0) this.idle -= dt; else if (e.spawn.pose !== 'stand') e.pose('scratch');
+    if (this.idle > 0) this.idle -= dt; else if (e.spawn.pose !== 'stand') this.toil();
     if (e.suspect(dt)) e.notice();
   }
+
+  toil() { this.e.pose('scratch'); }
 
   // Far from you: the head, the shoulders, a second of nothing. In arm's reach: it whirls round.
   turn() {
@@ -145,11 +147,13 @@ export class Flayed extends Brain {
     if (e.d < 3.3 && this.heroBusy && this.ctx.hero.target !== e && this.t > 0.15 && this.rng.chance(dt * 8)) { this.decide(); return; }      // your back is turned, or your blade is in somebody
     if ((this.itch -= dt) <= 0) {
       this.itch = this.rng.range(1.2, 3);
-      if (this.rng.chance(0.4)) { e.gesture('scratch', this.rng.range(0.5, 1), { then: 'wait', face: 0.6 }); return; }
+      if (this.rng.chance(0.4) && this.fidgets()) return;
       if (this.rng.chance(0.5)) { e.director.voice(e, 'idle'); }
     }
     if (this.t > this.until && this.t > 0.2) this.decide();
   }
+
+  fidgets() { this.e.gesture('scratch', this.rng.range(0.5, 1), { then: 'wait', face: 0.6 }); return true; }
 
   after(name, landed) {
     const e = this.e;

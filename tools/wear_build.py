@@ -332,7 +332,7 @@ def export(path, parts, pages):
 def build(pid, spec, body, out, work, start):
     t0 = time.time()
     log = lambda *a: print(f'{pid} {time.time() - t0:5.1f}s', *a, flush=True)
-    keep = os.path.join(work, pid + '_shape.npz')
+    keep = os.path.join(work, spec.get('shape', pid) + '_shape.npz')                      # some only have a page of their own, on somebody else's shape
     if start and os.path.exists(keep):
         z = np.load(keep, allow_pickle=True)
         m = Mesh(z['V'], z['F'], z['W'], {'uv': z['uv'], 'n': z['n']}, z['lab'])
@@ -357,7 +357,7 @@ def build(pid, spec, body, out, work, start):
     x = lambda p, q: p[..., 0] * q[..., 1] - p[..., 1] * q[..., 0]
     spec['ppm'] = np.sqrt(np.abs(x(u[:, 1] - u[:, 0], u[:, 2] - u[:, 0])).sum() / np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1).sum())
     pages = paint(baked, spec, log)
-    parts = spec['parts'](m, planes) if 'parts' in spec else {pid: soup(m)}
+    parts = {} if 'shape' in spec else spec['parts'](m, planes) if 'parts' in spec else {pid: soup(m)}
     export(os.path.join(out, pid + '.glb'), parts, pages)
     log({k: (len(r['idx']), len(r['pos'])) for k, r in parts.items()}, f'{os.path.getsize(os.path.join(out, pid + ".glb")) / 1e3:.0f} KB')
 

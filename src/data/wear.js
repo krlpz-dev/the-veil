@@ -35,10 +35,11 @@ const pairs = (...l) => l.map(([a, b]) => a * 12 + b);
 const COAT_CUTS = pairs([0, 1], [1, 3], [3, 4], [1, 5], [5, 6], [0, 7], [0, 9], [7, 9]), HOOD_CUTS = pairs([1, 2]), BOOT_CUTS = pairs([7, 8], [9, 10]);
 const NAVY = [0.62, 0.8, 1.12];
 
-// look: { hair, beard, top, legs, cape, dyes: { hair, skin, top, legs, cape } }. Gives back the meshes to put together: { file, mesh, slot, dye }, what covers what, and the cape that hangs.
+// look: { hair, beard, top, legs, cape, dyes: { hair, skin, top, legs, cape }, flayed }. Gives back the meshes to put together: { file, mesh, page, slot, dye }, what covers what, and the cape that hangs.
+// flayed: he has scratched himself to the bone. The same body with another page: what is under the skin.
 export function layersOf(look) {
   const { top, legs, cape } = look, coat = top === 'coat', hood = cape === 'hood', d = look.dyes || {}, out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
-  const add = (file, mesh, slot, dye) => out.push({ file, mesh, slot: SLOT[slot], dye: dye || null }), close = (l) => l.forEach((p) => closed.add(p));
+  const add = (file, mesh, slot, dye) => out.push({ file, mesh, page: look.flayed && slot === 'flesh' ? 'flayed' : file, slot: SLOT[slot], dye: dye || null }), close = (l) => l.forEach((p) => closed.add(p));
   if (hood) { add('hood', 'hood', 'cape', d.cape); if (!coat) add('hood', 'strap', 'cape', d.cape); add('hood', 'cuts', 'cape'); close(HOOD_CUTS); }
   else { add('body', 'head', 'flesh', d.skin); if (look.hair) add(look.hair, look.hair, 'hair', d.hair); if (look.beard) add(look.beard, look.beard, 'beard', d.hair); }
   if (!hood && (cape || coat)) add('mantle', 'mantle', 'cape', cape ? d.cape : NAVY);          // the coat alone still has its own shoulders
@@ -56,6 +57,16 @@ const SHADES = [[1, 1, 1], [1.5, 1.32, 1.12], [2.1, 1.75, 1.3], [0.62, 0.62, 0.6
 export function somebody(rng) {
   const p = (l) => l[Math.floor(rng.next() * l.length)];
   return { hair: p(HAIR), beard: rng.next() < 0.6 ? p(BEARD) : null, top: BARE.top, legs: BARE.legs, cape: BARE.cape, dyes: { hair: p(SHADES), skin: p(SKIN), shirt: p(CLOTH), legs: p(WOOL) } };
+}
+// One of those who have scratched themselves to the bone, in what is left of his clothes. as: which ones, any if it is not said.
+export const FOLK = {
+  plain: { top: 'shirt', legs: 'rags', cape: null }, worker: { top: 'jerkin', legs: 'rags', cape: null }, shawl: { top: 'shirt', legs: 'rags', cape: 'mantle' },
+  booted: { top: 'jerkin', legs: 'boots', cape: null }, reaper: { top: 'shirt', legs: 'rags', cape: 'hood' },
+};
+const FILTH = [[0.42, 0.4, 0.385], [0.33, 0.325, 0.325], [0.47, 0.43, 0.39], [0.37, 0.32, 0.3]], MUD = [[0.58, 0.56, 0.54], [0.46, 0.47, 0.48], [0.64, 0.57, 0.5]], NIGHT = [[0.36, 0.36, 0.38], [0.29, 0.28, 0.28], [0.44, 0.4, 0.37]], OPEN = [[1, 1, 1], [0.86, 0.8, 0.78], [0.66, 0.6, 0.6], [0.44, 0.41, 0.43]];      // the last one is turning black
+export function villager(rng, as = null) {
+  const p = (l) => l[Math.floor(rng.next() * l.length)], hair = rng.next() < 0.3 ? 'hair_mane' : null;
+  return { flayed: true, hair, beard: null, ...FOLK[as || p(Object.keys(FOLK))], dyes: { skin: p(OPEN), shirt: p(FILTH), top: p(MUD), legs: p(MUD), cape: p(NIGHT), hair: p(MUD) } };
 }
 // The same somebody, read back from a save: only what exists is kept.
 export function cleanLook(l) {

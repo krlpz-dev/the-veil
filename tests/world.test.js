@@ -11,6 +11,7 @@ import { shape, VARIANTS } from '../src/world/shapes.js';
 import { KINDS } from '../src/data/biomes.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { makeRng } from '../src/core/rng.js';
+import { wrapPi } from '../src/core/mathx.js';
 import * as M from '../src/game/meta.js';
 import { existsSync, readFileSync } from 'node:fs';
 
@@ -85,7 +86,7 @@ function check(z, node, tag) {
   if (z.floor.abyss) { for (const p of z.props) if (!p.y && !HANGS.test(p.id) && !onFloor(p.x, p.z, w)) fail(`${p.id} floats at ${p.x} ${p.z}`); for (const l of z.lights) if (!l.far && !onFloor(l.x, l.z, w) && room(z, l.x, l.z) > 0.35) fail(`light ${l.kind} floats`); }
   for (const s of z.solids) { if (s.prop !== undefined && !z.props[s.prop]) fail('solid of nothing'); if (s.wall !== undefined && !z.walls[s.wall]) fail('solid of no wall'); if (!(s.r > 0) || !(s.h > 0)) fail('flat solid'); }
   for (const k of ['fire', 'page', 'loot']) if (z.marks[k] && !reach(z.marks[k].x, z.marks[k].z, 1.35)) fail(`${k} out of reach`);
-  if (z.kind === 'depart') { const { chest: c, stash } = z.marks; if (!c || !reach(c.x, c.z, 1.35)) fail('nothing to open'); else if (Math.hypot(c.x - z.entry.x, c.z - z.entry.z) > 3.4) fail('his things are far away'); if (!(stash?.length > 1) || stash.some((q) => !reach(q.x, q.z, 1.1))) fail('nothing to look for'); if (!z.spawns.length || z.spawns.some((q) => !/^frais/.test(q.type) || !q.weak)) fail('somebody strong is there'); }
+  if (z.kind === 'depart') { const { chest: c, stash } = z.marks; if (!c || !reach(c.x, c.z, 1.35)) fail('nothing to open'); else if (Math.hypot(c.x - z.entry.x, c.z - z.entry.z) > 3.4) fail('his things are far away'); if (!(stash?.length > 1) || stash.some((q) => !reach(q.x, q.z, 1.1))) fail('nothing to look for'); if (!z.spawns.length || z.spawns.some((q) => !/^(frais|gueux)/.test(q.type) || !q.weak)) fail('somebody strong is there'); }
   if (z.kind === 'feu') { const f = z.marks.fire; if (!f || !z.camp) fail('no fire'); else if (z.props.filter((p) => Math.hypot(p.x - f.x, p.z - f.z) < 3.4 && !PLANT.test(p.id)).length < 5) fail(`${z.camp}: nothing left round the fire`); } if (z.kind === 'page' && !z.marks.page) fail('no page'); if (z.kind === 'boss' && !z.marks.medallion) fail('no medallion'); if ((z.kind === 'feu' || z.kind === 'page' || z.kind === 'silence') && z.spawns.some((s) => !s.still && s.type !== 'precedent')) fail('somebody in a safe place');
   if (z.marks.lady) { const p = z.marks.lady; if (!onFloor(p.x, p.z, w) || Math.hypot(p.x - z.entry.x, p.z - z.entry.z) < 9) fail('the lady is badly placed'); }
   const n = z.splat.w * z.splat.h * 4; if (z.splat.data.length !== n || z.splat.w !== Math.round(W * 4) || z.splat.h !== Math.round(L * 4)) fail('splat size');
@@ -114,6 +115,20 @@ test('every thing put down is painted, every painting is used', (t) => {
   for (const biome of Object.keys(SCENES)) for (const kind of kindsOf(biome)) for (let s = 0; s < 24; s++) { const z = generateZone(nodeOf(biome, kind, s)); for (const p of z.props) { used.add(p.id); if (!env.props[p.id]) miss.add(p.id); } for (const d of z.decals) { used.add(d.id); if (!env.decals[d.id]) miss.add(d.id); } }
   for (const l of Object.values(VARIANTS)) for (const id of l) if (!env.props[id]) miss.add(id);
   assert.deepEqual([...miss], []); const idle = [...Object.keys(env.props), ...Object.keys(env.decals)].filter((k) => !used.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 8, idle.join(' '));
+});
+
+test('the villagers: two ways of being dressed in one place, one scythe, one fork, and the work of each where it can be done', () => {
+  const jobs = {}, tools = {}; let places = 0, n = 0;
+  for (const biome of ['foret', 'ruines', 'cour']) for (const kind of ['solitude', 'solitude', 'meute', 'embuscade', ...(biome === 'foret' ? ['depart'] : [])]) for (let i = 0; i < 24; i++) {
+    const seed = ++n, z = generateZone({ id: 'v', biome, kind, seed, step: 1 + (seed % 7), exits: [{ side: 'only', next: 'feu', to: null }] }), l = z.spawns.filter((s) => s.type === 'gueux'), where = `${biome}/${kind}/${seed}`; if (!l.length) continue; places++;
+    const worn = new Set(l.filter((s) => s.weapon !== 'faux').map((s) => `${s.look.top} ${s.look.legs} ${s.look.cape}`)); assert.ok(worn.size <= 2, `${where}: ${worn.size} ways of being dressed`); for (const t of ['faux', 'fourche']) assert.ok(l.filter((s) => s.weapon === t).length < 2, `${where}: more than one ${t}`);
+    for (const s of l) {
+      jobs[s.pose] = (jobs[s.pose] || 0) + 1; tools[s.weapon] = (tools[s.weapon] || 0) + 1; assert.ok(s.look.flayed && (s.weapon === '' || ENEMIES.gueux.weapons.includes(s.weapon)), where); assert.equal(s.look.cape === 'hood', s.weapon === 'faux', where);
+      if (s.at) { const dx = s.at.x - s.x, dz = s.at.z - s.z, d = Math.hypot(dx, dz); assert.ok(d > 0.75 && d < 1.2, `${where}: ${s.pose} from ${d.toFixed(2)} m`); assert.ok(Math.abs(wrapPi(Math.atan2(dx, dz) - s.yaw)) < 0.05, `${where}: he looks elsewhere`); }
+      if (s.pose === 'butcher') assert.ok(z.props.some((p) => p.id.startsWith('corpse_lying') && Math.hypot(p.x - s.at.x, p.z - s.at.z) < 0.01), where + ': nobody under the iron');
+    }
+  }
+  for (const j of ['reap', 'dig', 'hew', 'butcher', 'stand', 'lie']) assert.ok(jobs[j] > 2, `${j} ${jobs[j]}`); for (const t of [...ENEMIES.gueux.weapons, '']) assert.ok(tools[t] > 3, `${t} ${tools[t]}`); assert.ok(places > 90, 'places ' + places);
 });
 
 test('a place is built in less than 15 ms', () => {

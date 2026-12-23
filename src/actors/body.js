@@ -25,7 +25,7 @@ import { weaponShape } from '../physics/piece.js';
 // Everything is flat arrays in world space; three.js only receives the result.
 const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), HIP = { x: 0, y: 0, z: 0 };
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-const HEFT = { epee_rouillee: 1.05, hachette: 0.9 }, bit = (s) => 1 << s;
+const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3 }, bit = (s) => 1 << s;
 const LEGLESS = bit(SEG.pelvis) | bit(SEG.thighL) | bit(SEG.shinL) | bit(SEG.thighR) | bit(SEG.shinR);
 // a: where it begins, b: where it ends, p and q: the same one step ago, r: radius
 const edge = () => ({ ax: 0, ay: 0, az: 0, bx: 0, by: 0, bz: 0, px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, r: 0.02, on: false });
@@ -47,7 +47,7 @@ export class Body {
     this.rag = null; this.still = 0; this.loose = [];
 
     this.capsules = asset.capsules.map((c) => ({ ...edge(), seg: c.seg, joint: c.joint, la: c.a, lb: c.b, r: c.r, on: true }));
-    this.skull = this.capsules.find((c) => c.seg === SEG.head) || this.capsules[0]; this.blade = edge(); this.haft = edge(); this.fists = { R: edge(), L: edge() }; this.weapon = null; this.def = null; this.heft = 1; this.reach = 0.75;
+    this.skull = this.capsules.find((c) => c.seg === SEG.head) || this.capsules[0]; this.blade = edge(); this.haft = edge(); this.fists = { R: edge(), L: edge() }; this.weapon = null; this.def = null; this.edge = null; this.heft = 1; this.reach = 0.75;
 
     this.vx = 0; this.vz = 0; this.ax = 0; this.az = 0; this.leanX = 0; this.leanZ = 0; this.lastX = NaN; this.lastZ = 0; this.lastYaw = 0; this.spin = 0;
     this.target = new Float32Array(3); this.looking = this.auto = false; this.lookYaw = 0; this.lookPitch = 0; this.lookW = 0; this.headFwd = new Float32Array(3); qirot(this.headFwd, 0, asset.skel.bindQuat, J.Head * 4, 0, 0, 1);
@@ -92,6 +92,7 @@ export class Body {
     this.anim.kit = WEAPONS[id]?.class || 'sword';
     this.heft = WEAPONS[id]?.weight ?? HEFT[id] ?? 1; this.blade.on = this.haft.on = !!d; this.reach = 0.75 * this.scale; this.left.w = 0; if (!d) return;
     const g = this.asset.grip.R; this.gp = Float32Array.from(g.pos); this.gq = Float32Array.from(g.quat); qnorm(this.gq, 0); this.held = 0;
+    this.edge = d.line || [d.x || 0, d.blade[0], d.x || 0, d.blade[1]];                                      // where the iron begins and where it ends: most follow the handle, a scythe leaves it
     this.blade.r = d.radius || 0.022; this.haft.r = 0.02; this.haft.on = d.blade[0] > 0.25; this.reach = 0.62 * this.scale + d.blade[1];
     if (this.material) {
       const own = this.weapons?.meshes?.[id], m = this.weapons?.material, model = own ? (typeof m === 'function' ? m(id) : m) : this.weapons?.plain;
@@ -226,7 +227,7 @@ export class Body {
   }
   // Steel does not go into the ground: the wrist gives, the point scrapes along.
   ground() {
-    const h = J.RightHand, h3 = h * 3, p = this.pos, low = this.y + 0.015; this.weaponAt(V, 0, Q, 0); qrot(V, 3, Q, 0, this.def.x || 0, this.def.blade[1], 0); const y = V[1] + V[4]; if (y >= low) { this.scraping = false; return; }
+    const h = J.RightHand, h3 = h * 3, p = this.pos, low = this.y + 0.015; this.weaponAt(V, 0, Q, 0); qrot(V, 3, Q, 0, this.edge[2], this.edge[3], 0); const y = V[1] + V[4]; if (y >= low) { this.scraping = false; return; }
     const dx = V[0] + V[3] - p[h3], dy = y - p[h3 + 1], dz = V[2] + V[5] - p[h3 + 2], l = Math.hypot(dx, dy, dz), f = Math.hypot(dx, dz) || 1e-3, a = Math.min(Math.asin(clamp((low - p[h3 + 1]) / l, -1, 1)) - Math.asin(clamp(dy / l, -1, 1)), 1.4);
     qexp(Q, 12, (-dz / f) * a, 0, (dx / f) * a); qmul(this.quat, h * 4, Q, 12, this.quat, h * 4); qnorm(this.quat, h * 4);
     if (!this.scraping) { this.scraping = true; const v = this.blade, s = Math.hypot(v.bx - v.qx, v.by - v.qy, v.bz - v.qz) / this.dt; if (s > 4 && this.ready) bus.emit('scrape', { who: this.owner || this, x: V[0] + V[3], z: V[2] + V[5], speed: s }); }
@@ -238,13 +239,13 @@ export class Body {
     const { pos, quat } = this;
     for (const c of this.capsules) { const j = c.joint, k = j * 4, x = pos[j * 3], y = pos[j * 3 + 1], z = pos[j * 3 + 2]; qrot(V, 0, quat, k, c.la[0], c.la[1], c.la[2]); qrot(V, 3, quat, k, c.lb[0], c.lb[1], c.lb[2]); move(c, V[0] + x, V[1] + y, V[2] + z, V[3] + x, V[4] + y, V[5] + z); }
     if (this.weapon) {
-      const d = this.def, x = d.x || 0; this.weaponAt(V, 0, Q, 0); this.sheath.place(V, 0, Q, 0); this.along(this.blade, x, d.blade[0], d.blade[1]); if (this.haft.on) this.along(this.haft, 0, 0.1, x ? d.blade[1] : d.blade[0]);
+      const d = this.def, x = d.x || 0, e = this.edge; this.weaponAt(V, 0, Q, 0); this.sheath.place(V, 0, Q, 0); this.along(this.blade, e[0], e[1], e[2], e[3]); if (this.haft.on) this.along(this.haft, 0, 0.1, 0, x ? d.blade[1] : d.blade[0]);
       if (this.wmesh) this.carry(this.wmesh, V, Q); if (this.sheath.mesh) this.carry(this.sheath.mesh, this.sheath.p, this.sheath.q);
     }
     { const o = this.other; if (o.mesh) this.carry(o.mesh, o.p, o.q); if (this.smesh) this.carry(this.smesh, o.p, o.q); } if (this.small) { this.palm(V, Q); this.carry(this.small, V, Q); }
     this.fist(this.fists.R, J.RightForeArm, J.RightHand, SEG.foreR, this.asset.fists.R); this.fist(this.fists.L, J.LeftForeArm, J.LeftHand, SEG.foreL, this.asset.fists.L);
   }
-  along(s, x, y0, y1) { qrot(V, 3, Q, 0, x, y0, 0); qrot(V, 6, Q, 0, x, y1, 0); move(s, V[0] + V[3], V[1] + V[4], V[2] + V[5], V[0] + V[6], V[1] + V[7], V[2] + V[8]); }
+  along(s, x0, y0, x1, y1) { qrot(V, 3, Q, 0, x0, y0, 0); qrot(V, 6, Q, 0, x1, y1, 0); move(s, V[0] + V[3], V[1] + V[4], V[2] + V[5], V[0] + V[6], V[1] + V[7], V[2] + V[8]); }
   // From the middle of the forearm to the knuckles.
   fist(s, e, h, seg, f) { const p = this.pos, a = e * 3, b = h * 3; s.on = !(this.missing & bit(seg)); s.r = f.r; qrot(V, 9, this.quat, h * 4, f.x, f.y, f.z); move(s, (p[a] + p[b]) / 2, (p[a + 1] + p[b + 1]) / 2, (p[a + 2] + p[b + 2]) / 2, p[b] + V[9], p[b + 1] + V[10], p[b + 2] + V[11]); }
 
