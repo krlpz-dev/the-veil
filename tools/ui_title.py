@@ -1,51 +1,62 @@
 #!/usr/bin/env python3
-"""The Lady of the title: from one tall engraving, the picture the title prints and the map of what floats in it.
+"""The Lady of the title: from one tall painting on black, the picture the title prints and the map of what the wind takes in it.
 
-    python3 tools/ui_title.py lady.png [public/assets/ui]
+    python3 tools/ui_title.py lady.png [public/assets/ui] [--look]
 
-title.webp      the engraving, grey, a little sharper than drawn
-title_map.webp  R: how much this part of her floats (0 face, hands and bust, 1 the ends of the veils). G: what is her (1) and what is behind her (0). Small and soft.
+title.webp      the painting, grey: the paper is black, the folds stand out, and nothing of the cloth is quite white
+title_map.webp  R: how much the wind moves this part (0 her face, her body and her arms, 1 the ends of the cloth). G: what is her (1) and what is behind her (0).
+                B: how far along the cloth, from her body outwards. Small and soft.
 """
 import sys
 from pathlib import Path
+import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
 
-src = Image.open(sys.argv[1]).convert('L')
-out = Path(sys.argv[2] if len(sys.argv) > 2 else Path(__file__).resolve().parent.parent / 'public/assets/ui')
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+out = Path(args[1] if len(args) > 1 else Path(__file__).resolve().parent.parent / 'public/assets/ui')
+src = cv2.imread(args[0], cv2.IMREAD_GRAYSCALE)
+SH, SW = src.shape
 W, H = 810, 1440
 
-im = src.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.1, 60, 0))
-a = np.asarray(im).astype(np.float32)
-# the paper of the engraving is not quite black: it is, here
-a = np.clip((a - 14) * 255 / (255 - 14), 0, 255)
-# the last lines of the dress go out before the edge of the picture, where one reads
-y = np.linspace(0, 1, H)[:, None]
-a *= 1 - np.clip((y - 0.745) / 0.115, 0, 1) ** 1.3 * 0.94
-Image.fromarray(a.astype(np.uint8)).save(out / 'title.webp', quality=80, method=6)
+# The cloth hides her: two shadows under it say too much (centre, half axes, angle, in thousandths of the width and of the height).
+a = src.astype(np.float32)
+for cx, cy, rx, ry, turn in ((503, 499, 62, 27, -28), (330, 508, 34, 22, 20)):
+    m = np.zeros_like(src)
+    cv2.ellipse(m, (round(cx * SW / 1000), round(cy * SH / 1000)), (round(rx * SW / 1000), round(ry * SH / 1000)), turn, 0, 360, 255, -1)
+    s = 8                                                                    # the shade is taken from around it, the weave stays its own
+    low = cv2.GaussianBlur(a, (0, 0), 14)
+    small = cv2.resize(low, (SW // s, SH // s), interpolation=cv2.INTER_AREA).astype(np.uint8)
+    fill = cv2.inpaint(small, cv2.resize(m, (SW // s, SH // s), interpolation=cv2.INTER_NEAREST), 9, cv2.INPAINT_TELEA)
+    fill = cv2.GaussianBlur(cv2.resize(fill.astype(np.float32), (SW, SH), interpolation=cv2.INTER_CUBIC), (0, 0), 10)
+    k = cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 16)
+    a = a + np.maximum(fill - low, 0) * k
 
-# her outline, veils included, in thousandths of the width and of the height
-HER = [(486, 232), (572, 252), (612, 305), (672, 380), (765, 428), (752, 495), (695, 530), (750, 566), (806, 614), (902, 676), (896, 722), (820, 752), (840, 806), (766, 846), (700, 872), (490, 886), (287, 864), (150, 832),
-       (190, 770), (84, 700), (72, 664), (190, 606), (260, 586), (218, 494), (150, 462), (156, 366), (300, 330), (355, 292), (408, 246)]
+a = cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA)
+a = np.clip((a - 13) / (232 - 13), 0, 1)
+# Folds: what is darker than its surroundings gets darker still, so that four or five inks are enough to say it.
+wide = cv2.GaussianBlur(a, (0, 0), 26)
+near = cv2.GaussianBlur(a, (0, 0), 1.1)
+b = np.clip(a + (a - wide) * 0.55 * np.clip(a * 3, 0, 1) + (a - near) * 0.9, 0, 1)
+b = np.clip(b, 0, 1) ** 1.62 * 0.86
+cv2.imwrite(str(out / 'title.webp'), (b * 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 84])
+
 w, h = 180, 320
-m = Image.new('L', (w * 4, h * 4), 0)
-ImageDraw.Draw(m).polygon([(x / 1000 * w * 4, y / 1000 * h * 4) for x, y in HER], fill=255)
-m = m.resize((w, h), Image.LANCZOS)
-her = np.asarray(m.filter(ImageFilter.GaussianBlur(4))).astype(np.float32) / 255
-
-# what does not move: capsules from the head to the belt, from the shoulders to the hands
+her = cv2.resize(cv2.morphologyEx((cv2.GaussianBlur(a, (0, 0), 2) > 0.11).astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((13, 13), np.uint8)), (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+her = cv2.GaussianBlur(her, (0, 0), 1.4)
+# what does not move: capsules, in heights of the picture, from a view of it 765 wide and 1360 tall
 yy, xx = np.mgrid[0:h, 0:w]; px = (xx + .5) / w * (W / H); py = (yy + .5) / h
 def capsule(x0, y0, x1, y1, r0, r1):
-    ax, ay, bx, by = x0 * W / H, y0, x1 * W / H, y1
+    ax, ay, bx, by, r0, r1 = (v / 1360 for v in (x0, y0, x1, y1, r0, r1))
     t = np.clip(((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1)
     return np.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)) - (r0 + t * (r1 - r0))
-d = np.minimum.reduce([capsule(.5, .30, .5, .47, .066, .085), capsule(.5, .47, .5, .57, .085, .07), capsule(.36, .52, .5, .45, .035, .03), capsule(.64, .52, .5, .45, .035, .03)])
-floats = np.clip(d / 0.20, 0, 1) ** 1.25
-floats = np.maximum(floats, np.clip((py - .60) / .30, 0, 1) * 0.55)          # the dress hangs, and hangs less and less
-r = np.asarray(Image.fromarray((floats * her * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)))
-rgb = np.dstack([r, (her * 255).astype(np.uint8), np.zeros_like(r)])
-Image.fromarray(rgb).save(out / 'title_map.webp', lossless=True, method=6)
+body = np.minimum.reduce([capsule(372, 360, 378, 420, 74, 70), capsule(400, 580, 375, 780, 150, 116), capsule(350, 900, 350, 1360, 122, 130), capsule(255, 580, 207, 1100, 26, 30), capsule(520, 760, 592, 1130, 46, 34)])
+far = np.clip(body / 0.24, 0, 1)
+r = np.clip(body / 0.15, 0, 1) ** 1.15
+r = np.maximum(r, np.clip((py - .74) / .26, 0, 1) ** 1.3 * 0.22)             # the cloth round her legs hangs, a little of the wind gets there
+soft = lambda v, s: cv2.GaussianBlur(v.astype(np.float32), (0, 0), s)
+rgb = np.dstack([soft(r, 4), her, soft(far, 4)])
+cv2.imwrite(str(out / 'title_map.webp'), (rgb[..., ::-1] * 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 101])
 print({p: (out / p).stat().st_size for p in ('title.webp', 'title_map.webp')})
 if '--look' in sys.argv:
-    o = np.asarray(im.resize((w * 4, h * 4))).astype(np.float32); k = np.asarray(Image.fromarray(rgb).resize((w * 4, h * 4))).astype(np.float32)
-    Image.fromarray(np.clip(np.dstack([o * .6 + k[..., 0] * .5, o * .6 + k[..., 1] * .18, o * .6]), 0, 255).astype(np.uint8)).save('/tmp/look/map.jpg', quality=88)
+    o = cv2.cvtColor((b * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR).astype(np.float32); k = cv2.resize(rgb[..., ::-1] * 255, (W, H), interpolation=cv2.INTER_CUBIC)
+    cv2.imwrite('/tmp/look/title_map.jpg', np.hstack([o, np.clip(o * .5 + k * .5, 0, 255)]), [cv2.IMWRITE_JPEG_QUALITY, 88])

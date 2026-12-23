@@ -18,40 +18,34 @@ float curls(vec2 q) { vec2 a = q; for (int i = 0; i < 4; i++) a -= (turn(a * .9)
 float smoke(vec2 q) { return smoothstep(.17, .56, mist(q * vec2(.8, 1.3) + vec2(uT * .007, uT * .012)) * mist(q * vec2(1.9, 2.7) + vec2(.4 - uT * .011, uT * .021))); }
 `;
 
-// Distances are in heights of the picture, from the light between her hands.
+// Distances are in heights of the picture, from her heart. The wind comes from the left.
 const LADY = /* glsl */`
-uniform sampler2D uPic, uMap; uniform vec3 uFit, uTouch;       // where her hands are and how tall the picture is, in dots | a finger: where, how much
-uniform vec4 uHer; uniform float uWhite, uWide, uDim;          // how much of her is gone, how bright, her lids, how many of the rays are lit | the white | width of the picture for a height of one | all of it, on its way out
-const vec2 HEART = vec2(.5, .452), HALO = vec2(.5014, .2906);
+uniform sampler2D uPic, uMap; uniform vec3 uFit, uTouch;       // where her heart is and how tall the picture is, in dots | a finger: where, how much
+uniform vec4 uHer; uniform float uWhite, uWide, uDim;          // how much of her is gone, what she gives off, how high the light has come on her, her breath | the white | width of the picture for a height of one | all of it, on its way out
+const vec2 HEART = vec2(.475, .400), FACE = vec2(.468, .285), MOUTH = vec2(.4647, .3165), WIND = vec2(.80, -.42);
 vec2 at(vec2 q) { return HEART + vec2(q.x / uWide, q.y); }
+float threads(vec2 q) { q = vec2(dot(q, vec2(.885, -.465)), dot(q, vec2(.465, .885))) + turn(q * 1.3 + .2) * .05; return mist(q * vec2(.9, 3.6) + .1) * .62 + mist(q * vec2(2.3, 9.7) + .6) * .38; }   // drawn out along the wind
 void main() {
-  vec2 p = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y), q = (p - uFit.xy) / uFit.z, u = at(q), m = texture(uMap, u).rg, r, n;
-  float t = uT, R = length(q) + 1e-4, ph, gone = uHer.x, light = uHer.y; r = q / R; n = vec2(-r.y, r.x); ph = atan(r.y, r.x);
-  // the air in her veils: it runs along them, away from her
-  vec2 k = q - uTouch.xy; float near = exp(-dot(k, k) * 70.) * uTouch.z;
-  vec2 d = n * (.0082 * sin(R * 17. - t * 1.05 + ph * 2.) + .0044 * sin(R * 33. - t * 1.8 - ph * 3.)) + r * .0042 * sin(R * 12. - t * .8 + ph * 4.) + turn(q * .9 + vec2(.02, .03) * t) * .0060 - k * near * .30;
-  vec2 s = q + d * m.r * (1. + 1.3 * gone);
-  // she goes: the ends of her veils first, her face and what she holds last, when the light has taken them
-  float C = length(q - vec2(0., clamp(q.y, -.17, .02))), g = clamp((gone * 2.35 - clamp(1.08 - C / .42, 0., 1.05) - .25 - (mist(q * 1.9 + .31) - .5) * .5 * smoothstep(.02, .16, C)) / .75, 0., 1.);
-  if (g > 0.) { float a = g * g * .050; for (int i = 0; i < 8; i++) s -= (turn(s * 1.15 + vec2(0., t * .015)) * 1.25 + turn(s * 2.6 + .4) * .26 + vec2(0., -.50)) * a; }
-  vec2 w = at(s); float v = pow(clamp((textureLod(uPic, w, g * 3.).r - .04) / .80, 0., 1.), .92);
-  // what stands behind her head: light goes round in it, and it fills while the night is on its way
-  vec2 h = (w - HALO) * vec2(uWide, 1.); float hr = length(h), ha = fract(atan(h.x, -h.y) / 6.2831853), ring = smoothstep(.080, .086, hr) * smoothstep(.150, .130, hr) * (1. - m.g);
-  v *= mix(1., (.50 + 1.05 * mist(vec2(ha * 2., t * .024))) * mix(.30, 1.25, smoothstep(uHer.w + .03, uHer.w - .005, ha)), ring);
-  // her lids
-  if (uHer.z > 0. && g < .6) for (int i = 0; i < 2; i++) {
-    vec2 e = (w - vec2(i == 0 ? .4710 : .5302, .2997)) / vec2(i == 0 ? .0136 : .0143, .0036); float x = 1. - e.x * e.x; if (x <= 0. || abs(e.y) > 2.) continue;
-    float up = -1.05 * x, low = 1.02 * x, edge = mix(up, low, uHer.z), skin = pow(clamp((textureLod(uPic, w + vec2(0., -.0062 - .0036 * (e.y - up)), 1.5).r - .04) / .80, 0., 1.), .92);
-    if (e.y > up - .30 && e.y < edge) v = mix(v, max(skin, .52), smoothstep(0., .3, uHer.z)); v = mix(v, .13, smoothstep(.42, .16, abs(e.y - edge)) * smoothstep(0., .22, x) * smoothstep(0., .2, uHer.z));
-  }
-  // what she gives off
-  float far = exp(-R * 4.2), bloom = textureLod(uPic, at(q + d * m.r), 4.5).r * .5 + textureLod(uPic, u, 6.).r * .9;
-  v = v * (1. + light * .45 * far) + light * (exp(-R * R * 80.) * .34 + bloom * .36 * (1. - .75 * g)) + near * .10;
-  if (g > 0.) { float holes = smoothstep(g * 1.25 - .34, g * 1.25 + .16, mist(s * 2.1 + .7)); v *= mix(1., holes, smoothstep(0., .12, g)) * (1. + .9 * g); }
-  v += smoke(q) * .17 * smoothstep(-.02, .44, q.y);
-  for (int j = 0; j < 2; j++) {                                              // dust, in the light
-    float c = 52. + 18. * float(j), z = float(j) * 7.; vec2 b = p + vec2(sin(t * .22 + z) * 9., t * (5. + 3. * float(j))), id = floor(b / c), f = b - id * c - (vec2(dice(id + z), dice(id + z + 31.)) * .8 + .1) * c;
-    if (max(abs(f.x), abs(f.y)) < .5) v += (.22 + .75 * far) * smoothstep(.1, .9, sin(t * (.4 + dice(id) * .5) + dice(id + 5.) * 40.));
+  vec2 p = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y), q = (p - uFit.xy) / uFit.z, u = at(q); vec3 m = texture(uMap, u).rgb; float t = uT, gone = uHer.x, light = uHer.y, R = length(q) + 1e-4;
+  // long waves run along the cloth, from her to its ends; small ones run faster on their back. It never blows twice the same
+  float gust = .78 + .30 * sin(t * .37) * sin(t * .23 + 1.3) + .16 * sin(t * .83 + .6), run = m.b * 8.; vec2 k = q - uTouch.xy; float near = exp(-dot(k, k) * 70.) * uTouch.z;
+  vec2 d = vec2(.0060 * cos(run - t * 1.55 + q.y * 5.), .0172 * sin(run - t * 1.55 + q.y * 6.)) + vec2(.10, 1.) * .0034 * sin(m.b * 21. - t * 3.1 - q.y * 11.) + turn(q * .9 + vec2(-.05, .02) * t) * .0062;
+  vec2 s = q + d * m.r * gust * (1. + 1.2 * gone) - k * near * .26 * m.r;
+  // she goes with the wind: the ends of the cloth first, her face and her heart last
+  float face = length((u - FACE) * vec2(uWide, 1.)), o = clamp(m.b * .55 + length((u - (FACE + HEART) * .5) * vec2(uWide, 1.)) * 1.15, 0., 1.), g = clamp((gone * 1.72 - (1. - o) * .80 - threads(q) * .34) / .62, 0., 1.);
+  float trail = 0.; if (g > 0.) { float a = g * g * .050; for (int i = 0; i < 8; i++) { s -= (turn(s * 1.15 + vec2(-t * .02, t * .015)) * .80 + turn(s * 3.1 + .4) * .30 + WIND * .8) * a; trail += textureLod(uPic, at(s), g * 1.4).r * .125; } }
+  vec2 w = at(s); float v = mix(textureLod(uPic, w, g * 1.4).r, trail, smoothstep(0., .5, g) * .85), lit = smoothstep(-.10, .12, u.y - mix(1.08, -.14, uHer.z) + (mist(q * 1.3 + .6) - .5) * .18);
+  k = (w - MOUTH) * vec2(uWide, 1.); v += exp(-dot(k * vec2(1., 1.5), k) * 4600.) * uHer.w * .085;                        // the cloth over her lips
+  // what she gives off. Nothing of it stays round her head
+  float close = exp(-R * 3.4), bloom = textureLod(uPic, at(q + d * m.r), 4.5).r * .45 + textureLod(uPic, u, 6.).r * .9; bloom *= mix(smoothstep(.10, .30, face), 1., m.g);
+  v = pow(v, 1. + 1.1 * min(gone * 1.2, 1.) * smoothstep(.05, .17, face)) * (1. + light * .22 * close) + light * bloom * .24 * (1. - .75 * g) + near * .10; v *= mix(.09, 1., lit);
+  if (g > 0.) v *= mix(1., smoothstep(g * 1.05 - .30, g * 1.05 + .12, threads(s)), smoothstep(.02, .30, g)) * (1. + .30 * g);
+  // where the picture ends and the screen goes on, the cloth ends in the air
+  v *= mix(1., smoothstep(.985, .74, u.x + mist(q * vec2(1.6, 2.4) + vec2(-t * .03, 0.)) * .16), smoothstep(.96, 1.04, at((uSize - uFit.xy) / uFit.z).x)) * step(0., u.x);
+  v *= 1. - .94 * smoothstep(.735, .885, p.y / uSize.y); v += smoke(q + vec2(-t * .010, 0.)) * .17 * smoothstep(.06, .50, q.y);
+  for (int j = 0; j < 2; j++) {                                              // dust, in the light and in the wind
+    float c = 52. + 18. * float(j), z = float(j) * 7.; vec2 b = p + vec2(sin(t * .22 + z) * 9. - t * (9. + 5. * float(j)), t * (3. + 2. * float(j))), id = floor(b / c), f = b - id * c - (vec2(dice(id + z), dice(id + z + 31.)) * .8 + .1) * c;
+    if (max(abs(f.x), abs(f.y)) < .5) v += (.20 + .75 * close) * smoothstep(.1, .9, sin(t * (.4 + dice(id) * .5) + dice(id + 5.) * 40.));
   }
   if (uWhite > 0.) v = mix(v, 1.05, smoothstep(-.36, .18, uWhite * 2.3 - .60 - R * 1.1 - (curls(q * 1.25 + vec2(0., t * .05)) - .5) * .62));
   ink(p, v * uDim);
@@ -103,15 +97,15 @@ export class Vapour {
     const k = Math.max(1, Math.round(grid.dpr)); this.dot = k / grid.dpr; this.w = Math.ceil(vw / this.dot); this.h = Math.ceil(vh / this.dot);
     const { canvas: c, w, h } = this; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.style.width = w * this.dot + 'px'; c.style.height = h * this.dot + 'px'; return this;
   }
-  async load(base) { const [a, b] = await Promise.all([image(`${base}ui/title.webp`), image(`${base}ui/title_map.webp`)]); if (!a || !b) return false; this.wide = a.width / a.height; const { gl } = this; if (gl) { this.keep('uPic', a); this.keep('uMap', b, { as: gl.RG8, of: gl.RG }); } return this.on; }
+  async load(base) { const [a, b] = await Promise.all([image(`${base}ui/title.webp`), image(`${base}ui/title_map.webp`)]); if (!a || !b) return false; this.wide = a.width / a.height; const { gl } = this; if (gl) { this.keep('uPic', a); this.keep('uMap', b, { as: gl.RGB8, of: gl.RGB }); } return this.on; }
 
   draw(which, set) {
     const { gl } = this; if (!this.on || gl.isContextLost()) return; gl.viewport(0, 0, this.w, this.h); gl.useProgram(which.p); let n = 0;
     for (const [name, at] of Object.entries(which.at)) { const map = this.maps[name], v = set[name]; if (map) { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, map); gl.uniform1i(at, n++); } else if (typeof v === 'number') gl.uniform1f(at, v); else if (v) gl[`uniform${v.length}f`](at, ...v); }
     gl.activeTexture(gl.TEXTURE0); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  // tall: heights of the screen.  y: where her hands are on it.  touch: [x, y, k], in css px.
-  lady({ t, gone = 0, light = 0.3, lids = 0, rays = 1, white = 0, dim = 1, tall = 1.12, y = 0.48, touch = null }) {
-    const H = this.h * tall, x0 = this.w / 2, y0 = this.h * y; this.draw(this.herself, { uSize: [this.w, this.h], uT: t, uFit: [x0, y0, H], uTouch: touch ? [(touch[0] / this.dot - x0) / H, (touch[1] / this.dot - y0) / H, touch[2]] : [0, 0, 0], uHer: [gone, light, lids, rays * 1.06], uWhite: white, uDim: dim, uWide: this.wide || 0.5625 });
+  // tall: heights of the screen.  y: where her heart is on it.  touch: [x, y, k], in css px.
+  lady({ t, gone = 0, light = 0.3, rise = 1, breath = 0, white = 0, dim = 1, tall = 1, y = 0.4, touch = null }) {
+    const H = this.h * tall, x0 = this.w / 2, y0 = this.h * y; this.draw(this.herself, { uSize: [this.w, this.h], uT: t, uFit: [x0, y0, H], uTouch: touch ? [(touch[0] / this.dot - x0) / H, (touch[1] / this.dot - y0) / H, touch[2]] : [0, 0, 0], uHer: [gone, light, rise, breath], uWhite: white, uDim: dim, uWide: this.wide || 0.5625 });
   }
 }
