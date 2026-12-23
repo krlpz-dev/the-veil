@@ -1,7 +1,7 @@
 // The weight of the dead. Everything loose lives here: corpses, limbs, heads, dropped steel.
 // phys.step(dt) takes any dt: the solver cuts it into sub-steps of about 1/480 s.
 import { bus } from '../core/bus.js';
-import { HZ, integrate, solveJoints, solveSelf, velocities, solveVelocities, capsules, gap, hitBody } from './rig.js';
+import { HZ, integrate, solveJoints, solveNail, solveSelf, velocities, solveVelocities, capsules, gap, hitBody } from './rig.js';
 import { Ground } from './ground.js';
 import { Ragdoll } from './ragdoll.js';
 import { Piece } from './piece.js';
@@ -71,7 +71,7 @@ export class Phys {
     if (!awake) return;
     this.crossPairs();
     for (let s = 0; s < n; s++) {
-      for (let i = 0; i < rigs.length; i++) { const r = rigs[i]; if (r.asleep) continue; integrate(r, h); if (r.nj) { solveJoints(r, h); solveSelf(r, h); } }
+      for (let i = 0; i < rigs.length; i++) { const r = rigs[i]; if (r.asleep) continue; integrate(r, h); if (r.nj) { solveJoints(r, h); solveNail(r, h); solveSelf(r, h); } }
       if (this.nx) this.solveCross(h);
       for (let i = 0; i < rigs.length; i++) { const r = rigs[i]; if (r.asleep) continue; this.ground.solve(r, h); velocities(r, h); solveVelocities(r, h); }
     }

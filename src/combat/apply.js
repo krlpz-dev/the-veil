@@ -1,7 +1,7 @@
 import { bus } from '../core/bus.js';
 import { clamp, wrapPi, yawOf } from '../core/mathx.js';
 import { SEG } from '../anim/skeleton.js';
-import { NOTHING, resolve } from './resolve.js';
+import { NOTHING, fellsOf, resolve } from './resolve.js';
 
 const DODGED = Object.freeze({ ...NOTHING, kind: 'dodge' }), TURNED = Object.freeze({ ...NOTHING, kind: 'parry', stop: 0.09 });
 
@@ -22,7 +22,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
   const ctx = context(attacker, target, contact, move, weapon, mods, strike);
   if (!dead && !hero && !contact.weapon && target.parries?.(attacker, contact, move, weapon)) ctx.parry = true;
   const r = resolve(contact, ctx);
-  strike?.spend(r);
+  strike?.spend(r, target);
   const v = contact.vel, sp = contact.speed || Math.hypot(v.x, v.y, v.z) || 1, dir = { x: v.x / sp, y: v.y / sp, z: v.z / sp }, p = contact.point, at = { x: p.x, y: p.y, z: p.z, dy: dir.y };
 
   if (r.kind === 'clash') return clash(attacker, target, contact, r, dir);
@@ -49,11 +49,14 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
   }
   body.shove?.(dir.x, dir.z, push, Math.max(contact.seg, 0), at);
   if (r.sever >= 0) body.sever?.(r.sever, p, dir, push, r);
+  if (r.burst) r.burst = !!body.burst?.(contact.seg);
   if (r.kill && !hero) body.die?.(dir, push, p, r);
+  r.push = weapon?.push; r.fells = !hero && !r.kill && r.sever < 0 && (contact.edge === 'blade' || contact.edge === 'haft') && fellsOf(weapon, move);
 
   target.onHit?.(r, contact, attacker);
   bus.emit('hit', { attacker, target, contact, result: r });
   if (r.sever >= 0) bus.emit('sever', { target, seg: r.sever, point: p, dir, result: r });
+  if (r.burst) bus.emit('burst', { target, seg: contact.seg, point: p, dir, result: r });
   if (hero) bus.emit('hurt', { hero: target, bite: r.bite, attacker, contact, result: r });
   if (r.kill && !hero) bus.emit('kill', { target, attacker, result: r, contact });
   return r;
@@ -61,8 +64,9 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
 
 // Everything `resolve` wants to know, read from the two fighters.
 export function context(attacker, target, contact, move, weapon, mods, strike) {
-  const dx = attacker.x - target.x, dz = attacker.z - target.z, d = Math.hypot(dx, dz) || 1;
+  const dx = attacker.x - target.x, dz = attacker.z - target.z, d = Math.hypot(dx, dz) || 1, truth = weapon?.truth?.type;
   return {
+    low: !!target.low, row: truth === 'row' ? strike?.others(target) || 0 : 0, met: !!strike?.met?.has(target), pinned: truth === 'pinned' && attacker.behind ? attacker.behind(target, -dx / d, -dz / d) : 9,
     move, weapon, mods, hero: target.team === 'hero', hp: target.hp ?? 1, least: target.least || 0, light: target.light, energy: strike ? strike.energy : 1, power: strike?.power || move.power || 0, parry: false,
     back: Math.abs(wrapPi(yawOf(dx, dz) - target.yaw)), closing: ((target.vx || 0) * dx + (target.vz || 0) * dz) / d + (target.blow && target.phase !== 'recover' ? COMES : 0), reply: (attacker.reply || 0) > 0 || target.phase === 'recover',
     open: target.opened > 0, again: weapon?.mesh ? (strike && target.wounds?.strike === strike ? target.wounds.before : target.wounds?.by?.[weapon.mesh]) || 0 : 0, seg: target.wounds?.seg?.[contact.seg] || 0, flesh: target.body?.asset?.flesh || 'red', missing: target.body?.missing || 0, cloth: target.cloth?.(contact.seg) || 0,

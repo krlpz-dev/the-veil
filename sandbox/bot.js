@@ -17,6 +17,12 @@ export const SKILL = {
 const GOOD = { hand: [0.3, 0.95], sword: [1.2, 2.05], dagger: [0.35, 1.35], spear: [1.8, 2.8], axe: [0.95, 1.85] };     // from chest to skin, where each weapon is at its best
 const IDEAL = { hand: 0.6, sword: 1.62, dagger: 0.85, spear: 2.3, axe: 1.4 };                                   // the same for a line of middle length: closer asks for a shorter one
 const LOAD = { hand: 1.3, sword: 2.4, dagger: 1.5, spear: 2.8, axe: 1.9 };                                      // where one begins to load: the blow brings its own step
+// The tools of the villagers do not reach as far as what they look like. best, middle, load: as above. way: the line that suits them, 'on' towards the other, 'down' to bring it down on him, or a sweep.
+const TOOL = {
+  serpe: { good: [0.35, 1.2], ideal: 0.8, load: 1.5 }, gourdin: { good: [0.7, 1.75], ideal: 1.25, load: 1.9, way: 'down' }, troncon: { good: [0.3, 1.2], ideal: 0.8, load: 1.5 }, hachette: { good: [0.5, 1.5], ideal: 1.05, load: 1.7 },
+  beche: { good: [0.8, 1.85], ideal: 1.35, load: 2.2, way: 'sweep' }, faux: { good: [0.7, 1.85], ideal: 1.35, load: 2.2, way: 'sweep' },
+};
+const wayOf = (d) => TOOL[d.mesh]?.way || (d.class === 'spear' ? 'on' : d.class === 'dagger' ? 'half' : 'sweep');
 const UP = 0.669;
 
 // What the hand has decided, given to the simulated thumbs.
@@ -80,13 +86,13 @@ export class Bot {
   }
 
   fight(dt, foe, d) {
-    const { hero } = this.ctx, o = this.out, k = this.k, dx = foe.x - hero.x, dz = foe.z - hero.z, l = Math.hypot(dx, dz) || 1, cls = hero.weaponDef.class, good = GOOD[cls];
+    const { hero } = this.ctx, o = this.out, k = this.k, dx = foe.x - hero.x, dz = foe.z - hero.z, l = Math.hypot(dx, dz) || 1, cls = hero.weaponDef.class, own = TOOL[hero.weaponDef.mesh], good = own?.good || GOOD[cls], load = own?.load ?? LOAD[cls], lies = foe.low && hero.weaponDef.truth?.type === 'low';
     if (this.pickT === undefined || (this.pickT -= dt) < 0) { this.pickT = 0.7; this.exact = this.r.chance(k.truth); this.wise = this.r.chance(k.patience); this.big = this.r.chance(k.heavy); if (this.r.chance(0.3)) this.side = -this.side; }
-    const lo = this.exact ? good[0] : 0.5, hi = this.exact ? good[1] : good[1] + 0.08, open = foe.opened > 0;
+    const lo = this.exact ? good[0] : Math.min(good[0], 0.5), hi = this.exact ? good[1] : good[1] + 0.08, open = foe.opened > 0 || lies;
     if (this.hold > 0) { this.hold += dt; if (this.hold > 0.9 || d < hi + 0.15 && this.hold > 0.55) { this.hold = 0; this.big = false; this.wait = 0.5; this.trace(foe, dx, dz, d, true); } else if (d > hi + 0.25 && this.hold > 0.5) this.go(dx / l, dz / l, 0.42); return o; }
     const busy = foe.phase === 'wind' || foe.phase === 'hit', risky = (busy || this.soon < 0.5) && this.wise && !(open && this.soon > 0.35), short = !open && hero.breath < k.spare + 0.02;
     if ((risky || short && busy) && d < 3) { this.go(-dx / l * 0.7 - dz / l * 0.7 * this.side, -dz / l * 0.7 + dx / l * 0.7 * this.side, 0.44); return o; }        // keeps his distance and waits for the end of it
-    if (this.big && !busy && !short && hero.phase === 'free' && this.wait <= 0 && d < LOAD[cls] && d > lo) { o.load = true; this.hold = 0.01; return o; }
+    if (this.big && !busy && !short && hero.phase === 'free' && this.wait <= 0 && d < load && d > lo) { o.load = true; this.hold = 0.01; return o; }
     if (d > hi) { const s = d > hi + 1.2 ? 1 : 0.44; this.path(foe, d > 3); this.go(this.w.x, this.w.z, s); } else if (d < lo && foe.phase !== 'recover' && !open) this.go(-dx / l, -dz / l, 0.42);
     if (d <= hi + 0.1 && this.wait <= 0 && !hero.winded && !short && hero.waiting < 2) {
       this.trace(foe, dx, dz, d, false); this.combo++;
@@ -97,9 +103,10 @@ export class Bot {
   }
   // One side, then the other. The length is chosen for the distance by those who know, at random by the others.
   trace(foe, dx, dz, d, loaded) {
-    const { hero, input } = this.ctx, k = this.k, cls = hero.weaponDef.class, l = Math.hypot(dx, dz) || 1, s = this.stroke, u = input.unit || 1; let x, y;
-    if (this.exact && (cls === 'spear' || (cls === 'dagger' && this.r.chance(0.5)))) { x = dx / l; y = -dz / l * UP; } else { this.way = -this.way; const a = (this.r.next() - 0.5) * 0.9; x = this.way * Math.cos(a); y = Math.sin(a); if (Math.abs(dx) > Math.abs(dz) * 1.6) { const t = x; x = y; y = t; } }
-    let amp = this.exact ? 0.5 + (d - IDEAL[cls]) * 0.95 + (this.r.next() - 0.5) * 0.24 : 0.5 + (d - IDEAL[cls] + 0.1) * 0.6 + (this.r.next() - 0.5) * 0.8;      // everybody feels that further asks for longer, few know how much amp = Math.max(0, Math.min(1, amp));
+    const { hero, input } = this.ctx, k = this.k, w = hero.weaponDef, ideal = TOOL[w.mesh]?.ideal ?? IDEAL[w.class], l = Math.hypot(dx, dz) || 1, s = this.stroke, u = input.unit || 1; let x, y, way = wayOf(w); if (foe.low && w.truth?.type === 'low') way = 'down'; else if (way === 'half') way = this.exact && this.r.chance(0.5) ? 'on' : 'sweep';
+    if (this.exact && way !== 'sweep') { const f = way === 'down' ? -1 : 1; x = (f * dx) / l; y = (-f * dz) / l * UP; } else { this.way = -this.way; const a = (this.r.next() - 0.5) * 0.9; x = this.way * Math.cos(a); y = Math.sin(a); if (Math.abs(dx) > Math.abs(dz) * 1.6) { const t = x; x = y; y = t; } }
+    let amp = this.exact ? 0.5 + (d - ideal) * 0.95 + (this.r.next() - 0.5) * 0.24 : 0.5 + (d - ideal + 0.1) * 0.6 + (this.r.next() - 0.5) * 0.8;      // everybody feels that further asks for longer, few know how much
+    amp = Math.max(0, Math.min(1, amp));
     if (this.wise && !loaded) while (amp > 0.1 && breathOf(hero.weaponDef, amp, false) > hero.breath + 0.03) amp -= 0.1;
     s[0] = x; s[1] = y; s[2] = (30 + 160 * amp) * u; s[3] = 60 + 110 * amp; this.out.line = s;
   }

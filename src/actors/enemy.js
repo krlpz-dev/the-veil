@@ -49,7 +49,7 @@ export class Enemy {
     this.blocked = 0; this.hitSide = 0; this._way = { x: 0, z: 0 };
     this.token = 0; this.opened = 0; this.due = 0; this.twist = 0; this.hitAt = -9; this.struckAt = -9; this.spread = 0; this.masked = false;
     this.eyes = 0; this.eyesTo = 0; this.flareT = 0; this.voiceT = this.rng.range(0.5, 5);
-    this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
+    this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back }); if (spawn.second) this.body.bear?.(spawn.second);
     this.body.owner = this;
     this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
@@ -71,6 +71,8 @@ export class Enemy {
   get director() { return this.ctx.director; }
   get kit() { return this.ctx.director.kit; }
   get awake() { return this.aware; }                       // GAME: does it know that the hero is here
+  // On the ground, or not yet up from it: crawling, asleep, swept off its feet, or thrown there by its own leap.
+  get low() { const b = this.blow; return this.crawling || this.asleep || this.felled || !!this.body.tumble || (!!b && b.leap && b.stage === 'recover' && !b.landed); }
   get hidden() { return this.lying; }                       // GAME: do not aim at it, it looks dead
   get now() { return this.ctx.director.time; }
 
@@ -87,7 +89,7 @@ export class Enemy {
     if (!this.alive) { this.body.update(dt); return; }
     this.show(dt);
     this.place();
-    this.body.update(dt);
+    this.body.update(dt); if (this.felled && this.body.tumble) { const p = this.body.pos; this.x = p[0]; this.z = p[2]; if (p[1] < this.y - 1.2) { this.fall(); return; } }        // it is where it has fallen, and there may be nothing under it
     if (this.blow && this.blow.stage === 'hit') this.cut();
   }
 
@@ -193,10 +195,10 @@ export class Enemy {
   // Back to its own will. One without a head or without a leg has only one left.
   goOn() { if (!this.brain.special()) this.brain.resume(); }
   // A thing it does with its whole body and that can be interrupted: scream, roar, get up, scratch.
-  gesture(clip, dur, { at = -1, fn = null, then = null, face = 0, armour = false } = {}) {
+  gesture(clip, dur, { at = -1, fn = null, then = null, face = 0, armour = false, from = 0, blend } = {}) {
     this.cancel();
     this.act = { clip, t: 0, dur, at, fn, then, face, armour };
-    this.body.anim.play(clip, { dur });
+    this.body.anim.play(clip, { dur, from, blend });
     this.stop();
   }
 
@@ -443,8 +445,8 @@ export class Enemy {
     // They do not feel. An ordinary cut never stops a blow that has begun: only a true or a heavy one does, or taking the arm that strikes.
     // Once the eyes have flared, the older ones do not even stop for that.
     const committed = b && b.stage !== 'recover' && !(gone && this.disarms(b)) && weight < (b.locked ? HOLDS : BENDS)[this.poise];
-    if (by) this.shove(this.x - by.x, this.z - by.z, (1.3 + 24 * (r.stop || 0.05) + (r.crit ? 1 : 0)) * (committed ? 0.3 : 1));
-    if (gone) this.maim();
+    if (by) this.shove(this.x - by.x, this.z - by.z, (1.3 + 24 * (r.stop || 0.05) + (r.crit ? 1 : 0)) * (committed ? 0.3 : 1) * (r.push || 1));
+    if (gone) this.maim(); else if (r.fells && !committed && this.fell(contact)) { this.brain.hurt(r, by); return; }
     const armoured = committed || this.steady > 0 || (this.act && this.act.armour);
     this.poiseLeft -= weight;
     if (this.poiseLeft <= 0 && !armoured) {
@@ -472,6 +474,19 @@ export class Enemy {
     this.hold = Math.max(this.hold, t);
     this.setPhase('stagger');
     this.body.anim.play('hurt', { dur: t + 0.06, blend: 0.06 });
+  }
+  // Swept off its feet: it falls like a thing, lies there, and gets up. Not the heavy ones, and not twice in a row.
+  fell({ vel, speed, point, strike }) {
+    if (this.low || this.legs < 2 || this.mass > 1.5 || this.steady > 0 || this.doom > 0 || this.nailed > 0 || this.act?.armour || !this.body.flatten) return false; const l = Math.max(speed, 1e-3);
+    this.cancel(); this.fright = this.opened = this.twist = 0; this.poiseLeft = this.poise; this.felled = true; this.hold = 0.9; this.setPhase('down'); strike?.forget(this);                 // the sweep that takes him off his feet does not find him again on the way down
+    this.body.flatten({ x: vel.x / l - (this.dx / this.d) * 0.7, y: 0.15, z: vel.z / l - (this.dz / this.d) * 0.7 }, 1.5, { x: this.x, y: Math.max(point.y, 1), z: this.z }); return true;
+  }
+  // How it gets up, and how long it takes.
+  get rises() { return this.back ? { clip: 'unseat_' + (this.brain.def?.class || 'hand'), from: 0.3, dur: 1.15 } : { clip: 'rise', from: 0, dur: this.def.voice === 'bone' ? 1.3 : 1.12 }; }
+  onRise(x, z, yaw) {
+    if (!this.alive) return; const { clip, from, dur } = this.rises, m = this.kit.moveCircle(x, z, this.radius, 0, 0, this.ctx.world, WALKING);
+    this.x = m.x; this.z = m.z; this.yaw = yaw; this.spin = this.mx = this.mz = this.kx = this.kz = 0; this.hold = 0; this.steady = dur + 1.6; if (this.kit.floorAt(x, z, this.ctx.world) < -1) { this.fall(); return; }
+    this.gesture(clip, dur, { at: dur * 0.5, fn: () => { this.felled = false; }, then: this.brain.home || 'hunt', from, blend: 0.4 }); this.setPhase('free');
   }
   // Steel met its blow: the arm goes behind, the chest is open. The heavy ones only lose their balance. spin: the clash turned it round, its back is there.
   thrown(by, move, spin) {
@@ -506,7 +521,7 @@ export class Enemy {
   }
   // The body has fallen like a thing, on the side that was not there any more. It goes on from where it lies.
   onFall(x, z, yaw) {
-    if (!this.alive) return;
+    if (!this.alive) return; this.felled = false;
     if (this.kit.floorAt(x, z, this.ctx.world) < -1) { this.x = x; this.z = z; this.fall(); return; }
     const m = this.kit.moveCircle(x, z, this.radius, 0, 0, this.ctx.world, WALKING);
     this.x = m.x; this.z = m.z; this.yaw = yaw; this.spin = this.mx = this.mz = this.kx = this.kz = 0; this.hold = clamp(this.hold, 0.3, 0.45);

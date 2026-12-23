@@ -222,6 +222,12 @@ export class Ragdoll {
   get asleep() { return this.rig.asleep; }
   get x() { return this.rig.cx; } get y() { return this.rig.cy; } get z() { return this.rig.cz; }
   wake() { this.phys.wake(this.rig); }
+  // Something goes through this segment at (x, y, z) and into what is behind it, at `to`. It hangs from there until it is loosened, or until that part of it is cut off.
+  nail(seg, x, y, z, to, v = 6) {
+    const r = this.rig; let b = -1, best = 1e9; for (let i = 0; i < NB; i++) { if (PARTS[i][1] !== seg || !r.on[i]) continue; const d = Math.hypot(r.p[i * 3] - x, r.p[i * 3 + 1] - y, r.p[i * 3 + 2] - z); if (d < best) { best = d; b = i; } }
+    if (b < 0) return false; r.nail = { b, a: back(at4(r.q, b), sub([x, y, z], at3(r.p, b))), to, v }; this.wake(); return true;
+  }
+  loosen() { if (this.rig.nail) { this.rig.nail = null; this.wake(); } }
   remove() { this.phys.drop(this); }
 
   setMissing(mask, birth = false) {

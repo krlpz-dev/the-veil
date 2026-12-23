@@ -10,6 +10,11 @@ import { twin } from './flesh.js';
 // Until the clip says the point has found the mouth, the weapon belongs to the hand; from there it belongs to the leather, and slides.
 // tell('in' | 'home' | 'out'): what can be heard.
 const P = new Float32Array(9), Q = new Float32Array(12), JOIN = 0.07, SNAP = 0.1, SWING = 95, HOLD = 6.5, FAR = 0.13;
+// A tool nobody made leather for sleeps where something like it does, and is put there with the same gesture. case: the leather was made for more than what is left of it.
+const LIKE = { serpe: ['dague', { loop: 0.1 }], gourdin: ['hache', { loop: 0.2, out: 0.26 }], troncon: ['epee', { case: [0.09, 0.86] }], fourche: ['lance'], beche: ['lance', { loop: 0.1, tie: [-0.62, 0.4] }], faux: ['lance', { loop: 0.1, tie: [-0.64, 0.5] }],
+  epee_rouillee: ['epee', { case: [0.09, 0.86] }], hachette: ['hache', { loop: 0.2, out: 0.26 }] };
+export const likeOf = (id) => LIKE[id]?.[0] || id;
+const stowOf = (asset, id) => { const s = asset.stow?.[likeOf(id)] || null; return s && LIKE[id] ? { ...s, ...LIKE[id][1] } : s; };
 const ease = (u) => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); };
 
 export class Sheath {
@@ -24,9 +29,9 @@ export class Sheath {
   get awake() { return this.state === 'hand' || this.state === 'out' || this.state === 'snap'; }
 
   // Another weapon: its leather comes with it.
-  fit(id, d = this.b.def, at = this.b.asset.stow?.[id]) {
+  fit(id, d = this.b.def, at = id ? stowOf(this.b.asset, id) : null) {
     this.strip(); const b = this.b; this.at = (id && at) || null; this.state = 'hand'; this.k = this.slide = 0; this.swung = false; if (!this.at || !d) { this.at = null; return; }
-    this.len = d.blade[1];
+    this.len = (at.case || d.blade)[1];
     const m = b.weapons?.material, model = b.material && m ? (typeof m === 'function' ? m(id) : m) : null; if (!model) return;
     const own = twin(model); if (own.uniforms?.map) { own.uniforms.map = { value: hide() }; own.uniforms.normalMap = { value: flat(128, 128, 255) }; own.uniforms.ormMap = { value: flat(255, 190, 0) }; }
     this.mesh = new Mesh(leather(id, d, this.at), own); this.mesh.matrixAutoUpdate = false; this.mesh.frustumCulled = false; this.mesh.name = 'sheath'; b.group.add(this.mesh);
@@ -88,7 +93,7 @@ const BESIDE = {
   lance: { on: 'Spine', at: [0, 1.12, -0.285], way: [0.36, 0.93, 0.02], flat: [0, 0, 1], loop: 0.2, tie: [-0.7, 0.45] },
 };
 export function beside(asset, used, id) {
-  const own = asset.stow?.[id], his = asset.stow?.[used], w = BESIDE[id]; if (!asset.stow) return null; if (own && own.on !== his?.on) return own; if (!w) return null;
+  const own = stowOf(asset, id), his = stowOf(asset, used), like = BESIDE[likeOf(id)], w = like && { ...like, ...LIKE[id]?.[1] }; if (!asset.stow) return null; if (own && own.on !== his?.on) return own; if (!w) return null;
   const { bindPos: b, bindQuat: r, hipsY } = asset.skel, k = hipsY / 0.98, j = J[w.on], l = Math.hypot(...w.way), p = new Float32Array(3), q = new Float32Array(4);
   qirot(p, 0, r, j * 4, w.at[0] * k - b[j * 3], w.at[1] * k - b[j * 3 + 1], w.at[2] * k - b[j * 3 + 2]); frame(Q, 0, w.way[0] / l, w.way[1] / l, w.way[2] / l, ...w.flat); qimul(q, 0, r, j * 4, Q, 0); qnorm(q, 0); return { ...w, p, q };
 }
@@ -105,7 +110,7 @@ function hide() {
 }
 // Rings of six points along the blade: [height, half width, half thickness, v].
 function leather(id, d, w) {
-  const own = `${id} ${w.loop || ''}`; if (made.has(own)) return made.get(own); const a = d.blade[0], b = d.blade[1] + 0.012, k = clamp(d.length / 1.02, 0.62, 1.05);
+  const own = `${id} ${w.loop || ''}`; if (made.has(own)) return made.get(own); const [a, end] = w.case || d.blade, b = end + 0.012, k = w.case ? 1 : clamp(d.length / 1.02, 0.62, 1.05);
   const rows = w.loop ? [[w.loop - 0.035, 0.026, 0.026, 0.5], [w.loop + 0.035, 0.026, 0.026, 0.95]] : [
     [a, 0.037 * k, 0.019 * k, 0.02], [a + 0.05 * k, 0.036 * k, 0.018 * k, 0.2], [a + 0.05 * k, 0.032 * k, 0.0155 * k, 0.3], [lerp(a, b, 0.5), 0.028 * k, 0.0135 * k, 0.65], [b - 0.1 * k, 0.022 * k, 0.012 * k, 0.98], [b - 0.1 * k, 0.026 * k, 0.015 * k, 0.2], [b - 0.02 * k, 0.018 * k, 0.012 * k, 0.05], [b, 0.006, 0.005, 0.02]];
   const N = 6, pos = [], uv = [], nor = [], idx = [];

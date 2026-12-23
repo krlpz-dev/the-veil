@@ -31,7 +31,7 @@
     "never": "Your hands are never empty.",
     "scar": "Something wants to open.",
     "trace": "Draw it, and it is yours.",
-    "count0": "None by your hand. Not tonight.",
+    "count0": "You have killed nobody tonight.",
     "count1": "One, by your hand.",
     "countN": "{n}, by your hand."
   },
@@ -78,7 +78,7 @@
     },
     "bag": {
       "name": "Bag",
-      "goes": "In the bag. It sleeps."
+      "goes": "It sleeps in the bag."
     },
     "ground": {
       "name": "Ground",
@@ -98,8 +98,8 @@
     },
     "dexterity": {
       "name": "Dexterity",
-      "line": "It comes from not being there.",
-      "effect": "Your blows follow each other. Your blade stays up longer."
+      "line": "It comes from stepping aside in time.",
+      "effect": "Your blows follow each other and your blade stays up longer."
     },
     "breath": {
       "name": "Breath",
@@ -134,7 +134,7 @@
       "You remember feet stopping beside the bed.",
       "You remember somebody lying down, to see better.",
       "You remember that it was your mother’s dress.",
-      "You remember that it was not your mother.",
+      "You remember that somebody else was wearing the dress.",
       "You remember holding your breath.",
       "You remember that you are still holding it."
     ],
@@ -148,7 +148,7 @@
     },
     "shoulder": {
       "name": "Split Shoulder",
-      "line": "It closed badly. It does not feel much any more.",
+      "line": "It closed badly and hardly feels anything now.",
       "effect": "A wound no longer stops your blow."
     },
     "ribs": {
@@ -163,7 +163,7 @@
     },
     "lip": {
       "name": "Stitched Lip",
-      "line": "Small stitches. Somebody took their time.",
+      "line": "Somebody took their time over the small stitches.",
       "effect": "Whoever has not seen you falls at the first blow."
     },
     "finger": {
@@ -203,21 +203,22 @@
     }
   },
   "HINTS": {
-    "move": "Left thumb. Walk.",
-    "trace": "Right thumb. Draw the blow.",
+    "move": "Walk with your left thumb.",
+    "trace": "Draw the blow with your right thumb.",
     "back": "Then from the other side.",
     "parry": "As it strikes, tap twice with the left.",
     "swipe": "Swipe with the left thumb to step aside.",
-    "hold": "Press. Wait. Draw.",
-    "use": "Touch the corner. Use what you carry.",
-    "search": "Touch the dead to search them."
+    "hold": "Press, wait, then draw.",
+    "use": "Touch the corner to use what you carry.",
+    "search": "Touch the dead to search them.",
+    "tool": "Touch a weapon on the ground to pick it up."
   },
   "SIGHTS": {
     "foret_maison": {
       "name": "A burnt village, still smoking. He comes up through the floor of a house.",
       "lines": [
-        "They searched the house. Not under it.",
-        "The smoke has gone. So have they.",
+        "They searched the house without looking under the floor.",
+        "The smoke left when they did.",
         "Somebody put the rug back over you."
       ]
     },
@@ -225,7 +226,7 @@
       "name": "A road after an attack: a mule, a cart, people. He comes out from behind the stones.",
       "lines": [
         "The mule did not know how to be quiet.",
-        "You counted the screams. Then there was nothing to count.",
+        "You counted the screams until the last one.",
         "Nobody thought of looking under the stone."
       ]
     },
@@ -276,7 +277,7 @@
       "name": "Standing stones, all turned towards the same puddle.",
       "lines": [
         "They all look at the same water.",
-        "The water is not deep. You do not check."
+        "The water looks shallow and you walk on without checking."
       ]
     },
     "foret_gibet": {
@@ -290,7 +291,7 @@
       "name": "A woman of stone under a veil of stone. Somebody kneels before her.",
       "lines": [
         "Somebody is still asking for something.",
-        "She was carved with her eyes shut. Under the veil, one can tell."
+        "One can tell under the veil that her eyes are shut."
       ]
     },
     "foret_genoux": {
@@ -325,7 +326,7 @@
       "name": "Shoes in a line at the edge of low water, clothes folded behind them.",
       "lines": [
         "They folded everything first.",
-        "The water would not reach your knees."
+        "The water would hardly reach your knees."
       ]
     },
     "foret_gue": {
@@ -353,7 +354,7 @@
       "name": "Somebody read aloud at the foot of a wall. They are still listening.",
       "lines": [
         "They are still listening.",
-        "It was not a long text."
+        "The text was short."
       ]
     },
     "ruines_colonnade": {
@@ -367,7 +368,7 @@
       "name": "Half a tower, open on one side, a stone with an eye inside.",
       "lines": [
         "It was built to see far away.",
-        "It fell outwards. Something had been leaning on it."
+        "It fell outwards, as if something had been leaning on it."
       ]
     },
     "ruines_table": {
@@ -380,7 +381,7 @@
     "ruines_crypte": {
       "name": "Tombs in rows.",
       "lines": [
-        "They are all the same length. The people were not.",
+        "All the tombs are the same length.",
         "The dust is thinner on this one."
       ]
     },
@@ -506,7 +507,7 @@
     "cour_banquet": {
       "name": "Long tables in a hall. Everybody sits. One stool is empty.",
       "lines": [
-        "The bread is cut. Nobody has begun.",
+        "The bread is cut and nobody has begun.",
         "They have kept your place."
       ]
     },
@@ -577,7 +578,7 @@
       "name": "They lean over the edge of a cistern. One of them is no longer there.",
       "lines": [
         "One of them is no longer there.",
-        "It does not give your face back."
+        "You look for your face in the water and do not find it."
       ]
     },
     "cour_arbre": {
@@ -629,7 +630,7 @@
     "feu_manteaux": {
       "name": "Shoes in a row round the fire, clothes folded behind them.",
       "lines": [
-        "They went in barefoot. The small ones as well."
+        "They all went in barefoot, even the small ones."
       ]
     },
     "feu_veillee": {
@@ -683,7 +684,7 @@
   "REMAINS": {
     "frais": [
       "A wedding ring.",
-      "Keys. Ten or so.",
+      "About ten keys.",
       "A thimble.",
       "He had tied his apron that morning.",
       "Flour, under the nails he still has.",
@@ -693,28 +694,28 @@
       "A ribbon in her hair.",
       "Her hands were clean.",
       "A wedding ring, on a string.",
-      "A first name, embroidered. You do not read it."
+      "An embroidered first name that you avoid reading."
     ],
     "gueux": [
       "The handle is worn to the shape of his hands.",
       "Earth, still fresh, on the iron.",
-      "His shirt had been mended. Not by him.",
+      "Somebody had mended his shirt.",
       "He had not finished."
     ],
     "ancien": [
-      "A name on the collar. Worn away.",
+      "A worn name on the collar.",
       "The hand will not open.",
       "He was standing guard.",
       "The bones are warm."
     ],
     "abomination": [
       "A page, under the tongue.",
-      "He was holding on to something. It has not let go."
+      "He is still holding on to something."
     ],
     "precedent": [
       "Your hands.",
       "He walked the way you do.",
-      "He did not hold out for long. Neither did you."
+      "He held out for as short a time as you."
     ],
     "noble": [
       "Under the veil, nobody."
@@ -723,14 +724,14 @@
   "FORMER": {
     "here": [
       "You fell here.",
-      "You know this ground. You have lain on it."
+      "You have lain on this ground before."
     ],
     "else": [
       "You know those clothes.",
       "Somebody sits there the way you sit."
     ],
     "void": [
-      "Your clothes. There is too much of you in them.",
+      "Your clothes have become too small for him.",
       "It has gone on growing without you."
     ]
   },
@@ -739,7 +740,7 @@
       "The birds have gone.",
       "Something has found your tracks.",
       "The road behind you has gone dark.",
-      "It is not the wind that walks like that."
+      "Something is walking with the wind."
     ],
     "fire": "They wait where the light stops.",
     "knows": [
@@ -771,7 +772,7 @@
     },
     "lance": {
       "name": "Yew Spear",
-      "line": "Too long to hide. Someone stood and waited with it.",
+      "line": "Somebody stood waiting for a long time with this spear, too long to hide.",
       "truth": "Let them come."
     },
     "hache": {
@@ -782,28 +783,75 @@
     "or": {
       "name": "Blackened Gold Sword",
       "line": "It weighs less than it should.",
-      "truth": "It answers. It never begins."
+      "truth": "It strikes best right after a parry."
+    },
+    "fourche": {
+      "name": "Hay Fork",
+      "line": "One of its three tines is bent.",
+      "truth": "It kills those who have their back against something.",
+      "worn": "The handle has split along its length."
+    },
+    "serpe": {
+      "name": "Reaping Hook",
+      "line": "It has been sharpened so often that little of the blade is left.",
+      "truth": "It kills from the side or from behind.",
+      "worn": "The blade is loose in its handle."
+    },
+    "gourdin": {
+      "name": "Nailed Club",
+      "line": "Somebody spent an evening driving nails into it at even distances.",
+      "truth": "It kills when it lands on the head.",
+      "worn": "The wood is opening under the iron band."
+    },
+    "troncon": {
+      "name": "Broken Sword",
+      "line": "Somebody went on fighting with it after it broke.",
+      "truth": "It kills when you stand very close to them."
+    },
+    "beche": {
+      "name": "Spade",
+      "line": "It has dug more graves than its owner could count.",
+      "truth": "It kills those who are already on the ground.",
+      "worn": "The iron is loose on its handle."
+    },
+    "faux": {
+      "name": "Scythe",
+      "line": "The tip is missing but the rest of the blade has been kept sharp.",
+      "truth": "It kills the second one it goes through.",
+      "worn": "The handle bends every time you swing it."
+    },
+    "epee_rouillee": {
+      "name": "Rusted Sword",
+      "line": "It has spent several winters outside.",
+      "truth": "It kills with the point.",
+      "worn": "A crack runs across the middle of the blade."
+    },
+    "hachette": {
+      "name": "Hatchet",
+      "line": "It was used to cut kindling.",
+      "truth": "It kills on the second blow to the same body.",
+      "worn": "The head slides on its handle."
     }
   },
   "RELICS": {
     "os_noir": {
       "name": "Split Black Bone",
-      "line": "A brittle shard. No warmth in it.",
+      "line": "A cold and brittle shard of bone.",
       "effect": "Breaks in your place, once."
     },
     "bague": {
       "name": "Black Bone Ring",
-      "line": "A circle of bone, polished until it shines. It is warm on your skin, as if it were breathing.",
+      "line": "A circle of polished bone, warm on your skin as if it were breathing.",
       "effect": "After a step aside at the last moment, your next blow cuts through."
     },
     "casque": {
       "name": "Dented Helmet",
-      "line": "Something struck the metal very hard. You can picture the blow.",
+      "line": "You can picture the strength of the blow that dented the metal.",
       "effect": "In each place, the first wound does not count."
     },
     "page": {
       "name": "Burnt Black Page",
-      "line": "Crumbling parchment, no ink to be seen. Its dull surface seems to drink the light.",
+      "line": "A crumbling parchment without ink that seems to drink the light.",
       "effect": "Your critical blows erase what they touch."
     },
     "fiole": {
@@ -828,12 +876,12 @@
     },
     "main": {
       "name": "Dried Hand",
-      "line": "Five fingers closed on a wick. It burns when nobody is looking at it.",
+      "line": "Five fingers closed on a wick that burns when nobody is looking.",
       "effect": "Those your light uncovers hesitate."
     },
     "cendre": {
       "name": "Warm Ash",
-      "line": "It does not cool.",
+      "line": "It stays warm.",
       "effect": "Your critical blows set them on fire."
     },
     "clou": {
@@ -848,12 +896,12 @@
     },
     "alliance": {
       "name": "Wedding Ring",
-      "line": "Engraved on the inside. The name is yours.",
+      "line": "Your name is engraved on the inside.",
       "effect": "Your gestures are repeated."
     },
     "meche": {
       "name": "Lock of White Hair",
-      "line": "It has no smell. It floats a little.",
+      "line": "It has no smell and floats a little.",
       "effect": "They are slower to notice you."
     }
   },
@@ -905,8 +953,8 @@
   "ITEMS": {
     "bandage": {
       "name": "Bandage",
-      "line": "Boiled twice. It will never be clean.",
-      "effect": "Closes what is open. It takes both hands."
+      "line": "It has been boiled twice and is still stained.",
+      "effect": "Closes a wound and takes both hands."
     },
     "herbs": {
       "name": "Bitter Herbs",
@@ -915,13 +963,13 @@
     },
     "flask": {
       "name": "Clay Flask",
-      "line": "There was a word on it. It has been scraped off.",
-      "effect": "Gives back more than half. You have to stand and drink."
+      "line": "Somebody has scraped off the word written on it.",
+      "effect": "Gives back more than half if you stop to drink."
     },
     "salve": {
       "name": "Pot of Salve",
       "line": "It smells of fat and of church.",
-      "effect": "Long to spread. It goes on working while you walk."
+      "effect": "Slow to spread, it goes on working while you walk."
     }
   },
   "TRINKETS": {
@@ -935,15 +983,15 @@
     },
     "letter": {
       "name": "Sealed Letter",
-      "line": "The seal is whole. The name has run."
+      "line": "The seal is whole but the name has run."
     },
     "whistle": {
       "name": "Bone Whistle",
-      "line": "You blow. Nothing. Far away a dog stops barking."
+      "line": "When you blow, a dog stops barking far away."
     },
     "tally": {
       "name": "Tally Stick",
-      "line": "Nineteen notches. The last one is not finished."
+      "line": "Nineteen notches, the last one left unfinished."
     },
     "glove": {
       "name": "Left Glove",

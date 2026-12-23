@@ -55,6 +55,7 @@ export class Rig {
     this.near = new Int32Array(12); this.nNear = 0; this.edge = false;
     this.asleep = false; this.calm = 0; this.age = 0;
     this.gravity = GRAVITY;
+    this.nail = null; // { b, a: local anchor, to: point of the world, v: m/s }
   }
 }
 
@@ -176,6 +177,17 @@ export function solveJoints(r, h) {
       spin(r, a, fx * L, fy * L, fz * L); spin(r, b, -gx * L, -gy * L, -gz * L);
     }
   }
+}
+
+// Something goes through it into what does not move: that point of the body goes there, and stays there. It is brought, not thrown.
+export function solveNail(r, h) {
+  const n = r.nail; if (!n) return; if (!r.on[n.b]) { r.nail = null; return; }
+  const { p, q, u } = r, b = n.b, i = b * 3, k = b * 4, [x, y, z] = n.a, qx = q[k], qy = q[k + 1], qz = q[k + 2], qw = q[k + 3];
+  const tx = 2 * (qy * z - qz * y), ty = 2 * (qz * x - qx * z), tz = 2 * (qx * y - qy * x), ex = x + qw * tx + qy * tz - qz * ty, ey = y + qw * ty + qz * tx - qx * tz, ez = z + qw * tz + qx * ty - qy * tx;
+  let nx = p[i] + ex - n.to[0], ny = p[i + 1] + ey - n.to[1], nz = p[i + 2] + ez - n.to[2]; const l = Math.sqrt(nx * nx + ny * ny + nz * nz); if (l < 1e-7) return; nx /= l; ny /= l; nz /= l;
+  const gx = ey * nz - ez * ny, gy = ez * nx - ex * nz, gz = ex * ny - ey * nx, gu = gx * u[i] + gy * u[i + 1] + gz * u[i + 2];
+  const L = Math.min(l, n.v * h) / (r.im[b] + r.it[b] * (gx * gx + gy * gy + gz * gz) + (r.ia[b] - r.it[b]) * gu * gu), m = L * r.im[b];
+  p[i] -= nx * m; p[i + 1] -= ny * m; p[i + 2] -= nz * m; spin(r, b, -gx * L, -gy * L, -gz * L);
 }
 
 // One sphere of a body against something that does not move. (cx,cy,cz): contact point from the centre of mass.

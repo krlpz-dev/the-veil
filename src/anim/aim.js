@@ -47,7 +47,9 @@ export class Aim {
   // The finger is still drawing: a longer line, a longer step.
   again(b, a) {
     if (this.mark ? !find(this.mark) : !ahead(b)) return; const L = this.L, to = 1 - b.anim.advance; this.wide = a.amp; this.go = a.step ?? this.go; b.choke(0); this.path(b, a.clip, 1.3);
-    if (this.mark && this.go * to > 0.05) b.anim.stride = clamp((Math.hypot(MARK.x - b.x, MARK.z - b.z) - this.near(b)) / (this.go * to)); this.left = this.go * b.anim.stride; b.choke(L);
+    if (this.mark && this.go * to > 0.05) b.anim.stride = clamp((Math.hypot(MARK.x - b.x, MARK.z - b.z) - this.near(b)) / (this.go * to)); this.left = this.go * b.anim.stride;
+    if (this.mark && this.kind === 'thrust') this.path(b, a.clip, Math.max(Math.hypot(MARK.x - b.x, MARK.z - b.z) - this.left * to, 0.75));                                                       // a point crosses from one side to the other on its way: what counts is where it is when it touches him
+    b.choke(L);
   }
   // roll as asked, turned into an angle round the axis that goes from him to his target (> 0: his left side rises). Rising, a short blade can go straight up without digging.
   asked(a) { if (a.name === 'rise') return clamp(a.roll + (this.short ? 0.12 : 0), -0.45, this.short ? 0.32 : ROLL.rise); const m = ROLL[this.kind] || 0; return m ? clamp(a.roll, -m, m) * this.way : 0; }

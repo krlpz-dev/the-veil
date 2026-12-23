@@ -4,6 +4,7 @@ import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
 import { BARE, ON, guardOf } from '../data/wear.js';
 import { ITEMS } from '../data/items.js';
 import { Manner } from '../game/manner.js';
+import { SUBTREE } from '../anim/skeleton.js';
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
@@ -21,6 +22,7 @@ export const DODGE = { ...STEP, safe0: 0.0, safe1: 0.2, rest: 0.2, near: 10 };
 export const PARRY = { window: 0.2, open: 0.25, turn: 1.75, front: 1.2, reply: 1.25 };   // the blade is up this long; turns this far towards who strikes; stops what comes from this far off his front
 const KEEP = { load: 0.45, dodge: 0.42, parry: 0.22, use: 0.6 }, LINES = 3;            // how long a command waits for its turn: no line is ever lost
 const CHARGE = 0.25;                                                 // held this long after the weapon is up: fully loaded
+const WORN = 4, BREAKS = 0.32, FAR = 1.1, HOLDS = 0.24;              // it can be heard giving way for its last bodies; seconds before he lets go of what is left of it; metres looked at behind somebody; seconds somebody hangs on the tines
 
 export class Player {
   constructor(ctx) {
@@ -47,10 +49,12 @@ export class Player {
     this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.foe = null; this.locked = 0; this.auto = null; this.still = 0;
     this.lame = false; this.kit = ''; this.armed = this.ready = true; this.calm = 0; this.first = false;      // armed: the weapon should be in his hands; ready: how he carries himself now; first: it has not struck since it was asleep
     this.vx = this.vz = this.kx = this.kz = 0; this.wounds.total = 0; this.wounds.seg = {}; this.token++;
-    this.act.move = null; this.using = null; this.cures.length = 0; this.body?.bring?.(null);
+    this.act.move = null; this.using = null; this.cures.length = 0; this.body?.bring?.(null); this.snapped = 0;
   }
 
-  equip(id) { this.weapon = id || null; this.weaponDef = armOf(id); this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); this.bear(this.second); }
+  equip(id) { if (this.snapped) { this.snapped = 0; this.body?.drop?.(); } this.weapon = id || null; this.weaponDef = armOf(id); this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); this.bear(this.second); }
+  // One of the two he had, when he takes a third one: it lies at his feet, as it is.
+  lays(t) { this.body?.putDown?.(t.id, t.left); }
   // The weapon he carries and does not use.
   bear(id) { this.second = id; this.body?.bear?.(id); }
   // Who he is and what he has on: src/data/wear.js. Clothes that are still on their way are put on when they arrive.
@@ -63,7 +67,7 @@ export class Player {
   cloth(seg) { return this.keeps?.[seg] || 0; }
   // Nothing has begun yet: it sleeps.
   asleep() { this.armed = false; this.first = true; this.calm = PEACE.wait; this.body?.sheath?.sleep(); }
-  place(x, z, yaw) { this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
+  place(x, z, yaw) { this.skewer = null; if (this.snapped) this.letGo(); this.body?.tidy?.(); this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
 
   // ---- commands -----------------------------------------------------------------------------------------------------
   // Events of src/core/input.js. y > 0 is up the screen, that is -z.
@@ -191,6 +195,8 @@ export class Player {
     if (this.phase === 'dodge') { this.dodgeT += dt; if (this.dodgeT >= DODGE.dur) { this.restT = DODGE.rest; this.setPhase('free'); } } else if (this.restT > 0) this.restT -= dt;
     if (this.phase === 'parry') { this.parryT += dt; if (this.parryT > this.window) { this.open = PARRY.open; this.setPhase('recover'); } }
     else if (this.open > 0) { this.open -= dt; if (this.open <= 0 && this.phase === 'recover' && !a.move) this.setPhase('free'); }
+    if (this.skewer && (this.skewer.t -= dt) <= 0) { this.skewer.rag.loosen(); this.skewer = null; }
+    if (this.snapped && (this.snapped += dt) > BREAKS && (this.phase === 'free' || this.snapped > 0.9)) this.letGo();
     this.breathe(dt); if (this.cures.length) this.mend(dt); if (this.using) this.consume(dt);
     if (this.want || this.waiting) this.serve(dt);
     this.watch(); if (this.foe) this.manner.near(dt);
@@ -228,11 +234,14 @@ export class Player {
 
   // ---- blows --------------------------------------------------------------------------------------------------------
   // Which blow is this line, for this body, towards that man? Always the same answer to the same question.
-  read(x, y, loaded, prev, keep) { const t = this.target, face = t ? yawOf(t.x - this.x, t.z - this.z) : this.aimYaw ?? this.yaw; return readLine(this.weaponDef, face, x, y, prev, keep, loaded, this.body.anim.clips?.has?.('rise') || false); }
+  read(x, y, loaded, prev, keep) {
+    const t = this.target, w = this.weaponDef, face = t ? yawOf(t.x - this.x, t.z - this.z) : this.aimYaw ?? this.yaw, down = !!t?.low && w.truth?.type === 'low';
+    return readLine(w, face, x, y, prev, keep, loaded, !down && !!this.body.anim.clips?.has?.('rise'), down);
+  }
 
   // q: {x, y, len, id, px, py}. late: seconds already spent in a wind-up whose line has changed its mind.
   blow(q, loaded, late = 0) {
-    const w = this.weaponDef, a = this.act, again = late > 0;
+    if (this.snapped) this.letGo(); const w = this.weaponDef, a = this.act, again = late > 0;
     if (!again) { a.keep = this.side ? q.x * this.lx + q.y * this.ly : 1; a.prev = this.side; }
     this.target = this.aim(q.x, q.y, q.px, q.py);
     const low = this.target ? null : this.fallen(); this.body.aimAt = low; if (low) this.aimYaw = yawOf(low.x - this.x, low.z - this.z);
@@ -257,7 +266,7 @@ export class Player {
 
   // The weapon goes up and stays there.
   load() {
-    const w = this.weaponDef, a = this.act, h = heavyOf(w.heavy, w.class);
+    if (this.snapped) this.letGo(); const w = this.weaponDef, a = this.act, h = heavyOf(w.heavy, w.class);
     this.aimYaw = null; this.target = this.aim(0, 0); this.body.aimAt = null;
     a.id = w.heavy; a.def = h; a.move = { ...h, wind: Math.min(h.wind, 0.2 + w.wind * 0.6) * (this.ctx.growth?.load ?? 1), rest: h.end * 0.8 }; a.heavy = true; a.charged = false; a.t = a.pt = 0; a.advance = 0; a.hits = 0; a.swung = false; a.line = 0; a.amp = 0.5; a.roll = 0;
     this.loading = true; this.auto = null; this.still = 0; this.side = 0; this.open = 0;
@@ -337,7 +346,7 @@ export class Player {
   }
   // What has just fallen can still be cut. It does not slow the blade meant for the living.
   hack(a) {
-    const list = this.targets; list.length = 0;
+    if (this.snapped) return; const list = this.targets; list.length = 0;
     for (const e of this.ctx.enemies) { const b = e.body; if (!e.alive && !e.voided && b.rag && !b.rag.gone && Math.abs(b.x - this.x) < 3 && Math.abs(b.z - this.z) < 3) list.push(e); }
     if (!list.length || !a.move) return;
     const s = this.cleave ||= new this.ctx.kit.Strike(this.body, a.move, this.weaponDef), cs = s.step(list);
@@ -346,10 +355,44 @@ export class Player {
 
   // Every blow that touches goes through here, the echo of the wedding ring too.
   land(contact, a, echo, who = this) {
-    const { kit, relics } = this.ctx, mods = relics ? relics.modsFor(this, contact.target, a, echo) : this.mods;
-    const r = kit.applyHit(who, contact.target, contact, a.move, this.weaponDef, mods);
-    relics?.onHit(contact, r, a, echo);
+    const { kit, relics } = this.ctx; let mods = relics ? relics.modsFor(this, contact.target, a, echo) : this.mods;
+    const w = this.weaponDef, t = !echo && w.lasts && contact.edge === 'blade' && !this.snapped ? this.ctx.things?.get('held') : null, n = t ? this.costs(contact) : 0, last = n && (t.left ?? w.lasts) <= n; if (last) mods = { ...mods, forceTrue: true };
+    const r = kit.applyHit(who, contact.target, contact, a.move, w, mods);
+    if (w.tines && r?.kill && r.truth && !r.void) this.pin(contact);
+    relics?.onHit(contact, r, a, echo); if (n && r && r.kind !== 'none' && r.kind !== 'dodge') this.tire(t, n, contact, r);
     return r;
+  }
+  // The tines are through him and into what was behind him: he stays up as long as they stay in.
+  pin({ target: t, seg, point: p }) {
+    const rag = t.body?.rag, x = t.x - this.x, z = t.z - this.z, l = Math.hypot(x, z) || 1; if (!rag?.nail || t.low) return; const free = this.behind(t, x / l, z / l, true), wall = free < 1, go = wall ? free : 0.12;
+    if (rag.nail(seg, p.x, p.y, p.z, [p.x + (x / l) * go, p.y, p.z + (z / l) * go])) this.skewer = { rag, wall, t: HOLDS };
+  }
+
+  // ---- what does not last -------------------------------------------------------------------------------------------
+  // What one body takes from a tool nobody made for that: once per blow, twice as much for what is hard.
+  costs({ target, weapon }) { const s = this.strike; if (!s || !target.alive || s.worn?.has(target)) return 0; return weapon || target.body?.asset?.flesh === 'black' ? 2 : 1; }
+  tire(t, n, contact, r) {
+    (this.strike.worn ||= new Set()).add(contact.target); t.left = (t.left ?? this.weaponDef.lasts) - n;
+    if (t.left <= 0) this.crack(t, contact, r); else if (t.left <= WORN) this.ctx.bus.emit('worn', { hero: this, id: t.id, left: t.left, point: contact.point });
+  }
+  // It gives way on the one it has just opened, and stays in it. The arms finish their movement with what is left.
+  crack(t, contact, r) {
+    const b = contact.target.body, v = contact.vel, l = contact.speed || 1, off = r.sever >= 0 && SUBTREE[r.sever] & (1 << contact.seg), into = r.kind !== 'clash' && !r.dull && !r.void && !off && b?.lodge ? b : null;
+    if (into && this.skewer?.wall) this.skewer = null;                            // nobody will ever take that one down
+    this.strike.stopped = true; this.body.snap?.(this.weaponDef.splits, { into, seg: contact.seg, dir: { x: v.x / l, y: v.y / l, z: v.z / l } });
+    const { id } = t, left = this.weaponDef.leaves; if (left) { this.ctx.things.turns(t, left); this.equip(left); this.cleave = SPENT; } else { this.ctx.things.broke(t); this.snapped = 1e-6; }      // half a sword is still a sword
+    this.ctx.bus.emit('break', { hero: this, id, point: contact.point, target: contact.target, stuck: !!into });
+  }
+  // His hand opens on the stick, and goes for the other one if there is another one.
+  letGo() {
+    const { things } = this.ctx, b = this.body, from = b.other?.at; this.snapped = 0; if (b.drop?.(0, 0.2, 0, 0.12)) b.loose.at(-1).weapon = null; this.weaponDef = null; things.act(); if (!this.weaponDef) this.equip(null);
+    const s = b.sheath; if (!this.weapon || !s) return; if (!s.at && from) { s.fit(this.weapon, b.def, from); s.sleep(); s.snap(0.22); } else s.sleep();      // a spear comes from behind his back straight into the hand
+  }
+  // Metres of nothing behind somebody, seen from here, before a wall, a trunk or somebody else. The edge of a hole stops nobody. solid: only what will not move.
+  behind(t, ux, uz, solid = false) {
+    const { kit, world, enemies } = this.ctx; if (!kit.moveCircle || !world) return 9; const m = kit.moveCircle(t.x, t.z, t.radius * 0.8, ux * FAR, uz * FAR, world, BACKED); let free = (m.x - t.x) * ux + (m.z - t.z) * uz; if (free > FAR - 0.05) free = 9; if (solid) return free;
+    for (const e of enemies) { if (e === t || !e.alive) continue; const x = e.x - t.x, z = e.z - t.z, on = x * ux + z * uz; if (on > 0 && Math.abs(x * uz - z * ux) < (e.radius + t.radius) * 0.9) free = Math.min(free, on - e.radius - t.radius); }
+    return Math.max(0, free);
   }
 
   // ---- the quick step -----------------------------------------------------------------------------------------------
@@ -371,7 +414,7 @@ export class Player {
   // ---- parry --------------------------------------------------------------------------------------------------------
   // The blade comes up across the body, now. It stops one blow, from the front, if it is still up when the blow arrives.
   parry() {
-    const f = this.striker();
+    if (this.snapped) this.letGo(); const f = this.striker();
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null; this.act.id = 'parry';
     this.parryT = 0; this.guardYaw = this.yaw;
     if (f) { const off = wrapPi(yawOf(f.x - this.x, f.z - this.z) - this.yaw); if (Math.abs(off) <= PARRY.turn) this.guardYaw = this.yaw + off; }
@@ -509,7 +552,7 @@ export class Player {
   // How far the blow may still carry him before he walks into somebody.
   room(want) {
     if (want <= 0) return 0;
-    const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), gap = GAP[this.weaponDef.class];
+    const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), gap = this.weaponDef.gap ?? GAP[this.weaponDef.class];
     for (const e of this.ctx.enemies) {
       if (!e.alive) continue;
       const dx = e.x - this.x, dz = e.z - this.z, f = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx);
@@ -548,7 +591,7 @@ export class Player {
   feed(v) { if (this.alive) this.light = clamp(this.light + v, 0, 1); }
 }
 
-const APART = { x: 0, z: 0 }, NOMODS = { dmg: 1 }, NEXT = { type: 'line', x: 1, y: 0, len: 110, id: 0, px: 0, py: 0 }, SPOT = { x: 0, y: 0, z: 0 };
+const APART = { x: 0, z: 0 }, NOMODS = { dmg: 1 }, SPENT = { step: () => [] }, BACKED = { pushed: true }, NEXT = { type: 'line', x: 1, y: 0, len: 110, id: 0, px: 0, py: 0 }, SPOT = { x: 0, y: 0, z: 0 };
 const HEAVY = {};
 // Weapons without a proper heavy clip load the thrust: slower, deeper. A dagger has no shaft for the other hand: one long step, one arm.
 export function heavyOf(id, cls) {
@@ -575,8 +618,8 @@ export function glassOf(clip, roll, yaw, o = {}) {
 }
 const GLASS = { x: 0, y: 0 };
 
-// w: the weapon. yaw: towards the target. lx, ly: the line, y up. prev: the side of the last blow if it is still in the arms (1 light1, -1 light2), keep: cosine between this line and the last one.
-export function readLine(w, yaw, lx, ly, prev = 0, keep = 1, loaded = false, rise = false) {
+// w: the weapon. yaw: towards the target. lx, ly: the line, y up. prev: the side of the last blow if it is still in the arms (1 light1, -1 light2), keep: cosine between this line and the last one. down: what is made for those who lie there, and one of them lies there.
+export function readLine(w, yaw, lx, ly, prev = 0, keep = 1, loaded = false, rise = false, down = false) {
   const back = prev && keep < -0.25;                                             // one side then the other: always two different sweeps
   let best = 99; const take = (clip, roll, side, cost, off) => { if (cost < best - 1e-4) { best = cost; READ.clip = clip; READ.roll = roll; READ.side = side; READ.off = off; } };
   for (let side = 1; side >= -1; side -= 2) {
@@ -591,11 +634,11 @@ export function readLine(w, yaw, lx, ly, prev = 0, keep = 1, loaded = false, ris
   if (back) return READ;
   const held = heavyOf(w.heavy, w.class).clip, on = loaded && held !== 'heavy' ? held : w.ahead;
   let g = glassOf('light3', 0, yaw, GLASS); let off = between(g.x, g.y, lx, ly);
-  take(on, 0, 0, on === 'chop' ? off + 0.4 : off < AHEAD ? off - 0.45 : off + 0.15, off);      // an axe has no point: it falls on what is in front only when nothing else goes that way
+  take(on, 0, 0, on === 'chop' && !down ? off + 0.4 : off < AHEAD ? off - 0.45 : off + 0.15, off);      // an axe has no point: it falls on what is in front only when nothing else goes that way
   if (loaded ? held === 'heavy' : true) {
     const clip = loaded ? 'heavy' : 'chop'; let o = 9, roll = 0;
     for (let r = -LEAN; r <= LEAN + 1e-6; r += LEAN / 4) { g = glassOf(clip, r, yaw, GLASS); const e = between(g.x, g.y, lx, ly); if (e < o - 1e-3) { o = e; roll = r; } }
-    if (loaded) take(clip, roll, 0, o - 0.3, o); else if (w.class !== 'dagger' && w.class !== 'spear' && o < 0.5) take(clip, roll, 0, o + 0.25, o);
+    if (loaded) take(clip, roll, 0, o - 0.3, o); else if ((w.falls || (w.class !== 'dagger' && w.class !== 'spear')) && o < 0.5) take(clip, roll, 0, o + 0.25, o);
   }
   if (rise && !loaded) for (let r = -0.45; r < 0.21; r += 0.13) { g = glassOf('rise', r, yaw, GLASS); off = between(g.x, g.y, lx, ly); if (off < 0.5) take('rise', r, 0, off + 0.25, off); }
   return READ;

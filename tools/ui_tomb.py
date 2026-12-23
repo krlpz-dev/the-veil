@@ -10,7 +10,7 @@ their places are known to the dot. The dithering is done by the game (src/ui/pre
     public/assets/ui/tomb.webp    the lid with nobody's clothes, the flesh, the plinth, one under the other
     public/assets/ui/dress.webp   his clothes, each cut out
     public/assets/ui/things.webp  small things, in rows, tone on top, silhouette right under it
-    public/assets/ui/arms.webp    five weapons, point down, the same way
+    public/assets/ui/arms.webp    the weapons, point down, the same way
     public/assets/ui/tomb.json    where everything is, in dots
 
 The originals are not in the repository.
@@ -46,10 +46,11 @@ CELL, COLS = 112, 7
 LIGHT = {'casque': (.62, .74), 'cendre': (.34, .62), 'meche': (.8, .9), 'dent': (.92, 1.05), 'cloche': (.6, .74), 'os_noir': (.42, .66), 'bague': (.44, .68), 'alliance': (.56, .72), 'corde': (.66, .8),
          'aiguille': (.78, .85), 'fiole': (.58, .74), 'clou': (.44, .68), 'main': (.6, .76), 'page': (.3, .72), 'de': (.62, .78), 'cle': (.5, .7)}
 HOLLOW = {'bague', 'alliance', 'corde', 'aiguille', 'cle', 'spectacles'}   # one sees through them
-# columns of the sheet of weapons (of 1300), height in the hands (of 975), white point, gamma
-ARMS = {'epee': ((22, 240), 838, .62, .76), 'dague': ((290, 492), 372, .6, .76), 'lance': ((615, 685), 880, .6, .74), 'hache': ((792, 1022), 800, .56, .72), 'or': ((1070, 1270), 838, .5, .68)}
-AXES = {'epee': 129, 'dague': 390, 'lance': 650, 'hache': 955, 'or': 1169}
-TOPS = {'epee': 368, 'dague': 398, 'lance': 330, 'hache': 384, 'or': 368}
+# The sheets of weapons, 975 high. For each: its columns, where its grip is, how tall it is in the hands and where it begins there (both of 975), white point, gamma, and what is under it on the sheet and not his.
+# The second one was painted over tools/ui_arms.py, which draws the models of the game: what lies on the slab is what he holds.
+ARMS = [('arms_a.png', {'epee': (22, 240, 129, 838, 368, .62, .76), 'dague': (290, 492, 390, 372, 398, .6, .76), 'lance': (615, 685, 650, 880, 330, .6, .74), 'hache': (792, 1022, 955, 800, 384, .56, .72), 'or': (1070, 1270, 1169, 838, 368, .5, .68)}),
+        ('arms_b.png', {'fourche': (32, 150, 92, 880, 330, .62, .74), 'serpe': (146, 428, 345, 404, 398, .62, .76), 'gourdin': (472, 640, 566, 620, 376, .58, .74), 'troncon': (674, 870, 765, 476, 368, .6, .76), 'beche': (905, 1015, 963, 800, 345, .6, .74),
+                        'epee_rouillee': (1034, 1238, 1136, 780, 368, .6, .76), 'hachette': (1250, 1424, 1388, 480, 388, .58, .74, 640), 'faux': (1390, 1686, 1640, 830, 335, .6, .74)})]
 
 
 def grey(p):
@@ -169,11 +170,13 @@ def main(src):
             T[o] = sharpen(levels(shrink(pad(t), CELL, CELL), .03, hi, g), 1.0, .7); M[o] = shrink(pad(m), CELL, CELL)
     save(np.vstack([T, M]), 'things.webp', 78)
 
-    sheet = grey(os.path.join(src, 'arms_a.png')); z = sheet.shape[1] / 1300; col, arms, X = [], {}, 0; tall = round(max(q[1] for q in ARMS.values()) * SMALL) + 4
-    for id, ((l, r), high, hi, g) in ARMS.items():
-        t = sheet[int(40 * z):int(940 * z), int(l * z):int(r * z)]; m = silhouette(blur(t, 1.2), False); ys = np.nonzero(m.max(1) > .5)[0]; top, end = ys[0], ys[-1] + 1; h = round(high * SMALL); w = round((r - l) * z * h / (end - top))
-        T = np.zeros((tall, w + 4), np.float32); M = np.zeros_like(T); T[2:h + 2, 2:w + 2] = sharpen(levels(shrink(t[top:end], w, h), .035, hi, g), 1.0, .6); M[2:h + 2, 2:w + 2] = shrink(m[top:end], w, h)
-        col.append(np.vstack([T, M])); arms[id] = {'x': X, 'w': w + 4, 'h': h + 4, 'axis': round(2 + (AXES[id] - l) / (r - l) * w, 1), 'top': round(put(0, TOPS[id])[1] - 2)}; X += w + 4
+    col, arms, X = [], {}, 0; tall = round(max(q[3] for _, l in ARMS for q in l.values()) * SMALL) + 4
+    for name, l in ARMS:
+        sheet = grey(os.path.join(src, name)); z = sheet.shape[0] / 975
+        for id, (l, r, axis, high, first, hi, g, *under) in l.items():
+            own = np.s_[int(40 * z):int((under[0] if under else 940) * z), int(l * z):int(r * z)]; t = sheet[own].copy(); sheet[own] = 0; m = silhouette(blur(t, 1.2), False); ys = np.nonzero(m.max(1) > .5)[0]; top, end = ys[0], ys[-1] + 1; h = round(high * SMALL); w = round((r - l) * z * h / (end - top))
+            T = np.zeros((tall, w + 4), np.float32); M = np.zeros_like(T); T[2:h + 2, 2:w + 2] = sharpen(levels(shrink(t[top:end], w, h), .035, hi, g), 1.0, .6); M[2:h + 2, 2:w + 2] = shrink(m[top:end], w, h)
+            col.append(np.vstack([T, M])); arms[id] = {'x': X, 'w': w + 4, 'h': h + 4, 'axis': round(2 + (axis - l) / (r - l) * w, 1), 'top': round(put(0, first)[1] - 2)}; X += w + 4
     save(np.hstack(col), 'arms.webp', 80)
 
     r1 = lambda l: [round(float(v), 1) for v in l]

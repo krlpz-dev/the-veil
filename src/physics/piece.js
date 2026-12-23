@@ -90,12 +90,19 @@ function eigen(M) {
 
 // Ready-made shapes, in the local space of the thing (blade towards +Y, origin at the grip).
 // def: an entry of weapons.json. A fifth number is the weight of the sphere.
+const HAFTED = { fourche: [2.3, 0.05, 1.3], beche: [2.6, 0.07, 2], gourdin: [2.4, 0.055, 3.4], faux: [2.4, 0.03, 1.4], serpe: [0.7, 0.02, 1.2] };      // kilos, half width of what is at the end, and its weight against the haft
 export function weaponShape(id, def = {}) {
   const [y0, y1] = def.blade || [0.12, 0.82], end = -Math.max(0.08, (def.length ?? y1 + 0.2) - y1);
   if (id === 'lance') return { spheres: [[0, end, 0, 0.018, 1], [0, y1, 0, 0.012, 0.8], [0, y0, 0, 0.03, 0.9], [0, (end + y0) / 2, 0, 0.018, 1.4]], mass: 2.2, mat: 'wood', what: 'weapon' };
+  if (HAFTED[id]) { const [mass, w, k] = HAFTED[id], x = id === 'serpe' ? 0.1 : w; return { spheres: [[0, end, 0, 0.018, 0.8], [0, (end + y0) / 2, 0, 0.018, 1], [-w * 0.6, y0, 0, 0.018, 0.3 * k], [x, (y0 + y1) / 2, 0, 0.02, 0.4 * k], [0, y1, 0, 0.016, 0.4 * k]], mass, mat: 'wood', what: 'weapon' }; }
   if (id === 'hache' || id === 'hachette') { const k = id === 'hache' ? 1 : 0.7; return { spheres: [[0, end, 0, 0.02, 0.5], [0.13 * k, y1 - 0.06 * k, 0, 0.014, 1], [0.12 * k, y0 + 0.02, 0, 0.014, 0.8], [-0.03, y1 - 0.03, 0, 0.03, 1]], mass: 2.6 * k, mat: 'metal', what: 'weapon' }; }
   const g = id === 'dague' ? 0.05 : 0.1;
   return { spheres: [[0, end, 0, 0.022, 0.55], [g, y0 - 0.02, 0, 0.014, 0.35], [-g, y0 - 0.02, 0, 0.014, 0.35], [0, y1, 0, 0.009, 0.3], [0, (y0 + y1) / 2, 0, 0.012, 0.75]], mass: id === 'dague' ? 0.6 : 1.5, mat: 'metal', what: 'weapon' };
+}
+// What is beyond the break, `y` metres from the grip.
+export function splitShape(id, def, y) {
+  const [y0, y1] = def.blade, w = HAFTED[id]?.[1] || 0.03, m = y0 > y + 0.05 ? y0 : (y + y1) / 2;
+  return { spheres: [[0, y + 0.02, 0, 0.018, 0.5], [w, m, 0, 0.018, 0.8], [-w, m, 0, 0.018, 0.8], [0, y1, 0, 0.016, 0.8]], mass: (HAFTED[id]?.[0] || 1.4) * 0.45, mat: id === 'gourdin' ? 'wood' : 'metal', what: 'weapon' };
 }
 // A severed part from its capsules: [{a:[x,y,z], b:[x,y,z], r}] already in the local space of the piece.
 export function limbShape(caps, { mass = 4, mat = 'flesh', what = 'limb' } = {}) {

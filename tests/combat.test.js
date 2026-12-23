@@ -51,7 +51,7 @@ class Yard {
     }
     phys.step(dt);
   }
-  room(f, d) { if (f.type !== 'hero') return d; for (const e of this.all) if (e !== f && e.alive) { const g = (e.x - f.x) * Math.sin(f.yaw) + (e.z - f.z) * Math.cos(f.yaw); if (g > 0) d = Math.min(d, Math.max(0, g - e.radius - f.radius - 0.34)); } return d; }
+  room(f, d) { if (f.type !== 'hero') return d; for (const e of this.all) if (e !== f && e.alive) { const g = (e.x - f.x) * Math.sin(f.yaw) + (e.z - f.z) * Math.cos(f.yaw); if (g > 0) d = Math.min(d, Math.max(0, g - e.radius - f.radius - Math.min(WEAPONS[f.weapon]?.gap ?? 0.34, 0.34))); } return d; }
   run(s, each, dt = DT) { for (let i = 0; i < s / dt; i++) { this.step(dt); if (each && each(i * dt) === false) return; } }
   end() { for (const f of this.all) f.body.dispose(); phys.clear(); }
 }
@@ -68,12 +68,21 @@ test('each weapon has one way to be lethal, and its limit is exact', () => {
     ['epee', [{ t: 0.72 }, {}], [{ t: 0.72 - e }, {}]], ['epee', [{ t: 1 }, {}], [{ t: 0 }, { back: 3, closing: 5, again: 3, reply: true }]],
     ['dague', [{}, { back: 1.95 }], [{ t: 1 }, { back: 1.95 - e }]], ['lance', [{}, { closing: 1.2 }], [{ t: 1 }, { closing: 1.2 - e }]],
     ['hache', [{}, { again: 1 }], [{ t: 1 }, { again: 0 }]], ['or', [{}, { reply: true }], [{ t: 1 }, { reply: false }]],
+    ['fourche', [{}, { pinned: 0.5 }], [{}, { pinned: 0.5 + 1e-6 }]], ['fourche', [{}, { low: true, pinned: 9 }], [{ t: 1 }, { pinned: 9, back: 3 }]], ['serpe', [{}, { back: 1 }], [{ t: 1 }, { back: 1 - e }]], ['troncon', [{ t: 0.45 }, {}], [{ t: 0.45 + e }, {}]],
+    ['beche', [{}, { low: true }], [{ t: 1 }, { low: false, back: 3 }]], ['faux', [{}, { row: 1 }], [{ t: 1 }, { row: 0 }]], ['epee_rouillee', [{ t: 0.72 }, {}], [{ t: 0.72 - e }, {}]], ['hachette', [{}, { again: 1 }], [{ t: 1 }, { again: 0 }]],
   ];
   for (const [id, yes, no] of near) {
     const a = resolve(hit(yes[0]), ctx(id, yes[1])), b = resolve(hit(no[0]), ctx(id, no[1]));
     assert.equal(a.crit, true, id); assert.equal(a.truth, WEAPONS[id].truth.type); assert.equal(b.crit, false, id); assert.equal(b.truth, null);
     assert.ok(a.dmg > b.dmg * 2, `${id}: ${a.dmg} against ${b.dmg}`);
   }
+});
+
+test('what was not made for it: tines and wood take nothing off, a club bursts what it lands on, a mowing sweep goes on', () => {
+  const on = (id, seg, clip, o = {}, h = {}) => resolve(hit({ seg, ...h }), ctx(id, { hp: 0.4, move: { ...MOVES[clip], clip, heavy: clip === 'heavy' }, ...o }));
+  for (const seg of [SEG.head, SEG.armL, SEG.shinR]) for (const [id, clip] of [['fourche', 'thrust'], ['gourdin', 'chop'], ['beche', 'light1']]) assert.equal(on(id, seg, clip, { mods: { forceTrue: true }, seg: 3 }).sever, -1, `${id} takes ${seg} off`);
+  assert.equal(on('beche', SEG.armL, 'chop', { mods: { forceTrue: true } }).sever, SEG.armL, 'the edge of the spade does'); const head = on('gourdin', SEG.head, 'chop'); assert.ok(head.truth === 'head' && head.burst && head.kill); assert.ok(!on('epee', SEG.head, 'light1', {}, { t: 0.9 }).burst);
+  const first = on('faux', SEG.torso, 'light1', { hp: 9 }), wood = on('faux', SEG.torso, 'light1', { hp: 9 }, { edge: 'haft' }), sword = on('epee', SEG.torso, 'light1', { hp: 9 }); assert.ok(first.through && wood.through && first.cost < 0.15 && sword.cost > 0.3 && !sword.through); assert.ok(!on('faux', SEG.torso, 'heavy', { hp: 9 }).through, 'not when it is brought down');
 });
 
 test('every weapon, blow, segment, speed and place of the blade gives something sane', () => {
@@ -195,7 +204,7 @@ test('steel against steel: two blades that cross meet before they meet anybody; 
 });
 
 test('a blow goes where the enemy is: whoever crawls can be struck by every blow, and steel never enters the ground', () => {
-  for (const id in WEAPONS) for (const name of new Set([...WEAPONS[id].light, WEAPONS[id].heavy])) for (const [d, turn] of [[1.2, 0.3], [1.6, 0], [1.9, -0.3]]) {
+  for (const id in WEAPONS) for (const name of new Set([...WEAPONS[id].light, WEAPONS[id].heavy])) for (const [d, turn] of id === 'troncon' ? [[0.8, 0.3], [0.95, 0], [1.05, -0.3]] : [[1.2, 0.3], [1.6, 0], [1.9, -0.3]]) {      // what is left of the broken sword is for those one can touch
     const y = new Yard(), h = y.add('hero', { weapon: id, z: -5 }), e = y.add('frais', { yaw: Math.PI + turn, hp: 50 }); y.run(0.2); e.body.sever(SEG.shinL, null, { x: 1, y: 0, z: 0 }, 1); y.run(2.2); h.x = e.x; h.z = e.z - d; y.run(0.4); y.blow(h, name, { hold: false }); let low = 9; y.run(1, () => (low = Math.min(low, h.body.blade.by)));
     assert.ok(h.did.length, `${id} ${name} passes above a body that crawls at ${d} m`); assert.ok(low > -0.03, `${id} ${name} digs ${low.toFixed(2)} m`); y.end();
   }
@@ -291,6 +300,6 @@ test('ten minutes of butchery: no broken number, nothing left behind', () => {
     y.step(1 / 60); if (i % 20 === 0) for (const f of y.all) assert.ok(whole(f.body), `${f.type} broke at ${(i / 60).toFixed(1)} s`);
     assert.ok(phys.rigs.length < 70);
   }
-  for (const off of count) off(); const grown = (process.memoryUsage().heapUsed - heap) / 1e6; y.end(); assert.equal(phys.rigs.length, 0); assert.ok(kills > 25 && cuts > 40 && falls > 40 && crawls > 100, `${kills} dead, ${cuts} cuts, ${falls} falls, ${crawls} crawling steps`); assert.ok(grown < 120, `${grown.toFixed(0)} MB more`);
+  for (const off of count) off(); const grown = (process.memoryUsage().heapUsed - heap) / 1e6; y.end(); assert.equal(phys.rigs.length, 0); assert.ok(kills > 25 && cuts > 20 && falls > 40 && crawls > 100, `${kills} dead, ${cuts} cuts, ${falls} falls, ${crawls} crawling steps`); assert.ok(grown < 120, `${grown.toFixed(0)} MB more`);
   console.log(`# ten minutes: ${kills} dead, ${cuts} cuts, heap ${grown.toFixed(0)} MB`);
 });

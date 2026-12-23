@@ -8,7 +8,7 @@ import { cleanManner } from './manner.js';
 
 export const KEY = 'the-veil';
 export const VERSION = 1;
-export const HINT_KEYS = ['move', 'trace', 'back', 'parry', 'swipe', 'hold', 'use', 'search'];                          // what the hand has to learn. The first saves knew other words: only the first one still means the same thing
+export const HINT_KEYS = ['move', 'trace', 'back', 'parry', 'swipe', 'hold', 'use', 'search', 'tool'];                          // what the hand has to learn. The first saves knew other words: only the first one still means the same thing
 
 export function freshMeta() {
   return {
@@ -21,7 +21,7 @@ export function freshMeta() {
     weapons: [],         // weapons held in this life
     last: null,          // the former body, and what it sits on:
                          //   step, place, depth   how far he had gone        at     { biome, kind, scene, seed, ways, x, z }: the very place, and where in it. null when nobody can wait there
-                         //   weapon               in his hands, or null      on, bag, coins   what he had on him, in his bag, in his purse
+                         //   weapon               in his hands, or null      on, bag, coins   what he had on him, in his bag, in his purse      left   what his tools could still do
                          //   look, manner         who he was, how he fought  void   it had looked back at him: he is not one of the flayed
     heard: { strength: 0, dexterity: 0, breath: 0 }, // how far into each of the three stories the player has been told
     hints: {},           // hints already given: { move: true... }
@@ -48,13 +48,14 @@ export function cleanMeta(raw) {
 }
 
 const carried = (a, most = 9) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && kindOf(x)).slice(0, most) : []);
+const lasting = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => isWeapon(id) && int(n) > 0 && int(n) < WEAPONS[id].lasts).map(([id, n]) => [id, int(n)]));
 const FIGHTS = ['solitude', 'meute', 'embuscade'];
 function cleanLast(l) {
   if (!l || typeof l !== 'object' || int(l.step) < 1 || int(l.step) > 9 || !(l.weapon === null || isWeapon(l.weapon))) return null;
   const a = l.at, name = (s) => typeof s === 'string' && /^[a-z_0-9]{1,24}$/.test(s), there = a && typeof a === 'object' && name(a.biome) && FIGHTS.includes(a.kind) && name(a.scene) && [a.seed, a.x, a.z].every(Number.isFinite);
   return {
     step: int(l.step), place: int(l.place) || Math.round(int(l.step) * 1.6), depth: int(l.depth), at: there ? { biome: a.biome, kind: a.kind, scene: a.scene, seed: a.seed, ways: a.ways === 2 ? 2 : 1, x: a.x, z: a.z } : null,
-    weapon: l.weapon, on: carried(l.on || [l.weapon, ...(l.relics || [])]), bag: carried(l.bag), coins: int(l.coins), look: cleanLook(l.look), manner: cleanManner(l.manner), void: l.void === true,
+    weapon: l.weapon, on: carried(l.on || [l.weapon, ...(l.relics || [])]), bag: carried(l.bag), left: lasting(l.left), coins: int(l.coins), look: cleanLook(l.look), manner: cleanManner(l.manner), void: l.void === true,
   };
 }
 

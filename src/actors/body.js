@@ -1,12 +1,13 @@
 import { Group, Mesh, Sphere, Vector3 } from 'three';
-import { J, NJ, NSEG, PARENT, SEG } from '../anim/skeleton.js';
-import { glide, qexp, qimul, qirot, qlog, qmul, qmuli, qnorm, qrot, rigidMul } from '../anim/flat.js';
+import { J, NJ, NSEG, PARENT, SEG, SEG_PARENT, SUBTREE, fk } from '../anim/skeleton.js';
+import { glide, qarc, qexp, qimul, qirot, qlog, qmul, qmuli, qnorm, qrot, rigidMul } from '../anim/flat.js';
 import { FlatSkeleton, pieceGeometry, plainBlade, skinned, twin } from '../anim/flesh.js';
+import { broken } from '../anim/broken.js';
 import { Animator } from '../anim/animator.js';
 import { Reactions } from '../anim/react.js';
 import { Feet } from '../anim/feet.js';
 import { SecondHand } from '../anim/hold.js';
-import { Sheath, beside } from '../anim/sheath.js';
+import { Sheath, beside, likeOf } from '../anim/sheath.js';
 import { Aim } from '../anim/aim.js';
 import { Crawl } from '../anim/crawl.js';
 import { gaze, layers } from '../anim/layers.js';
@@ -19,14 +20,14 @@ import { bus } from '../core/bus.js';
 import { WEAPONS } from '../data/weapons.js';
 import { feel } from '../combat/feel.js';
 import { phys } from '../physics/phys.js';
-import { weaponShape } from '../physics/piece.js';
+import { splitShape, weaponShape } from '../physics/piece.js';
 
 // A body: what is seen, what moves and what can be cut. Alive it follows its animator, falling or dead it follows the physics.
 // Everything is flat arrays in world space; three.js only receives the result.
-const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), HIP = { x: 0, y: 0, z: 0 };
+const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), C = new Float32Array(3 + NJ * 4), FP = new Float32Array(NJ * 3), FQ = new Float32Array(NJ * 4), HIP = { x: 0, y: 0, z: 0 };
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3 }, bit = (s) => 1 << s;
-const PLAIN = [1, 1, 1];
+const PLAIN = [1, 1, 1], RISES = { clip: 'rise', from: 0 }, LIES = 0.72;        // how a body gets up when nobody says better; seconds it stays down at least
 const LEGLESS = bit(SEG.pelvis) | bit(SEG.thighL) | bit(SEG.shinL) | bit(SEG.thighR) | bit(SEG.shinR);
 // a: where it begins, b: where it ends, p and q: the same one step ago, r: radius
 const edge = () => ({ ax: 0, ay: 0, az: 0, bx: 0, by: 0, bz: 0, px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, r: 0.02, on: false });
@@ -45,7 +46,7 @@ export class Body {
     this.aim = new Aim(); this.anim.crossing = (clip) => this.aim.crossing(this, clip); this.aimAt = null; this.held = 0;                                 // the body our blows are for: `aimAt` if set, otherwise owner.target.body
     this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
     this.crawl = null; this.tumble = null; this.fallT = 0; this.seat = null; this.slip = { x: 0, z: 0, yaw: 0 }; this.agony = 0;
-    this.rag = null; this.still = 0; this.loose = []; this.dusk = 0;
+    this.rag = null; this.still = 0; this.loose = []; this.stuck = []; this.dusk = 0;      // loose: what it left on the ground, stuck: what somebody left in it
 
     this.capsules = asset.capsules.map((c) => ({ ...edge(), seg: c.seg, joint: c.joint, la: c.a, lb: c.b, r: c.r, on: true }));
     this.skull = this.capsules.find((c) => c.seg === SEG.head) || this.capsules[0]; this.blade = edge(); this.haft = edge(); this.fists = { R: edge(), L: edge() }; this.weapon = null; this.def = null; this.edge = null; this.heft = 1; this.reach = 0.75;
@@ -92,15 +93,15 @@ export class Body {
   // ---- weapon
   equip(id) {
     if (this.wmesh) { this.group.remove(this.wmesh); this.steel?.dispose(); this.wmesh = null; } this.sheath.strip();
-    const d = this.def = id ? this.weapons?.defs?.[id] || BLADES[id] || BLADES.epee : null; this.weapon = id || null;
+    const own = id ? this.weapons?.defs?.[id] || BLADES[id] || BLADES.epee : null, both = this.asset.stow && WEAPONS[id]?.both, d = this.def = both ? { ...own, second: both } : own; this.weapon = id || null;      // who was taught holds a sword with both hands
     this.anim.kit = WEAPONS[id]?.class || 'sword';
     this.heft = WEAPONS[id]?.weight ?? HEFT[id] ?? 1; this.blade.on = this.haft.on = !!d; this.reach = 0.75 * this.scale; this.left.w = 0; if (!d) return;
     const g = this.asset.grip.R; this.gp = Float32Array.from(g.pos); this.gq = Float32Array.from(g.quat); qnorm(this.gq, 0); this.held = 0;
     this.edge = d.line || [d.x || 0, d.blade[0], d.x || 0, d.blade[1]];                                      // where the iron begins and where it ends: most follow the handle, a scythe leaves it
     this.blade.r = d.radius || 0.022; this.haft.r = 0.02; this.haft.on = d.blade[0] > 0.25; this.reach = 0.62 * this.scale + d.blade[1];
     if (this.material) {
-      const own = this.weapons?.meshes?.[id], m = this.weapons?.material, model = own ? (typeof m === 'function' ? m(id) : m) : this.weapons?.plain;
-      this.steel = model ? twin(model) : null; if (this.steel?.uniforms?.uShine) this.steel.uniforms.uShine = { value: 1 }; this.wmesh = new Mesh(own || plainBlade(d), this.steel || this.material);   // its own copy: each blade carries its own blood
+      const mesh = this.weapons?.meshes?.[id], m = this.weapons?.material, model = mesh ? (typeof m === 'function' ? m(id) : m) : this.weapons?.plain;
+      this.steel = model ? twin(model) : null; if (this.steel?.uniforms?.uShine) this.steel.uniforms.uShine = { value: 1 }; this.wmesh = new Mesh(mesh || plainBlade(d), this.steel || this.material);   // its own copy: each blade carries its own blood
       this.wmesh.matrixAutoUpdate = false; this.wmesh.frustumCulled = false; this.wmesh.name = id; this.group.add(this.wmesh);
     }
     this.sheath.fit(id); this.ready = false; if (this.dusk) this.veil(this.dusk);
@@ -118,7 +119,7 @@ export class Body {
   // And comes out of it, before anything has to be struck. A blow does not wait for this: see sheath.snap().
   bare() { return this.gesture('bare', 'out', this.sheath.state === 'home'); }
   gesture(what, state, can) {
-    const name = `${what}_${this.weapon}`; if (!can || !this.sheath.at || !this.anim.clips.has(name) || this.anim.act) return false;
+    const name = `${what}_${likeOf(this.weapon)}`; if (!can || !this.sheath.at || !this.anim.clips.has(name) || this.anim.act) return false;
     this.anim.play(name, { freeLegs: 2, blend: what === 'stow' ? 0.22 : 0.12 }); this.sheath.begin(state, name); return true;
   }
 
@@ -129,10 +130,10 @@ export class Body {
   }
   palm(p, q) { const g = this.asset.grip.L, h = J.LeftHand; qrot(p, 0, this.quat, h * 4, g.pos[0], g.pos[1], g.pos[2]); for (let i = 0; i < 3; i++) p[i] += this.pos[h * 3 + i]; q.set(g.quat, 12); qnorm(q, 12); qmul(q, 0, this.quat, h * 4, q, 12); }
 
-  // The hand opens: the weapon belongs to the ground now.
-  drop(vx = 0, vy = 0.6, vz = 0) {
+  // The hand opens: the weapon belongs to the ground now. own: how much of the movement of the arm goes with it.
+  drop(vx = 0, vy = 0.6, vz = 0, own = 1) {
     if (!this.weapon || this.sheath.away) return null;                              // what sleeps in its leather stays there
-    const id = this.weapon, b = this.blade, dt = Math.max(this.dt, 1e-4), k = 0.5 / dt, w = 0.45 / dt, h = J.RightHand * 4, cap = (v, m) => clamp(v, -m, m);
+    const id = this.weapon, b = this.blade, dt = Math.max(this.dt, 1e-4), k = (0.5 * own) / dt, w = (0.45 * own) / dt, h = J.RightHand * 4, cap = (v, m) => clamp(v, -m, m);
     this.weaponAt(V, 0, Q, 0); qmuli(Q, 4, this.quat, h, this.prevQuat, h); qlog(V, 6, Q, 4);
     const vel = [cap((b.ax - b.px) * k, 4) + vx, cap((b.ay - b.py) * k, 3) + vy, cap((b.az - b.pz) * k, 4) + vz], ang = [cap(V[6] * w, 9) + vz * 0.8, cap(V[7] * w, 9), cap(V[8] * w, 9) - vx * 0.8];
     const piece = phys.addPiece({ ...weaponShape(id, this.def), pos: [V[0], V[1], V[2]], quat: [Q[0], Q[1], Q[2], Q[3]], vel, ang, ref: this.owner || this });
@@ -140,6 +141,43 @@ export class Body {
     this.wmesh = null; this.weapon = null; this.def = null; this.blade.on = this.haft.on = false; this.reach = 0.75 * this.scale;
     return piece;
   }
+
+  // It gives way, y metres from the fist: what he still holds is a stick. The rest stays in the one it had entered (`into`, at the segment `seg`), or flies off. dir: which way the blow was going, unit.
+  snap(y, { into = null, seg = 1, dir = null, deep = 0.07 } = {}) {
+    if (!this.weapon || !this.def || this.sheath.away) return false;
+    const id = this.weapon, d = this.def, b = this.blade, k = 0.6 / Math.max(this.dt, 1e-4), cap = (v) => clamp(v, -5, 5), shape = splitShape(id, d, y), two = this.wmesh ? broken(id, this.wmesh.geometry, y, this.weapons?.sheet?.[id], y > d.blade[0]) : null; let mesh = null;
+    if (two) { mesh = new Mesh(two.iron, this.steel ? twin(this.steel) : this.material); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.name = id + '_iron'; this.wmesh.geometry = two.haft; }
+    this.weaponAt(V, 0, Q, 0); const p = [V[0] + (dir?.x || 0) * deep, V[1] + (dir?.y || 0) * deep, V[2] + (dir?.z || 0) * deep], q = [Q[0], Q[1], Q[2], Q[3]];
+    if (into) into.lodge(mesh, seg, p, q, shape);
+    else this.shed({ mesh, shape, p, q }, [cap((b.bx - b.qx) * k), cap((b.by - b.qy) * k) + 1.6, cap((b.bz - b.qz) * k)], [cap(b.bz - b.qz) * 60, 5, cap(b.qx - b.bx) * 60]);
+    const low = Math.min(0.05, y * 0.4); this.def = { ...d, blade: [low, y], length: d.length - d.blade[1] + y, line: undefined }; this.edge = [0, low, 0, y]; this.haft.on = false; this.reach = 0.62 * this.scale + y; return true;
+  }
+  // Iron that stays in it, and goes where the bone goes.
+  lodge(mesh, seg, p, q, shape) {
+    const c = this.capsules.find((k) => k.seg === seg) || this.capsules[0], j = c.joint, o = { mesh, seg: c.seg, j, shape, p, q, lp: new Float32Array(3), lq: new Float32Array(4) };
+    qirot(o.lp, 0, this.quat, j * 4, p[0] - this.pos[j * 3], p[1] - this.pos[j * 3 + 1], p[2] - this.pos[j * 3 + 2]); qimul(o.lq, 0, this.quat, j * 4, Float32Array.from(q), 0); qnorm(o.lq, 0);
+    if (mesh) { this.group.add(mesh); this.carry(mesh, Float32Array.from(p), Float32Array.from(q)); } this.stuck.push(o);
+  }
+  // It falls when nothing holds it any more.
+  keep() {
+    for (const o of this.stuck) {
+      if (this.erased || this.missing & bit(o.seg)) { this.shed(o); o.out = true; continue; }
+      const j = o.j; qrot(V, 0, this.quat, j * 4, o.lp[0], o.lp[1], o.lp[2]); for (let i = 0; i < 3; i++) o.p[i] = V[i] += this.pos[j * 3 + i]; qmul(Q, 0, this.quat, j * 4, o.lq, 0); for (let i = 0; i < 4; i++) o.q[i] = Q[i]; if (o.mesh) this.carry(o.mesh, V, Q);
+    }
+    if (this.stuck.some((o) => o.out)) this.stuck = this.stuck.filter((o) => !o.out);
+  }
+  shed({ mesh, shape, p, q }, vel = [0, 0.4, 0], ang = [0, 0, 0]) {
+    if (mesh && mesh.parent !== this.group) this.group.add(mesh); this.loose.push({ piece: phys.addPiece({ ...shape, pos: p, quat: q, vel, ang, ref: this.owner || this }), mesh, bones: null, seg: -1, weapon: null, own: mesh && mesh.material !== this.material, rest: false });
+  }
+  // What he left on the ground of another place.
+  // Something he carried goes down at his side, whole: it can be picked up again. left: what it can still do.
+  putDown(id, left) {
+    const d = this.weapons?.defs?.[id] || BLADES[id]; if (!d) return null; const m = this.weapons?.material, model = this.material && m ? (typeof m === 'function' ? m(id) : m) : null, mesh = model ? new Mesh(this.weapons.meshes?.[id] || plainBlade(d), twin(model)) : null;
+    if (mesh) { mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.name = id; }
+    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), p = [this.x + s * 0.3 - c * 0.42, 0.5, this.z + c * 0.3 + s * 0.42]; qarc(Q, 0, 0, 1, 0, s * 0.92 + c * 0.3, -0.25, c * 0.92 - s * 0.3);
+    this.shed({ mesh, shape: weaponShape(id, d), p, q: [Q[0], Q[1], Q[2], Q[3]] }, [-c * 0.5, -0.4, s * 0.5], [0, 0.8, 0]); const l = this.loose.at(-1); l.weapon = id; l.left = left; return l;
+  }
+  tidy() { this.loose = this.loose.filter((l) => { if (!l.piece.gone || l.bones) return true; if (l.mesh) { this.group.remove(l.mesh); if (l.own) l.mesh.material.dispose(); } return false; }); }
 
   // The hand slides up the haft: the iron comes closer by so many metres.
   choke(c) { if (c === this.held) return; this.held = c; const g = this.asset.grip.R.pos; qrot(V, 0, this.gq, 0, 0, -c, 0); for (let k = 0; k < 3; k++) this.gp[k] = g[k] + V[k]; }
@@ -185,14 +223,14 @@ export class Body {
 
   // ---- one step of the simulation
   update(dt) {
-    if (dt <= 0) return; this.dt = dt; if (this.loose.length) this.scatter();
+    if (dt <= 0) return; this.dt = dt; if (this.erased && this.stuck.length) this.keep(); if (this.loose.length) this.scatter();
     if (this.erased || (this.rag && this.asleep())) return;                       // a corpse at rest costs one draw call
     const pp = this.prevPos, pq = this.prevQuat; pp.set(this.pos); pq.set(this.quat);
     if (this.rag) { this.rag.read(this.pos, this.quat); this.x = this.pos[0]; this.z = this.pos[2]; }
     else if (this.tumble) { this.tumble.read(this.pos, this.quat); this.falling(dt); }
-    else { this.motion(dt); this.watch(); if (this.crawl) this.drag(dt); this.anim.update(dt, this.yaw); layers(this, dt); this.pose(); }
+    else { this.motion(dt); this.watch(); if (this.crawl) this.drag(dt); else if (this.slip.x || this.slip.z) this.aside(dt); this.anim.update(dt, this.yaw); layers(this, dt); this.pose(); }
     if (!this.ready) this.sheath.swung = this.other.swung = false; this.sheath.follow(dt); this.other.follow(dt); this.volumes();
-    if (!this.ready) { this.ready = true; pp.set(this.pos); pq.set(this.quat); this.volumes(); this.volumes(); }
+    if (!this.ready) { this.ready = true; pp.set(this.pos); pq.set(this.quat); this.volumes(); this.volumes(); } if (this.stuck.length) this.keep();
     this.sphere.center.set(this.pos[0], this.pos[1], this.pos[2]);
     if (this.cape) { const [a, b] = this.cape.straps; a.ends = this.sheath.strap(); b.ends = this.other.strap(); this.cape.step(dt, this.pos, this.quat, null, this.wind); }
     this.show(dt);
@@ -279,6 +317,8 @@ export class Body {
     return l;
   }
   stump(seg, p, d) { return stump(this, seg, p, d); }
+  // Nothing is left of it that could fall. False when there was nothing there any more.
+  burst(seg) { const m = SUBTREE[seg] & ~this.missing; if (!m) return false; this.missing |= m; this.applyMask(); const up = SEG_PARENT[seg]; if (up >= 0) this.gore[up] = 1; if (this.rag || this.tumble) (this.rag || this.tumble).setMissing(this.missing); return true; }
   // The loose piece that holds this segment, if it is still in this world.
   part(seg) { return this.loose.find((l) => l.seg === seg && !l.piece.gone) || null; }
 
@@ -290,9 +330,24 @@ export class Body {
   }
   // A leg is gone: the whole weight goes down on that side. A moment later it starts again, from the ground.
   topple() { if (!this.rag && !this.tumble) { this.tumble = this.limp(); this.fallT = 0; } }
+  // Swept off its feet, whole. It lies where it falls, and gets up from there.
+  flatten(dir, power, point) {
+    if (this.rag || this.tumble || this.crawl || this.erased) return false; this.topple(); this.anim.stop?.();
+    if (dir) this.tumble.impulse(point.x, point.y, point.z, dir.x, dir.y || 0, dir.z, power); return true;
+  }
+  // The pose in which it lies becomes the first one of getting up: on its back, on its belly or on its knees, whatever this body begins with.
+  gather(dt) {
+    const P = this.pos, n = J.neck * 3, o = this.owner, { clip: name, from = 0 } = o?.rises || RISES, clip = this.anim.clips.get(name), s = {}; clip.sample(from, C); fk(this.skel, C, FP, FQ);
+    const x = FP[n] - FP[0], z = FP[n + 2] - FP[2], own = Math.hypot(x, z) > 0.16 * this.scale ? Math.atan2(x, z) : 0, lies = Math.hypot(P[n] - P[0], P[n + 2] - P[2]) > 0.1 ? Math.atan2(P[n] - P[0], P[n + 2] - P[2]) : this.yaw;
+    s.yaw = wrapPi(lies - own); const c = Math.cos(s.yaw), k = Math.sin(s.yaw); s.x = P[0] - C[0] * c - C[2] * k; s.z = P[2] + C[0] * k - C[2] * c;
+    this.tumble.remove(); this.tumble = null; this.local(P, this.quat, s, A); this.local(this.prevPos, this.prevQuat, s, B); this.anim.adopt(A, B, dt); this.react.calm(); this.feet.reset();
+    o?.onRise?.(s.x, s.z, s.yaw); this.slip.x = s.x - (o?.x ?? s.x); this.slip.z = s.z - (o?.z ?? s.z); this.slip.yaw = 0;                         // something was in the way of where it would have stood: it comes there while it gets up
+    this.x = this.lastX = o?.x ?? s.x; this.z = this.lastZ = o?.z ?? s.z; this.yaw = this.lastYaw = s.yaw; this.vx = this.vz = this.ax = this.az = this.spin = 0;
+  }
   falling(dt) {
     const P = this.pos, n = J.neck * 3; this.fallT += dt; const settled = P[1] < this.y + 0.4 * this.scale && this.prevPos[1] - P[1] < 0.8 * dt;
     if (this.fallT < 0.5 || (!settled && this.fallT < 1.15)) return;
+    if (!(this.missing & LEGLESS)) { if (this.fallT > LIES) this.gather(dt); return; }
     // it goes on towards where its head has fallen
     const yaw = Math.hypot(P[n] - P[0], P[n + 2] - P[2]) > 0.12 ? Math.atan2(P[n] - P[0], P[n + 2] - P[2]) : this.yaw;
     this.tumble.remove(); this.tumble = null;
@@ -301,6 +356,8 @@ export class Body {
     c.begin(P, s.x, s.z, yaw); this.local(P, this.quat, s, A); this.local(this.prevPos, this.prevQuat, s, B); this.anim.adopt(A, B, dt); this.anim.low = c; this.anim.join(0.62); this.react.calm();
     this.owner?.onFall?.(s.x, s.z, yaw);                      // whoever moves us may take us from here
   }
+  // It stands up a little beside where it was lying.
+  aside(dt) { const s = this.slip, e = Math.exp(-3.2 * dt); s.x *= e; s.z *= e; if (Math.abs(s.x) + Math.abs(s.z) < 1e-4) s.x = s.z = 0; this.root.x += s.x; this.root.z += s.z; }
   // The body crawls to where its owner believes it is.
   drag(dt) {
     const r = this.root, s = this.slip, c = this.crawl;
@@ -344,7 +401,7 @@ export class Body {
   carry(mesh, p, q) { rigidMul(mesh.matrix.elements, 0, p, 0, q, 0, UNIT, 0); mesh.matrixWorld.copy(mesh.matrix); }
 
   dispose() {
-    for (const l of this.loose) { l.piece.remove(); l.bones?.dispose(); if (l.bones) l.mesh?.material.dispose(); } this.loose.length = 0;
+    for (const l of this.loose) { l.piece.remove(); l.bones?.dispose(); if (l.bones || l.own) l.mesh?.material.dispose(); } this.loose.length = 0; for (const o of this.stuck) if (o.mesh && o.mesh.material !== this.material) o.mesh.material.dispose(); this.stuck.length = 0;
     this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.sheath.strip(); this.bear(null); this.bring(null); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
     this.gone = true;
   }

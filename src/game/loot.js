@@ -5,7 +5,7 @@ import { WEAPONS } from '../data/weapons.js';
 export function offer(run, n = 2, { weapon = 0.55 } = {}) {
   const { things, meta } = run.ctx, rng = run.rng, step = run.step, out = [];
   const relicPool = Object.keys(RELICS).filter((id) => !run.offered.has(id) && !things.has(id)).map((id) => ({ kind: 'relic', id, w: meta.relics.includes(id) ? 1 : 2.4 }));
-  const weaponPool = Object.keys(WEAPONS).filter((id) => !things.has(id) && !run.offered.has(id))
+  const weaponPool = Object.keys(WEAPONS).filter((id) => !WEAPONS[id].poor && !things.has(id) && !run.offered.has(id))
     .map((id) => ({ kind: 'weapon', id, w: (meta.weapons.includes(id) ? 1 : 2) * (id === 'or' ? (step < 4 ? 0.25 : 1.4) : 1) }));
   const draw = (pool) => {
     let sum = 0; for (const p of pool) sum += p.w;
@@ -23,7 +23,7 @@ export function offer(run, n = 2, { weapon = 0.55 } = {}) {
 
 // It is his. Gives back where it went.
 export function take(run, item) {
-  const { ctx, g } = run, k = ctx.kit.meta, weapon = item.kind === 'weapon', place = ctx.things.accept({ kind: item.kind, id: item.id });
-  g.remember(weapon ? k.knowWeapon : k.knowRelic, item.id); if (weapon) ctx.audio.play('clang', { gain: 0.3, rate: 1.25 });
+  const { ctx, g } = run, k = ctx.kit.meta, weapon = item.kind === 'weapon', wood = weapon && WEAPONS[item.id].poor && !WEAPONS[item.id].leaves, place = ctx.things.accept({ kind: item.kind, id: item.id, ...(item.left > 0 && { left: item.left }) });
+  g.remember(weapon ? k.knowWeapon : k.knowRelic, item.id); if (weapon) ctx.audio.play('clang', { gain: wood ? 0.12 : 0.3, rate: wood ? 0.85 : 1.25 });
   ctx.bus.emit('loot', item); return place;
 }

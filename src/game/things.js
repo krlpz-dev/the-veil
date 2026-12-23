@@ -12,7 +12,7 @@ import { inherit } from './keep.js';
 //   bag0 .. bag5                  what is in the bag does nothing. It only weighs
 //   ground0, ground1              at his feet while he looks at himself. What is still there when he gets up is not his any more
 //   coins                         a number, not a thing
-// A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it.
+// A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it. What does not last has `left`, the bodies it can still open; nothing there: it is whole (soundOf, src/data/weapons.js).
 const row = (name, n) => Array.from({ length: n }, (_, i) => name + i);
 export const ARMS = ['held', 'rest'], WORN = ['brow', 'throat', 'hand', 'belt'], QUICK = row('quick', 3), BAG = row('bag', 6), GROUND = row('ground', 2);
 export const HIS = [...ARMS, ...ON, ...WORN, ...QUICK, ...BAG], PLACES = [...HIS, ...GROUND];
@@ -28,7 +28,7 @@ export const KINDS = {
   trinket: { all: TRINKETS, fits: () => BAG, weight: () => 0 },
 };
 export const kindOf = (id) => Object.keys(KINDS).find((k) => Object.hasOwn(KINDS[k].all, id)) || null;
-export const thing = (id) => { const kind = kindOf(id); return kind ? { kind, id } : null; };
+export const thing = (id, left) => { const kind = kindOf(id); return kind ? { kind, id, ...(left > 0 && { left }) } : null; };
 export const weightOf = (t) => { const k = KINDS[t.kind]; return k.weight(k.all[t.id]); };
 export const fits = (t) => { const k = KINDS[t.kind]; return k.fits(k.all[t.id]); };
 
@@ -81,12 +81,20 @@ export class Things {
     this.at = next; this.act(); this.ctx.bus.emit('things', { thing: t, place: b }); return true;
   }
 
-  // Something found. Worn if there is nothing there yet, else in the bag; a weapon goes to his hands, and the one he had goes to rest.
+  // A weapon goes to his hands, and the one he had goes to rest. He carries two: of three, he lets go of the one nobody made for this. When none of them is that, he has to choose.
+  arm(t) {
+    const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor;
+    if (held && rest) {
+      const out = tool(rest) ? rest : held; if (tool(out)) this.ctx.hero.lays?.(out); else { const to = GROUND.find((p) => !this.at[p]); if (!to) return null; this.at[to] = out; }
+      if (out === rest) this.at.rest = held;
+    } else if (held) this.at.rest = held;
+    this.at.held = t; return 'held';
+  }
+  // Something found. Worn if there is nothing there yet, else in the bag.
   // Gives back its place. When he has no room left something is on the ground, and he has to choose.
   accept(t) {
     const free = (list) => list.find((p) => !this.at[p]); let p;
-    if (t.kind === 'weapon') { if (this.at.held) { const to = free(['rest', ...GROUND]); if (!to) return null; this.at[to] = this.at.held; } this.at[(p = 'held')] = t; }
-    else { p = free([...fits(t), ...GROUND]); if (!p) return null; this.at[p] = t; }
+    if (t.kind === 'weapon') { p = this.arm(t); if (!p) return null; } else { p = free([...fits(t), ...GROUND]); if (!p) return null; this.at[p] = t; }
     this.fresh.add(t); this.act(); this.ctx.bus.emit('things', { thing: t, place: p, found: true }); return p;
   }
   // Coins. False when he has not so many.
@@ -102,6 +110,10 @@ export class Things {
   }
   // It broke, on him, or it is used up.
   lose(what) { const t = typeof what === 'string' ? this.of(what) : what, p = t && this.where(t); if (!p) return false; this.at[p] = null; this.act(); return true; }
+  // It broke in his hands. He has not let go of what is left of it yet: nobody acts on this before he does (hero.letGo).
+  broke(t) { if (this.at.held !== t) return; t.left = 0; this.at.held = this.at.rest; this.at.rest = null; }
+  // It broke, and what is left of it is another weapon. It is still the same thing.
+  turns(t, id) { t.id = id; delete t.left; this.fresh.add(t); }
   // He gets up. What lies at his feet.
   leave() { const o = this.ground; for (const p of GROUND) this.at[p] = null; return o; }
 

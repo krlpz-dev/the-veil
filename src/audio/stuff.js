@@ -5,8 +5,9 @@
 //   knock   iron that goes into a trunk                        spade   iron that goes into the ground
 //   earth   what was on the spade, thrown aside                mow     a long blade through dry grass
 //   caw     a crow, once or twice                              wings   it leaves
+//   crack   a haft opens along the grain and still holds        snap    it does not hold any more
 const BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
-  TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]];
+  TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]], STICK = [[330, 0.8, 0.013], [710, 1, 0.009], [1480, 0.75, 0.006], [2900, 0.5, 0.0035]];
 
 function ring(x, sr, out, modes, gain = 1, at = 0) {
   for (const [f, a, len] of modes) {
@@ -43,6 +44,16 @@ const MAKE = {
   earth(d, dur, sr, rnd) {
     for (let k = 0; k < 26; k++) { const at = Math.round(rnd() ** 1.7 * dur * sr), f = 0.8 + rnd() * 1.6; ring(tick(30, rnd), sr, d, CLOD.map(([m, a, l]) => [m * f, a, l]), (0.25 + rnd() * 0.75) * (1 - (0.6 * at) / (dur * sr)), at); }
     rub(d, 0, Math.round(dur * 0.8 * sr), sr, 700, 3000, 60, (u) => 0.5 * (1 - u) ** 1.6, rnd);
+  },
+  // The fibres go one after the other, never evenly.
+  crack(d, dur, sr, rnd) {
+    for (let t = 0.003; t < dur; t += 0.004 + rnd() ** 2.2 * 0.05) { const f = 0.8 + rnd() * 0.55; ring(tick(10, rnd), sr, d, STICK.map(([m, a, l]) => [m * f, a, l * 0.7]), (0.35 + rnd() ** 2) * (1 - (0.55 * t) / dur), Math.round(t * sr)); }
+  },
+  // Two or three of them, then all the others at once, and what jumps off falls back on the ground.
+  snap(d, dur, sr, rnd) {
+    const at = Math.round((0.022 + rnd() * 0.012) * sr), f = 0.9 + rnd() * 0.2; for (let k = 0; k < 3; k++) ring(tick(9, rnd), sr, d, STICK.map(([m, a, l]) => [m * 1.2, a, l * 0.6]), 0.4 + rnd() * 0.4, Math.round(rnd() * at));
+    ring(tick(46, rnd), sr, d, STICK.map(([m, a, l]) => [m * f, a, l * 1.5]), 3.4, at); ring(tick(90, rnd), sr, d, TRUNK, 1.1, at); rub(d, at, Math.round(0.03 * sr), sr, 1100, 7000, 5, (u) => 2.6 * (1 - u) ** 3, rnd);
+    for (let k = 0; k < 7; k++) ring(tick(8, rnd), sr, d, [[1500 + rnd() * 2200, 1, 0.004]], 0.25 + rnd() * 0.35, at + Math.round((0.05 + rnd() * dur) * sr));
   },
   caw(d, dur, sr, rnd) {
     const n = dur > 0.5 ? 2 : 1, f = 0.9 + rnd() * 0.2, hz = (330 + rnd() * 70) * f, one = Math.min(0.34, dur / n * 0.72);

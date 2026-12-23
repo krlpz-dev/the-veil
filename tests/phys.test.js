@@ -103,6 +103,16 @@ test('the same blow gives the same corpse', () => {
   assert.deepEqual(once(), once());
 });
 
+test('something goes through him and into the wall behind: he hangs from it, he falls asleep there, and comes down when it is taken out', () => {
+  const { phys } = world(), rng = makeRng(8);
+  for (let k = 0; k < 6; k++) {
+    const rag = die(phys, rng, { x: k * 3, speed: 0, power: 0, yaw: rng.range(-3, 3) }), r = rag.rig; rag.read(P, Q); const c = v3(P, J.Spine), to = [c[0] + rng.range(-0.15, 0.15), c[1], c[2] + rng.range(-0.15, 0.15)]; assert.ok(rag.nail(1, c[0], c[1], c[2], to)); const n = r.nail, at = () => { const b = n.b; return [0, 1, 2].map((e) => r.p[b * 3 + e] + turn(q4(r.q, b), n.a)[e]); };
+    let off = 0; run(phys, 1); run(phys, 4, () => { off = Math.max(off, len(sub(at(), to))); look(rag); }); assert.ok(off < 0.03, `body ${k}: ${(off * 100).toFixed(1)} cm from where it is held`); rag.read(P, Q); assert.ok(P[J.Hips * 3 + 1] > 0.3, `body ${k} hangs: hips at ${P[J.Hips * 3 + 1].toFixed(2)} m`);
+    run(phys, 14); assert.ok(r.asleep, `body ${k} is still moving after ${(19).toFixed(0)} s`); rag.loosen(); assert.ok(!r.asleep && !r.nail); run(phys, 2.5); rag.read(P, Q); assert.ok(P[J.Spine * 3 + 1] < 0.55, `body ${k} comes down: chest at ${P[J.Spine * 3 + 1].toFixed(2)} m`);
+  }
+  phys.clear?.();
+});
+
 test('a corpse asleep costs nothing and wakes up when it is struck', () => {
   const { phys } = world(), rng = makeRng(5), d = die(phys, rng); run(phys, 4); assert.ok(d.asleep); const p = d.rig.p.slice(); run(phys, 1); assert.deepEqual(d.rig.p, p);
   d.impulse(d.x, d.y, d.z, 1, 0.2, 0, 1.5); assert.ok(!d.asleep); run(phys, 3); assert.ok(d.asleep && len(sub(v3(d.rig.p, 2), v3(p, 2))) > 0.05, 'it moved'); assert.ok(d.rig.p[6] - p[6] < 2, 'but it is heavy');

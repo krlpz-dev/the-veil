@@ -20,6 +20,7 @@ import { Stone } from './stone.js';
 import { hint } from './hint.js';
 import { notch } from './notch.js';
 import { Quick } from './quick.js';
+import { POOR } from '../data/weapons.js';
 
 // The interface: sentences, plates, choices. During play there is nothing on the screen.
 //
@@ -154,7 +155,7 @@ export class UI {
 
   // While one walks, the plates arrive one by one: no hand will open on an empty frame.
   warm() {
-    if (this.warmed) return; this.warmed = true; const { WEAPONS = {}, RELICS = {} } = this.texts, list = ['frame', ...['page', ...Object.keys(WEAPONS), ...Object.keys(RELICS)].map((id) => 'plate_' + id)];
+    if (this.warmed) return; this.warmed = true; const { WEAPONS = {}, RELICS = {} } = this.texts, list = ['frame', ...['page', ...Object.keys(WEAPONS).filter((id) => !POOR.includes(id)), ...Object.keys(RELICS)].map((id) => 'plate_' + id)];
     const next = () => { const f = list.shift(); if (f) image(`${this.base}ui/${f}.webp`).then(() => setTimeout(next, 150)); }; setTimeout(() => load(this.base + 'ui/').catch(() => {}).then(next), 2500);
   }
 

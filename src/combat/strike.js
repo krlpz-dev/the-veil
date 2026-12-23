@@ -54,13 +54,15 @@ function ahead(e, o, k) {
 export class Strike {
   constructor(body, move, weapon = null) {
     this.body = body; this.move = move; this.weapon = weapon; this.energy = 1; this.stopped = false; this.hits = 0; this.n = 0;
-    this.who = []; this.mask = []; this.deep = []; this.out = []; this.power = move.power || 0; this.blasted = false;
+    this.who = []; this.mask = []; this.deep = []; this.out = []; this.power = move.power || 0; this.blasted = false; this.met = new Set();
   }
 
   seen(target) { let i = this.who.indexOf(target); if (i < 0) { i = this.who.length; this.who.push(target); this.mask.push(0); this.deep.push(9); } return i; }
   // This target is out of the game for the rest of the blow (a dodge, the player already hurt).
   forget(target) { this.mask[this.seen(target)] = -1; }
   over(target) { return this.mask[this.who.indexOf(target)] === -1; }
+  // How many others it has been through.
+  others(target) { let n = 0; for (let i = 0; i < this.who.length; i++) if (this.who[i] !== target && this.mask[i] > 0) n++; return n; }
 
   // What cuts: the blade and its handle, or the bare hands, or the whole body of a charge.
   edges() {
@@ -99,6 +101,7 @@ export class Strike {
       }
     }
     if (out.length > 1) out.sort((p, q) => p.u - q.u);
+    if (this.weapon?.mows) for (let i = 0; i < out.length; i++) { const c = out[i]; if (c.edge === 'haft' && c.seg >= 0 && (this.mask[this.seen(c.target)] > 0 || out.slice(0, i).some((k) => k.target === c.target))) out.splice(i--, 1); }      // the wood that follows the blade out of somebody does not strike them again
     for (const c of out) { const i = this.seen(c.target); if (c.seg >= 0) this.mask[i] |= 1 << c.seg; else this.mask[i] |= 1 << 20; c.order = this.n++; }
     return out;
   }
@@ -130,5 +133,5 @@ export class Strike {
   }
 
   // Called by applyHit: what the contact took from the blow.
-  spend(result) { this.hits++; this.energy = Math.max(0, this.energy - result.cost); if (!result.through || this.energy < 0.12) this.stopped = true; }
+  spend(result, target = null) { this.hits++; if (target) this.met.add(target); this.energy = Math.max(0, this.energy - result.cost); if (!result.through || this.energy < 0.12) this.stopped = true; }
 }

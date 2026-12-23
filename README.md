@@ -17,12 +17,14 @@ The night is seen from above. Everyone you meet used to be someone. You die in t
 | Parry | two quick taps with the left thumb, as the blow lands | right click or F |
 | Step aside | in a fight, swipe left or right with the left thumb | Space |
 | Drink, eat, bind a wound | touch the top right corner, then what you want. It takes both hands and a moment | 1, 2, 3 |
-| Search | touch a chest, a bag, or somebody who does not move any more | click |
+| Search | touch a chest, a bag, or somebody who does not move any more. What they were holding can be picked up the same way | click |
 | What you carry | touch the top of the screen, when nobody is near | Escape |
 
 Once somebody is close you keep your eyes on them: walk away from them and you walk backwards.
 
-What decides a fight is where the weapon touches. The tip of the sword, the back for the dagger, the spear on someone who comes at you, the axe on an open wound.
+What decides a fight is where the weapon touches. The tip of the sword, the back for the dagger, the spear on someone who comes at you, the axe on an open wound. Villagers fight with their tools, and you can take them: each one has its own way of killing, and most of them break.
+
+The longer a night lasts, the more you are looked at, and what looks at you sends people after you. Those are the only ones who learn: after two blows of the same kind they are ready for the third. Whoever you were when you died may still be sitting where you fell, with your clothes, your weapon and your habits.
 
 ## Run it
 

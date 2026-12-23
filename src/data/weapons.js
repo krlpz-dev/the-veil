@@ -5,6 +5,12 @@
 //   come  the target is moving towards the point (closing speed >= from, m/s), or striking
 //   again the same target already bears a wound from this weapon
 //   reply right after a clean dodge or a parry, or while the target recovers from its own blow
+//   pinned it has nowhere to go: a wall, a trunk, another body or the ground right behind the target
+//   side  the target is struck from anywhere but the front (angle from its facing >= from, radians)
+//   head  it lands on a skull
+//   root  contact in the first part of the blade (t <= from)
+//   low   the target is on the ground, or not yet up from it
+//   row   the same sweep has already gone through somebody else (that many of them)
 // What the hand feels, at the strength and dexterity of the first evening:
 //   wind   from the line to a dangerous blade        rest   before the next blow may leave: a wrist, a blow, the whole back
 //   breath what a blow costs, against a sword        size   with `weight`, how much strength it asks; what is light and short asks for dexterity
@@ -35,7 +41,54 @@ export const WEAPONS = {
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
     size: 1, wind: 0.165, rest: [0.12, 0.16, 0.24], breath: 0.95, ahead: 'light3',
   },
+  // What the others were holding. Nobody made these for that. Each has one way of doing it all the same, and none of them lasts.
+  //   poor: found on people, never offered. lasts: how many bodies it opens before it breaks, bone and steel count twice; the last one is always a true blow. splits: metres from the hand where it breaks.
+  //   gap: how close he goes with it. push: how much further it drives them back. tines: it goes through and takes nothing off. dull: it breaks and does not cut, always or only from the side. fells: puts them on the ground, 'side' with any wide enough sweep, 'load' with all of his weight.
+  //   mows: a sweep is not stopped by a body. leaves: what is in his hand when it has broken is still a weapon, that one. both: where the other hand goes, for who was taught.
+  fourche: {
+    mesh: 'fourche', class: 'spear', weight: 1.05, truth: { type: 'pinned', from: 0.5 }, dmg: 0.5, crit: 2.6,
+    light: ['thrust', 'light2'], heavy: 'thrust', swing: 'swing_sword',
+    size: 1.6, wind: 0.19, rest: [0.17, 0.24, 0.34], breath: 1.05, ahead: 'thrust', poor: true, lasts: 14, splits: 0.6, gap: 0.85, push: 1.9, tines: true,
+  },
+  serpe: {
+    mesh: 'serpe', class: 'dagger', weight: 0.5, truth: { type: 'side', from: 1 }, dmg: 0.5, crit: 2.7,
+    light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
+    size: 0.45, wind: 0.105, rest: [0.08, 0.11, 0.19], breath: 0.66, ahead: 'stab1', poor: true, lasts: 16, splits: 0.1,
+  },
+  gourdin: {
+    mesh: 'gourdin', class: 'axe', weight: 1.4, truth: { type: 'head' }, dmg: 0.76, crit: 1.6,
+    light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
+    size: 1, wind: 0.255, rest: [0.21, 0.29, 0.43], breath: 1.25, ahead: 'chop', poor: true, lasts: 26, splits: 0.3, dull: true, fells: 'load',
+  },
+  troncon: {
+    mesh: 'troncon', class: 'sword', weight: 0.65, truth: { type: 'root', from: 0.45 }, dmg: 0.5, crit: 2.6,
+    light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_light',
+    size: 0.55, wind: 0.13, rest: [0.1, 0.13, 0.21], breath: 0.75, ahead: 'light3', poor: true, gap: 0.12,       // it has broken already
+  },
+  beche: {
+    mesh: 'beche', class: 'spear', weight: 1.35, truth: { type: 'low' }, dmg: 0.56, crit: 2.5,
+    light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
+    size: 1.4, wind: 0.235, rest: [0.2, 0.28, 0.41], breath: 1.2, ahead: 'chop', poor: true, lasts: 20, splits: 0.45, gap: 0.95, dull: 'side', fells: 'side', falls: true,
+  },
+  faux: {
+    mesh: 'faux', class: 'spear', weight: 1.5, truth: { type: 'row', from: 1 }, dmg: 0.6, crit: 2.5,
+    light: ['light1', 'light2'], heavy: 'heavy', swing: 'swing_heavy',
+    size: 1.8, wind: 0.275, rest: [0.24, 0.33, 0.48], breath: 1.35, ahead: 'chop', poor: true, lasts: 22, splits: 0.5, gap: 0.9, mows: true, falls: true,
+  },
+  epee_rouillee: {
+    mesh: 'epee_rouillee', class: 'sword', weight: 0.95, truth: { type: 'tip', from: 0.72 }, dmg: 0.46, crit: 2.3,
+    light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
+    size: 0.95, wind: 0.17, rest: [0.13, 0.18, 0.28], breath: 1, ahead: 'light3', poor: true, lasts: 18, splits: 0.42, leaves: 'troncon', both: [0, -0.09, 0],
+  },
+  hachette: {
+    mesh: 'hachette', class: 'axe', weight: 1.05, truth: { type: 'again', from: 1 }, dmg: 0.74, crit: 2.1,
+    light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_sword',
+    size: 0.7, wind: 0.2, rest: [0.16, 0.22, 0.34], breath: 1.05, ahead: 'chop', poor: true, lasts: 22, splits: 0.2,
+  },
 };
+export const POOR = Object.keys(WEAPONS).filter((id) => WEAPONS[id].poor);
+// How much is left in one of his things { kind, id, left }: 1 whole, or it is not of those that wear out.
+export const soundOf = (t) => { const n = t?.kind === 'weapon' && WEAPONS[t.id]?.lasts; return n ? (t.left ?? n) / n : 1; };
 // Nothing in them: what he wakes with. It breaks a jaw, it cuts nothing, and it has no truth.
 export const HANDS = {
   mesh: null, class: 'hand', weight: 0.3, truth: null, dmg: 0.78, crit: 1,
@@ -77,6 +130,6 @@ export function blowOf(w, clip, amp, { born = false, same = false, loaded = fals
   const rest = by(...w.rest, amp) * ease * (loaded ? 1.55 : fall ? 1.3 : on || clip === 'rise' ? 1.15 : 1), far = clip === 'rise' ? 1.15 : clip === 'light2' && !born && !loaded ? 1.1 : 1;      // from the wrong side, the steel must first cross in front of him
   return {
     clip, wind: w.wind * Math.pow(ease, 0.6) * (loaded ? 0.75 : (born ? 0.7 : same ? 1.25 : 1) * (fall && w.ahead !== clip ? 1.2 : 1) * (same ? 1 : far)), hit: b.hit * (w.class === 'dagger' ? 0.8 : w.class === 'axe' ? 1.12 : 1), rest, end: rest * 1.9 + 0.04,
-    step: b.step * by(0.35, 1, 1.9, amp), dmg: (loaded ? h.dmg : b.dmg) * by(0.75, 1, 1.25, amp), sever: (loaded ? h.sever : b.sever) * by(0.8, 1, 1.3, amp), stop: (loaded ? h.stop : b.stop) * by(0.85, 1, 1.15, amp), heavy: loaded,
+    step: b.step * by(0.35, 1, 1.9, amp), dmg: (loaded ? h.dmg : b.dmg) * by(0.75, 1, 1.25, amp), sever: (loaded ? h.sever : b.sever) * by(0.8, 1, 1.3, amp), stop: (loaded ? h.stop : b.stop) * by(0.85, 1, 1.15, amp), heavy: loaded, wide: amp,
   };
 }

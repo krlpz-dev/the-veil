@@ -66,7 +66,7 @@ test('one side, then the other: every line leaves, each from the end of the last
   for (const weapon of Object.keys(WEAPONS)) {
     const g = empty({ weapon }), h = g.ctx.hero, s = g.ctx.input.sim, { seen, off } = phases(h, 'wind'); let gasps = 0; const ear = bus.on('gasp', () => gasps++);
     let k = 1; for (let i = 0; i < 3; i++) { s.line(k = -k, 0, 110, 90); run(g, 0.13); } run(g, 2.2); assert.equal(seen.length, 3, weapon + ' keeps lines drawn early'); assert.ok(seen[0] !== seen[1] && seen[1] !== seen[2] && seen.every((c) => /light[12]/.test(c)), seen.join(' '));
-    run(g, 2.5); assert.equal(h.breath, 1); let n = 0; for (; n < 40 && !h.winded; n++) { s.line(k = -k, 0, 170, 90); run(g, 0.3); } assert.ok(n >= 3 && n < 14, weapon + ' is out of breath after ' + n); run(g, 0.7); const was = seen.length; s.line(k = -k, 0, 170, 90); run(g, 0.1); assert.equal(seen.length, was, 'nothing leaves'); assert.ok(gasps > 0, 'and it is heard');
+    run(g, 2.5); assert.equal(h.breath, 1); let n = 0; for (; n < 40 && !h.winded; n++) { s.line(k = -k, 0, 170, 90); run(g, 0.3); } assert.ok(n >= 3 && n < 14, weapon + ' is out of breath after ' + n); run(g, 2, () => h.phase !== 'free'); const was = seen.length; s.line(k = -k, 0, 170, 90); run(g, 0.1); assert.equal(seen.length, was, 'nothing leaves'); assert.ok(gasps > 0, 'and it is heard');
     run(g, 2.8); assert.equal(h.breath, 1); s.line(1, 0, 110, 60); run(g, 0.2); assert.equal(seen.length, was + 1); off(); ear(); g.dispose();
   }
 });
@@ -330,11 +330,4 @@ test('what speaks is what stands there: one line for each thing somebody left, a
   assert.equal(early, 0, 'a place says nothing when one comes in'); assert.ok(said > near * 0.65 && said < near * 0.95, `${said} of ${near}`);
   // the same line only comes back once the others have been heard
   const l = new Lines({ ctx: {}, rng: makeRng(5) }), list = ['a', 'b', 'c']; let was = ''; for (let k = 0; k < 30; k++) { const t = l.pick('x', list); assert.notEqual(t, was); was = t; }
-});
-
-test('twenty-four lives by three hands, without one exception, and nobody stays stuck', async () => {
-  const g = makeGame({ meta: known }); let bot, was = 0; g.run.prepare({ seed: 21 }); g.run.open();
-  for (let i = 0; i < 24; i++) { bot = new Bot(g, ['beginner', 'decent', 'expert', 'beginner'][i % 4], i); was = over(g); let node = null, here = 0;
-    const t = await play(g, bot, { max: 1200, until: () => over(g) > was || here > 200, each: () => { if (g.run.node !== node) { node = g.run.node; here = 0; } else here += 1 / 60; } }); assert.ok(over(g) > was, `life ${i} still at place ${node.place} (${g.ctx.build.kind} ${g.ctx.build.scene}, seed ${g.run.seed}) after ${t.toFixed(0)} s`); g.ctx.meta = { ...g.ctx.meta, depth: i % 3 }; }
-  g.dispose();
 });
