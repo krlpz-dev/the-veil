@@ -10,8 +10,8 @@ import { page } from './scenes.foret.js';
 import { clues } from './clues.js';
 import { overgrow } from './masonry.js';
 
-const SIZE = { solitude: [17, 35, 40], meute: [18, 37, 44], silence: [17, 29, 34], embuscade: [18, 37, 44], feu: [16.5, 27, 30], page: [16.5, 28, 31], boss: [18, 31, 34] };
-const RADIUS = { solitude: 3.9, meute: 5.3, silence: 4.3, embuscade: 4.8, feu: 4.5, page: 4.2, boss: 6.2 };
+const SIZE = { solitude: [17, 35, 40], meute: [18, 37, 44], silence: [17, 29, 34], embuscade: [18, 37, 44], feu: [16.5, 27, 30], page: [16.5, 28, 31], boss: [18, 31, 34], depart: [17, 28, 28] };
+const RADIUS = { solitude: 3.9, meute: 5.3, silence: 4.3, embuscade: 4.8, feu: 4.5, page: 4.2, boss: 6.2, depart: 3.3 };
 // Where the path stands across the place, from the entry to the exit (-1..1). Mirrored half of the time.
 const FIGURES = [
   [-0.7, 0.2, 0.85, 0.1, -0.5], [0.1, 0.9, 0.15, -0.8, -0.1], [-0.2, -0.9, 0.1, 0.8, 0.3], [0.8, 0.1, -0.75, -0.4, 0.5],
@@ -25,19 +25,19 @@ export function foret(node, meta) {
   const form = scene.form || r.pick(['sentier', 'sentier', 'futaie', 'combe']);
 
   // 1. the way, the clearing, the land
-  const C = way(d, form), F = d.field();
+  const starts = kind === 'depart', C = starts ? hideout(d, scene) : way(d, form), F = d.field();
   for (const l of d.lanes) F.ribbon(l.filter((_, i) => i % 2 === 0 || i === l.length - 1));
   F.add(oval(C.x, C.z, C.r * 1.08, C.r * 0.96, r.range(-0.4, 0.4)), 1.3);
-  const nook = kind === 'boss' ? null : pocket(d, C); if (nook) F.add(disc(nook.x, nook.z, 1.8), 0.9);
+  const nook = kind === 'boss' || starts ? null : pocket(d, C); if (nook) F.add(disc(nook.x, nook.z, 1.8), 0.9);
   F.rough(d.noise, 0.4, 3).rough(d.noise, 0.12, 0.9, 1);
-  F.cut(slab(0, d.entry.z + 6.8, W, 5), 0.5); F.cut(slab(0, b.minZ + 4.6 - 6.9, W, 5), 0.5);
+  if (!starts) F.cut(slab(0, d.entry.z + 6.8, W, 5), 0.5); F.cut(slab(0, b.minZ + 4.6 - 6.9, W, 5), 0.5);
   d.land(F);
   d.reserve(d.entry.x, d.entry.z, 1.7); d.open();
 
   // 2. the subject
   const splat = d.splat = ground(d);
   play(d, scene, C, splat); if (kind === 'page') page(d, C, splat); d.guard(d.landmark);
-  if (d.walls.length) overgrow(d, splat, 0, 2);
+  if (d.walls.length && !starts) overgrow(d, splat, 0, 2);
   if (nook) lootNook(d, nook, splat);
   if (d.lanes.length > 1) fork(d);
 
@@ -74,6 +74,14 @@ function way(d, form) {
   const c = d.at(d.uAt(zAt(uc))), side = c.x > 0.6 ? -1 : c.x < -0.6 ? 1 : r.sign();
   const C = { x: clamp(c.x + side * R * 0.42, b.minX + R + 1.2, b.maxX - R - 1.2), z: c.z + r.range(-0.4, 0.4), r: R, side, lane: c }; d.clearings.push(C);
   return C;
+}
+
+// He does not come from anywhere: the way begins under his feet. The scene knows where it goes from there.
+function hideout(d, scene) {
+  const { r, b, node } = d, zi = b.maxZ - 7.4, zo = b.minZ + 4.6, m = r.sign();
+  d.lane([...scene.way(zi, zo, m), [-m * 2.5, zo, 1.9], [-m * 2.5, b.minZ - 1, 1.7]]); d.entry = { x: d.at(0).x, z: zi, yaw: 0 }; // he comes out towards us
+  const q = d.at(d.uAt(zo)), e = node.exits[0]; d.exits.push({ x: q.x, z: zo, r: 1.5, side: 'only', next: e.next, to: e.to });
+  const C = { x: d.entry.x, z: zi, r: RADIUS.depart, side: m, lane: d.at(0) }; d.clearings.push(C); return C;
 }
 
 // An alcove beside the way for somebody who sat down there and did not get up.
@@ -259,12 +267,12 @@ function lantern(d) {
 
 // Small things on the open ground: few, in pairs, leaving rest for the eye.
 function small(d, C) {
-  const { r } = d, lane = d.lanes[0];
-  for (let s = 1.5; s < lane.total - 2; s += r.range(1.8, 4)) {
+  const { r } = d, lane = d.lanes[0], starts = d.node.kind === 'depart';
+  for (let s = starts ? 5.5 : 1.5; s < lane.total - 2; s += r.range(1.8, 4)) {
     const q = d.at(s / lane.total), k = r.sign(), o = r.range(0.55, 1.02) * q.w, x = q.x + q.nx * k * o, z = q.z + q.nz * k * o;
     if (d.put(r.pick(['grass_a', 'grass_b', 'fern_green', 'mushrooms', 'slab', 'roots', 'fern_bronze']), x, z, { s: r.range(0.7, 0.95), gap: 0.9 }) && r.chance(0.35)) d.put('grass_b', x + r.range(-0.7, 0.7), z + r.range(0.2, 0.5), { s: r.range(0.6, 0.85), gap: 0.7 });
   }
-  for (let k = 0; k < 6; k++) { const a = r.range(0, TAU), q = Math.sqrt(r.next()) * C.r * 0.95; d.put(r.pick(['grass_a', 'grass_b', 'grass_b', 'slab']), C.x + Math.cos(a) * q, C.z + Math.sin(a) * q, { gap: 1.1, s: r.range(0.7, 1) }); }
+  for (let k = starts ? 6 : 0; k < 6; k++) { const a = r.range(0, TAU), q = Math.sqrt(r.next()) * C.r * 0.95; d.put(r.pick(['grass_a', 'grass_b', 'grass_b', 'slab']), C.x + Math.cos(a) * q, C.z + Math.sin(a) * q, { gap: 1.1, s: r.range(0.7, 1) }); }
   for (let k = 0; k < 5; k++) { const q = d.at(r.range(0.08, 0.92)); d.decal(r.pick(['leaves_brown', 'leaves_red', 'leaves_brown', 'moss']), q.x + r.range(-2.2, 2.2), q.z + r.range(-1, 1), r.range(1.8, 2.8), { alpha: r.range(0.55, 0.9) }); }
 }
 

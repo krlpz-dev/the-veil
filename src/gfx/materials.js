@@ -17,6 +17,13 @@ uniform float uSegOn[12]; uniform float uGore[12]; uniform vec4 uSegAt[12];     
 #ifdef USE_COLOR
 varying vec3 vTone;
 #endif
+#ifdef LAYERS
+attribute float _slot; uniform float uLayer[8]; uniform vec3 uDye[8];           // several garments, one body: which page each one is painted on, and its dye
+flat varying float vLayer; flat varying vec3 vDye;
+#endif
+#ifndef SEGMENTS
+uniform float uTuck;                                                           // metres: the top of a cape lies under what covers the shoulders
+#endif
 void main() {
   vec3 transformed = position, objectNormal = normal;
   #include <skinbase_vertex>
@@ -27,7 +34,13 @@ void main() {
 #ifdef USE_COLOR
   vTone = color;
 #endif
+#ifdef LAYERS
+  int slot = int(_slot + 0.5); vLayer = uLayer[slot]; vDye = uDye[slot];
+#endif
   gl_Position = projectionMatrix * viewMatrix * w;
+#ifndef SEGMENTS
+  if (uTuck > 0.0) { vec4 v = viewMatrix * w; v.z -= uTuck * smoothstep(0.74, 0.86, uv.y); v = projectionMatrix * v; gl_Position.z = v.z / v.w * gl_Position.w; }
+#endif
 #ifdef SEGMENTS
   int s = int(_seg + 0.5), c = int(_cap + 0.5);
   vCap = _cap > 0.5 ? 1.0 : 0.0; vGore = 0.0;
@@ -43,7 +56,15 @@ varying vec3 vPos, vNor, vRest; varying vec2 vUv1; varying float vCap, vGore;
 #ifdef USE_COLOR
 varying vec3 vTone;
 #endif
-uniform sampler2D map, normalMap, ormMap, uNoise;
+uniform sampler2D uNoise;
+#ifdef LAYERS
+uniform sampler2DArray map, normalMap, ormMap;
+flat varying float vLayer; flat varying vec3 vDye;
+#define AT vec3(vUv1, vLayer)
+#else
+uniform sampler2D map, normalMap, ormMap;
+#define AT vUv1
+#endif
 #ifdef SEGMENTS
 #define LOD -0.6                                                          // painted faces must stay sharp at 70 pixels high
 #else
@@ -62,12 +83,15 @@ void main() {
 #ifndef SEGMENTS
   if (uShine < 0.01) N = normalize(dot(vNor, uView) < 0.0 ? -vNor : vNor);       // cloth: we always look at the side that faces us
 #endif
-  vec4 tex = texture(map, vUv1, LOD);
-  vec3 alb = tex.rgb * uTint, orm = texture(ormMap, vUv1).rgb;
+  vec4 tex = texture(map, AT, LOD);
+  vec3 alb = tex.rgb * uTint, orm = texture(ormMap, AT).rgb;
+#ifdef LAYERS
+  alb *= vDye;
+#endif
 #ifdef USE_COLOR
   alb *= vTone;
 #endif
-  vec3 n = tangentNormal(N, (texture(normalMap, vUv1, LOD * 0.6).xyz * 2.0 - 1.0) * vec3(2.0, 2.0, 1.0));       // seen from far away: relief is pushed
+  vec3 n = tangentNormal(N, (texture(normalMap, AT, LOD * 0.6).xyz * 2.0 - 1.0) * vec3(2.0, 2.0, 1.0));       // seen from far away: relief is pushed
   float ao = orm.r, rough = orm.g, metal = orm.b, thick = 0.0;
   if (uSteel > 0.5) {                                                     // no metal map: steel is what is grey and light in the painting
     float hi = max(tex.r, max(tex.g, tex.b)), sat = (hi - min(tex.r, min(tex.g, tex.b))) / max(hi, 0.001);
@@ -188,12 +212,14 @@ function make(o, segments) {
     uSteel: { value: !segments && o.map && !o.ormMap ? 1 : 0 }, uDry: { value: o.flesh === 'black' ? 1 : 0 }, uShine: { value: o.shine ?? 1 }, uRim: { value: o.rim ?? 1 }, uBlood: { value: 0 },
   };
   if (segments) { uniforms.uSegOn = { value: new Float32Array(12).fill(1) }; uniforms.uGore = { value: new Float32Array(12) }; uniforms.uSegAt = { value: NOWHERE }; }
+  else uniforms.uTuck = { value: 0 };
+  if (o.layers) { uniforms.uLayer = { value: o.layers }; uniforms.uDye = { value: o.dyes }; }
   if (o.tint) { const t = o.tint; if (t.isColor) uniforms.uTint.value.set(t.r, t.g, t.b); else if (typeof t === 'number' || typeof t === 'string') { const c = new Color(t); uniforms.uTint.value.set(c.r, c.g, c.b); } else uniforms.uTint.value.fromArray(t.isVector3 ? t.toArray() : t); }
-  const m = new ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, defines: segments ? { SEGMENTS: '' } : {}, side: o.side ?? (segments ? 0 : 2), vertexColors: !!o.vertexColors });
+  const m = new ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, defines: segments ? (o.layers ? { SEGMENTS: '', LAYERS: '' } : { SEGMENTS: '' }) : {}, side: o.side ?? (segments ? 0 : 2), vertexColors: !!o.vertexColors });
   m.name = segments ? 'body' : 'rigid';
   return m;
 }
-// Skinned bodies cut in segments.
+// Skinned bodies cut in segments. layers, dyes: a dressed one, its maps are arrays (see src/gfx/wardrobe.js).
 export const charMaterial = (o) => make(o, true);
 // Weapons, capes, loose things. Same uniforms without the segments; uBlood is the blood on it (0..1).
 export const rigidMaterial = (o) => make(o, false);

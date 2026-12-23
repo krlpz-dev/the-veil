@@ -3,33 +3,34 @@ import { Word } from './word.js';
 import { tally, ROW } from './nail.js';
 
 // The tomb, printed. On its lid, the man as they carved him, with what he carries in the niches round him. Under the lid the same man, as he is.
-// Two engravings of one slab, a sheet of small things and one of weapons: tools/ui_tomb.py. All the measures of tomb.json are in dots of those pictures.
+// Two engravings of one slab, his clothes, a sheet of small things and one of weapons: tools/ui_tomb.py. All the measures of tomb.json are in dots of those pictures.
 //
 //   fit(W, w)            cuts everything for a paper W dots wide and a slab of w
-//   lay(at, away, lit)   puts each thing in its place, except those that are in the air
+//   lay(at, away, lit)   puts each thing in its place, except those that are in the air. What he wears is on him
 //   flesh(growth, ...)   what he has become: notches on the left, the dead on the right, scars
 //   print(px, state)     off: how far the lid has been pushed. light: 0..1, how much of it he has left
 
 export const DARK = 0xff0d0c0c;
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
-const REST = 0.84, LIES = 0.8;                                         // the size of a weapon that sleeps, and of one that is on the ground
-// Where there is no niche: his hands, the ground on both sides of his feet.
-const BARE = { held: [225, 176, 112, 570], ground0: [10, 604, 124, 150], ground1: [438, 662, 116, 104] };
+const REST = 0.84, LIES = 0.8, LOW = 0.83;                             // the size of a weapon that sleeps, of one that is on the ground, and of what lies in the low niches
+// Where there is no niche: his hands, what is on him, the ground on both sides of his feet.
+const NONE = { held: [231, 157, 100, 509], cape: [184, 8, 194, 112], top: [158, 120, 246, 214], legs: [180, 334, 202, 346], ground0: [8, 522, 130, 150], ground1: [424, 536, 126, 120] };
+const ON = ['top', 'legs', 'cape'], FALLS = { hood: 'hood_fall', cloak: 'cloak_fall' }, OVER = { hood: 'hood', cloak: 'cape', mantle: 'cape' }, SKIN = { top: 'shirt', legs: 'rags', cape: null };
 
 let kept = null;
 // Loaded once, whoever asks first.
 export const load = (base) => kept || (kept = (async () => {
-  const [d, tomb, things, arms] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'things.webp'), image(base + 'arms.webp')]);
-  if (!tomb || !things || !arms) throw new Error('tomb'); return { d, tomb, things, arms };
+  const [d, tomb, cloth, things, arms] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), ...['tomb', 'dress', 'things', 'arms'].map((n) => image(`${base}${n}.webp`))]);
+  if (!tomb || !cloth || !things || !arms) throw new Error('tomb'); return { d, tomb, cloth, things, arms };
 })().catch((e) => { kept = null; throw e; }));
 
 // Where each scar runs on the body: its two ends and a point between them, in dots of the engraving. The last number: somebody closed it with a thread.
 const CUTS = {
-  palm: [250, 232, 268, 250, 284, 273], shoulder: [170, 208, 183, 174, 213, 158, 1], ribs: [304, 221, 328, 241, 353, 249], knees: [195, 527, 218, 551, 243, 531], lip: [257, 87, 270, 108, 287, 126, 1], finger: [265, 302, 292, 284, 324, 291],
-  ankle: [189, 702, 214, 685, 240, 703], hip: [354, 408, 338, 442, 345, 489, 1], lung: [212, 178, 232, 199, 263, 205], belly: [241, 315, 278, 335, 323, 320, 1], lid: [285, 48, 298, 76, 307, 106], heart: [295, 164, 315, 186, 345, 197],
+  palm: [253, 207, 269, 223, 284, 244], shoulder: [182, 186, 193, 155, 220, 141, 1], ribs: [302, 197, 323, 215, 345, 222], knees: [204, 471, 225, 492, 247, 474], lip: [260, 78, 271, 96, 286, 113, 1], finger: [267, 270, 291, 254, 319, 260],
+  ankle: [199, 627, 221, 612, 244, 628], hip: [346, 364, 332, 395, 338, 437, 1], lung: [219, 159, 237, 178, 265, 183], belly: [245, 281, 278, 299, 319, 286, 1], lid: [285, 43, 296, 68, 304, 95], heart: [294, 146, 311, 166, 338, 176],
 };
 // What is scratched in the stone round him: left, top, width, and the height of one block.
-export const WALL = { paths: [16, 352, 168, 122], dead: [366, 352, 126, 380] };
+export const WALL = { paths: [16, 314, 160, 110], dead: [382, 314, 126, 340] };
 
 export class Slab {
   constructor(base) { this.base = base; this.made = new Map(); this.drips = []; this.bits = []; }
@@ -38,7 +39,7 @@ export class Slab {
   fit(W, w) {
     const { d } = this, [dw, dh] = d.size, f = (this.f = w / dw); this.W = W; this.w = w; this.x = (W - w) >> 1; this.h = Math.round(dh * f); this.p = Math.round(d.plinth * f); this.H = this.h + this.p; this.made.clear();
     const cut = (y, h, H) => tones(this.tomb, w, H, 0, y, dw, h, 0.6);
-    this.lid0 = cut(0, dh, this.h); this.flesh0 = cut(dh, dh, this.h); this.foot0 = cut(dh * 2, d.plinth, this.p);
+    this.worn = null; this.dress({}); this.flesh0 = cut(dh, dh, this.h); this.foot0 = cut(dh * 2, d.plinth, this.p);
     this.lid = this.lid0.slice(); this.body = this.flesh0.slice(); this.foot = this.foot0.slice(); this.red = new Uint8Array(w * this.h); this.glow = new Uint8Array(w * this.H); this.glows = false;
     // The fingers close over whatever he holds.
     const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = this.h; g.scale(f, f); g.fillStyle = '#fff';
@@ -47,10 +48,20 @@ export class Slab {
     return this;
   }
 
+  // His stone, then his clothes, one over the other. at: what is where. lit: the garment that is being looked at.
+  dress(at, away = new Set(), lit = null) {
+    const id = (p) => { const t = at[p]; return t && !away.has(t) ? t.id : SKIN[p]; }, top = id('top'), legs = id('legs'), cape = id('cape'), eye = lit && ON.some((p) => at[p] === lit) && !away.has(lit) ? lit.id : null, key = [top, legs, cape, eye].join(); if (key === this.worn) return; this.worn = key;
+    const { d } = this, [w, h] = d.size, c = (this.man ||= document.createElement('canvas')), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h; g.drawImage(this.tomb, 0, 0, w, h, 0, 0, w, h);
+    const put = (name, own) => { const q = d.dress[name]; if (!q) return; const draw = () => g.drawImage(this.cloth, q[0], q[1], q[2], q[3], q[4], q[5], q[2], q[3]); draw(); if (own === eye && eye) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.34; draw(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; } };
+    put(FALLS[cape], cape); put(legs, legs); put(top, top); put(OVER[cape], cape); this.lid0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
+  }
+
   // ---- places and things, in dots of the slab ------------------------------------------------------------------------
-  box(place) { return (this.d.niches[place] || BARE[place]).map((v) => v * this.f); }
+  box(place) { return (this.d.niches[place] || NONE[place]).map((v) => v * this.f); }
   middle(place) { const [x, y, w, h] = this.box(place); return { x: x + w / 2, y: y + h / 2 }; }
-  get places() { return ['held', 'rest', 'brow', 'throat', 'hand', 'belt', 'bag0', 'bag1', 'bag2', 'bag3', 'ground0', 'ground1']; }
+  get places() { return (this.all ||= [...Object.keys(NONE), ...Object.keys(this.d.niches)]); }
+  // Under the lid's own stone: the lid slides over it.
+  low(place) { return (this.d.niches[place]?.[1] || 0) >= this.d.size[1]; }
 
   // A small print of one thing: tones, and its shape. k: its size for a weapon. down: laid on its side.
   sprite(t, k = 1, down = false) {
@@ -60,8 +71,8 @@ export class Slab {
       s = { w, h, t: part(0), m: part(this.d.tall), axis: a.axis * this.f * k, top: a.top * this.f };
       if (down) { const q = { w: h, h: w, t: new Uint8Array(w * h), m: new Uint8Array(w * h) }; for (let y = 0; y < w; y++) for (let x = 0; x < h; x++) { q.t[y * h + x] = s.t[x * w + y]; q.m[y * h + x] = s.m[x * w + y]; } s = q; }
     } else {
-      const C = this.d.cell, i = this.d.things.indexOf(t.id), n = Math.round(this.d.niches.brow[2] * this.f * 0.9 * k), part = (y) => tones(this.things, n, n, (i % 4) * C, ((i / 4) | 0) * C + y, C, C, y ? 0 : 0.6);
-      s = { w: n, h: n, t: part(0), m: part(C * 4) };
+      const { cell: C, cols, things } = this.d, i = things.indexOf(t.id), n = Math.round(this.d.niches.brow[2] * this.f * 0.9 * k), part = (y) => tones(this.things, n, n, (i % cols) * C, ((i / cols) | 0) * C + y, C, C, y ? 0 : 0.6);
+      s = { w: n, h: n, t: part(0), m: part(C * Math.ceil(things.length / cols)) };
     }
     this.made.set(key, s); return s;
   }
@@ -73,15 +84,15 @@ export class Slab {
       if (place === 'rest') { const s = this.sprite(t, REST); return { s, x: Math.round(Math.min(x + w / 2 - s.w / 2, this.w - 2 - s.w)), y: Math.round(y + h - s.h - 5 * this.f) }; }
       const s = this.sprite(t, LIES, true); return { s, x: Math.round((this.w - s.w) / 2), y: Math.round(this.h - (place === 'ground0' ? 8 : 70) * this.f - s.h) };
     }
-    const s = this.sprite(t); return { s, x: Math.round(x + (w - s.w) / 2), y: Math.round(y + (h - s.h) / 2) };
+    const s = this.sprite(t, this.low(place) ? LOW : 1); return { s, x: Math.round(x + (w - s.w) / 2), y: Math.round(y + (h - s.h) / 2) };
   }
 
   // lit: the thing that is being looked at.
   lay(at, away = new Set(), lit = null) {
-    this.lid.set(this.lid0); this.foot.set(this.foot0);
+    this.dress(at, away, lit); this.lid.set(this.lid0); this.foot.set(this.foot0);
     for (const p of this.places) {
-      const t = at[p]; if (!t || away.has(t)) continue; const { s, x, y } = this.spot(t, p), k = t === lit ? 1.35 : p === 'rest' ? 0.86 : p.startsWith('bag') ? 1.12 : 1.05;
-      if (p.startsWith('bag')) { stamp(this.foot, this.w, this.p, s, x, y - this.h, k); continue; }
+      const t = at[p]; if (!t || away.has(t) || ON.includes(p)) continue; const low = this.low(p), { s, x, y } = this.spot(t, p), k = t === lit ? 1.35 : p === 'rest' ? 0.86 : low ? 1.12 : 1.05;
+      if (low) { stamp(this.foot, this.w, this.p, s, x, y - this.h, k); continue; }
       if (p.startsWith('ground')) shade(this.lid, this.w, this.h, s, x + 2, y + 3);
       stamp(this.lid, this.w, this.h, s, x, y, k); if (p === 'held') for (const i of this.fingers) this.lid[i] = this.lid0[i];
     }
@@ -199,8 +210,9 @@ function shade(to, W, H, { w, h, m }, x0, y0) { for (let y = Math.max(0, -y0); y
 // A thing in the air: under the finger, or on its way to a place. It has a weight, and it knows it.
 const PAD = 12;
 export class Loose {
-  constructor(slab, t, place, el) {
-    this.t = t; const q = slab.spot(t, place); this.s = t.kind === 'weapon' ? slab.sprite(t, place === 'rest' ? REST : 1) : q.s;
+  // own: { s, x, y }, for a thing that comes from nowhere on the slab: its print, and where its corner is.
+  constructor(slab, t, place, el, own = null) {
+    this.t = t; const q = own || slab.spot(t, place); this.s = own ? own.s : t.kind === 'weapon' ? slab.sprite(t, place === 'rest' ? REST : 1) : q.s;
     this.sheet = new Sheet(this.s.w + PAD * 2, this.s.h + PAD * 2); this.sheet.canvas.className = 'dots at loose'; el.append(this.sheet.canvas);
     this.x = q.x + q.s.w / 2; this.y = q.y + q.s.h / 2; this.vx = this.vy = 0; this.up = 0; this.sway = 0; this.size = 1; this.last = '';                       // its middle, in dots of the slab; up: how high above the stone, in dots
   }

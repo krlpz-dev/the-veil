@@ -12,6 +12,7 @@ import { Crawl } from '../anim/crawl.js';
 import { gaze, layers } from '../anim/layers.js';
 import { hangCape } from '../anim/wool.js';
 import { BLADES } from '../anim/assets.js';
+import { segmentsAt } from '../gfx/materials.js';
 import { MASS, cut, shudder, stump } from '../combat/cut.js';
 import { clamp, damp, wrapPi } from '../core/mathx.js';
 import { bus } from '../core/bus.js';
@@ -62,8 +63,19 @@ export class Body {
     this.bones = new FlatSkeleton(this.asset, this.pos, this.quat);
     this.mesh = skinned(this.asset.geometry, this.material, this.bones, this.sphere, this.asset.id); this.group.add(this.mesh);
     this.mesh.onBeforeRender = () => { const f = this.u?.uFlash; if (f) f.value = feel.now - this.flashAt < 0.03 ? 1 : 0; }; // two pictures of real time, however long the world stands still
-    const m = this.weapons?.material, c = m ? hangCape(this, typeof m === 'function' ? m('cape') : m) : null;
-    if (c) { this.cape = c.cape; this.group.add(c.mesh); this.capeMesh = c.mesh; this.bones.also = () => c.cape.refresh(); }
+    this.hang();
+  }
+  // The wool that hangs from his shoulders, if he wears any.
+  hang() {
+    if (this.cape) { this.group.remove(this.capeMesh); this.cape.dispose(); this.capeMesh.material.dispose(); this.cape = this.capeMesh = this.bones.also = null; }
+    const m = this.weapons?.material, c = m ? hangCape(this, typeof m === 'function' ? m('cape') : m) : null; if (!c) return;
+    this.cape = c.cape; this.group.add(c.mesh); this.capeMesh = c.mesh; this.bones.also = () => c.cape.refresh(); this.ready = false;
+  }
+  // Other clothes on the same man (src/gfx/wardrobe.js). What was cut off keeps the sleeve it had.
+  wear(asset) {
+    const was = this.asset; this.asset = asset; if (!this.mesh) return;
+    this.mesh.geometry = asset.geometry; const u = this.u; if (u?.uLayer) { u.uLayer.value = asset.layers; u.uDye.value = asset.dyes; u.uSegAt.value = segmentsAt(asset.geometry); }
+    if (was.hang !== asset.hang) this.hang();
   }
 
   get u() { return this.material?.uniforms || null; }
@@ -134,6 +146,8 @@ export class Body {
     const px = c ? (c.ax + c.bx) / 2 : o.x, py = c ? (c.ay + c.by) / 2 : o.y, pz = c ? (c.az + c.bz) / 2 : o.z, r = this.rag || this.tumble;
     if (r) r.impulse(px, py, pz, dx / l, dy / l, dz / l, power); else this.react.shove(this.pos, dx / l, dy / l, dz / l, power, seg, px, py, pz);
   }
+  // Settles his shoulders under something new.
+  shrug(k = 1) { if (this.rag) return; const s = Math.sin(this.root.yaw) * k, c = Math.cos(this.root.yaw) * k; for (const [j, x, y] of [['Spine01', 1.6, 0.9], ['Spine', 1.1, -1.4], ['LeftShoulder', -1.3, 0.8], ['RightShoulder', -1.3, -0.8], ['LeftArm', 0.7, 0], ['RightArm', 0.7, 0], ['neck', -1, 0.6]]) this.react.kick(J[j], x * c, y * k, -x * s); }
   burn(on) { this.fire = on; }
   flash() { this.flashAt = feel.now; }
 

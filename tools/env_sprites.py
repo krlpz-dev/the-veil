@@ -46,6 +46,7 @@ SHEETS = {
     'landmarks': (4, 2, ['head_fallen', 'bell', 'tree_shoes', 'bed', 'door_alone', 'boat', 'clothes_folded', 'hand_stone']),
     'court': (4, 3, ['loom', 'stairs_down', 'collapse', 'chandelier', 'chair_covered', 'helmets', 'block', 'anvil', 'coffins', 'trough', 'scaffold', 'firewood']),
     'people': (4, 3, ['kneel_a', 'kneel_b', 'kneel_c', 'kneel_d', 'stand_a', 'stand_b', 'stand_c', 'stand_d', 'sit_a', 'grave_man', 'grave_burst', 'table_long']),
+    'start': (4, 3, ['chest', 'chest_open', 'barrel_open', 'bag', 'beams', 'hearth', 'trapdoor', 'wall_burnt', 'cave', 'blankets', 'mule', 'ash_heap']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
 }
 
@@ -192,6 +193,20 @@ ITEMS = {
     'trough': dict(w=1.9, a=(.45, .68), m='stone', lum=.27, sat=.6, cut=3, like='sarcophagus', h=.7, solid=.65, cast=.35, set=['ruines', 'cour']),
     'scaffold': dict(w=2.0, a=(.52, .80), m='wood', lum=.26, sat=.62, cut=2, like='crates', h=2.0, solid=.6, cast=.3, set=['ruines', 'cour']),
     'firewood': dict(w=1.25, a=(.5, .70), m='wood', lum=.27, sat=.65, cut=2, like='barrel', h=.6, solid=.42, cast=.25, set=['foret', 'ruines', 'cour']),
+
+    # where a life begins: what was left of a house, of a camp, of a journey
+    'chest': dict(w=.98, a=(.5, .70), m='wood', lum=.27, sat=.65, cut=3, like='crates', h=.7, solid=.42, cast=.3, set=['foret', 'ruines', 'cour']),
+    'chest_open': dict(w=1.08, a=(.5, .76), m='wood', lum=.27, sat=.65, cut=3, like='crates', h=1.0, solid=.42, cast=.3, set=['foret', 'ruines', 'cour']),
+    'barrel_open': dict(w=.92, a=(.42, .86), m='wood', lum=.26, sat=.62, cut=3, like='barrel', h=.95, solid=.34, cast=.3, set=['foret', 'ruines', 'cour']),
+    'bag': dict(w=.8, a=(.5, .66), m='cloth', lum=.29, sat=.65, cut=2, like='bones', h=.35, set=['foret', 'ruines', 'cour']),
+    'beams': dict(w=2.5, a=(.5, .60), m='wood', lum=.17, sat=.7, cut=2, like='log', h=.6, solid=.5, cast=.2, set=['foret', 'ruines']),
+    'hearth': dict(w=2.7, a=(.56, .82), m='stone', lum=.28, sat=.6, cut=2, like='rubble_a', h=2.3, solid=.72, cast=.6, set=['foret', 'ruines']),
+    'trapdoor': dict(w=2.4, a=(.5, .66), m='wood', lum=.25, sat=.65, cut=1, like='bones', h=.3, flat=True, set=['foret', 'ruines']),
+    'wall_burnt': dict(w=3.0, a=(.5, .74), m='wood', lum=.24, sat=.65, cut=2, like='fence', h=2.4, solid=.3, cast=.3, set=['foret', 'ruines']),
+    'cave': dict(w=4.6, a=(.52, .70), m='stone', lum=.21, sat=.6, cut=1, like='boulders_a', h=2.6, solid=0, cast=0, set=['foret', 'ruines']),
+    'blankets': dict(w=1.55, a=(.5, .60), m='cloth', lum=.27, sat=.6, cut=2, like='bones', h=.2, flat=True, set=['foret', 'ruines']),
+    'mule': dict(w=2.3, a=(.52, .66), m='cloth', lum=.24, sat=.65, cut=2, like='corpse_lying', h=.6, solid=.55, cast=.2, set=['foret', 'ruines']),
+    'ash_heap': dict(w=1.7, a=(.5, .60), m='stone', lum=.24, sat=.6, cut=1, like='bones', h=.3, set=['foret', 'ruines']),
 
     'banner_2': dict(w=1.5, a=(.5, 1), m='cloth', lum=.2, sat=1.0, cut=2, like='banner', h=2.1, hang=True),
     'sconce': dict(w=.3, a=(.22, 1), m='iron', lum=.22, sat=.7, cut=2, like='banner', h=.66, sway=0, hang=True, fire=[[0, .55]]),

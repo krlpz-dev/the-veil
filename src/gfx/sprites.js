@@ -49,7 +49,7 @@ void main() {
     w.y = iPos.w + mix(-iBox.w, iBox.z, position.y) * s * position.z;
   } else if (position.z > 0.5) {
     v = iRect.y + (1.0 - position.y) * iBox.z / (iBox.z + iBox.w) * (iRect.w - iRect.y);
-    if (iKind.x > 0.5) w.z -= top * s / SINP;
+    if (iKind.x > 0.5) { w.z -= top * s / SINP; w.y += 0.012; }                 // never in the very plane of the ground: the two would fight for each pixel
     else {
       w.y += top * s / COSP;
       float k = position.y * iMisc.x;
@@ -184,7 +184,7 @@ export class Sprites {
     const u = this.uniforms;
     u.uPropC.value = kit.propC; u.uPropN.value = kit.propN; u.uTexel.value = kit.propTexel; u.uZone.value = map.texture; u.uZoneRect.value.fromArray(map.rect);
     if (this.batch) { this.stage.scene.remove(this.batch.mesh); this.batch.geometry.dispose(); }
-    const list = (zone.props || []).filter((p) => kit.props[p.id]).sort((a, b) => b.z - a.z);
+    const list = (zone.props || []).filter((p) => kit.props[p.id] && !p.live).sort((a, b) => b.z - a.z);
     const b = this.batch = new Batch(this.material, Math.max(1, list.length));
     b.mesh.name = 'sprites';
     list.forEach((p, i) => {

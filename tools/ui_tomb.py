@@ -3,42 +3,49 @@
 
     python3 tools/ui_tomb.py FOLDER_WITH_THE_ORIGINALS
 
-Two engravings of one slab, laid one over the other: the effigy, and the same man without his skin. The niches are carved
-here, so that their places are known to the dot. The dithering is done by the game (src/ui/press.js), the files keep plain tones.
+Four engravings of one slab, laid one over the other: the same man in three sets of clothes, and without his skin. His clothes are lifted off
+him (tools/ui_dress.py) and put back by the game, so that he lies there in what he really has on. The niches are carved here, so that
+their places are known to the dot. The dithering is done by the game (src/ui/press.js), the files keep plain tones.
 
-    public/assets/ui/tomb.webp    the lid, the flesh, the plinth, one under the other
-    public/assets/ui/things.webp  sixteen small things, 4 by 4, tone on top, silhouette right under it
+    public/assets/ui/tomb.webp    the lid with nobody's clothes, the flesh, the plinth, one under the other
+    public/assets/ui/dress.webp   his clothes, each cut out
+    public/assets/ui/things.webp  small things, in rows, tone on top, silhouette right under it
     public/assets/ui/arms.webp    five weapons, point down, the same way
-    public/assets/ui/tomb.json    where everything is
+    public/assets/ui/tomb.json    where everything is, in dots
 
-The originals are not in the repository. Coordinates below are those of a picture 975 wide.
+The originals are not in the repository.
 """
 import json, os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 from scipy import ndimage as nd
+from ui_dress import layers
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'ui')
-SLAB = (45, 48, 930, 1270)                  # what is kept of the slab
-PLINTH = 188                                # height of the block under it
-WIDE = 560                                  # of the kept picture
+WIDE, LID, COURSES = 560, 690, (97, 105)     # the kept picture: its width, the lid, the two courses of stone under it
+# From a picture 975 wide to the dots: he stands in the middle, a little smaller than his stone.
+SMALL, AXIS, MID, TOP = .565, 489, 281, 48
+EDGE = (50, 928)                            # where the slab begins and ends in the pictures: it is made wider than it was
 
-# Where things lie: left, top, width, height.
-SIDE = 148
-NICHES = {'brow': (70, 74, SIDE, SIDE), 'throat': (70, 300, SIDE, SIDE), 'hand': (70, 526, SIDE, SIDE), 'belt': (70, 752, SIDE, SIDE), 'rest': (760, 74, 148, 1010)}
-BAG = {f'bag{i}': (73 + i * 227, 1270 + 20, SIDE, SIDE) for i in range(4)}
-LINES = {'brow': ((222, 148), (408, 160)), 'throat': ((222, 374), (300, 374), (455, 292)), 'hand': ((222, 600), (300, 600), (440, 470)), 'belt': ((222, 826), (300, 826), (352, 668))}
-# The fingers that close over whatever he holds, and the axis of it.
-AXIS = 489
+# Where things lie: left, top, width, height, in dots.
+SIDE, CUP = 94, 78
+NICHES = {'brow': (14, 16, SIDE, SIDE), 'throat': (14, 143, SIDE, SIDE), 'hand': (14, 270, SIDE, SIDE), 'belt': (14, 397, SIDE, SIDE), 'rest': (452, 16, SIDE, 476)}
+row = lambda name, y, n, i0=0: {f'{name}{i}': (14 + (i + i0) * 90.8, y, CUP, CUP) for i in range(n)}
+QUICK, SPELL, BAG = row('quick', LID + 9, 3), row('spell', LID + 9, 3, 3), row('bag', LID + COURSES[0] + 9, 6)
+put = lambda x, y: (MID + (x - AXIS) * SMALL, (y - TOP) * SMALL)
+LINES = [[(108, 62), (150, 62), (222, 58)], [(108, 190), (150, 190), (258, 140)], [(108, 317), (146, 317), (246, 238)], [(108, 444), (152, 444), (216, 300)]]
+# The fingers that close over whatever he holds.
 FISTS = [[(450, 417), (460, 410), (472, 408), (480, 409), (504, 410), (509, 413), (510, 420), (509, 424), (505, 427), (510, 429), (512, 434), (511, 440), (508, 442), (510, 444), (510, 452), (509, 456), (506, 457), (507, 464), (504, 468), (496, 470), (486, 472), (476, 476), (464, 479), (450, 481), (440, 480), (436, 460), (436, 440), (442, 426)],
          [(464, 484), (468, 481), (480, 478), (496, 477), (502, 478), (512, 480), (524, 484), (538, 489), (540, 492), (544, 508), (542, 524), (539, 536), (528, 539), (512, 540), (496, 540), (482, 537), (474, 536), (471, 531), (474, 528), (479, 527), (467, 523), (466, 516), (469, 514), (466, 511), (462, 508), (462, 502), (466, 500), (469, 498), (464, 495), (462, 489)]]
 
-THINGS = ['casque', 'cendre', 'meche', 'dent', 'cloche', 'os_noir', 'bague', 'alliance', 'corde', 'aiguille', 'fiole', 'clou', 'main', 'page', 'de', 'cle']
-CELL = 112
+SHEETS = [('things_a.png', 4, ['casque', 'cendre', 'meche', 'dent', 'cloche', 'os_noir', 'bague', 'alliance', 'corde', 'aiguille', 'fiole', 'clou', 'main', 'page', 'de', 'cle']),
+          ('things_b.png', 4, ['bandage', 'herbs', 'flask', 'salve', 'coins', 'purse', 'flint', 'kindling', 'log', 'horse', 'spectacles', 'letter', 'whistle', 'tally', 'glove', 'doll']),
+          ('wear_a.png', 3, ['shirt', 'jerkin', 'coat', 'rags', 'hose', 'boots', 'mantle', 'cloak', 'hood'])]
+CELL, COLS = 112, 7
 # white point, gamma: what is black by nature has to be lit more
 LIGHT = {'casque': (.62, .74), 'cendre': (.34, .62), 'meche': (.8, .9), 'dent': (.92, 1.05), 'cloche': (.6, .74), 'os_noir': (.42, .66), 'bague': (.44, .68), 'alliance': (.56, .72), 'corde': (.66, .8),
          'aiguille': (.78, .85), 'fiole': (.58, .74), 'clou': (.44, .68), 'main': (.6, .76), 'page': (.3, .72), 'de': (.62, .78), 'cle': (.5, .7)}
-HOLLOW = {'bague', 'alliance', 'corde', 'aiguille', 'cle'}                 # one sees through them
+HOLLOW = {'bague', 'alliance', 'corde', 'aiguille', 'cle', 'spectacles'}   # one sees through them
 # columns of the sheet of weapons (of 1300), height in the hands (of 975), white point, gamma
 ARMS = {'epee': ((22, 240), 838, .62, .76), 'dague': ((290, 492), 372, .6, .76), 'lance': ((615, 685), 880, .6, .74), 'hache': ((792, 1022), 800, .56, .72), 'or': ((1070, 1270), 838, .5, .68)}
 AXES = {'epee': 129, 'dague': 390, 'lance': 650, 'hache': 955, 'or': 1169}
@@ -65,9 +72,10 @@ def levels(v, lo, hi, gamma):
     return np.clip((v - lo) / (hi - lo), 0, 1) ** gamma
 
 
-def save(v, name, quality):
-    p = os.path.join(OUT, name); im = Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).convert('RGB')
-    im.save(p, 'WEBP', quality=quality, method=6); print(f'{name:14s} {im.width}x{im.height} {os.path.getsize(p):7d} bytes')
+def save(v, name, quality, alpha=None):
+    p = os.path.join(OUT, name); g = lambda q: Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype(np.uint8)); im = g(v).convert('RGB')
+    if alpha is not None: im.putalpha(g(alpha))
+    im.save(p, 'WEBP', quality=quality, method=6, alpha_quality=70); print(f'{name:14s} {im.width}x{im.height} {os.path.getsize(p):7d} bytes')
 
 
 def noise(shape, step, seed):
@@ -75,9 +83,9 @@ def noise(shape, step, seed):
     return nd.zoom(r, step, order=1)[:shape[0], :shape[1]]
 
 
-def carve(v, box, k, seed, deep=.012):
-    """A hole cut square in the stone by somebody in no hurry. The light comes from the upper left: the far walls take it."""
-    x, y, w, h = [int(round(q * k)) for q in box]; m = int(26 * k); X0, Y0 = max(0, x - m), max(0, y - m); X1, Y1 = min(v.shape[1], x + w + m), min(v.shape[0], y + h + m)
+def carve(v, box, K, seed, deep=.012):
+    """A hole cut square in the stone by somebody in no hurry. The light comes from the upper left: the far walls take it. K: dots of v for one of the box."""
+    k = K * .633; x, y, w, h = [int(round(q * K)) for q in box]; m = int(26 * k); X0, Y0 = max(0, x - m), max(0, y - m); X1, Y1 = min(v.shape[1], x + w + m), min(v.shape[0], y + h + m)
     a = v[Y0:Y1, X0:X1]; H, W = a.shape; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); xx += X0; yy += Y0
     rough = (noise((H, W), max(2, int(9 * k)), seed) - .5) * 7 * k + (noise((H, W), max(2, int(3 * k)), seed + 9) - .5) * 3 * k
     # distance to the edge of the hole, positive inside, corners a little round
@@ -93,18 +101,33 @@ def carve(v, box, k, seed, deep=.012):
     v[Y0:Y1, X0:X1] = np.where(d > 0, inside, out)
 
 
-def groove(v, pts, k):
-    """A line cut from a niche to the part of the body it is for, with a small hole at its end."""
-    im = Image.new('L', (v.shape[1], v.shape[0]), 0); d = ImageDraw.Draw(im); p = [(x * k, y * k) for x, y in pts]; d.line(p, fill=255, width=max(2, round(2.6 * k)), joint='curve')
-    x, y = p[-1]; r = 5.5 * k; d.ellipse((x - r, y - r, x + r, y + r), fill=255); m = blur(np.asarray(im).astype(np.float32) / 255, .5 * k)
-    lit = np.roll(np.roll(m, int(round(2.4 * k)), 0), int(round(1.2 * k)), 1) * (1 - m); return np.clip(v * (1 - .93 * m) + lit * .42, 0, 1)
+def scratch(shape, pts, K, wide=1.7, hole=3.5):
+    """A line cut in the stone, with a small hole at its end: what is dark in it, and its lit edge."""
+    im = Image.new('L', (shape[1], shape[0]), 0); d = ImageDraw.Draw(im); p = [(x * K, y * K) for x, y in pts]; d.line(p, fill=255, width=max(2, round(wide * K)), joint='curve')
+    if hole: x, y = p[-1]; r = hole * K; d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+    m = blur(np.asarray(im).astype(np.float32) / 255, .32 * K); return m, np.roll(np.roll(m, int(round(1.5 * K)), 0), int(round(.8 * K)), 1) * (1 - m)
 
 
-def plinth(a, k):
-    """The block under the tomb: the plain side of the slab, laid down. Laid down along its diagonal, it keeps the light where it was."""
-    x0, y0, x1, y1 = SLAB; strip = a[int(58 * k):int(1240 * k), int(58 * k):int(226 * k)].T; w, h = int((x1 - x0) * k), int(PLINTH * k); v = nd.zoom(strip, (h / strip.shape[0], w / strip.shape[1]), order=1)[:h, :w].copy()
-    H, W = v.shape; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); e = np.minimum(np.minimum(xx, W - xx), np.minimum(yy + 60 * k, H - yy)) + (noise((H, W), int(10 * k), 4) - .5) * 12 * k
-    v *= np.clip(e / (7 * k), 0, 1); v += np.clip(1 - np.abs(yy - 5 * k) / (3.5 * k), 0, 1) * .22 * np.clip(e / (12 * k), 0, 1); v *= np.clip((yy + 2 * k) / (3 * k), 0, 1); return v
+def groove(v, pts, K, **o):
+    m, lit = scratch(v.shape, pts, K, **o); return np.clip(v * (1 - .93 * m) + lit * .42, 0, 1)
+
+
+def widen(v, K, k):
+    """The slab, as wide as the paper: its own two edges, moved outwards, melt into it where the niches will be. Between the corners they
+    come from another height, or one would see the same stones twice."""
+    H, W = int(LID * K), int(WIDE * K); x0 = int(round(MID * K - AXIS * k)); y0 = int(TOP * k); src = np.pad(v, ((0, 0), (400, 400)), mode='edge'); at = lambda s: src[y0:y0 + H, 400 - x0 + s:400 - x0 + s + W]
+    s = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1)); l, r = int(EDGE[0] * k + x0), int(W - EDGE[1] * k - x0); xx, yy = np.arange(W), np.arange(H)[:, None]; near = np.minimum(yy, H - 1 - yy); a, b = s((xx - 22 * K) / (40 * K)), s((xx - W + 62 * K) / (40 * K)); c = s((near - 46 * K) / (34 * K))
+
+    def side(e, by):
+        o = np.roll(e, int(by * H), 0); seam = int(by * H) % H; d = np.abs(yy - seam); w = s((d - 6 * K) / (30 * K)); return e * (1 - c * w) + o * c * w
+    return side(at(l), .43) * (1 - a) + at(0) * a * (1 - b) + side(at(-r), .58) * b
+
+
+def course(a, side, high, K, k, seed):
+    """One course of the block under the tomb: the plain side of the slab, laid down along its diagonal, so that it keeps the light where it was."""
+    w, h = int(WIDE * K), int(high * K); x = 50 if side == 0 else 716; strip = a[int(56 * k):int(56 * k) + w, int(x * k):int(x * k) + h].T; v = strip.copy(); H, W = v.shape
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); u = K * .633; e = np.minimum(np.minimum(xx, W - xx), np.minimum(yy + (60 * u if side == 0 else 0), H - yy)) + (noise((H, W), int(10 * u), seed) - .5) * 12 * u
+    v *= np.clip(e / (7 * u), 0, 1); v += np.clip(1 - np.abs(yy - 5 * u) / (3.5 * u), 0, 1) * .22 * np.clip(e / (12 * u), 0, 1); return v * np.clip((yy + 2 * u) / (3 * u), 0, 1)
 
 
 def silhouette(t, hollow, thresh=.045):
@@ -116,34 +139,46 @@ def silhouette(t, hollow, thresh=.045):
 
 
 def main(src):
-    a = grey(os.path.join(src, 'effigy_a.png')); b = np.asarray(Image.open(os.path.join(src, 'flesh_a.png')).convert('L').resize((a.shape[1], a.shape[0]), Image.LANCZOS)).astype(np.float32) / 255; k = a.shape[1] / 975
-    x0, y0, x1, y1 = SLAB; f = WIDE / (x1 - x0); base = plinth(a, k); lid, flesh = a.copy(), b.copy()
-    for i, box in enumerate(NICHES.values()): carve(lid, box, k, 11 + i * 7)
-    for p in LINES.values(): lid = groove(lid, p, k)
-    for i, (x, y, w, h) in enumerate(BAG.values()): carve(base, (x - x0, y - y1, w, h), k, 60 + i * 5)
-    cut = lambda v: v[int(y0 * k):int(y1 * k), int(x0 * k):int(x1 * k)]; H = round((y1 - y0) * f); P = round(PLINTH * f)
-    dress = lambda v, w, h, hi: sharpen(levels(shrink(v, w, h), .035, hi, .80), 1.0, .55)
-    save(np.vstack([dress(cut(lid), WIDE, H, .62), dress(cut(flesh), WIDE, H, .74), dress(base, WIDE, P, .62)]), 'tomb.webp', 74)
+    a, b, c = (grey(os.path.join(src, f'effigy_{q}.png')) for q in 'abc'); flesh = np.asarray(Image.open(os.path.join(src, 'flesh_a.png')).convert('L').resize((a.shape[1], a.shape[0]), Image.LANCZOS)).astype(np.float32) / 255
+    k = a.shape[1] / 975; K = k / SMALL; dress = lambda v, w, h, hi: sharpen(levels(shrink(v, w, h), .035, hi, .80), 1.0, .55)
+    stone, worn = layers(a, b, c, k); lid = widen(stone, K, k)
+    for i, box in enumerate(NICHES.values()): carve(lid, box, K, 11 + i * 7)
+    for p in LINES: lid = groove(lid, p, K)
+    base = np.vstack([course(b, 0, COURSES[0], K, k, 4), course(b, 1, COURSES[1], K, k, 9)]); P = sum(COURSES)
+    for i, (x, y, w, h) in enumerate([*QUICK.values(), *BAG.values()]): carve(base, (x, y - LID, w, h), K, 60 + i * 5)
+    for x, y, w, h in SPELL.values(): y -= LID; q = 7; base = groove(base, [(x + q, y), (x + w - q, y), (x + w, y + q), (x + w, y + h - q), (x + w - q, y + h), (x + q, y + h), (x, y + h - q), (x, y + q), (x + q, y)], K, wide=1.3, hole=0)
+    save(np.vstack([dress(lid, WIDE, LID, .62), dress(widen(flesh, K, k), WIDE, LID, .74), dress(base, WIDE, P, .62)]), 'tomb.webp', 74)
 
-    sheet = grey(os.path.join(src, 'things_a.png')); n = sheet.shape[0] // 4; T = np.zeros((CELL * 4, CELL * 4), np.float32); M = np.zeros_like(T)
-    for i, id in enumerate(THINGS):
-        r, c = divmod(i, 4); t = sheet[r * n:(r + 1) * n, c * n:(c + 1) * n]; hi, g = LIGHT[id]; m = silhouette(blur(t, 1.2), id in HOLLOW, .03 if id in ('page', 'cendre') else .045)
-        ys, xs = np.nonzero(m > .5); s = max(xs.max() - xs.min(), ys.max() - ys.min()) / 2 * 1.04 + 4; cx, cy = (xs.max() + xs.min()) / 2, (ys.max() + ys.min()) / 2; q = int(s) + 1
-        pad = lambda v: np.pad(v, q)[int(cy):int(cy) + 2 * q, int(cx):int(cx) + 2 * q]; o = np.s_[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL]
-        T[o] = sharpen(levels(shrink(pad(t), CELL, CELL), .03, hi, g), 1.0, .7); M[o] = shrink(pad(m), CELL, CELL)
-        print(id, 'fills', round(2 * s / n, 2), end='  ')
-    print(); save(np.vstack([T, M]), 'things.webp', 80)
+    # his clothes, as large as they are on him
+    x0, y0 = put(0, 0); w, h = round(a.shape[1] / K), round(a.shape[0] / K); cut, at, X, Y, tall = [], {}, 0, 0, 0
+    for id, (t, cover, shade) in worn.items():
+        q, s = shrink(cover, w, h), shrink(shade, w, h); m = np.clip(q + s, 0, 1); ys, xs = np.nonzero(m > .02); o = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; T = (dress(t, w, h, .62) * q / np.maximum(m, .01))[o]; m = m[o]; H, W = m.shape
+        if X + W > 1300: X, Y, tall = 0, Y + tall + 2, 0
+        cut.append((X, Y, T, m)); at[id] = [X, Y, W, H, round(xs.min() + x0, 1), round(ys.min() + y0, 1)]; X += W + 2; tall = max(tall, H)
+    W, H = max(x + t.shape[1] for x, _, t, _ in cut), max(y + t.shape[0] for _, y, t, _ in cut); T, M = np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)
+    for x, y, t, m in cut: T[y:y + t.shape[0], x:x + t.shape[1]] = t; M[y:y + t.shape[0], x:x + t.shape[1]] = m
+    save(T, 'dress.webp', 72, M)
 
-    sheet = grey(os.path.join(src, 'arms_a.png')); z = sheet.shape[1] / 1300; col, at, X = [], {}, 0; tall = round(max(q[1] for q in ARMS.values()) * f) + 4
+    ids = [i for _, _, l in SHEETS for i in l]; rows = -(-len(ids) // COLS); T = np.zeros((CELL * rows, CELL * COLS), np.float32); M = np.zeros_like(T)
+    for name, n, l in SHEETS:
+        sheet = grey(os.path.join(src, name)); s0 = sheet.shape[0] // n
+        for i, id in enumerate(l):
+            r, q = divmod(i, n); t = sheet[r * s0:(r + 1) * s0, q * s0:(q + 1) * s0]; m = silhouette(blur(t, 1.2), id in HOLLOW, .03 if id in ('page', 'cendre') else .045); hi, g = LIGHT.get(id) or (float(np.clip(np.percentile(blur(t, 1.5)[m > .5], 95), .42, .9)), .8)
+            ys, xs = np.nonzero(m > .5); s = max(xs.max() - xs.min(), ys.max() - ys.min()) / 2 * 1.04 + 4; cx, cy = (xs.max() + xs.min()) / 2, (ys.max() + ys.min()) / 2; e = int(s) + 1
+            pad = lambda v: np.pad(v, e)[int(cy):int(cy) + 2 * e, int(cx):int(cx) + 2 * e]; r, q = divmod(ids.index(id), COLS); o = np.s_[r * CELL:(r + 1) * CELL, q * CELL:(q + 1) * CELL]
+            T[o] = sharpen(levels(shrink(pad(t), CELL, CELL), .03, hi, g), 1.0, .7); M[o] = shrink(pad(m), CELL, CELL)
+    save(np.vstack([T, M]), 'things.webp', 78)
+
+    sheet = grey(os.path.join(src, 'arms_a.png')); z = sheet.shape[1] / 1300; col, arms, X = [], {}, 0; tall = round(max(q[1] for q in ARMS.values()) * SMALL) + 4
     for id, ((l, r), high, hi, g) in ARMS.items():
-        t = sheet[int(40 * z):int(940 * z), int(l * z):int(r * z)]; m = silhouette(blur(t, 1.2), False); ys = np.nonzero(m.max(1) > .5)[0]; top, end = ys[0], ys[-1] + 1; h = round(high * f); w = round((r - l) * z * h / (end - top))
+        t = sheet[int(40 * z):int(940 * z), int(l * z):int(r * z)]; m = silhouette(blur(t, 1.2), False); ys = np.nonzero(m.max(1) > .5)[0]; top, end = ys[0], ys[-1] + 1; h = round(high * SMALL); w = round((r - l) * z * h / (end - top))
         T = np.zeros((tall, w + 4), np.float32); M = np.zeros_like(T); T[2:h + 2, 2:w + 2] = sharpen(levels(shrink(t[top:end], w, h), .035, hi, g), 1.0, .6); M[2:h + 2, 2:w + 2] = shrink(m[top:end], w, h)
-        col.append(np.vstack([T, M])); at[id] = {'x': X, 'w': w + 4, 'h': h + 4, 'axis': round(2 + (AXES[id] - l) / (r - l) * w, 1), 'top': round((TOPS[id] - y0) * f - 2)}; X += w + 4
+        col.append(np.vstack([T, M])); arms[id] = {'x': X, 'w': w + 4, 'h': h + 4, 'axis': round(2 + (AXES[id] - l) / (r - l) * w, 1), 'top': round(put(0, TOPS[id])[1] - 2)}; X += w + 4
     save(np.hstack(col), 'arms.webp', 80)
 
-    put = lambda q: [round((q[0] - x0) * f, 1), round((q[1] - y0) * f, 1)] + [round(v * f, 1) for v in q[2:]]
-    json.dump({'size': [WIDE, H], 'plinth': P, 'cell': CELL, 'things': THINGS, 'niches': {i: put(q) for i, q in {**NICHES, **BAG}.items()}, 'axis': round((AXIS - x0) * f, 1), 'arms': at, 'tall': tall,
-               'fists': [[put(q) for q in p] for p in FISTS]}, open(os.path.join(OUT, 'tomb.json'), 'w'), separators=(',', ':'))
+    r1 = lambda l: [round(float(v), 1) for v in l]
+    json.dump({'size': [WIDE, LID], 'plinth': P, 'cell': CELL, 'cols': COLS, 'things': ids, 'niches': {i: r1(q) for i, q in {**NICHES, **QUICK, **BAG}.items()}, 'axis': MID, 'arms': arms, 'tall': tall, 'dress': at,
+               'fists': [[r1(put(*q)) for q in p] for p in FISTS]}, open(os.path.join(OUT, 'tomb.json'), 'w'), separators=(',', ':'))
     print('tomb.json', os.path.getsize(os.path.join(OUT, 'tomb.json')), 'bytes')
 
 

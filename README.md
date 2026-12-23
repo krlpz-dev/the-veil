@@ -2,7 +2,7 @@
 
 A short, cruel, painted dark fantasy rogue-lite for phones, played in the browser.
 
-The night is seen from above. Everyone you meet used to be someone. You die in two or three wounds, and so do they.
+The night is seen from above. Everyone you meet used to be someone. You die in two or three wounds, and so do they. Every life is somebody else's: they wake where they were hiding, in what they slept in.
 
 **Play:** https://krlpz-dev.github.io/the-veil/ (phone, upright, sound on)
 
@@ -16,6 +16,8 @@ The night is seen from above. Everyone you meet used to be someone. You die in t
 | Heavy blow | rest the right thumb, wait, then draw | hold still, then drag |
 | Parry | two quick taps with the left thumb, as the blow lands | right click or F |
 | Step aside | in a fight, swipe left or right with the left thumb | Space |
+| Search | touch a chest, a bag, or somebody who does not move any more | click |
+| What you carry | touch the top of the screen, when nobody is near | Escape |
 
 Once somebody is close you keep your eyes on them: walk away from them and you walk backwards.
 
@@ -39,5 +41,7 @@ Built with [three.js](https://threejs.org). Everything else (steel, bodies, ligh
 - `src/actors`, `src/game`: the hands, the dead, and the run
 - `src/ui`, `src/audio`: ink, threads and sound
 - `tools`: how the paintings, bodies and movements are prepared
+
+The body under the clothes comes from [MakeHuman](http://www.makehumancommunity.org) (CC0); what covers it was cut and sewn on it by `tools/wear_*.py`.
 
 Fonts: Jacquard and IM Fell English, under the SIL Open Font License (see `public/assets/fonts`).

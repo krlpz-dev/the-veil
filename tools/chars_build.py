@@ -171,11 +171,14 @@ def side_of(m, d):
     return (np.where(np.abs(hi) > np.abs(lo), hi, lo) > 0).astype(int)
 
 
-def cut(m, parent, child, p, n, radius, wmin=.5, snap=.005):
-    """Cuts the child off its parent along a plane, only where the section passes within `radius` of p."""
+def cut(m, parent, child, p, n, radius, wmin=.5, snap=.005, most=None):
+    """Cuts the child off its parent along a plane, only where the section passes within `radius` of p.
+    most: per vertex, how far past the plane it may count: a loose sleeve is one with the flank of its shirt."""
     p, n = np.asarray(p, float), norm(np.asarray(n, float))
     ps, cs = SI[parent], SI[child]
     d = (m.V - p) @ n
+    if most is not None:
+        d = np.minimum(d, most)
     sel = np.zeros(len(m.F), bool)
     for loop in crossing_loops(m, m.lab == ps, d):
         q = m.V[np.unique(m.F[loop])] - p
@@ -215,8 +218,9 @@ def cut_hips(m, y, k, jag=.012, snap=.004):
     return nL, nR
 
 
-def cut_all(cid, m, pos):
-    """Labels every face with its segment. Returns the cuts: (parent, child) -> (normal towards the child, point of the bone)."""
+def cut_all(cid, m, pos, loose=False):
+    """Labels every face with its segment. Returns the cuts: (parent, child) -> (normal towards the child, point of the bone).
+    loose: wide cloth, which only follows the arm where the arm moves it."""
     C = CHARS[cid]
     J = lambda n: pos[JI[n]]
     big = 1.5 if cid == 'abomination' else 1
@@ -227,7 +231,7 @@ def cut_all(cid, m, pos):
         a, d = J(S + 'Arm'), norm(J(S + 'ForeArm') - J(S + 'Arm'))
         p = a + d * (off / (d @ n))
         planes['torso', 'arm' + q] = (n, p)
-        cut(m, 'torso', 'arm' + q, p, n, .10 * big)
+        cut(m, 'torso', 'arm' + q, p, n, .10 * big, most=(m.W[:, [JI[x] for x in CHAIN['arm' + q]]].sum(1) - .35) * .2 if loose else None)
     if C['neck']:
         p, n = (np.array(x, float) for x in C['neck'])
         planes['torso', 'head'] = (norm(n), J('neck') + (J('Head') - J('neck')) * .7)
@@ -260,10 +264,11 @@ def border(m, a, b):
     return np.intersect1d(np.unique(m.F[np.isin(m.lab, a)]), np.unique(m.F[np.isin(m.lab, b)]))
 
 
-def clean_weights(m, blend, solid=None):
+def clean_weights(m, blend, solid=None, sleeves=True):
     """A severed piece must not hang on bones it leaves behind: from each cut down only the child's bones count,
-    fading in over `blend` metres above the cut. Cloth between the legs keeps following both."""
-    for q, S in (('L', 'Left'), ('R', 'Right')):          # an arm that rises must not pull the flank like a wing
+    fading in over `blend` metres above the cut. Cloth between the legs keeps following both.
+    sleeves: False for what lies on the shoulders and has none: it goes with the arm, as the shirt under it does."""
+    for q, S in (('L', 'Left'), ('R', 'Right')) if sleeves else ():          # an arm that rises must not pull the flank like a wing
         ch = np.zeros(24, bool)
         ch[[JI[S + b] for b in LIMB['arm']]] = True
         side = np.unique(m.F[m.lab == SI['torso']])

@@ -313,8 +313,10 @@ def pack(q, fc, area, tone, size, gap=4, far=16, cell=2, log=None):
             out[where[c]] = ((p + [x, y]) * cell / size).reshape(-1, 3, 2)
         return out
     lo, hi, best = (.45 * size ** 2 / A.sum()) ** .5, (.85 * size ** 2 / A.sum()) ** .5, None
-    for k in range(6):
-        t = lo if k == 5 and best is None else (lo * hi) ** .5
+    for k in range(12):
+        if k > 5 and best is not None:
+            break
+        t = lo * .93 ** (k - 5) if k >= 5 and best is None else (lo * hi) ** .5       # many small charts: smaller and smaller until they fit
         r = trial(t)
         if r is not None:
             best, lo = (r, t), t

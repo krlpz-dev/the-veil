@@ -14,25 +14,25 @@ export const SKILL = {
   decent: { react: 0.27, sees: 0.66, parry: 0.5, late: 0.075, truth: 0.45, patience: 0.5, heavy: 0.1, pace: 0.27, spare: 0.2 },
   expert: { react: 0.21, sees: 0.92, parry: 0.6, late: 0.04, truth: 0.8, patience: 0.85, heavy: 0.14, pace: 0.22, spare: 0.3 },
 };
-const GOOD = { sword: [1.2, 2.05], dagger: [0.35, 1.35], spear: [1.8, 2.8], axe: [0.95, 1.85] };     // from chest to skin, where each weapon is at its best
-const IDEAL = { sword: 1.62, dagger: 0.85, spear: 2.3, axe: 1.4 };                                   // the same for a line of middle length: closer asks for a shorter one
-const LOAD = { sword: 2.4, dagger: 1.5, spear: 2.8, axe: 1.9 };                                      // where one begins to load: the blow brings its own step
+const GOOD = { hand: [0.3, 0.95], sword: [1.2, 2.05], dagger: [0.35, 1.35], spear: [1.8, 2.8], axe: [0.95, 1.85] };     // from chest to skin, where each weapon is at its best
+const IDEAL = { hand: 0.6, sword: 1.62, dagger: 0.85, spear: 2.3, axe: 1.4 };                                   // the same for a line of middle length: closer asks for a shorter one
+const LOAD = { hand: 1.3, sword: 2.4, dagger: 1.5, spear: 2.8, axe: 1.9 };                                      // where one begins to load: the blow brings its own step
 const UP = 0.669;
 
 // What the hand has decided, given to the simulated thumbs.
-export function obey(s, o) { s.stick(o.mx, o.my); if (o.dodge) s.flick(o.dodge[0], o.dodge[1]); if (o.parry) s.parry(); if (o.load) s.load(); if (o.lower) s.lower(); if (o.line) s.line(o.line[0], o.line[1], o.line[2], o.line[3]); }
+export function obey(s, o) { s.stick(o.mx, o.my); if (o.dodge) s.flick(o.dodge[0], o.dodge[1]); if (o.parry) s.parry(); if (o.load) s.load(); if (o.lower) s.lower(); if (o.line) s.line(o.line[0], o.line[1], o.line[2], o.line[3]); if (o.tap) s.tap(o.tap[0], o.tap[1]); }
 
 export class Bot {
   constructor(game, skill = 'decent', seed = 1, opts = {}) {
     this.g = game; this.ctx = game.ctx; this.k = typeof skill === 'string' ? SKILL[skill] : skill; this.r = makeRng(seed); this.o = { marks: true, flee: false, ...opts };
     this.seen = new WeakMap(); this.wait = 0; this.t = 0; this.along = 0; this.ax = this.az = 0; this.build = null; this.stuck = 0; this.hold = 0; this.side = 1; this.v = { x: 0, z: 0 }; this.w = { x: 0, z: 0 };
-    this.way = 1; this.combo = 0; this.stroke = [0, 0, 0, 0]; this.out = { mx: 0, my: 0, line: null, load: false, lower: false, parry: false, dodge: null };
+    this.way = 1; this.combo = 0; this.stroke = [0, 0, 0, 0]; this.out = { mx: 0, my: 0, line: null, load: false, lower: false, parry: false, dodge: null, tap: null }; this.asked = new WeakSet();
   }
 
   // Decides what the hand does during the next picture.
   think(dt) {
     const { hero, build } = this.ctx, o = this.out, run = this.g.run;
-    o.mx = o.my = 0; o.line = o.dodge = null; o.load = o.lower = o.parry = false; this.t += dt; this.wait -= dt;
+    o.mx = o.my = 0; o.line = o.dodge = o.tap = null; o.load = o.lower = o.parry = false; this.t += dt; this.wait -= dt;
     if (!run.playing || !hero.alive || !build) { if (this.hold > 0) { this.hold = 0; o.lower = true; } return o; }          // a finger always leaves the glass in the end
     if (build !== this.build) this.enter(build);
     if (run.eyeOpen) { if (this.calm === undefined) this.calm = this.r.chance(this.k.patience); if (this.calm) { if (this.hold > 0) { this.hold = 0; o.lower = true; } return o; } } else this.calm = undefined;
@@ -127,6 +127,9 @@ export class Bot {
   travel(dt) {
     const { hero, build, director } = this.ctx, o = this.out, run = this.g.run; this.place += dt;
     let goal = this.exit;
+    // Two out of three of the dead who lie on his way are touched.
+    if (this.o.marks && director.engaged === 0 && !hero.auto && hero.phase === 'free') for (const m of run.marks.dead()) { const p = run.marks.lies(m); if (this.asked.has(m) || Math.hypot(p.x - hero.x, p.z - hero.z) > 2.5) continue; this.asked.add(m); if (this.r.chance(0.34)) continue; const q = this.ctx.stage.toScreen({ x: p.x, y: 0.25, z: p.z }); o.tap = [q.x, q.y]; this.wait = 0.8; return o; }
+    if (hero.auto) return o;
     if (this.o.marks) for (const m of run.marks.list) {
       if (m.done || m.waits || this.gone.has(m)) continue;
       const p = this.beside(m); if (p.no) { this.gone.add(m); continue; }

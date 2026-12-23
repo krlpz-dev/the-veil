@@ -1,5 +1,5 @@
 import { PATHS, DEEDS, NOTCH, SCARS, EVERY, need } from '../data/scars.js';
-import { WEAPONS, heft } from '../data/weapons.js';
+import { heft } from '../data/weapons.js';
 import { inherit } from './keep.js';
 
 // He becomes what he does. What he strikes with, how he gets away, the breath he spends: each deed goes a little way along one of three paths.
@@ -42,7 +42,7 @@ export class Growth {
   // ---- deeds --------------------------------------------------------------------------------------------------------
   mine(who) { const h = this.ctx.hero; return who === h || who?.echoOf === h; }
   // An axe asks for strength, a dagger for the hand.
-  arm(v) { const f = heft(WEAPONS[this.ctx.hero.weapon]); this.learn('strength', v * f); this.learn('dexterity', v * (1 - f)); }
+  arm(v) { const f = heft(this.ctx.hero.weaponDef); this.learn('strength', v * f); this.learn('dexterity', v * (1 - f)); }
 
   hit({ attacker, target, result: r }) {
     if (!this.mine(attacker) || target === this.ctx.hero || !r || r.corpse || r.kind === 'none' || r.kind === 'dodge') return;

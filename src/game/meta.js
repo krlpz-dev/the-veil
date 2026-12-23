@@ -2,6 +2,7 @@
 // that never throws: private mode, full storage or a damaged save only mean that nothing is remembered.
 import { WEAPONS } from '../data/weapons.js';
 import { RELICS } from '../data/relics.js';
+import { cleanLook } from '../data/wear.js';
 
 export const KEY = 'the-veil';
 export const VERSION = 1;
@@ -15,8 +16,8 @@ export function freshMeta() {
     best: 0,             // farthest step ever reached (1..9)
     relics: [],          // relics held in this life
     truths: [],          // weapons whose truth is understood
-    weapons: ['epee'],   // weapons held in this life
-    last: null,          // the former body: { step, weapon, relics, depth }
+    weapons: [],         // weapons held in this life
+    last: null,          // the former body: { step, place, weapon, relics, look, depth }. weapon: null when he died with empty hands
     heard: { strength: 0, dexterity: 0, breath: 0 }, // how far into each of the three stories the player has been told
     hints: {},           // hints already given: { move: true... }
     settings: { sound: true, vibration: true },
@@ -24,6 +25,7 @@ export function freshMeta() {
 }
 
 const int = (v, d = 0) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : d);
+const isWeapon = (id) => typeof id === 'string' && Object.hasOwn(WEAPONS, id);
 const ids = (a, all) => (Array.isArray(a) ? [...new Set(a.filter((x) => typeof x === 'string' && Object.hasOwn(all, x)))] : []);
 
 // Accepts anything (older version, half-written, edited by hand) and gives back something the game can trust.
@@ -33,9 +35,8 @@ export function cleanMeta(raw) {
   for (const k of ['runs', 'deaths', 'kills', 'victories', 'depth', 'best']) m[k] = int(raw[k]);
   m.best = Math.min(m.best, 9);
   m.relics = ids(raw.relics, RELICS); m.truths = ids(raw.truths, WEAPONS); m.weapons = ids(raw.weapons, WEAPONS);
-  if (!m.weapons.includes('epee')) m.weapons.unshift('epee');
   const l = raw.last;
-  if (l && typeof l === 'object' && int(l.step) >= 1 && int(l.step) <= 9 && Object.hasOwn(WEAPONS, l.weapon)) m.last = { step: int(l.step), weapon: l.weapon, relics: ids(l.relics, RELICS), depth: int(l.depth) };
+  if (l && typeof l === 'object' && int(l.step) >= 1 && int(l.step) <= 9 && (l.weapon === null || isWeapon(l.weapon))) m.last = { step: int(l.step), place: int(l.place) || Math.round(int(l.step) * 1.6), weapon: l.weapon, relics: ids(l.relics, RELICS), look: cleanLook(l.look), depth: int(l.depth) };
   if (raw.heard && typeof raw.heard === 'object') for (const k of Object.keys(m.heard)) m.heard[k] = int(raw.heard[k]);
   if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true;
   if (raw.settings && typeof raw.settings === 'object') for (const k of ['sound', 'vibration']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k];
@@ -46,13 +47,13 @@ export const isFirstRun = (m) => m.runs === 0 && m.deaths === 0;
 export const startRun = (m) => ({ ...m, runs: m.runs + 1 });
 
 // Everything is lost: what he held, what he had understood, how deep he had gone. Only the counts stay, what the thumb has learnt, and a body.
-// run: { step, weapon, relics, kills }.
-export function recordDeath(m, { step = 1, weapon = 'epee', relics = [], kills = 0 } = {}) {
+// run: { step, place, weapon, relics, look, kills }.
+export function recordDeath(m, { step = 1, place = 1, weapon = null, relics = [], look = null, kills = 0 } = {}) {
   const bare = freshMeta();
   return {
     ...m, deaths: m.deaths + 1, kills: m.kills + int(kills), best: Math.max(m.best, int(step)),
     relics: bare.relics, truths: bare.truths, weapons: bare.weapons, heard: bare.heard, depth: bare.depth,
-    last: { step: int(step, 1), weapon: Object.hasOwn(WEAPONS, weapon) ? weapon : 'epee', relics: ids(relics, RELICS), depth: m.depth },
+    last: { step: int(step, 1), place: int(place, 1), weapon: isWeapon(weapon) ? weapon : null, relics: ids(relics, RELICS), look: cleanLook(look), depth: m.depth },
   };
 }
 // The end of a run. looked: the player looked into the pupil, the next descent goes deeper.

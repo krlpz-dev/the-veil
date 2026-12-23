@@ -36,6 +36,13 @@ export const WEAPONS = {
     size: 1, wind: 0.165, rest: [0.12, 0.16, 0.24], breath: 0.95, ahead: 'light3',
   },
 };
+// Nothing in them: what he wakes with. It breaks a jaw, it cuts nothing, and it has no truth.
+export const HANDS = {
+  mesh: null, class: 'hand', weight: 0.3, truth: null, dmg: 0.78, crit: 1,
+  light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
+  size: 0.3, wind: 0.11, rest: [0.1, 0.14, 0.22], breath: 0.7, ahead: 'stab1',
+};
+export const armOf = (id) => WEAPONS[id] || HANDS;
 
 // Player blows. wind, hit, end: how long each part lasts in the game, whatever the clip says.
 // step: metres travelled forward, dmg/sever: multipliers, stop: hit-stop on contact, chain: when the next blow may start (fraction of end).

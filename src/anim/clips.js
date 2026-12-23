@@ -76,7 +76,7 @@ export class ClipSet {
       const base = json.unit !== 'int16' && Number.isInteger(def.offset / 2) && unit(def.offset / 2) ? def.offset / 2 : def.offset;
       this.map.set(name, new Clip(name, def, data, base, fps));
     }
-    for (const c of this.map.values()) { if (capsules && !c.loop) surface(c, skel, capsules); contacts(c, skel); }
+    for (const c of this.map.values()) { if (capsules && !c.loop && !c.def.deep) surface(c, skel, capsules); contacts(c, skel); }
   }
 
   has(name) { return this.map.has(name) || (name === 'parry' && this.map.has('parry_sword')); }
@@ -99,7 +99,7 @@ const STAND = {
 };
 const stand = (name, map) => { for (const n of STAND[name] || []) if (map.has(n)) return n; return 'idle'; };
 
-// Nobody rolls under the ground: where the trunk, the head or the arms of a clip go through it, the hips come up by as much.
+// Nobody rolls under the ground (unless he comes out of a hole: `deep`): where the trunk, the head or the arms of a clip go through it, the hips come up by as much.
 function surface(c, skel, capsules) {
   const n = c.n, d = c.data, p = new Float32Array(NJ * 3), q = new Float32Array(NJ * 4), pose = new Float32Array(POSE), v = new Float32Array(3); let up = new Float32Array(n), most = 0;
   for (let f = 0; f < n; f++) {

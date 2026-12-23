@@ -48,7 +48,7 @@ export class Enemy {
     this.token = 0; this.opened = 0; this.due = 0; this.twist = 0; this.hitAt = -9; this.struckAt = -9; this.spread = 0; this.masked = false;
     this.eyes = 0; this.eyesTo = 0; this.flareT = 0; this.voiceT = this.rng.range(0.5, 5);
     this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
-    this.body = ctx.makeBody(def.char, this.weapon, this.type === 'precedent' ? { tint: 'pale' } : undefined);
+    this.body = ctx.makeBody(def.char, this.weapon, this.type === 'precedent' ? { tint: 'pale', look: spawn.look } : undefined);
     this.body.owner = this;
     this.place();
     this.brain = brainFor(type, this);

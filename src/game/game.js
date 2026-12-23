@@ -81,10 +81,10 @@ export class Game {
   spawnHero() {
     const h = this.ctx.hero;
     if (h.body) h.body.dispose();
-    h.body = this.makeBody('hero', null, { hero: true });
+    h.body = this.makeBody('hero', null, { hero: true, look: h.look });
     h.body.owner = h;
     h.revive();
-    h.equip(h.weapon || 'epee');
+    h.equip(h.weapon);
     if (h.body.sheath) h.body.sheath.tell = (what, dur) => this.ctx.bus.emit('sheath', { who: h, what, dur, id: h.weapon });
     h.asleep();
     this.blow = null;
@@ -215,7 +215,7 @@ export class Game {
   frameIn(o) {
     const b = this.ctx.build.bounds, z = this.run.zoom || 1, hw = VIEW.half / z;
     if (b.maxX - b.minX > hw * 2) o.x = clamp(o.x, b.minX + hw, b.maxX - hw); else o.x = (b.minX + b.maxX) / 2;
-    if (b.maxZ - b.minZ > VIEW.up + VIEW.down) o.z = clamp(o.z, b.minZ + VIEW.up, b.maxZ - VIEW.down); else o.z = (b.minZ + b.maxZ) / 2;
+    if (b.maxZ - b.minZ > (VIEW.up + VIEW.down) / z) o.z = clamp(o.z, b.minZ + VIEW.up / z, b.maxZ - VIEW.down / z); else o.z = (b.minZ + b.maxZ) / 2;
     return o;
   }
   // The very first picture of a place is already where it should be.

@@ -31,7 +31,9 @@ export class SilentStage {
   build(zone) { this.zone = zone; this.flames.clear(); this.beats.length = 0; }
   addCaster(o) { this.casters.add(o); } removeCaster(o) { this.casters.delete(o); }
   sprite(id, x, z) { return { id, x, z, y: 0, s: 1, alpha: 1, visible: true, remove: nop }; }
-  resize() {} toScreen() { return { x: 0, y: 0 }; }
+  resize() {}
+  // Seen from the south, the hero in the middle, 36 dots to a metre.
+  toScreen(p) { const t = this.cam.target; return { x: 224 + (p.x - t.x) * 36 * this.cam.zoom, y: 450 + (p.z - t.z) * 36 * this.cam.zoom - (p.y || 0) * 40 }; }
   render(dt, time, real) {
     if (!(dt >= 0) || !(real >= 0) || !Number.isFinite(this.cam.target.x + this.cam.target.z)) throw new Error('bad picture');
     for (const s of this.souls) { s.t += dt; while (s.i < s.k && s.t > 0.55 + s.i * 0.06) { s.to?.({ x: 0, y: 0, z: 0 }); s.done?.(s.i++); } }
@@ -45,6 +47,7 @@ export class SilentStage {
 export class SilentAudio {
   constructor() { this.n = {}; this.on = true; this.loops = new Set(); }
   async unlock() { return true; } async load() {} async prepare() {}
+  stuff(k, o) { this.play('stuff ' + k, o); }
   play(k, o) { this.n[k] = (this.n[k] || 0) + 1; if (o) for (const v of Object.values(o)) if (!Number.isFinite(v)) throw new Error('sound ' + k + ': not a number'); }
   loop(k) { this.loops.add(k); } stop(k) { this.loops.delete(k); } music(m) { this.m = m; } duck() {} hush() {} muffle(v) { if (!Number.isFinite(v)) throw new Error('muffle'); } eye() { return 4.62; }
 }
@@ -55,10 +58,13 @@ export class SilentUI {
   progress() {} whisper(t) { if (t) this.log.push(t); } hint(k) { if (k) this.log.push('hint:' + k); }
   async title(o) { this.log.push('title' + (o?.open ? ':open' : '')); }
   async loot({ items, fire }) { if (!items?.length) throw new Error('empty hands'); this.log.push((fire ? 'fire:' : 'loot:') + items.map((i) => i.id)); return this.choose ? this.choose(items) : items[0].id; }
+  // Takes everything that is in it, one thing after the other. `leaves`: how many it does not want.
+  async spread({ items, from, to, take }) { this.log.push('spread:' + items.map((i) => i.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('spread: nowhere'); for (const t of items.slice(0, items.length - (this.leaves || 0))) take(t); }
+  found(what, at) { if (!(what.coins > 0) && !(what.kind && what.id)) throw new Error('found nothing'); if (!Number.isFinite(at.x + at.y)) throw new Error('found nowhere'); this.log.push('found:' + (what.coins || what.id)); }
   async page() { this.log.push('page'); return this.look ?? true; }
   async pageResult(k) { this.log.push('page:' + k); }
   async death(o) { this.log.push('death'); this.last = o; if (this.stays) await this.stays; }
-  gone() { this.log.push('gone'); }
+  gone() { this.log.push('gone'); } buzz() {}
   async ending() { this.log.push('ending'); return this.end ?? 'look'; }
   notch({ path, n, line }) { if (!line || !(n > 0)) throw new Error('an empty notch'); this.log.push(`notch:${path}:${n}`); }
   // Whoever looks at himself and leaves everything as it is.

@@ -1,50 +1,72 @@
-// The descent: fourteen places in nine chapters, always the same bones, never the same flesh.
-// step is the chapter (1..9): what the memory, the loot, the music and the last page know. place is the ordinal of a place in the run.
+// The way: a stretch of one country, then another one, and nobody knows how long it is. Which places come, in which order and by which exits is drawn from the seed before he wakes.
+// How strong those he will meet are is not: that belongs to what looks at him, and is only known when he gets there (src/game/regard.js). Until then,
+//   step    1..9, what it would be for somebody who neither hurries nor lingers       place   the number of the place in the run, from 1
+//   odd     1: somebody far too strong for this place stands in it, and nothing says so. -1: somebody weaker
 import { makeRng, hash } from '../core/rng.js';
+import { clamp } from '../core/mathx.js';
 import { ideaOf, sceneNames, SCENES } from './scenes.js';
 import { campNames } from './camps.js';
 import { defaultBudget } from './garrison.js';
 
 export const STEPS = 9;
+export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
+const LANDS = ['foret', 'ruines', 'cour'], STRETCH = [3, 5], FAR = 12;          // places in one country before the next one; the court of the castle ends the way as soon as it has gone this far
+const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14, page: 11 };
+const FORK = 0.68, STRANGE = 0.14;                                              // how often two ways lead out when what comes next allows it; how often somebody does not belong there
 
-// Returns { seed, depth, steps: [[node], [node, node], ...], start }: one entry for each place, steps[i] = the places one may choose there.
-// A node knows its exits: { side, next: kind, to: node id }.
-export function planRun(seed, meta = {}) {
+// The country of each place. It always begins in the forest.
+function lands(r) {
+  const out = []; let b = LANDS[0];
+  for (;;) {
+    for (let k = r.int(...STRETCH); k > 0; k--) out.push(b);
+    if (b === 'cour' && out.length >= FAR) return out;
+    b = out.length >= FAR - STRETCH[0] && b !== 'cour' ? 'cour' : r.pick(LANDS.filter((q) => q !== b));
+  }
+}
+
+// What each place is: [one kind] or [two, one for each exit]. After a crowd one breathes; a fire is never very far; nobody meets three lonely ones in a row.
+function kinds(r, n, start, first) {
+  const last = { fire: 1, page: 3, silence: 2, alone: 0, crowd: false }, out = [];
+  const draw = (w) => { let s = 0, q; for (const k in w) s += w[k]; if (!s) return null; q = r.next() * s; for (const k in w) if (w[k] && (q -= w[k]) <= 0) return k; return null; };
+  for (let i = 0; i < n; i++) {
+    let list;
+    if (i < 2) list = [i || !start ? 'solitude' : 'depart']; else if (i === n - 1) list = ['boss']; else if (i === n - 2) list = ['feu'];                             // the last fire is always in front of him
+    else if (i === 2) list = first ? ['meute'] : r.shuffle(CROWD);
+    else {
+      const w = { ...WISH }; if (last.crowd) w.meute = w.embuscade = 0; if (last.alone > 1) w.solitude = 0; if (last.page < 4) w.page = 0; if (last.silence < 3) w.silence = 0; w.feu *= last.fire < 3 ? 0 : 1 + (last.fire - 3) * 1.2;
+      if (last.fire > 5) w.solitude = w.meute = w.embuscade = w.page = w.silence = 0;
+      const a = draw(w), b = !r.chance(FORK) ? null : CROWD.includes(a) ? CROWD.find((k) => k !== a) : a === 'solitude' ? null : draw({ feu: last.fire < 3 ? 0 : 1, page: last.page < 4 ? 0 : 1, silence: last.silence < 3 ? 0 : 1, [a]: 0 });
+      list = b ? r.shuffle([a, b]) : [a];
+    }
+    last.crowd = CROWD.includes(list[0]); last.alone = list[0] === 'solitude' ? last.alone + 1 : 0; for (const [k, v] of [['fire', 'feu'], ['page', 'page'], ['silence', 'silence']]) last[k] = list.includes(v) ? 0 : last[k] + 1;
+    out.push(list);
+  }
+  return out;
+}
+
+// Returns { seed, depth, steps: [[node], [node, node], ...], start }: steps[i] = the places one may choose there. A node knows its exits: { side, next: kind, to: node id }.
+// start: the run begins where somebody was hidden. true, or the name of that place.
+export function planRun(seed, meta = {}, { start = null } = {}) {
   const r = makeRng(hash(seed, 9137)), depth = Math.max(0, meta.depth | 0), first = !(meta.runs > 1 || meta.deaths > 0 || meta.victories > 0), green = !(meta.victories > 0 || meta.deaths > 2);
-  const pair = (list) => r.shuffle(list).slice(0, 2), crowd = () => pair(['meute', 'embuscade']);
-  // It breathes: one or two, a crowd, a rest; one alone and deadly, silence; a crowd in the ruins, a rest, the worst of them; the castle is empty, then it is not.
-  // [chapter, biome, kinds one may choose, weight of the place]
-  const shape = [
-    [1, 'foret', ['solitude']],
-    [2, 'foret', first ? ['meute'] : crowd()],
-    [3, 'foret', first || r.chance(0.7) ? r.shuffle(['feu', r.pick(['page', 'silence'])]) : r.shuffle(['page', 'silence'])],
-    [3, 'foret', ['solitude'], 'alone'],
-    [4, 'ruines', ['silence']],
-    [4, 'ruines', ['solitude']],
-    [5, 'ruines', crowd()],
-    [6, 'ruines', pair(['feu', 'page'])],
-    [7, 'ruines', ['solitude']],
-    [8, 'cour', ['silence']],
-    [8, 'cour', ['solitude'], 'guard'],
-    [8, 'cour', crowd()],
-    [8, 'cour', ['feu']],
-    [9, 'cour', ['boss']],
-  ];
-  const used = new Set(), told = new Set(), t = makeRng(hash(seed, 411)), count = {}, steps = shape.map(([step, biome, kinds, mark], i) => { const at = (count[step] = (count[step] || 0) + 1); return kinds.map((kind, k) => {
-    const node = { id: `${step}${at > 1 ? '.' + at : ''}${kinds.length > 1 ? 'ab'[k] : ''}`, step, place: i + 1, biome, kind, scene: null, seed: hash(seed, i + 1, k, 31), depth, first: first && i === 0, exits: [] };
-    if (mark) node[mark] = true; node.budget = defaultBudget(node) * (green && i === 1 ? 0.8 : 1);            // one body less in the second place, for the first three lives
-    if (kind === 'feu') { const c = campNames(biome), l = c.filter((q) => !told.has(q)); node.camp = t.pick(l.length ? l : c); told.add(node.camp); } // who sat at that fire: never the same story twice in a run
+  const land = lands(r), shape = kinds(r, land.length, start, first), used = new Set(), told = new Set(), t = makeRng(hash(seed, 411));
+  const steps = shape.map((list, i) => list.map((kind, k) => {
+    const node = { id: `${i + 1}${list.length > 1 ? 'ab'[k] : ''}`, step: clamp(1 + Math.floor(i * 0.6), 1, STEPS), place: i + 1, biome: land[i], kind, scene: null, seed: hash(seed, i + 1, k, 31), depth, first: first && i < 2, exits: [] };
+    if (kind === 'boss') node.step = STEPS; if (i > 1 && (kind === 'solitude' || CROWD.includes(kind))) { const u = t.next(); node.odd = u < STRANGE ? 1 : u > 1 - STRANGE ? -1 : 0; } if (green && i === 2) node.mild = true;     // one body less in the first crowd, for the first three lives
+    node.budget = defaultBudget(node);
+    if (kind === 'feu') { const c = campNames(land[i]), l = c.filter((q) => !told.has(q)); node.camp = t.pick(l.length ? l : c); told.add(node.camp); }          // who sat at that fire: never the same story twice in a run
     return node;
-  }); });
+  }));
   steps.forEach((opts, i) => { const next = steps[i + 1]; for (const n of opts) n.exits = next ? next.map((q, k) => ({ side: next.length > 1 ? (k ? 'right' : 'left') : 'only', next: q.kind, to: q.id })) : []; });
-  // A scene never comes twice in a run, nor another that says the same thing: the places with the least choice are served first. The very first one shows nobody but the dead.
-  const wish = steps.flat().map((n, i) => ({ n, i, names: sceneNames(n.biome, n.kind, n.exits.length).filter((q) => n.place > 1 || !SCENES[n.biome][q].people) })).sort((a, b) => a.names.length - b.names.length || a.i - b.i);
+  // A scene never comes twice in a run, nor another that says the same thing: the places with the least choice are served first. The first ones show nobody but the dead.
+  const wish = steps.flat().map((n, i) => ({ n, i, names: n.kind === 'depart' && SCENES[n.biome][start]?.wake ? [start] : sceneNames(n.biome, n.kind, n.exits.length).filter((q) => n.place > 1 || !SCENES[n.biome][q].people) })).sort((a, b) => a.names.length - b.names.length || a.i - b.i);
   for (const { n, names } of wish) { const left = names.filter((q) => !used.has(ideaOf(n.biome, q))); n.scene = r.pick(left.length ? left : names); used.add(ideaOf(n.biome, n.scene)); }
-  // The white lady shows herself in the silent places, the former body waits where it fell: in the last place of its chapter, and nobody disturbs the end of the way.
+  // The white lady shows herself in the silent places. The former body waits about where it fell.
   for (const n of steps.flat()) if (n.kind === 'silence') n.lady = r.chance(0.7);
-  const last = meta.last; if (last) { const s = last.step === 9 ? 8 : last.step, i = steps.findLastIndex((o) => o[0].step === s); for (const n of steps[i] || []) n.precedent = { weapon: last.weapon, relics: last.relics || [] }; }
+  const dead = meta.last; if (dead) { const at = clamp((dead.place ?? Math.round(dead.step * 1.6)) - 1, 2, steps.length - 3); let row = null; for (const [i, l] of steps.entries()) if (i > 1 && l.every((n) => n.kind === 'solitude' || CROWD.includes(n.kind)) && (row === null || Math.abs(i - at) < Math.abs(row - at))) row = i; for (const n of steps[row] || []) n.precedent = { weapon: dead.weapon, relics: dead.relics || [], look: dead.look || null }; }
   return { seed, depth, steps, start: steps[0][0] };
 }
+// The same place for somebody who is looked at this hard: what stands in it is stronger or weaker, nothing else changes.
+export const ripe = (node, step) => (node.kind === 'boss' ? node : { ...node, step, budget: defaultBudget({ ...node, step }) });
 export const findNode = (plan, id) => plan.steps.flat().find((n) => n.id === id) || null;
 // The node behind an exit of a built place (or of a node).
 export const nextNode = (plan, exit) => (exit?.to ? findNode(plan, exit.to) : null);

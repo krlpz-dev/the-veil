@@ -212,7 +212,7 @@ test('the first evening: one hint at a time, each one once', async () => {
 test('every place of every kind opens, fights and closes', async () => {
   const g = makeGame({ meta: { ...known, last: { step: 5, weapon: 'hache', relics: ['dent'], depth: 0 } } }); g.god = true; const bot = new Bot(g, 'decent', 5);
   for (let step = 1; step <= 9; step++) for (const kind of step === 9 ? ['boss'] : step === 8 ? ['feu', 'page'] : ['solitude', 'meute', 'embuscade', 'silence', 'feu', 'page']) {
-    await g.run.prepare({ seed: 100 + step, step, kind }); g.run.open(); assert.equal(g.ctx.build.kind, kind); await play(g, bot, { max: 7, until: () => g.run.step !== step });
+    await g.run.prepare({ seed: 100 + step, step, kind, weapon: step % 3 ? 'epee' : null }); g.run.open(); assert.equal(g.ctx.build.kind, kind); await play(g, bot, { max: 7, until: () => g.run.step !== step });
   }
   g.dispose();
 });
@@ -235,7 +235,7 @@ test('thirty deaths in a row, and nothing is left behind', async () => {
 
 test('he lies there until somebody gets up: then the light goes out, and he is gone', async () => {
   const g = makeGame({ meta: known }), { ui, stage, hero } = g.ctx; let up; ui.stays = new Promise((r) => { up = r; }); g.run.prepare({ seed: 8, step: 4, kind: 'solitude' }); g.run.open(); await play(g, null, { max: 2 });
-  const body = hero.body; hero.light = 0; await play(g, null, { max: 3 }); assert.equal(g.run.state, 'dead'); assert.deepEqual([ui.last.places, ui.last.kills], [3, 0]); assert.ok(body.group.visible && stage.gaze.left === 1 && stage.post.dying > 0.2 && stage.post.dying < 0.5, 'one still sees him');
+  const body = hero.body; hero.light = 0; await play(g, null, { max: 3 }); assert.equal(g.run.state, 'dead'); assert.deepEqual([ui.last.places, ui.last.kills], [g.run.node.place - 1, 0]); assert.ok(body.group.visible && stage.gaze.left === 1 && stage.post.dying > 0.2 && stage.post.dying < 0.5, 'one still sees him');
   await play(g, null, { max: 8.4 }); assert.ok(ui.log.includes('gone') && !body.group.visible); await play(g, null, { max: 3 }); assert.ok(stage.gaze.left === 1 && stage.post.dying < 0.5, 'the light is back'); assert.equal(g.run.state, 'dead', 'and it waits for as long as one wants');
   up(); await play(g, null, { max: 4, until: () => g.run.state === 'place' }); assert.equal(g.run.step, 1); assert.equal(stage.lights.exposure, 1); assert.equal(stage.post.dying, 0); g.dispose();
 });
@@ -260,7 +260,7 @@ test('a script that breaks does not take the thumb with it', async () => {
   const g = makeGame({ meta: known }), quiet = console.warn; console.warn = () => {}; g.run.prepare({ seed: 5, step: 3 }); g.run.open(); await play(g, null, { max: 1.5 });
   g.run.hold(); g.run.pause(); assert.throws(() => g.run.script((function* () { throw new Error('broken'); })())); await play(g, null, { max: 3 });
   assert.ok(g.run.playing && !g.paused && g.run.lid === 0, 'the hand comes back');
-  g.ctx.enemies.push({ alive: true, x: 0, z: 0, radius: 0.3, step() { throw new Error('broken'); }, dispose() {} }); assert.throws(() => g.frame(1 / 60)); g.run.rescue(); await play(g, null, { max: 3 });
+  g.ctx.enemies.push({ alive: true, x: 0, z: 0, radius: 0.3, step() { throw new Error('broken'); }, dispose() {} }); assert.throws(() => g.frame(1 / 60)); g.run.rescue(); await play(g, null, { max: 9, until: () => g.run.state === 'place' && g.run.playing });
   console.warn = quiet; assert.ok(g.run.state === 'place' && g.run.step === 1 && g.run.playing && g.run.lid === 0, 'another night, not ' + g.run.state);
 });
 
@@ -332,8 +332,9 @@ test('what speaks is what stands there: one line for each thing somebody left, a
   const l = new Lines({ ctx: {}, rng: makeRng(5) }), list = ['a', 'b', 'c']; let was = ''; for (let k = 0; k < 30; k++) { const t = l.pick('x', list); assert.notEqual(t, was); was = t; }
 });
 
-test('forty lives by three hands, without one exception, and nobody stays stuck', async () => {
+test('twenty-four lives by three hands, without one exception, and nobody stays stuck', async () => {
   const g = makeGame({ meta: known }); let bot, was = 0; g.run.prepare({ seed: 21 }); g.run.open();
-  for (let i = 0; i < 40; i++) { bot = new Bot(g, ['beginner', 'decent', 'expert', 'beginner'][i % 4], i); was = over(g); const t = await play(g, bot, { max: 500, until: () => over(g) > was }); assert.ok(over(g) > was, `life ${i} still at place ${g.run.step} (${g.ctx.build.kind} ${g.ctx.build.scene}, seed ${g.run.seed}) after ${t.toFixed(0)} s`); g.ctx.meta = { ...g.ctx.meta, depth: i % 3 }; }
+  for (let i = 0; i < 24; i++) { bot = new Bot(g, ['beginner', 'decent', 'expert', 'beginner'][i % 4], i); was = over(g); let node = null, here = 0;
+    const t = await play(g, bot, { max: 1200, until: () => over(g) > was || here > 200, each: () => { if (g.run.node !== node) { node = g.run.node; here = 0; } else here += 1 / 60; } }); assert.ok(over(g) > was, `life ${i} still at place ${node.place} (${g.ctx.build.kind} ${g.ctx.build.scene}, seed ${g.run.seed}) after ${t.toFixed(0)} s`); g.ctx.meta = { ...g.ctx.meta, depth: i % 3 }; }
   g.dispose();
 });

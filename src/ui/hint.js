@@ -35,7 +35,7 @@ export function hint(ui, key) {
   }
   const me = { el, stop: null }; let quiet = 0;
   me.stop = ui.clock.add((dt, age) => {
-    if (ui.line || quiet) { quiet = Math.max(0, Math.min(1, quiet + (ui.line ? dt * 6 : -dt * 3))); say.el.style.opacity = 1 - quiet; } // the night says something: the print goes on alone
+    if (ui.line || quiet) { quiet = Math.max(0, Math.min(1, quiet + (ui.line ? dt * 6 : -dt * 3))); el.style.opacity = 1 - quiet; } // the night says something: the thumb waits, they would be on top of each other
     if (age < 0.45 + 0.05 * say.words.length) say.set(age / (0.4 + 0.05 * say.words.length)); else if (say.v < 1) say.set(1);
     const all = g.at(ui.still ? g.loop * 0.45 : Math.max(0, age - 0.25) % g.loop);
     for (let i = all.length - 1; i >= 0; i--) { let p = prints[i]; if (!p) { p = prints[i] = new Thumb(); if (!i) p.el.classList.add('dark'); el.append(p.el); } const [dx, dy, ink, light, s] = all[i]; p.at(x0 + dx, y0 + dy, s * 1.12).set(ink, light); if (!i) p.el.style.setProperty('--k', (0.86 * ink).toFixed(2)); }

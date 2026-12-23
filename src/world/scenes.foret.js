@@ -148,6 +148,67 @@ export const SCENES = {
   boss: { kinds: ['boss'], run(d, C, splat) { d.marks.medallion = { x: C.x, z: C.z }; d.decal('medallion', C.x, C.z, 7.2, { rot: 0 }); d.landmark = { x: C.x, z: C.z }; splat.dab(C.x, C.z, 4.4, 1, 0.9, d.noise); } },
 };
 
+// ---------------------------------------------------------------- where a life begins
+// He was hidden while it happened. Now nothing moves any more. way(z of the entry, z of the way out, m): from under his feet; m is the side it takes.
+// wake: how he comes out (src/game/wake.js). marks.chest: what he will find his things in. marks.stash: what one only finds by looking for it.
+const show = (d, p, w = 20) => { if (p) d.guard(p, w); return p; };              // no tree comes in front of it
+const chest = (d, id, x, z, o = {}) => { const p = d.put(id, x, z, { s: 1, gap: 0.3, hide: 40, live: true, exact: true, ...o }) || d.put(id, x, z, { s: 1, force: true, live: true, exact: true, ...o }); d.marks.chest = { id, x: p.x, z: p.z, flip: p.flip }; return show(d, p); };
+const stash = (d, ...at) => { d.marks.stash = at.map(([x, z]) => ({ x, z })); };
+const dead = (d, id, x, z, o = {}) => { const p = d.put(id, x, z, { s: 1, gap: 0.2, hide: 40, ...o }); if (p) d.decal('stain', p.x, p.z + 0.1, 1.7, { alpha: 0.85 }); return p; };
+const house = (d, n, list) => { for (const [a, b, c, e, h, ruin] of list) clipped(d, line(...n(a, b), ...n(c, e), 0.4), { h, ruin, t: 0.46, min: 0.5, edge: true, tall: true }); };
+const burnt = (d, n, a, b, q) => { splat(d, n(a, b), q, 1, 0.95); splat(d, n(a, b), q * 0.62, 3, 0.7); };
+const splat = (d, at, q, layer, k, wide = 1.25) => d.splat.dab(...at, q, layer, k, d.noise, wide);
+
+const STARTS = {
+  // Under the floor of a house, in a village that still smokes.
+  maison: { kinds: ['depart'], wake: 'cellar', way: (zi, zo, m) => [[0, zi, 1.6], [m * 1.5, zi - 0.55, 1.5], [m * 1.55, zi - 2.0, 1.5], [m * 0.5, zi - 4.1, 1.7], [m * 1.3, zi - 7.0, 2.6], [m * 1.4, zi - 9.6, 2.7], [-m * 1.2, zi - 12.4, 2.4]], run(d, C) {
+    const m = C.side, { x, z } = C, n = (a, b) => [x + m * a, z + b], f = m < 0; d.landmark = { x, z: z - 1 };
+    // the house: its hearth on one side, a wall of timber on the other, and the hole in the middle of the floor
+    for (const [a, b, q] of [[0, -1, 3.4], [-2.7, 1.4, 1.9], [2.7, 1.4, 1.9], [-2.6, -2.2, 1.9], [2.6, -2.2, 1.9]]) splat(d, n(a, b), q, 1, 1); splat(d, n(2.5, -2.0), 1.5, 3, 0.8); splat(d, n(-2.0, -1.6), 1.4, 3, 0.65);
+    d.put('trapdoor', ...n(0, -1), { s: 1, force: true, flip: f }); d.solids.push({ type: 'circle', x: x - m * 0.28, z: z - 1.05, r: 0.55, h: 0.1, cast: 0 });
+    show(d, d.put('hearth', ...n(-2.65, -3.25), { s: 1.04, force: true, flip: f })); show(d, d.put('wall_burnt', ...n(3.24, -3.3), { s: 1.06, force: true, flip: f }));
+    house(d, n, [[-3.95, -3.9, 3.95, -3.95, 1.5, 0.55], [-3.9, -3.9, -4.0, 2.0, 0.95, 0.5], [4.0, -3.8, 3.95, 2.1, 0.8, 0.55], [-4.0, 2.45, -1.4, 2.55, 0.5, 0.5], [0.8, 2.6, 3.95, 2.45, 0.42, 0.6]]);
+    chest(d, d.r.pick(['chest', 'barrel', 'chest']), ...n(-1.6, 1.0), { flip: !f }); show(d, d.put('bed', ...n(-3.0, 0.1), { s: 0.95, gap: 0.3, hide: 40, flip: f })); d.put('beams', ...n(3.25, -1.75), { s: 0.8, gap: 0.05, hide: 40, flip: f });
+    d.put('ash_heap', ...n(-2.7, -1.75), { s: 0.95, gap: 0.1 }); d.put('cradle', ...n(-3.2, 1.55), { gap: 0.2, hide: 20 }); d.put('bowls', ...n(0.4, 1.7), { gap: 0.1 }); d.put('chair', ...n(1.6, 1.85), { gap: 0.2 }); d.decal('ash', ...n(-1.7, -2.1), 2.4, { alpha: 0.9 }); d.decal('cracks', ...n(1.5, 0.9), 1.8, { alpha: 0.6 });
+    d.light('embers', ...n(-2.35, -2.25), { y: 0.4, radius: 3.8, intensity: 0.95 }); d.smoke(...n(-2.85, -3.6), { y: 2.5, w: 0.42, h: 6.5, k: 0.62 }); d.smoke(...n(-2.7, -1.8), { w: 0.4, h: 3.2, k: 0.4, hot: 0.5 }); d.smoke(...n(3.4, -3.6), { y: 0.6, w: 0.7, h: 6, k: 0.55, hot: 0.3 });
+    // what is left of the others
+    burnt(d, n, -3.5, -8.0, 2.2); house(d, n, [[-6.0, -9.5, -1.9, -9.6, 1.9, 0.6], [-1.95, -9.6, -1.75, -7.2, 0.9, 0.5], [-6.0, -9.5, -6.1, -6.6, 1.2, 0.5]]); show(d, d.put('beams', ...n(-3.5, -7.8), { s: 1, gap: 0.2, hide: 30 })); d.light('camp', ...n(-3.6, -8.1), { y: 0.45, radius: 5.8, intensity: 1.1 }); d.smoke(...n(-3.6, -8.3), { y: 0.8, w: 0.9, h: 8.5, k: 0.75, hot: 0.9 });
+    burnt(d, n, 4.7, -7.4, 1.8); show(d, d.put('wall_burnt', ...n(4.75, -8.0), { s: 1, gap: 0.2, hide: 40, flip: !f })); d.smoke(...n(4.6, -7.9), { w: 0.6, h: 6, k: 0.55, hot: 0.5 }); d.put('ash_heap', ...n(4.4, -6.7), { gap: 0.2 });
+    burnt(d, n, 3.4, -13.0, 1.8); show(d, d.put('hearth', ...n(3.4, -13.4), { s: 1, gap: 0.2, hide: 40, flip: !f })); d.smoke(...n(3.3, -13.7), { y: 2.4, w: 0.4, h: 6, k: 0.55 });
+    show(d, d.put('well', ...n(-1.7, -11.2), { s: 1, gap: 0.3, hide: 40 })); d.put('cart', ...n(-4.7, -11.6), { s: 1.02, gap: 0.3, hide: 30, flip: f }); rail(d, 'fence', ...n(5.4, -10.3), 2, m);
+    show(d, dead(d, 'corpse_lying', ...n(1.6, -5.7)), 8); dead(d, 'corpse_seated', ...n(-1.0, -10.3), { flip: !f }); dead(d, 'corpse_lying', ...n(2.9, -9.4)); dead(d, 'corpse_lying', ...n(-0.2, -13.6)); d.put('bundle', ...n(-0.9, -5.9), { gap: 0.2 }); d.put('shoes', ...n(-0.6, -7.7), { gap: 0.2 }); d.put('doll', ...n(1.1, -9.2), { gap: 0.1, s: 1.1 }); d.put('bucket', ...n(-2.9, -10.7), { gap: 0.2 });
+    d.decal('drag_marks', ...n(1.9, -6.6), 3, { alpha: 0.95 }); for (const [a, b, h, w] of [[-1.6, -17, 10, 1.5], [6.2, -14.5, 9, 1.2], [-6.5, -14.5, 9, 1.3]]) d.smoke(...n(a, b), { w, h, k: 0.5 });
+    stash(d, n(-2.4, -10.6), n(2.9, 1.5), n(3.6, -6.3), n(-2.7, -6.7));
+  } },
+  // Behind the stones, while the others were on the road.
+  grotte: { kinds: ['depart'], wake: 'cave', way: (zi, zo, m) => [[0, zi, 1.6], [m * 1.7, zi + 0.3, 1.5], [m * 3.6, zi - 0.9, 1.7], [m * 4.1, zi - 3.6, 1.9], [m * 3.0, zi - 6.6, 2.4], [-m * 0.2, zi - 9.6, 2.7], [-m * 2.2, zi - 12.4, 2.4]], run(d, C) {
+    const m = C.side, { x, z } = C, n = (a, b) => [x + m * a, z + b], f = m < 0, c = z - 1.7; d.landmark = { x, z: c };
+    splat(d, n(0, 0), 2.0, 1, 0.95); splat(d, n(-1.7, 1.0), 1.6, 1, 0.75, 1.4); splat(d, [x, c - 1.4], 2.4, 2, 0.9);
+    show(d, d.put('cave', x, c, { s: 1.06, force: true, flip: f }), 12); for (const k of [-1, 1]) { d.solids.push({ type: 'circle', x: x + k * 1.6, z: c - 0.55, r: 0.72, h: 2.2, cast: 0.7 }); d.guard({ x: x + k * 1.7, z: c - 0.4 }, 12); } d.solids.push({ type: 'circle', x, z: c - 1.9, r: 1.35, h: 2.6, cast: 1.2 });
+    for (const [id, a, b, s] of [['boulders_a', -2.75, -1.95, 1.15], ['boulders_a', -2.6, -4.4, 1.2], ['boulders_b', -2.95, -0.65, 1], ['tree_dead_b', -1.15, -5.75, 1.1], ['stump', 1.1, -5.6, 0.95], ['tree_yew', -4.2, -5.6, 1.0], ['fern_green', -2.2, 0, 1], ['fern_green', 1.85, -1.45, 0.8], ['bush_red', -3.8, -1.0, 1.1], ['roots', 0.2, -5.9, 1]]) d.put(id, ...n(a, b), { s, gap: 0.1, hide: 90, any: true, flip: a * m > 0 }); d.reserve(x, c - 1.6, 2.1);
+    // the animal did not hide
+    show(d, d.put('mule', ...n(-2.45, 1.35), { s: 1.05, gap: 0.2, hide: 40, flip: !f })); d.decal('stain', ...n(-2.7, 1.55), 2.1); chest(d, d.r.pick(['bag', 'bag', 'chest']), ...n(-1.0, 1.3), { flip: f }); d.put('bundle', ...n(-3.5, 0.6), { gap: 0.2 }); d.decal('drag_marks', ...n(1.6, 1.5), 2.8, { rot: 1.2 });
+    // the road, and those who were on it
+    show(d, d.put('cart', ...n(-0.7, -7.3), { s: 1.1, gap: 0.2, hide: 60, flip: !f })); splat(d, n(-0.4, -7.0), 2.0, 1, 0.85, 1.6); dead(d, 'corpse_lying', ...n(1.5, -6.5)); dead(d, 'corpse_lying', ...n(-0.9, -10.8)); show(d, dead(d, 'corpse_seated', ...n(4.95, -7.8), { flip: !f }), 8); d.put('crates', ...n(5.1, -5.6), { gap: 0.3, hide: 20 }); for (const [a, b] of [[2.2, -8.1], [-1.7, -8.5], [4.6, -4.9]]) d.put('bundle', ...n(a, b), { gap: 0.2 });
+    burnt(d, n, -2.9, -9.2, 1.6); show(d, d.put('beams', ...n(-3.0, -9.3), { s: 0.9, gap: 0.2, hide: 30 })); d.put('ash_heap', ...n(-2.6, -8.3), { gap: 0.2 }); d.light('embers', ...n(-2.7, -8.4), { intensity: 1 }); d.smoke(...n(-2.8, -9.2), { y: 0.4, w: 0.8, h: 7, k: 0.68, hot: 0.7 }); d.smoke(...n(-0.7, -7.6), { y: 1, w: 0.35, h: 4.5, k: 0.5 }); d.smoke(...n(4.4, -15.5), { w: 1.4, h: 9, k: 0.5 }); d.decal('drag_marks', ...n(0.6, -11.8), 3, { alpha: 0.95 }); lamp(d, ...n(2.4, -9.9), ...n(-3.2, -11.8));
+    stash(d, n(5.0, -4.7), n(-0.8, -8.0), n(-3.3, 1.7), n(-2.0, -9.3));
+  } },
+  // He slept through it. The fire still smokes; the others are not here any more.
+  camp: { kinds: ['depart'], wake: 'camp', way: (zi, zo, m) => [[0, zi, 1.6], [m * 0.9, zi - 1.9, 1.6], [m * 2.4, zi - 4.6, 2.0], [m * 2.6, zi - 7.6, 2.5], [m * 0.2, zi - 10.6, 2.6], [-m * 2.0, zi - 13.0, 2.3]], run(d, C) {
+    const m = C.side, { x, z } = C, n = (a, b) => [x + m * a, z + b], f = m < 0, o = n(-1.6, -0.75); d.landmark = { x: o[0], z: o[1] };
+    splat(d, o, 2.6, 1, 0.95); splat(d, [x, z - 0.4], 1.5, 2, 0.35); d.decal('ash', ...o, 2.5);
+    show(d, d.put('campfire', ...o, { s: 1.15, force: true, flip: f, out: true })); d.light('embers', o[0], o[1] + 0.05, { radius: 4.6, intensity: 1.15 }); d.smoke(o[0], o[1], { y: 0.2, w: 0.3, h: 5.2, k: 0.7, hot: 1 });
+    d.put('blankets', x + m * 0.05, z - 0.75, { s: 1.35, force: true, flip: f }); for (const [a, b] of [[-3.4, -0.35], [-2.8, -2.45], [-0.45, -2.75]]) show(d, d.put('blankets', ...n(a, b), { s: 1.1, gap: 0.1, hide: 40, flip: a * m > 0 }));
+    // each of them was taken by the feet
+    for (const [a, b, q, k] of [[-0.2, -3.6, 0.35, 3.2], [-2.7, -3.8, -0.25, 3.0], [0.9, -5.4, 0.5, 3.2], [2.3, -8.4, 0.05, 3.2]]) d.decal('drag_marks', ...n(a, b), k, { rot: Math.PI / 2 + m * q, alpha: 1 });
+    const blood = (a, b, r) => { const [u, v] = n(a, b); d.bleed({ x: u, z: v, r }); }, trail = (a, b, c, e, w) => { const [u, v] = n(a, b), [p, q] = n(c, e); d.bleed({ x: u, z: v, x1: p, z1: q, w }); }; blood(-2.7, -2.6, 0.5); blood(-0.4, -2.9, 0.6); trail(-0.4, -2.9, 0.9, -5.2, 0.4); trail(0.9, -5.2, 2.3, -7.8, 0.32);
+    const box = d.r.pick(['bag', 'bag', 'chest']); chest(d, box, ...(box === 'bag' ? n(1.35, 0.85) : n(2.0, 1.2)), { flip: !f }); d.put('bowls', ...n(-0.85, 0.6), { gap: 0.1 }); d.put('log', ...n(-2.8, 0.75), { gap: 0.2, hide: 30, flip: f }); d.put('firewood', ...n(-3.6, -1.5), { gap: 0.2, hide: 30 }); d.put('bundle', ...n(-3.0, -3.1), { gap: 0.1 }); d.put('shoes', ...n(-1.1, -2.95), { gap: 0.05 }); d.put('shoes', ...n(-3.5, 0.3), { gap: 0.05 }); d.put('bucket', ...n(-1.7, 1.2), { gap: 0.2 });
+    show(d, d.put('cart', ...n(-3.0, -5.5), { s: 1.06, gap: 0.3, hide: 40, flip: f })); d.put('barrel', ...n(-1.3, -5.9), { gap: 0.3, hide: 20 }); d.put('stump', ...n(4.6, -2.9), { gap: 0.3, hide: 20 }); show(d, dead(d, 'corpse_lying', ...n(3.3, -9.5)), 8); dead(d, 'corpse_seated', ...n(-1.6, -9.8), { flip: !f }); d.put('bundle', ...n(1.0, -8.6), { gap: 0.2 }); lamp(d, ...n(-3.9, -4.4), ...n(4.5, -6.0), ...n(-2.6, -8.8)); d.put('cairn', ...n(4.9, -7.8), { gap: 0.3 });
+    stash(d, n(-0.45, -2.8), n(1.2, -8.5), n(3.5, -2.6), n(4.2, -8.0));
+  } },
+};
+Object.assign(SCENES, STARTS);
+
 export function page(d, C, splat) {
   if (d.marks.page) return;
   const { x, z } = d.aside(C.x, C.z, 0.42); d.marks.page = { x, z }; d.landmark = { x, z };

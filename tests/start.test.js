@@ -1,0 +1,75 @@
+// How a life begins: where he was hidden, what is in the chest beside him, and what the dead have on them. The real game, without a picture: see harness.js.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { makeGame, play } from './harness.js';
+import { HINT_KEYS } from '../src/game/meta.js';
+import { GEAR, ON } from '../src/data/wear.js';
+import { pocket } from '../src/game/pockets.js';
+import { outfit, better } from '../src/game/start.js';
+import { makeRng } from '../src/core/rng.js';
+
+const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp'];
+const awake = (g) => g.run.playing, begin = (depart, seed = 5, meta = known) => { const g = makeGame({ meta }); g.run.prepare({ seed, depart }); g.run.open(); return g; };
+const lying = (g, e) => [...g.run.marks.dead()].includes(e), mark = (g, kind) => g.run.marks.list.filter((m) => m.kind === kind), touch = (g, p, y = 0.3) => { const q = g.ctx.stage.toScreen({ x: p.x, y, z: p.z }); g.ctx.input.sim.tap(q.x, q.y); };
+const wait = (g, max, until) => play(g, null, { max, until });
+// Somebody who has just fallen, at that distance from him.
+async function fallen(g, dx, dz) {
+  const h = g.ctx.hero, e = g.ctx.director.add({ type: 'frais', x: h.x + dx, z: h.z + dz, yaw: Math.PI, group: 1, trigger: 'near', weapon: null }); e.hp = 0; e.alive = false; e.phase = 'down';
+  e.body.die({ x: 0, y: 0, z: -1 }, 0.3, { x: e.x, y: 1, z: e.z }); await wait(g, 2.2); return e;
+}
+
+test('he is hidden when it begins: he comes out by himself, nothing hurries him but a finger', async () => {
+  for (const depart of HIDES) {
+    const g = begin(depart), { hero, stage, build, input } = g.ctx; assert.equal(build.kind, 'depart'); assert.equal(build.scene, depart); assert.equal(hero.weapon, null, 'his hands are empty'); assert.deepEqual([hero.look.top, hero.look.legs, hero.look.cape], ['shirt', 'rags', null]);
+    const clip = hero.body.anim.still?.def?.name ?? hero.body.anim.still; assert.ok(clip, 'he is already lying there'); assert.ok(!hero.body.feet.on); await wait(g, 0.5); assert.ok(!awake(g)); const x = hero.x, z = hero.z;
+    input.sim.stick(0, 1); const slow = await wait(g, 12, () => awake(g)); assert.ok(awake(g) && slow > 2.5 && slow < 8, `${depart}: ${slow.toFixed(1)} s`); assert.ok(Math.hypot(hero.x - x, hero.z - z) < 0.6, 'the thumb does not drag him out of it'); assert.ok(hero.body.feet.on && stage.hide && !g.run.focus);
+    await wait(g, 1.6); assert.ok(Math.hypot(hero.x - x, hero.z - z) > 0.5, `${depart}: then he obeys`); g.dispose();
+    const h = begin(depart); await wait(h, 0.4); h.ctx.input.sim.tap(200, 500); const quick = await wait(h, 12, () => awake(h)); assert.ok(quick < slow * 0.62, `${depart}: ${quick.toFixed(1)} s against ${slow.toFixed(1)}`); h.dispose();
+  }
+});
+
+test('the chest beside him: he is touched, he opens it, and everything in it is on him', async () => {
+  for (const depart of HIDES) {
+    const g = begin(depart, 7), { hero, things, ui } = g.ctx; await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'); assert.ok(m, depart); assert.equal(m.items.length, 4); assert.deepEqual(m.items.slice(1).map((t) => GEAR[t.id].on), ON); const ids = m.items.map((t) => t.id);
+    let near = false; for (let i = 0; i < 4 && !m.done; i++) { near = Math.hypot(hero.x - m.x, hero.z - m.z) < 3.2; if (near) { touch(g, m, 0.4); await wait(g, 6, () => m.done && awake(g)); } else { hero.place(m.x, m.z + 2.4, Math.PI); await wait(g, 0.3); } }
+    assert.ok(m.done, `${depart}: still shut`); assert.ok(ui.log.includes('spread:' + ids)); assert.equal(hero.weapon, ids[0]); assert.deepEqual(ON.map((p) => things.get(p)?.id), ids.slice(1)); assert.equal(hero.look.top, ids[1]); assert.ok(awake(g) && !g.paused && !g.run.focus); g.dispose();
+  }
+});
+
+test('what he leaves in the chest is still there when he comes back', async () => {
+  const g = begin('maison', 9), { hero, ui, things } = g.ctx; await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'), ids = m.items.map((t) => t.id); ui.leaves = 2; hero.place(m.x, m.z + 1.2, Math.PI); await wait(g, 5, () => m.items.length === 2 && awake(g)); assert.ok(!m.done);
+  assert.equal(things.get('cape'), null); await wait(g, 2); assert.equal(ui.log.filter((l) => l.startsWith('spread')).length, 1, 'it does not open again under his nose'); ui.leaves = 0; touch(g, m, 0.4); await wait(g, 5, () => m.done && awake(g)); assert.ok(m.done); assert.ok(ui.log.includes('spread:' + ids.slice(2))); assert.equal(things.get('cape').id, ids[3]); g.dispose();
+});
+
+test('whoever looks behind things finds a few coins, sometimes better than what was in the chest', async () => {
+  let coins = 0, good = 0;
+  for (let seed = 1; seed < 13; seed++) {
+    const g = begin(HIDES[seed % 3], seed), { hero, things, ui } = g.ctx; g.run.regard.reset(1); await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'); for (const t of m.items.splice(0)) things.accept(t); m.done = true;
+    for (const s of mark(g, 'stash')) { const had = things.coins; hero.place(s.x, s.z + 0.7, Math.PI); await wait(g, 4, () => s.done && awake(g)); assert.ok(s.done && awake(g)); if (s.coins) { coins++; assert.equal(things.coins, had + s.coins); assert.ok(ui.log.includes('found:' + s.coins)); } else { good++; assert.ok(things.has(s.found.id)); if (s.found.kind === 'wear') { const p = GEAR[s.found.id].on; assert.equal(things.get(p).id, s.found.id, 'worn at once'); assert.ok(GEAR[s.found.id].worth === 2); } else assert.equal(hero.weapon, s.found.id); } }
+    g.dispose();
+  }
+  assert.ok(coins >= 10 && good >= 2 && good <= 9, `${coins} and ${good}`);
+});
+
+test('what is in a chest is drawn by lot, and what is worth more is rarer', () => {
+  const r = makeRng(3), n = {}; for (let i = 0; i < 900; i++) { const o = outfit(r); assert.equal(o[0].kind, 'weapon'); assert.notEqual(o[0].id, 'or', 'the gold one belongs to somebody'); for (const t of o) n[t.id] = (n[t.id] || 0) + 1; const b = better(r, o); assert.ok(!o.some((t) => t.id === b.id)); }
+  assert.ok(n.jerkin > n.coat * 2 && n.hose > n.boots * 2 && n.mantle > n.hood * 2, JSON.stringify(n)); assert.equal(outfit(r, true)[0].id, 'epee');
+});
+
+test('a dead man is touched: he is searched once, and never while somebody is near', async () => {
+  const g = makeGame({ meta: known }), { hero, director, ui } = g.ctx; g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); g.run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); await wait(g, 0.5); g.run.marks.list.length = 0; g.run.marks.laid.length = 0; g.run.eyeDone = true;
+  const e = await fallen(g, 0, -1.1), p = g.run.marks.lies(e); assert.ok(lying(g, e)); const engaged = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(director), 'engaged'); Object.defineProperty(director, 'engaged', { configurable: true, get: () => 1 });
+  touch(g, p); await wait(g, 0.4); assert.ok(awake(g) && !hero.auto, 'not now'); delete director.engaged; if (engaged) assert.equal(director.engaged, 0);
+  touch(g, p); await wait(g, 0.3); assert.ok(!awake(g), 'both hands in his pockets'); await wait(g, 3, () => awake(g)); assert.ok(awake(g)); assert.ok(!lying(g, e)); const n = ui.log.length; touch(g, p); await wait(g, 1.5); assert.ok(awake(g)); assert.equal(ui.log.length, n, 'there is nothing left'); g.dispose();
+});
+
+test('from further away he walks there first, and gives up when something is in his way', async () => {
+  const g = makeGame({ meta: known }), { hero } = g.ctx; g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); g.run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); g.run.marks.list.length = 0; g.run.marks.laid.length = 0; g.run.eyeDone = true;
+  const e = await fallen(g, 0, -2.6), p = g.run.marks.lies(e); assert.ok(Math.hypot(p.x - hero.x, p.z - hero.z) > 1.6); touch(g, p); await wait(g, 0.4); assert.ok(hero.auto && awake(g)); await wait(g, 6, () => !lying(g, e)); assert.ok(!lying(g, e), 'he got there'); await wait(g, 3, () => awake(g));
+  let done = 0; hero.auto = { x: hero.x + 60, z: hero.z, speed: 1.6, done: () => { done++; } }; const t = await wait(g, 30, () => !hero.auto); assert.ok(!hero.auto && t < 15, 'he does not push against the edge of the world for ever'); assert.equal(done, 1); assert.ok(awake(g)); g.dispose();
+});
+
+test('the pockets of the dead: often a few coins, rarely more, and nothing twice that is one of a kind', () => {
+  const g = begin('camp', 3), r = {}, one = {}; for (let i = 0; i < 1500; i++) { const got = pocket(g.run, 'frais'); const k = !got ? 'none' : got.coins ? 'coins' : got.kind; r[k] = (r[k] || 0) + 1; if (got?.coins) assert.ok(got.coins >= 1 && got.coins <= 9); if (got?.kind === 'trinket') { assert.ok(!one[got.id], got.id + ' twice'); one[got.id] = 1; } }
+  assert.ok(r.coins > 700 && r.none > 200 && (r.item || 0) > 100, JSON.stringify(r)); assert.ok(Object.keys(one).length >= 8); g.dispose();
+});

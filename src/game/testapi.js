@@ -1,5 +1,5 @@
 import { HINT_KEYS } from './meta.js';
-import { RELICS } from '../data/relics.js';
+import { thing } from './things.js';
 import { need } from '../data/scars.js';
 // window.T: what bots, testers and picture takers use to drive the game.
 // manual: the page does not move by itself, the clock of the interface is ours too.
@@ -15,7 +15,7 @@ export function makeT(game, manual = false) {
       if (o.move) s.stick(o.move[0], o.move[1]);
       if (o.line) s.line(...o.line); if (o.strike) s.line(T.way = -(T.way || 1), 0, 120, 90); if (o.dodge) s.flick(o.dodge[0], o.dodge[1]); if (o.load) s.load(); if (o.lower) s.lower(); if (o.parry) s.parry();
     },
-    goto(step, kind) { return game.run.gotoAsync(step, kind); },
+    goto(step, kind, biome) { return game.run.gotoAsync(step, kind, biome); },
     start() { game.run.open(); },
     brief() { const h = ctx.hero; return `${game.run.state} ${game.run.step}${ctx.build?.kind?.[0] ?? ''} light ${h.light.toFixed(2)} ${h.phase} alive ${ctx.director.alive}/${ctx.director.engaged}`; },
     state() {
@@ -27,7 +27,7 @@ export function makeT(game, manual = false) {
         marks: ctx.build?.marks, calls: ctx.stage.count?.calls, tris: ctx.stage.count?.tris, deaths: ctx.meta.deaths, victories: ctx.meta.victories, paused: game.paused,
       };
     },
-    give(id) { const kind = RELICS[id] ? 'relic' : 'weapon'; return `${kind} ${id} ${ctx.things.accept({ kind, id })}`; },
+    give(id) { const t = thing(id); return t && `${t.kind} ${id} ${ctx.things.accept(t)}`; },
     // So many notches on one path, as if he had earned them.
     learn(path, n = 1) { for (let i = 0; i < n; i++) ctx.growth.learn(path, need(ctx.growth.n[path]) - ctx.growth.part[path] + 1e-6); return ctx.growth.n[path]; },
     god(v = true) { game.god = v; },

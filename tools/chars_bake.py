@@ -59,16 +59,17 @@ def sample(img, uv):
     return (g(y0, x0) * (1 - fx) + g(y0, x0 + 1) * fx) * (1 - fy) + (g(y0 + 1, x0) * (1 - fx) + g(y0 + 1, x0 + 1) * fx) * fy
 
 
-def project(rays, src_fn, P, N, src_P, reach=.03):
+def project(rays, src_fn, P, N, src_P, reach=.03, skin=0):
     """For points of the new surface, the matching source point: face and barycentric weights.
-    Along the normal first (both ways, the nearest face that looks the same way), else the nearest similar sample."""
+    Along the normal first (both ways, the nearest face that looks the same way), else the nearest similar sample.
+    skin: a source that folds over itself (cloth). What lies outermost wins, up to that height."""
     n = len(P)
     f, t, u, v = rays.hit(P, N, reach)
     f2, t2, u2, v2 = rays.hit(P + N * reach, -N, reach * 2)       # from outside: meets the outermost skin first
     f3, t3, u3, v3 = rays.hit(P, -N, reach)
     best = np.full(n, 1e9)
     face, bu, bv = np.full(n, -1), np.zeros(n), np.zeros(n)
-    for ff, d, uu, vv in ((f, t, u, v), (f3, t3, u3, v3), (f2, np.abs(t2 - reach), u2, v2)):
+    for ff, d, uu, vv in ((f, t, u, v), (f3, t3, u3, v3), (f2, np.where((t2 < reach) & (t2 > reach - skin), 0, np.abs(t2 - reach)), u2, v2)):
         ok = ff >= 0
         ok[ok] = (src_fn[ff[ok]] * N[ok]).sum(1) > .15
         ok &= d < best

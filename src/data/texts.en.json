@@ -60,6 +60,22 @@
       "name": "Belt",
       "goes": "At your belt."
     },
+    "top": {
+      "name": "Chest",
+      "goes": "You put it on."
+    },
+    "legs": {
+      "name": "Legs",
+      "goes": "You put it on."
+    },
+    "cape": {
+      "name": "Shoulders",
+      "goes": "Over your shoulders."
+    },
+    "quick": {
+      "name": "At Hand",
+      "goes": "Within reach."
+    },
     "bag": {
       "name": "Bag",
       "goes": "In the bag. It sleeps."
@@ -67,6 +83,10 @@
     "ground": {
       "name": "Ground",
       "goes": "At your feet."
+    },
+    "coins": {
+      "name": "Coins",
+      "goes": "The faces on them have been rubbed out."
     },
     "none": "Nothing there."
   },
@@ -191,6 +211,30 @@
     "hold": "Press. Wait. Draw."
   },
   "SIGHTS": {
+    "foret_maison": {
+      "name": "A burnt village, still smoking. He comes up through the floor of a house.",
+      "lines": [
+        "They searched the house. Not under it.",
+        "The smoke has gone. So have they.",
+        "Somebody put the rug back over you."
+      ]
+    },
+    "foret_grotte": {
+      "name": "A road after an attack: a mule, a cart, people. He comes out from behind the stones.",
+      "lines": [
+        "The mule did not know how to be quiet.",
+        "You counted the screams. Then there was nothing to count.",
+        "Nobody thought of looking under the stone."
+      ]
+    },
+    "foret_camp": {
+      "name": "A camp at dawn. The blankets are still there, the others are not.",
+      "lines": [
+        "There were four of you by the fire.",
+        "The blankets are still warm.",
+        "They took the others by the feet."
+      ]
+    },
     "foret_chene": {
       "name": "An immense oak. Somebody sat down against it.",
       "lines": [
@@ -775,6 +819,111 @@
       "name": "Lock of White Hair",
       "line": "It has no smell. It floats a little.",
       "effect": "They are slower to notice you."
+    }
+  },
+  "GEAR": {
+    "shirt": {
+      "name": "Linen Shirt",
+      "line": "It was white."
+    },
+    "jerkin": {
+      "name": "Leather Jerkin",
+      "line": "Somebody else tied these laces.",
+      "effect": "A little of every blow to the chest stays in the leather."
+    },
+    "coat": {
+      "name": "Quilted Coat",
+      "line": "Heavy, and still warm inside.",
+      "effect": "Chest and arms take less."
+    },
+    "rags": {
+      "name": "Rags",
+      "line": "They have walked a long way without you."
+    },
+    "hose": {
+      "name": "Wool Hose",
+      "line": "The linen strips hold the ankles.",
+      "effect": "The legs take a little less."
+    },
+    "boots": {
+      "name": "Worn Boots",
+      "line": "The left one is older than the right.",
+      "effect": "The legs take much less."
+    },
+    "mantle": {
+      "name": "Short Mantle",
+      "line": "One corner is burnt.",
+      "effect": "The shoulders take a little less."
+    },
+    "cloak": {
+      "name": "Long Cloak",
+      "line": "Two people have slept in it.",
+      "effect": "The chest takes a little less."
+    },
+    "hood": {
+      "name": "Deep Hood",
+      "line": "Nobody asks who you are.",
+      "effect": "The head takes less."
+    }
+  },
+  "ITEMS": {
+    "bandage": {
+      "name": "Bandage",
+      "line": "Boiled twice. It will never be clean.",
+      "effect": "Closes what is open. It takes both hands."
+    },
+    "herbs": {
+      "name": "Bitter Herbs",
+      "line": "Picked at night, by somebody who knew.",
+      "effect": "Chewed, they give a little back, slowly."
+    },
+    "flask": {
+      "name": "Clay Flask",
+      "line": "There was a word on it. It has been scraped off.",
+      "effect": "Gives back more than half. You have to stand and drink."
+    },
+    "salve": {
+      "name": "Pot of Salve",
+      "line": "It smells of fat and of church.",
+      "effect": "Long to spread. It goes on working while you walk."
+    }
+  },
+  "TRINKETS": {
+    "horse": {
+      "name": "Wooden Horse",
+      "line": "One leg was mended with great care."
+    },
+    "spectacles": {
+      "name": "Spectacles",
+      "line": "The glass is scratched on the inside."
+    },
+    "letter": {
+      "name": "Sealed Letter",
+      "line": "The seal is whole. The name has run."
+    },
+    "whistle": {
+      "name": "Bone Whistle",
+      "line": "You blow. Nothing. Far away a dog stops barking."
+    },
+    "tally": {
+      "name": "Tally Stick",
+      "line": "Nineteen notches. The last one is not finished."
+    },
+    "glove": {
+      "name": "Left Glove",
+      "line": "Still bent, as if around another hand."
+    },
+    "doll": {
+      "name": "Rag Doll",
+      "line": "Its face has been unpicked, stitch by stitch."
+    },
+    "de": {
+      "name": "Thimble",
+      "line": "Too small for any of your fingers."
+    },
+    "cle": {
+      "name": "Key",
+      "line": "Filed down until it opens nothing."
     }
   },
   "ENDING": {

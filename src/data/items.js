@@ -1,0 +1,16 @@
+// Small things. Their words are in texts.en.json (ITEMS, TRINKETS), their picture in public/assets/ui (plate_<id>.webp and things.webp).
+
+// What is used up. He needs both hands and some time for it: nothing protects him while he does.
+//   light   what it gives back, over `last` seconds once it is done       breath   what it gives back at once
+//   time    seconds before it does anything: a blow in between, and it is not used        how   the gesture
+export const ITEMS = {
+  bandage: { weight: 0, light: 0.38, last: 2.4, breath: 0, time: 2.1, how: 'bind', worth: 1 },
+  herbs: { weight: 0, light: 0.2, last: 5, breath: 0.4, time: 1.1, how: 'eat', worth: 1 },
+  flask: { weight: 1, light: 0.6, last: 1.2, breath: 1, time: 1.55, how: 'drink', worth: 2 },
+  salve: { weight: 0, light: 0.8, last: 14, breath: 0, time: 1.9, how: 'bind', worth: 2 },
+};
+
+// What serves no purpose, and was in somebody's pocket all the same.
+export const TRINKETS = {
+  horse: {}, spectacles: {}, letter: {}, whistle: {}, tally: {}, glove: {}, doll: {}, de: {}, cle: {},
+};

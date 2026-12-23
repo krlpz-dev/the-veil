@@ -16,12 +16,13 @@ import anims_src
 from anims_rig import *
 from anims_hero import HERO
 from anims_carry import CARRY, stow_table
+from anims_wake import WAKE
 from anims_dead import FRAIS, FRAIS_F
 from anims_old import ANCIEN
 from anims_giant import ABOMINATION
 from anims_noble import NOBLE
 
-CLIPS = {'hero': {**HERO, **CARRY}, 'frais': FRAIS, 'frais_f': FRAIS_F, 'ancien': ANCIEN, 'abomination': ABOMINATION, 'noble': NOBLE}
+CLIPS = {'hero': {**HERO, **CARRY, **WAKE}, 'frais': FRAIS, 'frais_f': FRAIS_F, 'ancien': ANCIEN, 'abomination': ABOMINATION, 'noble': NOBLE}
 
 
 def write(path, data, mode):
@@ -55,6 +56,8 @@ def main():
                 d['speed'] = round(float(o['speed']), 3)
             if 'hands' in o:
                 d['hands'] = o['hands']
+            if o.get('deep'):
+                d['deep'] = True                                                 # goes under the ground
             w = o.get('windows')
             if w and all(np.isscalar(x[0]) for x in w.values()):
                 d['feet'] = {s: [int(x[0]), int(x[1]) + (F if x[1] < x[0] else 0)] for s, x in w.items()}

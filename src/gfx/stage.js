@@ -161,7 +161,8 @@ export class Stage {
       const bare = new BufferGeometry(), full = new BufferGeometry(); for (const g of [bare, full]) g.setAttribute('position', new BufferAttribute(new Float32Array(9), 3));
       full.setAttribute('normal', new BufferAttribute(new Float32Array(9), 3)); full.setAttribute('uv', new BufferAttribute(new Float32Array(6), 2));
       const body = new SkinnedMesh(full, this.charMaterial({})), thing = new Mesh(full, this.rigidMaterial({})), t = this.twins = { real: new Scene(), flat: new Scene() };
-      t.real.add(body, thing); for (const g of [bare, full]) t.flat.add(new SkinnedMesh(g, cast.flat(body, false)), new Mesh(g, cast.flat(thing, false)));
+      const dressed = new SkinnedMesh(full, this.charMaterial({ layers: new Float32Array(8), dyes: Array.from({ length: 8 }, () => new Vector3(1, 1, 1)) }));
+      t.real.add(body, dressed, thing); for (const g of [bare, full]) t.flat.add(new SkinnedMesh(g, cast.flat(body, false)), new Mesh(g, cast.flat(thing, false)));
       t.flat.children.push(cast.spots.mesh);
     }
     const make = (scene, cam, target) => { r.setRenderTarget(target); jobs.push(r.compileAsync(scene, cam)); };

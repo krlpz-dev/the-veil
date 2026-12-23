@@ -1,28 +1,47 @@
 import { RELICS } from '../data/relics.js';
 import { WEAPONS } from '../data/weapons.js';
+import { BARE, GEAR, ON } from '../data/wear.js';
+import { ITEMS, TRINKETS } from '../data/items.js';
 import { inherit } from './keep.js';
 
 // What he carries. There is little room.
-//   held, rest                    the weapon in his hands, and another one that sleeps
+//   held, rest                    the weapon in his hands, and another one that sleeps. He wakes with nothing in them
+//   top, legs, cape               what covers him. Under it he always has his shirt and his rags: they are not things
 //   brow, throat, hand, belt      one thing on each. Worn, it acts
-//   bag0 .. bag3                  what is in the bag does nothing. It only weighs
+//   quick0 .. quick2              what his fingers find without looking: bandages, herbs, a flask
+//   bag0 .. bag5                  what is in the bag does nothing. It only weighs
 //   ground0, ground1              at his feet while he looks at himself. What is still there when he gets up is not his any more
-// A thing is { kind: 'weapon' | 'relic', id }. It is the same object wherever it goes: that is how the screen follows it.
-export const ARMS = ['held', 'rest'], WORN = ['brow', 'throat', 'hand', 'belt'], BAG = ['bag0', 'bag1', 'bag2', 'bag3'], GROUND = ['ground0', 'ground1'];
-export const PLACES = [...ARMS, ...WORN, ...BAG, ...GROUND];
-const HIS = [...ARMS, ...WORN, ...BAG];
-export const ROOM = 7, SLOW = 0.2;                     // what he carries without feeling it; each weight above that and his breath comes back this much later
+//   coins                         a number, not a thing
+// A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it.
+const row = (name, n) => Array.from({ length: n }, (_, i) => name + i);
+export const ARMS = ['held', 'rest'], WORN = ['brow', 'throat', 'hand', 'belt'], QUICK = row('quick', 3), BAG = row('bag', 6), GROUND = row('ground', 2);
+export const HIS = [...ARMS, ...ON, ...WORN, ...QUICK, ...BAG], PLACES = [...HIS, ...GROUND];
+export const ROOM = 9, SLOW = 0.2;                     // what he carries without feeling it; each weight above that and his breath comes back this much later
 const GIFT = 0.25, HEAVY = 0.08;                       // light the eye gives back for a thing, and for each of its weights
 
-export const weightOf = (t) => (t.kind === 'weapon' ? Math.round(WEAPONS[t.id].weight * 2) : RELICS[t.id].weight);
+// Where each kind goes, the place it is made for first, and what it weighs.
+export const KINDS = {
+  weapon: { all: WEAPONS, fits: () => ARMS, weight: (w) => Math.round(w.weight * 2) },
+  wear: { all: GEAR, fits: (g) => [g.on, ...BAG], weight: (g) => g.weight },
+  relic: { all: RELICS, fits: (r) => [r.on, ...BAG], weight: (r) => r.weight },
+  item: { all: ITEMS, fits: () => [...QUICK, ...BAG], weight: (i) => i.weight },
+  trinket: { all: TRINKETS, fits: () => BAG, weight: () => 0 },
+};
+export const kindOf = (id) => Object.keys(KINDS).find((k) => Object.hasOwn(KINDS[k].all, id)) || null;
+export const thing = (id) => { const kind = kindOf(id); return kind ? { kind, id } : null; };
+export const weightOf = (t) => { const k = KINDS[t.kind]; return k.weight(k.all[t.id]); };
+export const fits = (t) => { const k = KINDS[t.kind]; return k.fits(k.all[t.id]); };
 
 export class Things {
   constructor(ctx) { this.ctx = ctx; this.reset(); }
 
   reset(from = inherit()) {
-    const relic = (id) => (id ? { kind: 'relic', id } : null); this.at = {}; this.fresh = new Set();
+    this.at = {}; this.fresh = new Set(); this.coins = from.coins || 0;
     for (const p of PLACES) this.at[p] = null;
-    this.at.held = { kind: 'weapon', id: from.weapon }; for (const p of WORN) this.at[p] = relic(from.worn[p]); BAG.forEach((p, i) => { this.at[p] = relic(from.bag[i]); });
+    if (from.weapon) this.at.held = thing(from.weapon);
+    for (const p of ON) if (GEAR[from.wear[p]]?.worth) this.at[p] = thing(from.wear[p]);
+    for (const p of WORN) if (from.worn[p]) this.at[p] = thing(from.worn[p]);
+    BAG.forEach((p, i) => { if (from.bag[i]) this.at[p] = thing(from.bag[i]); });
     this.act();
   }
 
@@ -31,7 +50,7 @@ export class Things {
   of(id) { return HIS.map((p) => this.at[p]).find((t) => t?.id === id) || null; }
   has(id) { return !!this.of(id); }
   // Every relic he has, worn or not.
-  list() { return [...WORN, ...BAG].map((p) => this.at[p]?.id).filter(Boolean); }
+  list() { return HIS.map((p) => this.at[p]).filter((t) => t?.kind === 'relic').map((t) => t.id); }
   get ground() { return GROUND.map((p) => this.at[p]).filter(Boolean); }
 
   get weight() { let n = 0; for (const p of HIS) if (this.at[p]) n += weightOf(this.at[p]); return n; }
@@ -40,21 +59,22 @@ export class Things {
   get ease() { return 1 / (1 + SLOW * Math.max(0, this.weight - this.room)); }
 
   weigh(t) { return weightOf(t); }
+  fits(t) { return fits(t); }
   // Whether a thing can lie there, whatever is there now. The eye takes everything, except the last weapon.
   may(t, p) {
-    if (p === 'eye') return t !== this.at.held || !!this.at.rest;
-    if (GROUND.includes(p)) return t !== this.at.held || !!this.at.rest || this.at[p]?.kind === 'weapon';
-    if (t.kind === 'weapon') return ARMS.includes(p);
-    return BAG.includes(p) || RELICS[t.id].on === p;
+    const last = t === this.at.held && !this.at.rest;
+    if (p === 'eye') return !last;
+    if (GROUND.includes(p)) return !last || this.at[p]?.kind === 'weapon';
+    return fits(t).includes(p);
   }
 
-  // From one place to another. What was there takes its place if it can, else it goes to the bag, else to the ground. His hands are never empty:
-  // when he lets go of a weapon, the other one is in them. False: it cannot be, and nothing has moved.
+  // From one place to another. What was there takes its place if it can, else it goes where there is room for it, else to the ground. Once he has held a weapon his hands
+  // are never empty again: when he lets go of it, the other one is in them. False: it cannot be, and nothing has moved.
   move(a, b) {
     const t = this.at[a], u = this.at[b]; if (!t || a === b || !this.may(t, b)) return false;
     const next = { ...this.at, [a]: null, [b]: t };
-    if (u) { const to = this.may(u, a) ? a : [...(u.kind === 'weapon' ? ['rest'] : BAG), ...GROUND].find((p) => !next[p]); if (!to) return false; next[to] = u; }
-    if (!next.held) { if (!next.rest || next.rest === t) return false; next.held = next.rest; next.rest = null; }
+    if (u) { const to = this.may(u, a) ? a : [...fits(u), ...GROUND].find((p) => p !== b && !next[p]); if (!to) return false; next[to] = u; }
+    if (!next.held && this.at.held) { if (!next.rest || next.rest === t) return false; next.held = next.rest; next.rest = null; }
     this.at = next; this.act(); this.ctx.bus.emit('things', { thing: t, place: b }); return true;
   }
 
@@ -62,27 +82,31 @@ export class Things {
   // Gives back its place. When he has no room left something is on the ground, and he has to choose.
   accept(t) {
     const free = (list) => list.find((p) => !this.at[p]); let p;
-    if (t.kind === 'weapon') { const to = free(['rest', ...GROUND]); if (!to) return null; this.at[to] = this.at.held; this.at[(p = 'held')] = t; }
-    else { p = free([RELICS[t.id].on, ...BAG, ...GROUND]); if (!p) return null; this.at[p] = t; }
+    if (t.kind === 'weapon') { if (this.at.held) { const to = free(['rest', ...GROUND]); if (!to) return null; this.at[to] = this.at.held; } this.at[(p = 'held')] = t; }
+    else { p = free([...fits(t), ...GROUND]); if (!p) return null; this.at[p] = t; }
     this.fresh.add(t); this.act(); this.ctx.bus.emit('things', { thing: t, place: p, found: true }); return p;
   }
+  // Coins. False when he has not so many.
+  pay(n) { if (this.coins < n) return false; this.coins -= n; this.ctx.bus.emit('coins', { n: -n, all: this.coins }); return true; }
+  earn(n) { this.coins += n; this.ctx.bus.emit('coins', { n, all: this.coins }); }
 
   // To the eye. It does not give things back. How much light it is worth; 0 when he cannot part with it.
   worth(t) { return GIFT + HEAVY * weightOf(t); }
   give(a) {
-    const t = this.at[a]; if (!t || (a === 'held' && !this.at.rest)) return 0;
+    const t = this.at[a]; if (!t || !this.may(t, 'eye')) return 0;
     this.at[a] = null; if (a === 'held') { this.at.held = this.at.rest; this.at.rest = null; }
     this.act(); const light = this.worth(t); this.ctx.bus.emit('given', { thing: t, light }); return light;
   }
-  // It broke, on him.
-  lose(id) { const t = this.of(id); if (!t) return false; this.at[this.where(t)] = null; this.act(); return true; }
+  // It broke, on him, or it is used up.
+  lose(what) { const t = typeof what === 'string' ? this.of(what) : what, p = t && this.where(t); if (!p) return false; this.at[p] = null; this.act(); return true; }
   // He gets up. What lies at his feet.
   leave() { const o = this.ground; for (const p of GROUND) this.at[p] = null; return o; }
 
-  // Only what is worn acts, and only what is held strikes.
+  // Only what is worn acts, only what is held strikes, and what covers him is seen.
   act() {
-    const { relics, hero } = this.ctx, id = this.at.held.id;
+    const { relics, hero } = this.ctx, id = this.at.held?.id || null, rest = this.at.rest?.id || null;
     relics.wear(WORN.map((p) => this.at[p]?.id).filter(Boolean));
-    const rest = this.at.rest?.id || null; if (hero.weapon !== id || !hero.weaponDef) { if (hero.body) hero.equip(id); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
+    if (hero.weapon !== id || !hero.weaponDef) { if (hero.body) hero.equip(id); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
+    hero.wear?.(Object.fromEntries(ON.map((p) => [p, this.at[p]?.id || BARE[p]])));
   }
 }

@@ -9,6 +9,7 @@ import { twin } from './flesh.js';
 // The capes of those who still have one. PHYS makes the wool move; here it is cut, dyed and hung on a body.
 const CUT = {
   hero: { cloth: { cols: 7, rows: 12, width: 1.06, length: 1.36, torn: 0.1, seed: 7 }, dye: [146, 157, 156], worn: [84, 78, 68], streaks: 0.24 },      // cut from the same cloth as the hood, down to the ankles; the hem has seen the mud
+  cloak: { cloth: { cols: 7, rows: 11, width: 1.0, length: 1.24, back: 0.135, drop: 0.09, torn: 0.22, seed: 11 }, dye: [92, 78, 62], worn: [70, 60, 48], streaks: 0.4, under: 0.12 },      // it comes out from under the short one
   noble: { cloth: { cols: 7, rows: 10, width: 1.12, length: 1.3, torn: 0.2, seed: 3 }, dye: [42, 15, 16], worn: [96, 62, 40] },
 };
 const dyed = new Map();
@@ -66,10 +67,11 @@ function carried(cape) {
 
 // model: any rigid material of the stage (its light is shared, its picture is not). Returns { cape, mesh } or null.
 export function hangCape(body, model) {
-  const cut = CUT[body.asset.id]; if (!cut || !model) return null;
-  const cape = new Cape({ joints: body.asset.names, ...cut.cloth }), m = twin(model), t = wool(body.asset.id, cut);
+  const id = body.asset.hang === undefined ? body.asset.id : body.asset.hang, cut = CUT[id]; if (!cut || !model) return null;      // hang: what a dressed man has on his shoulders
+  const cape = new Cape({ joints: body.asset.names, ...cut.cloth }), m = twin(model), t = wool(id, cut);
   if (m.uniforms?.map) m.uniforms.map = { value: t }; else m.map = t;
   if (m.uniforms?.uShine) m.uniforms.uShine = { value: 0 };
+  if (cut.under && m.uniforms?.uTuck) m.uniforms.uTuck = { value: cut.under };
   if (m.uniforms?.normalMap) m.uniforms.normalMap = { value: flat('normal', 128, 128, 255) };
   if (m.uniforms?.ormMap) m.uniforms.ormMap = { value: flat('orm', 255, 235, 0) };
   under(cape, body); carried(cape); cape.lazy = true; const mesh = new Mesh(cape.geometry, m); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.name = 'cape';

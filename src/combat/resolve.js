@@ -5,13 +5,13 @@ import { clamp } from '../core/mathx.js';
 //
 // contact: { seg, t (0 guard .. 1 tip), speed (m/s of the edge against the skin), along (0..1 along the limb), edge: 'blade'|'haft'|'fist'|'body'|'ground', weapon: true when it met a weapon }
 // ctx: { move, weapon (or null), mods, hero (the target is the player), hp, least (what no blow can take now), light, back (angle between the facing of the target and the attacker, rad),
-//        closing (m/s towards the attacker), again (wounds already received from this weapon), reply, seg (wounds on this segment), energy (what is left in the blade, 1 = whole),
+//        cloth (what his clothes keep of it there), closing (m/s towards the attacker), again (wounds already received from this weapon), reply, seg (wounds on this segment), energy (what is left in the blade, 1 = whole),
 //        parry, open (thrown back by a parry), flesh: 'red'|'black', missing, power (loaded heavy) }
 
 // Share of the damage a segment takes. pelvis, torso, head, upper arm, forearm, ... thigh, shin.
 const TAKES = [0.95, 1, 2, 0.75, 0.6, 0.75, 0.6, 0.8, 0.65, 0.8, 0.65, 1];
 // Speed of the edge (m/s) that gives the nominal damage, by weapon class.
-const PACE = { sword: 17, dagger: 7, spear: 10, axe: 16 };
+const PACE = { sword: 17, dagger: 7, spear: 10, axe: 16, hand: 6 };
 const OPEN = 1.3;                                                                // thrown open by a parry: everything goes in
 export const NOTHING = Object.freeze({ dmg: 0, crit: false, truth: null, sever: -1, kill: false, stop: 0, bite: 0, kind: 'none', through: true, cost: 0, heavy: false, power: 0, void: false });
 
@@ -31,11 +31,11 @@ export function resolve(contact, ctx) {
   // A corpse strikes the player: light goes away, nothing is cut.
   if (ctx.hero) {
     const where = seg === SEG.head ? 1.15 : isLimb(seg) ? 0.85 : 1, near = contact.edge === 'blade' ? 0.85 + 0.15 * clamp(contact.t * 1.6) : contact.edge === 'haft' ? 0.45 : 1;
-    const bite = (move.bite ?? 0.3) * where * near * (contact.falloff ?? 1) * (mods.bite ?? 1);
+    const bite = (move.bite ?? 0.3) * where * near * (contact.falloff ?? 1) * (mods.bite ?? 1) * (1 - (ctx.cloth || 0));
     return { ...NOTHING, bite, kill: (ctx.light ?? 1) - bite <= 0, stop: 0.09 + bite * 0.08, kind: 'flesh', through: false, cost: 1, power: 0.7 + bite * 1.6 };
   }
 
-  const kind = ctx.flesh === 'black' ? 'bone' : 'flesh', heavy = (move.sever ?? 1) >= 1.5, blunt = contact.edge === 'haft';
+  const kind = ctx.flesh === 'black' ? 'bone' : 'flesh', heavy = (move.sever ?? 1) >= 1.5, blunt = contact.edge === 'haft' || contact.edge === 'fist';
   // Corpse against corpse, or bare hands: a plain number.
   if (!weapon) {
     const dmg = (move.dmg ?? 0.4) * (contact.falloff ?? 1) * energy * (mods.dmg ?? 1), kill = ctx.hp - dmg <= 0 && !ctx.least, big = dmg >= 1.1;

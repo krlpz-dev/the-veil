@@ -1,6 +1,7 @@
-import { BREATH, MOVES, WEAPONS, ampOf, blowOf, breathOf } from '../data/weapons.js';
+import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf } from '../data/weapons.js';
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
+import { BARE, ON, guardOf } from '../data/wear.js';
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
@@ -10,8 +11,8 @@ import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
 export const PACE = { walk: 1.65, hurt: 1.0, low: 0.25, sound: 0.62, side: 0.86, back: 0.7 };   // m/s whole and nearly out of light, the light at which each begins, and what is left of it sideways and backwards
 const TURN = 9, WATCH = 11, AIM = 17;
 const GUARD = { near: 4.6, far: 6, keep: 0.8 };                        // metres: his eyes go to somebody this close, leave them this far; another one must be closer by this much
-const REACH = { sword: 3.4, dagger: 3.2, spear: 4.4, axe: 3.4 };     // how far a blow looks for somebody to aim at
-const GAP = { sword: 0.42, dagger: 0.16, spear: 0.7, axe: 0.34 };    // the step forward stops this far from their skin
+const REACH = { sword: 3.4, dagger: 3.2, spear: 4.4, axe: 3.4, hand: 3 };     // how far a blow looks for somebody to aim at
+const GAP = { sword: 0.42, dagger: 0.16, spear: 0.7, axe: 0.34, hand: 0.05 };    // the step forward stops this far from their skin
 const PEACE = { wait: 3, near: 8 };                                  // seconds with nobody to strike before the weapon goes back where it sleeps, metres at which somebody brings it out again
 // One quick step, left, right or away, never a roll. Nobody near: there is nothing to step away from.
 export const DODGE = { ...STEP, safe0: 0.0, safe1: 0.2, rest: 0.2, near: 10 };
@@ -30,7 +31,7 @@ export class Player {
     this.steer = { x: 0, z: 0, mag: 0 };                             // where the thumb points, in world space
     this.act = { id: '', move: null, def: null, t: 0, pt: 0, heavy: false, advance: 0, charged: false, hits: 0, slot: 0, line: 0, amp: 0.5, roll: 0 };
     this.targets = []; this.queue = Array.from({ length: LINES }, () => ({ x: 0, y: 0, len: 0, id: 0, t: 0, px: 0, py: 0 })); this.waiting = 0;
-    this.body = null; this.strike = null; this.token = 0; this.slot = 0;
+    this.body = null; this.strike = null; this.token = 0; this.slot = 0; this.look = { ...BARE };
     this.revive();
   }
 
@@ -45,9 +46,17 @@ export class Player {
     this.act.move = null;
   }
 
-  equip(id) { this.weapon = id; this.weaponDef = WEAPONS[id]; this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); this.bear(this.second); }
+  equip(id) { this.weapon = id || null; this.weaponDef = armOf(id); this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); this.bear(this.second); }
   // The weapon he carries and does not use.
   bear(id) { this.second = id; this.body?.bear?.(id); }
+  // Who he is and what he has on: src/data/wear.js. Clothes that are still on their way are put on when they arrive.
+  wear(on = null) {
+    const look = { ...this.look, ...on }, w = this.ctx.assets?.wardrobe, b = this.body, same = this.look && ON.every((k) => look[k] === this.look[k]); this.look = look; if (!same || !this.keeps) this.keeps = guardOf(look);
+    if (same || !w || !b?.mesh) return; const put = () => { if (this.look === look && this.body === b) b.wear(w.dress(this.ctx.assets.chars.hero, look)); };
+    if (w.ready(look)) put(); else w.need(look).then(put, () => {});
+  }
+  // What his clothes keep of a blow there.
+  cloth(seg) { return this.keeps?.[seg] || 0; }
   // Nothing has begun yet: it sleeps.
   asleep() { this.armed = false; this.first = true; this.calm = PEACE.wait; this.body?.sheath?.sleep(); }
   place(x, z, yaw) { this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
@@ -388,8 +397,8 @@ export class Player {
   }
   // How he carries himself: a leg drags once he has lost enough of himself, and does not hesitate between the two gaits.
   bearing() {
-    const lame = this.hurt > (this.lame ? 0.4 : 0.6), a = this.body.anim; if (lame === this.lame && a.kit === this.kit && this.armed === this.ready) return;
-    this.lame = lame; this.kit = a.kit; this.ready = this.armed; a.carry?.(this.armed, lame);
+    const lame = this.hurt > (this.lame ? 0.4 : 0.6), a = this.body.anim, ready = this.armed && !!this.weapon; if (lame === this.lame && a.kit === this.kit && ready === this.ready) return;
+    this.lame = lame; this.kit = a.kit; this.ready = ready; a.carry?.(ready, lame);
   }
   // Nothing stops the blow that has begun.
   get firm() { return !!this.ctx.growth?.has('shoulder') && (this.phase === 'hit' || (this.phase === 'wind' && !this.loading)); }
@@ -431,7 +440,8 @@ export class Player {
     }
     if (p === 'free' && this.auto && s.mag < 0.08) {
       const ax = this.auto.x - this.x, az = this.auto.z - this.z, l = Math.hypot(ax, az);
-      if (l < 0.12) { this.auto.done?.(); this.auto = null; } else { const v = Math.min(this.auto.speed || PACE.walk, l * 5); gx = ax / l * v; gz = az / l * v; }
+      if (l < (this.auto.near ?? 1e9) - 0.03) { this.auto.near = l; this.auto.held = 0; } else this.auto.held = (this.auto.held || 0) + dt;      // something is in the way: he does not walk against it for ever
+      if (l < 0.12 || this.auto.held > 0.7) { const { done } = this.auto; this.auto = null; done?.(); } else { const v = Math.min(this.auto.speed || PACE.walk, l * 5); gx = ax / l * v; gz = az / l * v; }
     }
     let vx = this.vx, vz = this.vz;
     if (p === 'dodge') {

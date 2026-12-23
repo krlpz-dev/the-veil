@@ -13,6 +13,8 @@ import { hold } from './pause.js';
 import { eye } from './icons.js';
 import { tomb } from './tomb.js';
 import { load } from './slab.js';
+import { spread } from './spread.js';
+import { found } from './found.js';
 import { Gate } from './gate.js';
 import { Stone } from './stone.js';
 import { hint } from './hint.js';
@@ -25,6 +27,7 @@ import { notch } from './notch.js';
 //   ui.whisper(text, {dur, where})                    where: 'low' (default), 'mid', 'high'
 //   ui.hint('move'|'strike'|'dodge'|'heavy'|null)
 //   await ui.loot({items:[{kind, id}], known})        -> id | null
+//   await ui.spread({items, from, to, take})          what was in a chest, one touch for each thing: spread.js.  ui.found(thing | {coins}, {x, y}): something small, while the world goes on
 //   await ui.page() -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused')
 //   await ui.death({places, kills})                   resolves at the tap on "Again".  ui.gone(): his body is no longer there
 //   await ui.ending({depth}) -> 'look' | 'turn'
@@ -59,6 +62,8 @@ export class UI {
   // ---- screens
   title(o) { return this.guard(title(this, o), undefined).then(() => this.warm()); }
   loot(o) { return this.guard(loot(this, o), null); }
+  spread(o) { return this.guard(spread(this, o), undefined); }
+  found(what, at) { this.guard(found(this, what, at), undefined); }
   page(o) { return this.guard(page(this, o), false); }
   pageResult(key) { return this.guard(pageResult(this, key), undefined); }
   death(o) { return this.guard(death(this, o), undefined); }

@@ -8,6 +8,8 @@
 //                a finger that does not move: the weapon goes up. The line that follows lets it fall, lifting the finger lowers it
 //   mouse        a drag anywhere is a line, the other button parries.   keys: arrows, WASD or ZQSD, Space dodges, F parries, J strikes
 //
+//   anywhere     a short touch that said nothing else is a touch of the thing itself, there on the glass
+//
 //   input.move           {x, y}, length 0..1, y > 0 is up the screen
 //   input.unit           css px of this screen for one px of a phone 390 wide
 //   input.poll()         events since the last call: {type, x, y, len, px, py, id}
@@ -16,6 +18,7 @@
 //                        'grow'   the same line is longer, or its direction settles          'cut'  it is finished: last direction, whole length
 //                        'load'   the finger rests: the weapon goes up                       'lower' it left without a line
 //                        'parry'  'dodge' (x, y: direction, 0 0 when there is none)
+//                        'tap'    a short touch that has not moved: px, py
 //   input.sim            hands without a body, for bots and tests
 
 const RADIUS = 56; // css px: the stick at full stretch
@@ -175,12 +178,13 @@ export class Input {
   lift(id, t, cancelled) {
     const p = this.touches.find((q) => q.id === id);
     if (!p) return;
+    const age = t - p.t0;
     if (p.mode === LOAD) this.say('lower', p);
     else if (p.mode === LINE) this.cut(p);
+    else if (!cancelled && p.mode === NEW) { if (age < SHORT && p.most < SHAKE) this.say('tap', p); }
     else if (p.mode === STICK && !cancelled) {
-      const age = t - p.t0;
       if (this.thrown(p, t, age)) { const l = Math.hypot(G.x, G.y) || 1; this.say('dodge', p, G.x / l, G.y / l); this.tap.t = -1e9; }
-      else if (age < SHORT && p.most < SHAKE) { this.tap.t = p.t0; this.tap.x = p.x0; this.tap.y = p.y0; }
+      else if (age < SHORT && p.most < SHAKE) { this.tap.t = p.t0; this.tap.x = p.x0; this.tap.y = p.y0; this.say('tap', p); }
     }
     if (p.mode === LINE || p.mode === REST) { this.end.x = p.x; this.end.y = p.y; this.end.t = t; }
     if (this.stick === p) { this.stick = null; this.move.x = this.move.y = 0; }
@@ -344,6 +348,7 @@ export class Input {
       load: () => this.say('load', null),
       lower: () => this.say('lower', null),
       parry: () => this.say('parry', null),
+      tap: (x, y) => this.say('tap', { x, y }),
       flick: (x = 0, y = 0) => { const l = Math.hypot(x, y) || 1; this.say('dodge', null, x / l, y / l); },
       // Raw fingers, through the real recogniser. Times in ms.
       down: (id, x, y, t, size) => this.down(id, x, y, at(t), false, size),

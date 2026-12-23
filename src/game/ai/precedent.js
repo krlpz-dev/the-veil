@@ -1,4 +1,4 @@
-import { MOVES, WEAPONS } from '../../data/weapons.js';
+import { MOVES, WEAPONS, armOf } from '../../data/weapons.js';
 import { SEG } from '../../anim/skeleton.js';
 import { clamp, wrapPi } from '../../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../../anim/steps.js';
@@ -6,15 +6,15 @@ import { Brain } from './brain.js';
 
 // Your former body. It walks when you walk and waits when you wait. It does not make a sound.
 // It knows what you know: it leaves when your blow starts, it comes back when it ends, and it hates to see you hesitate.
-const HAND = { sword: { reach: 1.65, ideal: 2.9 }, dagger: { reach: 1.05, ideal: 2.4 }, spear: { reach: 2.35, ideal: 3.6 }, axe: { reach: 1.5, ideal: 2.8 } };
+const HAND = { sword: { reach: 1.65, ideal: 2.9 }, dagger: { reach: 1.05, ideal: 2.4 }, spear: { reach: 2.35, ideal: 3.6 }, axe: { reach: 1.5, ideal: 2.8 }, hand: { reach: 0.95, ideal: 2.2 } };
 const ROLL = { ...STEP, safe0: 0, safe1: 0.2 };
 
 export class Precedent extends Brain {
   constructor(e) {
     super(e);
     this.home = 'mirror';
-    const w = WEAPONS[e.weapon] ? e.weapon : 'epee', def = WEAPONS[w], hand = HAND[def.class];
-    e.weapon = w; this.def = def; this.hand = hand;
+    const def = armOf(e.weapon), hand = HAND[def.class];
+    if (!WEAPONS[e.weapon]) e.weapon = null; this.def = def; this.hand = hand;
     const left = e.blows.claw; e.blows = { claw: { ...left, clip: 'stab1' } };
     for (const id of new Set([...def.light, def.heavy])) {
       const m = MOVES[id], heavy = id === def.heavy;
@@ -116,5 +116,5 @@ export class Precedent extends Brain {
   }
   holds(r) { const s = r.sever; return s >= SEG.thighL || s === SEG.torso || ((s === SEG.armR || s === SEG.foreR) && this.e.hp > this.e.maxHp * 0.45); }
   // The point of its sword hurts more, like yours.
-  weigh(b, c) { const t = this.def.truth; return t.type === 'tip' && c.t >= t.from ? 1.4 : t.type === 'back' && Math.abs(wrapPi(Math.atan2(this.e.x - c.target.x, this.e.z - c.target.z) - c.target.yaw)) > t.from ? 1.6 : 1; }
+  weigh(b, c) { const t = this.def.truth; return !t ? 1 : t.type === 'tip' && c.t >= t.from ? 1.4 : t.type === 'back' && Math.abs(wrapPi(Math.atan2(this.e.x - c.target.x, this.e.z - c.target.z) - c.target.yaw)) > t.from ? 1.6 : 1; }
 }

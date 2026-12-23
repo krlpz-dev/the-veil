@@ -40,6 +40,11 @@ const MORE = {
   // the castle
   loom: { h: 1.7, solid: 0.7, cast: 0.4, w: 2, foot: 0.95 }, stairs_down: { h: 0.1, solid: 1.0, cast: 0, w: 2.7, foot: 1.25 }, collapse: { h: 1.5, solid: 1.1, cast: 0.8, w: 3.2, foot: 1.35 }, chandelier: { h: 0.9, solid: 0.7, cast: 0.2, w: 1.9, foot: 0.9 },
   chair_covered: { h: 1.6, solid: 0.42, cast: 0.35, w: 1.15, foot: 0.5 }, helmets: { h: 0.3, solid: 0, cast: 0, w: 1.35, foot: 0.5 }, block: { h: 0.9, solid: 0.38, cast: 0.25, w: 1.1, foot: 0.5 }, anvil: { h: 0.9, solid: 0.36, cast: 0.25, w: 0.95, foot: 0.48 },
+  // where a life begins: a house that has burnt, a camp, a hole in the rock
+  chest: { h: 0.7, solid: 0.42, cast: 0.3, w: 0.98, foot: 0.5 }, chest_open: { h: 1, solid: 0.42, cast: 0.3, w: 1.08, foot: 0.5 }, barrel_open: { h: 0.95, solid: 0.34, cast: 0.3, w: 0.92, foot: 0.46 }, bag: { h: 0.35, solid: 0, cast: 0, w: 0.8, foot: 0.36 },
+  beams: { h: 0.6, solid: 0.5, cast: 0.2, w: 2.5, foot: 0.95 }, hearth: { h: 2.3, solid: 0.72, cast: 0.6, w: 2.7, foot: 1.05, crown: [0.6, 0, 2.3, 0.1], thin: 0.7 }, trapdoor: { h: 0.3, solid: 0, cast: 0, w: 2.4, foot: 0.9 },
+  wall_burnt: { h: 2.4, solid: 0.3, cast: 0.3, w: 3, foot: 1.1, seg: [1.05, 0.52, 0.16], crown: [1.2, 0, 2.2], thin: 0.7 }, cave: { h: 2.6, solid: 0, cast: 0, w: 4.6, foot: 1.6 }, blankets: { h: 0.2, solid: 0, cast: 0, w: 1.55, foot: 0.6 },
+  mule: { h: 0.6, solid: 0.55, cast: 0.2, w: 2.3, foot: 0.9 }, ash_heap: { h: 0.3, solid: 0, cast: 0, w: 1.7, foot: 0.65 },
   coffins: { h: 1.2, solid: 0.85, cast: 0.55, w: 2.3, foot: 0.95 }, trough: { h: 0.7, solid: 0.65, cast: 0.35, w: 1.9, foot: 0.8 }, scaffold: { h: 2, solid: 0.6, cast: 0.3, w: 1.9, foot: 0.85 }, firewood: { h: 0.6, solid: 0.42, cast: 0.25, w: 1.3, foot: 0.6 },
   // hung on a wall: painted from the front, anchor in the middle of the bottom edge
   banner_2: { h: 2.1, solid: 0, cast: 0, w: 1.5, foot: 0 }, sconce: { h: 0.66, solid: 0, cast: 0, w: 0.3, foot: 0 }, chains: { h: 1.45, solid: 0, cast: 0, w: 0.9, foot: 0 }, window_bars: { h: 1.3, solid: 0, cast: 0, w: 0.95, foot: 0 }, coats: { h: 1.43, solid: 0, cast: 0, w: 1.6, foot: 0 }, plaque_eye: { h: 0.8, solid: 0, cast: 0, w: 0.8, foot: 0 },

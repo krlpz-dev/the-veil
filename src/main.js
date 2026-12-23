@@ -4,9 +4,10 @@ import { AudioBox } from './audio/audio.js';
 import { UI } from './ui/ui.js';
 import { patient } from './game/net.js';
 import { Beat, remember, remembered } from './gfx/pace.js';
+import { GEAR } from './data/wear.js';
 
 // The door. The title needs almost nothing and shows at once; the game itself arrives behind it.
-// ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute ?weapon=hache ?width=540 ?skip=1 (no title) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?still=1 (nothing moves by itself, window.T drives)
+// ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute ?biome=ruines ?depart=grotte ?weapon=hache ?width=540 ?skip=1 (no title) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?still=1 (nothing moves by itself, window.T drives)
 const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
 const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still');
 
@@ -17,13 +18,16 @@ async function load(ui, audio) {
   size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
   await kit.loader.first((v) => { ui.progress = v; });                       // the pupil of the title widens with it
   window.T = makeT(game, still);
-  await game.run.prepareAsync({ seed: q.has('seed') ? num('seed', 1) : undefined, step: num('node', 1), kind: q.get('kind'), weapon: q.get('weapon') || 'epee' });
+  await game.run.prepareAsync({ seed: q.has('seed') ? num('seed', 1) : undefined, step: num('node', 1), kind: q.get('kind'), weapon: q.get('weapon') || (q.has('node') || q.has('kind') ? 'epee' : null), wear: q.has('wear') ? dressed(q.get('wear')) : null, biome: q.get('biome'), depart: q.get('depart') });
   if (flag('debug')) (await import('./game/debug.js')).attach(game);
   await kit.stage.warm(); await game.warm();
   if (!still) loop(game);
   window.READY = true;
   return game;
 }
+
+// ?wear=hood,coat,boots for whoever wants to see him in something.
+const dressed = (l) => Object.fromEntries(l.split(',').filter((id) => GEAR[id]).map((id) => [GEAR[id].on, id]));
 
 // Sixty pictures a second whatever the screen (see gfx/pace.js); nothing at all while nobody looks.
 function loop(game) {

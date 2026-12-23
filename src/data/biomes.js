@@ -21,4 +21,4 @@ export const BIOMES = {
 };
 
 // What a place can be. Only the player ever learns which.
-export const KINDS = ['solitude', 'meute', 'silence', 'embuscade', 'feu', 'page', 'boss'];
+export const KINDS = ['depart', 'solitude', 'meute', 'silence', 'embuscade', 'feu', 'page', 'boss'];

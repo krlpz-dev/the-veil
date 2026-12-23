@@ -11,22 +11,25 @@ export function garrison(d) {
   const { node, r } = d, kind = node.kind;
   d.flood(0.52); settleLoot(d); const G = new Garrison(d); // 0.52 on a grid of half a metre: a body of 0.45 really passes
   if (kind === 'boss') return G.boss();
-  if (kind === 'feu' || kind === 'page') return;
+  if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (kind === 'silence') { if (node.lady !== false) G.lady(); if (node.watcher) G.watcher(); return; }
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent) { G.precedent(node.precedent); budget = Math.max(1, budget - COST.precedent); }
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') G.ambush(budget);
 }
 
+// How hard a place is: what it should be, and those who do not belong there.
+export const hard = (node) => clamp((node.step ?? 1) + 3 * (node.odd || 0), 1, 9);
 export function defaultBudget(node) {
-  const { step = 1, depth = 0, kind, biome } = node;
-  const base = kind === 'solitude' ? (node.alone ? (node.first ? 2.2 : 3) : node.guard ? 6.4 : step <= 1 ? 2 : step >= 7 ? 8 : step >= 4 ? 4.2 : 2.2) : kind === 'meute' ? (step <= 2 ? 3.8 : step <= 5 ? 6 : 7) : kind === 'embuscade' ? (step <= 2 ? 3.8 : step <= 5 ? 6.8 : 7.6) : 0;
-  return base * (1 + 0.22 * depth) * (biome === 'cour' && kind !== 'solitude' ? 1.1 : 1);
+  const { depth = 0, kind, biome } = node, step = hard(node);
+  const base = kind === 'solitude' ? (step <= 1 ? 2 : step <= 3 ? 2.2 : step <= 5 ? (node.seed % 3 ? 4.2 : 3) : step <= 6 ? 6.4 : node.seed % 3 ? 8 : 6.4) : kind === 'meute' ? (step <= 2 ? 3.8 : step <= 5 ? 6 : 7) : kind === 'embuscade' ? (step <= 2 ? 3.8 : step <= 5 ? 6.8 : 7.6) : kind === 'depart' ? 0.9 : 0;
+  return base * (1 + 0.22 * depth) * (biome === 'cour' && kind !== 'solitude' ? 1.1 : 1) * (node.mild ? 0.8 : 1);
 }
 
 // The one who still holds something must be within reach; otherwise he lies beside the way.
 function settleLoot(d) {
-  const l = d.marks.loot, near = (x, z) => { for (const q of [0.55, 0.9]) for (let a = 0; a < 6.2; a += 0.52) if (d.reached(x + Math.cos(a) * q, z + Math.sin(a) * q)) return true; return false; };
+  const { loot: l, stash } = d.marks, near = (x, z) => { for (const q of [0.55, 0.9]) for (let a = 0; a < 6.2; a += 0.52) if (d.reached(x + Math.cos(a) * q, z + Math.sin(a) * q)) return true; return false; };
+  if (stash) d.marks.stash = stash.filter((p) => near(p.x, p.z)).map((p) => ({ x: r2(p.x), z: r2(p.z) }));
   if (!l || near(l.x, l.z)) return;
   delete d.marks.loot;
   for (let k = 0; k < 24; k++) { const q = d.at(d.r.range(0.2, 0.85)), s = d.r.sign(), x = q.x + q.nx * s * q.w * 0.8, z = q.z + q.nz * s * q.w * 0.8; if (near(x, z) && d.put('corpse_lying', x, z, { s: 1, gap: 0.6 })) { d.marks.loot = { x: r2(x), z: r2(z) }; return; } }
@@ -45,7 +48,7 @@ class Garrison {
   add(type, x, z, yaw, o = {}) {
     const { d } = this; if (this.n >= 12 && o.trigger !== 'later') return null;
     const s = { type, x: r2(x), z: r2(z), yaw: r2(yaw), group: o.group ?? 0, trigger: o.trigger ?? 'sight', weapon: o.weapon ?? null, pose: o.pose ?? 'stand' };
-    if (o.weak) s.weak = true; if (o.at) s.at = o.at;
+    if (o.weak) s.weak = true; if (o.at) s.at = o.at; if (o.look) s.look = o.look;
     d.spawns.push(s); this.n++; return s;
   }
   // A free standing place near (x, z): with 1.2 m of room all round if there is one, with at least r otherwise.
@@ -114,10 +117,16 @@ class Garrison {
     if (budget >= 1) this.scratcher(node.first || r.chance(0.6) ? 'frais' : 'frais_f', r.range(0.66, 0.78), { group: 1, trigger: 'near' });
   }
 
+  // Where a life begins: far enough to have found something to hold, one who has not much left. Sometimes another behind it.
+  first(budget) {
+    const { r } = this.d; this.scratcher(r.chance(0.6) ? 'frais' : 'frais_f', r.range(0.64, 0.72), { group: 0, weak: true });
+    if (budget >= 1) this.scratcher('frais', r.range(0.84, 0.9), { group: 1, trigger: 'near', weak: true });
+  }
+
   // A crowd that stands still, all turned towards the same thing. Some lie on the ground among them.
   pack(budget) {
     const { d } = this, { r, node } = d, c = d.clearings[0]; let n = clamp(Math.round(budget / WEAK), node.precedent ? 2 : 5, 12); // he is worth seven of them: few stay round him
-    const down = Math.min(3, Math.floor(n * 0.28)), deep = node.step >= 5 && budget > 5.8;
+    const down = Math.min(3, Math.floor(n * 0.28)), deep = hard(node) >= 5 && budget > 5.8;
     for (let k = 0; k < down; k++) { const q = d.choke ? { x: d.choke.x, z: d.choke.z - 1.6 } : c, p = this.near(q.x, q.z - k * 0.9, 2.6, 0.55); if (p) this.add(r.chance(0.5) ? 'frais' : 'frais_f', p.x, p.z, r.range(0, TAU), { pose: 'lie', trigger: 'near', group: 1, weak: true }); }
     n -= down; const late = n > 7 ? n - 7 : 0; n -= late;
     if (deep) { if (this.ancien(c.x, c.z - c.r * 0.4, 1.4, null, { group: 0 })) n -= 3; }
@@ -145,7 +154,7 @@ class Garrison {
   // The former body, upright, in the middle of the way, where the light will find it.
   precedent(p) {
     const { d } = this, c = d.clearings[0], q = d.at(clamp(d.uAt(c.z) - 0.1)), s = this.spot(q.x, q.z, 1.2, 0.8); if (!s) return;
-    this.add('precedent', s.x, s.z, yawOf(d.entry.x - s.x, d.entry.z - s.z), { weapon: p.weapon || 'epee', group: 0 });
+    this.add('precedent', s.x, s.z, yawOf(d.entry.x - s.x, d.entry.z - s.z), { weapon: p.weapon, look: p.look, group: 0 });
   }
   // Seen once, very far, between two trunks.
   lady() {
