@@ -88,7 +88,7 @@ async function boot() {
   const meta = loadMeta(), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound });
   const ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
   const door = !flag('skip') && !q.has('node'), ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
-  failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { await met; await eye?.gone; await ui.title({ ready: failed }); }
+  if (door) ui.stone = eye?.gone; failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { await met; await eye?.gone; if (window.GAME?.run.life) return; await ui.title({ ready: failed }); if (window.GAME?.run.life) return; }          // life: the first of them has begun, and the game knows what to do
   if (await failed) { ui.close(); document.getElementById('sorry').style.display = 'flex'; return; }
   (await ready).run.open();
 }

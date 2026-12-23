@@ -30,6 +30,13 @@ test('three seats, one game: the fourth stays outside, and so does another versi
   } finally { await h.close(); }
 });
 
+test('it begins on a phone that has not shown its title yet: what hangs over the picture is there all the same', async () => {
+  const h = await phones(2, { idle: true, start: { step: 3, weapon: 'epee', kind: 'feu' } }); try {
+    await h.all[1].do('T.ctx.ui.started = false; T.ctx.ui.stone = new Promise((ok) => { T.gone = ok; })'); await h.gather(); await h.all[0].do('T.game.run.open()'); await h.run(1.5);
+    assert.deepEqual(await h.all[1].do('return [T.ctx.ui.started, T.game.run.state]'), [true, 'ready'], 'the stone is still there'); await h.all[1].do('T.gone()'); await h.run(1); assert.equal(await h.all[1].do('return T.game.run.state'), 'place');
+  } finally { await h.close(); }
+});
+
 test('two of them go through the first places, and see the same dead', async () => {
   const h = await phones(2, { start: { step: 1, weapon: 'hache' }, skill: 'expert' }); try {
     await begin(h); await h.run(75, { pace: 4, until: async () => (await h.all[0].do('return T.ctx.net.epoch')) >= 103 }); await h.run(1, { pace: 2 }); await errors(h);

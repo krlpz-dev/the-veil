@@ -286,8 +286,9 @@ export class Run {
     const wait = this.prepare(); this.co.run(this.again(wait));
   }
   // The others are ready, or the first of them is: a new life, the same one for all of them, whatever this phone was showing.
+  // It may still have been loading: then he has no title to go through (main.js), and the life waits for the stone to be gone (ui.stone).
   joined({ seed, meta, salt, life, own, ...o }) {
-    const { ui } = this.ctx, door = ui.screen?.begin ? ui.screen : null; this.co.clear(); if (door) door.begin(); else ui.close?.(); ui.whisper(null); const wait = this.prepare({ ...o, seed, salt, shared: { ...this.ctx.meta, ...meta, own } }); this.life = life; this.co.run(this.again(Promise.all([wait, door?.white])));
+    const { ui } = this.ctx, door = ui.screen?.begin ? ui.screen : null; this.co.clear(); if (door) door.begin(); else { ui.close?.(); ui.started = true; } ui.whisper(null); const wait = this.prepare({ ...o, seed, salt, shared: { ...this.ctx.meta, ...meta, own } }); this.life = life; this.co.run(this.again(Promise.all([wait, door ? door.white : ui.stone])));
   }
   *again(shown) { yield shown; if (this.state !== 'ready') yield () => this.state === 'ready'; this.open(); }
 

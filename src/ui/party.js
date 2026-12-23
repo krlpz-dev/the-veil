@@ -94,8 +94,10 @@ export class PartyView {
 
   heard(what, seat) {
     if (what === 'come') this.falls(seat); else if (what === 'leave') { if (this.there) this.refresh(); else if (this.party.playing) this.ui.whisper(this.words.gone, { dur: 2.6 }); this.point(seat)?.canvas.remove(); this.points.delete(seat); }
-    else if (what === 'trouble' && this.there && !this.party.others.length) this.refresh(); else if (what === 'wait') this.ui.whisper(this.words.seated, { dur: 1e6, where: 'mid' }); else if (what === 'start') this.follow(); if (this.there) this.refresh();
+    else if (what === 'trouble' && this.there && !this.party.others.length) this.refresh(); else if (what === 'wait') this.ui.whisper(this.words.seated, { dur: 1e6, where: 'mid' }); else if (what === 'start') { this.follow(); this.hears(); } if (this.there) this.refresh();
   }
+  // He has touched nothing yet: it began on another phone. His first touch, wherever it is, gives him the sound.
+  hears() { if (this.listens) return; this.listens = true; const { audio } = this.ui; if (audio?.unlock && !audio.ctx) addEventListener('pointerup', () => { audio.unlock(); }, { capture: true, once: true }); }
   // What he is told, if he has to be told something.
   get message() {
     const p = this.party, w = this.words; if (p.trouble && !p.others.length && (p.state !== 'open' || p.trouble !== 'nobody')) return w[p.trouble]; if (p.state === 'opening' || p.state === 'seeking' || p.state === 'full' || p.state === 'old' || p.state === 'lost') return w[p.state] || w.relay; if (p.state === 'seated') return p.first ? null : p.running ? w.running : w.seated; return null;
