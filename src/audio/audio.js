@@ -297,13 +297,13 @@ export class AudioBox {
     const old = this.song; if (old && src && old.src === src && old.at === at) return; this.song = null;
     if (old) { const out = Math.max(0.05, fade); if (old.g) this.ramp(old.g.gain, 0, out); setTimeout(() => { old.el.pause(); old.el.removeAttribute('src'); old.el.load(); if (old.url) URL.revokeObjectURL(old.url); try { old.g?.disconnect(); } catch { /* gone */ } }, out * 1000 + 60); }
     if (!src || typeof Audio !== 'function') { if (this.ctx) this.ramp(this.under.gain, 1, Math.max(0.05, fade)); return; }
-    const el = new Audio(), url = typeof src === 'string' ? null : URL.createObjectURL(src), s = this.song = { src, at, gain, fade, el, url, g: null, on: false, asks: false }, from = () => { if (at > 0 && at < (el.duration || 1e9) && el.currentTime < at) el.currentTime = at; };
-    el.preload = 'auto'; el.addEventListener('loadedmetadata', from); el.addEventListener('ended', () => { el.currentTime = at < el.duration ? at : 0; if (this.song === s && s.on) el.play().catch(() => {}); }); el.src = url || src; this.sing();
+    const el = new Audio(), url = typeof src === 'string' ? null : URL.createObjectURL(src), s = this.song = { src, at, gain, fade, el, url, g: null, on: false, asks: false, bad: false }, from = () => { if (at > 0 && at < (el.duration || 1e9) && el.currentTime < at) el.currentTime = at; };
+    el.preload = 'auto'; el.addEventListener('error', () => { if (el.getAttribute('src')) s.bad = true; }); el.addEventListener('loadedmetadata', from); el.addEventListener('ended', () => { el.currentTime = at < el.duration ? at : 0; if (this.song === s && s.on) el.play().catch(() => {}); }); el.src = url || src; this.sing();
   }
   sing() {
     const s = this.song; if (!s || s.on || s.asks || this.muted) return; this.start(); const c = this.ctx; if (!c) return; s.asks = true;
     try { if (!s.g) { const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(s.el).connect(g); g.connect(this.master); s.g = g; } if (c.state !== 'running') c.resume?.()?.catch?.(() => {}); } catch (e) { this.warn(e); }
-    s.el.play().then(() => { s.asks = false; if (this.song !== s) return; s.on = true; if (s.g) this.ramp(s.g.gain, s.gain, s.fade); this.ramp(this.under.gain, 0.3, s.fade); }, () => { s.asks = false; });
+    s.el.play().then(() => { s.asks = false; if (this.song !== s) return; s.on = true; if (s.g) this.ramp(s.g.gain, s.gain, s.fade); this.ramp(this.under.gain, 0.3, s.fade); }, (e) => { s.asks = false; if (e?.name === 'NotSupportedError') s.bad = true; });
   }
   // Nobody listens: it waits where it is.
   rest() { const s = this.song; if (!s) return; s.on = false; s.el.pause(); }

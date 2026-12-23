@@ -8,7 +8,7 @@ async function store(mode, f) {
   const db = await open(); try { return await new Promise((ok, no) => { const t = db.transaction('song', mode), r = f(t.objectStore('song')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); }); } finally { db.close(); }
 }
 const note = (v) => { try { if (v) localStorage.setItem(NAME, '1'); else localStorage.removeItem(NAME); return true; } catch { return false; } };
-const noted = () => { try { return !!localStorage.getItem(NAME); } catch { return false; } };
+export const noted = () => { try { return !!localStorage.getItem(NAME); } catch { return false; } };
 
 // What is kept here: { file, name, at }, or null.
 export async function kept() {

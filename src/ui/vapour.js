@@ -46,7 +46,7 @@ void main() {
   float face = length((u - FACE) * vec2(uWide, 1.)), o = clamp(m.b * .55 + length((u - (FACE + HEART) * .5) * vec2(uWide, 1.)) * 1.15, 0., 1.), g = clamp((gone * 1.72 - (1. - o) * .80 - threads(q) * .34) / .62, 0., 1.);
   float trail = 0.; if (g > 0.) { float a = g * g * .050; for (int i = 0; i < 8; i++) { s -= (turn(s * 1.15 + vec2(-t * .02, t * .015)) * .80 + turn(s * 3.1 + .4) * .30 + WIND * .8) * a; trail += textureLod(uPic, at(s), g * 1.4).r * .125; } }
   vec2 w = at(s); float v = mix(textureLod(uPic, w, g * 1.4).r, trail, smoothstep(0., .5, g) * .85), lit = smoothstep(-.10, .12, u.y - mix(1.08, -.14, uHer.z) + (mist(q * 1.3 + .6) - .5) * .18);
-  k = (w - MOUTH) * vec2(uWide, 1.); v += exp(-dot(k * vec2(1., 1.5), k) * 4600.) * uHer.w * .085;                        // the cloth over her lips
+  k = (w - MOUTH) * vec2(uWide, 1.); v = max(0., v + exp(-dot(k * vec2(1., 1.5), k) * 4600.) * uHer.w * .085);                        // the cloth over her lips. Never under nothing: a power of less than nothing is not a number, and it made a black disc round her head each time she breathed out
   // what she gives off. Nothing of it stays round her head
   float close = exp(-R * 3.4), bloom = textureLod(uPic, at(q + d * m.r), 4.5).r * .45 + textureLod(uPic, u, 6.).r * .9; bloom *= mix(smoothstep(.10, .30, face), 1., m.g);
   v = pow(v, 1. + 1.1 * min(gone * 1.2, 1.) * smoothstep(.05, .17, face)) * (1. + light * .22 * close) + light * bloom * .24 * (1. - .75 * g) + near * .10; v *= mix(.09, 1., lit);
