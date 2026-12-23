@@ -139,7 +139,7 @@ export class Growth {
   // The three he may choose from. What he has done since the last level weighs more, what answers his other cards a little more too. They stay the same until he has chosen.
   offer(rng) {
     if (!this.owed) return []; if (this.choices) return this.choices;
-    let pool = this.pool(); const out = [], all = SKILLS.reduce((s, p) => s + this.trend[p], 0) || 1, chance = LUCK.rare + LUCK.more * this.dry, used = {};
+    let pool = this.pool(); const out = [], all = SKILLS.reduce((s, p) => s + this.trend[p], 0) || 1, chance = LUCK.rare + LUCK.more * this.dry + LUCK.each * Math.min(LUCK.most, this.ctx.run?.boons?.luck || 0), used = {};
     while (out.length < 3 && pool.length) {
       const luck = rng.next(), want = luck < chance ? 2 : luck < chance + LUCK.fine ? 1 : 0, of = (r) => pool.filter((id) => CARDS[id].rare === r), list = [want, 1, 0, 2].map(of).find((l) => l.length);
       const w = list.map((id) => { const c = CARDS[id]; return (0.12 + this.trend[c.of] / all + 0.03 * this.held(c.of)) * (this.cards.has(id) ? 2 : 1) * 0.3 ** (used[c.of] || 0); });

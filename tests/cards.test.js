@@ -59,6 +59,11 @@ test('what he has done weighs on what he is offered, a rare one comes seldom, an
   growth.gain('edge'); let better = 0; for (let i = 0; i < 600; i++) { growth.owed = 1; growth.choices = null; const three = growth.offer(rng); assert.ok(three.filter((c) => CARDS[c.id].cool).length <= 1); for (const c of three) if (c.id === 'edge') { better++; assert.equal(c.tier, 2); } } assert.ok(better > 20); g.dispose();
 });
 
+test('with luck a rare one comes a little more often, and the levels past the fourth change nothing', () => {
+  const g = empty(), { growth, run } = g.ctx, many = (luck) => { const rng = rngOf(3); let rare = 0; run.boons.luck = luck; for (let i = 0; i < 3000; i++) { growth.owed = 1; growth.dry = 0; growth.choices = null; for (const c of growth.offer(rng)) if (CARDS[c.id].rare === 2) rare++; } return rare / 9000; }, [none, two, four, nine] = [0, 2, 4, 9].map(many);
+  assert.ok(two > none * 1.3 && four > two * 1.2, `${none} ${two} ${four}`); assert.ok(four < 0.2, `${four}`); assert.equal(nine, four); g.dispose();
+});
+
 test('without a rare one for a long time, one comes', () => {
   const g = empty(), { growth } = g.ctx, rng = rngOf(11); let most = 0; for (let k = 0; k < 60; k++) { growth.cards.clear(); growth.dry = 0; let n = 0; for (; n < 60; n++) { growth.owed = 1; growth.choices = null; const three = growth.offer(rng), is = three.some((c) => CARDS[c.id].rare === 2); growth.take(three.find((c) => CARDS[c.id].rare !== 2).id); if (is) break; } most = Math.max(most, n); } assert.ok(most < 22, `${most} levels`); g.dispose();
 });

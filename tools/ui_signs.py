@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The engraved marks one touches: the five pages of what he carries, his bag, a level, the six skills.
+"""The engraved marks one touches: the five pages of what he carries, his bag, a level, the six skills, his luck.
 
     python3 tools/ui_signs.py FOLDER_WITH_THE_ORIGINALS_OF_THE_TOMB
 
@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'ui')
-NAMES = ['equipment', 'flesh', 'bag', 'arm', 'skills', 'level', 'hand', 'wind', 'shield', 'hood', 'swirl', 'weight', 'coins']
+NAMES = ['equipment', 'flesh', 'bag', 'arm', 'skills', 'level', 'hand', 'wind', 'shield', 'hood', 'swirl', 'weight', 'coins', 'bird']
 CELL, S = 160, 640
 ARM = [(128, 290), (128, 215), (148, 160), (190, 122), (235, 116), (272, 135), (275, 165), (243, 220), (226, 262), (224, 330), (202, 400), (188, 430), (250, 414), (303, 398), (355, 350), (405, 328), (470, 330), (492, 350), (482, 380), (488, 402), (480, 442), (440, 456), (400, 467), (330, 478), (250, 502), (170, 538), (110, 563), (70, 567), (48, 530), (46, 500), (68, 430), (92, 360)]
 # His muscles, made larger than they were: middle, how far, how much.
@@ -137,6 +137,7 @@ def main(src):
     one['skills'] = cut(*over(over(card(196, 340, 250, 400, -17), card(444, 340, 250, 400, 17)), card(320, 318, 270, 430, 0, sword))); one['level'] = cut(*over(card(235, 350, 330, 470, -9), card(350, 310, 350, 500, 4, rises)))
     for name, fn in (('wind', wind), ('shield', shield), ('swirl', swirl), ('weight', weight)): one[name] = cut(*fn())
     sheet = np.asarray(Image.open(os.path.join(OUT, 'things.webp')).convert('L')).astype(np.float32) / 255; i, C = 20, 112; at = lambda y: sheet[(i // 7) * C + y:(i // 7 + 1) * C + y, (i % 7) * C:(i % 7 + 1) * C]; one['coins'] = cut(at(0), at(sheet.shape[0] // 2))
+    bird = np.asarray(Image.open(os.path.join(OUT, 'held_bird.webp')).convert('L')).astype(np.float32) / 255; h, w = bird.shape[0] // 2, bird.shape[1] // 6; one['bird'] = cut(*plain(bird[:h, :w], bird[h:, :w], .5, .9, .6))
     a = np.vstack([np.hstack([one[n][k] for n in NAMES]) for k in (0, 1)]); p = os.path.join(OUT, 'signs.webp'); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(p, 'WEBP', quality=84, method=6); print(a.shape, os.path.getsize(p))
 
 

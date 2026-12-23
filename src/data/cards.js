@@ -78,4 +78,4 @@ export const SETS = {
   void: [{ cool: 0.85, power: 1.1 }, { cool: 0.7, power: 1.25 }],
 };
 export const ACTIVES = 3;                                        // how many of those he can have under his thumb
-export const LUCK = { rare: 0.05, more: 0.025, fine: 0.36 };     // for each of the three: a rare one, a little likelier after each level without any; an uncommon one
+export const LUCK = { rare: 0.05, more: 0.025, fine: 0.36, each: 0.02, most: 4 };     // for each of the three: a rare one, a little likelier after each level without any; an uncommon one; what each level of his luck adds to a rare one, and how many of them count

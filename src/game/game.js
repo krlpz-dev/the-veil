@@ -50,7 +50,7 @@ export class Game {
   who() {
     const { ctx } = this, g = this;
     return {
-      things: ctx.things, growth: ctx.growth, magic: ctx.magic,
+      things: ctx.things, growth: ctx.growth, get luck() { return g.run?.boons.luck || 0; }, magic: ctx.magic,
       get light() { return clamp(ctx.hero.light); }, get most() { return clamp(ctx.relics.maxLight); },
       // What is open on him, and what takes care of it: wounds.js.
       wounds: ctx.wounds.list, heals: (t) => ctx.wounds.heals(t), treat: (t, o) => ctx.wounds.treats(t, o),
