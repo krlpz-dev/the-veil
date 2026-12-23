@@ -46,6 +46,7 @@ export class First {
     if (!this.active) return;
     const { hero, enemies } = this.ctx;
     if (this.slow) { this.t -= real; if (this.t <= 0 || !hero.alive) this.go(); return; }
+    if (!this.run.playing) { this.lx = hero.x; this.lz = hero.z; this.wait -= real; this.hide(); return; }                    // he is busy, or walks by himself
     this.walked += Math.min(0.3, Math.hypot(hero.x - this.lx, hero.z - this.lz)); this.lx = hero.x; this.lz = hero.z;
     if (this.wait > 0) { this.wait -= real; return; }
     if (this.now && this.now !== 'move' && this.now !== 'trace' && (this.left -= real) <= 0) this.hide();

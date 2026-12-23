@@ -108,12 +108,12 @@ export class Animator {
   get held() { return !!(this.act && this.act.held && this.act.t >= this.act.top - 1e-6); }
   get phase() { return this.act ? this.act.phase : null; }
 
-  // A posture that lasts: scratching, kneeling, crawling. Moving ends it, unless it is itself a way of moving.
+  // A posture that lasts: scratching, kneeling, crawling. Moving ends it, unless it is itself a way of moving. next: the posture it leads to. ends: it leads back to his own.
   pose(name, o = {}) {
     if (!name) { if (this.still) { this.still = null; this.join(o.blend ?? 0.25); } return; }
     if (this.still && this.still.name === name && !this.act) { this.still.rate = o.rate ?? this.still.rate; return; }
     const clip = this.clips.get(name, !!o.mirror);
-    this.still = { name, clip, t: o.from ?? (clip.loop && !clip.def.marks?.at ? (this.time * 0.77) % clip.dur : 0), loop: o.loop ?? clip.loop, rate: o.rate ?? 1 }; this.act = null; this.join(o.blend ?? 0.28);
+    this.still = { name, clip, t: o.from ?? (clip.loop && !clip.def.marks?.at ? (this.time * 0.77) % clip.dur : 0), loop: o.loop ?? clip.loop, rate: o.rate ?? 1, next: o.next || null, ends: !!o.ends }; this.act = null; this.join(o.blend ?? 0.28);
   }
 
   stop(blend = 0.22) { if (this.act) { this.act = null; this.join(blend, ALL, true); } }
@@ -144,7 +144,7 @@ export class Animator {
     else if (this.tear > 0) { this.tear -= dt; this.rate = damp(this.rate, 1.35, 45, dt); k = dt * this.rate; } else this.rate = 1;
     const a = this.act;
     if (a) { if (a.phase === 'wind') a.wide = clamp(a.amp); if (a.blow && this.amp[0] !== a.wide) glide(this.amp, a.wide, FOLLOW, dt); this.stepAct(a, k, dt); }
-    const st = this.still; if (st) { st.t += dt * st.rate * (st.clip.speed > 0 ? clamp(this.want / st.clip.speed, 0, 2.2) : 1); if (st.tail && st.t >= st.tail) { this.still = null; this.join(0.22, ALL, true); } }
+    const st = this.still; if (st) { st.t += dt * st.rate * (st.clip.speed > 0 ? clamp(this.want / st.clip.speed, 0, 2.2) : 1); if (st.tail && st.t >= st.tail) { this.still = null; this.join(0.22, ALL, true); } else if (st.next && st.t >= st.clip.dur) this.pose(st.next, { from: 0, blend: 0.1 }); else if (st.ends && st.t >= st.clip.dur) { this.still = null; this.join(0.2, ALL, true); } }
     this.stepLoco(dt, bodyYaw);
     // Legs keep walking under a loaded arm.
     const act = this.act, walk = act && act.freeLegs === 2 ? 1 : act && (act.freeLegs || act.phase === 'wind') && (act.held || act.freeLegs) && this.want > 0.15 ? 1 : 0;

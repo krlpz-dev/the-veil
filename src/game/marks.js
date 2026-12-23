@@ -9,6 +9,7 @@ import { BODY } from '../data/texts.en.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
 import { thing } from './things.js';
 import { tween } from './co.js';
+import { comes, kneels, leans, opens, rises, walk } from './reach.js';
 
 // What can be found in a place: a chest, a fire, a page, a hand that is still closed, somebody who should not be there.
 // Nothing has a button. One comes near, one stops, it happens. A chest and the dead can also be touched.
@@ -45,19 +46,19 @@ export class Marks {
   add(kind, p, afterFight = false) { const m = { kind, x: p.x, z: p.z, waits: afterFight, near: 0, away: true, done: false, glint: 0.8 }; this.list.push(m); return m; }
   // Where he was hidden: his things, or somebody's, in the first thing that could be shut. And what only those find who look for it.
   closed(at, hidden = []) {
-    const { run, ctx } = this, { stage, hero, kit, meta } = ctx, rng = run.rng, c = this.add('chest', at); c.id = at.id; c.flip = at.flip; c.sprite = stage.sprite?.(at.id, at.x, at.z, { flip: at.flip }) || null;
+    const { run, ctx } = this, { stage, hero, kit, meta } = ctx, rng = run.rng, c = this.add('chest', at); c.id = at.id; c.flip = [at.flip, !at.flip].sort((a, b) => walk(hero, { ...at, flip: a }, ctx.world) - walk(hero, { ...at, flip: b }, ctx.world))[0]; c.sprite = stage.sprite?.(at.id, at.x, at.z, { flip: c.flip }) || null;
     c.items = outfit(rng, meta.deaths === 0 && run.firstLife); const more = rng.shuffle([...hidden]), stash = (o, p) => { if (!p) return; const m = this.add('stash', p); Object.assign(m, o); };
     stash({ coins: purse(rng) }, more[0]); const good = rng.chance(luck(c.items)) ? better(rng, c.items) : null; if (good) stash({ found: good }, more[1]); stash({ found: remedy(rng) }, more[2]); if (rng.chance(0.3)) stash({ coins: purse(rng, 4) }, more[3]);
     const cloth = [...c.items, good].filter((t) => t?.kind === 'wear'); kit.clothes?.({ ...hero.look, ...Object.fromEntries(cloth.map((t) => [this.on(t), t.id])) })?.catch?.(() => {});      // they are on their way before the lid is lifted
   }
   on(t) { return ON.find((p) => this.ctx.things.fits(t)[0] === p); }
   // The bag of somebody one has been: he sits on it.
-  hoard({ x, z, yaw }) { const s = Math.sin(yaw), c = Math.cos(yaw), at = { x: x - s * 0.5 + c * 0.2, z: z - c * 0.5 - s * 0.2 }; this.seat = { ...at, sprite: this.ctx.stage.sprite?.('bag', at.x, at.z, { flip: c < 0 }) || null }; }
+  hoard({ x, z, yaw }) { const s = Math.sin(yaw), c = Math.cos(yaw), at = { x: x - s * 0.5 + c * 0.2, z: z - c * 0.5 - s * 0.2 }; this.seat = { ...at, flip: c < 0, sprite: this.ctx.stage.sprite?.('bag', at.x, at.z, { flip: c < 0 }) || null }; }
   // He is down. What he had on him comes off him piece by piece, what he had put aside is where he sat. on, bag: ids. Nobody gives twice what one has already.
   spoils(e, { on = [], bag = [], coins = 0, left = {} }) {
     const m = this.add('body', e), all = (l) => l.map((id) => thing(id, left[id])).filter(Boolean), arms = (l) => [...l.filter((t) => t.kind === 'weapon'), ...l.filter((t) => t.kind !== 'weapon')]; m.items = arms(all(on)); m.him = e; m.body = e.body; m.after = STILL; this.searched.add(e);
     for (const t of m.items) this.run.offered.add(t.id); if (!this.seat || !(bag.length || coins)) return;
-    const c = this.add('chest', this.seat); c.id = 'bag'; c.items = arms(all(bag)); c.coins = coins; c.sprite = this.seat.sprite; c.after = STILL; for (const t of c.items) if (t.kind !== 'item') this.run.offered.add(t.id);
+    const c = this.add('chest', this.seat); c.id = 'bag'; c.flip = this.seat.flip; c.items = arms(all(bag)); c.coins = coins; c.sprite = this.seat.sprite; c.after = STILL; for (const t of c.items) if (t.kind !== 'item') this.run.offered.add(t.id);
   }
   cleared() { for (const m of this.list) m.waits = false; }
   // What he has put down stays where he stood. He has to walk away before he can want it again.
@@ -78,7 +79,7 @@ export class Marks {
       if (m.done || m.waits || (m.after > 0 && (m.after -= dt) > 0)) continue;
       if (m.body) { m.x = m.body.x; m.z = m.body.z; }                          // it may still be sliding
       const d = Math.hypot(hero.x - m.x, hero.z - m.z);
-      if (m.kind !== 'page' && m.kind !== 'fire') {
+      if (m.kind !== 'page' && m.kind !== 'fire' && this.run.playing) {
         m.glint -= dt;
         if (m.glint <= 0 && d < (SEES[m.kind] || FAR)) { m.glint = 1.5 + Math.random() * 0.7; m.hand = !m.hand; stage.fx.glint({ x: m.x + (m.hand ? 0.26 : -0.24), y: 0.26, z: m.z + 0.12 }, 0.9, 'load'); }
       }
@@ -121,7 +122,7 @@ export class Marks {
     if (!busy) for (const o of this.dead()) { const p = this.lies(o), r = far(p); if (r > WALKS) continue; const d = Math.min(seen(p), r < OVER ? him + 20 : 1e9); if (d < bd) { bd = d; best = { o, p }; } }
     for (const a of this.arms()) { const p = this.end(a), r = far(p); if (r > WALKS) continue; const d = Math.min(...a.at.map((q) => seen(q, q.y)), r < OVER ? him + 26 : 1e9) + 10; if (d < bd) { bd = d; best = { a, p }; } }      // when the finger is not sure, the pockets come first
     if (!best) return false; const { a } = best; if (a) { if (far(best.p) < 0.9) run.script(this.picks(a)); else this.go(best.p, 0.5, () => { if (run.playing && hero.phase === 'free' && far(this.end(a)) < 1.3) run.script(this.picks(a)); }); return true; }
-    if (best.m) { best.m.away = true; if (far(best.m) > NEAR[best.m.kind] * 0.9) this.go(best.m, NEAR[best.m.kind] * 0.72, () => { best.m.asked = false; }); else { best.m.asked = false; best.m.near = 9; } return true; }
+    if (best.m) { best.m.away = true; if (far(best.m) > NEAR[best.m.kind] * 0.9) this.go(best.m, NEAR[best.m.kind] * (best.m.kind === 'chest' ? 0.86 : 0.72), () => { best.m.asked = false; }); else { best.m.asked = false; best.m.near = 9; } return true; }
     if (far(best.p) < OVER) run.script(this.search(best.o)); else this.go(best.p, 0.55, () => { if (run.playing && director.engaged === 0 && far(best.p) < OVER + 0.3) run.script(this.search(best.o)); }); return true;
   }
   go(p, stop, done) { const { hero } = this.ctx, a = Math.atan2(hero.x - p.x, hero.z - p.z); hero.auto = { x: p.x + Math.sin(a) * stop, z: p.z + Math.cos(a) * stop, speed: hero.pace, done }; }
@@ -129,20 +130,20 @@ export class Marks {
   // Both hands in his pockets. The world does not wait.
   *search(o) {
     const { hero, audio, stage } = this.ctx, run = this.run, p = this.lies(o), still = () => hero.alive && hero.phase === 'free'; let t = 0; this.searched.add(o); this.ctx.bus.emit('search', { hero, x: p.x, z: p.z });
-    run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); hero.body.anim.pose('kneel'); audio.stuff?.('cloth', { dur: 0.55, gain: 0.32 }); stage.fx.dust({ x: p.x, y: 0.05, z: p.z }, 0.25, 2);
+    run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); kneels(hero); audio.stuff?.('cloth', { dur: 0.55, gain: 0.32 }); stage.fx.dust({ x: p.x, y: 0.05, z: p.z }, 0.25, 2);
     yield (dt) => (t += dt) > KNEELS || !still(); if (!still()) { this.searched.delete(o); hero.gaze = null; run.release(); return; }
     const got = pocket(run, o.body ? o.type : 'laid'); yield* this.gives(got, p); if (!got) run.lines.say(BODY.none, 0.9);
-    hero.body.anim.pose(null); hero.gaze = null; yield 0.08; run.release();
+    rises(hero); hero.gaze = null; yield 0.08; run.release();
   }
   // What one of them was holding. It has served, and nobody made it for this. Of two that are the same he keeps the better one.
   *picks({ l, e, at: ends }) {
     const { hero, things, director } = this.ctx, run = this.run, p = this.end({ at: ends }), still = () => hero.alive && hero.phase === 'free'; let t = 0;
-    run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); hero.body.anim.pose('kneel'); yield (dt) => (t += dt) > STOOPS || !still(); hero.gaze = null; if (!still() || l.piece.gone || !l.weapon) { hero.body.anim.pose(null); run.release(); return; }
+    run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); kneels(hero); yield (dt) => (t += dt) > STOOPS || !still(); hero.gaze = null; if (!still() || l.piece.gone || !l.weapon) { rises(hero); run.release(); return; }
     const id = l.weapon, w = WEAPONS[id], had = things.of(id), his = () => { if (l.mesh) l.mesh.visible = false; l.piece.remove(); l.weapon = null; }; if (w.lasts) l.left ??= used(run.rng, id, 0.35, 0.8).left; this.ctx.bus.emit('pick', { hero, id }); const t0 = { kind: 'weapon', id, left: l.left };
     if (had) { const n = had.left ?? w.lasts; if (w.lasts && l.left > n) { had.left = l.left; l.left = n; } if (things.where(had) === 'rest') things.move('rest', 'held'); this.ctx.audio.play('clang', { gain: 0.14, rate: 1.1 }); }
     else if (!hero.weapon || director.engaged > 0) { this.puts(t0); his(); }                                               // no time to look at it
     else yield* this.offers([t0], p, { kept: his, left: () => {} });
-    hero.body.anim.pose(null); yield 0.05; run.release();
+    rises(hero); yield 0.05; run.release();
   }
   // Coins go into his purse by themselves. A thing comes up from where it was, and he decides.
   *gives(got, p) {
@@ -166,15 +167,20 @@ export class Marks {
   // ---- where his things are ---------------------------------------------------------------------------------------------
   // The lid goes up, and what is inside comes up with it. Each thing he touches is on him at once. What he leaves stays there.
   *chest(m) {
-    const { hero, ui, audio, stage } = this.ctx, run = this.run;
-    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); hero.body.anim.pose('kneel'); run.look((m.x + hero.x) / 2, m.z - 3.1, 1, 1.5); yield 0.42;
-    if (!m.open) {
-      m.open = true; const box = m.id !== 'bag'; audio.stuff?.(box ? 'lid' : 'cloth', box ? { dur: m.id === 'barrel' ? 0.45 : 0.75, gain: 0.5, rate: m.id === 'barrel' ? 1.2 : 1 } : { dur: 0.6, gain: 0.45, rate: 0.8 }); yield box ? 0.4 : 0.3;
-      if (box) { const was = m.sprite, now = stage.sprite?.(m.id + '_open', m.x, m.z, { flip: m.flip }); if (now) { m.sprite = now; was?.remove(); } } stage.fx.dust({ x: m.x, y: 0.5, z: m.z + 0.1 }, 0.4, 5); ui.buzz(12); yield 0.22;
-    }
+    const { hero, stage } = this.ctx, run = this.run, look = (z, zoom) => run.look(m.x * 0.6 + hero.x * 0.4, m.z - z, 1, zoom); run.hold(); look(0.5, 1.35); yield* comes(this.ctx, m);
+    if (m.open) { look(3.1, 1.5); leans(hero, m); yield 0.55; } else { m.open = true; yield* opens(this.ctx, m, (what) => { this.yields(m, what); if (what === 'gives') look(3.1, 1.5); }); }
     if (m.coins) { yield* this.gives({ coins: m.coins }, m); m.coins = 0; if (m.items.length) yield 1.5; }
     yield* this.lays(m); run.lines.busy = Math.max(run.lines.busy, 2.7); run.lines.weight = 1;
-    hero.body.anim.pose(null); hero.gaze = null; run.look(null); yield 0.15; run.release();
+    rises(hero); hero.gaze = null; run.look(null); yield 0.3; run.release();
+  }
+  // Old boards, old iron, cloth: what it does under his hands.
+  yields(m, what) {
+    const { ui, audio, stage } = this.ctx, { fx } = stage, p = { x: m.x, y: 0.5, z: m.z + 0.1 }, { id } = m;
+    if (what === 'grips') { if (id === 'chest') audio.stuff?.('lid', { dur: 0.5, gain: 0.55, rate: 1.1 }); else if (id === 'bag') audio.stuff?.('cloth', { dur: 0.5, gain: 0.45, rate: 0.8 }); }
+    else if (what === 'gives') {
+      if (id !== 'bag') { const was = m.sprite, now = stage.sprite?.(id + '_open', m.x, m.z, { flip: m.flip }); if (now) { m.sprite = now; was?.remove(); } } fx.dust(p, id === 'bag' ? 0.25 : 0.4, id === 'bag' ? 3 : 6); ui.buzz(id === 'barrel' ? 22 : 10);
+      if (id === 'barrel') { audio.stuff?.('snap', { dur: 0.3, gain: 0.7, rate: 0.8 }); audio.stuff?.('knock', { dur: 0.2, gain: 0.8, rate: 0.7 }); fx.chips?.({ ...p, y: 0.95 }, { x: 0, y: 1, z: 0.3 }, 10, 'wood'); stage.cam?.shake?.(0.08, 0.3); }
+    } else if (id !== 'bag') { audio.stuff?.('knock', { dur: 0.2, gain: id === 'chest' ? 0.5 : 0.35, rate: id === 'chest' ? 0.75 : 1 }); if (id === 'chest') ui.buzz(14); }
   }
   // What was in there. What he does not want stays in it. gone(t): this one is not there any more.
   *lays(m, gone = null) {
@@ -183,10 +189,10 @@ export class Marks {
   // Somebody who had his hands. He takes his own things off him, and what he takes is not on him any more.
   *body(m) {
     const { hero, audio, stage } = this.ctx, run = this.run;
-    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); hero.body.anim.pose('kneel'); run.look((m.x + hero.x) / 2, Math.min(m.z, hero.z) - 2.6, 1, 1.45); yield 0.4;
+    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); run.look((m.x + hero.x) / 2, Math.min(m.z, hero.z) - 2.6, 1, 1.45); yield 0.4;
     audio.stuff?.('cloth', { dur: 0.8, gain: 0.42, rate: 0.82 }); stage.fx.dust({ x: m.x, y: 0.05, z: m.z }, 0.3, 3); yield 0.35;
     yield* this.lays(m, (t) => this.bares(m.him, t)); run.lines.busy = Math.max(run.lines.busy, 2.7); run.lines.weight = 1;
-    hero.body.anim.pose(null); hero.gaze = null; run.look(null); yield 0.15; run.release();
+    rises(hero); hero.gaze = null; run.look(null); yield 0.15; run.release();
   }
   bares(e, t) {
     const b = e.body, { kit } = this.ctx, on = t.kind === 'wear' && this.on(t); if (!b || b.gone) return;
@@ -198,21 +204,21 @@ export class Marks {
   // Behind a stone, under a plank.
   *stash(m) {
     const { hero, audio } = this.ctx, run = this.run; m.done = true;
-    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); hero.body.anim.pose('kneel'); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.5;
-    yield* this.gives(m.coins ? { coins: m.coins } : m.found, m); hero.body.anim.pose(null); hero.gaze = null; run.look(null); yield 0.1; run.release();
+    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.5;
+    yield* this.gives(m.coins ? { coins: m.coins } : m.found, m); rises(hero); hero.gaze = null; run.look(null); yield 0.1; run.release();
   }
 
   // ---- a hand still closed on something -----------------------------------------------------------------------------
   *loot(m) {
     const { hero, audio } = this.ctx, run = this.run; m.done = true;
-    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); hero.body.anim.pose('kneel'); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.38;
-    yield* this.offers(offer(run), m); hero.body.anim.pose(null); hero.gaze = null; run.look(null); yield 0.12; run.release();
+    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.38;
+    yield* this.offers(offer(run), m); rises(hero); hero.gaze = null; run.look(null); yield 0.12; run.release();
   }
   // What he had thrown away, or laid down himself. He has touched it: he wants to see it again.
   *rest(m) {
-    const { hero, net } = this.ctx, run = this.run; run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); hero.body.anim.pose('kneel'); yield 0.3;
+    const { hero, net } = this.ctx, run = this.run; run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); yield 0.3;
     yield* this.offers(m.items, m, { kept: (t) => { m.items.splice(m.items.indexOf(t), 1); if (m.uid) net?.say('took', { i: m.uid, l: m.items.map(plain) }); }, left: () => {} }); m.done = !m.items.length; m.away = false; m.asked = true;
-    hero.body.anim.pose(null); hero.gaze = null; run.look(null); yield 0.12; run.release();
+    rises(hero); hero.gaze = null; run.look(null); yield 0.12; run.release();
   }
 
   // ---- the fire -----------------------------------------------------------------------------------------------------
@@ -220,7 +226,7 @@ export class Marks {
     const { hero, ui, audio, stage } = this.ctx, run = this.run;
     run.hold(); m.done = true;
     hero.gaze = yawOf(m.x - hero.x, m.z - hero.z);
-    hero.body.anim.pose('kneel');
+    kneels(hero);
     run.look(m.x, m.z, 0.55, 1.16);
     audio.play('fire_ignite', { gain: 0.5, rate: 0.9 }); audio.loop('fire', { gain: 1, fade: 1.5 });
     yield 0.7;
@@ -229,7 +235,7 @@ export class Marks {
     run.g.juice.souls({ x: m.x, z: m.z }, 0.4, 9);                    // the fire gives back what the night took
     yield 2.3;
     run.look(null); yield* this.offers(offer(run, 1, { weapon: 0.35 }), m);
-    hero.body.anim.pose(null); hero.gaze = null; run.look(null);
+    rises(hero); hero.gaze = null; run.look(null);
     audio.loop('fire', { gain: 0.45, fade: 2 });
     yield 0.2;
     run.release();

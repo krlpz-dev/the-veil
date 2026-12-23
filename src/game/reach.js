@@ -1,0 +1,40 @@
+import { clamp, lerp, smooth, wrapPi, yawOf } from '../core/mathx.js';
+import { air } from '../world/collide.js';
+import { FROM } from '../anim/opens.js';
+
+// What he does with his hands when there is nobody to fight: he goes in front of something, kneels, opens it, looks for what is in it, gets up. The gestures are in src/anim/opens.js; here is where he stands for them, and when.
+const kind = (h) => (h.ready ? h.kit : h.kit === 'spear' ? 'easy' : 'free');       // as in casts.js: what is in his hands
+const play = (h, what, o) => { const { anim } = h.body, name = `${what}_${kind(h)}`; if (!anim.clips.has?.(name)) return null; anim.pose(name, { from: 0, loop: false, blend: 0.14, ...o, ...(o?.next && { next: `${o.next}_${kind(h)}` }) }); return anim.clips.get(name).def.marks; };
+
+// One knee on the ground, and his left hand looks for it. He stays there until he gets up.
+export const kneels = (h) => { if (!play(h, 'down', { next: 'seek' })) h.body.anim.pose('kneel'); };
+export const rises = (h) => { const s = h.body.anim.still; if (!s) return; if (/^(seek|over_chest|over_bag|down|open_chest|open_bag)_/.test(s.name)) play(h, 'up', { ends: true, blend: 0.18 }); else h.body.anim.pose(null, { blend: 0.35 }); };
+
+// From which side he opens it, best first: degrees, from the side one sees towards the side its front looks at. One has to see his hands: he is never quite in the way.
+const SIDES = { chest: [48, 60, 36, 72, 24, 88, 8], bag: [70, 56, 84, 40, 100, 20], barrel: [-76, -62, -90, -48, -104, 60, 90] }, SOLID = { chest: 0.42, bag: 0.12, barrel: 0.34 }, BODY = 0.24, WIDE = 0.6;     // metres
+export const front = (m, w) => {
+  const f = m.flip ? -1 : 1, R = FROM[m.id]; for (const d of SIDES[m.id]) { const a = (d * f * Math.PI) / 180, x = m.x + Math.sin(a) * R, z = m.z + Math.cos(a) * R; if (!w || air(x, z, x, z, w, 0) > BODY) return { x, z, a }; }
+  const a = (SIDES[m.id][0] * f * Math.PI) / 180; return { x: m.x + Math.sin(a) * R, z: m.z + Math.cos(a) * R, a, shut: true };
+};
+// Which way round, when it is between him and the place: the shorter one where nothing stands. The angle he still has to go.
+const round = (h, m, p, w) => { const d = wrapPi(p.a - yawOf(h.x - m.x, h.z - m.z)), R = FROM[m.id] + 0.12, free = (all) => { for (let k = 0.3; k < 0.95; k += 0.2) { const a = p.a - all * (1 - k), x = m.x + Math.sin(a) * R, z = m.z + Math.cos(a) * R; if (air(x, z, x, z, w, 0) < BODY * 0.8) return false; } return true; }; return Math.abs(d) < WIDE || !w || free(d) || !free(d - Math.sign(d) * Math.PI * 2) ? Math.sign(d) : -Math.sign(d); };
+// How far he has to go: a chest turns its front to where he comes from.
+export const walk = (h, m, w) => { const p = front(m, w), d = Math.abs(wrapPi(p.a - yawOf(h.x - m.x, h.z - m.z))); return d * 1.1 + (p.shut ? 3 : 0); };
+
+// In front of it, his hands free, and looking at it.
+export function* comes(ctx, m) {
+  const { hero, world } = ctx, p = front(m, world), way = round(hero, m, p, world), on = { x: p.x, z: p.z, speed: hero.pace }, R = FROM[m.id] + 0.12; let t = 0; hero.frees(); hero.auto = on;
+  yield (dt) => {
+    if ((t += dt) > 4 || hero.auto !== on) return true; const a = yawOf(hero.x - m.x, hero.z - m.z), d = wrapPi(p.a - a), left = Math.sign(d) === way ? Math.abs(d) : Math.PI * 2 - Math.abs(d), by = left > WIDE && left < Math.PI * 2 - 0.4, q = a + way * 0.55;
+    const x = by ? m.x + Math.sin(q) * R : p.x, z = by ? m.z + Math.cos(q) * R : p.z; if (x !== on.x || z !== on.z) { on.x = x; on.z = z; on.near = 1e9; } return false;
+  };
+  hero.auto = null; if (Math.hypot(hero.x - p.x, hero.z - p.z) > 0.45) { p.x = hero.x; p.z = hero.z; }            // something was in the way: from where he stands, then
+  const yaw = yawOf(m.x - p.x, m.z - p.z), s = hero.body.sheath, x0 = hero.x, z0 = hero.z; hero.gaze = yaw; t = 0; yield (dt) => { t += dt; const k = smooth(clamp(t / 0.2)); hero.x = lerp(x0, p.x, k); hero.z = lerp(z0, p.z, k); return t > 1.1 || (k >= 1 && Math.abs(wrapPi(hero.yaw - yaw)) < 0.3 && s?.state !== 'in' && !(s?.at && s.state === 'hand')); };
+}
+// He opens it. on(what): 'grips', his hands are on it; 'gives', it gives way; 'open'.
+export function* opens(ctx, m, on) {
+  const { hero } = ctx, k = play(hero, `open_${m.id}`, { next: `over_${m.id}` }) || { grips: 0.4, gives: 0.55, open: 0.7, end: 0.9 }; if (!hero.body.anim.still?.name.startsWith('open')) kneels(hero);
+  let t = 0; for (const what of ['grips', 'gives', 'open']) { yield k[what] - t; t = k[what]; on(what); } yield k.end - t;
+}
+// It has been open for a long time: he bends over it again.
+export const leans = (hero, m) => { if (m.id === 'barrel' ? !play(hero, 'over_barrel', { loop: true, blend: 0.4 }) : !play(hero, 'down', { next: `over_${m.id}` })) kneels(hero); };

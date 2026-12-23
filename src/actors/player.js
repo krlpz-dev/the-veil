@@ -66,6 +66,8 @@ export class Player {
   }
   // What his clothes keep of a blow there.
   cloth(seg) { return this.keeps?.[seg] || 0; }
+  // He needs his hands, and nobody is near: the weapon goes back where it sleeps now.
+  frees() { if (this.phase === 'free' && !this.foe && !this.threatNear(PEACE.near)) { this.armed = false; this.calm = PEACE.wait; } }
   // Nothing has begun yet: it sleeps.
   asleep() { this.armed = false; this.first = true; this.calm = PEACE.wait; this.body?.sheath?.sleep(); }
   place(x, z, yaw) { this.skewer = null; if (this.snapped) this.letGo(); this.body?.tidy?.(); this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
