@@ -9,6 +9,9 @@ import { patient } from './game/net.js';
 import { Beat, remember, remembered } from './gfx/pace.js';
 import { GEAR } from './data/wear.js';
 import { Shelf } from './game/kept.js';
+import { turns } from './turns.js';
+
+turns();
 
 // The life he has left without meaning to, if there is one (src/game/kept.js). ?keep=b: another shelf, for two pages of one phone (tests).
 const shelf = new Shelf(new URLSearchParams(location.search).get('keep') || ''), left = shelf.read();
@@ -22,7 +25,7 @@ async function load(ui, audio) {
   const [{ makeKit }, { Game }, { makeT }] = await Promise.all([import('./game/kit.js'), import('./game/game.js'), import('./game/testapi.js')]);
   const kit = await makeKit({ canvas, ui, audio, quality: num('width', 540), adaptive: !still && !q.has('width'), level: remembered(), pack: flag('pack') });
   let now = []; const game = (window.GAME = new Game(kit)), size = () => { const to = [innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3)]; if (to.some((v, i) => v !== now[i])) kit.stage.resize(...(now = to)); };
-  size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250)); turns();
+  size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
   await kit.loader.first((v) => { ui.progress = v; eye?.half(1, v * 0.8); });
   window.T = makeT(game, still);
   game.run.rift.sure = flag('rift'); game.run.trader.sure = flag('trader'); game.run.meets.sure = q.get('meet'); game.run.casket.sure = q.get('casket'); game.run.foe = q.get('foe'); game.run.sign = q.get('sign'); game.run.rare = q.get('rare'); game.run.ledge.sure = q.get('ledge'); game.run.lake.sure = flag('lake'); game.run.views.sure = q.get('view');
@@ -38,9 +41,6 @@ async function load(ui, audio) {
   window.READY = true;
   return game;
 }
-
-// The phone may be held either way. One that was installed when the game only stood upright would keep it so until its icon is made again: it is told here. Elsewhere a page has no say in it.
-function turns() { try { screen.orientation?.lock?.('any')?.catch?.(() => {}); } catch { /* the phone decides */ } }
 
 // ?wear=hood,coat,boots for whoever wants to see him in something.
 const dressed = (l) => Object.fromEntries(l.split(',').filter((id) => GEAR[id]).map((id) => [GEAR[id].on, id]));

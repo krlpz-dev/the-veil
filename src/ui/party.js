@@ -64,7 +64,7 @@ class Knife extends Sheet {
 }
 
 export class PartyView {
-  constructor(ui, party, { page = () => { const u = new URL(location.href); u.searchParams.delete('new'); u.hash = ''; return u.href.replace(/[?#]+$/, ''); } } = {}) { this.ui = ui; this.party = party; this.page = page; this.words = ui.texts.PARTY; this.points = new Map(); this.shown = [false, false, false]; party.on((what, seat) => this.heard(what, seat)); }
+  constructor(ui, party, { page = () => { const u = new URL(location.href); u.searchParams.delete('new'); u.searchParams.delete('app'); u.hash = ''; return u.href.replace(/[?#]+$/, ''); } } = {}) { this.ui = ui; this.party = party; this.page = page; this.words = ui.texts.PARTY; this.points = new Map(); this.shown = [false, false, false]; party.on((what, seat) => this.heard(what, seat)); }
   // What the game asks before each life, and what the door says when it opens.
   through(run) { return this.party.through(run); }
   begins() { return this.party.begins(); }
