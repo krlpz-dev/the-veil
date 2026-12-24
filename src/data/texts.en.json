@@ -1113,7 +1113,7 @@
     },
     "espadon": {
       "name": "Greatsword",
-      "line": "A sword as long as a man, made to be held with both hands."
+      "line": "A very long sword, held with both hands."
     },
     "fauchon": {
       "name": "Falchion",
@@ -1133,7 +1133,7 @@
     },
     "pic": {
       "name": "War Pick",
-      "line": "A curved steel beak that pierces armour."
+      "line": "A curved steel point that pierces armour."
     },
     "barbue": {
       "name": "Bearded Axe",
@@ -1189,7 +1189,7 @@
     },
     "bourreau": {
       "name": "Executioner’s Sword",
-      "line": "A wide blade with a round end, made to cut and never to stab."
+      "line": "A wide blade with a round end, once used for executions."
     },
     "bardiche": {
       "name": "Bardiche",
@@ -1201,7 +1201,7 @@
     },
     "crochue": {
       "name": "Curved Sword",
-      "line": "A long curved blade, made to cut."
+      "line": "A long curved blade with a fine edge."
     },
     "pertuisane": {
       "name": "Partisan",
@@ -1336,7 +1336,7 @@
     },
     "boucle": {
       "name": "Iron Buckle",
-      "line": "A wide iron buckle, as thick as a finger.",
+      "line": "A wide, thick iron buckle.",
       "effect": "It protects the chest a little."
     },
     "ceinture": {
@@ -1477,7 +1477,7 @@
     "blackboots": {
       "name": "Black Boots",
       "line": "They leave no print on the ground.",
-      "effect": "They protect the legs very well, and stepping aside takes less than half the breath."
+      "effect": "They protect the legs very well, and stepping aside costs much less breath."
     },
     "blackhood": {
       "name": "Black Hood",
@@ -1512,7 +1512,7 @@
     "plumes": {
       "name": "Crow Mantle",
       "line": "",
-      "effect": "Dodging costs less breath."
+      "effect": "Stepping aside costs less breath."
     },
     "blackcoat": {
       "name": "Black Coat",
@@ -1726,7 +1726,7 @@
     },
     "bone_step": {
       "name": "Black Heel",
-      "line": "A black heel bone that leaves no mark on the ground.",
+      "line": "A black heel bone that cannot be felt in the hand.",
       "effect": "Break it to come back a few steps further on, once."
     },
     "bone_leech": {
