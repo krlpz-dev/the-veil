@@ -11,13 +11,15 @@ import { WORKS } from './works.js';
 //   named()     something somebody could write the name of (null: he knows of nothing)     names()   it is what he will find next
 //   wakes()     a candle has been lit for a dead man: whoever he lays down gives him back a little of his life, until the next fire
 //   sews()      an old woman has sewn up his wounds, and his lips: he cannot drink until the thread gives way
+//   pays(n)     an old man has been paid for a grave (burier.js): whoever dies now is laid in it with all he had (tomb.js). owed(): he will not dig it any more, and what was given for it comes back
+//   ropes()     a man who lives where the land ends has tied one round his waist (stayer.js): once, whatever throws him over an edge, it holds him (tether.js)
 //   lucky()     something that was going to die has flown away: one more level of luck, for the rest of his life. It weighs on what he finds (pockets.js, marks.js) and on what he plays for
 const PLACES = 4, WARMTH = 0.006, COVERED = 900, FAR = 7;                      // how many places a guard and a flame last, this one with them; parts of his life a second; seconds, more than any place takes; metres: from there one hears that somebody was stopped
 const BACK = 0.07;                                                             // of his life, for each of those he lays down
 
 export class Boons {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.reset(); }
-  reset() { this.guard = this.warm = this.luck = this.sewn = 0; this.covered = this.crossed = this.wake = false; this.work = this.next = this.name = null; }
+  reset() { this.guard = this.warm = this.luck = this.sewn = this.paid = 0; this.covered = this.crossed = this.wake = this.roped = false; this.work = this.next = this.name = null; }
 
   // ---- what they give ---------------------------------------------------------------------------------------------------
   guards() { this.guard = PLACES; }
@@ -26,6 +28,9 @@ export class Boons {
   wakes() { this.wake = true; }
   sews() { this.sewn = PLACES; this.ctx.wounds.rest(); this.ctx.growth.give(9); }
   lucky() { this.luck++; }
+  pays(n) { this.paid = n; }
+  ropes() { this.roped = true; }
+  owed() { const n = this.paid; this.paid = 0; return n; }
   named() { const { run } = this, { things } = this.ctx, free = (id) => !run.offered.has(id) && !things.has(id); if (!this.next || !free(this.next)) { const list = Object.keys(KINDS).filter(free); this.next = list.length ? run.rng.pick(list) : null; } return this.next && RELICS[this.next].name; }
   names() { this.name = this.next; this.next = null; this.here = this.ctx.build; }
 

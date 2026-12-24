@@ -17,7 +17,7 @@ const RING = [[90, 110, 70], [130, 152, 180], [46, 22, 0]], APART = 1.05;       
 const ROOM = 0.6, BODY = 0.26, HEAP = 0.42, OUT = 1.5;                                         // metres: free round it; round whoever sits; how large it is; and how fast it keeps the others off it
 const TAKES = 1.7, DIES = 0.9, SINKS = 1.5, SMOKES = 5;                                        // seconds: until it burns high, until it is out, until nothing is left of it, until its smoke stands above it
 const LIFE = [0.55, 1.35, 2.15], SHARE = 0.42, GIVES = 3.1;                                    // when what was his comes back to him, how much of it each time; and when he looks at what lies beside it
-const LOUD = 0.95, LOW = 0.45, HEARD = 11, CALLED = 5.5, THUMB = 0.35;
+const LOUD = 0.95, LOW = 0.45, HEARD = 11, CALLED = 5.5, THUMB = 0.35, SETTLES = 24;         // SETTLES: pictures, until a body has come down to where a posture wants it
 const CALLS = new Set(['line', 'load', 'dodge', 'parry', 'cast']);                             // what his right thumb can say to get him up
 
 export class Fires {
@@ -138,6 +138,9 @@ export class Fires {
     }
     return null;
   }
+  // He has been sitting there since before a page went out (stayer.js). holds: what he has in his hand.
+  finds(f, holds = null) { const { hero } = this.ctx, b = hero.body, p = this.seat(f); if (!p) return false; hero.place(p.x, p.z, yawOf(f.x - p.x, f.z - p.z)); hero.gaze = hero.yaw; camps(b.asset); b.anim.pose('camp_knee', { loop: true, blend: 0 }); if (holds) b.bring(holds); this.takes(f, p.a, true); this.lies(); for (let i = 0; i < SETTLES; i++) b.update(1 / 60); return true; }
+  *stays(f) { try { this.begins(f); yield* this.sits(f, null); } finally { this.ends(); } }
   // There, by the shorter way round it. False: something has come between. Where he cannot go, he stays where he is.
   *goes(f, p) {
     const gen = comes(this.ctx, f, p, AWAY), on = () => this.still(f) && !this.wants(); let r = gen.next(); while (!r.done) { const y = r.value; if (typeof y === 'function') yield (dt) => y(dt) || !on(); else yield y; if (!on()) { gen.return(); this.ctx.hero.auto = null; return false; } r = gen.next(); }
@@ -146,10 +149,10 @@ export class Fires {
   *turns(yaw) { const { hero } = this.ctx; let t = 0; hero.frees(); hero.gaze = yaw; yield (dt) => { t += dt; const s = hero.body.sheath; return !this.still() || t > 1.1 || (Math.abs(wrapPi(hero.yaw - yaw)) < 0.25 && s?.state !== 'in' && !(s?.at && s.state === 'hand')); }; this.lies(); return this.still(); }
   // What has no place on him is on the ground at his side.
   lies() { const b = this.ctx.hero.body; b.lies = !!b.weapon && !b.sheath?.away; }
-  // how: the gesture that takes him to the ground. What he has lost comes back in three times, and he stays there.
+  // how: the gesture that takes him to the ground, if he is not there yet. What he has lost comes back in three times, and he stays there.
   *sits(f, how) {
-    const { hero, relics, wounds, magic, mind, net, director, things, audio } = this.ctx, run = this.run, { anim } = hero.body, set = camps(hero.body.asset), a = yawOf(hero.x - f.x, hero.z - f.z), sat = (this.sat = { f, t: 0 }), end = set.get(how).def.marks.end, on = () => this.still(f) && !this.wants(); let n = 0;
-    anim.pose(how, { from: 0, loop: false, blend: 0.16, next: net?.busy && net.seat % 2 ? 'camp_knee' : 'camp_rest' }); this.takes(f, a, true); this.ear = 0; if (!f.made) this.ctx.audio.loop('fire', { gain: LOUD, fade: 1.5 });
+    const { hero, relics, wounds, magic, mind, net, director, things, audio } = this.ctx, run = this.run, { anim } = hero.body, set = camps(hero.body.asset), a = yawOf(hero.x - f.x, hero.z - f.z), sat = (this.sat = { f, t: 0 }), end = how ? set.get(how).def.marks.end : 0, on = () => this.still(f) && !this.wants(); let n = 0;
+    if (how) anim.pose(how, { from: 0, loop: false, blend: 0.16, next: net?.busy && net.seat % 2 ? 'camp_knee' : 'camp_rest' }); this.takes(f, a, true); this.ear = 0; if (!f.made) this.ctx.audio.loop('fire', { gain: LOUD, fade: 1.5 });
     yield (dt) => (sat.t += dt) > end || !this.still(f); if (!this.still(f)) return; sat.t = 0;
     wounds.rest(); if (things.mends()) audio.stuff?.('strike', { dur: 0.5, gain: 0.3, rate: 0.7 }); if (!f.known) { f.known = true; this.ctx.bus.emit('deed', { of: 'fires' }); magic.mend(); mind.rests(); run.lines.fire(); }                     // the first time it gives back everything
     yield (dt) => { sat.t += dt; if (n < LIFE.length && sat.t > LIFE[n]) { n++; if (hero.light < relics.maxLight - 0.005) { run.g.juice.souls({ x: f.x, z: f.z }, SHARE, 5); this.ctx.stage.fx.embers({ x: f.x, y: 0.4, z: f.z }, 5); } } return sat.t > GIVES || !on(); };

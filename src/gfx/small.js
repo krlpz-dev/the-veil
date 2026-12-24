@@ -5,7 +5,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 const GOLD = [0.75, 0.47, 0.13], CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WAX = [0.72, 0.64, 0.49], WORN = [0.4, 0.38, 0.345], IRON = [0.052, 0.055, 0.061], RIM = [0.135, 0.139, 0.147], RUST = [0.085, 0.055, 0.038], NIGHT = [0.0055, 0.0058, 0.0075], FELT = [0.034, 0.025, 0.019];
 
 const HIDE = [0.24, 0.16, 0.1], BRASS = [0.5, 0.39, 0.17];
-const LOG = [0.105, 0.078, 0.055], SPLIT = [0.42, 0.32, 0.2], STICK = [0.17, 0.135, 0.1], FLINT = [0.06, 0.064, 0.072];
+const LOG = [0.105, 0.078, 0.055], HEMP = [0.36, 0.27, 0.16], SPLIT = [0.42, 0.32, 0.2], STICK = [0.17, 0.135, 0.1], FLINT = [0.06, 0.064, 0.072];
 const shape = (pos, col) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); g.computeVertexNormals(); return g; };
 // rings: [radius, height, colour of the band that ends there]. n: sides. grain: how much darker some of them are.
 function wheel(rings, n = 9, pos = [], col = [], grain = 0) {
@@ -50,6 +50,12 @@ function wing(k) {
 // Roots, each of them through its points, as thick as that at one end and at the other: round, with knots, and furrows that run along them. In metres, from the middle of whoever sits in them; x to his left, z in front of him.
 // part: what is left of one that has been cut, and it is pale there. The points of the others are where they are lost behind the tree or in the ground.
 const BARK = [0.060, 0.057, 0.053], SAP = [0.34, 0.28, 0.20], SIDES = 8;
+// A rope round a waist: half of it across, half of it from front to back, and where its middle is. It goes round twice, is tied in front, and what is left of it hangs in a coil at his side.
+function girdle(a, b, z) {
+  const g = bone((t) => { const w = t * 12.5664 + 0.3; return [Math.sin(w) * a, 0.065 + (t * 2 - 1) * 0.0125 - 0.012 * Math.cos(w), z + Math.cos(w) * b]; }, () => 0.0118, 60, 5, [], [], HEMP);
+  bone((t) => [0.028 + 0.05 * t, 0.058 + 0.018 * Math.sin(t * 3.1416), z + b + 0.010], () => 0.021, 4, 6, ...g, HEMP); for (const [x, l, out] of [[0.040, 0.20, 0.012], [0.072, 0.14, 0.03]]) bone((t) => [x + out * t, 0.055 - l * t, z + b + 0.012 + 0.016 * Math.sin(t * 3.1416)], () => 0.0095, 6, 5, ...g, HEMP);
+  bone((t) => { const w = t * 18.85; return [a + 0.012 + 0.014 * (t * 2 - 1), -0.045 + 0.105 * Math.cos(w), z - 0.02 + 0.062 * Math.sin(w) * (1 - 0.18 * Math.cos(w))]; }, () => 0.0112, 54, 5, ...g, HEMP); return shape(...g);
+}
 function roots(list) {
   const pos = [], nor = [], col = [];
   list.forEach(([points, [thick, thin], part = [0, 1]], id) => {
@@ -86,7 +92,22 @@ function casket(open) {
   put([0, 0.031, 0], [0.066, 0.009, 0.040], EBONY, true); put([0, 0.044, 0], [0.052, 0.005, 0.029], EBONY, true); for (const x of [-0.060, 0.060]) put([x, 0.032, 0], [0.007, 0.010, 0.0425], GILT, true); put([0, 0.050, 0], [0.010, 0.003, 0.010], GILT, true); put([0, 0.024, 0.043], [0.010, 0.013, 0.003], GILT, true);
   if (open) { put([0, 0.0225, 0], [0.057, 0.0015, 0.033], SILK); put([0, 0.028, 0.004], [0.012, 0.006, 0.009], GEM); } return shape(...g);
 }
+// A leaf of paper on the ground, written on, and a fire has been at one of its corners.
+function paper(burnt) {
+  const pos = [], col = [], W = 6, H = 9, at = (i, j) => { const u = i / W - 0.5, v = j / H - 0.5; return [u * 0.2, 0.004 + 0.03 * Math.max(0, u * burnt + v - 0.35) + 0.012 * Math.max(0, -u * burnt - v - 0.3) + 0.0016 * Math.sin(i * 2.1 + j * 1.3), v * 0.28]; };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const u = (i + 0.5) / W - 0.5, v = (j + 0.5) / H - 0.5, e = u * burnt * 1.1 + v + 0.09 * Math.sin(i * 3.7 + j * 2.3); if (e > 0.56) continue; const [p, q, r, t] = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)], ends = W - 1 - ((j * 5) % 3), c = (e > 0.46 ? CHAR : e > 0.3 ? BROWN : j > 0 && j < H - 1 && i > 0 && i < ends && j % 2 ? WRITTEN : PAPER).map((v) => v * (0.86 + 0.14 * Math.sin(i * 5.3 + j * 7.1)));
+    pos.push(...p, ...q, ...r, ...p, ...r, ...t); for (let k = 0; k < 6; k++) col.push(...c);
+  }
+  return [pos, col];
+}
+const PAPER = [0.33, 0.29, 0.215], WRITTEN = [0.245, 0.212, 0.155], BROWN = [0.15, 0.095, 0.05], CHAR = [0.018, 0.015, 0.013], TIN = [0.2, 0.205, 0.21], SHINE = [0.36, 0.365, 0.37], BREW = [0.03, 0.022, 0.016], GLASS = [0.3, 0.34, 0.35];
 const MAKE = {
+  leaf: () => shape(...paper(1)), leaf_b: () => shape(...paper(-1)),
+  // tin, with something dark in it
+  cup: () => { const g = wheel([[0, 0, TIN], [0.034, 0, TIN], [0.037, 0.006, TIN], [0.036, 0.066, TIN], [0.040, 0.074, SHINE], [0.036, 0.074, SHINE], [0.034, 0.058, TIN], [0, 0.058, BREW]], 10); bone((t) => [0.036 + 0.026 * Math.sin(t * 3.1416), 0.016 + t * 0.044, 0], () => 0.0045, 6, 4, ...g, TIN); return shape(...g); },
+  // two glasses that touch each other
+  lunettes: () => { const g = [[], []]; for (const x of [-0.036, 0.036]) { const a = g[0].length / 3; for (let i = 0; i < 12; i++) { const p = (i / 12) * 6.2832, q = ((i + 1) / 12) * 6.2832; g[0].push(x, 0.004, 0, x + Math.cos(q) * 0.029, 0.004, Math.sin(q) * 0.029, x + Math.cos(p) * 0.029, 0.004, Math.sin(p) * 0.029); } for (let i = a; i < g[0].length / 3; i++) g[1].push(...GLASS); bone((t) => [x + Math.cos(t * 6.2832) * 0.03, 0.004, Math.sin(t * 6.2832) * 0.03], () => 0.0034, 14, 4, ...g, SHINE); } return shape(...g); },
   flask: () => shape(...wheel([[0, -0.085, DARK], [0.036, -0.085, DARK], [0.052, -0.05, CLAY], [0.056, -0.005, CLAY], [0.045, 0.04, CLAY], [0.02, 0.068, DARK], [0.016, 0.1, CLAY], [0.024, 0.108, PALE], [0.012, 0.108, DARK]])),
   // the same without its cork: one sees the dark in its neck
   vial: () => shape(...wheel([[0, -0.085, DARK], [0.036, -0.085, DARK], [0.052, -0.05, CLAY], [0.056, -0.005, CLAY], [0.045, 0.04, CLAY], [0.02, 0.068, CLAY], [0.016, 0.088, CLAY], [0.025, 0.096, PALE], [0.013, 0.094, DARK], [0, 0.07, DARK]])),
@@ -182,6 +203,8 @@ const MAKE = {
   // the roots of a tree round an old man who sits at its foot; and what is left of them when they have been cut
   roots_hold: () => roots([...OVER, ...ASIDE, ...THIN]),
   roots_cut: () => roots([...ASIDE, ...THIN, ...OVER.flatMap(([p, r], i) => [[p, r, [0, i > 2 ? 0.14 : 0.26]], [[...p].reverse(), [r[1], r[0]], [0, i > 2 ? 0.15 : 0.22]]])]),
+  // a rope one has tied round one's waist (src/data/girdle.js). In metres, from his hips
+  girdle_shirt: () => girdle(0.184, 0.143, 0.022), girdle_jerkin: () => girdle(0.207, 0.153, 0.018), girdle_coat: () => girdle(0.230, 0.168, -0.012),
   bone_hush: () => shape(...bone(curve(0.03, -1.9, 2.4), (t) => 0.007 + 0.006 * knob(t, 0, 0.16), 8, 5)),
   // what a fist has not let go of: two turns of a gold chain that hang out of it, and a cup crushed between the fingers
   hoard: () => { const g = bone((t) => [0.05 * Math.sin(t * 6.2832), -0.05 - 0.24 * Math.sin(t * 3.1416), 0.04 + 0.03 * Math.cos(t * 6.2832)], (t) => 0.011 + 0.006 * Math.abs(Math.sin(t * 44)), 44, 5, [], [], GOLD); bone((t) => [0.02 + 0.045 * Math.sin(t * 6.2832), -0.04 - 0.16 * Math.sin(t * 3.1416), -0.03 + 0.03 * Math.cos(t * 6.2832)], (t) => 0.009 + 0.006 * Math.abs(Math.sin(t * 36)), 36, 5, ...g, GOLD); return shape(...wheel([[0.05, 0.1, GOLD], [0.036, 0.04, GOLD], [0.02, -0.02, GOLD], [0.05, -0.08, GOLD]], 9, ...g)); },

@@ -6,6 +6,10 @@ import { J } from '../anim/skeleton.js';
 import { villager } from '../data/wear.js';
 import { BIRD, standing } from '../gfx/small.js';
 import { getsUp, sits } from './reach.js';
+import { Burier } from './burier.js';
+import { Copyist } from './copyist.js';
+import { Stayer } from './stayer.js';
+import { Teller } from './teller.js';
 import { Candle, Lit, Someone, none, onHead, wears } from './someone.js';
 import { offer } from './loot.js';
 import { Coach, Glass, Walled } from './shut.js';
@@ -17,7 +21,7 @@ import { thing } from './things.js';
 //   here              he is still there, and can be spoken to           gone       there is nothing left of him: his place is free
 //   update(dt)        every picture                                     struck(c)  steel has found him. c: { x, y, z, dir }
 //   turns(how)        he has been answered. The page still hides him    *ends(how) the page has gone out: what one gets
-//   page()            what his page has that the others have not: ways, which answers there are for whoever has not everything; what the painting needs to know (src/ui/meet.js)
+//   page()            what his page has that the others have not: ways, which answers there are for whoever has not everything; price, how many coins an answer costs; what the painting needs to know (src/ui/meet.js)
 //   stays(how)        this answer changes nothing: he waits, and one can come back to him
 //   hears(id)         he says this now, to him or to one of the others (VOICES). True when something about him is not as it was afterwards
 //   not(ctx)          (static) he is not there at all for somebody who has this already
@@ -439,4 +443,4 @@ export class Ring {
 }
 
 export const STRANGERS = { chien_garde: Master, anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players,
-  homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled, couturiere: Seamstress, nourrice: Nurse, anneau_oeil: Ring };
+  homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled, couturiere: Seamstress, nourrice: Nurse, anneau_oeil: Ring, dernier_fossoyeur: Burier, compte_vivants: Teller, erudit_mourant: Copyist, deux_tasses: Stayer };

@@ -13,9 +13,11 @@ const SEES = 6, TURNS = 1.1, WALKS = 0.95, FAR = 8.2, FADES = 0.9;             /
 export class Someone {
   constructor(me, look, weapon, first) {
     this.me = me; this.here = true; this.gone = false; this.nid = 'met'; this.first = first; this.body = null; const { ctx, at } = me, { x, z } = at.him || at, make = () => {
-      if (this.over) return; const b = (this.body = ctx.makeBody('hero', weapon, { hero: true, look })); b.x = x; b.y = 0; b.z = z; b.yaw = at.yaw; if (b.asset?.clips?.skel) poses(b.asset, this.makes); this.stands(b); this.has?.(b); b.update(1 / 60); this.after?.(0);
-    }, wait = ctx.kit.clothes?.(look); if (wait) wait.then(make, make); else make();
+      if (this.over) return; const b = (this.body = ctx.makeBody(this.char, weapon, { hero: this.char === 'hero', look })); b.x = x; b.y = 0; b.z = z; b.yaw = at.yaw; if (b.asset?.clips?.skel) poses(b.asset, this.makes); this.stands(b); this.has?.(b); b.update(1 / 60); this.after?.(0);
+    }, wait = [ctx.kit.clothes?.(look), this.char !== 'hero' && ctx.kit.bodies?.([{ type: this.char }])].filter((p) => p?.then); if (wait.length) Promise.all(wait).then(make, make); else make();
   }
+  // Whose movements he has.
+  get char() { return 'hero'; }
   stands(b) { b.anim.pose(this.first, { loop: true, blend: 0 }); }
   // Another posture. Behind a page nothing moves: he is found in it when it goes out.
   holds(name, slow = 0.9) { this.first = name; this.body?.anim.pose(name, { loop: true, blend: this.me.run.g.paused ? 0 : slow }); }
@@ -23,11 +25,11 @@ export class Someone {
     const { body: b, me: { at, ctx: { hero } } } = this, dx = hero.x - b.x, dz = hero.z - b.z, off = Math.atan2(dx, dz) - b.yaw, turn = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))); if (at && hero.alive && Math.hypot(dx, dz) < SEES && turn < TURNS) b.look(hero.x, hero.body?.anim?.still ? 1.0 : this.lifts || 1.55, hero.z); else b.look(null);
   }
   // Along the way, in the direction one goes, until nobody sees him any more.
-  goes(dt, fast = WALKS) {
+  goes(dt, fast = WALKS, far = FAR) {
     const { body: b, me: { build, ctx } } = this, { hero, net } = ctx, l = this.road ||= road(build, b); if (this.i === undefined) { this.i = l.findIndex((p) => p === near(l, b)); this.pace = 0; }
     while (this.i < l.length - 1 && Math.hypot(l[this.i][0] - b.x, l[this.i][1] - b.z) < 0.7) this.i++; const [x, z] = l[this.i], dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz) || 1, want = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(want - b.yaw), Math.cos(want - b.yaw));
     b.yaw += Math.max(-2.6 * dt, Math.min(2.6 * dt, turn)); this.pace += (fast * Math.max(0.25, Math.cos(turn)) - this.pace) * Math.min(1, dt * 3); b.x += Math.sin(b.yaw) * this.pace * dt; b.z += Math.cos(b.yaw) * this.pace * dt; b.anim.loco(this.pace, b.yaw);
-    const eyes = [hero, ...(net?.there || [])], away = Math.min(...eyes.map((h) => Math.hypot(h.x - b.x, h.z - b.z))); if (away > FAR || (this.i >= l.length - 1 && d < 0.8)) this.dim = 1e-3;
+    const eyes = [hero, ...(net?.there || [])], away = Math.min(...eyes.map((h) => Math.hypot(h.x - b.x, h.z - b.z))); if (away > far || (this.i >= l.length - 1 && d < 0.8)) this.dim = 1e-3;
   }
   // What he has let fall stays where it is.
   fades(dt) { const b = this.body; this.dim = Math.min(1, this.dim + dt / (this.quick || FADES)); b.fade(this.dim); if (this.dim >= 1) { this.gone = true; for (const m of b.group.children) if (!b.loose.some((l) => l.mesh === m)) m.visible = false; } }

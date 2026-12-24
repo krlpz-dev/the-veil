@@ -8,7 +8,7 @@ import { GEAR } from './wear.js';
 //   weapon   dmg: an ordinary blow   speed: how many of them in a second   reach: how far the end of it is from his hand   lasts: how many blows it can give
 //   wear, and a relic one wears as iron   guard: what it keeps away, all parts of him together   weight: the breath it costs him to strike and to step aside   lasts: how many blows it can take
 //   jewel    no notches: what it does is said in words, and by how much when that is a number
-const SAID = ['dmg', 'window', 'answer', 'bite', 'heal', 'back', 'price', 'coins', 'force', 'power'];
+const SAID = ['dmg', 'window', 'answer', 'bite', 'heal', 'back', 'price', 'coins', 'force', 'power', 'far'];
 const ten = (v, a, b) => Math.max(1, Math.min(10, Math.round(1 + (9 * (v - a)) / (b - a)))), mean = (l) => l.reduce((a, b) => a + b, 0) / l.length;
 const blow = (w) => w.dmg * mean(w.light.map((m) => MOVES[m].dmg)), pace = (w) => 1 / (w.wind + w.rest[1]), sum = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0), hard = (n, most) => Math.max(1, Math.min(10, Math.round(Math.sqrt(n / most) * 10))), lasts = (t, most) => { const all = lastsOf(t); return !all ? { key: 'lasts', n: Infinity, of: Infinity } : { key: 'lasts', n: hard(t.left ?? all, most), of: hard(all, most) }; };
 

@@ -6,6 +6,7 @@ import { BARE, MOST, WEARY, covered, guardOf, ironOf, sameWear } from '../data/w
 import { forged } from '../anim/assets.js';
 import { ITEMS } from '../data/items.js';
 import { Manner } from '../game/manner.js';
+import { lip } from '../world/brink.js';
 import { SUBTREE } from '../anim/skeleton.js';
 
 const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet']);
@@ -628,6 +629,11 @@ export class Player {
     if (this.floor || !this.body.flatten?.({ x: ux, y: 0.14, z: uz }, FLUNG * power, { x: this.x, y: 1.2, z: this.z })) return false;
     this.floor = { t: 0, wants: false, up: 0, clip: '' }; this.kx = this.kz = 0; this.body.aimAt = null; this.phase = 'free'; this.setPhase('down'); return true;
   }
+  // Something holds him over the void (src/game/tether.js). A gesture that lasts that long brings him back to at, where he ends on his feet, and from there he goes to at.home: nobody strikes him until then.
+  hangs(at, yaw, clip, end) {
+    this.token++; this.strike = null; this.loading = this.held = false; this.want = this.auto = null; this.side = this.waiting = this.open = 0; this.act.move = null; this.spoil(); this.kx = this.kz = this.vx = this.vz = 0; this.body.aimAt = null; this.gaze = null;
+    this.floor = { t: 0, wants: false, up: 1e-6, clip, end, from: [this.x, this.z, this.yaw], to: [at.x, at.z, yaw], home: at.home }; this.phase = 'free'; this.setPhase('down'); this.body.anim.pose(clip, { from: 0, loop: false, blend: 0.05 });
+  }
   // The body has stopped falling and asks: does he stay there?
   get stays() { const f = this.floor; return !!f && !f.wants && f.t < FLOOR.most; }
   get rises() { const f = this.floor, kit = this.body.anim.kit, hands = this.ready ? kit : kit === 'spear' ? 'easy' : 'free'; gets(this.body.asset, hands); f.clip = `up_${this.body.supine ? 'back' : 'front'}_${hands}`; return { clip: f.clip, from: 0 }; }
@@ -638,10 +644,14 @@ export class Player {
   lies(dt) {
     const f = this.floor, b = this.body; f.t += dt; this.iframe = true; this.speed = 0; this.moving = false; this.still = 0; b.anim.loco(0, this.yaw);
     if (this.steer.mag > 0.25 || this.want || this.waiting) f.wants = true;
+    if (f.from) { const k = smooth(Math.min(1, f.up / FLIES)), [x, z, a] = f.from, [u, v, c] = f.to; this.x = x + (u - x) * k; this.z = z + (v - z) * k; this.yaw = a + wrapPi(c - a) * k; if (f.up > f.end) f.from = null; }
+    else if (f.home) {
+      const x = f.home.x - this.x, z = f.home.z - this.z, l = Math.hypot(x, z), v = Math.min(l, WALKS * dt); if (b.anim.still?.name === f.clip) b.anim.pose(null, { blend: 0.25 }); if (l > 1e-3) { this.x += (x / l) * v; this.z += (z / l) * v; } this.speed = l > 0.05 ? WALKS : 0; b.anim.loco(this.speed, this.yaw); if (l < 0.02) f.home = null;
+    }
     if (f.up) { f.up += dt; b.x = this.x; b.z = this.z; b.yaw = this.yaw; }                                            // (while he falls it is his body that says where he is)
     b.update(dt);
     if (!f.up) { const m = this.ctx.kit.moveCircle(this.x, this.z, this.radius, b.pos[0] - this.x, b.pos[2] - this.z, this.ctx.world); this.x = m.x; this.z = m.z; return; }
-    const asks = this.want || this.waiting || this.steer.mag > 0.25; if (f.up < (asks ? UP * FLOOR.flows : UP)) return;
+    const asks = this.want || this.waiting || this.steer.mag > 0.25; if (f.from || f.home || f.up < (f.end || UP) * (asks && !f.end ? FLOOR.flows : 1)) return;
     this.floor = null; this.safe = FLOOR.safe; this.waiting = Math.min(this.waiting, 1); if (b.anim.still?.name === f.clip) b.anim.pose(null, { blend: 0.2 }); this.setPhase('free');
   }
 
@@ -660,13 +670,13 @@ export class Player {
     this.body.anim.play('hurt', { dur: this.stagger + 0.12, blend: 0.05 });
   }
 
-  // Is there nothing any more just behind him, that way? He stops there by himself, unless somebody goes on pushing (Enemy.repel).
-  brink(ux, uz) { const { kit, world } = this.ctx; return !!world?.abyss && kit.moveCircle(this.x, this.z, this.radius, ux * BRINK, uz * BRINK, world, BACKED).over; }
+  // Is there nothing any more just behind him, that way? He stops there by himself, unless somebody goes on pushing (Enemy.repel). Where the land goes on before his eyes, nobody throws him through it.
+  brink(ux, uz) { const { kit, world, build } = this.ctx; return !!world?.abyss && kit.moveCircle(this.x, this.z, this.radius, ux * BRINK, uz * BRINK, world, BACKED).over && (!build?.relief || lip(build.relief, world, this.x, this.z, ux, uz, THROWN) < THROWN); }
 
   feed(v) { if (this.alive) this.light = clamp(this.light + v, 0, 1); }
 }
 
-const FLUNG = 1.45, BRINK = 0.62, APART = { x: 0, z: 0 }, NOMODS = { dmg: 1 }, SPENT = { step: () => [] }, BACKED = { pushed: true }, NEXT = { type: 'line', x: 1, y: 0, len: 110, id: 0, px: 0, py: 0 }, SPOT = { x: 0, y: 0, z: 0 };
+const FLUNG = 1.45, BRINK = 0.62, THROWN = 2.6, FLIES = 0.34, WALKS = 1.4, APART = { x: 0, z: 0 }, NOMODS = { dmg: 1 }, SPENT = { step: () => [] }, BACKED = { pushed: true }, NEXT = { type: 'line', x: 1, y: 0, len: 110, id: 0, px: 0, py: 0 }, SPOT = { x: 0, y: 0, z: 0 };
 const HEAVY = {};
 // Weapons without a proper heavy clip load the thrust: slower, deeper. A dagger has no shaft for the other hand: one long step, one arm.
 export function heavyOf(id, cls) {

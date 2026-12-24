@@ -201,6 +201,7 @@ const each = {
   camee(g) { const h = g.ctx.hero, left = []; for (let i = 0; i < 4; i++) { run(g, 1); const was = (h.light = g.ctx.relics.maxLight); wound(g, 0.3); left.push(h.light === was); } assert.deepEqual(left, [true, false, true, false]); },
   sceau(g) { const e = dummy(g, 1.2), got = []; for (let i = 0; i < 6; i++) { run(g, 0.9, () => { e.x = g.at.x; e.z = g.at.z + 1.2; }); g.ctx.hero.breath = 1; g.ctx.hero.place(g.at.x, g.at.z, 0); got.push(strike(g, 0.7)[0]?.result.truth === 'force'); } assert.deepEqual(got, [false, false, true, false, false, true], got.join()); },
   bracelet(g) { const h = g.ctx.hero; assert.equal(h.lungs, 0.5); assert.equal(g.ctx.growth.back, 1.4); },
+  lunettes(g) { assert.equal(g.ctx.growth.far, 1.1); run(g, 1); assert.ok(Math.abs(g.run.zoom * (g.duel || 1) / g.ctx.stage.cam.zoom - 1.1) < 0.03, `${g.ctx.stage.cam.zoom}`); },
   fibule(g) { const { m } = g.ctx.growth; assert.ok(m.seen === 0.5 && m.sly === 2); },
   chapelet(g) { const { relics, hero } = g.ctx, e = dummy(g, 3), k = () => relics.modsFor(hero, e, {}, false).dmg, was = k(); relics.onKill(e, {}); relics.onKill(e, {}); assert.ok(Math.abs(k() / was - 1.2) < 1e-9); for (let i = 0; i < 30; i++) relics.onKill(e, {}); assert.ok(Math.abs(k() / was - 2) < 1e-9); relics.onZone(); assert.ok(Math.abs(k() - was) < 1e-9); },
 };

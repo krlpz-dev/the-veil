@@ -19,6 +19,7 @@ import { comes, kneels, leans, opens, rises, walk } from './reach.js';
 // What can be found in a place: a chest, a fire, a page, a hand that is still closed, somebody who should not be there.
 // Nothing has a button. One comes near, one stops, it happens. A chest and the dead can also be touched.
 const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9, chest: 1.45, stash: 1.15, trader: 1.35, meet: 1.5, casket: 1.15, bell: 1.25, crown: 1.1, candle: 1.15, duel: 1.15, heap: 1.35, rope: 0.7, purse: 1.2, chains: 0.95, moor: 0.75, winch: 0.7 };
+const reach = (m) => Math.max(NEAR[m.kind], m.reach || 0);                      // one can stop farther from some of them: there is a fire between them and him (meets.js)
 const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.4, rest: 0.25, chest: 0.3, stash: 0.12, trader: 0.3, meet: 0.3, casket: 0.2, bell: 0.35, crown: 0.35, candle: 0.2, duel: 0.35, heap: 0.3, rope: 0.9, purse: 0.4, chains: 0.3, moor: 1, winch: 0.4 };
 const SEES = { stash: 6.5 }, FAR = 11, HERE = 3.4;                               // metres: from where he begins to see that something lies there; the same for the pockets of the dead and what they were holding
 const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
@@ -191,8 +192,8 @@ export class Marks {
       if ((m.kind !== 'page' || m.low) && m.kind !== 'fire' && m.kind !== 'trader' && m.kind !== 'meet' && m.kind !== 'bell' && m.kind !== 'crown' && m.kind !== 'candle' && m.kind !== 'duel' && m.kind !== 'rope' && m.kind !== 'moor' && m.kind !== 'winch' && this.run.playing) {
         const r = m.far || SEES[m.kind] || FAR; stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)));
       }
-      if (d > NEAR[m.kind] + 1.1) m.away = true; if (m.asked && !(BACK.has(m.kind) && this.returns(m, d, busy, dt))) continue;        // he has seen what is there: a finger opens it again, or he comes back and stands over it
-      const calm = (HASTE.has(m.kind) ? !this.ctx.enemies.some((e) => e.alive && e.aware && e.d < 2) : !busy) && hero.alive && hero.phase === 'free' && m.away && d < NEAR[m.kind] && (hero.speed < 0.3 || hero.steer.mag < 0.5);
+      if (d > reach(m) + 1.1) m.away = true; if (m.asked && !(BACK.has(m.kind) && this.returns(m, d, busy, dt))) continue;        // he has seen what is there: a finger opens it again, or he comes back and stands over it
+      const calm = (HASTE.has(m.kind) ? !this.ctx.enemies.some((e) => e.alive && e.aware && e.d < 2) : !busy) && hero.alive && hero.phase === 'free' && m.away && d < reach(m) && (hero.speed < 0.3 || hero.steer.mag < 0.5);
       m.near = calm ? m.near + dt * (hero.speed < 0.3 ? 2 : 1) : 0;
       if (m.near > DWELL[m.kind] && (m.kind === 'fire' || !this.held.has(m.uid || m.key))) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
     }
@@ -200,7 +201,7 @@ export class Marks {
   }
   // He had left it there, has walked away, and stands over it again without moving: he wants it after all.
   returns(m, d, busy, dt) {
-    const { hero } = this.ctx; m.back = m.away && !busy && this.run.playing && hero.alive && hero.phase === 'free' && d < NEAR[m.kind] && hero.speed < 0.3 ? (m.back || 0) + dt : 0;
+    const { hero } = this.ctx; m.back = m.away && !busy && this.run.playing && hero.alive && hero.phase === 'free' && d < reach(m) && hero.speed < 0.3 ? (m.back || 0) + dt : 0;
     if (m.back < STANDS) return false; m.back = 0; m.asked = false; return true;
   }
 
@@ -241,7 +242,7 @@ export class Marks {
     if (!busy) for (const o of this.quiet()) { const p = this.lies(o), r = far(p); if (r > WALKS) continue; const d = Math.min(seen(p), r < OVER ? him + 20 : 1e9); if (d < bd) { bd = d; best = { o, p }; } }
     for (const a of this.arms()) { const p = this.end(a), r = far(p); if (r > WALKS) continue; const d = Math.min(...a.at.map((q) => seen(q, q.y)), r < OVER ? him + 26 : 1e9) + 10; if (d < bd) { bd = d; best = { a, p }; } }      // when the finger is not sure, the pockets come first
     if (!best) return false; const { a } = best; if (a) { if (far(best.p) < 0.9) run.script(this.picks(a)); else this.go(best.p, 0.5, () => { if (run.playing && hero.phase === 'free' && far(this.end(a)) < 1.3) run.script(this.picks(a)); }); return true; }
-    if (best.m) { best.m.away = true; if (far(best.m) > NEAR[best.m.kind] * 0.9) this.go(best.m, NEAR[best.m.kind] * (best.m.kind === 'chest' ? 0.86 : 0.72), () => { best.m.asked = false; }); else { best.m.asked = false; best.m.near = 9; } return true; }
+    if (best.m) { best.m.away = true; if (far(best.m) > reach(best.m) * 0.9) this.go(best.m, reach(best.m) * (best.m.kind === 'chest' || best.m.reach > NEAR[best.m.kind] ? 0.86 : 0.72), () => { best.m.asked = false; }); else { best.m.asked = false; best.m.near = 9; } return true; }
     const { o } = best, opens = () => { if (o.alive) o.getUp(); else run.script(this.search(o)); };                         // that one was not dead
     if (far(best.p) < OVER) opens(); else this.go(best.p, 0.55, () => { if (run.playing && director.pressing === 0 && far(best.p) < OVER + 0.3) opens(); }); return true;
   }

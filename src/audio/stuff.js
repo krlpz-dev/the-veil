@@ -11,6 +11,7 @@
 //   nail    one stroke of a nail on dry skin
 //   strike  steel along a flint, and the few sparks that jump off
 //   claws   fingers that go down the other side of a door
+//   chalk   one stroke of chalk on stone: the tap when it touches it, then its grain
 //   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
 //   surf    the sea, at the foot of the rock
 //   halo    light that swells, takes everything and goes
@@ -173,6 +174,10 @@ const MAKE = {
     for (let k = 0; k < 6; k++) ring(tick(6, rnd), sr, d, [[3100 + rnd() * 2600, 1, 0.003]], 0.16 + rnd() * 0.3, at + long + Math.round((0.012 + rnd() * dur * 0.5) * sr));
   },
   nail(d, dur, sr, rnd) { const n = Math.round(dur * sr), top = 3600 + rnd() * 1500; rub(d, 0, n, sr, top * 0.42, top, 15, (k) => (k < 0.08 ? k / 0.08 : 1 - 0.55 * k) * (0.75 + 0.25 * Math.sin(k * 40)), rnd); rub(d, 0, n, sr, 300, 1100, 70, (k) => 0.5 * hump(0.5)(k), rnd); ring(tick(14, rnd), sr, d, [[880 + rnd() * 300, 1, 0.006], [2300, 0.5, 0.003]], 1.1); },
+  chalk(d, dur, sr, rnd) {
+    const n = Math.round(dur * sr), low = 1500 + rnd() * 500; ring(tick(6, rnd), sr, d, [[1900 + rnd() * 500, 1, 0.008], [3400, 0.6, 0.005], [760, 0.5, 0.012]], 0.8);
+    rub(d, Math.round(0.02 * sr), n, sr, low, low * 2.6, 26, (k) => hump(0.35)(k) * (0.7 + 0.3 * Math.sin(k * 63 + 2 * Math.sin(k * 17))), rnd); rub(d, Math.round(0.02 * sr), n, sr, 480, 900, 60, (k) => 0.35 * hump(0.4)(k), rnd);
+  },
   claws(d, dur, sr, rnd) {
     const n = Math.max(1, Math.round(dur / 0.42)); for (let k = 0; k < n; k++) for (let f = 0; f < 4; f++) { const at = Math.round(((k + 0.10 * rnd()) * (dur / n) + f * (0.012 + rnd() * 0.016)) * sr), len = Math.round((dur / n) * (0.42 + rnd() * 0.3) * sr), top = 2100 + rnd() * 1500; rub(d, at, len, sr, top * 0.4, top, 120 + Math.floor(rnd() * 90), (u) => hump(0.35)(u) * (0.7 + 0.3 * Math.sin(u * 60 + f)), rnd); }
     for (let k = 0; k < n * 9; k++) ring(tick(12, rnd), sr, d, BOARD, 0.10 + rnd() * 0.16, Math.round(rnd() * dur * 0.86 * sr));                               // the boards answer

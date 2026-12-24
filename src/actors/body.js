@@ -25,6 +25,7 @@ import FINE from '../data/harness.json' with { type: 'json' };
 import { strapped } from '../anim/board.js';
 import { MAWS } from '../anim/maw.js';
 import { VISAGE } from '../anim/visage.js';
+import { GIRDLES } from '../data/girdle.js';
 import { feel } from '../combat/feel.js';
 import { phys } from '../physics/phys.js';
 import { splitShape, weaponShape } from '../physics/piece.js';
@@ -33,7 +34,7 @@ const GLASS = [0.2, 0.21, 0.25], SOOT = [0.05, 0.055, 0.07], DRY = [1.06, 0.96, 
 
 // A body: what is seen, what moves and what can be cut. Alive it follows its animator, falling or dead it follows the physics.
 // Everything is flat arrays in world space; three.js only receives the result.
-const PIECES = { ...GEAR.pieces, ...FINE, ...MAWS, ...VISAGE };
+const PIECES = { ...GEAR.pieces, ...FINE, ...MAWS, ...VISAGE, ...GIRDLES };
 const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), C = new Float32Array(3 + NJ * 4), FP = new Float32Array(NJ * 3), FQ = new Float32Array(NJ * 4), HIP = { x: 0, y: 0, z: 0 };
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3, doree: 0.5 }, bit = (s) => 1 << s;
@@ -192,7 +193,7 @@ export class Body {
   fasten(name) {
     const d = PIECES[name], G = this.weapons?.[d?.fine ? 'fine' : 'gear'], k = (d?.on && this.asset.girth?.[J[d.on]]) || 1, at = d?.on ? resting(this.skel, J[d.on], k === 1 ? d.at : d.at.map((v) => v * k)) : d && strapped(this.asset); if (!at || this.has(name)) return;
     const o = { ...at, hinge: d.hinge, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : d.soft ? 'cloth' : 'metal', what: 'worn', spheres: k === 1 ? d.balls : d.balls.map((b) => b.map((v) => v * k)) } };
-    if (G && this.material) { const own = d.own && this.weapons.small, w = own ? 'horn' : d.fine ? 'plate' : d.black ? 'soot' : d.bare ? 'bony' : 'iron'; if (!this[w]) { this[w] = twin(own ? own.material : G.material); if (d.black) this.soot.uniforms.uTint = { value: new Vector3(...SOOT) }; if (d.bare) Object.assign(this.bony.uniforms, { uTint: { value: new Vector3(...DRY) }, uShine: { value: 0.15 }, uRim: { value: 0.3 } }); } const m = (o.mesh = new Mesh(cast(G.meshes[d.mesh || name], k), this[w])); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
+    if (G && this.material) { const own = d.own && this.weapons.small, w = own ? 'horn' : d.fine ? 'plate' : d.black ? 'soot' : d.bare ? 'bony' : 'iron'; if (!this[w]) { this[w] = twin(own ? own.material : G.material); if (d.black) this.soot.uniforms.uTint = { value: new Vector3(...SOOT) }; if (d.bare) Object.assign(this.bony.uniforms, { uTint: { value: new Vector3(...DRY) }, uShine: { value: 0.15 }, uRim: { value: 0.3 } }); } const m = (o.mesh = new Mesh(cast(d.small ? own.shape(d.small) : G.meshes[d.mesh || name], k), this[w])); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
     for (const [x, y0, y1, z, r] of d.stops || []) { const la = [0, 0, 0], lb = [0, 0, 0]; qrot(la, 0, o.lq, 0, x, y0, z); qrot(lb, 0, o.lq, 0, x, y1, z); for (let i = 0; i < 3; i++) { la[i] += o.lp[i]; lb[i] += o.lp[i]; } this.capsules.push({ ...edge(), seg: o.seg, joint: o.j, la, lb, r, on: true, board: name }); }
     this.stuck.push(o); this.ready = false;
   }
@@ -205,6 +206,8 @@ export class Body {
   }
   // A strap gives way, a blow takes it. vel, ang: how it leaves.
   unfasten(name, vel, ang) { const o = this.stuck.find((k) => k.name === name); if (!o) return false; this.stuck.splice(this.stuck.indexOf(o), 1); this.capsules = this.capsules.filter((c) => c.board !== name); this.shed(o, vel, ang); return true; }
+  // He has taken it off: nothing falls.
+  unties(name) { const o = this.stuck.find((k) => k.name === name); if (!o) return; if (o.mesh) this.group.remove(o.mesh); this.stuck.splice(this.stuck.indexOf(o), 1); }
   // Only what covers a limb leaves with it. What was held by it falls by itself.
   goes(l) {
     const legs = !!l.piece.rag, { pos, quat } = l.frame; l.with = [];

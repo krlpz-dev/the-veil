@@ -25,7 +25,7 @@ export function freshMeta() {
     last: null,          // the former body, and what it sits on:
                          //   step, place, depth   how far he had gone        at     { biome, kind, scene, seed, ways, x, z }: the very place, and where in it. null when nobody can wait there
                          //   weapon               in his hands, or null      on, bag, coins   what he had on him, in his bag, in his purse      left   what his tools could still do
-                         //   look, manner         who he was, how he fought  void   it had looked back at him: he is not one of the flayed
+                         //   look, manner         who he was, how he fought  void   it had looked back at him: he is not one of the flayed      buried   he had paid for his grave (burier.js)
     heard: { strength: 0, dexterity: 0, breath: 0 }, // how far into each of the three stories the player has been told
     views: [],           // what the night has shown him (src/data/views.js), the last one at the end
     road: { ...ROAD },   // how far he has walked in all his lives, and when the next rare thing may come (src/data/seldom.js). null in a save from before that: game.js asks his grimoire
@@ -61,7 +61,7 @@ function cleanLast(l) {
   const a = l.at, name = (s) => typeof s === 'string' && /^[a-z_0-9]{1,24}$/.test(s), there = a && typeof a === 'object' && name(a.biome) && FIGHTS.includes(a.kind) && name(a.scene) && [a.seed, a.x, a.z].every(Number.isFinite);
   return {
     step: int(l.step), place: int(l.place) || Math.round(int(l.step) * 1.6), depth: int(l.depth), at: there ? { biome: a.biome, kind: a.kind, scene: a.scene, seed: a.seed, ways: a.ways === 2 ? 2 : 1, x: a.x, z: a.z } : null,
-    weapon: l.weapon, on: carried(l.on || [l.weapon, ...(l.relics || [])]), bag: carried(l.bag), left: lasting(l.left), black: carried(l.black).filter((id) => GEAR[id]?.on === 'cape'), coins: int(l.coins), look: cleanLook(l.look), manner: cleanManner(l.manner), void: l.void === true,
+    weapon: l.weapon, on: carried(l.on || [l.weapon, ...(l.relics || [])]), bag: carried(l.bag), left: lasting(l.left), black: carried(l.black).filter((id) => GEAR[id]?.on === 'cape'), coins: int(l.coins), look: cleanLook(l.look), manner: cleanManner(l.manner), void: l.void === true, buried: l.buried === true,
   };
 }
 

@@ -190,7 +190,7 @@ export class Game {
     relics.onHurt(e.bite, e.attacker);
   }
   // There was nothing behind him, and he has been pushed there. No wound: he falls.
-  plunges({ x, z }) { const { hero } = this.ctx; if (this.god) { hero.kx = x * 26; hero.kz = z * 26; return; } this.blow = { x, y: 0.12, z, px: hero.x, py: 1.15, pz: hero.z, power: FALLS }; this.run.duel.drops(); this.dying(); }
+  plunges({ x, z }) { const { hero } = this.ctx; if (this.god) { hero.kx = x * 26; hero.kz = z * 26; return; } if (this.run.tether.catches({ x, z })) return; this.blow = { x, y: 0.12, z, px: hero.x, py: 1.15, pz: hero.z, power: FALLS }; this.run.duel.drops(); this.dying(); }
   dying() {
     const { hero, relics } = this.ctx; if (this.run.duel.yields()) return;
     if (this.ctx.growth.survive() || relics.onDeath()) return;
@@ -241,7 +241,7 @@ export class Game {
     this.tx = damp(this.tx ?? o.x, o.x, 5, real); this.tz = damp(this.tz ?? o.z, o.z, 5, real); this.duel = damp(this.duel, duel, 1.6, real);
     if (this.cut) { this.tx = o.x; this.tz = o.z; this.duel = duel; this.cut = false; cam.cut?.(); }
     cam.target.set(this.tx, 0, this.tz);
-    cam.zoom = this.run.zoom * this.duel;
+    cam.zoom = (this.run.zoom * this.duel) / this.ctx.growth.far;
     const h = stage.hero; h.x = eyes ? eyes.x : hero.body.x; h.y = 0; h.z = eyes ? eyes.z : hero.body.z;
   }
   // One against one, the picture leans in. A crowd or a giant needs air.
@@ -252,7 +252,7 @@ export class Game {
   }
   // The picture never leaves what is painted.
   frameIn(o) {
-    const b = this.ctx.build.bounds, z = this.run.zoom || 1, hw = VIEW.half / z, { flat } = this.ctx.stage.cam, up = (flat ? VIEW.low : VIEW.up) / z, down = (flat ? VIEW.low : VIEW.down) / z;
+    const b = this.ctx.build.bounds, z = (this.run.zoom || 1) / this.ctx.growth.far, hw = VIEW.half / z, { flat } = this.ctx.stage.cam, up = (flat ? VIEW.low : VIEW.up) / z, down = (flat ? VIEW.low : VIEW.down) / z;
     if (b.maxX - b.minX > hw * 2) o.x = clamp(o.x, b.minX + hw, b.maxX - hw); else o.x = (b.minX + b.maxX) / 2;
     if (b.maxZ - b.minZ > up + down) o.z = clamp(o.z, b.minZ + up, b.maxZ - down); else o.z = (b.minZ + b.maxZ) / 2;
     return o;

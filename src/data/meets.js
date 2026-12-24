@@ -10,6 +10,8 @@
 //   one      somebody sits beside it, on a stool: where, from the middle of it, and which way she looks [x, z, yaw]. She is asleep like the dead of a game, and can get up
 //   same     it is never turned round with the side of the way: its painting has it that way        him   where he is himself, from the middle of all that: [x, z]        stool   where there is one, for whoever sits down beside him: [x, z]
 //   by       what stands around it: [id, x, z, s]. x is turned round with the side of the way        room    what else has to be free for that: [x, z, how far]        wall    a piece of masonry behind it, where there is none: [from, to, z, how high]
+//   digs     he stands beside a hole he is making: where its middle is [x, z], turned round with the side of the way, and how many he has filled already behind him (src/world/buried.js)
+//   rim      he is a step away from where the land ends, and there is room for it (falaises)        stands   one stops beside him, there: [x, z], turned round with the side of the way        fire     wood that nobody has lit yet: [x, z], the same
 //   pool     black water lies there: how large it is        rests    a ring lies on what `sits` says: how high the top of that is
 //   late     not before he has walked through that many places, in all his lives        dear    something else in the game waits for this one: once he is known, he comes back more often than the others
 //   under    what `shuts` is in the crypts, where it is set into the wall of the place itself (crypte.js, sealed)
@@ -35,6 +37,10 @@ export const MEETS = {
   chien_garde: { art: 'dog', dear: true, lands: ['foret', 'village', 'ruines'], calm: true, body: 0.4, near: 1.24, front: true, same: true, long: [0.66, 0, 0.3], room: [[0.86, 0, 0.3], [-0.92, 0, 0.3], [0.25, 0.7, 0.25]] },
   nourrice: { art: 'cradle', lands: ['village', 'ruines'], calm: true, after: 3, body: 0.4, near: 0.98, front: true, same: true, long: [0.26, 0, 0.3], one: [0.92, 0.12, -1.86], stool: [-1.24, 0.70], lit: [0.5, 4.6, 1.05, 0.64, 0.40] },
   couturiere: { art: 'sews', lands: ['village', 'ruines', 'cour'], calm: true, body: 0.36, near: 1.05, front: true, same: true, him: [0.62, -0.05], long: [0.62, 0, 0.36], stool: [1.68, 0.36], lit: [0.5, 4.6, 1.05, 0.62, -0.5] },
+  dernier_fossoyeur: { art: 'graves', lands: ['foret'], calm: true, body: 0.3, near: 1.1, front: true, digs: [-1.05, 0.04, 11] },
+  compte_vivants: { art: 'chalk', lands: ['crypte'], calm: true, body: 0.34, near: 1.05, front: true, lit: [0.6, 4.6, 1.05, 0.42], by: [['tally_a', 1.02, 0.34, 1], ['tally_b', -0.92, 0.3, 1], ['tally_c', 0.92, -0.3, 0.95], ['tally_a', -1.0, -0.42, 0.95], ['tally_b', 0.16, -0.9, 1], ['tally_c', -0.2, 0.82, 0.92]] },
+  erudit_mourant: { art: 'ink', lands: ['crypte', 'ruines'], calm: true, body: 0.38, near: 1.12, front: true, same: true, sits: { id: 'column_broken', s: 1, back: 0.44, r: 0.3 }, lit: [0.5, 4.6, 1.05, 0.3, 0.62] },
+  deux_tasses: { art: 'cups', lands: ['falaises'], calm: true, body: 0.42, near: 1.99, front: true, rim: true, stands: [1.72, 1], fire: [0.74, 0.8], sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
   dame_eau: { art: 'calm', lands: [], calm: true },                              // she is beside no way: she has a place of her own (src/game/lake.js)
   anneau_oeil: { art: 'eyering', late: 400, lands: ['foret', 'village', 'ruines', 'cour', 'falaises'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
 };

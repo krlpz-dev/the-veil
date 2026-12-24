@@ -60,6 +60,7 @@ function kinds(r, n, ends, start, first, at = -1, event = null) {
 // Gives back the nodes that are the very same place, which already know their scene, or null. The nave belongs to the knight (GUARDS), and there is one in a life.
 const FIGHTS = ['solitude', ...CROWD], NAVE = 'colonnade';
 function grave(steps, dead) {
+  if (dead.buried) return laid(steps, dead);
   const at = clamp((dead.place || Math.round(dead.step * 1.6)) - 1, 2, steps.length - 3), here = dead.at && dead.at.scene !== NAVE && sceneNames(dead.at.biome, dead.at.kind, dead.at.ways).includes(dead.at.scene) ? dead.at : null, loud = (l) => l?.some((n) => CROWD.includes(n.kind)); let row = -1, same = false, least = 1e9;
   for (let i = 2; i < steps.length - 1; i++) {
     const l = steps[i]; if (!l.every((n) => FIGHTS.includes(n.kind) && !n.rare && !n.knight)) continue;
@@ -69,6 +70,13 @@ function grave(steps, dead) {
   if (row < 0) return null;
   for (const n of steps[row]) { n.precedent = dead; n.odd = 0; if (same) { Object.assign(n, { kind: here.kind, scene: here.scene, seed: here.seed, same: true }); n.budget = defaultBudget(n); } }
   return same ? steps[row] : null;
+}
+
+// He had paid for his grave: he lies in the forest with all those the old man has buried, and not far. Where the way does not go through the forest, wherever there is earth.
+const EARTH = { foret: 0, village: 2, ruines: 3, falaises: 3, crypte: 6, cour: 7 }, EARLY = 4;
+function laid(steps, dead) {
+  let row = null, least = 1e9; for (let i = 2; i < steps.length - 1; i++) { const l = steps[i]; if (!l.every((n) => FIGHTS.includes(n.kind) && !n.rare && !n.knight)) continue; const far = Math.max(0, i - EARLY) + Math.max(...l.map((n) => EARTH[n.biome] ?? 4)) + (l.some((n) => CROWD.includes(n.kind)) ? 0.5 : 0); if (far < least) { least = far; row = l; } }
+  for (const n of row || []) { n.precedent = dead; n.odd = 0; } return null;
 }
 
 // Somebody follows all this and sells what he finds. He comes back often enough to be waited for, only sits down where nobody fights, and is always at the last fire. Of two ways, one leads to him.

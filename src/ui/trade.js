@@ -4,7 +4,7 @@ import { copy, picture } from './fine.js';
 import { gauges } from './gauges.js';
 import { cross } from './icons.js';
 import { Loose, Prints } from './prints.js';
-import { COIN, face, purse } from './purse.js';
+import { COIN, cost, face, purse } from './purse.js';
 import { Say } from './say.js';
 import { SIDE, Scene } from './scene.js';
 import { handled, wordsOf } from './stuff.js';
@@ -25,11 +25,6 @@ const HAND = [0.47, 0.6], LINE = 0.632, NEAR = 0.8;                          // 
 const COMES = 1.6, GOES = 0.4, LAID = 0.75, EACH = 0.11, FALLS = 0.24, STAYS = 3.6, FLIES = 0.4, COINS = 0.46, STEP = 0.055, MOST = 10;      // seconds; coins one can see
 const LARGE = { weapon: 1.24, gear: 1.06, relic: 0.8, bone: 0.8 };                  // next to one another a needle is not as long as a sword
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), out = (t) => 1 - (1 - t) ** 3, ease = (t) => t * t * (3 - 2 * t), make = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
-
-// So many coins: one of them, and the number.
-function cost(n) {
-  const S = COIN * 2 + 5, s = new Sheet(S, S), e = make('span', 'cost'), b = make('b', ''); s.px.set(face(0.3)); s.put(); b.textContent = String(n); e.append(s.canvas, b); return e;
-}
 
 export async function trade(ui, page) {
   const { clock, texts, audio, who } = ui, T = texts.TRADER, el = ui.open('trade', 'black'), scene = new Scene(ui, 'pedlar'), prints = new Prints(ui.base + 'ui/'), cloth = make('div', 'at all'), bar = make('div', 'bar');

@@ -108,6 +108,7 @@
     "coins": "Coins",
     "force": "Strength",
     "power": "Spells",
+    "far": "Sight",
     "ever": "never wears out",
     "gone": "{name} is beyond use.",
     "beside": "Compared with: {name}"
@@ -1291,6 +1292,9 @@
     ],
     "void": [
       "The Void has taken your body."
+    ],
+    "grave": [
+      "You are buried here."
     ]
   },
   "HUNT": {
@@ -1701,6 +1705,11 @@
       "name": "Gold Circlet",
       "line": "A smooth, heavy circlet of gold, bent a little on one side.",
       "effect": "Your wounds take less of your light."
+    },
+    "lunettes": {
+      "name": "Scholar’s Spectacles",
+      "line": "Two scratched lenses that push everything a little further away.",
+      "effect": "You see a little more of the ground around you."
     },
     "croc": {
       "name": "Wolf’s Tooth",
@@ -2765,6 +2774,38 @@
       "taken": "You win, and their coins are yours.",
       "left": "The third player comes out of the dark and attacks you.",
       "lost": "You lose, and the dead stand up."
+    },
+    "dernier_fossoyeur": {
+      "name": "Last Gravedigger",
+      "line": "An old man who has buried his whole village leans on his spade and looks at you.",
+      "yes": "Pay for your grave",
+      "no": "Refuse",
+      "taken": "He measures you with his spade and says the grave will be ready.",
+      "left": "He shrugs and goes back to digging."
+    },
+    "compte_vivants": {
+      "name": "The One Who Counts",
+      "line": "A man counts the living in chalk, on the wall and on his own arms.",
+      "yes": "Be counted",
+      "no": "Walk on",
+      "taken": "He draws a line for you, then goes ahead to count those who wait for you.",
+      "left": "He goes on counting in a low voice."
+    },
+    "erudit_mourant": {
+      "name": "Dying Scholar",
+      "line": "A scholar in a burnt robe sits against the stone and hides his hands.",
+      "yes": "See his hands",
+      "no": "Stay with him",
+      "taken": "They are black with ink, and he gives you the only line he copied.",
+      "left": "He dies without a word, and you take his spectacles."
+    },
+    "deux_tasses": {
+      "name": "Man at the Edge",
+      "line": "A man sits at the edge of the cliff and looks at the sea, with two cups beside him.",
+      "yes": "Sit down",
+      "no": "Walk on",
+      "taken": "He lights the fire, hands you a cup and ties a rope round your waist.",
+      "left": "He goes back to looking at the sea."
     }
   },
   "SONG": {

@@ -44,7 +44,7 @@ export class Lines {
   }
 
   // Somebody sits there, and he has your clothes on.
-  former(e) { const s = e.spawn; if (s.own) return; const k = s.void ? 'void' : this.run.node.same ? 'here' : 'else'; this.say(this.pick('f:' + k, FORMER[k]), 2.8, 'low', 3); }
+  former(e) { const s = e.spawn; if (s.own) return; const k = s.buried ? 'grave' : s.void ? 'void' : this.run.node.same ? 'here' : 'else'; return this.say(this.pick('f:' + k, FORMER[k]), 2.8, 'low', 3); }
 
   update(dt) { this.since += dt; if (this.busy > 0) this.busy -= dt; }
 }

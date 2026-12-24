@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """New cloth on shapes that exist already: mail, scales, quilted linen, fur. Only pages, no meshes: the game dresses the same cut with another page (src/data/wear.js, `page`).
 
-    python3 tools/wear_over.py [public/assets/wear]
+    python3 tools/wear_over.py [public/assets/wear] [look.png] [names…]
 
 Every dot of a page knows where it is on the man, so that a row of rings goes round him whatever the cut of the page. Nothing private goes in: only the garments of the game."""
 import io, json, os, struct, sys
@@ -86,10 +86,19 @@ def fur(a, b, P):
     return c * (1 - .25 * np.clip(fog(40) * .5, 0, 1)[..., None]), n * .008 + hair * .0006, .95 - .1 * n, 0 * n
 
 
-MAKE = {'mail': ('shirt', 'shirt', mail), 'mail_legs': ('hose', 'hose', mail), 'mail_hood': ('hood', 'hood', mail), 'scales': ('jerkin', 'jerkin', scale), 'quilt': ('jerkin', 'jerkin', quilt), 'fur': ('mantle', 'mantle', fur)}
+def singed(P, G, c):
+    """A robe that has been too near a fire: its hem and the ends of its sleeves are charred, and the cloth has turned brown above that."""
+    big, small = fog(26), fog(7); up = P[..., 1] - (.13 + .085 * big + .018 * small); arm = (G >= 3) & (G <= 6); up = np.where(arm, .355 + .012 * big + .006 * small - np.abs(P[..., 0]), up)
+    for x, y, z, r in ((.07, .62, .2, .075), (-.14, .47, .2, .05), (.12, 1.0, .16, .035)): up = np.where(arm, up, np.minimum(up, np.linalg.norm(P - lin(x, y, z), axis=2) - r * (1 + .25 * small)))      # where sparks have fallen on it
+    brown = np.exp(-np.clip(up, 0, None) / .05)[..., None]; char = 1 / (1 + np.exp(np.clip(up / .006, -30, 30)))[..., None]; ash = np.exp(-((up + .004) / .005) ** 2)[..., None] * np.clip(small * .5 + .4, 0, 1)[..., None]
+    c = c * (1 - brown + brown * lin(.52, .33, .19)); return c * (1 - char) + lin(.0075, .0068, .0064) * char + lin(.05, .047, .043) * ash * .7, char[..., 0]
+
+
+MAKE = {'mail': ('shirt', 'shirt', mail), 'mail_legs': ('hose', 'hose', mail), 'mail_hood': ('hood', 'hood', mail), 'scales': ('jerkin', 'jerkin', scale), 'quilt': ('jerkin', 'jerkin', quilt), 'fur': ('mantle', 'mantle', fur), 'singed': ('gown', 'gown', singed)}
 
 
 def page(name, src, mesh, paint):
+    if paint is singed: return bind(name, *again(src, mesh, paint))
     ms, old = garment(src); m = ms[mesh]; P, G = spread(m); a, b = round_him(P, G); c, h, rough, metal = paint(a, b, P)
     was = np.asarray(old['orm'].resize((S, S), Image.BICUBIC)).astype(float) / 255; ao = was[..., 0]; cloth = np.asarray(old['normal'].resize((S, S), Image.BICUBIC)).astype(float) / 127.5 - 1
     c = c * (.35 + .65 * ao)[..., None]                                                                       # the folds of the cut stay where they were
@@ -101,8 +110,19 @@ def page(name, src, mesh, paint):
             for f in o['F']: t = o['uv'][f] * S; lo, hi = np.floor(t.min(0)).astype(int) - 1, np.ceil(t.max(0)).astype(int) + 2; keep[max(lo[1], 0):hi[1], max(lo[0], 0):hi[0]] = True
     srgb = np.where(np.clip(c, 0, 1) <= .0031308, c * 12.92, 1.055 * np.clip(c, 1e-6, 1) ** (1 / 2.4) - .055)
     if other: own = np.zeros((S, S), bool); [own.__setitem__(np.s_[max(int(t[:, 1].min()), 0):int(t[:, 1].max()) + 2, max(int(t[:, 0].min()), 0):int(t[:, 0].max()) + 2], True) for t in (m['uv'][f] * S for f in m['F'])]; keep &= ~own; srgb[keep] = q[keep]
+    return bind(name, srgb, n * .5 + .5, np.dstack([ao, np.clip(rough, 0, 1), np.clip(metal, 0, 1)]))
+
+
+def again(src, mesh, paint):
+    """The same cloth, to which something has happened since."""
+    ms, old = garment(src); P, G = spread(ms[mesh]); p = {k: np.asarray(v.resize((S, S), Image.BICUBIC)).astype(float) / 255 for k, v in old.items()}
+    q = p['color']; c, char = paint(P, G, np.where(q <= .04045, q / 12.92, ((q + .055) / 1.055) ** 2.4)); c = np.clip(c, 0, 1); p['orm'][..., 1] += (.96 - p['orm'][..., 1]) * char
+    return np.where(c <= .0031308, c * 12.92, 1.055 * np.clip(c, 1e-6, 1) ** (1 / 2.4) - .055), p['normal'], p['orm']
+
+
+def bind(name, srgb, n, orm):
     img = lambda v, s, ql: (lambda o: (Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).resize((s, s), Image.LANCZOS).save(o, 'WEBP', quality=ql, method=6), o.getvalue())[1])(io.BytesIO())
-    pages = [('color', img(srgb, 512, 80)), ('normal', img(n * .5 + .5, 256, 84)), ('orm', img(np.dstack([ao, np.clip(rough, 0, 1), np.clip(metal, 0, 1)]), 256, 78))]
+    pages = [('color', img(srgb, 512, 80)), ('normal', img(n, 256, 84)), ('orm', img(orm, 256, 78))]
     data = b''; views = []
     for _, p in pages: views.append(dict(buffer=0, byteOffset=len(data), byteLength=len(p))); data += p + b'\0' * (-len(p) % 4)
     j = json.dumps(dict(asset=dict(version='2.0', generator='the-veil wear_over'), meshes=[], bufferViews=views, buffers=[dict(byteLength=len(data))], images=[dict(name=k, mimeType='image/webp', bufferView=i) for i, (k, _) in enumerate(pages)]), separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
@@ -111,5 +131,5 @@ def page(name, src, mesh, paint):
 
 
 if __name__ == '__main__':
-    pics = [page(k, *v) for k, v in MAKE.items()]
+    pics = [page(k, *v) for k, v in MAKE.items() if len(sys.argv) < 4 or k in sys.argv[3:]]
     if len(sys.argv) > 2: W = Image.new('RGB', (512 * len(pics), 1024)); [(W.paste(a, (512 * i, 0)), W.paste(b, (512 * i, 512))) for i, (a, b) in enumerate(pics)]; W.resize((W.width // 2, 512)).save(sys.argv[2])

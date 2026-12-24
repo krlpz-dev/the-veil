@@ -21,6 +21,7 @@ export const RELICS = {
   diademe: { on: 'brow', weight: 0, gives: { mind: 0.7 }, iron: ['hoop'] },
   noces: { on: 'hand', weight: 0, gives: { bite: 0.88, back: 1.35, heal: 1.35 }, alone: true, worth: 90 },     // what he was going to put in the ground with her (src/game/digger.js)
   cercle_or: { on: 'brow', weight: 1, gives: { bite: 0.82 }, iron: ['hoop'], alone: true, worth: 90 },     // what a whole court would have died for (src/game/crown.js)
+  lunettes: { on: 'brow', weight: 0, gives: { far: 1.1 }, alone: true, worth: 60 },                        // what a dying man leaves (src/game/copyist.js)
   croc: { on: 'throat', weight: 0, gives: { dmg: 1.08 } },
   medaille: { on: 'throat', weight: 0, gives: { bite: 0.9 } },
   collier: { on: 'throat', weight: 0, gives: { heal: 1.25 } },

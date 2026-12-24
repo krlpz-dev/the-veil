@@ -9,11 +9,11 @@ import { kindOf } from './things.js';
 export const VERSION = 1, EVERY = 3;                                            // seconds between two pages of it
 const KEY = 'veil.life', LEFT = 0.35;                                           // how much light he comes back with, when he was lying on the ground and the others are still there
 const HIS = {
-  boons: ['guard', 'warm', 'luck', 'sewn', 'covered', 'crossed', 'wake', 'next', 'name'], views: ['shown', 'met', 'land', 'came', 'since'], threshold: ['been'], casket: ['found'], crown: ['owes', 'gives'], hound: ['with', 'seat'], ledge: ['seen', 'done'], lake: ['due', 'skips', 'art'],
+  boons: ['guard', 'warm', 'luck', 'sewn', 'paid', 'covered', 'crossed', 'wake', 'roped', 'next', 'name'], views: ['shown', 'met', 'land', 'came', 'since'], threshold: ['been'], casket: ['found'], crown: ['owes', 'gives'], hound: ['with', 'seat'], ledge: ['seen', 'done'], lake: ['due', 'skips', 'art'],
   tally: ['walked', 'time', 'parries'], '': ['kills', 'looked', 'eyeDone', 'offered', 'curse'],
 };
 const THEIRS = {
-  regard: ['value'], trader: ['met', 'gone'], pack: ['tame'], digger: ['far'], meets: ['mercy', 'keys'], behind: ['asked', 'state', 'left', 'touched', 'gap', 'due'], rift: ['lack'],
+  regard: ['value'], trader: ['met', 'gone'], pack: ['tame'], digger: ['far'], meets: ['mercy', 'keys'], strokes: ['on'], behind: ['asked', 'state', 'left', 'touched', 'gap', 'due'], rift: ['lack'],
   hunt: ['state', 'left', 'k', 'n', 'pack', 'near', 'gap', 'waited', 'told', 'shown', 'quiet', 'lost', 'mute'], 'hunt.habit': ['ways', 'n', 'known', 'seen'],
 };
 const BODY = { growth: ['n', 'part', 'trend', 'cards', 'level', 'xp', 'owed', 'dry', 'dolls'], relics: ['grace', 'spared', 'blows'], mind: ['top', 'value', 'told'], wounds: ['list'], 'hero.manner': ['ways', 'n', 'loads', 'steps', 'parries', 'time'] };

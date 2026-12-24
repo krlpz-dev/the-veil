@@ -22,7 +22,7 @@ export class Meets {
   enter(build, node) {
     this.leaves(); const { ctx, run } = this, at = build.marks?.meet, Who = at && STRANGERS[at.key]; this.keys = false; if (ctx.things.has('cle')) this.say('key'); if (!at) { if (node?.sign === 'passant') { this.build = build; this.who = new Passer(this); } return; } this.at = at; this.build = build; this.how = this.from = this.last = null; this.def = MEETS[at.key];
     if (!Who || Who.not?.(ctx)) { this.frees(); this.at = null; return; }
-    this.who = new Who(this); const m = (this.mark = run.marks.add('meet', at, /meute|embuscade/.test(build.kind))); m.high = this.who.high; ctx.ui.brings?.(this.def.art);
+    this.who = new Who(this); const m = (this.mark = run.marks.add('meet', at, /meute|embuscade/.test(build.kind))); m.high = this.who.high; m.reach = (this.def.near || 0) + 0.25; ctx.ui.brings?.(this.def.art);
   }
   // Nobody is there any more: one walks through.
   frees() { const s = this.ctx.world?.solids?.[this.at?.solid]; if (s) s.off = true; }
@@ -76,8 +76,8 @@ export class Meets {
     if (who.kneels) rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.mine = false; if (!how || stays) { m.away = false; m.asked = !!how; }      // whoever speaks, or still waits, can be asked again with a finger
   }
   page(m) {
-    const { art, talks } = this.def, { key } = this.at, T = (talks ? VOICES : ENCOUNTERS)[key], { who } = this, chosen = (way) => { const how = who?.plays?.(way) ?? way; m.mine = true; if (!who?.stays?.(how)) this.answers(how); return how; }, { ways = ['yes', 'no'], ...more } = who?.page?.() || {};       // not everything that happens is his to choose
-    return talks ? { art, line: T.line, talk: T.talk, from: this.from || undefined, hears: (id) => { m.mine = true; this.hears(id); } } : { art, line: T.line, ways: ways.map((how) => ({ how, text: T[how] })), ends: { yes: T.taken, no: T.left, ...(T.lost && { lost: T.lost }) }, chosen, ...more };
+    const { art, talks } = this.def, { key } = this.at, T = (talks ? VOICES : ENCOUNTERS)[key], { who } = this, chosen = (way) => { const how = who?.plays?.(way) ?? way; m.mine = true; if (!who?.stays?.(how)) this.answers(how); return how; }, { ways = ['yes', 'no'], price = {}, ...more } = who?.page?.() || {}, asks = (how) => price[how] && { cost: price[how], short: this.ctx.things.coins < price[how] };       // not everything that happens is his to choose
+    return talks ? { art, line: T.line, talk: T.talk, from: this.from || undefined, hears: (id) => { m.mine = true; this.hears(id); } } : { art, line: T.line, ways: ways.map((how) => ({ how, text: T[how], ...asks(how) })), ends: { yes: T.taken, no: T.left, ...(T.lost && { lost: T.lost }) }, chosen, ...more };
   }
 }
 const HIT = { s: 0, t: 0, d2: 0 };

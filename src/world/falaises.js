@@ -151,6 +151,7 @@ const seen = (b, q) => { const x = b.x - q.x, z = b.z - q.z, m = FAR / Math.max(
 function birds(d) {
   const { r, F } = d, k = d.sea, lane = d.front, open = []; for (const l of d.lanes) for (let u = 0; u <= 1; u += 0.02) open.push(d.at(u, l));
   for (const c of d.clearings) for (let i = 0; i < 14; i++) { const a = i * 2.399, q = Math.sqrt((i + 0.5) / 14) * c.r * (d.marks.plateau ? 0.85 : 0.6); open.push({ x: c.x + Math.cos(a) * q, z: c.z + Math.sin(a) * q }); }
+  const M = d.marks.meet; if (M) for (const p of [M, M.at, M.fire]) if (p) for (const u of [-0.8, 0, 0.8]) open.push({ x: p.x + u, z: p.z });               // nor before somebody one speaks to
   const out = [], all = FLOCK.birds.map((_, i) => i), pool = [...r.shuffle(all), ...r.shuffle(all)], plumes = [];
   // never over him nor over those he fights, wherever they are; and those that are low have to be over the water
   const free = (b) => (b.y > 1.5 || (d.up(b.x, b.z) < -0.6 && F.at(b.x, b.z) > 0.5)) && b.y > d.up(b.x, b.z) + 1.2 && open.every((q) => { const [u, v, m] = seen(b, q), h = 0.6 * b.s * m; return Math.abs(u) > h * 0.9 + 0.55 || v > h + 1.95 || v < -h - 0.6; });

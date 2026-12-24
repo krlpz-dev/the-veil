@@ -7,6 +7,7 @@ import { BEHIND, HERALDS, REACH, REACHES, RESTS, VIEWS, painted } from '../src/d
 import { PAINTED } from '../src/game/lake.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { LANDS } from '../src/data/biomes.js';
+import { MEETS } from '../src/data/meets.js';
 import { SCENES as PLACES } from '../src/world/scenes.js';
 import { Views } from '../src/game/views.js';
 
@@ -29,7 +30,7 @@ test('every view is painted, and stands somewhere it can happen', () => {
     for (const l of [...(v.lands || []), ...(v.from || [])]) assert.ok(LANDS.includes(l), `${id}: ${l}`); for (const w of v.who || []) assert.ok(ENEMIES[w], `${id}: ${w}`); assert.equal(v.when === 'meets', !!v.who, id);
     assert.equal(v.when === 'scene', !!v.scenes, id); for (const k of v.scenes || []) { const [l, n] = k.split('_'); assert.ok(PLACES[l]?.[n], `${id}: ${k}`); }
   }
-  const used = new Set([...Object.values(VIEWS).flatMap((v) => v.art), ...PAINTED, 'dame_dague', ...Object.values(HERALDS)]); for (const n of RESTS) { assert.ok(!used.has(n), n); assert.ok(file(`scene_${n}`) && SCENES[n], n); used.add(n); } for (const [n, d] of Object.entries(SCENES)) if (d.travel && n !== 'nave' && n !== 'crypte' && !n.startsWith('scholars')) assert.ok(used.has(n), `${n} is never shown`);
+  const used = new Set([...Object.values(VIEWS).flatMap((v) => v.art), ...PAINTED, 'dame_dague', ...Object.values(HERALDS), ...Object.values(MEETS).map((m) => m.art), 'chalked', 'hands']); for (const n of RESTS) { assert.ok(!used.has(n), n); assert.ok(file(`scene_${n}`) && SCENES[n], n); used.add(n); } for (const [n, d] of Object.entries(SCENES)) if (d.travel && n !== 'nave' && n !== 'crypte' && !n.startsWith('scholars')) assert.ok(used.has(n), `${n} is never shown`);
 });
 
 test('he comes into another country and sees it once, one view in one place', async () => {

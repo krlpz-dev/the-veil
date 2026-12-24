@@ -108,6 +108,7 @@
     "coins": "Pièces",
     "force": "Force",
     "power": "Sorts",
+    "far": "Vue",
     "ever": "ne s’use pas",
     "gone": "{name} est hors d’usage.",
     "beside": "Comparaison avec : {name}"
@@ -1164,6 +1165,9 @@
     ],
     "void": [
       "Le Vide a pris votre corps."
+    ],
+    "grave": [
+      "Vous êtes enterré ici."
     ]
   },
   "HUNT": {
@@ -1574,6 +1578,11 @@
       "name": "Cercle d’or",
       "line": "Un cercle d’or lisse et lourd, un peu faussé d’un côté.",
       "effect": "Vos blessures vous prennent moins de lumière."
+    },
+    "lunettes": {
+      "name": "Lunettes de l’érudit",
+      "line": "Deux verres rayés à travers lesquels tout est un peu plus loin.",
+      "effect": "Vous voyez un peu plus de terrain autour de vous."
     },
     "croc": {
       "name": "Croc de loup",
@@ -2638,6 +2647,38 @@
       "taken": "Vous gagnez, et leurs pièces sont à vous.",
       "left": "Le troisième joueur sort de l’ombre et vous attaque.",
       "lost": "Vous perdez, et les morts se lèvent."
+    },
+    "dernier_fossoyeur": {
+      "name": "Dernier fossoyeur",
+      "line": "Un vieil homme qui a enterré tout son village s’appuie sur sa pelle et vous regarde.",
+      "yes": "Payer votre tombe",
+      "no": "Refuser",
+      "taken": "Il vous mesure avec sa pelle et dit que la tombe sera prête.",
+      "left": "Il hausse les épaules et se remet à creuser."
+    },
+    "compte_vivants": {
+      "name": "Celui qui compte",
+      "line": "Un homme compte les vivants à la craie, sur le mur et jusque sur ses bras.",
+      "yes": "Être compté",
+      "no": "Passer",
+      "taken": "Il trace un trait pour vous, puis part devant compter ceux qui vous attendent.",
+      "left": "Il continue de compter à voix basse."
+    },
+    "erudit_mourant": {
+      "name": "Érudit mourant",
+      "line": "Un érudit à la robe brûlée est adossé à la pierre et cache ses mains.",
+      "yes": "Voir ses mains",
+      "no": "Rester près de lui",
+      "taken": "Elles sont noires d’encre, et il vous donne la seule ligne qu’il a recopiée.",
+      "left": "Il meurt sans rien dire, et vous ramassez ses lunettes."
+    },
+    "deux_tasses": {
+      "name": "Homme du bord",
+      "line": "Un homme est assis au bord de la falaise et regarde la mer, deux tasses à côté de lui.",
+      "yes": "S’asseoir",
+      "no": "Passer",
+      "taken": "Il allume le feu, vous tend une tasse et noue une corde autour de votre taille.",
+      "left": "Il se remet à regarder la mer."
     }
   },
   "SONG": {

@@ -1,12 +1,13 @@
 import { plate } from './closer.js';
 import { grid, image } from './press.js';
+import { cost } from './purse.js';
 import { Say } from './say.js';
 import { SIDE, Scene, engraved } from './scene.js';
 import { Word, breaks } from './word.js';
 
 // Somebody one comes across, or something. A painting that lives, one sentence that says what is there, and two plates. What he has chosen happens before his eyes, one sentence says how it ended, and it goes out by itself.
 //
-//   await ui.meet({ art, line, ways: [{ how, text }], ends: { how: line }, chosen, writes })   how, or null: he could not stay. chosen(how): as soon as he has touched it; it can give back how it turns out, when that is not his to choose. writes: what somebody writes who cannot speak
+//   await ui.meet({ art, line, ways: [{ how, text, cost, short }], ends: { how: line }, chosen, writes })   how, or null: he could not stay. chosen(how): as soon as he has touched it; it can give back how it turns out, when that is not his to choose. writes: what somebody writes who cannot speak
 //     next: { how: { line, ways, ends } }   that answer is not the end: this is said then, and something else is asked. No sentence at the end: it goes out at once
 //   await ui.meet({ art, line, talk: [{ id, says, answers: [{ id, text, to }] }], from, hears })   somebody who speaks. to: what he says then, 'end': nothing more. from: where he begins, the first by default. hears(id): he says this now. Gives back the last answer, or 'heard'. line: only for those who cannot see the painting
 //     art        which painting (scene.js), what happens in it: ACTS
@@ -420,6 +421,57 @@ export const ACTS = {
       o.sound('coins', { dur: 0.6, gain: 0.5 }); ui.buzz([10, 40, 10, 30, 8]); o.tells(); await clock.run(1.1, (k) => { there(1 - k * k); o.push = 0.75 * ease(k); scene.lids = ease(k); }); if (arm) arm.h.tall = 0;
     },
   },
+  // An old man on his spade, and his village behind him under the mounds. Whoever has paid is looked at from head to foot, the way a carpenter looks at a board.
+  graves: {
+    async yes(o) {
+      const { ui, scene, clock } = o, at = [...scene.d.lamp.slice(0, 2)], to = (x, y) => { scene.heart = [x, y]; }; o.sound('coins', { dur: 0.7, gain: 0.5 }); ui.buzz([10, 40, 10, 30, 8]);
+      await clock.run(0.9, (k) => { const e = ease(k); to(mix(at[0], 0.47, e), mix(at[1], 0.46, e)); scene.lids = 0.8 * e; }); if (o.over()) return; await clock.run(0.45, (k) => { scene.come = 1 - ease(k); }); if (o.over()) return; o.sound('earth', { dur: 0.5, gain: 0.5, rate: 0.9 }); o.sound('knock', { dur: 0.16, gain: 0.3, rate: 0.7, delay: 0.42 });
+      const there = await scene.becomes('sized'); if (o.over() || !there) return; scene.lids = 0; to(0.50, 0.17); await clock.wait(0.35); if (o.over()) return; await clock.run(0.7, (k) => { scene.come = ease(k); }); if (o.over()) return;
+      await clock.run(1.7, (k) => { to(mix(0.50, 0.36, ease(k)), mix(0.17, 0.66, ease(k))); }); if (o.over()) return; ui.buzz(8); o.tells(); await clock.run(1.3, (k) => { to(mix(0.36, 0.50, ease(k)), mix(0.66, 0.20, ease(k))); });
+    },
+    async no(o) {
+      const { scene, clock } = o; await clock.run(0.55, (k) => { scene.bows = -0.5 * Math.sin(k * Math.PI); scene.lids = ease(k); }); if (o.over()) return; o.tells(); await clock.run(0.9, (k) => { scene.bows = 0.9 * ease(k); scene.come = mix(1, 0.62, ease(k)); }); if (o.over()) return;
+      for (let i = 0; i < 2; i++) clock.wait(0.3 + i * 1.25).then(() => { if (o.over()) return; o.sound('earth', { dur: 0.6, gain: 0.42, rate: 0.85 + 0.1 * i }); o.sound('mow', { dur: 0.35, gain: 0.16, rate: 0.6, delay: 0.5 }); });
+    },
+  },
+  // Somebody who counts the living, on the wall as long as there was room there, then on himself. He stops for the time of one line.
+  chalk: {
+    comes(o) {
+      const { scene } = o, { beat } = scene.d.swings[0], BARS = 6; let next = 0.4, was = -1; o.counts = () => { o.song = o.sound('counts', { dur: BARS * beat, gain: 0.30 }); };
+      o.each = (dt) => { if (o.quiet || o.over()) return; if ((next -= dt) < 0) { next = (BARS + 1.5) * beat; o.counts(); } const n = Math.floor(scene.t / beat + 0.82); if (n !== was) { was = n; o.sound('nail', { dur: 0.10, gain: 0.07, rate: 0.9 + Math.random() * 0.2 }); } };
+    },
+    async yes(o) {
+      const { ui, scene, clock } = o; o.quiet = true; o.song?.stop?.(0.12); scene.moves(0, 0); await clock.wait(1.0); if (o.over()) return; await clock.run(0.5, (k) => { scene.come = 1 - ease(k); }); if (o.over()) return;
+      const there = await scene.becomes('chalked'); if (o.over() || !there) return; scene.heart = [0.44, 0.56]; o.sound('nail', { dur: 0.62, gain: 0.42, rate: 0.62 }); o.sound('nail', { dur: 0.55, gain: 0.20, rate: 1.1, delay: 0.05 }); ui.buzz([30, 20, 30, 20, 40]); await clock.wait(0.95); if (o.over()) return;
+      await clock.run(0.8, (k) => { scene.come = ease(k); }); if (o.over()) return; await clock.wait(0.7); if (o.over()) return; o.tells(); await clock.run(1.6, (k) => { const [x, y] = scene.d.lamp; scene.heart = [mix(0.44, x, ease(k)), mix(0.56, y, ease(k))]; });
+    },
+    async no(o) { const { scene, clock } = o; o.tells(); await clock.run(1.6, (k) => { scene.come = mix(1, 0.62, ease(k)); scene.lids = 0.7 * ease(k); }); },
+    leaves(o) { o.song?.stop?.(0.5); },
+  },
+  // A scholar who has copied one line. What it has cost him is in his sleeves.
+  ink: {
+    comes(o) { const { scene, clock } = o; let next = 2.2; o.each = (dt) => { if (o.quiet || o.over() || (next -= dt) > 0) return; next = 5 + Math.random() * 4; o.sound('cough', { dur: 0.9, gain: 0.26, rate: 0.9 }); clock.wait(0.12).then(() => { if (!o.over()) scene.jolts(0.18); }); }; },
+    async yes(o) {
+      const { ui, scene, clock } = o; o.quiet = true; await clock.run(0.7, (k) => { scene.heart = [mix(scene.d.lamp[0], 0.40, ease(k)), mix(scene.d.lamp[1], 0.44, ease(k))]; }); if (o.over()) return; o.sound('cloth', { dur: 0.8, gain: 0.4, rate: 0.7 }); await clock.run(0.55, (k) => { scene.come = 1 - 0.96 * ease(k); }); if (o.over()) return;
+      const there = await scene.becomes('hands'); if (o.over() || !there) return; scene.heart = [0.53, 0.43]; await clock.wait(0.3); if (o.over()) return; ui.sound('whisper', { gain: 0.20, rate: 0.62 }); ui.buzz([10, 60, 10, 60, 24]); await clock.run(1.3, (k) => { scene.come = 0.04 + 0.96 * ease(k); scene.nears = 0.34 * ease(k); }); if (o.over()) return; o.tells();
+      await clock.run(2.0, (k) => { scene.heart = [mix(0.53, 0.30, ease(k)), 0.43]; });
+    },
+    // Whoever stays sees him stop. The flame goes a little after him.
+    async no(o) {
+      const { ui, scene, clock } = o; o.quiet = true; o.sound('cloth', { dur: 0.6, gain: 0.25, rate: 0.8 }); await clock.run(1.3, (k) => { scene.nears = 0.18 * ease(k); }); if (o.over()) return; o.sound('breath', { dur: 1.5, gain: 0.30, rate: 0.62 }); await clock.run(1.5, (k) => { scene.lids = ease(k); scene.bows = 0.5 * ease(k); }); if (o.over()) return;
+      await clock.wait(0.9); if (o.over()) return; await clock.run(0.8, (k) => { scene.fire = Math.max(0.14, 1 - 0.86 * k + 0.10 * Math.sin(k * 21)); }); if (o.over()) return; ui.sound('light_out', { gain: 0.24, rate: 1.1 }); await clock.run(0.18, (k) => { scene.fire = 0.14 * (1 - k); }); scene.fire = 0; ui.buzz(8); await clock.wait(0.8); if (!o.over()) o.tells();
+    },
+  },
+  // A man who has stayed at the edge, two cups beside him. When somebody sits down he lights what he had laid for the others.
+  cups: {
+    comes(o) { let next = 0.3; o.each = (dt) => { if (o.quiet || o.over() || (next -= dt) > 0) return; next = 4.6 + Math.random() * 3; o.sound('gale', { dur: 3.6, gain: 0.13, rate: 0.62 + Math.random() * 0.12 }); }; },
+    async yes(o) {
+      const { ui, scene, clock } = o; o.sound('cloth', { dur: 0.7, gain: 0.32, rate: 0.7 }); await clock.run(0.7, (k) => { scene.come = 1 - 0.97 * ease(k); }); if (o.over()) return; for (const wait of [0.30, 0.42, 0.36]) { await clock.wait(wait); if (o.over()) return; o.sound('strike', { dur: 0.3, gain: 0.45, rate: 0.95 + Math.random() * 0.12 }); ui.buzz(8); }
+      const there = await scene.becomes('shared'); if (o.over() || !there) return; ui.sound('light_in', { gain: 0.26, rate: 0.9 }); scene.heart = [0.40, 0.72]; await clock.run(1.1, (k) => { scene.come = 0.03 + 0.5 * ease(k); }); if (o.over()) return; o.sound('tin', { dur: 0.6, gain: 0.26, rate: 1.05 });
+      await clock.run(1.3, (k) => { scene.come = 0.53 + 0.47 * ease(k); scene.heart = [mix(0.40, scene.d.lamp[0], ease(k)), mix(0.72, scene.d.lamp[1], ease(k))]; }); if (o.over()) return; o.tells(); await clock.wait(1.5); if (o.over()) return; o.sound('rope', { dur: 0.7, gain: 0.34, rate: 1.1 }); ui.buzz([14, 50, 22]); await clock.wait(0.9);
+    },
+    async no(o) { const { scene, clock } = o; o.tells(); await clock.run(1.8, (k) => { scene.come = mix(1, 0.66, ease(k)); }); },
+  },
   // A man who rocks an empty coat. He stops when somebody has said it, and when he says it himself.
   coat: { tone: 0.7, says(o, id) { o.scene.moves(0, id === 'manteau2' || id === 'manteau4' ? 0 : 1); } },
 };
@@ -440,7 +492,7 @@ export async function meet(ui, page) {
   let again = null;                                       // the same plates for another screen
   function offers(list, fn) {
     const W = ui.flat ? ui.vw * (1 - SIDE) - ui.safe.r : ui.vw, side = !page.talk && list.length === 2 && list.every((q) => q.text.length < 13), [size, each] = side ? letters(list, Math.min(190, (W - 42) / 2)) : letters(list, Math.min(360, W - 40), W - 36), box = ways; let used = false; again = () => { if (!used && !over) { again = null; offers(list, fn); } }; box.replaceChildren(); box.className = side ? 'pick3' : 'pick3 high'; box.style.pointerEvents = '';
-    for (const q of list) { const b = plate(ui, q.text, () => { if (used || over) return; used = true; fn(q); }, { how: q.how || q.id, main: false, size, wide: each }); box.append(b); } box.style.opacity = 0; clock.run(0.35, (k) => { box.style.opacity = k; });
+    for (const q of list) { const b = plate(ui, q.text, () => { if (used || over) return; if (q.short) { ui.buzz([6, 40, 6]); return; } used = true; fn(q); }, { how: q.how || q.id, main: false, size, wide: each }); if (q.cost) { const c = cost(q.cost); c.classList.toggle('red', !!q.short); b.append(c); } box.append(b); } box.style.opacity = 0; clock.run(0.35, (k) => { box.style.opacity = k; });
   }
   async function clears() { ways.style.pointerEvents = 'none'; await clock.run(0.2, (k) => { ways.style.opacity = 1 - k; }); ways.replaceChildren(); }
 

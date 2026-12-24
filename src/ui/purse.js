@@ -3,6 +3,7 @@ import { LEATHER, outline } from './bag.js';
 
 // Coins. They jump up from where they were and fall one after the other into an old leather purse. It pulls its cord, and goes back where he keeps his things. Nothing waits for it.
 //   ui.coins(n, { x, y })      how many he has just found, and where, in css px. The world counts them at once (things.earn), the purse as they fall
+//   cost(n)                    a price: an element with one coin and the number
 //   purse(ui, high)            the same purse, for whoever wants to show it: { sheet, draw({ open, fat, tall, gain }) }
 const CORD = 0.235, LIP = 0.085, HIGH = 60; export const COIN = 7;                                       // of its height, from the top: where the cord goes round, where the mouth is. Dots
 const COMES = 0.15, UP = 0.4, STEP = 0.06, MOST = 12, SHUTS = 0.13, STAYS = 0.5, GOES = 0.22;                          // seconds; coins one can see
@@ -32,6 +33,10 @@ export function purse(ui, high = HIGH) {
 
 // One coin, as it turns: a rim, a field that somebody struck a long time ago, and its thickness when it is seen from the side.
 const FACES = new Map();
+// So many coins: one of them, and the number.
+export function cost(n) {
+  const S = COIN * 2 + 5, s = new Sheet(S, S), e = document.createElement('span'), b = document.createElement('b'); e.className = 'cost'; s.px.set(face(0.3)); s.put(); b.textContent = String(n); e.append(s.canvas, b); return e;
+}
 export function face(turn) {
   const n = 8, k = Math.round(Math.abs(Math.cos(turn)) * n), side = Math.cos(turn) < 0 ? 1 : 0, key = k * 2 + side; if (FACES.has(key)) return FACES.get(key);
   const S = COIN * 2 + 5, c = (S - 1) / 2, px = new Uint32Array(S * S), ry = Math.max(0.6, (k / n) * COIN), edge = 1.6 * (1 - k / n) + 0.4;

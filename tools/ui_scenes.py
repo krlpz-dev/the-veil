@@ -81,6 +81,11 @@ RAW = {'nave': dict(src='nave.jpg', cap=[(ALL, .72)], tone=(.85, .9, .92)), 'cry
        'turned': dict(src='cradle_1.png', lays=[('cradle_1b.png', [[.33, .05], [.62, .045], [.71, .11], [.71, .16], [.60, .22], [.45, .25], [.35, .21]])], over=[((286, 462), (309, 517), (22, 17))], gains=[CLOTH], cap=[(ALL, .70)], tone=(1.0, .95, .90)),
        'dog': dict(src='dog_2.png', cap=[(ALL, .66)], tone=(1.0, .95, .90)), 'dog_up': dict(src='dog_2c.png', cap=[(ALL, .66)], tone=(1.0, .95, .90)),
        'open': dict(src='wall_3b.png', gains=[([[.40, .70], [.40, .51], [.44, .485], [.44, .43], [.49, .42], [.54, .43], [.54, .485], [.58, .51], [.58, .70]], 6.0), GLOW], dims=(.33, .72, .04, .47, .05), cap=[(ALL, .72)], keeps=[CANDLE], less=(1, -.14), tone=(1.30, .95, .92))}
+# A gravedigger, the one who counts, a dying scholar, a man at the edge of a cliff: each of them before he is answered, and after.
+RAW |= {'graves': dict(src='graves_1.png', cap=[(ALL, .72)], tone=(1.0, .95, .90)), 'sized': dict(src='graves_2.png', cap=[(ALL, .72)], tone=(1.0, .95, .90)),
+       'chalk': dict(src='chalk_1.png', cap=[(ALL, .80)], tone=(.90, .95, .94)), 'chalked': dict(src='chalk_2.png', cap=[(ALL, .80)], tone=(.90, .95, .94)),
+       'ink': dict(src='ink_1.png', cap=[(ALL, .80)], tone=(.92, .95, .92)), 'hands': dict(src='ink_2.png', cap=[(ALL, .80)], tone=(.92, .95, .92)),
+       'cups': dict(src='cups_1.png', cap=[(ALL, .66)], tone=(1.15, .95, .88)), 'shared': dict(src='cups_2.png', cap=[(ALL, .66)], tone=(1.15, .95, .88))}
 # Paintings without anybody to talk to (src/data/views.js)
 RAW |= {
        'troncs': dict(src='vues/troncs_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),

@@ -9,7 +9,7 @@ import { use } from './actives.js';
 // Everything he learns fills the same bar. When it is full a level is owed to him: three cards, and he takes one. Its cards are what he is made of (src/data/cards.js).
 const SEEN = 14;                                                        // metres: a spell with nobody that close teaches nothing, he can call it for ever
 const ANSWER = 1.3, BURST = 3;                                          // seconds he has to answer after a parry or a step at the last moment; how much a rank adds to the bar, in deeds: 1 / BURST of what it asked
-const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1, mind: 1, sent: 1, price: 1, coins: 1, bones: 1 }, NONE = { room: 0 };
+const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1, mind: 1, sent: 1, price: 1, coins: 1, bones: 1, far: 1 }, NONE = { room: 0 };
 const RISES = 0.35;                                                     // how much of his light a level gives back to him
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -65,6 +65,7 @@ export class Growth {
   get load() { return this.m.load; }                                                                                                  // how long the weapon takes to go up
   get firm() { return this.has('shoulder') || this.hard > 0; }                                                                        // a wound does not stop his blow
   get light() { return this.m.light; }                                                                                                // what the dead give back
+  get far() { return this.m.far; }                                                                                                    // how much more of what is round him he sees
   get heal() { return this.m.heal; }                                                                                                  // what a remedy gives
   get hands() { return this.m.hands; }                                                                                                // how fast he uses one
   get room() { return Math.floor(this.n.strength / 2) + this.m.room; }                                                                // what he carries without feeling it

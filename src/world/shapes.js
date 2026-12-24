@@ -29,6 +29,8 @@ const MORE = {
   corpse_seated_2: { h: 1, solid: 0.5, cast: 0.25, w: 1.44, foot: 0.6 }, chair: { h: 0.6, solid: 0.3, cast: 0.1, w: 0.84, foot: 0.36 }, shoes: { h: 0.15, solid: 0, cast: 0, w: 0.9, foot: 0.32 }, doll: { h: 0.1, solid: 0, cast: 0, w: 0.44, foot: 0.18 },
   cradle: { h: 0.8, solid: 0.4, cast: 0.25, w: 0.96, foot: 0.45 }, bowls: { h: 0.1, solid: 0, cast: 0, w: 0.6, foot: 0.22 }, bundle: { h: 0.4, solid: 0, cast: 0, w: 0.96, foot: 0.36 }, clothesline: { h: 1.7, solid: 0, cast: 0, w: 1.8, foot: 0.55 },
   bench: { h: 0.6, solid: 0.5, cast: 0.2, w: 1.7, foot: 0.65, seg: [0.62, 0.34, 0.2] }, bucket: { h: 0.3, solid: 0, cast: 0, w: 0.62, foot: 0.24 }, mirror: { h: 1.8, solid: 0.35, cast: 0.3, w: 0.84, foot: 0.42 },
+  tally_a: { h: 0.02, solid: 0, cast: 0, w: 1.27, foot: 0.3 }, tally_b: { h: 0.02, solid: 0, cast: 0, w: 0.87, foot: 0.3 }, tally_c: { h: 0.02, solid: 0, cast: 0, w: 1.12, foot: 0.3 },      // strokes of chalk on the ground (src/game/teller.js)
+  hole: { h: 0.3, solid: 0.42, cast: 0, w: 2.1, foot: 0.85, seg: [0.5, -0.22, 0.32], mid: [-0.08, 0.16] }, mound: { h: 0.3, solid: 0, cast: 0, w: 2, foot: 0.7 }, mound_b: { h: 0.2, solid: 0, cast: 0, w: 1.83, foot: 0.65 }, peg: { h: 0.86, solid: 0, cast: 0, w: 0.1, foot: 0.05 }, peg_b: { h: 0.6, solid: 0, cast: 0, w: 0.13, foot: 0.05 },
   grave_open: { h: 0.3, solid: 0.7, cast: 0, w: 2.3, foot: 0.95 }, cairn: { h: 0.9, solid: 0.3, cast: 0.3, w: 0.8, foot: 0.4 },
   table: { h: 0.8, solid: 0.6, cast: 0.3, w: 1.45, foot: 0.72 },
   // landmarks

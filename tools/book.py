@@ -34,10 +34,10 @@ for k in B['places']:
 MEETS = dict(re.findall(r"^  (\w+): \{[^\n]*?art: '(\w+)'", open(ROOT + '/src/data/meets.js').read(), re.M))
 for k in [*MEETS, 'marchand']:
     f = next((p for p in (f'{PLATES}/plate_{c}_{k}.webp' for c in 'vr') if os.path.exists(p)), None)
-    if not f: print('no picture of', k); continue
+    if not f: continue                                        # it is made from its painting, below
     if want('person_' + k): im = Image.open(f).convert('L'); save(np.asarray(im.crop((0, 0, im.width, im.height // 2)).resize((W, H), Image.LANCZOS)) / 255., 'person_' + k)
 UI = ROOT + '/public/assets/ui/'
-for k, f, box, how in [('dame', UI + 'title.webp', (.22, .13, .88, .594), dict(lo=1, rim=(1.7, .5), near=.2)), ('chien', UI + 'scene_dog.webp', (.02, .2, .98, .875), dict(lo=8)), ('passant', SHOTS + '/_passant.jpg', (.24, .085, .446, .291), dict(lo=8)), ('malthaus', SHOTS + '/_malthaus.jpg', (0, 0, 1, 1), dict(lo=4, near=.3)), ('fresque', SHOTS + '/_fresque.jpg', (.32, .13, .76, .57), dict(lo=8))]:
+for k, f, box, how in [('dame', UI + 'title.webp', (.22, .13, .88, .594), dict(lo=1, rim=(1.7, .5), near=.2)), ('chien', UI + 'scene_dog.webp', (.02, .2, .98, .875), dict(lo=8)), ('dernier_fossoyeur', UI + 'scene_graves.webp', (.06, .07, .96, .703), dict(lo=14)), ('compte_vivants', UI + 'scene_chalk.webp', (.02, .04, .98, .715), dict(lo=14)), ('erudit_mourant', UI + 'scene_ink.webp', (0, .04, .94, .701), dict(lo=14)), ('deux_tasses', UI + 'scene_cups.webp', (0, .06, 1, .763), dict(lo=14)), ('passant', SHOTS + '/_passant.jpg', (.24, .085, .446, .291), dict(lo=8)), ('malthaus', SHOTS + '/_malthaus.jpg', (0, 0, 1, 1), dict(lo=4, near=.3)), ('fresque', SHOTS + '/_fresque.jpg', (.32, .13, .76, .57), dict(lo=8))]:
     if want('person_' + k): save(grave(cut(Image.open(f), box), **how), 'person_' + k)
 # Foes: painted for the book, or engraved already
 DARK = {}

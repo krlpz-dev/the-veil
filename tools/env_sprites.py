@@ -60,6 +60,8 @@ SHEETS = {
     'walled': (1, 1, ['walled']), 'walled_open': (1, 1, ['walled_open']),
     'stool': (1, 1, ['stool']), 'nursery': (1, 1, ['cradle_stones']),
     'laid_wood': (1, 1, ['laid_wood']),
+    'hole': (1, 1, ['hole']), 'mound': (1, 1, ['mound']), 'mound_b': (1, 1, ['mound_b']), 'peg': (1, 1, ['peg']), 'peg_b': (1, 1, ['peg_b']),
+    'slates': (5, 3, [f'slate_{i}' for i in range(13)] + [None, None]), 'tallies': (3, 1, ['tally_a', 'tally_b', 'tally_c']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
 }
 
@@ -247,6 +249,15 @@ ITEMS = {
     'cradle_stones': dict(w=1.08, a=(.4545, .8368), m='wood', lum=.27, sat=.6, cut=2, keep=.3, like='crates', h=.9, solid=.4, cast=.25, set=['foret', 'ruines']),
     # the wood of the fire he lays down himself, as it was in his bag
     'laid_wood': dict(w=.98, a=(.5, .74), m='wood', lum=.21, sat=.75, cut=1, keep=.4, like='crates', h=.45, solid=.4, cast=0, set=['foret', 'ruines', 'cour']),
+    # a grave somebody is digging, those he has filled, and the rod at the head of each of them
+    'hole': dict(w=2.1, a=(.5, .6), m='stone', lum=.24, sat=.65, cut=2, like='bones', h=.3, solid=.5, flat=True, set=['foret']),
+    'mound': dict(w=2.0, a=(.5, .56), m='stone', lum=.3, sat=.65, cut=1, like='bones', h=.3, flat=True, set=['foret', 'ruines', 'cour']),
+    'mound_b': dict(w=1.83, a=(.5, .56), m='stone', lum=.29, sat=.65, cut=1, like='bones', h=.2, flat=True, set=['foret', 'ruines', 'cour']),
+    'peg': dict(w=.102, a=(.4, .985), m='wood', lum=.25, sat=.6, cut=0, keep=.4, like='lantern_post', h=.86, solid=0, cast=.05, set=['foret', 'ruines', 'cour']),
+    'peg_b': dict(w=.134, a=(.72, .985), m='wood', lum=.24, sat=.6, cut=0, keep=.4, like='lantern_post', h=.6, solid=0, cast=.05, set=['foret', 'ruines', 'cour']),
+    # what the man who counts leaves at the ways out: a flat stone, with as many strokes of chalk on it as there are who wait there; and what he has written on the ground round him
+    **{f'slate_{i}': dict(w=1.16, a=(.5, .5), m='stone', lum=.33, sat=.55, cut=0, like='bones', h=.1, solid=0, flat=True, set=['foret', 'ruines', 'cour']) for i in range(13)},
+    **{f'tally_{k}': dict(w=w, a=(.5, .5), m='stone', lum=.8, sat=.4, cut=0, keep=.2, like='bones', h=.02, solid=0, flat=True, set=['foret', 'ruines', 'cour']) for k, w in [('a', 1.27), ('b', .87), ('c', 1.12)]},
 
     'banner_2': dict(w=1.5, a=(.5, 1), m='cloth', lum=.2, sat=1.0, cut=2, like='banner', h=2.1, hang=True),
     'sconce': dict(w=.3, a=(.22, 1), m='iron', lum=.22, sat=.7, cut=2, like='banner', h=.66, sway=0, hang=True, fire=[[0, .55]]),

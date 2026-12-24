@@ -28,7 +28,7 @@ export function garrison(d) {
   if (node.knight) return G.knight();
   if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);
-  if (node.precedent) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
+  if (node.precedent && !node.precedent.buried) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
   budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return;
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') G.ambush(budget);
 }
@@ -223,7 +223,7 @@ class Garrison {
 
   // A crowd that stands still, all turned towards the end of the road. Some lie on the ground among them.
   pack(budget) {
-    const { d } = this, { r, node } = d, c = d.clearings[0]; let n = clamp(Math.round(budget / WEAK), node.precedent ? 2 : 5, 12); // he is worth seven of them: few stay round him
+    const { d } = this, { r, node } = d, c = d.clearings[0]; let n = clamp(Math.round(budget / WEAK), node.precedent && !node.precedent.buried ? 2 : 5, 12); // he is worth seven of them: few stay round him
     const down = Math.min(3, Math.floor(n * 0.28)), deep = hard(node) >= 5 && budget > 5.8;
     for (let k = 0; k < down; k++) { const q = d.choke ? { x: d.choke.x, z: d.choke.z - 1.6 } : c, p = this.near(q.x, q.z - k * 0.9, 2.6, 0.55); if (p) this.add(r.chance(0.5) ? 'frais' : 'frais_f', p.x, p.z, r.range(0, TAU), { pose: 'lie', trigger: 'near', group: 1, weak: true }); }
     n -= down; const late = n > 7 ? n - 7 : 0; n -= late;

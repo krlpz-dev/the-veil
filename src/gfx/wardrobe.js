@@ -60,7 +60,7 @@ export function sew(garments, look) {
   g.setIndex(new BufferAttribute(index, 1)); return g;
 }
 
-const key = (o) => (o.empty ? `empty ${o.top}` : [o.hair, o.beard, o.top, o.legs, o.cape].join());
+const key = (o) => (o.empty ? `empty ${o.top}` : [o.hair, o.beard, o.top, o.legs, o.cape, o.dyes?.arms ? 'arms' : ''].join());
 
 export class Wardrobe {
   constructor(stage, base = 'assets/') { this.stage = stage; this.base = base + 'wear/'; this.garments = new Map(); this.waiting = new Map(); this.layer = new Map(); this.sheets = null; this.made = new Map(); }

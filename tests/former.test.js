@@ -108,3 +108,22 @@ test('the void has pulled on him: longer everywhere, on his feet all the same, a
   }
   const short = meet({ d: 3 }), long = meet({ d: 3, o: { void: true } }); for (const id of ['left', 'ahead', 'load']) assert.ok(long.e.blows[id].far > short.e.blows[id].far * 1.15, id); assert.ok(long.e.maxHp > short.e.maxHp && long.e.radius > short.e.radius); assert.ok(!long.e.look.shirt); short.g.dispose(); long.g.dispose(); void WAY;
 });
+
+test('whoever has paid for his grave is laid in the earth, early and among the others, and nobody sits there', () => {
+  const seen = {}; for (let s = 0; s < 60; s++) {
+    const last = { step: 9, place: 14, at: { biome: 'cour', kind: 'meute', seed: 5, ways: 1, x: 0, z: 0 }, weapon: s % 5 ? 'hache' : null, on: ['hache', 'coat'], bag: ['flask'], coins: 3, look: CLOTHED, manner: LEFT, void: false, buried: true };
+    const where = planRun(s * 104729 + 11, { last }).steps.flat().filter((p) => p.precedent); assert.ok(where.length, `life ${s}: he is somewhere`); assert.equal(new Set(where.map((p) => p.place)).size, 1, 'in one place only'); const [n] = where; seen[n.biome] = (seen[n.biome] || 0) + 1; assert.ok(n.place > 2 && n.place < 7, `place ${n.place}`);
+    const z = generateZone(n, { last }), t = z.marks.tomb; assert.ok(t, 'his grave is there'); assert.ok(!z.marks.grave && !z.spawns.some((p) => p.type === 'precedent'), 'and nobody has to be fought for it'); assert.ok(z.props.filter((p) => /^mound/.test(p.id)).length >= 2, 'it is not alone'); assert.ok(Math.hypot(t.x - z.entry.x, t.z - z.entry.z) > 4);
+  }
+  assert.ok(seen.foret > 54, JSON.stringify(seen));
+});
+
+test('what he had is in the bag on his grave, and nobody finds it twice', async () => {
+  const last = { step: 3, weapon: 'hache', on: ['hache', 'epee', 'coat', 'dent'], bag: ['flask'], coins: 12, buried: true }, tomb = { x: 3, z: -3, side: 1, at: { x: 3, z: -1.9 }, flip: false, head: { x: 3.7, z: -3.6 } }, open = field(26), g = makeGame({ meta: { ...known, last: { ...cleanMeta(known).last, ...last } }, real: { generateZone: (n) => ({ ...open(n), marks: { ...open(n).marks, tomb } }) } });
+  g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true; g.run.state = 'place'; g.run.playing = true; g.god = true; g.run.hunt.left = Infinity; const { hero: h, things } = g.ctx, t = g.run.tomb; h.auto = null; h.place(-6, 6, 0);
+  g.ctx.meta = { ...g.ctx.meta, last }; g.run.node.precedent = last; t.enter(g.ctx.build); const bag = t.mark; assert.deepEqual(bag.items.map((i) => i.id), ['hache', 'epee', 'coat', 'dent', 'flask'], 'what cuts comes first'); assert.equal(bag.coins, 12);
+  await run(g, 1); assert.ok(!g.ctx.ui.log.some((l) => FORMER.grave.includes(l)), 'too far to know'); h.place(tomb.at.x + 2, tomb.at.z + 1.4, Math.PI); await run(g, 1); assert.ok(g.ctx.ui.log.some((l) => FORMER.grave.includes(l)), 'one knows whose it is before opening anything'); assert.ok(g.ctx.meta.last, 'it is still there for the next one');
+  h.place(bag.x + 0.4, bag.z + 0.5, Math.PI); await run(g, 12, () => !bag.done); for (const id of ['hache', 'epee', 'coat', 'dent', 'flask']) assert.ok(things.has(id), id); assert.equal(things.coins, 12); await run(g, 0.3); assert.equal(g.ctx.meta.last, null); g.dispose();
+  // Whoever dies after having paid is remembered so, and the void does not keep him.
+  const r = makeGame({ meta: known, real: { generateZone: field(26) } }); r.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); r.run.open(); r.run.co.clear(); r.run.state = 'place'; r.run.playing = true; r.run.looked = 1; r.ctx.things.earn(20); assert.ok(r.ctx.things.pay(15)); r.run.boons.pays(15); r.run.death(); assert.deepEqual([r.ctx.meta.last.buried, r.ctx.meta.last.void, r.ctx.meta.last.coins], [true, false, 5]); r.dispose();
+});
