@@ -13,8 +13,9 @@ export function roosts(build, weight, rng, free = () => true, seen = () => true)
   const way = (build.lanes || []).flat(), e = build.entry, all = [];
   const near = (x, z) => { let d = 99; for (const [a, b] of way) if (Math.abs(a - x) < SIDE) d = Math.min(d, Math.hypot(a - x, b - z)); return d < FAR && Math.hypot(x - e.x, z - e.z) > SOON; };
   const put = (x, y, z, worth, eats = false) => { if (near(x, z) && seen(x, z)) all.push({ x, y, z, eats, worth: worth + rng.range(0, 1.6) }); };
+  const burns = (p) => (build.lights || []).some((l) => l.kind === 'camp' && Math.abs(l.x - p.x) < 2 && p.z - l.z > 0 && p.z - l.z < 3.4);
   for (const p of build.props || []) {
-    const s = p.s || 1, k = p.flip ? -s : s, flesh = FLESH.test(p.id);
+    if (p.id === 'cottage_burnt' && burns(p)) continue; const s = p.s || 1, k = p.flip ? -s : s, flesh = FLESH.test(p.id);
     if (p.wall === undefined && !p.y) for (const [dx, up] of PERCH[p.id] || []) put(p.x + dx * k, up * s * UP, p.z + 0.04, flesh ? 2.6 : 1.2, flesh);
     if (flesh) for (let i = 0; i < 5; i++) { const a = rng.range(0, Math.PI * 2), r = rng.range(0.55, 1.15) * s, x = p.x + Math.sin(a) * r * 1.2, z = p.z + 0.12 + Math.cos(a) * r; if (free(x, z)) put(x, 0, z, 2.4, r < 0.9); }
   }

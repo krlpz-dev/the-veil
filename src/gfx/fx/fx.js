@@ -7,6 +7,7 @@ import { Trails } from './trails.js';
 import { Flames, FIRE, burns } from './flames.js';
 import { Mist } from './mist.js';
 import { Smoke } from './smoke.js';
+import { Drift } from './drift.js';
 import { Souls } from './souls.js';
 import { Crows } from './crows.js';
 import { Voids } from './void.js';
@@ -25,15 +26,14 @@ const BLOOD = [
   { a: [0, 0, 0], b: [0, 0, 0], wet: 0, slow: 0.9 },
 ];
 const LEAD = 0.07;                           // seconds already gone when a wound appears: the frozen picture of the blow shows a gesture, not a dot
-const EARTH = [0.26, 0.215, 0.15], STONE = [0.31, 0.30, 0.28];          // dust, always paler than the ground it leaves
 const LURE = [[1.7, 0.065], [1.1, 0.085], [0.6, 0.10]];                                    // the pale patch round what lies there: metres across, how strong
 const GLINTS = 16, EYES = 16, SPURTS = 16;
 const wrap = (v, s) => v - Math.floor(v / s + 0.5) * s;
 
 export class Fx {
   constructor(stage) {
-    this.stage = stage; this.time = 0; this.wind = 0.4; this.biome = 'foret';
-    this.parts = new Particles(600); this.batch = new Batch(1400); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.souls = new Souls(this); this.voids = new Voids(); this.field = new Field(); this.black = new Black(); this.black.flames = this.flames; this.crows = new Crows(); this.rift = new Rift(stage);
+    this.stage = stage; this.time = 0; this.wind = 0.4; this.biome = 'foret'; this.land = BIOMES.foret;
+    this.parts = new Particles(600); this.batch = new Batch(1400); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.drift = new Drift(); this.souls = new Souls(this); this.voids = new Voids(); this.field = new Field(); this.black = new Black(); this.black.flames = this.flames; this.crows = new Crows(); this.rift = new Rift(stage);
     this.parts.onLand = (i, vx, vy, vz) => this._land(i, vx, vy, vz);
     this.struck = { x: 0, y: 0, z: 0, t: 9 };                                   // where the last true blow went in, and how long ago
     this.glintsN = 0; this.gl = Array.from({ length: GLINTS }, () => ({ on: false, x: 0, y: 0, z: 0, size: 1, t: 0, dur: 0.12, kind: 0, rot: 0 }));
@@ -43,24 +43,24 @@ export class Fx {
     this.late = Array.from({ length: 12 }, () => ({ t: 0, x: 0, z: 0, size: 0, stretch: 1, angle: 0, kind: 0 }));
     this.cut = { x: 1, y: 0, z: 0, n: -1, side: 1 }; this.frame = 0;
     this.motes = new Float32Array(64 * 5); for (let i = 0; i < this.motes.length; i++) this.motes[i] = R();
-    const s = stage?.scene; if (s) s.add(this.mist.mesh, this.smoke.mesh, this.flames.mesh, this.trails.mesh, this.batch.mesh, this.crows.mesh);
+    const s = stage?.scene; if (s) s.add(this.mist.mesh, this.smoke.mesh, this.drift.mesh, this.flames.mesh, this.trails.mesh, this.batch.mesh, this.crows.mesh);
   }
   resize(w, h) { this.batch.uniforms.uRes.value.set(w, h); }
   build(zone) {
     this.clear(); this.ambient(zone?.biome ?? 'foret'); this.flames.clear();
     this._light(zone);
-    this._floor(zone); this.mist.build(zone, this.stage?.map); this.smoke.build(zone?.smokes || []);
+    this._floor(zone); this.mist.build(zone, this.stage?.map); this.smoke.build(zone?.smokes || []); this.drift.build(this.land.smoke);
   }
   // Flames sit where the painter put them; each flickers with the light that is closest to it. A light without anything painted under it burns by itself.
   _light(zone) {
-    const kit = this.stage?.kit?.env?.props ?? {}, lights = zone?.lights ?? [], own = new Uint8Array(lights.length);
+    const kit = this.stage?.kit?.props ?? {}, lights = zone?.lights ?? [], own = new Uint8Array(lights.length);
     for (const p of zone?.props ?? []) {
       const at = kit[p.id]?.fire; if (!at || p.out) continue; const s = p.s || 1, k = p.flip ? -s : s, kind = burns(p.id); let n = 0, best = 3;
       lights.forEach((l, i) => { const d = Math.hypot(l.x - p.x, l.z - p.z); if (d < best) { best = d; n = i; } if (d < (l.kind === kind ? 1.4 : 0.5)) own[i] = 1; });      // candles do not take the flame of the torch beside them
       const w = p.wall, c = w === undefined ? 1 : Math.cos(w), d = w === undefined ? 0 : Math.sin(w);                    // w: hung on a wall
       for (const [x, h] of at) this.flames.add(p.x + x * k * c + d * 0.14, (p.y || 0) + h * s, p.z - x * k * d + (w === undefined ? 0 : c * 0.14), s, kind, n);
     }
-    lights.forEach((l, i) => { if (!own[i] && !l.far && l.kind !== 'candles' && l.kind !== 'embers') this.flames.add(l.x, l.y ?? 0, l.z, 1, FIRE[l.kind] ? l.kind : 'torch', i); });
+    lights.forEach((l, i) => { if (!own[i] && !l.far && l.kind !== 'candles' && l.kind !== 'embers') for (const [x, y, z, s] of [[0, l.y ?? 0, 0, l.size ?? 1], ...(l.also ?? [])]) this.flames.add(l.x + x, y, l.z + z, s, FIRE[l.kind] ? l.kind : 'torch', i); });      // also: what else burns there, [metres to the side, height, metres towards us, how large]
   }
   clear() { this.lures.clear(); this.parts.clear(); this.trails.clear(); this.souls.clear(); this.voids.clear(); this.field.clear(); this.black.clear(); this.crows.clear(); this.rift.close(); for (const g of this.gl) g.on = false; for (const s of this.sp) s.on = false; for (const q of this.late) q.t = 0; }
   // Coarse map of where there is ground, so that blood and stones fall into the abyss instead of landing on it.
@@ -165,6 +165,15 @@ export class Fx {
       if (wood) P.tint(i, 0.2, 0.13, 0.08); else if (earth) P.tint(i, 0.1, 0.075, 0.05); else if (stone) P.tint(i, 0.2, 0.2, 0.21); else if (black) P.tint(i, 0.07, 0.062, 0.06); else P.tint(i, 0.5, 0.42, 0.32);
     }
   }
+  // Water that runs out of his clothes, or is thrown off by a fall. spread: how far it jumps, metres a second; 0, it only falls.
+  water(p, n = 1, spread = 0) {
+    const P = this.parts;
+    for (let r = 0; r < n; r++) {
+      const i = P.spawn(1); if (i < 0) return; const a = R() * TAU, v = spread * rr(0.3, 1);
+      P.at(i, p.x + rr(-0.05, 0.05), p.y + rr(-0.04, 0.04), p.z + rr(-0.05, 0.05), Math.cos(a) * v, spread * rr(0.4, 1.3), Math.sin(a) * v, 1.4, rr(0.014, 0.026));
+      P.draw[i] = DRAW.STREAK; P.cell[i] = CELL.tear; P.len[i] = 0.5; P.grav[i] = 12.5; P.land[i] = LAND.DIE; P.lit[i] = 1.9; P.kind[i] = 9; const c = rr(0.75, 1.2); P.tint(i, 0.27 * c, 0.33 * c, 0.33 * c);
+    }
+  }
   sparks(p, dir, n = 10) {
     const P = this.parts;
     for (let r = 0; r < n; r++) {
@@ -175,7 +184,7 @@ export class Fx {
     this._glint(p.x, p.y, p.z, 0.45, 0.06, 2);
   }
   dust(p, r = 0.3, n = 4) {
-    const P = this.parts, b = this.biome === 'foret' ? EARTH : STONE, thin = clamp(2.7 / n, 0.15, 0.46);      // many sheets: each one thinner
+    const P = this.parts, b = this.land.dust, thin = clamp(2.7 / n, 0.15, 0.46);      // many sheets: each one thinner
     for (let q = 0; q < n; q++) {
       const i = P.spawn(1); if (i < 0) return; const a = R() * TAU, v = rr(0.3, 1) * (0.5 + r);
       this._haze(i, p.x + Math.cos(a) * r * R(), Math.max(0.05, (p.y ?? 0) + 0.06), p.z + Math.sin(a) * r * R(), Math.cos(a) * v, Math.sin(a) * v, rr(0.45, 0.95), rr(0.28, 0.56) * (0.7 + r), b, thin * rr(0.7, 1.3));
@@ -188,7 +197,7 @@ export class Fx {
   }
   // The ground takes a blow: dust swept outwards, small stones that jump, cracks that stay.
   wave(p, r = 1.8, dur = 0.5) {
-    const P = this.parts, n = Math.round(26 + r * 13), b = this.biome === 'foret' ? EARTH : STONE, off = R() * TAU;
+    const P = this.parts, n = Math.round(26 + r * 13), b = this.land.dust, off = R() * TAU;
     for (let q = 0; q < n; q++) {                                               // a curtain of dirt that leans outwards and falls back: strokes of a dry brush, some go far, never a closed ring
       const i = P.spawn(2); if (i < 0) break; const a = off + ((q + R() * 0.9) / n) * TAU, c = Math.cos(a), s = Math.sin(a), far = clamp(0.74 + 0.42 * Math.sin(a * 3 + off) * Math.sin(a * 2 - off * 3) + rr(-0.24, 0.24), 0.3, 1.25), v = (r / dur) * 1.7 * far, k = q & 1 ? rr(0.8, 1.3) : 0.16, d = rr(0.25, 0.75);
       P.at(i, p.x + c * d, 0.04, p.z + s * d, c * v, rr(0.6, 2.8) * (0.4 + 0.6 * far), s * v, dur * rr(0.85, 1.4), R() < 0.3 ? rr(0.24, 0.38) : rr(0.09, 0.22)); P.age[i] = 0.03;
@@ -198,13 +207,13 @@ export class Fx {
     for (let q = 0; q < 14 + r * 9; q++) {                                      // stones and clods: the closer, the higher
       const i = P.spawn(2); if (i < 0) break; const a = R() * TAU, d = r * Math.sqrt(R()) * 1.1, big = q % 4 === 0;
       P.at(i, p.x + Math.cos(a) * d, 0.04, p.z + Math.sin(a) * d, Math.cos(a) * rr(0.2, 1.3), rr(1.8, 4.6) * (1.25 - 0.6 * d / r), Math.sin(a) * rr(0.2, 1.3), rr(3, 6), big ? rr(0.17, 0.30) : rr(0.06, 0.13)); P.delay[i] = (d / r) * dur * 0.35;
-      P.cell[i] = R() < 0.5 ? CELL.stoneA : CELL.stoneB; P.rot[i] = R() * TAU; P.spin[i] = rr(-12, 12); P.grav[i] = 13; P.bounce[i] = 0.35; P.land[i] = LAND.REST; P.lit[i] = 1.85; P.kind[i] = 9; const k = R() < 0.6 ? rr(0.12, 0.3) : rr(1.3, 1.9); if (this.biome === 'foret') P.tint(i, 0.17 * k, 0.135 * k, 0.095 * k); else P.tint(i, 0.2 * k, 0.195 * k, 0.19 * k);          // against the light, or full in it
+      P.cell[i] = R() < 0.5 ? CELL.stoneA : CELL.stoneB; P.rot[i] = R() * TAU; P.spin[i] = rr(-12, 12); P.grav[i] = 13; P.bounce[i] = 0.35; P.land[i] = LAND.REST; P.lit[i] = 1.85; P.kind[i] = 9; const k = R() < 0.6 ? rr(0.12, 0.3) : rr(1.3, 1.9); if (this.land.soft) P.tint(i, 0.17 * k, 0.135 * k, 0.095 * k); else P.tint(i, 0.2 * k, 0.195 * k, 0.19 * k);          // against the light, or full in it
     }
     this.stage?.decals?.cracks(p.x, p.z, r * 0.75);
   }
   embers(p, n = 6) {
     const P = this.parts;
-    for (let q = 0; q < n; q++) { const i = P.spawn(1); if (i < 0) return; const s = p.size ?? 1; P.at(i, p.x + rr(-0.16, 0.16) * s, (p.y ?? 0) + rr(0.1, 0.4) * s, p.z + rr(-0.08, 0.08) * s, rr(-0.2, 0.3), rr(0.9, 2.1), rr(-0.2, 0.2), rr(0.8, 2.2), 1); P.draw[i] = DRAW.PIXEL; P.cell[i] = CELL.dot; P.drag[i] = 0.7; P.grav[i] = -0.35; P.sway[i] = 4; P.lit[i] = 0; P.add[i] = 1; P.kind[i] = 11; P.land[i] = LAND.NONE; P.tint(i, 1, 0.5, 0.12); }
+    for (let q = 0; q < n; q++) { const i = P.spawn(1); if (i < 0) return; const s = p.size ?? 1; P.at(i, p.x + rr(-0.16, 0.16) * s, (p.y ?? 0) + rr(0.1, 0.4) * s, p.z + rr(-0.08, 0.08) * s, rr(-0.2, 0.3), rr(0.9, 2.1), rr(-0.2, 0.2), rr(0.8, 2.2), p.big ? (R() < 0.35 ? p.big + 1 : p.big) : 1); P.draw[i] = DRAW.PIXEL; P.cell[i] = CELL.dot; P.drag[i] = 0.7; P.grav[i] = -0.35; P.sway[i] = 4; P.lit[i] = 0; P.add[i] = 1; P.kind[i] = 11; P.land[i] = LAND.NONE; P.tint(i, 1, 0.5, 0.12); }
   }
 
   // ---- signs ----------------------------------------------------------------------------------------------------
@@ -233,7 +242,7 @@ export class Fx {
   flame(p, size = 1, kind = 'camp', index) { return this.flames.add(p.x, p.y ?? 0, p.z, size, kind, index); }      // index: that of its light, they tremble together
   soul(p, getTo, n = 5, onArrive) { this.souls.add(p, getTo, n, onArrive); }
   void(target, opts) { return this.voids.take(target, opts); }
-  ambient(biome) { this.biome = biome; this.mist.uniforms.uAmount.value = (BIOMES[biome]?.mist ?? 0.35) * 2.2; }
+  ambient(biome) { this.biome = biome; this.land = BIOMES[biome] || BIOMES.foret; this.mist.uniforms.uAmount.value = this.land.mist * 2.2; }
 
   _land(i, vx, vy, vz) {
     const P = this.parts, D = this.stage?.decals, l = P.land[i], k = P.kind[i], x = P.px[i], z = P.pz[i];
@@ -245,7 +254,7 @@ export class Fx {
   update(dt, time = this.time + dt, real = Math.max(dt, 1 / 60), slow = time, left = dt) {
     this.time = time; const P = this.parts, B = this.batch, t = lightUniforms.uFocus.value;
     this.wind = 0.4 + 0.3 * Math.sin(slow * 0.31) + 0.2 * Math.sin(slow * 0.83);
-    this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(left, slow, this); this.mist.update(left, slow, t); this.smoke.update(left, this); this.voids.update(dt); this.crows.draw();
+    this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(left, slow, this); this.mist.update(left, slow, t); this.smoke.update(left, this); this.drift.update(left, this.wind, slow, this.stage?.hero); this.voids.update(dt); this.crows.draw();
     B.begin(); this._ambient(slow, t); this._colours(); P.draw_(B); this.field.draw(B, dt, time); this.black.draw(B, dt, time); this.rift.draw(B, dt); this.souls.update(dt, time, B); this._lures(real, slow); this._glints(real); this._eyes(); B.end(); this.frame++;
   }
   // Light cools down: sparks go white, orange, dull red.
@@ -288,15 +297,18 @@ export class Fx {
   }
   // Almost nothing: what floats in the air of each place, wrapped round the camera, without any simulation.
   _ambient(time, c) {
-    const B = this.batch, M = this.motes, leaves = this.biome === 'foret' ? 7 : this.biome === 'ruines' ? 3 : 0, W = 11, D = 20;
-    for (let i = 0; i < 44; i++) {
+    const B = this.batch, M = this.motes, { leaves = 0, falls } = this.land, ash = falls === 'ash', W = 11, D = 20;
+    for (let i = 0; i < (ash ? 64 : 44); i++) {
       const o = i * 5, a = M[o], b = M[o + 1], d = M[o + 2], e = M[o + 3], f = M[o + 4];
-      if (i < leaves) {
+      if (ash) {                                                                 // it snows, almost: pale flakes that turn over and drift with the wind, a few of them still red
+        const q = (time * (0.075 + 0.05 * e) + d) % 1, y = 5.2 * (1 - q) - 0.2; if (y < 0.02) continue; const t = time * (0.9 + f) + a * 30, x = wrap(a * W + this.drift.gone * (0.4 + 0.35 * e) - c.x, W) + c.x + Math.sin(t) * 0.22, z = wrap(b * D + time * 0.16 - c.z, D) + c.z + Math.cos(t * 0.7) * 0.16;
+        if (i % 9 === 0) { const h = 0.4 + 0.6 * Math.max(0, Math.sin(t * 2.3)); B.put(x, y, z, 2, 0, 0, 0, MODE.PIXEL, 1 * h, 0.36 * h, 0.08 * h, 0.9, CELL.dot, 0, 1, 0.1); } else { const s = 0.045 + 0.04 * f; B.put(x, y, z, s * (0.35 + 0.65 * Math.abs(Math.sin(t * 1.1))), s, t * 0.7, 0, MODE.SPRITE, 0.62, 0.59, 0.55, 1, i & 1 ? CELL.flakeA : CELL.flakeB, 1.9, 0, 0.5); }
+      } else if (i < leaves) {
         const T = 6 + e * 5, q = (time / T + a) % 1, y = 4.6 * (1 - q * 1.35), g = Math.max(0.03, y), sw = y > 0 ? time * (1.2 + f) + a * 30 : a * 30 + f, x = wrap(b * W + time * 0.25 - c.x, W) + c.x + Math.sin(sw) * 0.35 * (y > 0 ? 1 : 0), z = wrap(d * D - c.z, D) + c.z + Math.cos(sw * 0.7) * 0.2;
         if (this.parts.floorAt && this.parts.floorAt(x, z) < 0) continue;
         B.put(x, g, z, 0.075 * (0.35 + 0.65 * Math.abs(Math.sin(sw * 1.3))), 0.11, sw * 0.8, 0, MODE.SPRITE, 0.2, 0.05 + 0.05 * f, 0.02, 1, CELL.leafA + (i % 3), 1.85, 0, 0.5);
       } else {
-        const x = wrap(a * W + time * (0.05 + 0.1 * e) - c.x, W) + c.x + Math.sin(time * 0.6 + f * 40) * 0.2, z = wrap(b * D + Math.sin(time * 0.23 + a * 9) * 0.5 - c.z, D) + c.z, y = this.biome === 'cour' ? 3 * (1 - ((time * (0.05 + 0.04 * e) + d) % 1)) : 0.25 + 2.2 * d + 0.25 * Math.sin(time * 0.5 + e * 20);
+        const x = wrap(a * W + time * (0.05 + 0.1 * e) - c.x, W) + c.x + Math.sin(time * 0.6 + f * 40) * 0.2, z = wrap(b * D + Math.sin(time * 0.23 + a * 9) * 0.5 - c.z, D) + c.z, y = falls === 'dust' ? 3 * (1 - ((time * (0.05 + 0.04 * e) + d) % 1)) : 0.25 + 2.2 * d + 0.25 * Math.sin(time * 0.5 + e * 20);
         const k = 0.35 + 0.65 * Math.max(0, Math.sin(time * (0.7 + e) + f * 50)); B.put(x, y, z, 1, 0, 0, 0, MODE.PIXEL, 0.5 * k, 0.5 * k, 0.42 * k, 0.8, CELL.dot, 1.98, 0, 0.1);
       }
     }

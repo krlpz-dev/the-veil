@@ -140,7 +140,7 @@ export class Enemy {
   suspect(dt) {
     const h = this.ctx.hero, def = this.def, dir = this.director;
     if (!h.alive || dir.frozen) return false;
-    const light = h.light ?? 1, reach = def.sight * (0.6 + 0.6 * light) * dir.stealth * this.dull * (this.veiled ? VEILED.eyes : 1);
+    const light = h.light ?? 1, reach = def.sight * (0.6 + 0.6 * light) * dir.stealth * this.dull * (this.veiled ? VEILED.eyes : 1) * (this.ctx.stage?.fx?.drift?.veils(this.x, this.z, h.x, h.z) ?? 1);      // smoke hides him too
     let gain = 0;
     if (this.hasHead && this.los && this.d < reach && Math.abs(this.off) < def.fov) gain = 0.9 + 2.6 * (1 - this.d / reach);
     const ear = dir.noise * (def.ears || 1) * (0.7 + 0.3 * this.dull);

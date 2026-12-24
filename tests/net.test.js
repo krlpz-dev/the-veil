@@ -62,7 +62,7 @@ test('two of them go through the first places, and see the same dead', async () 
 });
 
 // They stand still, and everything is said to them.
-const still = async (n, o, f) => { const h = await phones(n, { idle: true, start: { step: 3, weapon: 'epee', kind: 'feu' }, ...o }); try { await begin(h); await f(h, h.all); await errors(h); } finally { await h.close(); } };
+const still = async (n, o, f) => { const h = await phones(n, { idle: true, start: { step: 3, weapon: 'epee', kind: 'feu', biome: 'ruines' }, ...o }); try { await begin(h); await f(h, h.all); await errors(h); } finally { await h.close(); } };
 // Along the way, because there is always room on it.  inside: once they have both walked in.  his: the first of the dead is moved by that phone now
 const inside = (h) => h.run(4, { until: async () => (await all(h, 'return T.game.run.playing && !T.ctx.hero.auto')).every(Boolean) }), his = (p) => async () => p.do(`return T.ctx.enemies[0]?.owner === ${p.seat} && !T.ctx.enemies[0].strings`);
 const put = (x, z) => `const h = T.ctx.hero, e = T.ctx.build.entry; h.x = h.body.x = e.x + ${x}; h.z = h.body.z = e.z - 3 + ${z}; h.safe = 0;`;

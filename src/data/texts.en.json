@@ -730,6 +730,68 @@
       "name": "The dead lie in rows before a sheet on a stand, wrapped in linen.",
       "lines": []
     },
+    "village_puits": {
+      "name": "A burnt village, still smoking. He climbs out of the well.",
+      "lines": [
+        "You hid in the well while the village burnt."
+      ]
+    },
+    "village_seaux": {
+      "name": "A chain of buckets from the well to a burning house. Those who carried them lie beside it.",
+      "lines": [
+        "The buckets go from the well to the house that burnt."
+      ]
+    },
+    "village_cave": {
+      "name": "A cellar door in the ground of a house without a roof, bolted from above.",
+      "lines": []
+    },
+    "village_porte": {
+      "name": "The front of a burnt house. Its door is barred with three boards.",
+      "lines": [
+        "The door was nailed shut from the outside."
+      ]
+    },
+    "village_brasier": {
+      "name": "A house that is still on fire.",
+      "lines": []
+    },
+    "village_toit": {
+      "name": "A thatched roof that has come down on the way.",
+      "lines": []
+    },
+    "village_charrettes": {
+      "name": "Carts loaded to leave. One of them burnt.",
+      "lines": []
+    },
+    "village_cheminees": {
+      "name": "Three chimneys. Nothing is left of the houses.",
+      "lines": []
+    },
+    "village_table": {
+      "name": "A house without a roof. The table is still laid.",
+      "lines": []
+    },
+    "village_cloche": {
+      "name": "The bell of the village, on the ground among the beams that held it.",
+      "lines": []
+    },
+    "village_enclos": {
+      "name": "A pen and its trough. The mules are dead.",
+      "lines": []
+    },
+    "village_forge": {
+      "name": "The forge. Its fire has not gone out.",
+      "lines": []
+    },
+    "village_jardin": {
+      "name": "Graves dug in the gardens. The last one is open.",
+      "lines": []
+    },
+    "village_pupitre": {
+      "name": "A page on a lectern, in front of a wall.",
+      "lines": []
+    },
     "ruines_colonnade": {
       "name": "Two rows of columns, and a statue without a head.",
       "lines": []
@@ -930,6 +992,10 @@
     },
     "feu_statue": {
       "name": "A fire at the feet of somebody made of stone.",
+      "lines": []
+    },
+    "feu_marmite": {
+      "name": "A pot still hangs over a fire that has gone out.",
       "lines": []
     }
   },

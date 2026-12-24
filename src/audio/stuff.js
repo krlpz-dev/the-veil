@@ -20,6 +20,8 @@
 //   shake   his ears against his head                           sigh    he has lain down by the fire
 //   howl    a wolf, a long way off, and the wood that gives it back        snarl   the same one, much nearer
 //   grunt   a boar who eats, once to three times            squeal  he has been hurt, or he comes             snort   the air he throws out before he does
+//   drops   water that falls far down, between stones           water   somebody comes out of it with his clothes on         rope    wet hemp under a weight
+//   beam    in a house that has been burning since the day before, one more of them gives way
 //   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
 const IRON = [[392, 0.8, 0.05], [731, 1, 0.04], [1180, 0.8, 0.028], [2040, 0.5, 0.016], [3350, 0.25, 0.009]];
 const STEEL = [[1980, 0.5, 0.045], [3270, 0.9, 0.032], [4840, 0.7, 0.02], [6900, 0.4, 0.011]], POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
@@ -46,6 +48,8 @@ function croak(d, at, n, sr, pitch, open, mouth, rough, rnd) {
   }
   ring(x, sr, d, mouth, 1, at);
 }
+// One drop: the air it takes down with it rings, higher and higher.
+function drop(d, at, sr, f, gain, len) { let ph = 0; for (let i = 0, n = Math.round(len * 6 * sr); i < n && at + i < d.length; i++) { const t = i / sr; ph += (f * (1 + t * 5)) / sr; d[at + i] += Math.sin(6.2832 * ph) * Math.exp(-t / len) * Math.min(1, i / 14) * gain; } }
 const hump = (p) => (k) => Math.sin(Math.PI * k) ** p, tick = (n, rnd) => Float32Array.from({ length: n }, (_, i) => (rnd() * 2 - 1) * (1 - i / n));
 
 const MAKE = {
@@ -212,6 +216,20 @@ const MAKE = {
       croak(d, at, Math.round(len * sr), sr, (u) => (172 - 74 * u) * f, (u) => g * go(u), [[560 * f, 1, 0.0032], [1120 * f, 0.75, 0.0024], [2350 * f, 0.35, 0.0015]], 1.5, rnd); rub(d, at, Math.round(len * 0.9 * sr), sr, 320, 2300, 26, (u) => 1.15 * g * go(u), rnd); t += len + 0.07 + rnd() * 0.05;
     }
     rub(d, Math.round((t + 0.02) * sr), Math.round(0.34 * sr), sr, 700, 2100, 320, (u) => 0.22 * hump(1.1)(u), rnd); let y = 0, z = 0; const a = 1 - Math.exp((-2 * Math.PI * 1500) / sr); for (let i = 0; i < d.length; i++) { y += (d[i] - y) * a; d[i] = z += (y - z) * a; }
+  },
+  drops(d, dur, sr, rnd) {
+    for (let t = 0.02; t < dur; t += 0.24 + rnd() * 0.5) { const f = 620 + rnd() * 900, g = 0.5 + rnd() * 0.5; for (const [late, k] of [[0, 1], [0.083, 0.42], [0.171, 0.22], [0.262, 0.1]]) drop(d, Math.round((t + late) * sr), sr, f * (1 - late * 0.3), g * k, 0.021); }
+  },
+  water(d, dur, sr, rnd) {
+    const n = Math.round(dur * sr), go = (k, p) => Math.min(1, k * 26) * (1 - k) ** p; rub(d, 0, n, sr, 380, 2400, 70, (k) => 1.2 * go(k, 2.2), rnd); rub(d, 0, n, sr, 2400, 7000, 26, (k) => 0.42 * go(k, 1.5), rnd);
+    for (let k = 0; k < 30 + dur * 50; k++) { const u = rnd() ** 1.5; drop(d, Math.round(u * n), sr, 360 + rnd() ** 2 * 2600, (0.10 + rnd() * 0.24) * (1 - u * 0.6), 0.005 + rnd() * 0.012); }
+  },
+  rope(d, dur, sr, rnd) { const f = 0.9 + rnd() * 0.2; croak(d, 0, Math.round(dur * sr), sr, (k) => 19 + 24 * Math.sin(Math.PI * Math.min(1, k * 1.2)), (k) => hump(0.7)(k), [[395 * f, 1, 0.008], [810 * f, 0.9, 0.005], [1460 * f, 0.5, 0.003]], 1.1, rnd); },
+  beam(d, dur, sr, rnd) {
+    const at = Math.round(0.34 * sr), f = 0.9 + rnd() * 0.2; for (let t = 0.004; t < 0.3; t += 0.01 + rnd() ** 2 * 0.07) ring(tick(14, rnd), sr, d, STICK.map(([m, a, l]) => [m * f * 0.7, a, l * 1.2]), 0.4 + rnd() * 0.5 + t, Math.round(t * sr));
+    ring(tick(90, rnd), sr, d, BOARD.map(([m, a, l]) => [m * f * 1.3, a, l * 1.4]), 2.2, at); ring(tick(50, rnd), sr, d, STICK.map(([m, a, l]) => [m * f * 0.6, a, l * 2]), 1.7, at); ring(tick(240, rnd), sr, d, DEEP, 0.2, at); ring(tick(60, rnd), sr, d, BOARD, 1.1, at + Math.round((0.12 + rnd() * 0.08) * sr));
+    for (let k = 0; k < 26; k++) { const u = rnd() ** 1.6, q = 0.8 + rnd() * 1.4; ring(tick(18, rnd), sr, d, CLOD.map(([m, a, l]) => [m * q, a, l]), 0.25 + rnd() * 0.5 * (1 - u), at + Math.round(u * (dur - 0.36) * sr)); if (k % 2) ring(tick(8, rnd), sr, d, [[1300 + rnd() * 2400, 1, 0.004]], 0.2 + rnd() * 0.35, at + Math.round(u * (dur - 0.36) * sr)); }
+    rub(d, at, Math.round((dur - 0.34) * sr), sr, 420, 2600, 70, (u) => 1.7 * (1 - u) ** 2, rnd);
   },
   breath(d, dur, sr, rnd) { const n = Math.round(dur * sr), go = (u) => hump(1.3)(u ** 0.75); rub(d, 0, n, sr, 260, 900, 520, (u) => 1.1 * go(u), rnd); rub(d, 0, n, sr, 900, 2700, 380, (u) => 0.55 * go(u), rnd); },
   tear(d, dur, sr, rnd) { const n = Math.round(dur * sr); rub(d, 0, n, sr, 900, 4800, 46, (k) => (0.4 + 0.6 * k) * hump(0.4)(Math.min(1, k * 1.02)), rnd); for (let k = 0; k < dur * 90; k++) ring(tick(8, rnd), sr, d, [[1900 + rnd() * 1800, 1, 0.003]], 0.5, Math.round(rnd() * n)); },

@@ -8,6 +8,7 @@ import * as texts from '../src/data/texts.js';
 import { BAG, thing } from '../src/game/things.js';
 import { wordsOf } from '../src/ui/stuff.js';
 import { AWAY, camps } from '../src/anim/camp.js';
+import { LANDS } from '../src/data/biomes.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; };
@@ -40,7 +41,7 @@ test('found on his knees, he sees it before he gets up', async () => {
 });
 
 test('there is wood where somebody has cut some and a flint in a corner, and nobody who has a fire already is given another', () => {
-  let some = 0, places = 0; const got = new Set(); for (const biome of ['foret', 'ruines', 'cour']) for (let seed = 1; seed <= 5; seed++) {
+  let some = 0, places = 0; const got = new Set(); for (const biome of LANDS) for (let seed = 1; seed <= 5; seed++) {
     const g = makeGame({ meta: known }), there = () => g.run.marks.list.filter((m) => m.wood); g.run.prepare({ seed, step: 3, kind: 'solitude', biome, weapon: 'epee' }); places++; const m = there(); assert.ok(m.length <= 1); some += m.length;
     for (const p of m) { assert.ok(g.ctx.flow.area[g.ctx.flow.cell(p.x, p.z)] === g.ctx.flow.main, 'he can go there'); assert.ok(p.wood.length && p.wood.every((id) => PIECES[id])); p.wood.forEach((id) => got.add(id)); } g.ctx.things.accept(thing('campfire')); g.run.build(g.run.node); assert.equal(there().length, 0); g.dispose();
   } assert.ok(some >= places * 0.35 && some <= places * 0.9, `${some} of ${places}`); assert.equal(got.size, 3, [...got].join());

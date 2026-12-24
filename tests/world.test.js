@@ -9,7 +9,8 @@ import { Flow } from '../src/world/flow.js';
 import { SCENES, ideaOf, sceneNames } from '../src/world/scenes.js';
 import { campNames } from '../src/world/camps.js';
 import { shape, VARIANTS } from '../src/world/shapes.js';
-import { KINDS } from '../src/data/biomes.js';
+import { isHouse } from '../src/world/houses.js';
+import { KINDS, LANDS } from '../src/data/biomes.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { MEETS, suits } from '../src/data/meets.js';
 import { shown } from '../src/data/signs.js';
@@ -51,7 +52,7 @@ const HANGS = /^(ivy|banner|sconce|chains|window|coats|plaque|roots_hang|door$|p
 
 // Everything here must answer: who left this, doing what? Furniture outside belongs to a house that still has a wall, or to a cart. A boat lies beside water.
 const FURNITURE = /^(bed|cradle|chair|table|table_long|mirror|bench|loom|chair_covered|door_alone)$/;
-const homeless = (z) => z.props.filter((p) => FURNITURE.test(p.id) && !z.walls.some((w) => w.h > (z.kind === 'depart' ? 0.75 : 1.05) && w.path.some((q) => Math.hypot(q[0] - p.x, q[1] - p.z) < 3.4)) && !z.props.some((c) => c.id.startsWith('cart') && Math.hypot(c.x - p.x, c.z - p.z) < 3.4) && !(z.marks.fire && Math.hypot(z.marks.fire.x - p.x, z.marks.fire.z - p.z) < 3.6));
+const homeless = (z) => z.props.filter((p) => FURNITURE.test(p.id) && !z.props.some((h) => isHouse(h.id) && Math.hypot(h.x - p.x, h.z - p.z) < 4.6) && !z.walls.some((w) => w.h > (z.kind === 'depart' ? 0.75 : 1.05) && w.path.some((q) => Math.hypot(q[0] - p.x, q[1] - p.z) < 3.4)) && !z.props.some((c) => c.id.startsWith('cart') && Math.hypot(c.x - p.x, c.z - p.z) < 3.4) && !(z.marks.fire && Math.hypot(z.marks.fire.x - p.x, z.marks.fire.z - p.z) < 3.6));
 const dry = (z) => z.props.filter((p) => p.id === 'boat' && z.decals.filter((d) => d.id === 'puddle' && d.size > 1.5 && Math.hypot(d.x - p.x, d.z - p.z) < 3.6).length < 2);
 // Feet, belly and head of somebody who stands there, seen by a lens that looks down at 42 degrees. Written apart from draft.js on purpose.
 function hidden(z, s) {
@@ -65,7 +66,7 @@ function hidden(z, s) {
 function check(z, node, tag) {
   const bad = [], fail = (m) => { bad.push(`${tag} ${z.scene}: ${m}`); }, b = z.bounds, W = b.maxX - b.minX, L = b.maxZ - b.minZ, w = makeWorld(z);
   JSON.stringify(z, (k, v) => { if (typeof v === 'number' && !Number.isFinite(v)) fail(`bad number in ${k}`); return v; });
-  if (W < 14 || W > 18.01 || L < 26 || L > 46.01) fail(`size ${W} x ${L}`);
+  if (W < 14 || W > (z.biome === 'village' ? 20.51 : 18.01) || L < 26 || L > 46.01) fail(`size ${W} x ${L}`);      // houses take room
   if (z.props.length < 60 || z.props.length > 160) fail(`${z.props.length} props`);
   for (const p of z.props) { shape(p.id); if (!(p.s > 0)) fail(`${p.id} has no size`); }
   if (z.exits.length !== node.exits.length) fail('exits'); z.exits.forEach((e, i) => { if (e.next !== node.exits[i].next || e.side !== node.exits[i].side || e.to !== node.exits[i].to) fail('exit data'); });
@@ -140,16 +141,16 @@ test('where a crowd was, three bodies at most, and none on top of another', () =
 
 test('every thing put down is painted, every painting is used', (t) => {
   const file = new URL('../public/assets/env/env.json', import.meta.url); if (!existsSync(file)) return t.skip('no atlas here');
-  const env = JSON.parse(readFileSync(file, 'utf8')), used = new Set(), miss = new Set();
-  for (const biome of Object.keys(SCENES)) for (const kind of kindsOf(biome)) for (let s = 0; s < 24; s++) { const z = generateZone(nodeOf(biome, kind, s)); for (const p of z.props) { used.add(p.id); if (!env.props[p.id]) miss.add(p.id); } for (const d of z.decals) { used.add(d.id); if (!env.decals[d.id]) miss.add(d.id); } }
+  const env = JSON.parse(readFileSync(file, 'utf8')), used = new Set(), miss = new Set(), painted = (id, biome) => env.props[id] || env.lands?.[biome]?.props[id];      // some countries have an atlas of their own
+  for (const biome of Object.keys(SCENES)) for (const kind of kindsOf(biome)) for (let s = 0; s < 24; s++) { const z = generateZone(nodeOf(biome, kind, s)); for (const p of z.props) { used.add(p.id); if (!painted(p.id, biome)) miss.add(`${biome}: ${p.id}`); } for (const d of z.decals) { used.add(d.id); if (!env.decals[d.id]) miss.add(d.id); } }
   for (const [meet, m] of Object.entries(MEETS)) for (const biome of m.lands) for (let s = 1; s < 3; s++) for (const p of generateZone({ ...nodeOf(biome, 'solitude', s), trader: false, meet }).props) used.add(p.id);
   for (const l of Object.values(VARIANTS)) for (const id of l) if (!env.props[id]) miss.add(id);
-  assert.deepEqual([...miss], []); const later = new Set(['lady', 'lady_wake', 'chest_open', 'barrel_open', 'trader_pack', 'trader_wares', 'hand_ring', 'hand_open', 'hand_shut', 'cellar_open', 'wake', 'wake_bare', 'gaming', 'gaming_bare', 'glass_fallen', 'glass', 'walled_open', 'cradle_stones', 'laid_wood']), fresco = new Set(['kneel_a', 'kneel_c', 'kneel_d']), idle = [...Object.keys(env.props), ...Object.keys(env.decals)].filter((k) => !used.has(k) && !later.has(k) && !fresco.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k], k + ': the game stands it there itself');
+  assert.deepEqual([...miss], []); const later = new Set(['lady', 'lady_wake', 'chest_open', 'barrel_open', 'trader_pack', 'trader_wares', 'hand_ring', 'hand_open', 'hand_shut', 'cellar_open', 'wake', 'wake_bare', 'gaming', 'gaming_bare', 'glass_fallen', 'glass', 'walled_open', 'cradle_stones', 'laid_wood']), fresco = new Set(['kneel_a', 'kneel_c', 'kneel_d']), idle = [...Object.keys(env.props), ...Object.keys(env.decals), ...Object.values(env.lands ?? {}).flatMap((l) => Object.keys(l.props))].filter((k) => !used.has(k) && !later.has(k) && !fresco.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k], k + ': the game stands it there itself');
 });
 
 test('the villagers: two ways of being dressed in one place, one scythe, one fork, and the work of each where it can be done', () => {
   const jobs = {}, tools = {}; let places = 0, n = 0;
-  for (const biome of ['foret', 'ruines', 'cour']) for (const kind of ['solitude', 'solitude', 'meute', 'embuscade', ...(biome === 'foret' ? ['depart'] : [])]) for (let i = 0; i < 24; i++) {
+  for (const biome of LANDS) for (const kind of ['solitude', 'solitude', 'meute', 'embuscade', ...(biome === 'foret' ? ['depart'] : [])]) for (let i = 0; i < 24; i++) {
     const seed = ++n, z = generateZone({ id: 'v', biome, kind, seed, step: 1 + (seed % 7), exits: [{ side: 'only', next: 'feu', to: null }] }), l = z.spawns.filter((s) => s.type === 'gueux'), where = `${biome}/${kind}/${seed}`; if (!l.length) continue; places++;
     const worn = new Set(l.filter((s) => s.weapon !== 'faux').map((s) => `${s.look.top} ${s.look.legs} ${s.look.cape}`)); assert.ok(worn.size <= 2, `${where}: ${worn.size} ways of being dressed`); for (const t of ['faux', 'fourche']) assert.ok(l.filter((s) => s.weapon === t).length < 2, `${where}: more than one ${t}`);
     for (const s of l) {
@@ -175,14 +176,14 @@ test('a run: nobody knows how long it is, what comes next, nor by which way', ()
     assert.ok(S.length >= 12 && S.length <= 22, `${S.length} places`); assert.deepEqual([S[0][0].kind, S[1][0].kind, S.at(-2)[0].kind, S.at(-1)[0].kind], ['depart', 'solitude', 'feu', 'boss']); assert.equal(S.at(-1)[0].step, STEPS); assert.ok(crowd(S[2]), 'the third place is a crowd');
     assert.ok(S.every((o, i) => o.every((n) => n.place === i + 1 && n.biome === o[0].biome)), 'the same country on both sides of a fork'); assert.ok(S.every((o) => o.length === 1 || o[0].kind !== o[1].kind), 'a choice between two and the same');
     // three to five places in one country, then another one
-    const land = S.map((o) => o[0].biome); assert.equal(land[0], 'foret'); assert.equal(land.at(-1), 'cour'); let k = 1; for (let i = 1; i <= land.length; i++) { if (land[i] === land[i - 1]) { k++; continue; } assert.ok(k >= 3 && k <= 5, `seed ${s}: ${k} places of ${land[i - 1]}`); k = 1; }
+    const land = S.map((o) => o[0].biome); assert.ok(['foret', 'village'].includes(land[0]), 'where something has just happened'); assert.equal(land.at(-1), 'cour'); let k = 1; for (let i = 1; i <= land.length; i++) { if (land[i] === land[i - 1]) { k++; continue; } assert.ok(k >= 3 && k <= 5, `seed ${s}: ${k} places of ${land[i - 1]}`); k = 1; }
     let fire = 0; S.forEach((o, i) => { if (i > 0) { assert.ok(!(crowd(o) && crowd(S[i - 1])), `seed ${s}: two crowds in a row`); fire = o.some((n) => n.kind === 'feu') ? 0 : fire + 1; assert.ok(fire <= 7, `seed ${s}: no fire for ${fire} places`); } });
     // every exit leads to the next place, and the clue tells the truth
     S.forEach((o, i) => { for (const n of o) { assert.equal(n.exits.length, S[i + 1]?.length ?? 0); for (const e of n.exits) { const to = nextNode(p, e); assert.equal(to.place, n.place + 1); assert.equal(to.kind, e.next); assert.equal(findNode(p, to.id), to); } } });
     assert.equal(new Set(flat.map((n) => n.id)).size, flat.length); const fires = flat.filter((n) => n.kind === 'feu').map((n) => n.camp); assert.ok(fires.length > 1 && fires.every(Boolean));
     for (const n of flat) { all++; if (n.odd !== undefined) { odd.n++; if (n.odd > 0) odd.up++; if (n.odd < 0) odd.down++; } } forks += S.filter((o) => o.length > 1).length / S.length;
   }
-  assert.ok(lengths.size > 5, 'the way is never as long'); assert.equal(first.size, 3); assert.ok(Math.min(...first.values()) > 60, 'one wakes in all of them'); assert.ok(forks / 300 > 0.2 && forks / 300 < 0.5, `${forks / 300} of the places have two ways out`); assert.ok(odd.up / odd.n > 0.09 && odd.up / odd.n < 0.2 && odd.down / odd.n > 0.09, 'somebody who does not belong there, now and then');
+  assert.ok(lengths.size > 5, 'the way is never as long'); assert.equal(first.size, 4); assert.ok(Math.min(...first.values()) > 50, 'one wakes in all of them'); assert.ok(forks / 300 > 0.2 && forks / 300 < 0.5, `${forks / 300} of the places have two ways out`); assert.ok(odd.up / odd.n > 0.09 && odd.up / odd.n < 0.2 && odd.down / odd.n > 0.09, 'somebody who does not belong there, now and then');
   assert.equal(planRun(4, {}, { start: 'grotte' }).start.scene, 'grotte'); assert.equal(planRun(4, {}).start.kind, 'solitude', 'without a start the way begins on the road');
   const a = planRun(3, {}, { start: true }); assert.ok(a.start.first); assert.deepEqual(a.steps[2].map((n) => n.kind), ['meute']); const z = generateZone(a.steps[1][0]); assert.ok(z.spawns.length && z.spawns.every((s) => s.type === 'frais'));
   const pack = (m) => planRun(3, m).steps[2][0].budget; assert.ok(pack({}) < pack({ runs: 4, deaths: 3 })); assert.equal(pack({ runs: 2, deaths: 1, victories: 1 }), pack({ runs: 4, deaths: 3 })); assert.ok(sceneNames('foret', 'solitude').length >= 10);

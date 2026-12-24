@@ -9,7 +9,7 @@ import { HUNT } from '../src/data/texts.js';
 import { Habit } from '../src/game/habit.js';
 import { generateZone } from '../src/world/generate.js';
 import { sceneNames } from '../src/world/scenes.js';
-import { KINDS } from '../src/data/biomes.js';
+import { KINDS, LANDS } from '../src/data/biomes.js';
 import { LEAVE, roosts } from '../src/world/roosts.js';
 import { makeRng } from '../src/core/rng.js';
 import { SEG } from '../src/anim/skeleton.js';
@@ -29,7 +29,7 @@ const here = (g) => g.ctx.enemies.filter((e) => e.alive && e.hunter);
 
 test('crows sit in most places, never where he comes in, and none is left when it looks too hard', () => {
   let some = 0, n = 0;
-  for (const biome of ['foret', 'ruines', 'cour']) for (let s = 0; s < 14; s++) {
+  for (const biome of LANDS) for (let s = 0; s < 14; s++) {
     const kinds = KINDS.filter((k) => k !== 'depart' && k !== 'boss' && sceneNames(biome, k).length), b = generateZone({ biome, kind: kinds[s % kinds.length], seed: s * 977 + 5, step: 4, budget: 6, exits: [{ side: 'only', next: 'combat', to: 'a' }] }), l = roosts(b, 0, makeRng(s + 1)); n++; if (l.length) some++;
     assert.ok(l.length <= 9); for (const c of l) { assert.ok(Number.isFinite(c.x + c.y + c.z) && c.y >= 0 && c.y < 9, `${biome}: ${c.y}`); assert.ok(Math.hypot(c.x - b.entry.x, c.z - b.entry.z) > 5, 'not where he comes in'); }
     for (const [i, c] of l.entries()) for (const o of l.slice(i + 1)) assert.ok(Math.hypot(c.x - o.x, c.z - o.z) + Math.abs(c.y - o.y) > 0.4, 'one on top of the other');

@@ -14,9 +14,9 @@ export const CACHES = {
   folded: { id: 'clothes_folded' },                                               // clothes, put down with care
   bones: { id: 'bones_2', still: true },                                          // somebody who got no further, and what he had in his hand
 };
-const WHERE = { foret: { bag: 4, cairn: 4, bones: 3, folded: 2, chest: 1 }, ruines: { barrel: 3, bones: 3, cairn: 2, bag: 2, folded: 1.2, chest: 1.4 }, cour: { barrel: 4, folded: 3, bones: 2, bag: 1.4, chest: 1.6 } };
+const WHERE = { foret: { bag: 4, cairn: 4, bones: 3, folded: 2, chest: 1 }, village: { barrel: 3.4, bag: 2.4, bones: 2.4, chest: 1.8, cairn: 1 }, ruines: { barrel: 3, bones: 3, cairn: 2, bag: 2, folded: 1.2, chest: 1.4 }, cour: { barrel: 4, folded: 3, bones: 2, bag: 1.4, chest: 1.6 } };
 const NONE = 0.28, TWO = 0.24;                                                    // how often there is nothing, and how often there are two
-const TRIES = 90, OFF = 1.9, DOOR = 7, OUT = 3.6, OTHERS = 1.9, THINGS = 2.3, SUBJECT = 3.6, APART = 6;  // metres: from the way, from where he comes in, from the ways out, from somebody, from what else there is to find, from what the place is about, from another one
+const TRIES = { village: 360 }, OFF = 1.9, DOOR = 7, OUT = 3.6, OTHERS = 1.9, THINGS = 2.3, SUBJECT = 3.6, APART = 6;  // how many spots are looked at (90 elsewhere: between houses there is less room beside the way); metres: from the way, from where he comes in, from the ways out, from somebody, from what else there is to find, from what the place is about, from another one
 const CANDLE = 0.3, TRAIL = 0.4;                                                  // how often a flame still burns beside it, and how often whoever hid it was bleeding
 const r2 = (v) => Math.round(v * 1000) / 1000;
 
@@ -32,7 +32,7 @@ function draw(r, w) { let s = 0, q; for (const k in w) s += w[k]; q = r.next() *
 const round = (d, x, z, m) => { for (let a = 0; a < 6.2; a += 0.52) if (d.reached(x + Math.cos(a) * m, z + Math.sin(a) * m)) return true; return false; };
 function hidden(d, r, what, had) {
   const { id, opens, still } = CACHES[what], { b, entry, exits, spawns, marks: m } = d, S = shape(id), far = (p, x, z) => Math.hypot(p.x - x, p.z - z), things = [m.loot, m.page, m.fire, m.lock, m.meet, m.meet?.at, m.trader, m.trader?.cloth, m.lady, m.grave].filter(Boolean); let best = null;
-  for (let k = 0; k < TRIES; k++) {
+  for (let k = 0; k < (TRIES[d.node.biome] ?? 90); k++) {
     const x = r.range(b.minX + 0.6, b.maxX - 0.6), z = r.range(b.minZ + 1, b.maxZ - 1); if (!d.reached(x, z)) continue; const off = d.toLane(x, z);
     if (off < OFF || far(entry, x, z) < DOOR || exits.some((e) => far(e, x, z) < OUT) || spawns.some((s) => far(s, x, z) < OTHERS) || things.some((p) => far(p, x, z) < THINGS) || (d.landmark && far(d.landmark, x, z) < SUBJECT) || had.some((p) => far(p, x, z) < APART)) continue;
     if (d.depth(x, z) < S.solid + 0.35 || d.bumps(x, z, S.foot * 0.8, 0.7) || d.gap(x, z) < Math.max(S.solid, 0.3) + 0.08 || (S.solid && !d.clear(x, z, S.solid))) continue;

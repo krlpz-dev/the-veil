@@ -2,6 +2,7 @@
 // Pure and deterministic: the same node always gives the same place.
 import { hash } from '../core/rng.js';
 import { foret } from './foret.js';
+import { village } from './village.js';
 import { ruines } from './ruines.js';
 import { cour } from './cour.js';
 import { trader } from './trader.js';
@@ -10,8 +11,8 @@ import { caches } from './caches.js';
 
 export { planRun, nextNode, findNode, ripe, STEPS } from './plan.js';
 
-const BUILD = { foret, ruines, cour };
-const STEP = { foret: { solitude: 1, meute: 2, embuscade: 2 }, ruines: { solitude: 4, meute: 5, embuscade: 5, feu: 6, page: 6 }, cour: { feu: 8, boss: 9 } };
+const BUILD = { foret, village, ruines, cour };
+const STEP = { foret: { solitude: 1, meute: 2, embuscade: 2 }, village: { solitude: 3, meute: 4, embuscade: 4 }, ruines: { solitude: 4, meute: 5, embuscade: 5, feu: 6, page: 6 }, cour: { feu: 8, boss: 9 } };
 
 // node: { biome, kind, seed } is enough; step, depth, scene, budget, exits, precedent, lady, trader, meet come from planRun.
 export function generateZone(node, meta = {}) {

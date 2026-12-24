@@ -153,9 +153,9 @@ export const SCENES = {
 // ---------------------------------------------------------------- where a life begins
 // He was hidden while it happened. Now nothing moves any more. way(z of the entry, z of the way out, m): from under his feet; m is the side it takes.
 // wake: how he comes out (src/game/wake.js). marks.chest: what he will find his things in. marks.stash: what one only finds by looking for it.
-const show = (d, p, w = 20) => { if (p) d.guard(p, w); return p; };              // no tree comes in front of it
-const chest = (d, id, x, z, o = {}) => { const p = d.put(id, x, z, { s: 1, gap: 0.3, hide: 40, live: true, exact: true, ...o }) || d.put(id, x, z, { s: 1, force: true, live: true, exact: true, ...o }); d.marks.chest = { id, x: p.x, z: p.z, flip: p.flip }; return show(d, p); };
-const stash = (d, ...at) => { d.marks.stash = at.map(([x, z]) => ({ x, z })); };
+export const show = (d, p, w = 20) => { if (p) d.guard(p, w); return p; };              // no tree comes in front of it
+export const chest = (d, id, x, z, o = {}) => { const p = d.put(id, x, z, { s: 1, gap: 0.3, hide: 40, live: true, exact: true, ...o }) || d.put(id, x, z, { s: 1, force: true, live: true, exact: true, ...o }); d.marks.chest = { id, x: p.x, z: p.z, flip: p.flip }; return show(d, p); };
+export const stash = (d, ...at) => { d.marks.stash = at.map(([x, z]) => ({ x, z })); };
 const dead = (d, id, x, z, o = {}) => { const p = d.put(id, x, z, { s: 1, gap: 0.2, hide: 40, ...o }); if (p) d.decal('stain', p.x, p.z + 0.1, 1.7, { alpha: 0.85 }); return p; };
 const house = (d, n, list) => { for (const [a, b, c, e, h, ruin] of list) clipped(d, line(...n(a, b), ...n(c, e), 0.4), { h, ruin, t: 0.46, min: 0.5, edge: true, tall: true }); };
 const burnt = (d, n, a, b, q) => { splat(d, n(a, b), q, 1, 0.95); splat(d, n(a, b), q * 0.62, 3, 0.7); };
@@ -211,20 +211,21 @@ const STARTS = {
 };
 Object.assign(SCENES, STARTS);
 
+const earth = (d) => d.earth ?? (d.abyss ? 2 : 1);                              // the layer of the brush that is bare earth there
 export function page(d, C, splat) {
   if (d.marks.page) return;
   const { x, z } = d.aside(C.x, C.z, 0.42); d.marks.page = { x, z }; d.landmark = { x, z };
-  d.put('lectern', x, z, { s: 1.05, force: true, flip: false }); splat.dab(x, z, 1.4, d.abyss ? 2 : 1, 0.7, d.noise, 1.2);
+  d.put('lectern', x, z, { s: 1.05, force: true, flip: false }); splat.dab(x, z, 1.4, earth(d), 0.7, d.noise, 1.2);
   d.light('candles', x + 0.1, z + 0.5, { y: 0.9, radius: 3.8, intensity: 0.8 }); d.lit = true; d.reserve(x - C.side * 0.8, z + 0.6, 0.55); // one can always walk up to it
 }
 // What stands or lies in rows in front of it.
 export function before(d, C, splat, ids, counts, o = {}) {
-  const m = d.marks.page, s = C.side, x = m.x + s * 1.55, z = m.z + 1.5; splat.dab(x, z, 1.9, d.abyss ? 2 : 1, 0.7, d.noise, 1.3); rows(d, ids, counts, x, z, s < 0, { step: 1.05, deep: 0.9, side: s, gap: 0.06, hide: 0, ...o });
+  const m = d.marks.page, s = C.side, x = m.x + s * 1.55, z = m.z + 1.5; splat.dab(x, z, 1.9, earth(d), 0.7, d.noise, 1.3); rows(d, ids, counts, x, z, s < 0, { step: 1.05, deep: 0.9, side: s, gap: 0.06, hide: 0, ...o });
   for (const [a, b] of [[-1.15, -0.35], [1.0, -0.5]]) d.put('candles', m.x + s * a, m.z + b, { gap: 0.1, s: 0.9, hide: 40 });
 }
 // Those who came to hear the page, on the side away from the way. They died there.
 export function listeners(d, C, splat) {
   const m = d.marks.page, s = C.side, f = s < 0, x = m.x + s * 1.5, z = m.z + 1.35; // the lectern is up the screen, towards the way
-  splat.dab(x, z, 1.7, d.abyss ? 2 : 1, 0.7, d.noise, 1.3); rows(d, ['body'], [2, 3], x, z, f, { step: 1.0, deep: 1.12, side: s });
+  splat.dab(x, z, 1.7, earth(d), 0.7, d.noise, 1.3); rows(d, ['body'], [2, 3], x, z, f, { step: 1.0, deep: 1.12, side: s });
   for (const [a, b] of [[-1.15, -0.35], [1.0, -0.5], [0.95, 0.35]]) d.put('candles', m.x + s * a, m.z + b, { gap: 0.1, s: 0.9, hide: 40 });
 }

@@ -4,7 +4,7 @@
 // ?still=1: no loop, no buttons, window.T drives everything.
 import { planRun, generateZone } from '../src/world/generate.js';
 import { drawPlan } from './world-plan.js';
-import { KINDS } from '../src/data/biomes.js';
+import { KINDS, LANDS } from '../src/data/biomes.js';
 
 const Q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
 const o = { view: Q.get('view') || 'plan', biome: Q.get('biome') || 'foret', kind: Q.get('kind') || 'solitude', seed: num('seed', 1), n: num('n', 12), cols: num('cols', 6), two: num('two', 0), run: num('run', 0), depth: num('depth', 0) };
@@ -28,7 +28,7 @@ function grid() {
 
 if (o.view === 'plan') {
   const bar = $('bar'), pick = (list, key) => { const s = document.createElement('select'); list.forEach((v) => s.add(new Option(v, v, false, v === o[key]))); s.onchange = () => { o[key] = s.value; o.run = 0; grid(); }; bar.append(s); };
-  pick(['foret', 'ruines', 'cour'], 'biome'); pick(KINDS, 'kind');
+  pick(LANDS, 'biome'); pick(KINDS, 'kind');
   for (const [label, fn] of [['more seeds', () => { o.seed += o.n; }], ['one / two exits', () => { o.two = o.two ? 0 : 1; }], ['a run', () => { o.run = 1; o.seed++; }]]) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { fn(); grid(); }; bar.append(b); }
   grid(); window.T = { step() {}, show(p) { Object.assign(o, p); return grid(); } }; window.READY = true;
 } else import('./world-stage.js').then((m) => m.start(o, Q, nodeOf));

@@ -5,7 +5,7 @@ import { shape, VARIANTS } from './shapes.js';
 import { Field, makeNoise, spline, simplify, nearestOnPath, inPoly, resample } from './geom.js';
 
 export const LANE = 1.2;       // nothing solid closer than this to the axis of a way
-const COT = 1.1106;            // 1 / tan(42 degrees): a thing of height h hides h * COT metres of ground behind it
+export const COT = 1.1106;     // 1 / tan(42 degrees): a thing of height h hides h * COT metres of ground behind it
 export const FRAME = 3.5;      // the subject of a scene ends at most this far from the way: a phone shows 4.2 m on each side of the hero
 const r2 = (v) => Math.round(v * 1000) / 1000;
 
@@ -138,11 +138,12 @@ export class Draft {
   }
   set(id, x, z, o) {
     const rng = this.r, s = o.s ?? rng.range(0.9, 1.12), flip = o.flip ?? rng.chance(0.5), b = this.b, V = VARIANTS[id]; if (V && !o.exact) id = rng.pick(V);
-    const S = shape(id), solid = S.solid * s, seg = S.seg && solid > 0 ? [S.seg[0] * s * (flip ? -1 : 1), S.seg[1] * s, S.seg[2] * s] : null;
+    const S = shape(id), solid = S.solid * s, m = flip ? -s : s, box = S.box ? S.box.map(([a, c]) => [x + a * m, z + c * s]) : null, room = box && inside(box), seg = S.seg && solid > 0 ? [S.seg[0] * s * (flip ? -1 : 1), S.seg[1] * s, S.seg[2] * s] : null;
     if (!o.force) {
-      if (this.props.length >= this.limit) return null;
+      if (this.props.length >= this.limit || this.refuses?.(id, x, z, S.h * s)) return null;   // refuses: what a country does not want there
       if (x < b.minX - 1.5 || x > b.maxX + 1.5 || z < b.minZ - 1.5 || z > b.maxZ + 2.5) return null;
-      if (seg) { for (const k of [-1, 0, 1]) if (!this.clear(x + seg[0] * k, z + seg[1] * k, seg[2])) return null; } else if (solid > 0 && !this.clear(x, z, solid)) return null;
+      if (box) { for (const [px, pz] of round(box)) if (!this.clear(px, pz, solid)) return null; for (const [px, pz, q] of room) if (this.bumps(px, pz, q, o.gap ?? 0.8, o.over)) return null; }
+      else if (seg) { for (const k of [-1, 0, 1]) if (!this.clear(x + seg[0] * k, z + seg[1] * k, seg[2])) return null; } else if (solid > 0 && !this.clear(x, z, solid)) return null;
       if (this.abyss && !o.any && this.polys.length && this.depth(x, z) < Math.min(0.25, solid * 0.6 + 0.08)) return null;
       if (this.bumps(x, z, S.foot * s, o.gap ?? 0.8, o.over)) return null;
       if (S.crown && this.hides(x, z, id, s, flip) > (this.bare ? Math.min(1, o.hide ?? 5) : o.hide ?? 5)) return null; // bare: the largest of them must be seen wherever it stands
@@ -151,7 +152,8 @@ export class Draft {
     if (o.y) p.y = r2(o.y); if (o.wall !== undefined) p.wall = r2(o.wall); if (o.out) p.out = true; if (o.live) p.live = true;
     this.props.push(p);
     if (solid > 0 && !o.y && !o.soft) {
-      const q = { h: r2(S.h * s), cast: r2(S.cast * s), prop: this.props.length - 1 };
+      const q = { h: r2(S.h * s), cast: r2(S.cast * s), prop: this.props.length - 1, ...(S.dark && { dark: r2(S.dark * s) }) };   // dark: what stands and yet lets the light through, down to that height
+      if (box) { box.forEach(([ax, az], i) => { const [bx, bz] = box[(i + 1) % 4]; this.solids.push({ type: 'seg', x1: r2(ax), z1: r2(az), x2: r2(bx), z2: r2(bz), r: r2(solid), ...q }); }); this.lone.push(...room); } else
       this.solids.push(seg ? { type: 'seg', x1: r2(x - seg[0]), z1: r2(z - seg[1]), x2: r2(x + seg[0]), z2: r2(z + seg[1]), r: r2(seg[2]), ...q } : { type: 'circle', x: p.x, z: p.z, r: r2(solid), ...q });
     }
     if (S.base.startsWith('tree')) this.trees.push(p);
@@ -188,9 +190,9 @@ export class Draft {
   // Blood that was there before him, the same as his: r a pool, x1 z1 w what was dragged. See gfx/fx/blood.js.
   bleed(o) { for (const k in o) o[k] = r2(o[k]); this.blood.push(o); }
   decal(id, x, z, size, o = {}) { this.decals.push({ id, x: r2(x), z: r2(z), size: r2(size), rot: r2(o.rot ?? this.r.range(0, TAU)), alpha: r2(o.alpha ?? 1) }); }
-  light(kind, x, z, o = {}) { const k = LIGHTS[kind]; this.lights.push({ kind, x: r2(x), y: o.y ?? k.y, z: r2(z), radius: o.radius ?? k.radius, intensity: o.intensity ?? k.intensity, color: o.color ?? k.color, ...(o.far ? { far: true } : {}) }); }
+  light(kind, x, z, o = {}) { const k = LIGHTS[kind]; this.lights.push({ kind, x: r2(x), y: o.y ?? k.y, z: r2(z), radius: o.radius ?? k.radius, intensity: o.intensity ?? k.intensity, color: o.color ?? k.color, ...(o.far ? { far: true } : {}), ...(o.size ? { size: o.size } : {}), ...(o.also ? { also: o.also } : {}), ...(o.up ? { up: o.up } : {}) }); }   // up: from what height it shines, when the flames themselves are lower
   // Something there has burnt, and has not finished: src/gfx/fx/smoke.js.
-  smoke(x, z, o = {}) { this.smokes.push({ x: r2(x), z: r2(z), y: o.y ?? 0.1, w: o.w ?? 0.6, h: o.h ?? 4, k: o.k ?? 0.5, hot: o.hot ?? 0 }); }
+  smoke(x, z, o = {}) { if (!this.chokes?.(x, z, o.w ?? 0.6)) this.smokes.push({ x: r2(x), z: r2(z), y: o.y ?? 0.1, w: o.w ?? 0.6, h: o.h ?? 4, k: o.k ?? 0.5, hot: o.hot ?? 0 }); }
   // Masonry. Adds its collision segments, simplified.
   wall(path, o = {}) {
     if (path.length < 2) return null;
@@ -225,6 +227,13 @@ export class Draft {
   }
 }
 const _n = {}, _m = {};
+// The floor of a house, as five rounds: nothing else is put down there.
+// Points all along its four walls, corners included.
+const round = (box) => box.flatMap(([ax, az], i) => { const [bx, bz] = box[(i + 1) % 4], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.45); return Array.from({ length: n }, (_, k) => [ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); });
+function inside(box) {
+  const [a, b, c, e] = box, mid = [(b[0] + e[0]) / 2, (a[1] + c[1]) / 2], q = Math.abs(b[0] - e[0]) / 2, at = (p, k) => [mid[0] + (p[0] - mid[0]) * k, mid[1] + (p[1] - mid[1]) * k];
+  return [[...mid, q * 0.56], [...at(a, 0.55), q * 0.27], [...at(c, 0.55), q * 0.27], [...at(b, 0.6), q * 0.3], [...at(e, 0.6), q * 0.3]];
+}
 function segDist(px, pz, s) { const dx = s.x2 - s.x1, dz = s.z2 - s.z1, l = dx * dx + dz * dz, t = l < 1e-9 ? 0 : clamp(((px - s.x1) * dx + (pz - s.z1) * dz) / l); return Math.hypot(px - s.x1 - dx * t, pz - s.z1 - dz * t); }
 
 export const LIGHTS = {

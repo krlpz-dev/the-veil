@@ -6,7 +6,7 @@ import { noiseTexture } from './noise.js';
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
-uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark), seconds, where in the noise
+uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 ash), seconds, where in the noise
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
@@ -26,8 +26,22 @@ float dark(float k, float r) {
   float e = mix(2.6, -.25, k) + (texture2D(uNoise, (vec2(vUv.x * uGazeS.w, vUv.y) + uPass.w) * vec2(.42, .75) + uPass.z * vec2(.020, .011)).r - .5) * .5;
   return max(smoothstep(e, e + .85, r * .8 + (1. - vUv.y) * .3), smoothstep(.74, 1., k));
 }
+// Ash comes down like snow, on the painted pixels, and the wind carries it: a few flakes, then more, until the picture is whitened dot by dot.
+float dots(vec2 a) { a = floor(a); vec2 b = floor(a * .5); return fract(b.x * .5 + b.y * b.y * .75) * .25 + fract(a.x * .5 + a.y * a.y * .75); }
+vec3 ash(vec3 c) {
+  vec2 g = floor(vUv * uSrcSize), p = (g + .5) / uSrcSize * vec2(uGazeS.w, 1.); float k = uPass.x, m = 0.;
+  for (int i = 0; i < 5; i++) {                                                // the farthest first, small and slow
+    float f = float(i), s = 74. - f * 13.; vec2 q = p * s + vec2(uPass.w * 40. + f * 17.3, 0.) + uPass.z * vec2(-7., 9. + f * 1.6); q.x += sin(q.y * .6 + f * 2.1) * .3;
+    vec2 e = floor(q), o = fract(q) - .5; float a = h1(e.x + e.y * 57. + f * 131.), b = h1(a * 91.7 + 1.3), t = b * 6.28 + uPass.z * (a * 6. - 3.); o -= (vec2(b, h1(b * 47.1)) - .5) * .5;
+    o = vec2(o.x * cos(t) - o.y * sin(t), o.x * sin(t) + o.y * cos(t)) * vec2(1., 1.7);
+    if (a < k * 1.15 && length(o) + .05 * sin(atan(o.y, o.x) * 3. + b * 40.) < .11 + .11 * h1(a * 13.9)) m = .8 + .55 * h1(b * 31.7);
+  }
+  float n = texture2D(uNoise, p * vec2(.8, 1.5) + vec2(uPass.w - uPass.z * .10, uPass.z * .04)).r, w = smoothstep(.22, .92, k + (n - .5) * .42) * 1.05;
+  return w > dots(g) ? uAir * (.84 + .32 * n) * (m > 0. ? mix(1., m, .35) : 1.) : m > 0. ? uAir * m : c;
+}
 // He walks out of one country and into the next. It comes from ahead, over him, and goes back ahead of him: always from the top of the picture.
 vec3 through(vec3 c, float r) {
+  if (uPass.y > 2.5) return ash(c);
   if (uPass.y > 1.5) return mix(c, uAir, dark(uPass.x, r));
   vec2 p = vec2(vUv.x * uGazeS.w, vUv.y) + uPass.w; float k = uPass.x, up = 1. - vUv.y, side = abs(vUv.x - .5);
   if (uPass.y < .5) {                                                          // boughs between him and us: first their shade, then themselves
@@ -94,7 +108,7 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`;
 
-const AIRS = ['leaves', 'mist', 'dark'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
+const AIRS = ['leaves', 'mist', 'dark', 'ash'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
     this.stage = stage; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js

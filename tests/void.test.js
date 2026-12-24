@@ -10,6 +10,7 @@ import { ENEMIES } from '../src/data/enemies.js';
 import { taken, villager } from '../src/data/wear.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { generateZone } from '../src/world/generate.js';
+import { LANDS } from '../src/data/biomes.js';
 
 const DT = 1 / 60, FOUR = ['geant', 'longues', 'gueule', 'maudit'], known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; }, heard = (name) => { const l = [], off = bus.on(name, (e) => l.push(e)); return { l, off }; };
@@ -56,7 +57,7 @@ test('something of what he had on is still there', () => {
 });
 
 test('none of them in the first places, one kind at a time, and never dressed in nothing', () => {
-  const n = {}; for (const biome of ['foret', 'ruines', 'cour']) for (const kind of ['solitude', 'meute', 'embuscade']) for (let step = 1; step <= 8; step++) for (let s = 1; s <= 10; s++) {
+  const n = {}; for (const biome of LANDS) for (const kind of ['solitude', 'meute', 'embuscade']) for (let step = 1; step <= 8; step++) for (let s = 1; s <= 10; s++) {
     const z = generateZone({ biome, kind, step, seed: (s * 2654435761 + step * 97) >>> 0, exits: [{ side: 'only', next: 'meute', to: 'a' }], depth: 0 }), l = z.spawns.filter((e) => FOUR.includes(e.type)); if (step < 4) assert.equal(l.length, 0, `${biome} ${step}`); assert.ok(l.length <= 1, l.map((e) => e.type).join());
     for (const e of l) { n[e.type] = (n[e.type] || 0) + 1; if (ENEMIES[e.type].char === 'gueux') assert.ok(e.look?.top, e.type); }
   }

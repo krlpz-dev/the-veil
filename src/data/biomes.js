@@ -1,24 +1,41 @@
-// The three places of a run. ground: the four layers of the splat map, in RGBA order. air: what one walks through to get out of it (gfx/fx/post.js).
+// The countries of a run.
+// ground: the four layers of the splat map, in RGBA order. stones: the faces of its walls, what they show from above, its rock; the usual ones otherwise (src/gfx/kit.js). soft: one walks on earth there, not on stone.
+// sky, under, moon, fog, mist: the night. night: how much of it comes down, hue: over the abyss it is bluer, under the trees it is not. glow: leaves drink more of the gaze than stone gives back.
+// dust: what a step raises, always paler than the ground it leaves. leaves: how many of them fall in one picture. falls: what else does (src/gfx/fx/fx.js). smoke: how thick the one is that the wind drives across it (src/gfx/fx/drift.js).
+// air: what one walks through to get out of it (src/gfx/fx/post.js).
 export const BIOMES = {
   foret: {
-    ground: ['grass', 'dirt', 'leaves', 'mud'],
+    ground: ['grass', 'dirt', 'leaves', 'mud'], soft: true,
     abyss: false,
-    sky: [0.055, 0.075, 0.095], under: [0.02, 0.028, 0.024], moon: [0.1, 0.14, 0.2], fog: [0.03, 0.045, 0.045], mist: 0.35,
+    sky: [0.055, 0.075, 0.095], under: [0.02, 0.028, 0.024], moon: [0.1, 0.14, 0.2], fog: [0.03, 0.045, 0.045], mist: 0.35, night: 1.62, hue: [1, 1.05, 0.88], glow: 1.04,
+    dust: [0.26, 0.215, 0.15], leaves: 7,
     air: { kind: 'leaves', color: [0.013, 0.019, 0.016] }, ambience: 'amb_forest', step: 'step_grass',
+  },
+  // A whole village that has burnt, and has not finished.
+  village: {
+    ground: ['dirt', 'mud', 'ash', 'cobbles'], stones: ['daub', 'walltop', 'cliff'], soft: true,
+    abyss: false,
+    sky: [0.074, 0.07, 0.066], under: [0.03, 0.024, 0.02], moon: [0.13, 0.13, 0.135], fog: [0.052, 0.045, 0.04], mist: 0.3, night: 1.5, hue: [1.06, 1, 0.94], glow: 1,
+    dust: [0.29, 0.27, 0.245], falls: 'ash', smoke: 1,
+    air: { kind: 'ash', color: [0.33, 0.315, 0.29] }, ambience: 'amb_ruins', step: 'step_grass',
   },
   ruines: {
     ground: ['flags', 'grass', 'dirt', 'leaves'],
     abyss: true,
-    sky: [0.06, 0.065, 0.11], under: [0.02, 0.02, 0.035], moon: [0.11, 0.12, 0.22], fog: [0.075, 0.075, 0.1], mist: 0.5,
+    sky: [0.06, 0.065, 0.11], under: [0.02, 0.02, 0.035], moon: [0.11, 0.12, 0.22], fog: [0.075, 0.075, 0.1], mist: 0.5, night: 1.2, hue: [0.95, 1, 1.2], glow: 0.95,
+    dust: [0.31, 0.3, 0.28], leaves: 3,
     air: { kind: 'mist', color: [0.098, 0.102, 0.128] }, ambience: 'amb_ruins', step: 'step_stone',
   },
   cour: {
     ground: ['cobbles', 'grass', 'dirt', 'flags'],
     abyss: true,
-    sky: [0.05, 0.055, 0.09], under: [0.018, 0.018, 0.03], moon: [0.1, 0.11, 0.19], fog: [0.05, 0.055, 0.075], mist: 0.4,
+    sky: [0.05, 0.055, 0.09], under: [0.018, 0.018, 0.03], moon: [0.1, 0.11, 0.19], fog: [0.05, 0.055, 0.075], mist: 0.4, night: 2, hue: [1, 1, 1], glow: 1,
+    dust: [0.31, 0.3, 0.28], falls: 'dust',
     air: { kind: 'dark', color: [0.004, 0.004, 0.006] }, ambience: 'amb_crypt', step: 'step_stone',
   },
 };
+
+export const LANDS = Object.keys(BIOMES);
 
 // What a place can be. Only the player ever learns which.
 export const KINDS = ['depart', 'solitude', 'meute', 'silence', 'embuscade', 'feu', 'page', 'boss'];

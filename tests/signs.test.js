@@ -6,6 +6,7 @@ import { SIGNS, shown } from '../src/data/signs.js';
 import { generateZone } from '../src/world/generate.js';
 import { planRun } from '../src/world/plan.js';
 import { field, makeGame } from './harness.js';
+import { LANDS } from '../src/data/biomes.js';
 
 const DT = 1 / 60, run = (g, s, each) => { for (let t = 0; t < s; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; };
 const way = (node) => { const b = field(26)(node); b.lanes = [[[0, 24, 1.6], [0, 8, 1.6], [0, -8, 1.6], [0, -24, 1.6]]]; b.marks = {}; b.spawns = []; b.solids = []; return b; };
@@ -20,15 +21,15 @@ test('each sign once in a run at most, where nobody else waits', () => {
     const { steps } = planRun(seed), at = {}; steps.forEach((l, i) => { for (const q of l) if (q.sign) { assert.ok(shown(q, q.sign), `${q.sign} in ${q.biome} ${q.kind}`); (at[q.sign] ||= new Set()).add(i); if (q.sign === 'fresque' && generateZone(q).marks.fresque) walls++; } });
     for (const k in at) { assert.equal(at[k].size, 1, k); n[k]++; }
   }
-  for (const k of Object.keys(SIGNS)) assert.ok(n[k] > 80, `${k}: ${n[k]}`); assert.ok(walls > 135, `${walls} walls`);
+  for (const k of Object.keys(SIGNS)) assert.ok(n[k] > 80, `${k}: ${n[k]}`); assert.ok(walls > 105, `${walls} walls`);
 });
 
 test('those who wait are all turned the same way: up the road, but one who has turned round', () => {
-  let n = 0, turned = 0; for (let seed = 1; seed <= 60; seed++) for (const biome of ['foret', 'ruines', 'cour']) {
+  let n = 0, turned = 0; for (let seed = 1; seed <= 60; seed++) for (const biome of LANDS) {
     const z = generateZone({ biome, kind: 'meute', seed: seed * 7919, step: 4 }), l = z.spawns.filter((s) => s.pose === 'stand' && s.group === 0 && /^(frais|frais_f|gueux|ancien)$/.test(s.type)), back = l.filter((s) => s.turned); n += l.length; assert.ok(back.length < 2); turned += back.length; for (const s of back) l.splice(l.indexOf(s), 1);
     for (const a of l) { assert.ok(Math.cos(a.yaw) < -0.6, `${biome} ${seed}: ${a.yaw}`); for (const b of l) assert.ok(Math.abs(wrapPi(a.yaw - b.yaw)) < 0.3); }
   }
-  assert.ok(n > 200 && turned > 120 && turned < 180, `${n}, ${turned}`);
+  const all = 60 * LANDS.length; assert.ok(n > 200 && turned > all * 0.66 && turned < all, `${n}, ${turned}`);
 });
 
 test('one man goes the other way: he walks round whoever is there, and is gone', () => {

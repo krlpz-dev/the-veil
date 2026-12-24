@@ -29,11 +29,14 @@ const CAMPS = {
   bucherons: [BOWLS, ['stump', 1.75, -0.45], ['stump', 0.5, -1.9], ['stump', -1.1, -1.65], ['corpse_seated', 1.7, -1.55], ['log', 2.75, -2.2], ['log', 3.15, -1.2], ['firewood', 1.35, 0.8]],
   // In a broken tower, the last column has become a seat.
   colonne: [BOWLS, ['column_fallen', 1.7, -0.7], ['barrel', -1.7, -1.3], ['crates', -2.4, -0.9], ['corpse_seated', 0.35, -1.9], ['bench', -0.8, -1.9], ['bundle', 1.3, 0.9]],
+  // The pot is still on its hook, over what is left of another fire.
+  marmite: [BOWLS, ['pot', 1.55, -1.15], ['bench', 0.2, -1.95], ['corpse_seated', 1.75, 0.15], ['barrel', 2.5, -0.5], ['firewood', -1.15, -1.35], ['bundle', 0.95, 1.0]],
   // At the feet of somebody made of stone.
   statue: [BOWLS, ['statue_headless', 1.2, -1.9, { s: 1.2 }], ['candles', 0.45, -1.3, { s: 0.9 }], ['candles', 1.95, -1.25, { s: 0.9 }], ['bench', -1.35, -1.35], ['corpse_seated', 1.75, -0.1], ['bundle', 1.2, 0.95]],
 };
 const AT = {
   foret: ['halte', 'fuite', 'fossoyeur', 'bucherons', 'veillee', 'manteaux', 'dos'],
+  village: ['marmite', 'halte', 'fuite', 'repas', 'veillee', 'manteaux', 'dos'],
   ruines: ['repas', 'colonne', 'statue', 'veillee', 'cage', 'manteaux', 'dos'],
   cour: ['garde', 'repas', 'veillee', 'cage', 'manteaux', 'dos'],
 };

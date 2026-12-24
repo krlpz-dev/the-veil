@@ -76,7 +76,11 @@ export function makeZoneMap(zone, propInfo) {
       if (d < 1) { const k = j * w + i, v = 1 - dark * (1 - smoothstep(core, 1, d)); if (v < map[k]) map[k] = v; }
     }
   };
-  for (const p of zone.props || []) {
+  // a whole house stands on four sides: its shadow lies along them, like that of a wall
+  const sides = new Map(); for (const s of zone.solids || []) if (s.type === 'seg' && s.prop !== undefined) { if (!sides.has(s.prop)) sides.set(s.prop, []); sides.get(s.prop).push(s); }
+  const house = (i) => sides.get(i)?.length > 3;
+  for (const [i, p] of (zone.props || []).entries()) {
+    if (house(i)) continue;
     const info = propInfo(p.id), d = PROPS[p.id] || PROPS[p.id.replace(/_\d+$/, '')] || {};
     if ((p.y || 0) > 0.3 || !info) continue;
     const s = p.s || 1, solid = (info.solid ?? d.solid ?? 0) * s, tall = (info.h3 ?? d.h ?? 1) * s, half = info.half * s;
@@ -93,6 +97,7 @@ export function makeZoneMap(zone, propInfo) {
       if (wall.h > 1.2) strip(wallGloom, ax, az, bx, bz, t + 2.2, 0.38, t / (t + 2.2));
     }
   }
+  for (const [i, list] of sides) if (house(i)) for (const s of list) { strip(wallAo, s.x1, s.z1, s.x2, s.z2, s.r + 0.6, 0.76, 0.2); strip(wallGloom, s.x1, s.z1, s.x2, s.z2, s.r + 2.1, 0.42, 0.08); }
   for (let i = 0; i < n; i++) { data[i * 4] = ao[i] * wallAo[i] * 255; data[i * 4 + 2] = gloom[i] * wallGloom[i] * 255; }
   return { texture: dataTexture(data, w, h), rect: [x0, z0, 1 / W, 1 / H], dispose() { this.texture.dispose(); } };
 }

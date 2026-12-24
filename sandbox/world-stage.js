@@ -3,6 +3,7 @@ import { CapsuleGeometry, SphereGeometry, Mesh, DataTexture, RGBAFormat, Group }
 import { Stage } from '../src/gfx/stage.js';
 import { planRun, generateZone } from '../src/world/generate.js';
 import { makeWorld, moveCircle } from '../src/world/collide.js';
+import { LANDS } from '../src/data/biomes.js';
 
 const flat = (r, g, b) => { const t = new DataTexture(new Uint8Array([r, g, b, 255]), 1, 1, RGBAFormat); t.needsUpdate = true; return t; };
 
@@ -11,7 +12,7 @@ export async function start(o, Q, nodeOf) {
   const stage = new Stage(canvas, { adaptive: false, width: +(Q.get('w') || 540), debug: Q.has('debug') });
   const fit = () => stage.resize(innerWidth, innerHeight, devicePixelRatio); addEventListener('resize', fit); fit();
   await stage.load(Q.get('assets') || '../assets/');
-  await Promise.all(['foret', 'ruines', 'cour'].map((b) => stage.prepare(b)));
+  await Promise.all(LANDS.map((b) => stage.prepare(b)));
   const mats = { hero: stage.rigidMaterial({ map: flat(34, 38, 58) }), dead: stage.rigidMaterial({ map: flat(120, 104, 92) }), old: stage.rigidMaterial({ map: flat(34, 32, 32) }) };
   const person = (m, h = 1.8) => { const g = new Group(), a = new Mesh(new CapsuleGeometry(0.22, 1.05, 4, 10), m), b = new Mesh(new SphereGeometry(0.15, 10, 8), m); a.position.y = 0.76; b.position.y = 1.62; g.add(a, b); g.scale.setScalar(h / 1.8); return g; };
   const hero = { x: 0, z: 0, yaw: Math.PI, mesh: person(mats.hero) }; stage.scene.add(hero.mesh); stage.addCaster?.(hero.mesh);

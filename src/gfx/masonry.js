@@ -271,20 +271,20 @@ void main() { vPos = position; vStone = aStone; vNor = normal; vTan = aTan; vUv1
 const FRAG = (blood, hide) => /* glsl */`
 ${LIGHT_GLSL}
 varying vec3 vPos, vNor, vTan, vKind; varying vec2 vUv1; varying vec4 vStone;
-uniform sampler2DArray uStoneC, uStoneN; uniform sampler2D uNoise; uniform vec3 uStoneGain;
+uniform sampler2DArray uStoneC, uStoneN; uniform sampler2D uNoise; uniform vec3 uStoneGain, uStoneLayer;
 ${blood || ''}
 ${hide}
 void main() {
   hideHero(vPos.z, vPos.y);
-  float layer = floor(vKind.x + 0.5);
+  int kind = int(vKind.x + 0.5); float layer = uStoneLayer[kind], gain = uStoneGain[kind];
   vec4 nh = texture(uStoneN, vec3(vUv1, layer), -0.6);
-  vec3 alb = texture(uStoneC, vec3(vUv1, layer), -0.6).rgb * uStoneGain[int(layer)];
+  vec3 alb = texture(uStoneC, vec3(vUv1, layer), -0.6).rgb * gain;
   vec2 t = nh.rg * 2.0 - 1.0;
   float y = vPos.y;
   vec4 big = texture(uNoise, vec2(vPos.x + vPos.z * 0.7, vPos.y * 1.3 - vPos.z * 0.4) * 0.09);
   float d = min(min(vStone.x, vStone.z - vStone.x), min(vStone.y, vStone.w - vStone.y)) + (big.a - 0.5) * 0.035;
   if (d < 1.0) {                                                          // one cut stone: its own joint, its own worn lip
-    alb = mix(alb, textureLod(uStoneC, vec3(vUv1, layer), 5.0).rgb * uStoneGain[int(layer)], mix(0.5, 0.85, smoothstep(0.6, 1.1, vStone.z)));
+    alb = mix(alb, textureLod(uStoneC, vec3(vUv1, layer), 5.0).rgb * gain, mix(0.5, 0.85, smoothstep(0.6, 1.1, vStone.z)));
     t *= 0.4;
     alb *= mix(0.22, 1.0, smoothstep(0.002, 0.026, d)) * (1.0 + 0.75 * smoothstep(0.012, 0.034, d) * (1.0 - smoothstep(0.045, 0.1, d)));
     alb *= 1.0 - 0.5 * smoothstep(0.8, 0.9, min(vStone.z, vStone.w)) * smoothstep(0.022, 0.008, abs(d - 0.145));   // a groove round the large slabs
@@ -320,7 +320,7 @@ function solid(w) {
 export class Masonry {
   constructor(stage) {
     const { blood, hide, shared } = stage.chunks;
-    this.uniforms = Object.assign({ ...lightUniforms, ...stage.hideUniforms, uStoneC: { value: null }, uStoneN: { value: null }, uNoise: { value: null }, uStoneGain: { value: new Vector3(1, 1, 1) } }, shared);
+    this.uniforms = Object.assign({ ...lightUniforms, ...stage.hideUniforms, uStoneC: { value: null }, uStoneN: { value: null }, uNoise: { value: null }, uStoneGain: { value: new Vector3(1, 1, 1) }, uStoneLayer: { value: new Vector3(0, 1, 2) } }, shared);
     const make = (extra) => new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG(blood, hide), side: 2, ...extra });
     this.mesh = new Mesh(new BufferGeometry(), make({}));
     this.mesh.renderOrder = 10; this.mesh.name = 'masonry';
@@ -329,7 +329,7 @@ export class Masonry {
     for (const m of [this.mesh, this.cliffs]) { m.frustumCulled = false; m.visible = false; }
   }
   build(zone, kit) {
-    const walls = new Builder(), rock = new Builder(), scale = kit.stoneMetres;
+    const walls = new Builder(), rock = new Builder(), scale = kit.stoneScale(zone.biome); this.land = zone.biome;
     if (zone.floor && zone.floor.abyss) buildCliffs(rock, zone.floor.polys, scale);
     for (const w of zone.walls || []) if (w.path && w.path.length > 1) { if (solid(w)) buildTower(walls, w, scale); else buildWall(walls, w, scale); }
     for (const a of zone.arches || []) buildArch(walls, a, scale);
@@ -337,8 +337,8 @@ export class Masonry {
     this.dress(kit);
   }
   dress(kit) {
-    const u = this.uniforms, here = kit.here.has('stones');
-    u.uStoneC.value = kit.stoneC.texture; u.uStoneN.value = kit.stoneN.texture; u.uNoise.value = kit.noise; kit.stoneGain(u.uStoneGain.value);
+    const u = this.uniforms, here = kit.walled(this.land);
+    u.uStoneC.value = kit.stoneC.texture; u.uStoneN.value = kit.stoneN.texture; u.uNoise.value = kit.noise; kit.stoneOf(this.land, u);
     this.mesh.visible = !!this.mesh.full && here; this.cliffs.visible = !!this.cliffs.full && here;
   }
 }

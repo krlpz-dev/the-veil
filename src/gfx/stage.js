@@ -19,9 +19,6 @@ import { clamp, damp, smoothstep } from '../core/mathx.js';
 import { Fx, Blood, Post, Eye, Gaze, BLOOD_GLSL, EYE_GLSL, flicker } from './fx/index.js';
 
 const ROWS = 24, REACH = 11;
-const NIGHT = { foret: 1.62, ruines: 1.2, cour: 2.0 };   // how much of the sky of data/biomes.js comes down
-const HUE = { foret: [1.0, 1.05, 0.88], ruines: [0.95, 1, 1.2], cour: [1, 1, 1] };   // over the abyss the night is bluer, under the trees it is not
-const GLOW = { foret: 1.04, ruines: 0.95, cour: 1 };      // leaves drink more of the gaze than stone gives back
 const v = new Vector3(), NOWHERE = new Vector4(0, 0, 0, 0);
 
 export class Stage {
@@ -52,7 +49,7 @@ export class Stage {
     this.lights.gaze = this.gaze.light || { pos: new Vector3(0, 2.7, 0), radius: 6.5, intensity: 1, color: new Vector3(0.5, 0.96, 0.62) };
     this.chunks = { blood: BLOOD_GLSL, eye: EYE_GLSL, hide: HIDE_GLSL, shared: Object.assign({}, this.decals.uniforms, this.eye.uniforms) };
     this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
-    this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.paint.mesh, this.sprites.live.mesh);
+    this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.paint.mesh, ...this.sprites.books.map((b) => b.live.mesh));
     this.post = new Post(this); this.fx = new Fx(this); this.cast.extras.push(this.fx.crows.shade(this.cast.uMapW));
     canvas.addEventListener('webglcontextlost', () => this.ledger.reset());
     canvas.addEventListener('webglcontextrestored', () => { this.restored = true; });
@@ -67,7 +64,7 @@ export class Stage {
     this.kit = kit;
     setNoise(kit.noise); this.abyss.uniforms.uNoise.value = kit.noise;
     // Pictures that come after their place has been drawn.
-    kit.onArrival = () => { if (this.zone) { kit.layersOf(this.zone.biome, this.ground.uniforms); this.masonry.dress(kit); } };
+    kit.onArrival = () => { if (this.zone) { kit.layersOf(this.zone.biome, this.ground.uniforms); this.masonry.dress(kit); this.sprites.dress(kit); } };
     if (this.zone) this.build(this.zone);
     return this;
   }
@@ -103,7 +100,7 @@ export class Stage {
   findOccluders(zone) {
     const out = [], props = zone.props || [];
     for (const s of zone.solids || []) {
-      if (s.type === 'seg') { out.push(s); continue; }
+      if (s.type === 'seg') { out.push(s.dark ? { ...s, h: s.dark } : s); continue; }
       const p = s.prop !== undefined ? props[s.prop] : props.find((q) => Math.abs(q.x - s.x) < 0.3 && Math.abs(q.z - s.z) < 0.3), d = p && (PROPS[p.id] || PROPS[p.id.replace(/_\d+$/, '')]);
       const r = s.cast !== undefined ? s.cast : d ? d.cast * (p.s || 1) : s.r;
       if (r > 0) out.push({ type: 'circle', x: s.x, z: s.z, r, h: s.h || (d ? d.h : 2), src: s });
@@ -117,7 +114,7 @@ export class Stage {
     this.reach();
   }
   kindled(l, i) {
-    const c = l.color || [1, 0.5, 0.2], f = { kind: l.kind, index: i, pos: new Vector3(l.x, l.y ?? 0.6, l.z), radius: l.radius || 5, intensity: l.intensity ?? 1, color: new Vector3(c[0], c[1], c[2]), light: Math.max(l.y ?? 0.6, 0.5) + 0.35, on: 0, lit: 1, slot: -1, row: i, now: 1 };
+    const c = l.color || [1, 0.5, 0.2], f = { kind: l.kind, index: i, pos: new Vector3(l.x, l.up ?? l.y ?? 0.6, l.z), radius: l.radius || 5, intensity: l.intensity ?? 1, color: new Vector3(c[0], c[1], c[2]), light: Math.max(l.up ?? l.y ?? 0.6, 0.5) + 0.35, on: 0, lit: 1, slot: -1, row: i, now: 1 };
     this.polarFire.build(i, f.pos.x, f.light, f.pos.z, this.occluders, f.radius); return f;
   }
   // What each of them reaches on the ground.
@@ -132,9 +129,8 @@ export class Stage {
   }
   puts(f) { f.lit = 0; const { fires } = this.lights, i = fires.indexOf(f), k = this.slots.indexOf(f); if (i >= 0) fires.splice(i, 1); if (k >= 0) this.slots[k] = null; }        // out
   moodOf(id) {
-    const b = BIOMES[id] || BIOMES.foret;
-    const k = NIGHT[id] || 1, hue = HUE[id] || HUE.cour, by = (c) => c.map((v, i) => v * k * hue[i]);
-    return { sky: by(b.sky), under: by(b.under), moon: by(b.moon), fog: b.fog, mist: b.mist, glow: GLOW[id] || 1 };
+    const b = BIOMES[id] || BIOMES.foret, by = (c) => c.map((v, i) => v * b.night * b.hue[i]);
+    return { sky: by(b.sky), under: by(b.under), moon: by(b.moon), fog: b.fog, mist: b.mist, glow: b.glow };
   }
 
   // ---- materials and casters
@@ -259,7 +255,7 @@ export class Stage {
       f.on = this.frame < 3 ? (f.want ? 1 : 0) : damp(f.on, f.want ? 1 : 0, 7, dt);
       if (!f.want && f.on < 0.02 && f.slot >= 0) { s[f.slot] = null; f.slot = -1; }
       if (f.want && f.slot < 0) { const i = s.indexOf(null); if (i >= 0) { s[i] = f; f.slot = i; f.on = this.frame < 3 ? 1 : 0; } }
-      f.now = (f.kind === 'moon' || f.kind === 'pale' ? 1 : flicker(f.index, time)) * f.intensity * f.lit * f.on;
+      f.now = (f.kind === 'moon' || f.kind === 'pale' ? 1 : flicker(f.index, time)) * f.intensity * f.lit * f.on * (f.swell ?? 1);      // swell: something has just fallen in it
     }
     for (let i = 0; i < s.length; i++) {
       const f = s[i], p = U.uFirePos.value[i], c = U.uFireCol.value[i];

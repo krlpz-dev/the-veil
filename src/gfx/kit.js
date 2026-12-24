@@ -3,15 +3,15 @@ import { propRects, trim } from './sprites.js';
 import { BIOMES } from '../data/biomes.js';
 
 // Everything painted for the world, on the graphics card: what the first place shows first, the rest when a place asks for it.
-const GROUNDS = ['grass', 'dirt', 'leaves', 'flags', 'cobbles', 'mud'];
+const GROUNDS = ['grass', 'dirt', 'leaves', 'flags', 'cobbles', 'mud', 'ash'];
 // Mean luminance (linear) every painting is brought to, so that no ground is lighter than the plan says.
-const LEVEL = { grass: 0.112, dirt: 0.052, leaves: 0.075, flags: 0.078, cobbles: 0.078, mud: 0.048, wall: 0.082, walltop: 0.105, cliff: 0.07 };
+const LEVEL = { grass: 0.112, dirt: 0.052, leaves: 0.075, flags: 0.078, cobbles: 0.078, mud: 0.048, ash: 0.074, wall: 0.082, walltop: 0.105, cliff: 0.07, daub: 0.08 };
 // Contrast given back to the paintings that a phone would show flat (exponent - 1).
-const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, mud: 0.4 };
+const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, mud: 0.4, ash: 0.2 };
 // Tiles laid wider than they were painted: on a phone a blade of grass must stay a blade. Relief: how much the hollows darken a painting.
-const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2 };
-const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8 };
-const STONES = ['wall', 'walltop', 'cliff'], SIZE = 1024;                  // pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
+const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2, ash: 1.1 };
+const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8, ash: 0.5 };
+const STONES = ['wall', 'walltop', 'cliff', 'daub'], USUAL = ['wall', 'walltop', 'cliff'], SIZE = 1024;     // a land may be built of something else (data/biomes.js): faces, tops, rock under the floor. SIZE: pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
 const FIRST = ['grass', 'dirt', 'leaves'];                                 // what the first place always shows, the rest comes when asked for
 
 export class Kit {
@@ -19,7 +19,7 @@ export class Kit {
     this.renderer = renderer; this.base = base + 'env/'; this.packer = packer; this.sheets = [];
     this.noise = noiseTexture(256, 11);
     this.jobs = new Map(); this.here = new Set(); this.shown = []; this.props = {}; this.decals = {}; this.done = 0; this.total = 0; this.onProgress = null;
-    this.stoneMetres = { wall: 4, top: 4, cliff: 4 }; this.groundMetres = 8; this.gain = {};
+    this.groundMetres = 8; this.gain = {}; this.pages = {};
   }
   async image(name) {
     this.total++;
@@ -41,9 +41,9 @@ export class Kit {
     this.env = env;
     const metres = (g, k, d) => (env[g] && env[g][k] && env[g][k].metres) || d;
     this.groundMetres = (metres('ground', 'grass', 8) + metres('ground', 'flags', 8)) / 2;     // one scale for all, or their joints would show
-    this.stoneMetres = { wall: metres('walls', 'wall', 4), top: metres('walls', 'walltop', 4), cliff: metres('walls', 'cliff', 4) };
     const props = this.sheet('prop', 'props'), decals = this.sheet('decal', 'decals');
     await Promise.all([props, decals, ...FIRST.map((g) => this.ground(g))]);
+    for (const [id, l] of Object.entries(env.lands || {})) for (const [k, r] of Object.entries(propRects({ ppm: env.ppm, props: l.props }, l.w, l.h, 'props'))) this.props[k] = Object.assign(r, { page: id });
     return this;
   }
   async sheet(kind, file) {
@@ -56,6 +56,20 @@ export class Kit {
     }
     this[kind + 'Texel'] = [1 / W, 1 / H];
     this[kind + 's'] = rects;
+  }
+  // What only one land shows has a picture of its own.
+  land(id) {
+    const l = this.env.lands?.[id]; if (!l) return null;
+    return this.once('land ' + id, async () => {
+      const [c, n] = await Promise.all([this.image(id), this.image(id + '_n')]); if (!c || !n) return [false];
+      await trim(c, Object.fromEntries(Object.keys(l.props).map((k) => [k, this.props[k]])));
+      const page = { texel: [1 / c.width, 1 / c.height] };
+      for (const [k, im, name, alpha] of [['C', c, id, true], ['N', n, id + '_n', false]]) {
+        const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { alpha, srgb: alpha, pack: alpha, repeat: false })); page[k] = s.texture;
+        await s.put(im); this.shown.push({ name, put: (v) => s.put(v) });
+      }
+      this.pages[id] = page; return [true];
+    });
   }
   own(s) { this.sheets.push(s); return s; }
   // The arrays exist from the start, layers fill when their pictures arrive.
@@ -75,32 +89,39 @@ export class Kit {
     if (!this.jobs.has(name)) this.jobs.set(name, load().then((all) => { if (all.includes(false)) this.jobs.delete(name); else { this.here.add(name); if (this.onArrival) this.onArrival(name); } }));
     return this.jobs.get(name);
   }
-  stones() { return this.once('stones', () => Promise.all(STONES.flatMap((n, i) => [this.layer('stoneC', i, n, true, 3), this.layer('stoneN', i, n + '_n', false, 3)]))); }
-  ground(g) { const i = GROUNDS.indexOf(g); return this.once(g, () => Promise.all([this.layer('groundC', i, 'ground_' + g, true, 6), this.layer('groundN', i, 'ground_' + g + '_n', false, 6)])); }
+  // Faces, tops, rock: what the walls of a land are made of.
+  built(id) { return (BIOMES[id] || BIOMES.foret).stones || USUAL; }
+  stone(n) { const i = STONES.indexOf(n), all = STONES.length; return this.once(n, () => Promise.all([this.layer('stoneC', i, n, true, all), this.layer('stoneN', i, n + '_n', false, all)])); }
+  stones(id) { return Promise.all(this.built(id).map((n) => this.stone(n))); }
+  ground(g) { const i = GROUNDS.indexOf(g), all = GROUNDS.length; return this.once(g, () => Promise.all([this.layer('groundC', i, 'ground_' + g, true, all), this.layer('groundN', i, 'ground_' + g + '_n', false, all)])); }
   // Everything a biome can show. Safe to call twice.
-  biome(id) { return Promise.all([...(BIOMES[id] || BIOMES.foret).ground.map((g) => this.ground(g)), this.stones()]); }
+  biome(id) { return Promise.all([...(BIOMES[id] || BIOMES.foret).ground.map((g) => this.ground(g)), this.stones(id), this.land(id)]); }
   // What one place shows and is not here yet: a promise, or null when nothing is missing.
   need(zone) {
     const d = zone.splat && zone.splat.data, used = (k) => { if (!d) return true; for (let i = k; i < d.length; i += 4) if (d[i] > 8) return true; return false; };
     const jobs = (BIOMES[zone.biome] || BIOMES.foret).ground.filter((g, k) => !this.here.has(g) && used(k)).map((g) => this.ground(g));
-    if (!this.here.has('stones') && ((zone.walls || []).length || (zone.arches || []).length || (zone.floor && zone.floor.abyss))) jobs.push(this.stones());
+    if (!this.walled(zone.biome) && ((zone.walls || []).length || (zone.arches || []).length || (zone.floor && zone.floor.abyss))) jobs.push(this.stones(zone.biome));
+    if (this.env.lands?.[zone.biome] && !this.pages[zone.biome]) jobs.push(this.land(zone.biome));
     return jobs.length ? Promise.all(jobs) : null;
   }
   // Fills the uniforms of the ground for one biome.
   layersOf(id, { uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn }) {
     const g = (BIOMES[id] || BIOMES.foret).ground.map((n) => (this.here.has(n) ? n : 'dirt'));    // earth stands in for what is still on its way
-    const wild = id === 'foret' ? 1 : 0.7;                                      // weeds between stones stay under the light of the stones
+    const { soft } = BIOMES[id] || BIOMES.foret, wild = soft ? 1 : 0.7;          // weeds between stones stay under the light of the stones
     const dim = (n) => (n === 'grass' || n === 'leaves' ? wild : 1);
     uLayer.value.set(...g.map((n) => GROUNDS.indexOf(n))); uGain.value.set(...g.map((n) => (this.gain[n] || 1) * dim(n)));
     uLevel.value.set(...g.map((n) => 1 / (LEVEL[n] * dim(n)))); uPunch.value.set(...g.map((n) => PUNCH[n]));
     uScale.value.set(...g.map((n) => 1 / (WIDER[n] * this.groundMetres))); uRelief.value.set(...g.map((n) => RELIEF[n]));
-    uWorn.value.set(...g.map((n) => (id === 'foret' && n === 'dirt' ? 0.55 : 0)));
+    uWorn.value.set(...g.map((n) => (soft && n === 'dirt' ? 0.55 : 0)));
     uTurn.value.set(...g.map((n) => (n === 'cobbles' || n === 'flags' ? 1 : 0)));                       // only paving follows the walls
   }
-  stoneGain(out) { return out.set(...STONES.map((n) => this.gain[n] || 1)); }
+  walled(id) { return this.built(id).every((n) => this.here.has(n)); }
+  // The same for the walls: which pictures, how light, and the metres that each of them covers.
+  stoneOf(id, { uStoneLayer, uStoneGain }) { const b = this.built(id); uStoneLayer.value.set(...b.map((n) => STONES.indexOf(n))); uStoneGain.value.set(...b.map((n) => this.gain[n] || 1)); }
+  stoneScale(id) { const [wall, top, cliff] = this.built(id).map((n) => this.env.walls?.[n]?.metres || 4); return { wall, top, cliff }; }
   // Placeholders for what could not be loaded, so that nothing is ever null in a shader.
   fill() {
-    for (const [k, n, s] of [['groundC', 6, true], ['groundN', 6, false], ['stoneC', 3, true], ['stoneN', 3, false]]) this.stack(k, SIZE, n, s);
+    for (const [k, n, s] of [['groundC', GROUNDS.length, true], ['groundN', GROUNDS.length, false], ['stoneC', STONES.length, true], ['stoneN', STONES.length, false]]) this.stack(k, SIZE, n, s);
   }
   // After a lost context: the pictures were let go, the browser still has the files.
   restore() {

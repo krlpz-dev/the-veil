@@ -7,13 +7,14 @@ import { generateZone, planRun } from '../src/world/generate.js';
 import { CACHES } from '../src/world/caches.js';
 import { nearestOnPath } from '../src/world/geom.js';
 import { pocket } from '../src/game/pockets.js';
+import { LANDS } from '../src/data/biomes.js';
 
 const known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, wait = (g, max, until) => play(g, null, { max, until }), hid = (g) => g.run.marks.list.filter((m) => m.who);
 const begin = (o) => { const g = makeGame({ meta: known }); g.run.prepare({ step: 3, weapon: 'epee', ...o }); g.run.open(); g.god = true; g.run.eyeDone = true; g.run.hunt.left = Infinity; return g; };
 
 test('off the way, away from the doors, never twice the same in one place, and not everywhere', () => {
   const seen = {}, n = [0, 0, 0]; let all = 0;
-  for (const biome of ['foret', 'ruines', 'cour']) for (const kind of biome === 'cour' ? ['solitude', 'meute', 'feu'] : ['solitude', 'embuscade', 'silence']) for (let s = 1; s < 25; s++) {
+  for (const biome of LANDS) for (const kind of biome === 'cour' ? ['solitude', 'meute', 'feu'] : ['solitude', 'embuscade', 'silence']) for (let s = 1; s < 25; s++) {
     const z = generateZone({ biome, kind, seed: s * 7919, step: 4 }), l = z.marks.caches || []; n[l.length]++; all++; assert.equal(new Set(l.map((c) => c.what)).size, l.length);
     for (const c of l) {
       seen[c.what] = 1; for (const w of z.lanes) assert.ok(nearestOnPath(c.x, c.z, w, {}).d > 1.75, `${biome}/${kind}/${s}: on the way`); assert.ok(Math.hypot(c.x - z.entry.x, c.z - z.entry.z) > 6.9); for (const e of z.exits) assert.ok(Math.hypot(c.x - e.x, c.z - e.z) > 3.5);
@@ -26,7 +27,7 @@ test('off the way, away from the doors, never twice the same in one place, and n
 
 test('he comes near and stops: it opens, there is always something in it, and it is empty afterwards', async () => {
   const done = {};
-  for (const biome of ['foret', 'ruines', 'cour']) for (let seed = 1; seed < 26 && Object.keys(done).length < 6; seed++) {
+  for (const biome of LANDS) for (let seed = 1; seed < 26 && Object.keys(done).length < 6; seed++) {
     const g = begin({ seed, kind: biome === 'cour' ? 'feu' : 'silence', biome }), { hero, things, ui } = g.ctx; await wait(g, 3, () => g.run.playing && !hero.auto);
     for (const m of hid(g)) {
       if (done[m.who]) continue; for (const q of g.run.marks.list) q.done = q !== m; const had = ui.log.length, { flow } = g.ctx; let k = -1, bd = 9; for (let i = 0; i < flow.area.length; i++) { const d = Math.hypot(flow.px[i] - m.x, flow.pz[i] - m.z); if (flow.area[i] === flow.main && d > 0.5 && d < bd) { bd = d; k = i; } }

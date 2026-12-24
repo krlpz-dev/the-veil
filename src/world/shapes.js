@@ -1,6 +1,7 @@
 // How much room every painted object takes, in metres at scale 1. Used only to compose and to collide; pictures come from env.json.
 // w: painted width. foot: radius kept free of other objects. crown: [half width, from, to, shift] = the mass that hides the ground behind it,
 // thin: how much of it stops the eye. seg: [dx, dz, r] half length of a long thing as it lies on the ground (mirrored with it).
+// box: the four corners of a whole house on the ground, [dx, dz], the nearest one first, then the one on its right: nobody gets in.
 import { PROPS } from '../data/props.js';
 
 const S = {
@@ -56,8 +57,17 @@ const MORE = {
   glass_sheet: { h: 1.87, solid: 0.35, cast: 0.3, w: 0.99, foot: 0.5, crown: [0.4, 0, 1.8] }, glass_fallen: { h: 1.86, solid: 0.35, cast: 0.3, w: 0.84, foot: 0.5, crown: [0.4, 0, 1.8] }, glass: { h: 1.87, solid: 0.35, cast: 0.3, w: 0.81, foot: 0.5, crown: [0.4, 0, 1.8] },
   walled: { h: 2.57, solid: 0.9, cast: 0.7, w: 3, foot: 1.5, seg: [1, 0, 0.5], crown: [1.4, 0, 2.2, 0.1] }, walled_open: { h: 2.57, solid: 0.9, cast: 0.7, w: 3, foot: 1.5, seg: [1, 0, 0.5], crown: [1.4, 0, 2.2, 0.1] },
   stool: { h: 0.5, solid: 0.2, cast: 0, w: 0.43, foot: 0.2 }, cradle_stones: { h: 0.8, solid: 0.4, cast: 0, w: 1.08, foot: 0.46 }, laid_wood: { h: 0.45, solid: 0.4, cast: 0, w: 0.98, foot: 0.4 },
+  // the village: what still stands of its houses, what has come down, what they were carrying away and what they were carrying to the fire
+  cottage: { h: 3, solid: 0.15, cast: 0.25, w: 4.9, foot: 0.4, box: [[0, 0], [2.41, -1.74], [0.13, -3.48], [-2.27, -1.74]], crown: [2.2, 0.3, 5.0, 0.1] }, cottage_burnt: { h: 3, solid: 0.15, cast: 0.25, w: 5.1, foot: 0.4, box: [[0, 0], [2.33, -1.64], [-0.11, -3.25], [-2.44, -1.6]], crown: [2.3, 0.3, 6.2], thin: 0.5, dark: 0.5 },
+  roof_down: { h: 2.2, solid: 0.15, cast: 0.25, w: 5.2, foot: 0.4, box: [[0, 0], [2.29, -1.61], [-0.62, -3.63], [-2.91, -2.02]], crown: [2.4, 0.2, 4.2, -0.3] }, chimney: { h: 4.3, solid: 0.7, cast: 0.6, w: 2.5, foot: 1.0, crown: [0.6, 0, 4.4, 0.1] },
+  timbers: { h: 0.9, solid: 0.75, cast: 0.35, w: 2.5, foot: 0.95 }, beam: { h: 0.35, solid: 0, cast: 0, w: 2.8, foot: 0.9 }, slates: { h: 0.8, solid: 0.7, cast: 0.35, w: 2.5, foot: 0.95 }, thatch: { h: 0.5, solid: 0, cast: 0, w: 2.5, foot: 0.9 },
+  door_down: { h: 0.1, solid: 0, cast: 0, w: 2.1, foot: 0.8 }, shutter: { h: 0.1, solid: 0, cast: 0, w: 1.5, foot: 0.55 }, ladder: { h: 0.1, solid: 0, cast: 0, w: 2.3, foot: 0.8 }, buckets: { h: 0.35, solid: 0, cast: 0, w: 1.7, foot: 0.6 },
+  cart_burnt: { h: 1.4, solid: 0.9, cast: 0.5, w: 2.6, foot: 1.1 }, barrel_burnt: { h: 0.8, solid: 0.42, cast: 0.3, w: 1.05, foot: 0.5 }, pot: { h: 1.2, solid: 0.36, cast: 0.2, w: 1.05, foot: 0.5 }, tree_burnt: { h: 1.5, solid: 0.3, cast: 0.2, w: 3.4, foot: 1.0, seg: [0.9, -0.8, 0.22] },
+  // the two halves of a well, for whoever comes out of it: what stops one is said where they are put
+  well_deep: { h: 0.6, solid: 0, cast: 0, w: 1.85, foot: 0 }, well_front: { h: 0.6, solid: 0, cast: 0, w: 1.83, foot: 0 },
   // hung on a wall: painted from the front, anchor in the middle of the bottom edge
   banner_2: { h: 2.1, solid: 0, cast: 0, w: 1.5, foot: 0 }, sconce: { h: 0.66, solid: 0, cast: 0, w: 0.3, foot: 0 }, chains: { h: 1.45, solid: 0, cast: 0, w: 0.9, foot: 0 }, window_bars: { h: 1.3, solid: 0, cast: 0, w: 0.95, foot: 0 }, coats: { h: 1.43, solid: 0, cast: 0, w: 1.6, foot: 0 }, plaque_eye: { h: 0.8, solid: 0, cast: 0, w: 0.8, foot: 0 }, fresco: { h: 1.67, solid: 0, cast: 0, w: 2.6, foot: 0 },
+  door_barred: { h: 2.2, solid: 0, cast: 0, w: 1.85, foot: 0 },
   ivy_hang: { h: 1.78, solid: 0, cast: 0, w: 1.85, foot: 0 }, roots_hang: { h: 1.73, solid: 0, cast: 0, w: 1.65, foot: 0 }, door: { h: 2.17, solid: 0, cast: 0, w: 1.65, foot: 0 }, portcullis: { h: 2.6, solid: 0, cast: 0, w: 2, foot: 0 }, cloth_nailed: { h: 1.15, solid: 0, cast: 0, w: 1.4, foot: 0 },
 };
 // Several paintings of the same thing.

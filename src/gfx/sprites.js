@@ -7,6 +7,8 @@ import { EYE_SINK_GLSL } from './fx/index.js';
 // Every painted thing of the world. A sprite is an L-shaped card: what is above its foot stands up, what is below lies on the ground,
 // so roots run under the feet and everything sorts per pixel with the bodies. One instanced draw call for the whole place.
 // A prop with `wall` (yaw of a face) is painted from the front and hangs flat on that face.
+// A long thing (a house, a hull) is painted once and drawn in upright strips, each at its own place on the ground: one walks along it as along a wall.
+// What only one land shows is in a picture of its own (kit.pages): one more draw call there.
 
 // Painted things in front of the hero open around him, in an ordered pattern, and around the two who are about to strike.
 // uHide, uShow: centre in internal pixels, half width, half height; uHideZ: how deep each of the three stands.
@@ -125,7 +127,7 @@ const FULL = new Float32Array(UP + LOW).fill(255);
 
 // Reads the paper once, before it is let go: rects[id].cut for a thing that stands, .hung for a thing on a wall.
 export async function trim(img, rects) {
-  const W = img.width, H = img.height, S = 256, c = document.createElement('canvas'), list = Object.values(rects); c.width = W; c.height = S;
+  const W = img.width, H = img.height, S = 256, c = document.createElement('canvas'), list = Object.values(rects).flatMap((r) => r.strips || [r]); c.width = W; c.height = S;
   const g = c.getContext('2d', { willReadFrequently: true });
   for (const r of list) { r.x0 = Math.floor(r.u0 * W); r.y0 = Math.floor(r.v0 * H); const foot = (r.up / (r.up + r.down)) * r.h; r.foot = foot; r.lim = [new Int32Array(UP + LOW), new Int32Array(UP + LOW)].map((a) => new Int32Array(a.length * 2).map((_, i) => (i & 1 ? -1 : 1e6))); }
   // which band the row y of the picture belongs to, for a thing that stands and for a thing that hangs
@@ -180,32 +182,43 @@ export class Sprites {
       ...lightUniforms, ...stage.hideUniforms, uPropC: { value: null }, uPropN: { value: null }, uZone: { value: null }, uZoneRect: { value: new Vector4() },
       uTexel: { value: [1 / 4096, 1 / 4096] }, uGust: { value: new Vector4() },
     }, shared);
-    this.material = new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG(blood), side: 2 });
-    this.batch = null;
-    this.live = new Batch(this.material, 16);            // the few that move or vanish
-    for (const k in this.live.a) this.live.a[k].setUsage(DynamicDrawUsage);
-    this.live.mesh.renderOrder = 19; this.live.mesh.name = 'live sprites';
+    // One material for the things of everywhere, one for those of the land: the same but for the picture.
+    const own = () => Object.assign({}, this.uniforms, { uPropC: { value: null }, uPropN: { value: null }, uTexel: { value: [1, 1] } });
+    this.books = [this.uniforms, own()].map((uniforms, i) => {
+      const material = new ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG(blood), side: 2 }), live = new Batch(material, 16);      // live: the few that move or vanish
+      for (const k in live.a) live.a[k].setUsage(DynamicDrawUsage);
+      live.mesh.renderOrder = 19; live.mesh.name = i ? 'live sprites of the land' : 'live sprites'; return { uniforms, material, live, batch: null };
+    });
     this.alive = [];
     this.gust = { v: 0, to: 0, t: 0 };
   }
+  // Which of the two books a thing is in, or none when its picture is not here.
+  book(r) { return !r ? null : !r.page ? this.books[0] : r.page === this.land ? this.books[1] : null; }
   build(zone, map, kit) {
-    const u = this.uniforms;
-    u.uPropC.value = kit.propC; u.uPropN.value = kit.propN; u.uTexel.value = kit.propTexel; u.uZone.value = map.texture; u.uZoneRect.value.fromArray(map.rect);
-    if (this.batch) { this.stage.scene.remove(this.batch.mesh); this.batch.geometry.dispose(); }
-    const list = (zone.props || []).filter((p) => kit.props[p.id] && !p.live).sort((a, b) => b.z - a.z);
-    const b = this.batch = new Batch(this.material, Math.max(1, list.length));
-    b.mesh.name = 'sprites';
-    this.at = new Map(list.map((p, i) => [p, i])); this.leaving = [];
-    list.forEach((p, i) => {
-      const h = Math.sin(p.x * 91.7 + p.z * 47.3) * 43758.5, tone = 0.86 + (h - Math.floor(h)) * 0.26;
-      b.put(i, kit.props[p.id], p.x, p.z, p.s || 1, p.flip, p.y || 0, 1, tone, p.wall);
-    });
-    b.count(list.length);
-    this.stage.scene.add(b.mesh);
-    this.alive.length = 0; this.live.count(0);
+    this.land = zone.biome; this.at = new Map(); this.leaving = []; this.alive.length = 0; this.uniforms.uZone.value = map.texture; this.uniforms.uZoneRect.value.fromArray(map.rect);
+    for (const b of this.books) {
+      if (b.batch) { this.stage.scene.remove(b.batch.mesh); b.batch.geometry.dispose(); }
+      const list = (zone.props || []).filter((p) => !p.live && this.book(kit.props[p.id]) === b).sort((a, c) => c.z - a.z), cards = [];
+      for (const p of list) { const r = kit.props[p.id], own = r.strips && p.wall === undefined ? r.strips : [r]; this.at.set(p, { b, i: cards.length, n: own.length }); for (const q of own) cards.push([p, q]); }
+      b.batch = new Batch(b.material, Math.max(1, cards.length)); b.batch.mesh.name = 'sprites'; b.cards = cards; this.stage.scene.add(b.batch.mesh); b.live.count(0);
+    }
+    this.dress(kit);
+  }
+  // The pictures, and the cards cut to them. Again when a picture comes after its place.
+  dress(kit) {
+    const page = kit.pages?.[this.land];
+    for (const [b, C, N, texel] of [[this.books[0], kit.propC, kit.propN, kit.propTexel], [this.books[1], page?.C, page?.N, page?.texel]]) {
+      const u = b.uniforms, { batch, cards } = b; if (C) { u.uPropC.value = C; u.uPropN.value = N; u.uTexel.value = texel; } if (!batch) continue;
+      if (!C) { batch.count(0); continue; }
+      cards.forEach(([p, r], i) => {
+        const h = Math.sin(p.x * 91.7 + p.z * 47.3) * 43758.5, tone = 0.86 + (h - Math.floor(h)) * 0.26, s = p.s || 1;
+        batch.put(i, r, p.x + (r.dx || 0) * (p.flip ? -s : s), p.z + (r.dz || 0) * s, s, p.flip, p.y || 0, 1, tone, p.wall);
+      });
+      batch.count(cards.length);
+    }
   }
   // One of the things of the place goes away, in dur seconds.
-  fade(p, to = 0, dur = 0.6) { const i = this.at?.get(p); if (i !== undefined) this.leaving.push({ i, to, dur, from: this.batch.a.iMisc.getW(i), t: 0 }); }
+  fade(p, to = 0, dur = 0.6) { const q = this.at?.get(p); if (q) this.leaving.push({ ...q, a: q.b.batch.a.iMisc, to, dur, from: q.b.batch.a.iMisc.getW(q.i), t: 0 }); }
   // One sprite that belongs to somebody: { x, z, y, s, alpha, own, turn, visible, remove() }. own: how much it shines by itself, 0..1. turn: how far it leans to our left, in radians.
   sprite(id, x, z, { s = 1, flip = false, y = 0, alpha = 1, wall, own = 0 } = {}) {
     const o = { id, x, z, y, s, flip, alpha, wall, own, turn: 0, visible: true, remove: () => { const i = this.alive.indexOf(o); if (i >= 0) this.alive.splice(i, 1); } };
@@ -217,12 +230,14 @@ export class Sprites {
     g.t -= dt; if (g.t <= 0) { g.t = 2.5 + Math.random() * 5; g.to = Math.random() < 0.5 ? 0 : Math.random() * 1.4 - 0.4; }
     g.v += (g.to - g.v) * Math.min(1, dt * 0.8);
     this.uniforms.uGust.value.x = g.v;
-    if (this.leaving?.length) { const a = this.batch.a.iMisc; this.leaving = this.leaving.filter((o) => { o.t = Math.min(1, o.t + dt / o.dur); a.setW(o.i, o.from + (o.to - o.from) * o.t); return o.t < 1; }); a.needsUpdate = true; }
+    if (this.leaving?.length) this.leaving = this.leaving.filter((o) => { o.t = Math.min(1, o.t + dt / o.dur); for (let i = o.i; i < o.i + o.n; i++) o.a.setW(i, o.from + (o.to - o.from) * o.t); o.a.needsUpdate = true; return o.t < 1; });
     const kit = this.stage.kit;
     if (!kit) return;
-    let n = 0;
-    for (const o of this.alive) if (o.visible && o.alpha > 0.01 && kit.props[o.id]) this.live.put(n++, kit.props[o.id], o.x, o.z, o.s, o.flip, o.y, Math.min(o.alpha, 1), o.own > 0 ? 2 + Math.min(o.own, 1) : 1, o.wall, o.turn);
-    if (n || this.live.geometry.instanceCount) this.live.count(n);
+    for (const b of this.books) {
+      const { live } = b; let n = 0;
+      if (b.uniforms.uPropC.value) for (const o of this.alive) if (o.visible && o.alpha > 0.01 && this.book(kit.props[o.id]) === b) live.put(n++, kit.props[o.id], o.x, o.z, o.s, o.flip, o.y, Math.min(o.alpha, 1), o.own > 0 ? 2 + Math.min(o.own, 1) : 1, o.wall, o.turn);
+      if (n || live.geometry.instanceCount) live.count(n);
+    }
   }
 }
 
@@ -235,8 +250,10 @@ export function propRects(env, W, H, names) {
     out[id] = {
       u0: (r.x + e) / W, v0: (r.y + e) / H, u1: (r.x + r.w - e) / W, v1: (r.y + r.h - e) / H, w: r.w, h: r.h, size: r.size,
       left: ax / ppm, right: (r.w - ax) / ppm, up: Math.max(ay, 1) / ppm, down: Math.max(r.h - ay, 0) / ppm, half: r.w / ppm / 2,
-      sway: r.sway ?? d.sway ?? 0, cast: r.cast ?? d.cast ?? 0, h3: r.h3 ?? d.h ?? 1, solid: r.solid ?? d.solid ?? 0, flat: !!r.flat, hang: !!r.hang,
+      sway: r.sway ?? d.sway ?? 0, cast: r.cast ?? d.cast ?? 0, h3: r.h3 ?? d.h ?? 1, solid: r.solid ?? d.solid ?? 0, flat: !!r.flat, hang: !!r.hang, fire: r.fire,
     };
+    // strips: [from x, to x, where it stands] in pixels of the picture. Each one goes north by what its foot is above the foot of the whole; a texel in common, or a crack would show.
+    if (r.folds) out[id].strips = r.folds.map(([a, b, y], i, all) => { const c = (a + b) / 2, to = i < all.length - 1 ? b + 1 : b - e; return { ...out[id], u0: (r.x + Math.max(a, e)) / W, u1: (r.x + to) / W, w: Math.round(to - a), left: (c - Math.max(a, e)) / ppm, right: (to - c) / ppm, up: Math.max(y, 1) / ppm, down: Math.max(r.h - y, 0) / ppm, dx: (c - ax) / ppm, dz: (y - ay) / ppm / SIN }; });
   }
   return out;
 }

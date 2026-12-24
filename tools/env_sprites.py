@@ -381,10 +381,8 @@ def cut(raw, only=None):
     return out
 
 
-def build(raw, out, width):
-    data = props_js()
-    sprites = cut(raw)
-    heights = [h for h in (1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816, 3072, 3584, 4096)]
+def lay(sprites, items, width, heights, data):
+    """Packs sprites in one picture and computes its relief: colour, relief, what is said of each of them."""
     sizes = {k: (s.shape[1], s.shape[0]) for k, s in sprites.items()}
     for H in heights:
         spots = pack(sizes, width, H) if sum(w * h for w, h in sizes.values()) < width * H else None
@@ -396,7 +394,7 @@ def build(raw, out, width):
     cover = np.zeros((H, width), bool)
     props = {}
     for k, s in sprites.items():
-        it, (x, y) = ITEMS[k], spots[k]
+        it, (x, y) = items[k], spots[k]
         h, w = s.shape[:2]
         mat = MATERIALS[it['m']]
         n = sprite_relief(s, mat)
@@ -420,21 +418,28 @@ def build(raw, out, width):
         if it.get('hang'):
             p['hang'] = True
         props[k] = p
+    # colour under the transparent texels: nearest painting, so that no dark line appears around the sprites when they shrink
+    d, (iy, ix) = ndi.distance_transform_edt(~cover, return_indices=True)
+    near = d < 24
+    col[..., :3] = np.where(near[..., None], col[iy, ix, :3], .12)
+    nrm = np.where(near[..., None], nrm[iy, ix], np.array([.5, .5, 0], np.float32))
+    used = sum(w * h for w, h in sizes.values()) / (width * H)
+    return col, nrm, props, used
+
+
+def build(raw, out, width):
+    data = props_js()
+    sprites = cut(raw)
+    col, nrm, props, used = lay(sprites, ITEMS, width, (1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816, 3072, 3584, 4096), data)
     # stand-ins, so that every id of props.js can be drawn before its painting exists
     stand = {'tree': 'tree_oak_a', 'lady': 'statue_veiled'}
     for k, d in data.items():
         if k not in props:
             src = next((v for a, v in stand.items() if k.startswith(a)), 'rubble_a')
             props[k] = dict(props[src], solid=d['solid'], h3=d['h'], cast=d['cast'], sway=d['sway'], standin=True)
-    # colour under the transparent texels: nearest painting, so that no dark line appears around the sprites when they shrink
-    d, (iy, ix) = ndi.distance_transform_edt(~cover, return_indices=True)
-    near = d < 24
-    col[..., :3] = np.where(near[..., None], col[iy, ix, :3], .12)
-    nrm = np.where(near[..., None], nrm[iy, ix], np.array([.5, .5, 0], np.float32))
     a = save_webp(os.path.join(out, 'props.webp'), col, 76, alpha_quality=60)
     b = save_webp(os.path.join(out, 'props_n.webp'), half_normal(nrm), 76)
-    used = sum(w * h for w, h in sizes.values()) / (width * H)
-    print(f'props: {len(sprites)} sprites in {width}x{H} ({used:.0%} used), {a // 1024} + {b // 1024} KB')
+    print(f'props: {len(sprites)} sprites in {width}x{col.shape[0]} ({used:.0%} used), {a // 1024} + {b // 1024} KB')
     missing = [k for k, p in props.items() if p.get('standin')]
     if missing:
         print('stand-ins:', ', '.join(missing))

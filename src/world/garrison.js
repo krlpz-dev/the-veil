@@ -1,6 +1,7 @@
 // Who is there, where they stand, what they look at. Every placement tells the player something before the first blow.
 import { TAU, clamp, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
+import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
 import { KNIGHT, courtier, former, taken, villager } from '../data/wear.js';
@@ -44,19 +45,19 @@ function settleLoot(d) {
   for (let k = 0; k < 24; k++) { const q = d.at(d.r.range(0.2, 0.85)), s = d.r.sign(), x = q.x + q.nx * s * q.w * 0.8, z = q.z + q.nz * s * q.w * 0.8; if (near(x, z) && d.put('corpse_lying', x, z, { s: 1, gap: 0.6 })) { d.marks.loot = { x: r2(x), z: r2(z) }; return; } }
 }
 
-const DIRT = { foret: 1, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
-const PALE = { foret: 2, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
+const DIRT = { foret: 1, village: 0, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
+const PALE = { foret: 2, village: 2, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
 // A flame that never closes a passage: a lantern or a brazier where there is room round it, candles on the ground elsewhere.
 function lamp(d, x, z) {
   if (d.depth(x, z) < 0.5 || (d.landmark && Math.hypot(d.landmark.x - x, d.landmark.z - z) < 0.8) || d.spawns.some((s) => Math.hypot(s.x - x, s.z - z) < 1.2)) return null; // nobody lies in the fire
-  if (d.gap(x, z) > 1.45) { if (d.node.biome === 'foret') return d.post(x, z, {}, { radius: 5.2, intensity: 1.15 }); const p = d.put('brazier', x, z, { gap: 0.4, hide: 12, s: 1 }); if (p) { d.light('brazier', p.x, p.z); return p; } }
+  if (d.gap(x, z) > 1.45) { if (BIOMES[d.node.biome].soft) return d.post(x, z, {}, { radius: 5.2, intensity: 1.15 }); const p = d.put('brazier', x, z, { gap: 0.4, hide: 12, s: 1 }); if (p) { d.light('brazier', p.x, p.z); return p; } }
   const c = d.set('candles', x, z, { gap: 0.2, hide: 40, s: 1.1 }); if (c) d.light('candles', c.x, c.z, { radius: 4.8, intensity: 1.05 }); return c;
 }
 
 const TURNS = 0.85;                                                            // how often one of a crowd looks at where he comes from
 const keeps = (s) => (s.dead || s.feigns ? 1.5 : 0.95);                                  // metres: nobody is any closer to anybody, and even less to one who sits there by herself
 class Garrison {
-  constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); this.v = makeRng(hash(d.node.seed, 733)); this.folk = this.v.shuffle(['plain', 'worker', 'shawl', 'booted']).slice(0, 2); this.seen = {}; }
+  constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); this.v = makeRng(hash(d.node.seed, 733)); this.folk = this.v.shuffle(['plain', 'worker', 'shawl', 'booted']).slice(0, 2); this.home = d.node.biome === 'village' ? 1.4 : 1; this.seen = {}; }
   add(type, x, z, yaw, o = {}) {
     const { d } = this; if (this.n >= 12 && o.trigger !== 'later') return null;
     const s = { type, x: r2(x), z: r2(z), yaw: r2(yaw), group: o.group ?? 0, trigger: o.trigger ?? 'sight', weapon: o.weapon ?? null, pose: o.pose ?? 'stand' };
@@ -129,7 +130,7 @@ class Garrison {
     const { d } = this, D = ROOM[how.weapon]; let best = null, bs = 1e9;
     for (const s of this.spots) {
       if (s.used || Math.hypot(s.x - d.entry.x, s.z - d.entry.z) < 6) continue; const l = Math.hypot(s.x - s.ax, s.z - s.az), t = { ...s, of: s, x: s.ax + ((s.x - s.ax) / l) * D, z: s.az + ((s.z - s.az) / l) * D };
-      const v = Math.hypot(t.x - q.x, (t.z - q.z) * 1.2) + (s.facing > -0.1 ? 4 : 0) + Math.max(0, s.off - 1.6) * 1.5 + (s.tree ? 0 : 1); if (v < bs && this.against(t)) { bs = v; best = t; }
+      const v = Math.hypot(t.x - q.x, (t.z - q.z) * 1.2) + (s.facing > -0.1 ? 4 : 0) + Math.max(0, s.off - 1.6) * 1.5 + (s.tree ? 0 : 1); if (v < bs && this.against(t) && d.gap(t.x, t.z) >= 0.4) { bs = v; best = t; }
     }
     if (!best || bs > 7.5) return null; best.of.used = true;
     return this.villager(best.x, best.z, best.yaw, { pose: 'hew', at: { x: r2(best.ax), z: r2(best.az) }, on: best.tree ? 'wood' : 'stone', ...how });
@@ -152,7 +153,7 @@ class Garrison {
   // Black bones on black stones cannot be read: room to turn round him, a flame behind him and pale earth under his feet.
   ancien(x, z, spread, yaw, o = {}) {
     const { d } = this, p = this.near(x, z, spread, 1.55) || this.near(x, z, spread * 1.5, 1.25) || this.spot(x, z, spread, 0.9); if (!p) return null;
-    const guard = o.as === 'garde' || (d.node.biome !== 'foret' && hard(d.node) >= 4 && this.v.chance(GUARDS) && Math.hypot(d.entry.x - p.x, d.entry.z - p.z) > 10.4), at = typeof yaw === 'number' ? yaw : this.gaze();
+    const guard = o.as === 'garde' || (!BIOMES[d.node.biome].soft && hard(d.node) >= 4 && this.v.chance(GUARDS) && Math.hypot(d.entry.x - p.x, d.entry.z - p.z) > 10.4), at = typeof yaw === 'number' ? yaw : this.gaze();
     const s = this.add(guard ? 'garde' : 'ancien', p.x, p.z, guard ? yawOf(d.entry.x - p.x, d.entry.z - p.z) : at, { ...o, weapon: guard ? 'epee_rouillee' : this.arm() }); if (!s) return null;
     if (!d.lights.some((l) => !l.far && Math.hypot(l.x - p.x, l.z - p.z + 0.6) < 2.8)) for (const [u, v] of [[-0.9, -1.7], [0.9, -1.7], [0, -2.1], [-1.6, -1.2], [1.6, -1.2], [-1.4, -2.4], [1.4, -2.4], [2, -0.6], [-2, -0.6]]) {
       if (lamp(d, p.x + u, p.z + v)) break;
@@ -180,7 +181,7 @@ class Garrison {
       if (budget >= COST.ancien) { const q = d.at(0.8); this.ancien(q.x, q.z, 1.6, Math.PI, { group: 1 }); budget -= COST.ancien; }
       if (budget >= 0.9 && !(this.v.chance(0.5) && this.worker(0.76, { group: 1, weak: true }))) this.scratcher('frais', 0.76, { group: 1 }); return;
     }
-    const works = (u, p, o) => budget >= COST.gueux && !node.first && this.v.chance(p) && this.worker(u, o) && (budget -= COST.gueux), one = node.first ? 0.36 : r.range(0.36, 0.5), two = r.range(0.66, 0.78);
+    const works = (u, p, o) => budget >= COST.gueux && !node.first && this.v.chance(p * this.home) && this.worker(u, o) && (budget -= COST.gueux), one = node.first ? 0.36 : r.range(0.36, 0.5), two = r.range(0.66, 0.78);
     if (!works(one, hard(node) <= 1 ? 0.45 : 0.6, { group: 0 })) { this.scratcher('frais', one, { group: 0 }); budget -= 1; }
     if (budget >= 1 && !works(two, 0.7, { group: 1 })) this.scratcher(node.first || r.chance(0.6) ? 'frais' : 'frais_f', two, { group: 1, trigger: 'near' });
   }
@@ -188,7 +189,7 @@ class Garrison {
   // Where a life begins: far enough to have found something to hold, one who has not much left. Sometimes another behind it.
   first(budget) {
     const { r, node } = this.d, u = r.range(0.64, 0.72), who = r.chance(0.6) ? 'frais' : 'frais_f';
-    if (node.first || !this.v.chance(node.scene === 'maison' ? 0.75 : 0.5) || !this.worker(u, { weapon: this.tool(true), group: 0, weak: true })) this.scratcher(who, u, { group: 0, weak: true });      // around the houses, one of those who lived in them
+    if (node.first || !this.v.chance(node.scene === 'maison' || this.home > 1 ? 0.75 : 0.5) || !this.worker(u, { weapon: this.tool(true), group: 0, weak: true })) this.scratcher(who, u, { group: 0, weak: true });      // around the houses, one of those who lived in them
     if (budget >= 1) this.scratcher('frais', r.range(0.84, 0.9), { group: 1, trigger: 'near', weak: true });
   }
 
@@ -199,7 +200,7 @@ class Garrison {
     for (let k = 0; k < down; k++) { const q = d.choke ? { x: d.choke.x, z: d.choke.z - 1.6 } : c, p = this.near(q.x, q.z - k * 0.9, 2.6, 0.55); if (p) this.add(r.chance(0.5) ? 'frais' : 'frais_f', p.x, p.z, r.range(0, TAU), { pose: 'lie', trigger: 'near', group: 1, weak: true }); }
     n -= down; const late = n > 7 ? n - 7 : 0; n -= late;
     if (deep) { if (this.ancien(c.x, c.z - c.r * 0.4, 1.4, null, { group: 0 })) n -= 3; }
-    let folk = node.first ? 0 : 4; const some = (p) => folk > 0 && this.v.chance(p) && folk--, held = () => (this.v.chance(0.25) ? '' : this.tool());      // four of them still have their clothes on, at most
+    let folk = node.first ? 0 : this.home > 1 ? 6 : 4; const some = (p) => folk > 0 && this.v.chance(p * this.home) && folk--, held = () => (this.v.chance(0.25) ? '' : this.tool());      // four of them still have their clothes on, at most
     for (let k = 0; k < n; k++) {
       const p = this.near(c.x, c.z - c.r * 0.25, c.r * 0.8, 0.5), who = r.chance(0.62) ? 'frais' : 'frais_f'; if (!p) continue; const yaw = this.gaze() + r.range(-0.12, 0.12), o = { group: 0, weak: true };
       if (some(0.42)) this.villager(p.x, p.z, yaw, { ...o, weapon: held() }); else this.add(who, p.x, p.z, yaw, o);
@@ -223,7 +224,7 @@ class Garrison {
       const p = this.near(q.x + q.nx * s * q.w * 0.7, q.z, 1.7, 0.6) || this.near(c.x, c.z, c.r * 0.8, 0.6); k++;
       if (!p) continue;
       const yaw = r.range(0, TAU), o = { pose: 'lie', trigger: 'wake', group: back ? 0 : 1 };
-      if (budget >= COST.gueux && this.v.chance(0.34)) { this.villager(p.x, p.z, yaw, o); budget -= COST.gueux; } else { this.add(type, p.x, p.z, yaw, o); budget -= COST[type]; }
+      if (budget >= COST.gueux && this.v.chance(0.34 * this.home)) { this.villager(p.x, p.z, yaw, o); budget -= COST.gueux; } else { this.add(type, p.x, p.z, yaw, o); budget -= COST[type]; }
     }
     if (heavy) { const q = d.at(Math.min(0.9, uc + 0.26)); this.ancien(q.x, q.z, 1.5, 0, { group: 1, trigger: 'wake', pose: 'kneel' }); }
   }
@@ -272,13 +273,14 @@ function scratchSpots(d) {
   const out = [], ARM = 0.46;
   for (const s of d.solids) {
     if (s.h < 1.5) continue;
+    const house = s.type === 'seg' && s.prop !== undefined && d.props[s.prop].id === 'cottage';
     if (s.type === 'circle') {
       const p = s.prop !== undefined ? d.props[s.prop] : null; if (p && !/^(tree_(oak|yew|dead)|stele|column$|statue|cage)/.test(p.id)) continue;
       for (const a of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const nx = Math.sin(a), nz = Math.cos(a), x = s.x + nx * (s.r + ARM), z = s.z + nz * (s.r + ARM); out.push({ x, z, ax: s.x + nx * s.r, az: s.z + nz * s.r, yaw: yawOf(-nx, -nz), facing: -nz, off: Math.max(0, d.toLane(x, z)), tree: !!p?.id.startsWith('tree'), first: !!p && p === d.scratch }); }
-    } else if (d.walls[s.wall]?.h > 1.9) {
+    } else if (house || d.walls[s.wall]?.h > 1.9) {
       const l = Math.hypot(s.x2 - s.x1, s.z2 - s.z1); if (l < 0.8) continue;
       const tx = (s.x2 - s.x1) / l, tz = (s.z2 - s.z1) / l;
-      for (const k of [-1, 1]) { const nx = -tz * k, nz = tx * k, x = (s.x1 + s.x2) / 2 + nx * (s.r + ARM), z = (s.z1 + s.z2) / 2 + nz * (s.r + ARM); out.push({ x, z, ax: x - nx * ARM, az: z - nz * ARM, yaw: yawOf(-nx, -nz), facing: -nz, off: d.toLane(x, z), tree: false }); }
+      for (const k of [-1, 1]) for (const u of house ? [0.3, 0.7] : [0.5]) { const nx = -tz * k, nz = tx * k, x = s.x1 + (s.x2 - s.x1) * u + nx * (s.r + ARM), z = s.z1 + (s.z2 - s.z1) * u + nz * (s.r + ARM); if (house && nz < 0.2) continue; out.push({ x, z, ax: x - nx * ARM, az: z - nz * ARM, yaw: yawOf(-nx, -nz), facing: -nz, off: d.toLane(x, z), tree: false }); }
     }
   }
   return out;

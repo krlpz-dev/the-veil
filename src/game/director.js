@@ -1,4 +1,5 @@
 import { ENEMIES } from '../data/enemies.js';
+import { BIOMES } from '../data/biomes.js';
 import { Enemy } from '../actors/enemy.js';
 import { Animal } from '../actors/animal.js';
 import { clamp, damp, wrapPi } from '../core/mathx.js';
@@ -18,7 +19,7 @@ const VIEW = { w: 4.05, up: 12.5, down: 11 };            // metres round the cam
 const CROWNS = { tree_oak_a: [-0.2, 4.1, 3.3, 3.1], tree_oak_b: [-1.4, 3.9, 2.7, 3], tree_yew: [0.3, 3.9, 2.8, 2.9] };
 
 // What gives way under the weight of a big one (plows). Not what lights the place, and not what has something in it.
-const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough)/, STONE = /^(cairn|grave|column|rubble)/;
+const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|timbers|slates|tree_burnt|pot$)/, STONE = /^(cairn|grave|column|rubble|slates|pot)/;
 const keeps = (build, s) => { const m = build.marks || {}; return [m.chest, m.loot, m.meet, m.trader, m.page, m.fire, m.lock, ...(m.stash || [])].some((q) => q && Math.hypot(q.x - (s.x ?? s.x1), q.z - (s.z ?? s.z1)) < s.r + 0.6); };
 const breaks = (build, s) => (s.frail ??= s.prop !== undefined && BREAKS.test(build.props[s.prop]?.id || '') && !keeps(build, s));
 
@@ -422,7 +423,7 @@ export class Director {
   }
   onFoot({ who, x, z }) {
     if (who !== this.ctx.hero || !(this.shadow > 0)) return;
-    const stone = this.build && this.build.biome !== 'foret';
+    const stone = this.build && !BIOMES[this.build.biome]?.soft;
     this.play(stone ? 'step_stone' : 'step_grass', { x: x + this.shadowX, z: z + 4 }, 0.35, { delay: 0.19, rate: 0.9 });
   }
 }

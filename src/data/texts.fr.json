@@ -709,6 +709,54 @@
     "foret_absents": {
       "lines": []
     },
+    "village_puits": {
+      "lines": [
+        "Vous vous êtes caché dans le puits pendant l’incendie du village."
+      ]
+    },
+    "village_seaux": {
+      "lines": [
+        "Les seaux vont du puits à la maison qui a brûlé."
+      ]
+    },
+    "village_cave": {
+      "lines": []
+    },
+    "village_porte": {
+      "lines": [
+        "La porte a été clouée de l’extérieur."
+      ]
+    },
+    "village_brasier": {
+      "lines": []
+    },
+    "village_toit": {
+      "lines": []
+    },
+    "village_charrettes": {
+      "lines": []
+    },
+    "village_cheminees": {
+      "lines": []
+    },
+    "village_table": {
+      "lines": []
+    },
+    "village_cloche": {
+      "lines": []
+    },
+    "village_enclos": {
+      "lines": []
+    },
+    "village_forge": {
+      "lines": []
+    },
+    "village_jardin": {
+      "lines": []
+    },
+    "village_pupitre": {
+      "lines": []
+    },
     "ruines_colonnade": {
       "lines": []
     },
@@ -861,6 +909,9 @@
       "lines": []
     },
     "feu_statue": {
+      "lines": []
+    },
+    "feu_marmite": {
       "lines": []
     }
   },

@@ -18,11 +18,11 @@ void main() {
 const FRAG = /* glsl */`
 #define LIT_PLAIN
 ${LIGHT_GLSL}
-uniform sampler2D uNoise;
+uniform sampler2D uNoise; uniform float uLean;                                  // how much the wind lays it down
 varying vec2 vP; varying vec4 vB; varying float vW; varying vec3 vPos;
 void main() {
   float s = vB.y, t = uTime + s * 57., H = vB.x, up = vP.y, y = up / H;
-  float bend = up * .13 + (texture2D(uNoise, vec2(s * 3.7, up * .05 - t * .018)).r - .5) * min(up, 4.) * .8;                        // the air pushes it, and changes its mind
+  float bend = up * uLean + (texture2D(uNoise, vec2(s * 3.7, up * .05 - t * .018)).r - .5) * min(up, 4.) * .8;                        // the air pushes it, and changes its mind
   float r = vW * .5 + up * .15, x = (vP.x - bend) / r; if (abs(x) > 1.35) discard;
   vec2 q = vec2(vP.x - bend * .6, up - t * .5);                                                                                  // lumps climb with it
   float w = texture2D(uNoise, q * vec2(.13, .09) + s).r - .5, a = texture2D(uNoise, q * vec2(.21, .15) + w * .22 + s).r, b = texture2D(uNoise, q * vec2(.55, .4) + w * .4).g;
@@ -41,7 +41,7 @@ export class Smoke {
     const g = new InstancedBufferGeometry();
     g.setAttribute('corner', new BufferAttribute(new Float32Array([-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
     this.a = new InstancedBufferAttribute(this.A, 4); this.b = new InstancedBufferAttribute(this.B, 4); g.setAttribute('iA', this.a); g.setAttribute('iB', this.b); g.instanceCount = 0;
-    this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...lightUniforms, uNoise: { value: noiseTexture() } }, transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
+    this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...lightUniforms, uNoise: { value: noiseTexture() }, uLean: { value: 0.13 } }, transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
     this.mesh = new Mesh(g, this.material); this.mesh.frustumCulled = false; this.mesh.renderOrder = 44; this.mesh.name = 'smoke'; this.mesh.visible = false;
   }
   build(list) {
@@ -50,5 +50,5 @@ export class Smoke {
     this.mesh.geometry.instanceCount = this.list.length; this.mesh.visible = this.list.length > 0; this.a.needsUpdate = this.b.needsUpdate = true;
   }
   // Now and then something that was still alive under the ashes goes up with it.
-  update(dt, fx) { for (const s of this.list) if (s.hot > 0 && (s.spark -= dt) < 0) { s.spark = 0.6 + Math.random() * 3.4 / s.hot; fx.embers(s, 1); } }
+  update(dt, fx) { this.material.uniforms.uLean.value = 0.13 + (fx.land.smoke ? 0.5 * fx.wind : 0); for (const s of this.list) if (s.hot > 0 && (s.spark -= dt) < 0) { s.spark = 0.6 + Math.random() * 3.4 / s.hot; fx.embers(s, 1); } }
 }

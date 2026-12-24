@@ -10,7 +10,7 @@ import { outfit, outfits, better } from '../src/game/start.js';
 import { makeRng } from '../src/core/rng.js';
 import { PROLOGUE_NEXT } from '../src/data/texts.js';
 
-const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp'];
+const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp', 'puits'];
 const awake = (g) => g.run.playing, begin = (depart, seed = 5, meta = known) => { const g = makeGame({ meta }); g.run.prepare({ seed, depart }); g.run.open(); return g; };
 const lying = (g, e) => [...g.run.marks.dead()].includes(e), mark = (g, kind) => g.run.marks.list.filter((m) => m.kind === kind), touch = (g, p, y = 0.3) => { const q = g.ctx.stage.toScreen({ x: p.x, y, z: p.z }); g.ctx.input.sim.tap(q.x, q.y); };
 const wait = (g, max, until) => play(g, null, { max, until });
@@ -61,7 +61,7 @@ test('what he leaves in the chest is still there when he comes back', async () =
 test('whoever looks behind things finds a few coins, sometimes better than what was in the chest', async () => {
   let coins = 0, good = 0, care = 0;
   for (let seed = 1; seed < 13; seed++) {
-    const g = begin(HIDES[seed % 3], seed), { hero, things, ui } = g.ctx; g.run.regard.reset(1); await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'); for (const t of m.items.splice(0)) things.accept(t); m.done = true;
+    const g = begin(HIDES[seed % HIDES.length], seed), { hero, things, ui } = g.ctx; g.run.regard.reset(1); await wait(g, 12, () => awake(g)); const [m] = mark(g, 'chest'); for (const t of m.items.splice(0)) things.accept(t); m.done = true;
     for (const s of mark(g, 'stash')) { const had = things.coins; hero.place(s.x, s.z + 0.7, Math.PI); await wait(g, 4, () => s.done && awake(g)); assert.ok(s.done && awake(g)); if (s.coins) { coins++; assert.equal(things.coins, had + s.coins); assert.ok(ui.log.includes('coins:' + s.coins)); } else if (s.found.kind === 'item') { care++; assert.ok(things.has(s.found.id)); } else { good++; assert.ok(things.has(s.found.id)); if (s.found.kind === 'wear') { const p = GEAR[s.found.id].on; assert.equal(things.get(p).id, s.found.id, 'worn at once'); assert.ok(GEAR[s.found.id].worth === 2); } else assert.equal(hero.weapon, s.found.id); } }
     g.dispose();
   }
@@ -74,7 +74,7 @@ test('what is in a chest is drawn by lot, and what is worth more is rarer', () =
 });
 
 test('a dead man is touched: he is searched once, and never while somebody is near', async () => {
-  const g = makeGame({ meta: known }), { hero, director, ui } = g.ctx; g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); g.run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); await wait(g, 0.5); g.run.marks.list.length = 0; g.run.marks.laid.length = 0; g.run.eyeDone = true;
+  const g = makeGame({ meta: known }), { hero, director, ui } = g.ctx; g.run.prepare({ seed: 5, step: 3, kind: 'silence', biome: 'ruines', weapon: 'epee' }); g.run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); await wait(g, 0.5); g.run.marks.list.length = 0; g.run.marks.laid.length = 0; g.run.eyeDone = true;
   const e = await fallen(g, 0, -1.1), p = g.run.marks.lies(e); assert.ok(lying(g, e)); const engaged = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(director), 'engaged'); Object.defineProperty(director, 'engaged', { configurable: true, get: () => 1 });
   touch(g, p); await wait(g, 0.4); assert.ok(awake(g) && !hero.auto, 'not now'); delete director.engaged; if (engaged) assert.equal(director.engaged, 0);
   touch(g, p); await wait(g, 0.3); assert.ok(!awake(g), 'both hands in his pockets'); await wait(g, 3, () => awake(g)); assert.ok(awake(g)); assert.ok(!lying(g, e)); const n = ui.log.length; touch(g, p); await wait(g, 1.5); assert.ok(awake(g)); assert.equal(ui.log.length, n, 'there is nothing left'); g.dispose();
@@ -82,7 +82,7 @@ test('a dead man is touched: he is searched once, and never while somebody is ne
 
 // When something comes up from the ground the picture goes down to it. It is lent: the place he leaves keeps nothing of it, or he would walk alone where nobody looks.
 test('whatever he picks up, the picture comes back on him, and none of it stays where he was looking', async () => {
-  const g = makeGame({ meta: known }), { hero, stage, ui } = g.ctx, { run } = g, off = () => Math.hypot(stage.cam.target.x - hero.x, stage.cam.target.z - hero.z); run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); run.marks.list.length = 0; run.marks.laid.length = 0; run.eyeDone = true; run.hunt.left = Infinity;
+  const g = makeGame({ meta: known }), { hero, stage, ui } = g.ctx, { run } = g, off = () => Math.hypot(stage.cam.target.x - hero.x, stage.cam.target.z - hero.z); run.prepare({ seed: 5, step: 3, kind: 'silence', biome: 'ruines', weapon: 'epee' }); run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); run.marks.list.length = 0; run.marks.laid.length = 0; run.eyeDone = true; run.hunt.left = Infinity;
   const taken = () => ui.log.filter((l) => l.startsWith('take:')).length, free = async (what) => { await wait(g, 4, () => awake(g)); assert.ok(awake(g), what); assert.equal(run.focus, null, `${what}: the picture stayed there`); assert.equal(run.zoom, 1, what); };
   let close = 0; const see = stage.render.bind(stage); stage.render = (...a) => { see(...a); close = Math.max(close, run.zoom); };
   for (let i = 0; i < 16 && taken() < 2; i++) { const e = await fallen(g, 0, -1.1); touch(g, run.marks.lies(e)); await wait(g, 0.3); await free('pockets'); } assert.ok(taken() >= 2, 'one of them had something'); assert.ok(close > 1.2, 'one sees it from nearer');
@@ -91,7 +91,7 @@ test('whatever he picks up, the picture comes back on him, and none of it stays 
 });
 
 test('from further away he walks there first, and gives up when something is in his way', async () => {
-  const g = makeGame({ meta: known }), { hero } = g.ctx; g.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); g.run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); g.run.marks.list.length = 0; g.run.marks.laid.length = 0; g.run.eyeDone = true;
+  const g = makeGame({ meta: known }), { hero } = g.ctx; g.run.prepare({ seed: 5, step: 3, kind: 'silence', biome: 'foret', weapon: 'epee' }); g.run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); g.run.marks.list.length = 0; g.run.marks.laid.length = 0; g.run.eyeDone = true;
   const e = await fallen(g, 0, -2.6), p = g.run.marks.lies(e); assert.ok(Math.hypot(p.x - hero.x, p.z - hero.z) > 1.6); touch(g, p); await wait(g, 0.4); assert.ok(hero.auto && awake(g)); await wait(g, 6, () => !lying(g, e)); assert.ok(!lying(g, e), 'he got there'); await wait(g, 3, () => awake(g));
   let done = 0; hero.auto = { x: hero.x + 60, z: hero.z, speed: 1.6, done: () => { done++; } }; const t = await wait(g, 30, () => !hero.auto); assert.ok(!hero.auto && t < 15, 'he does not push against the edge of the world for ever'); assert.equal(done, 1); assert.ok(awake(g)); g.dispose();
 });

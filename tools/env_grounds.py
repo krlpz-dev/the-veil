@@ -47,6 +47,8 @@ GROUNDS = {
                     rough=(.95, .62), shine=True, cell=24, bevel=2.6, contrast=1.0, tight=(4, 14), joint=.36, worn=dict(grain=1.0), even=.6),
     'cobbles': dict(how='pave', m=8.0, of=[('cobbles2', 0, 7.0, 1)], rows=128, grid=(16, 16), lay=dict(broken=.05, corner=7, edge=.05), soil='_soil', weeds=('grass', .24),
                     kind='stone', lum=.28, sat=.7, bump=1.1, rough=(.95, .6), shine=True, bevel=2.8, contrast=1.05, joint=.34, worn=dict(grain=1.2)),
+    # the burnt village
+    'ash':     dict(how='weave', m=8.0, of=[('ash', 1024, 4.0, 1)], cover=2.8, r=1.1, kind='soft', lum=.25, sat=.55, bump=1.15, rough=(.95, .82), contrast=1.1, sharp=.5, flat=.7),
 }
 WALLS = {
     'wall':    dict(how='blocks', m=7.6, of=[('wall', 1024, 4.1, 1)], course=.42, kind='stone', lum=.29, sat=.75, bump=1.15, rough=(.95, .8), cell=16, bevel=3.4, joint=.2,
@@ -54,6 +56,7 @@ WALLS = {
     'walltop': dict(how='blocks', m=4.8, of=[('walltop', 1024, 2.5, 1)], course=.5, kind='stone', lum=.33, sat=.72, bump=1.1, rough=(.95, .8), cell=26, bevel=5,
                     worn=dict(grain=.9, pits=.7), even=.5),
     'cliff':   dict(how='fold', m=7.5, of=[('cliff', 0, 9.6, 1)], over=.2, kind='rock', lum=.24, sat=.7, bump=1.5, rough=(.95, .85)),
+    'daub':    dict(how='fold', m=4.2, of=[('daub', 0, 5.4, 1)], over=.2, kind='rock', lum=.27, sat=.7, bump=1.25, rough=(.95, .88)),
 }
 
 
@@ -330,7 +333,7 @@ def make(prefix, name, g, raw, out, seed=7):
     if not all(os.path.exists(os.path.join(raw, o[0] + '.png')) for o in g['of']):
         return None
     if g['how'] == 'fold':
-        g['m'] = round(g['of'][0][2] * (1 - 48 / 2048) * (1 - g['over']), 3)
+        g['m'] = round(g['of'][0][2] * (1 - 48 / load(os.path.join(raw, g['of'][0][0] + '.png'), False).shape[0]) * (1 - g['over']), 3)
     t, known = finished(name, raw, seed)
     small = lambda m: cv2.resize(m, (N, N), interpolation=cv2.INTER_AREA)
     t = np.clip(small(t), 0, 1)

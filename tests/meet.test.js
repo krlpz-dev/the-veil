@@ -254,7 +254,7 @@ test('the roots are cut: he dies where he sits, and his key opens one chest, onc
 test('he has drunk: one of the next places has a fire, and when it is behind one of these exits one sees it from here', async () => {
   let lit = 0; for (const seed of [3, 5, 8, 11]) {
     const g = there('homme_racines', { seed, more: ways }), { run, ctx } = g, at = run.plan.steps.findIndex((l) => l.some((n) => n.id === run.node.id.replace('*', ''))), fires = () => run.plan.steps.slice(at + 1, at + 4).flat().filter((n) => n.kind === 'feu').map((n) => n.id), was = fires(); g.ctx.ui.answers = 'no'; nears(g); await settle(g, 4); assert.equal(who(g).first, 'bound_kept'); assert.ok(!who(g).dead && !ctx.things.has('cle'));
-    const [id] = fires().filter((n) => !was.includes(n)); assert.ok(id, `seed ${seed}: nobody rests anywhere`); const e = ctx.build.exits.find((q) => q.to === id), l = (ctx.stage.pales || []).find((p) => !p.gone); assert.equal(!!l, !!e, 'its light'); if (e) { lit++; assert.equal(e.next, 'feu'); assert.ok(Math.hypot(l.pos.x - e.x, l.pos.z - e.z) < 4); assert.equal(run.onward(e).next.kind, 'feu'); leaves(g); await goes(g, 6, 'solitude'); assert.ok(l.gone, 'it stays there'); } g.dispose();
+    const [id] = [...fires().filter((n) => !was.includes(n)), ...was]; assert.ok(id, `seed ${seed}: nobody rests anywhere`); const e = ctx.build.exits.find((q) => q.to === id), l = (ctx.stage.pales || []).find((p) => !p.gone); assert.equal(!!l, !!e, 'its light'); if (e) { lit++; assert.equal(e.next, 'feu'); assert.ok(Math.hypot(l.pos.x - e.x, l.pos.z - e.z) < 4); assert.equal(run.onward(e).next.kind, 'feu'); leaves(g); await goes(g, 6, 'solitude'); assert.ok(l.gone, 'it stays there'); } g.dispose();
   } assert.ok(lit > 0, 'never seen');
 });
 

@@ -29,7 +29,7 @@ const HAND = 0.1, REACH = 0.32, WALKS = 3.4;                                  //
 const FELT = 5.5;                                                            // metres from its shore: where the country begins to sound the same again
 const TURNS = 3, OFTEN = 0.14, INTO = { frais: ['longues', 'gueule'], frais_f: ['longues'], gueux: ['gueule', 'geant'], ancien: [] };        // from this level of the regard on, how much more often for each one: whoever has been in there for that long does not come back as he was
 const KIN = { frais: 'frais', frais_f: 'frais_f', gueux: 'gueux', ancien: 'ancien' };      // who can come back. The great ones have already been taken once
-const LAID = { foret: ['frais', 'frais_f', 'gueux'], ruines: ['frais', 'ancien'], cour: ['ancien', 'frais'] }, PAINTED = /^corpse_(lying|seated)/;
+const LAID = { foret: ['frais', 'frais_f', 'gueux'], village: ['gueux', 'frais', 'frais_f'], ruines: ['frais', 'ancien'], cour: ['ancien', 'frais'] }, PAINTED = /^corpse_(lying|seated)/;
 
 export class Rift {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.sure = false; this.heard = new Set(); this.reset(1); }                    // sure: for whoever wants to see one (?rift=1)

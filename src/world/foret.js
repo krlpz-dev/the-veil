@@ -51,18 +51,19 @@ export function foret(node, meta) {
 }
 
 // ---------------------------------------------------------------- the way
-function way(d, form) {
+// o: what another country changes in it: radius of the clearing by kind, calm (how much it bends), wide(u) half width, uc where the clearing is (0..1).
+export function way(d, form, { radius = RADIUS, calm = form === 'futaie' ? 0.62 : 1, wide: own, uc: middle } = {}) {
   const { r, b, node } = d, kind = node.kind, W = d.W, two = node.exits.length > 1, A = W / 2 - 4.3, m = r.sign();
-  const calm = form === 'futaie' ? 0.62 : 1, f = r.pick(FIGURES).map((v) => clamp(v * m * calm + r.range(-0.1, 0.1), -1, 1) * A);
-  const zi = b.maxZ - 5.6, zo = b.minZ + 4.6, zAt = (u) => lerp(zi, zo, u), uc = form === 'combe' ? r.range(0.58, 0.64) : r.range(0.45, 0.57), split = 0.73;
+  const f = r.pick(FIGURES).map((v) => clamp(v * m * calm + r.range(-0.1, 0.1), -1, 1) * A);
+  const zi = b.maxZ - 5.6, zo = b.minZ + 4.6, zAt = (u) => lerp(zi, zo, u), uc = middle ?? (form === 'combe' ? r.range(0.58, 0.64) : r.range(0.45, 0.57)), split = 0.73;
   const xAt = (u) => { const k = clamp(u) * 4, i = Math.min(3, Math.floor(k)), t = k - i, s = t * t * (3 - 2 * t); return f[i] + (f[i + 1] - f[i]) * s; };
   if (two) { f[4] = -A * 0.98; f[3] = clamp(f[3], -A * 0.4, A * 0.4); }
   if (Math.abs(f[0] - xAt(uc)) > 4.6) f[0] = xAt(uc) + Math.sign(f[0] - xAt(uc)) * 4.6; // the subject is seen from the first step
-  const wide = (u) => (form === 'futaie' ? (u > 0.12 && u < 0.86 ? r.range(2.7, 3.2) : 2.1) : form === 'combe' ? (u < uc - 0.1 ? r.range(1.7, 1.85) : r.range(2, 2.4)) : r.range(1.85, 2.45));
+  const wide = own || ((u) => (form === 'futaie' ? (u > 0.12 && u < 0.86 ? r.range(2.7, 3.2) : 2.1) : form === 'combe' ? (u < uc - 0.1 ? r.range(1.7, 1.85) : r.range(2, 2.4)) : r.range(1.85, 2.45)));
   const pts = [[f[0] * 0.92, b.maxZ + 1.5, 1.7], [f[0], zi, 1.9]];
   for (const u of [0.13, 0.26, 0.4, 0.52, 0.64, 0.73]) pts.push([xAt(u) + r.range(-0.25, 0.25), zAt(u), wide(u)]);
   pts.push(two ? [-A * 0.62, zAt(0.87), 1.9] : [xAt(0.87), zAt(0.87), wide(0.87)], [f[4], zo, 1.9], [f[4] * 1.03, b.minZ - 1, 1.7]);
-  const R = RADIUS[kind] * r.range(0.95, 1.06);
+  const R = radius[kind] * r.range(0.95, 1.06);
   // a throat before the clearing: a pack can only come through it two by two
   if (kind === 'meute') { const zt = zAt(uc) + R + 0.9, q = pts.reduce((a, p) => (Math.abs(p[1] - zt) < Math.abs(a[1] - zt) ? p : a)); q[1] = zt; q[2] = 1.5; d.choke = { x: q[0], z: q[1], r: 1.5 }; }
   if (kind === 'boss') { while (pts[pts.length - 1][1] < zAt(uc) + 1.5) pts.pop(); pts.push([xAt(uc), zAt(uc), 3]); } // nowhere to go from there
@@ -78,7 +79,7 @@ function way(d, form) {
 }
 
 // He does not come from anywhere: the way begins under his feet. The scene knows where it goes from there.
-function hideout(d, scene) {
+export function hideout(d, scene) {
   const { r, b, node } = d, zi = b.maxZ - 7.4, zo = b.minZ + 4.6, m = r.sign();
   d.lane([...scene.way(zi, zo, m), [-m * 2.5, zo, 1.9], [-m * 2.5, b.minZ - 1, 1.7]]); d.entry = { x: d.at(0).x, z: zi, yaw: 0 }; // he comes out towards us
   const q = d.at(d.uAt(zo)), e = node.exits[0]; d.exits.push({ x: q.x, z: zo, r: 1.5, side: 'only', next: e.next, to: e.to });
@@ -86,7 +87,7 @@ function hideout(d, scene) {
 }
 
 // An alcove beside the way for somebody who sat down there and did not get up.
-function pocket(d, C) {
+export function pocket(d, C) {
   const { r } = d;
   for (let k = 0; k < 14; k++) {
     const q = d.at(k % 2 ? r.range(0.22, 0.34) : r.range(0.64, 0.74)), s = q.x > 0 ? -1 : 1, x = q.x + s * (q.w + 0.8), z = q.z + r.range(-0.4, 0.4);
@@ -119,14 +120,14 @@ const wood = (d, list) => { const id = d.r.pick(list); return !id.startsWith('tr
 const bulge = (d, i, k = 6) => { const n = d.rim.length, a = d.rim[(i + n - k) % n], b = d.rim[(i + k) % n], p = d.rim[i]; return ((a.x + b.x) / 2 - p.x) * p.nx + ((a.z + b.z) / 2 - p.z) * p.nz; };
 
 // The trunk that the first of them scratches: inside the first picture, at the edge of the wood or on the open ground beside the path, nothing in front of it.
-function scratchTree(d) {
+export function scratchTree(d, only = null) {
   const { r, entry: e } = d, list = [], hw = 4.2, cx = clamp(e.x, d.b.minX + hw, d.b.maxX - hw); // cx: middle of the first picture
   const add = (x, z, nx, nz, on, v) => list.push({ x, z, nx, nz, on, v: v + d.hides(x + nx * 0.4, z + nz * 0.4, 'tree_dead_a', 1.2) + Math.max(0, Math.abs(x - cx) - 2.6) * 7 + r.next() * 1.5 });
   for (const p of d.rim) { const u = (e.z - p.z) / (e.z - d.b.minZ - 4.6); if (u > 0.26 && u < 0.6 && p.nz < 0.1) add(p.x, p.z, p.nx, p.nz, false, Math.abs(u - 0.4) * 14 + (1 + p.nz) * 3 + Math.abs(p.x - d.at(u).x) * 0.5); }
   for (const u of [0.3, 0.34, 0.38, 0.43]) for (const k of [-1, 1]) { const q = d.at(u); add(q.x + q.nx * k * 1.95, q.z + q.nz * k * 1.95, 0, -1, true, 5 + Math.abs(u - 0.38) * 14); }
   list.sort((a, b) => a.v - b.v);
   for (const k of [0.8, 1.2]) for (let i = 0; i < list.length && i < 30; i++) {
-    const p = list[i], id = wood(d, p.on ? ['tree_dead_a', 'tree_dead_a', 'tree_yew'] : ['tree_oak_a', 'tree_dead_a', 'tree_yew', 'tree_oak_b', 'tree_oak_a']), s = r.range(0.95, 1.08), q = shape(id).solid * s, o = p.on ? 0 : q * k, a = q + 0.46 - o; // a: where he stands
+    const p = list[i], id = wood(d, only || (p.on ? ['tree_dead_a', 'tree_dead_a', 'tree_yew'] : ['tree_oak_a', 'tree_dead_a', 'tree_yew', 'tree_oak_b', 'tree_oak_a'])), s = r.range(0.95, 1.08), q = shape(id).solid * s, o = p.on ? 0 : q * k, a = q + 0.46 - o; // a: where he stands
     const x = p.x - p.nx * a, z = p.z - p.nz * a; if (d.gap(x, z) < 0.4 || d.depth(x, z) < 0.36 || Math.hypot(x - e.x, z - e.z) < 5.6) continue;
     const t = d.put(id, p.x + p.nx * o, p.z + p.nz * o, { s, hide: 13, gap: 0.4, flip: p.on ? undefined : p.nx < 0 });
     if (t) { d.scratch = t; d.reserve(p.x - p.nx * (a + 0.3), p.z - p.nz * (a + 0.3), 0.6); d.guard({ x, z }, 4); return; }
@@ -232,16 +233,19 @@ function fringe(d) {
 // A second row, darker, so that the eye never finds the end of the forest: each mass goes where the wood is emptiest.
 // What a thing fills in the picture: [x, z, half width, half depth], the crown of a tree apart from its foot.
 const fills = (p) => { const q = shape(p.id), c = q.crown, s = p.s; return c ? [[p.x + (c[3] || 0) * s * (p.flip ? -1 : 1), p.z - (c[1] + c[2]) * s * 0.555, c[0] * s, (c[2] - c[1]) * s * 0.555], [p.x, p.z - 0.6, 0.8 * s, 1.1 * s]] : q.w > 0.8 ? [[p.x, p.z - 0.25, q.w * 0.5 * s, q.w * 0.42 * s]] : []; };
-function backRow(d) {
+// stand(x, z, room): puts something down there, room: how far the nearest one is.
+export function behind(d, stand, most = 26) {
   const { r, b } = d, spots = []; for (let x = b.minX; x <= b.maxX; x += 0.9) for (let z = b.minZ + 1; z < b.maxZ - 2.6; z += 0.9) if (d.F.at(x, z) > 0.9) spots.push([x, z, 9]);
   const add = (p) => { for (const [x, z, w, h] of fills(p)) for (const q of spots) { const v = (Math.hypot((q[0] - x) / w, (q[1] - z) / h) - 1) * Math.min(w, h); if (v < q[2]) q[2] = v; } };
   for (const p of d.props) add(p);
-  for (let n = 0; n < 26; n++) {
+  for (let n = 0; n < most; n++) {
     let q = null; for (const o of spots) if (!q || o[2] > q[2]) q = o; if (!q || q[2] < 0.95) return;
-    const x = q[0] + r.range(-0.3, 0.3), z = q[1] + r.range(-0.3, 0.3), o = { hide: 3, gap: 0.5 }, open = d.trees.every((t) => Math.hypot(t.x - x, t.z - z) > 3);
-    const p = (q[2] > 1.5 && open && d.put(wood(d, ['tree_yew', 'tree_oak_a', 'tree_oak_b', 'tree_yew', 'tree_oak_b']), x, z + 0.8, { ...o, s: r.range(0.9, 1.15) })) || (q[2] > 1.2 && d.put(r.pick(['canopy_a', 'canopy_b']), x, z + 0.5, { ...o, s: r.range(0.66, 0.85) })) || d.put(r.pick(['bush_dark', 'bush_dark', 'boulders_a']), x, z + 0.3, { ...o, s: r.range(1.3, 1.7) });
-    if (p) add(p); else q[2] = 0;
+    const x = q[0] + r.range(-0.3, 0.3), z = q[1] + r.range(-0.3, 0.3), p = stand(x, z, q[2]); if (p) add(p); else q[2] = 0;
   }
+}
+function backRow(d) {
+  const { r } = d, o = { hide: 3, gap: 0.5 }, open = (x, z) => d.trees.every((t) => Math.hypot(t.x - x, t.z - z) > 3);
+  behind(d, (x, z, room) => (room > 1.5 && open(x, z) && d.put(wood(d, ['tree_yew', 'tree_oak_a', 'tree_oak_b', 'tree_yew', 'tree_oak_b']), x, z + 0.8, { ...o, s: r.range(0.9, 1.15) })) || (room > 1.2 && d.put(r.pick(['canopy_a', 'canopy_b']), x, z + 0.5, { ...o, s: r.range(0.66, 0.85) })) || d.put(r.pick(['bush_dark', 'bush_dark', 'boulders_a']), x, z + 0.3, { ...o, s: r.range(1.3, 1.7) }));
 }
 
 // Black foliage in front of the lens: the bottom, the top and the corners of the picture.

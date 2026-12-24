@@ -8,6 +8,7 @@ import { HINT_KEYS } from '../src/game/meta.js';
 import { pocket } from '../src/game/pockets.js';
 import { generateZone } from '../src/world/generate.js';
 import { makeWorld, onFloor } from '../src/world/collide.js';
+import { LANDS } from '../src/data/biomes.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; }, settle = async (g, s = 2, each) => { for (let t = 0; t < s; t += DT) { if (each?.(t) === false) return t; g.frame(DT); await null; } return s; };
@@ -25,13 +26,13 @@ const DEAD = (x, z, solid = 0) => ({ type: 'frais_f', x, z, yaw: Math.PI, trigge
 const sits = (x, z, more) => (b) => { b.solids = [{ type: 'circle', x, z, r: 0.3, h: 0.8, cast: 0 }]; b.spawns.push(DEAD(x, z)); more?.(b); };
 
 test('she sits beside the way, never in the first places alive, never among a pack, and one alive at most', () => {
-  let dead = 0, alive = 0, n = 0; for (const biome of ['foret', 'ruines', 'cour']) for (const kind of ['solitude', 'embuscade', 'silence', 'meute']) for (const step of [1, 2, 3, 6]) for (let s = 1; s <= 12; s++) {
+  let dead = 0, alive = 0, n = 0; for (const biome of LANDS) for (const kind of ['solitude', 'embuscade', 'silence', 'meute']) for (const step of [1, 2, 3, 6]) for (let s = 1; s <= 12; s++) {
     const z = zoneOf(biome, kind, step, s * 31 + step), l = z.spawns.filter((e) => /^waits_/.test(e.pose || '')), w = l.length && makeWorld(z); n++; const up = l.filter((e) => e.feigns), down = l.filter((e) => e.dead); dead += down.length; alive += up.length; assert.equal(up.length + down.length, l.length); assert.ok(up.length <= 1 && down.length <= 1);
     if (kind === 'meute') assert.equal(l.length, 0); if (step < 3 || kind === 'silence') assert.equal(up.length, 0, `${kind} ${step}`);
     for (const e of l) { assert.ok(onFloor(e.x, e.z, w)); assert.ok(far(e, z.entry) > 6, 'not where he comes in'); assert.ok(Math.abs(Math.abs(e.yaw) - Math.PI) < 0.45, 'her back is what he sees'); for (const o of z.spawns) if (o !== e) assert.ok(far(o, e) > 1.4, 'somebody is on top of her'); if (e.dead) assert.ok(far(z.solids[e.solid], e) < 1e-6); }
   }
   assert.ok(dead > n * 0.08 && dead < n * 0.35, `${dead} dead in ${n} places`); assert.ok(alive > 6 && alive < dead, /* from the fourth place on, one of those the Void has taken is sometimes there instead of her */ `${alive} alive, ${dead} dead`);
-  for (const biome of ['foret', 'ruines', 'cour']) { const z = zoneOf(biome, 'solitude', 4, 11, { foe: 'assise' }); if (z.marks.foe) assert.ok(z.spawns.some((e) => e.feigns)); }
+  for (const biome of LANDS) { const z = zoneOf(biome, 'solitude', 4, 11, { foe: 'assise' }); if (z.marks.foe) assert.ok(z.spawns.some((e) => e.feigns)); }
 });
 
 test('the dead one is nobody: she is not counted, nobody hears of her, and she falls when she is struck', () => {
@@ -63,12 +64,12 @@ const strike = (g, e, { seg = 1, board = null, move = {}, from = 'front', weapon
 }, HEAVY = { heavy: true, hold: true, sever: 2 };
 
 test('half a shield where there is stone, an arm that ends in iron everywhere, and one of these at most in a place', () => {
-  const n = {}, of = {}; for (const biome of ['foret', 'ruines', 'cour']) for (const kind of ['solitude', 'embuscade', 'silence', 'meute']) for (const step of [1, 2, 3, 5, 8]) for (let s = 1; s <= 14; s++) {
+  const n = {}, of = {}; for (const biome of LANDS) for (const kind of ['solitude', 'embuscade', 'silence', 'meute']) for (const step of [1, 2, 3, 5, 8]) for (let s = 1; s <= 14; s++) {
     const z = zoneOf(biome, kind, step, s * 53 + step), w = makeWorld(z), rare = z.spawns.filter((e) => /^(bouclier|moignon)$/.test(e.type)); assert.ok(rare.length <= 1); if (kind === 'silence') assert.equal(rare.length, 0);
     for (const e of z.spawns) { n[e.type] = (n[e.type] || 0) + 1; (of[e.type] ||= new Set()).add(biome); if (e.type === 'bouclier') assert.ok(step >= 3 && kind !== 'embuscade'); if (e.type === 'moignon') assert.ok(step >= 2); if (e.type === 'garde') { assert.ok(step >= 4); assert.equal(e.weapon, 'epee_rouillee'); } if (e.type === 'courtisan') { assert.equal(e.look.top, 'coat'); assert.equal(e.weapon, 'doree'); assert.ok(['stand', 'butcher', 'lie', 'scratch'].includes(e.pose), e.pose); } }
     for (const e of rare) { assert.ok(onFloor(e.x, e.z, w), `${e.type} ${biome}`); assert.ok(far(e, z.entry) > 4.9); for (const o of z.spawns) if (o !== e) assert.ok(far(o, e) > 0.9, `${e.type} and ${o.type} ${far(o, e).toFixed(2)}`); if (e.type === 'bouclier') assert.ok(Math.abs(Math.atan2(Math.sin(e.yaw - Math.atan2(z.entry.x - e.x, z.entry.z - e.z)), Math.cos(e.yaw - Math.atan2(z.entry.x - e.x, z.entry.z - e.z)))) < 0.01, 'he looks at who comes in'); }
   }
-  assert.deepEqual([...of.bouclier].sort(), ['cour', 'ruines']); assert.deepEqual([...of.garde].sort(), ['cour', 'ruines']); assert.deepEqual([...of.courtisan], ['cour']); assert.equal(of.moignon.size, 3); for (const t of ['bouclier', 'moignon', 'garde', 'courtisan']) assert.ok(n[t] > 15, `${t} ${n[t]}`);
+  assert.deepEqual([...of.bouclier].sort(), ['cour', 'ruines', 'village']); assert.deepEqual([...of.garde].sort(), ['cour', 'ruines']); assert.deepEqual([...of.courtisan], ['cour']); assert.equal(of.moignon.size, LANDS.length); for (const t of ['bouclier', 'moignon', 'garde', 'courtisan']) assert.ok(n[t] > 15, `${t} ${n[t]}`);
 });
 
 test('a blade stops on the shield, half of it goes, then the rest, and what falls with all its weight takes it at once', () => {

@@ -326,7 +326,7 @@ export class Juice {
   scrape({ who, x, z, speed }) {
     const { hero, stage, build } = this.ctx, mine = who === hero, k = clamp(((speed || 6) - 4) / 10); if (!mine && Math.hypot(x - hero.x, z - hero.z) > 8) return;
     V.set(x, 0.04, z);
-    if (build?.biome === 'foret') { stage.fx.dust(V, 0.2, 3); this.play('step_grass', this.at(x, z, { gain: 0.18 + 0.2 * k, rate: 0.7 })); }
+    if (BIOMES[build?.biome]?.soft) { stage.fx.dust(V, 0.2, 3); this.play('step_grass', this.at(x, z, { gain: 0.18 + 0.2 * k, rate: 0.7 })); }
     else { stage.fx.sparks(V, W.set(Math.sin(who.yaw || 0), 0.6, Math.cos(who.yaw || 0)), 3 + 5 * k); this.play('clang', this.at(x, z, { gain: 0.1 + 0.14 * k, rate: 1.7 })); }
   }
 
