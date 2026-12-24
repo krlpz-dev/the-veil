@@ -63,7 +63,7 @@ kin('magic', {
   rift_1: s('crack', 'rifts', 1), rift_25: s('crack', 'rifts', 25), hand_black: s('hand', 'dips', 1), cape_black: s('coat', 'capes', 1), void_1: t('black', 'void', 1), void_4: t('black', 'void', 4), watched_1: s('eye', 'watched', 1), regard_9: t('eye', 'regard', 9),
 });
 kin('things', {
-  bras_1: s('sword', 'bras', 1), bras_end: s('grave', 'bras_end', 1), purse: s('purse', 'purse', 1), purse_kept: s('road', 'purse_kept', 1), pont: s('chest', 'pont', 1), pont_end: s('castle', 'pont_end', 1), pont_cut: s('axe', 'pont_cut', 1),
+  bras_1: s('sword', 'bras', 1), bras_end: s('grave', 'bras_end', 1), purse: s('purse', 'purse', 1), purse_kept: s('road', 'purse_kept', 1), pont: s('chest', 'pont', 1), pont_end: s('castle', 'pont_end', 1), pont_cut: s('axe', 'pont_cut', 1), corde: s('chest', 'corde', 1), corde_end: s('hand', 'corde_end', 1),
   gear_10: a('coat', 'gear', 10), gear_all: a('coat', 'gear'), relics_10: a('ring', 'relics', 10), relics_20: a('ring', 'relics', 20), relics_all: a('ring', 'relics'), items_all: a('bag', 'items'), iron_12: t('anvil', 'weight', 12), used_50: s('flask', 'used', 50),
 });
 kin('others', { with_1: s('two', 'with', 1), with_50: s('two', 'with', 50), raise_1: s('help', 'raised', 1), raise_10: s('help', 'raised', 10), end_with: s('castle', 'endwith', 1) });

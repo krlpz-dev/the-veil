@@ -882,6 +882,11 @@
       "name": "A page on a lectern, behind a low wall.",
       "lines": []
     },
+    "falaises_treuil": {
+      "lines": [
+        "A rope goes down into the void from an old windlass."
+      ]
+    },
     "falaises_plateau": {
       "name": "A wide bare plateau over the sea, with a chest in the middle of it.",
       "lines": []
@@ -1311,6 +1316,13 @@
       "name": "The Dead Man’s Purse",
       "line": "It is full of coins, and he is still holding it."
     }
+  },
+  "WINCH": {
+    "line": "Something heavy hangs at the end of it.",
+    "holds": "Something is holding on to it.",
+    "worn": "The rope is fraying.",
+    "gone": "The rope has given way.",
+    "climbs": "It came up with the chest."
   },
   "BRIDGE": {
     "come": "They are coming from the other side.",
@@ -3545,6 +3557,14 @@
       "name": "Always Ahead",
       "line": "Reach the fire before he has touched you."
     },
+    "corde": {
+      "name": "The ship’s chest",
+      "line": "Raise what hangs at the end of the rope."
+    },
+    "corde_end": {
+      "name": "Holding on",
+      "line": "Defeat the one who came up with the chest."
+    },
     "pont": {
       "name": "The Chained Chest",
       "line": "Open the chest in the middle of the bridge."
@@ -3656,6 +3676,7 @@
       "falaises_marches": "The Steps in the Rock",
       "falaises_dos": "The Shape in the Grass",
       "falaises_pupitre": "The Reading in the Wind",
+      "falaises_treuil": "The rope",
       "falaises_plateau": "The Bare Plateau",
       "falaises_epee": "The Second Sword",
       "crypte_gisants": "The Effigies",

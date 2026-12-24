@@ -27,6 +27,19 @@ export const SCENES = {
     for (let k = 0; k < n; k++) { const a = a0 + (k / n) * 6.28 + r.range(-0.2, 0.2), q = [2.1, 3.9, 3][k % 3] + r.range(-0.15, 0.15); d.spawns.push({ type: k % 3 === 1 ? 'frais_f' : 'frais', x: +(x + Math.sin(a) * q).toFixed(2), z: +(z + Math.cos(a) * q).toFixed(2), yaw: +(a + 1.57).toFixed(2), group: k, trigger: 'near', weapon: null, pose: 'stand', ...(k % 3 !== 0 && { weak: true }), rounds: { x: +x.toFixed(2), z: +z.toFixed(2), r: +q.toFixed(2), v: +r.range(0.5, 0.75).toFixed(2) } }); }
     d.reserve(x, z, R); d.alone(x, z, R - 0.4);
   } },
+  // A rope over the edge from an old windlass, and something heavy at the end of it: game/winch.js. up: whoever turns it looks at the sea.
+  treuil: { form: 'bord', faces: 'mer', kinds: [], run(d, C, splat) {
+    const hidden = (x, z) => { let n = 0; for (let t = 0.2; t < 3.2; t += 0.3) if (d.F.at(x, z + t) < 0.05) n++; return n; }, r2 = (v) => +v.toFixed(2); let best = null, most = 1e9;
+    for (const p of brink(d, C, () => 0, 2.4)) for (const turn of [0, -0.3, 0.3, 0.6, -0.6]) {
+      const a = Math.atan2(p.nx, p.nz) + turn, ux = Math.sin(a), uz = Math.cos(a), on = (o, v) => [p.x + ux * o - uz * v, p.z + uz * o + ux * v]; if (Math.abs(ux) < 0.5 || uz < -0.45) continue; const deep = (o, v) => d.depth(...on(o, v)), hang = on(0.5, 0); if (d.F.at(...hang) < 0.25) continue;
+      const room = Math.min(deep(-1.15, 0.7), deep(-1.15, -0.7), deep(-1.95, 0) - 0.35), side = deep(-0.75, 1.75) > deep(-0.75, -1.75) ? 1 : -1, lay = deep(-0.75, side * 1.75); if (room < 0.1 || lay < 0.4 || deep(-0.45, -side * 1.2) < 0.1) continue;
+      const v = hidden(...hang) * 0.8 + Math.hypot(p.x - C.x, p.z - C.z) * 0.25 + Math.abs(turn) + (uz < 0 ? -uz * 3 : 0); if (v < most) { most = v; best = { p, ux, uz, on, hang, side }; }
+    }
+    if (!best) { d.landmark = { x: C.x, z: C.z }; return; } const { p, ux, uz, on, hang, side } = best, at = (o, v) => { const [x, z] = on(o, v); return { x: r2(x), z: r2(z) }; }, w = at(-1.15, 0); d.landmark = w;
+    d.marks.winch = { ...w, u: [+ux.toFixed(4), +uz.toFixed(4)], edge: { x: r2(p.x), z: r2(p.z) }, to: at(-1.95, 0), hang: { x: r2(hang[0]), z: r2(hang[1]) }, lay: at(-0.75, side * 1.75), climb: at(-0.45, -side * 1.2) }; const [a, b] = [at(-1.15, -0.5), at(-1.15, 0.5)]; d.bar(a.x, a.z, b.x, b.z, 0.3, 0.9);
+    d.reserve(w.x, w.z, 1.1); d.reserve(...on(-2.1, 0), 0.7); d.reserve(...on(-0.75, side * 1.75), 0.75); d.alone(w.x, w.z, 1.3); d.alone(...on(-0.75, side * 1.75), 0.6); d.light('moon', w.x, w.z, { radius: 6, intensity: 1, far: true }); bare(d, splat, w.x, w.z, 1.9, 0.8); d.guard(w, 14);
+    for (const [id, o, v] of [['bundle', -2.6, -side * 1.9], ['shoes', -1.6, -side * 1.7], ['blankets', -3, side * 1.5]]) { const [x, z] = on(o, v); d.put(id, x, z, { gap: 0.15, hide: 30 }); }
+  } },
   // One board for each man the sea has kept. The last ones are for people who had never been on it.
   chapelle: { faces: 'terre', kinds: ['page', 'silence', 'solitude'], run(d, C, splat) {
     const { r } = d, s = C.side, w = 2.75, stands = (x, z) => { let n = 0; for (let k = -w; k <= w; k += 0.5) if (d.clear(x + k, z, 0.4) && d.depth(x + k, z) > -0.6) n++; return n; };      // against the rock, where the whole wall has room

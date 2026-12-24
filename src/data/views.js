@@ -44,7 +44,7 @@ export const VIEWS = {
 };
 
 // What announces a place that is an event by itself (PLACES, src/data/seldom.js): the painting is there as soon as he comes in, before anything has begun, every time that place is. The bell has its own when he is asked (src/game/bell.js), the lake too.
-export const HERALDS = { procession: 'coffre', cercle: 'transe', couronne: 'couronne', regard: 'pupille', neige: 'troncs', cierge: 'cierge', cage: 'cage', epee: 'genou', vivants: 'lames', bras: 'acier', loups: 'loups', arbre: 'arbre', derriere: 'crane', creuser: 'creuser', dormeurs: 'dormeurs', pont: 'pont' };
+export const HERALDS = { procession: 'coffre', cercle: 'transe', couronne: 'couronne', regard: 'pupille', neige: 'troncs', cierge: 'cierge', cage: 'cage', epee: 'genou', vivants: 'lames', bras: 'acier', loups: 'loups', arbre: 'arbre', derriere: 'crane', creuser: 'creuser', dormeurs: 'dormeurs', pont: 'pont', corde: 'corde' };
 
 // Painted, and no longer shown by itself: they wait for a scene of their own. Those of the White Lady belong to her lake, the belfry to its bell (src/game/bell.js).
 // Those that come one step further: how deep one has to go for it (node.deep).

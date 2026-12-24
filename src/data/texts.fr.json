@@ -832,6 +832,11 @@
     "falaises_pupitre": {
       "lines": []
     },
+    "falaises_treuil": {
+      "lines": [
+        "Une corde descend dans le vide depuis un vieux treuil."
+      ]
+    },
     "falaises_plateau": {
       "lines": []
     },
@@ -1184,6 +1189,13 @@
       "name": "La bourse du mort",
       "line": "Elle est pleine de pièces, et il la tient encore."
     }
+  },
+  "WINCH": {
+    "line": "Quelque chose de lourd pend au bout.",
+    "holds": "Quelque chose est accroché dessous.",
+    "worn": "La corde s’effiloche.",
+    "gone": "La corde a cédé.",
+    "climbs": "Il est remonté avec le coffre."
   },
   "BRIDGE": {
     "come": "Ils arrivent par l’autre bout.",
@@ -3418,6 +3430,14 @@
       "name": "Toujours devant",
       "line": "Atteindre le feu sans qu’il vous ait touché."
     },
+    "corde": {
+      "name": "Le coffre de navire",
+      "line": "Remonter ce qui pend au bout de la corde."
+    },
+    "corde_end": {
+      "name": "Accroché dessous",
+      "line": "Vaincre celui qui est remonté avec le coffre."
+    },
     "pont": {
       "name": "Le coffre enchaîné",
       "line": "Ouvrir le coffre au milieu du pont."
@@ -3529,6 +3549,7 @@
       "falaises_marches": "Les marches dans la roche",
       "falaises_dos": "La trace dans l’herbe",
       "falaises_pupitre": "La lecture en plein vent",
+      "falaises_treuil": "La corde",
       "falaises_plateau": "Le plateau nu",
       "falaises_epee": "La seconde épée",
       "crypte_gisants": "Les gisants",

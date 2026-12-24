@@ -385,3 +385,11 @@ test('the bridge: a chain undone is undone for both, those who are called are th
     await a.do(B + "B.say({ s: 'cut' }); B.breaks(true)"); await h.run(2); assert.deepEqual((await all(h, st)).map((l) => l[2]), [true, true]); const on = B + 'return T.ctx.enemies.filter((e) => e.alive && B.over(e, -0.3)).length + (o.z < B.at.a ? 1 : 0)'; assert.deepEqual(await all(h, on), [0, 0]); await errors(h);
   } finally { await h.close(); }
 });
+
+test('the rope on the cliff: one of them turns, both see it come up, and there is one chest', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, W = "const W = T.game.run.winch, o = T.ctx.hero; o.light = 3; o.auto = null; T.game.god = true; W.held = true; "; try {
+    await all(h, "T.game.run.rare = 'corde'"); await begin(h); await inside(h); await all(h, W + 'if (T.party.me) o.place(W.at.to.x, W.at.to.z, Math.PI); else o.place(T.ctx.build.entry.x, T.ctx.build.entry.z, Math.PI)'); await h.run(4); let [p, q] = await all(h, W + 'return [W.state, W.left, W.wear, W.n]'); assert.deepEqual([p[0], q[0]], ['still', 'still']); assert.ok(p[1] < 0.95, `${p[1]}`); assert.ok(Math.abs(p[1] - q[1]) < 0.08); assert.equal(p[3], 1);
+    await all(h, W + 'W.left = Math.min(W.left, 0.06)'); await h.run(8, { until: async () => { await all(h, "for (const e of T.ctx.enemies) if (!e.strings && e.type !== 'longues') e.hp = 0"); return (await all(h, 'return T.game.run.winch.state')).every((s) => s === 'over'); } }); await h.run(0.5);
+    [p, q] = await all(h, W + "return [W.state, T.game.run.marks.list.filter((m) => m.uid === 'corde').length, T.ctx.enemies.filter((e) => e.type === 'longues').map((e) => e.nid)]"); assert.deepEqual(p.slice(0, 2), ['over', 1]); assert.equal(p[2].length, 1); assert.deepEqual(p, q); await errors(h);
+  } finally { await h.close(); }
+});

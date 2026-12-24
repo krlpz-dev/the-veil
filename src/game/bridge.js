@@ -4,7 +4,7 @@ import { BRIDGE } from '../data/texts.js';
 import { Deck } from '../gfx/bridge.js';
 import { Ropes } from '../gfx/ropes.js';
 import { makeWorld } from '../world/collide.js';
-import { leans, rises, walk } from './reach.js';
+import { leans, rises } from './reach.js';
 
 // The bridge over the gulf (scene `pont`, src/world/scenes.ruines.js). A cart has turned over in the middle of it, and its chest is still in chains. On the other side there is a crowd, and as soon as somebody comes near the bridge it starts to cross.
 // Whoever takes the ledge round the gulf hears them go by, and never knows what was in it. Whoever stands in their way is pushed aside, and there is nothing on either side. The chains make a noise: the first of them calls all those who are left, and it takes four of them to open that chest.
@@ -49,8 +49,7 @@ export class Bridge {
   }
   opens(told = null) {
     if (this.down || !this.left) return; const { audio, stage, bus, ui } = this.ctx; this.left = told ?? this.left - 1; this.binds(); audio.play?.('clang', { gain: 0.3, rate: 0.62 }); ui.buzz?.(12); stage.fx?.dust?.({ x: this.at.chest.x, y: 0.1, z: this.at.chest.z + 0.4 }, 0.3, 3); this.calls();
-    if (this.left > 0) return; this.mark.done = true; const { run, at } = this, { hero, world } = this.ctx, c = (this.box = run.marks.add('chest', at.chest)), s = this.on.find((o) => o.id === 'chest') || null;
-    Object.assign(c, { id: 'chest', s: BIG, uid: 'pont', who: 'pont', items: [], coins: 0, sprite: s, flip: false }); c.flip = [false, true].sort((a, b) => walk(hero, { ...c, flip: a }, world) - walk(hero, { ...c, flip: b }, world))[0]; if (s) s.flip = c.flip; run.marks.hears(c); if (told === null) bus.emit('deed', { of: 'pont' });
+    if (this.left > 0) return; this.mark.done = true; this.box = this.run.marks.trunk(this.at.chest, { uid: 'pont', who: 'pont', s: BIG, sprite: this.on.find((o) => o.id === 'chest') || null }); if (told === null) bus.emit('deed', { of: 'pont' });
   }
 
   // ---- the two posts -----------------------------------------------------------------------------------------------------
