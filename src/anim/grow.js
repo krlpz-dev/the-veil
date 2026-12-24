@@ -16,6 +16,8 @@ export const shaped = (asset, how, chars = {}) => (how === 'near' || how === 'fa
 // Every bone is longer by its own share, the flesh and the cloth follow, and he goes on moving as he always did: his clips are played by what he has become.
 //   size   of all of him. long: each bone along itself. wide: the same across. thin: across, for the bones that have become much longer and are not in `wide`
 //   moves  whose movements he has now. What this one never does, he does as he used to
+//   fits   his iron was made for him: it is as large as he is
+//   flesh  what comes out of him, when it is not what came out of him before
 //   kg     what he weighs now, when it is not what he weighed
 const both = (o) => Object.fromEntries(Object.entries(o).flatMap(([k, v]) => (/^(Arm|ForeArm|Hand|UpLeg|Leg|Foot|Shoulder)$/.test(k) ? [['Left' + k, v], ['Right' + k, v]] : [[k, v]])));
 export const SHAPES = {
@@ -45,6 +47,12 @@ export const SHAPES = {
     long: { ...both({ Spine02: 1.06, Spine01: 1.08, Spine: 1.1, neck: 1.3, UpLeg: 1.14, Leg: 1.14 }), LeftArm: 1.16, LeftForeArm: 1.2, LeftHand: 1.16, RightArm: 1.3, RightForeArm: 1.42, RightHand: 1.12 },
     wide: { ...both({ Spine: 1.08, neck: 1.02, Head: 0.98 }), RightShoulder: 1.2, RightArm: 1.34, RightForeArm: 1.3, RightHand: 1.16 },
   },
+  // A man of war who died standing guard. Nothing has taken hold of him: he was tall, he was broad, and he is still in his armour.
+  chevalier: {
+    size: 1.2, thin: 1, kg: 170, moves: 'noble', fits: true, flesh: 'black',
+    long: both({ Spine02: 1.03, Spine01: 1.03, Spine: 1.02, neck: 0.86, UpLeg: 1.04, Leg: 1.04 }),
+    wide: both({ Spine02: 1.14, Spine01: 1.12, Spine: 1.06, neck: 1.05, Shoulder: 1.1, Arm: 1.1, ForeArm: 1.08, Hand: 1.08, UpLeg: 1.06, Leg: 1.04 }),
+  },
 };
 const V = new Float32Array(6), P = new Float32Array(POSE), X = new Float32Array(NJ * 3), R = new Float32Array(NJ * 4), frames = new Map(Object.keys(SHAPES).map((k) => [k, new WeakMap()]));
 for (const o of Object.values(SHAPES)) { o.along = JOINTS.map((n) => o.size * (o.long[n] || 1)); o.across = JOINTS.map((n) => o.size * (o.wide?.[n] ?? (o.long[n] > 1.2 ? o.thin : 1))); }
@@ -62,7 +70,7 @@ function frame(asset, how, other) {
   const { order } = asset, n = order.length, ibm = new Float32Array(n * 16); for (let k = 0; k < n; k++) rigidInv(ibm, k * 16, skel.bindPos, order[k] * 3, skel.bindQuat, order[k] * 4);
   const own = (j, p) => [p[0] * across[j], p[1] * along[j], p[2] * across[j]], hand = (side) => J[side === 'R' ? 'RightHand' : 'LeftHand'], sides = (f) => ({ R: f('R'), L: f('L') }), leg = LONG.LeftUpLeg * SIZE, top = J.head_end * 3 + 1;
   const out = {
-    skel, ibm, height: asset.height * (skel.bindPos[top] / old.bindPos[top]), rest: null, void: true, shape: how, ...(kg && { kg }),
+    skel, ibm, height: asset.height * (skel.bindPos[top] / old.bindPos[top]), rest: null, void: true, shape: how, girth: SHAPES[how].fits ? across : null, ...(SHAPES[how].flesh && { flesh: SHAPES[how].flesh }), ...(kg && { kg }),
     capsules: asset.capsules.map((c) => ({ ...c, a: own(c.joint, c.a), b: own(c.joint, c.b), r: c.r * across[c.joint] })),
     grip: sides((s) => ({ ...asset.grip[s], pos: own(hand(s), asset.grip[s].pos) })), fists: sides((s) => { const f = asset.fists[s], [x, y, z] = own(hand(s), [f.x, f.y, f.z]); return { x, y, z, r: f.r * across[hand(s)] }; }),
     eyes: asset.eyes && { ...asset.eyes, l: own(J[asset.eyes.bone], asset.eyes.l), r: own(J[asset.eyes.bone], asset.eyes.r) },

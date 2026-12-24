@@ -39,4 +39,4 @@ export const MEETS = {
 export const CALM = ['solitude', 'silence'];
 const CROWDS = ['meute', 'embuscade'];
 // Could this one be in that place? One stranger at a time: where the old man sells, where one finds oneself, where she shows herself, there is nobody else.
-export const suits = (n, key) => { const m = MEETS[key]; return !!m && !n.trader && !n.precedent && !n.lady && !(n.place <= m.after) && m.lands.includes(n.biome) && (CALM.includes(n.kind) || (!m.calm && CROWDS.includes(n.kind))); };
+export const suits = (n, key) => { const m = MEETS[key]; return !!m && !n.knight && !n.trader && !n.precedent && !n.lady && !(n.place <= m.after) && m.lands.includes(n.biome) && (CALM.includes(n.kind) || (!m.calm && CROWDS.includes(n.kind))); };

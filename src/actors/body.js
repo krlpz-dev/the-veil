@@ -188,12 +188,14 @@ export class Body {
   has(name) { return this.stuck.some((o) => o.name === name); }
   get worn() { const l = this.stuck.filter((o) => o.name).map((o) => o.name); return l.length ? l : null; }
   fasten(name) {
-    const d = PIECES[name], G = this.weapons?.[d?.fine ? 'fine' : 'gear'], at = d?.on ? resting(this.skel, J[d.on], d.at) : d && strapped(this.asset); if (!at || this.has(name)) return;
-    const o = { ...at, hinge: d.hinge, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : 'metal', what: 'worn', spheres: d.balls } };
-    if (G && this.material) { const own = d.own && this.weapons.small, w = own ? 'horn' : d.fine ? 'plate' : d.black ? 'soot' : 'iron'; if (!this[w]) { this[w] = twin(own ? own.material : G.material); if (d.black) this.soot.uniforms.uTint = { value: new Vector3(...SOOT) }; } const m = (o.mesh = new Mesh(G.meshes[d.mesh || name], this[w])); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
+    const d = PIECES[name], G = this.weapons?.[d?.fine ? 'fine' : 'gear'], k = (d?.on && this.asset.girth?.[J[d.on]]) || 1, at = d?.on ? resting(this.skel, J[d.on], k === 1 ? d.at : d.at.map((v) => v * k)) : d && strapped(this.asset); if (!at || this.has(name)) return;
+    const o = { ...at, hinge: d.hinge, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : 'metal', what: 'worn', spheres: k === 1 ? d.balls : d.balls.map((b) => b.map((v) => v * k)) } };
+    if (G && this.material) { const own = d.own && this.weapons.small, w = own ? 'horn' : d.fine ? 'plate' : d.black ? 'soot' : 'iron'; if (!this[w]) { this[w] = twin(own ? own.material : G.material); if (d.black) this.soot.uniforms.uTint = { value: new Vector3(...SOOT) }; } const m = (o.mesh = new Mesh(cast(G.meshes[d.mesh || name], k), this[w])); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
     for (const [x, y0, y1, z, r] of d.stops || []) { const la = [0, 0, 0], lb = [0, 0, 0]; qrot(la, 0, o.lq, 0, x, y0, z); qrot(lb, 0, o.lq, 0, x, y1, z); for (let i = 0; i < 3; i++) { la[i] += o.lp[i]; lb[i] += o.lp[i]; } this.capsules.push({ ...edge(), seg: o.seg, joint: o.j, la, lb, r, on: true, board: name }); }
     this.stuck.push(o); this.ready = false;
   }
+  // The colour of the iron he has on, when it is not that of everybody's.
+  plates(c) { if (this.iron) this.iron.uniforms.uTint = { value: new Vector3(...c) }; }
   // Exactly these over his clothes, and nothing falls: he has put them on, or taken them off, himself.
   straps(names) {
     for (const o of this.stuck) if (o.own && !names.includes(o.name)) { o.out = true; if (o.mesh) this.group.remove(o.mesh); } this.stuck = this.stuck.filter((o) => !o.out);
@@ -502,5 +504,7 @@ export class Body {
 }
 
 // Where something is in the space of a bone, when one knows where it is on the body at rest: metres from that bone.
+// The same piece for somebody larger. Kept with the one it is made from.
+function cast(g, k) { if (k === 1) return g; const l = (g.userData.cast ||= new Map()); if (!l.has(k)) l.set(k, g.clone().scale(k, k, k)); return l.get(k); }
 function resting(skel, j, at) { const b = skel.bindQuat, k = j * 4, lp = new Float32Array(3); qirot(lp, 0, b, k, ...at); return { j, lp, lq: new Float32Array([-b[k], -b[k + 1], -b[k + 2], b[k + 3]]) }; }
 function move(s, ax, ay, az, bx, by, bz) { s.px = s.ax; s.py = s.ay; s.pz = s.az; s.qx = s.bx; s.qy = s.by; s.qz = s.bz; s.ax = ax; s.ay = ay; s.az = az; s.bx = bx; s.by = by; s.bz = bz; }

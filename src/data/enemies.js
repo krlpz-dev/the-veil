@@ -165,6 +165,18 @@ export const ENEMIES = {
     },
     voice: 'abom',
   },
+  // The dead knight of the nave (game/ai/chevalier.js). open: from there a blow goes under what is left of his armour, in radians to his left of what he faces; keeps, gives: what the iron keeps of a blow, and what it is worth where there is none.
+  chevalier: {
+    char: 'gueux', shape: 'chevalier', big: true, height: 2.3, hp: 7, walk: 1.3, run: 2, gaits: [1.3, 2.4], acc: 5, brake: 9, turn: 2.6, radius: 0.46, mass: 3.4, poise: 3, sight: 30, fov: 3.2, ears: 1, budget: 8, weapons: ['bourreau'],
+    wears: ['knight_skull', 'knight_helm', 'knight_cheek', 'knight_plate', 'pauldron', 'bracer', 'greave_r', 'greave_l'], plates: [0.8, 0.87, 0.95], open: [0.35, 2.5], keeps: 0.5, gives: 1.35,
+    habits: { bourreau: { range: 3, back: 0.7, end: 1.9, slash: [0, 3.2, 3], chop: [0.8, 3.3, 3] } },
+    blows: {
+      slash: { near: 0, far: 3.3, reach: 2.4, wind: 0.86, hit: 0.16, end: 1.1, step: 1.1, bite: 0.7, dmg: 2, tell: 0.36, clip: 'slash1' },
+      back: { near: 0, far: 3.1, reach: 2.4, wind: 0.52, hit: 0.16, end: 1.2, step: 1, bite: 0.7, dmg: 2, tell: 0.3, clip: 'slash2' },
+      chop: { near: 0, far: 3.4, reach: 2.8, wind: 1.25, hit: 0.15, end: 1.7, step: 1.1, bite: 0.85, blast: 1.6, dmg: 4, tell: 0.46, clip: 'judgment', wild: true },
+    },
+    voice: 'bone',
+  },
   precedent: {
     char: 'hero', height: 1.8, hp: 2.4, walk: 1.6, run: 3.4, acc: 18, brake: 24, turn: 8, radius: 0.32, mass: 1, poise: 0, sight: 10, fov: 1.4, budget: 4, voice: null,
     mute: true,          // nothing of him is heard but his steel, and while he is alone with you nothing else either

@@ -26,6 +26,7 @@ S = 512
 wp.ROWS = dict(iron=(.004, .088), edge=(.096, .152), leather=(.160, .228), cloth=(.236, .318), gold=(.326, .388), wood=(.396, .440))
 ISLES = dict(shield=(0, 232, 196, 280), helm=(200, 232, 196, 104), plate=(200, 340, 196, 116), greave=(400, 232, 108, 124), bracer=(400, 360, 108, 92), chain=(400, 456, 108, 52), hoop=(200, 460, 196, 48))
 lin = lambda *c: np.array(c, float)
+BONE = 228.5 / S                                                                     # between the strips and the islands: from the black of an eye to dry bone
 
 
 # ---- the bodies ----
@@ -141,6 +142,7 @@ def page(isles):
         lo, hi = wp.ROWS[n]
         m = (v >= lo - .004) & (v < hi + .004)
         out[m] = c[m]
+    out[226:232] = lin(.010, .009, .008) + (np.linspace(0, 1, S) ** 2.4)[:, None] * lin(.54, .50, .40)
     for n, c in isles.items():
         x, y, w, h = ISLES[n]
         out[y:y + h, x:x + w] = c
@@ -601,6 +603,74 @@ def hoop(b):
     return t, None, 'Head', 'head', .2
 
 
+# ---- the dead knight of the nave ----
+
+def great_helm(b):
+    """a closed helmet that somebody has opened on his left side: a slit for the right eye, and nothing any more in front of the other one. Two parts: the plate that still covers his right cheek gives way before the rest"""
+    head = b.V[(b.seg == SI['head']) & (b.V[:, 1] > b.joint('Head')[1] + .02)]
+    lo, hi = np.percentile(head, 2, axis=0), np.percentile(head, 98, axis=0)
+    c = lin((lo[0] + hi[0]) / 2, b.joint('Head')[1] + .125, (lo[2] + hi[2]) / 2 - .004)
+    th = np.radians(np.linspace(-180, 180, 41))
+    ph = np.radians(np.array([-66, -56, -46, -36, -26, -17, -9, -1, 6, 13, 20, 28, 37, 47, 58, 70, 81, 90.]))
+    TH, PH = np.meshgrid(th, ph)
+    D = np.stack([np.cos(PH) * np.sin(TH), np.sin(PH), np.cos(PH) * np.cos(TH)], 2)
+    R = np.maximum(reach(head, c, D.reshape(-1, 3), 24).reshape(TH.shape), .088)
+    R[:, -1] = R[:, 0] = (R[:, -1] + R[:, 0]) / 2
+    R = gaussian_filter(np.concatenate([R[:, :-1]] * 3, 1), (1.1, 1.8))[:, 40:81]
+    P = c + D * (R + .025)[..., None]
+    k = np.clip((P[..., 1] - c[1]) / .13, 0, 1.4)
+    P[..., 1] += .024 * k ** 3
+    front = np.exp(-(np.degrees(TH) / 20) ** 2) * np.clip((40 - np.degrees(PH)) / 30, 0, 1)
+    P[..., 2] += .017 * front                                                        # the ridge down the middle of the face
+    drop = np.clip(-(P[..., 1] - c[1]) / .1, 0, 1)
+    P[..., [0, 2]] += norm(P[..., [0, 2]] - c[[0, 2]]) * .012 * drop[..., None]
+    q = c + lin(np.sin(np.radians(58)) * .9, .42, np.cos(np.radians(58)) * .9) * .12  # where the blow came
+    P -= D * (.016 * np.exp(-((P - q) ** 2).sum(2) / .05 ** 2))[..., None]
+    a, f = np.degrees((th[:-1] + th[1:]) / 2)[None, :], np.degrees((ph[:-1] + ph[1:]) / 2)[:, None]
+    f0 = np.interp(a, [-6, 2, 11, 20, 30, 40, 50, 58, 66, 76], [-20, 12, 34, 22, 44, 27, 36, 12, 0, -24])   # the edge of what is missing goes up and down
+    gone = (a > -4) & (a < 74) & (f < f0)
+    slit = (a > -46) & (a < -9) & (f > -4) & (f < 9)
+    under = (abs(a) < 26) & (f < -58)
+    on = ~(gone | slit | under)
+    cheek = (a > -64) & (a < 0) & (f < np.interp(a, [-64, -40, -18, 0], [4, 20, 30, 24]))
+    s, v = (TH + np.pi) / (2 * np.pi), 1 - (PH - ph[0]) / (ph[-1] - ph[0])
+    # its page is that of the pointed helmet: the holes of that one are not marked on it
+    uv = isle('helm', s, v)
+    whole, part = (sheet(Thing(), P, uv, on & m, .008, close=True) for m in (~cheek, cheek))
+    return dict(knight_helm=(whole, 2.4), knight_cheek=(part, .7)), 'Head', 'head'
+
+
+def skull(old, head):
+    """the skull of one of the old dead, a little larger than the head it is put over: there is no face left under that helmet"""
+    g = Glb(os.path.join(CHARS, 'ancien.glb'))
+    F = g.acc(g.j['meshes'][0]['primitives'][0]['indices']).reshape(-1, 3).astype(int)
+    m = (old.seg == SI['head']) & (old.V[:, 1] > old.joint('Head')[1] - .02)
+    F = F[m[F].all(1)]
+    keep, F = np.unique(F, return_inverse=True)
+    V, F = old.V[keep], F.reshape(-1, 3)
+    skin = head.V[(head.seg == SI['head']) & (head.V[:, 1] > head.joint('Head')[1] - .02)]
+    lo, hi, a, b = V.min(0), V.max(0), skin.min(0), skin.max(0)
+    V = (V - (lo + hi) / 2) * ((b - a) / (hi - lo)) * 1.09 + (a + b) / 2
+    l = old.C[keep].mean(1)
+    l = np.clip((l - np.percentile(l, 4)) / (np.percentile(l, 90) - np.percentile(l, 4)), 0, 1)
+    t = Thing()
+    t.add(V, np.stack([.02 + .96 * l, np.full(len(l), BONE)], 1), F)
+    return t
+
+
+def pauldron(b):
+    """what covers his right shoulder: three plates one over the other, opening towards the arm"""
+    j = b.joint('RightArm')
+    t = Thing()
+    for i, (x, r, lo, hi, tilt) in enumerate(((-.022, .118, -96, 100, 0), (-.066, .112, -88, 92, .02), (-.108, .100, -80, 84, .04))):
+        a, u = np.radians(np.linspace(lo, hi, 15)), np.linspace(0, 1, 5)
+        U, A = np.meshgrid(u, a, indexing='ij')
+        rr = r * (1 - .30 * (1 - U) ** 2 * (i == 0)) + .010 * U
+        P = np.stack([j[0] + x + .052 - .092 * U - .030 * np.cos(A) * U, j[1] - .018 + np.cos(A) * rr * 1.02 - tilt - .035 * U, j[2] + np.sin(A) * rr * 1.10], 2)
+        sheet(t, P, isle('helm', (A - A.min()) / np.ptp(A) * .42 + .04 + .12 * i, .12 + .36 * U), np.ones((4, 14), bool), .006)
+    return t, None, 'RightArm', 'armR', 2.2
+
+
 def balls(P, n):
     """what the physics knows of it: a few balls inside"""
     from scipy.cluster.vq import kmeans2
@@ -635,6 +705,21 @@ def build():
         if c is not None:
             isles[k] = c
         nums[k] = dict(on=on, seg=SI[seg], at=[round(float(v), 4) for v in mid - b.joint(on)], kg=kg)
+    head, dressed = Rest('hero').dressed('body/head'), Rest('hero').dressed('coat/coat')
+    parts, on, seg = great_helm(head)
+    t, _, arm, side, kg = pauldron(dressed)
+    parts['knight_skull'] = (skull(old, head), .8)
+    for k, (t, kg, on, seg, b) in {**{k: (t, kg, on, seg, head) for k, (t, kg) in parts.items()}, 'pauldron': (t, kg, arm, side, dressed)}.items():
+        P, N, U, F = t.done(40)
+        mid = (P.min(0) + P.max(0)) / 2
+        made[k] = (P - mid, N, U, F)
+        nums[k] = dict(on=on, seg=SI[seg], at=[round(float(v), 4) for v in mid - b.joint(on)], kg=kg)
+    dressed.C = np.zeros((len(dressed.V), 3))                                          # nobody has a scarf under that one
+    t, _, on, seg, kg = cuirass(dressed)
+    P, N, U, F = t.done(40)
+    mid = (P.min(0) + P.max(0)) / 2
+    made['knight_plate'] = (P - mid, N, U, F)
+    nums['knight_plate'] = dict(on=on, seg=SI[seg], at=[round(float(v), 4) for v in mid - dressed.joint(on)], kg=6.0)
     for k in nums:
         nums[k]['balls'] = balls(made[k][0], 5 if k in ('shield', 'plate') else 3)
     t, d = dagger()
@@ -665,7 +750,10 @@ def main():
     j['textures'] = [dict(sampler=0, extensions=dict(EXT_texture_webp=dict(source=i)))]
     j['materials'] = [dict(name='gear', pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=.3, roughnessFactor=.6))]
     w.write(os.path.join(out, 'gear.glb'))
-    with open(os.path.join(ASSETS, '..', '..', 'src', 'data', 'gear.json'), 'w') as f:
+    path = os.path.join(ASSETS, '..', '..', 'src', 'data', 'gear.json')
+    with open(path) as f:                                                            # what is written there by hand stays: a mesh worn in another way
+        nums = {**nums, **{k: v for k, v in json.load(f)['pieces'].items() if 'mesh' in v or 'from' in v}}
+    with open(path, 'w') as f:
         f.write('{\n  "arms": %s,\n  "pieces": {\n%s\n  }\n}\n' % (json.dumps(arms), ',\n'.join('    "%s": %s' % (k, json.dumps(v)) for k, v in nums.items())))
     print('gear.glb %.0f KB' % (os.path.getsize(os.path.join(out, 'gear.glb')) / 1024))
     if len(sys.argv) > 3:                                                            # a picture of them on whoever wears them, by the viewer that is in that folder

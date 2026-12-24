@@ -82,6 +82,15 @@ test('whoever is met beside the way is answered once: he is gone for both of the
   } finally { await h.close(); }
 });
 
+test('the dead knight gets up for both of them, and loses his helmet and his life for both', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee', kind: 'solitude', biome: 'ruines' } }), [a] = h.all, his = "const k = T.ctx.enemies.find((e) => e.type === 'chevalier'), o = T.ctx.hero; o.light = 3; "; try {
+    await all(h, "T.game.run.foe = 'chevalier'"); await begin(h); await inside(h); await all(h, his + 'for (const e of T.ctx.enemies) if (e !== k && !e.strings) e.hp = 0; return k.brain.state'); assert.deepEqual(await all(h, his + 'return k.body.has("knight_helm")'), [true, true]);
+    for (let i = 0; i < 12; i++) { await all(h, his + 'o.auto = null; o.place(k.x + (T.party.me ? 1.5 : -1.5), k.z + 3, Math.PI)'); await h.run(0.5); } assert.deepEqual(await all(h, his + 'return k.aware && !k.ward'), [true, true]);
+    const hurts = async (hp) => { await all(h, his + `if (!k.strings) { k.hp = Math.max(k.least, ${hp}); k.brain.hurt(); }`); await h.run(2.6); }; await hurts(0.1); assert.deepEqual(await all(h, his + 'return [k.body.has("knight_cheek"), k.body.has("knight_helm")]'), [[false, true], [false, true]]);
+    await hurts(0.1); assert.deepEqual(await all(h, his + 'return [k.body.has("knight_helm"), k.body.has("knight_skull")]'), [[false, true], [false, true]]); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('the one who goes the other way sets off for both of them at once, and falls for both', async () => {
   const h = await phones(2, { idle: true, start: { step: 4, weapon: 'epee', kind: 'solitude', biome: 'foret' } }), [a] = h.all, his = 'const w = T.game.run.meets.who; '; try {
     await all(h, "T.game.run.sign = 'passant'"); await begin(h); await inside(h); assert.deepEqual(await all(h, his + 'return [w.on, w.me.at]').then((l) => l[0]), (await all(h, his + 'return [w.on, w.me.at]'))[1]); assert.equal(await a.do(his + 'return w.on'), false);

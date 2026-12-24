@@ -3,10 +3,10 @@ import { TAU, clamp, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-import { courtier, former, taken, villager } from '../data/wear.js';
+import { KNIGHT, courtier, former, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, loup: 1.5, sanglier: 2.4, precedent: 4, noble: 0 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, loup: 1.5, sanglier: 2.4, precedent: 4, noble: 0 };
 const WEAK = 0.55; // a member of a pack counts for about half
 const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
@@ -19,6 +19,7 @@ export function garrison(d) {
   d.flood(0.52); settleLoot(d); const G = new Garrison(d); // 0.52 on a grid of half a metre: a body of 0.45 really passes
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
+  if (node.knight) return G.knight();
   if (kind === 'silence') { if (node.lady !== false) G.lady(); if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
@@ -230,6 +231,12 @@ class Garrison {
   boss() {
     const { d } = this, m = d.marks.medallion || d.clearings[0];
     this.add('noble', m.x, m.z, Math.PI, { weapon: 'or', pose: 'kneel', trigger: 'near' });
+  }
+  // The dead knight, on his knees in the middle of the nave, turned towards whoever comes in. Two of them have stopped beside him: he lets them go past, and he will not let him.
+  knight() {
+    const { d } = this, k = d.marks.knight || d.at(0.5), yaw = yawOf(d.entry.x - k.x, d.entry.z - k.z); if (d.node.foe) d.marks.foe = true;
+    this.add('chevalier', k.x, k.z, yaw, { weapon: 'bourreau', pose: 'kneel', trigger: 'near', group: 'nave', look: KNIGHT });
+    for (const [a, l] of [[-1.7, -1.5], [1.9, 1.1]]) { const p = this.near(k.x + a, k.z + l, 0.5, 0.6); if (p) this.add(a < 0 ? 'frais' : 'frais_f', p.x, p.z, this.gaze(), { group: 0, weak: true }); }
   }
   // The former body, sitting on what it had: where he fell if this is the place and one does not walk straight into him, else in the middle of the way, where the light will find him.
   precedent(p) {

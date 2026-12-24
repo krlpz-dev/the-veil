@@ -108,6 +108,11 @@ function check(z, node, tag) {
   return { wide, still, bad };
 }
 
+test('the nave of the dead knight: one can always walk round him and out', () => {
+  const bad = []; for (let s = 0; s < SEEDS * 2; s++) { const node = { ...nodeOf('ruines', 'solitude', s), scene: 'colonnade', knight: true }; for (const k of ['precedent', 'trader', 'meet', 'sign']) delete node[k]; const z = generateZone(node); assert.equal(z.spawns[0].type, 'chevalier'); bad.push(...check(z, node, `nave/${s}`).bad); }
+  assert.equal(bad.length, 0, bad.slice(0, 12).join('\n'));
+});
+
 for (const biome of Object.keys(SCENES)) test(`${biome}: ${SEEDS} seeds of every kind`, () => {
   const seen = new Set(), looks = new Set(), camps = new Set(), bad = []; let wide = 0, still = 0, n = 0;
   for (const kind of kindsOf(biome)) for (let s = 0; s < SEEDS; s++) {

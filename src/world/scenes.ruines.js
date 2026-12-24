@@ -9,10 +9,20 @@ import { folk, gaze, rows } from './folk.js';
 const brazier = (d, x, z, o = {}) => { const p = d.put('brazier', x, z, { s: 1, gap: 0.4, hide: 30, ...o }); if (p) d.light('brazier', p.x, p.z); return p; };
 const candle = (d, x, z, s = 1) => d.put('candles', x, z, { gap: 0.15, s, hide: 30 });
 
+// The same nave where the dead knight kneels: all of its columns are still up, both walls too, and when there is only one way out it goes under the great arch behind him.
+function nave(d, C, P, a, splat) {
+  const { r } = d;
+  for (const k of [-1, 1]) for (let i = 0; i < 4; i++) d.put('column', ...P(k * 3.3, -5.1 + i * 3.35), { gap: 0.4, hide: 14, s: r.range(1.08, 1.16) });
+  for (const k of [-1, 1]) for (const [v0, v1] of [[-7.3, -3.9], [-2.9, 1.2], [2.4, 7]]) clipped(d, line(...P(k * 4.6, v0), ...P(k * 4.6, v1)), { h: k * v0 > 0 ? r.range(2.6, 3.4) : r.range(1.2, 1.9), t: 0.5, ruin: 0.45, min: 1.2, edge: true });
+  const m = P(0, -2.4); d.marks.knight = { x: m[0], z: m[1] }; d.landmark = { x: m[0], z: m[1] }; d.light('moon', m[0], m[1], { radius: 4.6, intensity: 0.9, far: true });
+  if (d.lanes.length === 1) { const q = d.at(d.uAt(C.z - 7.7)); d.arch(q.x, q.z, Math.atan2(-q.tx, -q.tz), { w: 3.6, h: 4.6, t: 0.8 }); }      // where two ways part there is no room for it
+  for (const k of [-1, 1]) candle(d, ...P(k * 2.2, -4.4), 0.9); splat.dab(m[0], m[1], 2.6, 2, 0.5, d.noise, 1.8, a + 1.57);
+}
 export const SCENES = {
   // A nave without a roof. The columns no longer carry anything.
   colonnade: { form: 'nef', kinds: ['solitude', 'meute', 'silence', 'embuscade'], run(d, C, splat) {
     const { r } = d, a = d.tilt, c = Math.cos(a), s = Math.sin(a), P = (u, v) => [C.x + c * u - s * v, C.z + s * u + c * v];
+    if (d.node.knight) { nave(d, C, P, a, splat); return; }
     for (const k of [-1, 1]) for (let i = 0; i < 4; i++) { const p = P(k * 3.05, -5.1 + i * 3.35), q = r.next(); d.put(q < 0.45 ? 'column' : 'column_broken', p[0], p[1], { gap: 0.5, hide: 14, s: r.range(0.98, 1.1) }); }
     for (const k of [-1, 1]) for (const [v0, v1] of [[-7.3, -3.9], [-2.6, 1.2], [2.6, 7]]) if (r.chance(0.8)) clipped(d, line(...P(k * 4.5, v0), ...P(k * 4.5, v1)), { h: r.chance(0.3) ? r.range(1.8, 3) : r.range(0.6, 1.1), t: 0.5, ruin: r.range(0.3, 0.7), min: 1.2, edge: true });
     const e = P(C.side * 1.7, -6.3), p = d.put('statue_headless', e[0], e[1], { gap: 0.3, hide: 30, s: 1.12 }) || d.put('statue_headless', ...P(-C.side * 1.9, -6.3), { gap: 0.3, hide: 30 }); d.landmark = p || { x: C.x, z: C.z - 5 };

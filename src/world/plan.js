@@ -86,6 +86,15 @@ function signs(steps, r) {
   for (const key of Object.keys(SIGNS)) { const free = steps.filter((l) => l.some((n) => !n.sign && shown(n, key))); if (free.length) for (const n of r.pick(free)) if (!n.sign && shown(n, key)) n.sign = key; }
 }
 
+// The dead knight of the nave, about halfway, if he crosses the ruins there: where the way goes through him when there is such a place, else on one way out of two. Nobody else is there: he comes after all those one can meet, and takes nobody's place.
+const HALF = [0.3, 0.75], NAVE = 'colonnade', kneels = (n) => n.biome === 'ruines' && FIGHTS.includes(n.kind) && !n.precedent && !n.trader && !n.meet;
+function knight(steps, r) {
+  const all = steps.flat(), l = steps.filter((s, i) => i >= steps.length * HALF[0] && i <= steps.length * HALF[1] && s.some(kneels)), sure = l.filter((s) => s.length === 1); if (!l.length) return;
+  const n = r.pick(sure.length ? sure : l).find(kneels), used = new Set(all.map((q) => ideaOf(q.biome, q.scene)));
+  for (const q of all) if (q !== n && q.biome === n.biome && q.scene === NAVE && !q.precedent) { const names = sceneNames(q.biome, q.kind, q.exits.length).filter((k) => k !== NAVE), left = names.filter((k) => !used.has(ideaOf(q.biome, k))); q.scene = r.pick(left.length ? left : names); }      // there is one nave in a life
+  Object.assign(n, { knight: true, kind: 'solitude', scene: NAVE, odd: 0 }); n.budget = defaultBudget(n); for (const q of all) for (const e of q.exits) if (e.to === n.id) e.next = n.kind;
+}
+
 // Returns { seed, depth, steps: [[node], [node, node], ...], start }: steps[i] = the places one may choose there. A node knows its exits: { side, next: kind, to: node id }.
 // start: the run begins where somebody was hidden. true, or the name of that place. trader: he sits wherever he can; meet: this one is wherever he could be (testers).
 export function planRun(seed, meta = {}, { start = null, trader = false, meet = null } = {}) {
@@ -108,13 +117,14 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   for (const n of steps.flat()) if (n.kind === 'silence') n.lady = r.chance(0.7);
   strangers(steps, makeRng(hash(seed, 577)), meet);
   if (steps.flat().some((n) => n.meet === 'dame_eau')) for (const n of steps.flat()) if (n.kind === 'silence') n.lady = false;                    // she shows herself once in a life
+  knight(steps, makeRng(hash(seed, 617)));
   signs(steps, makeRng(hash(seed, 601)));
   return { seed, depth, steps, start: steps[0][0] };
 }
 // Somebody knows where one can rest: one of the next places becomes a fire that was not on the way. The same one for all of them. Gives back its node, or null.
 const NEXT = 3;                                                                // that many places from here, at most
 export function rests(plan, id) {
-  const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.precedent || n.trader || n.lady; if (i < 0) return null;
+  const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.knight || n.precedent || n.trader || n.lady; if (i < 0) return null;
   for (let j = i + 1; j <= i + NEXT && j < steps.length - 2; j++) {
     const l = steps[j], free = l.some((n) => n.kind === 'feu') ? [] : l.filter((n) => !taken(n)); if (!free.length) continue;
     const r = makeRng(hash(free[0].seed, 61)), alone = free.filter((n) => !n.meet), n = r.pick(alone.length ? alone : free); for (const k of ['meet', 'sign', 'odd', 'mild']) delete n[k];

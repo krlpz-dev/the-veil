@@ -58,7 +58,7 @@ export class Enemy {
     this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back: back || kind.shape || null }); if (spawn.second) this.body.bear?.(spawn.second);
     this.body.owner = this; this.kin = kind.of || type; this.board = spawn.board ?? kind.iron ?? 0; for (const n of new Set([...(spawn.wears || kind.wears || []), ...ironOf(spawn.look)])) this.body.fasten?.(n);
-    if (kind.grown) this.body.graft?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.steel) this.body.steel?.uniforms?.uTint?.value.set(...kind.steel); if (kind.holds) this.body.bring?.(kind.holds); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
+    if (kind.grown) this.body.graft?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.steel) this.body.steel?.uniforms?.uTint?.value.set(...kind.steel); if (kind.plates) this.body.plates?.(kind.plates); if (kind.holds) this.body.bring?.(kind.holds); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
     const made = /^([a-z]+)_(out|kept)$/.exec(spawn.pose || ''); if (made && this.body.asset?.clips?.skel) poses(this.body.asset, made[1]);          // a way of being there that nobody recorded (anim/beside.js)
     this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
     this.stain = this.hunter ? STAIN : !back ? 0 : spawn.own ? MIRROR : far ? FAR : WORN; if (kind.stain) this.stain = Math.max(this.stain, kind.stain); if (this.stain) this.body.veil?.(this.stain);
@@ -480,7 +480,7 @@ export class Enemy {
     if (move?.heavy || move?.hold) this.thrown(by, move); else { this.shove(this.x - by.x, this.z - by.z, 1.7); this.brain.parried?.(by); } return true;
   }
   // What the iron on him keeps of a blow there, unless it is a true one. On his chest only from the front: behind, there is a strap and nothing else.
-  cloth(seg, back = 0) { for (const o of this.body.stuck || []) if (IRON[o.name] && o.seg === seg && back < IRON[o.name]) return KEEPS; return 0; }
+  cloth(seg, back = 0, by = null) { if (by && this.brain.shell) return this.brain.shell(by); for (const o of this.body.stuck || []) if (IRON[o.name] && o.seg === seg && back < IRON[o.name]) return KEEPS; return 0; }
   // One thing less on him.
   sheds(name, vel = [0, 0.8, 0]) {
     const o = this.body.stuck?.find((k) => k.name === name); if (!o) return false; const at = { x: o.p[0], y: o.p[1], z: o.p[2] }; this.body.unfasten(name, vel, [this.rng.range(-6, 6), this.rng.range(-3, 3), this.rng.range(-6, 6)]);

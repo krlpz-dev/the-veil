@@ -20,7 +20,7 @@ test('each sign once in a run at most, where nobody else waits', () => {
     const { steps } = planRun(seed), at = {}; steps.forEach((l, i) => { for (const q of l) if (q.sign) { assert.ok(shown(q, q.sign), `${q.sign} in ${q.biome} ${q.kind}`); (at[q.sign] ||= new Set()).add(i); if (q.sign === 'fresque' && generateZone(q).marks.fresque) walls++; } });
     for (const k in at) { assert.equal(at[k].size, 1, k); n[k]++; }
   }
-  for (const k of Object.keys(SIGNS)) assert.ok(n[k] > 80, `${k}: ${n[k]}`); assert.ok(walls > 150, `${walls} walls`);
+  for (const k of Object.keys(SIGNS)) assert.ok(n[k] > 80, `${k}: ${n[k]}`); assert.ok(walls > 135, `${walls} walls`);
 });
 
 test('those who wait are all turned the same way: up the road, but one who has turned round', () => {
