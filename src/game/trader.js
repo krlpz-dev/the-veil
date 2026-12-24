@@ -16,6 +16,7 @@ const LOOK = { hair: null, beard: null, top: 'coat', legs: 'boots', cape: 'hood'
 const SEES = 6.5, TURNS = 1.25, SKIN = 0.2;                                     // metres: he looks at who is that near; radians: his neck goes no farther; the thickness of him
 const POTS = [6, 13], HEARD = 13;                                               // seconds between two sounds of his pots; metres: from there one hears them
 const WICKS = [[0, 0.54], [-0.14, 0.35], [0.13, 0.33], [0, 0.15]], NIGHT = 0.9;  // where his candles burn; seconds of dark in which he goes
+const WOOD = 0.7, WHOLE = 0.3;                                                  // how often there is something to make a fire with on his cloth, and how often it is all of it
 const SHELF = 4, SPARE = 7, STANDS = [0, 0.5, -0.5, 0.9, -0.9], FRONT = 0.92, ROOM = 0.25;   // what lies on his cloth, and what he has to replace what somebody already owns; from where one looks at it, best first: radians, metres
 
 // What he has with him: something for the wounds, something to wear, something to hold, and what nobody understands. The same for all of them who are there.
@@ -23,6 +24,7 @@ export function stock(seed, step = 5) {
   const rng = makeRng(hash(seed, 911)), out = [], good = step >= 6, add = (t) => { if (t && !out.some((q) => q.id === t.id)) out.push(t); }, any = (l) => thing(rng.pick(l));
   const wear = () => any(SOLD.wear.filter((id) => good || GEAR[id].worth < 2 || rng.chance(0.4))), arm = () => any(SOLD.weapon.filter((id) => id !== 'or' || (good && rng.chance(0.3))));
   add(remedy(rng)); add(rng.chance(0.62) ? wear() : arm()); add(rng.chance(0.7) ? any(SOLD.relic) : any(SOLD.bone)); add(rng.chance(0.5) ? remedy(rng) : arm());
+  const wood = makeRng(hash(seed, 913)); if (wood.chance(WOOD)) out.splice(SHELF - 1, 0, wood.chance(WHOLE) ? thing('campfire') : thing(wood.pick(SOLD.piece)));
   for (let k = 0; out.length < SPARE && k < 40; k++) add([wear, arm, () => any(SOLD.relic), () => remedy(rng)][k % 4]());
   return out;
 }

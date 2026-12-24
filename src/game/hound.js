@@ -83,7 +83,7 @@ export class Hound {
 
   // ---- when nothing is there ----------------------------------------------------------------------------------------------
   walks(h, dt) {
-    const { dog } = this, { left, x, z } = this.next(h), camp = this.ctx.build.kind === 'feu', low = this.wary > 0 ? 'wary' : 'stand';
+    const { dog } = this, { left, x, z } = this.next(h), camp = this.ctx.build.kind === 'feu' || !!this.run.fires?.near(h), low = this.wary > 0 ? 'wary' : 'stand';
     if (left > LOST && !this.ctx.director?.visible?.(dog)) { const p = nearestFloor(h.x, h.z + 9, this.ctx.world, SIZE, {}); if (!this.ctx.director.visible(p)) { dog.place(p.x, p.z, atan2(h.x - p.x, h.z - p.z), 'stand'); this.trail = [[h.x, h.z]]; return; } }
     if (this.still < 0.9 || left > 3.2) {                                          // he goes on
       this.spot = null; dog.look(null); this.runs = left > (this.runs ? NEAR : FAR); if (dog.paws.hold !== low && (left > NEAR || dog.paws.hold === 'stand')) this.holds(low); const p = this.aside(x, z, left, dt); this.goes(p.x, p.z, this.runs ? clamp(1 + (left - 1) * 1.15, 1.95, RUNS) : clamp((left - 0.95) * 1.7, 0, WALKS), dt); return;

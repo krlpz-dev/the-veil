@@ -3,9 +3,9 @@ import { HINT_KEYS } from './meta.js';
 import { QUICK } from './things.js';
 
 // The very first steps, with a light hand. Each hint is given once in a lifetime and leaves as soon as the thumb has understood:
-// walk, draw, draw back, stop a blow, get away, let the weapon weigh. Later: what is in the corner, what the dead have on them, what they had in their hands, how a wound is taken care of, how what a page has taught is called, and what can be done with the black that comes out of the ground.
+// walk, draw, draw back, stop a blow, get away, let the weapon weigh. Later: what is in the corner, what the dead have on them, what they had in their hands, how a wound is taken care of, how what a page has taught is called, what can be done with the black that comes out of the ground, and that one can sit down by a fire.
 const CLOSE = 3.3, NOW = 0.15, SLOW = 0.045;      // metres; seconds before it touches when time begins to wait; what is left of time meanwhile
-const LATER = ['use', 'search', 'tool', 'wound', 'rift'];          // what is only said when nobody is near
+const LATER = ['use', 'search', 'tool', 'wound', 'rift', 'fire'];          // what is only said when nobody is near
 
 export class First {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.off = []; this.now = null; }
@@ -19,7 +19,7 @@ export class First {
     this.end();
     if (HINT_KEYS.every((k) => this.has(k))) return;
     const { bus, hero } = this.ctx;
-    this.walked = 0; this.lx = hero.x; this.lz = hero.z; this.kills = 0; this.wait = 0; this.waits = { parry: 0, swipe: 0, use: 0, search: 0, tool: 0, wound: 0, cast: 0, rift: 0 }; this.quiet = 0; this.asked = new WeakSet(); this.said = {}; this.active = true;
+    this.walked = 0; this.lx = hero.x; this.lz = hero.z; this.kills = 0; this.wait = 0; this.waits = { parry: 0, swipe: 0, use: 0, search: 0, tool: 0, wound: 0, cast: 0, rift: 0, fire: 0 }; this.quiet = 0; this.asked = new WeakSet(); this.said = {}; this.active = true;
     this.off = [
       bus.on('phase', ({ who, phase }) => { if (who === hero && phase === 'wind' && !hero.loading) this.blow(hero.act); }),
       bus.on('guard', () => { this.go('parry'); }),
@@ -77,6 +77,7 @@ export class First {
     if (!this.has('use') && this.waits.use < 3 && hero.light < 0.62 && QUICK.some((p) => things.get(p))) { this.waits.use++; this.quiet = -14; this.show('use', 6); return; }
     if (!this.has('wound') && this.waits.wound < 3 && wounds.list.length && things.inBag.some((t) => wounds.heals(t))) { this.waits.wound++; this.quiet = -14; this.show('wound', 6); return; }
     if (!this.has('rift') && this.waits.rift < 2 && this.run.rift.worth && Math.hypot(hero.x - this.run.rift.x, hero.z - this.run.rift.z) < 4.5) { const { rift } = this.run; this.waits.rift++; this.quiet = -14; this.show('rift', 6, () => stage.toScreen({ x: rift.x, y: 0.1, z: rift.z })); return; }
+    if (!this.has('fire') && this.waits.fire < 2) { const f = this.run.fires.calls(hero); if (f) { this.waits.fire++; this.quiet = -14; this.show('fire', 6, () => stage.toScreen({ x: f.x, y: 0.35, z: f.z })); return; } }
     if (this.has('search') && !this.has('tool') && this.waits.tool < 2) { const a = marks.arm(1.9), q = a?.at[1]; if (q) { this.waits.tool++; this.quiet = -10; this.show('tool', 5, () => stage.toScreen({ x: q.x, y: 0.15, z: q.z })); return; } }
     if (this.has('search') || this.waits.search > 2) return; const p = marks.under(1.9); if (p) { this.waits.search++; this.quiet = -10; this.show('search', 5, () => stage.toScreen({ x: p.x, y: 0.2, z: p.z })); }
   }

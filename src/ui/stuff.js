@@ -1,18 +1,19 @@
 import { soundOf } from '../data/weapons.js';
 
 // What a thing is made of, how it sounds when a hand takes it, and its words.
-const STUFF = { casque: 'iron', clou: 'iron', cle: 'iron', cloche: 'bell', dent: 'bone', os_noir: 'bone', bague: 'bone', aiguille: 'bone', horse: 'bone', whistle: 'bone', tally: 'bone', alliance: 'ring', de: 'ring', fiole: 'glass', flask: 'glass', salve: 'glass', spectacles: 'glass' };   // what is not in the list is soft
+const STUFF = { casque: 'iron', clou: 'iron', cle: 'iron', cloche: 'bell', dent: 'bone', os_noir: 'bone', bague: 'bone', aiguille: 'bone', log: 'wood', kindling: 'twigs', flint: 'flint', campfire: 'wood', horse: 'bone', whistle: 'bone', tally: 'bone', alliance: 'ring', de: 'ring', fiole: 'glass', flask: 'glass', salve: 'glass', spectacles: 'glass' };   // what is not in the list is soft
 export const stuffOf = (t) => (t.kind === 'weapon' ? 'iron' : t.kind === 'bone' ? 'bone' : STUFF[t.id] || 'cloth');
 
 // { name, line, effect }, whatever it is. A tool that is about to give way has another line, and nothing else tells it. lie: what he reads there when he is not himself any more (game/mind.js). black: a cape that has been in a breach (game/rift.js); it has its name still, and nothing else of what it was.
 const TIRED = 0.4;
 export function wordsOf(texts, t) {
-  const w = (({ weapon: texts.WEAPONS, relic: texts.RELICS, wear: texts.GEAR, item: texts.ITEMS, trinket: texts.TRINKETS, spell: texts.SPELLS, bone: texts.BONES })[t.kind] || {})[t.id] || { name: t.id, line: '' }, b = t.black && texts.RIFT?.black;
+  const w = (({ weapon: texts.WEAPONS, relic: texts.RELICS, wear: texts.GEAR, item: texts.ITEMS, trinket: texts.TRINKETS, piece: texts.PIECES, fire: texts.PIECES, spell: texts.SPELLS, bone: texts.BONES })[t.kind] || {})[t.id] || { name: t.id, line: '' }, b = t.black && texts.RIFT?.black;
   if (b) return { ...w, line: t.lie || b.line, effect: b.effect }; return t.lie ? { ...w, line: t.lie } : w.worn && soundOf(t) < TIRED ? { ...w, line: w.worn } : w;
 }
 
 export function handled(ui, t, gain = 1) {
   const s = stuffOf(t), { audio } = ui;
   if (s === 'iron') ui.sound('clang', { gain: 0.2 * gain, rate: t.kind === 'weapon' ? 1.15 : 1.6 }); else if (s === 'ring' || s === 'bell') ui.sound('clang', { gain: 0.08 * gain, rate: 2.6 }); else if (s === 'glass') ui.sound('ui_tick', { gain: 0.5 * gain, rate: 1.9 }); else if (s === 'bone') ui.sound('hit_bone', { gain: 0.16 * gain, rate: 1.7 });
+  else if (s === 'wood') audio?.stuff?.('knock', { dur: 0.16, gain: 0.42 * gain, rate: 1.25 }); else if (s === 'twigs') audio?.stuff?.('snap', { dur: 0.16, gain: 0.3 * gain, rate: 1.7 }); else if (s === 'flint') audio?.stuff?.('strike', { dur: 0.3, gain: 0.34 * gain, rate: 0.9 });
   else audio?.stuff?.('cloth', { dur: 0.4, gain: 0.42 * gain, rate: t.id === 'jerkin' || t.id === 'boots' ? 0.75 : 1 });
 }

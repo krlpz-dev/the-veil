@@ -1,7 +1,7 @@
 import { RELICS } from '../data/relics.js';
 import { WEAPONS } from '../data/weapons.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
-import { ITEMS, TRINKETS } from '../data/items.js';
+import { ITEMS, LAID, PIECES, TRINKETS } from '../data/items.js';
 import { BONES, SPELLS } from '../data/spells.js';
 import { inherit } from './keep.js';
 
@@ -13,6 +13,7 @@ import { inherit } from './keep.js';
 //   quick0 .. quick2              what his fingers find without looking: bandages, herbs, a flask, a black bone
 //   bag0 .. bag5                  what is in the bag does nothing. It only weighs
 //   coins                         a number, not a thing
+// What makes a fire lies in the bag piece by piece. With the last one it is a campfire, and that goes where his fingers find it.
 // A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it. What does not last has `left`, the bodies it can still open; nothing there: it is whole (soundOf, src/data/weapons.js).
 // A cape that has been in a breach is `black` (rift.js, VEILED in src/data/wear.js).
 const row = (name, n) => Array.from({ length: n }, (_, i) => name + i);
@@ -27,6 +28,8 @@ export const KINDS = {
   relic: { all: RELICS, fits: (r) => [r.on, ...BAG], weight: (r) => r.weight },
   item: { all: ITEMS, fits: () => [...QUICK, ...BAG], weight: (i) => i.weight },
   trinket: { all: TRINKETS, fits: () => BAG, weight: () => 0 },
+  piece: { all: PIECES, fits: () => BAG, weight: (p) => p.weight },
+  fire: { all: LAID, fits: () => [...QUICK, ...BAG], weight: (f) => f.weight },
   bone: { all: BONES, fits: () => [...QUICK, ...BAG], weight: () => 0 },
   spell: { all: SPELLS, fits: () => SPELL, weight: () => 0 },
 };
@@ -97,12 +100,16 @@ export class Things {
   // Where something would go if he took it: { place, out }. A garment that is better than the one he has on goes over him, and the other one into his bag. He carries two weapons: out is the one he lets go of
   // for a third, a tool nobody made for this if he has one, else the one on his back. A black cape stays on him until he takes it off himself, and never goes on him by itself. null: he has no room left.
   finds(t) {
+    const all = this.whole(t); if (all) return { place: QUICK.find((p) => !this.at[p]) || this.where(all.of[0]), out: null, all };
     if (t.kind === 'weapon') { const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor; return { place: 'held', out: held && rest ? (tool(rest) || !tool(held) ? rest : held) : null }; }
     const place = fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && this.at[on]; return { place: his && !his.black && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
   }
+  // The last piece of something: { id, of }, what they make together and the others, where they lie. null: something is still missing.
+  whole(t) { if (t.kind !== 'piece') return null; for (const id in LAID) { const l = LAID[id].of, of = l.filter((q) => q !== t.id).map((q) => this.of(q)); if (l.includes(t.id) && of.every(Boolean)) return { id, of }; } return null; }
   // It is his. Gives back its place, or null: no room, and nothing has moved.
   accept(t) {
-    const f = this.finds(t); if (!f) return null; const { at } = this, { place, out } = f;
+    const f = this.finds(t); if (!f) return null; const { at } = this, { place, out, all } = f;
+    if (all) { const made = thing(all.id); for (const q of all.of) { at[this.where(q)] = null; this.fresh.delete(q); } at[place] = made; this.fresh.add(made); this.act(); this.ctx.bus.emit('things', { thing: made, place, found: true }); this.ctx.bus.emit('whole', { thing: made, of: [...all.of, t], last: t }); return place; }
     if (t.kind === 'weapon') { if (out) { if (out === at.rest) at.rest = null; else at.held = null; this.ctx.hero.lays?.(out); } if (at.held) at.rest = at.held; }
     else if (at[place]) at[BAG.find((p) => !at[p])] = at[place];
     at[place] = t; this.fresh.add(t); this.act(); this.ctx.bus.emit('things', { thing: t, place, found: true }); return place;

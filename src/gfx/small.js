@@ -4,13 +4,14 @@ import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 // Local frame of the palm: y goes out of the fist on the side of the thumb, the thing is held by its middle.
 const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WAX = [0.72, 0.64, 0.49], WORN = [0.4, 0.38, 0.345], IRON = [0.052, 0.055, 0.061], RIM = [0.135, 0.139, 0.147], RUST = [0.085, 0.055, 0.038], NIGHT = [0.0055, 0.0058, 0.0075], FELT = [0.034, 0.025, 0.019];
 
+const LOG = [0.105, 0.078, 0.055], SPLIT = [0.42, 0.32, 0.2], STICK = [0.17, 0.135, 0.1], FLINT = [0.06, 0.064, 0.072];
 const shape = (pos, col) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); g.computeVertexNormals(); return g; };
-// rings: [radius, height, colour of the band that ends there]. n: sides.
-function wheel(rings, n = 9, pos = [], col = []) {
+// rings: [radius, height, colour of the band that ends there]. n: sides. grain: how much darker some of them are.
+function wheel(rings, n = 9, pos = [], col = [], grain = 0) {
   const at = (r, y, a) => [Math.cos(a) * r, y, Math.sin(a) * r];
   for (let i = 1; i < rings.length; i++) {
     const [r0, y0] = rings[i - 1], [r1, y1, c] = rings[i];
-    for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832, b = ((k + 1) / n) * 6.2832, p = at(r0, y0, a), q = at(r0, y0, b), u = at(r1, y1, a), v = at(r1, y1, b); pos.push(...p, ...u, ...q, ...q, ...u, ...v); for (let j = 0; j < 6; j++) col.push(...c); }
+    for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832, b = ((k + 1) / n) * 6.2832, p = at(r0, y0, a), q = at(r0, y0, b), u = at(r1, y1, a), v = at(r1, y1, b); pos.push(...p, ...u, ...q, ...q, ...u, ...v); const d = 1 - grain * (((k * 7) % 5) / 4); for (let j = 0; j < 6; j++) col.push(...(grain ? c.map((x) => x * d) : c)); }
   }
   return [pos, col];
 }
@@ -80,6 +81,10 @@ const MAKE = {
   bone_noon: () => { const g = bone((t) => [0, t * 0.07 - 0.035, 0], (t) => 0.034 + 0.008 * Math.abs(t * 2 - 1), 4, 8); for (const a of [-1.9, 0, 1.9]) bone((t) => [Math.sin(a) * (0.02 + t * 0.09), t * 0.02, Math.cos(a) * (0.02 + t * 0.09)], (t) => 0.016 - 0.011 * t, 3, 5, ...g); return shape(...g); },
   bone_rubbed: () => shape(...bone(curve(0.075, -2.5, 2.5), (t) => 0.015 + 0.007 * (knob(t, 0, 0.1) + knob(t, 1, 0.1)), 14)),
   bone_cloth: () => { const g = bone((t) => [0.05 - t * 0.09, t * 0.19 - 0.1, 0], (t) => 0.012 + 0.012 * knob(t, 1, 0.12), 6); bone((t) => [0.05 - t * 0.02, t * 0.19 - 0.1, 0], (t) => 0.03 - 0.02 * Math.abs(t - 0.6), 6, 4, ...g); return shape(...g); },
+  // what a fire is made of: a log, pale where it was cut; an armful of dead wood; a stone that breaks like glass
+  log: () => shape(...wheel([[0, -0.225, SPLIT], [0.044, -0.225, SPLIT], [0.052, -0.215, LOG], [0.055, -0.07, LOG], [0.051, 0.06, LOG], [0.054, 0.215, LOG], [0.045, 0.225, SPLIT], [0, 0.225, SPLIT]], 9, [], [], 0.55)),
+  twigs: () => { const g = [[], []]; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.012 + 0.016 * ((i * 0.618) % 1), l = 0.15 + 0.06 * ((i * 0.37) % 1), x = Math.cos(a) * r, z = Math.sin(a) * r, w = 0.6 + 0.7 * ((i * 0.53) % 1); bone((t) => [x * (1 + (t - 0.5) * 1.6) + 0.006 * Math.sin(t * 5 + i), (t * 2 - 1) * l, z * (1 + (t - 0.5) * 1.6)], (t) => 0.0085 - 0.003 * t, 3, 4, ...g, STICK.map((v) => v * w)); } return shape(...g); },
+  flint: () => shape(...wheel([[0, -0.034, FLINT], [0.026, -0.024, FLINT], [0.037, 0.002, FLINT], [0.024, 0.03, WORN], [0, 0.037, FLINT]], 5, [], [], 0.6)),
   // a stub of candle that has run down on one side
   candle: () => { const g = wheel([[0, -0.075, WAX], [0.026, -0.075, WAX], [0.023, -0.03, WAX], [0.0205, 0.045, WAX], [0.022, 0.066, PALE], [0.014, 0.062, WAX], [0.0035, 0.06, WAX], [0.003, 0.082, COAL], [0, 0.083, COAL]], 8); return shape(...bone((t) => [0.021, 0.055 - t * 0.075, 0.006], (t) => 0.004 + 0.005 * knob(t, 0.9, 0.3), 4, 5, ...g, WAX)); },
   // a band of linen wound twice round somebody's eyes, and its knot behind. In metres, where his head has it when he only stands there

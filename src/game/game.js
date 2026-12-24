@@ -68,9 +68,12 @@ export class Game {
       get using() { return ctx.hero.using?.thing || (ctx.hero.casting?.bone && ctx.hero.casting.thing) || null; },
       use: (place) => {
         const h = ctx.hero, t = ctx.things.get(place), type = t?.kind === 'spell' || t?.kind === 'bone' ? 'cast' : 'use'; if (!t || !g.run.playing || g.paused || !h.alive || h.phase === 'use' || h.phase === 'cast') return false;
+        if (t.kind === 'fire') return g.run.fires.lays(t);
         if (type === 'use' && g.run.boons.refuses(t)) { g.run.lines.say(BODY.sewn.name, 2, 'low', 4); return false; }
         h.command({ type, place }); return h.want === type && (type === 'use' || ctx.magic.ready(t));
       },
+      // Asked for while he looks at what he carries: he does it as soon as he has closed his bag.
+      lights: (place) => { const t = ctx.things.get(place); if (t?.kind === 'fire') g.run.fires.wish = t; },
       at: () => ctx.stage.toScreen({ x: ctx.hero.x, y: 1.05, z: ctx.hero.z }),
       // A level is owed to him: the three cards, and the one he takes. power: one of those he uses with his thumb.
       draw: () => ctx.growth.offer(ctx.rng), take: (id) => ctx.growth.take(id),
@@ -135,7 +138,7 @@ export class Game {
     const { hero, relics, growth, magic, director, phys } = this.ctx;
     this.ctx.time += h;
     hero.step(h * this.haste);
-    relics.step(h); growth.step(h); magic.step(h); this.run.rift.step(h); this.run.trader.step(); this.run.meets.step(); this.ctx.wounds.step();
+    relics.step(h); growth.step(h); magic.step(h); this.run.rift.step(h); this.run.trader.step(); this.run.meets.step(); this.run.fires.step(h); this.ctx.wounds.step();
     director.step(h); this.ctx.mind.step(h);
     phys.step(h); this.ctx.net?.step(h);
     if (hero.alive && hero.light <= 0) this.dying();

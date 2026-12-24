@@ -178,8 +178,14 @@ export class Decals {
     this.mesh = new Mesh(new BufferGeometry(), this.material);
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 1; this.mesh.name = 'decals'; this.mesh.visible = false;
   }
-  build(zone, map, kit) {
-    const list = (zone.decals || []).filter((d) => kit.decals[d.id]);
+  build(zone, map, kit) { this.map = map; this.kit = kit; this.list = (zone.decals || []).filter((d) => kit.decals[d.id]); this.fill(); }
+  // One more, while somebody is there: the black that a fire leaves. dims(k): how much of it is seen, 0 to 1.
+  add(d) {
+    if (!this.kit?.decals[d.id]) return null; const list = this.list; list.push(d); this.fill();
+    return { dims: (k) => { d.alpha = k; const i = this.list.indexOf(d), a = this.mesh.geometry.getAttribute('aSpin'); if (i < 0 || !a) return; for (let j = 0; j < 4; j++) a.setZ(i * 4 + j, k); a.needsUpdate = true; }, remove: () => { const i = list.indexOf(d); if (i < 0) return; list.splice(i, 1); if (list === this.list) this.fill(); } };
+  }
+  fill() {
+    const { list, map, kit } = this;
     this.mesh.geometry.dispose();
     const g = this.mesh.geometry = new BufferGeometry(), n = list.length;
     this.mesh.visible = n > 0;

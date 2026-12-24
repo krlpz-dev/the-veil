@@ -45,6 +45,6 @@ test('looking at himself he chooses the wound, and it takes the remedy he has ch
 
 test('by a fire everything closes', async () => {
   const g = makeGame({ meta: known }); g.run.prepare({ seed: 11, step: 3, kind: 'feu' }); g.run.open(); g.run.marks.list = g.run.marks.list.filter((m) => m.kind === 'fire'); const { hero, wounds, relics } = g.ctx, f = g.run.marks.list[0]; run(g, 1); const most = relics.maxLight; for (const seg of [SEG.head, SEG.thighL]) struck(g, seg); assert.equal(wounds.list.length, 2); hero.light = 0.2;
-  for (let i = 0; i < 60 * 30 && !(f.done && g.run.playing); i++) { if (g.run.playing) hero.auto = { x: f.x, z: f.z + 0.9, speed: 1.6 }; g.frame(DT); if (i % 4 === 0) await null; } assert.ok(f.done, 'he has reached it'); for (let i = 0; i < 60 * 9; i++) { g.frame(DT); if (i % 4 === 0) await null; }
+  for (let i = 0; i < 60 * 30 && !g.run.fires.sat; i++) { if (g.run.playing) hero.auto = { x: f.x, z: f.z + 0.9, speed: 1.6 }; g.frame(DT); if (i % 4 === 0) await null; } assert.ok(g.run.fires.sat, 'he has reached it'); for (let i = 0; i < 60 * 9; i++) { g.frame(DT); if (i % 4 === 0) await null; }
   assert.deepEqual(parts(g), []); assert.equal(relics.maxLight, most); assert.ok(hero.light > 0.95 * most, `${hero.light.toFixed(2)} of ${most}`); g.dispose();
 });

@@ -35,7 +35,7 @@ export class Ally {
     if (!this.waking && this.dark > 0) this.dark = Math.max(0, this.dark - dt / 1.25);                       // he comes out of the black, like all that comes
     if (this.dark !== this.shown) { this.shown = this.dark; b.veil?.(this.dark > 0 ? 0.95 * this.dark ** 0.8 : 0); }
     b.group.visible = !this.waking; const s = b.sheath, put = !!(f & F.away); if (s?.at && put !== !!this.put) { this.put = put; if (put) s.sleep(); else s.snap(); }
-    if (was && !this.alive) this.net.fell(this);
+    b.lies = !!(f & F.lying); if (was && !this.alive) this.net.fell(this);
     b.x = this.x; b.y = 0; b.z = this.z; b.yaw = this.yaw; b.update(dt);
   }
   dispose() { this.gone = true; this.body?.dispose(); this.body = null; }

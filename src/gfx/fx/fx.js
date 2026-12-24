@@ -218,7 +218,7 @@ export class Fx {
     const e = this.ey[this.eyeN++]; e.ax = pl.x; e.ay = pl.y; e.az = pl.z; e.bx = pr.x; e.by = pr.y; e.bz = pr.z; e.k = k; e.seed = s; e.push = hooded && k < 1.4 ? 0.04 : 0.16;               // cloth hides them, but never what is about to strike
   }
   trail(key, base, tip, strength = 1, style) { this.trails.add(key, base, tip, strength, style === 'claw' || style === 1 ? 1 : 0); }
-  flame(p, size = 1, kind = 'camp') { return this.flames.add(p.x, p.y ?? 0, p.z, size, kind); }
+  flame(p, size = 1, kind = 'camp', index) { return this.flames.add(p.x, p.y ?? 0, p.z, size, kind, index); }      // index: that of its light, they tremble together
   soul(p, getTo, n = 5, onArrive) { this.souls.add(p, getTo, n, onArrive); }
   void(target, opts) { return this.voids.take(target, opts); }
   ambient(biome) { this.biome = biome; this.mist.uniforms.uAmount.value = (BIOMES[biome]?.mist ?? 0.35) * 2.2; }

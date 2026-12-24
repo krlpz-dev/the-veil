@@ -1,6 +1,6 @@
 import { Group, Mesh, Sphere, Vector3 } from 'three';
 import { J, NJ, NSEG, PARENT, SEG, SEG_PARENT, SUBTREE, fk } from '../anim/skeleton.js';
-import { glide, qarc, qexp, qimul, qirot, qlog, qmul, qmuli, qnorm, qrot, rigidMul } from '../anim/flat.js';
+import { glide, qarc, qexp, qimul, qirot, qlog, qmul, qmuli, qnlerp, qnorm, qrot, rigidMul } from '../anim/flat.js';
 import { FlatSkeleton, pieceGeometry, plainBlade, skinned, twin } from '../anim/flesh.js';
 import { broken } from '../anim/broken.js';
 import { Animator } from '../anim/animator.js';
@@ -15,7 +15,7 @@ import { hangCape } from '../anim/wool.js';
 import { BLADES } from '../anim/assets.js';
 import { segmentsAt } from '../gfx/materials.js';
 import { MASS, cut, shudder, stump } from '../combat/cut.js';
-import { clamp, damp, wrapPi } from '../core/mathx.js';
+import { clamp, damp, smooth, wrapPi } from '../core/mathx.js';
 import { bus } from '../core/bus.js';
 import { capeDye } from '../data/wear.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -58,6 +58,8 @@ export class Body {
     this.breath = this.anim.time = 0; this.walk = 1; this.stroll = new Float32Array([1, 0]); this.tired = 0; this.spent = 0; this.heel = 0; this.flashAt = -9; this.fire = 0; this.burnt = 0;
 
     this.group = new Group(); this.group.matrixAutoUpdate = false; this.sphere = new Sphere(new Vector3(), asset.height * 0.95);
+    this.lies = false; this.laid = 0;                 // lies: what he holds should be on the ground beside him. laid: 0 it is in his hand, 1 it is there
+    this.warm = false; this.warmth = 0;            // he sits by a fire: low as he is, he is not in the dark of the ground
     this.make = typeof material === 'function' ? material : null; this.material = this.make ? material(asset) : material; this.mesh = null; this.wmesh = null; this.small = null; this.cape = null; this.wind = null;
     if (asset.geometry && this.material) this.dress();
     this.applyMask();
@@ -106,7 +108,7 @@ export class Body {
       this.steel = model ? twin(model) : null; if (this.steel?.uniforms?.uShine) this.steel.uniforms.uShine = { value: 1 }; this.wmesh = new Mesh(mesh || plainBlade(d), this.steel || this.material);   // its own copy: each blade carries its own blood
       this.wmesh.matrixAutoUpdate = false; this.wmesh.frustumCulled = false; this.wmesh.name = id; this.group.add(this.wmesh);
     }
-    this.sheath.fit(id); this.ready = false; this.rewash();
+    this.laid = this.lies ? 1 : 0; this.sheath.fit(id); this.ready = false; this.rewash();
   }
   // The one he does not use. It sleeps where the other one leaves it room.
   bear(id) {
@@ -126,9 +128,14 @@ export class Body {
   }
 
   // Something small in his left hand, while he uses it: src/gfx/small.js. null: the hand is empty again.
-  bring(id) {
-    if (this.small) { this.group.remove(this.small); this.small = null; } const s = this.weapons?.small; if (!id || !s || !this.material || !this.asset.grip.L) return;
-    const m = (this.small = new Mesh(s.shape(id), s.material)); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = 'small'; this.palm(V, Q); this.carry(m, V, Q); this.group.add(m);
+  // both: he holds it between his two hands, along the line that goes from one to the other.
+  bring(id, both = false) {
+    this.both = both; if (this.small) { this.group.remove(this.small); this.small = null; } const s = this.weapons?.small; if (!id || !s || !this.material || !this.asset.grip.L) return;
+    const m = (this.small = new Mesh(s.shape(id), s.material)); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = 'small'; this.grasps(V, Q); this.carry(m, V, Q); this.group.add(m);
+  }
+  grasps(p, q) {
+    if (!this.both) { this.palm(p, q); return; } const g = this.asset.grip.R.pos, h = J.RightHand; this.palm(p, q); qrot(p, 3, this.quat, h * 4, g[0], g[1], g[2]); let l = 0; for (let i = 0; i < 3; i++) { const r = p[i + 3] + this.pos[h * 3 + i]; p[i + 3] = p[i] - r; p[i] = (p[i] + r) / 2; l += p[i + 3] ** 2; }
+    l = Math.sqrt(l) || 1; qarc(q, 0, 0, 1, 0, p[3] / l, p[4] / l, p[5] / l);
   }
   palm(p, q) { const g = this.asset.grip.L, h = J.LeftHand; qrot(p, 0, this.quat, h * 4, g.pos[0], g.pos[1], g.pos[2]); for (let i = 0; i < 3; i++) p[i] += this.pos[h * 3 + i]; q.set(g.quat, 12); qnorm(q, 12); qmul(q, 0, this.quat, h * 4, q, 12); }
 
@@ -269,7 +276,7 @@ export class Body {
     if (!this.ready) this.feet.reset(); const ft = this.feet, dr = anim.act?.drawn ? 1 : 0, wait = dr && anim.held && anim.legs < 0.3 ? 1 : 0; if (wait || ft.plant[0] || ft.plant[1]) { glide(ft.plant, wait, wait ? 20 : 22, this.dt); if (!wait && Math.abs(ft.plant[0]) + Math.abs(ft.plant[1]) < 1e-3) ft.plant.fill(0); } ft.soft = Math.abs(ft.soft - dr) < 0.01 ? dr : damp(ft.soft, dr, 30, this.dt); ft.leap = !!anim.act?.clip.def.leap;
     this.feet.update(p, pos, quat, r, this.down, gait, this.missing, this.dt, this.ready ? this.onStep : null);
     { const c = Math.cos(r.yaw), s = Math.sin(r.yaw), F = anim.stand; for (let i = 0; i < 2; i++) { const k = (i ? J.RightFoot : J.LeftFoot) * 3, x = pos[k] - r.x, z = pos[k + 2] - r.z; F[i * 2] = x * c - z * s; F[i * 2 + 1] = x * s + z * c; } }
-    if (this.weapon) { this.sheath.step(this.dt); if (this.sheath.away) this.left.w = 0; else { this.ground(); this.weaponAt(V, 0, Q, 0); this.left.update(this, V, Q, this.dt); } }
+    if (this.weapon) { this.sheath.step(this.dt); if (this.sheath.away || this.laid > 0.4) this.left.w = 0; else { this.ground(); this.weaponAt(V, 0, Q, 0); this.left.update(this, V, Q, this.dt); } }
   }
   // Steel does not go into the ground: the wrist gives, the point scrapes along.
   ground() {
@@ -285,11 +292,16 @@ export class Body {
     const { pos, quat } = this;
     for (const c of this.capsules) { const j = c.joint, k = j * 4, x = pos[j * 3], y = pos[j * 3 + 1], z = pos[j * 3 + 2]; qrot(V, 0, quat, k, c.la[0], c.la[1], c.la[2]); qrot(V, 3, quat, k, c.lb[0], c.lb[1], c.lb[2]); move(c, V[0] + x, V[1] + y, V[2] + z, V[3] + x, V[4] + y, V[5] + z); }
     if (this.weapon) {
-      const d = this.def, x = d.x || 0, e = this.edge; this.weaponAt(V, 0, Q, 0); this.sheath.place(V, 0, Q, 0); this.along(this.blade, e[0], e[1], e[2], e[3]); if (this.haft.on) this.along(this.haft, 0, 0.1, 0, x ? d.blade[1] : d.blade[0]);
+      const d = this.def, x = d.x || 0, e = this.edge; this.weaponAt(V, 0, Q, 0); this.sheath.place(V, 0, Q, 0); if (this.lies || this.laid > 0) this.beside(V, Q); this.along(this.blade, e[0], e[1], e[2], e[3]); if (this.haft.on) this.along(this.haft, 0, 0.1, 0, x ? d.blade[1] : d.blade[0]);
       if (this.wmesh) this.carry(this.wmesh, V, Q); if (this.sheath.mesh) this.carry(this.sheath.mesh, this.sheath.p, this.sheath.q);
     }
-    { const o = this.other; if (o.mesh) this.carry(o.mesh, o.p, o.q); if (this.smesh) this.carry(this.smesh, o.p, o.q); } if (this.small) { this.palm(V, Q); this.carry(this.small, V, Q); }
+    { const o = this.other; if (o.mesh) this.carry(o.mesh, o.p, o.q); if (this.smesh) this.carry(this.smesh, o.p, o.q); } if (this.small) { this.grasps(V, Q); this.carry(this.small, V, Q); }
     this.fist(this.fists.R, J.RightForeArm, J.RightHand, SEG.foreR, this.asset.fists.R); this.fist(this.fists.L, J.LeftForeArm, J.LeftHand, SEG.foreL, this.asset.fists.L);
+  }
+  // A long weapon has no place on him. While he sits, or needs both his hands, it is on the grass at his right side, the iron behind him.
+  beside(p, q) {
+    this.laid = clamp(this.laid + (this.lies ? 5 : -7) * this.dt); const k = smooth(this.laid), s = Math.sin(this.yaw), c = Math.cos(this.yaw), h = (this.yaw - 2.84) / 2, x = this.x - 0.52 * c - 0.26 * s, z = this.z + 0.52 * s - 0.26 * c, o = Math.SQRT1_2;
+    p[0] += (x - p[0]) * k; p[1] += (this.y + 0.035 - p[1]) * k; p[2] += (z - p[2]) * k; q[12] = Math.cos(h) * o; q[13] = Math.sin(h) * o; q[14] = -Math.sin(h) * o; q[15] = Math.cos(h) * o; qnlerp(q, 0, q, 0, q, 12, k);
   }
   along(s, x0, y0, x1, y1) { qrot(V, 3, Q, 0, x0, y0, 0); qrot(V, 6, Q, 0, x1, y1, 0); move(s, V[0] + V[3], V[1] + V[4], V[2] + V[5], V[0] + V[6], V[1] + V[7], V[2] + V[8]); }
   // From the middle of the forearm to the knuckles.
@@ -297,7 +309,8 @@ export class Body {
 
   show(dt) {
     if (this.bones) this.bones.dirty = true;
-    { const u = this.steel?.uniforms, away = this.sheath.away; if (u?.uShine) { u.uShine.value = damp(u.uShine.value, away ? 0.14 : 1, 8, dt); u.uDim.value = damp(u.uDim.value, away ? 0.3 : 1, 8, dt); } }          // asleep at his side it shines no more: a guard seen between two folds would blink
+    { const to = this.warm ? 1 : 0, u = this.material?.uniforms?.uDim; if (u && this.warmth !== to) { const was = this.warmth; this.warmth = Math.abs(to - was) < 0.01 ? to : damp(was, to, 2.6, dt); u.value *= (1 + 0.9 * this.warmth) / (1 + 0.9 * was); } }
+    { const u = this.steel?.uniforms, away = this.sheath.away || this.laid > 0.5; if (u?.uShine) { u.uShine.value = damp(u.uShine.value, away ? 0.14 : 1, 8, dt); u.uDim.value = damp(u.uDim.value, away ? 0.3 : 1, 8, dt); } }          // asleep at his side it shines no more: a guard seen between two folds would blink
     if (this.fire > 0) this.burnt = Math.min(0.72, this.burnt + dt * 0.3); else if (this.burnt > 0 && this.burnt < 1) this.burnt = Math.min(1, this.burnt + dt * 0.12); // what has burned stays black
     const u = this.u; if (!u) return;
     if (u.uBurn && this.burnt > 0) u.uBurn.value = this.burnt;

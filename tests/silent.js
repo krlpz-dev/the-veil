@@ -33,6 +33,9 @@ export class SilentStage {
   // What was stood somewhere, and who took a light with them: both can be looked for afterwards.
   sprite(id, x, z, o = {}) { const s = { id, x, z, y: 0, s: 1, alpha: 1, visible: true, ...o, remove: () => { s.gone = true; } }; (this.stood ||= []).push(s); return s; }
   pale(x, y, z, { radius = 4, intensity = 1 } = {}) { const l = { pos: new Vector3(x, y, z), radius, intensity, lit: 1, remove: () => { l.gone = true; } }; if (!Number.isFinite(x + y + z + radius + intensity)) throw new Error('pale: not a number'); (this.pales ||= []).push(l); return l; }
+  // Lit and blackened while one plays: a fire, and what it leaves on the ground.
+  fire({ x, z, y = 0, radius = 4, intensity = 1 }) { if (!Number.isFinite(x + y + z + radius + intensity)) throw new Error('fire: not a number'); const l = { x, y, z, radius, intensity, lit: 1, index: 0, remove: () => { l.gone = true; } }; (this.fired ||= []).push(l); return l; }
+  stain(id, x, z, { size = 1, alpha = 1 } = {}) { if (!Number.isFinite(x + z + size + alpha)) throw new Error('stain: not a number'); const s = { id, x, z, alpha, dims: (k) => { if (!Number.isFinite(k)) throw new Error('stain: not a number'); s.alpha = k; }, remove: () => { s.gone = true; } }; (this.stains ||= []).push(s); return s; }
   resize() {}
   // Seen from the south, the hero in the middle, 36 dots to a metre.
   toScreen(p) { const t = this.cam.target; return { x: 224 + (p.x - t.x) * 36 * this.cam.zoom, y: 450 + (p.z - t.z) * 36 * this.cam.zoom - (p.y || 0) * 40 }; }
@@ -67,6 +70,8 @@ export class SilentUI {
     if (!items.length) throw new Error('empty hands'); this.log.push('take:' + items.map((t) => t.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('take: nowhere');
     for (const t of items.slice(0, items.length - (this.leaves || 0))) { const yes = this.choose ? this.choose(t) : true; if (yes === false) leave(t); else if (yes !== null && finds(t)) keep(t); }
   }
+  // Sees what he has carried piece by piece become one thing.
+  async joins({ of, whole, place }) { if (!whole?.id || !place || of.length < 2) throw new Error('nothing to join'); this.log.push(`joins:${of.map((t) => t.id).sort()}:${whole.id}:${place}`); await null; }
   // Kneels down in front of whoever sells. `deal`: what is done there with his page.
   async trade(o) { this.log.push('trade'); for (const w of o.wares) if (!(w.cost > 0) || !w.t.id) throw new Error('sold for nothing'); await this.deal?.(o); }
   // Kneels at the shore of a breach. `dips`: what he puts in it, 'hand' if there is something in it for her, else his cape; null, nothing.

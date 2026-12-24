@@ -18,7 +18,7 @@ import { handled, wordsOf } from './stuff.js';
 //   skills        his cards (deck.js)
 // A touch on a thing brings it to the middle of the screen, large, with its words and what can be done with it (closer.js). A finger can also take it from one place to another.
 //
-//   ui.who     what the game lets one see: { things, growth, light, most, sealed, wounds, heals(), treat(), refuses(), drop() }     (src/game/game.js)
+//   ui.who     what the game lets one see: { things, growth, light, most, sealed, wounds, heals(), treat(), refuses(), drop(), lights() }     (src/game/game.js)
 //   await ui.pack({ tab })       until he closes it. tab: 0..4, the last one he has looked at when it is not said
 const PAGES = ['equipment', 'flesh', 'inventory', 'attributes', 'skills'], MARK = ['equipment', 'flesh', 'bag', 'arm', 'skills'], QUICK = ['quick0', 'quick1', 'quick2'], SPELLS = ['spell0', 'spell1', 'spell2'], BAG = ['bag0', 'bag1', 'bag2', 'bag3', 'bag4', 'bag5'];
 const relic = (id) => ({ kind: 'relic', id }), UNDER = { top: 'shirt', legs: 'rags' };   // what is under his clothes
@@ -74,7 +74,7 @@ export async function pack(ui, { tab = last } = {}) {
   // ---- one thing, closer
   const whole = () => who.light >= (who.most ?? 1) - 0.01, sewn = (t) => !!who.refuses?.(t), idle = (t) => t.kind === 'item' && !(who.heals?.(t) && wounds().length) && (whole() || sewn(t)), why = (t) => (sewn(t) ? texts.BODY.sewn.name : P.nothing);          // nothing of him needs it, or he cannot take it for now
   const place = (p) => { const s = page().slots[p]; if (s) return box(s); const c = stone.cells[p]; return { x: x0 + c.x, y: head + c.y, w: c.w, h: c.h }; }, box = (e) => { const r = e.getBoundingClientRect(), o = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
-  const ways = (t) => { const l = []; if (who.sealed) return l; const add = (how, text) => l.push({ how, text, fn: () => act(how, t) }); if (t.kind === 'item' && !idle(t)) add('use', P.use); if (things.goes(t, 'equip')) add('equip', T.equip); else if (at !== 1 && (things.goes(t, 'stow') || things.goes(t, 'stow') === '')) add('stow', T.stow); if (things.lets(t)) add('drop', T.drop); return l; };
+  const ways = (t) => { const l = []; if (who.sealed) return l; const add = (how, text) => l.push({ how, text, fn: () => act(how, t) }); if ((t.kind === 'item' && !idle(t)) || t.kind === 'fire') add('use', P.use); if (things.goes(t, 'equip')) add('equip', T.equip); else if (at !== 1 && (things.goes(t, 'stow') || things.goes(t, 'stow') === '')) add('stow', T.stow); if (things.lets(t)) add('drop', T.drop); return l; };
   async function closerTo(o) { if (near || over) return; const token = (near = { over: false }), c = await o(), n = !over && near === token && (await closer(ui, el, { ...c, back: () => { near = null; c.back?.(); } })); if (n) { near = n; if (over) n.el.remove(); } }
   const look = (t, p) => closerTo(async () => {
     const w = wordsOf(texts, t), art = await picture(ui, t), g = page(); things.fresh.delete(t); const from = place(p), still = g === stone && slab.open(p); if (!still) { away.add(t); draw(p, g); }          // what he wears stays on him
@@ -92,6 +92,7 @@ export async function pack(ui, { tab = last } = {}) {
   async function act(how, t) {
     if (over || grab) return; const c = near, no = (text) => { c.tell(text, true); ui.buzz([6, 40, 6]); }; if (who.sealed) { no(T.near); return; } ui.buzz(8);
     if (how === 'use') {
+      if (t.kind === 'fire') { const from = things.where(t); await c.shut(true); if (over) return; who.lights?.(from); leave(); return; }          // on the ground, not in here
       const list = wounds(), cures = who.heals?.(t); if (idle(t)) { no(why(t)); return; } await c.shut(true); if (over) return; if (cures && list.length) turn(1);          // he looks at what he is doing
       if (cures && list.length > 1) { asks = t; row(); ui.sound('ui_tick', { gain: 0.5 }); return; } heal(t, cures ? list[0] || null : null); return;
     }

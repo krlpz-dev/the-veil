@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { makeGame, play } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { GEAR, ON } from '../src/data/wear.js';
+import { thing } from '../src/game/things.js';
 import { pocket } from '../src/game/pockets.js';
 import { outfit, outfits, better } from '../src/game/start.js';
 import { makeRng } from '../src/core/rng.js';
@@ -97,14 +98,14 @@ test('from further away he walks there first, and gives up when something is in 
 
 test('the pockets of the dead: often a few coins, rarely more, and nothing twice that is one of a kind', () => {
   const g = begin('camp', 3), r = {}, one = {}; for (let i = 0; i < 1500; i++) { const got = pocket(g.run, 'frais'); const k = !got ? 'none' : got.coins ? 'coins' : got.kind; r[k] = (r[k] || 0) + 1; if (got?.coins) assert.ok(got.coins >= 1 && got.coins <= 9); if (got?.kind === 'trinket') { assert.ok(!one[got.id], got.id + ' twice'); one[got.id] = 1; } }
-  assert.ok(r.coins > 650 && r.none > 120 && r.item > 280 && r.item < 480, JSON.stringify(r)); assert.ok(Object.keys(one).length >= 8); g.dispose();
+  assert.ok(r.coins > 650 && r.none > 120 && r.item > 280 && r.item < 480 && r.piece > 60 && r.piece < 160, JSON.stringify(r)); g.ctx.things.accept(thing('campfire')); for (let i = 0; i < 300; i++) assert.notEqual(pocket(g.run, 'frais')?.kind, 'piece', 'he has a fire already'); assert.ok(Object.keys(one).length >= 8); g.dispose();
 });
 
 test('off the paths, something for his wounds: where he can go, near something solid, and not in every place', async () => {
   let n = 0, places = 0; const ids = {};
   for (let seed = 1; seed < 9; seed++) for (const kind of ['solitude', 'feu', 'silence']) {
     const g = makeGame({ meta: known }); g.run.prepare({ seed, step: 3, kind, weapon: 'epee' }); g.run.open(); places++; const { build, flow } = g.ctx;
-    for (const s of mark(g, 'stash')) { n++; assert.equal(s.found.kind, 'item'); ids[s.found.id] = 1; const k = flow.cell(s.x, s.z); assert.equal(flow.area[k], flow.main, 'he can get there'); for (const e of build.exits) assert.ok(Math.hypot(e.x - s.x, e.z - s.z) > 3.3); }
+    for (const s of mark(g, 'stash')) { if (s.wood) continue; n++; assert.equal(s.found.kind, 'item'); ids[s.found.id] = 1; const k = flow.cell(s.x, s.z); assert.equal(flow.area[k], flow.main, 'he can get there'); for (const e of build.exits) assert.ok(Math.hypot(e.x - s.x, e.z - s.z) > 3.3); }
     g.dispose();
   }
   assert.ok(n > places * 0.35 && n < places * 0.85, `${n} in ${places}`); assert.ok(ids.herbs && ids.bandage, Object.keys(ids).join());

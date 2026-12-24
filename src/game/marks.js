@@ -2,7 +2,7 @@ import { yawOf, clamp } from '../core/mathx.js';
 import { offer, take } from './loot.js';
 import { pocket } from './pockets.js';
 import { better, luck, outfit, outfits, purse, remedy, used } from './start.js';
-import { growing } from './nooks.js';
+import { growing, timber, wooden } from './nooks.js';
 import { WEAPONS } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
 import { BODY } from '../data/texts.en.js';
@@ -21,7 +21,7 @@ const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9, chest: 
 const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.4, rest: 0.25, chest: 0.3, stash: 0.12, trader: 0.3, meet: 0.3 };
 const SEES = { stash: 4.2 }, FAR = 12;                                         // metres: how close he has to be to see it shine
 const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
-const FINGER = 92, OVER = 1.5, WALKS = 3.4;                                    // css px round what is touched; metres: he stands over a dead man; he goes there by himself
+const FINGER = 92, OVER = 1.5, WALKS = 3.4, AFAR = 6.5;                                    // css px round what is touched; metres: he stands over a dead man; he goes there by himself; and to a fire
 const V = new Float32Array(3);
 const ONCE = new Set(['loot', 'page', 'fire', 'stash']);
 const NEEDS = { cocher: 'herbs' };                                                // what grows near somebody who will ask for it
@@ -50,6 +50,7 @@ export class Marks {
       if (r.chance(1 - (1 - p) * 0.8 ** luck)) this.add('loot', m.loot, fight);
     }
     for (const p of growing(this.ctx, r, this.list, NEEDS[build.marks?.meet?.key])) Object.assign(this.add('stash', p), { found: p.found });
+    for (const p of timber(run, node, this.list)) Object.assign(this.add('stash', p), { wood: p.wood });
     if (m.lady && !run.ladySeen) this.lady = { x: m.lady.x, z: m.lady.z, t: 0, sprite: null };
   }
   // key: its name for all of them (see: once for all of them). What is made afterwards has another one, or none.
@@ -145,7 +146,7 @@ export class Marks {
       if (d > NEAR[m.kind] + 1.1) m.away = true; if (m.asked) continue;                                            // he has seen what is there: only a finger opens it again
       const calm = !busy && hero.alive && hero.phase === 'free' && m.away && d < NEAR[m.kind] && (hero.speed < 0.3 || hero.steer.mag < 0.5);
       m.near = calm ? m.near + dt * (hero.speed < 0.3 ? 2 : 1) : 0;
-      if (m.near > DWELL[m.kind] && !this.held.has(m.uid || m.key)) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
+      if (m.near > DWELL[m.kind] && (m.kind === 'fire' || !this.held.has(m.uid || m.key))) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
     }
     if (!busy) this.gleam(dt);
     if (this.lady) this.watchLady(dt);
@@ -183,7 +184,7 @@ export class Marks {
   touch(e) {
     const { hero, stage, director } = this.ctx, run = this.run, busy = director.engaged > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || (busy && hero.weapon)) return false; if (!busy && run.rift?.touch(e)) return true;
     const seen = (p, y = 0.25) => { const q = stage.toScreen({ x: p.x, y, z: p.z }); return Math.hypot(q.x - e.px, q.y - e.py); }, him = seen(hero, 0.8), far = (p) => Math.hypot(p.x - hero.x, p.z - hero.z);
-    let best = null, bd = FINGER; for (const m of this.list) if (!busy && TOUCHED[m.kind] && !m.done && !(m.after > 0) && far(m) < WALKS) { const d = seen(m, m.low ? 0.2 : TOUCHED[m.kind]); if (d < bd) { bd = d; best = { m }; } }
+    let best = null, bd = FINGER; for (const m of this.list) if (!busy && TOUCHED[m.kind] && !m.done && !(m.after > 0) && far(m) < (m.kind === 'fire' ? AFAR : WALKS)) { const d = seen(m, m.low ? 0.2 : TOUCHED[m.kind]); if (d < bd) { bd = d; best = { m }; } }
     if (!busy) for (const o of this.dead()) { const p = this.lies(o), r = far(p); if (r > WALKS) continue; const d = Math.min(seen(p), r < OVER ? him + 20 : 1e9); if (d < bd) { bd = d; best = { o, p }; } }
     for (const a of this.arms()) { const p = this.end(a), r = far(p); if (r > WALKS) continue; const d = Math.min(...a.at.map((q) => seen(q, q.y)), r < OVER ? him + 26 : 1e9) + 10; if (d < bd) { bd = d; best = { a, p }; } }      // when the finger is not sure, the pockets come first
     if (!best) return false; const { a } = best; if (a) { if (far(best.p) < 0.9) run.script(this.picks(a)); else this.go(best.p, 0.5, () => { if (run.playing && hero.phase === 'free' && far(this.end(a)) < 1.3) run.script(this.picks(a)); }); return true; }
@@ -228,7 +229,7 @@ export class Marks {
       });
       if (how === 'bag') yield ui.pack(); else if (n - list.length < some.length) break;                                   // what is left there was his choice
     }
-    if (waits) run.resume(); if (near) run.look(null);
+    yield* run.fires.joins(); if (waits) run.resume(); if (near) run.look(null);
   }
 
   // ---- where his things are ---------------------------------------------------------------------------------------------
@@ -251,7 +252,7 @@ export class Marks {
   }
   // What was in there. What he does not want stays in it. gone(t): this one is not there any more.
   *lays(m, gone = null) {
-    const { things } = this.ctx; const his = m.items.filter((t) => t.kind === 'item' || !things.has(t.id)), k = m.uid; if (!k || !this.ctx.net?.busy) m.items = his;          // alone, what he has already is not there; the others may want it
+    const { things } = this.ctx; const his = m.items.filter((t) => t.kind === 'item' || t.kind === 'fire' || !things.has(t.id)), k = m.uid; if (!k || !this.ctx.net?.busy) m.items = his;          // alone, what he has already is not there; the others may want it
     if (this.has(k)) yield* this.offers(his, { x: m.x, z: m.z, high: 0.45 }, { kept: (t) => { m.items.splice(m.items.indexOf(t), 1); gone?.(t); }, left: () => {} }); if (this.has(k)) this.empties(k, m); m.done = !m.items.length; m.away = false; m.asked = true;
   }
   // Somebody who had his hands. He takes his own things off him, and what he takes is not on him any more.
@@ -275,7 +276,7 @@ export class Marks {
     if (!this.reaches(m.key)) return;
     const { hero, audio } = this.ctx, run = this.run; m.done = true;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.5;
-    if (this.has(m.key)) { this.empties(m.key); yield* this.gives(m.coins ? { coins: m.coins } : m.found, m); } rises(hero); hero.gaze = null; yield 0.1; run.release();
+    if (this.has(m.key)) { this.empties(m.key); yield* this.gives(m.coins ? { coins: m.coins } : m.wood ? wooden(run, run.node, m.wood) : m.found, m); } rises(hero); hero.gaze = null; yield 0.1; run.release();
   }
 
   // ---- a hand still closed on something -----------------------------------------------------------------------------
@@ -294,25 +295,8 @@ export class Marks {
   }
 
   // ---- the fire -----------------------------------------------------------------------------------------------------
-  // It warms each of them. What lies beside it is there once.
-  *fire(m) {
-    const { hero, ui, audio, stage } = this.ctx, run = this.run, mine = this.reaches(m.key);
-    run.hold(); m.done = true;
-    hero.gaze = yawOf(m.x - hero.x, m.z - hero.z);
-    kneels(hero);
-    run.look(m.x, m.z, 0.55, 1.16);
-    audio.play('fire_ignite', { gain: 0.5, rate: 0.9 }); audio.loop('fire', { gain: 1, fade: 1.5 });
-    yield 0.7;
-    run.lines.fire();
-    stage.fx.embers({ x: m.x, y: 0.5, z: m.z }, 14);
-    this.ctx.wounds.rest(); this.ctx.magic.mend(); this.ctx.mind.rests(); run.g.juice.souls({ x: m.x, z: m.z }, 1, 12);   // the fire gives back everything the night took
-    yield 2.3;
-    run.look(null); if (mine && this.has(m.key)) { this.empties(m.key); yield* this.offers(offer(run, 1, { weapon: 0.35 }), m); }
-    rises(hero); hero.gaze = null;
-    audio.loop('fire', { gain: 0.45, fade: 2 });
-    yield 0.2;
-    run.release();
-  }
+  // It warms each of them, as often as they want (fires.js). What lies beside it is there once.
+  *fire(m) { yield* this.run.fires.rests(m); }
 
   // ---- the page -----------------------------------------------------------------------------------------------------
   *page(m) {

@@ -24,14 +24,17 @@ const PLATED = (t) => (t.kind === 'relic' && t.id in RELICS) || (t.kind === 'wea
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t), out = (t) => 1 - (1 - t) ** 3;
 
 // Black above, where one reads, and at the very bottom, where the hands are. Between them, the man.
-function night(ui, el, low) {
+export function night(ui, el, low) {
   const s = new Sheet(Math.ceil(ui.vw / grid.dot), Math.ceil(ui.vh / grid.dot)), f = new Uint8Array(s.w * s.h); s.canvas.classList.add('sheet'); el.append(s.canvas);
   for (let y = 0, i = 0; y < s.h; y++) for (let x = 0; x < s.w; x++, i++) { const e = Math.abs(x / s.w - 0.5) * 2, n = (noise(x / 34, y / 22, 6) - 0.5) * 0.12, v = y / s.h - e * e * 0.05 + n; f[i] = 250 * Math.max(soft(clamp((low + 0.07 - v) / 0.2)), 0.94 * soft(clamp((y / s.h + n * 0.5 - 0.83) / 0.09))); }
   return (k) => { const { w, h, px } = s; for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) px[i] = INK[level(x, y, (f[i] * k) | 0)]; s.put(); };
 }
 
+// Where on the screen what he keeps goes: his bag, the corner of what he uses fast, or himself.
+export const his = (ui, p, to) => (p.startsWith('bag') ? { x: ui.bag.x, y: ui.bag.y } : p.startsWith('quick') ? { x: ui.vw - ui.safe.r - 30, y: ui.safe.t + 42 } : to());
+
 // The engraving of a thing, alone.
-class Print {
+export class Print {
   constructor(s) { this.s = s; this.sheet = new Sheet(s.w + 4, s.h + 4); this.el = this.sheet.canvas; this.el.classList.add('at', 'print'); this.w = this.sheet.w * grid.dot; this.h = this.sheet.h * grid.dot; this.was = -1; }
   light(gain) {
     const g = Math.round(gain * 12) / 12; if (g === this.was) return; this.was = g; const { s, sheet } = this, { px, w: W, h: H } = sheet; px.fill(0);
@@ -82,10 +85,10 @@ export async function take(ui, { items, from, to, finds, keep, leave }) {
   };
 
   // ---- what becomes of them
-  const his = (p) => (p.startsWith('bag') ? { x: bag.x, y: bag.y } : p.startsWith('quick') ? { x: ui.vw - ui.safe.r - 30, y: ui.safe.t + 42 } : to()), left = () => all.filter((o) => o.state === 'here' || o.state === 'in' || o.state === 'held').length, hide = (o) => { const ink = o.name.ink; clock.run(0.14, (k) => o.name.set(ink * (1 - k))); };
+  const left = () => all.filter((o) => o.state === 'here' || o.state === 'in' || o.state === 'held').length, hide = (o) => { const ink = o.name.ink; clock.run(0.14, (k) => o.name.set(ink * (1 - k))); };
   function keeps(o) {
     if (over || !['here', 'held'].includes(o.state)) return; const f = finds(o.t); if (!f) { refuses(o); return; }
-    o.state = 'go'; o.t0 = 0; o.place = f.place; o.x0 = o.px; o.y0 = o.py; hide(o); ui.buzz(10); handled(ui, o.t, 0.6); c.all[0].lit = 1; if (one) tell(null);
+    o.state = 'go'; o.t0 = 0; o.place = f.all ? 'bag' : f.place; o.x0 = o.px; o.y0 = o.py; hide(o); ui.buzz(10); handled(ui, o.t, 0.6); c.all[0].lit = 1; if (one) tell(null);
   }
   // No room. It stays where it is, and his bag shows that it is full.
   function refuses(o) { o.state = 'here'; o.no = 0.42; ui.buzz([6, 40, 6]); bag.bump(-0.5); ui.sound('ui_tick', { gain: 0.6, rate: 0.6 }); tell(o.t, T.bag); }
@@ -110,7 +113,7 @@ export async function take(ui, { items, from, to, finds, keep, leave }) {
       }
       if (o.state === 'go') {
         o.t0 += dt; if (o.t0 < FLASH) { const k = o.t0 / FLASH; o.size = 1 + 0.12 * k; o.gain = 1.1 + 0.9 * k; pose(o); continue; }
-        const k = clamp((o.t0 - FLASH) / GO), s = k * k * (1.6 - 0.6 * k), b = his(o.place); o.px = o.x0 + (b.x - o.x0) * s; o.py = o.y0 + (b.y - o.y0) * s - Math.sin(Math.PI * k) * 26; o.size = 1.12 + (Math.min(0.24, 30 / o.view.w) - 1.12) * s; o.gain = 2 - 0.6 * k; o.alpha = k > 0.86 ? 1 - (k - 0.86) / 0.2 : 1; pose(o); if (k >= 1) lands(o); continue;
+        const k = clamp((o.t0 - FLASH) / GO), s = k * k * (1.6 - 0.6 * k), b = his(ui, o.place, to); o.px = o.x0 + (b.x - o.x0) * s; o.py = o.y0 + (b.y - o.y0) * s - Math.sin(Math.PI * k) * 26; o.size = 1.12 + (Math.min(0.24, 30 / o.view.w) - 1.12) * s; o.gain = 2 - 0.6 * k; o.alpha = k > 0.86 ? 1 - (k - 0.86) / 0.2 : 1; pose(o); if (k >= 1) lands(o); continue;
       }
       if (o.state === 'up') { o.t0 += dt; const k = clamp(o.t0 / UP); o.py = o.y0 - o.v * o.t0; o.px = o.x0 + o.vx * 0.2 * k; o.turn = o.spin * k; o.size = 1 - 0.35 * k; o.alpha = 1 - k * k; pose(o); if (k >= 1) { o.state = 'done'; o.view.el.remove(); ui.sound('step_grass', { gain: 0.32, rate: 0.7 }); settled(); } continue; }
       // It hangs from the finger, or in the air.

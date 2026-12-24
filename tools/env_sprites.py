@@ -59,6 +59,7 @@ SHEETS = {
     'glass_sheet': (1, 1, ['glass_sheet']), 'glass_fallen': (1, 1, ['glass_fallen']), 'glass': (1, 1, ['glass']),
     'walled': (1, 1, ['walled']), 'walled_open': (1, 1, ['walled_open']),
     'stool': (1, 1, ['stool']), 'nursery': (1, 1, ['cradle_stones']),
+    'laid_wood': (1, 1, ['laid_wood']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
 }
 
@@ -250,6 +251,8 @@ ITEMS = {
     # a stool for whoever sits down beside one of them; a cradle full of stones, that rocks about its foot
     'stool': dict(w=.434, a=(.5155, .8158), m='wood', lum=.24, sat=.6, cut=2, keep=.3, like='crates', h=.5, solid=.2, cast=.1, set=['foret', 'ruines', 'cour']),
     'cradle_stones': dict(w=1.08, a=(.4545, .8368), m='wood', lum=.27, sat=.6, cut=2, keep=.3, like='crates', h=.9, solid=.4, cast=.25, set=['foret', 'ruines']),
+    # the wood of the fire he lays down himself, as it was in his bag
+    'laid_wood': dict(w=.98, a=(.5, .74), m='wood', lum=.21, sat=.75, cut=1, keep=.4, like='crates', h=.45, solid=.4, cast=0, set=['foret', 'ruines', 'cour']),
 
     'banner_2': dict(w=1.5, a=(.5, 1), m='cloth', lum=.2, sat=1.0, cut=2, like='banner', h=2.1, hang=True),
     'sconce': dict(w=.3, a=(.22, 1), m='iron', lum=.22, sat=.7, cut=2, like='banner', h=.66, sway=0, hang=True, fire=[[0, .55]]),

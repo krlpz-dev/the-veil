@@ -9,6 +9,7 @@
 //   crack   a haft opens along the grain and still holds        snap    it does not hold any more
 //   split   the ground gives a little, from below              breach  it gives way
 //   nail    one stroke of a nail on dry skin
+//   strike  steel along a flint, and the few sparks that jump off
 //   claws   fingers that go down the other side of a door
 //   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
 //   halo    light that swells, takes everything and goes
@@ -18,7 +19,7 @@
 //   growl   a dog who shows his teeth                          bark    once, or twice        whine   he asks for something, with his mouth shut
 //   shake   his ears against his head                           sigh    he has lain down by the fire
 //   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
-const POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
+const STEEL = [[1980, 0.5, 0.045], [3270, 0.9, 0.032], [4840, 0.7, 0.02], [6900, 0.4, 0.011]], POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
   BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
   TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], DEEP = [[58, 0.7, 0.15], [97, 0.9, 0.10], [149, 1, 0.07], [226, 0.8, 0.045], [338, 0.5, 0.03]], SLATE = [[310, 0.9, 0.016], [640, 1, 0.011], [1130, 0.8, 0.007], [2050, 0.5, 0.005]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]], BELL = [[0.5, 0.75, 1.5], [1, 1, 0.95], [1.19, 0.62, 0.72], [1.51, 0.3, 0.55], [2, 0.72, 0.5], [2.53, 0.3, 0.3], [2.66, 0.34, 0.27], [3.02, 0.4, 0.22], [4.16, 0.28, 0.13], [5.43, 0.2, 0.08], [6.8, 0.14, 0.05]], STICK = [[330, 0.8, 0.013], [710, 1, 0.009], [1480, 0.75, 0.006], [2900, 0.5, 0.0035]];
 
@@ -130,6 +131,10 @@ const MAKE = {
   coin(d, dur, sr, rnd) { const f = 3000 + rnd() * 1500; ring(tick(9, rnd), sr, d, COIN.map(([m, a, l]) => [f * m, a, l * 0.62]), 1); ring(tick(7, rnd), sr, d, COIN.map(([m, a, l]) => [f * 1.09 * m, a, l * 0.4]), 0.42, Math.round((0.03 + rnd() * 0.022) * sr)); ring(tick(70, rnd), sr, d, [[172, 1, 0.012], [390, 0.6, 0.008]], 0.7); },
   gulp(d, dur, sr, rnd) { const n = Math.max(2, Math.round(dur / 0.42)); for (let k = 0; k < n; k++) { const at = Math.round((k / n) * dur * sr), len = Math.round(0.075 * sr); for (let i = 0; i < len; i++) { const u = i / len; d[at + i] += Math.sin(2 * Math.PI * (170 * (i / sr) + 1500 * (i / sr) ** 2)) * Math.sin(Math.PI * u) ** 1.5 * 0.9; } ring(tick(60, rnd), sr, d, THROAT, 0.8, at + Math.round(0.05 * sr)); rub(d, at + len, Math.round(0.12 * sr), sr, 300, 1400, 90, (u) => 0.35 * (1 - u), rnd); } },
   chew(d, dur, sr, rnd) { for (let t = 0; t < dur; t += 0.24 + rnd() * 0.06) for (let k = 0; k < 13; k++) { const at = Math.round((t + (rnd() ** 1.4) * 0.12) * sr); rub(d, at, Math.round((0.003 + rnd() * 0.01) * sr), sr, 1500, 5200, 9, (u) => (1 - u) * (0.3 + rnd() * 0.9), rnd); } },
+  strike(d, dur, sr, rnd) {
+    const at = Math.round((0.004 + rnd() * 0.004) * sr), long = Math.round((0.026 + rnd() * 0.012) * sr), f = 0.93 + rnd() * 0.14; rub(d, at, long, sr, 2300, 7600, 4, (k) => 2.1 * (0.35 + 0.65 * k) * (1 - k * k), rnd); ring(tick(12, rnd), sr, d, SLATE, 1.5, at); ring(tick(16, rnd), sr, d, STEEL.map(([m, a, l]) => [m * f, a, l * (0.8 + rnd() * 0.4)]), 1.5, at + long);
+    for (let k = 0; k < 6; k++) ring(tick(6, rnd), sr, d, [[3100 + rnd() * 2600, 1, 0.003]], 0.16 + rnd() * 0.3, at + long + Math.round((0.012 + rnd() * dur * 0.5) * sr));
+  },
   nail(d, dur, sr, rnd) { const n = Math.round(dur * sr), top = 3600 + rnd() * 1500; rub(d, 0, n, sr, top * 0.42, top, 15, (k) => (k < 0.08 ? k / 0.08 : 1 - 0.55 * k) * (0.75 + 0.25 * Math.sin(k * 40)), rnd); rub(d, 0, n, sr, 300, 1100, 70, (k) => 0.5 * hump(0.5)(k), rnd); ring(tick(14, rnd), sr, d, [[880 + rnd() * 300, 1, 0.006], [2300, 0.5, 0.003]], 1.1); },
   claws(d, dur, sr, rnd) {
     const n = Math.max(1, Math.round(dur / 0.42)); for (let k = 0; k < n; k++) for (let f = 0; f < 4; f++) { const at = Math.round(((k + 0.10 * rnd()) * (dur / n) + f * (0.012 + rnd() * 0.016)) * sr), len = Math.round((dur / n) * (0.42 + rnd() * 0.3) * sr), top = 2100 + rnd() * 1500; rub(d, at, len, sr, top * 0.4, top, 120 + Math.floor(rnd() * 90), (u) => hump(0.35)(u) * (0.7 + 0.3 * Math.sin(u * 60 + f)), rnd); }

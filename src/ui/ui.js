@@ -13,6 +13,7 @@ import { Bag } from './bag.js';
 import { pack } from './pack.js';
 import { load } from './prints.js';
 import { take } from './take.js';
+import { joins } from './join.js';
 import { Scene } from './scene.js';
 import { trade } from './trade.js';
 import { dip } from './dip.js';
@@ -73,6 +74,8 @@ export class UI {
   title(o) { return this.guard(title(this, o), undefined).then(() => this.warm()); }
   tale(again) { return this.guard(tale(this, again), undefined); }
   take(o) { return this.guard(take(this, o), null); }
+  // The last piece of something: join.js.
+  joins(o) { return this.guard(joins(this, o), null); }
   trade(o) { return this.guard(trade(this, o), null); }
   // What he puts into the black: dip.js.
   dip(o) { return this.guard(dip(this, o), null); }

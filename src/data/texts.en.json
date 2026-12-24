@@ -40,7 +40,8 @@
     "full": "There is no room left.",
     "rotate": "Hold the phone upright.",
     "near": "The enemies are too close.",
-    "never": "You must keep a weapon in hand."
+    "never": "You must keep a weapon in hand.",
+    "ground": "There is no room for a fire here."
   },
   "BODY": {
     "held": {
@@ -627,7 +628,8 @@
     "tool": "Touch a weapon on the ground to pick it up.",
     "cast": "Tap twice with the right thumb to cast a spell.",
     "wound": "Open your bag and touch a wound to treat it.",
-    "rift": "Touch the black to put your hand in it."
+    "rift": "Touch the black to put your hand in it.",
+    "fire": "Touch the fire to sit by it."
   },
   "SIGHTS": {
     "foret_maison": {
@@ -1291,6 +1293,28 @@
       "line": "An old iron key."
     }
   },
+  "PIECES": {
+    "log": {
+      "name": "Log",
+      "line": "",
+      "effect": "With kindling and a flint, it makes a campfire."
+    },
+    "kindling": {
+      "name": "Kindling",
+      "line": "",
+      "effect": "With a log and a flint, it makes a campfire."
+    },
+    "flint": {
+      "name": "Flint",
+      "line": "",
+      "effect": "With a log and kindling, it makes a campfire."
+    },
+    "campfire": {
+      "name": "Campfire",
+      "line": "",
+      "effect": "Light it when nobody is near, then sit by it to get all your life back."
+    }
+  },
   "SPELLS": {
     "tear": {
       "name": "Void Stroke",
@@ -1399,7 +1423,8 @@
     "wait": "Wait for the others.",
     "fallen": "They can still raise you.",
     "down": "One of you has fallen. Stay close to them.",
-    "gone": "One of you has left."
+    "gone": "One of you has left.",
+    "fire": "One of you has lit a fire."
   },
   "ENDING": {
     "kneel": "He knew who you were.",

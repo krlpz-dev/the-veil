@@ -276,16 +276,17 @@ test('the thumb takes over from the walk of the arrival: when it lets go he stay
   const g = makeGame({ meta: known }), h = g.ctx.hero, thumb = g.ctx.input.sim; g.run.prepare({ seed: 5, step: 3, kind: 'silence' }); g.run.open(); g.god = true;
   await play(g, null, { max: 3, until: () => g.run.playing }); thumb.stick(0, 1); run(g, 1.3); const from = Math.hypot(h.x - g.ctx.build.entry.x, h.z - g.ctx.build.entry.z); assert.ok(from > 1.9, 'he went ' + from.toFixed(1) + ' m');
   thumb.stick(0, 0); run(g, 0.3); const x = h.x, z = h.z; run(g, 2); assert.ok(Math.hypot(h.x - x, h.z - z) < 0.05, `he goes back by himself, ${Math.hypot(h.x - x, h.z - z).toFixed(1)} m`);
-  // the same when a scene takes the hand: he kneels by the fire and does not leave it
+  // the same when a scene takes the hand: he sits down by the fire until the thumb takes him away from it, and nothing brings him back
   g.run.prepare({ seed: 11, step: 3, kind: 'feu' }); g.run.open(); g.run.marks.list = g.run.marks.list.filter((m) => m.kind === 'fire'); const f = g.run.marks.list[0], far = () => Math.hypot(h.x - f.x, h.z - f.z);
-  await play(g, new Bot(g, 'decent', 3), { max: 30, until: () => f.done }); const at = far(); thumb.stick(0, 1); run(g, 1.6); assert.ok(Math.abs(far() - at) < 0.25, `taken at ${at.toFixed(1)} m, later at ${far().toFixed(1)} m`); g.dispose();
+  await play(g, new Bot(g, 'decent', 3), { max: 30, until: () => !!g.run.fires.sat }); thumb.stick(0, 0); const at = far(); run(g, 2); assert.ok(Math.abs(far() - at) < 0.25, `taken at ${at.toFixed(1)} m, later at ${far().toFixed(1)} m`);
+  thumb.stick(0, 1); run(g, 3); const on = far(); assert.ok(g.run.playing && on > at + 1, `${on.toFixed(1)} m from it`); thumb.stick(0, 0); run(g, 0.3); const x1 = h.x, z1 = h.z; run(g, 2); assert.ok(Math.hypot(h.x - x1, h.z - z1) < 0.05); assert.ok(g.run.playing); g.dispose();
 });
 
 test('a thumb that never leaves the glass: it still leads after a scene, and what it held behind the closed eyelid is let go', async () => {
   let ms = 0; const input = new Input(null, { ring: false, clock: () => ms }), g = makeGame({ meta: known, real: { input } }), h = g.ctx.hero, thumb = input.sim, tick = () => { ms += 1000 / 60; }; g.god = true;
   g.run.prepare({ seed: 11, step: 3, kind: 'feu' }); g.run.open(); g.run.marks.list = g.run.marks.list.filter((m) => m.kind === 'fire'); const f = g.run.marks.list[0];
   thumb.down(1, 90, 600); const lead = (x, y) => { tick(); thumb.move(1, 90 + x * 40, 600 + y * 40); }, hand = new Bot(g, 'decent', 3), to = () => { const o = hand.think(1 / 60); lead(o.mx, -o.my); };
-  await play(g, null, { max: 30, until: () => f.done, each: to }); assert.ok(f.done, 'he reaches the fire'); await play(g, null, { max: 8, until: () => g.run.playing, each: tick }); assert.ok(g.run.playing);
+  await play(g, null, { max: 30, until: () => !!g.run.fires.sat, each: to }); assert.ok(g.run.fires.sat, 'he reaches the fire'); await play(g, null, { max: 5, each: () => lead(0, 0) }); assert.ok(!g.run.playing, 'he sits there'); await play(g, null, { max: 3, until: () => g.run.playing, each: () => lead(0, 1) }); assert.ok(g.run.playing);
   const x = h.x, z = h.z; await play(g, null, { max: 1, each: () => lead(0, 1) }); assert.ok(Math.hypot(h.x - x, h.z - z) > PACE.walk * 0.8, 'the same thumb still leads him, he only went ' + Math.hypot(h.x - x, h.z - z).toFixed(2) + ' m');
   // a heavy blow is loaded on the way out, the finger leaves the glass while nothing can be seen
   g.run.prepare({ seed: 5, step: 3, kind: 'silence' }); g.run.open(); thumb.up(1); await play(g, null, { max: 1.5, each: tick }); const out = g.ctx.build.exits[0]; thumb.down(2, 300, 600); await play(g, null, { max: 0.6, each: tick }); assert.ok(h.loading, 'loaded');

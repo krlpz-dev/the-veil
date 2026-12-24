@@ -3,22 +3,24 @@ import { BONES, SPELLS } from '../data/spells.js';
 import { TRINKETS } from '../data/items.js';
 import { offer } from './loot.js';
 import { draw, remedy } from './start.js';
+import { piece, whole } from './nooks.js';
 import { fits, thing } from './things.js';
 
 // What a dead man has on him. Often a few coins, one time in four something for his wounds, sometimes something that says who he was and is worth nothing.
 //   old     the flayed who have been walking for a long time have kept more. laid: he was lying there before, and others have been through his pockets
 //   walled  he was shut in with all he had (shut.js)
+//   dry     something to make a fire with. Nobody goes about with a log in his pocket
 //   bone    their bones go black as they forget who they were, and one of them has something in it. page: whoever became an abomination had carried something of the Void, and it can still be on him
 const HAS = {
-  frais: { coins: 45, none: 14, trinket: 13, item: 25, good: 3, bone: 8, most: 4 },
-  gueux: { coins: 46, none: 8, trinket: 16, item: 27, good: 3, bone: 5, most: 6 },
-  ancien: { coins: 40, none: 7, trinket: 11, item: 30, good: 12, bone: 17, most: 9 },
+  frais: { coins: 45, none: 14, trinket: 13, item: 27, good: 3, bone: 8, dry: 8, most: 4 },
+  gueux: { coins: 46, none: 8, trinket: 16, item: 29, good: 3, bone: 5, dry: 9, most: 6 },
+  ancien: { coins: 40, none: 7, trinket: 11, item: 32, good: 12, bone: 17, dry: 5, most: 9 },
   abomination: { coins: 12, none: 14, trinket: 10, item: 20, good: 30, bone: 42, page: 34, most: 12 },
   walled: { coins: 14, none: 0, trinket: 0, item: 26, good: 60, bone: 0, most: 9 },
-  laid: { coins: 29, none: 34, trinket: 17, item: 19, good: 1, bone: 2, most: 3 },
+  laid: { coins: 29, none: 34, trinket: 17, item: 20, good: 1, bone: 2, dry: 7, most: 3 },
 };
 // What each level of luck changes: how much of the empty pockets is left, how much more often there is something good, coins that are always there.
-const LUCKY = { none: 0.55, good: 0.6, coins: 1 }, FEW = 4;
+const LUCKY = { none: 0.55, good: 0.6, coins: 1 }, FEW = 4, SMALL = ['kindling', 'flint'];
 // Which one: what he does not know himself comes first.
 export const bone = (magic, rng) => { const l = Object.keys(BONES), n = l.filter((id) => !magic?.knows(BONES[id].spell)); return thing(rng.pick(n.length && rng.chance(0.7) ? n : l)); };
 
@@ -30,8 +32,8 @@ export function pocket(run, who) {
   const what = draw(rng, w); let t = null;
   if (what === 'none') return null; if (what === 'page') return { page: true };
   if (what === 'trinket') { const l = any(TRINKETS); t = l.length ? thing(rng.pick(l)) : null; }
-  else if (what === 'item') t = remedy(rng); else if (what === 'bone') t = bone(magic, rng);
+  else if (what === 'item') t = remedy(rng); else if (what === 'dry') t = run.shared || (!whole(run.ctx) && SMALL.some((id) => !things.has(id))) ? piece(run, rng, SMALL) : null; else if (what === 'bone') t = bone(magic, rng);
   else if (what === 'good') { const l = FOUND.filter((id) => !run.offered.has(id) && !things.has(id)); if (l.length && rng.chance(0.5)) t = thing(rng.pick(l)); else [t = null] = offer(run, 1, { weapon: 0.45 }); }
-  if (t && (what === 'good' || free(t))) { if (t.kind !== 'item' && t.kind !== 'bone') run.offered.add(t.id); return t; }
+  if (t && (what === 'good' || free(t))) { if (t.kind !== 'item' && t.kind !== 'bone' && t.kind !== 'piece') run.offered.add(t.id); return t; }
   return { coins: 1 + LUCKY.coins * luck + Math.floor(rng.next() ** 1.6 * most) };
 }

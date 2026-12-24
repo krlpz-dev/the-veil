@@ -15,3 +15,8 @@ export const ITEMS = {
 export const TRINKETS = {
   horse: {}, spectacles: {}, letter: {}, whistle: {}, tally: {}, glove: {}, doll: {}, de: {}, cle: {},
 };
+
+// What makes a fire. Each of them is worth nothing alone. The day he has all three of them they become one thing (src/game/things.js), and he can put it on the ground and light it (src/game/fires.js).
+export const PIECES = { log: { weight: 2 }, kindling: { weight: 0 }, flint: { weight: 0 } };
+// What he can burn where he stands. of: what it is made of.
+export const LAID = { campfire: { weight: 2, of: ['log', 'kindling', 'flint'] } };

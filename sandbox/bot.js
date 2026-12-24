@@ -39,6 +39,7 @@ export class Bot {
   think(dt) {
     const { hero, build } = this.ctx, o = this.out, run = this.g.run;
     o.mx = o.my = 0; o.line = o.dodge = o.tap = null; o.load = o.lower = o.parry = false; o.use = -1; this.t += dt; this.wait -= dt;
+    if (run.fires?.sat?.t > 3) o.my = this.t % 0.6 > 0.3 ? 1 : 0;                  // by a fire, until he has all of it back
     if (!run.playing || !hero.alive || !build) { if (this.hold > 0) { this.hold = 0; o.lower = true; } return o; }          // a finger always leaves the glass in the end
     if (build !== this.build) this.enter(build);
     if (run.eyeOpen) { if (this.calm === undefined) this.calm = this.r.chance(this.k.patience); if (this.calm) { if (this.hold > 0) { this.hold = 0; o.lower = true; } return o; } } else this.calm = undefined;

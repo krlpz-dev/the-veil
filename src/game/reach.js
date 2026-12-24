@@ -29,13 +29,13 @@ export const front = (m, w) => {
   const a = (SIDES[m.id][0] * f * Math.PI) / 180; return { x: m.x + Math.sin(a) * R, z: m.z + Math.cos(a) * R, a, shut: true };
 };
 // Which way round, when it is between him and the place: the shorter one where nothing stands. The angle he still has to go.
-const round = (h, m, p, w) => { const d = wrapPi(p.a - yawOf(h.x - m.x, h.z - m.z)), R = FROM[m.id] + 0.12, free = (all) => { for (let k = 0.3; k < 0.95; k += 0.2) { const a = p.a - all * (1 - k), x = m.x + Math.sin(a) * R, z = m.z + Math.cos(a) * R; if (air(x, z, x, z, w, 0) < BODY * 0.8) return false; } return true; }; return Math.abs(d) < WIDE || !w || free(d) || !free(d - Math.sign(d) * Math.PI * 2) ? Math.sign(d) : -Math.sign(d); };
+const round = (h, m, p, w, R) => { const d = wrapPi(p.a - yawOf(h.x - m.x, h.z - m.z)), free = (all) => { for (let k = 0.3; k < 0.95; k += 0.2) { const a = p.a - all * (1 - k), x = m.x + Math.sin(a) * R, z = m.z + Math.cos(a) * R; if (air(x, z, x, z, w, 0) < BODY * 0.8) return false; } return true; }; return Math.abs(d) < WIDE || !w || free(d) || !free(d - Math.sign(d) * Math.PI * 2) ? Math.sign(d) : -Math.sign(d); };
 // How far he has to go: a chest turns its front to where he comes from.
 export const walk = (h, m, w) => { const p = front(m, w), d = Math.abs(wrapPi(p.a - yawOf(h.x - m.x, h.z - m.z))); return d * 1.1 + (p.shut ? 3 : 0); };
 
-// In front of it, his hands free, and looking at it.
-export function* comes(ctx, m) {
-  const { hero, world } = ctx, p = front(m, world), way = round(hero, m, p, world), on = { x: p.x, z: p.z, speed: hero.pace }, R = FROM[m.id] + 0.12; let t = 0; hero.frees(); hero.auto = on;
+// In front of it, his hands free, and looking at it. p: { x, z, a } where he stands for that, away: how far it is from the middle of it.
+export function* comes(ctx, m, p = front(m, ctx.world), away = FROM[m.id]) {
+  const { hero, world } = ctx, R = away + 0.12, way = round(hero, m, p, world, R), on = { x: p.x, z: p.z, speed: hero.pace }; let t = 0; hero.frees(); hero.auto = on;
   yield (dt) => {
     if ((t += dt) > 4 || hero.auto !== on) return true; const a = yawOf(hero.x - m.x, hero.z - m.z), d = wrapPi(p.a - a), left = Math.sign(d) === way ? Math.abs(d) : Math.PI * 2 - Math.abs(d), by = left > WIDE && left < Math.PI * 2 - 0.4, q = a + way * 0.55;
     const x = by ? m.x + Math.sin(q) * R : p.x, z = by ? m.z + Math.cos(q) * R : p.z; if (x !== on.x || z !== on.z) { on.x = x; on.z = z; on.near = 1e9; } return false;

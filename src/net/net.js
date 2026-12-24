@@ -38,7 +38,7 @@ export class Net {
   get leads() { return this.leader === this.seat; }
   ally(seat) { return this.allies.find((a) => a.seat === seat) || null; }
   comes(seat, id) { if (this.ally(seat)) return; const a = new Ally(this, seat, id); this.allies.push(a); this.allies.sort((p, q) => p.seat - q.seat); this.dress = ''; }
-  leaves(seat) { const a = this.ally(seat); if (!a) return; this.allies.splice(this.allies.indexOf(a), 1); a.dispose(); this.ctx.run.marks.gone(seat); this.inherit(seat); }
+  leaves(seat) { const a = this.ally(seat); if (!a) return; this.allies.splice(this.allies.indexOf(a), 1); a.dispose(); this.ctx.run.marks.gone(seat); this.ctx.run.fires?.gone(seat); this.inherit(seat); }
   // Nobody moves what he was moving any more.
   inherit(seat) { if (this.leads) for (const e of this.ctx.enemies) if (e.alive && e.strings && e.owner === seat) this.claim(e); }
   say(k, m = {}, seat) { this.send({ k, e: this.epoch, ...m }, seat); }
@@ -67,7 +67,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -228,6 +228,8 @@ export class Net {
   on_fled() { this.ctx.run.trader?.flees(true); }
   // Somebody beside the way is answered once, for all of them (game/meets.js).
   on_met({ how, id }, a) { this.ctx.run.meets?.told(how, id, a.seat); }
+  // A fire one of them has made, and who sits by it (game/fires.js).
+  on_fire(m, a) { this.ctx.run.fires?.told(m, a.seat); }
 
   // ---- time ------------------------------------------------------------------------------------------------------------
   step(dt) {
@@ -248,7 +250,7 @@ export class Net {
   mirror() { const h = this.ctx.hero, m = { look: h.look, weapon: h.snapped ? null : h.weapon, second: h.second || null, arm: +(1 - (this.ctx.mind?.top ?? 1)).toFixed(2) }, key = JSON.stringify(m); if (key === this.dress || !h.body) return; this.dress = key; this.say('me', m); }
   tell() {
     const { hero, enemies, run } = this.ctx, k = this.packet, n = ++this.tick; if (!hero.body) return; k.begin(this.seat, this.epoch, this.now * 1000);
-    k.add({ id: 60000 + this.seat, turn: 0, x: hero.x, z: hero.z, yaw: hero.yaw, hp: Math.max(0, hero.light), eyes: 0, flags: code(hero.phase) | (hero.alive ? 0 : F.dead) | (run.waking || run.state !== 'place' && hero.alive ? F.waking : 0) | (hero.body.sheath?.away ? F.away : 0) | (hero.iframe ? F.safe : 0) }, hero.body);
+    k.add({ id: 60000 + this.seat, turn: 0, x: hero.x, z: hero.z, yaw: hero.yaw, hp: Math.max(0, hero.light), eyes: 0, flags: code(hero.phase) | (hero.alive ? 0 : F.dead) | (run.waking || run.state !== 'place' && hero.alive ? F.waking : 0) | (hero.body.sheath?.away ? F.away : 0) | (hero.body.lies ? F.lying : 0) | (hero.iframe ? F.safe : 0) }, hero.body);
     for (const e of enemies) {
       if (!e.alive || e.strings || !e.body.ready || !(e.aware ? n % 4 : (n + e.nid) % 6 === 0)) continue; if (!k.room) { this.show(k.done()); k.begin(this.seat, this.epoch, this.now * 1000); }
       k.add({ id: e.nid, turn: e.turn, x: e.x, z: e.z, yaw: e.yaw, hp: e.hp, eyes: e.eyes, flags: code(e.phase) | (e.guard ? F.guard : 0) | (e.ward ? F.ward : 0) | (e.low ? F.low : 0) | (e.opened > 0 ? F.open : 0) | (e.aware ? F.aware : 0) | (e.asleep ? F.asleep : 0) | (e.lying ? F.lying : 0) }, e.body);

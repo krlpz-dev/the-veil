@@ -113,16 +113,24 @@ export class Stage {
   buildFires(zone) {
     const list = this.lights.fires; list.length = 0;
     this.slots.fill(null);
-    (zone.lights || []).slice(0, ROWS).forEach((l, i) => {
-      const c = l.color || [1, 0.5, 0.2];
-      const f = { kind: l.kind, index: i, pos: new Vector3(l.x, l.y ?? 0.6, l.z), radius: l.radius || 5, intensity: l.intensity ?? 1, color: new Vector3(c[0], c[1], c[2]), light: Math.max(l.y ?? 0.6, 0.5) + 0.35, on: 0, lit: 1, slot: -1, row: i, now: 1 };
-      this.polarFire.build(i, f.pos.x, f.light, f.pos.z, this.occluders, f.radius);
-      list.push(f);
-    });
-    this.polarFire.texture.needsUpdate = true;
-    const U = lightUniforms; if (this.fireMap) this.fireMap.dispose();
-    this.fireMap = U.uFireMap.value = makeFireMap(this.map.rect, list, this.polarFire); U.uFireRect.value.fromArray(this.map.rect);
+    (zone.lights || []).slice(0, ROWS).forEach((l, i) => list.push(this.kindled(l, i)));
+    this.reach();
   }
+  kindled(l, i) {
+    const c = l.color || [1, 0.5, 0.2], f = { kind: l.kind, index: i, pos: new Vector3(l.x, l.y ?? 0.6, l.z), radius: l.radius || 5, intensity: l.intensity ?? 1, color: new Vector3(c[0], c[1], c[2]), light: Math.max(l.y ?? 0.6, 0.5) + 0.35, on: 0, lit: 1, slot: -1, row: i, now: 1 };
+    this.polarFire.build(i, f.pos.x, f.light, f.pos.z, this.occluders, f.radius); return f;
+  }
+  // What each of them reaches on the ground.
+  reach() {
+    this.polarFire.texture.needsUpdate = true; const U = lightUniforms; if (this.fireMap) this.fireMap.dispose();
+    this.fireMap = U.uFireMap.value = makeFireMap(this.map.rect, this.lights.fires.filter((f) => f.row >= 0), this.polarFire); U.uFireRect.value.fromArray(this.map.rect);
+  }
+  // One more, made while they are there: { intensity, remove() }. The trees and the walls throw their shadows from it as they do from the others.
+  fire(l) {
+    const list = this.lights.fires; let i = 0; while (list.some((f) => f.row === i)) i++; if (i >= ROWS) { const [r, g, b] = l.color; return this.pale(l.x, l.y + 0.35, l.z, { ...l, color: [r, g * 0.88, b * 0.75] }); }
+    const f = this.kindled(l, i); f.remove = () => this.puts(f); list.push(f); this.reach(); return f;
+  }
+  puts(f) { f.lit = 0; const { fires } = this.lights, i = fires.indexOf(f), k = this.slots.indexOf(f); if (i >= 0) fires.splice(i, 1); if (k >= 0) this.slots[k] = null; }        // out
   moodOf(id) {
     const b = BIOMES[id] || BIOMES.foret;
     const k = NIGHT[id] || 1, hue = HUE[id] || HUE.cour, by = (c) => c.map((v, i) => v * k * hue[i]);
@@ -135,6 +143,7 @@ export class Stage {
   addCaster(obj) { this.cast.add(obj); }
   removeCaster(obj) { this.cast.remove(obj); }
   sprite(id, x, z, o) { return this.sprites.sprite(id, x, z, o); }
+  stain(id, x, z, o) { return this.paint.add?.({ id, x, z, ...o }) || null; }
 
   // ---- size
   resize(cssW, cssH, dpr = 1) {
@@ -231,7 +240,7 @@ export class Stage {
   }
   // A light that goes about: { pos, radius, intensity, lit, remove() }. No wall stops it, and it does not tremble. It lasts as long as the place does.
   pale(x, y, z, { radius = 4, intensity = 1, color = [0.9, 1, 1.06] } = {}) {
-    const list = this.lights.fires, f = { kind: 'pale', index: 0, pos: new Vector3(x, y, z), radius, intensity, color: new Vector3(...color), light: y, on: 1, lit: 1, slot: -1, row: -1, now: 1, channel: NOWHERE, remove: () => { f.lit = 0; const i = list.indexOf(f), k = this.slots.indexOf(f); if (i >= 0) list.splice(i, 1); if (k >= 0) this.slots[k] = null; } };
+    const list = this.lights.fires, f = { kind: 'pale', index: 0, pos: new Vector3(x, y, z), radius, intensity, color: new Vector3(...color), light: y, on: 1, lit: 1, slot: -1, row: -1, now: 1, channel: NOWHERE, remove: () => this.puts(f) };
     list.push(f); return f;
   }
   // The fires that matter, faded in and out so that none ever pops.
