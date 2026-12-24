@@ -1,8 +1,12 @@
-import { maskInk } from './press.js';
+import { grid, maskInk } from './press.js';
+
+// The size, in css px, at which one pixel of the blackletter is so many whole pixels of the screen, the nearest to what is wished: its letters are only sharp there.
+const EM = 21, WISH = 24, sharp = (wish) => (EM * Math.max(1, Math.round((wish / EM) * grid.dpr))) / grid.dpr;
 
 // A sentence in ink: the words come one after the other, dot by dot, and the letters stay sharp.
+//   gothic in cls     in the blackletter of the names of his skills: whatever is said low on the screen.   size: css px, about
 export class Say {
-  constructor(text = '', cls = '') { this.el = document.createElement('p'); this.el.className = 'ink ' + cls; this.v = 0; this.write(text); }
+  constructor(text = '', cls = '', { size = WISH } = {}) { this.el = document.createElement('p'); this.el.className = 'ink ' + cls; this.v = 0; if (/\bgothic\b/.test(cls)) this.el.style.fontSize = `${sharp(size)}px`; this.write(text); }
   write(text) {
     this.text = text; this.el.textContent = ''; this.words = [];
     // Non-breaking before high punctuation, so that no line starts with it.

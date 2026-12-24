@@ -92,6 +92,7 @@ const CSS = `
 .veil .pick3{display:flex;gap:10px;justify-content:center}
 .veil .pick3.high{flex-direction:column}
 .veil .his{position:absolute;left:0;right:0;padding:0 34px;text-align:center;font-size:21px;line-height:1.25;color:#d8d0ba;text-wrap:balance;pointer-events:none;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}
+.veil .gothic{font-family:Veil12,VeilText,serif;font-kerning:none;line-height:1.12;color:#e0d8c2;text-shadow:0 0 2px #0b0b0c,0 0 3px #0b0b0c,0 0 5px #0b0b0c,0 1px 10px #0b0b0c,0 0 20px #0b0b0c}
 .veil .sum3 .dots{margin-right:-15px}
 .veil .flies{left:0;top:0;z-index:3;pointer-events:none}
 .veil .others{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px}

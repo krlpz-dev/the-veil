@@ -177,7 +177,7 @@ export class UI {
     const old = this.line; this.line = null;
     if (old) { old.run?.stop(); const from = old.say.v; this.clock.run(0.22, (k) => old.say.fade(Math.max(k, 1 - from))).then(() => old.say.el.remove()); }
     if (!text) return; this.noted?.();
-    const say = new Say(text, 'whisper'), me = { say }; this.line = me; this.root.insertBefore(say.el, this.turn);
+    const say = new Say(text, 'gothic whisper'), me = { say }; this.line = me; this.root.insertBefore(say.el, this.turn);
     const h = this.vh, y = where === 'high' ? 0.16 : where === 'mid' ? 0.6 : 0.8;
     say.el.style[where === 'high' ? 'top' : 'bottom'] = where === 'high' ? `calc(${Math.round(h * y)}px + var(--t))` : `calc(${Math.round(h * (1 - y))}px + var(--b))`;
     say.el.setAttribute('role', 'status');

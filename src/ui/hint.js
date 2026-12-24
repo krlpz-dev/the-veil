@@ -35,7 +35,7 @@ export function hint(ui, key, at = null) {
   if (ui.line) ui.whisper(null); // one sentence at a time: the last one to speak has the floor
 
   const el = document.createElement('div'); el.className = 'at gest'; el.style.cssText = 'inset:0;pointer-events:none'; ui.root.insertBefore(el, ui.turn);
-  const say = new Say(text, 'whisper'); say.el.style.bottom = `calc(${Math.round(ui.vh * 0.105)}px + var(--b))`; say.el.setAttribute('role', 'status'); el.append(say.el);
+  const say = new Say(text, 'gothic whisper'); say.el.style.bottom = `calc(${Math.round(ui.vh * 0.105)}px + var(--b))`; say.el.setAttribute('role', 'status'); el.append(say.el);
   const where = g.spot ? () => g.spot(ui) : at, first = where?.() || null, prints = []; let x0 = first ? first.x : ui.vw * (g.x ?? 0.5), y0 = first ? first.y : ui.vh * (g.y ?? 0.5);
   let ring = null;
   if (g.ring) { // where the thumb rests, a stick is born

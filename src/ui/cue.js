@@ -64,7 +64,7 @@ class Hand extends Sheet {
 export function cues(ui, list) {
   const el = document.createElement('div'); el.className = 'cues'; let ink = 0, called = 0;
   const all = list.map(({ way, text, fn }) => {
-    const b = document.createElement(fn ? 'button' : 'div'), hand = new Hand(way), say = new Say(text, ''); b.className = 'cue'; if (fn) { b.type = 'button'; b.setAttribute('aria-label', text); ui.tap(b, fn, { after: 0.3, sound: null }); }
+    const b = document.createElement(fn ? 'button' : 'div'), hand = new Hand(way), say = new Say(text, 'gothic'); b.className = 'cue'; if (fn) { b.type = 'button'; b.setAttribute('aria-label', text); ui.tap(b, fn, { after: 0.3, sound: null }); }
     b.append(hand.canvas, say.el); el.append(b); return { way, b, hand, say, lit: 0, bright: null };
   });
   ui.clock.add((dt, t) => {

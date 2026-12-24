@@ -38,7 +38,7 @@ export async function dip(ui, page) {
   // Where a finger finds them: css px of the page.
   const box = (w) => { const H = ui.vh, mid = ui.vw / 2, o = fits(TOUCH[where(w)]); return { x: mid + (o.x - o.w / 2) * H, y: (o.y - o.h / 2) * H, w: o.w * H, h: o.h * H }; };
   const fit = () => { scene.fit(); for (const w of spots) { const b = box(w), o = all[w]; if (o && !given) o.h.tall = (o.at = fits(REST[where(w)])).tall; plates[w].style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`; } if (said) said.el.style.top = `${LINE * ui.vh}px`; };
-  if (page.asks) { said = new Say(page.asks, 'his'); el.append(said.el); clock.run(0.55, (k) => said?.set(k), { delay: TELLS }); } fit();
+  if (page.asks) { said = new Say(page.asks, 'gothic his'); el.append(said.el); clock.run(0.55, (k) => said?.set(k), { delay: TELLS }); } fit();
   // What the painting cannot show lies there all the same, or at least its name.
   for (const w of spots) if (!all[w]) art(w).then((a) => { const b = box(w); plates[w].append(a && a.width > 1 ? copy(a, b.w, b.h) : new Word(name(w), { face: 'small', size: 30, seed: 3, worn: 0.3 }).el); }, () => {});
 

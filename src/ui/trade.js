@@ -57,7 +57,7 @@ export async function trade(ui, page) {
   let spots = null; const drops = (q) => { q.l.remove(); q.b.remove(); }, dear = () => { for (const q of lie) q.c.classList.toggle('dear', mode === 'buy' && q.o.cost > page.coins); };
   // One line of his, over his knees. stays: seconds, 0 as long as nothing else is said.
   function says(text, late = 0, stays = STAYS) {
-    const old = said; said = null; if (old) clock.run(0.2, (k) => old.fade(k)).then(() => old.el.remove()); if (!text) return; const s = (said = new Say(text, 'his')); el.append(s.el); s.el.style.top = `${scene.at(0.5, stays ? LINE : 0.76, NEAR).y}px`;
+    const old = said; said = null; if (old) clock.run(0.2, (k) => old.fade(k)).then(() => old.el.remove()); if (!text) return; const s = (said = new Say(text, 'gothic his')); el.append(s.el); s.el.style.top = `${scene.at(0.5, stays ? LINE : 0.76, NEAR).y}px`;
     clock.run(0.55, (k) => s.set(k), { delay: late }); if (stays) clock.run(0.7, (k) => s.fade(k), { delay: late + stays }).then(() => { s.el.remove(); if (said === s) said = null; });
   }
   function turn(m) { if (over || near || m === mode) return; mode = m; words.forEach((b) => b.set()); scene.rush = 0.35; glance = 4; down = 0.9; audio?.stuff?.('cloth', { dur: 0.3, gain: 0.32, rate: 0.9 }); lays(0.05); }
