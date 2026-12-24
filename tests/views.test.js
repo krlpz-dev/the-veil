@@ -10,12 +10,12 @@ import { Views } from '../src/game/views.js';
 const file = (n) => existsSync(new URL(`../public/assets/ui/${n}.webp`, import.meta.url));
 
 // Only what it reads of the game.
-function world({ biome = 'foret', kind = 'solitude', spawns = [], place = 4, net = null, seen = [] } = {}) {
+function world({ biome = 'foret', kind = 'solitude', spawns = [], place = 4, net = null, seen = [], due = true } = {}) {
   const heard = {}, shown = [], ctx = {
-    bus: { on: (n, f) => { (heard[n] ||= []).push(f); return () => { heard[n] = heard[n].filter((g) => g !== f); }; } }, build: { biome, kind, spawns }, node: { place }, meta: { views: seen }, enemies: [], net, hero: { alive: true, phase: 'free', light: 1 },
+    bus: { on: (n, f) => { (heard[n] ||= []).push(f); return () => { heard[n] = heard[n].filter((g) => g !== f); }; } }, build: { biome, kind, spawns }, node: { place }, meta: { views: seen, road: { n: 9, view: due ? 0 : 10, meet: 0, met: [] } }, enemies: [], net, hero: { alive: true, phase: 'free', light: 1 },
     ui: { busy: false, brings: async () => ({}) }, director: { engaged: 0, crowd: 0, holders: [], kills: 0, visible: () => true, masked: () => false }, mind: {}, kit: {},
   };
-  const run = { ctx, state: 'place', playing: true, g: {}, co: {}, script() {} }, v = new Views(run); v.shows = (id) => { v.here = true; v.since = 0; v.shown.add(id); shown.push(id); };
+  const run = { ctx, state: 'place', playing: true, g: {}, co: {}, script() {} }, v = new Views(run); v.rng.chance = () => true; v.shows = (id) => { v.here = true; v.since = 0; v.shown.add(id); shown.push(id); };
   return { ctx, v, shown, says: (n, e = {}) => (heard[n] || []).forEach((f) => f(e)), async waits(s) { await new Promise((ok) => { setTimeout(ok, 0); }); for (let t = 0; t < s; t += 0.1) v.update(0.1); } };
 }
 
@@ -33,9 +33,14 @@ test('he comes into another country and sees it once, one view in one place', as
   w.says('rift', { what: 'open' }); await w.waits(60); assert.equal(w.shown.length, 1);
 });
 
-test('not the same one twice in a life, and those he has never seen come first', async () => {
-  const lady = Object.keys(VIEWS).filter((id) => VIEWS[id].when === 'lady' && (!VIEWS[id].lands || VIEWS[id].lands.includes('foret'))), w = world({ kind: 'silence', seen: lady.slice(1) });
-  for (let i = 0; i < lady.length + 2; i++) { w.v.enter(w.ctx.build); w.v.asks('lady'); await w.waits(3); } assert.equal(w.shown[0], lady[0]); assert.deepEqual([...w.shown].sort(), [...lady].sort());
+test('nothing before it is time, and nothing where somebody waits beside the way', async () => {
+  for (const o of [{ due: false }, { marks: { meet: {} } }, { marks: { trader: {} } }]) { const w = world(o); w.ctx.build.marks = o.marks; w.v.since = 99; w.v.enter(w.ctx.build); await w.waits(40); w.v.since = 99; w.says('rift', { what: 'open' }); await w.waits(9); assert.equal(w.shown.length, 0, JSON.stringify(o)); }
+});
+
+test('not the same one twice in a life, those he has never seen come first, and the others after a long time only', async () => {
+  const lady = Object.keys(VIEWS).filter((id) => VIEWS[id].when === 'lady' && (!VIEWS[id].lands || VIEWS[id].lands.includes('foret'))), w = world({ kind: 'silence', seen: lady.slice(1) }); w.ctx.meta.runs = 5; w.ctx.meta.road.lives = Object.fromEntries(lady.slice(1).map((id) => ['view.' + id, 3]));
+  for (let i = 0; i < lady.length + 2; i++) { w.v.enter(w.ctx.build); w.v.asks('lady'); await w.waits(3); } assert.deepEqual(w.shown, [lady[0]]);
+  const others = Object.keys(VIEWS).filter((id) => !lady.includes(id)).slice(0, 31), h = world({ kind: 'silence', seen: [lady[0], ...others, ...lady.slice(1)] }); h.ctx.meta.runs = 30; h.ctx.meta.road.lives = Object.fromEntries(lady.map((id, i) => ['view.' + id, i ? 20 : 19])); for (let i = 0; i < 3; i++) { h.v.enter(h.ctx.build); h.v.asks('lady'); await h.waits(3); } assert.deepEqual(h.shown, [lady[0]]);
 });
 
 test('a landscape waits until nobody is after him, and never comes while somebody holds him', async () => {

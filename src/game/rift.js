@@ -18,7 +18,7 @@ import { DIPPED } from './regard.js';
 //   the living who stay in it for a moment belong to what hunts him, from then on
 //   he         can kneel at its shore, once, and put something in it (ui/dip.js). His left hand: his calls have all their strength again, or there is a bone at the bottom, and he pays with his mind.
 //              Or the cape he has on: it comes out black. What hunts him does not see him well under it, and he pays with his mind for as long as he wears it (VEILED, data/wear.js)
-const FIRST = 0.08, MORE = 0.075, LACKS = 0.05, MOST = 0.8;                    // how likely it is in a place: when it hardly looks at him, for each level of the regard, for each place without one
+const FIRST = 0.03, MORE = 0.03, LACKS = 0.02, MOST = 0.45;                    // how likely it is in a place: when it hardly looks at him, for each level of the regard, for each place without one
 const PLACES = new Set(['solitude', 'meute', 'embuscade', 'page', 'feu']), CALM = new Set(['solitude', 'page']);
 const SIGN = 4.6, PUSH = [0.5, 1.9, 3.3], RUNS = [0.5, 0.85, 1.25], OPENS = [0.022, 0.030, 0.038];      // seconds; when it pushes; how far the cracks have run then (radii) and half their width (metres)
 const RISES = 3.8, FULL = 0.7, CREEPS = 0.1, SLOWLY = 26, WIDE = 0.06;                  // seconds until it is there; how far it comes (the cracks go further); what it still gains afterwards, and in how long; half the width of an open crack

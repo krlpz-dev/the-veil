@@ -9,6 +9,7 @@ import { campNames } from './camps.js';
 import { defaultBudget } from './garrison.js';
 import { MEETS, suits } from '../data/meets.js';
 import { SIGNS, shown } from '../data/signs.js';
+import { LADY, ROAD, SIGN, comesBack, isNew, longAgo } from '../data/seldom.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
@@ -16,8 +17,9 @@ const LEADS = { foret: ['village', 'ruines', 'falaises'], village: ['foret', 'ru
 const STARTS = Object.entries(SCENES).flatMap(([land, l]) => Object.keys(l).filter((k) => l[k].wake).map((k) => [land, k]));
 const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14 };
 const LEARNS = [3, 4], APART = 2, OFTEN = 0.6;                                  // the first page is offered there, counted from 0, so that he has time to become somebody else; places between two of them, and then how often there is one
-const FOLLOWS = [3, 5], AGAIN = [3, 4], SITS = { feu: 3, solitude: 2 };          // whoever sells: where he is met first, counted from 0, and how many places later he is met again; where he sits down
-const FIRST = [1, 2], BETWEEN = [2, 3], ALSO = 0.26;                              // those one meets once (src/data/meets.js): where the first of them is, counted from 0, and how many places there are from one to the next; how often whoever can also be found where a pack was is there at all: he would be there every time
+const FOLLOWS = [3, 5], AGAIN = [6, 8], SITS = { feu: 3, solitude: 2 };          // whoever sells: where he is met first, counted from 0, and how many places later he is met again; where he sits down
+const ALSO = 0.26;                                                               // how often whoever can also be found where a pack was is among them: he would be there every time
+const FIRST = 1;                                                                // nobody stands beside the way before that place, counted from 0: he has to learn how to walk
 const KNEELS = 'ruines';
 const FORK = 0.68, STRANGE = 0.14;                                              // how often two ways lead out when what comes next allows it; how often somebody does not belong there
 
@@ -75,16 +77,21 @@ function follows(steps, r, always) {
   sits(last);
 }
 
-// Strangers beside the way, one here, one there, never the same twice. Of two ways, the other one leads to him as well when he could be there too. only: the one a tester wants to see, everywhere.
-function strangers(steps, r, only) {
-  if (only) { for (const n of steps.flat()) if (suits(n, only)) n.meet = only; return; }
-  const chance = (key) => r.next() * steps.filter((l) => l.some((n) => suits(n, key))).length ** 0.35, left = Object.keys(MEETS).filter((key) => MEETS[key].calm || r.chance(ALSO)).map((key) => [chance(key), key]).sort((a, b) => a[0] - b[0]).map((e) => e[1]); let i = r.int(...FIRST);      // whoever can only be in a few places comes before the others
-  while (left.length && i < steps.length - 2) { const k = left.findIndex((key) => steps[i].some((n) => suits(n, key))); if (k < 0) { i++; continue; } const [key] = left.splice(k, 1); for (const n of steps[i]) if (suits(n, key)) n.meet = key; i += r.int(...BETWEEN); }
+// A stranger beside the way: one in a life at most, and in most lives nobody. When: src/data/seldom.js. Those he has never met come first, and whoever can only be in a few countries before the others.
+// Of two ways, the other one leads to him as well when he could be there too. only: the one a tester wants to see, everywhere.
+function strangers(steps, r, only, meta) {
+  const { n, meet, met } = meta.road || ROAD;
+  if (only) { for (const q of steps.flat()) if (suits(q, only)) q.meet = only; return; }
+  const all = Object.keys(MEETS).filter((key) => !(n < MEETS[key].late) && longAgo(meta, 'meet.' + key, 1) && (MEETS[key].calm || r.chance(ALSO))), fresh = all.filter((key) => !met.includes(key)), old = comesBack(met, (key) => MEETS[key].dear).filter((key) => all.includes(key)), wants = isNew(met.length, r) ? [fresh, old] : [old, fresh];
+  for (let i = Math.max(FIRST, meet - n); i < steps.length - 2; i++) for (const l of wants) {
+    const some = l.filter((key) => steps[i].some((q) => suits(q, key))).map((key) => [key, (MEETS[key].dear ? 2 : 1) / MEETS[key].lands.length]); if (!some.length) continue;
+    let v = r.next() * some.reduce((a, e) => a + e[1], 0); const [key] = some.find((e) => (v -= e[1]) <= 0) || some[0]; for (const q of steps[i]) if (suits(q, key)) q.meet = key; return;
+  }
 }
 
-// Then what is only there to be seen, where nobody waits for him. Of two ways, the other one has it as well when it can.
+// Then what is only there to be seen, where nobody waits for him, and not in every life. Of two ways, the other one has it as well when it can.
 function signs(steps, r) {
-  for (const key of Object.keys(SIGNS)) { const free = steps.filter((l) => l.some((n) => !n.sign && shown(n, key))); if (free.length) for (const n of r.pick(free)) if (!n.sign && shown(n, key)) n.sign = key; }
+  for (const key of Object.keys(SIGNS)) { if (!r.chance(SIGN)) continue; const free = steps.filter((l) => l.some((n) => !n.sign && shown(n, key))); if (free.length) for (const n of r.pick(free)) if (!n.sign && shown(n, key)) n.sign = key; }
 }
 
 // The dead knight of the nave, about halfway, if he crosses the ruins there: where the way goes through him when there is such a place, else on one way out of two. Nobody else is there: he comes after all those one can meet, and takes nobody's place.
@@ -115,8 +122,8 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   const wish = steps.flat().filter((n) => !n.scene).map((n, i) => ({ n, i, names: n.kind === 'depart' && from[1] ? [from[1]] : sceneNames(n.biome, n.kind, n.exits.length).filter((q) => n.place > 1 || !SCENES[n.biome][q].people) })).sort((a, b) => a.names.length - b.names.length || a.i - b.i);
   for (const { n, names } of wish) { const left = names.filter((q) => !used.has(ideaOf(n.biome, q))); n.scene = r.pick(left.length ? left : names); used.add(ideaOf(n.biome, n.scene)); }
   // The white lady shows herself in the silent places.
-  for (const n of steps.flat()) if (n.kind === 'silence') n.lady = r.chance(0.7);
-  strangers(steps, makeRng(hash(seed, 577)), meet);
+  for (const n of steps.flat()) if (n.kind === 'silence') n.lady = r.chance(LADY);
+  strangers(steps, makeRng(hash(seed, 577)), meet, meta);
   if (steps.flat().some((n) => n.meet === 'dame_eau')) for (const n of steps.flat()) if (n.kind === 'silence') n.lady = false;                    // she shows herself once in a life
   knight(steps, makeRng(hash(seed, 617)));
   signs(steps, makeRng(hash(seed, 601)));

@@ -1,0 +1,32 @@
+import { clamp } from '../core/mathx.js';
+import { hash, makeRng } from '../core/rng.js';
+
+// How rare the rare things are. All of it is here, and it is counted in places he has walked through in all his lives, never in lives: some of them are over after three places.
+// The more he has seen, the longer he waits for the next one, so that there is still something he does not know after thirty hours (about fifteen hundred places). tests/seldom.test.js walks that far.
+//   road    what his save remembers of it (meta.js): n, the places so far; meet, view: before which of them there is no stranger, no painting; met: the strangers he has spoken to, the last one at the end; lives: { 'view.oeil': 12 }, in which of his lives each rare thing came last
+export const ROAD = { n: 0, meet: 3, view: 2, met: [], lives: {} };
+// Nothing rare comes twice in a life, nor again before so many others are over. key: 'view.oeil', 'meet.porte', or a name of its own. ahead: 1 for whoever draws a life that has not begun yet (plan.js).
+// Once it has come: run.keeps(key).
+export const LIVES = 10;
+export const longAgo = ({ road, runs = 0 }, key, ahead = 0) => { const was = road?.lives?.[key]; return was === undefined || runs + ahead - was > LIVES; };
+const between = (n, of, a, b) => makeRng(hash(n, of)).range(a, b);
+
+// Strangers (meets.js): places from one to the next, for whoever knows none of them, and how many more for each one he knows. One in a life at most.
+const MEET = { from: 12, more: 2, most: 50, loose: 0.3 };
+export const nextMeet = ({ n, met }) => n + Math.round(Math.min(MEET.most, MEET.from + MEET.more * met.length) * between(n, 53, 1 - MEET.loose, 1 + MEET.loose));
+// Is it one he does not know yet? For so many of them always, and then less and less often.
+const NEW = [[5, 1], [12, 0.5], [Infinity, 0.34]];
+export const isNew = (known, r) => r.chance(NEW.find(([k]) => known < k)[1]);
+// Which of them can come back, when it is long ago: those he met before the others, and those something else depends on (`dear`).
+export const comesBack = (met, dear) => met.filter((key, i) => i < met.length / 2 || dear(key));
+
+// Paintings that fill the picture (views.js): places from one to the next, for whoever has seen none of them and for whoever has seen them all, however many there are.
+const VIEW = { from: 8, most: 100, loose: 0.35 };
+export const AGAIN = 0.03;                                                        // one he has already seen: how often it comes back, where a new one would have come. Hardly ever: otherwise those that can happen anywhere would leave no room for the others
+export const nextView = (n, share) => n + Math.round((VIEW.from + (VIEW.most - VIEW.from) * clamp(share)) * between(n, 59, 1 - VIEW.loose, 1 + VIEW.loose));
+
+export const LADY = 0.25;                                                        // the White Lady: how often she is in a silent place
+export const SIGN = 0.15;                                                        // each of the signs of the way (signs.js): how often it is somewhere in a life
+export const CASKET = 0.02;                                                      // a corrupted jewel: how often there is room for its casket in a place
+// A save from before all this. knows: the strangers of his grimoire. Nothing rare waits for him at the door.
+export const roadOf = (met, views, share, runs) => { const r = { ...ROAD, met, lives: Object.fromEntries([...met.map((k) => 'meet.' + k), ...views.map((k) => 'view.' + k)].map((k) => [k, runs])) }; return { ...r, meet: Math.round(nextMeet(r) / 2), view: Math.round(clamp(nextView(0, share) / 2, 4, 20)) }; };

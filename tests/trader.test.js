@@ -19,12 +19,12 @@ function there({ step = 5, seed = 5, coins = 0, weapon = 'epee' } = {}) {
   const h = g.ctx.hero; h.auto = null; h.place(0, 6, Math.PI); if (coins) g.ctx.things.earn(coins); run(g, 0.3); return g;
 }
 
-test('he is met early, then again and again, always at the last fire, and never where somebody fights', () => {
+test('he is met early, then now and then, always at the last fire, and never where somebody fights', () => {
   let met = 0; const first = [], apart = [], N = 400, share = (l, f) => l.filter(f).length / l.length; for (let seed = 1; seed <= N; seed++) {
     const { steps } = planRun(seed), at = steps.map((l, i) => (l.some((n) => n.trader) ? i : -1)).filter((i) => i >= 0), last = steps.length - 2; met += at.length; assert.ok(at.length >= 2 && at.length <= 6, `${at.length} times`); first.push(at[0]); for (let k = 1; k < at.length; k++) apart.push(at[k] - at[k - 1]);
     if (steps[last].some((n) => n.kind === 'feu')) assert.equal(at.at(-1), last); for (const n of steps.flat()) { if (n.trader) assert.match(n.kind, /feu|solitude/); for (const x of n.exits) assert.equal(!!x.trader, !!steps.flat().find((q) => q.id === x.to).trader, 'the way that leads to him says so'); }
   }
-  assert.ok(Math.min(...first) === 3 && share(first, (i) => i <= 5) > 0.95, 'one does not wait for him'); assert.ok(Math.min(...apart) >= 2 && share(apart, (d) => d <= 5) > 0.95, 'nor for long'); assert.ok(met / N > 2.8 && met / N < 4.6, `${met / N} times in a life`); assert.deepEqual(planRun(9), planRun(9));
+  assert.ok(Math.min(...first) === 3 && share(first, (i) => i <= 5) > 0.95, 'one does not wait for him'); assert.ok(Math.min(...apart) >= 2 && share(apart, (d) => d <= 10) > 0.95, 'nor for ever'); assert.ok(met / N > 2 && met / N < 3.4, `${met / N} times in a life`); assert.deepEqual(planRun(9), planRun(9));
 });
 
 test('everybody sees the same things on his cloth: one for the wounds first, no two alike, all of them sold for something', () => {

@@ -1,3 +1,6 @@
+import { MEETS } from '../data/meets.js';
+import { roadOf } from '../data/seldom.js';
+import { VIEWS } from '../data/views.js';
 import { bus } from '../core/bus.js';
 import * as texts from '../data/texts.js';
 import { BODY } from '../data/texts.js';
@@ -38,6 +41,7 @@ export class Game {
       makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts), makeDog: () => kit.newDog?.(this.ctx.stage) ?? new Dog(),
       scorch: (e, dmg) => this.scorch(e, dmg),
     };
+    if (!ctx.meta.road) ctx.meta = { ...ctx.meta, road: roadOf(Object.keys(MEETS).filter((key) => ctx.profile.knows?.('people.' + key)), ctx.meta.views, ctx.meta.views.length / Object.keys(VIEWS).length, ctx.meta.runs) };
     this.time = 0; this.haste = 1; this.paused = 0; this.speed = 1; this.god = false; this.duel = 1; this.blow = null; this.idle = 0; this.owedSim = this.owedReal = 0;
     ctx.stage.hero = { x: 0, y: 0, z: 0 };
     ctx.hero = new Player(ctx);

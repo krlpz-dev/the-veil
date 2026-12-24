@@ -64,7 +64,7 @@ export class Party {
   // ---- when it begins ---------------------------------------------------------------------------------------------------
   // The first of them has touched the eye: it opens on all the phones at once, and not when his own has finished.
   async begins() { if (!this.guest && this.state !== 'open') return; if (this.guest && this.me < 0) { this.close(); return; } const game = await this.game; if (game && this.first && this.others.length && !(this.life && game.run.life === this.life)) this.launch(game.run); }
-  launch(run) { const m = run.ctx.meta, start = { k: 'start', life: this.life + 1, seed: run.seed, at: run.asked, meta: { runs: m.runs, deaths: m.deaths, victories: m.victories, depth: m.depth, last: m.last } }; for (const o of this.others) this.link.say(start, o.id); this.start(start, true); }
+  launch(run) { const m = run.ctx.meta, start = { k: 'start', life: this.life + 1, seed: run.seed, at: run.asked, meta: { runs: m.runs, deaths: m.deaths, victories: m.victories, depth: m.depth, last: m.last, road: m.road } }; for (const o of this.others) this.link.say(start, o.id); this.start(start, true); }
   // Called by the game each time a life is about to open. False: not yet, or not like this; whoever is first will say when.
   through(run) {
     if (this.life && run.life === this.life) return true; if (this.state === 'alone' || this.state === 'opening') return true;

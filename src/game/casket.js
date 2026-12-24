@@ -6,7 +6,7 @@ import { standing } from '../gfx/small.js';
 import { kneels, reads, rises } from './reach.js';
 import { thing } from './things.js';
 
-// A casket, and a corrupted jewel in it. It is there when the place has room for one (src/world/caches.js) and when a jewel that he has not got is already in his grimoire. One in a life at most.
+// A casket, and a corrupted jewel in it. It is there when the place has room for one (src/world/caches.js) and when a jewel that he has not got is already in his grimoire. One in a life at most, and first those he has never had.
 // Each player of a shared game has his own book, so he has his own casket: the others do not see it.
 const SEES = 5.5, WIDE = 2.6, HIGH = 0.045, GLINTS = [2.4, 4.2], OPENS = 0.7;                 // metres: from where one sees it shine; how much larger it is than it would be, or nobody would see it; seconds between two glints; how long the lid takes
 export class Casket {
@@ -21,7 +21,7 @@ export class Casket {
   enter(build) {
     this.clear(); const at = build.marks?.casket, { things } = this.ctx; if (!at || (this.found && !this.sure)) return;
     const l = (this.sure && JEWELS[this.sure] ? [this.sure] : this.known).filter((id) => !things.has(id)); if (!l.length) return;
-    const m = (this.mark = this.run.marks.add('casket', at)); m.jewel = makeRng(hash(this.run.seed, build.seed ?? 1, 419)).pick(l); m.far = SEES; m.shine = GLINTS[0]; this.stands('casket'); this.ctx.ui.brings?.(JEWELS[m.jewel].art);
+    const m = (this.mark = this.run.marks.add('casket', at)); const { profile } = this.ctx, fresh = l.filter((id) => !profile?.knows?.('jewels.' + id)); m.jewel = makeRng(hash(this.run.seed, build.seed ?? 1, 419)).pick(fresh.length ? fresh : l); m.far = SEES; m.shine = GLINTS[0]; this.stands('casket'); this.ctx.ui.brings?.(JEWELS[m.jewel].art);
   }
   stands(id) {
     const { stage, hero } = this.ctx, by = hero.body?.weapons?.small, m = this.mark; this.mesh?.removeFromParent(); this.mesh = null; if (!by?.shape || !stage.scene) return;

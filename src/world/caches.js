@@ -3,6 +3,7 @@
 // It is put down last, when everything else has its place, and from its own numbers: nothing that was there before moves.
 import { hash, makeRng } from '../core/rng.js';
 import { clamp } from '../core/mathx.js';
+import { CASKET } from '../data/seldom.js';
 import { FROM } from '../anim/opens.js';
 import { shape } from './shapes.js';
 
@@ -18,7 +19,7 @@ const WHERE = { foret: { bag: 4, cairn: 4, bones: 3, folded: 2, chest: 1 }, vill
 const NONE = 0.28, TWO = 0.24;                                                    // how often there is nothing, and how often there are two
 const TRIES = { village: 360 }, OFF = 1.9, DOOR = 7, OUT = 3.6, OTHERS = 1.9, THINGS = 2.3, SUBJECT = 3.6, APART = 6;  // how many spots are looked at (90 elsewhere: between houses there is less room beside the way); metres: from the way, from where he comes in, from the ways out, from somebody, from what else there is to find, from what the place is about, from another one
 const CANDLE = 0.3, TRAIL = 0.4;                                                  // how often a flame still burns beside it, and how often whoever hid it was bleeding
-const RARE = 0.07, DEEP = 4;                                                      // how often a place has room for a casket, and from which place of a life on. Whether there is one is for the game to say (src/game/casket.js)
+const DEEP = 4;                                                                   // from which place of a life on there can be room for a casket (how often: CASKET, src/data/seldom.js). Whether there is one is for the game to say (src/game/casket.js)
 const r2 = (v) => Math.round(v * 1000) / 1000;
 
 export function caches(d) {
@@ -30,7 +31,7 @@ export function caches(d) {
 }
 // Where a casket with a corrupted jewel would stand: as well hidden as the rest, and from its own numbers. marks.casket { x, z }. node.casket: somebody wants to see one.
 export function casket(d) {
-  const { node, marks } = d; if (node.kind === 'depart' || node.kind === 'boss') return; const r = makeRng(hash(node.seed, 409)); if (!node.casket && (r.next() > RARE || !(node.place >= DEEP))) return;
+  const { node, marks } = d; if (node.kind === 'depart' || node.kind === 'boss') return; const r = makeRng(hash(node.seed, 409)); if (!node.casket && (r.next() > CASKET || !(node.place >= DEEP))) return;
   d.flood(0.42); const p = spot(d, r, 'casket', marks.caches || []); if (p) marks.casket = { x: r2(p.x), z: r2(p.z), flip: p.flip };
 }
 function draw(r, w) { let s = 0, q; for (const k in w) s += w[k]; q = r.next() * s; for (const k in w) if ((q -= w[k]) <= 0) return k; return Object.keys(w).pop(); }

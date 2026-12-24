@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wrapPi } from '../src/core/mathx.js';
 import { SIGNS, shown } from '../src/data/signs.js';
+import { SIGN } from '../src/data/seldom.js';
 import { generateZone } from '../src/world/generate.js';
 import { planRun } from '../src/world/plan.js';
 import { field, makeGame } from './harness.js';
@@ -21,7 +22,7 @@ test('each sign once in a run at most, where nobody else waits', () => {
     const { steps } = planRun(seed), at = {}; steps.forEach((l, i) => { for (const q of l) if (q.sign) { assert.ok(shown(q, q.sign), `${q.sign} in ${q.biome} ${q.kind}`); (at[q.sign] ||= new Set()).add(i); if (q.sign === 'fresque' && generateZone(q).marks.fresque) walls++; } });
     for (const k in at) { assert.equal(at[k].size, 1, k); n[k]++; }
   }
-  for (const k of Object.keys(SIGNS)) assert.ok(n[k] > 80, `${k}: ${n[k]}`); assert.ok(walls > 105, `${walls} walls`);
+  for (const k of Object.keys(SIGNS)) assert.ok(n[k] > 80 * SIGN && n[k] < 200 * SIGN * 1.5, `${k}: ${n[k]}`); assert.ok(walls > 105 * SIGN, `${walls} walls`);
 });
 
 test('those who wait are all turned the same way: up the road, but one who has turned round', () => {

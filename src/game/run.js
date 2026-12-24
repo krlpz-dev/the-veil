@@ -114,7 +114,7 @@ export class Run {
     if (this.tells && this.hidden && !this.told && !this.fell) { this.told = this.telling = true; this.co.run(this.before()); return; }
     if (this.telling) return;
     this.state = 'place'; this.playing = !this.hidden; this.started = g.time;
-    g.remember(ctx.kit.meta.startRun); ctx.bus.emit('life', {});
+    g.remember(ctx.kit.meta.startRun); this.walked(); ctx.bus.emit('life', {});
     this.ambience(1.6); ctx.audio.theme?.(null, { fade: 7 }); ctx.ui.reveal?.();
     this.co.run(this.wake());
     if (this.fell) { this.fell = false; this.lines.deeper(ctx.meta.depth); }       // it is not quite the same night any more
@@ -146,6 +146,11 @@ export class Run {
     ctx.bus.emit('zone', { build: b, node }); net?.entered();
   }
 
+  // One place more on his way. A life that somebody tries by its address does not count.
+  get tried() { const { step, kind, weapon } = this.asked || {}; return step > 1 || !!kind || !!weapon; }
+  // Something rare has come, and stays away for many lives (src/data/seldom.js).
+  keeps(key) { if (!this.tried) this.g.remember(this.ctx.kit.meta.keeps, key); }
+  walked() { if (!this.tried) this.g.remember(this.ctx.kit.meta.walks, !!this.meets.who && !!this.meets.at); }
   arrive() {
     const { hero, build } = this.ctx, e = build.entry;
     hero.auto = { x: e.x + Math.sin(e.yaw) * 1.3, z: e.z + Math.cos(e.yaw) * 1.3, speed: 1.7 };
@@ -194,7 +199,7 @@ export class Run {
     if (wait) yield wait;                                                     // a slow network: one simply walks a little longer
     this.dusk = +(next.biome !== from); this.build(next, followers); this.air(1);
     yield 0.06;                                                               // the first picture of a place is the slowest: nobody sees it
-    this.state = 'place'; this.playing = true;
+    this.state = 'place'; this.playing = true; this.walked();
     this.ambience();
     this.arrive();
     yield* tween(BIOMES[ctx.build?.biome]?.air?.out || OUT, (k) => this.air((1 - k) ** 1.25));

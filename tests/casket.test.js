@@ -25,7 +25,7 @@ test('there is rarely room for one, never early, and nothing that was there befo
     const node = { biome, kind: 'solitude', seed: s * 7919, step: 4, place: 6 }, z = generateZone(node); all++; assert.ok(!generateZone({ ...node, place: 2 }).marks.casket);
     if (!z.marks.casket) continue; n++; const { casket } = z.marks, none = generateZone({ ...node, place: 3 }), sure = generateZone({ ...node, place: 3, casket: true }); assert.deepEqual(sure.props, none.props); assert.ok(Math.hypot(casket.x - z.entry.x, casket.z - z.entry.z) > 6.9);
   }
-  assert.ok(n > all * 0.03 && n < all * 0.11, `${n} of ${all}`);
+  assert.ok(n > all * 0.005 && n < all * 0.05, `${n} of ${all}`);
 });
 
 test('what is not in his book is not in the world, and what he has is not there twice', async () => {

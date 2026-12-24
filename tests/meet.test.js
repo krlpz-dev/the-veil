@@ -33,12 +33,12 @@ const beyond = (b, node) => { if (node.step < 5) return; b.marks = {}; b.solids 
 // Whatever has fallen from somebody's hands is picked up where it lies.
 const picks = async (g, id) => { const a = [...g.run.marks.arms()].find((q) => q.l.weapon === id); assert.ok(a, `${id} lies there`); const { hero, stage } = g.ctx, p = g.run.marks.end(a); hero.place(p.x, p.z + 0.4, Math.PI); stage.cam.target.set(hero.x, 0, hero.z); await settle(g, 0.2); const s = stage.toScreen(a.at[1]); assert.ok(g.run.marks.touch({ px: s.x, py: s.y })); await settle(g, 3); };
 
-test('one of them every few places, never twice in a life, and only where he could be', () => {
+test('one of them in a life at most, once it is time, and only where he could be', () => {
   const N = 1200, first = [], often = {}; let met = 0; for (let seed = 1; seed <= N; seed++) {
-    const { steps } = planRun(seed), at = new Map(); steps.forEach((l, i) => { for (const n of l) if (n.meet) { assert.ok(suits(n, n.meet), `${n.meet} in ${n.biome} ${n.kind}`); if (!at.has(n.meet)) at.set(n.meet, i); assert.equal(at.get(n.meet), i, 'never twice'); } });
-    const l = [...at.values()].sort((a, b) => a - b); met += l.length; for (const key of at.keys()) often[key] = (often[key] || 0) + 1; if (l.length) first.push(l[0]); for (let k = 1; k < l.length; k++) assert.ok(l[k] - l[k - 1] >= 2, 'one after the other');
+    const { steps } = planRun(seed, { runs: 3, deaths: 3, road: { n: 500, meet: 500 + (seed % 12), view: 0, met: [] } }, { start: true }), at = new Map(); steps.forEach((l, i) => { for (const n of l) if (n.meet) { assert.ok(suits(n, n.meet), `${n.meet} in ${n.biome} ${n.kind}`); if (!at.has(n.meet)) at.set(n.meet, i); assert.equal(at.get(n.meet), i, 'never twice'); } });
+    const l = [...at.values()].sort((a, b) => a - b); met += l.length; for (const key of at.keys()) often[key] = (often[key] || 0) + 1; if (l.length) first.push(l[0]); assert.ok(l.length < 2, 'one in a life');
   }
-  assert.ok(Math.min(...first) === 1, 'not before he knows how to walk'); assert.ok(met / N > 1.3 && met / N <= Object.keys(MEETS).length, `${met / N} in a life`); assert.ok(first.filter((i) => i <= 5).length / N > 0.7, 'one does not wait for the first'); const mean = met / N / Object.keys(MEETS).length; for (const key in MEETS) assert.ok(often[key] / N > mean * 0.4 && often[key] / N < mean * 2.1, `${key}: ${often[key] / N} of the lives, ${mean} on the average`); assert.deepEqual(planRun(9), planRun(9));
+  assert.ok(Math.min(...first) === 1, 'not before he knows how to walk'); assert.ok(met / N > 0.9, `${met / N} in a life`); assert.ok(first.filter((i) => i <= 13).length / N > 0.7, 'and soon, when it is time'); const mean = met / N / Object.keys(MEETS).length; for (const key in MEETS) assert.ok(often[key] / N > mean * 0.15 && often[key] / N < mean * 3, `${key}: ${(often[key] || 0) / N} of the lives, ${mean} on the average`); assert.deepEqual(planRun(9), planRun(9)); for (let seed = 1; seed < 99; seed++) assert.ok(!planRun(seed, { runs: 3, road: { n: 500, meet: 560, view: 0, met: [] } }).steps.flat().some((n) => n.meet), 'it is not time yet');
   const sure = planRun(3, {}, { meet: 'dague' }).steps.flat(); for (const n of sure) assert.equal(n.meet === 'dague', suits(n, 'dague'), 'whom a tester wants to see is wherever he could be');
 });
 
@@ -89,7 +89,7 @@ test('she gives back his mind at the black water, once, and nobody is there afte
   const lost = (g) => { const { mind } = g.ctx; mind.top = 0.5; mind.value = 0.2; return mind; };
   const g = there('dame_eau'), mind = lost(g), me = g.run.meets; nears(g); await settle(g, 6); assert.equal(asked(g), 1); assert.ok(Math.abs(mind.value - 0.75) < 0.01 && mind.value === mind.top, `${mind.value} of ${mind.top}`); assert.ok(me.who.gone && g.run.ladySeen && g.ctx.world.solids[0].off); assert.ok(g.run.playing && !g.paused); g.dispose();
   const h = there('dame_eau'), m = lost(h); h.ctx.ui.answers = 'no'; nears(h); await settle(h, 5); assert.ok(m.top === 0.5 && m.value < 0.3); assert.ok(h.run.meets.who.gone); h.dispose();
-  for (let seed = 1; seed < 200; seed++) { const l = planRun(seed).steps.flat(); if (l.some((n) => n.meet === 'dame_eau')) assert.ok(!l.some((n) => n.lady), 'she shows herself once in a life'); }
+  for (let seed = 1; seed < 200; seed++) { const l = planRun(seed, { road: { n: 900, meet: 0, view: 0, met: [] } }).steps.flat(); if (l.some((n) => n.meet === 'dame_eau')) assert.ok(!l.some((n) => n.lady), 'she shows herself once in a life'); }
 });
 
 test('the ring on the stone waits for whoever has left it, and is found nowhere else', async () => {
