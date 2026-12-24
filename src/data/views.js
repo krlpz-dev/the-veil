@@ -27,22 +27,16 @@ export const VIEWS = {
   etang: { when: 'walk', lands: ['foret', 'ruines'], art: ['etang'] },
   boue: { when: 'walk', lands: ['foret', 'village'], after: 3, art: ['boue'] },
   escalier: { when: 'walk', after: 5, art: ['dame_escalier'], pace: 'dream' },
-  lune: { when: 'walk', after: 3, art: ['dame_lune'], pace: 'dream' },
   // Those one meets
   loup_loin: { when: 'meets', who: ['loup'], art: ['loup_loin'], pace: 'glance' },
   loup_oeil: { when: 'meets', who: ['loup'], art: ['loup_oeil'], pace: 'glance' },
-  bond: { when: 'meets', who: ['loup'], art: ['bond'], pace: 'glance' },
   sanglier: { when: 'meets', who: ['sanglier'], art: ['sanglier'], pace: 'glance' },
   pupille: { when: 'meets', who: ['frais', 'frais_f', 'gueux'], many: 2, art: ['pupille'], pace: 'glance' },
-  dos: { when: 'meets', who: ['frais', 'frais_f'], art: ['dos'], pace: 'glance' },
-  faux: { when: 'meets', who: ['gueux'], art: ['faux'], pace: 'glance' },
   assise: { when: 'walk', lands: ['village', 'ruines'], art: ['assise'] },
   crane: { when: 'meets', who: ['ancien'], art: ['crane'], pace: 'glance' },
   garde: { when: 'meets', who: ['garde'], art: ['garde'], pace: 'glance' },
-  courtisan: { when: 'meets', who: ['courtisan'], art: ['courtisan'], pace: 'glance' },
   bete: { when: 'meets', who: ['abomination', 'geant'], art: ['bete'], pace: 'glance' },
   doigts: { when: 'meets', who: ['longues'], art: ['doigts'], pace: 'glance' },
-  gueule: { when: 'meets', who: ['gueule'], art: ['gueule'], pace: 'glance' },
   maudit: { when: 'meets', who: ['maudit'], art: ['maudit'], pace: 'glance' },
   noble: { when: 'meets', who: ['noble'], art: ['noble_seuil'] },
   // What happens to him
@@ -62,13 +56,11 @@ export const VIEWS = {
   braises: { when: 'fire', art: ['braises'] },
   // Her
   dame_pre: { when: 'lady', lands: ['foret', 'village'], art: ['dame_pre', 'dame_lueur'], pace: 'dream' },
-  dame_foret: { when: 'lady', lands: ['foret'], art: ['dame_foret', 'dame_geante'], pace: 'dream' },
-  dame_nef: { when: 'lady', lands: ['ruines', 'cour'], art: ['dame_seuil', 'dame_nef'], pace: 'dream' },
-  dame_crete: { when: 'lady', lands: ['village', 'ruines', 'cour'], art: ['dame_crete', 'dame_cascade'], pace: 'dream' },
-  dame_eau: { when: 'lady', art: ['dame_visage', 'dame_eau'], pace: 'dream' },
-  dame_lac: { when: 'lady', art: ['dame_lac', 'dame_reflet'], pace: 'dream' },
-  dame_main: { when: 'spared', art: ['dame_main'], pace: 'dream' },
-  dame_racines: { when: 'fire', after: 5, art: ['dame_racines'], pace: 'dream' },
+  dame_geante: { when: 'lady', lands: ['foret'], art: ['dame_geante'], pace: 'dream' },
+  dame_seuil: { when: 'lady', lands: ['ruines', 'cour'], art: ['dame_seuil'], pace: 'dream' },
+  dame_crete: { when: 'lady', lands: ['village', 'ruines', 'cour'], art: ['dame_crete'], pace: 'dream' },
+  dame_eau: { when: 'lady', art: ['dame_eau'], pace: 'dream' },
+  dame_reflet: { when: 'lady', art: ['dame_reflet'], pace: 'dream' },
 };
 
 // Only those that have been painted.
