@@ -101,7 +101,7 @@ export class Loup extends Brain {
     if (this.limps && this.t === 0) this.says('whine', 0.7, 0.4);
   }
   leaves(dt) {
-    const e = this.e, to = this.to || e, calm = this.full && e.d > 4, d = this.follows(to.x, to.z, this.limps ? LIMPS : calm ? 2.6 : RUNS); e.rest(); e.pose(this.limps ? 'hurt' : 'stand'); if (d < 0.9) e.stop();
+    const e = this.e, to = this.to || e, calm = this.full && e.d > 4, d = this.follows(to.x, to.z, this.limps ? LIMPS : calm ? 2.6 : min(RUNS, e.def.run)); e.rest(); e.pose(this.limps ? 'hurt' : 'stand'); if (d < 0.9) e.stop();
     const seen = min(e.d, ...(this.ctx.net?.there || []).map((a) => hypot(a.x - e.x, a.z - e.z))); if (this.fade > 0 || (seen > LOST && !e.director.visible(e, 0.6)) || this.t > 11 || (d < 0.9 && this.t > 1.5)) { this.fade += dt / 0.7; e.body.fade?.(this.fade); if (this.fade >= 1) e.quits(); }
   }
 }

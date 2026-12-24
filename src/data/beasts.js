@@ -29,6 +29,25 @@ export const DOG = {
   },
 };
 
+// What a cut does to those who are light: their back gives way, their head goes round to it.
+const FLINCHES = { keys: [[0, 0], [0.22, { h: -0.05, c: -0.09, back: 0.05, neck: -0.30, turn: 0.35, tail: -0.5, ears: -1, jaw: 0.2 }], [0.55, { h: -0.03, c: -0.05, turn: 0.12, jaw: 0.05 }], [1, 0]] };
+// The same one with nobody to follow: he runs, and he has learnt to bite.
+export const STRAY = {
+  ...DOG, run: [3.0, 4.0], lifts: [0.085, 0.17], height: 0.82, kg: 17, eye: [0.024, 0.8185, 0.487],
+  flesh: { pelvis: [[0, 0.580, -0.36], [0, 0.600, -0.17], 0.085], back: [[0, 0.590, -0.11], [0, 0.580, 0.05], 0.09], chest: [[0, 0.555, 0.09], [0, 0.575, 0.26], 0.112], neck: [[0, 0.650, 0.265], [0, 0.735, 0.355], 0.072], head: [[0, 0.800, 0.410], [0, 0.775, 0.600], 0.058], arm: 0.040, fore: 0.028, wrist: 0.024, thigh: 0.066, shank: 0.033, hock: 0.027 },
+  bite: [[0, 0.780, 0.47], [0, 0.765, 0.65], 0.08],
+  moves: {
+    // he comes in low, shuts his mouth on what is nearest, and is already drawing back
+    nip: { keys: [[0, 0], [0.6, { h: -0.06, c: -0.07, back: 0.05, neck: -0.30, head: 0.10, ears: -0.9, jaw: 0.10 }], [1, { h: -0.04, c: -0.05, back: 0.02, neck: -0.22, jaw: 0.35 }], [1.45, { h: 0.02, c: 0.05, back: -0.07, neck: 0.08, head: 0.04, jaw: 0.60 }], [1.75, { neck: 0.02, turn: 0.25, jaw: 0 }], [2.2, { h: -0.05, c: -0.04, back: 0.06, neck: -0.20, turn: -0.15 }], [3, 0]], go: [[0.8, 0], [1.6, 1]] },
+    hurt: FLINCHES, parried: { keys: [[0, 0], [0.18, { h: -0.06, c: 0.05, back: 0.10, neck: 0.36, head: 0.25, turn: 0.45, roll: 0.14, jaw: 0.35, ears: -1 }], [0.5, { h: -0.09, c: -0.06, neck: -0.1, head: 0, turn: 0.2, roll: 0.04, jaw: 0.1 }], [1, 0]] }, rise: { keys: [[0, 0], [1, 0]] },
+  },
+  holds: {
+    ...DOG.holds,
+    prowl: { h: 0.590, c: 0.575, back: 0.01, fz: 0.235, neck: -0.62, head: -0.02, tail: -0.05, ears: -0.6 },
+    hurt: { h: 0.545, c: 0.590, fz: 0.215, neck: -0.75, head: -0.12, tail: -0.6, ears: -1 },
+  },
+};
+
 export const WOLF = {
   ...wolf, stride: [0.50, 0.38], trot: [1.7, 2.4], run: [3.4, 4.6], lifts: [0.10, 0.22], height: 0.95, kg: 46, eye: [0.036, 0.8985, 0.642],
   flesh: { pelvis: [[0, 0.715, -0.42], [0, 0.735, -0.19], 0.118], back: [[0, 0.70, -0.12], [0, 0.685, 0.06], 0.125], chest: [[0, 0.66, 0.10], [0, 0.68, 0.30], 0.15], neck: [[0, 0.755, 0.31], [0, 0.85, 0.46], 0.095], head: [[0, 0.87, 0.50], [0, 0.835, 0.74], 0.07], arm: 0.05, fore: 0.033, wrist: 0.028, thigh: 0.085, shank: 0.04, hock: 0.032 },
@@ -43,7 +62,7 @@ export const WOLF = {
     },
     // he shakes what he holds
     tears: { keys: [[0, 0], [0.12, { neck: -0.25, jaw: 0.02, back: 0.05, h: -0.04 }], [0.26, { turn: 0.5, roll: 0.14 }], [0.42, { turn: -0.55, roll: -0.14 }], [0.58, { turn: 0.5, roll: 0.12 }], [0.74, { turn: -0.4, roll: -0.1 }], [0.88, { turn: 0.1, roll: 0, neck: -0.12 }], [1, 0]] },
-    hurt: { keys: [[0, 0], [0.22, { h: -0.05, c: -0.09, back: 0.05, neck: -0.30, turn: 0.35, tail: -0.5, ears: -1, jaw: 0.2 }], [0.55, { h: -0.03, c: -0.05, turn: 0.12, jaw: 0.05 }], [1, 0]] },
+    hurt: FLINCHES,
     parried: { keys: [[0, 0], [0.16, { h: -0.07, c: 0.07, back: 0.12, neck: 0.42, head: 0.30, turn: 0.5, roll: 0.16, jaw: 0.4, ears: -1 }], [0.5, { h: -0.12, c: -0.07, neck: -0.1, head: 0, turn: 0.25, roll: 0.05, jaw: 0.1 }], [1, 0]] },
     howls: { keys: [[0, 0], [0.14, { neck: 0.55, head: 0.85, c: 0.02, ears: -0.7, jaw: 0.12, tail: -0.2 }], [0.22, { neck: 0.7, head: 1.05, jaw: 0.34 }], [0.72, { neck: 0.74, head: 1.1, jaw: 0.30 }], [0.84, { jaw: 0.05 }], [1, 0]] },
     rise: { keys: [[0, 0], [1, 0]] },

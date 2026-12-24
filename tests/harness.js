@@ -22,7 +22,7 @@ export function allChars(dirs = [HOME]) {
 }
 
 export function makeGame({ meta = null, dirs, real = {} } = {}) {
-  const store = memory(meta), assets = { chars: { ...allChars(dirs), wolf: beastAsset('wolf'), boar: beastAsset('boar') }, weapons: { meshes: {}, defs: BLADES } };
+  const store = memory(meta), assets = { chars: { ...allChars(dirs), wolf: beastAsset('wolf'), boar: beastAsset('boar'), dog: beastAsset('dog') }, weapons: { meshes: {}, defs: BLADES } };
   const shape = (id, look, back) => (back ? shaped(assets.chars[id], back, assets.chars) : assets.chars[id]);
   const kit = {
     ...parts, stage: new SilentStage(), audio: new SilentAudio(), ui: new SilentUI(), input: new QueueInput(), assets, shape,

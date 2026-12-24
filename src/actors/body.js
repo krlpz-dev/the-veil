@@ -25,19 +25,20 @@ import FINE from '../data/harness.json' with { type: 'json' };
 import { strapped } from '../anim/board.js';
 import { MAWS } from '../anim/maw.js';
 import { VISAGE } from '../anim/visage.js';
+import { COLLARS } from '../data/collar.js';
 import { GIRDLES } from '../data/girdle.js';
 import { feel } from '../combat/feel.js';
 import { phys } from '../physics/phys.js';
-import { splitShape, weaponShape } from '../physics/piece.js';
+import { WOODEN, splitShape, weaponShape } from '../physics/piece.js';
 
 const GLASS = [0.2, 0.21, 0.25], SOOT = [0.05, 0.055, 0.07], DRY = [1.06, 0.96, 0.85];                                                 // what is left of the light on iron that comes out of the Void; the colour of an old bone
 
 // A body: what is seen, what moves and what can be cut. Alive it follows its animator, falling or dead it follows the physics.
 // Everything is flat arrays in world space; three.js only receives the result.
-const PIECES = { ...GEAR.pieces, ...FINE, ...MAWS, ...VISAGE, ...GIRDLES };
+const PIECES = { ...GEAR.pieces, ...FINE, ...MAWS, ...VISAGE, ...GIRDLES, ...COLLARS };
 const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), C = new Float32Array(3 + NJ * 4), FP = new Float32Array(NJ * 3), FQ = new Float32Array(NJ * 4), HIP = { x: 0, y: 0, z: 0 };
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3, doree: 0.5 }, bit = (s) => 1 << s;
+const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3, planche: 1.35, porte: 1.45, banc: 1.5, doree: 0.5 }, bit = (s) => 1 << s;
 const PLAIN = [1, 1, 1], RISES = { clip: 'rise', from: 0 }, LIES = 0.72;        // how a body gets up when nobody says better; seconds it stays down at least
 const FINGERS = 0.72;                                                          // of his forearm: from the wrist to the end of the fingers
 const LEGLESS = bit(SEG.pelvis) | bit(SEG.thighL) | bit(SEG.shinL) | bit(SEG.thighR) | bit(SEG.shinR);
@@ -173,7 +174,7 @@ export class Body {
   // It gives way, y metres from the fist: what he still holds is a stick. The rest stays in the one it had entered (`into`, at the segment `seg`), or flies off. dir: which way the blow was going, unit.
   snap(y, { into = null, seg = 1, dir = null, deep = 0.07 } = {}) {
     if (!this.weapon || !this.def || this.grown || this.sheath.away) return false;
-    const id = this.weapon, d = this.def, b = this.blade, k = 0.6 / Math.max(this.dt, 1e-4), cap = (v) => clamp(v, -5, 5), shape = splitShape(id, d, y), two = this.wmesh ? broken(id, this.wmesh.geometry, y, this.weapons?.sheet?.[id], y > d.blade[0]) : null; let mesh = null;
+    const id = this.weapon, d = this.def, b = this.blade, k = 0.6 / Math.max(this.dt, 1e-4), cap = (v) => clamp(v, -5, 5), shape = splitShape(id, d, y), two = this.wmesh ? broken(id, this.wmesh.geometry, y, this.weapons?.sheet?.[id], y > d.blade[0] && !WOODEN.has(id)) : null; let mesh = null;
     if (two) { mesh = new Mesh(two.iron, this.steel ? twin(this.steel) : this.material); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.name = id + '_iron'; this.wmesh.geometry = two.haft; }
     this.weaponAt(V, 0, Q, 0); const p = [V[0] + (dir?.x || 0) * deep, V[1] + (dir?.y || 0) * deep, V[2] + (dir?.z || 0) * deep], q = [Q[0], Q[1], Q[2], Q[3]];
     if (into) into.lodge(mesh, seg, p, q, shape);
@@ -198,7 +199,7 @@ export class Body {
     this.stuck.push(o); this.ready = false;
   }
   // The colour of the iron he has on, when it is not that of everybody's. Black iron is told from the night by its edges: rim, how much of the sky they catch.
-  plates(c, rim = 1) { if (this.iron) Object.assign(this.iron.uniforms, { uTint: { value: new Vector3(...c) }, uRim: { value: rim }, uShine: { value: rim > 1 ? 0.35 : 1 } }); }
+  plates(c, rim = 1) { for (const m of [this.iron, this.plate]) if (m) Object.assign(m.uniforms, { uTint: { value: new Vector3(...c) }, uRim: { value: rim }, uShine: { value: rim > 1 ? 0.35 : 1 } }); }
   // Exactly these over his clothes, and nothing falls: he has put them on, or taken them off, himself.
   straps(names) {
     for (const o of this.stuck) if (o.own && !names.includes(o.name)) { o.out = true; if (o.mesh) this.group.remove(o.mesh); } this.stuck = this.stuck.filter((o) => !o.out);

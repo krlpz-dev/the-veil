@@ -90,7 +90,8 @@ function eigen(M) {
 
 // Ready-made shapes, in the local space of the thing (blade towards +Y, origin at the grip).
 // def: an entry of weapons.json. A fifth number is the weight of the sphere.
-const HAFTED = { fourche: [2.3, 0.05, 1.3], beche: [2.6, 0.07, 2], gourdin: [2.4, 0.055, 3.4], faux: [2.4, 0.03, 1.4], serpe: [0.7, 0.02, 1.2] };      // kilos, half width of what is at the end, and its weight against the haft
+const HAFTED = { fourche: [2.3, 0.05, 1.3], beche: [2.6, 0.07, 2], gourdin: [2.4, 0.055, 3.4], faux: [2.4, 0.03, 1.4], serpe: [0.7, 0.02, 1.2], planche: [2.6, 0.05, 3], porte: [3.4, 0.08, 3], banc: [3.8, 0.07, 3.2] };      // kilos, half width of what is at the end, and its weight against the haft
+export const WOODEN = new Set(['gourdin', 'planche', 'porte', 'banc']);                                                // no iron at the end of it
 export function weaponShape(id, def = {}) {
   const [y0, y1] = def.blade || [0.12, 0.82], end = -Math.max(0.08, (def.length ?? y1 + 0.2) - y1);
   if (id === 'lance') return { spheres: [[0, end, 0, 0.018, 1], [0, y1, 0, 0.012, 0.8], [0, y0, 0, 0.03, 0.9], [0, (end + y0) / 2, 0, 0.018, 1.4]], mass: 2.2, mat: 'wood', what: 'weapon' };
@@ -102,7 +103,7 @@ export function weaponShape(id, def = {}) {
 // What is beyond the break, `y` metres from the grip.
 export function splitShape(id, def, y) {
   const [y0, y1] = def.blade, w = HAFTED[id]?.[1] || 0.03, m = y0 > y + 0.05 ? y0 : (y + y1) / 2;
-  return { spheres: [[0, y + 0.02, 0, 0.018, 0.5], [w, m, 0, 0.018, 0.8], [-w, m, 0, 0.018, 0.8], [0, y1, 0, 0.016, 0.8]], mass: (HAFTED[id]?.[0] || 1.4) * 0.45, mat: id === 'gourdin' ? 'wood' : 'metal', what: 'weapon' };
+  return { spheres: [[0, y + 0.02, 0, 0.018, 0.5], [w, m, 0, 0.018, 0.8], [-w, m, 0, 0.018, 0.8], [0, y1, 0, 0.016, 0.8]], mass: (HAFTED[id]?.[0] || 1.4) * 0.45, mat: WOODEN.has(id) ? 'wood' : 'metal', what: 'weapon' };
 }
 // A severed part from its capsules: [{a:[x,y,z], b:[x,y,z], r}] already in the local space of the piece.
 export function limbShape(caps, { mass = 4, mat = 'flesh', what = 'limb' } = {}) {

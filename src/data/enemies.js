@@ -6,6 +6,7 @@
 // of: who he was before he was that one: how he is laid to rest, what is in his pockets, his throat. wears: what is strapped to him (gear.json). iron: how many light blows his shield takes before nothing is left of it. grown: what he holds has gone into his arm. tint: the colour of what he is made of. ravaged: how much of his face is open.
 // slow: the dead do not hurry. Nothing takes them above `run`, less than he walks and more than he walks backwards; their arms take that much longer to go up, and what falls is heavier (HEAVY, actors/enemy.js). Those of the Void, the nobles and the animals have none of it.
 // acc, brake: how fast weight starts and stops (m/s2). gaits: fastest walk and slowest run of this body, nothing in between. fov: half angle of the eyes. ears: 1 hears a run at 5 m. budget: what it costs in a place.
+const TORN = { loops: 'long', two: true, quick: 'mow', then: 0, end: 1.45, mow: [0, 2.5, 1], fell: [0.6, 2.6, 1] };
 export const ENEMIES = {
   frais: {
     char: 'frais', height: 1.72, hp: 1.15, walk: 0.8, run: 1.3, slow: 1.2, gaits: [1.5, 2.4], acc: 15, brake: 24, turn: 5, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1,
@@ -47,6 +48,30 @@ export const ENEMIES = {
       fell: { near: 0.9, far: 2.6, reach: 1.8, wind: 0.8, hit: 0.12, end: 1.1, step: 0.6, bite: 0.7, dmg: 1.8, tell: 0.33, clip: 'smash' },
       stab: { near: 0, far: 3.5, reach: 2.5, wind: 0.58, hit: 0.13, end: 0.8, step: 1.1, bite: 0.5, dmg: 1.2, tell: 0.3 },
       mow: { near: 0, far: 2.8, reach: 2, wind: 0.76, hit: 0.2, end: 0.95, step: 0.65, bite: 0.6, dmg: 1.6, tell: 0.33 },
+    },
+    voice: 'flayed',
+  },
+  // What he holds was nailed somewhere. Two slow blows, wide, then from above, and it breaks: what is left is a stake. game/ai/planche.js.
+  planche: {
+    of: 'gueux', char: 'gueux', height: 1.82, hp: 1.35, walk: 0.85, run: 1.25, slow: 1.2, gaits: [1.5, 2.4], acc: 11, brake: 20, turn: 4.4, radius: 0.33, mass: 1.1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.8,
+    weapons: ['planche', 'porte', 'banc'], steel: [0.58, 0.54, 0.5],
+    habits: { planche: TORN, porte: TORN, banc: TORN, cracked: { ...TORN, quick: 'fell' }, pieu: { loops: 'long', two: true, quick: 'stab', then: 0, end: 1.2, stab: [0, 2.3, 1] } },
+    blows: {
+      claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.37, dmg: 0, hands: 'R', tell: 0.24 },
+      lunge: { near: 1.7, far: 2.9, reach: 2.6, wind: 0.55, hit: 0.3, end: 0.95, step: 2.3, bite: 0.42, dmg: 0, hands: 'both', tell: 0.26, leap: true },
+      push: { near: 0, far: 1.4, reach: 1, wind: 0.36, hit: 0.12, end: 0.55, step: 0.45, bite: 0.2, dmg: 0.1, tell: 0.2, push: 14 },
+      mow: { near: 0, far: 2.6, reach: 1.9, wind: 0.95, hit: 0.24, end: 1, step: 0.7, bite: 0.55, dmg: 1.5, tell: 0.38, push: 12 },
+      fell: { near: 0.6, far: 2.6, reach: 1.8, wind: 0.95, hit: 0.13, end: 1.15, step: 0.7, bite: 0.7, dmg: 2, tell: 0.36, clip: 'smash' },
+      stab: { near: 0, far: 2.3, reach: 1.6, wind: 0.5, hit: 0.12, end: 0.7, step: 0.95, bite: 0.42, dmg: 1, tell: 0.26 },
+    },
+    voice: 'flayed',
+  },
+  // Two by two, a chain from the wrist of the one to the wrist of the other. They do not agree. game/ai/enchaine.js, game/irons.js.
+  enchaine: {
+    of: 'gueux', char: 'gueux', height: 1.78, hp: 1.1, walk: 0.8, run: 1.3, slow: 1.2, gaits: [1.5, 2.4], acc: 12, brake: 20, turn: 4.8, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.5,
+    blows: {
+      claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.5, hit: 0.14, end: 0.66, step: 0.7, bite: 0.32, dmg: 0, hands: 'R', tell: 0.25 },
+      lunge: { near: 1.7, far: 2.6, reach: 2.3, wind: 0.6, hit: 0.3, end: 1, step: 1.9, bite: 0.36, dmg: 0, hands: 'both', tell: 0.28, leap: true },
     },
     voice: 'flayed',
   },
@@ -234,6 +259,10 @@ export const ENEMIES = {
   dueliste: {
     char: 'hero', height: 1.74, hp: 10, walk: 1.5, run: 3.9, acc: 20, brake: 26, turn: 9, radius: 0.32, mass: 1, poise: 1, sight: 10, fov: 1.4, budget: 4, weapons: ['serment'], voice: null, mute: true, living: true,      // living: nothing shines in his eyes
   },
+  // Those of the night who have kept everything, their face and their manners: game/ai/seigneur.js. Not many blows are needed, but they have to touch.
+  seigneur: {
+    char: 'hero', height: 1.84, hp: 2.3, walk: 1.5, run: 4, acc: 20, brake: 26, turn: 9, radius: 0.32, mass: 1, poise: 0, sight: 11, fov: 1.5, budget: 5, weapons: ['longue', 'estoc', 'flamberge', 'espadon', 'or'], voice: null, mute: true, living: true,
+  },
   // Two men who are still men, and who fight over a chest: game/brawl.js. duels: what one of their blows does to the other one, who parries half of it and hardly bleeds any more.
   vivant: {
     char: 'hero', height: 1.79, hp: 2, walk: 1.35, run: 2.9, acc: 14, brake: 20, turn: 7, radius: 0.32, mass: 1, poise: 0, sight: 10, fov: 1.4, budget: 2, slow: 1.2, duels: 0.085, voice: null, mute: true, living: true,
@@ -274,6 +303,12 @@ export const ENEMIES = {
     beast: true, char: 'wolf', height: 0.95, hp: 0.95, walk: 1.05, run: 6, acc: 16, brake: 18, turn: 5.5, radius: 0.3, mass: 0.7, poise: 0, sight: 9.5, fov: 1.5, ears: 1.4, budget: 1.5, duels: 0.68,
     blows: { pounce: { near: 1, far: 4, reach: 3, wind: 0.68, hit: 0.44, end: 0.8, step: 3.1, bite: 0.42, dmg: 1.05, hands: 'R', tell: 0.42, leap: true, teeth: true } },
     voice: 'wolf',
+  },
+  // The dogs of the village. Nobody has fed them for a long time, and they have waited beside so many people that they know how it ends: game/ai/chien.js.
+  chien: {
+    beast: true, char: 'dog', height: 0.82, hp: 0.5, walk: 1.1, run: 5.2, acc: 17, brake: 20, turn: 6.5, radius: 0.25, mass: 0.5, poise: 0, sight: 9, fov: 1.6, ears: 1.5, budget: 0.7, wears: ['collar'],
+    blows: { nip: { near: 0, far: 1.7, reach: 1.25, wind: 0.46, hit: 0.16, end: 0.5, step: 0.75, bite: 0.17, dmg: 0, hands: 'R', tell: 0.26, teeth: true } },
+    voice: 'dog',
   },
   // A boar: whatever stands in front of him when he starts: game/ai/sanglier.js.
   sanglier: {

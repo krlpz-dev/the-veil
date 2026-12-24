@@ -3061,6 +3061,22 @@
       "name": "Unfinished Work",
       "line": "Kill the woman who sews."
     },
+    "planche_10": {
+      "name": "Broken Wood",
+      "line": "Kill {n} men with a plank."
+    },
+    "enchaine_10": {
+      "name": "Bound by the Wrist",
+      "line": "Kill {n} of the chained."
+    },
+    "seigneur_1": {
+      "name": "Salute Returned",
+      "line": "Kill a noble of the night."
+    },
+    "chien_10": {
+      "name": "Stray Dogs",
+      "line": "Kill {n} stray dogs."
+    },
     "loup_5": {
       "name": "Old Wolves",
       "line": "Kill {n} wolves."
@@ -3947,6 +3963,22 @@
       "assise": {
         "name": "The Woman Who Sews",
         "line": "She sits by the road with her back turned and gets up once you have passed her."
+      },
+      "planche": {
+        "name": "Man with the Plank",
+        "line": "He strikes slowly with a piece of a door or a bench, which soon breaks and leaves a stake in his hands."
+      },
+      "enchaine": {
+        "name": "The Chained",
+        "line": "Two flayed men bound by the wrist. They sweep the legs with their chain, and when one dies the other has to drag him."
+      },
+      "seigneur": {
+        "name": "Noble of the Night",
+        "line": "A man or a woman of noble birth, still alive. They salute you, wait until you are ready and fight better than you do."
+      },
+      "chien": {
+        "name": "Stray Dog",
+        "line": "It follows from afar with its pack and attacks when you bleed. If you wound the first one, the others run away."
       },
       "loup": {
         "name": "Old Wolf",

@@ -144,7 +144,7 @@ export class Hunt {
   // The more they have lost, the less they are: a wound does not close on the road.
   follow() {
     const { enemies, things } = this.ctx, black = things.black || this.run.boons.covered, on = enemies.filter((e) => e.alive && e.hunter && e.aware && !(black && e.astray > 0) && e.legs === 2 && !e.doom).sort((a, b) => a.d - b.d).slice(0, MOST)
-      .map((e) => ({ type: e.type, weak: e.weak, hp: e.left(0.35), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing }));
+      .map((e) => ({ type: e.type, weak: e.weak, hp: e.left(0.35), weapon: (!e.split && e.weapon) || '', look: e.spawn.look, missing: e.missing }));
     this.near = on.length > 0; this.pack = [...on, ...(this.state === 'on' || black ? [] : this.pack)].slice(0, MOST); this.lost = black && !on.length;
   }
   enter(build) {

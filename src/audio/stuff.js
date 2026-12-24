@@ -1,6 +1,7 @@
 // What he has in his hands and on his back, and what others go on doing in the distance, made on the spot.
 //   cloth   wool drawn over wool, in a few strokes            lid     a hinge that has not turned for years, then the boards
 //   coins   a few of them falling into a palm                 coin    one more, on those that are already in the purse
+//   links   a chain that is pulled, or that falls
 //   gulp    somebody drinks
 //   chew    dry leaves between the teeth                       tear    a strip of linen
 //   knock   iron that goes into a trunk                        spade   iron that goes into the ground
@@ -21,6 +22,7 @@
 //   thread  a waxed thread that is pulled through something that holds it
 //   growl   a dog who shows his teeth                          bark    once, or twice        whine   he asks for something, with his mouth shut
 //   shake   his ears against his head                           sigh    he has lain down by the fire
+//   whistle somebody calls a dog back, from very far away
 //   howl    a wolf, a long way off, and the wood that gives it back        snarl   the same one, much nearer
 //   grunt   a boar who eats, once to three times            squeal  he has been hurt, or he comes             snort   the air he throws out before he does
 //   drops   water that falls far down, between stones           water   somebody comes out of it with his clothes on         rope    wet hemp under a weight
@@ -165,6 +167,7 @@ const MAKE = {
   },
   plate(d, dur, sr, rnd) { const n = 2 + (rnd() < 0.4 ? 1 : 0), k = 0.86 + rnd() * 0.3; let t = 0.004; for (let i = 0; i < n; i++) { ring(tick(26, rnd), sr, d, IRON.map(([f, a, l]) => [f * k * (0.97 + rnd() * 0.06), a, l]), (i ? 0.5 : 0.9) * (0.7 + rnd() * 0.3), Math.round(t * sr)); t += 0.035 + rnd() * 0.05; } rub(d, 0, Math.round(0.09 * sr), sr, 700, 2600, 30, (k) => 0.3 * (1 - k), rnd); },
   tin(d, dur, sr, rnd) { const n = 2 + Math.floor(rnd() * 3); let t = 0.01; for (let k = 0; k < n; k++) { const f = (rnd() < 0.5 ? 520 : 830) * (0.9 + rnd() * 0.25); ring(tick(26, rnd), sr, d, POT.map(([m, a, l]) => [f * m, a, l * (0.7 + rnd() * 0.6)]), (0.35 + rnd() * 0.5) * (1 - 0.6 * (t / dur)), Math.round(t * sr)); t += dur * (0.1 + rnd() * 0.22); } },
+  links(d, dur, sr, rnd) { const n = 7 + Math.floor(rnd() * 5); for (let k = 0; k < n; k++) { const f = 0.85 + rnd() * 0.4; ring(tick(14, rnd), sr, d, STEEL.map(([m, a, l]) => [m * f * 0.62, a, l * (0.35 + rnd() * 0.4)]), (0.35 + rnd() * 0.6) * (1 - 0.5 * (k / n)), Math.round(dur * 0.8 * (k / n) ** 0.85 * (0.85 + rnd() * 0.3) * sr)); } },
   coins(d, dur, sr, rnd) { const n = 3 + Math.floor(rnd() * 4); for (let k = 0; k < n; k++) { const f = 2700 + rnd() * 1900; ring(tick(10, rnd), sr, d, COIN.map(([m, a, l]) => [f * m, a, l * (0.7 + rnd() * 0.6)]), 0.4 + rnd() * 0.6, Math.round(dur * (k / n) ** 0.8 * (0.85 + rnd() * 0.3) * sr)); } },
   coin(d, dur, sr, rnd) { const f = 3000 + rnd() * 1500; ring(tick(9, rnd), sr, d, COIN.map(([m, a, l]) => [f * m, a, l * 0.62]), 1); ring(tick(7, rnd), sr, d, COIN.map(([m, a, l]) => [f * 1.09 * m, a, l * 0.4]), 0.42, Math.round((0.03 + rnd() * 0.022) * sr)); ring(tick(70, rnd), sr, d, [[172, 1, 0.012], [390, 0.6, 0.008]], 0.7); },
   gulp(d, dur, sr, rnd) { const n = Math.max(2, Math.round(dur / 0.42)); for (let k = 0; k < n; k++) { const at = Math.round((k / n) * dur * sr), len = Math.round(0.075 * sr); for (let i = 0; i < len; i++) { const u = i / len; d[at + i] += Math.sin(2 * Math.PI * (170 * (i / sr) + 1500 * (i / sr) ** 2)) * Math.sin(Math.PI * u) ** 1.5 * 0.9; } ring(tick(60, rnd), sr, d, THROAT, 0.8, at + Math.round(0.05 * sr)); rub(d, at + len, Math.round(0.12 * sr), sr, 300, 1400, 90, (u) => 0.35 * (1 - u), rnd); } },
@@ -233,6 +236,14 @@ const MAKE = {
   },
   snort(d, dur, sr, rnd) {
     const n = Math.min(d.length, Math.round(dur * sr)), flap = 44 + rnd() * 12, go = (k) => Math.min(1, k * 22) * (1 - k) ** 1.5; rub(d, 0, n, sr, 560, 3600, 16, (k) => 1.2 * go(k) * (0.6 + 0.4 * Math.sin(6.2832 * flap * k * dur)), rnd); croak(d, 0, Math.round(n * 0.6), sr, (k) => 92 - 34 * k, (k) => 0.12 * go(k), [[430, 0.5, 0.003], [980, 1, 0.0020]], 1.7, rnd);
+  },
+  // Two notes between his teeth, the second one higher and longer, and a wall that gives them back.
+  whistle(d, dur, sr, rnd) {
+    const x = new Float32Array(d.length); let ph = 0, a = 0, b = 0;
+    for (const [from, long, f0, f1] of [[0.02, 0.24, 1480, 1560], [0.36, 0.52, 1500, 2060]]) for (let i = Math.round(from * sr), n = Math.round(long * sr), k0 = i; i < k0 + n && i < x.length; i++) {
+      const k = (i - k0) / n, g = Math.min(1, k * 14) * Math.min(1, (1 - k) * 5), f = (f0 + (f1 - f0) * Math.min(1, k * 1.8) ** 1.5) * (1 + 0.004 * Math.sin((i / sr) * 38)), r = rnd() * 2 - 1; ph += f / sr; a += (r - a) * 0.5; b += (a - b) * 0.2; x[i] = (Math.sin(6.2832 * ph) * 0.7 + Math.sin(12.566 * ph) * 0.05 + (a - b) * 0.12) * g;
+    }
+    for (const [late, much, dull] of [[0, 1, 0.6], [0.16, 0.26, 0.3], [0.31, 0.15, 0.2]]) { const o = Math.round(late * sr); let y = 0; for (let i = 0; i + o < d.length; i++) { y += (x[i] - y) * dull; d[i + o] += y * much; } }
   },
   whine(d, dur, sr, rnd) {
     const n = Math.min(d.length, Math.round(dur * sr)), hz = 760 + rnd() * 120; let ph = 0, a = 0, b = 0;

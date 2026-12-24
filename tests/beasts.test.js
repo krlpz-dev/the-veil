@@ -78,7 +78,7 @@ test('it takes about three cuts, and fewer from the side', () => {
 const zoneOf = (biome, kind, step, seed, more) => generateZone({ biome, kind, step, seed: (seed * 2654435761 + 17) >>> 0, exits: [{ side: 'only', next: 'meute', to: 'a' }], depth: 0, ...more });
 test('they live in the forest, one in a place at most, from the third place on, off the path and looking elsewhere', () => {
   let n = 0, all = 0; for (const biome of LANDS) for (const kind of ['solitude', 'embuscade', 'silence', 'meute', 'page', 'feu']) for (const step of [1, 2, 3, 5, 8]) for (let s = 1; s <= 14; s++) {
-    const z = zoneOf(biome, kind, step, s * 37 + step), l = z.spawns.filter((e) => ENEMIES[e.type].beast); if (biome === 'foret' && step > 2 && /solitude|meute/.test(kind)) all++; if (!l.length) continue;
+    const z = zoneOf(biome, kind, step, s * 37 + step), l = z.spawns.filter((e) => ENEMIES[e.type].beast && e.type !== 'chien'); if (biome === 'foret' && step > 2 && /solitude|meute/.test(kind)) all++; if (!l.length) continue;
     n++; assert.equal(biome, 'foret'); assert.ok(step >= 3, `${step}`); assert.match(kind, /solitude|meute|embuscade/); assert.equal(l.length, 1); const e = l[0], w = makeWorld(z); assert.ok(onFloor(e.x, e.z, w)); assert.ok(far(e, z.entry) > 8, `${far(e, z.entry).toFixed(1)} m from where he comes in`); assert.equal(e.trigger, 'wild'); assert.equal(z.spawns.length <= 12, true);
   }
   assert.ok(n > all * 0.2 && n < all * 0.75, `${n} in ${all} places`);

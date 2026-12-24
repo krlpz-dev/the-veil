@@ -205,6 +205,8 @@ const MAKE = {
   roots_cut: () => roots([...ASIDE, ...THIN, ...OVER.flatMap(([p, r], i) => [[p, r, [0, i > 2 ? 0.14 : 0.26]], [[...p].reverse(), [r[1], r[0]], [0, i > 2 ? 0.15 : 0.22]]])]),
   // a rope one has tied round one's waist (src/data/girdle.js). In metres, from his hips
   girdle_shirt: () => girdle(0.184, 0.143, 0.022), girdle_jerkin: () => girdle(0.207, 0.153, 0.018), girdle_coat: () => girdle(0.230, 0.168, -0.012),
+  // a leather collar, and the ring where there was a rope. Across the neck of a dog, which goes up and forward
+  collar: () => { const s = 0.7, g = bone((t) => { const w = t * 6.2832; return [Math.sin(w) * 0.066, Math.cos(w) * 0.084 * s, -Math.cos(w) * 0.084 * s]; }, () => 0.0135, 22, 5, [], [], HIDE); bone((t) => { const w = t * 6.2832; return [Math.sin(w) * 0.017, -0.066 - 0.018 + Math.cos(w) * 0.017, 0.074]; }, () => 0.0055, 10, 4, ...g, RIM); return shape(...g); },
   bone_hush: () => shape(...bone(curve(0.03, -1.9, 2.4), (t) => 0.007 + 0.006 * knob(t, 0, 0.16), 8, 5)),
   // what a fist has not let go of: two turns of a gold chain that hang out of it, and a cup crushed between the fingers
   hoard: () => { const g = bone((t) => [0.05 * Math.sin(t * 6.2832), -0.05 - 0.24 * Math.sin(t * 3.1416), 0.04 + 0.03 * Math.cos(t * 6.2832)], (t) => 0.011 + 0.006 * Math.abs(Math.sin(t * 44)), 44, 5, [], [], GOLD); bone((t) => [0.02 + 0.045 * Math.sin(t * 6.2832), -0.04 - 0.16 * Math.sin(t * 3.1416), -0.03 + 0.03 * Math.cos(t * 6.2832)], (t) => 0.009 + 0.006 * Math.abs(Math.sin(t * 36)), 36, 5, ...g, GOLD); return shape(...wheel([[0.05, 0.1, GOLD], [0.036, 0.04, GOLD], [0.02, -0.02, GOLD], [0.05, -0.08, GOLD]], 9, ...g)); },

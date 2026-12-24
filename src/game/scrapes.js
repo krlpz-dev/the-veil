@@ -1,7 +1,8 @@
 import { solidAt } from '../world/collide.js';
+import { WOODEN } from '../physics/piece.js';
 
 // A blade that goes through a wall. The blow is neither stopped nor slowed, and does what it would have done: one only sees it and hears it. Between two walls a spear touches nothing, and an axe touches both.
-const STONE = /^(column|vault_pillar|statue|stele|sarcophagus|altar|boulders|gisant|slab|grave_a|cairn|ruin_corner|cave$)/, EARTHEN = new Set(['village']), WOODEN = new Set(['gourdin']);      // what else is made of it; where the walls are not; what has no iron at its end
+const STONE = /^(column|vault_pillar|statue|stele|sarcophagus|altar|boulders|gisant|slab|grave_a|cairn|ruin_corner|cave$)/, EARTHEN = new Set(['village']);      // what else is made of it; where the walls are not
 const MOST = 3, APART = 0.05, HIGH = 0.9, ALONG = [1, 0.74, 0.5];               // in one blow; seconds between two of them; metres: what is lower does not count; where one looks along the blade, from its hilt
 const p = { x: 0, y: 0, z: 0 }, v = { x: 0, y: 0, z: 0 };
 

@@ -195,7 +195,7 @@ export class Juice {
     if (a === this.ctx.hero) { feel.stop(heavy ? 0.1 : 0.08); stage.cam.kick(-dx / l, -dz / l, 0.06); stage.cam.shake(0.07, 0.2); this.buzz(heavy ? [26, 24, 18] : 24); }
   }
   // Something has come off him: half a shield, a helmet.
-  shed({ point: p, name }) { if (name === 'hat') { this.soft(p.x, p.z, 0.7); return; } const { stage, audio } = this.ctx, o = this.at(p.x, p.z), wood = /^shield/.test(name); if (wood) audio.stuff?.('split', { dur: 0.35, gain: 1, x: o.x, z: o.z }); this.play('clang', { ...o, gain: 0.6, rate: wood ? 0.5 : 0.8, delay: 0.05 }); stage.fx.chips(p, V.set(0, 1, 0), wood ? 14 : 5, wood ? 'wood' : 'stone'); }
+  shed({ point: p, name }) { if (name === 'hat') { this.soft(p.x, p.z, 0.7); return; } const { stage, audio } = this.ctx, o = this.at(p.x, p.z), wood = /^(shield|wood)/.test(name); if (wood) audio.stuff?.('split', { dur: 0.35, gain: 1, x: o.x, z: o.z }); this.play('clang', { ...o, gain: 0.6, rate: wood ? 0.5 : 0.8, delay: 0.05 }); stage.fx.chips(p, V.set(0, 1, 0), wood ? 14 : 5, wood ? 'wood' : 'stone'); }
 
   clash({ a, b, point, contact, move }) {
     const { stage, feel, hero } = this.ctx; if (contact?.board) { this.board(a, b, point, !!(move?.heavy || move?.hold)); return; }

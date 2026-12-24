@@ -285,7 +285,7 @@ export class Enemy {
 
   // ------------------------------------------------------------ blows
   // No wish of its brain takes it above that.
-  get top() { return this.def.slow ? this.def.run * (this.hunter ? SENT : 1) : Infinity; }
+  get top() { return this.def.slow ? this.def.run * (this.hunter ? SENT : 1) * (this.brain?.load ?? 1) : Infinity; }
   // As fast as it goes.
   get fast() { return this.def.slow ? this.top : this.def.run; }
   // How many more of them there are, and what it is worth against that many. Its wounds keep their share. Whoever only watches it (strings) is told what it has left by whoever moves it.
@@ -321,7 +321,7 @@ export class Enemy {
     if (m.wild) this.director.tell(this, b); else if (!o?.quiet) this.director.voice(this, 'attack');      // what cannot be stopped is announced from its very first instant, and in red
     return true;
   }
-  weaponDef() { return this.armed ? ARMS[this.weapon] || ARMS.epee_rouillee : null; }
+  weaponDef() { return this.armed ? ARMS[this.split ? 'pieu' : this.weapon] || ARMS.epee_rouillee : null; }
 
   // The body keeps the time of the dangerous part (a blade held by what it cuts lasts longer): onPhase says 'hit', 'recover', 'end'.
   advance(dt) {
@@ -508,11 +508,12 @@ export class Enemy {
   cloth(seg, back = 0, by = null) { if (by && this.brain.shell) return this.brain.shell(by); for (const o of this.body.stuck || []) if (IRON[o.name] && o.seg === seg && back < IRON[o.name]) return KEEPS; return 0; }
   // One thing less on him.
   sheds(name, vel = [0, 0.8, 0]) {
+    if (name === 'wood') { if (!this.brain?.splits?.()) return false; this.ctx.bus.emit('shed', { who: this, name, vel, point: { x: this.x + Math.sin(this.yaw) * 0.6, y: 0.9, z: this.z + Math.cos(this.yaw) * 0.6 } }); return true; }      // what he holds breaks in two (planche.js)
     const o = this.body.stuck?.find((k) => k.name === name); if (!o) return false; const at = { x: o.p[0], y: o.p[1], z: o.p[2] }; this.body.unfasten(name, vel, [this.rng.range(-6, 6), this.rng.range(-3, 3), this.rng.range(-6, 6)]);
     this.brain?.bared?.(name); this.ctx.bus.emit('shed', { who: this, name, vel, point: at }); return true;
   }
   // What he had on him when he came, and has no longer.
-  get bare() { return (this.spawn.wears || this.def.wears || []).filter((n) => !this.body.has(n)); }
+  get bare() { const l = (this.spawn.wears || this.def.wears || []).filter((n) => !this.body.has(n)); if (this.split) l.push('wood'); return l; }
   // The arm is where he always strikes. It stops nothing else, nothing that goes under it, and nothing that falls with all of his weight.
   meets(by, contact, move) {
     const a = this.act, all = a.ward === 'any'; if (all ? a.t > a.up : a.ward !== WAY[move?.clip] || (contact.seg >= 7 && contact.seg <= 10)) return false;
@@ -729,5 +730,9 @@ const ARMS = {
   doree: { mesh: 'doree', class: 'dagger', weight: 0.5, dmg: 1, crit: 1, truth: null },
   veille: { mesh: 'veille', class: 'sword', weight: 1.6, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
   beche: { mesh: 'beche', class: 'axe', weight: 1.3, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
+  planche: { mesh: 'planche', class: 'axe', weight: 1.35, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
+  porte: { mesh: 'porte', class: 'axe', weight: 1.45, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
+  banc: { mesh: 'banc', class: 'axe', weight: 1.5, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
+  pieu: { mesh: 'planche', class: 'spear', weight: 0.8, dmg: 1, crit: 1, truth: null, swing: 'swing_sword' },
 };
 export { ARMS as DEAD_ARMS };

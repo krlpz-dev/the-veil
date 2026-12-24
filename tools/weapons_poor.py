@@ -1,4 +1,5 @@
 """What a village has left to kill with: a fork short of a tine, a sickle, a root with nails in it, a scythe that lost its point, half a sword, a spade.
+And what somebody without a tool has torn off: a plank with its nails, a corner of a door, the end of a bench.
 
 python3 tools/weapons_poor.py OUT_DIR [PREVIEW.jpg VIEWER_DIR]      writes tools.glb and adds its numbers to weapons.json
 
@@ -301,7 +302,70 @@ def spade():
     return t, dict(length=1.65, blade=[.68, .945], radius=.060, second=[0, -.40, 0], edge='both', y=[-.71, .955])
 
 
-MAKE = dict(fourche=fork, serpe=sickle, gourdin=club, faux=scythe, troncon=stump, beche=spade)
+def lath(t, side, thick, z=0., row='wood', u0=0., bow=.006, seed=0, axis=1):
+    """a flat piece of wood: side (n, 3) says at each height where its left and its right edge are (y, left, right). axis 0: it lies across instead of standing up"""
+    S_ = np.asarray(side, float)
+    y = np.linspace(S_[0, 0], S_[-1, 0], 4 * len(S_) - 3)
+    y = np.unique(np.r_[y, S_[:, 0]])
+    a, b = np.interp(y, S_[:, 0], S_[:, 1]), np.interp(y, S_[:, 0], S_[:, 2])
+    w = z + bow * np.sin(np.linspace(0, np.pi, len(y)) + seed)
+    k = .5 * thick * (1 + .10 * noise(np.column_stack([y, y * 0 + seed, y * 0]), 9, seed))
+    lo, hi = ROWS[row]
+    s = (y - y[0]) / LONG + u0
+    n = len(y)
+    P = {q: np.column_stack([{'a': a, 'b': b}[q[0]], y, w + (k if q[1] == '+' else -k)]) for q in ('a+', 'b+', 'a-', 'b-')}
+    mid = lambda f: lo + (hi - lo) * f
+    for p, q, v0, v1 in (('a+', 'b+', .02, .98), ('b+', 'b-', .85, .98), ('b-', 'a-', .98, .02), ('a-', 'a+', .02, .15)):
+        V = np.concatenate([P[p], P[q]])
+        uv = np.concatenate([np.stack([s, np.full(n, mid(v0))], 1), np.stack([s, np.full(n, mid(v1))], 1)])
+        F = np.array([x for i in range(n - 1) for x in ((i, n + i, i + 1), (i + 1, n + i, n + i + 1))])
+        t.add(V[:, [1, 0, 2]] if axis == 0 else V, uv, F[:, ::-1] if axis == 0 else F)
+    for i, f in ((0, ((0, 2, 1), (0, 3, 2))), (n - 1, ((0, 1, 2), (0, 2, 3)))):
+        V = np.array([P[q][i] for q in ('a+', 'b+', 'b-', 'a-')])
+        F = np.array(f)
+        t.add(V[:, [1, 0, 2]] if axis == 0 else V, [[s[i], mid(.1)], [s[i], mid(.9)], [s[i] + .02, mid(.9)], [s[i] + .02, mid(.1)]], F[:, ::-1] if axis == 0 else F)
+    return t
+
+
+def nail(t, x, y, z, out, bent=0., k=0):
+    t.tube(np.array([[x, y, z], [x + bent * .4, y + bent * .3, z + out * .7], [x + bent, y + bent, z + out]]), [.0052, .0046, .0014], 'rust' if k % 2 else 'edge', 4, u0=.07 * k, caps=(False, True))
+
+
+def plank():
+    """split lengthwise: what is left at the bottom is thin enough for two hands"""
+    t = Thing()
+    lath(t, [(-.40, -.012, .018), (-.30, -.021, .022), (.10, -.021, .023), (.17, -.028, .050), (.24, -.052, .062), (.60, -.066, .066), (.86, -.067, .064), (.895, -.064, .010), (.955, -.060, -.042)], .026, seed=1)
+    lath(t, [(-.055, .60, .665), (.03, .597, .668), (.115, .605, .655)], .022, z=.022, row='worn', u0=.4, seed=2, axis=0)
+    for k, (x, y, o, b) in enumerate([(-.040, .84, .062, .010), (.030, .80, .055, -.012), (-.028, .735, -.060, .006), (.040, .70, -.050, 0), (.085, .63, .05, .008), (-.030, .62, .055, -.006)]):
+        nail(t, x, y, .010 * np.sign(o), o, b, k)
+    return t, dict(length=1.32, blade=[.36, .93], radius=.075, second=[0, -.27, 0], edge='both', y=[-.40, .955])
+
+
+def door():
+    """two boards, what held them together, and a hinge"""
+    t = Thing()
+    lath(t, [(-.38, -.016, .014), (-.24, -.022, .022), (.12, -.023, .024), (.20, -.024, .070), (.26, -.026, .076), (.80, -.028, .076), (.84, .010, .074), (.875, .055, .072)], .030, seed=3)
+    lath(t, [(.235, -.085, -.034), (.30, -.128, -.034), (.72, -.130, -.033), (.765, -.120, -.036), (.80, -.060, -.038)], .030, u0=.35, seed=4)
+    lath(t, [(-.140, .330, .405), (-.02, .326, .402), (.090, .330, .398)], .026, z=.028, row='worn', u0=.6, seed=5, axis=0)
+    lath(t, [(-.135, .640, .678), (-.05, .640, .680), (.060, .645, .675), (.112, .655, .666)], .009, z=-.021, row='rust', u0=.2, bow=.002, seed=6, axis=0)
+    t.tube(line((-.137, .632, -.021), (-.139, .66, -.021), (-.137, .688, -.021)), [.0125, .0135, .0125], 'rust', 7)
+    for k, (x, y, o, b) in enumerate([(-.09, .366, .045, .004), (.035, .366, .045, -.006), (-.08, .659, -.035, .004), (.03, .659, -.038, 0), (.045, .80, .055, .010)]):
+        nail(t, x, y, .010 * np.sign(o), o, b, k)
+    return t, dict(length=1.25, blade=[.28, .85], radius=.105, second=[0, -.25, 0], edge='both', y=[-.38, .875])
+
+
+def bench():
+    """the end of a bench: a thick seat, and one of its legs that still goes out of it"""
+    t = Thing()
+    lath(t, [(-.42, -.010, .016), (-.33, -.022, .020), (.08, -.023, .023), (.15, -.060, .026), (.21, -.078, .050), (.30, -.082, .078), (.90, -.084, .080), (.925, -.078, .074)], .040, row='worn', u0=.1, bow=.004, seed=7)
+    t.tube(line((-.012, .765, -.026), (.000, .772, .030), (.014, .790, .150), (.030, .806, .268), n=7), [.021, .024, .0225, .0215, .020, .0195, .0165], 'wood', 7, wob=.10, seed=3)
+    t.tube(line((.030, .69, -.026), (.032, .69, .027)), [.0205, .0205], 'dried', 7)
+    for k, (x, y, o, b) in enumerate([(-.055, .885, .035, .004), (.050, .880, -.045, .006)]):
+        nail(t, x, y, .016 * np.sign(o), o, b, k)
+    return t, dict(length=1.33, blade=[.34, .92], radius=.085, second=[0, -.28, 0], edge='both', y=[-.42, .925])
+
+
+MAKE = dict(fourche=fork, serpe=sickle, gourdin=club, faux=scythe, troncon=stump, beche=spade, planche=plank, porte=door, banc=bench)
 
 
 def build():

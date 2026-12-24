@@ -13,10 +13,10 @@ const DEAD = {
   slash1: [1.25, 0.7, 2.05], slash2: [1.25, 0.7, 2.05], judgment: [0.5, 0.7, 2.3],
   hack: [1.15, 0.35, 1.45], hack2: [1.15, 0.35, 1.45], smash: [0.25, 0.5, 1.75], fell: [0.25, 0.6, 1.8], stab: [0.15, 0.9, 2.3], mow: [1.55, 0.9, 2.05], push: [0.6, 0.1, 0.8], jab: [0.15, 0.9, 2.1], flat: [0.3, 0.5, 1.75],
   back: [1.25, 0.7, 2.05], bash: [0.5, 0.1, 0.95], slit: [0.95, 0.3, 1.45], slit2: [0.95, 0.3, 1.4], hack3: [1.15, 0.35, 1.4],
-  rake: [0.95, 0.6, 2.5], rake2: [0.95, 0.6, 2.45], run: [0.2, 1.2, 4], palm: [0.6, 0.3, 2.2], crush: [0.6, 0.3, 2.4], reach: [0.5, 0, 2], bite: [0.6, 0, 1.05], pounce: [0.6, 0, 1.1], gore: [0.6, 0, 1.3],
+  rake: [0.95, 0.6, 2.5], rake2: [0.95, 0.6, 2.45], run: [0.2, 1.2, 4], palm: [0.6, 0.3, 2.2], crush: [0.6, 0.3, 2.4], reach: [0.5, 0, 2], bite: [0.6, 0, 1.05], pounce: [0.6, 0, 1.1], gore: [0.6, 0, 1.3], nip: [0.6, 0, 1.0],
 };
 const SEGS = [[1, 0.44], [5, 0.56], [3, 0.66], [2, 0.77], [6, 0.86], [4, 0.93], [0, 0.96], [7, 0.98], [9, 1]];
-const ON = { helm: 2, knight_skull: 2, knight_helm: 2, knight_cheek: 2, knight_plate: 1, pauldron: 5, bracer: 6, wrap: 6, greave: 10, hoop: 2, hat: 2 };                  // which limb wears what
+const ON = { helm: 2, knight_skull: 2, knight_helm: 2, knight_cheek: 2, knight_plate: 1, pauldron: 5, bracer: 6, wrap: 6, greave: 10, hoop: 2, hat: 2, collar: 2 };                  // which limb wears what
 const pickSeg = (u) => { for (const s of SEGS) if (u <= s[1]) return s[0]; return 1; };
 
 export class StubBody {
@@ -44,7 +44,7 @@ export class StubBody {
     };
     void body;
   }
-  equip(w) { this.weapon = w; } drop() { this.weapon = null; }
+  equip(w) { this.weapon = w; } snap() { return !!this.weapon; } drop() { this.weapon = null; }
   fasten(name) { this.stuck.push({ name, seg: ON[name] ?? 1, p: [this.x, 1.2, this.z] }); } has(name) { return this.stuck.some((o) => o.name === name); } graft() { this.grown = true; }
   unfasten(name) { const n = this.stuck.length; this.stuck = this.stuck.filter((o) => o.name !== name); return this.stuck.length < n; }
   update(dt) { if (!this.dead) this.anim.step(dt); }

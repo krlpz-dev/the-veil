@@ -2,7 +2,7 @@ import { yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { WAITS } from '../anim/beside.js';
 import { ENEMIES } from '../data/enemies.js';
-import { taken, villager } from '../data/wear.js';
+import { highborn, taken, villager } from '../data/wear.js';
 
 // Those who are not like the others. One of them at a time, not in every place, and never in the first one: what there is of them is taken from what the place could hold.
 // G: the garrison of the place (garrison.js). Each of these returns what is left of the budget, or null when there was no room for it.
@@ -29,6 +29,9 @@ const RARE = [
   { make: digs, from: 2, often: 0.32, sure: 'pelle', where: /crypte/, kind: /solitude|meute|embuscade/ },
   { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|ruines|cour/, kind: /solitude|meute/ },
   { make: stumped, from: 2, often: 0.18, where: /./, kind: /solitude|meute|embuscade/ },
+  { make: lord, from: 5, often: 0.09, where: /ruines|cour|falaises/, kind: /solitude/ },
+  { make: chained, from: 3, often: 0.22, where: /crypte|ruines|cour/, kind: /solitude|embuscade/ },
+  { make: planked, from: 2, often: 0.34, where: /village|ruines/, kind: /solitude|meute|embuscade/ },
 ];
 // Those the Void has taken hold of, further on. Their dice are their own: what the others do does not depend on them.
 const TAKEN = [
@@ -40,12 +43,14 @@ const TAKEN = [
 const BEASTS = [
   { make: wolf, from: 3, often: 0.24, where: /foret/, kind: /solitude|meute/ },
   { make: boar, from: 3, often: 0.24, where: /foret/, kind: /solitude|meute|embuscade/ },
+  { make: dogs, from: 2, often: 0.3, where: /village/, kind: /solitude|embuscade/ },
 ];
 // On the ground, where it is dark, and whoever else is there: he holds, they strike. He takes nobody's place.
 const LOW = [{ make: crawls, from: 2, often: 0.42, where: /crypte/, kind: /solitude|meute|embuscade/ }];
 const ONE = {
   loup: (G, w, budget) => (wolf(G, w, 9) == null ? null : G.d.node.kind === 'meute' ? budget : 0),                  // among a pack, to see what he does with them
   sanglier: (G, w, budget) => (boar(G, w, 9) == null ? null : G.d.node.kind === 'meute' ? budget : 0),
+  chien: (G, w, budget) => (dogs(G, w, 9) == null ? null : Math.min(budget, 1.6)),                              // and somebody who may make him bleed
   moignon: (G, w) => (stumped(G, w, 9) == null ? null : 0),
   creuseur: (G, w) => (digs(G, w, 9) == null ? null : 0),
   rampant: (G, w, budget) => (crawls(G, w, 9) == null ? null : Math.min(budget, 1.8)),                          // and somebody he holds one for
@@ -55,6 +60,9 @@ const ONE = {
   longues: (G, w) => (fingers(G, w, 9) == null ? null : 0),
   gueule: (G, w) => (mouth(G, w, 9) == null ? null : 0),
   maudit: (G, w) => (cursed(G, w, 9) == null ? null : 0),
+  enchaine: (G, w) => (chained(G, w, 9) == null ? null : 0),
+  seigneur: (G, w) => (lord(G, w, 9) == null ? null : 0),
+  planche: (G, w) => (planked(G, w, 9) == null ? null : 0),
   bouclier: (G, w) => (bearer(G, w, 9) == null ? null : 0),
   assise: (G, w) => { const a = seated(G, w, [0.42, 0.62], false); return a && (seated(G, w, [0.25, 0.8], true), 0); },
 };
@@ -84,6 +92,30 @@ function seated(G, w, [a, b], dead) {
 // ---- a blade for a forearm -----------------------------------------------------------------------------------------------
 // He does to the bark what the others do to it with their nails, and it can be heard from further away.
 function stumped(G, w, budget) { const COST = 1.4; return budget >= COST && G.scratcher('moignon', w.range(0.36, 0.74), { weapon: 'troncon', group: 'cut' + G.d.spawns.length, trigger: 'sight' }) ? budget - COST : null; }
+// ---- somebody who is still somebody --------------------------------------------------------------------------------------
+// In the middle of the way, and he has seen him come. There is nobody else: nobody else would have dared.
+const SWORDS = ['longue', 'longue', 'longue', 'estoc', 'estoc', 'estoc', 'flamberge', 'flamberge', 'espadon', 'espadon', 'or'];
+function lord(G, w, budget) {
+  const { d } = G; if (budget < 2.5) return null; const q = d.at(w.range(0.44, 0.62)), p = G.near(q.x, q.z, 1.2, 1.1) || G.near(q.x, q.z, 2.4, 0.8); if (!p || Math.hypot(d.entry.x - p.x, d.entry.z - p.z) < FACING) return null; const { look, metal, her } = highborn(w);
+  const s = G.add('seigneur', p.x, p.z, yawOf(d.entry.x - p.x, d.entry.z - p.z), { trigger: 'sight', pose: 'stand', group: 'lord', weapon: w.pick(SWORDS), look }); if (!s) return null; G.shown(p, true); if (metal) s.metal = metal; if (her) s.her = true; d.marks.foe = true; return 0;
+}
+// ---- two, and one chain --------------------------------------------------------------------------------------------------
+// They had been taken together, by the same people, for the same thing. Nobody has come to let them go.
+function chained(G, w, budget) {
+  const COST = 3, { d } = G; if (budget < COST * 0.9 || G.n > 10) return null;
+  for (let k = 0; k < 50; k++) {
+    const q = d.at(w.range(0.38, 0.72)), x = q.x + q.nx * w.range(-0.8, 0.8), z = q.z + q.nz * w.range(-0.8, 0.8), a = w.range(0, 6.283), s = Math.sin(a) * 0.75, c = Math.cos(a) * 0.75; if (Math.hypot(d.entry.x - x, d.entry.z - z) < FACING || !G.free(x + s, z + c, 0.55) || !G.free(x - s, z - c, 0.55) || d.bumps(x, z, 0.4, 0.8)) continue;
+    const name = 'irons' + d.spawns.length, one = G.add('enchaine', x + s, z + c, w.range(-3.1, 3.1), { trigger: 'sight', pose: 'tugs', group: name, look: villager(G.v, 'plain') }), two = one && G.add('enchaine', x - s, z - c, w.range(-3.1, 3.1), { trigger: 'sight', pose: 'tugs', group: name, look: villager(G.v, 'worker') }); if (!two) continue;
+    one.irons = two.irons = name; one.wrist = 'R'; two.wrist = 'L'; return Math.max(0, budget - COST);
+  }
+  return null;
+}
+// ---- a door is wood too --------------------------------------------------------------------------------------------------
+// He stands on the way with it, as if somebody had asked him to bring it.
+function planked(G, w, budget) {
+  const COST = 1.8, { d } = G, q = d.at(w.range(0.36, 0.74)), p = budget >= COST && G.spot(q.x, q.z, 1.8); if (!p || Math.hypot(d.entry.x - p.x, d.entry.z - p.z) < ENTRY) return null;
+  return G.add('planche', p.x, p.z, yawOf(d.entry.x - p.x, d.entry.z - p.z) + w.sign() * w.range(0.5, 2.4), { pose: 'stand', trigger: 'sight', group: 'plank' + d.spawns.length, weapon: w.pick(ENEMIES.planche.weapons), look: villager(G.v) }) ? budget - COST : null;
+}
 // ---- he buries the others ------------------------------------------------------------------------------------------------
 function digs(G, w, budget) { const COST = 2.6; return budget >= COST && G.spades({ group: 'digs' + G.d.spawns.length }) ? budget - COST : null; }
 // ---- he has no legs left -------------------------------------------------------------------------------------------------
@@ -107,6 +139,14 @@ function beast(G, w, type, [a, b], [near, far], r) {
 }
 function wolf(G, w, budget) { const COST = 1.5; return budget >= COST && beast(G, w, 'loup', [0.4, 0.8], [1.6, 4], 0.6) ? budget - COST : null; }
 function boar(G, w, budget) { const COST = 2.4; return budget >= COST && beast(G, w, 'sanglier', [0.38, 0.78], [0.3, 2.6], 0.8) ? budget - COST : null; }
+// Three or four of them, lying or sitting where people used to go by. Two at least have a collar. heeds: somebody still whistles for them.
+function dogs(G, w, budget) {
+  const COST = 2, { d } = G; if (budget < COST) return null; const n = w.chance(0.5) ? 3 : 4, heeds = w.chance(0.3), group = 'dogs' + d.spawns.length, holds = ['lie', 'sniff', 'sit', 'rest']; let at = null;
+  for (let k = 0; k < 60 && !at; k++) { const q = d.at(w.range(0.36, 0.74)), s = w.sign() * w.range(0.8, 3.4), x = q.x + q.nx * s, z = q.z + q.nz * s; if (Math.hypot(d.entry.x - x, d.entry.z - z) > FACING && G.free(x, z, 0.8) && !d.spawns.some((p) => Math.hypot(p.x - x, p.z - z) < OTHERS)) at = { x, z }; }
+  if (!at) return null; let put = 0;
+  for (let k = 0; k < 40 && put < n; k++) { const a = w.range(0, 6.283), l = w.range(put ? 0.9 : 0, put ? 2.1 : 0.3), x = at.x + Math.sin(a) * l, z = at.z + Math.cos(a) * l; if (!G.free(x, z, 0.4) || Math.hypot(d.entry.x - x, d.entry.z - z) < FACING - 1) continue; const s = G.add('chien', x, z, w.range(-3.1, 3.1), { trigger: 'wild', group }); if (!s) break; s.rests = holds[put]; s.wears = put < 2 || w.chance(0.5) ? ['collar'] : []; if (heeds) s.heeds = true; put++; }
+  return put ? budget - COST : null;
+}
 // ---- those who had touched something --------------------------------------------------------------------------------------
 // They take nearly all of what the place could hold. Each of them is alone, or nearly. Close enough to see him come in, they are looking somewhere else.
 const ENOUGH = 0.62;                                                          // of what he costs: with less than that he does not come

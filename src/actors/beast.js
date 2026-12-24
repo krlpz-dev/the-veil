@@ -5,12 +5,12 @@ import { B, BONES, NB, Paws, UP, build } from '../anim/paws.js';
 import { Flinch, Moves } from '../anim/moves.js';
 import { clamp, smooth, wrapPi } from '../core/mathx.js';
 import { bus } from '../core/bus.js';
-import { BOAR, WOLF } from '../data/beasts.js';
+import { BOAR, STRAY, WOLF } from '../data/beasts.js';
 import { Carcass } from '../physics/carcass.js';
 import { phys } from '../physics/phys.js';
 
 // An animal one can strike, cut and bring down: the body of a man (body.js) with other bones, other movements and another way of falling.
-export const BEASTS = { wolf: WOLF, boar: BOAR };
+export const BEASTS = { wolf: WOLF, boar: BOAR, dog: STRAY };
 const LIGHT = { rim: 3.2, dim: 2.1, pool: 0.3 };
 const V = new Float32Array(6), UPS = 0.6, TROT = 0.55;                          // seconds it takes to be up again from where it lay; how much lighter its step is than a man's
 // The bones below what hangs from them: the nape comes before the head.

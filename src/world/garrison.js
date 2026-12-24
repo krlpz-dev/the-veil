@@ -7,7 +7,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { DUELLIST, HOODED, KNIGHT, KEEPER, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, creuseur: 2.6, rampant: 0.9, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, gardienne: 0, loup: 1.5, sanglier: 2.4, precedent: 4, dueliste: 0, vivant: 1.6, fossoyeur: 0, decharne: 0, noble: 0, voile: 6 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, planche: 1.8, enchaine: 1.5, creuseur: 2.6, rampant: 0.9, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, gardienne: 0, loup: 1.5, sanglier: 2.4, chien: 0.6, precedent: 4, dueliste: 0, vivant: 1.6, seigneur: 5, fossoyeur: 0, decharne: 0, noble: 0, voile: 6 };
 const WEAK = 0.55; // a member of a pack counts for about half
 const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
@@ -183,10 +183,15 @@ class Garrison {
     const { d } = this, p = this.near(x, z, spread, 1.55) || this.near(x, z, spread * 1.5, 1.25) || this.spot(x, z, spread, 0.9); if (!p) return null;
     const guard = o.as === 'garde' || (!BIOMES[d.node.biome].soft && hard(d.node) >= 4 && this.v.chance(GUARDS) && Math.hypot(d.entry.x - p.x, d.entry.z - p.z) > 10.4), at = typeof yaw === 'number' ? yaw : this.gaze();
     const s = this.add(guard ? 'garde' : 'ancien', p.x, p.z, guard ? yawOf(d.entry.x - p.x, d.entry.z - p.z) : at, { ...o, weapon: guard ? 'epee_rouillee' : this.arm() }); if (!s) return null;
+    this.shown(p); return s;
+  }
+  // before: somebody in black iron, whose face is worth seeing, has one in front of him too.
+  shown(p, before = false) {
+    const { d } = this; if (before) for (const [u, v] of [[-1.5, 1.1], [1.5, 1.1], [-1.9, 0.5], [1.9, 0.5], [-1.2, 1.8], [1.2, 1.8]]) if (lamp(d, p.x + u, p.z + v)) break;
     if (!d.lights.some((l) => !l.far && Math.hypot(l.x - p.x, l.z - p.z + 0.6) < (d.under ? 4 : 2.8))) for (const [u, v] of [[-0.9, -1.7], [0.9, -1.7], [0, -2.1], [-1.6, -1.2], [1.6, -1.2], [-1.4, -2.4], [1.4, -2.4], [2, -0.6], [-2, -0.6]]) {
       if (lamp(d, p.x + u, p.z + v)) break;
     }
-    d.splat.dab(p.x, p.z - 0.4, 2.1, PALE[d.node.biome], 0.55, d.noise, 1.3); return s;
+    d.splat.dab(p.x, p.z - 0.4, 2.1, PALE[d.node.biome], 0.55, d.noise, 1.3);
   }
 
   // One man, and far too much of him, in the shirt he had on.

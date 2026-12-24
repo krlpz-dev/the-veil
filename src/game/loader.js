@@ -44,7 +44,7 @@ export class Loader {
   char(id) {
     let p = this.waiting.get(id);
     if (!p) {
-      p = BEASTS[id] ? this.hide(id).then((a) => (this.chars[id] = beastAsset(id, a))) : loadChar(this.base + 'chars/', id, (k) => this.char(k)).then(async (a) => {
+      p = BEASTS[id] ? (id === 'dog' ? this.dog() : this.hide(id)).then((a) => (this.chars[id] = beastAsset(id, a))) : loadChar(this.base + 'chars/', id, (k) => this.char(k)).then(async (a) => {
         if (Object.hasOwn(a, 'maps')) { await this.dress(id, a); if (a.geometry) { await breath(); coarse(a.geometry); await breath(); segmentsAt(a.geometry); } }      // who borrows a body borrows its skin, which is there already
         this.chars[id] = a; return a;
       });
@@ -131,6 +131,7 @@ export class Loader {
     if (level >= 2) once('fine', () => this.fine(), 3000);
     if (next.some((n) => n.meet === 'chien_garde')) once('dog', () => this.dog(), 600);
     if (level >= 2 && next.some((n) => n.biome === 'foret')) { once('wolf', () => this.char('wolf'), 2600); once('boar', () => this.char('boar'), 3400); }
+    if (level >= 2 && next.some((n) => n.biome === 'village')) once('stray', () => this.char('dog'), 2600);
     if (level >= 4 || (level >= 2 && odd)) once('abomination', () => this.char('abomination'));
     if (next.some((n) => n.kind === 'boss')) { once('noble', () => this.char('noble'), 1500); once('last', () => hear('music_boss'), 4000); }
   }

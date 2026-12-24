@@ -2934,6 +2934,22 @@
       "name": "L’ouvrage inachevé",
       "line": "Tuer la femme qui coud."
     },
+    "planche_10": {
+      "name": "Bois cassé",
+      "line": "Tuer {n} hommes à la planche."
+    },
+    "enchaine_10": {
+      "name": "Liés par le poignet",
+      "line": "Tuer {n} enchaînés."
+    },
+    "seigneur_1": {
+      "name": "Salut rendu",
+      "line": "Tuer un noble de la nuit."
+    },
+    "chien_10": {
+      "name": "Chiens errants",
+      "line": "Tuer {n} chiens errants."
+    },
     "loup_5": {
       "name": "Vieux loups",
       "line": "Tuer {n} loups."
@@ -3820,6 +3836,22 @@
       "assise": {
         "name": "La femme qui coud",
         "line": "Assise de dos au bord du chemin, elle se lève quand on l’a dépassée."
+      },
+      "planche": {
+        "name": "Homme à la planche",
+        "line": "Il frappe lentement avec un morceau de porte ou de banc, qui se casse vite et laisse un pieu dans ses mains."
+      },
+      "enchaine": {
+        "name": "Les enchaînés",
+        "line": "Deux écorchés liés par le poignet. Ils balaient les jambes avec leur chaîne, et quand l’un meurt l’autre doit le traîner."
+      },
+      "seigneur": {
+        "name": "Noble de la nuit",
+        "line": "Un homme ou une femme de la noblesse, encore en vie. Il vous salue, attend que vous soyez prêt et se bat mieux que vous."
+      },
+      "chien": {
+        "name": "Chien errant",
+        "line": "Il suit de loin avec sa meute et attaque quand vous saignez. Si vous blessez le premier, les autres s’enfuient."
       },
       "loup": {
         "name": "Vieux loup",

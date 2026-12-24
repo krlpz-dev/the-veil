@@ -21,6 +21,7 @@ const HAS = {
   moignon: { coins: 0, none: 0, trinket: 0, item: 0, good: 0, bone: 0, most: 1, sure: 'bandage' },                                    // a clean one, for tomorrow
   rampant: { coins: 38, none: 16, trinket: 16, item: 25, good: 3, bone: 12, most: 5 },
   creuseur: { coins: 40, none: 3, trinket: 24, item: 30, good: 8, bone: 9, dry: 4, most: 9 },                                     // what they had on them when he laid them there
+  seigneur: { coins: 0, none: 1, trinket: 0, item: 0, bone: 0, most: 1 },                                                            // nothing but the sword, and it was not his
   courtisan: { coins: 50, none: 0, trinket: 0, item: 6, jewel: 44, bone: 0, most: 16, least: 7 },                                   // gold, or a ring
   garde: { coins: 36, none: 7, trinket: 12, item: 32, good: 15, bone: 17, dry: 5, most: 9 },
   ancien: { coins: 40, none: 7, trinket: 11, item: 32, good: 12, bone: 17, dry: 5, most: 9 },

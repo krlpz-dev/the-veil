@@ -139,6 +139,15 @@ const COLOURS = [[1.5, 0.36, 0.3], [0.66, 0.74, 0.32], [1.5, 0.98, 0.34], [1.05,
 export function courtier(rng) { const p = (l) => l[Math.floor(rng.next() * l.length)]; return { flayed: true, hair: 'hair_mane', beard: rng.next() < 0.3 ? 'beard' : null, top: 'coat', legs: 'boots', cape: null, dyes: { skin: p(OPEN), top: p(COLOURS), legs: p(FINE), hair: p(MUD) } }; }
 // The woman who sings to a cradle. She has been there long enough for her clothes to have lost their colour.
 export const MOTHER = { hair: 'hair_tied', beard: null, top: 'gown', legs: 'rags', cape: 'mantle', dyes: { hair: [0.5, 0.43, 0.38], skin: [1.3, 1.36, 1.44], top: [0.66, 0.62, 0.6], cape: [0.6, 0.54, 0.5] } };
+// Those of the night who are still human (game/ai/seigneur.js): men and women, each in the iron of a house. Black wool that somebody has pressed, and faces that have not been out in the sun for a long time. metal: the colour of the iron.
+const HOUSES = [
+  { top: 'harnois', legs: 'jambieres', cape: 'cloak', metal: 'black' }, { top: 'epaule', legs: 'jambieres', cape: 'cloak', metal: 'dark' },
+  { top: 'cuirass', legs: 'greaves', cape: 'mantle', metal: 'black' }, { top: 'scales', legs: 'chausses', cape: 'cloak', metal: null }, { top: 'harnois', legs: 'jambieres', cape: 'mantle', metal: 'brown' },
+], PRESSED = [[0.2, 0.2, 0.23], [0.34, 0.12, 0.12], [0.2, 0.24, 0.32], [0.3, 0.28, 0.27]], COMBED = [[0.36, 0.33, 0.32], [1.5, 1.32, 1.12], [2.1, 1.9, 1.6], [0.62, 0.62, 0.66]];
+export function highborn(rng) {
+  const p = (l) => l[Math.floor(rng.next() * l.length)], her = rng.next() < 0.5, { metal, ...house } = p(HOUSES), wool = p(PRESSED);
+  return { her, metal, look: { hair: her ? p(['hair_tied', 'hair_mane']) : p(['hair_short', 'hair_tied', 'hair_mane']), beard: her || rng.next() < 0.6 ? null : 'beard', ...house, dyes: { hair: p(COMBED), skin: p([[1.24, 1.27, 1.32], [1.16, 1.18, 1.24]]), shirt: [0.7, 0.7, 0.74], top: wool, legs: [0.3, 0.3, 0.32], feet: [0.3, 0.3, 0.32], cape: wool } } };
+}
 // The two who fight over the chest (game/brawl.js): they were on the road together, and one tells them apart by their coats.
 export const SWORDSMEN = [
   { hair: 'hair_short', beard: 'beard', top: 'jerkin', legs: 'boots', cape: null, dyes: { hair: [0.42, 0.34, 0.28], skin: [1.1, 1.06, 1.02], shirt: [0.9, 0.86, 0.8], top: [0.86, 0.74, 0.6], legs: [0.6, 0.56, 0.52] } },
