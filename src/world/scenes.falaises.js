@@ -27,7 +27,7 @@ export const SCENES = {
     const m = { x: x - s * 0.3, z: z + 1.25 }; d.landmark = { x, z: z + 0.8 }; if (d.node.kind === 'page') page(d, C, splat, m);
     for (const u of [a0 + 0.05, a1 - 0.05]) clipped(d, line(u, z + 0.3, u, z + 2.3), { ...o, h: 1.7, ruin: 0.55 });
     const three = wide > 4.2, names = three ? ['plaques', 'plaques_b', 'plaques_new'] : ['plaques', 'plaques_new'], n = names.length, k = Math.min(1, (wide - 0.16) / (n * 1.68));      // read from left to right, the pale ones are the last
-    names.forEach((id, i) => onWall(d, face, id, x + (i - (n - 1) / 2) * k * 1.74, [0.74, 0.82, 0.66][three ? i : i * 2], k, 2.2));
+    names.forEach((id, i) => onWall(d, face, id, x + (i - (n - 1) / 2) * k * 1.74, [0.74, 0.82, 0.66][three ? i : i * 2], k, 2.2, { flip: false }));
     splat.dab(x, z + 1.3, 2.3, 3, 0.85, d.noise, 1.25); bare(d, splat, x, z + 2.6, 1.7, 0.5);
     for (const a of [-1.5, 1.3]) d.put(r.pick(['candles', 'candles_2']), x + a, z + 0.5, { gap: 0.1, s: 0.85, hide: 60 });
     if (!d.marks.page) { const c = d.put('candles', x - s * 0.2, z + 0.62, { gap: 0.1, s: 1, hide: 60 }); if (c) { d.light('candles', c.x, c.z + 0.2, { radius: 4.6, intensity: 1 }); d.lit = true; } }

@@ -14,8 +14,8 @@ const rail = (d, id, x, z, n, k) => { const u = 1.16, v = id === 'fence' ? -0.64
 // Candles on a table, and their light.
 export const onTable = (d, p, h = 0.8, s = 0.8) => { d.put('candles', p.x, p.z + 0.02, { force: true, y: h * p.s, s, flip: false }); d.light('candles', p.x, p.z + 0.15, { y: 1.45, radius: 4.8, intensity: 1.05 }); d.lit = true; };
 // Hangs something on the face, turned to us, of one of these walls. Null when none of them is there or high enough.
-export function onWall(d, walls, id, x, y, s = 1, tall = 2) {
-  for (const w of walls) if (w && w.h * (1 - w.ruin * 0.4) > tall) for (let i = 1; i < w.path.length; i++) { const a = w.path[i - 1], b = w.path[i], u = (x - a[0]) / (b[0] - a[0] || 1e-6); if (u >= 0 && u <= 1 && Math.abs(b[1] - a[1]) < Math.abs(b[0] - a[0]) * 0.25) return d.hang(id, x, a[1] + (b[1] - a[1]) * u + w.t / 2, 0, { force: true, y, s }); }
+export function onWall(d, walls, id, x, y, s = 1, tall = 2, o = null) {
+  for (const w of walls) if (w && w.h * (1 - w.ruin * 0.4) > tall) for (let i = 1; i < w.path.length; i++) { const a = w.path[i - 1], b = w.path[i], u = (x - a[0]) / (b[0] - a[0] || 1e-6); if (u >= 0 && u <= 1 && Math.abs(b[1] - a[1]) < Math.abs(b[0] - a[0]) * 0.25) return d.hang(id, x, a[1] + (b[1] - a[1]) * u + w.t / 2, 0, { force: true, y, s, ...o }); }
   return null;
 }
 
