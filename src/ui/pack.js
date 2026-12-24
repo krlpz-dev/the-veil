@@ -10,7 +10,7 @@ import { Sign } from './signs.js';
 import { Slab } from './slab.js';
 import { handled, wordsOf } from './stuff.js';
 
-// What he has, and what he is, on five pages. An engraving for each of them is at the bottom, where the thumb is. Nothing is written that can be seen.
+// What he has, and what he is, on five pages. An engraving for each of them is at the bottom, where the thumb is, in a frame because it can be pressed. Nothing is written that can be seen.
 //   equipment     he lies there carved in stone, in what he wears, with the rest of it in the niches round him and his bag at his feet (slab.js). A touch on a part of him lights it, and what he carries that could go there
 //   flesh         the lid is pushed aside: the same man with nothing on, and what is open on him
 //   inventory     what he finds without looking, and his bag
@@ -33,7 +33,7 @@ export async function pack(ui, { tab = last } = {}) {
   const slab = new Slab(ui.base + 'ui/'); await Promise.all([ui.fonts, slab.load()]); if (ui.screen !== el) return done;
 
   // ---- where everything is, in css px of a page
-  const tight = ui.vh < 720, wide = Math.min(ui.vw, 560), x0 = (ui.vw - wide) / 2, pad = 16, head = ui.safe.t + (tight ? 50 : 64), nav = tight ? 62 : 76, lift = tight ? 6 : 16, H = ui.vh - ui.safe.b - nav - lift - head, dot = grid.dot;
+  const tight = ui.vh < 720, wide = Math.min(ui.vw, 560), x0 = (ui.vw - wide) / 2, pad = 16, head = ui.safe.t + (tight ? 50 : 64), nav = tight ? 52 : 60, lift = tight ? 10 : 18, H = ui.vh - ui.safe.b - nav - lift - (tight ? 10 : 14) - head, dot = grid.dot;
   const sets = Array.from({ length: 4 }, () => { const e = make('div', 'at panel', `left:${x0}px;top:${head}px;width:${wide}px;height:${H}px;display:none`); el.append(e); return { el: e, cells: {}, slots: {} }; }), [stone, bag] = sets, pages = [stone, ...sets];
   const put = (page, p, x, y, w, h) => { page.cells[p] = { x, y, w, h }; const s = (page.slots[p] = make('div', 'at slot', `left:${x}px;top:${y}px;width:${w}px;height:${h}px`)); page.el.append(s); return s; };
 
@@ -148,9 +148,9 @@ export async function pack(ui, { tab = last } = {}) {
   }
 
   // ---- the five pages, and the way out
-  const bar = make('div', 'at tabs', `left:${x0}px;width:${wide}px;bottom:${ui.safe.b + lift}px;height:${nav}px`), tabs = PAGES.map((name, i) => { const b = make('button', 'tab3'), s = new Sign(MARK[i], tight ? 38 : 48); b.type = 'button'; b.dataset.tab = name; b.setAttribute('aria-label', P[name]); b.append(s.canvas); b.sign = s; b.onlit = (on) => { b.lit = on; dots(); }; ui.tap(b, () => { if (!near) turn(i); }, { sound: 'page_touch' }); bar.append(b); return b; }); el.append(bar);
+  const bar = make('div', 'at tabs', `left:${x0}px;width:${wide}px;bottom:${ui.safe.b + lift}px;height:${nav}px`), tabs = PAGES.map((name, i) => { const b = make('button', 'tab3'), s = new Sign(MARK[i], tight ? 30 : 34); b.type = 'button'; b.dataset.tab = name; b.setAttribute('aria-label', P[name]); b.append(s.canvas); b.sign = s; b.onlit = (on) => { b.lit = on; dots(); }; ui.tap(b, () => { if (!near) turn(i); }, { sound: 'page_touch' }); bar.append(b); return b; }); el.append(bar);
   // The page he is on is lit. A mark on those where something waits for him.
-  const dots = () => tabs.forEach((b, i) => b.sign.set(i === at || b.lit ? 1.3 : 0.86, { hurt: i === 1 && wounds().length > 0, news: i === 2 && [...things.fresh].some((t) => /^(bag|quick)/.test(things.where(t) || '')) }));
+  const dots = () => tabs.forEach((b, i) => b.sign.set(i === at || b.lit ? 1.3 : 1, { hurt: i === 1 && wounds().length > 0, news: i === 2 && [...things.fresh].some((t) => /^(bag|quick)/.test(things.where(t) || '')) }));
   function turn(i) {
     if (grab) return; if (i < 2) lid.to = i ? slab.most : 0; if (at === i) return; const was = page(), first = at < 0 || at > 1; at = last = i; asks = one = null; sel = null; tabs.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); const g = pages[i];
     for (const o of sets) { o.el.style.display = o === g ? '' : 'none'; o.live?.remove(); o.live = null; } if (i < 2 && first) lid.x = lid.to; else if (i < 2 && !ui.still) audio?.stone?.('grind', { dur: 0.36, gain: 0.3, rate: 0.85 });

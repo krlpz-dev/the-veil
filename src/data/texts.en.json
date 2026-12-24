@@ -141,17 +141,17 @@
     "strength": {
       "name": "Strength",
       "line": "It grows when you strike hard.",
-      "effect": "Your blows are stronger, and what you carry weighs less."
+      "effect": "You hit harder and carry more."
     },
     "dexterity": {
       "name": "Dexterity",
       "line": "It grows when you parry or step aside at the last moment.",
-      "effect": "Your blows follow each other better and you have more time to parry."
+      "effect": "You strike and parry more easily."
     },
     "breath": {
       "name": "Breath",
       "line": "It grows when you spend all your strength.",
-      "effect": "Your actions cost less breath, and it comes back faster."
+      "effect": "Your actions tire you less."
     },
     "endurance": {
       "name": "Endurance",
@@ -161,7 +161,7 @@
     "stealth": {
       "name": "Stealth",
       "line": "It grows when you come close to enemies unseen.",
-      "effect": "Enemies see you from less far away."
+      "effect": "You are harder to notice."
     },
     "void": {
       "name": "Void",

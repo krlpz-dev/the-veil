@@ -141,27 +141,27 @@
     "strength": {
       "name": "Force",
       "line": "Elle augmente quand vous frappez fort.",
-      "effect": "Vos coups sont plus puissants, et ce que vous portez pèse moins."
+      "effect": "Vous frappez plus fort et portez plus."
     },
     "dexterity": {
       "name": "Dextérité",
       "line": "Elle augmente quand vous parez ou esquivez au dernier moment.",
-      "effect": "Vos coups s’enchaînent mieux et vous avez plus de temps pour parer."
+      "effect": "Vous frappez et parez plus aisément."
     },
     "breath": {
       "name": "Souffle",
       "line": "Il augmente quand vous allez au bout de vos forces.",
-      "effect": "Vos actions coûtent moins de souffle, et il revient plus vite."
+      "effect": "Vos actions vous fatiguent moins."
     },
     "endurance": {
       "name": "Endurance",
       "line": "Elle augmente quand vous êtes blessé et que vous survivez.",
-      "effect": "Les blessures vous enlèvent moins de vie."
+      "effect": "Les coups vous blessent moins."
     },
     "stealth": {
       "name": "Discrétion",
       "line": "Elle augmente quand vous approchez des ennemis sans être vu.",
-      "effect": "Les ennemis vous voient de moins loin."
+      "effect": "On vous remarque moins facilement."
     },
     "void": {
       "name": "Vide",
