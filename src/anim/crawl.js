@@ -27,6 +27,7 @@ export class Crawl {
       this.leg.push({ side: i ? -1 : 1, thigh: true, shin: true, l1: long(skel.pos, k), l2: long(skel.pos, n), draw: 0, x: 0, z: 0, x0: 0, z0: 0, y: 0, wag: 0 });
     }
     this.lift = 0; this.twist = 0; this.roll = 0; this.v = 0; this.turn = 0; this.px = 0; this.pz = 0; this.pyaw = 0; this.onHold = null; this.steel = false;
+    this.flat = false; this.grip = null;                                      // flat: he does not carry himself, he lies there. grip: { i, x, y, z }: what this hand has hold of, and it is not the ground
     this.gq = null; this.ahead = 0.36 * this.s;                             // the place of a crawler is under its chest: the pelvis is this far behind
   }
 
@@ -56,7 +57,7 @@ export class Crawl {
     // the chest is highest when the hand is under the shoulder, lowest when the arm is stretched out in front
     let up = !two ? 0.12 + 0.1 * Math.sin(this.t * 7) : 0.36 + 0.62 * (1 - clamp(pull.fwd / (0.36 * s))), tw = 0, ro = 0, k = 7.5;
     for (const a of arms) if (a.on && !a.hold) { const e = Math.sin(Math.PI * clamp(a.t)); tw -= a.side * 0.34 * e; ro += a.side * 0.26 * e; up -= 0.12 * e; }
-    if (sore) { up = 0; k = 16; }
+    if (sore) { up = 0; k = 16; } else if (this.flat) { up = 0; tw = ro = 0; k = 3; }
     if (blow) {
       const S = lead ? lead.side : 0; k = hit > 0 ? 26 : 9;
       if (hit <= 0) { up = lead && !(arms[0].on && arms[1].on) ? 0.75 : 1.12; up *= smooth(wind); tw = S * 0.3 * smooth(wind); ro = S * 0.34 * smooth(wind); }
@@ -93,6 +94,7 @@ export class Crawl {
     if (!a.on) { a.x = X; a.y = Y; a.z = Z; a.hold = true; a.fwd = 0; return; }
     a.px = S * cy * 0.8 - sy * 0.15; a.py = 0.75; a.pz = -S * sy * 0.8 - cy * 0.15; // elbows up and out, like a lizard
     const put = (f, o, u) => { a.x = X + sy * f + S * cy * o; a.y = Y + u; a.z = Z + cy * f - S * sy * o; }, point = (f, u, o) => { const l = Math.hypot(f, u, o) || 1; a.fx = (sy * f + S * cy * o) / l; a.fy = u / l; a.fz = (cy * f - S * sy * o) / l; };
+    if (this.grip?.i === i && a !== lead) { a.hold = true; a.busy = false; a.t = 1; a.x = this.grip.x; a.y = this.grip.y; a.z = this.grip.z; this.pulled(a, X, Y, Z, L); point(1, 0.15, -0.3); a.bx = 0; a.by = 1; a.bz = 0; return; }
     if (a === lead) {
       if (!a.busy) { a.busy = true; a.x0 = a.fwd; a.y0 = a.y - Y; a.z0 = out; }
       a.hold = false; a.t = 0.5;
@@ -103,7 +105,7 @@ export class Crawl {
     } else if (a.busy) { a.busy = false; if (!a.hold) { a.t = 0; a.x0 = a.x; a.y0 = a.y; a.z0 = a.z; a.goal = 0; a.T = 0.3; } } // the blow is over, or was broken: the hand looks for the ground
     if (a.hold) {
       const lost = a.fwd < -0.07 * s || out > 0.46 * s || out < -0.12 * s || a.y > low + 0.03 * s, bored = v < 0.12 && (a.fwd < 0.02 * s || (a.fwd < 0.2 * s && (!other.on || other.fwd < a.fwd))), support = blow && hit <= 0 && (a.fwd > 0.26 * s || a.fwd < 0);
-      if (this.t > 0.12 && !sore && (lost || bored || support) && (!other.on || other.hold || other.busy)) { a.hold = false; a.t = 0; a.T = clamp(0.42 - 0.075 * v, 0.19, 0.42) * Math.sqrt(s); a.x0 = a.x; a.y0 = Math.max(a.y, low); a.z0 = a.z; a.goal = support || (v < 0.12 && other.on && other.fwd > 0.2 * s) ? 0.12 * s : 0; } // one hand far in front, the other under the chest
+      if (this.t > 0.12 && !sore && !this.flat && (lost || bored || support) && (!other.on || other.hold || other.busy)) { a.hold = false; a.t = 0; a.T = clamp(0.42 - 0.075 * v, 0.19, 0.42) * Math.sqrt(s); a.x0 = a.x; a.y0 = Math.max(a.y, low); a.z0 = a.z; a.goal = support || (v < 0.12 && other.on && other.fwd > 0.2 * s) ? 0.12 * s : 0; } // one hand far in front, the other under the chest
       else { a.y = damp(a.y, low, 12, dt); this.pulled(a, X, Y, Z, L); point(1, 0, -0.25); a.bx = 0; a.by = 1; a.bz = 0; return; }
     }
     a.t += dt / a.T; const t = clamp(a.t), e = t * t * (3 - 2 * t), b = Math.sin(Math.PI * t), g = a.goal || Math.min(flat * 0.95 + v * (1 - t) * a.T * 0.5, flat + 0.1);

@@ -189,7 +189,7 @@ export class Juice {
     if (a === this.ctx.hero) { feel.stop(heavy ? 0.1 : 0.08); stage.cam.kick(-dx / l, -dz / l, 0.06); stage.cam.shake(0.07, 0.2); this.buzz(heavy ? [26, 24, 18] : 24); }
   }
   // Something has come off him: half a shield, a helmet.
-  shed({ point: p, name }) { const { stage, audio } = this.ctx, o = this.at(p.x, p.z), wood = /^shield/.test(name); if (wood) audio.stuff?.('split', { dur: 0.35, gain: 1, x: o.x, z: o.z }); this.play('clang', { ...o, gain: 0.6, rate: wood ? 0.5 : 0.8, delay: 0.05 }); stage.fx.chips(p, V.set(0, 1, 0), wood ? 14 : 5, wood ? 'wood' : 'stone'); }
+  shed({ point: p, name }) { if (name === 'hat') { this.soft(p.x, p.z, 0.7); return; } const { stage, audio } = this.ctx, o = this.at(p.x, p.z), wood = /^shield/.test(name); if (wood) audio.stuff?.('split', { dur: 0.35, gain: 1, x: o.x, z: o.z }); this.play('clang', { ...o, gain: 0.6, rate: wood ? 0.5 : 0.8, delay: 0.05 }); stage.fx.chips(p, V.set(0, 1, 0), wood ? 14 : 5, wood ? 'wood' : 'stone'); }
 
   clash({ a, b, point, contact, move }) {
     const { stage, feel, hero } = this.ctx; if (contact?.board) { this.board(a, b, point, !!(move?.heavy || move?.hold)); return; }
@@ -287,16 +287,17 @@ export class Juice {
   wound({ hero, wound }) { if (hero === this.ctx.hero) this.ctx.ui.wounded?.(wound); }
 
   // ---- the hero's body ----------------------------------------------------------------------------------------------
-  hurt({ hero, bite, attacker, contact }) {
+  hurt({ hero, bite, attacker, contact, result }) {
     if (!(bite > 0)) return;                                                   // the helmet took it
     const { stage, feel, audio } = this.ctx, dx = hero.x - (attacker?.x ?? hero.x), dz = hero.z - (attacker?.z ?? hero.z), l = Math.hypot(dx, dz) || 1;
-    feel.stop(0.11); feel.slow(0.45, 0.16);
-    stage.cam.kick(dx / l, dz / l, 0.2); stage.cam.shake(0.1 + 0.12 * bite, 0.35);
+    const holds = !!result?.grips; feel.stop(holds ? 0.05 : 0.11); feel.slow(0.45, 0.16);
+    stage.cam.kick(dx / l, dz / l, holds ? 0.06 : 0.2); stage.cam.shake(0.1 + 0.12 * bite, 0.35);
     stage.post.hit?.(bite); this.buzz(60);
     const p = contact?.point; V.set(p?.x ?? hero.x, p?.y ?? 1.25, p?.z ?? hero.z); W.set(dx / l * 5, 1.5, dz / l * 5);
-    stage.fx.blood(V, W, 0.45 + bite * 0.45, 'red');
+    const flat = !!result?.knock; stage.fx.blood(V, W, holds ? 0.16 : flat ? 0.3 : 0.45 + bite * 0.45, 'red'); if (flat) { this.play('clang', { gain: 0.5, rate: 0.46 }); feel.slow(0.3, 0.3); }          // the flat of an iron, as wide as a face
     stage.gaze.wound?.(bite);
     audio.duck(0.85, 0.45);                                                    // the fight goes away for an instant: only his own body is heard
+    if (holds) { audio.stuff?.('slap', { dur: 0.24, gain: 0.9, rate: 0.78 }); this.play('hurt', { gain: 0.8, delay: 0.03 }); return; }          // nothing is broken. Something has him
     this.play('hit_flesh', { gain: 1, rate: 0.86 }); this.play('hurt', { gain: 1.25, delay: 0.03 });
   }
 
@@ -346,12 +347,15 @@ export class Juice {
     else { stage.fx.sparks(V, W.set(Math.sin(who.yaw || 0), 0.6, Math.cos(who.yaw || 0)), 3 + 5 * k); this.play('clang', this.at(x, z, { gain: 0.1 + 0.14 * k, rate: 1.7 })); }
   }
 
-  foot({ who, x, z, speed, yaw, hand }) {
+  foot({ who, x, z, speed, yaw, hand, side }) {
     const { hero, stage, build } = this.ctx, biome = BIOMES[build?.biome]; if (!biome || !who) return;
     const mine = who === hero, big = !!who.def?.big, near = Math.abs(x - hero.x) < 7 && Math.abs(z - hero.z) < 11;
     if (!near) return;
     if (who.def?.mute || who.def?.hushed) { stage.decals.walk?.(who, x, z, yaw ?? who.yaw); return; }                                          // he leaves his steps on the ground, not in the air
-    if (hand) { this.play('limb_drop', this.at(x, z, { gain: 0.16, rate: 1.25 })); return; }                              // somebody who has no legs left
+    if (hand) {                                                                                                                // somebody who has no legs left. On some, leather comes down with it: that is what one hears first
+      const leather = who.body.has?.(side === 'L' ? 'sole_l' : 'sole_r'); if (leather && !biome.soft) this.ctx.audio.stuff?.('slap', { dur: 0.24, gain: 0.5 + 0.35 * clamp((speed || 0) / 1.6), rate: 0.9 + Math.random() * 0.16, ...this.at(x, z) }); else this.play('limb_drop', this.at(x, z, { gain: 0.16, rate: 1.25 }));
+      if (leather) stage.fx.dust(V.set(x, 0.03, z), 0.1, 2); return;
+    }
     const v = clamp((speed || 0) / 3.6), wet = stage.decals.wet?.(x, z) || 0, din = this.ctx.director?.din || 0, left = 1 - (mine ? 0.45 : 0.75) * din;     // under the wind (game/wind.js)
     if (big) { this.play('abom_step', this.at(x, z, { gain: (0.5 + 0.4 * v) * left })); stage.cam.shake(0.02 + 0.03 * v, 0.18); stage.fx.dust(V.set(x, 0.03, z), 0.5, 6); }
     else this.play(biome.step, this.at(x, z, { gain: ((mine ? 0.2 : 0.13) + 0.3 * v * (mine ? 1 : 0.7)) * left, rate: 0.94 + Math.random() * 0.12 }));
@@ -372,14 +376,15 @@ export class Juice {
       } else if (k > 0.25 && this.once(body, 0.35)) this.play('limb_drop', this.at(x, z, { gain: 0.3 * k + 0.1, rate: 0.9 }));
       return;
     }
-    if (!this.once(body || ref, 0.1)) return;
+    if (!this.once(body || ref, 0.1)) return; if (mat === 'cloth') { this.soft(x, z, 0.3 + 0.3 * k); return; }
     this.play(mat === 'metal' ? 'clang' : mat === 'bone' ? 'hit_bone' : 'limb_drop', this.at(x, z, { gain: (mat === 'metal' ? 0.3 : 0.55) * (0.4 + 0.6 * k), rate: 1.05 + Math.random() * 0.15 }));
     if (mat === 'flesh') stage.decals.splat(x, z, 0.12 + 0.16 * k, Math.random() * 6.28, 1 + k, this.kind(ref));
   }
+  soft(x, z, gain) { const o = this.at(x, z); this.ctx.audio.stuff?.('cloth', { dur: 0.22, gain, rate: 0.8, x: o.x, z: o.z }); }                  // felt, leather: nothing that rings
   once(ref, s) { if (!ref) return true; const t = this.ctx.time, l = this.warned.get(ref) ?? -9; if (t - l < s) return false; this.warned.set(ref, t); return true; }
   slide({ x, z, x0, z0, ref, mat, body }) { if (x0 !== undefined && mat === 'flesh' && !ref?.voided && (ref?.wounds?.total > 0 || (body?.rig?.nb ?? 1) === 1)) this.ctx.stage.decals.drag?.(x0, z0, x, z, (body?.rig?.nb ?? 1) > 1 ? 0.26 : 0.12, 'red'); }
   sleep({ x, y, z, what, ref, mat, body }) {
-    if (mat === 'metal' || ref?.voided || y < -0.5) return;
+    if (mat === 'metal' || mat === 'cloth' || ref?.voided || y < -0.5) return;
     const k = this.kind(ref), w = ref?.wounds?.total || 0;
     if ((body?.rig?.nb ?? 1) > 1) { if (w) this.ctx.stage.decals.pool(x, z, (k === 'black' ? 0.28 : 0.5) + 0.07 * Math.min(w, 5), 6, k); }
     else this.ctx.stage.decals.pool(x, z, k === 'black' ? 0.12 : what === 'half' ? 0.5 : 0.24, 4, k);

@@ -19,12 +19,13 @@ export class Gueux extends Flayed {
   hold(how = this.habit?.loops || 'hand') { if (this.how === how) return; this.how = how; const [idle, walk, run] = LOOPS[how]; this.e.body.anim.style({ idle, walk, run }); }
 
   // Nobody has told it that the work is over. One hears it from far away; when the noise stops, it has heard something too.
-  toil() {
-    const e = this.e, job = e.spawn.pose, s = e.body.anim.still; if (!JOBS.includes(job)) { super.toil(); return; }
-    e.pose(job); e.nerves = 0; if (s?.name !== job) { this.was = 0; return; }
+  toil() { const job = this.e.spawn.pose; if (JOBS.includes(job)) this.works(job); else super.toil(); }
+  // Returns which stroke of it has just been given, or -1.
+  works(job) {
+    const e = this.e, s = e.body.anim.still; let now = -1; e.pose(job); e.nerves = 0; if (s?.name !== job) { this.was = 0; return now; }
     const t = s.t % s.clip.dur, at = s.clip.def.marks?.at || []; s.rate = this.pulse;
-    for (let i = 0; i < at.length; i++) if (t >= this.was ? at[i] > this.was && at[i] <= t : at[i] > this.was || at[i] <= t) e.director.toil(e, job, i);
-    this.was = t;
+    for (let i = 0; i < at.length; i++) if (t >= this.was ? at[i] > this.was && at[i] <= t : at[i] > this.was || at[i] <= t) { e.director.toil(e, job, i); now = i; }
+    this.was = t; return now;
   }
 
   // --- coming

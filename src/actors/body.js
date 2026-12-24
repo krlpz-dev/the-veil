@@ -189,7 +189,7 @@ export class Body {
   get worn() { const l = this.stuck.filter((o) => o.name).map((o) => o.name); return l.length ? l : null; }
   fasten(name) {
     const d = PIECES[name], G = this.weapons?.[d?.fine ? 'fine' : 'gear'], k = (d?.on && this.asset.girth?.[J[d.on]]) || 1, at = d?.on ? resting(this.skel, J[d.on], k === 1 ? d.at : d.at.map((v) => v * k)) : d && strapped(this.asset); if (!at || this.has(name)) return;
-    const o = { ...at, hinge: d.hinge, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : 'metal', what: 'worn', spheres: k === 1 ? d.balls : d.balls.map((b) => b.map((v) => v * k)) } };
+    const o = { ...at, hinge: d.hinge, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : d.soft ? 'cloth' : 'metal', what: 'worn', spheres: k === 1 ? d.balls : d.balls.map((b) => b.map((v) => v * k)) } };
     if (G && this.material) { const own = d.own && this.weapons.small, w = own ? 'horn' : d.fine ? 'plate' : d.black ? 'soot' : d.bare ? 'bony' : 'iron'; if (!this[w]) { this[w] = twin(own ? own.material : G.material); if (d.black) this.soot.uniforms.uTint = { value: new Vector3(...SOOT) }; if (d.bare) Object.assign(this.bony.uniforms, { uTint: { value: new Vector3(...DRY) }, uShine: { value: 0.15 }, uRim: { value: 0.3 } }); } const m = (o.mesh = new Mesh(cast(G.meshes[d.mesh || name], k), this[w])); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
     for (const [x, y0, y1, z, r] of d.stops || []) { const la = [0, 0, 0], lb = [0, 0, 0]; qrot(la, 0, o.lq, 0, x, y0, z); qrot(lb, 0, o.lq, 0, x, y1, z); for (let i = 0; i < 3; i++) { la[i] += o.lp[i]; lb[i] += o.lp[i]; } this.capsules.push({ ...edge(), seg: o.seg, joint: o.j, la, lb, r, on: true, board: name }); }
     this.stuck.push(o); this.ready = false;
@@ -426,6 +426,10 @@ export class Body {
     if (this.rag || this.tumble || this.crawl || this.erased) return false; this.topple(); this.anim.stop?.();
     if (dir) this.tumble.impulse(point.x, point.y, point.z, dir.x, dir.y || 0, dir.z, power); return true;
   }
+  // On his feet at once: he is somewhere else now, and nobody has seen him get up.
+  upright() { this.tumble?.remove(); this.tumble = null; this.slip.x = this.slip.z = this.slip.yaw = 0; this.anim.stop?.(); this.anim.pose(null, { blend: 0 }); this.react.calm(); this.feet.reset(); }
+  // Does it lie on its back? What was in front of it looks at the sky.
+  get supine() { let up = 0; for (const j of [J.Hips, J.Spine]) { qmuli(Q, 0, this.quat, j * 4, this.asset.skel.bindQuat, j * 4); qrot(V, 0, Q, 0, 0, 0, 1); up += V[1]; } return up > 0; }
   // The pose in which it lies becomes the first one of getting up: on its back, on its belly or on its knees, whatever this body begins with.
   gather(dt) {
     const P = this.pos, n = J.neck * 3, o = this.owner, { clip: name, from = 0 } = o?.rises || RISES, clip = this.anim.clips.get(name), s = {}; clip.sample(from, C); fk(this.skel, C, FP, FQ);
@@ -438,14 +442,22 @@ export class Body {
   falling(dt) {
     const P = this.pos, n = J.neck * 3; this.fallT += dt; const settled = P[1] < this.y + 0.4 * this.scale && this.prevPos[1] - P[1] < 0.8 * dt;
     if (this.fallT < 0.5 || (!settled && this.fallT < 1.15)) return;
-    if (!(this.missing & LEGLESS)) { if (this.fallT > LIES) this.gather(dt); return; }
+    if (!(this.missing & LEGLESS)) { if (this.fallT > LIES && !this.owner?.stays) this.gather(dt); return; }
     // it goes on towards where its head has fallen
     const yaw = Math.hypot(P[n] - P[0], P[n + 2] - P[2]) > 0.12 ? Math.atan2(P[n] - P[0], P[n + 2] - P[2]) : this.yaw;
     this.tumble.remove(); this.tumble = null;
-    const pelvis = this.capsules.find((c) => c.seg === 0), c = (this.crawl = new Crawl(this.skel, this.asset.height, (pelvis?.r || 0.15 * this.scale) * 0.84)), s = (this.seat = { x: P[0] + Math.sin(yaw) * c.ahead, z: P[2] + Math.cos(yaw) * c.ahead, yaw });
-    c.onHold = (i, x, z, v) => bus.emit('foot', { who: this.owner || this, x, z, side: i ? 'R' : 'L', speed: 0.5 + 0.5 * v, yaw: this.root.yaw, hand: true });
+    const c = this.crawler(), s = (this.seat = { x: P[0] + Math.sin(yaw) * c.ahead, z: P[2] + Math.cos(yaw) * c.ahead, yaw });
     c.begin(P, s.x, s.z, yaw); this.local(P, this.quat, s, A); this.local(this.prevPos, this.prevQuat, s, B); this.anim.adopt(A, B, dt); this.anim.low = c; this.anim.join(0.62); this.react.calm();
     this.owner?.onFall?.(s.x, s.z, yaw);                      // whoever moves us may take us from here
+  }
+  crawler() {
+    const pelvis = this.capsules.find((c) => c.seg === 0), c = (this.crawl = new Crawl(this.skel, this.asset.height, (pelvis?.r || 0.15 * this.scale) * 0.84));
+    c.onHold = (i, x, z, v) => bus.emit('foot', { who: this.owner || this, x, z, side: i ? 'R' : 'L', speed: 0.5 + 0.5 * v, yaw: this.root.yaw, hand: true }); return c;
+  }
+  // Down there from the first instant: his legs have been gone for a long time, and nothing has thrown him. One hand is a little further than the other.
+  creeps() {
+    if (this.crawl || this.tumble || this.rag) return; const c = this.crawler(), H = new Float32Array(NJ * 3), k = this.scale, s = Math.sin(this.yaw), o = Math.cos(this.yaw), put = (j, f, out, y) => { H[j * 3] = this.x + s * f * k + o * out * k; H[j * 3 + 1] = y * k; H[j * 3 + 2] = this.z + o * f * k - s * out * k; };
+    put(J.LeftHand, 0.44, 0.24, 0.045); put(J.RightHand, 0.2, -0.3, 0.045); put(J.LeftFoot, -1.1, 0.12, 0.06); put(J.RightFoot, -1.1, -0.12, 0.06); c.begin(H, this.x, this.z, this.yaw); c.w = 1; this.anim.low = c;
   }
   // It stands up a little beside where it was lying.
   aside(dt) { const s = this.slip, e = Math.exp(-3.2 * dt); s.x *= e; s.z *= e; if (Math.abs(s.x) + Math.abs(s.z) < 1e-4) s.x = s.z = 0; this.root.x += s.x; this.root.z += s.z; }

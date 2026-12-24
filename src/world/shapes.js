@@ -84,7 +84,7 @@ const MORE = {
   grave_gate: { h: 2.1, solid: 0.14, cast: 0.06, w: 2.75, foot: 0.9, seg: [0.9, 0.7, 0.14], crown: [1.1, 0, 1.9], thin: 0.35, dark: 0.4 }, vault_pillar: { h: 2.6, solid: 0.33, cast: 0.34, w: 1.36, foot: 0.5, crown: [0.4, 0, 2.6, 0.12], mid: [0, -0.12] },
   root_mass: { h: 2, solid: 0.7, cast: 0.45, w: 2.7, foot: 1.05, crown: [0.6, 0, 2], mid: [0, -0.4] }, slab_pushed: { h: 0.45, solid: 0.46, cast: 0.1, w: 2.55, foot: 1.1, seg: [0.5, -0.41, 0.46], mid: [0.1, -0.42] },
   spade_lantern: { h: 1, solid: 0.26, cast: 0, w: 1.7, foot: 0.65 }, bones_black: { h: 0.1, solid: 0, cast: 0, w: 0.8, foot: 0.3 }, skull_black: { h: 0.1, solid: 0, cast: 0, w: 0.68, foot: 0.25 }, lid_worn: { h: 0.15, solid: 0, cast: 0, w: 1.85, foot: 0.75 },
-  bricked: { h: 2.15, solid: 0, cast: 0, w: 0.9, foot: 0.45 }, bricked_open: { h: 2.15, solid: 0, cast: 0, w: 0.9, foot: 0.45 }, ...Object.fromEntries(['pit', 'pit_full', 'pit_left'].map((k) => [k, { h: 0.1, solid: 0.46, cast: 0, w: 2.64, foot: 1.1, seg: [0.5, -0.41, 0.46] }])),
+  bricked: { h: 2.15, solid: 0, cast: 0, w: 0.9, foot: 0.45 }, bricked_open: { h: 2.15, solid: 0, cast: 0, w: 0.9, foot: 0.45 }, ...Object.fromEntries(['pit', 'pit_full', 'pit_left'].map((k) => [k, { h: 0.1, solid: 0.46, cast: 0, w: 2.64, foot: 1.1, seg: [0.5, -0.41, 0.46] }])), dug: { h: 0.1, solid: 0, cast: 0, w: 1.5, foot: 0.6 },
   // the two halves of a well, for whoever comes out of it: what stops one is said where they are put
   well_deep: { h: 0.6, solid: 0, cast: 0, w: 1.85, foot: 0 }, well_front: { h: 0.6, solid: 0, cast: 0, w: 1.83, foot: 0 },
   // hung on a wall: painted from the front, anchor in the middle of the bottom edge

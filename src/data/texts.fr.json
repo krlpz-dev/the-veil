@@ -3737,6 +3737,14 @@
         "name": "Ancien garde",
         "line": "Il garde son épée levée et attend qu’on avance vers lui."
       },
+      "creuseur": {
+        "name": "Celui qui creuse",
+        "line": "Il vous met à terre du plat de sa pelle, puis il creuse à côté de vous."
+      },
+      "rampant": {
+        "name": "Le rampant",
+        "line": "Il n’a plus de jambes et saisit la cheville de celui qui passe."
+      },
       "abomination": {
         "name": "Abomination",
         "line": "Un corps gonflé et recousu, trop fort pour être paré quand il frappe le sol."

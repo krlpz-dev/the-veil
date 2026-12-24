@@ -61,6 +61,29 @@ export const ENEMIES = {
     },
     voice: 'flayed',
   },
+  // He buries. He is still at it, under the ground, and he looks up when somebody comes, without any anger. Short blows with an edge he has whetted, then the flat of the spade, which lays one on the ground (`knock`).
+  // Then he does not strike any more, he digs: game/ai/creuseur.js.
+  creuseur: {
+    of: 'gueux', char: 'gueux', height: 1.84, hp: 1.75, walk: 0.9, run: 1.25, slow: 1.2, gaits: [1.5, 2.4], acc: 9, brake: 18, turn: 4.3, radius: 0.33, mass: 1.15, poise: 1, sight: 8, fov: 1.13, ears: 1, budget: 2.8,
+    weapons: ['beche'], wears: ['hat'], plates: [0.62, 0.62, 0.66], edge: 1.3, steel: [1.4, 1.45, 1.55],
+    habits: { beche: { loops: 'long', two: true, quick: 'jab', then: 0, end: 1.6, jab: [0, 2.8, 1], mow: [0, 2.3, 1], flat: [0.8, 2.5, 1] } },
+    blows: {
+      jab: { near: 0, far: 2.8, reach: 2.2, wind: 0.46, hit: 0.12, end: 0.5, step: 0.85, bite: 0.34, dmg: 1, tell: 0.24, clip: 'stab' },
+      mow: { near: 0, far: 2.5, reach: 2, wind: 0.56, hit: 0.18, end: 0.55, step: 0.55, bite: 0.42, dmg: 1.3, tell: 0.27 },
+      flat: { near: 0.8, far: 2.6, reach: 1.8, wind: 0.86, hit: 0.12, end: 0.95, step: 0.7, bite: 0.3, dmg: 1, tell: 0.36, clip: 'smash', knock: true },
+      push: { near: 0, far: 1.4, reach: 1, wind: 0.36, hit: 0.12, end: 0.55, step: 0.45, bite: 0.2, dmg: 0.1, tell: 0.2, push: 14 },
+      claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.37, dmg: 0, hands: 'R', tell: 0.24 },
+      lunge: { near: 1.7, far: 2.9, reach: 2.6, wind: 0.55, hit: 0.3, end: 0.95, step: 2.3, bite: 0.42, dmg: 0, hands: 'both', tell: 0.26, leap: true },
+    },
+    voice: 'bone', mute: false,
+  },
+  // He has not had any legs for a long time. Nobody has thrown him there: he lives on the ground, a shoe's sole sewn into each palm, and he goes faster than one thinks. What he takes hold of he keeps for the others: game/ai/rampant.js.
+  rampant: {
+    of: 'frais', char: 'frais', height: 1.72, hp: 0.8, walk: 0.8, run: 1.45, slow: 1.1, gaits: [1.5, 2.4], acc: 16, brake: 24, turn: 5, radius: 0.3, mass: 0.75, poise: 0, sight: 7, fov: 1.5, ears: 1.5, budget: 0.9,
+    missing: 1280, wears: ['sole_l', 'sole_r'], plates: [0.86, 0.78, 0.7], edge: 1.2, tint: [0.96, 0.96, 0.94],
+    blows: { ankle: { near: 0, far: 1.25, reach: 0.95, wind: 0.5, hit: 0.16, end: 0.5, step: 0.3, grips: true, bite: 0.15, dmg: 0, hands: 'R', tell: 0.26, clip: 'crawl' }, claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.3, dmg: 0, hands: 'R', tell: 0.24 } },
+    voice: 'flayed',
+  },
   // The end of a blade has gone into his forearm and does not come out any more. There is no hand left: he uses it as it is. Short, sooner back than all the others, and one can take it from him for good.
   moignon: {
     of: 'frais', char: 'frais', height: 1.72, hp: 1, walk: 0.8, run: 1.3, slow: 1.15, gaits: [1.5, 2.4], acc: 16, brake: 25, turn: 5.4, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.4,

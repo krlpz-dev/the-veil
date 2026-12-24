@@ -5,7 +5,7 @@
 import { air, moveCircle, onFloor } from './collide.js';
 
 const C = 0.5, FAR = 1e8;
-const DX = [1, 0, 1, -1, -1, 0, -1, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1];        // q and (q + 4) & 7 are opposite
+export const DX = [1, 0, 1, -1, -1, 0, -1, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1];        // q and (q + 4) & 7 are opposite
 const STEP = [10, 10, 14, 14, 10, 10, 14, 14], IL = STEP.map((v) => 10 / v), LONG = STEP.map((v) => (v / 10) * C), TIGHT = 16;
 const PACE = 0.07;                                                                // one step of a running body
 const TX = [0, -0.18, 0.18, 0.18, -0.18], TZ = [0, -0.18, -0.18, 0.18, 0.18];     // where a place is looked for in a cell: the middle, then towards its corners

@@ -10,17 +10,23 @@ const STEPS = (d) => d.node.step ?? 1;
 const ENTRY = 6.2, FACING = 8.4, OTHERS = 2.2, THINGS = 1.7, SEAT = 0.3, ROOM = 1.25;                // metres: from where he comes in, the same for somebody who looks that way, from somebody else, from what he could want to look at; how thick somebody is who sits on her heels; what the way keeps for itself
 
 export function strays(G, kind, budget) {
+  const { node } = G.d, left = apart(G, kind, budget), c = makeRng(hash(node.seed, 971)); if (node.foe || node.first || node.precedent) return left;
+  const low = LOW.find((o) => (node.place ?? STEPS(G.d)) >= o.from && o.where.test(node.biome) && o.kind.test(kind) && c.chance(o.often)); return low && left > 0.3 ? low.make(G, c, left) ?? left : left;
+}
+function apart(G, kind, budget) {
   const { d } = G, { node } = d, w = (G.w = makeRng(hash(node.seed, 947))), step = STEPS(d);
   if (node.foe) { const left = ONE[node.foe]?.(G, w, budget); if (left !== undefined && left !== null) d.marks.foe = true; return left ?? budget; }          // somebody wants to see this one, and nobody else (testers)
   if (node.first) return budget;
-  const calm = node.precedent || kind === 'silence', one = (list, dice) => (calm ? null : list.find((o) => (node.place ?? step) >= o.from && o.where.test(node.biome) && o.kind.test(kind) && dice.chance(o.often)));
+  const calm = node.precedent || kind === 'silence', one = (list, dice) => (calm ? null : list.find((o) => (node.place ?? step) >= o.from && o.where.test(node.biome) && o.kind.test(kind) && dice.chance(o.sure && o.sure === d.scene ? 1 : o.often)));
   const last = one(RARE, w), t = makeRng(hash(node.seed, 953)), held = last ? null : one(TAKEN, t), rest = held ? held.make(G, t, budget) : null; if (rest !== null) return rest;
   const a = makeRng(hash(node.seed, 967)), beast = last || held || node.meet || node.trader ? null : one(BEASTS, a), kept = beast ? beast.make(G, a, budget) : null; if (kept !== null) return kept;
   const left = last ? last.make(G, w, budget) : null;
   return left == null ? waits(G, w, kind, step, budget) : left;
 }
-// from: the first place where one can meet them; often: how many times out of one, where they live.
+// from: the first place where one can meet them; often: how many times out of one, where they live. sure: the scene in which he always is.
+// The one who digs is at home under the ground: about one place in three, and always where there is an open grave.
 const RARE = [
+  { make: digs, from: 2, often: 0.32, sure: 'pelle', where: /crypte/, kind: /solitude|meute|embuscade/ },
   { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|ruines|cour/, kind: /solitude|meute/ },
   { make: stumped, from: 2, often: 0.18, where: /./, kind: /solitude|meute|embuscade/ },
 ];
@@ -35,10 +41,14 @@ const BEASTS = [
   { make: wolf, from: 3, often: 0.24, where: /foret/, kind: /solitude|meute/ },
   { make: boar, from: 3, often: 0.24, where: /foret/, kind: /solitude|meute|embuscade/ },
 ];
+// On the ground, where it is dark, and whoever else is there: he holds, they strike. He takes nobody's place.
+const LOW = [{ make: crawls, from: 2, often: 0.42, where: /crypte/, kind: /solitude|meute|embuscade/ }];
 const ONE = {
   loup: (G, w, budget) => (wolf(G, w, 9) == null ? null : G.d.node.kind === 'meute' ? budget : 0),                  // among a pack, to see what he does with them
   sanglier: (G, w, budget) => (boar(G, w, 9) == null ? null : G.d.node.kind === 'meute' ? budget : 0),
   moignon: (G, w) => (stumped(G, w, 9) == null ? null : 0),
+  creuseur: (G, w) => (digs(G, w, 9) == null ? null : 0),
+  rampant: (G, w, budget) => (crawls(G, w, 9) == null ? null : Math.min(budget, 1.8)),                          // and somebody he holds one for
   garde: (G) => (G.ancien(G.d.at(0.5).x, G.d.at(0.5).z, 2, null, { as: 'garde', group: 'post' }) ? 0 : null),
   courtisan: (G) => { const q = G.d.at(0.5), p = G.spot(q.x, q.z, 1.8); return p && G.courtier(p.x, p.z, Math.PI + 0.4, { group: 'court' }) ? 0 : null; },
   geant: (G) => { const c = G.d.clearings[0], p = G.near(c.x, c.z, 3, 1.6) || G.spot(c.x, c.z, 2, 1); return p && G.giant(p.x, p.z, Math.PI + 0.5) ? 0 : null; },
@@ -74,6 +84,10 @@ function seated(G, w, [a, b], dead) {
 // ---- a blade for a forearm -----------------------------------------------------------------------------------------------
 // He does to the bark what the others do to it with their nails, and it can be heard from further away.
 function stumped(G, w, budget) { const COST = 1.4; return budget >= COST && G.scratcher('moignon', w.range(0.36, 0.74), { weapon: 'troncon', group: 'cut' + G.d.spawns.length, trigger: 'sight' }) ? budget - COST : null; }
+// ---- he buries the others ------------------------------------------------------------------------------------------------
+function digs(G, w, budget) { const COST = 2.6; return budget >= COST && G.spades({ group: 'digs' + G.d.spawns.length }) ? budget - COST : null; }
+// ---- he has no legs left -------------------------------------------------------------------------------------------------
+function crawls(G, w, budget) { return G.crawler({ group: 'low' + G.d.spawns.length }) ? Math.max(0, budget - 0.9) : null; }
 // ---- he was told to stand there --------------------------------------------------------------------------------------------
 // Half a shield across the way, and somebody behind it when there is enough left for him.
 function bearer(G, w, budget) {

@@ -157,7 +157,7 @@ def isle(n, s, t):
 
 # ---- a sheet of iron bent round somebody ----
 
-def sheet(t, P, UV, on, thick=.006, back='iron', lip=.0, close=False, cut=None):
+def sheet(t, P, UV, on, thick=.006, back='iron', lip=.0, close=False, cut=None, hem='edge'):
     """P (rows, columns, 3): the outside; on (rows-1, columns-1): which of its fields are there. The inside is the same thing a little closer, in the dark. cut (rows, columns): it is torn where that goes under nothing, across the fields"""
     m, n = P.shape[:2]
     gu, gv = np.gradient(P, axis=1), np.gradient(P, axis=0)
@@ -218,7 +218,7 @@ def sheet(t, P, UV, on, thick=.006, back='iron', lip=.0, close=False, cut=None):
     lo, hi = wp.ROWS[back]
     d = np.stack([(F1[:, 0] + F1[:, 2]) * .6 + .2, lo + (hi - lo) * (.5 + .45 * np.sin(F1[:, 1] * 9))], 1)
     t.add(F1, d, inn)
-    e0, e1 = wp.ROWS['edge']
+    e0, e1 = wp.ROWS[hem]
     for (a, b), c in rim:
         V = np.array([F0[a], F0[b], F1[a], F1[b]])
         o = V.mean(0) - c
@@ -632,6 +632,69 @@ def hoop(b):
     return t, None, 'Head', 'head', .2
 
 
+def hat(b):
+    """the hat of somebody who digs: a round crown that has been sat on, hardly any brim in front, more of it over the ears, and behind a wide flap that keeps the earth out of his neck. A string round it"""
+    y0 = b.joint('Head')[1]
+    head = b.V[(b.seg == SI['head']) & (b.V[:, 1] > y0 + .02)]
+    up = norm(lin(0, 1, -.16))                                                       # pushed back a little: his eyes are under it
+    front = norm(lin(0, 0, 1) - up * up[2])
+    side = np.cross(up, front)
+    c = lin(np.median(head[:, 0]), y0 + .184, np.median(head[:, 2]))
+    tu = np.linspace(-180, 180, 25)
+    T, back = np.radians(tu), abs(tu) / 180
+    D = np.sin(T)[:, None] * side + np.cos(T)[:, None] * front
+    R = round_about(head, c, [0.], tu, .026, up, front)[0]
+    R = gaussian_filter1d(np.where(R < .06, np.median(R), R)[:-1], 1.0, mode='wrap') + .010
+    R = np.r_[R, R[0]]
+    tall = max(.104, ((head - c) @ up).max() + .016)
+    soft = lambda x, a, z: np.clip((x - a) / (z - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (z - a), 0, 1))
+    rows = []
+    for f in np.radians([87, 66, 46, 26, 8]):                                         # the crown, from its top
+        q = c + D * (R * (1.05 * np.cos(f) ** .72 + .02))[:, None] + up * tall * np.sin(f)
+        x, z = (q - c) @ side, (q - c) @ front
+        q = q - up * (.030 * np.sin(f) ** 3 * np.exp(-((x + .012) / .034) ** 2) * np.exp(-((z - .01) / .085) ** 2))[:, None] + side * .013 * np.sin(f) ** 2
+        rows.append(q)
+    rows.insert(0, np.broadcast_to(rows[0][:-1].mean(0), rows[0].shape))
+    band = c + D * R[:, None]
+    wide = .026 + .060 * soft(back, .12, .50) + .072 * soft(back, .56, .92) + .005 * np.sin(T * 5 + 1.1) * (abs(tu) < 179)
+    falls = -.60 + 1.10 * soft(back, .10, .50) + .95 * soft(back, .55, .95) + .10 * np.sin(T * 3 + .6) * (abs(tu) < 179)        # how much lower for each metre away from him
+    for k in (.0, .34, .68, 1.0):
+        rows.append(band + D * (wide * k)[:, None] - up * (falls * wide * k * (.55 + .45 * k))[:, None])
+    P = np.stack(rows)
+    P[:, -1] = P[:, 0]
+    m = len(rows)
+    lo, hi = wp.ROWS['leather']
+    v = lo + .003 + (hi - lo - .006) * np.arange(m) / (m - 1)
+    t = sheet(Thing(), P, np.stack(np.broadcast_arrays((tu / 360 + .5)[None], v[:, None]), 2), np.ones((m - 1, 24), bool), .005, back='leather', close=True, hem='leather')
+    q = band + up * .012 + D * .0045 + side * .002
+    fat = np.full(len(tu), .0042)
+    fat[[3, 9, 10, 17]] = .0085                                                       # a string with knots in it
+    t.tube(q, fat, 'cloth', 5, caps=(False, False))
+    return t
+
+
+def sole(b, side):
+    """the sole of a shoe, sewn into a palm: the heel under his wrist, the toe further than his fingers. What it was sewn with goes over the back of the hand, and through it"""
+    s = 1 if side == 'Left' else -1
+    h, R = b.joint(side + 'Hand'), b.rot[JI[side + 'Hand']]
+    at = lambda x, y, z: h + R @ lin(s * x, y, z)                                      # towards the palm, along the fingers, across
+    Y = np.linspace(0, 1, 13)
+    y = -.066 + .312 * Y
+    w = np.interp(Y, [0, .05, .14, .24, .40, .56, .70, .82, .92, .97, 1], [.024, .066, .086, .086, .074, .094, .114, .112, .084, .054, .02])
+    m = .006 + np.interp(Y, [0, .4, .75, 1], [0, .004, .010, .004])
+    u = np.linspace(-.5, .5, 5)
+    bend = .034 - .010 * np.clip((Y - .86) / .14, 0, 1) ** 2                           # worn, and a little turned up at the toe
+    P = np.stack([np.stack([at(bend[i] - .004 * (abs(k) > .45), y[i], m[i] + k * w[i]) for k in u]) for i in range(len(Y))])
+    lo, hi = wp.ROWS['leather']
+    UV = np.stack([np.broadcast_to(.31 * Y[:, None] + .1 * s, P.shape[:2]), np.broadcast_to(lo + .004 + (hi - lo - .008) * (u + .5)[None], P.shape[:2])], 2)
+    t = sheet(Thing(), P, UV, np.ones((len(Y) - 1, len(u) - 1), bool), .009, back='leather', hem='leather')
+    for k, (v, top, wide) in enumerate(((.022, -.036, .046), (.064, -.039, .052), (.104, -.036, .054), (.142, -.028, .056))):
+        lean = .008 * (-1) ** k
+        q = np.array([at(.036, v - lean, m[5] - wide), at(.004, v - lean * .6, m[5] - wide * .93), at(top, v - lean * .2, m[5] - wide * .42), at(top - .002, v + lean * .2, m[5] + wide * .40), at(.002, v + lean * .6, m[5] + wide * .95), at(.036, v + lean, m[5] + wide * 1.04)])
+        t.tube(q, np.full(6, .0034), 'cloth', 4, caps=(False, False))
+    return t
+
+
 # ---- the dead knight of the nave ----
 
 def great_helm(b):
@@ -736,7 +799,8 @@ def build():
     parts, on, seg = great_helm(head)
     t, _, arm, side, kg = pauldron(dressed)
     parts['knight_skull'] = (skull(head), .8)
-    for k, (t, kg, on, seg, b) in {**{k: (t, kg, on, seg, head) for k, (t, kg) in parts.items()}, 'pauldron': (t, kg, arm, side, dressed)}.items():
+    parts['hat'] = (hat(head), .4)
+    for k, (t, kg, on, seg, b) in {**{k: (t, kg, on, seg, head) for k, (t, kg) in parts.items()}, 'pauldron': (t, kg, arm, side, dressed), 'sole_l': (sole(raw, 'Left'), .25, 'LeftHand', 'foreL', raw), 'sole_r': (sole(raw, 'Right'), .25, 'RightHand', 'foreR', raw)}.items():
         P, N, U, F = t.done(40)
         mid = (P.min(0) + P.max(0)) / 2
         made[k] = (P - mid, N, U, F)
@@ -748,6 +812,8 @@ def build():
     made['knight_plate'] = (P - mid, N, U, F)
     nums['knight_plate'] = dict(on=on, seg=SI[seg], at=[round(float(v), 4) for v in mid - dressed.joint(on)], kg=6.0)
     nums['knight_skull']['bare'] = True                                                # bone, whatever the colour of the iron over it
+    for k in ('hat', 'sole_l', 'sole_r'):
+        nums[k]['soft'] = True                                                         # it falls without a sound
     for k in nums:
         nums[k]['balls'] = balls(made[k][0], 5 if k in ('shield', 'plate') else 3)
     t, d = dagger()

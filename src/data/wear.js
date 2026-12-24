@@ -119,6 +119,9 @@ export function villager(rng, as = null) {
 }
 // The one who sits beside the road (game/behind.js). One hardly sees that there is still a face.
 export const HOODED = { hair: null, beard: null, ...FOLK.reaper, dyes: { skin: [0.62, 0.6, 0.58], shirt: [0.3, 0.29, 0.29], legs: [0.34, 0.33, 0.33], cape: [0.3, 0.29, 0.29] } };
+// He buries the others. Good leather, good boots, all of it the colour of the earth he turns, and a long beard on what has been bone for a while. His hat is in gear.json.
+const DRIED = [[1.2, 1.85, 2.05], [1.05, 1.5, 1.6]], SOIL = [[0.46, 0.43, 0.4], [0.38, 0.37, 0.36], [0.5, 0.44, 0.37]];
+export function spademan(rng) { const p = (l) => l[Math.floor(rng.next() * l.length)]; return { flayed: true, hair: null, beard: rng.next() < 0.6 ? 'beard_long' : null, top: 'jerkin', legs: 'boots', cape: null, dyes: { skin: p(DRIED), shirt: p(FILTH), top: p(SOIL), legs: p(SOIL), feet: [0.62, 0.58, 0.55], hair: [1.5, 1.55, 1.6] } }; }
 // One whom the Void has taken hold of. His flesh is as black as theirs, and what he had on that day is still there: the linen of longues, the apron of gueule. was: what he was wearing, when that is known.
 const GONE = [[0.2, 0.19, 0.21], [0.25, 0.22, 0.23]], LINENS = [[0.86, 0.84, 0.8], [0.72, 0.72, 0.74], [0.8, 0.72, 0.6]];
 export function taken(rng, type, was = null) {

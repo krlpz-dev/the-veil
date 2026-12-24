@@ -19,6 +19,8 @@ const HAS = {
   gueux: { coins: 46, none: 8, trinket: 16, item: 29, good: 3, bone: 5, dry: 9, most: 6 },
   bouclier: { coins: 40, none: 9, trinket: 11, item: 37, good: 4, bone: 6, dry: 6, most: 7 },
   moignon: { coins: 0, none: 0, trinket: 0, item: 0, good: 0, bone: 0, most: 1, sure: 'bandage' },                                    // a clean one, for tomorrow
+  rampant: { coins: 38, none: 16, trinket: 16, item: 25, good: 3, bone: 12, most: 5 },
+  creuseur: { coins: 40, none: 3, trinket: 24, item: 30, good: 8, bone: 9, dry: 4, most: 9 },                                     // what they had on them when he laid them there
   courtisan: { coins: 50, none: 0, trinket: 0, item: 6, jewel: 44, bone: 0, most: 16, least: 7 },                                   // gold, or a ring
   garde: { coins: 36, none: 7, trinket: 12, item: 32, good: 15, bone: 17, dry: 5, most: 9 },
   ancien: { coins: 40, none: 7, trinket: 11, item: 32, good: 12, bone: 17, dry: 5, most: 9 },

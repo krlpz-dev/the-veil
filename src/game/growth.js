@@ -163,7 +163,7 @@ export class Growth {
   // How long before it answers again, 0..1.
   left(id) { return this.waits[id] > 0 ? Math.min(1, this.waits[id] / this.cool(id)) : 0; }
   use(id) {
-    const { hero, bus } = this.ctx, c = CARDS[id]; if (!c?.cool || !this.has(id) || this.waits[id] > 0 || !hero.alive || hero.phase === 'stagger' || !use[id](this.ctx, this, this.tier(id))) return false;
+    const { hero, bus } = this.ctx, c = CARDS[id]; if (!c?.cool || !this.has(id) || this.waits[id] > 0 || !hero.alive || hero.phase === 'stagger' || hero.phase === 'down' || !use[id](this.ctx, this, this.tier(id))) return false;
     this.waits[id] = this.cool(id); if (id !== 'verdict') this.after(); bus.emit('power', { hero, id }); return true;
   }
   // The rag doll dies in his place, once in each place.

@@ -1,6 +1,7 @@
 import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf, lastsOf } from '../data/weapons.js';
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
+import { UP, gets } from '../anim/floor.js';
 import { BARE, MOST, WEARY, covered, guardOf, ironOf, sameWear } from '../data/wear.js';
 import { forged } from '../anim/assets.js';
 import { ITEMS } from '../data/items.js';
@@ -23,6 +24,7 @@ const PEACE = { wait: 3, near: 8 };                                  // seconds 
 // One quick step, left, right or away, never a roll. Nobody near: there is nothing to step away from.
 export const DODGE = { ...STEP, safe0: 0.0, safe1: 0.2, rest: 0.2, near: 10 };
 export const PARRY = { window: 0.2, open: 0.25, turn: 1.75, front: 1.2, reply: 1.25 };   // the blade is up this long; turns this far towards who strikes; stops what comes from this far off his front
+export const FLOOR = { most: 3.4, flows: 0.74, safe: 0.35 };              // knocked to the ground: seconds he stays there if he wants nothing; the part of getting up after which he can already do something else; seconds during which nothing reaches him once he is on his feet
 const KEEP = { load: 0.45, dodge: 0.42, parry: 0.22, use: 0.6, cast: 0.6 }, LINES = 3;            // how long a command waits for its turn: no line is ever lost
 const CHARGE = 0.25;                                                 // held this long after the weapon is up: fully loaded
 const WORN = 4, BREAKS = 0.32, FAR = 1.1, HOLDS = 0.24;              // it can be heard giving way for its last bodies; seconds before he lets go of what is left of it; metres looked at behind somebody; seconds somebody hangs on the tines
@@ -49,7 +51,7 @@ export class Player {
 
   revive() {
     this.light = 1; this.alive = true; this.phase = 'free'; this.iframe = false; this.loading = false; this.held = false; this.unseen = 0; this.cloak = null; this.brand = null; this.mire = 1;
-    this.want = null; this.wantT = 0; this.wantX = this.wantZ = 0; this.waiting = 0;
+    this.want = null; this.wantT = 0; this.wantX = this.wantZ = 0; this.waiting = 0; this.floor = null;
     this.second = null; this.side = 0; this.sideT = 0; this.lx = this.ly = 0; this.dodgeT = 0; this.restT = 0; this.parryT = 0; this.open = 0;
     this.breath = 1; this.winded = false; this.breathT = 0; this.gaspT = 0;
     this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.foe = null; this.locked = 0; this.auto = null; this.still = 0;
@@ -85,7 +87,7 @@ export class Player {
   frees() { if (this.phase === 'free' && !this.foe && !this.threatNear(PEACE.near)) { this.armed = false; this.calm = PEACE.wait; } }
   // Nothing has begun yet: it sleeps.
   asleep() { this.armed = false; this.first = true; this.calm = PEACE.wait; this.body?.sheath?.sleep(); }
-  place(x, z, yaw) { this.skewer = null; if (this.snapped) this.letGo(); this.body?.tidy?.(); this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
+  place(x, z, yaw) { this.skewer = null; if (this.floor) { this.floor = null; this.body?.upright?.(); this.setPhase('free'); } if (this.snapped) this.letGo(); this.body?.tidy?.(); this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
 
   // ---- commands -----------------------------------------------------------------------------------------------------
   // Events of src/core/input.js. y > 0 is up the screen, that is -z.
@@ -231,7 +233,7 @@ export class Player {
     else if (this.open > 0) { this.open -= dt; if (this.open <= 0 && this.phase === 'recover' && !a.move) this.setPhase('free'); }
     if (this.skewer && (this.skewer.t -= dt) <= 0) { this.skewer.rag.loosen(); this.skewer = null; }
     if (this.snapped && (this.snapped += dt) > BREAKS && (this.phase === 'free' || this.snapped > 0.9)) this.letGo();
-    this.breathe(dt); if (this.cures.length) this.mend(dt); if (this.using) this.consume(dt); if (this.casting) this.conjure(dt);
+    this.breathe(dt); if (this.cures.length) this.mend(dt); if (this.floor) { this.lies(dt); return; } if (this.using) this.consume(dt); if (this.casting) this.conjure(dt);
     if (this.want || this.waiting) this.serve(dt);
     this.watch(); if (this.foe) this.manner.near(dt);
     this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= DODGE.safe1);
@@ -363,11 +365,11 @@ export class Player {
     return best;
   }
 
-  // Nobody stands here any more: the blow bends down to what lies in front.
+  // Nobody stands here any more: the blow bends down to what lies in front, dead or not.
   fallen() {
     const face = this.aimYaw ?? this.yaw; let best = null, bd = 2.4;
     for (const e of this.ctx.enemies) {
-      const b = e.body; if (e.alive || e.voided || !b?.rag || b.rag.gone) continue;
+      const b = e.body; if (e.alive ? !e.hidden : e.voided || !b?.rag || b.rag.gone) continue;
       const dx = b.x - this.x, dz = b.z - this.z, d = Math.hypot(dx, dz); if (d < bd && Math.abs(wrapPi(yawOf(dx, dz) - face)) < 1.2) { bd = d; best = b; }
     }
     return best;
@@ -620,6 +622,29 @@ export class Player {
     APART.x = ox; APART.z = oz; return APART;
   }
 
+  // ---- on the ground ------------------------------------------------------------------------------------------------
+  // Something wide and heavy has taken him off his feet (`knock` in src/data/enemies.js). Nobody strikes a man who lies there (director.may). He gets up as soon as his thumbs want something, and after a while in any case: until then he can play dead.
+  falls(ux, uz, power = 1) {
+    if (this.floor || !this.body.flatten?.({ x: ux, y: 0.14, z: uz }, FLUNG * power, { x: this.x, y: 1.2, z: this.z })) return false;
+    this.floor = { t: 0, wants: false, up: 0, clip: '' }; this.kx = this.kz = 0; this.body.aimAt = null; this.phase = 'free'; this.setPhase('down'); return true;
+  }
+  // The body has stopped falling and asks: does he stay there?
+  get stays() { const f = this.floor; return !!f && !f.wants && f.t < FLOOR.most; }
+  get rises() { const f = this.floor, kit = this.body.anim.kit, hands = this.ready ? kit : kit === 'spear' ? 'easy' : 'free'; gets(this.body.asset, hands); f.clip = `up_${this.body.supine ? 'back' : 'front'}_${hands}`; return { clip: f.clip, from: 0 }; }
+  onRise(x, z, yaw) {
+    const f = this.floor, m = this.ctx.kit.moveCircle(x, z, this.radius, 0, 0, this.ctx.world); if (!f) return; this.x = m.x; this.z = m.z; this.yaw = yaw; this.vx = this.vz = 0; f.up = 1e-6;
+    this.body.anim.pose(f.clip, { from: 0, loop: false, blend: 0.34 }); this.ctx.bus.emit('rise', { who: this });
+  }
+  lies(dt) {
+    const f = this.floor, b = this.body; f.t += dt; this.iframe = true; this.speed = 0; this.moving = false; this.still = 0; b.anim.loco(0, this.yaw);
+    if (this.steer.mag > 0.25 || this.want || this.waiting) f.wants = true;
+    if (f.up) { f.up += dt; b.x = this.x; b.z = this.z; b.yaw = this.yaw; }                                            // (while he falls it is his body that says where he is)
+    b.update(dt);
+    if (!f.up) { const m = this.ctx.kit.moveCircle(this.x, this.z, this.radius, b.pos[0] - this.x, b.pos[2] - this.z, this.ctx.world); this.x = m.x; this.z = m.z; return; }
+    const asks = this.want || this.waiting || this.steer.mag > 0.25; if (f.up < (asks ? UP * FLOOR.flows : UP)) return;
+    this.floor = null; this.safe = FLOOR.safe; this.waiting = Math.min(this.waiting, 1); if (b.anim.still?.name === f.clip) b.anim.pose(null, { blend: 0.2 }); this.setPhase('free');
+  }
+
   // ---- wounds -------------------------------------------------------------------------------------------------------
   // Called last by applyHit: the light has already been taken.
   onHit(r, contact, attacker) {
@@ -629,8 +654,9 @@ export class Player {
     this.token++; this.strike = null; this.loading = false; this.held = false; this.want = null; this.auto = null; this.side = 0; this.waiting = 0; this.open = 0; this.act.move = null; this.spoil();
     const heavy = clamp((r.bite || 0.3) / 0.6, 0.6, 1.5);
     let dx = this.x - (attacker?.x ?? this.x), dz = this.z - (attacker?.z ?? this.z), l = Math.hypot(dx, dz) || 1;
-    this.kx = dx / l * 6.5 * heavy; this.kz = dz / l * 6.5 * heavy; this.vx = this.vz = 0;
-    this.safe = 0.55; this.stagger = 0.24 + 0.1 * heavy; this.phase = 'free'; this.setPhase('stagger');
+    if (r.knock && this.falls(dx / l, dz / l, heavy)) return;
+    const flies = r.grips ? 0 : 6.5 * heavy; this.kx = dx / l * flies; this.kz = dz / l * flies; this.vx = this.vz = 0;      // a hand that closes on him pushes nobody away
+    this.safe = 0.55; this.stagger = r.grips ? 0.2 : 0.24 + 0.1 * heavy; this.phase = 'free'; this.setPhase('stagger');
     this.body.anim.play('hurt', { dur: this.stagger + 0.12, blend: 0.05 });
   }
 
@@ -640,7 +666,7 @@ export class Player {
   feed(v) { if (this.alive) this.light = clamp(this.light + v, 0, 1); }
 }
 
-const BRINK = 0.62, APART = { x: 0, z: 0 }, NOMODS = { dmg: 1 }, SPENT = { step: () => [] }, BACKED = { pushed: true }, NEXT = { type: 'line', x: 1, y: 0, len: 110, id: 0, px: 0, py: 0 }, SPOT = { x: 0, y: 0, z: 0 };
+const FLUNG = 1.45, BRINK = 0.62, APART = { x: 0, z: 0 }, NOMODS = { dmg: 1 }, SPENT = { step: () => [] }, BACKED = { pushed: true }, NEXT = { type: 'line', x: 1, y: 0, len: 110, id: 0, px: 0, py: 0 }, SPOT = { x: 0, y: 0, z: 0 };
 const HEAVY = {};
 // Weapons without a proper heavy clip load the thrust: slower, deeper. A dagger has no shaft for the other hand: one long step, one arm.
 export function heavyOf(id, cls) {

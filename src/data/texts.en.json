@@ -3864,6 +3864,14 @@
         "name": "Former Guard",
         "line": "He keeps his sword raised and waits for you to come to him."
       },
+      "creuseur": {
+        "name": "The Digger",
+        "line": "He lays you on the ground with the flat of his spade, then he digs beside you."
+      },
+      "rampant": {
+        "name": "The Crawler",
+        "line": "He has no legs left and takes hold of the ankle of whoever walks past."
+      },
       "abomination": {
         "name": "Abomination",
         "line": "A swollen, stitched body, too strong to be parried when it strikes the ground."

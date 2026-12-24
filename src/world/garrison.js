@@ -1,13 +1,13 @@
 // Who is there, where they stand, what they look at. Every placement tells the player something before the first blow.
-import { TAU, clamp, lerp, yawOf } from '../core/mathx.js';
+import { TAU, clamp, lerp, wrapPi, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-import { DUELLIST, HOODED, KNIGHT, GAUNT, SWORDSMEN, DIGGER, courtier, former, taken, villager } from '../data/wear.js';
+import { DUELLIST, HOODED, KNIGHT, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, loup: 1.5, sanglier: 2.4, precedent: 4, dueliste: 0, vivant: 1.6, fossoyeur: 0, decharne: 0, noble: 0, voile: 6 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, creuseur: 2.6, rampant: 0.9, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, loup: 1.5, sanglier: 2.4, precedent: 4, dueliste: 0, vivant: 1.6, fossoyeur: 0, decharne: 0, noble: 0, voile: 6 };
 const WEAK = 0.55; // a member of a pack counts for about half
 const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
@@ -58,6 +58,7 @@ function lamp(d, x, z) {
   const c = d.set('candles', x, z, { gap: 0.2, hide: 40, s: 1.1 }); if (c) d.light('candles', c.x, c.z, { radius: 4.8, intensity: 1.05 }); return c;
 }
 
+const GRAVE = 0.98;                                                            // metres from where he stands to the middle of what he digs
 const TURNS = 0.85;                                                            // how often one of a crowd looks at where he comes from
 const keeps = (s) => (s.dead || s.feigns ? 1.5 : 0.95);                                  // metres: nobody is any closer to anybody, and even less to one who sits there by herself
 class Garrison {
@@ -127,6 +128,28 @@ class Garrison {
     const yaw = job === 'dig' ? v.sign() * v.range(1.45, 2.2) : Math.PI + v.range(-0.9, 0.9), [a, b] = [Math.sin(yaw), Math.cos(yaw)];        // a spade is only seen from the side
     if (job === 'dig') { d.splat.dab(p.x + a * 0.95, p.z + b * 0.95, 0.75, DIRT[d.node.biome], 1, d.noise, 1.5, v.range(0, 3)); d.splat.dab(p.x + b * 1.1, p.z - a * 1.1, 0.8, DIRT[d.node.biome], 0.85, d.noise, 1.3); }      // the hole, and what came out of it
     return this.villager(p.x, p.z, yaw, { pose: job, ...how });
+  }
+  // He buries whoever lies there. His side to those who come in, near enough to a flame for one to see what he does, and where somebody has already pushed a slab if there is such a thing: he is heard long before.
+  spades(o = {}) {
+    const { d, v } = this, { entry: e } = d, { sight, fov } = ENEMIES.creuseur, lit = d.lights.filter((l) => !l.far), his = d.scene === 'pelle' && d.landmark; let best = null, top = -1e9;
+    for (let k = 0; k < 90; k++) {
+      const q = d.at(v.range(0.3, 0.8)), x = q.x + q.nx * v.range(-0.9, 0.9) * q.w, z = q.z + v.range(-0.8, 0.8), yaw = v.sign() * v.range(1.4, 2.1), a = Math.sin(yaw), b = Math.cos(yaw), px = x + a * GRAVE, pz = z + b * GRAVE, l = Math.hypot(e.x - x, e.z - z);
+      if (l < 7 || !this.free(x, z, 0.8) || d.depth(px, pz) < 0.7 || d.gap(px, pz) < 0.45 || d.bumps(px, pz, 0.5, 0.8) || d.exits.some((p) => Math.hypot(p.x - px, p.z - pz) < 2) || (l < sight + 0.3 && Math.abs(wrapPi(yawOf(e.x - x, e.z - z) - yaw)) < fov + 0.12)) continue;
+      const near = Math.min(6, ...lit.map((m) => Math.hypot(m.x - x, m.z - z) / (m.radius / 5))), w = -Math.max(0, near - 2.4) * 1.4 - (near < 1.2 ? 1.5 : 0) - (his ? Math.max(0, Math.hypot(his.x - px, his.z - pz) - 1.7) * 1.2 : 0) - d.veiled(px, pz, 0.3) * 4 + v.next(); if (w > top) { top = w; best = { x, z, yaw, px, pz, a, b }; }
+    }
+    if (!best) return null; const { x, z, yaw, px, pz, a, b } = best, bare = DIRT[d.node.biome];
+    d.splat.dab(px, pz, 0.8, bare, 1, d.noise, 1.5, v.range(0, 3)); d.splat.dab(x + b * 1.1, z - a * 1.1, 0.75, bare, 0.85, d.noise, 1.3); d.set('dug', px, pz, { s: v.range(0.78, 0.92), force: true, exact: true, soft: true });
+    return this.add('creuseur', x, z, yaw, { weapon: 'beche', pose: 'dig', look: spademan(v), ...o });
+  }
+  // No flame reaches him. He lies at the foot of a wall, his face to the way, and what there is of his legs behind him. Whoever comes in cannot be seen from there yet.
+  crawler(o = {}) {
+    const { d, v } = this, { entry: e } = d, { sight, fov } = ENEMIES.rampant; let best = null, top = -1e9;
+    for (let k = 0; k < 80; k++) {
+      const q = d.at(v.range(0.26, 0.82)), off = v.sign() * v.range(0.5, 4.6), x = q.x + q.nx * off, z = q.z + q.nz * off, yaw = yawOf(q.x - x, q.z - z) + v.range(-0.6, 0.6), a = Math.sin(yaw), b = Math.cos(yaw), bx = x - a * 0.85, bz = z - b * 0.85, l = Math.hypot(e.x - x, e.z - z);
+      if (l < 6.2 || !this.free(x, z, 0.5) || d.depth(bx, bz) < 0.16 || d.bumps(bx, bz, 0.3, 0.9) || d.exits.some((p) => Math.hypot(p.x - x, p.z - z) < 1.8) || (l < sight + 0.3 && Math.abs(wrapPi(yawOf(e.x - x, e.z - z) - yaw)) < fov + 0.12)) continue;
+      const dark = Math.min(1.5, ...d.lights.map((m) => Math.hypot(m.x - x, m.z - z) / m.radius)), w = dark * 3 + Math.min(Math.abs(off), 3) * 0.4 - Math.min(2, d.depth(bx, bz)) * 0.8 - d.veiled(x, z, 0.4) * 4 + v.next(); if (w > top) { top = w; best = { x, z, yaw }; }
+    }
+    return best && this.add('rampant', best.x, best.z, best.yaw, { pose: 'lie', ...o });
   }
   standing(q, how) { const p = this.spot(q.x, q.z, 1.8); return p && this.villager(p.x, p.z, this.gaze() + this.v.range(-0.2, 0.2), how); }
   // Against a trunk, or a wall, or a column: it is cut to the heart and he has not finished.

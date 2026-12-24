@@ -3,7 +3,7 @@ import { thing } from './things.js';
 import { need } from '../data/skills.js';
 import { SPELLS } from '../data/spells.js';
 import { ENEMIES } from '../data/enemies.js';
-import { KNIGHT, courtier, taken, villager } from '../data/wear.js';
+import { KNIGHT, courtier, spademan, taken, villager } from '../data/wear.js';
 // window.T: what bots, testers and picture takers use to drive the game.
 // manual: the page does not move by itself, the clock of the interface is ours too.
 export function makeT(game, manual = false) {
@@ -44,7 +44,7 @@ export function makeT(game, manual = false) {
     known() { ctx.meta = { ...ctx.meta, runs: Math.max(1, ctx.meta.runs), hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }; game.run.first.end(); },
     // Somebody more. as: what he has on (FOLK, src/data/wear.js). Gives a promise when his body or his clothes are still on their way.
     spawn(type, x = ctx.hero.x, z = ctx.hero.z - 4, weapon = null, as = null, o = {}) {
-      const look = o.look || (type === 'courtisan' ? courtier(ctx.rng.fork()) : type === 'chevalier' ? KNIGHT : ENEMIES[type].shape && ENEMIES[type].char === 'gueux' ? taken(ctx.rng.fork(), type) : ENEMIES[type].char === 'gueux' ? villager(ctx.rng.fork(), as) : null), l = ctx.kit.loader, c = ENEMIES[type].char, add = () => ctx.director.add({ type, x, z, yaw: 0, group: 7, trigger: 'sight', weapon, look, ...o }).type;
+      const look = o.look || (type === 'courtisan' ? courtier(ctx.rng.fork()) : type === 'chevalier' ? KNIGHT : type === 'creuseur' ? spademan(ctx.rng.fork()) : ENEMIES[type].shape && ENEMIES[type].char === 'gueux' ? taken(ctx.rng.fork(), type) : ENEMIES[type].char === 'gueux' ? villager(ctx.rng.fork(), as) : null), l = ctx.kit.loader, c = ENEMIES[type].char, add = () => ctx.director.add({ type, x, z, yaw: 0, group: 7, trigger: 'sight', weapon, look, ...o }).type;
       const wait = [l && !l.chars[c] && l.char(c), l?.bodies?.([{ type, ...o }]), look && ctx.kit.clothes?.(look)].filter(Boolean); return wait.length ? Promise.all(wait).then(add) : add();
     },
     kill() { for (const e of ctx.enemies) if (e.alive) { e.hp = 0; } },

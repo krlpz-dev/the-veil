@@ -24,12 +24,17 @@
 //   grunt   a boar who eats, once to three times            squeal  he has been hurt, or he comes             snort   the air he throws out before he does
 //   drops   water that falls far down, between stones           water   somebody comes out of it with his clothes on         rope    wet hemp under a weight
 //   beam    in a house that has been burning since the day before, one more of them gives way
+//   slap    the sole of a shoe, sewn into a palm, that comes down on stone and drags a little
+//   patter  a few rats who run on stone, all of their nails                      squeak  one of them says something to the others
 //   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
 //   counts  under the ground, further on, somebody says one number after the other: one hears that he counts, never how far he has got
 const IRON = [[392, 0.8, 0.05], [731, 1, 0.04], [1180, 0.8, 0.028], [2040, 0.5, 0.016], [3350, 0.25, 0.009]];
 const STEEL = [[1980, 0.5, 0.045], [3270, 0.9, 0.032], [4840, 0.7, 0.02], [6900, 0.4, 0.011]], POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
   BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
   TRUNK = [[92, 1, 0.05], [187, 0.8, 0.032], [351, 0.5, 0.018], [720, 0.25, 0.009]], DEEP = [[58, 0.7, 0.15], [97, 0.9, 0.10], [149, 1, 0.07], [226, 0.8, 0.045], [338, 0.5, 0.03]], SLATE = [[310, 0.9, 0.016], [640, 1, 0.011], [1130, 0.8, 0.007], [2050, 0.5, 0.005]], CLOD = [[74, 1, 0.03], [150, 0.7, 0.02], [310, 0.3, 0.01]], BELL = [[0.5, 0.75, 1.5], [1, 1, 0.95], [1.19, 0.62, 0.72], [1.51, 0.3, 0.55], [2, 0.72, 0.5], [2.53, 0.3, 0.3], [2.66, 0.34, 0.27], [3.02, 0.4, 0.22], [4.16, 0.28, 0.13], [5.43, 0.2, 0.08], [6.8, 0.14, 0.05]], STICK = [[330, 0.8, 0.013], [710, 1, 0.009], [1480, 0.75, 0.006], [2900, 0.5, 0.0035]];
+
+const NAIL = [[1750, 0.7, 0.0035], [3180, 1, 0.0026], [5350, 0.6, 0.0018]];
+const SOLE = [[118, 1, 0.026], [236, 0.75, 0.017], [512, 0.62, 0.010], [1130, 0.4, 0.005]];
 
 function ring(x, sr, out, modes, gain = 1, at = 0) {
   for (const [f, a, len] of modes) {
@@ -240,6 +245,26 @@ const MAKE = {
       croak(d, at, Math.round(len * sr), sr, (u) => (172 - 74 * u) * f, (u) => g * go(u), [[560 * f, 1, 0.0032], [1120 * f, 0.75, 0.0024], [2350 * f, 0.35, 0.0015]], 1.5, rnd); rub(d, at, Math.round(len * 0.9 * sr), sr, 320, 2300, 26, (u) => 1.15 * g * go(u), rnd); t += len + 0.07 + rnd() * 0.05;
     }
     rub(d, Math.round((t + 0.02) * sr), Math.round(0.34 * sr), sr, 700, 2100, 320, (u) => 0.22 * hump(1.1)(u), rnd); let y = 0, z = 0; const a = 1 - Math.exp((-2 * Math.PI * 1500) / sr); for (let i = 0; i < d.length; i++) { y += (d[i] - y) * a; d[i] = z += (y - z) * a; }
+  },
+  slap(d, dur, sr, rnd) {
+    const f = 0.92 + rnd() * 0.18, once = (at, k) => {
+      ring(tick(Math.round(0.0022 * sr), rnd), sr, d, SOLE.map(([m, a, l]) => [m * f, a, l]), 0.62 * k, at); rub(d, at, Math.round(0.016 * sr), sr, 900, 4200, 40, (u) => 1.5 * k * (1 - u) ** 2.4, rnd);          // flat, all at once
+    };
+    once(0, 1); once(Math.round((0.012 + rnd() * 0.008) * sr), 0.3);                             // the heel, then the toe
+    rub(d, Math.round(0.03 * sr), Math.round(0.11 * sr), sr, 380, 1500, 90, (u) => 0.34 * hump(0.7)(u) * (1 - u), rnd);
+    for (const [t, k] of [[0.105, 0.075], [0.163, 0.04]]) rub(d, Math.round((t + rnd() * 0.012) * sr), Math.round(0.05 * sr), sr, 300, 1300, 60, (u) => k * 2.2 * (1 - u) ** 2, rnd);          // the vault gives it back
+  },
+  // Four feet, twice in a gallop, and several of them at once: it swells, it goes away. Under the nails, what the bodies brush.
+  patter(d, dur, sr, rnd) {
+    for (let q = 0; q < 4; q++) { const f = 0.82 + rnd() * 0.4, pace = 0.088 + rnd() * 0.024; for (let t = 0.02 + rnd() * 0.2; t < dur - 0.08; t += pace * (0.92 + rnd() * 0.16)) { const g = Math.sin((Math.PI * t) / dur) ** 0.8; for (const late of [0, 0.017, 0.038, 0.054]) ring(tick(Math.round(0.0012 * sr), rnd), sr, d, NAIL.map(([m, a, l]) => [m * f * (0.9 + rnd() * 0.25), a, l]), g * (0.16 + rnd() * 0.42), Math.round((t + late + rnd() * 0.004) * sr)); } }
+    rub(d, 0, d.length, sr, 700, 2600, 210, (k) => 0.055 * Math.sin(Math.PI * k), rnd);
+  },
+  // Very high, very short, once to three times.
+  squeak(d, dur, sr, rnd) {
+    let at = 0.01; for (let n = 1 + Math.floor(rnd() * 3); n > 0 && at < dur - 0.12; n--) {
+      const f0 = 2350 + rnd() * 900, up = 1.12 + rnd() * 0.4, len = 0.05 + rnd() * 0.075, m = Math.round(len * sr), i0 = Math.round(at * sr); let ph = 0;
+      for (let i = 0; i < m && i0 + i < d.length; i++) { const k = i / m, f = f0 * (1 + (up - 1) * Math.sin(Math.PI * Math.min(1, k * 1.25)) + 0.012 * Math.sin(i * 0.11)); ph += f / sr; const e = Math.min(1, k * 14) * (1 - k) ** 0.7; d[i0 + i] += (Math.sin(6.2832 * ph) + 0.34 * Math.sin(12.566 * ph) + 0.12 * (rnd() * 2 - 1)) * 0.5 * e; } at += len + 0.03 + rnd() * 0.07;
+    }
   },
   drops(d, dur, sr, rnd) {
     for (let t = 0.02; t < dur; t += 0.24 + rnd() * 0.5) { const f = 620 + rnd() * 900, g = 0.5 + rnd() * 0.5; for (const [late, k] of [[0, 1], [0.083, 0.42], [0.171, 0.22], [0.262, 0.1]]) drop(d, Math.round((t + late) * sr), sr, f * (1 - late * 0.3), g * k, 0.021); }

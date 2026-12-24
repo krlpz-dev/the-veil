@@ -106,7 +106,7 @@ LANDS = {
     'crypte': dict(
         sheets={'crypt': (4, 3, ['bier', 'coffin_open', 'gisant', 'bone_stack', 'urns', 'shroud_bench', 'grave_gate', 'wax_altar', 'root_mass', 'vault_pillar', 'slab_pushed', 'spade_lantern']),
                 'black_bones': (2, 1, ['bones_black', 'skull_black']), 'lid_worn': (1, 1, ['lid_worn']),                       # made out of the others: bone that has turned, a lid seen from below,
-                **{n: (1, 1, [n]) for n in ('bricked', 'bricked_open', 'pit', 'pit_full', 'pit_left')}},                       # a small door walled up, then not; a tomb without its slab, the same full of earth, and once somebody has come out of it
+                **{n: (1, 1, [n]) for n in ('bricked', 'bricked_open', 'pit', 'pit_full', 'pit_left', 'dug')}},                # a small door walled up, then not; a tomb without its slab, the same full of earth, and once somebody has come out of it; what somebody digs beside him
         items={
             'bier': dict(w=1.95, a=(.42, .92), m='wood', lum=.23, sat=.5, cut=3, solid=.3, cast=.3, h=1.0, base=[(.0, .85), (.35, .995), (1, .72)]),
             'coffin_open': dict(w=2.3, a=(.42, .86), m='wood', lum=.23, sat=.5, cut=3, solid=.34, cast=.2, h=.5, base=[(.0, .64), (.4, 1), (1, .5)]),
@@ -126,6 +126,7 @@ LANDS = {
             'bricked': dict(w=.9, a=(.5, .985), m='stone', lum=.3, sat=.5, cut=1, solid=0, cast=0, h=2.15),
             'bricked_open': dict(w=.9, a=(.5, .905), m='stone', lum=.13, sat=.5, cut=1, solid=0, cast=0, h=2.15),
             **{n: dict(w=2.64, a=(.5, .49), m='stone', lum=l, sat=.45, cut=3, solid=.46, cast=0, h=.1, flat=True) for n, l in (('pit', .22), ('pit_full', .33), ('pit_left', .22))},
+            'dug': dict(w=1.5, a=(.5, .62), m='stone', lum=.19, sat=.6, cut=2, solid=0, cast=0, h=.1, flat=True),
         }),
 }
 

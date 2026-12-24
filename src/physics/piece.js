@@ -2,7 +2,7 @@
 import { Rig } from './rig.js';
 
 // friction, bounce, rolling resistance
-const MATS = { flesh: [0.8, 0.04, 0.22], bone: [0.55, 0.3, 0.05], metal: [0.38, 0.36, 0.05], wood: [0.5, 0.3, 0.05] };
+const MATS = { flesh: [0.8, 0.04, 0.22], bone: [0.55, 0.3, 0.05], metal: [0.38, 0.36, 0.05], wood: [0.5, 0.3, 0.05], cloth: [0.9, 0.02, 0.4] };
 
 export class Piece {
   constructor(phys, o) {

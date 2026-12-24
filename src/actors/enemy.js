@@ -22,6 +22,7 @@ const WILD = new Set(['charge', 'slam']), CRUSH = new Set(['sweep', 'judgment'])
 const LANDS = { lunge: 0.55, ram: 0.5, sweep: 0.67, thrust: 0.3, slash2: 0.3, claw2: 0.38, hack: 0.5, hack2: 0.27, stab: 0.5, mow: 0.48, fell: 0.33 }, LAND = 0.43;
 const STAIN = 0.11, WORN = 0.05, FAR = 0.12, MIRROR = 0.42;      // of the black (Body.veil): on what was sent, on somebody one has been, on one the void has looked back at, on one who is only its reflection
 const SORE = 6;                             // seconds one of those who are after somebody else wants him, once he has struck it
+const LAID = 0.55, CLOSES = 0.14;           // seconds after a blow that has laid him on the ground: whoever gave it is done with it. After a hand that has closed on him: it holds
 const HEAVY = 1.15, SENT = 1.65;            // of those who are slow (enemies.js): how much more light their blow takes, and how much faster one goes when the Void has sent it
 export const CUE = 0.38;                   // seconds before contact: the cold glint that says "now". Two touches of a thumb take a tenth, the eye takes two
 let serial = 0, swings = 0;
@@ -65,10 +66,10 @@ export class Enemy {
     const made = /^([a-z]+)_(out|kept)$/.exec(spawn.pose || ''); if (made && this.body.asset?.clips?.skel) poses(this.body.asset, made[1]);          // a way of being there that nobody recorded (anim/beside.js)
     this.sworn = this.rival = null; this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
     this.stain = this.hunter ? STAIN : !back ? 0 : spawn.own ? MIRROR : far ? FAR : WORN; if (kind.stain) this.stain = Math.max(this.stain, kind.stain); if (this.stain) this.body.veil?.(this.stain);
-    if (spawn.missing) this.body.lose(spawn.missing);
+    const gone = spawn.missing || kind.missing; if (gone) this.body.lose(gone);
     if (this.hunter) this.emerge();
     if (spawn.look?.flayed) for (let s = 0; s < this.body.gore.length; s++) this.body.gore[s] = this.rng.next() ** 2 * 0.55;       // it has been at it for a long time
-    this.place();
+    this.place(); if (gone && this.legs < 2) { this.body.creeps?.(); this.crawling = true; }
     this.brain = brainFor(type, this);
     this.husk = 0; if (spawn.slain) this.slain(); else if (spawn.dead) this.sits();
   }
@@ -399,7 +400,7 @@ export class Enemy {
       if (!r || r.kind === 'dodge') continue;
       if (r.kind === 'parry') return;
       if (r.kind === 'clash' || r.kind === 'none') continue;
-      if (t.team === 'hero') { b.landed = true; if (b.move.push) this.repel(b.move.push, b.move.board); } else { b.touched++; if (b.move.board) t.shove?.(t.x - this.x, t.z - this.z, b.move.push * 0.7); }
+      if (t.team === 'hero') { b.landed = true; if (b.move.push) this.repel(b.move.push, b.move.board); if (r.knock) b.late = LAID; else if (r.grips) b.late = CLOSES; } else { b.touched++; if (b.move.board) t.shove?.(t.x - this.x, t.z - this.z, b.move.push * 0.7); }
       if (this.blow !== b) return;
     }
   }
@@ -544,7 +545,7 @@ export class Enemy {
     if (!this.alive) { this.over(); return; }
     this.woken(by); if (this.harks) { this.harks = false; this.hold = Math.min(this.hold, 0.2); this.opened = 0; }      // it hears you now
     if (r.kind === 'clash' || (r.dmg <= 0 && !r.stun)) return;
-    const b = this.blow, gone = Number.isInteger(r.sever) && r.sever >= 0;
+    const b = this.blow, gone = Number.isInteger(r.sever) && r.sever >= 0; if (contact.seg === 2 && this.body.has?.('hat')) { const v = contact.vel, l = contact.speed || 1; this.sheds('hat', [(v.x / l) * 1.9, 1.7, (v.z / l) * 1.9]); }      // a hat stops nothing
     const weight = (r.crit ? 2.5 : 1) + (r.heavy ? 1.2 : r.power > 1.35 && !r.crit ? 1 : 0);      // the last one is an axe: even its plain blows weigh
     // They do not feel. An ordinary cut never stops a blow that has begun: only a true or a heavy one does, or taking the arm that strikes.
     // Once the eyes have flared, the older ones do not even stop for that.

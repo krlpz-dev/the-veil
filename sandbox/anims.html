@@ -22,7 +22,7 @@
 // Every movement of every character, as it is in the files: the clip alone, without the layers that the game adds.
 // The post in front of the body stands at 1.5 m; its light band is the height that a blow must cross (1.0 to 1.55 m).
 // Drag: turn. ?char=hero&clip=light1&weapon=epee&view=game|side|front|back|top&rate=1&still=1&ui=0
-// T.sheet({char, clip, weapon, n, cols, views, w, h, ppm, set}) draws a whole clip as one picture; set: one of those of src/anim/beside.js, or 'climbs', or 'digs'. T.measure() gives heights and reach.
+// T.sheet({char, clip, weapon, n, cols, views, w, h, ppm, set}) draws a whole clip as one picture; set: one of those of src/anim/beside.js, or 'climbs', 'digs', or 'up_sword', 'up_hand'... (src/anim/floor.js). T.measure() gives heights and reach.
 import * as THREE from 'three';
 import { loadChar, loadWeapons } from '../src/anim/assets.js';
 import { FlatSkeleton, skinned } from '../src/anim/flesh.js';
@@ -31,6 +31,7 @@ import { J, NJ, POSE, fk } from '../src/anim/skeleton.js';
 import { poses } from '../src/anim/beside.js';
 import { climbs, RIM } from '../src/anim/well.js';
 import { digs, GRAVE } from '../src/anim/grave.js';
+import { gets } from '../src/anim/floor.js';
 
 const ARMS = { hero: ['epee', 'dague', 'lance', 'hache', 'or'], ancien: ['epee_rouillee', 'lance', 'hachette'], noble: ['or'], frais: [''], frais_f: [''], abomination: [''] };
 const FITS = { hero: { thrust: 'lance', chop: 'hache', stab1: 'dague', stab2: 'dague' }, ancien: { chop: 'hachette', thrust: 'lance' } };
@@ -59,7 +60,7 @@ async function show(char, name, weapon, set = null) {
     const a = await loadChar('../assets/chars/', char), g = new THREE.Group(), p = new Float32Array(NJ * 3), r = new Float32Array(NJ * 4), bones = new FlatSkeleton(a, p, r);
     g.add(skinned(a.geometry, new THREE.MeshLambertMaterial({ map: a.maps.map }), bones, new THREE.Sphere(new THREE.Vector3(0, 1, 0), 99), char)); bodies[char] = { a, g, p, r, bones };
   }
-  if (body) scene.remove(body.g); body = bodies[char]; scene.add(body.g); stones.visible = set === 'climbs'; grave.visible = set === 'digs'; if (set) stones.visible ? climbs(body.a) : grave.visible ? digs(body.a) : poses(body.a, set);
+  if (body) scene.remove(body.g); body = bodies[char]; scene.add(body.g); stones.visible = set === 'climbs'; grave.visible = set === 'digs'; if (set) stones.visible ? climbs(body.a) : grave.visible ? digs(body.a) : set.startsWith('up_') ? gets(body.a, set.slice(3)) : poses(body.a, set);
   S.char = char; S.clip = body.a.clips.has(name) ? name : 'idle'; clip = body.a.clips.get(S.clip);
   S.weapon = weapon ?? FITS[char]?.[S.clip] ?? ARMS[char][0]; if (blade) scene.remove(blade); blade = null; arm = null;
   if (S.weapon) { arm = arms.defs[S.weapon]; blade = new THREE.Mesh(arms.meshes[S.weapon], steel); blade.matrixAutoUpdate = false; blade.frustumCulled = false; scene.add(blade); }

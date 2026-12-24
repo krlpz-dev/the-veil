@@ -192,7 +192,7 @@ export class Director {
   }
   may(e, wind) {
     const h = this.ctx.hero, t = this.time;
-    if (this.frozen || !h.alive || t < this.mercy || t + wind - e.noticedAt < SURPRISE || !this.visible(e) || this.masked(e.x, e.z)) return false;
+    if (this.frozen || !h.alive || h.phase === 'down' || t < this.mercy || t + wind - e.noticedAt < SURPRISE || !this.visible(e) || this.masked(e.x, e.z)) return false;
     if (this.crowd > 2 && e.front && this.behind > 0 && e.rng.chance(0.6)) return false;      // those behind you go first
     const at = t + wind, cost = e.def.cost || 1; let n = 0;
     for (const o of this.holders) { if (o === e) continue; n += o.token; if (Math.abs(o.hitAt - at) < 0.3) return false; }
@@ -252,14 +252,15 @@ export class Director {
     }
   }
   // A hand on the ankle: the hero can strike, he cannot leave. A dodge tears him away.
-  snare(e, t) {
-    const h = this.ctx.hero; if (h.iframe || h.phase === 'dodge' || !h.alive) return;
-    this.grip = { e, t, x: h.x, z: h.z }; this.ctx.bus.emit('grab', { who: e, hero: h });
+  // sure: the hand has closed on him already, and the start it gives him does not open it.
+  snare(e, t, sure = false) {
+    const h = this.ctx.hero; if ((h.iframe && !sure) || h.phase === 'dodge' || !h.alive) return;
+    this.grip = { e, t, x: h.x, z: h.z, firm: sure ? 0.4 : 0 }; this.ctx.bus.emit('grab', { who: e, hero: h });
   }
   hold() {
     const g = this.grip, h = this.ctx.hero; if (!g) return;
-    g.t -= this.dt;
-    if (g.t <= 0 || !g.e.alive || h.phase === 'dodge' || h.phase === 'stagger' || !h.alive) { this.grip = null; return; }
+    g.t -= this.dt; g.firm -= this.dt;
+    if (g.t <= 0 || !g.e.alive || g.e.hold > 0 || h.phase === 'dodge' || (h.phase === 'stagger' && !(g.firm > 0)) || h.phase === 'down' || !h.alive) { this.grip = null; return; }
     const dx = h.x - g.x, dz = h.z - g.z, d = Math.hypot(dx, dz), room = 0.16;
     if (d > room) { h.x = g.x + (dx / d) * room; h.z = g.z + (dz / d) * room; h.vx *= 0.3; h.vz *= 0.3; }
   }
