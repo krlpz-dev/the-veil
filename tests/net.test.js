@@ -176,6 +176,19 @@ test('whoever wears black cloth is in black for the other one too, and whoever i
   assert.deepEqual(await b.do("return Object.entries(T.ctx.things.at).filter(([, t]) => t?.id === 'cloak').map(([p, t]) => [p, t.black])"), [['bag0', true]], 'black in the bag of whoever takes it');
 }));
 
+test('one of them looks into his bag: the night goes on, he stands there for all to see, and the first bite shuts it. Alone, the night waits for him', () => still(2, { start: { step: 3, weapon: 'epee', kind: 'solitude' } }, async (h, [a, b]) => {
+  await inside(h); await a.do(put(0, 0)); await b.do(put(0, -6)); await h.run(0.4); const at = 'const h = T.ctx.hero; return [h.x, h.z, T.ctx.time]', far = ([x, z], [X, Z]) => Math.hypot(x - X, z - Z);
+  // His bag holds the interface (src/ui/pack.js), and his thumb is still on the glass.
+  const opens = "const { ui } = T.ctx; T.shut = 0; T.stick = [0, 1]; ui.held = ui.pause = true; ui.close = () => { T.shut++; ui.held = ui.pause = false; T.stick = [0, 0]; }; "; await b.do(opens + "T.bites = 0; T.ctx.bus.on('hurt', (e) => { if (e.hero === T.ctx.hero) T.bites++; })"); await h.run(0.6); const was = await b.do(at);
+  // One of them comes for him, from some way off. Nothing tells him.
+  await a.do("const o = T.ctx.net.allies[0]; T.ctx.director.add({ type: 'ancien', x: o.x, z: o.z - 4, yaw: 0, group: 7, trigger: 'hunt', weapon: 'epee_rouillee' })"); await h.run(4, { until: async () => b.do('return T.ctx.director.engaged > 0') }); await h.run(0.3);
+  assert.deepEqual(await b.do('return [T.ctx.director.engaged > 0, T.shut, T.ctx.ui.held]'), [true, 0, true], 'it is after him, and he goes on looking'); const now = await b.do(at); assert.ok(now[2] - was[2] > 0.25, 'the night goes on'); assert.ok(far(was, now) < 0.05, `he stands still: ${far(was, now)}`);
+  assert.ok(far(now, await a.do('const o = T.ctx.net.allies[0]; return [o.x, o.z]')) < 0.1, 'so does he for the other one'); await h.run(20, { until: async () => (await b.do('return T.bites')) > 0 });
+  assert.deepEqual(await b.do('return [T.bites, T.shut, T.ctx.ui.held, T.ctx.hero.light < 1]'), [1, 1, false, true], 'it has bitten him, and he looks up');
+  // The other one goes away: nobody is left whom he would keep waiting.
+  await a.do('T.party.close()'); await h.run(5, { until: async () => !(await b.do('return !!T.ctx.net?.busy')) }); await b.do(opens); const then = await b.do(at); await h.run(1); assert.deepEqual(await b.do(at), then, 'the night waits');
+}));
+
 test('the colours go for all of them when something comes, and come back while the first of them is busy with something else', () => still(3, { start: { step: 3, weapon: 'epee', kind: 'solitude' } }, async (h, [a]) => {
   await inside(h); const near = 'return [T.game.run.hunt.state, T.game.run.omens.near]'; await a.do('T.game.run.hunt.begin()'); await h.run(3, { pace: 4 }); for (const [s, n] of await all(h, near)) { assert.equal(s, 'sign'); assert.ok(n > 0.2, `${n}`); }
   await a.do('T.game.run.script((function* () { T.game.run.hold(); yield 9; T.game.run.release(); })())'); await h.run(7, { pace: 4 }); for (const [, n] of (await all(h, near)).slice(1)) assert.ok(n < 0.1, `${n}`);

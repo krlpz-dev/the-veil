@@ -186,7 +186,8 @@ export class Net {
     const { hero, kit } = this.ctx, e = this.find(n); if (!e || !hero.alive) return; const vel = of3(v), point = of3(p), contact = { target: hero, seg: s, edge: g, point, vel, speed: Math.hypot(...v), falloff: o, t: 0.5, along: 0.5, u: 1, order: 0, weapon: false, waist: false, level: 0, strike: null };
     const r = kit.applyHit(e, hero, contact, m, w ? DEAD_ARMS[w] || null : null, hero.mods || {}); if (r && !['dodge', 'parry', 'none', 'clash'].includes(r.kind) && m.push) e.repel(m.push, m.board);
   }
-  hurt({ hero }) { if (hero === this.ctx.hero && this.game.paused && this.busy) this.ctx.ui.close?.(); }          // nobody goes on looking into his bag while they eat him
+  // Whoever looks into his bag stands still, and the night goes on round him. Nothing warns him that one of them is coming: the first bite does, and it shuts whatever he was looking at.
+  hurt({ hero }) { const { ui } = this.ctx; if (hero === this.ctx.hero && (this.game.paused || ui.held) && this.busy) ui.close?.(); }
   whistle(a) { const j = this.game.juice, d = WEAPONS[a.weapon], h = this.ctx.hero; if (Math.hypot(a.x - h.x, a.z - h.z) < 12) j.play(d?.swing || 'swing_light', j.at(a.x, a.z, { gain: 0.5 })); }
   power({ hero, id }) { if (hero === this.ctx.hero) this.say('power', { i: id }); }
   on_power({ i }, a) { const h = this.ctx.hero; if (a.here && Math.hypot(a.x - h.x, a.z - h.z) < 14) this.ctx.bus.emit('power', { hero: a, id: i }); }

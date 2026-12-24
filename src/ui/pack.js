@@ -170,7 +170,6 @@ export async function pack(ui, { tab = last } = {}) {
   }
   stop = clock.add((dt) => {
     if (!el.isConnected) return false; if (over) return; if (at < 2) stands(dt); if (grab && finger) aim(dt);
-    if (who.together && who.sealed) leave();                               // the others have not stopped, and one of the dead is on him
   });
   turn(clamp(tab, 0, 4)); el.keys = { ok: back, no: back, left: () => turn(Math.max(0, at - 1)), right: () => turn(Math.min(4, at + 1)) }; el.refit = () => { ui.close(el); ui.pack({ tab: at }); }; el.onbag = () => leave();
   el.state = { pages, turn, spot: (p) => { const [a, b] = mid(p); return [x0 + a, head + b]; }, part: (n) => { for (let y = 10; y < slab.h; y += 5) for (let x = slab.w * 0.3; x < slab.w * 0.7; x += 5) if (slab.touched(x, y) === n && slab.touched(x + 4, y + 4) === n && slab.touched(x + 8, y + 8) === n) return [x0 + (slab.x + x + 4) * dot, head + top + (y + 4) * dot]; return null; }, wound: (o) => { const [x, y] = hurts(o); return [x0 + x, head + y]; }, way: (how) => { const r = el.querySelector(`[data-how=${how}]`)?.getBoundingClientRect(); return r && [r.left + r.width / 2, r.top + r.height / 2]; } };
