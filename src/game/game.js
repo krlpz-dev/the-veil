@@ -199,9 +199,9 @@ export class Game {
   }
   killed(e) {
     const { hero, relics } = this.ctx;
-    if (!hero.alive && e.target.type !== 'noble') return;
+    if (!hero.alive && !this.run.guards(e.target)) return;
     const mine = !e.other && (e.attacker === hero || e.attacker?.echoOf === hero || e.result?.burn);
-    if (!mine) { if (e.target.type === 'noble') this.run.over(e.target); return; }                                // whoever did it, the king is dead
+    if (!mine) { if (this.run.guards(e.target)) this.run.over(e.target); return; }                                // whoever did it, the king is dead
     const open = e.target.opened > 0, gain = (open ? GAIN.open : e.result?.truth ? GAIN.truth : GAIN.kill) * LESS ** this.ctx.meta.depth * relics.onKill(e.target, e.result);
     this.juice.souls(e.target, gain, open ? 9 : e.result?.truth ? 6 : 3);
     this.run.killed(e);

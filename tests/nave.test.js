@@ -14,14 +14,13 @@ function there(z = 20) {
 }
 const up = (g, h, k) => { h.place(0, 4, Math.PI); run(g, 8, () => { h.place(0, 4, Math.PI); return k.brain.state !== 'duel'; }); assert.equal(k.brain.state, 'duel'); };
 
-test('he is on the way about halfway, in the ruins, once, and nobody else is there', () => {
-  let n = 0, alone = 0; for (let seed = 1; seed <= 200; seed++) {
-    const { steps } = planRun(seed, { runs: 3, deaths: 3 }), l = steps.flat().filter((q) => q.knight); assert.ok(l.length < 2); if (!l.length) continue; const [q] = l, i = steps.findIndex((s) => s.includes(q)); n++; if (steps[i].length === 1) alone++;
-    assert.ok(i / steps.length > 0.25 && i / steps.length < 0.8, `${i} of ${steps.length}`); assert.deepEqual([q.biome, q.kind, q.scene], ['ruines', 'solitude', 'colonnade']); for (const k of ['meet', 'sign', 'trader', 'precedent', 'lady']) assert.ok(!q[k], k);
-    for (const e of steps[i - 1].flatMap((s) => s.exits)) if (e.to === q.id) assert.equal(e.next, 'solitude');
+test('he is on every way, in the ruins, once, and nobody else is there', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const { steps } = planRun(seed, { runs: 3, deaths: 3 }), l = steps.flat().filter((q) => q.knight); assert.equal(l.length, 1); const [q] = l, i = steps.findIndex((s) => s.includes(q)); assert.equal(steps[i].length, 1, 'nobody goes round him');
+    assert.deepEqual([q.biome, q.kind, q.scene], ['ruines', 'solitude', 'colonnade']); for (const k of ['meet', 'sign', 'trader', 'precedent', 'lady']) assert.ok(!q[k], k);
+    for (const e of steps[i - 1].flatMap((s) => s.exits)) assert.equal(e.next, 'solitude');
     const z = generateZone(q), s = z.spawns.filter((a) => a.type === 'chevalier'); assert.equal(s.length, 1, `${seed}`); assert.ok(z.spawns.length <= 3); assert.ok(z.marks.knight);
   }
-  assert.ok(n > 110 && alone > n * 0.3, `${n}, ${alone}`);
 });
 
 test('one sees him before anything has moved, and only once', async () => {

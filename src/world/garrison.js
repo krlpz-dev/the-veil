@@ -15,6 +15,8 @@ const r2 = (v) => Math.round(v * 1000) / 1000;
 // What the villagers have in their hands: how often each tool comes, and what they go on doing with it. ROOM: metres between him and what he hits.
 const TOOLS = { serpe: 3, gourdin: 3, fourche: 2.4, beche: 2, troncon: 1.7, faux: 1.3 }, WORK = { faux: 'reap', beche: 'dig', fourche: 'dig' }, ROOM = { gourdin: 1.1, serpe: 0.84, troncon: 0.88 };
 
+const LAST = [[-1.7, 0.1], [0, -0.9], [1.7, 0.1]], KEEP = 13;                                                                 // where the last three stand, from the middle of the Eye, and what each of them has in him, instead of what they have on the way up to the scholars
+
 export function garrison(d) {
   const { node, r } = d, kind = node.kind;
   d.flood(0.52); settleLoot(d); const G = new Garrison(d); // 0.52 on a grid of half a metre: a body of 0.45 really passes
@@ -263,6 +265,7 @@ class Garrison {
 
   boss() {
     const { d } = this, m = d.marks.medallion || d.clearings[0];
+    if (d.node.end) { for (const [x, z] of LAST) { const s = this.add('voile', m.x + x, m.z + z, Math.PI, { weapon: 'or', group: 'last', trigger: 'near' }); if (s) s.hp = KEEP; } return; }      // those who keep the Eye look at it: three of them
     this.add('noble', m.x, m.z, Math.PI, { weapon: 'or', pose: 'kneel', trigger: 'near' });
   }
   // Those who draw the great chest, two by two in front of it, with nothing else in their hands. One of them is as strong as they ever are, two further on: it is a fight one can choose not to have.

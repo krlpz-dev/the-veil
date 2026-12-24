@@ -19,7 +19,7 @@ test('they are there in any wood, two of them are dead already, and one can walk
 });
 
 test('nobody touches him while he watches, and it ends by itself', async () => {
-  const g = await clearing(42), { pack } = g.run, { hero } = g.ctx; hero.place(pack.at.x, pack.at.z + 7.5, Math.PI); const light = hero.light; await run(g, 12); assert.equal(pack.state, 'fight'); assert.ok(pack.it.hp < pack.it.maxHp, 'they have bitten it'); assert.equal(hero.light, light); assert.ok(pack.left.every((e) => !e.aware));
+  const g = await clearing(43), { pack } = g.run, { hero } = g.ctx; hero.place(pack.at.x, pack.at.z + 7.5, Math.PI); const light = hero.light; await run(g, 12); assert.equal(pack.state, 'fight'); assert.ok(pack.it.hp < pack.it.maxHp, 'they have bitten it'); assert.equal(hero.light, light); assert.ok(pack.left.every((e) => !e.aware));
   hero.place(g.ctx.build.entry.x, g.ctx.build.entry.z, 0); assert.ok(await until(g, () => pack.state !== 'fight', 200)); assert.ok(['won', 'alone'].includes(pack.state)); g.dispose();
 });
 

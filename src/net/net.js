@@ -177,7 +177,7 @@ export class Net {
   on_dead({ n, r = {}, d = [0, 0, 0], p, q, m, w }, a) {
     this.pending?.delete(n); this.drop(n); const e = this.find(n); if (!e?.alive) return; if (e.blow || e.act) e.cancel(); const result = { sever: -1, dmg: 0, bite: 0, power: 1, truth: null, crit: false, kind: 'flesh', ...r, kill: true, burn: undefined }, dir = of3(d), point = of3(p || [e.x, 1, e.z]);
     e.strings = e.body.strings = null; e.alive = false; e.hp = 0; e.lastBy = a; e.body.die(dir, q ? 0.2 : result.power, point, result); if (q) { e.buried = true; e.phase = 'down'; e.eyes = e.eyesTo = 0; this.ctx.director.release(e); this.ctx.director.kills++; return; }
-    e.over(); this.told(() => this.ctx.bus.emit('kill', { target: e, attacker: (w && this.find(w)) || a, result, other: true })); if (e.type === 'precedent') this.forget(); if (m && e.type !== 'noble') this.game.witness(e, SHARE);
+    e.over(); this.told(() => this.ctx.bus.emit('kill', { target: e, attacker: (w && this.find(w)) || a, result, other: true })); if (e.type === 'precedent') this.forget(); if (m && !this.game.run.guards(e)) this.game.witness(e, SHARE);
   }
   // An animal that has gone away: nobody has killed it.
   quits(e) { if (!e.nid || e.strings) return; this.goners.push(e.nid); this.say('quits', { n: e.nid }); }
@@ -222,7 +222,7 @@ export class Net {
   // ---- the way out ----------------------------------------------------------------------------------------------------
   // The place lets them go when they are all at the same edge of it. Those who lie on the ground are carried.
   leave(dt, build) {
-    if (this.ctx.run.duel?.on) return;                                                  // nobody goes while two of them are fighting
+    if (this.ctx.run.duel?.on || this.ctx.run.portcullis?.shut) return;                                                  // nobody goes while two of them are fighting
     const { hero, run, ui } = this.ctx, up = [...(hero.alive ? [hero] : []), ...this.allies.filter((a) => !a.away && (a.alive || a.epoch !== this.epoch))], at = (p, x, r) => Math.hypot(p.x - x.x, p.z - x.z) < x.r + r; this.wait = Math.max(0, this.wait - dt);
     for (let i = 0; i < build.exits.length; i++) {
       const x = build.exits[i], here = hero.alive && at(hero, x, 0), all = up.every((p) => (p === hero || p.here) && at(p, x, WAITS)); if (here && !all && this.wait <= 0) { this.wait = 7; ui.whisper(PARTY.wait, { dur: 2.6 }); }

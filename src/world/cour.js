@@ -35,8 +35,8 @@ function court(d, node, form) {
   // k is the side of the gate when there is one only
   const k1 = throne ? -up : long ? up : m > 0 ? -1 : 1, sides = exits.length ? (two ? [-1, 1] : [k1]) : [], C = d.C = { x: 0, z: cz, r: long ? 4.3 : a * 0.92, side: two || !exits.length ? r.sign() : -k1, a, up, L, P, H, k: k1, form };
   d.clearings.push(long ? { x: H(0.4, -0.5)[0], z: H(0.4, -0.5)[1], r: 4 } : { x: 0, z: cz, r: a * 0.86 });
-  const place = (k, off) => (long ? (k === up ? L[k] / 2 - (form === 'nef' ? 0.5 : 0) : throne ? L[k] / 2 - 1.4 : L[k] - 3.5) : a + off), gate = (k, off, shut = false) => { const s = place(k, off), p = P(k, s, 0); return { x: p[0], z: p[1], k, s, shut }; }, sg = form === 'aile' ? 0 : r.range(-0.9, 0.9), gates = sides.map((k) => gate(k, two ? 0 : sg));
-  const shut = gates.length && !two && form === 'carre' && r.chance(0.42) ? gate(-sides[0], r.range(-1.4, 0.6), true) : null, gateOf = (k) => gates.find((q) => q.k === k) || (shut && shut.k === k ? shut : null); // the great gate, straight ahead, stays shut: the way is elsewhere
+  const place = (k, off) => (long ? (k === up ? L[k] / 2 - (form === 'nef' ? 0.5 : 0) : throne ? L[k] / 2 - 1.4 : L[k] - 3.5) : a + off), gate = (k, off, shut = false) => { const s = place(k, off), p = P(k, s, 0); return { x: p[0], z: p[1], k, s, shut }; }, sg = form === 'aile' || boss ? 0 : r.range(-0.9, 0.9), gates = sides.map((k) => gate(k, two ? 0 : sg));
+  const shut = gates.length && !two && !boss && form === 'carre' && r.chance(0.42) ? gate(-sides[0], r.range(-1.4, 0.6), true) : null, gateOf = (k) => gates.find((q) => q.k === k) || (shut && shut.k === k ? shut : null); // the great gate, straight ahead, stays shut: the way is elsewhere
   const start = [[ex, b.maxZ - 2.4, 1.9], [ex, zi, 1.9], [ex * 0.97, by, 1.9]];
   const mid = (g) => (throne ? [[...H(-la / 2 + 3, -1.3), 2.2], [...H(-1.6, -0.8), 2.4], [...H(-1.4, 1.4), 2.2]] : form === 'nef' ? [[...H(-la / 2 + 3, -1.3), 2.2], [...H(0, -1.45), 2.4], [...(g.k === up ? H(la / 2 - 3, -1.1) : H(la / 2 - 5, -0.5)), 2.2]]
     : form === 'lice' ? [[...H(-la / 2 + 2.6, 0.1), 2], [...H(-la * 0.17, 1.45), 1.9], [...H(la * 0.17, -1.45), 1.9], [...(g.k === up ? H(la / 2 - 2.9, -0.4) : H(la / 2 - 4.6, -0.2)), 2]]
@@ -62,7 +62,7 @@ function court(d, node, form) {
   for (const k of [-1, 1]) {
     const g = gateOf(k), S = (s) => P(k, s, 0), l = L[k];
     if (!high.includes(k)) { battlement(d, line(...S(0.9), ...S(l - 0.9)), boss, 0.2); continue; }
-    if (g) { d.wall([S(g.s - GATE / 2), S(0)], { h: H1, t, crenel: true, trim: 0.5 }); d.wall([S(g.s + GATE / 2), S(l)], { h: H1, t, crenel: true, trim: 0.5 }); d.arch(g.x, g.z, k > 0 ? Math.PI * 0.75 : -Math.PI * 0.75, { w: GATE, h: H1, t }); grille(d, g.x, g.z, -k * Math.PI / 4, H1, GATE, t, g.shut); }
+    if (g) { d.wall([S(g.s - GATE / 2), S(0)], { h: H1, t, crenel: true, trim: 0.5 }); d.wall([S(g.s + GATE / 2), S(l)], { h: H1, t, crenel: true, trim: 0.5 }); d.arch(g.x, g.z, k > 0 ? Math.PI * 0.75 : -Math.PI * 0.75, { w: GATE, h: H1, t }); grille(d, g.x, g.z, -k * Math.PI / 4, H1, GATE, t, g.shut, boss); }
     else if (C.breach) { const { s0, s1 } = C.breach; d.wall([S(0), S(s0)], { h: H1, t, ruin: 0.6 }); d.wall([S(l), S(s1)], { h: H1, t, ruin: 0.55, crenel: true }); for (const [s, o, q] of [[s0 + 0.7, 1.5, 1], [s1 - 0.6, 1.3, 0.85]]) { const p = P(k, s, o); d.put('collapse', p[0], p[1], { gap: 0.2, hide: 60, s: q, flip: k > 0 }); } }
     else if (!boss && r.chance(0.3)) { const u = r.range(0.35, 0.65) * l; d.wall([S(0), S(u)], { h: H1, t, ruin: 0.35 }); d.wall([S(u), S(l)], { h: H1, t, crenel: true }); } else d.wall([S(0), S(l)], { h: H1, t, crenel: true });
     hangings(d, C, k, g, boss, outside, H1);
@@ -94,8 +94,10 @@ function inner(d, C, form, la, lb, splat) {
 
 // The iron of a gate. Shut, it is down and stops everybody; open, only its teeth show, close behind the face of the wall or the vault would hide them
 // (two halves, so that it stays inside the stones).
-function grille(d, x, z, yaw, H, w, t, shut) {
+// guarded: it is down as well, and it goes up when nobody guards it any more (src/game/portcullis.js).
+function grille(d, x, z, yaw, H, w, t, shut, guarded = false) {
   const ax = Math.cos(yaw), az = -Math.sin(yaw), z2 = (w + 0.1) / 4, f = t / 2 - 0.16;
+  if (guarded) { d.bar(x - (ax * w) / 2, z - (az * w) / 2, x + (ax * w) / 2, z + (az * w) / 2, 0.3, H); const s = d.solids.length - 1; (d.marks.portcullis ||= []).push({ x, z, yaw, s: (w + 0.06) / 2, solid: s, teeth: [-1, 1].map((k) => ({ x: x + ax * k * z2 + Math.sin(yaw) * f, z: z + az * k * z2 + Math.cos(yaw) * f, y: Math.min(2.08, H - 0.08 - 2.61 * z2), s: z2, flip: k < 0 })) }); return; }
   if (shut) { d.hang('portcullis', x, z, yaw, { force: true, y: 0, s: (w + 0.06) / 2 }); d.bar(x - (ax * w) / 2, z - (az * w) / 2, x + (ax * w) / 2, z + (az * w) / 2, 0.3, H); return; }
   for (const k of [-1, 1]) d.hang('portcullis', x + ax * k * z2 + Math.sin(yaw) * f, z + az * k * z2 + Math.cos(yaw) * f, yaw, { force: true, y: Math.min(2.08, H - 0.08 - 2.61 * z2), s: z2, flip: k < 0 });
 }

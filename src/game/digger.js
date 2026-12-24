@@ -27,7 +27,7 @@ export class Digger {
   leaves() { this.her?.remove?.(); this.over?.remove?.(); this.her = this.over = null; this.clear(); }
   enter(build) {
     if ((this.state === 'digs' || this.state === 'on') && this.him?.alive) this.far = { at: ECHO[0], n: ECHO[1] }; else this.far = null;
-    this.leaves(); const at = build.marks?.digger; if (!at) return; this.far = null; const { stage, enemies, net, kit } = this.ctx; this.at = at; this.him = enemies.find((e) => e.type === 'fossoyeur') || null; this.state = this.him ? 'digs' : 'none'; if (!this.him) return;
+    this.leaves(); const at = build.marks?.digger; if (!at) return; this.far = null; const { stage, enemies, net, kit } = this.ctx; const f = new kit.Flow(this.ctx.world); f.target(build.entry.x, build.entry.z); this.at = { ...at, ways: at.ways.filter((p) => f.dist(p.x, p.z) < 200) }; this.him = enemies.find((e) => e.type === 'fossoyeur') || null; this.state = this.him ? 'digs' : 'none'; if (!this.him) return;
     this.rng = makeRng(hash(build.seed ?? 1, 419, net?.seat || 0)); if (at.her) this.her = stage.sprite?.('shroud_bench', at.her.x, at.her.z, { s: at.her.s, flip: at.her.flip }) || null; if (this.him.body.asset?.clips?.skel) poses(this.him.body.asset, 'gives');
     kit.bodies?.(COMES.flatMap((_, n) => wave(n, makeRng(n + 1), 6, 0, COMES).flat()).map((s) => this.dress(s)));
   }

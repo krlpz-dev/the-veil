@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROAD as LIVES } from '../src/data/seldom.js';
+import { GUARDS } from '../src/world/plan.js';
 import { generateZone, planRun, nextNode, findNode, ripe, STEPS } from '../src/world/generate.js';
 import { folk, rows } from '../src/world/folk.js';
 import { makeWorld, moveCircle, onFloor, floorAt, nearestFloor, lineOfSight } from '../src/world/collide.js';
@@ -28,7 +29,7 @@ const room = (z, x, y, skip) => { let m = 1e9; for (const s of z.solids) if (!sk
 
 const total = { ancien: 0, lit: 0 }, ROAD = KINDS.filter((k) => k !== 'depart' && k !== 'boss'), kindsOf = (biome) => KINDS.filter((k) => sceneNames(biome, k).length);      // nobody wakes in the ruins yet
 function nodeOf(biome, kind, s) {
-  const exits = kind === 'boss' ? [] : s % 2 && kind !== 'depart' ? [{ side: 'left', next: ROAD[s % 6], to: 'a' }, { side: 'right', next: ROAD[(s + 3) % 6], to: 'b' }] : [{ side: 'only', next: ROAD[s % 6], to: 'a' }];
+  const exits = kind === 'boss' && (s % 2 || biome !== 'cour') ? [] : s % 2 && kind !== 'depart' ? [{ side: 'left', next: ROAD[s % 6], to: 'a' }, { side: 'right', next: ROAD[(s + 3) % 6], to: 'b' }] : [{ side: 'only', next: ROAD[s % 6], to: 'a' }];
   const n = { biome, kind, seed: ((s * 7 + KINDS.indexOf(kind)) * 2654435761 + 17) >>> 0, exits, depth: s % 4 === 3 ? 2 : 0 };
   if (s % 7 === 5 && kind !== 'boss') n.precedent = { weapon: 'hache', relics: [] };
   if (kind === 'solitude' && s % 5 === 4) { n.step = 7; n.budget = 9; }
@@ -115,7 +116,7 @@ test('the nave of the dead knight: one can always walk round him and out', () =>
 for (const biome of Object.keys(SCENES)) test(`${biome}: ${SEEDS} seeds of every kind`, () => {
   const seen = new Set(), looks = new Set(), camps = new Set(), bad = []; let wide = 0, still = 0, n = 0;
   for (const kind of kindsOf(biome)) for (let s = 0; s < SEEDS; s++) {
-    const node = nodeOf(biome, kind, s), z = generateZone(node), tag = `${biome}/${kind}/${s}`, c = check(z, node, tag); wide += c.wide; still += c.still; n++; bad.push(...c.bad);
+    const node = nodeOf(biome, kind, s), z = generateZone(node), tag = `${biome}/${kind}/${s}`, iron = z.marks.portcullis, c = check(iron ? { ...z, solids: z.solids.filter((_, i) => !iron.some((g) => g.solid === i)) } : z, node, tag); wide += c.wide; still += c.still; n++; bad.push(...c.bad);
     seen.add(z.scene); if (z.camp) camps.add(z.camp); if (kind !== 'boss' && kind !== 'depart') looks.add([z.scene, z.exits.length, Math.round(z.bounds.maxZ), ...z.lanes[0].filter((_, i) => i % 6 === 0).map((q) => Math.round(q[0] * 2)), ...z.props.filter((p) => p.wall === undefined && !p.y).slice(0, 8).map((p) => Math.round(p.x))].join());   // how the land and what stands on it are laid out
     if (s % 10 === 0) { const y = generateZone(node); assert.equal(JSON.stringify(y), JSON.stringify(z), tag + ' differs the second time'); assert.deepEqual(y.splat.data, z.splat.data); }
   }
@@ -174,7 +175,7 @@ test('a run: nobody knows how long it is, what comes next, nor by which way', ()
   const lengths = new Set(), first = new Map(), odd = { n: 0, up: 0, down: 0 }; let forks = 0, all = 0; const crowd = (o) => o.every((n) => /meute|embuscade/.test(n.kind));
   for (let s = 0; s < 300; s++) {
     const meta = { depth: 0, runs: 6, deaths: 5, road: { ...LIVES, lives: { first: 1 } } }, p = planRun(s, meta, { start: true }), S = p.steps, flat = S.flat(); assert.deepEqual(planRun(s, meta, { start: true }), p, 'the same seed, the same way'); lengths.add(S.length); first.set(p.start.scene, (first.get(p.start.scene) || 0) + 1);
-    assert.ok(S.length >= 12 && S.length <= 22, `${S.length} places`); assert.deepEqual([S[0][0].kind, S[1][0].kind, S.at(-2)[0].kind, S.at(-1)[0].kind], ['depart', 'solitude', 'feu', 'boss']); assert.equal(S.at(-1)[0].step, STEPS); assert.ok(crowd(S[2]), 'the third place is a crowd');
+    assert.ok(S.length >= 21 && S.length <= 39, `${S.length} places`); assert.deepEqual([S[0][0].kind, S[1][0].kind, S.at(-2)[0].kind, S.at(-1)[0].kind], ['depart', 'solitude', 'feu', 'boss']); assert.equal(S.at(-1)[0].step, STEPS); assert.ok(crowd(S[2]), 'the third place is a crowd');
     assert.ok(S.every((o, i) => o.every((n) => n.place === i + 1 && n.biome === o[0].biome)), 'the same country on both sides of a fork'); assert.ok(S.every((o) => o.length === 1 || o[0].kind !== o[1].kind), 'a choice between two and the same');
     // three to five places in one country, then another one
     const land = S.map((o) => o[0].biome); assert.ok(['foret', 'village', 'crypte'].includes(land[0]), 'where he was hidden, or buried'); assert.equal(land.at(-1), 'cour'); let k = 1; for (let i = 1; i <= land.length; i++) { if (land[i] === land[i - 1]) { k++; continue; } assert.ok(k >= 3 && k <= 5, `seed ${s}: ${k} places of ${land[i - 1]}`); k = 1; }
@@ -188,6 +189,15 @@ test('a run: nobody knows how long it is, what comes next, nor by which way', ()
   assert.equal(planRun(4, {}, { start: 'grotte' }).start.scene, 'grotte'); assert.equal(planRun(4, {}).start.kind, 'solitude', 'without a start the way begins on the road');
   const a = planRun(3, {}, { start: true }); assert.ok(a.start.first); assert.deepEqual(a.steps[2].map((n) => n.kind), ['meute']); const z = generateZone(a.steps[1][0]); assert.ok(z.spawns.length && z.spawns.every((s) => s.type === 'frais'));
   const pack = (m) => planRun(3, m).steps[2][0].budget; assert.ok(pack({}) < pack({ runs: 4, deaths: 3 })); assert.equal(pack({ runs: 2, deaths: 1, victories: 1 }), pack({ runs: 4, deaths: 3 })); assert.ok(sceneNames('foret', 'solitude').length >= 10);
+});
+
+test('those who wait on the way: the knight, the noble, and the last three, each with a fire in front of him', () => {
+  for (let s = 0; s < 300; s++) for (const meta of [{}, { runs: 6, deaths: 5 }]) {
+    const S = planRun(s, meta, { start: true }).steps, at = S.flatMap((o, i) => (o[0].knight || o[0].kind === 'boss' ? [i] : [])); assert.equal(at.length, 3, `seed ${s}`); assert.deepEqual(at.map((i) => S[i][0].biome), GUARDS); assert.ok(at.every((i) => S[i].length === 1 && S[i - 1].every((n) => n.kind === 'feu')));
+    assert.ok(at[0] >= 6 && at[1] - at[0] >= 7 && at[2] - at[1] >= 7, at.join()); assert.deepEqual(at.map((i) => !!S[i][0].end), [false, false, true]); assert.equal(S[at[1]][0].exits.length, S[at[1] + 1].length); assert.equal(at[2], S.length - 1);
+    assert.equal(S.flat().filter((n) => n.scene === 'colonnade').length, 1, 'one nave in a life');
+  }
+  const S = planRun(5, { runs: 6, deaths: 5 }).steps, [mid, end] = S.flat().filter((n) => n.kind === 'boss').map((n) => generateZone(n)); assert.deepEqual([mid, end].map((z) => z.spawns.map((q) => q.type)), [['noble'], ['voile', 'voile', 'voile']]); assert.ok(mid.marks.portcullis.length === mid.exits.length && !end.exits.length && !end.marks.portcullis);
 });
 
 test('what stands in a place is as strong as he is looked at', () => {

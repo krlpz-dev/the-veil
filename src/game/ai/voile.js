@@ -13,7 +13,9 @@ export class Voile extends Noble {
   get least() { return this.mood === 1 ? this.e.maxHp * HALF : 0; }
   on_duel() { super.on_duel(); this.patience = this.patience * 1.4 + 0.3; }
   // They were taught not to go two against one: while the other one is at it, this one keeps away and watches.
-  get other() { const { e } = this; return this.ctx.enemies.find((o) => o !== e && o.alive && o.aware && o.type === 'voile' && o.legs === 2 && (o.d < e.d - 0.4 || o.blow)); }
+  get other() { const { e } = this; return this.ctx.enemies.find((o) => o !== e && o.alive && o.aware && o.type === 'voile' && o.legs === 2 && (o.blow || (!this.last && o.d < e.d - 0.4))); }
+  // Those who keep the Eye have nothing left to be polite for: only a blade that is already in the air holds the others back.
+  get last() { return this.e.spawn?.group === 'last'; }
   duel(dt) {
     const { e } = this; if (this.wanted !== this.mood || !this.other) return super.duel(dt);
     e.guard = true; e.watch(); if (this.keep(4.6, 1.2, 0.7, dt)) this.chase(e.def.walk, 0, dt); e.faceHero(); this.patience = Math.max(this.patience, 0.5);

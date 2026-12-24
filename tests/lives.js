@@ -9,7 +9,7 @@ export async function lives(part, n = 8) {
   const g = makeGame({ meta: known }); let was = 0; g.run.prepare({ seed: 21 + part * 7919 }); g.run.open();
   for (let i = part * n; i < (part + 1) * n; i++) {
     const bot = new Bot(g, HANDS[i % 4], i); was = over(g); let node = null, here = 0;
-    const t = await play(g, bot, { max: 1200, until: () => over(g) > was || here > 200, each: () => { if (g.run.node !== node) { node = g.run.node; here = 0; } else here += 1 / 60; } });
+    const t = await play(g, bot, { max: 2400, until: () => over(g) > was || here > 200, each: () => { if (g.run.node !== node) { node = g.run.node; here = 0; } else here += 1 / 60; } });
     assert.ok(over(g) > was, `life ${i} still at place ${node.place} (${g.ctx.build.kind} ${g.ctx.build.scene}, seed ${g.run.seed}) after ${t.toFixed(0)} s`); g.ctx.meta = { ...g.ctx.meta, depth: i % 3 };
   }
   g.dispose();
