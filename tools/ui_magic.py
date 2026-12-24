@@ -66,6 +66,8 @@ def main():
     for i, id in enumerate(kept): j = meta['things'].index(id); T[cell(i)] = old[cell(j)]; M[cell(i)] = old[rows * CELL:][cell(j)]
     for k, g in enumerate(GLYPHS):
         for id, (t, m) in ((g, leaf(g, 100 + k * 37)), ('bone_' + g, lifted(*bone(g, 300 + k * 11)))): i = ids.index(id); a = small(m); T[cell(i)] = np.clip(small(t * m) / np.maximum(a, .02), 0, 255) * (a > .02); M[cell(i)] = a * 255
+        a, b = leaf(g, 100 + k * 37); o = Image.new('L', (288, 720)); o.paste(Image.fromarray(np.uint8(np.clip(cv2.resize((a * b).astype(np.float32), (272, 272), interpolation=cv2.INTER_AREA), 0, 255))), (8, 44)); p = f'{OUT}/large/{g}.webp'      # the page itself, large
+        if not os.path.exists(p): o.convert('RGB').save(p, quality=84, method=6)
     Image.fromarray(np.vstack([T, M])).convert('RGB').save(f'{OUT}/things.webp', quality=80, method=6); meta['things'] = ids; json.dump(meta, open(f'{OUT}/things.json', 'w'), separators=(',', ':')); print(len(ids), 'things', T.shape, os.path.getsize(f'{OUT}/things.webp'))
 
 

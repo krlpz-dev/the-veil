@@ -33,7 +33,7 @@ export const RELICS = {
   boucle: { on: 'belt', weight: 1, guard: { torso: 0.1 }, lasts: 48 },
   ceinture: { on: 'belt', weight: 0, gives: { room: 2 } },
   heaume: { on: 'brow', weight: 1, guard: { head: 0.55 }, iron: ['helm_black'], void: 1.4 },
-  larme: { on: 'throat', weight: 0, gives: { power: 1.4, uses: 1 }, void: 1 },
+  larme: { on: 'throat', weight: 0, gives: { power: 1.4, wait: 0.8 }, void: 1 },
   jonc: { on: 'hand', weight: 1, gives: { dmg: 1.25 }, void: 1 },
   oeil: { on: 'hand', weight: 0, void: 1.5, alone: true },
   // The corrupted jewels (jewels.js): each of them in its casket, once it is in the book.

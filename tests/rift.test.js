@@ -67,9 +67,9 @@ test('those who were lying there before he came get up too, and leave their plac
 async function kneels(g, r, dips, s = 5) { const { hero, stage, ui } = g.ctx; ui.dips = dips; hero.place(0, r.shore().z + 0.6, Math.PI); stage.toGround = () => ({ x: r.x, z: r.z }); const goes = g.run.marks.touch({ px: 0, py: 0 }); if (goes) await settle(g, s); return goes; }
 const asked = (g) => g.ctx.ui.log.filter((l) => l === 'dip').length;
 
-test('his left hand in it: his calls are whole again, he pays with his mind, and only once', async () => {
-  const g = empty({ spells: ['tear', 'noon'] }), { magic, mind, hero } = g.ctx, r = opens(g, 0, -3), black = mind.black, regard = g.run.regard.value; for (const t of magic.known) t.uses = 0; assert.ok(r.worth); assert.ok(await kneels(g, r, 'hand'), 'he goes there'); assert.equal(g.ctx.ui.dipped.cape, null, 'he has none on');
-  for (const t of magic.known) assert.equal(t.uses, magic.most(t.id)); assert.ok(mind.black > black + 0.05, 'his arm'); assert.ok(g.run.regard.value > regard + 0.3); assert.ok(g.run.playing && hero.phase === 'free'); assert.equal(r.worth, false); assert.equal(r.touch({ px: 0, py: 0 }), false, 'once'); g.dispose();
+test('his left hand in it: there is a bone at the bottom, whatever he knows, he pays with his mind, and only once', async () => {
+  const g = empty({ spells: ['tear', 'noon'] }), { magic, mind, hero, things } = g.ctx, r = opens(g, 0, -3), black = mind.black, regard = g.run.regard.value; for (const t of magic.known) t.wait = 9; assert.ok(r.worth); assert.ok(await kneels(g, r, 'hand', 6), 'he goes there'); assert.equal(g.ctx.ui.dipped.cape, null, 'he has none on');
+  assert.ok(things.inBag.some((t) => t.kind === 'bone'), 'it is in his bag'); assert.ok(magic.known.every((t) => t.wait > 0), 'his spells are what they were'); assert.ok(mind.black > black + 0.05, 'his arm'); assert.ok(g.run.regard.value > regard + 0.3); assert.ok(g.run.playing && hero.phase === 'free'); assert.equal(r.worth, false); assert.equal(r.touch({ px: 0, py: 0 }), false, 'once'); g.dispose();
 });
 
 test('whoever knows no call finds a bone at the bottom', async () => {
@@ -77,13 +77,13 @@ test('whoever knows no call finds a bone at the bottom', async () => {
 });
 
 test('he can get up again without having put anything in it, and come back', async () => {
-  const g = empty({ spells: ['tear'] }), r = opens(g, 0, -3), { magic, mind, hero } = g.ctx; magic.known[0].uses = 0; const top = mind.top, regard = g.run.regard.value; assert.ok(await kneels(g, r, null)); assert.ok(g.run.playing && hero.phase === 'free' && !g.paused); assert.equal(magic.known[0].uses, 0); assert.equal(mind.top, top); assert.ok(g.run.regard.value < regard + 0.1); assert.ok(r.worth, 'it is still there');
-  assert.ok(await kneels(g, r, 'hand')); assert.equal(magic.known[0].uses, magic.most('tear')); assert.equal(asked(g), 2); g.dispose();
+  const g = empty({ spells: ['tear'] }), r = opens(g, 0, -3), { mind, hero, things } = g.ctx; const top = mind.top, regard = g.run.regard.value; assert.ok(await kneels(g, r, null)); assert.ok(g.run.playing && hero.phase === 'free' && !g.paused); assert.equal(mind.top, top); assert.ok(g.run.regard.value < regard + 0.1); assert.ok(r.worth, 'it is still there');
+  assert.ok(await kneels(g, r, 'hand', 6)); assert.ok(things.inBag.some((t) => t.kind === 'bone')); assert.equal(asked(g), 2); g.dispose();
 });
 
 test('the cape he has on comes out black, once, and it is still the same cape', async () => {
-  const g = empty({ spells: ['tear'] }), r = opens(g, 0, -3), { things, hero, mind, ui } = g.ctx, cape = thing('hood'), w = heard('rift'); assert.equal(r.worth, false, 'his calls are whole and his shoulders bare'); assert.equal(await kneels(g, r, 'cape'), false); things.accept(cape); assert.equal(things.at.cape, cape); assert.ok(r.worth);
-  const top = mind.top, regard = g.run.regard.value; assert.ok(await kneels(g, r, 'cape', 3)); assert.equal(ui.dipped.hand, null, 'there is nothing in it for his hand'); assert.equal(ui.dipped.cape.t, cape); assert.ok(cape.black && things.black && hero.look.black); assert.equal(hero.look.cape, 'hood'); assert.equal(things.at.cape, cape); assert.ok(mind.top > top - 0.01, 'the price is for later'); assert.ok(g.run.regard.value < regard + 0.05);
+  const g = empty({ spells: ['tear'] }), r = opens(g, 0, -3), { things, hero, mind, ui } = g.ctx, cape = thing('hood'), w = heard('rift'); things.accept(cape); assert.equal(things.at.cape, cape); assert.ok(r.worth);
+  const top = mind.top, regard = g.run.regard.value; assert.ok(await kneels(g, r, 'cape', 3)); assert.equal(ui.dipped.cape.t, cape); assert.ok(cape.black && things.black && hero.look.black); assert.equal(hero.look.cape, 'hood'); assert.equal(things.at.cape, cape); assert.ok(mind.top > top - 0.01, 'the price is for later'); assert.ok(g.run.regard.value < regard + 0.05);
   assert.deepEqual(w.l.filter((e) => e.what === 'cape').length, 1); w.off(); assert.ok(g.run.playing); assert.equal(r.worth, false); things.move('cape', 'bag3'); assert.ok(!things.black && !hero.look.black, 'off his shoulders it does nothing'); assert.ok(things.at.bag3.black); things.move('bag3', 'cape'); assert.ok(things.black); g.dispose();
 });
 
@@ -94,5 +94,5 @@ test('under black cloth the breach does not hold him and takes nothing from him,
 });
 
 test('struck while he looks into it, he is on his feet at once', async () => {
-  const g = empty({ spells: ['tear'] }), { hero, magic, ui } = g.ctx, r = opens(g, 0, -3); magic.known[0].uses = 0; let shut = null; ui.close = () => { shut?.(null); }; assert.ok(await kneels(g, r, () => new Promise((ok) => { shut = ok; }), 3)); assert.equal(g.run.playing, false); assert.ok(shut); hero.setPhase('hurt'); hero.hold = 0.3; await settle(g, 1.2); assert.ok(g.run.playing); assert.equal(hero.gaze, null); assert.equal(magic.known[0].uses, 0); assert.ok(r.worth); g.dispose();
+  const g = empty({ spells: ['tear'] }), { hero, ui } = g.ctx, r = opens(g, 0, -3); let shut = null; ui.close = () => { shut?.(null); }; assert.ok(await kneels(g, r, () => new Promise((ok) => { shut = ok; }), 3)); assert.equal(g.run.playing, false); assert.ok(shut); hero.setPhase('hurt'); hero.hold = 0.3; await settle(g, 1.2); assert.ok(g.run.playing); assert.equal(hero.gaze, null); assert.ok(r.worth); g.dispose();
 });

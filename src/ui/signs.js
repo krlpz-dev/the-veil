@@ -6,7 +6,7 @@ import { BLOOD, COLD, Sheet, image, level, tones } from './press.js';
 //   s.set(gain, { hurt })              how lit it is. Printed again only when that changes
 //   signs(base)                        loads the sheet, once
 //   draws(name, n) -> { t, m, n }      its tones and its shape, n x n, 0..255. null: not there yet
-const NAMES = ['equipment', 'flesh', 'bag', 'arm', 'skills', 'level', 'hand', 'wind', 'shield', 'hood', 'swirl', 'weight', 'coins', 'bird'], CELL = 160, kept = new Map(); let sheet = null, coming = null;
+const NAMES = ['equipment', 'flesh', 'bag', 'arm', 'skills', 'level', 'hand', 'wind', 'shield', 'hood', 'swirl', 'weight', 'coins', 'bird', 'page'], CELL = 160, kept = new Map(); let sheet = null, coming = null;
 export const signs = (base) => coming || (coming = image(base + 'ui/signs.webp').then((i) => { sheet = i; if (!i) coming = null; return i; }));
 
 export function draws(name, n) {

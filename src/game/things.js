@@ -10,7 +10,7 @@ import { inherit } from './keep.js';
 //   held, rest                    the weapon in his hands, and another one that sleeps. He wakes with nothing in them
 //   top, legs, cape               what covers him. Under it he always has his shirt and his rags: they are not things
 //   brow, throat, hand, belt      one thing on each. Worn, it acts
-//   spell0 .. spell2              what the black pages have left in him, with how many times it still answers (`uses`) and how long before it does (`wait`): magic.js. It cannot be put down
+//   spell0 .. spell2              what the black pages have left in him, with how long before it answers again (`wait`): magic.js. It cannot be put down
 //   quick0 .. quick2              what his fingers find without looking: bandages, herbs, a flask, a black bone
 //   bag0 .. bag5                  what is in the bag does nothing. It only weighs
 //   coins                         a number, not a thing

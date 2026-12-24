@@ -2,9 +2,10 @@ import { COLD, Sheet, grid } from './press.js';
 import { Loose, Prints } from './prints.js';
 import { Word } from './word.js';
 import { handled, wordsOf } from './stuff.js';
+import { LIT } from '../data/spells.js';
 
 // What his fingers find without looking. At the top on the right, as small as it can be, and only when there is something: a touch there and it comes closer, a touch on one of them and he uses it.
-// Under them, the leaves he has torn: what he knows of black magic. One of them that has been called is dark, and the light comes back into it from below. The strokes under it are the times that are left before he has to sit by a fire.
+// Under them, the leaves he has torn: what he knows of black magic. One of them that has been called is dark, and the light comes back into it from below. A stroke under the flame of the scholars: a fire has lit it, and it has not been given yet.
 // Nothing waits meanwhile. A line that begins in that corner is still a blow: only a short touch opens it.
 //   ui.quick.touch(x, y)    a short touch of the glass. True when it was for the corner
 //   ui.who.use(place)       he begins. False: his hands are not free     ui.who.refuses(t)    he cannot use this one for now: it is dark
@@ -51,7 +52,7 @@ export class Quick {
   // The one that two touches of the right thumb would call is the clearest.
   leaves() {
     const { ui } = this, { magic } = ui.who; let next; for (const m of this.mini) {
-      if (!m.times) { m.l.draw(1.25, ui.who.refuses?.(m.t) ? 0 : 1); continue; } next ??= magic.which(null); const left = magic.left(m.t); if (!left && m.left > 0) { this.flash = 1; ui.sound('ui_tick', { gain: 0.35, rate: 1.2 }); } m.left = left; m.l.draw(m.t === next || left ? 1.35 : 0.95, 1 - left); this.count(m.times, Math.max(0, m.t.uses));
+      if (!m.times) { m.l.draw(1.25, ui.who.refuses?.(m.t) ? 0 : 1); continue; } next ??= magic.which(null); const left = magic.left(m.t); if (!left && m.left > 0) { this.flash = 1; ui.sound('ui_tick', { gain: 0.35, rate: 1.2 }); } m.left = left; m.l.draw(m.t === next || left ? 1.35 : 0.95, 1 - left); this.count(m.times, m.t.id === LIT ? m.t.uses : 0);
     }
   }
   // One under the other. When the phone lies on its side there is no height for that: side by side, three to a row, each with its name under it.
@@ -87,7 +88,7 @@ export class Quick {
       o.age += dt; const k = clamp(o.age / COMES), e = out(k), { l } = o; if (o.no > 0) o.no -= dt;
       if (o === c.taken) { o.go += dt; const g = clamp(o.go / 0.3), s = g * g * (1.6 - 0.6 * g); l.x = o.fx + (him.x / d - o.fx) * s; l.y = o.fy + (him.y / d - o.fy) * s - Math.sin(Math.PI * g) * 12; l.size = 1 - 0.8 * s; l.draw(1.35); l.sheet.canvas.style.opacity = g < 0.85 ? 1 : 1 - (g - 0.85) / 0.15; }
       else { const x0 = (ui.vw - ui.safe.r - 38) / d, y0 = (ui.safe.t + 40) / d; l.x = x0 + (o.x - x0) * e + (o.no > 0 ? Math.sin(o.no * 60) * 3 : 0); l.y = y0 + (o.y - y0) * e + Math.sin(t * 1.8 - o.i) * 0.8; l.size = 0.4 + 0.6 * e; l.draw(1.15 + 0.1 * Math.sin(t * 2.4 - o.i), o.times ? 1 - ui.who.magic.left(o.t) : ui.who.refuses?.(o.t) ? 0 : 1); l.sheet.canvas.style.opacity = fade; }
-      if (o.times) { this.count(o.times, Math.max(0, o.t.uses)); o.times.canvas.style.opacity = (o === c.taken ? 0 : clamp((o.age - 0.14) / 0.15) * fade).toFixed(2); }
+      if (o.times) { this.count(o.times, o.t.id === LIT ? o.t.uses : 0); o.times.canvas.style.opacity = (o === c.taken ? 0 : clamp((o.age - 0.14) / 0.15) * fade).toFixed(2); }
       o.name.set(clamp((o.age - 0.1) / 0.2) * fade, 0.9); o.box.style.setProperty('--k', (e * fade * 0.9).toFixed(2));
     }
     if (c.gone > 0) for (const o of c.all) o.box.style.pointerEvents = 'none';

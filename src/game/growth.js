@@ -7,8 +7,9 @@ import { use } from './actives.js';
 
 // He becomes what he does. Each deed teaches one skill a little, and each rank of it changes him a little.
 // Everything he learns fills the same bar. When it is full a level is owed to him: three cards, and he takes one. Its cards are what he is made of (src/data/cards.js).
+const SEEN = 14;                                                        // metres: a spell with nobody that close teaches nothing, he can call it for ever
 const ANSWER = 1.3, BURST = 3;                                          // seconds he has to answer after a parry or a step at the last moment; how much a rank adds to the bar, in deeds: 1 / BURST of what it asked
-const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1, mind: 1, sent: 1, price: 1, coins: 1 }, NONE = { room: 0, uses: 0 };
+const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1, mind: 1, sent: 1, price: 1, coins: 1, bones: 1 }, NONE = { room: 0 };
 const RISES = 0.35;                                                     // how much of his light a level gives back to him
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -17,7 +18,7 @@ export class Growth {
     this.ctx = ctx; const on = (n, f) => ctx.bus.on(n, f.bind(this)), his = (f) => (e) => { if (!e?.hero || e.hero === ctx.hero) f(e); };
     this.off = [
       on('hit', this.hit), on('kill', this.kill), on('sever', this.sever), on('hurt', this.hurt), on('parry', his(() => { this.answer('parry'); this.learn('dexterity', DEEDS.parry); })), on('perfect', his(() => { this.answer('step'); this.learn('dexterity', DEEDS.aside); })),
-      on('use', his((e) => { if (e.what === 'done') this.learn('endurance', DEEDS.mended); })), on('cast', his((e) => { if (e.what === 'sent' && e.id !== LIT) { this.after(); this.learn('void', DEEDS.cast); } })),
+      on('use', his((e) => { if (e.what === 'done') this.learn('endurance', DEEDS.mended); })), on('cast', his((e) => { if (e.what === 'sent' && e.id !== LIT) { this.after(); if (ctx.enemies.some((q) => q.alive && far(q, ctx.hero) < SEEN)) this.learn('void', DEEDS.cast); } })),
     ];
     this.reset();
   }
@@ -67,7 +68,7 @@ export class Growth {
   get heal() { return this.m.heal; }                                                                                                  // what a remedy gives
   get hands() { return this.m.hands; }                                                                                                // how fast he uses one
   get room() { return Math.floor(this.n.strength / 2) + this.m.room; }                                                                // what he carries without feeling it
-  get magic() { const w = this.tier('watched'); return { power: this.m.power * (1 + RANK.power * this.n.void) * (w ? 1 + w.each * this.held('void') : 1), wait: this.m.wait, wind: this.m.wind, uses: this.m.uses }; }
+  get magic() { const w = this.tier('watched'); return { power: this.m.power * (1 + RANK.power * this.n.void) * (w ? 1 + w.each * this.held('void') : 1), wait: this.m.wait, wind: this.m.wind, bones: this.m.bones }; }
 
   // A blow begins. What it will be worth is known now: whatever made it better is spent. True: it cuts through, whatever it touches.
   opens(act) {

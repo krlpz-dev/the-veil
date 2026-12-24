@@ -137,7 +137,8 @@
     "nothing": "There is nothing to heal.",
     "none": "You have no herbs and no bandage left.",
     "closed": "The wound is closed.",
-    "heavy": "You carry too much, and your breath comes back more slowly."
+    "heavy": "You carry too much, and your breath comes back more slowly.",
+    "magic": "Magic"
   },
   "WOUNDS": {
     "head": {
@@ -602,8 +603,8 @@
       "name": "Black Marrow",
       "line": "",
       "effects": [
-        "Each black bone holds one more spell.",
-        "Each black bone holds two more spells."
+        "The black bones you break are 40% stronger.",
+        "The black bones you break are 80% stronger."
       ]
     }
   },
@@ -1389,16 +1390,12 @@
     "rises": [
       "The dead are rising."
     ],
-    "hand": [
-      "Your hand comes out blacker, and your spells return."
-    ],
     "bone": [
       "Your hand closes on a bone."
     ],
     "dip": {
       "asks": "What do you put in it?",
       "hand": "Left Hand",
-      "spells": "Your spells come back, but a part of your mind is lost for good.",
       "bone": "There is a black bone at the bottom, but a part of your mind is lost for good.",
       "cape": "The Void will see you less, but your mind will suffer as long as you wear it.",
       "does": "Put it in"
@@ -1763,7 +1760,7 @@
     "larme": {
       "name": "Black Pendant",
       "line": "A black drop that never stops trembling.",
-      "effect": "Your spells are stronger, and each can be cast once more."
+      "effect": "Your spells are stronger and ready again 20% sooner."
     },
     "jonc": {
       "name": "Black Bangle",
@@ -3977,5 +3974,11 @@
       "leave": "Sign out",
       "refused": "Signing in failed. Everything is kept on this phone."
     }
+  },
+  "MAGIC": {
+    "place": "Read a black page to learn a spell.",
+    "recharge": "Recharge: {n} s",
+    "bones": "Black bones, each can be used once",
+    "thumb": "Two taps of the right thumb cast the spell that is lit."
   }
 }

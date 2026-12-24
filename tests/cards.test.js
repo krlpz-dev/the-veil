@@ -38,7 +38,7 @@ test('a deed teaches a skill, a rank changes him a little, and everything fills 
 
 test('each deed teaches what it asks for', () => {
   const g = empty(), { growth, hero } = g.ctx, of = (f) => { const was = { ...growth.part }; f(); return SKILLS.filter((p) => growth.part[p] !== was[p]); }; g.juice.dispose();
-  assert.deepEqual(of(() => bus.emit('parry', { hero })), ['dexterity']); assert.deepEqual(of(() => bus.emit('perfect', { hero })), ['dexterity']); assert.deepEqual(of(() => growth.spent(1)), ['breath']); assert.deepEqual(of(() => bus.emit('use', { hero, what: 'done' })), ['endurance']); assert.deepEqual(of(() => bus.emit('cast', { hero, what: 'sent' })), ['void']);
+  assert.deepEqual(of(() => bus.emit('parry', { hero })), ['dexterity']); assert.deepEqual(of(() => bus.emit('perfect', { hero })), ['dexterity']); assert.deepEqual(of(() => growth.spent(1)), ['breath']); assert.deepEqual(of(() => bus.emit('use', { hero, what: 'done' })), ['endurance']); { const l = growth.ctx.enemies, was = [...l]; l.length = 0; assert.deepEqual(of(() => bus.emit('cast', { hero, what: 'sent' })), [], 'nobody is there: he learns nothing by it'); l.push({ alive: true, x: hero.x + 3, z: hero.z }); assert.deepEqual(of(() => bus.emit('cast', { hero, what: 'sent' })), ['void']); l.length = 0; l.push(...was); }
   assert.deepEqual(of(() => wound(g)), ['endurance']); const e = dummy(g, 3); const was = growth.part.stealth; growth.hit({ attacker: hero, target: e, contact: {}, result: { kind: 'flesh', corpse: false } }); assert.equal(growth.part.stealth, was); hero.act.sly = true; growth.hit({ attacker: hero, target: e, contact: {}, result: { kind: 'flesh', corpse: false } }); assert.ok(growth.part.stealth > was); g.dispose();
 });
 
@@ -86,7 +86,7 @@ test('cards of one skill add up: at two, then at four', () => {
 const NUMBERS = {
   edge: [(g) => dmg(g), [1.08, 1.16, 1.26]], needle: [(g) => g.ctx.growth.factor('dexterity'), [1.08, 1.16, 1.25]], held: [(g) => g.ctx.hero.lungs, [0.92, 0.84, 0.75]], skin: [(g) => g.ctx.hero.mods.bite, [0.92, 0.85, 0.77]], hood: [(g) => g.ctx.hero.mods.sight, [0.88, 0.76, 0.62]],
   finger: [(g) => g.ctx.hero.window / 0.2, [1.35, 1.7]], candle: [(g) => g.ctx.relics.onKill(), [1.4, 1.8]], herbalist: [(g) => g.ctx.growth.heal, [1.3, 1.6]], nurse: [(g) => g.ctx.growth.hands, [1.4, 1.8]], mule: [(g) => g.ctx.things.room - g.room, [3, 6]],
-  woodcutter: [(g) => dmg(g, { wounds: { total: 1 } }) / dmg(g, { wounds: { total: 0 } }), [1.2, 1.35]], headsman: [(g) => dmg(g, { hp: 0.3 }) / dmg(g), [1.4, 1.7]], lip: [(g) => dmg(g, { awake: false }), [2, 3]], tongue: [(g) => g.ctx.growth.magic.power, [1.2, 1.4]], wick: [(g) => g.ctx.growth.magic.wind, [0.8, 0.6]], marrow: [(g) => g.ctx.growth.magic.uses, [1, 2]],
+  woodcutter: [(g) => dmg(g, { wounds: { total: 1 } }) / dmg(g, { wounds: { total: 0 } }), [1.2, 1.35]], headsman: [(g) => dmg(g, { hp: 0.3 }) / dmg(g), [1.4, 1.7]], lip: [(g) => dmg(g, { awake: false }), [2, 3]], tongue: [(g) => g.ctx.growth.magic.power, [1.2, 1.4]], wick: [(g) => g.ctx.growth.magic.wind, [0.8, 0.6]], marrow: [(g) => g.ctx.growth.magic.bones, [1.4, 1.8]],
   tally: [(g) => { g.ctx.growth.cards.set('cry', 1); return g.ctx.growth.cool('cry') / 45; }, [0.85, 0.7]],
 };
 const EACH = {

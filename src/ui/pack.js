@@ -2,6 +2,7 @@ import { Say } from './say.js';
 import { attributes } from './attributes.js';
 import { closer } from './closer.js';
 import { deck } from './deck.js';
+import { spells } from './spells.js';
 import { copy, picture } from './fine.js';
 import { gauges } from './gauges.js';
 import { cross } from './icons.js';
@@ -11,17 +12,18 @@ import { Sign } from './signs.js';
 import { Slab } from './slab.js';
 import { handled, wordsOf } from './stuff.js';
 
-// What he has, and what he is, on five pages. An engraving for each of them is at the bottom, where the thumb is, in a frame because it can be pressed. Nothing is written that can be seen.
+// What he has, and what he is, on six pages. An engraving for each of them is at the bottom, where the thumb is, in a frame because it can be pressed. Nothing is written that can be seen.
 //   equipment     he lies there carved in stone, in what he wears, with the rest of it in the niches round him and his bag at his feet (slab.js). A touch on a part of him lights it, and what he carries that could go there
 //   flesh         the lid is pushed aside: the same man with nothing on, and what is open on him
 //   inventory     what he finds without looking, and his bag
+//   magic         the three spells he can hold, and the black bones he carries (spells.js)
 //   attributes    how far he has come in each skill (attributes.js)
 //   skills        his cards (deck.js)
 // A touch on a thing brings it to the middle of the screen, large, with its words and what can be done with it (closer.js). A finger can also take it from one place to another.
 //
 //   ui.who     what the game lets one see: { things, growth, light, most, sealed, wounds, heals(), treat(), refuses(), drop(), lights(), brews(), brew() }     (src/game/game.js)
-//   await ui.pack({ tab })       until he closes it. tab: 0..4, the last one he has looked at when it is not said
-const PAGES = ['equipment', 'flesh', 'inventory', 'attributes', 'skills'], MARK = ['equipment', 'flesh', 'bag', 'arm', 'skills'], QUICK = ['quick0', 'quick1', 'quick2'], SPELLS = ['spell0', 'spell1', 'spell2'], BAG = ['bag0', 'bag1', 'bag2', 'bag3', 'bag4', 'bag5'];
+//   await ui.pack({ tab })       until he closes it. tab: 0..5, the last one he has looked at when it is not said
+const PAGES = ['equipment', 'flesh', 'inventory', 'magic', 'attributes', 'skills'], MARK = ['equipment', 'flesh', 'bag', 'page', 'arm', 'skills'], QUICK = ['quick0', 'quick1', 'quick2'], BAG = ['bag0', 'bag1', 'bag2', 'bag3', 'bag4', 'bag5'];
 const relic = (id) => ({ kind: 'relic', id }), UNDER = { top: 'shirt', legs: 'rags' };   // what is under his clothes
 const TAP = 9, LIFT = 46;                                              // css px: a finger that has moved less than this has only touched; how far above it a thing hangs
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t), make = (tag, cls = '', css = '') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; };
@@ -36,20 +38,20 @@ export async function pack(ui, { tab = last } = {}) {
   // ---- where everything is, in css px of a page
   // A phone that lies on its side: the five engravings stand on the left, the cross and the rest are on the right, and the page has the whole height between them.
   const { flat } = ui, tight = ui.vh < 720, nav = flat ? 60 : tight ? 52 : 60, lift = tight ? 16 : 30, side = ui.safe.l + 12 + nav + 18, room_ = ui.vw - ui.safe.r - 66 - side, wide = flat ? Math.min(room_, 820) : Math.min(ui.vw, 560), x0 = flat ? side + (room_ - wide) / 2 : (ui.vw - wide) / 2, pad = flat ? 6 : 16, head = ui.safe.t + (flat ? 12 : tight ? 50 : 64), H = flat ? ui.vh - ui.safe.b - 12 - head : ui.vh - ui.safe.b - nav - lift - (tight ? 10 : 14) - head, dot = grid.dot;
-  const sets = Array.from({ length: 4 }, () => { const e = make('div', 'at panel', `left:${x0}px;top:${head}px;width:${wide}px;height:${H}px;display:none`); el.append(e); return { el: e, cells: {}, slots: {} }; }), [stone, bag] = sets, pages = [stone, ...sets];
+  const sets = Array.from({ length: PAGES.length - 1 }, () => { const e = make('div', 'at panel', `left:${x0}px;top:${head}px;width:${wide}px;height:${H}px;display:none`); el.append(e); return { el: e, cells: {}, slots: {} }; }), [stone, bag] = sets, pages = [stone, ...sets];
   const put = (page, p, x, y, w, h) => { page.cells[p] = { x, y, w, h }; const s = (page.slots[p] = make('div', 'at slot', `left:${x}px;top:${y}px;width:${w}px;height:${h}px`)); page.el.append(s); return s; };
 
   // The slab, and one line of space under it: what he has touched, or his life when he looks at his wounds. Lying on its side: the lid alone, as high as the page, and what is at his feet lies beside it, in frames like those of the inventory, with that line under them.
-  const magic = SPELLS.some((p) => things.at[p]), line = flat ? 0 : tight ? 26 : 34, whole_ = flat ? slab.d.size[1] / slab.d.size[0] : slab.ratio, room = (H - line) / dot, most_ = Math.floor(Math.min(wide / dot - 4, room / whole_, 480 / dot)), W = flat ? most_ + 2 : Math.floor(wide / dot); slab.fit(W, most_, !flat); const top = Math.round(Math.max(0, room - slab.H) * 0.35) * dot, low = top + slab.H * dot, paper = new Sheet(W, slab.H);
+  const line = flat ? 0 : tight ? 26 : 34, whole_ = flat ? slab.d.size[1] / slab.d.size[0] : slab.ratio, room = (H - line) / dot, most_ = Math.floor(Math.min(wide / dot - 4, room / whole_, 480 / dot)), W = flat ? most_ + 2 : Math.floor(wide / dot); slab.fit(W, most_, !flat); const top = Math.round(Math.max(0, room - slab.H) * 0.35) * dot, low = top + slab.H * dot, paper = new Sheet(W, slab.H);
   paper.canvas.classList.add('at'); Object.assign(paper.canvas.style, { left: 0, top: `${top}px` }); stone.el.append(paper.canvas); for (const p of slab.places) { if (flat && slab.low(p)) continue; const [x, y, w, h] = slab.box(p); stone.cells[p] = { x: (slab.x + x) * dot, y: top + y * dot, w: w * dot, h: h * dot }; }
-  const bx = W * dot + 26, bw = wide - bx - pad, across = magic ? 4 : 3, bc = flat ? Math.min((bw - (across - 1) * 12) / across, (H - 34 - 12 - 24) / 3) : 0, by = flat ? Math.max(0, (H - 34 - bc * 3 - 36) * 0.4) : 0, bl = bx + (bw - bc * across - (across - 1) * 12) / 2;
-  if (flat) { QUICK.forEach((p, i) => put(stone, p, bl + i * (bc + 12), by, bc, bc)); BAG.forEach((p, i) => put(stone, p, bl + (i % 3) * (bc + 12), by + bc + 24 + ((i / 3) | 0) * (bc + 12), bc, bc)); if (magic) SPELLS.forEach((p, i) => put(stone, p, bl + 3 * (bc + 12), by + (i ? 12 : 0) + i * (bc + 12), bc, bc)); }
+  const bx = W * dot + 26, bw = wide - bx - pad, across = 3, bc = flat ? Math.min((bw - (across - 1) * 12) / across, (H - 34 - 12 - 24) / 3) : 0, by = flat ? Math.max(0, (H - 34 - bc * 3 - 36) * 0.4) : 0, bl = bx + (bw - bc * across - (across - 1) * 12) / 2;
+  if (flat) { QUICK.forEach((p, i) => put(stone, p, bl + i * (bc + 12), by, bc, bc)); BAG.forEach((p, i) => put(stone, p, bl + (i % 3) * (bc + 12), by + bc + 24 + ((i / 3) | 0) * (bc + 12), bc, bc)); }
   const said = make('div', 'at row3', flat ? `left:${bx}px;width:${bw}px;top:${H - 30}px` : `left:0;right:0;top:${low + 7}px`), life = make('div', 'at life', flat ? `left:${bl}px;width:${bw - (bl - bx) * 2}px;top:${H - 22}px` : `left:${(wide - slab.w * dot) / 2}px;width:${slab.w * dot}px;top:${low + 12}px`), blood = make('i'), lost = make('b'); life.append(blood, lost); life.setAttribute('role', 'img'); stone.el.append(said, life); let light = who.light;
   const dotsAt = (X, Y) => [X / dot - slab.x, (Y - top) / dot], lid = { x: 0, to: 0, held: false }, hot = {}, glow = {}; let dim = 0, laid = false, dirty = true, beat = 0, gone = [];
   // Three things side by side, with their names.
-  const rows = flat ? 2 : magic ? 4 : 3, cols = flat ? 6 : 3, footH = tight ? 44 : 58, gap = 12, apart = tight ? 12 : 22, gaps = flat ? 1 : magic ? 3 : 2, cw = (wide - pad * 2 - gap * (cols - 1)) / cols, ch = Math.min(cw * 1.2, (H - footH - apart * gaps - rows * gap) / rows); let y = Math.max(0, (H - footH - apart * gaps - rows * (ch + gap)) * 0.4);
-  if (flat) { [...QUICK, ...(magic ? SPELLS : [])].forEach((p, i) => put(bag, p, pad + i * (cw + gap), y, cw, ch)); BAG.forEach((p, i) => put(bag, p, pad + i * (cw + gap), y + ch + gap + apart, cw, ch)); }
-  else for (const list of [QUICK, BAG, ...(magic ? [SPELLS] : [])]) { list.forEach((p, i) => put(bag, p, pad + (i % 3) * (cw + gap), y + ((i / 3) | 0) * (ch + gap), cw, ch)); y += Math.ceil(list.length / 3) * (ch + gap) + apart; }
+  const rows = flat ? 2 : 3, cols = flat ? 6 : 3, footH = tight ? 44 : 58, gap = 12, apart = tight ? 12 : 22, gaps = flat ? 1 : 2, cw = (wide - pad * 2 - gap * (cols - 1)) / cols, ch = Math.min(cw * 1.2, (H - footH - apart * gaps - rows * gap) / rows); let y = Math.max(0, (H - footH - apart * gaps - rows * (ch + gap)) * 0.4);
+  if (flat) { QUICK.forEach((p, i) => put(bag, p, pad + i * (cw + gap), y, cw, ch)); BAG.forEach((p, i) => put(bag, p, pad + i * (cw + gap), y + ch + gap + apart, cw, ch)); }
+  else for (const list of [QUICK, BAG]) { list.forEach((p, i) => put(bag, p, pad + (i % 3) * (cw + gap), y + ((i / 3) | 0) * (ch + gap), cw, ch)); y += Math.ceil(list.length / 3) * (ch + gap) + apart; }
   const sum = make('div', 'at coins purse', `left:${pad}px;top:${H - footH}px;height:${footH - 4}px`), many = make('span'), load = make('div', 'at coins purse load', `right:${pad}px;top:${H - footH}px;height:${footH - 4}px`), much = make('span'); many.textContent = String(things.coins); sum.setAttribute('aria-label', `${texts.BODY.coins.name} ${things.coins}`); sum.append(many); load.append(much, new Sign('weight', 30).set(1).canvas); bag.el.append(sum, load); sum.prepend(new Sign('coins', 34).set(1.1).canvas);
 
   // ---- a place, and what is in it
@@ -78,12 +80,12 @@ export async function pack(ui, { tab = last } = {}) {
 
   // ---- one thing, closer
   const whole = () => who.light >= (who.most ?? 1) - 0.01, sewn = (t) => !!who.refuses?.(t), idle = (t) => t.kind === 'item' && !(who.heals?.(t) && wounds().length) && (whole() || sewn(t)), why = (t) => (sewn(t) ? texts.BODY.sewn.name : P.nothing);          // nothing of him needs it, or he cannot take it for now
-  const place = (p) => { const s = page().slots[p]; if (s) return box(s); const c = stone.cells[p]; return { x: x0 + c.x, y: head + c.y, w: c.w, h: c.h }; }, box = (e) => { const r = e.getBoundingClientRect(), o = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
+  const place = (p) => { if (p instanceof Element) return box(p); const s = page().slots[p]; if (s) return box(s); const c = stone.cells[p]; return { x: x0 + c.x, y: head + c.y, w: c.w, h: c.h }; }, box = (e) => { const r = e.getBoundingClientRect(), o = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
   const ways = (t) => { const l = []; if (who.sealed) return l; const add = (how, text) => l.push({ how, text, fn: () => act(how, t) }); if ((t.kind === 'item' && !idle(t)) || t.kind === 'fire') add('use', P.use); if (who.brews?.(t)) add('brew', T.brew); else if (things.goes(t, 'equip')) add('equip', T.equip); else if (at !== 1 && (things.goes(t, 'stow') || things.goes(t, 'stow') === '')) add('stow', T.stow); if (things.lets(t)) add('drop', T.drop); return l; };
   async function closerTo(o) { if (near || over) return; const token = (near = { over: false }), c = await o(), n = !over && near === token && (await closer(ui, el, { ...c, back: () => { near = null; c.back?.(); } })); if (n) { near = n; if (over) n.el.remove(); } }
   const look = (t, p) => closerTo(async () => {
     const w = wordsOf(texts, t), art = await picture(ui, t), g = page(); things.fresh.delete(t); const from = place(p), still = g === stone && slab.open(p); if (!still) { away.add(t); draw(p, g); }          // what he wears stays on him
-    return { art: copy(art, 100, 100), from, lying: t.kind === 'weapon', name: w.name, lines: [[w.line, ''], [w.effect, 'effect'], [who.sealed ? T.near : idle(t) ? why(t) : '', who.sealed ? 'red' : 'note']], ways: ways(t), stats: gauges(texts, t, things.beside(t)), back: () => { away.delete(t); if (!over) all(); } };
+    return { art: copy(art, 100, 100), from, lying: t.kind === 'weapon', name: w.name, lines: [[w.line, ''], [w.effect, 'effect'], [who.sealed ? T.near : idle(t) ? why(t) : '', who.sealed ? 'red' : 'note']], ways: ways(t), stats: gauges(texts, t, things.beside(t)), back: () => { away.delete(t); if (!over) { all(); g.live?.again?.(); } } };
   });
   const sore = (o) => closerTo(async () => {
     const w = texts.WOUNDS[o.part], mine = who.sealed ? [] : cures(), rack = make('div'), each = Math.min(118, (wide - 44) / Math.max(2, mine.length)); one = o; dirty = true;
@@ -102,7 +104,7 @@ export async function pack(ui, { tab = last } = {}) {
       if (cures && list.length > 1) { asks = t; row(); ui.sound('ui_tick', { gain: 0.5 }); return; } heal(t, cures ? list[0] || null : null); return;
     }
     if (how === 'brew') { await c.shut(true); if (over) return; who.brew(); leave(); return; }          // the pieces come together on a page of their own (join.js)
-    const from = things.where(t); if (how === 'drop') { if (!things.lets(t)) { no(T.never); return; } await c.shut(true); if (over) return; const p = spotOf(t); if (!who.drop(from)) return; handled(ui, t, 0.8); if (p) falls(t, p); all(); return; }
+    const from = things.where(t); if (how === 'drop') { if (!things.lets(t)) { no(T.never); return; } await c.shut(true); if (over) return; const p = spotOf(t); if (!who.drop(from)) return; handled(ui, t, 0.8); if (p) falls(t, p); all(); page().live?.again?.(); return; }
     const to = how === 'equip' && sel && things.may(t, sel) ? sel : things.goes(t, how); if (!to) { no(to === '' ? T.full : T.never); return; } await c.shut(true); if (over) return; if (how === 'equip' && at !== 0) { turn(0); await clock.wait(0.12); if (over) return; } moves(from, to);
   }
   function heal(t, wound) {
@@ -153,14 +155,14 @@ export async function pack(ui, { tab = last } = {}) {
     let tx = X, ty = Y - LIFT; if (cells[to]) { const [a, b] = mid(to); tx += (a - tx) * 0.5; ty += (b - ty) * 0.5; } const k = 620 / (1 + things.weigh(t) * 0.55), c = 2 * Math.sqrt(k) * 0.82; g.vx += ((tx - g.x) * k - g.vx * c) * dt; g.vy += ((ty - g.y) * k - g.vy * c) * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.l?.pose(g.x, g.y, clamp(g.vx * 0.014, -14, 14), 1.12);
   }
 
-  // ---- the five pages, and the way out
-  const bar = make('div', 'at tabs', flat ? `left:${ui.safe.l + 12}px;width:${nav}px;top:${head}px;height:${H}px` : `left:${x0}px;width:${wide}px;bottom:${ui.safe.b + lift}px;height:${nav}px`), tabs = PAGES.map((name, i) => { const b = make('button', 'tab3'), s = new Sign(MARK[i], tight ? 30 : 34); b.type = 'button'; b.dataset.tab = name; b.setAttribute('aria-label', P[name]); b.append(s.canvas); b.sign = s; b.onlit = (on) => { b.lit = on; dots(); }; ui.tap(b, () => { if (!near) turn(i); }, { sound: 'page_touch' }); bar.append(b); return b; }); el.append(bar);
+  // ---- the six pages, and the way out
+  const bar = make('div', 'at tabs', flat ? `left:${ui.safe.l + 12}px;width:${nav}px;top:${head}px;height:${H}px` : `left:${x0}px;width:${wide}px;bottom:${ui.safe.b + lift}px;height:${nav}px`), tabs = PAGES.map((name, i) => { const b = make('button', 'tab3'), s = new Sign(MARK[i], tight ? 28 : 32); b.type = 'button'; b.dataset.tab = name; b.setAttribute('aria-label', P[name]); b.append(s.canvas); b.sign = s; b.onlit = (on) => { b.lit = on; dots(); }; ui.tap(b, () => { if (!near) turn(i); }, { sound: 'page_touch' }); bar.append(b); return b; }); el.append(bar);
   // The page he is on is lit. A mark on those where something waits for him.
-  const dots = () => tabs.forEach((b, i) => b.sign.set(i === at || b.lit ? 1.3 : 1, { hurt: i === 1 && wounds().length > 0, news: i === 2 && [...things.fresh].some((t) => /^(bag|quick)/.test(things.where(t) || '')) }));
+  const dots = () => tabs.forEach((b, i) => b.sign.set(i === at || b.lit ? 1.3 : 1, { hurt: i === 1 && wounds().length > 0, news: i === 2 && [...things.fresh].some((t) => /^(bag|quick)/.test(things.where(t) || '')) || (i === 3 && [...things.fresh].some((t) => t.kind === 'spell')) }));
   function turn(i) {
     if (grab) return; if (i < 2) lid.to = i ? slab.most : 0; if (at === i) return; const was = page(), first = at < 0 || at > 1; at = last = i; asks = one = null; sel = null; tabs.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); const g = pages[i];
     for (const o of sets) { o.el.style.display = o === g ? '' : 'none'; o.live?.remove(); o.live = null; } if (i < 2 && first) lid.x = lid.to; else if (i < 2 && !ui.still) audio?.stone?.('grind', { dur: 0.36, gain: 0.3, rate: 0.85 });
-    if (i === 3) g.live = attributes(ui, g.el); if (i === 4) g.live = deck(ui, g.el); all(); if (g !== was || first) clock.run(0.16, (k) => { g.el.style.opacity = k; });
+    if (i === 3) g.live = spells(ui, g.el, look); if (i === 4) g.live = attributes(ui, g.el); if (i === 5) g.live = deck(ui, g.el); all(); if (g !== was || first) clock.run(0.16, (k) => { g.el.style.opacity = k; });
   }
   const signs = switches(ui, el), x = cross(), shut = make('button', 'icon'); x.set(0.9); shut.type = 'button'; shut.setAttribute('aria-label', P.close); shut.style.cssText = `right:calc(6px + var(--r));top:calc(${tight && !flat ? -6 : 2}px + var(--t));z-index:3`; shut.append(x.canvas); shut.onlit = (on) => x.set(on ? 1.4 : 0.9); const back = () => { if (near) near.shut?.(); else leave(); }; ui.tap(shut, back, { sound: 'ui_confirm' }); el.append(shut);
   signs.forEach((b, i) => { b.style.cssText = flat ? `right:calc(6px + var(--r));bottom:calc(${6 + (signs.length - 1 - i) * 60}px + var(--b));height:56px` : `left:calc(${i * 48 + 4}px + var(--l));top:calc(${tight ? -6 : 2}px + var(--t));width:56px`; });
@@ -175,7 +177,7 @@ export async function pack(ui, { tab = last } = {}) {
   stop = clock.add((dt) => {
     if (!el.isConnected) return false; if (over) return; if (at < 2) stands(dt); if (grab && finger) aim(dt);
   });
-  turn(clamp(tab, 0, 4)); el.keys = { ok: back, no: back, left: () => turn(Math.max(0, at - 1)), right: () => turn(Math.min(4, at + 1)) }; el.refit = () => { ui.close(el); ui.pack({ tab: at }); }; el.onbag = () => leave();
+  turn(clamp(tab, 0, PAGES.length - 1)); el.keys = { ok: back, no: back, left: () => turn(Math.max(0, at - 1)), right: () => turn(Math.min(PAGES.length - 1, at + 1)) }; el.refit = () => { ui.close(el); ui.pack({ tab: at }); }; el.onbag = () => leave();
   el.state = { pages, turn, spot: (p) => { const [a, b] = mid(p); return [x0 + a, head + b]; }, part: (n) => { for (let y = 10; y < slab.h; y += 5) for (let x = slab.w * 0.3; x < slab.w * 0.7; x += 5) if (slab.touched(x, y) === n && slab.touched(x + 4, y + 4) === n && slab.touched(x + 8, y + 8) === n) return [x0 + (slab.x + x + 4) * dot, head + top + (y + 4) * dot]; return null; }, wound: (o) => { const [x, y] = hurts(o); return [x0 + x, head + y]; }, way: (how) => { const r = el.querySelector(`[data-how=${how}]`)?.getBoundingClientRect(); return r && [r.left + r.width / 2, r.top + r.height / 2]; } };
   audio?.stuff?.('cloth', { dur: 0.35, gain: 0.35, rate: 0.7 }); clock.run(ui.still ? 0.02 : 0.16, (k) => { el.style.opacity = k; });
 

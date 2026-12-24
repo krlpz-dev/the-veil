@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""The engraved marks one touches: the five pages of what he carries, his bag, a level, the six skills, his luck.
+"""The engraved marks one touches: the six pages of what he carries, his bag, a level, the six skills, his luck.
 
     python3 tools/ui_signs.py FOLDER_WITH_THE_ORIGINALS_OF_THE_TOMB
 
 Each is one plain thing, cut out of an engraving the game already has, or cut here with the same strokes: light from the upper left, no line round it.
 They are seen small: what is fine in them is softened, and the light is made stronger.
+
+    python3 tools/ui_signs.py --page        only the black page, added to the sheet that is there
 
     public/assets/ui/signs.webp   one beside the other in the order of NAMES (src/ui/signs.js has the same), tones on top, shapes under them
 
@@ -16,7 +18,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'ui')
-NAMES = ['equipment', 'flesh', 'bag', 'arm', 'skills', 'level', 'hand', 'wind', 'shield', 'hood', 'swirl', 'weight', 'coins', 'bird']
+NAMES = ['equipment', 'flesh', 'bag', 'arm', 'skills', 'level', 'hand', 'wind', 'shield', 'hood', 'swirl', 'weight', 'coins', 'bird', 'page']
 CELL, S = 160, 640
 ARM = [(128, 290), (128, 215), (148, 160), (190, 122), (235, 116), (272, 135), (275, 165), (243, 220), (226, 262), (224, 330), (202, 400), (188, 430), (250, 414), (303, 398), (355, 350), (405, 328), (470, 330), (492, 350), (482, 380), (488, 402), (480, 442), (440, 456), (400, 467), (330, 478), (250, 502), (170, 538), (110, 563), (70, 567), (48, 530), (46, 500), (68, 430), (92, 360)]
 # His muscles, made larger than they were: middle, how far, how much.
@@ -129,6 +131,16 @@ def weight():
     ring = np.clip((26 - np.abs(np.hypot(xx - 320, yy - 150) - 78)) / 2, 0, 1); body = poly([(190, 236), (450, 236), (560, 600), (80, 600)]); lit = np.clip(.95 - ((xx - 100) + (yy - 230)) / 760, .1, 1); return over((np.clip(rounded(ring, 10) * 1.2, .1, 1), ring), (strokes(lit, 20, 13), body))
 
 
+def page():
+    """A black page, torn, with the sign that is on it."""
+    t = art('large/tear'); return cut(np.clip(t * 1.25, 0, 1) ** .8, solid(t, .06))
+
+
+def add(name, one):
+    """Puts one more at the end of the sheet that is there: for whoever has not the originals."""
+    p = os.path.join(OUT, 'signs.webp'); old = np.asarray(Image.open(p).convert('L')).astype(np.float32) / 255; i = NAMES.index(name) * CELL; a = np.hstack([old[:, :i], np.vstack(one)]); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(p, 'WEBP', quality=92, method=6); print(a.shape, os.path.getsize(p))
+
+
 def main(src):
     im = np.asarray(Image.open(os.path.join(src, 'flesh_a.png')).convert('L').crop((440, 400, 440 + S, 400 + S))).astype(np.float32) / 255; one = {}
     def take(name, t, m, **o): one[name] = cut(*plain(t, m, o.pop('soft', 1.6), o.pop('hi', .84), o.pop('gamma', .75)), **o)
@@ -138,8 +150,9 @@ def main(src):
     for name, fn in (('wind', wind), ('shield', shield), ('swirl', swirl), ('weight', weight)): one[name] = cut(*fn())
     sheet = np.asarray(Image.open(os.path.join(OUT, 'things.webp')).convert('L')).astype(np.float32) / 255; i, C = 20, 112; at = lambda y: sheet[(i // 7) * C + y:(i // 7 + 1) * C + y, (i % 7) * C:(i % 7 + 1) * C]; one['coins'] = cut(at(0), at(sheet.shape[0] // 2))
     bird = np.asarray(Image.open(os.path.join(OUT, 'held_bird.webp')).convert('L')).astype(np.float32) / 255; h, w = bird.shape[0] // 2, bird.shape[1] // 6; one['bird'] = cut(*plain(bird[:h, :w], bird[h:, :w], .5, .9, .6))
+    one['page'] = page()
     a = np.vstack([np.hstack([one[n][k] for n in NAMES]) for k in (0, 1)]); p = os.path.join(OUT, 'signs.webp'); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(p, 'WEBP', quality=84, method=6); print(a.shape, os.path.getsize(p))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    add('page', page()) if sys.argv[1] == '--page' else main(sys.argv[1])

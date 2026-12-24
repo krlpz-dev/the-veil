@@ -137,7 +137,8 @@
     "nothing": "Il n’y a rien à soigner.",
     "none": "Vous n’avez plus ni herbes ni bandage.",
     "closed": "La blessure est refermée.",
-    "heavy": "Vous êtes trop chargé, votre souffle revient plus lentement."
+    "heavy": "Vous êtes trop chargé, votre souffle revient plus lentement.",
+    "magic": "Magie"
   },
   "WOUNDS": {
     "head": {
@@ -602,8 +603,8 @@
       "name": "Moelle noire",
       "line": "",
       "effects": [
-        "Chaque os noir contient un sort de plus.",
-        "Chaque os noir contient deux sorts de plus."
+        "Les os noirs que vous brisez sont 40 % plus puissants.",
+        "Les os noirs que vous brisez sont 80 % plus puissants."
       ]
     }
   },
@@ -1262,16 +1263,12 @@
     "rises": [
       "Les morts se relèvent."
     ],
-    "hand": [
-      "Votre main ressort plus noire, et vos sorts reviennent."
-    ],
     "bone": [
       "Votre main se referme sur un os."
     ],
     "dip": {
       "asks": "Que voulez-vous y plonger ?",
       "hand": "Main gauche",
-      "spells": "Vos sorts reviennent, mais vous perdez une part de votre raison.",
       "bone": "Il y a un os noir au fond, mais vous perdrez une part de votre raison.",
       "cape": "Le Vide vous verra moins, mais votre raison s’abîmera tant que vous la porterez.",
       "does": "Plonger"
@@ -1636,7 +1633,7 @@
     "larme": {
       "name": "Pendentif noir",
       "line": "Une goutte noire qui ne cesse jamais de trembler.",
-      "effect": "Vos sorts sont plus forts, et chacun peut être lancé une fois de plus."
+      "effect": "Vos sorts sont plus forts et prêts 20 % plus tôt."
     },
     "jonc": {
       "name": "Jonc noir",
@@ -3850,5 +3847,11 @@
       "leave": "Se déconnecter",
       "refused": "La connexion a échoué. Tout est gardé sur ce téléphone."
     }
+  },
+  "MAGIC": {
+    "place": "Lisez une page noire pour apprendre un sort.",
+    "recharge": "Recharge : {n} s",
+    "bones": "Os noirs, à usage unique",
+    "thumb": "Deux touches du pouce droit lancent le sort éclairé."
   }
 }

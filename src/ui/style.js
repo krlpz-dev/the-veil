@@ -58,7 +58,7 @@ const CSS = `
 .veil .life{height:6px;background:#2c1512}
 .veil .life i,.veil .life b{position:absolute;top:0;bottom:0;left:0;background:#a33a28}
 .veil .life b{left:auto;right:0;background:repeating-linear-gradient(90deg,#0b0d0d 0 3px,#6a2419 3px 5px)}
-.veil .tabs{display:flex;justify-content:center;gap:12px;padding:0 16px;box-sizing:border-box}
+.veil .tabs{display:flex;justify-content:center;gap:8px;padding:0 14px;box-sizing:border-box}
 .veil .tab3{position:relative;flex:1 1 0;min-width:0;max-width:72px;border:1px solid #4a625b;background:linear-gradient(#18211f,#0e1313);box-shadow:inset 0 1px 0 #ffffff14,0 3px 6px #0008;display:flex;align-items:center;justify-content:center;padding:0}
 .veil .tab3::before{content:"";position:absolute;inset:3px;border:1px solid #26332f;pointer-events:none}
 .veil .tab3.on{border-color:#d9d0b8;background:linear-gradient(#22302d,#151d1b)}
@@ -132,6 +132,20 @@ const CSS = `
 .veil .card3.rare{border-color:#a59e86;box-shadow:0 0 14px 1px rgba(217,208,184,.35)}
 .veil .card3.on{border-color:#e2d9c0;background:#162120}
 .veil .card3.on span{color:#e2d9c0}
+.veil .spell3{display:flex;align-items:center;gap:16px;width:100%;padding:0 16px;box-sizing:border-box;text-align:left;background:none;border:0;color:inherit;font:inherit}
+.veil .spell3 .slot,.veil .bones3 .slot{position:relative;flex:none}
+.veil .spell3 .does4{flex:1;min-width:0}
+.veil .spell3 p{margin-top:3px;font-size:17px;line-height:1.22;color:#a9b3a4}
+.veil .spell3 .turns{display:flex;align-items:center;gap:10px;margin-top:7px;color:#8ba497;font-size:16px;line-height:1.1;white-space:nowrap}
+.veil .spell3 em{flex:1;max-width:110px}
+.veil .tight .spell3 p{font-size:15.5px;line-height:1.15;margin-top:1px}
+.veil .tight .spell3 .turns{margin-top:4px;font-size:15px}
+.veil .bones3{position:absolute;padding:0 16px;box-sizing:border-box;color:#8ba497;font-size:17px;line-height:1.2}
+.veil .bones3 p+p{margin-top:12px}
+.veil .who.tight .bones3{font-size:15.5px}
+.veil .who.tight .bones3 p+p{margin-top:6px}
+.veil .bones3 div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.veil .bones3 button{padding:0;color:inherit}
 .veil .under3{position:absolute;left:0;right:0;padding:0 28px;text-align:center;font-size:calc(21px*var(--z,1));line-height:1.28;color:#d9d0b8;pointer-events:none}
 .veil .under3 p{text-wrap:balance;margin-top:calc(9px*var(--z,1))}
 .veil .under3 .quiet{color:#8ba497;font-size:calc(19px*var(--z,1))}
@@ -246,7 +260,7 @@ const CSS = `
 .veil .two5 .row5{width:calc(50% - 8px)}
 .veil .two5 .row5:last-child:nth-child(even){width:100%}
 .veil.flat{--say:9%}
-.veil.flat .tabs{flex-direction:column;padding:0;gap:9px}
+.veil.flat .tabs{flex-direction:column;padding:0;gap:7px}
 .veil.flat .tab3{max-width:none;max-height:72px;width:100%}
 .veil .row4{position:absolute;left:0;top:0;bottom:0;overflow:hidden}
 .veil .flat3::before{background:radial-gradient(60% 90% at 50% 50%,rgba(26,38,35,.98),rgba(10,12,12,.98))}

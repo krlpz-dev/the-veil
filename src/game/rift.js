@@ -16,7 +16,7 @@ import { DIPPED } from './regard.js';
 // What fills it behaves like water and wets nothing. It weighs on whoever walks in it, and it takes from him: his light, and his mind (mind.js).
 //   the dead   it covers them, and they get up. The ones without a head stay down
 //   the living who stay in it for a moment belong to what hunts him, from then on
-//   he         can kneel at its shore, once, and put something in it (ui/dip.js). His left hand: his calls have all their strength again, or there is a bone at the bottom, and he pays with his mind.
+//   he         can kneel at its shore, once, and put something in it (ui/dip.js). His left hand: there is a black bone at the bottom, and he pays with his mind.
 //              Or the cape he has on: it comes out black. What hunts him does not see him well under it, and he pays with his mind for as long as he wears it (VEILED, data/wear.js)
 const FIRST = 0.03, MORE = 0.03, LACKS = 0.02, MOST = 0.45;                    // how likely it is in a place: when it hardly looks at him, for each level of the regard, for each place without one
 const PLACES = new Set(['solitude', 'meute', 'embuscade', 'page', 'feu']), CALM = new Set(['solitude', 'page']);
@@ -172,26 +172,24 @@ export class Rift {
   // Its shore, on the way from him to the middle.
   shore() { const { hero, director, world } = this.ctx, { map } = this, a0 = yawOf(hero.x - map.x, hero.z - map.z), on = (a) => { const d = map.shore(a, this.level) + REACH; return { x: map.x + Math.sin(a) * d, z: map.z + Math.cos(a) * d }; }; for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) { const p = on(a0 + k); if (director.kit.onFloor(p.x, p.z, world)) return p; } return on(a0); }
   get offers() { return this.open && this.t > RISES * 0.8 && !this.given && !this.hold?.shut && !this.run.marks.held.has('rift'); }
-  // What there is in it for his hand: his calls, if one of them has been used, or a bone if he knows none.
-  get calls() { const { magic } = this.ctx, l = magic.known; return !l.length ? 'bone' : l.some((t) => t.uses < magic.most(t.id)) ? 'spells' : null; }
   // The cape he has on, as long as it has a colour.
   get cape() { const t = this.ctx.things.at.cape; return t && !t.black ? t : null; }
-  // Is there something in it for him?
-  get worth() { return this.offers && !!(this.calls || this.cape); }
+  // Is there something in it for him? There is always a bone.
+  get worth() { return this.offers; }
   // A finger on it.
   touch(e) {
     if (!this.worth) return false; const { hero, stage } = this.ctx, g = stage.toGround?.(e.px, e.py); if (!g || this.map.depth(g.x, g.z, this.level) < -0.12) return false; const p = this.shore(), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d > WALKS && !this.depth(hero)) return false;
     const go = () => { if (this.run.playing && this.worth && hero.phase === 'free' && this.ctx.director.engaged === 0) this.run.script(this.dips()); }; if (d < 0.25) go(); else hero.auto = { x: p.x, z: p.z, speed: hero.pace, done: go }; return true;
   }
-  page() { const { calls, cape } = this, { dip } = RIFT; return { asks: dip.asks, hand: calls && { name: dip.hand, line: dip[calls], does: dip.does }, cape: cape && { t: cape, line: dip.cape, does: dip.does } }; }
+  page() { const { cape } = this, { dip } = RIFT; return { asks: dip.asks, hand: { name: dip.hand, line: dip.bone, does: dip.does }, cape: cape && { t: cape, line: dip.cape, does: dip.does } }; }
   *dips() {
     const { ctx, run, map } = this, { hero, audio, magic, mind, ui, bus } = ctx, still = () => hero.alive && hero.phase === 'free'; let t = 0; const lasts = (s) => { t = 0; return (dt) => (t += dt) > s || !still(); };
     if (!run.marks.reaches('rift')) return; this.given = true; run.hold(); run.first.done('rift'); hero.gaze = yawOf(map.x - hero.x, map.z - hero.z); kneels(hero); run.look(lerp(hero.x, map.x, 0.4), lerp(hero.z, map.z, 0.4) - 1.2, 1, 1.5); yield lasts(0.75);
     const asked = still() ? yield* reads(run, ui.dip(this.page()), still) : null, what = run.marks.has('rift') ? asked : null; if (what) run.marks.empties('rift'); else run.marks.lets('rift'); this.given = !!what || run.marks.out.has('rift'); if (what) { this.under = true; bus.emit('rift', { what, x: map.x, z: map.z }); audio.play?.('void_open', { gain: 0.4, rate: 0.8 }); }
     if (what === 'cape') { this.dyes(this.cape); yield lasts(1.1); }
     if (what === 'hand') {
-      const l = magic.known.length, b = l ? null : bone(magic, run.rng); mind.keeps(HAND); mind.takes(HAND); run.regard.add(DIPPED); if (l) { magic.mend(); ui.sound?.('ui_tick', { gain: 0.5, rate: 0.7 }); }
-      run.lines.say(run.lines.pick('rift hand', l ? RIFT.hand : RIFT.bone), 3, 'low', 4); yield lasts(l ? 1.1 : 0.7); if (b) { if (still()) yield* run.marks.offers([b], { x: hero.x + Math.sin(hero.yaw) * 0.6, z: hero.z + Math.cos(hero.yaw) * 0.6 }); else run.marks.left([b]); }
+      const b = bone(magic, run.rng); mind.keeps(HAND); mind.takes(HAND); run.regard.add(DIPPED);
+      run.lines.say(run.lines.pick('rift hand', RIFT.bone), 3, 'low', 4); yield lasts(0.7); if (still()) yield* run.marks.offers([b], { x: hero.x + Math.sin(hero.yaw) * 0.6, z: hero.z + Math.cos(hero.yaw) * 0.6 }); else run.marks.left([b]);
     }
     this.under = false; if (hero.phase === 'free') rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release();
   }

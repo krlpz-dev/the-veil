@@ -56,7 +56,7 @@ test('Empty Shadow: they go to it, and it tears when one of them is there', () =
 });
 
 test('Shared Wound: not for one alone; what opens one of them opens the others, once', () => {
-  const g = empty('knot'), a = dead(g, 3), t = spell(g, 'knot'); cast(g, 0, 0.8); assert.equal(t.uses, 2, 'there is nobody to tie him to'); const b = dead(g, 4, { side: 1.5 }), c = dead(g, 9); cast(g, 0, 0.9); assert.equal(t.uses, 1); assert.equal(b.hp, 50); blow(g, a); const lost = 50 - a.hp; assert.ok(lost > 0); assert.ok(Math.abs(50 - b.hp - lost * SPELLS.knot.share) < 0.02, `${lost} ${50 - b.hp}`); assert.equal(c.hp, 50);
+  const g = empty('knot'), a = dead(g, 3), t = spell(g, 'knot'); cast(g, 0, 0.8); assert.equal(t.wait, 0, 'there is nobody to tie him to'); const b = dead(g, 4, { side: 1.5 }), c = dead(g, 9); cast(g, 0, 0.9); assert.ok(t.wait > 0); assert.equal(b.hp, 50); blow(g, a); const lost = 50 - a.hp; assert.ok(lost > 0); assert.ok(Math.abs(50 - b.hp - lost * SPELLS.knot.share) < 0.02, `${lost} ${50 - b.hp}`); assert.equal(c.hp, 50);
   run(g, SPELLS.knot.lasts + 0.5); const hp = b.hp; blow(g, a); assert.equal(b.hp, hp, 'nothing ties them any more'); g.dispose();
 });
 

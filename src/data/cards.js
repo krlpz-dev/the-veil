@@ -5,7 +5,7 @@
 //   tiers   what it does, once for each version of it. The second one is only offered to whoever has the first, and takes its place
 //   cool    it is active: a touch on the screen uses it, and it needs this many seconds afterwards
 //   magic   only for somebody who knows a spell
-// In a tier: dmg, skill, force, window, aside, lungs, back, empty, load, bite, seen, light, heal, hands, cool, power, wait, wind multiply; room and uses are added. Any other name belongs to the card alone.
+// In a tier: dmg, skill, force, window, aside, lungs, back, empty, load, bite, seen, light, heal, hands, cool, power, wait, wind, bones multiply; room is added. Any other name belongs to the card alone.
 export const CARDS = {
   // ---- strength
   edge: { of: 'strength', rare: 0, art: 'epee', tiers: [{ dmg: 1.08 }, { dmg: 1.16 }, { dmg: 1.26 }] },
@@ -64,7 +64,7 @@ export const CARDS = {
   blackstep: { of: 'void', rare: 2, art: 'blackstep', cool: [35, 25], tiers: [{ lasts: 1.5 }, { lasts: 2.2 }] },
   tongue: { of: 'void', rare: 0, art: 'tongue', magic: true, tiers: [{ power: 1.2 }, { power: 1.4 }] },
   wick: { of: 'void', rare: 0, art: 'meche', magic: true, tiers: [{ wind: 0.8, wait: 0.85 }, { wind: 0.6, wait: 0.7 }] },
-  marrow: { of: 'void', rare: 1, art: 'os_noir', magic: true, tiers: [{ uses: 1 }, { uses: 2 }] },
+  marrow: { of: 'void', rare: 1, art: 'os_noir', magic: true, tiers: [{ bones: 1.4 }, { bones: 1.8 }] },
 };
 
 // Every card of one skill counts, each version of it too. Two of them, then four, and something more is true: a life has room for five or six cards.

@@ -3,10 +3,10 @@ import { QUICK, SPELL } from './things.js';
 import { clamp, wrapPi, yawOf } from '../core/mathx.js';
 import { WORKS } from './works.js';
 
-// Black magic. What the pages have taught him lies in three places of his (things.js, spell0 .. spell2), each with what is left of it: `uses` times before he has to sit by a fire,
-// `wait` seconds before it answers again. A black bone holds one of them too, and gives it once to whoever breaks it.
+// Black magic. What the pages have taught him lies in three places of his (things.js, spell0 .. spell2), as often as he likes, with
+// `wait` seconds before the same one answers again. Only the flame of the scholars is counted (`uses`), and lit again by a fire. A black bone holds one of them too, and gives it once to whoever breaks it.
 // What has left somebody's hand goes on by itself in here, step after step, whoever he was.
-const NOVICE = { power: 1, wait: 1, wind: 1, uses: 0 };
+const NOVICE = { power: 1, wait: 1, wind: 1, bones: 1 };
 const FINGER = 90, FRONT = 1.1, AWAY = 1.2, AHEAD = 2.8; // css px round the finger; radians in front of him; metres: a finger that points closer than this points at nothing, and then it is for the place that lies this far ahead
 
 export class Magic {
@@ -17,22 +17,28 @@ export class Magic {
   // ---- what he knows ------------------------------------------------------------------------------------------------
   get known() { return SPELL.map((p) => this.ctx.things.at[p]).filter(Boolean); }
   knows(id) { return this.known.some((t) => t.id === id); }
-  ready(t) { return t.kind === 'bone' || (t.uses > 0 && !(t.wait > 0)); }
-  // What he has become changes it (growth.js): power, wait and wind multiply, uses adds.
+  ready(t) { return t.kind === 'bone' || !(this.spent(t) || t.wait > 0); }
+  // The flame has been given, and no fire has lit it again.
+  spent(t) { return t.id === LIT && !(t.uses > 0); }
+  // What he has become changes it (growth.js): all of it multiplies. bones: the power of one that is broken.
   get skill() { return { ...NOVICE, ...this.ctx.growth?.magic }; }
-  most(id) { return SPELLS[id].uses + (id === LIT ? 0 : this.skill.uses); }
-  // How long before it answers, 0..1 of the whole wait. A fire is the only cure for one that is empty.
-  left(t) { return t.kind === 'bone' ? 0 : t.uses > 0 ? clamp((t.wait || 0) / (SPELLS[t.id].wait * this.skill.wait)) : 1; }
+  // How long before it answers, 0..1 of the whole wait.
+  left(t) { return t.kind === 'bone' ? 0 : this.spent(t) ? 1 : clamp((t.wait || 0) / this.whole(t.id)); }
+  // The whole of it, in seconds.
+  whole(id) { return SPELLS[id].wait * this.skill.wait; }
   // It is in him now, there, or where there is room. What was there is forgotten. Null: he knows three already, and he has to choose.
   learn(id, place = null) {
-    const { things, bus } = this.ctx, t = { kind: 'spell', id, uses: this.most(id), wait: 0 }; let had = place && things.get(place); if (this.knows(id)) return null;
+    const { things, bus } = this.ctx, t = { kind: 'spell', id, wait: 0, ...(id === LIT && { uses: SPELLS[LIT].uses }) }; let had = place && things.get(place); if (this.knows(id)) return null;
     const lit = this.known.find((q) => q.id === LIT); if (lit) { things.lose(lit); bus.emit('quenched', { hero: this.ctx.hero }); if (place) had = things.get(place); }      // both cannot be in one hand
     if (had) things.lose(had); const p = things.accept(t); if (p) { this.last = id; if (id === LIT) bus.emit('given', { hero: this.ctx.hero, thing: t }); else bus.emit('learnt', { hero: this.ctx.hero, id, place: p, lost: had?.id || null }); } return p;
   }
+  // The one that two touches of the thumb call first.
+  get first() { const l = this.known; return l.find((t) => t.id === this.last) || l[0] || null; }
+  prefers(t) { if (this.known.includes(t)) this.last = t.id; }
   // This one has killed, and it is his again (relics.js).
-  returns(id) { const t = this.known.find((q) => q.id === id); if (t) { t.uses = Math.min(this.most(id), t.uses + 1); t.wait = 0; } }
-  // A fire gives them all their strength again, a new place gives a little of it, but not to a flame.
-  mend(n = Infinity) { for (const t of this.known) { if (t.id === LIT && n < Infinity) continue; t.uses = Math.min(this.most(t.id), t.uses + n); if (n === Infinity) t.wait = 0; } }
+  returns(id) { const t = this.known.find((q) => q.id === id); if (t && id !== LIT) t.wait = 0; }
+  // By a fire all of them are ready, and the flame is lit again.
+  mend() { for (const t of this.known) { if (t.id === LIT) t.uses = SPELLS[LIT].uses; t.wait = 0; } }
 
   // ---- when he calls ------------------------------------------------------------------------------------------------
   // Which one: the one he has touched, else the last one he called, else the first that can answer. A bone is not broken unless he touches it, or knows nothing else.
@@ -43,10 +49,10 @@ export class Magic {
   // Everything the hand has to know before it moves, or null when nothing answers.
   answer(who, place, px = 0, py = 0) {
     const t = this.which(place); if (!t) return null;
-    if (!this.ready(t)) { this.ctx.bus.emit('cast', { hero: who, thing: t, id: t.id, what: 'deaf', empty: !(t.uses > 0) }); return null; }
-    const bone = t.kind === 'bone', id = bone ? BONES[t.id].spell : t.id, def = SPELLS[id], { power, wind } = this.skill, target = def.self ? null : this.aim(who, def.reach, px, py);
+    if (!this.ready(t)) { this.ctx.bus.emit('cast', { hero: who, thing: t, id: t.id, what: 'deaf', empty: this.spent(t) }); return null; }
+    const bone = t.kind === 'bone', id = bone ? BONES[t.id].spell : t.id, def = SPELLS[id], { power, wind, bones } = this.skill, target = def.self ? null : this.aim(who, def.reach, px, py);
     if ((def.needs && !target) || (def.wide && def.needs && !this.ctx.enemies.some((e) => e !== target && e.alive && !e.hidden && Math.hypot(e.x - target.x, e.z - target.z) < def.wide))) { this.ctx.bus.emit('cast', { hero: who, thing: t, id, what: 'deaf', nobody: true }); return null; }
-    return { thing: t, id, def, bone, target, at: def.goes || (def.how === 'down' && !def.self) ? this.spot(who, def.reach, target, px, py, def.goes ? def.reach : AHEAD) : null, yaw: target ? yawOf(target.x - who.x, target.z - who.z) : this.point(who, px, py), t: 0, power, wind: def.wind * wind, rest: def.rest, sent: false };
+    return { thing: t, id, def, bone, target, at: def.goes || (def.how === 'down' && !def.self) ? this.spot(who, def.reach, target, px, py, def.goes ? def.reach : AHEAD) : null, power: power * (bone ? bones : 1), yaw: target ? yawOf(target.x - who.x, target.z - who.z) : this.point(who, px, py), t: 0, wind: def.wind * wind, rest: def.rest, sent: false };
   }
   // Whom it is for: whoever is under the finger, else the one his eyes are on, else the nearest who wants him, else whoever is in front of him and has not seen him.
   aim(who, reach, px, py) {
@@ -68,12 +74,12 @@ export class Magic {
 
   // It leaves him, and it is spent. Whoever it was for has gone on moving in the meantime, or somebody else has put him down.
   send(who, c) {
-    const { things, bus } = this.ctx, { thing: t, id, def, bone } = c; if (c.target && !c.target.alive) c.target = this.aim(who, def.reach, 0, 0); if (c.at && c.target) c.at = this.spot(who, def.reach + 0.8, c.target); if (bone) things.lose(t); else { t.uses--; t.wait = def.wait * this.skill.wait; this.last = id; }
+    const { things, bus } = this.ctx, { thing: t, id, def, bone } = c; if (c.target && !c.target.alive) c.target = this.aim(who, def.reach, 0, 0); if (c.at && c.target) c.at = this.spot(who, def.reach + 0.8, c.target); if (bone) things.lose(t); else { if (id === LIT) t.uses--; t.wait = this.whole(id); this.last = id; }
     const w = WORKS[id](this.ctx, who, def, c); bus.emit('cast', { hero: who, thing: t, id, bone, what: 'sent', call: c, work: w || null }); if (w?.step) this.running.push(w);
   }
 
   // ---- every step ---------------------------------------------------------------------------------------------------
-  onZone() { this.clear(); this.mend(1); }
+  onZone() { this.clear(); }
   step(dt) {
     for (const t of this.known) if (t.wait > 0) t.wait = Math.max(0, t.wait - dt);
     for (let i = this.running.length - 1; i >= 0; i--) { const w = this.running[i]; if (w.step(dt)) continue; w.end?.(); const k = this.running.indexOf(w); if (k >= 0) this.running.splice(k, 1); }

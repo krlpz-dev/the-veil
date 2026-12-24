@@ -23,19 +23,19 @@ const heard = (name) => { const l = [], off = bus.on(name, (e) => l.push(e)); re
 
 test('he holds three of them, each once, and a fourth takes the place of one', () => {
   const g = empty('tear', 'noon'), { magic } = g.ctx; assert.equal(magic.learn('tear'), null, 'he knows it already'); assert.equal(magic.learn('hush'), 'spell2'); assert.equal(magic.learn('cloth'), null, 'no room'); assert.deepEqual(magic.known.map((t) => t.id), ['tear', 'noon', 'hush']);
-  assert.equal(magic.learn('cloth', 'spell1'), 'spell1'); assert.deepEqual(magic.known.map((t) => t.id), ['tear', 'cloth', 'hush']); for (const t of magic.known) assert.equal(t.uses, SPELLS[t.id].uses); g.dispose();
+  assert.equal(magic.learn('cloth', 'spell1'), 'spell1'); assert.deepEqual(magic.known.map((t) => t.id), ['tear', 'cloth', 'hush']); assert.equal(magic.first.id, 'cloth', 'the last one he has learnt'); magic.prefers(magic.known[2]); assert.equal(magic.which(null).id, 'hush', 'the one he has chosen'); g.dispose();
 });
 
-test('a call takes its time, is spent when it leaves, waits, and only a fire gives it back', () => {
-  const g = empty('tear'), { magic, hero } = g.ctx, t = spell(g, 'tear'), w = heard('cast'); cast(g, 0, SPELLS.tear.wind * 0.6); assert.equal(hero.phase, 'cast'); assert.equal(t.uses, 3, 'nothing has left yet'); run(g, 0.4); assert.equal(t.uses, 2); assert.ok(t.wait > 5);
+test('a call takes its time, waits when it has left, and can be made as often as he likes', () => {
+  const g = empty('tear'), { magic, hero } = g.ctx, t = spell(g, 'tear'), w = heard('cast'); cast(g, 0, SPELLS.tear.wind * 0.6); assert.equal(hero.phase, 'cast'); assert.equal(t.wait, 0, 'nothing has left yet'); run(g, 0.4); assert.ok(t.wait > SPELLS.tear.wait - 1);
   run(g, 0.6); assert.equal(hero.phase, 'free'); cast(g, 0, 0.2); assert.equal(hero.phase, 'free', 'it does not answer'); assert.equal(w.l.at(-1).what, 'deaf'); run(g, SPELLS.tear.wait); assert.ok(magic.ready(t));
-  for (let i = 0; i < 2; i++) { cast(g, 0, 1.2); run(g, SPELLS.tear.wait); } assert.equal(t.uses, 0); cast(g, 0, 0.2); assert.equal(w.l.at(-1).empty, true); magic.onZone(); assert.equal(t.uses, 1, 'another place gives a little of it back'); magic.mend(); assert.equal(t.uses, 3); assert.ok(magic.ready(t)); w.off(); g.dispose();
+  for (let i = 0; i < 5; i++) { cast(g, 0, 1.2); assert.equal(w.l.at(-1).what, 'sent', 'call ' + i); run(g, SPELLS.tear.wait); } assert.ok(magic.ready(t)); cast(g, 0, 1.2); magic.onZone(); assert.ok(!magic.ready(t), 'another place does not make it any sooner'); magic.mend(); assert.ok(magic.ready(t), 'a fire does'); w.off(); g.dispose();
 });
 
 test('a blow in between, and nothing has left him', () => {
   const g = empty('tear'), h = g.ctx.hero, t = spell(g, 'tear'), w = heard('cast'); cast(g, 0, 0.15); h.safe = 0; h.iframe = false;
   g.ctx.kit.applyHit({ team: 'dead', type: 'frais', x: h.x, z: h.z - 1, body: null }, h, { target: h, seg: 1, t: 1, along: 0.5, speed: 9, edge: 'fist', point: { x: h.x, y: 1.2, z: h.z }, vel: { x: 0, y: 0, z: 9 }, order: 0 }, { bite: 0.2, dmg: 0 }, null, h.mods);
-  run(g, 0.6); assert.equal(t.uses, 3); assert.deepEqual(w.l.map((e) => e.what), ['begin', 'broken']); w.off(); g.dispose();
+  run(g, 0.6); assert.equal(t.wait, 0); assert.deepEqual(w.l.map((e) => e.what), ['begin', 'broken']); w.off(); g.dispose();
 });
 
 test('Void Stroke: whoever stands on the line, near or far, and nobody beside it', () => {
@@ -43,8 +43,8 @@ test('Void Stroke: whoever stands on the line, near or far, and nobody beside it
 });
 
 test('Black Thread: it is for somebody, brings him within reach of a blade, and what is heavy only part of the way', () => {
-  const g = empty('thread'), t = spell(g, 'thread'), w = heard('cast'); cast(g, 0, 0.5); assert.equal(t.uses, 4, 'nobody: his hand does not even move'); assert.equal(w.l.at(-1).nobody, true); w.off();
-  const e = dead(g, 6.5); cast(g, 0, 1); assert.equal(t.uses, 3); assert.ok(far(g, e) < 2.1, 'he is there: ' + far(g, e)); assert.equal(e.phase, 'stagger'); e.dispose(); g.ctx.enemies.length = 0; run(g, 5.5);
+  const g = empty('thread'), t = spell(g, 'thread'), w = heard('cast'); cast(g, 0, 0.5); assert.equal(t.wait, 0, 'nobody: his hand does not even move'); assert.equal(w.l.at(-1).nobody, true); w.off();
+  const e = dead(g, 6.5); cast(g, 0, 1); assert.ok(t.wait > 0); assert.ok(far(g, e) < 2.1, 'he is there: ' + far(g, e)); assert.equal(e.phase, 'stagger'); e.dispose(); g.ctx.enemies.length = 0; run(g, SPELLS.thread.wait);
   const big = dead(g, 6.5, { type: 'abomination' }); cast(g, 0, 1); assert.ok(far(g, big) > 3 && far(g, big) < 6, 'part of the way: ' + far(g, big)); g.dispose();
 });
 
