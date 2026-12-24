@@ -96,7 +96,7 @@ export class Crown {
     const { e } = b, d = dist(e, p), f = d > 1.2 ? this.ctx.director.trail(p === this.spot ? p : (this.home ||= { alive: true, ...this.at.to })) : null; WAY.x = WAY.z = 0; f?.dir(e.x, e.z, WAY); e.rest(); e.run(b.round(WAY.x || WAY.z ? Math.atan2(WAY.x, WAY.z) : yawOf(p.x - e.x, p.z - e.z), dt), Math.min(e.fast * k, Math.max(0.9, d * 4))); return d;
   }
   // They have been standing there for a long time, and each of them has his place.
-  stands(b, dt) { const { e } = b, { x, z, yaw } = e.spawn, d = Math.hypot(x - e.x, z - e.z); e.quarry = null; e.rest(); e.nerves = 0; if (d > 0.35 && (b.back || d > 0.8)) { b.back = true; b.goTo(x, z, e.def.walk, dt); } else { b.back = false; e.stop(); e.turnTo(yaw, 0.35); } }
+  stands(b, dt) { const { e } = b, { x, z, yaw } = e.spawn, d = Math.hypot(x - e.x, z - e.z); e.quarry = null; e.rest(); e.nerves = 0; if (d > 0.35 && (b.homeward || d > 0.8)) { b.homeward = true; b.goTo(x, z, e.def.walk, dt); } else { b.homeward = false; e.stop(); e.turnTo(yaw, 0.35); } }
 
   // ---- every step -----------------------------------------------------------------------------------------------------
   step(dt) {
