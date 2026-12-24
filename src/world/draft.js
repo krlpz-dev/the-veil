@@ -209,7 +209,7 @@ export class Draft {
   // Something one cannot cross that is neither a wall nor a thing: the iron of a shut gate.
   bar(x1, z1, x2, z2, r, h) { const q = { type: 'seg', x1: r2(x1), z1: r2(z1), x2: r2(x2), z2: r2(z2), r, h: r2(h) }; this.solids.push(q); this.hard.push({ s: q, x: (x1 + x2) / 2, z: (z1 + z2) / 2, r: Math.hypot(x2 - x1, z2 - z1) / 2 + r }); }
   arch(x, z, rot, o = {}) {
-    const a = { x: r2(x), z: r2(z), rot: r2(rot), w: o.w ?? 2.6, h: o.h ?? 3.4, t: o.t ?? 0.8 }; this.arches.push(a);
+    const a = { x: r2(x), z: r2(z), rot: r2(rot), w: o.w ?? 2.6, h: o.h ?? 3.4, t: o.t ?? 0.8, ...(o.crown && { crown: o.crown }) }; this.arches.push(a);
     const c = Math.cos(rot), s = -Math.sin(rot); // along the wall
     for (const k of [-1, 1]) this.solids.push({ type: 'circle', x: r2(x + c * k * (a.w / 2 + 0.3)), z: r2(z + s * k * (a.w / 2 + 0.3)), r: 0.32, h: a.h, arch: this.arches.length - 1 });
     return a;

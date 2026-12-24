@@ -197,7 +197,7 @@ export function block(B, x, z, dx, dz, len, deep, y0, y1, rng, scale, shade = 1)
 function buildArch(B, a, scale) {
   const rng = makeRng(hash(Math.round(a.x * 100), Math.round(a.z * 100), 5));
   const rot = a.rot || 0, wx = Math.sin(rot), wz = Math.cos(rot), ax = wz, az = -wx;       // way through, and across
-  const half = a.w / 2, t = a.t / 2, top = a.h, crown = Math.min(top - 0.35, Math.max(2.3, half + 1.5)), spring = Math.max(0.9, crown - half * 0.95), rise = crown - spring;
+  const half = a.w / 2, t = a.t / 2, top = a.h, crown = Math.min(top - 0.35, a.crown || Math.max(2.3, half + 1.5)), spring = Math.max(0.9, crown - half * 0.95), rise = crown - spring;
   const P = (s, y, d) => [a.x + ax * s + wx * d, y, a.z + az * s + wz * d];
   const N = 12, arc = [];
   for (let i = 0; i <= N; i++) { const th = Math.PI * (i / N); arc.push([-Math.cos(th) * half, spring + Math.sin(th) * rise]); }
@@ -299,6 +299,10 @@ void main() {
   float foot = smoothstep(-0.05, 1.3, y + (big.g - 0.5) * 0.5);
   float ao = mix(0.6, 1.0, smoothstep(0.1, 0.7, nh.b)) * mix(mix(0.3, 0.8, foot), 1.0, top);
   float rough = nh.a, spec = 0.0;
+  if (uSnow > 0.0) {                                                                    // the stone of the scholars is pale, and the snow lies on what looks at the sky
+    float g = dot(alb, vec3(0.3, 0.59, 0.11)); alb = mix(alb, mix(vec3(g), vec3(0.46, 0.47, 0.48) * smoothstep(0.0, 0.11, g), 0.72) * vec3(1.0, 1.0, 1.02), uSnow);
+    alb = mix(alb, SNOW, uSnow * top * smoothstep(0.25, 0.5, big.g + 0.25));
+  }
 ${blood ? '  if (y < 0.6 && y > -0.05) { vec3 nn = n; vec3 stained = alb; bloodOn(vPos.xz + N.xz * 0.1, stained, nn, rough, spec); alb = mix(stained, alb, smoothstep(0.1, 0.6, y + (big.b - 0.5) * 0.4)); }' : ''}
   gBias = 0.16;
   vec3 c = shade(alb, n, vPos, clamp(rough - spec, 0.1, 1.0), 0.0, ao, 0.0);

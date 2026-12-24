@@ -10,6 +10,7 @@ import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
 import { clues } from './clues.js';
 import { meets, widens } from './meets.js';
+import { chateau } from './chateau.js';
 import { way } from './foret.js';
 
 const SIZE = { solitude: [18, 36, 41], meute: [18, 38, 44], silence: [18, 30, 35], embuscade: [18, 38, 44], feu: [17, 28, 31], page: [17, 28, 31] };
@@ -26,6 +27,7 @@ const SUITS = { solitude: ['bord', 'bord', 'pointe', 'lande', 'corniche'], meute
 const ONCE = /^(menhir|spyglass|firebasket|rope_stake|cage|shelter|rock_steps|cart|cairn)$/;                    // one of each is enough
 
 export function falaises(node, meta) {
+  if (node.scene === 'chateau') return chateau(node, meta);
   const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.abyss = true; d.limit = 126; d.earth = 1;
   const name = node.scene && SCENES.falaises[node.scene] ? node.scene : r.pick(sceneNames('falaises', kind, node.exits.length)), scene = SCENES.falaises[name]; d.scene = name;
   const form = d.form = scene.form || node.form || r.pick(SUITS[kind]), T = FORMS[form]; d.refuses = (id) => ONCE.test(id) && d.props.some((p) => p.id === id);

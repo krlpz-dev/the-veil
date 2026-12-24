@@ -21,7 +21,7 @@ test('snow, the wolf at the edge, nobody else, and one can go up to him', () => 
   }
 });
 
-test('no way leads there yet', () => { for (let s = 1; s <= 150; s++) assert.ok(!planRun(s, { runs: 3, deaths: 3 }).steps.flat().some((n) => n.scene === 'neige' || n.scene === 'montee')); });
+test('no way leads there yet', () => { for (let s = 1; s <= 150; s++) assert.ok(!planRun(s, { runs: 3, deaths: 3 }).steps.flat().some((n) => ['neige', 'montee', 'chateau'].includes(n.scene))); });
 
 // He follows the way and does not care about the edge.
 const walks = async ({ g, h }, s) => { const lane = g.ctx.build.lanes[0]; let k = 0; for (let t = 0; t < s && !g.run.leaving; t += DT) { if (g.run.playing) { while (k < lane.length - 1 && (lane[k][1] > h.z - 1.2 || Math.hypot(lane[k][0] - h.x, lane[k][1] - h.z) < 1)) k++; h.auto = { x: lane[k][0], z: lane[k][1], speed: 2.4 }; } g.frame(DT); if (Math.round(t / DT) % 20 === 0) await null; } };
@@ -50,6 +50,17 @@ test('the way up: two of them who are looking for it, room to fight, and an edge
 test('whoever has seen it finds the way up behind the ledge, and it comes back, nearer, once they are both dead', async () => {
   const o = there('flame', 11), { g } = o; await walks(o, 40); assert.ok(g.run.leaving); g.run.co.clear(); const next = g.run.onward(g.ctx.build.exits[0]).next; assert.equal(next.scene, 'montee'); g.run.build(next); g.run.state = 'place'; g.run.playing = true; g.run.setLid(0);
   const at = g.ctx.build.marks.ledge, two = g.ctx.enemies.filter((e) => e.type === 'voile'); assert.equal(two.length, 2); assert.deepEqual(two.map((e) => e.aware), [false, false]); assert.ok(g.ctx.stage.post.desat > 0.5);
-  assert.ok(!g.run.ledge.opens()); for (const e of two) { e.hp = 0; e.alive = false; e.phase = 'down'; } assert.ok(g.run.ledge.opens()); o.shown.length = 0; await stays({ ...o, at }, 3); assert.deepEqual(o.shown, ['scholars_near']); assert.equal(g.run.onward(g.ctx.build.exits[0]).next.scene === 'montee', false);
+  assert.ok(!g.run.ledge.opens()); for (const e of two) { e.hp = 0; e.alive = false; e.phase = 'down'; } assert.ok(g.run.ledge.opens()); o.shown.length = 0; await stays({ ...o, at }, 3); assert.deepEqual(o.shown, ['scholars_near']); assert.equal(g.run.onward(g.ctx.build.exits[0]).next.scene, 'chateau');
   const b = there('mist', 11); b.g.run.co.clear(); assert.notEqual(b.g.run.onward(b.g.ctx.build.exits[0]).next.scene, 'montee');
+});
+
+test('the door: a way up to it, nobody there, and it is as high as it is meant to be', () => {
+  for (let s = 1; s <= 40; s++) { const z = generateZone({ biome: 'falaises', kind: 'silence', scene: 'chateau', seed: s * 977 + 3, step: 5, lady: false, budget: 0 }), m = z.marks.gate, bar = z.solids[m.solid]; assert.equal(z.scene, 'chateau'); assert.equal(z.spawns.length, 0); assert.equal(z.arches[0].crown, m.h); assert.ok(bar.type === 'seg' && Math.abs(bar.x1 + bar.x2) < 0.01 && bar.z1 === m.z, `${s}: nothing shuts it`); assert.ok(z.exits[0].z < m.z - 0.6 && z.lanes[0].some((q) => Math.hypot(q[0] - m.x, q[1] - m.z) < 0.6)); }
+});
+
+test('it opens for the flame, once he has left his black bones in the snow; without the flame it stays shut', async () => {
+  const { BONES } = await import('../src/data/spells.js'), at = (sure, warm) => { const o = there(sure, 11), { g } = o; if (!warm) g.run.boons.warm = 0; return { ...o, m: g.ctx.build.marks.gate }; }, goes = async ({ g, h, m }, s) => { for (let t = 0; t < s && !g.run.leaving; t += DT) { if (g.run.playing) h.auto = { x: m.x, z: m.z - 2, speed: 2.4 }; g.frame(DT); if (Math.round(t / DT) % 20 === 0) await null; } };
+  const a = at('gate', true), bone = { kind: 'bone', id: Object.keys(BONES)[0] }; assert.ok(a.m); assert.ok(a.g.ctx.things.accept(bone) !== false); assert.equal(a.g.run.gate.bones.length, 1); a.h.place(a.m.x, a.m.z + 5, Math.PI); await goes(a, 14);
+  assert.equal(a.g.run.gate.bones.length, 0); assert.ok(a.g.run.marks.list.some((q) => q.kind === 'rest' && q.items.includes(bone)), 'left in the snow'); assert.ok(a.g.run.gate.open && a.g.run.leaving, 'he goes through');
+  const b = at('gate', false); b.h.place(b.m.x, b.m.z + 5, Math.PI); await goes(b, 10); assert.ok(!b.g.run.gate.open && !b.g.run.leaving); assert.ok(b.h.z > b.m.z + 0.3, 'it is shut');
 });
