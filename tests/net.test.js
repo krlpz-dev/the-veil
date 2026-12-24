@@ -202,7 +202,8 @@ test('only the first chest is there for each of them, and nobody finds the same 
 
 test('what each of them takes from the first chest is in his hands for the others too, and goes back to its place with him', async () => {
   const h = await phones(3, { idle: true, start: { step: 1, depart: true } }); try {
-    await begin(h); await h.run(25, { pace: 4, until: async () => (await all(h, 'return T.game.run.playing')).every(Boolean) }); await all(h, "T.ctx.hero.equip('epee'); T.ctx.hero.weapon = 'epee'; T.ctx.hero.body.sheath.snap()"); await h.run(1.6);
+    await begin(h); await all(h, 'T.game.run.marks.update = () => {}');                    // where he wakes there is something beside him now and then, and he puts his sword away to open it
+    await h.run(25, { pace: 4, until: async () => (await all(h, 'return T.game.run.playing')).every(Boolean) }); await all(h, "T.ctx.hero.equip('epee'); T.ctx.hero.weapon = 'epee'; T.ctx.hero.body.sheath.snap()"); await h.run(1.6);
     const seen = 'return T.ctx.net.allies.map((a) => [a.body.weapon, a.body.sheath.away])', his = 'return [T.ctx.hero.body.weapon, T.ctx.hero.body.sheath.away]'; for (const p of h.all) assert.deepEqual(await p.do(his), ['epee', false]); for (const p of h.all) assert.deepEqual(await p.do(seen), [['epee', false], ['epee', false]], 'in his hand');
     await h.all[2].do('T.ctx.hero.asleep()'); await h.run(0.6); assert.deepEqual((await h.all[0].do(seen))[1], ['epee', true], 'asleep'); await h.all[2].do('T.ctx.hero.armed = true; T.ctx.hero.calm = 0; T.ctx.hero.body.sheath.snap()'); await h.run(0.8); for (const p of h.all.slice(0, 2)) assert.deepEqual((await p.do(seen))[1], ['epee', false], 'and out again');
     // He takes a sword while his new coat is still on its way.
