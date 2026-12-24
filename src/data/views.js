@@ -18,7 +18,6 @@ export const VIEWS = {
   gisants: { when: 'scene', scenes: ['ruines_crypte', 'crypte_gisants'], art: ['gisants'] },              // tombs in rows
   mains: { when: 'scene', scenes: ['ruines_fosse'], art: ['mains'] },                                     // where they threw them
   puits: { when: 'scene', scenes: ['foret_puits', 'ruines_puits'], art: ['puits'] },                      // what one sees from down there
-  clocher: { when: 'scene', scenes: ['village_cloche', 'ruines_cloche'], art: ['clocher'] },              // the bell, when it still hung
   incendie: { when: 'scene', scenes: ['village_brasier', 'village_toit'], art: ['incendie'] },            // the night it burnt
   cordes: { when: 'scene', scenes: ['foret_linge'], art: ['cordes'] },                                    // the washing nobody has taken in
   etang: { when: 'scene', scenes: ['foret_bord', 'foret_gue'], art: ['etang'] },                          // low water, and who is in it
@@ -44,8 +43,8 @@ export const VIEWS = {
   champ: { when: 'after', lands: ['foret', 'falaises'], art: ['champ'] },
 };
 
-// Painted, and no longer shown by itself: they wait for a scene of their own. Those of the White Lady belong to her lake.
-export const RESTS = ['troncs', 'seul', 'pupille', 'crane', 'fuite', 'cercle', 'duel', 'acier', 'lames', 'genou', 'braises', 'dame_pre', 'dame_lueur', 'dame_geante', 'dame_seuil', 'dame_crete', 'dame_escalier'];
+// Painted, and no longer shown by itself: they wait for a scene of their own. Those of the White Lady belong to her lake, the belfry to its bell (src/game/bell.js).
+export const RESTS = ['clocher', 'troncs', 'seul', 'pupille', 'crane', 'fuite', 'cercle', 'duel', 'acier', 'lames', 'genou', 'braises', 'dame_pre', 'dame_lueur', 'dame_geante', 'dame_seuil', 'dame_crete', 'dame_escalier'];
 
 // Only those that have been painted.
 export const painted = (id, scenes = SCENES) => VIEWS[id].art.every((a) => Object.hasOwn(scenes, a));

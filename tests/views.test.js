@@ -14,7 +14,7 @@ const file = (n) => existsSync(new URL(`../public/assets/ui/${n}.webp`, import.m
 // Only what it reads of the game.
 function world({ biome = 'foret', kind = 'solitude', spawns = [], place = 4, net = null, seen = [], due = true } = {}) {
   const heard = {}, shown = [], ctx = {
-    bus: { on: (n, f) => { (heard[n] ||= []).push(f); return () => { heard[n] = heard[n].filter((g) => g !== f); }; } }, build: { biome, kind, spawns }, node: { place }, meta: { views: seen, road: { n: 9, view: due ? 0 : 10, meet: 0, met: [] } }, enemies: [], net, hero: { alive: true, phase: 'free', light: 1 },
+    bus: { on: (n, f) => { (heard[n] ||= []).push(f); return () => { heard[n] = heard[n].filter((g) => g !== f); }; } }, build: { biome, kind, spawns }, node: { place }, meta: { views: seen, road: { n: 9, view: due ? 0 : 10, meet: 0, met: [], lives: { first: 1 } } }, enemies: [], net, hero: { alive: true, phase: 'free', light: 1 },
     ui: { busy: false, brings: async () => ({}) }, director: { engaged: 0, crowd: 0, holders: [], kills: 0, visible: () => true, masked: () => false }, mind: {}, kit: {},
   };
   const run = { ctx, state: 'place', playing: true, g: {}, co: {}, script() {} }, v = new Views(run); v.rng.chance = () => true; v.shows = (id) => { v.here = true; v.since = 0; v.shown.add(id); shown.push(id); };
@@ -48,7 +48,7 @@ test('what a place is about shows itself when he comes near, once nobody is afte
 
 test('not the same one twice in a life, those he has never seen come first, and the others after a long time only', async () => {
   const all = Object.keys(VIEWS).filter((id) => VIEWS[id].when === 'hunt'), hunts = async (w, n) => { for (let i = 0; i < n; i++) { w.v.enter(w.ctx.build); w.v.since = 99; w.says('hunt', { state: 'sign' }); await w.waits(3); } return w.shown; };
-  const was = (o) => ({ runs: 30, road: { n: 9, view: 0, meet: 0, met: [], lives: Object.fromEntries(Object.entries(o).map(([id, n]) => ['view.' + id, n])) } }), rest = all.slice(1);
+  const was = (o) => ({ runs: 30, road: { n: 9, view: 0, meet: 0, met: [], lives: { first: 1, ...Object.fromEntries(Object.entries(o).map(([id, n]) => ['view.' + id, n])) } } }), rest = all.slice(1);
   const w = world({ kind: 'silence', seen: rest }); Object.assign(w.ctx.meta, was(Object.fromEntries(rest.map((id) => [id, 25])))); assert.deepEqual(await hunts(w, all.length + 2), [all[0]]);
   const h = world({ kind: 'silence', seen: all }); Object.assign(h.ctx.meta, was(Object.fromEntries(all.map((id, i) => [id, i ? 20 : 19])))); assert.deepEqual(await hunts(h, 3), [all[0]]);
 });

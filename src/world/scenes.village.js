@@ -83,6 +83,12 @@ export const SCENES = {
     soot(d, splat, p.x + s * 0.3, p.z, 2.2); d.decal('cracks', p.x, p.z + 0.3, 2.6, { alpha: 0.95 }); for (const [id, a, b, q] of [['timbers', 1.7, -0.5, 1], ['beam', -0.4, 1.0, 1], ['slates', 0.4, -1.6, 0.95], ['beam', 1.9, 0.9, 0.9], ['shutter', -1.6, -0.3, 1]]) d.set(id, p.x + s * a, p.z + b, { s: q, gap: 0.1, hide: 14, over: true });
     clipped(d, line(p.x - s * 1.5, p.z - 2.7, p.x + s * 2.9, p.z - 2.8, 0.4), { h: 2.4, t: 0.55, ruin: 0.5, min: 0.8, edge: true, tall: true }); clipped(d, line(p.x + s * 2.95, p.z - 2.8, p.x + s * 3.05, p.z + 0.6, 0.4), { h: 1.3, t: 0.55, ruin: 0.55, min: 0.6, edge: true }); smokes(d, p.x + s * 2, p.z - 1.6, { w: 0.6, h: 7, k: 0.55 }); lamp(d, p.x - s * 1.6, p.z + 0.5, p.x - s * 1.4, p.z - 1);
   } },
+  // The belfry came down whole, and stands in the middle of the square with its bell. Nobody is there, and there is a rope: src/game/bell.js. Only where the way was drawn for it (PLACES, src/data/seldom.js).
+  tocsin: { form: 'place', idea: 'cloche', kinds: [], run(d, C, splat) {
+    const s = 1, x = C.x, z = C.z - C.r * 0.55, p = d.set('belfry', x, z, { s, flip: false, force: true, exact: true }); if (!p) return; d.quiet = true; d.bar(x - 1.05, z - 0.1, x + 1.05, z - 0.1, 0.32, 4.6); d.landmark = { x, z: z + 1.5 }; d.marks.bell = { x: p.x, z: p.z, s, dx: 0, to: { x: p.x, z: p.z + 1.45 }, doors: [] }; d.reserve(x, z + 1.6, 1.5);
+    soot(d, splat, x, z, 2.6); d.decal('cracks', x, z + 0.4, 3, { alpha: 0.95 }); for (const [id, a, b, q] of [['slates', -2.1, 0.1, 0.9], ['beam', 2.2, 0.35, 0.9], ['rubble_b', -1.3, 0.75, 0.9], ['rubble_b', 1.35, 0.6, 0.8], ['timbers', 2.5, -1.1, 0.9]]) d.set(id, x + a, z + b, { s: q, gap: 0.05, hide: 14, over: true });
+    lamp(d, x - 2.6, z + 1.5, x + 2.7, z + 1.5, x - 3, z + 0.6);
+  } },
   // Nobody opened the pen.
   enclos: { idea: 'auge', kinds: ['solitude', 'embuscade', 'silence'], run(d, C, splat) {
     const s = C.side, p = d.first('mule', [[C.x + s * C.r * 0.45, C.z - C.r * 0.1], [C.x + s * C.r * 0.65, C.z - C.r * 0.1], [C.x + s * C.r * 0.8, C.z]], { s: 1.05, gap: 0.2, hide: 40, flip: s > 0 }); if (!p) return; d.landmark = p; splat.dab(p.x + s * 0.4, p.z, 2.8, 1, 0.95, d.noise, 1.2); d.decal('stain', p.x, p.z + 0.2, 1.8, { alpha: 0.6 }); d.decal('puddle', p.x + s * 1.4, p.z - 0.9, 1.7);

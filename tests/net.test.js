@@ -274,3 +274,14 @@ test('struck by one of them, the ring turns round for all of them', async () => 
     for (const l of await all(h, 'return [T.game.run.circle.state, T.game.run.circle.ring.length, T.game.run.rift.offers]')) assert.deepEqual(l, ['broken', 0, true]); await errors(h);
   } finally { await h.close(); }
 });
+
+test('one of them rings the bell: the waves are the same for both, and whoever comes back knows how far it is', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all; try {
+    await all(h, "T.game.run.rare = 'cloche'"); await begin(h); await all(h, "T.game.god = true; { const c = T.game.run.bell.at.to, o = T.ctx.hero; o.auto = null; o.place(c.x + (T.party.me ? 0.6 : -2), c.z + 3, Math.PI); }"); await h.run(0.5);
+    await b.do("T.game.run.bell.rings(['serpe', 'dague'])"); await h.run(0.5); const st = 'const { bell } = T.game.run; return [bell.state, bell.n, bell.gift, T.ctx.director.waits]'; assert.deepEqual(await all(h, st), [['on', 0, ['serpe', 'dague'], true], ['on', 0, ['serpe', 'dague'], true]]);
+    const who = 'return T.ctx.enemies.filter((e) => e.alive).map((e) => e.nid + e.type).sort()'; await h.run(9, { pace: 2 }); const [p, q] = await all(h, who); assert.ok(p.length >= 2); assert.deepEqual(p, q); assert.deepEqual((await all(h, 'return T.game.run.bell.n')), [1, 1]);
+    await b.do("{ const l = T.game.run.bell; l.state = 'still'; l.n = 0; }"); await a.do('T.game.run.bell.welcomes(1)'); await h.run(0.6); assert.deepEqual((await b.do(st)).slice(0, 2), ['on', 1]);
+    const end = "for (const e of T.ctx.enemies) if (e.alive && !e.strings) e.hp = 0; return T.game.run.bell.state"; for (let i = 0; i < 60 && (await all(h, end))[0] !== 'over'; i++) await h.run(2, { pace: 3 });
+    await h.run(1); assert.deepEqual((await all(h, st)).map((l) => [l[0], l[1], l[3]]), [['over', 6, false], ['over', 6, false]]); const left = "return T.game.run.marks.list.some((m) => m.items?.some((t) => t.id === 'serpe'))"; assert.deepEqual(await all(h, left), [true, true], 'what he had is there for both'); await errors(h);
+  } finally { await h.close(); }
+});

@@ -46,7 +46,7 @@ export class Director {
 
   // ------------------------------------------------------------ places
   enter(build, followers = []) {
-    this.leave();
+    this.leave(); this.waits = false;                                                    // waits: there are more to come, even when nobody is left (bell.js)
     const c = this.ctx, step = build.step ?? c.run?.step ?? 0, depth = c.meta?.depth ?? 0;
     this.build = build; this.kit = { ...collide, Strike, applyHit, ...(c.kit || {}) };
     this.time = 0; this.mercy = 0; this.lastStart = -9; this.noise = 0; this.count = 0; this.kills = 0; this.released = -9; this.presence = 3; this.threat = 0;
@@ -112,7 +112,7 @@ export class Director {
     this.hushed = mute && load === 0;                                      // alone with somebody one has been, even before he gets up: nothing makes a sound but their steel
     const to = hero.alive ? clamp(load > 0 ? 0.22 + load / 9 : 0) : 0;
     this.threat = damp(this.threat, to, to > this.threat ? 2.2 : 0.35, dt);
-    if (!this.cleared && alive === 0 && !this.later.length && !this.arrivals.length) { this.cleared = true; this.ctx.bus.emit('clear', { build: this.build }); }
+    if (!this.cleared && alive === 0 && !this.waits && !this.later.length && !this.arrivals.length) { this.cleared = true; this.ctx.bus.emit('clear', { build: this.build }); }
   }
   // An animal that has left. There is nothing of it to stay here.
   loses(e, i) { if (e.lit) this.ctx.stage?.fx?.eyes?.(e.key, this.pl, this.pr, 0, 0); this.ctx.enemies.splice(i, 1); this.rouses = this.rouses.filter((r) => r.e !== e); e.dispose(); }

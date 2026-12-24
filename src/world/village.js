@@ -12,6 +12,7 @@ import { meets, widens } from './meets.js';
 import { behindWalls, corners, faces, furnish, hearth, isHouse, middle, rail } from './houses.js';
 import { way, hideout, pocket, behind } from './foret.js';
 
+const r2 = (v) => Math.round(v * 100) / 100;
 const SIZE = { solitude: [19.5, 36, 41], meute: [20.5, 38, 44], silence: [19.5, 30, 35], embuscade: [20.5, 38, 44], feu: [19, 28, 31], page: [19, 28, 31], depart: [18, 29, 29] };
 const RADIUS = { solitude: 4.2, meute: 5.5, silence: 4.4, embuscade: 4.9, feu: 4.6, page: 4.2, depart: 3.3 };
 // rue: houses on both sides, close to one another. place: they stand back round a paved square. cours: behind the houses, the way goes through one of them. lisiere: the last ones, their fences, the fields.
@@ -49,6 +50,7 @@ export function village(node, meta) {
 
   // 3. the houses, and the land that reaches their walls
   const built = houses(d, Math.round((d.L / 4.6) * T.houses)); against(d, F, built);
+  if (d.marks.bell) d.marks.bell.doors = doors(d, built);
   burning(d, built, splat); gardens(d, T.fences); heaps(d); fringe(d); backRow(d); frame(d); small(d, C, starts); soils(d, splat); clues(d);
   return d;
 }
@@ -73,6 +75,11 @@ function houses(d, want) {
     const [cx, cz] = middle(t); out.push(Object.assign({ id, cx, cz, side: Math.sign(best.q.p.nx) }, { t }));
   }
   return out.map((o) => ({ ...o, c: corners(o.t) }));
+}
+// In front of each house, the nearest place where somebody can stand: where they come out when they are called (src/game/bell.js).
+function doors(d, list) {
+  const out = []; for (const { cx, cz } of list) { let best = null, bd = 6; for (const q of d.rim) { const x = q.x - q.nx * 0.75, z = q.z - q.nz * 0.75, l = Math.hypot(x - cx, z - cz); if (l < bd && d.depth(x, z) > 0.45) { bd = l; best = { x: r2(x), z: r2(z) }; } } if (best && !out.some((o) => Math.hypot(o.x - best.x, o.z - best.z) < 2)) out.push(best); }
+  return out;
 }
 function against(d, F, list) {
   const old = d.samples; let more = false;

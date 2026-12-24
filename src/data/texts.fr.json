@@ -1058,6 +1058,9 @@
     },
     "feu_tombes": {
       "lines": []
+    },
+    "village_tocsin": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -1118,6 +1121,14 @@
       "Il connaît déjà ce coup.",
       "Ce coup ne le surprend plus."
     ]
+  },
+  "BELL": {
+    "line": "La cloche du village tient encore.",
+    "yes": "Sonner",
+    "no": "Laisser",
+    "taken": "La cloche s’entend dans toutes les maisons.",
+    "left": "Vous laissez la cloche en paix.",
+    "over": "La cloche s’est tue."
   },
   "RIFT": {
     "signs": [
@@ -3256,6 +3267,14 @@
     "jewels_all": {
       "name": "Corrompu",
       "line": "Trouver tous les bijoux corrompus."
+    },
+    "bell_1": {
+      "name": "Le tocsin",
+      "line": "Sonner la cloche du village."
+    },
+    "bell_end": {
+      "name": "Tout le village",
+      "line": "Survivre à tous ceux que la cloche appelle."
     }
   },
   "BOOK": {
@@ -3381,6 +3400,7 @@
       "feu_planches": "Le feu de planches",
       "feu_tombes": "Le feu entre les tombes",
       "cour_boss": "La dernière cour",
+      "village_tocsin": "Le tocsin",
       "erudits_neige": "La corniche",
       "erudits_montee": "Les nobles égarés",
       "erudits_chateau": "La porte",
