@@ -2153,7 +2153,8 @@
   },
   "ENDING": {
     "kneel": "Il savait qui vous étiez.",
-    "hole": "La pupille est ouverte."
+    "hole": "La pupille est ouverte.",
+    "warns": "Votre vie se termine ici et vous n’en garderez rien. Si vous regardez, une autre commence aussitôt."
   },
   "VOICES": {
     "compteur": {

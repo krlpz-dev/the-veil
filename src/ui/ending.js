@@ -1,8 +1,10 @@
 import { grid, inkOrder, dimmer } from './press.js';
 import { Stone, smooth } from './stone.js';
 import { Paper } from './paper.js';
+import { Word } from './word.js';
 
 // The stone of the beginning, much closer. Nobody has to open it this time: it is open, and what is in it comes out of it.
+// Before one answers, a line says what it costs to look: this life.
 // 'look': we go in, and there is nothing else. 'turn': we turn our head, the stone goes by, and it follows us as long as it can.
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -34,6 +36,7 @@ export async function ending(ui, { depth = 0 } = {}) {
   snd('grind', { dur: 1.1, gain: 0.3, rate: 0.75 });
 
   const foot = document.createElement('div'); foot.className = 'mid two'; el.append(foot);
+  const warns = new Word(texts.ENDING.warns, { face: 'small', size: 27, width: Math.min(Math.min(ui.vw, ui.vh) * 0.7, 300), seed: 6 }); warns.el.style.marginBottom = '14px'; foot.append(warns.el); clock.run(0.7, (k) => warns.set(k), { delay: 1.2 });       // as wide as the short side allows, so that it stays when the phone is turned
   let answer; const done = new Promise((r) => { answer = r; }); el.onclose = () => answer('turn');
   const a = ui.choice(T.look, () => answer('look'), { size: 50, seed: 3, sound: 'ui_confirm', after: 0.4 }), b = ui.choice(T.turn, () => answer('turn'), { size: 43, seed: 8, after: 0.4 }); foot.append(a, b); el.keys = { ok: () => a.click(), no: () => b.click() };
   clock.run(0.5, (k) => a.word.set(k), { delay: 1.5 }); clock.run(0.5, (k) => b.word.set(k, 0.8), { delay: 1.8 });
