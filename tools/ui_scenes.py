@@ -28,7 +28,7 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
   sews                         a thread goes from one hand to somebody, and a cut can be closed with it: the game draws both (scene.js)
 
 held_hand.webp          his left hand and its sleeve, as he sees them himself: tones above, shape below. It reaches into all of them (hand, on the command line)
-scene_<name>.webp       the painting, in grey, engraved: nothing in it is as smooth as a photograph (engraved)
+scene_<name>.webp       the painting, in grey: the game prints it in dots (src/ui/scene.js)
 scene_<name>_map.webp   two cells. Left, R G B: the three that swing, or R: the black water. B, with grips: what is in front. Right, R: his breath, G: how near, B: what is only carried, or what closes
 scene_<name>_2.webp     the same, closed      held_<thing>.webp   what lay there: tones above, shape below
 held_bird.webp          a small bird that beats its wings, six pictures side by side      held_feather.webp   what it leaves behind (both: bird, on the command line)      held_third.webp   somebody's shadow (third)"""
@@ -39,12 +39,13 @@ import cv2
 import numpy as np
 
 W, H, CW, CH = 576, 1024, 162, 288
+CRISP = 2.4                                                                    # about one dot of the print, on a phone (BROAD in src/ui/scene.js): what is as small as that has to stand out twice as much, or an eye is lost between the dots
 HERE = Path(__file__).resolve().parent.parent
 PLACES = json.loads((HERE / 'src/data/scenes.json').read_text())
 # What is done to each of them before it is printed. fix: what the painter has put there and nobody had then: a spot to paint over. over: the same for something large, a piece of ground is laid over it: from, to, half its size, in dots of W x H
 # moved: a piece of it is laid somewhere else: from, to, half its size, how large it is then, how far it is turned (degrees); 'light': only where it is brighter than what is there.  cap: outline, v: no large part of what is in there is brighter than v
 # shifts: outline, [dx, dy]: what is in there is laid somewhere else, and stays where it was as well where nothing covers it.  dims: x, y, near, far, low: it is lit from there, and how much is left of that light beyond far.  gains: outline, how much brighter it is in there, 1 when this is not for the second painting.  keeps: outline: nothing of all this is done to what is in there
-# faces: the outline of a face that no breath tells of (src/data/scenes.json): finer than the rest.  less: the whole of it is made smaller, and stands that far from the top: the night goes on round it. Below zero: what is above goes out of the picture.  lays: another painting of the same place, and the outline of what is taken from it  tone: gamma, how far the lines stand out, white
+# less: the whole of it is made smaller, and stands that far from the top: the night goes on round it. Below zero: what is above goes out of the picture.  lays: another painting of the same place, and the outline of what is taken from it  sewn: a mouth with stitches that were painted finer than a dot of the print: the line of it, from one end to the other, with a stitch in every point between them, and how far each goes up and down  tone: gamma, how far the lines stand out, white
 GLOW = ([[.27, .66], [.34, .63], [.44, .66], [.47, .74], [.44, .82], [.27, .82]], .74)
 CANDLE = [[.322, .722], [.336, .722], [.342, .742], [.340, .756], [.320, .756], [.318, .742]]
 HORSES = [[0, .80], [.10, .785], [.17, .745], [.25, .725], [.33, .728], [.42, .695], [.52, .69], [.62, .69], [.72, .73], [.78, .77], [.86, .775], [.97, .77], [1, .80], [1, 1.2], [0, 1.2]]
@@ -52,7 +53,7 @@ CLOTH = ([[.13, .425], [.30, .40], [.42, .39], [.56, .44], [.70, .475], [.55, .5
 ALL, SHIRT = [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, .40], [.14, .39], [.32, .35], [.36, .345], [.40, .42], [.50, .56], [.58, .46], [.64, .345], [.68, .345], [.84, .39], [1, .42], [1, .72], [.80, .70], [.68, .76], [.56, .80], [.40, .78], [.24, .70], [0, .74]]
 # water, calm, eyering: photographs that Karl made before there was a game. calm is water without the dagger
 RAW = {'water': dict(src='water.jpg', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'calm': dict(src='water_b.png', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'eyering': dict(src='eyering.jpg', cap=[(ALL, .80)], tone=(.9, .9, .90)),
-       'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, .85, .92)),
+       'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, 1.15, .92)),
        'pool': dict(src='pool_2.png', over=[((330, 720), (460, 158), (62, 78)), ((300, 900), (440, 782), (74, 66))], tone=(.80, .9, .84)),
        'mud': dict(src='hand_4.png', closed='hand_4b.png', bare=[((286, 409), (295, 349), (42, 38))], hole=(.5165, .3385, .0290, .0135), tone=(.92, .95, .84)),
        'gift': dict(src='gift_1.png', tone=(.74, .9, .84)), 'gone': dict(src='gift_1b.png', tone=(.80, .9, .74)),
@@ -61,7 +62,7 @@ RAW = {'water': dict(src='water.jpg', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'c
        'guard': dict(src='guard_2.png', moved=[((.5365, .4665), (.768, .668), (.0195, .0215), 1.55, 9)], cap=[(ALL, .72)], tone=(.96, .9, .92)), 'fallen': dict(src='guard_2b.png', cap=[(ALL, .64)], tone=(.96, .9, .92)),
        'noble': dict(src='noble_2.png', cap=[(ALL, .40)], tone=(.84, .9, .86)),
        'flame': dict(src='flame_1.png', over=[((362, 432), (279, 436), (52, 76))], fix=[(.4885, .518, .042, .034)], moved=[((.4845, .408), (.4865, .4765), (.088, .066), 1, 0, 'light')], tone=(.84, .9, .94)),
-       'sewn': dict(src='sewn_2.png', cap=[(SHIRT, .50)], less=(.73, .02), tone=(.98, .9, .92)), 'scream': dict(src='sewn_2b.png', faces=PLACES['sewn']['breath']['head'], cap=[(SHIRT, .50)], less=(.73, .02), tone=(.98, .9, .92)),
+       'sewn': dict(src='sewn_2.png', cap=[(SHIRT, .50)], less=(.73, .02), sewn=([(.4375, .2396), (.4444, .2390), (.4661, .2374), (.4878, .2364), (.5095, .2365), (.5312, .2374), (.5521, .2390), (.5590, .2396)], .0117), tone=(.98, .9, .92)), 'scream': dict(src='sewn_2b.png', cap=[(SHIRT, .50)], less=(.73, .02), tone=(.98, .9, .92)),
        'wake': dict(src='wake_3.png', cap=[(ALL, .66)], less=(1, -.12), tone=(1.0, .9, .94)), 'bare': dict(src='wake_3b.png', cap=[(ALL, .66)], less=(1, -.12), tone=(1.0, .9, .94)),
        'bird': dict(src='bird_1.png', closed='bird_1b.png', cap=[(ALL, .62)], tone=(1.0, .95, .90)),
        'bones': dict(src='bones_1.png', lays=[('bones_1b.png', [[0, .505], [.30, .505], [.36, .49], [.42, .50], [.55, .50], [.58, .49], [.65, .53], [1, .55], [1, 1], [0, 1]])], fix=[(.4845, .4510, .012, .0065)], tone=(.86, .9, .84)), 'stare': dict(src='bones_1b.png', tone=(.86, .9, .84)),
@@ -82,51 +83,6 @@ def area(outline, blur, w=CW, h=CH, k=4):
     if not outline: return np.ones((h, w), np.float32)
     cv2.fillPoly(m, [np.int32([[x * w * k, y * h * k] for x, y in outline])], 255, cv2.LINE_AA)
     return cv2.resize(soft(m, blur * k), (w, h), interpolation=cv2.INTER_AREA) / 255
-
-
-# ---- the engraving. A painting is cut again in white strokes on black paper, like every other picture of the game: they go along what is there, wood, cloth, hair, and they are the wider the lighter it is.
-# WIDE: from one stroke to the next, about, in dots of W x H. HARD: how suddenly one ends, less is harder. MUCH: how much of the painting is said by them. FACE: what is left of that on a face, AWAY: and on what is far away. PALE: how light a stroke is where it is darkest: few of them that one sees, and black between them. DEEP: how much darker the dark gets. PEN: how strong the line is that goes round things
-WIDE, HARD, MUCH, FACE, AWAY, PALE, DEEP, PEN = 4.6, .34, .85, .55, .6, .36, .30, .45
-# Where nothing says which way they go they lean like the strokes of a right hand (LEAN, radians; SURE: how much it takes to turn them from there). WEAK: how faint a shape can be and still be followed
-LEAN, SURE, WEAK = -.6, .13, 5e-3
-
-
-def goes(a):
-    """Which way a stroke goes in every point: along what is there, and where there is nothing, or nothing but spots, along what is round it."""
-    b = soft(a, 1.6); gx, gy = cv2.Sobel(b, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(b, cv2.CV_32F, 0, 1, ksize=3); n = LEAN + np.pi / 2; t = [np.full(a.shape, SURE * v, np.float32) for v in (np.cos(n) ** 2, np.cos(n) * np.sin(n), np.sin(n) ** 2)]
-    for s, k in ((7, 1), (22, .8)):
-        q = [soft(v, s) for v in (gx * gx, gx * gy, gy * gy)]; all_ = q[0] + q[2] + WEAK; one = np.sqrt((q[0] - q[2]) ** 2 + 4 * q[1] ** 2) / all_; t = [v + k * one * u / all_ for v, u in zip(t, q)]
-    xx, xy, yy = (soft(v, 2.5) for v in t); w = .5 * np.arctan2(2 * xy, xx - yy); return (-np.sin(w)).astype(np.float32), np.cos(w).astype(np.float32)
-
-
-def along(v, tx, ty, far):
-    """The mean of v along them, that far to both sides."""
-    y0, x0 = np.mgrid[0:v.shape[0], 0:v.shape[1]].astype(np.float32); out = v.copy(); at = lambda m, x, y, how: cv2.remap(m, x, y, how, borderMode=cv2.BORDER_REFLECT_101)
-    for way in (1, -1):
-        x, y, dx, dy = x0.copy(), y0.copy(), tx * way, ty * way
-        for _ in range(far): x += dx; y += dy; nx, ny = at(tx, x, y, cv2.INTER_NEAREST), at(ty, x, y, cv2.INTER_NEAREST); s = np.where(nx * dx + ny * dy < 0, -1, 1).astype(np.float32); dx, dy = nx * s, ny * s; out += at(v, x, y, cv2.INTER_LINEAR)
-    return out / (2 * far + 1)
-
-
-def strokes(tx, ty):
-    """One beside the other, all as wide, along the flow: 0 in the middle of one, 1 between two, and as many points of each value."""
-    v = np.random.default_rng(1).normal(size=tx.shape).astype(np.float32); s = WIDE / 3.1; even = lambda q: q / (np.sqrt(soft(q * q, s * 7)) + 1e-6)
-    for _ in range(3): v = np.tanh(even(along(soft(v, s) - soft(v, s * 1.9), tx, ty, round(WIDE * 4.3))) * 1.1)
-    v = even(soft(v, s * .55)); q = np.sort(v[::7, ::7].ravel()); return np.interp(v.ravel(), q, np.linspace(0, 1, q.size)).reshape(v.shape).astype(np.float32)
-
-
-def cut(a, much, pen=1):
-    """much: how much of it is said by strokes. pen: how much of the line that goes round things"""
-    h, w = a.shape; big = lambda m: m if np.isscalar(m) else cv2.resize(m.astype(np.float32), (w * 2, h * 2), interpolation=cv2.INTER_LINEAR); b = cv2.resize(a.astype(np.float32), (w * 2, h * 2), interpolation=cv2.INTER_CUBIC); q = b; tx, ty = goes(b)
-    for _ in range(2): q = cv2.bilateralFilter(q, 0, .13, 6)                   # what only a photograph would show is gone before anything is cut
-    line = np.clip(1 + np.tanh(along(soft(q, 2) - .985 * soft(q, 3.2), tx, ty, 9) * 34), 0, 1); deep = lambda v: np.clip(v + DEEP * (v - .36) * 4 * v * (1 - v), 0, 1)
-    t = deep(np.clip(q / 1.04, 0, 1)); light = PALE + (1 - PALE) * t; there = light * np.clip((t / light - strokes(tx, ty)) / HARD + .5, 0, 1); k = big(much)
-    return cv2.resize(np.clip((deep(b) * (1 - k) + there * k) * (1 - PEN * big(pen) * (1 - line)), 0, 1).astype(np.float32), (w, h), interpolation=cv2.INTER_AREA)
-
-
-def engraved(a, d, faces=None):
-    fit = lambda m: cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR); face = fit(area(faces or d.get('breath', {}).get('head') or [[0, 0], [0, 0], [0, 0]], 3.2)); near = fit(parts(d)[:, CW:, 1])
-    return cut(a, MUCH * (1 - (1 - FACE) * face) * (AWAY + (1 - AWAY) * np.clip(near / .45, 0, 1)), 1 - .4 * face)
 
 
 # What is laid somewhere else is taken from the painting as it was before anything was painted over.
@@ -166,9 +122,14 @@ def picture(name, src, closed=False, bare=False):
     if 'less' in o:
         k, top = o['less']; b = cv2.resize(i, (round(W * k), round(H * k)), interpolation=cv2.INTER_AREA).astype(np.float32)[max(0, round(-H * top)):] / 255; bh, bw = b.shape; t, x = max(0, round(H * top)), (W - bw) // 2; a = cv2.copyMakeBorder(b, t, max(0, H - bh - t), x, W - bw - x, cv2.BORDER_REFLECT_101)[:H]
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); far = np.hypot(np.maximum(0, np.abs(xx - W / 2) - bw * .37) / (W * .16) * (bw < W), np.maximum(0, yy - t - bh * .80) / (H * .17)); far = np.clip(far, 0, 1); a = a * (1 - far) ** 1.2 + far * .02
+    if 'sewn' in o:
+        k, m = 4, np.zeros((H * 4, W * 4), np.uint8); at = lambda x, y: (round(x * W * k), round(y * H * k)); line, up = o['sewn']; xs, ys = zip(*line); q = .8 * cv2.resize(area([[min(xs), min(ys) - up], [max(xs), min(ys) - up], [max(xs), max(ys) + up], [min(xs), max(ys) + up]], .4), (W, H), interpolation=cv2.INTER_LINEAR)
+        a = a * (1 - q) + cv2.morphologyEx(a, cv2.MORPH_CLOSE, np.ones((5, 5))) * q; cv2.polylines(m, [np.int32([at(x, y) for x, y in line])], False, 255, 12, cv2.LINE_AA)
+        for x, y in line[1:-1]: cv2.line(m, at(x + .002, y - up), at(x - .002, y + up), 255, 10, cv2.LINE_AA)
+        a = a * (1 - .97 * cv2.resize(m, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255)
     g, lines, white = o['tone']
     a = np.clip(a / white, 0, 1) ** g
-    return engraved(np.clip(a + (a - soft(a, 1.6)) * lines + (a - soft(a, 14)) * .18, 0, 1), PLACES[name], o.get('faces'))
+    return np.clip(a + (a - soft(a, CRISP)) * lines * 2 + (a - soft(a, 14)) * .18, 0, 1)
 
 
 # What lies there, cut out as it is painted: the outline of it, without the hole in its middle.
@@ -208,7 +169,7 @@ def arm(src):
     M = cv2.getRotationMatrix2D((c, c), REST['turn'], REST['size']); M[0, 2] += REST['at'][0] - c; M[1, 2] += REST['at'][1] - c
     turned = lambda v: cv2.resize(cv2.warpAffine(v.astype(np.float32), M, (w * 2, h * 2), flags=cv2.INTER_AREA), (w, h), interpolation=cv2.INTER_AREA)
     g, m, there = turned(cv2.cvtColor(a[..., :3], cv2.COLOR_BGR2GRAY) / 255), turned(a[..., 3] / 255), turned(np.ones(a.shape[:2]))
-    v = np.clip((g - .04) / .80, 0, 1) ** 2.3; v = cut(np.clip(v + (v - soft(v, 1.3)) * 1.7 + (v - soft(v, 9)) * .45, 0, 1), MUCH)
+    v = np.clip((g - .04) / .80, 0, 1) ** 2.3; v = np.clip(v + (v - soft(v, 1.3)) * 1.7 + (v - soft(v, 9)) * .45, 0, 1)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32); k = np.clip((y - 330) / (h - 330), 0, 1); left, right = 57 - 35 * k - 6 * np.sin(y * .021 + 1) * k, 184 + 52 * k + 5 * np.sin(y * .017) * k
     noise = lambda r, c, seed: cv2.resize(np.random.default_rng(seed).random((r, c)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); u = np.clip((x - left) / (right - left), 0, 1) * 2 - 1
     slant, bent = y + u * 34 * np.sin(y * .012 + .7) + 26 * u * u, (noise(26, 6, 1) - .5) * 60; fold = np.sin((slant + bent) * .055) * .5 + np.sin((slant * 1.7 - bent * 1.3) * .047 + 2) * .5; z = np.sqrt(np.clip(1 - u * u, 0, 1))

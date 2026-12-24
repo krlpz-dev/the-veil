@@ -40,15 +40,26 @@ const LOOKS = [0.5, 2.1], TURNS = 0.085, MANY = 9, STITCHES = 5;                
 // round: how thick it is where it goes in, and how far from its middle that is: the water goes round it.  wet: how much of it has gone black, from the end that went in first.  light.  sway: how far its hem moves
 // n, of: which picture of how many, side by side (below zero: seen from the other side).  casts: how dark its shadow is
 const HOLD = { x: 0, y: 0.5, tall: 0, turn: 0, line: null, side: 1, round: [0, 0.07], wet: 0, light: 1, sway: 0, n: 0, of: 1, casts: 1 };
+// A painting is printed in larger dots than the words, and in four inks that are far from each other, like the engravings: one has to see that it is a print, and never take it for a photograph.
+// BROAD: how large a dot is, css px. TONE, GIVES: the four, and the light each of them gives. WAS: the light of the five of the Lady (vapour.js), a painting stays as light as it would be in those. LESS: a little darker than that, there are dots even in what is lit the most.
+const BROAD = 2.2, broad = () => Math.max(grid.k, Math.round(BROAD * grid.dpr));
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t);
 
 const TEXT = /* glsl */`
+// Which size of the painting is read, 1024 high: a little sharper than its dots are, the screen hides what that costs.
+#define FAR max(0., log2(724. / uFit.z))
 uniform sampler2D uScene, uParts; uniform vec3 uFit; uniform float uWide;     // the painting | what moves in it, two cells | where its left top corner is, how tall it is, in dots | its width for a height of one
 uniform vec4 uGo, uLamp;                                                     // how much has come out of the dark, how far his lids are down, how dark it is where things lie, 1 when the night begins beside it | the flame: where, how large, how strong it is now
 uniform vec4 uS0, uS1, uS2, uE0, uE1, uBreath; uniform vec2 uLean;             // from where it hangs, how far it is turned, how large it is | an eye | his chest: where, how full it is, how far that lifts his head | how far one leans
+const vec3 TONE[4] = vec3[4](INK[0], vec3(34., 55., 53.) / 255., vec3(102., 128., 116.) / 255., vec3(236., 230., 208.) / 255.);
+const float GIVES[4] = float[4](.0012, .0293, .1981, .7954), WAS[5] = float[5](.0012, .0239, .1647, .584, .9042), LESS = .85;
+void prints(vec2 p, float v) {
+  float t = clamp(v, 0., 1.) * 4.; int i = int(min(t, 3.)); float l = mix(WAS[i], WAS[i + 1], t - float(i)) * LESS; int n = l < GIVES[1] ? 0 : l < GIVES[2] ? 1 : 2; ivec2 c = ivec2(p) & 3;
+  o = vec4(TONE[n + int(step((SCREEN[c.y * 4 + c.x] + .5) / 16., (l - GIVES[n]) / (GIVES[n + 1] - GIVES[n])))], 1.);
+}
 vec3 part(vec2 w, float n) { return textureLod(uParts, vec2((clamp(w.x, .008, .992) + n) * .5, clamp(w.y, .004, .996)), 0.).rgb; }
 vec2 swing(vec2 w, vec4 s, float k) { vec2 r = (w - s.xy) * vec2(uWide, 1.); float a = s.z * k, c = cos(a), d = sin(a); return s.xy + vec2(c * r.x + d * r.y, c * r.y - d * r.x) / vec2(uWide, 1.) / mix(1., s.w, k); }
-float seen(vec2 w) { return textureLod(uScene, w, max(0., log2(1024. / uFit.z))).r; }
+float seen(vec2 w) { return textureLod(uScene, w, FAR).r; }
 #ifdef POOL
 uniform vec4 uPool; uniform vec3 uDrop;                                      // black water: its middle, how flat one sees it, half its width | what has touched it: since when, how hard; how much of its light is gone
 // The rings that were painted on it go outwards without an end: two pictures of them take over from each other. Whatever touches it sends its own after them.
@@ -65,14 +76,14 @@ uniform sampler2D uAfter; uniform vec4 uFold;                                // 
 #ifdef DROPS
 // A cloth that is pulled off. Its upper edge comes down, one side before the other, and what was behind it is there. k: how much of this point belongs to it.
 float closes(vec2 w, float k) {
-  float c = uFold.x, l = max(0., log2(1024. / uFit.z)); if (c <= 0.) return textureLod(uScene, clamp(w, .002, .998), l).r; float after = textureLod(uAfter, clamp(w, .002, .998), l).r, e = clamp(c * 1.7 - (w.x - .24) * 1.1, 0., 1.); e *= e;
+  float c = uFold.x, l = FAR; if (c <= 0.) return textureLod(uScene, clamp(w, .002, .998), l).r; float after = textureLod(uAfter, clamp(w, .002, .998), l).r, e = clamp(c * 1.7 - (w.x - .24) * 1.1, 0., 1.); e *= e;
   vec2 p = w; p.x += (mist(vec2(w.y * 2.6 - c * 1.7, 1.3)) - .5) * .16 * e * (1. - e) * 4.; float up = uFold.y - w.y; if (up > 0.) { p.y = uFold.y - up / mix(1., uFold.z, e); k = smoothstep(.35, .6, part(p, 1.).b) * step(0., p.y); }
   return mix(after, textureLod(uScene, clamp(p, .002, .998), l).r * (1. - .30 * e), k * smoothstep(1., .92, c));
 }
 #else
 // k: how much of this point belongs to what closes. The open one shrinks towards that line, the closed one was longer than it is: they meet halfway, and one eats into the other.
 float closes(vec2 w, float k) {
-  float c = uFold.x, y = uFold.y - w.y, l = max(0., log2(1024. / uFit.z)), n = mist(w * vec2(2.7, 4.1)) * .34; vec2 p = w, q = w; if (y > 0.) { p.y = uFold.y - y / mix(1., mix(1., uFold.z, c), k); q.y = uFold.y - y / mix(1., mix(uFold.w, 1., c), k); }
+  float c = uFold.x, y = uFold.y - w.y, l = FAR, n = mist(w * vec2(2.7, 4.1)) * .34; vec2 p = w, q = w; if (y > 0.) { p.y = uFold.y - y / mix(1., mix(1., uFold.z, c), k); q.y = uFold.y - y / mix(1., mix(uFold.w, 1., c), k); }
   return mix(textureLod(uScene, clamp(p, .002, .998), l).r, textureLod(uAfter, clamp(q, .002, .998), l).r, smoothstep(.20 + n, .46 + n, c));
 }
 #endif
@@ -289,7 +300,7 @@ void main() {
 #ifdef COVERS
   covers(p, v);
 #endif
-  ink(p, v);
+  prints(p, v);
 }`;
 
 // Only what there is in a painting is asked of the card.
@@ -323,7 +334,7 @@ export class Scene {
   looks(k, wait = 1) { const o = this.a.find((q) => q.s.looks); if (!o) return; o.side = k; o.next = wait; o.aim = (Math.random() * 2 - 1) * o.s.most * 0.4; }
   // As tall as the screen. A narrow screen cuts its sides, on a wide one the night begins beside it. fits: what has to stay on the screen, from its middle, in parts of its width.
   fit() {
-    const { ui, air } = this; air.fit(ui.vw, ui.vh); const tall = Math.max(ui.vh, 1), w = tall * this.wide; this.tall = tall; this.x = (ui.vw - w) / 2; this.y = 0; this.beside = w < ui.vw - 2 ? 1 : 0; air.canvas.style.display = ''; air.canvas.style.opacity = 1; return this;
+    const { ui, air } = this; air.fit(ui.vw, ui.vh, broad()); const tall = Math.max(ui.vh, 1), w = tall * this.wide; this.tall = tall; this.x = (ui.vw - w) / 2; this.y = 0; this.beside = w < ui.vw - 2 ? 1 : 0; air.canvas.style.display = ''; air.canvas.style.opacity = 1; return this;
   }
   // How much nearer one has come, and what that does to a point of it.
   get zoom() { return (1 + NEARER * soft(clamp(this.t0 / SLOW))) * (1 + BENDS * this.nears) * (1 + 0.012 * this.shock); }
@@ -332,7 +343,7 @@ export class Scene {
   at(x, y, near = 0.5) { const z = this.zoom, l = this.lean || [0, 0], X = this.x + x * this.wide * this.tall, Y = this.y + y * this.tall, fx = this.ui.vw / 2, fy = this.y + FACE * this.tall; return { x: fx + (X - fx + l[0] * (near - 0.5) * this.tall) * z, y: fy + (Y - fy + l[1] * (near - 0.5) * this.tall) * z + SINKS * this.nears * this.tall }; }
   holds(n, what, o) { this.air.keep('uHeld' + n, what); this.held[n] = { ...HOLD, ...o }; this.text = text(this.d, true); return this.held[n]; }
   draw(dt) {
-    const { ui, air, d } = this, dot = grid.k / grid.dpr, z = this.zoom; this.t += dt; this.t0 += dt; const { t } = this;
+    const { ui, air, d } = this, { dot } = air, z = this.zoom; this.t += dt; this.t0 += dt; const { t } = this;
     // What hangs has its own beat. Whatever is moved in front of it makes it swing more, for a while.
     this.rush = Math.max(0, this.rush - dt * 0.55); for (const o of this.a) { const most = ((o.s.most * Math.PI) / 180) * (o.on += (o.to - o.on) * Math.min(1, dt * EASES)); if (o.s.shakes) { o.a = most * (Math.sin(t * 39) * 0.45 + Math.sin(t * 57 + 1.3) * 0.35 + Math.sin(t * 21 + 0.7) * 0.5) * (0.6 + 0.4 * Math.sin(t * 0.9)) * (1 + 2 * this.rush); continue; } if (o.s.away) { o.a = most * Math.sin((this.t0 / o.s.beat) * 2 * Math.PI); o.k = 1 - o.s.away * (1 - Math.exp((-2.4 * this.t0) / GOES)); continue; }
       if (o.s.looks) { if ((o.next = (o.next ?? 0.9) - dt) < 0) { o.next = LOOKS[0] + Math.random() * (LOOKS[1] - LOOKS[0]); if (Math.random() < 0.6) o.side = -(o.side || 1); o.aim = (Math.random() * 2 - 1) * o.s.most; } this.look = clamp(this.look + Math.sign((o.side || 1) - this.look) * Math.min(Math.abs((o.side || 1) - this.look), (dt * 2) / TURNS), -1, 1); o.a += (((o.aim || 0) * Math.PI) / 180 - o.a) * Math.min(1, dt * 26); continue; }
