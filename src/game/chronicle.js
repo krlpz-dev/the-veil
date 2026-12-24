@@ -1,4 +1,5 @@
 import { CARDS } from '../data/cards.js';
+import { SCHOLARS } from '../data/seldom.js';
 import { LIT } from '../data/spells.js';
 import { WEAPONS } from '../data/weapons.js';
 import { voidOf } from '../data/taint.js';
@@ -17,7 +18,7 @@ export class Chronicle {
   constructor(ctx, p = profile) {
     this.ctx = ctx; this.p = p; this.wait = 0; this.life(); const mine = (f) => (e) => { if (e.hero === ctx.hero) f.call(this, e); };
     const on = { kill: this.kill, hit: this.hit, sever: this.sever, notice: (e) => this.sees(e.who), former: (e) => this.sees(e.who), mood: (e) => this.sees(e.who), parry: mine(this.parry), perfect: () => p.add('asides'), clear: this.clear, hurt: mine(this.hurt),
-      wound: mine(() => p.add('wounds')), healed: mine(() => p.add('healed')), break: mine(() => p.add('broke')), use: mine((e) => { if (e.what === 'done') p.add('used'); }), cast: mine(this.cast), learnt: mine((e) => p.finds('spells.' + e.id)),
+      wound: mine(() => p.add('wounds')), healed: mine(() => p.add('healed')), break: mine(() => p.add('broke')), use: mine((e) => { if (e.what === 'done') p.add('used'); }), cast: mine(this.cast), given: mine((e) => p.finds(pageOf(e.thing))), learnt: mine((e) => p.finds('spells.' + e.id)),
       level: (e) => { p.add('levels'); p.most('level', e.level); }, notch: (e) => p.most('rank', e.n), card: this.card, things: this.things, coins: (e) => { if (e.n > 0) p.add('coins', e.n); p.most('coins', e.all); }, trade: (e) => p.add(e.what),
       hunt: (e) => { if (e.state === 'over' && ctx.hero.alive) p.add('hunts'); }, rift: (e) => { const k = { open: 'rifts', hand: 'dips', cape: 'capes' }[e.what]; if (k) p.add(k); }, eye: (e) => { if (e.state === 'open') p.add('watched'); }, search: mine(() => p.add('searched')),
       life: () => { this.life(); p.add('lives'); this.day(); this.place(ctx.build); p.save(); }, zone: this.zone, death: () => this.ends('deaths'), ending: this.ending, deed: this.deed };
@@ -59,7 +60,7 @@ export class Chronicle {
   // ---- the road -----------------------------------------------------------------------------------------------------------
   place(build) {
     const { p, ctx } = this, { run } = ctx; this.here = { hurt: false, kills: 0, fought: ctx.director?.alive > 0 }; if (!build) return;
-    p.finds(build.camp ? 'fires.feu_' + build.camp : `${build.biome}.${build.biome}_${build.scene}`); if (run) { p.most('step', run.step); p.most('regard', run.regard.level); }
+    p.finds(build.camp ? 'fires.feu_' + build.camp : SCHOLARS.includes(build.scene) ? 'erudits.erudits_' + build.scene : `${build.biome}.${build.biome}_${build.scene}`); if (run) { p.most('step', run.step); p.most('regard', run.regard.level); }
   }
   // The first place of a life is built before it begins (run.js): it is only seen when he opens his eyes.
   zone({ build }) {

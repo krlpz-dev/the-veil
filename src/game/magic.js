@@ -27,7 +27,7 @@ export class Magic {
   learn(id, place = null) {
     const { things, bus } = this.ctx, t = { kind: 'spell', id, uses: this.most(id), wait: 0 }; let had = place && things.get(place); if (this.knows(id)) return null;
     const lit = this.known.find((q) => q.id === LIT); if (lit) { things.lose(lit); bus.emit('quenched', { hero: this.ctx.hero }); if (place) had = things.get(place); }      // both cannot be in one hand
-    if (had) things.lose(had); const p = things.accept(t); if (p) { this.last = id; if (id !== LIT) bus.emit('learnt', { hero: this.ctx.hero, id, place: p, lost: had?.id || null }); } return p;
+    if (had) things.lose(had); const p = things.accept(t); if (p) { this.last = id; if (id === LIT) bus.emit('given', { hero: this.ctx.hero, thing: t }); else bus.emit('learnt', { hero: this.ctx.hero, id, place: p, lost: had?.id || null }); } return p;
   }
   // This one has killed, and it is his again (relics.js).
   returns(id) { const t = this.known.find((q) => q.id === id); if (t) { t.uses = Math.min(this.most(id), t.uses + 1); t.wait = 0; } }

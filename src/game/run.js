@@ -193,7 +193,7 @@ export class Run {
     this.co.run(this.pass(exit, sent));
   }
   // Who follows, what hunts, and the place behind this edge.
-  onward(exit) { const { kit, director } = this.ctx; this.hunt.follow(); const followers = director.followers || [], next = this.ledge.after(this.meets.locks(kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level))); return { followers, next: this.lake.after(next, followers.length > 0 || this.hunt.pack.length > 0), pack: this.hunt.pack, near: this.hunt.near }; }
+  onward(exit) { const { kit, director } = this.ctx; this.hunt.follow(); const followers = director.followers || [], chased = followers.length > 0 || this.hunt.pack.length > 0, next = this.ledge.after(this.meets.locks(kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level)), chased); return { followers, next: next.rare ? next : this.lake.after(next, chased), pack: this.hunt.pack, near: this.hunt.near }; }
   // sent: the same, already decided for all of them (src/net/net.js).
   *pass(exit, sent) {
     const { ctx, g } = this, { director, kit } = ctx, from = ctx.build?.biome, a = BIOMES[from]?.air;

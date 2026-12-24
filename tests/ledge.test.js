@@ -85,3 +85,19 @@ test('behind the door is the hall; the flame is given there, once, and with it h
   assert.equal(t.uses, 0); magic.onZone(); assert.equal(t.uses, 0, 'only a fire lights it again'); magic.mend(); assert.equal(t.uses, 1);
   let out = 0; const off = bus.on('quenched', () => out++); magic.learn('tear'); off(); assert.equal(out, 1); assert.deepEqual(magic.known.map((q) => q.id), ['tear']); g.dispose();
 });
+
+test('in a life: whoever carries the flame comes out on the ledge two places later at the latest, walks through the four places, and finds the way where he had left it', () => {
+  const nodes = (g) => g.run.plan.steps.flat(), next = (g) => g.run.onward(g.ctx.build.exits[0]).next, build = (g, n) => { g.run.co.clear(); g.run.build(n); g.run.state = 'place'; g.run.playing = true; g.ctx.enemies.length = 0; };
+  let cliffs = 0; for (let seed = 1; seed <= 12; seed++) {
+    const { g } = there(null, seed), { run, ctx } = g; for (const n of nodes(g)) delete n.rare; run.lake.due = true; Object.defineProperty(run, 'tried', { value: false }); run.boons.warms(); let l = 0, was = ctx.build.biome, n = next(g); while (!n.rare && l < 5) { was = n.biome; build(g, n); l++; n = next(g); }
+    assert.ok(n.rare === 'chateau' && n.scene === 'neige', `${seed}: never`); assert.ok(l <= 2, `${seed}: after ${l}`); if (l < 2) cliffs++; assert.ok(!run.lake.due); const goes = n.exits[0].to, warm = run.boons.warm;
+    const seen = []; for (;;) { build(g, n); seen.push(ctx.build.scene); if (n.scene === 'chateau') run.gate.open = true; else run.ledge.seen = true; n = next(g); if (n.scene === 'salle' && seen.at(-1) === 'salle') assert.fail('twice'); if (!n.rare) break; }
+    assert.deepEqual(seen, ['neige', 'montee', 'chateau', 'salle'], `${seed}`); assert.equal(n.id, goes, 'the way goes on'); assert.equal(run.boons.warm, warm, 'it burns as long as he is there'); assert.ok(ctx.meta.road.lives['place.chateau'] !== undefined, 'remembered'); build(g, n); assert.ok(!next(g).rare, 'once'); g.dispose();
+  }
+  assert.ok(cliffs > 0);
+});
+
+test('nobody is led there without the flame, with what the void has kept, while something is after him, or twice in ten lives', async () => {
+  const { Ledge } = await import('../src/game/ledge.js'), n = { id: '4a', biome: 'falaises', kind: 'solitude', exits: [] }, goes = ({ warm = 3, top = 1, meta = { runs: 20, road: { lives: {} } }, chased = false, busy = false, here = 'foret', next = n } = {}) => new Ledge({ boons: { warm }, gate: {}, ctx: { mind: { top }, meta, net: { busy }, build: { biome: here }, stage: { post: {} } } }).after(next, chased).scene === 'neige', wood = { ...n, biome: 'foret' };
+  assert.ok(goes()); assert.ok(!goes({ warm: 0 })); assert.ok(!goes({ top: 0.9 })); assert.ok(!goes({ chased: true })); assert.ok(!goes({ busy: true })); assert.ok(!goes({ here: 'cour' })); assert.ok(!goes({ meta: { runs: 20, road: { lives: { 'place.chateau': 12 } } } })); assert.ok(!goes({ next: wood })); assert.ok(goes({ next: wood, warm: 2 })); assert.ok(goes({ next: { ...n, biome: 'cour' } }));
+});

@@ -1,5 +1,6 @@
 import { ITEMS } from '../data/items.js';
 import { RELICS as KINDS } from '../data/relics.js';
+import { CASTLE } from '../data/seldom.js';
 import { RELICS } from '../data/texts.js';
 import { WORKS } from './works.js';
 
@@ -32,7 +33,7 @@ export class Boons {
   // The same as what one learns from a black page (works.js): one more of it, that does not end by itself.
   covers() { const { ctx } = this, w = WORKS.rubbed(ctx, ctx.hero, { lasts: COVERED }, { power: 1 }); this.work = w; ctx.magic.running.push(w); }
   enter(build) {
-    if (build.kind === 'feu') this.wake = false; if (this.guard > 0) this.guard--; if (this.warm > 0) this.warm--; if (this.sewn > 0 && !--this.sewn) this.ctx.audio?.stuff?.('snap', { dur: 0.3, gain: 0.4, rate: 1.5 }); if (!this.covered) return; if (this.crossed || build.kind === 'boss') { this.covered = false; return; }
+    if (build.kind === 'feu') this.wake = false; if (this.guard > 0) this.guard--; if (this.warm > 0 && this.run.node?.rare !== CASTLE) this.warm--; if (this.sewn > 0 && !--this.sewn) this.ctx.audio?.stuff?.('snap', { dur: 0.3, gain: 0.4, rate: 1.5 }); if (!this.covered) return; if (this.crossed || build.kind === 'boss') { this.covered = false; return; }
     this.crossed = (build.spawns || []).some((s) => !s.still); this.covers();
   }
   // His lips are sewn: this one stays where it is. Herbs he can still lay on a wound (player.js).

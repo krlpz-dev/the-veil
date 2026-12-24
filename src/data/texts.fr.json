@@ -1797,7 +1797,11 @@
       "line": "Une petite flamme, reçue des érudits. Elle ne brûle pas.",
       "effect": "Soigne vous et ceux qui sont près de vous, éclaire un moment et fait hésiter les Écorchés. Se rallume au feu de camp.",
       "says": "La flamme reste dans votre main.",
-      "gone": "Vous avez lu une page noire, et la flamme s’est éteinte."
+      "gone": "Vous avez lu une page noire, et la flamme s’est éteinte.",
+      "master": [
+        "Vous avez traversé l’enfer, et votre intention est restée noble.",
+        "Je le sens. Je peux vous confier ceci."
+      ]
     },
     "tear": {
       "name": "Trait du vide",
@@ -3369,7 +3373,12 @@
       "feu_vigie": "Le feu du guetteur",
       "feu_planches": "Le feu de planches",
       "feu_tombes": "Le feu entre les tombes",
-      "cour_boss": "La dernière cour"
+      "cour_boss": "La dernière cour",
+      "erudits_neige": "La corniche",
+      "erudits_montee": "Les nobles égarés",
+      "erudits_chateau": "La porte",
+      "erudits_salle": "La grande salle",
+      "erudits_lueur": "La flamme"
     },
     "title": "Grimoire",
     "profile": "Profil",
@@ -3418,7 +3427,8 @@
       "items": "Petits objets",
       "spells": "Sorts",
       "bones": "Os noirs",
-      "cards": "Cartes"
+      "cards": "Cartes",
+      "erudits": "La flamme"
     },
     "kins": {
       "combat": "Combat",

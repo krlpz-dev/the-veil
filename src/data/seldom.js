@@ -31,6 +31,8 @@ export const PLACES = {
   // name: { land, scene, kind, often }
   cercle: { land: 'foret', scene: 'cercle', kind: 'meute', often: 0.15 },                      // some of the flayed round a breach: game/circle.js
 };
+// The castle of the scholars (src/game/ledge.js): node.rare, and its four places in the order one walks through them.
+export const CASTLE = 'chateau', SCHOLARS = ['neige', 'montee', 'chateau', 'salle'];
 export const LAKE = 0.25;       // the lake of the White Lady (src/game/lake.js): how many of the lives may lead to it, if it is long ago. There has to be a quiet wood on the way: one in nine does
 // The very first rare thing that happens to whoever plays, in all his lives, is one of these, no matter which: early in his next life, and in every one until he has got there. No stranger, no sign and no painting before it. It waits until all of them are in PLACES. Somebody who has already met many others gets it as well.
 export const FIRST = ['cloche', 'cercle', 'procession'];

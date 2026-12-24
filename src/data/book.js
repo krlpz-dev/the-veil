@@ -12,7 +12,7 @@ import { GEAR } from './wear.js';
 import { RELICS } from './relics.js';
 import { JEWELS } from './jewels.js';
 import { ITEMS, LAID, PIECES, TRINKETS } from './items.js';
-import { BONES, SPELLS } from './spells.js';
+import { BONES, LIT, SPELLS } from './spells.js';
 import { CARDS } from './cards.js';
 
 const { BOOK } = T, scenes = Object.keys(T.BOOK.places);
@@ -25,6 +25,8 @@ const things = (id, ids, words) => ({ id, of: 'thing', list: list(id, ids, words
 export const CHAPTERS = [
   ...LANDS.map((l) => ({ id: l, of: 'place', big: true, list: list(l, scenes.filter((k) => k.startsWith(l + '_')), (k) => ({ name: BOOK.places[k], line: T.SIGHTS[k]?.lines[0] || '' }), (k) => ({ art: 'place_' + k })) })),
   { id: 'fires', of: 'place', big: true, list: list('fires', scenes.filter((k) => k.startsWith('feu_')), (k) => ({ name: BOOK.places[k], line: T.SIGHTS[k]?.lines[0] || '' }), (k) => ({ art: 'place_' + k })) },
+  // The castle of the scholars and what they give (src/game/ledge.js): on no plan, so it has a chapter of its own, and nobody needs it to have seen every place of a country.
+  { id: 'erudits', of: 'place', big: true, list: list('erudits', scenes.filter((k) => k.startsWith('erudits_')), (k) => ({ name: BOOK.places[k], line: k === 'erudits_' + LIT ? T.SPELLS[LIT].line : '' }), (k) => ({ art: 'place_' + k })) },
   { id: 'people', of: 'person', big: true, list: [...list('people', Object.keys(MEETS), (k) => T.VOICES[k] || T.ENCOUNTERS[k], (k) => ({ art: 'person_' + k })), ...list('people', ROAD, (k) => BOOK.people[k], (k) => ({ art: 'person_' + k }))] },
   { id: 'foes', of: 'foe', big: true, list: list('foes', FOES.filter((k) => !BOSSES.includes(k)), (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },
   { id: 'beasts', of: 'foe', big: true, list: list('beasts', BEASTS, (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },
@@ -42,5 +44,5 @@ const ALL = new Map(CHAPTERS.flatMap((c) => c.list.map((e) => [e.key, e])));
 export const entry = (key) => ALL.get(key) || null, PAGES = ALL.size;
 // The page of something he has in his hand.
 const KIND = { weapon: 'arms', wear: 'gear', item: 'items', piece: 'items', fire: 'items', trinket: 'items', spell: 'spells', bone: 'bones' };
-export const pageOf = (t) => (t.kind === 'relic' ? (JEWELS[t.id] ? 'jewels.' : 'relics.') + t.id : `${KIND[t.kind] || 'items'}.${t.id}`);
+export const pageOf = (t) => (t.id === LIT ? 'erudits.erudits_' + LIT : t.kind === 'relic' ? (JEWELS[t.id] ? 'jewels.' : 'relics.') + t.id : `${KIND[t.kind] || 'items'}.${t.id}`);
 export const foePage = (type) => `${BOSSES.includes(type) ? 'bosses' : ENEMIES[type]?.beast ? 'beasts' : 'foes'}.${type}`;

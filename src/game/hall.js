@@ -3,9 +3,9 @@ import { LIT } from '../data/spells.js';
 import { kneels, reads, rises } from './reach.js';
 
 // The great hall of the scholars (src/world/salle.js). The colours that the snow had taken come back while he walks in, and nobody there means him any harm.
-// When he comes up to the oldest of them, behind the fire, the old man opens his eyes, holds out his burnt hands, and what burns in them is his from then on: a gesture (LIT, src/data/spells.js). His wounds close.
+// When he comes up to the oldest of them, behind the fire, the old man opens his eyes, says what he sees in him, holds out his burnt hands, and what burns in them is his from then on: a gesture (LIT, src/data/spells.js). His wounds close.
 // It is given once. Nobody has to take it: the small door is open all the time.
-const NEAR = 3, WALKS = 1.7, LATE = 5, WARMS = 5;                                   // metres from the old man; metres a second; seconds he has to get there; seconds until every colour is back
+const NEAR = 3, WALKS = 1.7, LATE = 5, WARMS = 5, SAYS = 3.8;                                   // metres from the old man; metres a second; seconds he has to get there; seconds until every colour is back; seconds for each of the two things he says
 const COLD = 0.6, HANDS = { x: 0.33, y: 0.9 }, FLAME = { radius: 3, intensity: 0.6, color: [1, 0.66, 0.34] };       // how much colour is still missing when he comes in; where the painted hands are
 
 export class Hall {
@@ -27,7 +27,8 @@ export class Hall {
   *gives() {
     const { run, at } = this, { hero, stage, audio, ui, wounds, growth, mind, magic } = this.ctx, from = run.g.time, still = () => hero.alive && hero.phase === 'free', { x, z } = at.to, side = at.flip ? 1 : -1;
     run.hold(); run.look((at.x + x) / 2, at.z + 0.3, 0.7, 1.3); hero.auto = { x, z, speed: WALKS }; yield () => !still() || run.g.time - from > LATE || Math.hypot(x - hero.x, z - hero.z) < 0.25; hero.auto = null;
-    hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); this.shows('master_looks'); yield 0.9; if (hero.alive) kneels(hero); yield 0.9;
+    hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); this.shows('master_looks'); yield 0.9; if (hero.alive) kneels(hero); yield 0.6; for (const line of this.words.master || []) { run.lines.busy = 0; run.lines.say(line, SAYS, 'low', 6); yield SAYS + 0.5; }      // nobody hurries him
+   
     const p = { x: at.x + side * HANDS.x, y: HANDS.y, z: at.z + 0.12 }; this.shows('master_gives'); audio.stuff?.('cloth', { dur: 0.3, gain: 0.3 }); yield 0.5;
     const flame = this.keeps(stage.fx?.flame?.(p, 2.2, 'candles')), light = this.keeps(stage.pale?.(p.x, p.y + 0.3, p.z + 0.4, FLAME)); audio.stuff?.('strike', { dur: 0.4, gain: 0.25, rate: 0.7 }); yield 1.1;
     yield* reads(run, ui.vision({ art: 'scholars_hands', pace: 'look' }), () => hero.alive);

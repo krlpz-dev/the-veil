@@ -47,7 +47,7 @@ export const BIOMES = {
   cour: {
     ground: ['cobbles', 'grass', 'dirt', 'flags'],
     abyss: true,
-    sky: [0.05, 0.055, 0.09], under: [0.018, 0.018, 0.03], moon: [0.1, 0.11, 0.19], fog: [0.05, 0.055, 0.075], mist: 0.4, night: 2, hue: [1, 1, 1], glow: 1,
+    sky: [0.05, 0.055, 0.09], under: [0.018, 0.018, 0.03], moon: [0.1, 0.11, 0.19], fog: [0.014, 0.015, 0.02], mist: 0.24, night: 0.26, hue: [1, 1, 1], glow: 0.55,
     dust: [0.31, 0.3, 0.28], falls: 'dust',
     air: { kind: 'dark', color: [0.004, 0.004, 0.006] }, ambience: 'amb_crypt', step: 'step_stone',
   },
