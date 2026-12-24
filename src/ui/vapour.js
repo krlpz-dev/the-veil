@@ -156,7 +156,7 @@ export class Vapour {
   // k: screen pixels per dot. The Lady has those of the rest of the interface: she is one of the engravings of the game.
   fit(vw, vh, k = grid.k) {
     this.dot = k / grid.dpr; this.w = Math.ceil(vw / this.dot); this.h = Math.ceil(vh / this.dot);
-    const { canvas: c, w, h } = this; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.style.width = w * this.dot + 'px'; c.style.height = h * this.dot + 'px'; return this;
+    const { canvas: c, w, h } = this; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.style.width = w * this.dot + 'px'; c.style.height = h * this.dot + 'px'; c.style.left = c.style.top = 0; c.style.transform = ''; return this;
   }
   // She comes as soon as she is there. The wood follows: `deep` says so, and `wood` is kept. Asked twice, it is done once.
   load(base) { return (this.asked ||= this.get(base)); }

@@ -24,7 +24,6 @@ import { vision } from './vision.js';
 import { dip } from './dip.js';
 import { meet } from './meet.js';
 import { coins } from './purse.js';
-import { Stone } from './stone.js';
 import { grace } from './grace.js';
 import { hint } from './hint.js';
 import { tale } from './tale.js';
@@ -54,7 +53,8 @@ const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', '
 //   await ui.cards()                                  a level is owed: three cards, he takes one: cards.js
 //   ui.powers     what he learns, the mark of a level, and the cards he uses with his thumb: powers.js
 //   ui.quick      what he can use at once, in the corner: quick.js
-//   ui.pause      true while the interface holds the game (pause, phone on its side)
+//   ui.pause      true while the interface holds the game
+//   ui.flat       the phone lies on its side: wide and low. Every screen has its own way of being laid out then, and goes from one to the other where it stands: el.refit()
 //   ui.looks()    what he carries: pack.js.  ui.hold()  the pause.  ui.busy: a screen is open.  ui.settings, ui.onSetting(key, value), ui.buzz(ms)
 export class UI {
   constructor(root, { texts, audio = null, base = 'assets/', settings = null, onSetting = null } = {}) {
@@ -66,20 +66,19 @@ export class UI {
     const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = texts?.tongue || 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
     this.fonts = this.loadFonts(); this.measure();
-    signs(this.base); this.makeTurn(); this.makePeek(); this.quick = new Quick(this); this.powers = new Powers(this); this.listen();
+    signs(this.base); this.turn = document.createComment(''); this.root.append(this.turn); this.makePeek(); this.quick = new Quick(this); this.powers = new Powers(this); this.listen();
     if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound;
   }
 
   // ---- state shared with the game
   get busy() { return !!this.screen; }
-  get pause() { return this.held || this.turned; }
-  get turned() { return this.sideways && this.sideways.matches; }
+  get pause() { return this.held; }
   get settings() { return this.values; }
   set settings(v) { Object.assign(this.values, v || {}); if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound; }
   setSetting(key, value) { this.values[key] = value; if (key === 'sound' && this.audio && 'on' in this.audio) this.audio.on = value; this.onSetting?.(key, value); }
   // The other language, from now on. Whoever shows something writes it again by himself.
   speaks(id) { this.texts.speak(id); this.names(); this.setSetting('tongue', id); }
-  names() { const { tongue, UI: T } = this.texts; this.root.lang = document.documentElement.lang = tongue; this.told.textContent = T.rotate; }
+  names() { const { tongue } = this.texts; this.root.lang = document.documentElement.lang = tongue; }
   buzz(p = 8) { if (!this.values.vibration) return; try { navigator.vibrate?.(p); } catch { /* not allowed yet */ } }
   sound(name, o) { try { this.audio?.play?.(name, o); } catch (e) { console.warn(e); } }
 
@@ -184,8 +183,8 @@ export class UI {
     if (old) { old.run?.stop(); const from = old.say.v; this.clock.run(0.22, (k) => old.say.fade(Math.max(k, 1 - from))).then(() => old.say.el.remove()); }
     if (!text) return; this.noted?.();
     const say = new Say(text, 'gothic whisper'), me = { say }; this.line = me; this.root.insertBefore(say.el, this.turn);
-    const h = this.vh, y = where === 'high' ? 0.16 : where === 'mid' ? 0.6 : 0.8;
-    say.el.style[where === 'high' ? 'top' : 'bottom'] = where === 'high' ? `calc(${Math.round(h * y)}px + var(--t))` : `calc(${Math.round(h * (1 - y))}px + var(--b))`;
+    const y = where === 'high' ? 0.16 : where === 'mid' ? 0.6 : 0.8;
+    say.el.style[where === 'high' ? 'top' : 'bottom'] = where === 'high' ? `calc(${y * 100}% + var(--t))` : where === 'low' ? 'calc(var(--say, 20%) + var(--b))' : `calc(${Math.round((1 - y) * 100)}% + var(--b))`;
     say.el.setAttribute('role', 'status');
     const come = 0.28 + 0.045 * say.words.length;
     me.run = this.clock.add((dt, t) => {
@@ -212,6 +211,7 @@ export class UI {
 
   measure() {
     const r = this.root?.getBoundingClientRect(); this.vw = (r && r.width) || innerWidth || 390; this.vh = (r && r.height) || innerHeight || 844;
+    this.flat = this.vh < 560 && this.vw > this.vh * 1.25; this.root.classList.toggle('flat', this.flat);
     if (!this.probe) { this.probe = document.createElement('i'); this.probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding:var(--t) var(--r) var(--b) var(--l)'; this.root.append(this.probe); }
     const c = getComputedStyle(this.probe), n = (v) => parseFloat(v) || 0; this.safe = { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) };
   }
@@ -225,7 +225,6 @@ export class UI {
     let id = 0;
     this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) { this.quick.refit(); this.powers.refit(); this.screen?.refit?.(); } }); };
     window.addEventListener('resize', this.onresize);
-    this.sideways = matchMedia('(orientation:landscape) and (max-height:520px) and (pointer:coarse)'); this.sideways.addEventListener?.('change', () => this.lie()); this.lie();
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.started && !this.busy) this.hold(); });
     // A keyboard does what a thumb does: Enter or Space answers, arrows choose, Escape leaves.
     this.onkey = (e) => {
@@ -239,16 +238,6 @@ export class UI {
     for (const n of ['contextmenu', 'selectstart', 'dragstart', 'dblclick']) this.root.addEventListener(n, (e) => e.preventDefault());
     for (const n of ['touchstart', 'touchmove']) this.root.addEventListener(n, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   }
-  makeTurn() { const t = (this.turn = document.createElement('div')); t.className = 'turn'; const p = document.createElement('p'); p.textContent = this.texts?.UI?.rotate || ''; this.told = p; t.append(p); this.root.append(t); }
-  // The phone lies on its side: so does the stone. It is upright again when the hand is.
-  async lie() {
-    const t = this.turn; if (!this.turned || t.eye) return; t.eye = true;
-    const e = await new Stone(this.base + 'ui/').load().catch(() => null); if (!e) { t.eye = false; return; } // the words will do
-    const w = Math.round(Math.min(innerHeight * 1.3, innerWidth * 0.62, 560) / grid.dot), h = Math.round(w * 0.72), s = new Sheet(w, h), box = document.createElement('div'), css = s.canvas.style; e.fit(w);
-    e.sink = 1; e.lift = [1, 1, 1]; e.gx = -0.5; e.gy = 0.1; e.light = { x: e.bx - 40 * e.f, y: e.by - 40 * e.f, r: w * 0.55, k: 1.1, low: 0.12 }; e.print(s.px, new Uint32Array(w * h), w, h, 0, Math.round(h * 0.47 - e.by)); s.put();
-    box.style.cssText = `position:relative;width:${s.h * s.dot * 0.8}px;height:${s.w * s.dot}px`; css.position = 'absolute'; css.left = css.top = '50%'; css.margin = 0; css.transform = 'translate(-50%,-50%) rotate(90deg)'; box.append(s.canvas); t.prepend(box);
-  }
-
   // His bag hangs at the top of the picture as long as nobody is near. A touch and it opens; what he picks up falls into it. In a fight it is not there: it takes two touches, so that no thumb ever does it by mistake.
   //   ui.hangs(true)   a screen that wants it above itself (its own onbag() answers).   ui.bags(k)   something falls into it
   makePeek() {

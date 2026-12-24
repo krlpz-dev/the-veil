@@ -30,8 +30,9 @@ export class Slab {
   constructor(base) { this.base = base; this.made = new Map(); }
   async load() { Object.assign(this, await load(this.base)); this.ratio = (this.d.size[1] + this.d.plinth) / this.d.size[0]; return this; }
 
-  fit(W, w) {
-    const { d } = this, [dw, dh] = d.size, f = (this.f = w / dw); this.W = W; this.w = w; this.x = (W - w) >> 1; this.h = Math.round(dh * f); this.p = Math.round(d.plinth * f); this.H = this.h + this.p; this.most = Math.round(w * 0.9); this.made.clear();
+  // foot: false, his bag is somewhere else, and only the lid is printed.
+  fit(W, w, foot = true) {
+    const { d } = this, [dw, dh] = d.size, f = (this.f = w / dw); this.W = W; this.w = w; this.x = (W - w) >> 1; this.h = Math.round(dh * f); this.p = Math.round(d.plinth * f); this.H = this.h + (foot ? this.p : 0); this.most = Math.round(w * 0.9); this.made.clear();
     const cut = (y, h, H) => tones(this.tomb, w, H, 0, y, dw, h, 0.6); this.worn = null; this.dress({}); this.flesh0 = cut(dh, dh, this.h); this.foot0 = cut(dh * 2, d.plinth, this.p);
     this.lid = this.lid0.slice(); this.body = this.flesh0.slice(); this.foot = this.foot0.slice(); this.red = new Uint8Array(w * this.h); this.glow = new Uint8Array(w * this.H); this.glows = false;
     // The fingers close over whatever he holds.

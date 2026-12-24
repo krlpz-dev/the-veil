@@ -6,7 +6,7 @@ import { Vapour } from './vapour.js';
 // It comes out of the dark from the flame outwards, and goes back the same way. The paintings and what moves in them: tools/ui_scenes.py. Where things are: src/data/scenes.json.
 //
 //   const s = new Scene(ui, 'pedlar'); await s.load()      false: there is no picture, and the words will do
-//   el.append(s.canvas); s.fit()
+//   el.append(s.canvas); s.fit({ over, side })
 //   s.at(x, y)            where a point of the painting is on the screen: css px. x, y: parts of its width, of its height
 //   s.draw(dt)            every picture.  s.come 0..1  s.hush 0..1: how dark it is where things are laid down  s.lids 0..1: where he is asked to look down  s.rush: a hand has moved something: all that hangs hears it
 //   s.holds(n, what, o)   something in front of it, 0 or 1: his own hand, what he lets down. what: tones above, shape below. Gives back what can be moved: see HOLD
@@ -320,8 +320,9 @@ export function engraved(img, w = img.width, h = Math.round(img.width * 1.25)) {
   for (let i = 0; i < w * h; i++) { const v = out_[i] ? 0 : 255; px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v; px[i * 4 + 3] = 255; } g.putImageData(d, 0, h); return c;
 }
 
+export const SIDE = 0.46;                                                    // on a phone that lies on its side: how much of its width the painting has
 export class Scene {
-  constructor(ui, id) { this.ui = ui; this.held = []; this.is(id); this.turns = 0; this.bows = 0; this.heart = null; this.nears = 0; this.under = 0; this.fell = 9; this.hard = 0; this.t = Math.random() * 40; this.t0 = 0; this.come = 0; this.hush = 0; this.lids = 0; this.rush = 0; this.wide = 0.5625; this.shut = -1; this.next = 2.4; this.fire = 1; this.out = 0; this.hit = null; this.flies = null; this.cover = 0; this.wick = 0; this.twig = null; this.sheet = null; this.things = []; this.behind = 0; this.look = 1; this.breathes = 1; this.shook = [9, 0]; this.yarn = null; this.seam = null; this.glow = 1; this.goes = 0; }
+  constructor(ui, id) { this.ui = ui; this.held = []; this.vw = ui.vw; this.vh = Math.max(ui.vh, 1); this.mid = ui.vw / 2; this.left = 0; this.is(id); this.turns = 0; this.bows = 0; this.heart = null; this.nears = 0; this.under = 0; this.fell = 9; this.hard = 0; this.t = Math.random() * 40; this.t0 = 0; this.come = 0; this.hush = 0; this.lids = 0; this.rush = 0; this.wide = 0.5625; this.shut = -1; this.next = 2.4; this.fire = 1; this.out = 0; this.hit = null; this.flies = null; this.cover = 0; this.wick = 0; this.twig = null; this.sheet = null; this.things = []; this.behind = 0; this.look = 1; this.breathes = 1; this.shook = [9, 0]; this.yarn = null; this.seam = null; this.glow = 1; this.goes = 0; }
   is(id) { this.id = id; this.d = SCENES[id]; this.text = text(this.d, this.held.length); this.a = (this.d.swings || []).map((s, i) => ({ s, a: 0, v: 0, z: i * 2.3, on: s.pulls ? 0 : 1, to: s.pulls ? 0 : 1 })); this.t0 = 0; }
   get air() { return (this.ui.vapour ||= new Vapour()); }
   get canvas() { return this.air.canvas; }
@@ -338,9 +339,16 @@ export class Scene {
   jolts(k = 1) { this.hit = { k, t: 0 }; }
   strikes(k = 1) { this.shook = [0, k]; this.jolts(k * 0.45); }
   looks(k, wait = 1) { const o = this.a.find((q) => q.s.looks); if (!o) return; o.side = k; o.next = wait; o.aim = (Math.random() * 2 - 1) * o.s.most * 0.4; }
+  // Whoever puts something on it counts from `mid`, css px, and in heights of `vh`, from the top. That is the screen itself, except on a phone that lies on its side: there the painting is on the left (side) and goes on under the lower edge (over: how much taller than the screen it is), and the words have the right for themselves.
   // As tall as the screen. A narrow screen cuts its sides, on a wide one the night begins beside it. fits: what has to stay on the screen, from its middle, in parts of its width.
-  fit() {
-    const { ui, air } = this; air.fit(ui.vw, ui.vh, broad()); const tall = Math.max(ui.vh, 1), w = tall * this.wide; this.tall = tall; this.x = (ui.vw - w) / 2; this.y = 0; this.beside = w < ui.vw - 2 ? 1 : 0; air.canvas.style.display = ''; air.canvas.style.opacity = 1; return this;
+  fit({ over = this.over || 1, side = this.side || false } = {}) {
+    const { ui, air } = this, { flat } = ui; this.over = over; this.side = side; const tall = Math.max(ui.vh * (flat ? over : 1), 1), w = tall * this.wide, W = flat ? Math.min(ui.vw, w * 1.24) : ui.vw;
+    this.vw = W; this.vh = tall; this.left = flat ? (side ? ui.safe.l + Math.max(0, (ui.vw * SIDE - ui.safe.l - W) * 0.6) : (ui.vw - W) / 2) : 0; this.mid = this.left + W / 2; air.fit(W, tall, broad()); air.canvas.style.left = `${this.left}px`; air.canvas.style.top = 0;
+    this.tall = tall; this.x = this.mid - w / 2; this.y = 0; this.beside = w < W - 2 ? 1 : 0; air.canvas.style.display = ''; air.canvas.style.opacity = 1; return this;
+  }
+  // A phone that lies on its side sees a part of it, and goes over it while one looks: from its far end to where its light is. k: 0..1, how far; near: 1, all the way. Gives back what puts it there.
+  pans(k, near = 1) {
+    const room = this.vh - this.ui.vh; if (!(room > 1)) return ''; const to = clamp((this.d.lamp[1] * this.vh - this.ui.vh / 2) / room), from = to + ((to < 0.5 ? 1 : 0) - to) * 0.85 * near; return `translateY(${(-room * (from + (to - from) * soft(clamp(k)))).toFixed(1)}px)`;
   }
   // How much nearer one has come, and what that does to a point of it.
   get zoom() { return this.trip[2] * (1 + NEARER * soft(clamp(this.t0 / SLOW))) * (1 + BENDS * this.nears) * (1 + 0.012 * this.shock); }
@@ -348,10 +356,10 @@ export class Scene {
   get trip() { const a = this.d.travel, k = this.goes; return a ? [0, 1, 2].map((i) => a[i] + (a[i + 3] - a[i]) * k) : STILL; }
   get shock() { const q = this.hit; return q ? q.k * Math.exp(-q.t * 8) * Math.abs(Math.sin(q.t * 34 + 0.35)) : 0; }
   // near: how near that point is, 0 to 1, like in src/data/scenes.json: it moves with it.
-  at(x, y, near = 0.5) { const z = this.zoom, l = this.lean || [0, 0], [u, v] = this.trip, X = this.x + (x * this.wide + u) * this.tall, Y = this.y + (y + v) * this.tall, fx = this.ui.vw / 2, fy = this.y + FACE * this.tall; return { x: fx + (X - fx + l[0] * (near - 0.5) * this.tall) * z, y: fy + (Y - fy + l[1] * (near - 0.5) * this.tall) * z + SINKS * this.nears * this.tall }; }
+  at(x, y, near = 0.5) { const z = this.zoom, l = this.lean || [0, 0], [u, v] = this.trip, X = this.x + (x * this.wide + u) * this.tall, Y = this.y + (y + v) * this.tall, fx = this.mid, fy = this.y + FACE * this.tall; return { x: fx + (X - fx + l[0] * (near - 0.5) * this.tall) * z, y: fy + (Y - fy + l[1] * (near - 0.5) * this.tall) * z + SINKS * this.nears * this.tall }; }
   holds(n, what, o) { this.air.keep('uHeld' + n, what); this.held[n] = { ...HOLD, ...o }; this.text = text(this.d, true); return this.held[n]; }
   draw(dt) {
-    const { ui, air, d } = this, { dot } = air, z = this.zoom; this.t += dt; this.t0 += dt; const { t } = this;
+    const { air, d } = this, { dot } = air, z = this.zoom; this.t += dt; this.t0 += dt; const { t } = this;
     // What hangs has its own beat. Whatever is moved in front of it makes it swing more, for a while.
     this.rush = Math.max(0, this.rush - dt * 0.55); for (const o of this.a) { const most = ((o.s.most * Math.PI) / 180) * (o.on += (o.to - o.on) * Math.min(1, dt * EASES)); if (o.s.shakes) { o.a = most * (Math.sin(t * 39) * 0.45 + Math.sin(t * 57 + 1.3) * 0.35 + Math.sin(t * 21 + 0.7) * 0.5) * (0.6 + 0.4 * Math.sin(t * 0.9)) * (1 + 2 * this.rush); continue; } if (o.s.away) { o.a = most * Math.sin((this.t0 / o.s.beat) * 2 * Math.PI); o.k = 1 - o.s.away * (1 - Math.exp((-2.4 * this.t0) / GOES)); continue; }
       if (o.s.looks) { if ((o.next = (o.next ?? 0.9) - dt) < 0) { o.next = LOOKS[0] + Math.random() * (LOOKS[1] - LOOKS[0]); if (Math.random() < 0.6) o.side = -(o.side || 1); o.aim = (Math.random() * 2 - 1) * o.s.most; } this.look = clamp(this.look + Math.sign((o.side || 1) - this.look) * Math.min(Math.abs((o.side || 1) - this.look), (dt * 2) / TURNS), -1, 1); o.a += (((o.aim || 0) * Math.PI) / 180 - o.a) * Math.min(1, dt * 26); continue; }
@@ -360,20 +368,20 @@ export class Scene {
     if ((this.next -= dt) <= 0) { this.shut = 0; this.next = BLINK[0] + Math.random() * (BLINK[1] - BLINK[0]); } if (this.shut >= 0 && (this.shut += dt) > SHUT) this.shut = -1;
     this.low = (this.low || 0) + (this.lids - (this.low || 0)) * Math.min(1, dt * 9); const lids = Math.max(this.low * 0.55, this.shut >= 0 ? Math.sin((this.shut / SHUT) * Math.PI) ** 0.6 : 0);
     const fl = 1 + 0.05 * Math.sin(t * 2.3) * Math.sin(t * 1.1 + 1) + 0.04 * Math.sin(t * 5.3 + Math.sin(t * 1.7) * 2) + 0.12 * this.rush * Math.sin(t * 9), long = d.breath?.beat || BREATH, breath = d.breath?.still ? 0 : (Math.sin((t / long) * 2 * Math.PI) + 0.25 * Math.sin((t / long) * 4 * Math.PI + 1)) * 0.8 * (d.breath?.most || 1) * this.breathes; this.shook[0] += dt; this.breath = breath;
-    this.lean = [0.011 * (Math.sin(t * 0.33) * 0.7 + Math.sin(t * 0.19 + 2) * 0.5), 0.0045 * Math.sin(t * 0.27 + 1)]; if (this.hit && (this.hit.t += dt) > 0.7) this.hit = null; if (this.hit) { const q = this.hit, k = q.k * Math.exp(-q.t * 8); this.lean[0] += 0.016 * k * Math.sin(q.t * 62); this.lean[1] += 0.030 * k * Math.sin(q.t * 34 + 0.35); } this.out = this.fire > 0 ? 0 : this.out + dt; const swing = (i) => { const o = this.a[i]; return o ? [...o.s.by, o.a, o.k ?? 1] : [0, 0, 0, 1]; }, eye = (i) => d.eyes?.[i] || [-9, -9, 1, 1], H = this.tall * z, a = this.at(0, 0), B = d.breath; if (d.travel) { const w = H * this.wide; if (w > ui.vw) a.x = clamp(a.x, ui.vw - w, 0); a.y = clamp(a.y, ui.vh - H, 0); }
+    this.lean = [0.011 * (Math.sin(t * 0.33) * 0.7 + Math.sin(t * 0.19 + 2) * 0.5), 0.0045 * Math.sin(t * 0.27 + 1)]; if (this.hit && (this.hit.t += dt) > 0.7) this.hit = null; if (this.hit) { const q = this.hit, k = q.k * Math.exp(-q.t * 8); this.lean[0] += 0.016 * k * Math.sin(q.t * 62); this.lean[1] += 0.030 * k * Math.sin(q.t * 34 + 0.35); } this.out = this.fire > 0 ? 0 : this.out + dt; const swing = (i) => { const o = this.a[i]; return o ? [...o.s.by, o.a, o.k ?? 1] : [0, 0, 0, 1]; }, eye = (i) => d.eyes?.[i] || [-9, -9, 1, 1], H = this.tall * z, a = this.at(0, 0), B = d.breath; if (d.travel) { const w = H * this.wide; if (w > this.vw) a.x = clamp(a.x, this.left + this.vw - w, this.left); a.y = clamp(a.y, this.vh - H, 0); }
     if (d.pool && (this.fell += dt) > (this.quiet ||= 3.5)) { this.falls(0.22 + 0.16 * Math.random()); this.quiet = 4 + Math.random() * 4; }                         // now and then something comes up through it by itself
-    air.other(this.text, { uSize: [air.w, air.h], uT: t, uFit: [a.x / dot, a.y / dot, H / dot], uWide: this.wide, uGo: [this.come, lids, this.hush, this.beside], uLamp: [...(this.heart || d.lamp.slice(0, 2)), d.lamp[2], (d.cold ? 1 + (fl - 1) * (d.flickers ?? 0.35) : fl) * this.glow], uS0: swing(0), uS1: swing(1), uS2: swing(2), uE0: eye(0), uE1: eye(1), uBreath: B ? [...B.by, breath, breath * 0.0011 - this.bows * 0.017] : [0.5, 0.5, 0, 0], uLean: this.lean, ...(d.fold && { uFold: [this.turns, d.fold.by, d.fold.first, d.fold.second] }), ...(d.dies && { uFire: [this.fire, ...d.dies, this.out], uGoes: this.flies || [0, 0, 0] }), ...(d.covers && { uCover: this.cover }), ...(d.wick && this.lights(dt)), ...(d.throws && this.rolls()), ...(d.sews && this.sewn()), uLook: this.look, ...(d.dust && { uDust: d.dust, uShook: this.shook }), ...(d.pool && { uPool: [...d.pool.by, d.pool.flat, d.pool.wide], uDrop: [this.fell, this.hard, this.under] }), ...(this.held.length && this.shows()) });
+    air.other(this.text, { uSize: [air.w, air.h], uT: t, uFit: [(a.x - this.left) / dot, a.y / dot, H / dot], uWide: this.wide, uGo: [this.come, lids, this.hush, this.beside], uLamp: [...(this.heart || d.lamp.slice(0, 2)), d.lamp[2], (d.cold ? 1 + (fl - 1) * (d.flickers ?? 0.35) : fl) * this.glow], uS0: swing(0), uS1: swing(1), uS2: swing(2), uE0: eye(0), uE1: eye(1), uBreath: B ? [...B.by, breath, breath * 0.0011 - this.bows * 0.017] : [0.5, 0.5, 0, 0], uLean: this.lean, ...(d.fold && { uFold: [this.turns, d.fold.by, d.fold.first, d.fold.second] }), ...(d.dies && { uFire: [this.fire, ...d.dies, this.out], uGoes: this.flies || [0, 0, 0] }), ...(d.covers && { uCover: this.cover }), ...(d.wick && this.lights(dt)), ...(d.throws && this.rolls()), ...(d.sews && this.sewn()), uLook: this.look, ...(d.dust && { uDust: d.dust, uShook: this.shook }), ...(d.pool && { uPool: [...d.pool.by, d.pool.flat, d.pool.wide], uDrop: [this.fell, this.hard, this.under] }), ...(this.held.length && this.shows()) });
   }
   shows() {
-    const { ui } = this, o = {}, mid = ui.vw / 2 / Math.max(ui.vh, 1), at = (h) => (h ? [mid + h.x, h.y, h.tall, h.turn] : [0, 0, 0, 0]), wet = (h) => (h ? [h.line ?? (h.side > 0 ? -9 : 9), h.side, h.wet, h.light] : [0, 1, 0, 1]); for (const n of [0, 1]) { o['uHold' + n] = at(this.held[n]); o['uWet' + n] = wet(this.held[n]); const h = this.held[n] || HOLD; o['uMeet' + n] = [mid + h.x + h.round[0], h.round[1]]; } for (const n of [0, 1]) { const h = this.held[n] || HOLD; o['uCell' + n] = [h.n, h.of, h.casts]; } o.uSway = [this.held[0]?.sway || 0, this.held[1]?.sway || 0]; return o;
+    const o = {}, mid = this.vw / 2 / this.vh, at = (h) => (h ? [mid + h.x, h.y, h.tall, h.turn] : [0, 0, 0, 0]), wet = (h) => (h ? [h.line ?? (h.side > 0 ? -9 : 9), h.side, h.wet, h.light] : [0, 1, 0, 1]); for (const n of [0, 1]) { o['uHold' + n] = at(this.held[n]); o['uWet' + n] = wet(this.held[n]); const h = this.held[n] || HOLD; o['uMeet' + n] = [mid + h.x + h.round[0], h.round[1]]; } for (const n of [0, 1]) { const h = this.held[n] || HOLD; o['uCell' + n] = [h.n, h.of, h.casts]; } o.uSway = [this.held[0]?.sway || 0, this.held[1]?.sway || 0]; return o;
   }
   // It had just gone out when he came.
   lights(dt) {
-    this.cold = this.wick > 0 ? 0 : (this.cold ?? 1.2) + dt; const mid = this.ui.vw / 2 / Math.max(this.ui.vh, 1), t = this.twig, s = this.sheet;
+    this.cold = this.wick > 0 ? 0 : (this.cold ?? 1.2) + dt; const mid = this.vw / 2 / this.vh, t = this.twig, s = this.sheet;
     return { uWick: [...this.d.wick, this.wick, this.cold], uTwig: t ? [mid + t.a[0], t.a[1], mid + t.b[0], t.b[1]] : [0, 0, 0, 0], uEmber: t?.k || 0, uSheet: s ? [mid + s[0], s[1], s[2]] : [0, 9, 0] };
   }
   sewn() {
-    const mid = this.ui.vw / 2 / Math.max(this.ui.vh, 1), y = this.yarn, s = this.seam, line = (o) => (o ? [mid + o.a[0], o.a[1], mid + o.b[0], o.b[1]] : [0, 9, 0, 9]);
+    const mid = this.vw / 2 / this.vh, y = this.yarn, s = this.seam, line = (o) => (o ? [mid + o.a[0], o.a[1], mid + o.b[0], o.b[1]] : [0, 9, 0, 9]);
     return { uYarn: line(y), uSlack: y ? [y.slack || 0, y.broad ?? 1, y.k ?? 1, y.shivers || 0] : [0, 1, 0, 0], uSeam: line(s), uCut: s ? [s.open, s.done] : [0, 0] };
   }
   rolls() {

@@ -247,7 +247,7 @@ export class Input {
     const r = this.el?.getBoundingClientRect?.();
     this.left = r ? r.left : 0; this.top = r ? r.top : 0;
     this.w = (r && r.width) || 390; this.h = (r && r.height) || 844;
-    this.unit = Math.max(0.82, Math.min(1.5, this.w / 390, this.h / 740));
+    this.unit = Math.max(0.82, Math.min(1.5, Math.min(this.w, this.h) / 390, Math.max(this.w, this.h) / 740));      // the same hand, whichever way it holds the phone
   }
 
   listen() {

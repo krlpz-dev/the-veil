@@ -30,7 +30,7 @@ const STEP = 1 / 120;
 const GAIN = { kill: 0.03, truth: 0.05, open: 0.09 }, LESS = 0.75;             // light taken from the dead, a true blow gives more, one who was thrown open by a parry gives the most; a fire gives 0.4. LESS: what is left of it on each deeper night
 const FALLS = 2.2;                                                              // how hard he goes over the edge when somebody has pushed him there
 const QUIET = 0.1;                                                              // seconds without a word from a foot before its next step is heard
-const VIEW = { half: 3.4, up: 9, down: 9 };                                     // metres of the place kept round the camera's target
+const VIEW = { half: 3.4, up: 9, down: 9, low: 4.6 };                                     // metres of the place kept round the camera's target. low: above and below, when the phone lies on its side
 
 export class Game {
   constructor(kit) {
@@ -252,9 +252,9 @@ export class Game {
   }
   // The picture never leaves what is painted.
   frameIn(o) {
-    const b = this.ctx.build.bounds, z = this.run.zoom || 1, hw = VIEW.half / z;
+    const b = this.ctx.build.bounds, z = this.run.zoom || 1, hw = VIEW.half / z, { flat } = this.ctx.stage.cam, up = (flat ? VIEW.low : VIEW.up) / z, down = (flat ? VIEW.low : VIEW.down) / z;
     if (b.maxX - b.minX > hw * 2) o.x = clamp(o.x, b.minX + hw, b.maxX - hw); else o.x = (b.minX + b.maxX) / 2;
-    if (b.maxZ - b.minZ > (VIEW.up + VIEW.down) / z) o.z = clamp(o.z, b.minZ + VIEW.up / z, b.maxZ - VIEW.down / z); else o.z = (b.minZ + b.maxZ) / 2;
+    if (b.maxZ - b.minZ > up + down) o.z = clamp(o.z, b.minZ + up, b.maxZ - down); else o.z = (b.minZ + b.maxZ) / 2;
     return o;
   }
   // The very first picture of a place is already where it should be.

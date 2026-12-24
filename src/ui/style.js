@@ -227,9 +227,32 @@ const CSS = `
 .veil .honour p{margin-top:1px}
 .veil .honour .dots{filter:drop-shadow(0 0 3px #0b0b0c) drop-shadow(0 0 7px #0b0b0c)}
 .veil .icon.new5::after{content:"";position:absolute;right:13px;top:14px;width:8px;height:8px;border-radius:50%;background:#e2d9c0;box-shadow:0 0 5px #0b0b0c}
-.veil .turn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:34px;background:#0c0c0d;pointer-events:auto;z-index:9;font-size:22px}
-.veil .turn .dots{transform:rotate(90deg);margin:14px}
-@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){.veil .turn{display:flex}}
+.veil .again{left:50%}
+.veil .zone{left:0;height:26%}
+.veil .way{width:50%}
+.veil .way.left{left:0}
+.veil .way.right{right:0}
+.veil .two{flex-direction:column;gap:4px;bottom:calc(5% + var(--b))}
+.veil.flat .two{left:66%;right:var(--r);top:0;bottom:0;gap:26px}
+.veil.flat .split>.line,.veil.flat .split>.mid{left:46%;right:var(--r)}
+.veil.flat .split{--foot:14%;--low:12%}
+.veil.flat .epitaph{left:var(--l);right:52%;top:0;bottom:0;justify-content:center}
+.veil.flat .again{left:74%}
+.veil.flat .zone{left:50%;height:62%}
+.veil.flat .way{width:24%}
+.veil.flat .way.left{left:50%}
+.veil.flat .way.right{right:2%}
+.veil .two5{flex-direction:row;flex-wrap:wrap;column-gap:16px}
+.veil .two5 .row5{width:calc(50% - 8px)}
+.veil .two5 .row5:last-child:nth-child(even){width:100%}
+.veil.flat{--say:9%}
+.veil.flat .tabs{flex-direction:column;padding:0;gap:9px}
+.veil.flat .tab3{max-width:none;max-height:72px;width:100%}
+.veil .row4{position:absolute;left:0;top:0;bottom:0;overflow:hidden}
+.veil .flat3::before{background:radial-gradient(60% 90% at 50% 50%,rgba(26,38,35,.98),rgba(10,12,12,.98))}
+.veil.flat .meet .foot3{top:0;bottom:0;right:var(--r);justify-content:center}
+.veil.flat .trade .bar,.veil.flat .trade>.his{left:46%;right:calc(14px + var(--r))}
+.veil.flat .trade>.his{padding:0 60px 0 8px}
 `;
 export function injectStyle() {
   if (typeof document === 'undefined' || document.getElementById('veil-ui')) return;

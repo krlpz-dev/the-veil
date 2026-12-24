@@ -5,6 +5,7 @@ import { damp, clamp } from '../core/mathx.js';
 export const PITCH = 42 * Math.PI / 180, FOV = 16;
 export const SIN = Math.sin(PITCH), COS = Math.cos(PITCH);
 const CLOSE = 1.12;                              // how much nearer it comes at most, in a room that is smaller than the picture
+const HIGH = 12, FLAT = 9.2;                     // that height on a large screen, and on a phone that lies on its side: everybody is as large there as when it stands
 const TAN = Math.tan((FOV * Math.PI) / 360);
 
 export class Cam {
@@ -15,7 +16,8 @@ export class Cam {
     this.zoom = 1;
     this.offset = new Vector3(0, 0, -0.7);      // a little more road ahead than behind
     this.width = 8.4;                            // metres seen across, in portrait
-    this.height = 12;                            // metres seen in the height of the picture, at least
+    this.flat = false;                           // the phone lies on its side: one sees far to the left and the right, and little above and below
+    this.height = HIGH;                          // metres seen in the height of the picture, at least
     this.ahead = 0.32;                           // seconds of anticipation
     this.at = new Vector3(); this.vel = new Vector3(); this.last = new Vector3(); this.look = new Vector3();
     this.push = { x: 0, z: 0, vx: 0, vz: 0 };
@@ -25,6 +27,8 @@ export class Cam {
     this.span = 18.2;
     this.room = null;                            // inside: { x0, x1, v0, v1 }, metres, what there is to see; the picture stops there. v: along the vertical of the picture
   }
+  // w, h: css px of the screen.
+  screen(w, h) { this.flat = h < 560 && w > h; this.height = this.flat ? FLAT : HIGH; }
   // The middle of the picture, as near to what it wants as the walls allow. A room smaller than the picture lies in its middle. Whoever it follows is always in it.
   within(x, v, w, h) {
     const r = this.room, t = this.target, fit = (p, a, b, s, me, air) => clamp(b - a <= s ? (a + b) / 2 : clamp(p, a + s / 2, b - s / 2), me - s / 2 + air, me + s / 2 - air);

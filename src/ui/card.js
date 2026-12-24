@@ -38,15 +38,16 @@ export function pips(n, more = 0) {
 
 export class Card {
   // tier: which version. n: how many cards of its skill he has with this one. more: how many of them are this one, just now
-  constructor(ui, { id, tier = 1, n = 1, more = 1 }, { w, h, live = true }) {
+  // stands: the picture is above the words
+  constructor(ui, { id, tier = 1, n = 1, more = 1 }, { w, h, live = true, stands = false }) {
     const { texts } = ui, c = CARDS[id], t = texts.CARDS[id], L = texts.LEVEL, el = (this.el = document.createElement(live ? 'button' : 'div')); this.ui = ui; this.id = id; this.rare = c.rare === 2; this.gain = 1;
     const effect = t.effects[tier - 1], step = STEPS.indexOf(n), set = step >= 0 && more ? `${texts.fill(L.set, { n, skill: texts.PATHS[c.of].name })} ${texts.SETS[c.of][step]}` : '', cool = c.cool ? texts.fill(L.every, { n: c.cool[tier - 1] }) : '';
     if (live) { el.type = 'button'; } el.className = 'card' + (this.rare ? ' rare' : ''); el.setAttribute('aria-label', [t.name + (tier > 1 ? ' ' + ROMAN[tier] : ''), effect, cool, set].filter(Boolean).join('. '));
     const s = (this.sheet = new Sheet(w / grid.dot, h / grid.dot)), d = s.dot; this.w = s.w * d; this.h = s.h * d; el.style.width = this.w + 'px'; el.style.height = this.h + 'px';
-    const thick = (this.thick = Math.round(clamp(s.h * 0.082, 9, 15))), ah = s.h - thick * 2, aw = Math.round(Math.min(ah * 0.8, (s.w - thick * 2) * 0.47)); this.art = { x: thick, y: thick, w: aw, h: ah };
+    const thick = (this.thick = Math.round(clamp(s.h * 0.082, 9, 15))), ah = stands ? Math.round((s.h - thick * 2) * (h < 275 ? 0.38 : 0.46)) : s.h - thick * 2, aw = stands ? s.w - thick * 2 : Math.round(Math.min(ah * 0.8, (s.w - thick * 2) * 0.47)); this.stands = stands; this.art = { x: thick, y: thick, w: aw, h: ah };
     if (this.rare) { const a = document.createElement('i'), b = document.createElement('i'); a.className = 'aura'; b.className = 'aura far'; el.append(a, b); this.aura = [a, b]; } el.append(s.canvas);
-    const box = (this.box = document.createElement('div')); box.className = 'words'; const left = (thick + aw) * d + 9; box.style.cssText = `left:${left}px;right:${thick * d + 5}px;top:${thick * d + 5}px;bottom:${thick * d + 4}px`;
-    const title = t.name + (tier > 1 ? ' ' + ROMAN[tier] : ''), wide = this.w - left - thick * d - 4, long = h < 250 && breaks(title, wide / (27 / 21) - 6, 'small').lines.length > 1;          // a long name takes the smaller letters: what the card does needs the room
+    const box = (this.box = document.createElement('div')); box.className = 'words'; const left = (stands ? thick : thick + aw) * d + 9; box.style.cssText = `left:${left}px;right:${thick * d + 5}px;top:${(stands ? thick + ah : thick) * d + (stands ? 2 : 5)}px;bottom:${thick * d + 4}px`;
+    const title = t.name + (tier > 1 ? ' ' + ROMAN[tier] : ''), wide = this.w - left - thick * d - 4, long = (stands || h < 250) && breaks(title, wide / (27 / 21) - 6, 'small').lines.length > 1;          // a long name takes the smaller letters: what the card does needs the room
     const name = new Word(title, { face: 'small', left: true, size: h < 170 || long ? 21 : 27, width: wide, seed: id.length + 3, worn: 0.3 }); name.set(1, 1.15); this.name = name;
     const of = document.createElement('div'); of.className = 'of'; const p = document.createElement('span'); p.textContent = texts.PATHS[c.of].name; of.append(p, pips(n, more).canvas);
     const does = document.createElement('p'); does.className = 'does'; does.textContent = effect; box.append(name.el, of, does);
@@ -59,7 +60,7 @@ export class Card {
   make(art, frame) {
     const { w, h } = this.sheet, T = (this.T = new Uint8Array(w * h)), B = (this.B = new Uint8Array(w * h)), { thick, art: a } = this, seed = this.id.length * 7 + this.id.charCodeAt(1);
     if (frame) framed(frame, T, w, h, thick); wear(T, w, h, 31, 0.6);
-    if (art) { const [t, r] = inks(art, a.w, a.h, seed); for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) { const i = (a.y + y) * w + a.x + x, k = clamp((a.w - x) / 14) * Math.min(1, x / 8 + 0.4) * Math.min(1, y / 8 + 0.4); T[i] = t[y * a.w + x] * k; B[i] = Math.min(255, r[y * a.w + x] * 1.15 * k); } }
+    if (art) { const [t, r] = inks(art, a.w, a.h, seed, this.stands ? 0.15 : 0.4); for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) { const i = (a.y + y) * w + a.x + x, k = clamp(this.stands ? Math.min((a.h - y) / 14, (a.w - x) / 8 + 0.4) : (a.w - x) / 14) * Math.min(1, x / 8 + 0.4) * Math.min(1, y / 8 + 0.4); T[i] = t[y * a.w + x] * k; B[i] = Math.min(255, r[y * a.w + x] * 1.15 * k); } }
   }
   draw() {
     const { sheet: s, T, B, gain } = this, { px, w, h } = s; if (!T) { px.fill(PAPER); s.put(); return; }

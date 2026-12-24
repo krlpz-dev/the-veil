@@ -15,8 +15,8 @@ export async function death(ui, life = {}) {
   await ui.letters; if (ui.screen !== el) return;
 
   // ---- the line, high in the picture: he lies in the middle of it
-  const head = document.createElement('div'), sum = document.createElement('dl'); sum.className = 'sum'; head.className = 'epitaph'; head.style.top = `calc(${Math.round(ui.vh * (tight ? 0.09 : 0.13))}px + var(--t))`; el.append(head);
-  const carve = (text, seed) => new Word(text, { face: 'big', size: tight ? 50 : 57, seed, width: ui.vw - 36, worn: 0.5 }); let line = carve(T.here, 5);
+  const head = document.createElement('div'), sum = document.createElement('dl'); sum.className = 'sum'; head.className = 'epitaph'; el.classList.add('split'); if (!ui.flat) head.style.top = `calc(${tight ? 9 : 13}% + var(--t))`; const wide = Math.min(ui.vw, ui.vh * 1.1); el.append(head);
+  const carve = (text, seed) => new Word(text, { face: 'big', size: tight ? 50 : 57, seed, width: wide - 36, worn: 0.5 }); let line = carve(T.here, 5);
   head.append(line.el, sum); head.setAttribute('role', 'status'); head.setAttribute('aria-label', T.here);
   const rows = ROWS.filter(([key]) => key !== 'pages' || life.pages).map(([key, say]) => { const a = document.createElement('dt'), dots = document.createElement('i'), b = document.createElement('dd'), row = document.createElement('div'); a.textContent = key === 'pages' ? texts.BOOK.pages : T[key]; b.textContent = say(life[key] || 0); row.append(a, dots, b); sum.append(row); maskInk(row, 0); return { row, b, say, n: life[key] || 0 }; });
   clock.run(1, (k) => line.set(k, 0.95)); rows.forEach(({ row, b, say, n }, i) => {                                        // the figures run up to what they are
@@ -25,13 +25,13 @@ export async function death(ui, life = {}) {
 
   // ---- again, and under it the two other ways: the grimoire, the title
   const LOW = tight ? 62 : 78; let pressed = false, home; const leaves = (how, word) => { if (pressed || el.covered) return; pressed = true; word.set(1, 1.5); go(how); };
-  const again = ui.choice(texts.UI.again, null, { size: 57, seed: 13 }); again.style.cssText += `;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(${LOW + (tight ? 2 : 8)}px + var(--b))`; el.append(again);
-  const zone = document.createElement('button'); zone.type = 'button'; zone.setAttribute('aria-label', texts.UI.again); zone.style.cssText = `position:absolute;left:0;right:0;bottom:calc(${LOW}px + var(--b));height:${Math.round(ui.vh * 0.26)}px`; el.append(zone);
+  const again = ui.choice(texts.UI.again, null, { size: 57, seed: 13 }); again.style.cssText += `;position:absolute;transform:translateX(-50%);bottom:calc(var(--low,0px) + ${LOW + (tight ? 2 : 8)}px + var(--b))`; again.classList.add('again'); el.append(again);
+  const zone = document.createElement('button'); zone.type = 'button'; zone.setAttribute('aria-label', texts.UI.again); zone.className = 'zone'; zone.style.cssText = `position:absolute;right:0;bottom:calc(${LOW}px + var(--b))`; el.append(zone);
   el.keys = { ok: () => zone.click() }; ui.tap(zone, () => leaves('again', again.word), { fast: true, sound: 'ui_confirm', after: 0.35 });
   clock.run(0.5, (k) => { if (!pressed) again.word.set(k); }, { delay: 0.7 }); clock.add((dt, t) => { if (!el.isConnected || pressed) return false; if (t > 1.3) again.word.set(1, 1.02 + 0.09 * Math.cos((t - 1.3) * 2.4)); });
 
   [[texts.BOOK.title, 'left', () => { if (!pressed && !el.covered) ui.book({ host: el }); }], [texts.UI.home, 'right', () => leaves('title', home.word)]].forEach(([text, side, act], n) => {
-    const b = ui.choice(text, act, { face: 'big', size: 34, seed: 21 + n, worn: 0.35, sound: 'ui_confirm' }); b.style.cssText += `;position:absolute;${side}:0;bottom:0;width:50%;height:calc(${LOW}px + var(--b));padding:0 0 calc(${tight ? 8 : 16}px + var(--b));box-sizing:border-box;display:flex;align-items:center;justify-content:center`; el.append(b); if (n) home = b;
+    const b = ui.choice(text, act, { face: 'big', size: 34, seed: 21 + n, worn: 0.35, sound: 'ui_confirm' }); b.classList.add('way', side); b.style.cssText += `;position:absolute;bottom:0;height:calc(${LOW}px + var(--b));padding:0 0 calc(${tight ? 8 : 16}px + var(--b));box-sizing:border-box;display:flex;align-items:center;justify-content:center`; el.append(b); if (n) home = b;
     clock.run(0.5, (k) => { if (!pressed) b.word.set(k * 0.8); }, { delay: 1.2 });
   });
 

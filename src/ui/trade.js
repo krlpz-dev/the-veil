@@ -6,7 +6,7 @@ import { cross } from './icons.js';
 import { Loose, Prints } from './prints.js';
 import { COIN, face, purse } from './purse.js';
 import { Say } from './say.js';
-import { Scene } from './scene.js';
+import { SIDE, Scene } from './scene.js';
 import { handled, wordsOf } from './stuff.js';
 import { Word } from './word.js';
 
@@ -20,6 +20,7 @@ import { Word } from './word.js';
 //     sell(place)     how much he gave. 0: he did not
 //   el.onsold(i)      one of the others has just bought it.   el.onfled()   he is not there any more
 const HERE = { buy: [[0.31, 0.706, 0.094], [0.678, 0.704, 0.094], [0.262, 0.832, 0.104], [0.73, 0.834, 0.104]], sell: [0.708, 0.834] };      // where on the painting, and how large: in heights of it. What one could leave him: two rows
+const FLAT = 1.3, ROW = [104, 112];                                           // on a phone that lies on its side: how much taller than the screen the painting is; beside it, what he sells in one row, or in two: how high the first one is, and from one to the next, css px
 const HAND = [0.47, 0.6], LINE = 0.632, NEAR = 0.8;                          // where coins go, and where they come from; how high his words are; how near the cloth is (scene.js)
 const COMES = 1.6, GOES = 0.4, LAID = 0.75, EACH = 0.11, FALLS = 0.24, STAYS = 3.6, FLIES = 0.4, COINS = 0.46, STEP = 0.055, MOST = 10;      // seconds; coins one can see
 const LARGE = { weapon: 1.24, gear: 1.06, relic: 0.8, bone: 0.8 };                  // next to one another a needle is not as long as a sword
@@ -39,18 +40,25 @@ export async function trade(ui, page) {
   const mid = make('div', 'sum3'), sum = make('div', 'coins'), words = ['buy', 'sell'].map((m) => { const b = make('button', 'mode'), w = new Word(T[m], { face: 'small', size: 36, seed: m.length + 2, worn: 0.2 }); b.type = 'button'; b.setAttribute('aria-label', T[m]); b.append(w.el); b.set = (lit = false) => { b.classList.toggle('on', m === mode); w.set(1, lit ? 1.7 : m === mode ? 1.35 : 0.72); }; b.onlit = b.set; ui.tap(b, () => turn(m), { after: 0.3 }); return b; });
   const x = cross(), stop = make('button', 'icon'); x.set(0.95); stop.type = 'button'; stop.setAttribute('aria-label', texts.PACK.close); stop.style.cssText = 'right:calc(6px + var(--r));top:calc(8px + var(--t))'; stop.append(x.canvas); stop.onlit = (on) => x.set(on ? 1.6 : 0.95); ui.tap(stop, () => leave(), { after: 0.3 });
   bar.append(words[0], mid, words[1]); el.append(scene.canvas, cloth, bar, stop); let shown = page.coins, kick = 0, kv = 0, open = 0, lit = 0;
-  const fit = () => { scene.fit(); bag = purse(ui, Math.round(clamp(ui.vh * 0.056, 40, 58) / grid.dot)); mid.replaceChildren(bag.sheet.canvas, sum); bag.load.then(() => { bag.was = ''; }); };
+  const fit = () => { scene.fit({ over: FLAT, side: true }); bag = purse(ui, Math.round(clamp(ui.vh * 0.056, 40, 58) / grid.dot)); mid.replaceChildren(bag.sheet.canvas, sum); bag.load.then(() => { bag.was = ''; }); };
   fit(); bar.style.opacity = stop.style.opacity = 0; words.forEach((b) => b.set());
 
   // ---- what lies on the cloth
+  const spot = (q) => q.fix || scene.at(q.x, q.y, NEAR);          // where the middle of it is on the screen
+  // Beside the painting: [,, how large, in heights of it, where].
+  function beside(list) {
+    const n = list.length, x0 = ui.vw * SIDE, wide = ui.vw - ui.safe.r - x0 - 16, first = n > 5 ? Math.ceil(n / 2) : n, each = Math.min(wide / Math.max(4, first), 124), low = ui.vh - ui.safe.b - 74, two = n > 5, high = Math.min(each - 22, two ? 62 : 92);
+    return list.map((o, i) => { const row = i < first ? 0 : 1, many = row ? n - first : first, y = two ? Math.min(ROW[0], low - 160) + row * Math.min(ROW[1], (low - 90) / 2) : 62 + (low - 62) * 0.42; return [0, 0, high / scene.tall, { x: x0 + wide / 2 + (i - (row ? first : 0) - (many - 1) / 2) * each, y }]; });
+  }
   const places = (list) => {
+    if (ui.flat) return beside(list);
     if (mode === 'buy') return list.map((o) => HERE.buy[o.spot]); const w = scene.wide * scene.tall, n = list.length, first = n > 4 ? Math.ceil(n / 2) : n, wide = Math.min(ui.vw - 20, w * 0.84);
     return list.map((o, i) => { const row = i < first ? 0 : 1, many = row ? n - first : first, each = Math.min(wide / 4, w * 0.24), px = ui.vw / 2 + ((i - (row ? first : 0)) - (many - 1) / 2) * each * (row ? 1.03 : 0.97); return [(px - scene.x) / w, n > 4 ? HERE.sell[row] : 0.77, Math.min(0.086, (each - 14) / scene.tall)]; });
   };
   function lays(late = 0) {
     for (const q of lie) drops(q); const list = mode === 'buy' ? page.wares : page.his; spots ||= new Map(page.wares.map((o, k) => [o.i, k])); if (mode === 'buy') for (const o of list) o.spot = spots.get(o.i) ?? 0; const where = places(list);
     lie = list.map((o, k) => {
-      const [px, py, high] = where[k], n = Math.round((high * (LARGE[o.t.kind] || 0.95) * scene.tall) / grid.dot), low = Math.min(n, Math.round((high * scene.tall) / grid.dot)) * grid.dot, l = new Loose(cloth, { s: prints.icon(o.t, n), x: 0, y: 0 }), b = make('button', 'ware'), c = cost(o.cost ?? o.gives), q = { o, l, b, c, x: px, y: py, n, age: -late - k * EACH, lit: 0, seen: false };
+      const [px, py, high, fix] = where[k], n = Math.round((high * (LARGE[o.t.kind] || 0.95) * scene.tall) / grid.dot), low = Math.min(n, Math.round((high * scene.tall) / grid.dot)) * grid.dot, l = new Loose(cloth, { s: prints.icon(o.t, n), x: 0, y: 0 }), b = make('button', 'ware'), c = cost(o.cost ?? o.gives), q = { o, l, b, c, x: px, y: py, fix, n, age: -late - k * EACH, lit: 0, seen: false };
       b.type = 'button'; b.setAttribute('aria-label', `${wordsOf(texts, o.t).name}, ${o.cost ?? o.gives}`); b.style.width = `${Math.max(n * grid.dot + 8, 72)}px`; b.style.height = `${(n * grid.dot + low) / 2 + 28}px`; b.append(c); b.onlit = (on) => { q.lit = on ? 1 : 0; }; ui.tap(b, () => looks(q), { sound: null }); cloth.append(b); l.sheet.canvas.style.visibility = 'hidden'; b.style.opacity = 0; return q;
     });
     dear(); says(lie.length ? '' : mode === 'buy' ? T.empty : T.none, 0.2, 0);
@@ -58,7 +66,7 @@ export async function trade(ui, page) {
   let spots = null; const drops = (q) => { q.l.remove(); q.b.remove(); }, dear = () => { for (const q of lie) q.c.classList.toggle('dear', mode === 'buy' && q.o.cost > page.coins); };
   // One line of his, over his knees. stays: seconds, 0 as long as nothing else is said.
   function says(text, late = 0, stays = STAYS) {
-    const old = said; said = null; if (old) clock.run(0.2, (k) => old.fade(k)).then(() => old.el.remove()); if (!text) return; const s = (said = new Say(text, 'gothic his')); el.append(s.el); s.el.style.top = `${scene.at(0.5, stays ? LINE : 0.76, NEAR).y}px`;
+    const old = said; said = null; if (old) clock.run(0.2, (k) => old.fade(k)).then(() => old.el.remove()); if (!text) return; const s = (said = new Say(text, 'gothic his')); el.append(s.el); s.el.style.top = `${ui.flat ? (stays ? 18 : ui.vh * 0.4) : scene.at(0.5, stays ? LINE : 0.76, NEAR).y}px`;
     clock.run(0.55, (k) => s.set(k), { delay: late }); if (stays) clock.run(0.7, (k) => s.fade(k), { delay: late + stays }).then(() => { s.el.remove(); if (said === s) said = null; });
   }
   function turn(m) { if (over || near || m === mode) return; mode = m; words.forEach((b) => b.set()); scene.rush = 0.35; glance = 4; down = 0.9; audio?.stuff?.('cloth', { dur: 0.3, gain: 0.32, rate: 0.9 }); lays(0.05); }
@@ -66,7 +74,7 @@ export async function trade(ui, page) {
   // ---- from close
   async function looks(q) {
     if (over || near || q.age < FALLS) return; const { o } = q, { t: thing } = o, w = wordsOf(texts, thing), buys = mode === 'buy', how = buys ? page.can(o.i) : 'yes', token = (near = { q }); handled(ui, thing, 0.7); scene.rush = 0.2; if (said) says('');
-    const art = copy(await picture(ui, thing), 100, 100), r = q.n * grid.dot, a = scene.at(q.x, q.y, NEAR); if (over || near !== token) return; q.away = true;
+    const art = copy(await picture(ui, thing), 100, 100), r = q.n * grid.dot, a = spot(q); if (over || near !== token) return; q.away = true;
     const c = await closer(ui, el, { art, from: { x: a.x - r / 2, y: a.y - r / 2, w: r, h: r }, lying: thing.kind === 'weapon', name: w.name, lines: [[w.line, ''], [w.effect, 'effect'], [how === 'short' ? T.short : how === 'full' ? T.full : '', 'red']], ways: how === 'yes' ? [{ how: mode, text: T[mode], fn: () => (buys ? pays(q) : gets(q)) }] : [], stats: gauges(texts, thing, page.beside?.(thing)), back: () => { near = null; q.away = false; } });
     const e = cost(o.cost ?? o.gives), b = c.el.querySelector('.plate3'); if (b) b.append(e); else { e.classList.add('alone'); c.el.querySelector('.told3').append(e); } if (how === 'short') e.classList.add('red'); token.c = c; if (over) c.el.remove();
   }
@@ -74,11 +82,11 @@ export async function trade(ui, page) {
   async function pays(q) {
     const how = page.buy(q.o.i), { c } = near; if (how !== 'yes') { ui.buzz([6, 40, 6]); if (how === 'gone') { c.shut(); removes(q); } else c.tell(how === 'short' ? T.short : T.full, true); return; }
     ui.buzz(10); const n = q.o.cost; await leaves(q); dear(); ui.hangs(true); throws(n, () => middle(), () => scene.at(...HAND, NEAR), -1); down = 1.4; glance = 6; scene.rush = 0.5;
-    air.push({ l: q.l, t: 0, dur: FLIES, from: scene.at(q.x, q.y, NEAR), to: () => ({ x: ui.bag.x, y: ui.bag.y }), size: Math.min(0.4, 34 / (q.n * grid.dot)), end: () => { ui.bags(1); handled(ui, q.o.t); ui.buzz(12); clock.run(0.75, () => {}).then(() => { if (!over && !air.some((a) => a.bag)) ui.hangs(false); }); if (!lie.length) says(T.empty, 0.2, 0); }, bag: true });
+    air.push({ l: q.l, t: 0, dur: FLIES, from: spot(q), to: () => ({ x: ui.bag.x, y: ui.bag.y }), size: Math.min(0.4, 34 / (q.n * grid.dot)), end: () => { ui.bags(1); handled(ui, q.o.t); ui.buzz(12); clock.run(0.75, () => {}).then(() => { if (!over && !air.some((a) => a.bag)) ui.hangs(false); }); if (!lie.length) says(T.empty, 0.2, 0); }, bag: true });
   }
   async function gets(q) {
     const n = page.sell(q.o.place), { c } = near; if (!n) { ui.buzz([6, 40, 6]); c.shut(); return; } ui.buzz(10); await leaves(q); down = 1.4; glance = 6; scene.rush = 0.5;
-    air.push({ l: q.l, t: 0, dur: FLIES * 0.8, from: scene.at(q.x, q.y, NEAR), to: () => scene.at(0.545, 0.60, NEAR), size: 0.42, end: () => { handled(ui, q.o.t, 0.7); throws(n, () => scene.at(...HAND, NEAR), () => middle(), 1); if (!lie.length) says(T.none, 0.2, 0); } });
+    air.push({ l: q.l, t: 0, dur: FLIES * 0.8, from: spot(q), to: () => scene.at(0.545, 0.60, NEAR), size: 0.42, end: () => { handled(ui, q.o.t, 0.7); throws(n, () => scene.at(...HAND, NEAR), () => middle(), 1); if (!lie.length) says(T.none, 0.2, 0); } });
   }
   function removes(q) { lie = lie.filter((p) => p !== q); clock.run(0.2, (k) => { q.b.style.opacity = 1 - k; q.l.sheet.canvas.style.opacity = 1 - k; }).then(() => drops(q)); }
 
@@ -103,10 +111,10 @@ export async function trade(ui, page) {
   // ---- time
   let wide = 0; clock.add((dt) => {
     if (!el.isConnected) return false; t += dt; acc += dt;
-    if (!over) { scene.come = ease(clamp(t / COMES)); scene.hush = ease(clamp((t - LAID * 0.7) / 0.6)); const k = clamp((t - 0.55) / 0.35); if (bar.style.opacity !== String(k)) bar.style.opacity = stop.style.opacity = k; if (who?.together && who.sealed) leave(); }      // the others have not stopped, and one of the dead is on him
+    if (!over) { scene.come = ease(clamp(t / COMES)); scene.hush = ui.flat ? 0 : ease(clamp((t - LAID * 0.7) / 0.6)); const k = clamp((t - 0.55) / 0.35); if (bar.style.opacity !== String(k)) bar.style.opacity = stop.style.opacity = k; if (who?.together && who.sealed) leave(); }      // the others have not stopped, and one of the dead is on him
     down = Math.max(0, down - dt); if ((glance -= dt) < 0) { down = 0.9 + Math.random(); glance = 7 + Math.random() * 7; } scene.lids = near || down > 0 ? 1 : 0; if (acc > 0.022 && !(near?.c && near.c.el.isConnected && t - near.at > 0.5)) { scene.draw(acc); acc = 0; } if (near?.c && !near.at) near.at = t;
     for (const q of lie) {
-      q.age += dt; if (q.age < 0) continue; const k = clamp(q.age / FALLS), a = scene.at(q.x, q.y, NEAR), r = q.n * grid.dot; if (!q.seen) { q.seen = true; handled(ui, q.o.t, 0.45); }
+      q.age += dt; if (q.age < 0) continue; const k = clamp(q.age / FALLS), a = spot(q), r = q.n * grid.dot; if (!q.seen) { q.seen = true; handled(ui, q.o.t, 0.45); }
       q.gain = (q.gain ?? 1.2) + ((q.lit ? 1.9 : 1.2) - (q.gain ?? 1.2)) * Math.min(1, dt * 20); q.l.x = a.x / grid.dot; q.l.y = (a.y - 16 * (1 - out(k))) / grid.dot; q.l.up = Math.round(2 + 5 * (1 - k)); q.l.draw(q.gain); const c = q.l.sheet.canvas; c.style.visibility = q.away ? 'hidden' : ''; c.style.opacity = Math.min(1, k * 2.5); q.b.style.opacity = q.away ? 0 : clamp((q.age - FALLS * 0.6) / 0.2); q.b.style.transform = `translate(${(a.x - q.b.offsetWidth / 2).toFixed(1)}px,${(a.y - r / 2).toFixed(1)}px)`;
     }
     fly(dt); kv += (-kick * 900 - kv * 24) * Math.min(dt, 0.03); kick += kv * Math.min(dt, 0.03); wide += (open - wide) * Math.min(1, dt * 14); lit = Math.max(0, lit - dt * 5);
@@ -116,7 +124,7 @@ export async function trade(ui, page) {
 
   el.keys = { no: () => (near?.c ? near.c.shut() : leave()), left: () => turn('buy'), right: () => turn('sell') }; el.refit = () => { near?.c?.shut(true); fit(); lays(); if (said) says(''); };
   el.onsold = (i) => { const q = mode === 'buy' && lie.find((p) => p.o.i === i); if (!q) return; if (near?.q === q) near.c?.shut(true); removes(q); }; el.onfled = () => leave();
-  el.state = { scene, turn, leave, spot: (id) => { const q = lie.find((p) => p.o.t.id === id) || lie[0], a = scene.at(q.x, q.y, NEAR); return [a.x, a.y]; }, get lie() { return lie.map((q) => q.o.t.id); }, get shown() { return shown; }, plate: () => { const r = el.querySelector('.plate3')?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, mode: (m) => { const r = words[m === 'buy' ? 0 : 1].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; } };
+  el.state = { scene, turn, leave, spot: (id) => { const q = lie.find((p) => p.o.t.id === id) || lie[0], a = spot(q); return [a.x, a.y]; }, get lie() { return lie.map((q) => q.o.t.id); }, get shown() { return shown; }, plate: () => { const r = el.querySelector('.plate3')?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, mode: (m) => { const r = words[m === 'buy' ? 0 : 1].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; } };
 
   async function leave() {
     if (over) return; over = true; el.style.pointerEvents = 'none'; near?.c?.shut(true); const from = scene.come, all = [bar, stop, cloth, ...(said ? [said.el] : [])]; ui.hangs(false); audio?.stuff?.('cloth', { dur: 0.35, gain: 0.3, rate: 0.8 }); clock.run(0.16, (k) => { for (const e of all) e.style.opacity = 1 - k; });

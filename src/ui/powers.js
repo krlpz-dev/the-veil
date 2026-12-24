@@ -17,7 +17,7 @@ export class Powers {
   constructor(ui) {
     this.ui = ui; this.all = []; this.key = ''; this.v = 0; this.up = 0; this.shown = 0; this.full = 0; this.rank = null; this.level = 0; this.fresh = 0;
     const el = (this.el = document.createElement('div')); el.className = 'at'; el.style.cssText = 'inset:0;pointer-events:none'; ui.root.insertBefore(el, ui.turn);
-    const row = (this.row = document.createElement('div')); row.className = 'at'; row.style.cssText = `right:calc(12px + var(--r));bottom:calc(${Math.round(ui.vh * 0.09)}px + var(--b));width:${R * 2 * grid.dot}px;opacity:0`;
+    const row = (this.row = document.createElement('div')); row.className = 'at'; row.style.cssText = `right:calc(12px + var(--r));bottom:calc(9vh + var(--b));width:${R * 2 * grid.dot}px;opacity:0`;
     const mark = (this.mark = document.createElement('div')); mark.className = 'at rise'; mark.style.cssText = 'left:calc(18px + var(--l));top:calc(20px + var(--t));opacity:0'; mark.setAttribute('role', 'status');
     const bar = (this.bar = document.createElement('div')); bar.className = 'at gain'; bar.style.cssText = 'top:calc(28px + var(--t));opacity:0'; el.append(row, mark, bar);
     ui.clock.add((dt) => { this.step(dt); });
@@ -56,7 +56,7 @@ export class Powers {
 
   // ---- the shortcuts
   lay(ids) {
-    for (const p of this.all) p.s.canvas.remove(); this.all = ids.map((id, i) => { const s = new Sheet(R * 2, R * 2), p = { id, i, s, left: 0, flash: 1, no: 0, was: '' }; s.canvas.style.cssText += `;position:absolute;right:0;bottom:${i * STEP}px`; this.row.append(s.canvas); (BORNE[id] ? image(`${this.ui.base}ui/plate_${BORNE[id]}.webp`) : artOf(this.ui, id)).then((img) => { if (img) { p.ink = inks(img, R * 2, R * 2, 3, BORNE[id] ? 0.42 : 0.35); p.was = ''; } }); return p; });
+    for (const p of this.all) p.s.canvas.remove(); this.all = ids.map((id, i) => { const s = new Sheet(R * 2, R * 2), p = { id, i, s, left: 0, flash: 1, no: 0, was: '' }; const [a, b] = this.steps(i); s.canvas.style.cssText += `;position:absolute;right:${a}px;bottom:${b}px`; this.row.append(s.canvas); (BORNE[id] ? image(`${this.ui.base}ui/plate_${BORNE[id]}.webp`) : artOf(this.ui, id)).then((img) => { if (img) { p.ink = inks(img, R * 2, R * 2, 3, BORNE[id] ? 0.42 : 0.35); p.was = ''; } }); return p; });
   }
   draw(p) {
     const n = R * 2, up = Math.round((1 - p.left) * n), key = `${up} ${Math.round(p.flash * 10)} ${Math.round(p.no * 6)} ${!!p.ink}`; if (key === p.was) return; p.was = key; const { px } = p.s, c = R - 0.5, [T, B] = p.ink || []; p.s.canvas.style.transform = p.no ? `translateX(${(Math.sin(p.no * 18) * 3).toFixed(1)}px)` : '';
@@ -68,8 +68,10 @@ export class Powers {
     } p.s.put();
   }
   where(id) { return this.spot(Math.max(0, this.all.findIndex((p) => p.id === id))); }
+  // From the lowest one: css px to the left, and up. One over the other, or two by two on a phone that lies on its side.
+  steps(i) { return this.ui.flat ? [(i % 2) * STEP, ((i / 2) | 0) * STEP] : [0, i * STEP]; }
   // Where the middle of one is, in css px.
-  spot(i) { const { ui } = this, r = R * grid.dot; return { x: ui.vw - ui.safe.r - 12 - r, y: ui.vh - ui.safe.b - Math.round(ui.vh * 0.09) - r - i * STEP }; }
+  spot(i) { const { ui } = this, r = R * grid.dot, [a, b] = this.steps(i); return { x: ui.vw - ui.safe.r - 12 - r - a, y: ui.vh - ui.safe.b - ui.vh * 0.09 - r - b }; }
 
   touch(x, y) {
     const { ui } = this, { who } = ui, g = who?.growth; if (!this.here) return false;
@@ -77,5 +79,5 @@ export class Powers {
     for (const p of this.all) { const s = this.spot(p.i); if (Math.hypot(x - s.x, y - s.y) > ZONE) continue; if (who.power(p.id)) { p.flash = 1; ui.buzz(14); } else { p.no = 1; ui.buzz([6, 30, 6]); } return true; }
     return false;
   }
-  refit() { this.key = ''; this.row.style.bottom = `calc(${Math.round(this.ui.vh * 0.09)}px + var(--b))`; this.row.style.width = R * 2 * grid.dot + 'px'; }
+  refit() { this.key = ''; this.row.style.width = R * 2 * grid.dot + 'px'; }
 }

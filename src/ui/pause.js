@@ -21,7 +21,7 @@ export function switches(ui, el, top = false) {
 export async function hold(ui) {
   if (ui.held) return; ui.held = true; ui.audio?.duck?.(0.85, 0.4);
   const { clock } = ui, el = ui.open('hold'), dim = dimmer(ui, el, 0.3), T = ui.texts.UI; let ok; const done = new Promise((r) => { ok = r; }); el.onclose = () => { ui.held = false; ok(); }; el.keys = { ok, no: ok };
-  dim(0); clock.run(0.25, dim); await ui.letters; if (ui.screen !== el) return;
+  el.refit = dim.refit; dim(0); clock.run(0.25, dim); await ui.letters; if (ui.screen !== el) return;
   const go = ui.choice(T.resume, null, { size: 50, seed: 4 }), row = document.createElement('div'); row.className = 'mid'; row.style.cssText = 'inset:0;pointer-events:none'; row.append(go);
   const hit = document.createElement('button'); hit.type = 'button'; hit.setAttribute('aria-label', T.resume); hit.style.cssText = 'position:absolute;inset:0'; hit.onlit = (on) => go.word.set(1, on ? 1.5 : 1); ui.tap(hit, () => { ui.audio?.unlock?.(); ok(); }, { sound: 'ui_confirm' });
   el.append(row, hit); switches(ui, el); clock.run(0.35, (k) => { go.word.set(k); });

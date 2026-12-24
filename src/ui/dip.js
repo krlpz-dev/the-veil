@@ -27,17 +27,17 @@ function hand(img) {
 
 export async function dip(ui, page) {
   const { clock, texts, audio } = ui, el = ui.open('dip', 'black'), scene = new Scene(ui, 'pool'), { cape } = page; let over = false, answer, near = null, given = null, said = null, t = 0, acc = 1; const done = new Promise((ok) => { answer = ok; });
-  el.quiet = () => true; el.onclose = () => { over = true; scene.leaves(); answer(given); }; const [ok, arm, wool] = await Promise.all([scene.load(), image(`${ui.base}ui/held_hand.webp`), cape && image(`${ui.base}ui/large/${cape.t.id}.webp`), ui.fonts, ui.letters]); if (over) return done;
+  el.quiet = () => true; el.onclose = () => { over = true; scene.leaves(); answer(given); }; const [ok, arm, wool] = await Promise.all([scene.load(), image(`${ui.base}ui/held_hand.webp`), cape && image(`${ui.base}ui/large/${cape.t.id}.webp`), ui.fonts, ui.letters]); if (over) return done; scene.fit();
   const spots = ['hand', 'cape'].filter((w) => page[w]), where = (w) => (spots.length > 1 ? w : w === 'cape' ? 'only' : 'alone'), art = async (w) => (w === 'cape' ? copy(await picture(ui, cape.t), 100, 100) : arm && hand(arm));
-  const slim = () => Math.min(1, ui.vw / ui.vh / BROAD), fits = (o, s = slim()) => ({ ...o, x: o.x * s, y: 1 - (1 - o.y) * s, ...(o.tall ? { tall: o.tall * s } : { w: o.w * s, h: o.h * s }) });      // from the middle of the lower edge
+  const slim = () => Math.min(1, scene.vw / scene.vh / BROAD), fits = (o, s = slim()) => ({ ...o, x: o.x * s, y: 1 - (1 - o.y) * s, ...(o.tall ? { tall: o.tall * s } : { w: o.w * s, h: o.h * s }) });      // from the middle of the lower edge
   const all = {}; if (ok) for (const w of spots) { const map = w === 'cape' ? wool && engraved(wool) : arm, at = fits(REST[where(w)]); if (map) all[w] = { what: w, at, k: 0, lit: 0, h: scene.holds(Object.keys(all).length, map, { ...at, y: at.y + 0.5 }) }; }
 
   const x = cross(), stop = make('button', 'icon'); x.set(0.95); stop.type = 'button'; stop.setAttribute('aria-label', texts.PACK.close); stop.style.cssText = 'right:calc(6px + var(--r));top:calc(8px + var(--t))'; stop.append(x.canvas); stop.onlit = (on) => x.set(on ? 1.6 : 0.95); ui.tap(stop, () => leave(), { after: 0.3 }); stop.style.opacity = 0;
   const name = (w) => (w === 'cape' ? wordsOf(texts, cape.t).name : page.hand.name), plates = Object.fromEntries(spots.map((w) => { const b = make('button', 'held3'); b.type = 'button'; b.setAttribute('aria-label', name(w)); b.onlit = (on) => { if (all[w]) all[w].lit = on ? 1 : 0; }; ui.tap(b, () => looks(w), { sound: null, after: 0.8 }); return [w, b]; }));
   el.append(scene.canvas, ...Object.values(plates), stop);
   // Where a finger finds them: css px of the page.
-  const box = (w) => { const H = ui.vh, mid = ui.vw / 2, o = fits(TOUCH[where(w)]); return { x: mid + (o.x - o.w / 2) * H, y: (o.y - o.h / 2) * H, w: o.w * H, h: o.h * H }; };
-  const fit = () => { scene.fit(); for (const w of spots) { const b = box(w), o = all[w]; if (o && !given) o.h.tall = (o.at = fits(REST[where(w)])).tall; plates[w].style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`; } if (said) said.el.style.top = `${LINE * ui.vh}px`; };
+  const box = (w) => { const H = scene.vh, mid = scene.mid, o = fits(TOUCH[where(w)]); return { x: mid + (o.x - o.w / 2) * H, y: (o.y - o.h / 2) * H, w: o.w * H, h: o.h * H }; };
+  const fit = () => { scene.fit(); for (const w of spots) { const b = box(w), o = all[w]; if (o && !given) o.h.tall = (o.at = fits(REST[where(w)])).tall; plates[w].style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`; } if (said) said.el.style.top = `${LINE * scene.vh}px`; };
   if (page.asks) { said = new Say(page.asks, 'gothic his'); el.append(said.el); clock.run(0.55, (k) => said?.set(k), { delay: TELLS }); } fit();
   // What the painting cannot show lies there all the same, or at least its name.
   for (const w of spots) if (!all[w]) art(w).then((a) => { const b = box(w); plates[w].append(a && a.width > 1 ? copy(a, b.w, b.h) : new Word(name(w), { face: 'small', size: 30, seed: 3, worn: 0.3 }).el); }, () => {});
@@ -49,7 +49,7 @@ export async function dip(ui, page) {
   }
 
   // ---- it goes in
-  const pool = () => { const p = scene.at(...scene.d.pool.by, 0.2); return { x: (p.x - ui.vw / 2) / ui.vh, y: p.y / ui.vh }; };
+  const pool = () => { const p = scene.at(...scene.d.pool.by, 0.2); return { x: (p.x - scene.mid) / scene.vh, y: p.y / scene.vh }; };
   async function gives(w) {
     if (given || over) return; const { c } = near; given = w; ui.buzz(14); el.style.pointerEvents = 'none'; await c.shut(true); if (over) return; const o = all[w], other = all[w === 'hand' ? 'cape' : 'hand']; if (said) { const s = said; said = null; clock.run(0.25, (k) => s.fade(k)).then(() => s.el.remove()); } clock.run(0.2, (k) => { stop.style.opacity = 1 - k; });
     if (o) await (w === 'hand' ? reaches(o, other) : sinks(o, other)); if (!over) await leave(true);

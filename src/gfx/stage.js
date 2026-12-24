@@ -152,7 +152,7 @@ export class Stage {
   // ---- size
   resize(cssW, cssH, dpr = 1) {
     this.css = { w: Math.max(1, cssW), h: Math.max(1, cssH), dpr };
-    const aspect = this.css.w / this.css.h, span = Math.max(this.cam.height, this.cam.width / aspect), ppm = this.quality / this.cam.width;
+    this.cam.screen(this.css.w, this.css.h); const aspect = this.css.w / this.css.h, span = Math.max(this.cam.height, this.cam.width / aspect), ppm = this.quality / this.cam.width;
     let h = span * ppm, w = h * aspect;
     const k = Math.min(1, Math.sqrt(1000000 / (w * h)));
     w = Math.max(2, Math.round((w * k) / 2) * 2); h = Math.max(2, Math.round((h * k) / 2) * 2);

@@ -14,7 +14,7 @@ import { applyHit } from '../combat/apply.js';
 // no blow lands within 0.75 s of being noticed, a breath after each wound.
 // They get hungrier near the end of the way, and hungrier still each time he has looked into the pupil: they wait less, a third pair of hands comes in, then a fourth.
 const MAX_ALIVE = 12, HANDS = 2, SURPRISE = 0.75;
-const VIEW = { w: 4.05, up: 12.5, down: 11 };            // metres round the camera that a phone shows
+const VIEW = { w: 4.05, up: 12.5, down: 11 }, WIDE = { w: 9.6, up: 6.4, down: 5.6 };            // metres round the camera that a phone shows; and when it lies on its side
 // What the big crowns hide behind them: centre (sideways, then metres behind the foot) and half sizes of the patch of ground.
 const CROWNS = { tree_oak_a: [-0.2, 4.1, 3.3, 3.1], tree_oak_b: [-1.4, 3.9, 2.7, 3], tree_yew: [0.3, 3.9, 2.8, 2.9] };
 
@@ -173,8 +173,8 @@ export class Director {
 
   // ------------------------------------------------------------ the right to strike
   visible(e, m = 0) {
-    const t = this.ctx.stage?.cam?.target, h = this.ctx.hero, x = t && (t.x || t.z) ? t.x : h.x, z = t && (t.x || t.z) ? t.z : h.z;
-    return Math.abs(e.x - x) < VIEW.w + m && e.z - z > -VIEW.up - m && e.z - z < VIEW.down + m;
+    const t = this.ctx.stage?.cam?.target, h = this.ctx.hero, x = t && (t.x || t.z) ? t.x : h.x, z = t && (t.x || t.z) ? t.z : h.z, V = this.ctx.stage?.cam?.flat ? WIDE : VIEW;
+    return Math.abs(e.x - x) < V.w + m && e.z - z > -V.up - m && e.z - z < V.down + m;
   }
   // Behind a crown of leaves or a high wall the player does not see it: nobody strikes from there. (The picture opens by itself round the hero.)
   masked(x, z) {

@@ -54,7 +54,8 @@ export class Quick {
       if (!m.times) { m.l.draw(1.25, ui.who.refuses?.(m.t) ? 0 : 1); continue; } next ??= magic.which(null); const left = magic.left(m.t); if (!left && m.left > 0) { this.flash = 1; ui.sound('ui_tick', { gain: 0.35, rate: 1.2 }); } m.left = left; m.l.draw(m.t === next || left ? 1.35 : 0.95, 1 - left); this.count(m.times, Math.max(0, m.t.uses));
     }
   }
-  spot(i, n = 1) { const { ui } = this, step = Math.min(STEP, (ui.vh - ui.safe.t - ui.safe.b - 130) / n); return { x: ui.vw - ui.safe.r - 52, y: ui.safe.t + 64 + i * step }; }
+  // One under the other. When the phone lies on its side there is no height for that: side by side, three to a row, each with its name under it.
+  spot(i, n = 1) { const { ui } = this; if (ui.flat) return { x: ui.vw - ui.safe.r - 62 - (i % 3) * 116, y: ui.safe.t + 58 + ((i / 3) | 0) * 116 }; const step = Math.min(STEP, (ui.vh - ui.safe.t - ui.safe.b - 130) / n); return { x: ui.vw - ui.safe.r - 52, y: ui.safe.t + 64 + i * step }; }
 
   touch(x, y) {
     const { ui } = this, c = this.column, mine = x > ui.vw - ui.safe.r - (this.wide || ZONE) && y < ui.safe.t + (this.tall || ZONE);
@@ -65,9 +66,9 @@ export class Quick {
   open(list) {
     const { ui, prints } = this, d = grid.dot, el = document.createElement('div'); el.className = 'at'; el.style.cssText = 'inset:0;pointer-events:none'; this.el.append(el); ui.buzz(7); ui.sound('page_touch', { gain: 0.25, rate: 1.4 });
     const all = list.map(({ p, t }, i) => {
-      const { x, y } = this.spot(i, list.length), box = document.createElement('button'), s = prints.icon(t, BIG), text = wordsOf(ui.texts, t).name, name = new Word(text, { face: 'small', size: 22, seed: text.length + 2, width: 170 });
+      const { x, y } = this.spot(i, list.length), box = document.createElement('button'), s = prints.icon(t, BIG), text = wordsOf(ui.texts, t).name, name = new Word(text, { face: 'small', size: 22, seed: text.length + 2, width: ui.flat ? 112 : 170 });
       box.type = 'button'; box.className = 'at dark'; box.setAttribute('aria-label', text); box.style.cssText = `left:${x - 42}px;top:${y - 42}px;width:84px;height:84px;pointer-events:auto`; el.append(box);
-      name.el.classList.add('at'); name.el.style.cssText = `right:${ui.vw - x + 46}px;top:${y - 15}px;pointer-events:none`; el.append(name.el);
+      name.el.classList.add('at'); name.el.style.cssText = ui.flat ? `left:${x}px;top:${y + 44}px;transform:translateX(-50%);pointer-events:none` : `right:${ui.vw - x + 46}px;top:${y - 15}px;pointer-events:none`; el.append(name.el);
       const o = { p, t, i, box, name, l: new Loose(el, { s, x: x / d - s.w / 2, y: y / d - s.h / 2 }), x: x / d, y: y / d, age: -0.04 * i }; if (t.kind === 'spell') { o.times = this.times(el, x / d, y / d + s.h / 2 + 1); o.times.canvas.style.opacity = 0; }
       box.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.pick(o); }); box.addEventListener('click', (e) => { if (e.detail === 0) this.pick(o); }); return o;
     });

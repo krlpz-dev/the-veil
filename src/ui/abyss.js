@@ -19,12 +19,16 @@ export async function page(ui, { sign = null } = {}) {
   dim(0); clock.run(0.3, dim, { by: ui.ease.out });
   const p = new Plate(ui.base + 'ui/', 'page'), eye = new Stone(ui.base + 'ui/'); await Promise.all([ui.letters, p.load(), eye.load().catch(() => {})]);
   if (ui.screen !== el) return false;
-  const vw = ui.vw, vh = ui.vh, big = Math.min(vw * 0.76, (vh * (tight ? 0.5 : 0.5)) / RATIO, 340);
-  p.fit(big); p.place((vw - p.css) / 2, vh * (tight ? 0.06 : 0.085)); el.append(p.el);
-  const w = p.w, h = p.h, cx = HOLE.x * w, cy = HOLE.y * h, rx = (HOLE.w * w) / 2, ry = (HOLE.h * h) / 2;
+  // Upright: the page, and what is said under it. On its side: the page on the left, the words on the right. The words are as wide as the short side of the phone allows, so that they stay when it is turned.
+  const vw = Math.min(ui.vw, ui.vh * 1.1), say = document.createElement('div'); say.className = 'line'; el.classList.add('split'); el.append(p.el, say); let w, h, cx, cy, rx, ry;
+  const lays = () => {
+    const { vw: W, vh: H, flat } = ui; p.fit(flat ? Math.min(W * 0.38, (H - ui.safe.t - ui.safe.b - 28) / RATIO, 340) : Math.min(W * 0.76, (H * 0.5) / RATIO, 340)); p.place(flat ? ui.safe.l + (W * 0.46 - ui.safe.l - p.css) / 2 : (W - p.css) / 2, flat ? (H - p.css * RATIO) / 2 : H * (tight ? 0.06 : 0.085));
+    ({ w, h } = p); cx = HOLE.x * w; cy = HOLE.y * h; rx = (HOLE.w * w) / 2; ry = (HOLE.h * h) / 2; const top = p.y + p.css * RATIO; say.style.top = `${Math.round(flat ? H * 0.2 : top + (H - top) * (tight ? 0.05 : 0.09))}px`;
+    me.sign?.fit(Math.min(rx, ry) * 0.84); if (eye.d) { eye.fit(rx * 3.3); eye.light = { x: eye.bx - 26 * eye.f, y: eye.by - 40 * eye.f, r: eye.w * 0.44, k: 1.25, low: 0 }; }
+  };
+  lays(); el.refit = () => { dim.refit(); lays(); p.draw(); };
   const motes = Array.from({ length: 70 }, (_, i) => ({ a: hash(i, 1, 4) * 6.28, r: 0.1 + hash(i, 2, 4), v: 0.5 + hash(i, 3, 4) }));
   me.look = 0; me.open = 0; me.gx = 0; me.gy = 0; me.calm = 1; me.t = 0; me.eye = eye; me.sign = sign && new Sign(sign, Math.min(rx, ry) * 0.84); me.known = 0;      // known: how much of the sign is his
-  if (eye.d) { eye.fit(rx * 3.3); eye.light = { x: eye.bx - 26 * eye.f, y: eye.by - 40 * eye.f, r: eye.w * 0.44, k: 1.25, low: 0 }; }
   p.over = () => { // drawn over the plate at each print
     const px = p.sheet.px, ink = p.ink; if (me.sign && me.calm > 0) me.sign.draw(px, w, h, cx, cy, { tone: 0.75 * ink * me.calm * smooth(0.4, 1.8, me.t), dust: 1, t: me.t });
     for (const m of motes) {
@@ -44,12 +48,11 @@ export async function page(ui, { sign = null } = {}) {
   let acc = 0; me.stop = clock.add((dt) => { if (!el.isConnected) return false; me.t += dt; for (const m of motes) { m.a += dt * (0.25 + 0.5 / (m.r + 0.12)) * m.v * 0.5; m.r -= dt * (0.05 + 0.06 / (m.r + 0.15)) * m.v; if (m.r < 0.05) { m.r = 1; m.a = Math.random() * 6.28; } } if ((acc += dt) < (me.look > 0 ? 0 : 1 / 31)) return; acc = 0; p.draw(); });
   clock.run(0.7, (k) => p.set(k, 0.95), { delay: 0.1 });
 
-  const say = document.createElement('div'); say.className = 'line'; const top = p.y + p.css * RATIO; say.style.top = `${Math.round(top + (vh - top) * (tight ? 0.05 : 0.09))}px`; el.append(say);
   const ask = new Word(V.ask, { face: 'small', size: 30, width: vw - 44, seed: 9 }); ask.el.style.display = 'block'; ask.sheet.canvas.style.margin = '0 auto'; say.append(ask.el); clock.run(0.7, (k) => ask.set(k), { delay: 0.35 });
   Object.assign(me, { p, say, ask, vw });
 
   let answer; const done = new Promise((r) => { answer = r; }); el.onclose = () => answer(false);
-  const foot = document.createElement('div'); foot.className = 'mid'; foot.style.cssText = `bottom:calc(${Math.round(vh * (tight ? 0.03 : 0.075))}px + var(--b));gap:${tight ? 26 : 38}px`; el.append(foot);
+  const foot = document.createElement('div'); foot.className = 'mid'; foot.style.cssText = `bottom:calc(${tight ? 'var(--foot,3%)' : '7.5%'} + var(--b));gap:${tight ? 26 : 38}px`; el.append(foot);
   const yes = ui.choice(V.yes, () => answer(true), { size: 43, seed: 2, cursor: true, after: 0.25, sound: 'ui_confirm' }), no = ui.choice(V.no, () => answer(false), { size: 43, seed: 5, after: 0.25 }); foot.append(yes, no); ui.pair(yes, no); el.keys = { ok: () => answer(!yes.contains(ui.mark(yes)) ? false : true), left: () => ui.mark(yes, yes), right: () => ui.mark(yes, no), no: () => answer(false) };
   clock.run(0.4, (k) => { yes.word.set(k); yes.cursor.set(k); no.word.set(k); }, { delay: 0.75 });
   const said = await done;
@@ -101,7 +104,7 @@ async function lets(ui, me, gone, known) {
     const b = document.createElement('button'), r = tight ? 23 : 31, sheet = new Sheet(r * 2 + 7, r * 2 + 7), s = new Sign(id, r), w = new Word(texts.SPELLS[id].name, { face: 'small', size: 22, width: wide - 4, seed: i + 3 }); b.type = 'button'; b.setAttribute('aria-label', texts.SPELLS[id].name); b.style.cssText = `width:${wide}px;padding:4px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px`; b.append(sheet.canvas, w.el); row.append(b);
     const o = { b, w, set: (k, gain = 1) => { sheet.clear(); s.draw(sheet.px, sheet.w, sheet.h, (sheet.w - 1) / 2, (sheet.h - 1) / 2, { k, tone: 1.05 * gain }); sheet.put(); w.set(k, gain); } }; b.onlit = (on) => o.set(1, on ? 1.35 : 1); ui.tap(b, () => answer(i), { sound: 'ui_confirm', after: 0.5 }); return o;
   });
-  const foot = document.createElement('div'), leave = ui.choice(V.leave, () => answer(false), { face: 'small', size: 30, seed: 4, after: 0.5 }); foot.className = 'mid'; foot.style.cssText = `bottom:calc(${Math.round(ui.vh * (tight ? 0.01 : 0.03))}px + var(--b))`; foot.append(leave); el.append(foot); el.keys = { no: () => answer(false) };
+  const foot = document.createElement('div'), leave = ui.choice(V.leave, () => answer(false), { face: 'small', size: 30, seed: 4, after: 0.5 }); foot.className = 'mid'; foot.style.cssText = `bottom:calc(${tight ? 1 : 3}% + var(--b))`; foot.append(leave); el.append(foot); el.keys = { no: () => answer(false) };
   clock.run(0.4, (k) => ask.set(k)); all.forEach((o, i) => clock.run(0.5, (k) => o.set(k), { delay: 0.2 + i * 0.12 })); clock.run(0.4, (k) => leave.word.set(k), { delay: 0.6 });
   const i = await done; if (!el.isConnected) return false; row.style.pointerEvents = foot.style.pointerEvents = 'none'; if (i !== false) ui.audio?.stuff?.('nail', { dur: 0.35, gain: 0.4, rate: 0.7 });
   await clock.run(0.5, (k) => { all.forEach((o, j) => o.set(1, (j === i ? 1 - Math.min(1, k * 1.6) : 1 - k * 0.6))); ask.set(1 - k); leave.word.set(1 - k); }); foot.remove(); return i;

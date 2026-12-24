@@ -19,6 +19,7 @@ import { POOR, WEAPONS } from '../data/weapons.js';
 //     beside(t)      what he has now of the same kind, to compare it with, when it takes the place of nothing
 //     keep(t)        it is his. Called when it has reached him. False: there was no room after all
 //     leave(t)       he does not want it
+//   Turned on its side: a thing alone is on the left, its words and the two plates on the right. More: all in one row. When the phone is turned, what is still there is shown again, in its place (turned).
 //   -> 'bag' when he wants to look into his bag first. Else nothing: all of it is settled, or he has had enough
 const INK = [0, 0x7a0c0b0b, 0xc80c0b0b, 0xf00c0b0b], RISE = 0.52, LATE = 0.12, FLASH = 0.09, GO = 0.32, UP = 0.3, TAP = 10, FAR = 74, FLICK = 0.55, WAIT = 0.3, PLATE = 58;          // seconds; css px: a finger that has only touched, one that has thrown; px/ms
 const PLATED = (t) => (t.kind === 'relic' && t.id in RELICS) || (t.kind === 'weapon' && t.id in WEAPONS && !POOR.includes(t.id));                                                 // somebody has engraved them on a plate of their own
@@ -48,32 +49,36 @@ class Framed {
   light(gain) { this.plate.set(1, gain); }
 }
 
-export async function take(ui, { items, from, to, finds, keep, leave, beside = null }) {
+export async function take(ui, { items, from, to, finds, keep, leave, beside = null, turned = false }) {
   if (!items.length) return null;
-  const { clock, texts, bag } = ui, T = texts.UI, el = ui.open('take'), one = items.length === 1, tight = ui.vh < 700, plated = one && PLATED(items[0]), dark = night(ui, el, 0.6), prints = new Prints(ui.base + 'ui/'), plate = plated ? new Plate(ui.base + 'ui/', items[0].id) : null; el.quiet = () => true; ui.hangs(true);
+  const { clock, texts, bag } = ui, T = texts.UI, el = ui.open('take'), one = items.length === 1, { flat } = ui, tight = ui.vh < 700, plated = one && PLATED(items[0]), dark = night(ui, el, flat ? 1.2 : 0.6), prints = new Prints(ui.base + 'ui/'), plate = plated ? new Plate(ui.base + 'ui/', items[0].id) : null; el.quiet = () => true; ui.hangs(true);
   let over = false, answer; const done = new Promise((ok) => { answer = ok; }); el.onclose = () => { over = true; ui.hangs(false); answer(null); };
-  dark(0); clock.run(0.3, dark, { by: ui.ease.out }); await Promise.all([prints.load(), ui.fonts, plate?.load()]); if (over) return done;
+  if (turned) dark(1); else { dark(0); clock.run(0.3, dark, { by: ui.ease.out }); } await Promise.all([prints.load(), ui.fonts, plate?.load()]); if (over) return done;
 
   // ---- where they wait. One: as large as it can be, its words under it. More: each weapon on its side on its own line, the rest two by two
   const { dot } = grid, W = ui.vw, top = ui.safe.t + (tight ? 66 : 78), low = ui.vh * (tight ? 0.63 : 0.6), mid = W / 2, all = [], wide = Math.min(W - 16, 420) / 2, word = (t, w, size) => new Word(wordsOf(texts, t).name, { face: 'small', size, seed: t.id.length + 2, width: w });
-  const make = (t, view, x, y, name, under, half) => { const o = { t, view, x, y, name, half, px: x, py: y, vx: 0, vy: 0, size: 0.16, turn: 0, alpha: 0, gain: 1, state: 'in', age: -LATE - all.length * 0.1, beat: all.length * 0.9 }; if (name) { name.el.classList.add('at'); name.el.style.cssText = `left:${x}px;top:${under}px;transform:translateX(-50%)`; el.append(name.el); } view.el.style.opacity = 0; el.append(view.el); all.push(o); return o; };
+  const make = (t, view, x, y, name, under, half) => { const o = { t, view, x, y, name, half, px: x, py: y, vx: 0, vy: 0, size: 0.16, turn: 0, alpha: 0, gain: 1, state: 'in', age: turned ? RISE : -LATE - all.length * 0.1, beat: all.length * 0.9 }; if (name) { name.el.classList.add('at'); name.el.style.cssText = `left:${x}px;top:${under}px;transform:translateX(-50%)`; el.append(name.el); } view.el.style.opacity = 0; el.append(view.el); all.push(o); return o; };
   const words = document.createElement('div'); words.className = 'at told'; el.append(words);
   // Its words, all of them. One thing alone: they come first, and the picture has what is left above his hands. On a small screen what it looks like is not said when that would leave nothing to see of it.
   const under = ui.vh - ui.safe.b - PLATE - (tight ? 34 : 60), box = (t, short) => {
-    const w = wordsOf(texts, t), f = finds(t), o = document.createElement('div'), says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); o.append(s.el); says.push(s); }; o.className = 'said'; if (!short || !w.effect) add(w.line, ''); add(w.effect, 'effect'); if (f?.out && one) add(texts.fill(T.swap, { name: wordsOf(texts, f.out).name }), 'swap');
+    const w = wordsOf(texts, t), f = finds(t), o = document.createElement('div'), says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); o.append(s.el); says.push(s); }; o.className = 'said'; if (!short || (!w.effect && !flat)) add(w.line, ''); add(w.effect, 'effect'); if (f?.out && one) add(texts.fill(T.swap, { name: wordsOf(texts, f.out).name }), 'swap');
     const g = one && gauges(texts, t, f?.out || beside?.(t), !f?.out); if (g) o.append(g); return { el: o, says, g };
   };
   let brief = false; const ends_ = (y) => clamp(y, ui.vh * 0.6, ui.vh - ui.safe.b - PLATE - (tight ? 20 : 48)), high_ = (t, short) => { const b = box(t, short); for (const s of b.says) s.set(1); words.append(b.el); const h = b.el.offsetHeight; b.el.remove(); return h; };
-  if (one) {
+  if (one && flat) {
+    const [t] = items, x = ui.safe.l + (W - ui.safe.l - ui.safe.r) * 0.27, x0 = W * 0.47, wide_ = W - ui.safe.r - 10 - x0, room = ui.vh - ui.safe.t - ui.safe.b - 28, arm = t.kind === 'weapon', view = plated ? new Framed(plate.fit(Math.min(W * 0.36, 300, room / RATIO))) : new Print(prints.icon(t, Math.round(Math.min(W * 0.36, arm ? 300 : 230, room) / dot)));
+    words.style.left = `${x0}px`; words.style.right = 'auto'; words.style.width = `${wide_}px`; const name = word(t, wide_ - 10, 30), high = name.sheet.h * name.sheet.dot, from_ = ui.safe.t + 58, left = ui.vh - ui.safe.b - 16 - PLATE - 16 - from_ - high; brief = high_(t, false) > left;
+    const y0 = from_ + Math.max(0, (left - high_(t, brief)) * 0.4); make(t, view, x, ui.safe.t + 14 + room / 2, name, y0, Math.max(view.w / 2, 70)); name.el.style.left = `${x0 + wide_ / 2}px`; words.style.top = `${y0 + high + 2}px`;
+  } else if (one) {
     const [t] = items, arm = t.kind === 'weapon', left = (h) => under - top - h - (tight ? 46 : 58), all_ = left(high_(t, false)); brief = all_ < 170; const room = Math.max(90, Math.min(low - top - (tight ? 84 : 118), brief ? left(high_(t, true)) : all_)), css = plated ? Math.min(W * 0.58, 262, room / RATIO) : Math.min(arm ? W * 0.66 : W * 0.46, arm ? 300 : 206, room), view = plated ? new Framed(plate.fit(css)) : new Print(prints.icon(t, Math.round(css / dot)));
     const name = word(t, W - 36, tight ? 28 : 32), high = view.h + name.sheet.h * name.sheet.dot + (tight ? 62 : 84), y0 = top + Math.max(0, Math.min((low - top - high) * 0.55, (brief ? left(high_(t, true)) : all_) - room)); make(t, view, mid, y0 + view.h / 2, name, y0 + view.h + (plated ? 10 : 4), Math.max(view.w / 2, 70)); words.style.top = `${y0 + view.h + name.sheet.h * name.sheet.dot + (plated ? 10 : 4) + 2}px`;
   } else {
-    const arms = items.filter((t) => t.kind === 'weapon'), small = items.filter((t) => t.kind !== 'weapon'), rows = arms.map((t) => [t]); while (small.length) rows.push(small.splice(0, 2)); const room = low - top - (tight ? 40 : 54), gap = tight ? 4 : 10;
+    const arms = items.filter((t) => t.kind === 'weapon'), small = items.filter((t) => t.kind !== 'weapon'), rows = flat ? [items] : arms.map((t) => [t]); while (!flat && small.length) rows.push(small.splice(0, 2)); const each = flat ? Math.min((W - ui.safe.l - ui.safe.r - 24) / items.length, 210) : wide, room = (flat ? ui.vh - ui.safe.b - PLATE - 70 : low) - top - (flat ? 0 : tight ? 40 : 54), gap = tight ? 4 : 10;
     const plan = (k, real) => {
-      let y = top; const n = Math.round((Math.min(wide * 0.66, 136) * k) / dot);
+      let y = top; const n = Math.round((Math.min(each * 0.72, flat ? 190 : 136) * k) / dot);
       for (const row of rows) {
-        const arm = row[0].kind === 'weapon', a = arm && prints.d.arms[row[0].id], s = row.map((t) => (arm ? prints.laid(t, (clamp(a.h * 0.72, W * 0.5, Math.min(W * 0.86, 400)) * (0.35 + 0.65 * k)) / dot / a.h) : prints.icon(t, n))), high = Math.max(...s.map((q) => q.h)) * dot, names = row.map((t) => word(t, arm ? W * 0.9 : wide - 6, tight ? 24 : 27)), under = Math.max(...names.map((w) => w.sheet.h * w.sheet.dot));
-        if (real) row.forEach((t, i) => { const x = mid + (i - (row.length - 1) / 2) * wide; make(t, new Print(s[i]), x, y + high / 2, names[i], y + high + 1, arm ? W / 2 : wide / 2); }); y += high + under + gap;
+        const arm = !flat && row[0].kind === 'weapon', a = arm && prints.d.arms[row[0].id], s = row.map((t) => (arm ? prints.laid(t, (clamp(a.h * 0.72, W * 0.5, Math.min(W * 0.86, 400)) * (0.35 + 0.65 * k)) / dot / a.h) : prints.icon(t, n))), high = Math.max(...s.map((q) => q.h)) * dot, names = row.map((t) => word(t, arm ? W * 0.9 : each - 6, tight ? 24 : 27)), under = Math.max(...names.map((w) => w.sheet.h * w.sheet.dot));
+        if (real) row.forEach((t, i) => { const x = mid + (i - (row.length - 1) / 2) * each; make(t, new Print(s[i]), x, y + high / 2, names[i], y + high + 1, arm ? W / 2 : each / 2); }); y += high + under + gap;
       }
       return y;
     };
@@ -81,8 +86,8 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   }
 
   // ---- what one can do: two plates of iron, right under what is said of the thing. The gestures do the same.
-  const foot = document.createElement('div'), wideAs = Math.min(176, (W - 42) / 2), c = [one ? iron(ui, T.keep, () => keeps(all[0]), { how: 'keep', main: true, wide: wideAs }) : iron(ui, T.all, () => keepsAll(), { how: 'keep', main: true, wide: wideAs }), one ? iron(ui, T.away, () => throws(all[0]), { how: 'away', wide: wideAs }) : iron(ui, T.leave, () => ends(), { how: 'leave', wide: wideAs })];
-  foot.className = 'ways3'; foot.append(...c); foot.style.cssText = `bottom:auto;top:${ends_(one ? parseFloat(words.style.top) + high_(items[0], brief) + (tight ? 14 : 26) : 1e9)}px;opacity:0`; el.append(foot); let shown = 0; const show = (k) => { shown = k; foot.style.opacity = k; }; clock.run(0.3, show, { delay: one ? 0.35 : 0.6 });
+  const foot = document.createElement('div'), beside_ = one && flat, wideAs = Math.min(176, ((beside_ ? W * 0.53 - ui.safe.r : W) - 42) / 2), c = [one ? iron(ui, T.keep, () => keeps(all[0]), { how: 'keep', main: true, wide: wideAs }) : iron(ui, T.all, () => keepsAll(), { how: 'keep', main: true, wide: wideAs }), one ? iron(ui, T.away, () => throws(all[0]), { how: 'away', wide: wideAs }) : iron(ui, T.leave, () => ends(), { how: 'leave', wide: wideAs })];
+  foot.className = 'ways3'; foot.append(...c); foot.style.cssText = `${beside_ ? `left:47%;right:${ui.safe.r + 10}px;` : ''}bottom:auto;top:${beside_ ? Math.min(ui.vh - ui.safe.b - 14 - PLATE, parseFloat(words.style.top) + high_(items[0], brief) + 16) : ends_(one ? parseFloat(words.style.top) + high_(items[0], brief) + (tight ? 14 : 26) : 1e9)}px;opacity:0`; el.append(foot); let shown = 0; const show = (k) => { shown = k; foot.style.opacity = k; }; clock.run(0.3, show, { delay: turned ? 0 : one ? 0.35 : 0.6 });
   // A finger has touched nothing: here is what it can do.
   const nudge = () => { c.forEach((b) => b.onlit(true)); clock.wait(0.22).then(() => c.forEach((b) => b.onlit(false))); };
 
@@ -119,7 +124,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
     for (const o of all) {
       o.age += dt; if (o.state === 'done' || o.age < 0) continue;
       if (o.state === 'in') {
-        const k = clamp(o.age / RISE), s = out(k); if (!o.seen) { o.seen = true; ui.sound('page_touch', { gain: 0.24, rate: 1.2 + o.beat * 0.07 }); } o.px = a.x + (o.x - a.x) * s; o.py = a.y + (o.y - a.y) * s; o.size = 0.16 + 0.84 * (1 + 1.9 * (k - 1) ** 3 + 0.9 * (k - 1) ** 2); o.alpha = k * 4; o.gain = 1.3 - 0.2 * k; if (k >= 1) { o.state = 'here'; o.size = 1; o.vx = o.vy = 0; o.born = t; if (one) tell(o.t); } pose(o);
+        const k = clamp(o.age / RISE), s = out(k); if (!o.seen) { o.seen = true; if (!turned) ui.sound('page_touch', { gain: 0.24, rate: 1.2 + o.beat * 0.07 }); } o.px = a.x + (o.x - a.x) * s; o.py = a.y + (o.y - a.y) * s; o.size = 0.16 + 0.84 * (1 + 1.9 * (k - 1) ** 3 + 0.9 * (k - 1) ** 2); o.alpha = k * 4; o.gain = 1.3 - 0.2 * k; if (k >= 1) { o.state = 'here'; o.size = 1; o.vx = o.vy = 0; o.born = t; if (one) tell(o.t); } pose(o);
         if (o.name) o.name.set(clamp((o.age - RISE * 0.5) / 0.36), 1); continue;
       }
       if (o.state === 'go') {
@@ -145,7 +150,13 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   const lets = (e) => { const f = finger; if (!f || e.pointerId !== f.id) return; finger = null; if (one) c[1].onlit(false); const { o } = f, dy = f.ly - f.y; if (o.state !== 'held') return; if (e.type === 'pointerup' && f.far < TAP) keeps(o); else if (e.type === 'pointerup' && (dy < -FAR || (f.v < -FLICK && dy < -24))) throws(o, f.v); else { o.state = 'here'; } };
   el.addEventListener('pointerup', lets); el.addEventListener('pointercancel', lets);
 
-  const next = () => all.find((o) => o.state === 'here'); el.keys = { ok: () => { const o = next(); if (o) keeps(o); }, no: () => { const o = next(); if (o && one) throws(o); else ends(); } }; el.refit = () => ends(); el.onbag = () => ends('bag'); el.state = { all, ways: c, spot: (id) => { const o = all.find((q) => q.t.id === id); return [o.x, o.y]; } };
+  const next = () => all.find((o) => o.state === 'here'); el.keys = { ok: () => { const o = next(); if (o) keeps(o); }, no: () => { const o = next(); if (o && one) throws(o); else ends(); } }; el.refit = () => turns(); el.onbag = () => ends('bag'); el.state = { all, ways: c, spot: (id) => { const o = all.find((q) => q.t.id === id); return [o.x, o.y]; } };
+
+  // The phone is turned: what was on its way has arrived, and the rest is there, where it has to be now.
+  function turns() {
+    if (over) return; over = true; for (const o of all) if (o.state === 'go') { o.state = 'done'; keep(o.t); }
+    const rest = all.filter((o) => o.state !== 'done' && o.state !== 'up').map((o) => o.t); el.onclose = null; ui.hangs(false); ui.close(el); answer(take(ui, { items: rest, from, to, finds, keep, leave, beside, turned: true }));
+  }
 
   // What is left goes back to where it was.
   async function ends(how = null) {
