@@ -48,7 +48,7 @@ export class Bot {
     for (const e of this.ctx.enemies) {
       if (!e.alive || e.hidden) continue;
       const dx = e.x - hero.x, dz = e.z - hero.z, d = Math.hypot(dx, dz) - e.radius;
-      if ((e.awake || (d < 2.2 && !e.spawn?.still)) && d < fd && !e.def.trails) { fd = d; foe = e; }                                   // nobody can kill that one: one walks away from him, and still gets out of the way of his hand
+      if ((e.awake || (d < 2.2 && !e.spawn?.still)) && d < fd && !e.def.trails && !(e.ward && !e.awake)) { fd = d; foe = e; }                                   // nobody can kill the one who trails, nor touch the one who kneels: one walks away from them, and still gets out of the way of a hand
       const s = this.watch(e, dt); if (s && d < e.blow.move.reach + 0.75) this.soon = Math.min(this.soon, s.left);
       if (s && s.will && d < e.blow.move.reach + 0.75 && s.left < (s.blade ? s.when : s.when + 0.05) && (!danger || s.left < danger.left)) danger = { e, left: s.left, dx, dz, s };
     }

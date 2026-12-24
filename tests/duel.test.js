@@ -1,7 +1,7 @@
 // The second sword (src/game/duel.js): a noblewoman on her knees, and a duel with one weapon each.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeGame, play } from './harness.js';
+import { Bot, makeGame, play } from './harness.js';
 import { PLACES } from '../src/data/seldom.js';
 import { LENT, LIFE } from '../src/game/duel.js';
 
@@ -41,4 +41,11 @@ test('she wins: he lives with hardly any light, she takes the best of what he ha
 test('to leave in the middle of it, over the edge or otherwise, gives him back what he had', async () => {
   const g = await taken(); g.run.duel.drops(); assert.equal(g.ctx.hero.weapon, 'epee'); assert.equal(g.run.duel.state, 'lost'); g.dispose();
   const h = await taken(); h.run.duel.leaves(); assert.equal(h.ctx.hero.weapon, 'epee'); h.dispose();
+});
+
+test('nobody has to strike her: whoever has lost, or walks on, gets out with her on her knees behind him', async () => {
+  for (const i of [254, 282, 322, 200, 217]) {
+    const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {} } }), seed = 1000 + i * 7; g.run.rare = 'epee'; g.run.prepare({ seed, step: 6, kind: 'solitude', weapon: 'epee' }); g.run.open(); const b = g.ctx.build; assert.equal(b.scene, 'epee');
+    const t = await play(g, new Bot(g, ['decent', 'beginner', 'expert'][i % 3], i), { max: 200, until: () => g.ctx.build !== b || !g.ctx.hero.alive }); assert.ok(g.ctx.build !== b || !g.ctx.hero.alive, `seed ${seed}: still there after ${t.toFixed(0)} s`); g.dispose();
+  }
 });
