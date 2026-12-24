@@ -224,11 +224,15 @@ export class Draft {
       floor: { polys: this.polys.map((p) => p.map((q) => [r2(q[0]), r2(q[1])])), abyss: this.abyss && !this.under, ...(this.under && { under: true }) }, splat: this.splat.bake(),
       props: this.props, decals: this.decals, blood: this.blood, walls: this.walls, arches: this.arches, lights: this.lights, smokes: this.smokes, solids: this.solids,
       entry: this.entry, exits: this.exits, spawns: this.spawns, marks: this.marks, landmark: this.landmark ? { x: r2(this.landmark.x), z: r2(this.landmark.z) } : null,
-      lanes: this.lanes.map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), clearings: this.clearings, choke: this.choke || null, form: this.form || null, place: n.place ?? null, relief: this.relief || null, sea: this.sea || 0, ...(this.lake && { lake: this.lake }), ...(this.snow && { snow: this.snow }), ...(this.pictures && { pictures: this.pictures }), ...(this.pale && { pale: this.pale }), ...(this.mood && { mood: this.mood }), ...(this.turn !== undefined && { turn: this.turn }), hanging: this.hanging || null, ...(this.sky && { sky: this.sky }), ...(this.holes.length && { holes: this.holes }),
+      lanes: this.lanes.map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), clearings: this.clearings, choke: this.choke || null, form: this.form || null, place: n.place ?? null, relief: this.relief || null, sea: this.sea || 0, ...(this.lake && { lake: this.lake }), ...(this.snow && { snow: this.snow }), ...(this.pictures && { pictures: this.pictures }), ...(this.pale && { pale: this.pale }), ...(this.mood && { mood: this.mood }), ...(this.turn !== undefined && { turn: this.turn }), hanging: this.hanging || null, ...(this.sky && { sky: this.sky }), ...(this.inside && { inside: room(this.walls) }), ...(this.holes.length && { holes: this.holes }),
     };
   }
 }
 const _n = {}, _m = {};
+// d.inside: a house of stone (src/gfx/stage.js). What there is to see of it: from wall to wall, and as high as the ones at the back.
+function room(walls) {
+  const all = walls.flatMap((w) => w.path), x = all.map((p) => p[0]), z = all.map((p) => p[1]), z0 = Math.min(...z); return { x0: r2(Math.min(...x)), x1: r2(Math.max(...x)), z0: r2(z0), z1: r2(Math.max(...z) + 0.6), top: Math.max(...walls.filter((w) => w.path.some((p) => p[1] < z0 + 1)).map((w) => w.h)) };
+}
 // The floor of a house, as five rounds: nothing else is put down there.
 // Points all along its four walls, corners included.
 const round = (box) => box.flatMap(([ax, az], i) => { const [bx, bz] = box[(i + 1) % 4], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.45); return Array.from({ length: n }, (_, k) => [ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); });

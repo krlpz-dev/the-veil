@@ -9,7 +9,7 @@ const HIGH = 6.4, T = 0.9, HALF = 6.3, DOOR = { w: 1.7, h: 2.7 };               
 
 export function salle(node, meta) {
   const d = new Draft(node, meta, 18, 28), { r, b } = d, zn = b.minZ + 6.4, zs = b.maxZ - 5, k = r.sign(), F = { x: 0, z: zn + 6.2 }, out = k * 4.5;
-  d.scene = 'salle'; d.abyss = true; d.limit = 140; d.pictures = 'erudits'; d.pale = 1; d.turn = 0; d.quiet = true; d.mood = { night: 0.3, fog: [0.012, 0.011, 0.01], hue: [1.5, 1.04, 0.6], mist: 0.08, glow: 0.16, gaze: 0.85 };
+  d.scene = 'salle'; d.abyss = true; d.limit = 140; d.pictures = 'erudits'; d.pale = 1; d.turn = 0; d.quiet = d.inside = true; d.mood = { night: 0.3, fog: [0.012, 0.011, 0.01], hue: [1.5, 1.04, 0.6], mist: 0.08, glow: 0.16, gaze: 0.85 };
 
   // 1. from the great door round the fire to the small one
   d.lane([[0, b.maxZ - 1.6, 1.6], [0, zs - 1, 1.6], [0, F.z + 4.6, 1.8], [k * 2.6, F.z + 2.4, 1.3], [k * 3.1, F.z - 0.6, 1.2], [out, zn + 2.6, 1.2], [out, zn, 0.9], [out, zn - 2, 0.9]]);

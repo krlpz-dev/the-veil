@@ -52,6 +52,7 @@ export const lightUniforms = {
   uCastW: { value: new Vector4(0, 0, 0, 0) },        // centre xz, 1 / size, on
   uCastF: { value: new Vector4(0, 0, 0, -1) },       // the same for the fire. w: index of the fire, or -1
   uShaft: { value: new Vector4(0, 0, 0, 0) },        // where the clouds let the light through: how far they have gone (metres xz), how much it takes to go through them (0.2 open, 1.2 nearly shut), how strong it is (0: nowhere)
+  uDoor: { value: [new Vector4(0, 0, 0, 0), new Vector4(0, 0, 0, 0)] },         // inside a house of stone: where one leaves it, xz, and which way that is, xz. What lies behind is nearly black
   uHole: { value: new Vector4(0, 0, 0, 0) },         // where a vault has come down: centre xz and radius of the one beam that enters there, instead of those of the clouds (0: nowhere)
   uWell: { value: new Vector3(0, 0, 0) },            // the colour of it: under the ground there is no other moon
   uGale: { value: new Vector4(0, 1, 0, 0) },         // the gust (gale() below): its direction xz, how far its front has come that way, how strong it is
@@ -82,7 +83,7 @@ export const LIGHT_GLSL = /* glsl */`
 #define FIRES ${MAX_FIRES}
 uniform vec3 uGazePos, uGazeCol, uSky, uUnder, uMoon, uMoonDir, uFog, uFocus, uView;
 uniform float uGazeRad, uGazeInt, uMist, uDark, uExposure, uTime, uSnow, uPale;
-uniform vec4 uShaft, uHole;
+uniform vec4 uShaft, uHole, uDoor[2];
 uniform vec3 uWell;
 uniform vec4 uFirePos[FIRES];
 uniform vec3 uFireCol[FIRES];
@@ -209,6 +210,12 @@ vec2 lit(vec3 n, vec3 l, float rough, float thick) {
   return vec2(d, s);
 }
 
+// How much light there is behind the ways out: hardly any. One does not see the next room from this one.
+float behindDoor(vec2 p) {
+  float k = 1.0;
+  for (int i = 0; i < 2; i++) { vec2 d = p - uDoor[i].xy, u = uDoor[i].zw; k *= 1.0 - 0.96 * smoothstep(-0.6, 0.8, dot(d, u)) * (1.0 - smoothstep(2.6, 3.6, abs(d.x * u.y - d.y * u.x))); }
+  return k;
+}
 // albedo: linear. n: world normal. ao: 0..1. thick: 0 stone .. 1 leaf (how much light goes through).
 vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, float thick) {
 #ifdef LIT_GROUND
@@ -257,7 +264,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
     sum += (dif * k.x * mix(ao, 1.0, 0.35) * a + spc * k.y * shine) * mix(uGazeCol, vec3(0.72, 0.95, 0.66), gOwn * 0.7);
   }
   sum += warm;
-  return sum;
+  return sum * behindDoor(wpos.xz);
 }
 
 // All the light arriving at a point, whatever the direction: for particles, mist, drops.

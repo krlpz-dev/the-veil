@@ -4,6 +4,7 @@ import { damp, clamp } from '../core/mathx.js';
 // The eye above the scene: very far, very long lens, never turns.
 export const PITCH = 42 * Math.PI / 180, FOV = 16;
 export const SIN = Math.sin(PITCH), COS = Math.cos(PITCH);
+const CLOSE = 1.12;                              // how much nearer it comes at most, in a room that is smaller than the picture
 const TAN = Math.tan((FOV * Math.PI) / 360);
 
 export class Cam {
@@ -22,6 +23,12 @@ export class Cam {
     this.z = 1; this.t = 0; this.fresh = true;
     this.shift = [0, 0];                         // what the snapped grid leaves over, in internal pixels
     this.span = 18.2;
+    this.room = null;                            // inside: { x0, x1, v0, v1 }, metres, what there is to see; the picture stops there. v: along the vertical of the picture
+  }
+  // The middle of the picture, as near to what it wants as the walls allow. A room smaller than the picture lies in its middle. Whoever it follows is always in it.
+  within(x, v, w, h) {
+    const r = this.room, t = this.target, fit = (p, a, b, s, me, air) => clamp(b - a <= s ? (a + b) / 2 : clamp(p, a + s / 2, b - s / 2), me - s / 2 + air, me + s / 2 - air);
+    return [fit(x, r.x0, r.x1, w, t.x, 1), fit(v, r.v0, r.v1, h, t.z * SIN - t.y * COS, 2.4)];
   }
   // Jumps to the target at the next frame, without travelling.
   cut() { this.fresh = true; }
@@ -50,11 +57,12 @@ export class Cam {
     const s = this.amp * this.trauma * this.trauma, k = this.t;
     const sx = s * (Math.sin(k * 61) * 0.6 + Math.sin(k * 97 + 1.3) * 0.4), sy = s * (Math.sin(k * 71 + 2.1) * 0.6 + Math.sin(k * 113 + 0.4) * 0.4);
     const aspect = w / h;
-    const span = this.span = Math.max(this.height, this.width / aspect) / this.z;    // metres in the height of the picture plane
+    const all = Math.max(this.height, this.width / aspect), q = this.room, near = q ? clamp(all / (q.v1 - q.v0), 1, CLOSE) : 1, span = this.span = all / (this.z * near);    // metres in the height of the picture plane
     const dist = span / (2 * TAN);
     let x = this.at.x + this.look.x + this.push.x + this.offset.x + sx;
     // position along the vertical of the picture: moving by dz on the ground moves the picture by dz * SIN
     let v = (this.at.z + this.look.z + this.push.z + this.offset.z) * SIN - this.at.y * COS + sy;
+    if (q) [x, v] = this.within(x, v, span * aspect, span);
     const px = span / h;                                                              // metres per internal pixel
     const gx = Math.round(x / px) * px, gv = Math.round(v / px) * px;
     this.shift[0] = (x - gx) / px; this.shift[1] = -(v - gv) / px;
