@@ -6,7 +6,7 @@ import { field, makeGame } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { makeWorld, moveCircle, onFloor } from '../src/world/collide.js';
 import { generateZone } from '../src/world/generate.js';
-import { heightAt } from '../src/world/relief.js';
+import { heightAt, NONE } from '../src/world/relief.js';
 import { sceneNames } from '../src/world/scenes.js';
 import { gale, GUST } from '../src/gfx/light.js';
 import { SIN, COS } from '../src/gfx/camera.js';
@@ -100,4 +100,10 @@ test('struck, he is like the others', () => {
 
 test('there is one on every path cut into the edge, and he starts far from where one comes in', () => {
   for (let s = 1; s <= 12; s++) for (const budget of [3, 6]) { const z = place('sentier', 'embuscade', s, { budget }), l = z.spawns.filter((q) => q.goes), w = makeWorld(z); assert.equal(l.length, 1, `seed ${s}`); assert.ok(/^(gueux|ancien)$/.test(l[0].type)); assert.ok(far(l[0], z.entry) > 9); for (const [x, y] of l[0].goes) assert.ok(onFloor(x, y, w)); }
+});
+
+test('no scrap of land lost in the rock leaves a hole through which one sees the sea', () => {
+  const hole = (z) => { const q = z.relief, w = makeWorld(z), l = []; for (let j = 1; j < q.h - 1; j++) for (let i = 1; i < q.w - 1; i++) { const k = j * q.w + i, x = q.x + i * q.cell, y = q.z + j * q.cell; if (q.y[k] !== NONE || onFloor(x, y, w)) continue; let round = 0; for (const m of [k - 1, k + 1, k - q.w, k + q.w]) if (q.y[m] !== NONE && q.y[m] > -300) round++; if (round === 4) l.push([x, y]); } return l; };
+  assert.deepEqual(hole(generateZone({ biome: 'falaises', kind: 'silence', step: 4, place: 6, depth: 0, seed: 262616978, exits: [{ side: 'left', next: 'solitude', to: 'a' }, { side: 'right', next: 'meute', to: 'b' }] }, {})), []);          // there was one
+  for (const kind of ['solitude', 'meute', 'silence', 'embuscade']) for (let s = 1; s <= 12; s++) assert.deepEqual(hole(place(undefined, kind, s)), [], `${kind} ${s}`);
 });

@@ -45,9 +45,10 @@ export class Draft {
   // Reads the outline back. islands: also keeps detached pieces. square: it was cut by men, its corners are sharp.
   land(field, tol = 0.07, islands = false, square = false) {
     this.F = field; this.A = new Field(this.b.minX - 1, this.b.minZ - 1, this.b.maxX + 1, this.b.maxZ + 1, 0.4); this.A.d.fill(5); for (const l of this.lanes) this.A.axis(l, 5);
-    const loops = field.outlines(1.2).filter((l) => l.area > 0), e = this.entry, main = loops.find((l) => inPoly(e.x, e.z, l.ring)) || loops[0];
+    const all = field.outlines(0.02).filter((l) => l.area > 0), loops = all.filter((l) => l.area >= 1.2), e = this.entry, main = loops.find((l) => inPoly(e.x, e.z, l.ring)) || loops[0];
     this.polys = [simplify(square ? squared(simplify(main.ring, 0.004, true)) : main.ring, tol, true)];
     if (islands) for (const l of loops) if (l !== main) this.polys.push(simplify(l.ring, tol, true));
+    this.lost = all.filter((l) => l !== main && !(islands && l.area >= 1.2)).map((l) => l.ring);            // scraps of land that nobody gets to: they are not part of the place
     // outline walked every half metre with the direction of the outside
     const ring = resample(this.polys[0], 0.5, true), n = ring.length;
     this.rim = ring.map((p, i) => { const a = ring[(i + n - 2) % n], b = ring[(i + 2) % n], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return { x: p[0], z: p[1], nx: dz / l, nz: -dx / l, i }; });

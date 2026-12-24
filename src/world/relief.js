@@ -1,6 +1,7 @@
 // What goes up beside the way: banks, faces of rock, the meadow above. One height for every CELL metres, over all that the lens can see of a place.
 // It is drawn by gfx/crag.js; it stops the light and the bodies; things stand on it. The way itself stays flat: nobody walks up there.
 import { clamp, lerp, smoothstep } from '../core/mathx.js';
+import { nearestOnPath, inPoly } from './geom.js';
 import { COT } from './draft.js';
 
 export const CELL = 0.3, DEEP = -8, NONE = -32768;            // DEEP: where a face that falls towards the sea is lost in the mist. NONE: nothing to draw there
@@ -10,11 +11,14 @@ const AROUND = { x: 7.5, n: 13, s: 10.5 }, MM = 1000;         // metres seen bey
 export function relief(d, { up, high, ways = [] }) {
   const { b, F, noise } = d, x0 = b.minX - AROUND.x, z0 = b.minZ - AROUND.n, w = Math.ceil((b.maxX + AROUND.x - x0) / CELL) + 1, h = Math.ceil((b.maxZ + AROUND.s - z0) / CELL) + 1, n = w * h;
   const land = new Float32Array(n), top = new Float32Array(n), y = new Int16Array(n).fill(NONE), far = new Uint8Array(n), path = new Uint8Array(n), fx1 = F.x0 + (F.nx - 1) * F.c, fz1 = F.z0 + (F.nz - 1) * F.c;
+  // A scrap of land lost in the rock is rock: round it, how far one is from the real one.
+  const lost = (d.lost || []).map((l) => { const c = (i) => l.map((p) => p[i]); return [Math.min(...c(0)) - 2.5, Math.max(...c(0)) + 2.5, Math.min(...c(1)) - 2.5, Math.max(...c(1)) + 2.5]; }), ring = d.polys[0], o = {};
+  const real = (x, z, v) => (lost.some(([p, q, r, s]) => x > p && x < q && z > r && z < s) && !inPoly(x, z, ring) ? Math.max(v, nearestOnPath(x, z, ring, o, true).d) : v);
   // how far from the land one walks on, and the height that hides none of it. A slope that looks away from us stays gentle: as steep as our own look, it would be seen as a line
   for (let i = 0; i < w; i++) {
     const x = x0 + i * CELL; let last = -1e9;
     for (let j = 0; j < h; j++) {
-      const z = z0 + j * CELL, k = j * w + i, v = land[k] = F.at(x, z) + Math.hypot(Math.max(0, F.x0 - x, x - fx1), Math.max(0, F.z0 - z, z - fz1));
+      const z = z0 + j * CELL, k = j * w + i, v = land[k] = real(x, z, F.at(x, z) + Math.hypot(Math.max(0, F.x0 - x, x - fx1), Math.max(0, F.z0 - z, z - fz1)));
       if (v < -0.3) last = z; top[k] = 0.25 + ((z - last) / COT) * 0.52;
     }
   }
