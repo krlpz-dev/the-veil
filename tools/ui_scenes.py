@@ -13,7 +13,7 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
   breath   by, of, head        what rises when he breathes, and what is only carried by it. still: he does not breathe any more, but his head can still move. beat, most: how long a breath lasts, how deep it is, for what is smaller than a man
   flames   [x, y, tall]        many small ones: where each of them has its foot, and how tall it is. In place of the third that swings
   wick     [x, y]              of a candle that has gone out, and can be lit
-  near     [v, outline]        how close things are, 0 far to 1 near, one laid over the other. ground: [y0, y1, v0, v1]
+  near     [v, outline]        how close things are, 0 far to 1 near, one laid over the other. [x, y, rx, ry] is an outline too. ground: [y0, y1, v0, v1]
   fold     by, of, first, second  something that closes, a hand: along which line, where, how much shorter it is when it has closed, how much longer the closed one is before. Closed: a second painting of the same place
   grips    outline             what is in front of whatever it has closed on
   thing    name, at            what lies there and can be taken, [x, y, rx, ry]: it is cut out, and the place under it is painted over
@@ -25,6 +25,8 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
   pool     by, of, flat, wide  black water in place of what swings: its middle, its shore, how flat one sees it, half its width
            fold, drops: true   what closes is a cloth, and it comes down: by: where the ground is
   dust     [x0, y0, x1, y1]    the wall dust runs down when somebody strikes it from behind
+  travel   [x, y, near, x, y, near]   the eye goes over it, from there to there: how far it is moved, in parts of its height, and how much nearer one is. Only src/data/views.js
+  dream    v                   what is white in it moves as if one saw it through water: how far, in parts of its height
   sews                         a thread goes from one hand to somebody, and a cut can be closed with it: the game draws both (scene.js)
 
 held_hand.webp          his left hand and its sleeve, as he sees them himself: tones above, shape below. It reaches into all of them (hand, on the command line)
@@ -45,7 +47,7 @@ PLACES = json.loads((HERE / 'src/data/scenes.json').read_text())
 # What is done to each of them before it is printed. fix: what the painter has put there and nobody had then: a spot to paint over. over: the same for something large, a piece of ground is laid over it: from, to, half its size, in dots of W x H
 # moved: a piece of it is laid somewhere else: from, to, half its size, how large it is then, how far it is turned (degrees); 'light': only where it is brighter than what is there.  cap: outline, v: no large part of what is in there is brighter than v
 # shifts: outline, [dx, dy]: what is in there is laid somewhere else, and stays where it was as well where nothing covers it.  dims: x, y, near, far, low: it is lit from there, and how much is left of that light beyond far.  gains: outline, how much brighter it is in there, 1 when this is not for the second painting.  keeps: outline: nothing of all this is done to what is in there
-# less: the whole of it is made smaller, and stands that far from the top: the night goes on round it. Below zero: what is above goes out of the picture.  lays: another painting of the same place, and the outline of what is taken from it  sewn: a mouth with stitches that were painted finer than a dot of the print: the line of it, from one end to the other, with a stitch in every point between them, and how far each goes up and down  tone: gamma, how far the lines stand out, white
+# less: the whole of it is made smaller, and stands that far from the top: the night goes on round it. Below zero: what is above goes out of the picture.  lays: another painting of the same place, and the outline of what is taken from it  crop: x, y, wide, tall: only that part of the painting is used  sewn: a mouth with stitches that were painted finer than a dot of the print: the line of it, from one end to the other, with a stitch in every point between them, and how far each goes up and down  tone: gamma, how far the lines stand out, white
 GLOW = ([[.27, .66], [.34, .63], [.44, .66], [.47, .74], [.44, .82], [.27, .82]], .74)
 CANDLE = [[.322, .722], [.336, .722], [.342, .742], [.340, .756], [.320, .756], [.318, .742]]
 HORSES = [[0, .80], [.10, .785], [.17, .745], [.25, .725], [.33, .728], [.42, .695], [.52, .69], [.62, .69], [.72, .73], [.78, .77], [.86, .775], [.97, .77], [1, .80], [1, 1.2], [0, 1.2]]
@@ -75,6 +77,72 @@ RAW = {'nave': dict(src='nave.jpg', cap=[(ALL, .72)], tone=(.85, .9, .92)), 'wat
        'turned': dict(src='cradle_1.png', lays=[('cradle_1b.png', [[.33, .05], [.62, .045], [.71, .11], [.71, .16], [.60, .22], [.45, .25], [.35, .21]])], over=[((286, 462), (309, 517), (22, 17))], gains=[CLOTH], cap=[(ALL, .70)], tone=(1.0, .95, .90)),
        'dog': dict(src='dog_2.png', cap=[(ALL, .66)], tone=(1.0, .95, .90)), 'dog_up': dict(src='dog_2c.png', cap=[(ALL, .66)], tone=(1.0, .95, .90)),
        'open': dict(src='wall_3b.png', gains=[([[.40, .70], [.40, .51], [.44, .485], [.44, .43], [.49, .42], [.54, .43], [.54, .485], [.58, .51], [.58, .70]], 6.0), GLOW], dims=(.33, .72, .04, .47, .05), cap=[(ALL, .72)], keeps=[CANDLE], less=(1, -.14), tone=(1.30, .95, .92))}
+# Paintings without anybody to talk to (src/data/views.js)
+RAW |= {
+       'troncs': dict(src='vues/troncs_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'lisiere': dict(src='vues/lisiere_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'rue': dict(src='vues/rue_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'incendie': dict(src='vues/incendie_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'clocher': dict(src='vues/clocher_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92), fix=[(0.465, 0.063, 0.045, 0.034)]),
+       'arche': dict(src='vues/arche_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'voutes': dict(src='vues/voutes_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'marches': dict(src='vues/marches_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'chateau': dict(src='vues/chateau_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'seul': dict(src='vues/seul_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'corbeaux': dict(src='vues/corbeaux_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'cordes': dict(src='vues/cordes_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'puits': dict(src='vues/puits_3.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'gisants': dict(src='vues/gisants_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'procession': dict(src='vues/procession_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'etang': dict(src='vues/etang_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'loup_loin': dict(src='vues/loup_loin_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'loup_oeil': dict(src='vues/loup_oeil_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'bond': dict(src='vues/bond_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'sanglier': dict(src='vues/sanglier_2.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'pupille': dict(src='vues/pupille_3.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'dos': dict(src='vues/dos_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92), crop=[0.27, 0.03, 0.44, 0.44]),
+       'faux': dict(src='vues/faux_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'assise': dict(src='vues/assise_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'crane': dict(src='vues/crane_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'garde': dict(src='vues/garde_2.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'courtisan': dict(src='vues/courtisan_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'bete': dict(src='vues/bete_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'doigts': dict(src='vues/doigts_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'gueule': dict(src='vues/gueule_2.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'maudit': dict(src='vues/maudit_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'noble_seuil': dict(src='vues/noble_seuil_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'oeil': dict(src='vues/oeil_2.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'crete': dict(src='vues/crete_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'mains': dict(src='vues/mains_2.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'cercle': dict(src='vues/cercle_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'duel': dict(src='vues/duel_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'fuite': dict(src='vues/fuite_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'boue': dict(src='vues/boue_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'fumee': dict(src='vues/fumee_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'erudit': dict(src='vues/erudit_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'fente': dict(src='vues/fente_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'acier': dict(src='vues/acier_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'lames': dict(src='vues/lames_2.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'genou': dict(src='vues/genou_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'champ': dict(src='vues/champ_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'braises': dict(src='vues/braises_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'dame_pre': dict(src='vues/dame_pre_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_crete': dict(src='vues/dame_crete_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_lueur': dict(src='vues/dame_lueur_3.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_geante': dict(src='vues/dame_geante_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_reflet': dict(src='vues/dame_reflet_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_eau': dict(src='vues/dame_eau_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_main': dict(src='vues/dame_main_2.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_racines': dict(src='vues/dame_racines_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_lac': dict(src='vues/dame_lac_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_foret': dict(src='vues/dame_foret_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92), fix=[(0.675, 0.875, 0.034, 0.068)]),
+       'dame_escalier': dict(src='vues/dame_escalier_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_cascade': dict(src='vues/dame_cascade_2.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_nef': dict(src='vues/dame_nef_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_visage': dict(src='vues/dame_visage_2.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_seuil': dict(src='vues/dame_seuil_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'dame_lune': dict(src='vues/dame_lune_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92))
+}
 soft = lambda a, s: cv2.GaussianBlur(np.asarray(a, np.float32), (0, 0), s)
 
 
@@ -83,6 +151,9 @@ def area(outline, blur, w=CW, h=CH, k=4):
     if not outline: return np.ones((h, w), np.float32)
     cv2.fillPoly(m, [np.int32([[x * w * k, y * h * k] for x, y in outline])], 255, cv2.LINE_AA)
     return cv2.resize(soft(m, blur * k), (w, h), interpolation=cv2.INTER_AREA) / 255
+
+
+ring = lambda x, y, rx, ry: [[x + rx * np.cos(a), y + ry * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 24, False)]
 
 
 # What is laid somewhere else is taken from the painting as it was before anything was painted over.
@@ -95,6 +166,7 @@ def was(o, name, src, i):
 def picture(name, src, closed=False, bare=False):
     o = RAW[name]
     i = cv2.imread(str(src / o['closed' if closed else 'src']), cv2.IMREAD_GRAYSCALE); h, w = i.shape
+    if 'crop' in o: x, y, a, b = o['crop']; i = cv2.resize(i[int(y * h):int((y + b) * h), int(x * w):int((x + a) * w)], (w, h), interpolation=cv2.INTER_CUBIC)
     if closed: i = cv2.resize(i, (1152, 2048), interpolation=cv2.INTER_CUBIC); h, w = i.shape
     for other, outline in o.get('lays', []):
         m = cv2.resize(area(outline, 1), (w, h), interpolation=cv2.INTER_LINEAR); i = (i * (1 - m) + cv2.resize(cv2.imread(str(src / other), cv2.IMREAD_GRAYSCALE), (w, h), interpolation=cv2.INTER_CUBIC) * m).clip(0, 255).astype(np.uint8)
@@ -154,7 +226,7 @@ def parts(d):
     if b: m[:, CW:, 0] = area(b['of'], b.get('soft', 7))
     if b and 'head' in b: m[:, CW:, 2] = area(b['head'], 3.2)
     near = np.zeros((CH, CW), np.float32)
-    for v, outline in d.get('near', []): a = area(outline, 3); near = near * (1 - a) + v * a
+    for v, outline in d.get('near', []): a = area(ring(*outline) if outline and not isinstance(outline[0], list) else outline, 3); near = near * (1 - a) + v * a
     if 'ground' in d:
         y0, y1, v0, v1 = d['ground']; y = np.linspace(0, 1, CH)[:, None]; near = np.maximum(near, np.where(y > y0, np.interp(y, [y0, y1], [v0, v1]), 0))
     if 'pool' in d: near = near - .28 * area(d['pool']['of'], 1.5)                # the water lies lower than its shore

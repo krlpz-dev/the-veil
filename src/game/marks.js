@@ -349,7 +349,7 @@ export class Marks {
     }
     l.t += dt;
     if (!l.gone && (l.t > 2.1 || d < r * 0.72)) { l.gone = true; l.t = 0; stage.lights.dark = 1; audio.play('light_out', { gain: 0.25, rate: 1.3 }); }
-    if (l.gone) { l.sprite.alpha = 0; stage.lights.dark = clamp(1 - l.t / 0.5); if (l.t > 0.5) { stage.lights.dark = 0; l.sprite.remove(); this.lady = null; } } else l.sprite.alpha = clamp(l.t / 0.35);
+    if (l.gone) { l.sprite.alpha = 0; stage.lights.dark = clamp(1 - l.t / 0.5); if (l.t > 0.5) { stage.lights.dark = 0; l.sprite.remove(); this.lady = null; this.run.views.asks('lady'); } } else l.sprite.alpha = clamp(l.t / 0.35);
     if (l.light) { l.light.lit = l.gone ? 0 : clamp(l.t / 0.6); if (!this.lady) l.light.remove(); }
   }
 
