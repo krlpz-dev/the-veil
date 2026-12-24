@@ -422,5 +422,41 @@ export class Master extends Someone {
   dispose() { super.dispose(); this.hat?.removeFromParent(); this.hat = null; this.dog?.dispose(); this.dog = null; }
 }
 
+// She bends over black water beside the way. She gives back what the Void has taken from his mind, then nobody is there, and the water is only water.
+const BENT = [-0.42, -0.12], WHITE = 0.8;                                      // where she stands, from the middle of the water; how long it takes until one does not see her any more
+export class Lady {
+  constructor(me) {
+    this.me = me; this.kneels = true; this.high = 0.7; this.here = true; this.gone = false; this.t = -1; const { ctx: { stage }, at } = me, x = at.x + BENT[0], z = at.z + BENT[1];
+    this.sprite = stage.sprite?.('lady_wake', x, z, { own: 0.8, y: 0.02 }) || { ...none }; this.light = stage.pale?.(at.x, 1.1, at.z + 0.35, { radius: 4, intensity: 0.9 }) || null; if (this.light) this.light.lit = 1;
+  }
+  update(dt) {
+    if (this.gone || this.t < 0) return; this.t += dt; const k = Math.min(1, this.t / WHITE); this.sprite.alpha = 1 - k; this.sprite.y = 0.02 + 0.16 * k * k; if (this.light) this.light.lit = 1 - k;
+    if (k >= 1) { this.gone = true; this.leaves(); }
+  }
+  turns() { this.here = false; this.me.run.ladySeen = true; }
+  sinks() { if (this.t < 0) this.t = 0; }
+  *ends(how) { const { mind, audio } = this.me.ctx; this.sinks(); audio.play('light_out', { gain: 0.2, rate: 1.4 }); if (how === 'yes') mind.mends(MENDS); yield WHITE + 0.2; }
+  struck() { return false; }
+  leaves() { this.sprite.remove(); this.light?.remove(); this.light = null; }
+  dispose() { this.leaves(); }
+}
+export const MENDS = 0.25;                                                     // of what is lost for good: as much as one page keeps
+
+// A ring on a stone, and nobody. Whoever leaves it there can come back.
+export class Ring {
+  static not = ({ things }) => things.has('oeil');
+  constructor(me) {
+    const { ctx, at, def } = me, by = ctx.hero.body?.weapons?.small; this.me = me; this.kneels = false; this.high = def.rests; this.here = true; this.gone = false; this.shine = 1;
+    if (by?.shape && ctx.stage.scene) { this.mesh = standing(by, 'ring_eye', { x: at.x, y: def.rests, z: at.z + 0.06, k: 3, foot: 0.05, yaw: 0 }); ctx.stage.scene.add(this.mesh); }
+  }
+  update(dt) { const { me: { ctx: { stage, hero }, at, def } } = this; if (!this.here || (this.shine -= dt) > 0) return; this.shine = glints(); if (Math.hypot(hero.x - at.x, hero.z - at.z) < FROM) stage.fx.glint({ x: at.x, y: def.rests + 0.12, z: at.z + 0.1 }, 0.8, 'load'); }
+  stays(how) { return how === 'no'; }
+  turns() { this.here = false; this.drops(); }
+  *ends() { const { run, at, def } = this.me; yield* run.marks.offers([thing('oeil')], { x: at.x, z: at.z + 0.3, high: def.rests }); }
+  struck() { return false; }
+  drops() { this.mesh?.removeFromParent(); this.mesh = null; }
+  dispose() { this.drops(); }
+}
+
 export const STRANGERS = { chien_garde: Master, anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players,
-  homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled, couturiere: Seamstress, nourrice: Nurse };
+  homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled, couturiere: Seamstress, nourrice: Nurse, dame_eau: Lady, anneau_oeil: Ring };

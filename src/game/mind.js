@@ -46,7 +46,9 @@ export class Mind {
   read({ hero }) { if (hero !== this.ctx.hero) return; this.keeps(PAGE); this.takes(LOOK); }
   // A page he has looked into for nothing.
   looked() { this.takes(LOOK); }
-  called({ hero, what, bone }) { if (hero !== this.ctx.hero || what !== 'sent') return; if (bone) this.takes(BONE); else { this.keeps(WORN); this.takes(CALL); } }
+  called({ hero, what, bone }) { if (hero !== this.ctx.hero || what !== 'sent') return; if (bone) this.takes(BONE); else if (!this.ctx.relics?.has('oeil')) { this.keeps(WORN); this.takes(CALL); } }
+  // Somebody gives back a part of what was lost for good, and all the rest.
+  mends(v) { this.top = Math.min(1, this.top + v); this.rests(); }
   // It is warm here.
   rests() { this.value = this.top; }
 

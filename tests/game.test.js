@@ -186,6 +186,7 @@ const each = {
   larme(g) { const { power, uses } = g.ctx.growth.magic; assert.ok(Math.abs(power - 1.4) < 1e-9 && uses === 1); },
   jonc(g) { assert.equal(g.ctx.growth.m.dmg, 1.25); },
   coupe(g) { assert.equal(g.ctx.relics.onKill(), 2); },
+  oeil(g) { const { mind, hero } = g.ctx, was = [mind.value, mind.top]; mind.called({ hero, what: 'sent' }); assert.deepEqual([mind.value, mind.top], was, 'a spell costs him nothing'); g.ctx.relics.own.clear(); mind.called({ hero, what: 'sent' }); assert.ok(mind.value < was[0] && mind.top < was[1]); },
 };
 for (const id of Object.keys(RELICS)) test('relic: ' + id, () => { const g = empty({ relics: [id] }); assert.ok(each[id], 'no test for ' + id); assert.ok(g.ctx.relics.has(id)); each[id](g); g.dispose(); });
 

@@ -1334,6 +1334,11 @@
       "name": "Black Cup",
       "line": "It is empty, and yet something moves at the bottom.",
       "effect": "The dead give you back twice as much life."
+    },
+    "oeil": {
+      "name": "Ring with an Eye",
+      "line": "A heavy black ring. The stone looks like an eye.",
+      "effect": "Casting a spell no longer costs you any of your mind."
     }
   },
   "GEAR": {
@@ -2111,6 +2116,22 @@
       "no": "Steal a stone",
       "taken": "You listen to her sing, and your strength comes back.",
       "left": "She turns round, and half of her face is missing."
+    },
+    "dame_eau": {
+      "name": "White Hand on the Water",
+      "line": "A white hand touches the black water.",
+      "yes": "Lower the dagger",
+      "no": "Step back",
+      "taken": "Your mind is clear again.",
+      "left": "Nobody is there any more."
+    },
+    "anneau_oeil": {
+      "name": "Ring on a Stone",
+      "line": "A black ring lies on the stone.",
+      "yes": "Take it",
+      "no": "Leave it",
+      "taken": "It is heavier than it looks.",
+      "left": "You leave it where it is."
     },
     "homme_racines": {
       "name": "Man Caught in Roots",

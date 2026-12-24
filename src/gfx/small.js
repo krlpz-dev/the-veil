@@ -94,6 +94,11 @@ const MAKE = {
   // what a fire is made of: a log, pale where it was cut; an armful of dead wood; a stone that breaks like glass
   log: () => shape(...wheel([[0, -0.225, SPLIT], [0.044, -0.225, SPLIT], [0.052, -0.215, LOG], [0.055, -0.07, LOG], [0.051, 0.06, LOG], [0.054, 0.215, LOG], [0.045, 0.225, SPLIT], [0, 0.225, SPLIT]], 9, [], [], 0.55)),
   twigs: () => { const g = [[], []]; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.012 + 0.016 * ((i * 0.618) % 1), l = 0.15 + 0.06 * ((i * 0.37) % 1), x = Math.cos(a) * r, z = Math.sin(a) * r, w = 0.6 + 0.7 * ((i * 0.53) % 1); bone((t) => [x * (1 + (t - 0.5) * 1.6) + 0.006 * Math.sin(t * 5 + i), (t * 2 - 1) * l, z * (1 + (t - 0.5) * 1.6)], (t) => 0.0085 - 0.003 * t, 3, 4, ...g, STICK.map((v) => v * w)); } return shape(...g); },
+  // A thick black ring that stands on its edge, and a stone as large as a coin in it, lighter than what holds it, with a dark slit.
+  ring_eye: () => {
+    const g = bone(curve(0.042, 0, 6.2832), (t) => 0.013 + 0.006 * knob(t, 0.75, 0.2), 14, 6, [], [], [0.05, 0.052, 0.058]); const [pos, col] = g, N = 8, oval = (rx, ry, z, c) => { for (let i = 0; i < N; i++) { const a = (i / N) * 6.2832, b = ((i + 1) / N) * 6.2832; pos.push(0, 0, z, Math.cos(a) * rx, Math.sin(a) * ry, z, Math.cos(b) * rx, Math.sin(b) * ry, z); for (let j = 0; j < 3; j++) col.push(...c); } };
+    oval(0.034, 0.046, 0.016, WORN); oval(0.008, 0.026, 0.018, COAL); return shape(pos, col);
+  },
   flint: () => shape(...wheel([[0, -0.034, FLINT], [0.026, -0.024, FLINT], [0.037, 0.002, FLINT], [0.024, 0.03, WORN], [0, 0.037, FLINT]], 5, [], [], 0.6)),
   // a stub of candle that has run down on one side
   candle: () => { const g = wheel([[0, -0.075, WAX], [0.026, -0.075, WAX], [0.023, -0.03, WAX], [0.0205, 0.045, WAX], [0.022, 0.066, PALE], [0.014, 0.062, WAX], [0.0035, 0.06, WAX], [0.003, 0.082, COAL], [0, 0.083, COAL]], 8); return shape(...bone((t) => [0.021, 0.055 - t * 0.075, 0.006], (t) => 0.004 + 0.005 * knob(t, 0.9, 0.3), 4, 5, ...g, WAX)); },

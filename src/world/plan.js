@@ -15,7 +15,7 @@ const LANDS = ['foret', 'ruines', 'cour'], STRETCH = [3, 5], FAR = 12;          
 const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14 };
 const LEARNS = [3, 4], APART = 2, OFTEN = 0.6;                                  // the first page is offered there, counted from 0, so that he has time to become somebody else; places between two of them, and then how often there is one
 const FOLLOWS = [3, 5], AGAIN = [3, 4], SITS = { feu: 3, solitude: 2 };          // whoever sells: where he is met first, counted from 0, and how many places later he is met again; where he sits down
-const FIRST = [1, 2], BETWEEN = [2, 3], ALSO = 0.3;                              // those one meets once (src/data/meets.js): where the first of them is, counted from 0, and how many places there are from one to the next; how often whoever can also be found where a pack was is there at all: he would be there every time
+const FIRST = [1, 2], BETWEEN = [2, 3], ALSO = 0.26;                              // those one meets once (src/data/meets.js): where the first of them is, counted from 0, and how many places there are from one to the next; how often whoever can also be found where a pack was is there at all: he would be there every time
 const FORK = 0.68, STRANGE = 0.14;                                              // how often two ways lead out when what comes next allows it; how often somebody does not belong there
 
 // The country of each place. It always begins in the forest.
@@ -101,6 +101,7 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   // The white lady shows herself in the silent places.
   for (const n of steps.flat()) if (n.kind === 'silence') n.lady = r.chance(0.7);
   strangers(steps, makeRng(hash(seed, 577)), meet);
+  if (steps.flat().some((n) => n.meet === 'dame_eau')) for (const n of steps.flat()) if (n.kind === 'silence') n.lady = false;                    // she shows herself once in a life
   return { seed, depth, steps, start: steps[0][0] };
 }
 // Somebody knows where one can rest: one of the next places becomes a fire that was not on the way. The same one for all of them. Gives back its node, or null.

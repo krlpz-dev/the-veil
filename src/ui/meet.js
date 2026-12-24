@@ -96,6 +96,22 @@ export const ACTS = {
     },
     async no(o) { const { scene, clock } = o; o.tells(); o.sound('cloth', { dur: 0.5, gain: 0.25, rate: 0.7 }); await clock.run(0.9, (k) => { scene.lids = ease(k); scene.bows = ease(k); }); },
   },
+  // A white hand on black water, and before it his own, with a dagger. He puts it away and she stays a little, or the water is all that is left.
+  water: {
+    async yes(o) {
+      const { ui, scene, clock } = o; o.sound('cloth', { dur: 0.6, gain: 0.3, rate: 0.7 }); scene.heart = scene.d.pool.by; await clock.run(0.9, (k) => { scene.come = 1 - ease(k); }); if (o.over()) return; const there = await scene.becomes('calm'); if (o.over() || !there) return;
+      scene.heart = scene.d.pool.by; ui.buzz(8); scene.falls(1); ui.sound('whisper', { gain: 0.16, rate: 0.85 }); clock.wait(0.8).then(() => o.tells()); await clock.run(2.2, (k) => { scene.come = ease(k); scene.glow = 1 + 0.35 * ease(k); }); if (o.over()) return; scene.falls(0.6); await clock.wait(1.2);
+    },
+    async no(o) { const { scene, clock } = o; scene.falls(0.5); o.tells(); await clock.run(1.8, (k) => { scene.come = 1 - 0.7 * ease(k); }); },
+  },
+  // A ring with an eye in its stone. His hand goes over it, and it is dark.
+  eyering: {
+    async yes(o) {
+      const { ui, scene, clock } = o, arm = await reaches(o), [X, Y] = [0.5, 0.47]; if (o.over()) return; o.sound('cloth', { dur: 0.6, gain: 0.3, rate: 0.8 }); await clock.run(1.15, (k) => arm?.goes(X, Y, ease(k))); if (o.over()) return;
+      ui.buzz([12, 60, 30]); o.sound('knock', { dur: 0.12, gain: 0.3, rate: 1.5 }); scene.jolts(0.5); o.tells(); await clock.run(1.3, (k) => { arm?.goes(X, Y, 1); scene.come = 1 - 0.85 * ease(k); }); if (arm) arm.h.tall = 0;
+    },
+    async no(o) { const { scene, clock } = o; o.tells(); await clock.run(1.4, (k) => { scene.come = 1 - 0.5 * ease(k); }); },
+  },
   // An old man who counts on his fingers. When he hopes, he does not count any more.
   count: {
     tone: 0.62,

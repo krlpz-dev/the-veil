@@ -65,6 +65,7 @@ function met(d) {
     d.solids.push({ type: 'seg', x1: r2(p.x + l), z1: r2(p.z - back), x2: r2(p.x + far), z2: r2(p.z - back), r, h: r2(h * (S.s ?? 1) - 0.1), cast, prop: d.props.length - 1 }); for (const k of along(S, side)) d.reserve(p.x + k, p.z - 0.5, 0.9); for (const k of [-0.7, 0.7]) d.alone(x + k, z + 0.75, 0.85);
     if (m.wall) { const [from, to, v, high] = m.wall; d.wall([[x + from * side, z + v], [x + to * side, z + v]], { h: high, t: 0.44, ruin: 0.5 }); }
   }
+  if (m.pool) d.decal('puddle', x, z + 0.1, m.pool, { rot: 0 });
   if (m.sits) { const { id, s, back, r = 0.42 } = m.sits, { h, crown } = shape(id), bx = x - Math.sin(yaw) * back, bz = z - Math.cos(yaw) * back; d.put(id, bx, bz, { s, flip: side < 0, force: true, soft: true, exact: true, rot: 0 }); d.solids.push({ type: 'circle', x: r2(bx), z: r2(bz), r, h: crown ? h : 0.5, cast: 0.3, prop: d.props.length - 1 }); d.reserve(bx, bz, r + 0.38); d.guard({ x: bx, z: bz }, 5); }
   if (m.him) more.him = at2({ x: x + m.him[0], z: z + m.him[1] }); if (m.stool) { const l = rests(m, best); more.stool = at2(l[0]); for (const e of l) { d.reserve(e.x, e.z, e.r + 0.3); d.alone(e.x, e.z, e.r); } d.guard(l[0], 6); }
   for (const e of two) { d.reserve(e.x, e.z, e.r + FREE); d.alone(e.x, e.z, e.r + 0.25); d.guard(e, 6); }

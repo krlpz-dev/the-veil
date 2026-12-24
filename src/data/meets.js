@@ -10,6 +10,7 @@
 //   one      somebody sits beside it, on a stool: where, from the middle of it, and which way she looks [x, z, yaw]. She is asleep like the dead of a game, and can get up
 //   same     it is never turned round with the side of the way: its painting has it that way        him   where he is himself, from the middle of all that: [x, z]        stool   where there is one, for whoever sits down beside him: [x, z]
 //   by       what stands around it: [id, x, z, s]. x is turned round with the side of the way        room    what else has to be free for that: [x, z, how far]        wall    a piece of masonry behind it, where there is none: [from, to, z, how high]
+//   pool     black water lies there: how large it is        rests    a ring lies on what `sits` says: how high the top of that is
 //   after    not in the first places of a life, this many: it can end in a fight
 export const MEETS = {
   anneau: { art: 'mud', lands: ['foret', 'ruines'], body: 0.16, near: 0.66 },
@@ -32,6 +33,8 @@ export const MEETS = {
   chien_garde: { art: 'dog', lands: ['foret', 'ruines'], calm: true, body: 0.4, near: 1.24, front: true, same: true, long: [0.66, 0, 0.3], room: [[0.86, 0, 0.3], [-0.92, 0, 0.3], [0.25, 0.7, 0.25]] },
   nourrice: { art: 'cradle', lands: ['ruines'], calm: true, after: 3, body: 0.4, near: 0.98, front: true, same: true, long: [0.26, 0, 0.3], one: [0.92, 0.12, -1.86], stool: [-1.24, 0.70], lit: [0.5, 4.6, 1.05, 0.64, 0.40] },
   couturiere: { art: 'sews', lands: ['ruines', 'cour'], calm: true, body: 0.36, near: 1.05, front: true, same: true, him: [0.62, -0.05], long: [0.62, 0, 0.36], stool: [1.68, 0.36], lit: [0.5, 4.6, 1.05, 0.62, -0.5] },
+  dame_eau: { art: 'water', lands: ['foret', 'ruines'], calm: true, body: 0.5, near: 1.1, front: true, pool: 2.4 },
+  anneau_oeil: { art: 'eyering', lands: ['foret', 'ruines', 'cour'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
 };
 export const CALM = ['solitude', 'silence'];
 const CROWDS = ['meute', 'embuscade'];

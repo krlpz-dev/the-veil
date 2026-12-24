@@ -12,10 +12,10 @@ from scipy import ndimage as nd
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PUB = os.path.join(HERE, '..', 'public', 'assets'); OUT = os.path.join(PUB, 'ui')
 ARMS = ['courte', 'espadon', 'fauchon', 'estoc', 'masse', 'marteau', 'pic', 'barbue', 'epieu', 'hallebarde', 'vouge', 'stylet', 'coutelas', 'obsidienne', 'echarde', 'aiguillon', 'couperet']
-RELICS = ['chapel', 'diademe', 'heaume', 'croc', 'medaille', 'collier', 'torque', 'larme', 'chevaliere', 'cuivre', 'argent', 'jonc', 'brassard', 'boucle', 'ceinture', 'coupe']
+RELICS = ['chapel', 'diademe', 'heaume', 'croc', 'medaille', 'collier', 'torque', 'larme', 'chevaliere', 'cuivre', 'argent', 'jonc', 'brassard', 'boucle', 'ceinture', 'coupe', 'oeil']      # oeil: nothing renders it, it is cut out of a picture of Karl's
 WEAR = {'gambeson': [('jerkin', 'jerkin', 'quilt')], 'mail': [('shirt', 'shirt', 'mail')], 'scales': [('jerkin', 'jerkin', 'scales')], 'cuirass': [], 'blackmail': [('shirt', 'shirt', 'mail')],
         'breeches': [('hose', 'hose', 'hose')], 'chausses': [('hose', 'hose', 'mail_legs')], 'greaves': [('gear', 'greave', None)], 'blackboots': [('boots', 'boots', 'boots')], 'fur': [('mantle', 'mantle', 'fur')], 'coif': [('hood', 'hood', 'mail_hood')], 'blackhood': [('hood', 'hood', 'hood')]}
-VOID = {'obsidienne', 'echarde', 'aiguillon', 'couperet', 'heaume', 'larme', 'jonc', 'coupe', 'blackmail', 'blackboots', 'blackhood'}
+VOID = {'obsidienne', 'echarde', 'aiguillon', 'couperet', 'heaume', 'larme', 'jonc', 'coupe', 'oeil', 'blackmail', 'blackboots', 'blackhood'}
 HIGH = {'courte': 500, 'espadon': 880, 'fauchon': 590, 'estoc': 850, 'masse': 620, 'marteau': 740, 'pic': 580, 'barbue': 780, 'epieu': 880, 'hallebarde': 880, 'vouge': 880, 'stylet': 370, 'coutelas': 400, 'obsidienne': 838, 'echarde': 390, 'aiguillon': 880, 'couperet': 790}   # beside the others, of 975 (ui_things.py)
 SMALL, CELL, TALL = .565, 112, 501
 

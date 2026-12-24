@@ -34,7 +34,7 @@ const beyond = (b, node) => { if (node.step < 5) return; b.marks = {}; b.solids 
 const picks = async (g, id) => { const a = [...g.run.marks.arms()].find((q) => q.l.weapon === id); assert.ok(a, `${id} lies there`); const { hero, stage } = g.ctx, p = g.run.marks.end(a); hero.place(p.x, p.z + 0.4, Math.PI); stage.cam.target.set(hero.x, 0, hero.z); await settle(g, 0.2); const s = stage.toScreen(a.at[1]); assert.ok(g.run.marks.touch({ px: s.x, py: s.y })); await settle(g, 3); };
 
 test('one of them every few places, never twice in a life, and only where he could be', () => {
-  const N = 300, first = [], often = {}; let met = 0; for (let seed = 1; seed <= N; seed++) {
+  const N = 1200, first = [], often = {}; let met = 0; for (let seed = 1; seed <= N; seed++) {
     const { steps } = planRun(seed), at = new Map(); steps.forEach((l, i) => { for (const n of l) if (n.meet) { assert.ok(suits(n, n.meet), `${n.meet} in ${n.biome} ${n.kind}`); if (!at.has(n.meet)) at.set(n.meet, i); assert.equal(at.get(n.meet), i, 'never twice'); } });
     const l = [...at.values()].sort((a, b) => a - b); met += l.length; for (const key of at.keys()) often[key] = (often[key] || 0) + 1; if (l.length) first.push(l[0]); for (let k = 1; k < l.length; k++) assert.ok(l[k] - l[k - 1] >= 2, 'one after the other');
   }
@@ -83,6 +83,19 @@ test('nobody is there for somebody who already has it, nor while the others are 
 test('what one of them has answered holds for the others too', () => {
   const g = there('dague'), me = g.run.meets, { who } = me; me.told('yes'); assert.ok(who.leaves && !g.ctx.things.has('dague')); assert.ok(me.mark.done); g.dispose(); const h = there('anneau'); h.run.meets.told('no'); run(h, 2.4); assert.ok(h.run.meets.who.gone && h.run.meets.mercy); h.dispose(); const k = there('dague'); k.run.meets.told('killed'); assert.ok(k.run.meets.who.dead && k.run.meets.mark.done); run(k, 1); k.dispose();
   const said = [], q = there('anneau'); q.ctx.net = { say: (m, o, seat) => said.push([m, o.how, seat]), busy: false }; q.run.meets.answers('no'); q.run.meets.welcomes(2); assert.deepEqual(said, [['met', 'no', undefined], ['met', 'no', 2], ['met', 'mercy', 2]]); q.ctx.net = null; q.dispose();
+});
+
+test('she gives back his mind at the black water, once, and nobody is there afterwards', async () => {
+  const lost = (g) => { const { mind } = g.ctx; mind.top = 0.5; mind.value = 0.2; return mind; };
+  const g = there('dame_eau'), mind = lost(g), me = g.run.meets; nears(g); await settle(g, 6); assert.equal(asked(g), 1); assert.ok(Math.abs(mind.value - 0.75) < 0.01 && mind.value === mind.top, `${mind.value} of ${mind.top}`); assert.ok(me.who.gone && g.run.ladySeen && g.ctx.world.solids[0].off); assert.ok(g.run.playing && !g.paused); g.dispose();
+  const h = there('dame_eau'), m = lost(h); h.ctx.ui.answers = 'no'; nears(h); await settle(h, 5); assert.ok(m.top === 0.5 && m.value < 0.3); assert.ok(h.run.meets.who.gone); h.dispose();
+  for (let seed = 1; seed < 200; seed++) { const l = planRun(seed).steps.flat(); if (l.some((n) => n.meet === 'dame_eau')) assert.ok(!l.some((n) => n.lady), 'she shows herself once in a life'); }
+});
+
+test('the ring on the stone waits for whoever has left it, and is found nowhere else', async () => {
+  const g = there('anneau_oeil'), me = g.run.meets; g.ctx.ui.answers = 'no'; nears(g); await settle(g, 4); assert.ok(!g.ctx.things.has('oeil') && me.who.here && !me.how); leaves(g); await settle(g, 0.6); nears(g); await settle(g, 1); assert.equal(asked(g), 1); g.ctx.ui.answers = 'yes'; assert.ok(touches(g)); await settle(g, 6); assert.ok(g.ctx.things.has('oeil') && !me.who.here);
+  for (let i = 0; i < 400; i++) { g.run.offered.clear(); assert.ok(!offer(g.run, 2).some((t) => t.id === 'oeil')); } g.dispose();
+  const h = there('anneau_oeil', { has: ['oeil'] }); assert.ok(!h.run.meets.who); h.dispose();
 });
 
 // ---- those who speak
