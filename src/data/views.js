@@ -1,67 +1,51 @@
 import SCENES from './scenes.json' with { type: 'json' };
 
-// What the night shows him now and then: one painting, whole, for a few seconds. Nothing to read, nothing to answer. When: src/game/views.js. How it is painted: src/ui/vision.js, scenes.json.
-//   when    land: he comes into another country   walk: he walks, and nothing happens   meets: the first of its kind in this life   crowd: too many of them   hunt: it has sent somebody   learnt: a black page has answered
-//           rift: the ground has opened   blade: a weapon is his   spared: it is over, and there is hardly any light left in him   after: it is over, and they were many   fire: he comes to a fire   lady: the White Lady has just been there
+// Paintings that fill the picture for a few seconds. Nothing to read, nothing to answer. When: src/game/views.js. How it is painted: src/ui/vision.js, scenes.json.
+// Each of them belongs to what he has in front of him: the country he comes into, the scene of the place, the beast he meets, what has just happened. Nothing comes by chance, and nobody in them could be taken for him.
+//   when    land: he comes into another country   scene: he comes near what the place is about   meets: the first of its kind in this life, before they have seen him   hunt: it has sent somebody   learnt: a black page has answered   rift: the ground has opened   after: it is over, and they were many
 //   art     the paintings, one after the other: scene_<name>
-//   lands   the countries it can be shown in, all of them by default   from: the country he comes from   who: which enemies   many: so many of them at once   after: never before this place of the run
+//   scenes  <country>_<scene>, see src/world/scenes.*.js   lands   the countries it can be shown in, all of them by default   from: the country he comes from   who: which enemies
 //   pace    glance: a second and a half, while something is about to happen.  look: a landscape.  dream: she has all the time there is
 export const VIEWS = {
   // Countries
-  troncs: { when: 'land', lands: ['foret'], art: ['troncs'] },
-  lisiere: { when: 'land', lands: ['foret'], from: ['village', 'ruines'], art: ['lisiere'] },
+  lisiere: { when: 'land', lands: ['foret'], from: ['village', 'ruines', 'falaises'], art: ['lisiere'] },
   rue: { when: 'land', lands: ['village'], art: ['rue'] },
-  incendie: { when: 'land', lands: ['village'], art: ['incendie'] },
-  clocher: { when: 'land', lands: ['village'], art: ['clocher'] },
-  arche: { when: 'land', lands: ['ruines'], art: ['arche'] },
   voutes: { when: 'land', lands: ['ruines'], art: ['voutes'] },
+  chateau: { when: 'land', lands: ['cour'], art: ['chateau'] },
   marches: { when: 'land', lands: ['cour'], art: ['marches'] },
-  chateau: { when: 'walk', after: 7, art: ['chateau'] },
-  // On the way
-  seul: { when: 'walk', art: ['seul'] },
-  corbeaux: { when: 'walk', lands: ['foret', 'village'], art: ['corbeaux'] },
-  cordes: { when: 'walk', lands: ['foret'], after: 3, art: ['cordes'] },
-  puits: { when: 'walk', lands: ['village'], art: ['puits'] },
-  gisants: { when: 'walk', lands: ['ruines', 'cour'], art: ['gisants'] },
-  procession: { when: 'walk', after: 4, art: ['procession'] },
-  etang: { when: 'walk', lands: ['foret', 'ruines'], art: ['etang'] },
-  boue: { when: 'walk', lands: ['foret', 'village'], after: 3, art: ['boue'] },
-  escalier: { when: 'walk', after: 5, art: ['dame_escalier'], pace: 'dream' },
+  // What the place is about
+  arche: { when: 'scene', scenes: ['ruines_colonnade'], art: ['arche'] },                                 // the nave without a roof
+  gisants: { when: 'scene', scenes: ['ruines_crypte'], art: ['gisants'] },                                // tombs in rows
+  mains: { when: 'scene', scenes: ['ruines_fosse'], art: ['mains'] },                                     // where they threw them
+  puits: { when: 'scene', scenes: ['foret_puits', 'ruines_puits'], art: ['puits'] },                      // what one sees from down there
+  clocher: { when: 'scene', scenes: ['village_cloche', 'ruines_cloche'], art: ['clocher'] },              // the bell, when it still hung
+  incendie: { when: 'scene', scenes: ['village_brasier', 'village_toit'], art: ['incendie'] },            // the night it burnt
+  cordes: { when: 'scene', scenes: ['foret_linge'], art: ['cordes'] },                                    // the washing nobody has taken in
+  etang: { when: 'scene', scenes: ['foret_bord', 'foret_gue'], art: ['etang'] },                          // low water, and who is in it
+  boue: { when: 'scene', scenes: ['foret_tombes', 'village_jardin'], art: ['boue'] },                     // graves that somebody has begun
+  procession: { when: 'scene', scenes: ['foret_dedans', 'ruines_souliers'], art: ['procession'] },        // they all went the same way
+  assise: { when: 'scene', scenes: ['ruines_metier', 'cour_metier'], art: ['assise'] },                   // she who wove there
+  erudit: { when: 'scene', scenes: ['falaises_chapelle'], art: ['erudit'] },                              // one of those the sea has kept
   // Those one meets
-  loup_loin: { when: 'meets', who: ['loup'], art: ['loup_loin'], pace: 'glance' },
+  loup_loin: { when: 'meets', who: ['loup'], lands: ['falaises', 'foret'], art: ['loup_loin'], pace: 'glance' },
   loup_oeil: { when: 'meets', who: ['loup'], art: ['loup_oeil'], pace: 'glance' },
   sanglier: { when: 'meets', who: ['sanglier'], art: ['sanglier'], pace: 'glance' },
-  pupille: { when: 'meets', who: ['frais', 'frais_f', 'gueux'], many: 2, art: ['pupille'], pace: 'glance' },
-  assise: { when: 'walk', lands: ['village', 'ruines'], art: ['assise'] },
-  crane: { when: 'meets', who: ['ancien'], art: ['crane'], pace: 'glance' },
   garde: { when: 'meets', who: ['garde'], art: ['garde'], pace: 'glance' },
   bete: { when: 'meets', who: ['abomination', 'geant'], art: ['bete'], pace: 'glance' },
-  doigts: { when: 'meets', who: ['longues'], art: ['doigts'], pace: 'glance' },
-  maudit: { when: 'meets', who: ['maudit'], art: ['maudit'], pace: 'glance' },
+  doigts: { when: 'meets', who: ['longues'], lands: ['village', 'ruines', 'cour'], art: ['doigts'], pace: 'glance' },
+  maudit: { when: 'meets', who: ['maudit'], lands: ['ruines', 'cour'], art: ['maudit'], pace: 'glance' },
   noble: { when: 'meets', who: ['noble'], art: ['noble_seuil'] },
-  // What happens to him
+  // What happens
   oeil: { when: 'hunt', art: ['oeil'], pace: 'glance' },
-  crete: { when: 'hunt', art: ['crete'], pace: 'glance' },
-  fuite: { when: 'hunt', art: ['fuite'], pace: 'glance' },
-  mains: { when: 'crowd', art: ['mains'], pace: 'glance' },
-  cercle: { when: 'crowd', art: ['cercle'], pace: 'glance' },
+  crete: { when: 'hunt', lands: ['foret', 'falaises'], art: ['crete'], pace: 'glance' },
+  corbeaux: { when: 'hunt', lands: ['foret', 'village', 'falaises'], art: ['corbeaux'], pace: 'glance' },    // they fly up from where it comes
   fumee: { when: 'learnt', art: ['fumee'] },
-  erudit: { when: 'learnt', art: ['erudit'] },
   fente: { when: 'rift', art: ['fente'], pace: 'glance' },
-  acier: { when: 'blade', art: ['acier'], pace: 'glance' },
-  lames: { when: 'blade', art: ['lames'], pace: 'glance' },
-  genou: { when: 'spared', art: ['genou'] },
-  champ: { when: 'after', art: ['champ'] },
-  duel: { when: 'after', art: ['duel'] },
-  braises: { when: 'fire', art: ['braises'] },
-  // Her
-  dame_pre: { when: 'lady', lands: ['foret', 'village'], art: ['dame_pre', 'dame_lueur'], pace: 'dream' },
-  dame_geante: { when: 'lady', lands: ['foret'], art: ['dame_geante'], pace: 'dream' },
-  dame_seuil: { when: 'lady', lands: ['ruines', 'cour'], art: ['dame_seuil'], pace: 'dream' },
-  dame_crete: { when: 'lady', lands: ['village', 'falaises', 'ruines', 'cour'], art: ['dame_crete'], pace: 'dream' },
-  dame_eau: { when: 'lady', art: ['dame_eau'], pace: 'dream' },
-  dame_reflet: { when: 'lady', art: ['dame_reflet'], pace: 'dream' },
+  champ: { when: 'after', lands: ['foret', 'falaises'], art: ['champ'] },
 };
+
+// Painted, and no longer shown by itself: they wait for a scene of their own. Those of the White Lady belong to her lake.
+export const RESTS = ['troncs', 'seul', 'pupille', 'crane', 'fuite', 'cercle', 'duel', 'acier', 'lames', 'genou', 'braises', 'dame_pre', 'dame_lueur', 'dame_geante', 'dame_seuil', 'dame_crete', 'dame_eau', 'dame_reflet', 'dame_escalier'];
 
 // Only those that have been painted.
 export const painted = (id, scenes = SCENES) => VIEWS[id].art.every((a) => Object.hasOwn(scenes, a));

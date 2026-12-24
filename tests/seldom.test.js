@@ -9,6 +9,7 @@ import { VIEWS } from '../src/data/views.js';
 import { LIVES, longAgo, roadOf } from '../src/data/seldom.js';
 import { Views } from '../src/game/views.js';
 import { planRun } from '../src/world/plan.js';
+import { sceneNames } from '../src/world/scenes.js';
 
 const SECONDS = 72, HOURS = 30, PLACES = Math.round((HOURS * 3600) / SECONDS);      // what somebody takes for a place, all in all. Simulated hands take 42 and look at nothing
 const FALLS = 0.09;                                                              // how often he dies in a place: about eleven of them in a life
@@ -17,7 +18,7 @@ const WHO = { foret: ['frais', 'frais_f', 'loup', 'sanglier'], village: ['gueux'
 // The plan, the memory and the paintings are those of the game. What happens in a place is drawn, as often as it does there.
 function walks(seed, places = PLACES, meta = M.freshMeta()) {
   const r = makeRng(seed), heard = {}, log = { meet: [], view: [], lady: [], sign: [], trader: [] }, ctx = {
-    bus: { on: (n, f) => { (heard[n] ||= []).push(f); return () => {}; } }, meta, enemies: [], net: null, hero: { alive: true, phase: 'free', light: 1 }, mind: {}, kit: {},
+    bus: { on: (n, f) => { (heard[n] ||= []).push(f); return () => {}; } }, meta, enemies: [], net: null, hero: { alive: true, phase: 'free', light: 1, x: 0, z: 0 }, mind: {}, kit: {},
     ui: { busy: false }, director: { engaged: 0, crowd: 0, holders: [], kills: 0, visible: () => true, masked: () => false },
   }, run = { ctx, state: 'place', playing: true, g: {}, co: {}, script() {} }, v = new Views(run); let n = 0, life = 0;
   v.brings = (id) => ({ id, ready: true }); v.shows = (id) => { v.here = true; v.wish = null; v.since = 0; v.shown.add(id); log.view.push([n, id, ctx.meta.views.includes(id), ctx.meta.runs]); ctx.meta = M.rests(M.sees(ctx.meta, id)); };
@@ -26,10 +27,10 @@ function walks(seed, places = PLACES, meta = M.freshMeta()) {
     const { steps } = planRun(r.int(1, 1e9), ctx.meta, { start: true }), was = log.meet.length; ctx.meta = M.startRun(ctx.meta); v.reset(++life);
     for (let i = 0; i < steps.length && n < places; i++) {
       const node = r.pick(steps[i]), { biome, kind } = node, fights = !/feu|silence|depart/.test(kind), many = /meute|embuscade/.test(kind) ? r.int(3, 6) : fights ? 1 : 0; n++; ctx.node = node; ctx.enemies = Array.from({ length: many }, () => ({ type: r.pick(WHO[biome]), alive: true, d: 5 }));
-      ctx.build = { biome, kind, spawns: ctx.enemies, marks: { ...(node.meet && { meet: {} }), ...(node.trader && { trader: {} }) } }; ctx.meta = M.walks(ctx.meta, !!node.meet); v.enter(ctx.build);
+      ctx.build = { biome, kind, scene: node.scene || r.pick(sceneNames(biome, kind)), landmark: { x: 0, z: 0 }, spawns: ctx.enemies, marks: { ...(node.meet && { meet: {} }), ...(node.trader && { trader: {} }) } }; ctx.meta = M.walks(ctx.meta, !!node.meet); v.enter(ctx.build);
       if (node.meet) { log.meet.push([n, node.meet, ctx.meta.road.met.includes(node.meet), ctx.meta.runs]); ctx.meta = M.speaks(ctx.meta, node.meet); } if (node.lady) log.lady.push([n]); if (node.sign) log.sign.push([n, node.sign]); if (node.trader) log.trader.push([n]);
-      waits(15); Object.assign(ctx.director, { engaged: many, crowd: many }); waits(8); if (r.chance(0.2)) { says('hunt', { state: 'sign', pack: [] }); waits(4); } Object.assign(ctx.director, { engaged: 0, crowd: 0, kills: many }); ctx.enemies = []; ctx.hero.light = r.chance(0.2) ? 0.2 : 1;
-      if (many) says('clear'); waits(8); if (r.chance(0.07)) says('rift', { what: 'open' }); if (kind === 'page') says('learnt', { hero: ctx.hero }); if (r.chance(0.12)) says('things', { found: true, thing: { kind: 'weapon' } }); waits(8); if (node.lady) { v.asks('lady'); waits(3); }
+      waits(15); Object.assign(ctx.director, { engaged: many, crowd: many }); waits(8); if (r.chance(0.2)) { says('hunt', { state: 'sign', pack: [] }); waits(4); } Object.assign(ctx.director, { engaged: 0, crowd: 0, kills: many }); ctx.enemies = [];
+      if (many) says('clear'); waits(8); if (r.chance(0.07)) says('rift', { what: 'open' }); if (kind === 'page') says('learnt', { hero: ctx.hero }); waits(8);
       if (r.chance(FALLS)) break;
     }
     assert.ok(log.meet.length - was < 2, 'one stranger in a life'); ctx.meta = { ...ctx.meta, deaths: ctx.meta.deaths + 1 };
@@ -57,6 +58,6 @@ test('nobody and nothing is out of reach for whoever goes on', () => {
 });
 
 test('an older save keeps those he has met, and what is written by hand does no harm', () => {
-  const old = M.cleanMeta({ v: 1, runs: 40, deaths: 39, views: ['troncs', 'oeil'] }); assert.equal(old.road, null); const road = roadOf(['dague', 'porte'], old.views, 0.1, old.runs); assert.deepEqual(road.met, ['dague', 'porte']); assert.ok(road.meet >= 3 && road.view >= 4); assert.ok(!longAgo({ road, runs: 50 }, 'view.oeil') && longAgo({ road, runs: 51 }, 'view.oeil') && longAgo({ road, runs: 50 }, 'view.oeil', 1) && longAgo({ road, runs: 40 }, 'view.rue'));
+  const old = M.cleanMeta({ v: 1, runs: 40, deaths: 39, views: ['corbeaux', 'oeil'] }); assert.equal(old.road, null); const road = roadOf(['dague', 'porte'], old.views, 0.1, old.runs); assert.deepEqual(road.met, ['dague', 'porte']); assert.ok(road.meet >= 3 && road.view >= 4); assert.ok(!longAgo({ road, runs: 50 }, 'view.oeil') && longAgo({ road, runs: 51 }, 'view.oeil') && longAgo({ road, runs: 50 }, 'view.oeil', 1) && longAgo({ road, runs: 40 }, 'view.rue'));
   assert.deepEqual(M.cleanMeta({ runs: 3, road: { n: 'x', meet: -4, view: 7.5, met: ['dague', 'nobody', 'dague'] } }).road, { n: 0, meet: 0, view: 7, met: ['dague'], lives: {} }); assert.equal(M.walks(old).road.n, 1); assert.deepEqual(M.recordDeath(M.speaks(M.walks(M.freshMeta(), true), 'porte'), {}).road.met, ['porte'], 'he does not lose it when he dies');
 });
