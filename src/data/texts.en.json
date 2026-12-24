@@ -1017,6 +1017,12 @@
       "name": "A head of stone, larger than a cart.",
       "lines": []
     },
+    "ruines_cortege": {
+      "name": "They draw a great chest down the road.",
+      "lines": [
+        "Something heavy has been dragged through here."
+      ]
+    },
     "ruines_cloche": {
       "name": "A bell that came down one night.",
       "lines": [
@@ -3455,6 +3461,7 @@
       "ruines_escalier": "Stairs under the Terrace",
       "ruines_rebord": "The Ledge",
       "ruines_tete": "The Stone Head",
+      "ruines_cortege": "The Procession",
       "ruines_cloche": "The Fallen Bell",
       "ruines_main": "The Stone Hand",
       "ruines_pupitre": "The Reading in the Ruins",

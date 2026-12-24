@@ -2,6 +2,7 @@
 // SEEDS=300 node --test tests/world.test.js   (default 60 seeds for each of the 22 kinds of place, to stay quick)
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ROAD as LIVES } from '../src/data/seldom.js';
 import { generateZone, planRun, nextNode, findNode, ripe, STEPS } from '../src/world/generate.js';
 import { folk, rows } from '../src/world/folk.js';
 import { makeWorld, moveCircle, onFloor, floorAt, nearestFloor, lineOfSight } from '../src/world/collide.js';
@@ -170,7 +171,7 @@ test('a place is built in less than 15 ms', () => {
 test('a run: nobody knows how long it is, what comes next, nor by which way', () => {
   const lengths = new Set(), first = new Map(), odd = { n: 0, up: 0, down: 0 }; let forks = 0, all = 0; const crowd = (o) => o.every((n) => /meute|embuscade/.test(n.kind));
   for (let s = 0; s < 300; s++) {
-    const meta = { depth: 0, runs: 6, deaths: 5 }, p = planRun(s, meta, { start: true }), S = p.steps, flat = S.flat(); assert.deepEqual(planRun(s, meta, { start: true }), p, 'the same seed, the same way'); lengths.add(S.length); first.set(p.start.scene, (first.get(p.start.scene) || 0) + 1);
+    const meta = { depth: 0, runs: 6, deaths: 5, road: { ...LIVES, lives: { first: 1 } } }, p = planRun(s, meta, { start: true }), S = p.steps, flat = S.flat(); assert.deepEqual(planRun(s, meta, { start: true }), p, 'the same seed, the same way'); lengths.add(S.length); first.set(p.start.scene, (first.get(p.start.scene) || 0) + 1);
     assert.ok(S.length >= 12 && S.length <= 22, `${S.length} places`); assert.deepEqual([S[0][0].kind, S[1][0].kind, S.at(-2)[0].kind, S.at(-1)[0].kind], ['depart', 'solitude', 'feu', 'boss']); assert.equal(S.at(-1)[0].step, STEPS); assert.ok(crowd(S[2]), 'the third place is a crowd');
     assert.ok(S.every((o, i) => o.every((n) => n.place === i + 1 && n.biome === o[0].biome)), 'the same country on both sides of a fork'); assert.ok(S.every((o) => o.length === 1 || o[0].kind !== o[1].kind), 'a choice between two and the same');
     // three to five places in one country, then another one

@@ -91,6 +91,17 @@ test('the dead knight gets up for both of them, and loses his helmet and his lif
   } finally { await h.close(); }
 });
 
+test('the great chest is drawn at the same pace for both, let go of at the same place, and what is in it is there once', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, his = "const H = T.game.run.haul, o = T.ctx.hero; o.light = 3; o.auto = null; ", stays = his + 'const q = T.ctx.build.marks.haul.hides[2]; o.place(q.x + T.party.me * 0.1, q.z, Math.PI); '; try {
+    await all(h, "T.game.run.rare = 'procession'"); await begin(h); await inside(h); for (let i = 0; i < 8; i++) { await all(h, stays); await h.run(0.5); }
+    let [p, q] = await all(h, his + 'return [H.state, H.t, H.crew.length, H.crew.map((e) => [e.x, e.z])]'); assert.equal(p[0], 'hauls'); assert.equal(q[0], 'hauls'); assert.ok(Math.abs(p[1] - q[1]) < 0.35, `${p[1]} ${q[1]}`); assert.equal(p[2], q[2]); assert.ok(p[2] > 5, 'more of them'); p[3].forEach(([x, z], i) => assert.ok(Math.hypot(x - q[3][i][0], z - q[3][i][1]) < 0.6));
+    for (let i = 0; i < 14 && (await a.do('return T.game.run.haul.on')); i++) { await a.do(stays); await b.do(his + 'const q = H.at(H.done + 7.5); o.place(q.x, q.z, 0)'); await h.run(0.5); } await h.run(1);
+    [p, q] = await all(h, his + 'const m = T.game.run.marks.list.filter((k) => k.uid === "haul"); return [H.state, m.length, m[0]?.x, m[0]?.z, H.crew.every((e) => e.aware)]'); assert.deepEqual([p[0], q[0], p[1], q[1]], ['left', 'left', 1, 1]); assert.ok(Math.hypot(p[2] - q[2], p[3] - q[3]) < 0.05, 'in one place'); assert.ok(p[4] && q[4]);
+    await all(h, his + 'for (const e of T.ctx.enemies) if (!e.strings) e.hp = 0'); await h.run(2); await b.do(his + 'const m = H.mark; m.away = true; o.place(m.x, m.z + 1, Math.PI)'); await h.run(6, { until: async () => a.do('return !!T.game.run.haul.mark.open') });
+    await h.run(5); assert.deepEqual(await all(h, 'const m = T.game.run.haul.mark; return [!!m.open, m.sprite.id]'), [[true, 'chest_open'], [true, 'chest_open']]); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('the one who goes the other way sets off for both of them at once, and falls for both', async () => {
   const h = await phones(2, { idle: true, start: { step: 4, weapon: 'epee', kind: 'solitude', biome: 'foret' } }), [a] = h.all, his = 'const w = T.game.run.meets.who; '; try {
     await all(h, "T.game.run.sign = 'passant'"); await begin(h); await inside(h); assert.deepEqual(await all(h, his + 'return [w.on, w.me.at]').then((l) => l[0]), (await all(h, his + 'return [w.on, w.me.at]'))[1]); assert.equal(await a.do(his + 'return w.on'), false);

@@ -21,7 +21,7 @@ export function garrison(d) {
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (d.snow) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
-  if (d.marks.circle) return G.circle();
+  if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
   if (node.knight) return G.knight();
   if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
@@ -240,6 +240,11 @@ class Garrison {
   boss() {
     const { d } = this, m = d.marks.medallion || d.clearings[0];
     this.add('noble', m.x, m.z, Math.PI, { weapon: 'or', pose: 'kneel', trigger: 'near' });
+  }
+  // Those who draw the great chest, two by two in front of it, with nothing else in their hands. One of them is as strong as they ever are, two further on: it is a fight one can choose not to have.
+  haul() {
+    const { d } = this, { path } = d.marks.haul, step = hard(d.node), n = step < 4 ? 4 : step < 7 ? 5 : 6, strong = step < 6 ? 1 : 2; let i = path.length > 9 ? 9 : 0;
+    for (let k = 0; k < n; k++) { const [x, z] = path[Math.min(path.length - 2, i + (k >> 1) * 2)], q = path[Math.min(path.length - 1, i + 1)], s = this.add(k % 3 === 1 ? 'frais_f' : 'frais', x + (k % 2 ? 0.5 : -0.5), z, yawOf(q[0] - path[i][0], q[1] - path[i][1]), { group: 'haul', weak: k >= strong }); if (s) s.hauls = k; }
   }
   // The dead knight, on his knees in the middle of the nave, turned towards whoever comes in. Two of them have stopped beside him: he lets them go past, and he will not let him.
   // All round the breach, at the same distance from one another, and all of them look at it. Half of them do not have much strength left, and there are fewer of them for whoever has only just begun.

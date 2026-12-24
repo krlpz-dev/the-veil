@@ -30,6 +30,7 @@ export const nextView = (n, share) => n + Math.round((VIEW.from + (VIEW.most - V
 export const PLACES = {
   // name: { land, scene, kind, often }
   cercle: { land: 'foret', scene: 'cercle', kind: 'meute', often: 0.15 },                      // some of the flayed round a breach: game/circle.js
+  procession: { land: 'ruines', scene: 'cortege', kind: 'meute', often: 0.15 },      // they draw a great chest down the road (game/haul.js)
 };
 // The castle of the scholars (src/game/ledge.js): node.rare, and its four places in the order one walks through them.
 export const CASTLE = 'chateau', SCHOLARS = ['neige', 'montee', 'chateau', 'salle'];

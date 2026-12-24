@@ -1,5 +1,6 @@
 import { wrapPi, clamp } from '../../core/mathx.js';
 
+const BESIDE = 2;                                   // metres: whoever draws the chest feels somebody that close, wherever he looks
 // Base of every brain: a small state machine. A state is a method called at each step, `t` is the time spent in it.
 // The brain only wishes (go here, look there, strike): weight, blows, wounds and falls belong to the Enemy.
 export class Brain {
@@ -11,7 +12,7 @@ export class Brain {
     this.gap = 0; this.steps = 0; this.walks = false; this.beat = 0; this.drift = 0; this.pace = 1; this.ask = 0; this.stuck = 0; this.dodgeWall = 0; this.wallSide = 1;
   }
   go(state, until = 0) { this.state = state; this.t = 0; this.until = until; const f = this['on_' + state]; if (f) f.call(this); return this; }
-  step(dt) { this.t += dt; if (this.state === 'dormant' && this.e.spawn?.goes) return this.passes(dt); if (this.state === 'dormant' && this.e.spawn?.trance) return this.entranced(dt); if (this.dims) this.e.body.fade?.(this.dims = 0); this[this.state](dt); }
+  step(dt) { this.t += dt; if (this.state === 'dormant' && this.e.spawn?.goes) return this.passes(dt); if (this.state === 'dormant' && this.e.spawn?.trance) return this.entranced(dt); if (this.state === 'dormant' && this.e.spawn?.hauls !== undefined && this.ctx.haul?.on) return this.hauls(dt); if (this.dims) this.e.body.fade?.(this.dims = 0); this[this.state](dt); }
 
   // --- events, called by the Enemy
   noticed() { this.go('turn'); }              // it has just understood that you are here
@@ -45,6 +46,13 @@ export class Brain {
   entranced(dt) {
     const e = this.e, c = this.ctx.build?.marks?.circle; e.rest(); e.eyesTo = 0; e.nerves = 0; if (!c) return;
     if (!e.called) { e.stop(); e.pose(e.spawn.pose); e.turnTo(Math.atan2(c.x - e.x, c.z - e.z), 0.3); } else if (this.goTo(c.x, c.z, 0.85, dt) < 0.3) e.stop();
+  }
+  // One of those who draw the great chest (game/haul.js). He walks where the rope lets him walk. Somebody beside him, or somebody in front of him long enough, and he lets go of it.
+  hauls(dt) {
+    const e = this.e, { haul } = this.ctx, p = haul.slot(e), vx = p.vx + (p.x - e.x) * 3, vz = p.vz + (p.z - e.z) * 3, v = Math.hypot(vx, vz);
+    if (haul.fades) { this.dims = haul.fades; e.body.fade?.(this.dims); if (this.dims > 0.94) { e.quits(); return; } }
+    e.rest(); e.stop(); if (v > 0.03) e.run(Math.atan2(vx, vz), Math.min(v, e.def.walk * 2)); e.turnTo(p.yaw); e.eyesTo = e.suspicion > 0.4 ? 0.5 : 0; if (e.suspicion > 0.55) e.watch();
+    if (!haul.fades && (e.suspect(dt) || (e.d < BESIDE && e.los && this.ctx.hero.alive && e.director.stealth > 0 && !e.director.frozen))) e.notice();
   }
   // Lies like the dead. Wakes when you are close enough to be caught.
   lying() { const e = this.e; e.stop(); e.rest(); e.pose(e.sleepPose); }

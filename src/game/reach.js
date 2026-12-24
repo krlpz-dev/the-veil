@@ -24,8 +24,9 @@ export function* reads(run, page, still) {
 
 // From which side he opens it, best first: degrees, from the side one sees towards the side its front looks at. One has to see his hands: he is never quite in the way.
 const SIDES = { chest: [48, 60, 36, 72, 24, 88, 8], bag: [70, 56, 84, 40, 100, 20], barrel: [-76, -62, -90, -48, -104, 60, 90] }, SOLID = { chest: 0.42, bag: 0.12, barrel: 0.34 }, BODY = 0.24, WIDE = 0.6;     // metres
+const far = (m) => FROM[m.id] + 0.3 * ((m.s || 1) - 1);                              // a larger one keeps him a little further from its middle
 export const front = (m, w) => {
-  const f = m.flip ? -1 : 1, R = FROM[m.id]; for (const d of SIDES[m.id]) { const a = (d * f * Math.PI) / 180, x = m.x + Math.sin(a) * R, z = m.z + Math.cos(a) * R; if (!w || air(x, z, x, z, w, 0) > BODY) return { x, z, a }; }
+  const f = m.flip ? -1 : 1, R = far(m); for (const d of SIDES[m.id]) { const a = (d * f * Math.PI) / 180, x = m.x + Math.sin(a) * R, z = m.z + Math.cos(a) * R; if (!w || air(x, z, x, z, w, 0) > BODY) return { x, z, a }; }
   const a = (SIDES[m.id][0] * f * Math.PI) / 180; return { x: m.x + Math.sin(a) * R, z: m.z + Math.cos(a) * R, a, shut: true };
 };
 // Which way round, when it is between him and the place: the shorter one where nothing stands. The angle he still has to go.
@@ -34,7 +35,7 @@ const round = (h, m, p, w, R) => { const d = wrapPi(p.a - yawOf(h.x - m.x, h.z -
 export const walk = (h, m, w) => { const p = front(m, w), d = Math.abs(wrapPi(p.a - yawOf(h.x - m.x, h.z - m.z))); return d * 1.1 + (p.shut ? 3 : 0); };
 
 // In front of it, his hands free, and looking at it. p: { x, z, a } where he stands for that, away: how far it is from the middle of it.
-export function* comes(ctx, m, p = front(m, ctx.world), away = FROM[m.id]) {
+export function* comes(ctx, m, p = front(m, ctx.world), away = far(m)) {
   const { hero, world } = ctx, R = away + 0.12, way = round(hero, m, p, world, R), on = { x: p.x, z: p.z, speed: hero.pace }; let t = 0; hero.frees(); hero.auto = on;
   yield (dt) => {
     if ((t += dt) > 4 || hero.auto !== on) return true; const a = yawOf(hero.x - m.x, hero.z - m.z), d = wrapPi(p.a - a), left = Math.sign(d) === way ? Math.abs(d) : Math.PI * 2 - Math.abs(d), by = left > WIDE && left < Math.PI * 2 - 0.4, q = a + way * 0.55;

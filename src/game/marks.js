@@ -29,6 +29,7 @@ const NEEDS = { cocher: 'herbs' };                                              
 const PLAIN = new Set(['corpse_lying', 'corpse_lying_2', 'corpse_seated', 'corpse_seated_2']);
 const KNEELS = 0.62, TIPS = 0.34, STOOPS = 0.3;                                             // seconds with both hands in somebody's pockets; and to pick up what he was holding
 const HOARD = [12, 9];                                                         // coins in a chest that was shut: at least, and how many more
+const TRUNK = [18, 13];                                                       // the same in the one that six of them were drawing (haul.js)
 const HEAP = 3;                                                                // how many of the things he has put down in one place can be seen
 const MOST = 7, STILL = 2.4;                                                   // things in the air at once; seconds one leaves him alone once he is down
 const LEAVES = 0.4, GONE = 1.05;                                               // how often somebody the Void has taken leaves a bone; seconds until there is nothing else left of him
@@ -72,7 +73,10 @@ export class Marks {
     const { stage } = this.ctx, c = CACHES[what], m = this.add(c.opens ? 'chest' : 'stash', { x, z }); m.who = what; m.far = SEES.stash; m.sprite = (id && stage.sprite?.(id, x, z, { flip })) || null;
     if (c.opens) Object.assign(m, { id, flip, uid: 'cache ' + i, items: [], coins: 0 });
   }
-  fills(m) { const { run } = this, all = (m.who === 'chest' ? ['hoard', 'bag'] : [m.who]).map((who) => pocket(run, who)).filter(Boolean); m.items = all.filter((t) => t.kind); m.coins = all.reduce((n, t) => n + (t.coins || 0), m.who === 'chest' ? 3 : 0); }
+  fills(m) {
+    const { run } = this; if (m.who === 'haul') { m.items = offer(run, 3, { weapon: 0.5 }); m.coins = TRUNK[0] + Math.floor(run.rng.next() * TRUNK[1]); return; }
+    const all = (m.who === 'chest' ? ['hoard', 'bag'] : [m.who]).map((who) => pocket(run, who)).filter(Boolean); m.items = all.filter((t) => t.kind); m.coins = all.reduce((n, t) => n + (t.coins || 0), m.who === 'chest' ? 3 : 0);
+  }
   // It has been emptied: the clothes are gone, the stones have been pushed aside.
   spent(m) { if (!m.sprite || m.kind !== 'stash') return; if (m.who === 'cairn') { m.sprite.id = 'rubble_b'; m.sprite.s = 0.62; } else m.sprite.remove(); m.sprite = null; }
   // Whoever has no key feels that it does not give. Whoever has one leaves it there: it only turns once. False: it stays shut.
@@ -262,7 +266,7 @@ export class Marks {
     const { ui, audio, stage } = this.ctx, { fx } = stage, p = { x: m.x, y: 0.5, z: m.z + 0.1 }, { id } = m;
     if (what === 'grips') { if (id === 'chest') audio.stuff?.('lid', { dur: 0.5, gain: 0.55, rate: 1.1 }); else if (id === 'bag') audio.stuff?.('cloth', { dur: 0.5, gain: 0.45, rate: 0.8 }); }
     else if (what === 'gives') {
-      if (id !== 'bag') { const was = m.sprite, now = stage.sprite?.(id + '_open', m.x, m.z, { flip: m.flip }); if (now) { m.sprite = now; was?.remove(); } } fx.dust(p, id === 'bag' ? 0.25 : 0.4, id === 'bag' ? 3 : 6); ui.buzz(id === 'barrel' ? 22 : 10);
+      if (id !== 'bag') { const was = m.sprite, now = stage.sprite?.(id + '_open', m.x, m.z, { flip: m.flip, s: m.s || 1 }); if (now) { m.sprite = now; was?.remove(); } } fx.dust(p, id === 'bag' ? 0.25 : 0.4, id === 'bag' ? 3 : 6); ui.buzz(id === 'barrel' ? 22 : 10);
       if (id === 'barrel') { audio.stuff?.('snap', { dur: 0.3, gain: 0.7, rate: 0.8 }); audio.stuff?.('knock', { dur: 0.2, gain: 0.8, rate: 0.7 }); fx.chips?.({ ...p, y: 0.95 }, { x: 0, y: 1, z: 0.3 }, 10, 'wood'); stage.cam?.shake?.(0.08, 0.3); }
     } else if (id !== 'bag') { audio.stuff?.('knock', { dur: 0.2, gain: id === 'chest' ? 0.5 : 0.35, rate: id === 'chest' ? 0.75 : 1 }); if (id === 'chest') ui.buzz(14); }
   }

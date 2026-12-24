@@ -24,8 +24,9 @@ const KNEELS = 'ruines';
 const FORK = 0.68, STRANGE = 0.14;                                              // how often two ways lead out when what comes next allows it; how often somebody does not belong there
 
 // The country of each place, from the one where he was hidden: those he has not seen yet come first, and the ruins twice as easily as any other, for whoever kneels there halfway (knight).
-function lands(r, first) {
-  const out = [], seen = new Set(); let b = first;
+// soon: what waits for him is in that one (begins). He comes to it as early as one can.
+function lands(r, first, soon = first) {
+  const out = [], seen = new Set(); let b = first; if (soon !== first) { for (let k = STRETCH[0]; k > 0; k--) out.push(b); seen.add(b); b = soon; }
   for (;;) {
     for (let k = r.int(...STRETCH); k > 0; k--) out.push(b); if (b === LAST) return out;
     seen.add(b); const l = LEADS[b], fresh = l.filter((q) => !seen.has(q)), ways = fresh.length ? fresh : l; b = out.length >= FAR - STRETCH[0] ? LAST : r.pick(ways.includes(KNEELS) ? [...ways, KNEELS] : ways);
@@ -113,18 +114,18 @@ function rare(steps, r, meta) {
   }
 }
 
-// The first rare thing of all his lives (FIRST, src/data/seldom.js) is one of those places, and every way leads to it: the third of his life, or the fourth for whoever has never played. His way begins in its country. Gives back where it is, counted from 0, or -1.
+// The first rare thing of all his lives (FIRST, src/data/seldom.js) is one of those places, and every way leads to it: the third of his life, or the fourth for whoever has never played. His way begins in its country, or, when nobody can wake there, in one next to it, and then it is the fourth. Gives back where it is, counted from 0, or -1.
 const SOON = 2;
 function begins(steps, key, green) {
-  const i = [green ? SOON + 1 : SOON, SOON].find((i) => steps[i][0].biome === PLACES[key].land) ?? -1; if (i > 0) for (const n of steps[i]) { delete n.mild; staged(n, key).opens = true; } return i;
+  const i = [green ? SOON + 1 : SOON, SOON, SOON + 1].find((i) => steps[i][0].biome === PLACES[key].land) ?? -1; if (i > 0) for (const n of steps[i]) { delete n.mild; staged(n, key).opens = true; } return i;
 }
 
 // Returns { seed, depth, steps: [[node], [node, node], ...], start }: steps[i] = the places one may choose there. A node knows its exits: { side, next: kind, to: node id }.
 // start: the run begins where somebody was hidden, in the country of that place. true, or its name. Without it the way begins on the road, in the forest. trader: he sits wherever he can; meet: this one is wherever he could be (testers).
 export function planRun(seed, meta = {}, { start = null, trader = false, meet = null } = {}) {
   const r = makeRng(hash(seed, 9137)), depth = Math.max(0, meta.depth | 0), first = !(meta.runs > 1 || meta.deaths > 0 || meta.victories > 0), green = !(meta.victories > 0 || meta.deaths > 2);
-  const one = start === true && !meet && opening(meta) ? makeRng(hash(seed, 877)).pick(OPENS.filter((key) => longAgo(meta, 'place.' + key, 1))) : null, near = STARTS.filter((s) => !one || s[0] === PLACES[one].land);
-  const from = STARTS.find((s) => s[1] === start) || (start ? makeRng(hash(seed, 71)).pick(near.length ? near : STARTS) : ['foret']), land = lands(r, from[0]), shape = kinds(r, land.length, start, first), told = new Set(), t = makeRng(hash(seed, 411));
+  const one = start === true && !meet && opening(meta) ? makeRng(hash(seed, 877)).pick(OPENS.filter((key) => longAgo(meta, 'place.' + key, 1))) : null, soon = one && PLACES[one].land, wakes = STARTS.some((s) => s[0] === soon), near = STARTS.filter((s) => !one || (wakes ? s[0] === soon : LEADS[s[0]].includes(soon)));
+  const from = STARTS.find((s) => s[1] === start) || (start ? makeRng(hash(seed, 71)).pick(near.length ? near : STARTS) : ['foret']), land = lands(r, from[0], (near.length && soon) || from[0]), shape = kinds(r, land.length, start, first), told = new Set(), t = makeRng(hash(seed, 411));
   const steps = shape.map((list, i) => list.map((kind, k) => {
     const node = { id: `${i + 1}${list.length > 1 ? 'ab'[k] : ''}`, step: clamp(1 + Math.floor(i * 0.6), 1, STEPS), place: i + 1, biome: land[i], kind, scene: null, seed: hash(seed, i + 1, k, 31), depth, first: first && i < 2, exits: [] };
     if (kind === 'boss') node.step = STEPS; if (i > 1 && (kind === 'solitude' || CROWD.includes(kind))) { const u = t.next(); node.odd = u < STRANGE ? 1 : u > 1 - STRANGE ? -1 : 0; } if (green && i === 2) node.mild = true;     // one body less in the first crowd, for the first three lives
@@ -141,7 +142,7 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   strangers(steps, makeRng(hash(seed, 577)), meet, meta, at + 1);
   knight(steps, makeRng(hash(seed, 617)));
   signs(steps.slice(at + 1), makeRng(hash(seed, 601)));
-  if (at < 0) rare(steps, makeRng(hash(seed, 659)), meta);
+  if (at < 0 && !meet) rare(steps, makeRng(hash(seed, 659)), meta);
   return { seed, depth, steps, start: steps[0][0] };
 }
 // Somebody knows where one can rest: one of the next places becomes a fire that was not on the way. The same one for all of them. Gives back its node, or null.

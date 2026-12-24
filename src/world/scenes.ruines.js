@@ -86,6 +86,16 @@ export const SCENES = {
     const n = 8; for (let k = 0; k < n; k++) { const a = p.a + ((k + 0.5) * TAU) / n, x = C.x + Math.cos(a) * C.r * 0.92, z = C.z + Math.sin(a) * C.r * 0.92; d.put(r.chance(0.5) ? 'column' : 'column_broken', x, z, { gap: 0.6, hide: 10 }); }
     const k = candle(d, p.x - C.side * (p.r + 0.75), p.z + 0.5) || candle(d, p.x, p.z + p.r + 0.8); if (k) d.light('candles', k.x, k.z, { radius: 4, intensity: 0.9 }); d.put('cage', p.x + C.side * (p.r + 0.9), p.z - p.r * 0.6, { gap: 0.4, hide: 20 }); splat.dab(p.x, p.z, p.r + 0.9, 2, 0.75, d.noise);
   } },
+  // The road by which the great chest is taken away (game/haul.js). What is left of the walls stands along it on both sides, and there is room behind each piece for somebody who does not want to be seen.
+  cortege: { form: 'cortege', kinds: [], run(d, C, splat) {
+    const { r } = d, l = d.lanes[0], n = Math.round(l.total / 0.5), path = [], hides = [], side = r.sign(); for (let i = n; i >= 0; i--) { const u = i / n; if (u < 0.03) continue; const q = d.at(u); if (d.exits.some((e) => Math.hypot(e.x - q.x, e.z - q.z) < 3.6 || q.z < e.z)) continue; path.push([+q.x.toFixed(2), +q.z.toFixed(2)]); }
+    d.marks.haul = { path, flip: r.chance(0.5) }; d.landmark = { x: C.lane.x, z: C.lane.z }; d.light('moon', C.lane.x, C.lane.z, { radius: 5, intensity: 0.8, far: true });
+    for (const u of [0.2, 0.43, 0.66]) for (const k of [-1, 1]) {
+      const q = d.at(u + r.range(-0.02, 0.02) + k * side * 0.05), a = Math.min(q.w + 0.6, 2.35), P = (s, o) => [q.x + q.nx * k * o + q.tx * s, q.z + q.nz * k * o + q.tz * s], [w] = clipped(d, line(...P(-2.5, a), ...P(2.5, a)), { h: r.range(1.9, 2.5), t: 0.5, ruin: r.range(0.15, 0.4), min: 3.6, tall: true });
+      if (!w) continue; const [e, g] = [w.path[0], w.path.at(-1)], [x, z] = [(e[0] + g[0]) / 2 + q.nx * k * 0.78, (e[1] + g[1]) / 2 + q.nz * k * 0.78]; hides.push({ x: +x.toFixed(2), z: +z.toFixed(2) }); d.reserve(x, z, 0.85); d.reserve(...P(-1.3, a + 1), 0.6); d.reserve(...P(1.3, a + 1), 0.6); for (const s of [-1, 1]) if (r.chance(0.5)) d.put(r.chance(0.35) ? 'column' : 'column_broken', ...P(s * 3.1, a), { gap: 0.1, hide: 30 }); splat.dab(x, z, 1.6, 1, 0.8, d.noise);
+    }
+    d.marks.haul.hides = hides; for (let u = 0.7; u < 0.95; u += 0.07) { const q = d.at(u); d.decal('drag_marks', q.x, q.z, 2.4, { rot: Math.atan2(q.tx, q.tz), alpha: 0.8 }); }
+  } },
   // They took off their shoes before they went. It is the only place where one sees that.
   souliers: { idea: 'souliers', kinds: ['silence', 'solitude'], run(d, C, splat) {
     const { r } = d; let best = null, bs = -1e9;

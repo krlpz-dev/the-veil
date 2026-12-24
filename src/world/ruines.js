@@ -39,12 +39,12 @@ export function ruines(node, meta) {
 // ---------------------------------------------------------------- the way
 function way(d, form) {
   const { r, b, node } = d, kind = node.kind, W = d.W, two = node.exits.length > 1, A = W / 2 - 4.5, m = r.sign();
-  const calm = form === 'nef' ? 0.25 : form === 'cloitre' || form === 'rotonde' ? 0.7 : 1, f = r.pick(FIGURES).map((v) => clamp(v * m * calm + r.range(-0.1, 0.1), -1, 1) * A);
+  const calm = form === 'nef' || form === 'cortege' ? 0.25 : form === 'cloitre' || form === 'rotonde' ? 0.7 : 1, f = r.pick(FIGURES).map((v) => clamp(v * m * calm + r.range(-0.1, 0.1), -1, 1) * A);
   const zi = b.maxZ - 5.6, zo = b.minZ + 5.4, zAt = (u) => lerp(zi, zo, u), uc = r.range(0.47, 0.57), R = RADIUS[kind] * r.range(0.95, 1.05);
   const xAt = (u) => { const k = clamp(u) * 4, i = Math.min(3, Math.floor(k)), t = k - i, s = t * t * (3 - 2 * t); return f[i] + (f[i + 1] - f[i]) * s; };
   if (two) { f[4] = -A * 0.98; f[3] = clamp(f[3], -A * 0.4, A * 0.4); }
   if (Math.abs(f[0] - xAt(uc)) > 4.4) f[0] = xAt(uc) + Math.sign(f[0] - xAt(uc)) * 4.4;
-  const neck = () => r.range(1.8, 2.15), pts = [[f[0], b.maxZ - 3.9, 1.9], [f[0], zi, 2.1]]; let C;
+  const neck = () => (form === 'cortege' ? r.range(1.6, 1.75) : r.range(1.8, 2.15)), pts = [[f[0], b.maxZ - 3.9, 1.9], [f[0], zi, 2.1]]; let C;
   if (form === 'cloitre' || form === 'rotonde') { // the middle is taken: the way goes round it
     const q = form === 'cloitre' ? 5.3 : R + 0.9, x = clamp(xAt(uc), -(W / 2 - q - 1.1), W / 2 - q - 1.1), z = zAt(uc), k = r.sign(), o = form === 'cloitre' ? 3.75 : q * 0.62;
     pts.push([lerp(f[0], x + k * o, 0.6), lerp(zi, z + q, 0.62), neck()], [x + k * o * 0.98, z + q * 0.72, 1.7], [x + k * o * 1.04, z, 1.6], [x + k * o * 0.98, z - q * 0.72, 1.7]);
@@ -71,6 +71,7 @@ function land(d, F, C, form) {
   if (form === 'pont') { // a long causeway with bastions, nothing on either side
     rib(); d.bastions = []; let k = r.sign();
     for (const u of [0.2, 0.33, 0.7, 0.82]) { const q = d.at(u + r.range(-0.03, 0.03)); k = -k; const x = q.x + q.nx * k * (q.w + 1.1), z = q.z + q.nz * k * (q.w + 1.1); if (Math.hypot(x - C.x, z - C.z) < C.r + 1.6 || Math.abs(x) > W / 2 - 1.7) continue; const s = r.range(1.5, 2.1); F.add(disc(x, z, s), 0.3); if (d.toLane(x, z) > s + 1.15 && r.chance(0.6)) d.bastions.push({ x, z, r: s - 0.42, h: r.range(0.95, 1.3) }); }
+  } else if (form === 'cortege') { d.bastions = []; F.add(slab(0, -0.6, W / 2 - 0.9, L / 2 - 2.4, r.range(-0.03, 0.03), 2.2), 0.4); F.rough(d.noise, 1.1, 6, 2); for (let z = b.maxZ - 6, k = r.sign(); z > b.minZ + 6; z -= r.range(5, 8), k = -k) F.cut(oval(k * (W / 2 + 0.2), z, r.range(1.6, 2.6), r.range(1.8, 3), r.range(-0.4, 0.4)), 0.5); rib();
   } else {
     F.add(slab(0, -0.6, W / 2 - 0.9, L / 2 - 2.4, r.range(-0.03, 0.03), 2.2), 0.4); F.rough(d.noise, 1.1, 6, 2);
     // bays, one side after the other, deep enough to touch the way
@@ -150,7 +151,7 @@ function gate(d, e, lane) {
 
 // Low walls between the way and what is beside it, with doors that nobody closes any more.
 function partitions(d, C, form) {
-  const { r } = d; if (form === 'pont') return;
+  const { r } = d; if (form === 'pont' || form === 'cortege') return;
   for (const lane of d.lanes) for (const k of [-1, 1]) {
     let run = [], len = r.range(2.5, 6.5), hole = 0, o = r.range(0.45, 0.9);
     const flush = () => { if (run.length > 3) clipped(d, run, { h: r.chance(0.16) ? r.range(1.8, 2.6) : r.range(0.55, 1.0), t: r.range(0.38, 0.46), ruin: r.range(0.25, 0.7), min: 1.3 }); run = []; };

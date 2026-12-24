@@ -936,6 +936,11 @@
     "ruines_tete": {
       "lines": []
     },
+    "ruines_cortege": {
+      "lines": [
+        "On a traîné quelque chose de lourd par ici."
+      ]
+    },
     "ruines_cloche": {
       "lines": [
         "La cloche est tombée, et le sol vibre encore."
@@ -3337,6 +3342,7 @@
       "ruines_escalier": "L’escalier sous la terrasse",
       "ruines_rebord": "Le rebord",
       "ruines_tete": "La tête de pierre",
+      "ruines_cortege": "La procession",
       "ruines_cloche": "La cloche tombée",
       "ruines_main": "La main de pierre",
       "ruines_pupitre": "La lecture dans les ruines",

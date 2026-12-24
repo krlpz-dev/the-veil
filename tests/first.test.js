@@ -23,6 +23,7 @@ test('it is one of the three, as often each, at the third or fourth place, with 
       const p = planRun(s, meta, { start: true }), i = at(p, (q) => q.rare), [q] = p.steps[i] || []; assert.ok(i === 2 || i === 3, `${s}: ${i}`); assert.ok(p.steps[i].every((o) => o.rare === q.rare && o.opens && !o.meet && !o.precedent && !o.trader)); n[q.rare] = (n[q.rare] || 0) + 1;
       assert.equal(q.biome, PLACES[q.rare].land); assert.equal(at(p, (o) => o.rare && o.place > q.place), -1); for (const l of p.steps.slice(0, i)) for (const o of l) { assert.ok(!o.meet && !o.sign && !o.lady && !o.knight); for (const e of o.exits) if (e.to === q.id) assert.equal(e.next, q.kind); }
     }
+    assert.ok(planRun(1, meta, { start: true }).steps[0][0].biome !== 'ruines', 'nobody wakes in the ruins: he comes to them from next to them');
     for (const key of FIRST) assert.ok(n[key] > N * 0.24 && n[key] < N * 0.43, `${key}: ${n[key]} of ${N}`);
   }
 });
