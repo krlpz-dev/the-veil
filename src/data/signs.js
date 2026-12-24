@@ -5,4 +5,4 @@ export const SIGNS = {
   fresque: { lands: ['ruines', 'cour'], kinds: ['solitude', 'silence', 'meute'], after: 0 },      // men on their knees before a circle, on what is left of a wall (src/world/meets.js)
 };
 // Could this one be in that place? Where somebody waits, sells or shows herself, there is enough to look at.
-export const shown = (n, key) => { const s = SIGNS[key]; return !!s && !n.knight && !n.trader && !n.precedent && !n.meet && !(n.place <= s.after) && s.lands.includes(n.biome) && s.kinds.includes(n.kind); };
+export const shown = (n, key) => { const s = SIGNS[key]; return !!s && !n.knight && !n.rare && !n.trader && !n.precedent && !n.meet && !(n.place <= s.after) && s.lands.includes(n.biome) && s.kinds.includes(n.kind); };

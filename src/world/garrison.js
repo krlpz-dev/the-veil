@@ -21,6 +21,7 @@ export function garrison(d) {
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (d.snow) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
+  if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
   if (node.knight) return G.knight();
   if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);

@@ -35,7 +35,7 @@ export class Meets {
   }
 
   // One of them has an old key: the next quiet place has something that is shut with it (src/world/meets.js). keys: one of the others has one.
-  locks(node) { return (this.keys || this.ctx.things.has('cle')) && CALM.test(node.kind) && !node.precedent ? { ...node, locked: true } : node; }
+  locks(node) { return (this.keys || this.ctx.things.has('cle')) && CALM.test(node.kind) && !node.precedent && !node.rare ? { ...node, locked: true } : node; }
   // Somebody has said where one can rest. When it is behind one of these exits, one sees its light from here.
   rests() {
     const { run, build, ctx } = this, n = rests(run.plan, run.node.id); if (!n) return null; const abyss = build.biome === 'cour';

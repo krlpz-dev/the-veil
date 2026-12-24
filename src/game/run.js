@@ -137,7 +137,7 @@ export class Run {
     const { ctx, g } = this, { kit, stage, hero, director } = ctx;
     this.node = ctx.node = node; this.step = node.step; this.leaving = false; this.tally.moved();
     const b = ctx.build = kit.generateZone(this.casket.wants(node), this.world), net = ctx.net;
-    if (node.rare) { followers = []; this.keeps('place.' + node.rare); } else if (this.curse) { this.haunt(b); this.curse = null; }          // that place is an event by itself: what was after him waits for the next one
+    if (node.rare) { followers = []; this.keeps('place.' + node.rare); if (node.opens) this.keeps('first'); } else if (this.curse) { this.haunt(b); this.curse = null; }          // that place is an event by itself: what was after him waits for the next one
     ctx.world = kit.makeWorld(b); ctx.flow = new kit.Flow(ctx.world);
     kit.phys.clear?.();
     kit.phys.setWorld(ctx.world); net?.enter(b);

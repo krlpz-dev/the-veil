@@ -1,5 +1,5 @@
 import { hash, makeRng } from '../core/rng.js';
-import { AGAIN, ROAD, longAgo } from '../data/seldom.js';
+import { AGAIN, ROAD, longAgo, opening } from '../data/seldom.js';
 import { VIEWS, painted } from '../data/views.js';
 import { reads } from './reach.js';
 
@@ -30,7 +30,7 @@ export class Views {
   }
   painted(id) { return painted(id); }
   // Is it time for one?
-  get due() { const { n, view } = this.ctx.meta.road || ROAD; return n >= view; }
+  get due() { if (opening(this.ctx.meta)) return false; const { n, view } = this.ctx.meta.road || ROAD; return n >= view; }
   // One he has never seen, or else the one he saw longest ago, when that is ten lives ago.
   picks(when, who) {
     if (!this.due) return null; const all = Object.keys(VIEWS).filter((id) => this.suits(id, when, who)); if (!all.length) return null; const seen = this.ctx.meta.views || [], fresh = all.filter((id) => !seen.includes(id));
@@ -49,7 +49,7 @@ export class Views {
   enter(build) {
     this.came = this.land; this.land = build.biome; this.here = false; this.wish = null; this.kept.clear(); this.scene = null; this.faces(build.spawns);
     if (this.sure && VIEWS[this.sure] && !this.told) { this.told = true; this.wish = Object.assign(this.brings(this.sure), { after: 1, left: 60 }); return; }
-    const { marks: m } = build; if (m?.meet || m?.trader || m?.knight) { this.here = true; return; } if (build.kind === 'depart') return;
+    const { marks: m } = build; if (m?.meet || m?.trader || m?.knight || this.ctx.node?.rare) { this.here = true; return; } if (build.kind === 'depart') return;
     const id = build.landmark && this.picks('scene'); if (id) this.scene = this.brings(id); else if (this.came !== this.land && build.kind !== 'silence' && build.kind !== 'feu') this.asks('land');
   }
 
