@@ -1,0 +1,41 @@
+import { CLOUD } from '../data/cloud.js';
+
+// His profile, kept with his Google account too: the same grimoire on every phone he signs in on. Without it, or without a network, the game is the same, and everything is on this phone.
+// Only the profile goes there (what he has found, done, and the name he gave himself), never his address nor the name of his account.
+//   state    'off' (nothing to sign in to), 'out', 'busy', 'in', 'lost' (it could not be reached: what he does is kept here, and goes there the next time)
+//   enter()  a window of Google opens: call it from a touch, once ready() has been kept.   leave()   on(fn)   sync()
+const KEY = 'the-veil-account', APART = 45;                                    // whose profile this phone holds, and whether he is signed in. Seconds between two visits
+const google = async (config) => {
+  const [app, auth, base] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore/lite')]), a = app.initializeApp(config), who = auth.getAuth(a), db = base.getFirestore(a), at = (uid) => base.doc(db, 'profiles', uid); await who.authStateReady();
+  return {
+    get uid() { return who.currentUser?.uid || null; }, enter: () => auth.signInWithPopup(who, new auth.GoogleAuthProvider()).then((r) => r.user.uid), leave: () => auth.signOut(who),
+    // fn(what is there, or null) -> what has to be there
+    write: (uid, fn) => base.runTransaction(db, async (t) => { const d = await t.get(at(uid)); t.set(at(uid), { data: fn(d.exists() ? d.data().data : null), at: Date.now() }); }),
+  };
+};
+const box = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+
+export class Cloud {
+  constructor(profile, { config = CLOUD, make = google, store = box(), clock = () => Date.now() } = {}) {
+    Object.assign(this, { profile, config, make, store, clock }); this.ears = new Set(); this.state = config ? 'out' : 'off'; this.last = -Infinity; this.held = {}; try { this.held = JSON.parse(store.getItem(KEY)) || {}; } catch { /* never signed in */ }
+    if (config) profile.on((e) => { if (e.what === 'saved') this.soon(); });
+  }
+  on(fn) { this.ears.add(fn); return () => this.ears.delete(fn); }
+  is(state) { if (this.state !== state) { this.state = state; for (const f of this.ears) f(state); } }
+  keeps(o) { this.held = o; try { this.store.setItem(KEY, JSON.stringify(o)); } catch { /* it will ask again */ } }
+  // Everything that is needed to open the window, fetched beforehand: a browser only lets it open at once after a touch.
+  ready() { return this.config ? (this.kit ||= this.make(this.config).catch((e) => { this.kit = null; throw e; })) : Promise.reject(new Error('no cloud')); }
+  // At the start of the game: whoever was signed in still is.
+  async wakes() { if (!this.config || !this.held.in) return; this.is('busy'); try { this.k = await this.ready(); if (this.k.uid) await this.sync(); else { this.keeps({ ...this.held, in: false }); this.is('out'); } } catch { this.is('lost'); } }
+  async enter() {
+    if (this.state === 'busy' || this.state === 'off') return; const was = this.state; this.is('busy');
+    try { this.k ||= await this.ready(); const uid = await this.k.enter(); if (this.held.uid && this.held.uid !== uid) this.profile.empties(); this.keeps({ uid, in: true }); await this.sync(); } catch (e) { this.is(this.held.in ? 'lost' : was === 'busy' ? 'out' : was); if (!/popup-closed|cancelled-popup/.test(e?.code || '')) console.warn('[cloud]', e?.code || e); return e?.code || 'failed'; }
+  }
+  async leave() { if (this.state === 'off') return; await this.sync().catch(() => {}); try { await this.k?.leave(); } catch { /* he is out here anyway */ } this.keeps({ ...this.held, in: false }); this.is('out'); }
+  // What is there comes in, what is here goes there. Nothing is lost: profile.js, merge().
+  async sync() {
+    if (!this.held.in || this.going) return this.going; clearTimeout(this.wait); this.wait = null; this.last = this.clock(); const { profile } = this;
+    this.going = (async () => { try { this.k ||= await this.ready(); if (this.k.uid !== this.held.uid) throw new Error('signed out'); await this.k.write(this.held.uid, (there) => { if (there) { let raw = null; try { raw = JSON.parse(there); } catch { /* not a profile */ } if (raw) profile.joins(raw, true); } return JSON.stringify(profile.p); }); this.is('in'); } catch (e) { this.is('lost'); console.warn('[cloud]', e?.code || e); } finally { this.going = null; } })(); return this.going;
+  }
+  soon() { if (!this.held.in || this.wait || this.going) return; this.wait = setTimeout(() => { this.wait = null; this.sync(); }, Math.max(1, APART - (this.clock() - this.last) / 1000) * 1000); this.wait.unref?.(); }
+}

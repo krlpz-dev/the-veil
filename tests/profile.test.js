@@ -9,6 +9,7 @@ import { KEY, Profile, cleanProfile, merge } from '../src/game/profile.js';
 import { CHAPTERS, PAGES, entry, foePage, pageOf } from '../src/data/book.js';
 import { FEATS, KINS } from '../src/data/feats.js';
 import { JEWELS } from '../src/data/jewels.js';
+import { Cloud } from '../src/game/cloud.js';
 import { MARKS } from '../src/ui/marks.js';
 import { SCENES } from '../src/world/scenes.js';
 import { campNames } from '../src/world/camps.js';
@@ -42,7 +43,7 @@ test('every deed has its words and its group, and something in the game counts t
 });
 
 test('a profile keeps what it is told, and tells it once', () => {
-  const store = memory(null), p = new Profile(store), heard = []; p.on((e) => heard.push(e.id)); assert.ok(p.finds('arms.epee')); assert.ok(!p.finds('arms.epee')); assert.ok(!p.finds('arms.gone')); p.add('kills'); p.add('kills', 49); p.most('step', 5); p.most('step', 2); p.save();
+  const store = memory(null), p = new Profile(store), heard = []; p.on((e) => e.id && heard.push(e.id)); assert.ok(p.finds('arms.epee')); assert.ok(!p.finds('arms.epee')); assert.ok(!p.finds('arms.gone')); p.add('kills'); p.add('kills', 49); p.most('step', 5); p.most('step', 2); p.save();
   assert.deepEqual(heard, ['arms.epee', 'kills_1', 'kills_50', 'step_3', 'step_5']); const q = new Profile(store); assert.ok(q.has('kills_50') && q.knows('arms.epee') && !q.has('kills_250')); assert.equal(q.sum('kills'), 50); assert.equal(q.top('step'), 5); assert.deepEqual(q.along('kills_250'), [50, 250]);
   assert.deepEqual(q.p.fresh, ['arms.epee']); q.looked('arms.epee'); assert.deepEqual(q.p.fresh, []); q.rename('  a <b>name </b> that is far too long '); assert.equal(q.p.name.length <= 18 && !/[<>]/.test(q.p.name), true); q.rename('  '); assert.equal(q.p.name, null);
 });
@@ -73,4 +74,15 @@ test('a jewel appears when its deed is done', () => { const p = fresh(); JEWELS.
 test('every page has its picture, every deed too', () => {
   for (const c of CHAPTERS) for (const e of c.list) if (e.art) assert.ok(fs.existsSync(`public/assets/ui/${c.of === 'card' ? 'cards' : 'book'}/${e.art}.webp`), `${e.key} has no picture: make ${e.art} with tools/book_shots.mjs and tools/book.py`);
   for (const id in FEATS) assert.ok(MARKS.includes(FEATS[id].icon), `${id}: there is no icon ${FEATS[id].icon} in src/ui/marks.js`);
+});
+
+test('an account: two phones hold the same grimoire, without a network nothing is lost, and nobody gets the pages of somebody else', async () => {
+  const there = {}, make = (uid) => { const k = { uid: null, down: false, enter: async () => (k.uid = uid), leave: async () => { k.uid = null; }, write: async (u, fn) => { if (k.down) throw new Error('no network'); there[u] = fn(there[u] || null); } }; return k; };
+  const phone = (k) => { const p = new Profile(memory()), c = new Cloud(p, { config: {}, make: async () => k, store: memory() }); return { p, c, k }; }, a = phone(make('karl')), b = phone(make('karl')), warn = console.warn; console.warn = () => {};
+  try {
+    a.p.finds('arms.epee'); a.p.add('kills', 30); assert.equal(a.c.state, 'out'); await a.c.enter(); assert.equal(a.c.state, 'in'); b.p.finds('arms.dague'); b.p.add('kills', 25); await b.c.enter(); assert.ok(b.p.knows('arms.epee') && b.p.has('kills_50')); await a.c.sync(); await b.c.sync(); await a.c.sync(); assert.equal(a.p.sum('kills'), 55); assert.ok(a.p.knows('arms.dague'));
+    a.k.down = true; a.p.finds('arms.lance'); await a.c.sync(); assert.equal(a.c.state, 'lost'); assert.ok(a.p.knows('arms.lance')); a.k.down = false; await a.c.sync(); assert.equal(a.c.state, 'in'); assert.ok(there.karl.includes('arms.lance'));
+    await a.c.leave(); assert.equal(a.c.state, 'out'); a.k.enter = async () => (a.k.uid = 'other'); await a.c.enter(); assert.ok(!a.p.knows('arms.epee') && !there.other.includes('arms.epee'));
+    const c = new Cloud(new Profile(memory()), { config: null }); assert.equal(c.state, 'off'); await c.wakes(); assert.equal(c.state, 'off');
+  } finally { console.warn = warn; for (const o of [a, b]) clearTimeout(o.c.wait); }
 });

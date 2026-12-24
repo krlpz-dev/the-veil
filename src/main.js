@@ -1,4 +1,5 @@
 import * as texts from './data/texts.js';
+import { Cloud } from './game/cloud.js';
 import { Profile, profile } from './game/profile.js';
 import { loadMeta, saveMeta, setSetting } from './game/meta.js';
 import { AudioBox } from './audio/audio.js';
@@ -95,7 +96,7 @@ async function boot() {
   window.fetch = patient(); eye?.half(0, 0.6); after(Math.max(0, LONG - performance.now())).then(() => { eye?.half(0, 1); eye?.half(1, 1); });
   const meta = loadMeta(), own = texts.speak(q.get('lang') || meta.settings.tongue || texts.spoken(navigator.languages)), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound });
   const ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
-  ui.profile = profile; if (flag('skip') || q.has('node')) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
+  ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile)); after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node')) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
   document.documentElement.lang = own; document.getElementById('sorry').textContent = texts.UI.refuses;
   const door = !flag('skip') && !q.has('node'), ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
   if (door) ui.stone = eye?.gone; failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { await met; await eye?.gone; if (window.GAME?.run.life) return; await ui.title({ ready: failed }); if (window.GAME?.run.life) return; }          // life: the first of them has begun, and the game knows what to do

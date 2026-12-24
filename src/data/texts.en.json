@@ -3413,6 +3413,14 @@
         "name": "The Fresco",
         "line": "Men on their knees before a circle whose centre has been scratched out."
       }
+    },
+    "account": {
+      "enter": "Sign in with Google",
+      "busy": "Signing in…",
+      "signed": "Google account connected",
+      "lost": "Account out of reach, all is kept here",
+      "leave": "Sign out",
+      "refused": "Signing in failed. Everything is kept on this phone."
     }
   }
 }

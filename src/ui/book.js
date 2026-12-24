@@ -3,7 +3,7 @@ import { FEATS, KINS } from '../data/feats.js';
 import { metres } from '../game/tally.js';
 import { LONGEST, profile as mine } from '../game/profile.js';
 import { thing } from '../game/things.js';
-import { closer } from './closer.js';
+import { closer, plate } from './closer.js';
 import { copy, engraved, engraving, ink, picture } from './fine.js';
 import { Mark } from './marks.js';
 import { INKED, Sheet, grid, hash, image, inkOrder, level, noise, spent } from './press.js';
@@ -91,12 +91,19 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
 
   // Who he is, and what his lives come to.
   function me(leaf) {
-    const S = T.stats, p = profile, name = make('button', 'name6', `top:${tight ? 58 : 78}px`), arm = Object.entries(p.all).filter(([k]) => k.startsWith('arm.')).sort((a, b) => b[1] - a[1])[0]?.[0].slice(4); const who = () => { name.replaceChildren(word(p.p.name || T.nameless, tight ? 34 : 40, W - 50).el, make('small', '', '', T.rename)); };
+    const S = T.stats, p = profile, acc = ui.cloud && ui.cloud.state !== 'off' ? ui.cloud : null, name = make('button', 'name6', `top:${tight ? 58 : 78}px`), arm = Object.entries(p.all).filter(([k]) => k.startsWith('arm.')).sort((a, b) => b[1] - a[1])[0]?.[0].slice(4); const who = () => { name.replaceChildren(word(p.p.name || T.nameless, tight ? 34 : 40, W - 50).el, make('small', '', '', T.rename)); };
     who(); button(name, () => renames(leaf, name, who), T.rename); leaf.append(name);
-    const list = [[S.pages, counts(p.written(), PAGES), 'table'], [S.feats, counts(Object.keys(p.p.done).filter((id) => FEATS[id]).length, Object.keys(FEATS).length), 'feats'], [S.lives, p.sum('lives')], [S.ends, p.sum('ends')], [S.kills, p.sum('kills')], [S.parries, p.sum('parries')], [S.time, `${Math.floor(p.sum('hours'))} h ${String(Math.floor((p.sum('hours') % 1) * 60)).padStart(2, '0')}`], [S.walked, metres(p.sum('km') * 1000)], [S.level, p.top('level') || 1], ...(arm && texts.WEAPONS[arm] ? [[S.arm, texts.WEAPONS[arm].name]] : [])], y = tight ? 146 : 188, high = Math.min(36, (H - y - 150) / list.length), box = make('div', 'rows5', `left:${PAD + 8}px;width:${cw - 16}px;top:${y}px`);
+    const list = [[S.pages, counts(p.written(), PAGES), 'table'], [S.feats, counts(Object.keys(p.p.done).filter((id) => FEATS[id]).length, Object.keys(FEATS).length), 'feats'], [S.lives, p.sum('lives')], [S.ends, p.sum('ends')], [S.kills, p.sum('kills')], [S.parries, p.sum('parries')], [S.time, `${Math.floor(p.sum('hours'))} h ${String(Math.floor((p.sum('hours') % 1) * 60)).padStart(2, '0')}`], [S.walked, metres(p.sum('km') * 1000)], [S.level, p.top('level') || 1], ...(arm && texts.WEAPONS[arm] ? [[S.arm, texts.WEAPONS[arm].name]] : [])], y = tight ? 146 : 188, high = Math.min(36, (H - y - (acc ? 190 : 150)) / list.length), box = make('div', 'rows5', `left:${PAD + 8}px;width:${cw - 16}px;top:${y}px`);
     for (const [a, b, to] of list) { const r = make(to ? 'button' : 'div', 'row5', `height:${high}px${(a + b).length > (tight ? 25 : 30) ? ';font-size:17px' : ''}`); r.append(make('span', '', '', a), make('i'), make('b', '', '', String(b))); if (to) button(r, () => goes(where[to]), `${a} ${b}`); box.append(r); } leaf.append(box);
     const last = Object.entries(p.p.done).filter(([id]) => FEATS[id]).sort((a, b) => b[1] - a[1]).slice(0, 4), foot = make('div', 'last5', `left:${PAD}px;width:${cw}px;bottom:${FOOT + 12}px`); for (const [id] of last) { const m = new Mark(FEATS[id].icon).set(1), b = make('button', '', 'padding:2px;background:#0c0c0d'); b.append(m.canvas); button(b, () => goes(where['kin ' + FEATS[id].kin] + Math.floor(byKin[FEATS[id].kin].indexOf(id) / Math.floor(ch / DEED))), texts.FEATS[id].name); foot.append(b); } leaf.append(foot);
-    return [];
+    if (acc) account(leaf, acc); return [];
+  }
+  // His account: the way in, or how it stands and the way out.
+  function account(leaf, acc) {
+    const A = T.account, row = make('div', 'account5', `left:${PAD}px;width:${cw}px;bottom:${FOOT + (tight ? 78 : 82)}px`), link = (text, fn) => button(make('button', '', '', text), fn, text); let failed = false; leaf.append(row);
+    const draws = () => { if (!row.isConnected && over) return; row.replaceChildren(...(acc.state === 'busy' ? [make('span', '', '', A.busy)] : acc.state === 'out' ? [failed ? make('span', '', '', A.refused) : '', plate(ui, A.enter, () => { if (!drag?.far && !over) enters(); }, { size: 22, wide: Math.min(cw - 20, 290) })] : [make('span', '', '', acc.state === 'lost' ? A.lost : A.signed), link(A.leave, () => acc.leave())])); };
+    const enters = () => { failed = false; acc.enter().then((e) => { failed = !!e && !/closed|cancelled/.test(e); if (over) return; draws(); if (!e) again_(); }); }, again_ = () => { const l = leaves.get(0); if (l && !turning && !drag) { l.el.remove(); leaves.delete(0); if (i === 0) rests(); } };          // what was in his account is in the book now
+    acc.ready().catch(() => {}); draws(); const off = acc.on(() => (row.isConnected ? draws() : off()));
   }
   function renames(leaf, name, who) {
     const f = make('input', '', `top:${name.offsetTop}px`); f.type = 'text'; f.maxLength = LONGEST; f.value = profile.p.name || ''; f.setAttribute('aria-label', T.rename); f.autocomplete = 'off'; f.spellcheck = false; name.style.visibility = 'hidden'; leaf.append(f); el.writes = true;

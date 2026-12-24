@@ -49,9 +49,9 @@ function somebody({ give = ['casque', 'dent', 'fiole', 'bague', 'cloche', 'corde
 const finds = [['relic:main'], ['weapon:epee', 'wear:coat', 'wear:boots', 'wear:hood', 'item:herbs'], ['weapon:fourche'], ['item:flask'], ['trinket:letter'], ['weapon:or', 'relic:page', 'item:salve']], items = (l) => l.map((s) => { const [kind, id] = s.split(':'); return { kind, id }; });
 let turn = 0, deaths = 7;
 // Somebody who has played a good deal: a page out of `every`, a deed out of as many. fresh: how many of the pages he has not looked at.
-function known({ every = 2, fresh = 6, name = 'Aldric' } = {}) {
+function known({ every = 2, fresh = 6, name = 'Aldric', cloud = null } = {}) {
   const p = new Profile(null, () => Date.UTC(2026, 11, 12)); let i = 0; for (const c of CHAPTERS) for (const e of c.list) if ((i++ * 7) % (every * 3) < 3) p.finds(e.key); i = 0; for (const id in FEATS) if ((i++ * 5) % (every * 4) < 3) p.earns(id);
-  for (const [k, v] of Object.entries({ lives: 34, ends: 3, kills: 412, parries: 96, hours: 11.4, km: 41.2, 'arm.epee': 160, 'kill.frais': 88, 'kill.gueux': 41, severs: 30, chests: 22 })) p.add(k, v); p.most('level', 17); const keep = new Set(p.p.fresh.filter((_, n) => n % 9 === 0).slice(0, fresh)); for (const k of [...p.p.fresh]) if (!keep.has(k)) p.looked(k); p.rename(name); return (ui.profile = p);
+  for (const [k, v] of Object.entries({ lives: 34, ends: 3, kills: 412, parries: 96, hours: 11.4, km: 41.2, 'arm.epee': 160, 'kill.frais': 88, 'kill.gueux': 41, severs: 30, chests: 22 })) p.add(k, v); p.most('level', 17); const keep = new Set(p.p.fresh.filter((_, n) => n % 9 === 0).slice(0, fresh)); for (const k of [...p.p.fresh]) if (!keep.has(k)) p.looked(k); p.rename(name); ui.cloud = cloud && { state: cloud, on: () => () => {}, ready: async () => {}, enter: async () => 'failed', leave: async () => {} }; return (ui.profile = p);
 }
 const SHOW = {
   honours: (o = {}) => { known(); for (const id of o.ids || ['kills_50', 'looks_4']) ui.honours(id); },

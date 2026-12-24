@@ -11,6 +11,7 @@
     "test": "node --test \"tests/*.test.js\""
   },
   "dependencies": {
+    "firebase": "13.5.1",
     "three": "0.188.0",
     "trystero": "0.27.0"
   },

@@ -43,8 +43,11 @@ export class Profile {
   adds() { this.all = {}; for (const o of Object.values(this.p.sums)) for (const k in o) this.all[k] = (this.all[k] || 0) + o[k]; }
   // Whoever has played before there was a grimoire does not begin at nothing.
   before() { let m; try { m = loadMeta(this.store); } catch { return; } this.quiet = true; for (const [k, v] of [['kills', m.kills], ['deaths', m.deaths], ['lives', m.runs], ['ends', m.victories]]) if (v) this.add(k, v); if (m.runs) this.most('step', m.best); this.quiet = false; }
-  save() { if (!this.dirty) return true; try { this.store.setItem(KEY, JSON.stringify(this.p)); this.dirty = false; return true; } catch { return false; } }
-  // fn({ what: 'found' | 'done', id }): something new. Gives back how not to hear it any more.
+  // silent: whoever is told that it has been kept is not (cloud.js: he has just done it).
+  save(silent = false) { if (!this.dirty) return true; try { this.store.setItem(KEY, JSON.stringify(this.p)); this.dirty = false; } catch { return false; } if (!silent) for (const f of this.ears) f({ what: 'saved' }); return true; }
+  // Somebody else's account on this phone: what was here is in his own already.
+  empties() { this.p = freshProfile(this.clock()); this.adds(); this.dirty = true; this.save(); }
+  // fn({ what: 'found' | 'done' | 'saved', id }): something new, or it has been kept. Gives back how not to hear it any more.
   on(fn) { this.ears.add(fn); return () => this.ears.delete(fn); }
   tell(e) { this.dirty = true; if (!this.quiet) for (const f of this.ears) f(e); }
 
@@ -75,7 +78,7 @@ export class Profile {
   looked(key) { const i = this.p.fresh.indexOf(key); if (i >= 0) { this.p.fresh.splice(i, 1); this.dirty = true; } }
   rename(s) { this.p.name = called(s); this.dirty = true; this.save(); }
   // Another one of his comes in.
-  joins(raw) { this.p = merge(this.p, cleanProfile(raw)); this.adds(); this.dirty = true; for (const id in FEATS) this.weighs([id]); this.save(); }
+  joins(raw, silent = false) { this.p = merge(this.p, cleanProfile(raw)); this.adds(); this.dirty = true; for (const id in FEATS) this.weighs([id]); this.save(silent); }
 }
 // Which deeds a figure can bring.
 const BY = { sum: {}, top: {}, all: {}, pages: [] };

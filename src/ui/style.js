@@ -194,6 +194,10 @@ const CSS = `
 .veil .name6{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;min-width:180px;padding:6px 14px}
 .veil .name6 small{font-size:16px;color:#3c4039;margin-top:3px;border-bottom:1px solid #3c403988;line-height:1.1}
 .veil .tome input{position:absolute;left:12%;width:76%;height:50px;border:0;border-bottom:2px solid #1a1d1a;border-radius:0;background:rgba(207,198,174,.35);font:28px/1.1 VeilText,Georgia,serif;color:#141713;text-align:center;outline:none;pointer-events:auto;-webkit-user-select:text;user-select:text;touch-action:auto}
+.veil .account5{position:absolute;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 14px;min-height:40px;text-align:center;font-size:16.5px;color:#33372f}
+.veil .account5 .plate3{height:46px}
+.veil .account5 button:not(.plate3){min-height:40px;padding:0 6px;font-size:18px;color:#141713;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.veil .account5 button:not(.plate3).lit{opacity:.6}
 .veil .last5{position:absolute;display:flex;justify-content:center;gap:12px}
 .veil .honour{position:absolute;left:0;right:0;top:calc(22px + var(--t));display:flex;align-items:center;justify-content:center;gap:13px;pointer-events:none;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c;font-size:18px;line-height:1.15}
 .veil .honour div{max-width:62%}

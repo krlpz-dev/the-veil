@@ -3329,6 +3329,14 @@
         "name": "La fresque",
         "line": "Des hommes à genoux devant un cercle, dont le centre a été gratté."
       }
+    },
+    "account": {
+      "enter": "Se connecter avec Google",
+      "busy": "Connexion…",
+      "signed": "Compte Google connecté",
+      "lost": "Compte injoignable, tout est gardé ici",
+      "leave": "Se déconnecter",
+      "refused": "La connexion a échoué. Tout est gardé sur ce téléphone."
     }
   }
 }
