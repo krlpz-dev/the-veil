@@ -10,7 +10,7 @@ import { Word, breaks } from './word.js';
 //   await ui.meet({ art, line, talk: [{ id, says, answers: [{ id, text, to }] }], from, hears })   somebody who speaks. to: what he says then, 'end': nothing more. from: where he begins, the first by default. hears(id): he says this now. Gives back the last answer, or 'heard'. line: only for those who cannot see the painting
 //     art        which painting (scene.js), what happens in it: ACTS
 //   el.state     for whoever drives it: plate(how), plates()
-const COMES = 1.6, GOES = 0.5, TELLS = 0.8, ASKS = 0.45, STAYS = 2.6, SPEAKS = 0.052, LETTERS = [0.55, 1.5];      // seconds: out of the dark, back into it; until the words, until the plates after them; how long the last sentence stays; for each letter he says; how long a sentence takes to be there
+const COMES = 1.6, GOES = 0.5, TELLS = 0.8, ASKS = 0.45, STAYS = 2.6, LETTERS = [0.55, 1.5];      // seconds: out of the dark, back into it; until the words, until the plates after them; how long the last sentence stays; how long a sentence takes to be there
 const LINE = 21, TIPS = [160, 43], TALL = 0.98, BROAD = 0.52;                // css px; where the end of his fingers is on the picture of his arm (dots of it: ARM), how tall that is, in heights of the screen; a screen narrower than this for its height shows it smaller
 const ARM = [320, 960], TWIG = [[139, 122], [151, -66]];                      // how large that picture is; a twig between two of his fingers: where they have it, where it ends
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t), mix = (a, b, k) => a + (b - a) * k, make = (cls) => { const e = document.createElement('div'); e.className = cls; return e; };
@@ -245,7 +245,7 @@ export const ACTS = {
       }
       o.sound('earth', { dur: 0.5, gain: 0.35, rate: 1.1 }); clock.run(0.9, (k) => arm?.goes(X - 0.030, Y + 0.040, 1 - k * k)).then(() => { if (arm) arm.h.tall = 0; });
       // He breathes as he has not for a long time. It is the last time.
-      await clock.run(1.3, (k) => { scene.bows = -0.8 * Math.sin(k * Math.PI * 0.5); scene.breathes = 1 + 1.2 * Math.sin(k * Math.PI); }); if (o.over()) return; ui.sound('whisper', { gain: 0.15, rate: 0.72 }); scene.says(0.9); await clock.wait(0.9); if (o.over()) return;
+      await clock.run(1.3, (k) => { scene.bows = -0.8 * Math.sin(k * Math.PI * 0.5); scene.breathes = 1 + 1.2 * Math.sin(k * Math.PI); }); if (o.over()) return; ui.sound('whisper', { gain: 0.15, rate: 0.72 }); await clock.wait(0.9); if (o.over()) return;
       await clock.run(1.5, (k) => { scene.lids = ease(k); scene.bows = mix(-0.8, 1.6, ease(k)); scene.breathes = 1 - ease(k); if (k > 0.45) scene.come = 1 - ease((k - 0.45) / 0.55); }); if (o.over()) return;
       const there = await scene.becomes('freed'); if (o.over() || !there) return; scene.lids = 0; scene.heart = [0.40, 0.475]; await clock.wait(0.35); if (o.over()) return; clock.wait(0.7).then(() => o.tells()); await clock.run(1.7, (k) => { scene.come = ease(k); scene.nears = 0.22 * ease(k); });
     },
@@ -254,7 +254,7 @@ export const ACTS = {
       const at = (k, up = 0) => { arm?.goes(X, Y + 0.010 * (1 - up), k); flask(1, -0.30 * up); }; await clock.run(1.25, (k) => at(ease(k))); if (o.over()) return; ui.buzz(6); await clock.run(0.7, (k) => { at(1, ease(k)); scene.bows = -0.9 * ease(k); }); if (o.over()) return;
       for (const wait of [0.50, 0.46, 0.62]) { o.sound('gulp', { dur: 0.24, gain: 0.42, rate: 0.72 }); await clock.run(wait, (k) => { at(1, 1 + 0.10 * Math.sin(k * Math.PI)); scene.bows = -0.9 + 0.22 * Math.sin(k * Math.PI); }); if (o.over()) return; }
       await clock.run(1.05, (k) => { at(1 - ease(k), 1 - k); scene.bows = -0.9 * (1 - ease(k)); }); if (arm) arm.h.tall = 0; flask(0); if (o.over()) return; o.free = false;
-      await clock.wait(0.35); if (o.over()) return; scene.says(2.4); ui.sound('whisper', { gain: 0.14, rate: 0.66 }); o.tells(); await clock.wait(2.4);
+      await clock.wait(0.35); if (o.over()) return; ui.sound('whisper', { gain: 0.14, rate: 0.66 }); o.tells(); await clock.wait(2.4);
     },
   },
   // The curtains of a carriage, and somebody behind them who coughs. A hand comes out, and waits.
@@ -425,7 +425,7 @@ export async function meet(ui, page) {
   // ---- somebody who speaks
   async function speaks(id) {
     const at = page.talk.find((q) => q.id === id); if (!at || over) return leave(); if (acts.says) { if (said) await says(''); if (over) return; await acts.says(o, id); if (over) return; } now = id; page.hears?.(id);
-    scene.says(at.says.length * SPEAKS); ui.sound('whisper', { gain: 0.10, rate: (acts.tone || 0.8) * (0.94 + Math.random() * 0.12) }); await says(at.says); if (over) return;
+    ui.sound('whisper', { gain: 0.10, rate: (acts.tone || 0.8) * (0.94 + Math.random() * 0.12) }); await says(at.says); if (over) return;
     if (!at.answers.length) { given = 'heard'; last = true; await clock.wait(STAYS + at.says.length * 0.02); leave(); return; }
     offers(at.answers, async (q) => { given = q.id; ui.buzz(6); await clears(); if (over) return; if (q.to === 'end') leave(); else speaks(q.to); });
   }

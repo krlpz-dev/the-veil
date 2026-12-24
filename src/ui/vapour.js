@@ -26,7 +26,7 @@ const LADY = /* glsl */`
 uniform sampler2D uPic, uMap, uWood, uOver, uFar; uniform vec3 uFit, uTouch;       // where her heart is and how tall the picture is, in dots | a finger: where, how much
 uniform float uDeep;                                                         // how much of the wood there is
 uniform vec4 uHer; uniform float uWhite, uWide, uDim;          // how much of her is gone, what she gives off, how high the light has come on her, her breath | the white | width of the picture for a height of one | all of it, on its way out
-const vec2 HEART = vec2(.535, .420), FACE = vec2(.472, .276), MOUTH = vec2(.464, .297), WIND = vec2(.80, -.42);
+const vec2 HEART = vec2(.535, .420), FACE = vec2(.472, .276), WIND = vec2(.80, -.42);
 const float AURA = .62, HIGH = .80, LOW = .905;                              // the air round her | where the night begins under her, and where the word needs all of it, in heights of the screen
 vec2 at(vec2 q) { return HEART + vec2(q.x / uWide, q.y); }
 vec2 her(vec2 q) { vec2 u = at(q); return vec2(1. - abs(1. - u.x), u.y); }          // past the edge of the picture the wave of her veil comes back, for a while
@@ -65,7 +65,6 @@ void main() {
   float trail = 0.; if (g > 0.) { float a = g * g * .050; for (int i = 0; i < 8; i++) { s -= (turn(s * 1.15 + vec2(-t * .02, t * .015)) * .80 + turn(s * 3.1 + .4) * .30 + WIND * .8) * a; trail += textureLod(uPic, her(s), g * 1.4).r * .125; } }
   vec2 w = her(s); float fine = max(0., log2(1440. / uFit.z)), own = textureLod(uPic, w, fine * .8 + g * 1.4).r; own = clamp(own + (own - textureLod(uPic, w, fine + 1.2).r) * .45 * (1. - g), 0., 1.);      // the cut of the engraver, as sharp as the dots allow
   float v = mix(own, trail, smoothstep(0., .5, g) * .85), lit = smoothstep(-.10, .12, u.y - mix(1.08, -.14, uHer.z) + (mist(q * 1.3 + .6) - .5) * .18);
-  k = (w - MOUTH) * vec2(uWide, 1.); v = max(0., v + exp(-dot(k * vec2(1., 1.5), k) * 8600.) * uHer.w * .085);                        // the cloth over her lips. Never under nothing: a power of less than nothing is not a number, and it made a black disc round her head each time she breathed out
   float blade = textureLod(uOver, (vec2(1209., 1441.) + clamp(w, vec2(0.), vec2(1.)) * vec2(200., 358.)) / SHEET, 0.).r, steel = blade * step(u.x, 1.) * (1. - smoothstep(.05, .62, g)); v *= 1. - blade * step(1., u.x);      // her sword: nothing hides it, and there is only one
   // what she gives off. Nothing of it stays round her head
   float close = exp(-R * 3.4), bloom = textureLod(uPic, her(q + d * m.r), 4.5).r * .45 + textureLod(uPic, her(q), 6.).r * .9; bloom *= mix(smoothstep(.10, .30, face), 1., m.g);
