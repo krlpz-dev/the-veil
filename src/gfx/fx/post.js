@@ -6,7 +6,7 @@ import { noiseTexture } from './noise.js';
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
-uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 ash, 4 a bird), seconds, where in the noise
+uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke; uniform float uDusk;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 a bird), seconds, where in the noise
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
@@ -26,18 +26,31 @@ float dark(float k, float r) {
   float e = mix(2.6, -.25, k) + (texture2D(uNoise, (vec2(vUv.x * uGazeS.w, vUv.y) + uPass.w) * vec2(.42, .75) + uPass.z * vec2(.020, .011)).r - .5) * .5;
   return max(smoothstep(e, e + .85, r * .8 + (1. - vUv.y) * .3), smoothstep(.74, 1., k));
 }
-// Ash comes down like snow, on the painted pixels, and the wind carries it: a few flakes, then more, until the picture is whitened dot by dot.
+// On the painted pixels, dot by dot: a screen of sixteen tones.
 float dots(vec2 a) { a = floor(a); vec2 b = floor(a * .5); return fract(b.x * .5 + b.y * b.y * .75) * .25 + fract(a.x * .5 + a.y * a.y * .75); }
-vec3 ash(vec3 c) {
-  vec2 g = floor(vUv * uSrcSize), p = (g + .5) / uSrcSize * vec2(uGazeS.w, 1.); float k = uPass.x, m = 0.;
-  for (int i = 0; i < 5; i++) {                                                // the farthest first, small and slow
-    float f = float(i), s = 74. - f * 13.; vec2 q = p * s + vec2(uPass.w * 40. + f * 17.3, 0.) + uPass.z * vec2(-7., 9. + f * 1.6); q.x += sin(q.y * .6 + f * 2.1) * .3;
-    vec2 e = floor(q), o = fract(q) - .5; float a = h1(e.x + e.y * 57. + f * 131.), b = h1(a * 91.7 + 1.3), t = b * 6.28 + uPass.z * (a * 6. - 3.); o -= (vec2(b, h1(b * 47.1)) - .5) * .5;
-    o = vec2(o.x * cos(t) - o.y * sin(t), o.x * sin(t) + o.y * cos(t)) * vec2(1., 1.7);
-    if (a < k * 1.15 && length(o) + .05 * sin(atan(o.y, o.x) * 3. + b * 40.) < .11 + .11 * h1(a * 13.9)) m = .8 + .55 * h1(b * 31.7);
+// A bank of smoke, higher than the picture, which the wind drives across the road (tools/smoke.py): first its shade, then its billows, one behind the other, with embers still in them, and all of it goes on its way.
+// Its billows are worn from their edges in: what bulges most is there first and leaves last. go: 0 to 1 on the way in, 1 to 2 on the way out. It slows down in the middle, where nobody sees that a place is being built.
+vec3 smoke(vec3 c, float go) {
+  vec2 g = floor(vUv * uSrcSize), p = (g + .5) / uSrcSize * vec2(uGazeS.w, 1.); float wide = uGazeS.w, near = 1. - abs(go - 1.), in_ = 1. - pow(1. - min(go, 1.), 1.45), out_ = pow(max(go - 1., 0.), 1.2), far = in_ + out_, o = uPass.w * 7.;
+  float x = p.x - (p.y - .5) * .22, head = -.22 + (wide + .64) * in_, tail = -.52 + (wide + .64) * out_, full = smoothstep(.72, .94, near) * .7, d = dots(g) - .5;      // the wind is stronger above
+  float l = (texture2D(uNoise, vec2(p.x * .28 - far * .25 + o, p.y * .45)).r - .5) * .5; c *= 1. - .62 * smoothstep(.34, -.12, x - head - l) * smoothstep(-.34, .12, x - tail - l);
+  vec3 through_ = c * (1. - full / .7) * .10; float thin = smoothstep(1., 1.9, go), ends = smoothstep(0., .07, go) - smoothstep(1.86, 1.99, go);
+  for (int i = 0; i < 3; i++) {                                                // the farthest first, small and slow
+    float f = float(i), s = 1.55 - f * .33, v = .55 + f * .22; vec2 u = vec2((p.x - far * v) * s * .8, p.y * s + far * .06) + vec2(.13, .22) * (1. + f * 2.6) + o * vec2(.31, .47);
+    vec3 t = texture2D(uSmoke, u).rgb; t = texture2D(uSmoke, u + vec2((t.g - .5) * .06 * (go - 1.), 0.)).rgb;                     // what is nearer goes by faster
+    vec2 w = vec2(p.x * .3 - far * v * .3, p.y * .42) * s * .7 + o + f * .37; float n = (texture2D(uNoise, w).r - .5) * .62, m = min((head + n - x) / .36, (x - tail - (texture2D(uNoise, w * vec2(.55, 1.5)).r - .5) * .7) / .46) + .12 * (1. - v);
+    float fine = texture2D(uSmoke, u * 2.7 + .4).r, a = smoothstep(.0, .17 + .5 * thin, t.g - 1. + m * 1.25 + full + d * .12 + (fine - .6) * (.10 + .45 * thin)) * smoothstep(-.05, .2, m + full) * ends; if (a <= 0.) continue;
+    float lit = floor((pow(t.r, 1.5) * (.40 + .60 * t.g) * (.60 + .62 * fine)) * 14. + d + .5) / 14.;
+    vec2 q = p - vec2(wide * (.25 + .5 * uPass.w) + (far - 1.) * v, .24); float glow = smoothstep(.29, 0., length(q * vec2(.7, 1.))) + .7 * smoothstep(.20, 0., length(q - vec2(-.24, .42)));
+    vec3 k = mix(vec3(.033, .029, .028), uAir, lit) + vec3(.58, .16, .03) * pow(t.b, 4.) * (1. - t.r) * glow * smoothstep(.30, .75, near) * (.8 + .3 * texture2D(uNoise, vec2(uPass.z * .23, f * .3)).r);
+    c = mix(c, (k * (.62 + .19 * f) + through_) * (.78 + .22 * p.y), a);
   }
-  float n = texture2D(uNoise, p * vec2(.8, 1.5) + vec2(uPass.w - uPass.z * .10, uPass.z * .04)).r, w = smoothstep(.22, .92, k + (n - .5) * .42) * 1.05;
-  return w > dots(g) ? uAir * (.84 + .32 * n) * (m > 0. ? mix(1., m, .35) : 1.) : m > 0. ? uAir * m : c;
+  for (int i = 0; i < 2; i++) {                                                // bits of what burns, carried along: most of them black, a few still red
+    float f = float(i), s = 15. + f * 8.; vec2 q = p * s - vec2(far * (1.9 + f * .4) + uPass.z * .22, -uPass.z * .05 + .02 * sin(p.x * 9. + uPass.z * 2.)) * s + o * 9., e = floor(q); float a = h1(e.x + e.y * 57. + f * 131.), b = h1(a * 91.7 + 1.3);
+    vec2 r = abs((fract(q) - .5 - (vec2(b, h1(b * 47.1)) - .5) * .8) / s * uSrcSize.y); if (a > .16 * smoothstep(.06, .30, near) || r.y > .9 || r.x > (b < .36 ? 2.6 : 1.4)) continue;
+    c = b < .36 ? mix(vec3(.62, .15, .03), vec3(.95, .50, .17), b * 2.7) : vec3(.02 + .20 * step(.8, b));
+  }
+  return c * (1. - uDusk * smoothstep(.62, .985, near));                        // another country lies behind it: no light comes through any more
 }
 // The shadow of a great bird. It comes down over the picture until there is nothing else, and goes on the other way: it never beats its wings. go: 0 to 1 on the way in, 1 to 2 on the way out.
 vec3 bird(vec3 c, float go) {
@@ -50,7 +63,7 @@ vec3 bird(vec3 c, float go) {
 // He walks out of one country and into the next. It comes from ahead, over him, and goes back ahead of him: always from the top of the picture.
 vec3 through(vec3 c, float r) {
   if (uPass.y > 3.5) return bird(c, uPass.x);
-  if (uPass.y > 2.5) return ash(c);
+  if (uPass.y > 2.5) return smoke(c, uPass.x);
   if (uPass.y > 1.5) return mix(c, uAir, dark(uPass.x, r));
   vec2 p = vec2(vUv.x * uGazeS.w, vUv.y) + uPass.w; float k = uPass.x, up = 1. - vUv.y, side = abs(vUv.x - .5);
   if (uPass.y < .5) {                                                          // boughs between him and us: first their shade, then themselves
@@ -117,11 +130,11 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`;
 
-const AIRS = ['leaves', 'mist', 'dark', 'ash', 'bird'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
+const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'bird'], TURNS = ['smoke', 'bird'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
     this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
-    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uHeave: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
+    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uSmoke: { value: noiseTexture() }, uDusk: { value: 0 }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uHeave: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
     this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, depthTest: false, depthWrite: false, blending: NoBlending });
     this.scene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const m = new Mesh(new PlaneGeometry(2, 2), this.material); m.frustumCulled = false; this.scene.add(m);
     this.v = new Vector3(); this.size = new Vector2();
@@ -132,8 +145,8 @@ export class Post {
   heaves(x, z) { this.heave = { x, z, t: 0 }; }
   // Two beats of a heart that missed one.
   hit(amount = 0.5) { this.beat = 0.0001; this.beatK = clamp(0.45 + amount * 0.8); }
-  // The air of a country (data/biomes.js), k of it. From one to another it changes while nothing else can be seen.
-  air(a, k, turn = 0) { const U = this.uniforms, p = U.uPass.value, out = k < this.went; this.went = k; p.x = clamp(k); if (out && a?.kind === 'bird' && p.x > 0) p.x = 2 - p.x; if (!a) return; p.y = AIRS.indexOf(a.kind); p.w = turn; U.uAir.value.fromArray(a.color); }
+  // The air of a country (data/biomes.js), k of it. dusk: 1 when it is another country that lies behind it. From one to another it changes while nothing else can be seen.
+  air(a, k, turn = 0, dusk = 0) { const U = this.uniforms, p = U.uPass.value, out = k < this.went; this.went = k; p.x = clamp(k); if (out && TURNS.includes(a?.kind) && p.x > 0) p.x = 2 - p.x; if (!a) return; p.y = AIRS.indexOf(a.kind); p.w = turn; U.uDusk.value = dusk; U.uAir.value.fromArray(a.color); }
   render(renderer, src, dt = 0.016, time = 0, real = Math.max(dt, 1 / 60)) {
     const U = this.uniforms, s = this.stage, w = s?.gaze;
     let hurt = this.hurt; this.quiet -= real;

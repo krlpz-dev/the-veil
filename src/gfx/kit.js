@@ -76,6 +76,11 @@ export class Kit {
     const { sea } = BIOMES[id] || BIOMES.foret; if (!sea) return null;
     return this.once('sea', async () => { const im = await this.image('sea'); if (!im) return [false]; const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { srgb: true, aniso: 2 })); this.waves = s.texture; await s.put(im); this.shown.push({ name: 'sea', put: (v) => s.put(v) }); return [true]; });
   }
+  // The bank of smoke one leaves a burnt land through (tools/smoke.py, src/gfx/fx/post.js).
+  smoke(id) {
+    if (!BIOMES[id]?.smoke) return null;
+    return this.once('smoke', async () => { const im = await this.image('smoke'); if (!im) return [false]; const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { srgb: false, pack: false, aniso: 1 })); this.bank = s.texture; await s.put(im); this.shown.push({ name: 'smoke', put: (v) => s.put(v) }); return [true]; });
+  }
   sea(id) { const { sea } = BIOMES[id] || BIOMES.foret; return sea && this.here.has('sea') ? { texture: this.waves, deep: sea } : null; }
   own(s) { this.sheets.push(s); return s; }
   // The arrays exist from the start, layers fill when their pictures arrive.
@@ -101,7 +106,7 @@ export class Kit {
   stones(id) { return Promise.all(this.built(id).map((n) => this.stone(n))); }
   ground(g) { const i = GROUNDS.indexOf(g), all = GROUNDS.length; return this.once(g, () => Promise.all([this.layer('groundC', i, 'ground_' + g, true, all), this.layer('groundN', i, 'ground_' + g + '_n', false, all)])); }
   // Everything a biome can show. Safe to call twice.
-  biome(id) { return Promise.all([...(BIOMES[id] || BIOMES.foret).ground.map((g) => this.ground(g)), this.stones(id), this.land(id), this.water(id)]); }
+  biome(id) { return Promise.all([...(BIOMES[id] || BIOMES.foret).ground.map((g) => this.ground(g)), this.stones(id), this.land(id), this.water(id), this.smoke(id)]); }
   // What one place shows and is not here yet: a promise, or null when nothing is missing.
   need(zone) {
     const d = zone.splat && zone.splat.data, used = (k) => { if (!d) return true; for (let i = k; i < d.length; i += 4) if (d[i] > 8) return true; return false; };
@@ -109,6 +114,7 @@ export class Kit {
     if (!this.walled(zone.biome) && ((zone.walls || []).length || (zone.arches || []).length || (zone.floor && zone.floor.abyss))) jobs.push(this.stones(zone.biome));
     if (this.env.lands?.[zone.biome] && !this.pages[zone.biome]) jobs.push(this.land(zone.biome));
     if (BIOMES[zone.biome]?.sea && !this.here.has('sea')) jobs.push(this.water(zone.biome));
+    if (BIOMES[zone.biome]?.smoke && !this.here.has('smoke')) jobs.push(this.smoke(zone.biome));
     return jobs.length ? Promise.all(jobs) : null;
   }
   // Fills the uniforms of the ground for one biome.

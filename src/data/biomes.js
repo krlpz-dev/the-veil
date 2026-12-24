@@ -4,7 +4,7 @@
 // sea: how many metres below there is water, instead of nothing (src/gfx/ground.js).
 // shafts: how strong the light is that the clouds let through, in beams (src/gfx/light.js). gusts: the wind pushes there, and nobody hears anything (src/game/wind.js).
 // dust: what a step raises, always paler than the ground it leaves. leaves: how many of them fall in one picture. falls: what else does (src/gfx/fx/fx.js). smoke: how thick the one is that the wind drives across it (src/gfx/fx/drift.js).
-// air: what one walks through to get out of it (src/gfx/fx/post.js).
+// air: what one walks through to get out of it (src/gfx/fx/post.js). into, out: how long that takes, when it is not as long as elsewhere, seconds.
 export const BIOMES = {
   foret: {
     ground: ['grass', 'dirt', 'leaves', 'mud'], soft: true,
@@ -19,7 +19,7 @@ export const BIOMES = {
     abyss: false,
     sky: [0.074, 0.07, 0.066], under: [0.03, 0.024, 0.02], moon: [0.13, 0.13, 0.135], fog: [0.052, 0.045, 0.04], mist: 0.3, night: 1.5, hue: [1.06, 1, 0.94], glow: 1,
     dust: [0.29, 0.27, 0.245], falls: 'ash', smoke: 1,
-    air: { kind: 'ash', color: [0.33, 0.315, 0.29] }, ambience: 'amb_ruins', step: 'step_grass',
+    air: { kind: 'smoke', color: [0.59, 0.578, 0.572], into: 0.7, out: 1.15 }, ambience: 'amb_ruins', step: 'step_grass',
   },
   // A path cut into the edge of black rock. The sea is grey, and a long way down.
   falaises: {

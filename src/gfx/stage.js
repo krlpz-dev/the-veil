@@ -89,7 +89,7 @@ export class Stage {
     this.masonry.build(zone, kit); this.crag.build(zone, kit);
     this.sprites.build(zone, this.map, kit);
     this.paint.build(zone, this.map, kit);
-    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow);
+    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); if (kit.bank) this.post.uniforms.uSmoke.value = kit.bank;
     this.occluders = this.findOccluders(zone);
     this.buildFires(zone);
     this.mood = this.moodOf(zone.biome); if (zone.snow) this.mood.shafts = 0;

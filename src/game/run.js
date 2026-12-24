@@ -67,7 +67,7 @@ export class Run {
   *shut(d = SHUT) { const a = this.lid; yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
   *wake() { this.setLid(1); yield* tween(DAWN, (k) => this.setLid(1 - smooth(k))); }
   // The air of a place: k of it between him and us.
-  air(k, biome = this.ctx.build?.biome) { this.ctx.stage.post.air?.(BIOMES[biome]?.air, k, this.turn); }
+  air(k, biome = this.ctx.build?.biome) { this.ctx.stage.post.air?.(BIOMES[biome]?.air, k, this.turn, this.dusk); }
 
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place in the dark. Nothing is visible, nothing moves yet.
@@ -184,20 +184,20 @@ export class Run {
   onward(exit) { const { kit, director } = this.ctx; this.hunt.follow(); return { followers: director.followers || [], next: this.ledge.after(this.meets.locks(kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level))), pack: this.hunt.pack, near: this.hunt.near }; }
   // sent: the same, already decided for all of them (src/net/net.js).
   *pass(exit, sent) {
-    const { ctx, g } = this, { director, kit } = ctx;
-    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next();
-    yield* tween(INTO, (k) => this.air(k));
+    const { ctx, g } = this, { director, kit } = ctx, from = ctx.build?.biome, a = BIOMES[from]?.air;
+    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next(); this.dusk = +((sent?.next || kit.nextNode(this.plan, exit))?.biome !== from); if (a?.kind === 'smoke') ctx.audio.stuff?.('gale', { dur: 2.6, gain: 0.2, rate: 0.72, x: -3 });
+    yield* tween(a?.into || INTO, (k) => this.air(k));
     const { followers, next, pack, near } = sent || this.onward(exit); this.hunt.pack = pack; this.hunt.near = near;
     director.leave(); if (this.fallen) this.stands();
     g.remember(ctx.kit.meta.reachStep, next.step);
     const wait = kit.need?.(kit.generateZone(next, this.world), this.curse && next.step >= 5 ? ['abomination'] : []);
     if (wait) yield wait;                                                     // a slow network: one simply walks a little longer
-    this.build(next, followers); this.air(1);
+    this.dusk = +(next.biome !== from); this.build(next, followers); this.air(1);
     yield 0.06;                                                               // the first picture of a place is the slowest: nobody sees it
     this.state = 'place'; this.playing = true;
     this.ambience();
     this.arrive();
-    yield* tween(OUT, (k) => this.air((1 - k) ** 1.25));
+    yield* tween(BIOMES[ctx.build?.biome]?.air?.out || OUT, (k) => this.air((1 - k) ** 1.25));
   }
 
   // ---- every picture ---------------------------------------------------------------------------------------------------
