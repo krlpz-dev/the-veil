@@ -1214,8 +1214,8 @@
     },
     "moisson": {
       "name": "Black Scythe",
-      "line": "A thin black crescent on a crooked handle. The grass bends before it touches.",
-      "effect": "It cuts through several enemies at once. When it kills, nearby enemies stagger."
+      "line": "A thin black crescent on a crooked handle, and the grass bends before it touches.",
+      "effect": "It cuts through several enemies at once, and nearby enemies stagger when it kills."
     }
   },
   "RELICS": {
@@ -1457,7 +1457,7 @@
     "cuirass": {
       "name": "Breastplate",
       "line": "",
-      "effect": "Nothing protects the chest better, and nothing is heavier."
+      "effect": "It protects the chest very well, but it is very heavy."
     },
     "breeches": {
       "name": "Leather Breeches",
@@ -1472,7 +1472,7 @@
     "greaves": {
       "name": "Iron Greaves",
       "line": "",
-      "effect": "Nothing protects the legs better, but they are heavy."
+      "effect": "They protect the legs very well, but they are heavy."
     },
     "fur": {
       "name": "Fur Mantle",
