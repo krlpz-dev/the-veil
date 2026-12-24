@@ -50,14 +50,14 @@ const PALE = { foret: 2, village: 2, ruines: 2, cour: 3 }; // the layer of the b
 // A flame that never closes a passage: a lantern or a brazier where there is room round it, candles on the ground elsewhere.
 function lamp(d, x, z) {
   if (d.depth(x, z) < 0.5 || (d.landmark && Math.hypot(d.landmark.x - x, d.landmark.z - z) < 0.8) || d.spawns.some((s) => Math.hypot(s.x - x, s.z - z) < 1.2)) return null; // nobody lies in the fire
-  if (d.gap(x, z) > 1.45) { if (BIOMES[d.node.biome].soft) return d.post(x, z, {}, { radius: 5.2, intensity: 1.15 }); const p = d.put('brazier', x, z, { gap: 0.4, hide: 12, s: 1 }); if (p) { d.light('brazier', p.x, p.z); return p; } }
+  if (d.gap(x, z) > 1.45) { const soft = BIOMES[d.node.biome].soft, p = soft ? d.post(x, z, {}, { radius: 5.2, intensity: 1.15 }) : d.put('brazier', x, z, { gap: 0.4, hide: 12, s: 1 }); if (p && !soft) d.light('brazier', p.x, p.z); if (p) return p; }
   const c = d.set('candles', x, z, { gap: 0.2, hide: 40, s: 1.1 }); if (c) d.light('candles', c.x, c.z, { radius: 4.8, intensity: 1.05 }); return c;
 }
 
 const TURNS = 0.85;                                                            // how often one of a crowd looks at where he comes from
 const keeps = (s) => (s.dead || s.feigns ? 1.5 : 0.95);                                  // metres: nobody is any closer to anybody, and even less to one who sits there by herself
 class Garrison {
-  constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); this.v = makeRng(hash(d.node.seed, 733)); this.folk = this.v.shuffle(['plain', 'worker', 'shawl', 'booted']).slice(0, 2); this.home = d.node.biome === 'village' ? 1.4 : 1; this.seen = {}; }
+  constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); this.v = makeRng(hash(d.node.seed, 733)); this.folk = this.v.shuffle(['plain', 'worker', 'shawl', 'booted']).slice(0, 2); this.home = d.node.biome === 'village' ? 1.4 : 1; this.seen = {}; d.limit = Math.max(d.limit, Math.min(158, d.props.length + 8)); }      // however full the place is, there is room for the lamps of those who stand there
   add(type, x, z, yaw, o = {}) {
     const { d } = this; if (this.n >= 12 && o.trigger !== 'later') return null;
     const s = { type, x: r2(x), z: r2(z), yaw: r2(yaw), group: o.group ?? 0, trigger: o.trigger ?? 'sight', weapon: o.weapon ?? null, pose: o.pose ?? 'stand' };
