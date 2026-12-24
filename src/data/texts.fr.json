@@ -1098,6 +1098,9 @@
     "village_tocsin": {
       "lines": []
     },
+    "village_dormeurs": {
+      "lines": []
+    },
     "village_vivants": {
       "lines": []
     },
@@ -3409,6 +3412,10 @@
       "name": "Tout le village",
       "line": "Survivre à tous ceux que la cloche appelle."
     },
+    "sleepers_1": {
+      "name": "Sans un bruit",
+      "line": "Ouvrir le coffre au fond de la cave."
+    },
     "vigil_1": {
       "name": "Tant qu’il brûle",
       "line": "Porter le cierge jusqu’au bout de la galerie."
@@ -3580,6 +3587,7 @@
       "feu_tombes": "Le feu entre les tombes",
       "cour_boss": "La dernière cour",
       "village_tocsin": "Le tocsin",
+      "village_dormeurs": "Les dormeurs",
       "village_vivants": "Deux vivants",
       "foret_loups": "Les loups et le géant",
       "erudits_neige": "La corniche",

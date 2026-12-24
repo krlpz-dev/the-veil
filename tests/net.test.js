@@ -362,3 +362,18 @@ test('the purse of the dead man: one of them takes it, he gets up on both phones
     const l = await all(h, B + 'return [B.state, k.alive, k.asleep, k.x, k.z, !!k.strings, T.game.run.marks.has("purse")]'); assert.deepEqual(l.map((q) => [q[0], q[1], q[2], q[6]]), [['walks', true, false, false], ['walks', true, false, false]]); assert.ok(l[0][5] !== l[1][5], 'one phone moves him'); assert.ok(Math.hypot(l[0][3] - l[1][3], l[0][4] - l[1][4]) < 0.6); await errors(h);
   } finally { await h.close(); }
 });
+
+test('the four silent places: the wind drops for both, the candle is in one hand, whoever has been woken is up for both, and so is what has gone from the snow', async () => {
+  const place = "T.game.god = true; { const e = T.ctx.build.entry, o = T.ctx.hero; o.auto = null; o.place(e.x + T.party.me * 0.8, e.z, Math.PI); }", open = async (rare) => { const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }); await all(h, `T.game.run.rare = '${rare}'`); await begin(h); await all(h, place); await h.run(0.5); return h; };
+  let h = await open('regard'); try { await h.all[0].do("T.game.run.plateau.turns('hush')"); await h.run(0.3); assert.deepEqual(await all(h, 'return T.game.run.plateau.phase'), ['hush', 'hush']); await errors(h); } finally { await h.close(); }
+  h = await open('cierge'); try {
+    await h.all[1].do('T.game.run.vigil.held(); T.game.run.vigil.says()'); await h.run(0.4); const st = 'const v = T.game.run.vigil; return [v.where, !!v.mine]'; assert.deepEqual(await all(h, st), [['hand', false], ['hand', true]]); await h.all[1].do("T.ctx.hero.command({ type: 'strike' })"); await h.run(0.4); assert.deepEqual(await all(h, st), [['floor', false], ['floor', false]]);
+    await h.all[0].do('T.game.run.vigil.held(); T.game.run.vigil.says(); const v = T.game.run.vigil.at.far; T.ctx.hero.place(v.x, v.z + 1.1, Math.PI)'); await h.run(3.5); assert.deepEqual(await all(h, 'const v = T.game.run.vigil; return [v.where, v.open]'), [['far', 1], ['far', 1]]); await errors(h);
+  } finally { await h.close(); }
+  h = await open('dormeurs.1'); try {
+    const p = await all(h, 'return T.ctx.enemies.map((e) => e.nid).sort()'); assert.ok(p[0].length >= 11); assert.deepEqual(p[0], p[1]); await h.all[1].do('const s = T.game.run.sleepers; s.rouse(T.ctx.enemies[4])'); await h.run(6); const [a, b] = await all(h, 'return T.ctx.enemies.filter((e) => !e.asleep).length'); assert.ok(a >= 2 && Math.abs(a - b) <= 2, `${a}, ${b}`); await errors(h);
+  } finally { await h.close(); }
+  h = await open('neige.3'); try {
+    assert.deepEqual(...(await all(h, 'return T.game.run.tracks.mark.items.map((t) => t.id)'))); await h.all[0].do("const m = T.game.run.tracks.mark; T.game.run.marks.hands.add(m.uid); m.items = []; T.game.run.marks.empties(m.uid, m)"); await h.run(7); assert.deepEqual(await all(h, 'return [T.game.run.tracks.mark.items.length, T.game.run.tracks.it.asleep]'), [[0, false], [0, false]]); await errors(h);
+  } finally { await h.close(); }
+});

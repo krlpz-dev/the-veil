@@ -96,6 +96,13 @@ export const SCENES = {
     d.landmark = { x, z }; d.reserve(x, z, 2.6); d.reserve(p.x, p.z + 0.9, 1); d.guard({ x, z }, 14); d.marks.brawl = { x: p.x, z: p.z, flip: !!p.flip, to: { x: r2(p.x), z: r2(p.z + 0.95) }, men: [{ x: r2(x - 1), z: r2(z + 0.3) }, { x: r2(x + 1), z: r2(z - 0.2) }], road };
     soot(d, splat, x, z, 2.4); d.decal('stain', x - 0.5, z + 0.4, 1.4, { alpha: 0.6 }); lamp(d, p.x + s * 1.2, p.z + 0.2, p.x + s * 1.3, p.z + 0.9, p.x - s * 1.2, p.z - 0.3);
   } },
+  // The house has burnt, and the trapdoor in its floor is open. What is under it: src/world/cellar.js, src/game/sleepers.js. Never drawn (src/data/seldom.js).
+  dormeurs: { idea: 'cave', kinds: [], run(d, C, splat) {
+    const s = C.side, x = C.x + s * C.r * 0.42, z = C.z - C.r * 0.22, { n } = shell(d, splat, x + s * 0.5, z - 0.3, 3.1, 2.6, s, { open: true }), here = { exact: true, over: true, any: true }, [tx, tz] = n(-s * 0.1, 0.15), t = d.put('trapdoor', tx, tz, { ...here, s: 1.02, force: true, flip: s < 0 }), e = d.node.exits[0]; d.quiet = true; d.landmark = { x: t.x, z: t.z }; d.reserve(t.x, t.z, 1.5); d.reserve(t.x - s * 1.6, t.z + 1, 0.9);
+    d.exits.push({ x: Math.round(t.x * 100) / 100, z: Math.round((t.z + 0.12) * 100) / 100, r: 0.62, side: 'trail', next: e.next, to: e.to, trail: true });
+    for (const [id, a, b, q] of [['table', s * 2.1, 0.9, 1], ['chair', s * 1.5, -1.7, 0.95], ['timbers', -s * 1.7, -1.8, 0.85], ['shoes', -s * 1.5, 1.5, 1], ['bundle', s * 0.6, 1.75, 0.9]]) d.set(id, ...n(a, b), { s: q, gap: 0.1, hide: 24, flip: s > 0 });
+    const c = d.set('candles', t.x + s * 1.25, t.z - 0.5, { gap: 0.05, hide: 50, s: 0.9, exact: true, over: true }); if (c) d.light('candles', c.x, c.z + 0.1, { radius: 4.4, intensity: 0.95 }); smokes(d, ...n(-s * 2, -2.1), { w: 0.6, h: 6, k: 0.5 });
+  } },
   // Nobody opened the pen.
   enclos: { idea: 'auge', kinds: ['solitude', 'embuscade', 'silence'], run(d, C, splat) {
     const s = C.side, p = d.first('mule', [[C.x + s * C.r * 0.45, C.z - C.r * 0.1], [C.x + s * C.r * 0.65, C.z - C.r * 0.1], [C.x + s * C.r * 0.8, C.z]], { s: 1.05, gap: 0.2, hide: 40, flip: s > 0 }); if (!p) return; d.landmark = p; splat.dab(p.x + s * 0.4, p.z, 2.8, 1, 0.95, d.noise, 1.2); d.decal('stain', p.x, p.z + 0.2, 1.8, { alpha: 0.6 }); d.decal('puddle', p.x + s * 1.4, p.z - 0.9, 1.7);

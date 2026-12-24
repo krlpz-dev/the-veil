@@ -83,7 +83,7 @@ export class Vigil {
   says(seat) { this.told_ = this.k; const { p } = this; this.ctx.net?.say?.('vigil', { w: this.where, x: +p.x.toFixed(2), z: +p.z.toFixed(2), f: +this.k.toFixed(2), o: this.goes || this.open >= 1 ? 1 : 0 }, seat); }
   told({ w, x, z, f, o }, a) {
     if (!this.at) return; if (this.mine) this.frees(); this.where = w; this.k = f; this.who = w === 'hand' ? a?.seat : null; this.p = { x, y: w === 'far' ? this.at.far.y : w === 'stone' ? this.at.candle.y : w === 'floor' ? 0.02 : 1.1, z };
-    Object.assign(this.mark, { x, z, done: w === 'hand' }); if (w !== 'hand') this.mark.away = Math.hypot(x - this.ctx.hero.x, z - this.ctx.hero.z) > 1.5; this.moves(); if (o) this.unlocks(true);
+    Object.assign(this.mark, { x, z, done: w === 'hand' }); if (w !== 'hand') this.mark.away = Math.hypot(x - this.ctx.hero.x, z - this.ctx.hero.z) > 1.5; this.moves(); if (o || w === 'far') this.unlocks(true);
   }
   welcomes(seat) { if (this.at && (this.mine || (this.where !== 'hand' && this.where !== 'stone' && this.ctx.net?.leads))) this.says(seat); }
 }

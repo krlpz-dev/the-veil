@@ -1224,6 +1224,10 @@
       "name": "The Alarm Bell",
       "lines": []
     },
+    "village_dormeurs": {
+      "name": "The Trapdoor",
+      "lines": []
+    },
     "village_vivants": {
       "lines": []
     },
@@ -3535,6 +3539,10 @@
       "name": "The Whole Village",
       "line": "Outlast everyone the bell has called."
     },
+    "sleepers_1": {
+      "name": "Without a Sound",
+      "line": "Open the chest at the back of the cellar."
+    },
     "vigil_1": {
       "name": "While It Burns",
       "line": "Carry the candle to the end of the gallery."
@@ -3706,6 +3714,7 @@
       "feu_tombes": "The Fire between the Tombs",
       "cour_boss": "The Last Courtyard",
       "village_tocsin": "The Alarm Bell",
+      "village_dormeurs": "The Sleepers",
       "village_vivants": "Two Living Men",
       "foret_loups": "The Wolves and the Giant",
       "erudits_neige": "The Ledge",

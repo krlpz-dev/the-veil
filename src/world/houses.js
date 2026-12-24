@@ -34,9 +34,10 @@ const r2 = (v) => Math.round(v * 100) / 100;
 // Four walls and nothing over them: { x, z: the middle, w, h: half of its width and of its depth, a: how it is turned, side: 1 or -1, which end is the far one from the way }.
 export const roomAt = (q) => { const c = Math.cos(q.a), s = Math.sin(q.a); return (u, v) => [q.x + u * c - v * s, q.z + u * s + v * c]; };
 // Its walls: the far ones are high, the near ones are down to the field stones.
-export function walls(d, q, o = {}) {
+// open: nothing is left of the front.
+export function walls(d, q, { open = false, ...o } = {}) {
   const n = roomAt(q), W = (a, b, c, e, h, ruin) => clipped(d, line(...n(a, b), ...n(c, e), 0.4), { h, ruin, t: 0.46, min: 0.5, edge: true, tall: true, ...o }), { w, h } = q;
-  return { back: W(-w, -h, w, -h, 2.3, 0.42), left: W(-w, -h, -w, h, 1.5, 0.55), right: W(w, -h, w, h, 1.5, 0.55), front: W(-w, h, w, h, 0.5, 0.5) };
+  return { back: W(-w, -h, w, -h, 2.3, 0.42), left: W(-w, -h, -w, h, 1.5, 0.55), right: W(w, -h, w, h, 1.5, 0.55), front: open ? null : W(-w, h, w, h, 0.5, 0.5) };
 }
 const INSIDE = [
   [['bed', -0.62, -0.45], ['chair', -0.2, -0.62], ['cradle', -0.7, 0.25], ['timbers', 0.62, -0.42]], [['table', 0.5, -0.4], ['chair', 0.24, -0.55], ['bowls', 0.52, -0.02], ['barrel_burnt', -0.68, -0.62], ['beam', -0.55, 0.2]],

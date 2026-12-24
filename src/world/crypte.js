@@ -8,6 +8,7 @@ import { shape } from './shapes.js';
 import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
 import { desk } from './scenes.crypte.js';
+import * as cellar from './cellar.js';
 import { clues } from './clues.js';
 import { meets } from './meets.js';
 import { MEETS } from '../data/meets.js';
@@ -27,8 +28,8 @@ const FORMS = {
 const SUITS = { solitude: ['salle', 'salle', 'nef', 'croix', 'rotonde', 'galerie'], meute: ['nef', 'nef', 'salle'], silence: ['salle', 'rotonde', 'croix'], embuscade: ['boyau', 'galerie', 'boyau'], feu: ['salle'], page: ['salle', 'rotonde'], depart: ['salle'] };
 
 export function crypte(node, meta) {
-  const own = SCENES.crypte[node.scene]?.plan, [W, l0, l1] = own?.SIZE || SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r } = d, kind = node.kind; d.limit = 126; d.earth = 1; d.abyss = d.under = d.inside = true;
-  const name = node.scene && SCENES.crypte[node.scene] ? node.scene : r.pick(sceneNames('crypte', kind)), scene = SCENES.crypte[name]; d.scene = name;
+  const under = node.scene === 'dormeurs' && { kinds: [], run: cellar.run }, own = under ? cellar : SCENES.crypte[node.scene]?.plan, [W, l0, l1] = own?.SIZE || SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r } = d, kind = node.kind; d.limit = 126; d.earth = 1; d.abyss = d.under = d.inside = true;
+  const name = under || (node.scene && SCENES.crypte[node.scene]) ? node.scene : r.pick(sceneNames('crypte', kind)), scene = under || SCENES.crypte[name]; if (own?.LITTER) d.litter = own.LITTER; d.scene = name;
   const goes = scene.form?.split(' '), suits = goes ? SUITS[kind].filter((f) => goes.includes(f)) : SUITS[kind], form = d.form = r.pick(suits.length ? suits : goes);
 
   // 1. what was dug
@@ -108,7 +109,7 @@ function walls(d) {
   for (let i = 0; i < n; i++) {
     const a = out[i], b = out[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.ceil(l / 0.24)), { nx, nz } = nor[i], hs = []; if (l < 0.02) continue;
     for (let k = 0; k <= m; k++) { const u = clamp(k / m, 0.05 / l, 1 - 0.05 / l); hs.push([(k / m) * l, drawn(d, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)]); }
-    const knots = simplify(hs, 0.07), face = nz < -0.9 && !bare(d, ring[i], ring[(i + 1) % n]) ? niches(d, ring[i], ring[(i + 1) % n], hs, l) : { plain: true };
+    const knots = simplify(hs, 0.07), face = nz < -0.9 && !d.plain && !bare(d, ring[i], ring[(i + 1) % n]) ? niches(d, ring[i], ring[(i + 1) % n], hs, l) : { plain: true };
     for (let k = 1; k < knots.length; k++) { const u = knots[k - 1][0] / l; path.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); cut.push([knots[k - 1][1], knots[k][1]]); faces.push(face); }
   }
   d.wall(path, { h: HIGH, t: THICK, closed: true, cut, faces, ruin: 0.05 });
@@ -183,17 +184,17 @@ function lights(d, C) {
 // Along the walls. Large things come once or twice in a place, and never all of them: each crypt has its own.
 const LARGE = ['urns', 'roots', 'bone_stack', 'coffin_open', 'shroud_bench', 'root_mass', 'rubble_a', 'rubble_a'], FOOT = ['bones', 'skulls', 'rubble_b', 'bones', 'mushrooms', 'rubble_b', 'skulls'], LOWS = ['bones', 'rubble_b', 'mushrooms', 'bowls', 'bones', 'rubble_b'];
 function litter(d) {
-  const { r, rim } = d, n = rim.length, from = r.int(0, n - 1), large = r.shuffle([...LARGE]).slice(0, 4), had = {}; let skip = 0, bag = [], since = 9;
+  const { r, rim } = d, { large: L1 = LARGE, foot: F1 = FOOT, lows: L2 = LOWS } = d.litter || {}, n = rim.length, from = r.int(0, n - 1), large = r.shuffle([...L1]).slice(0, 4), had = {}; let skip = 0, bag = [], since = 9;
   for (let k = 0; k < n; k++) {
-    const p = rim[(k + from) % n]; if (skip-- > 0 || Math.abs(p.z) > d.L / 2 - 1.5) continue; const back = p.nz < -0.7, side = Math.abs(p.nx) > 0.7; if (!bag.length) bag = r.shuffle([...FOOT]);
-    const big = (back || side) && ++since > 3 ? large.find((id) => (had[id] || 0) < (id === 'rubble_a' ? 2 : 1)) : null, id = big || (back || side ? bag.pop() : r.pick(LOWS)), S = shape(id), o = Math.max(S.foot * 0.62, 0.22) + 0.06, m = S.mid || [0, 0], f = p.nx < 0, x = p.x - p.nx * o - (f ? -m[0] : m[0]), z = p.z - p.nz * o - m[1] * 0.6;
+    const p = rim[(k + from) % n]; if (skip-- > 0 || Math.abs(p.z) > d.L / 2 - 1.5) continue; const back = p.nz < -0.7, side = Math.abs(p.nx) > 0.7; if (!bag.length) bag = r.shuffle([...F1]);
+    const big = (back || side) && ++since > 3 ? large.find((id) => (had[id] || 0) < (id === 'rubble_a' ? 2 : 1)) : null, id = big || (back || side ? bag.pop() : r.pick(L2)), S = shape(id), o = Math.max(S.foot * 0.62, 0.22) + 0.06, m = S.mid || [0, 0], f = p.nx < 0, x = p.x - p.nx * o - (f ? -m[0] : m[0]), z = p.z - p.nz * o - m[1] * 0.6;
     if (d.set(id, x, z, { s: r.range(0.84, 1.04), gap: 0.62, hide: 4, ...(S.seg ? { flip: f } : null) })) { skip = r.int(1, back ? 2 : 4); if (big) { had[id] = (had[id] || 0) + 1; large.push(large.shift()); since = 0; } }
-    else if (d.set(r.pick(LOWS), p.x - p.nx * 0.34, p.z - p.nz * 0.34, { s: r.range(0.7, 0.92), gap: 0.7 })) skip = r.int(1, 4);
+    else if (d.set(r.pick(L2), p.x - p.nx * 0.34, p.z - p.nz * 0.34, { s: r.range(0.7, 0.92), gap: 0.7 })) skip = r.int(1, 4);
   }
 }
 function small(d) {
-  const { r } = d, lane = d.lanes[0], ids = ['bones', 'rubble_b', 'rubble_b', 'bones', 'skulls', 'mushrooms']; for (let s = 2; s < lane.total - 1.6; s += r.range(1.2, 2.3)) { const q = d.at(s / lane.total), k = r.sign(), o = r.range(0.62, 0.96) * q.w; d.put(r.pick(ids), q.x + q.nx * k * o, q.z + q.nz * k * o, { s: r.range(0.55, 0.85), gap: 0.7 }); }
-  for (let k = 0; k < 90 && d.props.length < 66; k++) { const p = r.pick(d.feet), o = r.range(0.3, 0.75); if (Math.abs(p.z) < d.L / 2 - 1.5) d.put(r.pick(LOWS), p.x - p.nx * o, p.z - p.nz * o, { s: r.range(0.6, 0.95), gap: 0.5 }); }
+  const { r } = d, lane = d.lanes[0], ids = ['bones', 'rubble_b', 'rubble_b', 'bones', 'skulls', 'mushrooms'], L2 = d.litter?.lows || LOWS; for (let s = 2; s < lane.total - 1.6; s += r.range(1.2, 2.3)) { const q = d.at(s / lane.total), k = r.sign(), o = r.range(0.62, 0.96) * q.w; d.put(r.pick(d.litter ? L2 : ids), q.x + q.nx * k * o, q.z + q.nz * k * o, { s: r.range(0.55, 0.85), gap: 0.7 }); }
+  for (let k = 0; k < 90 && d.props.length < 66; k++) { const p = r.pick(d.feet), o = r.range(0.3, 0.75); if (Math.abs(p.z) < d.L / 2 - 1.5) d.put(r.pick(L2), p.x - p.nx * o, p.z - p.nz * o, { s: r.range(0.6, 0.95), gap: 0.5 }); }
 }
 
 // ---------------------------------------------------------------- the brush on the ground

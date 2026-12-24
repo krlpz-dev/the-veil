@@ -25,7 +25,7 @@ const VIEW = { from: 8, most: 100, loose: 0.35 };
 export const AGAIN = 0.03;                                                        // one he has already seen: how often it comes back, where a new one would have come. Hardly ever: otherwise those that can happen anywhere would leave no room for the others
 export const nextView = (n, share) => n + Math.round((VIEW.from + (VIEW.most - VIEW.from) * clamp(share)) * between(n, 59, 1 - VIEW.loose, 1 + VIEW.loose));
 
-// Places that are an event by themselves: one of them in a life at most, and not again before ten others. land: in which country. scene: src/world/scenes.<land>.js, with no kinds, so that it never comes otherwise. kind: what it becomes. often: in how many of the lives that cross that country, once it is long enough ago.
+// Places that are an event by themselves: one of them in a life at most, and not again before ten others. land: in which country. under: how what lies below it is built. scene: src/world/scenes.<land>.js, with no kinds, so that it never comes otherwise. kind: what it becomes. often: in how many of the lives that cross that country, once it is long enough ago.
 // The place has node.rare = its name. Nothing else happens there: nobody hunts him, nothing opens, nobody follows him in (run.js).
 export const PLACES = {
   // name: { land, scene, kind, often }
@@ -35,6 +35,7 @@ export const PLACES = {
   derriere: { land: 'ruines', scene: 'derriere', kind: 'meute', often: 0.15 },      // a purse, and the one who comes after it: src/game/behind.js
   cloche: { land: 'village', scene: 'tocsin', kind: 'meute', often: 0.15 },          // the bell that calls all those who lived there: src/game/bell.js
   couronne: { land: 'cour', scene: 'trone', kind: 'meute', often: 0.15 },            // the gold circle on an empty throne, and those who look at it: src/game/crown.js
+  dormeurs: { land: 'village', scene: 'dormeurs', kind: 'silence', often: 0.15, under: 'crypte' },     // the whole village, asleep under a trapdoor (game/sleepers.js)
   neige: { land: 'foret', scene: 'traces', kind: 'silence', often: 0.15 },             // somebody has left the path, in the snow, and bled (game/tracks.js)
   cierge: { land: 'crypte', scene: 'cierge', kind: 'silence', often: 0.15 },             // a candle to be carried along a gallery of open graves (game/vigil.js)
   regard: { land: 'falaises', scene: 'plateau', kind: 'meute', often: 0.15 },        // a bare plateau: when the wind drops, nobody may move (game/plateau.js)

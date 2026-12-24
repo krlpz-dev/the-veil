@@ -64,6 +64,12 @@ export function found(run, deep) {
   const { things } = run.ctx, l = FOUND.filter((id) => !run.offered.has(id) && (run.shared || !things.has(id))); if (deep > 1 || !l.length) return offer(run, 1, { weapon: 0.6, dark: 0 }); const id = run.rng.pick(l); run.offered.add(id); return [thing(id)];
 }
 
+// What a whole village had put under the ground (sleepers.js): all their gold, two of their jewels, and a weapon that one of them had brought back from somewhere.
+const GOLD = [48, 34];
+export function hidden(run) {
+  const { things } = run.ctx, of = (rng) => { const l = JEWELS.filter((id) => !run.offered.has(id) && (run.shared || !things.has(id))), two = rng.shuffle(l).slice(0, 2); for (const id of two) run.offered.add(id); return { coins: GOLD[0] + Math.floor(rng.next() * GOLD[1]), items: [...offer(run, 1, { weapon: 9, dark: 3 }), ...two.map(thing)] }; }; return dealt(run, 10, of);
+}
+
 // { coins: n }, { kind, id }, { page: true }, or null. Nothing that he has no place for, except what is worth making some room.
 export function pocket(run, who) {
   const { things, magic } = run.ctx, rng = run.rng, luck = Math.min(FEW, run.boons?.luck || 0), { most, least = 0, sure = null, ...w } = HAS[who] || HAS.frais, free = (t) => fits(t).some((p) => !things.at[p]), any = (all) => Object.keys(all).filter((id) => !run.offered.has(id));
