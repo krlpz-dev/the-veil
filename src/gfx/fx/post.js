@@ -76,7 +76,7 @@ vec3 spray(vec3 c, float go) {
       float l = (t.r * .8 + fine * .35 - .12) * (.34 + .06 * f) + shine(b + vec2(.03 * f, 0.), o + far * .03) * (.18 + .72 * t.r * (.6 + .8 * fine)) + lip * .24 * t.r; l = floor(l * 16. + d + .5) / 16.;
       c = mix(c, mix(vec3(.034, .040, .049), uAir, l), a); behind += (1. - behind) * a;
     }
-    c *= 1. - (i == 0 ? max(hung(b, 0, go, .03), hung(b, 1, go, .04)) * .78 : i == 1 ? max(hung(b, 2, go, .06), hung(b, 3, go, .08)) * .92 : hung(b, 4, go, .11)) * smoothstep(.45, .95, behind);
+    c *= 1. - (i == 0 ? max(hung(b, 0, go, .03), hung(b, 1, go, .04)) * .78 : i == 1 ? max(hung(b, 2, go, .06), hung(b, 3, go, .08)) * .92 : hung(b, 4, go, .11) * (1. - .66 * smoothstep(.40, .78, t.g))) * smoothstep(.45, .95, behind);
   }
   for (int i = 0; i < 2; i++) {                                                // drops, faster than all the rest
     float f = float(i), s = 13. + f * 8.; vec2 q = (p - vec2(far * (2.3 + f * .6) + uPass.z * .12, uPass.z * -.03)) * s + o * 9., e = floor(q); float a = h1(e.x + e.y * 57. + f * 131.), k = h1(a * 91.7 + 1.3);
@@ -167,7 +167,7 @@ void main() {
 }`;
 
 // The birds one still sees in the spray: where in the picture (fractions of it, from the bottom left), how large (heights of the picture), how blurred.
-const BIRDS = [[0.32, 0.40, 0.040, 0.5], [0.70, 0.29, 0.048, 0.3], [0.44, 0.68, 0.066, 0], [0.16, 0.81, 0.088, 0], [0.84, 0.60, 0.125, 0.2]];
+const BIRDS = [[0.32, 0.40, 0.040, 0.5], [0.70, 0.29, 0.048, 0.3], [0.44, 0.68, 0.066, 0], [0.16, 0.81, 0.088, 0], [0.82, 0.60, 0.100, 0.4]];
 const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle'], TURNS = ['smoke', 'spray', 'candle'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
