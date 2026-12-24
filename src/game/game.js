@@ -14,6 +14,7 @@ import { Trace } from '../ui/trace.js';
 import { Dog } from '../actors/dog.js';
 import { Run } from './run.js';
 import { Chronicle } from './chronicle.js';
+import { profile } from './profile.js';
 
 // Holds the pieces together and owns time.
 //   real   seconds of the clock, never more than 1/20 per picture
@@ -31,7 +32,7 @@ export class Game {
     const ctx = this.ctx = {
       hero: null, enemies: [], world: null, flow: null, build: null, node: null, rng: makeRng(1),
       stage: kit.stage, audio: kit.audio, ui: kit.ui, input: kit.input, bus, feel: kit.feel, phys: kit.phys, kit,
-      assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, growth: null, things: null, magic: null, mind: null, director: null, net: null, time: 0,
+      assets: kit.assets, meta: kit.meta.loadMeta(), profile: kit.profile || profile, run: null, relics: null, growth: null, things: null, magic: null, mind: null, director: null, net: null, time: 0,
       makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts), makeDog: () => kit.newDog?.(this.ctx.stage) ?? new Dog(),
       scorch: (e, dmg) => this.scorch(e, dmg),
     };
@@ -41,7 +42,7 @@ export class Game {
     ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.magic = new Magic(ctx); ctx.mind = new Mind(ctx); ctx.wounds = new Wounds(ctx);
     ctx.director = new kit.Director(ctx);
     this.juice = new Juice(this); this.trace = new Trace(ctx);
-    this.run = ctx.run = new Run(this); this.chronicle = new Chronicle(ctx, kit.profile);
+    this.run = ctx.run = new Run(this); this.chronicle = new Chronicle(ctx, ctx.profile);
     ctx.ui.who = this.who();
     this.off = [
       bus.on('dodge', (e) => { if (e.perfect && e.hero === ctx.hero && ctx.hero.onPerfect(e.attacker)) { ctx.relics.onPerfect(); bus.emit('perfect', { hero: ctx.hero, attacker: e.attacker }); } }),
