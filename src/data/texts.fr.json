@@ -1349,7 +1349,7 @@
       "effect": "Les morts vous rendent deux fois plus de vie."
     },
     "oeil": {
-      "name": "Anneau à l’œil",
+      "name": "Anneau corrompu",
       "line": "Un lourd anneau noir dont la pierre ressemble à un œil.",
       "effect": "Lancer un sort n’use plus votre esprit."
     },
@@ -1357,6 +1357,61 @@
       "name": "Bassinet",
       "line": "Un casque fermé à longue visière, avec un col de mailles.",
       "effect": "Il protège très bien la tête, mais il est lourd."
+    },
+    "bandeau": {
+      "name": "Diadème corrompu",
+      "line": "Un fin cercle d’or noirci, bordé de petites perles sombres.",
+      "effect": "Votre esprit ne baisse plus."
+    },
+    "pendant": {
+      "name": "Boucle d’oreille corrompue",
+      "line": "Une longue perle noire au bout d’une chaîne d’or, sans sa jumelle.",
+      "effect": "Vous avez beaucoup plus de temps pour parer, et votre riposte est bien plus forte."
+    },
+    "epingle": {
+      "name": "Épingle corrompue",
+      "line": "Une longue épingle à cheveux en argent, ornée d’une pierre noire.",
+      "effect": "Celui qui vous blesse est blessé à son tour."
+    },
+    "perles": {
+      "name": "Perles corrompues",
+      "line": "Un collier de perles noires qui restent tièdes au toucher.",
+      "effect": "Une fois par lieu, la mort vous épargne et vous laisse la moitié de votre vie."
+    },
+    "medaillon": {
+      "name": "Médaillon corrompu",
+      "line": "Un médaillon d’argent entrouvert, dont le portrait a été rayé.",
+      "effect": "Chaque coup que vous portez vous rend un peu de vie."
+    },
+    "pendentif": {
+      "name": "Pendentif corrompu",
+      "line": "Un grand diamant noir, taillé en goutte et serti d’or.",
+      "effect": "Un sort qui tue vous est rendu aussitôt."
+    },
+    "camee": {
+      "name": "Camée corrompu",
+      "line": "Une femme voilée, taillée dans l’onyx et cerclée d’or.",
+      "effect": "Une blessure sur deux ne vous fait rien."
+    },
+    "sceau": {
+      "name": "Chevalière corrompue",
+      "line": "Une lourde bague d’or, dont le sceau a été gratté.",
+      "effect": "Après deux coups portés, le suivant traverse tout."
+    },
+    "bracelet": {
+      "name": "Bracelet corrompu",
+      "line": "Un large bracelet d’or noirci, serti de grenats.",
+      "effect": "Vous vous essoufflez deux fois moins vite."
+    },
+    "fibule": {
+      "name": "Fibule corrompue",
+      "line": "Une broche d’argent en forme de papillon de nuit, aux ailes d’opale.",
+      "effect": "On vous voit de bien moins loin, et vos coups sont deux fois plus forts sur ceux qui ne vous ont pas vu."
+    },
+    "chapelet": {
+      "name": "Chapelet corrompu",
+      "line": "Des grains de jais enfilés sur une chaîne, usés par les doigts.",
+      "effect": "Chaque mort rend vos coups plus forts, jusqu’à ce que vous quittiez le lieu."
     }
   },
   "GEAR": {
@@ -1506,7 +1561,8 @@
   },
   "TAINT": {
     "held": "Dans vos mains, cet objet ronge votre esprit et attire le Vide sur vous.",
-    "worn": "Porté, cet objet ronge votre esprit et attire le Vide sur vous."
+    "worn": "Porté, cet objet ronge votre esprit et attire le Vide sur vous.",
+    "drawn": "Porté, cet objet attire le Vide sur vous."
   },
   "ITEMS": {
     "bandage": {

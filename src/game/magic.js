@@ -28,6 +28,8 @@ export class Magic {
     const { things, bus } = this.ctx, had = place && things.get(place), t = { kind: 'spell', id, uses: this.most(id), wait: 0 }; if (this.knows(id)) return null;
     if (had) things.lose(had); const p = things.accept(t); if (p) { this.last = id; bus.emit('learnt', { hero: this.ctx.hero, id, place: p, lost: had?.id || null }); } return p;
   }
+  // This one has killed, and it is his again (relics.js).
+  returns(id) { const t = this.known.find((q) => q.id === id); if (t) { t.uses = Math.min(this.most(id), t.uses + 1); t.wait = 0; } }
   // A fire gives them all their strength again, a new place gives a little of it.
   mend(n = Infinity) { for (const t of this.known) { t.uses = Math.min(this.most(t.id), t.uses + n); if (n === Infinity) t.wait = 0; } }
 

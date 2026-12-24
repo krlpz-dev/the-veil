@@ -1433,7 +1433,7 @@
       "effect": "The dead give you back twice as much life."
     },
     "oeil": {
-      "name": "Ring with an Eye",
+      "name": "Corrupted Ring",
       "line": "A heavy black ring whose stone looks like an eye.",
       "effect": "Casting a spell no longer costs you any of your mind."
     },
@@ -1441,6 +1441,61 @@
       "name": "Pointed Helmet",
       "line": "A closed helmet with a long visor and a collar of mail.",
       "effect": "It protects the head very well, but it is heavy."
+    },
+    "bandeau": {
+      "name": "Corrupted Circlet",
+      "line": "A thin band of blackened gold, edged with small dark pearls.",
+      "effect": "Nothing wears your mind down any more."
+    },
+    "pendant": {
+      "name": "Corrupted Earring",
+      "line": "A long black pearl at the end of a gold chain, without its twin.",
+      "effect": "You have much more time to parry, and your answer is far stronger."
+    },
+    "epingle": {
+      "name": "Corrupted Hairpin",
+      "line": "A long silver hairpin with a black stone.",
+      "effect": "Whoever wounds you is wounded in turn."
+    },
+    "perles": {
+      "name": "Corrupted Pearls",
+      "line": "A string of black pearls that stay warm to the touch.",
+      "effect": "Once in each place, death spares you and leaves you half of your life."
+    },
+    "medaillon": {
+      "name": "Corrupted Locket",
+      "line": "A silver locket, half open, whose portrait has been scratched out.",
+      "effect": "Each blow you land gives you back a little life."
+    },
+    "pendentif": {
+      "name": "Corrupted Pendant",
+      "line": "A large black diamond, cut as a drop and set in gold.",
+      "effect": "A spell that kills is given back to you at once."
+    },
+    "camee": {
+      "name": "Corrupted Cameo",
+      "line": "A veiled woman carved in onyx, with a gold rim.",
+      "effect": "One wound out of two does nothing to you."
+    },
+    "sceau": {
+      "name": "Corrupted Signet",
+      "line": "A heavy gold ring whose seal has been scraped off.",
+      "effect": "After you land two blows, the next one cuts through anything."
+    },
+    "bracelet": {
+      "name": "Corrupted Bracelet",
+      "line": "A wide bracelet of blackened gold, set with garnets.",
+      "effect": "You run out of breath half as fast."
+    },
+    "fibule": {
+      "name": "Corrupted Brooch",
+      "line": "A silver brooch in the shape of a moth, with opal wings.",
+      "effect": "You are seen from much closer only, and your blows are twice as strong on those who have not seen you."
+    },
+    "chapelet": {
+      "name": "Corrupted Beads",
+      "line": "Beads of jet on a chain, worn down by fingers.",
+      "effect": "Each death makes your blows stronger, until you leave the place."
     }
   },
   "GEAR": {
@@ -1590,7 +1645,8 @@
   },
   "TAINT": {
     "held": "In your hands, it eats at your mind and draws the Void to you.",
-    "worn": "Worn, it eats at your mind and draws the Void to you."
+    "worn": "Worn, it eats at your mind and draws the Void to you.",
+    "drawn": "Worn, it draws the Void to you."
   },
   "ITEMS": {
     "bandage": {

@@ -47,12 +47,14 @@ PLACES = json.loads((HERE / 'src/data/scenes.json').read_text())
 # What is done to each of them before it is printed. fix: what the painter has put there and nobody had then: a spot to paint over. over: the same for something large, a piece of ground is laid over it: from, to, half its size, in dots of W x H
 # moved: a piece of it is laid somewhere else: from, to, half its size, how large it is then, how far it is turned (degrees); 'light': only where it is brighter than what is there.  cap: outline, v: no large part of what is in there is brighter than v
 # shifts: outline, [dx, dy]: what is in there is laid somewhere else, and stays where it was as well where nothing covers it.  dims: x, y, near, far, low: it is lit from there, and how much is left of that light beyond far.  gains: outline, how much brighter it is in there, 1 when this is not for the second painting.  keeps: outline: nothing of all this is done to what is in there
-# less: the whole of it is made smaller, and stands that far from the top: the night goes on round it. Below zero: what is above goes out of the picture.  lays: another painting of the same place, and the outline of what is taken from it  crop: x, y, wide, tall: only that part of the painting is used  sewn: a mouth with stitches that were painted finer than a dot of the print: the line of it, from one end to the other, with a stitch in every point between them, and how far each goes up and down  tone: gamma, how far the lines stand out, white
+# less: the whole of it is made smaller, and stands that far from the top: the night goes on round it. Below zero: what is above goes out of the picture. A third one: where the night begins beside it, in parts of its width from its middle.  lays: another painting of the same place, and the outline of what is taken from it  crop: x, y, wide, tall: only that part of the painting is used  sewn: a mouth with stitches that were painted finer than a dot of the print: the line of it, from one end to the other, with a stitch in every point between them, and how far each goes up and down  tone: gamma, how far the lines stand out, white
 GLOW = ([[.27, .66], [.34, .63], [.44, .66], [.47, .74], [.44, .82], [.27, .82]], .74)
 CANDLE = [[.322, .722], [.336, .722], [.342, .742], [.340, .756], [.320, .756], [.318, .742]]
 HORSES = [[0, .80], [.10, .785], [.17, .745], [.25, .725], [.33, .728], [.42, .695], [.52, .69], [.62, .69], [.72, .73], [.78, .77], [.86, .775], [.97, .77], [1, .80], [1, 1.2], [0, 1.2]]
 CLOTH = ([[.13, .425], [.30, .40], [.42, .39], [.56, .44], [.70, .475], [.55, .525], [.45, .55], [.30, .52]], .74)
 ALL, SHIRT = [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, .40], [.14, .39], [.32, .35], [.36, .345], [.40, .42], [.50, .56], [.58, .46], [.64, .345], [.68, .345], [.84, .39], [1, .42], [1, .72], [.80, .70], [.68, .76], [.56, .80], [.40, .78], [.24, .70], [0, .74]]
+# The jewels that would not be whole on a narrow screen, or would lie behind their own name.
+LESS = {'epingle': (.84, .05, .46), 'camee': (.88, .03, .42), 'fibule': (.86, .06, .46), 'chapelet': (.92, -.045, .42), 'perles': (1, -.07)}
 # water, calm, eyering: photographs that Karl made before there was a game. calm is water without the dagger
 RAW = {'nave': dict(src='nave.jpg', cap=[(ALL, .72)], tone=(.85, .9, .92)), 'water': dict(src='water.jpg', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'calm': dict(src='water_b.png', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'eyering': dict(src='eyering.jpg', cap=[(ALL, .80)], tone=(.9, .9, .90)),
        'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, 1.15, .92)),
@@ -143,6 +145,8 @@ RAW |= {
        'dame_seuil': dict(src='vues/dame_seuil_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
        'dame_lune': dict(src='vues/dame_lune_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92))
 }
+# The corrupted jewels (src/data/jewels.js)
+RAW |= {i: dict(src=f'jewel_{i}.png', cap=[(ALL, .78)], tone=(.86, .95, .86), **({'less': LESS[i]} if i in LESS else {})) for i in ('bandeau', 'pendant', 'epingle', 'perles', 'medaillon', 'pendentif', 'camee', 'sceau', 'bracelet', 'fibule', 'chapelet')}
 soft = lambda a, s: cv2.GaussianBlur(np.asarray(a, np.float32), (0, 0), s)
 
 
@@ -192,8 +196,8 @@ def picture(name, src, closed=False, bare=False):
     for outline in o.get('keeps', []): m = cv2.resize(area(outline, .7), (w, h), interpolation=cv2.INTER_LINEAR); i = (i * (1 - m) + first * m).astype(np.uint8)
     a = cv2.resize(i, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     if 'less' in o:
-        k, top = o['less']; b = cv2.resize(i, (round(W * k), round(H * k)), interpolation=cv2.INTER_AREA).astype(np.float32)[max(0, round(-H * top)):] / 255; bh, bw = b.shape; t, x = max(0, round(H * top)), (W - bw) // 2; a = cv2.copyMakeBorder(b, t, max(0, H - bh - t), x, W - bw - x, cv2.BORDER_REFLECT_101)[:H]
-        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); far = np.hypot(np.maximum(0, np.abs(xx - W / 2) - bw * .37) / (W * .16) * (bw < W), np.maximum(0, yy - t - bh * .80) / (H * .17)); far = np.clip(far, 0, 1); a = a * (1 - far) ** 1.2 + far * .02
+        k, top, *side = o['less']; b = cv2.resize(i, (round(W * k), round(H * k)), interpolation=cv2.INTER_AREA).astype(np.float32)[max(0, round(-H * top)):] / 255; bh, bw = b.shape; t, x = max(0, round(H * top)), (W - bw) // 2; a = cv2.copyMakeBorder(b, t, max(0, H - bh - t), x, W - bw - x, cv2.BORDER_REFLECT_101)[:H]
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); far = np.hypot(np.maximum(0, np.abs(xx - W / 2) - bw * (side[0] if side else .37)) / (W * .16) * (bw < W), np.maximum(0, yy - t - bh * .80) / (H * .17)); far = np.clip(far, 0, 1); a = a * (1 - far) ** 1.2 + far * .02
     if 'sewn' in o:
         k, m = 4, np.zeros((H * 4, W * 4), np.uint8); at = lambda x, y: (round(x * W * k), round(y * H * k)); line, up = o['sewn']; xs, ys = zip(*line); q = .8 * cv2.resize(area([[min(xs), min(ys) - up], [max(xs), min(ys) - up], [max(xs), max(ys) + up], [min(xs), max(ys) + up]], .4), (W, H), interpolation=cv2.INTER_LINEAR)
         a = a * (1 - q) + cv2.morphologyEx(a, cv2.MORPH_CLOSE, np.ones((5, 5))) * q; cv2.polylines(m, [np.int32([at(x, y) for x, y in line])], False, 255, 12, cv2.LINE_AA)

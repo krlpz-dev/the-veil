@@ -18,6 +18,7 @@ const WHERE = { foret: { bag: 4, cairn: 4, bones: 3, folded: 2, chest: 1 }, vill
 const NONE = 0.28, TWO = 0.24;                                                    // how often there is nothing, and how often there are two
 const TRIES = { village: 360 }, OFF = 1.9, DOOR = 7, OUT = 3.6, OTHERS = 1.9, THINGS = 2.3, SUBJECT = 3.6, APART = 6;  // how many spots are looked at (90 elsewhere: between houses there is less room beside the way); metres: from the way, from where he comes in, from the ways out, from somebody, from what else there is to find, from what the place is about, from another one
 const CANDLE = 0.3, TRAIL = 0.4;                                                  // how often a flame still burns beside it, and how often whoever hid it was bleeding
+const RARE = 0.07, DEEP = 4;                                                      // how often a place has room for a casket, and from which place of a life on. Whether there is one is for the game to say (src/game/casket.js)
 const r2 = (v) => Math.round(v * 1000) / 1000;
 
 export function caches(d) {
@@ -27,11 +28,17 @@ export function caches(d) {
   for (let i = 0; i < n; i++) { const what = draw(r, w), c = hidden(d, r, what, out); if (!c) continue; delete w[what]; out.push(c); }
   if (out.length) marks.caches = out;
 }
+// Where a casket with a corrupted jewel would stand: as well hidden as the rest, and from its own numbers. marks.casket { x, z }. node.casket: somebody wants to see one.
+export function casket(d) {
+  const { node, marks } = d; if (node.kind === 'depart' || node.kind === 'boss') return; const r = makeRng(hash(node.seed, 409)); if (!node.casket && (r.next() > RARE || !(node.place >= DEEP))) return;
+  d.flood(0.42); const p = spot(d, r, 'casket', marks.caches || []); if (p) marks.casket = { x: r2(p.x), z: r2(p.z), flip: p.flip };
+}
 function draw(r, w) { let s = 0, q; for (const k in w) s += w[k]; q = r.next() * s; for (const k in w) if ((q -= w[k]) <= 0) return k; return Object.keys(w).pop(); }
 
 const round = (d, x, z, m) => { for (let a = 0; a < 6.2; a += 0.52) if (d.reached(x + Math.cos(a) * m, z + Math.sin(a) * m)) return true; return false; };
-function hidden(d, r, what, had) {
-  const { id, opens, still } = CACHES[what], { b, entry, exits, spawns, marks: m } = d, S = shape(id), far = (p, x, z) => Math.hypot(p.x - x, p.z - z), things = [m.loot, m.page, m.fire, m.lock, m.meet, m.meet?.at, m.trader, m.trader?.cloth, m.lady, m.grave].filter(Boolean); let best = null;
+const finds = (m) => [m.loot, m.page, m.fire, m.lock, m.meet, m.meet?.at, m.trader, m.trader?.cloth, m.lady, m.grave].filter(Boolean);
+function spot(d, r, what, had) {
+  const { id, opens } = CACHES[what] || { id: 'candles' }, { b, entry, exits, spawns, marks: m } = d, S = shape(id), far = (p, x, z) => Math.hypot(p.x - x, p.z - z), things = finds(m); let best = null;
   for (let k = 0; k < (TRIES[d.node.biome] ?? 90); k++) {
     const x = r.range(b.minX + 0.6, b.maxX - 0.6), z = r.range(b.minZ + 1, b.maxZ - 1); if (!d.reached(x, z)) continue; const off = d.toLane(x, z);
     if (off < OFF || far(entry, x, z) < DOOR || exits.some((e) => far(e, x, z) < OUT) || spawns.some((s) => far(s, x, z) < OTHERS) || things.some((p) => far(p, x, z) < THINGS) || (d.landmark && far(d.landmark, x, z) < SUBJECT) || had.some((p) => far(p, x, z) < APART)) continue;
@@ -40,7 +47,10 @@ function hidden(d, r, what, had) {
     const hid = d.veiled(x, z, 0.5); if (hid > 0.7) continue;                     // behind a crown, yes; where nobody could ever make it out, no
     const v = Math.min(off, 5) + clamp(1.6 - d.gap(x, z), 0, 1.2) + clamp(1.8 - d.depth(x, z), 0, 1) * 0.8 + hid * 1.5 + r.next() * 0.8; if (!best || v > best.v) best = { v, x, z, flip };
   }
-  if (!best) return null; const { x, z, flip } = best, props = d.props.length, solids = d.solids.length;
+  return best;
+}
+function hidden(d, r, what, had) {
+  const { id, still } = CACHES[what], { entry, exits, spawns, marks: m } = d, things = finds(m), best = spot(d, r, what, had); if (!best) return null; const { x, z, flip } = best, props = d.props.length, solids = d.solids.length;
   if (!d.set(id, x, z, { s: 1, flip, force: true, exact: true, live: !still, rot: 0 })) return null;
   if (d.solids.length > solids) {                                                 // it must not shut anybody in
     const all = [...spawns, ...exits, ...things], was = all.map((p) => round(d, p.x, p.z, 0.8)); d.flood(0.42);

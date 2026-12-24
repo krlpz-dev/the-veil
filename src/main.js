@@ -19,7 +19,7 @@ async function load(ui, audio) {
   size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
   await kit.loader.first((v) => { ui.progress = v; eye?.half(1, v * 0.8); });
   window.T = makeT(game, still);
-  game.run.rift.sure = flag('rift'); game.run.trader.sure = flag('trader'); game.run.meets.sure = q.get('meet'); game.run.foe = q.get('foe'); game.run.sign = q.get('sign'); game.run.views.sure = q.get('view');
+  game.run.rift.sure = flag('rift'); game.run.trader.sure = flag('trader'); game.run.meets.sure = q.get('meet'); game.run.casket.sure = q.get('casket'); game.run.foe = q.get('foe'); game.run.sign = q.get('sign'); game.run.views.sure = q.get('view');
   await game.run.prepareAsync({ seed: q.has('seed') ? num('seed', 1) : undefined, step: num('node', 1), kind: q.get('kind'), weapon: q.get('weapon') || (q.has('node') || q.has('kind') ? 'epee' : null), wear: q.has('wear') ? dressed(q.get('wear')) : null, biome: q.get('biome'), depart: q.get('depart') });
   if (q.has('know')) window.T.knows(...q.get('know').split(','));
   for (const id of q.get('give')?.split(',') || []) window.T.give(id);

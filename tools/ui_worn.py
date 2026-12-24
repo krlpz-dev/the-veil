@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cuts what was painted after the first three engravings of the tomb (tools/ui_tomb.py): armour, furs, veils, and the pictures of them, of the jewels and of the weapons.
 
-    python3 tools/ui_worn.py FOLDER_WITH_THE_ORIGINALS [worn|things]
+    python3 tools/ui_worn.py FOLDER_WITH_THE_ORIGINALS [worn|things|jewels]
 
 Each garment was painted on effigy_b.png itself, whose stone stays the same to the dot: what is not alike any more is the garment. One can lay it on any other.
 To be run after ui_tomb.py and ui_things.py, on what they have made: dress.webp and tomb.json, then things.webp, arms.webp, things.json and one plate or large picture for each.
@@ -83,7 +83,8 @@ SHEETS = [('relics', 4, 4, ['chapel', 'bassinet', None, 'diademe', 'croc', None,
           ('wear', 5, 4, ['gambeson', 'mail', 'scales', 'cuirass', 'harnois', 'epaule', None, None, 'chausses', None, 'jambieres', 'fur', 'coif', None, 'plumes', 'voile', 'blackmail', 'blackboots', 'blackhood', None]),
           ('wear2', 3, 2, ['blackcoat', 'breeches', 'greaves', 'loup', 'heaume', None]),
           ('bones', 5, 3, ['bone_' + i if i else None for i in ('tear', 'thread', 'noon', 'rubbed', 'cloth', 'hush', 'flame', 'pyre', 'wave', 'step', 'leech', 'double', 'knot', 'hands', None)])]
-HOLLOW = {'diademe', 'collier', 'torque', 'chevaliere', 'cuivre', 'argent', 'jonc', 'boucle', 'greaves', 'jambieres', 'blackboots', 'breeches', 'chausses', 'bone_noon', 'bone_hush', 'bone_double', 'bone_rubbed', 'bone_tear', 'bone_hands', 'bone_wave', 'bone_leech'}      # one sees through them, or between them
+JEWELS = [('jewels', 4, 3, ['bandeau', 'pendant', 'epingle', 'perles', 'medaillon', 'pendentif', 'camee', 'sceau', 'bracelet', 'fibule', 'chapelet', None])]      # the corrupted ones (src/data/jewels.js), painted after all the others: by themselves
+HOLLOW = {'bandeau', 'pendant', 'perles', 'medaillon', 'sceau', 'bracelet', 'chapelet', 'diademe', 'collier', 'torque', 'chevaliere', 'cuivre', 'argent', 'jonc', 'boucle', 'greaves', 'jambieres', 'blackboots', 'breeches', 'chausses', 'bone_noon', 'bone_hush', 'bone_double', 'bone_rubbed', 'bone_tear', 'bone_hands', 'bone_wave', 'bone_leech'}      # one sees through them, or between them
 WEAR = [i for n, _, _, l in SHEETS if n[:4] in ('wear', 'bone') for i in l if i and i != 'heaume']            # their page is in large/
 # The weapons, point down, from left to right, and how tall each is beside the others, of 975 (ui_things.py). They were painted over the models of the game: what one sees here is what he holds.
 ARMS = {'arms_1': {'courte': 500, 'espadon': 880, 'fauchon': 590, 'estoc': 850, 'stylet': 370, 'coutelas': 400, 'longue': 860}, 'arms_2': {'bourreau': 800, 'flamberge': 880, 'crochue': 620, 'obsidienne': 838, 'echarde': 390, 'givre': 860},
@@ -107,9 +108,9 @@ def plate(id, t, m, hi, g, wide=262, high=322):
     f = f'{OUT}/' + (f'large/{id}.webp' if id in WEAR else f'plate_{id}.webp'); Image.fromarray(np.uint8(P * 255 + .5)).convert('RGB').save(f, quality=86, method=6)
 
 
-def things(src):
+def things(src, sheets=SHEETS):
     J = json.load(open(f'{OUT}/things.json')); cols = J['cols']; new, soft = {}, lambda m: nd.gaussian_filter(m, 1)
-    for name, n, rows, l in SHEETS:
+    for name, n, rows, l in sheets:
         s = grey(os.path.join(src, name + '.png')); H, W = s.shape
         for i, id in enumerate(l):
             if not id: continue
@@ -120,6 +121,7 @@ def things(src):
     at = lambda i: np.s_[i // cols * CELL:(i // cols + 1) * CELL, i % cols * CELL:(i % cols + 1) * CELL]
     for i, id in enumerate(ids): T[at(i)], M[at(i)] = new[id] if id in new else (old[:half][at(had.index(id))], old[half:][at(had.index(id))])
     Image.fromarray(np.uint8(np.vstack([T, M]) * 255 + .5)).convert('RGB').save(f'{OUT}/things.webp', quality=78, method=6); J['things'] = ids; print(len(ids), 'things', os.path.getsize(f'{OUT}/things.webp'), 'bytes')
+    if sheets is not SHEETS: json.dump(J, open(f'{OUT}/things.json', 'w'), separators=(',', ':')); return
 
     # the weapons, after those of ui_things.py
     old = grey(f'{OUT}/arms.webp'); tall = J['tall']; mine = {i for l in ARMS.values() for i in l}; keep = {i: a for i, a in J['arms'].items() if i not in mine and i not in GONE}; X = max(a['x'] + a['w'] for a in keep.values()); strips = [old[:, :X]]; tomb = json.load(open(f'{OUT}/tomb.json')); steel = json.load(open(f'{OUT}/../weapons/weapons.json')); zero = hafts()
@@ -143,3 +145,4 @@ if __name__ == '__main__':
     what = sys.argv[2:] or ['worn', 'things']
     if 'worn' in what: worn(sys.argv[1])
     if 'things' in what: things(sys.argv[1])
+    if 'jewels' in what: things(sys.argv[1], JEWELS)

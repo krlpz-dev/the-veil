@@ -13,5 +13,5 @@ export const RARE = [[3, 0.15], [5, 0.6]];
 export const rarity = (step) => RARE.find(([s]) => step < s)?.[1] ?? 1;
 
 export const voidOf = (id) => (WEAPONS[id] || GEAR[id] || RELICS[id])?.void || 0;
-// All that one can put on or hold, tools included, and what nobody wears by choice left out.
-export const EQUIP = [...Object.keys(WEAPONS), ...Object.keys(GEAR).filter((id) => GEAR[id].worth), ...Object.keys(RELICS)], IMBUED = EQUIP.filter(voidOf);
+// All that one can put on or hold, tools included, and what nobody wears by choice left out. The corrupted jewels are counted apart (jewels.js).
+export const EQUIP = [...Object.keys(WEAPONS), ...Object.keys(GEAR).filter((id) => GEAR[id].worth), ...Object.keys(RELICS).filter((id) => !RELICS[id].corrupt)], IMBUED = EQUIP.filter(voidOf);

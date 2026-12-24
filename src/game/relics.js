@@ -4,8 +4,9 @@ import { GEAR, covers } from '../data/wear.js';
 
 // What you wear changes one rule each. The words are in texts.en.js and never say more than that. Where things are: things.js.
 // Everything that can force a blow to be true lives here too: the ring, the void that looked back, the Eye that closed.
-const BURN = { dur: 2.5, dps: 0.62, reach: 1.2 }, ECHO = 0.18, AHEAD = 0.35, RING = 3.5;       // the echo walks a little ahead of you: the first blow has pushed them back
+const BURN = { dur: 2.5, dps: 0.62, reach: 1.2 }, ECHO = 0.18, AHEAD = 0.35, RING = 3.5, DRINKS = 0.03, THIRD = 2, BEAD = [0.1, 1], BACK = 1.6;       // the echo walks a little ahead of you: the first blow has pushed them back
 
+// The corrupted jewels: what each blow gives back of his life; how many blows before one that cuts through everything; what each death adds to his blows, and the most of it; how much of a wound goes back to whoever gave it, in parts of what it took.
 export class Relics {
   constructor(ctx) {
     this.ctx = ctx; this.own = new Set(); this.fires = []; this.echo = { live: false, t: 0, n: 0, i: 0, path: [], act: {}, strike: null };
@@ -14,7 +15,7 @@ export class Relics {
   }
 
   reset() {
-    this.own.clear(); this.gifts = []; this.guards = covers([]); this.iron = []; this.chilled = new WeakSet(); this.clearFires(); this.grace = 0; this.ring = 0; this.struck = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1;
+    this.own.clear(); this.gifts = []; this.guards = covers([]); this.iron = []; this.chilled = new WeakSet(); this.clearFires(); this.grace = 0; this.ring = 0; this.struck = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1; this.blows = this.beads = 0; this.spared = this.died = false;
     this.apply();
   }
 
@@ -27,6 +28,9 @@ export class Relics {
   // The helmet takes one blow in each place. Taking it off and putting it on again does not mend it.
   get helmet() { return this.has('casque') && !this.struck; }
 
+  // The cameo: one wound out of two.
+  get cameo() { return this.has('camee') && !this.spared; }
+
   // The rules that are simply true as long as you wear the thing, over what your body has become (growth.js).
   apply() {
     const h = this.ctx.hero, g = this.ctx.growth, k = (path) => (g ? g.factor(path) : 1); let max = 1;
@@ -34,23 +38,23 @@ export class Relics {
     this.maxLight = max = Math.max(0.2, max - (this.ctx.wounds?.less ?? 0));                                                                 // what is open on him (wounds.js)
     if (!h) return;
     h.lungs = (this.has('dent') ? 0.7 : 1) * k('breath'); h.force = (this.has('corde') ? 1.35 : 1) * k('strength'); h.dexterite = (this.has('aiguille') ? 1.35 : 1) * k('dexterity');
-    h.mods.sight = (this.has('meche') ? 0.65 : 1) * (g?.seen ?? 1); h.mods.bite = this.helmet ? 0 : g?.bite ?? 1;   // the helmet takes the whole bite, once
+    h.mods.sight = (this.has('meche') ? 0.65 : 1) * (g?.seen ?? 1); h.mods.bite = this.helmet || this.cameo ? 0 : g?.bite ?? 1;   // the helmet takes the whole bite, once
     h.light = Math.min(h.light, max);
   }
 
-  onZone() { this.struck = false; this.chilled = new WeakSet(); this.apply(); this.clearFires(); this.lit = new WeakSet(); this.echo.live = false; }
+  onZone() { this.struck = this.died = false; this.beads = 0; this.chilled = new WeakSet(); this.apply(); this.clearFires(); this.lit = new WeakSet(); this.echo.live = false; }
 
   // ---- blows --------------------------------------------------------------------------------------------------------
   get forced() { return this.grace > 0 || this.ring > 0; }
   onStrike(act) {
-    act.forced = !!this.ctx.growth?.opens(act);
+    act.forced = !!this.ctx.growth?.opens(act); if (this.has('sceau') && this.blows >= THIRD) act.forced = true; act.told = false;
     if (this.has('alliance') && !act.heavy) { const e = this.echo; e.live = true; e.t = 0; e.n = e.i = 0; e.done = false; e.strike = null; e.act.id = act.id; e.act.move = act.move; e.act.heavy = false; e.act.charged = false; e.act.hits = 0; e.act.forced = false; }
   }
 
   modsFor(hero, target, act, echo) {
     const m = this.m;
     if (!act.forced && this.forced) { act.forced = true; if (this.ring > 0) this.ring = 0; else { this.grace--; this.ctx.bus.emit('grace', { left: this.grace }); } }
-    m.dmg = (act.charged ? 1.25 : 1) * (echo ? 0.4 : 1) * (this.ctx.growth?.dmg(target, act) ?? 1);
+    m.dmg = (act.charged ? 1.25 : 1) * (echo ? 0.4 : 1) * (this.ctx.growth?.dmg(target, act) ?? 1) * (this.has('chapelet') ? 1 + Math.min(BEAD[1], BEAD[0] * this.beads) : 1);
     m.forceTrue = act.forced; m.void = this.has('page'); m.echo = echo; m.stun = 0; m.reply = hero.reply > 0;
     return m;
   }
@@ -60,28 +64,37 @@ export class Relics {
     if (!r || r.kind === 'dodge' || r.kind === 'none' || r.corpse) return;
     const w = this.ctx.hero.weaponDef; if (r.truth && w?.drinks && !echo) this.ctx.growth?.give(w.drinks);
     if (w?.stills && !echo && t.alive && !this.chilled.has(t)) { this.chilled.add(t); t.stun?.(w.stills, 'freeze'); this.ctx.bus.emit('relic', { id: 'aiguillon', target: t }); }
+    if (this.has('medaillon') && !echo) this.ctx.growth?.give(DRINKS);
+    if (this.has('sceau') && !echo && !act.told) { act.told = true; this.blows = act.forced ? 0 : this.blows + 1; }
     if (r.truth && this.has('cendre') && !r.void) this.ignite(t);
     if (act.heavy && this.has('clou') && t.alive && !echo) { t.stun?.(1.2, 'nail'); this.ctx.bus.emit('nail', { target: t }); }
   }
 
   onDodge() {}
   onPerfect() { if (this.has('bague')) this.ring = RING; }
-  onKill(target, r) { const w = this.ctx.hero.weaponDef; if (w?.quakes && target && !r?.burn && !r?.spell) { this.around(w.quakes, 0.8, target); this.ctx.bus.emit('relic', { id: 'couperet', target }); } return (this.has('fiole') ? 1.6 : 1) * (this.ctx.growth?.light ?? 1); }       // how much more light the dead give back
+  onKill(target, r) {
+    if (target && this.has('chapelet')) this.beads++;
+    if (r?.spell && this.has('pendentif')) this.ctx.magic?.returns(r.spell);
+    const w = this.ctx.hero.weaponDef; if (w?.quakes && target && !r?.burn && !r?.spell) { this.around(w.quakes, 0.8, target); this.ctx.bus.emit('relic', { id: 'couperet', target }); } return (this.has('fiole') ? 1.6 : 1) * (this.ctx.growth?.light ?? 1); }       // how much more light the dead give back
 
   // The dented helmet: the first wound of each place costs nothing. True: it took this one.
   guard(attacker) {
-    if (!this.helmet) return false;
-    this.struck = true; this.apply();
+    const iron = this.helmet; if (!iron && !this.cameo) return false;
+    if (iron) this.struck = true; else this.spared = true; this.apply();
     const h = this.ctx.hero; h.safe = Math.max(h.safe, 0.5);
     const dx = h.x - (attacker?.x ?? h.x), dz = h.z - (attacker?.z ?? h.z), l = Math.hypot(dx, dz) || 1; h.kx = dx / l * 3.5; h.kz = dz / l * 3.5;
-    this.ctx.bus.emit('relic', { id: 'casque' });
+    this.ctx.bus.emit('relic', { id: iron ? 'casque' : 'camee' });
     return true;
   }
 
-  onHurt() { if (this.has('cloche')) { this.around(4, 0.9); this.ctx.bus.emit('relic', { id: 'cloche' }); } }
+  onHurt(bite = 0, attacker = null) {
+    if (this.spared) { this.spared = false; this.apply(); }
+    if (attacker?.alive && attacker.hp > 0 && attacker !== this.ctx.hero && this.has('epingle')) { this.ctx.scorch(attacker, bite * BACK); this.ctx.bus.emit('relic', { id: 'epingle', target: attacker }); }
+    if (this.has('cloche')) { this.around(4, 0.9); this.ctx.bus.emit('relic', { id: 'cloche' }); } }
 
   // The split black bone breaks instead of you.
   onDeath() {
+    if (this.has('perles') && !this.died) { const h = this.ctx.hero; this.died = true; h.light = Math.min(this.maxLight, 0.5); h.safe = 1.4; this.around(5, 1.3); this.ctx.bus.emit('relic', { id: 'perles' }); return true; }
     if (!this.has('os_noir')) return false;
     this.ctx.things.lose('os_noir');
     const h = this.ctx.hero; h.light = 0.15; h.safe = 1.4;

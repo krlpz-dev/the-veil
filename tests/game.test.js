@@ -188,6 +188,18 @@ const each = {
   jonc(g) { assert.equal(g.ctx.growth.m.dmg, 1.25); },
   coupe(g) { assert.equal(g.ctx.relics.onKill(), 2); },
   oeil(g) { const { mind, hero } = g.ctx, was = [mind.value, mind.top]; mind.called({ hero, what: 'sent' }); assert.deepEqual([mind.value, mind.top], was, 'a spell costs him nothing'); g.ctx.relics.own.clear(); mind.called({ hero, what: 'sent' }); assert.ok(mind.value < was[0] && mind.top < was[1]); },
+  // the corrupted jewels
+  bandeau(g) { const { mind } = g.ctx, was = [mind.value, mind.top]; mind.takes(0.3); mind.keeps(0.3); run(g, 0.5); assert.deepEqual([mind.value, mind.top], was); g.ctx.relics.own.clear(); mind.takes(0.3); assert.ok(mind.value < was[0]); },
+  pendant(g) { assert.ok(Math.abs(g.ctx.growth.window - 1.6) < 1e-9 && g.ctx.growth.m.answer === 1.6); },
+  epingle(g) { const e = dummy(g, 2, { hp: 5 }); g.ctx.relics.onHurt(0.5, e); assert.ok(Math.abs(e.hp - 4.2) < 1e-6, `${e.hp}`); g.ctx.relics.onHurt(0.5, null); },
+  perles(g) { const h = g.ctx.hero, dies = () => { h.light = 0.1; wound(g, 0.5); run(g, 0.05); }; dies(); assert.ok(h.alive && Math.abs(h.light - 0.5) < 0.02, `${h.light}`); run(g, 1.6); g.ctx.relics.onZone(); dies(); assert.ok(h.alive, 'again in the next place'); run(g, 1.6); dies(); assert.ok(!h.alive, 'once in each'); },
+  medaillon(g) { const h = g.ctx.hero; h.light = 0.5; dummy(g, 1.6); run(g, 0.1); strike(g, 0.6); assert.ok(Math.abs(h.light - 0.53) < 0.005, `${h.light}`); },
+  pendentif(g) { const { magic, relics } = g.ctx; magic.learn('tear'); const [t] = magic.known, n = t.uses; t.uses--; t.wait = 5; relics.onKill(null, { spell: 'tear' }); assert.ok(t.uses === n && t.wait === 0); relics.onKill(null, { spell: 'tear' }); assert.equal(t.uses, n, 'never more than it had'); },
+  camee(g) { const h = g.ctx.hero, left = []; for (let i = 0; i < 4; i++) { run(g, 1); const was = (h.light = g.ctx.relics.maxLight); wound(g, 0.3); left.push(h.light === was); } assert.deepEqual(left, [true, false, true, false]); },
+  sceau(g) { const e = dummy(g, 1.2), got = []; for (let i = 0; i < 6; i++) { run(g, 0.9, () => { e.x = g.at.x; e.z = g.at.z + 1.2; }); g.ctx.hero.breath = 1; g.ctx.hero.place(g.at.x, g.at.z, 0); got.push(strike(g, 0.7)[0]?.result.truth === 'force'); } assert.deepEqual(got, [false, false, true, false, false, true], got.join()); },
+  bracelet(g) { const h = g.ctx.hero; assert.equal(h.lungs, 0.5); assert.equal(g.ctx.growth.back, 1.4); },
+  fibule(g) { const { m } = g.ctx.growth; assert.ok(m.seen === 0.5 && m.sly === 2); },
+  chapelet(g) { const { relics, hero } = g.ctx, e = dummy(g, 3), k = () => relics.modsFor(hero, e, {}, false).dmg, was = k(); relics.onKill(e, {}); relics.onKill(e, {}); assert.ok(Math.abs(k() / was - 1.2) < 1e-9); for (let i = 0; i < 30; i++) relics.onKill(e, {}); assert.ok(Math.abs(k() / was - 2) < 1e-9); relics.onZone(); assert.ok(Math.abs(k() - was) < 1e-9); },
 };
 for (const id of Object.keys(RELICS)) test('relic: ' + id, () => { const g = empty({ relics: [id] }); assert.ok(each[id], 'no test for ' + id); assert.ok(g.ctx.relics.has(id)); each[id](g); g.dispose(); });
 

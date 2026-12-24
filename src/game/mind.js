@@ -41,8 +41,10 @@ export class Mind {
   get lost() { return 1 - this.value; }
   // How far he is gone: 0 to 4.
   get deep() { let n = 0; for (const s of STEPS) if (this.value <= s) n++; return n; }
-  takes(v) { this.value = Math.max(0, Math.min(this.value - v * (this.ctx.growth?.m?.mind ?? 1), this.top)); }
-  keeps(v) { this.top = Math.max(LEAST, this.top - v); }
+  // The corrupted circlet: nothing takes anything from him any more.
+  get kept() { return !!this.ctx.relics?.has('bandeau'); }
+  takes(v) { if (this.kept) return; this.value = Math.max(0, Math.min(this.value - v * (this.ctx.growth?.m?.mind ?? 1), this.top)); }
+  keeps(v) { if (this.kept) return; this.top = Math.max(LEAST, this.top - v); }
   read({ hero }) { if (hero !== this.ctx.hero) return; this.keeps(PAGE); this.takes(LOOK); }
   // A page he has looked into for nothing.
   looked() { this.takes(LOOK); }
