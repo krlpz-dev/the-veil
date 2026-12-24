@@ -12,7 +12,7 @@ export class Brain {
     this.gap = 0; this.steps = 0; this.walks = false; this.beat = 0; this.drift = 0; this.pace = 1; this.ask = 0; this.stuck = 0; this.dodgeWall = 0; this.wallSide = 1;
   }
   go(state, until = 0) { this.state = state; this.t = 0; this.until = until; const f = this['on_' + state]; if (f) f.call(this); return this; }
-  step(dt) { this.t += dt; if (this.e.spawn?.court && this.ctx.crown?.moves(this, dt)) return; if (this.state === 'dormant' && this.e.spawn?.goes) return this.passes(dt); if (this.state === 'dormant' && this.e.spawn?.trance) return this.entranced(dt); if (this.state === 'dormant' && this.e.spawn?.rounds) return this.roams(dt); if (this.state === 'dormant' && this.e.spawn?.hauls !== undefined && this.ctx.haul?.on) return this.hauls(dt); if (this.dims) this.e.body.fade?.(this.dims = 0); this[this.state](dt); }
+  step(dt) { this.t += dt; const { court, rounds, caged } = this.e.spawn || 0; if ((court && this.ctx.crown?.moves(this, dt)) || ((rounds || caged) && this.ctx.cage?.moves(this, dt))) return; if (this.state === 'dormant' && this.e.spawn?.goes) return this.passes(dt); if (this.state === 'dormant' && this.e.spawn?.trance) return this.entranced(dt); if (this.state === 'dormant' && this.e.spawn?.rounds) return this.roams(dt); if (this.state === 'dormant' && this.e.spawn?.hauls !== undefined && this.ctx.haul?.on) return this.hauls(dt); if (this.dims) this.e.body.fade?.(this.dims = 0); this[this.state](dt); }
 
   // --- events, called by the Enemy
   noticed() { this.go('turn'); }              // it has just understood that you are here

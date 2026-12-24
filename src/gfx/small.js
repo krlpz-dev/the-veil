@@ -118,6 +118,11 @@ const MAKE = {
   },
   // a hoop of gold, heavy and plain, a little out of true: it lies flat, and is held by its edge
   circlet: () => shape(...bone((t) => { const a = t * 6.2832; return [Math.cos(a) * 0.088, 0.004 * Math.sin(a * 2 + 0.6), Math.sin(a) * 0.081]; }, () => 0.0125, 20, 5, [], [], GOLD)),
+  // a ring of iron as wide as a hand, and two long keys on it
+  keys: () => {
+    const g = bone((t) => [Math.cos(t * 6.2832) * 0.045, 0.045 + Math.sin(t * 6.2832) * 0.045, 0], () => 0.006, 12, 5, [], [], RIM);
+    for (const [a, l] of [[-0.22, 0.15], [0.26, 0.12]]) { const x = Math.sin(a), y = -Math.cos(a); bone((t) => [x * l * t, y * l * t, 0.006], () => 0.0085, 2, 5, ...g, WORN); for (const k of [0.78, 0.96]) bone((t) => [x * l * k - y * 0.032 * t, y * l * k + x * 0.032 * t, 0.006], () => 0.007, 2, 4, ...g, WORN); } return shape(...g);
+  },
   // a small casket of black wood, bound with old gold, on four feet; and the same with its lid up, and something pale in it
   casket: () => casket(false), casket_open: () => casket(true),
   flint: () => shape(...wheel([[0, -0.034, FLINT], [0.026, -0.024, FLINT], [0.037, 0.002, FLINT], [0.024, 0.03, WORN], [0, 0.037, FLINT]], 5, [], [], 0.6)),

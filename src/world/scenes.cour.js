@@ -51,6 +51,13 @@ export const SCENES = {
     const to = H(U - 1, V), spots = [[-2.5, -1.25], [-2.7, 1.2], [-2.3, -2.45], [-2.35, 2.4], [-3.8, -0.95], [-3.65, -2.15], [-3.9, 1.05], [-3.75, 2.2], [-5, -1.4], [-5.1, 1.3], [-4.9, -2.6]].map(([u, v]) => H(U + u, V + v)); for (const [x, z] of spots) d.reserve(x, z, 0.4);
     d.marks.crown = { x: p.x, z: p.z, side: up > 0 ? -1 : 1, to: xy(to), spots };
   } },
+  // They have shut it in there, they have died, and they still walk round it. An event by itself: src/game/cage.js. The side one sees best is the door, and the game hangs it there itself.
+  bete: { form: 'cage', kinds: [], run(d, C, splat) {
+    const { x, z, side: s } = C, h = 1.35, q = h * Math.SQRT1_2, w = h * Math.SQRT2; d.landmark = { x, z }; d.reserve(x, z, 3.4); d.marks.cage = { x, z, side: s, solid: d.solids.length, to: { x: x + s * 1.42, z: z + 1.42 } };
+    d.bar(x, z + w, x + s * w, z, 0.1, 3.4); d.bar(x, z + w, x - s * w, z, 0.1, 3.4); d.bar(x, z - w, x + s * w, z, 0.1, 3.4); d.bar(x, z - w, x - s * w, z, 0.1, 3.4);
+    for (const [u, v, k] of [[-s * q, q, -s], [-q, -q, 1], [q, -q, -1]]) d.hang('portcullis', x + u, z + v, (k * Math.PI) / 4, { force: true, y: 0, s: h });
+    d.decal('stain', x, z, 2.6); d.decal('stain', x + s * 1.2, z + 1.3, 1.6); splat.dab(x, z, 3, 2, 0.7, d.noise); { const p = d.set('brazier', x - s * 0.85, z + 1.95, { gap: 0, force: true, exact: true, s: 1 }) || { x: x - s * 0.85, z: z + 1.95 }; d.light('brazier', p.x, p.z, { y: 1.5, radius: 6.4, intensity: 1.25 }); d.put('candles', x + s * 0.5, z - 0.9, { force: true, s: 1 }); d.light('candles', x + s * 0.4, z - 0.5, { y: 0.9, radius: 3.4, intensity: 1.1 }); }
+  } },
   // It came down on them. It still burns.
   lustre: { form: 'nef', people: true, idea: 'lustre', kinds: FIGHT, run(d, C, splat) {
     const { up } = C; let o = 0, p = null; for (o of [0, -1.1, -2.2, 1]) if ((p = d.set('chandelier', ...C.H(0.2 + o, 1.7), { gap: 0.1, hide: 60, s: 1.35 }))) break; const H = (u, v) => C.H(u + o, v); d.landmark = p || xy(H(0, 1.3)); if (!p) return;

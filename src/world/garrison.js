@@ -22,7 +22,7 @@ export function garrison(d) {
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (d.snow) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
   if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul();
-  if (d.marks.crown) return G.crown();
+  if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
   if (node.knight) return G.knight();
   if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
@@ -258,6 +258,8 @@ class Garrison {
   }
   // Those of the court, on their feet in front of the throne, and all of them look at it. There is a way through them.
   crown() { const { d } = this, { x, z, spots } = d.marks.crown; for (const [X, Z] of spots) { if (this.n >= 8 || !this.free(X, Z, 0.5)) continue; const s = this.add('courtisan', X, Z, yawOf(x - X, z - Z), { group: 'court', weapon: 'doree', look: courtier(this.v) }); if (s) s.court = true; } delete d.marks.crown.spots; }
+  // Three of those who stood guard, one behind the other round the cage. The key is at the belt of one of them.
+  cage() { const { d, v } = this, { x, z } = d.marks.cage, n = 3, a0 = v.range(0, TAU), key = v.int?.(0, n - 1) ?? 0; for (let k = 0; k < n; k++) { const a = a0 + (k / n) * TAU, s = this.add('garde', x + Math.sin(a) * 3, z + Math.cos(a) * 3, a + TAU / 4, { group: 'cage' }); if (!s) continue; s.rounds = true; if (k === key) s.keys = true; } }
   knight() {
     const { d } = this, k = d.marks.knight || d.at(0.5), yaw = yawOf(d.entry.x - k.x, d.entry.z - k.z); if (d.node.foe) d.marks.foe = true;
     this.add('chevalier', k.x, k.z, yaw, { weapon: 'bourreau', pose: 'kneel', trigger: 'near', group: 'nave', look: KNIGHT });

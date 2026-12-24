@@ -285,6 +285,15 @@ test('the gold circle is in one hand at a time, and it is the same hand for both
   } finally { await h.close(); }
 });
 
+test('the cage: one of them has the key, it is open for both, and there is one of what was in it', async () => {
+  const h = await phones(2, { idle: true, start: { step: 6, weapon: 'epee' } }), [a, b] = h.all, st = 'const c = T.game.run.cage; return [c.key, c.seat, c.n, c.open]', far = "T.game.god = true; { const e = T.ctx.build.entry, o = T.ctx.hero; o.auto = null; o.place(e.x + T.party.me * 0.8, e.z, Math.PI); }"; try {
+    await all(h, "T.game.run.rare = 'cage'"); await begin(h); await all(h, far); await h.run(1); await b.do("T.game.run.cage.turns('held', { seat: 1 })"); await h.run(0.5); let [p, q] = await all(h, st); assert.deepEqual(p, ['held', 1, 1, false]); assert.deepEqual(p, q); assert.deepEqual(await all(h, 'return T.game.run.cage.held.seat ?? T.party.me'), [1, 1]);
+    await b.do('const c = T.game.run.cage; T.ctx.hero.place(c.at.to.x, c.at.to.z, Math.PI)'); await h.run(5, { until: async () => a.do('return T.game.run.cage.open') }); await b.do(far); await h.run(1.5); [p, q] = await all(h, st); assert.deepEqual(p, ['used', 0, 2, true]); assert.deepEqual(p, q);
+    [p, q] = await all(h, "return [T.ctx.enemies.filter((e) => e.type === 'abomination').map((e) => e.nid), !!T.game.run.cage.body, !!T.ctx.world.solids[T.game.run.cage.at.solid].off]"); assert.equal(p[0].length, 1); assert.deepEqual(p.slice(1), [false, true]); assert.deepEqual(p, q);
+    await all(h, "for (const e of T.ctx.enemies) if (!e.strings && e.type !== 'abomination') e.hp = 0"); await h.run(1); await all(h, 'for (const e of T.ctx.enemies) if (!e.strings) e.hp = 0'); await h.run(2); const left = "return T.game.run.marks.list.filter((m) => m.uid === 'cage').map((m) => m.items.map((t) => t.id))", [x, y] = await all(h, left); assert.equal(x.length, 1); assert.deepEqual(x, y); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('one of them rings the bell: the waves are the same for both, and whoever comes back knows how far it is', async () => {
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all; try {
     await all(h, "T.game.run.rare = 'cloche'"); await begin(h); await all(h, "T.game.god = true; { const c = T.game.run.bell.at.to, o = T.ctx.hero; o.auto = null; o.place(c.x + (T.party.me ? 0.6 : -2), c.z + 3, Math.PI); }"); await h.run(0.5);

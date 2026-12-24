@@ -1074,6 +1074,10 @@
       "name": "An empty throne with a gold circlet on it, and the court standing before it.",
       "lines": []
     },
+    "cour_bete": {
+      "name": "A creature of the Void in an iron cage, and dead guards walking round it.",
+      "lines": []
+    },
     "cour_lustre": {
       "name": "A chandelier has come down on them, and still burns.",
       "lines": []
@@ -1267,6 +1271,9 @@
     "taken": "The bell can be heard from every house.",
     "left": "You leave the bell alone.",
     "over": "The bell has stopped."
+  },
+  "CAGE": {
+    "key": "You have the key to the cage."
   },
   "RIFT": {
     "signs": [
@@ -3443,6 +3450,14 @@
     "crown_end": {
       "name": "Without a Kingdom",
       "line": "Carry the gold circlet away."
+    },
+    "cage_1": {
+      "name": "The Cage Door",
+      "line": "Open the creature’s cage."
+    },
+    "cage_end": {
+      "name": "Without Help",
+      "line": "Kill every guard, then the creature in the cage."
     }
   },
   "BOOK": {
@@ -3542,6 +3557,7 @@
       "cour_banquet": "The Banquet",
       "cour_audience": "The Audience",
       "cour_trone": "The Empty Throne",
+      "cour_bete": "The Cage",
       "cour_lustre": "The Chandelier",
       "cour_metier": "The Loom of the Court",
       "cour_supplice": "The Block",

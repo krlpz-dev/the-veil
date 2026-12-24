@@ -25,9 +25,9 @@ export function cour(node, meta) {
 
 // ---------------------------------------------------------------- the court
 function court(d, node, form) {
-  const { r, b } = d, kind = node.kind, boss = kind === 'boss', throne = d.scene === 'trone', exits = throne ? node.exits.slice(0, 1) : node.exits, two = exits.length > 1, outside = form === 'angle', long = form === 'nef' || form === 'lice', up = r.sign();
+  const { r, b } = d, kind = node.kind, boss = kind === 'boss', throne = d.scene === 'trone', cage = form === 'cage', exits = throne ? node.exits.slice(0, 1) : node.exits, two = exits.length > 1, outside = form === 'angle', long = form === 'nef' || form === 'lice', up = r.sign();
   // la, lb: the two sides. up: the long one runs towards the upper right (1) or the upper left (-1)
-  const sq = boss ? 12.3 : 2 * (outside ? r.range(5.3, 5.8) : form === 'puits' || form === 'aile' ? r.range(6.05, 6.25) : r.range(5.7, 6.25)), la = form === 'nef' ? r.range(15.4, 16.2) : form === 'lice' ? r.range(16.4, 17.2) : sq, lb = form === 'nef' ? r.range(7.8, 8.2) : form === 'lice' ? r.range(6.9, 7.2) : sq;
+  const sq = boss ? 12.3 : 2 * (outside ? r.range(5.3, 5.8) : cage || form === 'puits' || form === 'aile' ? r.range(6.05, 6.25) : r.range(5.7, 6.25)), la = form === 'nef' ? r.range(15.4, 16.2) : form === 'lice' ? r.range(16.4, 17.2) : sq, lb = form === 'nef' ? r.range(7.8, 8.2) : form === 'lice' ? r.range(6.9, 7.2) : sq;
   const L = { [-1]: up > 0 ? la : lb, 1: up > 0 ? lb : la }, tx = ((L[-1] - L[1]) * Q) / 2, tz = b.minZ + 4.4, cz = tz + ((la + lb) * Q) / 2, a = lb / 2;
   // P(k, s, o): on the high wall of side k (-1 left, 1 right), s metres from the outer corner, o metres in from its axis. H(along, across): from the middle, towards the far end, towards the long high wall
   const P = (k, s, o) => [tx + k * (Q * (L[k] - s) - Q * o), tz + Q * (L[k] - s) + Q * o], H = (u, v) => [up * Q * (u - v), cz - Q * (u + v)], T = [tx, tz], B = [-tx, tz + (la + lb) * Q], E = { [-1]: P(-1, 0, 0), 1: P(1, 0, 0) };
@@ -40,7 +40,7 @@ function court(d, node, form) {
   const start = [[ex, b.maxZ - 2.4, 1.9], [ex, zi, 1.9], [ex * 0.97, by, 1.9]];
   const mid = (g) => (throne ? [[...H(-la / 2 + 3, -1.3), 2.2], [...H(-1.6, -0.8), 2.4], [...H(-1.4, 1.4), 2.2]] : form === 'nef' ? [[...H(-la / 2 + 3, -1.3), 2.2], [...H(0, -1.45), 2.4], [...(g.k === up ? H(la / 2 - 3, -1.1) : H(la / 2 - 5, -0.5)), 2.2]]
     : form === 'lice' ? [[...H(-la / 2 + 2.6, 0.1), 2], [...H(-la * 0.17, 1.45), 1.9], [...H(la * 0.17, -1.45), 1.9], [...(g.k === up ? H(la / 2 - 2.9, -0.4) : H(la / 2 - 4.6, -0.2)), 2]]
-    : form === 'puits' ? [...(ex * g.k < 0 ? [[g.k * 0.3, cz + 5.25, 2]] : []), [g.k * 3.15, cz + 3.25, 2], [g.k * 4.95, cz + 0.2, 2], [g.k * 3.8, cz - 2, 2]]
+    : cage || form === 'puits' ? [...(ex * g.k < 0 ? [[g.k * 0.3, cz + 5.25, 2]] : []), [g.k * 3.15, cz + 3.25, 2], [g.k * 4.95, cz + 0.2, 2], [g.k * 3.8, cz - 2, 2]]
     : form === 'aile' ? [[...P(g.k, 6.9, 8.1), 2.1], [...P(g.k, 6.1, 6.1), 2.1], [...P(g.k, 5.2, 4.2), 2.1]]
     : [[ex * 0.5, cz + a * 0.45, 3], [g.k * a * 0.2, cz - a * 0.14, 3]]);
   if (gates.length) for (const g of gates) d.lane([...start, ...mid(g), [g.x - g.k * 1.6, g.z + 1.6, 2.1], [g.x, g.z, 1.8], [g.x + g.k * 1.7, g.z - 1.7, 1.7]]); else d.lane([...start, [ex * 0.4, cz + a * 0.4, 3], [0, cz, 3]]);
@@ -49,7 +49,7 @@ function court(d, node, form) {
 
   const F = d.field(); F.add(slab(0, cz, L[1] / 2 + 0.5, L[-1] / 2 + 0.5, Math.PI / 4, 0.1), 0.05);
   // a side court hangs beside the bridge, or a piece of the court has gone
-  const plain = !boss && !long && form !== 'puits', lower = plain && r.chance(0.55), hole = plain && form !== 'aile' && r.chance(0.6);
+  const plain = !boss && !long && !cage && form !== 'puits', lower = plain && r.chance(0.55), hole = plain && form !== 'aile' && r.chance(0.6);
   if (lower) { const x = -m * r.range(3, 4), z = by + r.range(1.4, 2.4); F.add(slab(x, z, 2.6, 1.9, Math.PI / 4, 0.3), 0.3); d.lower = { x, z }; }
   if (hole) { const k = lower ? m : -m, p = [k * a * Q * 1.12, cz + a * Q * 1.12]; if (d.toLane(p[0], p[1]) > 3.2) F.cut(oval(p[0], p[1], r.range(1.2, 1.9), r.range(1.2, 1.7), r.range(0, 3)), 0.25); }
   if (form === 'aile') { C.breach = { k: -k1, s0: L[-k1] * 0.27, s1: L[-k1] * 0.7 }; const p = P(-k1, L[-k1] * 0.48, -0.5); F.cut(oval(p[0], p[1], 2.7, 1.5, -k1 * Math.PI / 4), 0.3); }

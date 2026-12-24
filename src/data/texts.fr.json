@@ -981,6 +981,9 @@
     "cour_trone": {
       "lines": []
     },
+    "cour_bete": {
+      "lines": []
+    },
     "cour_lustre": {
       "lines": []
     },
@@ -1143,6 +1146,9 @@
     "taken": "La cloche s’entend dans toutes les maisons.",
     "left": "Vous laissez la cloche en paix.",
     "over": "La cloche s’est tue."
+  },
+  "CAGE": {
+    "key": "Vous avez la clef de la cage."
   },
   "RIFT": {
     "signs": [
@@ -3319,6 +3325,14 @@
     "crown_end": {
       "name": "Sans royaume",
       "line": "Emporter le cercle d’or."
+    },
+    "cage_1": {
+      "name": "La porte de la cage",
+      "line": "Ouvrir la cage de la créature."
+    },
+    "cage_end": {
+      "name": "Sans aide",
+      "line": "Tuer tous les gardes, puis la créature de la cage."
     }
   },
   "BOOK": {
@@ -3418,6 +3432,7 @@
       "cour_banquet": "Le banquet",
       "cour_audience": "L’audience",
       "cour_trone": "Le trône vide",
+      "cour_bete": "La cage",
       "cour_lustre": "Le lustre",
       "cour_metier": "Le métier de la cour",
       "cour_supplice": "Le billot",

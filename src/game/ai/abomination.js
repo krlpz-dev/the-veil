@@ -16,7 +16,7 @@ export class Abomination extends Brain {
   // A breath that throws you back. Then all of it comes.
   roar() {
     const e = this.e; this.roared = true;
-    e.gesture('roar', 1.25, { at: 0.33, fn: () => { e.director.scream(e, 12); if (e.d < 4) e.repel(16 * (1.15 - e.d / 5)); }, then: 'hunt', face: 0.5, armour: true });
+    e.gesture('roar', 1.25, { at: 0.33, fn: () => { e.director.scream(e, 12); if (e.far < 4) e.repel(16 * (1.15 - e.far / 5)); }, then: 'hunt', face: 0.5, armour: true });
   }
   // Touched while it is still wondering: the breath comes out at once. Afterwards two blows go in, and the arm comes round for the third,
   // wherever you stand. Unless steel or a wall has just taken its balance: that is yours.
@@ -28,9 +28,9 @@ export class Abomination extends Brain {
     if (e.attack('sweep', { spin: 2, k: 0.95, lead: 0.4, mirror: this.other })) { this.last = 'sweep'; e.steady = 1; }
   }
   // Heard, seen, or felt. One that was sent after him has somebody else's eye: standing still does not hide him from it.
-  get knows() { const e = this.e; return e.hunter || e.d < 2.6 || e.d < e.director.noise * e.def.ears || (e.los && Math.abs(e.off) < e.def.fov && e.d < 6.5); }
+  get knows() { const e = this.e; return e.hunter || !!e.hunts || e.d < 2.6 || e.d < e.director.noise * e.def.ears || (e.los && Math.abs(e.off) < e.def.fov && e.d < 6.5); }
   hunt(dt) {
-    const e = this.e, h = this.ctx.hero;
+    const e = this.e, h = e.prey;
     e.watch(); e.nerves = 1.5;
     this.chargeIn -= dt;
     if (this.knows) { this.quiet = 0; this.gx = h.x; this.gz = h.z; } else if ((this.quiet += dt) > 1.4) { this.go('listen', this.rng.range(1.6, 3)); return; }
