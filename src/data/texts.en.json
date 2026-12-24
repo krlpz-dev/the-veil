@@ -1317,7 +1317,7 @@
     },
     "heaume": {
       "name": "Blind Helmet",
-      "line": "A black helmet with no opening for the eyes. You see through it all the same.",
+      "line": "A black helmet with no opening for the eyes, and yet one can see through it.",
       "effect": "Nothing protects the head better."
     },
     "larme": {
