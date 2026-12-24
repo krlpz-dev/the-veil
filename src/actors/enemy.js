@@ -21,6 +21,7 @@ const WILD = new Set(['charge', 'slam']), CRUSH = new Set(['sweep', 'judgment'])
 // Seconds between the start of the dangerous part and the moment it usually reaches him, as a share of `hit` (measured).
 const LANDS = { lunge: 0.55, ram: 0.5, sweep: 0.67, thrust: 0.3, slash2: 0.3, claw2: 0.38, hack: 0.5, hack2: 0.27, stab: 0.5, mow: 0.48, fell: 0.33 }, LAND = 0.43;
 const STAIN = 0.11, WORN = 0.05, FAR = 0.12, MIRROR = 0.42;      // of the black (Body.veil): on what was sent, on somebody one has been, on one the void has looked back at, on one who is only its reflection
+const SORE = 6;                             // seconds one of those who are after somebody else wants him, once he has struck it
 const HEAVY = 1.15, SENT = 1.65;            // of those who are slow (enemies.js): how much more light their blow takes, and how much faster one goes when the Void has sent it
 export const CUE = 0.38;                   // seconds before contact: the cold glint that says "now". Two touches of a thumb take a tenth, the eye takes two
 let serial = 0, swings = 0;
@@ -55,6 +56,7 @@ export class Enemy {
     this.blocked = 0; this.hitSide = 0; this._way = { x: 0, z: 0 };
     this.token = 0; this.opened = 0; this.due = 0; this.twist = 0; this.hitAt = -9; this.struckAt = -9; this.spread = 0; this.masked = false;
     this.eyes = 0; this.eyesTo = 0; this.flareT = 0; this.voiceT = this.rng.range(0.5, 5);
+    this.quarry = null; this.far = 99; this.sore = 0; this.spares = 1;      // another of the dead it is after, and then it is not him any more; metres to him all the same; until when it is him it wants, because he has struck it; how much of its strength it puts into a blow against its own kind
     this.mud = 1; this.drawn = null; this.astray = 0; this.trace = { x: 0, z: 0 }; this.lookT = 0; this.seek = null; this.harks = false;      // black magic (game/works.js): what slows it, what pulls it, how long it will look for somebody who is not there any more, and where
     this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back: back || kind.shape || null }); if (spawn.second) this.body.bear?.(spawn.second);
@@ -119,14 +121,15 @@ export class Enemy {
   settle() { this.settles = false; if (this.hold > 0 || this.blow || this.act || this.fright > 0) return; this.phase = 'free'; const b = this.brain; if (this.asleep) b.go('lying'); else if (!b.special() && this.aware) b.resume(); }
 
   // ------------------------------------------------------------ senses
-  // What it goes after: the hero, or the place where he was struck out, or the last noise when it has nothing left to see him with.
-  get prey() { return this.astray > 0 ? this.trace : this.blind ? this.director.sound : this.ctx.hero; }
+  // What it goes after: the hero, or one of the others, or the place where he was struck out, or the last noise when it has nothing left to see him with.
+  get hunts() { return this.quarry?.alive ? this.quarry : null; }
+  get prey() { return this.hunts || (this.astray > 0 ? this.trace : this.blind ? this.director.sound : this.ctx.hero); }
   sense(dt) {
     const h = this.prey;
     this.dx = h.x - this.x; this.dz = h.z - this.z;
     this.d = Math.hypot(this.dx, this.dz) || 1e-4;
     this.yawTo = Math.atan2(this.dx, this.dz);
-    this.off = wrapPi(this.yawTo - this.yaw);
+    this.off = wrapPi(this.yawTo - this.yaw); this.far = this.hunts ? Math.hypot(this.ctx.hero.x - this.x, this.ctx.hero.z - this.z) : this.d;
     this.closing = -((h.vx || 0) * this.dx + (h.vz || 0) * this.dz) / this.d;      // how fast he comes at it, m/s
     this.losT -= dt;
     if (this.losT <= 0) {
@@ -176,7 +179,7 @@ export class Enemy {
     this.asleep = false;
   }
   // Where to walk when the straight line is closed.
-  way() { const f = (this.def.plows && this.director.through) || (this.radius > 0.6 && this.director.wide) || this.ctx.flow; if (!f) return null; const o = this._way; o.x = o.z = o.d = 0; f.dir(this.x, this.z, o); return o.x || o.z ? o : null; }
+  way() { const q = this.hunts, f = q ? this.director.trail(q) : (this.def.plows && this.director.through) || (this.radius > 0.6 && this.director.wide) || this.ctx.flow; if (!f) return null; const o = this._way; o.x = o.z = o.d = 0; f.dir(this.x, this.z, o); return o.x || o.z ? o : null; }
 
   // ------------------------------------------------------------ wishes, used by the brains
   stop() { this.wx = this.wz = 0; }
@@ -284,7 +287,7 @@ export class Enemy {
     if (!base || this.blow || this.act || this.phase !== 'free' || this.fright > 0 || !this.alive) return false;
     const k = (o?.k ?? 1) * this.tempo;
     const wind = base.wind * k + (o?.hold ?? 0);
-    if (!o?.free && !this.director.may(this, wind)) return false;
+    if (!o?.free && !this.hunts && !this.director.may(this, wind)) return false;      // what they do to one another is no business of his
     const b = this._b, m = b.move = b.move && b.name === name ? b.move : Object.create(base);
     const mirror = o?.mirror ?? false;
     m.clip = o?.clip || base.clip || name; m.name = name;
@@ -385,7 +388,7 @@ export class Enemy {
       if (t === this) continue;
       if (t.ally) { if (c.seg >= 0) { this.ctx.net.strike(this, t, c, b); b.landed = true; b.strike?.forget(t); } continue; }          // he will say himself what it has done to him
       if (t.team === 'hero' && this.brain.weigh) b.move.bite = b.bite * this.brain.weigh(b, c);
-      const r = this.kit.applyHit(this, t, c, b.move, b.weaponDef, (t.team === 'hero' && t.mods) || NOMODS);
+      const r = this.kit.applyHit(this, t, c, this.spares === 1 || t.team !== 'dead' ? b.move : { ...b.move, dmg: b.move.dmg * this.spares }, b.weaponDef, (t.team === 'hero' && t.mods) || NOMODS);
       if (!r || r.kind === 'dodge') continue;
       if (r.kind === 'parry') return;
       if (r.kind === 'clash' || r.kind === 'none') continue;
@@ -515,7 +518,7 @@ export class Enemy {
   holds(r) { return !!this.brain.holds?.(r); }
   // Throws the hero back, or along (x, z), without a wound. v / 9 = metres.
   repel(v, over = false, x = this.dx / this.d, z = this.dz / this.d) {
-    const h = this.ctx.hero; if (!h.alive || h.iframe) return; if (over && h.brink?.(x, z)) { this.ctx.bus.emit('plunge', { hero: h, attacker: this, x, z }); return; }
+    const h = this.ctx.hero; if (!h.alive || h.iframe) return; if (this.hunts) { x = (h.x - this.x) / (this.far || 1); z = (h.z - this.z) / (this.far || 1); } if (over && h.brink?.(x, z)) { this.ctx.bus.emit('plunge', { hero: h, attacker: this, x, z }); return; }
     h.kx = (h.kx || 0) + x * v; h.kz = (h.kz || 0) + z * v;
   }
   // Asked before it dies: true when the body goes on without knowing.
@@ -529,7 +532,7 @@ export class Enemy {
     return true;
   }
   onHit(r, contact, by) {
-    this.lastBy = by || this.lastBy; this.lastHit = r;
+    this.lastBy = by || this.lastBy; this.lastHit = r; if (by?.team === 'hero') this.sore = this.now + SORE;
     if (!this.alive) { this.over(); return; }
     this.woken(by); if (this.harks) { this.harks = false; this.hold = Math.min(this.hold, 0.2); this.opened = 0; }      // it hears you now
     if (r.kind === 'clash' || (r.dmg <= 0 && !r.stun)) return;

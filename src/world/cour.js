@@ -19,13 +19,13 @@ export function cour(node, meta) {
   if (node.scene === 'salle') return salle(node, meta);
   const S = SCENES.cour, names = sceneNames('cour', node.kind, node.exits.length);
   const d = new Draft(node, meta, 18, (l) => (node.kind === 'boss' ? 31 : node.kind === 'feu' || /nef|lice/.test(S[node.scene]?.form) ? l.range(28.5, 31) : l.range(31, 34)));
-  d.scene = names.includes(node.scene) ? node.scene : d.r.pick(names); d.abyss = d.inside = true; d.limit = 140; const form = d.form = S[d.scene].form || 'carre';
+  d.scene = names.includes(node.scene) || S[node.scene]?.kinds.length === 0 ? node.scene : d.r.pick(names); d.abyss = d.inside = true; d.limit = 140; const form = d.form = S[d.scene].form || 'carre';
   return form === 'front' ? gatehouse(d, node) : court(d, node, form);
 }
 
 // ---------------------------------------------------------------- the court
 function court(d, node, form) {
-  const { r, b } = d, kind = node.kind, boss = kind === 'boss', exits = node.exits, two = exits.length > 1, outside = form === 'angle', long = form === 'nef' || form === 'lice', up = r.sign();
+  const { r, b } = d, kind = node.kind, boss = kind === 'boss', throne = d.scene === 'trone', exits = throne ? node.exits.slice(0, 1) : node.exits, two = exits.length > 1, outside = form === 'angle', long = form === 'nef' || form === 'lice', up = r.sign();
   // la, lb: the two sides. up: the long one runs towards the upper right (1) or the upper left (-1)
   const sq = boss ? 12.3 : 2 * (outside ? r.range(5.3, 5.8) : form === 'puits' || form === 'aile' ? r.range(6.05, 6.25) : r.range(5.7, 6.25)), la = form === 'nef' ? r.range(15.4, 16.2) : form === 'lice' ? r.range(16.4, 17.2) : sq, lb = form === 'nef' ? r.range(7.8, 8.2) : form === 'lice' ? r.range(6.9, 7.2) : sq;
   const L = { [-1]: up > 0 ? la : lb, 1: up > 0 ? lb : la }, tx = ((L[-1] - L[1]) * Q) / 2, tz = b.minZ + 4.4, cz = tz + ((la + lb) * Q) / 2, a = lb / 2;
@@ -33,12 +33,12 @@ function court(d, node, form) {
   const P = (k, s, o) => [tx + k * (Q * (L[k] - s) - Q * o), tz + Q * (L[k] - s) + Q * o], H = (u, v) => [up * Q * (u - v), cz - Q * (u + v)], T = [tx, tz], B = [-tx, tz + (la + lb) * Q], E = { [-1]: P(-1, 0, 0), 1: P(1, 0, 0) };
   const m = long ? -up : r.sign(), ex = long ? -up * r.range(4.6, 5.2) : m * r.range(2, 3.5), zi = b.maxZ - 5.2, by = (ex - B[0]) * 1 < 0 ? E[-1][1] + ex - E[-1][0] : B[1] - ex + B[0];
   // k is the side of the gate when there is one only
-  const k1 = long ? up : m > 0 ? -1 : 1, sides = exits.length ? (two ? [-1, 1] : [k1]) : [], C = d.C = { x: 0, z: cz, r: long ? 4.3 : a * 0.92, side: two || !exits.length ? r.sign() : -k1, a, up, L, P, H, k: k1, form };
+  const k1 = throne ? -up : long ? up : m > 0 ? -1 : 1, sides = exits.length ? (two ? [-1, 1] : [k1]) : [], C = d.C = { x: 0, z: cz, r: long ? 4.3 : a * 0.92, side: two || !exits.length ? r.sign() : -k1, a, up, L, P, H, k: k1, form };
   d.clearings.push(long ? { x: H(0.4, -0.5)[0], z: H(0.4, -0.5)[1], r: 4 } : { x: 0, z: cz, r: a * 0.86 });
-  const place = (k, off) => (long ? (k === up ? L[k] / 2 - (form === 'nef' ? 0.5 : 0) : L[k] - 3.5) : a + off), gate = (k, off, shut = false) => { const s = place(k, off), p = P(k, s, 0); return { x: p[0], z: p[1], k, s, shut }; }, sg = form === 'aile' ? 0 : r.range(-0.9, 0.9), gates = sides.map((k) => gate(k, two ? 0 : sg));
+  const place = (k, off) => (long ? (k === up ? L[k] / 2 - (form === 'nef' ? 0.5 : 0) : throne ? L[k] / 2 - 1.4 : L[k] - 3.5) : a + off), gate = (k, off, shut = false) => { const s = place(k, off), p = P(k, s, 0); return { x: p[0], z: p[1], k, s, shut }; }, sg = form === 'aile' ? 0 : r.range(-0.9, 0.9), gates = sides.map((k) => gate(k, two ? 0 : sg));
   const shut = gates.length && !two && form === 'carre' && r.chance(0.42) ? gate(-sides[0], r.range(-1.4, 0.6), true) : null, gateOf = (k) => gates.find((q) => q.k === k) || (shut && shut.k === k ? shut : null); // the great gate, straight ahead, stays shut: the way is elsewhere
   const start = [[ex, b.maxZ - 2.4, 1.9], [ex, zi, 1.9], [ex * 0.97, by, 1.9]];
-  const mid = (g) => (form === 'nef' ? [[...H(-la / 2 + 3, -1.3), 2.2], [...H(0, -1.45), 2.4], [...(g.k === up ? H(la / 2 - 3, -1.1) : H(la / 2 - 5, -0.5)), 2.2]]
+  const mid = (g) => (throne ? [[...H(-la / 2 + 3, -1.3), 2.2], [...H(-1.6, -0.8), 2.4], [...H(-1.4, 1.4), 2.2]] : form === 'nef' ? [[...H(-la / 2 + 3, -1.3), 2.2], [...H(0, -1.45), 2.4], [...(g.k === up ? H(la / 2 - 3, -1.1) : H(la / 2 - 5, -0.5)), 2.2]]
     : form === 'lice' ? [[...H(-la / 2 + 2.6, 0.1), 2], [...H(-la * 0.17, 1.45), 1.9], [...H(la * 0.17, -1.45), 1.9], [...(g.k === up ? H(la / 2 - 2.9, -0.4) : H(la / 2 - 4.6, -0.2)), 2]]
     : form === 'puits' ? [...(ex * g.k < 0 ? [[g.k * 0.3, cz + 5.25, 2]] : []), [g.k * 3.15, cz + 3.25, 2], [g.k * 4.95, cz + 0.2, 2], [g.k * 3.8, cz - 2, 2]]
     : form === 'aile' ? [[...P(g.k, 6.9, 8.1), 2.1], [...P(g.k, 6.1, 6.1), 2.1], [...P(g.k, 5.2, 4.2), 2.1]]

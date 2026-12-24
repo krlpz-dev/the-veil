@@ -1,7 +1,7 @@
 // Objects you can carry. The words are in texts.en.js, the effects are applied by src/game/relics.js.
 // on: the part of the body it is worn on. weight: what it costs to have it with you, worn or not.
 // gives: numbers of his that it multiplies, or adds to (src/game/growth.js). guard: what it keeps away from the flesh, as a garment does (wear.js). iron: what one sees of it on him (gear.json).
-// void: how much of the Void there is in it (taint.js). alone: it is only found where it lies (meets.js), never on somebody or in a chest. corrupt: one of the corrupted jewels.
+// void: how much of the Void there is in it (taint.js). alone: it is only found where it lies (meets.js), never on somebody or in a chest. corrupt: one of the corrupted jewels. worth: what it costs, when it is not what a jewel costs.
 export const RELICS = {
   os_noir: { on: 'throat', weight: 1, void: 1 },
   bague: { on: 'hand', weight: 0, void: 1 },
@@ -19,6 +19,7 @@ export const RELICS = {
   aiguille: { on: 'hand', weight: 0 },
   chapel: { on: 'brow', weight: 2, guard: { head: 0.3 }, lasts: 48 },
   diademe: { on: 'brow', weight: 0, gives: { mind: 0.7 }, iron: ['hoop'] },
+  cercle_or: { on: 'brow', weight: 1, gives: { bite: 0.82 }, iron: ['hoop'], alone: true, worth: 90 },     // what a whole court would have died for (src/game/crown.js)
   croc: { on: 'throat', weight: 0, gives: { dmg: 1.08 } },
   medaille: { on: 'throat', weight: 0, gives: { bite: 0.9 } },
   collier: { on: 'throat', weight: 0, gives: { heal: 1.25 } },

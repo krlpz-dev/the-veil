@@ -69,7 +69,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -232,6 +232,8 @@ export class Net {
   on_hunt(m, a) { if (a.seat === this.leader) this.ctx.run.hunt.echo?.(m); }
   // The ground has given way: at the same place for everybody (game/rift.js).
   on_bell(m) { this.ctx.run.bell.told(m); }
+  // Who has the gold circle now, or where it lies (game/crown.js).
+  on_crown(m) { this.ctx.run.crown.told(m); }
   on_rift(m) { this.ctx.run.rift.echo(m); }
   // Who goes into it, and what comes out of it (game/circle.js).
   on_circle(m) { this.ctx.run.circle.echo(m); }

@@ -90,7 +90,7 @@ export class Game {
       at: () => ctx.stage.toScreen({ x: ctx.hero.x, y: 1.05, z: ctx.hero.z }),
       // A level is owed to him: the three cards, and the one he takes. power: one of those he uses with his thumb.
       draw: () => ctx.growth.offer(ctx.rng), take: (id) => ctx.growth.take(id),
-      power: (id) => g.run.playing && !g.paused && ctx.growth.use(id),
+      power: (id) => (id === 'crown' ? g.run.crown.throws() : g.run.playing && !g.paused && ctx.growth.use(id)), get bears() { return g.run?.crown?.mine ? 'crown' : null; },
       // Himself, for the page where he looks at what he carries.
       // He lets go of something: it lies at his feet.
       drop: (place) => { const t = ctx.things.drops(place); if (t) g.run.marks.left([t]); return !!t; },
@@ -151,7 +151,7 @@ export class Game {
     const { hero, relics, growth, magic, director, phys } = this.ctx;
     this.ctx.time += h;
     this.run.wind.step(h); hero.step(h * this.haste);
-    relics.step(h); growth.step(h); magic.step(h); this.run.rift.step(h); this.run.circle.step(h); this.run.trader.step(); this.run.meets.step(); this.run.fires.step(h); this.ctx.wounds.step();
+    relics.step(h); growth.step(h); magic.step(h); this.run.rift.step(h); this.run.circle.step(h); this.run.crown.step(h); this.run.trader.step(); this.run.meets.step(); this.run.fires.step(h); this.ctx.wounds.step();
     director.step(h); this.ctx.mind.step(h);
     phys.step(h); this.ctx.net?.step(h);
     if (hero.alive && hero.light <= 0) this.dying();

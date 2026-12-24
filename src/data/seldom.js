@@ -32,6 +32,7 @@ export const PLACES = {
   cercle: { land: 'foret', scene: 'cercle', kind: 'meute', often: 0.15 },                      // some of the flayed round a breach: game/circle.js
   procession: { land: 'ruines', scene: 'cortege', kind: 'meute', often: 0.15 },      // they draw a great chest down the road (game/haul.js)
   cloche: { land: 'village', scene: 'tocsin', kind: 'meute', often: 0.15 },          // the bell that calls all those who lived there: src/game/bell.js
+  couronne: { land: 'cour', scene: 'trone', kind: 'meute', often: 0.15 },            // the gold circle on an empty throne, and those who look at it: src/game/crown.js
 };
 // The castle of the scholars (src/game/ledge.js): node.rare, and its four places in the order one walks through them.
 export const CASTLE = 'chateau', SCHOLARS = ['neige', 'montee', 'chateau', 'salle'];

@@ -3,13 +3,15 @@ import { Word } from './word.js';
 import { artOf, inks } from './card.js';
 import { Sign } from './signs.js';
 import { ACTIVES } from '../data/cards.js';
+import { image } from './press.js';
 
 // What he has become, while he plays. Two places on the glass, and nothing waits meanwhile.
 //   At the top on the left   what he has just learnt and the bar it fills, for a moment. Then, when the bar is full, the mark of a level: a touch there and he chooses a card.
-//   At the right, low        up to three cards he uses with his thumb. While one gets ready it is dark, and the light comes back into it from below.
+//   At the right, low        up to three cards he uses with his thumb, and above them what he can throw away, as long as he has it in his hand (src/game/crown.js). While one gets ready it is dark, and the light comes back into it from below.
 // A line that begins there is still a blow: only a short touch is for them.
 //   ui.powers.touch(x, y)    true when it was for one of them
 //   ui.powers.learn(path, rank)    rank: he has reached a new one
+const BORNE = { crown: 'cercle_or' };                                           // what he has in his hand, and its picture
 const R = 21, STEP = 66, ZONE = 33, BAR = 62, SHOWS = 2.6, BAG = 28, clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export class Powers {
   constructor(ui) {
@@ -30,9 +32,9 @@ export class Powers {
   step(dt) {
     const { ui } = this, { who } = ui, g = who?.growth, here = this.here; if (!g) return;
     // ---- under his thumb
-    const ids = g.actives, key = ids.map((id) => id + g.cards.get(id)).join() + grid.k; if (key !== this.key) { this.key = key; this.lay(ids); }
+    const ids = [...g.actives.slice(0, ACTIVES), ...(who.bears ? [who.bears] : [])], key = ids.map((id) => id + g.cards.get(id)).join() + grid.k; if (key !== this.key) { this.key = key; this.lay(ids); }
     this.v += ((here && ids.length && !ui.quick.column ? 1 : 0) - this.v) * Math.min(1, dt * 9); this.row.style.opacity = this.v.toFixed(2);
-    if (this.v > 0.02) for (const p of this.all) { const left = g.left(p.id); if (!left && p.left) { p.flash = 1; ui.sound('ui_tick', { gain: 0.5, rate: 1.3 }); } p.left = left; p.flash = Math.max(0, p.flash - dt * 1.8); p.no = Math.max(0, p.no - dt * 4); this.draw(p); }
+    if (this.v > 0.02) for (const p of this.all) { const left = g.cards.has(p.id) ? g.left(p.id) : 0; if (!left && p.left) { p.flash = 1; ui.sound('ui_tick', { gain: 0.5, rate: 1.3 }); } p.left = left; p.flash = Math.max(0, p.flash - dt * 1.8); p.no = Math.max(0, p.no - dt * 4); this.draw(p); }
     // ---- what the bar says
     const full = g.level !== this.level ? 1 : g.full; this.full += (full - this.full) * Math.min(1, dt * 7); if (g.level !== this.level && (this.full > 0.985 || g.level < this.level)) { this.level = g.level; this.full = 0; }
     if (here) this.shown = Math.max(0, this.shown - dt); if (!this.shown) this.rank = null; const b = here ? clamp(this.shown / 0.5) : 0; this.b = (this.b || 0) + (b - (this.b || 0)) * Math.min(1, dt * 10);
@@ -54,7 +56,7 @@ export class Powers {
 
   // ---- the shortcuts
   lay(ids) {
-    for (const p of this.all) p.s.canvas.remove(); this.all = ids.slice(0, ACTIVES).map((id, i) => { const s = new Sheet(R * 2, R * 2), p = { id, i, s, left: 0, flash: 1, no: 0, was: '' }; s.canvas.style.cssText += `;position:absolute;right:0;bottom:${i * STEP}px`; this.row.append(s.canvas); artOf(this.ui, id).then((img) => { if (img) { p.ink = inks(img, R * 2, R * 2, 3, 0.35); p.was = ''; } }); return p; });
+    for (const p of this.all) p.s.canvas.remove(); this.all = ids.map((id, i) => { const s = new Sheet(R * 2, R * 2), p = { id, i, s, left: 0, flash: 1, no: 0, was: '' }; s.canvas.style.cssText += `;position:absolute;right:0;bottom:${i * STEP}px`; this.row.append(s.canvas); (BORNE[id] ? image(`${this.ui.base}ui/plate_${BORNE[id]}.webp`) : artOf(this.ui, id)).then((img) => { if (img) { p.ink = inks(img, R * 2, R * 2, 3, BORNE[id] ? 0.42 : 0.35); p.was = ''; } }); return p; });
   }
   draw(p) {
     const n = R * 2, up = Math.round((1 - p.left) * n), key = `${up} ${Math.round(p.flash * 10)} ${Math.round(p.no * 6)} ${!!p.ink}`; if (key === p.was) return; p.was = key; const { px } = p.s, c = R - 0.5, [T, B] = p.ink || []; p.s.canvas.style.transform = p.no ? `translateX(${(Math.sin(p.no * 18) * 3).toFixed(1)}px)` : '';
@@ -65,6 +67,7 @@ export class Powers {
       if (p.left && y === n - up && d < R - 4) px[i] = COLD[2];
     } p.s.put();
   }
+  where(id) { return this.spot(Math.max(0, this.all.findIndex((p) => p.id === id))); }
   // Where the middle of one is, in css px.
   spot(i) { const { ui } = this, r = R * grid.dot; return { x: ui.vw - ui.safe.r - 12 - r, y: ui.vh - ui.safe.b - Math.round(ui.vh * 0.09) - r - i * STEP }; }
 

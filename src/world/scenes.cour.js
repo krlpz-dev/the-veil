@@ -44,6 +44,13 @@ export const SCENES = {
     for (const [u, v] of [[-0.55, -0.75], [-0.75, 0.55]]) candle(d, ...H(end - 1.25 + u, 2.35 + v)); d.light('candles', p.x, p.z + 0.7, { radius: 5, intensity: 1.05 });
     rows(d, ['body', 'couple', 'body'], [3, 3, 3, 2], ...H(end - 3.7, 1.55), up > 0, { step: 0.98, deep: 1.3, gap: 0.2 }); splat.dab(...H(end - 3, 1.6), 2, 2, 0.5, d.noise, 1.7, -up * Math.PI / 4);
   } },
+  // The king has gone, his chair is there, and so is what he had on his head. An event by itself: src/game/crown.js.
+  trone: { form: 'nef', kinds: [], run(d, C) {
+    const { H, up, L } = C, end = Math.max(L[1], L[-1]) / 2, U = end - 1.25, V = 0.2, q = H(U, V), p = d.set('chair_covered', q[0], q[1], { gap: 0.2, hide: 60, s: 1.35, flip: up > 0, exact: true }) || { x: q[0], z: q[1] }; d.landmark = p; d.reserve(p.x, p.z + 0.5, 1.5);
+    for (const [u, v] of [[-0.2, -1.15], [-0.15, 1.2]]) candle(d, ...H(U + u, V + v)); d.light('candles', p.x, p.z + 0.7, { radius: 5.4, intensity: 1.2 });
+    const to = H(U - 1, V), spots = [[-2.5, -1.25], [-2.7, 1.2], [-2.3, -2.45], [-2.35, 2.4], [-3.8, -0.95], [-3.65, -2.15], [-3.9, 1.05], [-3.75, 2.2], [-5, -1.4], [-5.1, 1.3], [-4.9, -2.6]].map(([u, v]) => H(U + u, V + v)); for (const [x, z] of spots) d.reserve(x, z, 0.4);
+    d.marks.crown = { x: p.x, z: p.z, side: up > 0 ? -1 : 1, to: xy(to), spots };
+  } },
   // It came down on them. It still burns.
   lustre: { form: 'nef', people: true, idea: 'lustre', kinds: FIGHT, run(d, C, splat) {
     const { up } = C; let o = 0, p = null; for (o of [0, -1.1, -2.2, 1]) if ((p = d.set('chandelier', ...C.H(0.2 + o, 1.7), { gap: 0.1, hide: 60, s: 1.35 }))) break; const H = (u, v) => C.H(u + o, v); d.landmark = p || xy(H(0, 1.3)); if (!p) return;

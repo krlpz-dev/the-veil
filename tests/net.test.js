@@ -275,6 +275,16 @@ test('struck by one of them, the ring turns round for all of them', async () => 
   } finally { await h.close(); }
 });
 
+test('the gold circle is in one hand at a time, and it is the same hand for both', async () => {
+  const h = await phones(2, { idle: true, start: { step: 6, weapon: 'epee' } }), [a, b] = h.all, st = 'const c = T.game.run.crown; return [c.state, c.seat, c.nid, c.n]', far = "T.game.god = true; { const e = T.ctx.build.entry, o = T.ctx.hero; o.auto = null; o.place(e.x + T.party.me * 0.8, e.z, Math.PI); }"; try {
+    await all(h, "T.game.run.rare = 'couronne'"); await begin(h); await all(h, far); await h.run(0.5); let [p, q] = await all(h, 'return T.ctx.enemies.filter((e) => e.spawn.court && !e.aware).map((e) => e.nid).sort()'); assert.ok(p.length >= 6); assert.deepEqual(p, q);
+    await b.do("const c = T.game.run.crown; T.ctx.hero.place(c.at.to.x, c.at.to.z, Math.PI)"); await h.run(5, { until: async () => (await a.do('return T.game.run.crown.state')) === 'held' }); [p, q] = await all(h, st); assert.deepEqual(p.slice(0, 2), ['held', 1]); assert.deepEqual(p, q); assert.deepEqual(await all(h, 'return T.game.run.crown.hand.seat ?? T.party.me'), [1, 1], 'one sees it in his hand'); await h.run(2); assert.deepEqual(await all(h, 'return T.ctx.enemies.filter((e) => e.alive).every((e) => e.aware)'), [true, true]);
+    assert.ok(!(await a.do('return T.game.run.crown.throws()')), 'it is not his'); assert.ok(await b.do('return T.game.run.crown.throws()')); await all(h, far); await h.run(25, { until: async () => (await a.do('return T.game.run.crown.state')) === 'borne' && (await b.do('return T.game.run.crown.state')) === 'borne' }); await h.run(0.4); [p, q] = await all(h, st); assert.ok(p[3] >= 3); assert.deepEqual(p, q);
+    await all(h, "for (const e of T.ctx.enemies) if (!e.strings) e.hp = 0"); await h.run(2); await all(h, "for (const e of T.ctx.enemies) if (!e.strings) e.hp = 0"); await h.run(1); assert.deepEqual((await all(h, st)).map((l) => l[0]), ['down', 'down']); await a.do('const c = T.game.run.crown.spot; T.ctx.hero.auto = null; T.ctx.hero.place(c.x, c.z, 0)'); await h.run(2); assert.deepEqual((await all(h, st)).map((l) => l[0]), ['won', 'won']);
+    await h.run(10, { until: async () => a.do("return T.game.run.offered.has('cercle_or')") }); assert.deepEqual(await all(h, "return T.game.run.offered.has('cercle_or')"), [true, false], 'it is his alone'); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('one of them rings the bell: the waves are the same for both, and whoever comes back knows how far it is', async () => {
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all; try {
     await all(h, "T.game.run.rare = 'cloche'"); await begin(h); await all(h, "T.game.god = true; { const c = T.game.run.bell.at.to, o = T.ctx.hero; o.auto = null; o.place(c.x + (T.party.me ? 0.6 : -2), c.z + 3, Math.PI); }"); await h.run(0.5);

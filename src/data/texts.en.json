@@ -654,7 +654,8 @@
     "cast": "Tap twice with the right thumb to cast a spell.",
     "wound": "Open your bag and touch a wound to treat it.",
     "rift": "Touch the black to put your hand in it.",
-    "fire": "Touch the fire to sit by it."
+    "fire": "Touch the fire to sit by it.",
+    "crown": "Touch the circlet to throw it."
   },
   "SIGHTS": {
     "foret_maison": {
@@ -1055,6 +1056,10 @@
     },
     "cour_audience": {
       "name": "A chair with a sheet over it, and a few dead before it.",
+      "lines": []
+    },
+    "cour_trone": {
+      "name": "An empty throne with a gold circlet on it, and the court standing before it.",
       "lines": []
     },
     "cour_lustre": {
@@ -1560,6 +1565,11 @@
       "name": "Silver Circlet",
       "line": "A thin silver band, slightly twisted.",
       "effect": "Your mind wears away more slowly."
+    },
+    "cercle_or": {
+      "name": "Gold Circlet",
+      "line": "A smooth, heavy circlet of gold, bent a little on one side.",
+      "effect": "Your wounds take less of your light."
     },
     "croc": {
       "name": "Wolf’s Tooth",
@@ -3401,6 +3411,14 @@
     "bell_end": {
       "name": "The Whole Village",
       "line": "Outlast everyone the bell has called."
+    },
+    "crown_1": {
+      "name": "The Gold Circlet",
+      "line": "Take what lies on the empty throne."
+    },
+    "crown_end": {
+      "name": "Without a Kingdom",
+      "line": "Carry the gold circlet away."
     }
   },
   "BOOK": {
@@ -3496,6 +3514,7 @@
       "cour_auge": "The Trough",
       "cour_banquet": "The Banquet",
       "cour_audience": "The Audience",
+      "cour_trone": "The Empty Throne",
       "cour_lustre": "The Chandelier",
       "cour_metier": "The Loom of the Court",
       "cour_supplice": "The Block",

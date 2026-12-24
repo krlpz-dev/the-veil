@@ -23,6 +23,7 @@ const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|
 const keeps = (build, s) => { const m = build.marks || {}; return [m.chest, m.loot, m.meet, m.trader, m.page, m.fire, m.lock, ...(m.stash || [])].some((q) => q && Math.hypot(q.x - (s.x ?? s.x1), q.z - (s.z ?? s.z1)) < s.r + 0.6); };
 const breaks = (build, s) => (s.frail ??= s.prop !== undefined && BREAKS.test(build.props[s.prop]?.id || '') && !keeps(build, s));
 
+const CLOSE = 3.2;                                                               // metres: those who are after one another only count for him when they are that near
 const NEARBY = 7.5;                                                             // metres: from there on nobody kneels down with one of them after him
 export class Director {
   constructor(ctx) {
@@ -47,7 +48,7 @@ export class Director {
 
   // ------------------------------------------------------------ places
   enter(build, followers = []) {
-    this.leave(); this.waits = false;                                                    // waits: there are more to come, even when nobody is left (bell.js)
+    this.leave(); this.trails = []; this.waits = false;                                                    // waits: there are more to come, even when nobody is left (bell.js)
     const c = this.ctx, step = build.step ?? c.run?.step ?? 0, depth = c.meta?.depth ?? 0;
     this.build = build; this.kit = { ...collide, Strike, applyHit, ...(c.kit || {}) };
     this.time = 0; this.mercy = 0; this.lastStart = -9; this.noise = 0; this.count = 0; this.kills = 0; this.released = -9; this.presence = 3; this.threat = 0;
@@ -118,10 +119,10 @@ export class Director {
   // An animal that has left. There is nothing of it to stay here.
   loses(e, i) { if (e.lit) this.ctx.stage?.fx?.eyes?.(e.key, this.pl, this.pr, 0, 0); this.ctx.enemies.splice(i, 1); this.rouses = this.rouses.filter((r) => r.e !== e); e.dispose(); }
   get alive() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && !e.still) n++; return n; }
-  get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.strings && e.d > 9)) n++; return n; }          // what is after somebody else, further away, is his
+  get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.hunts && e.far > CLOSE) && !(e.strings && e.d > 9)) n++; return n; }          // what is after somebody else, further away, is his
 
   // The same, close enough to matter to whoever bends down. One that has lost sight of him at the other end of the place, or cannot get to him, does not keep him from picking things up.
-  get pressing() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && (e.d < NEARBY || (e.blow && !e.strings))) n++; return n; }
+  get pressing() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.hunts && e.far > CLOSE) && (e.d < NEARBY || (e.blow && !e.strings))) n++; return n; }
 
   // What the hero lets them hear: his step if he does not hold it back, a blow, a fall.
   listen(dt) {
@@ -200,6 +201,11 @@ export class Director {
     if (!this.holders.includes(e)) this.holders.push(e);
     this.reveal();
     return true;
+  }
+  // The way to one of the dead, for whoever is after him: one map for all of them, and it serves again.
+  trail(q) {
+    const { flow } = this.ctx; if (!flow?.apart) return null; let o = this.trails.find((t) => t.q === q) || this.trails.find((t) => !t.q.alive); if (!o) { if (this.trails.length < 3) this.trails.push((o = { f: flow.apart() })); else o = this.trails[0]; }
+    o.q = q; o.f.target(q.x, q.z); return o.f;
   }
   release(e) { const i = this.holders.indexOf(e); if (i >= 0) this.holders.splice(i, 1); e.token = 0; }
   // Is somebody else on him?
@@ -290,7 +296,7 @@ export class Director {
   // ------------------------------------------------------------ fear
   onKill({ target, result, other, attacker }) {
     if (!target || target.team !== 'dead') return;
-    if (attacker?.def?.beast) { for (const o of this.ctx.enemies) if (o !== target && o.alive && !o.aware && !o.asleep && !o.still && Math.hypot(o.x - target.x, o.z - target.z) < 5) o.suspicion = Math.max(o.suspicion, 0.45); return; }      // between them: he has nothing to do with it, and it is quickly over
+    if (attacker?.def?.beast || (attacker?.team === 'dead' && attacker.quarry === target)) { for (const o of this.ctx.enemies) if (o !== target && o.alive && !o.aware && !o.asleep && !o.still && Math.hypot(o.x - target.x, o.z - target.z) < 5) o.suspicion = Math.max(o.suspicion, 0.45); return; }      // between them: he has nothing to do with it, and it is quickly over
     this.kills++;
     if (!other) this.heard(6);
     // A death cry carries. Those who stand next to it turn round, the others answer from the dark.

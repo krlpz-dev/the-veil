@@ -116,6 +116,8 @@ const MAKE = {
     const g = bone(curve(0.042, 0, 6.2832), (t) => 0.013 + 0.006 * knob(t, 0.75, 0.2), 14, 6, [], [], [0.05, 0.052, 0.058]); const [pos, col] = g, N = 8, oval = (rx, ry, z, c) => { for (let i = 0; i < N; i++) { const a = (i / N) * 6.2832, b = ((i + 1) / N) * 6.2832; pos.push(0, 0, z, Math.cos(a) * rx, Math.sin(a) * ry, z, Math.cos(b) * rx, Math.sin(b) * ry, z); for (let j = 0; j < 3; j++) col.push(...c); } };
     oval(0.034, 0.046, 0.016, WORN); oval(0.008, 0.026, 0.018, COAL); return shape(pos, col);
   },
+  // a hoop of gold, heavy and plain, a little out of true: it lies flat, and is held by its edge
+  circlet: () => shape(...bone((t) => { const a = t * 6.2832; return [Math.cos(a) * 0.088, 0.004 * Math.sin(a * 2 + 0.6), Math.sin(a) * 0.081]; }, () => 0.0125, 20, 5, [], [], GOLD)),
   // a small casket of black wood, bound with old gold, on four feet; and the same with its lid up, and something pale in it
   casket: () => casket(false), casket_open: () => casket(true),
   flint: () => shape(...wheel([[0, -0.034, FLINT], [0.026, -0.024, FLINT], [0.037, 0.002, FLINT], [0.024, 0.03, WORN], [0, 0.037, FLINT]], 5, [], [], 0.6)),

@@ -25,6 +25,7 @@ GESTURES.cast = { x: 0.72, y: 0.7, loop: 1.6, at: GESTURES.parry.at };
 const touch = (t) => { const one = (a) => up(a, a + 0.05, t) * (1 - up(a + 0.12, a + 0.3, t)), k = Math.max(one(0.3), one(1.0)); return [[0, 0, k, 1.15, 1.06 - 0.09 * k]]; };
 GESTURES.use = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw - ui.safe.r - 40, y: ui.safe.t + 42 }) };
 GESTURES.search = GESTURES.rift = GESTURES.fire = { loop: 2.2, at: touch };
+GESTURES.crown = { loop: 2.2, high: 0.2, at: touch, spot: (ui) => ui.powers.where('crown') };
 GESTURES.wound = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw / 2, y: ui.safe.t + 44 }) };
 
 // at: a function that says where on the glass, for what moves with the picture.
@@ -35,7 +36,7 @@ export function hint(ui, key, at = null) {
   if (ui.line) ui.whisper(null); // one sentence at a time: the last one to speak has the floor
 
   const el = document.createElement('div'); el.className = 'at gest'; el.style.cssText = 'inset:0;pointer-events:none'; ui.root.insertBefore(el, ui.turn);
-  const say = new Say(text, 'gothic whisper'); say.el.style.bottom = `calc(${Math.round(ui.vh * 0.105)}px + var(--b))`; say.el.setAttribute('role', 'status'); el.append(say.el);
+  const say = new Say(text, 'gothic whisper'); say.el.style.bottom = `calc(${Math.round(ui.vh * (g.high || 0.105))}px + var(--b))`; say.el.setAttribute('role', 'status'); el.append(say.el);
   const where = g.spot ? () => g.spot(ui) : at, first = where?.() || null, prints = []; let x0 = first ? first.x : ui.vw * (g.x ?? 0.5), y0 = first ? first.y : ui.vh * (g.y ?? 0.5);
   let ring = null;
   if (g.ring) { // where the thumb rests, a stick is born

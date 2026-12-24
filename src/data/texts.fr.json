@@ -654,7 +654,8 @@
     "cast": "Touchez deux fois du pouce droit pour lancer un sort.",
     "wound": "Ouvrez le sac et touchez une blessure pour la soigner.",
     "rift": "Touchez le noir pour y plonger la main.",
-    "fire": "Touchez le feu pour vous asseoir auprès."
+    "fire": "Touchez le feu pour vous asseoir auprès.",
+    "crown": "Touchez le cercle pour le jeter."
   },
   "SIGHTS": {
     "foret_maison": {
@@ -966,6 +967,9 @@
       ]
     },
     "cour_audience": {
+      "lines": []
+    },
+    "cour_trone": {
       "lines": []
     },
     "cour_lustre": {
@@ -1440,6 +1444,11 @@
       "name": "Diadème d’argent",
       "line": "Un fin bandeau d’argent, un peu tordu.",
       "effect": "Votre esprit s’use plus lentement."
+    },
+    "cercle_or": {
+      "name": "Cercle d’or",
+      "line": "Un cercle d’or lisse et lourd, un peu faussé d’un côté.",
+      "effect": "Vos blessures vous prennent moins de lumière."
     },
     "croc": {
       "name": "Croc de loup",
@@ -3281,6 +3290,14 @@
     "bell_end": {
       "name": "Tout le village",
       "line": "Survivre à tous ceux que la cloche appelle."
+    },
+    "crown_1": {
+      "name": "Le cercle d’or",
+      "line": "Prendre ce qui est posé sur le trône vide."
+    },
+    "crown_end": {
+      "name": "Sans royaume",
+      "line": "Emporter le cercle d’or."
     }
   },
   "BOOK": {
@@ -3376,6 +3393,7 @@
       "cour_auge": "L’auge",
       "cour_banquet": "Le banquet",
       "cour_audience": "L’audience",
+      "cour_trone": "Le trône vide",
       "cour_lustre": "Le lustre",
       "cour_metier": "Le métier de la cour",
       "cour_supplice": "Le billot",
