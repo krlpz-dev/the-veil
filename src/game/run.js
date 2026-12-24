@@ -20,6 +20,7 @@ import { Boons } from './boons.js';
 import { Hound } from './hound.js';
 import { Fires } from './fires.js';
 import { suits } from '../data/meets.js';
+import { shown } from '../data/signs.js';
 import { wakes } from './lady.js';
 import { Tally } from './tally.js';
 
@@ -91,13 +92,13 @@ export class Run {
   // The first place that is about this hard (testers can ask for a kind or a country the plan did not choose there).
   nodeAt(step, kind = null, biome = null) {
     const all = this.plan.steps.flat(), near = Math.min(...all.map((q) => Math.abs(q.step - step))), list = all.filter((q) => Math.abs(q.step - step) === near), { sure } = this.meets, fit = (q) => (!kind || q.kind === kind) && (!biome || q.biome === biome), own = (q) => fit(q) && (!sure || !kind || suits(q, sure));
-    const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n) && !this.foe) return n;
+    const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n) && !this.foe && !this.sign) return n;
     const q = { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: null, budget: undefined, trader: this.trader.sure && /feu|solitude/.test(kind || n.kind), id: n.id + '*' };
-    if (sure || this.foe) for (const k of ['trader', 'lady', 'precedent']) delete q[k]; if (sure || q.meet) q.meet = suits(q, sure) ? sure : undefined; if (this.foe) q.foe = this.foe; return q;                     // whom a tester wants to see is there, and nobody else
+    if (sure || this.foe) for (const k of ['trader', 'lady', 'precedent']) delete q[k]; if (sure || q.meet) q.meet = suits(q, sure) ? sure : undefined; if (this.foe) q.foe = this.foe; if (this.sign) { delete q.meet; delete q.lady; delete q.precedent; q.sign = shown(q, this.sign) ? this.sign : undefined; } return q;                     // whom a tester wants to see is there, and nobody else
   }
 
   // Whom a tester wants to see needs room: the first of these places where he has it.
-  shows(n) { const { sure } = this.meets, mark = n.foe ? 'foe' : sure && n.meet === sure ? 'meet' : null; if (!mark) return n; for (let i = 0; i < 16; i++) { const q = i ? { ...n, seed: hash(n.seed, i, 57) } : n; if (this.ctx.kit.generateZone(q, this.world).marks?.[mark]) return q; } return n; }
+  shows(n) { const { sure } = this.meets, mark = n.foe ? 'foe' : n.sign === 'fresque' && this.sign ? 'fresque' : sure && n.meet === sure ? 'meet' : null; if (!mark) return n; for (let i = 0; i < 16; i++) { const q = i ? { ...n, seed: hash(n.seed, i, 57) } : n; if (this.ctx.kit.generateZone(q, this.world).marks?.[mark]) return q; } return n; }
 
   // A new life: words first, then the light comes back.
   open() {
@@ -132,7 +133,7 @@ export class Run {
     stage.build(b);
     g.juice.lead(0, true);
     ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6;
-    this.marks.enter(b, node); this.fires.enter(); this.trader.enter(b, node); this.meets.passes(b); this.meets.enter(b);
+    this.marks.enter(b, node); this.fires.enter(); this.trader.enter(b, node); this.meets.passes(b); this.meets.enter(b, node);
     director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.hunt.enter(b); this.rift.enter(b); this.hound.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
     ctx.bus.emit('zone', { build: b, node }); net?.entered();

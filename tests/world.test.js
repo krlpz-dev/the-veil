@@ -11,6 +11,7 @@ import { shape, VARIANTS } from '../src/world/shapes.js';
 import { KINDS } from '../src/data/biomes.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { MEETS, suits } from '../src/data/meets.js';
+import { shown } from '../src/data/signs.js';
 import { makeRng } from '../src/core/rng.js';
 import { wrapPi } from '../src/core/mathx.js';
 import * as M from '../src/game/meta.js';
@@ -30,6 +31,7 @@ function nodeOf(biome, kind, s) {
   if (kind === 'solitude' && s % 5 === 4) { n.step = 7; n.budget = 9; }
   if (/feu|solitude/.test(kind) && !n.precedent && s % 3 === 1) n.trader = true; if (s % 4 < 2) for (const x of exits) if (/feu|solitude/.test(x.next)) x.trader = true;      // somebody sells here, or where this way leads
   if (s % 5 === 2) { const l = Object.keys(MEETS).filter((k) => suits(n, k)); if (l.length) n.meet = l[((s - 2) / 5 + KINDS.indexOf(kind) * 5) % l.length]; }      // somebody is met here
+  if (s % 3 === 0 && shown(n, 'fresque')) n.sign = 'fresque';                                               // somebody has painted on a wall
   if (s % 7 === 3 && /feu|solitude|silence/.test(kind)) n.locked = true;                                      // one of them has a key
   return n;
 }
@@ -44,7 +46,7 @@ function flood(z, w) {
 }
 const crawls = (z) => (z.kind === 'depart' ? (s) => Math.hypot((s.x ?? s.x1) - z.entry.x, (s.z ?? s.z1) - z.entry.z) < 2.6 : null);      // what he has just come out of stands right behind him
 const PLANT = /grass|ivy|fern|bush|rubble|mushroom|canopy|tree|boulder|roots/;
-const HANGS = /^(ivy|banner|sconce|chains|window|coats|plaque|roots_hang|door$|portcullis|cloth_nailed|canopy)/;
+const HANGS = /^(ivy|banner|sconce|chains|window|coats|plaque|roots_hang|door$|portcullis|cloth_nailed|canopy|fresco)/;
 
 // Everything here must answer: who left this, doing what? Furniture outside belongs to a house that still has a wall, or to a cart. A boat lies beside water.
 const FURNITURE = /^(bed|cradle|chair|table|table_long|mirror|bench|loom|chair_covered|door_alone)$/;

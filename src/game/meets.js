@@ -5,6 +5,7 @@ import { ENCOUNTERS, VOICES } from '../data/texts.en.js';
 import { air } from '../world/collide.js';
 import { rests } from '../world/plan.js';
 import { kneels, reads, rises } from './reach.js';
+import { Passer } from './passer.js';
 import { STRANGERS } from './strangers.js';
 
 // Somebody beside the way, or something. One comes near and stops: a painting opens (src/ui/meet.js), one answers, and what was answered happens there.
@@ -18,8 +19,8 @@ export class Meets {
   reset() { this.leaves(); this.mercy = this.keys = false; }
 
   // ---- a place --------------------------------------------------------------------------------------------------------
-  enter(build) {
-    this.leaves(); const { ctx, run } = this, at = build.marks?.meet, Who = at && STRANGERS[at.key]; this.keys = false; if (ctx.things.has('cle')) this.say('key'); if (!at) return; this.at = at; this.build = build; this.how = this.from = this.last = null; this.def = MEETS[at.key];
+  enter(build, node) {
+    this.leaves(); const { ctx, run } = this, at = build.marks?.meet, Who = at && STRANGERS[at.key]; this.keys = false; if (ctx.things.has('cle')) this.say('key'); if (!at) { if (node?.sign === 'passant') { this.build = build; this.who = new Passer(this); } return; } this.at = at; this.build = build; this.how = this.from = this.last = null; this.def = MEETS[at.key];
     if (!Who || Who.not?.(ctx)) { this.frees(); this.at = null; return; }
     this.who = new Who(this); const m = (this.mark = run.marks.add('meet', at, /meute|embuscade/.test(build.kind))); m.high = this.who.high; ctx.ui.brings?.(this.def.art);
   }
@@ -61,7 +62,7 @@ export class Meets {
   // He says this. Whoever comes back to him finds him where he was: at the last thing he said.
   hears(id) { this.from = id; if (this.who?.hears?.(id)) { this.last = id; this.say('hears', undefined, id); } }
   // One of the others was there first.
-  told(how, id, seat) { const { who } = this; if (how === 'dog') { this.run.hound.joins(null, seat); return; } if (how === 'mercy') { this.mercy = true; return; } if (how === 'key') { this.keys = true; return; } if (!who) return; if (how === 'hears') { who.hears?.(this.last = id); return; } if (how === 'killed') { if (!who.dead && who.body) { const { x, z } = who.body; who.struck({ x, y: 1, z, dir: { x: 0, y: 0.1, z: 1 } }); } if (this.mark) this.mark.done = true; return; } this.by = seat; this.answers(how, true); who.sinks?.(); }
+  told(how, id, seat) { const { who } = this; if (how === 'dog') { this.run.hound.joins(null, seat); return; } if (how === 'mercy') { this.mercy = true; return; } if (how === 'key') { this.keys = true; return; } if (!who) return; if (how === 'passes') { who.starts?.(); return; } if (how === 'hears') { who.hears?.(this.last = id); return; } if (how === 'killed') { if (!who.dead && who.body) { const { x, z } = who.body; who.struck({ x, y: 1, z, dir: { x: 0, y: 0.1, z: 1 } }); } if (this.mark) this.mark.done = true; return; } this.by = seat; this.answers(how, true); who.sinks?.(); }
   welcomes(seat) { if (this.who?.dead) this.say('killed', seat); else if (this.how) this.say(this.how, seat); else if (this.last) this.say('hears', seat, this.last); if (this.mercy) this.say('mercy', seat); if (this.ctx.things.has('cle')) this.say('key', seat); if (this.run.hound.mine) this.say('dog', seat); }
 
   *deals(m) {

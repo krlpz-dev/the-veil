@@ -58,7 +58,7 @@ const MORE = {
   walled: { h: 2.57, solid: 0.9, cast: 0.7, w: 3, foot: 1.5, seg: [1, 0, 0.5], crown: [1.4, 0, 2.2, 0.1] }, walled_open: { h: 2.57, solid: 0.9, cast: 0.7, w: 3, foot: 1.5, seg: [1, 0, 0.5], crown: [1.4, 0, 2.2, 0.1] },
   stool: { h: 0.5, solid: 0.2, cast: 0, w: 0.43, foot: 0.2 }, cradle_stones: { h: 0.8, solid: 0.4, cast: 0, w: 1.08, foot: 0.46 }, laid_wood: { h: 0.45, solid: 0.4, cast: 0, w: 0.98, foot: 0.4 },
   // hung on a wall: painted from the front, anchor in the middle of the bottom edge
-  banner_2: { h: 2.1, solid: 0, cast: 0, w: 1.5, foot: 0 }, sconce: { h: 0.66, solid: 0, cast: 0, w: 0.3, foot: 0 }, chains: { h: 1.45, solid: 0, cast: 0, w: 0.9, foot: 0 }, window_bars: { h: 1.3, solid: 0, cast: 0, w: 0.95, foot: 0 }, coats: { h: 1.43, solid: 0, cast: 0, w: 1.6, foot: 0 }, plaque_eye: { h: 0.8, solid: 0, cast: 0, w: 0.8, foot: 0 },
+  banner_2: { h: 2.1, solid: 0, cast: 0, w: 1.5, foot: 0 }, sconce: { h: 0.66, solid: 0, cast: 0, w: 0.3, foot: 0 }, chains: { h: 1.45, solid: 0, cast: 0, w: 0.9, foot: 0 }, window_bars: { h: 1.3, solid: 0, cast: 0, w: 0.95, foot: 0 }, coats: { h: 1.43, solid: 0, cast: 0, w: 1.6, foot: 0 }, plaque_eye: { h: 0.8, solid: 0, cast: 0, w: 0.8, foot: 0 }, fresco: { h: 1.67, solid: 0, cast: 0, w: 2.6, foot: 0 },
   ivy_hang: { h: 1.78, solid: 0, cast: 0, w: 1.85, foot: 0 }, roots_hang: { h: 1.73, solid: 0, cast: 0, w: 1.65, foot: 0 }, door: { h: 2.17, solid: 0, cast: 0, w: 1.65, foot: 0 }, portcullis: { h: 2.6, solid: 0, cast: 0, w: 2, foot: 0 }, cloth_nailed: { h: 1.15, solid: 0, cast: 0, w: 1.4, foot: 0 },
 };
 // Several paintings of the same thing.

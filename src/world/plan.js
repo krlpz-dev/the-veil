@@ -8,6 +8,7 @@ import { ideaOf, sceneNames, SCENES } from './scenes.js';
 import { campNames } from './camps.js';
 import { defaultBudget } from './garrison.js';
 import { MEETS, suits } from '../data/meets.js';
+import { SIGNS, shown } from '../data/signs.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
@@ -80,6 +81,11 @@ function strangers(steps, r, only) {
   while (left.length && i < steps.length - 2) { const k = left.findIndex((key) => steps[i].some((n) => suits(n, key))); if (k < 0) { i++; continue; } const [key] = left.splice(k, 1); for (const n of steps[i]) if (suits(n, key)) n.meet = key; i += r.int(...BETWEEN); }
 }
 
+// Then what is only there to be seen, where nobody waits for him. Of two ways, the other one has it as well when it can.
+function signs(steps, r) {
+  for (const key of Object.keys(SIGNS)) { const free = steps.filter((l) => l.some((n) => !n.sign && shown(n, key))); if (free.length) for (const n of r.pick(free)) if (!n.sign && shown(n, key)) n.sign = key; }
+}
+
 // Returns { seed, depth, steps: [[node], [node, node], ...], start }: steps[i] = the places one may choose there. A node knows its exits: { side, next: kind, to: node id }.
 // start: the run begins where somebody was hidden. true, or the name of that place. trader: he sits wherever he can; meet: this one is wherever he could be (testers).
 export function planRun(seed, meta = {}, { start = null, trader = false, meet = null } = {}) {
@@ -102,6 +108,7 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   for (const n of steps.flat()) if (n.kind === 'silence') n.lady = r.chance(0.7);
   strangers(steps, makeRng(hash(seed, 577)), meet);
   if (steps.flat().some((n) => n.meet === 'dame_eau')) for (const n of steps.flat()) if (n.kind === 'silence') n.lady = false;                    // she shows herself once in a life
+  signs(steps, makeRng(hash(seed, 601)));
   return { seed, depth, steps, start: steps[0][0] };
 }
 // Somebody knows where one can rest: one of the next places becomes a fire that was not on the way. The same one for all of them. Gives back its node, or null.
@@ -110,7 +117,7 @@ export function rests(plan, id) {
   const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.precedent || n.trader || n.lady; if (i < 0) return null;
   for (let j = i + 1; j <= i + NEXT && j < steps.length - 2; j++) {
     const l = steps[j], free = l.some((n) => n.kind === 'feu') ? [] : l.filter((n) => !taken(n)); if (!free.length) continue;
-    const r = makeRng(hash(free[0].seed, 61)), alone = free.filter((n) => !n.meet), n = r.pick(alone.length ? alone : free); for (const k of ['meet', 'odd', 'mild']) delete n[k];
+    const r = makeRng(hash(free[0].seed, 61)), alone = free.filter((n) => !n.meet), n = r.pick(alone.length ? alone : free); for (const k of ['meet', 'sign', 'odd', 'mild']) delete n[k];
     n.kind = 'feu'; n.scene = r.pick(sceneNames(n.biome, 'feu', n.exits.length)); n.camp = r.pick(campNames(n.biome)); n.budget = defaultBudget(n); for (const q of steps[j - 1]) for (const e of q.exits) if (e.to === n.id) e.next = 'feu'; return n;
   }
   return null;

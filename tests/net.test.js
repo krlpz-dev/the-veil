@@ -82,6 +82,14 @@ test('whoever is met beside the way is answered once: he is gone for both of the
   } finally { await h.close(); }
 });
 
+test('the one who goes the other way sets off for both of them at once, and falls for both', async () => {
+  const h = await phones(2, { idle: true, start: { step: 4, weapon: 'epee', kind: 'solitude', biome: 'foret' } }), [a] = h.all, his = 'const w = T.game.run.meets.who; '; try {
+    await all(h, "T.game.run.sign = 'passant'"); await begin(h); await inside(h); assert.deepEqual(await all(h, his + 'return [w.on, w.me.at]').then((l) => l[0]), (await all(h, his + 'return [w.on, w.me.at]'))[1]); assert.equal(await a.do(his + 'return w.on'), false);
+    await a.do(his + "w.starts(); w.me.say('passes')"); await h.run(1.2); const [p, q] = await all(h, his + 'return [w.on, w.body.x, w.body.z]'); assert.ok(p[0] && q[0]); assert.ok(Math.hypot(p[1] - q[1], p[2] - q[2]) < 0.8, `${p} ${q}`);
+    await a.do(his + 'w.me.finds({ x: w.body.x, y: 1, z: w.body.z, dir: { x: 0, y: 0.1, z: 1 } })'); await h.run(0.6); assert.deepEqual(await all(h, his + 'return w.dead'), [true, true]); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('the dog goes with whoever has knelt, on both phones, and into the next place', async () => {
   const h = await phones(2, { idle: true, start: { step: 4, weapon: 'epee', kind: 'solitude', biome: 'foret' } }), [a, b] = h.all, met = 'const r = T.game.run.meets, H = T.game.run.hound; '; try {
     await all(h, "T.game.run.meets.sure = 'chien_garde'"); await begin(h); await inside(h); assert.deepEqual(await all(h, met + 'return [r.who.dog.x, r.who.dog.z]'), Array(2).fill(await a.do(met + 'return [r.who.dog.x, r.who.dog.z]')), 'he lies at the same place');

@@ -50,7 +50,7 @@ export function widens(d, F, not = []) {
   if (!best) return; const { x, z, o } = best; F.add(slab(x + o * (out - 1.7) * 0.5, z + 0.6, (out + 1.7) / 2, deep, 0, 0.5), 0.5); for (const [a, b, r] of [[0, 0, 1.9], [o * 1.8, 0, 1.4], [o * 3, 0.4, 1.2]]) d.keep.push([x + a, z + b, r, 'bay']);
 }
 
-export function meets(d) { const m = met(d); if (d.node.locked) locks(d); return m; }
+export function meets(d) { const m = met(d); if (d.node.locked) locks(d); if (d.node.sign === 'fresque') fresco(d); return m; }
 
 function met(d) {
   const { meet: key, biome } = d.node, S = MEETS[key]?.shuts, find = S ? against : seat; let m = MEETS[key], best = null; if (!m) return null;
@@ -81,6 +81,15 @@ function met(d) {
   if (m.lit) { const [y, radius, intensity, far = 0.34, aside = 0] = m.lit; d.light('candles', x + Math.sin(yaw) * far + aside * side, z + Math.cos(yaw) * far, { y, radius, intensity }); more.light = d.lights.length - 1; }
   d.splat.dab(x + (S ? 0 : side * 0.12), z + (S ? 0.45 : 0.16), S || m.long || m.two ? 1.35 : m.body > 0.2 ? 0.95 : 1.15, BARE[biome], 0.92, d.noise, 1.35, S ? 0 : side * -0.3);
   return (d.marks.meet = { key, ...at2(best), yaw: r2(yaw), side: best.side, at: at2(at), solid, ...more });
+}
+
+// What is left of a wall, and what somebody has painted on it.
+const PAINTED = { body: 0, near: 1.1, front: true, shuts: { id: 'fresco', wide: [2, 2], step: 0.1, seg: [-1.75, 1.75, 0.28, 0.25], leaf: 0 } };
+function fresco(d) {
+  let best = null; for (const tight of [1, 0.7, 0.4]) { for (const l of d.lanes) best = against(d, l, PAINTED, tight, best); if (best) break; } if (!best) return; const { x, z, at } = best, { step, seg: [a, b, back, r] } = PAINTED.shuts, zw = z - step - back;
+  d.wall([[x + a, zw], [x - 0.6, zw], [x + 0.6, zw], [x + b, zw]], { h: 2.75, t: r * 2, ruin: 0.14 }); d.hang('fresco', x, zw + r, 0, { force: true, y: 0.42, s: 1 });
+  for (const k of [-1.2, 0, 1.2]) { d.reserve(x + k, z + 0.1, 0.9); d.guard({ x: x + k, z }, 6); d.alone(x + k, z + 0.6, 0.8); } for (const p of best.path || []) d.reserve(p.x, p.z, 0.6);
+  d.splat.dab(x, z + 0.4, 1.4, BARE[d.node.biome], 0.8, d.noise, 1.4); d.marks.fresque = { ...at2(best), at: at2(at) };
 }
 
 // A chest that is shut, beside the way.

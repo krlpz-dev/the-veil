@@ -52,6 +52,7 @@ function lamp(d, x, z) {
   const c = d.set('candles', x, z, { gap: 0.2, hide: 40, s: 1.1 }); if (c) d.light('candles', c.x, c.z, { radius: 4.8, intensity: 1.05 }); return c;
 }
 
+const TURNS = 0.85;                                                            // how often one of a crowd looks at where he comes from
 const keeps = (s) => (s.dead || s.feigns ? 1.5 : 0.95);                                  // metres: nobody is any closer to anybody, and even less to one who sits there by herself
 class Garrison {
   constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); this.v = makeRng(hash(d.node.seed, 733)); this.folk = this.v.shuffle(['plain', 'worker', 'shawl', 'booted']).slice(0, 2); this.seen = {}; }
@@ -87,8 +88,8 @@ class Garrison {
     for (const q of d.spawns) if (Math.hypot(q.x - s.x, q.z - s.z) < keeps(q)) return false;
     return Math.hypot(s.x - d.entry.x, s.z - d.entry.z) > 5 && d.veiled(s.x, s.z) < SEEN;
   }
-  // The way the crowd looks: towards the landmark, or up the path.
-  gaze(x, z) { const l = this.d.landmark || this.d.exits[0]; return yawOf(l.x - x, l.z - z); }
+  // The way they look when nothing keeps them busy: up the road, where all of them are going, whatever stands in the place. One point for all of them: nobody of a crowd looks another way than the others.
+  gaze() { const { entry, exits: l } = this.d; if (!l.length) return Math.PI; let x = 0, z = 0; for (const e of l) { x += e.x / l.length; z += e.z / l.length; } return yawOf(x - entry.x, z - entry.z); }
   scratcher(type, u, o = {}) {
     const { d } = this, q = d.at(u); let best = null, bs = 1e9; const own = this.spots.filter((s) => s.first && !s.used && this.against(s)).sort((a, b) => a.facing - b.facing)[0];
     if (own) { best = own; bs = 0; for (const s of this.spots) if (s.first) s.used = true; } else for (const s of this.spots) {
@@ -97,7 +98,7 @@ class Garrison {
       if (v < bs && this.against(s)) { bs = v; best = s; }
     }
     if (best && bs < 8.5) { best.used = true; return this.add(type, best.x, best.z, best.yaw, { pose: 'scratch', at: { x: r2(best.ax), z: r2(best.az) }, ...o }); }
-    const p = this.spot(q.x, q.z, 1.8); return p && this.add(type, p.x, p.z, Math.PI + d.r.range(-0.5, 0.5), { pose: 'stand', ...o });
+    const p = this.spot(q.x, q.z, 1.8); return p && this.add(type, p.x, p.z, this.gaze() + d.r.range(-0.2, 0.2), { pose: 'stand', ...o });
   }
   arm() { return this.d.r.pick(ENEMIES.ancien.weapons); }
 
@@ -121,7 +122,7 @@ class Garrison {
     if (job === 'dig') { d.splat.dab(p.x + a * 0.95, p.z + b * 0.95, 0.75, DIRT[d.node.biome], 1, d.noise, 1.5, v.range(0, 3)); d.splat.dab(p.x + b * 1.1, p.z - a * 1.1, 0.8, DIRT[d.node.biome], 0.85, d.noise, 1.3); }      // the hole, and what came out of it
     return this.villager(p.x, p.z, yaw, { pose: job, ...how });
   }
-  standing(q, how) { const p = this.spot(q.x, q.z, 1.8); return p && this.villager(p.x, p.z, Math.PI + this.v.range(-0.5, 0.5), how); }
+  standing(q, how) { const p = this.spot(q.x, q.z, 1.8); return p && this.villager(p.x, p.z, this.gaze() + this.v.range(-0.2, 0.2), how); }
   // Against a trunk, or a wall, or a column: it is cut to the heart and he has not finished.
   hewer(q, how) {
     const { d } = this, D = ROOM[how.weapon]; let best = null, bs = 1e9;
@@ -150,7 +151,7 @@ class Garrison {
   // Black bones on black stones cannot be read: room to turn round him, a flame behind him and pale earth under his feet.
   ancien(x, z, spread, yaw, o = {}) {
     const { d } = this, p = this.near(x, z, spread, 1.55) || this.near(x, z, spread * 1.5, 1.25) || this.spot(x, z, spread, 0.9); if (!p) return null;
-    const guard = o.as === 'garde' || (d.node.biome !== 'foret' && hard(d.node) >= 4 && this.v.chance(GUARDS) && Math.hypot(d.entry.x - p.x, d.entry.z - p.z) > 10.4), at = typeof yaw === 'number' ? yaw : this.gaze(p.x, p.z);
+    const guard = o.as === 'garde' || (d.node.biome !== 'foret' && hard(d.node) >= 4 && this.v.chance(GUARDS) && Math.hypot(d.entry.x - p.x, d.entry.z - p.z) > 10.4), at = typeof yaw === 'number' ? yaw : this.gaze();
     const s = this.add(guard ? 'garde' : 'ancien', p.x, p.z, guard ? yawOf(d.entry.x - p.x, d.entry.z - p.z) : at, { ...o, weapon: guard ? 'epee_rouillee' : this.arm() }); if (!s) return null;
     if (!d.lights.some((l) => !l.far && Math.hypot(l.x - p.x, l.z - p.z + 0.6) < 2.8)) for (const [u, v] of [[-0.9, -1.7], [0.9, -1.7], [0, -2.1], [-1.6, -1.2], [1.6, -1.2], [-1.4, -2.4], [1.4, -2.4], [2, -0.6], [-2, -0.6]]) {
       if (lamp(d, p.x + u, p.z + v)) break;
@@ -165,7 +166,7 @@ class Garrison {
   solitude(budget) {
     const { d } = this, { r, node } = d;
     if (budget >= COST.abomination) {
-      const c = d.clearings[0], p = this.near(c.x, c.z - c.r * 0.3, 2.2, 2) || this.near(c.x, c.z, 3, 1.7) || this.spot(c.x, c.z - c.r * 0.35, 1.6, 1.1); if (p) { const yaw = Math.PI + r.range(-0.6, 0.6); if (this.v.chance(0.5)) this.giant(p.x, p.z, yaw); else this.add('abomination', p.x, p.z, yaw, { pose: 'stand', group: 0 }); } budget -= COST.abomination;
+      const c = d.clearings[0], p = this.near(c.x, c.z - c.r * 0.3, 2.2, 2) || this.near(c.x, c.z, 3, 1.7) || this.spot(c.x, c.z - c.r * 0.35, 1.6, 1.1); if (p) { const yaw = this.gaze() + r.range(-0.25, 0.25); if (this.v.chance(0.5)) this.giant(p.x, p.z, yaw); else this.add('abomination', p.x, p.z, yaw, { pose: 'stand', group: 0 }); } budget -= COST.abomination;
       for (let k = 0; budget >= 1 && k < 3; k++, budget -= 1) { const who = r.chance(0.5) ? 'frais' : 'frais_f'; if (!this.v.chance(0.4) || !this.worker(0.84, { group: 1, weak: true })) this.scratcher(who, 0.84, { group: 1, trigger: 'near' }); }
       return;
     }
@@ -190,7 +191,7 @@ class Garrison {
     if (budget >= 1) this.scratcher('frais', r.range(0.84, 0.9), { group: 1, trigger: 'near', weak: true });
   }
 
-  // A crowd that stands still, all turned towards the same thing. Some lie on the ground among them.
+  // A crowd that stands still, all turned towards the end of the road. Some lie on the ground among them.
   pack(budget) {
     const { d } = this, { r, node } = d, c = d.clearings[0]; let n = clamp(Math.round(budget / WEAK), node.precedent ? 2 : 5, 12); // he is worth seven of them: few stay round him
     const down = Math.min(3, Math.floor(n * 0.28)), deep = hard(node) >= 5 && budget > 5.8;
@@ -199,10 +200,17 @@ class Garrison {
     if (deep) { if (this.ancien(c.x, c.z - c.r * 0.4, 1.4, null, { group: 0 })) n -= 3; }
     let folk = node.first ? 0 : 4; const some = (p) => folk > 0 && this.v.chance(p) && folk--, held = () => (this.v.chance(0.25) ? '' : this.tool());      // four of them still have their clothes on, at most
     for (let k = 0; k < n; k++) {
-      const p = this.near(c.x, c.z - c.r * 0.25, c.r * 0.8, 0.5), who = r.chance(0.62) ? 'frais' : 'frais_f'; if (!p) continue; const yaw = this.gaze(p.x, p.z) + r.range(-0.25, 0.25), o = { group: 0, weak: true };
+      const p = this.near(c.x, c.z - c.r * 0.25, c.r * 0.8, 0.5), who = r.chance(0.62) ? 'frais' : 'frais_f'; if (!p) continue; const yaw = this.gaze() + r.range(-0.12, 0.12), o = { group: 0, weak: true };
       if (some(0.42)) this.villager(p.x, p.z, yaw, { ...o, weapon: held() }); else this.add(who, p.x, p.z, yaw, o);
     }
+    this.turned();
     for (let k = 0; k < late; k++) { const e = d.at(0.92), p = this.spot(e.x, e.z, 1.6, 0.5), o = { group: 2, weak: true, trigger: 'later' }; if (p) { if (some(0.3)) this.villager(p.x, p.z, 0, { ...o, weapon: held() }); else this.add('frais', p.x, p.z, 0, o); } }
+  }
+
+  // One of them has turned round, most of the time: the last one, nearest to where he comes in. Without him one could walk up to the whole crowd and touch it.
+  turned() {
+    const { d } = this, { entry: e } = d, r = makeRng(hash(d.node.seed, 977)), far = (s) => Math.hypot(s.x - e.x, s.z - e.z), l = d.spawns.filter((s) => s.group === 0 && s.pose === 'stand' && s.type !== 'ancien' && s.type !== 'garde').sort((a, b) => far(a) - far(b));
+    if (l.length > 1 && r.chance(TURNS)) { const s = l[0]; s.yaw = r2(yawOf(e.x - s.x, e.z - s.z) + r.range(-0.3, 0.3)); s.turned = true; }
   }
 
   // Bodies on the ground. The ones already behind you are the ones that get up.
