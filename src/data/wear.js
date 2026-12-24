@@ -142,4 +142,4 @@ export function cleanLook(l) {
   return { hair: known(l.hair, HAIR), beard: known(l.beard, BEARD), top: worn('top'), legs: worn('legs'), cape: worn('cape'), dyes, ...(l.black === true && { black: true }) };
 }
 // The dead knight of the nave: a long black coat under the iron, and bare bone wherever there is neither.
-export const KNIGHT = { flayed: true, hair: null, beard: null, top: 'coat', legs: 'boots', cape: null, dyes: { skin: [1.35, 2.5, 3], top: [0.5, 0.47, 0.44], legs: [0.6, 0.6, 0.62], feet: [0.8, 0.95, 1.15], cape: [0.42, 0.42, 0.44] } };
+export const KNIGHT = { flayed: true, hair: null, beard: null, top: 'coat', legs: 'boots', cape: null, dyes: { skin: [1.35, 2.5, 3], top: [0.1, 0.09, 0.085], legs: [0.1, 0.09, 0.085], feet: [0.2, 0.22, 0.26], cape: [0.42, 0.42, 0.44] } };

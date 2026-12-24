@@ -627,8 +627,8 @@ def great_helm(b):
     q = c + lin(np.sin(np.radians(58)) * .9, .42, np.cos(np.radians(58)) * .9) * .12  # where the blow came
     P -= D * (.016 * np.exp(-((P - q) ** 2).sum(2) / .05 ** 2))[..., None]
     a, f = np.degrees((th[:-1] + th[1:]) / 2)[None, :], np.degrees((ph[:-1] + ph[1:]) / 2)[:, None]
-    f0 = np.interp(a, [-6, 2, 11, 20, 30, 40, 50, 58, 66, 76], [-20, 12, 34, 22, 44, 27, 36, 12, 0, -24])   # the edge of what is missing goes up and down
-    gone = (a > -4) & (a < 74) & (f < f0)
+    f0 = np.interp(a, [-14, -7, 0, 9, 18, 28, 38, 48, 58, 68, 80], [-30, 8, 42, 60, 50, 66, 48, 57, 30, 8, -24])   # the edge of what is missing goes up and down, and as far as the brow: he is looked at from above
+    gone = (a > -12) & (a < 78) & (f < f0)
     slit = (a > -46) & (a < -9) & (f > -4) & (f < 9)
     under = (abs(a) < 26) & (f < -58)
     on = ~(gone | slit | under)
@@ -640,21 +640,34 @@ def great_helm(b):
     return dict(knight_helm=(whole, 2.4), knight_cheek=(part, .7)), 'Head', 'head'
 
 
-def skull(old, head):
-    """the skull of one of the old dead, a little larger than the head it is put over: there is no face left under that helmet"""
-    g = Glb(os.path.join(CHARS, 'ancien.glb'))
-    F = g.acc(g.j['meshes'][0]['primitives'][0]['indices']).reshape(-1, 3).astype(int)
-    m = (old.seg == SI['head']) & (old.V[:, 1] > old.joint('Head')[1] - .02)
-    F = F[m[F].all(1)]
-    keep, F = np.unique(F, return_inverse=True)
-    V, F = old.V[keep], F.reshape(-1, 3)
-    skin = head.V[(head.seg == SI['head']) & (head.V[:, 1] > head.joint('Head')[1] - .02)]
-    lo, hi, a, b = V.min(0), V.max(0), skin.min(0), skin.max(0)
-    V = (V - (lo + hi) / 2) * ((b - a) / (hi - lo)) * 1.09 + (a + b) / 2
-    l = old.C[keep].mean(1)
-    l = np.clip((l - np.percentile(l, 4)) / (np.percentile(l, 90) - np.percentile(l, 4)), 0, 1)
-    t = Thing()
-    t.add(V, np.stack([.02 + .96 * l, np.full(len(l), BONE)], 1), F)
+def skull(b):
+    """what is under that helmet: a dry skull, drawn on the shape of the head it takes the place of. What makes a skull from afar is larger than it should be: the eyes, the nose, the teeth"""
+    head = b.V[(b.seg == SI['head']) & (b.V[:, 1] > b.joint('Head')[1] - .02)]
+    lo, hi = np.percentile(head, 2, axis=0), np.percentile(head, 98, axis=0)
+    c = lin((lo[0] + hi[0]) / 2, b.joint('Head')[1] + .125, (lo[2] + hi[2]) / 2 - .004)
+    a = np.concatenate([np.arange(-180, -84, 16), np.arange(-84, 85, 4.), np.arange(100, 181, 16)])
+    f = np.concatenate([[-78, -68, -60], np.arange(-54, 45, 4.), np.arange(50, 91, 10.)])
+    A, F = np.meshgrid(a, f)
+    th, ph = np.radians(A), np.radians(F)
+    D = np.stack([np.cos(ph) * np.sin(th), np.sin(ph), np.cos(ph) * np.cos(th)], 2)
+    R = gaussian_filter(np.maximum(reach(head, c, D.reshape(-1, 3), 24).reshape(A.shape), .082), (1, 1.5))
+    R[:, -1] = R[:, 0] = (R[:, -1] + R[:, 0]) / 2
+    spot = lambda x, y, w, h: np.exp(-(((np.abs(A) - x) / w) ** 2 + ((F - y) / h) ** 2) ** 2)      # the same on both sides
+    eyes, nose, hollow, bones = spot(26, 6, 18, 16), spot(0, -16, 9, 10) * np.where(F > -8, .6, 1), spot(50, -34, 17, 13), spot(44, -11, 16, 7)
+    mouth = (np.abs(A) < 34) & (F < -28) & (F > -46)
+    gap = mouth & (np.abs(F + 38) < 1.5)
+    R = R + .004 + .007 * bones + .006 * spot(22, 23, 22, 6) - .026 * eyes - .018 * nose - .016 * hollow - .004 * mouth
+    R = R * (1 - .16 * np.clip((np.abs(A) - 60) / 40, 0, 1) * np.clip(-(F + 5) / 35, 0, 1))      # there is no neck
+    P = c + D * R[..., None]
+    old = np.random.default_rng(4)
+    l = .86 + .10 * gaussian_filter(old.normal(size=A.shape), 1.6) / .18 * np.clip((60 - F) / 30, 0, 1) - .10 * np.clip(-F / 60, 0, 1)
+    l = l - .20 * (mouth & (np.round(A / 4) % 2 == 0)) - .5 * gap
+    l = l * (1 - .55 * hollow) * (1 - np.clip(1.25 * eyes, 0, 1)) * (1 - np.clip(1.25 * nose, 0, 1))
+    l[:, -1] = l[:, 0]
+    n = len(a)
+    q = (np.arange(len(f) - 1)[:, None] * n + np.arange(n - 1)).ravel()
+    t = Thing()                                                                        # nobody sees the inside
+    t.add(P.reshape(-1, 3), np.stack([.02 + .96 * np.clip(l, 0, 1), np.full(l.shape, BONE)], 2).reshape(-1, 2), np.concatenate([np.stack(k, 1) for k in ((q, q + 1, q + n), (q + 1, q + n + 1, q + n))]))
     return t
 
 
@@ -708,7 +721,7 @@ def build():
     head, dressed = Rest('hero').dressed('body/head'), Rest('hero').dressed('coat/coat')
     parts, on, seg = great_helm(head)
     t, _, arm, side, kg = pauldron(dressed)
-    parts['knight_skull'] = (skull(old, head), .8)
+    parts['knight_skull'] = (skull(head), .8)
     for k, (t, kg, on, seg, b) in {**{k: (t, kg, on, seg, head) for k, (t, kg) in parts.items()}, 'pauldron': (t, kg, arm, side, dressed)}.items():
         P, N, U, F = t.done(40)
         mid = (P.min(0) + P.max(0)) / 2
@@ -720,6 +733,7 @@ def build():
     mid = (P.min(0) + P.max(0)) / 2
     made['knight_plate'] = (P - mid, N, U, F)
     nums['knight_plate'] = dict(on=on, seg=SI[seg], at=[round(float(v), 4) for v in mid - dressed.joint(on)], kg=6.0)
+    nums['knight_skull']['bare'] = True                                                # bone, whatever the colour of the iron over it
     for k in nums:
         nums[k]['balls'] = balls(made[k][0], 5 if k in ('shield', 'plate') else 3)
     t, d = dagger()
