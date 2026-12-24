@@ -1,6 +1,6 @@
 // The grimoire: every single thing one can find in the game, chapter after chapter. Nothing is listed by hand that is listed somewhere else: whatever is added to the game has its page here at once.
 //   key     'arms.epee': the chapter and the thing. It never changes, a profile remembers it
-//   of      what kind of page: how it is laid out (src/ui/book.js)      T    where its words are      art   its picture
+//   of      what kind of page: how it is laid out (src/ui/book.js)      T    where its words are      art   its picture, public/assets/ui/book/<art>.webp (tools/book_shots.mjs, tools/book.py)
 //   big     few on a page, because one wants to look at them
 import * as T from './texts.js';
 import { LANDS } from './biomes.js';
@@ -15,9 +15,9 @@ import { ITEMS, LAID, PIECES, TRINKETS } from './items.js';
 import { BONES, SPELLS } from './spells.js';
 import { CARDS } from './cards.js';
 
-const { BOOK } = T, scenes = Object.keys(T.BOOK.places), SCENE = 'scene_';
+const { BOOK } = T, scenes = Object.keys(T.BOOK.places);
 // Who is met on the road and has no entry in meets.js.
-const ROAD = { marchand: 'pedlar', dame: 'dame', chien: 'dog', ...Object.fromEntries(Object.keys(SIGNS).map((k) => [k, k])) };
+const ROAD = ['marchand', 'dame', 'chien', ...Object.keys(SIGNS)];
 const FOES = [...Object.keys(ENEMIES).filter((k) => !ENEMIES[k].beast), 'assise'], BEASTS = Object.keys(ENEMIES).filter((k) => ENEMIES[k].beast), BOSSES = ['chevalier', 'precedent', 'noble'];
 
 const list = (id, ids, words, more) => ids.map((k) => ({ key: `${id}.${k}`, id: k, get T() { return words(k); }, ...more?.(k) }));
@@ -25,7 +25,7 @@ const things = (id, ids, words) => ({ id, of: 'thing', list: list(id, ids, words
 export const CHAPTERS = [
   ...LANDS.map((l) => ({ id: l, of: 'place', big: true, list: list(l, scenes.filter((k) => k.startsWith(l + '_')), (k) => ({ name: BOOK.places[k], line: T.SIGHTS[k]?.lines[0] || '' }), (k) => ({ art: 'place_' + k })) })),
   { id: 'fires', of: 'place', big: true, list: list('fires', scenes.filter((k) => k.startsWith('feu_')), (k) => ({ name: BOOK.places[k], line: T.SIGHTS[k]?.lines[0] || '' }), (k) => ({ art: 'place_' + k })) },
-  { id: 'people', of: 'person', big: true, list: [...list('people', Object.keys(MEETS), (k) => T.VOICES[k] || T.ENCOUNTERS[k], (k) => ({ art: SCENE + MEETS[k].art })), ...list('people', Object.keys(ROAD), (k) => BOOK.people[k], (k) => ({ art: ({ dame: 'book_dame', passant: 'book_passant', fresque: 'book_fresque' })[k] || SCENE + ROAD[k] }))] },
+  { id: 'people', of: 'person', big: true, list: [...list('people', Object.keys(MEETS), (k) => T.VOICES[k] || T.ENCOUNTERS[k], (k) => ({ art: 'person_' + k })), ...list('people', ROAD, (k) => BOOK.people[k], (k) => ({ art: 'person_' + k }))] },
   { id: 'foes', of: 'foe', big: true, list: list('foes', FOES.filter((k) => !BOSSES.includes(k)), (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },
   { id: 'beasts', of: 'foe', big: true, list: list('beasts', BEASTS, (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },
   { id: 'bosses', of: 'foe', big: true, list: list('bosses', BOSSES, (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },

@@ -1,12 +1,12 @@
 import { ear, hand } from './icons.js';
 import { dimmer } from './press.js';
 
-// Sound and vibration: an ear, a hand. Lit, or scratched out.
+// Sound and vibration: an ear, a hand. Lit, or scratched out. top: one under the other at the top on the left, because the corner on the right leads to who he is (book.js).
 export function switches(ui, el, top = false) {
   const list = [['sound', ear, 'left', ui.texts.UI.sound]];
-  if (typeof navigator !== 'undefined' && navigator.vibrate && matchMedia('(pointer:coarse)').matches) list.push(['vibration', hand, 'right', ui.texts.UI.vibration]);
-  return list.map(([key, make, side, label]) => {
-    const b = document.createElement('button'), i = make(); b.type = 'button'; b.className = 'icon'; b.style[side] = `calc(10px + var(--${side[0]}))`; b.style[top ? 'top' : 'bottom'] = `calc(8px + var(--${top ? 't' : 'b'}))`; b.append(i.canvas);
+  if (typeof navigator !== 'undefined' && navigator.vibrate && matchMedia('(pointer:coarse)').matches) list.push(['vibration', hand, top ? 'left' : 'right', ui.texts.UI.vibration]);
+  return list.map(([key, make, side, label], n) => {
+    const b = document.createElement('button'), i = make(); b.type = 'button'; b.className = 'icon'; b.style[side] = `calc(10px + var(--${side[0]}))`; b.style[top ? 'top' : 'bottom'] = `calc(${top ? 8 + n * 72 : 8}px + var(--${top ? 't' : 'b'}))`; b.append(i.canvas);
     let ink = 1; const show = () => { b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', !!ui.settings[key]); i.set(0.8 * ink, !ui.settings[key]); };
     b.ink = (v) => { if (v !== ink) { ink = v; show(); } }; show();
     b.addEventListener('pointerdown', (e) => e.stopPropagation());

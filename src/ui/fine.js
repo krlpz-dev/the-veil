@@ -35,6 +35,8 @@ export const picture = (ui, t) => keep(`${t.kind === 'weapon' ? 'arm' : 'thing'}
   sheet ||= await fetch(base + 'things.json').then((r) => r.json()); const a = sheet.arms[t.id], up = await tinted(base + 'arms.webp', { x: a.x, w: a.w, h: a.h, under: sheet.tall, solid: true, gain: 1.1 }), c = canvas(up.height, up.width), g = c.getContext('2d');
   g.setTransform(0, 1, -1, 0, c.width, 0); g.drawImage(up, 0, 0); return c;
 });
+// A page of the grimoire (tools/book.py).
+export const engraved = (ui, art) => keep('book ' + art, () => tinted(`${ui.base}ui/book/${art}.webp`, { h: 400, cut: false, gain: 0.96 }));
 export const engraving = (ui, art) => keep('card ' + art, () => tinted(`${ui.base}ui/cards/${art}.webp`, { cut: false }));
 
 export const carved = (ui) => keep('wood', async () => { const img = await image(ui.base + 'ui/frame.webp'), w = img.width, h = img.height, a = read(img, 0, 0, w, h), c = canvas(w, h), g = c.getContext('2d'), o = g.createImageData(w, h), E = Math.round(w * 0.128); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (Math.min(x, y, w - 1 - x, h - 1 - y) < E) ink(o.data, i, a[i * 4 + 1]); g.putImageData(o, 0, 0); return c; });

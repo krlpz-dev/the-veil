@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""The pictures of the grimoire (public/assets/ui/book/<art>.webp, 320x400, one grey tone per point): places, people, foes.
+Usage: book.py <plates> <captures> <paintings> [name ...]
+  plates     the private folder of engravings: scene_<place>.webp in colour, plate_v_*, plate_r_* and plate_<foe>.webp
+  captures   <place>.jpg, pictures of the game itself, for the places that have no scene_ there yet
+  paintings  <foe>.png, painted for the book"""
+import os, re, sys
+import numpy as np
+from PIL import Image, ImageFilter
+PLATES, SHOTS, FOES = sys.argv[1:4]; only = set(sys.argv[4:]); ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); OUT = ROOT + '/public/assets/ui/book/'; os.makedirs(OUT, exist_ok=True)
+W, H = 320, 400
+y, x = np.mgrid[0:H, 0:W]; far = np.hypot((x / W - .5) * 2, (y / H - .5) * 2)
+# Scenes that are spread out: kept whole. The others are looked at from nearer.
+WIDE = {'foret_puits', 'foret_steles', 'foret_coupe', 'foret_bord', 'foret_pupitre', 'foret_absents', 'cour_plis', 'foret_genoux', 'foret_gibet', 'ruines_rebord', 'ruines_colonnade', 'ruines_gibets', 'cour_audience', 'cour_releve', 'cour_supplice', 'cour_garde', 'cour_citerne', 'cour_metier', 'cour_cercueils', 'cour_chantier', 'cour_forge'}
+def save(t, name): Image.fromarray((np.clip(t, 0, 1) * 255).astype('uint8')).convert('RGB').save(f'{OUT}{name}.webp', quality=62, method=6)
+def cut(im, box): w, h = im.size; return im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
+# Grey tones, stretched, the small contrasts brought out, and it comes out of the dark. lo, hi: percentiles. edge: how far the dark reaches in
+def grave(im, lo=12, hi=99.3, near=.55, rim=(1.28, .75), blur=24, power=1.05):
+    a = np.asarray(im.convert('RGB').resize((W * 2, H * 2), Image.LANCZOS)).astype('float32') @ np.array([.5, .3, .2], 'float32')
+    l = Image.fromarray(a.clip(0, 255).astype('uint8')).filter(ImageFilter.MedianFilter(3)).resize((W, H), Image.LANCZOS); t = np.asarray(l).astype('float32'); n = np.asarray(l.filter(ImageFilter.GaussianBlur(blur))).astype('float32')
+    a, b = np.percentile(t, lo), np.percentile(t, hi); t, n = (np.clip((v - a) / (b - a), 0, 1) for v in (t, n)); return np.clip(t + (t - n) * near, 0, 1) ** power * np.clip((rim[0] - far) / rim[1], 0, 1) ** .8
+def want(n): return not only or n in only
+
+src = open(ROOT + '/src/data/texts.en.json').read(); import json; B = json.loads(src)['BOOK']
+for k in B['places']:
+    if not want('place_' + k): continue
+    f = next((p for p in (f'{SHOTS}/{k}.jpg', f'{PLATES}/scene_{k}.webp') if os.path.exists(p)), None)
+    if not f: print('no picture of', k); continue
+    im = Image.open(f); z = .97 if k in WIDE else .84 if k.startswith('village') else .8; save(grave(cut(im, ((1 - z) / 2, (1 - z) / 2, (1 + z) / 2, (1 + z) / 2)), power=.95), 'place_' + k)
+# People: the engraving there is of each of them, or a part of what the game shows
+MEETS = dict(re.findall(r"^  (\w+): \{[^\n]*?art: '(\w+)'", open(ROOT + '/src/data/meets.js').read(), re.M))
+for k in [*MEETS, 'marchand']:
+    f = next((p for p in (f'{PLATES}/plate_{c}_{k}.webp' for c in 'vr') if os.path.exists(p)), None)
+    if not f: print('no picture of', k); continue
+    if want('person_' + k): im = Image.open(f).convert('L'); save(np.asarray(im.crop((0, 0, im.width, im.height // 2)).resize((W, H), Image.LANCZOS)) / 255., 'person_' + k)
+UI = ROOT + '/public/assets/ui/'
+for k, f, box, how in [('dame', UI + 'title.webp', (.22, .13, .88, .594), dict(lo=1, rim=(1.7, .5), near=.2)), ('chien', UI + 'scene_dog.webp', (.02, .2, .98, .875), dict(lo=8)), ('passant', SHOTS + '/_passant.jpg', (.24, .085, .446, .291), dict(lo=8)), ('fresque', SHOTS + '/_fresque.jpg', (.32, .13, .76, .57), dict(lo=8))]:
+    if want('person_' + k): save(grave(cut(Image.open(f), box), **how), 'person_' + k)
+# Foes: painted for the book, or engraved already
+DARK = {}
+for k in B['foes']:
+    if not want('foe_' + k): continue
+    p, q = f'{FOES}/{k}.png', f'{PLATES}/plate_{k}.webp'
+    if os.path.exists(p): im = Image.open(p); w, h = im.size; t = (h - w * 1.25) / 2 / h; save(grave(cut(im, (0, max(0, t * .6), 1, max(0, t * .6) + w * 1.25 / h)), lo=22, near=.25, rim=(1.42, .55)), 'foe_' + k)
+    elif os.path.exists(q): im = Image.open(q).convert('L'); save(np.asarray(im.crop((0, 0, im.width, im.height // 2)).resize((W, H), Image.LANCZOS)) / 255., 'foe_' + k)
+    else: print('no picture of', k)

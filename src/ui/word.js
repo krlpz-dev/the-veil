@@ -28,15 +28,15 @@ function bitmap(text, face, width, left = false) {
 
 export class Word {
   // size: wished font size in css px (rounded to whole pixels of the screen). width: css px before the line breaks.
-  constructor(text, { face = 'small', size = 28, width = 360, seed = 1, tone = 250, worn = 0.42, dir = 1, left = false, red = false } = {}) {
-    this.text = text; this.o = { face, size, width, seed, tone, worn, dir, left, red }; this.ink = 0; this.gain = 1; this.drawn = '';
+  constructor(text, { face = 'small', size = 28, width = 360, seed = 1, tone = 250, worn = 0.42, dir = 1, left = false, red = false, pal = null } = {}) {
+    this.text = text; this.o = { face, size, width, seed, tone, worn, dir, left, red, pal }; this.ink = 0; this.gain = 1; this.drawn = '';
     this.el = document.createElement('span'); this.el.className = 'word';
     this.build();
   }
   build() {
     const { face, size, width, seed, tone, worn, dir, left } = this.o, f = FACES[face], k = Math.max(1, Math.round((size / f.em) * grid.dpr)), b = bitmap(this.text, face, (width * grid.dpr) / k - 6, left);
     if (!this.sheet) { this.sheet = new Sheet(b.w, b.h, k); this.el.append(this.sheet.canvas); } else this.sheet.resize(b.w, b.h, k);
-    const t = (this.tone = new Uint8Array(b.w * b.h));
+    this.lines = b.lines; const t = (this.tone = new Uint8Array(b.w * b.h));
     for (let i = 0; i < t.length; i++) if (b.on[i]) t[i] = tone;
     // The lead was not flat: some letters took less ink at the bottom.
     for (let y = 0, i = 0; y < b.h; y++) for (let x = 0; x < b.w; x++, i++) if (t[i]) t[i] *= 1 - 0.16 * hash(Math.floor(x / 9), 0, seed + 5) * ((y % (b.h / b.lines)) / (b.h / b.lines));
@@ -48,6 +48,6 @@ export class Word {
   set(ink = this.ink, gain = this.gain) { this.ink = ink; this.gain = gain; this.draw(); return this; }
   draw() {
     const s = this.sheet, key = `${Math.round(this.ink * 60)}|${Math.round(this.gain * 30)}`; if (key === this.drawn) return; this.drawn = key;
-    print(s.px, this.tone, null, s.w, s.h, { ink: this.ink, order: this.order, gain: this.gain, pal: this.o.red ? BLOOD : COLD }); s.put();
+    print(s.px, this.tone, null, s.w, s.h, { ink: this.ink, order: this.order, gain: this.gain, pal: this.o.pal || (this.o.red ? BLOOD : COLD) }); s.put();
   }
 }

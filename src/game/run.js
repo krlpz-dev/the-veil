@@ -291,7 +291,7 @@ export class Run {
     if (ctx.net) ui.whisper(null);        // nobody can raise him any more
     const dim = (k) => { const out = k > LAST ? (k - LAST) / (1 - LAST) : 0; stage.post.dying = k; stage.post.desat = clamp(t / 1.2) * 0.12; stage.lights.dark = Math.max(0.7 * clamp(t / 2), out); stage.lights.exposure = 1 + 0.6 * clamp(t / 2); stage.gaze.left = 1 - out; this.zoom = 1.1 + 0.35 * smooth(clamp(t / 8)); };
     yield (dt) => { t += this.hurry ? dt * 3 : dt; dim(LAST * smooth(t / 2)); return t >= 1.3; };
-    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins }).then(() => { over = true; });
+    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins, pages: this.g.chronicle?.news.length || 0 }).then(() => { over = true; });
     yield (dt) => {
       t += dt; const u = t - STAYS;
       dim(u < 0 ? LAST * smooth(t / 2) : u < 0.5 ? LAST + (1 - LAST) * easeIn(u / 0.5, 1.6) : u < 1.3 ? 1 : 1 - (1 - LAST) * smooth((u - 1.3) / 1.4));

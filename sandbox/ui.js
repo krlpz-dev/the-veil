@@ -9,6 +9,9 @@ import { AudioBox } from '../src/audio/audio.js';
 import { Things, thing } from '../src/game/things.js';
 import { Growth } from '../src/game/growth.js';
 import { Wounds } from '../src/game/wounds.js';
+import { Profile } from '../src/game/profile.js';
+import { CHAPTERS } from '../src/data/book.js';
+import { FEATS } from '../src/data/feats.js';
 import { SEG } from '../src/anim/skeleton.js';
 
 const q = new URLSearchParams(location.search), still = q.get('still') === '1', $ = (id) => document.getElementById(id), canvas = $('game'), log = $('log');
@@ -45,8 +48,15 @@ function somebody({ give = ['casque', 'dent', 'fiole', 'bague', 'cloche', 'corde
 
 const finds = [['relic:main'], ['weapon:epee', 'wear:coat', 'wear:boots', 'wear:hood', 'item:herbs'], ['weapon:fourche'], ['item:flask'], ['trinket:letter'], ['weapon:or', 'relic:page', 'item:salve']], items = (l) => l.map((s) => { const [kind, id] = s.split(':'); return { kind, id }; });
 let turn = 0, deaths = 7;
+// Somebody who has played a good deal: a page out of `every`, a deed out of as many. fresh: how many of the pages he has not looked at.
+function known({ every = 2, fresh = 6, name = 'Aldric' } = {}) {
+  const p = new Profile(null, () => Date.UTC(2026, 11, 12)); let i = 0; for (const c of CHAPTERS) for (const e of c.list) if ((i++ * 7) % (every * 3) < 3) p.finds(e.key); i = 0; for (const id in FEATS) if ((i++ * 5) % (every * 4) < 3) p.earns(id);
+  for (const [k, v] of Object.entries({ lives: 34, ends: 3, kills: 412, parries: 96, hours: 11.4, km: 41.2, 'arm.epee': 160, 'kill.frais': 88, 'kill.gueux': 41, severs: 30, chests: 22 })) p.add(k, v); p.most('level', 17); const keep = new Set(p.p.fresh.filter((_, n) => n % 9 === 0).slice(0, fresh)); for (const k of [...p.p.fresh]) if (!keep.has(k)) p.looked(k); p.rename(name); return (ui.profile = p);
+}
 const SHOW = {
-  title: (o) => ui.title({ deaths: 7, ...o }),
+  honours: (o = {}) => { known(); for (const id of o.ids || ['kills_50', 'looks_4']) ui.honours(id); },
+  book: (o = {}) => { known(o); ui.open('title', 'black'); return ui.book({ at: o.at }); }, 'book, empty': () => { ui.profile = new Profile(null); ui.open('title', 'black'); return ui.book(); },
+  title: (o) => { known(); return ui.title({ deaths: 7, ...o }); },
   'title, open': () => ui.title({ deaths: 23, open: true }),
   whisper: (o = {}) => ui.whisper(o.text || texts.HUNT.signs[turn++ % texts.HUNT.signs.length], { dur: 2.4, ...o }),
   take: (o = {}) => { somebody(o); const { things } = ui.who, at = (x, y) => () => ({ x: innerWidth * x, y: innerHeight * y }); return ui.take({ items: items(o.items || finds[turn++ % finds.length]), from: at(0.6, 0.66), to: at(0.45, 0.62), finds: (t) => things.finds(t), keep: (t) => things.accept(t) !== null, leave: (t) => say(`thrown away: ${t.id}`) }); },

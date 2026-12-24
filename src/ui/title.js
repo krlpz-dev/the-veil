@@ -1,5 +1,6 @@
 import { Word } from './word.js';
 import { switches } from './pause.js';
+import { door } from './book.js';
 import { tongues } from './tongue.js';
 import { Vapour } from './vapour.js';
 import { choose, kept as song, noted, wanted } from './song.js';
@@ -7,7 +8,7 @@ import { choose, kept as song, noted, wanted } from './song.js';
 // Somebody in white stands in a wood at night, beside a great trunk, turned towards whoever is there. One guesses a face under the cloth, and that it breathes. The wind never lets go of her veils.
 // One touch on the word: the wind takes her away in her own light, the ends of the cloth first, her face and her heart last, and the light takes everything.
 //   el.begin()   the same without a touch: the first of them has begun, on another phone.  el.white: a promise, kept when there is nothing but white.
-// The corner at the bottom right belongs to ui.party (party.js), the one at the bottom left to the language (tongue.js). The white stays until somebody takes it: the words (tale.js), or the game (ui.reveal).
+// The corner at the top right opens his profile (book.js), the one at the bottom right belongs to ui.party (party.js), the one at the bottom left to the language (tongue.js). The white stays until somebody takes it: the words (tale.js), or the game (ui.reveal).
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const COMES = 3.2, BREATHES = 4.8;                                            // the light climbs on her, from the ground to her face; from one breath to the next
@@ -30,7 +31,7 @@ export async function title(ui, { open = false, ready = null } = {}) {
   const listen = ui.choice(texts.SONG.listen, null, { size: Math.min(56, ui.vh * 0.06), seed: 4 }); if (deaf) { word.style.display = 'none'; el.append(listen); for (const n of ['pointerup', 'click']) el.addEventListener(n, hears); }
   const lay = () => {
     const { vw, vh } = ui, head = document.createElement('div'); name?.el.parentElement?.remove(); sw.forEach((s) => s.remove()); air.fit(vw, vh); word.style.top = `${Math.round(vh * foot() - ui.safe.b * 0.7)}px`;
-    head.className = 'mid'; head.style.top = `${Math.round(vh * 0.041 + ui.safe.t * 0.8)}px`; name = new Word(texts.TITLE || 'The Veil', { face: 'big', size: Math.min(vw * 0.24, vh * 0.115, 118), worn: 0.6, tone: 255, seed: 29, dir: 2, width: vw }); head.append(name.el); sw = switches(ui, el, true); el.append(head); listen.style.cssText = low(foot()) + 'pointer-events:none'; told = '';
+    head.className = 'mid'; head.style.top = `${Math.round(vh * 0.041 + ui.safe.t * 0.8)}px`; name = new Word(texts.TITLE || 'The Veil', { face: 'big', size: Math.min(vw * 0.24, vh * 0.115, 118), worn: 0.6, tone: 255, seed: 29, dir: 2, width: vw }); head.append(name.el); sw = [...switches(ui, el, true), door(ui, el, { icon: 'profile', css: 'right:calc(10px + var(--r));top:calc(8px + var(--t))' })]; el.append(head); listen.style.cssText = low(foot()) + 'pointer-events:none'; told = '';
   };
   lay(); el.keys = { ok: () => (deaf ? hears() : word.click()) }; ui.party?.mount?.(el, { call: word });
   const own = tongues(ui, el, () => { for (const [b, text] of [[word, call()], [listen, texts.SONG.listen]]) b.says(text); el.refit(); }); el.refit = () => { lay(); acc = 1; ui.party?.refresh?.(true); };
@@ -52,7 +53,7 @@ export async function title(ui, { open = false, ready = null } = {}) {
   const paint = () => { air.lady({ t, ...s, touch, tall: 1 + 0.03 * (1 - Math.exp(-t / 40)) }); };
   const stop = clock.add((dt, age) => {
     if (ui.screen !== el) return false; if (born < 0) born = age; if (left < 0) { name.set(smooth(0.2, 1.5, age)); (deaf ? listen : word).word.set(smooth(1.2, 2.1, age - born), word.on ? 1.5 : 0.94 + 0.1 * Math.sin(age * 1.9)); for (const b of sw) b.ink(smooth(1.6, 2.2, age)); own.ink(smooth(1.6, 2.2, age)); if (knows) tells(); if (deaf && ui.audio?.song?.on) hears(); }
-    if (here < 0 || deaf) return; t += dt; here += dt; if (dark > 0) { dark = Math.max(0, dark - dt * 3); air.canvas.style.opacity = 1 - dark; }
+    if (here < 0 || deaf || el.covered) return; t += dt; here += dt; if (dark > 0) { dark = Math.max(0, dark - dt * 3); air.canvas.style.opacity = 1 - dark; }
     touch[2] += ((held ? 1 : 0) - touch[2]) * Math.min(1, dt * (held ? 4 : 1.6)); const come = clamp(here / (ui.still ? 0.4 : COMES)), to = Math.min(ease.smooth(come), kept ? 1 : 0.12 + 0.66 * clamp(ui.progress || 0));
     if (air.deep) s.deep += (smooth(0.3, 1, come) - s.deep) * Math.min(1, dt * 1.5);                    // the dark round her was full of trees
     s.rise += (to - s.rise) * Math.min(1, dt * 3.5); s.breath = Math.sin((t / BREATHES) * Math.PI * 2) * smooth(0.2, 1, come);                    // the light stops on its way up while the night is not there yet, and her face is the last thing it finds

@@ -17,6 +17,8 @@ import { joins } from './join.js';
 import { Scene } from './scene.js';
 import { trade } from './trade.js';
 import { unveils } from './unveil.js';
+import { book } from './book.js';
+import { honours } from './honour.js';
 import { vision } from './vision.js';
 import { dip } from './dip.js';
 import { meet } from './meet.js';
@@ -88,6 +90,9 @@ export class UI {
   // What he puts into the black: dip.js.
   dip(o) { return this.guard(dip(this, o), null); }
   // What he sees when he comes in: vision.js.
+  // The grimoire, over whatever is open: book.js. profile: whose (src/game/profile.js).
+  book(o) { return Promise.resolve(book(this, o)).catch((e) => { console.error('[ui]', e); }); }
+  honours(id) { try { honours(this, id); } catch (e) { console.error('[ui]', e); } }
   unveils(o) { return this.guard(unveils(this, o), null); }
   vision(o) { return this.guard(vision(this, o), null); }
   // Whoever one comes across: meet.js.

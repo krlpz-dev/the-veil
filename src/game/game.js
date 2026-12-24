@@ -32,7 +32,7 @@ export class Game {
     const ctx = this.ctx = {
       hero: null, enemies: [], world: null, flow: null, build: null, node: null, rng: makeRng(1),
       stage: kit.stage, audio: kit.audio, ui: kit.ui, input: kit.input, bus, feel: kit.feel, phys: kit.phys, kit,
-      assets: kit.assets, meta: kit.meta.loadMeta(), profile: kit.profile || profile, run: null, relics: null, growth: null, things: null, magic: null, mind: null, director: null, net: null, time: 0,
+      assets: kit.assets, meta: kit.meta.loadMeta(), profile: kit.profile || kit.ui.profile || profile, run: null, relics: null, growth: null, things: null, magic: null, mind: null, director: null, net: null, time: 0,
       makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts), makeDog: () => kit.newDog?.(this.ctx.stage) ?? new Dog(),
       scorch: (e, dmg) => this.scorch(e, dmg),
     };
@@ -43,8 +43,9 @@ export class Game {
     ctx.director = new kit.Director(ctx);
     this.juice = new Juice(this); this.trace = new Trace(ctx);
     this.run = ctx.run = new Run(this); this.chronicle = new Chronicle(ctx, ctx.profile);
-    ctx.ui.who = this.who();
+    ctx.ui.who = this.who(); ctx.ui.calm = () => this.run.playing && !(ctx.director.engaged > 0);
     this.off = [
+      ctx.profile.on((e) => { if (e.what === 'done') ctx.ui.honours?.(e.id); }),
       bus.on('dodge', (e) => { if (e.perfect && e.hero === ctx.hero && ctx.hero.onPerfect(e.attacker)) { ctx.relics.onPerfect(); bus.emit('perfect', { hero: ctx.hero, attacker: e.attacker }); } }),
       bus.on('hurt', (e) => { if (e.hero === ctx.hero) this.wounded(e); }), bus.on('plunge', (e) => { if (e.hero === ctx.hero) this.plunges(e); }),
       bus.on('kill', (e) => { if (e.target.team !== 'hero') this.killed(e); }),

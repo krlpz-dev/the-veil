@@ -9,6 +9,7 @@ import { KEY, Profile, cleanProfile, merge } from '../src/game/profile.js';
 import { CHAPTERS, PAGES, entry, foePage, pageOf } from '../src/data/book.js';
 import { FEATS, KINS } from '../src/data/feats.js';
 import { JEWELS } from '../src/data/jewels.js';
+import { MARKS } from '../src/ui/marks.js';
 import { SCENES } from '../src/world/scenes.js';
 import { campNames } from '../src/world/camps.js';
 import { ENEMIES } from '../src/data/enemies.js';
@@ -68,3 +69,8 @@ test('a life writes in it: a place, an enemy, a weapon, a wound, and the end', (
 });
 
 test('a jewel appears when its deed is done', () => { const p = fresh(); JEWELS.test = { deed: 'kills_1' }; try { assert.ok(p.opens('oeil') && !p.opens('test')); p.add('kills'); assert.ok(p.opens('test')); assert.equal(p.state({ key: 'jewels.test', id: 'test', jewel: true }), 'seen'); } finally { delete JEWELS.test; } });
+
+test('every page has its picture, every deed too', () => {
+  for (const c of CHAPTERS) for (const e of c.list) if (e.art) assert.ok(fs.existsSync(`public/assets/ui/${c.of === 'card' ? 'cards' : 'book'}/${e.art}.webp`), `${e.key} has no picture: make ${e.art} with tools/book_shots.mjs and tools/book.py`);
+  for (const id in FEATS) assert.ok(MARKS.includes(FEATS[id].icon), `${id}: there is no icon ${FEATS[id].icon} in src/ui/marks.js`);
+});

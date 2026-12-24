@@ -3,6 +3,7 @@ import { attributes } from './attributes.js';
 import { closer } from './closer.js';
 import { deck } from './deck.js';
 import { copy, picture } from './fine.js';
+import { door } from './book.js';
 import { cross } from './icons.js';
 import { switches } from './pause.js';
 import { Sheet, grid } from './press.js';
@@ -156,7 +157,7 @@ export async function pack(ui, { tab = last } = {}) {
     for (const o of sets) { o.el.style.display = o === g ? '' : 'none'; o.live?.remove(); o.live = null; } if (i < 2 && first) lid.x = lid.to; else if (i < 2 && !ui.still) audio?.stone?.('grind', { dur: 0.36, gain: 0.3, rate: 0.85 });
     if (i === 3) g.live = attributes(ui, g.el); if (i === 4) g.live = deck(ui, g.el); all(); if (g !== was || first) clock.run(0.16, (k) => { g.el.style.opacity = k; });
   }
-  const signs = switches(ui, el), x = cross(), shut = make('button', 'icon'); x.set(0.9); shut.type = 'button'; shut.setAttribute('aria-label', P.close); shut.style.cssText = `right:calc(6px + var(--r));top:calc(${tight ? -6 : 2}px + var(--t));z-index:3`; shut.append(x.canvas); shut.onlit = (on) => x.set(on ? 1.4 : 0.9); const back = () => { if (near) near.shut?.(); else leave(); }; ui.tap(shut, back, { sound: 'ui_confirm' }); el.append(shut);
+  const signs = switches(ui, el), x = cross(), shut = make('button', 'icon'); x.set(0.9); shut.type = 'button'; shut.setAttribute('aria-label', P.close); shut.style.cssText = `right:calc(6px + var(--r));top:calc(${tight ? -6 : 2}px + var(--t));z-index:3`; shut.append(x.canvas); shut.onlit = (on) => x.set(on ? 1.4 : 0.9); const back = () => { if (near) near.shut?.(); else leave(); }; ui.tap(shut, back, { sound: 'ui_confirm' }); el.append(shut); door(ui, el, { icon: 'book', css: `right:calc(66px + var(--r));top:calc(${tight ? -6 : 2}px + var(--t));z-index:3` });
   signs.forEach((b, i) => { b.style.cssText = `left:calc(${i * 48 + 4}px + var(--l));top:calc(${tight ? -6 : 2}px + var(--t));width:56px`; });
 
   // ---- time

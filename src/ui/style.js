@@ -154,6 +154,51 @@ const CSS = `
 .veil .rise::before{content:"";position:absolute;inset:-26px;opacity:var(--k,0);background:radial-gradient(closest-side,rgba(226,214,176,.8),rgba(200,205,170,.3) 48%,rgba(190,205,170,0))}
 .veil .gain{filter:drop-shadow(0 0 3px #0b0b0c) drop-shadow(0 0 6px #0b0b0c)}
 .veil .gain .word{display:block;margin:2px 0 0 -3px}
+.veil .tome{position:absolute;inset:0;z-index:6;pointer-events:auto;touch-action:none;overflow:hidden;perspective:1900px}
+.veil .tome::before{content:"";position:absolute;inset:0;background:#070909;opacity:var(--k,0)}
+.veil .bound{position:absolute;transform-style:preserve-3d}
+.veil .boards{position:absolute;inset:0;background-size:100% 100%;filter:brightness(.62);border-radius:3px 7px 7px 3px}
+.veil .edges{position:absolute;background:repeating-linear-gradient(90deg,#8e8876 0 1px,#4f4c41 1px 2px,#6f6a5a 2px 3px);border-radius:0 3px 3px 0}
+.veil .lid{position:absolute;inset:-1px;transform-origin:0 50%;backface-visibility:hidden}
+.veil .leaf{position:absolute;overflow:hidden;transform-origin:0 50%;backface-visibility:hidden;background-size:100% 100%;color:#1a1d1a;font-size:18px;line-height:1.2;border-radius:0 3px 3px 0}
+.veil .leaf::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,12,11,.9),rgba(10,12,11,.55));opacity:var(--s,0)}
+.veil .leaf .word{margin:0 auto}
+.veil .top5{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 62px 0 68px;box-sizing:border-box}
+.veil .top5 span:not(.word){margin-top:2px;color:#3c4039;font-size:18px;font-variant-numeric:lining-nums}
+.veil .tome .icon{z-index:3}
+.veil .foot5{position:absolute;left:50%;bottom:0;height:52px;line-height:52px;width:120px;margin-left:-56px;text-align:center;color:#3c4039;font-size:17px;font-variant-numeric:lining-nums;pointer-events:none}
+.veil .cell5{position:absolute;padding:0;display:block;color:inherit}
+.veil .cell5 .art5{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(closest-side,#1c2826,#0b0e0e);box-shadow:0 0 0 1px #11140f,0 0 0 3px #a59e88,0 0 0 4px #2b2e28;overflow:hidden}
+.veil .cell5.black5 .art5,.veil .cell5.wet5 .art5{overflow:visible}
+.veil .cell5.black5 .art5{background:none;box-shadow:none}
+.veil .cell5 .blot5{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.veil .cell5 .dim5{opacity:.5}
+.veil .cell5 .name5{position:absolute;left:-7px;right:-7px;bottom:0;display:flex;justify-content:center;text-align:center;text-wrap:balance;font-size:17px;line-height:1.08}
+.veil .cell5 .name5 canvas{margin-top:4px}
+.veil .rows5{position:absolute;display:flex;flex-direction:column}
+.veil .row5{display:flex;align-items:center;width:100%;padding:0;text-align:left;font-size:20px;font-variant-numeric:lining-nums;position:relative}
+.veil .row5 i{flex:1;margin:6px 9px 0;height:2px;background:repeating-linear-gradient(90deg,#4a4d44 0 1.5px,transparent 1.5px 6px);opacity:.75}
+.veil .row5 span{white-space:nowrap}
+.veil .row5 b{font-weight:400;white-space:nowrap}
+.veil .row5.new5::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-3px;width:7px;height:7px;border-radius:50%;background:#1a1d1a}
+.veil .row5.lit{opacity:.6}
+.veil .deed5{display:flex;align-items:center;gap:13px;position:absolute;left:0;right:0}
+.veil .deed5>div{flex:1;min-width:0}
+.veil .deed5 h4{font-weight:400;font-size:20px;line-height:1.1;color:#141713}
+.veil .deed5 p{font-size:16.5px;line-height:1.13;color:#33372f;margin-top:2px;text-wrap:pretty}
+.veil .deed5.not5 h4{color:#363a32}
+.veil .deed5 .far5{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:15px;line-height:1;color:#3c4039;font-variant-numeric:lining-nums}
+.veil .far5 em{flex:1;max-width:150px;height:3px;background:rgba(26,29,26,.25);position:relative}
+.veil .far5 em i{position:absolute;left:0;top:0;bottom:0;background:#1a1d1a}
+.veil .name6{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;min-width:180px;padding:6px 14px}
+.veil .name6 small{font-size:16px;color:#3c4039;margin-top:3px;border-bottom:1px solid #3c403988;line-height:1.1}
+.veil .tome input{position:absolute;left:12%;width:76%;height:50px;border:0;border-bottom:2px solid #1a1d1a;border-radius:0;background:rgba(207,198,174,.35);font:28px/1.1 VeilText,Georgia,serif;color:#141713;text-align:center;outline:none;pointer-events:auto;-webkit-user-select:text;user-select:text;touch-action:auto}
+.veil .last5{position:absolute;display:flex;justify-content:center;gap:12px}
+.veil .honour{position:absolute;left:0;right:0;top:calc(22px + var(--t));display:flex;align-items:center;justify-content:center;gap:13px;pointer-events:none;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c;font-size:18px;line-height:1.15}
+.veil .honour div{max-width:62%}
+.veil .honour p{margin-top:1px}
+.veil .honour .dots{filter:drop-shadow(0 0 3px #0b0b0c) drop-shadow(0 0 7px #0b0b0c)}
+.veil .icon.new5::after{content:"";position:absolute;right:13px;top:14px;width:8px;height:8px;border-radius:50%;background:#e2d9c0;box-shadow:0 0 5px #0b0b0c}
 .veil .turn{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:34px;background:#0c0c0d;pointer-events:auto;z-index:9;font-size:22px}
 .veil .turn .dots{transform:rotate(90deg);margin:14px}
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){.veil .turn{display:flex}}
