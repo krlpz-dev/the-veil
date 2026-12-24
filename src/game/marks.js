@@ -1,6 +1,6 @@
 import { yawOf, clamp } from '../core/mathx.js';
 import { offer, take } from './loot.js';
-import { pocket } from './pockets.js';
+import { given, pocket } from './pockets.js';
 import { better, luck, outfit, outfits, purse, remedy, used } from './start.js';
 import { growing, timber, wooden } from './nooks.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -77,6 +77,7 @@ export class Marks {
   }
   fills(m) {
     const { run } = this; if (m.who === 'haul') { m.items = offer(run, 3, { weapon: 0.5 }); m.coins = TRUNK[0] + Math.floor(run.rng.next() * TRUNK[1]); return; }
+    if (m.who === 'plateau') { m.items = given(run, 8); this.ctx.bus.emit('deed', { of: 'plateau' }); return; }
     const all = (m.who === 'chest' ? ['hoard', 'bag'] : [m.who]).map((who) => pocket(run, who)).filter(Boolean); m.items = all.filter((t) => t.kind); m.coins = all.reduce((n, t) => n + (t.coins || 0), m.who === 'chest' ? 3 : 0);
   }
   // It has been emptied: the clothes are gone, the stones have been pushed aside.

@@ -69,7 +69,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.plateau?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -252,6 +252,8 @@ export class Net {
   on_fire(m, a) { this.ctx.run.fires?.told(m, a.seat); }
   // How far the chest has been drawn, or that it has been left there.
   on_haul(m) { this.ctx.run.haul?.told(m); }
+  // The wind has dropped, or it is back (game/plateau.js).
+  on_plateau(m) { this.ctx.run.plateau?.told(m); }
 
   // ---- time ------------------------------------------------------------------------------------------------------------
   step(dt) {

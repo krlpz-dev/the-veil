@@ -18,6 +18,15 @@ export const SCENES = {
     const l = d.lanes[0], p = d.first('cairn', [[C.x + C.side * C.r * 0.5, C.z - C.r * 0.3], [C.x + C.side * C.r * 0.6, C.z]], { s: 0.95, gap: 0.3, hide: 40 }); d.landmark = p || { x: C.x, z: C.z };
     const road = []; for (let s = l.total * 0.9; s > 0.5; s -= 1) { const q = d.at(s / l.total); if (q.z > d.entry.z + 0.5) break; road.push([Math.round(q.x * 100) / 100, Math.round(q.z * 100) / 100]); } d.marks.passer = road;      // he goes out by where one comes in
   } },
+  // Bare rock, a chest, and those who go round it. On that ground nothing grows and nobody has walked away: game/plateau.js.
+  plateau: { form: 'plateau', faces: 'terre', kinds: [], run(d, C, splat) {
+    const { r } = d, { x, z } = C, R = 5.2, flip = r.chance(0.5), step = d.node.step ?? 5, n = step < 4 ? 5 : step < 7 ? 6 : 7, a0 = r.range(0, 6.28), bed = [];
+    d.landmark = { x, z }; d.marks.plateau = { x: +x.toFixed(2), z: +z.toFixed(2), r: R, chest: { x: +x.toFixed(2), z: +(z - 0.2).toFixed(2), flip } }; d.alone(x, z - 0.2, 0.9); d.light('moon', x, z, { radius: 7.5, intensity: 0.85, far: true });
+    splat.dab(x, z, R * 1.12, 2, 1, d.noise, 1.1); splat.dab(x, z, R * 0.8, 1, 0.45, d.noise, 1.5);
+    for (const [a, q] of [[0.7, 3.9], [2.9, 3.2], [4.7, 4.1]]) { const u = x + Math.sin(a0 + a) * q, v = z + Math.cos(a0 + a) * q, p = d.put('corpse_lying', u, v, { s: 1, gap: 0.2, hide: 40 }); if (p) { bed.push(p); d.decal('stain', p.x, p.z + 0.05, 1.7, { alpha: 0.8 }); } }
+    for (let k = 0; k < n; k++) { const a = a0 + (k / n) * 6.28 + r.range(-0.2, 0.2), q = [2.1, 3.9, 3][k % 3] + r.range(-0.15, 0.15); d.spawns.push({ type: k % 3 === 1 ? 'frais_f' : 'frais', x: +(x + Math.sin(a) * q).toFixed(2), z: +(z + Math.cos(a) * q).toFixed(2), yaw: +(a + 1.57).toFixed(2), group: k, trigger: 'near', weapon: null, pose: 'stand', ...(k % 3 !== 0 && { weak: true }), rounds: { x: +x.toFixed(2), z: +z.toFixed(2), r: +q.toFixed(2), v: +r.range(0.5, 0.75).toFixed(2) } }); }
+    d.reserve(x, z, R); d.alone(x, z, R - 0.4);
+  } },
   // One board for each man the sea has kept. The last ones are for people who had never been on it.
   chapelle: { faces: 'terre', kinds: ['page', 'silence', 'solitude'], run(d, C, splat) {
     const { r } = d, s = C.side, w = 2.75, stands = (x, z) => { let n = 0; for (let k = -w; k <= w; k += 0.5) if (d.clear(x + k, z, 0.4) && d.depth(x + k, z) > -0.6) n++; return n; };      // against the rock, where the whole wall has room

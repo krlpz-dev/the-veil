@@ -12,7 +12,7 @@ export class Brain {
     this.gap = 0; this.steps = 0; this.walks = false; this.beat = 0; this.drift = 0; this.pace = 1; this.ask = 0; this.stuck = 0; this.dodgeWall = 0; this.wallSide = 1;
   }
   go(state, until = 0) { this.state = state; this.t = 0; this.until = until; const f = this['on_' + state]; if (f) f.call(this); return this; }
-  step(dt) { this.t += dt; if (this.e.spawn?.court && this.ctx.crown?.moves(this, dt)) return; if (this.state === 'dormant' && this.e.spawn?.goes) return this.passes(dt); if (this.state === 'dormant' && this.e.spawn?.trance) return this.entranced(dt); if (this.state === 'dormant' && this.e.spawn?.hauls !== undefined && this.ctx.haul?.on) return this.hauls(dt); if (this.dims) this.e.body.fade?.(this.dims = 0); this[this.state](dt); }
+  step(dt) { this.t += dt; if (this.e.spawn?.court && this.ctx.crown?.moves(this, dt)) return; if (this.state === 'dormant' && this.e.spawn?.goes) return this.passes(dt); if (this.state === 'dormant' && this.e.spawn?.trance) return this.entranced(dt); if (this.state === 'dormant' && this.e.spawn?.rounds) return this.roams(dt); if (this.state === 'dormant' && this.e.spawn?.hauls !== undefined && this.ctx.haul?.on) return this.hauls(dt); if (this.dims) this.e.body.fade?.(this.dims = 0); this[this.state](dt); }
 
   // --- events, called by the Enemy
   noticed() { this.go('turn'); }              // it has just understood that you are here
@@ -46,6 +46,11 @@ export class Brain {
   entranced(dt) {
     const e = this.e, c = this.ctx.build?.marks?.circle; e.rest(); e.eyesTo = 0; e.nerves = 0; if (!c) return;
     if (!e.called) { e.stop(); e.pose(e.spawn.pose); e.turnTo(Math.atan2(c.x - e.x, c.z - e.z), 0.3); } else if (this.goTo(c.x, c.z, 0.85, dt) < 0.3) e.stop();
+  }
+  // One of those who go round the plateau (game/plateau.js), always the same way, each at his own distance from the middle. He looks at the ground in front of him: whoever crosses it in front of him is seen, whoever walks behind him is not.
+  roams(dt) {
+    const e = this.e, { x, z, r, v } = e.spawn.rounds, a = Math.atan2(e.x - x, e.z - z), far = Math.hypot(e.x - x, e.z - z) - r, b = a + Math.PI / 2 + clamp(far * 0.8, -0.8, 0.8);
+    e.rest(); e.run(this.round(b, dt), v); if (e.suspicion > 0.45) { e.stop(); e.watch(); } if (e.suspect(dt)) e.notice();
   }
   // One of those who draw the great chest (game/haul.js). He walks where the rope lets him walk. Somebody beside him, or somebody in front of him long enough, and he lets go of it.
   hauls(dt) {

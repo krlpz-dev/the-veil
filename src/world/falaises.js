@@ -16,24 +16,26 @@ import { way } from './foret.js';
 const SIZE = { solitude: [18, 36, 41], meute: [18, 38, 44], silence: [18, 30, 35], embuscade: [18, 38, 44], feu: [17, 28, 31], page: [17, 28, 31] };
 const RADIUS = { solitude: 4.2, meute: 5.3, silence: 4.3, embuscade: 4.7, feu: 4.5, page: 4.3 };
 // bord: the path follows the edge. corniche: it has been cut in the rock itself, two men wide. pointe: it crosses a headland, with the sea on both sides. lande: the edge of the meadow, low banks and dry walls.
+// plateau: wide, flat and bare, and the path only goes along the edge of it. bare: the radius of the ground where nothing grows (src/game/plateau.js).
 // rock, sea: metres of flat land beyond the path, on each side. high: how high the land goes up. bays: how many times it draws back. coves: how many times the sea has bitten.
 const FORMS = {
   bord: { calm: 0.9, wide: [1.8, 2.15], rock: [0.3, 1.5], sea: [0.15, 1.3], high: [2.3, 3.1], bays: [2, 3], coves: 3 },
   corniche: { calm: 1, wide: [1.5, 1.72], rock: [0.1, 0.4], sea: [0.05, 0.5], high: [3, 3.6], bays: [1, 2], coves: 4 },
   pointe: { calm: 0.75, wide: [1.75, 2.1], rock: [0.2, 1.2], sea: [0.2, 1.3], high: [2.1, 2.9], bays: [1, 2], coves: 3, cape: true },
   lande: { calm: 0.8, wide: [1.9, 2.35], rock: [0.8, 2.4], sea: [0.9, 2.4], high: [1.1, 1.7], bays: [2, 3], coves: 2 },
+  plateau: { calm: 0.22, wide: [1.75, 1.95], rock: [0.2, 0.7], sea: [0.2, 0.8], high: [1.2, 1.6], bays: [0, 0], coves: 2, size: [28, 42, 45], bare: 5.2 },
 };
 const SUITS = { solitude: ['bord', 'bord', 'pointe', 'lande', 'corniche'], meute: ['lande', 'bord', 'lande'], silence: ['pointe', 'bord', 'corniche'], embuscade: ['corniche', 'bord', 'corniche'], feu: ['lande', 'bord'], page: ['bord'] };
 const ONCE = /^(menhir|spyglass|firebasket|rope_stake|cage|shelter|rock_steps|cart|cairn)$/;                    // one of each is enough
 
 export function falaises(node, meta) {
   if (node.scene === 'chateau') return chateau(node, meta);
-  const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.abyss = true; d.limit = 126; d.earth = 1;
+  const plain = SCENES.falaises[node.scene]?.form === 'plateau', [W, l0, l1] = plain ? FORMS.plateau.size : SIZE[node.kind], d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.abyss = true; d.limit = 126; d.earth = 1;
   const name = node.scene && SCENES.falaises[node.scene] ? node.scene : r.pick(sceneNames('falaises', kind, node.exits.length)), scene = SCENES.falaises[name]; d.scene = name;
   const form = d.form = scene.form || node.form || r.pick(SUITS[kind]), T = FORMS[form]; d.refuses = (id) => ONCE.test(id) && d.props.some((p) => p.id === id);
 
   // 1. the way, the land, what goes up beside it
-  const C = way(d, 'sentier', { calm: T.calm, wide: () => r.range(...T.wide), radius: { [kind]: RADIUS[kind] } }), F = d.field(), k = d.sea = scene.faces === 'mer' ? C.side : scene.faces === 'terre' ? -C.side : r.sign();   // d.sea: on which side it is
+  const C = way(d, 'sentier', { calm: T.calm, wide: () => r.range(...T.wide), radius: { [kind]: plain ? T.bare + 1.7 : RADIUS[kind] }, uc: plain ? 0.44 : undefined }); if (plain) apart(d, C, T.bare); const F = d.field(); const k = d.sea = scene.faces === 'mer' ? C.side : scene.faces === 'terre' ? -C.side : r.sign();   // d.sea: on which side it is
   land(d, F, C, T); widens(d, F); d.land(F, 0.06); d.reserve(d.entry.x, d.entry.z, 1.7); d.open(); raise(d, C, T);
 
   // 2. what this place is about
@@ -46,6 +48,8 @@ export function falaises(node, meta) {
 }
 
 // ---------------------------------------------------------------- the land
+// The middle of the plateau, as far from the way as it takes for whoever stays on it never to walk on the bare ground.
+function apart(d, C, bare) { const off = () => d.lanes.reduce((m, l) => l.reduce((n, q) => Math.min(n, Math.hypot(q[0] - C.x, q[1] - C.z)), m), 99); while (off() < bare + 1.15) C.x += C.side * 0.1; }
 // The same way, wider on one side: k = +1 to the right. The width is never the same twice.
 const beside = (d, l, k, [a, c], ch) => l.filter((_, i) => i % 2 === 0 || i === l.length - 1).map(([x, z, w]) => { const m = lerp(a, c, clamp(0.5 + d.noise(x, z, 5, ch) * 0.75)); return [x + (k * m) / 2, z, w + m / 2]; });
 function land(d, F, C, T) {

@@ -1,4 +1,6 @@
-import { rarity } from '../data/taint.js';
+import { IMBUED, rarity } from '../data/taint.js';
+import { RELICS } from '../data/relics.js';
+import { WEAPONS } from '../data/weapons.js';
 import { DARK, FOUND } from '../data/wear.js';
 import { BONES, SPELLS } from '../data/spells.js';
 import { TRINKETS, VESSELS } from '../data/items.js';
@@ -46,6 +48,15 @@ const BLACK = 0.12, THEIRS = 4;
 const VIAL = 0.35;
 // Which one: what he does not know himself comes first.
 export const bone = (magic, rng) => { const l = Object.keys(BONES), n = l.filter((id) => !magic?.knows(BONES[id].spell)); return thing(rng.pick(n.length && rng.chance(0.7) ? n : l)); };
+
+// What the Void gives back in one of the great rare places: something that has been in it, and one of their bones. When they are several it is the same for all of them, whatever each of them has already. of: which question this is (run.dice).
+export function given(run, of, most = true, black = true) {
+  const { things, magic } = run.ctx, rng = run.dice(of), was = run.rng, items = []; run.rng = rng; try {
+    if (most) { const l = IMBUED.filter((id) => id !== 'or' && !RELICS[id]?.alone && !WEAPONS[id]?.poor && (run.shared || (!run.offered.has(id) && !things.has(id)))); if (l.length) { const id = rng.pick(l); run.offered.add(id); items.push(thing(id)); } else items.push(...offer(run, 1, { dark: 9 })); }
+    if (black) items.push(bone(run.shared ? null : magic, rng));
+  } finally { run.rng = was; }
+  return items;
+}
 
 // { coins: n }, { kind, id }, { page: true }, or null. Nothing that he has no place for, except what is worth making some room.
 export function pocket(run, who) {

@@ -296,6 +296,7 @@ export class Director {
   // ------------------------------------------------------------ fear
   onKill({ target, result, other, attacker }) {
     if (!target || target.team !== 'dead') return;
+    if (result?.kind === 'eye') { this.kills++; return; }                                    // it made no noise, and nobody has done it (plateau.js)
     if (attacker?.def?.beast || (attacker?.team === 'dead' && attacker.quarry === target)) { for (const o of this.ctx.enemies) if (o !== target && o.alive && !o.aware && !o.asleep && !o.still && Math.hypot(o.x - target.x, o.z - target.z) < 5) o.suspicion = Math.max(o.suspicion, 0.45); return; }      // between them: he has nothing to do with it, and it is quickly over
     this.kills++;
     if (!other) this.heard(6);

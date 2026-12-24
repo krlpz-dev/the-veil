@@ -878,6 +878,10 @@
       "name": "A page on a lectern, behind a low wall.",
       "lines": []
     },
+    "falaises_plateau": {
+      "name": "A wide bare plateau over the sea, with a chest in the middle of it.",
+      "lines": []
+    },
     "crypte_gisants": {
       "name": "Stone figures, lying on their tombs.",
       "lines": []
@@ -3412,6 +3416,10 @@
       "name": "The Whole Village",
       "line": "Outlast everyone the bell has called."
     },
+    "plateau_1": {
+      "name": "In the Open",
+      "line": "Open the chest of the bare plateau."
+    },
     "crown_1": {
       "name": "The Gold Circlet",
       "line": "Take what lies on the empty throne."
@@ -3474,6 +3482,7 @@
       "falaises_marches": "The Steps in the Rock",
       "falaises_dos": "The Shape in the Grass",
       "falaises_pupitre": "The Reading in the Wind",
+      "falaises_plateau": "The Bare Plateau",
       "crypte_gisants": "The Effigies",
       "crypte_cierges": "The Room of Candles",
       "crypte_ossuaire": "The Ossuary",

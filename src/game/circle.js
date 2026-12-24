@@ -1,12 +1,7 @@
 import { clamp, lerp } from '../core/mathx.js';
 import { hash } from '../core/rng.js';
 import { ENEMIES } from '../data/enemies.js';
-import { IMBUED } from '../data/taint.js';
-import { WEAPONS } from '../data/weapons.js';
-import { RELICS } from '../data/relics.js';
-import { bone } from './pockets.js';
-import { offer } from './loot.js';
-import { thing } from './things.js';
+import { given } from './pockets.js';
 
 // The circle, in the wood (scenes.foret.js): some of the flayed stand round a breach that was there before him, their heads back, and all of them sway together. They keep it where it is, and it keeps them. They neither see nor hear him.
 //   sways   he can walk past them. While he is there and watches, one of them walks into the black, then another one, and it comes a little higher each time
@@ -98,10 +93,7 @@ export class Circle {
 
   // What stays when it is down: something that has been in there, and one of their bones. When they are several it is the same for all of them, whatever each of them has already. In front of the body: under it nobody would see them.
   leaves(e) {
-    if (!e?.spawn?.many) return; const { run } = this, { things, magic } = this.ctx, rng = run.dice(7), was = run.rng; run.rng = rng; const items = []; try {
-      if (e.spawn.many > 1) { const l = IMBUED.filter((id) => id !== 'or' && !RELICS[id]?.alone && !WEAPONS[id]?.poor && (run.shared || (!run.offered.has(id) && !things.has(id)))); if (l.length) { const id = rng.pick(l); run.offered.add(id); items.push(thing(id)); } else items.push(...offer(run, 1, { dark: 9 })); }
-      items.push(bone(run.shared ? null : magic, rng));
-    } finally { run.rng = was; }
+    if (!e?.spawn?.many) return; const { run } = this, items = given(run, 7, e.spawn.many > 1);
     const { director, world } = this.ctx, z = e.z + 1.15, m = run.marks.add('rest', director.kit.onFloor(e.x, z, world) ? { x: e.x, z } : e); Object.assign(m, { items, after: 1.6, falls: true, uid: 'circle' }); run.marks.hears(m);
   }
 
