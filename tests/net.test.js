@@ -91,6 +91,14 @@ test('the dead knight gets up for both of them, and loses his helmet and his lif
   } finally { await h.close(); }
 });
 
+test('the two who fight over the chest do the same on both phones, and whoever is helped shares it with both', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, B = 'const B = T.game.run.brawl, o = T.ctx.hero, [p, q] = B.men; o.auto = null; '; try {
+    await all(h, "T.game.run.rare = 'vivants'"); await begin(h); await all(h, B + 'T.game.god = true; o.place(B.at.to.x + (T.party.me ? 1 : -1), B.at.to.z + 6, Math.PI)'); await h.run(2.5);
+    let l = await all(h, B + 'return [B.state, B.men.length, p.x, p.z, !!p.strings, !!q.strings]'); assert.deepEqual(l.map((k) => [k[0], k[1]]), [['fight', 2], ['fight', 2]]); assert.ok(Math.hypot(l[0][2] - l[1][2], l[0][3] - l[1][3]) < 0.8); assert.ok(l[0][4] !== l[1][4] && l[0][4] === l[0][5], 'one phone moves both of them');
+    await all(h, B + 'B.struck.add(p)'); await all(h, B + 'if (!p.strings) { p.lastBy = o; p.perish(0, 1, 0.5, "flesh"); }'); await h.run(1); l = await all(h, B + 'return [B.state, p.alive, q.alive, q.aware]'); assert.deepEqual(l, [['shares', false, true, false], ['shares', false, true, false]]); await errors(h);
+  } finally { await h.close?.(); }
+});
+
 test('the second sword: it is between her and the one who has taken it, and the others watch', async () => {
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, D = 'const D = T.game.run.duel, o = T.ctx.hero, e = D.her; o.auto = null; '; try {
     await all(h, "T.game.run.rare = 'epee'"); await begin(h); await all(h, D + 'T.game.god = true; o.place(D.at.to.x + (T.party.me ? 3 : 0.6), D.at.to.z + 1.2, Math.PI)'); await h.run(0.5);

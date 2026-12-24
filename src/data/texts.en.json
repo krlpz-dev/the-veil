@@ -1206,6 +1206,9 @@
     "village_tocsin": {
       "name": "The Alarm Bell",
       "lines": []
+    },
+    "village_vivants": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -1287,6 +1290,12 @@
     "won": "Her sword is yours.",
     "lost": "She lets you live and leaves with your best weapon.",
     "spared": "She lets you live and walks away."
+  },
+  "BRAWL": {
+    "line": "Two men are fighting over an open chest and neither looks at you.",
+    "seen": "They saw your hand in the chest.",
+    "shares": "He lowers his sword and leaves you half of the chest.",
+    "betrays": "He sees that you can barely stand and raises his sword."
   },
   "RIFT": {
     "signs": [
@@ -3608,6 +3617,7 @@
       "feu_tombes": "The Fire between the Tombs",
       "cour_boss": "The Last Courtyard",
       "village_tocsin": "The Alarm Bell",
+      "village_vivants": "Two Living Men",
       "erudits_neige": "The Ledge",
       "erudits_montee": "The Lost Nobles",
       "erudits_chateau": "The Door",
@@ -3758,6 +3768,10 @@
       "dueliste": {
         "name": "The Duellist",
         "line": "A noblewoman who kneels and waits for someone to take her second sword."
+      },
+      "vivant": {
+        "name": "Exhausted Man",
+        "line": "He is still human and fights over a chest with the man who travelled with him."
       },
       "noble": {
         "name": "Veiled Noble",

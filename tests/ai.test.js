@@ -9,7 +9,7 @@ import { PACE } from '../src/actors/player.js';
 import { Rules } from '../sandbox/ai/rules.js';
 
 const DT = 1 / 120;
-const TYPES = ['frais', 'frais_f', 'gueux', 'ancien', 'abomination', 'precedent', 'dueliste', 'noble', 'bouclier', 'moignon', 'courtisan', 'garde', 'geant', 'longues', 'gueule', 'maudit', 'chevalier', 'loup', 'sanglier'];
+const TYPES = ['frais', 'frais_f', 'gueux', 'ancien', 'abomination', 'precedent', 'dueliste', 'vivant', 'noble', 'bouclier', 'moignon', 'courtisan', 'garde', 'geant', 'longues', 'gueule', 'maudit', 'chevalier', 'loup', 'sanglier'];
 const alone = (type, o = {}) => { const s = new Sim({ seed: o.seed ?? 3, level: null, weapon: o.weapon }); s.enter(yard(o.kind || 'solitude', [{ type, x: 0, z: 2, yaw: 0, group: 0, trigger: 'hunt', ...o.spawn }], o.yard)); s.hero.place(o.x ?? 0, o.z ?? 6, Math.PI); return s; };
 const tame = (e) => { e.brain.step = () => {}; e.cancel(); e.setPhase('free'); e.noticedAt = -9; };
 const run = (s, t, each) => { for (let i = 0; i < t / DT; i++) { s.step(DT); each?.(i * DT); } };

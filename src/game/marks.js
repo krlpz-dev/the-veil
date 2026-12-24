@@ -267,7 +267,7 @@ export class Marks {
   // ---- where his things are ---------------------------------------------------------------------------------------------
   // The lid goes up, and what is inside comes up with it. Each thing he touches is on him at once. What he leaves stays there.
   *chest(m) {
-    if (!this.reaches(m.uid)) return; const { hero, stage } = this.ctx, run = this.run, look = (z, zoom) => run.look(m.x * 0.6 + hero.x * 0.4, m.z - z, 1, zoom); run.hold(); look(0.5, 1.35); yield* comes(this.ctx, m); if (m.lock && !m.open && !(yield* this.unlocks(m))) return; if (m.who && !m.open && this.has(m.uid)) this.fills(m);
+    if (!this.reaches(m.uid)) return; const { hero, stage } = this.ctx, run = this.run, look = (z, zoom) => run.look(m.x * 0.6 + hero.x * 0.4, m.z - z, 1, zoom); run.hold(); look(0.5, 1.35); yield* comes(this.ctx, m); if (m.lock && !m.open && !(yield* this.unlocks(m))) return; if (m.who === 'brawl' && this.has(m.uid)) run.brawl.opens(m); else if (m.who && !m.open && this.has(m.uid)) this.fills(m);
     if (m.open) { look(3.1, 1.5); leans(hero, m); yield 0.55; } else { m.open = true; this.ctx.bus.emit('deed', { of: 'chests' }); yield* opens(this.ctx, m, (what) => { this.yields(m, what); if (what === 'gives') look(3.1, 1.5); }); }
     if (m.coins) { if (this.has(m.uid)) yield* this.gives({ coins: m.coins }, m); m.coins = 0; if (m.items.length) yield 1.5; }
     yield* this.lays(m); run.lines.busy = Math.max(run.lines.busy, 2.7); run.lines.weight = 1;

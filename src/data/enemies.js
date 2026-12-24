@@ -187,6 +187,10 @@ export const ENEMIES = {
   dueliste: {
     char: 'hero', height: 1.74, hp: 10, walk: 1.5, run: 3.9, acc: 20, brake: 26, turn: 9, radius: 0.32, mass: 1, poise: 1, sight: 10, fov: 1.4, budget: 4, weapons: ['serment'], voice: null, mute: true, living: true,      // living: nothing shines in his eyes
   },
+  // Two men who are still men, and who fight over a chest: game/brawl.js. duels: what one of their blows does to the other one, who parries half of it and hardly bleeds any more.
+  vivant: {
+    char: 'hero', height: 1.79, hp: 2, walk: 1.35, run: 2.9, acc: 14, brake: 20, turn: 7, radius: 0.32, mass: 1, poise: 0, sight: 10, fov: 1.4, budget: 2, slow: 1.2, duels: 0.085, voice: null, mute: true, living: true,
+  },
   noble: {
     char: 'noble', height: 2.0, hp: 18, walk: 1.4, run: 4.4, gaits: [1.5, 2.8], acc: 6, brake: 10, turn: 6, radius: 0.38, mass: 2, poise: 3, sight: 30, fov: 3.2, budget: 12, weapons: ['or'],
     blows: {

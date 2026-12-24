@@ -1081,6 +1081,9 @@
     },
     "village_tocsin": {
       "lines": []
+    },
+    "village_vivants": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -1162,6 +1165,12 @@
     "won": "Son épée est à vous.",
     "lost": "Elle vous laisse en vie et part avec votre meilleure arme.",
     "spared": "Elle vous laisse en vie et s’en va."
+  },
+  "BRAWL": {
+    "line": "Deux hommes se battent pour un coffre ouvert et aucun ne vous regarde.",
+    "seen": "Ils ont vu votre main dans le coffre.",
+    "shares": "Il baisse son épée et vous laisse la moitié du coffre.",
+    "betrays": "Il voit que vous tenez à peine debout et lève son épée."
   },
   "RIFT": {
     "signs": [
@@ -3483,6 +3492,7 @@
       "feu_tombes": "Le feu entre les tombes",
       "cour_boss": "La dernière cour",
       "village_tocsin": "Le tocsin",
+      "village_vivants": "Deux vivants",
       "erudits_neige": "La corniche",
       "erudits_montee": "Les nobles égarés",
       "erudits_chateau": "La porte",
@@ -3633,6 +3643,10 @@
       "dueliste": {
         "name": "La duelliste",
         "line": "Une femme noble qui attend, à genoux, que quelqu’un prenne sa seconde épée."
+      },
+      "vivant": {
+        "name": "Homme épuisé",
+        "line": "Il est encore humain et se bat pour un coffre contre celui qui l’accompagnait."
       },
       "noble": {
         "name": "Noble voilé",

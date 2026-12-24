@@ -35,6 +35,9 @@ export class Precedent extends Brain {
     if (e.spawn.pose === 'seat') this.state = 'seated';
   }
 
+  // Whom he fights: you, or somebody else (Enemy.rival).
+  get foe() { return this.e.against || this.ctx.hero; }
+
   // --- before
   // Head down, both feet on the ground, what he had under him. He knows. He lets you come.
   seated(dt) {
@@ -65,7 +68,7 @@ export class Precedent extends Brain {
   get worn() { return clamp((this.e.now - this.e.noticedAt - 7) / 25); }
   on_mirror() { this.patience = lerp(3.2, 1.1, this.how.rush) * this.rng.range(0.8, 1.3) * (1 - 0.5 * this.worn); }
   mirror(dt) {
-    const e = this.e, h = this.ctx.hero, I = this.hand.ideal, { rush } = this.how; this.cool(dt);
+    const e = this.e, h = this.foe, I = this.hand.ideal, { rush } = this.how; this.cool(dt);
     if (!this.whole) { this.bare(dt); return; }
     e.watch();
     const ux = e.dx / e.d, uz = e.dz / e.d, along = h.vx * ux + h.vz * uz, ax = h.vx - along * ux, az = h.vz - along * uz;
@@ -89,7 +92,7 @@ export class Precedent extends Brain {
   cool(dt) { this.rollIn -= dt; this.guardIn -= dt; }
   // What you have just begun, or just finished.
   read() {
-    const e = this.e, h = this.ctx.hero, was = this.seen; if (h.phase === was) return false;
+    const e = this.e, h = this.foe, was = this.seen; if (h.phase === was) return false;
     this.seen = h.phase;
     if (h.phase === 'wind' && e.d < 2.7) { if (this.fend(h.loading)) return true; if (this.rng.chance(0.45)) return this.strike(0); }
     if (h.phase === 'recover' && e.d < this.far + 0.5 && this.rng.chance(0.7)) return this.strike(this.how.load + 0.2);

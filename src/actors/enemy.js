@@ -63,7 +63,7 @@ export class Enemy {
     this.body.owner = this; this.kin = kind.of || type; this.board = spawn.board ?? kind.iron ?? 0; for (const n of new Set([...(spawn.wears || kind.wears || []), ...ironOf(spawn.look)])) this.body.fasten?.(n);
     if (kind.grown) this.body.graft?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.steel) this.body.steel?.uniforms?.uTint?.value.set(...kind.steel); if (kind.plates) this.body.plates?.(kind.plates, kind.edge); if (kind.holds) this.body.bring?.(kind.holds); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
     const made = /^([a-z]+)_(out|kept)$/.exec(spawn.pose || ''); if (made && this.body.asset?.clips?.skel) poses(this.body.asset, made[1]);          // a way of being there that nobody recorded (anim/beside.js)
-    this.sworn = null; this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
+    this.sworn = this.rival = null; this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
     this.stain = this.hunter ? STAIN : !back ? 0 : spawn.own ? MIRROR : far ? FAR : WORN; if (kind.stain) this.stain = Math.max(this.stain, kind.stain); if (this.stain) this.body.veil?.(this.stain);
     if (spawn.missing) this.body.lose(spawn.missing);
     if (this.hunter) this.emerge();
@@ -124,8 +124,11 @@ export class Enemy {
 
   // ------------------------------------------------------------ senses
   // What it goes after: the hero, or one of the others, or the place where he was struck out, or the last noise when it has nothing left to see him with.
+  // rival: somebody else than him, for as long as he lives. Who that is, the scene says (game/brawl.js).
+  get against() { return this.rival?.alive ? this.rival : null; }
   get hunts() { return this.quarry?.alive ? this.quarry : null; }
-  get prey() { return this.hunts || (this.astray > 0 ? this.trace : this.blind ? this.director.sound : this.ctx.hero); }
+  get prey() { return this.against || this.beyond; }
+  get beyond() { return this.hunts || (this.astray > 0 ? this.trace : this.blind ? this.director.sound : this.ctx.hero); }
   sense(dt) {
     const h = this.prey;
     this.dx = h.x - this.x; this.dz = h.z - this.z;
@@ -181,7 +184,7 @@ export class Enemy {
     this.asleep = false;
   }
   // Where to walk when the straight line is closed.
-  way() { const q = this.hunts, f = q ? this.director.trail(q) : (this.def.plows && this.director.through) || (this.radius > 0.6 && this.director.wide) || this.ctx.flow; if (!f) return null; const o = this._way; o.x = o.z = o.d = 0; f.dir(this.x, this.z, o); return o.x || o.z ? o : null; }
+  way() { if (this.against) return null; const q = this.hunts, f = q ? this.director.trail(q) : (this.def.plows && this.director.through) || (this.radius > 0.6 && this.director.wide) || this.ctx.flow; if (!f) return null; const o = this._way; o.x = o.z = o.d = 0; f.dir(this.x, this.z, o); return o.x || o.z ? o : null; }
 
   // ------------------------------------------------------------ wishes, used by the brains
   stop() { this.wx = this.wz = 0; }
@@ -288,13 +291,13 @@ export class Enemy {
     const base = this.blows[name];
     if (!base || this.blow || this.act || this.phase !== 'free' || this.fright > 0 || !this.alive) return false;
     const k = (o?.k ?? 1) * this.tempo;
-    const wind = base.wind * k + (o?.hold ?? 0);
-    if (!o?.free && !this.hunts && !this.director.may(this, wind)) return false;      // what they do to one another is no business of his
+    const wind = base.wind * k + (o?.hold ?? 0), { against } = this;
+    if (!o?.free && !against && !this.hunts && !this.director.may(this, wind)) return false;      // what they do to one another is no business of his
     const b = this._b, m = b.move = b.move && b.name === name ? b.move : Object.create(base);
     const mirror = o?.mirror ?? false;
     m.clip = o?.clip || base.clip || name; m.name = name;
     m.wind = wind; m.bite = b.bite = base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1) * (this.def.slow ? HEAVY : 1);
-    m.reach = base.reach; m.mirror = mirror;
+    m.reach = base.reach; m.mirror = mirror; m.dmg = against ? this.def.duels ?? Math.max(base.dmg, base.bite) : base.dmg;
     m.hands = this.armed ? null : mirror ? (base.hands === 'L' ? 'R' : base.hands === 'both' ? 'both' : 'L') : base.hands || 'R';
     b.name = name; b.t = 0; b.stage = 'wind'; b.wind = wind; b.hit = base.hit; b.end = base.end * (o?.end ?? 1);
     b.tell = Math.min(base.tell || 0.24, wind * 0.62); b.feint = o?.feint ? wind * this.rng.range(0.5, 0.62) : 0;
@@ -315,7 +318,7 @@ export class Enemy {
   advance(dt) {
     const b = this.blow; if (!b) return;
     b.t += dt; if (this.due > 0) this.due -= dt;
-    if (!b.cued && !b.move.wild && this.due <= CUE && !b.feint && b.stage !== 'recover') { b.cued = true; this.ctx.bus.emit('cue', { who: this, hand: b.move.hands === 'L' ? 'L' : 'R' }); }
+    if (!b.cued && !this.against && !b.move.wild && this.due <= CUE && !b.feint && b.stage !== 'recover') { b.cued = true; this.ctx.bus.emit('cue', { who: this, hand: b.move.hands === 'L' ? 'L' : 'R' }); }
     if (b.stage === 'wind') {
       if (!b.locked) {
         if (b.creep < 0 ? this.d < 2 : b.creep && this.d > this.radius + 0.9) { this.wx = Math.sin(this.yaw) * b.creep; this.wz = Math.cos(this.yaw) * b.creep; } else this.stop();

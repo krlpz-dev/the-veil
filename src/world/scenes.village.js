@@ -89,6 +89,13 @@ export const SCENES = {
     soot(d, splat, x, z, 2.6); d.decal('cracks', x, z + 0.4, 3, { alpha: 0.95 }); for (const [id, a, b, q] of [['slates', -2.1, 0.1, 0.9], ['beam', 2.2, 0.35, 0.9], ['rubble_b', -1.3, 0.75, 0.9], ['rubble_b', 1.35, 0.6, 0.8], ['timbers', 2.5, -1.1, 0.9]]) d.set(id, x + a, z + b, { s: q, gap: 0.05, hide: 14, over: true });
     lamp(d, x - 2.6, z + 1.5, x + 2.7, z + 1.5, x - 3, z + 0.6);
   } },
+  // Two men, a chest that is open, and nothing else in the square: src/game/brawl.js.
+  vivants: { form: 'place', idea: 'coffre', kinds: [], run(d, C, splat) {
+    const s = C.side, p = d.first('chest', [[C.x + s * C.r * 0.3, C.z - C.r * 0.42], [C.x + s * C.r * 0.45, C.z - C.r * 0.3], [C.x + s * C.r * 0.1, C.z - C.r * 0.5]], { s: 1, gap: 0.5, hide: 20, flip: s < 0, exact: true }); if (!p) return; d.props.splice(d.props.indexOf(p), 1);       // the game puts it there itself, open
+    const l = d.lanes[0], road = [], x = p.x - s * 1.5, z = p.z + 2.2, r2 = (v) => Math.round(v * 100) / 100; for (let k = d.uAt(p.z) * l.total + 1; k < l.total - 0.3; k += 1) { const q = d.at(k / l.total); if (d.exits.some((e) => q.z < e.z + 0.2)) break; road.push([r2(q.x), r2(q.z)]); }
+    d.landmark = { x, z }; d.reserve(x, z, 2.6); d.reserve(p.x, p.z + 0.9, 1); d.guard({ x, z }, 14); d.marks.brawl = { x: p.x, z: p.z, flip: !!p.flip, to: { x: r2(p.x), z: r2(p.z + 0.95) }, men: [{ x: r2(x - 1), z: r2(z + 0.3) }, { x: r2(x + 1), z: r2(z - 0.2) }], road };
+    soot(d, splat, x, z, 2.4); d.decal('stain', x - 0.5, z + 0.4, 1.4, { alpha: 0.6 }); lamp(d, p.x + s * 1.2, p.z + 0.2, p.x + s * 1.3, p.z + 0.9, p.x - s * 1.2, p.z - 0.3);
+  } },
   // Nobody opened the pen.
   enclos: { idea: 'auge', kinds: ['solitude', 'embuscade', 'silence'], run(d, C, splat) {
     const s = C.side, p = d.first('mule', [[C.x + s * C.r * 0.45, C.z - C.r * 0.1], [C.x + s * C.r * 0.65, C.z - C.r * 0.1], [C.x + s * C.r * 0.8, C.z]], { s: 1.05, gap: 0.2, hide: 40, flip: s > 0 }); if (!p) return; d.landmark = p; splat.dab(p.x + s * 0.4, p.z, 2.8, 1, 0.95, d.noise, 1.2); d.decal('stain', p.x, p.z + 0.2, 1.8, { alpha: 0.6 }); d.decal('puddle', p.x + s * 1.4, p.z - 0.9, 1.7);
