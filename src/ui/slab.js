@@ -3,7 +3,7 @@ import { GEAR, cutOf } from '../data/wear.js';
 import { load as sheets } from './prints.js';
 
 // The tomb, printed. On its lid, the man as they carved him, in what he really has on, with what he carries in the niches round him. Under the lid the same man, with nothing but a cloth.
-// Two engravings of one slab and his clothes: tools/ui_tomb.py. All the measures of tomb.json are in dots of those pictures.
+// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py. Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
 //
 //   fit(W, w)              cuts everything for a paper W dots wide and a slab of w
 //   lay(at, away)          puts each thing in its place, except those that are in the air. What he wears is on him
@@ -15,7 +15,7 @@ const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const REST = 0.84, LOW = 0.83;                                          // the size of a weapon that sleeps, and of what lies in the low niches
 // Where there is no niche: his hands, and what is on him.
 const NONE = { held: [231, 157, 100, 509], cape: [168, 8, 226, 112], top: [152, 120, 258, 214], legs: [180, 334, 202, 346] };
-const ON = ['top', 'legs', 'cape'], FALLS = { hood: 'hood_fall', cloak: 'cloak_fall', sheet: 'cloak_fall' }, OVER = { hood: 'hood', cloak: 'cape', mantle: 'cape', sheet: 'cape' }, SKIN = { top: 'shirt', legs: 'rags', cape: null };
+const ON = ['top', 'legs', 'cape'], FALLS = { hood: 'hood_fall', cloak: 'cloak_fall', sheet: 'cloak_fall' }, OVER = { cloak: 'cape', mantle: 'cape', sheet: 'cape' }, ALIKE = { blackmail: 'mail' }, SKIN = { top: 'shirt', legs: 'rags', cape: null };
 // Where he can be open: two ends and a point between them, in dots of the engraving. His left is on our right.
 const CUTS = { head: [[258, 76, 271, 95, 286, 112]], chest: [[298, 193, 322, 212, 347, 219], [306, 214, 324, 226, 342, 231]], armL: [[362, 138, 374, 160, 378, 188]], armR: [[196, 138, 184, 160, 180, 188]], legL: [[310, 376, 324, 400, 328, 434]], legR: [[252, 376, 238, 400, 234, 434]] };
 const NIGHT = (id) => { const d = GEAR[id]?.dye; return !!d && Math.max(...d) < 0.3; };                                    // a cloth that has almost no light left
@@ -25,16 +25,6 @@ let kept = null;
 const load = (base) => kept || (kept = (async () => {
   const [d, tomb, cloth, s] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), sheets(base)]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, cloth, ...s, sheet: s.d, d };
 })().catch((e) => { kept = null; throw e; }));
-
-// What the same cut is made of, over the engraving of the cloth: rings, scales, seams, hair, or smooth iron.
-function woven(o, page, w, h) {
-  const rings = page.startsWith('mail'), S = rings ? 7 : page === 'fur' ? 9 : 15; o.lineWidth = rings ? 1.7 : 2; if (rings || page === 'scales') { o.fillStyle = 'rgba(0,0,0,.42)'; o.fillRect(0, 0, w, h); }
-  if (page === 'iron') { const s = o.createLinearGradient(0, 0, w, 0); for (const [k, a] of [[0, 0], [0.3, 0.5], [0.42, 0.75], [0.56, 0.3], [1, 0]]) s.addColorStop(k, `rgba(235,235,235,${a})`); o.fillStyle = s; o.fillRect(0, 0, w, h); return; }
-  for (let y = 0, j = 0; y < h + S; y += S * 0.72, j++) for (let x = (j & 1) * S * 0.5; x < w + S; x += S) {
-    o.beginPath(); if (rings || page === 'scales') { o.strokeStyle = 'rgba(235,235,235,.62)'; o.arc(x, y, S * 0.5, 0.15, Math.PI - 0.15); } else if (page === 'fur') { o.strokeStyle = (x + j) % 2 < 1 ? 'rgba(235,235,235,.5)' : 'rgba(0,0,0,.6)'; const a = hash(x | 0, j, 3) - 0.5; o.moveTo(x, y); o.lineTo(x + a * 7, y + 9); } else { o.strokeStyle = 'rgba(0,0,0,.5)'; o.moveTo(x, y); o.lineTo(x + S * 0.5, y + S * 0.72); o.moveTo(x + S, y); o.lineTo(x + S * 0.5, y + S * 0.72); }
-    o.stroke();
-  }
-}
 
 export class Slab {
   constructor(base) { this.base = base; this.made = new Map(); }
@@ -53,22 +43,22 @@ export class Slab {
 
   // His stone, then his clothes, one over the other. A cape that has been in a breach is black on him too, and so is the sheet of a mirror.
   dress(at, away = new Set()) {
-    const id = (p) => { const t = at[p]; return t && !away.has(t) ? t.id : SKIN[p]; }, top = id('top'), legs = id('legs'), cape = id('cape'), dark = !!cape && !!at.cape?.black, key = [top, legs, cape, dark].join(); if (key === this.worn) return; this.worn = key; this.on = { top: cutOf(top), legs: cutOf(legs), cape: cutOf(cape) }; this.own = { top, legs, cape };
+    const id = (p) => { const t = at[p]; return t && !away.has(t) ? t.id : SKIN[p]; }, top = id('top'), legs = id('legs'), cape = id('cape'), dark = !!cape && !!at.cape?.black, key = [top, legs, cape, dark].join(); if (key === this.worn) return; this.worn = key; this.on = { top: this.cut(top), legs: this.cut(legs), cape: this.cut(cape) };
     const [w, h] = this.d.size, c = (this.man ||= document.createElement('canvas')), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h; g.drawImage(this.tomb, 0, 0, w, h, 0, 0, w, h);
-    this.fall = GEAR[cape]?.short ? null : FALLS[this.on.cape] || (GEAR[cape]?.falls ? 'cloak_fall' : null); const { on } = this, made = (i) => ({ page: GEAR[i]?.iron && !this.d.dress[i] ? 'iron' : GEAR[i]?.page, night: !!GEAR[i]?.void || NIGHT(i) || (i === cape && dark) });
-    for (const [name, i] of [[this.fall, cape], [on.legs, legs], [on.top, top], [OVER[on.cape], cape]]) { this.put(g, name, made(i)); if (name !== this.fall) this.over(g, i); } this.lid0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
+    const { on } = this, own = `${on.cape}_fall`, night = (i, p) => (i === cape && dark) || (on[p] !== i && (!!GEAR[i]?.void || NIGHT(i))); this.fall = this.d.dress[own] ? own : FALLS[on.cape] || null; this.over = OVER[on.cape] || on.cape;
+    for (const [name, i, p] of [[this.fall, cape, 'cape'], [on.legs, legs, 'legs'], [on.top, top, 'top'], [this.over, cape, 'cape']]) this.put(g, name, night(i, p)); this.lid0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
   }
-  // What is strapped over it has its own engraving.
-  over(g, id) { if (GEAR[id]?.iron) this.put(g, id); }
-  put(g, name, { page = null, night = false } = {}) {
-    const q = this.d.dress[name]; if (!q) return; if (!night && !page) { g.drawImage(this.cloth, q[0], q[1], q[2], q[3], q[4], q[5], q[2], q[3]); return; }
-    const c = document.createElement('canvas'), o = c.getContext('2d'); c.width = q[2]; c.height = q[3]; o.drawImage(this.cloth, q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); o.globalCompositeOperation = 'source-atop'; if (page) woven(o, page, q[2], q[3]); if (night) { o.fillStyle = `rgba(0,0,0,${page ? 0.6 : 0.76})`; o.fillRect(0, 0, q[2], q[3]); } g.drawImage(c, q[4], q[5]);
+  // Its own engraving, or that of what is cut like it.
+  cut(id) { return this.d.dress[id] ? id : ALIKE[id] || cutOf(id); }
+  put(g, name, night = false) {
+    const q = this.d.dress[name]; if (!q) return; if (!night) { g.drawImage(this.cloth, q[0], q[1], q[2], q[3], q[4], q[5], q[2], q[3]); return; }
+    const c = document.createElement('canvas'), o = c.getContext('2d'); c.width = q[2]; c.height = q[3]; o.drawImage(this.cloth, q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); o.globalCompositeOperation = 'source-atop'; o.fillStyle = 'rgba(0,0,0,.52)'; o.fillRect(0, 0, q[2], q[3]); g.drawImage(c, q[4], q[5]);
   }
   // The shape of what he has there, as large as the lid. Nothing on his shoulders: where it would be.
   mask(p) {
-    const { on } = this, own = p === 'held' ? this.at?.held?.id : on[p], key = `mask ${p} ${p === 'held' ? own : this.own[p]} ${p === 'cape' ? '' : on.cape} ${p === 'legs' ? on.top : ''} ${p === 'cape' ? this.fall : ''}`; if (this.made.has(key)) return this.made.get(key); let m;
+    const { on } = this, own = p === 'held' ? this.at?.held?.id : on[p], key = `mask ${p} ${own} ${p === 'cape' ? '' : on.cape} ${p === 'legs' ? on.top : ''} ${p === 'cape' ? this.fall : ''}`; if (this.made.has(key)) return this.made.get(key); let m;
     if (p === 'held') { m = new Uint8Array(this.w * this.h); const t = this.at?.held; if (t) { const { s, x, y } = this.spot(t, 'held'); for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const X = x + i, Y = y + j; if (X >= 0 && X < this.w && Y >= 0 && Y < this.h) m[Y * this.w + X] = s.m[j * s.w + i]; } } for (const i of this.fingers) m[i] = 255; }
-    else m = this.shape((g) => { if (p === 'cape') { if (this.fall) { this.put(g, this.fall); g.globalCompositeOperation = 'destination-out'; this.put(g, on.top); this.put(g, on.legs); g.globalCompositeOperation = 'source-over'; } this.put(g, OVER[own] || 'cape'); this.over(g, this.own[p]); } else { this.put(g, own); this.over(g, this.own[p]); g.globalCompositeOperation = 'destination-out'; this.put(g, OVER[on.cape]); if (p === 'legs') this.put(g, on.top); } });
+    else m = this.shape((g) => { if (p === 'cape') { if (this.fall) { this.put(g, this.fall); g.globalCompositeOperation = 'destination-out'; this.put(g, on.top); this.put(g, on.legs); g.globalCompositeOperation = 'source-over'; } this.put(g, this.over || 'cape'); } else { this.put(g, own); g.globalCompositeOperation = 'destination-out'; this.put(g, this.over); if (p === 'legs') this.put(g, on.top); } });
     this.made.set(key, m); return m;
   }
 
