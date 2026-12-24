@@ -155,7 +155,7 @@ export class Rift {
     const c = { t: 0, spec: { ...was, x, z, yaw: yawOf(this.ctx.hero.x - x, this.ctx.hero.z - z), trigger: 'wake', pose: 'lie', group: 'rift', hunter: true, risen: true }, wait: null, e: null }, w = this.ctx.kit?.bodies?.([c.spec]); if (w?.then) { c.wait = w; w.then(() => { c.wait = null; }, () => { c.wait = null; c.over = true; }); } this.up.push(c);
   }
   // There is nothing left of him down there.
-  covers(o) { const { stage } = this.ctx; this.gone.add(o); if (o.body) this.run.g.juice.swallow?.(o); else stage?.sprites?.fade?.(o, 0, GONE); this.ctx.bus.emit('rift', { what: 'takes', x: this.lies(o).x, z: this.lies(o).z }); }
+  covers(o) { const { stage } = this.ctx; this.gone.add(o); if (o.husk) o.leaves(); if (o.body) this.run.g.juice.swallow?.(o); else stage?.sprites?.fade?.(o, 0, GONE); this.ctx.bus.emit('rift', { what: 'takes', x: this.lies(o).x, z: this.lies(o).z }); }
   comes(c, dt) {
     if (c.over) return; c.t += dt; const { director, audio } = this.ctx;
     if (!c.e) { if (c.t < GONE || c.wait) return; c.e = director.add(c.spec); c.e.stain = STAIN; director.cleared = false; c.t = 0; return; }

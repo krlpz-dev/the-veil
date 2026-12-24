@@ -6,6 +6,7 @@ export function poses(asset, what) { const { clips } = asset; if (MADE[what] && 
 const shakes = (n, end, make) => { const keys = []; for (let i = 0; i < n; i++) keys.push([(i * end) / n, make(i)]); keys.push([end, keys[0][1]]); return keys; };      // one posture after another, and back to the first
 export const NUDGE = { every: 5.2, from: 0.85, at: 1.12, until: 1.55, back: 2.1, looks: 2.5, turns: 4.6 };
 export const LULLS = { beat: 3.2, up: 1.55 };                                                                                                                                   // seconds: a cradle goes there and back; she gets up
+export const WAITS = { every: 6, pulls: 0.42, tight: 1.7, up: 1.1 };                                                                                                             // one stitch: how long until the next, when she begins to draw the thread, when it is tight; how long it takes her to be on her feet
 const some = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };                                                  // -1..1, always the same
 
 // Both knees on the ground, and he sits on his heels.
@@ -186,6 +187,25 @@ const MADE = {
     };
     set.add('lain_out', { ...film([[0, him(0)], [N.from, him(0)], [N.at, him(1, 1), 'hit'], [N.until, him(0.95)], [N.back, him(0)], [N.every, him(0)]], N.every), loop: true }, FPS);
     set.add('lain_kept', { ...film([[0, him(0)], [1, him(0)]], 1), loop: true }, FPS);
+  },
+  // She is on her heels, her back to those who come, and she sews. The needle goes through, her hand draws the thread up on her side, slowly, and comes down again; then nothing, for a while: her elbow is all one sees of it.
+  // There are others like her who are only dead: their chin is on their chest, one hand has slipped off, and nothing of them moves. This one gets up behind whoever has gone past.
+  waits(set, asset) {
+    const base = ['rest', 'idle_t', 'guard', 'idle'].find((n) => set.has(n)), d = new Dummy(asset), rest = d.from(set.get(base), 0).stand().key(), { s } = d, ball = d.sole.L.ball[1] / s, T = WAITS.every;
+    const her = (k, { b = 0, r = [0, 0, 0], nod = 0 } = {}) => {
+      low(d, rest, { bow: 25 + b - 7 * k, tilt: 3 - k, twist: -4 - 8 * k, lean: 2 + 3 * k, head: [27 - 12 * k + nod, -5 - 13 * k, 3 + 4 * k] });
+      return d.push('R', [-0.075 - 0.315 * k + r[0], 0.545 + 0.44 * k + r[1], 0.285 + 0.02 * k + r[2]], [0.45 - 0.1 * k, -0.75 + 0.35 * k, -0.45], [0.62 - 0.2 * k, -0.38 + 0.7 * k, 0.3 - 0.1 * k], [-0.55 - 0.4 * k, -0.85 + 0.75 * k, -0.35]).push('L', [0.065, 0.505, 0.275], [-0.35, -0.9, 0.1], [-0.72, -0.1, 0.55], [0.5, -0.85, -0.35]).key();
+    };
+    set.add('waits_out', { ...film([[0, her(0)], [0.18, her(0, { b: 1.5, r: [0.03, -0.03, 0], nod: 2 }), 'hit'], [WAITS.pulls, her(0.04)], [1.6, her(1)], [1.78, her(1.05, { b: -0.6 }), 'hit'], [2.15, her(1)], [3.1, her(0.03, { r: [-0.02, 0.02, 0.01] })], [3.5, her(0)], [4.7, her(0, { b: -0.7 })], [T, her(0)]], T), loop: true }, FPS);
+    const kept = () => { low(d, rest, { bow: 34, tilt: 5, twist: 3, lean: -5, head: [42, 6, -11] }); return d.push('R', [-0.30, 0.135, 0.20], [0.2, 0.96, 0.1], [0.15, -0.15, 0.95], [-0.95, 0.1, -0.4]).push('L', [0.08, 0.47, 0.255], [-0.35, -0.9, 0.1], [-0.72, -0.1, 0.55], [0.5, -0.85, -0.35]).key(); };
+    set.add('waits_kept', { ...film([[0, kept()], [1, kept()]], 1), loop: true }, FPS);
+    // Her head comes up first. One foot, then the other, and there is nothing slow about her any more.
+    const knee = (y, z, bow, twist, head, r, l) => {
+      d.like(rest); d.p[0] = 0; d.p[1] = y * s; d.p[2] = z * s; d.fk().back(bow, twist, 0).turn('neck', head * 0.5, 0, 0).turn('Head', head * 0.5, 0, 0); d.foot('L', [0.14, ball, 0.24], 0, 8, 0, [0.35, 0.2, 1]).foot('R', [-0.13, 0.05, -0.22], 58, -6, 0, [-0.35, -0.2, 1], 0.4);
+      return d.push('R', r, [0, -1, 0.1], [-0.1, -0.35, 0.93], [-0.85, 0.1, -0.5]).push('L', l, [0, -1, 0.1], [0.1, -0.3, 0.95], [0.85, 0.1, -0.5]).key();
+    };
+    const hears = her(0, { b: -13, nod: -44 }), rises = knee(0.44, 0, 42, -8, -36, [-0.30, 0.10, 0.42], [0.24, 0.52, 0.36]), up = knee(0.72, 0.06, 30, -5, -26, [-0.34, 0.58, 0.36], [0.27, 0.66, 0.36]);
+    set.add('waits_up', { ...film([[0, her(0)], [0.16, hears, 'hit'], [0.4, hears], [0.62, rises], [0.82, up], [WAITS.up, rest]], WAITS.up), marks: { end: WAITS.up } }, FPS);
   },
   // A knife across his hands, for whoever will cut. He shakes, and he does not take his eyes off you. Refused, he is on his knees, and he has written.
   offers(set, asset) {

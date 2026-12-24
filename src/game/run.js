@@ -91,13 +91,13 @@ export class Run {
   // The first place that is about this hard (testers can ask for a kind or a country the plan did not choose there).
   nodeAt(step, kind = null, biome = null) {
     const all = this.plan.steps.flat(), near = Math.min(...all.map((q) => Math.abs(q.step - step))), list = all.filter((q) => Math.abs(q.step - step) === near), { sure } = this.meets, fit = (q) => (!kind || q.kind === kind) && (!biome || q.biome === biome), own = (q) => fit(q) && (!sure || !kind || suits(q, sure));
-    const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n)) return n;
+    const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n) && !this.foe) return n;
     const q = { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: null, budget: undefined, trader: this.trader.sure && /feu|solitude/.test(kind || n.kind), id: n.id + '*' };
-    if (sure) for (const k of ['trader', 'lady', 'precedent']) delete q[k]; if (sure || q.meet) q.meet = suits(q, sure) ? sure : undefined; return q;                     // whom a tester wants to see is there, and nobody else
+    if (sure || this.foe) for (const k of ['trader', 'lady', 'precedent']) delete q[k]; if (sure || q.meet) q.meet = suits(q, sure) ? sure : undefined; if (this.foe) q.foe = this.foe; return q;                     // whom a tester wants to see is there, and nobody else
   }
 
   // Whom a tester wants to see needs room: the first of these places where he has it.
-  shows(n) { const { sure } = this.meets; if (!sure || n.meet !== sure) return n; for (let i = 0; i < 16; i++) { const q = i ? { ...n, seed: hash(n.seed, i, 57) } : n; if (this.ctx.kit.generateZone(q, this.world).marks?.meet) return q; } return n; }
+  shows(n) { const { sure } = this.meets, mark = n.foe ? 'foe' : sure && n.meet === sure ? 'meet' : null; if (!mark) return n; for (let i = 0; i < 16; i++) { const q = i ? { ...n, seed: hash(n.seed, i, 57) } : n; if (this.ctx.kit.generateZone(q, this.world).marks?.[mark]) return q; } return n; }
 
   // A new life: words first, then the light comes back.
   open() {

@@ -4,6 +4,7 @@ import { hash, makeRng } from '../core/rng.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
 import { former, villager } from '../data/wear.js';
+import { strays } from './strays.js';
 
 export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, ancien: 3, abomination: 8, precedent: 4, noble: 0 };
 const WEAK = 0.55; // a member of a pack counts for about half
@@ -17,9 +18,10 @@ export function garrison(d) {
   d.flood(0.52); settleLoot(d); const G = new Garrison(d); // 0.52 on a grid of half a metre: a body of 0.45 really passes
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
-  if (kind === 'silence') { if (node.lady !== false) G.lady(); if (node.watcher) G.watcher(); return; }
+  if (kind === 'silence') { if (node.lady !== false) G.lady(); if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
+  budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return;
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') G.ambush(budget);
 }
 
@@ -49,6 +51,7 @@ function lamp(d, x, z) {
   const c = d.set('candles', x, z, { gap: 0.2, hide: 40, s: 1.1 }); if (c) d.light('candles', c.x, c.z, { radius: 4.8, intensity: 1.05 }); return c;
 }
 
+const keeps = (s) => (s.dead || s.feigns ? 1.5 : 0.95);                                  // metres: nobody is any closer to anybody, and even less to one who sits there by herself
 class Garrison {
   constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); this.v = makeRng(hash(d.node.seed, 733)); this.folk = this.v.shuffle(['plain', 'worker', 'shawl', 'booted']).slice(0, 2); this.seen = {}; }
   add(type, x, z, yaw, o = {}) {
@@ -74,13 +77,13 @@ class Garrison {
   }
   free(x, z, r) {
     const { d } = this; if (!d.reached(x, z) || d.depth(x, z) < 0.55) return false;
-    for (const s of d.spawns) if (Math.hypot(s.x - x, s.z - z) < 0.95) return false;
+    for (const s of d.spawns) if (Math.hypot(s.x - x, s.z - z) < keeps(s)) return false;
     return Math.hypot(x - d.entry.x, z - d.entry.z) > 5 && d.gap(x, z) >= r && d.veiled(x, z) < SEEN; // nobody is born behind a crown or a wall
   }
   // Somebody can stand against this trunk or this wall: feet on the ground, and one can walk up to him.
   against(s) {
     const { d } = this; if (d.depth(s.x, s.z) < 0.34 || d.gap(s.x, s.z) < 0.32 || ![0, 1, 1.6].some((k) => d.reached(s.x + (s.x - s.ax) * k, s.z + (s.z - s.az) * k))) return false;
-    for (const q of d.spawns) if (Math.hypot(q.x - s.x, q.z - s.z) < 0.95) return false;
+    for (const q of d.spawns) if (Math.hypot(q.x - s.x, q.z - s.z) < keeps(q)) return false;
     return Math.hypot(s.x - d.entry.x, s.z - d.entry.z) > 5 && d.veiled(s.x, s.z) < SEEN;
   }
   // The way the crowd looks: towards the landmark, or up the path.

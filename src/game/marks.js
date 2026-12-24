@@ -26,7 +26,7 @@ const V = new Float32Array(3);
 const ONCE = new Set(['loot', 'page', 'fire', 'stash']);
 const NEEDS = { cocher: 'herbs' };                                                // what grows near somebody who will ask for it
 const PLAIN = new Set(['corpse_lying', 'corpse_lying_2', 'corpse_seated', 'corpse_seated_2']);
-const KNEELS = 0.62, STOOPS = 0.3;                                             // seconds with both hands in somebody's pockets; and to pick up what he was holding
+const KNEELS = 0.62, TIPS = 0.34, STOOPS = 0.3;                                             // seconds with both hands in somebody's pockets; and to pick up what he was holding
 const HOARD = [12, 9];                                                         // coins in a chest that was shut: at least, and how many more
 const MOST = 7, STILL = 2.4;                                                   // things in the air at once; seconds one leaves him alone once he is down
 const LEAVES = 0.4, GONE = 1.05;                                               // how often somebody the Void has taken leaves a bone; seconds until there is nothing else left of him
@@ -157,6 +157,8 @@ export class Marks {
   get armed() { const { enemies, hero } = this.ctx, { who } = this.run.meets || {}; return who?.nid ? [...enemies, hero, who] : [...enemies, hero]; }
   // The dead one can go through, and where each of them lies.
   *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && this.shut(p) && !this.sunk(p)) yield p; }
+  // The same, with the one who only looks dead: as long as she has not moved, nothing tells her from the others but what she does with her hands.
+  *quiet() { yield* this.dead(); for (const e of this.ctx.enemies) if (e.alive && e.asleep && e.spawn.feigns && !this.sunk(e.body)) yield e; }
   // Nobody has been through his pockets, and nobody is doing it.
   shut(o) { const k = this.pockets(o); return !this.out.has(k) && !this.held.has(k); }
   // The black is over it (rift.js): it cannot be seen, and nobody puts his hand there to find out.
@@ -179,17 +181,18 @@ export class Marks {
     if (a && (this.turn || !best)) stage.fx.glint({ x: a.at[2].x, y: a.at[2].y + 0.06, z: a.at[2].z }, 0.7, 'load');
     else if (best) stage.fx.glint({ x: best.x + (Math.random() - 0.5) * 0.5, y: 0.24, z: best.z + 0.1 }, 0.5, 'load');
   }
-  under(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const o of this.dead()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } } return best; }
+  under(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const o of this.quiet()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } } return best; }
   // Touched: the chest, the page, a fire, somebody he stands over, a weapon on the ground. From a little further he walks there first. Nobody searches pockets with one of them near; with nothing in his hands he picks up what he can.
   touch(e) {
     const { hero, stage, director } = this.ctx, run = this.run, busy = director.engaged > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || (busy && hero.weapon)) return false; if (!busy && run.rift?.touch(e)) return true;
     const seen = (p, y = 0.25) => { const q = stage.toScreen({ x: p.x, y, z: p.z }); return Math.hypot(q.x - e.px, q.y - e.py); }, him = seen(hero, 0.8), far = (p) => Math.hypot(p.x - hero.x, p.z - hero.z);
     let best = null, bd = FINGER; for (const m of this.list) if (!busy && TOUCHED[m.kind] && !m.done && !(m.after > 0) && far(m) < (m.kind === 'fire' ? AFAR : WALKS)) { const d = seen(m, m.low ? 0.2 : TOUCHED[m.kind]); if (d < bd) { bd = d; best = { m }; } }
-    if (!busy) for (const o of this.dead()) { const p = this.lies(o), r = far(p); if (r > WALKS) continue; const d = Math.min(seen(p), r < OVER ? him + 20 : 1e9); if (d < bd) { bd = d; best = { o, p }; } }
+    if (!busy) for (const o of this.quiet()) { const p = this.lies(o), r = far(p); if (r > WALKS) continue; const d = Math.min(seen(p), r < OVER ? him + 20 : 1e9); if (d < bd) { bd = d; best = { o, p }; } }
     for (const a of this.arms()) { const p = this.end(a), r = far(p); if (r > WALKS) continue; const d = Math.min(...a.at.map((q) => seen(q, q.y)), r < OVER ? him + 26 : 1e9) + 10; if (d < bd) { bd = d; best = { a, p }; } }      // when the finger is not sure, the pockets come first
     if (!best) return false; const { a } = best; if (a) { if (far(best.p) < 0.9) run.script(this.picks(a)); else this.go(best.p, 0.5, () => { if (run.playing && hero.phase === 'free' && far(this.end(a)) < 1.3) run.script(this.picks(a)); }); return true; }
     if (best.m) { best.m.away = true; if (far(best.m) > NEAR[best.m.kind] * 0.9) this.go(best.m, NEAR[best.m.kind] * (best.m.kind === 'chest' ? 0.86 : 0.72), () => { best.m.asked = false; }); else { best.m.asked = false; best.m.near = 9; } return true; }
-    if (far(best.p) < OVER) run.script(this.search(best.o)); else this.go(best.p, 0.55, () => { if (run.playing && director.engaged === 0 && far(best.p) < OVER + 0.3) run.script(this.search(best.o)); }); return true;
+    const { o } = best, opens = () => { if (o.alive) o.getUp(); else run.script(this.search(o)); };                         // that one was not dead
+    if (far(best.p) < OVER) opens(); else this.go(best.p, 0.55, () => { if (run.playing && director.engaged === 0 && far(best.p) < OVER + 0.3) opens(); }); return true;
   }
   go(p, stop, done) { const { hero } = this.ctx, a = Math.atan2(hero.x - p.x, hero.z - p.z); hero.auto = { x: p.x + Math.sin(a) * stop, z: p.z + Math.cos(a) * stop, speed: hero.pace, done }; }
 
@@ -197,6 +200,7 @@ export class Marks {
   *search(o) {
     const { hero, audio, stage } = this.ctx, run = this.run, p = this.lies(o), still = () => hero.alive && hero.phase === 'free', k = this.pockets(o); if (!this.reaches(k)) return; let t = 0; this.searched.add(o); this.ctx.bus.emit('search', { hero, x: p.x, z: p.z });
     run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); kneels(hero); audio.stuff?.('cloth', { dur: 0.55, gain: 0.32 }); stage.fx.dust({ x: p.x, y: 0.05, z: p.z }, 0.25, 2);
+    if (o.husk) { yield (dt) => (t += dt) > TIPS || !still(); if (still()) { const l = Math.hypot(p.x - hero.x, p.z - hero.z) || 1, x = (p.x - hero.x) / l, z = (p.z - hero.z) / l; o.topples({ x: x * 0.5 + z * 0.6, y: 0, z: z * 0.5 - x * 0.6 }, 0.16, { x: p.x, y: 0.85, z: p.z }); } }           // she was only sitting because nobody had touched her
     yield (dt) => (t += dt) > KNEELS || !still(); if (!still()) { this.searched.delete(o); this.lets(k); hero.gaze = null; run.release(); return; }
     const got = this.has(k) ? pocket(run, o.body ? o.spawn?.has || o.type : 'laid') : null; if (this.has(k)) this.empties(k); if (!got?.page) yield* this.gives(got, p); if (!got) run.lines.say(BODY.none, 0.9);
     rises(hero); hero.gaze = null; yield 0.08; run.release();

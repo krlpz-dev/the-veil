@@ -98,6 +98,7 @@ function deflected(attacker, hero, contact, move, weapon, strike) {
 function corpse(attacker, target, contact, r, dir, at) {
   const body = target.body; r.kill = false; r.crit = false; r.corpse = true; r.stop *= 0.4;
   if (r.sever >= 0 && (body.missing & (1 << r.sever))) r.sever = -1;
+  if (target.husk) target.topples(dir, r.power, contact.point);                             // it was only sitting there
   body.shove?.(dir.x, dir.z, r.power * 0.8, Math.max(contact.seg, 0), at);
   if (r.sever >= 0) body.sever?.(r.sever, contact.point, dir, r.power, r);
   bus.emit('hit', { attacker, target, contact, result: r });

@@ -22,12 +22,13 @@
 // Every movement of every character, as it is in the files: the clip alone, without the layers that the game adds.
 // The post in front of the body stands at 1.5 m; its light band is the height that a blow must cross (1.0 to 1.55 m).
 // Drag: turn. ?char=hero&clip=light1&weapon=epee&view=game|side|front|back|top&rate=1&still=1&ui=0
-// T.sheet({char, clip, weapon, n, cols, views, w, h, ppm}) draws a whole clip as one picture. T.measure() gives heights and reach.
+// T.sheet({char, clip, weapon, n, cols, views, w, h, ppm, set}) draws a whole clip as one picture; set: one of those of src/anim/beside.js. T.measure() gives heights and reach.
 import * as THREE from 'three';
 import { loadChar, loadWeapons } from '../src/anim/assets.js';
 import { FlatSkeleton, skinned } from '../src/anim/flesh.js';
 import { qmul, qrot } from '../src/anim/flat.js';
 import { J, NJ, POSE, fk } from '../src/anim/skeleton.js';
+import { poses } from '../src/anim/beside.js';
 
 const ARMS = { hero: ['epee', 'dague', 'lance', 'hache', 'or'], ancien: ['epee_rouillee', 'lance', 'hachette'], noble: ['or'], frais: [''], frais_f: [''], abomination: [''] };
 const FITS = { hero: { thrust: 'lance', chop: 'hache', stab1: 'dague', stab2: 'dague' }, ancien: { chop: 'hachette', thrust: 'lance' } };
@@ -48,12 +49,12 @@ const arms = await loadWeapons('../assets/weapons/'), steel = new THREE.MeshLamb
 const bodies = {}, pose = new Float32Array(POSE), pos = new Float32Array(NJ * 3), quat = new Float32Array(NJ * 4), V = new Float32Array(6), Q = new Float32Array(4);
 let body = null, clip = null, arm = null, blade = null;
 
-async function show(char, name, weapon) {
+async function show(char, name, weapon, set = null) {
   if (!bodies[char]) {
     const a = await loadChar('../assets/chars/', char), g = new THREE.Group(), p = new Float32Array(NJ * 3), r = new Float32Array(NJ * 4), bones = new FlatSkeleton(a, p, r);
     g.add(skinned(a.geometry, new THREE.MeshLambertMaterial({ map: a.maps.map }), bones, new THREE.Sphere(new THREE.Vector3(0, 1, 0), 99), char)); bodies[char] = { a, g, p, r, bones };
   }
-  if (body) scene.remove(body.g); body = bodies[char]; scene.add(body.g);
+  if (body) scene.remove(body.g); body = bodies[char]; scene.add(body.g); if (set) poses(body.a, set);
   S.char = char; S.clip = body.a.clips.has(name) ? name : 'idle'; clip = body.a.clips.get(S.clip);
   S.weapon = weapon ?? FITS[char]?.[S.clip] ?? ARMS[char][0]; if (blade) scene.remove(blade); blade = null; arm = null;
   if (S.weapon) { arm = arms.defs[S.weapon]; blade = new THREE.Mesh(arms.meshes[S.weapon], steel); blade.matrixAutoUpdate = false; blade.frustumCulled = false; scene.add(blade); }
@@ -96,9 +97,9 @@ const T = window.T = {
     put(Math.min(S.t, long())); for (const k of ['y', 'reach']) o[k] = o[k].map((v) => +v.toFixed(2)); o.speed = +o.speed.toFixed(1); return o;
   },
   async sheet(o = {}) {
-    await show(o.char || S.char, o.clip || S.clip, o.weapon); const n = o.n || 12, cols = o.cols || n, views = o.views || ['game', 'side'], w = o.w || 150, h = o.h || 170, ppm = o.ppm || 65, rows = Math.ceil(n / cols), a = o.from || 0, b = o.to || long();
+    await show(o.char || S.char, o.clip || S.clip, o.weapon, o.set); const n = o.n || 12, cols = o.cols || n, views = o.views || ['game', 'side'], w = o.w || 150, h = o.h || 170, ppm = o.ppm || 65, rows = Math.ceil(n / cols), a = o.from || 0, b = o.to || long();
     renderer.setPixelRatio(1); renderer.setSize(cols * w, rows * views.length * h);
-    for (let i = 0; i < n; i++) { put(a + ((b - a) * i) / (clip.loop && !o.to ? n : n - 1)); views.forEach((v, r) => draw(v, (i % cols) * w, (rows * views.length - 1 - (Math.floor(i / cols) * views.length + r)) * h, w, h, ppm, o.stay ? 0.6 : S.z)); }
+    for (let i = 0; i < n; i++) { put(a + ((b - a) * i) / (clip.loop && !o.to ? n : Math.max(1, n - 1))); views.forEach((v, r) => draw(v, (i % cols) * w, (rows * views.length - 1 - (Math.floor(i / cols) * views.length + r)) * h, w, h, ppm, o.stay ? 0.6 : S.z)); }
     return { ...T.state(), hit: T.measure() };
   },
 };

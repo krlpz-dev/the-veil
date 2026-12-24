@@ -67,7 +67,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -147,6 +147,7 @@ export class Net {
   told(f) { this.hearing = true; try { f(); } finally { this.hearing = false; } }
   on_hit({ n, s, g, p, v, r }, a) {
     const target = n === -1 ? a : this.find(n); if (!target?.body) return; const vel = of3(v), result = { sever: -1, stop: 0.05, dmg: 0, bite: 0, power: 1, ...r }, contact = { target, seg: s, edge: g, point: of3(p), vel, speed: Math.hypot(...v) }; if (target !== a) target.lastBy = a;
+    if (target.husk) { const l = Math.hypot(...v) || 1; target.topples({ x: v[0] / l, y: v[1] / l, z: v[2] / l }, result.power, contact.point); }
     target.body.flash?.(); if (target.body.gore && s >= 0) target.body.gore[s] = Math.min(1, target.body.gore[s] + 0.25 + result.dmg * 0.35 + result.bite * 0.5); this.told(() => this.ctx.bus.emit('hit', { attacker: a, target, contact, result }));
   }
   sever({ target, seg, point, dir, result }) { if (!this.hearing && target.nid && !result?.corpse && !target.strings) this.say('cut', { n: target.nid, s: seg, p: xyz(point), d: xyz(dir), r: brief(result) }); }

@@ -138,7 +138,7 @@ class Spots {
   done() { this.geometry.instanceCount = this.n; this.a.needsUpdate = true; }
 }
 const at = new Vector3();
-export const FOE = { rim: 2.3, dim: 0.95, pool: 0.42, high: 0.22 };
+export const FOE = { rim: 2.3, dim: 0.95, pool: 0.42, high: 0.22 }, SEATED = { rim: 3.9, dim: 2.1, pool: 0.2 };      // whoever sits on the ground is in the dark of it: the night has to come down to him
 
 // A shadow is a soft shape: heavy meshes throw the shadow of a coarse twin. Same vertices, same skeleton and segments, a sixth of the triangles.
 export function coarse(g) {
@@ -272,7 +272,7 @@ export class CastMap {
         if (m.isSkinnedMesh && dx * dx + dz * dz < 18) this.crowd++;
         if (m.isSkinnedMesh && Math.abs(dx) < half && Math.abs(dz) < half) spots.body(m, s ? Math.max(0.8, s.radius / 1.7) : 1);
         const foe = m.userData.foe;                                 // what lives and wants you stands on darker ground, under a harder edge of night
-        if (foe) { const up = foe.owner && foe.owner.alive !== false, u = m.material.uniforms; u.uRim.value += ((up ? FOE.rim : 1) - u.uRim.value) * 0.1; u.uDim.value += ((up ? FOE.dim : 0.8) - u.uDim.value) * 0.1; if (up && m.skeleton.pos) spots.put(m.skeleton.pos[J.Hips * 3], FOE.high, m.skeleton.pos[J.Hips * 3 + 2], FOE.pool, s ? Math.max(0.8, s.radius / 1.7) : 1); }
+        if (foe) { const who = foe.owner, sits = !!who && (who.husk > 0 || (who.asleep && !!who.spawn?.up)), up = who && (who.alive !== false || sits), L = sits ? SEATED : FOE, u = m.material.uniforms; u.uRim.value += ((up ? L.rim : 1) - u.uRim.value) * 0.1; u.uDim.value += ((up ? L.dim : 0.8) - u.uDim.value) * 0.1; if (up && m.skeleton.pos) spots.put(m.skeleton.pos[J.Hips * 3], FOE.high, m.skeleton.pos[J.Hips * 3 + 2], L.pool, s ? Math.max(0.8, s.radius / 1.7) : 1); }
         if (dx * dx + dz * dz < lim * lim) kids.push(this.stand(e, 'gaze'));
         if (fire) {
           const fx = at.x - fire.x, fz = at.z - fire.z;

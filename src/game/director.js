@@ -62,6 +62,7 @@ export class Director {
     if (e.radius > 0.6 && !this.wide && this.ctx.world) this.wide = new Flow(this.ctx.world, { radius: e.radius + 0.05 });       // the big ones do not pass everywhere
     e.group = spec.group; e.trigger = spec.trigger || 'sight';
     const pose = spec.pose || (e.trigger === 'wake' ? 'lie' : 'stand');
+    if (e.husk) { this.count--; this.ctx.enemies.push(e); return e; }                       // one of the dead, among them: nobody has to know about it
     if (e.trigger !== 'hunt') { if (pose === 'lie') e.lieDown(); else if (e.trigger === 'wake') e.sleep(pose); }
     if (e.trigger === 'near') e.dull = 0.6;                       // lost in what it does: it must feel you close
     if (spec.still) { e.still = true; this.count--; }             // never moves, never counts, unless something wakes it (enemy.js: stirs)
@@ -358,7 +359,7 @@ export class Director {
       e.lit = true;
       fx?.eyes?.(e.key, this.pl, this.pr, e.hasHead ? e.eyes : 0, face, e.body.hooded);
       e.voiceT -= sim;
-      if (e.voiceT <= 0) { e.voiceT = e.rng.range(e.aware ? 2.5 : 4, e.aware ? 6 : 10); if (!e.lying && !this.frozen && e.d < 15 && !e.blow) this.voice(e, 'idle'); }
+      if (e.voiceT <= 0) { e.voiceT = e.rng.range(e.aware ? 2.5 : 4, e.aware ? 6 : 10); if (!e.lying && !(e.asleep && e.spawn.up) && !this.frozen && e.d < 15 && !e.blow) this.voice(e, 'idle'); }
     }
     void hero; this.haunt(sim); if (this.build?.kind === 'boss') this.gloom(real);
   }

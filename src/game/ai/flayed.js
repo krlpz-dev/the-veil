@@ -1,5 +1,6 @@
 import { clamp } from '../../core/mathx.js';
 import { Brain } from './brain.js';
+import { WAITS } from '../../anim/beside.js';
 
 // People who scratched themselves to the bone. Silence, then sudden speed, then a dead stop much too close to you.
 const READY = { turn: 1, stare: 1, hunt: 1, halt: 1, wait: 1, draw: 1, stalk: 1 };      // when you can still be answered
@@ -23,7 +24,12 @@ export class Flayed extends Brain {
   lying() {
     const e = this.e, h = this.ctx.hero;
     e.stop(); e.rest(); e.pose(e.sleepPose);
-    if (e.trigger === 'near' && e.d < 1.3 && h.alive && !e.director.frozen) this.go('grasp');
+    if (e.trigger === 'near' && e.d < 1.3 && h.alive && !e.director.frozen) this.go('grasp'); if (e.sleepPose === 'waits_out') this.sews();
+  }
+  // All one hears of her: the thread, once every few seconds. The dead ones beside her make no noise at all.
+  sews() {
+    const t = (this.e.body.anim?.still?.t || 0) % WAITS.every, was = this.stitch ?? t; this.stitch = t;
+    for (const what of ['pulls', 'tight']) if (was < WAITS[what] && t >= WAITS[what]) this.ctx.bus.emit('sews', { who: this.e, what });
   }
   on_grasp() { this.e.eyesTo = 1; this.e.director.voice(this.e, 'idle'); }
   grasp() {
@@ -203,7 +209,7 @@ export class Frais extends Flayed {}
 
 // Lighter, faster, and never where you look. She waits for you to be busy.
 export class FraisF extends Flayed {
-  constructor(e) { super(e); this.home = 'stalk'; this.called = false; }
+  constructor(e) { super(e); this.home = 'stalk'; this.called = false; if (e.spawn.feigns) this.ctx.audio?.keep?.('thread', 1.1, 2); }
   after(name, landed) { void name; void landed; this.go('flee', this.rng.range(0.55, 0.95)); }
   resume() { if (this.sure) { this.sure = false; this.go('rush', 0.9); } else this.go('flee', this.rng.range(0.4, 0.7)); }
   stare() {

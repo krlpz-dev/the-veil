@@ -2,6 +2,7 @@ import { ENEMIES, LEFT } from '../data/enemies.js';
 import { clamp, wrapPi, yawOf, damp } from '../core/mathx.js';
 import { brainFor } from '../game/ai/index.js';
 import { J } from '../anim/skeleton.js';
+import { poses } from '../anim/beside.js';
 import { VEILED } from '../data/wear.js';
 import { WAY } from '../data/weapons.js';
 import { hash, makeRng } from '../core/rng.js';
@@ -56,6 +57,7 @@ export class Enemy {
     this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back }); if (spawn.second) this.body.bear?.(spawn.second);
     this.body.owner = this;
+    const made = /^([a-z]+)_(out|kept)$/.exec(spawn.pose || ''); if (made && this.body.asset?.clips?.skel) poses(this.body.asset, made[1]);          // a way of being there that nobody recorded (anim/beside.js)
     this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
     this.stain = this.hunter ? STAIN : !back ? 0 : spawn.own ? MIRROR : far ? FAR : WORN; if (this.stain) this.body.veil?.(this.stain);
     if (spawn.missing) this.body.lose(spawn.missing);
@@ -63,7 +65,13 @@ export class Enemy {
     if (spawn.look?.flayed) for (let s = 0; s < this.body.gore.length; s++) this.body.gore[s] = this.rng.next() ** 2 * 0.55;       // it has been at it for a long time
     this.place();
     this.brain = brainFor(type, this);
+    this.husk = 0; if (spawn.dead) this.sits();
   }
+  // It has been dead since long before he came, and it sits there like the ones who are not. Nothing happens to it before he touches it; then it falls, like any other body.
+  sits() { this.husk = STILL; this.still = true; this.alive = false; this.buried = true; this.hp = 0; this.phase = 'down'; this.body.anim.pose?.(this.spawn.pose, { loop: true, blend: 0 }); }
+  topples(dir, power, p) { this.leaves(); this.body.die(dir, power, p); }
+  // Nobody sits there any more, and one can walk where she was.
+  leaves() { this.husk = 0; const s = this.ctx.world?.solids?.[this.spawn.solid]; if (s) s.off = true; }
 
   // --- what is left of it
   get missing() { return this.body.missing | 0; }
@@ -76,7 +84,7 @@ export class Enemy {
   get kit() { return this.ctx.director.kit; }
   get awake() { return this.aware; }                       // GAME: does it know that the hero is here
   // On the ground, or not yet up from it: crawling, asleep, swept off its feet, or thrown there by its own leap.
-  get low() { const b = this.blow; return this.crawling || this.asleep || this.felled || !!this.body.tumble || (!!b && b.leap && b.stage === 'recover' && !b.landed); }
+  get low() { const b = this.blow; return this.husk > 0 || this.crawling || this.asleep || this.felled || !!this.body.tumble || (!!b && b.leap && b.stage === 'recover' && !b.landed); }
   get hidden() { return this.lying; }                       // GAME: do not aim at it, it looks dead
   get now() { return this.ctx.director.time; }
 
@@ -84,7 +92,7 @@ export class Enemy {
   emerge() { this.dark = 1; this.body.veil?.(0.95); }
   step(dt) {
     if (this.dark > 0) { this.dark = Math.max(0, this.dark - dt / 1.25); this.body.veil?.(Math.max(this.stain, 0.95 * this.dark ** 0.8)); }
-    if (!this.alive) { this.body.update(dt); return; }
+    if (!this.alive) { if (this.husk !== 1) this.body.update(dt); if (this.husk > 1) this.husk--; return; }
     if (this.strings) { this.mud = 1; this.ctx.net.hang(this, dt); return; }
     if (this.mud < 1) { dt *= this.mud; this.mud = 1; }                   // what it stands in holds all of it back: its legs, its arm, its thoughts
     if (this.settles) this.settle();
@@ -646,6 +654,7 @@ export class Enemy {
   dispose() { this.director?.release?.(this); this.body.dispose?.(); }
 }
 
+const STILL = 6;                           // steps until a body that never moves is where it is: after that it costs nothing
 const WALKING = {}, PUSHED = { pushed: true }, NOMODS = {};
 // Weapons of the dead: only what COMBAT needs to know about them.
 const ARMS = {

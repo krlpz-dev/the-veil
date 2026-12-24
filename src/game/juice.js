@@ -9,6 +9,7 @@ import { SEG } from '../anim/skeleton.js';
 //   a true blow    a white star, two frames of flash, the rest of the world goes quiet for half a second
 //   the last one   time itself hesitates
 const LEAD = { swing_light: 0.09, swing_sword: 0.12, swing_heavy: 0.25 };   // where each swing is loudest
+const SEWS = 8;                                                        // metres: from there one hears a thread go through cloth
 const GUIDE = { see: 5.5, out: 0.8, wait: 2.4, round: 3.4, far: 2 };   // metres and seconds: how far from him the light may look, towards somebody or up the road
 const vec = () => ({ x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
 const V = vec(), W = vec(), AX = vec(), BX = vec(), UP = { x: 0, y: 0.6, z: 0 };
@@ -23,7 +24,7 @@ export class Juice {
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
       on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
-      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('scrape', this.scrape), on('sheath', this.sheath), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
+      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('sews', this.sews), on('scrape', this.scrape), on('sheath', this.sheath), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
     ];
   }
   dispose() { for (const f of this.off) f(); }
@@ -301,6 +302,12 @@ export class Juice {
     stage.cam.kick(0, 1, 0.12); stage.cam.shake(0.05, 0.3); this.buzz([20, 30, 20]);
     this.play('limb_drop', { gain: 0.8, rate: 0.8 }); this.play('hurt', { gain: 0.45, rate: 1.1, delay: 0.05 });
     stage.fx.dust(V.set(hero.x, 0.03, hero.z), 0.4, 6);
+  }
+
+  // She goes on with it. The thread goes through the cloth, and it catches the light when it is tight.
+  sews({ who, what }) {
+    const { audio, stage, hero } = this.ctx, d = Math.hypot(who.x - hero.x, who.z - hero.z); if (d > SEWS) return;
+    if (what === 'pulls') audio.stuff?.('thread', { dur: 1.1, gain: 0.34 * (1 - d / SEWS) ** 0.8, rate: 0.88 + Math.random() * 0.1, ...this.at(who.x, who.z) }); else if (who.body.hand) { who.body.hand(V, 'R'); V.z += 0.03; stage.fx.glint(V, 0.5, 'load'); }
   }
 
   // The point runs along the ground.

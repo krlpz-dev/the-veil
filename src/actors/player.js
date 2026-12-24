@@ -340,8 +340,8 @@ export class Player {
     const s = this.steer, held = this.foe, led = s.mag > 0.25 && !held, face = led ? yawOf(s.x, s.z) : this.yaw, reach = REACH[this.weaponDef.class], stage = this.ctx.stage;
     let best = null, bs = 1e9;
     for (const e of this.foes) {
-      if (!e.alive || e.hidden) continue;
-      const dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) - e.radius;
+      if ((!e.alive && !e.husk) || e.hidden) continue;
+      const dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) - e.radius + (e.husk ? 1 : 0);                 // one of the dead who sit there: after anybody else
       if (d > reach) continue;
       const off = Math.abs(wrapPi(yawOf(dx, dz) - face));
       if (led && off > 1.31) continue;
@@ -365,7 +365,7 @@ export class Player {
 
   cut() {
     const list = this.targets, a = this.act; list.length = 0;
-    for (const e of this.foes) if (e.alive && Math.abs(e.x - this.x) < 5 && Math.abs(e.z - this.z) < 5) list.push(e);
+    for (const e of this.foes) if ((e.alive || e.husk) && Math.abs(e.x - this.x) < 5 && Math.abs(e.z - this.z) < 5) list.push(e);
     const cs = this.strike.step(list);
     for (let i = 0; i < cs.length; i++) { const { target: t } = cs[i]; if (t.unreal) { this.ctx.mind.fades(t, true); continue; } a.hits++; this.land(cs[i], a, false); }
     this.hack(a);
