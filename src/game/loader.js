@@ -1,5 +1,6 @@
 import { BEASTS, beastAsset } from '../actors/beast.js';
-import { loadChar, loadGear, loadWeapons, stout } from '../anim/assets.js';
+import FINE from '../data/harness.json' with { type: 'json' };
+import { forged, loadChar, loadGear, loadWeapons, stout } from '../anim/assets.js';
 import { maws } from '../anim/maw.js';
 import { SHAPES, shaped } from '../anim/grow.js';
 import { BIOMES } from '../data/biomes.js';
@@ -73,11 +74,19 @@ export class Loader {
   dog() { return (this.hound ||= this.hide('dog').then((a) => (this.hound.here = a)).catch((e) => { this.hound = null; throw e; })); }
 
   // Shields, helmets, gold: what only a few of them have on. The same.
-  gear() {
+  gear(names = []) {
+    if (names.some((n) => FINE[n])) return Promise.all([this.fine(), names.some((n) => !FINE[n]) && this.gear()]);
     return (this.forge ||= (async () => {
       const w = this.weapons, { meshes: { doree, ...meshes }, map } = await loadGear(this.base + 'weapons/'), material = this.stage.rigidMaterial({ map: await this.paint(map, 'gear', 'weapons/gear.glb') });
       Object.assign(meshes, maws()); w.meshes.doree = stout(doree); w.sheet.doree = 'gear'; w.sheets.gear = material; return (w.gear = { meshes, material });
     })().catch((e) => { this.forge = null; throw e; }));
+  }
+
+  // What was made to be looked at. Heavier than the rest, and only he can have it on: it comes when he finds it.
+  fine() {
+    return (this.master ||= (async () => {
+      const { meshes, map } = await loadGear(this.base + 'weapons/', 'fine'), material = this.stage.rigidMaterial({ map: await this.paint(map, 'fine', 'weapons/fine.glb') }); return (this.weapons.fine = { meshes, material });
+    })().catch((e) => { this.master = null; throw e; }));
   }
 
   // null when everybody of this place is here, otherwise a promise.
@@ -92,6 +101,7 @@ export class Loader {
   cast(spawns, extra = []) {
     const ids = new Set(extra); for (const s of spawns) { const { char, shape } = ENEMIES[s.type], moves = SHAPES[shape]?.moves; ids.add(char); if (moves) ids.add(moves); }
     const jobs = [...ids].filter((id) => !this.chars[id]).map((id) => this.char(id)); if (this.weapons && !this.weapons.gear && spawns.some(geared)) jobs.push(this.gear().catch((e) => console.warn(e)));
+    const worn = spawns.flatMap((s) => ironOf(s.look)); if (this.weapons && !forged(this.weapons, worn)) jobs.push(this.gear(worn).catch((e) => console.warn(e)));
     for (const s of spawns) {
       const w = this.wardrobe, def = ENEMIES[s.type], how = def.shape || (s.void && def.far ? 'far' : null), { char } = def, has = (g) => !!g?.userData.long?.[how];
       if (s.look) { if (!w.sewn(s.look) || (how && !has(w.cut(s.look)))) jobs.push(w.need(s.look).then(breath).then(() => w.cut(s.look)).then(() => how && this.stretch(char, s.look, how))); }
@@ -117,6 +127,7 @@ export class Loader {
     once('frais_f', () => this.char('frais_f'), 100); once('folk', () => this.folk(), 100); once('music', () => hear('music_combat'), 300); once('ancien', () => this.char('ancien'), odd ? 100 : 2200);
     for (const n of next.slice(1)) { once('land ' + n.biome, () => this.biome(n.biome), n.biome === 'foret' ? 3200 : 900); once('air ' + n.biome, () => hear(BIOMES[n.biome].ambience), 2500); }
     if (level >= 2) once('gear', () => this.gear(), 1600);
+    if (level >= 2) once('fine', () => this.fine(), 3000);
     if (next.some((n) => n.meet === 'chien_garde')) once('dog', () => this.dog(), 600);
     if (level >= 2 && next.some((n) => n.biome === 'foret')) { once('wolf', () => this.char('wolf'), 2600); once('boar', () => this.char('boar'), 3400); }
     if (level >= 4 || (level >= 2 && odd)) once('abomination', () => this.char('abomination'));

@@ -11,6 +11,9 @@ const CUT = {
   hero: { cloth: { cols: 7, rows: 12, width: 1.06, length: 1.36, torn: 0.1, seed: 7 }, dye: [146, 157, 156], worn: [84, 78, 68], streaks: 0.24 },      // cut from the same cloth as the hood, down to the ankles; the hem has seen the mud
   cloak: { cloth: { cols: 7, rows: 11, width: 1.0, length: 1.24, back: 0.135, drop: 0.09, torn: 0.22, seed: 11 }, dye: [92, 78, 62], worn: [70, 60, 48], streaks: 0.4, under: 0.12 },      // it comes out from under the short one
   sheet: { cloth: { cols: 7, rows: 12, width: 1.12, length: 1.3, back: 0.135, drop: 0.08, torn: 0.03, seed: 5 }, dye: [150, 150, 156], worn: [112, 110, 110], streaks: 0.16, under: 0.12 },      // what covered a mirror: fine, whole, and it touches the ground
+  voile: { cloth: { cols: 7, rows: 13, width: 1.3, length: 1.42, torn: 0.3, seed: 21 }, dye: [190, 190, 200], worn: [120, 118, 118], streaks: 0.5, sheer: 0.72 },      // so thin that one sees his legs through it
+  pelt: { cloth: { cols: 7, rows: 10, width: 0.92, length: 0.98, back: 0.15, drop: 0.09, torn: 0.34, seed: 13 }, dye: [128, 116, 104], worn: [84, 72, 62], streaks: 1.1, under: 0.12 },
+  plumes: { cloth: { cols: 7, rows: 11, width: 1.08, length: 1.2, back: 0.15, drop: 0.09, torn: 0.42, seed: 17 }, dye: [150, 154, 168], worn: [96, 98, 108], streaks: 0.9, under: 0.12 },
   noble: { cloth: { cols: 7, rows: 10, width: 1.12, length: 1.3, torn: 0.2, seed: 3 }, dye: [42, 15, 16], worn: [96, 62, 40] },
 };
 const dyed = new Map();
@@ -75,6 +78,6 @@ export function hangCape(body, model) {
   if (cut.under && m.uniforms?.uTuck) m.uniforms.uTuck = { value: cut.under };
   if (m.uniforms?.normalMap) m.uniforms.normalMap = { value: flat('normal', 128, 128, 255) };
   if (m.uniforms?.ormMap) m.uniforms.ormMap = { value: flat('orm', 255, 235, 0) };
-  under(cape, body); carried(cape); cape.lazy = true; const mesh = new Mesh(cape.geometry, m); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.name = 'cape';
+  under(cape, body); carried(cape); cape.lazy = true; cape.sheer = cut.sheer || 0; const mesh = new Mesh(cape.geometry, m); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.name = 'cape';
   return { cape, mesh };
 }

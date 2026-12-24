@@ -51,7 +51,7 @@ test('whoever dies with one of them on him gets up as one of them', () => {
 });
 
 test('nobody sells them, nobody buys them, and no life starts with one', () => {
-  for (const l of Object.values(SOLD)) for (const id of l) assert.equal(voidOf(id), 0, id); assert.ok(!FOUND.some(voidOf) && DARK.length === 3 && !DARK.includes('sheet')); const r = makeRng(4);
+  for (const l of Object.values(SOLD)) for (const id of l) assert.equal(voidOf(id), 0, id); assert.ok(!FOUND.some(voidOf) && DARK.length === 4 && !DARK.includes('sheet')); const r = makeRng(4);
   for (let i = 1; i < 300; i++) { for (const t of [...stock(i, 7), ...outfit(r), better(r, [])]) assert.equal(voidOf(t.id), 0, t.id); }
   const g = empty({ bag0: 'larme', bag1: 'croc' }); assert.deepEqual(g.run.trader.his.map((o) => o.t.id), ['croc']); assert.equal(g.run.trader.sells('bag0'), 0); g.dispose();
 });
@@ -71,4 +71,10 @@ test('iron and rings keep their share of a blow, and are seen on him', () => {
   const g = empty({ top: 'cuirass', legs: 'greaves', belt: 'boucle' }), { hero, things } = g.ctx, has = () => ['plate', 'greave_r', 'greave_l'].map((n) => hero.body.has(n)); assert.ok(Math.abs(hero.cloth(1) - 0.54) < 1e-6 && hero.cloth(8) > 0.3); assert.deepEqual(has(), [true, true, true]);
   things.at.brow = thing('heaume'); things.act(); assert.ok(hero.body.has('helm_black')); things.at.cape = thing('coif'); things.act(); assert.ok(!hero.body.has('helm_black'), 'nobody sees it under the hood'); assert.equal(hero.cloth(2), MOST);
   things.at.top = things.at.legs = null; things.act(); assert.deepEqual(has(), [false, false, false]); assert.deepEqual(ironOf(null), []); g.dispose();
+});
+
+test('what was made to be looked at is seen on him: every piece on its bone, nothing on his head under a hood or a wolf', () => {
+  const fine = JSON.parse(readFileSync('src/data/harness.json')), g = empty({ top: 'harnois', legs: 'jambieres', brow: 'bassinet' }), { hero, things } = g.ctx, all = (id, on = GEAR[id].iron) => on.every((n) => fine[n] && hero.body.has(n));
+  assert.ok(all('harnois') && all('jambieres') && hero.body.has('basinet')); things.at.cape = thing('loup'); things.act(); assert.ok(all('loup') && !hero.body.has('basinet')); things.at.cape = thing('voile'); things.act(); assert.ok(!hero.body.has('wolf') && !hero.body.has('basinet'));
+  things.at.cape = null; things.at.top = thing('ronces'); things.act(); assert.ok(all('ronces') && !hero.body.has('breast') && hero.body.has('basinet')); g.dispose();
 });

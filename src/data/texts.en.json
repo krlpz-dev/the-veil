@@ -1178,6 +1178,44 @@
       "name": "Black Axe",
       "line": "A black blade that makes no sound when it falls.",
       "effect": "When it kills, nearby enemies stagger."
+    },
+    "longue": {
+      "name": "Knight’s Sword",
+      "line": "A long, narrow blade, with a guard bent towards the point."
+    },
+    "flamberge": {
+      "name": "Flame-Bladed Sword",
+      "line": "A two-handed sword with a wavy blade."
+    },
+    "bourreau": {
+      "name": "Executioner’s Sword",
+      "line": "A wide blade with a round end, made to cut and never to stab."
+    },
+    "bardiche": {
+      "name": "Bardiche",
+      "line": "A blade as long as an arm, fixed to its handle by two rings."
+    },
+    "etoile": {
+      "name": "Morning Star",
+      "line": "An iron ball covered in spikes, on an ash handle."
+    },
+    "crochue": {
+      "name": "Hooked Sword",
+      "line": "A deeply curved blade that reaches behind a shield."
+    },
+    "pertuisane": {
+      "name": "Partisan",
+      "line": "A guard’s spear with a wide blade and two wings."
+    },
+    "epine": {
+      "name": "Thorn Sword",
+      "line": "The blade has grown thorns, and some of them are recent.",
+      "effect": "A critical hit restores a little life."
+    },
+    "moisson": {
+      "name": "Black Scythe",
+      "line": "A thin black crescent on a crooked handle. The grass bends before it touches.",
+      "effect": "It cuts through several enemies at once. When it kills, nearby enemies stagger."
     }
   },
   "RELICS": {
@@ -1335,6 +1373,21 @@
       "name": "Ring with an Eye",
       "line": "A heavy black ring whose stone looks like an eye.",
       "effect": "Casting a spell no longer costs you any of your mind."
+    },
+    "bassinet": {
+      "name": "Pointed Helmet",
+      "line": "A closed helmet with a long visor and a collar of mail.",
+      "effect": "It protects the head very well, but it is heavy."
+    },
+    "bois": {
+      "name": "Antlered Helmet",
+      "line": "Stag antlers are fixed to it, and one of them is broken.",
+      "effect": "It protects the head, and you are a little stronger."
+    },
+    "couronne": {
+      "name": "Black Crown",
+      "line": "Black splinters stand in a circle around the head, and nothing holds them.",
+      "effect": "Your blows and your spells are stronger."
     }
   },
   "GEAR": {
@@ -1445,6 +1498,41 @@
       "name": "Black Hood",
       "line": "Whoever wears it has no face.",
       "effect": "It protects the head well, and enemies only notice you up close."
+    },
+    "harnois": {
+      "name": "Black Harness",
+      "line": "",
+      "effect": "It protects the chest and arms better than any other iron, and it is very heavy."
+    },
+    "epaule": {
+      "name": "One-Shouldered Plate",
+      "line": "",
+      "effect": "One large plate protects the left arm, over a leather jerkin."
+    },
+    "jambieres": {
+      "name": "Plate Legs",
+      "line": "",
+      "effect": "Nothing protects the legs better, but they are heavy."
+    },
+    "voile": {
+      "name": "Long Veil",
+      "line": "",
+      "effect": "Enemies notice you from a little less far."
+    },
+    "loup": {
+      "name": "Wolf Pelt",
+      "line": "",
+      "effect": "It protects the head and shoulders."
+    },
+    "plumes": {
+      "name": "Crow Mantle",
+      "line": "",
+      "effect": "Dodging costs less breath."
+    },
+    "ronces": {
+      "name": "Bramble Harness",
+      "line": "The thorns grew outwards from the metal, slowly.",
+      "effect": "It protects the chest and arms better than iron, and your blows are stronger."
     }
   },
   "TAINT": {

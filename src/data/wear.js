@@ -24,12 +24,22 @@ export const GEAR = {
   greaves: { on: 'legs', weight: 2, worth: 2, guard: { legs: 0.36 }, like: 'boots', dye: [0.8, 1.15, 1.6], iron: ['greave_r', 'greave_l'] },
   fur: { on: 'cape', weight: 1, worth: 1, guard: { torso: 0.1, arms: 0.08 }, like: 'mantle', page: 'fur' },
   coif: { on: 'cape', weight: 2, worth: 2, guard: { head: 0.32, torso: 0.1 }, like: 'hood', page: 'mail_hood', short: true },
+  // Made to be looked at (tools/gear_fine.py, src/data/harness.json). hides: his head is under it, and so is what he wears on it. falls: what hangs down his back (src/anim/wool.js)
+  harnois: { on: 'top', weight: 4, worth: 2, guard: { torso: 0.48, arms: 0.36 }, like: 'shirt', page: 'mail', dye: [0.5, 0.5, 0.54], iron: ['breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'] },
+  epaule: { on: 'top', weight: 2, worth: 2, guard: { torso: 0.24, arms: 0.2 }, like: 'jerkin', dye: [0.7, 0.66, 0.64], iron: ['great_l', 'arm_l', 'cross'] },
+  jambieres: { on: 'legs', weight: 3, worth: 2, guard: { legs: 0.44 }, like: 'hose', page: 'mail_legs', dye: [0.5, 0.5, 0.54], iron: ['thigh_l', 'thigh_r', 'knee_l', 'knee_r'] },
+  voile: { on: 'cape', weight: 0, worth: 2, guard: { head: 0.12, torso: 0.06 }, like: 'hood', dye: [0.17, 0.175, 0.2], falls: 'voile', gives: { seen: 0.85 } },
+  loup: { on: 'cape', weight: 2, worth: 2, guard: { head: 0.24, torso: 0.14, arms: 0.08 }, like: 'mantle', page: 'fur', dye: [0.62, 0.6, 0.6], iron: ['wolf', 'ruff'], hides: true, falls: 'pelt' },
+  plumes: { on: 'cape', weight: 0, worth: 2, guard: { torso: 0.1 }, like: 'mantle', page: 'fur', dye: [0.2, 0.21, 0.25], iron: ['plumage'], falls: 'plumes', gives: { aside: 0.8 } },
   // What the Void has been in. void: how much of it there is, see src/data/taint.js. gives: what it changes in him (src/game/growth.js)
   blackmail: { on: 'top', weight: 0, worth: 3, guard: { torso: 0.42, arms: 0.34 }, like: 'shirt', page: 'mail', dye: [0.2, 0.21, 0.24], void: 1 },
   blackboots: { on: 'legs', weight: 0, worth: 3, guard: { legs: 0.3 }, like: 'boots', dye: [0.035, 0.04, 0.05], void: 1, gives: { aside: 0.4 } },
   blackhood: { on: 'cape', weight: 0, worth: 3, guard: { head: 0.24, torso: 0.06 }, like: 'hood', dye: [0.12, 0.125, 0.15], void: 1.2, gives: { seen: 0.5 } },
+  ronces: { on: 'top', weight: 1, worth: 3, guard: { torso: 0.5, arms: 0.4 }, like: 'shirt', page: 'mail', dye: [0.16, 0.17, 0.2], iron: ['spine', 'fauld_b', 'thorns_l', 'thorns_r', 'claw_l', 'claw_r'], void: 1.4, gives: { dmg: 1.12 } },
 };
 export const cutOf = (id) => GEAR[id]?.like || id;
+// Nothing of what he has on his head is seen under it.
+export const covered = (look) => cutOf(look?.cape) === 'hood' || !!GEAR[look?.cape]?.hides;
 export const FOUND = Object.keys(GEAR).filter((id) => GEAR[id].worth === 1 || GEAR[id].worth === 2);
 export const DARK = Object.keys(GEAR).filter((id) => GEAR[id].void && id !== 'sheet');
 export const ON = ['top', 'legs', 'cape'], BARE = { top: 'shirt', legs: 'rags', cape: null };
@@ -87,7 +97,7 @@ export function layersOf(look) {
   else if (legs === 'hose') add('hose', 'hose', 'legs', d.legs, stuff('legs'));
   else { add('body', 'legs', 'flesh', d.skin); add('rags', 'rags', 'legs', d.legs); }
   add('body', 'cuts', 'flesh');
-  return { list: out, mask, closed, hang: GEAR[look.cape]?.short ? null : hood ? 'hero' : cape === 'cloak' || cape === 'sheet' ? cape : null };
+  return { list: out, mask, closed, hang: GEAR[look.cape]?.short ? null : GEAR[look.cape]?.falls || hood ? 'hero' : cape === 'cloak' || cape === 'sheet' ? cape : null };
 }
 
 // Somebody else, every time. rng: of the life that begins.

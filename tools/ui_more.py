@@ -2,7 +2,7 @@
 """Engraves what was added after the painted sheets: arms, armour, jewels. Nobody painted these: they are the models of the game, or small ones made here, lit from the upper left and cut in lines as the others are.
 
     python3 tools/ui_more.py render CACHE_DIR [id ...]      needs Blender as a module (bpy); one grey picture for each thing, with its lines
-    python3 tools/ui_more.py pack CACHE_DIR                 things.webp, arms.webp, things.json, and one plate or large picture each
+    python3 tools/ui_more.py pack CACHE_DIR                 things.webp, arms.webp, things.json, and one plate or large picture each; dress.webp gets what goes on the man of the tomb
 
 To be run after tools/ui_things.py. Nothing private goes in."""
 import json, math, os, sys
@@ -11,13 +11,18 @@ from PIL import Image
 from scipy import ndimage as nd
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PUB = os.path.join(HERE, '..', 'public', 'assets'); OUT = os.path.join(PUB, 'ui')
-ARMS = ['courte', 'espadon', 'fauchon', 'estoc', 'masse', 'marteau', 'pic', 'barbue', 'epieu', 'hallebarde', 'vouge', 'stylet', 'coutelas', 'obsidienne', 'echarde', 'aiguillon', 'couperet']
-RELICS = ['chapel', 'diademe', 'heaume', 'croc', 'medaille', 'collier', 'torque', 'larme', 'chevaliere', 'cuivre', 'argent', 'jonc', 'brassard', 'boucle', 'ceinture', 'coupe', 'oeil']      # oeil: nothing renders it, it is cut out of a picture of Karl's
+ARMS = ['courte', 'espadon', 'fauchon', 'estoc', 'masse', 'marteau', 'pic', 'barbue', 'epieu', 'hallebarde', 'vouge', 'stylet', 'coutelas', 'obsidienne', 'echarde', 'aiguillon', 'couperet', 'longue', 'flamberge', 'bourreau', 'bardiche', 'etoile', 'crochue', 'pertuisane', 'epine', 'moisson']
+RELICS = ['chapel', 'diademe', 'heaume', 'croc', 'medaille', 'collier', 'torque', 'larme', 'chevaliere', 'cuivre', 'argent', 'jonc', 'brassard', 'boucle', 'ceinture', 'coupe', 'oeil', 'bassinet', 'bois', 'couronne']      # oeil: nothing renders it, it is cut out of a picture of Karl's
 WEAR = {'gambeson': [('jerkin', 'jerkin', 'quilt')], 'mail': [('shirt', 'shirt', 'mail')], 'scales': [('jerkin', 'jerkin', 'scales')], 'cuirass': [], 'blackmail': [('shirt', 'shirt', 'mail')],
-        'breeches': [('hose', 'hose', 'hose')], 'chausses': [('hose', 'hose', 'mail_legs')], 'greaves': [('gear', 'greave', None)], 'blackboots': [('boots', 'boots', 'boots')], 'fur': [('mantle', 'mantle', 'fur')], 'coif': [('hood', 'hood', 'mail_hood')], 'blackhood': [('hood', 'hood', 'hood')]}
-VOID = {'obsidienne', 'echarde', 'aiguillon', 'couperet', 'heaume', 'larme', 'jonc', 'coupe', 'oeil', 'blackmail', 'blackboots', 'blackhood'}
-HIGH = {'courte': 500, 'espadon': 880, 'fauchon': 590, 'estoc': 850, 'masse': 620, 'marteau': 740, 'pic': 580, 'barbue': 780, 'epieu': 880, 'hallebarde': 880, 'vouge': 880, 'stylet': 370, 'coutelas': 400, 'obsidienne': 838, 'echarde': 390, 'aiguillon': 880, 'couperet': 790}   # beside the others, of 975 (ui_things.py)
+        'breeches': [('hose', 'hose', 'hose')], 'chausses': [('hose', 'hose', 'mail_legs')], 'greaves': [('gear', 'greave', None)], 'blackboots': [('boots', 'boots', 'boots')], 'fur': [('mantle', 'mantle', 'fur')], 'coif': [('hood', 'hood', 'mail_hood')], 'blackhood': [('hood', 'hood', 'hood')], 'harnois': [], 'epaule': [('jerkin', 'jerkin', 'jerkin')], 'jambieres': [], 'voile': [], 'loup': [('mantle', 'mantle', 'fur')], 'plumes': [('mantle', 'mantle', 'fur')], 'ronces': []}
+FINE = {'harnois': ('breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'), 'epaule': ('great_l', 'arm_l', 'cross'), 'jambieres': ('thigh_l', 'thigh_r', 'knee_l', 'knee_r'), 'loup': ('wolf', 'ruff'), 'plumes': ('plumage',), 'ronces': ('spine', 'fauld_b', 'thorns_l', 'thorns_r', 'claw_l', 'claw_r'), 'bassinet': ('basinet',), 'bois': ('antlers',), 'couronne': ('crown',)}
+VOID = {'obsidienne', 'echarde', 'aiguillon', 'couperet', 'heaume', 'larme', 'jonc', 'coupe', 'oeil', 'blackmail', 'blackboots', 'blackhood', 'epine', 'moisson', 'ronces', 'couronne'}
+HIGH = {'courte': 500, 'espadon': 880, 'fauchon': 590, 'estoc': 850, 'masse': 620, 'marteau': 740, 'pic': 580, 'barbue': 780, 'epieu': 880, 'hallebarde': 880, 'vouge': 880, 'stylet': 370, 'coutelas': 400, 'obsidienne': 838, 'echarde': 390, 'aiguillon': 880, 'couperet': 790, 'longue': 860, 'flamberge': 880, 'bourreau': 800, 'bardiche': 860, 'etoile': 720, 'crochue': 620, 'pertuisane': 880, 'epine': 860, 'moisson': 880}   # beside the others, of 975 (ui_things.py)
 SMALL, CELL, TALL = .565, 112, 501
+# The man of the tomb: dots for a metre, the middle of him, the ground under him. LAID: turned by so many degrees round a point of the model, which goes there, so much larger
+PER, MID, SOLE = 359, 281, 668
+LAID = {'l': (22, (355, 169), (352, 170), 1.), 'r': (-22, (206, 169), (210, 170), 1.), 'fore_l': (-151, (401, 238), (384, 271), .86), 'fore_r': (-181, (156, 238), (182, 268), .86)}
+ARMS_OF_STONE = [((186, 268), (246, 230), 17), ((246, 230), (276, 214), 17), ((382, 274), (300, 262), 17), ((300, 262), (284, 258), 19)]
 
 
 # ---- in Blender ------------------------------------------------------------------------------------------------------
@@ -108,17 +113,49 @@ def render(cache, only):
                 for x, s in two: Q = P - P.mean(0); put(np.column_stack([s * Q[:, 0] + x, -Q[:, 2], Q[:, 1]]) * 3, F[:, ::s], stuff(pic=(im,), gain=2.4, rough=.42, bump=.6, scale=20), U)
                 tilt(0, 0, 14 if mesh == 'plate' else 10); continue
             ms, pics = wo.garment(file); m = ms[mesh]; pc = wo.garment(pg)[1]['color'] if pg == file else _page(pg); P = m['P']; Q = P - (P.min(0) + P.max(0)) / 2; put(np.column_stack([Q[:, 0], -Q[:, 2], Q[:, 1]]) * 2, m['F'], stuff(pic=(pc,), gain={'mail': 2.2, 'mail_legs': 2.2, 'mail_hood': 2.2, 'quilt': 1.25, 'fur': 1.7, 'scales': 1.6}.get(pg, 1.6) * (.42 if id in VOID else 1), rough=.6 if id not in VOID else .35, bump=.7, scale=40), m['uv']); tilt(0, 0, 16)
+    # What was made to be looked at (gear_fine.py), put together on him as he stands. The cloth under it is there when the picture needs it
+    def glb(f):
+        import struct, io as _io
+        b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n]); d = b[28 + n:]
+        def acc(i): a = g['accessors'][i]; v = g['bufferViews'][a['bufferView']]; k = wo.SIZE[a['type']]; T = np.dtype(wo.TYPES[a['componentType']]); st = v.get('byteStride') or k * T.itemsize; at = v.get('byteOffset', 0) + a.get('byteOffset', 0); return np.stack([np.ndarray((a['count'],), T, d, at + c * T.itemsize, (st,)) for c in range(k)], 1).copy()
+        v = g['bufferViews'][g['images'][0]['bufferView']]; return {m['name']: (acc(m['primitives'][0]['attributes']['POSITION']).astype(float), acc(m['primitives'][0]['attributes']['TEXCOORD_0']).astype(float), acc(m['primitives'][0]['indices']).reshape(-1, 3)) for m in g['meshes']}, Image.open(_io.BytesIO(d[v.get('byteOffset', 0):][:v['byteLength']])).convert('RGB')
+    kept = {}
+    def fine(names, k=1., gain=3.2):
+        if not kept: from gear import Rest; kept['g'], kept['im'] = glb(os.path.join(PUB, 'weapons', 'fine.glb')); kept['b'] = Rest('hero'); kept['j'] = json.load(open(os.path.join(HERE, '..', 'src', 'data', 'harness.json')))
+        for n in names: P, U, F = kept['g'][n]; d = kept['j'][n]; P = P + np.array(d['at']) + kept['b'].joint(d['on']); put(np.column_stack([P[:, 0], -P[:, 2], P[:, 1]]) * k, F, stuff(pic=(kept['im'],), gain=gain, rough=.4, bump=.5, scale=30), U)
+    def body(file, mesh, k=1., gain=1.6): ms, pics = wo.garment(file.split(':')[0]); m = ms[mesh]; P = m['P']; put(np.column_stack([P[:, 0], -P[:, 2], P[:, 1]]) * k, m['F'], stuff(pic=(_page(file.split(':')[1]) if ':' in file else pics['color'],), gain=gain, rough=.6, bump=.7, scale=40), m['uv'])
+    def drape(k, top, low, w0, w1, tone, torn=.10):
+        n, m = 61, 26; a = np.linspace(-1, 1, n); r = np.random.default_rng(4); hem = np.repeat(r.uniform(0, torn, n // 3 + 1), 3)[:n]; V = [((w0 + (w1 - w0) * t ** .8) * x, .16 + .05 * t - .07 * x * x + (.012 + .030 * t) * math.cos(x * 19 + .8 * math.sin(3 * t)), top - (top - low - hem[i]) * t) for t in np.linspace(0, 1, m) for i, x in enumerate(a)]; put(np.array(V) * k, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(m - 1) for i in range(n - 1)], M(tone=tone, rough=.8, bump=.8, scale=70))
+    def harnois(): body('shirt:mail', 'shirt', 1, 2.); fine(FINE['harnois']); tilt(0, 0, 18)
+    def ronces(): fine(FINE['ronces'], 1, 3.6); tilt(0, 0, 18)
+    def epaule(): body('jerkin', 'jerkin'); fine(FINE['epaule']); tilt(0, 0, -16)
+    def jambieres(): fine(FINE['jambieres']); tilt(0, 0, 16)
+    def voile(): body('hood', 'hood', 1, .75); drape(1, 1.36, .10, .20, .46, .13); tilt(0, 0, 20)
+    def loup(): body('mantle:fur', 'mantle', 1, 1.5); fine(FINE['loup'], 1, 3.4); drape(1, 1.34, .52, .20, .36, .30, .16); tilt(0, 0, 24)
+    def plumes(): fine(FINE['plumes'], 1, 5.5); drape(1, 1.34, .30, .22, .42, .11, .16); tilt(0, 0, 16)
+    def bassinet(): fine(['basinet'], 5); tilt(0, 0, 38)
+    def bois(): fine(['antlers'], 4); tilt(0, 0, 24)
+    def couronne(): fine(['crown'], 4, 4.); tilt(20, 0, 14)
     def _page(n):
         import struct, io as _io
         b = open(os.path.join(PUB, 'wear', n + '.glb'), 'rb').read(); k = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + k]); d = b[28 + k:]; v = g['bufferViews'][next(i for i in g['images'] if i['name'] == 'color')['bufferView']]; return Image.open(_io.BytesIO(d[v['byteOffset']:][:v['byteLength']])).convert('RGB')
 
     own = locals()
-    for id in only or ARMS + RELICS + list(WEAR):
+    for id in [i for i in only if i != 'statue'] or ([] if only else ARMS + RELICS + list(WEAR)):
         for o in [o for o in bpy.data.objects if o.type == 'MESH']: bpy.data.objects.remove(o)
-        (arm(id) if id in ARMS else cloth(id) if WEAR.get(id) else own[id]()); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); C = np.concatenate([np.array([o.matrix_world @ v.co for v in o.evaluated_get(dg).data.vertices]) for o in bpy.data.objects if o.type == 'MESH']); lo, hi = C.min(0), C.max(0); W, H = hi[0] - lo[0], hi[2] - lo[2]
+        (arm(id) if id in ARMS else own[id]() if id in own else cloth(id)); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); C = np.concatenate([np.array([o.matrix_world @ v.co for v in o.evaluated_get(dg).data.vertices]) for o in bpy.data.objects if o.type == 'MESH']); lo, hi = C.min(0), C.max(0); W, H = hi[0] - lo[0], hi[2] - lo[2]
         if id in ARMS: ph = round(HIGH[id] * 1.9); pw = max(24, round(ph * W / H)) + 24; ph += 24; sc.render.resolution_x, sc.render.resolution_y = pw, ph; cam.data.ortho_scale = max(W, H) * 1.0 * max(pw, ph) / (max(pw, ph) - 24)
         else: sc.render.resolution_x = sc.render.resolution_y = 720; cam.data.ortho_scale = max(W, H) * 1.06
         cam.location = ((lo[0] + hi[0]) / 2, -30, (lo[2] + hi[2]) / 2); sc.render.filepath = os.path.join(cache, id + '.png'); bpy.ops.render.render(write_still=True)
+
+    # The same pieces as they lie on the man of the tomb, two dots for one: he stands as he does in the game, but for his arms (LAID)
+    if not only or 'statue' in only:
+        W, H = 560, 690; sc.render.resolution_x, sc.render.resolution_y = W * 2, H * 2; cam.data.ortho_scale = H / PER; cam.location = ((W / 2 - MID) / PER, -30, (SOLE - H / 2) / PER)
+        for n in sorted({n for i in WEAR for n in FINE.get(i, ())}):
+            f = os.path.join(cache, f'_{n}.png')
+            if os.path.exists(f) and os.path.getmtime(f) > os.path.getmtime(os.path.join(PUB, 'weapons', 'fine.glb')): continue
+            for o in [o for o in bpy.data.objects if o.type == 'MESH']: bpy.data.objects.remove(o)
+            fine([n]); sc.render.filepath = os.path.join(cache, f'_{n}.png'); bpy.ops.render.render(write_still=True)
 
 
 # ---- the lines -------------------------------------------------------------------------------------------------------
@@ -161,10 +198,32 @@ def pack(cache):
     Image.fromarray((np.hstack(strips) * 255 + .5).astype(np.uint8)).convert('RGB').save(f'{OUT}/arms.webp', quality=80, method=6); J['arms'] = keep; json.dump(J, open(f'{OUT}/things.json', 'w'), separators=(',', ':')); json.dump(tomb, open(f'{OUT}/tomb.json', 'w'), separators=(',', ':')); print(len(ids), 'things', T.shape, X, 'wide', os.path.getsize(f'{OUT}/things.webp'), os.path.getsize(f'{OUT}/arms.webp'))
 
 
+def statue(cache):
+    """what was made to be looked at, on the man of the tomb: under the clothes of dress.webp, one more for each"""
+    BASE = 649; tomb = json.load(open(f'{OUT}/tomb.json')); old = Image.open(f'{OUT}/dress.webp').convert('RGBA'); old = old.crop((0, 0, old.width, min(BASE, old.height))); W, H = tomb['size']; done = []; Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+    away = np.zeros((H, W), bool)
+    for (ax, ay), (bx, by), r in ARMS_OF_STONE: k = np.clip(((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1); away |= np.hypot(X - ax - k * (bx - ax), Y - ay - k * (by - ay)) < r
+    for id in WEAR:
+        if id not in FINE: continue
+        T, M = np.zeros((H, W), np.float32), np.zeros((H, W), np.float32); names = FINE[id]
+        for n in sorted(names, key=lambda n: (n.startswith(('arm', 'claw')), n[:-2] in ('shoulder', 'great', 'thorns'), n.startswith('knee'))):
+            t, m = engrave(id, f'{cache}/_{n}.png'); fore = n.startswith(('arm', 'claw')); arm = fore or n.startswith(('shoulder', 'great', 'thorns')); how = LAID[('fore_' if fore else '') + n[-1]] if arm else (0, (0, 0), (0, 0), 1.) if id != 'loup' else (0, (281, 160), (281, 172), .93)
+            a, (px, py), (qx, qy), k = how; c, s = math.cos(math.radians(a)) / k, math.sin(math.radians(a)) / k; at = lambda v: nd.map_coordinates(nd.uniform_filter(v, 2), [2 * (py - s * (X - qx) + c * (Y - qy)) + .5, 2 * (px + c * (X - qx) + s * (Y - qy)) + .5], order=1)
+            t, m = at(t), at(m); m = m * (~away if not fore else 1); m = m * (1 - np.clip((1.15 - np.hypot((X - 281) / 32, (Y - 92) / 46)) * 5, 0, 1) * np.clip((.16 - nd.gaussian_filter(t, 1.2)) * 12, 0, 1)) if n == 'wolf' else m; T = T * (1 - m) + t * m; M = np.maximum(M, m)
+        ys, xs = np.nonzero(M > .2); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; g = np.clip(T / np.maximum(M, .05) * (1.1 if id not in VOID else 1.25), 0, 1); done.append((id, x0, y0, np.dstack([g, g, g, M])[y0:y1, x0:x1]))
+    x = y = tall = 0; rows = []
+    for id, X0, Y0, a in done:
+        if x + a.shape[1] > old.width: x, y, tall = 0, y + tall + 2, 0
+        rows.append((id, x, y, X0, Y0, a)); x += a.shape[1] + 2; tall = max(tall, a.shape[0])
+    big = Image.new('RGBA', (old.width, BASE + 2 + y + tall)); big.paste(old, (0, 0))
+    for id, x, y, X0, Y0, a in rows: big.paste(Image.fromarray((a * 255 + .5).astype(np.uint8)), (x, BASE + 2 + y)); tomb['dress'][id] = [int(v) for v in (x, BASE + 2 + y, a.shape[1], a.shape[0], X0, Y0)]
+    big.save(f'{OUT}/dress.webp', quality=82, method=6); json.dump(tomb, open(f'{OUT}/tomb.json', 'w'), separators=(',', ':')); print('dress', big.size, os.path.getsize(f'{OUT}/dress.webp'))
+
+
 def spans(id):
     """how far from the left edge of its picture the middle of the haft is, 0..1 (the picture shows it point down, its edge to the left)"""
     import struct
     b = open(os.path.join(PUB, 'weapons', 'arms.glb'), 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n]); a = g['accessors'][next(m for m in g['meshes'] if m['name'] == id)['primitives'][0]['attributes']['POSITION']]; return a['max'][0] / (a['max'][0] - a['min'][0])
 
 
-if __name__ == '__main__': render(sys.argv[2], sys.argv[3:]) if sys.argv[1] == 'render' else pack(sys.argv[2])
+if __name__ == '__main__': render(sys.argv[2], sys.argv[3:]) if sys.argv[1] == 'render' else (pack(sys.argv[2]), statue(sys.argv[2]))

@@ -92,9 +92,57 @@ def hollow():
 def blackaxe():
     t = Thing(); haft(t, -.27, .77, .0165, 'black', .014); axehead(t, .66, .205, .13, .115, ('black',), .026); t.tube(line((-.012, .665), (-.06, .70), (-.10, .775)), [.016, .010, .001], 'black', 5); t.tube(line((-.01, .64), (-.05, .60), (-.07, .55)), [.012, .007, .001], 'black', 5); return t, nums(1.09, [.55, .79], .04, [0, -.17, 0], 'x+', [-.276, .79], x=.185)
 
+# ---- what was made to be looked at, by somebody who had the time
+def disc(t, y, r, thick, row='iron', x=0.): t.tube(np.array([[x, y, -thick], [x, y, -thick * .55], [x, y, thick * .55], [x, y, thick]]), [r * .72, r, r, r * .72], row, 14)
+def curl(t, y, half, drop, r=.0095, row='iron', flare=1.7, k=2): x = np.linspace(-1, 1, 13); t.tube(np.column_stack([x * half, y + drop * np.abs(x) ** k, 0 * x]), r * (1 + (flare - 1) * np.abs(x) ** 5), row, 6, flat=.85)
+def knight():
+    """the one a man leans on: long, narrow, its guard bent towards the point"""
+    t = Thing(); grip(t, -.205, .055, .0155); [t.tube(line((0, y - .006), (0, y + .006)), [.0185, .0185], 'brass', 8) for y in (-.205, -.075, .052)]; disc(t, -.250, .040, .017); disc(t, -.250, .019, .0215, 'brass'); curl(t, .070, .160, .040, .0100, flare=1.9); t.tube(line((0, .058), (0, .070), (0, .088)), [.020, .024, .017], 'iron', 4, spin=np.pi / 4); y = np.linspace(.085, 1.13, 15); cut(t, y, np.interp(y, [.085, .20, .9, 1.05, 1.13], [.029, .0275, .0205, .0165, .001]), .0125, bevel=.62); return t, nums(1.42, [.11, 1.125], .025, [0, -.15, 0], 'both', [-.292, 1.13])
+def flame():
+    t = Thing(); grip(t, -.270, .055, .0165); [t.tube(line((0, y - .010), (0, y + .010)), [.020, .020], 'brass', 7) for y in (-.265, -.11, .050)]; ball(t, -.300, .030, 'brass'); curl(t, .075, .175, .030, .0115, flare=1.6); [t.tube(line((s * .150, .096, 0), (s * .185, .125, 0), (s * .170, .155, 0)), [.010, .007, .002], 'iron', 6) for s in (-1, 1)]
+    for s in (-1, 1): t.strip(np.array([[s * .010, .215, 0], [s * .010, .245, 0], [s * .010, .275, 0]]), np.array([[s * .040, .262, 0], [s * .074, .300, 0], [s * .030, .286, 0]]), .009, bevel=.4, row='iron', two=True)
+    y = np.linspace(.085, 1.24, 47); k = np.clip((y - .27) / .1, 0, 1) * np.clip((1.24 - y) / .12, 0, 1); cut(t, y, np.interp(y, [.085, .26, .30, 1.0, 1.15, 1.24], [.020, .020, .034, .030, .024, .001]), .0115, mid=.0135 * k * np.sin((y - .27) * 2 * np.pi / .118), bevel=.6); return t, nums(1.55, [.28, 1.23], .028, [0, -.19, 0], 'both', [-.332, 1.24])
+def headsman():
+    """it has no point: it was never meant to go through anybody"""
+    t = Thing(); grip(t, -.215, .055, .0165); t.tube(line((0, -.262), (0, -.250), (0, -.228), (0, -.214)), [.012, .029, .029, .014], 'iron', 6); cross(t, .068, .118, .0115); y = np.array([.08, .12, .30, .60, .85, .955, .985, .995]); h = np.array([.030, .034, .036, .040, .044, .046, .038, .020]); cut(t, y, h, .0115, bevel=.42)
+    for z in (-1, 1): [t.tube(np.array([[x, q, z * .0040], [x, q, z * .0072]]), [.0085, .0085], 'black', 8) for x, q in ((0, .915), (-.018, .880), (.018, .880))]; t.strip(np.array([[0, .13, z * .0045], [0, .50, z * .0045]]), np.array([[.0075, .13, z * .0045], [.0055, .50, z * .0045]]), .0040, row='black', bevel=.5, two=True); t.strip(np.array([[0, .13, z * .0045], [0, .50, z * .0045]]), np.array([[-.0075, .13, z * .0045], [-.0055, .50, z * .0045]]), .0040, row='black', bevel=.5, two=True)
+    return t, nums(1.26, [.10, .985], .036, [0, -.15, 0], 'both', [-.264, .995])
+def moonaxe():
+    """a blade as long as an arm, held to its haft by two rings"""
+    t = Thing(); haft(t, -.40, .80, .0175); grip(t, -.22, .06, .0195); n = 19; k = np.linspace(0, 1, n); y = .36 + .72 * k; out = .060 + .135 * np.sin(np.pi * np.clip(k * .93 + .02, 0, 1)) ** .75 - .040 * k ** 6; inner = .030 + .030 * np.sin(np.pi * k) + np.where(k > .72, .10 * (k - .72) / .28, 0); inner = np.minimum(inner, out - .016 * (1 - k) ** .5 - .001); t.strip(np.column_stack([inner, y, 0 * y]), np.column_stack([out, y, 0 * y]), .013, bevel=.30, two=True)
+    for q in (.455, .745): t.tube(line((0, q - .030), (0, q + .030)), [.0245, .0245], 'iron', 8); t.tube(np.array([[.012, q, 0], [.066, q, 0]]), [.0155, .011], 'iron', 6)
+    t.tube(line((0, .80), (0, .84), (0, .90)), [.020, .016, .002], 'iron', 6); return t, nums(1.5, [.40, 1.03], .04, [0, -.20, 0], 'x+', [-.406, 1.08], x=.165)
+def star():
+    t = Thing(); haft(t, -.30, .60, .0165); grip(t, -.27, .05, .0185); [t.tube(line((0, y - .012), (0, y + .012)), [.022, .022], 'brass', 8) for y in (.30, .52)]; c = np.array([0, .665, 0]); ball(t, .665, .066)
+    for i in range(20): y = 1 - 2 * (i + .5) / 20; a = i * 2.39996; d = np.array([np.cos(a) * np.sqrt(1 - y * y), y, np.sin(a) * np.sqrt(1 - y * y)]); (y < -.85) or t.tube(np.array([c + d * .058, c + d * .118]), [.0155, .0010], 'edge', 4)
+    return t, nums(1.08, [.57, .76], .075, [0, -.19, 0], 'both', [-.306, .785])
+def hook():
+    """a sword that goes round a shield, and comes back"""
+    t = Thing(); grip(t, -.070, .05, .0155); t.tube(line((.030, -.108), (.012, -.090), (0, -.066)), [.006, .014, .017], 'brass', 7); disc(t, .060, .034, .010, 'brass'); n = 25; k = np.linspace(0, 1, n); mx = .004 - .165 * np.sin(np.pi * np.clip((k - .12) / .88, 0, 1)) ** 1.15 + .120 * np.clip((k - .55) / .45, 0, 1) ** 1.6; my = .066 + .74 * k - .055 * np.clip((k - .75) / .25, 0, 1) ** 2; m = np.column_stack([mx, my, 0 * k]); g = np.gradient(m, axis=0); g /= np.linalg.norm(g, axis=1)[:, None]; nrm = np.column_stack([g[:, 1], -g[:, 0], 0 * k]); w = np.interp(k, [0, .15, .55, .85, 1], [.030, .036, .042, .030, .002]); t.strip(m - nrm * w[:, None] * .5, m + nrm * w[:, None] * .5, .0100, bevel=.42, two=True); return t, nums(.96, [.10, .74], .035, None, 'both', [-.110, .80], x=-.07)
+def partisan():
+    t = Thing(); haft(t, -.74, .84, .0180); t.tube(line((0, .70), (0, .86)), [.0225, .0195], 'brass', 8); [t.tube(line((0, y - .010), (0, y + .010)), [.0265, .0265], 'brass', 8) for y in (.71, .80)]; y = np.linspace(.85, 1.33, 15); cut(t, y, np.interp(y, [.85, .90, .96, 1.10, 1.25, 1.33], [.022, .052, .060, .040, .021, .001]), .015, bevel=.55)
+    for s in (-1, 1): a = line((s * .020, .862, 0), (s * .075, .872, 0), (s * .118, .925, 0), (s * .122, .995, 0), n=9); b = line((s * .020, .905, 0), (s * .062, .925, 0), (s * .092, .960, 0), (s * .1215, .997, 0), n=9); t.strip(b, a, .012, bevel=.45, two=True)
+    for i in range(12): a = i * np.pi / 6; d = np.array([np.cos(a), 0, np.sin(a)]); t.tube(line(tuple(d * .020 + [0, .700, 0]), tuple(d * .038 + [0, .645, 0]), tuple(d * .030 + [0, .575 - .02 * (i % 3), 0])), [.008, .009, .003], 'leather', 4)
+    return t, nums(2.08, [.88, 1.32], .045, [0, -.44, 0], 'both', [-.746, 1.33])
+def thorn():
+    """it grew the way a bramble does"""
+    t = Thing(); grip(t, -.205, .055, .0150, 'black'); t.tube(line((.016, -.285), (-.012, -.245), (0, -.200)), [.001, .015, .017], 'shine', 5); r = np.random.default_rng(31)
+    for s, a, b in ((-1, .165, .105), (1, .135, .150)): t.tube(line((0, .062, 0), (s * a * .5, .066, 0), (s * a, .066 + b * .5, 0), (s * a * .93, .066 + b, 0), n=9), np.linspace(.015, .0012, 9), 'black', 5, wob=.12, seed=4)
+    n = 21; y = np.linspace(.070, 1.14, n); m = .016 * np.sin(y * 6.2 + .5) * np.clip((y - .1) * 3, 0, 1); h = np.interp(y, [.07, .16, .5, .9, 1.14], [.022, .034, .029, .024, .001]) * r.uniform(.8, 1.12, n); cut(t, y, h, .0140, 'black', mid=m, bevel=.66)
+    for i, (q, s, l) in enumerate(((.24, -1, .115), (.36, 1, .100), (.47, -1, .085), (.60, 1, .095), (.72, -1, .070), (.84, 1, .060))): x = np.interp(q, y, m); o = np.array([x + s * .016, q, 0]); t.strip(np.array([o - [0, .030, 0], o + [s * l * .30, .018, 0], o + [s * l * .62, l * .75, 0]]), np.array([o + [0, .034, 0], o + [s * l * .22, .052, 0], o + [s * l * .63, l * .77, 0]]), [.012, .009, .002], bevel=.5, row='shine', two=True)
+    return t, nums(1.44, [.10, 1.13], .032, [0, -.15, 0], 'both', [-.286, 1.14])
+def reaper():
+    """the moon when there is almost nothing left of it, at the end of a stick"""
+    t = Thing(); q = np.linspace(-.76, .93, 15); t.tube(np.column_stack([.030 * np.sin(q * 2.3), q, .010 * np.sin(q * 4)]), .0165 + .003 * np.sin(q * 21), 'black', 7, wob=.14, seed=6); x0 = .030 * np.sin(.90 * 2.3)
+    n = 23; k = np.linspace(0, 1, n); a = np.radians(118 - 128 * k); c = np.array([.115, .560, 0]); R = .385; m = c + np.column_stack([R * np.cos(a) * 1.18, R * np.sin(a), 0 * a]); inn = c + np.array([.0, -.030, 0]) + np.column_stack([(R - np.interp(k, [0, .15, .5, .85, 1], [.060, .098, .090, .050, .002])) * np.cos(a) * 1.18, (R - np.interp(k, [0, .15, .5, .85, 1], [.030, .068, .060, .022, -.030])) * np.sin(a), 0 * a]); inn[-1] = m[-1] + [-.001, .001, 0]; t.strip(m, inn, np.linspace(.020, .006, n), bevel=.45, row='black')
+    for i, (j, l) in enumerate(((3, .11), (7, .14), (11, .10), (15, .07))): d = norm(m[j] - c); g = norm(m[j] - m[j + 1]); t.tube(line(tuple(m[j] - d * .01), tuple(m[j] + d * l * .45 + g * l * .15), tuple(m[j] + d * l * .8 + g * l * .6), n=5), [.013, .011, .008, .004, .0008], 'shine', 4, flat=.6)
+    t.tube(line((x0, .86), (x0 - .055, .90), (x0 - .10, .99)), [.018, .011, .001], 'shine', 5); return t, nums(1.72, [.86, .92], .045, [0, -.44, 0], 'x+', [-.766, 1.05], x=.04, line=[.035, .90, .48, .855])
 
-MAKE = dict(courte=short, espadon=great, fauchon=falchion, estoc=estoc, masse=mace, marteau=hammer, pic=pick, barbue=bearded, epieu=boar, hallebarde=halberd, vouge=glaive, stylet=stiletto, coutelas=longknife, obsidienne=glass, echarde=splinter, aiguillon=hollow, couperet=blackaxe)
-VOID = ('obsidienne', 'echarde', 'aiguillon', 'couperet')
+
+
+MAKE = dict(courte=short, espadon=great, fauchon=falchion, estoc=estoc, masse=mace, marteau=hammer, pic=pick, barbue=bearded, epieu=boar, hallebarde=halberd, vouge=glaive, stylet=stiletto, coutelas=longknife, obsidienne=glass, echarde=splinter, aiguillon=hollow, couperet=blackaxe,
+            longue=knight, flamberge=flame, bourreau=headsman, bardiche=moonaxe, etoile=star, crochue=hook, pertuisane=partisan, epine=thorn, moisson=reaper)
+VOID = ('obsidienne', 'echarde', 'aiguillon', 'couperet', 'epine', 'moisson')
 
 
 def main():

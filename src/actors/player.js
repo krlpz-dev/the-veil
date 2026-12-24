@@ -1,12 +1,13 @@
 import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf } from '../data/weapons.js';
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
-import { BARE, MOST, cutOf, guardOf, ironOf, sameWear } from '../data/wear.js';
+import { BARE, MOST, covered, guardOf, ironOf, sameWear } from '../data/wear.js';
+import { forged } from '../anim/assets.js';
 import { ITEMS } from '../data/items.js';
 import { Manner } from '../game/manner.js';
 import { SUBTREE } from '../anim/skeleton.js';
 
-const ONHEAD = new Set(['helm', 'helm_black', 'hoop']);
+const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet', 'antlers', 'crown']);
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
@@ -68,8 +69,8 @@ export class Player {
   }
   // The iron he has on, over his clothes. Under a hood nobody sees what is on his head.
   straps() {
-    const { body: b, look, ctx } = this, { assets, relics } = ctx; if (!b?.straps) return; const hood = cutOf(look?.cape) === 'hood', l = [...ironOf(look), ...(relics?.iron || []).filter((n) => !hood || !ONHEAD.has(n))];
-    if (l.length && b.mesh && !b.weapons?.gear) { assets?.gear?.().then(() => { if (this.body === b) this.straps(); }, () => {}); return; } b.straps(l);
+    const { body: b, look, ctx } = this, { assets, relics } = ctx; if (!b?.straps) return; const hood = covered(look), l = [...ironOf(look), ...(relics?.iron || []).filter((n) => !hood || !ONHEAD.has(n))];
+    if (l.length && b.mesh && !forged(b.weapons, l)) { assets?.gear?.(l).then(() => { if (this.body === b) this.straps(); }, () => {}); return; } b.straps(l);
   }
   // What he should have on goes on his body: now, or when it arrives. One that got lost is asked for again in the next place.
   dons() {
