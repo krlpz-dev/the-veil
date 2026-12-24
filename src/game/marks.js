@@ -35,7 +35,8 @@ const MOST = 7, STILL = 2.4;                                                   /
 const LEAVES = 0.4, GONE = 1.05;                                               // how often somebody the Void has taken leaves a bone; seconds until there is nothing else left of him
 
 const plain = (t) => Object.fromEntries(Object.entries(t).filter(([k, v]) => k !== 'lie' && (v === null || typeof v !== 'object' && typeof v !== 'function')));
-const TOUCHED = { chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2, bell: 1.9 };           // what a finger can ask for, and how high its middle is
+const BACK = new Set(['rest', 'chest', 'body']), STANDS = 0.7;                       // what he can want again, and how long he stands over it, seconds
+const TOUCHED = { loot: 0.2, stash: 0.2, chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2, bell: 1.9 };           // what a finger can ask for, and how high its middle is
 export class Marks {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.hands = new Set(); this.held = new Map(); this.out = new Map(); }
 
@@ -153,7 +154,7 @@ export class Marks {
   lay(uid, x, z, items) { this.out.delete(uid); let m = this.list.find((q) => q.uid === uid); if (!m) { m = this.add('rest', { x, z }); m.uid = uid; m.asked = true; } m.items = items; m.done = !items.length; this.shows(m); }
 
   update(dt) {
-    const { hero, director, stage } = this.ctx, busy = director.engaged > 0;
+    const { hero, director, stage } = this.ctx, busy = director.pressing > 0;
     for (const m of this.list) {
       if (m.shown) { const l = this.what(m); if (l.length !== m.shown.length || l.some((t, i) => t.id !== m.shown[i].id)) this.shows(m); }          // somebody has taken some of it
       if (m.body) { m.x = m.body.x; m.z = m.body.z; }                          // it may still be sliding
@@ -163,12 +164,17 @@ export class Marks {
       if ((m.kind !== 'page' || m.low) && m.kind !== 'fire' && m.kind !== 'trader' && m.kind !== 'meet' && m.kind !== 'bell' && this.run.playing) {
         const r = m.far || SEES[m.kind] || FAR; stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)));
       }
-      if (d > NEAR[m.kind] + 1.1) m.away = true; if (m.asked) continue;                                            // he has seen what is there: only a finger opens it again
+      if (d > NEAR[m.kind] + 1.1) m.away = true; if (m.asked && !(BACK.has(m.kind) && this.returns(m, d, busy, dt))) continue;        // he has seen what is there: a finger opens it again, or he comes back and stands over it
       const calm = !busy && hero.alive && hero.phase === 'free' && m.away && d < NEAR[m.kind] && (hero.speed < 0.3 || hero.steer.mag < 0.5);
       m.near = calm ? m.near + dt * (hero.speed < 0.3 ? 2 : 1) : 0;
       if (m.near > DWELL[m.kind] && (m.kind === 'fire' || !this.held.has(m.uid || m.key))) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
     }
     if (!busy && this.run.playing) this.gleam();
+  }
+  // He had left it there, has walked away, and stands over it again without moving: he wants it after all.
+  returns(m, d, busy, dt) {
+    const { hero } = this.ctx; m.back = m.away && !busy && this.run.playing && hero.alive && hero.phase === 'free' && d < NEAR[m.kind] && hero.speed < 0.3 ? (m.back || 0) + dt : 0;
+    if (m.back < STANDS) return false; m.back = 0; m.asked = false; return true;
   }
 
   // ---- a finger -----------------------------------------------------------------------------------------------------
@@ -202,15 +208,15 @@ export class Marks {
   under(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const o of this.quiet()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } } return best; }
   // Touched: the chest, the page, a fire, somebody he stands over, a weapon on the ground. From a little further he walks there first. Nobody searches pockets with one of them near; with nothing in his hands he picks up what he can.
   touch(e) {
-    const { hero, stage, director } = this.ctx, run = this.run, busy = director.engaged > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || (busy && hero.weapon)) return false; if (!busy && run.rift?.touch(e)) return true;
+    const { hero, stage, director } = this.ctx, run = this.run, busy = director.pressing > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || (busy && hero.weapon)) return false; if (!busy && run.rift?.touch(e)) return true;
     const seen = (p, y = 0.25) => { const q = stage.toScreen({ x: p.x, y, z: p.z }); return Math.hypot(q.x - e.px, q.y - e.py); }, him = seen(hero, 0.8), far = (p) => Math.hypot(p.x - hero.x, p.z - hero.z);
-    let best = null, bd = FINGER; for (const m of this.list) if (!busy && TOUCHED[m.kind] && !m.done && !(m.after > 0) && far(m) < (m.kind === 'fire' ? AFAR : WALKS)) { const d = seen(m, m.low ? 0.2 : TOUCHED[m.kind]); if (d < bd) { bd = d; best = { m }; } }
+    let best = null, bd = FINGER; for (const m of this.list) if (!busy && TOUCHED[m.kind] && !m.done && !m.waits && !(m.after > 0) && far(m) < (m.kind === 'fire' ? AFAR : WALKS)) { const d = seen(m, m.low ? 0.2 : TOUCHED[m.kind]); if (d < bd) { bd = d; best = { m }; } }
     if (!busy) for (const o of this.quiet()) { const p = this.lies(o), r = far(p); if (r > WALKS) continue; const d = Math.min(seen(p), r < OVER ? him + 20 : 1e9); if (d < bd) { bd = d; best = { o, p }; } }
     for (const a of this.arms()) { const p = this.end(a), r = far(p); if (r > WALKS) continue; const d = Math.min(...a.at.map((q) => seen(q, q.y)), r < OVER ? him + 26 : 1e9) + 10; if (d < bd) { bd = d; best = { a, p }; } }      // when the finger is not sure, the pockets come first
     if (!best) return false; const { a } = best; if (a) { if (far(best.p) < 0.9) run.script(this.picks(a)); else this.go(best.p, 0.5, () => { if (run.playing && hero.phase === 'free' && far(this.end(a)) < 1.3) run.script(this.picks(a)); }); return true; }
     if (best.m) { best.m.away = true; if (far(best.m) > NEAR[best.m.kind] * 0.9) this.go(best.m, NEAR[best.m.kind] * (best.m.kind === 'chest' ? 0.86 : 0.72), () => { best.m.asked = false; }); else { best.m.asked = false; best.m.near = 9; } return true; }
     const { o } = best, opens = () => { if (o.alive) o.getUp(); else run.script(this.search(o)); };                         // that one was not dead
-    if (far(best.p) < OVER) opens(); else this.go(best.p, 0.55, () => { if (run.playing && director.engaged === 0 && far(best.p) < OVER + 0.3) opens(); }); return true;
+    if (far(best.p) < OVER) opens(); else this.go(best.p, 0.55, () => { if (run.playing && director.pressing === 0 && far(best.p) < OVER + 0.3) opens(); }); return true;
   }
   go(p, stop, done) { const { hero } = this.ctx, a = Math.atan2(hero.x - p.x, hero.z - p.z); hero.auto = { x: p.x + Math.sin(a) * stop, z: p.z + Math.cos(a) * stop, speed: hero.pace, done }; }
 

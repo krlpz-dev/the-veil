@@ -109,7 +109,7 @@ export class Wardrobe {
 }
 
 // The cloth, what was cut out of it, its shadow, and the same one on somebody who is too long for it (src/anim/grow.js).
-function drop(g) { const u = g.userData; g.dispose(); for (const p of u.pieces?.values() || []) p.dispose(); if (u.coarse && u.coarse !== g) u.coarse.dispose(); if (u.long) drop(u.long); }
+function drop(g) { const u = g.userData; g.dispose(); for (const p of u.pieces?.values() || []) p.dispose(); if (u.coarse && u.coarse !== g) u.coarse.dispose(); for (const l of Object.values(u.long || {})) if (l) drop(l); }
 
 // Hair is painted on smaller pages than cloth: the arrays want one size.
 async function fitted(blob, size) {

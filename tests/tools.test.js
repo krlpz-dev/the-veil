@@ -88,7 +88,7 @@ test('of two that are the same he keeps the one that will last longer', async ()
 
 test('with one of them near he only bends for a weapon, and only when he has none', async () => {
   for (const id of ['epee', null]) {
-    const g = armed(id), e = stands(g, 0.2, 1.6, { type: 'gueux', weapon: 'gourdin' }); await kill(e, g); const b = stands(g, 0, 7); Object.defineProperty(g.ctx.director, 'engaged', { get: () => 1, configurable: true }); touch(g, iron(g, 'gourdin')[0]); await wait(g, 3); delete g.ctx.director.engaged; assert.equal(has(g).held, id || 'gourdin', id ? 'he keeps his eyes on them' : 'anything is better than his fists'); assert.ok(b.alive); g.dispose();
+    const g = armed(id), e = stands(g, 0.2, 1.6, { type: 'gueux', weapon: 'gourdin' }); await kill(e, g); const b = stands(g, 0, 7); Object.defineProperty(g.ctx.director, 'pressing', { get: () => 1, configurable: true }); touch(g, iron(g, 'gourdin')[0]); await wait(g, 3); delete g.ctx.director.pressing; assert.equal(has(g).held, id || 'gourdin', id ? 'he keeps his eyes on them' : 'anything is better than his fists'); assert.ok(b.alive); g.dispose();
   }
 });
 

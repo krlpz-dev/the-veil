@@ -3,6 +3,8 @@ import { longAgo } from '../data/seldom.js';
 
 // What he sees of a country before he is in it: a painting, in the dark between two places. Once in a life, never where he woke, and not again before many other lives.
 const DOORS = { crypte: 'crypte' };                                              // the country, and what it is painted on (src/data/scenes.json)
+const SLOW = 4;                                                                  // seconds a slow network has to bring it
+
 export class Threshold {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.reset(); }
   reset() { this.been = new Set(); this.art = null; }
@@ -14,7 +16,9 @@ export class Threshold {
   }
   // Behind it he is there already, and nobody has seen him yet. The other paintings (views.js) wait for another time.
   *opens() {
-    const { run, art } = this, { hero, ui, kit } = this.ctx; if (!art) return; this.art = null; run.keeps('door.' + art); if (!run.tried) run.g.remember(kit.meta.rests);
+    const { run, art } = this, { hero, ui, kit } = this.ctx; if (!art) return; this.art = null;
+    let here = false, t = 0; Promise.resolve(ui.brings?.(art)).then(() => { here = true; }, () => {}); yield (dt) => here || (t += dt) > SLOW; if (!here) return;      // still on its way: another time
+    run.keeps('door.' + art); if (!run.tried) run.g.remember(kit.meta.rests);
     yield* reads(run, ui.vision({ art, pace: 'door' }), () => hero.alive && hero.phase === 'free'); run.views.since = 0; run.views.here = true;
   }
 }

@@ -23,6 +23,7 @@ const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|
 const keeps = (build, s) => { const m = build.marks || {}; return [m.chest, m.loot, m.meet, m.trader, m.page, m.fire, m.lock, ...(m.stash || [])].some((q) => q && Math.hypot(q.x - (s.x ?? s.x1), q.z - (s.z ?? s.z1)) < s.r + 0.6); };
 const breaks = (build, s) => (s.frail ??= s.prop !== undefined && BREAKS.test(build.props[s.prop]?.id || '') && !keeps(build, s));
 
+const NEARBY = 7.5;                                                             // metres: from there on nobody kneels down with one of them after him
 export class Director {
   constructor(ctx) {
     this.ctx = ctx; ctx.director = this;
@@ -118,6 +119,9 @@ export class Director {
   loses(e, i) { if (e.lit) this.ctx.stage?.fx?.eyes?.(e.key, this.pl, this.pr, 0, 0); this.ctx.enemies.splice(i, 1); this.rouses = this.rouses.filter((r) => r.e !== e); e.dispose(); }
   get alive() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && !e.still) n++; return n; }
   get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.strings && e.d > 9)) n++; return n; }          // what is after somebody else, further away, is his
+
+  // The same, close enough to matter to whoever bends down. One that has lost sight of him at the other end of the place, or cannot get to him, does not keep him from picking things up.
+  get pressing() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && (e.d < NEARBY || (e.blow && !e.strings))) n++; return n; }
 
   // What the hero lets them hear: his step if he does not hold it back, a blow, a fall.
   listen(dt) {

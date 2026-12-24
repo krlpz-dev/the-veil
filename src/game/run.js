@@ -41,6 +41,7 @@ import { Tally } from './tally.js';
 
 // One life: one place after the other, until he falls. Night before it and night after it, and never in between: there he only walks through the air of the country.
 const SHUT = 0.3, DAWN = 1.7, INTO = 0.5, OUT = 0.8;
+const LATE = 12;                                                                // seconds he walks in the air between two places before he is led somewhere else
 const LIGHT = 0.35, LAST = 0.36, STAYS = 9; // the light that is left on a dead man; how long he lies in it, in seconds
 
 export class Run {
@@ -75,7 +76,7 @@ export class Run {
   *shut(d = SHUT) { const a = this.lid; yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
   *wake() { this.setLid(1); yield* tween(DAWN, (k) => this.setLid(1 - smooth(k))); }
   // The air of a place: k of it between him and us.
-  air(k, biome = this.ctx.build?.biome) { this.ctx.stage.post.air?.(BIOMES[biome]?.air, k, this.turn, this.dusk); }
+  air(k, biome = this.ctx.build?.biome) { this.veil = k; this.ctx.stage.post.air?.(BIOMES[biome]?.air, k, this.turn, this.dusk); }
 
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place in the dark. Nothing is visible, nothing moves yet.
@@ -167,7 +168,8 @@ export class Run {
     hero.dons(); this.preload();
   }
   // What the next places need arrives while one walks.
-  preload() { const { ctx, plan } = this, i = Math.max(0, plan.steps.findIndex((l) => l.some((n) => n.id === ctx.node.id))); ctx.kit.ahead?.({ level: this.regard.level, next: plan.steps.slice(i, i + 4).flat(), worn: new Set([ctx.hero, ...ctx.enemies].map((w) => { const g = w.body?.mesh?.geometry; return g?.userData.of || g; })) }); }
+  preload() { try { this.fetches(); } catch (e) { console.error('[run]', e); } }        // it is only for later: whatever goes wrong there must not touch this place
+  fetches() { const { ctx, plan } = this, i = Math.max(0, plan.steps.findIndex((l) => l.some((n) => n.id === ctx.node.id))); ctx.kit.ahead?.({ level: this.regard.level, next: plan.steps.slice(i, i + 4).flat(), worn: new Set([ctx.hero, ...ctx.enemies].map((w) => { const g = w.body?.mesh?.geometry; return g?.userData.of || g; })) }); }
 
   ambience(fade = 1.2) {
     const { audio, build } = this.ctx, b = BIOMES[build.biome];
@@ -204,15 +206,29 @@ export class Run {
     const { followers, next, pack, near } = sent || this.onward(exit); this.hunt.pack = pack; this.hunt.near = near;
     director.leave(); if (this.fallen) this.stands();
     g.remember(ctx.kit.meta.reachStep, next.step);
-    const wait = kit.need?.(kit.generateZone(next, this.world), this.curse && next.step >= 5 ? ['abomination'] : []);
-    if (wait) yield wait;                                                     // a slow network: one simply walks a little longer
-    this.dusk = +(next.biome !== from); this.build(next, followers); this.air(1);
+    const wait = kit.need?.(kit.generateZone(next, this.world), this.curse && next.step >= 5 ? ['abomination'] : []); let to = next;
+    if (wait) {                                                               // a slow network: one simply walks a little longer, and never for ever
+      let here = false; wait.then(() => { here = true; }, (e) => { console.error('[run]', e); }); const late = () => { let t = 0; return (dt) => here || (t += dt) > LATE; };
+      yield late(); while (!here && !(to = sent ? null : this.meanwhile(next, from))) { to = next; yield late(); } if (here) to = next;
+    }
+    this.dusk = +(to.biome !== from); this.build(to, followers); this.air(1);
     yield 0.06 + (a?.rest || 0);                                              // the first picture of a place is the slowest: nobody sees it
     yield* this.threshold.opens();
-    this.state = 'place'; this.playing = true; this.walked();
+    this.state = 'place'; this.playing = true;
+    this.co.run(this.clears());                                               // by itself, and first of all: whatever goes wrong when he arrives, he sees where he is
+    this.walked();
     this.ambience();
     this.arrive();
-    yield* tween(BIOMES[ctx.build?.biome]?.air?.out || OUT, (k) => this.air((1 - k) ** 1.25));
+  }
+  *clears() { yield* tween(BIOMES[this.ctx.build?.biome]?.air?.out || OUT, (k) => this.air((1 - k) ** 1.25)); }
+  // The next place does not come. A quiet one, made only of what is here already, and the way out of it leads to the one that was missing. null: there is none.
+  meanwhile(next, from) {
+    const { kit } = this.ctx, id = next.id.replace('*', ''), { trader, meet, sign, precedent, knight, foe, watcher, rare, opens, scene, ...q } = next;
+    for (const biome of new Set([from, 'foret'])) for (let i = 0; biome !== 'cour' && i < 6; i++) {
+      const n = { ...q, id: id + '*', biome, kind: 'silence', scene: null, seed: hash(next.seed, i, 91), exits: [{ side: 'only', next: next.kind, to: id }], odd: 0, budget: 0 };
+      if (!kit.need(kit.generateZone(n, this.world))) return n;
+    }
+    return null;
   }
 
   // ---- every picture ---------------------------------------------------------------------------------------------------
@@ -235,7 +251,7 @@ export class Run {
 
   // A script that breaks must not take the thumb with it: when nobody tells anything any more and the hand was never given back, give it back.
   watch(real) {
-    const lost = !this.fallen && !this.co.busy && !this.ctx.ui.busy && (this.state === 'place' ? !this.playing : this.state === 'dead' || this.state === 'over');
+    const lost = !this.fallen && !this.co.busy && !this.ctx.ui.busy && (this.state === 'place' ? !this.playing || (this.veil > 0 && !this.leaving) : this.state === 'dead' || this.state === 'over');
     this.orphan = lost ? (this.orphan || 0) + real : 0;
     if (this.orphan < 2) return;
     this.orphan = 0; console.warn('[run] a script was lost in', this.state);

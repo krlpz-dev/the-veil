@@ -75,8 +75,8 @@ test('what is in a chest is drawn by lot, and what is worth more is rarer', () =
 
 test('a dead man is touched: he is searched once, and never while somebody is near', async () => {
   const g = makeGame({ meta: known }), { hero, director, ui } = g.ctx; g.run.prepare({ seed: 5, step: 3, kind: 'silence', biome: 'ruines', weapon: 'epee' }); g.run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); await wait(g, 0.5); g.run.marks.list.length = 0; g.run.marks.laid.length = 0; g.run.eyeDone = true;
-  const e = await fallen(g, 0, -1.1), p = g.run.marks.lies(e); assert.ok(lying(g, e)); const engaged = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(director), 'engaged'); Object.defineProperty(director, 'engaged', { configurable: true, get: () => 1 });
-  touch(g, p); await wait(g, 0.4); assert.ok(awake(g) && !hero.auto, 'not now'); delete director.engaged; if (engaged) assert.equal(director.engaged, 0);
+  const e = await fallen(g, 0, -1.1), p = g.run.marks.lies(e); assert.ok(lying(g, e)); const engaged = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(director), 'pressing'); Object.defineProperty(director, 'pressing', { configurable: true, get: () => 1 });
+  touch(g, p); await wait(g, 0.4); assert.ok(awake(g) && !hero.auto, 'not now'); delete director.pressing; if (engaged) assert.equal(director.pressing, 0);
   touch(g, p); await wait(g, 0.3); assert.ok(!awake(g), 'both hands in his pockets'); await wait(g, 3, () => awake(g)); assert.ok(awake(g)); assert.ok(!lying(g, e)); const n = ui.log.length; touch(g, p); await wait(g, 1.5); assert.ok(awake(g)); assert.equal(ui.log.length, n, 'there is nothing left'); g.dispose();
 });
 
