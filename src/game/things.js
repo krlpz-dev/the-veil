@@ -106,6 +106,8 @@ export class Things {
     if (t.kind === 'weapon') { const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor; return { place: 'held', out: held && rest ? (tool(rest) || !tool(held) ? rest : held) : null }; }
     const place = fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && this.at[on]; return { place: his && !his.black && !voidOf(t.id) && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
   }
+  // What he has now where this one would go, to compare the two. null: nothing like it.
+  beside(t) { const p = t.kind === 'weapon' ? 'held' : t.kind === 'wear' ? GEAR[t.id].on : fits(t).find((q) => this.at[q] && !/^(bag|quick)/.test(q)), o = p && this.at[p]; return o && o !== t && o.kind === t.kind ? o : null; }
   // The last piece of something: { id, of }, what they make together and the others, where they lie. null: something is still missing.
   whole(t) { if (t.kind !== 'piece') return null; for (const id in LAID) { const l = LAID[id].of, of = l.filter((q) => q !== t.id).map((q) => this.of(q)); if (l.includes(t.id) && of.every(Boolean)) return { id, of }; } return null; }
   // It is his. Gives back its place, or null: no room, and nothing has moved.

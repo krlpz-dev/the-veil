@@ -64,6 +64,15 @@ const CSS = `
 .veil .closer{position:absolute;inset:0;z-index:2;pointer-events:auto;touch-action:none;overflow:hidden}
 .veil .closer::before{content:"";position:absolute;inset:0;opacity:var(--k,0);background:radial-gradient(70% 46% at 50% 58%,rgba(26,38,35,.97),rgba(10,12,12,.97))}
 .veil .told3{position:absolute;left:0;right:0;padding:0 34px;text-align:center;font-size:21px;line-height:1.28;color:#d9d0b8;pointer-events:none}
+.veil .gauges{margin:12px auto 0;width:max-content;font-size:18px;line-height:1.25;color:#d9d0b8;text-align:left}
+.veil .gauges div{display:flex;align-items:center;gap:12px}
+.veil .gauges span{width:92px}
+.veil .gauges canvas{display:block}
+.veil .gauges .by{justify-content:center}
+.veil .gauges .by span{width:auto}
+.veil .gauges b{font-weight:400;color:#fff7e9}
+.veil .gauges em{font-style:normal;color:#8ba497}
+.veil .gauges p{margin-top:5px;font-size:16px;text-align:center;color:#8ba497}
 .veil .told3 p{text-wrap:balance;margin-top:8px}
 .veil .told3 .effect,.veil .told3 .note{color:#8ba497}
 .veil .big{will-change:transform;pointer-events:none;background:radial-gradient(closest-side,#1b2725,#0b0e0e)}

@@ -4,6 +4,7 @@ import { closer } from './closer.js';
 import { deck } from './deck.js';
 import { copy, picture } from './fine.js';
 import { door } from './book.js';
+import { gauges } from './gauges.js';
 import { cross } from './icons.js';
 import { switches } from './pause.js';
 import { Sheet, grid } from './press.js';
@@ -79,7 +80,7 @@ export async function pack(ui, { tab = last } = {}) {
   async function closerTo(o) { if (near || over) return; const token = (near = { over: false }), c = await o(), n = !over && near === token && (await closer(ui, el, { ...c, back: () => { near = null; c.back?.(); } })); if (n) { near = n; if (over) n.el.remove(); } }
   const look = (t, p) => closerTo(async () => {
     const w = wordsOf(texts, t), art = await picture(ui, t), g = page(); things.fresh.delete(t); const from = place(p), still = g === stone && slab.open(p); if (!still) { away.add(t); draw(p, g); }          // what he wears stays on him
-    return { art: copy(art, 100, 100), from, lying: t.kind === 'weapon', name: w.name, lines: [[w.line, ''], [w.effect, 'effect'], [who.sealed ? T.near : idle(t) ? why(t) : '', who.sealed ? 'red' : 'note']], ways: ways(t), back: () => { away.delete(t); if (!over) all(); } };
+    return { art: copy(art, 100, 100), from, lying: t.kind === 'weapon', name: w.name, lines: [[w.line, ''], [w.effect, 'effect'], [who.sealed ? T.near : idle(t) ? why(t) : '', who.sealed ? 'red' : 'note']], ways: ways(t), stats: gauges(texts, t, things.beside(t)), back: () => { away.delete(t); if (!over) all(); } };
   });
   const sore = (o) => closerTo(async () => {
     const w = texts.WOUNDS[o.part], mine = who.sealed ? [] : cures(), rack = make('div'), each = Math.min(118, (wide - 44) / Math.max(2, mine.length)); one = o; dirty = true;

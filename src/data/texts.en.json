@@ -88,6 +88,25 @@
       "name": "Your lips are sewn."
     }
   },
+  "STATS": {
+    "dmg": "Damage",
+    "speed": "Speed",
+    "reach": "Reach",
+    "lasts": "Durability",
+    "guard": "Defence",
+    "weight": "Weight",
+    "window": "Parry",
+    "answer": "Riposte",
+    "bite": "Damage taken",
+    "heal": "Healing",
+    "back": "Breath",
+    "price": "Prices",
+    "coins": "Coins",
+    "force": "Strength",
+    "power": "Spells",
+    "ever": "never wears out",
+    "beside": "Compared with: {name}"
+  },
   "PACK": {
     "equipment": "Equipment",
     "flesh": "Flesh",

@@ -4,6 +4,7 @@ import { Word } from './word.js';
 import { Prints } from './prints.js';
 import { Plate, RATIO } from './plate.js';
 import { outline } from './bag.js';
+import { gauges } from './gauges.js';
 import { cues } from './cue.js';
 import { cross } from './icons.js';
 import { handled, wordsOf } from './stuff.js';
@@ -16,6 +17,7 @@ import { POOR, WEAPONS } from '../data/weapons.js';
 //     items          [{ kind, id }]    one thing, or all that was in a chest
 //     from(), to()   where they come from and where the man is on the screen, in css px: the picture behind still moves
 //     finds(t)       { place, out }: where it would go, and the weapon he would let go of for it. null: he has no room left
+//     beside(t)      what he has now of the same kind, to compare it with
 //     keep(t)        it is his. Called when it has reached him. False: there was no room after all
 //     leave(t)       he does not want it
 //   -> 'bag' when he wants to look into his bag first. Else nothing: all of it is settled, or he has had enough
@@ -47,7 +49,7 @@ class Framed {
   light(gain) { this.plate.set(1, gain); }
 }
 
-export async function take(ui, { items, from, to, finds, keep, leave }) {
+export async function take(ui, { items, from, to, finds, keep, leave, beside = null }) {
   if (!items.length) return null;
   const { clock, texts, bag } = ui, T = texts.UI, el = ui.open('take'), one = items.length === 1, tight = ui.vh < 700, plated = one && PLATED(items[0]), dark = night(ui, el, 0.6), prints = new Prints(ui.base + 'ui/'), plate = plated ? new Plate(ui.base + 'ui/', items[0].id) : null; el.quiet = () => true; ui.hangs(true);
   let over = false, answer; const done = new Promise((ok) => { answer = ok; }); el.onclose = () => { over = true; ui.hangs(false); answer(null); };
@@ -81,6 +83,7 @@ export async function take(ui, { items, from, to, finds, keep, leave }) {
   let told = null; const tell = (t, line = null) => {
     if (told?.t === t && !line) return; const old = told; told = null; if (old) clock.run(0.1, (k) => { old.el.style.opacity = 1 - k; }).then(() => old.el.remove()); if (!t) return;
     const w = wordsOf(texts, t), box = document.createElement('div'), f = finds(t), add = (text, cls) => { if (!text) return null; const s = new Say(text, cls); box.append(s.el); return s; }; box.className = 'said'; const lines = line ? [add(line, 'effect')] : [add(w.line, ''), add(w.effect, 'effect'), f?.out && one ? add(texts.fill(T.swap, { name: wordsOf(texts, f.out).name }), 'swap') : null]; words.append(box); told = { t: line ? null : t, el: box };
+    const g = one && !line ? gauges(texts, t, beside?.(t)) : null; if (g) { box.append(g); clock.run(0.3, (k) => { g.style.opacity = k; }, { delay: 0.2 }); }
     lines.filter(Boolean).forEach((s, i) => clock.run(0.34, (k) => s.set(k), { delay: 0.04 + i * 0.1 }));
   };
 

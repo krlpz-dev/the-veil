@@ -88,6 +88,25 @@
       "name": "Vos lèvres sont cousues."
     }
   },
+  "STATS": {
+    "dmg": "Dégâts",
+    "speed": "Vitesse",
+    "reach": "Allonge",
+    "lasts": "Durabilité",
+    "guard": "Défense",
+    "weight": "Poids",
+    "window": "Parade",
+    "answer": "Riposte",
+    "bite": "Dégâts reçus",
+    "heal": "Soins",
+    "back": "Souffle",
+    "price": "Prix",
+    "coins": "Pièces",
+    "force": "Force",
+    "power": "Sorts",
+    "ever": "ne s’use pas",
+    "beside": "Comparaison avec : {name}"
+  },
   "PACK": {
     "equipment": "Équipement",
     "flesh": "Chair",
