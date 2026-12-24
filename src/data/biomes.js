@@ -5,6 +5,9 @@
 // shafts: how strong the light is that the clouds let through, in beams (src/gfx/light.js). gusts: the wind pushes there, and nobody hears anything (src/game/wind.js).
 // dust: what a step raises, always paler than the ground it leaves. leaves: how many of them fall in one picture. falls: what else does (src/gfx/fx/fx.js). smoke: how thick the one is that the wind drives across it (src/gfx/fx/drift.js).
 // air: what one walks through to get out of it (src/gfx/fx/post.js). into, out: how long that takes, when it is not as long as elsewhere, rest: how much longer it stays dark, seconds.
+// near: how far the light that follows him reaches there, fires: how strong flames are and how far they reach, both 1 as anywhere else.
+// INSIDE: what has a vault or a roof over it. The night does not come in, hardly anything is seen but what a flame reaches, and the shadows are thrown by it: one good flame to a room, and never many of them.
+export const INSIDE = { night: 0.17, glow: 0.4, near: 0.62, fires: [1.7, 1.25] };
 export const BIOMES = {
   foret: {
     ground: ['grass', 'dirt', 'leaves', 'mud'], soft: true,
@@ -33,7 +36,7 @@ export const BIOMES = {
   crypte: {
     ground: ['tombs', 'dirt', 'mud', 'flags'], stones: ['niches', 'walltop', 'wall'],
     abyss: false,
-    sky: [0.05, 0.066, 0.057], under: [0.023, 0.031, 0.023], moon: [0, 0, 0], fog: [0.01, 0.013, 0.011], mist: 0.1, night: 1.4, hue: [0.96, 1.04, 0.92], glow: 1,
+    sky: [0.05, 0.066, 0.057], under: [0.023, 0.031, 0.023], moon: [0, 0, 0], fog: [0.01, 0.013, 0.011], mist: 0.1, hue: [0.96, 1.04, 0.92], ...INSIDE,
     dust: [0.29, 0.28, 0.25],
     air: { kind: 'candle', color: [0.003, 0.003, 0.003], rest: 0.35 }, ambience: 'amb_crypt', step: 'step_stone',
   },

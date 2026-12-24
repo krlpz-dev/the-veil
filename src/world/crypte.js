@@ -27,7 +27,7 @@ const FORMS = {
 const SUITS = { solitude: ['salle', 'salle', 'nef', 'croix', 'rotonde', 'galerie'], meute: ['nef', 'nef', 'salle'], silence: ['salle', 'rotonde', 'croix'], embuscade: ['boyau', 'galerie', 'boyau'], feu: ['salle'], page: ['salle', 'rotonde'], depart: ['salle'] };
 
 export function crypte(node, meta) {
-  const [W, l0, l1] = SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r } = d, kind = node.kind; d.limit = 126; d.earth = 1; d.abyss = d.under = true;
+  const [W, l0, l1] = SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r } = d, kind = node.kind; d.limit = 126; d.earth = 1; d.abyss = d.under = d.inside = true;
   const name = node.scene && SCENES.crypte[node.scene] ? node.scene : r.pick(sceneNames('crypte', kind)), scene = SCENES.crypte[name]; d.scene = name;
   const goes = scene.form?.split(' '), suits = goes ? SUITS[kind].filter((f) => goes.includes(f)) : SUITS[kind], form = d.form = r.pick(suits.length ? suits : goes);
 
@@ -38,7 +38,7 @@ export function crypte(node, meta) {
   // 2. its walls, and what this place is about
   const splat = d.splat = ground(d), shut = MEETS[node.meet]?.under; if (scene.sealed || shut) d.sealed = blank(d, C, shut); walls(d); pillars(d, C);
   play(d, scene, C, splat); if (kind === 'page') page(d, C, splat, desk(d, C)); d.guard(d.landmark);
-  if (d.nook) lootNook(d, d.nook, splat); meets(d); chapels(d); lights(d); litter(d); small(d); soils(d, splat); clues(d); echoes(d);
+  if (d.nook) lootNook(d, d.nook, splat); meets(d); chapels(d); lights(d, C); litter(d); small(d); soils(d, splat); clues(d); echoes(d);
   return d;
 }
 
@@ -157,13 +157,28 @@ function chapels(d) {
   const { r } = d; for (const c of d.cells || []) { if (d.props.some((p) => Math.abs(p.x - c.x) < c.deep * 0.6 && Math.abs(p.z - c.z) < c.tall * 0.5)) continue; const f = c.s < 0, x = c.x + c.s * 0.1, z = c.z;
     const id = r.pick(['urns', 'bone_stack', 'shroud_bench', 'coffins', 'rubble_a', 'skulls']); d.set(id, id === 'shroud_bench' ? x - c.s * 0.35 : x, z + (id === 'shroud_bench' ? 0.45 : 0.1), { s: id === 'coffins' ? 0.8 : 0.92, gap: 0.1, hide: 24, flip: f, exact: true, over: true }); d.put(r.pick(['bones', 'rubble_b', 'bones']), c.x - c.s * 0.6, z + 0.6, { gap: 0.4, s: 0.8 }); }
 }
-// Somebody has lit candles, not long ago: in the niches, where the dead lie, never more than a few.
-function lights(d) {
-  const { r } = d, free = r.shuffle(d.niches.filter((q) => q.h > 1.3 && q.what !== 'shut')), out = []; let want = r.int(2, 3) - d.lights.filter((l) => l.kind !== 'moon').length * 0.5;
-  for (const q of free) {
-    if (want <= 0) break; if (out.some((p) => Math.hypot(p.x - q.x, p.z - q.z) < 5.5) || d.lights.some((l) => Math.hypot(l.x - q.x, l.z - q.z) < 4)) continue;
-    const x = q.x + r.sign() * r.range(0.3, 0.46); d.set('candles', x, q.z + 0.05, { y: LEDGE, s: r.range(0.72, 0.84), force: true }); d.light('candles', x, q.z + 0.24, { y: 0.98, radius: 4.6, intensity: 0.95 }); d.lit = true; out.push(q); want--;
+// It is dark down there. One good flame to a room: what the scene has lit, or a torch on a wall that looks at us, or a brazier among the pillars. Then one or two on the way, far from it and from each other: a torch, or candles that somebody has put among the bones not long ago.
+const FAR = 7.4, TORCH = { y: 1.74, radius: 5.6, intensity: 1.1 };
+// Where a torch can hang: plain stone as high as the vault, beside the niches and the doors, and nothing tall in front of it.
+function brackets(d) {
+  const tall = d.props.filter((p) => !p.y && p.wall === undefined && shape(p.id).h * p.s > 1.2), on = (x, z) => d.F.at(x, z) < 0;
+  return d.feet.filter(({ x, z, nx, nz }) => nz < -0.72 && [-0.36, 0.36].every((u) => on(x - nz * u - nx * 0.15, z + nx * u - nz * 0.15) && !on(x - nz * u + nx * 0.25, z + nx * u + nz * 0.25)) && drawn(d, x + nx * THICK / 2, z + nz * THICK / 2) > 2.1
+    && !d.niches.some((q) => Math.abs(q.z - z) < 0.4 && Math.abs(q.x - x) < 0.74) && !d.doors.some(([u, v]) => Math.abs(v - z) < 0.8 && Math.abs(u - x) < HALF + 0.55) && !(d.sealed && Math.hypot(d.sealed.x - x, d.sealed.z - z) < BLANK + 0.35)
+    && !tall.some((p) => Math.abs(p.x - x) < 0.5 && p.z > z - 0.2 && p.z - z < 1.3) && !d.props.some((p) => (p.y || p.wall !== undefined) && Math.hypot(p.x - x, p.z - z) < 0.5));
+}
+function lights(d, C) {
+  const { r, hall: h } = d, near = (q, list) => list.reduce((a, l) => Math.min(a, Math.hypot(l.x - q.x, l.z - q.z)), 99), flames = () => d.lights.filter((l) => l.kind !== 'moon'), walls = brackets(d);
+  const torch = (q) => { d.hang('sconce', q.x - q.nx * 0.05, q.z - q.nz * 0.05, Math.atan2(-q.nx, -q.nz), { y: 1.12, s: 1.12, force: true }); d.light('torch', q.x - q.nx * 0.3, q.z - q.nz * 0.3, TORCH); d.lit = true; };
+  const wax = (q) => { const x = q.x + r.sign() * r.range(0.3, 0.46); d.set('candles', x, q.z + 0.05, { y: LEDGE, s: r.range(0.72, 0.84), force: true }); d.light('candles', x, q.z + 0.24, { y: 0.98, radius: 4.6, intensity: 0.95 }); d.lit = true; };
+  // the room
+  const about = d.landmark || C, own = (l) => l.x > h.x0 - 2.8 && l.x < h.x1 + 2.8 && l.z > h.z0 - 0.4 && l.z < h.z1 + 0.4;
+  if (!d.sky && !flames().some(own)) {
+    const q = walls.filter((p) => own(p)).sort((a, b) => Math.hypot(a.x - about.x, a.z - about.z) - Math.hypot(b.x - about.x, b.z - about.z))[0], mid = d.form === 'nef' && [[0.9, 0], [1.2, 0.5], [0.8, -0.8], [1.3, -0.6], [0.9, 1.1]].reduce((a, [u, v]) => a || d.set('brazier', (h.x0 + h.x1) / 2 + C.side * u, C.z + v, { s: 1, gap: 0.3, exact: true, hide: 14 }), null);
+    if (mid) d.light('brazier', mid.x, mid.z, { radius: 6.4, intensity: 1.3 }); else if (q) torch(q); else { const p = d.feet.filter((p) => own(p) && p.nz < 0.3).sort((a, b) => Math.hypot(a.x - about.x, a.z - about.z) - Math.hypot(b.x - about.x, b.z - about.z)).reduce((a, p) => a || d.set('candles', p.x - p.nx * 0.45, p.z - p.nz * 0.45, { s: 1, gap: 0.1, hide: 40, exact: true }), null); if (p) d.light('candles', p.x, p.z + 0.2, { y: 0.55, radius: 4.8, intensity: 1 }); }
   }
+  // the way
+  let want = r.int(1, 2); const ways = [...r.shuffle(walls).map((q) => [torch, q]), ...r.shuffle(d.niches.filter((q) => q.h > 1.3 && q.what !== 'shut')).map((q) => [wax, q])]; if (r.chance(0.4)) ways.reverse();
+  for (const [make, q] of ways) { if (want <= 0) break; if (near(q, flames()) < FAR || Math.hypot(q.x - d.entry.x, q.z - d.entry.z) < 2) continue; make(q); want--; }
 }
 // Along the walls. Large things come once or twice in a place, and never all of them: each crypt has its own.
 const LARGE = ['urns', 'roots', 'bone_stack', 'coffin_open', 'shroud_bench', 'root_mass', 'rubble_a', 'rubble_a'], FOOT = ['bones', 'skulls', 'rubble_b', 'bones', 'mushrooms', 'rubble_b', 'skulls'], LOWS = ['bones', 'rubble_b', 'mushrooms', 'bowls', 'bones', 'rubble_b'];

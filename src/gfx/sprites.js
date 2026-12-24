@@ -30,6 +30,7 @@ attribute vec4 iRect;     // u0 v0 u1 v1
 attribute vec4 iBox;      // metres in the picture plane: left, right, above the foot, below it
 attribute vec4 iMisc;     // sway, light radius of the foot, real height, alpha
 attribute vec3 iKind;     // 0 standing, 1 flat on the ground, 2 hung on a wall; tone; yaw of the wall, or how far it leans when it stands
+attribute vec2 iSpan;     // a long low thing: metres from this card's foot to its left end and to its right end in the picture
 attribute vec4 iCutA, iCutB; attribute float aBand;     // for each of the eight bands of the card: from where to where it is painted
 varying vec3 vPos; varying vec2 vUv1; varying vec4 vMisc; varying vec4 vInfo; varying vec2 vWall;
 uniform float uTime; uniform vec4 uGust;
@@ -44,7 +45,7 @@ void main() {
   vec3 w = vec3(iPos.x + px * side, iPos.w, iPos.y);
   float v;
   float seed = fract(iPos.x * 0.37 + iPos.y * 0.71) * 6.283, blown = gale(iPos.xy);
-  vWall = vec2(sin(iKind.z), cos(iKind.z));
+  vWall = iKind.x > 1.5 ? vec2(sin(iKind.z), cos(iKind.z)) : iSpan.x + iSpan.y > 0.0 ? (side > 0.0 ? iSpan : iSpan.yx) * s + vec2(px, -px) * side : vec2(0.0);      // on a wall, where it looks; on the ground, what there is of it on both sides of here
   if (iKind.x > 1.5) {                                                          // hung: it swings from its top
     v = mix(iRect.w, iRect.y, position.y);
     float k = (1.0 - position.y) * iMisc.x * position.z, blow = sin(uTime * 0.8 + seed) * 0.05 + sin(uTime * 1.9 + seed * 2.0) * 0.02 + uGust.x * 0.1;
@@ -112,8 +113,9 @@ void main() {
   float inside = smoothstep(-0.15, 0.7, zone);
   float rough = mix(1.0, 0.85, smoothstep(0.0016, 0.0050, l0)), spec = 0.0;                              // a hole does not shine
 ${blood ? '  if (up < 0.16) { vec3 nn = n, st = alb; bloodOn(vPos.xz, st, nn, rough, spec); alb = mix(st, alb, smoothstep(0.02, 0.16, up)); }' : ''}
-  gBias = vMisc.y + 0.12; gWrap = 0.22; gGaze = hung ? 1.0 : mix(1.0, 0.3, smoothstep(1.0, 3.4, up));   // it floats at shoulder height: crowns stay with the night
-  vec3 lit3 = shade(alb, n, vPos, clamp(rough - spec, 0.1, 1.0), 0.0, foot * mix(0.45, 1.0, inside), thick);
+  gBias = vMisc.y + 0.12; gSpan = hung ? vec2(0.0) : vWall; gWrap = 0.22; gGaze = hung ? 1.0 : mix(1.0, 0.3, smoothstep(1.0, 3.4, up));   // it floats at shoulder height: crowns stay with the night
+  vec3 at = vPos; if (gSpan.x + gSpan.y > 0.0) { float over = max(at.y - vMisc.z, 0.0); at.y -= over; at.z -= over * COSP / SINP; }      // what is painted higher than a low thing is lies further back, on top of it
+  vec3 lit3 = shade(alb, n, at, clamp(rough - spec, 0.1, 1.0), 0.0, foot * mix(0.45, 1.0, inside), thick);
   lit3 *= mix(0.45, 1.0, inside);
   if (own > 0.0) lit3 = mix(lit3, c.rgb * vec3(0.96, 1.02, 1.0) * mix(0.42, 1.5, smoothstep(0.05, 1.1, up)), own);     // her feet are already in the night
   gl_FragColor = vec4(finish(lit3, vPos, gl_FragCoord.xy), 1.0);
@@ -156,7 +158,7 @@ class Batch {
     g.setAttribute('position', new BufferAttribute(new Float32Array(CARD), 3)); g.setAttribute('aBand', new BufferAttribute(new Float32Array(BAND), 1));
     g.setIndex(CARD_INDEX);
     this.a = {};
-    for (const [name, size] of [['iPos', 4], ['iRect', 4], ['iBox', 4], ['iMisc', 4], ['iKind', 3], ['iCutA', 4], ['iCutB', 4]]) {
+    for (const [name, size] of [['iPos', 4], ['iRect', 4], ['iBox', 4], ['iMisc', 4], ['iKind', 3], ['iSpan', 2], ['iCutA', 4], ['iCutB', 4]]) {
       this.a[name] = new InstancedBufferAttribute(new Float32Array(count * size), size);
       g.setAttribute(name, this.a[name]);
     }
@@ -173,6 +175,7 @@ class Batch {
     a.iBox.setXYZW(i, r.left, r.right, r.up * k, r.down * k);
     a.iMisc.setXYZW(i, r.sway, r.cast * s, r.h3 * s, alpha);
     a.iKind.setXYZ(i, wall !== undefined ? 2 : r.flat ? 1 : 0, tone, wall || turn);
+    a.iSpan.setXY(i, r.span[0], r.span[1]);
     const c = (wall !== undefined ? r.hung : r.cut) || FULL; a.iCutA.setXYZW(i, c[0], c[1], c[2], c[3]); a.iCutB.setXYZW(i, c[4], c[5], c[6], c[7]);
   }
   count(n) { this.geometry.instanceCount = n; this.mesh.visible = n > 0; for (const k in this.a) this.a[k].needsUpdate = true; }
@@ -245,6 +248,7 @@ export class Sprites {
   }
 }
 
+const LOW_THING = 1.7, NO_SPAN = [0, 0];                // metres: what is higher (a tree, a house) keeps its own shadow
 // Rectangles of env.json in the form the cards want.
 export function propRects(env, W, H, names) {
   const out = {}, ppm = env.ppm || 90;
@@ -254,10 +258,11 @@ export function propRects(env, W, H, names) {
     out[id] = {
       u0: (r.x + e) / W, v0: (r.y + e) / H, u1: (r.x + r.w - e) / W, v1: (r.y + r.h - e) / H, w: r.w, h: r.h, size: r.size,
       left: ax / ppm, right: (r.w - ax) / ppm, up: Math.max(ay, 1) / ppm, down: Math.max(r.h - ay, 0) / ppm, half: r.w / ppm / 2,
+      span: !r.flat && !r.hang && (r.h3 ?? d.h ?? 1) < LOW_THING ? [ax / ppm, (r.w - ax) / ppm] : NO_SPAN,
       sway: r.sway ?? d.sway ?? 0, cast: r.cast ?? d.cast ?? 0, h3: r.h3 ?? d.h ?? 1, solid: r.solid ?? d.solid ?? 0, flat: !!r.flat, hang: !!r.hang, fire: r.fire,
     };
     // strips: [from x, to x, where it stands] in pixels of the picture. Each one goes north by what its foot is above the foot of the whole; a texel in common, or a crack would show.
-    if (r.folds) out[id].strips = r.folds.map(([a, b, y], i, all) => { const c = (a + b) / 2, to = i < all.length - 1 ? b + 1 : b - e; return { ...out[id], u0: (r.x + Math.max(a, e)) / W, u1: (r.x + to) / W, w: Math.round(to - a), left: (c - Math.max(a, e)) / ppm, right: (to - c) / ppm, up: Math.max(y, 1) / ppm, down: Math.max(r.h - y, 0) / ppm, dx: (c - ax) / ppm, dz: (y - ay) / ppm / SIN }; });
+    if (r.folds) out[id].strips = r.folds.map(([a, b, y], i, all) => { const c = (a + b) / 2, to = i < all.length - 1 ? b + 1 : b - e; return { ...out[id], u0: (r.x + Math.max(a, e)) / W, u1: (r.x + to) / W, w: Math.round(to - a), left: (c - Math.max(a, e)) / ppm, right: (to - c) / ppm, up: Math.max(y, 1) / ppm, down: Math.max(r.h - y, 0) / ppm, dx: (c - ax) / ppm, dz: (y - ay) / ppm / SIN, span: out[id].span[1] ? [c / ppm, (r.w - c) / ppm] : NO_SPAN }; });
   }
   return out;
 }

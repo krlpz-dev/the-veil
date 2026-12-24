@@ -21,7 +21,7 @@ import { clamp, damp, smoothstep } from '../core/mathx.js';
 import { Fx, Blood, Post, Eye, Gaze, BLOOD_GLSL, EYE_GLSL, flicker } from './fx/index.js';
 
 const ROWS = 24, REACH = 11;
-const WELL = [0.115, 0.158, 0.195], NONE = [0, 0, 0];       // the night that comes in where a vault has fallen
+const WELL = [0.115, 0.158, 0.195], NONE = [0, 0, 0], ALIKE = [1, 1];       // the night that comes in where a vault has fallen
 const v = new Vector3(), NOWHERE = new Vector4(0, 0, 0, 0), GOLD = new Vector3(1.15, 0.8, 0.46);
 
 export class Stage {
@@ -47,7 +47,7 @@ export class Stage {
     this.still = null; this.lag = 0;                // still: a silence that has been laid over the place (game/works.js), { x, z, r, k, over }: everything that goes by itself stops
     this.gale = null;                               // a gust, laid on the grass by whoever makes it blow (game/wind.js): { x, z, far, k }
     this.zone = null; this.kit = null; this.map = null; this.time = 0; this.frame = 0; this.count = { calls: 0, tris: 0 };
-    this.mood = null; this.glow = 1;
+    this.mood = null; this.glow = this.near = 1; this.lean = { x: 0, z: 0, side: 1 };
     // Effects. Their chunks are compiled into the ground, the walls and the sprites.
     this.decals = new Blood(this); this.eye = new Eye(this); this.gaze = new Gaze(this);
     this.lights.gaze = this.gaze.light || { pos: new Vector3(0, 2.7, 0), radius: 6.5, intensity: 1, color: new Vector3(0.5, 0.96, 0.62) };
@@ -93,8 +93,8 @@ export class Stage {
     this.paint.build(zone, this.map, kit);
     this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); if (kit.bank) this.post.uniforms.uSmoke.value = kit.bank;
     this.occluders = this.findOccluders(zone);
-    this.buildFires(zone); const b = zone.bounds, e = zone.floor?.under ? 3.2 : 0; if (b) lightUniforms.uEnds.value.set(b.minZ, b.maxZ, e, 0);
-    this.mood = this.moodOf(zone.biome, zone.mood); if (zone.snow) this.mood.shafts = 0; const q = zone.sky; lightUniforms.uHole.value.set(q?.x ?? 0, q?.z ?? 0, q?.r ?? 0, 0); if (q) Object.assign(this.mood, { shafts: 2.6, well: WELL });
+    this.mood = this.moodOf(zone.biome, zone.mood); this.buildFires(zone); const b = zone.bounds, e = zone.floor?.under ? 3.2 : 0; if (b) lightUniforms.uEnds.value.set(b.minZ, b.maxZ, e, 0);
+    if (zone.snow) this.mood.shafts = 0; const q = zone.sky; lightUniforms.uHole.value.set(q?.x ?? 0, q?.z ?? 0, q?.r ?? 0, 0); if (q) Object.assign(this.mood, { shafts: 2.6, well: WELL });
     // A house of stone: the picture stops at its walls, it is darker towards its edges, and one does not see what is behind its doors.
     const I = zone.inside; this.cam.room = I ? { x0: I.x0, x1: I.x1, v0: I.z0 * SIN - I.top * COS, v1: I.z1 * SIN } : null; this.post.room = I ? 1 : 0;
     lightUniforms.uDoor.value.forEach((d, i) => { const o = I && zone.exits?.[i]; if (o) d.set(o.x, o.z, o.out?.[0] ?? 0, o.out?.[1] ?? -1); else d.set(0, 0, 0, 0); });
@@ -121,7 +121,7 @@ export class Stage {
     this.reach();
   }
   kindled(l, i) {
-    const c = l.color || [1, 0.5, 0.2], f = { kind: l.kind, index: i, pos: new Vector3(l.x, l.up ?? l.y ?? 0.6, l.z), radius: l.radius || 5, intensity: l.intensity ?? 1, color: new Vector3(c[0], c[1], c[2]), light: Math.max(l.up ?? l.y ?? 0.6, 0.5) + 0.35, on: 0, lit: 1, slot: -1, row: i, now: 1 };
+    const c = l.color || [1, 0.5, 0.2], f = { kind: l.kind, index: i, pos: new Vector3(l.x, l.up ?? l.y ?? 0.6, l.z), radius: (l.radius || 5) * (l.kind === 'moon' ? 1 : this.mood?.fires[1] ?? 1), intensity: l.intensity ?? 1, color: new Vector3(c[0], c[1], c[2]), light: Math.max(l.up ?? l.y ?? 0.6, 0.5) + 0.35, on: 0, lit: 1, slot: -1, row: i, now: 1 };
     this.polarFire.build(i, f.pos.x, f.light, f.pos.z, this.occluders, f.radius); return f;
   }
   // What each of them reaches on the ground.
@@ -138,7 +138,7 @@ export class Stage {
   // more: what this one place changes in the night of its country.
   moodOf(id, more) {
     const b = { ...(BIOMES[id] || BIOMES.foret), ...more }, by = (c) => c.map((v, i) => v * b.night * b.hue[i]);
-    return { sky: by(b.sky), under: by(b.under), moon: by(b.moon), fog: b.fog, mist: b.mist, glow: b.glow, shafts: b.shafts || 0, well: NONE };
+    return { sky: by(b.sky), under: by(b.under), moon: by(b.moon), fog: b.fog, mist: b.mist, glow: b.glow, near: b.near ?? 1, fires: b.fires || ALIKE, shafts: b.shafts || 0, well: NONE };
   }
 
   // ---- materials and casters
@@ -204,23 +204,22 @@ export class Stage {
     const wind = this.gale, G = U.uGale.value; U.uShaft.value.set(slow * 0.36, slow * 0.3, 0.62 + 0.3 * Math.sin(slow * 0.071 + 2) + 0.14 * Math.sin(slow * 0.19), this.mood?.shafts || 0); if (wind) G.set(wind.x, wind.z, wind.far, wind.k); else G.w = 0;
     this.gaze.update(dt, time);
     if (this.eye.update) this.eye.update(dt, time, realDt);
-    const w = L.gaze;
-    U.uGazePos.value.copy(w.pos); U.uGazeRad.value = Math.max(w.radius, 0.05); 
+    const w = L.gaze; if (this.mood?.near < 1) this.leans(w.pos, dt); this.fades(realDt); const reach = w.radius * this.near;
+    U.uGazePos.value.copy(w.pos); U.uGazeRad.value = Math.max(reach, 0.05);
     const c = w.color, r0 = c.isColor ? c.r : c.x, g0 = c.isColor ? c.g : c.y, b0 = c.isColor ? c.b : c.z;
     U.uGazeCol.value.set(r0 * 0.95, g0 * 1.02, b0 * 1.3);                      // emerald rather than lime
     const warm = this.zone?.mood?.gaze; if (warm) U.uGazeCol.value.lerp(GOLD, warm);           // where there is a fire and nothing to fear, what he sees by is the colour of the fire
-    this.fades(realDt);
     U.uGazeInt.value = w.intensity * this.glow;
     this.fires(realDt, slow);
     this.sprites.update(realDt * go, slow); this.lake.update(dt * go);
     this.hideHero(realDt);
 
     // shadows of the gaze
-    this.polar.build(0, w.pos.x, Math.max(w.pos.y, 0.4), w.pos.z, this.occluders, Math.min(REACH, w.radius + 1));
+    this.polar.build(0, w.pos.x, Math.max(w.pos.y, 0.4), w.pos.z, this.occluders, Math.min(REACH, reach + 1));
     this.polar.texture.needsUpdate = true;
     this.scene.updateMatrixWorld();
     this.abyss.update(this.camera);
-    if (this.plan.cast === 1 || this.frame & 1) this.cast.render(r, w.pos, this.bodyFire(), w.radius);
+    this.cast.fireReach = this.mood?.near < 1 ? 6.5 : 4.5; if (this.plan.cast === 1 || this.frame & 1) this.cast.render(r, w.pos, this.bodyFire(), reach);
 
     this.fx.update(dt, time, realDt, slow, dt * go);
     if (!this.plan.mist) this.fx.mist.mesh.visible = false;
@@ -235,13 +234,23 @@ export class Stage {
     if (r.info.programs.length !== this.known) this.keep();
     this.count.calls = r.info.render.calls; this.count.tris = r.info.render.triangles;
   }
+  // In a closed place the light that follows him comes down on his side of the wall, however near he walks to it, and from his other hand when there is more room there: nothing else is left to see him by.
+  leans(p, dt) {
+    const { x, z } = this.gaze.pos, dx = p.x - x, dz = p.z - z, off = 0.35 / (Math.hypot(dx, dz) || 1), l = this.lean, free = (ax) => {
+      let k = 1; for (const s of this.occluders) {
+        if (s.type !== 'seg' || s.h < 1.5) continue; const ex = s.x2 - s.x1, ez = s.z2 - s.z1, v = ax * ez - dz * ex; if (Math.abs(v) < 1e-6) continue;
+        const t = ((s.x1 - x) * ez - (s.z1 - z) * ex) / v, u = ((s.x1 - x) * dz - (s.z1 - z) * ax) / v; if (t > 0 && t - off < k && u > -0.02 && u < 1.02) k = Math.max(0, t - off);
+      } return k; };
+    if (this.fresh) l.side = 1; let k = free(dx * l.side); if (k < 0.85) { const o = free(-dx * l.side); if (o > k + 0.25) { l.side = -l.side; k = o; } }
+    const ax = dx * l.side * k, az = dz * k, go = (c, t) => (this.fresh ? t : damp(c, t, Math.abs(t) < Math.abs(c) ? 12 : 4, dt)); l.x = go(l.x, ax); l.z = go(l.z, az); p.x = x + l.x; p.z = z + l.z;
+  }
   fades(dt) {
     const m = this.mood; if (!m) return;
     const U = lightUniforms, k = this.fresh ? 1 : 1 - Math.exp(-dt * 1.6);
     const f = this.night = 0.4 + 0.6 * smoothstep(2.4, 6, this.lights.gaze.radius);     // the night closes in as the gaze dies
     const go = (u, c, f) => { const a = u.value; a.x += (c[0] * f - a.x) * k; a.y += (c[1] * f - a.y) * k; a.z += (c[2] * f - a.z) * k; };
     go(U.uSky, m.sky, f); go(U.uUnder, m.under, f); go(U.uMoon, m.moon, f); go(U.uWell, m.well, f); go(U.uFog, m.fog, this.lights.fog * f);
-    U.uMist.value += (m.mist - U.uMist.value) * k; this.glow += (m.glow - this.glow) * k;
+    U.uMist.value += (m.mist - U.uMist.value) * k; this.glow += (m.glow - this.glow) * k; this.near += (m.near - this.near) * k;
     this.fresh = false;
   }
   // A light that goes about: { pos, radius, intensity, lit, remove() }. No wall stops it, and it does not tremble. It lasts as long as the place does.
@@ -251,7 +260,7 @@ export class Stage {
   }
   // The fires that matter, faded in and out so that none ever pops.
   fires(dt, time) {
-    const list = this.lights.fires, U = lightUniforms, f0 = this.cam.at, s = this.slots;
+    const list = this.lights.fires, U = lightUniforms, f0 = this.cam.at, s = this.slots, burns = this.mood?.fires[0] ?? 1;
     for (const f of list) {
       f.far = Math.max(0, Math.hypot(f.pos.x - f0.x, (f.pos.z - f0.z) * 0.6) - f.radius * 0.4 - (f.slot >= 0 ? 0.8 : 0));
       f.want = false;
@@ -265,7 +274,7 @@ export class Stage {
       f.on = this.frame < 3 ? (f.want ? 1 : 0) : damp(f.on, f.want ? 1 : 0, 7, dt);
       if (!f.want && f.on < 0.02 && f.slot >= 0) { s[f.slot] = null; f.slot = -1; }
       if (f.want && f.slot < 0) { const i = s.indexOf(null); if (i >= 0) { s[i] = f; f.slot = i; f.on = this.frame < 3 ? 1 : 0; } }
-      f.now = (f.kind === 'moon' || f.kind === 'pale' ? 1 : flicker(f.index, time)) * f.intensity * f.lit * f.on * (f.swell ?? 1);      // swell: something has just fallen in it
+      f.now = (f.kind === 'moon' || f.kind === 'pale' ? 1 : burns * flicker(f.index, time)) * f.intensity * f.lit * f.on * (f.swell ?? 1);      // swell: something has just fallen in it
     }
     for (let i = 0; i < s.length; i++) {
       const f = s[i], p = U.uFirePos.value[i], c = U.uFireCol.value[i];

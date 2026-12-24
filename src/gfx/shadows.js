@@ -167,7 +167,7 @@ export class CastMap {
     this.raw = new WebGLRenderTarget(size, size, opt);
     this.soft = new WebGLRenderTarget(size, size, opt);
     this.casters = new Map();                       // object -> [{ mesh, flat }]
-    this.fireReach = 4.5;                           // bodies nearer than that to the fire throw a second shadow
+    this.fireReach = 4.5;                           // bodies nearer than that to the fire throw a second shadow: farther where there is no other light (stage.js)
     this.scene = new Scene(); this.scene.matrixWorldAutoUpdate = false; this.scene.matrixAutoUpdate = false;
     this.camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.uFromW = { value: new Vector3() }; this.uFromF = { value: new Vector3() };

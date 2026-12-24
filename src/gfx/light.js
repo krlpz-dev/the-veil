@@ -98,6 +98,7 @@ uniform sampler2D uFireMap; uniform vec4 uFireRect, uFireChan[FIRES];
 #endif
 
 float gBias = 0.12;       // set before shade(): metres a surface is moved towards the light for the shadow test
+vec2 gSpan = vec2(0.0);   // set before shade(): how much of a long thing there is on the left of this point and on its right, metres. It does not lie in its own shadow
 float gWrap = 0.18;       // set before shade(): how far the light turns round a volume
 float gGaze = 1.0;        // set before shade(): share of the light of the gaze this surface takes
 float gKey = 0.0;         // set before shade(): 1 = the moon models the volume, the rest of the night steps back (bodies)
@@ -135,7 +136,7 @@ float behind(vec4 o, float d, float y, float ly) {
 // Part of a light at l that reaches p past walls, trunks and stones.
 float polarVis(highp sampler2D map, int row, vec3 l, vec3 p) {
   vec2 q = p.xz - l.xz;
-  float d = max(length(q) - gBias, 0.0);
+  float r = length(q), d = max(r - max(gBias, abs(q.x) / max(r, 0.01) * (q.x > 0.0 ? gSpan.x : gSpan.y)), 0.0);
   int n = textureSize(map, 0).x;
   float u = (atan(q.y, q.x) * 0.15915494 + 0.5) * float(n);
   float w = float(n) * 0.0032, j = bayer4(gl_FragCoord.xy) - 0.5, s = 0.0;

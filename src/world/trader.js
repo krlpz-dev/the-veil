@@ -20,7 +20,7 @@ export function trader(d) {
     if (!best) return null; const { pack, cloth, side } = best, r = Math.min(WARES, off(d, cloth) - WAY); d.solids.length = from;
     d.solids.push({ type: 'circle', ...at2(best), r: BODY, h: 1.2, cast: 0.24 }, { type: 'circle', ...at2(pack), r: LOAD, h: 1.45, cast: 0.3 });      // lower than what villagers strike
     if (r > 0.12) d.solids.push({ type: 'circle', ...at2(cloth), r: r2(r), h: 0.1, cast: 0 });                                              // nobody walks over what he sells, unless the way is that narrow
-    d.flood(0.4); const open = SPOTS.some(([a, b]) => d.reached(cloth.x + side * a, cloth.z + b)); d.near = near; if (open) break; shut.push(best);         // he has closed the only way to his own cloth: somewhere else
+    d.flood(0.4); const open = SPOTS.some(([a, b]) => d.reached(cloth.x + side * a, cloth.z + b) && d.gap(cloth.x + side * a, cloth.z + b) > 0.28); d.near = near; if (open) break; shut.push(best);         // he has closed the only way to his own cloth, or nobody could kneel there: somewhere else
   }
   const { x, z, yaw, side, pack, cloth } = best, candle = { x: x + side * 0.6, z: z - 0.3 }; if (swept) for (const [q, m] of [[best, 0.45], [pack, 0.4], [cloth, 0.75]]) sweeps(d, q, m);
   d.light('candles', candle.x, candle.z, { y: 0.5, radius: 4.4, intensity: 1.15 }); d.reserve(x, z, 0.9); d.reserve(cloth.x, cloth.z, 0.85);

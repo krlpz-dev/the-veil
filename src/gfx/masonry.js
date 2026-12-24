@@ -295,7 +295,7 @@ void main() {
   vec3 N = normalize(vNor), T = normalize(vTan - N * dot(vTan, N)), B = cross(N, T);   // B: up in the painting
   vec3 n = normalize(T * t.x + B * t.y + N * 0.9);
   float worn = 1.0 - smoothstep(0.015, 0.075, vKind.y + (big.a - 0.5) * 0.05);        // edges polished by the weather
-  float top = step(0.5, N.y); alb *= mix(0.82, 1.35, top);
+  float top = step(0.5, N.y); alb *= mix(0.82, uEnds.z > 0.0 ? 0.2 : 1.35, top);                       // under the ground there is only earth up there: it is the cut that one sees
   alb *= vKind.z * mix(0.66, 1.25, big.r) * (1.0 + worn * mix(0.75, 0.5, top));
   float foot = smoothstep(-0.05, 1.3, y + (big.g - 0.5) * 0.5);
   float ao = mix(0.6, 1.0, smoothstep(0.1, 0.7, nh.b)) * mix(mix(0.3, 0.8, foot), 1.0, top);

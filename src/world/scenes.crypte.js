@@ -10,7 +10,8 @@ const EARTH = 1;
 // The foot of the walls of the room, the nearest to `at` first. on: 'north' the one that looks at us, 'side' the free side, 'other' the one across, 'back' all but those we see from behind. m: metres from the wall.
 const foot = (d, C, on, m, at = C) => { const h = d.hall, s = C.side; return d.feet.filter((p) => p.x > h.x0 - 0.1 && p.x < h.x1 + 0.1 && p.z > h.z0 - 0.1 && p.z < h.z1 + 0.1 && (on === 'north' ? p.nz < -0.85 : on === 'side' ? p.nx * s > 0.75 : on === 'other' ? p.nx * s < -0.75 : p.nz < 0.5)).map((p) => ({ x: p.x - p.nx * m, z: p.z - p.nz * m })).sort((p, q) => Math.hypot(p.x - at.x, p.z - at.z) - Math.hypot(q.x - at.x, q.z - at.z)); };
 // Something long lies askew: (x, z) is its middle, not its foot.
-const lay = (d, id, x, z, o = {}) => { const S = shape(id), s = o.s ?? 1, m = o.flip ? -s : s; return d.set(id, x - (S.mid ? S.mid[0] * m : 0), z - (S.mid ? S.mid[1] * s : 0), { gap: 0.3, hide: 24, exact: true, flip: false, ...o, s }); };
+const LONG = /^(bier|coffin_open|gisant|slab_pushed|shroud_bench|root_mass)$/;
+const lay = (d, id, x, z, o = {}) => { const S = shape(id), s = o.s ?? 1, m = o.flip ? -s : s; if (LONG.test(id) && d.props.some((p) => p.id !== id && LONG.test(p.id) && Math.abs(p.x - x) < 1.75 && Math.abs(p.z - z) < 1.2)) return null; return d.set(id, x - (S.mid ? S.mid[0] * m : 0), z - (S.mid ? S.mid[1] * s : 0), { gap: 0.3, hide: 24, exact: true, flip: false, ...o, s }); };
 // n of them, one after the other along those points, at least `step` metres apart. make(x, z, i).
 const row = (spots, n, step, make) => { const out = []; for (const p of spots) { if (out.length >= n) break; if (out.some((q) => Math.hypot(q.at.x - p.x, q.at.z - p.z) < step)) continue; const t = make(p.x, p.z, out.length); if (t) { t.at = p; out.push(t); } } for (const t of out) delete t.at; return out; };
 const candle = (d, x, z, o = {}) => d.set(d.r.pick(['candles', 'candles_2']), x, z, { gap: 0.12, s: d.r.range(0.78, 1), hide: 40, exact: true, ...o });
@@ -41,7 +42,7 @@ export const SCENES = {
     const { r } = d, s = C.side, [a] = row(foot(d, C, 'north', 0.95, { x: C.x + s * 1.1, z: C.z - 3 }), 1, 1, (x, z) => d.set('wax_altar', x, z, { s: 1.08, gap: 0.2, hide: 30, flip: s < 0 })); about(d, C, a); const c = a || C;
     for (const k of [-1, 1]) d.set('wax_altar', c.x + k * 1.5, c.z + 0.18, { s: 0.86, gap: 0.15, hide: 30, flip: k > 0 });
     const all = []; for (let k = 0; k < 260 && all.length < 40; k++) { const a = r.range(0, 6.283), q = Math.sqrt(r.next()), x = c.x + Math.cos(a) * q * 2.5, z = c.z + 2.15 + Math.sin(a) * q * 1.5; if (all.every((o) => Math.hypot(o[0] - x, (o[1] - z) * 1.1) > 0.44)) all.push([x, z]); }
-    r.shuffle(all); const burn = []; for (const [x, z] of all) { if (burn.length < 3 && burn.every((q) => Math.hypot(q[0] - x, q[1] - z) > 1.5) && lit(d, x, z, {}, { radius: 3.8, intensity: 0.8 })) { burn.push([x, z]); continue; } if (d.props.length < d.limit - 34) candle(d, x, z, { out: true, gap: 0.08, s: r.range(0.62, 0.95) }); }
+    r.shuffle(all); const burn = []; for (const [x, z] of all) { if (burn.length < 3 && burn.every((q) => Math.hypot(q[0] - x, q[1] - z) > 1.5) && lit(d, x, z, {}, burn.length ? { radius: 1.9, intensity: 0.5 } : { radius: 5, intensity: 1.1 })) { burn.push([x, z]); continue; } if (d.props.length < d.limit - 34) candle(d, x, z, { out: true, gap: 0.08, s: r.range(0.62, 0.95) }); }
   } },
   // Bones, put away by length. Those that are black have been set apart.
   ossuaire: { form: 'salle nef croix', kinds: ['meute', 'solitude', 'silence'], run(d, C, splat) {
@@ -64,13 +65,13 @@ export const SCENES = {
   // Those who had been washed and sewn up in a sheet, and the bowls that were used for it.
   linceuls: { form: 'salle nef rotonde galerie', kinds: ['silence', 'solitude', 'meute'], run(d, C, splat) {
     const s = C.side, f = s < 0; let all = inCells(d, (x, z, c) => (c.big ? null : lay(d, 'shroud_bench', x - c.s * 0.15, z, { s: 0.88, flip: c.s < 0, over: true, gap: 0.1 }))); if (!all.length) all = row(foot(d, C, 'side', 1.1), 3, 1.6, (x, z) => lay(d, 'shroud_bench', x, z, { flip: f, s: 1.02, gap: 0.15 }));
-    const p = about(d, C, nearest(d, all)); if (!p) return; dust(d, splat, p, 1.2, 0.4); d.set('bowls', p.x - s * 0.95, p.z + 0.2, { gap: 0.1, hide: 40 }); d.set('blankets', p.x - s * 0.55, p.z + 0.85, { gap: 0.2, s: 0.8, hide: 40, flip: f }); lit(d, p.x - s * 1.2, p.z - 0.35);
+    const p = about(d, C, nearest(d, all)); if (!p) return; dust(d, splat, p, 1.2, 0.4); d.set('bowls', p.x - s * 0.95, p.z + 0.2, { gap: 0.1, hide: 40 }); d.set('blankets', p.x - s * 0.55, p.z + 0.85, { gap: 0.2, s: 0.8, hide: 40, flip: f });
   } },
   // Ashes, in jars. Some of them have been opened.
   urnes: { kinds: ['solitude', 'meute', 'page'], run(d, C, splat) {
     const { r } = d, s = C.side, h = d.hall, far = { x: s > 0 ? h.x1 : h.x0, z: h.z0 }; if (d.node.kind === 'page') { const [q] = foot(d, C, 'north', 1.05, { x: C.x + s * 0.4, z: h.z0 }); page(d, C, splat, desk(d, C, q)); }
     const all = row(foot(d, C, 'back', 0.6, far), 7, 1.0, (x, z, i) => { const u = d.set('urns', x, z, { s: r.range(0.84, 1.08), gap: 0.1, hide: 24, over: true }); if (u && i % 3 === 1) d.decal('ash', u.x + r.range(-0.3, 0.3), u.z + 0.35, 1.5, { alpha: 0.9 }); return u; }); if (!d.landmark) about(d, C, nearest(d, all));
-    const [q] = row(foot(d, C, 'other', 0.8), 1, 1, (x, z) => d.set('urns', x, z, { s: 0.9, gap: 0.2, hide: 24 })); if (q) d.decal('ash', q.x, q.z + 0.4, 1.3); if (!d.marks.page && all[0]) lit(d, all[0].x - s * 0.8, all[0].z + 0.45);
+    const [q] = row(foot(d, C, 'other', 0.8), 1, 1, (x, z) => d.set('urns', x, z, { s: 0.9, gap: 0.2, hide: 24 })); if (q) d.decal('ash', q.x, q.z + 0.4, 1.3);
   } },
   // A tree stands above. It has come down through the vault, and lifted the floor.
   racines: { form: 'salle nef croix boyau', kinds: ['solitude', 'meute', 'embuscade'], run(d, C, splat) {
@@ -101,7 +102,7 @@ export const SCENES = {
   muree: { form: 'salle boyau croix', kinds: ['page', 'silence', 'solitude', 'embuscade'], sealed: true, run(d, C, splat) {
     const s = C.side, q = d.sealed; if (!q) { d.landmark = { x: C.x, z: C.z }; return; } const m = { x: q.x, z: q.z + 0.9 }; if (d.node.kind === 'page') page(d, C, splat, desk(d, C, { x: q.x - s * 0.95, z: q.z + 1.0 }));
     d.set('bricked', q.x, q.z + 0.03, { s: 1, flip: false, force: true, exact: true, soft: true }); d.landmark = { x: q.x, z: q.z + 0.3 }; d.guard({ x: q.x, z: q.z + 0.4 }, 20); d.alone(q.x, q.z + 0.6, 0.5); dust(d, splat, m, 1.5, 0.85); d.decal('ash', q.x, q.z + 0.5, 1.5, { alpha: 0.8 });
-    d.set('bucket', q.x + s * 0.85, q.z + 0.5, { gap: 0.1, hide: 40 }); d.set('rubble_a', q.x + s * 1.6, q.z + 0.62, { s: 0.62, gap: 0.1, hide: 24, over: true }); if (!d.marks.page) lit(d, q.x - s * 0.8, q.z + 0.5); d.set('stool', q.x + s * 0.7, q.z + 1.35, { gap: 0.1, hide: 40 });
+    d.set('bucket', q.x + s * 0.85, q.z + 0.5, { gap: 0.1, hide: 40 }); d.set('rubble_a', q.x + s * 1.6, q.z + 0.62, { s: 0.62, gap: 0.1, hide: 24, over: true }); if (!d.marks.page) lit(d, q.x - s * 0.95, q.z + 0.95, {}, { intensity: 0.75 }); d.set('stool', q.x + s * 0.7, q.z + 1.35, { gap: 0.1, hide: 40 });
   } },
   // They prayed here, when they still came down.
   chapelle: { form: 'salle nef croix', kinds: ['solitude', 'silence', 'page'], run(d, C, splat) {

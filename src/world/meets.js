@@ -78,7 +78,7 @@ function met(d) {
     const e = two.at(-1), turned = m.one[2]; more.seats = [d.solids.push({ type: 'circle', ...at2(e), r: e.r, h: 0.9, cast: 0.25 }) - 1]; d.put('stool', e.x - Math.sin(turned) * UNDER, e.z - Math.cos(turned) * UNDER, { s: 0.86, force: true, soft: true, exact: true, rot: 0 });
     d.spawns.push({ type: 'gueux', ...at2(e), yaw: turned, group: 'mother', trigger: 'wake', weapon: '', pose: 'lulls_out', look: MOTHER, still: true, up: ['lulls_up', LULLS.up] });
   }
-  if (m.lit) { const [y, radius, intensity, far = 0.34, aside = 0] = m.lit; d.light('candles', x + Math.sin(yaw) * far + aside * side, z + Math.cos(yaw) * far, { y, radius, intensity }); more.light = d.lights.length - 1; }
+  if (m.lit) { const [y, radius, intensity, off = 0.34, aside = 0] = m.lit, wall = d.under && S, far = wall ? 0.75 : off; d.light('candles', x + Math.sin(yaw) * far + aside * side, z + Math.cos(yaw) * far, { y, radius, intensity: intensity * (wall ? 0.6 : 1) }); more.light = d.lights.length - 1; }
   d.splat.dab(x + (S ? 0 : side * 0.12), z + (S ? 0.45 : 0.16), S || m.long || m.two ? 1.35 : m.body > 0.2 ? 0.95 : 1.15, BARE[biome], 0.92, d.noise, 1.35, S ? 0 : side * -0.3);
   return (d.marks.meet = { key, ...at2(best), yaw: r2(yaw), side: best.side, at: at2(at), solid, ...more });
 }
