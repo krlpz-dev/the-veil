@@ -620,10 +620,13 @@ export class Player {
     this.body.anim.play('hurt', { dur: this.stagger + 0.12, blend: 0.05 });
   }
 
+  // Is there nothing any more just behind him, that way? He stops there by himself, unless somebody goes on pushing (Enemy.repel).
+  brink(ux, uz) { const { kit, world } = this.ctx; return !!world?.abyss && kit.moveCircle(this.x, this.z, this.radius, ux * BRINK, uz * BRINK, world, BACKED).over; }
+
   feed(v) { if (this.alive) this.light = clamp(this.light + v, 0, 1); }
 }
 
-const APART = { x: 0, z: 0 }, NOMODS = { dmg: 1 }, SPENT = { step: () => [] }, BACKED = { pushed: true }, NEXT = { type: 'line', x: 1, y: 0, len: 110, id: 0, px: 0, py: 0 }, SPOT = { x: 0, y: 0, z: 0 };
+const BRINK = 0.62, APART = { x: 0, z: 0 }, NOMODS = { dmg: 1 }, SPENT = { step: () => [] }, BACKED = { pushed: true }, NEXT = { type: 'line', x: 1, y: 0, len: 110, id: 0, px: 0, py: 0 }, SPOT = { x: 0, y: 0, z: 0 };
 const HEAVY = {};
 // Weapons without a proper heavy clip load the thrust: slower, deeper. A dagger has no shaft for the other hand: one long step, one arm.
 export function heavyOf(id, cls) {

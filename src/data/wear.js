@@ -83,6 +83,9 @@ export function villager(rng, as = null) {
   const p = (l) => l[Math.floor(rng.next() * l.length)], hair = rng.next() < 0.3 ? 'hair_mane' : null;
   return { flayed: true, hair, beard: null, ...FOLK[as || p(Object.keys(FOLK))], dyes: { skin: p(OPEN), shirt: p(FILTH), top: p(MUD), legs: p(MUD), cape: p(NIGHT), hair: p(MUD) } };
 }
+// He was at court. The wine of the cloth has gone brown, the leather is still good, and he has kept his hair.
+const COLOURS = [[1.5, 0.36, 0.3], [0.66, 0.74, 0.32], [1.5, 0.98, 0.34], [1.05, 0.46, 0.66]], FINE = [[0.5, 0.44, 0.4], [0.36, 0.33, 0.32]];
+export function courtier(rng) { const p = (l) => l[Math.floor(rng.next() * l.length)]; return { flayed: true, hair: 'hair_mane', beard: rng.next() < 0.3 ? 'beard' : null, top: 'coat', legs: 'boots', cape: null, dyes: { skin: p(OPEN), top: p(COLOURS), legs: p(FINE), hair: p(MUD) } }; }
 // The woman who sings to a cradle. She has been there long enough for her clothes to have lost their colour.
 export const MOTHER = { hair: 'hair_tied', beard: null, top: 'gown', legs: 'rags', cape: 'mantle', dyes: { hair: [0.5, 0.43, 0.38], skin: [1.3, 1.36, 1.44], top: [0.66, 0.62, 0.6], cape: [0.6, 0.54, 0.5] } };
 // Somebody one has been, where he has stayed. His own clothes, so that he is known at first sight, after the rain, the ground and his own nails.

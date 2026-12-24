@@ -1,4 +1,4 @@
-import { loadChar, loadWeapons } from '../anim/assets.js';
+import { loadChar, loadGear, loadWeapons, stout } from '../anim/assets.js';
 import { risen } from '../anim/grow.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -9,7 +9,7 @@ import { segmentsAt } from '../gfx/materials.js';
 import { Wardrobe, readGarment, whole } from '../gfx/wardrobe.js';
 import { small } from '../gfx/small.js';
 
-const breath = () => new Promise((ok) => setTimeout(ok));                       // between two heavy things the picture moves
+const geared = (s) => !!(s.wears || ENEMIES[s.type].wears || ENEMIES[s.type].weapons?.includes('doree')), breath = () => new Promise((ok) => setTimeout(ok));                       // between two heavy things the picture moves
 
 // Brings things when they are about to be needed: first the forest, the hero and one villager, the rest while one walks.
 export class Loader {
@@ -32,7 +32,7 @@ export class Loader {
   async arms() {
     const w = await loadWeapons(this.base + 'weapons/'), m = {};
     for (const f in w.maps) m[f] = this.stage.rigidMaterial({ map: (w.maps[f] = await this.paint(w.maps[f], f, `weapons/${f}.glb`)) });
-    w.material = (id) => m[w.sheet[id]] || m.weapons; w.small = { shape: small, material: this.stage.rigidMaterial({ vertexColors: true, shine: 0.3 }) };
+    w.sheets = m; w.material = (id) => m[w.sheet[id]] || m.weapons; w.small = { shape: small, material: this.stage.rigidMaterial({ vertexColors: true, shine: 0.3 }) };
     this.weapons = w;
     return w;
   }
@@ -70,6 +70,14 @@ export class Loader {
     })().catch((e) => { this.hound = null; throw e; }));
   }
 
+  // Shields, helmets, gold: what only a few of them have on. The same.
+  gear() {
+    return (this.forge ||= (async () => {
+      const w = this.weapons, { meshes: { doree, ...meshes }, map } = await loadGear(this.base + 'weapons/'), material = this.stage.rigidMaterial({ map: await this.paint(map, 'gear', 'weapons/gear.glb') });
+      w.meshes.doree = stout(doree); w.sheet.doree = 'gear'; w.sheets.gear = material; return (w.gear = { meshes, material });
+    })().catch((e) => { this.forge = null; throw e; }));
+  }
+
   // null when everybody of this place is here, otherwise a promise.
   need(build, extra = []) {
     const jobs = this.cast(build.spawns, extra);
@@ -81,7 +89,7 @@ export class Loader {
   // Bodies, and what those who still have their clothes on are wearing.
   cast(spawns, extra = []) {
     const ids = new Set(extra); for (const s of spawns) ids.add(ENEMIES[s.type].char);
-    const jobs = [...ids].filter((id) => !this.chars[id]).map((id) => this.char(id));
+    const jobs = [...ids].filter((id) => !this.chars[id]).map((id) => this.char(id)); if (this.weapons && !this.weapons.gear && spawns.some(geared)) jobs.push(this.gear().catch((e) => console.warn(e)));
     for (const s of spawns) if (s.look) { const w = this.wardrobe, long = !!(s.void && ENEMIES[s.type].far); if (!w.sewn(s.look) || (long && !w.cut(s.look).userData.long)) jobs.push(w.need(s.look).then(breath).then(() => w.cut(s.look)).then(() => long && this.stretch(ENEMIES[s.type].char, s.look))); }
     return jobs;
   }
@@ -102,6 +110,7 @@ export class Loader {
     const hear = (name) => this.audio.prepare?.(name) ?? Promise.resolve(), odd = next.some((n) => n.odd > 0);
     once('frais_f', () => this.char('frais_f'), 100); once('folk', () => this.folk(), 100); once('music', () => hear('music_combat'), 300); once('ancien', () => this.char('ancien'), odd ? 100 : 2200);
     for (const n of next.slice(1)) { once('land ' + n.biome, () => this.biome(n.biome), n.biome === 'foret' ? 3200 : 900); once('air ' + n.biome, () => hear(BIOMES[n.biome].ambience), 2500); }
+    if (level >= 2) once('gear', () => this.gear(), 1600);
     if (next.some((n) => n.meet === 'chien_garde')) once('dog', () => this.dog(), 600);
     if (level >= 4 || (level >= 2 && odd)) once('abomination', () => this.char('abomination'));
     if (next.some((n) => n.kind === 'boss')) { once('noble', () => this.char('noble'), 1500); once('last', () => hear('music_boss'), 4000); }

@@ -174,6 +174,16 @@ test('the dead go to whoever is nearest, are taken by whoever strikes them, and 
   await a.do('T.ctx.scorch(T.ctx.enemies[0], 99)'); await h.run(0.5); assert.deepEqual((await all(h, 'return T.ctx.enemies[0].alive')), [false, false]);
 }));
 
+test('what one of them strikes off somebody is off him for both: a helmet, half a shield, an arm and its iron', () => still(2, {}, async (h, [a, b]) => {
+  const cut = (type, seg, more = '', move = '') => `const e = T.ctx.enemies.find((o) => o.type === '${type}'), h = T.ctx.hero; return T.ctx.kit.applyHit(h, e, { target: e, seg: ${seg}, t: 0.5, along: 0.5, edge: 'blade', point: { x: e.x, y: 1.2, z: e.z, set() {} }, vel: { x: 8, y: 0, z: 0 }, speed: 8, u: 1, weapon: false${more} }, { name: 'slash', dmg: 0.6, bite: 0.3${move} }, h.weaponDef, {}).kind`;
+  const on = (type) => all(h, `const e = T.ctx.enemies.find((o) => o.type === '${type}'); return [e.body.worn, e.board, e.weapon || null, !!e.body.grown]`), same = async (type, v) => { await h.run(0.4); assert.deepEqual(await on(type), [v, v], type); };
+  await inside(h); await a.do(put(0, 0) + 'h.safe = 1e9;'); await b.do(put(0, -1.2) + 'h.safe = 1e9;'); await h.run(0.4); await a.do("const h = T.ctx.hero; for (const [type, weapon, x] of [['garde', 'epee_rouillee', -1], ['bouclier', null, 1], ['moignon', 'troncon', 0]]) T.ctx.director.add({ type, x: h.x + x, z: h.z + 1.4, yaw: 0, group: 7, trigger: 'hunt', weapon })"); await h.run(0.5);
+  await same('garde', [['helm', 'plate', 'greave', 'bracer'], 0, 'epee_rouillee', false]); assert.equal(await b.do(cut('garde', 2)), 'clash'); await same('garde', [['plate', 'greave', 'bracer'], 0, 'epee_rouillee', false]);
+  await same('bouclier', [['shield', 'shield_half'], 2, null, false]); await b.do(cut('bouclier', 3, ", board: 'shield_half'")); await same('bouclier', [['shield'], 1, null, false]); await a.do(cut('bouclier', 3, ", board: 'shield'")); await same('bouclier', [null, 0, null, false]);
+  await same('moignon', [['wrap'], 0, 'troncon', true]); await b.do(cut('moignon', 6, '', ', heavy: true, hold: true, sever: 2')); await same('moignon', [null, 0, null, false]);
+  const far = (await all(h, "return !!T.ctx.enemies.find((o) => o.type === 'garde').strings")).indexOf(true); await [a, b][far].do("T.ctx.enemies.find((o) => o.type === 'garde').body.fasten('helm')"); await [b, a][far].do('T.ctx.net.on_here({}, T.ctx.net.allies[0])'); await same('garde', [['plate', 'greave', 'bracer'], 0, 'epee_rouillee', false]);
+}));
+
 test('what one of them calls is there for both: at the same place, for whoever it was meant, and never against the other one', () => still(2, {}, async (h, [a, b]) => {
   await inside(h); await a.do(put(0, 0) + 'h.yaw = Math.PI; h.safe = 1e9;'); await b.do(put(0, -6) + 'h.safe = 1e9;'); await h.run(0.4); await a.do("const o = T.ctx.net.allies[0]; T.ctx.director.add({ type: 'ancien', x: o.x, z: o.z - 0.4, yaw: 0, group: 7, trigger: 'hunt', weapon: 'epee_rouillee' })"); await h.run(4, { until: his(b) });
   const who = 'const e = T.ctx.enemies[0]; return [!!e.strings, +e.hp.toFixed(2), +Math.hypot(e.x - T.ctx.hero.x, e.z - T.ctx.hero.z).toFixed(2)]', open = "return T.ctx.magic.running.filter((w) => w.id === 'noon').map((w) => [w.x, w.z])";

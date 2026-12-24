@@ -97,6 +97,7 @@ export const BLADES = {
   faux: { length: 1.68, blade: [0.86, 0.9], radius: 0.04, second: [0, -0.44, 0], edge: 'x+', y: [-0.74, 0.955], x: 0.04, line: [0.029, 0.9, 0.465, 0.856] },      // line: a blade that leaves the haft sideways, x and y of its two ends
   troncon: { length: 0.58, blade: [0.09, 0.435], radius: 0.024, second: null, edge: 'both' },
   beche: { length: 1.65, blade: [0.68, 0.945], radius: 0.06, second: [0, -0.4, 0], edge: 'both', y: [-0.71, 0.955] },
+  doree: { length: 0.48, blade: [0.08, 0.365], radius: 0.018, second: null, edge: 'both' },
 };
 
 // A blade seen from its edge is thinner than a dot of the picture, and comes and goes as he walks. z is the thin way of every weapon: no flat of a blade is
@@ -120,4 +121,9 @@ export async function loadWeapons(base) {
     }));
   } catch { /* plain blades are drawn instead */ }
   return out;
+}
+// Iron, clean linen and gold, which only some of them have on (tools/gear.py, src/data/gear.json): { meshes: {name: geometry}, map }.
+export async function loadGear(base) {
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), g = await new GLTFLoader().loadAsync(`${base}gear.glb`), out = { meshes: {}, map: null }; g.scene.updateMatrixWorld(true);
+  g.scene.traverse((o) => { if (!o.isMesh) return; out.meshes[o.name] = o.geometry.clone().applyMatrix4(o.matrixWorld); out.map ||= o.material.map; }); return out;
 }

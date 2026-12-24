@@ -6,7 +6,7 @@ import { Flayed } from './flayed.js';
 //   the sickle, the broken sword   two cuts, never one              the club       the arm goes up and nothing stops it. Then it is stuck in the ground
 //   the scythe                     walks, does not hurry, reaps     the spade      from above, or flat
 //   the fork                       keeps its points between you and it, or runs behind them, straight ahead
-const LOOPS = { hand: ['idle', 'walk', 'run'], short: ['idle_t', 'walk_t', 'run_t'], long: ['idle_l', 'walk_l', 'run_l'], level: ['guard', 'advance', 'charge'] };
+const LOOPS = { hand: ['idle', 'walk', 'run'], short: ['idle_t', 'walk_t', 'run_t'], long: ['idle_l', 'walk_l', 'run_l'], level: ['guard', 'advance', 'charge'], board: ['idle_b', 'walk_b', 'walk_b'] };
 const BLOWS = ['hack', 'smash', 'fell', 'stab', 'mow'];
 const JOBS = ['reap', 'dig', 'hew', 'butcher'];
 const POINTS = 1.35;      // how far in front of it they are when it runs behind them, metres

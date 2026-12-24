@@ -7,7 +7,7 @@ import { Sim, duel, yard, trunks, descend } from '../sandbox/ai/sim.js';
 import { Rules } from '../sandbox/ai/rules.js';
 
 const DT = 1 / 120;
-const TYPES = ['frais', 'frais_f', 'gueux', 'ancien', 'abomination', 'precedent', 'noble'];
+const TYPES = ['frais', 'frais_f', 'gueux', 'ancien', 'abomination', 'precedent', 'noble', 'bouclier', 'moignon', 'courtisan', 'garde'];
 const alone = (type, o = {}) => { const s = new Sim({ seed: o.seed ?? 3, level: null, weapon: o.weapon }); s.enter(yard(o.kind || 'solitude', [{ type, x: 0, z: 2, yaw: 0, group: 0, trigger: 'hunt', ...o.spawn }], o.yard)); s.hero.place(o.x ?? 0, o.z ?? 6, Math.PI); return s; };
 const tame = (e) => { e.brain.step = () => {}; e.cancel(); e.setPhase('free'); e.noticedAt = -9; };
 const run = (s, t, each) => { for (let i = 0; i < t / DT; i++) { s.step(DT); each?.(i * DT); } };
@@ -22,8 +22,8 @@ test('the promises hold through hundreds of fights', () => {
   const bad = {}, first = {};
   let overlap = 0, steps = 0, jitter = 0, tell = 9;
   const watch = (s, max) => { const r = new Rules(s); while (s.t < max && s.hero.alive && !s.director.cleared) { s.step(DT); r.step(DT); } r.dispose(); for (const k in r.bad) { bad[k] = (bad[k] || 0) + r.bad[k]; first[k] ||= r.first[k]; } overlap += r.stats.overlap; steps += r.stats.steps; jitter += r.stats.jitter; tell = Math.min(tell, r.stats.minTell); s.dispose(); };
-  for (let i = 0; i < 105; i++) {
-    const type = TYPES[i % 7], s = new Sim({ seed: 40 + i, level: ['beginner', 'decent', 'expert'][i % 3], weapon: ['epee', 'dague', 'lance', 'hache', 'or'][i % 5] });
+  for (let i = 0; i < 132; i++) {
+    const type = TYPES[i % TYPES.length], s = new Sim({ seed: 40 + i, level: ['beginner', 'decent', 'expert'][i % 3], weapon: ['epee', 'dague', 'lance', 'hache', 'or'][i % 5] });
     s.enter(yard(type === 'noble' ? 'boss' : 'solitude', [{ type, x: 0, z: -1, yaw: Math.PI, group: 0, trigger: 'sight' }], { l: 24, step: 1 + (i % 8), solids: trunks(makeRng(i), 4, 14, 24).filter((t) => Math.hypot(t.x, t.z + 1) > t.r + 1) }));
     watch(s, 40);
   }

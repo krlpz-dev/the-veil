@@ -46,7 +46,7 @@ export class Flayed extends Brain {
     if (e.still) { if (e.d < 4.5) { e.watch(); e.eyesTo = 0.5; } else e.eyesTo = 0; return; }        // it knows. It does not move.
     if (e.suspicion > 0.4) { this.idle = 0.6; if (e.suspicion > 0.7) e.watch(); }
     else if (this.idle <= 0 && (this.itch -= dt) <= 0) { this.itch = this.rng.range(4, 9); this.idle = this.rng.range(0.7, 1.6); }
-    if (this.idle > 0) this.idle -= dt; else if (e.spawn.pose !== 'stand') this.toil();
+    if (this.idle > 0) this.idle -= dt; else if (e.spawn.pose !== 'stand') this.toil(dt);
     if (e.suspect(dt)) e.notice();
   }
 

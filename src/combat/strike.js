@@ -71,6 +71,7 @@ export class Strike {
     const h = m.hands || 'both';
     if ((h === 'R' || h === 'both') && b.fists.R.on) l.push([b.fists.R, 'fist']);
     if ((h === 'L' || h === 'both') && b.fists.L.on) l.push([b.fists.L, 'fist']);
+    if (m.board) for (const c of b.capsules) if (c.board && c.on) l.push([c, 'body']);
     if (m.leap) for (const c of b.capsules) if (c.on && (c.seg === SEG.torso || c.seg === SEG.head)) l.push([c, 'body']);
     return l;
   }
@@ -129,7 +130,7 @@ export class Strike {
     const l = Math.hypot(bx - cx, by - cy, bz - cz) || 1, k = Math.min(1, c.r / l), speed = vel.length(), point = new Vector3(cx + (bx - cx) * k, cy + (by - cy) * k, cz + (bz - cz) * k), a = this.body.aim; let t = s;
     if (kind === 'blade' && a && a.kind === 'thrust') { const i = this.seen(target); t = Math.min(a.depth(this.body, Math.hypot(point.x - this.body.x, point.z - this.body.z)), this.deep[i] + 0.04); this.deep[i] = Math.min(this.deep[i], t); } // a body that gives way does not change how far the point was meant to go
     const n = { target, seg, t, along: c.joint === undefined || !target.body.pos ? q : along(target.body, c.joint, point.x, point.y, point.z), point, vel, speed, u, order: 0, edge: kind === 'guard' ? 'haft' : kind, weapon: false, waist: seg === 0 || (seg === 1 && q < 0.45), level: speed > 0 ? Math.hypot(vel.x, vel.z) / speed : 0, strike: this };
-    out.push(n); return n;
+    if (c.board && kind !== 'body') n.board = c.board; out.push(n); return n;
   }
 
   // Called by applyHit: what the contact took from the blow.

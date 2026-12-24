@@ -4,25 +4,29 @@ import { rigidInv, rigidMul } from './flat.js';
 const ID = new Matrix4();
 const none = (n) => new Array(n).fill(null);
 
-// Bone matrices written straight from flat world transforms: no Object3D per bone, nothing to walk.
+// What hangs from a joint that is not there any more is drawn in, down to nothing, where that joint was. m: the matrix of its bone, at o.
+const NONE = 0.02;
+function shrink(m, o, x, y, z) { for (let i = 0; i < 12; i++) m[o + i] *= NONE; m[o + 12] = x + (m[o + 12] - x) * NONE; m[o + 13] = y + (m[o + 13] - y) * NONE; m[o + 14] = z + (m[o + 14] - z) * NONE; }
+
+// Bone matrices written straight from flat world transforms: no Object3D per bone, nothing to walk. gone: a joint that is not there any more.
 export class FlatSkeleton extends Skeleton {
-  constructor(asset, pos, quat) { super(none(asset.order.length), none(asset.order.length).map(() => ID)); this.asset = asset; this.pos = pos; this.quat = quat; this.dirty = true; this.also = null; }
+  constructor(asset, pos, quat, gone = -1) { super(none(asset.order.length), none(asset.order.length).map(() => ID)); this.asset = asset; this.pos = pos; this.quat = quat; this.gone = gone; this.dirty = true; this.also = null; }
   // Called by the renderer, once per picture. `also`: what else has to be ready before this body is drawn.
   update() {
     if (!this.dirty) return; this.dirty = false; if (this.also) this.also();
-    const { order, ibm } = this.asset, m = this.boneMatrices;
-    for (let k = 0; k < order.length; k++) rigidMul(m, k * 16, this.pos, order[k] * 3, this.quat, order[k] * 4, ibm, k * 16);
+    const { order, ibm } = this.asset, m = this.boneMatrices, P = this.pos, g = this.gone;
+    for (let k = 0; k < order.length; k++) { rigidMul(m, k * 16, P, order[k] * 3, this.quat, order[k] * 4, ibm, k * 16); if (order[k] === g) shrink(m, k * 16, P[g * 3], P[g * 3 + 1], P[g * 3 + 2]); }
     if (this.boneTexture) this.boneTexture.needsUpdate = true;
   }
 }
 
 // What was cut off keeps the shape it had at that instant and moves as one rigid thing (pos, quat of its frame).
 export class FrozenSkeleton extends Skeleton {
-  constructor(asset, pos, quat, frame) {
+  constructor(asset, pos, quat, frame, gone = -1) {
     const n = asset.order.length; super(none(n), none(n).map(() => ID)); this.n = n; this.frame = frame; this.dirty = true;
     const inv = new Float32Array(16), bone = new Float32Array(16), f = (this.f = new Float32Array(n * 16)); rigidInv(inv, 0, frame.pos, 0, frame.quat, 0);
     for (let k = 0; k < n; k++) {
-      rigidMul(bone, 0, pos, asset.order[k] * 3, quat, asset.order[k] * 4, asset.ibm, k * 16);
+      rigidMul(bone, 0, pos, asset.order[k] * 3, quat, asset.order[k] * 4, asset.ibm, k * 16); if (asset.order[k] === gone) shrink(bone, 0, pos[gone * 3], pos[gone * 3 + 1], pos[gone * 3 + 2]);
       for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) f[k * 16 + c * 4 + r] = inv[r] * bone[c * 4] + inv[4 + r] * bone[c * 4 + 1] + inv[8 + r] * bone[c * 4 + 2] + inv[12 + r] * bone[c * 4 + 3];
     }
   }

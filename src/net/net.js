@@ -25,7 +25,7 @@ export class Net {
   // say(what, seat), show(bytes): to the others who are playing. clock: seconds.
   constructor(game, { seat, say, show, clock = () => performance.now() / 1000, delay = DELAY }) {
     this.game = game; this.ctx = game.ctx; this.seat = seat; this.send = say; this.show = show; this.clock = clock; this.delay = delay; this.now = clock(); this.life = 0; this.epoch = 0; this.next = 0; this.allies = []; this.later = []; this.births = []; this.packet = new Packet(); this.tick = 0; this.owed = 0; this.count = 0; this.wait = 0; this.asked = 0; this.minds = 0; this.dress = '';
-    const on = (n, f) => this.ctx.bus.on(n, f.bind(this)); this.off = [on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('kill', this.kill), on('cast', this.cast), on('hurt', this.hurt), on('power', this.power)]; this.ctx.net = this;
+    const on = (n, f) => this.ctx.bus.on(n, f.bind(this)); this.off = [on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('kill', this.kill), on('cast', this.cast), on('hurt', this.hurt), on('power', this.power), on('shed', this.shed), on('clash', this.bore)]; this.ctx.net = this;
   }
   dispose() { for (const f of this.off) f(); for (const a of this.allies) a.dispose(); this.allies.length = 0; if (this.ctx.net === this) this.ctx.net = null; for (const e of this.ctx.enemies) if (e.strings) this.take(e); }
 
@@ -67,7 +67,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -156,6 +156,11 @@ export class Net {
     const e = this.find(n); if (!e?.body || (!b && e.missing & (1 << s))) return; const point = of3(p), dir = of3(d), result = { ...r }; e.lastBy = a; if (b) { if (!e.body.burst?.(s)) return; } else e.body.sever(s, point, dir, r.power || 1, result); if (e.weapon && !e.hasR) e.weapon = null;
     this.told(() => this.ctx.bus.emit(b ? 'burst' : 'sever', { target: e, seg: s, point, dir, result }));
   }
+  // What he had on him comes off: a helmet, half a shield. And the wood remembers how often it has been struck, whoever strikes next.
+  shed({ who, name, vel }) { if (!this.hearing && who.nid && !who.strings) this.say('shed', { n: who.nid, s: name, b: who.board, v: vel }); }
+  bore({ b, contact }) { if (contact?.board && !this.hearing && b.nid && !b.strings) this.say('shed', { n: b.nid, b: b.board }); }
+  // q: it had already come off when we came in.
+  on_shed({ n, s, b, v, q }) { const e = this.find(n); if (!e?.body) return; e.board = b; if (!s) return; if (q) { e.body.unfasten(s); e.brain.bared?.(s); } else this.told(() => e.sheds(s, v)); }
   kill({ target: e, result: r, contact: c }) {
     if (this.hearing || !e.nid || e.strings) return; const v = c?.vel, l = v ? Math.hypot(v.x, v.y, v.z) || 1 : 1, h = this.ctx.hero, fall = r?.kind === 'fall';
     this.say('dead', { n: e.nid, r: brief(r), k2: r?.kind, d: v ? [v.x / l, v.y / l, v.z / l] : fall ? [0, 0, 0] : [Math.sin(e.yaw) * 0.6, 0.1, Math.cos(e.yaw) * 0.6], p: c?.point ? xyz(c.point) : [e.x, 1.2, e.z], m: this.mine(e.lastBy) || e.lastBy === h ? 1 : 0 });
@@ -173,7 +178,7 @@ export class Net {
   strike(e, a, c, b) { this.say('struck', { n: e.nid, s: c.seg, g: c.edge, p: xyz(c.point), v: xyz(c.vel), o: c.falloff ?? 1, m: SMALL(b.move), w: e.armed ? e.weapon : null }, a.seat); }
   on_struck({ n, s, g, p, v, o, m, w }) {
     const { hero, kit } = this.ctx, e = this.find(n); if (!e || !hero.alive) return; const vel = of3(v), point = of3(p), contact = { target: hero, seg: s, edge: g, point, vel, speed: Math.hypot(...v), falloff: o, t: 0.5, along: 0.5, u: 1, order: 0, weapon: false, waist: false, level: 0, strike: null };
-    const r = kit.applyHit(e, hero, contact, m, w ? DEAD_ARMS[w] || null : null, hero.mods || {}); if (r && !['dodge', 'parry', 'none', 'clash'].includes(r.kind) && m.push) e.repel(m.push);
+    const r = kit.applyHit(e, hero, contact, m, w ? DEAD_ARMS[w] || null : null, hero.mods || {}); if (r && !['dodge', 'parry', 'none', 'clash'].includes(r.kind) && m.push) e.repel(m.push, m.board);
   }
   hurt({ hero }) { if (hero === this.ctx.hero && this.game.paused && this.busy) this.ctx.ui.close?.(); }          // nobody goes on looking into his bag while they eat him
   whistle(a) { const j = this.game.juice, d = WEAPONS[a.weapon], h = this.ctx.hero; if (Math.hypot(a.x - h.x, a.z - h.z) < 12) j.play(d?.swing || 'swing_light', j.at(a.x, a.z, { gain: 0.5 })); }
@@ -243,7 +248,7 @@ export class Net {
     for (const a of this.allies) if (!a.away && this.now - a.heard > AWAY) { a.away = true; this.inherit(a.seat); }
     if ((this.asked -= real) <= 0) { this.asked = 0.25; if (run.state === 'place') this.share(); this.mirror(); }
     if ((this.again = (this.again || 0) - real) <= 0) { this.again = 4; this.dress = ''; }          // a word can be lost: what he holds is said again
-    if ((this.minds -= real) <= 0) { this.minds = 1; for (const e of this.ctx.enemies) if (e.alive && !e.strings && e.aware && (ALONE.has(e.type) || e.type === 'ancien')) this.say('mind', { n: e.nid, s: this.mindOf(e) }); }
+    if ((this.minds -= real) <= 0) { this.minds = 1; for (const e of this.ctx.enemies) if (e.alive && !e.strings && e.aware && (ALONE.has(e.type) || e.kin === 'ancien')) this.say('mind', { n: e.nid, s: this.mindOf(e) }); }
     if (run.fallen && !this.hope) run.death();
     this.owed = Math.min(EVERY * 2, this.owed + real); if (this.owed < EVERY) return; this.owed -= EVERY; if (this.busy) this.tell();
   }

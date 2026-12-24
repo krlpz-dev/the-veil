@@ -38,7 +38,7 @@ export class Aim {
     this.r0 = this.rot[0]; this.rolled = false; this.wide = 0.5; this.low0 = this.low1 = 0;
     if (!a || !a.blow || !b.weapon || b.crawl) return;
     const T = a.clip.travel, on = mark && mark !== b && !mark.erased && find(mark); this.go = this.left = a.step ?? (T ? T[T.length - 1] - T[0] : 0.6); this.wide = a.amp; this.short = b.def.blade[1] < 0.6; b.choke(0); if (!on) ahead(b); this.path(b, a.clip, 1.3); this.want[0] = this.asked(a); this.want[1] = 0; if (!on) return;
-    this.mark = mark; const plan = PLAN[a.name], n = this.count[a.name] || 0; this.where = plan ? plan[n % plan.length] : 'm'; this.count[a.name] = n + 1;
+    this.mark = mark; const plan = PLAN[a.name], n = this.count[a.name] || 0; this.where = plan ? plan[n % plan.length] : 'm'; if (this.where === 'l' && mark.has?.('shield')) this.where = 'm'; this.count[a.name] = n + 1;                 // nobody goes under a shield without having meant to
     const far = Math.hypot(MARK.x - b.x, MARK.z - b.z), haft = b.haft.on ? Math.max(0, b.def.blade[0] - 0.24) : 0, best = this.near(b); if (this.left > 0.05) b.anim.stride = clamp((far - best) / this.left);
     this.left *= b.anim.stride; this.L = clamp(best - Math.max(far - this.left, 0.5), 0, haft); if (this.L) b.choke(this.L); this.path(b, a.clip, Math.max(far - this.left, 0.75)); b.choke(this.slide);
   }
@@ -186,7 +186,7 @@ function ahead(b) { const d = 1.45 * b.scale; MARK.x = b.x + Math.sin(b.yaw) * d
 // Height of the edge at distance D in front of the body, for a moment of the clip, a bend and a plane. HIT: that point, then distance and height of the guard and of the tip.
 const HIT = { x: 0, z: 0, g: 0, gy: 0, r: 0, ty: 0, a: 0 };
 function height(b, clip, t, back, arms, dip, D, rot, wide, ease = 0) {
-  const off = b.skel.pos, d = b.def, h = J.RightHand; clip.sample(t, P); if (wide !== 0.5) b.anim.shape.apply(P, wide);
+  const off = b.skel.pos, d = b.def, h = b.gj; clip.sample(t, P); if (wide !== 0.5) b.anim.shape.apply(P, wide);
   X[0] = P[0]; X[1] = P[1] - dip; X[2] = P[2]; for (let k = 0; k < 4; k++) R[k] = P[3 + k]; turn(0, back * BACK[0], rot * LEAN[0]);
   for (const i of CHAIN) { const p = PARENT[i]; qrot(X, i * 3, R, p * 4, off[i * 3], off[i * 3 + 1], off[i * 3 + 2]); for (let k = 0; k < 3; k++) X[i * 3 + k] += X[p * 3 + k]; qmul(R, i * 4, R, p * 4, P, 3 + i * 4); turn(i, i === J.RightArm ? arms : back * BACK[i], rot * LEAN[i] + (i === J.RightArm ? ease : 0)); }
   qrot(G, 0, R, h * 4, b.gp[0], b.gp[1], b.gp[2]); const x = X[h * 3] + G[0], y = X[h * 3 + 1] + G[1], z = X[h * 3 + 2] + G[2]; qmul(Q, 4, R, h * 4, b.gq, 0); qrot(G, 0, Q, 4, 0, d.blade[0], 0); qrot(G, 3, Q, 4, 0, d.blade[1], 0);

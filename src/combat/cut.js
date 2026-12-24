@@ -27,7 +27,7 @@ export function cut(body, seg, dir, power, erased) {
   const { asset, pos, quat, prevPos } = body, gone = (seg === SEG.torso ? SUBTREE[0] : SUBTREE[seg]) & ~body.missing & 0xfff;
   if (!gone || seg === SEG.pelvis || seg === SEG.extra) return null;
   const dx = dir?.x || 0, dy = dir?.y || 0, dz = dir?.z || 0, head = seg === SEG.head, half = seg === SEG.torso, scale = body.scale;
-  if (gone & bit(SEG.foreR) && body.weapon) body.drop(dx * 1.3, 0.9, dz * 1.3);
+  if (gone & bit(SEG.foreR) && body.weapon) { if (erased) body.grown = false; body.drop(dx * 1.3, 0.9, dz * 1.3); }           // the void takes the arm, not the iron that was in it
 
   const joint = SEG_JOINT[half ? 0 : seg], j3 = joint * 3, frame = { pos: pos.slice(j3, j3 + 3), quat: quat.slice(joint * 4, joint * 4 + 4) };
   let piece = null;
@@ -35,7 +35,7 @@ export function cut(body, seg, dir, power, erased) {
   else if (half) piece = new Legs(body, gone);
   else {
     const caps = [], local = (x, y, z) => { qirot(V, 0, frame.quat, 0, x - frame.pos[0], y - frame.pos[1], z - frame.pos[2]); return [V[0], V[1], V[2]]; };
-    for (const c of body.capsules) if (gone & bit(c.seg)) caps.push({ a: local(c.ax, c.ay, c.az), b: local(c.bx, c.by, c.bz), r: c.r });
+    for (const c of body.capsules) if (gone & bit(c.seg) && !c.board) caps.push({ a: local(c.ax, c.ay, c.az), b: local(c.bx, c.by, c.bz), r: c.r });
     let kg = 0; for (let s = 0; s < NSEG; s++) if (gone & bit(s)) kg += WEIGHT[s];
     // it leaves with the speed it had and a part of what the blade had: meat is heavy, it does not fly
     const k = 0.55 / Math.max(body.dt, 1e-4), cap = (v, m) => clamp(v, -m, m), p = Math.min(power, 2.4), f = head ? 0.9 + 0.55 * p : 0.8 + 0.6 * p, rise = (head ? 0.6 + 0.25 * p : 0.25 + 0.2 * p) * (1 - clamp(-dy) * 0.8);
@@ -46,7 +46,7 @@ export function cut(body, seg, dir, power, erased) {
 
   const l = { piece, mesh: null, bones: null, seg, mask: gone, frame, rest: false };
   if (body.mesh) {
-    l.bones = piece instanceof Legs ? new FlatSkeleton(asset, piece.pos, piece.quat) : new FrozenSkeleton(asset, pos, quat, frame); const m = body.make ? body.make(asset) : twin(body.material), u = m.uniforms;
+    l.bones = piece instanceof Legs ? new FlatSkeleton(asset, piece.pos, piece.quat) : new FrozenSkeleton(asset, pos, quat, frame, body.bones.gone); const m = body.make ? body.make(asset) : twin(body.material), u = m.uniforms;
     if (u?.uSegOn) for (let i = 0; i < NSEG; i++) u.uSegOn.value[i] = gone & bit(i) ? 1 : 0;
     if (u?.uGore) for (let i = 0; i < NSEG; i++) u.uGore.value[i] = Math.max(body.gore[i], 0.35);
     if (u?.uTint && body.u?.uTint) { if (u.uTint.value?.copy) u.uTint.value.copy(body.u.uTint.value); else u.uTint.value = body.u.uTint.value; }
@@ -54,6 +54,7 @@ export function cut(body, seg, dir, power, erased) {
     if (u?.uVoid && body.dusk) u.uVoid.value = body.dusk;
     l.mesh = skinned(pieceGeometry(asset, gone), m, l.bones, new Sphere(new Vector3().fromArray(frame.pos), 0.7 * scale), 'piece'); body.group.add(l.mesh);
   }
+  if ((body.stuck?.length || body.grown) && !erased) body.goes(l);
   body.loose.push(l); body.missing |= gone; body.applyMask();
   const up = half ? SEG.torso : SEG_PARENT[seg]; if (up >= 0) body.gore[up] = clamp(body.gore[up] + 0.45);
   return l;

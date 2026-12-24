@@ -12,14 +12,16 @@ const DEAD = {
   slash: [1.2, 0.7, 1.72], chop: [0.35, 0.6, 1.6], thrust: [0.17, 0.9, 1.95], slam: [0.4, 0.6, 2.2], sweep: [1.5, 0.5, 2.6], charge: [1.2, 0, 1.15],
   slash1: [1.25, 0.7, 2.05], slash2: [1.25, 0.7, 2.05], judgment: [0.5, 0.7, 2.3],
   hack: [1.15, 0.35, 1.45], hack2: [1.15, 0.35, 1.45], smash: [0.25, 0.5, 1.75], fell: [0.25, 0.6, 1.8], stab: [0.15, 0.9, 2.3], mow: [1.55, 0.9, 2.05], push: [0.6, 0.1, 0.8],
+  bash: [0.5, 0.1, 0.95], slit: [0.95, 0.3, 1.45], slit2: [0.95, 0.3, 1.4], hack3: [1.15, 0.35, 1.4],
 };
 const SEGS = [[1, 0.44], [5, 0.56], [3, 0.66], [2, 0.77], [6, 0.86], [4, 0.93], [0, 0.96], [7, 0.98], [9, 1]];
+const ON = { helm: 2, bracer: 6, wrap: 6, greave: 10, hoop: 2 };                  // which limb wears what
 const pickSeg = (u) => { for (const s of SEGS) if (u <= s[1]) return s[0]; return 1; };
 
 export class StubBody {
   constructor(id, weapon, rng) {
     this.id = id; this.weapon = weapon; this.rng = rng;
-    this.x = this.y = this.z = this.yaw = 0; this.missing = 0; this.dead = false; this.group = {}; this.capsules = []; this.gore = [];
+    this.x = this.y = this.z = this.yaw = 0; this.missing = 0; this.dead = false; this.group = {}; this.capsules = []; this.gore = []; this.stuck = [];
     const body = this;
     this.anim = {
       a: null, held: false, speed: 0, clip: 'idle', drive: 0,
@@ -42,6 +44,8 @@ export class StubBody {
     void body;
   }
   equip(w) { this.weapon = w; } drop() { this.weapon = null; }
+  fasten(name) { this.stuck.push({ name, seg: ON[name] ?? 1, p: [this.x, 1.2, this.z] }); } has(name) { return this.stuck.some((o) => o.name === name); } graft() { this.grown = true; }
+  unfasten(name) { const n = this.stuck.length; this.stuck = this.stuck.filter((o) => o.name !== name); return this.stuck.length < n; }
   update(dt) { if (!this.dead) this.anim.step(dt); }
   sever(seg) { this.missing |= 1 << seg; }
   die() { this.dead = true; } look() {} dispose() { this.gone = true; }
@@ -76,7 +80,8 @@ export class StubStrike {
       if (d - R <= this.r1) { const off = wrapPi(Math.atan2(dx, dz) - b.yaw), w = Math.asin(clamp((R + 0.05) / Math.max(d, R + 0.06), 0, 1)); hit = off + w >= lo && off - w <= hi && Math.abs(off) <= this.arc + w; }
       if (!hit) continue;
       this.done.add(t);
-      out.push({ target: t, seg: pickSeg(b.rng.next()), t: clamp((d - R * 0.7 - this.r0) / (this.r1 - this.r0)), point: { x: t.x, y: 1.25, z: t.z }, vel: { x: Math.cos(b.yaw) * 8, y: 0, z: -Math.sin(b.yaw) * 8 }, order: out.length });
+      const seg = pickSeg(b.rng.next()), iron = t.board > 0 && seg < 7 && Math.abs(wrapPi(yawOf(b.x - t.x, b.z - t.z) - t.yaw)) < 0.8;
+      out.push({ target: t, seg, ...(iron && { board: 'shield' }), t: clamp((d - R * 0.7 - this.r0) / (this.r1 - this.r0)), point: { x: t.x, y: 1.25, z: t.z }, vel: { x: Math.cos(b.yaw) * 8, y: 0, z: -Math.sin(b.yaw) * 8 }, order: out.length });
     }
     out.sort((p, q) => p.t - q.t);
     return out;

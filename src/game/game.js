@@ -20,6 +20,7 @@ import { Run } from './run.js';
 //          so slow motion is as smooth as the rest and a hit-stop is a true stop
 const STEP = 1 / 120;
 const GAIN = { kill: 0.03, truth: 0.05, open: 0.09 }, LESS = 0.75;             // light taken from the dead, a true blow gives more, one who was thrown open by a parry gives the most; a fire gives 0.4. LESS: what is left of it on each deeper night
+const FALLS = 2.2;                                                              // how hard he goes over the edge when somebody has pushed him there
 const QUIET = 0.1;                                                              // seconds without a word from a foot before its next step is heard
 const VIEW = { half: 3.4, up: 9, down: 9 };                                     // metres of the place kept round the camera's target
 
@@ -43,7 +44,7 @@ export class Game {
     ctx.ui.who = this.who();
     this.off = [
       bus.on('dodge', (e) => { if (e.perfect && e.hero === ctx.hero && ctx.hero.onPerfect(e.attacker)) { ctx.relics.onPerfect(); bus.emit('perfect', { hero: ctx.hero, attacker: e.attacker }); } }),
-      bus.on('hurt', (e) => { if (e.hero === ctx.hero) this.wounded(e); }),
+      bus.on('hurt', (e) => { if (e.hero === ctx.hero) this.wounded(e); }), bus.on('plunge', (e) => { if (e.hero === ctx.hero) this.plunges(e); }),
       bus.on('kill', (e) => { if (e.target.team !== 'hero') this.killed(e); }),
     ];
   }
@@ -175,6 +176,8 @@ export class Game {
     b.x = dx / l; b.y = dy / l; b.z = dz / l; b.px = p?.x ?? hero.x; b.py = p?.y ?? 1.2; b.pz = p?.z ?? hero.z; b.power = clamp(0.8 + e.bite * 1.5, 0.8, 2.2);
     relics.onHurt(e.bite, e.attacker);
   }
+  // There was nothing behind him, and he has been pushed there. No wound: he falls.
+  plunges({ x, z }) { const { hero } = this.ctx; if (this.god) { hero.kx = x * 26; hero.kz = z * 26; return; } this.blow = { x, y: 0.12, z, px: hero.x, py: 1.15, pz: hero.z, power: FALLS }; this.dying(); }
   dying() {
     const { hero, relics } = this.ctx;
     if (this.ctx.growth.survive() || relics.onDeath()) return;

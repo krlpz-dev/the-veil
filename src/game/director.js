@@ -82,7 +82,7 @@ export class Director {
   // Those who were after you when you left. Ask before leave().
   get followers() {
     return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && e.type !== 'abomination' && e.type !== 'precedent' && e.d < 12)
-      .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing, x: 0, z: 0, yaw: 0 }));
+      .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing, ...(e.body.worn && { wears: e.body.worn, board: e.board }), x: 0, z: 0, yaw: 0 }));
   }
 
   // ------------------------------------------------------------ one step
@@ -320,13 +320,13 @@ export class Director {
   quake(e, x, z, r) {
     const s = this.ctx.stage;
     s?.cam?.shake?.(0.16, 0.45); s?.fx?.wave?.(QP.set(x, 0.02, z), r * 1.25, 0.45); s?.fx?.dust?.(QP, r * 0.8, 16);
-    if (e.type === 'gueux') this.play('abom_slam', { x, z }, 0.42, { rate: 1.4 }); else this.play(e.def.voice === 'abom' ? 'abom_slam' : 'swing_heavy', { x, z }, 1);
+    if (e.kin === 'gueux') this.play('abom_slam', { x, z }, 0.42, { rate: 1.4 }); else this.play(e.def.voice === 'abom' ? 'abom_slam' : 'swing_heavy', { x, z }, 1);
     this.ctx.bus.emit('quake', { who: e, x, z, r });
   }
   impact(e, k, d = e.radius) {
     const s = this.ctx.stage;
     s?.cam?.shake?.(0.12 * k, 0.4); s?.fx?.dust?.({ x: e.x, y: 0, z: e.z }, 1.4, 14); s?.fx?.chips?.({ x: e.x + Math.sin(e.yaw) * d, y: 1.2, z: e.z + Math.cos(e.yaw) * d }, { x: -Math.sin(e.yaw), y: 0.4, z: -Math.cos(e.yaw) }, 12);
-    if (e.type === 'gueux') this.ctx.audio?.stuff?.('knock', { dur: 0.2, gain: 1, ...this.from(e) }); else this.play('abom_slam', e, 0.9);
+    if (e.kin === 'gueux') this.ctx.audio?.stuff?.('knock', { dur: 0.2, gain: 1, ...this.from(e) }); else this.play('abom_slam', e, 0.9);
     this.ctx.bus.emit('crash', { who: e });
   }
   // What it was doing before you came. One hears it before one sees it. what: the work, n: which stroke of it.
@@ -345,7 +345,7 @@ export class Director {
   voice(e, what) {
     const v = VOICES[e.def.voice]; if (!v) return;
     const n = v[what]; if (!n) return;
-    const rate = e.type === 'frais_f' ? 1.12 : e.type === 'gueux' && what !== 'swing' ? 0.84 + 0.02 * (e.id % 7) : 0;       // they have not all the same throat
+    const rate = e.type === 'frais_f' ? 1.12 : e.kin === 'gueux' && what !== 'swing' ? 0.84 + 0.02 * (e.id % 7) : 0;       // they have not all the same throat
     this.play((what === 'swing' && e.armed && e.weaponDef().swing) || n, e, (what === 'idle' ? 0.55 : 1) * (e.weak ? 0.75 : 1), rate ? { rate } : null);
   }
 

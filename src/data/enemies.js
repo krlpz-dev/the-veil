@@ -3,6 +3,7 @@
 // near, far: distance to the hero at which a blow is started. step: metres travelled during the blow. reach: metres from the chest to the end of the arm or blade.
 // tell: seconds before the dangerous part when the eyes flare. From that instant the direction is locked: the flare never lies, a feint has none.
 // push: how hard it throws him back (m/s, a ninth of it in metres). dmg: what the same blow does to another corpse (friendly fire). blast: radius of the shock on the ground. hands: which hand strikes when unarmed.
+// of: who he was before he was that one: how he is laid to rest, what is in his pockets, his throat. wears: what is strapped to him (gear.json). iron: how many light blows his shield takes before nothing is left of it. grown: what he holds has gone into his arm. tint: the colour of what he is made of. ravaged: how much of his face is open.
 // acc, brake: how fast weight starts and stops (m/s2). gaits: fastest walk and slowest run of this body, nothing in between. fov: half angle of the eyes. ears: 1 hears a run at 5 m. budget: what it costs in a place.
 export const ENEMIES = {
   frais: {
@@ -48,6 +49,43 @@ export const ENEMIES = {
     },
     voice: 'flayed',
   },
+  // Half a shield on his left arm and nothing in the other hand. He does not strike. He comes on, and what he shoves goes where he wants: game/ai/bearer.js.
+  bouclier: {
+    of: 'gueux', char: 'gueux', height: 1.8, hp: 1.5, walk: 0.85, run: 4, gaits: [1.5, 2.4], acc: 9, brake: 18, turn: 6.5, radius: 0.34, mass: 1.3, poise: 1, sight: 8, fov: 1.13, ears: 1, budget: 2,
+    wears: ['shield', 'shield_half'], iron: 2,
+    blows: {
+      bash: { near: 0, far: 1.9, reach: 1.1, wind: 0.5, hit: 0.13, end: 0.75, step: 0.95, bite: 0.16, dmg: 0.12, hands: 'L', tell: 0.26, push: 26, board: true },
+      claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.37, dmg: 0, hands: 'R', tell: 0.24 },
+      lunge: { near: 1.7, far: 2.9, reach: 2.6, wind: 0.55, hit: 0.3, end: 0.95, step: 2.3, bite: 0.42, dmg: 0, hands: 'both', tell: 0.26, leap: true },
+    },
+    voice: 'flayed',
+  },
+  // The end of a blade has gone into his forearm and does not come out any more. There is no hand left: he uses it as it is. Short, faster than all the others, and one can take it from him for good.
+  moignon: {
+    of: 'frais', char: 'frais', height: 1.72, hp: 1, walk: 0.8, run: 4.3, gaits: [1.5, 2.4], acc: 16, brake: 25, turn: 7.5, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.4,
+    weapons: ['troncon'], wears: ['wrap'], grown: true,
+    blows: {
+      slit: { near: 0, far: 1.8, reach: 1.5, wind: 0.34, hit: 0.11, end: 0.44, step: 0.8, bite: 0.36, dmg: 0.6, tell: 0.2, clip: 'claw1' },
+      slit2: { near: 0, far: 1.8, reach: 1.5, wind: 0.26, hit: 0.11, end: 0.52, step: 0.6, bite: 0.32, dmg: 0.6, tell: 0.18, clip: 'claw2' },
+      claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.37, dmg: 0, hands: 'R', tell: 0.24 },
+      lunge: { near: 1.7, far: 2.9, reach: 2.6, wind: 0.5, hit: 0.3, end: 0.95, step: 2.3, bite: 0.42, dmg: 0.6, hands: 'both', tell: 0.25, leap: true },
+    },
+    voice: 'flayed',
+  },
+  // He was somebody. The coat, the chain and the little sword have cost more than the village, and there is hardly a face above them. Three cuts, one after the other.
+  courtisan: {
+    of: 'gueux', char: 'gueux', height: 1.84, hp: 1.15, walk: 0.95, run: 4.2, gaits: [1.5, 2.5], acc: 15, brake: 24, turn: 7.5, radius: 0.32, mass: 1, poise: 0, sight: 8, fov: 1.13, ears: 1, budget: 1.8,
+    weapons: ['doree'], wears: ['chain', 'hoop'], ravaged: 0.9,
+    habits: { doree: { loops: 'short', quick: 'hack', then: 0.9, end: 1.05, hack: [0, 1.95, 1] } },
+    blows: {
+      hack: { near: 0, far: 2, reach: 1.35, wind: 0.42, hit: 0.13, end: 0.6, step: 0.75, bite: 0.32, dmg: 0.7, tell: 0.22 },
+      hack2: { near: 0, far: 1.9, reach: 1.35, wind: 0.27, hit: 0.12, end: 0.6, step: 0.6, bite: 0.3, dmg: 0.7, tell: 0.18 },
+      hack3: { near: 0, far: 2, reach: 1.35, wind: 0.3, hit: 0.13, end: 0.85, step: 0.75, bite: 0.34, dmg: 0.7, tell: 0.2, clip: 'hack' },
+      claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.37, dmg: 0, hands: 'R', tell: 0.24 },
+      lunge: { near: 1.7, far: 2.9, reach: 2.6, wind: 0.55, hit: 0.3, end: 0.95, step: 2.3, bite: 0.42, dmg: 0, hands: 'both', tell: 0.26, leap: true },
+    },
+    voice: 'flayed',
+  },
   ancien: {
     char: 'ancien', height: 1.82, hp: 2.4, walk: 1.25, run: 2.6, acc: 6, brake: 10, turn: 4.5, radius: 0.34, mass: 0.9, poise: 1, sight: 9, fov: 1.3, ears: 1.25, budget: 3,
     weapons: ['epee_rouillee', 'hachette', 'lance'],
@@ -61,6 +99,18 @@ export const ENEMIES = {
       slash: { near: 0, far: 2.5, reach: 1.75, wind: 0.68, hit: 0.14, end: 0.8, step: 0.9, bite: 0.6, dmg: 1.2, tell: 0.32 },
       chop: { near: 0, far: 2.1, reach: 1.6, wind: 0.85, hit: 0.13, end: 0.95, step: 0.7, bite: 0.75, dmg: 1.6, tell: 0.34 },
       thrust: { near: 1.2, far: 3.3, reach: 2.3, wind: 0.6, hit: 0.12, end: 0.75, step: 1.3, bite: 0.55, dmg: 1.2, tell: 0.3 },
+    },
+    voice: 'bone',
+  },
+  // Black bones in what is left of an armour. He stood guard there and he still does, very straight, his sword above his head. He waits, he steps back, and it falls on whoever follows him: game/ai/garde.js.
+  garde: {
+    of: 'ancien', char: 'ancien', height: 1.86, hp: 2, walk: 1.15, run: 2.4, acc: 6, brake: 11, turn: 4.2, radius: 0.34, mass: 1.15, poise: 2, sight: 10, fov: 1.3, ears: 1.25, budget: 3.4,
+    weapons: ['epee_rouillee'], wears: ['helm', 'plate', 'greave', 'bracer'], tint: [0.34, 0.35, 0.4],
+    habits: { epee_rouillee: { range: 2.75, back: 1.32, end: 1.35, chop: [0, 2.6, 5], slash: [0, 2.3, 2], thrust: [1.7, 3.1, 1] } },
+    blows: {
+      slash: { near: 0, far: 2.5, reach: 1.75, wind: 0.66, hit: 0.14, end: 0.8, step: 0.9, bite: 0.6, dmg: 1.2, tell: 0.32 },
+      chop: { near: 0, far: 2.6, reach: 1.65, wind: 0.52, hit: 0.13, end: 1.05, step: 1.05, bite: 0.72, dmg: 1.6, tell: 0.32, clip: 'chop_h' },
+      thrust: { near: 1.2, far: 3.3, reach: 2.3, wind: 0.62, hit: 0.12, end: 0.75, step: 1.3, bite: 0.55, dmg: 1.2, tell: 0.3 },
     },
     voice: 'bone',
   },

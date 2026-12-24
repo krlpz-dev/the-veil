@@ -3,11 +3,12 @@ import { TAU, clamp, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-import { former, villager } from '../data/wear.js';
+import { courtier, former, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, ancien: 3, abomination: 8, precedent: 4, noble: 0 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, precedent: 4, noble: 0 };
 const WEAK = 0.55; // a member of a pack counts for about half
+const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
 const r2 = (v) => Math.round(v * 1000) / 1000;
 // What the villagers have in their hands: how often each tool comes, and what they go on doing with it. ROOM: metres between him and what he hits.
@@ -106,7 +107,11 @@ class Garrison {
     let s = 0, q; for (const k in w) s += w[k]; q = v.next() * s; for (const k in w) if (w[k] && (q -= w[k]) <= 0) { seen[k] = true; return k; }
     return 'serpe';
   }
-  villager(x, z, yaw, { weapon = this.tool(), ...o } = {}) { return this.add('gueux', x, z, yaw, { weapon, look: villager(this.v, weapon === 'faux' ? 'reaper' : this.v.pick(this.folk)), ...o }); }
+  villager(x, z, yaw, { weapon = this.tool(), ...o } = {}) {
+    if (this.d.node.biome === 'cour' && this.v.chance(COURT)) return this.courtier(x, z, yaw, o); return this.add('gueux', x, z, yaw, { weapon, look: villager(this.v, weapon === 'faux' ? 'reaper' : this.v.pick(this.folk)), ...o });
+  }
+  // One does not dig in those clothes: he has found somebody on the ground, or he stands there.
+  courtier(x, z, yaw, o = {}) { return this.add('courtisan', x, z, yaw, { weapon: 'doree', look: courtier(this.v), ...o, pose: o.pose === 'butcher' ? 'butcher' : 'stand' }); }
   // One who goes on with what he was doing when it took him: lost in it, his back to those who come, and heard from far away.
   worker(u, { weapon = this.tool(), ...o } = {}) {
     const { d, v } = this, q = d.at(u), job = WORK[weapon], how = { weapon, trigger: 'near', ...o };
@@ -145,7 +150,8 @@ class Garrison {
   // Black bones on black stones cannot be read: room to turn round him, a flame behind him and pale earth under his feet.
   ancien(x, z, spread, yaw, o = {}) {
     const { d } = this, p = this.near(x, z, spread, 1.55) || this.near(x, z, spread * 1.5, 1.25) || this.spot(x, z, spread, 0.9); if (!p) return null;
-    const s = this.add('ancien', p.x, p.z, typeof yaw === 'number' ? yaw : this.gaze(p.x, p.z), { weapon: this.arm(), ...o }); if (!s) return null;
+    const guard = o.as === 'garde' || (d.node.biome !== 'foret' && hard(d.node) >= 4 && this.v.chance(GUARDS) && Math.hypot(d.entry.x - p.x, d.entry.z - p.z) > 10.4), at = typeof yaw === 'number' ? yaw : this.gaze(p.x, p.z);
+    const s = this.add(guard ? 'garde' : 'ancien', p.x, p.z, guard ? yawOf(d.entry.x - p.x, d.entry.z - p.z) : at, { ...o, weapon: guard ? 'epee_rouillee' : this.arm() }); if (!s) return null;
     if (!d.lights.some((l) => !l.far && Math.hypot(l.x - p.x, l.z - p.z + 0.6) < 2.8)) for (const [u, v] of [[-0.9, -1.7], [0.9, -1.7], [0, -2.1], [-1.6, -1.2], [1.6, -1.2], [-1.4, -2.4], [1.4, -2.4], [2, -0.6], [-2, -0.6]]) {
       if (lamp(d, p.x + u, p.z + v)) break;
     }

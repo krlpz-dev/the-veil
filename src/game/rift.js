@@ -59,7 +59,7 @@ export class Rift {
   // ---- those it can take ----------------------------------------------------------------------------------------------
   // Whoever lies there and still has his head, and those who were lying there before he came.
   *dead() {
-    const { enemies } = this.ctx; for (const e of enemies) if (!e.alive && !e.voided && !this.gone.has(e) && KIN[e.type] && e.hasHead && e.body?.group?.visible !== false) yield e;
+    const { enemies } = this.ctx; for (const e of enemies) if (!e.alive && !e.voided && !this.gone.has(e) && KIN[e.kin] && e.hasHead && e.body?.group?.visible !== false) yield e;
     for (const p of this.run.marks.laid) if (!this.gone.has(p) && PAINTED.test(p.id)) yield p;
   }
   lies(o) { return o.body || o; }
@@ -132,7 +132,7 @@ export class Rift {
     // those who still walk: whoever comes from there is at home in it
     for (const e of enemies) {
       if (!e.alive || e.strings || e.y < -0.3 || e.hunter || this.depth(e) < SHALLOW) continue; e.mud = Math.min(e.mud, HOLDS); const t = (this.stood.get(e) || 0) + dt; this.stood.set(e, t);
-      if (t > TAINTS && KIN[e.type]) { this.taints(e); this.tell({ w: 'black', n: e.nid }); }
+      if (t > TAINTS && KIN[e.kin]) { this.taints(e); this.tell({ w: 'black', n: e.nid }); }
     }
     // those who do not
     if (this.leads && !this.run.leaving && director.alive < 10 && this.up.length < this.many) { if ((this.rest -= dt) <= 0) for (const o of this.dead()) { const p = this.lies(o); if (this.map.depth(p.x, p.z, this.level) < COVERS) continue; const t = (this.stood.get(o) || 0) + dt; this.stood.set(o, t); if (t > DROWNS) { this.rest = this.rng.range(...BETWEEN); this.takes(o); break; } } }
@@ -151,7 +151,7 @@ export class Rift {
   ranks() { const { ctx } = this, l = LAID[ctx.build?.biome] || LAID.foret; for (const p of this.run.marks.laid) p.kin ??= this.kin(this.rng.pick(l)); const w = [...this.dead()].filter((o) => o.kin).map((o) => o.kin); if (w.length) ctx.kit?.bodies?.(w)?.catch?.(() => {}); }
   kin(type) { return { type, ...(type === 'gueux' && { look: villager(this.rng), weapon: '' }) }; }
   takes(o) {
-    const p = this.lies(o), was = o.body ? { type: KIN[o.type], look: o.spawn.look, missing: o.missing, weapon: '' } : { ...(o.kin || this.kin('frais')) }, x = p.x, z = p.z, m = { w: 'takes', n: o.nid || 0, i: o.body ? -1 : this.run.marks.laid.indexOf(o) }; this.covers(o); this.told.push(m); this.tell(m);
+    const p = this.lies(o), was = o.body ? { type: KIN[o.kin], look: o.spawn.look, missing: o.missing, weapon: '' } : { ...(o.kin || this.kin('frais')) }, x = p.x, z = p.z, m = { w: 'takes', n: o.nid || 0, i: o.body ? -1 : this.run.marks.laid.indexOf(o) }; this.covers(o); this.told.push(m); this.tell(m);
     const c = { t: 0, spec: { ...was, x, z, yaw: yawOf(this.ctx.hero.x - x, this.ctx.hero.z - z), trigger: 'wake', pose: 'lie', group: 'rift', hunter: true, risen: true }, wait: null, e: null }, w = this.ctx.kit?.bodies?.([c.spec]); if (w?.then) { c.wait = w; w.then(() => { c.wait = null; }, () => { c.wait = null; c.over = true; }); } this.up.push(c);
   }
   // There is nothing left of him down there.

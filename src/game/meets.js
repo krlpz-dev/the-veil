@@ -29,7 +29,7 @@ export class Meets {
   dispose() { this.leaves(); this.off(); }
   // One of them has seen that he left the ring where it was: in the next place where somebody waits, somebody does not move.
   passes(build) {
-    if (!this.mercy) return; const list = (build.spawns || []).filter((s) => MILD.test(s.type) && !s.still && !s.hunter && !s.own); if (!list.length) return;
+    if (!this.mercy) return; const list = (build.spawns || []).filter((s) => MILD.test(s.type) && !s.still && !s.feigns && !s.hunter && !s.own); if (!list.length) return;
     this.mercy = false; makeRng(hash(build.seed ?? 1, 419)).pick(list).still = true;
   }
 

@@ -56,7 +56,8 @@ export class Enemy {
     this.mud = 1; this.drawn = null; this.astray = 0; this.trace = { x: 0, z: 0 }; this.lookT = 0; this.seek = null; this.harks = false;      // black magic (game/works.js): what slows it, what pulls it, how long it will look for somebody who is not there any more, and where
     this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back }); if (spawn.second) this.body.bear?.(spawn.second);
-    this.body.owner = this;
+    this.body.owner = this; this.kin = kind.of || type; this.board = spawn.board ?? kind.iron ?? 0; for (const n of spawn.wears || kind.wears || []) this.body.fasten?.(n);
+    if (kind.grown) this.body.graft?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
     const made = /^([a-z]+)_(out|kept)$/.exec(spawn.pose || ''); if (made && this.body.asset?.clips?.skel) poses(this.body.asset, made[1]);          // a way of being there that nobody recorded (anim/beside.js)
     this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
     this.stain = this.hunter ? STAIN : !back ? 0 : spawn.own ? MIRROR : far ? FAR : WORN; if (this.stain) this.body.veil?.(this.stain);
@@ -380,7 +381,7 @@ export class Enemy {
       if (!r || r.kind === 'dodge') continue;
       if (r.kind === 'parry') return;
       if (r.kind === 'clash' || r.kind === 'none') continue;
-      if (t.team === 'hero') { b.landed = true; if (b.move.push) this.repel(b.move.push); } else b.touched++;
+      if (t.team === 'hero') { b.landed = true; if (b.move.push) this.repel(b.move.push, b.move.board); } else { b.touched++; if (b.move.board) t.shove?.(t.x - this.x, t.z - this.z, b.move.push * 0.7); }
       if (this.blow !== b) return;
     }
   }
@@ -446,7 +447,9 @@ export class Enemy {
 
   // ------------------------------------------------------------ wounds
   // Asked by applyHit before anything else: does the guard stop this blade?
-  parries(by, contact, move) {
+  parries(by, contact, move, weapon) {
+    if (contact.board) return this.bears(by, contact, move, weapon);
+    if (contact.seg === 2 && this.bareheaded(by, contact, move)) return true;
     if (this.ward) { this.repel(9); this.brain.parried?.(by); return true; }          // it does not even look
     if (this.act?.ward) return this.meets(by, contact, move);
     if (!this.guard || !this.aware || this.phase !== 'free' || this.fright > 0 || this.frozen || this.act) return false;
@@ -457,6 +460,27 @@ export class Enemy {
     this.brain.parried?.(by);
     return true;
   }
+  // It has met what is strapped to his arm, and goes no further. Not for ever: it was half a shield, soon it is less, then it is an arm. What falls with all of its weight pushes the arm away.
+  bears(by, contact, move, weapon) {
+    const heavy = !!(move?.heavy || move?.hold), was = this.board, v = contact.vel, l = contact.speed || 1; this.board = Math.max(0, was - (heavy ? 2 : 1) * (weapon?.class === 'axe' ? 2 : 1));
+    const way = [(v.x / l) * 1.6, 1.5, (v.z / l) * 1.6], off = was > 1 ? ['shield_half'] : []; if (!this.board) off.push('shield'); for (const n of off) this.sheds(n, way);
+    if (heavy || !this.board) this.thrown(by, move); else { this.shove(this.x - by.x, this.z - by.z, 1.7); this.brain.parried?.(by); }
+    return true;
+  }
+  // The first blow to his head only takes what was on it.
+  bareheaded(by, contact, move) {
+    const v = contact.vel, l = contact.speed || 1; if (!this.sheds('helm', [(v.x / l) * 2.6, 2.4, (v.z / l) * 2.6])) return false;
+    if (move?.heavy || move?.hold) this.thrown(by, move); else { this.shove(this.x - by.x, this.z - by.z, 1.7); this.brain.parried?.(by); } return true;
+  }
+  // What the iron on him keeps of a blow there, unless it is a true one. On his chest only from the front: behind, there is a strap and nothing else.
+  cloth(seg, back = 0) { for (const o of this.body.stuck || []) if (IRON[o.name] && o.seg === seg && back < IRON[o.name]) return KEEPS; return 0; }
+  // One thing less on him.
+  sheds(name, vel = [0, 0.8, 0]) {
+    const o = this.body.stuck?.find((k) => k.name === name); if (!o) return false; const at = { x: o.p[0], y: o.p[1], z: o.p[2] }; this.body.unfasten(name, vel, [this.rng.range(-6, 6), this.rng.range(-3, 3), this.rng.range(-6, 6)]);
+    this.brain?.bared?.(name); this.ctx.bus.emit('shed', { who: this, name, vel, point: at }); return true;
+  }
+  // What he had on him when he came, and has no longer.
+  get bare() { return (this.spawn.wears || this.def.wears || []).filter((n) => !this.body.has(n)); }
   // The arm is where he always strikes. It stops nothing else, nothing that goes under it, and nothing that falls with all of his weight.
   meets(by, contact, move) {
     const a = this.act, all = a.ward === 'any'; if (all ? a.t > a.up : a.ward !== WAY[move?.clip] || (contact.seg >= 7 && contact.seg <= 10)) return false;
@@ -476,8 +500,8 @@ export class Enemy {
   // Asked before something comes off (never for the last blow): true when it holds.
   holds(r) { return !!this.brain.holds?.(r); }
   // Throws the hero back, without a wound. v / 9 = metres.
-  repel(v) {
-    const h = this.ctx.hero; if (!h.alive || h.iframe) return;
+  repel(v, over = false) {
+    const h = this.ctx.hero; if (!h.alive || h.iframe) return; if (over && h.brink?.(this.dx / this.d, this.dz / this.d)) { this.ctx.bus.emit('plunge', { hero: h, attacker: this, x: this.dx / this.d, z: this.dz / this.d }); return; }
     h.kx = (h.kx || 0) + (this.dx / this.d) * v; h.kz = (h.kz || 0) + (this.dz / this.d) * v;
   }
   // Asked before it dies: true when the body goes on without knowing.
@@ -560,7 +584,7 @@ export class Enemy {
     this.hold = this.opened = t; this.setPhase('stagger');
     this.shove(this.x - by.x, this.z - by.z, 3.2);
     const off = wrapPi(yawOf(by.x - this.x, by.z - this.z) - this.yaw); if (spin && this.mass < 4) this.twist = (off > 0 ? -1 : 1) * 2.5 + off;
-    this.body.anim.play(this.body.anim.clips?.has?.('parried') ? 'parried' : 'hurt', { dur: t, blend: 0.045 });
+    this.body.anim.play(this.body.anim.clips?.has?.('parried') ? 'parried' : 'hurt', { dur: t, blend: 0.045, mirror: !!this.def.iron });
   }
   // From outside (relics, bell, another corpse).
   // kind: 'stagger' (the body gives way), 'freeze' (it stops and stares), 'nail' (the feet do not come any more, the arms do), 'knees' (nothing it was doing goes on), 'haul' (the same, but its chest goes first), 'listen' (it hears something else).
@@ -580,6 +604,7 @@ export class Enemy {
   // Something was cut off: the body falls on one side, the mind finds another way.
   maim() {
     if (this.weapon && !this.hasR) this.weapon = null;
+    if (this.board > 0 && this.legs < 2) for (const n of ['shield_half', 'shield']) this.sheds(n);                  // one does not hold that up and crawl
     this.brain.maimed();
     if (this.legs < 2 && !this.crawling) {                 // it falls on the side that is not there, and starts again from the ground
       this.crawling = true; this.guard = false;
@@ -656,6 +681,7 @@ export class Enemy {
 
 const STILL = 6;                           // steps until a body that never moves is where it is: after that it costs nothing
 const WALKING = {}, PUSHED = { pushed: true }, NOMODS = {};
+const IRON = { plate: 1.7, greave: 9, bracer: 9 }, KEEPS = 0.5;                  // radians from what he faces: how far round each piece goes; share of a blow it keeps
 // Weapons of the dead: only what COMBAT needs to know about them.
 const ARMS = {
   epee_rouillee: { mesh: 'epee_rouillee', class: 'sword', weight: 1.05, dmg: 1, crit: 1, truth: null },
@@ -667,6 +693,7 @@ const ARMS = {
   gourdin: { mesh: 'gourdin', class: 'axe', weight: 1.35, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
   faux: { mesh: 'faux', class: 'axe', weight: 1.25, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
   troncon: { mesh: 'troncon', class: 'sword', weight: 0.7, dmg: 1, crit: 1, truth: null },
+  doree: { mesh: 'doree', class: 'dagger', weight: 0.5, dmg: 1, crit: 1, truth: null },
   beche: { mesh: 'beche', class: 'axe', weight: 1.3, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
 };
 export { ARMS as DEAD_ARMS };

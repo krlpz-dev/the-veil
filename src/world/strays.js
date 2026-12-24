@@ -1,19 +1,29 @@
-import { clamp, wrapPi, yawOf } from '../core/mathx.js';
+import { yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { WAITS } from '../anim/beside.js';
+import { villager } from '../data/wear.js';
 
 // Those who are not like the others. One of them at a time, not in every place, and never in the first one: what there is of them is taken from what the place could hold.
 // G: the garrison of the place (garrison.js). Each of these returns what is left of the budget, or null when there was no room for it.
-const STEPS = (d) => d.node.step ?? 1, r2 = (v) => Math.round(v * 1000) / 1000;
-const ENTRY = 6.2, OTHERS = 2.2, THINGS = 1.7, SEAT = 0.3, ROOM = 1.25;                // metres: from where he comes in, from somebody else, from what he could want to look at; how thick somebody is who sits on her heels; what the way keeps for itself
+const STEPS = (d) => d.node.step ?? 1;
+const ENTRY = 6.2, FACING = 8.4, OTHERS = 2.2, THINGS = 1.7, SEAT = 0.3, ROOM = 1.25;                // metres: from where he comes in, the same for somebody who looks that way, from somebody else, from what he could want to look at; how thick somebody is who sits on her heels; what the way keeps for itself
 
 export function strays(G, kind, budget) {
   const { d } = G, { node } = d, w = (G.w = makeRng(hash(node.seed, 947))), step = STEPS(d);
   if (node.foe) { const left = ONE[node.foe]?.(G, w); if (left !== undefined && left !== null) d.marks.foe = true; return left == null ? budget : 0; }          // somebody wants to see this one, and nobody else (testers)
-  if (node.first) return budget;
-  return waits(G, w, kind, step, budget);
+  if (node.first) return budget; const last = node.precedent || kind === 'silence' ? null : RARE.find((o) => (node.place ?? step) >= o.from && o.where.test(node.biome) && o.kind.test(kind) && w.chance(o.often)), left = last ? last.make(G, w, budget) : null;
+  return left == null ? waits(G, w, kind, step, budget) : left;
 }
+// from: the first place where one can meet them; often: how many times out of one, where they live.
+const RARE = [
+  { make: bearer, from: 3, often: 0.22, where: /ruines|cour/, kind: /solitude|meute/ },
+  { make: stumped, from: 2, often: 0.18, where: /./, kind: /solitude|meute|embuscade/ },
+];
 const ONE = {
+  moignon: (G, w) => (stumped(G, w, 9) == null ? null : 0),
+  garde: (G) => (G.ancien(G.d.at(0.5).x, G.d.at(0.5).z, 2, null, { as: 'garde', group: 'post' }) ? 0 : null),
+  courtisan: (G) => { const q = G.d.at(0.5), p = G.spot(q.x, q.z, 1.8); return p && G.courtier(p.x, p.z, Math.PI + 0.4, { group: 'court' }) ? 0 : null; },
+  bouclier: (G, w) => (bearer(G, w, 9) == null ? null : 0),
   assise: (G, w) => { const a = seated(G, w, [0.42, 0.62], false); return a && (seated(G, w, [0.25, 0.8], true), 0); },
 };
 
@@ -39,4 +49,14 @@ function seated(G, w, [a, b], dead) {
   else Object.assign(s, { up: ['waits_up', WAITS.up], feigns: true });
   return s;
 }
-void clamp; void wrapPi; void yawOf; void r2;
+// ---- a blade for a forearm -----------------------------------------------------------------------------------------------
+// He does to the bark what the others do to it with their nails, and it can be heard from further away.
+function stumped(G, w, budget) { const COST = 1.4; return budget >= COST && G.scratcher('moignon', w.range(0.36, 0.74), { weapon: 'troncon', group: 'cut' + G.d.spawns.length, trigger: 'sight' }) ? budget - COST : null; }
+// ---- he was told to stand there --------------------------------------------------------------------------------------------
+// Half a shield across the way, and somebody behind it when there is enough left for him.
+function bearer(G, w, budget) {
+  const COST = 2, { d } = G; if (budget < COST) return null; let at = null;
+  for (let k = 0; k < 40 && !at; k++) { const q = d.at(w.range(0.36, 0.72)), x = q.x + q.nx * w.range(-0.6, 0.6), z = q.z + q.nz * w.range(-0.6, 0.6); if (Math.hypot(d.entry.x - x, d.entry.z - z) > FACING && G.free(x, z, 0.6) && !d.spawns.some((p) => Math.hypot(p.x - x, p.z - z) < OTHERS)) at = { x, z }; }
+  if (!at) return null; const n = 'iron' + d.spawns.length, look = villager(G.v, 'booted'); if (!G.add('bouclier', at.x, at.z, yawOf(d.entry.x - at.x, d.entry.z - at.z), { group: n, trigger: 'sight', pose: 'guards', look })) return null;
+  budget -= COST; if (budget < 1 || !w.chance(0.75)) return budget; const s = w.sign(), b = { x: at.x + s * w.range(0.9, 1.5), z: at.z - w.range(1.6, 2.4) }; if (G.free(b.x, b.z, 0.5) && G.add('frais', b.x, b.z, w.range(-3, 3), { group: n, trigger: 'sight' })) budget -= 1; return budget;
+}

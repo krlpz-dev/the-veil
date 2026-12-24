@@ -27,7 +27,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
   strike?.spend(r, target);
   const v = contact.vel, sp = contact.speed || Math.hypot(v.x, v.y, v.z) || 1, dir = { x: v.x / sp, y: v.y / sp, z: v.z / sp }, p = contact.point, at = { x: p.x, y: p.y, z: p.z, dy: dir.y };
 
-  if (r.kind === 'clash') return clash(attacker, target, contact, r, dir);
+  if (r.kind === 'clash') return clash(attacker, target, contact, r, dir, move);
   if (dead) return corpse(attacker, target, contact, r, dir, at);
 
   // ---- wounds and life
@@ -66,22 +66,22 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
 
 // Everything `resolve` wants to know, read from the two fighters.
 export function context(attacker, target, contact, move, weapon, mods, strike) {
-  const dx = attacker.x - target.x, dz = attacker.z - target.z, d = Math.hypot(dx, dz) || 1, truth = weapon?.truth?.type;
+  const dx = attacker.x - target.x, dz = attacker.z - target.z, d = Math.hypot(dx, dz) || 1, truth = weapon?.truth?.type, back = Math.abs(wrapPi(yawOf(dx, dz) - target.yaw));
   return {
     low: !!target.low, row: truth === 'row' ? strike?.others(target) || 0 : 0, met: !!strike?.met?.has(target), pinned: truth === 'pinned' && attacker.behind ? attacker.behind(target, -dx / d, -dz / d) : 9,
     move, weapon, mods, hero: target.team === 'hero', hp: target.hp ?? 1, least: target.least || 0, light: target.light, energy: strike ? strike.energy : 1, power: strike?.power || move.power || 0, parry: false,
-    back: Math.abs(wrapPi(yawOf(dx, dz) - target.yaw)), closing: ((target.vx || 0) * dx + (target.vz || 0) * dz) / d + (target.blow && target.phase !== 'recover' ? COMES : 0), reply: (attacker.reply || 0) > 0 || target.phase === 'recover',
-    open: target.opened > 0, again: weapon?.mesh ? (strike && target.wounds?.strike === strike ? target.wounds.before : target.wounds?.by?.[weapon.mesh]) || 0 : 0, seg: target.wounds?.seg?.[contact.seg] || 0, flesh: target.body?.asset?.flesh || 'red', missing: target.body?.missing || 0, cloth: target.cloth?.(contact.seg) || 0,
+    back, closing: ((target.vx || 0) * dx + (target.vz || 0) * dz) / d + (target.blow && target.phase !== 'recover' ? COMES : 0), reply: (attacker.reply || 0) > 0 || target.phase === 'recover',
+    open: target.opened > 0, again: weapon?.mesh ? (strike && target.wounds?.strike === strike ? target.wounds.before : target.wounds?.by?.[weapon.mesh]) || 0 : 0, seg: target.wounds?.seg?.[contact.seg] || 0, flesh: target.body?.asset?.flesh || 'red', missing: target.body?.missing || 0, cloth: target.cloth?.(contact.seg, back) || 0,
   };
 }
 
 // Steel on steel, or a guard that holds: both arms are thrown back.
-function clash(attacker, target, contact, r, dir) {
+function clash(attacker, target, contact, r, dir, move) {
   attacker.body?.anim?.recoil?.(1); attacker.body?.shove?.(-dir.x, -dir.z, 0.55, SEG.foreR);
   if (contact.weapon) { if (target.strike) target.strike.stopped = true; if (target.phase === 'hit') target.body?.anim?.recoil?.(1); }
-  target.body?.shove?.(dir.x, dir.z, 0.6, SEG.foreR);
+  target.body?.shove?.(dir.x, dir.z, 0.6, contact.board ? contact.seg : SEG.foreR);
   target.onHit?.(r, contact, attacker); attacker.onClash?.(target, contact);
-  bus.emit('clash', { a: attacker, b: target, point: contact.point, contact, result: r });
+  bus.emit('clash', { a: attacker, b: target, point: contact.point, contact, move, result: r });
   return r;
 }
 

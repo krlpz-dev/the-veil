@@ -5,7 +5,7 @@ import { clamp } from '../core/mathx.js';
 //
 // contact: { seg, t (0 guard .. 1 tip), speed (m/s of the edge against the skin), along (0..1 along the limb), edge: 'blade'|'haft'|'fist'|'body'|'ground', weapon: true when it met a weapon }
 // ctx: { move, weapon (or null), mods, hero (the target is the player), hp, least (what no blow can take now), light, back (angle between the facing of the target and the attacker, rad),
-//        cloth (what his clothes keep of it there), closing (m/s towards the attacker), again (wounds already received from this weapon), reply, seg (wounds on this segment), energy (what is left in the blade, 1 = whole),
+//        cloth (what his clothes, or his iron, keep of it there), closing (m/s towards the attacker), again (wounds already received from this weapon), reply, seg (wounds on this segment), energy (what is left in the blade, 1 = whole),
 //        parry, open (thrown back by a parry), flesh: 'red'|'black', missing, power (loaded heavy), pinned (metres of nothing behind it), low (it is on the ground), row (how many others this blow has gone through), met (this blow has already touched it) }
 
 // Share of the damage a segment takes. pelvis, torso, head, upper arm, forearm, ... thigh, shin.
@@ -56,6 +56,7 @@ export function resolve(contact, ctx) {
   let dmg = weapon.dmg * (move.dmg ?? 1) * speed * TAKES[seg] * energy * (mods.dmg ?? 1);
   if (crit) dmg = Math.max(dmg / speed, dmg) * weapon.crit * (mods.crit ?? 1);          // a true blow does not depend on luck
   if (blunt) dmg *= 0.38;
+  const iron = !crit && ctx.cloth > 0; if (iron) dmg *= 1 - ctx.cloth;                       // what is left of an armour keeps its share of what is not true
   if (ctx.power) dmg *= ctx.power;
   if (ctx.open) dmg *= OPEN;
   const kill = ctx.hp - dmg <= 0 && !ctx.least;
@@ -80,5 +81,5 @@ export function resolve(contact, ctx) {
   if (weapon.mows && FLAT.has(move.clip) && energy > 0.15) { through = true; cost = ctx.met ? MOWS * 0.3 : MOWS; }       // and some were made to go through a whole row: who stands too close is pushed aside by the wood
   if (heavy) cost *= 0.7;
   const bone = kind === 'bone' ? 1.25 : 1, stop = (move.stop ?? 0.055) * (crit ? 1.5 : 1) * (kill ? 1.2 : 1) * (isLimb(seg) && sever < 0 ? 0.8 : 1) * (through && !crit ? 0.8 : 1) * bone * (energy < 0.6 ? 0.5 : 1);
-  return { dmg, crit, truth, sever, kill, burst, dull, void: !!mods.void && crit, stop: Math.min(stop, 0.16), bite: 0, kind: blunt || (dull && kind === 'flesh') ? 'blunt' : kind, through, cost, heavy, power: clamp((0.65 + 0.45 * dmg) * (weapon.weight ?? 1) * (heavy ? 1.35 : 1), 0.3, 2.6) };
+  return { dmg, crit, truth, sever, kill, burst, dull, iron, void: !!mods.void && crit, stop: Math.min(stop, 0.16), bite: 0, kind: blunt || (dull && kind === 'flesh') ? 'blunt' : kind, through, cost, heavy, power: clamp((0.65 + 0.45 * dmg) * (weapon.weight ?? 1) * (heavy ? 1.35 : 1), 0.3, 2.6) };
 }

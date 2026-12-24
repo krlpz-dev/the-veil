@@ -11,6 +11,7 @@ import { SEG } from '../anim/skeleton.js';
 const LEAD = { swing_light: 0.09, swing_sword: 0.12, swing_heavy: 0.25 };   // where each swing is loudest
 const SEWS = 8;                                                        // metres: from there one hears a thread go through cloth
 const GUIDE = { see: 5.5, out: 0.8, wait: 2.4, round: 3.4, far: 2 };   // metres and seconds: how far from him the light may look, towards somebody or up the road
+const LOUD = { bouclier: 'shield', garde: 'plate' };                     // who is heard walking, as long as he has that on
 const vec = () => ({ x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
 const V = vec(), W = vec(), AX = vec(), BX = vec(), UP = { x: 0, y: 0.6, z: 0 };
 const LIMB = { [SEG.head]: 2.4, [SEG.torso]: 2.2, [SEG.thighL]: 2, [SEG.thighR]: 2 };   // seconds a stump goes on beating
@@ -23,7 +24,7 @@ export class Juice {
     this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
-      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
+      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('shed', this.shed), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
       on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('sews', this.sews), on('scrape', this.scrape), on('sheath', this.sheath), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
     ];
   }
@@ -105,6 +106,7 @@ export class Juice {
       stage.fx.blood(p, v, clamp((truth ? 0.8 : r.corpse ? 0.2 : r.kind === 'blunt' ? 0.14 : 0.3) + (cut ? 0.2 : 0) + (r.kill ? 0.15 : 0)), kind, mine ? this.from(attacker) : undefined);
       if (truth) this.play('blood_splat', this.at(p.x, p.z, { gain: 0.6 * soft, delay: 0.16 }));
     }
+    if (r.iron) { this.play('clang', this.at(p.x, p.z, { gain: 0.5 * soft, rate: 0.72 })); audio.stuff?.('plate', { dur: 0.3, gain: 0.8 * soft, rate: 1.15, x: p.x, z: p.z }); stage.fx.sparks(p, V.set(-v.x * 0.03, 0.7, -v.z * 0.03), 8); }          // most of it has stayed in what he has on
     if ((bone || cut) && !voided) stage.fx.chips(p, v, bone ? 6 : 3);
     if (r.kill && voided) this.swallow(target);
   }
@@ -164,8 +166,17 @@ export class Juice {
     if (attacker === hero && result && !result.burn && !result.truth) feel.stop(0.07);
   }
 
-  clash({ a, b, point }) {
-    const { stage, feel, hero } = this.ctx;
+  // Old iron on somebody's arm: it rings low, the wood behind it knocks.
+  board(a, b, p, heavy) {
+    const { stage, feel, audio } = this.ctx, dx = a.x - b.x, dz = a.z - b.z, l = Math.hypot(dx, dz) || 1, o = this.at(p.x, p.z);
+    this.play('clang', { ...o, gain: 0.7, rate: 0.62 }); audio.stuff?.('knock', { dur: 0.2, gain: 0.9, rate: heavy ? 0.7 : 0.86, x: o.x, z: o.z }); stage.fx.sparks(p, V.set(dx / l * 0.4, 0.8, dz / l * 0.4), 7); stage.fx.chips(p, V.set(dx / l * 0.5, 0.6, dz / l * 0.5), heavy ? 10 : 5, 'wood');
+    if (a === this.ctx.hero) { feel.stop(heavy ? 0.1 : 0.08); stage.cam.kick(-dx / l, -dz / l, 0.06); stage.cam.shake(0.07, 0.2); this.buzz(heavy ? [26, 24, 18] : 24); }
+  }
+  // Something has come off him: half a shield, a helmet.
+  shed({ point: p, name }) { const { stage, audio } = this.ctx, o = this.at(p.x, p.z), wood = /^shield/.test(name); if (wood) audio.stuff?.('split', { dur: 0.35, gain: 1, x: o.x, z: o.z }); this.play('clang', { ...o, gain: 0.6, rate: wood ? 0.5 : 0.8, delay: 0.05 }); stage.fx.chips(p, V.set(0, 1, 0), wood ? 14 : 5, wood ? 'wood' : 'stone'); }
+
+  clash({ a, b, point, contact, move }) {
+    const { stage, feel, hero } = this.ctx; if (contact?.board) { this.board(a, b, point, !!(move?.heavy || move?.hold)); return; }
     if (b !== hero && b.act?.ward && !b.armed) { this.bone(a, b, point); return; }
     this.play('clang', this.at(point.x, point.z, { gain: 1 }));
     stage.fx.sparks(point, V.set(0, 1, 0), 14);
@@ -327,6 +338,7 @@ export class Juice {
     const v = clamp((speed || 0) / 3.6), wet = stage.decals.wet?.(x, z) || 0;
     if (big) { this.play('abom_step', this.at(x, z, { gain: 0.5 + 0.4 * v })); stage.cam.shake(0.02 + 0.03 * v, 0.18); stage.fx.dust(V.set(x, 0.03, z), 0.5, 6); }
     else this.play(biome.step, this.at(x, z, { gain: (mine ? 0.2 : 0.13) + 0.3 * v * (mine ? 1 : 0.7), rate: 0.94 + Math.random() * 0.12 }));
+    if (LOUD[who.type] && who.body.has?.(LOUD[who.type])) this.ctx.audio.stuff?.('plate', { dur: 0.3, gain: 0.2 + 0.2 * v, rate: who.type === 'bouclier' ? 0.8 : 1, ...this.at(x, z) });          // one hears that he is coming
     if (wet > 0.3 && mine) this.play('limb_drop', { gain: 0.1 + 0.12 * v, rate: 1.5 });      // one walks in it
     if (v > 0.6 && !big) stage.fx.dust(V.set(x, 0.03, z), 0.12, 2);
     stage.decals.walk?.(who, x, z, yaw ?? who.yaw);

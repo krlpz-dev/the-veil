@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bus } from '../src/core/bus.js';
 import { field, makeGame } from './harness.js';
+import { ENEMIES } from '../src/data/enemies.js';
 import { HINT_KEYS } from '../src/game/meta.js';
+import { pocket } from '../src/game/pockets.js';
 import { generateZone } from '../src/world/generate.js';
 import { makeWorld, onFloor } from '../src/world/collide.js';
 
@@ -49,4 +51,53 @@ test('the one who is not dead sews, and gets up when he has gone past, when he c
 
 test('the ground that gives way takes the dead one like any other, and she comes back', () => {
   const g = alone({ z: 6, more: sits(0, -3) }), e = g.ctx.enemies[0], r = g.run.rift; g.god = true; g.run.regard.value = 1; r.sure = true; r.enter(g.ctx.build); r.begins(0, -3); run(g, 16); assert.ok(e.voided, 'she is under it'); assert.equal(e.husk, 0); assert.equal(g.ctx.world.solids[0].off, true); const back = g.ctx.enemies.find((o) => o.spawn.risen); assert.ok(back && back.type === 'frais_f'); g.dispose();
+});
+
+// ---- half a shield, a blade for a forearm, one of the guard, one of the court
+const foe = (type, x, z, o = {}) => (b) => { b.spawns.push({ type, x, z, yaw: 0, trigger: 'sight', pose: 'stand', weapon: ENEMIES[type].weapons?.[0] ?? null, ...o }); };
+// A blow made by hand, on this part of him: the same door as every other one.
+const strike = (g, e, { seg = 1, board = null, move = {}, from = 'front', weapon = null } = {}) => {
+  const { hero: h, kit } = g.ctx, a = e.yaw + (from === 'back' ? Math.PI : 0); h.x = e.x + Math.sin(a) * 1.4; h.z = e.z + Math.cos(a) * 1.4; h.yaw = Math.atan2(e.x - h.x, e.z - h.z); e.guard = false;
+  const c = { target: e, seg, t: 0.3, along: 0.3, u: 0.5, speed: 16, edge: 'blade', point: { x: e.x, y: 1.2, z: e.z }, vel: { x: Math.sin(h.yaw) * 16, y: 0, z: Math.cos(h.yaw) * 16 }, order: 0, weapon: false, ...(board && { board }) };
+  return kit.applyHit(h, e, c, { name: 'light1', clip: 'light1', dmg: 1, sever: 1, stop: 0.055, ...move }, weapon || h.weaponDef, {});
+}, HEAVY = { heavy: true, hold: true, sever: 2 };
+
+test('half a shield where there is stone, an arm that ends in iron everywhere, and one of these at most in a place', () => {
+  const n = {}, of = {}; for (const biome of ['foret', 'ruines', 'cour']) for (const kind of ['solitude', 'embuscade', 'silence', 'meute']) for (const step of [1, 2, 3, 5, 8]) for (let s = 1; s <= 14; s++) {
+    const z = zoneOf(biome, kind, step, s * 53 + step), w = makeWorld(z), rare = z.spawns.filter((e) => /^(bouclier|moignon)$/.test(e.type)); assert.ok(rare.length <= 1); if (kind === 'silence') assert.equal(rare.length, 0);
+    for (const e of z.spawns) { n[e.type] = (n[e.type] || 0) + 1; (of[e.type] ||= new Set()).add(biome); if (e.type === 'bouclier') assert.ok(step >= 3 && kind !== 'embuscade'); if (e.type === 'moignon') assert.ok(step >= 2); if (e.type === 'garde') { assert.ok(step >= 4); assert.equal(e.weapon, 'epee_rouillee'); } if (e.type === 'courtisan') { assert.equal(e.look.top, 'coat'); assert.equal(e.weapon, 'doree'); assert.ok(['stand', 'butcher', 'lie', 'scratch'].includes(e.pose), e.pose); } }
+    for (const e of rare) { assert.ok(onFloor(e.x, e.z, w), `${e.type} ${biome}`); assert.ok(far(e, z.entry) > 4.9); for (const o of z.spawns) if (o !== e) assert.ok(far(o, e) > 0.9, `${e.type} and ${o.type} ${far(o, e).toFixed(2)}`); if (e.type === 'bouclier') assert.ok(Math.abs(Math.atan2(Math.sin(e.yaw - Math.atan2(z.entry.x - e.x, z.entry.z - e.z)), Math.cos(e.yaw - Math.atan2(z.entry.x - e.x, z.entry.z - e.z)))) < 0.01, 'he looks at who comes in'); }
+  }
+  assert.deepEqual([...of.bouclier].sort(), ['cour', 'ruines']); assert.deepEqual([...of.garde].sort(), ['cour', 'ruines']); assert.deepEqual([...of.courtisan], ['cour']); assert.equal(of.moignon.size, 3); for (const t of ['bouclier', 'moignon', 'garde', 'courtisan']) assert.ok(n[t] > 15, `${t} ${n[t]}`);
+});
+
+test('a blade stops on the shield, half of it goes, then the rest, and what falls with all its weight takes it at once', () => {
+  const clash = heard('clash'), shed = heard('shed'); for (const side of [-1, 1]) {
+    const g = alone({ more: foe('bouclier', 0, -1.7) }), { hero, enemies, input } = g.ctx, e = enemies[0]; g.god = true; run(g, 0.3); clash.l.length = 0; hero.place(e.x + Math.sin(e.yaw) * 1.5, e.z + Math.cos(e.yaw) * 1.5, e.yaw + Math.PI); input.sim.line(side * 0.9, 0.05, 1, 120); run(g, 1); assert.equal(clash.l.length, 1, `side ${side}`); assert.ok(clash.l[0].contact.board, 'the iron itself is met'); assert.equal(e.hp, e.maxHp); assert.equal(e.board, 1); assert.deepEqual(e.body.worn, ['shield']); g.dispose();
+  }
+  const f = alone({ more: foe('bouclier', 0, -4) }), b = f.ctx.enemies[0]; run(f, 0.3); shed.l.length = 0; assert.equal(b.board, 2); assert.equal(strike(f, b, { board: 'shield_half', seg: 3 }).kind, 'clash'); assert.deepEqual(b.body.worn, ['shield'], 'half of it'); assert.ok(!(b.opened > 0)); assert.equal(strike(f, b, { board: 'shield', seg: 3 }).kind, 'clash'); assert.equal(b.body.worn, null); assert.ok(b.opened > 0, 'the arm is thrown aside'); assert.equal(b.hp, b.maxHp); assert.deepEqual(shed.l.map((s) => s.name), ['shield_half', 'shield']); assert.ok(strike(f, b).dmg > 0); run(f, 2); assert.ok(b.brain.home === 'hunt' || !b.alive, 'he has his nails'); f.dispose();
+  const one = (weapon, move) => { const g = alone({ weapon, more: foe('bouclier', 0, -4) }), e = g.ctx.enemies[0]; run(g, 0.3); strike(g, e, { board: 'shield', seg: 3, move }); assert.equal(e.body.worn, null, weapon); assert.equal(e.board, 0); g.dispose(); }; one('epee', HEAVY); one('hache', {});
+  const a = alone({ more: foe('bouclier', 0, -4) }), x = a.ctx.enemies[0]; run(a, 0.3); assert.ok(strike(a, x, { from: 'back' }).dmg > 0, 'there is nothing behind'); assert.equal(x.board, 2); x.body.sever(8, { x: x.x, y: 0.4, z: x.z }, { x: 0, y: 0, z: -1 }, 1, { sever: 8 }); x.maim(8); run(a, 0.5); assert.equal(x.body.worn, null, 'nobody holds that up and crawls'); a.dispose(); shed.off(); clash.off();
+});
+
+test('he comes from the side from which one is pushed into nothing, and a parapet is enough to hold one back', () => {
+  const edge = (wall) => (b) => { b.floor = { polys: [[[-20, -20], [5, -20], [5, 20], [-20, 20]]], abyss: true }; if (wall) b.solids = [{ type: 'seg', x1: 4.9, z1: -20, x2: 4.9, z2: 20, r: 0.15, h: 1 }]; foe('bouclier', 3, -3, { pose: 'guards' })(b); };
+  const g = alone({ more: edge(false) }), h = g.ctx.hero, falls = heard('plunge'); h.place(3, 0, Math.PI); assert.ok(!h.brink(-1, 0) && !h.brink(1, 0)); run(g, 16, () => h.alive); assert.equal(falls.l.length, 1); assert.ok(falls.l[0].x > 0.55, 'the way of the void'); assert.ok(!h.alive); falls.off(); g.dispose();
+  const w = alone({ more: edge(true) }), k = w.ctx.hero, none = heard('plunge'); w.god = true; k.place(4.3, 0, Math.PI); assert.ok(!k.brink(1, 0), 'something is in the way'); run(w, 12); assert.equal(none.l.length, 0); none.off(); w.dispose();
+});
+
+test('the iron is his arm: nothing takes it from him, but the arm goes with it', () => {
+  const g = alone({ more: foe('moignon', 0, -2.4, { trigger: 'hunt' }) }), { enemies } = g.ctx, e = enemies[0], blows = new Set(), out = heard('phase'), cut = heard('sever'); g.god = true; assert.ok(e.body.grown); assert.equal(e.weapon, 'troncon'); assert.deepEqual(e.body.worn, ['wrap']); run(g, 9); for (const p of out.l) if (p.who === e && p.phase === 'wind') blows.add(p.who.blow?.name); out.off();
+  assert.equal(e.body.drop(), null, 'there is no hand to open'); e.body.snap(0.2); assert.equal(e.weapon, 'troncon'); assert.ok(e.body.grown); strike(g, e, { seg: 6, move: HEAVY }); assert.ok(e.missing & (1 << 6), 'the forearm'); assert.equal(cut.l.at(-1).seg, 6); assert.equal(e.body.weapon, null); assert.ok(!e.body.grown && !e.armed); const l = e.body.loose.at(-1); assert.equal(l.with?.length, 2, 'the bandage and the iron leave with it'); assert.equal(e.body.worn, null); cut.off(); g.dispose();
+  const f = alone({ more: foe('moignon', 0, -1.6, { trigger: 'hunt' }) }), m = f.ctx.enemies[0], seen = new Set(); f.god = true; run(f, 40, () => { if (m.blow) seen.add(m.blow.name); return !(seen.has('slit') && seen.has('slit2')); }); assert.ok(seen.has('slit') && seen.has('slit2'), [...seen].join()); assert.ok(!seen.has('claw1')); f.dispose();
+});
+
+test('the first blow to his head only takes the helmet, and the iron on his chest is for those in front of him', () => {
+  const g = alone({ more: foe('garde', 0, -5) }), e = g.ctx.enemies[0], shed = heard('shed'); g.god = true; run(g, 0.5); assert.deepEqual([...e.body.worn].sort(), ['bracer', 'greave', 'helm', 'plate']); assert.equal(strike(g, e, { seg: 2 }).kind, 'clash'); assert.equal(e.hp, e.maxHp); assert.deepEqual(shed.l.map((s) => s.name), ['helm']); const front = strike(g, e).dmg, back = strike(g, e, { from: 'back' }).dmg; assert.ok(Math.abs(front / back - 0.5) < 0.02, `${front} ${back}`); assert.ok(strike(g, e, { seg: 2 }).dmg > front * 2, 'nothing on it any more'); shed.off(); g.dispose();
+  const f = alone({ z: 3, more: foe('garde', 0, -1.5, { trigger: 'hunt' }) }), k = f.ctx.enemies[0], h = f.ctx.hero; let least = 9, struck = 0; f.god = true; const hurt = heard('hurt'); run(f, 1.6); assert.ok(k.body.anim.clips.has('idle_h')); h.place(k.x, k.z + 1.9, Math.PI); const was = k.z; run(f, 0.5, () => { least = Math.min(least, k.d); struck += k.blow ? 1 : 0; }); assert.ok(k.z < was - 0.15 || struck, 'he gives way, or he strikes'); run(f, 9); assert.ok(hurt.l.length > 0, 'he does not wait for ever'); hurt.off(); f.dispose();
+});
+
+test('a clean bandage on the one, gold or a ring on the other', () => {
+  const g = alone({ more: foe('moignon', 0, -9) }), { run: r } = g; for (let i = 0; i < 5; i++) assert.deepEqual(pocket(r, 'moignon'), { kind: 'item', id: 'bandage' });
+  const l = Array.from({ length: 80 }, () => pocket(r, 'courtisan')), rings = l.filter((t) => t.kind === 'relic'), gold = l.filter((t) => t.coins); assert.ok(l.every(Boolean)); assert.deepEqual(rings.map((t) => t.id).sort(), ['alliance', 'bague'], 'one of each, once'); assert.ok(gold.every((t) => t.coins >= 8 && t.coins <= 16), 'he has never been poor'); assert.ok(gold.length > 50); g.dispose();
 });
