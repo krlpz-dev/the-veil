@@ -659,7 +659,7 @@ def great_helm(b):
     A, B = np.degrees(TH), np.degrees(PH)
     f0 = np.interp(A, [-20, -12, -6, 1, 5, 14, 24, 33, 45, 54, 60, 70, 82], [-44, -22, 14, 18, 50, 42, 64, 60, 38, 44, 22, 14, -30])   # the edge of what is missing goes up and down, and as far as the brow: he is looked at from above
     torn = np.maximum(B - f0, 3 * np.maximum(-19 - A, A - 80))
-    slit = (a > -46) & (a < -9) & (f > -4) & (f < 9)
+    slit = (a > -46) & (a < -9) & (f > 9) & (f < 21)
     under = (abs(a) < 26) & (f < -58)
     on = ~(slit | under)
     cheek = (a > -64) & (a < 0) & (f < np.interp(a, [-64, -40, -18, 0], [4, 20, 30, 24]))
@@ -671,19 +671,15 @@ def great_helm(b):
 
 
 def skull(b):
-    """what is under that helmet: the skull of a man, put where his head is. tools/skull.npz is the one Vladimir Petkovic has given to everybody (CC0, KhronosGroup/glTF-Sample-Assets, ScatteringSkull), with fewer faces, more of them left around the mouth; l: how much light gets there"""
+    """what is under that helmet: the skull of a man (tools/skull.py), put where his head is"""
     z = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skull.npz'))
     V, F, l = z['V'] / 20000., z['F'].astype(int), z['l'] / 255.
-    s, k = np.sin(np.radians(15)), np.cos(np.radians(15))                              # it was lying on its jaw: he looks in front of him
-    V = np.stack([V[:, 0], V[:, 1] * k - V[:, 2] * s, V[:, 1] * s + V[:, 2] * k], 1)
-    V = (V - (V.min(0) + V.max(0)) / 2) / np.ptp(V, axis=0)
-    x, y, step = np.abs(V[:, 0]), V[:, 1], lambda a, b, v: np.clip((v - a) / (b - a), 0, 1)
-    eyes = step(.005, .05, .44 - .4 * (x - .1) - V[:, 2]) * step(1.3, 1.08, np.hypot((x - .25) / .18, (y - .05) / .125))
-    nose = step(0, .035, .41 - V[:, 2]) * step(1.2, .95, np.hypot(x / .09, (y + .05) / .11))
     head = b.V[(b.seg == SI['head']) & (b.V[:, 1] > b.joint('Head')[1] - .02)]
     lo, hi = head.min(0), head.max(0)
-    V = V * (hi - lo) * [1.06, 1.06, 1.05] + (lo + hi) / 2 + [0, 0, .006]
-    l = np.clip((l - .25) / .65, 0, 1) ** 1.6 * (1 - .97 * np.maximum(eyes, nose) * (V[:, 2] > (lo + hi)[2] / 2))      # the night is in its eyes and in its nose: from where one sees him, that is what makes a skull
+    V = V * [.178, .166, .160]
+    a, k = np.sin(np.radians(16)), np.cos(np.radians(16))                              # his face is a little lifted: he is always looked at from above
+    V = np.stack([V[:, 0], V[:, 1] * k + V[:, 2] * a, V[:, 2] * k - V[:, 1] * a], 1)
+    V += [(lo[0] + hi[0]) / 2, hi[1] + .008 - V[:, 1].max(), hi[2] + .012 - V[:, 2].max()]
     t = Thing()
     t.add(V, np.stack([(2 + 70 * l) / S, np.full(len(l), BONE)], 1), F)
     return t
