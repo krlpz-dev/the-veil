@@ -1360,27 +1360,27 @@
     },
     "bandeau": {
       "name": "Diadème corrompu",
-      "line": "Un fin cercle d’or noirci, bordé de petites perles sombres.",
+      "line": "Un large bandeau d’argent brut, fendu au milieu du front.",
       "effect": "Votre esprit ne baisse plus."
     },
     "pendant": {
       "name": "Boucle d’oreille corrompue",
-      "line": "Une longue perle noire au bout d’une chaîne d’or, sans sa jumelle.",
+      "line": "Une lame d’argent martelé qui se termine par un éclat de pierre noire.",
       "effect": "Vous avez beaucoup plus de temps pour parer, et votre riposte est bien plus forte."
     },
     "epingle": {
       "name": "Épingle corrompue",
-      "line": "Une longue épingle à cheveux en argent, ornée d’une pierre noire.",
+      "line": "Une tige d’argent tordue comme une branche, avec un petit crâne usé à son bout.",
       "effect": "Celui qui vous blesse est blessé à son tour."
     },
     "perles": {
       "name": "Perles corrompues",
-      "line": "Un collier de perles noires qui restent tièdes au toucher.",
+      "line": "Des boules d’argent grêlées et des pierres noires, tièdes au toucher.",
       "effect": "Une fois par lieu, la mort vous épargne et vous laisse la moitié de votre vie."
     },
     "medaillon": {
       "name": "Médaillon corrompu",
-      "line": "Un médaillon d’argent entrouvert, dont le portrait a été rayé.",
+      "line": "Un disque d’argent autour d’une pierre noire, rongé sur tout un côté.",
       "effect": "Chaque coup que vous portez vous rend un peu de vie."
     },
     "pendentif": {
@@ -1390,12 +1390,12 @@
     },
     "camee": {
       "name": "Camée corrompu",
-      "line": "Une femme voilée, taillée dans l’onyx et cerclée d’or.",
+      "line": "Une femme voilée, à peine sortie de la pierre noire, dans un cadre d’argent rongé.",
       "effect": "Une blessure sur deux ne vous fait rien."
     },
     "sceau": {
       "name": "Chevalière corrompue",
-      "line": "Une lourde bague d’or, dont le sceau a été gratté.",
+      "line": "Une lourde bague d’argent sans armoiries, dont le plateau est fendu.",
       "effect": "Après deux coups portés, le suivant traverse tout."
     },
     "bracelet": {
@@ -1405,12 +1405,12 @@
     },
     "fibule": {
       "name": "Fibule corrompue",
-      "line": "Une broche d’argent en forme de papillon de nuit, aux ailes d’opale.",
+      "line": "Un large anneau d’argent usé, traversé par une longue épingle.",
       "effect": "On vous voit de bien moins loin, et vos coups sont deux fois plus forts sur ceux qui ne vous ont pas vu."
     },
     "chapelet": {
       "name": "Chapelet corrompu",
-      "line": "Des grains de jais enfilés sur une chaîne, usés par les doigts.",
+      "line": "De petits os d’argent montés en chaîne, avec un crâne usé par les doigts.",
       "effect": "Chaque mort rend vos coups plus forts, jusqu’à ce que vous quittiez le lieu."
     }
   },

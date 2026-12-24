@@ -1444,27 +1444,27 @@
     },
     "bandeau": {
       "name": "Corrupted Circlet",
-      "line": "A thin band of blackened gold, edged with small dark pearls.",
+      "line": "A wide band of raw silver, split in the middle of the brow.",
       "effect": "Nothing wears your mind down any more."
     },
     "pendant": {
       "name": "Corrupted Earring",
-      "line": "A long black pearl at the end of a gold chain, without its twin.",
+      "line": "A blade of hammered silver that ends in a splinter of black stone.",
       "effect": "You have much more time to parry, and your answer is far stronger."
     },
     "epingle": {
       "name": "Corrupted Hairpin",
-      "line": "A long silver hairpin with a black stone.",
+      "line": "A silver pin, crooked as a branch, with a small worn skull at its head.",
       "effect": "Whoever wounds you is wounded in turn."
     },
     "perles": {
       "name": "Corrupted Pearls",
-      "line": "A string of black pearls that stay warm to the touch.",
+      "line": "Pitted lumps of silver and black stones, warm to the touch.",
       "effect": "Once in each place, death spares you and leaves you half of your life."
     },
     "medaillon": {
-      "name": "Corrupted Locket",
-      "line": "A silver locket, half open, whose portrait has been scratched out.",
+      "name": "Corrupted Medallion",
+      "line": "A silver disc around a black stone, eaten away on one whole side.",
       "effect": "Each blow you land gives you back a little life."
     },
     "pendentif": {
@@ -1474,12 +1474,12 @@
     },
     "camee": {
       "name": "Corrupted Cameo",
-      "line": "A veiled woman carved in onyx, with a gold rim.",
+      "line": "A veiled woman, barely out of the black stone, in a corroded silver rim.",
       "effect": "One wound out of two does nothing to you."
     },
     "sceau": {
       "name": "Corrupted Signet",
-      "line": "A heavy gold ring whose seal has been scraped off.",
+      "line": "A heavy silver ring with no arms on it, its flat face split.",
       "effect": "After you land two blows, the next one cuts through anything."
     },
     "bracelet": {
@@ -1489,12 +1489,12 @@
     },
     "fibule": {
       "name": "Corrupted Brooch",
-      "line": "A silver brooch in the shape of a moth, with opal wings.",
+      "line": "A wide ring of worn silver, with a long pin through it.",
       "effect": "You are seen from much closer only, and your blows are twice as strong on those who have not seen you."
     },
     "chapelet": {
       "name": "Corrupted Beads",
-      "line": "Beads of jet on a chain, worn down by fingers.",
+      "line": "Small silver bones linked in a chain, with a skull worn down by fingers.",
       "effect": "Each death makes your blows stronger, until you leave the place."
     }
   },
