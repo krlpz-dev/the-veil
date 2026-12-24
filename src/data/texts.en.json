@@ -1048,6 +1048,11 @@
         "A dead man sits by the road with an open purse on his knees."
       ]
     },
+    "ruines_pont": {
+      "lines": [
+        "A bridge crosses the gulf, with a cart overturned in the middle."
+      ]
+    },
     "ruines_cortege": {
       "name": "They draw a great chest down the road.",
       "lines": [
@@ -1306,6 +1311,11 @@
       "name": "The Dead Man’s Purse",
       "line": "It is full of coins, and he is still holding it."
     }
+  },
+  "BRIDGE": {
+    "come": "They are coming from the other side.",
+    "moor": "The whole bridge hangs from these two posts.",
+    "cut": "The bridge collapses."
   },
   "BELL": {
     "line": "The village bell still hangs.",
@@ -3535,6 +3545,18 @@
       "name": "Always Ahead",
       "line": "Reach the fire before he has touched you."
     },
+    "pont": {
+      "name": "The Chained Chest",
+      "line": "Open the chest in the middle of the bridge."
+    },
+    "pont_end": {
+      "name": "Holding the Bridge",
+      "line": "Defeat all those who cross it."
+    },
+    "pont_cut": {
+      "name": "The Two Posts",
+      "line": "Cut the bridge."
+    },
     "bell_end": {
       "name": "The Whole Village",
       "line": "Outlast everyone the bell has called."
@@ -3672,6 +3694,7 @@
       "ruines_tete": "The Stone Head",
       "ruines_bras": "The Raised Arm",
       "ruines_derriere": "The One Who Walks Behind",
+      "ruines_pont": "Holding the Bridge",
       "ruines_cortege": "The Procession",
       "ruines_cloche": "The Fallen Bell",
       "ruines_main": "The Stone Hand",

@@ -3,7 +3,7 @@
 import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
 import { Draft, LANE } from './draft.js';
 import { Splat } from './splat.js';
-import { oval, disc, slab, Field } from './geom.js';
+import { oval, disc, slab, inPoly, simplify, Field } from './geom.js';
 import { arc, clipped, mend, overgrow } from './masonry.js';
 import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
@@ -24,7 +24,7 @@ export function ruines(node, meta) {
 
   const C = way(d, form), F = d.field();
   land(d, F, C, form);
-  const isles = islands(d, F, C); d.land(F, 0.06, true);
+  const isles = islands(d, F, C); d.land(F, 0.06, true); if (form === 'passerelle') span(d, F, C);
   d.reserve(d.entry.x, d.entry.z, 1.7); d.open();
 
   const splat = d.splat = paving(d, C);
@@ -45,7 +45,10 @@ function way(d, form) {
   if (two) { f[4] = -A * 0.98; f[3] = clamp(f[3], -A * 0.4, A * 0.4); }
   if (Math.abs(f[0] - xAt(uc)) > 4.4) f[0] = xAt(uc) + Math.sign(f[0] - xAt(uc)) * 4.4;
   const neck = () => (form === 'cortege' ? r.range(1.6, 1.75) : r.range(1.8, 2.15)), pts = [[f[0], b.maxZ - 3.9, 1.9], [f[0], zi, 2.1]]; let C;
-  if (form === 'cloitre' || form === 'rotonde') { // the middle is taken: the way goes round it
+  if (form === 'passerelle') { // a gulf across the whole place: a bridge goes straight over it (span() below), and a ledge round it, along its side
+    const q = 5.1, x = clamp(xAt(uc), -(W / 2 - q - 1.9), W / 2 - q - 1.9), z = zAt(uc), k = r.sign(), o = 5; pts.push([lerp(f[0], x, 0.7), lerp(zi, z + q + 1.4, 0.55), 2], [x, z + q + 1.4, 2.1], [x + k * o * 0.8, z + q * 0.62, 1.15], [x + k * o * 1.04, z, 1.05], [x + k * o * 0.8, z - q * 0.62, 1.15], [x, z - q - 1.4, 2.1]);
+    C = { x, z, r: q, side: -k, k };
+  } else if (form === 'cloitre' || form === 'rotonde') { // the middle is taken: the way goes round it
     const q = form === 'cloitre' ? 5.3 : R + 0.9, x = clamp(xAt(uc), -(W / 2 - q - 1.1), W / 2 - q - 1.1), z = zAt(uc), k = r.sign(), o = form === 'cloitre' ? 3.75 : q * 0.62;
     pts.push([lerp(f[0], x + k * o, 0.6), lerp(zi, z + q, 0.62), neck()], [x + k * o * 0.98, z + q * 0.72, 1.7], [x + k * o * 1.04, z, 1.6], [x + k * o * 0.98, z - q * 0.72, 1.7]);
     C = { x, z, r: q, side: -k, k };
@@ -91,6 +94,7 @@ function land(d, F, C, form) {
   if (form === 'nef') { d.tilt = r.range(-0.14, 0.14); F.add(slab(C.x, C.z, 4.7, 7.6, d.tilt, 0.5), 0.35); }
   else if (form === 'cloitre') { d.tilt = tilt * 0.5; F.add(slab(C.x, C.z, C.r + 0.25, C.r + 0.25, d.tilt, 0.6), 0.35); }
   else if (form === 'rotonde') F.add(disc(C.x, C.z, C.r + 0.2), 0.3);
+  else if (form === 'passerelle') { F.cut(slab(C.x - C.k * (W / 2 + 0.4), C.z, W / 2 + 3.6, C.r - 0.4, 0, 1.2), 0.5); F.cut(oval(C.x + C.k * (C.r + 4.6), C.z, 3.4, C.r - 0.6), 0.4); for (const s of [-1, 1]) F.add(slab(C.x, C.z + s * (C.r + 1.3), 2.5, 1.5, 0, 0.5), 0.3); }
   else F.add(r.chance(0.5) ? oval(C.x, C.z, C.r * 1.08, C.r * 0.98, tilt) : slab(C.x, C.z, C.r * 0.97, C.r * 0.88, tilt, 1.4), 0.7);
   const e = d.entry; F.add(slab(clamp(e.x + r.range(-0.7, 0.7), b.minX + 3.6, b.maxX - 3.6), e.z - 0.4, r.range(2.8, 3.4), r.range(2.1, 2.6), r.range(-0.25, 0.25), 0.8), 0.5);
   for (const q of d.exits) F.add(slab(clamp(q.x, b.minX + 3.4, b.maxX - 3.4), q.z + 0.2, r.range(2.7, 3.2), r.range(2.6, 3.1), r.range(-0.15, 0.15), 0.8), 0.5);
@@ -101,13 +105,21 @@ function land(d, F, C, form) {
     const x = e.x + r.range(-1.3, 1.3), q = r.range(1.6, 2.4), a = r.range(-0.3, 0.3), z0 = zb + r.range(1, 1.6), z1 = b.maxZ + 0.6 - Math.abs(Math.sin(a)) * q; F.add(slab(x, (z0 + z1) / 2, q, (z1 - z0) / 2, a, 0.4), 0.05);
     for (let k = 0; k < 2; k++) F.cut(oval(x + r.range(-1, 1) * q, z1 + 0.1, r.range(0.5, 1), r.range(0.3, 0.65), r.range(-0.5, 0.5)), 0.2);
   }
-  F.rough(d.noise, 0.17, 1.7).rough(d.noise, 0.06, 0.6, 1);
+  if (form === 'passerelle') rib(); F.rough(d.noise, 0.17, 1.7).rough(d.noise, 0.06, 0.6, 1);
   // broken rims round the fight: chosen holes through which one falls
   if (form === 'terrasses' || form === 'pont') for (let k = 0; k < 6; k++) { const a = r.range(0, TAU), q = r.range(0.7, 1.4), x = C.x + Math.cos(a) * (C.r + q * 0.4), z = C.z + Math.sin(a) * (C.r + q * 0.4); if (d.toLane(x, z) > q + 2) F.cut(oval(x, z, q * r.range(0.9, 1.4), q, r.range(0, 3)), 0.25); }
   if (form === 'rotonde') { // a well as large as a room. The slit that opens it to the outside hides under a wall.
     const k = C.side, px = C.x + k * C.r * 0.18, pz = C.z + r.range(-0.4, 0.4), pr = C.r * r.range(0.3, 0.36); d.pit = { x: px, z: pz, r: pr, a: k > 0 ? r.range(-0.5, 0.5) : Math.PI + r.range(-0.5, 0.5) };
     F.cut(oval(px, pz, pr * 1.06, pr, r.range(0, 3)), 0.15); const c = Math.cos(d.pit.a), s = Math.sin(d.pit.a), l = C.r + 1.6; F.cut(slab(px + (c * l) / 2, pz + (s * l) / 2, l / 2 + 0.4, 0.17, d.pit.a), 0.02);
   }
+}
+
+// The bridge of `passerelle`: where the land ends on both sides of it, and the outline of the floor as long as it holds (d.whole). Nothing is ever put down on it: for whatever is placed there is no land there.
+export const DECK = 1.35;                                                        // metres: half its width
+function span(d, F, C) {
+  const edge = (s) => { let z = C.z; while (Math.abs(z - C.z) < C.r + 2 && F.at(C.x, z) > -0.06) z += s * 0.05; return z; }, a = edge(1), b = edge(-1), G = Object.assign(d.field(), { d: F.d.slice() });
+  G.add(slab(C.x, (a + b) / 2, DECK, (a - b) / 2 + 0.7), 0.02); const e = d.entry, l = G.outlines(1.2), main = l.find((q) => q.area > 0 && inPoly(e.x, e.z, q.ring)) || l[0]; d.whole = [main, ...l.filter((q) => q.area < 0 && inPoly(q.ring[0][0], q.ring[0][1], main.ring))].map((q) => simplify(q.ring, 0.04, true));      // with the ledge it goes all round the gulf: that is a hole in it
+  d.bridge = { x: C.x, a, b, w: DECK, k: C.k }; for (const z of [a + 1, b - 1]) d.reserve(C.x, z, 1.5); for (const s of [-1, 1]) d.reserve(C.x + s * 1.7, a + 0.95, 0.75);
 }
 
 // A small terrace beside the way, with somebody who did not leave.
@@ -131,7 +143,7 @@ function islands(d, F, C) {
   const { r, b } = d, list = [];
   for (let k = 0; k < 60 && list.length < 5; k++) {
     const x = r.range(b.minX + 1, b.maxX - 1), z = r.range(b.minZ + 1.5, b.maxZ - 4), q = r.range(0.7, 1.6), e = F.at(x, z);
-    if (e < q + 0.9 || list.some((o) => Math.hypot(o.x - x, o.z - z) < o.q + q + 1.4)) continue;
+    if (e < q + 0.9 || (d.form === 'passerelle' && Math.abs(x - C.x) < q + 3.2 && Math.abs(z - C.z) < C.r + 1) || list.some((o) => Math.hypot(o.x - x, o.z - z) < o.q + q + 1.4)) continue;
     F.add(slab(x, z, q, q * r.range(0.7, 1), r.range(0, 3), q * 0.4), 0.05); list.push({ x, z, q });
   }
   return () => { for (const o of list) { const k = r.next(); if (k < 0.45) d.wall(arc(o.x, o.z, o.q * 0.62, r.range(0, TAU), r.range(2.4, 4.4)), { h: r.range(0.9, 2.3), t: 0.4, ruin: r.range(0.4, 0.9) }); else d.put(r.pick(['column_broken', 'column', 'rubble_a', 'ruin_corner', 'tree_dead_b', 'bush_dark', 'ivy', 'tree_red']), o.x, o.z, { force: true, s: 0.95 }); } };
@@ -151,7 +163,7 @@ function gate(d, e, lane) {
 
 // Low walls between the way and what is beside it, with doors that nobody closes any more.
 function partitions(d, C, form) {
-  const { r } = d; if (form === 'pont' || form === 'cortege') return;
+  const { r } = d; if (form === 'pont' || form === 'cortege' || form === 'passerelle') return;
   for (const lane of d.lanes) for (const k of [-1, 1]) {
     let run = [], len = r.range(2.5, 6.5), hole = 0, o = r.range(0.45, 0.9);
     const flush = () => { if (run.length > 3) clipped(d, run, { h: r.chance(0.16) ? r.range(1.8, 2.6) : r.range(0.55, 1.0), t: r.range(0.38, 0.46), ruin: r.range(0.25, 0.7), min: 1.3 }); run = []; };

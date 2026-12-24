@@ -21,7 +21,7 @@ export function garrison(d) {
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (d.snow && !d.marks.pack) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
-  if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul(); if (d.marks.heap) return G.heap(); if (d.marks.behind) return G.behind();
+  if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul(); if (d.marks.heap) return G.heap(); if (d.marks.behind) return G.behind(); if (d.marks.bridge) return G.bridge();
   if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage(); if (d.marks.duel) return G.duel(); if (d.marks.brawl) return G.brawl(); if (d.marks.pack) return G.wolves(); if (d.marks.digger) return G.digger();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
   if (node.knight) return G.knight();
@@ -259,6 +259,12 @@ class Garrison {
   haul() {
     const { d } = this, { path } = d.marks.haul, step = hard(d.node), n = step < 4 ? 4 : step < 7 ? 5 : 6, strong = step < 6 ? 1 : 2; let i = path.length > 9 ? 9 : 0;
     for (let k = 0; k < n; k++) { const [x, z] = path[Math.min(path.length - 2, i + (k >> 1) * 2)], q = path[Math.min(path.length - 1, i + 1)], s = this.add(k % 3 === 1 ? 'frais_f' : 'frais', x + (k % 2 ? 0.5 : -0.5), z, yawOf(q[0] - path[i][0], q[1] - path[i][1]), { group: 'haul', weak: k >= strong }); if (s) s.hauls = k; }
+  }
+  // Those who come over the bridge (game/bridge.js): they wait on the other side of it, one behind the other. more: those who only come when they are called.
+  bridge() {
+    const { d, v } = this, { far } = d.marks.bridge, step = hard(d.node), strong = 0.14 + step * 0.05, n = step < 5 ? 5 : 6, u0 = d.uAt(far.z), dead = () => { const q = v.next(); return q < 0.4 ? 'frais' : q < 0.65 ? 'frais_f' : 'gueux'; };
+    for (let k = 0; k < n; k++) { const q = d.at(Math.min(0.93, u0 + 0.02 + k * 0.045)), p = this.near(k ? q.x : far.x, k ? q.z : far.z, 0.9, 0.4), t = dead(), o = { group: 'pont', trigger: 'pont', weak: !v.chance(strong) }; if (!p) continue; if (t === 'gueux') this.villager(p.x, p.z, v.range(-0.4, 0.4), o); else this.add(t, p.x, p.z, v.range(-0.4, 0.4), o); }
+    d.marks.bridge.more = Array.from({ length: step < 5 ? 6 : 8 }, () => ({ type: v.chance(0.6) ? 'frais' : 'frais_f', weak: !v.chance(strong) }));
   }
   // The one who sits there (game/behind.js), and a few others further on, between him and the way out: whoever fights them lets him come nearer.
   behind() {

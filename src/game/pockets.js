@@ -1,7 +1,7 @@
-import { IMBUED, rarity } from '../data/taint.js';
+import { IMBUED, rarity, voidOf } from '../data/taint.js';
 import { RELICS } from '../data/relics.js';
 import { WEAPONS } from '../data/weapons.js';
-import { DARK, FOUND } from '../data/wear.js';
+import { DARK, FOUND, GEAR } from '../data/wear.js';
 import { BONES, SPELLS } from '../data/spells.js';
 import { TRINKETS, VESSELS } from '../data/items.js';
 import { offer } from './loot.js';
@@ -86,4 +86,9 @@ export function pocket(run, who) {
   else if (what === 'jewel') { const l = JEWELS.filter((id) => !run.offered.has(id) && !things.has(id)); t = l.length ? thing(rng.pick(l)) : null; }
   if (t && (what === 'good' || what === 'jewel' || what === 'cloth' || free(t))) { if (t.kind !== 'item' && t.kind !== 'bone' && t.kind !== 'piece' && t.kind !== 'vessel') run.offered.add(t.id); return t; }
   return { coins: Math.round((1 + least + LUCKY.coins * luck + Math.floor(rng.next() ** 1.6 * (most - least))) * (run.ctx.growth?.m?.coins ?? 1)) };
+}
+
+// A piece of real armour, of those one seldom sees: mail, plates. What he has already does not come again.
+export function mail(run) {
+  const { things } = run.ctx, l = Object.keys(GEAR).filter((id) => GEAR[id].worth >= 2 && GEAR[id].weight >= 3 && !voidOf(id) && !run.offered.has(id) && (run.shared || !things.has(id))), all = l.length ? l : FOUND.filter((id) => !run.offered.has(id)); if (!all.length) return []; const id = run.rng.pick(all); run.offered.add(id); return [thing(id)];
 }

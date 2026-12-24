@@ -377,3 +377,11 @@ test('the four silent places: the wind drops for both, the candle is in one hand
     assert.deepEqual(...(await all(h, 'return T.game.run.tracks.mark.items.map((t) => t.id)'))); await h.all[0].do("const m = T.game.run.tracks.mark; T.game.run.marks.hands.add(m.uid); m.items = []; T.game.run.marks.empties(m.uid, m)"); await h.run(7); assert.deepEqual(await all(h, 'return [T.game.run.tracks.mark.items.length, T.game.run.tracks.it.asleep]'), [[0, false], [0, false]]); await errors(h);
   } finally { await h.close(); }
 });
+
+test('the bridge: a chain undone is undone for both, those who are called are the same, and it falls once with all who are on it', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, B = "const B = T.game.run.bridge, o = T.ctx.hero; o.light = 3; o.auto = null; T.game.god = true; ", st = B + 'return [B.state, B.left, B.down]'; try {
+    await all(h, "T.game.run.rare = 'pont'"); await begin(h); await inside(h); await all(h, B + 'o.place(B.at.moor.x + (T.party.me ? 1.5 : 3), B.at.a + 7, Math.PI)'); await h.run(0.5); assert.deepEqual(await all(h, st), [['still', 4, false], ['still', 4, false]]);
+    await b.do(B + "B.opens(); B.say({ s: 'chain', n: B.left })"); await h.run(1); assert.deepEqual(await all(h, st), [['called', 3, false], ['called', 3, false]]); await h.run(3); const who = 'return T.ctx.enemies.filter((e) => e.alive).map((e) => e.nid).sort()', [p, q] = await all(h, who); assert.ok(p.length >= 5); assert.deepEqual(p, q);
+    await a.do(B + "B.say({ s: 'cut' }); B.breaks(true)"); await h.run(2); assert.deepEqual((await all(h, st)).map((l) => l[2]), [true, true]); const on = B + 'return T.ctx.enemies.filter((e) => e.alive && B.over(e, -0.3)).length + (o.z < B.at.a ? 1 : 0)'; assert.deepEqual(await all(h, on), [0, 0]); await errors(h);
+  } finally { await h.close(); }
+});

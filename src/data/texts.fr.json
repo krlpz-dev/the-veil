@@ -964,6 +964,11 @@
         "Un mort est assis au bord du chemin, une bourse ouverte sur les genoux."
       ]
     },
+    "ruines_pont": {
+      "lines": [
+        "Un pont traverse le gouffre, avec une charrette renversée au milieu."
+      ]
+    },
     "ruines_cortege": {
       "lines": [
         "On a traîné quelque chose de lourd par ici."
@@ -1179,6 +1184,11 @@
       "name": "La bourse du mort",
       "line": "Elle est pleine de pièces, et il la tient encore."
     }
+  },
+  "BRIDGE": {
+    "come": "Ils arrivent par l’autre bout.",
+    "moor": "Tout le pont tient à ces deux poteaux.",
+    "cut": "Le pont s’effondre."
   },
   "BELL": {
     "line": "La cloche du village tient encore.",
@@ -3408,6 +3418,18 @@
       "name": "Toujours devant",
       "line": "Atteindre le feu sans qu’il vous ait touché."
     },
+    "pont": {
+      "name": "Le coffre enchaîné",
+      "line": "Ouvrir le coffre au milieu du pont."
+    },
+    "pont_end": {
+      "name": "Tenir le pont",
+      "line": "Vaincre tous ceux qui le traversent."
+    },
+    "pont_cut": {
+      "name": "Les deux poteaux",
+      "line": "Couper le pont."
+    },
     "bell_end": {
       "name": "Tout le village",
       "line": "Survivre à tous ceux que la cloche appelle."
@@ -3545,6 +3567,7 @@
       "ruines_tete": "La tête de pierre",
       "ruines_bras": "Le bras levé",
       "ruines_derriere": "Celui qui marche derrière",
+      "ruines_pont": "Tenir le pont",
       "ruines_cortege": "La procession",
       "ruines_cloche": "La cloche tombée",
       "ruines_main": "La main de pierre",

@@ -101,6 +101,7 @@ RAW |= {
        'transe': dict(src='vues/transe_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'arbre': dict(src='vues/arbre_1.png', cap=[(ALL, 0.95)], tone=(1.0, 0.95, 0.92)),
        'cage': dict(src='vues/cage_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'pont': dict(src='vues/pont_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'loups': dict(src='vues/loups_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'creuser': dict(src='vues/creuser_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'couronne': dict(src='vues/couronne_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),

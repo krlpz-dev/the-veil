@@ -1,6 +1,6 @@
 import { yawOf, clamp } from '../core/mathx.js';
 import { offer, take } from './loot.js';
-import { given, hidden, pocket } from './pockets.js';
+import { given, hidden, mail, pocket } from './pockets.js';
 import { better, luck, outfit, outfits, purse, remedy, used } from './start.js';
 import { growing, timber, wooden } from './nooks.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -18,8 +18,8 @@ import { comes, kneels, leans, opens, rises, walk } from './reach.js';
 
 // What can be found in a place: a chest, a fire, a page, a hand that is still closed, somebody who should not be there.
 // Nothing has a button. One comes near, one stops, it happens. A chest and the dead can also be touched.
-const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9, chest: 1.45, stash: 1.15, trader: 1.35, meet: 1.5, casket: 1.15, bell: 1.25, crown: 1.1, candle: 1.15, duel: 1.15, heap: 1.35, rope: 0.7, purse: 1.2 };
-const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.4, rest: 0.25, chest: 0.3, stash: 0.12, trader: 0.3, meet: 0.3, casket: 0.2, bell: 0.35, crown: 0.35, candle: 0.2, duel: 0.35, heap: 0.3, rope: 0.9, purse: 0.4 };
+const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9, chest: 1.45, stash: 1.15, trader: 1.35, meet: 1.5, casket: 1.15, bell: 1.25, crown: 1.1, candle: 1.15, duel: 1.15, heap: 1.35, rope: 0.7, purse: 1.2, chains: 0.95, moor: 0.75 };
+const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.4, rest: 0.25, chest: 0.3, stash: 0.12, trader: 0.3, meet: 0.3, casket: 0.2, bell: 0.35, crown: 0.35, candle: 0.2, duel: 0.35, heap: 0.3, rope: 0.9, purse: 0.4, chains: 0.3, moor: 1 };
 const SEES = { stash: 6.5 }, FAR = 11, HERE = 3.4;                               // metres: from where he begins to see that something lies there; the same for the pockets of the dead and what they were holding
 const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
 const FINGER = 92, OVER = 1.5, WALKS = 3.4, AFAR = 6.5;                                    // css px round what is touched; metres: he stands over a dead man; he goes there by himself; and to a fire
@@ -29,14 +29,16 @@ const NEEDS = { cocher: 'herbs' };                                              
 const PLAIN = new Set(['corpse_lying', 'corpse_lying_2', 'corpse_seated', 'corpse_seated_2']);
 const KNEELS = 0.62, TIPS = 0.34, STOOPS = 0.3;                                             // seconds with both hands in somebody's pockets; and to pick up what he was holding
 const HOARD = [12, 9];                                                         // coins in a chest that was shut: at least, and how many more
+const LOAD = [24, 15];                                                        // and in the one in chains on the bridge (bridge.js)
 const TRUNK = [18, 13];                                                       // the same in the one that six of them were drawing (haul.js)
 const HEAP = 3;                                                                // how many of the things he has put down in one place can be seen
 const MOST = 7, STILL = 2.4;                                                   // things in the air at once; seconds one leaves him alone once he is down
 const LEAVES = 0.4, GONE = 1.05;                                               // how often somebody the Void has taken leaves a bone; seconds until there is nothing else left of him
 
 const plain = (t) => Object.fromEntries(Object.entries(t).filter(([k, v]) => k !== 'lie' && (v === null || typeof v !== 'object' && typeof v !== 'function')));
+const HASTE = new Set(['chains', 'moor']);                                         // what one does while they are coming: only those who are upon him prevent it
 const BACK = new Set(['rest', 'chest', 'body']), STANDS = 0.7;                       // what he can want again, and how long he stands over it, seconds
-const TOUCHED = { loot: 0.2, stash: 0.2, chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2, bell: 1.9, crown: 0.9, candle: 0.5, duel: 0.9, heap: 1.1, rope: 1.5, purse: 0.5 };           // what a finger can ask for, and how high its middle is
+const TOUCHED = { loot: 0.2, stash: 0.2, chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2, bell: 1.9, crown: 0.9, candle: 0.5, duel: 0.9, heap: 1.1, rope: 1.5, purse: 0.5, chains: 0.4, moor: 0.8 };           // what a finger can ask for, and how high its middle is
 export class Marks {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.hands = new Set(); this.held = new Map(); this.out = new Map(); }
 
@@ -54,8 +56,9 @@ export class Marks {
       if (r.chance(1 - (1 - p) * 0.8 ** luck)) this.add('loot', m.loot, fight);
     }
     const bell = m.bell ? [m.bell.to] : m.duel ? [m.duel.to] : [];
-    for (const p of growing(this.ctx, r, [...this.list, ...bell], NEEDS[build.marks?.meet?.key])) this.shows(Object.assign(this.add('stash', p), { found: p.found }));
-    for (const p of timber(run, node, [...this.list, ...bell])) this.shows(Object.assign(this.add('stash', p), { wood: p.wood, found: wooden(run, node, p.wood) }));
+    const B = build.marks?.bridge, firm = (p) => !B || Math.abs(p.x - B.x) > B.w + 0.5 || p.z > B.a || p.z < B.b;      // nothing has been left on a bridge
+    for (const p of growing(this.ctx, r, [...this.list, ...bell], NEEDS[build.marks?.meet?.key])) if (firm(p)) this.shows(Object.assign(this.add('stash', p), { found: p.found }));
+    for (const p of timber(run, node, [...this.list, ...bell])) if (firm(p)) this.shows(Object.assign(this.add('stash', p), { wood: p.wood, found: wooden(run, node, p.wood) }));
   }
   // key: its name for all of them (see: once for all of them). What is made afterwards has another one, or none.
   add(kind, p, afterFight = false) { const m = { kind, key: ONCE.has(kind) ? `${kind} ${Math.round(p.x * 10)} ${Math.round(p.z * 10)}` : null, x: p.x, z: p.z, waits: afterFight, near: 0, away: true, done: false }; this.list.push(m); return m; }
@@ -78,6 +81,7 @@ export class Marks {
   fills(m) {
     const { run } = this; if (m.who === 'haul') { m.items = offer(run, 3, { weapon: 0.5 }); m.coins = TRUNK[0] + Math.floor(run.rng.next() * TRUNK[1]); return; }
     if (m.who === 'sleepers') { const t = hidden(run); m.items = t.items; m.coins = t.coins; this.ctx.bus.emit('deed', { of: 'sleepers' }); return; }
+    if (m.who === 'pont') { m.items = [...offer(run, 2, { weapon: 0.6 }), ...mail(run)]; m.coins = LOAD[0] + Math.floor(run.rng.next() * LOAD[1]); return; }
     if (m.who === 'plateau') { m.items = given(run, 8); this.ctx.bus.emit('deed', { of: 'plateau' }); return; }
     const all = (m.who === 'chest' ? ['hoard', 'bag'] : [m.who]).map((who) => pocket(run, who)).filter(Boolean); m.items = all.filter((t) => t.kind); m.coins = all.reduce((n, t) => n + (t.coins || 0), m.who === 'chest' ? 3 : 0);
   }
@@ -120,6 +124,8 @@ export class Marks {
   *trader(m) { yield* this.run.trader.deals(m); }
   *casket(m) { yield* this.run.casket.opens(m); }
   *heap(m) { yield* this.run.heap.takes(m); }
+  *chains(m) { yield* this.run.bridge.undoes(m); }
+  *moor(m) { yield* this.run.bridge.cuts(m); }
   *purse(m) { yield* this.run.behind.takes(m); }
   *bell(m) { yield* this.run.bell.deals(m); }
   *crown(m) { yield* this.run.crown.takes(m); }
@@ -169,11 +175,11 @@ export class Marks {
       if (m.done || m.waits || (m.after > 0 && (m.after -= dt) > 0)) continue;
       if (m.falls) { m.falls = false; m.body = null; this.shows(m); this.ctx.audio.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 2.1 }); stage.fx.dust({ x: m.x, y: 0.03, z: m.z }, 0.2, 2); }
       const d = Math.hypot(hero.x - m.x, hero.z - m.z);
-      if ((m.kind !== 'page' || m.low) && m.kind !== 'fire' && m.kind !== 'trader' && m.kind !== 'meet' && m.kind !== 'bell' && m.kind !== 'crown' && m.kind !== 'candle' && m.kind !== 'duel' && m.kind !== 'rope' && this.run.playing) {
+      if ((m.kind !== 'page' || m.low) && m.kind !== 'fire' && m.kind !== 'trader' && m.kind !== 'meet' && m.kind !== 'bell' && m.kind !== 'crown' && m.kind !== 'candle' && m.kind !== 'duel' && m.kind !== 'rope' && m.kind !== 'moor' && this.run.playing) {
         const r = m.far || SEES[m.kind] || FAR; stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)));
       }
       if (d > NEAR[m.kind] + 1.1) m.away = true; if (m.asked && !(BACK.has(m.kind) && this.returns(m, d, busy, dt))) continue;        // he has seen what is there: a finger opens it again, or he comes back and stands over it
-      const calm = !busy && hero.alive && hero.phase === 'free' && m.away && d < NEAR[m.kind] && (hero.speed < 0.3 || hero.steer.mag < 0.5);
+      const calm = (HASTE.has(m.kind) ? !this.ctx.enemies.some((e) => e.alive && e.aware && e.d < 2) : !busy) && hero.alive && hero.phase === 'free' && m.away && d < NEAR[m.kind] && (hero.speed < 0.3 || hero.steer.mag < 0.5);
       m.near = calm ? m.near + dt * (hero.speed < 0.3 ? 2 : 1) : 0;
       if (m.near > DWELL[m.kind] && (m.kind === 'fire' || !this.held.has(m.uid || m.key))) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
     }

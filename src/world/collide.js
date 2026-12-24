@@ -5,9 +5,10 @@ import { inPoly } from './geom.js';
 const CELL = 1, REACH = 1.0; // broad phase: anything closer than REACH to a cell is listed in it
 const EYE = 1.35;            // what is lower does not hide a standing human
 
+// floor.whole: the same land with a bridge that is not part of it (src/game/bridge.js).
 // world.solids is a copy of build.solids; set solid.off = true to remove one (a barrel broken by a charge).
 export function makeWorld(build) {
-  const b = build.bounds, polys = build.floor.polys, abyss = !!build.floor.abyss;
+  const b = build.bounds, polys = build.floor.whole || build.floor.polys, abyss = !!build.floor.abyss;
   const x0 = Math.floor(b.minX) - 2, z0 = Math.floor(b.minZ) - 2, nx = Math.ceil(b.maxX) + 2 - x0, nz = Math.ceil(b.maxZ) + 2 - z0;
   const solids = build.solids.map((s) => ({ ...s, off: false }));
   const edges = [];
@@ -41,7 +42,7 @@ export function makeWorld(build) {
   for (let j = 0; j < fz; j++) for (let i = 0, last = -1; i < fx; i++) {
     const k = j * fx + i;
     if (G[k] === 2) { last = -1; continue; }
-    if (last < 0) last = polys.some((p) => inPoly(x0 + (i + 0.5) * f, z0 + (j + 0.5) * f, p)) ? 1 : 0;
+    if (last < 0) last = within(x0 + (i + 0.5) * f, z0 + (j + 0.5) * f, world) ? 1 : 0;
     G[k] = last;
   }
   world.G = G; world.fx = fx; world.fz = fz;
@@ -50,6 +51,8 @@ export function makeWorld(build) {
   return world;
 }
 
+// Pieces of land, which may lie over one another. With a bridge it is one piece, and what comes after it are the holes in it.
+const within = (x, z, { polys, build }) => (build.floor.whole ? inPoly(x, z, polys[0]) && !polys.some((p, i) => i && inPoly(x, z, p)) : polys.some((p) => inPoly(x, z, p)));
 function segDist(px, pz, ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz, t = l < 1e-9 ? 0 : clamp(((px - ax) * dx + (pz - az) * dz) / l);
   return Math.hypot(px - ax - dx * t, pz - az - dz * t);
@@ -85,8 +88,7 @@ export function onFloor(x, z, world) {
   if (i < 0 || j < 0 || i >= world.fx || j >= world.fz) return false;
   const g = world.G[j * world.fx + i];
   if (g < 2) return g === 1;
-  for (const p of world.polys) if (inPoly(x, z, p)) return true;
-  return false;
+  return within(x, z, world);
 }
 // Height of the ground: the forest goes on in the dark, the ruins do not.
 // What stands at this point and is at least that high there, or null.
