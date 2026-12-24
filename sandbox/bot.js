@@ -129,7 +129,7 @@ export class Bot {
   }
 
   enter(build) {
-    this.build = build; this.flow = new this.ctx.kit.Flow(this.ctx.world); this.stuck = 0; this.gone = new Set(); this.place = 0; this.lx = this.ctx.hero.x; this.lz = this.ctx.hero.z; this.near = new Map();
+    this.build = build; this.flow = new this.ctx.kit.Flow(this.ctx.world); this.open = this.ctx.world.solids.reduce((n, q) => n + (q.off ? 1 : 0), 0); this.stuck = 0; this.gone = new Set(); this.place = 0; this.lx = this.ctx.hero.x; this.lz = this.ctx.hero.z; this.near = new Map();
     this.exit = build.exits.length ? this.r.pick(build.exits) : null; this.stay = 0;
   }
   // Something on the ground is often against a wall: where can one stand next to it?
@@ -142,6 +142,7 @@ export class Bot {
 
   travel(dt) {
     const { hero, build, director } = this.ctx, o = this.out, run = this.g.run; this.place += dt;
+    const open = this.ctx.world.solids.reduce((n, q) => n + (q.off ? 1 : 0), 0); if (open !== this.open) { this.open = open; this.flow.refresh(); }           // a door has opened, something has been broken: he sees it
     let goal = this.exit;
     // Two out of three of the dead who lie on his way are touched.
     if (this.o.marks && director.engaged === 0 && !hero.auto && hero.phase === 'free') for (const m of run.marks.dead()) { const p = run.marks.lies(m); if (this.asked.has(m) || Math.hypot(p.x - hero.x, p.z - hero.z) > 2.5) continue; this.asked.add(m); if (this.r.chance(0.34)) continue; const q = this.ctx.stage.toScreen({ x: p.x, y: 0.25, z: p.z }); o.tap = [q.x, q.y]; this.wait = 0.8; return o; }

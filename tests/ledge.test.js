@@ -5,7 +5,7 @@ import { generateZone } from '../src/world/generate.js';
 import { planRun } from '../src/world/plan.js';
 import { air, makeWorld, onFloor } from '../src/world/collide.js';
 import { sees } from '../src/game/ledge.js';
-import { makeGame } from './harness.js';
+import { Bot, makeGame, play } from './harness.js';
 
 const DT = 1 / 60, node = (seed) => ({ biome: 'falaises', kind: 'silence', scene: 'neige', seed, step: 4, lady: false });
 function there(sure, seed = 5) {
@@ -100,4 +100,13 @@ test('in a life: whoever carries the flame comes out on the ledge two places lat
 test('nobody is led there without the flame, with what the void has kept, while something is after him, or twice in ten lives', async () => {
   const { Ledge } = await import('../src/game/ledge.js'), n = { id: '4a', biome: 'falaises', kind: 'solitude', exits: [] }, goes = ({ warm = 3, top = 1, meta = { runs: 20, road: { lives: {} } }, chased = false, busy = false, here = 'foret', next = n } = {}) => new Ledge({ boons: { warm }, gate: {}, ctx: { mind: { top }, meta, net: { busy }, build: { biome: here }, stage: { post: {} } } }).after(next, chased).scene === 'neige', wood = { ...n, biome: 'foret' };
   assert.ok(goes()); assert.ok(!goes({ warm: 0 })); assert.ok(!goes({ top: 0.9 })); assert.ok(!goes({ chased: true })); assert.ok(!goes({ busy: true })); assert.ok(!goes({ here: 'cour' })); assert.ok(!goes({ meta: { runs: 20, road: { lives: { 'place.chateau': 12 } } } })); assert.ok(!goes({ next: wood })); assert.ok(goes({ next: wood, warm: 2 })); assert.ok(goes({ next: { ...n, biome: 'cour' } }));
+});
+
+test('nobody stays in front of the open door: hands of three kinds come in by themselves, with or without black bones', async () => {
+  const { BONES } = await import('../src/data/spells.js'), ids = Object.keys(BONES);
+  for (let i = 0; i < 6; i++) {
+    const { g } = there('gate', 111 + i * 5), { run, ctx } = g, node = run.node; for (let k = 0; k < i % 3; k++) ctx.things.accept({ kind: 'bone', id: ids[(i + k) % ids.length] });
+    const t = await play(g, new Bot(g, ['decent', 'beginner', 'expert'][i % 3], i), { max: 90, until: () => run.leaving || run.node !== node });
+    assert.ok(run.leaving || run.node !== node, `${i}: still there after ${t.toFixed(0)} s, ${ctx.hero.x.toFixed(1)} ${ctx.hero.z.toFixed(1)}`); g.dispose();
+  }
 });
