@@ -33,7 +33,7 @@ export async function pack(ui, { tab = last } = {}) {
   const slab = new Slab(ui.base + 'ui/'); await Promise.all([ui.fonts, slab.load()]); if (ui.screen !== el) return done;
 
   // ---- where everything is, in css px of a page
-  const tight = ui.vh < 720, wide = Math.min(ui.vw, 560), x0 = (ui.vw - wide) / 2, pad = 16, head = ui.safe.t + (tight ? 50 : 64), nav = tight ? 52 : 60, lift = tight ? 10 : 18, H = ui.vh - ui.safe.b - nav - lift - (tight ? 10 : 14) - head, dot = grid.dot;
+  const tight = ui.vh < 720, wide = Math.min(ui.vw, 560), x0 = (ui.vw - wide) / 2, pad = 16, head = ui.safe.t + (tight ? 50 : 64), nav = tight ? 52 : 60, lift = tight ? 16 : 30, H = ui.vh - ui.safe.b - nav - lift - (tight ? 10 : 14) - head, dot = grid.dot;
   const sets = Array.from({ length: 4 }, () => { const e = make('div', 'at panel', `left:${x0}px;top:${head}px;width:${wide}px;height:${H}px;display:none`); el.append(e); return { el: e, cells: {}, slots: {} }; }), [stone, bag] = sets, pages = [stone, ...sets];
   const put = (page, p, x, y, w, h) => { page.cells[p] = { x, y, w, h }; const s = (page.slots[p] = make('div', 'at slot', `left:${x}px;top:${y}px;width:${w}px;height:${h}px`)); page.el.append(s); return s; };
 
