@@ -281,3 +281,25 @@ test('what the others are told of what is shut: a key somewhere, a fire for all,
   g = told('porte_qui_frappe', 'yes', {}, false, (q) => { who(q).alive = false; }); assert.equal(g.ctx.enemies.length, 0, 'the first of them brings him'); g.dispose(); g = told('porte_qui_frappe', 'yes', {}, true, (q) => { who(q).alive = false; }); assert.equal(g.ctx.enemies.length, 1); g.dispose(); g = told('porte_qui_frappe', 'yes', {}, false, (q) => { who(q).alive = true; }); assert.ok(who(g).one && stands(g, 'walled_open') && g.ctx.things.coins === 0); run(g, 3); assert.ok(who(g).one.leaves); g.dispose();
   const said = []; g = there('homme_racines', { has: ['cle'] }); g.ctx.net = { say: (m, o, seat) => said.push([m, o.how, seat]), busy: false }; g.run.meets.welcomes(2); assert.deepEqual(said, [['met', 'key', 2]]); g.ctx.net = null; g.dispose();
 });
+
+// ---- the dog
+const close = (g) => { const { at } = g.ctx.build.marks.meet; g.ctx.hero.place(at.x, at.z + 0.1, Math.PI); };
+test('a dog on a dead man: whoever kneels has him with him for the rest of his life; whoever searches his master has some coins, and the dog stays', async () => {
+  const g = there('chien_garde'), H = g.run.hound, { dog } = who(g); assert.ok(dog && !dog.gone); assert.equal(dog.paws.hold, 'over'); let most = 0; run(g, 6, () => { most = Math.max(most, dog.paws.push); }); assert.ok(most > 0.95, 'he pushes that hand'); close(g); await settle(g, 5); assert.equal(asked(g), 1);
+  assert.ok(H.mine && H.dog === dog && H.comes < 0); assert.ok(Math.hypot(dog.x - g.ctx.hero.x, dog.z - g.ctx.hero.z) < 1.4 && dog.z > who(g).body.pos[2] + 0.6, 'he has come to him, off that dead man'); assert.ok(!dog.paws.ground); assert.ok(who(g).body && !who(g).gone, 'his master lies there'); assert.equal(g.ctx.things.coins, 0);
+  leaves(g); await settle(g, 1); close(g); await settle(g, 2); assert.equal(asked(g), 1, 'it has been said'); await goes(g, 5, 'solitude'); assert.ok(H.dog === dog && !dog.gone && Math.hypot(dog.x - g.ctx.hero.x, dog.z - g.ctx.hero.z) < 3, 'he is there in the next place'); g.dispose(); assert.ok(dog.gone);
+  const h = there('chien_garde'), d = who(h).dog; h.ctx.ui.answers = 'no'; close(h); await settle(h, 5); const { coins } = h.ctx.things; assert.ok(coins >= 9 && coins <= 16, `${coins} coins`); assert.ok(!h.run.hound.with); assert.equal(d.paws.hold, 'mourn'); assert.ok(!d.gone); await goes(h, 5, 'solitude'); assert.ok(d.gone && !h.run.hound.with, 'nobody follows him'); h.dispose();
+});
+
+test('a blow close to him, and he shows his teeth and runs away; nobody asks anything any more', async () => {
+  const g = there('chien_garde'), H = g.run.hound, { hero } = g.ctx, { dog } = who(g), at = dog.x; g.run.meets.mark.asked = true; hero.place(at, -3, Math.PI); hero.phase = 'hit'; g.run.meets.who.update(DT); hero.phase = 'free'; assert.ok(who(g).dead && H.lost?.dog === dog && g.run.meets.mark.done); assert.equal(dog.paws.hold, 'growl');
+  assert.ok(g.ctx.audio.n['stuff growl'] >= 1); await settle(g, 3); assert.ok(Math.hypot(dog.x - at, dog.z + 4) > 2, 'he runs'); await settle(g, 7); assert.ok(dog.gone && !H.lost && !H.with); assert.ok(who(g).body && !who(g).gone, 'the dead man lies there still'); close(g); await settle(g, 2); assert.equal(asked(g), 0); g.dispose();
+  const k = there('chien_garde'); k.run.meets.mark.asked = true; k.ctx.hero.place(who(k).dog.x, -3, 0); k.ctx.hero.phase = 'hit'; who(k).update(DT); assert.ok(!who(k).dead, 'he strikes the other way'); k.dispose();
+});
+
+test('what the others are told of the dog: he goes with whoever has knelt, and nobody else has him', () => {
+  const ally = { seat: 1, x: 3, z: -1, yaw: 0, alive: true, here: true, waking: false, phase: 'free' }, net = () => new Proxy({ busy: true, there: [ally], allies: [ally], crowd: [], leads: false, ally: () => ally }, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const told = (how) => { const g = there('chien_garde'); g.ctx.net = net(); const { dog } = who(g); g.run.meets.told(how, null, 1); for (let t = 0; t < 7; t += DT) { g.run.meets.update(DT); g.run.hound.update(DT); } return [g, dog]; };
+  let [g, dog] = told('yes'); assert.ok(g.run.hound.with && !g.run.hound.mine && g.run.hound.dog === dog); assert.ok(Math.hypot(dog.x - ally.x, dog.z - ally.z) < 1.8, 'beside the other one'); g.ctx.net = null; g.dispose();
+  [g, dog] = told('no'); assert.ok(!g.run.hound.with && dog.paws.hold === 'mourn' && !g.ctx.things.coins); g.ctx.net = null; g.dispose(); [g, dog] = told('killed'); assert.ok(who(g).dead && !g.run.hound.with); assert.ok(dog.gone || g.run.hound.lost); g.ctx.net = null; g.dispose();
+});

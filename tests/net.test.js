@@ -82,6 +82,14 @@ test('whoever is met beside the way is answered once: he is gone for both of the
   } finally { await h.close(); }
 });
 
+test('the dog goes with whoever has knelt, on both phones, and into the next place', async () => {
+  const h = await phones(2, { idle: true, start: { step: 4, weapon: 'epee', kind: 'solitude', biome: 'foret' } }), [a, b] = h.all, met = 'const r = T.game.run.meets, H = T.game.run.hound; '; try {
+    await all(h, "T.game.run.meets.sure = 'chien_garde'"); await begin(h); await inside(h); assert.deepEqual(await all(h, met + 'return [r.who.dog.x, r.who.dog.z]'), Array(2).fill(await a.do(met + 'return [r.who.dog.x, r.who.dog.z]')), 'he lies at the same place');
+    await b.do(met + "T.ctx.hero.place(r.at.at.x, r.at.at.z, Math.PI); r.mark.asked = true; r.answers('yes')"); await h.run(5); assert.deepEqual(await all(h, met + 'return [r.how, H.with, H.seat, H.mine]'), [['yes', true, 1, false], ['yes', true, null, true]]);
+    for (const [x, z, X, Z] of await all(h, met + 'const m = H.master; return [H.dog.x, H.dog.z, m.x, m.z]')) assert.ok(Math.hypot(x - X, z - Z) < 2.4, `${Math.hypot(x - X, z - Z)} metres from the one he follows`); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('somebody sells to both of them: what one buys the other cannot, and who strikes him drives him away from both', async () => {
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee', kind: 'feu' } }), [a, b] = h.all, sells = 'const r = T.game.run.trader; '; try {
     await all(h, 'T.game.run.trader.sure = true'); await begin(h); await inside(h); const shelf = await all(h, sells + 'return [r.here, r.shelf.map((t) => t.id), T.ctx.build.marks.trader]'); assert.equal(shelf[0][0], true, 'he is there'); assert.deepEqual(shelf[0], shelf[1], 'the same for both, at the same place');

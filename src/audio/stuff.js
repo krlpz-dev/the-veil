@@ -15,6 +15,8 @@
 //   tin     a few pots that touch, on somebody's back
 //   hum     a woman who puts a child to sleep: four bars of three, with her mouth shut
 //   thread  a waxed thread that is pulled through something that holds it
+//   growl   a dog who shows his teeth                          bark    once, or twice        whine   he asks for something, with his mouth shut
+//   shake   his ears against his head                           sigh    he has lain down by the fire
 //   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
 const POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
   BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
@@ -147,6 +149,25 @@ const MAKE = {
       g += (loud - g) * 0.0013 * q; let y = 0; for (let k = 0; k < 9; k++) { amp[k] += (to_[k] - amp[k]) * 0.002 * q; ph[k] += (f * (k + 1)) / sr; if (ph[k] >= 1) ph[k] -= 1; y += Math.sin(6.283185 * ph[k]) * amp[k]; } const x = rnd() * 2 - 1; a += (x - a) * Math.min(0.9, 0.34 * q); b += (a - b) * 0.05 * q; d[i] += (y * 0.30 + (a - b) * 0.06) * g;
     }
   },
+  // Low, and it rolls: what a small loudspeaker can say of it is between four hundred and three thousand.
+  growl(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round(dur * sr)), hz = 74 + rnd() * 12, roll = 23 + rnd() * 5, level = (k) => Math.min(1, k * 5) * Math.min(1, (1 - k) * 3.2) ** 0.8, rolls = (k) => 0.62 + 0.38 * Math.sin(6.2832 * roll * k * dur + 1.6 * Math.sin(k * dur * 9));
+    croak(d, 0, n, sr, (k) => hz * (1 + 0.24 * Math.sin(Math.PI * k) + 0.05 * Math.sin(k * dur * 13)), (k) => level(k) * rolls(k), [[290, 0.34, 0.0040], [590, 1, 0.0028], [1180, 1.25, 0.0017], [2150, 0.95, 0.0010]], 1.7, rnd); rub(d, 0, n, sr, 520, 2700, 60, (k) => 0.42 * level(k) * rolls(k) ** 2, rnd);
+  },
+  bark(d, dur, sr, rnd) {
+    const n = dur > 0.6 ? 2 : 1, f = 0.94 + rnd() * 0.12; for (let k = 0; k < n; k++) {
+      const at = Math.round(k * (0.27 + rnd() * 0.04) * sr), len = Math.round((0.15 + rnd() * 0.03) * sr), open = (u) => Math.min(1, u * 16) * (1 - u) ** 1.1 * (k ? 0.85 : 1);
+      croak(d, at, len, sr, (u) => (430 - 210 * u + 130 * Math.sin(Math.PI * Math.min(1, u * 2.4))) * f, open, [[620 * f, 1, 0.0030], [1150 * f, 1, 0.0021], [2050 * f, 0.6, 0.0012], [3300, 0.3, 0.0007]], 1.1, rnd); rub(d, at, len, sr, 700, 4200, 14, (u) => 0.55 * open(u) * (1 - u), rnd);
+    }
+  },
+  whine(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round(dur * sr)), hz = 760 + rnd() * 120; let ph = 0, a = 0, b = 0;
+    for (let i = 0; i < n; i++) { const k = i / n, up = Math.sin(Math.PI * k ** 0.8), f = hz * (1 + 0.42 * up + 0.012 * Math.sin((i / sr) * 41)), g = Math.min(1, k * 9) * (1 - k) ** 0.6 * (0.7 + 0.3 * up), x = rnd() * 2 - 1; ph += f / sr; a += (x - a) * 0.3; b += (a - b) * 0.08; d[i] += (Math.sin(6.2832 * ph) * 0.62 + Math.sin(12.566 * ph) * 0.20 + Math.sin(18.85 * ph) * 0.07 + (a - b) * 0.16) * g; }
+  },
+  shake(d, dur, sr, rnd) {
+    let t = 0.02; for (let k = 0; t < dur * 0.92; k++) { const u = t / dur, g = Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.06)) ** 0.7 * (k % 2 ? 0.75 : 1), at = Math.round(t * sr); rub(d, at, Math.round(0.030 * sr), sr, 420, 2900, 9, (q) => 1.1 * g * (1 - q) ** 1.4, rnd); ring(tick(40, rnd), sr, d, [[230 + rnd() * 60, 1, 0.010], [610 + rnd() * 160, 0.8, 0.006], [1500, 0.35, 0.003]], 0.85 * g, at); t += (0.040 + rnd() * 0.006) * (1.25 - 0.4 * Math.sin(Math.PI * u)); }
+  },
+  sigh(d, dur, sr, rnd) { const n = Math.round(dur * sr), g = (k) => Math.min(1, k * 7) * (1 - k) ** 1.5; rub(d, 0, n, sr, 380, 1700, 60, (k) => 0.9 * g(k), rnd); rub(d, 0, n, sr, 1700, 4200, 40, (k) => 0.35 * g(k) * (1 - k), rnd); croak(d, 0, Math.round(n * 0.7), sr, (k) => 128 - 34 * k, (k) => 0.16 * g(k), [[330, 0.5, 0.003], [820, 0.8, 0.002]], 1.4, rnd); },
   thread(d, dur, sr, rnd) { const n = Math.round(dur * sr), way = (k) => (0.22 + 0.78 * k) * Math.min(1, (1 - k) * 9) * Math.min(1, k * 14), catches = 46 + rnd() * 20; rub(d, 0, n, sr, 1900, 6400, 24, (k) => 0.9 * way(k) * (0.62 + 0.38 * Math.sin(k * catches)), rnd); rub(d, 0, n, sr, 520, 1500, 80, (k) => 0.55 * way(k), rnd); ring(tick(10, rnd), sr, d, [[1450 + rnd() * 400, 0.7, 0.004], [3900, 0.4, 0.002]], 0.8, Math.round(n * 0.9)); },
   cough(d, dur, sr, rnd) {
     const n = dur > 0.8 ? 3 : 2, f = 0.94 + rnd() * 0.12; let t = 0.01;

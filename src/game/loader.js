@@ -3,10 +3,10 @@ import { risen } from '../anim/grow.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { FOLK } from '../data/wear.js';
-import { glbPictures } from '../gfx/assets.js';
+import { decode, glbPictures } from '../gfx/assets.js';
 import { coarse } from '../gfx/shadows.js';
 import { segmentsAt } from '../gfx/materials.js';
-import { Wardrobe } from '../gfx/wardrobe.js';
+import { Wardrobe, readGarment, whole } from '../gfx/wardrobe.js';
 import { small } from '../gfx/small.js';
 
 const breath = () => new Promise((ok) => setTimeout(ok));                       // between two heavy things the picture moves
@@ -61,10 +61,20 @@ export class Loader {
     return st.painting(t.image, { ...o, aniso: 1 }, async (from) => (await all(from))[name]);
   }
 
+  // The dog. He comes the first time somebody meets him.
+  dog() {
+    return (this.hound ||= (async () => {
+      const r = await fetch(this.base + 'dog.glb'); if (!r.ok) throw new Error(`${r.status} dog`); const { meshes, pages } = readGarment(await r.arrayBuffer()), g = whole(meshes.dog), maps = {}; coarse(g); segmentsAt(g);
+      for (const [k, as, o] of [['map', 'color', {}], ['normalMap', 'normal', { srgb: false, pack: false }], ['ormMap', 'orm', { srgb: false, pack: false }]]) maps[k] = await this.paint({ image: await decode(pages[as]) }, as, 'dog.glb', o);
+      return (this.hound.here = { geometry: g, maps });
+    })().catch((e) => { this.hound = null; throw e; }));
+  }
+
   // null when everybody of this place is here, otherwise a promise.
   need(build, extra = []) {
     const jobs = this.cast(build.spawns, extra);
     if (!this.done.has(build.biome) && build.biome !== 'foret') jobs.push(this.biome(build.biome));
+    if (build.marks?.meet?.key === 'chien_garde' && !this.hound?.here) jobs.push(this.dog().catch((e) => console.warn(e)));
     const art = this.stage.kit?.need?.(build); if (art) jobs.push(art);        // a wall or mud in the first forest: only what this place shows
     return jobs.length ? Promise.all(jobs) : null;
   }
@@ -92,6 +102,7 @@ export class Loader {
     const hear = (name) => this.audio.prepare?.(name) ?? Promise.resolve(), odd = next.some((n) => n.odd > 0);
     once('frais_f', () => this.char('frais_f'), 100); once('folk', () => this.folk(), 100); once('music', () => hear('music_combat'), 300); once('ancien', () => this.char('ancien'), odd ? 100 : 2200);
     for (const n of next.slice(1)) { once('land ' + n.biome, () => this.biome(n.biome), n.biome === 'foret' ? 3200 : 900); once('air ' + n.biome, () => hear(BIOMES[n.biome].ambience), 2500); }
+    if (next.some((n) => n.meet === 'chien_garde')) once('dog', () => this.dog(), 600);
     if (level >= 4 || (level >= 2 && odd)) once('abomination', () => this.char('abomination'));
     if (next.some((n) => n.kind === 'boss')) { once('noble', () => this.char('noble'), 1500); once('last', () => hear('music_boss'), 4000); }
   }

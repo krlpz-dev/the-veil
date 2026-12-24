@@ -27,6 +27,13 @@ export function readGarment(buffer) {
   return { meshes, pages };
 }
 
+// One of these meshes by itself.
+export function whole(m) {
+  const g = new BufferGeometry(), nor = new Int8Array(m.count * 4); for (let k = 0; k < m.count; k++) for (let c = 0; c < 3; c++) nor[k * 4 + c] = m.nor[k * 3 + c];
+  for (const [name, a, n, norm] of [['position', m.pos, 3], ['normal', nor, 4, true], ['uv', m.uv, 2, true], ['skinIndex', m.joints, 4], ['skinWeight', m.weights, 4, true], ['_seg', m.seg, 1], ['_cap', m.cap, 1]]) g.setAttribute(name, new BufferAttribute(a, n, !!norm));
+  g.setIndex(new BufferAttribute(m.index, 1)); return g;
+}
+
 // The meshes of a look, sewn into one geometry. garments: Map file -> { meshes }.
 export function sew(garments, look) {
   const { list, mask, closed } = layersOf(look), parts = []; let nv = 0, ni = 0;
@@ -54,7 +61,6 @@ export function sew(garments, look) {
 }
 
 const key = (o) => (o.empty ? `empty ${o.top}` : [o.hair, o.beard, o.top, o.legs, o.cape].join());
-const WHITE = [1, 1, 1];
 
 export class Wardrobe {
   constructor(stage, base = 'assets/') { this.stage = stage; this.base = base + 'wear/'; this.garments = new Map(); this.waiting = new Map(); this.layer = new Map(); this.sheets = null; this.made = new Map(); }
@@ -94,7 +100,7 @@ export class Wardrobe {
   // The same man in other clothes: everything of `asset` but his skin.
   dress(asset, look) {
     const g = this.cut(look), { list, hang } = layersOf(look), layers = new Float32Array(8), dyes = Array.from({ length: 8 }, () => new Vector3(1, 1, 1));
-    for (const l of list) { layers[l.slot] = this.layer.get(l.page) ?? 0; dyes[l.slot].fromArray(l.dye || WHITE); }
+    for (const l of list) { layers[l.slot] = this.layer.get(l.page) ?? 0; if (l.dye) dyes[l.slot].fromArray(l.dye); }
     const s = this.sheets, out = Object.create(asset); g.userData.pieces ||= new Map();
     return Object.assign(out, { geometry: g, pieces: g.userData.pieces, layers, dyes, look, hang, maps: s ? { map: s.color.texture, normalMap: s.normal.texture, ormMap: s.orm.texture } : {} });
   }

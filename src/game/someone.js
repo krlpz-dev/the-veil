@@ -41,8 +41,9 @@ export class Someone {
   struck(c) { if (this.dead || !this.body || this.dim) return false; this.dies(c); return true; }
   dispose() { this.over = true; this.body?.dispose(); this.body = null; }
 }
-const near = (l, p) => l.reduce((a, q) => (Math.hypot(q[0] - p.x, q[1] - p.z) < Math.hypot(a[0] - p.x, a[1] - p.z) ? q : a));
-const road = (build, p) => build.lanes.reduce((a, l) => (nearestOnPath(p.x, p.z, l, A).d < nearestOnPath(p.x, p.z, a, B).d ? l : a)), A = {}, B = {};
+export const near = (l, p) => l.reduce((a, q) => (Math.hypot(q[0] - p.x, q[1] - p.z) < Math.hypot(a[0] - p.x, a[1] - p.z) ? q : a));
+// The way that passes nearest to where somebody is.
+export const road = (build, p) => build.lanes.reduce((a, l) => (nearestOnPath(p.x, p.z, l, A).d < nearestOnPath(p.x, p.z, a, B).d ? l : a)), A = {}, B = {};
 
 // Where a point of his head is now. x, y, z: where it was when one only stands there.
 export function onHead(p, b, x, y, z) { const { bindPos: at, bindQuat: by } = b.skel, h = J.Head; qmuli(R, 0, b.quat, h * 4, by, h * 4); qrot(p, 0, R, 0, x - at[h * 3], y - at[h * 3 + 1], z - at[h * 3 + 2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; return p; }

@@ -132,6 +132,7 @@ class Spots {
   body(mesh, size) {
     const sk = mesh.skeleton, p = sk.pos;
     if (p) for (let i = 0; i < FEET.length; i++) { const j = FEET[i][0] * 3; this.put(p[j], p[j + 1] / size, p[j + 2], FEET[i][1], size); }
+    else if (sk.spots) for (const q of sk.spots) this.put(q[0], q[1], q[2], q[3], 1);
     else if (sk.frame) this.put(sk.frame.pos[0], sk.frame.pos[1], sk.frame.pos[2], 0.14, 1);
   }
   done() { this.geometry.instanceCount = this.n; this.a.needsUpdate = true; }

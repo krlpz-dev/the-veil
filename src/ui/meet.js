@@ -368,6 +368,33 @@ export const ACTS = {
     },
     leaves(o) { o.song?.stop?.(0.6); },
   },
+  // A dog who lies on a dead man, and pushes his hand with his nose. He looks up, waits, and does it again.
+  dog: {
+    comes(o) {
+      const { scene } = o, EVERY = 4.6, FLICK = 0.34; let t = EVERY - 1.9, last = t, ear = 1.1; o.push = 0;
+      o.each = (dt) => {
+        if (!o.quiet) { last = t; t = (t + dt) % EVERY; o.push = t < 0.38 ? ease(t / 0.38) : t < 0.85 ? 1 : t < 1.65 ? 1 - ease((t - 0.85) / 0.8) : 0; if (last < 0.24 && t >= 0.24 && !o.over()) { o.sound('cloth', { dur: 0.3, gain: 0.16, rate: 1.1 }); if (scene.come > 0.6) o.ui.buzz(6); } if (last < 1.9 && t >= 1.9 && !o.over()) o.sound('whine', { dur: 0.8, gain: 0.20 }); }
+        if ((ear -= dt) < -FLICK) ear = 2.2 + Math.random() * 3.6; scene.leads(0, o.push); scene.leads(1, ease(clamp((o.push - 0.35) / 0.65))); scene.leads(2, ear < 0 ? Math.sin((-ear / FLICK) * Math.PI * 3) * (1 + ear / FLICK) : 0);
+      };
+    },
+    async yes(o) {
+      const { ui, scene, clock } = o, arm = await reaches(o, 0.02), X = 0.600, Y = 0.630, there = (k, dy = 0) => arm?.goes(X, Y + dy, k); if (o.over()) return;
+      // He holds his own hand out in front of him.
+      o.sound('cloth', { dur: 0.6, gain: 0.28, rate: 0.8 }); await clock.run(1.15, (k) => { scene.nears = 0.30 * ease(k); there(ease(k)); }); if (o.over()) return; const from = o.push; o.quiet = true; await clock.run(0.4 * from + 0.1, (k) => { o.push = from * (1 - ease(k)); there(1); }); if (o.over()) return;
+      for (const n of [0, 1, 2]) { o.sound('breath', { dur: 0.17, gain: 0.36 + 0.04 * n, rate: 1.75 }); await clock.run(0.25, (k) => { o.push = 0.10 * n + 0.14 * Math.sin(k * Math.PI); there(1); }); if (o.over()) return; }
+      ui.buzz([12, 70, 18]); await clock.run(0.36, (k) => { o.push = mix(0.2, 1, ease(k)); there(1, 0.020 * ease(k)); }); if (o.over()) return; o.sound('whine', { dur: 0.6, gain: 0.30 }); await clock.run(0.5, () => there(1, 0.020)); if (o.over()) return;
+      // He gets up.
+      o.sound('cloth', { dur: 0.7, gain: 0.35, rate: 0.6 }); await clock.run(0.55, (k) => { scene.come = 1 - ease(k); there(1 - 0.5 * k * k, 0.020); }); if (o.over()) return; if (arm) arm.h.tall = 0; o.each = null; const up = await scene.becomes('dog_up'); if (o.over() || !up) return;
+      o.sound('shake', { dur: 0.9, gain: 0.34 }); await clock.run(1.5, (k) => { scene.come = ease(k); scene.nears = 0.30 * (1 - ease(k)); if (k > 0.35) o.tells(); });
+    },
+    async no(o) {
+      const { ui, scene, clock } = o, arm = await reaches(o, 0.20), X = 0.255, Y = 0.470, there = (k, dx = 0, dy = 0) => arm?.goes(X + dx, Y + dy, k); if (o.over()) return;
+      o.sound('cloth', { dur: 0.6, gain: 0.28, rate: 0.8 }); const from = o.push; o.quiet = true; await clock.run(1.2, (k) => { there(ease(k)); o.push = from * (1 - ease(clamp(k * 2))); }); if (o.over()) return;
+      // Under his coat. The dog lets him, and lays his head down.
+      for (const rate of [0.9, 1.15]) { o.sound('cloth', { dur: 0.4, gain: 0.4, rate }); ui.buzz(8); await clock.run(0.42, (k) => there(1, 0.012 * Math.sin(k * 9), -0.012 * Math.sin(k * Math.PI))); if (o.over()) return; }
+      o.sound('coins', { dur: 0.6, gain: 0.5 }); ui.buzz([10, 40, 10, 30, 8]); o.tells(); await clock.run(1.1, (k) => { there(1 - k * k); o.push = 0.75 * ease(k); scene.lids = ease(k); }); if (arm) arm.h.tall = 0;
+    },
+  },
   // A man who rocks an empty coat. He stops when somebody has said it, and when he says it himself.
   coat: { tone: 0.7, says(o, id) { o.scene.moves(0, id === 'manteau2' || id === 'manteau4' ? 0 : 1); } },
 };

@@ -25,7 +25,7 @@ export class Meets {
   }
   // Nobody is there any more: one walks through.
   frees() { const s = this.ctx.world?.solids?.[this.at?.solid]; if (s) s.off = true; }
-  leaves() { this.glow?.remove(); this.glow = null; this.who?.dispose(); this.who = this.at = this.build = this.mark = null; this.how = this.from = this.last = null; this.free = false; }
+  leaves() { this.glow?.remove(); this.glow = null; this.who?.dispose(); this.who = this.at = this.build = this.mark = null; this.how = this.from = this.last = this.by = null; this.free = false; }
   dispose() { this.leaves(); this.off(); }
   // One of them has seen that he left the ring where it was: in the next place where somebody waits, somebody does not move.
   passes(build) {
@@ -48,9 +48,11 @@ export class Meets {
   step() {
     const { who } = this, { hero, director } = this.ctx, b = who?.body; if (!b || who.dead || hero.phase !== 'hit' || !hero.weapon || director.engaged > 0) return; const e = hero.body?.blade; if (!e?.on) return;
     for (const c of b.capsules) if (c.on && segSeg(e.ax, e.ay, e.az, e.bx, e.by, e.bz, c.ax, c.ay, c.az, c.bx, c.by, c.bz, HIT).d2 < (c.r + e.r) ** 2) {
-      const s = HIT.s, x = e.ax + (e.bx - e.ax) * s, y = e.ay + (e.by - e.ay) * s, z = e.az + (e.bz - e.az) * s, dx = e.bx - e.qx, dz = e.bz - e.qz, l = Math.hypot(dx, dz) || 1; if (who.struck({ x, y, z, dir: { x: dx / l, y: 0.1, z: dz / l } })) { if (this.mark) this.mark.done = true; this.say('killed'); } return;
+      const s = HIT.s, x = e.ax + (e.bx - e.ax) * s, y = e.ay + (e.by - e.ay) * s, z = e.az + (e.bz - e.az) * s, dx = e.bx - e.qx, dz = e.bz - e.qz, l = Math.hypot(dx, dz) || 1; this.finds({ x, y, z, dir: { x: dx / l, y: 0.1, z: dz / l } }); return;
     }
   }
+  // Steel has found him: all the others know it.
+  finds(c) { if (!this.who.struck(c)) return; if (this.mark) this.mark.done = true; this.say('killed'); }
 
   // ---- what one answers --------------------------------------------------------------------------------------------------
   // It has been answered, by him or by one of the others: nobody else will be asked.
@@ -59,8 +61,8 @@ export class Meets {
   // He says this. Whoever comes back to him finds him where he was: at the last thing he said.
   hears(id) { this.from = id; if (this.who?.hears?.(id)) { this.last = id; this.say('hears', undefined, id); } }
   // One of the others was there first.
-  told(how, id) { const { who } = this; if (how === 'mercy') { this.mercy = true; return; } if (how === 'key') { this.keys = true; return; } if (!who) return; if (how === 'hears') { who.hears?.(this.last = id); return; } if (how === 'killed') { if (!who.dead && who.body) { const { x, z } = who.body; who.struck({ x, y: 1, z, dir: { x: 0, y: 0.1, z: 1 } }); } if (this.mark) this.mark.done = true; return; } this.answers(how, true); who.sinks?.(); }
-  welcomes(seat) { if (this.who?.dead) this.say('killed', seat); else if (this.how) this.say(this.how, seat); else if (this.last) this.say('hears', seat, this.last); if (this.mercy) this.say('mercy', seat); if (this.ctx.things.has('cle')) this.say('key', seat); }
+  told(how, id, seat) { const { who } = this; if (how === 'dog') { this.run.hound.joins(null, seat); return; } if (how === 'mercy') { this.mercy = true; return; } if (how === 'key') { this.keys = true; return; } if (!who) return; if (how === 'hears') { who.hears?.(this.last = id); return; } if (how === 'killed') { if (!who.dead && who.body) { const { x, z } = who.body; who.struck({ x, y: 1, z, dir: { x: 0, y: 0.1, z: 1 } }); } if (this.mark) this.mark.done = true; return; } this.by = seat; this.answers(how, true); who.sinks?.(); }
+  welcomes(seat) { if (this.who?.dead) this.say('killed', seat); else if (this.how) this.say(this.how, seat); else if (this.last) this.say('hears', seat, this.last); if (this.mercy) this.say('mercy', seat); if (this.ctx.things.has('cle')) this.say('key', seat); if (this.run.hound.mine) this.say('dog', seat); }
 
   *deals(m) {
     const { ctx, run, at, who, def } = this, { hero, world, ui } = ctx; if (!who?.here) return; run.hold(); let to = null; const from = Math.atan2(at.at.x - at.x, at.at.z - at.z);

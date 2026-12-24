@@ -4,6 +4,7 @@ import { Dummy, FPS, film } from './dummy.js';
 export function poses(asset, what) { const { clips } = asset; if (MADE[what] && !clips.has(`${what}_kept`)) MADE[what](clips, asset); return clips; }
 
 const shakes = (n, end, make) => { const keys = []; for (let i = 0; i < n; i++) keys.push([(i * end) / n, make(i)]); keys.push([end, keys[0][1]]); return keys; };      // one posture after another, and back to the first
+export const NUDGE = { every: 5.2, from: 0.85, at: 1.12, until: 1.55, back: 2.1, looks: 2.5, turns: 4.6 };
 export const LULLS = { beat: 3.2, up: 1.55 };                                                                                                                                   // seconds: a cradle goes there and back; she gets up
 const some = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };                                                  // -1..1, always the same
 
@@ -174,6 +175,17 @@ const MADE = {
     const leans = () => { high(d, rest, { ...SEAT, y: 0.58, z: 0.0, tilt: 6, turn: 16, bow: 34, twist: 20, head: [-42, 30, 5], L: 0.20, R: 0.08 }); return d.push('L', [0.16, 0.86, 0.50], [-0.1, -0.98, 0.1], [-0.5, -0.1, 0.86], [0.9, 0.1, -0.4]).push('R', [-0.20, 0.60, 0.30], [0.1, -0.98, 0.1], [0.1, -0.2, 0.97], [-0.9, 0.1, -0.4]).key(); };
     const half = () => { high(d, rest, { ...SEAT, y: 0.80, z: 0.06, tilt: 6, turn: 7, bow: 26, twist: 10, head: [-32, 16, 4], L: 0.17, R: 0.02 }); return d.push('L', [0.25, 0.72, 0.36], [-0.3, -0.9, 0.1], [0.0, -0.4, 0.92], [0.9, 0.1, -0.4]).push('R', [-0.25, 0.68, 0.30], [0.3, -0.9, 0.1], [0.0, -0.45, 0.9], [-0.9, 0.1, -0.4]).key(); };
     set.add('lulls_up', { ...film([[0, kept(0)], [0.5, leans()], [0.95, half()], [LULLS.up, rest]], LULLS.up), marks: { end: LULLS.up } }, FPS);
+  },
+  // He lies on his face, one arm stretched out. Something pushes his hand from time to time (NUDGE): it goes a little farther, and comes back with what is left of him in that arm.
+  lain(set, asset) {
+    const base = ['rest', 'idle_t', 'guard', 'idle'].find((n) => set.has(n)), d = new Dummy(asset), rest = d.from(set.get(base), 0).stand().key(), N = NUDGE;
+    const him = (k, up = 0) => {
+      d.like(rest); d.p[0] = 0; d.p[1] = 0.135; d.p[2] = 0; d.fk().turn('Hips', 86, 0, 5).back(-3, -3, 2).turn('neck', -8, 0, 8).turn('Head', -4, 0, 16);
+      d.foot('L', [0.16, 0.05, -0.84], 152, 6, 0, [0.35, -1, 0.1]).foot('R', [-0.30, 0.05, -0.70], 150, 34, 0, [-1, -0.45, 0.35]);
+      return d.push('L', [0.36, 0.045, 0.60], [0, -1, 0], [-0.25, -0.05, 0.96], [1, 0.1, -0.5]).push('R', [-0.685 - 0.055 * k, 0.045 + 0.012 * up, 0.335 - 0.012 * k], [0, -1, 0], [-0.96, -0.06, 0.16], [-0.2, 0.45, -1]).key();
+    };
+    set.add('lain_out', { ...film([[0, him(0)], [N.from, him(0)], [N.at, him(1, 1), 'hit'], [N.until, him(0.95)], [N.back, him(0)], [N.every, him(0)]], N.every), loop: true }, FPS);
+    set.add('lain_kept', { ...film([[0, him(0)], [1, him(0)]], 1), loop: true }, FPS);
   },
   // A knife across his hands, for whoever will cut. He shakes, and he does not take his eyes off you. Refused, he is on his knees, and he has written.
   offers(set, asset) {

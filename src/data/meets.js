@@ -29,6 +29,7 @@ export const MEETS = {
   cocher: { art: 'coach', lands: ['foret'], calm: true, body: 0, near: 0.85, front: true, shuts: { id: 'coach', s: 0.92, wide: [2.05, 1.5], step: 0.1, leaf: 0.48, seg: [-0.8, 1.45, 0.5, 0.45], bay: [3.4, 1.5] }, by: [['horse_a', -2.64, 0.02, 1], ['horse_b', -2.9, 0.82, 1]], room: [[-2.3, 0.4, 0.6], [-3.2, 0.4, 0.6]] },
   miroir_voile: { art: 'veil', lands: ['cour', 'ruines'], calm: true, body: 0, near: 0.9, front: true, shuts: { id: 'glass_sheet', wide: [0.5, 0.5], step: 0.1, leaf: 0, seg: [-0.28, 0.28, 0.1, 0.14] }, wall: [-1.35, 0.85, -0.85, 2.3] },
   porte_qui_frappe: { art: 'wall', lands: ['ruines'], calm: true, after: 3, body: 0, near: 0.95, front: true, shuts: { id: 'walled', wide: [1.3, 1.6], step: 0.08, leaf: 0, seg: [-1.0, 1.25, 0.3, 0.27] }, by: [['candles', -0.72, 0.16, 1]], lit: [0.5, 4.6, 1, 0.3] },
+  chien_garde: { art: 'dog', lands: ['foret', 'ruines'], calm: true, body: 0.4, near: 1.24, front: true, same: true, long: [0.66, 0, 0.3], room: [[0.86, 0, 0.3], [-0.92, 0, 0.3], [0.25, 0.7, 0.25]] },
   nourrice: { art: 'cradle', lands: ['ruines'], calm: true, after: 3, body: 0.4, near: 0.98, front: true, same: true, long: [0.26, 0, 0.3], one: [0.92, 0.12, -1.86], stool: [-1.24, 0.70], lit: [0.5, 4.6, 1.05, 0.64, 0.40] },
   couturiere: { art: 'sews', lands: ['ruines', 'cour'], calm: true, body: 0.36, near: 1.05, front: true, same: true, him: [0.62, -0.05], long: [0.62, 0, 0.36], stool: [1.68, 0.36], lit: [0.5, 4.6, 1.05, 0.62, -0.5] },
 };

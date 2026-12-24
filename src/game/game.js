@@ -11,6 +11,7 @@ import { Mind } from './mind.js';
 import { Wounds } from './wounds.js';
 import { Juice } from './juice.js';
 import { Trace } from '../ui/trace.js';
+import { Dog } from '../actors/dog.js';
 import { Run } from './run.js';
 
 // Holds the pieces together and owns time.
@@ -29,7 +30,7 @@ export class Game {
       hero: null, enemies: [], world: null, flow: null, build: null, node: null, rng: makeRng(1),
       stage: kit.stage, audio: kit.audio, ui: kit.ui, input: kit.input, bus, feel: kit.feel, phys: kit.phys, kit,
       assets: kit.assets, meta: kit.meta.loadMeta(), run: null, relics: null, growth: null, things: null, magic: null, mind: null, director: null, net: null, time: 0,
-      makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts),
+      makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts), makeDog: () => kit.newDog?.(this.ctx.stage) ?? new Dog(),
       scorch: (e, dmg) => this.scorch(e, dmg),
     };
     this.time = 0; this.haste = 1; this.paused = 0; this.speed = 1; this.god = false; this.duel = 1; this.blow = null; this.idle = 0; this.owedSim = this.owedReal = 0;

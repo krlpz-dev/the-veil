@@ -5,6 +5,7 @@ import { Strike } from '../combat/strike.js';
 import { applyHit } from '../combat/apply.js';
 import { phys } from '../physics/phys.js';
 import { Body } from '../actors/body.js';
+import { Dog } from '../actors/dog.js';
 import { Director } from './director.js';
 import { planRun, nextNode, ripe, generateZone } from '../world/generate.js';
 import { makeWorld, moveCircle, lineOfSight, floorAt } from '../world/collide.js';
@@ -29,6 +30,11 @@ export async function makeKit({ canvas, ui, audio, quality = 540, adaptive = tru
     // What such a body is with these things on. look: src/data/wear.js. back: he is somebody one has been, 'near' or 'far' (src/anim/grow.js).
     shape(id, look = null, back = null) {
       let asset = loader.chars[id]; if (!asset) throw new Error('missing body: ' + id); if (look) asset = loader.wardrobe.dress(asset, look); return back ? risen(asset, back === 'far') : asset;
+    },
+    // The dog, in the scene: he can be placed at once, one sees him as soon as his body is here.
+    newDog(st) {
+      const d = new Dog(), wear = (a) => { if (d.gone) return; d.wear(a, st.charMaterial({ ...a.maps, dim: 2.1, rim: 3.2 })); }, dispose = d.dispose.bind(d); st.scene.add(d.group); st.addCaster(d.group); d.dispose = () => { st.removeCaster(d.group); dispose(); };
+      const p = loader.dog(); if (p.here) wear(p.here); else p.then(wear, (e) => console.warn(e)); return d;
     },
     // A body in the scene, with its own copy of the material: each one bleeds by itself.
     newBody(id, assets, st, { look = null, back = null } = {}) {

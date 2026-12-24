@@ -1,5 +1,5 @@
 import { Mesh } from 'three';
-import { LULLS, poses } from '../anim/beside.js';
+import { LULLS, NUDGE, poses } from '../anim/beside.js';
 import { twin } from '../anim/flesh.js';
 import { qarc, qmul, qrot } from '../anim/flat.js';
 import { J } from '../anim/skeleton.js';
@@ -222,7 +222,7 @@ export class Rooted extends Someone {
 
 // ---- an old woman who sews -------------------------------------------------------------------------------------------------
 const OLD = { hair: 'hair_tied', beard: null, top: 'gown', legs: 'rags', cape: 'mantle', dyes: { hair: [9, 13.5, 21], skin: [1.2, 1.2, 1.2], top: [0.42, 0.42, 0.46], cape: [0.5, 0.5, 0.58] } };
-const LAID = { hair: 'hair_short', beard: null, top: 'shirt', legs: 'hose', cape: null, dyes: { hair: [0.5, 0.46, 0.44], skin: [2.0, 4.5, 8.6], shirt: [1.3, 1.45, 1.65], legs: [0.42, 0.42, 0.44] } };
+const LAID = { hair: 'hair_short', beard: null, top: 'shirt', legs: 'hose', cape: null, dyes: { hair: [0.5, 0.46, 0.44], skin: [1.8, 3.0, 4.6], shirt: [1.3, 1.45, 1.65], legs: [0.42, 0.42, 0.44] } };
 const LAP = [-0.64, 0.23], LIPS = [0, 1.578, 0.166], TIPS = 1.15, PULL = { every: 3, at: 1.36, looks: 2.3 }, GLOW = [-0.5, 0.62], STOOL = 0.86;      // metres: where his hips are, from her; his mouth, when one stands; how far her fingers go, for each metre to the middle of her palm; seconds, as in her gesture (beside.js): the thread is tight, she looks up until then; her candle, from the middle of all that; how large the stool is
 // She sews up the mouth of a dead man whose head is on her lap, and she would do the same for whoever sits down: she closes everything. He is a second body, by the same clock as her hand, and the thread is between them.
 export class Seamstress extends Someone {
@@ -299,7 +299,7 @@ class Bird {
 const turned = (q, o, yaw, bow, lean) => { const a = Math.sin(yaw / 2), b = Math.cos(yaw / 2), c = Math.sin(bow / 2), d = Math.cos(bow / 2), e = Math.sin(lean / 2), f = Math.cos(lean / 2), x = b * c, y = a * d, z = -a * c, w = b * d; q[o] = x * f + y * e; q[o + 1] = y * f - x * e; q[o + 2] = z * f + w * e; q[o + 3] = w * f - z * e; };
 
 // A dead woman on a stone. What she has in her hands is alive, and has not found out that it could go.
-const DEAD = { hair: 'hair_mane', beard: null, top: 'gown', legs: 'rags', cape: null, dyes: { hair: [0.30, 0.26, 0.25], skin: [2.2, 3.1, 4.0], top: [5.2, 5.5, 5.9] } };
+const DEAD = { hair: 'hair_mane', beard: null, top: 'gown', legs: 'rags', cape: null, dyes: { hair: [0.30, 0.26, 0.25], skin: [1.7, 2.3, 2.9], top: [5.2, 5.5, 5.9] } };
 const DARK = 3.5, MOON = { y: 1.5, radius: 2.7, intensity: 0.75 };               // seconds, once it has gone; a little light that comes down to her through the branches, as long as something is alive there
 export class Bearer extends Someone {
   constructor(me) { super(me, DEAD, null, 'cups_out'); this.high = 0.85; this.kneels = true; this.dry = true; const { ctx, at } = me; this.moon = ctx.stage.pale?.(at.x + 0.1 * at.side, MOON.y, at.z + 0.55, MOON); }
@@ -387,5 +387,40 @@ export class Nurse {
   dispose() { this.off(); this.hush(0.5); this.cradle.remove(); this.stool.remove(); this.candle.dispose(); }
 }
 
-export const STRANGERS = { anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players,
+// ---- a dead man and his dog ------------------------------------------------------------------------------------------------
+const MASTER = { hair: 'hair_short', beard: null, top: 'shirt', legs: 'boots', cape: null, dyes: { hair: [0.4, 0.38, 0.36], skin: [1.9, 2.7, 3.5], shirt: [0.36, 0.30, 0.25], legs: [0.5, 0.46, 0.42] } };
+const FEET = -0.10, OVER = [0.42, 0.08, -0.34], HAT = { at: [0.67, 0.21, 0.02], up: [0.62, 0.72, 0.32] }, POCKET = [9, 8], FRIGHT = 1.9;      // metres, from the middle of him: his hips; where his dog lies on him, and which way he looks; his hat, and where the top of it looks; how many coins he has, at least and more; metres: a blow as near as that
+// He lies on his face in the leaves. His dog lies on him, and pushes his hand towards whoever comes near.
+export class Master extends Someone {
+  constructor(me) {
+    super(me, MASTER, null, 'lain_out'); this.high = 0.3; this.kneels = true; this.dry = true; const { ctx, at } = me, [x, z, yaw] = OVER; this.dog = ctx.makeDog().place(at.x + x, at.z + z, yaw, 'over');
+  }
+  get makes() { return 'lain'; }
+  lives() {}
+  stands(b) { b.x += FEET; b.yaw = Math.PI / 2; super.stands(b); }
+  has(b) {
+    const { stage } = this.me.ctx, { at } = this.me, by = b.weapons?.small; if (!by?.shape || !stage.scene) return; const m = (this.hat = new Mesh(by.shape('hat'), by.material)), [x, y, z] = HAT.at; m.matrixAutoUpdate = false; m.name = 'small';
+    m.quaternion.setFromUnitVectors(m.up, m.position.set(...HAT.up).normalize()); m.position.set(at.x + x, y, at.z + z); m.updateMatrix(); m.updateMatrixWorld(true); stage.scene.add(m);
+  }
+  update(dt) {
+    super.update(dt); const { dog, me: { ctx: { hero, director } } } = this; if (!dog || !this.body) return; const dx = dog.x - hero.x, dz = dog.z - hero.z, d = Math.hypot(dx, dz);
+    if (hero.phase === 'hit' && hero.weapon && d < FRIGHT && !director?.engaged && dx * Math.sin(hero.yaw) + dz * Math.cos(hero.yaw) > d * 0.5) { this.me.finds({ x: dog.x, y: 0.4, z: dog.z, dir: { x: dx / (d || 1), y: 0.1, z: dz / (d || 1) } }); return; }
+    if (this.here) { const N = NUDGE, t = (this.body.anim.still?.t ?? 0) % N.every; dog.paws.push = t < N.from || t > N.back ? 0 : t < N.at ? (t - N.from) / (N.at - N.from) : t < N.until ? 1 : 1 - (t - N.until) / (N.back - N.until); dog.look(t > N.looks && t < N.turns && d < 6 ? { x: hero.x, y: hero.body?.anim?.still ? 1 : 1.5, z: hero.z } : null); }
+    dog.update(dt);
+  }
+  // He gets up, and goes with whoever has knelt down. Or he stays, with his head on that arm.
+  turns(how) {
+    const { dog, me: { run, at, by } } = this; this.here = false; this.holds('lain_kept'); if (!dog) return; dog.paws.push = 0; dog.look(null); if (how !== 'yes') { dog.holds('mourn', 1.6); return; }
+    dog.paws.ground = (x, z) => (Math.abs(x - at.x) < 0.62 && Math.abs(z - at.z) < 0.22 ? 0.2 : 0); this.dog = null; run.hound.joins(dog, by);
+  }
+  // As long as the dog is there, nobody touches this man: at the first blow he shows his teeth and runs away, and nobody sees him again.
+  struck(c) { const { dog, me } = this; if (!dog) return super.struck(c); this.dog = null; this.here = false; this.dead = true; this.holds('lain_kept'); me.run.hound.flees(dog); return true; }
+  *ends(how) {
+    const { run, at } = this.me; if (how === 'yes') { let t = 0; yield (dt) => (t += dt) > 6 || !(run.hound.comes >= 0); return; }
+    this.me.ctx.audio.stuff?.('cloth', { dur: 0.5, gain: 0.3, rate: 0.9 }); yield 0.7; yield* run.marks.gives({ coins: POCKET[0] + Math.floor(run.rng.next() * POCKET[1]) }, { x: at.x, z: at.z + 0.2 });
+  }
+  dispose() { super.dispose(); this.hat?.removeFromParent(); this.hat = null; this.dog?.dispose(); this.dog = null; }
+}
+
+export const STRANGERS = { chien_garde: Master, anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players,
   homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled, couturiere: Seamstress, nourrice: Nurse };

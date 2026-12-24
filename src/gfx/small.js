@@ -2,7 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 
 // What is in his left hand while he uses it: a flask, leaves, a roll of linen, a pot, a black bone. Turned on a wheel, folded or bent, a hand high: on a phone it is ten dots of the right colour in the right place.
 // Local frame of the palm: y goes out of the fist on the side of the thumb, the thing is held by its middle.
-const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WAX = [0.72, 0.64, 0.49], WORN = [0.4, 0.38, 0.345], IRON = [0.052, 0.055, 0.061], RIM = [0.135, 0.139, 0.147], RUST = [0.085, 0.055, 0.038], NIGHT = [0.0055, 0.0058, 0.0075];
+const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WAX = [0.72, 0.64, 0.49], WORN = [0.4, 0.38, 0.345], IRON = [0.052, 0.055, 0.061], RIM = [0.135, 0.139, 0.147], RUST = [0.085, 0.055, 0.038], NIGHT = [0.0055, 0.0058, 0.0075], FELT = [0.034, 0.025, 0.019];
 
 const shape = (pos, col) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); g.computeVertexNormals(); return g; };
 // rings: [radius, height, colour of the band that ends there]. n: sides.
@@ -88,6 +88,16 @@ const MAKE = {
     const at = (i, [h, out]) => { const a = (i / n) * 6.2832, c = Math.cos(a), w = 0.0022 * Math.sin(i * 2.7 + h * 90) + 0.0015 * Math.sin(i * 5.1); return [Math.sin(a) * (0.0965 + out + w), 1.642 + h - 0.012 * c + 0.003 * Math.sin(i * 1.9), 0.034 + c * (0.124 + out + w)]; };
     for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) { const p = at(i, rows[j - 1]), q = at((i + 1) % n, rows[j - 1]), u = at(i, rows[j]), v = at((i + 1) % n, rows[j]), k = j === 2 ? 0.62 : j === 4 ? 0.86 : i % 3 ? 1 : 0.9; pos.push(...p, ...q, ...u, ...u, ...q, ...v); for (let m = 0; m < 6; m++) col.push(...LINEN.map((x) => x * k)); }
     return shape(...bone((t) => [0.02 - t * 0.05, 1.66 - t * 0.02, -0.1], (t) => 0.012 + 0.008 * knob(t, 0.5, 0.3), 4, 6, pos, col, PALE));
+  },
+  // a hat with a wide brim, that has been rained on. Its brim is at its foot, and is not flat any more
+  hat: () => {
+    const n = 22, rows = [[0.215, 0.006], [0.205, 0.000], [0.150, 0.004], [0.108, 0.014], [0.102, 0.040], [0.094, 0.092], [0.078, 0.122], [0.040, 0.118], [0, 0.108]], pos = [], col = [];
+    const at = (i, j) => { const a = (i / n) * 6.2832, [r, y] = rows[j], far = Math.max(0, (r - 0.11) / 0.1), dent = j > 5 ? 0.018 * Math.cos(a) ** 2 : 0; return [Math.sin(a) * r * (j < 3 ? 1 + 0.03 * Math.sin(i * 2.3) : 0.88), y + far * (0.022 * Math.cos(a * 2 + 0.4) + 0.008 * Math.sin(i * 3.1)) - dent, Math.cos(a) * r]; };
+    for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) {
+      const p = at(i, j - 1), q = at(i + 1, j - 1), u = at(i, j), v = at(i + 1, j), k = 0.75 + 0.5 * Math.abs(Math.sin(i * 12.9 + j * 78.2)), c = (j === 4 ? COAL : FELT).map((x) => x * k * (j === 1 ? 1.5 : j > 4 ? 0.6 : 1)); pos.push(...p, ...q, ...u, ...u, ...q, ...v); for (let m = 0; m < 6; m++) col.push(...c);
+      if (j < 4) { pos.push(...q, ...p, ...u, ...q, ...u, ...v); for (let m = 0; m < 6; m++) col.push(...FELT.map((x) => x * 0.5)); }
+    }
+    return shape(pos, col);
   },
   // an iron cap that comes down over the neck and leaves his face open; a thin black cloth in front of somebody's face, down to his chest; a thread that goes through both his lips. In metres too, where his head is when he only stands there
   helm: () => {
