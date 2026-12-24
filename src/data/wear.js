@@ -124,6 +124,8 @@ export function taken(rng, type, was = null) {
   const pale = p(LINENS), skin = p(GONE); if (was) return { ...was, cape: null, dyes: { ...was.dyes, skin } };
   const mouth = type === 'gueule', gown = !mouth && rng.next() < 0.5; return { flayed: true, hair: mouth ? null : gown ? 'hair_mane' : p([null, 'hair_mane']), beard: null, top: mouth ? 'jerkin' : gown ? 'gown' : 'shirt', legs: 'rags', cape: null, dyes: { skin, shirt: pale, top: gown ? pale : p(MUD), legs: p(MUD), hair: skin } };
 }
+// The tall one of the clearing (game/pack.js). There is nothing on him any more, and he is as black as what made him.
+export const GAUNT = { flayed: true, hair: null, beard: null, top: null, legs: 'rags', cape: null, dyes: { skin: [0.2, 0.19, 0.21] } };
 // He was at court. The wine of the cloth has gone brown, the leather is still good, and he has kept his hair.
 const COLOURS = [[1.5, 0.36, 0.3], [0.66, 0.74, 0.32], [1.5, 0.98, 0.34], [1.05, 0.46, 0.66]], FINE = [[0.5, 0.44, 0.4], [0.36, 0.33, 0.32]];
 export function courtier(rng) { const p = (l) => l[Math.floor(rng.next() * l.length)]; return { flayed: true, hair: 'hair_mane', beard: rng.next() < 0.3 ? 'beard' : null, top: 'coat', legs: 'boots', cape: null, dyes: { skin: p(OPEN), top: p(COLOURS), legs: p(FINE), hair: p(MUD) } }; }

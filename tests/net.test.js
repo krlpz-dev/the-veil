@@ -99,6 +99,14 @@ test('the two who fight over the chest do the same on both phones, and whoever i
   } finally { await h.close?.(); }
 });
 
+test('the pack and the tall one are at the same place on both phones, and what the wolves remember is true for both', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), P = 'const P = T.game.run.pack, o = T.ctx.hero; o.auto = null; '; try {
+    await all(h, "T.game.run.rare = 'loups'"); await begin(h); await all(h, P + 'T.game.god = true; o.place(P.at.x + (T.party.me ? 1 : -1), P.at.z + 7, Math.PI)'); await h.run(4);
+    let l = await all(h, P + 'return [P.state, P.left.length, P.it.x, P.it.z, !!P.it.strings, P.it.hp < P.it.maxHp]'); assert.deepEqual(l.map((k) => k.slice(0, 2)), [['fight', 5], ['fight', 5]]); assert.ok(Math.hypot(l[0][2] - l[1][2], l[0][3] - l[1][3]) < 0.9); assert.ok(l[0][4] !== l[1][4]);
+    await all(h, P + 'if (!P.it.strings) { P.it.lastBy = P.left[0]; P.it.perish(0, 1, 0.5, "flesh"); }'); await h.run(1); l = await all(h, P + 'return [P.state, P.tame, P.it.alive, P.left.some((e) => e.aware)]'); assert.deepEqual(l, [['won', true, false, false], ['won', true, false, false]]); await errors(h);
+  } finally { await h.close?.(); }
+});
+
 test('the second sword: it is between her and the one who has taken it, and the others watch', async () => {
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, D = 'const D = T.game.run.duel, o = T.ctx.hero, e = D.her; o.auto = null; '; try {
     await all(h, "T.game.run.rare = 'epee'"); await begin(h); await all(h, D + 'T.game.god = true; o.place(D.at.to.x + (T.party.me ? 3 : 0.6), D.at.to.z + 1.2, Math.PI)'); await h.run(0.5);

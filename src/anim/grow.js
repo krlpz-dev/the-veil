@@ -35,6 +35,12 @@ export const SHAPES = {
     long: both({ Spine02: 1.08, Spine01: 1.12, Spine: 1.14, neck: 1.35, Arm: 1.72, ForeArm: 1.96, Hand: 2.05, UpLeg: 1.24, Leg: 1.24 }),
     wide: both({ Spine02: 0.86, Spine01: 0.88, Spine: 0.94, neck: 0.9, Head: 0.96, Arm: 0.86, ForeArm: 0.8, Hand: 0.92, UpLeg: 0.84, Leg: 0.8 }),
   },
+  // All of him has been pulled, the legs as much as the arms, and there was not enough flesh for it.
+  decharne: {
+    size: 1.42, thin: 0.78, kg: 150, moves: 'abomination', skull: 0.86,
+    long: both({ Spine02: 1.02, Spine01: 1.06, Spine: 1.1, neck: 0.9, Head: 0.86, Arm: 1.5, ForeArm: 1.62, Hand: 1.6, UpLeg: 1.42, Leg: 1.46 }),
+    wide: both({ Spine02: 0.94, Spine01: 0.86, Spine: 0.84, neck: 0.8, Head: 0.84, Arm: 0.78, ForeArm: 0.7, Hand: 0.84, UpLeg: 0.74, Leg: 0.68 }),
+  },
   // Everything has gone into the mouth: the neck, the brow, what he had in the legs.
   gueule: {
     size: 1.16, thin: 1, kg: 130, moves: 'frais',

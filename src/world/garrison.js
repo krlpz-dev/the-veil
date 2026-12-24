@@ -4,10 +4,10 @@ import { hash, makeRng } from '../core/rng.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-import { DUELLIST, KNIGHT, SWORDSMEN, courtier, former, taken, villager } from '../data/wear.js';
+import { DUELLIST, KNIGHT, GAUNT, SWORDSMEN, courtier, former, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, loup: 1.5, sanglier: 2.4, precedent: 4, dueliste: 0, vivant: 1.6, noble: 0, voile: 6 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, loup: 1.5, sanglier: 2.4, precedent: 4, dueliste: 0, vivant: 1.6, decharne: 0, noble: 0, voile: 6 };
 const WEAK = 0.55; // a member of a pack counts for about half
 const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
@@ -20,9 +20,9 @@ export function garrison(d) {
   d.flood(0.52); settleLoot(d); const G = new Garrison(d); // 0.52 on a grid of half a metre: a body of 0.45 really passes
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
-  if (d.snow) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
+  if (d.snow && !d.marks.pack) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
   if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul(); if (d.marks.heap) return G.heap();
-  if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage(); if (d.marks.duel) return G.duel(); if (d.marks.brawl) return G.brawl();
+  if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage(); if (d.marks.duel) return G.duel(); if (d.marks.brawl) return G.brawl(); if (d.marks.pack) return G.wolves();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
   if (node.knight) return G.knight();
   if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
@@ -246,6 +246,12 @@ class Garrison {
   // On her knees behind the second sword, turned towards whoever comes. She does not count as long as nobody takes it.
   duel() { const { d } = this, { her: h } = d.marks.duel, s = this.add('dueliste', h.x, h.z, h.yaw, { weapon: 'serment', pose: 'kneel', group: 'duel', look: DUELLIST }); if (s) { s.still = true; s.hp = r2(9 + 0.25 * hard(d.node)); } }
   // One on each side, already at it.
+  // Five of them stand, two do not any more. One more when he has come far.
+  wolves() {
+    const { d, v } = this, { x, z, r } = d.marks.pack, step = hard(d.node), n = step < 7 ? 5 : 6, a0 = v.range(0, TAU), it = this.add('decharne', x, z, v.range(-0.6, 0.6), { group: 'tall', look: GAUNT }); if (it) it.hp = r2(5.2 + 0.3 * step);
+    for (let k = 0; k < n; k++) { const a = a0 + (k / n) * TAU, s = this.add('loup', x + Math.sin(a) * r, z + Math.cos(a) * r, a + Math.PI, { group: 'pack' }); if (s) s.pack = true; }
+    for (const [a, l] of [[a0 + 0.9, r * 0.62], [a0 + 3.4, r * 0.9]]) { const s = this.add('loup', x + Math.sin(a) * l, z + Math.cos(a) * l, a + 1, { group: 'dead' }); if (s) s.slain = s.still = true; }
+  }
   brawl() {
     const { d } = this, { men } = d.marks.brawl, step = hard(d.node); men.forEach((p, i) => { const o = men[1 - i], s = this.add('vivant', p.x, p.z, yawOf(o.x - p.x, o.z - p.z), { weapon: i ? 'epee' : 'courte', group: 'brawl', look: SWORDSMEN[i] }); if (s) s.hp = r2(1.7 + 0.07 * step); });
   }

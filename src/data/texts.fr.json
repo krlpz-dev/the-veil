@@ -1089,6 +1089,9 @@
     },
     "village_vivants": {
       "lines": []
+    },
+    "foret_loups": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -1179,6 +1182,11 @@
     "seen": "Ils ont vu votre main dans le coffre.",
     "shares": "Il baisse son épée et vous laisse la moitié du coffre.",
     "betrays": "Il voit que vous tenez à peine debout et lève son épée."
+  },
+  "WOLVES": {
+    "line": "Une meute de loups encercle une créature du Vide qui saigne.",
+    "angry": "Toute la meute se retourne contre vous.",
+    "tame": "La meute vous a accepté et les loups ne vous attaqueront plus."
   },
   "RIFT": {
     "signs": [
@@ -3515,6 +3523,7 @@
       "cour_boss": "La dernière cour",
       "village_tocsin": "Le tocsin",
       "village_vivants": "Deux vivants",
+      "foret_loups": "Les loups et le géant",
       "erudits_neige": "La corniche",
       "erudits_montee": "Les nobles égarés",
       "erudits_chateau": "La porte",
@@ -3629,6 +3638,10 @@
       "longues": {
         "name": "Longues-Mains",
         "line": "Ses doigts touchent le sol et il ne fait aucun bruit. Il est faible de près."
+      },
+      "decharne": {
+        "name": "Géant décharné",
+        "line": "Le Vide l’a étiré jusqu’à ce qu’il dépasse les branches basses. Les loups n’attaquent rien d’autre quand ils le trouvent."
       },
       "gueule": {
         "name": "L’affamé",

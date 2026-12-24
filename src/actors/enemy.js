@@ -70,10 +70,12 @@ export class Enemy {
     if (spawn.look?.flayed) for (let s = 0; s < this.body.gore.length; s++) this.body.gore[s] = this.rng.next() ** 2 * 0.55;       // it has been at it for a long time
     this.place();
     this.brain = brainFor(type, this);
-    this.husk = 0; if (spawn.dead) this.sits();
+    this.husk = 0; if (spawn.slain) this.slain(); else if (spawn.dead) this.sits();
   }
   // It has been dead since long before he came, and it sits there like the ones who are not. Nothing happens to it before he touches it; then it falls, like any other body.
   sits() { this.husk = STILL; this.still = true; this.alive = false; this.buried = true; this.hp = 0; this.phase = 'down'; this.body.anim.pose?.(this.spawn.pose, { loop: true, blend: 0 }); }
+  // Killed a moment before he came: it lies where it has fallen.
+  slain() { this.still = true; this.alive = false; this.buried = true; this.hp = 0; this.phase = 'down'; const a = this.yaw + 1.6; this.body.update(1 / 60); this.body.die({ x: Math.sin(a), y: 0.1, z: Math.cos(a) }, 0.4, { x: this.x, y: 0.6, z: this.z }); if (this.body.gore) this.body.gore[1] = 0.8; }
   topples(dir, power, p) { this.leaves(); this.body.die(dir, power, p); }
   // Nobody sits there any more, and one can walk where she was.
   leaves() { this.husk = 0; const s = this.ctx.world?.solids?.[this.spawn.solid]; if (s) s.off = true; }
@@ -393,7 +395,7 @@ export class Enemy {
       if (t === this) continue;
       if (t.ally) { if (c.seg >= 0) { this.ctx.net.strike(this, t, c, b); b.landed = true; b.strike?.forget(t); } continue; }          // he will say himself what it has done to him
       if (t.team === 'hero' && this.brain.weigh) b.move.bite = b.bite * this.brain.weigh(b, c);
-      const r = this.kit.applyHit(this, t, c, this.spares === 1 || t.team !== 'dead' ? b.move : { ...b.move, dmg: b.move.dmg * this.spares }, b.weaponDef, (t.team === 'hero' && t.mods) || NOMODS);
+      const r = this.kit.applyHit(this, t, c, t.team === 'dead' ? (this.spares === 1 ? b.move : { ...b.move, dmg: b.move.dmg * this.spares }) : this.rival ? { ...b.move, dmg: this.blows[b.name].dmg } : b.move, b.weaponDef, (t.team === 'hero' && t.mods) || NOMODS);
       if (!r || r.kind === 'dodge') continue;
       if (r.kind === 'parry') return;
       if (r.kind === 'clash' || r.kind === 'none') continue;

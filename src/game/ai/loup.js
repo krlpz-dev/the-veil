@@ -32,7 +32,7 @@ export class Loup extends Brain {
     if ((this.look -= dt) <= 0) { this.look = 0.4; const q = this.picks(); if (q) { e.quarry = q; this.tries = 0; this.go('stalks'); return; } }
     if ((this.mood -= dt) <= 0) { this.walks = !this.walks; this.mood = this.walks ? this.rng.range(1.2, 2.6) : this.rng.range(1.6, 3.6); this.drift = e.yaw + this.rng.range(-1.3, 1.3); }
     if (this.walks && e.suspicion < 0.3) { e.pose('stand'); if (!this.sets(this.drift, e.def.walk * 0.8)) this.drift += 1.2; } else { e.stop(); e.pose(e.suspicion > 0.3 ? 'prowl' : 'sniff'); if (e.suspicion > 0.3) { e.watch(); e.faceHero(0.4); } }
-    if (e.suspect(dt)) e.notice();
+    if (!this.ctx.run?.pack?.tame && e.suspect(dt)) e.notice();
   }
   // One of them that can be taken: alone, its back turned, and not in his hands already.
   picks() {
@@ -45,7 +45,7 @@ export class Loup extends Brain {
   }
   // ---- one of the flayed
   stalks(dt) {
-    const e = this.e, q = e.quarry; if (!q?.alive || this.t > 15) { this.drops(); return; } if (e.far < 2.4) { this.drops(); e.notice(); return; }
+    const e = this.e, q = e.quarry; if (!q?.alive || this.t > 15) { this.drops(); return; } if (e.far < 2.4 && !this.ctx.run?.pack?.tame) { this.drops(); e.notice(); return; }
     e.watch(); e.eyesTo = 0.7; e.pose(e.d > 6 ? 'stand' : 'prowl'); this.follows(q.x, q.z, e.d > 6 ? 3 : e.d > LEAPS + 0.7 ? 1.9 : 1.25);
     if (e.d < LEAPS && e.d > 1.4 && e.los && abs(e.off) < 0.35) e.attack('pounce', { free: true, lead: 0.8, k: 0.8 });
   }
@@ -66,7 +66,7 @@ export class Loup extends Brain {
   on_guards() { this.sound = 0; const e = this.e; e.quarry = null; e.eyesTo = 0.95; }
   guards(dt) {
     const e = this.e; e.stop(); e.watch(); e.faceHero(0.8); e.pose('growl'); if ((this.sound -= dt) <= 0) { this.sound = 2.3; this.says('growl', 1.6, 0.75, 0.86); }
-    if (e.d > SPARES + 0.8) { this.go('feeds'); return; } if (e.d < 1.8 || this.t > 4.2) { this.until = 0.1; this.hot = true; e.notice(); }
+    if (e.d > SPARES + 0.8) { this.go('feeds'); return; } if (!this.ctx.run?.pack?.tame && (e.d < 1.8 || this.t > 4.2)) { this.until = 0.1; this.hot = true; e.notice(); }
   }
 
   // ---- him

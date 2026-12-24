@@ -17,7 +17,9 @@ import { Vivant } from './vivant.js';
 import { Noble } from './noble.js';
 import { Voile } from './voile.js';
 import { Loup } from './loup.js';
+import { Meute } from './meute.js';
+import { Decharne } from './decharne.js';
 import { Sanglier } from './sanglier.js';
 
-const BRAINS = { frais: Frais, frais_f: FraisF, gueux: Gueux, bouclier: Bearer, moignon: Moignon, courtisan: Courtisan, ancien: Ancien, garde: Garde, abomination: Abomination, geant: Geant, longues: Longues, gueule: Gueule, maudit: Maudit, chevalier: Chevalier, precedent: Precedent, dueliste: Dueliste, vivant: Vivant, noble: Noble, voile: Voile, loup: Loup, sanglier: Sanglier };
-export const brainFor = (type, enemy) => new BRAINS[type](enemy);
+const BRAINS = { frais: Frais, frais_f: FraisF, gueux: Gueux, bouclier: Bearer, moignon: Moignon, courtisan: Courtisan, ancien: Ancien, garde: Garde, abomination: Abomination, geant: Geant, longues: Longues, decharne: Decharne, gueule: Gueule, maudit: Maudit, chevalier: Chevalier, precedent: Precedent, dueliste: Dueliste, vivant: Vivant, noble: Noble, voile: Voile, loup: Loup, sanglier: Sanglier };
+export const brainFor = (type, enemy) => new (enemy.spawn.pack ? Meute : BRAINS[type])(enemy);

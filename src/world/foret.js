@@ -281,7 +281,7 @@ function small(d, C) {
     if (d.put(r.pick(['grass_a', 'grass_b', 'fern_green', 'mushrooms', 'slab', 'roots', 'fern_bronze']), x, z, { s: r.range(0.7, 0.95), gap: 0.9 }) && r.chance(0.35)) d.put('grass_b', x + r.range(-0.7, 0.7), z + r.range(0.2, 0.5), { s: r.range(0.6, 0.85), gap: 0.7 });
   }
   for (let k = starts ? 6 : 0; k < 6; k++) { const a = r.range(0, TAU), q = Math.sqrt(r.next()) * C.r * 0.95; d.put(r.pick(['grass_a', 'grass_b', 'grass_b', 'slab']), C.x + Math.cos(a) * q, C.z + Math.sin(a) * q, { gap: 1.1, s: r.range(0.7, 1) }); }
-  for (let k = 0; k < 5; k++) { const q = d.at(r.range(0.08, 0.92)); d.decal(r.pick(['leaves_brown', 'leaves_red', 'leaves_brown', 'moss']), q.x + r.range(-2.2, 2.2), q.z + r.range(-1, 1), r.range(1.8, 2.8), { alpha: r.range(0.55, 0.9) }); }
+  for (let k = 0; k < 5; k++) { const q = d.at(r.range(0.08, 0.92)), id = r.pick(['leaves_brown', 'leaves_red', 'leaves_brown', 'moss']); if (!d.snow) d.decal(id, q.x + r.range(-2.2, 2.2), q.z + r.range(-1, 1), r.range(1.8, 2.8), { alpha: r.range(0.55, 0.9) }); }
 }
 
 // ---------------------------------------------------------------- the brush on the ground

@@ -145,6 +145,16 @@ export const ENEMIES = {
     },
     voice: null,
   },
+  // Longer than any of them, and nothing on it but its skin. One meets it in the middle of a pack: game/pack.js. duels: what one of its blows does to a wolf.
+  decharne: {
+    char: 'gueux', shape: 'decharne', big: true, height: 3, hp: 7, walk: 1.5, run: 3.6, slow: 1, acc: 7, brake: 11, turn: 3.6, radius: 0.46, mass: 3.2, poise: 2, sight: 12, fov: 1.6, ears: 1.3, budget: 7, stain: 0.05, duels: 0.55,
+    blows: {
+      slam: { near: 0, far: 3.6, reach: 2.7, wind: 0.82, hit: 0.15, end: 1, step: 1, bite: 0.85, blast: 1.5, dmg: 2, hands: 'R', tell: 0.36 },
+      sweep: { near: 0, far: 3.7, reach: 2.9, wind: 0.7, hit: 0.22, end: 0.95, step: 1, bite: 0.66, dmg: 1.4, hands: 'R', tell: 0.32 },
+      reach: { near: 3.4, far: 6, reach: 5.2, wind: 0.9, hit: 0.34, end: 1.25, step: 3, bite: 0.72, blast: 1.2, dmg: 1.6, hands: 'both', tell: 0.36, leap: true, clip: 'lunge' },
+    },
+    voice: 'abom',
+  },
   // Low, wide, slow, and then not slow at all. All that is left of him is hungry. When he misses, he lies there for a moment: game/ai/gueule.js.
   gueule: {
     char: 'gueux', shape: 'gueule', height: 1.75, hp: 2.4, walk: 0.95, run: 3.4, gaits: [1.5, 2.2], acc: 10, brake: 14, turn: 4.4, radius: 0.44, mass: 2.2, poise: 2, sight: 8, fov: 1.2, ears: 1.6, budget: 4, stain: 0.05, fall: 0.75, wears: ['maw', 'maw_low'],
@@ -214,7 +224,7 @@ export const ENEMIES = {
   // Animals. They have nothing to do with the rest and nobody has sent them. beast: actors/animal.js. teeth: no steel is stopped by that. hide: how far round from the front (radians), and what part of a cut the skin there keeps.
   // An old wolf: he throws himself at somebody once, and goes: game/ai/loup.js.
   loup: {
-    beast: true, char: 'wolf', height: 0.95, hp: 0.95, walk: 1.05, run: 6, acc: 16, brake: 18, turn: 5.5, radius: 0.3, mass: 0.7, poise: 0, sight: 9.5, fov: 1.5, ears: 1.4, budget: 1.5,
+    beast: true, char: 'wolf', height: 0.95, hp: 0.95, walk: 1.05, run: 6, acc: 16, brake: 18, turn: 5.5, radius: 0.3, mass: 0.7, poise: 0, sight: 9.5, fov: 1.5, ears: 1.4, budget: 1.5, duels: 0.68,
     blows: { pounce: { near: 1, far: 4, reach: 3, wind: 0.68, hit: 0.44, end: 0.8, step: 3.1, bite: 0.42, dmg: 1.05, hands: 'R', tell: 0.42, leap: true, teeth: true } },
     voice: 'wolf',
   },

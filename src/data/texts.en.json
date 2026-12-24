@@ -1214,6 +1214,9 @@
     },
     "village_vivants": {
       "lines": []
+    },
+    "foret_loups": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -1304,6 +1307,11 @@
     "seen": "They saw your hand in the chest.",
     "shares": "He lowers his sword and leaves you half of the chest.",
     "betrays": "He sees that you can barely stand and raises his sword."
+  },
+  "WOLVES": {
+    "line": "A pack of wolves surrounds a bleeding creature of the Void.",
+    "angry": "The whole pack turns on you.",
+    "tame": "The pack has accepted you and wolves will no longer attack you."
   },
   "RIFT": {
     "signs": [
@@ -3640,6 +3648,7 @@
       "cour_boss": "The Last Courtyard",
       "village_tocsin": "The Alarm Bell",
       "village_vivants": "Two Living Men",
+      "foret_loups": "The Wolves and the Giant",
       "erudits_neige": "The Ledge",
       "erudits_montee": "The Lost Nobles",
       "erudits_chateau": "The Door",
@@ -3754,6 +3763,10 @@
       "longues": {
         "name": "Long Hands",
         "line": "His fingers touch the ground and he makes no noise. He is weak up close."
+      },
+      "decharne": {
+        "name": "Gaunt Giant",
+        "line": "The Void stretched him until he stood taller than the low branches. Wolves attack nothing else once they find him."
       },
       "gueule": {
         "name": "The Starving One",

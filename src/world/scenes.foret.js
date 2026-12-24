@@ -81,6 +81,11 @@ export const SCENES = {
     for (const [a, l] of [[0.75, 1], [2.75, 0], [4.6, 1], [5.9, 0]]) { const p = d.set('candles', x + s * Math.sin(a) * (R + 0.55), z + Math.cos(a) * (R + 0.55), { force: true, hide: 40, s: r.range(0.85, 1) }); if (p && l) { d.light('candles', p.x, p.z, { radius: 5, intensity: 1 }); d.lit = true; } }
     lamp(d, x - s * (R + 1.3), z - R * 0.9, x + s * R * 0.7, z - R - 1.2, x - s * 0.4, z - R - 1.5);
   } },
+  // Snow, a clearing, and nothing to hide behind: src/game/pack.js.
+  loups: { kinds: [], at: [0, 0, 5], run(d, C) {
+    const { r } = d, x = Math.round(C.x * 100) / 100, z = Math.round(C.z * 100) / 100; d.snow = 1; d.bare = true; d.marks.pack = { x, z, r: 3.6 }; d.landmark = { x, z }; d.alone(x, z, 5); d.reserve(x, z, 4.6); d.guard({ x, z }, 14);
+    d.decal('stain', x + 0.3, z - 0.2, 2.6, { alpha: 0.9 }); for (const a of [r.range(0, 2), r.range(2.5, 4.5)]) d.decal('drag_marks', x + Math.sin(a) * 2.4, z + Math.cos(a) * 2.4, 2, { rot: a, alpha: 0.7 });
+  } },
   // An iron cage beside the path. They brought something to sit on.
   gibet: { idea: 'gibet', people: true, kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {
     const s = C.side, p = d.first('cage', [[C.x + s * C.r * 0.3, C.z - C.r * 0.5], [C.x + s * C.r * 0.5, C.z - C.r * 0.42], [C.x + s * C.r * 0.66, C.z - C.r * 0.3]], { s: 1.2, gap: 0.3, hide: 60, flip: s > 0 }); if (!p) { d.landmark = { x: C.x, z: C.z }; return; } d.landmark = p;
