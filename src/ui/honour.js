@@ -14,6 +14,6 @@ export function honours(ui, id) {
   });
 }
 function shows(ui, id) {
-  const { texts } = ui, el = document.createElement('div'), say = document.createElement('div'), m = new Mark(FEATS[id].icon).set(1), p = (s, css) => { const e = document.createElement('p'); e.textContent = s; e.style.cssText = css; say.append(e); }; el.className = 'honour'; el.setAttribute('role', 'status'); m.canvas.style.background = '#0c0c0d';
+  const { texts } = ui, el = document.createElement('div'), say = document.createElement('div'), m = new Mark(FEATS[id].icon, { base: ui.base }).set(1), p = (s, css) => { const e = document.createElement('p'); e.textContent = s; e.style.cssText = css; say.append(e); }; el.className = 'honour'; el.setAttribute('role', 'status');
   p(texts.FEATS[id].name, 'font-size:22px;color:#e6dcc2'); for (const j in JEWELS) if (JEWELS[j].deed === id) p(`${texts.RELICS[j].name}. ${texts.BOOK.appeared}`, 'color:#a9b3a4'); el.append(m.canvas, say); maskInk(el, 0); ui.root.insertBefore(el, ui.turn); ui.sound('page_touch', { gain: 0.35, rate: 0.75 }); return el;
 }

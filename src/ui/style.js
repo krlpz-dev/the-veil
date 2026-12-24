@@ -158,16 +158,23 @@ const CSS = `
 .veil .tome{position:absolute;inset:0;z-index:6;pointer-events:auto;touch-action:none;overflow:hidden;perspective:1900px}
 .veil .tome::before{content:"";position:absolute;inset:0;background:#070909;opacity:var(--k,0)}
 .veil .bound{position:absolute;transform-style:preserve-3d}
-.veil .boards{position:absolute;inset:0;background-size:100% 100%;filter:brightness(.62);border-radius:3px 7px 7px 3px}
-.veil .edges{position:absolute;background:repeating-linear-gradient(90deg,#8e8876 0 1px,#4f4c41 1px 2px,#6f6a5a 2px 3px);border-radius:0 3px 3px 0}
+.veil .body5{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.veil .other5{filter:brightness(.8)}
+.veil .bend5{position:absolute;left:0;top:0;pointer-events:none;visibility:hidden;z-index:4}
+.veil .curl5{position:absolute;z-index:3;padding:0}
+.veil .curl5 canvas{position:absolute;right:3px;bottom:2px;pointer-events:none;transform-origin:100% 100%;transition:transform .16s}
+.veil .curl5.lit canvas{transform:scale(1.16)}
+.veil .tab5{position:absolute;z-index:2;padding:0 0 0 2px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:1px 7px 7px 1px;background:linear-gradient(90deg,#070a0a 0,#161d1c 16%,#1b2423 70%,#0e1413);box-shadow:inset 0 1px 0 #55675f88,inset -1px 0 0 #3d4d4766,inset 0 -2px 3px #000a,1px 3px 5px #000b}
+.veil .tab5::before{content:"";position:absolute;inset:3px 3px 3px 5px;border:1px dashed #5d6f6655;border-left:0;border-radius:0 5px 5px 0}
+.veil .tab5.on{margin-left:-11px;padding-right:8px;background:linear-gradient(90deg,#0c1110 0,#2a3734 18%,#30403c 70%,#18211f);z-index:3}
+.veil .tab5.lit{filter:brightness(1.4)}
 .veil .lid{position:absolute;inset:-1px;transform-origin:0 50%;backface-visibility:hidden}
-.veil .leaf{position:absolute;overflow:hidden;transform-origin:0 50%;backface-visibility:hidden;background-size:100% 100%;color:#1a1d1a;font-size:18px;line-height:1.2;border-radius:0 3px 3px 0}
-.veil .leaf::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,12,11,.9),rgba(10,12,11,.55));opacity:var(--s,0)}
+.veil .leaf{position:absolute;overflow:hidden;color:#1a1d1a;font-size:18px;line-height:1.2}
 .veil .leaf .word{margin:0 auto}
-.veil .top5{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 62px 0 68px;box-sizing:border-box}
+.veil .top5{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 48px;box-sizing:border-box}
 .veil .top5 span:not(.word){margin-top:2px;color:#3c4039;font-size:18px;font-variant-numeric:lining-nums}
 .veil .tome .icon{z-index:3}
-.veil .foot5{position:absolute;left:50%;bottom:0;height:52px;line-height:52px;width:120px;margin-left:-56px;text-align:center;color:#3c4039;font-size:17px;font-variant-numeric:lining-nums;pointer-events:none}
+.veil .foot5{position:absolute;left:50%;bottom:0;height:48px;line-height:48px;width:120px;margin-left:-60px;text-align:center;color:#3c4039;font-size:17px;font-variant-numeric:lining-nums;pointer-events:none}
 .veil .cell5{position:absolute;padding:0;display:block;color:inherit}
 .veil .cell5 .art5{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(closest-side,#1c2826,#0b0e0e);box-shadow:0 0 0 1px #11140f,0 0 0 3px #a59e88,0 0 0 4px #2b2e28;overflow:hidden}
 .veil .cell5.black5 .art5,.veil .cell5.wet5 .art5{overflow:visible}

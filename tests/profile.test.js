@@ -74,6 +74,7 @@ test('a jewel appears when its deed is done', () => { const p = fresh(); JEWELS.
 test('every page has its picture, every deed too', () => {
   for (const c of CHAPTERS) for (const e of c.list) if (e.art) assert.ok(fs.existsSync(`public/assets/ui/${c.of === 'card' ? 'cards' : 'book'}/${e.art}.webp`), `${e.key} has no picture: make ${e.art} with tools/book_shots.mjs and tools/book.py`);
   for (const id in FEATS) assert.ok(MARKS.includes(FEATS[id].icon), `${id}: there is no icon ${FEATS[id].icon} in src/ui/marks.js`);
+  const cut = fs.readFileSync('tools/ui_marks.py', 'utf8').split("PICTURES = '''\n")[1].split("\n'''")[0].split('\n').map((l) => l.split(' ')[0]); assert.deepEqual(MARKS, cut, 'src/ui/marks.js and tools/ui_marks.py do not have the same pictures in the same order');
 });
 
 test('an account: two phones hold the same grimoire, without a network nothing is lost, and nobody gets the pages of somebody else', async () => {

@@ -3405,6 +3405,7 @@
         "line": "Des hommes à genoux devant un cercle, dont le centre a été gratté."
       }
     },
+    "tabs": { "places": "Lieux" },
     "account": {
       "enter": "Se connecter avec Google",
       "without": "Continuer sans connexion",

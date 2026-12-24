@@ -1,97 +1,31 @@
 import { FEATS } from '../data/feats.js';
-import { COLD, Sheet, print } from './press.js';
+import { ink } from './fine.js';
+import { COLD, Sheet, grid, image, print } from './press.js';
 
-// The small pictures of the deeds, and the one of the profile: drawn with the hand of the icons of the title (icons.js), one dot thick, a little shade inside, on a square of 24 dots.
-// Each is a few strokes, one over the other. A closed stroke hides what is behind it and is shaded on its low side; '*': full of light. '-': a hole, dark.
-//   mark(name)  -> { w, h, t }     tones: 100 the line, 34 the shade, 0 nothing
-//   new Mark(name, { size, frame })     .set(gain, off)     a canvas: the picture alone, or in its frame
-const round = (x, y, r, s = r) => `M${x - r} ${y}A${r} ${s} 0 1 1 ${x + r} ${y}A${r} ${s} 0 1 1 ${x - r} ${y}Z`;
-const M = {
-  profile: ['M3 22.5V20C3 16.5 6.5 14.5 9.5 14H14.5C17.5 14.5 21 16.5 21 20V22.5Z', round(12, 7.5, 5, 6)],
-  skull: ['M7 14.5C3.5 13 3 10 3 9A9 7.5 0 0 1 21 9C21 10 20.5 13 17 14.5V20.5H7Z', '*M7.200 9.200H9.300V11.300H7.200Z', '*M14.700 9.200H16.800V11.300H14.700Z', 'M12 14V14.5', 'M10 18V20M14 18V20'],
-  moon: ['M15 2.5A9.7 9.7 0 1 0 21.5 16A8.5 8.5 0 0 1 15 2.5Z'],
-  three: ['M4 20L9 5', 'M10 20L15 5', 'M16 20L21 5', 'M2.5 9L5 6M3 17H6M9 17H12M15 17H18'],
-  cross: ['M3 3L6 3L18 15L15 18L3 6Z', 'M21 3L18 3L6 15L9 18L21 6Z', 'M4 14L10 20M20 14L14 20', 'M7 17L3 21M17 17L21 21'],
-  anvil: ['M7 5H21V9C17 9 15 11 15 13V15H18V20H6V15H9V13C9 11 7 10 2 8V6Z'],
-  foot: ['M8 9C11 8 16 8.500 16.500 11C17 13 14.500 14 14 16C13.700 19 14 22 11 22C8 22 8 19 8 16C8 13.500 6 11 8 9Z', round(7, 5, 2, 2.600), '*' + round(11.500, 5, 1), '*' + round(14.500, 6, 1), '*' + round(17.500, 7.500, 1)],
-  shield: ['M4 3.500H20V11C20 16 16 19.500 12 22C8 19.500 4 16 4 11Z', 'M12 4V21M4.500 10H19.500'],
-  candle: ['M8.500 11H15.500V20H8.500Z', 'M5 20H19V22H5Z', '*M12 2C14 4.500 14.500 6 13.500 7.500C12.500 8.500 11.500 8.500 10.500 7.500C9.500 6 10.500 4.500 12 2Z', 'M12 9V11M10.500 13V16'],
-  eye: ['M1.500 12C5 7 8.500 5.500 12 5.500C15.500 5.500 19 7 22.500 12C19 17 15.500 18.500 12 18.500C8.500 18.500 5 17 1.500 12Z', round(12, 12, 4), '*' + round(12, 12, 1.4)],
-  drop: ['M12 2C15 7 18.500 11 18.500 15A6.500 6.500 0 0 1 5.500 15C5.500 11 9 7 12 2Z', 'M9 15C9 17 10 18 11.500 18.500'],
-  hammer: ['M10.500 10H13.500V22H10.500Z', 'M4 3H20V10H4Z', 'M7 3V10M17 3V10'],
-  point: ['M2 22L5 19M4 16L8 20', 'M6 15L17 4L21 3L20 7L9 18Z', 'M8 16L18 6'],
-  bone: ['M7 14.500L14.500 7C13.500 4 16 2 18 4C18.300 5 19 5.700 20 6C22 8 20 10.500 17 9.500L9.500 17C10.500 20 8 22 6 20C5.700 19 5 18.300 4 18C2 16 4 13.500 7 14.500Z'],
-  axe: ['M7 3H10V22H7Z', 'M10 5L14 6C17 6 19 4 20 3C22.500 8 22.500 12 20 16C18 13.500 16 13 14 13L10 12Z'],
-  wound: ['M3 20C9 18 17 11 21 3', 'M5 14L9 20M9 11L13.500 17M13 7.500L17.500 13'],
-  bandage: ['M3 9L9 3L21 15L15 21Z', 'M8 14L14 8M10 16L16 10', '*' + round(12, 12, .6)],
-  sword: ['M10.500 15V5L12 2L13.500 5V15Z', 'M6 15H18V17H6Z', 'M11 17H13V21H11Z', '*' + round(12, 21.5, 1)],
-  dagger: ['M9.500 12L10 7L12 3L14 7L14.500 12Z', 'M7 12H17V14H7Z', 'M10.500 14H13.500V20H10.500Z', 'M9 20H15V22H9Z'],
-  spear: ['M11 10H13V22.500H11Z', 'M12 1.500L15.500 7L13.500 11H10.500L8.500 7Z', 'M12 4V9'],
-  fist: ['M8 17H18V22.500H8Z', 'M5 6C5 4 8 4 8 6C8 3.500 11.500 3.500 11.500 6C11.500 3.500 15 3.500 15 6C15 4 19 4 19 7V13C19 16 18 17.500 17 18H8.500C6 16 5 14 5 11Z', 'M8 6V10M11.500 6V10M15 6V10', 'M5 11H13C14.500 11 14.500 14 13 14H10'],
-  fork: ['M11 11H13V22.500H11Z', 'M5 2V8C5 11 8 11.500 12 11.500C16 11.500 19 11 19 8V2', 'M12 2V11'],
-  black: ['*M12 1.500L14 5V14H18.500V16.500H13.500V20H14.500V22.500H9.500V20H10.500V16.500H5.500V14H10V5Z', '-M12 5V13'],
-  broken: ['M9 14V9L10.500 7.500L12 10L13.500 8L15 10V14Z', 'M5 14H19V16.500H5Z', 'M10.500 16.500H13.500V22H10.500Z', 'M16 5L19 1.500L20.500 5.500L18.500 6L17.500 7.500Z'],
-  rack: ['M2 6H22V8H2Z', 'M2 17H22V19H2Z', 'M6 2V22M12 2V22M18 2V22', 'M4 4L6 1.500L8 4M10 4L12 1.500L14 4M16 4L18 1.500L20 4'],
-  helm: ['M4 21V11A8 8.500 0 0 1 20 11V21L15 22.500V14H9V22.500Z', 'M12 3V14', 'M4.500 12H19.500'],
-  crown: ['M3 7L7.500 12L12 4L16.500 12L21 7L19 20H5Z', 'M5 16.500H19', '*' + round(12, 3.5, 1), '*' + round(3, 6.500, 1), '*' + round(21, 6.500, 1)],
-  needle: ['M2 22L17 5C18 3 21 3 21 5C21.500 7 20 8 18.500 7.500L3.500 23Z', 'M19 5C14 0 7 2 8 7C9 11 4 10 3 13'],
-  paw: ['M12 12C15.500 12 18.500 16 18 18.500C17.500 21 15 20.500 12 20.500C9 20.500 6.500 21 6 18.500C5.500 16 8.500 12 12 12Z', round(4.500, 11, 2, 2.600), round(9, 6, 2, 2.900), round(15, 6, 2, 2.900), round(19.500, 11, 2, 2.600)],
-  hulk: ['M2 22V13C2 9 5 7.500 8 7.500H16C19 7.500 22 9 22 13V22H18V15L17 22H7L6 15V22Z', round(12, 5.500, 3, 3.500), 'M12 10V13M8 14C10 15 14 15 16 14'],
-  hand: ['M7 22V17L3 12C2 10 4.500 9 5.500 10.500L7.500 13V5C7.500 3 10 3 10 5V3.500C10 1.500 12.700 1.500 12.700 3.500V5C12.700 3 15.300 3 15.300 5V7C15.300 5.500 18 5.500 18 7.500V16C18 18 17 19 16.500 22Z', 'M10 5V11M12.700 5V11M15.300 7V12'],
-  jaw: ['M1.500 12C4 5 8 3 12 3C16 3 20 5 22.500 12C20 19 16 21 12 21C8 21 4 19 1.500 12Z', '-M4 12C7 8 17 8 20 12C17 16 7 16 4 12Z', '*M5 7.500L7 12L9 7ZM10 6.500L12 11.500L14 6.500ZM15 7L17 12L19 7.500Z', '*M7.500 17L9.500 13L11.500 17.500ZM12.500 17.500L14.500 13L16.500 17Z'],
-  knight: ['M5 21V10C5 5 8 2 12 2C16 2 19 5 19 10V21L12 23Z', 'M5 10H19', '-M7 12H17', 'M12 2V9', 'M9 15V16M12 15V16M15 15V16M9 18V19M12 18V19M15 18V19'],
-  mirror: ['M10.500 16H13.500V22.500H10.500Z', round(12, 9, 6.500, 7.500), round(12, 9, 4.200, 5.200), 'M10 9L13 6M10.500 11.500L14.500 7.500'],
-  veil: ['M12 2C16 2 18 5 18 9C18 14 20 18 21.500 22H2.500C4 18 6 14 6 9C6 5 8 2 12 2Z', 'M9 9C8 14 8 18 7 22M12 12V22M15 9C16 14 16 18 17 22', 'M9.500 7H14.500'],
-  stairs: ['M2 22V18H7V13.500H12V9H17V4.500H22V22Z'],
-  arrow: ['M12 2L20 10.500H15.500V21.500H8.500V10.500H4Z'],
-  fan: ['M4 8L9 6L13 20L8 21.500Z', 'M20 8L15 6L11 20L16 21.500Z', 'M8 3H16V19.500H8Z', 'M12 8L14 11L12 14L10 11Z'],
-  card: ['M5 2H19V22H5Z', 'M7.500 4.500H16.500V19.500H7.500Z', '*M12 8L14.500 12L12 16L9.500 12Z'],
-  grave: ['M6 20V9A6 7 0 0 1 18 9V20Z', 'M2 20.500H22', 'M12 7V15M9.500 10H14.500'],
-  road: ['M9.500 4H14.500L21 22H3Z', 'M12 6V8M12 11V13.500M12 17V20'],
-  castle: ['M3 22V8H5V10H7V8H9V13H15V8H17V10H19V8H21V22Z', 'M10 22V18C10 16 14 16 14 18V22', 'M12 13V4', '*M12 3L17 5L12 7Z'],
-  door: ['M4 22V9A8 7.500 0 0 1 20 9V22Z', 'M8 3V22M12 2V22M16 3V22', 'M4 9H20M4 17H20', '*' + round(17.800, 13, .800)],
-  pit: ['M2 6H22', 'M5 6L7 11H5L9 17L8 19L12 22.500L16 19L15 17L19 11H17L19 6', '*M12 9V13M10 12L12 15L14 12Z'],
-  boot: ['M7 2H15V13C18 14 21 15.500 21 18V21H7Z', 'M7 6H15', 'M7 19H21', 'M12 10H15'],
-  glass: ['M6 3C6 9 11 10 11 12C11 14 6 15 6 21H18C18 15 13 14 13 12C13 10 18 9 18 3Z', 'M4 2.500H20M4 21.500H20', '*M9 20L12 16.500L15 20Z', 'M12 13V16'],
-  sun: ['M4 18A8 8 0 0 1 20 18Z', 'M1.500 18H22.500', 'M12 3V7M4.500 7L7 9.500M19.500 7L17 9.500', 'M6 21.500H18'],
-  bird: ['M2 9L6 7C7 4 11 4 12 7L13 9L22 14L15 17C12 19 8 18 7 15L6 10Z', '*' + round(8.500, 7.500, .700), 'M11 12L17 14M10 18V22M12.500 18V22'],
-  shoe: ['M2 12C4 11 5 9 6 7H10C10 11 14 13 18 13.500C21 14 22 16 22 19H2Z', 'M2 16.500H22', 'M9 11L11 9.500M11.500 12.500L13 11'],
-  tree: ['M10 14H14V22.500H10Z', 'M12 1.500L17 8H15L20 15.500H4L9 8H7Z', 'M12 5V13'],
-  house: ['M4 11H20V22H4Z', 'M12 2L23 12H1Z', 'M10 22V16H14V22', 'M17 4V7'],
-  cliff: ['M-3 3.500H14.500L12.500 7.500L14.500 10.500L10.500 15L12 18.500L9.500 26H-3Z', 'M2 9.500H6.500L8 12.500M3 15.500L4.500 19', 'M14.500 17C16 15 17.700 15 19 17C20 18.500 21.500 18.500 23 17', 'M13.500 22C15.300 20 17 20 18.500 22C19.700 23.300 21.300 23.300 23 22'],
-  column: ['M8 7H16V19H8Z', 'M5 3H19V7H5Z', 'M5 19H19V22H5Z', 'M10.700 8V18M13.300 8V18'],
-  tower: ['M7 9H17V22H7Z', 'M5 3H8V5H10.500V3H13.500V5H16V3H19V9H5Z', '-M12 12V15', 'M12 12V15', 'M10 22V19H14V22'],
-  fire: ['M4 22L20 18M4 18L20 22', 'M12 2C13 6 18 8 17.500 13C17 16.500 14.500 18 12 18C9 18 6.500 16 6.500 13C6.500 10.500 8 10 8.500 7.500C10 8.500 10.500 9 10.500 10C12 8 12.500 5 12 2Z', 'M12 17C10.500 16 11 14 12.500 12.500C14 14.500 13.500 16 12 17'],
-  log: ['M6 8H20V17H6Z', round(6, 12.500, 3.500, 4.500), round(6, 12.500, 1.200, 1.800), 'M12 11H17M13 14H19M14 8L16 4.500'],
-  chest: ['M3 11H21V21H3Z', 'M3 11C3 6 5 4.500 7 4.500H17C19 4.500 21 6 21 11Z', '*M10.500 10H13.500V14H10.500Z', 'M7 5V21M17 5V21'],
-  spade: ['M8 1.500H16V4.500H8Z', 'M12 4.500V13', 'M6 12H18V17C18 20 14 21.500 12 23C10 21.500 6 20 6 17Z', 'M12 12V17'],
-  purse: ['M9 8C5 11 3 14 3 17C3 21 7 22 12 22C17 22 21 21 21 17C21 14 19 11 15 8Z', 'M9 8L6.500 3L10 4.500L12 2.500L14 4.500L17.500 3L15 8Z', 'M8 8.500H16'],
-  face: ['M12 2C17 2 19 5.500 18.500 11C18 17 15 21.500 12 21.500C9 21.500 6 17 5.500 11C5 5.500 7 2 12 2Z', 'M8 10H10.500M13.500 10H16M12 11V14.500M10 17.500H14'],
-  dog: ['M3 14L9 11V6L12 8H16L19 6V12C19 17 17 19 14 22H8C8 19 9 18 8 17L4 17Z', '*' + round(13, 12, .800), '*M2.500 13.500H5V15.500H2.500Z'],
-  dame: ['M12 1.500C15.500 1.500 17 4 16.500 7C16 9 17 10 18 12C20 16 20 19 21 22.500H3C4 19 4 16 6 12C7 10 8 9 7.500 7C7 4 8.500 1.500 12 1.500Z', '-M12 4C14 4 14.500 6 14 8C13.500 9.500 12.700 10 12 10C11.300 10 10.500 9.500 10 8C9.500 6 10 4 12 4Z', 'M9 13C9 17 8 20 7 22M15 13C15 17 16 20 17 22'],
-  water: ['M2 8C5 5 7 5 9.500 8C12 11 14 11 16.500 8C18.500 6 20 6 22 8', 'M2 13.500C5 10.500 7 10.500 9.500 13.500C12 16.500 14 16.500 16.500 13.500C18.500 11.500 20 11.500 22 13.500', 'M2 19C5 16 7 16 9.500 19C12 22 14 22 16.500 19C18.500 17 20 17 22 19'],
-  ring: [round(12, 15, 7.500, 7), '-' + round(12, 15, 4.800, 4.300), round(12, 15, 4.800, 4.300), 'M8.500 4L10.500 1.500H13.500L15.500 4L12 9Z', 'M8.500 4H15.500'],
-  coat: ['M8 2.500L12 5L16 2.500L21 7L18.500 11L17 10V22H7V10L5.500 11L3 7Z', 'M12 5V22', 'M10 10V11M10 15V16'],
-  dice: ['M12 2L21 6.500V17L12 22L3 17V6.500Z', 'M3 6.500L12 11.500L21 6.500M12 11.500V22', '*' + round(12, 6.500, .900), '*' + round(7, 12, .900), '*' + round(8, 16.500, .900), '*' + round(16.500, 14, .900)],
-  coin: [round(12, 12, 9.500), round(12, 12, 6.500), 'M12 8V16M9.500 10H14.500'],
-  scales: ['M12 3V20M7 21.500H17', 'M4 6H20', 'M4.500 6L1.500 14M4.500 6L8 14M19.500 6L16 14M19.500 6L22.500 14', 'M1.500 14H8C8 18 1.500 18 1.500 14Z', 'M16 14H22.500C22.500 18 16 18 16 14Z', '*' + round(12, 3, 1)],
-  page: ['M5 2H15L19 6V22H5Z', 'M15 2V6H19', 'M8 9H16M8 12.500H16M8 16H13'],
-  spark: ['M12 1.500L14 9.500L22.500 12L14 14.500L12 22.500L10 14.500L1.500 12L10 9.500Z', '*' + round(12, 12, 1.200), 'M4.500 4.500L6.500 6.500M19.500 4.500L17.500 6.500M4.500 19.500L6.500 17.500M19.500 19.500L17.500 17.500'],
-  flame: ['M12 1.500C13 6 19 9 18.500 15C18 19.500 15 22.500 12 22.500C8.500 22.500 5.500 19.500 5.500 15.500C5.500 12 7.500 11 8 8C9.500 9 10.500 10 10.500 11.500C12 9 12.500 5 12 1.500Z', 'M12 21.500C9.500 19.500 10 17 12.500 14C15 17 14.500 19.500 12 21.500'],
-  crack: ['M1.500 7H8L11 11L8.500 14L12.500 18L11.500 22.500M22.500 7H13.500L15.500 11L13 14L17 18L15 22.500', 'M8.500 14L4 16M15.500 11L20 13', 'M4 3.500H7M16 3H20'],
-  bag: ['M4 9H20V21H4Z', 'M4 9C4 5 8 3 12 3C16 3 20 5 20 9V13H4Z', '*M10.500 11.500H13.500V15.500H10.500Z', 'M7 21V16M17 21V16'],
-  flask: ['M9.500 3H14.500V9L20 18C21 20.500 19.500 22 17.500 22H6.500C4.500 22 3 20.500 4 18L9.500 9Z', 'M8.500 2.500H15.500', '*M7 16H17L18.500 19C19 20.500 18 20.800 17 20.800H7C6 20.800 5 20.500 5.500 19Z'],
-  two: ['M11 22V18C11 15 13 13.500 15 13.500H18C20.500 13.500 22.500 15 22.500 18V22Z', round(16.500, 9, 3, 3.800), 'M1.500 22V17C1.500 13.500 4 12 6 12H10C12.500 12 14.500 13.500 14.500 17V22Z', round(8, 7, 3.500, 4.300)],
-  help: ['M1.500 15H5L9 12.500C11 11.500 13 13 11.500 14.500L10 16H15L20 12.500C22 11.500 23 13.500 21.500 15L15 21H5L1.500 20Z', 'M12 10V2M8 6H16'],
-  book: ['M12 5C9 2.800 5 2.800 1.500 4V19.500C5 18.300 9 18.300 12 20.500C15 18.300 19 18.300 22.500 19.500V4C19 2.800 15 2.800 12 5Z', 'M12 5V20', 'M4.500 8H9M4.500 11.500H9M15 8H19.500M15 11.500H19.500'],
-};
-// What one turns the pages with.
-const HANDS = { next: ['M4 12H20M13.500 5.500L20 12L13.500 18.500'], back: ['M20 12H4M10.500 5.500L4 12L10.500 18.500'], shut: ['M5 5L19 19M19 5L5 19'], list: ['M4 6H6M9 6H20M4 12H6M9 12H20M4 18H6M9 18H20'] };
-export const MARKS = Object.keys(M); Object.assign(M, HANDS);
+// The small pictures of the deeds and of the grimoire: each is a piece cut out of an engraving of the game (tools/ui_marks.py has the same names, in the same order).
+//   new Mark(name, { size, frame })     .set(gain, off)     a canvas, `size` css px wide. frame: with its two thin lines round it. off: not done yet, a sketch on the page
+//   new Sign24('profile')               the one of the title, which goes with its neighbours: drawn in dots, one dot thick
+const PICTURES = `profile skull moon three cross anvil foot shield candle eye drop hammer point bone axe wound bandage sword dagger spear fist fork black broken rack helm crown needle paw hulk hand jaw knight mirror veil stairs arrow fan card grave road castle door pit boot glass sun bird shoe tree house column tower fire log chest spade purse face dog dame water ring coat dice coin scales page spark flame crack bag flask two help book cliff`.split(/\s+/), CELL = 112, ACROSS = 10;
+export const MARKS = PICTURES;
 
+let sheet = null; const sheetOf = (base) => (sheet ||= image(`${base}ui/marks.webp`).then((i) => { if (!i) sheet = null; return i; }));
+export class Mark {
+  constructor(name, { size = 62, frame = true, base = 'assets/' } = {}) {
+    const c = (this.canvas = document.createElement('canvas')), n = (this.n = Math.round(size * Math.min(3, Math.max(2, grid.dpr)))); c.width = c.height = n; c.style.cssText = `display:block;width:${size}px;height:${size}px;pointer-events:none`; c.setAttribute('aria-hidden', 'true'); this.frame = frame; this.at = PICTURES.indexOf(name); this.base = base;
+  }
+  set(gain = 1, off = false) { const key = `${gain} ${off}`; if (key === this.key) return this; this.key = key; sheetOf(this.base).then((img) => { if (img && this.key === key) this.draws(img, gain, off); }); return this; }
+  draws(img, gain, off) {
+    const { n, canvas, frame, at } = this, g = canvas.getContext('2d', { willReadFrequently: true }), q = n / parseFloat(canvas.style.width), e = frame ? Math.round(4 * q) : 0, w = n - 2 * e; g.globalAlpha = 1; g.clearRect(0, 0, n, n); g.imageSmoothingQuality = 'high'; g.drawImage(img, (at % ACROSS) * CELL, ((at / ACROSS) | 0) * CELL, CELL, CELL, e, e, w, w);
+    const o = g.getImageData(e, e, w, w), d = o.data; for (let i = 0; i < w * w; i++) { const v = d[i * 4]; if (off) { const x = i % w, y = (i / w) | 0, rim = Math.min(1, Math.min(x, y, w - 1 - x, w - 1 - y) / (w * 0.1)); d[i * 4] = 26; d[i * 4 + 1] = 30; d[i * 4 + 2] = 28; d[i * 4 + 3] = (v ** 0.9) * 0.74 * rim; } else ink(d, i, v * gain, 0, frame ? 255 : Math.min(255, v * 4)); } g.putImageData(o, e, e);
+    if (!frame) return; const line = (at_, wide, colour) => { g.strokeStyle = colour; g.lineWidth = wide * q; const a = at_ * q; g.strokeRect(a, a, n - 2 * a, n - 2 * a); }; if (off) line(1.5, 1, 'rgba(26,30,28,.42)'); else { line(0.5, 1, '#11140f'); line(2, 2, '#a59e88'); line(3.5, 1, '#0b0e0e'); }
+  }
+}
+export const markOf = (id) => FEATS[id]?.icon;
+
+const round = (x, y, r, s = r) => `M${x - r} ${y}A${r} ${s} 0 1 1 ${x + r} ${y}A${r} ${s} 0 1 1 ${x - r} ${y}Z`, M = { profile: ['M3 22.5V20C3 16.5 6.5 14.5 9.5 14H14.5C17.5 14.5 21 16.5 21 20V22.5Z', round(12, 7.5, 5, 6)] };
 const N = 24, K = 4, made = new Map(); let g = null;
 const covers = (fn) => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, N * K, N * K); g.setTransform(K, 0, 0, K, 0, 0); fn(); const d = g.getImageData(0, 0, N * K, N * K).data, o = new Float32Array(N * N); for (let y = 0; y < N * K; y++) for (let x = 0; x < N * K; x++) o[((y / K) | 0) * N + ((x / K) | 0)] += d[(y * N * K + x) * 4 + 3] / (255 * K * K); return o; };
-export function mark(name) {
+function mark(name) {
   if (made.has(name)) return made.get(name);
   if (!g) { const c = document.createElement('canvas'); c.width = c.height = N * K; g = c.getContext('2d', { willReadFrequently: true }); g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = 1.35; }
   const t = new Uint8Array(N * N); for (const s of M[name] || []) {
@@ -102,16 +36,7 @@ export function mark(name) {
   const m = { w: N, h: N, t }; made.set(name, m); return m;
 }
 
-// In its frame: two thin lines, the corners cut, as a plate of iron.
-const RIM = 6, F = N + RIM * 2;
-const frame = (x, y) => { const e = Math.min(x, y, F - 1 - x, F - 1 - y), c = Math.min(x, F - 1 - x) + Math.min(y, F - 1 - y); return c < 3 ? 0 : e === 0 || c === 3 ? 100 : e === 2 ? 34 : 0; };
-export class Mark extends Sheet {
-  constructor(name, { framed = true, pal = COLD, k } = {}) { const s = framed ? F : N + 4; super(s, s, k); this.m = mark(name); this.framed = framed; this.pal = pal; this.tone = new Uint8Array(s * s); }
-  // off: not done yet: its shape, almost gone in the dark.
-  set(gain = 1, off = false) {
-    const { m, w, tone: t } = this, at = (w - N) >> 1; t.fill(0); if (this.framed) for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) t[y * w + x] = frame(x, y) * (off ? 1 : 2.1);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = m.t[y * N + x]; if (v) t[(y + at) * w + x + at] = off ? v * 0.72 : v * 2.55; }
-    print(this.px, t, null, w, w, { gain, pal: this.pal }); this.put(); return this;
-  }
+export class Sign24 extends Sheet {
+  constructor(name) { super(N + 4, N + 4); this.m = mark(name); this.tone = new Uint8Array(this.w * this.h); }
+  set(gain = 1) { const { m, w, tone: t } = this; t.fill(0); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) t[(y + 2) * w + x + 2] = m.t[y * N + x] * 2.55; print(this.px, t, null, w, w, { gain, pal: COLD }); this.put(); return this; }
 }
-export const markOf = (id) => FEATS[id]?.icon;
