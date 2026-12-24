@@ -98,8 +98,8 @@ test('in a life: whoever carries the flame comes out on the ledge two places lat
 });
 
 test('nobody is led there without the flame, with what the void has kept, while something is after him, or twice in ten lives', async () => {
-  const { Ledge } = await import('../src/game/ledge.js'), n = { id: '4a', biome: 'falaises', kind: 'solitude', exits: [] }, goes = ({ warm = 3, top = 1, meta = { runs: 20, road: { lives: {} } }, chased = false, busy = false, here = 'foret', next = n } = {}) => new Ledge({ boons: { warm }, gate: {}, ctx: { mind: { top }, meta, net: { busy }, build: { biome: here }, stage: { post: {} } } }).after(next, chased).scene === 'neige', wood = { ...n, biome: 'foret' };
-  assert.ok(goes()); assert.ok(!goes({ warm: 0 })); assert.ok(!goes({ top: 0.9 })); assert.ok(!goes({ chased: true })); assert.ok(!goes({ busy: true })); assert.ok(!goes({ here: 'cour' })); assert.ok(!goes({ meta: { runs: 20, road: { lives: { 'place.chateau': 12 } } } })); assert.ok(!goes({ next: wood })); assert.ok(goes({ next: wood, warm: 2 })); assert.ok(goes({ next: { ...n, biome: 'cour' } }));
+  const { Ledge } = await import('../src/game/ledge.js'), n = { id: '4a', biome: 'falaises', kind: 'solitude', exits: [] }, goes = ({ warm = 3, top = 1, meta = { runs: 20, road: { lives: {} } }, chased = false, here = 'foret', next = n } = {}) => new Ledge({ boons: { warm }, gate: {}, ctx: { mind: { top }, meta, build: { biome: here }, stage: { post: {} } } }).after(next, chased).scene === 'neige', wood = { ...n, biome: 'foret' };
+  assert.ok(goes()); assert.ok(!goes({ warm: 0 })); assert.ok(!goes({ top: 0.9 })); assert.ok(!goes({ chased: true })); assert.ok(!goes({ here: 'cour' })); assert.ok(!goes({ meta: { runs: 20, road: { lives: { 'place.chateau': 12 } } } })); assert.ok(!goes({ next: wood })); assert.ok(goes({ next: wood, warm: 2 })); assert.ok(goes({ next: { ...n, biome: 'cour' } }));
 });
 
 test('nobody stays in front of the open door: hands of three kinds come in by themselves, with or without black bones', async () => {

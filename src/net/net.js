@@ -40,7 +40,7 @@ export class Net {
   get leads() { return this.leader === this.seat; }
   ally(seat) { return this.allies.find((a) => a.seat === seat) || null; }
   comes(seat, id) { if (this.ally(seat)) return; const a = new Ally(this, seat, id); this.allies.push(a); this.allies.sort((p, q) => p.seat - q.seat); this.dress = ''; this.weighs(); }
-  leaves(seat) { const a = this.ally(seat); if (!a) return; this.allies.splice(this.allies.indexOf(a), 1); a.dispose(); this.ctx.run.marks.gone(seat); this.ctx.run.fires?.gone(seat); this.inherit(seat); this.weighs(); }
+  leaves(seat) { const a = this.ally(seat); if (!a) return; this.allies.splice(this.allies.indexOf(a), 1); a.dispose(); this.ctx.run.marks.gone(seat); this.ctx.run.fires?.gone(seat); this.ctx.run.lake?.gone(seat); this.ctx.run.hall?.gone(seat); this.inherit(seat); this.weighs(); }
   // One of them has gone, or is back: what is standing there is worth that many at once.
   weighs() { for (const e of this.ctx.enemies) if (e.alive) e.faces?.(this.size - 1); }
   // Nobody moves what he was moving any more.
@@ -73,7 +73,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.digger?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.plateau?.welcomes(a.seat); this.ctx.run.vigil?.welcomes(a.seat); this.ctx.run.cage?.welcomes(a.seat); this.ctx.run.duel?.welcomes(a.seat); this.ctx.run.brawl?.welcomes(a.seat); this.ctx.run.heap?.welcomes(a.seat); this.ctx.run.tree?.welcomes(a.seat); this.ctx.run.behind?.welcomes(a.seat); this.ctx.run.bridge?.welcomes(a.seat); this.ctx.run.winch?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); this.ctx.run.marks.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.digger?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.plateau?.welcomes(a.seat); this.ctx.run.vigil?.welcomes(a.seat); this.ctx.run.cage?.welcomes(a.seat); this.ctx.run.duel?.welcomes(a.seat); this.ctx.run.brawl?.welcomes(a.seat); this.ctx.run.heap?.welcomes(a.seat); this.ctx.run.tree?.welcomes(a.seat); this.ctx.run.behind?.welcomes(a.seat); this.ctx.run.bridge?.welcomes(a.seat); this.ctx.run.winch?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); this.ctx.run.ledge?.tells(a.seat); this.ctx.run.gate?.welcomes(a.seat); this.ctx.run.lake?.welcomes(a.seat); this.ctx.run.marks.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -272,6 +272,11 @@ export class Net {
   on_heap(m) { this.ctx.run.heap?.told(m); }
   on_haul(m) { this.ctx.run.haul?.told(m); }
   // The wind has dropped, or it is back (game/plateau.js).
+  // To whom the White Lady goes (game/lake.js); who carries the flame, and whether the castle has been seen (ledge.js); its door (gate.js); what the old man does (hall.js).
+  on_lake(m, a) { this.ctx.run.lake?.told(m, a); }
+  on_ledge(m, a) { this.ctx.run.ledge?.told(m, a); }
+  on_gate(m) { this.ctx.run.gate?.told(m); }
+  on_hall(m, a) { this.ctx.run.hall?.told(m, a); }
   // The candle, whoever holds it, and how high it burns (game/vigil.js).
   on_vigil(m, a) { this.ctx.run.vigil?.told(m, a); }
   on_plateau(m) { this.ctx.run.plateau?.told(m); }

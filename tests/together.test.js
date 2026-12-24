@@ -1,0 +1,52 @@
+// The lake of the White Lady and the castle of the scholars, for two and three of them: who is asked, who is given what, and what the others see of it.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { phones } from './net.hub.js';
+
+const all = (h, code) => Promise.all(h.all.map((p) => p.do(code)));
+// They stand where they are put. pages: what each of them has been shown; ans: what he answers.
+const there = async (n, set, f) => {
+  const h = await phones(n, { idle: true, start: { step: 4, weapon: 'epee' } }); try {
+    await all(h, `const { ui } = T.ctx; T.pages = []; T.ans = []; T.slow = 0; ui.vision = async (o) => { T.pages.push([o.art].flat()[0]); return true; }; ui.meet = async (o) => { T.pages.push(o.art); return T.ans.shift() ?? 'no'; }; ${set}`);
+    await h.gather(); await all(h, 'T.game.run.open()'); await h.run(3, { until: async () => (await all(h, 'return T.game.run.playing && !T.ctx.hero.auto')).every(Boolean) }); await all(h, 'T.game.god = true; T.game.run.hunt.left = Infinity'); await f(h, h.all); for (const p of h.all) assert.deepEqual(await p.do('return T.errors'), []);
+  } finally { await h.close(); }
+};
+const at = (mark, dx, dz) => `const m = T.ctx.build.marks.${mark}, o = T.ctx.hero; o.auto = null; o.place(m.x + ${dx}, m.z + ${dz}, Math.PI);`, LAKE = 'const l = T.game.run.lake; return [l.state, +l.her.k.toFixed(1), +l.her.x.toFixed(1), +l.her.z.toFixed(1)]';
+
+test('the lake: each of them sees her, she comes to one of them, and there is one dagger', () => there(2, 'T.game.run.lake.sure = true;', async (h, [a, b]) => {
+  assert.deepEqual(await all(h, 'return T.ctx.build.scene'), ['lac', 'lac']); await a.do(at('lake', 0, 3)); await b.do(at('lake', 1, 3.1)); await h.run(9, { until: async () => (await all(h, 'return T.pages.length && T.game.run.playing')).every(Boolean) }); for (const p of await all(h, 'return T.pages')) assert.match(p[0], /^dame_/);
+  await b.do("T.ans = ['stays'];" + at('lake', 0.3, 0.9)); await h.run(0.4); await a.do(at('lake', -0.5, 0.9)); await h.run(3.6); let [p, q] = await all(h, LAKE); assert.ok(Math.abs(p[2] - q[2]) < 1 && Math.abs(p[3] - q[3]) < 1.4, `the same for both: ${p} ${q}`); assert.notEqual(p[0], 'gone');
+  await h.run(8); [p, q] = await all(h, LAKE); assert.deepEqual([p[0], q[0], p[1], q[1]], ['gone', 'gone', 0, 0]); const [x, y] = await all(h, 'return [T.pages.slice(1), T.ctx.things.has("dame") || T.ctx.ui.log.some((l) => /dame/.test(l) && !/lac|vision/.test(l)), T.game.run.playing]'); assert.deepEqual(x, [[], false, true], 'he has not been asked'); assert.deepEqual(y[0], ['lac', 'dame_dague']); assert.ok(y[2]);
+  await a.do(at('lake', 0, 4)); await h.run(0.5); await a.do(at('lake', 0, 0.8)); await h.run(2); assert.equal((await a.do('return T.pages.length')), 1, 'nobody is there any more');
+}));
+
+test('the lake: whoever she was going to is not there any more: she goes back, and the other one may ask', () => there(2, 'T.game.run.lake.sure = true;', async (h, [a, b]) => {
+  await a.do(at('lake', 1, 3.1)); await b.do(at('lake', 0, 3)); await h.run(4); await b.do("T.ans = ['stays'];" + at('lake', 0, 0.8)); await h.run(6, { until: async () => (await a.do('return T.game.run.lake.by')) === 1 }); assert.equal(await a.do('return T.game.run.lake.by'), 1);
+  await b.do('T.party.close()'); await h.rest(3500); await h.run(5); assert.deepEqual(await a.do('const { her, at: { lady } } = T.game.run.lake; return [her.k, Math.hypot(her.x - lady.x, her.z - lady.z) < 0.1]'), [1, true]);
+  await a.do("T.ans = ['pulls'];" + at('lake', 0, 0.8)); await h.run(7); assert.deepEqual(await a.do('return [T.pages.at(-1), T.game.run.lake.state, T.game.run.lake.her.k]'), ['lac', 'gone', 0]);
+}));
+
+test('the ledge: one flame is enough for three, whoever has it, and they all see the castle', () => there(3, '', async (h, [a, b, c]) => {
+  const next = 'return T.game.run.onward(T.ctx.build.exits[0]).next.scene', quiet = "for (const n of T.game.run.plan.steps.flat()) delete n.rare; const { ledge } = T.game.run; ledge.done = false; T.ctx.meta.road = { lives: {} }; T.ctx.meta.runs = 20;"; await all(h, quiet + 'T.ctx.director.leave(); T.game.run.hunt.pack = [];');
+  assert.notEqual(await a.do(next), 'neige'); await c.do('T.game.run.boons.warm = 2'); await h.run(0.5); assert.deepEqual(await all(h, 'return T.game.run.ledge.flame()'), [2, 2, 2]); await c.do('T.ctx.mind.top = 0.9'); await h.run(0.5); assert.deepEqual(await all(h, 'return [T.game.run.ledge.flame(), T.game.run.ledge.flame(false)]'), [[0, 2], [0, 2], [0, 2]]);
+  await c.do('T.ctx.mind.top = 1'); await h.run(0.5); await a.do("const { run } = T.game, x = T.ctx.build.exits[0], m = { i: 0, t: T.ctx.net.epoch + 1, ...run.onward(x) }; T.ctx.net.say('pass', m); T.ctx.net.on_pass(m)"); await h.run(9, { until: async () => (await all(h, "return T.game.run.state === 'place' && T.game.run.playing && !T.ctx.hero.auto && T.ctx.build.scene === 'neige'")).every(Boolean) });
+  assert.deepEqual(await all(h, 'return T.ctx.build.scene'), ['neige', 'neige', 'neige']); assert.deepEqual(await all(h, 'return [T.game.run.ledge.done, T.game.run.lake.due]'), [[true, false], [true, false], [true, false]]); await all(h, 'T.pages.length = 0'); await b.do(at('ledge', 0, 0)); await h.run(4); assert.deepEqual(await all(h, 'return T.pages'), [[], ['scholars'], []]); assert.deepEqual(await all(h, 'return T.game.run.ledge.seen'), [true, true, true]);
+  await a.do(at('ledge', 0, 0)); await c.do(at('ledge', 0.5, 0.3)); await h.run(4); assert.deepEqual(await all(h, 'return T.pages'), [['scholars'], ['scholars'], ['scholars']]); assert.equal(await a.do(next), 'montee');
+}));
+
+test('the door: whoever has the flame opens it for both, and without him it opens all the same', async () => {
+  await there(2, "T.game.run.ledge.sure = 'gate';", async (h, [a, b]) => {
+    await a.do('T.game.run.boons.warm = 0'); await h.run(0.3); await a.do(at('gate', 0, 2)); await h.run(2); assert.deepEqual(await all(h, 'return T.game.run.gate.open'), [false, false], 'he has no flame'); await b.do(at('gate', 0.8, 2.2)); await h.run(7);
+    assert.deepEqual(await all(h, 'const g = T.game.run.gate; return [g.open, g.k, !!T.ctx.world.solids[g.at.solid].off, T.game.run.playing]'), [[true, 1, true, true], [true, 1, true, true]]); assert.equal(await a.do('return T.game.run.onward(T.ctx.build.exits[0]).next.scene'), 'salle');
+  });
+  await there(2, "T.game.run.ledge.sure = 'gate';", async (h, [a, b]) => { await a.do('T.game.run.boons.warm = 0'); await h.run(0.5); await b.do('T.party.close()'); await h.rest(3500); await a.do(at('gate', 0, 2)); await h.run(7); assert.equal(await a.do('return T.game.run.gate.k'), 1); });
+});
+
+test('the hall: the gesture is for whoever comes first, the other one sees it given', () => there(2, "T.game.run.ledge.sure = 'hall';", async (h, [a, b]) => {
+  const to = 'const m = T.ctx.build.marks.hall, o = T.ctx.hero; o.auto = null; o.place(m.to.x * 1.4, m.to.z + 0.8, 0);'; await b.do(to); await h.run(0.5); await a.do(to); const seen = new Set(); await h.run(20, { until: async () => { seen.add(await a.do('return T.game.run.hall.old?.id')); return (await b.do('return T.game.run.playing')) && (await a.do('return T.game.run.hall.given')); } });
+  assert.deepEqual(await all(h, 'return T.ctx.magic.known.map((t) => t.id)'), [[], ['lueur']]); assert.deepEqual(await all(h, 'return T.pages'), [[], ['scholars_hands']]); for (const id of ['master_looks', 'master_gives']) assert.ok(seen.has(id), `${id}: ${[...seen]}`); await h.run(3); assert.deepEqual(await all(h, 'return [T.game.run.playing, T.game.run.hall.fire]'), [[true, null], [true, null]]);
+}));
+
+test('the hall: whoever was in front of the old man is not there any more, and he waits for the other one', () => there(2, "T.game.run.ledge.sure = 'hall';", async (h, [a, b]) => {
+  const to = 'const m = T.ctx.build.marks.hall, o = T.ctx.hero; o.auto = null; o.place(m.to.x * 1.4, m.to.z + 0.8, 0);'; await b.do(to); await h.run(3); assert.equal(await a.do('return T.game.run.hall.by'), 1); await b.do('T.party.close()'); await h.rest(3500); await h.run(0.5); assert.equal(await a.do('return T.game.run.hall.old?.id ?? "master"'), 'master'); await a.do(to); await h.run(18); assert.deepEqual(await a.do('return T.ctx.magic.known.map((t) => t.id)'), ['lueur']);
+}));
