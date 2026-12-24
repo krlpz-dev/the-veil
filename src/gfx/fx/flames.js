@@ -5,7 +5,8 @@ import { lightUniforms } from './lighting.js';
 // Painted fire: a few flat steps of colour cut in a rising noise. One draw call for all the fires of a place.
 const MAX = 64;
 // w, h: metres. k: 0 a heap that burns, 1 one flame, 2 one wick.
-export const FIRE = { camp: { w: 0.62, h: 0.86, k: 0 }, brazier: { w: 0.42, h: 0.72, k: 1 }, torch: { w: 0.20, h: 0.52, k: 1 }, candles: { w: 0.075, h: 0.17, k: 2 }, lantern: { w: 0.085, h: 0.19, k: 2 } };
+export const FIRE = { camp: { w: 0.62, h: 0.86, k: 0 }, brazier: { w: 0.42, h: 0.72, k: 1 }, torch: { w: 0.20, h: 0.52, k: 1 }, candles: { w: 0.075, h: 0.17, k: 2 }, lantern: { w: 0.085, h: 0.19, k: 2 },
+  black: { w: 0.62, h: 1.05, k: 3 }, blackedge: { w: 0.13, h: 0.40, k: 4 } };                        // k 3, 4: a heap and one flame of a fire that gives no light
 // Painted things that burn (env.json gives the place of their flames).
 const BURNS = { campfire: 'camp', brazier: 'brazier', candles: 'candles', lantern_post: 'lantern', sconce: 'torch' };
 export const burns = (id) => BURNS[id] ?? BURNS[id.replace(/_\d+$/, '')] ?? 'torch';                      // candles_2 burns like candles
@@ -17,7 +18,7 @@ void main() {
   vec4 v = viewMatrix * vec4(iA.xyz, 1.);
   vec2 e = vec2(iA.w * 1.5, iB.x * 1.55);
   v.xy += corner * e + vec2(0., e.y * .46);
-  v.z += .55;                                             // out of the painted logs, which stand in the same plane
+  v.z += iB.y > 3.5 ? -.03 : .55;                                             // out of the painted logs, which stand in the same plane; and behind the blade it is on
   vP = corner * e + vec2(0., e.y * .46); vB = iB; vW = iA.w;
   gl_Position = projectionMatrix * v;
 }`;
@@ -38,9 +39,9 @@ float heat(vec2 p, float W, float H, float t, float s) {
   return I * .90 * smoothstep(-.12, .12, y) - .34 * (1. - smoothstep(-.05, .13, y));
 }
 void main() {
-  vec2 p = vP; float s = vB.z, t = uTime * (.9 + .2 * fract(s * 7.3)) + s * 13., H = vB.x * vB.w, q = -1., W = vW * .5;
-  if (vB.y < .5) q = max(heat(p, W, H, t, s), max(heat(p - vec2(-W * .55, -.02), W * .5, H * .55, t * 1.17, s + .31), heat(p - vec2(W * .6, -.015), W * .45, H * .62, t * .93, s + .67)) - .04);
-  else if (vB.y < 1.5) q = heat(p, W, H, t, s);
+  vec2 p = vP; float s = vB.z, t = uTime * (.9 + .2 * fract(s * 7.3)) + s * 13., H = vB.x * vB.w, q = -1., W = vW * .5, black = step(2.5, vB.y), kind = vB.y - 3. * black;
+  if (kind < .5) q = max(heat(p, W, H, t, s), max(heat(p - vec2(-W * .55, -.02), W * .5, H * .55, t * 1.17, s + .31), heat(p - vec2(W * .6, -.015), W * .45, H * .62, t * .93, s + .67)) - .04);
+  else if (kind < 1.5) q = heat(p, W, H, t, s);
   else {                                                                   // one wick
     float y = p.y / H; p.x += (texture2D(uNoise, vec2(t * .21, s)).r - .5) * .05 * max(y, 0.);
     float d = (y < .25 ? sqrt(max(0., 1. - pow((.25 - y) / .3, 2.))) : pow(max(0., 1. - (y - .25) / .75), .8)) * vW * .42 - abs(p.x);
@@ -50,6 +51,7 @@ void main() {
   if (q < .05) discard;
   vec3 c = q < .13 ? vec3(.30, .055, .02) : q < .25 ? vec3(.58, .15, .035) : q < .40 ? vec3(.86, .33, .07) : q < .57 ? vec3(.98, .55, .15) : q < .76 ? vec3(1., .77, .34) : vec3(1., .95, .74);
   float a = q < .13 ? .35 : q < .25 ? .62 : q < .40 ? .85 : 1., k = 1. - uDark;
+  if (black > .5) { c = q < .15 && (kind < .5 || p.y > H * .34) ? vec3(.50, .47, .39) * (.55 + .7 * texture2D(uNoise, p * 6. + s).g) : vec3(0.); a = 1.; k = 1.; gl_FragColor = vec4(c, a); return; }      // it is the edge of what is missing that one sees
   gl_FragColor = vec4(c * a * k, a * .92 * k);
 }`;
 

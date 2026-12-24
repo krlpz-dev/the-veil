@@ -3,6 +3,7 @@ import { CELL } from './atlas.js';
 import { J } from '../../anim/skeleton.js';
 import { lightUniforms } from './lighting.js';
 import { clamp, lerp } from '../../core/mathx.js';
+import { MORE } from './blacker.js';
 
 // What is seen of black magic once it has left the hand: it reads the numbers that each work keeps (game/works.js). Nothing in here gives light.
 // What is black cannot be seen in the night. Wherever it touches the picture, the picture is torn, and it is the bare fibre of it, one or two dots wide, that draws the shape.
@@ -15,7 +16,7 @@ const h1 = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 4375.85; return v - Ma
 export class Black {
   constructor() { this.list = []; this.late = []; this.pits = lightUniforms.uPit.value; }
   add(w) { if (!w || !this[w.id]) return; const v = { w, t: 0, seed: R() * 50, dead: 0 }; if (w.id === 'noon') v.pit = this.pits.find((p) => !this.list.some((o) => o.pit === p)) || this.pits[0]; this.list.push(v); }
-  clear() { this.list.length = 0; for (const p of this.pits) p.z = 0; }
+  clear() { for (const v of this.list) for (const f of v.fires || []) f.remove(); this.list.length = 0; for (const p of this.pits) p.z = 0; }
   draw(B, dt, time) {
     for (let i = this.list.length - 1; i >= 0; i--) { const v = this.list[i]; v.t += dt; if (v.w.over) v.dead += dt; if (this[v.w.id](B, v, dt, time) === false) { if (v.pit) v.pit.z = 0; this.list.splice(i, 1); } }
   }
@@ -86,3 +87,4 @@ export class Black {
   // ---- a silence is laid over the whole picture (post.js)
   hush(B, v) { return !v.w.over; }
 }
+Object.assign(Black.prototype, MORE);

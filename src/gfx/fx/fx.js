@@ -33,7 +33,7 @@ const wrap = (v, s) => v - Math.floor(v / s + 0.5) * s;
 export class Fx {
   constructor(stage) {
     this.stage = stage; this.time = 0; this.wind = 0.4; this.biome = 'foret';
-    this.parts = new Particles(600); this.batch = new Batch(1400); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.souls = new Souls(this); this.voids = new Voids(); this.field = new Field(); this.black = new Black(); this.crows = new Crows(); this.rift = new Rift(stage);
+    this.parts = new Particles(600); this.batch = new Batch(1400); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.souls = new Souls(this); this.voids = new Voids(); this.field = new Field(); this.black = new Black(); this.black.flames = this.flames; this.crows = new Crows(); this.rift = new Rift(stage);
     this.parts.onLand = (i, vx, vy, vz) => this._land(i, vx, vy, vz);
     this.struck = { x: 0, y: 0, z: 0, t: 9 };                                   // where the last true blow went in, and how long ago
     this.glintsN = 0; this.gl = Array.from({ length: GLINTS }, () => ({ on: false, x: 0, y: 0, z: 0, size: 1, t: 0, dur: 0.12, kind: 0, rot: 0 }));

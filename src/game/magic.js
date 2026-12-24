@@ -42,8 +42,8 @@ export class Magic {
     const t = this.which(place); if (!t) return null;
     if (!this.ready(t)) { this.ctx.bus.emit('cast', { hero: who, thing: t, id: t.id, what: 'deaf', empty: !(t.uses > 0) }); return null; }
     const bone = t.kind === 'bone', id = bone ? BONES[t.id].spell : t.id, def = SPELLS[id], { power, wind } = this.skill, target = def.self ? null : this.aim(who, def.reach, px, py);
-    if (def.needs && !target) { this.ctx.bus.emit('cast', { hero: who, thing: t, id, what: 'deaf', nobody: true }); return null; }
-    return { thing: t, id, def, bone, target, at: def.how === 'down' && !def.self ? this.spot(who, def.reach, target, px, py) : null, yaw: target ? yawOf(target.x - who.x, target.z - who.z) : this.point(who, px, py), t: 0, power, wind: def.wind * wind, rest: def.rest, sent: false };
+    if ((def.needs && !target) || (def.wide && def.needs && !this.ctx.enemies.some((e) => e !== target && e.alive && !e.hidden && Math.hypot(e.x - target.x, e.z - target.z) < def.wide))) { this.ctx.bus.emit('cast', { hero: who, thing: t, id, what: 'deaf', nobody: true }); return null; }
+    return { thing: t, id, def, bone, target, at: def.goes || (def.how === 'down' && !def.self) ? this.spot(who, def.reach, target, px, py, def.goes ? def.reach : AHEAD) : null, yaw: target ? yawOf(target.x - who.x, target.z - who.z) : this.point(who, px, py), t: 0, power, wind: def.wind * wind, rest: def.rest, sent: false };
   }
   // Whom it is for: whoever is under the finger, else the one his eyes are on, else the nearest who wants him, else whoever is in front of him and has not seen him.
   aim(who, reach, px, py) {
@@ -58,9 +58,9 @@ export class Magic {
   point(who, px, py) { const g = px > 0 ? this.ctx.stage.toGround?.(px, py) : null, x = g ? g.x - who.x : 0, z = g ? g.z - who.z : 0; return Math.hypot(x, z) > AWAY ? yawOf(x, z) : who.yaw; }
 
   // The place on the ground where it is to open: under whoever it is for, else under the finger, else a few steps ahead.
-  spot(who, reach, target, px = 0, py = 0) {
+  spot(who, reach, target, px = 0, py = 0, ahead = AHEAD) {
     const g = !target && px > 0 ? this.ctx.stage.toGround?.(px, py) : null; let x = (target || g || who).x - who.x, z = (target || g || who).z - who.z; const l = Math.hypot(x, z);
-    if (!target && l < AWAY) return { x: who.x + Math.sin(who.yaw) * AHEAD, z: who.z + Math.cos(who.yaw) * AHEAD }; const k = l > reach ? reach / l : 1; return { x: who.x + x * k, z: who.z + z * k };
+    if (!target && l < AWAY) return { x: who.x + Math.sin(who.yaw) * ahead, z: who.z + Math.cos(who.yaw) * ahead }; const k = l > reach ? reach / l : 1; return { x: who.x + x * k, z: who.z + z * k };
   }
 
   // It leaves him, and it is spent. Whoever it was for has gone on moving in the meantime, or somebody else has put him down.

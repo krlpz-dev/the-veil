@@ -39,12 +39,12 @@ export class Player {
     this.manner = new Manner();                                      // how he fights: what will be left of it in his body
     this.using = null; this.cures = [];                              // what he is drinking, eating or tying; what goes on working in him: { left (seconds), rate }
     this.casting = null;                                             // what his open hand is calling: game/magic.js
-    this.unseen = 0; this.cloak = null; this.mire = 1;               // what it has done to him: seconds during which nobody sees him, what he wears over himself, what is left of his steps in it
+    this.unseen = 0; this.cloak = null; this.brand = null; this.mire = 1;               // what it has done to him: seconds during which nobody sees him, what he wears over himself, what is left of his steps in it
     this.revive();
   }
 
   revive() {
-    this.light = 1; this.alive = true; this.phase = 'free'; this.iframe = false; this.loading = false; this.held = false; this.unseen = 0; this.cloak = null; this.mire = 1;
+    this.light = 1; this.alive = true; this.phase = 'free'; this.iframe = false; this.loading = false; this.held = false; this.unseen = 0; this.cloak = null; this.brand = null; this.mire = 1;
     this.want = null; this.wantT = 0; this.wantX = this.wantZ = 0; this.waiting = 0;
     this.second = null; this.side = 0; this.sideT = 0; this.lx = this.ly = 0; this.dodgeT = 0; this.restT = 0; this.parryT = 0; this.open = 0;
     this.breath = 1; this.winded = false; this.breathT = 0; this.gaspT = 0;
@@ -383,7 +383,8 @@ export class Player {
   land(contact, a, echo, who = this) {
     const { kit, relics } = this.ctx; let mods = relics ? relics.modsFor(this, contact.target, a, echo) : this.mods;
     const w = this.weaponDef, t = !echo && w.lasts && contact.edge === 'blade' && !this.snapped ? this.ctx.things?.get('held') : null, n = t ? this.costs(contact) : 0, last = n && (t.left ?? w.lasts) <= n; if (last) mods = { ...mods, forceTrue: true };
-    const r = kit.applyHit(who, contact.target, contact, a.move, w, mods);
+    if (this.brand) mods = { ...mods, dmg: (mods.dmg ?? 1) * this.brand.sharp };
+    const r = kit.applyHit(who, contact.target, contact, a.move, w, mods); this.brand?.bites(contact.target, r);
     if (w.tines && r?.kill && r.truth && !r.void) this.pin(contact);
     relics?.onHit(contact, r, a, echo); if (n && r && r.kind !== 'none' && r.kind !== 'dodge') this.tire(t, n, contact, r);
     return r;

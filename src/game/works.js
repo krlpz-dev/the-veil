@@ -1,20 +1,22 @@
 import { J, SEG } from '../anim/skeleton.js';
 import { bus } from '../core/bus.js';
 import { clamp, smooth, wrapPi, yawOf } from '../core/mathx.js';
+import { MORE } from './darker.js';
 
 // What each piece of black magic does once it has left the hand. (ctx, who, def, call) => { step(dt): false when it is over, end() }, or nothing when it is already done.
 // Every wound goes through applyHit, like any other one: it only has no blade, and nothing can be put in its way.
 // Somebody else may have called it, on another phone (src/net/net.js): then his own phone does what it does, and here it is only seen. Those of STAYS remain in the place, and each phone lets them act on the dead it moves.
 // What is seen of them is drawn from the numbers they keep: src/gfx/fx/black.js. What is heard, and what is felt in the hand: juice.js, on 'work'.
-export const STAYS = new Set(['noon', 'hush']);
+export const STAYS = new Set(['noon', 'hush', 'wave', 'double', 'hands']);
 const RUN = 0.12, OPEN = 0.3, CLOSE = 0.55;              // the tear, seconds: from his hand to its end, wide open, shut again
 const OUT = 0.1, TAUT = 0.07, PULL = 0.28, FALLS = 0.45; // the thread: until it has him, until it is stretched, until he is there, until it lies on the ground
 const GAPES = 0.4, SHUTS = 0.7, MIRE = 0.6, COLD = 0.035; // the noon: until it is open, until it is shut; what is left of his own steps in it, and the light it takes from him every second
-const contact = (target, x, y, z, ux, uz, seg = SEG.torso) => ({ target, seg, t: 0, speed: 12, along: 0.5, edge: 'void', point: { x, y, z }, vel: { x: ux * 12, y: 0, z: uz * 12 } });
-const HEAVY = 4, STOUT = 1.5;                            // how many men it weighs: what does not come all the way
+export const contact = (target, x, y, z, ux, uz, seg = SEG.torso) => ({ target, seg, t: 0, speed: 12, along: 0.5, edge: 'void', point: { x, y, z }, vel: { x: ux * 12, y: 0, z: uz * 12 } });
+export const HEAVY = 4;
+const STOUT = 1.5;                                       // how many men it weighs: what does not come all the way
 
 // The palm he holds out, or where it would be.
-const vec = (x, y, z) => ({ x, y, z, set(a, b, c) { this.x = a; this.y = b; this.z = c; return this; } });
+export const vec = (x, y, z) => ({ x, y, z, set(a, b, c) { this.x = a; this.y = b; this.z = c; return this; } });
 export function palm(who, o = vec(0, 0, 0)) { o.set(who.x + Math.sin(who.yaw) * 0.55, 1.25, who.z + Math.cos(who.yaw) * 0.55); who.body?.hand?.(o, 'L'); return o; }
 // The middle of somebody's chest.
 export function heart(e, o = vec(0, 0, 0)) { o.set(e.x, e.low ? 0.35 : 1.15, e.z); if (e.body?.ready) e.body.at?.(o, J.Spine01); return o; }
@@ -122,6 +124,7 @@ export const WORKS = {
     };
     return w;
   },
+  ...MORE,
 };
 
 // He is pulled as far as an arm and a blade from whoever holds the thread, and turned towards him on the way.

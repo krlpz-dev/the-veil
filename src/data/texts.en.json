@@ -1345,6 +1345,46 @@
       "name": "Hush",
       "line": "A sewn mouth, and silence falls around the page.",
       "effect": "Nearby enemies stop for a while, unless they are touched."
+    },
+    "flame": {
+      "name": "Black Flame",
+      "line": "A black flame that does not light the page.",
+      "effect": "Sets your weapon on black fire for a while, and its blows burn enemies."
+    },
+    "pyre": {
+      "name": "Black Pyre",
+      "line": "A man standing in the middle of black flames.",
+      "effect": "Sets an enemy on black fire, which spreads to those who come near him."
+    },
+    "wave": {
+      "name": "Black Wave",
+      "line": "Black circles that seem to move on the page.",
+      "effect": "Pushes back all the enemies around you."
+    },
+    "step": {
+      "name": "Hollow Step",
+      "line": "Footprints that stop in the middle of the page.",
+      "effect": "You disappear and come back a few steps further on."
+    },
+    "leech": {
+      "name": "Cold Hand",
+      "line": "An open hand, drawn in frost.",
+      "effect": "Takes the warmth of an enemy, which heals you and slows him."
+    },
+    "double": {
+      "name": "Empty Shadow",
+      "line": "A black shape that looks like you.",
+      "effect": "Leaves a shadow behind that draws enemies and tears apart when they touch it."
+    },
+    "knot": {
+      "name": "Shared Wound",
+      "line": "Three figures tied by the same thread.",
+      "effect": "Ties up to three enemies together, and a wound to one hurts the others."
+    },
+    "hands": {
+      "name": "Black Hands",
+      "line": "Black hands that come out of the bottom of the page.",
+      "effect": "Hands come out of the ground and hold enemies by the legs."
     }
   },
   "BONES": {
@@ -1377,6 +1417,46 @@
       "name": "Black Ear Bone",
       "line": "A small black bone that muffles the sounds around it.",
       "effect": "Break it to stop nearby enemies for a while, once."
+    },
+    "bone_flame": {
+      "name": "Black Shin",
+      "line": "A black shin bone, charred at both ends.",
+      "effect": "Break it to set your weapon on black fire, once."
+    },
+    "bone_pyre": {
+      "name": "Black Skull",
+      "line": "A black skull with smoke in its eyes.",
+      "effect": "Break it to set an enemy on black fire, once."
+    },
+    "bone_wave": {
+      "name": "Black Breastbone",
+      "line": "A black breastbone that shakes in your hand.",
+      "effect": "Break it to push back all the enemies around you, once."
+    },
+    "bone_step": {
+      "name": "Black Heel",
+      "line": "A black heel bone that leaves no mark on the ground.",
+      "effect": "Break it to come back a few steps further on, once."
+    },
+    "bone_leech": {
+      "name": "Black Tooth",
+      "line": "A black tooth, so cold that it burns the fingers.",
+      "effect": "Break it to take the warmth of an enemy, once."
+    },
+    "bone_double": {
+      "name": "Black Hip",
+      "line": "A black hip bone that casts two shadows.",
+      "effect": "Break it to leave a shadow behind, once."
+    },
+    "bone_knot": {
+      "name": "Black Tailbone",
+      "line": "A few black bones that cannot be pulled apart.",
+      "effect": "Break it to tie up to three enemies together, once."
+    },
+    "bone_hands": {
+      "name": "Black Hand",
+      "line": "The bones of a black hand that closes slowly.",
+      "effect": "Break it to hold enemies by the legs, once."
     }
   },
   "MIND": {

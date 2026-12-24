@@ -4,6 +4,7 @@
     tools/ui_magic.py                                   takes them small, for things.webp
 
 Nobody sees a bone from far away: each of them has to be known at a glance. A rib with its broken end, the three bones of a finger, a vertebra from above, a jaw with the teeth it has left, a shoulder blade, and the smallest bone there is, a stirrup out of an ear.
+Then a shin charred at both ends, a skull without its jaw, a breastbone, a heel, a tooth, half of a pair of hips, a tailbone and a whole hand.
 """
 import json, os, sys
 import cv2
@@ -91,8 +92,60 @@ def stirrup(P):                                         # y is its height, the p
     return melt([bow, plate, head], .06)
 
 
+def shin(P):                                            # charred at both ends: they are eaten away
+    b = chain(P, [(-.52, -.80, 0), (-.30, -.34, .05), (.02, .14, .06), (.40, .74, 0)], [.150, .098, .088, .115], .06); head = melt([ball(P, (-.63, -.82, .02), (.19, .15, .18)), ball(P, (-.43, -.90, .0), (.17, .13, .17))], .06); foot = melt([ball(P, (.42, .82, .0), (.16, .13, .15)), ball(P, (.55, .84, .05), (.09, .15, .09))], .05)
+    d = melt([b, head, foot], .08); d = smax(d, -(rod(P, (-.40, -.62, .24), (.10, .22, .22), .06, .03)), .05); eat = .05 * np.clip(np.abs(P[..., 1]) - .55, 0, 1) * 3 * (np.sin(P[..., 0] * 31) * np.sin(P[..., 1] * 27 + 1) + .6 * np.sin(P[..., 2] * 33)); return (d + eat) * .85
+
+
+def skull(P):
+    d = melt([ball(P, (0, -.30, -.10), (.54, .50, .60)), ball(P, (0, .18, .22), (.40, .34, .34)), rod(P, (-.42, .10, .20), (-.20, .20, .46), .09, .08), rod(P, (.42, .10, .20), (.20, .20, .46), .09, .08), box(P, (0, .46, .32), (.24, .14, .16), .08)], .09); d = smin(d, chain(P, [(-.42, -.12, .42), (-.20, -.17, .56), (0, -.12, .57), (.20, -.17, .56), (.42, -.12, .42)], [.045, .05, .04, .05, .045], .03), .05)
+    for s in (-1, 1): d = smax(d, -ball(P, (s * .205, .06, .58), (.150, .155, .42)), .02)
+    d = smax(d, -melt([rod(P, (0, .20, .62), (-.05, .30, .60), .035, .055), rod(P, (0, .20, .62), (.05, .30, .60), .035, .055)], .02), .02); teeth = []
+    for i, a in enumerate(np.linspace(-1.0, 1.0, 8)):
+        if i in (1, 6): continue
+        c = (.235 * np.sin(a), .64, .27 + .22 * np.cos(a)); teeth.append(box(spin(P, c, 1, -a), c, (.034, .085, .03), .02))
+    return np.minimum(d, np.minimum.reduce(teeth)) * .9
+
+
+def sternum(P):
+    top = melt([box(P, (0, -.62, 0), (.30, .19, .085), .08), ball(P, (-.30, -.72, 0), (.13, .12, .10)), ball(P, (.30, -.72, 0), (.13, .12, .10))], .08); top = smax(top, -ball(P, (0, -.90, 0), (.15, .12, .3)), .04); body = box(P, (0, .08, .02), (.165, .50, .07), .065); tip = rod(P, (0, .56, .02), (.03, .92, -.03), .085, .035); d = melt([top, body, tip], .05)
+    ribs = [rod(P, (s * .15, y, .02), (s * (.44 - .04 * i), y - .09 + .05 * i, -.06), .062, .050 - .004 * i) for s in (-1, 1) for i, y in enumerate((-.34, -.10, .14, .37)) if (s, i) != (1, 2)]; return melt([d] + ribs, .045)
+
+
+def heel(P):
+    d = melt([ball(P, (-.40, .10, 0), (.40, .42, .30)), box(P, (.10, -.02, .0), (.42, .22, .20), .15), ball(P, (.52, .02, .04), (.24, .26, .24)), rod(P, (-.02, -.26, .10), (.22, -.36, .20), .15, .11)], .11); d = smax(d, -ball(P, (.72, .0, .16), (.16, .20, .22)), .03); d = smax(d, -rod(P, (-.05, .36, .30), (.36, .24, .32), .10, .07), .05); d = smax(d, -ball(P, (.02, -.48, .22), (.22, .13, .20)), .03); return d * .9
+
+
+def tooth(P):
+    crown = melt([box(P, (0, -.40, 0), (.36, .24, .30), .15)] + [ball(P, (x, -.66, z), (.19, .10, .17)) for x, z in ((-.18, .14), (.19, .12), (-.17, -.14), (.18, -.14))], .10); crown = smax(crown, -ball(P, (0, -.76, .02), (.09, .10, .14)), .05)
+    neck = box(P, (0, -.10, 0), (.27, .12, .21), .13); a = chain(P, [(-.17, .0, .03), (-.27, .42, .05), (-.20, .90, .02)], [.150, .115, .035], .05); b = chain(P, [(.17, .0, .03), (.29, .38, .03), (.33, .78, -.02)], [.150, .110, .035], .05); return melt([crown, neck, a, b], .06)
+
+
+def hip(P):
+    wing = ball(spin(P, (-.10, -.44, 0), 2, .3), (-.10, -.44, 0), (.60, .44, .16)); wing = smax(wing, -ball(P, (-.14, -.46, .34), (.50, .36, .27)), .04); rim = chain(P, [(-.66, -.36, .02), (-.50, -.74, .04), (-.10, -.90, .04), (.30, -.76, .06), (.48, -.46, .10)], [.055, .07, .075, .07, .06], .04)
+    ring = np.hypot(np.hypot((P[..., 0] - .12) / .30, (P[..., 1] - .52) / .27) * .285 - .285, P[..., 2] * .8) - .092; cup = smax(ball(P, (.22, .06, .10), (.27, .27, .22)), -ball(P, (.27, .06, .30), (.175, .175, .19)), .03); foot = ball(P, (-.08, .84, .0), (.20, .12, .13)); return melt([wing, rim, ring, cup, foot], .07) * .85
+
+
+def tail(P):
+    at = [(-.24, -.62, 0, .29), (-.12, -.30, .07, .245), (.01, -.01, .10, .20), (.12, .24, .08, .160), (.19, .44, .02, .125), (.20, .61, -.05, .092)]; out = []
+    for i, (x, y, z, r) in enumerate(at):
+        q = spin(P, (x, y, z), 2, -.46 + .10 * i); out.append(smax(box(q, (x, y, z), (r * 1.02, r * .60, r * .70), r * .40), -ball(q, (x, y, z + r * .95), (r * .55, r * .24, r * .42)), .02))
+        if i < 3: out[-1] = smin(out[-1], np.minimum(rod(q, (x - r * .8, y, z), (x - r * 1.55, y - r * .34, z), r * .28, r * .13), rod(q, (x + r * .8, y, z), (x + r * 1.55, y - r * .34, z), r * .28, r * .13)), .04)
+    return melt(out, .022)
+
+
+def hand(P):
+    d = []
+    for i, (x, ang, l, y) in enumerate(((-.36, -.34, .80, .16), (-.13, -.11, .96, .08), (.10, .10, .90, .10), (.32, .32, .72, .18))):
+        u = np.array([np.sin(ang), -np.cos(ang)]); a = np.array([x * .62, .56]); b = np.array([x, y]); r = .066 - .003 * i; d.append(phalanx(P, (*a, .02), (*b, .07), r * 1.12)); c = b + u * .035; z = .08
+        for j, (k, last) in enumerate(((.45, False), (.30, False), (.21, True))): e = c + u * l * k; d.append(phalanx(P, (*c, z), (*e, z - .03 - .06 * j), r * (1 - .13 * j), last)); c = e + u * .03; z -= .03 + .06 * j
+    d += [phalanx(P, (-.26, .66, .06), (-.52, .38, .14), .076), phalanx(P, (-.545, .345, .14), (-.72, .06, .12), .064), phalanx(P, (-.735, .03, .11), (-.80, -.17, .06), .052, True)]
+    d += [ball(P, (x, y, .02), (.095, .085, .085)) for x, y in ((-.20, .74), (-.05, .69), (.10, .70), (.22, .76), (-.10, .87), (.09, .88))]; return np.minimum.reduce(d) * .9
+
+
 # shape, then how it is turned: round what looks at it, forward, to the side; how large; what is worn off
-BONE = {'tear': (rib, .10, -.42, .10, 1.0), 'thread': (finger, .04, -.30, 0, 1.0), 'noon': (vertebra, .20, -.16, .16, 1.0), 'rubbed': (jaw, -.05, -.42, -.70, .98), 'cloth': (blade, -.10, -.20, -.22, .90), 'hush': (stirrup, .16, -.42, -.40, .98)}
+BONE = {'tear': (rib, .10, -.42, .10, 1.0), 'thread': (finger, .04, -.30, 0, 1.0), 'noon': (vertebra, .20, -.16, .16, 1.0), 'rubbed': (jaw, -.05, -.42, -.70, .98), 'cloth': (blade, -.10, -.20, -.22, .90), 'hush': (stirrup, .16, -.42, -.40, .98),
+        'flame': (shin, -.06, -.14, .20, .96), 'pyre': (skull, .10, -.12, .46, 1.08), 'wave': (sternum, .12, -.16, .24, 1.0), 'step': (heel, -.10, -.22, .22, 1.02), 'leech': (tooth, .14, -.30, .34, 1.0), 'double': (hip, -.06, -.10, -.22, .96), 'knot': (tail, 0, -.12, .20, 1.0), 'hands': (hand, .04, -.10, .16, .98)}
 
 
 def field(n, cells, seed): r = np.random.default_rng(seed).normal(0, 1, (cells + 3, cells + 3)).astype(F); return cv2.resize(r, (n, n), interpolation=cv2.INTER_CUBIC) * .5

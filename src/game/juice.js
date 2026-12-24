@@ -1,3 +1,4 @@
+import { LATER } from './later.js';
 import { bus } from '../core/bus.js';
 import { BIOMES } from '../data/biomes.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -231,11 +232,11 @@ export class Juice {
     else if (what === 'begin') {
       if (mine) audio.duck(0.8, c.wind + 0.5); audio.stuff?.('cloth', { dur: 0.3, gain: 0.32, ...o }); this.play('whisper', { ...o, gain: 0.5, rate: 1.5 }); if (bone) audio.stuff?.('crack', { dur: 0.16, gain: 0.5, delay: c.wind * 0.6, ...o });
       if (id === 'tear' || (id === 'thread' && !c.target)) F?.open((l) => { hand(l); l.bx = h.x + Math.sin(h.yaw) * c.def.reach; l.bz = h.z + Math.cos(h.yaw) * c.def.reach; l.by = 1.12; });
-      else if (id === 'thread') F?.open((l) => { hand(l); l.bx = c.target.x; l.bz = c.target.z; l.by = 1.15; }, 0.4);
-      else if (id === 'noon' && c.at) F?.open((l) => { hand(l); l.ay = 0.35; l.bx = c.at.x; l.bz = c.at.z; l.by = 0.02; }, 0.35);
+      else if (c.target) F?.open((l) => { hand(l); l.bx = c.target.x; l.bz = c.target.z; l.by = 1.15; }, 0.4);
+      else if ((id === 'noon' || id === 'hands') && c.at) F?.open((l) => { hand(l); l.ay = 0.35; l.bx = c.at.x; l.bz = c.at.z; l.by = 0.02; }, 0.35);
     } else if (what === 'broken') { F?.close(false); audio.stuff?.('cloth', { dur: 0.2, gain: 0.35, rate: 0.8, ...o }); }
     else if (what === 'sent') {
-      F?.close(true); if (bone) { this.play('bone_break', { ...o, gain: 0.8 }); stage.fx.gibs(V.set(h.x + Math.sin(h.yaw) * 0.5, 1.2, h.z + Math.cos(h.yaw) * 0.5), W.set(0, 0.4, 0), 4, 'void'); } stage.fx.black?.add(work);
+      F?.close(true); if (bone) { this.play('bone_break', { ...o, gain: 0.8 }); stage.fx.gibs(V.set(h.x + Math.sin(h.yaw) * 0.5, 1.2, h.z + Math.cos(h.yaw) * 0.5), W.set(0, 0.4, 0), 4, 'void'); } stage.fx.black?.add(work); if (LATER[id]) LATER[id](this, { h, o, mine, work, c });
       if (id === 'tear') {
         stage.post.torn = work; if (mine) feel.stop(0.075); stage.cam.kick(-work.ux, -work.uz, 0.16); stage.cam.shake(0.05, 0.3);
         audio.stuff?.('tear', { dur: 0.26, gain: 1.1, rate: 0.62, ...o }); this.play('void_bolt', { ...o, gain: 0.75, rate: 1.1 }); this.buzz([34, 30, 12]);
@@ -249,8 +250,8 @@ export class Juice {
     }
   }
   // What has left his hand goes on, and something comes of it (game/works.js).
-  work({ hero: h, id, what, work: w, target: e }) {
-    const { stage, audio, feel, hero } = this.ctx, mine = h === hero, p = e || w.target || h, o = this.at(p.x, p.z);
+  work({ hero: h, id, what, work: w, target: e, gives }) {
+    const { stage, audio, feel, hero } = this.ctx, mine = h === hero, p = e || w.target || h, o = this.at(p.x, p.z); if (LATER[id]) { LATER[id + '_' + what]?.(this, { h, o, mine, work: w, e, p, gives }); return; }
     if (id === 'thread' && what === 'has') { this.play('hit_bone', { ...o, gain: 0.6, rate: 0.5 }); audio.leather?.('hang', { gain: 0.5, rate: 0.8 }); if (mine) feel.stop(0.05); }
     else if (id === 'thread' && what === 'pulls') { audio.stuff?.('cloth', { dur: 0.3, gain: 0.7, rate: 1.5, ...o }); audio.stuff?.('crack', { dur: 0.12, gain: 0.55, rate: 1.3, ...o }); if (mine) { const l = Math.hypot(p.x - h.x, p.z - h.z) || 1; stage.cam.kick(-(p.x - h.x) / l, -(p.z - h.z) / l, 0.12); this.buzz([10, 24, 30]); } }
     else if (id === 'noon' && what === 'has') this.play('whisper', { ...o, gain: 0.55, rate: 0.62 });
