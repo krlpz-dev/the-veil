@@ -97,6 +97,8 @@ RAW |= {
        'cordes': dict(src='vues/cordes_2.png', fix=[(.485, .857, .055, .075)], cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'puits': dict(src='vues/puits_3.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'gisants': dict(src='vues/gisants_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'coffre': dict(src='vues/coffre_4.png', cap=[(ALL, 0.88)], tone=(1.0, 0.9, 0.92)),
+       'transe': dict(src='vues/transe_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'procession': dict(src='vues/procession_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'etang': dict(src='vues/etang_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'loup_loin': dict(src='vues/loup_loin_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),

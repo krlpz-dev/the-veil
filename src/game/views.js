@@ -1,6 +1,6 @@
 import { hash, makeRng } from '../core/rng.js';
 import { AGAIN, ROAD, longAgo, opening } from '../data/seldom.js';
-import { VIEWS, painted } from '../data/views.js';
+import { HERALDS, VIEWS, painted } from '../data/views.js';
 import { reads } from './reach.js';
 
 // Now and then the night shows him something: a painting that fills the picture, and goes (src/ui/vision.js). Which one depends on where he is, where he comes from, what stands in front of him and what has just happened to him: src/data/views.js.
@@ -10,6 +10,7 @@ const GAP = 40, FIRST = 25, SEES = 9, NEAR = 5, GRACE = 0.9;                    
 const OFTEN = { land: 0.5 };                                                     // once it is time for one: how often it comes there. He is always coming into some country, and that would leave nothing for the others
 const WAITS = { land: 9, hunt: 4, learnt: 8, rift: 5, after: 8 };                // seconds: later than that it has nothing to do with it any more
 const LATER = { land: [0.8, 1.6], after: [1.2, 2] };                             // seconds before it comes
+const HERALD = { after: 0.7, left: 12 };                                         // seconds before the one that announces a place comes, and until it is too late for it
 const FIGHT = new Set(['meets', 'hunt', 'rift']), MANY = 4;                      // these come while somebody is after him; how many dead are many
 
 export class Views {
@@ -49,6 +50,7 @@ export class Views {
   enter(build) {
     this.came = this.land; this.land = build.biome; this.here = false; this.wish = null; this.kept.clear(); this.scene = null; this.faces(build.spawns);
     if (this.sure && VIEWS[this.sure] && !this.told) { this.told = true; this.wish = Object.assign(this.brings(this.sure), { after: 1, left: 60 }); return; }
+    const herald = HERALDS[this.ctx.node?.rare]; if (herald) { this.here = true; const w = (this.wish = { ...HERALD, art: herald, ready: false }); Promise.resolve(this.ctx.ui.brings?.(herald)).then((r) => { w.ready = r !== null; }, () => {}); return; }
     const { marks: m } = build; if (m?.meet || m?.trader || m?.knight || this.ctx.node?.rare) { this.here = true; return; } if (build.kind === 'depart') return;
     const id = build.landmark && this.picks('scene'); if (id) this.scene = this.brings(id); else if (this.came !== this.land && build.kind !== 'silence' && build.kind !== 'feu') this.asks('land');
   }
@@ -58,7 +60,7 @@ export class Views {
     const { run, wish } = this, { hero, ui, director, net } = this.ctx; if (run.state !== 'place' || !run.playing || run.g.paused) return; this.since += dt;
     if (wish) { wish.after -= dt; if (wish.after <= 0 && (wish.left -= dt) <= 0) this.wish = null; }
     if (ui.busy || run.co.busy || run.leaving || !hero.alive || hero.phase !== 'free' || director.holders.length) return; const quiet = director.engaged === 0;
-    if (this.wish && this.wish.after <= 0 && this.wish.ready && (quiet || (!net?.busy && FIGHT.has(VIEWS[wish.id].when)))) { this.wish = null; this.shows(wish.id); return; }
+    if (this.wish && this.wish.after <= 0 && this.wish.ready && (quiet || (!net?.busy && FIGHT.has(VIEWS[wish.id]?.when)))) { this.wish = null; if (wish.art) { this.since = 0; run.script(this.opens(null, { art: [wish.art], pace: 'herald' })); } else this.shows(wish.id); return; }
     if ((this.look -= dt) > 0) return; this.look = 0.15; if (net?.busy || this.sure) return;
     if (this.scene?.ready && quiet && !this.here && this.since > GAP) { const { x, z } = this.ctx.build.landmark; if (Math.hypot(x - hero.x, z - hero.z) < NEAR) { this.shows(this.scene.id); return; } }
     for (const e of this.ctx.enemies) {
@@ -67,8 +69,8 @@ export class Views {
     }
   }
   shows(id) { this.here = true; this.wish = this.scene = null; this.since = 0; this.shown.add(id); this.run.script(this.opens(id)); }
-  *opens(id) {
-    const { run } = this, { hero, ui, director, kit } = this.ctx, v = VIEWS[id]; run.hold(); if (!run.tried) { run.g.remember(kit.meta.sees, id); run.g.remember(kit.meta.rests); }
+  *opens(id, v = VIEWS[id]) {
+    const { run } = this, { hero, ui, director, kit } = this.ctx; run.hold(); if (id && !run.tried) { run.g.remember(kit.meta.sees, id); run.g.remember(kit.meta.rests); }
     yield* reads(run, ui.vision({ art: v.art, pace: v.pace }), () => hero.alive && hero.phase === 'free'); director.mercy = Math.max(director.mercy, director.time + GRACE); run.release();
   }
 }

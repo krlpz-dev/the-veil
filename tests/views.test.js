@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import SCENES from '../src/data/scenes.json' with { type: 'json' };
-import { RESTS, VIEWS, painted } from '../src/data/views.js';
+import { PLACES as RARE } from '../src/data/seldom.js';
+import { HERALDS, RESTS, VIEWS, painted } from '../src/data/views.js';
 import { PAINTED } from '../src/game/lake.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { LANDS } from '../src/data/biomes.js';
@@ -28,7 +29,7 @@ test('every view is painted, and stands somewhere it can happen', () => {
     for (const l of [...(v.lands || []), ...(v.from || [])]) assert.ok(LANDS.includes(l), `${id}: ${l}`); for (const w of v.who || []) assert.ok(ENEMIES[w], `${id}: ${w}`); assert.equal(v.when === 'meets', !!v.who, id);
     assert.equal(v.when === 'scene', !!v.scenes, id); for (const k of v.scenes || []) { const [l, n] = k.split('_'); assert.ok(PLACES[l]?.[n], `${id}: ${k}`); }
   }
-  const used = new Set([...Object.values(VIEWS).flatMap((v) => v.art), ...PAINTED, 'dame_dague']); for (const n of RESTS) { assert.ok(!used.has(n), n); assert.ok(file(`scene_${n}`) && SCENES[n], n); used.add(n); } for (const [n, d] of Object.entries(SCENES)) if (d.travel && n !== 'nave' && n !== 'crypte' && !n.startsWith('scholars')) assert.ok(used.has(n), `${n} is never shown`);
+  const used = new Set([...Object.values(VIEWS).flatMap((v) => v.art), ...PAINTED, 'dame_dague', ...Object.values(HERALDS)]); for (const n of RESTS) { assert.ok(!used.has(n), n); assert.ok(file(`scene_${n}`) && SCENES[n], n); used.add(n); } for (const [n, d] of Object.entries(SCENES)) if (d.travel && n !== 'nave' && n !== 'crypte' && !n.startsWith('scholars')) assert.ok(used.has(n), `${n} is never shown`);
 });
 
 test('he comes into another country and sees it once, one view in one place', async () => {
@@ -59,4 +60,15 @@ test('a landscape waits until nobody is after him, and never comes while somebod
 
 test('the first wolf of a life is seen as one, but not when there are several players', async () => {
   for (const net of [null, { busy: true }]) { const w = world({ spawns: [{ type: 'loup' }], net }); w.v.land = 'foret'; w.v.enter(w.ctx.build); w.v.wish = null; w.v.since = 99; w.ctx.enemies = [{ type: 'loup', alive: true, d: 5 }]; w.ctx.director.engaged = 1; await w.waits(1); assert.equal(w.shown.length, net ? 0 : 1); if (!net) assert.ok(VIEWS[w.shown[0]].who.includes('loup')); }
+});
+
+test('a place that is an event by itself is announced as soon as he comes in, every time, and nothing else is shown there', async () => {
+  for (const [place, art] of Object.entries(HERALDS)) {
+    assert.ok(RARE[place], place); assert.ok(file(`scene_${art}`) && file(`scene_${art}_map`), art);
+    for (const save of [{}, { road: { n: 0, view: 99, meet: 0, met: [], lives: {} } }]) {
+      const w = world({ kind: 'meute' }), seen = []; w.ctx.node.rare = place; Object.assign(w.ctx.meta, save); w.v.run.script = () => {}; const opens = w.v.opens; w.v.opens = function (id, v) { seen.push([id, v.art[0]]); return opens.call(this, id, v); };
+      w.v.enter(w.ctx.build); await w.waits(0.3); assert.equal(seen.length, 0); await w.waits(60); assert.deepEqual(seen, [[null, art]]); assert.equal(w.shown.length, 0);
+    }
+    const h = world({ kind: 'meute' }); let n = 0; h.ctx.node.rare = place; h.v.run.script = () => n++; h.ctx.director.engaged = 1; h.v.enter(h.ctx.build); await h.waits(20); h.ctx.director.engaged = 0; await h.waits(5); assert.equal(n, 0, 'too late: it has begun');
+  }
 });

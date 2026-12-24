@@ -12,7 +12,8 @@ import { makeGame } from './harness.js';
 const DT = 1 / 60, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), quiet = async () => { for (let i = 0; i < 4; i++) await new Promise((ok) => setImmediate(ok)); };
 const run = (g, s, each) => { for (let t = 0; t < s; t += DT) { if (each?.(t) === false) return t; g.ctx.hero.light = g.ctx.hero.maxLight || 3; g.frame(DT); } return s; };
 async function there(seed = 5) {
-  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {} } }); g.run.rare = 'cercle'; await g.run.prepare({ seed, step: 5, weapon: 'epee' }); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.state = 'place'; g.run.playing = true; const h = g.ctx.hero, { circle, rift } = g.run, c = circle.at; h.auto = null; await quiet();
+  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {} } }); g.run.rare = 'cercle'; await g.run.prepare({ seed, step: 5, weapon: 'epee' }); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.state = 'place'; g.run.playing = true; const h = g.ctx.hero, { circle, rift } = g.run, c = circle.at; h.auto = null; g.run.views.wish = null; await quiet();      // without the painting that announces it: tests/views.test.js
+ 
   const stand = (d) => { h.place(c.x, c.z + d, Math.PI); return () => { h.place(c.x, c.z + d, Math.PI); return true; }; }; return { g, h, circle, rift, c, stand, ring: () => g.ctx.enemies.filter((e) => e.spawn.trance && e.alive) };
 }
 
