@@ -51,12 +51,11 @@ void main() { vec3 p = bird(); vK = .9 / (1. + max(p.y - .3, 0.) * .2); p -= uMo
 const FRAG = /* glsl */`
 #define LIT_PLAIN
 ${LIGHT_GLSL}
-uniform float uPlume; varying vec3 vPos;
+varying vec3 vPos;
 void main() {
   vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos))); if (dot(n, uView) < 0.) n = -n;
   float moon = clamp(dot(n, uMoonDir), 0., 1.), rim = pow(1. - clamp(dot(n, uView), 0., 1.), 2.);
   vec3 c = lightAt(vPos) * (.004 + .012 * moon) + uMoon * (.010 * moon + .34 * pow(moon, 12.) + .05 * rim) * (1. - uDark);      // black, and blue where it is lit
-  if (uPlume > 0.) c += lightAt(vPos) * uPlume * (.35 + .65 * moon);
   gl_FragColor = vec4(finish(c, vec3(vPos.x, max(vPos.y, .6), vPos.z), gl_FragCoord.xy), 1.);
 }`;
 
@@ -66,7 +65,7 @@ export class Crows {
     const m = model(), g = new InstancedBufferGeometry(); this.P = new Float32Array(MAX * 4); this.A = new Float32Array(MAX * 4);
     g.setAttribute('position', new BufferAttribute(m.pos, 3)); g.setAttribute('wing', new BufferAttribute(m.wing, 3)); g.setIndex(m.idx);
     this.p = new InstancedBufferAttribute(this.P, 4).setUsage(DynamicDrawUsage); this.a = new InstancedBufferAttribute(this.A, 4).setUsage(DynamicDrawUsage); g.setAttribute('iPos', this.p); g.setAttribute('iAct', this.a); g.instanceCount = 0;
-    this.flat = null; this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...lightUniforms, uPlume: { value: 0 } }, side: DoubleSide });
+    this.flat = null; this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...lightUniforms }, side: DoubleSide });
     this.mesh = new Mesh(g, this.material); this.mesh.frustumCulled = false; this.mesh.renderOrder = 22; this.mesh.name = 'crows'; this.mesh.visible = false;
     this.list = []; this.at = null; this.onLeave = null;                                             // onLeave(crow): somebody makes a sound of it
   }
@@ -142,21 +141,5 @@ export class Crows {
       const c = L[i], s = c.size, k = i * 4; P[k] = c.x; P[k + 1] = c.y + STAND * s; P[k + 2] = c.z; P[k + 3] = c.yaw; A[k] = c.flap; A[k + 1] = c.shut; A[k + 2] = c.down; A[k + 3] = s;
     }
     this.show(n); this.p.needsUpdate = this.a.needsUpdate = true;
-  }
-}
-
-// The birds of the cliffs. They face the wind and hang there, over the sea, wings open. They never beat them, and nobody has seen them come down.
-export class Hung extends Crows {
-  constructor() { super(); this.material.uniforms.uPlume.value = 0.3; this.mesh.name = 'hung'; this.t = 0; }
-  // spots: { x, y, z, yaw } from the land itself (world/falaises.js).
-  settle(spots) { this.clear(); for (const s of (spots || []).slice(0, MAX)) { const c = this.bird(s, REST); c.shut = 0; c.size *= 1.12; c.x0 = c.x; c.z0 = c.z; c.yaw0 = c.yaw; c.slow = rr(0.7, 1.2); this.list.push(c); } }
-  // blows(x, z): how much of a gust is there. They give a little and come back to the same place.
-  step(dt, blows) {
-    this.t += dt; const { t } = this;
-    this.list.forEach((c, i) => {
-      const w = blows(c.x0, c.z0), k = t * c.slow + i * 2.4; c.sunk = damp(c.sunk || 0, w, w > (c.sunk || 0) ? 5 : 1.1, dt);
-      c.x = c.x0 + 0.1 * Math.sin(k * 0.31); c.z = c.z0 + 0.08 * Math.sin(k * 0.43) + 0.5 * c.sunk; c.y = c.y0 + 0.12 * Math.sin(k * 0.37 + 1) - 0.3 * c.sunk;
-      c.yaw = c.yaw0 + 0.07 * Math.sin(k * 0.29); c.flap = 0.16 + 0.05 * Math.sin(k * 0.8) + 0.16 * c.sunk; c.down = -0.05 - 0.12 * c.sunk;
-    });
   }
 }

@@ -1,5 +1,5 @@
 import { Mesh, BufferGeometry, BufferAttribute, ShaderMaterial, Vector4, CustomBlending, OneFactor, OneMinusSrcAlphaFactor } from 'three';
-import { lightUniforms, LIGHT_GLSL } from './light.js';
+import { lightUniforms, LIGHT_GLSL, SPRAYED } from './light.js';
 import { NONE, DEEP } from '../world/relief.js';
 
 // What goes up beside the way (world/relief.js): grass wherever it holds, bare rock wherever it does not, and the path that climbs between the two.
@@ -14,6 +14,7 @@ varying vec3 vPos, vNor; varying vec2 vOver;
 uniform sampler2DArray uGroundC, uGroundN, uStoneC, uStoneN; uniform sampler2D uNoise;
 uniform vec4 uTurf, uPath, uRock; uniform vec4 uTouch;                      // layer, gain, 1 / metres, 1 / its light. uTouch: contrast and relief of the grass, then of the earth
 ${hide}
+${SPRAYED}
 struct Paint { vec3 c, n; float h, rough; };
 Paint ground(vec4 what, vec2 touch, vec3 N, float wind) {
   vec2 uv = (vPos.xz - uGale.xy * wind * 0.16) * what.z; vec4 nh = texture(uGroundN, vec3(uv, what.x), -0.75); Paint p;
@@ -53,7 +54,7 @@ void main() {
   gBias = 0.35;
   vec3 c = shade(p.c, p.n, vPos, clamp(p.rough, 0.1, 1.0), 0.0, ao, 0.0) * mix(1.0, 0.36, vOver.x);                            // the land dies away from us
 #ifdef FALL
-  c *= exp(min(y, 0.0) * 0.22); float a = smoothstep(-5.8, -0.9, y + (big.b - 0.5) * 2.4);                                    // it melts in the mist below
+  c *= exp(min(y, 0.0) * 0.22); float a = uShaft.w > 0.0 ? sprayed(vPos) : smoothstep(-5.8, -0.9, y + (big.b - 0.5) * 2.4);                                    // it melts in the mist below
   gl_FragColor = vec4(finish(c, vec3(vPos.x, 0.0, vPos.z), gl_FragCoord.xy) * a, a);
 #else
   gl_FragColor = vec4(finish(c, vPos, gl_FragCoord.xy), 1.0);

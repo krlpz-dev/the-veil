@@ -1,12 +1,13 @@
 import { Scene, OrthographicCamera, Mesh, PlaneGeometry, ShaderMaterial, NoBlending, Vector2, Vector3, Vector4 } from 'three';
 import { clamp, damp } from '../../core/mathx.js';
 import { noiseTexture } from './noise.js';
+import { FLOCK } from '../../data/flock.js';
 
 // The last pass: from the small painted picture to the screen. Everything the eye itself does lives here.
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
-uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke; uniform float uDusk;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 a bird, 5 a candle), seconds, where in the noise
+uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke, uFlock; uniform float uDusk, uWind; uniform vec4 uBirds[5], uHangs[5];                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 spray, 5 a candle), seconds, where in the noise
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
@@ -53,13 +54,35 @@ vec3 smoke(vec3 c, float go) {
   }
   return c * (1. - uDusk * smoothstep(.62, .985, near));                        // another country lies behind it: no light comes through any more
 }
-// The shadow of a great bird. It comes down over the picture until there is nothing else, and goes on the other way: it never beats its wings. go: 0 to 1 on the way in, 1 to 2 on the way out.
-vec3 bird(vec3 c, float go) {
-  float near = 1. - abs(go - 1.), size = exp(mix(-1.7, 1.8, near * near)), a = (uPass.w - .5) * .6; vec2 at = mix(vec2(-.10, .60), vec2(0.), smoothstep(0., 1., near)) * (go > 1. ? -1. : 1.);
-  vec2 p = (vUv - .5) * vec2(uGazeS.w, 1.) - at; p = vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a)) / size; float x = abs(p.x);
-  float lead = .10 + .13 * sin(min(x * 3.6, 2.6)) - .27 * max(x - .5, 0.), chord = .25 * (1. - pow(x, 2.2) * .62) - .07 * smoothstep(.66, .74, x) * step(.45, fract(x * 11.)), wing = min(lead - p.y, p.y - lead + chord) - max(x - 1., 0.) * 4.;      // the last feathers are apart, like fingers
-  float body = .062 * sqrt(clamp(1. - pow((p.y - .02) / .33, 2.), 0., 1.)) - x, tail = min(p.y + .46, -.10 - p.y) > 0. ? .035 + (-.10 - p.y) * .30 - x : -1.;
-  float in_ = max(max(wing, body), tail), k = smoothstep(-.012, .05, in_) * .93; return mix(c * (1. - .30 * smoothstep(0., 1., near)), uAir, max(k, smoothstep(.80, .98, near)));
+// A gust lifts the sea over the edge. A bank of spray, drawn out by the wind (tools/spray.py), comes from the side of the water, and the hard light of the cliffs stands in it. Nothing is left of the land but a few of its birds, which hang where they hung:
+// they are black, and one only sees them where there is something pale behind them. Then the same wind tears the bank, and it goes in shreds, the thinnest first. go: 0 to 1 on the way in, 1 to 2 on the way out.
+float shine(vec2 p, float o) {                                                // the beams of the cliffs, as they fall across the picture: some wide, some thin, and less and less of them as they come down
+  float s = dot(p, vec2(.835, .551)), e = mix(.13, .045, p.y), a = texture2D(uNoise, vec2(s * .47 + o, .31 + o)).r, b = texture2D(uNoise, vec2(s * 1.9 - o, .77)).g;
+  return smoothstep(.53 - e, .53 + e, a) * (.30 + .70 * smoothstep(.25, .75, b)) * mix(.22, 1., p.y);
+}
+float hung(vec2 p, int i, float go, float far) {                               // one of the birds: how black it is here
+  vec4 r = uBirds[i], q = uHangs[i]; vec2 l = (p - q.xy + vec2(0., (go - 1.) * far)) / q.z, w = vec2(r.z * 2. / r.w, 1.) * .5; if (any(greaterThan(abs(l), w))) return 0.;
+  return smoothstep(.10, .60, sqrt(textureLod(uFlock, r.xy + r.zw * vec2((q.w < 0. ? -l.x : l.x) / w.x * .5 + .5, .5 - l.y), max(log2(r.w * 1024. / (q.z * uSrcSize.y)), 0.) + abs(q.w) - 1.).r));
+}
+vec3 spray(vec3 c, float go) {
+  vec2 g = floor(vUv * uSrcSize), b = (g + .5) / uSrcSize * vec2(uGazeS.w, 1.), p = vec2(uWind < 0. ? b.x : uGazeS.w - b.x, b.y); float wide = uGazeS.w, near = 1. - abs(go - 1.), in_ = 1. - pow(1. - min(go, 1.), 1.5), out_ = pow(max(go - 1., 0.), 1.15), far = in_ + out_, o = uPass.w * 7.;
+  p = vec2(p.x * .97 + p.y * .24, p.y * .97 - p.x * .24); float x = p.x - .12, head = -.40 + (wide + .95) * in_, d = dots(g) - .5, whole = smoothstep(.70, .95, near), ends = smoothstep(0., .06, go) - smoothstep(1.88, 1.99, go), behind = 0.;
+  c *= 1. - .55 * smoothstep(.30, -.25, x - head) * (1. - smoothstep(1.05, 1.7, go));                                    // it takes the light away before it is there
+  for (int i = 0; i < 3; i++) {                                                // the farthest first, small and slow
+    float f = float(i), s = 1.15 - f * .28, v = .50 + f * .30; vec2 u = vec2((p.x - far * v) * s * .62, p.y * s) + vec2(.17, .29) * (1. + f * 2.3) + o * vec2(.31, .47);
+    vec3 t = texture2D(uSmoke, u).rgb; float fine = texture2D(uSmoke, u * 2.6 + .3).r, n = texture2D(uNoise, vec2(p.x * .22 - far * v * .2 + f * .37 + o, p.y * .8 + f * .21)).r - .5;
+    float here = clamp((head - (1. - v) * .25 + n * .62 + (t.g - .5) * .42 - x) / .24, 0., 1.), lip = go < 1. ? here * (1. - here) * 4. * (1. - whole) : 0., torn = out_ * (1.14 + .35 * n) - .1 * f, a = go < 1. ? here * mix(smoothstep(.15, .85, t.g), 1., whole) : smoothstep(torn - .02, torn + .30, t.g * .82 + .18 - (1. - whole) * .1 + (fine - .5) * .2 * (1. - whole));
+    a = max(a, whole * step(f, .5)) * ends * (.90 - .22 * f); if (a > 0.) {
+      float l = (t.r * .8 + fine * .35 - .12) * (.34 + .06 * f) + shine(b + vec2(.03 * f, 0.), o + far * .03) * (.18 + .72 * t.r * (.6 + .8 * fine)) + lip * .24 * t.r; l = floor(l * 16. + d + .5) / 16.;
+      c = mix(c, mix(vec3(.034, .040, .049), uAir, l), a); behind += (1. - behind) * a;
+    }
+    c *= 1. - (i == 0 ? max(hung(b, 0, go, .03), hung(b, 1, go, .04)) * .78 : i == 1 ? max(hung(b, 2, go, .06), hung(b, 3, go, .08)) * .92 : hung(b, 4, go, .11)) * smoothstep(.45, .95, behind);
+  }
+  for (int i = 0; i < 2; i++) {                                                // drops, faster than all the rest
+    float f = float(i), s = 13. + f * 8.; vec2 q = (p - vec2(far * (2.3 + f * .6) + uPass.z * .12, uPass.z * -.03)) * s + o * 9., e = floor(q); float a = h1(e.x + e.y * 57. + f * 131.), k = h1(a * 91.7 + 1.3);
+    vec2 r = abs((fract(q) - .5 - (vec2(k, h1(k * 47.1)) - .5) * .8) / s * uSrcSize.y); if (a < .20 * smoothstep(.05, .30, near) * (1. - .55 * whole) && r.y < .7 && r.x < 1. + 3.5 * k && x < head + .10) c = mix(c, uAir * (.75 + .45 * k), .85);
+  }
+  vec2 e = vUv * 2. - 1.; return c * (1. - .42 * near * smoothstep(.15, 1.7, dot(e, e))) * (1. - uDusk * smoothstep(.62, .985, near));                        // another country lies behind it: no light comes through any more
 }
 // A candle goes out, and a moment later another one is lit, somewhere else. go: 0 to 1 on the way in, 1 to 2 on the way out.
 vec3 candle(vec3 c, float go) {
@@ -71,7 +94,7 @@ vec3 candle(vec3 c, float go) {
 // He walks out of one country and into the next. It comes from ahead, over him, and goes back ahead of him: always from the top of the picture.
 vec3 through(vec3 c, float r) {
   if (uPass.y > 4.5) return candle(c, uPass.x);
-  if (uPass.y > 3.5) return bird(c, uPass.x);
+  if (uPass.y > 3.5) return spray(c, uPass.x);
   if (uPass.y > 2.5) return smoke(c, uPass.x);
   if (uPass.y > 1.5) return mix(c, uAir, dark(uPass.x, r));
   vec2 p = vec2(vUv.x * uGazeS.w, vUv.y) + uPass.w; float k = uPass.x, up = 1. - vUv.y, side = abs(vUv.x - .5);
@@ -143,11 +166,13 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`;
 
-const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'bird', 'candle'], TURNS = ['smoke', 'bird', 'candle'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
+// The birds one still sees in the spray: where in the picture (fractions of it, from the bottom left), how large (heights of the picture), how blurred.
+const BIRDS = [[0.32, 0.40, 0.040, 0.5], [0.70, 0.29, 0.048, 0.3], [0.44, 0.68, 0.066, 0], [0.16, 0.81, 0.088, 0], [0.84, 0.60, 0.125, 0.2]];
+const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle'], TURNS = ['smoke', 'spray', 'candle'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
     this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null; this.room = 0;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
-    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uRoom: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uSmoke: { value: noiseTexture() }, uDusk: { value: 0 }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uHeave: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
+    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uRoom: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uSmoke: { value: noiseTexture() }, uDusk: { value: 0 }, uWind: { value: 1 }, uFlock: { value: noiseTexture() }, uBirds: { value: BIRDS.map(() => new Vector4()) }, uHangs: { value: BIRDS.map(() => new Vector4()) }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uHeave: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
     this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, depthTest: false, depthWrite: false, blending: NoBlending });
     this.scene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const m = new Mesh(new PlaneGeometry(2, 2), this.material); m.frustumCulled = false; this.scene.add(m);
     this.v = new Vector3(); this.size = new Vector2();
@@ -159,7 +184,17 @@ export class Post {
   // Two beats of a heart that missed one.
   hit(amount = 0.5) { this.beat = 0.0001; this.beatK = clamp(0.45 + amount * 0.8); }
   // The air of a country (data/biomes.js), k of it. dusk: 1 when it is another country that lies behind it. From one to another it changes while nothing else can be seen.
-  air(a, k, turn = 0, dusk = 0) { const U = this.uniforms, p = U.uPass.value, out = k < this.went; this.went = k; p.x = clamp(k); if (out && TURNS.includes(a?.kind) && p.x > 0) p.x = 2 - p.x; if (!a) return; p.y = AIRS.indexOf(a.kind); p.w = turn; U.uDusk.value = dusk; U.uAir.value.fromArray(a.color); }
+  air(a, k, turn = 0, dusk = 0, wind = 1) { const U = this.uniforms; U.uWind.value = wind; if (a?.kind === 'spray' && turn !== this.hung) this.hangs(turn); const p = U.uPass.value, out = k < this.went; this.went = k; p.x = clamp(k); if (out && TURNS.includes(a?.kind) && p.x > 0) p.x = 2 - p.x; if (!a) return; p.y = AIRS.indexOf(a.kind); p.w = turn; U.uDusk.value = dusk; U.uAir.value.fromArray(a.color); }
+  // The bank this land is left through, and the birds that hang in it.
+  dress(bank, flock) { const U = this.uniforms; if (bank) U.uSmoke.value = bank; if (flock) U.uFlock.value = flock; }
+  // Which birds hang in the spray this time, and where: never the same picture twice.
+  hangs(turn) {
+    this.hung = turn; const U = this.uniforms, { w, h, birds } = FLOCK; let q = turn; const dice = () => (q = (q * 9301.7 + 0.2113) % 1), side = dice() < 0.5, first = Math.floor(dice() * birds.length);
+    for (const [i, [x, y, tall, soft]] of BIRDS.entries()) {
+      const [l, t, a, c] = birds[(first + i * 7) % birds.length]; U.uBirds.value[i].set(l / w, t / h, a / w, c / h);
+      U.uHangs.value[i].set(((side ? 1 - x : x) + (dice() - 0.5) * 0.1) * U.uGazeS.value.w, y + (dice() - 0.5) * 0.09, tall * (0.85 + dice() * 0.4), (1 + soft) * (dice() < 0.5 ? -1 : 1));
+    }
+  }
   render(renderer, src, dt = 0.016, time = 0, real = Math.max(dt, 1 / 60)) {
     const U = this.uniforms, s = this.stage, w = s?.gaze;
     let hurt = this.hurt; this.quiet -= real;

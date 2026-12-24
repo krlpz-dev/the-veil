@@ -64,6 +64,12 @@ export const lightUniforms = {
 
 // A gust that goes over the land. It falls on a place at once, stays there a second and leaves; inside it the grass runs in waves. gale() says the same as the shaders, for whoever stands in it.
 export const GUST = 11.5;                              // metres from its front to its tail
+// How much of the rock is left above the spray that climbs along it: torn, and never still. Needs uNoise.
+export const SPRAYED = /* glsl */`
+float sprayed(vec3 p) {
+  vec2 q = vec2(p.x + p.z * 0.6, p.y * 0.8 - p.z * 0.3); float w = texture(uNoise, q * vec2(0.07, 0.11) + vec2(uTime * 0.006, -uTime * 0.004)).r * 0.7 + texture(uNoise, q * 0.31 + vec2(uTime * 0.011, 0.0)).g * 0.3;
+  return smoothstep(-4.4, -1.3, p.y + (w - 0.5) * 5.2);
+}`;
 export const GALE_GLSL = /* glsl */`
 uniform vec4 uGale;
 float gale(vec2 p) {

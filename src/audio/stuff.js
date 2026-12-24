@@ -12,6 +12,7 @@
 //   strike  steel along a flint, and the few sparks that jump off
 //   claws   fingers that go down the other side of a door
 //   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
+//   surf    the sea, at the foot of the rock
 //   halo    light that swells, takes everything and goes
 //   grace   a few voices on one bright chord and three small bells that climb through it, under a vault: he has reached a level
 //   tin     a few pots that touch, on somebody's back           plate   old iron that shifts on whoever walks in it
@@ -88,6 +89,12 @@ const MAKE = {
       const f2 = 2 * Math.sin((Math.PI * (620 + 900 * level * (0.6 + 0.8 * g))) / sr), h2 = x - l2 - 0.12 * b2; b2 += f2 * h2; l2 += f2 * b2;                                          // what whistles in the holes
       r += (x - r) * 0.004; a += (x - a) * 0.5; d[i] += (b1 * 1.1 + b2 * 0.16 * (0.4 + g) + r * 9 * Math.exp(-(((k - HIT) / 0.12) ** 2)) + a * 0.32 * Math.exp(-(((k - HIT) / 0.035) ** 2))) * level * (0.65 + 0.7 * g);
     }
+  },
+  // A sea that hits the foot of the rock, climbs it, and falls back in drops.
+  surf(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round(dur * sr)), HIT = 0.13, goes = (up, down) => (k) => (k < HIT ? (k / HIT) ** up : Math.exp((HIT - k) * down)) * Math.min(1, (1 - k) * 8);
+    rub(d, 0, n, sr, 90, 480, 900, (k) => 1.9 * goes(2.4, 5)(k), rnd); rub(d, 0, n, sr, 600, 5200, 260, (k) => 0.8 * goes(3.2, 3.2)(k), rnd);
+    for (let i = 0; i < 30; i++) { const k = HIT + 0.06 + 0.72 * rnd() ** 1.4; drop(d, Math.round(k * n), sr, 900 + rnd() * 1900, 0.09 * (1 - k), 0.01 + rnd() * 0.012); }
   },
   bell(d, dur, sr, rnd) {
     const f = 392 * (0.97 + rnd() * 0.06), hit = Math.round(0.01 * sr); ring(tick(30, rnd), sr, d, BELL.map(([m, a, l]) => [m * f, a, l]), 1, hit); ring(tick(30, rnd), sr, d, BELL.map(([m, a, l]) => [m * f * 1.0045, a * 0.55, l * 0.8]), 1, hit);  // two of each, that beat against one another

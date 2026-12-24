@@ -9,6 +9,8 @@ import { generateZone } from '../src/world/generate.js';
 import { heightAt } from '../src/world/relief.js';
 import { sceneNames } from '../src/world/scenes.js';
 import { gale, GUST } from '../src/gfx/light.js';
+import { SIN, COS } from '../src/gfx/camera.js';
+import { lerp } from '../src/core/mathx.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; };
@@ -22,13 +24,28 @@ function alone({ biome = 'falaises', more = null, z = 0, zone = null } = {}) {
 const place = (scene, kind, s, more) => generateZone({ biome: 'falaises', scene, kind, step: 4, budget: 5, seed: (s * 2654435761 + 17) >>> 0, exits: [{ side: 'only', next: 'meute', to: 'a' }], depth: 0, ...more }, {});
 
 test('every place of the cliffs has the sea on one side and the land on the other, and what stands up there stands on it', () => {
-  let above = 0, birds = 0; for (const scene of sceneNames('falaises', 'solitude', 1)) for (let s = 1; s <= 4; s++) {
+  let above = 0; for (const scene of sceneNames('falaises', 'solitude', 1)) for (let s = 1; s <= 4; s++) {
     const z = place(scene, 'solitude', s), w = makeWorld(z), q = z.relief; assert.ok(q && Math.abs(z.sea) === 1, scene);
     for (const p of z.props) if (p.y > 0.3 && p.wall === undefined) { above++; assert.ok(Math.abs(heightAt(q, p.x, p.z) - p.y) < 0.35, `${scene} ${s}: ${p.id} at ${p.y}, the land at ${heightAt(q, p.x, p.z)}`); }
-    for (const b of z.hanging || []) { birds++; assert.ok(!onFloor(b.x, b.z, w), 'the birds hang over the sea'); }
     for (const l of z.lanes) for (const [x, y] of l) if (y <= z.entry.z && y >= z.exits[0].z) assert.ok(heightAt(q, x, y) <= 0.02, `${scene} ${s}: the way is under the land at ${x} ${y}`);      // nobody walks through a hill
   }
-  assert.ok(above > 200, `${above} things above`); assert.ok(birds > 20, `${birds} birds`);
+  assert.ok(above > 200, `${above} things above`);
+});
+
+// Where a bird is in the picture when he stands at x z, in metres of the plane that goes through his feet: right, up, and how much bigger it looks.
+const seen = (b, x, z) => { const m = 66 / (66 - b.y * SIN - (b.z - z) * COS); return [(b.x - x) * m, (b.y * COS - (b.z - z) * SIN) * m, m]; };
+test('black birds hang in the air all along the cliffs, from the water up to our eye, never twice the same in one picture and never over him', () => {
+  const near = [0, 0, 0], count = []; for (const kind of ['solitude', 'meute', 'silence', 'embuscade', 'feu', 'page']) for (let s = 1; s <= 5; s++) {
+    const z = place(undefined, kind, s), w = makeWorld(z), birds = (z.hanging || []).filter((b) => b.bird !== undefined); assert.ok(birds.length >= 12, `${kind} ${s}: ${birds.length} birds`); assert.ok(z.hanging.length <= 96);
+    for (const b of birds) { near[b.y < -2 ? 0 : b.y < 16 ? 1 : 2]++; assert.ok(b.y > 1.5 || !onFloor(b.x, b.z, w), 'those that are low hang over the sea'); }
+    for (const l of z.lanes) for (let i = 1; i < l.length; i++) for (const t of [0, 0.5]) {
+      const x = lerp(l[i - 1][0], l[i][0], t), y = lerp(l[i - 1][1], l[i][1], t), here = birds.map((b) => [b, ...seen(b, x, y)]).filter(([, u, v]) => Math.abs(u) < 4.2 && Math.abs(v) < 8); count.push(here.length);
+      assert.equal(new Set(here.map(([b]) => b.bird)).size, here.length, `${kind} ${s}: the same bird twice`);
+      for (const [b, u, v] of here) assert.ok(Math.abs(u) > 0.5 || v > 2 || v < -0.4, `${kind} ${s}: a bird in front of him, ${u.toFixed(2)} ${v.toFixed(2)} at ${b.y.toFixed(1)}`);
+    }
+    for (const c of z.clearings) for (let i = 0; i < 16; i++) for (const b of birds) { const [u, v] = seen(b, c.x + Math.cos(i * 0.39) * c.r * 0.4, c.z + Math.sin(i * 0.39) * c.r * 0.4); assert.ok(Math.abs(u) > 0.35 || v > 1.7 || v < 0, `${kind} ${s}: a bird over those he fights`); }
+  }
+  count.sort((a, b) => a - b); assert.ok(count[count.length >> 1] >= 5, `${count[count.length >> 1]} in the picture`); assert.ok(near.every((n) => n > 20), `at every height: ${near}`);
 });
 
 test('a gust is seen coming, pushes whoever it finds, him and them alike, and covers every noise while it is there', () => {

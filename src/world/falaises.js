@@ -12,6 +12,7 @@ import { clues } from './clues.js';
 import { meets, widens } from './meets.js';
 import { chateau } from './chateau.js';
 import { way } from './foret.js';
+import { FLOCK } from '../data/flock.js';
 
 const SIZE = { solitude: [18, 36, 41], meute: [18, 38, 44], silence: [18, 30, 35], embuscade: [18, 38, 44], feu: [17, 28, 31], page: [17, 28, 31] };
 const RADIUS = { solitude: 4.2, meute: 5.3, silence: 4.3, embuscade: 4.7, feu: 4.5, page: 4.3 };
@@ -141,15 +142,39 @@ function lootNook(d, n, splat) {
   const { r } = d, k = n.s, p = d.put('corpse_seated', n.x + k * 0.55, n.z - 0.1, { s: 1, flip: k > 0, gap: 0.1, exact: true }) || d.put('corpse_lying', n.x + k * 0.3, n.z, { s: 1, gap: 0.1 }); if (!p) return;
   d.marks.loot = { x: p.x, z: p.z }; d.samples.push([p.x, p.z, 6]); splat.dab(p.x, p.z + 0.1, 1.2, 1, 0.7, d.noise, 1.3); d.decal('stain', p.x, p.z + 0.1, 1.3, { alpha: 0.7 }); d.put(r.pick(['bundle', 'blankets', 'bag', 'bowls']), p.x - k * 0.75, p.z + 0.5, { gap: 0.4 });
 }
-// Two or three birds, side by side against the wind, over the sea, where the path comes near enough to the edge for him to see them.
+// Something raised them all from the edge at once, and they have never got any further: black birds, torn, stopped in the middle of what they were doing, and nothing moves them any more.
+// Some are far down over the water, some between the rock and us, a few so near to us that they are as big as he is. No two of them are the same.
+// Where each one hangs comes from what one sees: a point of the path he will walk through, where the bird is in the picture then (metres from him, to the right and up), and how much nearer to us than he is.
+const SIN = 0.669, COS = 0.743, FAR = 66;
+const hangs = (q, u, v, near) => { const m = FAR / (FAR - near); return { x: q.x + u / m, y: (v / m) * COS + near * SIN, z: q.z - (v / m) * SIN + near * COS, m }; };
+const seen = (b, q) => { const x = b.x - q.x, z = b.z - q.z, m = FAR / Math.max(FAR - b.y * SIN - z * COS, 8); return [x * m, (b.y * COS - z * SIN) * m, m]; };
 function birds(d) {
-  const { r, rim, F, front } = d, out = [], over = (x, z) => d.up(x, z) < -0.6 && F.at(x, z) > 0.6;
-  for (const p of r.shuffle(rim)) {
-    if (Math.abs(p.nx) < 0.6 || Math.abs(p.z) > d.L / 2 - 4 || d.up(p.x + p.nx, p.z + p.nz) > 0 || Math.abs(p.x - d.at(d.uAt(p.z, front), front).x) > 2.7 || out.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < 9)) continue; const yaw = Math.PI + r.range(-0.2, 0.2);
-    let n = 0; for (let i = 0, m = r.int(2, 3), a = r.range(0.9, 1.7); i < m; i++) { const x = p.x + Math.sign(p.nx) * (a + i * r.range(0.4, 0.9)), z = p.z + (i - (m - 1) / 2) * r.range(1.5, 2.4), y = r.range(-2.4, 0.7); if (over(x, z)) { out.push({ x, y, z, yaw: yaw + r.range(-0.08, 0.08) }); n++; } }
-    if (n && (out.length > 4 || r.chance(0.35))) break;
+  const { r, F } = d, k = d.sea, lane = d.front, open = []; for (const l of d.lanes) for (let u = 0; u <= 1; u += 0.02) open.push(d.at(u, l));
+  for (const c of d.clearings) for (let i = 0; i < 14; i++) { const a = i * 2.399, q = Math.sqrt((i + 0.5) / 14) * c.r * (d.marks.plateau ? 0.85 : 0.6); open.push({ x: c.x + Math.cos(a) * q, z: c.z + Math.sin(a) * q }); }
+  const out = [], all = FLOCK.birds.map((_, i) => i), pool = [...r.shuffle(all), ...r.shuffle(all)], plumes = [];
+  // never over him nor over those he fights, wherever they are; and those that are low have to be over the water
+  const free = (b) => (b.y > 1.5 || (d.up(b.x, b.z) < -0.6 && F.at(b.x, b.z) > 0.5)) && b.y > d.up(b.x, b.z) + 1.2 && open.every((q) => { const [u, v, m] = seen(b, q), h = 0.6 * b.s * m; return Math.abs(u) > h * 0.9 + 0.55 || v > h + 1.95 || v < -h - 0.6; });
+  const from = (b) => b.z - (b.y * COS) / SIN;                                  // where he is when it is in the middle of the picture
+  // way: where they were going, degrees. Those of the sheet go to the right: the others are turned round.
+  const add = (b, way) => {
+    if (!pool.length || !free(b) || out.some((o) => Math.hypot(o.x - b.x, (o.y - b.y) * COS - (o.z - b.z) * SIN) < 0.62 * (o.s + b.s))) return false;                    // each of them stands alone against what is behind it
+    const off = (i, f) => Math.abs((((f ? -1 : 1) * FLOCK.birds[i][6] - way + 540) % 360) - 180); let best = 999, at = -1, flip = false;
+    for (let n = 0; n < Math.min(pool.length, 14) && best > 40; n++) if (!out.some((o) => o.bird === pool[n] && Math.abs(from(o) - from(b)) < 26)) for (const f of [false, true]) { const o = off(pool[n], f); if (o < best) { best = o; at = n; flip = f; } }                    // never the same one twice in a picture
+    if (at < 0) return false;
+    out.push({ x: b.x, y: b.y, z: b.z, s: b.s, bird: pool.splice(at, 1)[0], flip, soft: b.soft || 0 }); return true;
+  };
+  // They left in handfuls. How high a handful is, from the water up to well above his head: metres nearer to us, how many of them. The sea is behind them, or the rock that goes down to it: black shows best on what is pale.
+  const HIGH = [[-13, -6, 4, 6], [-3, 7, 4, 6], [10, 20, 3, 4]], water = (b, far) => F.at(b.x, from(b)) > far;
+  for (let u = r.range(0.02, 0.08), h = r.int(0, 2); u < 0.98; u += r.range(0.07, 0.11), h++) {
+    const q = d.at(u, lane), [lo, hi, few, many] = HIGH[h % 3], way = k * r.range(35, 135); let c = null, U = 0, V = 0, near = 0;
+    for (let t = 0; t < 14 && !c; t++) { U = k * r.range(1.4, 4); V = r.range(-5, 6); near = r.range(lo, hi); const b = hangs(q, U, V, near); if (water(b, 1)) c = b; }
+    if (!c) { near = r.range(12, 22); U = r.sign() * r.range(2.4, 3.6); V = r.range(-4, 5); }                                       // no sea from here: some of them are above the meadow, high up
+    for (let i = 0, n = c ? r.int(few, many) : r.int(2, 3), t = 0; i < n && t < 60; t++) { const b = { ...hangs(q, U + r.range(-1.8, 1.8), V + r.range(-3, 3), near + r.range(-3, 4)), s: r.range(1, 1.5) }; if ((!c || water(b, 0.4)) && add(b, way + r.range(-38, 38))) i++; }
   }
-  d.hanging = out;
+  // and a few of them are close to our eye
+  for (let i = 0, n = r.int(3, 5), t = 0; i < n && t < 90; t++) { const g = r.range(26, 42); if (add({ ...hangs(d.at(clamp((i + r.next()) / n, 0.03, 0.97), lane), (r.chance(0.65) ? k : -k) * r.range(3, 4.9), r.range(-5, 5), g), s: r.range(0.95, 1.25), soft: (g - 22) / 22 }, k * r.range(20, 160))) i++; }
+  for (const b of out) if (r.chance(0.5)) for (let i = r.int(1, 2); i > 0; i--) { const a = r.range(0, TAU), l = r.range(0.7, 1.5) * b.s, p = { x: b.x + Math.cos(a) * l, y: b.y + r.range(-0.9, 0.5), z: b.z + Math.sin(a) * l * 0.8, s: b.s * r.range(0.9, 1.25) }; if (free(p)) plumes.push({ ...p, plume: r.int(0, FLOCK.plumes.length - 1), flip: r.chance(0.5), soft: b.soft }); }
+  d.hanging = [...out, ...plumes].slice(0, 96);
 }
 // Small things on the open ground: few, leaving rest for the eye.
 function small(d, C) {

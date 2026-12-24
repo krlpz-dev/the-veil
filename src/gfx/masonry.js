@@ -1,5 +1,5 @@
 import { Mesh, BufferGeometry, BufferAttribute, ShaderMaterial, Vector3, CustomBlending, OneFactor, OneMinusSrcAlphaFactor } from 'three';
-import { lightUniforms, LIGHT_GLSL } from './light.js';
+import { lightUniforms, LIGHT_GLSL, SPRAYED } from './light.js';
 import { makeRng, hash } from '../core/rng.js';
 import { clamp } from '../core/mathx.js';
 import { stands } from '../world/relief.js';
@@ -277,6 +277,7 @@ varying vec3 vPos, vNor, vTan, vKind; varying vec2 vUv1; varying vec4 vStone;
 uniform sampler2DArray uStoneC, uStoneN; uniform sampler2D uNoise; uniform vec3 uStoneGain, uStoneLayer;
 ${blood || ''}
 ${hide}
+${SPRAYED}
 void main() {
   hideHero(vPos.z, vPos.y);
   int kind = int(vKind.x + 0.5); float layer = uStoneLayer[kind], gain = uStoneGain[kind];
@@ -310,7 +311,7 @@ ${blood ? '  if (y < 0.6 && y > -0.05) { vec3 nn = n; vec3 stained = alb; bloodO
   vec3 c = shade(alb, n, vPos, clamp(rough - spec, 0.1, 1.0), 0.0, ao, 0.0);
 #ifdef CLIFF
   c *= exp(min(y, 0.0) * 0.22);
-  float a = smoothstep(-5.8, -0.9, y + (big.b - 0.5) * 2.4);                  // melts in the clouds below
+  float a = uShaft.w > 0.0 ? sprayed(vPos) : smoothstep(-5.8, -0.9, y + (big.b - 0.5) * 2.4);                  // melts in the clouds below, or in the spray
   gl_FragColor = vec4(finish(c, vec3(vPos.x, 0.0, vPos.z), gl_FragCoord.xy) * a, a);
 #else
   gl_FragColor = vec4(finish(c, vPos, gl_FragCoord.xy), 1.0);

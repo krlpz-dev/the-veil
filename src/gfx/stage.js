@@ -91,7 +91,7 @@ export class Stage {
     this.masonry.build(zone, kit); this.crag.build(zone, kit); this.lake.build(zone, kit);
     this.sprites.build(zone, this.map, kit);
     this.paint.build(zone, this.map, kit);
-    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); if (kit.bank) this.post.uniforms.uSmoke.value = kit.bank;
+    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); this.post.dress(kit.banks?.[BIOMES[zone.biome]?.air?.kind], kit.flock);
     this.occluders = this.findOccluders(zone);
     this.mood = this.moodOf(zone.biome, zone.mood); this.buildFires(zone); const b = zone.bounds, e = zone.floor?.under ? 3.2 : 0; if (b) lightUniforms.uEnds.value.set(b.minZ, b.maxZ, e, 0);
     if (zone.snow) this.mood.shafts = 0; const q = zone.sky; lightUniforms.uHole.value.set(q?.x ?? 0, q?.z ?? 0, q?.r ?? 0, 0); if (q) Object.assign(this.mood, { shafts: 2.6, well: WELL });

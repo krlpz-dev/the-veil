@@ -52,6 +52,8 @@ import { Tally } from './tally.js';
 
 // One life: one place after the other, until he falls. Night before it and night after it, and never in between: there he only walks through the air of the country.
 const SHUT = 0.3, DAWN = 1.7, INTO = 0.5, OUT = 0.8;
+// What one hears of the air between two places. x: from which side, the sea being on the right.
+const GOES = { candle: [['breath', { dur: 0.5, gain: 0.2, rate: 1.15 }]], smoke: [['gale', { dur: 2.6, gain: 0.2, rate: 0.72, x: -3 }]], spray: [['surf', { dur: 2.8, gain: 0.42, x: 3 }], ['gale', { dur: 2.4, gain: 0.3, rate: 1.05, x: 3 }]] };
 const LATE = 12;                                                                // seconds he walks in the air between two places before he is led somewhere else
 const LIGHT = 0.35, LAST = 0.36, STAYS = 9; // the light that is left on a dead man; how long he lies in it, in seconds
 
@@ -87,7 +89,7 @@ export class Run {
   *shut(d = SHUT) { const a = this.lid; yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
   *wake() { this.setLid(1); yield* tween(DAWN, (k) => this.setLid(1 - smooth(k))); }
   // The air of a place: k of it between him and us.
-  air(k, biome = this.ctx.build?.biome) { this.veil = k; this.ctx.stage.post.air?.(BIOMES[biome]?.air, k, this.turn, this.dusk); }
+  air(k, biome = this.ctx.build?.biome) { this.veil = k; this.ctx.stage.post.air?.(BIOMES[biome]?.air, k, this.turn, this.dusk, this.side || this.ctx.build?.sea || 1); }
 
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place in the dark. Nothing is visible, nothing moves yet.
@@ -215,7 +217,8 @@ export class Run {
   // sent: the same, already decided for all of them (src/net/net.js).
   *pass(exit, sent) {
     const { ctx, g } = this, { director, kit } = ctx, from = ctx.build?.biome, a = BIOMES[from]?.air;
-    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next(); this.dusk = +((exit.trail ? ctx.build : sent?.next || kit.nextNode(this.plan, exit))?.biome !== from); if (a?.kind === 'candle') ctx.audio.stuff?.('breath', { dur: 0.5, gain: 0.2, rate: 1.15 }); if (a?.kind === 'smoke') ctx.audio.stuff?.('gale', { dur: 2.6, gain: 0.2, rate: 0.72, x: -3 });
+    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next(); this.dusk = +((exit.trail ? ctx.build : sent?.next || kit.nextNode(this.plan, exit))?.biome !== from); this.side = ctx.build?.sea || 0;
+    for (const [name, o] of GOES[a?.kind] || []) ctx.audio.stuff?.(name, { ...o, x: (o.x || 0) * (this.side || 1) });
     yield* tween(a?.into || INTO, (k) => this.air(k));
     const { followers, next, pack, near } = sent || this.onward(exit); this.hunt.pack = pack; this.hunt.near = near;
     director.leave(); if (this.fallen) this.stands();
@@ -225,7 +228,7 @@ export class Run {
       let here = false; wait.then(() => { here = true; }, (e) => { console.error('[run]', e); }); const late = () => { let t = 0; return (dt) => here || (t += dt) > LATE; };
       yield late(); while (!here && !(to = sent ? null : this.meanwhile(next, from))) { to = next; yield late(); } if (here) to = next;
     }
-    this.dusk = +(to.biome !== from); this.build(to, followers); this.air(1);
+    this.dusk = +(to.biome !== from); this.build(to, followers); this.side ||= ctx.build.sea || 1; this.air(1);            // the wind does not turn while one goes through it
     yield 0.06 + (a?.rest || 0);                                              // the first picture of a place is the slowest: nobody sees it
     yield* this.threshold.opens();
     this.state = 'place'; this.playing = true;

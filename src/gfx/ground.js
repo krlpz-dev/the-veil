@@ -250,8 +250,8 @@ vec2 bank(vec2 q, float t, float lo, float hi) {
 void main() {
   vec3 d = uAhead + uRight * vNdc.x + uUp * vNdc.y; vec2 f = gl_FragCoord.xy;
   if (uDeep > 0.0) {
-    vec2 q0 = (uEye + d * ((-uDeep - uEye.y) / d.y)).xz, q8 = (uEye + d * ((-7.0 - uEye.y) / d.y)).xz; vec2 spray = bank(q8 + vec2(uTime * 0.35, uTime * 0.2), uTime * 2.4, 0.5, 0.74);
-    vec3 s = mix(sea(q0), uFog * mix(0.25, 0.9, spray.y), spray.x * 0.5); float air = 0.0;
+    vec2 q0 = (uEye + d * ((-uDeep - uEye.y) / d.y)).xz, q8 = (uEye + d * ((-7.0 - uEye.y) / d.y)).xz; vec2 spray = bank(q8 + vec2(uTime * 0.35, uTime * 0.2), uTime * 2.4, 0.42, 0.72);
+    vec3 s = mix(sea(q0) * 1.3, (uFog + uMoon * 0.22) * mix(0.5, 1.75, spray.y), 0.16 + spray.x * 0.62); float air = 0.0;          // paler than the land: the water gives the sky back, and what hangs over it shows
     if (uShaft.w > 0.0) { for (int i = 0; i < 5; i++) { float h = -2.0 - 5.0 * (float(i) + bayer4(f)); air += shaft(vec3(0.0, h, 0.0) + vec3(1.0, 0.0, 1.0) * (uEye + d * ((h - uEye.y) / d.y))); } s += (uMoon + uSky * 0.4) * air * 0.008; }     // one sees them in the spray
     s *= 1.0 + (bayer4(f) - 0.5) * 0.24;
     gl_FragColor = vec4(max(toScreen(s * (1.0 - uDark)) + (bayer8(f) - 0.5) * (1.6 / 255.0), 0.0), 1.0); return;
