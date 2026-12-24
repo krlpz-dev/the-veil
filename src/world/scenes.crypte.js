@@ -4,6 +4,7 @@ import { chest, page, show, stash } from './scenes.foret.js';
 import { camp } from './camps.js';
 import { folk } from './folk.js';
 import { shape } from './shapes.js';
+import * as vigil from './vigil.js';
 import { GRAVE } from '../anim/grave.js';
 
 const EARTH = 1;
@@ -30,6 +31,8 @@ export function desk(d, C, at) {
 const inCells = (d, make) => (d.cells || []).map((c, i) => make(c.x, c.z, c, i)).filter(Boolean);
 
 export const SCENES = {
+  // One candle, a gallery of open graves, and a gate: it has a plan of its own, and it is never drawn (src/data/seldom.js).
+  cierge: { kinds: [], plan: vigil, run: vigil.run },
   // Lords, or people who had the means to be carved as if they were asleep.
   gisants: { form: 'salle nef croix rotonde galerie', kinds: ['solitude', 'meute', 'silence', 'embuscade'], run(d, C, splat) {
     const s = C.side, f = s < 0, one = (k) => (x, z) => { const p = lay(d, 'gisant', x, z, { flip: k, s: 1 }); if (p) dust(d, splat, p, 1.3, 0.55); return p; };

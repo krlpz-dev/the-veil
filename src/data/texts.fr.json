@@ -893,6 +893,9 @@
     "crypte_pupitre": {
       "lines": []
     },
+    "crypte_cierge": {
+      "lines": []
+    },
     "ruines_colonnade": {
       "lines": []
     },
@@ -3297,6 +3300,10 @@
       "name": "Tout le village",
       "line": "Survivre à tous ceux que la cloche appelle."
     },
+    "vigil_1": {
+      "name": "Tant qu’il brûle",
+      "line": "Porter le cierge jusqu’au bout de la galerie."
+    },
     "traces_1": {
       "name": "Jusqu’au bout",
       "line": "Suivre les traces dans la neige et prendre ce qui a été emporté."
@@ -3385,6 +3392,7 @@
       "crypte_eboulis": "La voûte tombée",
       "crypte_fosse": "La fosse peu profonde",
       "crypte_pupitre": "La lecture sous terre",
+      "crypte_cierge": "La galerie au cierge",
       "ruines_colonnade": "La colonnade",
       "ruines_tour": "La moitié de tour",
       "ruines_table": "La table pour six",

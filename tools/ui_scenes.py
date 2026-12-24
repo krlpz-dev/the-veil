@@ -105,6 +105,8 @@ RAW |= {
        'loup_loin': dict(src='vues/loup_loin_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'loup_oeil': dict(src='vues/loup_oeil_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'sanglier': dict(src='vues/sanglier_2.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'dormeurs': dict(src='vues/dormeurs_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'cierge': dict(src='vues/cierge_1.png', cap=[(ALL, 0.95)], tone=(1.0, 0.95, 0.92)),
        'pupille': dict(src='vues/pupille_3.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'assise': dict(src='vues/assise_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'crane': dict(src='vues/crane_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),

@@ -34,6 +34,7 @@ export const PLACES = {
   cloche: { land: 'village', scene: 'tocsin', kind: 'meute', often: 0.15 },          // the bell that calls all those who lived there: src/game/bell.js
   couronne: { land: 'cour', scene: 'trone', kind: 'meute', often: 0.15 },            // the gold circle on an empty throne, and those who look at it: src/game/crown.js
   neige: { land: 'foret', scene: 'traces', kind: 'silence', often: 0.15 },             // somebody has left the path, in the snow, and bled (game/tracks.js)
+  cierge: { land: 'crypte', scene: 'cierge', kind: 'silence', often: 0.15 },             // a candle to be carried along a gallery of open graves (game/vigil.js)
   regard: { land: 'falaises', scene: 'plateau', kind: 'meute', often: 0.15 },        // a bare plateau: when the wind drops, nobody may move (game/plateau.js)
 };
 // The castle of the scholars (src/game/ledge.js): node.rare, and its four places in the order one walks through them.

@@ -27,18 +27,18 @@ const FORMS = {
 const SUITS = { solitude: ['salle', 'salle', 'nef', 'croix', 'rotonde', 'galerie'], meute: ['nef', 'nef', 'salle'], silence: ['salle', 'rotonde', 'croix'], embuscade: ['boyau', 'galerie', 'boyau'], feu: ['salle'], page: ['salle', 'rotonde'], depart: ['salle'] };
 
 export function crypte(node, meta) {
-  const [W, l0, l1] = SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r } = d, kind = node.kind; d.limit = 126; d.earth = 1; d.abyss = d.under = d.inside = true;
+  const own = SCENES.crypte[node.scene]?.plan, [W, l0, l1] = own?.SIZE || SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r } = d, kind = node.kind; d.limit = 126; d.earth = 1; d.abyss = d.under = d.inside = true;
   const name = node.scene && SCENES.crypte[node.scene] ? node.scene : r.pick(sceneNames('crypte', kind)), scene = SCENES.crypte[name]; d.scene = name;
   const goes = scene.form?.split(' '), suits = goes ? SUITS[kind].filter((f) => goes.includes(f)) : SUITS[kind], form = d.form = r.pick(suits.length ? suits : goes);
 
   // 1. what was dug
-  const C = dig(d, form, !!scene.wake), F = d.field(); for (const [x0, z0, x1, z1] of d.boxes) F.add(slab((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2), 0.01); for (const q of d.rounds) F.add(disc(q.x, q.z, q.r), 0.01);
+  const C = own ? own.digs(d) : dig(d, form, !!scene.wake), F = d.field(); for (const [x0, z0, x1, z1] of d.boxes) F.add(slab((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2), 0.01); for (const q of d.rounds) F.add(disc(q.x, q.z, q.r), 0.01);
   d.land(F, 0.05, false, true); d.reserve(d.entry.x, d.entry.z, 1.7); d.open();
 
   // 2. its walls, and what this place is about
   const splat = d.splat = ground(d), shut = MEETS[node.meet]?.under; if (scene.sealed || shut) d.sealed = blank(d, C, shut); walls(d); pillars(d, C);
   play(d, scene, C, splat); if (kind === 'page') page(d, C, splat, desk(d, C)); d.guard(d.landmark);
-  if (d.nook) lootNook(d, d.nook, splat); meets(d); chapels(d); lights(d, C); litter(d); small(d); soils(d, splat); clues(d); echoes(d);
+  if (d.nook) lootNook(d, d.nook, splat); meets(d); chapels(d); if (!own) lights(d, C); litter(d); small(d); soils(d, splat); clues(d); echoes(d);
   return d;
 }
 
@@ -113,7 +113,7 @@ function walls(d) {
   }
   d.wall(path, { h: HIGH, t: THICK, closed: true, cut, faces, ruin: 0.05 });
   for (const [x, z] of d.doors) { const h = Math.min(drawn(d, x - HALF - 0.4, z - THICK / 2), drawn(d, x + HALF + 0.4, z - THICK / 2)); if (h > 1.5) d.arch(x, z - THICK / 2, 0, { w: HALF * 2, h: 2.6, t: THICK, crenel: false }); }
-  for (const e of d.exits) if (!d.doors.some(([x, z]) => Math.abs(x - e.x) < 0.5 && Math.abs(z - e.z) < 2.4)) d.arch(e.x, e.z - 0.9, 0, { w: HALF * 2, h: 2.6, t: THICK, crenel: false });
+  for (const e of d.exits) if (!e.out?.[0] && !d.doors.some(([x, z]) => Math.abs(x - e.x) < 0.5 && Math.abs(z - e.z) < 2.4)) d.arch(e.x, e.z - 0.9, 0, { w: HALF * 2, h: 2.6, t: THICK, crenel: false });
 }
 // Where something is to be set into a wall that looks at us, that wall is bare: { x, z }. At the end of a passage for whoever knocks (bend), or else in the room, away from its door. All of it is seen and lit, and one can stand before it without leaving the way far behind.
 const BLANK = 0.78;

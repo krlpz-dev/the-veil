@@ -960,6 +960,10 @@
       "name": "A lectern among the tombs.",
       "lines": []
     },
+    "crypte_cierge": {
+      "name": "The Candle",
+      "lines": []
+    },
     "ruines_colonnade": {
       "name": "Two rows of columns, and a statue without a head.",
       "lines": []
@@ -3420,6 +3424,10 @@
       "name": "The Whole Village",
       "line": "Outlast everyone the bell has called."
     },
+    "vigil_1": {
+      "name": "While It Burns",
+      "line": "Carry the candle to the end of the gallery."
+    },
     "traces_1": {
       "name": "To the End",
       "line": "Follow the tracks in the snow and take what was carried away."
@@ -3508,6 +3516,7 @@
       "crypte_eboulis": "The Fallen Vault",
       "crypte_fosse": "The Shallow Grave",
       "crypte_pupitre": "The Reading Underground",
+      "crypte_cierge": "The Candle Gallery",
       "ruines_colonnade": "The Colonnade",
       "ruines_tour": "Half a Tower",
       "ruines_table": "The Table for Six",

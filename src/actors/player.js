@@ -27,6 +27,7 @@ const KEEP = { load: 0.45, dodge: 0.42, parry: 0.22, use: 0.6, cast: 0.6 }, LINE
 const CHARGE = 0.25;                                                 // held this long after the weapon is up: fully loaded
 const WORN = 4, BREAKS = 0.32, FAR = 1.1, HOLDS = 0.24;              // it can be heard giving way for its last bodies; seconds before he lets go of what is left of it; metres looked at behind somebody; seconds somebody hangs on the tines
 
+const BUSY = new Set(['line', 'strike', 'load', 'use', 'cast', 'parry', 'dodge']);
 export class Player {
   constructor(ctx) {
     this.ctx = ctx;
@@ -95,6 +96,7 @@ export class Player {
     if (k === 'lower') { this.lower(); return; }
     if (k === 'release') { if (this.loading) this.fall(this.ahead()); else if (this.want === 'load') this.draw(this.ahead()); return; }      // a hand without a finger (bots): straight down on them
     if (this.locked > 0) return;
+    if (this.inHand && BUSY.has(k) && this.inHand(k)) return;                      // there is something in his left hand that he has to put down first (game/vigil.js)
     if (k === 'line') this.draw(e);
     else if (k === 'strike') this.draw(this.next());                          // any blow, to the other side
     else if (k === 'load') { this.held = true; this.ask('load'); }
