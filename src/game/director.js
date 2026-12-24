@@ -91,7 +91,7 @@ export class Director {
   }
   // Those who were after you when you left. Ask before leave().
   get followers() {
-    return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && !e.def.big && !e.def.beast && e.type !== 'precedent' && !e.def.living && e.d < 12)
+    return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && !e.def.trails && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && !e.def.big && !e.def.beast && e.type !== 'precedent' && !e.def.living && e.d < 12)
       .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing, ...(e.body.worn && { wears: e.body.worn, board: e.board }), x: 0, z: 0, yaw: 0 }));
   }
 
@@ -110,7 +110,7 @@ export class Director {
     this.apart(dt);
     if ((this.look -= dt) <= 0) { this.look = 0.15; this.surround(); }
     let alive = 0, load = 0, mute = false;
-    for (const e of enemies) if (e.alive && !e.still) { alive++; if (e.def.mute) mute ||= e.d < (e.aware ? 14 : 9.5); else if (e.aware) load += e.def.budget * (e.weak ? 0.5 : 1) * clamp(1.4 - e.d / 14, 0.25, 1); }
+    for (const e of enemies) if (e.alive && !e.still) { if (!e.def.trails) alive++; if (e.def.mute) mute ||= e.d < (e.aware ? 14 : 9.5); else if (e.aware) load += e.def.budget * (e.weak ? 0.5 : 1) * clamp(1.4 - e.d / 14, 0.25, 1); }
     this.hushed = mute && load === 0;                                      // alone with somebody one has been, even before he gets up: nothing makes a sound but their steel
     const to = hero.alive ? clamp(load > 0 ? 0.22 + load / 9 : 0) : 0;
     this.threat = damp(this.threat, to, to > this.threat ? 2.2 : 0.35, dt);
@@ -118,8 +118,8 @@ export class Director {
   }
   // An animal that has left. There is nothing of it to stay here.
   loses(e, i) { if (e.lit) this.ctx.stage?.fx?.eyes?.(e.key, this.pl, this.pr, 0, 0); this.ctx.enemies.splice(i, 1); this.rouses = this.rouses.filter((r) => r.e !== e); e.dispose(); }
-  get alive() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && !e.still) n++; return n; }
-  get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.hunts && e.far > CLOSE) && !(e.strings && e.d > 9)) n++; return n; }          // what is after somebody else, further away, is his
+  get alive() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && !e.still && !e.def.trails) n++; return n; }
+  get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.hunts && e.far > CLOSE) && !((e.strings || e.def.trails) && e.d > 9)) n++; return n; }          // what is after somebody else, further away, is his
 
   // The same, close enough to matter to whoever bends down. One that has lost sight of him at the other end of the place, or cannot get to him, does not keep him from picking things up.
   get pressing() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.hunts && e.far > CLOSE) && (e.d < NEARBY || (e.blow && !e.strings))) n++; return n; }

@@ -1,10 +1,10 @@
 // Who is there, where they stand, what they look at. Every placement tells the player something before the first blow.
-import { TAU, clamp, yawOf } from '../core/mathx.js';
+import { TAU, clamp, lerp, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-import { DUELLIST, KNIGHT, GAUNT, SWORDSMEN, courtier, former, taken, villager } from '../data/wear.js';
+import { DUELLIST, HOODED, KNIGHT, GAUNT, SWORDSMEN, courtier, former, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
 export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, loup: 1.5, sanglier: 2.4, precedent: 4, dueliste: 0, vivant: 1.6, decharne: 0, noble: 0, voile: 6 };
@@ -21,7 +21,7 @@ export function garrison(d) {
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (d.snow && !d.marks.pack) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
-  if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul(); if (d.marks.heap) return G.heap();
+  if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul(); if (d.marks.heap) return G.heap(); if (d.marks.behind) return G.behind();
   if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage(); if (d.marks.duel) return G.duel(); if (d.marks.brawl) return G.brawl(); if (d.marks.pack) return G.wolves();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
   if (node.knight) return G.knight();
@@ -258,6 +258,11 @@ class Garrison {
   haul() {
     const { d } = this, { path } = d.marks.haul, step = hard(d.node), n = step < 4 ? 4 : step < 7 ? 5 : 6, strong = step < 6 ? 1 : 2; let i = path.length > 9 ? 9 : 0;
     for (let k = 0; k < n; k++) { const [x, z] = path[Math.min(path.length - 2, i + (k >> 1) * 2)], q = path[Math.min(path.length - 1, i + 1)], s = this.add(k % 3 === 1 ? 'frais_f' : 'frais', x + (k % 2 ? 0.5 : -0.5), z, yawOf(q[0] - path[i][0], q[1] - path[i][1]), { group: 'haul', weak: k >= strong }); if (s) s.hauls = k; }
+  }
+  // The one who sits there (game/behind.js), and a few others further on, between him and the way out: whoever fights them lets him come nearer.
+  behind() {
+    const { d, v } = this, { x, z, yaw } = d.marks.behind, step = hard(d.node), u0 = d.uAt(z); this.add('suiveur', x, z, yaw, { pose: 'plays_out', trigger: 'behind', group: 'behind', look: HOODED }).up = ['plays_up', 1.62];
+    const n = step < 5 ? 3 : 4; for (let k = 0; k < n; k++) { const q = d.at(lerp(Math.min(0.72, u0 + 0.22), 0.92, k / (n - 1)), d.lanes[k % d.lanes.length]), s = k % 2 ? 1 : -1, p = this.near(q.x + q.nx * s * q.w * 0.5, q.z, 1.2, 0.5); if (!p) continue; const o = { group: k, trigger: 'sight', weak: !v.chance(0.2 + step * 0.06) }; if (v.chance(0.5)) this.villager(p.x, p.z, v.range(0, TAU), o); else this.add(v.chance(0.5) ? 'frais' : 'frais_f', p.x, p.z, v.range(0, TAU), o); }
   }
   // Those who fell there (game/heap.js). One of them on top of the others, his sword up; four at his feet; the others lie all over the place, and most of them between him and the way out. more: those one only comes across later.
   heap() {

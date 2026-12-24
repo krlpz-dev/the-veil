@@ -32,6 +32,7 @@ export const PLACES = {
   cercle: { land: 'foret', scene: 'cercle', kind: 'meute', often: 0.15 },                      // some of the flayed round a breach: game/circle.js
   procession: { land: 'ruines', scene: 'cortege', kind: 'meute', often: 0.15 },      // they draw a great chest down the road (game/haul.js)
   bras: { land: 'ruines', scene: 'bras', kind: 'meute', often: 0.15 },              // a sword held up over a heap of dead: src/game/heap.js
+  derriere: { land: 'ruines', scene: 'derriere', kind: 'meute', often: 0.15 },      // a purse, and the one who comes after it: src/game/behind.js
   cloche: { land: 'village', scene: 'tocsin', kind: 'meute', often: 0.15 },          // the bell that calls all those who lived there: src/game/bell.js
   couronne: { land: 'cour', scene: 'trone', kind: 'meute', often: 0.15 },            // the gold circle on an empty throne, and those who look at it: src/game/crown.js
   neige: { land: 'foret', scene: 'traces', kind: 'silence', often: 0.15 },             // somebody has left the path, in the snow, and bled (game/tracks.js)

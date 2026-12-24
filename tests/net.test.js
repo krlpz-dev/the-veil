@@ -346,3 +346,11 @@ test('the sword over the heap: one of them takes it, they get up for both, and i
     for (let i = 0; i < 60 && (await b.do('return T.game.run.heap.state')) !== 'over'; i++) { await all(h, his + 'for (const e of T.ctx.enemies) if (!e.strings && !e.asleep) e.hp = 0'); await h.run(1); } assert.deepEqual(await all(h, 'return [T.game.run.heap.state, T.ctx.enemies.filter((e) => e.alive).length]'), [['over', 0], ['over', 0]]); await errors(h);
   } finally { await h.close(); }
 });
+
+test('the purse of the dead man: one of them takes it, he gets up on both phones, and comes behind them both', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, B = "const B = T.game.run.behind, o = T.ctx.hero, k = B.him; o.light = 3; o.auto = null; "; try {
+    await all(h, "T.game.run.rare = 'derriere'"); await begin(h); await inside(h); await all(h, B + 'o.place(B.at.to.x + (T.party.me ? 5 : 0), B.at.to.z + 3, Math.PI)'); await h.run(0.5); assert.deepEqual(await all(h, B + 'return [B.state, k.asleep]'), [['sits', true], ['sits', true]]);
+    await a.do(B + 'T.ctx.ui.take = async ({ items, keep }) => { keep(items[0]); return null; }; o.place(B.at.to.x, B.at.to.z, Math.PI)'); await h.run(4, { until: async () => (await b.do('return T.game.run.behind.state')) === 'walks' }); await h.run(3);
+    const l = await all(h, B + 'return [B.state, k.alive, k.asleep, k.x, k.z, !!k.strings, T.game.run.marks.has("purse")]'); assert.deepEqual(l.map((q) => [q[0], q[1], q[2], q[6]]), [['walks', true, false, false], ['walks', true, false, false]]); assert.ok(l[0][5] !== l[1][5], 'one phone moves him'); assert.ok(Math.hypot(l[0][3] - l[1][3], l[0][4] - l[1][4]) < 0.6); await errors(h);
+  } finally { await h.close(); }
+});

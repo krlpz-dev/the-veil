@@ -221,6 +221,12 @@ export const ENEMIES = {
     },
     voice: null,
   },
+  // He sits beside the road until somebody takes what he has on his knees. Then he walks: game/ai/suiveur.js. trails: he does not belong to the places he goes through, and they are empty without him.
+  suiveur: {
+    of: 'gueux', char: 'gueux', height: 1.82, hp: 2, walk: 0.95, run: 0.95, acc: 5, brake: 12, turn: 2.6, radius: 0.32, mass: 1.6, poise: 0, sight: 30, fov: 3.2, budget: 1.5, trails: true,
+    blows: { hand: { near: 0, far: 1.5, reach: 1.15, wind: 0.9, hit: 0.16, end: 1.1, step: 0.55, bite: 0.8, dmg: 0, hands: 'R', tell: 0.4, clip: 'claw1' } },
+    voice: null,
+  },
   // Animals. They have nothing to do with the rest and nobody has sent them. beast: actors/animal.js. teeth: no steel is stopped by that. hide: how far round from the front (radians), and what part of a cut the skin there keeps.
   // An old wolf: he throws himself at somebody once, and goes: game/ai/loup.js.
   loup: {

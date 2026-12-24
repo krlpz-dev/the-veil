@@ -11,7 +11,7 @@ const TIRED = 0.4, HIDE = new Set(['jerkin', 'boots']);
 // What comes out of the Void says what it costs, whatever it is.
 const costs = (texts, t, w) => (voidOf(t.id) && t.kind !== 'item' && texts.TAINT ? { ...w, effect: [w.effect, texts.TAINT[t.kind === 'weapon' ? 'held' : t.id === 'bandeau' ? 'drawn' : 'worn']].filter(Boolean).join(' ') } : w);
 export function wordsOf(texts, t) {
-  const w = costs(texts, t, (({ weapon: texts.WEAPONS, relic: texts.RELICS, wear: texts.GEAR, item: texts.ITEMS, vessel: texts.ITEMS, trinket: texts.TRINKETS, piece: texts.PIECES, fire: texts.PIECES, spell: texts.SPELLS, bone: texts.BONES })[t.kind] || {})[t.id] || { name: t.id, line: '' }), b = t.black && texts.RIFT?.black;
+  const w = costs(texts, t, (({ weapon: texts.WEAPONS, relic: texts.RELICS, wear: texts.GEAR, item: texts.ITEMS, vessel: texts.ITEMS, trinket: texts.TRINKETS, piece: texts.PIECES, fire: texts.PIECES, spell: texts.SPELLS, bone: texts.BONES, purse: texts.BEHIND })[t.kind] || {})[t.id] || { name: t.id, line: '' }), b = t.black && texts.RIFT?.black;
   if (b) return { ...w, line: t.lie || b.line, effect: b.effect }; return t.lie ? { ...w, line: t.lie } : w.worn && soundOf(t) < TIRED ? { ...w, line: w.worn } : w;
 }
 

@@ -956,6 +956,11 @@
         "Un bras dépasse du tas de morts et tient encore une épée."
       ]
     },
+    "ruines_derriere": {
+      "lines": [
+        "Un mort est assis au bord du chemin, une bourse ouverte sur les genoux."
+      ]
+    },
     "ruines_cortege": {
       "lines": [
         "On a traîné quelque chose de lourd par ici."
@@ -1158,6 +1163,16 @@
   },
   "HEAP": {
     "over": "Plus personne ne se relève."
+  },
+  "BEHIND": {
+    "up": "Il se lève.",
+    "walks": "Il marche derrière vous.",
+    "gone": "Il ne vous suit plus.",
+    "sits": "Il s’assoit en face de vous.",
+    "purse": {
+      "name": "La bourse du mort",
+      "line": "Elle est pleine de pièces, et il la tient encore."
+    }
   },
   "BELL": {
     "line": "La cloche du village tient encore.",
@@ -3365,6 +3380,14 @@
       "name": "Le champ des morts",
       "line": "Vaincre tous ceux qui s’y relèvent."
     },
+    "purse": {
+      "name": "La bourse du mort",
+      "line": "Prendre la bourse de l’homme assis au bord du chemin."
+    },
+    "purse_kept": {
+      "name": "Toujours devant",
+      "line": "Atteindre le feu sans qu’il vous ait touché."
+    },
     "bell_end": {
       "name": "Tout le village",
       "line": "Survivre à tous ceux que la cloche appelle."
@@ -3496,6 +3519,7 @@
       "ruines_rebord": "Le rebord",
       "ruines_tete": "La tête de pierre",
       "ruines_bras": "Le bras levé",
+      "ruines_derriere": "Celui qui marche derrière",
       "ruines_cortege": "La procession",
       "ruines_cloche": "La cloche tombée",
       "ruines_main": "La main de pierre",
@@ -3670,6 +3694,10 @@
       "voile": {
         "name": "Noble égaré",
         "line": "Il cherche le château des érudits, et sa cape noire l’empêche de le voir."
+      },
+      "suiveur": {
+        "name": "Celui qui marche derrière",
+        "line": "Il suit celui qui a pris sa bourse. Il ne court jamais, et aucun coup ne le tue."
       },
       "assise": {
         "name": "La femme qui coud",

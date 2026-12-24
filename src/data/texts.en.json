@@ -1040,6 +1040,11 @@
         "An arm rises from the heap of the dead, still holding a sword."
       ]
     },
+    "ruines_derriere": {
+      "lines": [
+        "A dead man sits by the road with an open purse on his knees."
+      ]
+    },
     "ruines_cortege": {
       "name": "They draw a great chest down the road.",
       "lines": [
@@ -1284,6 +1289,16 @@
   },
   "HEAP": {
     "over": "No one gets up any more."
+  },
+  "BEHIND": {
+    "up": "He gets up.",
+    "walks": "He is walking behind you.",
+    "gone": "He no longer follows you.",
+    "sits": "He sits down across from you.",
+    "purse": {
+      "name": "The Dead Man’s Purse",
+      "line": "It is full of coins, and he is still holding it."
+    }
   },
   "BELL": {
     "line": "The village bell still hangs.",
@@ -3491,6 +3506,14 @@
       "name": "The Field of the Dead",
       "line": "Defeat everyone who rises there."
     },
+    "purse": {
+      "name": "The Dead Man’s Purse",
+      "line": "Take the purse of the man sitting by the road."
+    },
+    "purse_kept": {
+      "name": "Always Ahead",
+      "line": "Reach the fire before he has touched you."
+    },
     "bell_end": {
       "name": "The Whole Village",
       "line": "Outlast everyone the bell has called."
@@ -3622,6 +3645,7 @@
       "ruines_rebord": "The Ledge",
       "ruines_tete": "The Stone Head",
       "ruines_bras": "The Raised Arm",
+      "ruines_derriere": "The One Who Walks Behind",
       "ruines_cortege": "The Procession",
       "ruines_cloche": "The Fallen Bell",
       "ruines_main": "The Stone Hand",
@@ -3796,6 +3820,10 @@
       "voile": {
         "name": "Lost Noble",
         "line": "He is looking for the castle of the scholars, and his black cloak keeps him from seeing it."
+      },
+      "suiveur": {
+        "name": "The One Who Walks Behind",
+        "line": "He follows whoever took his purse. He never runs, and no blow kills him."
       },
       "assise": {
         "name": "The Woman Who Sews",

@@ -16,7 +16,7 @@ import { DELAY, F, PHASES, Packet, Strings, headOf, idAt, turnAt } from './strin
 const EVERY = 1 / 20, AWAY = 3.5, LOST = 3, NEARER = 1.5, KEEPS = 1;      // seconds between two packets; without a word from him: he is somewhere else; without a word from who moves it; metres; seconds before it changes hands again
 const RAISE = { near: 1.3, time: 2.5, light: 0.35, cost: 0.2, least: 0.12 };      // how one of them gets the other back on his feet: how close, how long, with how much light, of which this much is his own
 const WAITS = 2.6, SHARE = 0.5, WIDE = 0.62;                                     // metres round an exit where one waits; what a death gives to those who only watched; how close two of them can stand
-const MORE = 0.4, HARDER = 0.5, ALONE = new Set(['noble', 'abomination', 'geant', 'maudit', 'voile', 'chevalier', 'precedent', 'dueliste', 'vivant', 'decharne', 'loup', 'sanglier']);      // for each one more of them: how many more dead, how much longer the great ones last
+const MORE = 0.4, HARDER = 0.5, ALONE = new Set(['noble', 'abomination', 'geant', 'maudit', 'voile', 'chevalier', 'precedent', 'dueliste', 'vivant', 'decharne', 'loup', 'sanglier', 'suiveur']);      // for each one more of them: how many more dead, how much longer the great ones last
 const SMALL = (o) => { const r = {}; for (const k in o) { const v = o[k]; if (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'boolean' || typeof v === 'string') r[k] = v; } return r; };
 const xyz = (p) => (p ? [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)] : [0, 0, 0]), of3 = (a) => ({ x: a[0], y: a[1], z: a[2], set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
 // One more in the ring (game/circle.js): between two of them, a step behind if somebody is there already.
@@ -69,7 +69,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.plateau?.welcomes(a.seat); this.ctx.run.vigil?.welcomes(a.seat); this.ctx.run.cage?.welcomes(a.seat); this.ctx.run.duel?.welcomes(a.seat); this.ctx.run.brawl?.welcomes(a.seat); this.ctx.run.heap?.welcomes(a.seat); this.ctx.run.tree?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.plateau?.welcomes(a.seat); this.ctx.run.vigil?.welcomes(a.seat); this.ctx.run.cage?.welcomes(a.seat); this.ctx.run.duel?.welcomes(a.seat); this.ctx.run.brawl?.welcomes(a.seat); this.ctx.run.heap?.welcomes(a.seat); this.ctx.run.tree?.welcomes(a.seat); this.ctx.run.behind?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -260,6 +260,7 @@ export class Net {
   // A fire one of them has made, and who sits by it (game/fires.js).
   on_fire(m, a) { this.ctx.run.fires?.told(m, a.seat); }
   // How far the chest has been drawn, or that it has been left there.
+  on_behind(m) { this.ctx.run.behind?.told(m); }
   on_heap(m) { this.ctx.run.heap?.told(m); }
   on_haul(m) { this.ctx.run.haul?.told(m); }
   // The wind has dropped, or it is back (game/plateau.js).

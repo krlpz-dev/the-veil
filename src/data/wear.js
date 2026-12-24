@@ -117,6 +117,8 @@ export function villager(rng, as = null) {
   const p = (l) => l[Math.floor(rng.next() * l.length)], hair = rng.next() < 0.3 ? 'hair_mane' : null;
   return { flayed: true, hair, beard: null, ...FOLK[as || p(Object.keys(FOLK))], dyes: { skin: p(OPEN), shirt: p(FILTH), top: p(MUD), legs: p(MUD), cape: p(NIGHT), hair: p(MUD) } };
 }
+// The one who sits beside the road (game/behind.js). One hardly sees that there is still a face.
+export const HOODED = { hair: null, beard: null, ...FOLK.reaper, dyes: { skin: [0.62, 0.6, 0.58], shirt: [0.3, 0.29, 0.29], legs: [0.34, 0.33, 0.33], cape: [0.3, 0.29, 0.29] } };
 // One whom the Void has taken hold of. His flesh is as black as theirs, and what he had on that day is still there: the linen of longues, the apron of gueule. was: what he was wearing, when that is known.
 const GONE = [[0.2, 0.19, 0.21], [0.25, 0.22, 0.23]], LINENS = [[0.86, 0.84, 0.8], [0.72, 0.72, 0.74], [0.8, 0.72, 0.6]];
 export function taken(rng, type, was = null) {

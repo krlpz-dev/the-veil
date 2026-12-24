@@ -97,6 +97,13 @@ export const SCENES = {
     d.marks.haul.hides = hides; for (let u = 0.7; u < 0.95; u += 0.07) { const q = d.at(u); d.decal('drag_marks', q.x, q.z, 2.4, { rot: Math.atan2(q.tx, q.tz), alpha: 0.8 }); }
   } },
   // They fought for this terrace, and nobody has come to bury them. In the middle they lie on top of one another, and an arm comes out of it with a sword (game/heap.js).
+  // One of the dead beside the road, his back against what is left of a wall, and an open purse on his knees (game/behind.js). There is nothing else to see there.
+  derriere: { kinds: [], run(d, C, splat) {
+    const { r } = d, s = C.side, u = 0.34, q = d.at(u), off = q.w * 0.5 + 0.35, x = q.x + q.nx * s * off, z = q.z + q.nz * s * off, yaw = Math.atan2(-q.nx * s, -q.nz * s + 0.75), bx = x + q.nx * s * 0.75, bz = z + q.nz * s * 0.75 - 0.15;
+    clipped(d, line(bx - q.tx * 1.5, bz - q.tz * 1.5, bx + q.tx * 1.5, bz + q.tz * 1.5), { h: r.range(0.9, 1.3), t: 0.45, ruin: 0.55, min: 0.8, edge: true }); d.landmark = { x, z }; d.marks.behind = { x, z, yaw, to: { x: x + Math.sin(yaw) * 1.05, z: z + Math.cos(yaw) * 1.05 } }; d.reserve(x, z, 1.3);
+    d.light('moon', x, z, { radius: 3.8, intensity: 0.95, far: true }); splat.dab(x, z, 1.8, 2, 0.7, d.noise, 1.4); d.decal('stain', x, z, 1.4, { alpha: 0.7 });
+    for (const [id, v, o] of [['bones', 0.2, -1.5], ['column_broken', 0.52, 2.1], ['corpse_lying', 0.45, -1.9], ['cart', 0.68, 2.3], ['bones', 0.8, 1.7]]) { const p = d.at(v); d.put(id, p.x + p.nx * o * s, p.z + p.nz * o * s, { gap: 0.4, hide: 14 }); }
+  } },
   bras: { kinds: [], run(d, C, splat) {
     const { r } = d, s = C.side, x = C.x + s * C.r * 0.12, z = C.z - C.r * 0.18, put = (id, a, b, o) => d.put(id, x + a, z + b, { force: true, exact: true, ...o });
     put('corpse_pile', -0.75, -0.35, { s: 1.05, flip: false }); put('corpse_pile', 0.8, -0.3, { s: 1, flip: true }); put('corpse_pile', 0.05, 0.4, { s: 1.12, flip: s < 0 }); d.landmark = { x, z }; d.marks.heap = { x, z, side: s, to: { x, z: z + 1.75 } }; d.reserve(x, z, 2.1); d.light('moon', x, z, { radius: 5.2, intensity: 1, far: true });
