@@ -92,7 +92,7 @@ export class Director {
   // Those who were after you when you left. Ask before leave().
   get followers() {
     return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && !e.def.trails && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && !e.def.big && !e.def.beast && e.type !== 'precedent' && !e.def.living && e.d < 12)
-      .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing, ...(e.body.worn && { wears: e.body.worn, board: e.board }), x: 0, z: 0, yaw: 0 }));
+      .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: e.left(0.4), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing, ...(e.body.worn && { wears: e.body.worn, board: e.board }), x: 0, z: 0, yaw: 0 }));
   }
 
   // ------------------------------------------------------------ one step

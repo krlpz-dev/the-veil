@@ -5,6 +5,7 @@ import { J } from '../anim/skeleton.js';
 import { poses } from '../anim/beside.js';
 import { VEILED, ironOf } from '../data/wear.js';
 import { WAY } from '../data/weapons.js';
+import { bites, lasts } from '../data/crowd.js';
 import { hash, makeRng } from '../core/rng.js';
 
 // A corpse that still moves (a Fighter). It has senses, weight, blows and wounds; what it wants is decided by its brain.
@@ -43,7 +44,7 @@ export class Enemy {
     this.wx = 0; this.wz = 0; this.wyaw = null; this.wturn = 1;
     this.radius = def.radius; this.mass = def.mass;
     this.weak = !!spawn.weak;              // one of a pack: dies from one blow, clumsy
-    this.maxHp = this.hp = spawn.hp ?? (this.weak ? Math.min(0.5, def.hp * 0.55) : def.hp);
+    this.more = 1; this.maxHp = this.hp = spawn.hp ?? (this.weak ? Math.min(0.5, def.hp * 0.55) : def.hp); this.faces(this.others);      // more: how much of it there is because he is not alone
     this.poise = def.poise; this.poiseLeft = def.poise; this.steady = 0;
     this.alive = true; this.phase = 'free'; this.iframe = false; this.guard = false; this.ward = false;
     this.wounds = { total: 0, seg: {} }; this.taken = { n: 0, at: -9, by: null };
@@ -287,6 +288,11 @@ export class Enemy {
   get top() { return this.def.slow ? this.def.run * (this.hunter ? SENT : 1) : Infinity; }
   // As fast as it goes.
   get fast() { return this.def.slow ? this.top : this.def.run; }
+  // How many more of them there are, and what it is worth against that many. Its wounds keep their share. Whoever only watches it (strings) is told what it has left by whoever moves it.
+  get others() { return (this.ctx.net?.size || 1) - 1; }
+  faces(n) { const k = lasts(this.type, n), by = k / this.more; if (by === 1) return; this.more = k; this.maxHp *= by; this.hp = this.strings ? Math.min(this.hp * Math.max(by, 1), this.maxHp) : this.hp * by; }
+  // What it is without them: it is what goes from one place to the next.
+  left(least) { return Math.max(this.hp, this.maxHp * least) / this.more; }
   // How long an arm takes to go up, for this one and tonight.
   get tempo() { return Math.max(this.def.slow || 1, this.weak ? 1.2 : 1) * this.director.tempo; }
   // Starts a blow if the Director allows it. o: {hold, feint, mirror, clip, k (tempo), bite, reach, aim, free}
@@ -299,7 +305,7 @@ export class Enemy {
     const b = this._b, m = b.move = b.move && b.name === name ? b.move : Object.create(base);
     const mirror = o?.mirror ?? false;
     m.clip = o?.clip || base.clip || name; m.name = name;
-    m.wind = wind; m.bite = b.bite = base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1) * (this.def.slow ? HEAVY : 1);
+    m.wind = wind; m.bite = b.bite = bites(this.type, this.others, base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1) * (this.def.slow ? HEAVY : 1));
     m.reach = base.reach; m.mirror = mirror; m.dmg = against ? this.def.duels ?? Math.max(base.dmg, base.bite) : base.dmg;
     m.hands = this.armed && !base.bare ? null : mirror ? (base.hands === 'L' ? 'R' : base.hands === 'both' ? 'both' : 'L') : base.hands || 'R';
     b.name = name; b.t = 0; b.stage = 'wind'; b.wind = wind; b.hit = base.hit; b.end = base.end * (o?.end ?? 1);

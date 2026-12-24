@@ -14,7 +14,7 @@ const WATCHES = 10.5, LEAVES = 14, FIRST = 7, PACE = [6, 3.4];                  
 const LOOKS = 8;                                                                   // metres: from where the picture leans towards it
 const SINKS = 0.8, UNDER = 1.95, WET = 0.12;                                      // metres a second; how far down there is nothing left to see of him; how deep in the black he begins to go down
 const TURN = 0.55, HALF = 0.5;                                                     // seconds until the others turn round; from which share of them on something comes out all the same
-const HUSH = 2.8, RISES = 2.1, DEPTH = 2.3, FULL = 1.3, EARLY = 0.7, MORE = 0.5;                     // what comes out: seconds of nothing before it, how long it takes, from how deep; how much it can take, of what the others like it can, when all of them are in it and when it was too early; and for each one more who plays
+const HUSH = 2.8, RISES = 2.1, DEPTH = 2.3, FULL = 1.3, EARLY = 0.7;                                // what comes out: seconds of nothing before it, how long it takes, from how deep; how much it can take, of what the others like it can, when all of them are in it and when it was too early
 const YOUNG = 0.7;                                                                 // what it has of all that, for whoever has only just begun
 const BEAT = 4.6, HEARD = 9;                                                       // they breathe together: seconds, metres
 
@@ -77,7 +77,7 @@ export class Circle {
 
   // Nothing moves. What is coming is already down there.
   waits(k) {
-    const { director, build, net } = this.ctx, { x, z } = this.at; this.state = 'still'; this.t = 0; this.run.rift.hold.shut = true; const hp = ENEMIES.abomination.hp * k * (this.run.step < 4 ? YOUNG : 1) * (1 + MORE * ((net?.size || 1) - 1));
+    const { director, build } = this.ctx, { x, z } = this.at; this.state = 'still'; this.t = 0; this.run.rift.hold.shut = true; const hp = ENEMIES.abomination.hp * k * (this.run.step < 4 ? YOUNG : 1);
     const e = director.add({ type: 'abomination', x, z, yaw: Math.atan2((build.entry?.x ?? x) - x, (build.entry?.z ?? z + 1) - z), trigger: 'sight', pose: 'lie', group: 'circle', hp, has: 'many', many: k >= 1 ? 2 : 1, up: ['rise', RISES + 0.5] }); director.cleared = false; this.holds(e); this.tell({ w: 'still' });
   }
   // On every phone: it is there and nobody sees it.

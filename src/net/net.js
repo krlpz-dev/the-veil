@@ -1,5 +1,5 @@
 import { DEAD_ARMS } from '../actors/enemy.js';
-import { ENEMIES } from '../data/enemies.js';
+import { ALONE } from '../data/crowd.js';
 import { PARTY } from '../data/texts.js';
 import { SPELLS } from '../data/spells.js';
 import { STAYS, WORKS } from '../game/works.js';
@@ -16,7 +16,7 @@ import { DELAY, F, PHASES, Packet, Strings, headOf, idAt, turnAt } from './strin
 const EVERY = 1 / 20, AWAY = 3.5, LOST = 3, NEARER = 1.5, KEEPS = 1;      // seconds between two packets; without a word from him: he is somewhere else; without a word from who moves it; metres; seconds before it changes hands again
 const RAISE = { near: 1.3, time: 2.5, light: 0.35, cost: 0.2, least: 0.12 };      // how one of them gets the other back on his feet: how close, how long, with how much light, of which this much is his own
 const WAITS = 2.6, SHARE = 0.5, WIDE = 0.62;                                     // metres round an exit where one waits; what a death gives to those who only watched; how close two of them can stand
-const MORE = 0.4, HARDER = 0.5, ALONE = new Set(['noble', 'abomination', 'geant', 'maudit', 'voile', 'chevalier', 'gardienne', 'precedent', 'dueliste', 'vivant', 'fossoyeur', 'decharne', 'loup', 'sanglier', 'suiveur']);      // for each one more of them: how many more dead, how much longer the great ones last
+const MORE = 0.4;                                                                // for each one more of them: how many more dead (what each of them gains: data/crowd.js)
 const SMALL = (o) => { const r = {}; for (const k in o) { const v = o[k]; if (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'boolean' || typeof v === 'string') r[k] = v; } return r; };
 const xyz = (p) => (p ? [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)] : [0, 0, 0]), of3 = (a) => ({ x: a[0], y: a[1], z: a[2], set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
 // One more in the ring (game/circle.js): between two of them, a step behind if somebody is there already.
@@ -39,8 +39,10 @@ export class Net {
   get leader() { let s = this.seat; for (const a of this.allies) if (!a.away && a.seat < s) s = a.seat; return s; }
   get leads() { return this.leader === this.seat; }
   ally(seat) { return this.allies.find((a) => a.seat === seat) || null; }
-  comes(seat, id) { if (this.ally(seat)) return; const a = new Ally(this, seat, id); this.allies.push(a); this.allies.sort((p, q) => p.seat - q.seat); this.dress = ''; }
-  leaves(seat) { const a = this.ally(seat); if (!a) return; this.allies.splice(this.allies.indexOf(a), 1); a.dispose(); this.ctx.run.marks.gone(seat); this.ctx.run.fires?.gone(seat); this.inherit(seat); }
+  comes(seat, id) { if (this.ally(seat)) return; const a = new Ally(this, seat, id); this.allies.push(a); this.allies.sort((p, q) => p.seat - q.seat); this.dress = ''; this.weighs(); }
+  leaves(seat) { const a = this.ally(seat); if (!a) return; this.allies.splice(this.allies.indexOf(a), 1); a.dispose(); this.ctx.run.marks.gone(seat); this.ctx.run.fires?.gone(seat); this.inherit(seat); this.weighs(); }
+  // One of them has gone, or is back: what is standing there is worth that many at once.
+  weighs() { for (const e of this.ctx.enemies) if (e.alive) e.faces?.(this.size - 1); }
   // Nobody moves what he was moving any more.
   inherit(seat) { if (this.leads) for (const e of this.ctx.enemies) if (e.alive && e.strings && e.owner === seat) this.claim(e); }
   say(k, m = {}, seat) { this.send({ k, e: this.epoch, ...m }, seat); }
@@ -58,7 +60,6 @@ export class Net {
   // forced: as many as when the others came in, for whoever comes back to a place where they are already.
   crowd(build) {
     const n = this.forced ?? this.size - 1; this.forced = null; if (n < 1 || build.crowd || !build.spawns?.length) return; build.crowd = n; const rng = makeRng(hash(build.seed || 0, 91)), L = build.spawns, plain = L.filter((s) => !ALONE.has(s.type) && !s.still && !s.holds);
-    for (const s of L) if (ALONE.has(s.type)) s.hp = (s.hp ?? ENEMIES[s.type].hp) * (1 + HARDER * n);
     const more = Math.min(plain.length * n, Math.round(plain.length * MORE * n)); for (const s of rng.shuffle([...plain, ...plain]).slice(0, more)) { if (s.trance) { L.push(between(s, build)); continue; } const a = rng.range(0, Math.PI * 2), q = this.floor(build, s.x + Math.sin(a) * 1.3, s.z + Math.cos(a) * 1.3, s); L.push({ ...s, x: q.x, z: q.z, yaw: s.yaw + rng.range(-0.7, 0.7) }); }
   }
   floor(build, x, z, or) { const { kit } = this.ctx, w = this.ctx.world, f = kit.floorAt(x, z, w); if (f < -0.5) return or; const m = kit.moveCircle(or.x, or.z, 0.35, x - or.x, z - or.z, w, {}); return { x: m.x, z: m.z }; }
@@ -110,7 +111,7 @@ export class Net {
   claim(e) { if (!e.strings) return; e.turn++; this.take(e); this.say('mine', { n: e.nid, u: e.turn }); }
   on_mine({ n, u }, a) { const e = this.find(n); if (e?.alive && this.better(e, u, a.seat)) this.give(e, a.seat, u); }
   on_yours({ n, to, u, s }) {
-    const e = this.find(n); if (!e?.alive || !this.better(e, u, to)) return; if (to === this.seat && e.strings) { e.hp = s.hp; e.aware = s.aware; e.asleep = s.asleep; e.lying = s.lying; e.poiseLeft = s.poise; e.guard = false; e.eyesTo = e.aware ? 0.8 : 0; this.note(e, s.mind); }
+    const e = this.find(n); if (!e?.alive || !this.better(e, u, to)) return; if (to === this.seat && e.strings) { e.hp = s.hp * e.more; e.aware = s.aware; e.asleep = s.asleep; e.lying = s.lying; e.poiseLeft = s.poise; e.guard = false; e.eyesTo = e.aware ? 0.8 : 0; this.note(e, s.mind); }
     this.give(e, to, u);
   }
   note(e, mind) { e.mind = mind; }
@@ -123,7 +124,7 @@ export class Net {
       if (!e.alive) continue; if (e.strings) { if (this.now - e.heard > LOST && this.leads) this.claim(e); continue; }
       if (e.sworn !== null || e.against || !L.length || e.blow || e.act || e.hold > 0 || e.fright > 0 || e.doom > 0 || e.dark > 0.3 || e.rising || e.body.tumble || this.now - e.since < KEEPS) continue;
       let to = null, bd = hero.alive && !this.ctx.run.waking ? Math.hypot(e.x - hero.x, e.z - hero.z) - NEARER : 1e9; for (const a of L) { const d = Math.hypot(e.x - a.x, e.z - a.z); if (d < bd) { bd = d; to = a; } } if (!to) continue;
-      const u = e.turn + 1; this.say('yours', { n: e.nid, to: to.seat, u, s: { hp: e.hp, aware: e.aware, asleep: e.asleep, lying: e.lying, poise: e.poiseLeft, mind: this.mindOf(e) } }); this.give(e, to.seat, u);
+      const u = e.turn + 1; this.say('yours', { n: e.nid, to: to.seat, u, s: { hp: e.hp / e.more, aware: e.aware, asleep: e.asleep, lying: e.lying, poise: e.poiseLeft, mind: this.mindOf(e) } }); this.give(e, to.seat, u);
     }
   }
   rouse(e) { if (this.now - (e.roused || -9) < 1) return; e.roused = this.now; this.say('rouse', { n: e.nid }, e.owner); }

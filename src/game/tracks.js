@@ -18,10 +18,10 @@ export class Tracks {
   follows(next) { return this.node(next, Math.min(LAST, (this.at?.deep || 0) + 1)); }
 
   enter(build) {
-    this.clear(); const at = build.marks?.tracks; if (!at) return; const { run } = this, { stage, enemies, audio, net } = this.ctx; this.at = at; const ink = stage.decals;
+    this.clear(); const at = build.marks?.tracks; if (!at) return; const { run } = this, { stage, enemies, audio } = this.ctx; this.at = at; const ink = stage.decals;
     if (ink?.stamp) at.prints.forEach(([x, z, yaw, l], i) => ink.stamp(x, z, l * 0.46, l, yaw, SHAPE.FOOT, i * 7.3, PRINT, 1, 0.1));
     if (!at.gift) return; const end = at.deep === LAST, m = (this.mark = run.marks.add('rest', at.gift)); m.uid = 'tracks ' + at.deep; m.items = end ? given(run, 9, true, false) : dealt(run, 9 + at.deep, () => found(run, at.deep)); run.marks.hears(m); run.marks.shows(m); if (!end) return;
-    this.it = enemies.find((e) => e.spawn.lairs) || null; this.left = 0; const { it } = this; if (it) { it.hp = it.maxHp = ENEMIES[it.type].hp * it.spawn.lairs * (1 + 0.5 * ((net?.size || 1) - 1)); it.dull = 0; } audio?.keep?.('breath', 1.9, 1);
+    this.it = enemies.find((e) => e.spawn.lairs) || null; this.left = 0; const { it } = this; if (it) { it.hp = it.maxHp = ENEMIES[it.type].hp * it.spawn.lairs * it.more; it.dull = 0; } audio?.keep?.('breath', 1.9, 1);
   }
   // It sleeps. One hears it breathe, and it hears him walk.
   step(dt) {
