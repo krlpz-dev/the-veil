@@ -1378,16 +1378,6 @@
       "name": "Pointed Helmet",
       "line": "A closed helmet with a long visor and a collar of mail.",
       "effect": "It protects the head very well, but it is heavy."
-    },
-    "bois": {
-      "name": "Antlered Helmet",
-      "line": "Stag antlers are fixed to it, and one of them is broken.",
-      "effect": "It protects the head, and you are a little stronger."
-    },
-    "couronne": {
-      "name": "Black Crown",
-      "line": "Black splinters stand in a circle around the head, and nothing holds them.",
-      "effect": "Your blows and your spells are stronger."
     }
   },
   "GEAR": {

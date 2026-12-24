@@ -7,7 +7,7 @@ import { ITEMS } from '../data/items.js';
 import { Manner } from '../game/manner.js';
 import { SUBTREE } from '../anim/skeleton.js';
 
-const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet', 'antlers', 'crown']);
+const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet']);
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.

@@ -162,20 +162,6 @@ def basinet(b):
     plate(t, np.array(rows), 'steel', .006)
     for s in (1, -1): q = np.radians(s * np.linspace(10, 40, 7)); o = np.stack([HEAD[0] + np.sin(q) * .131, np.full(7, 1.668), HEAD[2] + np.cos(q) * .150 + (.046) * np.exp(-(np.degrees(q) / 27) ** 2)], 1); plate(t, np.stack([o + [0, .0075, -.004], o + [0, 0, .003], o - [0, .0075, -.004]]), 'dark', .003); [t.tube(np.array([[s * (.022 + .017 * i), 1.592 - .012 * j, .030 + .128 + .070 - .030 * i], [s * (.022 + .017 * i), 1.592 - .012 * j, .030 + .140 + .070 - .030 * i]]), [.0040, .0040], 'dark', 5) for i in range(2) for j in range(2)]; c = HEAD + lin(s * .118, .045, .02); t.tube(np.array([c, c + lin(s * .016, 0, 0)]), [.019, .013], 'brass', 8)
     plate(t, bowl([1.525, 1.49, 1.45, 1.415], [.118, .132, .160, .188], [.130, .140, .156, .168], [0, 0, -.004, -.012]), 'mail', .004, close=True, k=1.6); return t, 'Head', 'head', 2.2
-def antlers(b):
-    t = Thing(); plate(t, bowl([1.800, 1.785, 1.755, 1.71, 1.665, 1.635], [.004, .050, .090, .114, .121, .123], [.004, .058, .104, .130, .139, .142], [-.012, -.012, -.008, -.002, 0, 0]), close=True); plate(t, bowl([1.660, 1.645, 1.625], [.124, .128, .125], [.143, .147, .144], [0, 0, 0]), 'brass', .005, close=True)
-    plate(t, bowl([1.635, 1.59, 1.545, 1.50], [.122, .124, .124, .130], [.141, .140, .138, .142], [0, 0, 0, 0], 17, 58, 302), 'steel', .005); w = lin(-1, 0, 1); plate(t, np.stack([np.stack([.004 + w * h, np.full(3, y), .030 + z - .008 * np.abs(w)], 1) for y, h, z in ((1.66, .017, .150), (1.61, .013, .162), (1.565, .017, .164))]), 'steel', .005)
-    for s in (1, -1):
-        P = [HEAD + lin(s * .085, .105, .015), HEAD + lin(s * .165, .185, -.02), HEAD + lin(s * .255, .30, -.035), HEAD + lin(s * .265, .44, .0), HEAD + lin(s * .205, .56, .045)]; k = 1 if s > 0 else .68; q = line(*P, n=15); q = q[:int(15 * k)]; t.tube(q, np.linspace(.0195, .008 if s > 0 else .013, len(q)), 'bone', 6, wob=.14, seed=3)
-        t.tube(np.array([P[0] - lin(s * .012, .012, 0), P[0] + lin(s * .010, .012, 0)]), [.027, .023], 'leather', 7)
-        for i, f, l in ((3, lin(s * .25, .35, 1), .13), (6, lin(s * .9, .55, .3), .17), (9, lin(-s * .55, .75, .25), .15), (11, lin(s * .8, .8, -.1), .13)):
-            if i < len(q): spike(t, (q[i], q[i] + norm(f) * l * .55 + lin(0, .012, 0), q[i] + norm(f) * l * .85 + lin(0, .052, 0)), .0125, 'bone', 5, 6, .002, .1, i)
-    return t, 'Head', 'head', 2.
-def crown(b):
-    """splinters that hold themselves in a circle. They do not touch him"""
-    t = Thing(); plate(t, bowl([1.722, 1.700, 1.676], [.126, .134, .130], [.146, .154, .150], [0, 0, 0]), 'black', .006, close=True); r = np.random.default_rng(12)
-    for i in range(15): a = np.radians(i * 360 / 15 + 5 * np.sin(i * 2.3)); f = np.cos(a); l = .10 + .21 * np.clip(-f, 0, 1) + .05 * np.exp(-(((np.degrees(a) + 180) % 360 - 180) / 20) ** 2) + .11 * r.random() ** 2; o = HEAD + lin(np.sin(a) * .132, .078, np.cos(a) * .152); g = norm(lin(np.sin(a) * .55, 1, np.cos(a) * .55)); spike(t, (o - g * .03, o + g * l * .55, o + g * l + lin(-np.sin(a), .1, -np.cos(a)) * .030), .023, 'shine' if i % 2 else 'black', 4, 6, wob=.12, seed=i, flat=.45)
-    return t, 'Head', 'head', .9
 def feather(t, o, g, l, w, n, seed=0, row='feather', bend=.16):
     """a plume from o, along g, its flat side towards n"""
     g = norm(np.asarray(g, float)); n = norm(np.asarray(n, float) - g * (np.asarray(n, float) @ g)); s = np.cross(g, n); m = 6; q = np.linspace(0, 1, m); hw = w * np.interp(q, [0, .15, .55, .85, 1], [.25, .8, 1, .7, .05]); c = o + g * (q * l)[:, None] + n * (.10 * l * np.sin(q * 2.2) - bend * l * q ** 2)[:, None]; lo, hi = ROWS[row]; P = np.stack([c - s * hw[:, None], c + n * .004, c + s * hw[:, None]], 1); UV = np.stack(np.broadcast_arrays(((seed * .17) % 1 + q * l * .9)[:, None], lin(lo, (lo + hi) / 2, hi)[None]), 2)
@@ -212,7 +198,7 @@ def plumage(b):
 
 
 MAKE = {'breast': breast, 'fauld': fauld, 'shoulder_l': lambda b: pauldron(b, 0, high=True), 'shoulder_r': lambda b: pauldron(b, 1), 'arm_l': lambda b: vambrace(b, 0), 'arm_r': lambda b: vambrace(b, 1), 'great_l': lambda b: pauldron(b, 0, big=1.18, high=True, lames=5, keel=.07), 'cross': belt, 'knee_l': lambda b: leg(b, 0), 'knee_r': lambda b: leg(b, 1), 'thigh_l': lambda b: thigh(b, 0), 'thigh_r': lambda b: thigh(b, 1),
-        'spine': spine, 'thorns_l': lambda b: thorns(b, 0), 'thorns_r': lambda b: thorns(b, 1), 'claw_l': lambda b: vambrace(b, 0, 'black', .12), 'claw_r': lambda b: vambrace(b, 1, 'black', .12), 'basinet': basinet, 'antlers': antlers, 'crown': crown, 'wolf': wolf, 'ruff': ruff, 'fauld_b': lambda b: fauld(b, 'black'), 'plumage': plumage}
+        'spine': spine, 'thorns_l': lambda b: thorns(b, 0), 'thorns_r': lambda b: thorns(b, 1), 'claw_l': lambda b: vambrace(b, 0, 'black', .12), 'claw_r': lambda b: vambrace(b, 1, 'black', .12), 'basinet': basinet, 'wolf': wolf, 'ruff': ruff, 'fauld_b': lambda b: fauld(b, 'black'), 'plumage': plumage}
 
 
 def main():

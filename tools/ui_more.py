@@ -12,11 +12,12 @@ from scipy import ndimage as nd
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PUB = os.path.join(HERE, '..', 'public', 'assets'); OUT = os.path.join(PUB, 'ui')
 ARMS = ['courte', 'espadon', 'fauchon', 'estoc', 'masse', 'marteau', 'pic', 'barbue', 'epieu', 'hallebarde', 'vouge', 'stylet', 'coutelas', 'obsidienne', 'echarde', 'aiguillon', 'couperet', 'longue', 'flamberge', 'bourreau', 'bardiche', 'etoile', 'crochue', 'pertuisane', 'epine', 'moisson']
-RELICS = ['chapel', 'diademe', 'heaume', 'croc', 'medaille', 'collier', 'torque', 'larme', 'chevaliere', 'cuivre', 'argent', 'jonc', 'brassard', 'boucle', 'ceinture', 'coupe', 'oeil', 'bassinet', 'bois', 'couronne']      # oeil: nothing renders it, it is cut out of a picture of Karl's
+RELICS = ['chapel', 'diademe', 'heaume', 'croc', 'medaille', 'collier', 'torque', 'larme', 'chevaliere', 'cuivre', 'argent', 'jonc', 'brassard', 'boucle', 'ceinture', 'coupe', 'oeil', 'bassinet']      # oeil: nothing renders it, it is cut out of a picture of Karl's
 WEAR = {'gambeson': [('jerkin', 'jerkin', 'quilt')], 'mail': [('shirt', 'shirt', 'mail')], 'scales': [('jerkin', 'jerkin', 'scales')], 'cuirass': [], 'blackmail': [('shirt', 'shirt', 'mail')],
         'breeches': [('hose', 'hose', 'hose')], 'chausses': [('hose', 'hose', 'mail_legs')], 'greaves': [('gear', 'greave', None)], 'blackboots': [('boots', 'boots', 'boots')], 'fur': [('mantle', 'mantle', 'fur')], 'coif': [('hood', 'hood', 'mail_hood')], 'blackhood': [('hood', 'hood', 'hood')], 'harnois': [], 'epaule': [('jerkin', 'jerkin', 'jerkin')], 'jambieres': [], 'voile': [], 'loup': [('mantle', 'mantle', 'fur')], 'plumes': [('mantle', 'mantle', 'fur')], 'ronces': []}
-FINE = {'harnois': ('breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'), 'epaule': ('great_l', 'arm_l', 'cross'), 'jambieres': ('thigh_l', 'thigh_r', 'knee_l', 'knee_r'), 'loup': ('wolf', 'ruff'), 'plumes': ('plumage',), 'ronces': ('spine', 'fauld_b', 'thorns_l', 'thorns_r', 'claw_l', 'claw_r'), 'bassinet': ('basinet',), 'bois': ('antlers',), 'couronne': ('crown',)}
-VOID = {'obsidienne', 'echarde', 'aiguillon', 'couperet', 'heaume', 'larme', 'jonc', 'coupe', 'oeil', 'blackmail', 'blackboots', 'blackhood', 'epine', 'moisson', 'ronces', 'couronne'}
+FINE = {'harnois': ('breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'), 'epaule': ('great_l', 'arm_l', 'cross'), 'jambieres': ('thigh_l', 'thigh_r', 'knee_l', 'knee_r'), 'loup': ('wolf', 'ruff'), 'plumes': ('plumage',), 'ronces': ('spine', 'fauld_b', 'thorns_l', 'thorns_r', 'claw_l', 'claw_r'), 'bassinet': ('basinet',)}
+GONE = {'bois', 'couronne'}      # what Karl did not want: off the plates
+VOID = {'obsidienne', 'echarde', 'aiguillon', 'couperet', 'heaume', 'larme', 'jonc', 'coupe', 'oeil', 'blackmail', 'blackboots', 'blackhood', 'epine', 'moisson', 'ronces'}
 HIGH = {'courte': 500, 'espadon': 880, 'fauchon': 590, 'estoc': 850, 'masse': 620, 'marteau': 740, 'pic': 580, 'barbue': 780, 'epieu': 880, 'hallebarde': 880, 'vouge': 880, 'stylet': 370, 'coutelas': 400, 'obsidienne': 838, 'echarde': 390, 'aiguillon': 880, 'couperet': 790, 'longue': 860, 'flamberge': 880, 'bourreau': 800, 'bardiche': 860, 'etoile': 720, 'crochue': 620, 'pertuisane': 880, 'epine': 860, 'moisson': 880}   # beside the others, of 975 (ui_things.py)
 SMALL, CELL, TALL = .565, 112, 501
 # The man of the tomb: dots for a metre, the middle of him, the ground under him. LAID: turned by so many degrees round a point of the model, which goes there, so much larger
@@ -134,8 +135,6 @@ def render(cache, only):
     def loup(): body('mantle:fur', 'mantle', 1, 1.5); fine(FINE['loup'], 1, 3.4); drape(1, 1.34, .52, .20, .36, .30, .16); tilt(0, 0, 24)
     def plumes(): fine(FINE['plumes'], 1, 5.5); drape(1, 1.34, .30, .22, .42, .11, .16); tilt(0, 0, 16)
     def bassinet(): fine(['basinet'], 5); tilt(0, 0, 38)
-    def bois(): fine(['antlers'], 4); tilt(0, 0, 24)
-    def couronne(): fine(['crown'], 4, 4.); tilt(20, 0, 14)
     def _page(n):
         import struct, io as _io
         b = open(os.path.join(PUB, 'wear', n + '.glb'), 'rb').read(); k = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + k]); d = b[28 + k:]; v = g['bufferViews'][next(i for i in g['images'] if i['name'] == 'color')['bufferView']]; return Image.open(_io.BytesIO(d[v['byteOffset']:][:v['byteLength']])).convert('RGB')
@@ -180,7 +179,7 @@ def wave(h, w, cx, cy, r, seed):
 
 
 def pack(cache):
-    J = json.load(open(f'{OUT}/things.json')); read = lambda n: np.asarray(Image.open(f'{OUT}/{n}').convert('L')).astype(np.float32) / 255; cols = J['cols']; small = RELICS + list(WEAR); old = read('things.webp'); half = old.shape[0] // 2; had = J['things']; kept = [i for i in had if i not in small]; ids = kept + small; R = -(-len(ids) // cols); T = np.zeros((R * CELL, cols * CELL), np.float32); M = np.zeros_like(T)
+    J = json.load(open(f'{OUT}/things.json')); read = lambda n: np.asarray(Image.open(f'{OUT}/{n}').convert('L')).astype(np.float32) / 255; cols = J['cols']; small = RELICS + list(WEAR); old = read('things.webp'); half = old.shape[0] // 2; had = J['things']; kept = [i for i in had if i not in small and i not in GONE]; ids = kept + small; R = -(-len(ids) // cols); T = np.zeros((R * CELL, cols * CELL), np.float32); M = np.zeros_like(T)
     at = lambda i: np.s_[i // cols * CELL:(i // cols + 1) * CELL, i % cols * CELL:(i % cols + 1) * CELL]
     for i, id in enumerate(kept): j = had.index(id); T[at(i)] = old[:half][at(j)]; M[at(i)] = old[half:][at(j)]
     def plate(id, t, m, W=288, H=360, full=246):

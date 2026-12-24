@@ -183,8 +183,6 @@ const each = {
   boucle(g) { assert.ok(Math.abs(g.ctx.hero.cloth(1) - 0.1) < 1e-6); },
   ceinture(g) { assert.equal(g.ctx.things.room, 11); },
   bassinet(g) { assert.ok(Math.abs(g.ctx.hero.cloth(2) - 0.42) < 1e-6); assert.ok(g.ctx.hero.body.has('basinet')); },
-  bois(g) { assert.ok(Math.abs(g.ctx.growth.m.force - 1.08) < 1e-9); assert.ok(g.ctx.hero.body.has('antlers')); },
-  couronne(g) { assert.ok(Math.abs(g.ctx.growth.m.dmg - 1.1) < 1e-9 && Math.abs(g.ctx.growth.magic.power - 1.25) < 1e-9); assert.ok(g.ctx.hero.body.has('crown')); },
   heaume(g) { assert.ok(g.ctx.hero.cloth(2) > 0.5); assert.ok(g.ctx.hero.body.has('helm_black')); },
   larme(g) { const { power, uses } = g.ctx.growth.magic; assert.ok(Math.abs(power - 1.4) < 1e-9 && uses === 1); },
   jonc(g) { assert.equal(g.ctx.growth.m.dmg, 1.25); },
