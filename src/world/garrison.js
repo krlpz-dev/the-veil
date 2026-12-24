@@ -258,7 +258,7 @@ class Garrison {
   circle() {
     const { d, v } = this, { x, z, r } = d.marks.circle, n = (d.node.step ?? 5) < 4 ? 5 : 7, a0 = v.range(0, TAU);
     for (let k = 0; k < n; k++) {
-      const a = a0 + (k / n) * TAU + v.range(-0.07, 0.07), q = r + v.range(-0.1, 0.12), X = x + Math.sin(a) * q, Z = z + Math.cos(a) * q; if (!d.reached(X, Z)) continue;
+      const b = a0 + (k / n) * TAU + v.range(-0.07, 0.07), q = r + v.range(-0.1, 0.12), a = [0, 0.2, -0.2, 0.4, -0.4].map((o) => b + o).find((o) => d.reached(x + Math.sin(o) * q, z + Math.cos(o) * q)); if (a === undefined) continue; const X = x + Math.sin(a) * q, Z = z + Math.cos(a) * q;      // a step aside, where a trunk stands
       const o = { pose: 'sways_out', group: 'circle', weak: k % 2 > 0, weapon: '' }, yaw = yawOf(x - X, z - Z), s = k % 3 === 2 ? this.villager(X, Z, yaw, o) : this.add(k % 3 ? 'frais_f' : 'frais', X, Z, yaw, o); if (s) s.trance = true;
     }
   }
