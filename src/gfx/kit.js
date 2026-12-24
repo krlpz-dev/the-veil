@@ -3,15 +3,15 @@ import { propRects, trim } from './sprites.js';
 import { BIOMES } from '../data/biomes.js';
 
 // Everything painted for the world, on the graphics card: what the first place shows first, the rest when a place asks for it.
-const GROUNDS = ['grass', 'dirt', 'leaves', 'flags', 'cobbles', 'mud', 'ash'];
+const GROUNDS = ['grass', 'dirt', 'leaves', 'flags', 'cobbles', 'mud', 'ash', 'turf', 'rock'];
 // Mean luminance (linear) every painting is brought to, so that no ground is lighter than the plan says.
-const LEVEL = { grass: 0.112, dirt: 0.052, leaves: 0.075, flags: 0.078, cobbles: 0.078, mud: 0.048, ash: 0.074, wall: 0.082, walltop: 0.105, cliff: 0.07, daub: 0.08 };
+const LEVEL = { grass: 0.112, dirt: 0.052, leaves: 0.075, flags: 0.078, cobbles: 0.078, mud: 0.048, ash: 0.074, turf: 0.088, rock: 0.066, wall: 0.082, walltop: 0.105, cliff: 0.07, daub: 0.08, basalt: 0.066 };
 // Contrast given back to the paintings that a phone would show flat (exponent - 1).
-const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, mud: 0.4, ash: 0.2 };
+const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, mud: 0.4, ash: 0.2, turf: 0.25, rock: 0.1 };
 // Tiles laid wider than they were painted: on a phone a blade of grass must stay a blade. Relief: how much the hollows darken a painting.
-const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2, ash: 1.1 };
-const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8, ash: 0.5 };
-const STONES = ['wall', 'walltop', 'cliff', 'daub'], USUAL = ['wall', 'walltop', 'cliff'], SIZE = 1024;     // a land may be built of something else (data/biomes.js): faces, tops, rock under the floor. SIZE: pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
+const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2, ash: 1.1, turf: 1.2, rock: 1.1 };
+const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8, ash: 0.5, turf: 0.35, rock: 0.9 };
+const STONES = ['wall', 'walltop', 'cliff', 'daub', 'basalt'], USUAL = ['wall', 'walltop', 'cliff'], SIZE = 1024;     // a land may be built of something else (data/biomes.js): faces, tops, rock under the floor. SIZE: pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
 const FIRST = ['grass', 'dirt', 'leaves'];                                 // what the first place always shows, the rest comes when asked for
 
 export class Kit {
@@ -71,6 +71,12 @@ export class Kit {
       this.pages[id] = page; return [true];
     });
   }
+  // The water under a land that has some: { texture, deep } once it is here.
+  water(id) {
+    const { sea } = BIOMES[id] || BIOMES.foret; if (!sea) return null;
+    return this.once('sea', async () => { const im = await this.image('sea'); if (!im) return [false]; const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { srgb: true, aniso: 2 })); this.waves = s.texture; await s.put(im); this.shown.push({ name: 'sea', put: (v) => s.put(v) }); return [true]; });
+  }
+  sea(id) { const { sea } = BIOMES[id] || BIOMES.foret; return sea && this.here.has('sea') ? { texture: this.waves, deep: sea } : null; }
   own(s) { this.sheets.push(s); return s; }
   // The arrays exist from the start, layers fill when their pictures arrive.
   stack(key, size, layers, srgb) {
@@ -95,17 +101,18 @@ export class Kit {
   stones(id) { return Promise.all(this.built(id).map((n) => this.stone(n))); }
   ground(g) { const i = GROUNDS.indexOf(g), all = GROUNDS.length; return this.once(g, () => Promise.all([this.layer('groundC', i, 'ground_' + g, true, all), this.layer('groundN', i, 'ground_' + g + '_n', false, all)])); }
   // Everything a biome can show. Safe to call twice.
-  biome(id) { return Promise.all([...(BIOMES[id] || BIOMES.foret).ground.map((g) => this.ground(g)), this.stones(id), this.land(id)]); }
+  biome(id) { return Promise.all([...(BIOMES[id] || BIOMES.foret).ground.map((g) => this.ground(g)), this.stones(id), this.land(id), this.water(id)]); }
   // What one place shows and is not here yet: a promise, or null when nothing is missing.
   need(zone) {
     const d = zone.splat && zone.splat.data, used = (k) => { if (!d) return true; for (let i = k; i < d.length; i += 4) if (d[i] > 8) return true; return false; };
     const jobs = (BIOMES[zone.biome] || BIOMES.foret).ground.filter((g, k) => !this.here.has(g) && used(k)).map((g) => this.ground(g));
     if (!this.walled(zone.biome) && ((zone.walls || []).length || (zone.arches || []).length || (zone.floor && zone.floor.abyss))) jobs.push(this.stones(zone.biome));
     if (this.env.lands?.[zone.biome] && !this.pages[zone.biome]) jobs.push(this.land(zone.biome));
+    if (BIOMES[zone.biome]?.sea && !this.here.has('sea')) jobs.push(this.water(zone.biome));
     return jobs.length ? Promise.all(jobs) : null;
   }
   // Fills the uniforms of the ground for one biome.
-  layersOf(id, { uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn }) {
+  layersOf(id, { uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn, uLush }) {
     const g = (BIOMES[id] || BIOMES.foret).ground.map((n) => (this.here.has(n) ? n : 'dirt'));    // earth stands in for what is still on its way
     const { soft } = BIOMES[id] || BIOMES.foret, wild = soft ? 1 : 0.7;          // weeds between stones stay under the light of the stones
     const dim = (n) => (n === 'grass' || n === 'leaves' ? wild : 1);
@@ -113,9 +120,16 @@ export class Kit {
     uLevel.value.set(...g.map((n) => 1 / (LEVEL[n] * dim(n)))); uPunch.value.set(...g.map((n) => PUNCH[n]));
     uScale.value.set(...g.map((n) => 1 / (WIDER[n] * this.groundMetres))); uRelief.value.set(...g.map((n) => RELIEF[n]));
     uWorn.value.set(...g.map((n) => (soft && n === 'dirt' ? 0.55 : 0)));
+    uLush.value.set(...g.map((n) => (n === 'turf' || n === 'grass' ? 1 : 0)));                             // what the wind lays down
     uTurn.value.set(...g.map((n) => (n === 'cobbles' || n === 'flags' ? 1 : 0)));                       // only paving follows the walls
   }
   walled(id) { return this.built(id).every((n) => this.here.has(n)); }
+  // What goes up beside the way: the first ground of the land and the one of its paths, and its rock (src/gfx/crag.js). True when all three are here.
+  raised(id, { uTurf, uPath, uRock, uTouch }) {
+    const { ground: [top, trod] } = BIOMES[id] || BIOMES.foret, rock = this.built(id)[2], g = (n, u) => u.value.set(GROUNDS.indexOf(n), this.gain[n] || 1, 1 / (WIDER[n] * this.groundMetres), 1 / LEVEL[n]);
+    g(top, uTurf); g(trod, uPath); uTouch.value.set(PUNCH[top], RELIEF[top], PUNCH[trod], RELIEF[trod]); uRock.value.set(STONES.indexOf(rock), this.gain[rock] || 1, 1 / (this.env.walls?.[rock]?.metres || 7), 0);
+    return [top, trod, rock].every((n) => this.here.has(n));
+  }
   // The same for the walls: which pictures, how light, and the metres that each of them covers.
   stoneOf(id, { uStoneLayer, uStoneGain }) { const b = this.built(id); uStoneLayer.value.set(...b.map((n) => STONES.indexOf(n))); uStoneGain.value.set(...b.map((n) => this.gain[n] || 1)); }
   stoneScale(id) { const [wall, top, cliff] = this.built(id).map((n) => this.env.walls?.[n]?.metres || 4); return { wall, top, cliff }; }

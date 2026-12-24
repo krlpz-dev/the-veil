@@ -11,7 +11,9 @@ PLATES, SHOTS, FOES = sys.argv[1:4]; only = set(sys.argv[4:]); ROOT = os.path.jo
 W, H = 320, 400
 y, x = np.mgrid[0:H, 0:W]; far = np.hypot((x / W - .5) * 2, (y / H - .5) * 2)
 # Scenes that are spread out: kept whole. The others are looked at from nearer.
-WIDE = {'foret_puits', 'foret_steles', 'foret_coupe', 'foret_bord', 'foret_pupitre', 'foret_absents', 'cour_plis', 'foret_genoux', 'foret_gibet', 'ruines_rebord', 'ruines_colonnade', 'ruines_gibets', 'cour_audience', 'cour_releve', 'cour_supplice', 'cour_garde', 'cour_citerne', 'cour_metier', 'cour_cercueils', 'cour_chantier', 'cour_forge'}
+WIDE = {'foret_puits', 'foret_steles', 'foret_coupe', 'foret_bord', 'foret_pupitre', 'foret_absents', 'cour_plis', 'foret_genoux', 'foret_gibet', 'ruines_rebord', 'ruines_colonnade', 'ruines_gibets', 'cour_audience', 'cour_releve', 'cour_supplice', 'cour_garde', 'cour_citerne', 'cour_metier', 'cour_cercueils', 'cour_chantier', 'cour_forge', 'falaises_sentier'}
+# How much of the capture is kept, and round which point of it, when the subject is small, or not in the middle
+NEAR = {'falaises_chapelle': (.58, .47, .4), 'falaises_manteaux': (.46, .44, .47), 'falaises_vigie': (.54, .47, .47), 'falaises_corde': (.56, .47, .52), 'falaises_abri': (.82, .47, .47), 'falaises_marches': (.74, .5, .46), 'falaises_bergerie': (.74, .5, .5), 'feu_abri': (.82, .44, .45), 'feu_vigie': (.76, .5, .48)}
 def save(t, name): Image.fromarray((np.clip(t, 0, 1) * 255).astype('uint8')).convert('RGB').save(f'{OUT}{name}.webp', quality=62, method=6)
 def cut(im, box): w, h = im.size; return im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
 # Grey tones, stretched, the small contrasts brought out, and it comes out of the dark. lo, hi: percentiles. edge: how far the dark reaches in
@@ -26,7 +28,7 @@ for k in B['places']:
     if not want('place_' + k): continue
     f = next((p for p in (f'{SHOTS}/{k}.jpg', f'{PLATES}/scene_{k}.webp') if os.path.exists(p)), None)
     if not f: print('no picture of', k); continue
-    im = Image.open(f); z = .97 if k in WIDE else .84 if k.startswith('village') else .8; save(grave(cut(im, ((1 - z) / 2, (1 - z) / 2, (1 + z) / 2, (1 + z) / 2)), power=.95), 'place_' + k)
+    im = Image.open(f); z, u, v = NEAR.get(k) or (.97 if k in WIDE else .84 if k.startswith('village') else .68 if k.startswith('falaises') else .8, .5, .5); save(grave(cut(im, (u - z / 2, v - z / 2, u + z / 2, v + z / 2)), power=.95), 'place_' + k)
 # People: the engraving there is of each of them, or a part of what the game shows
 MEETS = dict(re.findall(r"^  (\w+): \{[^\n]*?art: '(\w+)'", open(ROOT + '/src/data/meets.js').read(), re.M))
 for k in [*MEETS, 'marchand']:

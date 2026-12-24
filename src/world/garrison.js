@@ -45,8 +45,8 @@ function settleLoot(d) {
   for (let k = 0; k < 24; k++) { const q = d.at(d.r.range(0.2, 0.85)), s = d.r.sign(), x = q.x + q.nx * s * q.w * 0.8, z = q.z + q.nz * s * q.w * 0.8; if (near(x, z) && d.put('corpse_lying', x, z, { s: 1, gap: 0.6 })) { d.marks.loot = { x: r2(x), z: r2(z) }; return; } }
 }
 
-const DIRT = { foret: 1, village: 0, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
-const PALE = { foret: 2, village: 2, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
+const DIRT = { foret: 1, village: 0, falaises: 1, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
+const PALE = { foret: 2, village: 2, falaises: 1, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
 // A flame that never closes a passage: a lantern or a brazier where there is room round it, candles on the ground elsewhere.
 function lamp(d, x, z) {
   if (d.depth(x, z) < 0.5 || (d.landmark && Math.hypot(d.landmark.x - x, d.landmark.z - z) < 0.8) || d.spawns.some((s) => Math.hypot(s.x - x, s.z - z) < 1.2)) return null; // nobody lies in the fire
@@ -215,9 +215,14 @@ class Garrison {
     if (l.length > 1 && r.chance(TURNS)) { const s = l[0]; s.yaw = r2(yawOf(e.x - s.x, e.z - s.z) + r.range(-0.3, 0.3)); s.turned = true; }
   }
 
+  // The one who comes the other way, down the middle of the road (Brain.passes). He belongs to nobody.
+  passer(budget) {
+    const [[x, z], ...goes] = this.d.marks.passer, big = budget >= COST.ancien + 1, yaw = yawOf(goes[0][0] - x, goes[0][1] - z), o = { group: 'passer', trigger: 'near' };
+    const s = big ? this.add('ancien', x, z, yaw, { ...o, weapon: 'lance' }) : this.villager(x, z, yaw, { ...o, weapon: 'beche' }); if (!s) return 0; s.goes = goes; return COST[s.type];
+  }
   // Bodies on the ground. The ones already behind you are the ones that get up.
   ambush(budget) {
-    const { d } = this, { r, node } = d, c = d.clearings[0], uc = d.uAt(c.z); let k = 0;
+    const { d } = this, { r, node } = d, c = d.clearings[0], uc = d.uAt(c.z); let k = 0; if (d.marks.passer) budget -= this.passer(budget);
     const heavy = budget >= 5.8; if (heavy) budget -= COST.ancien;
     while (budget >= 0.95 && k < 9) {
       const type = k % 3 === 2 ? 'frais_f' : 'frais', back = k % 3 !== 1, u = back ? uc - r.range(0.05, 0.24) : uc + r.range(0.04, 0.2), q = d.at(u), s = r.sign();

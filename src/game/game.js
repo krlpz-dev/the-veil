@@ -141,7 +141,7 @@ export class Game {
   fixed(h) {
     const { hero, relics, growth, magic, director, phys } = this.ctx;
     this.ctx.time += h;
-    hero.step(h * this.haste);
+    this.run.wind.step(h); hero.step(h * this.haste);
     relics.step(h); growth.step(h); magic.step(h); this.run.rift.step(h); this.run.trader.step(); this.run.meets.step(); this.run.fires.step(h); this.ctx.wounds.step();
     director.step(h); this.ctx.mind.step(h);
     phys.step(h); this.ctx.net?.step(h);

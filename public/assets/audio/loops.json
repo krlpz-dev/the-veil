@@ -35,6 +35,12 @@
   "loopEnd": 24.19604,
   "gain": 0.9
  },
+ "amb_cliffs": {
+  "file": "amb_cliffs.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 24.19604,
+  "gain": 0.85
+ },
  "music_explore": {
   "file": "music_explore.mp3",
   "loopStart": 0.19604,

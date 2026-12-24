@@ -1,6 +1,8 @@
 // The countries of a run.
 // ground: the four layers of the splat map, in RGBA order. stones: the faces of its walls, what they show from above, its rock; the usual ones otherwise (src/gfx/kit.js). soft: one walks on earth there, not on stone.
 // sky, under, moon, fog, mist: the night. night: how much of it comes down, hue: over the abyss it is bluer, under the trees it is not. glow: leaves drink more of the gaze than stone gives back.
+// sea: how many metres below there is water, instead of nothing (src/gfx/ground.js).
+// shafts: how strong the light is that the clouds let through, in beams (src/gfx/light.js). gusts: the wind pushes there, and nobody hears anything (src/game/wind.js).
 // dust: what a step raises, always paler than the ground it leaves. leaves: how many of them fall in one picture. falls: what else does (src/gfx/fx/fx.js). smoke: how thick the one is that the wind drives across it (src/gfx/fx/drift.js).
 // air: what one walks through to get out of it (src/gfx/fx/post.js).
 export const BIOMES = {
@@ -18,6 +20,14 @@ export const BIOMES = {
     sky: [0.074, 0.07, 0.066], under: [0.03, 0.024, 0.02], moon: [0.13, 0.13, 0.135], fog: [0.052, 0.045, 0.04], mist: 0.3, night: 1.5, hue: [1.06, 1, 0.94], glow: 1,
     dust: [0.29, 0.27, 0.245], falls: 'ash', smoke: 1,
     air: { kind: 'ash', color: [0.33, 0.315, 0.29] }, ambience: 'amb_ruins', step: 'step_grass',
+  },
+  // A path cut into the edge of black rock. The sea is grey, and a long way down.
+  falaises: {
+    ground: ['turf', 'dirt', 'rock', 'flags'], stones: ['wall', 'walltop', 'basalt'], soft: true,
+    abyss: true, sea: 34, shafts: 2.8, gusts: true,
+    sky: [0.07, 0.08, 0.095], under: [0.024, 0.028, 0.034], moon: [0.15, 0.165, 0.19], fog: [0.06, 0.068, 0.078], mist: 0.3, night: 1.5, hue: [0.96, 1, 1.06], glow: 1,
+    dust: [0.29, 0.28, 0.26],
+    air: { kind: 'bird', color: [0.047, 0.05, 0.057] }, ambience: 'amb_cliffs', step: 'step_grass',
   },
   ruines: {
     ground: ['flags', 'grass', 'dirt', 'leaves'],

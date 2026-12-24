@@ -8,14 +8,15 @@ import { Flames, FIRE, burns } from './flames.js';
 import { Mist } from './mist.js';
 import { Smoke } from './smoke.js';
 import { Drift } from './drift.js';
+import { Beams } from './beams.js';
 import { Souls } from './souls.js';
-import { Crows } from './crows.js';
+import { Crows, Hung } from './crows.js';
 import { Voids } from './void.js';
 import { Field } from './field.js';
 import { Black } from './black.js';
 import { Rift } from './rift.js';
 import { kindOf } from './blood.js';
-import { lightUniforms } from './lighting.js';
+import { lightUniforms, gale } from './lighting.js';
 import { BIOMES } from '../../data/biomes.js';
 
 const R = Math.random, rr = (a, b) => a + (b - a) * Math.random(), pick = (a) => a[(Math.random() * a.length) | 0];
@@ -33,7 +34,7 @@ const wrap = (v, s) => v - Math.floor(v / s + 0.5) * s;
 export class Fx {
   constructor(stage) {
     this.stage = stage; this.time = 0; this.wind = 0.4; this.biome = 'foret'; this.land = BIOMES.foret;
-    this.parts = new Particles(600); this.batch = new Batch(1400); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.drift = new Drift(); this.souls = new Souls(this); this.voids = new Voids(); this.field = new Field(); this.black = new Black(); this.black.flames = this.flames; this.crows = new Crows(); this.rift = new Rift(stage);
+    this.parts = new Particles(600); this.batch = new Batch(1400); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.drift = new Drift(); this.beams = new Beams(); this.souls = new Souls(this); this.voids = new Voids(); this.field = new Field(); this.black = new Black(); this.black.flames = this.flames; this.hung = new Hung(); this.crows = new Crows(); this.rift = new Rift(stage);
     this.parts.onLand = (i, vx, vy, vz) => this._land(i, vx, vy, vz);
     this.struck = { x: 0, y: 0, z: 0, t: 9 };                                   // where the last true blow went in, and how long ago
     this.glintsN = 0; this.gl = Array.from({ length: GLINTS }, () => ({ on: false, x: 0, y: 0, z: 0, size: 1, t: 0, dur: 0.12, kind: 0, rot: 0 }));
@@ -43,13 +44,13 @@ export class Fx {
     this.late = Array.from({ length: 12 }, () => ({ t: 0, x: 0, z: 0, size: 0, stretch: 1, angle: 0, kind: 0 }));
     this.cut = { x: 1, y: 0, z: 0, n: -1, side: 1 }; this.frame = 0;
     this.motes = new Float32Array(64 * 5); for (let i = 0; i < this.motes.length; i++) this.motes[i] = R();
-    const s = stage?.scene; if (s) s.add(this.mist.mesh, this.smoke.mesh, this.drift.mesh, this.flames.mesh, this.trails.mesh, this.batch.mesh, this.crows.mesh);
+    const s = stage?.scene; if (s) s.add(this.mist.mesh, this.smoke.mesh, this.drift.mesh, this.beams.mesh, this.flames.mesh, this.trails.mesh, this.batch.mesh, this.crows.mesh, this.hung.mesh);
   }
   resize(w, h) { this.batch.uniforms.uRes.value.set(w, h); }
   build(zone) {
     this.clear(); this.ambient(zone?.biome ?? 'foret'); this.flames.clear();
     this._light(zone);
-    this._floor(zone); this.mist.build(zone, this.stage?.map); this.smoke.build(zone?.smokes || []); this.drift.build(this.land.smoke);
+    this._floor(zone); this.mist.build(zone, this.stage?.map); this.smoke.build(zone?.smokes || []); this.drift.build(this.land.smoke); this.hung.settle(zone?.hanging);
   }
   // Flames sit where the painter put them; each flickers with the light that is closest to it. A light without anything painted under it burns by itself.
   _light(zone) {
@@ -253,9 +254,9 @@ export class Fx {
   // slow, left: the time of what goes by itself, which a silence stops, and what is left of dt for it.
   update(dt, time = this.time + dt, real = Math.max(dt, 1 / 60), slow = time, left = dt) {
     this.time = time; const P = this.parts, B = this.batch, t = lightUniforms.uFocus.value;
-    this.wind = 0.4 + 0.3 * Math.sin(slow * 0.31) + 0.2 * Math.sin(slow * 0.83);
-    this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(left, slow, this); this.mist.update(left, slow, t); this.smoke.update(left, this); this.drift.update(left, this.wind, slow, this.stage?.hero); this.voids.update(dt); this.crows.draw();
-    B.begin(); this._ambient(slow, t); this._colours(); P.draw_(B); this.field.draw(B, dt, time); this.black.draw(B, dt, time); this.rift.draw(B, dt); this.souls.update(dt, time, B); this._lures(real, slow); this._glints(real); this._eyes(); B.end(); this.frame++;
+    const g = this.stage?.gale; this.wind = 0.4 + 0.3 * Math.sin(slow * 0.31) + 0.2 * Math.sin(slow * 0.83) + (this.land.gusts ? 0.4 : 0) + (g ? 1.3 * gale(g, t.x, t.z) : 0);
+    this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(left, slow, this); this.mist.update(left, slow, t); this.smoke.update(left, this); this.drift.update(left, this.wind, slow, this.stage?.hero); this.beams.update(); this.voids.update(dt); this.crows.draw(); this.hung.step(left, (x, z) => (g ? gale(g, x, z) : 0)); this.hung.draw();
+    B.begin(); this._ambient(slow, t); if (this.land.gusts) this._spray(left, t); this._colours(); P.draw_(B); this.field.draw(B, dt, time); this.black.draw(B, dt, time); this.rift.draw(B, dt); this.souls.update(dt, time, B); this._lures(real, slow); this._glints(real); this._eyes(); B.end(); this.frame++;
   }
   // Light cools down: sparks go white, orange, dull red.
   _colours() {
@@ -294,6 +295,15 @@ export class Fx {
       B.put(e.ax - l, e.ay, e.az, 0, e.ax + l, e.ay, e.az, MODE.STREAK, 0.95, 0.90, 0.86, 1, CELL.needle, 0, 0, 0.35); B.put(e.bx - l, e.by, e.bz, 0, e.bx + l, e.by, e.bz, MODE.STREAK, 0.95, 0.90, 0.86, 1, CELL.needle, 0, 0, 0.35);
     }
     this.eyeN = 0;
+  }
+  // What the wind tears off the sea and brings up to the path. It always goes the same way, one hardly sees it; under a gust it becomes lines.
+  _spray(dt, c) {
+    const B = this.batch, M = this.motes, g = this.stage?.gale, W = 12, D = 24, x = g ? g.x : 0.3, z = g ? g.z : 0.95; this.blows ||= { x: 0, z: 0 }; const o = this.blows; o.x += x * dt * 5.2; o.z += z * dt * 5.2;
+    for (let i = 0; i < 90; i++) {
+      const a = M[(i * 5) % M.length], b = M[(i * 5 + 1) % M.length], d = M[(i * 5 + 2) % M.length], e = 0.7 + 0.6 * M[(i * 5 + 3) % M.length], px = wrap(a * W + i * 1.37 + o.x * e - c.x, W) + c.x, pz = wrap(b * D + i * 0.73 + o.z * e - c.z, D) + c.z, k = g ? gale(g, px, pz) : 0, y = 0.15 + 2.6 * d * d + 0.18 * Math.sin(px * 1.1 + i);
+      if (k < 0.04) { if (i % 5 === 0) B.put(px, y, pz, 1, 0, 0, 0, MODE.PIXEL, 0.42, 0.47, 0.5, 0.5, CELL.dot, 1.98, 0, 0.1); continue; }
+      const l = (0.12 + 0.5 * e * k) * (0.5 + d); B.put(px, y, pz, 0, px - x * l, y - 0.02, pz - z * l, MODE.STREAK, 0.50 * k, 0.56 * k, 0.58 * k, 0.8, CELL.needle, 1.98, 0, 0.12);
+    }
   }
   // Almost nothing: what floats in the air of each place, wrapped round the camera, without any simulation.
   _ambient(time, c) {

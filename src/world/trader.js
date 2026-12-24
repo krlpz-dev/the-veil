@@ -12,11 +12,17 @@ const BODY = 0.32, LOAD = 0.3, WARES = 0.42, CLOTH = 0.6, DOOR = 7, OUT = 3.4, W
 const r2 = (v) => Math.round(v * 1000) / 1000, at2 = (p) => ({ x: r2(p.x), z: r2(p.z) });
 
 export function trader(d) {
-  const { marks } = d; d.flood(0.4); let best = null; const looks = (ways) => { for (const tight of ways) { for (const l of d.lanes) best = seat(d, l, tight, best); if (best) return; } }; looks([1, 0.75, 0.5, 0.3]);
-  if (!best) { const all = d.props; d.props = all.filter((p) => !little(p)); looks([0.5, 0.2]); d.props = all; if (best) for (const [q, m] of [[best, 0.45], [best.pack, 0.4], [best.cloth, 0.75]]) sweeps(d, q, m); }      // no room is left beside the way: he sits down where only grass and pebbles are, and pushes them aside
-  if (!best) return null; const { x, z, yaw, side, pack, cloth } = best, candle = { x: x + side * 0.6, z: z - 0.3 }, from = d.solids.length;
-  d.solids.push({ type: 'circle', ...at2(best), r: BODY, h: 1.2, cast: 0.24 }, { type: 'circle', ...at2(pack), r: LOAD, h: 1.45, cast: 0.3 });      // lower than what villagers strike
-  const r = Math.min(WARES, off(d, cloth) - WAY); if (r > 0.12) d.solids.push({ type: 'circle', ...at2(cloth), r: r2(r), h: 0.1, cast: 0 });                 // nobody walks over what he sells, unless the way is that narrow
+  const { marks } = d, from = d.solids.length, shut = []; d.flood(0.4); const { near } = d; let best = null, swept = false;
+  const looks = (ways) => { for (const tight of ways) { for (const l of d.lanes) best = seat(d, l, tight, best, shut); if (best) return; } };
+  for (let n = 0; n < 6; n++) {
+    best = null; swept = false; looks([1, 0.75, 0.5, 0.3]);
+    if (!best) { const all = d.props; d.props = all.filter((p) => !little(p)); looks([0.5, 0.2]); d.props = all; swept = !!best; }              // no room is left beside the way: he sits down where only grass and pebbles are, and pushes them aside
+    if (!best) return null; const { pack, cloth, side } = best, r = Math.min(WARES, off(d, cloth) - WAY); d.solids.length = from;
+    d.solids.push({ type: 'circle', ...at2(best), r: BODY, h: 1.2, cast: 0.24 }, { type: 'circle', ...at2(pack), r: LOAD, h: 1.45, cast: 0.3 });      // lower than what villagers strike
+    if (r > 0.12) d.solids.push({ type: 'circle', ...at2(cloth), r: r2(r), h: 0.1, cast: 0 });                                              // nobody walks over what he sells, unless the way is that narrow
+    d.flood(0.4); const open = SPOTS.some(([a, b]) => d.reached(cloth.x + side * a, cloth.z + b)); d.near = near; if (open) break; shut.push(best);         // he has closed the only way to his own cloth: somewhere else
+  }
+  const { x, z, yaw, side, pack, cloth } = best, candle = { x: x + side * 0.6, z: z - 0.3 }; if (swept) for (const [q, m] of [[best, 0.45], [pack, 0.4], [cloth, 0.75]]) sweeps(d, q, m);
   d.light('candles', candle.x, candle.z, { y: 0.5, radius: 4.4, intensity: 1.15 }); d.reserve(x, z, 0.9); d.reserve(cloth.x, cloth.z, 0.85);
   return (marks.trader = { ...at2(best), yaw: r2(yaw), side, pack: at2(pack), cloth: at2(cloth), candle: at2(candle), light: d.lights.length - 1, from, to: d.solids.length });
 }
@@ -28,11 +34,11 @@ export const little = (p) => { const q = shape(p.id); return !q.solid && !q.crow
 export function sweeps(d, { x, z }, m) { for (let i = d.props.length; i--;) { const p = d.props[i]; if (!little(p) || Math.hypot(p.x - x, p.z - z) > m + shape(p.id).foot * p.s * 0.5) continue; d.props.splice(i, 1); for (const s of d.solids) if (s.prop > i) s.prop--; } }
 
 // The best place beside this way: in plain sight, nothing on it, and near enough to be on the picture of somebody who only walks past.
-function seat(d, lane, tight, best) {
+function seat(d, lane, tight, best, shut) {
   const { r, entry, exits, marks: { fire, loot }, landmark: L } = d, far = (p, x, z) => Math.hypot(p.x - x, p.z - z), k0 = tight < 1 ? 0.75 : 1, last = tight < 0.3, by = last ? 0.2 : 0;
   for (const [x, z] of fire ? around(fire, last) : along(d, lane, tight < 1 ? [FROM, EARLIER] : [FROM], last)) {
     const w = nearestOnPath(x, z, lane, _w), side = w.x > x ? 1 : -1, fx = side * 0.722, fz = 0.692, cloth = { x: x + fx * AHEAD, z: z + fz * AHEAD }, pack = { x: x - side * ASIDE, z: z - BEHIND }; if (w.d > (last ? FARTHER : FAR).at(-1) + 0.3 || Math.abs(w.x - x) < 0.5) continue;
-    if (far(entry, x, z) < DOOR || exits.some((e) => far(e, x, z) < OUT || far(e, cloth.x, cloth.z) < OUT - 0.6) || (loot && far(loot, x, z) < 1.7 * k0)) continue;
+    if (shut.some((q) => far(q, x, z) < 0.5) || far(entry, x, z) < DOOR || exits.some((e) => far(e, x, z) < OUT || far(e, cloth.x, cloth.z) < OUT - 0.6) || (loot && far(loot, x, z) < 1.7 * k0)) continue;
     if (fire ? far(fire, cloth.x, cloth.z) < 1.5 : L && far(L, x, z) < 1.8 * k0) continue;
     if (off(d, { x, z }) < WAY + BODY || off(d, pack) < WAY + LOAD || (tight >= 0.75 && off(d, cloth) < WAY + WARES) || d.spawns.some((s) => far(s, x, z) < WORKS || far(s, pack.x, pack.z) < WORKS || far(s, cloth.x, cloth.z) < WORKS)) continue;
     if (d.depth(x, z) < 0.5 - by || d.depth(pack.x, pack.z) < 0.35 - by || d.depth(cloth.x, cloth.z) < 0.55 - by || !d.clear(x, z, BODY) || !d.clear(pack.x, pack.z, LOAD)) continue;

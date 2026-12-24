@@ -51,13 +51,33 @@ export const lightUniforms = {
   uCast: { value: NO_CAST },                         // ground map around the gaze. R bodies, G bodies from the nearest fire, B walls and props, A contact
   uCastW: { value: new Vector4(0, 0, 0, 0) },        // centre xz, 1 / size, on
   uCastF: { value: new Vector4(0, 0, 0, -1) },       // the same for the fire. w: index of the fire, or -1
+  uShaft: { value: new Vector4(0, 0, 0, 0) },        // where the clouds let the light through: how far they have gone (metres xz), how much it takes to go through them (0.2 open, 1.2 nearly shut), how strong it is (0: nowhere)
+  uGale: { value: new Vector4(0, 1, 0, 0) },         // the gust (gale() below): its direction xz, how far its front has come that way, how strong it is
   uPit: { value: array(2, () => new Vector4(0, 0, 0, 0)) },                 // what black magic opens in the ground: centre xz, radius (0: none), where in its own noise
 };
+
+// A gust that goes over the land. It falls on a place at once, stays there a second and leaves; inside it the grass runs in waves. gale() says the same as the shaders, for whoever stands in it.
+export const GUST = 11.5;                              // metres from its front to its tail
+export const GALE_GLSL = /* glsl */`
+uniform vec4 uGale;
+float gale(vec2 p) {
+  if (uGale.w <= 0.0) return 0.0;
+  float a = dot(p, vec2(uGale.y, -uGale.x)), d = uGale.z - dot(p, uGale.xy) + 0.8 * sin(a * 0.43) + 0.35 * sin(a * 1.3 + 1.0); if (d <= 0.0 || d >= ${GUST.toFixed(1)}) return 0.0;
+  return smoothstep(0.0, 1.1, d) * (1.0 - smoothstep(${(GUST * 0.35).toFixed(3)}, ${GUST.toFixed(1)}, d)) * (0.62 + 0.38 * sin(d * 1.9 + 1.6 * sin(a * 0.55) + 0.6 * sin(a * 1.7))) * uGale.w;
+}
+// Grass that is laid down shows its pale side.
+vec3 paled(vec3 c, float h, float k) { return mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.94, 1.04, 1.0), k * 0.6) * (1.0 + k * (0.7 + 2.2 * h)); }`;
+const ease = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+export function gale(g, x, z) {
+  if (!g || !(g.k > 0)) return 0; const a = x * g.z - z * g.x, d = g.far - x * g.x - z * g.z + 0.8 * Math.sin(a * 0.43) + 0.35 * Math.sin(a * 1.3 + 1);
+  return d <= 0 || d >= GUST ? 0 : ease(0, 1.1, d) * (1 - ease(GUST * 0.35, GUST, d)) * g.k;
+}
 
 export const LIGHT_GLSL = /* glsl */`
 #define FIRES ${MAX_FIRES}
 uniform vec3 uGazePos, uGazeCol, uSky, uUnder, uMoon, uMoonDir, uFog, uFocus, uView;
 uniform float uGazeRad, uGazeInt, uMist, uDark, uExposure, uTime;
+uniform vec4 uShaft;
 uniform vec4 uFirePos[FIRES];
 uniform vec3 uFireCol[FIRES];
 uniform float uFireRow[FIRES];
@@ -156,6 +176,15 @@ float fireVis(int i, vec3 p) {
 #endif
 }
 
+// Hard light: what long clouds let through between them, steeper than the moon shines. Each beam is cut up there, once: it goes over the grass, a face of rock and the sea with the same edges.
+const vec3 BEAM = vec3(-0.50, 0.84, -0.20);
+float shaft(vec3 p) {
+  if (uShaft.w <= 0.0) return 0.0;
+  vec2 g = p.xz - BEAM.xz * (p.y / BEAM.y); float s = g.x * 0.87 - g.y * 0.49 + uShaft.x, t = g.x * 0.49 + g.y * 0.87 + uShaft.y;          // across them, along them: nearly the way one looks, so that they stay sharp in the air
+  float f = sin(s * 0.47 + 1.1 * sin(t * 0.083)) + 0.62 * sin(s * 1.13 + 1.7 + 0.7 * sin(t * 0.127 + 1.0)) + 0.42 * sin(s * 2.7 + t * 0.06) + 0.24 * sin(s * 6.1 - t * 0.09) - 0.45 * (1.0 + sin(t * 0.21 + s * 0.35));
+  return smoothstep(0.0, 0.16, f - uShaft.z) * uShaft.w;
+}
+${GALE_GLSL}
 vec3 ambient(vec3 n, float ao) {
   float c = dot(n, uMoonDir), m = mix(clamp((c + 0.15) / 1.15, 0.0, 1.0), smoothstep(0.1, 0.95, c) * 2.0, gKey);
   vec3 a = (mix(uUnder, uSky, n.y * 0.5 + 0.5) * ao * (1.0 - 0.6 * gKey) + uMoon * m * mix(ao, 1.0, 0.4)) * (1.0 - uDark);
@@ -183,6 +212,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
   vec3 dif = albedo * (1.0 - metal * 0.75);
   vec3 spc = mix(vec3(0.25), albedo * 2.2, metal);
   vec3 sum = dif * ambient(n, ao), warm = vec3(0.0), l;
+  float open = shaft(wpos); if (open > 0.0) sum += dif * uMoon * open * smoothstep(-0.05, 0.9, dot(n, BEAM)) * mix(ao, 1.0, 0.3) * (1.0 - uDark);
   float d2, heat = 0.0;
   vec3 red = mix(vec3(dot(dif, vec3(0.3, 0.5, 0.2))), dif, 0.7);               // green grass turns to rust
   for (int i = 0; i < FIRES; i++) {
@@ -226,7 +256,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
 // All the light arriving at a point, whatever the direction: for particles, mist, drops.
 vec3 lightAt(vec3 wpos) {
   vec3 l = uGazePos - wpos;
-  vec3 sum = (uSky + uUnder + uMoon * 0.5) * 0.6 * (1.0 - uDark) + uGazeCol * gazeFall(dot(l, l)) * 0.6;
+  vec3 sum = (uSky + uUnder + uMoon * (0.5 + shaft(wpos) * 0.6)) * 0.6 * (1.0 - uDark) + uGazeCol * gazeFall(dot(l, l)) * 0.6;
   for (int i = 0; i < FIRES; i++) {
     l = uFirePos[i].xyz - wpos;
     if (uFirePos[i].w > 0.0) sum += uFireCol[i] * fireFall(dot(l, l), uFirePos[i].w) * 0.6 * (1.0 - uDark);

@@ -12,7 +12,7 @@ import { voidOf } from '../src/data/taint.js';
 import SCENES from '../src/data/scenes.json' with { type: 'json' };
 
 const known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
-const begin = async (sure, o = {}) => { const g = makeGame({ meta: known }); g.run.casket.sure = sure; await g.run.prepare({ step: 4, kind: 'solitude', seed: 14, weapon: 'epee', ...o }); g.run.open(); g.god = true; g.run.eyeDone = true; g.run.hunt.left = Infinity; g.ctx.director.leave(); return g; };
+const begin = async (sure, o = {}) => { const g = makeGame({ meta: known }); g.run.casket.sure = sure; await g.run.prepare({ step: 4, kind: 'solitude', seed: 14, weapon: 'epee', biome: 'village', ...o }); g.run.open(); g.god = true; g.run.eyeDone = true; g.run.hunt.left = Infinity; g.ctx.director.leave(); return g; };
 
 test('they are what they should be: of the Void, never among the others, each with its painting', () => {
   assert.deepEqual(Object.keys(JEWELS).sort(), Object.keys(RELICS).filter((id) => RELICS[id].corrupt || id === 'oeil').sort());

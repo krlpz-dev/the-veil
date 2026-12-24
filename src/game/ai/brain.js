@@ -11,7 +11,7 @@ export class Brain {
     this.gap = 0; this.steps = 0; this.walks = false; this.beat = 0; this.drift = 0; this.pace = 1; this.ask = 0; this.stuck = 0; this.dodgeWall = 0; this.wallSide = 1;
   }
   go(state, until = 0) { this.state = state; this.t = 0; this.until = until; const f = this['on_' + state]; if (f) f.call(this); return this; }
-  step(dt) { this.t += dt; this[this.state](dt); }
+  step(dt) { this.t += dt; if (this.state === 'dormant' && this.e.spawn?.goes) return this.passes(dt); if (this.dims) this.e.body.fade?.(this.dims = 0); this[this.state](dt); }
 
   // --- events, called by the Enemy
   noticed() { this.go('turn'); }              // it has just understood that you are here
@@ -27,6 +27,19 @@ export class Brain {
     const e = this.e;
     e.stop(); e.rest();
     if (e.suspect(dt)) e.notice();
+  }
+  // He is going somewhere, along spawn.goes, and nothing else matters: he does not look at you and he does not slow down. Whoever stands in his way is pushed out of it,
+  // on the side where he stands: it had better not be the side of the edge. The first time it is a shoulder. If it happens again with nothing behind you, you go over. Struck, he is like the others.
+  passes(dt) {
+    const e = this.e, h = this.ctx.hero, l = e.spawn.goes, last = l.length - 1; this.leg ??= 0; this.shoved = Math.max(0, (this.shoved || 0) - dt);
+    while (this.leg < last && Math.hypot(l[this.leg][0] - e.x, l[this.leg][1] - e.z) < 0.6) this.leg++;
+    const [x, z] = l[this.leg], left = Math.hypot(x - e.x, z - e.z);
+    if (this.dims || (this.leg === last && left < 0.5)) {                                              // he goes out by where you have come in, and one does not see him any more
+      this.dims = Math.min(1, (this.dims || 0) + dt / 1.3); e.body.fade?.(this.dims); if (this.dims >= 1 || e.unseen) { e.quits(); return; } e.run(e.yaw, e.def.walk);
+    } else e.run(this.round(Math.atan2(x - e.x, z - e.z), dt), e.def.walk);
+    if (!h.alive || e.d > e.radius + h.radius + 0.16 || Math.abs(e.off) > 1.1 || this.shoved) return;
+    const u = Math.sin(e.yaw), v = Math.cos(e.yaw), side = e.dx * v - e.dz * u < 0 ? -1 : 1; this.shoved = 0.7;       // on the side where you are, and a little before him
+    e.repel(this.bumps ? 6 : 5, this.bumps > 0, side * v * 0.87 + u * 0.5, -side * u * 0.87 + v * 0.5); this.bumps = (this.bumps || 0) + 1; this.ctx.bus.emit('bump', { who: e, hero: h });
   }
   // Lies like the dead. Wakes when you are close enough to be caught.
   lying() { const e = this.e; e.stop(); e.rest(); e.pose(e.sleepPose); }

@@ -12,20 +12,21 @@ import { SIGNS, shown } from '../data/signs.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
-const LEADS = { foret: ['village', 'ruines'], village: ['foret', 'ruines'], ruines: ['foret', 'village'] }, LAST = 'cour', STRETCH = [3, 5], FAR = 12;      // which countries one comes to from there; places in one country before the next one; the court of the castle ends the way as soon as it has gone this far, and is nowhere else
+const LEADS = { foret: ['village', 'ruines', 'falaises'], village: ['foret', 'ruines', 'falaises'], ruines: ['foret', 'village', 'falaises'], falaises: ['foret', 'village', 'ruines'] }, LAST = 'cour', STRETCH = [3, 5], FAR = 12;      // which countries one comes to from there; places in one country before the next one; the court of the castle ends the way as soon as it has gone this far, and is nowhere else
 const STARTS = Object.entries(SCENES).flatMap(([land, l]) => Object.keys(l).filter((k) => l[k].wake).map((k) => [land, k]));
 const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14 };
 const LEARNS = [3, 4], APART = 2, OFTEN = 0.6;                                  // the first page is offered there, counted from 0, so that he has time to become somebody else; places between two of them, and then how often there is one
 const FOLLOWS = [3, 5], AGAIN = [3, 4], SITS = { feu: 3, solitude: 2 };          // whoever sells: where he is met first, counted from 0, and how many places later he is met again; where he sits down
 const FIRST = [1, 2], BETWEEN = [2, 3], ALSO = 0.26;                              // those one meets once (src/data/meets.js): where the first of them is, counted from 0, and how many places there are from one to the next; how often whoever can also be found where a pack was is there at all: he would be there every time
+const KNEELS = 'ruines';
 const FORK = 0.68, STRANGE = 0.14;                                              // how often two ways lead out when what comes next allows it; how often somebody does not belong there
 
-// The country of each place, from the one where he was hidden: those he has not seen yet come first.
+// The country of each place, from the one where he was hidden: those he has not seen yet come first, and the ruins twice as easily as any other, for whoever kneels there halfway (knight).
 function lands(r, first) {
   const out = [], seen = new Set(); let b = first;
   for (;;) {
     for (let k = r.int(...STRETCH); k > 0; k--) out.push(b); if (b === LAST) return out;
-    seen.add(b); const l = LEADS[b], fresh = l.filter((q) => !seen.has(q)); b = out.length >= FAR - STRETCH[0] ? LAST : r.pick(fresh.length ? fresh : l);
+    seen.add(b); const l = LEADS[b], fresh = l.filter((q) => !seen.has(q)), ways = fresh.length ? fresh : l; b = out.length >= FAR - STRETCH[0] ? LAST : r.pick(ways.includes(KNEELS) ? [...ways, KNEELS] : ways);
   }
 }
 
@@ -87,7 +88,7 @@ function signs(steps, r) {
 }
 
 // The dead knight of the nave, about halfway, if he crosses the ruins there: where the way goes through him when there is such a place, else on one way out of two. Nobody else is there: he comes after all those one can meet, and takes nobody's place.
-const HALF = [0.3, 0.75], NAVE = 'colonnade', kneels = (n) => n.biome === 'ruines' && FIGHTS.includes(n.kind) && !n.precedent && !n.trader && !n.meet;
+const HALF = [0.3, 0.75], NAVE = 'colonnade', kneels = (n) => n.biome === KNEELS && FIGHTS.includes(n.kind) && !n.precedent && !n.trader && !n.meet;
 function knight(steps, r) {
   const all = steps.flat(), l = steps.filter((s, i) => i >= steps.length * HALF[0] && i <= steps.length * HALF[1] && s.some(kneels)), sure = l.filter((s) => s.length === 1); if (!l.length) return;
   const n = r.pick(sure.length ? sure : l).find(kneels), used = new Set(all.map((q) => ideaOf(q.biome, q.scene)));

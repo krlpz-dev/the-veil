@@ -6,7 +6,7 @@ import { noiseTexture } from './noise.js';
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
-uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 ash), seconds, where in the noise
+uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 ash, 4 a bird), seconds, where in the noise
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
@@ -39,8 +39,17 @@ vec3 ash(vec3 c) {
   float n = texture2D(uNoise, p * vec2(.8, 1.5) + vec2(uPass.w - uPass.z * .10, uPass.z * .04)).r, w = smoothstep(.22, .92, k + (n - .5) * .42) * 1.05;
   return w > dots(g) ? uAir * (.84 + .32 * n) * (m > 0. ? mix(1., m, .35) : 1.) : m > 0. ? uAir * m : c;
 }
+// The shadow of a great bird. It comes down over the picture until there is nothing else, and goes on the other way: it never beats its wings. go: 0 to 1 on the way in, 1 to 2 on the way out.
+vec3 bird(vec3 c, float go) {
+  float near = 1. - abs(go - 1.), size = exp(mix(-1.7, 1.8, near * near)), a = (uPass.w - .5) * .6; vec2 at = mix(vec2(-.10, .60), vec2(0.), smoothstep(0., 1., near)) * (go > 1. ? -1. : 1.);
+  vec2 p = (vUv - .5) * vec2(uGazeS.w, 1.) - at; p = vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a)) / size; float x = abs(p.x);
+  float lead = .10 + .13 * sin(min(x * 3.6, 2.6)) - .27 * max(x - .5, 0.), chord = .25 * (1. - pow(x, 2.2) * .62) - .07 * smoothstep(.66, .74, x) * step(.45, fract(x * 11.)), wing = min(lead - p.y, p.y - lead + chord) - max(x - 1., 0.) * 4.;      // the last feathers are apart, like fingers
+  float body = .062 * sqrt(clamp(1. - pow((p.y - .02) / .33, 2.), 0., 1.)) - x, tail = min(p.y + .46, -.10 - p.y) > 0. ? .035 + (-.10 - p.y) * .30 - x : -1.;
+  float in_ = max(max(wing, body), tail), k = smoothstep(-.012, .05, in_) * .93; return mix(c * (1. - .30 * smoothstep(0., 1., near)), uAir, max(k, smoothstep(.80, .98, near)));
+}
 // He walks out of one country and into the next. It comes from ahead, over him, and goes back ahead of him: always from the top of the picture.
 vec3 through(vec3 c, float r) {
+  if (uPass.y > 3.5) return bird(c, uPass.x);
   if (uPass.y > 2.5) return ash(c);
   if (uPass.y > 1.5) return mix(c, uAir, dark(uPass.x, r));
   vec2 p = vec2(vUv.x * uGazeS.w, vUv.y) + uPass.w; float k = uPass.x, up = 1. - vUv.y, side = abs(vUv.x - .5);
@@ -108,10 +117,10 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`;
 
-const AIRS = ['leaves', 'mist', 'dark', 'ash'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
+const AIRS = ['leaves', 'mist', 'dark', 'ash', 'bird'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
-    this.stage = stage; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
+    this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
     this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uHeave: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
     this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, depthTest: false, depthWrite: false, blending: NoBlending });
     this.scene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const m = new Mesh(new PlaneGeometry(2, 2), this.material); m.frustumCulled = false; this.scene.add(m);
@@ -124,7 +133,7 @@ export class Post {
   // Two beats of a heart that missed one.
   hit(amount = 0.5) { this.beat = 0.0001; this.beatK = clamp(0.45 + amount * 0.8); }
   // The air of a country (data/biomes.js), k of it. From one to another it changes while nothing else can be seen.
-  air(a, k, turn = 0) { const U = this.uniforms, p = U.uPass.value; p.x = clamp(k); if (!a) return; p.y = AIRS.indexOf(a.kind); p.w = turn; U.uAir.value.fromArray(a.color); }
+  air(a, k, turn = 0) { const U = this.uniforms, p = U.uPass.value, out = k < this.went; this.went = k; p.x = clamp(k); if (out && a?.kind === 'bird' && p.x > 0) p.x = 2 - p.x; if (!a) return; p.y = AIRS.indexOf(a.kind); p.w = turn; U.uAir.value.fromArray(a.color); }
   render(renderer, src, dt = 0.016, time = 0, real = Math.max(dt, 1 / 60)) {
     const U = this.uniforms, s = this.stage, w = s?.gaze;
     let hurt = this.hurt; this.quiet -= real;

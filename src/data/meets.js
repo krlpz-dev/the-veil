@@ -15,16 +15,16 @@
 export const MEETS = {
   anneau: { art: 'mud', lands: ['foret', 'village', 'ruines'], body: 0.16, near: 0.66 },
   dague: { art: 'gift', lands: ['foret', 'village', 'ruines'], calm: true, body: 0.3, near: 1.02 },
-  compteur: { art: 'count', talks: true, lands: ['foret', 'village', 'ruines', 'cour'], calm: true, body: 0.28, near: 1.05 },
+  compteur: { art: 'count', talks: true, lands: ['foret', 'village', 'ruines', 'cour', 'falaises'], calm: true, body: 0.28, near: 1.05 },
   porte: { art: 'door', talks: true, lands: ['foret', 'village', 'ruines'], calm: true, body: 0.28, near: 1.15, shuts: { id: 'cellar', wide: [1.9, 1.9], step: 0.3, leaf: 0.107, seg: [-1.4, 1.4, 0.55, 0.5] } },
   aveugle: { art: 'blind', talks: true, lands: ['ruines', 'cour'], calm: true, body: 0.34, near: 1.05, lit: [0.9, 4.2, 1.1] },
-  manteau: { art: 'coat', talks: true, lands: ['foret', 'village', 'ruines'], calm: true, body: 0.34, near: 1.1 },
+  manteau: { art: 'coat', talks: true, lands: ['foret', 'village', 'ruines', 'falaises'], calm: true, body: 0.34, near: 1.1 },
   soldat_debout: { art: 'guard', lands: ['ruines', 'cour'], calm: true, body: 0.32, near: 1.1 },
-  noble_cape: { art: 'noble', lands: ['foret', 'ruines'], calm: true, body: 0.42, near: 1.15, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
-  moine_brule: { art: 'flame', lands: ['foret', 'village', 'ruines', 'cour'], calm: true, body: 0.34, near: 1, lit: [0.85, 4.2, 1.1] },
-  bouche_cousue: { art: 'sewn', lands: ['foret', 'village', 'ruines', 'cour'], calm: true, body: 0.28, near: 1.08 },
+  noble_cape: { art: 'noble', lands: ['foret', 'ruines', 'falaises'], calm: true, body: 0.42, near: 1.15, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
+  moine_brule: { art: 'flame', lands: ['foret', 'village', 'ruines', 'cour', 'falaises'], calm: true, body: 0.34, near: 1, lit: [0.85, 4.2, 1.1] },
+  bouche_cousue: { art: 'sewn', lands: ['foret', 'village', 'ruines', 'cour', 'falaises'], calm: true, body: 0.28, near: 1.08 },
   bougies_corps: { art: 'wake', lands: ['foret', 'village', 'ruines', 'cour'], calm: true, body: 0.4, near: 1.05, front: true, long: [0.74, 0.2, 0.34], by: [['candles', -0.5, -1.26, 1.15], ['candles', 0.62, -0.86, 1], ['candles', -1.5, 0.12, 0.95]], lit: [0.85, 5, 0.9, 0.5] },
-  oiseau_main: { art: 'bird', lands: ['foret', 'village', 'ruines'], calm: true, body: 0.4, near: 1.1, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
+  oiseau_main: { art: 'bird', lands: ['foret', 'village', 'ruines', 'falaises'], calm: true, body: 0.4, near: 1.1, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
   osselets: { art: 'bones', lands: ['foret', 'village', 'ruines'], calm: true, after: 3, body: 0.34, near: 0.98, front: true, two: [0.8, -0.1], lit: [0.55, 4.4, 0.95, 0.34] },
   homme_racines: { art: 'roots', lands: ['foret'], calm: true, body: 0.42, near: 1.02, front: true, sits: { id: 'trunk', s: 1, back: 0.36, r: 0.46 } },
   cocher: { art: 'coach', lands: ['foret'], calm: true, body: 0, near: 0.85, front: true, shuts: { id: 'coach', s: 0.92, wide: [2.05, 1.5], step: 0.1, leaf: 0.48, seg: [-0.8, 1.45, 0.5, 0.45], bay: [3.4, 1.5] }, by: [['horse_a', -2.64, 0.02, 1], ['horse_b', -2.9, 0.82, 1]], room: [[-2.3, 0.4, 0.6], [-3.2, 0.4, 0.6]] },
@@ -34,7 +34,7 @@ export const MEETS = {
   nourrice: { art: 'cradle', lands: ['village', 'ruines'], calm: true, after: 3, body: 0.4, near: 0.98, front: true, same: true, long: [0.26, 0, 0.3], one: [0.92, 0.12, -1.86], stool: [-1.24, 0.70], lit: [0.5, 4.6, 1.05, 0.64, 0.40] },
   couturiere: { art: 'sews', lands: ['village', 'ruines', 'cour'], calm: true, body: 0.36, near: 1.05, front: true, same: true, him: [0.62, -0.05], long: [0.62, 0, 0.36], stool: [1.68, 0.36], lit: [0.5, 4.6, 1.05, 0.62, -0.5] },
   dame_eau: { art: 'water', lands: ['foret', 'ruines'], calm: true, body: 0.5, near: 1.1, front: true, pool: 2.4 },
-  anneau_oeil: { art: 'eyering', lands: ['foret', 'village', 'ruines', 'cour'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
+  anneau_oeil: { art: 'eyering', lands: ['foret', 'village', 'ruines', 'cour', 'falaises'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
 };
 export const CALM = ['solitude', 'silence'];
 const CROWDS = ['meute', 'embuscade'];

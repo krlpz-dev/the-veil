@@ -4,7 +4,6 @@ import { wrapPi } from '../core/mathx.js';
 // Something on four legs that can strike and be struck (its body: beast.js). It has the senses, the weight and the wounds of all the others. It has no hands, it is whole for as long as it lives,
 // and what it is after is not always him.
 //   quarry   one of the flayed it has chosen; nobody: it is him it looks at          far   metres to him, whatever it is after
-//   quits()  nobody has killed it and it is not there any more
 const TURNS = [0, 0.4, 0.8, 1.25, 1.75, 2.4, 3.1], OWN = {};
 const LIGHT = 1, DOWN = 1.15, THROWS = 8;                                        // so heavy at most that it can be brought down in the air; seconds it lies there, open; metres a second at most for a man it has run into
 
@@ -46,10 +45,5 @@ export class Animal extends Enemy {
   touch(b, contacts) {
     super.touch(b, contacts); if (!contacts) return; const { move } = b;
     for (const c of contacts) { const t = c.target; if (t.team !== 'dead' || t === this) continue; if (move.push && !b.threw?.has(t)) { (b.threw ||= new Set()).add(t); t.shove?.(t.x - this.x, t.z - this.z, Math.min(move.push * 0.6, THROWS)); if (t.alive) t.fell?.(c); } if (this.blow === b && move.through && b.strike) { b.strike.stopped = false; b.strike.energy = 1; } this.brain.catches?.(t); }
-  }
-
-  // ---- it is gone
-  quits(told = false) {
-    if (!this.alive || this.gone) return; if (!told) this.ctx.net?.quits?.(this); if (this.blow || this.act) this.cancel(); this.alive = false; this.gone = this.buried = true; this.phase = 'down'; this.eyes = this.eyesTo = 0; this.director.release(this);
   }
 }

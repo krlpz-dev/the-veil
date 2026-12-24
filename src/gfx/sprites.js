@@ -1,5 +1,5 @@
 import { Mesh, InstancedBufferGeometry, BufferAttribute, InstancedBufferAttribute, ShaderMaterial, Vector4, DynamicDrawUsage } from 'three';
-import { lightUniforms, LIGHT_GLSL } from './light.js';
+import { lightUniforms, LIGHT_GLSL, GALE_GLSL } from './light.js';
 import { SIN, COS } from './camera.js';
 import { PROPS } from '../data/props.js';
 import { EYE_SINK_GLSL } from './fx/index.js';
@@ -33,6 +33,7 @@ attribute vec3 iKind;     // 0 standing, 1 flat on the ground, 2 hung on a wall;
 attribute vec4 iCutA, iCutB; attribute float aBand;     // for each of the eight bands of the card: from where to where it is painted
 varying vec3 vPos; varying vec2 vUv1; varying vec4 vMisc; varying vec4 vInfo; varying vec2 vWall;
 uniform float uTime; uniform vec4 uGust;
+${GALE_GLSL}
 ${EYE_SINK_GLSL}
 void main() {
   float s = abs(iPos.z), side = sign(iPos.z);
@@ -42,7 +43,7 @@ void main() {
   float top = position.y * iBox.z * sink, low = (1.0 - position.y) * iBox.w * sink;
   vec3 w = vec3(iPos.x + px * side, iPos.w, iPos.y);
   float v;
-  float seed = fract(iPos.x * 0.37 + iPos.y * 0.71) * 6.283;
+  float seed = fract(iPos.x * 0.37 + iPos.y * 0.71) * 6.283, blown = gale(iPos.xy);
   vWall = vec2(sin(iKind.z), cos(iKind.z));
   if (iKind.x > 1.5) {                                                          // hung: it swings from its top
     v = mix(iRect.w, iRect.y, position.y);
@@ -56,6 +57,7 @@ void main() {
       w.y += top * s / COSP;
       float k = position.y * iMisc.x;
       w.x += k * (sin(uTime * 0.9 + seed + iPos.x * 0.35) * 0.05 + sin(uTime * 2.3 + seed * 2.0) * 0.018 + uGust.x * 0.12) * min(1.0 + iMisc.z * 0.25, 2.4);
+      if (blown > 0.0) { float bows = k * blown * (1.0 + 0.25 * sin(uTime * 23.0 + seed)); w.x += bows * (uGale.x * 0.7 + 0.1 * sin(uTime * 17.0 + seed)); w.y -= bows * 0.2; }
     }
   } else {
     v = iRect.w - position.y * iBox.w / (iBox.z + iBox.w) * (iRect.w - iRect.y);

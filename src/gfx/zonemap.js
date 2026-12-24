@@ -1,6 +1,7 @@
 import { dataTexture } from './assets.js';
 import { PROPS } from '../data/props.js';
 import { clamp, closestOnSeg2, smoothstep } from '../core/mathx.js';
+import { stands } from '../world/relief.js';
 
 // One small map of the whole place, computed once on the CPU, read once per ground pixel.
 // R: contact shadow of what stands there. G: distance to the edge of the floor (0.5 = edge, +-2 m). B: wide gloom under trees and along walls.
@@ -46,6 +47,13 @@ export function makeZoneMap(zone, propInfo) {
     for (const c of cuts) if (x < c) odd = !odd;
     return (odd ? 1 : -1) * Math.sqrt(best);
   };
+  // Where the land goes up beside the way, the floor does not end: only the edges over the void count.
+  const q = zone.relief, open = q && edges.map(([ax, az, bx, bz]) => { const l = Math.hypot(bx - ax, bz - az) || 1, x = (ax + bx) / 2, z = (az + bz) / 2, u = ((bz - az) / l) * 0.8, v = (-(bx - ax) / l) * 0.8; return !stands(q, x + u, z + v) && !stands(q, x - u, z - v); });
+  const over = (x, z, d) => {
+    const list = bins.get(Math.floor((z - z0) / BIN) * bw + Math.floor((x - x0) / BIN)); let best = 4;
+    if (list) for (const e of list) if (open[e]) { const [ax, az, bx, bz] = edges[e], t = closestOnSeg2(ax, az, bx, bz, x, z), dx = ax + (bx - ax) * t - x, dz = az + (bz - az) * t - z, v = dx * dx + dz * dz; if (v < best) best = v; }
+    return Math.sqrt(best) * (d > 0 || stands(q, x, z) ? 1 : -1);
+  };
   for (let j = 0; j < h; j++) {
     const z = z0 + (j + 0.5) / sz, cuts = []; for (const [ax, az, bx, bz] of edges) if ((az > z) !== (bz > z)) cuts.push(((bx - ax) * (z - az)) / (bz - az) + ax);
     const gj = (z - z0) / step, jj = Math.min(ch - 2, Math.floor(gj)), fj = gj - jj;
@@ -55,7 +63,7 @@ export function makeZoneMap(zone, propInfo) {
       let d = d0 + (d1 - d0) * fj;
       if (Math.abs(d) < 0.9) d = near(x, z, cuts);
       const k = (j * w + i) * 4;
-      data[k + 1] = clamp(0.5 + d / 4) * 255;
+      data[k + 1] = clamp(0.5 + (q && Math.abs(d) < 1.7 ? over(x, z, d) : d) / 4) * 255;
       data[k + 3] = clamp(1 + d / 7) * 255;
     }
   }
@@ -98,6 +106,7 @@ export function makeZoneMap(zone, propInfo) {
     }
   }
   for (const [i, list] of sides) if (house(i)) for (const s of list) { strip(wallAo, s.x1, s.z1, s.x2, s.z2, s.r + 0.6, 0.76, 0.2); strip(wallGloom, s.x1, s.z1, s.x2, s.z2, s.r + 2.1, 0.42, 0.08); }
+  for (const s of zone.solids || []) if (s.rock && s.r > 0.11) { strip(wallAo, s.x1, s.z1, s.x2, s.z2, 0.75, clamp(s.h * 0.24) * 0.8, 0.12); strip(wallGloom, s.x1, s.z1, s.x2, s.z2, 2.1, clamp(s.h * 0.12) * 0.8, 0.05); }       // and at the foot of what goes up
   for (let i = 0; i < n; i++) { data[i * 4] = ao[i] * wallAo[i] * 255; data[i * 4 + 2] = gloom[i] * wallGloom[i] * 255; }
   return { texture: dataTexture(data, w, h), rect: [x0, z0, 1 / W, 1 / H], dispose() { this.texture.dispose(); } };
 }

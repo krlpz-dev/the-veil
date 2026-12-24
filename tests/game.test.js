@@ -326,7 +326,7 @@ test('a thumb that never leaves the glass: it still leads after a scene, and wha
 });
 
 test('clumsy fingers, anywhere and at the wrong time: once nobody touches the glass he is at rest, with free hands', async () => {
-  let ms = 0, id = 1; const input = new Input(null, { ring: false, clock: () => ms }), g = makeGame({ meta: known, real: { input } }), h = g.ctx.hero, S = input.sim, r = makeRng(7), tick = () => { ms += 1000 / 60; }; g.god = true;
+  let ms = 0, id = 1; const input = new Input(null, { ring: false, clock: () => ms }), g = makeGame({ meta: known, real: { input } }), h = g.ctx.hero, S = input.sim, r = makeRng(7), tick = () => { ms += 1000 / 60; }; g.god = true; g.run.wind.rises = () => null;      // on the cliffs the wind would move him too
   for (let n = 0; n < 24; n++) {
     const kind = ['silence', 'feu', 'page', 'solitude', 'meute', 'embuscade'][n % 6], F = new Map(); let next = 0; g.run.prepare({ seed: 100 + n * 7, step: 2 + (n % 7), kind, weapon: Object.keys(WEAPONS)[n % 5] }); g.run.open();
     await play(g, null, { max: 7, each: (_, t) => {
@@ -348,7 +348,7 @@ test('a place opens once all it shows is here, and not one moment later', async 
 });
 
 test('what speaks is what stands there: most places are silent, and none speaks for nobody', () => {
-  const FIRES = { foret: ['feu'], village: ['feu'], ruines: ['feu'], cour: ['porte', 'barbacane'] }, things = new Set(Object.keys(SCENES).flatMap((b) => Object.keys(SCENES[b]).filter((s) => s !== 'boss' && !FIRES[b].includes(s)).map((s) => `${b}_${s}`))), camps = new Set(Object.keys(SCENES).flatMap((b) => campNames(b)));
+  const FIRES = { foret: ['feu'], village: ['feu'], falaises: ['feu'], ruines: ['feu'], cour: ['porte', 'barbacane'] }, things = new Set(Object.keys(SCENES).flatMap((b) => Object.keys(SCENES[b]).filter((s) => s !== 'boss' && !FIRES[b].includes(s)).map((s) => `${b}_${s}`))), camps = new Set(Object.keys(SCENES).flatMap((b) => campNames(b)));
   for (const k of things) assert.ok(Array.isArray(SIGHTS[k]?.lines) && SIGHTS[k].name, 'nobody has looked at ' + k); for (const k of Object.keys(SIGHTS)) assert.ok(k === 'feu' || things.has(k) || camps.has(k.replace('feu_', '')), 'about nobody: ' + k); for (const c of camps) assert.ok(SIGHTS['feu_' + c], 'no fire called ' + c);
   let near = 0, said = 0, early = 0;
   for (let k = 0; k < 480; k++) {

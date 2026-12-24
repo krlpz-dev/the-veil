@@ -11,6 +11,7 @@ import { hash, makeRng } from '../core/rng.js';
 // Time only enters through step(dt), dt may be anything up to 1/120 s.
 
 const BIT = { head: 4, armL: 8 | 16, armR: 32 | 64, legL: 128 | 256, legR: 512 | 1024 };
+const AFAR = 13;                           // metres from another player: he no longer sees who leaves
 const PUSH_DECAY = 9;                      // 1/s: a shove of v m/s moves a body v / 9 metres
 const TOP = 18;                            // m/s: nothing here goes faster
 // Weight of a hit (light 1, heavy 2.2, true 2.5, both 3.7) needed to break a blow, by poise: before the flare, after it.
@@ -143,7 +144,7 @@ export class Enemy {
     const light = h.light ?? 1, reach = def.sight * (0.6 + 0.6 * light) * dir.stealth * this.dull * (this.veiled ? VEILED.eyes : 1) * (this.ctx.stage?.fx?.drift?.veils(this.x, this.z, h.x, h.z) ?? 1);      // smoke hides him too
     let gain = 0;
     if (this.hasHead && this.los && this.d < reach && Math.abs(this.off) < def.fov) gain = 0.9 + 2.6 * (1 - this.d / reach);
-    const ear = dir.noise * (def.ears || 1) * (0.7 + 0.3 * this.dull);
+    const ear = dir.noise * (def.ears || 1) * (0.7 + 0.3 * this.dull) * (1 - 0.8 * (dir.din || 0));
     if (this.d < ear && (this.los || this.d < 5)) gain = Math.max(gain, 5 + 8 * (1 - this.d / ear));             // a held step is not heard
     if (this.d < 0.95 && dir.stealth > 0) gain = Math.max(gain, 2.4);
     this.suspicion = clamp(this.suspicion + (gain > 0 ? gain : -0.35) * dt, 0, 1);
@@ -419,7 +420,7 @@ export class Enemy {
       const s = this.blowStep(b, dt), v = Math.min(s / dt, TOP); wx = Math.sin(b.yaw) * v; wz = Math.cos(b.yaw) * v;
       if (b.stage !== 'recover' || b.leap) { this.mx = wx; this.mz = wz; over = s - v * dt; }       // a step of the hit stop lasts nearly nothing: what is above the top speed moves the body, it is not momentum
     }
-    else if (!this.rolling) { wx += this.sx; wz += this.sz; }
+    else if (!this.rolling) { wx += this.sx + (this.blownX || 0); wz += this.sz + (this.blownZ || 0); }
     if (this.nailed > 0) { wx = wz = this.mx = this.mz = 0; }
     const ex = wx - this.mx, ez = wz - this.mz, e = Math.hypot(ex, ez);
     if (e > 1e-5) {
@@ -449,7 +450,13 @@ export class Enemy {
     if (loose && this.kit.floorAt(this.x, this.z, world) < -1) this.fall();
   }
   // Another body in the same place.
+  // Out of the picture of every one of them.
+  get unseen() { return !this.director.visible(this, 1) && !(this.ctx.net?.there || []).some((a) => Math.hypot(a.x - this.x, a.z - this.z) < AFAR); }
   nudge(dx, dz) { if (this.strings) return; const m = this.kit.moveCircle(this.x, this.z, this.radius, dx, dz, this.ctx.world, WALKING); this.x = m.x; this.z = m.z; }
+  // Nobody has killed it and it is not there any more. told: another phone has said so.
+  quits(told = false) {
+    if (!this.alive || this.gone) return; if (!told) this.ctx.net?.quits?.(this); if (this.blow || this.act) this.cancel(); this.alive = false; this.gone = this.buried = true; this.phase = 'down'; this.eyes = this.eyesTo = 0; this.body.fade?.(1); this.director.release(this);
+  }
   shove(dx, dz, v) { const l = Math.hypot(dx, dz) || 1; v /= this.mass; this.kx += (dx / l) * v; this.kz += (dz / l) * v; }
 
   // ------------------------------------------------------------ wounds
@@ -506,10 +513,10 @@ export class Enemy {
   wrest() { this.cancel(); this.hold = this.opened = this.twist = this.fright = 0; this.setPhase('free'); }
   // Asked before something comes off (never for the last blow): true when it holds.
   holds(r) { return !!this.brain.holds?.(r); }
-  // Throws the hero back, without a wound. v / 9 = metres.
-  repel(v, over = false) {
-    const h = this.ctx.hero; if (!h.alive || h.iframe) return; if (over && h.brink?.(this.dx / this.d, this.dz / this.d)) { this.ctx.bus.emit('plunge', { hero: h, attacker: this, x: this.dx / this.d, z: this.dz / this.d }); return; }
-    h.kx = (h.kx || 0) + (this.dx / this.d) * v; h.kz = (h.kz || 0) + (this.dz / this.d) * v;
+  // Throws the hero back, or along (x, z), without a wound. v / 9 = metres.
+  repel(v, over = false, x = this.dx / this.d, z = this.dz / this.d) {
+    const h = this.ctx.hero; if (!h.alive || h.iframe) return; if (over && h.brink?.(x, z)) { this.ctx.bus.emit('plunge', { hero: h, attacker: this, x, z }); return; }
+    h.kx = (h.kx || 0) + x * v; h.kz = (h.kz || 0) + z * v;
   }
   // Asked before it dies: true when the body goes on without knowing.
   clings(result, contact) {

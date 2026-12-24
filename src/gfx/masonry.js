@@ -2,6 +2,7 @@ import { Mesh, BufferGeometry, BufferAttribute, ShaderMaterial, Vector3, CustomB
 import { lightUniforms, LIGHT_GLSL } from './light.js';
 import { makeRng, hash } from '../core/rng.js';
 import { clamp } from '../core/mathx.js';
+import { stands } from '../world/relief.js';
 
 // Walls, arches and the sides of the floating ground: one mesh, one draw call, built once per place.
 const WALL = 0, TOP = 1, CLIFF = 2;
@@ -235,7 +236,8 @@ function buildArch(B, a, scale) {
 }
 
 // Rock and old foundations under the edge of the floor, going down into the mist.
-function buildCliffs(B, polys, scale) {
+// raised: the height of what goes up beside the place. There it does not fall; and nobody has built anything under the rest.
+function buildCliffs(B, polys, scale, raised) {
   const rng = makeRng(991);
   for (const poly of polys) {
     let area = 0;
@@ -251,11 +253,11 @@ function buildCliffs(B, polys, scale) {
       nx = -dz / l; nz = dx / l;
       const sign = area !== 0 ? -1 : 1;
       nx *= sign; nz *= sign;
-      if (nz < -0.2) continue;
+      if (nz < -0.2 || (raised && [0.9, -0.9].some((o) => stands(raised, (a.x + b.x) / 2 + nx * o, (a.z + b.z) / 2 + nz * o)))) continue;
       for (let k = 0; k < levels.length - 1; k++) {
         const p = (q, o, y) => [q.x + sign * q.nx * o, y, q.z + sign * q.nz * o];
         const o00 = off[i][k], o01 = off[i][k + 1], o10 = off[i + 1][k], o11 = off[i + 1][k + 1], y0 = levels[k], y1 = levels[k + 1];
-        const lean = ((o00 + o10) - (o01 + o11)) / 2 / (y0 - y1), nn = norm(nx, lean, nz), built = k < 2 || (k < 4 && Math.sin(a.s * 0.9) + Math.sin(a.s * 2.3 + 1) > (k - 2) * 0.9 - 0.5), sc = built ? scale.wall : scale.cliff, s0 = a.s / sc, s1 = b.s / sc;
+        const lean = ((o00 + o10) - (o01 + o11)) / 2 / (y0 - y1), nn = norm(nx, lean, nz), built = !raised && (k < 2 || (k < 4 && Math.sin(a.s * 0.9) + Math.sin(a.s * 2.3 + 1) > (k - 2) * 0.9 - 0.5)), sc = built ? scale.wall : scale.cliff, s0 = a.s / sc, s1 = b.s / sc;
         const v0 = -y0 / sc, v1 = -y1 / sc;
         // seen from outside, u grows to the right
         B.quad(p(b, o10, y0), p(b, o11, y1), p(a, o01, y1), p(a, o00, y0), nn, [-dx / l, 0, -dz / l], [[-s1, v0], [-s1, v1], [-s0, v1], [-s0, v0]], built ? WALL : CLIFF, k === 0 ? 1.15 : 1, [k === 0 ? 0 : 9, 9, 9, k === 0 ? 0 : 9]);
@@ -330,7 +332,7 @@ export class Masonry {
   }
   build(zone, kit) {
     const walls = new Builder(), rock = new Builder(), scale = kit.stoneScale(zone.biome); this.land = zone.biome;
-    if (zone.floor && zone.floor.abyss) buildCliffs(rock, zone.floor.polys, scale);
+    if (zone.floor && zone.floor.abyss) buildCliffs(rock, zone.floor.polys, scale, zone.relief);
     for (const w of zone.walls || []) if (w.path && w.path.length > 1) { if (solid(w)) buildTower(walls, w, scale); else buildWall(walls, w, scale); }
     for (const a of zone.arches || []) buildArch(walls, a, scale);
     for (const [m, b] of [[this.mesh, walls], [this.cliffs, rock]]) { m.geometry.dispose(); m.full = b.c > 0; m.geometry = b.geometry(); }

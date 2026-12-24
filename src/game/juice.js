@@ -26,11 +26,16 @@ export class Juice {
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
       on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('shed', this.shed), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
-      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('sews', this.sews), on('scrape', this.scrape), on('sheath', this.sheath), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
+      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('sews', this.sews), on('scrape', this.scrape), on('sheath', this.sheath), on('bump', this.bump), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
     ];
   }
   dispose() { for (const f of this.off) f(); }
 
+  // Somebody has walked into him.
+  bump({ who, hero }) {
+    if (hero !== this.ctx.hero) return; const { stage } = this.ctx, dx = hero.x - who.x, dz = hero.z - who.z, l = Math.hypot(dx, dz) || 1; hero.body?.react?.shove(hero.body.pos, dx / l, 0, dz / l, 0.45, 1, hero.x - (dx / l) * 0.2, 1.3, hero.z - (dz / l) * 0.2);
+    this.play('body_fall', this.at(who.x, who.z, { gain: 0.5, rate: 1.3 })); stage.cam.kick(dx / l, dz / l, 0.06); stage.cam.shake(0.04, 0.18); this.buzz(18);
+  }
   // ---- small helpers ------------------------------------------------------------------------------------------------
   play(name, o) { this.ctx.audio.play(name, o); }
   at(x, z, o = {}) { const h = this.ctx.hero; o.x = x - (this.g.tx ?? h.x); o.z = z - (this.g.tz ?? h.z); return o; }
@@ -336,10 +341,10 @@ export class Juice {
     if (!near) return;
     if (who.def?.mute || who.def?.hushed) { stage.decals.walk?.(who, x, z, yaw ?? who.yaw); return; }                                          // he leaves his steps on the ground, not in the air
     if (hand) { this.play('limb_drop', this.at(x, z, { gain: 0.16, rate: 1.25 })); return; }                              // somebody who has no legs left
-    const v = clamp((speed || 0) / 3.6), wet = stage.decals.wet?.(x, z) || 0;
-    if (big) { this.play('abom_step', this.at(x, z, { gain: 0.5 + 0.4 * v })); stage.cam.shake(0.02 + 0.03 * v, 0.18); stage.fx.dust(V.set(x, 0.03, z), 0.5, 6); }
-    else this.play(biome.step, this.at(x, z, { gain: (mine ? 0.2 : 0.13) + 0.3 * v * (mine ? 1 : 0.7), rate: 0.94 + Math.random() * 0.12 }));
-    if (LOUD[who.type] && who.body.has?.(LOUD[who.type])) this.ctx.audio.stuff?.('plate', { dur: 0.3, gain: 0.2 + 0.2 * v, rate: who.type === 'bouclier' ? 0.8 : 1, ...this.at(x, z) });          // one hears that he is coming
+    const v = clamp((speed || 0) / 3.6), wet = stage.decals.wet?.(x, z) || 0, din = this.ctx.director?.din || 0, left = 1 - (mine ? 0.45 : 0.75) * din;     // under the wind (game/wind.js)
+    if (big) { this.play('abom_step', this.at(x, z, { gain: (0.5 + 0.4 * v) * left })); stage.cam.shake(0.02 + 0.03 * v, 0.18); stage.fx.dust(V.set(x, 0.03, z), 0.5, 6); }
+    else this.play(biome.step, this.at(x, z, { gain: ((mine ? 0.2 : 0.13) + 0.3 * v * (mine ? 1 : 0.7)) * left, rate: 0.94 + Math.random() * 0.12 }));
+    if (LOUD[who.type] && who.body.has?.(LOUD[who.type])) this.ctx.audio.stuff?.('plate', { dur: 0.3, gain: (0.2 + 0.2 * v) * left, rate: who.type === 'bouclier' ? 0.8 : 1, ...this.at(x, z) });          // one hears that he is coming
     if (wet > 0.3 && mine) this.play('limb_drop', { gain: 0.1 + 0.12 * v, rate: 1.5 });      // one walks in it
     if (v > 0.6 && !big) stage.fx.dust(V.set(x, 0.03, z), 0.12, 2);
     stage.decals.walk?.(who, x, z, yaw ?? who.yaw);

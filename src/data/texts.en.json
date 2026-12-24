@@ -792,6 +792,68 @@
       "name": "A page on a lectern, in front of a wall.",
       "lines": []
     },
+    "falaises_sentier": {
+      "name": "A narrow path along the edge. Somebody comes the other way and does not slow down.",
+      "lines": []
+    },
+    "falaises_chapelle": {
+      "name": "What stands of a chapel. Boards nailed to the wall, a name on each.",
+      "lines": [
+        "A board for every sailor lost at sea, and the last ones bear the names of farmers."
+      ]
+    },
+    "falaises_vigie": {
+      "name": "A spyglass on its tripod. It looks at the path, not at the sea.",
+      "lines": [
+        "The spyglass is turned towards the path."
+      ]
+    },
+    "falaises_corde": {
+      "name": "A rope tied to a stake, pulled tight over the edge.",
+      "lines": []
+    },
+    "falaises_manteaux": {
+      "name": "Coats folded along the edge, a stone on each.",
+      "lines": [
+        "Coats folded along the edge, a stone on each against the wind."
+      ]
+    },
+    "falaises_cairn": {
+      "name": "A large heap of stones. Everybody who goes by has put one there.",
+      "lines": []
+    },
+    "falaises_guet": {
+      "name": "An iron basket on a pole, for a fire that has not been lit.",
+      "lines": []
+    },
+    "falaises_epine": {
+      "name": "A hawthorn bent by the wind, and one who sat down behind it.",
+      "lines": []
+    },
+    "falaises_bergerie": {
+      "name": "Dry stone walls, a trough, bones of sheep.",
+      "lines": []
+    },
+    "falaises_abri": {
+      "name": "A stone hut. The roof went first.",
+      "lines": []
+    },
+    "falaises_charrette": {
+      "name": "A cart that stopped just before the edge.",
+      "lines": []
+    },
+    "falaises_marches": {
+      "name": "Steps cut in the rock. They stop at the height of a man.",
+      "lines": []
+    },
+    "falaises_dos": {
+      "name": "The outline of a man lying down. No grass grows there, and all round it the grass is tall.",
+      "lines": []
+    },
+    "falaises_pupitre": {
+      "name": "A page on a lectern, behind a low wall.",
+      "lines": []
+    },
     "ruines_colonnade": {
       "name": "Two rows of columns, and a statue without a head.",
       "lines": []
@@ -996,6 +1058,14 @@
     },
     "feu_marmite": {
       "name": "A pot still hangs over a fire that has gone out.",
+      "lines": []
+    },
+    "feu_abri": {
+      "name": "A fire in front of a stone hut. Somebody sits there.",
+      "lines": []
+    },
+    "feu_vigie": {
+      "name": "A small fire under an iron basket. The large one has not been lit.",
       "lines": []
     }
   },
@@ -2889,6 +2959,10 @@
       "name": "The Village",
       "line": "See every place of the village."
     },
+    "falaises_all": {
+      "name": "The Cliffs",
+      "line": "See every place of the cliffs."
+    },
     "ruines_all": {
       "name": "The Ruins",
       "line": "See every place of the ruins."
@@ -3203,6 +3277,20 @@
       "village_forge": "The Village Forge",
       "village_jardin": "Graves in the Garden",
       "village_pupitre": "The Page on the Lectern",
+      "falaises_sentier": "The Path along the Edge",
+      "falaises_chapelle": "The Chapel of the Drowned",
+      "falaises_vigie": "The Spyglass",
+      "falaises_corde": "The Taut Rope",
+      "falaises_manteaux": "The Coats on the Edge",
+      "falaises_cairn": "The Great Cairn",
+      "falaises_guet": "The Lookout",
+      "falaises_epine": "The Hawthorn",
+      "falaises_bergerie": "The Sheepfold",
+      "falaises_abri": "The Stone Hut",
+      "falaises_charrette": "The Cart on the Edge",
+      "falaises_marches": "The Steps in the Rock",
+      "falaises_dos": "The Shape in the Grass",
+      "falaises_pupitre": "The Reading in the Wind",
       "ruines_colonnade": "The Colonnade",
       "ruines_tour": "Half a Tower",
       "ruines_table": "The Table for Six",
@@ -3251,6 +3339,8 @@
       "feu_colonne": "The Fire in the Tower",
       "feu_statue": "The Fire of the Statue",
       "feu_marmite": "The Pot",
+      "feu_abri": "The Fire by the Hut",
+      "feu_vigie": "The Fire of the Lookout",
       "cour_boss": "The Last Courtyard"
     },
     "title": "Grimoire",
@@ -3284,6 +3374,7 @@
     "chapters": {
       "foret": "The Forest",
       "village": "The Village",
+      "falaises": "The Cliffs",
       "ruines": "The Ruins",
       "cour": "The Castle",
       "fires": "The Fires",

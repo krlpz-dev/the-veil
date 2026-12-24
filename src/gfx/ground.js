@@ -15,7 +15,7 @@ varying vec3 vPos;
 uniform sampler2DArray uGroundC, uGroundN;
 uniform sampler2D uSplat, uZone, uNoise;
 uniform vec4 uBounds, uZoneRect, uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn;
-uniform float uAbyss, uVeil; uniform vec2 uTile; uniform vec4 uVein;
+uniform float uAbyss, uVeil; uniform vec2 uTile; uniform vec4 uVein, uLush;
 ${blood || ''}
 ${eye || ''}
 // Black in the ground, that gives nothing back: no light, no mist in front of it. uVein: where it comes from, how far it has come, how much of it stands there. uVeil: what is left of it everywhere.
@@ -45,6 +45,7 @@ ${eye ? '  xz = eyeBend(xz);' : ''}
   // stones follow the walls, grass and earth stay as they were painted
   vec2 laid = vec2(xz.x * uTile.x - xz.y * uTile.y, xz.x * uTile.y + xz.y * uTile.x);
   vec2 ua = mix(xz, laid, uTurn[a]) * uScale[a], ub = mix(xz, laid, uTurn[b]) * uScale[b];
+  float wind = gale(xz); vec2 lies = uGale.xy * wind; ua -= lies * uLush[a] * uScale[a] * 0.16; ub -= lies * uLush[b] * uScale[b] * 0.16;       // a gust lays the grass down
   const float SHARP = -0.75;                                              // the camera moves by whole pixels: no shimmer to fear
   vec4 na = texture(uGroundN, vec3(ua, uLayer[a]), SHARP), nb = texture(uGroundN, vec3(ub, uLayer[b]), SHARP);
   // relief decides who shows: grass grows in the joints, earth fills the hollows
@@ -71,7 +72,7 @@ ${eye ? '  xz = eyeBend(xz);' : ''}
   alb *= mix(0.62, 1.28, m) * edge;
   alb *= mix(vec3(1.05, 0.99, 0.92), vec3(0.94, 1.0, 1.06), big.g);
   vec3 n = normalize(vec3(nxy.x, 0.8 * sqrt(max(1.0 - dot(nxy, nxy), 0.05)), -nxy.y));
-  float rough = nh.a;
+  float rough = nh.a, laid1 = wind * mix(uLush[a], uLush[b], k); if (laid1 > 0.0) { alb = paled(alb, h, laid1); n = normalize(n + vec3(uGale.x, 0.0, uGale.y) * laid1 * 0.5); }       // and it shows its pale side
   alb *= mix(1.0, mix(0.62, 1.22, smoothstep(0.12, 0.85, h)), relief);        // hollows sink, crests catch the eye
   float ao = mix(1.0, mix(0.42, 1.0, smoothstep(0.05, 0.75, h)), relief) * zone.r;
   float spec = 0.0;
@@ -106,7 +107,7 @@ export class Ground {
     this.uniforms = {
       ...lightUniforms, uGroundC: { value: null }, uGroundN: { value: null }, uSplat: { value: null }, uZone: { value: null }, uNoise: { value: null },
       uBounds: { value: new Vector4() }, uZoneRect: { value: new Vector4() }, uLayer: { value: new Vector4() }, uGain: { value: new Vector4(1, 1, 1, 1) }, uLevel: { value: new Vector4(1, 1, 1, 1) }, uPunch: { value: new Vector4() },
-      uTile: { value: new Vector2() }, uTurn: { value: new Vector4() }, uScale: { value: new Vector4() }, uRelief: { value: new Vector4() }, uWorn: { value: new Vector4() }, uAbyss: { value: 0 }, uVein: { value: new Vector4() }, uVeil: { value: 0 },
+      uTile: { value: new Vector2() }, uTurn: { value: new Vector4() }, uScale: { value: new Vector4() }, uRelief: { value: new Vector4() }, uWorn: { value: new Vector4() }, uLush: { value: new Vector4() }, uAbyss: { value: 0 }, uVein: { value: new Vector4() }, uVeil: { value: 0 },
     };
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array([-0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0, 0.5]), 3));
@@ -212,12 +213,20 @@ export class Decals {
   }
 }
 
-// What there is under the ruins: nothing, slowly.
+// What there is under the ruins: nothing, slowly. Under the cliffs: the sea, grey, a long way down.
 const A_FRAG = /* glsl */`
 #define LIT_PLAIN
 ${LIGHT_GLSL}
-uniform sampler2D uNoise; uniform vec3 uEye, uRight, uUp, uAhead;
+uniform sampler2D uNoise, uSea; uniform vec3 uEye, uRight, uUp, uAhead; uniform float uDeep;
 varying vec2 vNdc;
+// Two copies of the same water that go their own way. Where one gives way to the other a crest breaks, and another one closes.
+vec3 sea(vec2 p) {
+  vec4 w = texture(uNoise, p * 0.011 + vec2(uTime * 0.0016, -uTime * 0.0007)); vec2 u = p * vec2(0.165, 0.215) + (w.xy - 0.5) * 0.26;
+  vec3 a = texture(uSea, u + vec2(uTime * 0.011, uTime * 0.017)).rgb, b = texture(uSea, vec2(-u.x, u.y) * 1.27 + vec2(uTime * 0.013, uTime * 0.021) + 0.37).rgb;
+  float t = texture(uNoise, p * 0.031 + vec2(-uTime * 0.006, uTime * 0.004)).g, k = smoothstep(0.36, 0.64, t + (a.g - b.g) * 0.9), far = texture(uNoise, p * 0.0063 + 0.17).r;
+  vec3 c = mix(a, b, k); c *= c; c *= mix(0.55, 1.35, smoothstep(0.3, 0.7, far));                    // the wind darkens it by large stretches
+  return c * (uSky * 1.7 + uMoon * (2.6 + 3.2 * shaft(vec3(p.x, -uDeep, p.y))));
+}
 // Torn banks of cloud, combed by a wind that never stops. x: how much there is, y: how lit its back is.
 float mass(vec2 p, float t) {
   vec4 f = texture(uNoise, p * vec2(0.071, 0.145) + vec2(-t * 0.0022, t * 0.0009));
@@ -230,13 +239,19 @@ vec2 bank(vec2 q, float t, float lo, float hi) {
   return vec2(smoothstep(lo, hi, d), clamp((d - lo) * 1.5 + (d - up) * 2.2 + 0.12, 0.0, 1.0));
 }
 void main() {
-  vec3 d = uAhead + uRight * vNdc.x + uUp * vNdc.y;
+  vec3 d = uAhead + uRight * vNdc.x + uUp * vNdc.y; vec2 f = gl_FragCoord.xy;
+  if (uDeep > 0.0) {
+    vec2 q0 = (uEye + d * ((-uDeep - uEye.y) / d.y)).xz, q8 = (uEye + d * ((-7.0 - uEye.y) / d.y)).xz; vec2 spray = bank(q8 + vec2(uTime * 0.35, uTime * 0.2), uTime * 2.4, 0.5, 0.74);
+    vec3 s = mix(sea(q0), uFog * mix(0.25, 0.9, spray.y), spray.x * 0.5); float air = 0.0;
+    if (uShaft.w > 0.0) { for (int i = 0; i < 5; i++) { float h = -2.0 - 5.0 * (float(i) + bayer4(f)); air += shaft(vec3(0.0, h, 0.0) + vec3(1.0, 0.0, 1.0) * (uEye + d * ((h - uEye.y) / d.y))); } s += (uMoon + uSky * 0.4) * air * 0.008; }     // one sees them in the spray
+    s *= 1.0 + (bayer4(f) - 0.5) * 0.24;
+    gl_FragColor = vec4(max(toScreen(s * (1.0 - uDark)) + (bayer8(f) - 0.5) * (1.6 / 255.0), 0.0), 1.0); return;
+  }
   vec3 q1 = uEye + d * ((-8.0 - uEye.y) / d.y), q2 = uEye + d * ((-26.0 - uEye.y) / d.y);
   vec2 low = bank(q2.xz * 0.7 + 41.0, uTime * 0.8, 0.36, 0.60), high = bank(q1.xz, uTime * 1.3, 0.42, 0.64);
   vec3 c = uFog * 0.07;                                                       // the bottom, if there is one
   c = mix(c, uFog * mix(0.10, 0.42, low.y), low.x);
   c = mix(c, uFog * mix(0.16, 0.66, high.y), high.x * 0.9);
-  vec2 f = gl_FragCoord.xy;
   c *= 1.0 + (bayer4(f) - 0.5) * 0.3;                                        // the painter's cross-hatching
   gl_FragColor = vec4(max(toScreen(c * (1.0 - uDark)) + (bayer8(f) - 0.5) * (1.6 / 255.0), 0.0), 1.0);
 }`;
@@ -245,7 +260,7 @@ export class Abyss {
   constructor() {
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-    this.uniforms = { ...lightUniforms, uNoise: { value: null }, uEye: { value: new Vector3() }, uRight: { value: new Vector3() }, uUp: { value: new Vector3() }, uAhead: { value: new Vector3() } };
+    this.uniforms = { ...lightUniforms, uNoise: { value: null }, uEye: { value: new Vector3() }, uRight: { value: new Vector3() }, uUp: { value: new Vector3() }, uAhead: { value: new Vector3() }, uSea: { value: dataTexture(new Uint8Array([40, 44, 48, 255]), 1, 1) }, uDeep: { value: 0 } };
     this.material = new ShaderMaterial({
       uniforms: this.uniforms, depthWrite: false, fragmentShader: A_FRAG,
       vertexShader: 'varying vec2 vNdc; void main() { vNdc = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }',
@@ -253,6 +268,8 @@ export class Abyss {
     this.mesh = new Mesh(g, this.material);
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 40; this.mesh.visible = false; this.mesh.name = 'abyss';
   }
+  // What this land shows down there, once its picture is here.
+  dress(kit, id) { const s = kit.sea(id), u = this.uniforms; u.uDeep.value = s ? s.deep : 0; if (s) u.uSea.value = s.texture; }
   update(camera) {
     const u = this.uniforms, t = Math.tan((camera.fov * Math.PI) / 360), e = camera.matrixWorld.elements;
     u.uEye.value.setFromMatrixPosition(camera.matrixWorld);

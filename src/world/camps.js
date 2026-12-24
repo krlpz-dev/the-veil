@@ -31,12 +31,17 @@ const CAMPS = {
   colonne: [BOWLS, ['column_fallen', 1.7, -0.7], ['barrel', -1.7, -1.3], ['crates', -2.4, -0.9], ['corpse_seated', 0.35, -1.9], ['bench', -0.8, -1.9], ['bundle', 1.3, 0.9]],
   // The pot is still on its hook, over what is left of another fire.
   marmite: [BOWLS, ['pot', 1.55, -1.15], ['bench', 0.2, -1.95], ['corpse_seated', 1.75, 0.15], ['barrel', 2.5, -0.5], ['firewood', -1.15, -1.35], ['bundle', 0.95, 1.0]],
+  // Behind the walls of a hut, out of the wind.
+  abri: [BOWLS, ['shelter', 2.1, -1.7, { leans: true }], ['corpse_seated', 0.35, -1.95], ['bench', 1.75, 0.35], ['bundle', -0.95, -1.3], ['firewood', 1.0, 1.05]],
+  // Those who had to light the other fire. They kept warm with this one.
+  vigie: [BOWLS, ['firebasket', 1.75, -1.75], ['stool', 0.45, -1.7], ['corpse_seated', 1.8, -0.35], ['firewood', 2.7, -1.2], ['blankets', 1.15, 0.95], ['bundle', -0.95, -1.35]],
   // At the feet of somebody made of stone.
   statue: [BOWLS, ['statue_headless', 1.2, -1.9, { s: 1.2 }], ['candles', 0.45, -1.3, { s: 0.9 }], ['candles', 1.95, -1.25, { s: 0.9 }], ['bench', -1.35, -1.35], ['corpse_seated', 1.75, -0.1], ['bundle', 1.2, 0.95]],
 };
 const AT = {
   foret: ['halte', 'fuite', 'fossoyeur', 'bucherons', 'veillee', 'manteaux', 'dos'],
   village: ['marmite', 'halte', 'fuite', 'repas', 'veillee', 'manteaux', 'dos'],
+  falaises: ['abri', 'vigie', 'halte', 'fuite', 'dos'],
   ruines: ['repas', 'colonne', 'statue', 'veillee', 'cage', 'manteaux', 'dos'],
   cour: ['garde', 'repas', 'veillee', 'cage', 'manteaux', 'dos'],
 };
@@ -55,7 +60,9 @@ export function camp(d, x0, z0, s, splat, earth = 2) {
   for (const t of [0, 0.3, 0.6, 0.9, 1.2, -0.35]) { let n = 0; for (const q of L) { const S = shape(q[0]); if (!S.solid) continue; const [a, b] = at(q, t), u = x + s * a, v = z + b; if (d.clear(u, v, S.solid) && d.depth(u, v) > 0.35 && !d.bumps(u, v, S.foot, 0.1)) n++; } if (n > most) { most = n; turn = t; } }
   for (const q of L) {
     const k = q[0], o = q[3], [a, b] = at(q, turn), u = s * a, flip = k === 'bench' ? u * b > 0 : k === 'log' ? (o ? s < 0 : u * b < 0) : LEFT[k] ? LEFT[k] * u < 0 : undefined;
-    for (const [e, f] of NUDGE) if (d.set(k, x + u + s * e, z + b + f, { gap: 0.1, hide: 40, ...o, flip })) break;
+    for (const lean of o?.leans ? [null, { over: true, any: true }] : [null]) {                // what leans may stand against the rock, or over a corner of it
+      if (NUDGE.some(([e, f]) => d.set(k, x + u + s * e, z + b + f, { gap: 0.1, hide: 40, ...o, ...lean, flip }))) break;
+    }
   }
   return { x, z, id };
 }

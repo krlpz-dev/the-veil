@@ -16,6 +16,7 @@ import { Nave } from './nave.js';
 import { Views } from './views.js';
 import { Omens } from './omens.js';
 import { Blaze } from './blaze.js';
+import { Wind } from './wind.js';
 import { Hunt } from './hunt.js';
 import { Rift } from './rift.js';
 import { Trader } from './trader.js';
@@ -38,7 +39,7 @@ export class Run {
     this.co = new Co();                    // clock time: nights, pages, menus
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
-    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.blaze = new Blaze(this); this.nave = new Nave(this); this.casket = new Casket(this); this.views = new Views(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.fires = new Fires(this); this.rift = new Rift(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.hound = new Hound(this); this.first = new First(this); this.tally = new Tally(this.ctx);
+    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.blaze = new Blaze(this); this.wind = new Wind(this); this.nave = new Nave(this); this.casket = new Casket(this); this.views = new Views(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.fires = new Fires(this); this.rift = new Rift(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.hound = new Hound(this); this.first = new First(this); this.tally = new Tally(this.ctx);
     this.tells = this.told = this.heard = false; this.ladySeen = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who)), on('cast', (e) => { if (e.bone && e.what === 'sent' && e.hero === this.ctx.hero) this.regard.add(BROKEN); })];
@@ -138,7 +139,7 @@ export class Run {
     g.juice.lead(0, true);
     ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node); this.fires.enter(); this.trader.enter(b, node); this.meets.passes(b); this.meets.enter(b, node);
-    director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.nave.enter(b); this.casket.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.hound.enter(b);
+    director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.casket.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.hound.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
     ctx.bus.emit('zone', { build: b, node }); net?.entered();
   }
@@ -155,7 +156,7 @@ export class Run {
   ambience(fade = 1.2) {
     const { audio, build } = this.ctx, b = BIOMES[build.biome];
     if (this.amb !== b.ambience) { if (this.amb) audio.stop(this.amb, { fade }); this.amb = b.ambience; }
-    audio.loop(b.ambience, { gain: build.kind === 'feu' ? 0.45 : 0.9, fade }); const f = build.lights?.some((l) => l.kind === 'camp'); if (f) audio.loop('fire', { gain: 0.35, fade: 2 }); else audio.stop('fire', { fade: 0.6 });
+    this.loud = build.kind === 'feu' ? 0.45 : 0.9; audio.loop(b.ambience, { gain: this.loud, fade }); const f = build.lights?.some((l) => l.kind === 'camp'); if (f) audio.loop('fire', { gain: 0.35, fade: 2 }); else audio.stop('fire', { fade: 0.6 });
     this.score = build.kind === 'silence' || build.kind === 'boss' || build.kind === 'feu' ? null : this.step % 3 === 1 && this.step > 1 ? 'explore' : null;
   }
 
@@ -200,7 +201,7 @@ export class Run {
   // ---- every picture ---------------------------------------------------------------------------------------------------
   update(real, sim) {
     const { hero, build, director } = this.ctx;
-    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.rift.update(real); this.trader.update(real); this.meets.update(real); this.casket.update(real); this.hound.update(sim); this.fires.update(real); this.omens.update(real, sim); this.blaze.update(sim); this.nave.update(); this.views.update(real);
+    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.rift.update(real); this.trader.update(real); this.meets.update(real); this.casket.update(real); this.hound.update(sim); this.fires.update(real); this.omens.update(real, sim); this.blaze.update(sim); this.wind.update(); this.nave.update(); this.views.update(real);
     if (this.state !== 'place' || !build) return;
     if (sim > 0 && !this.leaving && this.ctx.net?.busy && (this.playing || this.fallen)) this.ctx.net.leave(sim, build);
     this.lines.update(real); this.first.update(real);

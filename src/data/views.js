@@ -58,7 +58,7 @@ export const VIEWS = {
   dame_pre: { when: 'lady', lands: ['foret', 'village'], art: ['dame_pre', 'dame_lueur'], pace: 'dream' },
   dame_geante: { when: 'lady', lands: ['foret'], art: ['dame_geante'], pace: 'dream' },
   dame_seuil: { when: 'lady', lands: ['ruines', 'cour'], art: ['dame_seuil'], pace: 'dream' },
-  dame_crete: { when: 'lady', lands: ['village', 'ruines', 'cour'], art: ['dame_crete'], pace: 'dream' },
+  dame_crete: { when: 'lady', lands: ['village', 'falaises', 'ruines', 'cour'], art: ['dame_crete'], pace: 'dream' },
   dame_eau: { when: 'lady', art: ['dame_eau'], pace: 'dream' },
   dame_reflet: { when: 'lady', art: ['dame_reflet'], pace: 'dream' },
 };

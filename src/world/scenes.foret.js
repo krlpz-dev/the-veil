@@ -212,9 +212,9 @@ const STARTS = {
 Object.assign(SCENES, STARTS);
 
 const earth = (d) => d.earth ?? (d.abyss ? 2 : 1);                              // the layer of the brush that is bare earth there
-export function page(d, C, splat) {
+export function page(d, C, splat, at) {
   if (d.marks.page) return;
-  const { x, z } = d.aside(C.x, C.z, 0.42); d.marks.page = { x, z }; d.landmark = { x, z };
+  const { x, z } = at || d.aside(C.x, C.z, 0.42); d.marks.page = { x, z }; d.landmark = { x, z };
   d.put('lectern', x, z, { s: 1.05, force: true, flip: false }); splat.dab(x, z, 1.4, earth(d), 0.7, d.noise, 1.2);
   d.light('candles', x + 0.1, z + 0.5, { y: 0.9, radius: 3.8, intensity: 0.8 }); d.lit = true; d.reserve(x - C.side * 0.8, z + 0.6, 0.55); // one can always walk up to it
 }

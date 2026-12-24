@@ -560,6 +560,7 @@ export class Player {
       if (l < (this.auto.near ?? 1e9) - 0.03) { this.auto.near = l; this.auto.held = 0; } else this.auto.held = (this.auto.held || 0) + dt;      // something is in the way: he does not walk against it for ever
       if (l < 0.12 || this.auto.held > 0.7) { const { done } = this.auto; this.auto = null; done?.(); } else { const v = Math.min(this.auto.speed || PACE.walk, l * 5); gx = ax / l * v; gz = az / l * v; }
     }
+    if (this.blownX && (p === 'free' || p === 'recover')) { gx += this.blownX; gz += this.blownZ; }           // the wind takes some of it, or gives some (game/wind.js)
     let vx = this.vx, vz = this.vz;
     if (p === 'dodge') {
       const v = pace(this.dodgeT), f = this.around;

@@ -3,7 +3,8 @@
    python3 -I tools/env_lands.py RAW_DIR ENV_DIR [land ...]
 ENV_DIR holds env.json, which is completed. Same fields as in env_sprites.py (solid, cast, h: always given here), and:
 base: the line on which a long thing stands, as fractions of the cut picture, from left to right. It is then drawn in upright strips, each at its own place on
-the ground, so that one can walk along it. strip: their width in metres."""
+the ground, so that one can walk along it. strip: their width in metres.
+tiles: what a land shows under it (the sea), of: the painting, period: its own in pixels, on which it is cut and joined."""
 import json
 import os
 import sys
@@ -12,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 
 import env_sprites as E
-from env_lib import half_normal, save_webp
+from env_lib import half_normal, load, save_webp, tile, tone
 
 LANDS = {
     'village': dict(
@@ -43,6 +44,34 @@ LANDS = {
             'well_deep': dict(w=1.85, a=(.42, .5054), m='stone', lum=.27, sat=.65, cut=4, solid=0, cast=0, h=.6),
             'well_front': dict(w=1.8306, a=(.4192, .8667), m='stone', lum=.2904, sat=.65, cut=4, solid=0, cast=0, h=.6),
         }),
+    'falaises': dict(
+        tiles={'sea': dict(of='sea', period=512, lum=.34, sat=.4, contrast=1.25)},
+        sheets={'cliffs': (4, 3, ['drywall', 'hawthorn', 'ropeposts', 'firebasket', 'spyglass', None, None, None, 'shelter', 'rock_steps', 'menhir', 'heather']),
+                'stake': (1, 1, ['rope_stake']), 'rope': (1, 1, ['rope_down']),              # the end that goes over the edge, and what hangs from it
+                'chapel': (3, 1, ['plaques', 'plaques_b', 'plaques_new']), 'coats': (2, 2, ['coat_stone', 'coat_stone_b', 'coat_stone_c', 'coat_stone_d']),
+                'outline': (1, 1, ['man_outline']), 'cairn': (1, 1, ['cairn_high'])},                                            # the small one of the forest, as many hands would have made it
+        items={
+            'drywall': dict(w=3.2, a=(.5, .74), m='stone', lum=.27, sat=.55, cut=4, solid=.3, cast=.3, h=.9, base=[(.0, .93), (.1, .99), (.98, .46)]),
+            'hawthorn': dict(w=3.1, a=(.17, .965), m='bark', lum=.2, sat=.5, cut=2, solid=.2, cast=.2, h=2.9, sway=.35),
+            'ropeposts': dict(w=2.9, a=(.48, .73), m='wood', lum=.25, sat=.55, cut=2, solid=.1, cast=.0, h=1, base=[(.0, .44), (.08, .47), (.48, .73), (.9, .99), (1, .99)]),
+            'firebasket': dict(w=.8, a=(.5, .95), m='iron', lum=.21, sat=.55, cut=3, solid=.26, cast=.14, h=2.3),
+            'spyglass': dict(w=.98, a=(.5, .86), m='iron', lum=.24, sat=.42, cut=3, solid=.26, cast=.1, h=1.8),
+            'rope_stake': dict(w=1.29, a=(.64, .96), m='wood', lum=.25, sat=.55, cut=2, solid=.14, cast=.1, h=1.2),
+            'rope_down': dict(w=.105, a=(.5, 0), m='cloth', lum=.27, sat=.5, cut=1, solid=0, cast=0, h=.3, hang=True, sway=2.6),
+            'plaques': dict(w=1.73, a=(.5, 1), m='wood', lum=.21, sat=.5, cut=3, solid=0, cast=0, h=1.5, hang=True),
+            'plaques_b': dict(w=1.71, a=(.5, 1), m='wood', lum=.21, sat=.5, cut=3, solid=0, cast=0, h=1.5, hang=True),
+            'plaques_new': dict(w=1.68, a=(.5, 1), m='wood', lum=.33, sat=.55, cut=3, solid=0, cast=0, h=1.6, hang=True),
+            'coat_stone': dict(w=.62, a=(.5, .62), m='cloth', lum=.24, sat=.6, cut=2, solid=0, cast=0, h=.25),
+            'coat_stone_b': dict(w=.62, a=(.5, .62), m='cloth', lum=.24, sat=.6, cut=2, solid=0, cast=0, h=.25),
+            'coat_stone_c': dict(w=.62, a=(.5, .62), m='cloth', lum=.24, sat=.6, cut=2, solid=0, cast=0, h=.25),
+            'coat_stone_d': dict(w=.62, a=(.5, .62), m='cloth', lum=.24, sat=.6, cut=2, solid=0, cast=0, h=.25),
+            'man_outline': dict(w=1.43, a=(.5, .5), m='cloth', lum=.205, sat=.75, cut=1, solid=0, cast=0, h=.05, flat=True),
+            'cairn_high': dict(w=2.25, a=(.48, .8), m='stone', lum=.26, sat=.5, cut=3, solid=.36, cast=.5, h=1.6),
+            'shelter': dict(w=4.3, a=(.475, .995), m='stone', lum=.27, sat=.5, cut=4, solid=.15, cast=.25, h=1.7, base=[(.0, .73), (.475, .995), (1, .70)]),
+            'rock_steps': dict(w=2.8, a=(.52, .93), m='stone', lum=.2, sat=.45, cut=4, solid=.9, cast=.7, h=2.2, base=[(.0, .70), (.55, .97), (1, .74)]),
+            'menhir': dict(w=1.35, a=(.5, .93), m='stone', lum=.24, sat=.5, cut=4, solid=.5, cast=.45, h=2.8),
+            'heather': dict(w=1.6, a=(.52, .82), m='leaf', lum=.22, sat=.42, cut=1, solid=0, cast=0, h=.5, sway=.5),
+        }),
 }
 
 
@@ -58,8 +87,17 @@ def folds(it, w, h):
     return [[a, b, round(float(np.interp((a + b) / 2, line[:, 0], line[:, 1])), 1)] for a, b in zip(cuts[:-1], cuts[1:])]
 
 
+def tiles(land, raw, out):
+    for name, t in land.get('tiles', {}).items():
+        n = t['period']
+        cut = int(round(n * 1.18))
+        img = tile(load(os.path.join(raw, t['of'] + '.png'))[:cut, :cut, :3], over=(cut - n + .5) / cut)[:n, :n]
+        print(f"{name}: {save_webp(os.path.join(out, name + '.webp'), tone(img, t['lum'], t['sat'], contrast=t['contrast']), 80) // 1024} KB")
+
+
 def build(name, raw, out):
     land = LANDS[name]
+    tiles(land, raw, out)
     data = {k: dict(h=it['h'], solid=it['solid'], cast=it['cast'], sway=it.get('sway', 0)) for k, it in land['items'].items()}
     E.SHEETS, E.ITEMS = land['sheets'], land['items']
     sprites = E.cut(raw)

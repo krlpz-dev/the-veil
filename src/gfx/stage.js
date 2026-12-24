@@ -9,6 +9,7 @@ import { watch } from './ledger.js';
 import { Pace, LEVELS } from './pace.js';
 import { Ground, Decals as FlatPaint, Abyss } from './ground.js';
 import { Masonry } from './masonry.js';
+import { Crag } from './crag.js';
 import { Sprites, HIDE_GLSL } from './sprites.js';
 import { charMaterial, rigidMaterial, setNoise } from './materials.js';
 import { makeZoneMap } from './zonemap.js';
@@ -42,14 +43,15 @@ export class Stage {
     lightUniforms.uPolar.value = this.polar.texture; lightUniforms.uPolarFire.value = this.polarFire.texture;
     this.occluders = []; this.near = [];
     this.still = null; this.lag = 0;                // still: a silence that has been laid over the place (game/works.js), { x, z, r, k, over }: everything that goes by itself stops
+    this.gale = null;                               // a gust, laid on the grass by whoever makes it blow (game/wind.js): { x, z, far, k }
     this.zone = null; this.kit = null; this.map = null; this.time = 0; this.frame = 0; this.count = { calls: 0, tris: 0 };
     this.mood = null; this.glow = 1;
     // Effects. Their chunks are compiled into the ground, the walls and the sprites.
     this.decals = new Blood(this); this.eye = new Eye(this); this.gaze = new Gaze(this);
     this.lights.gaze = this.gaze.light || { pos: new Vector3(0, 2.7, 0), radius: 6.5, intensity: 1, color: new Vector3(0.5, 0.96, 0.62) };
     this.chunks = { blood: BLOOD_GLSL, eye: EYE_GLSL, hide: HIDE_GLSL, shared: Object.assign({}, this.decals.uniforms, this.eye.uniforms) };
-    this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
-    this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.paint.mesh, ...this.sprites.books.map((b) => b.live.mesh));
+    this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.crag = new Crag(this); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
+    this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.crag.mesh, this.crag.fall, this.paint.mesh, ...this.sprites.books.map((b) => b.live.mesh));
     this.post = new Post(this); this.fx = new Fx(this); this.cast.extras.push(this.fx.crows.shade(this.cast.uMapW));
     canvas.addEventListener('webglcontextlost', () => this.ledger.reset());
     canvas.addEventListener('webglcontextrestored', () => { this.restored = true; });
@@ -64,7 +66,7 @@ export class Stage {
     this.kit = kit;
     setNoise(kit.noise); this.abyss.uniforms.uNoise.value = kit.noise;
     // Pictures that come after their place has been drawn.
-    kit.onArrival = () => { if (this.zone) { kit.layersOf(this.zone.biome, this.ground.uniforms); this.masonry.dress(kit); this.sprites.dress(kit); } };
+    kit.onArrival = () => { if (this.zone) { kit.layersOf(this.zone.biome, this.ground.uniforms); this.masonry.dress(kit); this.crag.dress(kit); this.sprites.dress(kit); this.abyss.dress(kit, this.zone.biome); } };
     if (this.zone) this.build(this.zone);
     return this;
   }
@@ -84,10 +86,10 @@ export class Stage {
     if (this.map) this.map.dispose();
     this.map = makeZoneMap(zone, (id) => kit.props[id]);
     this.ground.build(zone, this.map, kit);
-    this.masonry.build(zone, kit);
+    this.masonry.build(zone, kit); this.crag.build(zone, kit);
     this.sprites.build(zone, this.map, kit);
     this.paint.build(zone, this.map, kit);
-    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss);
+    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome);
     this.occluders = this.findOccluders(zone);
     this.buildFires(zone);
     this.mood = this.moodOf(zone.biome);
@@ -130,7 +132,7 @@ export class Stage {
   puts(f) { f.lit = 0; const { fires } = this.lights, i = fires.indexOf(f), k = this.slots.indexOf(f); if (i >= 0) fires.splice(i, 1); if (k >= 0) this.slots[k] = null; }        // out
   moodOf(id) {
     const b = BIOMES[id] || BIOMES.foret, by = (c) => c.map((v, i) => v * b.night * b.hue[i]);
-    return { sky: by(b.sky), under: by(b.under), moon: by(b.moon), fog: b.fog, mist: b.mist, glow: b.glow };
+    return { sky: by(b.sky), under: by(b.under), moon: by(b.moon), fog: b.fog, mist: b.mist, glow: b.glow, shafts: b.shafts || 0 };
   }
 
   // ---- materials and casters
@@ -193,6 +195,7 @@ export class Stage {
     if (this.still?.over) this.still = null; const go = 1 - (this.still?.k || 0); this.lag += dt * (1 - go); const slow = time - this.lag;
     U.uTime.value = slow; U.uDark.value = L.dark; U.uExposure.value = L.exposure;
     U.uFocus.value.copy(this.cam.target);
+    const wind = this.gale, G = U.uGale.value; U.uShaft.value.set(slow * 0.36, slow * 0.3, 0.62 + 0.3 * Math.sin(slow * 0.071 + 2) + 0.14 * Math.sin(slow * 0.19), this.mood?.shafts || 0); if (wind) G.set(wind.x, wind.z, wind.far, wind.k); else G.w = 0;
     this.gaze.update(dt, time);
     if (this.eye.update) this.eye.update(dt, time, realDt);
     const w = L.gaze;

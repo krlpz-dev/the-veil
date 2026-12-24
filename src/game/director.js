@@ -19,7 +19,7 @@ const VIEW = { w: 4.05, up: 12.5, down: 11 };            // metres round the cam
 const CROWNS = { tree_oak_a: [-0.2, 4.1, 3.3, 3.1], tree_oak_b: [-1.4, 3.9, 2.7, 3], tree_yew: [0.3, 3.9, 2.8, 2.9] };
 
 // What gives way under the weight of a big one (plows). Not what lights the place, and not what has something in it.
-const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|timbers|slates|tree_burnt|pot$)/, STONE = /^(cairn|grave|column|rubble|slates|pot)/;
+const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|timbers|slates|tree_burnt|pot$|drywall|ropeposts|rope_stake|hawthorn|spyglass|firebasket)/, STONE = /^(cairn|grave|column|rubble|slates|pot|drywall)/;
 const keeps = (build, s) => { const m = build.marks || {}; return [m.chest, m.loot, m.meet, m.trader, m.page, m.fire, m.lock, ...(m.stash || [])].some((q) => q && Math.hypot(q.x - (s.x ?? s.x1), q.z - (s.z ?? s.z1)) < s.r + 0.6); };
 const breaks = (build, s) => (s.frail ??= s.prop !== undefined && BREAKS.test(build.props[s.prop]?.id || '') && !keeps(build, s));
 
@@ -28,7 +28,7 @@ export class Director {
     this.ctx = ctx; ctx.director = this;
     ctx.bus ||= mainBus; ctx.enemies ||= [];
     this.kit = { ...collide, Strike, applyHit, ...(ctx.kit || {}) };
-    this.time = 0; this.frozen = false; this.tempo = 1; this.stealth = 1; this.threat = 0; this.mercy = 0; this.lastStart = -9;
+    this.time = 0; this.frozen = false; this.tempo = 1; this.stealth = 1; this.din = 0; this.threat = 0; this.mercy = 0; this.lastStart = -9;
     this.noise = 0; this.sound = { x: 0, z: 0, t: -9 };
     this.holders = []; this.later = []; this.arrivals = []; this.rouses = []; this.targets = [];
     this.cleared = true; this.hushed = false; this.grip = null; this.dt = 1 / 120; this.count = 0; this.kills = 0; this.released = -9; this.presence = 4; this.shadow = 0; this.look = 0; this.crowd = 0; this.behind = 0; this.dim = 0; this.early = false; this.hunger = 0; this.crowns = []; this.tall = []; this.shown = [];
@@ -218,7 +218,7 @@ export class Director {
       else if (d < 5) o.suspicion = Math.max(o.suspicion, 0.45);
     }
   }
-  rouse(e, delay) { if (e.def.mute) return; for (const r of this.rouses) if (r.e === e) { r.at = Math.min(r.at, this.time + delay); return; } this.rouses.push({ e, at: this.time + delay }); }
+  rouse(e, delay) { if (e.def.mute || (e.spawn?.goes && !e.aware)) return; for (const r of this.rouses) if (r.e === e) { r.at = Math.min(r.at, this.time + delay); return; } this.rouses.push({ e, at: this.time + delay }); }
   sleepers(e, r) { let n = this.later.length; for (const o of this.ctx.enemies) if (o !== e && o.alive && !o.aware && !o.still && Math.hypot(o.x - e.x, o.z - e.z) < r) n++; return n; }
   scream(e, r) {
     this.voice(e, 'scream');
@@ -374,11 +374,12 @@ export class Director {
   }
   // Measured from the middle of the picture.
   from(e) { const t = this.ctx.stage?.cam?.target || this.ctx.hero; return { x: e.x - t.x, z: e.z - t.z }; }
-  play(name, e, gain = 1, o = null) { this.ctx.audio?.play?.(name, { ...this.from(e), gain, ...(o || {}) }); }
+  play(name, e, gain = 1, o = null) { this.ctx.audio?.play?.(name, { ...this.from(e), gain: gain * this.reach, ...(o || {}) }); }
+  get reach() { return 1 - 0.75 * this.din; }                                    // din: how much of everything the wind covers (game/wind.js)
   voice(e, what) {
     const v = VOICES[e.def.voice]; if (!v) return;
     const n = v[what]; if (!n) return;
-    if (Array.isArray(n)) { const [kind, dur, gain, rate = 1] = n; this.ctx.audio?.stuff?.(kind, { dur, gain, rate: rate * (0.95 + 0.02 * (e.id % 6)), ...this.from(e) }); return; }
+    if (Array.isArray(n)) { const [kind, dur, gain, rate = 1] = n; this.ctx.audio?.stuff?.(kind, { dur, gain: gain * this.reach, rate: rate * (0.95 + 0.02 * (e.id % 6)), ...this.from(e) }); return; }
     const rate = e.type === 'frais_f' ? 1.12 : e.kin === 'gueux' && what !== 'swing' ? 0.84 + 0.02 * (e.id % 7) : 0;       // they have not all the same throat
     this.play((what === 'swing' && e.armed && e.weaponDef().swing) || n, e, (what === 'idle' ? 0.55 : 1) * (e.weak ? 0.75 : 1), rate ? { rate } : null);
   }

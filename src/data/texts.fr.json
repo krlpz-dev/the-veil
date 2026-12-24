@@ -757,6 +757,54 @@
     "village_pupitre": {
       "lines": []
     },
+    "falaises_sentier": {
+      "lines": []
+    },
+    "falaises_chapelle": {
+      "lines": [
+        "Une plaque par marin perdu, et les dernières portent des noms de paysans."
+      ]
+    },
+    "falaises_vigie": {
+      "lines": [
+        "La longue-vue est tournée vers le chemin."
+      ]
+    },
+    "falaises_corde": {
+      "lines": []
+    },
+    "falaises_manteaux": {
+      "lines": [
+        "Des manteaux pliés au bord, une pierre sur chacun contre le vent."
+      ]
+    },
+    "falaises_cairn": {
+      "lines": []
+    },
+    "falaises_guet": {
+      "lines": []
+    },
+    "falaises_epine": {
+      "lines": []
+    },
+    "falaises_bergerie": {
+      "lines": []
+    },
+    "falaises_abri": {
+      "lines": []
+    },
+    "falaises_charrette": {
+      "lines": []
+    },
+    "falaises_marches": {
+      "lines": []
+    },
+    "falaises_dos": {
+      "lines": []
+    },
+    "falaises_pupitre": {
+      "lines": []
+    },
     "ruines_colonnade": {
       "lines": []
     },
@@ -912,6 +960,12 @@
       "lines": []
     },
     "feu_marmite": {
+      "lines": []
+    },
+    "feu_abri": {
+      "lines": []
+    },
+    "feu_vigie": {
       "lines": []
     }
   },
@@ -2805,6 +2859,10 @@
       "name": "Le village",
       "line": "Voir tous les lieux du village."
     },
+    "falaises_all": {
+      "name": "Les falaises",
+      "line": "Voir tous les lieux des falaises."
+    },
     "ruines_all": {
       "name": "Les ruines",
       "line": "Voir tous les lieux des ruines."
@@ -3119,6 +3177,20 @@
       "village_forge": "La forge du village",
       "village_jardin": "Les tombes du jardin",
       "village_pupitre": "La page sur le pupitre",
+      "falaises_sentier": "Le sentier du bord",
+      "falaises_chapelle": "La chapelle des noyés",
+      "falaises_vigie": "La longue-vue",
+      "falaises_corde": "La corde tendue",
+      "falaises_manteaux": "Les manteaux au bord",
+      "falaises_cairn": "Le grand cairn",
+      "falaises_guet": "Le poste de guet",
+      "falaises_epine": "L’aubépine",
+      "falaises_bergerie": "La bergerie",
+      "falaises_abri": "L’abri de pierre",
+      "falaises_charrette": "La charrette au bord",
+      "falaises_marches": "Les marches dans la roche",
+      "falaises_dos": "La trace dans l’herbe",
+      "falaises_pupitre": "La lecture en plein vent",
       "ruines_colonnade": "La colonnade",
       "ruines_tour": "La moitié de tour",
       "ruines_table": "La table pour six",
@@ -3167,6 +3239,8 @@
       "feu_colonne": "Le feu dans la tour",
       "feu_statue": "Le feu de la statue",
       "feu_marmite": "La marmite",
+      "feu_abri": "Le feu près de l’abri",
+      "feu_vigie": "Le feu du guetteur",
       "cour_boss": "La dernière cour"
     },
     "title": "Grimoire",
@@ -3200,6 +3274,7 @@
     "chapters": {
       "foret": "La forêt",
       "village": "Le village",
+      "falaises": "Les falaises",
       "ruines": "Les ruines",
       "cour": "Le château",
       "fires": "Les feux",
