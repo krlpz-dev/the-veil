@@ -2288,7 +2288,7 @@
   },
   "ENDING": {
     "kneel": "He knew who you were.",
-    "hole": "The pupil is open.",
+    "gone": "The shadow closes over you forever.",
     "warns": "Your life ends here and you will keep nothing from it. If you look, another begins at once."
   },
   "VOICES": {
@@ -3225,17 +3225,9 @@
       "name": "Pilgrim",
       "line": "Finish {n} runs."
     },
-    "look_1": {
-      "name": "Look",
-      "line": "Look into the Eye."
-    },
-    "turn_1": {
-      "name": "Turn Away",
-      "line": "Turn away from the Eye."
-    },
     "deep_3": {
       "name": "Deeper",
-      "line": "Look into the Eye {n} times in a row."
+      "line": "Finish {n} runs without dying in between."
     },
     "places_50": {
       "name": "The Walk",

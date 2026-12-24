@@ -16,7 +16,7 @@ import { Input } from '../src/core/input.js';
 import { makeRng } from '../src/core/rng.js';
 import { Lines } from '../src/game/lines.js';
 import { planRun, generateZone } from '../src/world/generate.js';
-import { SIGHTS, DEEPER } from '../src/data/texts.js';
+import { SIGHTS, DEEPER, ENDING } from '../src/data/texts.js';
 import { PLACES } from '../src/data/seldom.js';
 import { SCENES } from '../src/world/scenes.js';
 import { campNames } from '../src/world/camps.js';
@@ -280,12 +280,13 @@ test('whoever is dead can go back to the title, and begins from there', async ()
   await play(g, null, { max: 12, until: () => g.run.state === 'place' && g.run.step === 1 }); assert.equal(g.run.step, 1); assert.equal(ui.log.filter((l) => l.startsWith('title')).length, 1); assert.equal(g.ctx.stage.post.dying, 0); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
 });
 
-test('the end, both ways', async () => {
-  for (const end of ['look', 'turn']) {
-    const g = makeGame({ meta: known }); g.ctx.ui.end = end; g.ctx.kit.clothes = async () => {}; await g.run.prepare({ seed: 8, step: 9, kind: 'fin' }); g.run.open(); g.god = true; const bot = new Bot(g, 'expert', 4);
-    await play(g, bot, { max: 25, until: () => g.ctx.director.engaged > 0 }); for (const e of g.ctx.enemies) e.hp = 0.05; await play(g, bot, { max: 60, until: () => g.run.state === 'place' && g.run.step === 1 });
-    assert.equal(g.run.step, 1, end + ' leads to the beginning, not to ' + g.run.state); assert.equal(g.ctx.meta.victories, 1); assert.equal(g.ctx.meta.depth, end === 'look' ? 1 : 0); assert.equal(g.ctx.ui.log.includes('title:open'), end === 'turn'); assert.equal(g.ctx.ui.log.includes(DEEPER[0]), end === 'look', 'the first words of a deeper night'); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
-  }
+test('the end: Malthaus gets up, and the shadow takes whoever has come that far', async () => {
+  const g = makeGame({ meta: known }), { ui, stage } = g.ctx; g.ctx.kit.clothes = async () => {}; const shelf = { n: 0, write() {}, clear() { this.n++; } }; await g.run.prepare({ seed: 8, step: 9, kind: 'fin' }); g.run.open(); g.god = true; g.run.shelf = shelf; const bot = new Bot(g, 'expert', 4);
+  await play(g, bot, { max: 25, until: () => g.ctx.director.engaged > 0 }); for (const e of g.ctx.enemies) e.hp = 0.05; await play(g, bot, { max: 60, until: () => g.run.state === 'over' });
+  assert.equal(g.ctx.meta.victories, 1, 'it is written down at once, whoever leaves in the middle has got there'); assert.ok(shelf.n > 0, 'and there is nothing to come back to');
+  await play(g, bot, { max: 60, until: () => g.run.state === 'place' && g.run.step === 1 }); assert.equal(g.run.step, 1, 'back to the beginning, not to ' + g.run.state);
+  const at = (l) => ui.log.findIndex((q) => q.startsWith(l)); assert.ok(at('vision:malthaus') >= 0); assert.ok(at(ENDING.gone) > at('vision:malthaus')); assert.ok(at('title') > at(ENDING.gone)); assert.ok(!ui.log.includes('ending'));
+  assert.equal(g.ctx.meta.victories, 1); assert.equal(g.ctx.meta.depth, 1); assert.ok(ui.log.includes(DEEPER[0]), 'the first words of a deeper night'); assert.equal(stage.lights.dark, 0); assert.ok(g.ctx.hero.body.mesh?.visible !== false); g.dispose();
 });
 
 test('the king is dead whoever did it', async () => {
@@ -296,10 +297,10 @@ test('the king is dead whoever did it', async () => {
   await play(g, new Bot(g, 'expert', 4), { max: 60, until: () => g.run.node !== node }); assert.equal(g.run.node.place, node.place + 1, 'and the way goes on'); g.dispose();
 });
 
-test('nobody goes out while the noble stands, and the Eye only opens when what keeps the scholar is dead', async () => {
+test('nobody goes out while the noble stands, and Malthaus only gets up when what keeps him is dead', async () => {
   const g = makeGame({ meta: known }), { hero } = g.ctx; g.run.prepare({ seed: 8, step: 9, kind: 'boss' }); g.run.open(); g.god = true; await play(g, null, { max: 2 }); const { node } = g.run, [x] = g.ctx.build.exits; hero.auto = null; hero.place(x.x, x.z, 0); await play(g, null, { max: 0.5 }); assert.equal(g.run.node, node); assert.ok(!g.run.leaving);
   g.run.prepare({ seed: 8, step: 9, kind: 'fin' }); g.run.open(); await play(g, null, { max: 2 }); const [her] = g.ctx.enemies.filter((e) => e.type === 'gardienne'), { scribe } = g.run, dies = (e) => { e.hp = 0; e.alive = false; e.phase = 'down'; e.body.die({ x: 0, y: 0, z: 1 }, 0.5, { x: e.x, y: 1, z: e.z }); bus.emit('kill', { target: e, attacker: hero, result: { kill: true, truth: null, dmg: 1 } }); };
-  assert.ok(scribe.him.body); assert.equal(scribe.him.first, 'writes_out'); assert.equal(g.run.state, 'place'); dies(her); await play(g, null, { max: 1 }); assert.equal(g.run.state, 'over'); await play(g, null, { max: 9, until: () => scribe.him.first !== 'writes_out' }); assert.equal(scribe.him.first, 'writes_kept', 'he stops writing when the Eye opens'); g.dispose();
+  assert.ok(scribe.him.body); assert.equal(scribe.him.first, 'writes_out'); assert.equal(g.run.state, 'place'); dies(her); await play(g, null, { max: 1 }); assert.equal(g.run.state, 'over'); const did = []; await play(g, null, { max: 16, until: () => { const { first } = scribe.him || {}; if (first && did.at(-1) !== first) did.push(first); return first === 'writes_casts'; } }); assert.deepEqual(did, ['writes_out', 'writes_kept', 'writes_up', 'writes_calls', 'writes_casts'], 'he stops writing, and gets up'); g.dispose();
 });
 
 test('a script that breaks does not take the thumb with it', async () => {

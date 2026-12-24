@@ -71,7 +71,7 @@ export class Chronicle {
   walks() { const { p } = this, t = this.ctx.run?.tally; if (!t) return; if (t.walked > this.walked) p.add('km', (t.walked - this.walked) / 1000); if (t.time > this.time) p.add('hours', (t.time - this.time) / 3600); this.walked = t.walked; this.time = t.time; }
   day() { const d = new Date(this.p.clock()), n = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); if (n > this.p.top('day')) { this.p.most('day', n); this.p.add('days'); } }
   ends(how) { this.walks(); this.p.add(how); this.p.save(); }
-  ending({ looked }) { const { p, ctx } = this; if (looked) { p.add('look'); p.most('deep', ctx.meta.depth); } else p.add('turn'); if (ctx.net?.busy) p.add('endwith'); this.ends('ends'); }
+  ending() { const { p, ctx } = this; p.most('deep', ctx.meta.depth); if (ctx.net?.busy) p.add('endwith'); this.ends('ends'); }
 
   // Every picture: what one only has to walk up to.
   look(real) {

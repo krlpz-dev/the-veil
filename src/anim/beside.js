@@ -10,6 +10,7 @@ export const LULLS = { beat: 3.2, up: 1.55 };                                   
 export const WAITS = { every: 6, pulls: 0.42, tight: 1.7, up: 1.1 };                                                                                                             // one stitch: how long until the next, when she begins to draw the thread, when it is tight; how long it takes her to be on her feet
 // A spade that stands in the ground in front of him: where its point is, which way its haft goes up, and how far it is from there to where his hand holds it when he carries it (game/burier.js)
 export const SPADE = { at: [0.17, -0.07, 0.43], up: [-0.2627, 0.9552, -0.1361], tip: 0.966, R: 1.33, L: 1.17 };
+export const RISEN = { up: 3.4, calls: 4, casts: 8, fold: 0.7, stands: 1.2, book: [0.13, 1.10, 0.76] };                                                                                 // seconds: how long each lasts, when the pen is in the fold, when the book leaves his knees; where his hand is under it
 export const TALLIED = { up: 2.15, stroke: [0.5, 0.84] };                                                                                                                      // seconds: he has drawn one more stroke, and he is on his feet
 const some = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };                                                  // -1..1, always the same
 
@@ -183,6 +184,15 @@ const MADE = {
     const at = (u, v, up = 0) => { high(d, rest, { tilt: -2, bow: 27 + 1.5 * v, twist: 3 - 4 * u, lean: -1, head: [27 + 2 * v, 5 - 9 * u, 2], wide: 0.15, L: 0.46, R: 0.42 }); const x = -0.25 + 0.2 * u, z = 0.36 + 0.05 * v; return d.push('L', [0.2, 0.7, 0.42], [0, -1, 0.15], [-0.5, -0.25, 0.8], [0.9, -0.35, -0.3]).push('R', [x, 0.715 - 0.1 * v * 0.3 + up, z], [0.75, -0.6, 0.1], [0.25, -0.35, 0.9], [-0.95, -0.25, -0.35]).key(); };
     for (let i = 0; i < LINES; i++) { const t = i * LINE, v = i / (LINES - 1); keys.push([t, at(0, v)]); for (let k = 1; k <= 6; k++) keys.push([t + 0.3 * k, at(k / 6, v, k % 2 ? 0.006 : 0)]); keys.push([t + 2.0, at(0.6, v, 0.035)]); }
     const T = LINES * LINE; keys.push([T, keys[0][1]]); set.add('writes_out', { ...film(keys, T), loop: true }, FPS); const kept = (k) => at(0.55, 0.6, 0.002 * k); set.add('writes_kept', { ...film([[0, kept(0)], [2.6, kept(1)], [5.4, kept(0)]], 5.4), loop: true }, FPS);
+    // The pen is laid in the fold, and he gets up with the book open on his left hand. Then the other hand goes up, open; and it comes down towards whoever is there.
+    const up = stands(d, set), FEET = { R: [-0.13, 0.42], L: [0.14, 0.50] }, bears = () => d.push('L', RISEN.book, [0, 1, 0.1], [-0.35, 0.05, 0.9], [0.9, -0.7, -0.3]);
+    const lays = at(0.62, 0.3, -0.01), pushes = () => { up({ y: -0.20, z: 0.24, bow: 34, head: [6, 0, 0], feet: FEET }); bears(); return d.push('R', [-0.20, 0.86, 0.62], [0.2, -0.9, 0.2], [0.2, -0.2, 0.95], [-0.95, -0.3, -0.3]).key(); };
+    const tall = (k = 0, head = -7) => { up({ z: 0.40, bow: 3 - k, head: [head, 0, 0], feet: FEET }); bears(); return d.push('R', [-0.27, 0.80 + 0.004 * k, 0.46], [0.9, 0, 0.1], [0.05, -1, 0.12], [-0.6, -0.1, -0.8]).key(); };
+    const calls = (k = 0) => { up({ z: 0.38, bow: -7 - k, twist: -6, head: [-9, 5, 0], feet: FEET }); bears(); return d.push('R', [-0.34, 1.98 + 0.012 * k, 0.50], [0.1, 0.9, 0.35], [0.1, 0.35, -0.9], [-0.8, -0.35, 0.1]).key(); };
+    const casts = (k = 0) => { up({ y: -0.03, z: 0.46, bow: 13 + k, twist: 14, head: [-6, -10, 0], feet: FEET }); bears(); return d.push('R', [-0.16, 1.40 + 0.006 * k, 1.06], [0, 0.1, 1], [0.05, 1, 0.05], [-0.8, -0.5, 0]).key(); };
+    set.add('writes_up', { ...film([[0, kept(0)], [0.5, lays], [0.95, lays], [1.75, pushes()], [2.6, tall(0, 10)], [RISEN.up, tall()]], RISEN.up), marks: { end: RISEN.up } }, FPS);
+    set.add('writes_calls', { ...film([[0, tall()], [1.3, calls()], [2.6, calls(1.5)], [RISEN.calls, calls()]], RISEN.calls), marks: { end: RISEN.calls } }, FPS);
+    set.add('writes_casts', { ...film([[0, calls()], [0.16, calls(3)], [0.42, casts(4)], [1.0, casts()], [RISEN.casts, casts(-1)]], RISEN.casts), marks: { end: RISEN.casts } }, FPS);
   },
   // An old man on his heels, a flame in the hollow of his hands. Once it is given he looks at them. Once it is out he feels the ground for wood, on this side, then on the other.
   lights(set, asset) {

@@ -4,6 +4,7 @@ import { J } from '../../anim/skeleton.js';
 import { lightUniforms } from './lighting.js';
 import { clamp, lerp } from '../../core/mathx.js';
 import { MORE } from './blacker.js';
+import { DOOM } from './doom.js';
 
 // What is seen of black magic once it has left the hand: it reads the numbers that each work keeps (game/works.js). Nothing in here gives light.
 // What is black cannot be seen in the night. Wherever it touches the picture, the picture is torn, and it is the bare fibre of it, one or two dots wide, that draws the shape.
@@ -87,4 +88,4 @@ export class Black {
   // ---- a silence is laid over the whole picture (post.js)
   hush(B, v) { return !v.w.over; }
 }
-Object.assign(Black.prototype, MORE);
+Object.assign(Black.prototype, MORE, DOOM);

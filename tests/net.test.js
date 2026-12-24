@@ -91,12 +91,14 @@ test('the dead knight gets up for both of them, and loses his helmet and his lif
   } finally { await h.close(); }
 });
 
-test('what keeps the scholar stays on all fours on both phones, and the Eye opens for both when she falls', async () => {
+test('what keeps the scholar stays on all fours on both phones, and the shadow takes them both when she falls', async () => {
   const h = await phones(2, { idle: true, start: { step: 9, weapon: 'epee', kind: 'fin' } }), her = "const k = T.ctx.enemies.find((e) => e.type === 'gardienne'), o = T.ctx.hero; o.light = 3; "; try {
     await begin(h); await inside(h); assert.deepEqual(await all(h, her + 'return [!!k, !!T.game.run.scribe.him, k.aware]'), [[true, true, false], [true, true, false]]);
     for (let i = 0; i < 12; i++) { await all(h, her + 'o.auto = null; o.place(k.x + (T.party.me ? 1.5 : -1.5), k.z + 4, Math.PI)'); await h.run(0.5); } const seen = await all(h, her + 'return [k.aware, k.body.pos.every(Number.isFinite), k.body.pos[1] < 2.6]'); assert.deepEqual(seen, [[true, true, true], [true, true, true]]);
     await all(h, her + 'if (!k.strings) { k.brain.mood = 3; k.hp = 0.01; }'); await all(h, her + 'if (!k.strings) { T.ctx.kit.applyHit(o, k, { target: k, seg: 1, t: 0.3, along: 0.3, speed: 16, edge: "blade", point: { x: k.x, y: 1.2, z: k.z }, vel: { x: 0, y: 0, z: -16 }, order: 0 }, { name: "light1", dmg: 60, sever: 1, stop: 0.05 }, o.weaponDef, {}); }'); await h.run(2);
-    assert.deepEqual(await all(h, her.replace('o.light = 3; ', '') + 'return [k.alive, T.game.run.state]'), [[false, 'over'], [false, 'over']]); await errors(h);
+    assert.deepEqual(await all(h, her.replace('o.light = 3; ', '') + 'return [k.alive, T.game.run.state]'), [[false, 'over'], [false, 'over']]);
+    const M = 'const m = T.game.run; '; await h.run(9); assert.deepEqual(await all(h, M + 'return [m.state, T.ctx.meta.victories, T.ctx.net.there.length]'), [['over', 1, 1], ['over', 1, 1]], 'and they see each other until then'); await h.run(26, { until: async () => (await all(h, M + 'return m.step')).every((n) => n === 1) });
+    await h.run(12); assert.deepEqual(await all(h, M + 'return [m.step, m.state, T.ctx.meta.victories, T.ctx.hero.alive, T.ctx.net.there.length, T.ctx.net.there.every((a) => a.body.mesh?.visible !== false)]'), Array(2).fill([1, 'place', 1, true, 1, true])); await errors(h);
   } finally { await h.close(); }
 });
 

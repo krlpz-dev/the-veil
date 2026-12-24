@@ -2161,7 +2161,7 @@
   },
   "ENDING": {
     "kneel": "Il savait qui vous étiez.",
-    "hole": "La pupille est ouverte.",
+    "gone": "L’ombre se referme sur vous à tout jamais.",
     "warns": "Votre vie se termine ici et vous n’en garderez rien. Si vous regardez, une autre commence aussitôt."
   },
   "VOICES": {
@@ -3098,17 +3098,9 @@
       "name": "Pèlerin",
       "line": "Finir {n} parties."
     },
-    "look_1": {
-      "name": "Regarder",
-      "line": "Regarder dans l’Œil."
-    },
-    "turn_1": {
-      "name": "Se détourner",
-      "line": "Se détourner de l’Œil."
-    },
     "deep_3": {
       "name": "Plus bas",
-      "line": "Regarder dans l’Œil {n} fois de suite."
+      "line": "Finir {n} parties sans mourir entre elles."
     },
     "places_50": {
       "name": "La marche",

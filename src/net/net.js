@@ -300,7 +300,7 @@ export class Net {
   mirror() { const h = this.ctx.hero, m = { look: h.look, weapon: h.snapped ? null : h.weapon, second: h.second || null, arm: +(1 - (this.ctx.mind?.top ?? 1)).toFixed(2) }, key = JSON.stringify(m); if (key === this.dress || !h.body) return; this.dress = key; this.say('me', m); }
   tell() {
     const { hero, enemies, run } = this.ctx, k = this.packet, n = ++this.tick; if (!hero.body) return; k.begin(this.seat, this.epoch, this.now * 1000);
-    k.add({ id: 60000 + this.seat, turn: 0, x: hero.x, z: hero.z, yaw: hero.yaw, hp: Math.max(0, hero.light), eyes: 0, flags: code(hero.phase) | (hero.alive ? 0 : F.dead) | (run.waking || run.state !== 'place' && hero.alive ? F.waking : 0) | (hero.body.sheath?.away ? F.away : 0) | (hero.body.lies ? F.lying : 0) | (hero.iframe ? F.safe : 0) }, hero.body);
+    k.add({ id: 60000 + this.seat, turn: 0, x: hero.x, z: hero.z, yaw: hero.yaw, hp: Math.max(0, hero.light), eyes: 0, flags: code(hero.phase) | (hero.alive ? 0 : F.dead) | (run.waking || run.state !== 'place' && run.state !== 'over' && hero.alive ? F.waking : 0) | (hero.body.sheath?.away ? F.away : 0) | (hero.body.lies ? F.lying : 0) | (hero.iframe ? F.safe : 0) }, hero.body);
     for (const e of enemies) {
       if (!e.alive || e.strings || !e.body.ready || !(e.aware ? n % 4 : (n + e.nid) % 6 === 0)) continue; if (!k.room) { this.show(k.done()); k.begin(this.seat, this.epoch, this.now * 1000); }
       k.add({ id: e.nid, turn: e.turn, x: e.x, z: e.z, yaw: e.yaw, hp: e.hp, eyes: e.eyes, flags: code(e.phase) | (e.guard ? F.guard : 0) | (e.ward ? F.ward : 0) | (e.low ? F.low : 0) | (e.opened > 0 ? F.open : 0) | (e.aware ? F.aware : 0) | (e.asleep ? F.asleep : 0) | (e.lying ? F.lying : 0) }, e.body);

@@ -1,5 +1,5 @@
 import { makeRng, hash } from '../core/rng.js';
-import { clamp, smooth, easeIn } from '../core/mathx.js';
+import { clamp, lerp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES } from '../data/biomes.js';
 import { GEAR, ON, somebody } from '../data/wear.js';
 import { REMAINS, ENDING, PARTY } from '../data/texts.js';
@@ -106,6 +106,7 @@ export class Run {
   // Builds the first place in the dark. Nothing is visible, nothing moves yet.
   // depart: the name of the place where he was hidden. Whoever is given a weapon (testers) was not hidden: his way begins on the road.
   prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null, wear = null, biome = null, depart = null, shared = null, salt = 0, back = null } = {}) {
+    this.frees?.(); this.frees = null;                                             // whoever the shadow took is seen again
     this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.back = back; this.door = this.sent = null; this.since = back && !shared ? { ...this.ctx.meta, ...back.past } : null; this.fallen = this.telling = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
     this.co.clear(); this.waking = this.asleep = false; ctx.stage.hide = true; this.first.end(); kit.feel.reset?.(); g.paused = 0; g.haste = 1; this.state = 'waiting'; ctx.director.leave(); this.setLid(1);
     hero.look = back?.look ? { ...back.look } : { ...somebody(makeRng(salt ? hash(seed, 79, salt) : hash(seed, 79))), ...from.wear };                    // somebody else, every time
@@ -388,37 +389,32 @@ export class Run {
   *again(shown) { yield shown; if (this.state !== 'ready') yield () => this.state === 'ready'; this.open(); }
 
   // ---- the end ---------------------------------------------------------------------------------------------------------
+  // Nothing keeps Malthaus any more. He lays down his pen, gets up, and what he calls takes whoever has come that far. For everybody there, and nobody has a say in it.
   *victory(noble) {
-    const { ctx } = this, { hero, stage, audio, ui, build } = ctx, m = build.marks?.medallion || { x: noble.x, z: noble.z };
-    hero.safe = 1e9; this.state = 'over';
-    audio.music(null, { fade: 0.2 }); audio.hush(1.6, 2.5); ctx.feel.slow(0.2, 1.5);
+    const { ctx } = this, { hero, stage, audio, ui, build, kit } = ctx, at = build.marks?.scribe || build.marks?.medallion || { x: noble.x, z: noble.z }, dark = (to, d) => { const a = stage.lights.dark; return tween(d, (k) => { stage.lights.dark = lerp(a, to, k); }); };
+    hero.safe = 1e9; this.state = 'over'; this.shelf?.clear();
+    // first of all, what must not be lost
+    ctx.meta = kit.meta.recordVictory(ctx.meta, { looked: true, kills: this.kills }); kit.meta.saveMeta(ctx.meta); ctx.bus.emit('ending', {});
+    audio.music(null, { fade: 0.2 }); audio.hush(1.6, 2.5); ctx.feel.slow(0.2, 1.5); ui.brings?.('malthaus');
     this.look(noble.x, noble.z, 0.6, 1.12);
     yield 2.6;
-    this.look(null);
-    yield 0.8;
-    // the fires go out one after the other, then the stone opens
-    yield* tween(1.6, (k) => { stage.lights.dark = k * 0.85; });
-    audio.play('void_open', { gain: 1 }); audio.loop('void_pulse', { gain: 0.9, fade: 2 });
-    stage.eye.open(m.x, m.z, 7.2); this.scribe.stops(); stage.cam.shake(0.08, 1.4); this.goal = m;                                 // the gaze shows it to whoever hesitates
-    ui.whisper(ENDING.hole, { dur: 3 });
-    let t = 0;
-    yield (dt) => { t += dt; stage.eye.look(hero.x, hero.z); return t > 1.2 && Math.hypot(hero.x - m.x, hero.z - m.z) < 2.3 && hero.phase === 'free'; };
-    this.playing = false; this.goal = null; hero.steer.mag = 0; hero.gaze = Math.atan2(m.x - hero.x, m.z - hero.z);
-    hero.body.anim.pose('kneel'); this.look(m.x, m.z, 0.6, 1.25);
-    yield 0.9;
-    const choice = yield ui.ending({ depth: ctx.meta.depth, kills: this.kills });
-    yield* this.finish(choice === 'look' || choice === true);
-  }
-  *finish(looked) {
-    const { ctx } = this, { stage, audio, ui, hero } = ctx; this.shelf?.clear();
-    ctx.meta = ctx.kit.meta.recordVictory(ctx.meta, { looked, kills: this.kills }); ctx.kit.meta.saveMeta(ctx.meta);
-    ctx.bus.emit('ending', { looked });
-    if (looked) audio.play('void_bolt', { gain: 1 }); else { stage.eye.close(); audio.play('light_in', { gain: 0.8 }); hero.light = ctx.relics.maxLight; }
-    yield* this.shut(looked ? 0.18 : 1.4);
-    audio.stop('void_pulse', { fade: 0.8 });
-    yield 0.4;
-    const wait = this.prepare(); if (looked) this.fell = true;                                       // looked away: back to the beginning, and she is there
-    this.co.run(this.again(looked ? wait : ui.title({ open: true, ready: wait })));
+    if (hero.phase !== 'free') yield (dt) => hero.phase === 'free' || (hero.safe -= dt) < 1e9 - 2;
+    this.hold(); ui.whisper(null); hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); ui.close?.();
+    this.look(at.x, at.z, 1, 1.45); yield 1.3;
+    this.scribe.stops(); yield 1.1;
+    this.scribe.rises(); audio.play('page_touch', { gain: 0.5, rate: 0.7 }); yield 3.4;
+    // the warm light goes out behind him, and the black comes up to his hand
+    const all = [hero, ...(ctx.net?.there || []).filter((a) => a.alive && a.body)], w = this.scribe.calls(all.map((a) => a.body)); audio.play('light_out', { gain: 0.9, rate: 0.7 }); audio.play('void_open', { gain: 1, rate: 0.8 }); audio.loop('void_pulse', { gain: 0.9, fade: 2 }); stage.cam.shake(0.05, 3);
+    this.co.run(dark(0.5, 2.6)); yield* tween(3, (k) => { w.call = k; }); yield 0.35;
+    this.scribe.casts(); audio.play('void_bolt', { gain: 1, rate: 0.75 }); stage.cam.shake(0.16, 1.2); ui.buzz?.([30, 40, 60]); yield 0.4;
+    yield ui.vision({ art: 'malthaus', pace: 'reaches' });
+    this.look(hero.x, hero.z, 1, 1.35); yield* tween(1.15, (k) => { w.runs = k; });
+    // it has him: he can only go down on his knees
+    hero.body.anim.pose('kneel'); audio.play('void_open', { gain: 1, rate: 0.6 }); stage.cam.shake(0.1, 2.4); yield 0.7;
+    const back = all.map((a) => this.g.juice.takes(a.body, 1.5)); this.frees = () => { for (const f of back) f(); }; yield* tween(1.7, (k) => { w.shuts = k; stage.lights.dark = lerp(0.5, 0.8, k); }); yield 0.25;
+    yield* this.shut(0.9); audio.stop('void_pulse', { fade: 1.6 }); yield 0.9;
+    ui.whisper(ENDING.gone, { dur: 4.4, where: 'mid' }); yield 6.2;
+    w.over = true; const wait = this.prepare(); this.fell = true; this.co.run(this.again(ui.title({ ready: wait })));          // the next night is a little deeper
   }
 
   // ---- testers ---------------------------------------------------------------------------------------------------------

@@ -177,6 +177,12 @@ export class Juice {
     this.play('void_open', this.at(target.x, target.z, { gain: 0.35, rate: 1.5, delay: -0.95 }));
   }
 
+  // The same for somebody who is not dead, all of him at once. What it gives back undoes it: his body is still there in another life.
+  takes(b, dur) {
+    const l = [b.mesh, b.capeMesh, b.wmesh, b.smesh, ...(b.loose || []).map((o) => o.mesh)].filter((m) => m?.visible); for (const m of l) this.vanish(m, dur);
+    return () => { for (const m of l) { m.visible = true; const u = m.material?.uniforms; if (u?.uVoid) u.uVoid.value = 0; } };
+  }
+
   kill({ attacker, result }) {
     const { hero, feel } = this.ctx;
     if (attacker === hero && result && !result.burn && !result.truth) feel.stop(0.07);
