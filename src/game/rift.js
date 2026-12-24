@@ -2,7 +2,7 @@ import { crack } from '../world/cracks.js';
 import { clamp, damp, lerp, smooth, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { RIFT } from '../data/texts.en.js';
-import { VEILED, villager } from '../data/wear.js';
+import { VEILED, taken, villager } from '../data/wear.js';
 import { bone } from './pockets.js';
 import { kneels, reads, rises } from './reach.js';
 import { DIPPED } from './regard.js';
@@ -27,6 +27,7 @@ const HOLDS = 0.62, TAINTS = 1.2, STAIN = 0.13, FED = 0.5;                   // 
 const COVERS = 0.12, DROWNS = 1.1, GONE = 0.9, BETWEEN = [1.3, 2.6];          // the dead: how deep they have to lie, for how long; seconds until there is nothing left of the old one; between one and the next
 const HAND = 0.1, REACH = 0.32, WALKS = 3.4;                                  // what his hand pays, for good and for now; metres from his foot to the shore when he kneels; from how far he goes there by himself
 const FELT = 5.5;                                                            // metres from its shore: where the country begins to sound the same again
+const TURNS = 3, OFTEN = 0.14, INTO = { frais: ['longues', 'gueule'], frais_f: ['longues'], gueux: ['gueule', 'geant'], ancien: [] };        // from this level of the regard on, how much more often for each one: whoever has been in there for that long does not come back as he was
 const KIN = { frais: 'frais', frais_f: 'frais_f', gueux: 'gueux', ancien: 'ancien' };      // who can come back. The great ones have already been taken once
 const LAID = { foret: ['frais', 'frais_f', 'gueux'], ruines: ['frais', 'ancien'], cour: ['ancien', 'frais'] }, PAINTED = /^corpse_(lying|seated)/;
 
@@ -151,7 +152,8 @@ export class Rift {
   ranks() { const { ctx } = this, l = LAID[ctx.build?.biome] || LAID.foret; for (const p of this.run.marks.laid) p.kin ??= this.kin(this.rng.pick(l)); const w = [...this.dead()].filter((o) => o.kin).map((o) => o.kin); if (w.length) ctx.kit?.bodies?.(w)?.catch?.(() => {}); }
   kin(type) { return { type, ...(type === 'gueux' && { look: villager(this.rng), weapon: '' }) }; }
   takes(o) {
-    const p = this.lies(o), was = o.body ? { type: KIN[o.kin], look: o.spawn.look, missing: o.missing, weapon: '' } : { ...(o.kin || this.kin('frais')) }, x = p.x, z = p.z, m = { w: 'takes', n: o.nid || 0, i: o.body ? -1 : this.run.marks.laid.indexOf(o) }; this.covers(o); this.told.push(m); this.tell(m);
+    const p = this.lies(o), was = o.body ? { type: KIN[o.kin], look: o.spawn.look, missing: o.missing, weapon: '' } : { ...(o.kin || this.kin('frais')) }, over = this.run.regard.level - TURNS, x = p.x, z = p.z, m = { w: 'takes', n: o.nid || 0, i: o.body ? -1 : this.run.marks.laid.indexOf(o) }; this.covers(o); this.told.push(m); this.tell(m);
+    if (over > 0 && !was.missing && INTO[was.type]?.length && this.rng.chance(OFTEN * over)) { was.type = this.rng.pick(INTO[was.type]); was.look = taken(this.rng, was.type, was.look || null); was.weapon = null; }
     const c = { t: 0, spec: { ...was, x, z, yaw: yawOf(this.ctx.hero.x - x, this.ctx.hero.z - z), trigger: 'wake', pose: 'lie', group: 'rift', hunter: true, risen: true }, wait: null, e: null }, w = this.ctx.kit?.bodies?.([c.spec]); if (w?.then) { c.wait = w; w.then(() => { c.wait = null; }, () => { c.wait = null; c.over = true; }); } this.up.push(c);
   }
   // There is nothing left of him down there.

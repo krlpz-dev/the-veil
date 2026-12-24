@@ -172,7 +172,7 @@ test('a run: nobody knows how long it is, what comes next, nor by which way', ()
 });
 
 test('what stands in a place is as strong as he is looked at', () => {
-  const force = (n) => generateZone(n).spawns.reduce((a, q) => a + (q.weak ? 0.55 : { precedent: 4, ancien: 3, abomination: 8 }[q.type] || 1), 0), sum = (step, o = {}) => { let v = 0; for (let s = 0; s < 40; s++) for (const kind of ['solitude', 'meute', 'embuscade']) v += force(ripe({ ...nodeOf(['foret', 'ruines'][s % 2], kind, s), budget: undefined, ...o }, step)); return v / 120; };
+  const force = (n) => generateZone(n).spawns.reduce((a, q) => a + (q.weak ? 0.55 : { precedent: 4, ancien: 3, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8 }[q.type] || 1), 0), sum = (step, o = {}) => { let v = 0; for (let s = 0; s < 40; s++) for (const kind of ['solitude', 'meute', 'embuscade']) v += force(ripe({ ...nodeOf(['foret', 'ruines'][s % 2], kind, s), budget: undefined, ...o }, step)); return v / 120; };
   const at = [1, 3, 5, 7, 9].map((l) => sum(l)); for (let i = 1; i < at.length; i++) assert.ok(at[i] > at[i - 1] * 0.98, `level ${i * 2 + 1}: ${at.map((v) => v.toFixed(1))}`); assert.ok(at[4] > at[0] * 1.8, at.map((v) => v.toFixed(1)).join());
   assert.ok(sum(2, { odd: 1 }) > sum(2) * 1.2 && sum(6, { odd: -1 }) < sum(6) * 0.95, 'one does not know what one will meet'); const boss = planRun(1).steps.at(-1)[0]; assert.equal(ripe(boss, 2), boss);
 });

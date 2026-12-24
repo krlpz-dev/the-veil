@@ -55,12 +55,12 @@ export class Enemy {
     this.eyes = 0; this.eyesTo = 0; this.flareT = 0; this.voiceT = this.rng.range(0.5, 5);
     this.mud = 1; this.drawn = null; this.astray = 0; this.trace = { x: 0, z: 0 }; this.lookT = 0; this.seek = null; this.harks = false;      // black magic (game/works.js): what slows it, what pulls it, how long it will look for somebody who is not there any more, and where
     this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
-    const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back }); if (spawn.second) this.body.bear?.(spawn.second);
+    const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back: back || kind.shape || null }); if (spawn.second) this.body.bear?.(spawn.second);
     this.body.owner = this; this.kin = kind.of || type; this.board = spawn.board ?? kind.iron ?? 0; for (const n of spawn.wears || kind.wears || []) this.body.fasten?.(n);
-    if (kind.grown) this.body.graft?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
+    if (kind.grown) this.body.graft?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.steel) this.body.steel?.uniforms?.uTint?.value.set(...kind.steel); if (kind.holds) this.body.bring?.(kind.holds); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
     const made = /^([a-z]+)_(out|kept)$/.exec(spawn.pose || ''); if (made && this.body.asset?.clips?.skel) poses(this.body.asset, made[1]);          // a way of being there that nobody recorded (anim/beside.js)
     this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
-    this.stain = this.hunter ? STAIN : !back ? 0 : spawn.own ? MIRROR : far ? FAR : WORN; if (this.stain) this.body.veil?.(this.stain);
+    this.stain = this.hunter ? STAIN : !back ? 0 : spawn.own ? MIRROR : far ? FAR : WORN; if (kind.stain) this.stain = Math.max(this.stain, kind.stain); if (this.stain) this.body.veil?.(this.stain);
     if (spawn.missing) this.body.lose(spawn.missing);
     if (this.hunter) this.emerge();
     if (spawn.look?.flayed) for (let s = 0; s < this.body.gore.length; s++) this.body.gore[s] = this.rng.next() ** 2 * 0.55;       // it has been at it for a long time
@@ -174,7 +174,7 @@ export class Enemy {
     this.asleep = false;
   }
   // Where to walk when the straight line is closed.
-  way() { const f = (this.radius > 0.6 && this.director.wide) || this.ctx.flow; if (!f) return null; const o = this._way; o.x = o.z = o.d = 0; f.dir(this.x, this.z, o); return o.x || o.z ? o : null; }
+  way() { const f = (this.def.plows && this.director.through) || (this.radius > 0.6 && this.director.wide) || this.ctx.flow; if (!f) return null; const o = this._way; o.x = o.z = o.d = 0; f.dir(this.x, this.z, o); return o.x || o.z ? o : null; }
 
   // ------------------------------------------------------------ wishes, used by the brains
   stop() { this.wx = this.wz = 0; }
@@ -427,7 +427,7 @@ export class Enemy {
     const dx = this.mx * dt + px + (over ? Math.sin(b.yaw) * over : 0), dz = this.mz * dt + pz + (over ? Math.cos(b.yaw) * over : 0);
     if (dx === 0 && dz === 0) { this.vx = this.vz = 0; this.blocked = Math.max(0, this.blocked - dt); return; }
     const loose = kick > 1.6 || (b && b.leap && b.stage === 'hit' && b.name === 'charge');   // can go over an edge
-    const x0 = this.x, z0 = this.z;
+    const x0 = this.x, z0 = this.z; if (def.plows) this.director.plows(this);
     const m = this.kit.moveCircle(x0, z0, this.radius, dx, dz, world, loose ? PUSHED : WALKING);
     this.x = m.x; this.z = m.z;
     this.vx = clamp((this.x - x0) / dt, -TOP, TOP); this.vz = clamp((this.z - z0) / dt, -TOP, TOP);
@@ -662,6 +662,7 @@ export class Enemy {
     if (b) b.gone += a.drive || 0;
     a.loco(legs ? v : 0, v > 0.05 ? Math.atan2(this.vx, this.vz) : this.yaw);
     if (this.nerves > 0 && !b) this.twitch(dt);
+    if (this.def.wears?.includes('maw_low')) { const open = b ? (b.stage === 'recover' ? 0.1 : b.stage === 'hit' ? 0 : Math.min(1, b.t * 3)) : this.brain.state === 'gathers' ? 0.75 : 0.12 + 0.1 * Math.sin(this.now * 2.6); this.body.gape = damp(this.body.gape || 0, open, b?.stage === 'hit' ? 40 : 9, dt); }
     if (this.guard !== this.stance) { this.stance = this.guard; this.brain.stance?.(a, this.guard); }
     const h = this.prey;
     if (this.lookAt === 1 && this.hasHead) this.body.look(h.x, 1.5, h.z);

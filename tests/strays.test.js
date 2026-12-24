@@ -30,7 +30,7 @@ test('she sits beside the way, never in the first places alive, never among a pa
     if (kind === 'meute') assert.equal(l.length, 0); if (step < 3 || kind === 'silence') assert.equal(up.length, 0, `${kind} ${step}`);
     for (const e of l) { assert.ok(onFloor(e.x, e.z, w)); assert.ok(far(e, z.entry) > 6, 'not where he comes in'); assert.ok(Math.abs(Math.abs(e.yaw) - Math.PI) < 0.45, 'her back is what he sees'); for (const o of z.spawns) if (o !== e) assert.ok(far(o, e) > 1.4, 'somebody is on top of her'); if (e.dead) assert.ok(far(z.solids[e.solid], e) < 1e-6); }
   }
-  assert.ok(dead > n * 0.08 && dead < n * 0.35, `${dead} dead in ${n} places`); assert.ok(alive > 8 && alive < dead, `${alive} alive, ${dead} dead`);
+  assert.ok(dead > n * 0.08 && dead < n * 0.35, `${dead} dead in ${n} places`); assert.ok(alive > 6 && alive < dead, /* from the fourth place on, one of those the Void has taken is sometimes there instead of her */ `${alive} alive, ${dead} dead`);
   for (const biome of ['foret', 'ruines', 'cour']) { const z = zoneOf(biome, 'solitude', 4, 11, { foe: 'assise' }); if (z.marks.foe) assert.ok(z.spawns.some((e) => e.feigns)); }
 });
 

@@ -3,10 +3,10 @@ import { TAU, clamp, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-import { courtier, former, villager } from '../data/wear.js';
+import { courtier, former, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, precedent: 4, noble: 0 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, precedent: 4, noble: 0 };
 const WEAK = 0.55; // a member of a pack counts for about half
 const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
@@ -158,11 +158,14 @@ class Garrison {
     d.splat.dab(p.x, p.z - 0.4, 2.1, PALE[d.node.biome], 0.55, d.noise, 1.3); return s;
   }
 
+  // One man, and far too much of him, in the shirt he had on.
+  giant(x, z, yaw) { return this.add('geant', x, z, yaw, { pose: 'stand', group: 0, look: taken(this.v, 'geant') }); }
+
   // One or two people one sees first. They have their back to us and something to scratch.
   solitude(budget) {
     const { d } = this, { r, node } = d;
     if (budget >= COST.abomination) {
-      const c = d.clearings[0], p = this.near(c.x, c.z - c.r * 0.3, 2.2, 2) || this.near(c.x, c.z, 3, 1.7) || this.spot(c.x, c.z - c.r * 0.35, 1.6, 1.1); if (p) this.add('abomination', p.x, p.z, Math.PI + r.range(-0.6, 0.6), { pose: 'stand', group: 0 }); budget -= COST.abomination;
+      const c = d.clearings[0], p = this.near(c.x, c.z - c.r * 0.3, 2.2, 2) || this.near(c.x, c.z, 3, 1.7) || this.spot(c.x, c.z - c.r * 0.35, 1.6, 1.1); if (p) { const yaw = Math.PI + r.range(-0.6, 0.6); if (this.v.chance(0.5)) this.giant(p.x, p.z, yaw); else this.add('abomination', p.x, p.z, yaw, { pose: 'stand', group: 0 }); } budget -= COST.abomination;
       for (let k = 0; budget >= 1 && k < 3; k++, budget -= 1) { const who = r.chance(0.5) ? 'frais' : 'frais_f'; if (!this.v.chance(0.4) || !this.worker(0.84, { group: 1, weak: true })) this.scratcher(who, 0.84, { group: 1, trigger: 'near' }); }
       return;
     }

@@ -20,6 +20,10 @@ const HAS = {
   garde: { coins: 36, none: 7, trinket: 12, item: 32, good: 15, bone: 17, dry: 5, most: 9 },
   ancien: { coins: 40, none: 7, trinket: 11, item: 32, good: 12, bone: 17, dry: 5, most: 9 },
   abomination: { coins: 12, none: 14, trinket: 10, item: 20, good: 30, bone: 42, page: 34, most: 12 },
+  geant: { coins: 4, none: 0, trinket: 0, item: 8, good: 74, bone: 6, page: 8, most: 12 },                                   // what he had in his fist
+  longues: { coins: 8, none: 10, trinket: 30, item: 12, good: 10, bone: 34, page: 16, most: 8 },
+  gueule: { coins: 26, none: 6, trinket: 22, item: 14, good: 10, bone: 34, page: 10, most: 12 },
+  maudit: { coins: 14, none: 0, trinket: 0, item: 6, good: 34, jewel: 30, bone: 0, page: 16, most: 16, least: 8 },
   walled: { coins: 14, none: 0, trinket: 0, item: 26, good: 60, bone: 0, most: 9 },
   // what somebody has hidden (src/world/caches.js): there is always something in it. hoard: the best of what is in a chest
   bones: { coins: 62, none: 0, trinket: 14, item: 8, jewel: 12, bone: 4, most: 7, least: 1 },

@@ -1,5 +1,6 @@
 import { loadChar, loadGear, loadWeapons, stout } from '../anim/assets.js';
-import { risen } from '../anim/grow.js';
+import { maws } from '../anim/maw.js';
+import { SHAPES, shaped } from '../anim/grow.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { FOLK } from '../data/wear.js';
@@ -74,7 +75,7 @@ export class Loader {
   gear() {
     return (this.forge ||= (async () => {
       const w = this.weapons, { meshes: { doree, ...meshes }, map } = await loadGear(this.base + 'weapons/'), material = this.stage.rigidMaterial({ map: await this.paint(map, 'gear', 'weapons/gear.glb') });
-      w.meshes.doree = stout(doree); w.sheet.doree = 'gear'; w.sheets.gear = material; return (w.gear = { meshes, material });
+      Object.assign(meshes, maws()); w.meshes.doree = stout(doree); w.sheet.doree = 'gear'; w.sheets.gear = material; return (w.gear = { meshes, material });
     })().catch((e) => { this.forge = null; throw e; }));
   }
 
@@ -88,13 +89,17 @@ export class Loader {
   }
   // Bodies, and what those who still have their clothes on are wearing.
   cast(spawns, extra = []) {
-    const ids = new Set(extra); for (const s of spawns) ids.add(ENEMIES[s.type].char);
+    const ids = new Set(extra); for (const s of spawns) { const { char, shape } = ENEMIES[s.type], moves = SHAPES[shape]?.moves; ids.add(char); if (moves) ids.add(moves); }
     const jobs = [...ids].filter((id) => !this.chars[id]).map((id) => this.char(id)); if (this.weapons && !this.weapons.gear && spawns.some(geared)) jobs.push(this.gear().catch((e) => console.warn(e)));
-    for (const s of spawns) if (s.look) { const w = this.wardrobe, long = !!(s.void && ENEMIES[s.type].far); if (!w.sewn(s.look) || (long && !w.cut(s.look).userData.long)) jobs.push(w.need(s.look).then(breath).then(() => w.cut(s.look)).then(() => long && this.stretch(ENEMIES[s.type].char, s.look))); }
+    for (const s of spawns) {
+      const w = this.wardrobe, def = ENEMIES[s.type], how = def.shape || (s.void && def.far ? 'far' : null), { char } = def, has = (g) => !!g?.userData.long?.[how];
+      if (s.look) { if (!w.sewn(s.look) || (how && !has(w.cut(s.look)))) jobs.push(w.need(s.look).then(breath).then(() => w.cut(s.look)).then(() => how && this.stretch(char, s.look, how))); }
+      else if (how && !has(this.chars[char]?.geometry)) jobs.push(this.char(char).then(() => this.stretch(char, null, how)));
+    }
     return jobs;
   }
-  // Somebody the void has looked back at: the same clothes, on what he has become.
-  async stretch(id, look) { await breath(); const g = risen(this.wardrobe.dress(await this.char(id), look), true).geometry; await breath(); coarse(g); segmentsAt(g);
+  // Somebody the void has taken hold of: the same clothes, on what he has become (SHAPES, src/anim/grow.js).
+  async stretch(id, look, how) { await breath(); const own = await this.char(id), { moves } = SHAPES[how]; if (moves) await this.char(moves); const g = shaped(look ? this.wardrobe.dress(own, look) : own, how, this.chars).geometry; await breath(); coarse(g); segmentsAt(g);
   }
   // The same for somebody who arrives while one plays: null when they can come at once.
   bodies(spawns) { const jobs = this.cast(spawns); return jobs.length ? Promise.all(jobs) : null; }

@@ -6,8 +6,12 @@ import { Courtisan } from './courtisan.js';
 import { Ancien } from './ancien.js';
 import { Garde } from './garde.js';
 import { Abomination } from './abomination.js';
+import { Geant } from './geant.js';
+import { Longues } from './longues.js';
+import { Gueule } from './gueule.js';
+import { Maudit } from './maudit.js';
 import { Precedent } from './precedent.js';
 import { Noble } from './noble.js';
 
-const BRAINS = { frais: Frais, frais_f: FraisF, gueux: Gueux, bouclier: Bearer, moignon: Moignon, courtisan: Courtisan, ancien: Ancien, garde: Garde, abomination: Abomination, precedent: Precedent, noble: Noble };
+const BRAINS = { frais: Frais, frais_f: FraisF, gueux: Gueux, bouclier: Bearer, moignon: Moignon, courtisan: Courtisan, ancien: Ancien, garde: Garde, abomination: Abomination, geant: Geant, longues: Longues, gueule: Gueule, maudit: Maudit, precedent: Precedent, noble: Noble };
 export const brainFor = (type, enemy) => new BRAINS[type](enemy);

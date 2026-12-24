@@ -41,7 +41,7 @@ export function cut(body, seg, dir, power, erased) {
     const k = 0.55 / Math.max(body.dt, 1e-4), cap = (v, m) => clamp(v, -m, m), p = Math.min(power, 2.4), f = head ? 0.9 + 0.55 * p : 0.8 + 0.6 * p, rise = (head ? 0.6 + 0.25 * p : 0.25 + 0.2 * p) * (1 - clamp(-dy) * 0.8);
     const vel = [cap((pos[j3] - prevPos[j3]) * k, 3) + dx * f, cap((pos[j3 + 1] - prevPos[j3 + 1]) * k, 1.2) + cap(dy, 0.7) * f * 0.8 + rise, cap((pos[j3 + 2] - prevPos[j3 + 2]) * k, 3) + dz * f];
     const s = head ? 5 : 3.2, ang = [dz * s + 0.6, (head ? 2.2 : 1.6) * (dx * dz > 0 ? 1 : -1), -dx * s], mat = asset.flesh === 'black' ? 'bone' : 'flesh';
-    piece = phys.addPiece({ ...limbShape(caps, { mass: (kg * (MASS[asset.id] || 70)) / 70, mat, what: head ? 'head' : 'limb' }), pos: frame.pos, quat: frame.quat, vel, ang, ref: body.owner || body });
+    piece = phys.addPiece({ ...limbShape(caps, { mass: (kg * (asset.kg || MASS[asset.id] || 70)) / 70, mat, what: head ? 'head' : 'limb' }), pos: frame.pos, quat: frame.quat, vel, ang, ref: body.owner || body });
   }
 
   const l = { piece, mesh: null, bones: null, seg, mask: gone, frame, rest: false };

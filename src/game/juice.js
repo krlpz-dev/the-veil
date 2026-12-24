@@ -332,9 +332,9 @@ export class Juice {
 
   foot({ who, x, z, speed, yaw, hand }) {
     const { hero, stage, build } = this.ctx, biome = BIOMES[build?.biome]; if (!biome || !who) return;
-    const mine = who === hero, big = who.type === 'abomination', near = Math.abs(x - hero.x) < 7 && Math.abs(z - hero.z) < 11;
+    const mine = who === hero, big = !!who.def?.big, near = Math.abs(x - hero.x) < 7 && Math.abs(z - hero.z) < 11;
     if (!near) return;
-    if (who.def?.mute) { stage.decals.walk?.(who, x, z, yaw ?? who.yaw); return; }                                          // he leaves his steps on the ground, not in the air
+    if (who.def?.mute || who.def?.hushed) { stage.decals.walk?.(who, x, z, yaw ?? who.yaw); return; }                                          // he leaves his steps on the ground, not in the air
     if (hand) { this.play('limb_drop', this.at(x, z, { gain: 0.16, rate: 1.25 })); return; }                              // somebody who has no legs left
     const v = clamp((speed || 0) / 3.6), wet = stage.decals.wet?.(x, z) || 0;
     if (big) { this.play('abom_step', this.at(x, z, { gain: 0.5 + 0.4 * v })); stage.cam.shake(0.02 + 0.03 * v, 0.18); stage.fx.dust(V.set(x, 0.03, z), 0.5, 6); }
@@ -347,7 +347,7 @@ export class Juice {
 
   // ---- what falls ---------------------------------------------------------------------------------------------------
   land({ x, z, speed, mat, what, ref, body }) {
-    const { stage } = this.ctx, k = clamp((speed - 0.8) / 5), rag = (body?.rig?.nb ?? 1) > 1, big = ref?.type === 'abomination';
+    const { stage } = this.ctx, k = clamp((speed - 0.8) / 5), rag = (body?.rig?.nb ?? 1) > 1, big = !!ref?.def?.big;
     if (k <= 0) return;
     if (rag) {
       if (what === 'body') {

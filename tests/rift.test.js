@@ -54,13 +54,13 @@ test('whoever lives and stays in it belongs to the hunt from then on; whoever co
 });
 
 test('the dead it covers get up, once each, as many as he is looked at, and the ones without a head stay down', () => {
-  const few = (value) => { const g = empty({ value }); g.god = true; const l = [-0.9, -0.3, 0.3, 0.9].map((x) => body(g, x, -3 + x * 0.3)), r = opens(g, 0, -3, 16), up = g.ctx.enemies.filter((e) => e.spawn.risen); assert.equal(up.length, r.up.length); assert.equal(l.filter((e) => e.voided).length, up.length, 'nothing is left of the old ones'); for (const e of up) { assert.ok(e.hunter && !e.asleep && e.legs === 2); assert.equal(e.type, 'frais'); } g.dispose(); return up.length; };
+  const few = (value) => { const g = empty({ value }); g.god = true; const l = [-0.9, -0.3, 0.3, 0.9].map((x) => body(g, x, -3 + x * 0.3)), r = opens(g, 0, -3, 16), up = g.ctx.enemies.filter((e) => e.spawn.risen); assert.equal(up.length, r.up.length); assert.equal(l.filter((e) => e.voided).length, up.length, 'nothing is left of the old ones'); for (const e of up) { assert.ok(e.hunter && !e.asleep && e.legs === 2); assert.ok(value <= 3 ? e.type === 'frais' : ['frais', 'longues', 'gueule'].includes(e.type), 'himself, or what he has become in there'); } g.dispose(); return up.length; };
   assert.deepEqual([few(1), few(4), few(8)], [1, 2, 3]);
   const g = empty({ value: 8 }), e = body(g, 0, -3); e.body.sever(SEG.head); assert.equal(e.hasHead, false); opens(g, 0, -3, 12); assert.equal(g.ctx.enemies.length, 1, 'he stays down'); assert.ok(g.run.marks.sunk(e.body), 'under it'); assert.equal([...g.run.marks.dead()].length, 0, 'and nobody looks into his pockets'); g.dispose();
 });
 
 test('those who were lying there before he came get up too, and leave their place', () => {
-  const g = empty({ value: 5 }); g.god = true; const p = { id: 'corpse_lying', x: 0.2, z: -3.1 }; g.ctx.build.props.push(p); g.run.marks.laid = [p]; const r = opens(g, 0, -3, 12), up = g.ctx.enemies.filter((e) => e.spawn.risen); assert.equal(up.length, 1); assert.ok(['frais', 'frais_f', 'gueux'].includes(up[0].type)); assert.ok(r.gone.has(p)); g.ctx.build.props.pop(); g.dispose();
+  const g = empty({ value: 5 }); g.god = true; const p = { id: 'corpse_lying', x: 0.2, z: -3.1 }; g.ctx.build.props.push(p); g.run.marks.laid = [p]; const r = opens(g, 0, -3, 12), up = g.ctx.enemies.filter((e) => e.spawn.risen); assert.equal(up.length, 1); assert.ok(['frais', 'frais_f', 'gueux', 'longues', 'gueule', 'geant'].includes(up[0].type)); assert.ok(r.gone.has(p)); g.ctx.build.props.pop(); g.dispose();
 });
 
 // He goes to its shore and kneels there. dips: what he puts in it, see SilentUI.dip.

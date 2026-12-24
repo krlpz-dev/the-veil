@@ -12,7 +12,7 @@ import { makeWorld, moveCircle, lineOfSight, floorAt } from '../world/collide.js
 import { Flow } from '../world/flow.js';
 import * as meta from './meta.js';
 import { Loader } from './loader.js';
-import { risen } from '../anim/grow.js';
+import { shaped } from '../anim/grow.js';
 
 // Every real part of the game, in one bag. Tests put silent ones in the same places.
 export const parts = { feel, phys, meta, Strike, applyHit, Director, planRun, nextNode, ripe, generateZone, makeWorld, moveCircle, lineOfSight, floorAt, Flow, blade: (body) => (body && body.blade && body.blade.on ? body.blade : null) };
@@ -27,9 +27,9 @@ export async function makeKit({ canvas, ui, audio, quality = 540, adaptive = tru
     need(build, extra) { const o = of.get(build); if (o) spare = { ...o, build }; return loader.need(build, extra); }, ahead: (o) => loader.ahead(o), bodies: (spawns) => loader.bodies(spawns),
     // null when these clothes are here, otherwise a promise.
     clothes: (look) => (loader.wardrobe.ready(look) ? null : loader.wardrobe.need(look)),
-    // What such a body is with these things on. look: src/data/wear.js. back: he is somebody one has been, 'near' or 'far' (src/anim/grow.js).
+    // What such a body is with these things on. look: src/data/wear.js. back: he is somebody one has been, 'near' or 'far', or what the void has made of this one (SHAPES, src/anim/grow.js).
     shape(id, look = null, back = null) {
-      let asset = loader.chars[id]; if (!asset) throw new Error('missing body: ' + id); if (look) asset = loader.wardrobe.dress(asset, look); return back ? risen(asset, back === 'far') : asset;
+      let asset = loader.chars[id]; if (!asset) throw new Error('missing body: ' + id); if (look) asset = loader.wardrobe.dress(asset, look); return back ? shaped(asset, back, loader.chars) : asset;
     },
     // The dog, in the scene: he can be placed at once, one sees him as soon as his body is here.
     newDog(st) {

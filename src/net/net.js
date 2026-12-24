@@ -16,7 +16,7 @@ import { DELAY, F, PHASES, Packet, Strings, headOf, idAt, turnAt } from './strin
 const EVERY = 1 / 20, AWAY = 3.5, LOST = 3, NEARER = 1.5, KEEPS = 1;      // seconds between two packets; without a word from him: he is somewhere else; without a word from who moves it; metres; seconds before it changes hands again
 const RAISE = { near: 1.3, time: 2.5, light: 0.35, cost: 0.2, least: 0.12 };      // how one of them gets the other back on his feet: how close, how long, with how much light, of which this much is his own
 const WAITS = 2.6, SHARE = 0.5, WIDE = 0.62;                                     // metres round an exit where one waits; what a death gives to those who only watched; how close two of them can stand
-const MORE = 0.4, HARDER = 0.5, ALONE = new Set(['noble', 'abomination', 'precedent']);      // for each one more of them: how many more dead, how much longer the great ones last
+const MORE = 0.4, HARDER = 0.5, ALONE = new Set(['noble', 'abomination', 'geant', 'maudit', 'precedent']);      // for each one more of them: how many more dead, how much longer the great ones last
 const SMALL = (o) => { const r = {}; for (const k in o) { const v = o[k]; if (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'boolean' || typeof v === 'string') r[k] = v; } return r; };
 const xyz = (p) => (p ? [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)] : [0, 0, 0]), of3 = (a) => ({ x: a[0], y: a[1], z: a[2], set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
 const RESULT = ['kind', 'dmg', 'sever', 'crit', 'truth', 'kill', 'power', 'stop', 'heavy', 'corpse', 'void', 'burst', 'bite', 'through', 'spell', 'burn'], brief = (r) => { const o = {}; for (const k of RESULT) if (r?.[k] !== undefined && r[k] !== null && r[k] !== false) o[k] = r[k]; return o; };
@@ -25,7 +25,7 @@ export class Net {
   // say(what, seat), show(bytes): to the others who are playing. clock: seconds.
   constructor(game, { seat, say, show, clock = () => performance.now() / 1000, delay = DELAY }) {
     this.game = game; this.ctx = game.ctx; this.seat = seat; this.send = say; this.show = show; this.clock = clock; this.delay = delay; this.now = clock(); this.life = 0; this.epoch = 0; this.next = 0; this.allies = []; this.later = []; this.births = []; this.packet = new Packet(); this.tick = 0; this.owed = 0; this.count = 0; this.wait = 0; this.asked = 0; this.minds = 0; this.dress = '';
-    const on = (n, f) => this.ctx.bus.on(n, f.bind(this)); this.off = [on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('kill', this.kill), on('cast', this.cast), on('hurt', this.hurt), on('power', this.power), on('shed', this.shed), on('clash', this.bore)]; this.ctx.net = this;
+    const on = (n, f) => this.ctx.bus.on(n, f.bind(this)); this.off = [on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('kill', this.kill), on('cast', this.cast), on('hurt', this.hurt), on('power', this.power), on('shed', this.shed), on('wreck', this.wreck), on('clash', this.bore)]; this.ctx.net = this;
   }
   dispose() { for (const f of this.off) f(); for (const a of this.allies) a.dispose(); this.allies.length = 0; if (this.ctx.net === this) this.ctx.net = null; for (const e of this.ctx.enemies) if (e.strings) this.take(e); }
 
@@ -158,6 +158,8 @@ export class Net {
   }
   // What he had on him comes off: a helmet, half a shield. And the wood remembers how often it has been struck, whoever strikes next.
   shed({ who, name, vel }) { if (!this.hearing && who.nid && !who.strings) this.say('shed', { n: who.nid, s: name, b: who.board, v: vel }); }
+  wreck({ who, i, x, z }) { if (!this.hearing && !who.strings) this.say('wreck', { i, x, z }); }
+  on_wreck({ i, x, z }) { this.ctx.director.wreck(i, x, z); }
   bore({ b, contact }) { if (contact?.board && !this.hearing && b.nid && !b.strings) this.say('shed', { n: b.nid, b: b.board }); }
   // q: it had already come off when we came in.
   on_shed({ n, s, b, v, q }) { const e = this.find(n); if (!e?.body) return; e.board = b; if (!s) return; if (q) { e.body.unfasten(s); e.brain.bared?.(s); } else this.told(() => e.sheds(s, v)); }

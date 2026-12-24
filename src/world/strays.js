@@ -1,7 +1,8 @@
 import { yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { WAITS } from '../anim/beside.js';
-import { villager } from '../data/wear.js';
+import { ENEMIES } from '../data/enemies.js';
+import { taken, villager } from '../data/wear.js';
 
 // Those who are not like the others. One of them at a time, not in every place, and never in the first one: what there is of them is taken from what the place could hold.
 // G: the garrison of the place (garrison.js). Each of these returns what is left of the budget, or null when there was no room for it.
@@ -11,7 +12,10 @@ const ENTRY = 6.2, FACING = 8.4, OTHERS = 2.2, THINGS = 1.7, SEAT = 0.3, ROOM = 
 export function strays(G, kind, budget) {
   const { d } = G, { node } = d, w = (G.w = makeRng(hash(node.seed, 947))), step = STEPS(d);
   if (node.foe) { const left = ONE[node.foe]?.(G, w); if (left !== undefined && left !== null) d.marks.foe = true; return left == null ? budget : 0; }          // somebody wants to see this one, and nobody else (testers)
-  if (node.first) return budget; const last = node.precedent || kind === 'silence' ? null : RARE.find((o) => (node.place ?? step) >= o.from && o.where.test(node.biome) && o.kind.test(kind) && w.chance(o.often)), left = last ? last.make(G, w, budget) : null;
+  if (node.first) return budget;
+  const calm = node.precedent || kind === 'silence', one = (list, dice) => (calm ? null : list.find((o) => (node.place ?? step) >= o.from && o.where.test(node.biome) && o.kind.test(kind) && dice.chance(o.often)));
+  const last = one(RARE, w), t = makeRng(hash(node.seed, 953)), held = last ? null : one(TAKEN, t), rest = held ? held.make(G, t, budget) : null; if (rest !== null) return rest;
+  const left = last ? last.make(G, w, budget) : null;
   return left == null ? waits(G, w, kind, step, budget) : left;
 }
 // from: the first place where one can meet them; often: how many times out of one, where they live.
@@ -19,10 +23,20 @@ const RARE = [
   { make: bearer, from: 3, often: 0.22, where: /ruines|cour/, kind: /solitude|meute/ },
   { make: stumped, from: 2, often: 0.18, where: /./, kind: /solitude|meute|embuscade/ },
 ];
+// Those the Void has taken hold of, further on. Their dice are their own: what the others do does not depend on them.
+const TAKEN = [
+  { make: cursed, from: 6, often: 0.16, where: /ruines|cour/, kind: /solitude|embuscade/ },
+  { make: fingers, from: 4, often: 0.12, where: /./, kind: /solitude|embuscade/ },
+  { make: mouth, from: 4, often: 0.12, where: /./, kind: /solitude|meute|embuscade/ },
+];
 const ONE = {
   moignon: (G, w) => (stumped(G, w, 9) == null ? null : 0),
   garde: (G) => (G.ancien(G.d.at(0.5).x, G.d.at(0.5).z, 2, null, { as: 'garde', group: 'post' }) ? 0 : null),
   courtisan: (G) => { const q = G.d.at(0.5), p = G.spot(q.x, q.z, 1.8); return p && G.courtier(p.x, p.z, Math.PI + 0.4, { group: 'court' }) ? 0 : null; },
+  geant: (G) => { const c = G.d.clearings[0], p = G.near(c.x, c.z, 3, 1.6) || G.spot(c.x, c.z, 2, 1); return p && G.giant(p.x, p.z, Math.PI + 0.5) ? 0 : null; },
+  longues: (G, w) => (fingers(G, w, 9) == null ? null : 0),
+  gueule: (G, w) => (mouth(G, w, 9) == null ? null : 0),
+  maudit: (G, w) => (cursed(G, w, 9) == null ? null : 0),
   bouclier: (G, w) => (bearer(G, w, 9) == null ? null : 0),
   assise: (G, w) => { const a = seated(G, w, [0.42, 0.62], false); return a && (seated(G, w, [0.25, 0.8], true), 0); },
 };
@@ -60,3 +74,14 @@ function bearer(G, w, budget) {
   if (!at) return null; const n = 'iron' + d.spawns.length, look = villager(G.v, 'booted'); if (!G.add('bouclier', at.x, at.z, yawOf(d.entry.x - at.x, d.entry.z - at.z), { group: n, trigger: 'sight', pose: 'guards', look })) return null;
   budget -= COST; if (budget < 1 || !w.chance(0.75)) return budget; const s = w.sign(), b = { x: at.x + s * w.range(0.9, 1.5), z: at.z - w.range(1.6, 2.4) }; if (G.free(b.x, b.z, 0.5) && G.add('frais', b.x, b.z, w.range(-3, 3), { group: n, trigger: 'sight' })) budget -= 1; return budget;
 }
+// ---- those who had touched something --------------------------------------------------------------------------------------
+// They take nearly all of what the place could hold. Each of them is alone, or nearly. Close enough to see him come in, they are looking somewhere else.
+const ENOUGH = 0.62;                                                          // of what he costs: with less than that he does not come
+function alone(G, w, budget, type, [a, b], r, o) {
+  const cost = { longues: 4.5, gueule: 4, maudit: 8 }[type], { sight, fov } = ENEMIES[type], { d } = G; if (budget < cost * ENOUGH) return null;
+  const q = d.at(w.range(a, b)), p = G.near(q.x, q.z, 2.6, r) || G.near(q.x, q.z, 3.6, r * 0.8); if (!p || Math.hypot(d.entry.x - p.x, d.entry.z - p.z) < FACING) return null;
+  return G.add(type, p.x, p.z, yawOf(d.entry.x - p.x, d.entry.z - p.z) + (Math.hypot(d.entry.x - p.x, d.entry.z - p.z) > sight + 0.2 ? w.range(-0.7, 0.7) : w.sign() * w.range(fov + 0.25, 2.6)), { pose: 'stand', trigger: 'sight', group: 'void' + d.spawns.length, ...o }) ? Math.max(0, budget - cost) : null;
+}
+function fingers(G, w, budget) { return alone(G, w, budget, 'longues', [0.45, 0.75], 0.7, { look: taken(G.v, 'longues') }); }
+function mouth(G, w, budget) { return alone(G, w, budget, 'gueule', [0.4, 0.72], 0.8, { look: taken(G.v, 'gueule') }); }
+function cursed(G, w, budget) { return alone(G, w, budget, 'maudit', [0.45, 0.7], 1.2, { weapon: 'or' }); }

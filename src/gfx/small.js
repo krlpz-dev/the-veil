@@ -2,7 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 
 // What is in his left hand while he uses it: a flask, leaves, a roll of linen, a pot, a black bone. Turned on a wheel, folded or bent, a hand high: on a phone it is ten dots of the right colour in the right place.
 // Local frame of the palm: y goes out of the fist on the side of the thumb, the thing is held by its middle.
-const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WAX = [0.72, 0.64, 0.49], WORN = [0.4, 0.38, 0.345], IRON = [0.052, 0.055, 0.061], RIM = [0.135, 0.139, 0.147], RUST = [0.085, 0.055, 0.038], NIGHT = [0.0055, 0.0058, 0.0075], FELT = [0.034, 0.025, 0.019];
+const GOLD = [0.75, 0.47, 0.13], CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WAX = [0.72, 0.64, 0.49], WORN = [0.4, 0.38, 0.345], IRON = [0.052, 0.055, 0.061], RIM = [0.135, 0.139, 0.147], RUST = [0.085, 0.055, 0.038], NIGHT = [0.0055, 0.0058, 0.0075], FELT = [0.034, 0.025, 0.019];
 
 const HIDE = [0.24, 0.16, 0.1], BRASS = [0.5, 0.39, 0.17];
 const LOG = [0.105, 0.078, 0.055], SPLIT = [0.42, 0.32, 0.2], STICK = [0.17, 0.135, 0.1], FLINT = [0.06, 0.064, 0.072];
@@ -152,6 +152,8 @@ const MAKE = {
   roots_hold: () => roots([...OVER, ...ASIDE, ...THIN]),
   roots_cut: () => roots([...ASIDE, ...THIN, ...OVER.flatMap(([p, r], i) => [[p, r, [0, i > 2 ? 0.14 : 0.26]], [[...p].reverse(), [r[1], r[0]], [0, i > 2 ? 0.15 : 0.22]]])]),
   bone_hush: () => shape(...bone(curve(0.03, -1.9, 2.4), (t) => 0.007 + 0.006 * knob(t, 0, 0.16), 8, 5)),
+  // what a fist has not let go of: two turns of a gold chain that hang out of it, and a cup crushed between the fingers
+  hoard: () => { const g = bone((t) => [0.05 * Math.sin(t * 6.2832), -0.05 - 0.24 * Math.sin(t * 3.1416), 0.04 + 0.03 * Math.cos(t * 6.2832)], (t) => 0.011 + 0.006 * Math.abs(Math.sin(t * 44)), 44, 5, [], [], GOLD); bone((t) => [0.02 + 0.045 * Math.sin(t * 6.2832), -0.04 - 0.16 * Math.sin(t * 3.1416), -0.03 + 0.03 * Math.cos(t * 6.2832)], (t) => 0.009 + 0.006 * Math.abs(Math.sin(t * 36)), 36, 5, ...g, GOLD); return shape(...wheel([[0.05, 0.1, GOLD], [0.036, 0.04, GOLD], [0.02, -0.02, GOLD], [0.05, -0.08, GOLD]], 9, ...g)); },
   // a small bird, larger than it would be: its body with the wings shut, from its tail on, its head, and each of its wings when they are open. It looks along z; its feet are at 0, its neck at BIRD.neck, its shoulders at BIRD.wing
   bird: () => shape(...feathers([[0.001, 0.034, -0.196], [0.011, 0.036, -0.150], [0.015, 0.040, -0.110], [0.037, 0.049, -0.066], [0.054, 0.058, -0.014], [0.053, 0.069, 0.034], [0.038, 0.088, 0.066], [0.029, 0.103, 0.080]])),
   bird_head: () => shape(...feathers([[0.026, -0.010, -0.010], [0.036, 0.008, 0.002], [0.034, 0.017, 0.020], [0.020, 0.015, 0.040], [0.008, 0.012, 0.050], [0.0055, 0.010, 0.060], [0.0008, 0.006, 0.076]], 4)),

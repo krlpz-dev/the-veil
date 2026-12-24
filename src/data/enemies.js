@@ -115,11 +115,52 @@ export const ENEMIES = {
     voice: 'bone',
   },
   abomination: {
-    char: 'abomination', height: 2.7, hp: 7.2, walk: 2.1, run: 5.2, gaits: [2.1, 4.2], acc: 5, brake: 7, turn: 3.2, radius: 0.75, mass: 5, poise: 3, sight: 11, fov: 1.0, ears: 1.6, budget: 8,
+    char: 'abomination', big: true, height: 2.7, hp: 7.2, walk: 2.1, run: 5.2, gaits: [2.1, 4.2], acc: 5, brake: 7, turn: 3.2, radius: 0.75, mass: 5, poise: 3, sight: 11, fov: 1.0, ears: 1.6, budget: 8,
     blows: {
       slam: { near: 0, far: 3.0, reach: 2.4, wind: 0.8, hit: 0.14, end: 1.05, step: 0.8, bite: 0.9, blast: 1.55, dmg: 3, hands: 'R', tell: 0.34 },
       sweep: { near: 1.3, far: 3.2, reach: 2.7, wind: 0.62, hit: 0.22, end: 0.9, step: 0.9, bite: 0.72, dmg: 1.4, hands: 'R', tell: 0.3 },
       charge: { near: 4.2, far: 9, reach: 7, wind: 0.75, hit: 0.9, end: 1.2, step: 6.5, bite: 0.8, dmg: 3, hands: 'both', tell: 0.36, leap: true, through: true },
+    },
+    voice: 'abom',
+  },
+  // Those who had put their hands on something of the Void. Each of them is still wearing what he wore that day (SHAPES, anim/grow.js).
+  // A man of the village, nearly three metres of him, and his shirt. What he had picked up is still in his fist. He does not go round what stands in his way: game/ai/geant.js.
+  geant: {
+    char: 'gueux', shape: 'geant', big: true, height: 2.75, hp: 4.4, walk: 2, run: 5.4, gaits: [2, 4.2], acc: 6, brake: 7.5, turn: 3.4, radius: 0.62, mass: 4.6, poise: 3, sight: 11, fov: 1.05, ears: 1.5, budget: 7, plows: true, holds: 'hoard',
+    blows: {
+      slam: { near: 0, far: 2.9, reach: 2.3, wind: 0.78, hit: 0.14, end: 1.05, step: 0.8, bite: 0.85, blast: 1.35, dmg: 3, hands: 'R', tell: 0.34 },
+      sweep: { near: 1.2, far: 3.1, reach: 2.6, wind: 0.62, hit: 0.22, end: 0.95, step: 0.9, bite: 0.66, dmg: 1.4, hands: 'R', tell: 0.3 },
+      charge: { near: 4, far: 10, reach: 7, wind: 0.7, hit: 0.9, end: 1.3, step: 7.2, bite: 0.8, dmg: 3, hands: 'both', tell: 0.36, leap: true, through: true },
+    },
+    voice: 'abom',
+  },
+  // His fingers reach the ground. He makes no noise, he does not come while he is looked at, and he strikes from where nobody else could. Whoever stands against his chest is too close for him: game/ai/longues.js.
+  longues: {
+    char: 'gueux', shape: 'longues', hushed: true, height: 2.3, hp: 2, walk: 1.2, run: 5.4, gaits: [1.9, 3.1], acc: 16, brake: 22, turn: 5, radius: 0.36, mass: 1.6, poise: 1, sight: 10, fov: 1.3, ears: 1.2, budget: 4.5, stain: 0.05,
+    blows: {
+      rake: { near: 1.25, far: 3.1, reach: 2.4, wind: 0.62, hit: 0.15, end: 0.8, step: 0.7, bite: 0.5, dmg: 0.8, hands: 'R', tell: 0.3, clip: 'claw1' },
+      rake2: { near: 1.1, far: 3.1, reach: 2.4, wind: 0.42, hit: 0.15, end: 0.95, step: 0.6, bite: 0.45, dmg: 0.8, hands: 'L', tell: 0.24, clip: 'claw2' },
+      reach: { near: 3, far: 5, reach: 4.4, wind: 0.78, hit: 0.3, end: 1.15, step: 2.4, bite: 0.6, dmg: 0.8, hands: 'both', tell: 0.34, leap: true, clip: 'lunge' },
+    },
+    voice: null,
+  },
+  // Low, wide, slow, and then not slow at all. All that is left of him is hungry. When he misses, he lies there for a moment: game/ai/gueule.js.
+  gueule: {
+    char: 'gueux', shape: 'gueule', height: 1.75, hp: 2.4, walk: 0.95, run: 3.4, gaits: [1.5, 2.2], acc: 10, brake: 14, turn: 4.4, radius: 0.44, mass: 2.2, poise: 2, sight: 8, fov: 1.2, ears: 1.6, budget: 4, stain: 0.05, fall: 0.75, wears: ['maw', 'maw_low'],
+    blows: {
+      bite: { near: 0, far: 1.7, reach: 1.25, wind: 0.5, hit: 0.16, end: 0.8, step: 0.8, bite: 0.6, dmg: 1.4, hands: 'none', tell: 0.28, clip: 'lunge' },
+      pounce: { near: 2.2, far: 4.8, reach: 4.2, wind: 0.72, hit: 0.32, end: 1.15, step: 4, bite: 0.78, dmg: 2, hands: 'none', tell: 0.34, leap: true, clip: 'lunge' },
+    },
+    voice: 'flayed',
+  },
+  // He had a sword of gold and an armour, and he thought that he could use the Void. The sword is black, the armour does not come off any more, and he still fights as he was taught: game/ai/maudit.js.
+  maudit: {
+    char: 'noble', shape: 'maudit', big: true, height: 2.7, hp: 6, walk: 1.6, run: 4.8, gaits: [1.8, 3.4], acc: 7, brake: 11, turn: 5, radius: 0.5, mass: 3.4, poise: 3, sight: 12, fov: 1.3, ears: 1.2, budget: 8, weapons: ['or'], stain: 0.04, tint: [0.62, 0.55, 0.52], steel: [0.2, 0.18, 0.17],
+    habits: { or: { range: 3.3, back: 1.2, end: 1.9, slash: [0, 3.5, 4], chop: [0.8, 3.5, 2], thrust: [3, 5.4, 2] } },
+    blows: {
+      slash: { near: 0, far: 3.5, reach: 2.5, wind: 0.64, hit: 0.15, end: 0.7, step: 1.2, bite: 0.62, dmg: 2, tell: 0.32, clip: 'slash1' },
+      chop: { near: 0, far: 3.6, reach: 2.9, wind: 1.05, hit: 0.14, end: 1.2, step: 1.1, bite: 0.82, blast: 1.5, dmg: 4, tell: 0.42, clip: 'judgment', wild: true },
+      thrust: { near: 3, far: 5.4, reach: 4.6, wind: 0.74, hit: 0.24, end: 0.95, step: 3.5, bite: 0.64, dmg: 2, tell: 0.34, leap: true, clip: 'lunge' },
     },
     voice: 'abom',
   },

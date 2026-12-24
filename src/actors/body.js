@@ -21,12 +21,14 @@ import { capeDye } from '../data/wear.js';
 import { WEAPONS } from '../data/weapons.js';
 import GEAR from '../data/gear.json' with { type: 'json' };
 import { strapped } from '../anim/board.js';
+import { MAWS } from '../anim/maw.js';
 import { feel } from '../combat/feel.js';
 import { phys } from '../physics/phys.js';
 import { splitShape, weaponShape } from '../physics/piece.js';
 
 // A body: what is seen, what moves and what can be cut. Alive it follows its animator, falling or dead it follows the physics.
 // Everything is flat arrays in world space; three.js only receives the result.
+const PIECES = { ...GEAR.pieces, ...MAWS };
 const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), C = new Float32Array(3 + NJ * 4), FP = new Float32Array(NJ * 3), FQ = new Float32Array(NJ * 4), HIP = { x: 0, y: 0, z: 0 };
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3, doree: 0.5 }, bit = (s) => 1 << s;
@@ -45,7 +47,7 @@ export class Body {
     this.dt = 1 / 120; this.ready = false; this.dead = false; this.erased = false; this.missing = 0; this.gore = new Float32Array(NSEG);
     this.pos = new Float32Array(NJ * 3); this.quat = new Float32Array(NJ * 4); this.prevPos = new Float32Array(NJ * 3); this.prevQuat = new Float32Array(NJ * 4); this.lay = new Float32Array(NJ * 3);
 
-    const kg = (MASS[asset.id] || 70) / 70; this.anim = new Animator(asset.clips); this.react = new Reactions(); this.react.give = clamp(1 / Math.sqrt(kg), 0.4, 1.2); this.anim.weight = Math.max(1, Math.sqrt(this.scale) * kg ** 0.25);
+    const kg = (asset.kg || MASS[asset.id] || 70) / 70; this.anim = new Animator(asset.clips); this.react = new Reactions(); this.react.give = clamp(1 / Math.sqrt(kg), 0.4, 1.2); this.anim.weight = Math.max(1, Math.sqrt(this.scale) * kg ** 0.25);
     this.feet = new Feet(asset.skel); this.left = new SecondHand(asset.skel); this.sheath = new Sheath(this); this.other = new Sheath(this); this.second = null; // other: the weapon he does not use, asleep on him
     this.aim = new Aim(); this.anim.crossing = (clip) => this.aim.crossing(this, clip); this.aimAt = null; this.held = 0;                                 // the body our blows are for: `aimAt` if set, otherwise owner.target.body
     this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
@@ -179,9 +181,9 @@ export class Body {
   has(name) { return this.stuck.some((o) => o.name === name); }
   get worn() { const l = this.stuck.filter((o) => o.name).map((o) => o.name); return l.length ? l : null; }
   fasten(name) {
-    const d = GEAR.pieces[name], G = this.weapons?.gear, at = d?.on ? resting(this.skel, J[d.on], d.at) : d && strapped(this.asset); if (!at || this.has(name)) return;
-    const o = { ...at, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : 'metal', what: 'worn', spheres: d.balls } };
-    if (G && this.material) { this.iron ||= twin(G.material); const m = (o.mesh = new Mesh(G.meshes[name], this.iron)); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
+    const d = PIECES[name], G = this.weapons?.gear, at = d?.on ? resting(this.skel, J[d.on], d.at) : d && strapped(this.asset); if (!at || this.has(name)) return;
+    const o = { ...at, hinge: d.hinge, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : 'metal', what: 'worn', spheres: d.balls } };
+    if (G && this.material) { const own = d.own && this.weapons.small; if (own) this.horn ||= twin(own.material); else this.iron ||= twin(G.material); const m = (o.mesh = new Mesh(G.meshes[name], own ? this.horn : this.iron)); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
     for (const [x, y0, y1, z, r] of d.stops || []) { const la = [0, 0, 0], lb = [0, 0, 0]; qrot(la, 0, o.lq, 0, x, y0, z); qrot(lb, 0, o.lq, 0, x, y1, z); for (let i = 0; i < 3; i++) { la[i] += o.lp[i]; lb[i] += o.lp[i]; } this.capsules.push({ ...edge(), seg: o.seg, joint: o.j, la, lb, r, on: true, board: name }); }
     this.stuck.push(o); this.ready = false;
   }
@@ -192,16 +194,18 @@ export class Body {
     const legs = !!l.piece.rag, { pos, quat } = l.frame; l.with = [];
     if (this.grown && l.mask & bit(SEG.foreR)) { this.weaponAt(V, 0, Q, 0); this.stuck.push({ name: 'blade', seg: SEG.foreR, j: this.gj, mesh: this.wmesh, p: [V[0], V[1], V[2]], q: Q.slice(0, 4), lp: this.gp, lq: this.gq }); this.wmesh = this.weapon = this.def = null; this.blade.on = this.haft.on = this.grown = false; this.reach = 0.75 * this.scale; }
     for (const o of this.stuck) {
-      if (!o.name || !(l.mask & bit(o.seg)) || GEAR.pieces[o.name]?.stops) continue; const w = { mesh: o.mesh, j: legs ? o.j : 0, lp: o.lp, lq: o.lq }; o.out = true; l.with.push(w); if (legs) continue;
+      if (!o.name || !(l.mask & bit(o.seg)) || PIECES[o.name]?.stops) continue; const w = { mesh: o.mesh, j: legs ? o.j : 0, lp: o.lp, lq: o.lq }; o.out = true; l.with.push(w); if (legs) continue;
       w.lp = new Float32Array(3); w.lq = new Float32Array(4); qirot(w.lp, 0, quat, 0, o.p[0] - pos[0], o.p[1] - pos[1], o.p[2] - pos[2]); qimul(w.lq, 0, quat, 0, Float32Array.from(o.q), 0); qnorm(w.lq, 0);
     }
     this.stuck = this.stuck.filter((o) => !o.out);
   }
+  // A jaw: how far it is open, 0..1 (`gape`, set by whoever it belongs to). It turns about its corners.
+  hangs(o) { const a = (o.hinge[0] + (o.hinge[1] - o.hinge[0]) * clamp(this.gape || 0)) / 2; Q[4] = Math.sin(a); Q[5] = Q[6] = 0; Q[7] = Math.cos(a); qmul(Q, 0, Q.slice(0, 4), 0, Q, 4); }
   // It falls when nothing holds it any more.
   keep() {
     for (const o of this.stuck) {
       if (this.erased || this.missing & bit(o.seg)) { this.shed(o); o.out = true; continue; }
-      const j = o.j; qrot(V, 0, this.quat, j * 4, o.lp[0], o.lp[1], o.lp[2]); for (let i = 0; i < 3; i++) o.p[i] = V[i] += this.pos[j * 3 + i]; qmul(Q, 0, this.quat, j * 4, o.lq, 0); for (let i = 0; i < 4; i++) o.q[i] = Q[i]; if (o.mesh) this.carry(o.mesh, V, Q);
+      const j = o.j; qrot(V, 0, this.quat, j * 4, o.lp[0], o.lp[1], o.lp[2]); for (let i = 0; i < 3; i++) o.p[i] = V[i] += this.pos[j * 3 + i]; qmul(Q, 0, this.quat, j * 4, o.lq, 0); if (o.hinge) this.hangs(o); for (let i = 0; i < 4; i++) o.q[i] = Q[i]; if (o.mesh) this.carry(o.mesh, V, Q);
     }
     if (this.stuck.some((o) => o.out)) this.stuck = this.stuck.filter((o) => !o.out);
   }
@@ -374,7 +378,7 @@ export class Body {
   }
   // How little of him is there: 0 all of him, 1 nobody. It is not the black that takes him, he is only not there.
   fade(k) { this.faint = k; this.wash('uAlpha', 1 - k); }
-  wash(name, k) { for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms, this.iron?.uniforms]) if (u?.[name]) u[name].value = k; }
+  wash(name, k) { for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms, this.iron?.uniforms, this.horn?.uniforms]) if (u?.[name]) u[name].value = k; }
   // Something new on him has to look like the rest.
   rewash() { if (this.dusk) this.veil(this.dusk); if (this.crossed) this.hatch(this.crossed); if (this.starry) this.stars(this.starry); if (this.alone) this.apart(this.alone); if (this.edge) this.outline(this.edge); if (this.faint) this.fade(this.faint); if (this.black) this.blacken(this.black); }
 
@@ -397,7 +401,7 @@ export class Body {
   limp(missing = this.missing) {
     if (!this.pos[1]) { const m = this.missing; this.missing = missing = 0; this.update(this.dt); this.missing = missing = m; } // struck before its first breath
     const a = this.asset; a.rest ||= { names: a.names, parents: PARENT, pos: a.skel.bindPos, quat: a.skel.bindQuat };
-    return phys.addRagdoll({ rest: a.rest, pos: this.pos, quat: this.quat, prevPos: this.prevPos, prevQuat: this.prevQuat, dt: this.dt, missing, mass: MASS[a.id] || 70, ref: this.owner || this, capsules: a.capsules, mat: a.flesh === 'black' ? 'bone' : 'flesh' });
+    return phys.addRagdoll({ rest: a.rest, pos: this.pos, quat: this.quat, prevPos: this.prevPos, prevQuat: this.prevQuat, dt: this.dt, missing, mass: a.kg || MASS[a.id] || 70, ref: this.owner || this, capsules: a.capsules, mat: a.flesh === 'black' ? 'bone' : 'flesh' });
   }
   // A leg is gone: the whole weight goes down on that side. A moment later it starts again, from the ground.
   topple() { if (!this.rag && !this.tumble && !this.strings) { this.tumble = this.limp(); this.fallT = 0; } }
@@ -478,7 +482,7 @@ export class Body {
 
   dispose() {
     for (const l of this.loose) { l.piece.remove(); l.bones?.dispose(); if (l.bones || l.own) l.mesh?.material.dispose(); } this.loose.length = 0; for (const o of this.stuck) if (o.mesh && !o.name && o.mesh.material !== this.material) o.mesh.material.dispose(); this.stuck.length = 0;
-    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.iron?.dispose(); this.sheath.strip(); this.bear(null); this.bring(null); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
+    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.iron?.dispose(); this.horn?.dispose(); this.sheath.strip(); this.bear(null); this.bring(null); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
     this.gone = true;
   }
 }

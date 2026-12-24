@@ -16,6 +16,11 @@ const VIEW = { w: 4.05, up: 12.5, down: 11 };            // metres round the cam
 // What the big crowns hide behind them: centre (sideways, then metres behind the foot) and half sizes of the patch of ground.
 const CROWNS = { tree_oak_a: [-0.2, 4.1, 3.3, 3.1], tree_oak_b: [-1.4, 3.9, 2.7, 3], tree_yew: [0.3, 3.9, 2.8, 2.9] };
 
+// What gives way under the weight of a big one (plows). Not what lights the place, and not what has something in it.
+const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|stand_|sit_|kneel_)/, STONE = /^(cairn|grave|column|rubble)/;
+const keeps = (build, s) => { const m = build.marks || {}; return [m.chest, m.loot, m.meet, m.trader, m.page, m.fire, m.lock, ...(m.stash || [])].some((q) => q && Math.hypot(q.x - (s.x ?? s.x1), q.z - (s.z ?? s.z1)) < s.r + 0.6); };
+const breaks = (build, s) => (s.frail ??= s.prop !== undefined && BREAKS.test(build.props[s.prop]?.id || '') && !keeps(build, s));
+
 export class Director {
   constructor(ctx) {
     this.ctx = ctx; ctx.director = this;
@@ -45,7 +50,7 @@ export class Director {
     this.time = 0; this.mercy = 0; this.lastStart = -9; this.noise = 0; this.count = 0; this.kills = 0; this.released = -9; this.presence = 3; this.threat = 0;
     this.tempo = clamp(1.12 - 0.02 * step - 0.05 * depth, 0.85, 1.15); this.early = step <= 1 && depth === 0;      // the first place teaches
     this.hunger = (build.kind === 'boss' ? 0 : clamp((step - 4) / 4)) + 0.5 * depth;
-    this.frozen = false; this.wide = null; this.dim = 0; if (c.stage) c.stage.shown = this.shown;
+    this.frozen = false; this.wide = this.through = null; this.opened = 0; this.dim = 0; if (c.stage) c.stage.shown = this.shown;
     this.crowns = (build.props || []).filter((p) => CROWNS[p.id]).map((p) => { const [u, b, rx, rz] = CROWNS[p.id], s = p.s || 1; return { x: p.x + u * s * (p.flip ? -1 : 1), z: p.z - b * s, rx: rx * s, rz: rz * s, fx: p.x, fz: p.z }; });
     this.tall = (build.solids || []).filter((q) => q.type === 'seg' && q.h > 1.3 && Math.abs(q.x2 - q.x1) > 0.05);
     this.entering = true; let nid = 0;                                                       // these are the same for everybody who comes in: nobody has to announce them
@@ -59,6 +64,7 @@ export class Director {
   }
   add(spec) {
     const e = new Enemy(spec.type, spec, this.ctx);
+    if (e.def.plows && !this.through && this.ctx.world) { const w = this.ctx.world; this.through = new Flow(Object.assign(Object.create(w), { solids: w.solids.map((s) => (breaks(this.ctx.build, s) ? { ...s, off: true } : s)) }), { radius: e.radius + 0.05 }); }          // for him they are not there
     if (e.radius > 0.6 && !this.wide && this.ctx.world) this.wide = new Flow(this.ctx.world, { radius: e.radius + 0.05 });       // the big ones do not pass everywhere
     e.group = spec.group; e.trigger = spec.trigger || 'sight';
     const pose = spec.pose || (e.trigger === 'wake' ? 'lie' : 'stand');
@@ -81,7 +87,7 @@ export class Director {
   }
   // Those who were after you when you left. Ask before leave().
   get followers() {
-    return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && e.type !== 'abomination' && e.type !== 'precedent' && e.d < 12)
+    return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && !e.def.big && e.type !== 'precedent' && e.d < 12)
       .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing, ...(e.body.worn && { wears: e.body.worn, board: e.board }), x: 0, z: 0, yaw: 0 }));
   }
 
@@ -92,7 +98,8 @@ export class Director {
     this.time += dt; this.dt = dt;
     this.stealth = hero.unseen > 0 ? 0 : hero.mods?.sight ?? 1;
     this.listen(dt);
-    flow?.target?.(hero.x, hero.z); this.wide?.target(hero.x, hero.z);
+    flow?.target?.(hero.x, hero.z); this.wide?.target(hero.x, hero.z); this.through?.target(hero.x, hero.z);
+    if (this.opened > 0 && (this.opened -= dt) <= 0) { flow?.refresh?.(); this.wide?.refresh(); }             // there is a way where there was none
     this.wake(); this.arrive(); this.hold();
     for (let i = 0; i < enemies.length; i++) enemies[i].step(dt);
     this.apart(dt);
@@ -322,6 +329,21 @@ export class Director {
     s?.cam?.shake?.(0.16, 0.45); s?.fx?.wave?.(QP.set(x, 0.02, z), r * 1.25, 0.45); s?.fx?.dust?.(QP, r * 0.8, 16);
     if (e.kin === 'gueux') this.play('abom_slam', { x, z }, 0.42, { rate: 1.4 }); else this.play(e.def.voice === 'abom' ? 'abom_slam' : 'swing_heavy', { x, z }, 1);
     this.ctx.bus.emit('quake', { who: e, x, z, r });
+  }
+  // It does not go round what is standing there. Everything it touches while it runs, and that a man could have put up or could cut down, goes to pieces.
+  plows(e) {
+    const { world, build } = this.ctx, v = Math.hypot(e.mx, e.mz); if (!world || !build || v < 2.4) return; const ux = e.mx / v, uz = e.mz / v, R = e.radius + 0.16;
+    for (let i = 0; i < world.solids.length; i++) {
+      const s = world.solids[i]; if (s.off || !breaks(build, s)) continue; let x = s.x, z = s.z;
+      if (s.type === 'seg') { const dx = s.x2 - s.x1, dz = s.z2 - s.z1, t = clamp(((e.x - s.x1) * dx + (e.z - s.z1) * dz) / (dx * dx + dz * dz || 1)); x = s.x1 + dx * t; z = s.z1 + dz * t; }
+      const dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz); if (d > R + s.r || dx * ux + dz * uz < d * 0.25) continue; this.wreck(i, ux, uz); this.ctx.bus.emit('wreck', { who: e, i, x: ux, z: uz });
+    }
+  }
+  // i: which solid. x, z: which way it is thrown.
+  wreck(i, x, z) {
+    const { world, build, stage, audio } = this.ctx, s = world?.solids[i], p = build.props[s?.prop]; if (!p || s.off) return; const mat = STONE.test(p.id) ? 'stone' : 'wood', at = { x: s.x ?? (s.x1 + s.x2) / 2, y: Math.min(1, s.h * 0.5), z: s.z ?? (s.z1 + s.z2) / 2 }, from = this.from(at);
+    for (const o of world.solids) if (o.prop === s.prop) o.off = true; stage?.sprites?.fade?.(p, 0, 0.16); stage?.fx?.chips?.(at, { x: x * 1.6, y: 1, z: z * 1.6 }, 14, mat); stage?.fx?.dust?.({ x: at.x, y: 0, z: at.z }, 0.8, 8); stage?.cam?.shake?.(0.07, 0.25);
+    if (mat === 'wood') audio?.stuff?.('split', { dur: 0.35, gain: 0.9, ...from }); else this.play('step_stone', at, 0.9, { rate: 0.6 }); this.opened = 0.12;
   }
   impact(e, k, d = e.radius) {
     const s = this.ctx.stage;

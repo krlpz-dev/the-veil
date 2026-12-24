@@ -1,7 +1,8 @@
 import { clamp, lerp, smooth } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
-import { VEILED, villager } from '../data/wear.js';
+import { VEILED, taken, villager } from '../data/wear.js';
 import { HUNT } from '../data/texts.en.js';
+import { ENEMIES } from '../data/enemies.js';
 import { WAY } from '../data/weapons.js';
 import { Habit } from './habit.js';
 
@@ -27,10 +28,10 @@ const PACKS = [
   ['gueux frais', "frais frais_f' frais_f'"],
   ['gueux gueux', 'moignon frais frais_f'],
   ["ancien frais_f'", 'gueux moignon frais'],
-  ['ancien gueux', "ancien frais_f' frais_f' frais'"],
-  ['ancien ancien frais', "gueux gueux frais_f frais'"],
-  ['abomination', "ancien ancien gueux frais_f'"],
-  ["abomination frais_f' frais_f'", 'ancien ancien gueux gueux'],
+  ['ancien gueux', "ancien frais_f' frais_f' frais'", "gueule frais'"],
+  ['ancien ancien frais', "gueux gueux frais_f frais'", 'longues frais_f'],
+  ['abomination', "ancien ancien gueux frais_f'", 'geant', 'longues gueule'],
+  ["abomination frais_f' frais_f'", 'ancien ancien gueux gueux', "geant frais' frais_f'", 'maudit', 'longues longues'],
 ];
 const TOOLS = ['serpe', 'gourdin', 'fourche', 'beche', 'troncon', 'serpe', 'gourdin'];
 
@@ -60,7 +61,7 @@ export class Hunt {
   // Who comes next, and with what.
   muster(level) {
     const r = this.rng, list = PACKS[clamp(level, 1, PACKS.length) - 1], out = [];
-    for (const w of r.pick(list).split(' ')) { const weak = w.endsWith("'"), type = weak ? w.slice(0, -1) : w, s = { type, weak }; if (type === 'gueux') { s.weapon = r.pick(TOOLS); s.look = villager(r); } out.push(s); }
+    for (const w of r.pick(list).split(' ')) { const weak = w.endsWith("'"), type = weak ? w.slice(0, -1) : w, s = { type, weak }; if (type === 'gueux') s.weapon = r.pick(TOOLS); if (ENEMIES[type].char === 'gueux') s.look = ENEMIES[type].shape ? taken(r, type) : villager(r); out.push(s); }
     return out;
   }
 
@@ -132,7 +133,7 @@ export class Hunt {
   }
   send(s, q) {
     const { director, hero, audio, stage } = this.ctx, side = this.rng.range(-0.75, 0.75), e = director.hunter(s, q.x + side, q.z); if (!e) return; if (this.ctx.things.black) e.lose(e.rng.range(...LOOKS));            // it only knows where he was
-    const t = stage?.cam?.target || hero; audio?.play?.(s.type === 'abomination' ? 'abom_roar' : s.type === 'ancien' ? 'bone_attack' : 'flayed_attack', { x: e.x - t.x, z: e.z - t.z, gain: s.weak ? 0.6 : 1, rate: 0.84 });
+    const t = stage?.cam?.target || hero; audio?.play?.(ENEMIES[s.type].voice === 'abom' ? 'abom_roar' : s.type === 'ancien' ? 'bone_attack' : 'flayed_attack', { x: e.x - t.x, z: e.z - t.z, gain: s.weak ? 0.6 : 1, rate: 0.84 });
   }
 
   // He goes on to another place. Those who are on his heels come with him, and so do those who had not arrived yet.
@@ -154,7 +155,7 @@ export class Hunt {
     if (this.state !== 'outside') return; const { build, stage } = this.ctx, fx = stage?.fx, e = build?.entry; if (!fx?.eyes || !e) return;
     if (this.say > 0 && (this.say -= real) <= 0) this.run.lines.say(HUNT.fire, 3, 'low', 3);
     this.pack.forEach((s, i) => {
-      const big = s.type === 'abomination' ? 1.5 : 1, x = e.x + (((i * 2 + 1) % MOST) - 2) * 0.95 + Math.sin(this.run.t * 0.31 + i * 2) * 0.12, y = (1.55 + 0.12 * Math.sin(i * 5)) * big, z = e.z + 0.5 + (i % 2) * 0.9;
+      const big = ENEMIES[s.type].big ? 1.5 : 1, x = e.x + (((i * 2 + 1) % MOST) - 2) * 0.95 + Math.sin(this.run.t * 0.31 + i * 2) * 0.12, y = (1.55 + 0.12 * Math.sin(i * 5)) * big, z = e.z + 0.5 + (i % 2) * 0.9;
       A.x = x - 0.036 * big; B.x = x + 0.036 * big; A.y = B.y = y; A.z = B.z = z; fx.eyes('outside' + i, A, B, 1, 1);
     });
   }
