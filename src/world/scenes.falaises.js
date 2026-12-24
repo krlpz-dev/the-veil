@@ -108,6 +108,16 @@ export const SCENES = {
     d.set('man_outline', x, z, { s: 1.12, force: true }); d.guard({ x, z: z + 0.4 }, 14); d.alone(x, z, 0.78);
     for (let i = 0; i < n; i++) { const t = i * 2.399 + r.range(-0.3, 0.3), k = 1 + Math.sqrt(i / n) * r.range(0.35, 0.95); d.set(r.pick(['grass_a', 'grass_b', 'grass_a']), x + Math.cos(t) * 1.2 * k, z + Math.sin(t) * (Math.sin(t) > 0.2 ? 1.62 : 1.25) * k, { s: r.range(0.9, 1.35), gap: 0.3, any: true }); }
   } },
+  // Snow, and nothing beyond the edge but mist. A white wolf sleeps there, turned towards it. The way never leads here by itself: src/game/ledge.js.
+  neige: { faces: 'mer', form: 'bord', kinds: [], run(d, C, splat) {
+    d.snow = 1; const s = C.side; d.landmark = { x: C.x + s * C.r * 0.6, z: C.z };
+    for (const p of brink(d, C, (p) => (Math.abs(p.nx) < 0.6 ? 4 : 0) + Math.max(0, p.nz) * 2)) {
+      const q = Math.sign(p.nx) || s, [x, z] = back(p, 1.15), at = { x: x - q * 0.1, z: z - 1.0 }; if (!d.clear(at.x, at.z, 0.5) || d.depth(at.x, at.z) < 0.5) continue;
+      const w = d.set('wolf_white', at.x, at.z, { s: 1, flip: q > 0, exact: true, gap: 0.1, hide: 20, any: true }); if (!w) continue; d.guard(w, 16); d.alone(at.x, at.z, 1.7); d.reserve(at.x + q * 0.9, at.z - 0.2, 1);
+      const [u, v] = back(p, 0.75); d.marks.ledge = { x: u, z: v + 0.35, nx: p.nx, nz: p.nz }; d.landmark = { x: u, z: v }; break;
+    }
+    d.first('hawthorn', [0.5, 0.62, 0.74, 0.38].flatMap((u) => [-0.35, -0.6, -0.1, -0.8].map((v) => [C.x - s * C.r * u, C.z + C.r * v])), { s: 1.2, flip: s > 0, gap: 0.2, hide: 60, exact: true });
+  } },
   feu: { kinds: ['feu'], run(d, C, splat) { camp(d, C.x + C.side * C.r * 0.2, C.z, C.side, splat, 1); } },
   pupitre: { idea: 'lecture', kinds: ['page'], run(d, C, splat) {
     page(d, C, splat); const m = d.marks.page, s = C.side; clipped(d, arc(m.x, m.z + 0.2, 2.5, s > 0 ? -2.3 : -0.84, s > 0 ? 1.7 : -1.7), { h: 1.5, t: 0.46, ruin: 0.6 }); folk(d, [['body', 0, 0]], m.x + s * 1.5, m.z + 1.3, s < 0, { side: s });

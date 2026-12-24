@@ -20,6 +20,7 @@ export function garrison(d) {
   d.flood(0.52); settleLoot(d); const G = new Garrison(d); // 0.52 on a grid of half a metre: a body of 0.45 really passes
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
+  if (d.snow) return;                                                          // nobody has come up here
   if (node.knight) return G.knight();
   if (kind === 'silence') { if (node.lady !== false) G.lady(); if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);

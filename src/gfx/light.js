@@ -53,6 +53,7 @@ export const lightUniforms = {
   uCastF: { value: new Vector4(0, 0, 0, -1) },       // the same for the fire. w: index of the fire, or -1
   uShaft: { value: new Vector4(0, 0, 0, 0) },        // where the clouds let the light through: how far they have gone (metres xz), how much it takes to go through them (0.2 open, 1.2 nearly shut), how strong it is (0: nowhere)
   uGale: { value: new Vector4(0, 1, 0, 0) },         // the gust (gale() below): its direction xz, how far its front has come that way, how strong it is
+  uSnow: { value: 0 },                               // how much snow lies on what looks at the sky, 0 to 1
   uPit: { value: array(2, () => new Vector4(0, 0, 0, 0)) },                 // what black magic opens in the ground: centre xz, radius (0: none), where in its own noise
 };
 
@@ -76,7 +77,7 @@ export function gale(g, x, z) {
 export const LIGHT_GLSL = /* glsl */`
 #define FIRES ${MAX_FIRES}
 uniform vec3 uGazePos, uGazeCol, uSky, uUnder, uMoon, uMoonDir, uFog, uFocus, uView;
-uniform float uGazeRad, uGazeInt, uMist, uDark, uExposure, uTime;
+uniform float uGazeRad, uGazeInt, uMist, uDark, uExposure, uTime, uSnow;
 uniform vec4 uShaft;
 uniform vec4 uFirePos[FIRES];
 uniform vec3 uFireCol[FIRES];
@@ -288,6 +289,9 @@ vec3 pits(vec3 c, vec3 p) {
   }
   return max(c, 0.0);
 }
+// Snow. drift: from the noise of the ground, 0..1: where the wind has left it. h: relief, what stands out of it. Gives back how much of it lies there.
+float snows(float drift, float h) { return uSnow * smoothstep(0.20, 0.52, drift + (0.55 - h) * 0.42); }
+const vec3 SNOW = vec3(0.50, 0.53, 0.57);
 // Mist, tone curve, sRGB, and a little ordered noise so that the dark never bands.
 vec3 finish(vec3 lin, vec3 wpos, vec2 frag) {
   float deep = 1.0 - exp(min(wpos.y, 0.0) * 0.42);                             // what falls sinks in the clouds

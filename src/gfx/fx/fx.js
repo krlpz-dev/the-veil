@@ -48,7 +48,7 @@ export class Fx {
   }
   resize(w, h) { this.batch.uniforms.uRes.value.set(w, h); }
   build(zone) {
-    this.clear(); this.ambient(zone?.biome ?? 'foret'); this.flames.clear();
+    this.clear(); this.ambient(zone?.biome ?? 'foret', zone?.snow); this.flames.clear();
     this._light(zone);
     this._floor(zone); this.mist.build(zone, this.stage?.map); this.smoke.build(zone?.smokes || []); this.drift.build(this.land.smoke); this.hung.settle(zone?.hanging);
   }
@@ -243,7 +243,7 @@ export class Fx {
   flame(p, size = 1, kind = 'camp', index) { return this.flames.add(p.x, p.y ?? 0, p.z, size, kind, index); }      // index: that of its light, they tremble together
   soul(p, getTo, n = 5, onArrive) { this.souls.add(p, getTo, n, onArrive); }
   void(target, opts) { return this.voids.take(target, opts); }
-  ambient(biome) { this.biome = biome; this.land = BIOMES[biome] || BIOMES.foret; this.mist.uniforms.uAmount.value = this.land.mist * 2.2; }
+  ambient(biome, snow = 0) { this.biome = biome; this.land = BIOMES[biome] || BIOMES.foret; if (snow) this.land = { ...this.land, falls: 'snow', leaves: 0 }; this.mist.uniforms.uAmount.value = this.land.mist * 2.2; }
 
   _land(i, vx, vy, vz) {
     const P = this.parts, D = this.stage?.decals, l = P.land[i], k = P.kind[i], x = P.px[i], z = P.pz[i];
@@ -307,12 +307,12 @@ export class Fx {
   }
   // Almost nothing: what floats in the air of each place, wrapped round the camera, without any simulation.
   _ambient(time, c) {
-    const B = this.batch, M = this.motes, { leaves = 0, falls } = this.land, ash = falls === 'ash', W = 11, D = 20;
-    for (let i = 0; i < (ash ? 64 : 44); i++) {
+    const B = this.batch, M = this.motes, { leaves = 0, falls } = this.land, snow = falls === 'snow', ash = falls === 'ash' || snow, W = 11, D = 20;
+    for (let i = 0; i < (snow ? 110 : ash ? 64 : 44); i++) {
       const o = i * 5, a = M[o], b = M[o + 1], d = M[o + 2], e = M[o + 3], f = M[o + 4];
       if (ash) {                                                                 // it snows, almost: pale flakes that turn over and drift with the wind, a few of them still red
         const q = (time * (0.075 + 0.05 * e) + d) % 1, y = 5.2 * (1 - q) - 0.2; if (y < 0.02) continue; const t = time * (0.9 + f) + a * 30, x = wrap(a * W + this.drift.gone * (0.4 + 0.35 * e) - c.x, W) + c.x + Math.sin(t) * 0.22, z = wrap(b * D + time * 0.16 - c.z, D) + c.z + Math.cos(t * 0.7) * 0.16;
-        if (i % 9 === 0) { const h = 0.4 + 0.6 * Math.max(0, Math.sin(t * 2.3)); B.put(x, y, z, 2, 0, 0, 0, MODE.PIXEL, 1 * h, 0.36 * h, 0.08 * h, 0.9, CELL.dot, 0, 1, 0.1); } else { const s = 0.045 + 0.04 * f; B.put(x, y, z, s * (0.35 + 0.65 * Math.abs(Math.sin(t * 1.1))), s, t * 0.7, 0, MODE.SPRITE, 0.62, 0.59, 0.55, 1, i & 1 ? CELL.flakeA : CELL.flakeB, 1.9, 0, 0.5); }
+        if (snow) { const s = 0.04 + 0.05 * f * f; B.put(x, y, z, s, s, t * 0.4, 0, MODE.SPRITE, 1.5, 1.55, 1.65, 1, i & 1 ? CELL.flakeA : CELL.flakeB, 1.9, 0, 0.5); } else if (i % 9 === 0) { const h = 0.4 + 0.6 * Math.max(0, Math.sin(t * 2.3)); B.put(x, y, z, 2, 0, 0, 0, MODE.PIXEL, 1 * h, 0.36 * h, 0.08 * h, 0.9, CELL.dot, 0, 1, 0.1); } else { const s = 0.045 + 0.04 * f; B.put(x, y, z, s * (0.35 + 0.65 * Math.abs(Math.sin(t * 1.1))), s, t * 0.7, 0, MODE.SPRITE, 0.62, 0.59, 0.55, 1, i & 1 ? CELL.flakeA : CELL.flakeB, 1.9, 0, 0.5); }
       } else if (i < leaves) {
         const T = 6 + e * 5, q = (time / T + a) % 1, y = 4.6 * (1 - q * 1.35), g = Math.max(0.03, y), sw = y > 0 ? time * (1.2 + f) + a * 30 : a * 30 + f, x = wrap(b * W + time * 0.25 - c.x, W) + c.x + Math.sin(sw) * 0.35 * (y > 0 ? 1 : 0), z = wrap(d * D - c.z, D) + c.z + Math.cos(sw * 0.7) * 0.2;
         if (this.parts.floorAt && this.parts.floorAt(x, z) < 0) continue;

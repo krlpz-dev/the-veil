@@ -55,7 +55,8 @@ void main() {
     if (iKind.x > 0.5) { w.z -= top * s / SINP; w.y += 0.012; }                 // never in the very plane of the ground: the two would fight for each pixel
     else {
       w.y += top * s / COSP;
-      float k = position.y * iMisc.x;
+      if (iMisc.x < 0.0) w.y += position.y * 0.016 * s * (1.0 + sin(uTime * 1.25 + seed));      // it sleeps, and breathes
+      float k = position.y * max(iMisc.x, 0.0);
       w.x += k * (sin(uTime * 0.9 + seed + iPos.x * 0.35) * 0.05 + sin(uTime * 2.3 + seed * 2.0) * 0.018 + uGust.x * 0.12) * min(1.0 + iMisc.z * 0.25, 2.4);
       if (blown > 0.0) { float bows = k * blown * (1.0 + 0.25 * sin(uTime * 23.0 + seed)); w.x += bows * (uGale.x * 0.7 + 0.1 * sin(uTime * 17.0 + seed)); w.y -= bows * 0.2; }
     }
@@ -105,6 +106,7 @@ void main() {
   float own = max(vInfo.z - 2.0, 0.0), tint = own > 0.0 ? 1.0 : vInfo.z;                                    // what shines by itself says so with its tone
   float leaf = hung ? 0.0 : step(0.05, vMisc.x) * smoothstep(1.0, 3.2, vMisc.z);
   vec3 alb = mix(c.rgb, vec3(l0), 0.3 * leaf) * tint * mix(0.32, 1.7, smoothstep(0.012, 0.15, l0));      // black hearts, pale tips
+  if (uSnow > 0.0 && !hung && own <= 0.0) { float g = dot(alb, vec3(0.3, 0.59, 0.11)); alb = mix(mix(alb, vec3(g), 0.75 * uSnow), SNOW * 0.9, uSnow * smoothstep(0.62, 0.90, n.y + (l0 - 0.05) * 1.5) * (1.0 - smoothstep(0.20, 0.32, l0)) * step(0.0, vMisc.x)); }      // on what looks at the sky, and the rest has lost its green
   float foot = mix(0.5, 1.0, smoothstep(0.0, 0.55, up / max(min(vMisc.z, 2.0), 0.25)));
   float zone = texture(uZone, (vPos.xz - uZoneRect.xy) * uZoneRect.zw).a;
   float inside = smoothstep(-0.15, 0.7, zone);

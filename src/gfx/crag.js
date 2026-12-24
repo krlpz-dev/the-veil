@@ -49,6 +49,7 @@ void main() {
     q.c *= 1.0 - 0.45 * smoothstep(0.38, 0.62, lies) * (1.0 - holds);                                                       // and under the lip of the grass
     float rao = mix(0.55, 1.0, smoothstep(0.1, 0.7, q.h)); if (holds <= 0.01) { p = q; ao = rao; } else { float k = smoothstep(-0.16, 0.16, holds - 0.5 + (p.h - q.h) * 0.55); p = blend(q, p, k); ao = mix(rao, ao, k); }
   }
+  if (uSnow > 0.0) { float s = snows(m * 0.75 + big.a * 0.35, p.h) * smoothstep(0.45, 0.80, lies); p.c = mix(p.c, SNOW * (0.80 + 0.32 * m), s); p.n = normalize(mix(p.n, N, s * 0.8)); p.rough = mix(p.rough, 0.95, s); ao = mix(ao, 1.0, s * 0.7); }
   gBias = 0.35;
   vec3 c = shade(p.c, p.n, vPos, clamp(p.rough, 0.1, 1.0), 0.0, ao, 0.0) * mix(1.0, 0.36, vOver.x);                            // the land dies away from us
 #ifdef FALL

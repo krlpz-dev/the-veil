@@ -123,7 +123,7 @@ for (const biome of Object.keys(SCENES)) test(`${biome}: ${SEEDS} seeds of every
   }
   assert.equal(bad.length, 0, `${bad.length} defects in ${n} places:\n` + bad.slice(0, +(process.env.SHOW || 12)).join('\n'));
   const most = n - SEEDS * (biome === 'foret' ? 2 : 1); assert.ok(looks.size > most * 0.97, `only ${looks.size} different places out of ${most}`); // the last court is meant to be found again, and where he was hidden is a picture, not a road
-  if (SEEDS >= 40) for (const k of Object.keys(SCENES[biome])) assert.ok(seen.has(k), `scene ${k} never comes`);
+  if (SEEDS >= 40) for (const k of Object.keys(SCENES[biome])) if (SCENES[biome][k].kinds.length) assert.ok(seen.has(k), `scene ${k} never comes`);
   if (SEEDS >= 40) for (const k of campNames(biome)) assert.ok(camps.has(k), `camp ${k} never comes`);
   assert.ok(wide / still > 0.75, `only ${Math.round((100 * wide) / still)} % of the dead have 1.2 m round them`);
 });

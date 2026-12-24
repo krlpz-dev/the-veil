@@ -56,7 +56,7 @@ export class Omens {
     if (fog) fog.value = this.mist * (1 + 0.45 * k + 1.1 * n + 0.8 * lost + 0.7 * f);
     stage.lights.fog = 1 + 0.25 * k + 0.45 * n + 0.2 * f;
     stage.post.drain = 0.2 * k + 0.55 * Math.max(n, 0.6 * f); stage.post.tide = 0.8 * smooth((n - 0.25) / 0.75);
-    if (u?.uVein) { u.uVein.value.set(this.from.x, this.from.z, 16.5 * n, 3 * smooth((n - 0.35) / 0.65)); u.uVeil.value = k * k; }
+    if (u?.uVein) { u.uVein.value.set(this.from.x, this.from.z, 16.5 * n, 3 * smooth((n - 0.35) / 0.65)); u.uVeil.value = this.ctx.build?.snow ? 0 : k * k; }
     const still = this.ctx.director?.hushed ? 0.72 : this.quiet ? 0.36 : 0; this.hush = damp(this.hush, still, still ? 1.6 : 0.7, real); audio?.shut?.(Math.max(0.12 * k + 0.78 * n, 0.88 * f, this.hush, DEAF * lost ** 0.8));
     const beat = Math.round(Math.max(clamp((n - 0.15) / 0.85), 0.5 * clamp((f - 0.2) / 0.8)) * 8) / 8; if (beat !== this.pulse && audio?.loop) { if (beat > 0) audio.loop('void_pulse', { gain: 0.62 * beat, fade: 0.7 }); else audio.stop('void_pulse', { fade: 1.4 }); this.pulse = beat; }
   }

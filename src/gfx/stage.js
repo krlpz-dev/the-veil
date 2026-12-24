@@ -66,7 +66,7 @@ export class Stage {
     this.kit = kit;
     setNoise(kit.noise); this.abyss.uniforms.uNoise.value = kit.noise;
     // Pictures that come after their place has been drawn.
-    kit.onArrival = () => { if (this.zone) { kit.layersOf(this.zone.biome, this.ground.uniforms); this.masonry.dress(kit); this.crag.dress(kit); this.sprites.dress(kit); this.abyss.dress(kit, this.zone.biome); } };
+    kit.onArrival = () => { if (this.zone) { kit.layersOf(this.zone.biome, this.ground.uniforms); this.masonry.dress(kit); this.crag.dress(kit); this.sprites.dress(kit); this.abyss.dress(kit, this.zone.biome, this.zone.snow); } };
     if (this.zone) this.build(this.zone);
     return this;
   }
@@ -85,14 +85,14 @@ export class Stage {
     clearTimeout(this.rest); this.rest = setTimeout(() => kit.biome(zone.biome), 4000);      // the rest of the biome, while one walks
     if (this.map) this.map.dispose();
     this.map = makeZoneMap(zone, (id) => kit.props[id]);
-    this.ground.build(zone, this.map, kit);
+    lightUniforms.uSnow.value = zone.snow || 0; this.ground.build(zone, this.map, kit);
     this.masonry.build(zone, kit); this.crag.build(zone, kit);
     this.sprites.build(zone, this.map, kit);
     this.paint.build(zone, this.map, kit);
-    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome);
+    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow);
     this.occluders = this.findOccluders(zone);
     this.buildFires(zone);
-    this.mood = this.moodOf(zone.biome);
+    this.mood = this.moodOf(zone.biome); if (zone.snow) this.mood.shafts = 0;
     this.cam.cut(); this.fresh = true; if (this.adaptive && this.pace.turn()) this.level(this.pace.level); this.pace.rest();
     if (this.decals.build) this.decals.build(zone);
     if (this.eye.build) this.eye.build(zone);

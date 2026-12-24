@@ -75,6 +75,7 @@ ${eye ? '  xz = eyeBend(xz);' : ''}
   float rough = nh.a, laid1 = wind * mix(uLush[a], uLush[b], k); if (laid1 > 0.0) { alb = paled(alb, h, laid1); n = normalize(n + vec3(uGale.x, 0.0, uGale.y) * laid1 * 0.5); }       // and it shows its pale side
   alb *= mix(1.0, mix(0.62, 1.22, smoothstep(0.12, 0.85, h)), relief);        // hollows sink, crests catch the eye
   float ao = mix(1.0, mix(0.42, 1.0, smoothstep(0.05, 0.75, h)), relief) * zone.r;
+  if (uSnow > 0.0) { float s = snows(m * 0.75 + big.a * 0.35, h); alb = mix(alb, SNOW * (0.80 + 0.32 * m + 0.10 * h), s); n = normalize(mix(n, vec3((big.r - 0.5) * 0.5, 1.0, (big.b - 0.5) * 0.5), s * 0.8)); rough = mix(rough, 0.95, s); ao = mix(ao, zone.r, s * 0.7); }
   float spec = 0.0;
 ${blood ? '  bloodOn(xz, alb, n, rough, spec);' : ''}
   float light = 1.0;
@@ -252,6 +253,7 @@ void main() {
   vec3 c = uFog * 0.07;                                                       // the bottom, if there is one
   c = mix(c, uFog * mix(0.10, 0.42, low.y), low.x);
   c = mix(c, uFog * mix(0.16, 0.66, high.y), high.x * 0.9);
+  if (uSnow > 0.0) c = mix(c, uFog * (1.5 + 1.5 * low.x * low.y + 2.4 * high.x * high.y), uSnow);         // it snows: mist, and nothing under it
   c *= 1.0 + (bayer4(f) - 0.5) * 0.3;                                        // the painter's cross-hatching
   gl_FragColor = vec4(max(toScreen(c * (1.0 - uDark)) + (bayer8(f) - 0.5) * (1.6 / 255.0), 0.0), 1.0);
 }`;
@@ -269,7 +271,7 @@ export class Abyss {
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 40; this.mesh.visible = false; this.mesh.name = 'abyss';
   }
   // What this land shows down there, once its picture is here.
-  dress(kit, id) { const s = kit.sea(id), u = this.uniforms; u.uDeep.value = s ? s.deep : 0; if (s) u.uSea.value = s.texture; }
+  dress(kit, id, snow = 0) { const s = snow ? null : kit.sea(id), u = this.uniforms; u.uDeep.value = s ? s.deep : 0; if (s) u.uSea.value = s.texture; }
   update(camera) {
     const u = this.uniforms, t = Math.tan((camera.fov * Math.PI) / 360), e = camera.matrixWorld.elements;
     u.uEye.value.setFromMatrixPosition(camera.matrixWorld);

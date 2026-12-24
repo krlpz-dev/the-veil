@@ -39,7 +39,7 @@ export function falaises(node, meta) {
   if (d.nook) lootNook(d, d.nook, splat); meets(d);
 
   // 3. the edge, the foot of the rock, the meadow
-  edge(d, k); foot(d); meadow(d, form); small(d, C); soils(d, splat); birds(d); clues(d);
+  edge(d, k); foot(d); meadow(d, form); small(d, C); soils(d, splat); if (d.snow) return d; birds(d); clues(d);
   return d;
 }
 

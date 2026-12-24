@@ -222,7 +222,7 @@ export class Draft {
       floor: { polys: this.polys.map((p) => p.map((q) => [r2(q[0]), r2(q[1])])), abyss: this.abyss }, splat: this.splat.bake(),
       props: this.props, decals: this.decals, blood: this.blood, walls: this.walls, arches: this.arches, lights: this.lights, smokes: this.smokes, solids: this.solids,
       entry: this.entry, exits: this.exits, spawns: this.spawns, marks: this.marks, landmark: this.landmark ? { x: r2(this.landmark.x), z: r2(this.landmark.z) } : null,
-      lanes: this.lanes.map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), clearings: this.clearings, choke: this.choke || null, form: this.form || null, place: n.place ?? null, relief: this.relief || null, sea: this.sea || 0, hanging: this.hanging || null,
+      lanes: this.lanes.map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), clearings: this.clearings, choke: this.choke || null, form: this.form || null, place: n.place ?? null, relief: this.relief || null, sea: this.sea || 0, ...(this.snow && { snow: this.snow }), hanging: this.hanging || null,
     };
   }
 }
