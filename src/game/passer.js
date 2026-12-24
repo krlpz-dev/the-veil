@@ -27,7 +27,7 @@ export class Passer extends Someone {
     b.yaw += Math.max(-TURN * dt, Math.min(TURN * dt, turn)); this.pace += (HURRY * Math.max(0.5, Math.cos(turn)) - this.pace) * Math.min(1, dt * 3); b.x += Math.sin(b.yaw) * this.pace * dt; b.z += Math.cos(b.yaw) * this.pace * dt;
     for (const o of all) { const dx = b.x - o.x, dz = b.z - o.z, e = Math.hypot(dx, dz), r = (o.radius || 0.3) + 0.3; if (e < r && e > 1e-4) { b.x += (dx / e) * (r - e); b.z += (dz / e) * (r - e); } }
     const n = nearestOnPath(b.x, b.z, l, N), w = Math.max(0.5, (l[n.i][2] || 1.3) - 0.3); if (n.d > w) { b.x = n.x + ((b.x - n.x) * w) / n.d; b.z = n.z + ((b.z - n.z) * w) / n.d; }      // never off the way
-    b.anim.loco(this.pace, b.yaw); const away = Math.min(...us.map((h) => Math.hypot(h.x - b.x, h.z - b.z))); if (away < SEEN) this.met = true; if ((this.met && away > SEEN) || (this.i >= l.length - 1 && d < 0.95)) this.dim = 1e-3;
+    b.anim.loco(this.pace, b.yaw); const away = Math.min(...us.map((h) => Math.hypot(h.x - b.x, h.z - b.z))); if (away < SEEN && !this.met) { this.met = true; this.me.ctx.bus.emit('deed', { of: 'met', id: 'passant' }); } if ((this.met && away > SEEN) || (this.i >= l.length - 1 && d < 0.95)) this.dim = 1e-3;
   }
 }
 const N = {};

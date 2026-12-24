@@ -35,7 +35,7 @@ export class Hound {
   // ---- he comes with him ---------------------------------------------------------------------------------------------
   // dog: the one that was lying there, if it is here. seat: of the one who has him, when it is somebody else: he says so himself, without a dog, to whoever comes in later.
   joins(dog, seat = null) {
-    if (this.with) { if (dog) { if (dog !== this.dog) dog.dispose(); } else if (this.seat !== null && seat !== null) this.seat = seat; return; } this.with = true; this.seat = seat ?? null; this.settles(); this.dog = dog || null; if (dog) { this.comes = 0; this.trail = []; } else if (this.ctx.build) this.enter(this.ctx.build);
+    if (this.with) { if (dog) { if (dog !== this.dog) dog.dispose(); } else if (this.seat !== null && seat !== null) this.seat = seat; return; } this.with = true; this.ctx.bus.emit('deed', { of: 'dog' }); this.seat = seat ?? null; this.settles(); this.dog = dog || null; if (dog) { this.comes = 0; this.trail = []; } else if (this.ctx.build) this.enter(this.ctx.build);
   }
   // Behind him, on the way he came by.
   enter(build) {

@@ -97,7 +97,7 @@ export class Trader {
     if (to && Math.hypot(hero.x - to.x, hero.z - to.z) > 0.25) { let t = 0; const on = (hero.auto = { ...to, speed: hero.pace }); yield (dt) => (t += dt) > 2.6 || hero.auto !== on || Math.hypot(hero.x - to.x, hero.z - to.z) < 0.12; hero.auto = null; }
     const still = () => hero.alive && hero.phase === 'free' && this.here; if (!still()) { run.release(); return; }
     hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); run.look(at.x * 0.5 + at.cloth.x * 0.5, at.cloth.z - 0.6, 0.9, 1.5); yield 0.22; kneels(hero); yield 0.42;
-    if (still()) yield* reads(run, ui.trade(this.page()), still);
+    if (still()) { if (!m.met) ctx.bus.emit('deed', { of: 'met', id: 'marchand' }); m.met = true; yield* reads(run, ui.trade(this.page()), still); }
     this.met++; rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.away = false; m.asked = false;
   }
   page() {

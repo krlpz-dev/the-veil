@@ -71,7 +71,7 @@ export class Meets {
     if (to && Math.hypot(hero.x - to.x, hero.z - to.z) > 0.22) { let t = 0; const on = (hero.auto = { ...to, speed: hero.pace }); yield (dt) => (t += dt) > 2.6 || hero.auto !== on || Math.hypot(hero.x - to.x, hero.z - to.z) < 0.12; hero.auto = null; }
     const still = () => hero.alive && hero.phase === 'free' && this.who === who && (who.here || !!m.mine); if (!still()) { run.release(); return; }
     hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); run.look((at.x + hero.x) / 2, Math.min(at.z, hero.z) - 0.5, 0.9, 1.55); yield 0.25; if (who.kneels) { kneels(hero); yield 0.45; }
-    let how = null; m.mine = false; if (still()) how = yield* reads(run, ui.meet(this.page(m)), still);
+    let how = null; m.mine = false; if (still()) { if (!m.met) this.ctx.bus.emit('deed', { of: 'met', id: at.key }); m.met = true; how = yield* reads(run, ui.meet(this.page(m)), still); }
     const stays = def.talks || who.stays?.(how); if (how && this.who === who && !stays) { this.answers(how); yield* who.ends(how); }
     if (who.kneels) rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.mine = false; if (!how || stays) { m.away = false; m.asked = !!how; }      // whoever speaks, or still waits, can be asked again with a finger
   }

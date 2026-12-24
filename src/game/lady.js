@@ -8,7 +8,7 @@ import { clamp, smooth } from '../core/mathx.js';
 const STAYS = 3.2, GOES = 0.7, PACE = 3.4, NEAR = 5, OVER = 0.02, GIVES = 1.5;     // seconds, seconds, metres a second, metres; how much light; her dress lies over the ground that is painted with a cave
 export function* wakes(run, { x, z, flip = false }) {
   const { hero, stage, audio, build } = run.ctx, her = stage.sprite?.('lady_wake', hero.x + x, hero.z + z, { own: 0.9, flip, y: OVER }), light = stage.pale?.(hero.x + x * 0.7, 1.25, hero.z + z * 0.7 + 0.35, { radius: 4.6, intensity: GIVES }), out = build.exits?.[0];
-  if (!her || !light) return;
+  if (!her || !light) return; run.ctx.bus.emit('deed', { of: 'wakes' });
   const here = () => run.ctx.build === build && hero.alive; let t = 0;
   yield (dt) => { t += dt; light.lit = smooth(clamp(t / 0.5)); return t > STAYS || (t > 0.4 && (run.hurry || !run.asleep)) || !here(); };
   audio.play('light_out', { gain: 0.2, rate: 1.4 }); t = 0;

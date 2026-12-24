@@ -109,7 +109,7 @@ export class Run {
     if (this.tells && this.hidden && !this.told && !this.fell) { this.told = this.telling = true; this.co.run(this.before()); return; }
     if (this.telling) return;
     this.state = 'place'; this.playing = !this.hidden; this.started = g.time;
-    g.remember(ctx.kit.meta.startRun);
+    g.remember(ctx.kit.meta.startRun); ctx.bus.emit('life', {});
     this.ambience(1.6); ctx.audio.theme?.(null, { fade: 7 }); ctx.ui.reveal?.();
     this.co.run(this.wake());
     if (this.fell) { this.fell = false; this.lines.deeper(ctx.meta.depth); }       // it is not quite the same night any more

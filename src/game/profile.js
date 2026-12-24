@@ -1,0 +1,85 @@
+// What stays of whoever plays, from one life to the next: what he has met (the grimoire, src/data/book.js), what he has done (src/data/feats.js), and the figures behind both. Nothing in here changes a life: the game gives him nothing for it.
+// It is kept on his phone, beside the save of the game and apart from it, and like it never throws. It is made to be joined with another one of his (an account, a second phone): merge() loses nothing and counts nothing twice.
+//   id, name, born     which one, what he is called or null, since when (ms)
+//   found              { 'arms.epee': when }: the pages that are written
+//   fresh              those he has not looked at yet, here
+//   done               { kills_50: when }: the deeds
+//   sums               { device: { kills: 12 } }: what adds up, counted apart on each phone
+//   tops               { step: 5 }: the best of them
+import { FEATS } from '../data/feats.js';
+import { CHAPTERS, entry } from '../data/book.js';
+import { JEWELS } from '../data/jewels.js';
+import { loadMeta } from './meta.js';
+
+export const KEY = 'the-veil-profile', LONGEST = 18;
+const NAME = /^[a-z][\w.]{0,47}$/i, num = (v) => (Number.isFinite(v) && v > 0 ? v : 0), group = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
+const figures = (o) => Object.fromEntries(Object.entries(group(o)).filter(([k, v]) => NAME.test(k) && num(v)));
+const some = () => Math.random().toString(36).slice(2, 12).padEnd(10, '0');
+export const called = (s) => (typeof s === 'string' ? s.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, LONGEST) : '') || null;
+
+export const freshProfile = (now = Date.now()) => ({ v: 1, id: 'p' + some(), device: 'd' + some(), name: null, born: now, found: {}, fresh: [], done: {}, sums: {}, tops: {} });
+// Anything at all becomes something one can trust. A page or a deed the game does not know any more stays: it may come back.
+export function cleanProfile(raw) {
+  const p = freshProfile(), r = group(raw); for (const k of ['id', 'device']) if (typeof r[k] === 'string' && NAME.test(r[k])) p[k] = r[k];
+  p.name = called(r.name); p.born = num(r.born) || p.born; p.found = figures(r.found); p.done = figures(r.done); p.tops = figures(r.tops);
+  p.fresh = Array.isArray(r.fresh) ? [...new Set(r.fresh)].filter((k) => p.found[k]) : []; for (const [d, o] of Object.entries(group(r.sums))) if (NAME.test(d)) p.sums[d] = figures(o);
+  return p;
+}
+const both = (a, b, f) => { const out = { ...a }; for (const k in b) out[k] = k in out ? f(out[k], b[k]) : b[k]; return out; };
+// Two profiles of the same man. a is the one of this phone.
+export function merge(a, b) {
+  const found = both(a.found, b.found, Math.min), sums = both(a.sums, b.sums, (x, y) => both(x, y, Math.max));
+  return { ...a, id: a.born <= b.born ? a.id : b.id, name: a.name || b.name, born: Math.min(a.born, b.born), found, fresh: [...a.fresh, ...Object.keys(b.found).filter((k) => !a.found[k] && b.fresh.includes(k))], done: both(a.done, b.done, Math.min), sums, tops: both(a.tops, b.tops, Math.max) };
+}
+
+function box() { try { return globalThis.localStorage ?? null; } catch { return null; } }
+
+export class Profile {
+  constructor(store = box(), clock = () => Date.now()) { this.store = store; this.clock = clock; this.ears = new Set(); this.read(); }
+  read() {
+    let raw = null; try { raw = JSON.parse(this.store.getItem(KEY)); } catch { /* nothing has been kept */ }
+    this.p = raw ? cleanProfile(raw) : freshProfile(this.clock()); this.adds(); if (!raw) this.before(); this.dirty = false;
+  }
+  adds() { this.all = {}; for (const o of Object.values(this.p.sums)) for (const k in o) this.all[k] = (this.all[k] || 0) + o[k]; }
+  // Whoever has played before there was a grimoire does not begin at nothing.
+  before() { let m; try { m = loadMeta(this.store); } catch { return; } this.quiet = true; for (const [k, v] of [['kills', m.kills], ['deaths', m.deaths], ['lives', m.runs], ['ends', m.victories]]) if (v) this.add(k, v); if (m.runs) this.most('step', m.best); this.quiet = false; }
+  save() { if (!this.dirty) return true; try { this.store.setItem(KEY, JSON.stringify(this.p)); this.dirty = false; return true; } catch { return false; } }
+  // fn({ what: 'found' | 'done', id }): something new. Gives back how not to hear it any more.
+  on(fn) { this.ears.add(fn); return () => this.ears.delete(fn); }
+  tell(e) { this.dirty = true; if (!this.quiet) for (const f of this.ears) f(e); }
+
+  // ---- what one asks it -------------------------------------------------------------------------------------------------
+  // Has he done this? id: of src/data/feats.js
+  has(id) { return !!this.p.done[id]; }
+  // Is this page written? key: 'arms.epee'
+  knows(key) { return !!this.p.found[key]; }
+  // Can this jewel be found? It has to have appeared in the grimoire first: the deed it waits for is done, or it waits for none.
+  opens(id) { const j = JEWELS[id]; return !j || !j.deed || this.has(j.deed); }
+  // What a page looks like: 'found', 'seen' (it has appeared, he has not had it yet) or null (black).
+  state(e) { return this.knows(e.key) ? 'found' : e.jewel && this.opens(e.id) ? 'seen' : null; }
+  sum(k) { return this.all[k] || 0; }
+  top(k) { return this.p.tops[k] || 0; }
+  written(chapter) { let n = 0; for (const c of CHAPTERS) if (!chapter || c.id === chapter) for (const e of c.list) if (this.p.found[e.key]) n++; return n; }
+  // How far along a deed is: [so far, how much it takes].
+  along(id) { const f = FEATS[id], of = f.all !== undefined ? CHAPTERS.find((c) => c.id === f.all)?.list.length ?? Infinity : 0, n = f.n ?? of; return [Math.min(n, f.sum ? this.sum(f.sum) : f.top ? this.top(f.top) : f.pages ? this.written() : this.written(f.all)), n]; }
+
+  // ---- what one tells it ------------------------------------------------------------------------------------------------
+  add(k, n = 1) { if (!(n > 0)) return; const o = (this.p.sums[this.p.device] ||= {}); o[k] = (o[k] || 0) + n; this.all[k] = (this.all[k] || 0) + n; this.dirty = true; this.weighs(BY.sum[k]); }
+  most(k, v) { if (!(v > this.top(k))) return; this.p.tops[k] = v; this.dirty = true; this.weighs(BY.top[k]); }
+  // A page is written. False: it already was, or there is none for this.
+  finds(key) {
+    if (this.p.found[key] || !entry(key)) return false; this.p.found[key] = this.clock(); this.p.fresh.push(key); this.tell({ what: 'found', id: key }); this.weighs(BY.all[key.slice(0, key.indexOf('.'))]); this.weighs(BY.pages); return true;
+  }
+  weighs(list) { for (const id of list || []) if (!this.has(id)) { const [v, n] = this.along(id); if (v >= n) this.earns(id); } }
+  earns(id) { if (this.has(id) || !FEATS[id]) return false; this.p.done[id] = this.clock(); this.tell({ what: 'done', id }); return true; }
+  looked(key) { const i = this.p.fresh.indexOf(key); if (i >= 0) { this.p.fresh.splice(i, 1); this.dirty = true; } }
+  rename(s) { this.p.name = called(s); this.dirty = true; this.save(); }
+  // Another one of his comes in.
+  joins(raw) { this.p = merge(this.p, cleanProfile(raw)); this.adds(); this.dirty = true; for (const id in FEATS) this.weighs([id]); this.save(); }
+}
+// Which deeds a figure can bring.
+const BY = { sum: {}, top: {}, all: {}, pages: [] };
+for (const [id, f] of Object.entries(FEATS)) if (f.pages) BY.pages.push(id); else for (const k of ['sum', 'top', 'all']) if (f[k]) (BY[k][f[k]] ||= []).push(id);
+
+// The one of whoever holds this phone. The title reads it before there is a game.
+export const profile = new Profile();

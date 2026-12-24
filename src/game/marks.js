@@ -253,7 +253,7 @@ export class Marks {
   // The lid goes up, and what is inside comes up with it. Each thing he touches is on him at once. What he leaves stays there.
   *chest(m) {
     if (!this.reaches(m.uid)) return; const { hero, stage } = this.ctx, run = this.run, look = (z, zoom) => run.look(m.x * 0.6 + hero.x * 0.4, m.z - z, 1, zoom); run.hold(); look(0.5, 1.35); yield* comes(this.ctx, m); if (m.lock && !m.open && !(yield* this.unlocks(m))) return; if (m.who && !m.open && this.has(m.uid)) this.fills(m);
-    if (m.open) { look(3.1, 1.5); leans(hero, m); yield 0.55; } else { m.open = true; yield* opens(this.ctx, m, (what) => { this.yields(m, what); if (what === 'gives') look(3.1, 1.5); }); }
+    if (m.open) { look(3.1, 1.5); leans(hero, m); yield 0.55; } else { m.open = true; this.ctx.bus.emit('deed', { of: 'chests' }); yield* opens(this.ctx, m, (what) => { this.yields(m, what); if (what === 'gives') look(3.1, 1.5); }); }
     if (m.coins) { if (this.has(m.uid)) yield* this.gives({ coins: m.coins }, m); m.coins = 0; if (m.items.length) yield 1.5; }
     yield* this.lays(m); run.lines.busy = Math.max(run.lines.busy, 2.7); run.lines.weight = 1;
     rises(hero); hero.gaze = null; run.look(null); yield 0.3; run.release();
@@ -293,7 +293,7 @@ export class Marks {
     if (!this.reaches(m.key)) return;
     const { hero, audio } = this.ctx, run = this.run; m.done = true;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.5;
-    if (this.has(m.key)) { this.empties(m.key); this.spent(m); yield* this.gives(m.coins ? { coins: m.coins } : m.who ? pocket(run, m.who) : m.wood && (this.ctx.things.has(m.found?.id) || !m.found) ? wooden(run, run.node, m.wood) : m.found, m); } rises(hero); hero.gaze = null; yield 0.1; run.release();
+    if (this.has(m.key)) { this.ctx.bus.emit('deed', { of: 'stashes' }); this.empties(m.key); this.spent(m); yield* this.gives(m.coins ? { coins: m.coins } : m.who ? pocket(run, m.who) : m.wood && (this.ctx.things.has(m.found?.id) || !m.found) ? wooden(run, run.node, m.wood) : m.found, m); } rises(hero); hero.gaze = null; yield 0.1; run.release();
   }
 
   // ---- a hand still closed on something -----------------------------------------------------------------------------
@@ -325,7 +325,7 @@ export class Marks {
     yield* tween(0.45, (k) => { stage.lights.dark = k * 0.75; });
     if (!m.page.spent && !this.has(m.key)) { stage.lights.dark = 0; hero.gaze = null; run.look(null); run.release(); return; }          // somebody else had it in his hand
     run.pause();
-    const { magic } = this.ctx, sign = this.sign(m), yes = yield ui.page({ sign: m.page.spent ? null : sign }), what = yes ? run.gaze(m) : 'refused', full = magic.known.length === SPELL.length;
+    const { magic } = this.ctx, sign = this.sign(m), yes = yield ui.page({ sign: m.page.spent ? null : sign }), what = yes ? run.gaze(m) : 'refused', full = magic.known.length === SPELL.length; if (yes && what !== 'spent') this.ctx.bus.emit('deed', { of: 'looks' }); if (what === 'lost' || what === 'refused') this.ctx.bus.emit('deed', { of: what });
     if (what === 'won') audio.play('void_open', { gain: 0.8, delay: -0.9 });
     else if (what === 'lost') audio.play('whisper', { gain: 0.9 });
     const gone = yield ui.pageResult(what, what === 'won' ? { sign, known: full ? magic.known.map((t) => t.id) : null, how: !run.first.has('cast') } : undefined);      // the same page answers, then closes by itself
@@ -344,7 +344,7 @@ export class Marks {
     if (!l.sprite) {
       if (d > r * 1.55 + 1.5 || d < r * 0.7 || Math.abs(hero.x - l.x) > 3.7) return;                      // on the picture, or it is for nobody
       l.sprite = stage.sprite?.('lady', l.x, l.z, { own: 0.75, flip: l.x > hero.x }) || { alpha: 0, remove() {} }; l.light = stage.pale?.(l.x, 1.2, l.z + 0.4, { radius: 3.4, intensity: 0.5 });
-      l.sprite.alpha = 0; this.run.ladySeen = true; this.ctx.mind.rests();
+      l.sprite.alpha = 0; this.run.ladySeen = true; this.ctx.bus.emit('deed', { of: 'dame' }); this.ctx.mind.rests();
       audio.play('whisper', { gain: 0.28, x: l.x - hero.x, rate: 0.85 });
     }
     l.t += dt;

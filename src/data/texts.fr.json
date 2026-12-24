@@ -2275,5 +2275,1004 @@
     "off": "Le son est coupé",
     "plays": "Lecture de {name}",
     "touch": "Touchez pour écouter"
+  },
+  "FEATS": {
+    "kills_1": {
+      "name": "Premier sang",
+      "line": "Tuer un ennemi."
+    },
+    "kills_50": {
+      "name": "La main se fait",
+      "line": "Tuer {n} ennemis."
+    },
+    "kills_250": {
+      "name": "Fossoyeur",
+      "line": "Tuer {n} ennemis."
+    },
+    "kills_1000": {
+      "name": "Le champ couché",
+      "line": "Tuer {n} ennemis."
+    },
+    "kills_5000": {
+      "name": "Plus personne debout",
+      "line": "Tuer {n} ennemis."
+    },
+    "life_30": {
+      "name": "Longue nuit",
+      "line": "Tuer {n} ennemis dans une seule vie."
+    },
+    "life_60": {
+      "name": "Nuit sans repos",
+      "line": "Tuer {n} ennemis dans une seule vie."
+    },
+    "chain_3": {
+      "name": "Dans le même souffle",
+      "line": "Tuer {n} ennemis en six secondes."
+    },
+    "chain_5": {
+      "name": "Place nette",
+      "line": "Tuer {n} ennemis en six secondes."
+    },
+    "parry_10": {
+      "name": "Fer contre fer",
+      "line": "Parer {n} coups."
+    },
+    "parry_100": {
+      "name": "Le poignet ferme",
+      "line": "Parer {n} coups."
+    },
+    "parry_500": {
+      "name": "Rien ne passe",
+      "line": "Parer {n} coups."
+    },
+    "parry_life_20": {
+      "name": "Garde haute",
+      "line": "Parer {n} coups dans une seule vie."
+    },
+    "stop_10": {
+      "name": "Tenir bon",
+      "line": "Parer {n} coups très lourds."
+    },
+    "aside_10": {
+      "name": "Pas de côté",
+      "line": "Esquiver {n} coups au dernier moment."
+    },
+    "aside_100": {
+      "name": "Hors d’atteinte",
+      "line": "Esquiver {n} coups au dernier moment."
+    },
+    "clean_1": {
+      "name": "Sans une égratignure",
+      "line": "Vider un lieu sans être blessé."
+    },
+    "clean_25": {
+      "name": "Peau intacte",
+      "line": "Vider {n} lieux sans être blessé."
+    },
+    "clean_row_5": {
+      "name": "Intouché",
+      "line": "Vider {n} lieux de suite sans être blessé."
+    },
+    "brink_1": {
+      "name": "Dernière lueur",
+      "line": "Tuer un ennemi avec presque plus de vie."
+    },
+    "brink_25": {
+      "name": "Au bord",
+      "line": "Tuer {n} ennemis avec presque plus de vie."
+    },
+    "unseen_1": {
+      "name": "Par-derrière",
+      "line": "Tuer un ennemi qui ne vous a pas vu."
+    },
+    "unseen_25": {
+      "name": "À pas feutrés",
+      "line": "Tuer {n} ennemis qui ne vous ont pas vu."
+    },
+    "unseen_100": {
+      "name": "L’ombre",
+      "line": "Tuer {n} ennemis qui ne vous ont pas vu."
+    },
+    "damage_100": {
+      "name": "Premières entailles",
+      "line": "Infliger {n} points de dégâts."
+    },
+    "damage_1000": {
+      "name": "Le bras lourd",
+      "line": "Infliger {n} points de dégâts."
+    },
+    "damage_10000": {
+      "name": "Ravage",
+      "line": "Infliger {n} points de dégâts."
+    },
+    "blow_5": {
+      "name": "Coup de masse",
+      "line": "Infliger {n} points de dégâts d’un seul coup."
+    },
+    "blow_10": {
+      "name": "D’un seul coup",
+      "line": "Infliger {n} points de dégâts d’un seul coup."
+    },
+    "truth_10": {
+      "name": "Coup juste",
+      "line": "Réussir {n} coups parfaits."
+    },
+    "truth_100": {
+      "name": "L’œil et la main",
+      "line": "Réussir {n} coups parfaits."
+    },
+    "truth_1000": {
+      "name": "Chaque arme a son geste",
+      "line": "Réussir {n} coups parfaits."
+    },
+    "heavy_50": {
+      "name": "De tout son poids",
+      "line": "Toucher {n} fois avec un coup chargé."
+    },
+    "heavy_500": {
+      "name": "Le temps de frapper",
+      "line": "Toucher {n} fois avec un coup chargé."
+    },
+    "sever_1": {
+      "name": "Un bras en moins",
+      "line": "Couper un membre."
+    },
+    "sever_100": {
+      "name": "Boucherie",
+      "line": "Couper {n} membres."
+    },
+    "heads_10": {
+      "name": "Têtes basses",
+      "line": "Couper {n} têtes."
+    },
+    "heads_100": {
+      "name": "Bourreau",
+      "line": "Couper {n} têtes."
+    },
+    "wounds_10": {
+      "name": "Cicatrices",
+      "line": "Survivre à {n} blessures."
+    },
+    "wounds_100": {
+      "name": "Peau dure",
+      "line": "Survivre à {n} blessures."
+    },
+    "healed_10": {
+      "name": "Recousu",
+      "line": "Refermer {n} blessures."
+    },
+    "healed_100": {
+      "name": "Rapiécé",
+      "line": "Refermer {n} blessures."
+    },
+    "sword_50": {
+      "name": "L’épée",
+      "line": "Tuer {n} ennemis à l’épée."
+    },
+    "sword_250": {
+      "name": "Maître d’armes",
+      "line": "Tuer {n} ennemis à l’épée."
+    },
+    "dagger_50": {
+      "name": "La lame courte",
+      "line": "Tuer {n} ennemis à la dague."
+    },
+    "dagger_250": {
+      "name": "Au plus près",
+      "line": "Tuer {n} ennemis à la dague."
+    },
+    "spear_50": {
+      "name": "La hampe",
+      "line": "Tuer {n} ennemis avec une arme d’hast."
+    },
+    "spear_250": {
+      "name": "À distance",
+      "line": "Tuer {n} ennemis avec une arme d’hast."
+    },
+    "axe_50": {
+      "name": "La cognée",
+      "line": "Tuer {n} ennemis à la hache ou à la masse."
+    },
+    "axe_250": {
+      "name": "Bois mort",
+      "line": "Tuer {n} ennemis à la hache ou à la masse."
+    },
+    "hand_5": {
+      "name": "À mains nues",
+      "line": "Tuer {n} ennemis sans arme."
+    },
+    "tool_50": {
+      "name": "Outils de ferme",
+      "line": "Tuer {n} ennemis avec un outil ou une lame brisée."
+    },
+    "black_50": {
+      "name": "Fer noir",
+      "line": "Tuer {n} ennemis avec une arme du Vide."
+    },
+    "broke_10": {
+      "name": "Lames perdues",
+      "line": "Briser {n} armes."
+    },
+    "arms_10": {
+      "name": "Râtelier",
+      "line": "Trouver {n} armes différentes."
+    },
+    "arms_20": {
+      "name": "Armurerie",
+      "line": "Trouver {n} armes différentes."
+    },
+    "arms_all": {
+      "name": "Arsenal",
+      "line": "Trouver toutes les armes."
+    },
+    "ancien_25": {
+      "name": "Vieux os",
+      "line": "Tuer {n} écorchés anciens."
+    },
+    "garde_10": {
+      "name": "Relève de la garde",
+      "line": "Tuer {n} anciens gardes."
+    },
+    "courtisan_10": {
+      "name": "Fin de règne",
+      "line": "Tuer {n} courtisans."
+    },
+    "assise_1": {
+      "name": "L’ouvrage inachevé",
+      "line": "Tuer la femme qui coud."
+    },
+    "loup_5": {
+      "name": "Vieux loups",
+      "line": "Tuer {n} loups."
+    },
+    "sanglier_5": {
+      "name": "Battue",
+      "line": "Tuer {n} sangliers."
+    },
+    "abomination_1": {
+      "name": "Plus grand que vous",
+      "line": "Tuer une Abomination."
+    },
+    "abomination_10": {
+      "name": "Abattre les grands",
+      "line": "Tuer {n} Abominations."
+    },
+    "geant_1": {
+      "name": "La chemise déchirée",
+      "line": "Tuer le villageois géant."
+    },
+    "longues_1": {
+      "name": "Longues mains",
+      "line": "Tuer celui dont les mains touchent le sol."
+    },
+    "gueule_1": {
+      "name": "La faim",
+      "line": "Tuer l’affamé."
+    },
+    "maudit_1": {
+      "name": "Le noble déchu",
+      "line": "Tuer le noble maudit."
+    },
+    "chevalier_1": {
+      "name": "Le chevalier mort",
+      "line": "Vaincre le chevalier de la nef."
+    },
+    "chevalier_10": {
+      "name": "Vieille connaissance",
+      "line": "Vaincre le chevalier {n} fois."
+    },
+    "precedent_1": {
+      "name": "Face à soi",
+      "line": "Vaincre votre ancien corps."
+    },
+    "precedent_10": {
+      "name": "Autant de vies",
+      "line": "Vaincre {n} de vos anciens corps."
+    },
+    "noble_1": {
+      "name": "Sous le voile",
+      "line": "Vaincre le noble voilé."
+    },
+    "noble_10": {
+      "name": "Audience levée",
+      "line": "Vaincre le noble voilé {n} fois."
+    },
+    "foes_all": {
+      "name": "Bestiaire",
+      "line": "Croiser tous les ennemis."
+    },
+    "level_3": {
+      "name": "Premiers progrès",
+      "line": "Atteindre le niveau {n} dans une vie."
+    },
+    "level_6": {
+      "name": "Aguerri",
+      "line": "Atteindre le niveau {n} dans une vie."
+    },
+    "level_10": {
+      "name": "Endurci",
+      "line": "Atteindre le niveau {n} dans une vie."
+    },
+    "level_15": {
+      "name": "Survivant",
+      "line": "Atteindre le niveau {n} dans une vie."
+    },
+    "levels_100": {
+      "name": "Tout réapprendre",
+      "line": "Gagner {n} niveaux en tout."
+    },
+    "rank_10": {
+      "name": "Métier",
+      "line": "Atteindre {n} dans une aptitude."
+    },
+    "rank_20": {
+      "name": "Maîtrise",
+      "line": "Atteindre {n} dans une aptitude."
+    },
+    "same_3": {
+      "name": "Une seule voie",
+      "line": "Avoir {n} cartes de la même aptitude."
+    },
+    "same_5": {
+      "name": "Jusqu’au bout",
+      "line": "Avoir {n} cartes de la même aptitude."
+    },
+    "last_1": {
+      "name": "Carte accomplie",
+      "line": "Améliorer une carte jusqu’au bout."
+    },
+    "rare_10": {
+      "name": "Bonne main",
+      "line": "Prendre {n} cartes rares."
+    },
+    "cards_15": {
+      "name": "Quelques cartes",
+      "line": "Trouver {n} cartes différentes."
+    },
+    "cards_30": {
+      "name": "Le paquet",
+      "line": "Trouver {n} cartes différentes."
+    },
+    "cards_all": {
+      "name": "Le jeu complet",
+      "line": "Trouver toutes les cartes."
+    },
+    "deaths_1": {
+      "name": "Première tombe",
+      "line": "Mourir."
+    },
+    "deaths_10": {
+      "name": "Habitué",
+      "line": "Mourir {n} fois."
+    },
+    "deaths_50": {
+      "name": "Le cimetière",
+      "line": "Mourir {n} fois."
+    },
+    "deaths_100": {
+      "name": "Encore",
+      "line": "Mourir {n} fois."
+    },
+    "step_3": {
+      "name": "Hors du village",
+      "line": "Atteindre l’étape {n} de la route."
+    },
+    "step_5": {
+      "name": "À mi-chemin",
+      "line": "Atteindre l’étape {n} de la route."
+    },
+    "step_7": {
+      "name": "Près des murs",
+      "line": "Atteindre l’étape {n} de la route."
+    },
+    "step_9": {
+      "name": "Aux portes",
+      "line": "Atteindre la dernière étape de la route."
+    },
+    "ends_1": {
+      "name": "Le bout de la route",
+      "line": "Finir une partie."
+    },
+    "ends_5": {
+      "name": "Chemin connu",
+      "line": "Finir {n} parties."
+    },
+    "ends_20": {
+      "name": "Pèlerin",
+      "line": "Finir {n} parties."
+    },
+    "look_1": {
+      "name": "Regarder",
+      "line": "Regarder dans l’Œil."
+    },
+    "turn_1": {
+      "name": "Se détourner",
+      "line": "Se détourner de l’Œil."
+    },
+    "deep_3": {
+      "name": "Plus bas",
+      "line": "Regarder dans l’Œil {n} fois de suite."
+    },
+    "places_50": {
+      "name": "La marche",
+      "line": "Traverser {n} lieux."
+    },
+    "places_500": {
+      "name": "Longue marche",
+      "line": "Traverser {n} lieux."
+    },
+    "metres_10": {
+      "name": "Semelles usées",
+      "line": "Marcher {n} km."
+    },
+    "metres_100": {
+      "name": "Pieds nus",
+      "line": "Marcher {n} km."
+    },
+    "hours_1": {
+      "name": "Une heure de nuit",
+      "line": "Survivre une heure en tout."
+    },
+    "hours_10": {
+      "name": "Veilleur",
+      "line": "Survivre {n} heures en tout."
+    },
+    "hours_50": {
+      "name": "Insomnie",
+      "line": "Survivre {n} heures en tout."
+    },
+    "days_7": {
+      "name": "Revenir",
+      "line": "Jouer {n} jours différents."
+    },
+    "days_30": {
+      "name": "Fidèle",
+      "line": "Jouer {n} jours différents."
+    },
+    "hunts_1": {
+      "name": "Traqué",
+      "line": "Survivre à une traque."
+    },
+    "hunts_25": {
+      "name": "Vieux gibier",
+      "line": "Survivre à {n} traques."
+    },
+    "quiet_3": {
+      "name": "Sans bruit",
+      "line": "Traverser {n} lieux gardés de suite sans tuer."
+    },
+    "foret_all": {
+      "name": "La forêt",
+      "line": "Voir tous les lieux de la forêt."
+    },
+    "village_all": {
+      "name": "Le village",
+      "line": "Voir tous les lieux du village."
+    },
+    "ruines_all": {
+      "name": "Les ruines",
+      "line": "Voir tous les lieux des ruines."
+    },
+    "cour_all": {
+      "name": "Le château",
+      "line": "Voir tous les lieux du château."
+    },
+    "feux_all": {
+      "name": "Tous les feux",
+      "line": "Voir tous les campements."
+    },
+    "fires_1": {
+      "name": "S’asseoir un moment",
+      "line": "Se reposer près d’un feu."
+    },
+    "fires_25": {
+      "name": "Mains au chaud",
+      "line": "Se reposer {n} fois près d’un feu."
+    },
+    "camp_1": {
+      "name": "Petit bois",
+      "line": "Allumer un feu de camp."
+    },
+    "camp_25": {
+      "name": "Gardien du feu",
+      "line": "Allumer {n} feux de camp."
+    },
+    "chests_10": {
+      "name": "Couvercles",
+      "line": "Ouvrir {n} coffres, sacs ou tonneaux."
+    },
+    "chests_100": {
+      "name": "Pilleur",
+      "line": "Ouvrir {n} coffres, sacs ou tonneaux."
+    },
+    "stashes_5": {
+      "name": "Sous la pierre",
+      "line": "Trouver {n} cachettes."
+    },
+    "stashes_50": {
+      "name": "Rien ne reste caché",
+      "line": "Trouver {n} cachettes."
+    },
+    "searched_25": {
+      "name": "Poches des morts",
+      "line": "Fouiller {n} morts."
+    },
+    "searched_250": {
+      "name": "Sans scrupule",
+      "line": "Fouiller {n} morts."
+    },
+    "met_1": {
+      "name": "Quelqu’un",
+      "line": "Faire une rencontre."
+    },
+    "met_25": {
+      "name": "Compagnons de route",
+      "line": "Faire {n} rencontres."
+    },
+    "people_all": {
+      "name": "Tous les visages",
+      "line": "Faire toutes les rencontres."
+    },
+    "dog_1": {
+      "name": "Le chien maigre",
+      "line": "Être suivi par le chien."
+    },
+    "dog_end": {
+      "name": "Jusqu’à la cour",
+      "line": "Atteindre la dernière étape avec le chien."
+    },
+    "dame_1": {
+      "name": "La Dame blanche",
+      "line": "Apercevoir la Dame blanche."
+    },
+    "dame_eau": {
+      "name": "La main sur l’eau",
+      "line": "Trouver la Dame blanche près de l’eau noire."
+    },
+    "passant_1": {
+      "name": "À contresens",
+      "line": "Croiser l’homme pressé."
+    },
+    "fresque_1": {
+      "name": "Le cercle gratté",
+      "line": "Trouver la fresque."
+    },
+    "porte_1": {
+      "name": "Derrière la porte",
+      "line": "Parler à la femme qui bloque la porte."
+    },
+    "manteau_1": {
+      "name": "Le manteau vide",
+      "line": "Parler à l’homme au manteau."
+    },
+    "moine_1": {
+      "name": "La petite flamme",
+      "line": "Rencontrer l’érudit aux mains brûlées."
+    },
+    "osselets_1": {
+      "name": "La partie",
+      "line": "Trouver les joueurs d’osselets."
+    },
+    "buys_1": {
+      "name": "Premier marché",
+      "line": "Acheter au marchand."
+    },
+    "buys_25": {
+      "name": "Bon client",
+      "line": "Acheter {n} objets."
+    },
+    "sells_25": {
+      "name": "Receleur",
+      "line": "Vendre {n} objets."
+    },
+    "purse_50": {
+      "name": "Bourse pleine",
+      "line": "Avoir {n} pièces sur vous."
+    },
+    "coins_1000": {
+      "name": "Or des morts",
+      "line": "Ramasser {n} pièces en tout."
+    },
+    "spell_1": {
+      "name": "La page noire",
+      "line": "Apprendre un sort."
+    },
+    "spells_7": {
+      "name": "Lecteur",
+      "line": "Apprendre {n} sorts différents."
+    },
+    "spells_all": {
+      "name": "Tous les signes",
+      "line": "Apprendre tous les sorts."
+    },
+    "cast_25": {
+      "name": "Main noire",
+      "line": "Lancer {n} sorts."
+    },
+    "cast_250": {
+      "name": "Jusqu’au coude",
+      "line": "Lancer {n} sorts."
+    },
+    "bones_10": {
+      "name": "Os brisés",
+      "line": "Briser {n} os noirs."
+    },
+    "bones_all": {
+      "name": "Le squelette noir",
+      "line": "Trouver tous les os noirs."
+    },
+    "magic_25": {
+      "name": "Sans toucher",
+      "line": "Tuer {n} ennemis avec un sort."
+    },
+    "burn_10": {
+      "name": "Par le feu",
+      "line": "Tuer {n} ennemis par le feu."
+    },
+    "burn_100": {
+      "name": "Cendres",
+      "line": "Tuer {n} ennemis par le feu."
+    },
+    "look_lost": {
+      "name": "Mauvais regard",
+      "line": "Attirer une présence en lisant une page noire."
+    },
+    "refused_1": {
+      "name": "Baisser les yeux",
+      "line": "Refuser de regarder dans une page noire."
+    },
+    "looks_4": {
+      "name": "Encore une page",
+      "line": "Lire {n} pages noires dans une seule vie."
+    },
+    "rift_1": {
+      "name": "Le sol cède",
+      "line": "Voir une brèche s’ouvrir."
+    },
+    "rift_25": {
+      "name": "Terre fendue",
+      "line": "Voir {n} brèches s’ouvrir."
+    },
+    "hand_black": {
+      "name": "Jusqu’au poignet",
+      "line": "Plonger la main dans une brèche."
+    },
+    "cape_black": {
+      "name": "Laine noire",
+      "line": "Plonger une cape dans une brèche."
+    },
+    "void_1": {
+      "name": "Objet du Vide",
+      "line": "Porter un objet du Vide."
+    },
+    "void_4": {
+      "name": "Habillé de noir",
+      "line": "Porter {n} objets du Vide à la fois."
+    },
+    "watched_1": {
+      "name": "Vu",
+      "line": "Voir l’Œil s’ouvrir sur la route."
+    },
+    "regard_9": {
+      "name": "Sous le regard",
+      "line": "Attirer sur vous toute l’attention du Vide."
+    },
+    "gear_10": {
+      "name": "Vestiaire",
+      "line": "Trouver {n} vêtements ou armures."
+    },
+    "gear_all": {
+      "name": "Garde-robe",
+      "line": "Trouver tous les vêtements et armures."
+    },
+    "relics_10": {
+      "name": "Écrin",
+      "line": "Trouver {n} bijoux et reliques."
+    },
+    "relics_20": {
+      "name": "Reliquaire",
+      "line": "Trouver {n} bijoux et reliques."
+    },
+    "relics_all": {
+      "name": "Trésor",
+      "line": "Trouver tous les bijoux et reliques."
+    },
+    "items_all": {
+      "name": "Fonds de poche",
+      "line": "Trouver tous les petits objets."
+    },
+    "iron_12": {
+      "name": "Bête de somme",
+      "line": "Porter un poids de {n}."
+    },
+    "used_50": {
+      "name": "Remèdes",
+      "line": "Utiliser {n} remèdes."
+    },
+    "with_1": {
+      "name": "À plusieurs",
+      "line": "Traverser un lieu avec un autre joueur."
+    },
+    "with_50": {
+      "name": "Vieux compagnons",
+      "line": "Traverser {n} lieux avec d’autres joueurs."
+    },
+    "raise_1": {
+      "name": "Une main tendue",
+      "line": "Relever un autre joueur."
+    },
+    "raise_10": {
+      "name": "Debout",
+      "line": "Relever {n} fois un autre joueur."
+    },
+    "end_with": {
+      "name": "Arrivés ensemble",
+      "line": "Finir une partie à plusieurs."
+    },
+    "pages_25": {
+      "name": "Premières pages",
+      "line": "Remplir {n} pages du grimoire."
+    },
+    "pages_100": {
+      "name": "Le livre s’épaissit",
+      "line": "Remplir {n} pages du grimoire."
+    },
+    "pages_200": {
+      "name": "Copiste",
+      "line": "Remplir {n} pages du grimoire."
+    },
+    "jewels_all": {
+      "name": "Corrompu",
+      "line": "Trouver tous les bijoux corrompus."
+    }
+  },
+  "BOOK": {
+    "places": {
+      "foret_maison": "La maison brûlée",
+      "foret_grotte": "La route attaquée",
+      "foret_camp": "Le camp à l’aube",
+      "foret_chene": "Le grand chêne",
+      "foret_tombes": "Une tombe pour chacun",
+      "foret_dedans": "Les tombes ouvertes",
+      "foret_charrette": "La charrette pleine",
+      "foret_coupe": "La coupe",
+      "foret_steles": "Les pierres dressées",
+      "foret_gibet": "La cage au bord du chemin",
+      "foret_voile": "La femme sous le voile",
+      "foret_genoux": "La clairière",
+      "foret_puits": "Le puits du bois",
+      "foret_repas": "Le repas servi",
+      "foret_linge": "Le linge",
+      "foret_bord": "La barque sur la vase",
+      "foret_gue": "Le gué",
+      "foret_souliers": "L’arbre aux souliers",
+      "foret_deux": "L’un contre l’autre",
+      "foret_pupitre": "La lecture au pied du mur",
+      "foret_absents": "Les morts enveloppés",
+      "village_puits": "Le puits du village",
+      "village_seaux": "La chaîne des seaux",
+      "village_cave": "La cave verrouillée",
+      "village_porte": "La porte clouée",
+      "village_brasier": "La maison en feu",
+      "village_toit": "Le toit effondré",
+      "village_charrettes": "Les charrettes",
+      "village_cheminees": "Les trois cheminées",
+      "village_table": "La maison sans toit",
+      "village_cloche": "La cloche du village",
+      "village_enclos": "L’enclos",
+      "village_forge": "La forge du village",
+      "village_jardin": "Les tombes du jardin",
+      "village_pupitre": "La page sur le pupitre",
+      "ruines_colonnade": "La colonnade",
+      "ruines_tour": "La moitié de tour",
+      "ruines_table": "La table pour six",
+      "ruines_crypte": "La crypte",
+      "ruines_autel": "L’autel",
+      "ruines_fosse": "La fosse",
+      "ruines_puits": "Le puits au milieu de rien",
+      "ruines_cloitre": "Le cloître",
+      "ruines_gouffre": "La salle du gouffre",
+      "ruines_souliers": "Les souliers au bord du vide",
+      "ruines_metier": "Le métier à tisser",
+      "ruines_maison": "La porte barrée",
+      "ruines_gibets": "Les cages",
+      "ruines_escalier": "L’escalier sous la terrasse",
+      "ruines_rebord": "Le rebord",
+      "ruines_tete": "La tête de pierre",
+      "ruines_cloche": "La cloche tombée",
+      "ruines_main": "La main de pierre",
+      "ruines_pupitre": "La lecture dans les ruines",
+      "cour_garde": "La dernière garde",
+      "cour_auge": "L’auge",
+      "cour_banquet": "Le banquet",
+      "cour_audience": "L’audience",
+      "cour_lustre": "Le lustre",
+      "cour_metier": "Le métier de la cour",
+      "cour_supplice": "Le billot",
+      "cour_forge": "La forge",
+      "cour_escalier": "L’escalier dans la cour",
+      "cour_cercueils": "Les cercueils",
+      "cour_chantier": "Le mur qu’on ferme",
+      "cour_releve": "Le poste de garde",
+      "cour_citerne": "La citerne",
+      "cour_arbre": "L’arbre dans la cour",
+      "cour_pupitre": "Le pupitre",
+      "cour_plis": "Les bancs",
+      "feu_halte": "Le feu de la route",
+      "feu_dos": "Les trois sièges",
+      "feu_garde": "Le feu de la garde",
+      "feu_repas": "La table près du feu",
+      "feu_manteaux": "Le linge près du feu",
+      "feu_veillee": "La veillée",
+      "feu_cage": "La cage près du feu",
+      "feu_fuite": "Le départ",
+      "feu_fossoyeur": "Le fossoyeur au repos",
+      "feu_bucherons": "Les trois souches",
+      "feu_colonne": "Le feu dans la tour",
+      "feu_statue": "Le feu de la statue",
+      "feu_marmite": "La marmite",
+      "cour_boss": "La dernière cour"
+    },
+    "title": "Grimoire",
+    "profile": "Profil",
+    "feats": "Succès",
+    "contents": "Table",
+    "nameless": "Sans nom",
+    "rename": "Changer de nom",
+    "unknown": "Page noircie",
+    "open": "Ouvrir le grimoire",
+    "shut": "Fermer",
+    "next": "Page suivante",
+    "back": "Page précédente",
+    "appeared": "À trouver dans le jeu.",
+    "found": "Trouvé le {date}",
+    "done": "Accompli le {date}",
+    "fallen": "Tués",
+    "pages": "Nouvelles pages",
+    "stats": {
+      "pages": "Pages",
+      "feats": "Succès",
+      "lives": "Vies",
+      "ends": "Parties finies",
+      "kills": "Victimes",
+      "parries": "Coups parés",
+      "time": "Temps",
+      "walked": "Distance",
+      "level": "Meilleur niveau",
+      "arm": "Arme préférée"
+    },
+    "chapters": {
+      "foret": "La forêt",
+      "village": "Le village",
+      "ruines": "Les ruines",
+      "cour": "Le château",
+      "fires": "Les feux",
+      "people": "Rencontres",
+      "foes": "Ennemis",
+      "beasts": "Animaux",
+      "bosses": "Les grands",
+      "arms": "Armes",
+      "gear": "Armures et vêtements",
+      "relics": "Bijoux et reliques",
+      "jewels": "Bijoux corrompus",
+      "items": "Petits objets",
+      "spells": "Sorts",
+      "bones": "Os noirs",
+      "cards": "Cartes"
+    },
+    "kins": {
+      "combat": "Combat",
+      "blows": "Coups et blessures",
+      "arms": "Armes",
+      "foes": "Ennemis",
+      "levels": "Niveaux et cartes",
+      "road": "La route",
+      "places": "Lieux et fouilles",
+      "people": "Rencontres",
+      "magic": "Magie et Vide",
+      "things": "Objets",
+      "others": "À plusieurs",
+      "book": "Grimoire"
+    },
+    "foes": {
+      "frais": {
+        "name": "Écorché",
+        "line": "Il s’est gratté jusqu’à l’os. Il est lent et frappe avec ses mains."
+      },
+      "frais_f": {
+        "name": "Écorchée",
+        "line": "Elle s’est grattée jusqu’à l’os. Elle est lente et frappe avec ses mains."
+      },
+      "gueux": {
+        "name": "Villageois écorché",
+        "line": "Il porte encore l’outil avec lequel il travaillait."
+      },
+      "bouclier": {
+        "name": "Homme au bouclier",
+        "line": "Il pousse avec la moitié d’un bouclier, que les coups finissent par briser."
+      },
+      "moignon": {
+        "name": "Homme à la lame",
+        "line": "Une lame brisée est plantée dans son avant-bras, à la place de la main."
+      },
+      "courtisan": {
+        "name": "Courtisan",
+        "line": "Un homme de la cour au visage ravagé, qui porte encore sa chaîne et sa petite épée."
+      },
+      "ancien": {
+        "name": "Écorché ancien",
+        "line": "Il ne reste de lui que des os et une arme rouillée."
+      },
+      "garde": {
+        "name": "Ancien garde",
+        "line": "Il garde son épée levée et attend qu’on avance vers lui."
+      },
+      "abomination": {
+        "name": "Abomination",
+        "line": "Un corps gonflé et recousu, trop fort pour être paré quand il frappe le sol."
+      },
+      "geant": {
+        "name": "Villageois géant",
+        "line": "Un homme de près de trois mètres, qui serre de l’or dans son poing et casse tout sur son passage."
+      },
+      "longues": {
+        "name": "Longues-Mains",
+        "line": "Ses doigts touchent le sol et il ne fait aucun bruit. Il est faible de près."
+      },
+      "gueule": {
+        "name": "L’affamé",
+        "line": "Il avance lentement, puis se jette sur vous la mâchoire ouverte."
+      },
+      "maudit": {
+        "name": "Noble maudit",
+        "line": "Son armure ne se détache plus de lui et son épée d’or est devenue noire."
+      },
+      "assise": {
+        "name": "La femme qui coud",
+        "line": "Assise de dos au bord du chemin, elle se lève quand on l’a dépassée."
+      },
+      "loup": {
+        "name": "Vieux loup",
+        "line": "Il tourne autour de vous, bondit une fois et s’enfuit."
+      },
+      "sanglier": {
+        "name": "Sanglier",
+        "line": "Il charge tout droit et renverse aussi les écorchés."
+      },
+      "chevalier": {
+        "name": "Chevalier mort",
+        "line": "À genoux dans une nef en ruine, il laisse passer les écorchés et se lève devant les vivants."
+      },
+      "precedent": {
+        "name": "Votre ancien corps",
+        "line": "Il porte ce que vous aviez en mourant et se bat comme vous."
+      },
+      "noble": {
+        "name": "Noble voilé",
+        "line": "Il attend au bout de la route, une épée d’or dans les mains."
+      }
+    },
+    "people": {
+      "marchand": {
+        "name": "Marchand itinérant",
+        "line": "Un vieil homme vend et achète, assis derrière un drap posé au sol."
+      },
+      "dame": {
+        "name": "La Dame blanche",
+        "line": "Une femme blanche se penche sur ceux qui dorment, puis disparaît."
+      },
+      "chien": {
+        "name": "Le chien maigre",
+        "line": "Il vous suit et grogne quand quelqu’un approche."
+      },
+      "passant": {
+        "name": "L’homme pressé",
+        "line": "Il marche dans l’autre sens et ne répond pas."
+      },
+      "fresque": {
+        "name": "La fresque",
+        "line": "Des hommes à genoux devant un cercle, dont le centre a été gratté."
+      }
+    }
   }
 }

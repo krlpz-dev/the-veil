@@ -13,6 +13,7 @@ import { Juice } from './juice.js';
 import { Trace } from '../ui/trace.js';
 import { Dog } from '../actors/dog.js';
 import { Run } from './run.js';
+import { Chronicle } from './chronicle.js';
 
 // Holds the pieces together and owns time.
 //   real   seconds of the clock, never more than 1/20 per picture
@@ -40,7 +41,7 @@ export class Game {
     ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.magic = new Magic(ctx); ctx.mind = new Mind(ctx); ctx.wounds = new Wounds(ctx);
     ctx.director = new kit.Director(ctx);
     this.juice = new Juice(this); this.trace = new Trace(ctx);
-    this.run = ctx.run = new Run(this);
+    this.run = ctx.run = new Run(this); this.chronicle = new Chronicle(ctx, kit.profile);
     ctx.ui.who = this.who();
     this.off = [
       bus.on('dodge', (e) => { if (e.perfect && e.hero === ctx.hero && ctx.hero.onPerfect(e.attacker)) { ctx.relics.onPerfect(); bus.emit('perfect', { hero: ctx.hero, attacker: e.attacker }); } }),
@@ -128,7 +129,7 @@ export class Game {
     this.run.update(real, sim); this.ctx.net?.frame(real);
     director.frame?.(real, sim);
     this.juice.frame(real, sim);
-    this.look(real); this.trace.frame(real);
+    this.look(real); this.trace.frame(real); this.chronicle.look(real);
     // Between two lives nothing is painted; behind a page one picture in three is enough. The phone stays cool.
     this.owedSim = Math.min(0.1, this.owedSim + (this.paused ? real : sim)); this.owedReal = Math.min(0.1, this.owedReal + real);
     const st = this.run.state; if (ui.busy && !this.warming && (st === 'ready' || ((this.paused || st === 'dead') && ++this.idle % 3))) return;
@@ -247,6 +248,6 @@ export class Game {
   // The very first picture of a place is already where it should be.
   aim(x, z) { AT.x = x; AT.z = z; this.frameIn(AT); this.tx = AT.x; this.tz = AT.z; this.ctx.stage.cam.target.set(AT.x, 0, AT.z); this.cut = true; }
 
-  dispose() { for (const f of this.off) f(); this.ctx.growth.dispose(); this.ctx.wounds.dispose(); this.ctx.mind.dispose(); this.juice.dispose(); this.trace.dispose(); this.run.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
+  dispose() { for (const f of this.off) f(); this.ctx.growth.dispose(); this.ctx.wounds.dispose(); this.ctx.mind.dispose(); this.juice.dispose(); this.trace.dispose(); this.run.dispose(); this.chronicle.dispose(); this.ctx.director.destroy(); this.ctx.hero.body?.dispose(); }
 }
 const AT = { x: 0, z: 0 };

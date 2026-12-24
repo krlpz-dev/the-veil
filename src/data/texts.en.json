@@ -2359,5 +2359,1004 @@
     "off": "The sound is off",
     "plays": "Playing {name}",
     "touch": "Touch to listen"
+  },
+  "FEATS": {
+    "kills_1": {
+      "name": "First Blood",
+      "line": "Kill an enemy."
+    },
+    "kills_50": {
+      "name": "A Practised Hand",
+      "line": "Kill {n} enemies."
+    },
+    "kills_250": {
+      "name": "Gravedigger",
+      "line": "Kill {n} enemies."
+    },
+    "kills_1000": {
+      "name": "The Field Laid Low",
+      "line": "Kill {n} enemies."
+    },
+    "kills_5000": {
+      "name": "No One Left Standing",
+      "line": "Kill {n} enemies."
+    },
+    "life_30": {
+      "name": "Long Night",
+      "line": "Kill {n} enemies in a single life."
+    },
+    "life_60": {
+      "name": "Night without Rest",
+      "line": "Kill {n} enemies in a single life."
+    },
+    "chain_3": {
+      "name": "In the Same Breath",
+      "line": "Kill {n} enemies within six seconds."
+    },
+    "chain_5": {
+      "name": "Clear Ground",
+      "line": "Kill {n} enemies within six seconds."
+    },
+    "parry_10": {
+      "name": "Iron on Iron",
+      "line": "Parry {n} blows."
+    },
+    "parry_100": {
+      "name": "A Firm Wrist",
+      "line": "Parry {n} blows."
+    },
+    "parry_500": {
+      "name": "Nothing Gets Through",
+      "line": "Parry {n} blows."
+    },
+    "parry_life_20": {
+      "name": "High Guard",
+      "line": "Parry {n} blows in a single life."
+    },
+    "stop_10": {
+      "name": "Hold Fast",
+      "line": "Parry {n} very heavy blows."
+    },
+    "aside_10": {
+      "name": "Sidestep",
+      "line": "Dodge {n} blows at the last moment."
+    },
+    "aside_100": {
+      "name": "Out of Reach",
+      "line": "Dodge {n} blows at the last moment."
+    },
+    "clean_1": {
+      "name": "Not a Scratch",
+      "line": "Clear a place without a wound."
+    },
+    "clean_25": {
+      "name": "Whole Skin",
+      "line": "Clear {n} places without a wound."
+    },
+    "clean_row_5": {
+      "name": "Untouched",
+      "line": "Clear {n} places in a row without a wound."
+    },
+    "brink_1": {
+      "name": "Last Glow",
+      "line": "Kill an enemy with hardly any life left."
+    },
+    "brink_25": {
+      "name": "On the Edge",
+      "line": "Kill {n} enemies with hardly any life left."
+    },
+    "unseen_1": {
+      "name": "From Behind",
+      "line": "Kill an enemy who has not seen you."
+    },
+    "unseen_25": {
+      "name": "Soft Steps",
+      "line": "Kill {n} enemies who have not seen you."
+    },
+    "unseen_100": {
+      "name": "The Shadow",
+      "line": "Kill {n} enemies who have not seen you."
+    },
+    "damage_100": {
+      "name": "First Cuts",
+      "line": "Deal {n} points of damage."
+    },
+    "damage_1000": {
+      "name": "A Heavy Arm",
+      "line": "Deal {n} points of damage."
+    },
+    "damage_10000": {
+      "name": "Havoc",
+      "line": "Deal {n} points of damage."
+    },
+    "blow_5": {
+      "name": "Hammer Blow",
+      "line": "Deal {n} points of damage in one blow."
+    },
+    "blow_10": {
+      "name": "One Blow",
+      "line": "Deal {n} points of damage in one blow."
+    },
+    "truth_10": {
+      "name": "True Blow",
+      "line": "Land {n} perfect blows."
+    },
+    "truth_100": {
+      "name": "Eye and Hand",
+      "line": "Land {n} perfect blows."
+    },
+    "truth_1000": {
+      "name": "Every Weapon Has Its Way",
+      "line": "Land {n} perfect blows."
+    },
+    "heavy_50": {
+      "name": "Full Weight",
+      "line": "Land {n} loaded blows."
+    },
+    "heavy_500": {
+      "name": "Time to Strike",
+      "line": "Land {n} loaded blows."
+    },
+    "sever_1": {
+      "name": "One Arm Less",
+      "line": "Cut off a limb."
+    },
+    "sever_100": {
+      "name": "Butchery",
+      "line": "Cut off {n} limbs."
+    },
+    "heads_10": {
+      "name": "Heads Down",
+      "line": "Cut off {n} heads."
+    },
+    "heads_100": {
+      "name": "Headsman",
+      "line": "Cut off {n} heads."
+    },
+    "wounds_10": {
+      "name": "Scars",
+      "line": "Live through {n} wounds."
+    },
+    "wounds_100": {
+      "name": "Thick Skin",
+      "line": "Live through {n} wounds."
+    },
+    "healed_10": {
+      "name": "Stitched Up",
+      "line": "Close {n} wounds."
+    },
+    "healed_100": {
+      "name": "Patched",
+      "line": "Close {n} wounds."
+    },
+    "sword_50": {
+      "name": "The Sword",
+      "line": "Kill {n} enemies with a sword."
+    },
+    "sword_250": {
+      "name": "Swordmaster",
+      "line": "Kill {n} enemies with a sword."
+    },
+    "dagger_50": {
+      "name": "The Short Blade",
+      "line": "Kill {n} enemies with a dagger."
+    },
+    "dagger_250": {
+      "name": "Close Quarters",
+      "line": "Kill {n} enemies with a dagger."
+    },
+    "spear_50": {
+      "name": "The Shaft",
+      "line": "Kill {n} enemies with a polearm."
+    },
+    "spear_250": {
+      "name": "Arm’s Length",
+      "line": "Kill {n} enemies with a polearm."
+    },
+    "axe_50": {
+      "name": "The Axe",
+      "line": "Kill {n} enemies with an axe or a mace."
+    },
+    "axe_250": {
+      "name": "Dead Wood",
+      "line": "Kill {n} enemies with an axe or a mace."
+    },
+    "hand_5": {
+      "name": "Bare Hands",
+      "line": "Kill {n} enemies without a weapon."
+    },
+    "tool_50": {
+      "name": "Farm Tools",
+      "line": "Kill {n} enemies with a tool or a broken blade."
+    },
+    "black_50": {
+      "name": "Black Iron",
+      "line": "Kill {n} enemies with a weapon of the Void."
+    },
+    "broke_10": {
+      "name": "Lost Blades",
+      "line": "Break {n} weapons."
+    },
+    "arms_10": {
+      "name": "Weapon Rack",
+      "line": "Find {n} different weapons."
+    },
+    "arms_20": {
+      "name": "Armoury",
+      "line": "Find {n} different weapons."
+    },
+    "arms_all": {
+      "name": "Arsenal",
+      "line": "Find every weapon."
+    },
+    "ancien_25": {
+      "name": "Old Bones",
+      "line": "Kill {n} old flayed ones."
+    },
+    "garde_10": {
+      "name": "Changing of the Guard",
+      "line": "Kill {n} former guards."
+    },
+    "courtisan_10": {
+      "name": "End of a Reign",
+      "line": "Kill {n} courtiers."
+    },
+    "assise_1": {
+      "name": "Unfinished Work",
+      "line": "Kill the woman who sews."
+    },
+    "loup_5": {
+      "name": "Old Wolves",
+      "line": "Kill {n} wolves."
+    },
+    "sanglier_5": {
+      "name": "Boar Hunt",
+      "line": "Kill {n} boars."
+    },
+    "abomination_1": {
+      "name": "Larger than You",
+      "line": "Kill an Abomination."
+    },
+    "abomination_10": {
+      "name": "Felling the Great",
+      "line": "Kill {n} Abominations."
+    },
+    "geant_1": {
+      "name": "The Torn Shirt",
+      "line": "Kill the giant villager."
+    },
+    "longues_1": {
+      "name": "Long Hands",
+      "line": "Kill the one whose hands reach the ground."
+    },
+    "gueule_1": {
+      "name": "Hunger",
+      "line": "Kill the starving one."
+    },
+    "maudit_1": {
+      "name": "Fallen Noble",
+      "line": "Kill the cursed noble."
+    },
+    "chevalier_1": {
+      "name": "The Dead Knight",
+      "line": "Defeat the knight of the nave."
+    },
+    "chevalier_10": {
+      "name": "Old Acquaintance",
+      "line": "Defeat the knight {n} times."
+    },
+    "precedent_1": {
+      "name": "Facing Yourself",
+      "line": "Defeat your former body."
+    },
+    "precedent_10": {
+      "name": "So Many Lives",
+      "line": "Defeat {n} of your former bodies."
+    },
+    "noble_1": {
+      "name": "Under the Veil",
+      "line": "Defeat the veiled noble."
+    },
+    "noble_10": {
+      "name": "Audience Over",
+      "line": "Defeat the veiled noble {n} times."
+    },
+    "foes_all": {
+      "name": "Bestiary",
+      "line": "Come across every enemy."
+    },
+    "level_3": {
+      "name": "First Progress",
+      "line": "Reach level {n} in a life."
+    },
+    "level_6": {
+      "name": "Seasoned",
+      "line": "Reach level {n} in a life."
+    },
+    "level_10": {
+      "name": "Hardened",
+      "line": "Reach level {n} in a life."
+    },
+    "level_15": {
+      "name": "Survivor",
+      "line": "Reach level {n} in a life."
+    },
+    "levels_100": {
+      "name": "Learning Again",
+      "line": "Gain {n} levels in all."
+    },
+    "rank_10": {
+      "name": "Trade",
+      "line": "Reach {n} in one skill."
+    },
+    "rank_20": {
+      "name": "Mastery",
+      "line": "Reach {n} in one skill."
+    },
+    "same_3": {
+      "name": "One Path",
+      "line": "Hold {n} cards of the same skill."
+    },
+    "same_5": {
+      "name": "To the End",
+      "line": "Hold {n} cards of the same skill."
+    },
+    "last_1": {
+      "name": "Finished Card",
+      "line": "Improve a card to its last version."
+    },
+    "rare_10": {
+      "name": "A Good Hand",
+      "line": "Take {n} rare cards."
+    },
+    "cards_15": {
+      "name": "A Few Cards",
+      "line": "Find {n} different cards."
+    },
+    "cards_30": {
+      "name": "The Deck",
+      "line": "Find {n} different cards."
+    },
+    "cards_all": {
+      "name": "The Full Set",
+      "line": "Find every card."
+    },
+    "deaths_1": {
+      "name": "First Grave",
+      "line": "Die."
+    },
+    "deaths_10": {
+      "name": "Used to It",
+      "line": "Die {n} times."
+    },
+    "deaths_50": {
+      "name": "The Graveyard",
+      "line": "Die {n} times."
+    },
+    "deaths_100": {
+      "name": "Again",
+      "line": "Die {n} times."
+    },
+    "step_3": {
+      "name": "Out of the Village",
+      "line": "Reach stage {n} of the road."
+    },
+    "step_5": {
+      "name": "Halfway",
+      "line": "Reach stage {n} of the road."
+    },
+    "step_7": {
+      "name": "Near the Walls",
+      "line": "Reach stage {n} of the road."
+    },
+    "step_9": {
+      "name": "At the Gates",
+      "line": "Reach the last stage of the road."
+    },
+    "ends_1": {
+      "name": "The End of the Road",
+      "line": "Finish a run."
+    },
+    "ends_5": {
+      "name": "A Known Way",
+      "line": "Finish {n} runs."
+    },
+    "ends_20": {
+      "name": "Pilgrim",
+      "line": "Finish {n} runs."
+    },
+    "look_1": {
+      "name": "Look",
+      "line": "Look into the Eye."
+    },
+    "turn_1": {
+      "name": "Turn Away",
+      "line": "Turn away from the Eye."
+    },
+    "deep_3": {
+      "name": "Deeper",
+      "line": "Look into the Eye {n} times in a row."
+    },
+    "places_50": {
+      "name": "The Walk",
+      "line": "Cross {n} places."
+    },
+    "places_500": {
+      "name": "The Long Walk",
+      "line": "Cross {n} places."
+    },
+    "metres_10": {
+      "name": "Worn Soles",
+      "line": "Walk {n} km."
+    },
+    "metres_100": {
+      "name": "Barefoot",
+      "line": "Walk {n} km."
+    },
+    "hours_1": {
+      "name": "An Hour of Night",
+      "line": "Survive one hour in all."
+    },
+    "hours_10": {
+      "name": "Watchman",
+      "line": "Survive {n} hours in all."
+    },
+    "hours_50": {
+      "name": "Sleepless",
+      "line": "Survive {n} hours in all."
+    },
+    "days_7": {
+      "name": "Coming Back",
+      "line": "Play on {n} different days."
+    },
+    "days_30": {
+      "name": "Faithful",
+      "line": "Play on {n} different days."
+    },
+    "hunts_1": {
+      "name": "Hunted",
+      "line": "Survive a hunt."
+    },
+    "hunts_25": {
+      "name": "Old Game",
+      "line": "Survive {n} hunts."
+    },
+    "quiet_3": {
+      "name": "Without a Sound",
+      "line": "Cross {n} guarded places in a row without killing."
+    },
+    "foret_all": {
+      "name": "The Forest",
+      "line": "See every place of the forest."
+    },
+    "village_all": {
+      "name": "The Village",
+      "line": "See every place of the village."
+    },
+    "ruines_all": {
+      "name": "The Ruins",
+      "line": "See every place of the ruins."
+    },
+    "cour_all": {
+      "name": "The Castle",
+      "line": "See every place of the castle."
+    },
+    "feux_all": {
+      "name": "Every Fire",
+      "line": "See every camp."
+    },
+    "fires_1": {
+      "name": "Sit for a While",
+      "line": "Rest by a fire."
+    },
+    "fires_25": {
+      "name": "Warm Hands",
+      "line": "Rest by a fire {n} times."
+    },
+    "camp_1": {
+      "name": "Kindling",
+      "line": "Light a campfire."
+    },
+    "camp_25": {
+      "name": "Keeper of the Fire",
+      "line": "Light {n} campfires."
+    },
+    "chests_10": {
+      "name": "Lids",
+      "line": "Open {n} chests, bags or barrels."
+    },
+    "chests_100": {
+      "name": "Looter",
+      "line": "Open {n} chests, bags or barrels."
+    },
+    "stashes_5": {
+      "name": "Under the Stone",
+      "line": "Find {n} hiding places."
+    },
+    "stashes_50": {
+      "name": "Nothing Stays Hidden",
+      "line": "Find {n} hiding places."
+    },
+    "searched_25": {
+      "name": "Dead Men’s Pockets",
+      "line": "Search {n} of the dead."
+    },
+    "searched_250": {
+      "name": "No Scruples",
+      "line": "Search {n} of the dead."
+    },
+    "met_1": {
+      "name": "Somebody",
+      "line": "Meet somebody."
+    },
+    "met_25": {
+      "name": "Fellow Travellers",
+      "line": "Meet {n} people."
+    },
+    "people_all": {
+      "name": "Every Face",
+      "line": "Meet everybody."
+    },
+    "dog_1": {
+      "name": "The Thin Dog",
+      "line": "Be followed by the dog."
+    },
+    "dog_end": {
+      "name": "All the Way",
+      "line": "Reach the last stage with the dog."
+    },
+    "dame_1": {
+      "name": "The White Lady",
+      "line": "Catch sight of the White Lady."
+    },
+    "dame_eau": {
+      "name": "The Hand on the Water",
+      "line": "Find the White Lady by the black water."
+    },
+    "passant_1": {
+      "name": "The Other Way",
+      "line": "Cross the man in a hurry."
+    },
+    "fresque_1": {
+      "name": "The Scratched Circle",
+      "line": "Find the fresco."
+    },
+    "porte_1": {
+      "name": "Behind the Door",
+      "line": "Speak to the woman who bars the door."
+    },
+    "manteau_1": {
+      "name": "The Empty Coat",
+      "line": "Speak to the man with a coat."
+    },
+    "moine_1": {
+      "name": "The Small Flame",
+      "line": "Meet the scholar with burnt hands."
+    },
+    "osselets_1": {
+      "name": "The Game",
+      "line": "Find the knucklebone players."
+    },
+    "buys_1": {
+      "name": "First Bargain",
+      "line": "Buy from the merchant."
+    },
+    "buys_25": {
+      "name": "Good Customer",
+      "line": "Buy {n} things."
+    },
+    "sells_25": {
+      "name": "Fence",
+      "line": "Sell {n} things."
+    },
+    "purse_50": {
+      "name": "Full Purse",
+      "line": "Carry {n} coins."
+    },
+    "coins_1000": {
+      "name": "Dead Men’s Gold",
+      "line": "Pick up {n} coins in all."
+    },
+    "spell_1": {
+      "name": "The Black Page",
+      "line": "Learn a spell."
+    },
+    "spells_7": {
+      "name": "Reader",
+      "line": "Learn {n} different spells."
+    },
+    "spells_all": {
+      "name": "Every Sign",
+      "line": "Learn every spell."
+    },
+    "cast_25": {
+      "name": "Black Hand",
+      "line": "Cast {n} spells."
+    },
+    "cast_250": {
+      "name": "Up to the Elbow",
+      "line": "Cast {n} spells."
+    },
+    "bones_10": {
+      "name": "Broken Bones",
+      "line": "Break {n} black bones."
+    },
+    "bones_all": {
+      "name": "The Black Skeleton",
+      "line": "Find every black bone."
+    },
+    "magic_25": {
+      "name": "Without Touching",
+      "line": "Kill {n} enemies with a spell."
+    },
+    "burn_10": {
+      "name": "By Fire",
+      "line": "Kill {n} enemies by fire."
+    },
+    "burn_100": {
+      "name": "Ashes",
+      "line": "Kill {n} enemies by fire."
+    },
+    "look_lost": {
+      "name": "Wrong Look",
+      "line": "Draw something to you by reading a black page."
+    },
+    "refused_1": {
+      "name": "Lower Your Eyes",
+      "line": "Refuse to look into a black page."
+    },
+    "looks_4": {
+      "name": "One More Page",
+      "line": "Read {n} black pages in a single life."
+    },
+    "rift_1": {
+      "name": "The Ground Gives Way",
+      "line": "See a breach open."
+    },
+    "rift_25": {
+      "name": "Split Earth",
+      "line": "See {n} breaches open."
+    },
+    "hand_black": {
+      "name": "Up to the Wrist",
+      "line": "Put your hand into a breach."
+    },
+    "cape_black": {
+      "name": "Black Wool",
+      "line": "Dip a cape in a breach."
+    },
+    "void_1": {
+      "name": "A Thing of the Void",
+      "line": "Wear something of the Void."
+    },
+    "void_4": {
+      "name": "Dressed in Black",
+      "line": "Wear {n} things of the Void at once."
+    },
+    "watched_1": {
+      "name": "Seen",
+      "line": "See the Eye open on the road."
+    },
+    "regard_9": {
+      "name": "Under the Gaze",
+      "line": "Draw the full attention of the Void."
+    },
+    "gear_10": {
+      "name": "Wardrobe",
+      "line": "Find {n} clothes or pieces of armour."
+    },
+    "gear_all": {
+      "name": "Everything to Wear",
+      "line": "Find all clothes and armour."
+    },
+    "relics_10": {
+      "name": "Casket",
+      "line": "Find {n} jewels and relics."
+    },
+    "relics_20": {
+      "name": "Reliquary",
+      "line": "Find {n} jewels and relics."
+    },
+    "relics_all": {
+      "name": "Treasure",
+      "line": "Find every jewel and relic."
+    },
+    "items_all": {
+      "name": "Bottom of the Bag",
+      "line": "Find every small thing."
+    },
+    "iron_12": {
+      "name": "Beast of Burden",
+      "line": "Carry a weight of {n}."
+    },
+    "used_50": {
+      "name": "Remedies",
+      "line": "Use {n} remedies."
+    },
+    "with_1": {
+      "name": "Together",
+      "line": "Cross a place with another player."
+    },
+    "with_50": {
+      "name": "Old Companions",
+      "line": "Cross {n} places with other players."
+    },
+    "raise_1": {
+      "name": "A Helping Hand",
+      "line": "Raise another player."
+    },
+    "raise_10": {
+      "name": "On Your Feet",
+      "line": "Raise another player {n} times."
+    },
+    "end_with": {
+      "name": "Arrived Together",
+      "line": "Finish a run with others."
+    },
+    "pages_25": {
+      "name": "First Pages",
+      "line": "Fill {n} pages of the grimoire."
+    },
+    "pages_100": {
+      "name": "The Book Thickens",
+      "line": "Fill {n} pages of the grimoire."
+    },
+    "pages_200": {
+      "name": "Copyist",
+      "line": "Fill {n} pages of the grimoire."
+    },
+    "jewels_all": {
+      "name": "Corrupted",
+      "line": "Find every corrupted jewel."
+    }
+  },
+  "BOOK": {
+    "places": {
+      "foret_maison": "The Burnt House",
+      "foret_grotte": "The Ambushed Road",
+      "foret_camp": "The Camp at Dawn",
+      "foret_chene": "The Great Oak",
+      "foret_tombes": "A Grave for Each",
+      "foret_dedans": "The Open Graves",
+      "foret_charrette": "The Loaded Cart",
+      "foret_coupe": "The Felled Clearing",
+      "foret_steles": "The Standing Stones",
+      "foret_gibet": "The Cage by the Path",
+      "foret_voile": "The Woman under the Veil",
+      "foret_genoux": "The Clearing",
+      "foret_puits": "The Well in the Wood",
+      "foret_repas": "The Laid Meal",
+      "foret_linge": "The Washing Line",
+      "foret_bord": "The Boat on the Mud",
+      "foret_gue": "The Ford",
+      "foret_souliers": "The Tree of Shoes",
+      "foret_deux": "One against the Other",
+      "foret_pupitre": "The Reading by the Wall",
+      "foret_absents": "The Wrapped Dead",
+      "village_puits": "The Village Well",
+      "village_seaux": "The Line of Buckets",
+      "village_cave": "The Bolted Cellar",
+      "village_porte": "The Boarded Door",
+      "village_brasier": "The Burning House",
+      "village_toit": "The Fallen Roof",
+      "village_charrettes": "The Carts",
+      "village_cheminees": "The Three Chimneys",
+      "village_table": "The House without a Roof",
+      "village_cloche": "The Village Bell",
+      "village_enclos": "The Pen",
+      "village_forge": "The Village Forge",
+      "village_jardin": "Graves in the Garden",
+      "village_pupitre": "The Page on the Lectern",
+      "ruines_colonnade": "The Colonnade",
+      "ruines_tour": "Half a Tower",
+      "ruines_table": "The Table for Six",
+      "ruines_crypte": "The Crypt",
+      "ruines_autel": "The Altar",
+      "ruines_fosse": "The Pit",
+      "ruines_puits": "The Lonely Well",
+      "ruines_cloitre": "The Cloister",
+      "ruines_gouffre": "The Hall of the Chasm",
+      "ruines_souliers": "Shoes at the Edge",
+      "ruines_metier": "The Loom",
+      "ruines_maison": "The Barred Door",
+      "ruines_gibets": "The Cages",
+      "ruines_escalier": "Stairs under the Terrace",
+      "ruines_rebord": "The Ledge",
+      "ruines_tete": "The Stone Head",
+      "ruines_cloche": "The Fallen Bell",
+      "ruines_main": "The Stone Hand",
+      "ruines_pupitre": "The Reading in the Ruins",
+      "cour_garde": "The Last Watch",
+      "cour_auge": "The Trough",
+      "cour_banquet": "The Banquet",
+      "cour_audience": "The Audience",
+      "cour_lustre": "The Chandelier",
+      "cour_metier": "The Loom of the Court",
+      "cour_supplice": "The Block",
+      "cour_forge": "The Forge",
+      "cour_escalier": "Stairs in the Courtyard",
+      "cour_cercueils": "The Coffins",
+      "cour_chantier": "The Unfinished Wall",
+      "cour_releve": "The Guard Post",
+      "cour_citerne": "The Cistern",
+      "cour_arbre": "The Tree in the Courtyard",
+      "cour_pupitre": "The Lectern",
+      "cour_plis": "The Benches",
+      "feu_halte": "The Fire on the Road",
+      "feu_dos": "The Three Seats",
+      "feu_garde": "The Fire of the Watch",
+      "feu_repas": "The Table by the Fire",
+      "feu_manteaux": "Clothes by the Fire",
+      "feu_veillee": "The Vigil",
+      "feu_cage": "The Cage by the Fire",
+      "feu_fuite": "The Departure",
+      "feu_fossoyeur": "The Gravedigger at Rest",
+      "feu_bucherons": "The Three Stumps",
+      "feu_colonne": "The Fire in the Tower",
+      "feu_statue": "The Fire of the Statue",
+      "feu_marmite": "The Pot",
+      "cour_boss": "The Last Courtyard"
+    },
+    "title": "Grimoire",
+    "profile": "Profile",
+    "feats": "Deeds",
+    "contents": "Contents",
+    "nameless": "Nameless",
+    "rename": "Change name",
+    "unknown": "Blackened page",
+    "open": "Open the grimoire",
+    "shut": "Close",
+    "next": "Next page",
+    "back": "Previous page",
+    "appeared": "To be found in the game.",
+    "found": "Found on {date}",
+    "done": "Done on {date}",
+    "fallen": "Killed",
+    "pages": "New pages",
+    "stats": {
+      "pages": "Pages",
+      "feats": "Deeds",
+      "lives": "Lives",
+      "ends": "Finished runs",
+      "kills": "Killed",
+      "parries": "Blows parried",
+      "time": "Time",
+      "walked": "Distance",
+      "level": "Best level",
+      "arm": "Favourite weapon"
+    },
+    "chapters": {
+      "foret": "The Forest",
+      "village": "The Village",
+      "ruines": "The Ruins",
+      "cour": "The Castle",
+      "fires": "The Fires",
+      "people": "Encounters",
+      "foes": "Enemies",
+      "beasts": "Animals",
+      "bosses": "The Great Ones",
+      "arms": "Weapons",
+      "gear": "Armour and Clothes",
+      "relics": "Jewels and Relics",
+      "jewels": "Corrupted Jewels",
+      "items": "Small Things",
+      "spells": "Spells",
+      "bones": "Black Bones",
+      "cards": "Cards"
+    },
+    "kins": {
+      "combat": "Combat",
+      "blows": "Blows and Wounds",
+      "arms": "Weapons",
+      "foes": "Enemies",
+      "levels": "Levels and Cards",
+      "road": "The Road",
+      "places": "Places and Searches",
+      "people": "Encounters",
+      "magic": "Magic and the Void",
+      "things": "Things",
+      "others": "Together",
+      "book": "Grimoire"
+    },
+    "foes": {
+      "frais": {
+        "name": "Flayed Man",
+        "line": "He has scratched himself to the bone. He is slow and strikes with his hands."
+      },
+      "frais_f": {
+        "name": "Flayed Woman",
+        "line": "She has scratched herself to the bone. She is slow and strikes with her hands."
+      },
+      "gueux": {
+        "name": "Flayed Villager",
+        "line": "He still carries the tool he worked with."
+      },
+      "bouclier": {
+        "name": "Man with a Shield",
+        "line": "He shoves with half a shield, which breaks under repeated blows."
+      },
+      "moignon": {
+        "name": "Man with a Blade",
+        "line": "A broken blade is stuck in his forearm where his hand was."
+      },
+      "courtisan": {
+        "name": "Courtier",
+        "line": "A man of the court with a ravaged face, still wearing his chain and his small sword."
+      },
+      "ancien": {
+        "name": "Old Flayed One",
+        "line": "Nothing is left of him but bones and a rusty weapon."
+      },
+      "garde": {
+        "name": "Former Guard",
+        "line": "He keeps his sword raised and waits for you to come to him."
+      },
+      "abomination": {
+        "name": "Abomination",
+        "line": "A swollen, stitched body, too strong to be parried when it strikes the ground."
+      },
+      "geant": {
+        "name": "Giant Villager",
+        "line": "A man nearly three metres tall, who clutches gold in his fist and breaks whatever stands in his way."
+      },
+      "longues": {
+        "name": "Long Hands",
+        "line": "His fingers touch the ground and he makes no noise. He is weak up close."
+      },
+      "gueule": {
+        "name": "The Starving One",
+        "line": "He comes slowly, then throws himself at you with his jaw open."
+      },
+      "maudit": {
+        "name": "Cursed Noble",
+        "line": "His armour no longer comes off him and his golden sword has turned black."
+      },
+      "assise": {
+        "name": "The Woman Who Sews",
+        "line": "She sits by the road with her back turned and gets up once you have passed her."
+      },
+      "loup": {
+        "name": "Old Wolf",
+        "line": "It circles you, leaps once and runs away."
+      },
+      "sanglier": {
+        "name": "Boar",
+        "line": "It charges straight ahead and knocks the flayed over as well."
+      },
+      "chevalier": {
+        "name": "Dead Knight",
+        "line": "Kneeling in a ruined nave, he lets the flayed go past and stands up before the living."
+      },
+      "precedent": {
+        "name": "Your Former Body",
+        "line": "It wears what you had when you died and fights as you did."
+      },
+      "noble": {
+        "name": "Veiled Noble",
+        "line": "He waits at the end of the road with a golden sword in his hands."
+      }
+    },
+    "people": {
+      "marchand": {
+        "name": "Travelling Merchant",
+        "line": "An old man buys and sells, sitting behind a cloth laid on the ground."
+      },
+      "dame": {
+        "name": "The White Lady",
+        "line": "A white woman bends over those who sleep, then vanishes."
+      },
+      "chien": {
+        "name": "The Thin Dog",
+        "line": "He follows you and growls when somebody comes near."
+      },
+      "passant": {
+        "name": "The Man in a Hurry",
+        "line": "He walks the other way and does not answer."
+      },
+      "fresque": {
+        "name": "The Fresco",
+        "line": "Men on their knees before a circle whose centre has been scratched out."
+      }
+    }
   }
 }

@@ -208,7 +208,7 @@ export class Net {
     for (const a of this.allies) {
       if (!a.here || a.alive) { a.raised = 0; continue; } const p = a.body.pos, near = calm && Math.hypot(p[0] - hero.x, p[2] - hero.z) < RAISE.near; a.raised = near ? a.raised + dt : Math.max(0, a.raised - dt * 2);
       if (near && Math.floor(a.raised * 5) !== Math.floor((a.raised - dt) * 5)) stage.fx.soul?.({ x: hero.x, y: 1.2, z: hero.z }, (o) => { o.x = p[0]; o.y = 0.3; o.z = p[2]; return o; }, 1, () => {});
-      if (a.raised > RAISE.time) { a.raised = 0; hero.light = Math.max(Math.min(hero.light, RAISE.least), hero.light - RAISE.cost); this.say('up', {}, a.seat); this.game.juice.play('light_in', { gain: 0.7 }); }
+      if (a.raised > RAISE.time) { a.raised = 0; hero.light = Math.max(Math.min(hero.light, RAISE.least), hero.light - RAISE.cost); this.say('up', {}, a.seat); this.ctx.bus.emit('deed', { of: 'raised' }); this.game.juice.play('light_in', { gain: 0.7 }); }
     }
   }
   on_up() { this.game.run.raised(RAISE.light); }
