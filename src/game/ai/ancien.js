@@ -22,7 +22,7 @@ export class Ancien extends Brain {
     e.guard = e.armed && e.hasHead && e.d < 6;
     e.watch();
     if (!e.armed) { this.bare(dt); return; }
-    if (this.keep(R, this.habit.back, 0.6, dt)) this.chase(e.d > 7.5 ? e.def.run : e.def.walk * (e.d > 4.2 ? 1.25 : 1), 0, dt);
+    if (this.keep(R, this.habit.back, 0.6, dt)) this.chase(e.d > 7.5 ? e.fast : e.def.walk * (e.d > 4.2 ? 1.25 : 1), 0, dt);
     if (e.d < 7) e.faceHero();
     if (Math.abs(e.off) > 0.5) return;
     if (this.meets()) return;
@@ -53,7 +53,7 @@ export class Ancien extends Brain {
     if (v < 1.55 || e.d > 5.2 || e.now < this.metAt) return false;
     for (const name of BLOWS) {
       const o = this.habit[name]; if (!o) continue;
-      const t = e.blows[name].wind * e.director.tempo + 0.05, d = Math.max(1.4, e.d - v * t);
+      const t = e.blows[name].wind * e.tempo + 0.05, d = Math.max(1.4, e.d - v * t);
       if (d < o[0] || d > o[1] - 0.2 || (e.d - v * t < 0.6 && this.rng.chance(0.5))) continue;
       this.metAt = e.now + this.rng.range(0.5, 1.3);
       return this.rng.chance(0.55 + 0.35 * this.nerve) && this.strikeWith(name, { lead: 0.1 });
@@ -98,8 +98,8 @@ export class Ancien extends Brain {
   bare(dt) {
     const e = this.e;
     e.guard = false;
-    if (!(e.hasL || e.hasR)) { this.chase(e.def.run, 0, dt); if (e.d < 2.4) this.may('ram', dt); return; }
-    if (e.d > 1.65) { this.chase(e.def.run, 0, dt); return; }
+    if (!(e.hasL || e.hasR)) { this.chase(e.fast, 0, dt); if (e.d < 2.4) this.may('ram', dt); return; }
+    if (e.d > 1.65) { this.chase(e.fast, 0, dt); return; }
     e.stop(); e.faceHero();
     this.patience -= dt;
     if (this.patience <= 0 && Math.abs(e.off) < 0.5) this.may('claw', dt, { clip: 'slash', mirror: !e.hasR });
@@ -119,7 +119,7 @@ export class Ancien extends Brain {
     const e = this.e;
     e.guard = false; e.rest(); e.nerves = 3;
     if (e.legs < 2) { this.crawl(dt); return; }
-    if (e.d > 1.6) this.chase(e.def.run, 0, dt); else { e.stop(); e.faceHero(1.2); }
+    if (e.d > 1.6) this.chase(e.fast, 0, dt); else { e.stop(); e.faceHero(1.2); }
     if (e.d < 2.4 && this.t > 0.3 && Math.abs(e.off) < 0.7) this.may(e.armed ? 'slash' : 'claw', dt, { clip: 'slash', k: 0.8, mirror: !e.armed && !e.hasR });
   }
 }

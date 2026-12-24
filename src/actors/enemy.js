@@ -20,6 +20,7 @@ const WILD = new Set(['charge', 'slam']), CRUSH = new Set(['sweep', 'judgment'])
 // Seconds between the start of the dangerous part and the moment it usually reaches him, as a share of `hit` (measured).
 const LANDS = { lunge: 0.55, ram: 0.5, sweep: 0.67, thrust: 0.3, slash2: 0.3, claw2: 0.38, hack: 0.5, hack2: 0.27, stab: 0.5, mow: 0.48, fell: 0.33 }, LAND = 0.43;
 const STAIN = 0.11, WORN = 0.05, FAR = 0.12, MIRROR = 0.42;      // of the black (Body.veil): on what was sent, on somebody one has been, on one the void has looked back at, on one who is only its reflection
+const HEAVY = 1.15, SENT = 1.65;            // of those who are slow (enemies.js): how much more light their blow takes, and how much faster one goes when the Void has sent it
 export const CUE = 0.38;                   // seconds before contact: the cold glint that says "now". Two touches of a thumb take a tenth, the eye takes two
 let serial = 0, swings = 0;
 
@@ -179,7 +180,7 @@ export class Enemy {
   // ------------------------------------------------------------ wishes, used by the brains
   stop() { this.wx = this.wz = 0; }
   run(yaw, speed) {
-    const g = this.def.gaits; if (g && speed > g[0] && speed < g[1]) speed = speed * 2 > g[0] + g[1] ? g[1] : g[0];     // a body walks or runs: in between the feet slide
+    if (speed > this.top) speed = this.top; const g = this.def.gaits; if (g && speed > g[0] && speed < g[1]) speed = speed * 2 > g[0] + g[1] ? g[1] : g[0];     // a body walks or runs: in between the feet slide
     this.wx = Math.sin(yaw) * speed; this.wz = Math.cos(yaw) * speed;
     if (speed > 0.2) { this.wyaw = yaw; this.wturn = 1; }
   }
@@ -270,23 +271,29 @@ export class Enemy {
   }
 
   // ------------------------------------------------------------ blows
+  // No wish of its brain takes it above that.
+  get top() { return this.def.slow ? this.def.run * (this.hunter ? SENT : 1) : Infinity; }
+  // As fast as it goes.
+  get fast() { return this.def.slow ? this.top : this.def.run; }
+  // How long an arm takes to go up, for this one and tonight.
+  get tempo() { return Math.max(this.def.slow || 1, this.weak ? 1.2 : 1) * this.director.tempo; }
   // Starts a blow if the Director allows it. o: {hold, feint, mirror, clip, k (tempo), bite, reach, aim, free}
   attack(name, o = null) {
     const base = this.blows[name];
     if (!base || this.blow || this.act || this.phase !== 'free' || this.fright > 0 || !this.alive) return false;
-    const k = (o?.k ?? 1) * (this.weak ? 1.2 : 1) * this.director.tempo;
+    const k = (o?.k ?? 1) * this.tempo;
     const wind = base.wind * k + (o?.hold ?? 0);
     if (!o?.free && !this.director.may(this, wind)) return false;
     const b = this._b, m = b.move = b.move && b.name === name ? b.move : Object.create(base);
     const mirror = o?.mirror ?? false;
     m.clip = o?.clip || base.clip || name; m.name = name;
-    m.wind = wind; m.bite = b.bite = base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1);
+    m.wind = wind; m.bite = b.bite = base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1) * (this.def.slow ? HEAVY : 1);
     m.reach = base.reach; m.mirror = mirror;
     m.hands = this.armed ? null : mirror ? (base.hands === 'L' ? 'R' : base.hands === 'both' ? 'both' : 'L') : base.hands || 'R';
     b.name = name; b.t = 0; b.stage = 'wind'; b.wind = wind; b.hit = base.hit; b.end = base.end * (o?.end ?? 1);
     b.tell = Math.min(base.tell || 0.24, wind * 0.62); b.feint = o?.feint ? wind * this.rng.range(0.5, 0.62) : 0;
     b.locked = false; b.landed = false; b.touched = 0; b.leap = !!base.leap; b.step = o?.step ?? base.step; b.dist = 0; b.gone = 0; b.lead = o?.lead ?? 0.35; b.spin = o?.spin ?? 1; b.swung = false; b.released = false;
-    b.yaw = this.yaw; b.late = 0; b.after = 0; b.creep = o?.creep ?? 0; b.weaponDef = this.weaponDef(); b.serial = ++swings; b.moved = 0;
+    b.yaw = this.yaw; b.late = 0; b.after = 0; b.creep = Math.min(o?.creep ?? 0, this.top); b.weaponDef = this.weaponDef(); b.serial = ++swings; b.moved = 0;
     m.wild = WILD.has(name) || !!base.wild; m.crush = CRUSH.has(name);
     b.lands = b.hit * (LANDS[name] ?? LAND); b.cued = false; this.due = wind + b.lands;
     this.blow = b;

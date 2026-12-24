@@ -82,12 +82,12 @@ export class Flayed extends Brain {
     }
     this.stumble(dt, 0.25, 0.75, e.weak ? CLUMSY : PACES, 0.75);
     const near = clamp((e.d - 2) / 4);
-    this.chase(e.def.run * (e.weak ? 0.82 : 1) * (e.d > 9 ? 1 : this.pace), this.drift * (0.25 + 0.75 * near), dt);
+    this.chase(e.fast * (e.weak ? 0.82 : 1) * (e.d > 9 ? 1 : this.pace), this.drift * (0.25 + 0.75 * near), dt);
   }
   // Past your shoulder, then back.
   pass(dt) {
     const e = this.e;
-    e.run(this.round(e.yawTo + this.side * clamp(1.1 + (2.2 - e.d) * 0.9, 0.9, 2.2), dt), e.def.run);
+    e.run(this.round(e.yawTo + this.side * clamp(1.1 + (2.2 - e.d) * 0.9, 0.9, 2.2), dt), e.fast);
     if (this.t > this.until) { this.side = -this.side; this.go('halt', this.rng.range(0.05, 0.2)); }
   }
   // Dead stop. The arms go on for a moment.
@@ -103,7 +103,7 @@ export class Flayed extends Brain {
   // Your blade starts. Now and then the whole body jolts backwards, all at once, and it is you who are too short.
   jolt(p) {
     const e = this.e, h = this.ctx.hero; if (h.phase === this.seen) return false; this.seen = h.phase;
-    if (h.phase !== 'wind' || e.d > 2.7 || e.weak || e.legs < 2 || !this.rng.chance(p)) return false;
+    if (h.phase !== 'wind' || e.d > 2.7 || e.weak || e.def.slow || e.legs < 2 || !this.rng.chance(p)) return false;
     this.go('jerk', this.rng.range(0.24, 0.32)); return true;
   }
   jerk(dt) {
@@ -156,7 +156,7 @@ export class Flayed extends Brain {
       if (this.rng.chance(0.4) && this.fidgets()) return;
       if (this.rng.chance(0.5)) { e.director.voice(e, 'idle'); }
     }
-    if (this.t > this.until && this.t > 0.2) this.decide();
+    if (this.t > this.until && this.t > 0.2 && !(e.masked && this.t < 5)) this.decide();       // from where the player does not see it, it cannot strike: it comes out first
   }
 
   fidgets() { this.e.gesture('scratch', this.rng.range(0.5, 1), { then: 'wait', face: 0.6 }); return true; }
@@ -230,26 +230,27 @@ export class FraisF extends Flayed {
     const e = this.e, h = this.ctx.hero, back = this.behind;
     e.watch();
     if (this.jolt(0.6)) return;
-    if (e.d > 6.2 || !e.los) { this.stumble(dt, 0.2, 0.6, PACES, 0.8); this.chase(e.def.run * this.pace, this.drift, dt); return; }
+    if (e.d > 6.2 || !e.los) { this.stumble(dt, 0.2, 0.6, PACES, 0.8); this.chase(e.fast * this.pace, this.drift, dt); return; }
     this.stumble(dt, 0.3, 0.9, [1, 1, 0.8, 0.15], 0.3);
     const busy = this.heroBusy || e.director.pressure(e) > 0;
-    this.circle(this.ring, e.def.run * 0.78 * this.pace, this.side, dt);
+    this.circle(this.ring, e.fast * 0.78 * this.pace, this.side, dt);
     if (e.d < 4) e.faceHero();
     if (this.t < 0.35) return;
     if ((back > 1.75 || busy || this.t > this.patience) && e.d < 5.2) { this.go('rush', 1.2); }
   }
-  // Straight at you, from the side you left open.
+  // Straight at you, from the side you left open. However long it takes her.
+  on_rush() { if (this.e.def.slow) this.until = Math.max(this.until, this.e.d / this.e.fast + 0.5); }
   rush(dt) {
     const e = this.e;
-    this.chase(e.def.run, this.side * 0.18 * clamp(e.d - 2), dt);
+    this.chase(e.fast, this.side * 0.18 * clamp(e.d - 2), dt);
     if (e.d < 1.6) { if (e.attack(this.claw, { ...this.hand(this.claw), lead: 0.5 })) return; this.go('flee', 0.45); return; }
-    if (e.d < 3 && e.d > 2 && this.rng.chance(dt * 5)) { if (e.attack('lunge', { ...this.hand('lunge'), lead: 0.5 })) return; }
+    if (e.d < 3 && e.d > 2 && this.rng.chance(dt * (e.def.slow ? 1.6 : 5))) { if (e.attack('lunge', { ...this.hand('lunge'), lead: 0.5 })) return; }
     if (this.t > this.until) this.go('flee', 0.5);
   }
   back() { if (this.rng.chance(0.65)) this.go('rush', 0.9); else this.go('stalk'); }
   flee(dt) {
     const e = this.e;
-    e.run(this.round(e.yawTo + Math.PI + this.side * 0.55, dt), e.def.run * 0.9);
+    e.run(this.round(e.yawTo + Math.PI + this.side * 0.55, dt), e.fast * 0.9);
     if (this.t > this.until || e.d > 4.6) this.go('stalk');
   }
   wait() { this.go('stalk'); }

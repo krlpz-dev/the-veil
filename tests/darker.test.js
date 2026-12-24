@@ -16,7 +16,7 @@ function empty(...ids) {
 }
 // Somebody who stands there, far metres in front of him. mind: false, and he does nothing at all.
 function dead(g, far, { type = 'gueux', side = 0, hp = 50, mind = false, weapon = null } = {}) {
-  const h = g.ctx.hero, e = g.ctx.director.add({ type, x: h.x + side, z: h.z - far, yaw: 0, group: 1, trigger: 'near', weapon }); if (!mind) { e.brain.step = () => {}; e.suspect = () => false; } e.hp = e.maxHp = hp; run(g, 0.35); return e;
+  const h = g.ctx.hero, e = g.ctx.director.add({ type, x: h.x + side, z: h.z - far, yaw: 0, group: 1, trigger: 'near', weapon }); if (!mind) { e.brain.step = e.brain.hurt = () => {}; e.suspect = () => false; } e.hp = e.maxHp = hp; run(g, 0.35); return e;
 }
 const cast = (g, i = 0, s = 0) => { g.ctx.input.sim.cast(i); run(g, s); }, spell = (g, id) => g.ctx.magic.known.find((t) => t.id === id), far = (g, e) => Math.hypot(e.x - g.ctx.hero.x, e.z - g.ctx.hero.z);
 const heard = (name) => { const l = [], off = bus.on(name, (e) => l.push(e)); return { l, off }; };

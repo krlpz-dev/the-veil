@@ -4,6 +4,8 @@ import { bus } from '../src/core/bus.js';
 import { makeRng } from '../src/core/rng.js';
 import { generateZone } from '../src/world/generate.js';
 import { Sim, duel, yard, trunks, descend } from '../sandbox/ai/sim.js';
+import { ENEMIES } from '../src/data/enemies.js';
+import { PACE } from '../src/actors/player.js';
 import { Rules } from '../sandbox/ai/rules.js';
 
 const DT = 1 / 120;
@@ -115,6 +117,13 @@ test('a body walks or runs, nothing in between', () => {
     for (let v = 0.3; v < 5; v += 0.1) { e.run(0, v); const w = Math.hypot(e.wx, e.wz); assert.ok(w <= a + 1e-6 || w >= b - 1e-6, `${type} at ${w}`); }
     s.dispose();
   }
+});
+
+test('the dead are slower than he walks, those of the Void and the nobles are not', () => {
+  const fastest = (type, spawn) => { let top = 0; for (const seed of [3, 4]) { const s = alone(type, { seed, spawn, z: 9 }), e = s.ctx.enemies[0]; s.hero.light = 1e6; run(s, 9, () => { if (!e.blow) top = Math.max(top, Math.hypot(e.mx, e.mz)); }); s.dispose(); } return top; };
+  for (const type of ['frais', 'frais_f', 'gueux', 'bouclier', 'moignon', 'ancien', 'garde']) { const v = fastest(type); assert.ok(v > 1 && v < PACE.walk - 0.1, `${type} at ${v.toFixed(2)}`); assert.ok(ENEMIES[type].run > PACE.walk * PACE.back, type + ' never reaches who steps back'); }
+  for (const type of ['longues', 'gueule', 'courtisan', 'precedent']) { const v = fastest(type); assert.ok(v > PACE.walk, `${type} at ${v.toFixed(2)}`); }
+  const sent = fastest('frais', { hunter: true }); assert.ok(sent > PACE.walk && sent < 2.8, 'sent by the Void at ' + sent.toFixed(2));
 });
 
 test('the last mood of the noble: the court goes dark, comes back while he strikes, stays when he is dead', () => {

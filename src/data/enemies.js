@@ -4,10 +4,11 @@
 // tell: seconds before the dangerous part when the eyes flare. From that instant the direction is locked: the flare never lies, a feint has none.
 // push: how hard it throws him back (m/s, a ninth of it in metres). dmg: what the same blow does to another corpse (friendly fire). blast: radius of the shock on the ground. hands: which hand strikes when unarmed.
 // of: who he was before he was that one: how he is laid to rest, what is in his pockets, his throat. wears: what is strapped to him (gear.json). iron: how many light blows his shield takes before nothing is left of it. grown: what he holds has gone into his arm. tint: the colour of what he is made of. ravaged: how much of his face is open.
+// slow: the dead do not hurry. Nothing takes them above `run`, less than he walks and more than he walks backwards; their arms take that much longer to go up, and what falls is heavier (HEAVY, actors/enemy.js). Those of the Void, the nobles and the animals have none of it.
 // acc, brake: how fast weight starts and stops (m/s2). gaits: fastest walk and slowest run of this body, nothing in between. fov: half angle of the eyes. ears: 1 hears a run at 5 m. budget: what it costs in a place.
 export const ENEMIES = {
   frais: {
-    char: 'frais', height: 1.72, hp: 1.15, walk: 0.8, run: 4.3, gaits: [1.5, 2.4], acc: 15, brake: 24, turn: 7, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1,
+    char: 'frais', height: 1.72, hp: 1.15, walk: 0.8, run: 1.3, slow: 1.2, gaits: [1.5, 2.4], acc: 15, brake: 24, turn: 5, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1,
     blows: {
       claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.37, dmg: 0, hands: 'R', tell: 0.24 },
       lunge: { near: 1.7, far: 2.9, reach: 2.6, wind: 0.55, hit: 0.3, end: 0.95, step: 2.3, bite: 0.42, dmg: 0, hands: 'both', tell: 0.26, leap: true },
@@ -15,7 +16,7 @@ export const ENEMIES = {
     voice: 'flayed',
   },
   frais_f: {
-    char: 'frais_f', height: 1.66, hp: 1, walk: 0.9, run: 4.9, gaits: [1.5, 2.7], acc: 20, brake: 26, turn: 9, radius: 0.3, mass: 0.85, poise: 0, sight: 8.5, fov: 1.13, ears: 1.1, budget: 1.2,
+    char: 'frais_f', height: 1.66, hp: 1, walk: 0.9, run: 1.45, slow: 1.15, gaits: [1.5, 2.7], acc: 20, brake: 26, turn: 6.5, radius: 0.3, mass: 0.85, poise: 0, sight: 8.5, fov: 1.13, ears: 1.1, budget: 1.2,
     blows: {
       claw2: { near: 0, far: 1.7, reach: 1.1, wind: 0.38, hit: 0.13, end: 0.55, step: 0.8, bite: 0.34, dmg: 0, hands: 'L', tell: 0.22 },
       lunge: { near: 1.8, far: 3.2, reach: 3, wind: 0.5, hit: 0.3, end: 0.9, step: 2.7, bite: 0.38, dmg: 0, hands: 'both', tell: 0.25, leap: true },
@@ -24,7 +25,7 @@ export const ENEMIES = {
   },
   // Those who still have their clothes on, and in their hands what they worked with. The tool decides how they come: game/ai/gueux.js.
   gueux: {
-    char: 'gueux', height: 1.8, hp: 1.3, walk: 0.85, run: 4.1, gaits: [1.5, 2.4], acc: 14, brake: 22, turn: 6.5, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.6,
+    char: 'gueux', height: 1.8, hp: 1.3, walk: 0.85, run: 1.3, slow: 1.2, gaits: [1.5, 2.4], acc: 14, brake: 22, turn: 4.8, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.6,
     weapons: ['serpe', 'troncon', 'gourdin', 'fourche', 'faux', 'beche'],
     // By tool: how it is carried between two blows, whether it needs both hands, the blow that comes first, how often a second one follows, where the iron is at the end,
     // the distance it keeps (none: it does not keep any) and how fast it steps back; then for each blow [nearest, farthest, how often].
@@ -51,7 +52,7 @@ export const ENEMIES = {
   },
   // Half a shield on his left arm and nothing in the other hand. He does not strike. He comes on, and what he shoves goes where he wants: game/ai/bearer.js.
   bouclier: {
-    of: 'gueux', char: 'gueux', height: 1.8, hp: 1.5, walk: 0.85, run: 4, gaits: [1.5, 2.4], acc: 9, brake: 18, turn: 6.5, radius: 0.34, mass: 1.3, poise: 1, sight: 8, fov: 1.13, ears: 1, budget: 2,
+    of: 'gueux', char: 'gueux', height: 1.8, hp: 1.5, walk: 0.85, run: 1.25, slow: 1.2, gaits: [1.5, 2.4], acc: 9, brake: 18, turn: 5.5, radius: 0.34, mass: 1.3, poise: 1, sight: 8, fov: 1.13, ears: 1, budget: 2,
     wears: ['shield', 'shield_half'], iron: 2,
     blows: {
       bash: { near: 0, far: 1.9, reach: 1.1, wind: 0.5, hit: 0.13, end: 0.75, step: 0.95, bite: 0.16, dmg: 0.12, hands: 'L', tell: 0.26, push: 26, board: true },
@@ -60,9 +61,9 @@ export const ENEMIES = {
     },
     voice: 'flayed',
   },
-  // The end of a blade has gone into his forearm and does not come out any more. There is no hand left: he uses it as it is. Short, faster than all the others, and one can take it from him for good.
+  // The end of a blade has gone into his forearm and does not come out any more. There is no hand left: he uses it as it is. Short, sooner back than all the others, and one can take it from him for good.
   moignon: {
-    of: 'frais', char: 'frais', height: 1.72, hp: 1, walk: 0.8, run: 4.3, gaits: [1.5, 2.4], acc: 16, brake: 25, turn: 7.5, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.4,
+    of: 'frais', char: 'frais', height: 1.72, hp: 1, walk: 0.8, run: 1.3, slow: 1.15, gaits: [1.5, 2.4], acc: 16, brake: 25, turn: 5.4, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.4,
     weapons: ['troncon'], wears: ['wrap'], grown: true,
     blows: {
       slit: { near: 0, far: 1.8, reach: 1.5, wind: 0.34, hit: 0.11, end: 0.44, step: 0.8, bite: 0.36, dmg: 0.6, tell: 0.2, clip: 'claw1' },
@@ -87,7 +88,7 @@ export const ENEMIES = {
     voice: 'flayed',
   },
   ancien: {
-    char: 'ancien', height: 1.82, hp: 2.4, walk: 1.25, run: 2.6, acc: 6, brake: 10, turn: 4.5, radius: 0.34, mass: 0.9, poise: 1, sight: 9, fov: 1.3, ears: 1.25, budget: 3,
+    char: 'ancien', height: 1.82, hp: 2.4, walk: 1.05, run: 1.4, slow: 1.15, acc: 6, brake: 10, turn: 3.8, radius: 0.34, mass: 0.9, poise: 1, sight: 9, fov: 1.3, ears: 1.25, budget: 3,
     weapons: ['epee_rouillee', 'hachette', 'lance'],
     // By weapon: the distance it keeps, how fast it steps back, where the iron is at the end of a blow, and for each blow [nearest, farthest, how often].
     habits: {
@@ -104,7 +105,7 @@ export const ENEMIES = {
   },
   // Black bones in what is left of an armour. He stood guard there and he still does, very straight, his sword above his head. He waits, he steps back, and it falls on whoever follows him: game/ai/garde.js.
   garde: {
-    of: 'ancien', char: 'ancien', height: 1.86, hp: 2, walk: 1.15, run: 2.4, acc: 6, brake: 11, turn: 4.2, radius: 0.34, mass: 1.15, poise: 2, sight: 10, fov: 1.3, ears: 1.25, budget: 3.4,
+    of: 'ancien', char: 'ancien', height: 1.86, hp: 2, walk: 1, run: 1.3, slow: 1.15, acc: 6, brake: 11, turn: 3.8, radius: 0.34, mass: 1.15, poise: 2, sight: 10, fov: 1.3, ears: 1.25, budget: 3.4,
     weapons: ['epee_rouillee'], wears: ['helm', 'plate', 'greave', 'bracer'], tint: [0.34, 0.35, 0.4],
     habits: { epee_rouillee: { range: 2.75, back: 1.32, end: 1.35, chop: [0, 2.6, 5], slash: [0, 2.3, 2], thrust: [1.7, 3.1, 1] } },
     blows: {

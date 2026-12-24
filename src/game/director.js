@@ -140,7 +140,12 @@ export class Director {
     for (const e of L) {
       e.masked = e.alive && e.aware && e.d < 6.5 && this.masked(e.x, e.z); if (!e.masked) continue;
       const a = Math.atan2(e.x - h.x, e.z - h.z);
-      for (let k = 0.3; k < 2 && !e.spread; k += 0.35) for (let s = -1; s < 2; s += 2) if (!this.masked(h.x + Math.sin(a - s * k) * e.d, h.z + Math.cos(a - s * k) * e.d)) { e.spread = s; break; }
+      let shut = 0;                                                        // the shorter side, but through a wall
+      for (let k = 0.3; k < 2 && !e.spread; k += 0.35) for (let s = -1; s < 2 && !e.spread; s += 2) {
+        const x = h.x + Math.sin(a - s * k) * e.d, z = h.z + Math.cos(a - s * k) * e.d; if (this.masked(x, z)) continue;
+        if (this.kit.lineOfSight(e.x, e.z, x, z, this.ctx.world) === false) shut ||= s; else e.spread = s;
+      }
+      e.spread ||= shut;
     }
     this.reveal();
     if (this.crowd < 2) return;

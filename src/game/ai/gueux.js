@@ -39,7 +39,7 @@ export class Gueux extends Flayed {
   reap(dt) {
     const e = this.e; e.watch();
     if (e.los && e.d < this.habit.mow[1] - 0.15 && this.t > 0.12) { this.decide(); return; }
-    this.chase(e.d > 6.5 ? e.def.run : 1.5, 0, dt);
+    this.chase(e.d > 6.5 ? e.fast : 1.5, 0, dt);
   }
 
   // --- the fork: behind its points
@@ -60,7 +60,7 @@ export class Gueux extends Flayed {
   // You come straight at the points. They leave now, for the place where you will be.
   meets() {
     const e = this.e, v = e.closing; if (v < 1.4 || e.d > 4.6 || e.now < this.metAt) return false;
-    const d = e.d - v * (e.blows.stab.wind * e.director.tempo + 0.05); if (d > this.habit.stab[1] - 0.5) return false;
+    const d = e.d - v * (e.blows.stab.wind * e.tempo + 0.05); if (d > this.habit.stab[1] - 0.5) return false;
     this.metAt = e.now + this.rng.range(0.5, 1.2); return this.rng.chance(0.5 + 0.4 * this.nerve) && this.strike('stab', { lead: 0.1 });
   }
   // Points level, straight ahead. The closer it is the less it can turn: a step aside, and it goes by.
@@ -68,9 +68,9 @@ export class Gueux extends Flayed {
   rush(dt) {
     const e = this.e, h = this.habit; if (!h) { this.go('hunt'); return; }
     e.watch(); this.line += clamp(wrapPi(e.yawTo - this.line), -1, 1) * Math.min(1, dt * (e.d > 4.5 ? 4 : e.d > 3 ? 1.6 : 0.5));
-    if (Math.hypot(e.vx, e.vz) > 2.4 && !e.kit.lineOfSight(e.x, e.z, e.x + Math.sin(e.yaw) * POINTS, e.z + Math.cos(e.yaw) * POINTS, e.ctx.world, 1)) { this.sticks(); return; }
-    e.run(this.line, e.def.run);
-    if (this.t > 0.2 && e.d < 3.4 && Math.abs(e.off) < 0.4 && e.attack('stab', { creep: e.def.run, lead: 0.2, k: 0.8, step: 1.3 })) return;
+    if (Math.hypot(e.vx, e.vz) > e.fast * 0.6 && !e.kit.lineOfSight(e.x, e.z, e.x + Math.sin(e.yaw) * POINTS, e.z + Math.cos(e.yaw) * POINTS, e.ctx.world, 1)) { this.sticks(); return; }
+    e.run(this.line, e.fast);
+    if (this.t > 0.2 && e.d < 3.4 && Math.abs(e.off) < 0.4 && e.attack('stab', { creep: e.fast, lead: 0.2, k: 0.8, step: 1.3 })) return;
     if (Math.abs(wrapPi(e.yawTo - this.line)) > 1.1 && (this.gone += dt) > 0.28) { this.go('halt', this.rng.range(0.3, 0.6)); return; }      // it has gone past
     if (this.t > 3) this.go('poise');
   }

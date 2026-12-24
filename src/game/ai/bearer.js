@@ -4,7 +4,7 @@ import { Gueux } from './gueux.js';
 // Half a shield, and nothing in the other hand. He does not run and he does not strike: he comes on, and he shoves.
 // Where he shoves is not left to chance: where there is no ground any more, or into the arms of the others. So he comes from the other side, and one has the time to see it.
 // He turns slowly behind his iron. The way past him is on the side, or under it, or through it: it does not last.
-const PACE = 1.4, TURNS = 0.15, SPIN = 0.2;          // metres per second, and shares of the speed at which this body can turn: while he comes, while he shoves
+const PACE = 1.2, TURNS = 0.15, SPIN = 0.2;          // metres per second, and shares of the speed at which this body can turn: while he comes, while he shoves
 const NEAR = 1.75, WIDE = 1.1, EVERY = 0.4, LINED = 0.5, WAITS = 1.1;             // metres: from where he shoves; radians: how far from the straight line he walks to come from where he wants; seconds between two looks round; radians: when it is good enough; seconds he goes on trying for something better
 const ROOM = [0.5, 0.9, 1.4, 2, 2.7], ARMS = 4, SHOVED = { pushed: true };                // metres behind you: where he looks for the edge, and how far another one still counts
 
