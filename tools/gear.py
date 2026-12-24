@@ -142,7 +142,7 @@ def page(isles):
         lo, hi = wp.ROWS[n]
         m = (v >= lo - .004) & (v < hi + .004)
         out[m] = c[m]
-    out[226:232] = lin(.010, .009, .008) + (np.linspace(0, 1, S) ** 2.4)[:, None] * lin(.54, .50, .40)
+    out[226:232] = lin(.010, .009, .008) + (np.clip(np.linspace(0, S / 72, S), 0, 1) ** 2.4)[:, None] * lin(.54, .50, .40)      # short: from afar a long one would be read blurred
     for n, c in isles.items():
         x, y, w, h = ISLES[n]
         out[y:y + h, x:x + w] = c
@@ -157,8 +157,8 @@ def isle(n, s, t):
 
 # ---- a sheet of iron bent round somebody ----
 
-def sheet(t, P, UV, on, thick=.006, back='iron', lip=.0, close=False):
-    """P (rows, columns, 3): the outside; on (rows-1, columns-1): which of its fields are there. The inside is the same thing a little closer, in the dark"""
+def sheet(t, P, UV, on, thick=.006, back='iron', lip=.0, close=False, cut=None):
+    """P (rows, columns, 3): the outside; on (rows-1, columns-1): which of its fields are there. The inside is the same thing a little closer, in the dark. cut (rows, columns): it is torn where that goes under nothing, across the fields"""
     m, n = P.shape[:2]
     gu, gv = np.gradient(P, axis=1), np.gradient(P, axis=0)
     N = norm(np.cross(gu, gv))
@@ -185,7 +185,36 @@ def sheet(t, P, UV, on, thick=.006, back='iron', lip=.0, close=False):
                     b %= n - 1
                 if not (0 <= a < m - 1 and 0 <= b < n - 1 and on[a, b]):
                     rim.append((e, NN[e[0]] * 0 + (P[i, j] + P[i + 1, j + 1]) / 2))
-    t.add(F0, UV.reshape(-1, 2), out)
+    UV = UV.reshape(-1, 2)
+    if cut is not None:
+        G, more, new, tears = cut.ravel(), {}, [], []
+        def at(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in more:
+                more[k] = len(F0) + len(new)
+                new.append((k, G[k[0]] / (G[k[0]] - G[k[1]])))
+            return more[k]
+        def torn(F, edges):
+            left = []
+            for f in F:
+                q, e = [], []
+                for a, b in zip(f, f[1:] + f[:1]):
+                    if G[a] > 0:
+                        q.append(a)
+                    if (G[a] > 0) != (G[b] > 0):
+                        q.append(at(a, b))
+                        e.append(q[-1])
+                left += [(q[0], q[i], q[i + 1]) for i in range(1, len(q) - 1)]
+                if edges and e:
+                    tears.append((e, [k for k in f if G[k] <= 0]))
+            return left
+        f3 = lambda F: [tuple(int(k) for k in f) for f in F]
+        out, inn = torn(f3(out), True), torn(f3(inn), False)
+        rim = [((a, b), c) for (a, b), c in rim if G[a] > 0 and G[b] > 0]
+        i, u = np.array([k for k, _ in new]), np.array([u for _, u in new])[:, None]
+        F0, F1, UV = (np.concatenate([X, X[i[:, 0]] * (1 - u) + X[i[:, 1]] * u]) for X in (F0, F1, UV))
+        rim += [((e[0], e[1]), 2 * F0[e].mean(0) - F0[k].mean(0)) for e, k in tears]
+    t.add(F0, UV, out)
     lo, hi = wp.ROWS[back]
     d = np.stack([(F1[:, 0] + F1[:, 2]) * .6 + .2, lo + (hi - lo) * (.5 + .45 * np.sin(F1[:, 1] * 9))], 1)
     t.add(F1, d, inn)
@@ -627,47 +656,36 @@ def great_helm(b):
     q = c + lin(np.sin(np.radians(58)) * .9, .42, np.cos(np.radians(58)) * .9) * .12  # where the blow came
     P -= D * (.016 * np.exp(-((P - q) ** 2).sum(2) / .05 ** 2))[..., None]
     a, f = np.degrees((th[:-1] + th[1:]) / 2)[None, :], np.degrees((ph[:-1] + ph[1:]) / 2)[:, None]
-    f0 = np.interp(a, [-14, -7, 0, 9, 18, 28, 38, 48, 58, 68, 80], [-30, 8, 42, 60, 50, 66, 48, 57, 30, 8, -24])   # the edge of what is missing goes up and down, and as far as the brow: he is looked at from above
-    gone = (a > -12) & (a < 78) & (f < f0)
+    A, B = np.degrees(TH), np.degrees(PH)
+    f0 = np.interp(A, [-20, -12, -6, 1, 5, 14, 24, 33, 45, 54, 60, 70, 82], [-44, -22, 14, 18, 50, 42, 64, 60, 38, 44, 22, 14, -30])   # the edge of what is missing goes up and down, and as far as the brow: he is looked at from above
+    torn = np.maximum(B - f0, 3 * np.maximum(-19 - A, A - 80))
     slit = (a > -46) & (a < -9) & (f > -4) & (f < 9)
     under = (abs(a) < 26) & (f < -58)
-    on = ~(gone | slit | under)
+    on = ~(slit | under)
     cheek = (a > -64) & (a < 0) & (f < np.interp(a, [-64, -40, -18, 0], [4, 20, 30, 24]))
     s, v = (TH + np.pi) / (2 * np.pi), 1 - (PH - ph[0]) / (ph[-1] - ph[0])
     # its page is that of the pointed helmet: the holes of that one are not marked on it
     uv = isle('helm', s, v)
-    whole, part = (sheet(Thing(), P, uv, on & m, .008, close=True) for m in (~cheek, cheek))
+    whole, part = (sheet(Thing(), P, uv, on & m, .008, close=True, cut=torn) for m in (~cheek, cheek))
     return dict(knight_helm=(whole, 2.4), knight_cheek=(part, .7)), 'Head', 'head'
 
 
 def skull(b):
-    """what is under that helmet: a dry skull, drawn on the shape of the head it takes the place of. What makes a skull from afar is larger than it should be: the eyes, the nose, the teeth"""
+    """what is under that helmet: the skull of a man, put where his head is. tools/skull.npz is the one Vladimir Petkovic has given to everybody (CC0, KhronosGroup/glTF-Sample-Assets, ScatteringSkull), with fewer faces, more of them left around the mouth; l: how much light gets there"""
+    z = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skull.npz'))
+    V, F, l = z['V'] / 20000., z['F'].astype(int), z['l'] / 255.
+    s, k = np.sin(np.radians(15)), np.cos(np.radians(15))                              # it was lying on its jaw: he looks in front of him
+    V = np.stack([V[:, 0], V[:, 1] * k - V[:, 2] * s, V[:, 1] * s + V[:, 2] * k], 1)
+    V = (V - (V.min(0) + V.max(0)) / 2) / np.ptp(V, axis=0)
+    x, y, step = np.abs(V[:, 0]), V[:, 1], lambda a, b, v: np.clip((v - a) / (b - a), 0, 1)
+    eyes = step(.005, .05, .44 - .4 * (x - .1) - V[:, 2]) * step(1.3, 1.08, np.hypot((x - .25) / .18, (y - .05) / .125))
+    nose = step(0, .035, .41 - V[:, 2]) * step(1.2, .95, np.hypot(x / .09, (y + .05) / .11))
     head = b.V[(b.seg == SI['head']) & (b.V[:, 1] > b.joint('Head')[1] - .02)]
-    lo, hi = np.percentile(head, 2, axis=0), np.percentile(head, 98, axis=0)
-    c = lin((lo[0] + hi[0]) / 2, b.joint('Head')[1] + .125, (lo[2] + hi[2]) / 2 - .004)
-    a = np.concatenate([np.arange(-180, -84, 16), np.arange(-84, 85, 4.), np.arange(100, 181, 16)])
-    f = np.concatenate([[-78, -68, -60], np.arange(-54, 45, 4.), np.arange(50, 91, 10.)])
-    A, F = np.meshgrid(a, f)
-    th, ph = np.radians(A), np.radians(F)
-    D = np.stack([np.cos(ph) * np.sin(th), np.sin(ph), np.cos(ph) * np.cos(th)], 2)
-    R = gaussian_filter(np.maximum(reach(head, c, D.reshape(-1, 3), 24).reshape(A.shape), .082), (1, 1.5))
-    R[:, -1] = R[:, 0] = (R[:, -1] + R[:, 0]) / 2
-    spot = lambda x, y, w, h: np.exp(-(((np.abs(A) - x) / w) ** 2 + ((F - y) / h) ** 2) ** 2)      # the same on both sides
-    eyes, nose, hollow, bones = spot(26, 6, 18, 16), spot(0, -16, 9, 10) * np.where(F > -8, .6, 1), spot(50, -34, 17, 13), spot(44, -11, 16, 7)
-    mouth = (np.abs(A) < 34) & (F < -28) & (F > -46)
-    gap = mouth & (np.abs(F + 38) < 1.5)
-    R = R + .004 + .007 * bones + .006 * spot(22, 23, 22, 6) - .026 * eyes - .018 * nose - .016 * hollow - .004 * mouth
-    R = R * (1 - .16 * np.clip((np.abs(A) - 60) / 40, 0, 1) * np.clip(-(F + 5) / 35, 0, 1))      # there is no neck
-    P = c + D * R[..., None]
-    old = np.random.default_rng(4)
-    l = .86 + .10 * gaussian_filter(old.normal(size=A.shape), 1.6) / .18 * np.clip((60 - F) / 30, 0, 1) - .10 * np.clip(-F / 60, 0, 1)
-    l = l - .20 * (mouth & (np.round(A / 4) % 2 == 0)) - .5 * gap
-    l = l * (1 - .55 * hollow) * (1 - np.clip(1.25 * eyes, 0, 1)) * (1 - np.clip(1.25 * nose, 0, 1))
-    l[:, -1] = l[:, 0]
-    n = len(a)
-    q = (np.arange(len(f) - 1)[:, None] * n + np.arange(n - 1)).ravel()
-    t = Thing()                                                                        # nobody sees the inside
-    t.add(P.reshape(-1, 3), np.stack([.02 + .96 * np.clip(l, 0, 1), np.full(l.shape, BONE)], 2).reshape(-1, 2), np.concatenate([np.stack(k, 1) for k in ((q, q + 1, q + n), (q + 1, q + n + 1, q + n))]))
+    lo, hi = head.min(0), head.max(0)
+    V = V * (hi - lo) * [1.06, 1.06, 1.05] + (lo + hi) / 2 + [0, 0, .006]
+    l = np.clip((l - .25) / .65, 0, 1) ** 1.6 * (1 - .97 * np.maximum(eyes, nose) * (V[:, 2] > (lo + hi)[2] / 2))      # the night is in its eyes and in its nose: from where one sees him, that is what makes a skull
+    t = Thing()
+    t.add(V, np.stack([(2 + 70 * l) / S, np.full(len(l), BONE)], 1), F)
     return t
 
 

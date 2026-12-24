@@ -59,6 +59,6 @@ Built with [three.js](https://threejs.org). Everything else (steel, bodies, ligh
 - `src/ui`, `src/audio`: ink, threads and sound
 - `tools`: how the paintings, bodies and movements are prepared
 
-The body under the clothes comes from [MakeHuman](http://www.makehumancommunity.org) (CC0); what covers it was cut and sewn on it by `tools/wear_*.py`.
+The body under the clothes comes from [MakeHuman](http://www.makehumancommunity.org) (CC0); what covers it was cut and sewn on it by `tools/wear_*.py`. The skull of the dead knight is that of [Vladimir Petkovic](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ScatteringSkull) (CC0).
 
 Fonts: Jacquard, IM Fell English and the figures of EB Garamond, under the SIL Open Font License (see `public/assets/fonts`).

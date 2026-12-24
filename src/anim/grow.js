@@ -49,7 +49,7 @@ export const SHAPES = {
   },
   // A man of war who died standing guard. Nothing has taken hold of him: he was tall, he was broad, and he is still in his armour.
   chevalier: {
-    size: 1.2, thin: 1, kg: 170, moves: 'noble', fits: true, flesh: 'black',
+    size: 1.2, thin: 1, kg: 170, moves: 'noble', fits: true, flesh: 'black', skull: 0.55,
     long: both({ Spine02: 1.03, Spine01: 1.03, Spine: 1.02, neck: 0.86, UpLeg: 1.04, Leg: 1.04 }),
     wide: both({ Spine02: 1.14, Spine01: 1.12, Spine: 1.06, neck: 1.05, Shoulder: 1.1, Arm: 1.1, ForeArm: 1.08, Hand: 1.08, UpLeg: 1.06, Leg: 1.04 }),
   },
@@ -84,13 +84,13 @@ function frame(asset, how, other) {
 
 // The skin: each point goes with its bones, a little or a lot further from where they begin. Once for each set of clothes.
 function skin(asset, skel, how) {
-  const g = asset.geometry, { order, ibm } = asset, { along, across } = SHAPES[how]; if (!g) return null; const done = (g.userData.long ||= {}); if (done[how]) return done[how];
+  const g = asset.geometry, { order, ibm } = asset, { along, across, skull = 1 } = SHAPES[how]; if (!g) return null; const done = (g.userData.long ||= {}); if (done[how]) return done[how];
   const p = g.attributes.position, idx = g.attributes.skinIndex, w = g.attributes.skinWeight, out = new Float32Array(p.count * 3), I = ['getX', 'getY', 'getZ', 'getW'];
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let a = 0, b = 0, c = 0, all = 0;
     for (const get of I) {
-      const s = w[get](i); if (s <= 0) continue; const k = idx[get](i), j = order[k], m = k * 16; all += s;
-      qrot(V, 0, skel.bindQuat, j * 4, (ibm[m] * x + ibm[m + 4] * y + ibm[m + 8] * z + ibm[m + 12]) * across[j], (ibm[m + 1] * x + ibm[m + 5] * y + ibm[m + 9] * z + ibm[m + 13]) * along[j], (ibm[m + 2] * x + ibm[m + 6] * y + ibm[m + 10] * z + ibm[m + 14]) * across[j]);
+      const s = w[get](i); if (s <= 0) continue; const k = idx[get](i), j = order[k], m = k * 16, f = j === J.Head ? skull : 1; all += s;      // skull: what is left of his own head, where he wears a bare one over it (data/gear.json)
+      qrot(V, 0, skel.bindQuat, j * 4, (ibm[m] * x + ibm[m + 4] * y + ibm[m + 8] * z + ibm[m + 12]) * across[j] * f, (ibm[m + 1] * x + ibm[m + 5] * y + ibm[m + 9] * z + ibm[m + 13]) * along[j] * f, (ibm[m + 2] * x + ibm[m + 6] * y + ibm[m + 10] * z + ibm[m + 14]) * across[j] * f);
       a += (V[0] + skel.bindPos[j * 3]) * s; b += (V[1] + skel.bindPos[j * 3 + 1]) * s; c += (V[2] + skel.bindPos[j * 3 + 2]) * s;
     }
     out[i * 3] = a / all; out[i * 3 + 1] = b / all; out[i * 3 + 2] = c / all;
