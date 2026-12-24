@@ -16,7 +16,7 @@ const old = (o = {}) => ({ ...M.freshMeta(), runs: 40, deaths: 39, last: { step:
 const crowd = (n) => /meute|embuscade/.test(n.kind), at = (plan, f) => plan.steps.findIndex((l) => l.some(f));
 
 test('every place that is nowhere else has its scene, and nothing else draws it', () => {
-  for (const [key, { land, scene, kind, often }] of Object.entries(own)) { assert.ok([land].flat().some((l) => SCENES[l]?.[scene]), key); for (const l of [land].flat()) if (SCENES[l]?.[scene]) assert.equal(SCENES[l][scene].kinds.length, 0, key); assert.ok(kind && often > 0 && often <= 1, key); }
+  for (const [key, { land, scene, kind }] of Object.entries(own)) { assert.ok([land].flat().some((l) => SCENES[l]?.[scene]), key); for (const l of [land].flat()) if (SCENES[l]?.[scene]) assert.equal(SCENES[l][scene].kinds.length, 0, key); assert.ok(kind, key); }
 });
 
 test('it is one of the three, as often each, at the third place, or the fourth or fifth of a first life or when nobody wakes in its country, with nothing rare before it: for a new player and for whoever has met many', () => {

@@ -9,7 +9,7 @@ import { campNames } from './camps.js';
 import { defaultBudget } from './garrison.js';
 import { MEETS, suits } from '../data/meets.js';
 import { SIGNS, shown } from '../data/signs.js';
-import { FIRST as OPENS, PLACES, ROAD, SIGN, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
+import { EVENT, FIRST as OPENS, PLACES, ROAD, SIGN, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
@@ -108,9 +108,10 @@ function knight(steps, r) {
 // A place that is an event by itself (PLACES, src/data/seldom.js): one in a life at most, where there would have been a fight, and where nobody waits for him. Not among the first ones: he has to have become somebody.
 const GROWN = 4, staged = (n, key) => Object.assign(n, { rare: key, kind: PLACES[key].kind, scene: PLACES[key].scene, odd: 0, budget: 0 });
 function rare(steps, r, meta) {
+  if (!r.chance(EVENT)) return;
   const free = (n, { land, kind }) => n.biome === land && steps[n.place - 1].every((q) => q === n || q.kind !== kind) && (!CROWD.includes(kind) || CROWD.includes(n.kind) || ![n.place - 2, n.place].some((i) => steps[i]?.some((q) => CROWD.includes(q.kind)))) && FIGHTS.includes(n.kind) && !n.precedent && !n.trader && !n.meet && !n.knight && !n.sign;
   for (const key of r.shuffle(Object.keys(PLACES))) {
-    const { kind, often } = PLACES[key], l = steps.filter((s, i) => i >= GROWN && i < steps.length - 2 && s.some((n) => free(n, PLACES[key]))), roll = r.chance(often); if (!l.length || !roll || !longAgo(meta, 'place.' + key, 1)) continue;
+    const { kind } = PLACES[key], l = steps.filter((s, i) => i >= GROWN && i < steps.length - 2 && s.some((n) => free(n, PLACES[key]))); if (!l.length || !longAgo(meta, 'place.' + key, 1)) continue;
     const n = staged(r.pick(l).find((q) => free(q, PLACES[key])), key); for (const e of steps.flat().flatMap((q) => q.exits)) if (e.to === n.id) e.next = kind; return;
   }
 }

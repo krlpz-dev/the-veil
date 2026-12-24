@@ -25,28 +25,29 @@ const VIEW = { from: 8, most: 100, loose: 0.35 };
 export const AGAIN = 0.03;                                                        // one he has already seen: how often it comes back, where a new one would have come. Hardly ever: otherwise those that can happen anywhere would leave no room for the others
 export const nextView = (n, share) => n + Math.round((VIEW.from + (VIEW.most - VIEW.from) * clamp(share)) * between(n, 59, 1 - VIEW.loose, 1 + VIEW.loose));
 
-// Places that are an event by themselves: one of them in a life at most, and not again before ten others. land: in which country. under: how what lies below it is built. scene: src/world/scenes.<land>.js, with no kinds, so that it never comes otherwise. kind: what it becomes. often: in how many of the lives that cross that country, once it is long enough ago.
+// Places that are an event by themselves: one of them in a life at most, and not again before ten others. land: in which country. under: how what lies below it is built. scene: src/world/scenes.<land>.js, with no kinds, so that it never comes otherwise. kind: what it becomes.
 // The place has node.rare = its name. Nothing else happens there: nobody hunts him, nothing opens, nobody follows him in (run.js).
+export const EVENT = 0.4;                                                        // in how many of the lives one of them is on the way, however many of them there are. Two times out of three he does not get that far
 export const PLACES = {
-  // name: { land, scene, kind, often }
-  cercle: { land: 'foret', scene: 'cercle', kind: 'meute', often: 0.15 },                      // some of the flayed round a breach: game/circle.js
-  procession: { land: 'ruines', scene: 'cortege', kind: 'meute', often: 0.15 },      // they draw a great chest down the road (game/haul.js)
-  bras: { land: 'ruines', scene: 'bras', kind: 'meute', often: 0.15 },              // a sword held up over a heap of dead: src/game/heap.js
-  corde: { land: 'falaises', scene: 'treuil', kind: 'solitude', often: 0.15 },           // a rope over the edge, something heavy at the end of it, and an old windlass: src/game/winch.js
-  pont: { land: 'ruines', scene: 'pont', kind: 'meute', often: 0.15 },              // a chest in chains in the middle of a bridge, and a crowd that crosses it: src/game/bridge.js
-  derriere: { land: 'ruines', scene: 'derriere', kind: 'meute', often: 0.15 },      // a purse, and the one who comes after it: src/game/behind.js
-  cloche: { land: 'village', scene: 'tocsin', kind: 'meute', often: 0.15 },          // the bell that calls all those who lived there: src/game/bell.js
-  couronne: { land: 'cour', scene: 'trone', kind: 'meute', often: 0.15 },            // the gold circle on an empty throne, and those who look at it: src/game/crown.js
-  dormeurs: { land: 'village', scene: 'dormeurs', kind: 'silence', often: 0.15, under: 'crypte' },     // the whole village, asleep under a trapdoor (game/sleepers.js)
-  neige: { land: 'foret', scene: 'traces', kind: 'silence', often: 0.15 },             // somebody has left the path, in the snow, and bled (game/tracks.js)
-  cierge: { land: 'crypte', scene: 'cierge', kind: 'silence', often: 0.15 },             // a candle to be carried along a gallery of open graves (game/vigil.js)
-  regard: { land: 'falaises', scene: 'plateau', kind: 'meute', often: 0.15 },        // a bare plateau: when the wind drops, nobody may move (game/plateau.js)
-  arbre: { land: 'foret', scene: 'pendus', kind: 'meute', often: 0.15 },             // a great oak and those who hang from it: src/game/tree.js
-  cage: { land: 'cour', scene: 'bete', kind: 'meute', often: 0.15 },                 // something of the Void behind bars, and those who walk round it: src/game/cage.js
-  loups: { land: 'foret', scene: 'loups', kind: 'meute', often: 0.15 },                        // a pack, and what it has found: src/game/pack.js
-  creuser: { land: 'crypte', scene: 'tombe', kind: 'solitude', often: 0.15 },         // a man who digs a grave, and those his spade calls: src/game/digger.js
-  vivants: { land: 'village', scene: 'vivants', kind: 'solitude', often: 0.15 },     // two men who fight over an open chest: src/game/brawl.js
-  epee: { land: 'falaises', scene: 'epee', kind: 'solitude', often: 0.15 },          // a noblewoman on her knees, and a second sword: src/game/duel.js
+  // name: { land, scene, kind }
+  cercle: { land: 'foret', scene: 'cercle', kind: 'meute' },                      // some of the flayed round a breach: game/circle.js
+  procession: { land: 'ruines', scene: 'cortege', kind: 'meute' },      // they draw a great chest down the road (game/haul.js)
+  bras: { land: 'ruines', scene: 'bras', kind: 'meute' },              // a sword held up over a heap of dead: src/game/heap.js
+  corde: { land: 'falaises', scene: 'treuil', kind: 'solitude' },           // a rope over the edge, something heavy at the end of it, and an old windlass: src/game/winch.js
+  pont: { land: 'ruines', scene: 'pont', kind: 'meute' },              // a chest in chains in the middle of a bridge, and a crowd that crosses it: src/game/bridge.js
+  derriere: { land: 'ruines', scene: 'derriere', kind: 'meute' },      // a purse, and the one who comes after it: src/game/behind.js
+  cloche: { land: 'village', scene: 'tocsin', kind: 'meute' },          // the bell that calls all those who lived there: src/game/bell.js
+  couronne: { land: 'cour', scene: 'trone', kind: 'meute' },            // the gold circle on an empty throne, and those who look at it: src/game/crown.js
+  dormeurs: { land: 'village', scene: 'dormeurs', kind: 'silence', under: 'crypte' },     // the whole village, asleep under a trapdoor (game/sleepers.js)
+  neige: { land: 'foret', scene: 'traces', kind: 'silence' },             // somebody has left the path, in the snow, and bled (game/tracks.js)
+  cierge: { land: 'crypte', scene: 'cierge', kind: 'silence' },             // a candle to be carried along a gallery of open graves (game/vigil.js)
+  regard: { land: 'falaises', scene: 'plateau', kind: 'meute' },        // a bare plateau: when the wind drops, nobody may move (game/plateau.js)
+  arbre: { land: 'foret', scene: 'pendus', kind: 'meute' },             // a great oak and those who hang from it: src/game/tree.js
+  cage: { land: 'cour', scene: 'bete', kind: 'meute' },                 // something of the Void behind bars, and those who walk round it: src/game/cage.js
+  loups: { land: 'foret', scene: 'loups', kind: 'meute' },                        // a pack, and what it has found: src/game/pack.js
+  creuser: { land: 'crypte', scene: 'tombe', kind: 'solitude' },         // a man who digs a grave, and those his spade calls: src/game/digger.js
+  vivants: { land: 'village', scene: 'vivants', kind: 'solitude' },     // two men who fight over an open chest: src/game/brawl.js
+  epee: { land: 'falaises', scene: 'epee', kind: 'solitude' },          // a noblewoman on her knees, and a second sword: src/game/duel.js
 };
 // The castle of the scholars (src/game/ledge.js): node.rare, and its four places in the order one walks through them.
 export const CASTLE = 'chateau', SCHOLARS = ['neige', 'montee', 'chateau', 'salle'];
