@@ -35,7 +35,7 @@ export const GEAR = {
   blackmail: { on: 'top', weight: 0, worth: 3, guard: { torso: 0.42, arms: 0.34 }, like: 'shirt', page: 'mail', dye: [0.2, 0.21, 0.24], void: 1 },
   blackboots: { on: 'legs', weight: 0, worth: 3, guard: { legs: 0.3 }, like: 'boots', dye: [0.035, 0.04, 0.05], void: 1, gives: { aside: 0.4 } },
   blackhood: { on: 'cape', weight: 0, worth: 3, guard: { head: 0.24, torso: 0.06 }, like: 'hood', dye: [0.12, 0.125, 0.15], void: 1.2, gives: { seen: 0.5 } },
-  ronces: { on: 'top', weight: 1, worth: 3, guard: { torso: 0.5, arms: 0.4 }, like: 'shirt', page: 'mail', dye: [0.16, 0.17, 0.2], iron: ['spine', 'fauld_b', 'thorns_l', 'thorns_r', 'claw_l', 'claw_r'], void: 1.4, gives: { dmg: 1.12 } },
+  blackcoat: { on: 'top', weight: 0, worth: 3, guard: { torso: 0.24, arms: 0.24 }, like: 'coat', dye: [0.16, 0.165, 0.19], void: 1, gives: { back: 1.2 } },
 };
 export const cutOf = (id) => GEAR[id]?.like || id;
 // Nothing of what he has on his head is seen under it.

@@ -16,7 +16,7 @@ const DT = 1 / 120, CHARS = new URL('../public/assets/chars/', import.meta.url),
 const asset = (id) => { if (!KNOWN.has(id)) KNOWN.set(id, readChar(id, (n) => fs.readFileSync(new URL(n, CHARS)))); return KNOWN.get(id); };
 const steel = JSON.parse(fs.readFileSync(new URL('../weapons/weapons.json', CHARS))), arms = { defs: Object.fromEntries(Object.keys(BLADES).map((k) => [k, { ...BLADES[k], ...steel[k] }])), meshes: {} };
 const FAR = { epee: 1.9, dague: 1.5, lance: 2.3, hache: 1.9, or: 1.9, fourche: 2.2, serpe: 1.5, gourdin: 1.75, troncon: 1.4, beche: 2, faux: 2, epee_rouillee: 1.9, hachette: 1.6,
-  courte: 1.6, espadon: 2.1, fauchon: 1.7, estoc: 2, masse: 1.7, marteau: 1.75, pic: 1.6, barbue: 1.75, epieu: 2.2, hallebarde: 2, vouge: 2.2, stylet: 1.45, coutelas: 1.5, obsidienne: 1.9, echarde: 1.5, aiguillon: 2.3, couperet: 1.8, longue: 2, flamberge: 2.1, bourreau: 1.95, bardiche: 1.95, etoile: 1.75, crochue: 1.7, pertuisane: 2.25, epine: 2, moisson: 2 }, TIMES = { wind: 0.19, hit: 0.12, end: 0.34 };
+  courte: 1.6, espadon: 2.1, fauchon: 1.7, estoc: 2, masse: 1.7, marteau: 1.75, pic: 1.6, barbue: 1.75, epieu: 2.2, hallebarde: 2, vouge: 2.2, stylet: 1.45, coutelas: 1.5, obsidienne: 1.9, echarde: 1.5, aiguillon: 2.3, couperet: 1.8, longue: 2, flamberge: 2.1, bourreau: 1.95, bardiche: 1.95, etoile: 1.75, crochue: 1.7, pertuisane: 2.25, givre: 2 }, TIMES = { wind: 0.19, hit: 0.12, end: 0.34 };
 const PITCH = (42 * Math.PI) / 180, UP = Math.cos(PITCH), IN = Math.sin(PITCH); // the camera of the game: up the glass is a bit of up and a bit of far
 
 class Yard {
@@ -83,7 +83,7 @@ test('a wrist, an arm, the whole back: the arc opens with amp', () => {
 });
 
 test('the cut that rises comes from low and goes up through the body', () => {
-  assert.ok(asset('hero').clips.has('rise')); for (const w of ARMS) { const r = cut(w, 'rise', { roll: 0, amp: 0.6, yaw: Math.PI }); assert.ok(r.ang !== null && r.up > 5, `${w}: ${r.up}`); assert.ok(Math.abs(wrapPi(r.ang - asked('rise', 0, Math.PI))) < (['faux', 'moisson'].includes(w) ? 0.6 : 0.5), `${w}: ${deg(r.ang)} for ${deg(asked('rise', 0, Math.PI))}`); assert.ok(r.low > -0.02, `${w} digs ${r.low}`); const { y, h } = pair(w); y.blow(h, 'rise', { roll: 0, amp: 0.6 }); y.run(0.9); assert.ok(h.did.length, `${w} touches nobody`); y.end(); }
+  assert.ok(asset('hero').clips.has('rise')); for (const w of ARMS) { const r = cut(w, 'rise', { roll: 0, amp: 0.6, yaw: Math.PI }); assert.ok(r.ang !== null && r.up > 5, `${w}: ${r.up}`); assert.ok(Math.abs(wrapPi(r.ang - asked('rise', 0, Math.PI))) < (w === 'faux' ? 0.6 : 0.5), `${w}: ${deg(r.ang)} for ${deg(asked('rise', 0, Math.PI))}`); assert.ok(r.low > -0.02, `${w} digs ${r.low}`); const { y, h } = pair(w); y.blow(h, 'rise', { roll: 0, amp: 0.6 }); y.run(0.9); assert.ok(h.did.length, `${w} touches nobody`); y.end(); }
 });
 
 test('the blows that fall do fall, straight or across', () => {

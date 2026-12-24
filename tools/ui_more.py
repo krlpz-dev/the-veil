@@ -11,14 +11,14 @@ from PIL import Image
 from scipy import ndimage as nd
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PUB = os.path.join(HERE, '..', 'public', 'assets'); OUT = os.path.join(PUB, 'ui')
-ARMS = ['courte', 'espadon', 'fauchon', 'estoc', 'masse', 'marteau', 'pic', 'barbue', 'epieu', 'hallebarde', 'vouge', 'stylet', 'coutelas', 'obsidienne', 'echarde', 'aiguillon', 'couperet', 'longue', 'flamberge', 'bourreau', 'bardiche', 'etoile', 'crochue', 'pertuisane', 'epine', 'moisson']
+ARMS = ['courte', 'espadon', 'fauchon', 'estoc', 'masse', 'marteau', 'pic', 'barbue', 'epieu', 'hallebarde', 'vouge', 'stylet', 'coutelas', 'obsidienne', 'echarde', 'aiguillon', 'couperet', 'longue', 'flamberge', 'bourreau', 'bardiche', 'etoile', 'crochue', 'pertuisane', 'givre']
 RELICS = ['chapel', 'diademe', 'heaume', 'croc', 'medaille', 'collier', 'torque', 'larme', 'chevaliere', 'cuivre', 'argent', 'jonc', 'brassard', 'boucle', 'ceinture', 'coupe', 'oeil', 'bassinet']      # oeil: nothing renders it, it is cut out of a picture of Karl's
 WEAR = {'gambeson': [('jerkin', 'jerkin', 'quilt')], 'mail': [('shirt', 'shirt', 'mail')], 'scales': [('jerkin', 'jerkin', 'scales')], 'cuirass': [], 'blackmail': [('shirt', 'shirt', 'mail')],
-        'breeches': [('hose', 'hose', 'hose')], 'chausses': [('hose', 'hose', 'mail_legs')], 'greaves': [('gear', 'greave', None)], 'blackboots': [('boots', 'boots', 'boots')], 'fur': [('mantle', 'mantle', 'fur')], 'coif': [('hood', 'hood', 'mail_hood')], 'blackhood': [('hood', 'hood', 'hood')], 'harnois': [], 'epaule': [('jerkin', 'jerkin', 'jerkin')], 'jambieres': [], 'voile': [], 'loup': [('mantle', 'mantle', 'fur')], 'plumes': [('mantle', 'mantle', 'fur')], 'ronces': []}
-FINE = {'harnois': ('breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'), 'epaule': ('great_l', 'arm_l', 'cross'), 'jambieres': ('thigh_l', 'thigh_r', 'knee_l', 'knee_r'), 'loup': ('wolf', 'ruff'), 'plumes': ('plumage',), 'ronces': ('spine', 'fauld_b', 'thorns_l', 'thorns_r', 'claw_l', 'claw_r'), 'bassinet': ('basinet',)}
-GONE = {'bois', 'couronne'}      # what Karl did not want: off the plates
-VOID = {'obsidienne', 'echarde', 'aiguillon', 'couperet', 'heaume', 'larme', 'jonc', 'coupe', 'oeil', 'blackmail', 'blackboots', 'blackhood', 'epine', 'moisson', 'ronces'}
-HIGH = {'courte': 500, 'espadon': 880, 'fauchon': 590, 'estoc': 850, 'masse': 620, 'marteau': 740, 'pic': 580, 'barbue': 780, 'epieu': 880, 'hallebarde': 880, 'vouge': 880, 'stylet': 370, 'coutelas': 400, 'obsidienne': 838, 'echarde': 390, 'aiguillon': 880, 'couperet': 790, 'longue': 860, 'flamberge': 880, 'bourreau': 800, 'bardiche': 860, 'etoile': 720, 'crochue': 620, 'pertuisane': 880, 'epine': 860, 'moisson': 880}   # beside the others, of 975 (ui_things.py)
+        'breeches': [('hose', 'hose', 'hose')], 'chausses': [('hose', 'hose', 'mail_legs')], 'greaves': [('gear', 'greave', None)], 'blackboots': [('boots', 'boots', 'boots')], 'fur': [('mantle', 'mantle', 'fur')], 'coif': [('hood', 'hood', 'mail_hood')], 'blackhood': [('hood', 'hood', 'hood')], 'harnois': [], 'epaule': [('jerkin', 'jerkin', 'jerkin')], 'jambieres': [], 'voile': [], 'loup': [('mantle', 'mantle', 'fur')], 'plumes': [('mantle', 'mantle', 'fur')], 'blackcoat': [('coat', 'coat', 'coat')]}
+FINE = {'harnois': ('breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'), 'epaule': ('great_l', 'arm_l', 'cross'), 'jambieres': ('thigh_l', 'thigh_r', 'knee_l', 'knee_r'), 'loup': ('wolf', 'ruff'), 'plumes': ('plumage',), 'bassinet': ('basinet',)}
+GONE = {'bois', 'couronne', 'ronces', 'epine', 'moisson'}      # what Karl did not want: off the plates
+VOID = {'obsidienne', 'echarde', 'aiguillon', 'couperet', 'heaume', 'larme', 'jonc', 'coupe', 'oeil', 'blackmail', 'blackboots', 'blackhood', 'blackcoat', 'givre'}
+HIGH = {'courte': 500, 'espadon': 880, 'fauchon': 590, 'estoc': 850, 'masse': 620, 'marteau': 740, 'pic': 580, 'barbue': 780, 'epieu': 880, 'hallebarde': 880, 'vouge': 880, 'stylet': 370, 'coutelas': 400, 'obsidienne': 838, 'echarde': 390, 'aiguillon': 880, 'couperet': 790, 'longue': 860, 'flamberge': 880, 'bourreau': 800, 'bardiche': 860, 'etoile': 720, 'crochue': 620, 'pertuisane': 880, 'givre': 860}   # beside the others, of 975 (ui_things.py)
 SMALL, CELL, TALL = .565, 112, 501
 # The man of the tomb: dots for a metre, the middle of him, the ground under him. LAID: turned by so many degrees round a point of the model, which goes there, so much larger
 PER, MID, SOLE = 359, 281, 668
@@ -128,7 +128,6 @@ def render(cache, only):
     def drape(k, top, low, w0, w1, tone, torn=.10):
         n, m = 61, 26; a = np.linspace(-1, 1, n); r = np.random.default_rng(4); hem = np.repeat(r.uniform(0, torn, n // 3 + 1), 3)[:n]; V = [((w0 + (w1 - w0) * t ** .8) * x, .16 + .05 * t - .07 * x * x + (.012 + .030 * t) * math.cos(x * 19 + .8 * math.sin(3 * t)), top - (top - low - hem[i]) * t) for t in np.linspace(0, 1, m) for i, x in enumerate(a)]; put(np.array(V) * k, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(m - 1) for i in range(n - 1)], M(tone=tone, rough=.8, bump=.8, scale=70))
     def harnois(): body('shirt:mail', 'shirt', 1, 2.); fine(FINE['harnois']); tilt(0, 0, 18)
-    def ronces(): fine(FINE['ronces'], 1, 3.6); tilt(0, 0, 18)
     def epaule(): body('jerkin', 'jerkin'); fine(FINE['epaule']); tilt(0, 0, -16)
     def jambieres(): fine(FINE['jambieres']); tilt(0, 0, 16)
     def voile(): body('hood', 'hood', 1, .75); drape(1, 1.36, .10, .20, .46, .13); tilt(0, 0, 20)
@@ -189,7 +188,7 @@ def pack(cache):
     for id in small:
         t, m = crop(*engrave(id, f'{cache}/{id}.png')); plate(id, t, m); k = 104 / max(t.shape); w, h = max(1, round(t.shape[1] * k)), max(1, round(t.shape[0] * k)); c = at(ids.index(id)); y, x = (CELL - h) // 2, (CELL - w) // 2; T[c][y:y + h, x:x + w] = np.clip(shrink(t, w, h) * 1.25, 0, 1); M[c][y:y + h, x:x + w] = shrink(m, w, h)
     Image.fromarray((np.vstack([T, M]) * 255 + .5).astype(np.uint8)).convert('RGB').save(f'{OUT}/things.webp', quality=78, method=6); J['things'] = ids
-    old = read('arms.webp'); keep = {k: v for k, v in J['arms'].items() if k not in ARMS}; X = max(v['x'] + v['w'] for v in keep.values()); strips = [old[:, :X]]; tomb = json.load(open(f'{OUT}/tomb.json')); steel = json.load(open(f'{PUB}/weapons/weapons.json'))
+    old = read('arms.webp'); keep = {k: v for k, v in J['arms'].items() if k not in ARMS and k not in GONE}; X = max(v['x'] + v['w'] for v in keep.values()); strips = [old[:, :X]]; tomb = json.load(open(f'{OUT}/tomb.json')); steel = json.load(open(f'{PUB}/weapons/weapons.json'))
     for id in ARMS:
         t, m = crop(*engrave(id, f'{cache}/{id}.png')); h = round(HIGH[id] * SMALL); w = max(3, round(t.shape[1] * h / t.shape[0])); S = np.zeros((TALL * 2, w + 4), np.float32); S[2:h + 2, 2:w + 2] = np.clip(shrink(t, w, h) * 1.15, 0, 1); S[TALL + 2:TALL + h + 2, 2:w + 2] = shrink(m, w, h); strips.append(S); keep[id] = dict(x=X, w=w + 4, h=h + 4); X += w + 4
         lo, hi = steel[id]['y']; zero = spans(id); tomb['grips'][id] = [round(2 + w * zero, 1), round(238 - (h * -lo / (hi - lo)))]            # where the fist is: the same height for all of them

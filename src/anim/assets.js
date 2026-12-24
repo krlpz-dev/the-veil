@@ -121,10 +121,9 @@ export const BLADES = {
   bourreau: { length: 1.26, blade: [0.1, 0.985], radius: 0.036, second: [0, -0.15, 0], edge: 'both', y: [-0.264, 0.995] },
   bardiche: { length: 1.5, blade: [0.4, 1.03], radius: 0.04, second: [0, -0.2, 0], edge: 'x+', y: [-0.406, 1.08], x: 0.165 },
   etoile: { length: 1.08, blade: [0.57, 0.76], radius: 0.075, second: [0, -0.19, 0], edge: 'both', y: [-0.306, 0.785] },
-  crochue: { length: 0.96, blade: [0.1, 0.74], radius: 0.035, second: null, edge: 'both', y: [-0.11, 0.8], x: -0.07 },
+  crochue: { length: 0.96, blade: [0.1, 0.74], radius: 0.035, second: null, edge: 'both', y: [-0.11, 0.8], x: -0.03 },
   pertuisane: { length: 2.08, blade: [0.88, 1.32], radius: 0.045, second: [0, -0.44, 0], edge: 'both', y: [-0.746, 1.33] },
-  epine: { length: 1.44, blade: [0.1, 1.13], radius: 0.032, second: [0, -0.15, 0], edge: 'both', y: [-0.286, 1.14] },
-  moisson: { length: 1.72, blade: [0.86, 0.92], radius: 0.045, second: [0, -0.44, 0], edge: 'x+', y: [-0.766, 1.05], x: 0.04, line: [0.035, 0.9, 0.48, 0.855] },
+  givre: { length: 1.44, blade: [0.1, 1.13], radius: 0.032, second: [0, -0.15, 0], edge: 'both', y: [-0.286, 1.14] },
   doree: { length: 0.48, blade: [0.08, 0.365], radius: 0.018, second: null, edge: 'both' },
 };
 

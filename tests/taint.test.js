@@ -76,5 +76,5 @@ test('iron and rings keep their share of a blow, and are seen on him', () => {
 test('what was made to be looked at is seen on him: every piece on its bone, nothing on his head under a hood or a wolf', () => {
   const fine = JSON.parse(readFileSync('src/data/harness.json')), g = empty({ top: 'harnois', legs: 'jambieres', brow: 'bassinet' }), { hero, things } = g.ctx, all = (id, on = GEAR[id].iron) => on.every((n) => fine[n] && hero.body.has(n));
   assert.ok(all('harnois') && all('jambieres') && hero.body.has('basinet')); things.at.cape = thing('loup'); things.act(); assert.ok(all('loup') && !hero.body.has('basinet')); things.at.cape = thing('voile'); things.act(); assert.ok(!hero.body.has('wolf') && !hero.body.has('basinet'));
-  things.at.cape = null; things.at.top = thing('ronces'); things.act(); assert.ok(all('ronces') && !hero.body.has('breast') && hero.body.has('basinet')); g.dispose();
+  things.at.cape = null; things.at.top = thing('epaule'); things.act(); assert.ok(all('epaule') && !hero.body.has('breast') && hero.body.has('basinet')); g.dispose();
 });

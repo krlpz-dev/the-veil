@@ -1197,25 +1197,20 @@
     },
     "etoile": {
       "name": "Morning Star",
-      "line": "An iron ball covered in spikes, on an ash handle."
+      "line": "An iron ball with short spikes, on an ash handle."
     },
     "crochue": {
-      "name": "Hooked Sword",
-      "line": "A deeply curved blade that reaches behind a shield."
+      "name": "Curved Sword",
+      "line": "A long curved blade, made to cut."
     },
     "pertuisane": {
       "name": "Partisan",
       "line": "A guard’s spear with a wide blade and two wings."
     },
-    "epine": {
-      "name": "Thorn Sword",
-      "line": "The blade has grown thorns, and some of them are recent.",
+    "givre": {
+      "name": "Cold Sword",
+      "line": "A plain black blade, covered in frost in every season.",
       "effect": "A critical hit restores a little life."
-    },
-    "moisson": {
-      "name": "Black Scythe",
-      "line": "A thin black crescent on a crooked handle, and the grass bends before it touches.",
-      "effect": "It cuts through several enemies at once, and nearby enemies stagger when it kills."
     }
   },
   "RELICS": {
@@ -1519,10 +1514,10 @@
       "line": "",
       "effect": "Dodging costs less breath."
     },
-    "ronces": {
-      "name": "Bramble Harness",
-      "line": "The thorns grew outwards from the metal, slowly.",
-      "effect": "It protects the chest and arms better than iron, and your blows are stronger."
+    "blackcoat": {
+      "name": "Black Coat",
+      "line": "A long black coat without a single seam.",
+      "effect": "It protects the chest and arms well, and you catch your breath faster."
     }
   },
   "TAINT": {

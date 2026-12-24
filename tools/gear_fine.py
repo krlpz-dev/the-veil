@@ -139,19 +139,6 @@ def belt(b):
     c = P[1, 17]; o = norm(c - lin(0, c[1], .01)); plate(t, dome(c - o * .004, o, UP, .034, 0, 90, m=4, n=11, stretch=(.45, 1, 1)), 'brass', .004, close=True); return t, 'Spine01', 'torso', .8
 
 
-def thorns(b, x):
-    """it has grown out of the plate, and it was not told where to stop"""
-    t = pauldron(b, x, 'black', .94, lames=3, keel=.09)[0]; s, p, d, e = arm(b, x); r = np.random.default_rng(5 + x)
-    for i, (f, l, w) in enumerate(((0, .34, .030), (.055, .25, .026), (-.055, .27, .026), (.10, .15, .019), (-.10, .17, .019), (.02, .19, .021))): o = p + lin(s * (.045 + .02 * r.random() - .03 * (i > 2)), .070 - abs(f) * .45, f); g = norm(lin(s * (.62 + .35 * r.random() + (.35 if i == 5 else 0)), 1.0 - 1.1 * abs(f) - (.55 if i == 5 else 0), f * 6)); h = g * .8 + lin(-s * .22, .28, 0); spike(t, (o - g * .03, o + g * l * .5, o + g * l * .55 + norm(h) * l * .5), w, 'black' if i % 2 else 'shine', 4, 7, wob=.10, seed=i, flat=.55)
-    return t, 'RightArm' if x else 'LeftArm', 'armR' if x else 'armL', 1.3
-def spine(b):
-    t = breast(b, 'black', False, .045)[0]
-    for i, y in enumerate(np.linspace(1.375, 1.12, 6)): l = .17 - .020 * abs(i - 1.2); z = b.c[2] - b.round(y, 180.) - .012; spike(t, (lin(0, y, z), lin(0, y + .02, z - l * .5), lin(0, y + .085, z - l)), .024, 'shine', 4, 6, wob=.08, seed=i, flat=.6)
-    for s in (1, -1):
-        for i in range(4): a = s * (16 + 21 * i); y = 1.255 - .030 * i; r = b.round(y, a) + .036; o = lin(np.sin(np.radians(a)) * r, y, .01 + np.cos(np.radians(a)) * r); a2 = s * (58 + 21 * i); r2 = b.round(1.33 - .035 * i, a2) + .040; e = lin(np.sin(np.radians(a2)) * r2, 1.33 - .035 * i, .01 + np.cos(np.radians(a2)) * r2); m = (o + e) / 2; m = m + norm(lin(m[0], 0, m[2])) * .030; spike(t, (o, m, e), .011, 'shine', 4, 7, .004)
-    return t, 'Spine01', 'torso', 3.
-
-
 # ---- over his head
 HEAD = lin(.004, 1.625, .030)
 def bowl(ys, rx, rz, zs, n=25, a0=-180, a1=180, nose=0.): a = np.radians(np.linspace(a0, a1, n)); return np.stack([np.stack([HEAD[0] + np.sin(a) * x, np.full(n, y), HEAD[2] + z + np.cos(a) * w + nose * k * np.exp(-(a / .30) ** 2)], 1) for y, x, w, z, k in zip(ys, rx, rz, zs, np.linspace(0, 1, len(ys)))])
@@ -198,7 +185,7 @@ def plumage(b):
 
 
 MAKE = {'breast': breast, 'fauld': fauld, 'shoulder_l': lambda b: pauldron(b, 0, high=True), 'shoulder_r': lambda b: pauldron(b, 1), 'arm_l': lambda b: vambrace(b, 0), 'arm_r': lambda b: vambrace(b, 1), 'great_l': lambda b: pauldron(b, 0, big=1.18, high=True, lames=5, keel=.07), 'cross': belt, 'knee_l': lambda b: leg(b, 0), 'knee_r': lambda b: leg(b, 1), 'thigh_l': lambda b: thigh(b, 0), 'thigh_r': lambda b: thigh(b, 1),
-        'spine': spine, 'thorns_l': lambda b: thorns(b, 0), 'thorns_r': lambda b: thorns(b, 1), 'claw_l': lambda b: vambrace(b, 0, 'black', .12), 'claw_r': lambda b: vambrace(b, 1, 'black', .12), 'basinet': basinet, 'wolf': wolf, 'ruff': ruff, 'fauld_b': lambda b: fauld(b, 'black'), 'plumage': plumage}
+        'basinet': basinet, 'wolf': wolf, 'ruff': ruff, 'plumage': plumage}
 
 
 def main():

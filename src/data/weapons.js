@@ -210,15 +210,10 @@ export const WEAPONS = {
     light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
     size: 1.2, wind: 0.24, rest: [0.2, 0.275, 0.4], breath: 1.2, ahead: 'chop', quakes: 3, void: 1.4,
   },
-  epine: {
-    mesh: 'epine', class: 'sword', weight: 1.2, truth: { type: 'again', from: 1 }, dmg: 0.66, crit: 2.4,
+  givre: {
+    mesh: 'givre', class: 'sword', weight: 1.2, truth: { type: 'again', from: 1 }, dmg: 0.66, crit: 2.4,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
     size: 1.3, wind: 0.185, rest: [0.145, 0.2, 0.3], breath: 1.08, ahead: 'light3', drinks: 0.05, void: 1.2,
-  },
-  moisson: {
-    mesh: 'moisson', class: 'spear', weight: 1.45, truth: { type: 'row', from: 1 }, dmg: 0.72, crit: 2.4,
-    light: ['light1', 'light2'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.8, wind: 0.255, rest: [0.22, 0.3, 0.44], breath: 1.25, ahead: 'chop', gap: 0.9, mows: true, quakes: 2.5, void: 1.4,
   },
 };
 export const POOR = Object.keys(WEAPONS).filter((id) => WEAPONS[id].poor);
