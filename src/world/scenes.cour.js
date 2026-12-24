@@ -23,49 +23,49 @@ export const SCENES = {
   garde: { form: 'lice', people: true, kinds: FIGHT, run(d, C) {
     const { H, up } = C, f = up > 0; d.landmark = xy(H(1.4, 2.2));
     for (const [id, u, v, o] of [['weapon_rack', 1.4, 2.45, { flip: f }], ['weapon_rack', 4.4, 2.45, { flip: f }], ['crates', 2.3, 1.15], ['barrel', 2.4, 2.1], ['stakes', -3.7, -1.5], ['stakes', 3.7, 1.35], ['crates', -3.6, -2.55], ['barrel', -1.9, -2.6], ['weapon_rack', -5.4, -2.5, { flip: f }]]) d.put(id, ...H(u, v), { gap: 0.35, hide: 20, ...o });
-    d.set('helmets', ...H(0.9, 1.6), { gap: 0.1, flip: !f, exact: true }); folk(d, [['stand_a', 0, 0], ['stand_a', 0.1, 1.05]], ...H(5.4, 1.55), f, { gap: 0.2 }); brazier(d, ...H(-1.6, -1.75));
+    d.set('helmets', ...H(0.9, 1.6), { gap: 0.1, flip: !f, exact: true }); folk(d, [['body', 0, 0], ['body', 0.1, 1.05]], ...H(5.4, 1.55), f, { gap: 0.2 }); brazier(d, ...H(-1.6, -1.75));
   } },
   // A trough for the horses. There were no horses.
   auge: { form: 'lice', people: true, idea: 'auge', kinds: FIGHT, run(d, C, splat) {
     const { H, up } = C, q = H(1.5, 2.4), p = d.set('trough', q[0], q[1], { gap: 0.3, hide: 40, s: 1.1, flip: up < 0 }); d.landmark = p || xy(H(1.4, 2)); if (!p) return;
-    for (const u of [1.05, 2.05]) folk(d, [['kneel_b', 0, 0]], ...H(u, 1.3), up < 0, { gap: 0.1 }); folk(d, [['stand_a', 0, 0]], ...H(-4.6, -2.1), up > 0); d.decal('puddle', ...H(1.2, 1.3), 2.2); splat.dab(p.x, p.z, 1.6, 2, 0.6, d.noise);
+    for (const u of [1.05, 2.05]) folk(d, [['body', 0, 0]], ...H(u, 1.3), up < 0, { gap: 0.1 }); folk(d, [['body', 0, 0]], ...H(-4.6, -2.1), up > 0); d.decal('puddle', ...H(1.2, 1.3), 2.2); splat.dab(p.x, p.z, 1.6, 2, 0.6, d.noise);
     for (const [u, v] of [[-4.4, 2.4], [-3.3, 2.5]]) d.put('bowls', ...H(u, v), { gap: 0.2 }); d.put('barrel', ...H(-5.2, 2.4), { gap: 0.3 }); d.put('cage', ...H(4.4, 2.2), { gap: 0.4, hide: 16 }); brazier(d, ...H(3.3, 2.5));
   } },
-  // The hall is full, the bread is cut. Nobody has begun.
+  // The bread is cut. Nobody has begun, and a few of them are still on the floor.
   banquet: { form: 'nef', people: true, idea: 'table', kinds: FIGHT, run(d, C) {
     const { H, up } = C, f = up < 0; let n = 0;
     for (const u of [-3.3, -0.55, 2.2]) { const q = H(u, 1.75), p = d.set('table_long', q[0], q[1], { gap: 0.2, hide: 50, s: 1.05, flip: f, exact: true }); if (!p) continue; if (!n++) d.landmark = p; onTable(d, p, 0.82, 0.9); if (u > -1) d.light('candles', p.x, p.z + 0.2, { y: 1.3, radius: 4.4, intensity: 0.95 }); }
-    d.landmark ||= xy(H(0, 1.7)); folk(d, [-4.2, -3.1, -1.95, -0.85, 0.28, 1.4, 2.5].map((u) => ['sit_a', 0, u * (up > 0 ? 1 : -1)]), ...H(0, 0.42), f, { gap: 0.2 });
+    d.landmark ||= xy(H(0, 1.7)); folk(d, [-4.2, -3.1, -1.95, -0.85, 0.28, 1.4, 2.5].map((u) => ['body', 0, u * (up > 0 ? 1 : -1)]), ...H(0, 0.42), f, { gap: 0.2 });
     d.put('chair', ...H(4.1, 1.7), { gap: 0.3, flip: f }); d.put('barrel', ...H(-5.6, 2.6), { gap: 0.3 }); d.decal('stain', ...H(0.4, 0.4), 1.6);
   } },
-  // They stand before a chair with a sheet over it.
+  // They died before a chair with a sheet over it.
   audience: { form: 'nef', people: true, idea: 'audience', kinds: FIGHT, run(d, C, splat) {
     const { H, up, L } = C, end = Math.max(L[1], L[-1]) / 2, q = H(end - 1.25, 2.35), p = d.set('chair_covered', q[0], q[1], { gap: 0.2, hide: 60, s: 1.2, flip: up > 0, exact: true }); d.landmark = p || xy(H(end - 1.4, 2)); if (!p) return; d.reserve(p.x, p.z + 0.5, 1.5); // nothing of the walls comes in front of it
     for (const [u, v] of [[-0.55, -0.75], [-0.75, 0.55]]) candle(d, ...H(end - 1.25 + u, 2.35 + v)); d.light('candles', p.x, p.z + 0.7, { radius: 5, intensity: 1.05 });
-    rows(d, ['stand_a', 'stand_a', 'stand_d', 'stand_b'], [3, 3, 3, 2], ...H(end - 3.7, 1.55), up > 0, { step: 0.98, deep: 1.3, gap: 0.2 }); splat.dab(...H(end - 3, 1.6), 2, 2, 0.5, d.noise, 1.7, -up * Math.PI / 4);
+    rows(d, ['body', 'couple', 'body'], [3, 3, 3, 2], ...H(end - 3.7, 1.55), up > 0, { step: 0.98, deep: 1.3, gap: 0.2 }); splat.dab(...H(end - 3, 1.6), 2, 2, 0.5, d.noise, 1.7, -up * Math.PI / 4);
   } },
-  // It came down on them. They did not move, and it still burns.
+  // It came down on them. It still burns.
   lustre: { form: 'nef', people: true, idea: 'lustre', kinds: FIGHT, run(d, C, splat) {
     const { up } = C; let o = 0, p = null; for (o of [0, -1.1, -2.2, 1]) if ((p = d.set('chandelier', ...C.H(0.2 + o, 1.7), { gap: 0.1, hide: 60, s: 1.35 }))) break; const H = (u, v) => C.H(u + o, v); d.landmark = p || xy(H(0, 1.3)); if (!p) return;
     d.decal('cracks', p.x, p.z, 3.4); d.light('candles', p.x, p.z + 0.3, { y: 0.7, radius: 5.4, intensity: 1.15 }); d.set('corpse_lying', ...H(0.2, 0.62), { gap: 0.05, flip: up > 0 }); d.decal('stain', ...H(0.1, 0.8), 2);
-    folk(d, [['sit_a', 0, -2.5], ['sit_a', 0, -1.45], ['sit_a', 0, 1.45], ['sit_a', 0, 2.5]], ...H(0.2, 0.5), up < 0, { gap: 0.1 }); for (const u of [-4.4, 4.3]) d.put('bench', ...H(u, 2.2), { gap: 0.3, flip: up > 0 }); splat.dab(p.x, p.z, 1.7, 2, 0.55, d.noise);
+    folk(d, [['body', 0, -2.5], ['body', 0, -1.45], ['body', 0, 1.45], ['body', 0, 2.5]], ...H(0.2, 0.5), up < 0, { gap: 0.1 }); for (const u of [-4.4, 4.3]) d.put('bench', ...H(u, 2.2), { gap: 0.3, flip: up > 0 }); splat.dab(p.x, p.z, 1.7, 2, 0.55, d.noise);
   } },
-  // One weaves. The others wait to be covered.
+  // A loom, and those who died round it.
   metier: { people: true, idea: 'metier', kinds: FIGHT, run(d, C, splat) {
     const s = C.side, f = s > 0, g = gaze(f); let p = null; for (const [t, u, o] of [[s, 1.16, 1.75], [s, 1.3, 1.9], [s, 1.0, 1.75], [s, 0.85, 1.9], [s, 1.5, 2], [s, 0.7, 2.1], [s, 0.5, 2.3], [s, 1.62, 1.6]]) if ((p = d.set('loom', ...C.P(t, C.a * u, o), { gap: 0.2, hide: 60, s: 1.1, flip: !f, exact: true }))) break; d.landmark = p || { x: C.x + s * 2.5, z: C.z - 3 }; if (!p) return;
-    folk(d, [['sit_a', 0, 0]], p.x - g[0] * 1.55, p.z - g[1] * 1.3, f, { gap: 0.1 }); const w = rows(d, ['kneel_d', 'kneel_a', 'kneel_d'], [2, 3], p.x - g[0] * 3.1, p.z - g[1] * 2.7, f, { side: s, step: 0.95, deep: 1.1, gap: 0.2 });
+    folk(d, [['body', 0, 0]], p.x - g[0] * 1.55, p.z - g[1] * 1.3, f, { gap: 0.1 }); const w = rows(d, ['body'], [2, 3], p.x - g[0] * 3.1, p.z - g[1] * 2.7, f, { side: s, step: 0.95, deep: 1.1, gap: 0.2 });
     candle(d, p.x + s * 1.5, p.z + 0.5); d.light('candles', p.x + s * 0.4, p.z + 1, { radius: 5, intensity: 1.05 }); d.put('blankets', p.x + s * 2.1, p.z + 1.4, { gap: 0.1 }); splat.dab(w.x, w.z, 1.7, 2, 0.45, d.noise);
   } },
-  // They queue. The first one has already put his head down.
+  // A block, and those who died in front of it.
   supplice: { people: true, idea: 'supplice', kinds: FIGHT, run(d, C) {
     const s = C.side, f = s < 0, g = gaze(f), o = seat(d, C, 0.6), p = d.set('block', o.x - s * 0.5, o.z - 0.5, { gap: 0.2, hide: 40, s: 1.1, exact: true, flip: !f }) || d.set('block', o.x, o.z, { gap: 0.2, hide: 40, s: 1.1, exact: true, flip: !f }); d.landmark = p || { x: C.x, z: C.z - 2 }; if (!p) return;
-    d.decal('stain', p.x, p.z + 0.3, 2.6); folk(d, [['kneel_a', -0.9, 0], ['stand_a', -2.1, 0.05], ['stand_b', -3.1, -0.05], ['stand_a', -4.1, 0.08], ['stand_d', -5.3, 0]], p.x, p.z, f, { gap: 0.15 });
+    d.decal('stain', p.x, p.z + 0.3, 2.6); folk(d, [['body', -0.9, 0], ['body', -2.1, 0.05], ['body', -3.1, -0.05], ['body', -4.1, 0.08], ['couple', -5.3, 0]], p.x, p.z, f, { gap: 0.15 });
     const w = C.P(s, C.a * 1.1, 1.3); d.put('corpse_pile', w[0], w[1], { gap: 0.3, hide: 40 }); const q = C.P(s, C.a * 0.62, 1.4); brazier(d, q[0], q[1]);
   } },
-  // His hand is in the fire. It has been there a long time.
+  // The smith died beside his forge.
   forge: { people: true, idea: 'forge', kinds: FIGHT, run(d, C, splat) {
     const s = C.side, f = s > 0, g = gaze(f); let p = null; for (const u of [1.2, 1.05, 0.9, 1.35]) { const q = C.P(s, C.a * u, 2.1); if ((p = brazier(d, q[0], q[1]))) break; } d.landmark = p || { x: C.x + s * 2.5, z: C.z - 3 }; if (!p) return;
-    folk(d, [['stand_c', 0, 0]], p.x - g[0] * 0.95, p.z - g[1] * 0.8, f, { gap: 0 });
+    folk(d, [['body', 0, 0]], p.x - g[0] * 0.95, p.z - g[1] * 0.8, f, { gap: 0 });
     for (const [u, v] of [[-0.2, 2.15], [0.6, 2.2], [1.1, 1.6], [-1.5, 1.2], [1.5, 0.6]]) if (d.set('anvil', p.x + s * u, p.z + v, { gap: 0.15, hide: 24, flip: f })) break;
     for (const [id, x, z, q] of [['trough', s * 1.9, 1.5, { flip: !f }], ['firewood', s * 1.35, -0.55], ['crates', -s * 1.5, -0.9], ['weapon_rack', s * 2.9, -0.2, { flip: !f }], ['barrel', s * 3.2, 2.2]]) d.set(id, p.x + x, p.z + z, { gap: 0.2, hide: 24, ...q }); splat.dab(p.x, p.z + 0.8, 2.2, 2, 0.75, d.noise);
   } },
@@ -76,16 +76,16 @@ export const SCENES = {
     for (const [x, z] of [[-1.35, 0.55], [1.35, 0.5], [0.2, -1.15]]) candle(d, p.x + x, p.z + z); d.light('candles', p.x, p.z + 0.4, { y: 0.35, radius: 4.8, intensity: 1.05 }); for (const [x, z, w] of [[-s * 1.8, 1.4, 0.75], [-s * 0.9, 2.1, 1.1]]) d.decal('drag_marks', p.x + x, p.z + z, 2.8, { rot: s > 0 ? -w : Math.PI + w });
     const q = C.P(s, C.a * 0.6, 1.1); d.put('weapon_rack', q[0], q[1], { gap: 0.3, flip: s < 0 });
   } },
-  // Somebody counted, and made one for each. They wait beside theirs.
+  // Somebody counted, and made one for each. They died beside theirs.
   cercueils: { form: 'aile', people: true, idea: 'cercueils', kinds: FIGHT, run(d, C) {
     const { P, k } = C, f = k < 0; d.landmark = xy(P(k, 2.4, 6.4));
     for (const [s, o, id, q] of [[1.5, 6.9, 'coffins', 1], [1.7, 5.2, 'coffins', 0.95], [8.6, 1.9, 'coffins', 1], [3.1, 2.4, 'scaffold', 1], [9.6, 7.2, 'coffins', 0.9]]) d.set(id, ...P(k, s, o), { gap: 0.25, hide: 30, s: q, flip: k > 0 });
-    folk(d, [['sit_a', 0, 0], ['sit_a', 0.05, 1.5], ['sit_a', -1.4, 0.8]], ...P(k, 3.5, 6), f, { gap: 0.2 }); const c = candle(d, ...P(k, 2.9, 7.3)); d.light('candles', c?.x ?? d.landmark.x, c?.z ?? d.landmark.z, { radius: 4.8, intensity: 1.05 }); d.put('firewood', ...P(k, 1.4, 2.2), { gap: 0.3 });
+    folk(d, [['body', 0, 0], ['body', 0.05, 1.5], ['body', -1.4, 0.8]], ...P(k, 3.5, 6), f, { gap: 0.2 }); const c = candle(d, ...P(k, 2.9, 7.3)); d.light('candles', c?.x ?? d.landmark.x, c?.z ?? d.landmark.z, { radius: 4.8, intensity: 1.05 }); d.put('firewood', ...P(k, 1.4, 2.2), { gap: 0.3 });
   } },
   // They were closing the wall, from the inside.
   chantier: { form: 'aile', people: true, idea: 'chantier', kinds: FIGHT, run(d, C, splat) {
     const { P, k } = C, q = P(k, 9, 2), f = k < 0; const p = d.set('scaffold', q[0], q[1], { gap: 0.2, hide: 40, s: 1.15, flip: k > 0 }); d.landmark = p || xy(P(k, 8.8, 2));
-    folk(d, [['stand_c', 0, 0], ['stand_b', -1.0, 1.0], ['stand_a', -1.2, -0.8]], ...P(k, 8.2, 5.6), f, { gap: 0.2 }); for (const [s, o, id] of [[2.2, 6.6, 'collapse'], [1.6, 2.3, 'crates'], [3.3, 5.3, 'bucket'], [10.6, 6.2, 'rubble_a'], [2.9, 2, 'barrel']]) d.set(id, ...P(k, s, o), { gap: 0.25, hide: 40, flip: k > 0 }); splat.dab(...P(k, 8.2, 5.8), 1.7, 2, 0.7, d.noise); brazier(d, ...P(k, 3.7, 6.9));
+    folk(d, [['body', 0, 0], ['body', -1.0, 1.0], ['body', -1.2, -0.8]], ...P(k, 8.2, 5.6), f, { gap: 0.2 }); for (const [s, o, id] of [[2.2, 6.6, 'collapse'], [1.6, 2.3, 'crates'], [3.3, 5.3, 'bucket'], [10.6, 6.2, 'rubble_a'], [2.9, 2, 'barrel']]) d.set(id, ...P(k, s, o), { gap: 0.25, hide: 40, flip: k > 0 }); splat.dab(...P(k, 8.2, 5.8), 1.7, 2, 0.7, d.noise); brazier(d, ...P(k, 3.7, 6.9));
   } },
   // The post of the guard, before the gate.
   releve: { form: 'front', idea: 'escalier', kinds: ['solitude', 'silence', 'meute'], run(d, C, splat) {
@@ -93,10 +93,10 @@ export const SCENES = {
     d.set('helmets', x + s * 0.4, z + 0.1, { gap: 0.15, flip: s < 0, s: 1, exact: true }); for (const [id, u, v] of [['bench', 1.7, 0.75], ['corpse_seated', 0.35, 1.5], ['crates', 2.9, 1.9], ['bucket', 1.6, 2.2], ['barrel', 3.5, 1.3], ['weapon_rack', 2.6, -1.3], ['weapon_rack', 1.0, -1.45]]) d.put(id, x + s * u, z + v, { gap: 0.3, hide: 30, flip: id === 'corpse_seated' ? s > 0 : s < 0 }); splat.dab(x + s, z + 1, 2, 2, 0.35, d.noise);
     brazier(d, x + s * 3.6, z + 0.6); weight(d, splat, [[-s * 4.6, C.z - 1], [-s * 5.4, C.z - 2]]);
   } },
-  // They lean over the edge.
+  // They died at the edge.
   citerne: { form: 'puits', people: true, idea: 'citerne', kinds: FIGHT, run(d, C, splat) {
     const e = d.exits.length === 1 ? C.k : C.side, f = e < 0, q = [C.x + e * 1.86, C.z + 1.86], g = gaze(f); d.landmark = { x: C.x, z: C.z };
-    folk(d, [['kneel_a', 0, -1.45], ['kneel_d', 0.02, -0.5], ['kneel_b', 0, 0.45], ['kneel_c', 0, 1.4]], q[0], q[1], f, { gap: 0.1, hide: 60 });
+    folk(d, [['body', 0, -1.45], ['body', 0.02, -0.5], ['body', 0, 0.45], ['body', 0, 1.4]], q[0], q[1], f, { gap: 0.1, hide: 60 });
     for (const [x, z] of [[e * 3.5, -0.5], [e * 2.9, -1.4]]) d.put('bucket', C.x + x, C.z + z, { gap: 0.2 }); d.decal('puddle', q[0] - g[0] * 1.3, q[1] - g[1] * 1.3, 2); splat.dab(q[0], q[1], 1.5, 1, 0.6, d.noise); brazier(d, ...C.P(e, C.a * 0.55, 1.3)) || brazier(d, ...C.P(-e, C.a * 1.4, 1.3));
   } },
   // One tree in the middle of the stones. It has eaten well.

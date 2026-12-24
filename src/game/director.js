@@ -18,7 +18,7 @@ const VIEW = { w: 4.05, up: 12.5, down: 11 };            // metres round the cam
 const CROWNS = { tree_oak_a: [-0.2, 4.1, 3.3, 3.1], tree_oak_b: [-1.4, 3.9, 2.7, 3], tree_yew: [0.3, 3.9, 2.8, 2.9] };
 
 // What gives way under the weight of a big one (plows). Not what lights the place, and not what has something in it.
-const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|stand_|sit_|kneel_)/, STONE = /^(cairn|grave|column|rubble)/;
+const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough)/, STONE = /^(cairn|grave|column|rubble)/;
 const keeps = (build, s) => { const m = build.marks || {}; return [m.chest, m.loot, m.meet, m.trader, m.page, m.fire, m.lock, ...(m.stash || [])].some((q) => q && Math.hypot(q.x - (s.x ?? s.x1), q.z - (s.z ?? s.z1)) < s.r + 0.6); };
 const breaks = (build, s) => (s.frail ??= s.prop !== undefined && BREAKS.test(build.props[s.prop]?.id || '') && !keeps(build, s));
 

@@ -27,10 +27,10 @@ export const SCENES = {
     d.put('rubble_a', x + C.side * q * 0.55, z + q * 0.2, { gap: 0.5 }); d.put('bench', x + C.side * q * 0.45, z - q * 0.12, { gap: 0.4 }); d.put('bones', x - 0.4, z - q * 0.2, { gap: 0.4 }); splat.dab(x + C.side * q * 0.4, z, 1.6, 1, 0.7, d.noise);
     if (d.node.kind === 'page') page(d, C, splat); else brazier(d, x - C.side * q * 0.35, z - q * 0.62);
   } },
-  // A table set for six. Four have come.
+  // A table set for six, and those who died round it.
   table: { idea: 'table', people: true, kinds: ['silence', 'meute', 'solitude', 'embuscade'], run(d, C, splat) {
     const s = C.side, f = s > 0, z = C.z - C.r * 0.26, p = d.first('table_long', [[C.x + s * C.r * 0.24, z], [C.x + s * C.r * 0.45, z], [C.x + s * C.r * 0.6, C.z - C.r * 0.05]], { s: 1.2, gap: 0.25, hide: 60, wide: 1.8, flip: f, exact: true }); if (!p) return; d.landmark = p;
-    onTable(d, p, 0.82, 0.95); splat.dab(p.x, p.z + 0.3, 2.3, 2, 0.6, d.noise, 1.3); folk(d, [['sit_a', 0, -1.2], ['sit_a', 0, 0]], p.x - s * 0.3, p.z + 1.25, f, { gap: 0.02 }); folk(d, [['stand_a', 0, 0], ['stand_b', -0.2, 1.05]], p.x + s * 2.0, p.z + 0.7, f, { gap: 0.05 });
+    onTable(d, p, 0.82, 0.95); splat.dab(p.x, p.z + 0.3, 2.3, 2, 0.6, d.noise, 1.3); folk(d, [['body', 0, -1.2], ['body', 0, 0]], p.x - s * 0.3, p.z + 1.25, f, { gap: 0.02 }); folk(d, [['body', 0, 0], ['body', -0.2, 1.05]], p.x + s * 2.0, p.z + 0.7, f, { gap: 0.05 });
     d.put('chair', p.x - s * 1.3, p.z - 1.15, { gap: 0.15, flip: s > 0 }); d.decal('stain', p.x + s * 0.2, p.z + 1.2, 2); clipped(d, line(p.x - 2.6, p.z - 2.1, p.x + 2.9, p.z - 2.3), { h: 2.4, t: 0.5, ruin: 0.55, min: 1.2, tall: true });
   } },
   // Tombs in rows. One lid is on the floor.
@@ -39,11 +39,11 @@ export const SCENES = {
     for (const [a, b] of [[0.25, -0.66], [0.72, -0.38], [0.74, 0.24], [0.24, 0.66], [-0.5, -0.6]]) { const p = d.first('sarcophagus', [[C.x + s * C.r * a, C.z + C.r * b]], { gap: 0.75, hide: 20, s: 1.05, wide: 1.25 }); if (p) { splat.dab(p.x, p.z + 0.2, 1.4, 1, 0.65, d.noise, 1.3); const v = d.toLane(p.x, p.z); if (v < near) { near = v; d.landmark = p; } } }
     d.put('skulls', C.x + s * C.r * 0.5, C.z - C.r * 0.05, { gap: 0.5 }); const c = candle(d, C.x + s * C.r * 0.42, C.z - C.r * 0.3); if (c) d.light('candles', c.x, c.z, { radius: 3.6, intensity: 0.85 }); d.put('statue_veiled', C.x + s * C.r * 0.05, C.z - C.r * 0.9, { gap: 0.5, hide: 14 });
   } },
-  // They kneel before a woman of stone.
+  // They died before a woman of stone.
   autel: { idea: 'genoux', people: true, kinds: ['silence', 'solitude', 'meute'], run(d, C, splat) {
     const s = C.side, f = s > 0, x = C.x + s * C.r * 0.34, p = d.first('statue_veiled', [[x, C.z - C.r * 0.62], [C.x + s * C.r * 0.5, C.z - C.r * 0.5], [C.x + s * C.r * 0.62, C.z - C.r * 0.2]], { s: 1.25, gap: 0.3, hide: 60, wide: 0.9 }); if (!p) return; d.landmark = p;
     clipped(d, arc(p.x, p.z + 0.6, 2.5, Math.PI * 1.08, Math.PI * 0.84), { h: 2.6, t: 0.5, ruin: 0.45, min: 1.2, tall: true }); for (const k of [-1, 1]) candle(d, p.x + k * 0.95, p.z + 0.5, 0.95); d.light('candles', p.x, p.z + 0.8, { radius: 4.8, intensity: 1 });
-    const g = gaze(f), w = rows(d, ['kneel_a', 'kneel_d', 'kneel_c', 'kneel_b'], [2, 3, 2], p.x - g[0] * 1.9, p.z - g[1] * 2.1, f, { side: s, step: 1.0, deep: 1.05 }); splat.dab(w.x, w.z, 2, 2, 0.7, d.noise, 1.3);
+    const g = gaze(f), w = rows(d, ['body'], [2, 3, 2], p.x - g[0] * 1.9, p.z - g[1] * 2.1, f, { side: s, step: 1.0, deep: 1.05 }); splat.dab(w.x, w.z, 2, 2, 0.7, d.noise, 1.3);
   } },
   // Where they threw them.
   fosse: { kinds: ['meute', 'embuscade', 'solitude'], run(d, C, splat) {
@@ -84,24 +84,24 @@ export const SCENES = {
     let n = 0; for (let k = 0; k < 6; k++) { const p = at((k - 2.5) * 0.92, 0.55 + Math.abs(k - 2.5) * 0.08), q = d.put('shoes', p[0], p[1], { s: r.range(0.82, 0.96), gap: 0.3 }); if (q) n++; }
     d.put('doll', ...at(1.9, 1.15), { gap: 0.2 }); const c = candle(d, ...at(-2.9, 0.9)); if (c) d.light('candles', c.x, c.z, { radius: 4.2, intensity: 0.95 }); d.put('statue_veiled', C.x + C.side * C.r * 0.55, C.z - C.r * 0.62, { gap: 0.4, hide: 20 }); d.put('bundle', ...at(2.8, 1.0), { gap: 0.3 });
   } },
-  // Somebody weaves in a house without a roof. The cloth has no end.
+  // Somebody wove in a house without a roof. The cloth has no end.
   metier: { idea: 'metier', people: true, kinds: ['silence', 'solitude'], run(d, C, splat) {
     const s = C.side, f = s > 0, g = gaze(f), p = d.first('loom', [[C.x + s * C.r * 0.34, C.z - C.r * 0.45], [C.x + s * C.r * 0.5, C.z - C.r * 0.35], [C.x + s * C.r * 0.62, C.z - C.r * 0.08]], { s: 1.12, gap: 0.25, hide: 60, wide: 1.3, flip: !f, exact: true }); if (!p) return; d.landmark = p;
     clipped(d, line(p.x - 2.7, p.z - 1.15, p.x + 2.7, p.z - 1.35), { h: 2.6, t: 0.5, ruin: 0.5, min: 1.2, tall: true }); clipped(d, line(p.x + s * 2.8, p.z - 1.2, p.x + s * 3, p.z + 1.7), { h: 1.1, t: 0.46, ruin: 0.5 });
-    folk(d, [['sit_a', 0, 0]], p.x - g[0] * 1.45, p.z - g[1] * 1.25, f, { gap: 0.05 }); folk(d, [['kneel_d', 0, 0]], p.x + s * 1.75, p.z + 0.95, !f, { gap: 0.1 }); candle(d, p.x + s * 1.35, p.z + 0.1); candle(d, p.x - s * 1.6, p.z + 0.2, 0.9); d.light('candles', p.x, p.z + 0.8, { radius: 4.6, intensity: 1 });
+    folk(d, [['body', 0, 0]], p.x - g[0] * 1.45, p.z - g[1] * 1.25, f, { gap: 0.05 }); folk(d, [['body', 0, 0]], p.x + s * 1.75, p.z + 0.95, !f, { gap: 0.1 }); candle(d, p.x + s * 1.35, p.z + 0.1); candle(d, p.x - s * 1.6, p.z + 0.2, 0.9); d.light('candles', p.x, p.z + 0.8, { radius: 4.6, intensity: 1 });
     d.put('blankets', p.x + s * 2.0, p.z + 1.75, { gap: 0.1 }); splat.dab(p.x, p.z + 0.6, 2.2, 2, 0.6, d.noise);
   } },
-  // The door is shut, and somebody has pushed things against it, from this side. Those who did it wait to hear nothing more.
+  // The door is shut, and somebody has pushed things against it, from this side. Those who did it died there.
   maison: { people: true, at: [0.34, -0.26, 1.8], kinds: ['silence', 'embuscade', 'solitude', 'meute'], run(d, C, splat) {
     const s = C.side, f = s > 0, x = C.x + s * C.r * 0.34, z = C.z - C.r * 0.26, L = (a, b, c, e, o) => clipped(d, line(x + s * a, z + b, x + s * c, z + e), { t: 0.5, min: 0.7, edge: true, ...o });
     const back = L(-2.1, -1.95, 2.6, -2.05, { h: 2.9, ruin: 0.3, tall: true }); L(2.6, -2.05, 2.7, 1.2, { h: 1.8, ruin: 0.6 }); L(-2.1, -1.95, -2.15, -0.9, { h: 1.5, ruin: 0.55 }); d.landmark = { x, z: z - 1.4 };
     for (const u of [0.15, 0.7, 1.25, -0.4, 1.6, -0.9]) if (onWall(d, back, 'door', x + s * u, 0, 1.02)) { d.landmark = { x: x + s * u, z: z - 1.4 }; d.put('crates', x + s * (u - 0.6), z - 1.2, { gap: 0.1, hide: 30 }); d.put('barrel', x + s * (u + 0.75), z - 1.15, { gap: 0.1, hide: 30 }); break; }
-    folk(d, [['stand_a', 0, 0], ['stand_d', -0.5, 1.3], ['kneel_a', 0.55, -0.9]], x + s * 0.2, z + 0.75, f, { side: s, gap: 0.2 }); const c = candle(d, x + s * 1.75, z - 1.0); d.light('candles', c?.x ?? x, (c?.z ?? z - 1) + 0.3, { radius: 4.4, intensity: 1 }); splat.dab(x + s * 0.4, z, 2.3, 2, 0.75, d.noise, 1.2); d.put('rubble_a', x + s * 3.2, z + 1.6, { gap: 0.3 });
+    folk(d, [['body', 0, 0], ['couple', -0.5, 1.3], ['body', 0.55, -0.9]], x + s * 0.2, z + 0.75, f, { side: s, gap: 0.2 }); const c = candle(d, x + s * 1.75, z - 1.0); d.light('candles', c?.x ?? x, (c?.z ?? z - 1) + 0.3, { radius: 4.4, intensity: 1 }); splat.dab(x + s * 0.4, z, 2.3, 2, 0.75, d.noise, 1.2); d.put('rubble_a', x + s * 3.2, z + 1.6, { gap: 0.3 });
   } },
-  // Cages in a row, and stools in front of them. They came to see, and stayed.
+  // Cages in a row, and stools in front of them. They came to see, and died there.
   gibets: { idea: 'gibet', people: true, kinds: ['meute', 'silence', 'embuscade'], run(d, C, splat) {
     const { r } = d, s = C.side, f = s > 0; let n = 0, m = null; for (let k = 0; k < 4; k++) { const p = d.put('cage', C.x + s * C.r * (0.12 + k * 0.27), C.z - C.r * (0.74 - k * 0.17), { s: r.range(0.98, 1.12), gap: 0.4, hide: 24, flip: s < 0 }); if (p) { d.decal('stain', p.x, p.z + 0.4, 1.5); if (r.chance(0.7)) d.put('bones', p.x + 0.25, p.z + 0.65, { gap: 0.2 }); if (n++ < 2) m = d.landmark = p; } }
-    m ||= d.landmark = { x: C.x + s * C.r * 0.4, z: C.z - C.r * 0.5 }; const g = gaze(f); folk(d, [['sit_a', 0, -0.9], ['sit_a', 0, 0.1], ['stand_d', -1.1, 0.4], ['sit_a', 0.05, 1.15]], m.x - g[0] * 2.4, m.z - g[1] * 2.3, f, { side: s, gap: 0.15 });
+    m ||= d.landmark = { x: C.x + s * C.r * 0.4, z: C.z - C.r * 0.5 }; const g = gaze(f); folk(d, [['body', 0, -0.9], ['body', 0, 0.1], ['couple', -1.1, 0.4], ['body', 0.05, 1.15]], m.x - g[0] * 2.4, m.z - g[1] * 2.3, f, { side: s, gap: 0.15 });
     brazier(d, C.x - s * C.r * 0.45, C.z - C.r * 0.72); splat.dab(C.x + s * C.r * 0.5, C.z - C.r * 0.3, 2, 2, 0.6, d.noise, 1.5, s * 0.7);
   } },
   // Stairs under the terrace. Whoever dug them started from below.
@@ -110,11 +110,11 @@ export const SCENES = {
     for (const [a, b, q] of [[-1.35, 0.35, 1], [1.35, 0.3, 0.9], [0.1, -1.15, 0.85]]) candle(d, p.x + a, p.z + b, q); d.light('candles', p.x, p.z + 0.4, { y: 0.35, radius: 4.8, intensity: 1.05 }); for (const [a, b, w] of [[-1.7, 1.3, 0.75], [-0.6, 2, 1.1]]) d.decal('drag_marks', p.x + s * a, p.z + b, 2.8, { rot: s > 0 ? -w : Math.PI + w });
     d.put('bundle', p.x - s * 1.6, p.z + 1.2, { gap: 0.1 }); clipped(d, arc(p.x, p.z + 0.2, 2.6, s > 0 ? -2.2 : Math.PI + 0.6, 1.7), { h: 2.4, t: 0.5, ruin: 0.55, min: 1.2, tall: true }); splat.dab(p.x, p.z, 1.9, 2, 0.6, d.noise);
   } },
-  // They stand in line at the edge, and look down.
+  // They died at the edge.
   rebord: { idea: 'citerne', people: true, kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {
     let best = null, bs = -1e9; for (const q of d.rim) { const e = Math.hypot(q.x - C.x, q.z - C.z), v = -Math.abs(e - C.r * 0.9) + Math.abs(q.nx) * 1.4 - Math.max(0, q.nz + 0.15) * 5 - Math.abs(3 - Math.min(4.9, d.toLane(q.x, q.z))) * 1.6; if (v > bs) { bs = v; best = q; } }
     const f = best.nx > 0, tx = -best.nz, tz = best.nx, at = (a, o) => [best.x - best.nx * o + tx * a, best.z - best.nz * o + tz * a]; d.landmark = { x: best.x - best.nx, z: best.z - best.nz }; let k = 0;
-    for (const id of ['stand_a', 'stand_b', 'stand_a', 'stand_b', 'stand_d']) folk(d, [[id, 0, 0]], ...at((k++ - 2) * 0.95, 0.75), f, { gap: 0.15 });
+    for (const id of ['body', 'body', 'body', 'body', 'couple']) folk(d, [[id, 0, 0]], ...at((k++ - 2) * 0.95, 0.75), f, { gap: 0.15 });
     const c = candle(d, ...at(-2.9, 1.0)); d.light('candles', c?.x ?? d.landmark.x, c?.z ?? d.landmark.z, { radius: 4.6, intensity: 1 }); splat.dab(...at(0, 1.2), 2, 2, 0.6, d.noise, 1.4); brazier(d, C.x - C.side * C.r * 0.5, C.z - C.r * 0.6);
   } },
   // A head larger than a cart. It fell with its eyes closed.
@@ -143,6 +143,6 @@ export const SCENES = {
     else if (id === 'colonne' || (id !== 'repas' && r.chance(0.5))) { clipped(d, arc(x + s * 0.3, z - 0.4, C.r * 0.74, s > 0 ? -Math.PI * 0.8 : -Math.PI * 0.95, Math.PI * 0.75), { h: r.range(2.2, 2.9), t: 0.55, ruin: 0.55, min: 1.2, tall: true }); low(); }
     else { clipped(d, line(x - 3, z - 2.65, x + 3, z - 2.85), { h: r.range(2.3, 2.9), t: 0.5, ruin: 0.5, min: 1.2, tall: true }); clipped(d, line(x + s * 3.25, z - 2.7, x + s * 3.45, z + 1.7), { h: 1.3, t: 0.48, ruin: 0.5, min: 0.9 }); }
   } },
-  pupitre: { people: true, idea: 'lecture', kinds: ['page'], run(d, C, splat) { page(d, C, splat); const m = d.marks.page; listeners(d, C, splat, ['kneel_d', 'kneel_a', 'kneel_c']); for (const a of [3.6, 5.8]) d.put('column_broken', m.x + Math.cos(a) * 2.3, m.z + Math.sin(a) * 1.9, { gap: 0.2, hide: 14 }); clipped(d, arc(m.x, m.z, 3, Math.PI * 1.1, Math.PI * 0.8), { h: 2.4, t: 0.5, ruin: 0.55, min: 1.2, tall: true }); } },
+  pupitre: { people: true, idea: 'lecture', kinds: ['page'], run(d, C, splat) { page(d, C, splat); const m = d.marks.page; listeners(d, C, splat); for (const a of [3.6, 5.8]) d.put('column_broken', m.x + Math.cos(a) * 2.3, m.z + Math.sin(a) * 1.9, { gap: 0.2, hide: 14 }); clipped(d, arc(m.x, m.z, 3, Math.PI * 1.1, Math.PI * 0.8), { h: 2.4, t: 0.5, ruin: 0.55, min: 1.2, tall: true }); } },
   boss: { kinds: ['boss'], run(d, C) { d.marks.medallion = { x: C.x, z: C.z }; d.decal('medallion', C.x, C.z, 7.2, { rot: 0 }); d.landmark = { x: C.x, z: C.z }; for (const k of [-1, 1]) brazier(d, C.x + k * C.r * 0.8, C.z - C.r * 0.5); } },
 };

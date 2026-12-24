@@ -665,7 +665,7 @@
       "lines": []
     },
     "foret_charrette": {
-      "name": "A loaded cart that did not reach the village, and a man beside it.",
+      "name": "A loaded cart that did not reach the village, and a dead man beside it.",
       "lines": []
     },
     "foret_coupe": {
@@ -677,21 +677,21 @@
       "lines": []
     },
     "foret_gibet": {
-      "name": "An iron cage beside the path, and people sitting in front of it.",
+      "name": "An iron cage beside the path, and a few dead in front of it.",
       "lines": []
     },
     "foret_voile": {
-      "name": "A woman of stone under a veil of stone. Somebody kneels before her.",
+      "name": "A woman of stone under a veil of stone. Somebody died before her.",
       "lines": [
         "A woman of stone, her eyes closed under her veil."
       ]
     },
     "foret_genoux": {
-      "name": "They kneel in rows, turned towards the trees.",
+      "name": "A few dead in an open place, among the trees.",
       "lines": []
     },
     "foret_puits": {
-      "name": "A queue at a well.",
+      "name": "A well, and those who died beside it.",
       "lines": []
     },
     "foret_repas": {
@@ -699,7 +699,7 @@
       "lines": []
     },
     "foret_linge": {
-      "name": "Washing on the line, and the one who hangs it.",
+      "name": "Washing on the line, and the one who hung it, dead under it.",
       "lines": []
     },
     "foret_bord": {
@@ -717,11 +717,11 @@
       ]
     },
     "foret_deux": {
-      "name": "Two people, hand in hand, looking at the trees.",
+      "name": "Two dead, one against the other.",
       "lines": []
     },
     "foret_pupitre": {
-      "name": "Somebody read aloud at the foot of a wall. They are still listening.",
+      "name": "Somebody read aloud at the foot of a wall. A few dead in front of the stand.",
       "lines": []
     },
     "foret_absents": {
@@ -737,7 +737,7 @@
       "lines": []
     },
     "ruines_table": {
-      "name": "A table laid for six. Four have come.",
+      "name": "A table laid for six, and a few dead round it.",
       "lines": []
     },
     "ruines_crypte": {
@@ -745,7 +745,7 @@
       "lines": []
     },
     "ruines_autel": {
-      "name": "A veiled woman of stone, and people kneeling before her.",
+      "name": "A veiled woman of stone, and a few dead before her.",
       "lines": []
     },
     "ruines_fosse": {
@@ -773,7 +773,7 @@
       "lines": []
     },
     "ruines_metier": {
-      "name": "Somebody weaves in a house without a roof.",
+      "name": "A loom in a house without a roof, and somebody dead beside it.",
       "lines": []
     },
     "ruines_maison": {
@@ -781,7 +781,7 @@
       "lines": []
     },
     "ruines_gibets": {
-      "name": "Cages in a row, and people sitting in front of them.",
+      "name": "Cages in a row, and a few dead in front of them.",
       "lines": []
     },
     "ruines_escalier": {
@@ -789,7 +789,7 @@
       "lines": []
     },
     "ruines_rebord": {
-      "name": "They stand in line at the edge and look down.",
+      "name": "A few dead at the edge of the void.",
       "lines": []
     },
     "ruines_tete": {
@@ -807,7 +807,7 @@
       "lines": []
     },
     "ruines_pupitre": {
-      "name": "Somebody read aloud here. They are still listening.",
+      "name": "Somebody read aloud here. A few dead in front of the stand.",
       "lines": []
     },
     "cour_garde": {
@@ -815,37 +815,33 @@
       "lines": []
     },
     "cour_auge": {
-      "name": "A trough, and people kneeling at it.",
+      "name": "A trough, and those who died beside it.",
       "lines": []
     },
     "cour_banquet": {
-      "name": "Long tables in a hall. Everybody sits.",
+      "name": "Long tables in a hall. The meal is laid, a few dead are on the floor.",
       "lines": [
         "The meal is served and nobody has touched it."
       ]
     },
     "cour_audience": {
-      "name": "They stand in rows before a chair with a sheet over it.",
-      "lines": [
-        "They are still waiting for their lord."
-      ]
+      "name": "A chair with a sheet over it, and a few dead before it.",
+      "lines": []
     },
     "cour_lustre": {
       "name": "A chandelier has come down on them, and still burns.",
       "lines": []
     },
     "cour_metier": {
-      "name": "One of them weaves. The others wait on their knees.",
+      "name": "A loom, and a few dead round it.",
       "lines": []
     },
     "cour_supplice": {
-      "name": "They queue before a block. The first one is already on his knees.",
-      "lines": [
-        "They are queuing in front of the block."
-      ]
+      "name": "A block, and a few dead before it.",
+      "lines": []
     },
     "cour_forge": {
-      "name": "A smith with his hand in the fire.",
+      "name": "A forge, and the smith dead beside it.",
       "lines": []
     },
     "cour_escalier": {
@@ -853,7 +849,7 @@
       "lines": []
     },
     "cour_cercueils": {
-      "name": "A coffin for each of them. They stand beside theirs.",
+      "name": "A coffin for each of them, and a few dead beside theirs.",
       "lines": []
     },
     "cour_chantier": {
@@ -867,7 +863,7 @@
       "lines": []
     },
     "cour_citerne": {
-      "name": "They lean over the edge of a cistern.",
+      "name": "A cistern, and a few dead at its edge.",
       "lines": []
     },
     "cour_arbre": {
@@ -891,7 +887,7 @@
       "lines": []
     },
     "feu_dos": {
-      "name": "They sit with their backs to the fire.",
+      "name": "Three seats round the fire, and one dead.",
       "lines": []
     },
     "feu_garde": {

@@ -180,16 +180,10 @@ ITEMS = {
     'boat': dict(w=3.0, a=(.5, .62), m='wood', lum=.26, sat=.6, cut=4, like='cart', h=.8, solid=.85, cast=.4, set=['foret', 'ruines']),
     'clothes_folded': dict(w=.62, a=(.45, .73), m='cloth', lum=.27, sat=.65, cut=2, like='bones', h=.2, set=['foret', 'ruines', 'cour']),
 
-    # people who stopped in the middle of a gesture, all seen from behind, turned towards the upper left; one scale for the whole sheet
+    # people on their knees, seen from behind: the fresco is made of them (env_fresco.py). The others of this sheet were alive, and nobody alive is part of the scenery
     'kneel_a': dict(w=.60, a=(.5, .80), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.2, solid=.28, cast=.2, set=['foret', 'ruines', 'cour']),
-    'kneel_b': dict(w=1.16, a=(.64, .80), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=.8, solid=.3, cast=.2, set=['foret', 'ruines', 'cour']),
     'kneel_c': dict(w=.74, a=(.5, .86), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.35, solid=.28, cast=.2, set=['foret', 'ruines', 'cour']),
     'kneel_d': dict(w=.66, a=(.5, .82), m='cloth', lum=.26, sat=.55, cut=3, like='grave_a', h=1.15, solid=.28, cast=.2, set=['foret', 'ruines', 'cour']),
-    'stand_a': dict(w=.43, a=(.45, .95), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.7, solid=.24, cast=.2, set=['foret', 'ruines', 'cour']),
-    'stand_b': dict(w=.55, a=(.64, .95), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.68, solid=.24, cast=.2, set=['foret', 'ruines', 'cour']),
-    'stand_c': dict(w=.73, a=(.64, .95), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.7, solid=.24, cast=.2, set=['foret', 'ruines', 'cour']),
-    'stand_d': dict(w=.98, a=(.5, .95), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.7, solid=.42, cast=.25, set=['foret', 'ruines', 'cour']),
-    'sit_a': dict(w=.72, a=(.62, .84), m='cloth', lum=.27, sat=.55, cut=3, like='grave_a', h=1.25, solid=.28, cast=.2, set=['foret', 'ruines', 'cour']),
     'grave_man': dict(w=1.75, a=(.52, .62), m='cloth', lum=.23, sat=.6, cut=3, like='grave_a', h=1.0, solid=.62, cast=.2, set=['foret', 'ruines']),
     'grave_burst': dict(w=2.05, a=(.5, .6), m='stone', lum=.24, sat=.6, cut=3, like='grave_a', h=.5, solid=.7, cast=0, set=['foret', 'ruines']),
     'table_long': dict(w=2.5, a=(.5, .66), m='wood', lum=.28, sat=.62, cut=4, like='crates', h=.8, solid=.62, cast=.35, set=['foret', 'ruines', 'cour']),

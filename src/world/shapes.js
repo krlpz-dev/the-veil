@@ -33,9 +33,8 @@ const MORE = {
   head_fallen: { h: 1.6, solid: 1.05, cast: 0.9, w: 2.6, foot: 1.3 }, hand_stone: { h: 0.7, solid: 0.75, cast: 0.35, w: 2, foot: 0.95 }, bell: { h: 1.2, solid: 0.6, cast: 0.5, w: 1.3, foot: 0.7 },
   tree_shoes: { h: 4.6, solid: 0.5, cast: 0.4, w: 3.6, foot: 0.8, crown: [1.4, 1.2, 4.8], thin: 0.55 }, bed: { h: 0.9, solid: 0.75, cast: 0.3, w: 2, foot: 0.95 }, door_alone: { h: 2.3, solid: 0.45, cast: 0.4, w: 1.05, foot: 0.6 },
   boat: { h: 0.8, solid: 0.85, cast: 0.4, w: 3, foot: 1.2 }, clothes_folded: { h: 0.2, solid: 0, cast: 0, w: 0.62, foot: 0.24 },
-  // people who stopped in the middle of a gesture, painted from behind: folk.js
-  kneel_a: { h: 1.2, solid: 0.28, cast: 0.2, w: 0.6, foot: 0.4 }, kneel_b: { h: 0.8, solid: 0.3, cast: 0.2, w: 1.16, foot: 0.5 }, kneel_c: { h: 1.35, solid: 0.28, cast: 0.2, w: 0.74, foot: 0.42 }, kneel_d: { h: 1.15, solid: 0.28, cast: 0.2, w: 0.66, foot: 0.4 },
-  stand_a: { h: 1.7, solid: 0.24, cast: 0.2, w: 0.43, foot: 0.34 }, stand_b: { h: 1.68, solid: 0.24, cast: 0.2, w: 0.55, foot: 0.38 }, stand_c: { h: 1.7, solid: 0.24, cast: 0.2, w: 0.73, foot: 0.4 }, stand_d: { h: 1.7, solid: 0.42, cast: 0.25, w: 0.98, foot: 0.55 }, sit_a: { h: 1.25, solid: 0.28, cast: 0.2, w: 0.72, foot: 0.42 },
+  // people on their knees, painted from behind: only the fresco is made of them (tools/env_fresco.py)
+  kneel_a: { h: 1.2, solid: 0.28, cast: 0.2, w: 0.6, foot: 0.4 }, kneel_c: { h: 1.35, solid: 0.28, cast: 0.2, w: 0.74, foot: 0.42 }, kneel_d: { h: 1.15, solid: 0.28, cast: 0.2, w: 0.66, foot: 0.4 },
   grave_man: { h: 1, solid: 0.62, cast: 0.2, w: 1.75, foot: 0.85 }, grave_burst: { h: 0.5, solid: 0.7, cast: 0, w: 2.05, foot: 0.9 }, table_long: { h: 0.8, solid: 0.62, cast: 0.35, w: 2.5, foot: 1.05, seg: [0.55, -0.3, 0.42] },
   // the castle
   loom: { h: 1.7, solid: 0.7, cast: 0.4, w: 2, foot: 0.95 }, stairs_down: { h: 0.1, solid: 1.0, cast: 0, w: 2.7, foot: 1.25 }, collapse: { h: 1.5, solid: 1.1, cast: 0.8, w: 3.2, foot: 1.35 }, chandelier: { h: 0.9, solid: 0.7, cast: 0.2, w: 1.9, foot: 0.9 },

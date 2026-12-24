@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateZone, planRun, nextNode, findNode, ripe, STEPS } from '../src/world/generate.js';
+import { folk, rows } from '../src/world/folk.js';
 import { makeWorld, moveCircle, onFloor, floorAt, nearestFloor, lineOfSight } from '../src/world/collide.js';
 import { Flow } from '../src/world/flow.js';
 import { SCENES, ideaOf, sceneNames } from '../src/world/scenes.js';
@@ -123,13 +124,22 @@ for (const biome of Object.keys(SCENES)) test(`${biome}: ${SEEDS} seeds of every
 
 test('the old ones stand near a flame', () => { assert.ok(total.ancien > 50 && total.lit / total.ancien > 0.85, `${total.lit} of ${total.ancien}`); });
 
+test('nobody alive is part of the scenery', () => {
+  for (const biome of Object.keys(SCENES)) for (const kind of kindsOf(biome)) for (let s = 0; s < 6; s++) assert.ok(!generateZone(nodeOf(biome, kind, s)).props.some((p) => /^(sit|stand|kneel)_/.test(p.id)), `${biome} ${kind} ${s}`);
+});
+
+test('where a crowd was, three bodies at most, and none on top of another', () => {
+  const d = { r: makeRng(3), samples: [], clear: () => true, depth: () => 9, bumps: () => false, set: (id, x, z) => ({ id, x, z }) }, l = [...rows(d, ['body'], [3, 4, 3], 0, 0, true).people, ...folk(d, [['couple', 0, 0]], 9, 9, true)];
+  assert.equal(l.length, 3); assert.ok(l.every((p) => p.id.startsWith('corpse_'))); for (const a of l) for (const b of l) assert.ok(a === b || Math.hypot(a.x - b.x, a.z - b.z) > 1.2);
+});
+
 test('every thing put down is painted, every painting is used', (t) => {
   const file = new URL('../public/assets/env/env.json', import.meta.url); if (!existsSync(file)) return t.skip('no atlas here');
   const env = JSON.parse(readFileSync(file, 'utf8')), used = new Set(), miss = new Set();
   for (const biome of Object.keys(SCENES)) for (const kind of kindsOf(biome)) for (let s = 0; s < 24; s++) { const z = generateZone(nodeOf(biome, kind, s)); for (const p of z.props) { used.add(p.id); if (!env.props[p.id]) miss.add(p.id); } for (const d of z.decals) { used.add(d.id); if (!env.decals[d.id]) miss.add(d.id); } }
   for (const [meet, m] of Object.entries(MEETS)) for (const biome of m.lands) for (let s = 1; s < 3; s++) for (const p of generateZone({ ...nodeOf(biome, 'solitude', s), trader: false, meet }).props) used.add(p.id);
   for (const l of Object.values(VARIANTS)) for (const id of l) if (!env.props[id]) miss.add(id);
-  assert.deepEqual([...miss], []); const later = new Set(['lady', 'lady_wake', 'chest_open', 'barrel_open', 'trader_pack', 'trader_wares', 'hand_ring', 'hand_open', 'hand_shut', 'cellar_open', 'wake', 'wake_bare', 'gaming', 'gaming_bare', 'glass_fallen', 'glass', 'walled_open', 'cradle_stones', 'laid_wood']), idle = [...Object.keys(env.props), ...Object.keys(env.decals)].filter((k) => !used.has(k) && !later.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k], k + ': the game stands it there itself');
+  assert.deepEqual([...miss], []); const later = new Set(['lady', 'lady_wake', 'chest_open', 'barrel_open', 'trader_pack', 'trader_wares', 'hand_ring', 'hand_open', 'hand_shut', 'cellar_open', 'wake', 'wake_bare', 'gaming', 'gaming_bare', 'glass_fallen', 'glass', 'walled_open', 'cradle_stones', 'laid_wood']), fresco = new Set(['kneel_a', 'kneel_c', 'kneel_d']), idle = [...Object.keys(env.props), ...Object.keys(env.decals)].filter((k) => !used.has(k) && !later.has(k) && !fresco.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k], k + ': the game stands it there itself');
 });
 
 test('the villagers: two ways of being dressed in one place, one scythe, one fork, and the work of each where it can be done', () => {

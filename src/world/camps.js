@@ -9,8 +9,8 @@ const BOWLS = ['bowls', -0.95, 0.6];
 const CAMPS = {
   // Two bowls. Somebody has just left, somebody has not.
   halte: [BOWLS, ['log', 1.75, -0.45, { flip: 0 }], ['stump', -1.45, -1.3], ['corpse_seated', 0.5, -1.95], ['bundle', 1.35, 0.75], ['firewood', 2.5, -1.9]],
-  // They sit with their backs to the fire. They would rather watch the trees.
-  dos: [BOWLS, ['sit_a', -1.05, -1.75], ['sit_a', 0.15, -2.05], ['sit_a', 1.35, -1.75], ['stand_a', 2.35, -1.0], ['bundle', 1.5, 0.55], ['firewood', 2.6, 0.3]],
+  // Three seats round the fire. One of them is still there, on the ground.
+  dos: [BOWLS, ['corpse_seated', -1.05, -1.75], ['stump', 0.15, -2.05], ['stump', 1.35, -1.75], ['bundle', 1.5, 0.55], ['firewood', 2.6, 0.3]],
   // The last watch. The racks are full.
   garde: [BOWLS, ['crates', 1.9, -1.4], ['barrel', 2.7, -0.7], ['bench', 1.7, 0.2], ['corpse_seated', 0.4, -1.9], ['bundle', -0.9, -1.2], ['weapon_rack', 1, -3.1], ['bones', -0.3, 1.5], ['stakes', 3, 1.6]],
   // They all got up at the same time, except one.
@@ -39,7 +39,6 @@ const AT = {
 };
 export const campNames = (biome) => AT[biome] || [];
 
-const PEOPLE = /^(sit|stand|kneel)_/; // painted from behind: they all look the same way, whatever the camp turns round
 const NUDGE = [[0, 0], [0.4, -0.3], [-0.35, -0.35], [0.5, 0.4], [0.1, -0.8]]; // what finds no room moves a step, never across the fire
 
 // Lights the fire near (x0, z0), where the ways allow it. s: the side away from the way. earth: the layer of the brush it burns on.
@@ -52,7 +51,7 @@ export function camp(d, x0, z0, s, splat, earth = 2) {
   const at = (q, t) => (q === BOWLS ? [q[1], q[2]] : [q[1] * Math.cos(t) - q[2] * Math.sin(t), q[1] * Math.sin(t) + q[2] * Math.cos(t)]); let turn = 0, most = -1;
   for (const t of [0, 0.3, 0.6, 0.9, 1.2, -0.35]) { let n = 0; for (const q of L) { const S = shape(q[0]); if (!S.solid) continue; const [a, b] = at(q, t), u = x + s * a, v = z + b; if (d.clear(u, v, S.solid) && d.depth(u, v) > 0.35 && !d.bumps(u, v, S.foot, 0.1)) n++; } if (n > most) { most = n; turn = t; } }
   for (const q of L) {
-    const k = q[0], o = q[3], [a, b] = at(q, turn), u = s * a, flip = PEOPLE.test(k) ? s > 0 : k === 'bench' ? u * b > 0 : k === 'log' ? (o ? s < 0 : u * b < 0) : LEFT[k] ? LEFT[k] * u < 0 : undefined;
+    const k = q[0], o = q[3], [a, b] = at(q, turn), u = s * a, flip = k === 'bench' ? u * b > 0 : k === 'log' ? (o ? s < 0 : u * b < 0) : LEFT[k] ? LEFT[k] * u < 0 : undefined;
     for (const [e, f] of NUDGE) if (d.set(k, x + u + s * e, z + b + f, { gap: 0.1, hide: 40, ...o, flip })) break;
   }
   return { x, z, id };
