@@ -31,8 +31,8 @@ const killed = (g, e, result = {}) => g.ctx.growth.kill({ attacker: g.ctx.hero, 
 // ------------------------------------------------------------------------------------------------------------- levels
 test('a deed teaches a skill, a rank changes him a little, and everything fills one bar', () => {
   const g = empty({ weapon: 'hache' }), { growth, hero, ui } = g.ctx, got = []; const off = [bus.on('notch', (e) => got.push(e)), bus.on('level', (e) => got.push(e))];
-  rank(g, 'strength'); near(hero.force, 1 + RANK.force); near(dmg(g), 1 + RANK.dmg); assert.equal(growth.level, 0); assert.ok(growth.full > 0.3 && growth.full < 1); assert.deepEqual(got, [{ path: 'strength', n: 1 }]); assert.ok(ui.log.includes('rank:strength:1'));
-  rank(g, 'breath'); assert.ok(hero.lungs < 1); rank(g, 'endurance'); assert.ok(hero.mods.bite < 1); rank(g, 'stealth'); assert.ok(hero.mods.sight < 1); assert.ok(growth.level >= 1 && growth.owed === growth.level); assert.ok(growth.full < 1);
+  rank(g, 'strength'); near(hero.force, 1 + RANK.force); near(dmg(g), 1 + RANK.dmg); assert.equal(growth.level, 0); assert.ok(growth.full > 0.1 && growth.full < 0.4); assert.deepEqual(got, [{ path: 'strength', n: 1 }]); assert.ok(ui.log.includes('rank:strength:1'));
+  rank(g, 'breath'); assert.ok(hero.lungs < 1); rank(g, 'endurance'); assert.ok(hero.mods.bite < 1); rank(g, 'stealth'); assert.ok(hero.mods.sight < 1); assert.equal(growth.level, 0, 'a level is not a matter of one or two deeds'); hero.light = 0.3; hero.breath = 0.1; rank(g, 'dexterity', 2); assert.equal(growth.level, 1); assert.equal(growth.owed, 1); assert.ok(growth.full < 1); near(hero.light, 0.65, 'some of his light comes back'); assert.equal(hero.breath, 1); assert.ok(ui.log.includes('graces'));
   const before = { level: growth.level, n: growth.n.strength }; for (let i = 0; i < 40; i++) growth.learn('strength', 0.2); assert.ok(growth.level > before.level && growth.n.strength > before.n); assert.ok(bar(5) > bar(1)); for (const f of off) f(); g.dispose();
 });
 
@@ -73,12 +73,12 @@ test('he can take cards until there is none left, and never more than three for 
   const all = Object.keys(CARDS).filter((id) => !CARDS[id].cool); for (const id of all) assert.equal(growth.cards.get(id), CARDS[id].tiers.length, id); growth.owed = 0; growth.xp = 0; growth.learn('strength', 50); assert.equal(growth.owed, 0, 'nothing is owed that cannot be given'); g.dispose();
 });
 
-test('cards of one skill add up: at three, then at five', () => {
+test('cards of one skill add up: at two, then at four', () => {
   for (const of of SKILLS) {
     const g = empty(), { growth } = g.ctx, got = []; for (const id of Object.keys(CARDS).filter((q) => CARDS[q].of === of && !CARDS[q].cool)) for (const _ of CARDS[id].tiers) { void _; growth.gain(id); got.push(growth.set(of)); assert.equal(growth.held(of), got.length); }
-    assert.deepEqual(got.slice(0, 5), [0, 0, 1, 1, 2], of); g.dispose();
+    assert.deepEqual(got.slice(0, 5), [0, 1, 1, 2, 2], of); g.dispose();
   }
-  const g = empty(), { growth } = g.ctx; growth.gain('shoulder'); growth.gain('knees'); near(dmg(g), 1); growth.gain('palm'); near(dmg(g), SETS.strength[0].dmg); assert.deepEqual(STEPS, [3, 5]); g.dispose();
+  const g = empty(), { growth } = g.ctx; growth.gain('shoulder'); near(dmg(g), 1); growth.gain('knees'); near(dmg(g), SETS.strength[0].dmg); assert.deepEqual(STEPS, [2, 4]); g.dispose();
 });
 
 // ------------------------------------------------------------------------------------------------------------- each card
@@ -92,12 +92,12 @@ const NUMBERS = {
 const EACH = {
   palm(g) { const { hero, growth } = g.ctx, e = dummy(g, 1.6); hero.breath = 0.2; growth.sever({ target: e, result: { corpse: true } }); near(hero.breath, 0.2, 'not from what lies there'); growth.sever({ target: e, result: {} }); near(hero.breath, 0.5); growth.gain('palm'); hero.light = 0.5; growth.sever({ target: e, result: {} }); near(hero.light, 0.54); },
   shoulder(g) { const { hero } = g.ctx, e = dummy(g, 1.6); let hits = 0; const off = bus.on('hit', (q) => { if (q.attacker === hero && q.target === e) hits++; }); hero.command({ type: 'strike' }); run(g, 0.08); assert.equal(hero.phase, 'wind'); const l = hero.light; wound(g); assert.ok(hero.light < l, 'it hurts'); run(g, 1.2); off(); assert.ok(hits > 0, 'the blow left'); },
-  ribs(g) { const load = (q) => { let t = 0; q.ctx.hero.command({ type: 'load' }); run(q, 2, () => { t += DT; return !q.ctx.hero.act.charged; }); return t; }, b = empty(), t = load(g), u = load(b); b.dispose(); assert.ok(t < u * 0.75, `${t} against ${u}`); near(dmg(g, {}, { charged: true }), 1); g.ctx.growth.gain('ribs'); near(dmg(g, {}, { charged: true }), 1.3); },
+  ribs(g) { const load = (q) => { let t = 0; q.ctx.hero.command({ type: 'load' }); run(q, 2, () => { t += DT; return !q.ctx.hero.act.charged; }); return t; }, b = empty(), t = load(g), u = load(b); b.dispose(); assert.ok(t < u * 0.75, `${t} against ${u}`); near(dmg(g, {}, { charged: true }), 1); g.ctx.growth.gain('ribs'); near(dmg(g, {}, { charged: true }), 1.3 * SETS.strength[0].dmg); },
   knees(g) { const a = dummy(g, 2), b = dummy(g, 2, { dx: 1 }), c = dummy(g, 9), got = []; for (const [k, e] of [['a', a], ['b', b], ['c', c]]) e.stun = () => got.push(k); killed(g, a); assert.deepEqual(got, ['b']); },
   harvest(g) { const e = dummy(g, 2); killed(g, e); near(dmg(g), 1.12); for (let i = 0; i < 9; i++) killed(g, e); const k = 1 + RANK.dmg * g.ctx.growth.n.strength; near(dmg(g) / k, 1.6); g.ctx.growth.step(9); near(dmg(g) / k, 1); },
-  trade(g) { near(dmg(g), 1.05); g.ctx.growth.gain('shoulder'); near(dmg(g), 1.1); },
+  trade(g) { near(dmg(g), 1.05); g.ctx.growth.gain('shoulder'); near(dmg(g), 1.1 * SETS.strength[0].dmg); },
   ankle(g) { const { hero } = g.ctx, e = dummy(g, 2); e.aware = true; run(g, 0.3); hero.command({ type: 'dodge', x: 1, y: 0 }); run(g, 0.05); near(1 - hero.breath, BREATH.dodge / 2); },
-  riposte(g) { const { growth } = g.ctx; near(opens(g).bonus, 1); growth.answer('parry'); const a = opens(g); near(a.bonus, 1.5); assert.ok(!a.sure); near(opens(g).bonus, 1, 'once'); growth.gain('riposte'); growth.answer('parry'); assert.ok(opens(g).sure); growth.answer('step'); near(opens(g).bonus, 1); },
+  riposte(g) { const { growth } = g.ctx; near(opens(g).bonus, 1); growth.answer('parry'); const a = opens(g); near(a.bonus, 1.5); assert.ok(!a.sure); near(opens(g).bonus, 1, 'once'); growth.gain('riposte'); growth.answer('parry'); assert.ok(opens(g).sure); growth.answer('step'); near(opens(g).bonus, SETS.dexterity[0].answer); },
   still(g) { const { growth, hero } = g.ctx; bus.emit('perfect', { hero }); near(opens(g).bonus, 1.5); growth.answer('step'); growth.step(2); near(opens(g).bonus, 1, 'too late'); },
   hip(g) { const { hero } = g.ctx, got = [], off = bus.on('hit', (q) => { if (q.attacker === hero && !q.result.corpse) got.push(q.result.truth); }); run(g, 3.6); assert.ok(hero.first && !hero.armed, 'it sleeps'); const e = dummy(g, 1.3); e.aware = true; run(g, 0.5); strike(g); strike(g); off(); assert.ok(got[0], 'the first one'); assert.ok(!hero.first); },
   lung(g) { const { hero } = g.ctx; hero.breath = 0.01; hero.command({ type: 'strike' }); run(g, 0.05); assert.ok(hero.winded); assert.ok(hero.breathT < BREATH.empty * 0.6); near(g.ctx.growth.m.back, 1.2); },

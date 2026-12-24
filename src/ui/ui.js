@@ -25,6 +25,7 @@ import { dip } from './dip.js';
 import { meet } from './meet.js';
 import { coins } from './purse.js';
 import { Stone } from './stone.js';
+import { grace } from './grace.js';
 import { hint } from './hint.js';
 import { tale } from './tale.js';
 import { cards } from './cards.js';
@@ -108,6 +109,8 @@ export class UI {
   death(o) { return this.guard(death(this, o), undefined); }
   gone() { this.screen?.gone?.(); }
   ending(o) { return this.guard(ending(this, o), 'turn'); }
+  // A level: one short light on him, there where he stands on the screen.
+  graces(at) { try { return grace(this, at.x, at.y); } catch (e) { console.error('[ui]', e); return false; } }
   hint(key, at) { hint(this, key, at); }
   cards() { return this.guard(cards(this), []); }
   // What he carries, if there is somebody to look at. The pause, when the phone is put away in the middle of something.

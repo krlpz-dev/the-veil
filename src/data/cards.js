@@ -67,8 +67,8 @@ export const CARDS = {
   marrow: { of: 'void', rare: 1, art: 'os_noir', magic: true, tiers: [{ uses: 1 }, { uses: 2 }] },
 };
 
-// Every card of one skill counts, each version of it too. Three of them, then five, and something more is true.
-export const STEPS = [3, 5];
+// Every card of one skill counts, each version of it too. Two of them, then four, and something more is true: a life has room for five or six cards.
+export const STEPS = [2, 4];
 export const SETS = {
   strength: [{ dmg: 1.1 }, { dmg: 1.22 }],
   dexterity: [{ answer: 1.25 }, { answer: 1.5 }],
@@ -78,4 +78,4 @@ export const SETS = {
   void: [{ cool: 0.85, power: 1.1 }, { cool: 0.7, power: 1.25 }],
 };
 export const ACTIVES = 3;                                        // how many of those he can have under his thumb
-export const LUCK = { rare: 0.05, more: 0.025, fine: 0.36, each: 0.02, most: 4 };     // for each of the three: a rare one, a little likelier after each level without any; an uncommon one; what each level of his luck adds to a rare one, and how many of them count
+export const LUCK = { rare: 0.05, more: 0.025, fine: 0.48, each: 0.02, most: 4 };     // for each of the three: a rare one, a little likelier after each level without any; an uncommon one; what each level of his luck adds to a rare one, and how many of them count

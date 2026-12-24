@@ -9,6 +9,7 @@ import { use } from './actives.js';
 // Everything he learns fills the same bar. When it is full a level is owed to him: three cards, and he takes one. Its cards are what he is made of (src/data/cards.js).
 const ANSWER = 1.3, BURST = 3;                                          // seconds he has to answer after a parry or a step at the last moment; how much a rank adds to the bar, in deeds: 1 / BURST of what it asked
 const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1, mind: 1, sent: 1, price: 1, coins: 1 }, NONE = { room: 0, uses: 0 };
+const RISES = 0.35;                                                     // how much of his light a level gives back to him
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Growth {
@@ -103,7 +104,7 @@ export class Growth {
   }
   kill({ attacker, target, result }) {
     if (!this.mine(attacker) && !result?.burn) return;
-    const { hero, enemies } = this.ctx, v = DEEDS.kill * Math.sqrt(target.def?.budget || 1); let t; if (result?.spell || result?.burn) this.learn('void', v); else this.arm(v);
+    const { hero, enemies } = this.ctx, v = DEEDS.kill * Math.sqrt(target.def?.budget || 1) * (target.weak ? DEEDS.crowd : 1); let t; if (result?.spell || result?.burn) this.learn('void', v); else this.arm(v);
     if (this.has('belly')) hero.inhale(1);
     if ((t = this.tier('knees'))) for (const e of enemies) if (e !== target && e.alive && far(e, target) < t.reach + e.radius) e.stun?.(t.stun, 'stagger');
     if ((t = this.tier('harvest'))) { this.row = this.rowT > 0 ? Math.min(t.most, this.row + 1) : 1; this.rowT = t.lasts; }
@@ -125,7 +126,7 @@ export class Growth {
     this.part[path] += v; this.trend[path] += v; let gain = v;
     while (this.part[path] >= need(this.n[path])) { const all = need(this.n[path]); this.part[path] -= all; this.n[path]++; gain += all / BURST; relics.apply(); bus.emit('notch', { path, n: this.n[path] }); }
     this.xp += gain;
-    while (this.xp >= bar(this.level)) { this.xp -= bar(this.level); this.level++; if (this.pool().length) { this.owed++; bus.emit('level', { level: this.level }); } }
+    while (this.xp >= bar(this.level)) { this.xp -= bar(this.level); this.level++; this.give(relics.maxLight * RISES); hero.inhale?.(1); if (this.pool().length) { this.owed++; bus.emit('level', { level: this.level }); } }
     bus.emit('learn', { path, v });
   }
   // How far along a skill he is, and how full the bar is, 0..1.

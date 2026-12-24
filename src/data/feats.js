@@ -35,7 +35,7 @@ kin('foes', {
   foes_all: a('skull', 'foes'),
 });
 kin('levels', {
-  level_3: t('stairs', 'level', 3), level_6: t('stairs', 'level', 6), level_10: t('stairs', 'level', 10), level_15: t('stairs', 'level', 15), levels_100: s('stairs', 'levels', 100),
+  level_3: t('stairs', 'level', 2), level_6: t('stairs', 'level', 4), level_10: t('stairs', 'level', 6), level_15: t('stairs', 'level', 8), levels_100: s('stairs', 'levels', 100),
   rank_10: t('arrow', 'rank', 10), rank_20: t('arrow', 'rank', 20), same_3: t('fan', 'same', 3), same_5: t('fan', 'same', 5), last_1: s('card', 'last', 1), rare_10: s('card', 'rare', 10),
   cards_15: a('card', 'cards', 15), cards_30: a('card', 'cards', 30), cards_all: a('card', 'cards'),
 });

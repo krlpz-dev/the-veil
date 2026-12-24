@@ -139,7 +139,7 @@ test('the first evening nothing has changed: every number of the hero is one', (
 
 test('each weapon teaches what it asks for', () => {
   const got = {};
-  for (const weapon of ['hache', 'epee', 'dague']) { const g = empty({ weapon }), { hero, growth } = g.ctx; dummy(g, 1.6); run(g, 0.2); for (let i = 0; i < 4; i++) { hero.command({ type: 'strike' }); run(g, 1.4); } got[weapon] = { ...growth.part }; g.dispose(); }
+  for (const weapon of ['hache', 'epee', 'dague']) { const g = empty({ weapon }), { hero, growth } = g.ctx; dummy(g, 1.6); run(g, 0.2); for (let i = 0; i < 4; i++) { hero.command({ type: 'strike' }); run(g, 1.4); } got[weapon] = { ...growth.trend }; g.dispose(); }
   assert.ok(got.hache.strength > got.epee.strength && got.epee.strength > got.dague.strength, JSON.stringify(got)); assert.ok(got.dague.dexterity > got.hache.dexterity); for (const w in got) assert.ok(got[w].breath > 0.05, w + ' spends breath');
 });
 

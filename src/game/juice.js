@@ -18,12 +18,14 @@ const LOUD = { bouclier: 'shield', garde: 'plate' };                     // who 
 const vec = () => ({ x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
 const steel = (id) => { const w = WEAPONS[id]; return !!w?.leaves || (!w?.poor && (w?.class === 'sword' || w?.class === 'dagger')); };      // its blade breaks, and not its haft
 const V = vec(), W = vec(), AX = vec(), BX = vec(), UP = { x: 0, y: 0.6, z: 0 };
+const GRACE = 1.5;                                                       // seconds: the voices of a level
 const LIMB = { [SEG.head]: 2.4, [SEG.torso]: 2.2, [SEG.thighL]: 2, [SEG.thighR]: 2 };   // seconds a stump goes on beating
 
 export class Juice {
   constructor(game) {
     this.g = game; this.ctx = game.ctx; this.owed = []; this.musicK = null; this.quiet = 0; this.warned = new WeakMap(); this.low = 0; this.lowSent = -1; this.voids = []; this.steel = new WeakSet();
     this.ahead = { x: 0, z: 0, dx: 0, dz: 0 };                                  // the point the light looks at
+    this.ctx.audio.keep?.('grace', GRACE, 1);                                   // made now, not in the middle of a fight
     this.calm = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
@@ -66,10 +68,10 @@ export class Juice {
     else audio.leather?.(what, { dur, rate: small, gain: what === 'home' ? 0.24 : what === 'in' ? 0.16 : 0.2 });
   }
 
-  // He has learnt something, in the middle of it: the bar shows, and a nail on stone for a new rank. A whole level is heard from further away, and light goes out from him once.
+  // He has learnt something, in the middle of it: the bar shows, and a nail on stone for a new rank. A whole level: light falls on him once, a few voices answer it, and some of his own comes back to him (growth.js).
   learn({ path, v }) { if (v > 0.005) this.ctx.ui.powers?.learn(path); }
   notch({ path, n }) { this.ctx.audio.stone?.('grind', { dur: 0.13, gain: 0.2, rate: 1.9 }); this.ctx.ui.powers?.learn(path, n); }
-  level() { const { hero, stage } = this.ctx; this.play('bell_far', { gain: 0.55, rate: 1.5, delay: 0.25 }); this.play('light_in', { gain: 0.6, rate: 0.9 }); stage.fx.wave(V.set(hero.x, 0.02, hero.z), 2.6, 0.9); stage.fx.embers(V.set(hero.x, 0.4, hero.z), 10); this.buzz([14, 60, 24]); }
+  level() { const { hero, stage } = this.ctx; this.ctx.audio.stuff?.('grace', { dur: GRACE, gain: 0.62 }); this.ctx.ui.graces?.(stage.toScreen({ x: hero.x, y: 0, z: hero.z })); stage.fx.wave(V.set(hero.x, 0.02, hero.z), 2.6, 0.9); stage.fx.embers(V.set(hero.x, 0.4, hero.z), 10); this.buzz([14, 60, 24]); }
   // A card he uses with his thumb. What it does to the others is seen on them.
   power({ hero, id }) {
     const { stage, kit } = this.ctx, mine = hero === this.ctx.hero, feel = mine ? this.ctx.feel : null, { fx } = stage, low = V.set(hero.x, 0.02, hero.z), wave = (r, t) => fx.wave(low, r, t), up = (y) => W.set(hero.x, y, hero.z); if (mine) this.buzz(18);

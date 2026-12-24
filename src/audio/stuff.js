@@ -13,6 +13,7 @@
 //   claws   fingers that go down the other side of a door
 //   gale    what goes through a village and does not stop       bell    a church bell, struck once by nobody
 //   halo    light that swells, takes everything and goes
+//   grace   a few voices on one bright chord and three small bells that climb through it, under a vault: he has reached a level
 //   tin     a few pots that touch, on somebody's back           plate   old iron that shifts on whoever walks in it
 //   hum     a woman who puts a child to sleep: four bars of three, with her mouth shut
 //   thread  a waxed thread that is pulled through something that holds it
@@ -62,6 +63,21 @@ const MAKE = {
       for (let i = 0; i < n; i++) { const y = c * y1 - y2; y2 = y1; y1 = y; if (!(i & 31)) g = a * 0.5 * swell(i / n, late) * (1 + 0.22 * Math.sin(slow * i + at)); d[i] += y * g; }
     }
     rub(d, 0, n, sr, 2600, 8200, 210, (k) => 0.42 * swell(k, 2.4), rnd);
+  },
+  // Voices that open on an "ah", each of them a little beside the others; the bells come one after the other, and the stone gives all of it back.
+  grace(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round(dur * sr)), D = 293.66, MOUTH = [[760, 1, 170], [1180, 0.55, 210], [2850, 0.2, 420]], sung = (f) => MOUTH.reduce((s, [m, a, w]) => s + a * Math.exp(-(((f - m) / w) ** 2) / 2), 0.10), x = new Float32Array(n);
+    for (const [m, a, late] of [[0.5, 0.26, 0], [1, 1, 0], [1.4983, 0.8, 0.02], [2, 0.75, 0.05], [2.5198, 0.42, 0.08], [2.9966, 0.36, 0.11]]) for (let v = 0; v < 3; v++) {
+      const f0 = D * m * (1 + (v - 1) * 0.0034 + (rnd() - 0.5) * 0.0016), from = Math.round(late * sr), wob = 2 * Math.PI * (4.7 + rnd() * 0.9), p0 = rnd() * 6.28, H = []; for (let h = 1; h <= 10 && f0 * h < 5200; h++) H.push((a * sung(f0 * h) * (h % 3 ? 1 : -1)) / h ** 0.55);
+      let ph = p0, step = 0, g = 0; for (let i = from; i < n; i++) {
+        if (!((i - from) & 15)) { const t = (i - from) / sr, k = (i - from) / (n - from); g = Math.min(1, t / 0.07) ** 1.5 * (1 - k) ** 1.7 * 0.11; step = (2 * Math.PI * f0 * (1 + 0.0032 * Math.min(1, t * 3) * Math.sin(wob * t + p0))) / sr; }
+        ph += step; const c = 2 * Math.cos(ph); let y = 0, was = 0, is = Math.sin(ph); for (const q of H) { y += q * is; const next = c * is - was; was = is; is = next; } x[i] += y * g;      // each harmonic from the two before it
+      }
+    }
+    [[4, 0], [5.9932, 0.075], [8, 0.15]].forEach(([m, at], i) => ring(tick(26, rnd), sr, x, [[D * m, 1, 0.42], [D * m * 2.003, 0.34, 0.2], [D * m * 2.76, 0.16, 0.1]], 0.085 - i * 0.012, Math.round(at * sr)));
+    rub(x, 0, n, sr, 3800, 9000, 180, (k) => 0.16 * Math.min(1, k * 14) * (1 - k) ** 3, rnd); d.set(x);
+    for (const [s, g] of [[0.0437, 0.74], [0.0531, 0.72], [0.0617, 0.7], [0.0713, 0.68]]) { const m = Math.round(s * sr), b = new Float32Array(m); let low = 0; for (let i = 0, j = 0; i < d.length; i++, j = j + 1 === m ? 0 : j + 1) { const y = b[j]; low += (y - low) * 0.6; b[j] = (x[i] || 0) + low * g; d[i] += y * 0.17; } }
+    const out = Math.round(0.4 * sr); for (let i = 0; i < out; i++) d[d.length - 1 - i] *= i / out;
   },
   // It comes from behind, very low; it is there; then it is further and further. What it sings changes with what it meets.
   gale(d, dur, sr, rnd) {

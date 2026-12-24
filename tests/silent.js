@@ -62,6 +62,7 @@ export class SilentAudio {
 export class SilentUI {
   constructor() { this.log = []; this.pause = false; this.settings = { sound: true, vibration: true }; }
   progress() {} whisper(t) { if (t) this.log.push(t); } hint(k) { if (k) this.log.push('hint:' + k); }
+  graces() { this.log.push('graces'); return true; }
   async title(o) { this.log.push('title' + (o?.open ? ':open' : '')); }
   // `telling`: how long it lasts.
   async tale(again) { this.log.push(again ? 'tale:next' : 'tale'); await this.telling; }
