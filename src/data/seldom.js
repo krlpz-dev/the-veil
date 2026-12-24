@@ -25,6 +25,11 @@ const VIEW = { from: 8, most: 100, loose: 0.35 };
 export const AGAIN = 0.03;                                                        // one he has already seen: how often it comes back, where a new one would have come. Hardly ever: otherwise those that can happen anywhere would leave no room for the others
 export const nextView = (n, share) => n + Math.round((VIEW.from + (VIEW.most - VIEW.from) * clamp(share)) * between(n, 59, 1 - VIEW.loose, 1 + VIEW.loose));
 
+// Places that are an event by themselves: one of them in a life at most, and not again before ten others. land: in which country. scene: src/world/scenes.<land>.js, with no kinds, so that it never comes otherwise. kind: what it becomes. often: in how many of the lives that cross that country, once it is long enough ago.
+// The place has node.rare = its name. Nothing else happens there: nobody hunts him, nothing opens, nobody follows him in (run.js).
+export const PLACES = {
+  // name: { land, scene, kind, often }
+};
 export const LADY = 0.25;                                                        // the White Lady: how often she is in a silent place
 export const SIGN = 0.15;                                                        // each of the signs of the way (signs.js): how often it is somewhere in a life
 export const CASKET = 0.02;                                                      // a corrupted jewel: how often there is room for its casket in a place

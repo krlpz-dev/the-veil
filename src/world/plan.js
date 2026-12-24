@@ -9,7 +9,7 @@ import { campNames } from './camps.js';
 import { defaultBudget } from './garrison.js';
 import { MEETS, suits } from '../data/meets.js';
 import { SIGNS, shown } from '../data/signs.js';
-import { LADY, ROAD, SIGN, comesBack, isNew, longAgo } from '../data/seldom.js';
+import { LADY, PLACES, ROAD, SIGN, comesBack, isNew, longAgo } from '../data/seldom.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
@@ -103,6 +103,16 @@ function knight(steps, r) {
   Object.assign(n, { knight: true, kind: 'solitude', scene: NAVE, odd: 0 }); n.budget = defaultBudget(n); for (const q of all) for (const e of q.exits) if (e.to === n.id) e.next = n.kind;
 }
 
+// A place that is an event by itself (PLACES, src/data/seldom.js): one in a life at most, where there would have been a fight, and where nobody waits for him. Not among the first ones: he has to have become somebody.
+const GROWN = 4;
+function rare(steps, r, meta) {
+  const free = (n, land) => n.biome === land && FIGHTS.includes(n.kind) && !n.precedent && !n.trader && !n.meet && !n.knight && !n.sign;
+  for (const key of r.shuffle(Object.keys(PLACES))) {
+    const { land, scene, kind, often } = PLACES[key], l = steps.filter((s, i) => i >= GROWN && i < steps.length - 2 && s.some((n) => free(n, land))), roll = r.chance(often); if (!l.length || !roll || !longAgo(meta, 'place.' + key, 1)) continue;
+    const n = r.pick(l).find((q) => free(q, land)); Object.assign(n, { rare: key, kind, scene, odd: 0, budget: 0 }); for (const e of steps.flat().flatMap((q) => q.exits)) if (e.to === n.id) e.next = kind; return;
+  }
+}
+
 // Returns { seed, depth, steps: [[node], [node, node], ...], start }: steps[i] = the places one may choose there. A node knows its exits: { side, next: kind, to: node id }.
 // start: the run begins where somebody was hidden, in the country of that place. true, or its name. Without it the way begins on the road, in the forest. trader: he sits wherever he can; meet: this one is wherever he could be (testers).
 export function planRun(seed, meta = {}, { start = null, trader = false, meet = null } = {}) {
@@ -127,12 +137,13 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   if (steps.flat().some((n) => n.meet === 'dame_eau')) for (const n of steps.flat()) if (n.kind === 'silence') n.lady = false;                    // she shows herself once in a life
   knight(steps, makeRng(hash(seed, 617)));
   signs(steps, makeRng(hash(seed, 601)));
+  rare(steps, makeRng(hash(seed, 659)), meta);
   return { seed, depth, steps, start: steps[0][0] };
 }
 // Somebody knows where one can rest: one of the next places becomes a fire that was not on the way. The same one for all of them. Gives back its node, or null.
 const NEXT = 3;                                                                // that many places from here, at most
 export function rests(plan, id) {
-  const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.knight || n.precedent || n.trader || n.lady; let had = null; if (i < 0) return null;
+  const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.knight || n.rare || n.precedent || n.trader || n.lady; let had = null; if (i < 0) return null;
   for (let j = i + 1; j <= i + NEXT && j < steps.length - 2; j++) {
     const l = steps[j], lit = l.find((n) => n.kind === 'feu'), free = lit ? [] : l.filter((n) => !taken(n)); had ||= lit; if (!free.length) continue;
     const r = makeRng(hash(free[0].seed, 61)), alone = free.filter((n) => !n.meet), n = r.pick(alone.length ? alone : free); for (const k of ['meet', 'sign', 'odd', 'mild']) delete n[k];
@@ -141,7 +152,7 @@ export function rests(plan, id) {
   return had || null;                                                           // no room for another: the one that burns there already
 }
 // The same place for somebody who is looked at this hard: what stands in it is stronger or weaker, nothing else changes.
-export const ripe = (node, step) => (node.kind === 'boss' ? node : { ...node, step, budget: defaultBudget({ ...node, step }) });
+export const ripe = (node, step) => (node.kind === 'boss' ? node : { ...node, step, budget: node.rare ? 0 : defaultBudget({ ...node, step }) });
 export const findNode = (plan, id) => plan.steps.flat().find((n) => n.id === id) || null;
 // The node behind an exit of a built place (or of a node).
 export const nextNode = (plan, exit) => (exit?.to ? findNode(plan, exit.to) : null);

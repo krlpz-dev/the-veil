@@ -55,8 +55,10 @@ export class Hunt {
   met() { if (this.shown === 0 || (this.quiet <= 0 && this.rng.chance(0.3))) { this.shown++; this.quiet = 40; this.line = this.rng.pick(HUNT.knows); this.saying = 0.35; } }
   get busy() { return this.state !== 'wait'; }
   get here() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.hunter && (e.aware || e.asleep)) n++; return n; }
+  // Nothing finds him there: a fire, the end of the way, a place that is an event by itself (PLACES, src/data/seldom.js).
+  get safe() { return SAFE.has(this.ctx.build.kind) || !!this.run.node?.rare; }
   // Seconds until something happens, when nobody has come yet and somebody will.
-  get soon() { const { build, net } = this.ctx; return this.state !== 'wait' || !build || SAFE.has(build.kind) || (this.run.boons.covered && !net?.busy) ? Infinity : this.left; }
+  get soon() { const { build, net } = this.ctx; return this.state !== 'wait' || !build || this.safe || (this.run.boons.covered && !net?.busy) ? Infinity : this.left; }
   // Seconds until the next ones.
   rest() { return lerp(EVERY[0], EVERY[1], this.run.regard.weight) * this.rng.range(0.85, 1.2); }
 
@@ -104,7 +106,7 @@ export class Hunt {
     if (this.quiet > 0) this.quiet -= dt; if (this.saying > 0 && (this.saying -= dt) <= 0 && run.lines.say(this.line, 2.6, 'low', 3)) this.line = null;
     if (this.state === 'outside') { O.sign(0.4, build.entry.x, build.entry.z); return; }
     if (this.state === 'wait') {
-      if (SAFE.has(build.kind) || (run.boons.covered && !ctx.net?.busy)) return;                  // nothing finds him by a fire, nor whoever cannot be seen
+      if (this.safe || (run.boons.covered && !ctx.net?.busy)) return;                  // nothing finds him by a fire, nor whoever cannot be seen
       if ((this.left -= dt * (ctx.things.black ? VEILED.sent : 1) * (ctx.growth?.m?.sent ?? 1)) > 0 || run.eyeOpen || director.engaged > (run.regard.level > 4 ? 2 : 0) || (run.t < 6 && this.n === 0)) return;
       if (run.boons.stops()) { this.left = this.rest(); return; } this.begin();
     }
@@ -147,7 +149,7 @@ export class Hunt {
   }
   enter(build) {
     if (this.state === 'wait') return;
-    if (!this.pack.length || build.kind === 'boss') { this.state = 'wait'; this.left = Math.max(this.left, this.lost ? this.rest() : 30); this.pack = []; this.run.omens.sign(0); return; }
+    if (!this.pack.length || build.kind === 'boss' || this.run.node?.rare) { this.state = 'wait'; this.left = Math.max(this.left, this.lost ? this.rest() : 30); this.pack = []; this.run.omens.sign(0); return; }
     const e = build.entry; this.fetch(); this.waited = 0; this.other = null; this.cried = true;
     if (build.kind === 'feu') { this.state = 'outside'; if (!this.told) { this.told = true; this.line = null; this.say = 4.5; } return; }
     this.state = 'sign'; this.k = this.near ? 0.35 : Math.min(this.k, 0.3); this.run.omens.sign(this.k, e.x, e.z);

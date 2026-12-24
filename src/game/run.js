@@ -30,6 +30,7 @@ import { Boons } from './boons.js';
 import { Hound } from './hound.js';
 import { Fires } from './fires.js';
 import { suits } from '../data/meets.js';
+import { PLACES } from '../data/seldom.js';
 import { shown } from '../data/signs.js';
 import { wakes } from './lady.js';
 import { Tally } from './tally.js';
@@ -102,8 +103,9 @@ export class Run {
   // The first place that is about this hard (testers can ask for a kind or a country the plan did not choose there).
   nodeAt(step, kind = null, biome = null) {
     const all = this.plan.steps.flat(), near = Math.min(...all.map((q) => Math.abs(q.step - step))), list = all.filter((q) => Math.abs(q.step - step) === near), { sure } = this.meets, fit = (q) => (!kind || q.kind === kind) && (!biome || q.biome === biome), own = (q) => fit(q) && (!sure || !kind || suits(q, sure));
-    const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n) && !this.foe && !this.sign) return n;
-    const q = { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: null, budget: undefined, trader: this.trader.sure && /feu|solitude/.test(kind || n.kind), id: n.id + '*' };
+    const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n) && !this.foe && !this.sign && !this.rare) return n;
+    const q = { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: null, budget: undefined, trader: this.trader.sure && /feu|solitude/.test(kind || n.kind), id: n.id + '*' }, event = PLACES[this.rare];
+    if (event) { for (const k of ['trader', 'lady', 'precedent', 'knight', 'meet', 'sign']) delete q[k]; return Object.assign(q, { rare: this.rare, biome: event.land, kind: event.kind, scene: event.scene, odd: 0, budget: 0 }); }
     if (sure || this.foe) for (const k of ['trader', 'lady', 'precedent', 'knight']) delete q[k]; if (sure || q.meet) q.meet = suits(q, sure) ? sure : undefined; if (this.foe) q.foe = this.foe; if (this.foe === 'chevalier') { Object.assign(q, { knight: true, kind: 'solitude', biome: 'ruines', scene: 'colonnade' }); delete q.meet; delete q.sign; } else delete q.knight; if (this.sign) { delete q.meet; delete q.lady; delete q.precedent; q.sign = shown(q, this.sign) ? this.sign : undefined; } return q;                     // whom a tester wants to see is there, and nobody else
   }
 
@@ -134,7 +136,7 @@ export class Run {
     const { ctx, g } = this, { kit, stage, hero, director } = ctx;
     this.node = ctx.node = node; this.step = node.step; this.leaving = false; this.tally.moved();
     const b = ctx.build = kit.generateZone(this.casket.wants(node), this.world), net = ctx.net;
-    if (this.curse) { this.haunt(b); this.curse = null; }
+    if (node.rare) { followers = []; this.keeps('place.' + node.rare); } else if (this.curse) { this.haunt(b); this.curse = null; }          // that place is an event by itself: what was after him waits for the next one
     ctx.world = kit.makeWorld(b); ctx.flow = new kit.Flow(ctx.world);
     kit.phys.clear?.();
     kit.phys.setWorld(ctx.world); net?.enter(b);
@@ -145,7 +147,7 @@ export class Run {
     ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node); this.fires.enter(); this.trader.enter(b, node); this.meets.passes(b); this.meets.enter(b, node);
     director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.threshold.enter(b); this.echoes.enter(b); this.ledge.enter(b); this.gate.enter(b); this.hall.enter(b); this.casket.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.hound.enter(b);
-    this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
+    this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy || node.rare ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
     ctx.bus.emit('zone', { build: b, node }); net?.entered();
   }
 
@@ -220,7 +222,7 @@ export class Run {
     this.hunt.show(real); if (sim > 0) this.tally.step(sim);
     if (sim > 0 && (this.playing || (this.fires.sat && this.ctx.net?.busy))) { this.t += sim; this.regard.step(sim); this.boons.step(sim); this.hunt.step(sim); }        // while he sits by a fire the night only waits for him when he is alone
     if (this.playing && sim > 0) {
-      this.marks.update(sim); this.lines.look(hero, director.engaged === 0); this.ctx.mind.haunts(sim);
+      this.marks.update(sim); this.lines.look(hero, director.engaged === 0); if (!this.node.rare) this.ctx.mind.haunts(sim);
       if (this.playing && !this.ctx.net?.busy) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
       if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }
     }

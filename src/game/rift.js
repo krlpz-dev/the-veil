@@ -43,7 +43,7 @@ export class Rift {
   // ---- a place --------------------------------------------------------------------------------------------------------
   // Every phone makes the same one here. Which of them opens, and when, is decided by the first of them who is there.
   enter(build) {
-    this.clear(); const { run } = this, rng = (this.rng = makeRng(hash(this.seed, 101, build.seed ?? 1, run.step | 0))), level = run.regard.level, sure = this.sure; if (!PLACES.has(build.kind)) return;
+    this.clear(); const { run } = this, rng = (this.rng = makeRng(hash(this.seed, 101, build.seed ?? 1, run.step | 0))), level = run.regard.level, sure = this.sure; if (!PLACES.has(build.kind) || run.node?.rare) return;
     const p = clamp(FIRST + MORE * (level - 1) + LACKS * this.lack, 0, MOST) * (build.kind === 'feu' ? 0.5 : 1), will = rng.chance(sure ? 1 : run.step < 2 ? 0 : p), form = [rng.int(1, 1e9), rng.range(2.25, 2.75) + 0.03 * Math.min(run.step, 9)]; if (will || this.ctx.net?.busy) this.shape(...form);
     if (!will) { this.lack++; return; } this.lack = 0; this.state = 'wait'; this.tries = 0; this.hums();
     this.left = sure ? 3 : build.kind === 'feu' ? rng.range(40, 70) : CALM.has(build.kind) ? rng.range(8, 20) : rng.range(28, 55);
