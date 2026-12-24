@@ -3,7 +3,7 @@ import { Say } from './say.js';
 import { Word } from './word.js';
 import { Prints } from './prints.js';
 import { outline } from './bag.js';
-import { cues } from './cue.js';
+import { plate } from './closer.js';
 import { handled, wordsOf } from './stuff.js';
 import { Print, his, night } from './take.js';
 
@@ -48,7 +48,7 @@ export async function joins(ui, { of, whole, place = 'bag' }) {
   const all = of.map((t, i) => { const [x, y] = AT[t.id] || [0, 0], view = new Print(prints.icon(t, size)), o = { t, view, x: mid + x * R, y: cy + y * R, age: -0.1 * i, state: 'in', beat: i * 2.1, gain: 1.1 }; view.el.style.opacity = 0; el.append(view.el); return o; });
   const big = new Burns(prints.icon(whole, Math.round(Math.min(W * 0.56, 250, low - top - (tight ? 66 : 84)) / dot))), sparks = new Sparks(), name = new Word(wordsOf(texts, whole).name, { face: 'small', size: tight ? 28 : 32, seed: 7, width: W - 36 }), says = new Say(wordsOf(texts, whole).effect, 'effect'), words = document.createElement('div'), box = document.createElement('div');
   const by = Math.min(cy, top + big.h / 2 + 4), under = by + big.h / 2 + 4; big.el.style.opacity = 0; el.append(big.el, sparks.el); sparks.el.style.transform = `translate(${mid - sparks.size / 2}px,${cy - 14 - sparks.size * 0.6}px)`; name.el.classList.add('at'); name.el.style.cssText = `left:${mid}px;top:${under}px;transform:translateX(-50%)`; name.set(0); el.append(name.el); words.className = 'at told'; box.className = 'said'; box.append(says.el); words.append(box); words.style.top = `${under + name.sheet.h * name.sheet.dot + 2}px`; el.append(words); says.set(0);
-  const c = cues(ui, [{ way: 'touch', text: texts.UI.keep, fn: () => goes() }]); c.el.style.bottom = `calc(${Math.round(ui.vh * (tight ? 0.02 : 0.035))}px + var(--b))`; c.show(0); el.append(c.el);
+  const keep = plate(ui, texts.UI.keep, () => goes(), { how: 'keep', main: true, wide: 176 }), foot = document.createElement('div'), c = { ink: 0, show(k) { this.ink = k; foot.style.opacity = k; foot.style.pointerEvents = k > 0.5 ? '' : 'none'; } }; foot.className = 'ways3'; foot.style.cssText = `bottom:auto;top:${Math.round(ui.vh * (tight ? 0.8 : 0.76))}px`; foot.append(keep); c.show(0); el.append(foot);
 
   // ---- time
   let t = 0, idle = 0, joined = -1, struck = 0, state = 'waits', since = 0, drawn = -1; const at = (v, x, y, k, a, turn = 0) => { v.el.style.opacity = clamp(a).toFixed(2); v.el.style.transform = `translate(${(x - v.w / 2).toFixed(1)}px,${(y - v.h / 2).toFixed(1)}px) scale(${k.toFixed(3)}) rotate(${turn.toFixed(1)}deg)`; };
@@ -57,7 +57,7 @@ export async function joins(ui, { of, whole, place = 'bag' }) {
   const strikes = () => { struck++; sparks.go(); ui.audio?.stuff?.('strike', { dur: 0.3, gain: 0.5, rate: struck > 1 ? 1.06 : 0.94 }); ui.buzz(6); };
   function takes() { state = 'burns'; since = 0; ui.sound('fire_ignite', { gain: 0.55, rate: 0.95 }); ui.buzz([10, 30, 18]); clock.run(0.4, (k) => name.set(k), { delay: 0.3 }); clock.run(0.4, (k) => says.set(k), { delay: 0.45 }); clock.run(0.4, (k) => c.show(k), { delay: 0.9 }); }
   // To where he will find it.
-  function goes() { if (state !== 'burns' || since < 0.5) return; state = 'goes'; since = 0; c.all[0].lit = 1; ui.buzz(10); handled(ui, whole, 0.6); const ink = c.ink; clock.run(0.16, (k) => { name.set(1 - k); box.style.opacity = 1 - k; c.show(ink * (1 - k)); }); }
+  function goes() { if (state !== 'burns' || since < 0.5) return; state = 'goes'; since = 0; ui.buzz(10); handled(ui, whole, 0.6); const ink = c.ink; clock.run(0.16, (k) => { name.set(1 - k); box.style.opacity = 1 - k; c.show(ink * (1 - k)); }); }
   clock.add((dt) => {
     if (!el.isConnected || over) return false; t += dt; since += dt; sparks.step(dt);
     for (const o of all) {

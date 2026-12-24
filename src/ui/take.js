@@ -5,13 +5,12 @@ import { Prints } from './prints.js';
 import { Plate, RATIO } from './plate.js';
 import { outline } from './bag.js';
 import { gauges } from './gauges.js';
-import { cues } from './cue.js';
-import { cross } from './icons.js';
+import { plate as iron } from './closer.js';
 import { handled, wordsOf } from './stuff.js';
 import { RELICS } from '../data/relics.js';
 import { POOR, WEAPONS } from '../data/weapons.js';
 
-// What he has found comes up, large, in the middle of the picture, and waits for him. A touch and it is his: it goes where he wears it, or into his bag. A stroke upwards and he has thrown it away.
+// What he has found comes up, large, in the middle of the picture, and waits for him. Two plates of iron under it say what he can do: keep it, or not. A touch on the thing keeps it too, and a stroke upwards throws it away.
 //
 //   await ui.take({ items, from, to, finds, keep, leave })
 //     items          [{ kind, id }]    one thing, or all that was in a chest
@@ -21,7 +20,7 @@ import { POOR, WEAPONS } from '../data/weapons.js';
 //     keep(t)        it is his. Called when it has reached him. False: there was no room after all
 //     leave(t)       he does not want it
 //   -> 'bag' when he wants to look into his bag first. Else nothing: all of it is settled, or he has had enough
-const INK = [0, 0x7a0c0b0b, 0xc80c0b0b, 0xf00c0b0b], RISE = 0.52, LATE = 0.12, FLASH = 0.09, GO = 0.32, UP = 0.3, TAP = 10, FAR = 74, FLICK = 0.55, WAIT = 0.3;          // seconds; css px: a finger that has only touched, one that has thrown; px/ms
+const INK = [0, 0x7a0c0b0b, 0xc80c0b0b, 0xf00c0b0b], RISE = 0.52, LATE = 0.12, FLASH = 0.09, GO = 0.32, UP = 0.3, TAP = 10, FAR = 74, FLICK = 0.55, WAIT = 0.3, PLATE = 58;          // seconds; css px: a finger that has only touched, one that has thrown; px/ms
 const PLATED = (t) => (t.kind === 'relic' && t.id in RELICS) || (t.kind === 'weapon' && t.id in WEAPONS && !POOR.includes(t.id));                                                 // somebody has engraved them on a plate of their own
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t), out = (t) => 1 - (1 - t) ** 3;
 
@@ -56,15 +55,15 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   dark(0); clock.run(0.3, dark, { by: ui.ease.out }); await Promise.all([prints.load(), ui.fonts, plate?.load()]); if (over) return done;
 
   // ---- where they wait. One: as large as it can be, its words under it. More: each weapon on its side on its own line, the rest two by two
-  const { dot } = grid, W = ui.vw, top = ui.safe.t + (tight ? 50 : 66), low = ui.vh * (tight ? 0.63 : 0.6), mid = W / 2, all = [], wide = Math.min(W - 16, 420) / 2, word = (t, w, size) => new Word(wordsOf(texts, t).name, { face: 'small', size, seed: t.id.length + 2, width: w });
+  const { dot } = grid, W = ui.vw, top = ui.safe.t + (tight ? 66 : 78), low = ui.vh * (tight ? 0.63 : 0.6), mid = W / 2, all = [], wide = Math.min(W - 16, 420) / 2, word = (t, w, size) => new Word(wordsOf(texts, t).name, { face: 'small', size, seed: t.id.length + 2, width: w });
   const make = (t, view, x, y, name, under, half) => { const o = { t, view, x, y, name, half, px: x, py: y, vx: 0, vy: 0, size: 0.16, turn: 0, alpha: 0, gain: 1, state: 'in', age: -LATE - all.length * 0.1, beat: all.length * 0.9 }; if (name) { name.el.classList.add('at'); name.el.style.cssText = `left:${x}px;top:${under}px;transform:translateX(-50%)`; el.append(name.el); } view.el.style.opacity = 0; el.append(view.el); all.push(o); return o; };
   const words = document.createElement('div'); words.className = 'at told'; el.append(words);
   // Its words, all of them. One thing alone: they come first, and the picture has what is left above his hands. On a small screen what it looks like is not said when that would leave nothing to see of it.
-  const under = ui.vh - ui.safe.b - (tight ? 112 : 132), box = (t, short) => {
+  const under = ui.vh - ui.safe.b - PLATE - (tight ? 34 : 60), box = (t, short) => {
     const w = wordsOf(texts, t), f = finds(t), o = document.createElement('div'), says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); o.append(s.el); says.push(s); }; o.className = 'said'; if (!short || !w.effect) add(w.line, ''); add(w.effect, 'effect'); if (f?.out && one) add(texts.fill(T.swap, { name: wordsOf(texts, f.out).name }), 'swap');
     const g = one && gauges(texts, t, f?.out || beside?.(t), !f?.out); if (g) o.append(g); return { el: o, says, g };
   };
-  let brief = false; const high_ = (t, short) => { const b = box(t, short); for (const s of b.says) s.set(1); words.append(b.el); const h = b.el.offsetHeight; b.el.remove(); return h; };
+  let brief = false; const ends_ = (y) => clamp(y, ui.vh * 0.6, ui.vh - ui.safe.b - PLATE - (tight ? 20 : 48)), high_ = (t, short) => { const b = box(t, short); for (const s of b.says) s.set(1); words.append(b.el); const h = b.el.offsetHeight; b.el.remove(); return h; };
   if (one) {
     const [t] = items, arm = t.kind === 'weapon', left = (h) => under - top - h - (tight ? 46 : 58), all_ = left(high_(t, false)); brief = all_ < 170; const room = Math.max(90, Math.min(low - top - (tight ? 84 : 118), brief ? left(high_(t, true)) : all_)), css = plated ? Math.min(W * 0.58, 262, room / RATIO) : Math.min(arm ? W * 0.66 : W * 0.46, arm ? 300 : 206, room), view = plated ? new Framed(plate.fit(css)) : new Print(prints.icon(t, Math.round(css / dot)));
     const name = word(t, W - 36, tight ? 28 : 32), high = view.h + name.sheet.h * name.sheet.dot + (tight ? 62 : 84), y0 = top + Math.max(0, Math.min((low - top - high) * 0.55, (brief ? left(high_(t, true)) : all_) - room)); make(t, view, mid, y0 + view.h / 2, name, y0 + view.h + (plated ? 10 : 4), Math.max(view.w / 2, 70)); words.style.top = `${y0 + view.h + name.sheet.h * name.sheet.dot + (plated ? 10 : 4) + 2}px`;
@@ -81,9 +80,11 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
     let k = 1, end = plan(1); for (let n = 0; n < 4 && end - top > room; n++) { k = Math.max(0.42, k * ((room / (end - top)) * 0.985)); end = plan(k); } const down = Math.max(0, (room - (end - top)) * 0.45); plan(k, true); for (const o of all) { o.y += down; o.py = o.y; o.name.el.style.top = `${parseFloat(o.name.el.style.top) + down}px`; } words.style.top = `${end + down - gap + 6}px`;
   }
 
-  // ---- what one can do
-  const c = cues(ui, [{ way: 'touch', text: T.keep, fn: one && (() => keeps(all[0])) }, { way: 'stroke', text: T.away, fn: one && (() => throws(all[0])) }]); c.el.style.bottom = `calc(${Math.round(ui.vh * (tight ? 0.02 : 0.035))}px + var(--b))`; el.append(c.el); clock.run(0.4, (k) => c.show(k), { delay: one ? 0.35 : 0.6 });
-  let stop = null; if (!one) { const x = cross(), b = (stop = document.createElement('button')); x.set(0.9); b.type = 'button'; b.className = 'icon'; b.setAttribute('aria-label', T.leave); b.style.cssText = 'right:calc(4px + var(--r));top:calc(2px + var(--t))'; b.append(x.canvas); b.onlit = (on) => x.set(on ? 1.6 : 0.9); ui.tap(b, () => ends(), { after: 0.4 }); el.append(b); }
+  // ---- what one can do: two plates of iron, right under what is said of the thing. The gestures do the same.
+  const foot = document.createElement('div'), wideAs = Math.min(176, (W - 42) / 2), c = [one ? iron(ui, T.keep, () => keeps(all[0]), { how: 'keep', main: true, wide: wideAs }) : iron(ui, T.all, () => keepsAll(), { how: 'keep', main: true, wide: wideAs }), one ? iron(ui, T.away, () => throws(all[0]), { how: 'away', wide: wideAs }) : iron(ui, T.leave, () => ends(), { how: 'leave', wide: wideAs })];
+  foot.className = 'ways3'; foot.append(...c); foot.style.cssText = `bottom:auto;top:${ends_(one ? parseFloat(words.style.top) + high_(items[0], brief) + (tight ? 14 : 26) : 1e9)}px;opacity:0`; el.append(foot); let shown = 0; const show = (k) => { shown = k; foot.style.opacity = k; }; clock.run(0.3, show, { delay: one ? 0.35 : 0.6 });
+  // A finger has touched nothing: here is what it can do.
+  const nudge = () => { c.forEach((b) => b.onlit(true)); clock.wait(0.22).then(() => c.forEach((b) => b.onlit(false))); };
 
   // ---- its words
   let told = null; const tell = (t, line = null) => {
@@ -96,12 +97,14 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   const left = () => all.filter((o) => o.state === 'here' || o.state === 'in' || o.state === 'held').length, hide = (o) => { const ink = o.name.ink; clock.run(0.14, (k) => o.name.set(ink * (1 - k))); };
   function keeps(o) {
     if (over || !['here', 'held'].includes(o.state)) return; const f = finds(o.t); if (!f) { refuses(o); return; }
-    o.state = 'go'; o.t0 = 0; o.place = f.all ? 'bag' : f.place; o.x0 = o.px; o.y0 = o.py; hide(o); ui.buzz(10); handled(ui, o.t, 0.6); c.all[0].lit = 1; if (one) tell(null);
+    o.state = 'go'; o.t0 = 0; o.place = f.all ? 'bag' : f.place; o.x0 = o.px; o.y0 = o.py; hide(o); ui.buzz(10); handled(ui, o.t, 0.6); if (one) tell(null);
   }
+  // One after the other, as long as there is room.
+  async function keepsAll() { for (const o of all) { if (over) return; if (o.state !== 'here') continue; keeps(o); if (o.state === 'here') return; await clock.wait(FLASH + GO + 0.06); } }
   // No room. It stays where it is, and his bag shows that it is full.
   function refuses(o) { o.state = 'here'; o.no = 0.42; ui.buzz([6, 40, 6]); bag.bump(-0.5); ui.sound('ui_tick', { gain: 0.6, rate: 0.6 }); tell(o.t, T.bag); }
   function throws(o, v = 0) {
-    if (over || !['here', 'held'].includes(o.state)) return; o.state = 'up'; o.t0 = 0; o.x0 = o.px; o.y0 = o.py; o.v = Math.max(1050, -v * 1000); o.spin = (o.vx || (Math.random() - 0.5) * 60) > 0 ? 50 : -50; hide(o); ui.buzz(8); ui.audio?.stuff?.('cloth', { dur: 0.22, gain: 0.34, rate: 1.9 }); c.all[1].lit = 1; if (one) tell(null); leave(o.t);
+    if (over || !['here', 'held'].includes(o.state)) return; o.state = 'up'; o.t0 = 0; o.x0 = o.px; o.y0 = o.py; o.v = Math.max(1050, -v * 1000); o.spin = (o.vx || (Math.random() - 0.5) * 60) > 0 ? 50 : -50; hide(o); ui.buzz(8); ui.audio?.stuff?.('cloth', { dur: 0.22, gain: 0.34, rate: 1.9 }); if (one) tell(null); leave(o.t);
   }
   const settled = () => { if (!over && !all.some((o) => o.state !== 'done')) ends(); };
   function lands(o) {
@@ -129,26 +132,26 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
       o.vx += ((gx - o.px) * K - o.vx * C) * d; o.vy += ((gy - o.py) * K - o.vy * C) * d; o.px += o.vx * d; o.py += o.vy * d; if (o.no > 0) o.no = Math.max(0, o.no - dt); const up = held ? clamp(-(o.py - o.y) / FAR) : 0;
       o.size += ((held ? 1.06 - 0.12 * up : 1) - o.size) * Math.min(1, dt * 16); if (Math.abs(o.size - 1) < 0.004 && !held) o.size = 1; o.turn = held ? clamp(o.vx * 0.012, -9, 9) : Math.abs(o.turn) < 0.2 ? 0 : o.turn * (1 - Math.min(1, dt * 12)); o.gain = 1.1 + (held ? 0.35 * (1 - up) - 0.25 * up : 0.08 * Math.sin(t * 1.9 - o.beat)); o.alpha = 1; const x = o.px; if (o.no) o.px += Math.sin(o.no * 52) * 9 * (o.no / 0.42); pose(o); o.px = x;
     }
-    if (finger && aim) { const up = clamp((finger.y - finger.ly) / FAR); c.light(0, finger.far < TAP ? 1 : 0); c.light(1, up); if (up >= 1 !== finger.past) { finger.past = up >= 1; ui.buzz(finger.past ? 9 : 4); } } else for (const q of c.all) q.lit = Math.max(0, q.lit - dt * 5);
+    if (finger && aim) { const up = clamp((finger.y - finger.ly) / FAR); if (up >= 1 !== !!finger.past) { finger.past = up >= 1; if (one) c[1].onlit(finger.past); ui.buzz(finger.past ? 9 : 4); } }
   });
 
   // ---- a finger on one of them
   const hit = (e) => { let best = null, bd = 1e9; for (const o of all) { if (o.state !== 'here') continue; const x = Math.abs(e.clientX - o.x), y = e.clientY - o.y, h = o.view.h / 2; if (x > o.half + 6 || y < -h - 14 || y > h + 34) continue; const d = Math.hypot(x, y); if (d < bd) { bd = d; best = o; } } return best; };
   el.addEventListener('pointerdown', (e) => {
-    if (over || finger || e.isPrimary === false) return; ui.audio?.unlock?.(); const o = hit(e); if (!o) { if (t > 0.8 && !e.target.closest?.('button')) c.nudge(); return; } if (t - (o.born ?? 0) < WAIT * (one ? 1 : 0.4)) return;
+    if (over || finger || e.isPrimary === false) return; ui.audio?.unlock?.(); const o = hit(e); if (!o) { if (t > 0.8 && !e.target.closest?.('button')) nudge(); return; } if (t - (o.born ?? 0) < WAIT * (one ? 1 : 0.4)) return;
     o.state = 'held'; finger = { o, id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, at: e.timeStamp, v: 0, far: 0, tx: o.x, ty: o.y - 3 }; try { el.setPointerCapture(e.pointerId); } catch { /* gone */ } ui.buzz(6); ui.sound('ui_tick', { gain: 0.45 }); if (!one) tell(o.t);
   });
   el.addEventListener('pointermove', (e) => { const f = finger; if (!f || e.pointerId !== f.id) return; const dx = e.clientX - f.x, dy = e.clientY - f.y, ms = Math.max(1, e.timeStamp - f.at); f.v = f.v * 0.4 + ((e.clientY - f.ly) / ms) * 0.6; f.lx = e.clientX; f.ly = e.clientY; f.at = e.timeStamp; f.far = Math.max(f.far, Math.hypot(dx, dy)); f.tx = f.o.x + dx * (dy < 0 ? 0.8 : 0.3); f.ty = f.o.y - 3 + (dy < 0 ? dy : dy * 0.25); });
-  const lets = (e) => { const f = finger; if (!f || e.pointerId !== f.id) return; finger = null; const { o } = f, dy = f.ly - f.y; if (o.state !== 'held') return; if (e.type === 'pointerup' && f.far < TAP) keeps(o); else if (e.type === 'pointerup' && (dy < -FAR || (f.v < -FLICK && dy < -24))) throws(o, f.v); else { o.state = 'here'; } };
+  const lets = (e) => { const f = finger; if (!f || e.pointerId !== f.id) return; finger = null; if (one) c[1].onlit(false); const { o } = f, dy = f.ly - f.y; if (o.state !== 'held') return; if (e.type === 'pointerup' && f.far < TAP) keeps(o); else if (e.type === 'pointerup' && (dy < -FAR || (f.v < -FLICK && dy < -24))) throws(o, f.v); else { o.state = 'here'; } };
   el.addEventListener('pointerup', lets); el.addEventListener('pointercancel', lets);
 
-  const next = () => all.find((o) => o.state === 'here'); el.keys = { ok: () => { const o = next(); if (o) keeps(o); }, no: () => { const o = next(); if (o && one) throws(o); else ends(); } }; el.refit = () => ends(); el.onbag = () => ends('bag'); el.state = { all, cues: c, spot: (id) => { const o = all.find((q) => q.t.id === id); return [o.x, o.y]; } };
+  const next = () => all.find((o) => o.state === 'here'); el.keys = { ok: () => { const o = next(); if (o) keeps(o); }, no: () => { const o = next(); if (o && one) throws(o); else ends(); } }; el.refit = () => ends(); el.onbag = () => ends('bag'); el.state = { all, ways: c, spot: (id) => { const o = all.find((q) => q.t.id === id); return [o.x, o.y]; } };
 
   // What is left goes back to where it was.
   async function ends(how = null) {
     if (over) return; over = true; finger = null; el.style.pointerEvents = 'none'; tell(null); for (const o of all) if (o.state === 'go') { o.state = 'done'; o.view.el.remove(); if (keep(o.t) !== false && o.place.startsWith('bag')) bag.bump(1); }
-    const rest = all.filter((o) => o.state !== 'done' && o.state !== 'up'), a = from(), ink = c.ink; rest.forEach((o) => { o.x0 = o.px; o.y0 = o.py; o.state = 'done'; });
-    await clock.run(rest.length ? 0.32 : 0.24, (k) => { dark(1 - k); c.show(ink * (1 - clamp(k * 2))); if (stop) stop.style.opacity = 1 - k; const s = k * k; for (const o of rest) { o.px = o.x0 + (a.x - o.x0) * s; o.py = o.y0 + (a.y - o.y0) * s; o.size = 1 - 0.85 * s; o.alpha = 1 - s; pose(o); o.name.set(1 - clamp(k * 2.5)); } });
+    const rest = all.filter((o) => o.state !== 'done' && o.state !== 'up'), a = from(), ink = shown; rest.forEach((o) => { o.x0 = o.px; o.y0 = o.py; o.state = 'done'; });
+    await clock.run(rest.length ? 0.32 : 0.24, (k) => { dark(1 - k); show(ink * (1 - clamp(k * 2))); const s = k * k; for (const o of rest) { o.px = o.x0 + (a.x - o.x0) * s; o.py = o.y0 + (a.y - o.y0) * s; o.size = 1 - 0.85 * s; o.alpha = 1 - s; pose(o); o.name.set(1 - clamp(k * 2.5)); } });
     el.onclose = null; ui.hangs(false); ui.close(el); answer(how);
   }
   return done;

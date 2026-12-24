@@ -144,8 +144,6 @@ const CSS = `
 .veil .said p{text-wrap:balance}
 .veil .said .effect{color:#e2d8bd;margin-top:3px}
 .veil .said .swap{color:#c4684e;margin-top:5px}
-.veil .cues{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:clamp(8px,5vw,34px);pointer-events:none}
-.veil .cue{display:flex;align-items:center;gap:8px;min-height:58px;padding:2px 6px;font-size:22px;line-height:1.1;color:#cfc7ae;text-align:left;text-shadow:0 0 3px #0b0b0c,0 1px 8px #0b0b0c}
 .veil .thumb{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity}
 .veil .dark::before{content:"";position:absolute;inset:-34%;opacity:var(--k,0);background:radial-gradient(closest-side,rgba(7,9,9,.92),rgba(7,9,9,.72) 50%,rgba(7,9,9,0))}
 .veil .thumb .dots{position:relative}

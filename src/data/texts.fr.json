@@ -30,6 +30,7 @@
     "drop": "Jeter",
     "leave": "Laisser",
     "keep": "Garder",
+    "all": "Tout garder",
     "away": "Jeter",
     "swap": "Ceci prend la place de : {name}.",
     "bag": "Votre sac est plein, touchez-le pour faire de la place.",
