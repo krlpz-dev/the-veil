@@ -4,10 +4,10 @@ import { hash, makeRng } from '../core/rng.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-import { DUELLIST, HOODED, KNIGHT, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
+import { DUELLIST, HOODED, KNIGHT, KEEPER, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, creuseur: 2.6, rampant: 0.9, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, loup: 1.5, sanglier: 2.4, precedent: 4, dueliste: 0, vivant: 1.6, fossoyeur: 0, decharne: 0, noble: 0, voile: 6 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, creuseur: 2.6, rampant: 0.9, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, gardienne: 0, loup: 1.5, sanglier: 2.4, precedent: 4, dueliste: 0, vivant: 1.6, fossoyeur: 0, decharne: 0, noble: 0, voile: 6 };
 const WEAK = 0.55; // a member of a pack counts for about half
 const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
@@ -15,7 +15,6 @@ const r2 = (v) => Math.round(v * 1000) / 1000;
 // What the villagers have in their hands: how often each tool comes, and what they go on doing with it. ROOM: metres between him and what he hits.
 const TOOLS = { serpe: 3, gourdin: 3, fourche: 2.4, beche: 2, troncon: 1.7, faux: 1.3 }, WORK = { faux: 'reap', beche: 'dig', fourche: 'dig' }, ROOM = { gourdin: 1.1, serpe: 0.84, troncon: 0.88 };
 
-const LAST = [[-1.7, 0.1], [0, -0.9], [1.7, 0.1]], KEEP = 13;                                                                 // where the last three stand, from the middle of the Eye, and what each of them has in him, instead of what they have on the way up to the scholars
 
 export function garrison(d) {
   const { node, r } = d, kind = node.kind;
@@ -265,7 +264,7 @@ class Garrison {
 
   boss() {
     const { d } = this, m = d.marks.medallion || d.clearings[0];
-    if (d.node.end) { for (const [x, z] of LAST) { const s = this.add('voile', m.x + x, m.z + z, Math.PI, { weapon: 'or', group: 'last', trigger: 'near' }); if (s) s.hp = KEEP; } return; }      // those who keep the Eye look at it: three of them
+    if (d.node.end) { this.add('gardienne', m.x, m.z - 0.6, 0, { weapon: 'veille', group: 'last', trigger: 'near', look: KEEPER }); return; }      // she lies across the Eye, turned towards whoever comes
     this.add('noble', m.x, m.z, Math.PI, { weapon: 'or', pose: 'kneel', trigger: 'near' });
   }
   // Those who draw the great chest, two by two in front of it, with nothing else in their hands. One of them is as strong as they ever are, two further on: it is a fight one can choose not to have.

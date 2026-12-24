@@ -12,9 +12,18 @@ const FIGHT = ['solitude', 'meute', 'embuscade', 'silence'];
 // The first of these places where something of radius r can stand without blocking a way.
 const seat = (d, C, r) => { const s = C.side; for (const [x, z] of [[1.9, -1.6], [2.7, -1.9], [0, -2.9], [3.3, -0.4], [-2.4, -1.8], [2.6, 1.2], [-3.3, -0.2], [0, 0.6]]) if (d.clear(C.x + s * x, C.z + z, r)) return { x: C.x + s * x, z: C.z + z }; return { x: C.x + s * 3, z: C.z - 1 }; };
 
+// The last place there is. What came out of the breach has fallen here for so long that the ground is pale with it, and whoever stands on it is seen from far. He writes at the far end, between two women of stone, with the only warm light; what keeps him lies across the way.
+function last(d, C) {
+  d.snow = 1; d.marks.medallion = { x: C.x, z: C.z }; d.landmark = { x: C.x, z: C.z }; d.decal('medallion', C.x, C.z, 7.2, { rot: 0 }); d.light('moon', C.x, C.z - 0.5, { radius: 9, intensity: 1.1, far: true });
+  const x = C.x, z = Math.round((C.z - 5.2) * 100) / 100, id = d.r.pick(['statue_veiled', 'statue_veiled_2']); d.marks.scribe = { x, z }; d.set('boulders_b', x, z - 0.34, { s: 0.74, flip: false, force: true, soft: true, exact: true, rot: 0 }); d.solids.push({ type: 'circle', x, z, r: 0.62, h: 0.9, cast: 0 }); d.alone(x, z + 0.3, 2.5);
+  for (const k of [-1, 1]) d.set(id, x + k * 2.15, z - 0.75, { s: 1.18, force: true, exact: true, flip: k > 0 }); for (const [u, v] of [[-0.85, -0.05], [0.95, 0.2]]) d.set('candles', x + u, z + v, { force: true, s: 0.8, flip: u > 0 }); d.light('candles', x + 0.3, z + 0.6, { y: 1.1, radius: 4.6, intensity: 1.25 });
+  for (const [u, v, a] of [[-1.5, 0.7, 0.4], [-0.5, 1.15, -0.5], [0.6, 1.0, 2.8], [1.55, 0.95, 0.9], [-1.0, 1.75, 3.5], [0.2, 2.0, 0.1], [1.2, 1.9, -0.8]]) d.decal('page_ground', x + u, z + v, 0.62, { rot: a });
+}
+
 export const SCENES = {
   // Nothing but the eye, and the light that waits round it.
   boss: { kinds: ['boss'], run(d, C) {
+    if (d.node.end) { last(d, C); return; }
     d.marks.medallion = { x: C.x, z: C.z }; d.landmark = { x: C.x, z: C.z }; d.decal('medallion', C.x, C.z, 7.2, { rot: 0 });
     const id = d.r.pick(['statue_veiled', 'statue_veiled_2']); // two women of stone, the same one twice, behind him
     for (const k of [-1, 1]) { const p = C.P(k, C.a * 1.4, 1.15), q = C.P(k, C.a * 0.42, 1.2); d.put(id, p[0], p[1], { s: 1.18, gap: 0.3, hide: 40, exact: true, flip: k > 0 }); brazier(d, q[0], q[1]); }

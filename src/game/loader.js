@@ -10,6 +10,7 @@ import { decode, glbPictures } from '../gfx/assets.js';
 import { coarse } from '../gfx/shadows.js';
 import { segmentsAt } from '../gfx/materials.js';
 import { Wardrobe, readGarment, whole } from '../gfx/wardrobe.js';
+import { visage } from '../anim/visage.js';
 import { small } from '../gfx/small.js';
 
 const geared = (s) => !!(s.wears || ironOf(s.look).length || ENEMIES[s.type].wears || ENEMIES[s.type].weapons?.includes('doree')), breath = () => new Promise((ok) => setTimeout(ok));                       // between two heavy things the picture moves
@@ -78,7 +79,7 @@ export class Loader {
     if (names.some((n) => FINE[n])) return Promise.all([this.fine(), names.some((n) => !FINE[n]) && this.gear()]);
     return (this.forge ||= (async () => {
       const w = this.weapons, { meshes: { doree, ...meshes }, map } = await loadGear(this.base + 'weapons/'), material = this.stage.rigidMaterial({ map: await this.paint(map, 'gear', 'weapons/gear.glb') });
-      Object.assign(meshes, maws()); w.meshes.doree = stout(doree); w.sheet.doree = 'gear'; w.sheets.gear = material; return (w.gear = { meshes, material });
+      Object.assign(meshes, maws(), { visage: visage() }); w.meshes.doree = stout(doree); w.sheet.doree = 'gear'; w.sheets.gear = material; return (w.gear = { meshes, material });
     })().catch((e) => { this.forge = null; throw e; }));
   }
 

@@ -3619,6 +3619,10 @@
     "cage_end": {
       "name": "Without Help",
       "line": "Kill every guard, then the creature in the cage."
+    },
+    "gardienne_1": {
+      "name": "The keeper",
+      "line": "Defeat the keeper."
     }
   },
   "BOOK": {
@@ -3938,6 +3942,10 @@
       "noble": {
         "name": "Veiled Noble",
         "line": "He waits at the end of the road with a golden sword in his hands."
+      },
+      "gardienne": {
+        "name": "The keeper",
+        "line": "She sleeps on her sword, on all fours, in front of the one she keeps."
       }
     },
     "people": {
@@ -3960,6 +3968,10 @@
       "fresque": {
         "name": "The Fresco",
         "line": "Men on their knees before a circle whose centre has been scratched out."
+      },
+      "malthaus": {
+        "name": "Malthaüs",
+        "line": "He writes on black paper and never lifts his head, behind the one who keeps him."
       }
     },
     "tabs": {

@@ -132,6 +132,7 @@ export function taken(rng, type, was = null) {
 // The old man who digs (game/digger.js): there is nothing on him that was not made to work in.
 export const DIGGER = { hair: null, beard: 'beard', top: 'jerkin', legs: 'boots', cape: null, dyes: { hair: [1.1, 1.08, 1.04], skin: [1.02, 0.96, 0.9], shirt: [0.7, 0.62, 0.52], top: [0.5, 0.42, 0.34], legs: [0.46, 0.4, 0.34] } };
 // The tall one of the clearing (game/pack.js). There is nothing on him any more, and he is as black as what made him.
+export const KEEPER = { flayed: true, hair: null, beard: null, top: null, legs: 'rags', cape: null, dyes: { skin: [0.2, 0.19, 0.21], legs: [0.1, 0.1, 0.11] } };      // what keeps Malthaus
 export const GAUNT = { flayed: true, hair: null, beard: null, top: null, legs: 'rags', cape: null, dyes: { skin: [0.2, 0.19, 0.21] } };
 // He was at court. The wine of the cloth has gone brown, the leather is still good, and he has kept his hair.
 const COLOURS = [[1.5, 0.36, 0.3], [0.66, 0.74, 0.32], [1.5, 0.98, 0.34], [1.05, 0.46, 0.66]], FINE = [[0.5, 0.44, 0.4], [0.36, 0.33, 0.32]];

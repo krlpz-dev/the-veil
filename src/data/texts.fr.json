@@ -3492,6 +3492,10 @@
     "cage_end": {
       "name": "Sans aide",
       "line": "Tuer tous les gardes, puis la créature de la cage."
+    },
+    "gardienne_1": {
+      "name": "La gardienne",
+      "line": "Vaincre la gardienne."
     }
   },
   "BOOK": {
@@ -3811,6 +3815,10 @@
       "noble": {
         "name": "Noble voilé",
         "line": "Il attend au bout de la route, une épée d’or dans les mains."
+      },
+      "gardienne": {
+        "name": "La gardienne",
+        "line": "Elle dort sur son épée, à quatre pattes, devant celui qu’elle garde."
       }
     },
     "people": {
@@ -3833,6 +3841,10 @@
       "fresque": {
         "name": "La fresque",
         "line": "Des hommes à genoux devant un cercle, dont le centre a été gratté."
+      },
+      "malthaus": {
+        "name": "Malthaüs",
+        "line": "Il écrit sur du papier noir, sans lever la tête, derrière celle qui le garde."
       }
     },
     "tabs": {

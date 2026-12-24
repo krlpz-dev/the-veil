@@ -123,7 +123,7 @@ function hangings(d, C, k, g, boss, outside, H) {
   if (g) {
     w.taken.push([g.s, GATE / 2 + 0.36]); w.hang('plaque_eye', g.s, H - 0.76, 0.84); const u = GATE / 2 + (g.shut ? 0 : outside ? 2.3 : 0.5);
     if (!g.shut) { w.fire(g.s - u); w.fire(g.s + u); } for (const e of [-1, 1]) flag(g.s + e * (u + 1.45)); if (r.chance(0.6)) flag(g.s - u - 3.5);
-  } else if (boss) { for (const s of [0.24, 0.5, 0.76]) flag(s * len); w.fire(0.37 * len); w.fire(0.63 * len); } else {
+  } else if (boss) { for (const s of [0.24, 0.5, 0.76]) flag(s * len); if (!d.node.end) { w.fire(0.37 * len); w.fire(0.63 * len); } } else {
     if (r.chance(0.5)) C.door = [k, w.door(2.2, len - 2.6)]; const n = r.int(2, 4); w.fire(C.door?.[1] ? C.door[1] + r.sign() * 1.3 : lerp(1.9, len - 1.9, 0.5 / Math.max(1, n - 1))); for (let i = 0; i < n; i++) flag(lerp(1.9, len - 1.9, n > 1 ? i / (n - 1) : 0.5));
   }
   const rest = boss ? ['window_bars'] : r.shuffle(['window_bars', 'chains', 'coats', 'window_bars', 'plaque_eye']);

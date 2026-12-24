@@ -127,6 +127,7 @@ export const BLADES = {
   dame: { length: 0.48, blade: [0.07, 0.34], radius: 0.02, second: null, edge: 'both', y: [-0.1, 0.373], from: 'longue' },      // from: that one, made short (SHAPED below)
   serment: { length: 1.42, blade: [0.11, 1.125], radius: 0.025, second: [0, -0.15, 0], edge: 'both', y: [-0.292, 1.13], from: 'longue', whole: true },      // the same smith
   levee: { length: 1.42, blade: [0.1, 1.125], radius: 0.027, second: [0, -0.15, 0], edge: 'both', y: [-0.292, 1.13], from: 'longue' },
+  veille: { length: 3.5, blade: [0.3, 2.6], radius: 0.05, second: null, edge: 'both', y: [-0.72, 2.62], from: 'longue' },      // the one she leans on
   doree: { length: 0.48, blade: [0.08, 0.365], radius: 0.018, second: null, edge: 'both' },
 };
 
@@ -149,7 +150,12 @@ function straight(geo) {
   const g = geo.clone(), p = g.attributes.position, G = [-0.02, 0.2]; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), a = Math.abs(x), wing = a > 0.035 && y > G[0] && y < G[1]; if (wing) p.setXYZ(i, x * 0.86, y - 2.1 * (a - 0.035) ** 1.0 * 0.28, p.getZ(i)); else if (y > 0.12) p.setX(i, x * 1.12); }
   p.needsUpdate = true; g.computeBoundingSphere(); return g;
 }
-const SHAPED = { dame: short, levee: straight };
+// The same one for a hand three times as large: a grip as long as an arm, a wide straight guard, and a blade that has stayed narrow.
+function tall(geo) {
+  const g = geo.clone(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), a = Math.abs(x), wing = a > 0.035 && y > -0.02 && y < 0.2; p.setXYZ(i, x * (wing ? 2.7 : y > 0.11 ? 1.75 : 2.1), y < 0 ? y * 2.45 : y < 0.11 ? y * 2.4 : 0.264 + (y - 0.11) * 2.31, p.getZ(i) * 2.2); }
+  p.needsUpdate = true; g.computeBoundingSphere(); return g;
+}
+const SHAPED = { dame: short, levee: straight, veille: tall };
 
 // { meshes: {id: geometry}, defs: {id: numbers}, maps: {weapons, tools: textures}, sheet: {id: which one}, material: set by the caller, one or a function of the id }
 export async function loadWeapons(base) {

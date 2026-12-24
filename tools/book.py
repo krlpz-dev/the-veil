@@ -37,7 +37,7 @@ for k in [*MEETS, 'marchand']:
     if not f: print('no picture of', k); continue
     if want('person_' + k): im = Image.open(f).convert('L'); save(np.asarray(im.crop((0, 0, im.width, im.height // 2)).resize((W, H), Image.LANCZOS)) / 255., 'person_' + k)
 UI = ROOT + '/public/assets/ui/'
-for k, f, box, how in [('dame', UI + 'title.webp', (.22, .13, .88, .594), dict(lo=1, rim=(1.7, .5), near=.2)), ('chien', UI + 'scene_dog.webp', (.02, .2, .98, .875), dict(lo=8)), ('passant', SHOTS + '/_passant.jpg', (.24, .085, .446, .291), dict(lo=8)), ('fresque', SHOTS + '/_fresque.jpg', (.32, .13, .76, .57), dict(lo=8))]:
+for k, f, box, how in [('dame', UI + 'title.webp', (.22, .13, .88, .594), dict(lo=1, rim=(1.7, .5), near=.2)), ('chien', UI + 'scene_dog.webp', (.02, .2, .98, .875), dict(lo=8)), ('passant', SHOTS + '/_passant.jpg', (.24, .085, .446, .291), dict(lo=8)), ('malthaus', SHOTS + '/_malthaus.jpg', (0, 0, 1, 1), dict(lo=4, near=.3)), ('fresque', SHOTS + '/_fresque.jpg', (.32, .13, .76, .57), dict(lo=8))]:
     if want('person_' + k): save(grave(cut(Image.open(f), box), **how), 'person_' + k)
 # Foes: painted for the book, or engraved already
 DARK = {}

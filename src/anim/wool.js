@@ -5,6 +5,7 @@ import { J, SEG } from './skeleton.js';
 import { qrot } from './flat.js';
 import { smooth } from '../core/mathx.js';
 import { twin } from './flesh.js';
+import { hangMane } from './mane.js';
 
 // The capes of those who still have one. PHYS makes the wool move; here it is cut, dyed and hung on a body.
 const CUT = {
@@ -71,6 +72,7 @@ function carried(cape) {
 
 // model: any rigid material of the stage (its light is shared, its picture is not). Returns { cape, mesh } or null.
 export function hangCape(body, model) {
+  if (body.asset.hang === 'mane') return model ? hangMane(body, model) : null;
   const id = body.asset.hang === undefined ? body.asset.id : body.asset.hang, cut = CUT[id]; if (!cut || !model) return null;      // hang: what a dressed man has on his shoulders
   const cape = new Cape({ joints: body.asset.names, ...cut.cloth }), m = twin(model), t = wool(id, cut);
   if (m.uniforms?.map) m.uniforms.map = { value: t }; else m.map = t;

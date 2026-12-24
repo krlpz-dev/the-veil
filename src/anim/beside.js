@@ -116,6 +116,13 @@ const MADE = {
     const shut = (k) => { sat({ bow: 9 + k, head: [-10 - k, 0, 0] }); flat('L'); d.hold('R', [0.07, 0.93, 0.25], [0.9, 0.35, 0.1], [-0.7, -0.7, 0.05]); return d.key(); }; set.add('shelters_shut', { ...film([[0, shut(0)], [2.8, shut(-1.2)], [6, shut(0)]], 6), loop: true }, FPS);
     const kept = (k) => { sat({ bow: 5 + k, head: [-12 - k, 0, 0] }); flat('L'); flat('R'); return d.key(); }; set.add('shelters_kept', { ...film([[0, kept(0)], [2.8, kept(-1.2)], [6, kept(0)]], 6), loop: true }, FPS);
   },
+  // He sits and writes in a book that lies on his knees, line after line, and his head follows his hand. Then the hand stops where it is.
+  writes(set, asset) {
+    const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key(), LINE = 2.3, LINES = 4, keys = [];
+    const at = (u, v, up = 0) => { high(d, rest, { tilt: -2, bow: 27 + 1.5 * v, twist: 3 - 4 * u, lean: -1, head: [27 + 2 * v, 5 - 9 * u, 2], wide: 0.15, L: 0.46, R: 0.42 }); const x = -0.25 + 0.2 * u, z = 0.36 + 0.05 * v; return d.push('L', [0.2, 0.7, 0.42], [0, -1, 0.15], [-0.5, -0.25, 0.8], [0.9, -0.35, -0.3]).push('R', [x, 0.715 - 0.1 * v * 0.3 + up, z], [0.75, -0.6, 0.1], [0.25, -0.35, 0.9], [-0.95, -0.25, -0.35]).key(); };
+    for (let i = 0; i < LINES; i++) { const t = i * LINE, v = i / (LINES - 1); keys.push([t, at(0, v)]); for (let k = 1; k <= 6; k++) keys.push([t + 0.3 * k, at(k / 6, v, k % 2 ? 0.006 : 0)]); keys.push([t + 2.0, at(0.6, v, 0.035)]); }
+    const T = LINES * LINE; keys.push([T, keys[0][1]]); set.add('writes_out', { ...film(keys, T), loop: true }, FPS); const kept = (k) => at(0.55, 0.6, 0.002 * k); set.add('writes_kept', { ...film([[0, kept(0)], [2.6, kept(1)], [5.4, kept(0)]], 5.4), loop: true }, FPS);
+  },
   // An old man on his heels, a flame in the hollow of his hands. Once it is given he looks at them. Once it is out he feels the ground for wood, on this side, then on the other.
   lights(set, asset) {
     const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key(), IN_R = [-0.8, -0.6, -0.15], IN_L = [0.8, -0.6, -0.15];

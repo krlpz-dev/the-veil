@@ -31,7 +31,7 @@ kin('arms', {
 kin('foes', {
   ancien_25: s('helm', 'kill.ancien', 25), garde_10: s('helm', 'kill.garde', 10), courtisan_10: s('crown', 'kill.courtisan', 10), assise_1: s('needle', 'kill.assise', 1), loup_5: s('paw', 'kill.loup', 5), sanglier_5: s('paw', 'kill.sanglier', 5),
   abomination_1: s('hulk', 'kill.abomination', 1), abomination_10: s('hulk', 'kill.abomination', 10), geant_1: s('hulk', 'kill.geant', 1), longues_1: s('hand', 'kill.longues', 1), gueule_1: s('jaw', 'kill.gueule', 1), maudit_1: s('black', 'kill.maudit', 1),
-  chevalier_1: s('knight', 'kill.chevalier', 1), chevalier_10: s('knight', 'kill.chevalier', 10), precedent_1: s('mirror', 'kill.precedent', 1), precedent_10: s('mirror', 'kill.precedent', 10), voile_2: s('veil', 'kill.voile', 2), noble_1: s('veil', 'kill.noble', 1), noble_10: s('veil', 'kill.noble', 10),
+  chevalier_1: s('knight', 'kill.chevalier', 1), chevalier_10: s('knight', 'kill.chevalier', 10), precedent_1: s('mirror', 'kill.precedent', 1), precedent_10: s('mirror', 'kill.precedent', 10), voile_2: s('veil', 'kill.voile', 2), noble_1: s('veil', 'kill.noble', 1), noble_10: s('veil', 'kill.noble', 10), gardienne_1: s('sword', 'kill.gardienne', 1),
   foes_all: a('skull', 'foes'),
 });
 kin('levels', {

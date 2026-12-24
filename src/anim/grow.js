@@ -59,6 +59,12 @@ export const SHAPES = {
     long: both({ Spine02: 1.03, Spine01: 1.03, Spine: 1.02, neck: 0.86, UpLeg: 1.04, Leg: 1.04 }),
     wide: both({ Spine02: 1.14, Spine01: 1.12, Spine: 1.06, neck: 1.05, Shoulder: 1.1, Arm: 1.1, ForeArm: 1.08, Hand: 1.08, UpLeg: 1.06, Leg: 1.04 }),
   },
+  // What keeps the scholar. Nobody knows who she was. She is on all fours because there is no room for her anywhere: src/anim/prowl.js.
+  gardienne: {
+    size: 2.7, thin: 0.8, kg: 900, moves: 'abomination', flesh: 'black', hang: 'mane', fits: true,
+    long: both({ Spine02: 1.02, Spine01: 1.06, Spine: 1.1, neck: 1.15, Head: 0.82, Arm: 1.42, ForeArm: 1.56, Hand: 1.5, UpLeg: 1.16, Leg: 1.2 }),
+    wide: both({ Spine02: 0.8, Spine01: 0.86, Spine: 0.92, neck: 0.72, Head: 0.78, Shoulder: 0.95, Arm: 0.74, ForeArm: 0.66, Hand: 1.05, UpLeg: 0.8, Leg: 0.66 }),
+  },
 };
 const V = new Float32Array(6), P = new Float32Array(POSE), X = new Float32Array(NJ * 3), R = new Float32Array(NJ * 4), frames = new Map(Object.keys(SHAPES).map((k) => [k, new WeakMap()]));
 for (const o of Object.values(SHAPES)) { o.along = JOINTS.map((n) => o.size * (o.long[n] || 1)); o.across = JOINTS.map((n) => o.size * (o.wide?.[n] ?? (o.long[n] > 1.2 ? o.thin : 1))); }
@@ -76,7 +82,7 @@ function frame(asset, how, other) {
   const { order } = asset, n = order.length, ibm = new Float32Array(n * 16); for (let k = 0; k < n; k++) rigidInv(ibm, k * 16, skel.bindPos, order[k] * 3, skel.bindQuat, order[k] * 4);
   const own = (j, p) => [p[0] * across[j], p[1] * along[j], p[2] * across[j]], hand = (side) => J[side === 'R' ? 'RightHand' : 'LeftHand'], sides = (f) => ({ R: f('R'), L: f('L') }), leg = LONG.LeftUpLeg * SIZE, top = J.head_end * 3 + 1;
   const out = {
-    skel, ibm, height: asset.height * (skel.bindPos[top] / old.bindPos[top]), rest: null, void: true, shape: how, girth: SHAPES[how].fits ? across : null, ...(SHAPES[how].flesh && { flesh: SHAPES[how].flesh }), ...(kg && { kg }),
+    skel, ibm, height: asset.height * (skel.bindPos[top] / old.bindPos[top]), rest: null, void: true, shape: how, girth: SHAPES[how].fits ? across : null, ...(SHAPES[how].flesh && { flesh: SHAPES[how].flesh }), ...(kg && { kg }), ...(SHAPES[how].hang && { hang: SHAPES[how].hang }),
     capsules: asset.capsules.map((c) => ({ ...c, a: own(c.joint, c.a), b: own(c.joint, c.b), r: c.r * across[c.joint] })),
     grip: sides((s) => ({ ...asset.grip[s], pos: own(hand(s), asset.grip[s].pos) })), fists: sides((s) => { const f = asset.fists[s], [x, y, z] = own(hand(s), [f.x, f.y, f.z]); return { x, y, z, r: f.r * across[hand(s)] }; }),
     eyes: asset.eyes && { ...asset.eyes, l: own(J[asset.eyes.bone], asset.eyes.l), r: own(J[asset.eyes.bone], asset.eyes.r) },

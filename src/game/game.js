@@ -233,8 +233,8 @@ export class Game {
     else if (k) { o.x = lerp(o.x, k.x, k.w); o.z = lerp(o.z, k.z, k.w); }
     else {
       const a = s.mag > 0.45 ? 0.9 : 0.45; o.x += s.x * a; o.z += s.z * a;
-      const f = hero.threatNear(7);
-      if (f) { o.x += (f.x - hero.x) * 0.16; o.z += (f.z - hero.z) * 0.16; }
+      const f = this.ctx.enemies.find((e) => e.def?.prowls && e.alive && e.aware && Math.hypot(e.x - hero.x, e.z - hero.z) < 11) || hero.threatNear(7);
+      if (f) { const k = f.def?.prowls ? 0.42 : 0.16; o.x += (f.x - hero.x) * k; o.z += (f.z - hero.z) * k; }                  // she is so large that one has to look at her as much as at him
       duel = this.crowd();
     }
     this.frameIn(o);
@@ -246,9 +246,9 @@ export class Game {
   }
   // One against one, the picture leans in. A crowd or a giant needs air.
   crowd() {
-    const { hero, enemies } = this.ctx; let n = 0, big = false, near = false;
-    for (const e of enemies) { if (!e.alive || !e.awake || e.hidden) continue; const d = Math.hypot(e.x - hero.x, e.z - hero.z); if (d > 9) continue; n++; if (e.radius > 0.6) big = true; if (d < 5) near = true; }
-    return big ? 0.95 : n === 1 && near ? 1.06 : n > 3 ? 0.96 : 1;
+    const { hero, enemies } = this.ctx; let n = 0, big = false, near = false, huge = false;
+    for (const e of enemies) { if (!e.alive || !e.awake || e.hidden) continue; const d = Math.hypot(e.x - hero.x, e.z - hero.z); if (d > 9) continue; n++; if (e.radius > 0.6) big = true; if (e.def?.prowls) huge = true; if (d < 5) near = true; }
+    return huge ? 0.84 : big ? 0.95 : n === 1 && near ? 1.06 : n > 3 ? 0.96 : 1;
   }
   // The picture never leaves what is painted.
   frameIn(o) {

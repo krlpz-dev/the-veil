@@ -197,7 +197,7 @@ test('those who wait on the way: the knight, the noble, and the last three, each
     assert.ok(at[0] >= 6 && at[1] - at[0] >= 7 && at[2] - at[1] >= 7, at.join()); assert.deepEqual(at.map((i) => !!S[i][0].end), [false, false, true]); assert.equal(S[at[1]][0].exits.length, S[at[1] + 1].length); assert.equal(at[2], S.length - 1);
     assert.equal(S.flat().filter((n) => n.scene === 'colonnade').length, 1, 'one nave in a life');
   }
-  const S = planRun(5, { runs: 6, deaths: 5 }).steps, [mid, end] = S.flat().filter((n) => n.kind === 'boss').map((n) => generateZone(n)); assert.deepEqual([mid, end].map((z) => z.spawns.map((q) => q.type)), [['noble'], ['voile', 'voile', 'voile']]); assert.ok(mid.marks.portcullis.length === mid.exits.length && !end.exits.length && !end.marks.portcullis);
+  const S = planRun(5, { runs: 6, deaths: 5 }).steps, [mid, end] = S.flat().filter((n) => n.kind === 'boss').map((n) => generateZone(n)); assert.deepEqual([mid, end].map((z) => z.spawns.map((q) => q.type)), [['noble'], ['gardienne']]); assert.ok(mid.marks.portcullis.length === mid.exits.length && !end.exits.length && !end.marks.portcullis && end.marks.scribe && !mid.marks.scribe);
 });
 
 test('what stands in a place is as strong as he is looked at', () => {

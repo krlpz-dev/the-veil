@@ -10,6 +10,7 @@ import { SecondHand } from '../anim/hold.js';
 import { Sheath, beside, likeOf } from '../anim/sheath.js';
 import { Aim } from '../anim/aim.js';
 import { Crawl } from '../anim/crawl.js';
+import { Prowl } from '../anim/prowl.js';
 import { gaze, layers } from '../anim/layers.js';
 import { hangCape } from '../anim/wool.js';
 import { BLADES } from '../anim/assets.js';
@@ -23,6 +24,7 @@ import GEAR from '../data/gear.json' with { type: 'json' };
 import FINE from '../data/harness.json' with { type: 'json' };
 import { strapped } from '../anim/board.js';
 import { MAWS } from '../anim/maw.js';
+import { VISAGE } from '../anim/visage.js';
 import { feel } from '../combat/feel.js';
 import { phys } from '../physics/phys.js';
 import { splitShape, weaponShape } from '../physics/piece.js';
@@ -31,7 +33,7 @@ const GLASS = [0.2, 0.21, 0.25], SOOT = [0.05, 0.055, 0.07], DRY = [1.06, 0.96, 
 
 // A body: what is seen, what moves and what can be cut. Alive it follows its animator, falling or dead it follows the physics.
 // Everything is flat arrays in world space; three.js only receives the result.
-const PIECES = { ...GEAR.pieces, ...FINE, ...MAWS };
+const PIECES = { ...GEAR.pieces, ...FINE, ...MAWS, ...VISAGE };
 const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), C = new Float32Array(3 + NJ * 4), FP = new Float32Array(NJ * 3), FQ = new Float32Array(NJ * 4), HIP = { x: 0, y: 0, z: 0 };
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3, doree: 0.5 }, bit = (s) => 1 << s;
@@ -369,7 +371,7 @@ export class Body {
   tie(strings) { this.tumble?.remove(); this.tumble = this.crawl = this.seat = null; this.anim.low = null; this.anim.stop?.(); this.strings = strings; }
   // Its own muscles again, from the pose in which it was held. True when it was on the ground and has to begin with that.
   untie() {
-    if (!this.strings) return false; const held = this.strings.now.t >= 0; this.strings = null; this.anim.pose(null); if (!held || !this.ready || this.dead) return false; const s = { x: this.x, z: this.z, yaw: this.yaw };
+    if (!this.strings) return false; const held = this.strings.now.t >= 0; this.strings = null; this.anim.pose(null); if (this.four && !this.dead) { this.prowls(); return false; } if (!held || !this.ready || this.dead) return false; const s = { x: this.x, z: this.z, yaw: this.yaw };
     this.local(this.pos, this.quat, s, A); this.local(this.prevPos, this.prevQuat, s, B); this.anim.adopt(A, B, this.dt); this.anim.join(0.25); this.react.calm(); this.feet.reset(); this.slip.x = this.slip.z = 0; this.lastX = this.x; this.lastZ = this.z; this.lastYaw = this.yaw;
     return !!(this.missing & LEGLESS) || this.pos[1] < 0.45 * this.scale;
   }
@@ -454,6 +456,11 @@ export class Body {
     const pelvis = this.capsules.find((c) => c.seg === 0), c = (this.crawl = new Crawl(this.skel, this.asset.height, (pelvis?.r || 0.15 * this.scale) * 0.84));
     c.onHold = (i, x, z, v) => bus.emit('foot', { who: this.owner || this, x, z, side: i ? 'R' : 'L', speed: 0.5 + 0.5 * v, yaw: this.root.yaw, hand: true }); return c;
   }
+  // On all fours, for good: src/anim/prowl.js.
+  prowls() {
+    const pelvis = this.capsules.find((c) => c.seg === 0), c = (this.crawl = new Prowl(this.skel, pelvis?.r || 0.15 * this.scale)); this.anim.low = c; this.four = true;
+    c.onHold = (i, x, z, v) => bus.emit('foot', { who: this.owner || this, x, z, side: i % 2 ? 'R' : 'L', speed: 1.2 + 0.8 * v, yaw: this.root.yaw, hand: i !== 1, heavy: true });
+  }
   // Down there from the first instant: his legs have been gone for a long time, and nothing has thrown him. One hand is a little further than the other.
   creeps() {
     if (this.crawl || this.tumble || this.rag) return; const c = this.crawler(), H = new Float32Array(NJ * 3), k = this.scale, s = Math.sin(this.yaw), o = Math.cos(this.yaw), put = (j, f, out, y) => { H[j * 3] = this.x + s * f * k + o * out * k; H[j * 3 + 1] = y * k; H[j * 3 + 2] = this.z + o * f * k - s * out * k; };
@@ -466,7 +473,7 @@ export class Body {
     const r = this.root, s = this.slip, c = this.crawl;
     if (this.seat) { s.x = this.seat.x - this.x; s.z = this.seat.z - this.z; s.yaw = wrapPi(this.seat.yaw - this.yaw); this.seat = null; this.vx = this.vz = this.ax = this.az = 0; }
     const e = Math.exp(-1.7 * dt), f = Math.exp(-2.4 * dt); s.x *= e; s.z *= e; s.yaw *= f; r.x += s.x; r.z += s.z; r.yaw += s.yaw;
-    c.step(dt, r.x, r.y, r.z, r.yaw, this.missing, this.anim.act, !!this.weapon && !this.grown, this.gq);          // what has no hand is planted in the ground like a pick
+    c.step(dt, r.x, r.y, r.z, r.yaw, this.missing, this.anim.act, !!this.weapon && !this.grown, this.gq, this.owner?.blow?.name);          // what has no hand is planted in the ground like a pick
   }
   local(pos, quat, at, o) {
     qexp(Q, 0, 0, -at.yaw, 0); qrot(o, 0, Q, 0, pos[0] - at.x, pos[1] - this.y, pos[2] - at.z); qmul(o, 3, Q, 0, quat, 0);

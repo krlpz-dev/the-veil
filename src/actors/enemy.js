@@ -62,7 +62,7 @@ export class Enemy {
     this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back: back || kind.shape || null }); if (spawn.second) this.body.bear?.(spawn.second);
     this.body.owner = this; this.kin = kind.of || type; this.board = spawn.board ?? kind.iron ?? 0; for (const n of new Set([...(spawn.wears || kind.wears || []), ...ironOf(spawn.look)])) this.body.fasten?.(n);
-    if (kind.grown) this.body.graft?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.steel) this.body.steel?.uniforms?.uTint?.value.set(...kind.steel); if (kind.plates) this.body.plates?.(kind.plates, kind.edge); if (kind.holds) this.body.bring?.(kind.holds); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
+    if (kind.grown) this.body.graft?.(); if (kind.prowls) this.body.prowls?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.steel) this.body.steel?.uniforms?.uTint?.value.set(...kind.steel); if (kind.plates) this.body.plates?.(kind.plates, kind.edge); if (kind.holds) this.body.bring?.(kind.holds); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
     const made = /^([a-z]+)_(out|kept)$/.exec(spawn.pose || ''); if (made && this.body.asset?.clips?.skel) poses(this.body.asset, made[1]);          // a way of being there that nobody recorded (anim/beside.js)
     this.sworn = this.rival = null; this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
     this.stain = this.hunter ? STAIN : !back ? 0 : spawn.own ? MIRROR : far ? FAR : WORN; if (kind.stain) this.stain = Math.max(this.stain, kind.stain); if (this.stain) this.body.veil?.(this.stain);
@@ -301,7 +301,7 @@ export class Enemy {
     m.clip = o?.clip || base.clip || name; m.name = name;
     m.wind = wind; m.bite = b.bite = base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1) * (this.def.slow ? HEAVY : 1);
     m.reach = base.reach; m.mirror = mirror; m.dmg = against ? this.def.duels ?? Math.max(base.dmg, base.bite) : base.dmg;
-    m.hands = this.armed ? null : mirror ? (base.hands === 'L' ? 'R' : base.hands === 'both' ? 'both' : 'L') : base.hands || 'R';
+    m.hands = this.armed && !base.bare ? null : mirror ? (base.hands === 'L' ? 'R' : base.hands === 'both' ? 'both' : 'L') : base.hands || 'R';
     b.name = name; b.t = 0; b.stage = 'wind'; b.wind = wind; b.hit = base.hit; b.end = base.end * (o?.end ?? 1);
     b.tell = Math.min(base.tell || 0.24, wind * 0.62); b.feint = o?.feint ? wind * this.rng.range(0.5, 0.62) : 0;
     b.locked = false; b.landed = false; b.touched = 0; b.leap = !!base.leap; b.step = o?.step ?? base.step; b.dist = 0; b.gone = 0; b.lead = o?.lead ?? 0.35; b.spin = o?.spin ?? 1; b.swung = false; b.released = false;
@@ -354,7 +354,7 @@ export class Enemy {
   finish(b) { this.blow = null; this.director.release(this); this.setPhase('free'); if (!this.brain.special()) this.brain.after(b.name, b.landed); }
   // The fist reaches the ground: a shock all round it.
   quake(b) {
-    const f = this.body.fists?.[b.move.hands === 'L' ? 'L' : 'R'], w = this.body.blade, s = this.armed && w?.on ? w : f?.on ? f : null;
+    const f = this.body.fists?.[b.move.hands === 'L' ? 'L' : 'R'], w = this.body.blade, s = this.armed && w?.on && !b.move.hands ? w : f?.on ? f : null;
     const x = s ? s.bx : this.x + Math.sin(this.yaw) * b.move.reach * 0.7, z = s ? s.bz : this.z + Math.cos(this.yaw) * b.move.reach * 0.7;
     this.director.quake(this, x, z, b.move.blast);
     if (b.strike.blast) this.touch(b, b.strike.blast(this.director.targetsOf(this), x, z, b.move.blast));
@@ -721,6 +721,7 @@ const ARMS = {
   faux: { mesh: 'faux', class: 'axe', weight: 1.25, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
   troncon: { mesh: 'troncon', class: 'sword', weight: 0.7, dmg: 1, crit: 1, truth: null },
   doree: { mesh: 'doree', class: 'dagger', weight: 0.5, dmg: 1, crit: 1, truth: null },
+  veille: { mesh: 'veille', class: 'sword', weight: 1.6, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
   beche: { mesh: 'beche', class: 'axe', weight: 1.3, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
 };
 export { ARMS as DEAD_ARMS };

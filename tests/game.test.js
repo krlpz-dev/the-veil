@@ -295,10 +295,10 @@ test('the king is dead whoever did it', async () => {
   await play(g, new Bot(g, 'expert', 4), { max: 60, until: () => g.run.node !== node }); assert.equal(g.run.node.place, node.place + 1, 'and the way goes on'); g.dispose();
 });
 
-test('nobody goes out while the noble stands, and the Eye only opens when all of the last ones are dead', async () => {
+test('nobody goes out while the noble stands, and the Eye only opens when what keeps the scholar is dead', async () => {
   const g = makeGame({ meta: known }), { hero } = g.ctx; g.run.prepare({ seed: 8, step: 9, kind: 'boss' }); g.run.open(); g.god = true; await play(g, null, { max: 2 }); const { node } = g.run, [x] = g.ctx.build.exits; hero.auto = null; hero.place(x.x, x.z, 0); await play(g, null, { max: 0.5 }); assert.equal(g.run.node, node); assert.ok(!g.run.leaving);
-  g.run.prepare({ seed: 8, step: 9, kind: 'fin' }); g.run.open(); await play(g, null, { max: 2 }); const two = g.ctx.enemies.filter((e) => e.type === 'voile'), dies = (e) => { e.hp = 0; e.alive = false; e.phase = 'down'; e.body.die({ x: 0, y: 0, z: 1 }, 0.5, { x: e.x, y: 1, z: e.z }); bus.emit('kill', { target: e, attacker: hero, result: { kill: true, truth: null, dmg: 1 } }); };
-  assert.equal(two.length, 3); dies(two[0]); dies(two[2]); await play(g, null, { max: 1 }); assert.equal(g.run.state, 'place'); dies(two[1]); await play(g, null, { max: 1 }); assert.equal(g.run.state, 'over'); g.dispose();
+  g.run.prepare({ seed: 8, step: 9, kind: 'fin' }); g.run.open(); await play(g, null, { max: 2 }); const [her] = g.ctx.enemies.filter((e) => e.type === 'gardienne'), { scribe } = g.run, dies = (e) => { e.hp = 0; e.alive = false; e.phase = 'down'; e.body.die({ x: 0, y: 0, z: 1 }, 0.5, { x: e.x, y: 1, z: e.z }); bus.emit('kill', { target: e, attacker: hero, result: { kill: true, truth: null, dmg: 1 } }); };
+  assert.ok(scribe.him.body); assert.equal(scribe.him.first, 'writes_out'); assert.equal(g.run.state, 'place'); dies(her); await play(g, null, { max: 1 }); assert.equal(g.run.state, 'over'); await play(g, null, { max: 9, until: () => scribe.him.first !== 'writes_out' }); assert.equal(scribe.him.first, 'writes_kept', 'he stops writing when the Eye opens'); g.dispose();
 });
 
 test('a script that breaks does not take the thumb with it', async () => {
