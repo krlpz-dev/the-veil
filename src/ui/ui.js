@@ -137,12 +137,12 @@ export class UI {
 
   // Answers in the picture of the touch; acts when the finger leaves, if it is still there. fast: acts at the touch.
   tap(el, fn, { word = null, fast = false, sound = 'ui_tick', after = 0 } = {}) {
-    const t0 = performance.now(); let id = null;
-    const inside = (e) => { const r = el.getBoundingClientRect(), m = 26; return e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; };
+    const t0 = performance.now(); let id = null, x0 = 0, y0 = 0;
+    const inside = (e) => { if (Math.hypot(e.clientX - x0, e.clientY - y0) < 16) return true; const r = el.getBoundingClientRect(), m = 26; return e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; };
     const lit = (on) => { if (word) { word.set(word.ink, on ? 1.5 : 1); word.el.style.transform = on ? `translate(${grid.dot}px,${grid.dot * 2}px)` : ''; } el.onlit?.(on); };
     el.addEventListener('pointerdown', (e) => {
       if (performance.now() - t0 < after * 1000 || (e.pointerType === 'mouse' && e.button)) return;
-      id = e.pointerId; lit(true); if (sound) this.sound(sound, { gain: 0.8 }); this.buzz(7);
+      id = e.pointerId; x0 = e.clientX; y0 = e.clientY; lit(true); if (sound) this.sound(sound, { gain: 0.8 }); this.buzz(7);
       try { el.setPointerCapture(id); } catch { /* gone */ }
       if (fast) { id = null; fn(e); }
     });

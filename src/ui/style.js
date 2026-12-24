@@ -32,6 +32,8 @@ const CSS = `
 .veil .choice .cur{position:absolute;right:100%;margin-right:-12px;top:0;bottom:0;display:flex;align-items:center}
 .veil .choice:focus-visible .word,.veil .icon:focus-visible .dots{outline:1px dotted #617c71;outline-offset:6px}
 .veil .icon{position:absolute;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+.veil .icon.wide{z-index:3}
+.veil .icon.wide::before{content:"";position:absolute;inset:var(--wide)}
 .veil .tag{font-size:15px;line-height:1;color:#8c9c8f;white-space:nowrap;pointer-events:none}
 .veil .pack .coins{pointer-events:none}
 .veil .words{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px;font-size:clamp(16px,4.2vw,19px);line-height:1.26;color:#a59f8a}
@@ -220,7 +222,7 @@ const CSS = `
 .veil .account5 button:not(.google){min-height:40px;padding:0 6px;font-size:18px;color:#141713;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .veil .account5 button:not(.google).lit{opacity:.6}
 .veil .last5{position:absolute;display:flex;justify-content:center;gap:12px}
-.veil .honour{position:absolute;left:0;right:0;top:calc(22px + var(--t));display:flex;align-items:center;justify-content:center;gap:13px;pointer-events:none;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c;font-size:18px;line-height:1.15}
+.veil .honour{position:absolute;z-index:5;left:0;right:0;top:0;min-height:calc(116px + var(--t));padding:calc(10px + var(--t)) 0 30px;box-sizing:border-box;background:linear-gradient(#0b0b0c calc(100% - 34px),#0b0b0c00);display:flex;align-items:center;justify-content:center;gap:13px;pointer-events:auto;touch-action:none;cursor:pointer;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c;font-size:18px;line-height:1.15}
 .veil .honour div{max-width:62%}
 .veil .honour p{margin-top:1px}
 .veil .honour .dots{filter:drop-shadow(0 0 3px #0b0b0c) drop-shadow(0 0 7px #0b0b0c)}

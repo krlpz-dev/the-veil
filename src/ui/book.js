@@ -54,8 +54,8 @@ const seedOf = (key) => [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9
 export const pictureOf = (ui, e, of) => (of === 'card' ? engraving(ui, e.art) : e.art && of !== 'thing' ? engraved(ui, e.art) : picture(ui, thing(e.id)));
 
 // The way in: a small picture in a corner of `el`, with a dot on it when there are pages he has not looked at.   b.ink(0..1)
-export function door(ui, el, { icon = 'book', css = '', at } = {}) {
-  const b = make('button', 'icon', css), m = icon === 'profile' ? new Sign24(icon) : new Mark(icon, { size: 40, frame: false, base: ui.base }), p = () => ui.profile || mine, dot = () => b.classList.toggle('new5', p().p.fresh.length > 0); let v = 1; b.type = 'button'; b.setAttribute('aria-label', icon === 'profile' ? ui.texts.BOOK.profile : ui.texts.BOOK.open); b.append(m.set(icon === 'profile' ? 0.82 : 1).canvas); dot();
+export function door(ui, el, { icon = 'book', css = '', at, wide = false } = {}) {
+  const b = make('button', wide ? 'icon wide' : 'icon', css), m = icon === 'profile' ? new Sign24(icon) : new Mark(icon, { size: 40, frame: false, base: ui.base }), p = () => ui.profile || mine, dot = () => b.classList.toggle('new5', p().p.fresh.length > 0); let v = 1; b.type = 'button'; b.setAttribute('aria-label', icon === 'profile' ? ui.texts.BOOK.profile : ui.texts.BOOK.open); b.append(m.set(icon === 'profile' ? 0.82 : 1).canvas); dot();
   b.ink = (k) => { if (k !== v) { v = k; b.style.opacity = k; } }; b.onlit = (on) => m.set(on ? 1.3 : icon === 'profile' ? 0.82 : 1); b.addEventListener('pointerdown', (e) => e.stopPropagation()); ui.tap(b, () => { if (!el.covered && !el.off) ui.book({ host: el, at }).then(dot); }, { sound: 'ui_confirm' }); el.append(b); return b;
 }
 

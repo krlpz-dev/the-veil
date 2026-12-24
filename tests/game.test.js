@@ -271,9 +271,15 @@ test('he lies there until somebody gets up: then the light goes out, and he is g
   up(); await play(g, null, { max: 4, until: () => g.run.state === 'place' }); assert.equal(g.run.step, 1); assert.equal(stage.lights.exposure, 1); assert.equal(stage.post.dying, 0); g.dispose();
 });
 
+test('whoever is dead can go back to the title, and begins from there', async () => {
+  const g = makeGame({ meta: known }), { ui, hero } = g.ctx; ui.leaves = 'title'; g.ctx.kit.clothes = async () => {};          // something is still on its way
+  await g.run.prepare({ seed: 8, step: 4, kind: 'solitude' }); g.run.open(); await play(g, null, { max: 2 }); hero.light = 0;
+  await play(g, null, { max: 12, until: () => g.run.state === 'place' && g.run.step === 1 }); assert.equal(g.run.step, 1); assert.equal(ui.log.filter((l) => l.startsWith('title')).length, 1); assert.equal(g.ctx.stage.post.dying, 0); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
+});
+
 test('the end, both ways', async () => {
   for (const end of ['look', 'turn']) {
-    const g = makeGame({ meta: known }); g.ctx.ui.end = end; g.run.prepare({ seed: 8, step: 9, kind: 'boss' }); g.run.open(); g.god = true; const bot = new Bot(g, 'expert', 4);
+    const g = makeGame({ meta: known }); g.ctx.ui.end = end; g.ctx.kit.clothes = async () => {}; await g.run.prepare({ seed: 8, step: 9, kind: 'boss' }); g.run.open(); g.god = true; const bot = new Bot(g, 'expert', 4);
     await play(g, bot, { max: 25, until: () => g.ctx.director.engaged > 0 }); for (const e of g.ctx.enemies) e.hp = 0.05; await play(g, bot, { max: 60, until: () => g.run.state === 'place' && g.run.step === 1 });
     assert.equal(g.run.step, 1, end + ' leads to the beginning, not to ' + g.run.state); assert.equal(g.ctx.meta.victories, 1); assert.equal(g.ctx.meta.depth, end === 'look' ? 1 : 0); assert.equal(g.ctx.ui.log.includes('title:open'), end === 'turn'); assert.equal(g.ctx.ui.log.includes(DEEPER[0]), end === 'look', 'the first words of a deeper night'); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
   }

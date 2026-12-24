@@ -304,11 +304,11 @@ export class Run {
   // His light draws back on him and stays there, and one line says it. Whatever killed him is still in the picture.
   // Whoever does not get up at once sees the light go out. When it comes back there is nobody on the ground any more: he will be met again.
   *dying() {
-    const { ctx } = this, { ui, stage, audio, hero } = ctx; let t = 0, over = false, gone = false;
+    const { ctx } = this, { ui, stage, audio, hero } = ctx; let t = 0, over = false, gone = false, how = null;
     if (ctx.net) ui.whisper(null);        // nobody can raise him any more
     const dim = (k) => { const out = k > LAST ? (k - LAST) / (1 - LAST) : 0; stage.post.dying = k; stage.post.desat = clamp(t / 1.2) * 0.12; stage.lights.dark = Math.max(0.7 * clamp(t / 2), out); stage.lights.exposure = 1 + 0.6 * clamp(t / 2); stage.gaze.left = 1 - out; this.zoom = 1.1 + 0.35 * smooth(clamp(t / 8)); };
     yield (dt) => { t += this.hurry ? dt * 3 : dt; dim(LAST * smooth(t / 2)); return t >= 1.3; };
-    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins, pages: this.g.chronicle?.news.length || 0 }).then(() => { over = true; });
+    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins, pages: this.g.chronicle?.news.length || 0 }).then((v) => { how = v; over = true; });
     yield (dt) => {
       t += dt; const u = t - STAYS;
       dim(u < 0 ? LAST * smooth(t / 2) : u < 0.5 ? LAST + (1 - LAST) * easeIn(u / 0.5, 1.6) : u < 1.3 ? 1 : 1 - (1 - LAST) * smooth((u - 1.3) / 1.4));
@@ -317,7 +317,7 @@ export class Run {
     };
     yield* this.shut(0.32);
     audio.stop('fire', { fade: 0.5 }); audio.muffle(0);
-    const wait = this.prepare(); this.co.run(this.again(wait));
+    const wait = this.prepare(); this.co.run(this.again(how === 'title' ? ui.title({ ready: wait }) : wait));          // by the first screen, for whoever wants to stop there. prepare() has cleared what was running, this included: nothing may be waited for here
   }
   // The others are ready, or the first of them is: a new life, the same one for all of them, whatever this phone was showing.
   // It may still have been loading: then he has no title to go through (main.js), and the life waits for the stone to be gone (ui.stone).
@@ -357,10 +357,8 @@ export class Run {
     yield* this.shut(looked ? 0.18 : 1.4);
     audio.stop('void_pulse', { fade: 0.8 });
     yield 0.4;
-    const wait = this.prepare(); if (wait) yield wait;
-    if (looked) { this.fell = true; this.open(); return; }
-    const p = ui.title({ open: true });                                       // back to the beginning, and she is there
-    this.co.run(this.again(p));
+    const wait = this.prepare(); if (looked) this.fell = true;                                       // looked away: back to the beginning, and she is there
+    this.co.run(this.again(looked ? wait : ui.title({ open: true, ready: wait })));
   }
 
   // ---- testers ---------------------------------------------------------------------------------------------------------

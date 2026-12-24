@@ -89,7 +89,7 @@ export class SilentUI {
   async page() { this.log.push('page'); return this.look ?? true; }
   // `lets`: which of the three he knows he lets go of, false when he leaves this one.
   async pageResult(k, o) { this.log.push('page:' + k); this.told = o || null; return o?.known ? this.lets ?? false : null; }
-  async death(o) { this.log.push('death'); this.last = o; if (this.stays) await this.stays; }
+  async death(o) { this.log.push('death'); this.last = o; if (this.stays) await this.stays; return this.leaves ?? 'again'; }
   gone() { this.log.push('gone'); } buzz() {}
   async ending() { this.log.push('ending'); return this.end ?? 'look'; }
   // Chooses at once: `card` changes its mind.
