@@ -99,6 +99,14 @@ test('the two who fight over the chest do the same on both phones, and whoever i
   } finally { await h.close?.(); }
 });
 
+test('one of them comes near the man who digs: both see the same grave, the same dead come, and the ring is there once', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), P = 'const P = T.game.run.digger, o = T.ctx.hero; o.auto = null; ', S = '[P.state, P.him.hp > 0, P.n]'; try {
+    await all(h, "T.game.run.rare = 'creuser'"); await begin(h); await all(h, P + 'T.game.god = true; o.place(P.him.x + (T.party.me ? 0.7 : -0.7), P.him.z + 1.5, Math.PI)'); await h.run(5); assert.deepEqual(await all(h, P + `return ${S}`), [['on', true, 1], ['on', true, 1]]);
+    const dug = await all(h, P + 'return P.dug'); assert.ok(Math.abs(dug[0] - dug[1]) < 1, `${dug}`); assert.deepEqual(await all(h, 'return T.ctx.enemies.filter((e) => e.spawn.called).length > 0'), [true, true]);
+    await all(h, P + 'P.dug = 103.9; P.n = 6; P.queue.length = 0; for (const e of T.ctx.enemies) if (e.alive && e.spawn.called && !e.strings) e.hp = 0;'); await h.run(12, { until: async () => (await all(h, P + 'return !!P.mark')).every(Boolean) });
+    assert.deepEqual(await all(h, P + 'return [P.state, P.mark.items.map((t) => t.id)]'), [['over', ['noces']], ['over', ['noces']]]); await errors(h);
+  } finally { await h.close?.(); }
+});
 test('the pack and the tall one are at the same place on both phones, and what the wolves remember is true for both', async () => {
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), P = 'const P = T.game.run.pack, o = T.ctx.hero; o.auto = null; '; try {
     await all(h, "T.game.run.rare = 'loups'"); await begin(h); await all(h, P + 'T.game.god = true; o.place(P.at.x + (T.party.me ? 1 : -1), P.at.z + 7, Math.PI)'); await h.run(4);

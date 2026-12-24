@@ -174,6 +174,7 @@ const each = {
   chapel(g) { assert.ok(Math.abs(g.ctx.hero.cloth(2) - 0.3) < 1e-6); },
   diademe(g) { const { mind } = g.ctx; mind.takes(0.1); assert.ok(Math.abs(mind.value - 0.93) < 1e-9); },
   cercle_or(g) { const h = g.ctx.hero; wound(g, 0.5); assert.ok(Math.abs(1 - h.light - 0.41) < 0.02, `${h.light}`); },
+  noces(g) { const h = g.ctx.hero; assert.deepEqual([g.ctx.growth.heal, g.ctx.growth.back], [1.35, 1.35]); wound(g, 0.5); assert.ok(Math.abs(1 - h.light - 0.44) < 0.02, `${h.light}`); },
   croc(g) { assert.equal(g.ctx.growth.m.dmg, 1.08); },
   medaille(g) { const h = g.ctx.hero; wound(g, 0.5); assert.ok(Math.abs(1 - h.light - 0.45) < 0.02, `${h.light}`); },
   collier(g) { assert.equal(g.ctx.growth.heal, 1.25); },

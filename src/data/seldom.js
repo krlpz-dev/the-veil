@@ -41,6 +41,7 @@ export const PLACES = {
   arbre: { land: 'foret', scene: 'pendus', kind: 'meute', often: 0.15 },             // a great oak and those who hang from it: src/game/tree.js
   cage: { land: 'cour', scene: 'bete', kind: 'meute', often: 0.15 },                 // something of the Void behind bars, and those who walk round it: src/game/cage.js
   loups: { land: 'foret', scene: 'loups', kind: 'meute', often: 0.15 },                        // a pack, and what it has found: src/game/pack.js
+  creuser: { land: 'crypte', scene: 'tombe', kind: 'solitude', often: 0.15 },         // a man who digs a grave, and those his spade calls: src/game/digger.js
   vivants: { land: 'village', scene: 'vivants', kind: 'solitude', often: 0.15 },     // two men who fight over an open chest: src/game/brawl.js
   epee: { land: 'falaises', scene: 'epee', kind: 'solitude', often: 0.15 },          // a noblewoman on her knees, and a second sword: src/game/duel.js
 };

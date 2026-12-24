@@ -92,7 +92,7 @@ export class Enemy {
   get awake() { return this.aware; }                       // GAME: does it know that the hero is here
   // On the ground, or not yet up from it: crawling, asleep, swept off its feet, or thrown there by its own leap.
   get low() { const b = this.blow; return this.husk > 0 || this.crawling || this.asleep || this.felled || !!this.body.tumble || (!!b && b.leap && b.stage === 'recover' && !b.landed); }
-  get hidden() { return this.lying; }                       // GAME: do not aim at it, it looks dead
+  get hidden() { return !!this.def.friend || this.lying; }                       // GAME: do not aim at it, it looks dead
   get now() { return this.ctx.director.time; }
 
   // It was not there: it comes out of the dark. What was sent keeps some of it on, for good.
@@ -186,7 +186,7 @@ export class Enemy {
     this.asleep = false;
   }
   // Where to walk when the straight line is closed.
-  way() { if (this.against) return null; const q = this.hunts, f = q ? this.director.trail(q) : (this.def.plows && this.director.through) || (this.radius > 0.6 && this.director.wide) || this.ctx.flow; if (!f) return null; const o = this._way; o.x = o.z = o.d = 0; f.dir(this.x, this.z, o); return o.x || o.z ? o : null; }
+  way() { if (this.against && !this.against.def?.friend) return null; const q = this.against || this.hunts, f = q ? this.director.trail(q) : (this.def.plows && this.director.through) || (this.radius > 0.6 && this.director.wide) || this.ctx.flow; if (!f) return null; const o = this._way; o.x = o.z = o.d = 0; f.dir(this.x, this.z, o); return o.x || o.z ? o : null; }
 
   // ------------------------------------------------------------ wishes, used by the brains
   stop() { this.wx = this.wz = 0; }
@@ -614,7 +614,7 @@ export class Enemy {
   // From outside (relics, bell, another corpse).
   // kind: 'stagger' (the body gives way), 'freeze' (it stops and stares), 'nail' (the feet do not come any more, the arms do), 'knees' (nothing it was doing goes on), 'haul' (the same, but its chest goes first), 'listen' (it hears something else).
   stun(t, kind = 'stagger') {
-    if (!this.alive) return; this.claim();
+    if (!this.alive || this.def.friend) return; this.claim();
     if (kind === 'freeze') { if (!this.aware) return; if (this.blow && this.blow.locked) return; if (this.blow || this.act) { this.cancel(); this.setPhase('free'); } this.fright = Math.max(this.fright, t); }
     else if (kind === 'nail') { this.nailed = Math.max(this.nailed, t); this.stagger(Math.min(t, 0.55)); }
     else if (kind === 'knees' || kind === 'haul') this.kneel(t, kind === 'haul' ? 'hauled' : 'knees');

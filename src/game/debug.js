@@ -5,7 +5,7 @@ import { WEAPONS } from '../data/weapons.js';
 // ?debug=1. Hit volumes, states and a few keys. Never loaded otherwise.
 //   1..9 go to that place   Maj+1..9 next kind for this place   K kills all   L everybody wakes   G cannot die   O opens the Eye
 //   P spawns (again: next kind of corpse)   R next relic   E next weapon   T slow   B shows volumes   H hides the text   J loses light
-const TYPES = ['frais', 'frais_f', 'gueux', 'bouclier', 'moignon', 'courtisan', 'ancien', 'garde', 'abomination', 'geant', 'longues', 'decharne', 'gueule', 'maudit', 'chevalier', 'loup', 'sanglier', 'precedent', 'dueliste', 'vivant', 'noble', 'voile'], KINDS = ['solitude', 'meute', 'silence', 'embuscade', 'feu', 'page', 'boss'];
+const TYPES = ['frais', 'frais_f', 'gueux', 'bouclier', 'moignon', 'courtisan', 'ancien', 'garde', 'abomination', 'geant', 'longues', 'decharne', 'gueule', 'maudit', 'chevalier', 'loup', 'sanglier', 'precedent', 'dueliste', 'vivant', 'fossoyeur', 'noble', 'voile'], KINDS = ['solitude', 'meute', 'silence', 'embuscade', 'feu', 'page', 'boss'];
 const MAX = 2400;
 
 export function attach(game) {

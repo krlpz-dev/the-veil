@@ -13,6 +13,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
   if (strike && (strike.stopped || strike.over(target))) return NOTHING; // the blade is already stuck in something, or two places were touched at once by a blow that is settled
   if (contact.seg >= 0 && target.body?.missing & (1 << contact.seg)) return NOTHING; // it fell a moment ago, with what carried it
   if (target.team === 'hero' && target.deflect?.(attacker, contact, move)) return deflected(attacker, target, contact, move, weapon, strike);
+  if (target.def?.friend && attacker?.team !== 'dead') return NOTHING;                      // whoever stands with them (enemies.js)
   if (target.iframe) {
     strike?.forget(target);
     if (target.team === 'hero') bus.emit('dodge', { hero: target, perfect: true, attacker });

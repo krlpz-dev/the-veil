@@ -896,6 +896,9 @@
     "crypte_pupitre": {
       "lines": []
     },
+    "crypte_tombe": {
+      "lines": []
+    },
     "crypte_cierge": {
       "lines": []
     },
@@ -1209,6 +1212,15 @@
     "line": "Une meute de loups encercle une créature du Vide qui saigne.",
     "angry": "Toute la meute se retourne contre vous.",
     "tame": "La meute vous a accepté et les loups ne vous attaqueront plus."
+  },
+  "DIGGER": {
+    "line": "Un vieux fossoyeur creuse la tombe de sa femme. Le bruit de sa pelle attire les morts.",
+    "weak": "Le fossoyeur est gravement blessé et creuse plus lentement.",
+    "last": "La tombe est assez profonde et le fossoyeur pose sa pelle.",
+    "dead": "Le fossoyeur est mort avant d’avoir fini la tombe.",
+    "gives": "Sa femme est enterrée. Il vous donne l’alliance qu’il allait mettre dans la tombe.",
+    "heals": "Il soigne une de vos blessures et vous donne l’alliance qu’il allait mettre dans la tombe.",
+    "far": "On n’entend plus la pelle du fossoyeur."
   },
   "RIFT": {
     "signs": [
@@ -1529,6 +1541,11 @@
       "name": "Diadème d’argent",
       "line": "Un fin bandeau d’argent, un peu tordu.",
       "effect": "Votre esprit s’use plus lentement."
+    },
+    "noces": {
+      "name": "Alliance du fossoyeur",
+      "line": "Il allait l’enterrer avec sa femme.",
+      "effect": "Vos blessures vous prennent moins de lumière, vous reprenez votre souffle plus vite et les remèdes vous soignent mieux."
     },
     "cercle_or": {
       "name": "Cercle d’or",
@@ -3501,6 +3518,7 @@
       "crypte_eboulis": "La voûte tombée",
       "crypte_fosse": "La fosse peu profonde",
       "crypte_pupitre": "La lecture sous terre",
+      "crypte_tombe": "La tombe du fossoyeur",
       "crypte_cierge": "La galerie au cierge",
       "ruines_colonnade": "La colonnade",
       "ruines_tour": "La moitié de tour",
@@ -3678,6 +3696,10 @@
       "longues": {
         "name": "Longues-Mains",
         "line": "Ses doigts touchent le sol et il ne fait aucun bruit. Il est faible de près."
+      },
+      "fossoyeur": {
+        "name": "Fossoyeur",
+        "line": "C’est le dernier encore en vie. Il enterre sa femme lui-même et ne se défend pas quand les morts l’attaquent."
       },
       "decharne": {
         "name": "Géant décharné",

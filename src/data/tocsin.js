@@ -13,9 +13,9 @@ export const RINGER = { hp: 3.4, weapon: 'faux' };                              
 const TOOLS = ['serpe', 'gourdin', 'fourche', 'beche', 'troncon', 'serpe'], PLAIN = ["frais'", "frais_f'", "gueux'"];
 const EVEN = 6, HARDER = 0.11, EASIER = 0.16, MORE = 0.4;                          // how hard it looks at him (1..9) when they are as written; how many of the crowd are whole above that, how many of the others are not below; for each one more of them who play: how many more dead
 
-// The wave n (from 0) as squads: lists of { type, weak, weapon?, hp?, rings? }. r: a generator. level: 1..9. others: how many more of them play.
-export function wave(n, r, level = EVEN, others = 0) {
-  return WAVES[n].split('|').map((s) => {
+// The wave n (from 0) as squads: lists of { type, weak, weapon?, hp?, rings? }. r: a generator. level: 1..9. others: how many more of them play. all: other waves than these (src/data/digs.js).
+export function wave(n, r, level = EVEN, others = 0, all = WAVES) {
+  return all[n].split('|').map((s) => {
     const l = s.trim().split(/\s+/), more = Math.round(l.length * MORE * others) + (n > 1 && r.chance((level - EVEN - 1) * 0.12) ? 1 : 0); for (let i = 0; i < more; i++) l.push(r.pick(PLAIN));
     return l.map((w) => {
       let weak = w.endsWith("'"); const name = weak ? w.slice(0, -1) : w; if (name === 'sonneur') return { type: 'gueux', weak: false, weapon: RINGER.weapon, hp: RINGER.hp * (1 + 0.5 * others), rings: true };

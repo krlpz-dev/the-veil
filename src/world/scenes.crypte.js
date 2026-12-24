@@ -95,6 +95,14 @@ export const SCENES = {
     dust(d, splat, p, 2.3, 0.95); let w = null; for (const [a, b] of [[-1.55, 0.35], [1.6, 0.6], [-1.3, -0.9], [0.4, 1.05]]) if ((w = d.set('spade_lantern', p.x + s * a, p.z + b, { s: 0.95, flip: s * a > 0, gap: 0.12, hide: 40, exact: true }))) break;
     if (w) { d.light('candles', w.x + 0.36 * (w.flip ? -1 : 1), w.z + 0.2, { y: 0.5, radius: 5.4, intensity: 1.15 }); d.lit = true; } row(foot(d, C, 'north', 1.0), 1, 1, (x, z) => lay(d, 'coffin_open', x, z, { flip: !f, s: 0.92 })); d.set('bones', p.x + s * 0.3, p.z + 0.9, { gap: 0.1 });
   } },
+  // He digs in the middle of the room. She is waiting on her bench, and there is one flame for the two of them: src/game/digger.js.
+  tombe: { form: 'salle rotonde', kinds: [], run(d, C, splat) {
+    const s = C.side, r2 = (v) => Math.round(v * 100) / 100, k = 1.12, here = { force: true, exact: true, over: true, flip: false }, x = C.x + s * 0.7, z = C.z - 0.1; d.put('pit', x, z, { ...here, s: k }); mouth(d, x, z, k); d.landmark = { x, z }; d.guard({ x, z }, 18); d.reserve(x, z, 1.9);
+    splat.dab(x, z, 2.5, EARTH, 0.95, d.noise, 1.35); splat.dab(x + s * 1.2, z - 1, 1.2, EARTH, 1, d.noise, 1.4); const him = { x: r2(x - s * 1.5), z: r2(z + 0.12), yaw: r2(s * 1.5) }; d.reserve(him.x, him.z, 1);
+    let her = null; for (const p of [...foot(d, C, 'north', 1.0, { x: x + s * 0.8, z: d.hall.z0 }), ...foot(d, C, 'side', 1.05)]) if (Math.hypot(p.x - x, p.z - z) > 1.7 && (her = lay(d, 'shroud_bench', p.x, p.z, { flip: s < 0, s: 1 }))) break; if (her) d.props.splice(d.props.indexOf(her), 1);      // the game puts her there itself
+    d.marks.digger = { x: r2(x), z: r2(z), s: k, him, her: her && { x: her.x, z: her.z, s: her.s, flip: !!her.flip }, ways: d.nook ? [{ x: r2(d.nook.x), z: r2(d.nook.z) }] : [] };
+    for (const [a, b] of [[-0.35, -1.35], [0.2, -1.5], [-0.9, -1.4], [1.7, -0.5]]) if (lit(d, x + s * a, z + b, { s: 0.95 }, { radius: 6.6, intensity: 1.4 })) break;
+  } },
   // Some of the living came down to sleep among them, because nothing came down here.
   refuge: { form: 'salle rotonde nef galerie', kinds: ['silence', 'solitude'], run(d, C, splat) {
     const s = C.side, f = s < 0, beds = row(foot(d, C, 'side', 1.0), 3, 1.35, (x, z, i) => d.set('blankets', x, z, { s: [1.05, 0.95, 0.8][i], gap: 0.12, hide: 40, flip: f, exact: true, over: true })), p = beds[0]; if (!p) { d.landmark = { x: C.x, z: C.z }; return; } about(d, C, p);

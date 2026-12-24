@@ -201,6 +201,10 @@ export const ENEMIES = {
   vivant: {
     char: 'hero', height: 1.79, hp: 2, walk: 1.35, run: 2.9, acc: 14, brake: 20, turn: 7, radius: 0.32, mass: 1, poise: 0, sight: 10, fov: 1.4, budget: 2, slow: 1.2, duels: 0.085, voice: null, mute: true, living: true,
   },
+  // An old man who digs a grave: game/digger.js. He never strikes anybody. friend: nobody's blade goes for him, and nothing they do harms him.
+  fossoyeur: {
+    char: 'gueux', height: 1.72, hp: 12, walk: 1, run: 1, acc: 8, brake: 14, turn: 4, radius: 0.32, mass: 5, poise: 99, sight: 0, fov: 0, budget: 0, weapons: ['beche'], habits: {}, blows: {}, voice: null, mute: true, living: true, friend: true,
+  },
   noble: {
     char: 'noble', height: 2.0, hp: 18, walk: 1.4, run: 4.4, gaits: [1.5, 2.8], acc: 6, brake: 10, turn: 6, radius: 0.38, mass: 2, poise: 3, sight: 30, fov: 3.2, budget: 12, weapons: ['or'],
     blows: {
