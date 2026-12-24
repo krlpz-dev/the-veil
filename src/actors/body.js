@@ -26,6 +26,8 @@ import { feel } from '../combat/feel.js';
 import { phys } from '../physics/phys.js';
 import { splitShape, weaponShape } from '../physics/piece.js';
 
+const GLASS = [0.2, 0.21, 0.25], SOOT = [0.05, 0.055, 0.07];                                                 // what is left of the light on iron that comes out of the Void
+
 // A body: what is seen, what moves and what can be cut. Alive it follows its animator, falling or dead it follows the physics.
 // Everything is flat arrays in world space; three.js only receives the result.
 const PIECES = { ...GEAR.pieces, ...MAWS };
@@ -109,7 +111,7 @@ export class Body {
     this.blade.r = d.radius || 0.022; this.haft.r = 0.02; this.haft.on = d.blade[0] > 0.25; this.reach = 0.62 * this.scale + d.blade[1];
     if (this.material) {
       const mesh = this.weapons?.meshes?.[id], m = this.weapons?.material, model = mesh ? (typeof m === 'function' ? m(id) : m) : this.weapons?.plain;
-      this.steel = model ? twin(model) : null; if (this.steel?.uniforms?.uShine) this.steel.uniforms.uShine = { value: 1 }; this.wmesh = new Mesh(mesh || plainBlade(d), this.steel || this.material);   // its own copy: each blade carries its own blood
+      this.steel = model ? twin(model) : null; if (this.steel?.uniforms?.uShine) { this.steel.uniforms.uShine = { value: 1 }; if (WEAPONS[id]?.void >= 1) this.steel.uniforms.uTint = { value: new Vector3(...GLASS) }; } this.wmesh = new Mesh(mesh || plainBlade(d), this.steel || this.material);   // its own copy: each blade carries its own blood
       this.wmesh.matrixAutoUpdate = false; this.wmesh.frustumCulled = false; this.wmesh.name = id; this.group.add(this.wmesh);
     }
     this.laid = this.lies ? 1 : 0; this.sheath.fit(id); this.ready = false; this.rewash();
@@ -183,9 +185,14 @@ export class Body {
   fasten(name) {
     const d = PIECES[name], G = this.weapons?.gear, at = d?.on ? resting(this.skel, J[d.on], d.at) : d && strapped(this.asset); if (!at || this.has(name)) return;
     const o = { ...at, hinge: d.hinge, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : 'metal', what: 'worn', spheres: d.balls } };
-    if (G && this.material) { const own = d.own && this.weapons.small; if (own) this.horn ||= twin(own.material); else this.iron ||= twin(G.material); const m = (o.mesh = new Mesh(G.meshes[name], own ? this.horn : this.iron)); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
+    if (G && this.material) { const own = d.own && this.weapons.small, w = own ? 'horn' : d.black ? 'soot' : 'iron'; if (!this[w]) { this[w] = twin(own ? own.material : G.material); if (d.black) this.soot.uniforms.uTint = { value: new Vector3(...SOOT) }; } const m = (o.mesh = new Mesh(G.meshes[d.mesh || name], this[w])); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
     for (const [x, y0, y1, z, r] of d.stops || []) { const la = [0, 0, 0], lb = [0, 0, 0]; qrot(la, 0, o.lq, 0, x, y0, z); qrot(lb, 0, o.lq, 0, x, y1, z); for (let i = 0; i < 3; i++) { la[i] += o.lp[i]; lb[i] += o.lp[i]; } this.capsules.push({ ...edge(), seg: o.seg, joint: o.j, la, lb, r, on: true, board: name }); }
     this.stuck.push(o); this.ready = false;
+  }
+  // Exactly these over his clothes, and nothing falls: he has put them on, or taken them off, himself.
+  straps(names) {
+    for (const o of this.stuck) if (o.own && !names.includes(o.name)) { o.out = true; if (o.mesh) this.group.remove(o.mesh); } this.stuck = this.stuck.filter((o) => !o.out);
+    for (const n of names) if (!this.has(n)) { this.fasten(n); const o = this.stuck.at(-1); if (o?.name === n) o.own = true; }
   }
   // A strap gives way, a blow takes it. vel, ang: how it leaves.
   unfasten(name, vel, ang) { const o = this.stuck.find((k) => k.name === name); if (!o) return false; this.stuck.splice(this.stuck.indexOf(o), 1); this.capsules = this.capsules.filter((c) => c.board !== name); this.shed(o, vel, ang); return true; }
@@ -378,7 +385,7 @@ export class Body {
   }
   // How little of him is there: 0 all of him, 1 nobody. It is not the black that takes him, he is only not there.
   fade(k) { this.faint = k; this.wash('uAlpha', 1 - k); }
-  wash(name, k) { for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms, this.iron?.uniforms, this.horn?.uniforms]) if (u?.[name]) u[name].value = k; }
+  wash(name, k) { for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms, this.iron?.uniforms, this.horn?.uniforms, this.soot?.uniforms]) if (u?.[name]) u[name].value = k; }
   // Something new on him has to look like the rest.
   rewash() { if (this.dusk) this.veil(this.dusk); if (this.crossed) this.hatch(this.crossed); if (this.starry) this.stars(this.starry); if (this.alone) this.apart(this.alone); if (this.edge) this.outline(this.edge); if (this.faint) this.fade(this.faint); if (this.black) this.blacken(this.black); }
 
@@ -482,7 +489,7 @@ export class Body {
 
   dispose() {
     for (const l of this.loose) { l.piece.remove(); l.bones?.dispose(); if (l.bones || l.own) l.mesh?.material.dispose(); } this.loose.length = 0; for (const o of this.stuck) if (o.mesh && !o.name && o.mesh.material !== this.material) o.mesh.material.dispose(); this.stuck.length = 0;
-    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.iron?.dispose(); this.horn?.dispose(); this.sheath.strip(); this.bear(null); this.bring(null); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
+    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.iron?.dispose(); this.horn?.dispose(); this.soot?.dispose(); this.sheath.strip(); this.bear(null); this.bring(null); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
     this.gone = true;
   }
 }

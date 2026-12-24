@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 
 // A haft that gives way: the same geometry cut across, what stays in the fist and what does not. Wood does not break clean: it climbs on one side, and splinters stand out of both ends. Iron breaks clean.
-const made = new Map(), PALE = { tools: [0.5, 0.11, 2], weapons: [0.548, 0.246, 0.5] }, GREY = [0.86, 0.47, 0.5];      // where each sheet shows wood that has never seen the light, and iron; how far one can move from there
+const made = new Map(), PALE = { tools: [0.5, 0.11, 2], weapons: [0.548, 0.246, 0.5], arms: [0.5, 0.07, 2] }, GREY = [0.86, 0.47, 0.5];      // where each sheet shows wood that has never seen the light, and iron; how far one can move from there
 const SPIKES = [[0.7, 1], [2.7, 0.6], [4.6, 1.35], [5.6, 0.45]];                 // round the haft, and how long
 
 export function broken(id, geometry, y, sheet = 'tools', iron = false) {

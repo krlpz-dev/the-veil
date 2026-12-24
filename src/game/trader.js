@@ -1,6 +1,7 @@
 import { segSeg } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { price, SOLD, worth } from '../data/prices.js';
+import { voidOf } from '../data/taint.js';
 import { TRADER } from '../data/texts.en.js';
 import { GEAR } from '../data/wear.js';
 import { BEHIND } from '../anim/seat.js';
@@ -22,7 +23,7 @@ const SHELF = 4, SPARE = 7, STANDS = [0, 0.5, -0.5, 0.9, -0.9], FRONT = 0.92, RO
 // What he has with him: something for the wounds, something to wear, something to hold, and what nobody understands. The same for all of them who are there.
 export function stock(seed, step = 5) {
   const rng = makeRng(hash(seed, 911)), out = [], good = step >= 6, add = (t) => { if (t && !out.some((q) => q.id === t.id)) out.push(t); }, any = (l) => thing(rng.pick(l));
-  const wear = () => any(SOLD.wear.filter((id) => good || GEAR[id].worth < 2 || rng.chance(0.4))), arm = () => any(SOLD.weapon.filter((id) => id !== 'or' || (good && rng.chance(0.3))));
+  const wear = () => any(SOLD.wear.filter((id) => good || GEAR[id].worth < 2 || rng.chance(0.4))), arm = () => any(SOLD.weapon);
   add(remedy(rng)); add(rng.chance(0.62) ? wear() : arm()); add(rng.chance(0.7) ? any(SOLD.relic) : any(SOLD.bone)); add(rng.chance(0.5) ? remedy(rng) : arm());
   const wood = makeRng(hash(seed, 913)); if (wood.chance(WOOD)) out.splice(SHELF - 1, 0, wood.chance(WHOLE) ? thing('campfire') : thing(wood.pick(SOLD.piece)));
   for (let k = 0; out.length < SPARE && k < 40; k++) add([wear, arm, () => any(SOLD.relic), () => remedy(rng)][k % 4]());
@@ -73,16 +74,18 @@ export class Trader {
   // What still lies there for him. What he already has is not laid down, unless it is something one uses up; what was sold leaves an empty place.
   get wares() {
     const { things } = this.ctx, wanted = (t) => t.kind === 'item' || t.kind === 'bone' || !things.has(t.id); this.laid ||= this.shelf.map((t, i) => i).filter((i) => !this.sold.has(i) && wanted(this.shelf[i])).slice(0, SHELF);
-    return this.laid.filter((i) => !this.sold.has(i)).map((i) => ({ t: this.shelf[i], i, cost: price(this.shelf[i]) }));
+    return this.laid.filter((i) => !this.sold.has(i)).map((i) => ({ t: this.shelf[i], i, cost: this.asks(this.shelf[i]) }));
   }
-  // What he could leave there: the weapon on his back, what is in his bag and under his fingers, never what he holds or wears. He does not touch what has been in a breach.
-  get his() { const { things } = this.ctx; return ['rest', ...BAG, ...QUICK].map((place) => ({ place, t: things.at[place] })).filter(({ t }) => t && !t.black).map((o) => ({ ...o, gives: worth(o.t) })); }
-  can(i) { const { things } = this.ctx, t = this.shelf[i]; return !t || this.sold.has(i) || this.gone ? 'gone' : things.coins < price(t) ? 'short' : things.finds(t) ? 'yes' : 'full'; }
+  // What he wants for it. He gives way a little before a ring that has a seal on it.
+  asks(t) { return Math.max(1, Math.round(price(t) * (this.ctx.growth?.m?.price ?? 1))); }
+  // What he could leave there: the weapon on his back, what is in his bag and under his fingers, never what he holds or wears. He does not touch what has been in a breach, nor what comes out of the Void.
+  get his() { const { things } = this.ctx; return ['rest', ...BAG, ...QUICK].map((place) => ({ place, t: things.at[place] })).filter(({ t }) => t && !t.black && !voidOf(t.id)).map((o) => ({ ...o, gives: worth(o.t) })); }
+  can(i) { const { things } = this.ctx, t = this.shelf[i]; return !t || this.sold.has(i) || this.gone ? 'gone' : things.coins < this.asks(t) ? 'short' : things.finds(t) ? 'yes' : 'full'; }
   buys(i) {
-    const { things, net, bus } = this.ctx, t = this.shelf[i], how = this.can(i); if (how !== 'yes') return how; const n = price(t);
+    const { things, net, bus } = this.ctx, t = this.shelf[i], how = this.can(i); if (how !== 'yes') return how; const n = this.asks(t);
     things.pay(n); this.sold.add(i); this.run.offered.add(t.id); this.run.marks.puts(t); net?.say?.('sold', { i }); bus.emit('trade', { what: 'buys', thing: t, coins: n }); return 'yes';
   }
-  sells(place) { const { things, bus } = this.ctx, t = things.at[place]; if (!t || t.black || this.gone || !things.lets(t)) return 0; const n = worth(t); if (!things.lose(t)) return 0; things.earn(n); bus.emit('trade', { what: 'sells', thing: t, coins: n }); return n; }
+  sells(place) { const { things, bus } = this.ctx, t = things.at[place]; if (!t || t.black || voidOf(t.id) || this.gone || !things.lets(t)) return 0; const n = worth(t); if (!things.lose(t)) return 0; things.earn(n); bus.emit('trade', { what: 'sells', thing: t, coins: n }); return n; }
   // Somebody comes in later: he hears what is sold, and whether anybody still sells.
   welcomes(seat) { const { net } = this.ctx; if (this.gone) net.say('fled', {}, seat); else if (this.at) for (const i of this.sold) net.say('sold', { i }, seat); }
   // One of the others was quicker.

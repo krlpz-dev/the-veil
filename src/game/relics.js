@@ -1,4 +1,6 @@
 import { RELICS } from '../data/relics.js';
+import { WEAPONS } from '../data/weapons.js';
+import { GEAR, covers } from '../data/wear.js';
 
 // What you wear changes one rule each. The words are in texts.en.js and never say more than that. Where things are: things.js.
 // Everything that can force a blow to be true lives here too: the ring, the void that looked back, the Eye that closed.
@@ -12,12 +14,15 @@ export class Relics {
   }
 
   reset() {
-    this.own.clear(); this.clearFires(); this.grace = 0; this.ring = 0; this.struck = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1;
+    this.own.clear(); this.gifts = []; this.guards = covers([]); this.iron = []; this.chilled = new WeakSet(); this.clearFires(); this.grace = 0; this.ring = 0; this.struck = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1;
     this.apply();
   }
 
-  // What is on him now. Nothing else acts.
-  wear(ids) { this.own = new Set(ids); this.apply(); }
+  // What is on him now. Nothing else acts. more: what he holds and what covers him, for those that change something too.
+  wear(ids, more = []) {
+    this.own = new Set(ids); const all = ids.map((id) => RELICS[id]), { growth } = this.ctx; this.gifts = [...all, ...more.map((id) => WEAPONS[id] || GEAR[id])].map((d) => d?.gives).filter(Boolean);
+    this.guards = covers(all.map((d) => d.guard)); this.iron = all.flatMap((d) => d.iron || []); if (growth?.count) growth.count(); else this.apply();
+  }
   has(id) { return this.own.has(id); }
   // The helmet takes one blow in each place. Taking it off and putting it on again does not mend it.
   get helmet() { return this.has('casque') && !this.struck; }
@@ -33,7 +38,7 @@ export class Relics {
     h.light = Math.min(h.light, max);
   }
 
-  onZone() { this.struck = false; this.apply(); this.clearFires(); this.lit = new WeakSet(); this.echo.live = false; }
+  onZone() { this.struck = false; this.chilled = new WeakSet(); this.apply(); this.clearFires(); this.lit = new WeakSet(); this.echo.live = false; }
 
   // ---- blows --------------------------------------------------------------------------------------------------------
   get forced() { return this.grace > 0 || this.ring > 0; }
@@ -53,13 +58,15 @@ export class Relics {
   onHit(contact, r, act, echo) {
     const t = contact.target;
     if (!r || r.kind === 'dodge' || r.kind === 'none' || r.corpse) return;
+    const w = this.ctx.hero.weaponDef; if (r.truth && w?.drinks && !echo) this.ctx.growth?.give(w.drinks);
+    if (w?.stills && !echo && t.alive && !this.chilled.has(t)) { this.chilled.add(t); t.stun?.(w.stills, 'freeze'); this.ctx.bus.emit('relic', { id: 'aiguillon', target: t }); }
     if (r.truth && this.has('cendre') && !r.void) this.ignite(t);
     if (act.heavy && this.has('clou') && t.alive && !echo) { t.stun?.(1.2, 'nail'); this.ctx.bus.emit('nail', { target: t }); }
   }
 
   onDodge() {}
   onPerfect() { if (this.has('bague')) this.ring = RING; }
-  onKill() { return (this.has('fiole') ? 1.6 : 1) * (this.ctx.growth?.light ?? 1); }       // how much more light the dead give back
+  onKill(target, r) { const w = this.ctx.hero.weaponDef; if (w?.quakes && target && !r?.burn && !r?.spell) { this.around(w.quakes, 0.8, target); this.ctx.bus.emit('relic', { id: 'couperet', target }); } return (this.has('fiole') ? 1.6 : 1) * (this.ctx.growth?.light ?? 1); }       // how much more light the dead give back
 
   // The dented helmet: the first wound of each place costs nothing. True: it took this one.
   guard(attacker) {
@@ -83,9 +90,8 @@ export class Relics {
     return true;
   }
 
-  around(radius, dur) {
-    const h = this.ctx.hero;
-    for (const e of this.ctx.enemies) if (e.alive && Math.hypot(e.x - h.x, e.z - h.z) < radius + e.radius) e.stun?.(dur, 'stagger');
+  around(radius, dur, h = this.ctx.hero) {
+    for (const e of this.ctx.enemies) if (e.alive && e !== h && Math.hypot(e.x - h.x, e.z - h.z) < radius + e.radius) e.stun?.(dur, 'stagger');
   }
 
   // ---- things that last ---------------------------------------------------------------------------------------------

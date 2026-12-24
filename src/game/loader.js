@@ -3,14 +3,14 @@ import { maws } from '../anim/maw.js';
 import { SHAPES, shaped } from '../anim/grow.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
-import { FOLK } from '../data/wear.js';
+import { FOLK, ironOf } from '../data/wear.js';
 import { decode, glbPictures } from '../gfx/assets.js';
 import { coarse } from '../gfx/shadows.js';
 import { segmentsAt } from '../gfx/materials.js';
 import { Wardrobe, readGarment, whole } from '../gfx/wardrobe.js';
 import { small } from '../gfx/small.js';
 
-const geared = (s) => !!(s.wears || ENEMIES[s.type].wears || ENEMIES[s.type].weapons?.includes('doree')), breath = () => new Promise((ok) => setTimeout(ok));                       // between two heavy things the picture moves
+const geared = (s) => !!(s.wears || ironOf(s.look).length || ENEMIES[s.type].wears || ENEMIES[s.type].weapons?.includes('doree')), breath = () => new Promise((ok) => setTimeout(ok));                       // between two heavy things the picture moves
 
 // Brings things when they are about to be needed: first the forest, the hero and one villager, the rest while one walks.
 export class Loader {

@@ -6,7 +6,7 @@ import { segmentsAt } from './materials.js';
 
 // Clothes. Every garment is a small file: a few meshes on the skeleton of the hero and three pages (colour, relief, roughness).
 // The pages lie in arrays shared by everybody, so that a dressed body is one mesh, one material, one draw call, however many things he has on.
-const ROOM = 24, PAGE = 512;
+const ROOM = 26, PAGE = 512;
 const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 
 // One accessor of a .glb as a plain array, without the gaps.

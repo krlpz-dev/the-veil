@@ -1,3 +1,4 @@
+import { ironOf } from '../data/wear.js';
 import { F, Strings } from './strings.js';
 
 // Somebody who walks with him, on another phone. No blade of ours can touch him; the dead can, and he answers for himself.
@@ -22,7 +23,7 @@ export class Ally {
     this.arm = arm; this.body?.blacken?.(arm);
     const key = JSON.stringify([look, weapon, second]); if (key === this.dress) return; const { kit } = this.ctx, as = JSON.stringify(look); this.dress = key; this.look = look; this.weapon = weapon; this.second = second;
     if (this.body && this.worn === as) { this.hold(); return; }
-    const make = () => { if (this.gone || this.dress !== key) return; const b = this.net.game.makeBody('hero', null, { hero: true, look }); this.body?.dispose(); this.body = b; this.worn = as; b.owner = this; b.strings = this.strings; b.group.visible = false; b.blacken?.(this.arm); this.hold(); this.dark = Math.max(this.dark, 0.02); };
+    const make = () => { if (this.gone || this.dress !== key) return; const b = this.net.game.makeBody('hero', null, { hero: true, look }); this.body?.dispose(); this.body = b; this.worn = as; b.owner = this; b.strings = this.strings; b.straps?.(ironOf(look)); b.group.visible = false; b.blacken?.(this.arm); this.hold(); this.dark = Math.max(this.dark, 0.02); };
     const wait = kit.clothes?.(look); if (wait) wait.then(make, make); else make();
   }
   hold() { const b = this.body; b.equip(this.weapon || null); b.bear?.(this.second || null); b.sheath?.sleep?.(); this.put = true; }

@@ -3,6 +3,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
 import { ITEMS, LAID, PIECES, TRINKETS } from '../data/items.js';
 import { BONES, SPELLS } from '../data/spells.js';
+import { voidOf } from '../data/taint.js';
 import { inherit } from './keep.js';
 
 // What he carries. There is little room.
@@ -61,6 +62,7 @@ export class Things {
   list() { return PLACES.map((p) => this.at[p]).filter((t) => t?.kind === 'relic').map((t) => t.id); }
   // Is he under black cloth?
   get black() { return !!this.at.cape?.black; }
+  // taint: how much of the Void there is in what he holds and wears (src/data/taint.js). What is in his bag, or asleep on his back, does nothing.
   // What is on him, and what is in his bag.
   get onHim() { return [...ARMS, ...ON, ...WORN].map((p) => this.at[p]).filter(Boolean); }
   get inBag() { return [...QUICK, ...BAG].map((p) => this.at[p]).filter(Boolean); }
@@ -98,11 +100,11 @@ export class Things {
   }
 
   // Where something would go if he took it: { place, out }. A garment that is better than the one he has on goes over him, and the other one into his bag. He carries two weapons: out is the one he lets go of
-  // for a third, a tool nobody made for this if he has one, else the one on his back. A black cape stays on him until he takes it off himself, and never goes on him by itself. null: he has no room left.
+  // for a third, a tool nobody made for this if he has one, else the one on his back. A black cape stays on him until he takes it off himself, and never goes on him by itself. Nothing that comes out of the Void takes the place of what he has on. null: he has no room left.
   finds(t) {
     const all = this.whole(t); if (all) return { place: QUICK.find((p) => !this.at[p]) || this.where(all.of[0]), out: null, all };
     if (t.kind === 'weapon') { const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor; return { place: 'held', out: held && rest ? (tool(rest) || !tool(held) ? rest : held) : null }; }
-    const place = fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && this.at[on]; return { place: his && !his.black && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
+    const place = fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && this.at[on]; return { place: his && !his.black && !voidOf(t.id) && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
   }
   // The last piece of something: { id, of }, what they make together and the others, where they lie. null: something is still missing.
   whole(t) { if (t.kind !== 'piece') return null; for (const id in LAID) { const l = LAID[id].of, of = l.filter((q) => q !== t.id).map((q) => this.of(q)); if (l.includes(t.id) && of.every(Boolean)) return { id, of }; } return null; }
@@ -128,8 +130,9 @@ export class Things {
   // Only what is worn acts, only what is held strikes, and what covers him is seen.
   act() {
     const { relics, hero } = this.ctx, id = this.at.held?.id || null, rest = this.at.rest?.id || null;
-    relics.wear(WORN.map((p) => this.at[p]?.id).filter(Boolean));
+    this.taint = ['held', ...ON, ...WORN].reduce((n, p) => n + voidOf(this.at[p]?.id), 0);
+    relics.wear(WORN.map((p) => this.at[p]?.id).filter(Boolean), ['held', ...ON].map((p) => this.at[p]?.id).filter(Boolean));
     if (hero.weapon !== id || !hero.weaponDef) { if (hero.body) hero.equip(id); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
-    hero.wear?.({ ...Object.fromEntries(ON.map((p) => [p, this.at[p]?.id || BARE[p]])), black: this.black });
+    hero.wear?.({ ...Object.fromEntries(ON.map((p) => [p, this.at[p]?.id || BARE[p]])), black: this.black }); hero.straps?.();
   }
 }

@@ -3,6 +3,7 @@ import { NOTHING } from '../combat/resolve.js';
 import { clamp, damp, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { MIND } from '../data/texts.en.js';
+import { TAINT } from '../data/taint.js';
 import { VEILED, villager } from '../data/wear.js';
 import { Brain } from './ai/brain.js';
 
@@ -40,7 +41,7 @@ export class Mind {
   get lost() { return 1 - this.value; }
   // How far he is gone: 0 to 4.
   get deep() { let n = 0; for (const s of STEPS) if (this.value <= s) n++; return n; }
-  takes(v) { this.value = Math.max(0, Math.min(this.value - v, this.top)); }
+  takes(v) { this.value = Math.max(0, Math.min(this.value - v * (this.ctx.growth?.m?.mind ?? 1), this.top)); }
   keeps(v) { this.top = Math.max(LEAST, this.top - v); }
   read({ hero }) { if (hero !== this.ctx.hero) return; this.keeps(PAGE); this.takes(LOOK); }
   // A page he has looked into for nothing.
@@ -107,6 +108,7 @@ export class Mind {
   // Every simulated second in which the thumb leads him (game/run.js).
   haunts(dt) {
     if (this.ctx.things.black) { this.takes(VEILED.mind * dt); this.keeps(VEILED.forever * dt); }                          // what he has on his shoulders
+    const k = this.ctx.things.taint; if (k > 0) { this.takes(TAINT.mind * k * dt); this.keeps(TAINT.forever * k * dt); }                                 // what comes out of the Void, in his hands or on him
     const { ctx, deep, rng } = this, { run, build, director } = ctx, calm = director.engaged === 0; if (deep !== this.was) { if (deep > this.was) this.wait = 2.6; this.was = deep; this.twists(Object.values(ctx.things.at)); }
     if (this.wait > 0) this.wait -= dt; else if (deep > this.told && calm && run.lines.say(MIND.steps[this.told], 3.2, 'low', 3)) { this.told++; this.wait = 7; }
     if (deep < 3 || CALM.has(build.kind)) return;

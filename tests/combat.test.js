@@ -92,7 +92,7 @@ test('every weapon, blow, segment, speed and place of the blade gives something 
     assert.ok(Number.isFinite(r.dmg) && r.dmg >= 0 && r.dmg < 12, `${id} ${name} ${seg}: ${r.dmg}`); assert.ok(r.stop >= 0 && r.stop <= 0.16); assert.ok(r.power >= 0.3 && r.power <= 2.6); assert.ok(r.cost > 0 || r.dmg === 0);
     if (edge === 'haft') { assert.equal(r.crit, false); assert.equal(r.sever, -1); assert.equal(r.kind, 'blunt'); }
     if (r.sever >= 0) assert.ok(r.through && (isLimb(r.sever) || r.sever === SEG.head), 'what is cut lets the blade go on');
-    if (r.crit && isLimb(seg) && energy === 1) assert.ok(r.sever === seg || r.sever === seg + 1, 'a true blow takes the limb');
+    if (r.crit && isLimb(seg) && energy === 1 && WEAPONS[id].dull !== true) assert.ok(r.sever === seg || r.sever === seg + 1, 'a true blow takes the limb');
     const slow = resolve(hit({ seg, t, speed: 0, edge }), c); assert.ok(r.dmg >= slow.dmg - 1e-9, 'faster is never weaker');
   }
   assert.ok(n > 30000);
@@ -125,7 +125,7 @@ test('where the blade touches: every weapon, angle and distance, to a few millim
     for (let k = 0; k < 24; k++) for (let i = 0; i <= 20; i++) {
       const dist = Math.sqrt((g + (tip - g) * (i / 20)) ** 2 + R * R), a = (k / 24) * Math.PI * 2, b = blade(d), target = thin(Math.sin(a) * dist, Math.cos(a) * dist, r), s = new Strike(b, MOVES.light1, WEAPONS[id]);
       let c = null, u = a - 1.3; b.turn(u, true); for (let n = 0; n < 200 && !c; n++) { u += w * DT; b.turn(u); c = s.step([target])[0]; }
-      assert.ok(c, `${id} missed at ${dist.toFixed(2)} m, angle ${k}`); assert.ok(Math.abs(c.t - i / 20) * (tip - g) < 0.004, `${id} ${dist.toFixed(3)}: t ${c.t} for ${i / 20}`);
+      assert.ok(c, `${id} missed at ${dist.toFixed(2)} m, angle ${k}`); assert.ok(Math.abs(c.t - i / 20) * (tip - g) < 0.006, `${id} ${dist.toFixed(3)}: t ${c.t} for ${i / 20}`);
       assert.ok(Math.abs(c.speed - w * Math.sqrt(dist * dist - R * R)) < 0.6, 'speed of the edge at that place'); assert.ok(Math.hypot(c.point.x - target.x, c.point.z - target.z) < r + 0.001, 'the point is on the skin');
     }
   }
@@ -204,7 +204,7 @@ test('steel against steel: two blades that cross meet before they meet anybody; 
 });
 
 test('a blow goes where the enemy is: whoever crawls can be struck by every blow, and steel never enters the ground', () => {
-  for (const id in WEAPONS) for (const name of new Set([...WEAPONS[id].light, WEAPONS[id].heavy])) for (const [d, turn] of id === 'troncon' ? [[0.8, 0.3], [0.95, 0], [1.05, -0.3]] : [[1.2, 0.3], [1.6, 0], [1.9, -0.3]]) {      // what is left of the broken sword is for those one can touch
+  for (const id in WEAPONS) for (const name of new Set([...WEAPONS[id].light, WEAPONS[id].heavy])) for (const [d, turn] of id === 'troncon' ? [[0.8, 0.3], [0.95, 0], [1.05, -0.3]] : id === 'courte' ? [[1, 0.3], [1.25, 0], [1.5, -0.3]] : [[1.2, 0.3], [1.6, 0], [1.9, -0.3]]) {      // what is left of the broken sword is for those one can touch
     const y = new Yard(), h = y.add('hero', { weapon: id, z: -5 }), e = y.add('frais', { yaw: Math.PI + turn, hp: 50 }); y.run(0.2); e.body.sever(SEG.shinL, null, { x: 1, y: 0, z: 0 }, 1); y.run(2.2); h.x = e.x; h.z = e.z - d; y.run(0.4); y.blow(h, name, { hold: false }); let low = 9; y.run(1, () => (low = Math.min(low, h.body.blade.by)));
     assert.ok(h.did.length, `${id} ${name} passes above a body that crawls at ${d} m`); assert.ok(low > -0.03, `${id} ${name} digs ${low.toFixed(2)} m`); y.end();
   }

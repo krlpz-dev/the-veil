@@ -71,7 +71,7 @@ export function context(attacker, target, contact, move, weapon, mods, strike) {
     low: !!target.low, row: truth === 'row' ? strike?.others(target) || 0 : 0, met: !!strike?.met?.has(target), pinned: truth === 'pinned' && attacker.behind ? attacker.behind(target, -dx / d, -dz / d) : 9,
     move, weapon, mods, hero: target.team === 'hero', hp: target.hp ?? 1, least: target.least || 0, light: target.light, energy: strike ? strike.energy : 1, power: strike?.power || move.power || 0, parry: false,
     back, closing: ((target.vx || 0) * dx + (target.vz || 0) * dz) / d + (target.blow && target.phase !== 'recover' ? COMES : 0), reply: (attacker.reply || 0) > 0 || target.phase === 'recover',
-    open: target.opened > 0, again: weapon?.mesh ? (strike && target.wounds?.strike === strike ? target.wounds.before : target.wounds?.by?.[weapon.mesh]) || 0 : 0, seg: target.wounds?.seg?.[contact.seg] || 0, flesh: target.body?.asset?.flesh || 'red', missing: target.body?.missing || 0, cloth: target.cloth?.(contact.seg, back) || 0,
+    open: target.opened > 0, again: weapon?.mesh ? (strike && target.wounds?.strike === strike ? target.wounds.before : target.wounds?.by?.[weapon.mesh]) || 0 : 0, seg: target.wounds?.seg?.[contact.seg] || 0, flesh: target.body?.asset?.flesh || 'red', missing: target.body?.missing || 0, cloth: (target.cloth?.(contact.seg, back) || 0) * (1 - (weapon?.pierces || 0)),
   };
 }
 

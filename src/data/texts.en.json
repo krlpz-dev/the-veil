@@ -1069,7 +1069,8 @@
     },
     "or": {
       "name": "Blackened Gold Sword",
-      "line": "A gilded, blackened sword, strangely light."
+      "line": "A gilded, blackened sword, strangely light.",
+      "effect": "After a parry or a step aside, your next blow is stronger."
     },
     "fourche": {
       "name": "Hay Fork",
@@ -1109,6 +1110,78 @@
       "name": "Hatchet",
       "line": "A small axe for splitting wood.",
       "worn": "The head is slipping on its handle."
+    },
+    "courte": {
+      "name": "Short Sword",
+      "line": "A short, broad blade, easy to handle."
+    },
+    "espadon": {
+      "name": "Greatsword",
+      "line": "A sword as long as a man, made to be held with both hands."
+    },
+    "fauchon": {
+      "name": "Falchion",
+      "line": "A heavy blade, wider near the point."
+    },
+    "estoc": {
+      "name": "Estoc",
+      "line": "A stiff, narrow sword, made to pass between plates of armour."
+    },
+    "masse": {
+      "name": "Flanged Mace",
+      "line": "An iron head with six dented flanges."
+    },
+    "marteau": {
+      "name": "War Hammer",
+      "line": "A block of iron on a long ash handle."
+    },
+    "pic": {
+      "name": "War Pick",
+      "line": "A curved steel beak that pierces armour."
+    },
+    "barbue": {
+      "name": "Bearded Axe",
+      "line": "A wide axe whose blade hangs down along the handle."
+    },
+    "epieu": {
+      "name": "Boar Spear",
+      "line": "A hunting spear with two iron wings below the blade."
+    },
+    "hallebarde": {
+      "name": "Halberd",
+      "line": "An axe, a hook and a point on the same pole."
+    },
+    "vouge": {
+      "name": "Glaive",
+      "line": "A long knife fixed to the end of a pole."
+    },
+    "stylet": {
+      "name": "Stiletto",
+      "line": "A thin steel point with no cutting edge."
+    },
+    "coutelas": {
+      "name": "Long Knife",
+      "line": "A hunting knife with a worn horn handle."
+    },
+    "obsidienne": {
+      "name": "Black Glass Sword",
+      "line": "A blade of black glass that reflects nothing.",
+      "effect": "It goes through armour as if there were none."
+    },
+    "echarde": {
+      "name": "Black Splinter",
+      "line": "A splinter of black stone, icy to the touch.",
+      "effect": "Its critical blows give you back a little life."
+    },
+    "aiguillon": {
+      "name": "Hollow Spear",
+      "line": "The point is hollow, and a faint breath comes out of it.",
+      "effect": "The first time it touches an enemy, it stops for a moment."
+    },
+    "couperet": {
+      "name": "Black Axe",
+      "line": "A black blade that makes no sound when it falls.",
+      "effect": "When it kills, nearby enemies stagger."
     }
   },
   "RELICS": {
@@ -1181,6 +1254,86 @@
       "name": "Lock of White Hair",
       "line": "A few white hairs tied together that move without wind.",
       "effect": "Enemies take longer to notice you."
+    },
+    "chapel": {
+      "name": "Kettle Hat",
+      "line": "A wide-brimmed iron hat, dented on one side.",
+      "effect": "It protects the head very well."
+    },
+    "diademe": {
+      "name": "Silver Circlet",
+      "line": "A thin silver band, slightly twisted.",
+      "effect": "Your mind wears away more slowly."
+    },
+    "croc": {
+      "name": "Wolf’s Tooth",
+      "line": "A yellow fang on a leather cord.",
+      "effect": "Your blows are a little stronger."
+    },
+    "medaille": {
+      "name": "Worn Medal",
+      "line": "A medal whose face has been rubbed smooth.",
+      "effect": "Wounds take a little less life from you."
+    },
+    "collier": {
+      "name": "Amber Necklace",
+      "line": "Beads of amber on a waxed thread.",
+      "effect": "Remedies heal you more."
+    },
+    "torque": {
+      "name": "Bronze Torque",
+      "line": "A thick ring of twisted bronze, open at the front.",
+      "effect": "Heavy weapons are easier to lift."
+    },
+    "chevaliere": {
+      "name": "Signet Ring",
+      "line": "A gold ring bearing the seal of a great house.",
+      "effect": "The merchant lowers his prices."
+    },
+    "cuivre": {
+      "name": "Copper Bracelet",
+      "line": "A band of hammered copper, turning green.",
+      "effect": "You catch your breath faster."
+    },
+    "argent": {
+      "name": "Silver Ring",
+      "line": "A plain silver ring, polished by wear.",
+      "effect": "The dead have more coins on them."
+    },
+    "brassard": {
+      "name": "Leather Bracer",
+      "line": "A bracer of hard leather, scored by blades.",
+      "effect": "It protects the arms, and parrying is easier."
+    },
+    "boucle": {
+      "name": "Iron Buckle",
+      "line": "A wide iron buckle, as thick as a finger.",
+      "effect": "It protects the chest a little."
+    },
+    "ceinture": {
+      "name": "Wide Belt",
+      "line": "A thick leather belt with several loops.",
+      "effect": "You can carry more without being slowed down."
+    },
+    "heaume": {
+      "name": "Blind Helmet",
+      "line": "A black helmet with no opening for the eyes. You see through it all the same.",
+      "effect": "Nothing protects the head better."
+    },
+    "larme": {
+      "name": "Black Pendant",
+      "line": "A black drop that never stops trembling.",
+      "effect": "Your spells are stronger, and each can be cast once more."
+    },
+    "jonc": {
+      "name": "Black Bangle",
+      "line": "A heavy black ring that tightens around the wrist.",
+      "effect": "Your blows are much stronger."
+    },
+    "coupe": {
+      "name": "Black Cup",
+      "line": "It is empty, and yet something moves at the bottom.",
+      "effect": "The dead give you back twice as much life."
     }
   },
   "GEAR": {
@@ -1230,8 +1383,72 @@
     "sheet": {
       "name": "Black Sheet",
       "line": "A black cloth, strangely light.",
-      "effect": "It protects the chest a little."
+      "effect": "It protects the chest a little, and the hunt takes longer to find you."
+    },
+    "gambeson": {
+      "name": "Padded Vest",
+      "line": "",
+      "effect": "It protects the chest well."
+    },
+    "mail": {
+      "name": "Mail Shirt",
+      "line": "",
+      "effect": "It protects the chest and arms very well, but it is heavy."
+    },
+    "scales": {
+      "name": "Scale Vest",
+      "line": "",
+      "effect": "It protects the chest very well, but it is heavy."
+    },
+    "cuirass": {
+      "name": "Breastplate",
+      "line": "",
+      "effect": "Nothing protects the chest better, and nothing is heavier."
+    },
+    "breeches": {
+      "name": "Leather Breeches",
+      "line": "",
+      "effect": "They protect the legs a little."
+    },
+    "chausses": {
+      "name": "Mail Hose",
+      "line": "",
+      "effect": "They protect the legs very well, but they are heavy."
+    },
+    "greaves": {
+      "name": "Iron Greaves",
+      "line": "",
+      "effect": "Nothing protects the legs better, but they are heavy."
+    },
+    "fur": {
+      "name": "Fur Mantle",
+      "line": "",
+      "effect": "It protects the shoulders and chest a little."
+    },
+    "coif": {
+      "name": "Mail Hood",
+      "line": "",
+      "effect": "It protects the head very well, but it is heavy."
+    },
+    "blackmail": {
+      "name": "Black Mail",
+      "line": "Black rings that weigh nothing.",
+      "effect": "It protects the chest and arms better than iron."
+    },
+    "blackboots": {
+      "name": "Black Boots",
+      "line": "They leave no print on the ground.",
+      "effect": "They protect the legs very well, and stepping aside takes less than half the breath."
+    },
+    "blackhood": {
+      "name": "Black Hood",
+      "line": "Whoever wears it has no face.",
+      "effect": "It protects the head well, and enemies only notice you up close."
     }
+  },
+  "TAINT": {
+    "held": "In your hands, it eats at your mind and draws the Void to you.",
+    "worn": "Worn, it eats at your mind and draws the Void to you."
   },
   "ITEMS": {
     "bandage": {

@@ -3,7 +3,7 @@ import { FOUND, GEAR, ON } from '../data/wear.js';
 import { thing } from './things.js';
 
 // What is in the chest beside which he wakes: something to hold, something for each part of him. What is worth more is rarer. More often than not the weapon was a tool, and it has served.
-const ARMS = { dague: 3, epee: 3, hache: 2, lance: 2 }, TOOLS = { fourche: 2, serpe: 2, gourdin: 2, troncon: 2, epee_rouillee: 2, hachette: 2, beche: 1, faux: 1 };       // the gold one belongs to somebody
+const ARMS = { dague: 2, epee: 2, hache: 1, lance: 1, courte: 1, coutelas: 1, epieu: 0.5, fauchon: 0.5, masse: 0.5, pic: 0.5, barbue: 0.5, stylet: 0.5 }, TOOLS = { fourche: 2, serpe: 2, gourdin: 2, troncon: 2, epee_rouillee: 2, hachette: 2, beche: 1, faux: 1 };       // the gold one belongs to somebody
 const OFTEN = { 1: 3, 2: 1 };
 
 export function draw(rng, w) { let s = 0, q; for (const k in w) s += w[k]; q = rng.next() * s; for (const k in w) if ((q -= w[k]) <= 0) return k; return Object.keys(w).pop(); }
@@ -29,7 +29,7 @@ export function outfits(rng, n) {
 // Whoever looks behind things sometimes finds better than what was in the chest: a piece of clothing, or a weapon somebody made. More often when there was only a tool in it.
 export const luck = (items) => (items.some(poor) ? 0.55 : 0.38);
 export function better(rng, items) {
-  const had = new Set(items.map((t) => t.id)), arm = Object.fromEntries(Object.entries(ARMS).filter(([id]) => !had.has(id) && WEAPONS[id])), wear = ON.flatMap((p) => Object.keys(wears(p, 2))).filter((id) => !had.has(id));
+  const had = new Set(items.map((t) => t.id)), arm = Object.fromEntries(Object.entries(ARMS).filter(([id]) => !had.has(id) && WEAPONS[id])), wear = ON.filter((p) => !items.some((t) => t.kind === 'wear' && GEAR[t.id].on === p && GEAR[t.id].worth > 1)).flatMap((p) => Object.keys(wears(p, 2)));
   return thing(wear.length && rng.chance(items.some(poor) ? 0.4 : 0.62) ? rng.pick(wear) : draw(rng, arm));
 }
 export const purse = (rng, most = 9) => 2 + Math.floor(rng.next() ** 1.7 * (most - 1));

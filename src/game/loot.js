@@ -1,12 +1,14 @@
 import { RELICS } from '../data/relics.js';
+import { rarity, voidOf } from '../data/taint.js';
 import { WEAPONS } from '../data/weapons.js';
 
+// dark: how much more often it comes out of the Void, for whoever has been there.
 // What a dead hand can hold. Nothing is proposed twice in a run; what you have never held comes first.
-export function offer(run, n = 1, { weapon = 0.55 } = {}) {
-  const { things, meta } = run.ctx, rng = run.rng, step = run.step, out = [];
-  const relicPool = Object.keys(RELICS).filter((id) => !run.offered.has(id) && !things.has(id)).map((id) => ({ kind: 'relic', id, w: meta.relics.includes(id) ? 1 : 2.4 }));
+export function offer(run, n = 1, { weapon = 0.55, dark = 1 } = {}) {
+  const { things, meta } = run.ctx, rng = run.rng, step = run.step, out = [], far = (id) => (voidOf(id) && id !== 'or' ? rarity(step) * dark : 1);
+  const relicPool = Object.keys(RELICS).filter((id) => !run.offered.has(id) && !things.has(id)).map((id) => ({ kind: 'relic', id, w: (meta.relics.includes(id) ? 1 : 2.4) * far(id) }));
   const weaponPool = Object.keys(WEAPONS).filter((id) => !WEAPONS[id].poor && !things.has(id) && !run.offered.has(id))
-    .map((id) => ({ kind: 'weapon', id, w: (meta.weapons.includes(id) ? 1 : 2) * (id === 'or' ? (step < 4 ? 0.25 : 1.4) : 1) }));
+    .map((id) => ({ kind: 'weapon', id, w: (meta.weapons.includes(id) ? 1 : 2) * (id === 'or' ? (step < 4 ? 0.25 : 1.4) : far(id)) }));
   const draw = (pool) => {
     let sum = 0; for (const p of pool) sum += p.w;
     let r = rng.next() * sum;

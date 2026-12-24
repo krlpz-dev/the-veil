@@ -1,4 +1,5 @@
-import { FOUND } from '../data/wear.js';
+import { rarity } from '../data/taint.js';
+import { DARK, FOUND } from '../data/wear.js';
 import { BONES, SPELLS } from '../data/spells.js';
 import { TRINKETS } from '../data/items.js';
 import { offer } from './loot.js';
@@ -35,7 +36,9 @@ const HAS = {
   laid: { coins: 29, none: 34, trinket: 17, item: 20, good: 1, bone: 2, dry: 7, most: 3 },
 };
 // What each level of luck changes: how much of the empty pockets is left, how much more often there is something good, coins that are always there.
-const JEWELS = ['bague', 'alliance'], LUCKY = { none: 0.55, good: 0.6, coins: 1 }, FEW = 4, SMALL = ['kindling', 'flint'];
+const JEWELS = ['bague', 'alliance', 'chevaliere', 'argent', 'cuivre', 'medaille', 'collier', 'torque', 'diademe'], LUCKY = { none: 0.55, good: 0.6, coins: 1 }, FEW = 4, SMALL = ['kindling', 'flint'];
+// How often a garment comes out of the Void, and how much more often everything does on whoever has become one of them.
+const BLACK = 0.12, THEIRS = 4;
 // Which one: what he does not know himself comes first.
 export const bone = (magic, rng) => { const l = Object.keys(BONES), n = l.filter((id) => !magic?.knows(BONES[id].spell)); return thing(rng.pick(n.length && rng.chance(0.7) ? n : l)); };
 
@@ -45,13 +48,14 @@ export function pocket(run, who) {
   if (!magic || Object.keys(SPELLS).every((id) => magic.knows(id))) delete w.page;                   // there is nothing left to be taught
   if (luck) { w.none *= LUCKY.none ** luck; w.good = (w.good + 2) * (1 + LUCKY.good * luck); }
   if (sure) return free(thing(sure)) ? thing(sure) : { coins: 1 + Math.floor(rng.next() * 3) };
+  const dark = who === 'abomination' ? THEIRS : 1, left = (l) => l.filter((id) => !run.offered.has(id) && !things.has(id)), clothes = () => { const black = rng.chance(BLACK * dark * rarity(run.step)) ? left(DARK) : []; return black.length ? black : left(FOUND); };
   const what = draw(rng, w); let t = null;
   if (what === 'none') return null; if (what === 'page') return { page: true };
   if (what === 'trinket') { const l = any(TRINKETS); t = l.length ? thing(rng.pick(l)) : null; }
   else if (what === 'item') t = remedy(rng); else if (what === 'dry') t = run.shared || (!whole(run.ctx) && SMALL.some((id) => !things.has(id))) ? piece(run, rng, SMALL) : null; else if (what === 'bone') t = bone(magic, rng);
-  else if (what === 'good') { const l = FOUND.filter((id) => !run.offered.has(id) && !things.has(id)); if (l.length && rng.chance(0.5)) t = thing(rng.pick(l)); else [t = null] = offer(run, 1, { weapon: 0.45 }); }
-  else if (what === 'cloth') { const l = FOUND.filter((id) => !run.offered.has(id) && !things.has(id)); t = l.length ? thing(rng.pick(l)) : null; }
+  else if (what === 'good') { const l = clothes(); if (l.length && rng.chance(0.5)) t = thing(rng.pick(l)); else [t = null] = offer(run, 1, { weapon: 0.45, dark }); }
+  else if (what === 'cloth') { const l = clothes(); t = l.length ? thing(rng.pick(l)) : null; }
   else if (what === 'jewel') { const l = JEWELS.filter((id) => !run.offered.has(id) && !things.has(id)); t = l.length ? thing(rng.pick(l)) : null; }
   if (t && (what === 'good' || what === 'jewel' || what === 'cloth' || free(t))) { if (t.kind !== 'item' && t.kind !== 'bone' && t.kind !== 'piece') run.offered.add(t.id); return t; }
-  return { coins: 1 + least + LUCKY.coins * luck + Math.floor(rng.next() ** 1.6 * (most - least)) };
+  return { coins: Math.round((1 + least + LUCKY.coins * luck + Math.floor(rng.next() ** 1.6 * (most - least))) * (run.ctx.growth?.m?.coins ?? 1)) };
 }

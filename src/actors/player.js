@@ -1,10 +1,12 @@
 import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf } from '../data/weapons.js';
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
-import { BARE, guardOf, sameWear } from '../data/wear.js';
+import { BARE, MOST, cutOf, guardOf, ironOf, sameWear } from '../data/wear.js';
 import { ITEMS } from '../data/items.js';
 import { Manner } from '../game/manner.js';
 import { SUBTREE } from '../anim/skeleton.js';
+
+const ONHEAD = new Set(['helm', 'helm_black', 'hoop']);
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
@@ -64,14 +66,19 @@ export class Player {
     const look = { ...this.look, ...on }, same = this.look && sameWear(look, this.look); this.look = look; if (!same || !this.keeps) this.keeps = guardOf(look);
     if (!same) this.dons();
   }
+  // The iron he has on, over his clothes. Under a hood nobody sees what is on his head.
+  straps() {
+    const { body: b, look, ctx } = this, { assets, relics } = ctx; if (!b?.straps) return; const hood = cutOf(look?.cape) === 'hood', l = [...ironOf(look), ...(relics?.iron || []).filter((n) => !hood || !ONHEAD.has(n))];
+    if (l.length && b.mesh && !b.weapons?.gear) { assets?.gear?.().then(() => { if (this.body === b) this.straps(); }, () => {}); return; } b.straps(l);
+  }
   // What he should have on goes on his body: now, or when it arrives. One that got lost is asked for again in the next place.
   dons() {
-    const { look, body: b } = this, w = this.ctx.assets?.wardrobe; if (!w || !look || !b?.mesh || sameWear(look, b.asset.look)) return;
+    this.straps(); const { look, body: b } = this, w = this.ctx.assets?.wardrobe; if (!w || !look || !b?.mesh || sameWear(look, b.asset.look)) return;
     const put = () => { if (this.look === look && this.body === b) b.wear(w.dress(this.ctx.assets.chars.hero, look)); };
     if (w.ready(look)) put(); else w.need(look).then(put, () => {});
   }
   // What his clothes keep of a blow there.
-  cloth(seg) { return this.keeps?.[seg] || 0; }
+  cloth(seg) { return Math.min(MOST, (this.keeps?.[seg] || 0) + (this.ctx.relics?.guards?.[seg] || 0)); }
   // He needs his hands, and nobody is near: the weapon goes back where it sleeps now.
   frees() { if (this.phase === 'free' && !this.foe && !this.threatNear(PEACE.near)) { this.armed = false; this.calm = PEACE.wait; } }
   // Nothing has begun yet: it sleeps.

@@ -39,7 +39,7 @@ export const WEAPONS = {
   or: {
     mesh: 'or', class: 'sword', weight: 0.9, truth: { type: 'reply', from: 0.9 }, dmg: 0.5, crit: 2.8,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
-    size: 1, wind: 0.165, rest: [0.12, 0.16, 0.24], breath: 0.95, ahead: 'light3',
+    size: 1, wind: 0.165, rest: [0.12, 0.16, 0.24], breath: 0.95, ahead: 'light3', void: 0.6, gives: { answer: 1.25 },
   },
   // What the others were holding. Nobody made these for that. Each has one way of doing it all the same, and none of them lasts.
   //   poor: found on people, never offered. lasts: how many bodies it opens before it breaks, bone and steel count twice; the last one is always a true blow. splits: metres from the hand where it breaks.
@@ -84,6 +84,95 @@ export const WEAPONS = {
     mesh: 'hachette', class: 'axe', weight: 1.05, truth: { type: 'again', from: 1 }, dmg: 0.74, crit: 2.1,
     light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_sword',
     size: 0.7, wind: 0.2, rest: [0.16, 0.22, 0.34], breath: 1.05, ahead: 'chop', poor: true, lasts: 22, splits: 0.2,
+  },
+  // Made for war, or for the hunt, and good for as long as he holds them.
+  //   pierces: how much of an armour it does not notice.
+  courte: {
+    mesh: 'courte', class: 'sword', weight: 0.8, truth: { type: 'tip', from: 0.66 }, dmg: 0.48, crit: 2.4,
+    light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_light',
+    size: 0.65, wind: 0.14, rest: [0.105, 0.145, 0.23], breath: 0.82, ahead: 'light3',
+  },
+  espadon: {
+    mesh: 'espadon', class: 'sword', weight: 1.6, truth: { type: 'row', from: 1 }, dmg: 0.8, crit: 2,
+    light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_heavy',
+    size: 1.5, wind: 0.25, rest: [0.21, 0.29, 0.43], breath: 1.35, ahead: 'light3',
+  },
+  fauchon: {
+    mesh: 'fauchon', class: 'sword', weight: 1.1, truth: { type: 'again', from: 1 }, dmg: 0.6, crit: 2.1,
+    light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
+    size: 0.8, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.02, ahead: 'light3',
+  },
+  estoc: {
+    mesh: 'estoc', class: 'sword', weight: 0.95, truth: { type: 'come', from: 1.2 }, dmg: 0.5, crit: 2.6,
+    light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
+    size: 1.1, wind: 0.175, rest: [0.14, 0.19, 0.29], breath: 0.98, ahead: 'light3', pierces: 0.6,
+  },
+  masse: {
+    mesh: 'masse', class: 'axe', weight: 1.35, truth: { type: 'head' }, dmg: 0.8, crit: 1.7,
+    light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
+    size: 0.9, wind: 0.24, rest: [0.2, 0.28, 0.42], breath: 1.2, ahead: 'chop', dull: true,
+  },
+  marteau: {
+    mesh: 'marteau', class: 'axe', weight: 1.65, truth: { type: 'low' }, dmg: 0.96, crit: 2,
+    light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
+    size: 1.2, wind: 0.275, rest: [0.23, 0.31, 0.46], breath: 1.35, ahead: 'chop', dull: true, fells: 'load', pierces: 0.4,
+  },
+  pic: {
+    mesh: 'pic', class: 'axe', weight: 1.1, truth: { type: 'reply', from: 0.9 }, dmg: 0.74, crit: 2.2,
+    light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_sword',
+    size: 0.8, wind: 0.21, rest: [0.17, 0.24, 0.36], breath: 1.08, ahead: 'chop', pierces: 0.8,
+  },
+  barbue: {
+    mesh: 'barbue', class: 'axe', weight: 1.4, truth: { type: 'side', from: 1.2 }, dmg: 0.88, crit: 2.1,
+    light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
+    size: 1.2, wind: 0.25, rest: [0.21, 0.29, 0.42], breath: 1.25, ahead: 'chop',
+  },
+  epieu: {
+    mesh: 'epieu', class: 'spear', weight: 1.25, truth: { type: 'come', from: 1.2 }, dmg: 0.66, crit: 2.2,
+    light: ['thrust', 'light2'], heavy: 'thrust', swing: 'swing_sword',
+    size: 1.6, wind: 0.2, rest: [0.18, 0.25, 0.36], breath: 1.12, ahead: 'thrust', push: 1.7,
+  },
+  hallebarde: {
+    mesh: 'hallebarde', class: 'spear', weight: 1.6, truth: { type: 'row', from: 1 }, dmg: 0.72, crit: 2.3,
+    light: ['light1', 'light2'], heavy: 'heavy', swing: 'swing_heavy',
+    size: 1.8, wind: 0.27, rest: [0.235, 0.32, 0.47], breath: 1.35, ahead: 'chop', gap: 0.9,
+  },
+  vouge: {
+    mesh: 'vouge', class: 'spear', weight: 1.35, truth: { type: 'side', from: 1 }, dmg: 0.62, crit: 2.4,
+    light: ['light1', 'light2'], heavy: 'heavy', swing: 'swing_heavy',
+    size: 1.7, wind: 0.23, rest: [0.2, 0.275, 0.4], breath: 1.18, ahead: 'chop', gap: 0.9,
+  },
+  stylet: {
+    mesh: 'stylet', class: 'dagger', weight: 0.45, truth: { type: 'back', from: 1.95 }, dmg: 0.5, crit: 3.6,
+    light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
+    size: 0.38, wind: 0.09, rest: [0.065, 0.095, 0.16], breath: 0.58, ahead: 'stab1', pierces: 0.7,
+  },
+  coutelas: {
+    mesh: 'coutelas', class: 'dagger', weight: 0.55, truth: { type: 'side', from: 1 }, dmg: 0.62, crit: 2.4,
+    light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
+    size: 0.45, wind: 0.105, rest: [0.08, 0.11, 0.185], breath: 0.68, ahead: 'stab1',
+  },
+  // What the Void has left. void: how much of it there is in the thing, see src/data/taint.js.
+  //   drinks: what a true blow gives him back of his life. stills: seconds, whoever it touches for the first time stands still. quakes: metres, a death shakes all those around.
+  obsidienne: {
+    mesh: 'obsidienne', class: 'sword', weight: 0.9, truth: { type: 'tip', from: 0.64 }, dmg: 0.54, crit: 2.7,
+    light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
+    size: 1, wind: 0.16, rest: [0.12, 0.165, 0.25], breath: 0.95, ahead: 'light3', pierces: 1, void: 1,
+  },
+  echarde: {
+    mesh: 'echarde', class: 'dagger', weight: 0.45, truth: { type: 'side', from: 0.9 }, dmg: 0.56, crit: 2.8,
+    light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
+    size: 0.4, wind: 0.092, rest: [0.066, 0.096, 0.16], breath: 0.6, ahead: 'stab1', drinks: 0.06, void: 1,
+  },
+  aiguillon: {
+    mesh: 'aiguillon', class: 'spear', weight: 1.05, truth: { type: 'come', from: 0.9 }, dmg: 0.62, crit: 2.3,
+    light: ['thrust', 'light2'], heavy: 'thrust', swing: 'swing_sword',
+    size: 1.7, wind: 0.18, rest: [0.165, 0.225, 0.32], breath: 1.02, ahead: 'thrust', stills: 0.6, void: 1,
+  },
+  couperet: {
+    mesh: 'couperet', class: 'axe', weight: 1.3, truth: { type: 'again', from: 1 }, dmg: 0.94, crit: 2.1,
+    light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
+    size: 1.2, wind: 0.24, rest: [0.2, 0.275, 0.4], breath: 1.2, ahead: 'chop', quakes: 3, void: 1.4,
   },
 };
 export const POOR = Object.keys(WEAPONS).filter((id) => WEAPONS[id].poor);

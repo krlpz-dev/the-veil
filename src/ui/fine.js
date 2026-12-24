@@ -1,3 +1,4 @@
+import { RELICS } from '../data/relics.js';
 import { grid, image, spent } from './press.js';
 
 // The same engravings in fine tones, for the pages one takes the time to look at: nothing is reduced to dots, the lines stay as thin as they were drawn, in the same inks.
@@ -8,7 +9,7 @@ import { grid, image, spent } from './press.js';
 //   ink(px, i, tone, red)      one point of a picture, tone and red 0..255
 const STOPS = [[0, 10, 12, 12], [0.3, 38, 62, 60], [0.62, 112, 140, 127], [1, 226, 217, 192]], WOUND = [[0, 40, 8, 6], [0.6, 150, 44, 30], [1, 205, 110, 84]];
 const table = (stops) => { const o = new Uint8Array(256 * 3); for (let t = 0; t < 256; t++) { const v = t / 255; let i = 0; while (i < stops.length - 2 && v > stops[i + 1][0]) i++; const a = stops[i], b = stops[i + 1], k = (v - a[0]) / (b[0] - a[0]); for (let c = 0; c < 3; c++) o[t * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * k; } return o; };
-const COOL = table(STOPS), WARM = table(WOUND), kept = new Map(), CLEAR = 3.2, ONPLATE = new Set(['casque', 'cendre', 'meche', 'dent', 'cloche', 'os_noir', 'bague', 'alliance', 'corde', 'aiguille', 'fiole', 'clou', 'main', 'page']);
+const COOL = table(STOPS), WARM = table(WOUND), kept = new Map(), CLEAR = 3.2, ONPLATE = new Set(Object.keys(RELICS));
 
 export function ink(px, i, t, red = 0, alpha = 255) {
   const o = i * 4, k = red / 255; t = (t < 0 ? 0 : t > 255 ? 255 : t | 0) * 3; for (let c = 0; c < 3; c++) px[o + c] = COOL[t + c] + (WARM[t + c] - COOL[t + c]) * k; px[o + 3] = alpha;

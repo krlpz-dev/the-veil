@@ -1,4 +1,5 @@
 import { clamp } from '../core/mathx.js';
+import { TAINT } from '../data/taint.js';
 import { VEILED } from '../data/wear.js';
 
 // What looks at him from under the ground. It looks a little harder with every minute, with everybody he puts down, with every black thing he touches, and it never looks away.
@@ -12,6 +13,6 @@ export class Regard {
   // 0 when he has just woken, 1 when it cannot look any harder.
   get weight() { return clamp(this.value / (MOST - 1)); }
   add(v) { this.value = Math.min(MOST - 0.01, this.value + v); }
-  // Not while he is still where he was hidden: it has not found him yet. Under black cloth it looks past him most of the time.
-  step(dt) { const { build, hero, things } = this.ctx, k = build?.kind; if (k && k !== 'depart' && hero.alive) this.add(dt * TIME * (things?.black ? VEILED.seen : 1)); }
+  // Not while he is still where he was hidden: it has not found him yet. Under black cloth it looks past him most of the time, and what comes out of the Void calls it.
+  step(dt) { const { build, hero, things } = this.ctx, k = build?.kind; if (k && k !== 'depart' && hero.alive) this.add(dt * TIME * (things?.black ? VEILED.seen : 1) * (1 + TAINT.seen * (things?.taint || 0))); }
 }

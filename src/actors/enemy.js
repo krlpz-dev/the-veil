@@ -3,7 +3,7 @@ import { clamp, wrapPi, yawOf, damp } from '../core/mathx.js';
 import { brainFor } from '../game/ai/index.js';
 import { J } from '../anim/skeleton.js';
 import { poses } from '../anim/beside.js';
-import { VEILED } from '../data/wear.js';
+import { VEILED, ironOf } from '../data/wear.js';
 import { WAY } from '../data/weapons.js';
 import { hash, makeRng } from '../core/rng.js';
 
@@ -56,7 +56,7 @@ export class Enemy {
     this.mud = 1; this.drawn = null; this.astray = 0; this.trace = { x: 0, z: 0 }; this.lookT = 0; this.seek = null; this.harks = false;      // black magic (game/works.js): what slows it, what pulls it, how long it will look for somebody who is not there any more, and where
     this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back: back || kind.shape || null }); if (spawn.second) this.body.bear?.(spawn.second);
-    this.body.owner = this; this.kin = kind.of || type; this.board = spawn.board ?? kind.iron ?? 0; for (const n of spawn.wears || kind.wears || []) this.body.fasten?.(n);
+    this.body.owner = this; this.kin = kind.of || type; this.board = spawn.board ?? kind.iron ?? 0; for (const n of new Set([...(spawn.wears || kind.wears || []), ...ironOf(spawn.look)])) this.body.fasten?.(n);
     if (kind.grown) this.body.graft?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.steel) this.body.steel?.uniforms?.uTint?.value.set(...kind.steel); if (kind.holds) this.body.bring?.(kind.holds); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
     const made = /^([a-z]+)_(out|kept)$/.exec(spawn.pose || ''); if (made && this.body.asset?.clips?.skel) poses(this.body.asset, made[1]);          // a way of being there that nobody recorded (anim/beside.js)
     this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
@@ -682,7 +682,7 @@ export class Enemy {
 
 const STILL = 6;                           // steps until a body that never moves is where it is: after that it costs nothing
 const WALKING = {}, PUSHED = { pushed: true }, NOMODS = {};
-const IRON = { plate: 1.7, greave: 9, bracer: 9 }, KEEPS = 0.5;                  // radians from what he faces: how far round each piece goes; share of a blow it keeps
+const IRON = { plate: 1.7, greave: 9, greave_r: 9, greave_l: 9, bracer: 9 }, KEEPS = 0.5;                  // radians from what he faces: how far round each piece goes; share of a blow it keeps
 // Weapons of the dead: only what COMBAT needs to know about them.
 const ARMS = {
   epee_rouillee: { mesh: 'epee_rouillee', class: 'sword', weight: 1.05, dmg: 1, crit: 1, truth: null },

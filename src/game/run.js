@@ -258,7 +258,7 @@ export class Run {
     hero.spoil(); hero.alive = false; hero.phase = 'down'; hero.light = 0;
     // first of all, what must not be lost
     const n = this.node, at = { biome: n.biome, kind: n.kind, scene: n.scene || ctx.build.scene, seed: n.seed, ways: n.exits?.length || 1, x: hero.x, z: hero.z };
-    ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, place: n.place, at, void: this.looked > 0, kills: this.kills }); kit.meta.saveMeta(ctx.meta);
+    ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, place: n.place, at, void: this.looked > 0 || ctx.things.taint > 0, kills: this.kills }); kit.meta.saveMeta(ctx.meta);
     ctx.bus.emit('death', { step: this.step, kills: this.kills });
     this.breaks(); this.first.end(); this.lines.busy = 0;
     kit.feel.stop(0.13); kit.feel.slow(0.2, 1.3);

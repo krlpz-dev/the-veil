@@ -12,7 +12,9 @@ import { twin } from './flesh.js';
 const P = new Float32Array(9), Q = new Float32Array(12), JOIN = 0.07, SNAP = 0.1, SWING = 95, HOLD = 6.5, FAR = 0.13;
 // A tool nobody made leather for sleeps where something like it does, and is put there with the same gesture. case: the leather was made for more than what is left of it.
 const LIKE = { serpe: ['dague', { loop: 0.1 }], gourdin: ['hache', { loop: 0.2, out: 0.26 }], troncon: ['epee', { case: [0.09, 0.86] }], fourche: ['lance'], beche: ['lance', { loop: 0.1, tie: [-0.62, 0.4] }], faux: ['lance', { loop: 0.1, tie: [-0.64, 0.5] }],
-  epee_rouillee: ['epee', { case: [0.09, 0.86] }], hachette: ['hache', { loop: 0.2, out: 0.26 }] };
+  epee_rouillee: ['epee', { case: [0.09, 0.86] }], hachette: ['hache', { loop: 0.2, out: 0.26 }],
+  courte: ['epee'], espadon: ['or'], fauchon: ['epee'], estoc: ['epee'], obsidienne: ['epee'], masse: ['hache', { loop: 0.2, out: 0.26 }], marteau: ['hache'], pic: ['hache', { loop: 0.2, out: 0.26 }], barbue: ['hache'], couperet: ['hache'],
+  epieu: ['lance'], hallebarde: ['lance', { loop: 0.1, tie: [-0.62, 0.4] }], vouge: ['lance', { loop: 0.1, tie: [-0.62, 0.4] }], aiguillon: ['lance'], stylet: ['dague'], coutelas: ['dague'], echarde: ['dague'] };
 export const likeOf = (id) => LIKE[id]?.[0] || id;
 const stowOf = (asset, id) => { const s = asset.stow?.[likeOf(id)] || null; return s && LIKE[id] ? { ...s, ...LIKE[id][1] } : s; };
 const ease = (u) => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); };

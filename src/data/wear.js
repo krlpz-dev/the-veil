@@ -2,7 +2,7 @@
 //   on       the place it takes: top, legs, or cape (what covers the head and the shoulders)
 //   guard    what it keeps away from the flesh, by part of the body (0..1)
 //   weight   what it costs to have it on him
-//   worth    0: what one wakes up in. 1: what any chest may hold. 2: rarer. 3: nobody finds one, there is a single one and he has taken it from somewhere (game/shut.js)
+//   worth    0: what one wakes up in. 1: what any chest may hold. 2: rarer. 3: no merchant has one and no chest at the start of a life. One of them has been taken from somewhere (sheet, game/shut.js), the others are found by whoever goes far (DARK)
 export const GEAR = {
   shirt: { on: 'top', weight: 0, worth: 0, guard: {} },
   jerkin: { on: 'top', weight: 1, worth: 1, guard: { torso: 0.16 } },
@@ -13,9 +13,25 @@ export const GEAR = {
   mantle: { on: 'cape', weight: 0, worth: 1, guard: { torso: 0.06 } },
   cloak: { on: 'cape', weight: 1, worth: 1, guard: { torso: 0.1 } },
   hood: { on: 'cape', weight: 1, worth: 2, guard: { head: 0.2, torso: 0.06 } },
-  sheet: { on: 'cape', weight: 0, worth: 3, guard: { torso: 0.1 } },
+  sheet: { on: 'cape', weight: 0, worth: 3, guard: { torso: 0.1 }, void: 0.6, gives: { sent: 0.7 } },
+  // What is cut like something above, in another stuff. like: whose shape it has. page: what it is made of (tools/wear_over.py). dye: what is left of its colour. iron: what is strapped over it (src/data/gear.json). short: nothing hangs down his back
+  gambeson: { on: 'top', weight: 1, worth: 1, guard: { torso: 0.2 }, like: 'jerkin', page: 'quilt' },
+  mail: { on: 'top', weight: 3, worth: 2, guard: { torso: 0.3, arms: 0.22 }, like: 'shirt', page: 'mail' },
+  scales: { on: 'top', weight: 3, worth: 2, guard: { torso: 0.36 }, like: 'jerkin', page: 'scales' },
+  cuirass: { on: 'top', weight: 4, worth: 2, guard: { torso: 0.44 }, like: 'jerkin', iron: ['plate'] },
+  breeches: { on: 'legs', weight: 0, worth: 1, guard: { legs: 0.14 }, like: 'hose', dye: [0.72, 0.52, 0.4] },
+  chausses: { on: 'legs', weight: 2, worth: 2, guard: { legs: 0.3 }, like: 'hose', page: 'mail_legs' },
+  greaves: { on: 'legs', weight: 2, worth: 2, guard: { legs: 0.36 }, like: 'boots', dye: [0.8, 1.15, 1.6], iron: ['greave_r', 'greave_l'] },
+  fur: { on: 'cape', weight: 1, worth: 1, guard: { torso: 0.1, arms: 0.08 }, like: 'mantle', page: 'fur' },
+  coif: { on: 'cape', weight: 2, worth: 2, guard: { head: 0.32, torso: 0.1 }, like: 'hood', page: 'mail_hood', short: true },
+  // What the Void has been in. void: how much of it there is, see src/data/taint.js. gives: what it changes in him (src/game/growth.js)
+  blackmail: { on: 'top', weight: 0, worth: 3, guard: { torso: 0.42, arms: 0.34 }, like: 'shirt', page: 'mail', dye: [0.2, 0.21, 0.24], void: 1 },
+  blackboots: { on: 'legs', weight: 0, worth: 3, guard: { legs: 0.3 }, like: 'boots', dye: [0.035, 0.04, 0.05], void: 1, gives: { aside: 0.4 } },
+  blackhood: { on: 'cape', weight: 0, worth: 3, guard: { head: 0.24, torso: 0.06 }, like: 'hood', dye: [0.12, 0.125, 0.15], void: 1.2, gives: { seen: 0.5 } },
 };
+export const cutOf = (id) => GEAR[id]?.like || id;
 export const FOUND = Object.keys(GEAR).filter((id) => GEAR[id].worth === 1 || GEAR[id].worth === 2);
+export const DARK = Object.keys(GEAR).filter((id) => GEAR[id].void && id !== 'sheet');
 export const ON = ['top', 'legs', 'cape'], BARE = { top: 'shirt', legs: 'rags', cape: null };
 // A cape that has been in the black of a breach (game/rift.js) is still the same cape, and it has no colour left. What hunts him does not see it well, and he does not stay himself for long under it.
 //   seen     how much is left of what the regard gains (game/regard.js)         sent   and of what brings the next hunt closer (game/hunt.js)
@@ -24,15 +40,20 @@ export const ON = ['top', 'legs', 'cape'], BARE = { top: 'shirt', legs: 'rags', 
 //   mire     what is left of his steps in a breach: it does not hold him, and takes nothing from him
 export const BLACK = [0.05, 0.055, 0.065], VEILED = { seen: 0.4, sent: 0.5, eyes: 0.5, mind: 1 / 260, forever: 1 / 1500, mire: 0.8 };
 const SHEET = [0.21, 0.215, 0.245];                                                           // black by nature: it is a cloth like another, and it has been under the dust
-export const capeDye = (look) => (look?.black ? BLACK : look?.cape === 'sheet' ? SHEET : look?.dyes?.cape);
+export const capeDye = (look) => (look?.black ? BLACK : look?.cape === 'sheet' ? SHEET : GEAR[look?.cape]?.dye || look?.dyes?.cape);
 // The same things on, whoever wears them.
 export const sameWear = (a, b) => !a?.black === !b?.black && ON.every((k) => a?.[k] === b?.[k]);
 
 // How much of a blow stays in the cloth, by segment of the body (SEG, src/anim/skeleton.js).
 const COVERS = { torso: [0, 1], head: [2], arms: [3, 4, 5, 6], legs: [7, 8, 9, 10] };
 export function guardOf(look) {
+  return covers(ON.map((p) => GEAR[look[p]]?.guard));
+}
+// The same for any list of guards. However much iron there is on him, a part of the blow goes through: MOST.
+export const MOST = 0.75;
+export function covers(guards) {
   const out = new Float32Array(12);
-  for (const p of ON) { const g = GEAR[look[p]]?.guard || {}; for (const k in g) for (const s of COVERS[k]) out[s] += g[k]; }
+  for (const g of guards) for (const k in g || {}) for (const s of COVERS[k]) out[s] += g[k];
   return out;
 }
 
@@ -47,24 +68,26 @@ const pairs = (...l) => l.map(([a, b]) => a * 12 + b);
 const COAT_CUTS = pairs([0, 1], [1, 3], [3, 4], [1, 5], [5, 6], [0, 7], [0, 9], [7, 9]), HOOD_CUTS = pairs([1, 2]), BOOT_CUTS = pairs([7, 8], [9, 10]);
 const NAVY = [0.62, 0.8, 1.12];
 
+// The iron that is strapped over what he has on.
+export const ironOf = (look) => ON.flatMap((p) => GEAR[look?.[p]]?.iron || []);
 // look: { hair, beard, top, legs, cape, dyes: { hair, skin, shirt, top, legs, feet, cape }, flayed, black: his cape has been in a breach, empty: only what is on his back, and nobody in it }. Gives back the meshes to put together: { file, mesh, page, slot, dye }, what covers what, and the cape that hangs.
 // flayed: he has scratched himself to the bone. The same body with another page: what is under the skin.
 export function layersOf(look) {
-  const { top, legs, cape } = look, coat = top === 'coat', gown = top === 'gown', hood = cape === 'hood', d = look.dyes || {}, wool = capeDye(look), out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
-  const add = (file, mesh, slot, dye) => out.push({ file, mesh, page: look.flayed && slot === 'flesh' ? 'flayed' : file, slot: SLOT[slot], dye: dye || null }), close = (l) => l.forEach((p) => closed.add(p));
-  if (look.empty) { add(top, top, top === 'shirt' ? 'shirt' : 'top', d.top); return { list: out, mask: 0, closed, hang: null }; }                       // nobody is in it
-  if (hood) { add('hood', 'hood', 'cape', wool); if (!coat) add('hood', 'strap', 'cape', wool); add('hood', 'cuts', 'cape', wool); close(HOOD_CUTS); }
+  const top = cutOf(look.top), legs = cutOf(look.legs), cape = cutOf(look.cape), stuff = (p) => GEAR[look[p]]?.page, tint = (p, d) => GEAR[look[p]]?.dye || d, coat = top === 'coat', gown = top === 'gown', hood = cape === 'hood', d = { ...look.dyes, top: tint('top', look.dyes?.top), legs: tint('legs', look.dyes?.legs), feet: tint('legs', look.dyes?.feet) }, wool = capeDye(look), out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
+  const add = (file, mesh, slot, dye, page = null) => out.push({ file, mesh, page: page || (look.flayed && slot === 'flesh' ? 'flayed' : file), slot: SLOT[slot], dye: dye || null }), close = (l) => l.forEach((p) => closed.add(p));
+  if (look.empty) { add(top, top, top === 'shirt' && !stuff('top') ? 'shirt' : 'top', d.top, stuff('top')); return { list: out, mask: 0, closed, hang: null }; }                       // nobody is in it
+  if (hood) { add('hood', 'hood', 'cape', wool, stuff('cape')); if (!coat) add('hood', 'strap', 'cape', wool, stuff('cape')); add('hood', 'cuts', 'cape', wool, stuff('cape')); close(HOOD_CUTS); }
   else { add('body', 'head', 'flesh', d.skin); if (look.hair) add(look.hair, look.hair, 'hair', d.hair); if (look.beard) add(look.beard, look.beard, 'beard', d.hair); }
-  if (!hood && (cape || coat)) add('mantle', 'mantle', 'cape', cape ? wool : NAVY);          // the coat alone still has its own shoulders
+  if (!hood && (cape || coat)) add('mantle', 'mantle', 'cape', cape ? wool : NAVY, stuff('cape'));          // the coat alone still has its own shoulders
   if (coat) { add('coat', 'coat', 'top', d.top); add('coat', 'cuts', 'top', d.top); close(COAT_CUTS); }
   else if (gown) { add('body', 'arms', 'flesh', d.skin); add('gown', 'gown', 'top', d.top); }        // what the women one meets have on: nothing is worn under it, and nobody finds one
-  else { add('body', 'arms', 'flesh', d.skin); add('shirt', 'shirt', 'shirt', d.shirt); if (top === 'jerkin') add('jerkin', 'jerkin', 'top', d.top); }
+  else { add('body', 'arms', 'flesh', d.skin); if (top === 'shirt' && stuff('top')) add('shirt', 'shirt', 'top', d.top, stuff('top')); else add('shirt', 'shirt', 'shirt', d.shirt); if (top === 'jerkin') add('jerkin', 'jerkin', 'top', d.top, stuff('top')); }
   if (gown) add('body', 'legs', 'flesh', d.skin);
   else if (legs === 'boots') { add('boots', 'boots', 'feet', d.feet); if (coat) add('boots', 'hose', 'feet', d.feet); else add('breeches', 'breeches', 'legs', d.legs); add('boots', 'cuts', 'feet', d.feet); close(BOOT_CUTS); }
-  else if (legs === 'hose') add('hose', 'hose', 'legs', d.legs);
+  else if (legs === 'hose') add('hose', 'hose', 'legs', d.legs, stuff('legs'));
   else { add('body', 'legs', 'flesh', d.skin); add('rags', 'rags', 'legs', d.legs); }
   add('body', 'cuts', 'flesh');
-  return { list: out, mask, closed, hang: hood ? 'hero' : cape === 'cloak' || cape === 'sheet' ? cape : null };
+  return { list: out, mask, closed, hang: GEAR[look.cape]?.short ? null : hood ? 'hero' : cape === 'cloak' || cape === 'sheet' ? cape : null };
 }
 
 // Somebody else, every time. rng: of the life that begins.

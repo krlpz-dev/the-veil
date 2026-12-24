@@ -99,5 +99,5 @@ test('the first blow to his head only takes the helmet, and the iron on his ches
 
 test('a clean bandage on the one, gold or a ring on the other', () => {
   const g = alone({ more: foe('moignon', 0, -9) }), { run: r } = g; for (let i = 0; i < 5; i++) assert.deepEqual(pocket(r, 'moignon'), { kind: 'item', id: 'bandage' });
-  const l = Array.from({ length: 80 }, () => pocket(r, 'courtisan')), rings = l.filter((t) => t.kind === 'relic'), gold = l.filter((t) => t.coins); assert.ok(l.every(Boolean)); assert.deepEqual(rings.map((t) => t.id).sort(), ['alliance', 'bague'], 'one of each, once'); assert.ok(gold.every((t) => t.coins >= 8 && t.coins <= 16), 'he has never been poor'); assert.ok(gold.length > 50); g.dispose();
+  const l = Array.from({ length: 80 }, () => pocket(r, 'courtisan')), rings = l.filter((t) => t.kind === 'relic'), gold = l.filter((t) => t.coins); assert.ok(l.every(Boolean)); assert.deepEqual(rings.map((t) => t.id).sort(), ['alliance', 'argent', 'bague', 'chevaliere', 'collier', 'cuivre', 'diademe', 'medaille', 'torque'], 'one of each, once'); assert.ok(gold.every((t) => t.coins >= 8 && t.coins <= 16), 'he has never been poor'); assert.ok(gold.length > 50); g.dispose();
 });

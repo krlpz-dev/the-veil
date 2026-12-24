@@ -9,6 +9,7 @@ import { RELICS } from '../src/data/relics.js';
 import { DODGE, PACE, PARRY, readLine } from '../src/actors/player.js';
 import { HINT_KEYS, cleanMeta } from '../src/game/meta.js';
 import { offer } from '../src/game/loot.js';
+import { pocket } from '../src/game/pockets.js';
 import { patient } from '../src/game/net.js';
 import { Loader } from '../src/game/loader.js';
 import { Input } from '../src/core/input.js';
@@ -169,6 +170,22 @@ const each = {
   cloche(g) { const a = dummy(g, 2), b = dummy(g, 9); let n = ''; for (const [k, e] of [['a', a], ['b', b]]) e.stun = () => { n += k; }; wound(g, 0.2); assert.equal(n, 'a'); },
   alliance(g) { dummy(g, 1.6); run(g, 0.1); const got = strike(g, 1.1), mine = got.filter((q) => !q.attacker.echoOf), echo = got.filter((q) => q.attacker.echoOf); assert.ok(mine.length && echo.length, `${mine.length} and ${echo.length}`); assert.ok(echo.every((q) => q.result.dmg < 0.75), 'pale: ' + echo.map((q) => q.result.dmg)); },
   meche(g) { assert.equal(g.ctx.hero.mods.sight, 0.65); },
+  chapel(g) { assert.ok(Math.abs(g.ctx.hero.cloth(2) - 0.3) < 1e-6); },
+  diademe(g) { const { mind } = g.ctx; mind.takes(0.1); assert.ok(Math.abs(mind.value - 0.93) < 1e-9); },
+  croc(g) { assert.equal(g.ctx.growth.m.dmg, 1.08); },
+  medaille(g) { const h = g.ctx.hero; wound(g, 0.5); assert.ok(Math.abs(1 - h.light - 0.45) < 0.02, `${h.light}`); },
+  collier(g) { assert.equal(g.ctx.growth.heal, 1.25); },
+  torque(g) { assert.ok(Math.abs(g.ctx.hero.force - 1.15) < 1e-9); },
+  chevaliere(g) { const { trader } = g.run; assert.equal(trader.asks({ kind: 'relic', id: 'dent' }), 14); },
+  cuivre(g) { assert.equal(g.ctx.growth.back, 1.15); },
+  argent(g) { let n = 0; for (let i = 0; i < 60; i++) n = Math.max(n, pocket(g.run, 'courtisan')?.coins || 0); assert.ok(n > 16, `${n}`); },
+  brassard(g) { assert.ok(Math.abs(g.ctx.hero.cloth(3) - 0.2) < 1e-6); assert.ok(g.ctx.hero.body.has('bracer')); assert.equal(g.ctx.growth.window, 1.2); },
+  boucle(g) { assert.ok(Math.abs(g.ctx.hero.cloth(1) - 0.1) < 1e-6); },
+  ceinture(g) { assert.equal(g.ctx.things.room, 11); },
+  heaume(g) { assert.ok(g.ctx.hero.cloth(2) > 0.5); assert.ok(g.ctx.hero.body.has('helm_black')); },
+  larme(g) { const { power, uses } = g.ctx.growth.magic; assert.ok(Math.abs(power - 1.4) < 1e-9 && uses === 1); },
+  jonc(g) { assert.equal(g.ctx.growth.m.dmg, 1.25); },
+  coupe(g) { assert.equal(g.ctx.relics.onKill(), 2); },
 };
 for (const id of Object.keys(RELICS)) test('relic: ' + id, () => { const g = empty({ relics: [id] }); assert.ok(each[id], 'no test for ' + id); assert.ok(g.ctx.relics.has(id)); each[id](g); g.dispose(); });
 

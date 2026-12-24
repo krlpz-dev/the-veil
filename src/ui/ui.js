@@ -28,6 +28,9 @@ import { Quick } from './quick.js';
 import { signs } from './signs.js';
 import { POOR } from '../data/weapons.js';
 
+// The plates that are fetched before anybody needs them: what one meets first. The others come when they are found.
+const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', 'casque', 'clou', 'corde', 'dent', 'meche', 'aiguille', 'fiole', 'main', 'cendre', 'cloche', 'alliance', 'bague']);
+
 // The interface: sentences, plates, choices. During play there is nothing on the screen.
 //
 //   await ui.title({open, ready})                     the Lady. ready: a promise; she waits, her eyes shut, until it is kept.  ui.party?.mount(el): who else is there
@@ -183,7 +186,7 @@ export class UI {
 
   // While one walks, the plates arrive one by one: no hand will open on an empty frame.
   warm() {
-    if (this.warmed) return; this.warmed = true; const { WEAPONS = {}, RELICS = {} } = this.texts, list = ['frame', ...['page', ...Object.keys(WEAPONS).filter((id) => !POOR.includes(id)), ...Object.keys(RELICS)].map((id) => 'plate_' + id)];
+    if (this.warmed) return; this.warmed = true; const { WEAPONS = {}, RELICS = {} } = this.texts, list = ['frame', ...['page', ...Object.keys(WEAPONS).filter((id) => !POOR.includes(id) && SOON.has(id)), ...Object.keys(RELICS).filter((id) => SOON.has(id))].map((id) => 'plate_' + id)];
     const next = () => { const f = list.shift(); if (f) image(`${this.base}ui/${f}.webp`).then(() => setTimeout(next, 150)); }; setTimeout(() => load(this.base + 'ui/').catch(() => {}).then(next), 2500);
   }
 

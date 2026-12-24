@@ -2,6 +2,7 @@ import { J, JOINTS, SEG_JOINT, makeSkeleton } from './skeleton.js';
 import { qirot } from './flat.js';
 import { ClipSet } from './clips.js';
 import { handmade } from './made.js';
+import GEAR from '../data/gear.json' with { type: 'json' };
 
 // Closed right hand: the blade leaves the fist on the thumb side, tilted 25 degrees towards the fingers. Used until chars.json says better.
 const GRIP = { R: { pos: [-0.03, 0.09, 0], quat: [0.536, 0, 0, 0.844] }, L: { pos: [0.03, 0.09, 0], quat: [0.536, 0, 0, 0.844] } };
@@ -97,6 +98,23 @@ export const BLADES = {
   faux: { length: 1.68, blade: [0.86, 0.9], radius: 0.04, second: [0, -0.44, 0], edge: 'x+', y: [-0.74, 0.955], x: 0.04, line: [0.029, 0.9, 0.465, 0.856] },      // line: a blade that leaves the haft sideways, x and y of its two ends
   troncon: { length: 0.58, blade: [0.09, 0.435], radius: 0.024, second: null, edge: 'both' },
   beche: { length: 1.65, blade: [0.68, 0.945], radius: 0.06, second: [0, -0.4, 0], edge: 'both', y: [-0.71, 0.955] },
+  courte: { length: 0.68, blade: [0.075, 0.58], radius: 0.022, second: null, edge: 'both', y: [-0.095, 0.585] },
+  espadon: { length: 1.46, blade: [0.2, 1.165], radius: 0.025, second: [0, -0.17, 0], edge: 'both', y: [-0.29, 1.17] },
+  fauchon: { length: 0.78, blade: [0.09, 0.67], radius: 0.028, second: null, edge: 'x+', y: [-0.09, 0.69], x: 0.018 },
+  estoc: { length: 1.24, blade: [0.1, 1.045], radius: 0.02, second: [0, -0.11, 0], edge: 'both', y: [-0.19, 1.05] },
+  masse: { length: 0.9, blade: [0.52, 0.7], radius: 0.045, second: [0, -0.1, 0], edge: 'both', y: [-0.165, 0.735] },
+  marteau: { length: 1.08, blade: [0.62, 0.755], radius: 0.045, second: [0, -0.18, 0], edge: 'both', y: [-0.276, 0.82], x: 0.06 },
+  pic: { length: 0.78, blade: [0.44, 0.575], radius: 0.04, second: [0, -0.12, 0], edge: 'x+', y: [-0.196, 0.59], x: 0.12 },
+  barbue: { length: 1.07, blade: [0.51, 0.74], radius: 0.035, second: [0, -0.17, 0], edge: 'x+', y: [-0.276, 0.76], x: 0.155 },
+  epieu: { length: 1.94, blade: [0.9, 1.235], radius: 0.04, second: [0, -0.42, 0], edge: 'both', y: [-0.706, 1.24] },
+  hallebarde: { length: 2.0, blade: [0.76, 0.945], radius: 0.04, second: [0, -0.44, 0], edge: 'x+', y: [-0.786, 1.22], x: 0.165 },
+  vouge: { length: 2.0, blade: [0.8, 1.24], radius: 0.035, second: [0, -0.42, 0], edge: 'x+', y: [-0.746, 1.26], x: 0.025 },
+  stylet: { length: 0.45, blade: [0.065, 0.34], radius: 0.018, second: null, edge: 'both', y: [-0.082, 0.37] },
+  coutelas: { length: 0.48, blade: [0.075, 0.34], radius: 0.02, second: null, edge: 'x+', y: [-0.08, 0.4], x: 0.008 },
+  obsidienne: { length: 1.08, blade: [0.09, 0.93], radius: 0.023, second: [0, -0.085, 0], edge: 'both', y: [-0.146, 0.94] },
+  echarde: { length: 0.47, blade: [0.07, 0.34], radius: 0.018, second: null, edge: 'both', y: [-0.092, 0.4] },
+  aiguillon: { length: 2.04, blade: [0.86, 1.265], radius: 0.04, second: [0, -0.44, 0], edge: 'both', y: [-0.766, 1.27] },
+  couperet: { length: 1.09, blade: [0.55, 0.79], radius: 0.04, second: [0, -0.17, 0], edge: 'x+', y: [-0.276, 0.79], x: 0.185 },
   doree: { length: 0.48, blade: [0.08, 0.365], radius: 0.018, second: null, edge: 'both' },
 };
 
@@ -115,7 +133,7 @@ export async function loadWeapons(base) {
   const j = await json(`${base}weapons.json`); if (j) for (const k in j) defs[k] = { ...defs[k], ...j[k] };
   try {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-    await Promise.all(['weapons', 'tools'].map(async (file) => {
+    await Promise.all(['weapons', 'tools', 'arms'].map(async (file) => {
       const g = await new GLTFLoader().loadAsync(`${base}${file}.glb`); g.scene.updateMatrixWorld(true);
       g.scene.traverse((o) => { if (!o.isMesh) return; const n = o.name in defs ? o.name : o.parent?.name; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); if (n) { out.meshes[n] = stout(geo); out.sheet[n] = file; } out.maps[file] ||= o.material.map; });
     }));
@@ -125,5 +143,11 @@ export async function loadWeapons(base) {
 // Iron, clean linen and gold, which only some of them have on (tools/gear.py, src/data/gear.json): { meshes: {name: geometry}, map }.
 export async function loadGear(base) {
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), g = await new GLTFLoader().loadAsync(`${base}gear.glb`), out = { meshes: {}, map: null }; g.scene.updateMatrixWorld(true);
-  g.scene.traverse((o) => { if (!o.isMesh) return; out.meshes[o.name] = o.geometry.clone().applyMatrix4(o.matrixWorld); out.map ||= o.material.map; }); return out;
+  g.scene.traverse((o) => { if (!o.isMesh) return; out.meshes[o.name] = o.geometry.clone().applyMatrix4(o.matrixWorld); out.map ||= o.material.map; });
+  for (const [k, p] of Object.entries(GEAR.pieces)) if (p.from) out.meshes[k] = recast(out.meshes[p.from], p.by); return out;
+}
+// The same thing in another size, so that it goes over a boot. by: along x, y and z; x below 0: for his other side.
+function recast(g, by) {
+  const m = g.clone().scale(...by), x = m.index; if (by[0] > 0) return m;
+  for (let i = 0; i < x.count; i += 3) { const a = x.getX(i); x.setX(i, x.getX(i + 1)); x.setX(i + 1, a); } return m;
 }

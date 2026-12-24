@@ -7,7 +7,7 @@ import { use } from './actives.js';
 // He becomes what he does. Each deed teaches one skill a little, and each rank of it changes him a little.
 // Everything he learns fills the same bar. When it is full a level is owed to him: three cards, and he takes one. Its cards are what he is made of (src/data/cards.js).
 const ANSWER = 1.3, BURST = 3;                                          // seconds he has to answer after a parry or a step at the last moment; how much a rank adds to the bar, in deeds: 1 / BURST of what it asked
-const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1 }, NONE = { room: 0, uses: 0 };
+const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1, mind: 1, sent: 1, price: 1, coins: 1 }, NONE = { room: 0, uses: 0 };
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Growth {
@@ -43,6 +43,7 @@ export class Growth {
   count() {
     const m = (this.m = { ...ONE, ...NONE }), put = (t) => { for (const k in t) if (k in ONE) m[k] *= t[k]; else if (k in NONE) m[k] += t[k]; };
     for (const id of this.cards.keys()) put(this.tier(id)); for (const of of SKILLS) { const k = this.set(of); if (k) put(SETS[of][k - 1]); }
+    for (const t of this.ctx.relics.gifts || []) put(t);                                                                                                       // and what he has on him
     const g = this.tier('ghost'), n = this.held('stealth'); if (g) { m.seen *= g.each ** n; m.aside *= g.each ** n; } this.ctx.relics.apply();
   }
 
