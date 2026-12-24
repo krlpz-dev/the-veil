@@ -1082,6 +1082,10 @@
       "name": "An empty throne with a gold circlet on it, and the court standing before it.",
       "lines": []
     },
+    "foret_pendus": {
+      "name": "An oak with some twenty hanged people. Some still have their rings, their sword or their purse.",
+      "lines": []
+    },
     "cour_bete": {
       "name": "A creature of the Void in an iron cage, and dead guards walking round it.",
       "lines": []
@@ -1288,6 +1292,10 @@
     "taken": "The bell can be heard from every house.",
     "left": "You leave the bell alone.",
     "over": "The bell has stopped."
+  },
+  "TREE": {
+    "low": "Stand under a hanged man to cut his rope.",
+    "top": "This rope holds the highest of the hanged."
   },
   "CAGE": {
     "key": "You have the key to the cage."
@@ -3507,6 +3515,14 @@
       "name": "Without a Kingdom",
       "line": "Carry the gold circlet away."
     },
+    "tree_1": {
+      "name": "The Rope",
+      "line": "Cut down one of the hanged."
+    },
+    "tree_end": {
+      "name": "The Highest",
+      "line": "Kill the hanged man from the very top of the oak."
+    },
     "cage_1": {
       "name": "The Cage Door",
       "line": "Open the creature’s cage."
@@ -3615,6 +3631,7 @@
       "cour_banquet": "The Banquet",
       "cour_audience": "The Audience",
       "cour_trone": "The Empty Throne",
+      "foret_pendus": "The Hanging Oak",
       "cour_bete": "The Cage",
       "cour_lustre": "The Chandelier",
       "cour_metier": "The Loom of the Court",

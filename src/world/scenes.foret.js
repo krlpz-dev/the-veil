@@ -19,6 +19,8 @@ export function onWall(d, walls, id, x, y, s = 1, tall = 2, o = null) {
   return null;
 }
 
+const HELD = { hung_a: 1.48, hung_b: 1.41, hung_c: 1.48, hung_d: 1.41, hung_top: 1.5 };                 // metres from their feet to the rope
+
 export const SCENES = {
   // The lake of the White Lady. It is never drawn, and it is not composed round a clearing: src/world/lac.js.
   lac: { kinds: [], run() {} },
@@ -85,6 +87,16 @@ export const SCENES = {
   loups: { kinds: [], at: [0, 0, 5], run(d, C) {
     const { r } = d, x = Math.round(C.x * 100) / 100, z = Math.round(C.z * 100) / 100; d.snow = 1; d.bare = true; d.marks.pack = { x, z, r: 3.6 }; d.landmark = { x, z }; d.alone(x, z, 5); d.reserve(x, z, 4.6); d.guard({ x, z }, 14);
     d.decal('stain', x + 0.3, z - 0.2, 2.6, { alpha: 0.9 }); for (const a of [r.range(0, 2), r.range(2.5, 4.5)]) d.decal('drag_marks', x + Math.sin(a) * 2.4, z + Math.cos(a) * 2.4, 2, { rot: a, alpha: 0.7 });
+  } },
+  // A great oak, and a score of people hanging from it. The lowest of them can be reached, the highest hangs from a rope made fast to the trunk (game/tree.js).
+  pendus: { kinds: [], run(d, C, splat) {
+    const { r } = d, s = C.side, S = 1.5, x = C.x + s * 0.5, z = C.z - C.r * 0.62, t = d.set('tree_oak_a', x, z, { s: S, force: true, exact: true, flip: s < 0 }); d.landmark = { x, z: z + 1.4 }; d.bare = true; d.alone(x, z + 1, 4.6); d.quiet = true;
+    d.decal('roots_flat', x, z + 0.6, 7); splat.dab(x, z + 0.8, 3.6, 1, 0.8, d.noise, 1.2); splat.dab(x, z, 4.4, 2, 0.5, d.noise, 1.2); const hung = [], ids = ['hung_a', 'hung_b', 'hung_c', 'hung_d'], room = (X, Z, q) => hung.every((h) => Math.hypot(h.x - X, (h.z - Z) * 0.8) > q);
+    const hang = (id, X, Z, y, o) => { const p = { id, x: X, z: Z, y, flip: r.chance(0.5), ...o }, top = y + (HELD[id] || 1.45) + 0.34; hung.push(p); d.hang('hemp', X, Z - 0.03, 0, { force: true, y: top, s: 1 }); return p; }, gifts = r.shuffle(['purse', 'purse', 'purse', 'ring', 'ring', 'arm', 'other', 'other']);
+    for (let k = 0; k < 260 && hung.length < 8; k++) { const X = x + r.range(-4.5, 4.5), Z = z + r.range(1.7, 5.4); if (Math.hypot(X - x, Z - z) < 1.9 || Math.hypot(X - x - s * 0.55, Z - z - 1.75) < 1.7 || d.depth(X, Z) < 0.8 || d.gap(X, Z) < 0.5 || d.toLane(X, Z) < 0.75 || !room(X, Z, 1.45)) continue; hang(ids[hung.length % 4], X, Z, r.range(0.85, 1.25), { to: { x: X, z: Z + 0.12 }, gift: gifts[hung.length] }); }
+    const low = hung.length; for (let k = 0; k < 200 && hung.length < low + 11; k++) { const X = x + r.range(-4.6, 4.6), Z = z + r.range(0.7, 3.2), y = r.range(2.3, 4.3); if (d.depth(X, Z) < 0.4 || hung.slice(low).some((h) => Math.hypot(h.x - X, h.y - y) < 1)) continue; hang(ids[(hung.length * 3 + 1) % 4], X, Z, y); }
+    hang('hung_top', x + s * 0.25, z + 1.5, 5.1, { to: { x: x + s * 0.55, z: z + 1.75 } }); d.hang('hemp', x + s * 0.5, z + 1.22, 0, { force: true, y: 0.85, s: 1 }); d.reserve(x + s * 0.55, z + 1.75, 0.8);
+    d.marks.tree = { x, z, hung }; for (const h of hung.slice(0, low)) d.reserve(h.x, h.z, 0.6); lamp(d, x - s * 2.6, z + 1.6, x + s * 3, z + 1.8, x - s * 3.4, z + 2.6); for (const [a, b] of [[-1.9, 2.4], [2.3, 3.1]]) d.decal('stain', x + a, z + b, 1.5, { alpha: 0.7 });
   } },
   // An iron cage beside the path. They brought something to sit on.
   gibet: { idea: 'gibet', people: true, kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {

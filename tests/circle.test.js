@@ -18,7 +18,7 @@ async function there(seed = 5) {
 }
 
 test('it is in the forest, once in a life at most, and one can walk round it', () => {
-  let n = 0; for (let seed = 1; seed <= 900; seed++) {
+  let n = 0; for (let seed = 1; seed <= 1000; seed++) {
     const l = planRun(seed, { runs: 40, deaths: 30, road: { n: 400, meet: 1e9, view: 1e9, met: [], lives: {} } }).steps.flat().filter((q) => q.rare === 'cercle'); assert.ok(l.length < 2); if (!l.length) continue; n++; if (n > 25) continue; const [q] = l; assert.deepEqual([q.biome, q.kind, q.scene], ['foret', 'meute', 'cercle']);
     const z = generateZone(q), c = z.marks.circle, w = makeWorld(z); assert.ok(z.spawns.length >= 5 && z.spawns.every((s) => s.trance)); for (const s of z.spawns) assert.ok(Math.abs(far(s, c) - c.r) < 0.3);
     w.solids = [...w.solids, { type: 'circle', x: c.x, z: c.z, r: 4.1, h: 2 }]; const f = new Flow(w, { radius: 0.36 }); f.target(z.entry.x, z.entry.z); for (const e of z.exits) { const o = { x: 0, z: 0 }; f.dir(e.x, e.z + 0.5, o); assert.ok(o.x || o.z, `${seed}: no way round it`); }

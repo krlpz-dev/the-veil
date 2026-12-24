@@ -37,6 +37,7 @@ export const PLACES = {
   neige: { land: 'foret', scene: 'traces', kind: 'silence', often: 0.15 },             // somebody has left the path, in the snow, and bled (game/tracks.js)
   cierge: { land: 'crypte', scene: 'cierge', kind: 'silence', often: 0.15 },             // a candle to be carried along a gallery of open graves (game/vigil.js)
   regard: { land: 'falaises', scene: 'plateau', kind: 'meute', often: 0.15 },        // a bare plateau: when the wind drops, nobody may move (game/plateau.js)
+  arbre: { land: 'foret', scene: 'pendus', kind: 'meute', often: 0.15 },             // a great oak and those who hang from it: src/game/tree.js
   cage: { land: 'cour', scene: 'bete', kind: 'meute', often: 0.15 },                 // something of the Void behind bars, and those who walk round it: src/game/cage.js
   loups: { land: 'foret', scene: 'loups', kind: 'meute', often: 0.15 },                        // a pack, and what it has found: src/game/pack.js
   vivants: { land: 'village', scene: 'vivants', kind: 'solitude', often: 0.15 },     // two men who fight over an open chest: src/game/brawl.js

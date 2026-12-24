@@ -989,6 +989,9 @@
     "cour_trone": {
       "lines": []
     },
+    "foret_pendus": {
+      "lines": []
+    },
     "cour_bete": {
       "lines": []
     },
@@ -1163,6 +1166,10 @@
     "taken": "La cloche s’entend dans toutes les maisons.",
     "left": "Vous laissez la cloche en paix.",
     "over": "La cloche s’est tue."
+  },
+  "TREE": {
+    "low": "Restez sous un pendu pour couper sa corde.",
+    "top": "Cette corde tient le pendu le plus haut."
   },
   "CAGE": {
     "key": "Vous avez la clef de la cage."
@@ -3382,6 +3389,14 @@
       "name": "Sans royaume",
       "line": "Emporter le cercle d’or."
     },
+    "tree_1": {
+      "name": "La corde",
+      "line": "Couper la corde d’un pendu."
+    },
+    "tree_end": {
+      "name": "Le plus haut",
+      "line": "Tuer le pendu qui était tout en haut du chêne."
+    },
     "cage_1": {
       "name": "La porte de la cage",
       "line": "Ouvrir la cage de la créature."
@@ -3490,6 +3505,7 @@
       "cour_banquet": "Le banquet",
       "cour_audience": "L’audience",
       "cour_trone": "Le trône vide",
+      "foret_pendus": "Le chêne aux pendus",
       "cour_bete": "La cage",
       "cour_lustre": "Le lustre",
       "cour_metier": "Le métier de la cour",

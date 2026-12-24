@@ -311,6 +311,14 @@ test('the gold circle is in one hand at a time, and it is the same hand for both
   } finally { await h.close(); }
 });
 
+test('the great oak: a rope is cut once for all of them, the same ones get up, and there is one of what falls', async () => {
+  const h = await phones(2, { idle: true, start: { step: 4, weapon: 'epee' } }), [a, b] = h.all, st = 'return T.game.run.tree.hung.map((q) => q.state)', far = 'T.game.god = true; { const e = T.ctx.build.entry, o = T.ctx.hero; o.auto = null; o.place(e.x + T.party.me * 0.8, e.z, Math.PI); }'; try {
+    await all(h, "T.game.run.rare = 'arbre'"); await begin(h); await all(h, far); await h.run(1); let [p, q] = await all(h, 'return T.game.run.tree.hung.map((q) => [q.id, q.x, q.z, q.gift])'); assert.equal(p.length, 20); assert.deepEqual(p, q);
+    await a.do('T.game.run.tree.cut(0)'); await b.do('T.game.run.tree.cut(1)'); await h.run(1); await b.do('T.game.run.tree.cut(2)'); await h.run(5); [p, q] = await all(h, st); assert.deepEqual(p, q); assert.ok(p.slice(0, 3).every((s) => s === 'lies' || s === 'up')); const up = p.filter((s) => s === 'up').length; assert.ok(up >= 1, p.join(' '));
+    const n = await all(h, 'return T.ctx.enemies.filter((e) => !e.husk).map((e) => e.nid).sort()'); assert.equal(n[0].length, up); assert.deepEqual(n[0], n[1]); const left = "return T.game.run.marks.list.filter((m) => /^hung/.test(m.uid)).map((m) => [m.uid, m.coins || 0, (m.items || []).map((t) => t.id)]).sort()", [x, y] = await all(h, left); assert.equal(x.length, 3); assert.deepEqual(x, y); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('the cage: one of them has the key, it is open for both, and there is one of what was in it', async () => {
   const h = await phones(2, { idle: true, start: { step: 6, weapon: 'epee' } }), [a, b] = h.all, st = 'const c = T.game.run.cage; return [c.key, c.seat, c.n, c.open]', far = "T.game.god = true; { const e = T.ctx.build.entry, o = T.ctx.hero; o.auto = null; o.place(e.x + T.party.me * 0.8, e.z, Math.PI); }"; try {
     await all(h, "T.game.run.rare = 'cage'"); await begin(h); await all(h, far); await h.run(1); await b.do("T.game.run.cage.turns('held', { seat: 1 })"); await h.run(0.5); let [p, q] = await all(h, st); assert.deepEqual(p, ['held', 1, 1, false]); assert.deepEqual(p, q); assert.deepEqual(await all(h, 'return T.game.run.cage.held.seat ?? T.party.me'), [1, 1]);

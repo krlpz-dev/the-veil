@@ -30,6 +30,7 @@ const HAS = {
   maudit: { coins: 14, none: 0, trinket: 0, item: 6, good: 34, jewel: 30, bone: 0, page: 16, most: 16, least: 8 },
   voile: { coins: 46, none: 0, trinket: 0, item: 10, good: 20, jewel: 24, bone: 0, most: 16, least: 8 },
   chevalier: { coins: 0, none: 0, trinket: 0, item: 0, good: 55, jewel: 45, bone: 0, most: 20, least: 10 },
+  hanged: { coins: 0, none: 0, jewel: 1, most: 14, least: 8 },                                                                        // his rings (tree.js)
   walled: { coins: 14, none: 0, trinket: 0, item: 26, good: 60, bone: 0, most: 9 },
   // what somebody has hidden (src/world/caches.js): there is always something in it. hoard: the best of what is in a chest
   bones: { coins: 62, none: 0, trinket: 14, item: 8, jewel: 12, bone: 4, most: 7, least: 1 },

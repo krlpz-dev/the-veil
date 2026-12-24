@@ -151,7 +151,7 @@ export class Game {
     const { hero, relics, growth, magic, director, phys } = this.ctx;
     this.ctx.time += h;
     this.run.wind.step(h); hero.step(h * this.haste);
-    relics.step(h); growth.step(h); magic.step(h); this.run.rift.step(h); this.run.circle.step(h); this.run.crown.step(h); this.run.plateau.step(h); this.run.tracks.step(h); this.run.vigil.step(h); this.run.cage.step(h); this.run.brawl.step(); this.run.pack.step(h); this.run.trader.step(); this.run.meets.step(); this.run.fires.step(h); this.ctx.wounds.step();
+    relics.step(h); growth.step(h); magic.step(h); this.run.rift.step(h); this.run.circle.step(h); this.run.crown.step(h); this.run.plateau.step(h); this.run.tracks.step(h); this.run.vigil.step(h); this.run.cage.step(h); this.run.brawl.step(); this.run.pack.step(h); this.run.tree.step(h); this.run.trader.step(); this.run.meets.step(); this.run.fires.step(h); this.ctx.wounds.step();
     director.step(h); this.ctx.mind.step(h);
     phys.step(h); this.ctx.net?.step(h);
     if (hero.alive && hero.light <= 0) this.dying();

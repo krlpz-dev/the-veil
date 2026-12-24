@@ -192,7 +192,7 @@ export class Sprites {
     // One material for the things of everywhere, one for those of the land: the same but for the picture.
     const own = () => Object.assign({}, this.uniforms, { uPropC: { value: null }, uPropN: { value: null }, uTexel: { value: [1, 1] } });
     this.books = [this.uniforms, own()].map((uniforms, i) => {
-      const material = new ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG(blood), side: 2 }), live = new Batch(material, 16);      // live: the few that move or vanish
+      const material = new ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG(blood), side: 2 }), live = new Batch(material, MOVING);      // live: the few that move or vanish
       for (const k in live.a) live.a[k].setUsage(DynamicDrawUsage);
       live.mesh.renderOrder = 19; live.mesh.name = i ? 'live sprites of the land' : 'live sprites'; return { uniforms, material, live, batch: null };
     });
@@ -229,7 +229,7 @@ export class Sprites {
   // One sprite that belongs to somebody: { x, z, y, s, alpha, own, turn, visible, remove() }. own: how much it shines by itself, 0..1. turn: how far it leans to our left, in radians.
   sprite(id, x, z, { s = 1, flip = false, y = 0, alpha = 1, wall, own = 0 } = {}) {
     const o = { id, x, z, y, s, flip, alpha, wall, own, turn: 0, visible: true, remove: () => { const i = this.alive.indexOf(o); if (i >= 0) this.alive.splice(i, 1); } };
-    if (this.alive.length < 16) this.alive.push(o);
+    if (this.alive.length < MOVING) this.alive.push(o);
     return o;
   }
   update(dt, time) {
@@ -248,6 +248,7 @@ export class Sprites {
   }
 }
 
+const MOVING = 40;                                       // how many of them can move at once: a great oak and all who hang from it (src/game/tree.js)
 const LOW_THING = 1.7, NO_SPAN = [0, 0];                // metres: what is higher (a tree, a house) keeps its own shadow
 // Rectangles of env.json in the form the cards want.
 export function propRects(env, W, H, names) {
