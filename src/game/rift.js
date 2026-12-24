@@ -35,7 +35,7 @@ export class Rift {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.sure = false; this.heard = new Set(); this.reset(1); }                    // sure: for whoever wants to see one (?rift=1)
   // A new life. seed: of the run.
   reset(seed) { this.seed = seed; this.lack = 0; this.said = new Set(); this.clear(); }
-  clear() { this.state = 'none'; this.map = null; this.t = 0; this.level = -1; this.walk = this.wide = this.lift = 0; this.felt = 0; this.wet = 0; this.under = false; this.given = false; this.rest = 0; this.up = []; this.told = []; this.line = null; this.stood = new WeakMap(); this.gone = new WeakSet(); this.ctx.stage?.fx?.rift?.close?.(); }
+  clear() { this.state = 'none'; this.map = null; this.t = 0; this.level = -1; this.walk = this.wide = this.lift = 0; this.felt = 0; this.wet = 0; this.under = false; this.given = false; this.rest = 0; this.up = []; this.told = []; this.line = null; this.stood = new WeakMap(); this.gone = new WeakSet(); this.hold = null; this.ctx.stage?.fx?.rift?.close?.(); }
   get fx() { return this.ctx.stage?.fx?.rift; }
   get leads() { const { net } = this.ctx; return !net?.busy || net.leads; }
   get open() { return this.state === 'open'; }
@@ -119,11 +119,15 @@ export class Rift {
     for (const e of enemies) if (e.alive && !e.strings && Math.hypot(e.x - map.x, e.z - map.z) < map.r) e.stun?.(0.5, 'stagger');
     this.says('opens'); run.hunt.left = Math.max(run.hunt.left, 16);
   }
+  // One that was there before him, and that others keep where it is (circle.js): how high it stands is theirs to say, it takes nobody by itself, and as long as it is shut there is nothing in it for him.
+  holds(x, z, seed, r, level) {
+    this.clear(); this.rng = makeRng(seed); this.shape(seed, r); this.map.lay(x, z, (a, b) => this.soil(a, b)); Object.assign(this, { x, z, state: 'open', t: 60, walk: 12, wide: WIDE, lift: 1, level, hold: { to: level, shut: true } }); this.fx?.open?.(this.map); this.fx?.now?.(this.walk, this.wide, this.level, this.lift); this.hums();
+  }
   // How deep it is there, in metres from its shore. 0: dry.
   depth(p) { return this.state === 'open' && this.level > 0 ? Math.max(0, this.map.depth(p.x, p.z, this.level)) : 0; }
 
   stands(dt) {
-    const { hero, enemies, mind, director, things } = this.ctx, q = 1 - Math.exp(-9 * dt), u = clamp((this.t - 0.25) / RISES); this.walk += (12 - this.walk) * q; this.wide += (WIDE - this.wide) * q; this.lift += (1 - this.lift) * q; this.level = FULL * (1 - (1 - u) ** 2.1) * (1 + CREEPS * (1 - Math.exp(-this.t / SLOWLY)));
+    const { hero, enemies, mind, director, things } = this.ctx, q = 1 - Math.exp(-9 * dt), u = clamp((this.t - 0.25) / RISES); this.walk += (12 - this.walk) * q; this.wide += (WIDE - this.wide) * q; this.lift += (1 - this.lift) * q; this.level = FULL * (1 - (1 - u) ** 2.1) * (1 + CREEPS * (1 - Math.exp(-this.t / SLOWLY))); if (this.hold) this.level = this.hold.at = damp(this.hold.at ?? this.hold.to, this.hold.to, 0.9, dt);
     // he. What he has on has already been in there: it does not hold him, and it wants nothing from him
     if (things.black) { this.wet = 0; if (hero.alive && this.depth(hero) > SHALLOW) hero.mire = Math.min(hero.mire, VEILED.mire); }
     else if (hero.alive && !hero.iframe && this.depth(hero) > SHALLOW) {
@@ -131,12 +135,12 @@ export class Rift {
       if (this.wet > GRACE) { hero.light = Math.max(Math.min(hero.light, LEAST), hero.light - COLD * dt); mind.takes(DAZE * dt); mind.keeps(FOREVER * dt); }
     } else this.wet = Math.max(0, this.wet - dt * 2);
     // those who still walk: whoever comes from there is at home in it
-    for (const e of enemies) {
+    if (!this.hold) for (const e of enemies) {
       if (!e.alive || e.strings || e.y < -0.3 || e.hunter || this.depth(e) < SHALLOW) continue; e.mud = Math.min(e.mud, HOLDS); const t = (this.stood.get(e) || 0) + dt; this.stood.set(e, t);
       if (t > TAINTS && KIN[e.kin]) { this.taints(e); this.tell({ w: 'black', n: e.nid }); }
     }
     // those who do not
-    if (this.leads && !this.run.leaving && director.alive < 10 && this.up.length < this.many) { if ((this.rest -= dt) <= 0) for (const o of this.dead()) { const p = this.lies(o); if (this.map.depth(p.x, p.z, this.level) < COVERS) continue; const t = (this.stood.get(o) || 0) + dt; this.stood.set(o, t); if (t > DROWNS) { this.rest = this.rng.range(...BETWEEN); this.takes(o); break; } } }
+    if (this.leads && !this.hold && !this.run.leaving && director.alive < 10 && this.up.length < this.many) { if ((this.rest -= dt) <= 0) for (const o of this.dead()) { const p = this.lies(o); if (this.map.depth(p.x, p.z, this.level) < COVERS) continue; const t = (this.stood.get(o) || 0) + dt; this.stood.set(o, t); if (t > DROWNS) { this.rest = this.rng.range(...BETWEEN); this.takes(o); break; } } }
     for (const c of this.up) this.comes(c, dt); this.lines(dt);
   }
   // Whoever is in it has a line around him: there is nothing behind him to see him against.
@@ -167,7 +171,7 @@ export class Rift {
   // ---- what he puts in it ----------------------------------------------------------------------------------------------
   // Its shore, on the way from him to the middle.
   shore() { const { hero, director, world } = this.ctx, { map } = this, a0 = yawOf(hero.x - map.x, hero.z - map.z), on = (a) => { const d = map.shore(a, this.level) + REACH; return { x: map.x + Math.sin(a) * d, z: map.z + Math.cos(a) * d }; }; for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) { const p = on(a0 + k); if (director.kit.onFloor(p.x, p.z, world)) return p; } return on(a0); }
-  get offers() { return this.open && this.t > RISES * 0.8 && !this.given && !this.run.marks.held.has('rift'); }
+  get offers() { return this.open && this.t > RISES * 0.8 && !this.given && !this.hold?.shut && !this.run.marks.held.has('rift'); }
   // What there is in it for his hand: his calls, if one of them has been used, or a bone if he knows none.
   get calls() { const { magic } = this.ctx, l = magic.known; return !l.length ? 'bone' : l.some((t) => t.uses < magic.most(t.id)) ? 'spells' : null; }
   // The cape he has on, as long as it has a colour.

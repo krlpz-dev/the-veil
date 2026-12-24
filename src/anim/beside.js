@@ -55,6 +55,13 @@ const MADE = {
     const kept = (b) => { low(d, rest, { bow: 33 + b, tilt: 2, head: [40 - b, 3, 2] }); d.hold('R', [-0.10, 0.40, 0.29], [1, 0.05, 0.12], [-0.8, -0.5, -0.4]).push('L', [0.13, 0.415, 0.30], [0, -1, 0.1], [-0.75, 0.05, 0.6], [0.8, -0.5, -0.4]); return d.key(); };
     set.add('gives_kept', { ...film([[0, kept(0)], [2.3, kept(-2.4)], [4.8, kept(0)]], 4.8), loop: true }, FPS);
   },
+  // One of those who stand in a ring (game/circle.js). His head has fallen back, his mouth is open to the sky, nothing holds his arms any more. All of them go from one foot to the other in the same time: they were born in the same instant, and the clip is the same.
+  sways(set, asset) {
+    const d = new Dummy(asset), up = stands(d, set), T = 4.6;
+    const at = (u) => { const a = Math.sin(u * 2 * Math.PI), l = Math.sin(u * 2 * Math.PI - 0.8), b = Math.cos(u * 4 * Math.PI); up({ x: 0.06 * a, y: -0.03 - 0.008 * b, bow: -9 - 1.5 * b, twist: 3 * a, lean: -5 * a, head: [-40 + 2 * b, 0, 5 * l] }); hangs(d, 'R', -0.27 + 0.06 * a - 0.09 * l, 0.70, -0.04); hangs(d, 'L', 0.27 + 0.06 * a - 0.09 * l, 0.70, -0.04); return d.key(); };
+    set.add('sways_out', { ...film(Array.from({ length: 13 }, (_, i) => [(i / 12) * T, at((i % 12) / 12)]), T), loop: true }, FPS);
+    set.add('sways_kept', { ...film([[0, at(0)], [T, at(0)]], T), loop: true }, FPS);
+  },
   // An old man counts on the fingers of his left hand. He gets to the end, it is not right, he begins again. Afterwards his hands have nothing left to count.
   counts(set, asset) {
     const d = new Dummy(asset), up = stands(d, set), BEATS = 5, BEAT = 0.52, keys = [];

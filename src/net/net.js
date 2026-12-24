@@ -19,6 +19,8 @@ const WAITS = 2.6, SHARE = 0.5, WIDE = 0.62;                                    
 const MORE = 0.4, HARDER = 0.5, ALONE = new Set(['noble', 'abomination', 'geant', 'maudit', 'voile', 'chevalier', 'precedent', 'loup', 'sanglier']);      // for each one more of them: how many more dead, how much longer the great ones last
 const SMALL = (o) => { const r = {}; for (const k in o) { const v = o[k]; if (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'boolean' || typeof v === 'string') r[k] = v; } return r; };
 const xyz = (p) => (p ? [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)] : [0, 0, 0]), of3 = (a) => ({ x: a[0], y: a[1], z: a[2], set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
+// One more in the ring (game/circle.js): between two of them, a step behind if somebody is there already.
+const between = (s, { marks: { circle: c }, spawns }) => { const ring = spawns.filter((q) => q.trance), a = Math.atan2(s.x - c.x, s.z - c.z), r = Math.hypot(s.x - c.x, s.z - c.z), at = (b, k) => ({ x: c.x + Math.sin(b) * k, z: c.z + Math.cos(b) * k }); let best = null, top = -1; for (let i = -4; i < 5; i++) for (const k of [r, r - 0.7]) { const p = at(a + i * 0.26, k), m = Math.min(...ring.map((q) => Math.hypot(q.x - p.x, q.z - p.z))) - Math.abs(i) * 0.02 - (k < r ? 0.1 : 0); if (m > top) { top = m; best = p; } } return { ...s, ...best, yaw: Math.atan2(c.x - best.x, c.z - best.z) }; };
 const RESULT = ['kind', 'dmg', 'sever', 'crit', 'truth', 'kill', 'power', 'stop', 'heavy', 'corpse', 'void', 'burst', 'bite', 'through', 'spell', 'burn'], brief = (r) => { const o = {}; for (const k of RESULT) if (r?.[k] !== undefined && r[k] !== null && r[k] !== false) o[k] = r[k]; return o; };
 
 export class Net {
@@ -54,7 +56,7 @@ export class Net {
   crowd(build) {
     const n = this.size - 1; if (n < 1 || build.crowd || !build.spawns?.length) return; build.crowd = n; const rng = makeRng(hash(build.seed || 0, 91)), L = build.spawns, plain = L.filter((s) => !ALONE.has(s.type) && !s.still);
     for (const s of L) if (ALONE.has(s.type)) s.hp = (s.hp ?? ENEMIES[s.type].hp) * (1 + HARDER * n);
-    const more = Math.min(plain.length * n, Math.round(plain.length * MORE * n)); for (const s of rng.shuffle([...plain, ...plain]).slice(0, more)) { const a = rng.range(0, Math.PI * 2), q = this.floor(build, s.x + Math.sin(a) * 1.3, s.z + Math.cos(a) * 1.3, s); L.push({ ...s, x: q.x, z: q.z, yaw: s.yaw + rng.range(-0.7, 0.7) }); }
+    const more = Math.min(plain.length * n, Math.round(plain.length * MORE * n)); for (const s of rng.shuffle([...plain, ...plain]).slice(0, more)) { if (s.trance) { L.push(between(s, build)); continue; } const a = rng.range(0, Math.PI * 2), q = this.floor(build, s.x + Math.sin(a) * 1.3, s.z + Math.cos(a) * 1.3, s); L.push({ ...s, x: q.x, z: q.z, yaw: s.yaw + rng.range(-0.7, 0.7) }); }
   }
   floor(build, x, z, or) { const { kit } = this.ctx, w = this.ctx.world, f = kit.floorAt(x, z, w); if (f < -0.5) return or; const m = kit.moveCircle(or.x, or.z, 0.35, x - or.x, z - or.z, w, {}); return { x: m.x, z: m.z }; }
   // They do not all come in by the same foot of ground.
@@ -67,7 +69,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -89,7 +91,7 @@ export class Net {
   }
   on_born({ s, y }, a) {
     const { director, kit } = this.ctx; if (this.find(s.nid)) return; const at = this.epoch; this.pending.set(s.nid, 1);
-    const make = () => { if (at !== this.epoch || !this.pending.delete(s.nid) || this.find(s.nid)) return; this.drop(s.nid); this.coming = { seat: a.seat }; try { const e = director.add(s); director.cleared = false; if (y && !e.hunter) e.emerge(); } finally { this.coming = null; } };
+    const make = () => { if (at !== this.epoch || !this.pending.delete(s.nid) || this.find(s.nid)) return; this.drop(s.nid); this.coming = { seat: a.seat }; try { const e = director.add(s); director.cleared = false; if (y && !e.hunter) e.emerge(); this.ctx.run.circle?.born(e); } finally { this.coming = null; } };
     const wait = kit.bodies?.([s]); if (wait?.then) wait.then(make, () => this.pending.delete(s.nid)); else make();
   }
   // It is not to come any more: it is here, or it has been.
@@ -230,6 +232,8 @@ export class Net {
   on_hunt(m, a) { if (a.seat === this.leader) this.ctx.run.hunt.echo?.(m); }
   // The ground has given way: at the same place for everybody (game/rift.js).
   on_rift(m) { this.ctx.run.rift.echo(m); }
+  // Who goes into it, and what comes out of it (game/circle.js).
+  on_circle(m) { this.ctx.run.circle.echo(m); }
   // What one of them has laid down is there for the others.
   on_left({ i, x, z, l }) { this.ctx.run.marks.lay?.(i, x, z, l); }
   // Whatever there is to be found is there once: a hand goes into it, takes it or lets it go (game/marks.js).

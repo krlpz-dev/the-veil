@@ -21,6 +21,7 @@ export function garrison(d) {
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (d.snow) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
+  if (d.marks.circle) return G.circle();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
   if (node.knight) return G.knight();
   if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
@@ -241,6 +242,14 @@ class Garrison {
     this.add('noble', m.x, m.z, Math.PI, { weapon: 'or', pose: 'kneel', trigger: 'near' });
   }
   // The dead knight, on his knees in the middle of the nave, turned towards whoever comes in. Two of them have stopped beside him: he lets them go past, and he will not let him.
+  // All round the breach, at the same distance from one another, and all of them look at it. Half of them do not have much strength left, and there are fewer of them for whoever has only just begun.
+  circle() {
+    const { d, v } = this, { x, z, r } = d.marks.circle, n = (d.node.step ?? 5) < 4 ? 5 : 7, a0 = v.range(0, TAU);
+    for (let k = 0; k < n; k++) {
+      const a = a0 + (k / n) * TAU + v.range(-0.07, 0.07), q = r + v.range(-0.1, 0.12), X = x + Math.sin(a) * q, Z = z + Math.cos(a) * q; if (!d.reached(X, Z)) continue;
+      const o = { pose: 'sways_out', group: 'circle', weak: k % 2 > 0, weapon: '' }, yaw = yawOf(x - X, z - Z), s = k % 3 === 2 ? this.villager(X, Z, yaw, o) : this.add(k % 3 ? 'frais_f' : 'frais', X, Z, yaw, o); if (s) s.trance = true;
+    }
+  }
   knight() {
     const { d } = this, k = d.marks.knight || d.at(0.5), yaw = yawOf(d.entry.x - k.x, d.entry.z - k.z); if (d.node.foe) d.marks.foe = true;
     this.add('chevalier', k.x, k.z, yaw, { weapon: 'bourreau', pose: 'kneel', trigger: 'near', group: 'nave', look: KNIGHT });

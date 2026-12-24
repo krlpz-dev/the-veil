@@ -69,6 +69,16 @@ export const SCENES = {
     ring(d, 'stele_eye', n, C.x, C.z, C.r * 0.76, C.r * 0.7, r.range(0, 1), { hide: 40, s: r.range(1.05, 1.25) }); wax(d, C.x + C.side * C.r * 0.42, C.z - C.r * 0.5, 1, true);
     if (d.node.kind === 'page') page(d, C, splat);
   } },
+  // They stand round a hole in the ground, and have been standing there for a long time: nothing grows under their feet any more. What they had with them is where they put it down (game/circle.js).
+  cercle: { kinds: [], run(d, C, splat) {
+    const { r } = d, s = C.side, R = 3.1, x = C.x + s * Math.max(0, C.r - R - 0.75), z = C.z, soil = earth(d); d.marks.circle = { x, z, r: R }; d.landmark = { x, z }; d.bare = true;
+    d.alone(x, z, R + 0.7); splat.dab(x, z, R + 0.9, soil, 0.95, d.noise, 1.05); splat.dab(x, z, R * 0.62, 2, 0.5, d.noise, 1.2); d.decal('stain', x, z, 3.4, { alpha: 0.8 });
+    for (let k = 0; k < 9; k++) { const a = (k / 9) * TAU + r.range(-0.1, 0.1); splat.dab(x + Math.sin(a) * R, z + Math.cos(a) * R, 0.6, soil, 1, d.noise, 1.2); } for (const a of [2.2, 4.1]) d.decal('drag_marks', x + Math.sin(a) * (R + 1), z + Math.cos(a) * (R + 1), 2.4, { rot: a, alpha: 0.8 });
+    for (const k of [0, 1, 2, 3, 4, 5]) d.guard({ x: x + Math.sin(k * 1.047) * R, z: z + Math.cos(k * 1.047) * R }, 5); d.reserve(x, z, R + 0.55);
+    for (const [id, a] of [['shoes', 0.5], ['clothes_folded', 0.95], ['bundle', 5.6], ['shoes', 2.5]]) d.set(id, x + s * Math.sin(a) * (R + 1.1), z + Math.cos(a) * (R + 1.1), { gap: 0.1, hide: 40, s: 1 });
+    for (const [a, l] of [[0.75, 1], [2.75, 0], [4.6, 1], [5.9, 0]]) { const p = d.set('candles', x + s * Math.sin(a) * (R + 0.55), z + Math.cos(a) * (R + 0.55), { force: true, hide: 40, s: r.range(0.85, 1) }); if (p && l) { d.light('candles', p.x, p.z, { radius: 5, intensity: 1 }); d.lit = true; } }
+    lamp(d, x - s * (R + 1.3), z - R * 0.9, x + s * R * 0.7, z - R - 1.2, x - s * 0.4, z - R - 1.5);
+  } },
   // An iron cage beside the path. They brought something to sit on.
   gibet: { idea: 'gibet', people: true, kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {
     const s = C.side, p = d.first('cage', [[C.x + s * C.r * 0.3, C.z - C.r * 0.5], [C.x + s * C.r * 0.5, C.z - C.r * 0.42], [C.x + s * C.r * 0.66, C.z - C.r * 0.3]], { s: 1.2, gap: 0.3, hide: 60, flip: s > 0 }); if (!p) { d.landmark = { x: C.x, z: C.z }; return; } d.landmark = p;

@@ -11,7 +11,7 @@ export class Brain {
     this.gap = 0; this.steps = 0; this.walks = false; this.beat = 0; this.drift = 0; this.pace = 1; this.ask = 0; this.stuck = 0; this.dodgeWall = 0; this.wallSide = 1;
   }
   go(state, until = 0) { this.state = state; this.t = 0; this.until = until; const f = this['on_' + state]; if (f) f.call(this); return this; }
-  step(dt) { this.t += dt; if (this.state === 'dormant' && this.e.spawn?.goes) return this.passes(dt); if (this.dims) this.e.body.fade?.(this.dims = 0); this[this.state](dt); }
+  step(dt) { this.t += dt; if (this.state === 'dormant' && this.e.spawn?.goes) return this.passes(dt); if (this.state === 'dormant' && this.e.spawn?.trance) return this.entranced(dt); if (this.dims) this.e.body.fade?.(this.dims = 0); this[this.state](dt); }
 
   // --- events, called by the Enemy
   noticed() { this.go('turn'); }              // it has just understood that you are here
@@ -40,6 +40,11 @@ export class Brain {
     if (!h.alive || e.d > e.radius + h.radius + 0.16 || Math.abs(e.off) > 1.1 || this.shoved) return;
     const u = Math.sin(e.yaw), v = Math.cos(e.yaw), side = e.dx * v - e.dz * u < 0 ? -1 : 1; this.shoved = 0.7;       // on the side where you are, and a little before him
     e.repel(this.bumps ? 6 : 5, this.bumps > 0, side * v * 0.87 + u * 0.5, -side * u * 0.87 + v * 0.5); this.bumps = (this.bumps || 0) + 1; this.ctx.bus.emit('bump', { who: e, hero: h });
+  }
+  // One of the ring (game/circle.js). He sees nobody and hears nothing, he looks at what is above it and sways with the others. When he is called he walks into it, and does not look where he puts his feet.
+  entranced(dt) {
+    const e = this.e, c = this.ctx.build?.marks?.circle; e.rest(); e.eyesTo = 0; e.nerves = 0; if (!c) return;
+    if (!e.called) { e.stop(); e.pose(e.spawn.pose); e.turnTo(Math.atan2(c.x - e.x, c.z - e.z), 0.3); } else if (this.goTo(c.x, c.z, 0.85, dt) < 0.3) e.stop();
   }
   // Lies like the dead. Wakes when you are close enough to be caught.
   lying() { const e = this.e; e.stop(); e.rest(); e.pose(e.sleepPose); }

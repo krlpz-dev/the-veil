@@ -246,3 +246,20 @@ test('the ground gives way at the same place for both of them, whoever it takes 
   await h.run(11, { pace: 3 }); const who = "return [T.game.run.rift.state, T.ctx.enemies.filter((e) => e.spawn.risen).map((e) => [e.nid, e.type, e.hunter]), T.ctx.enemies.filter((e) => e.voided).length, T.game.run.rift.up.length]", [p, q] = await all(h, who); assert.equal(p[0], 'open'); assert.equal(p[1].length, 1); assert.equal(p[2], 1, 'nothing is left of the old one'); assert.deepEqual(p, q);
   await b.do('T.game.run.rift.clear()'); await a.do('T.game.run.rift.welcomes(1)'); await h.run(0.6); const [m, n] = await all(h, 'const r = T.game.run.rift; return [r.state, r.x, r.z, r.t, r.level, r.up.length]'); assert.deepEqual(n.slice(0, 3), m.slice(0, 3)); assert.ok(Math.abs(m[3] - n[3]) < 0.4 && Math.abs(m[4] - n[4]) < 0.02, `${m[3]} ${n[3]}`); assert.equal(n[5], 1);
 }));
+
+test('the ring is the same for all of them: who goes into it, when it is over, and what comes out', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all; try {
+    await all(h, "T.game.run.rare = 'cercle'"); await begin(h); await all(h, "T.game.god = true; T.stand = (d) => { const c = T.game.run.circle.at, o = T.ctx.hero; o.auto = null; o.place(c.x + (T.party.me ? 1 : -1) * 0.5, c.z + d, Math.PI); }; T.stand(6)"); await h.run(0.5);
+    const ring = 'return T.game.run.circle.ring.map((e) => e.nid).sort()', [r, s] = await all(h, ring); assert.ok(r.length > 7, `${r.length}: more of them when they are two`); assert.deepEqual(r, s);
+    const near = await a.do('const c = T.game.run.circle.at; return Math.min(...T.game.run.circle.ring.flatMap((e, i, l) => l.slice(i + 1).map((o) => Math.hypot(o.x - e.x, o.z - e.z))))'); assert.ok(near > 0.62, `${near}`);
+    const state = 'const { circle: c, rift } = T.game.run; return [c.state, c.ring.length, +rift.level.toFixed(1), T.ctx.enemies.filter((e) => e.spawn.many).map((e) => [e.nid, e.y, e.alive])]';
+    await h.run(75, { pace: 3, until: async () => (await a.do('return T.game.run.circle.state')) === 'out' }); await h.run(4); const [p, q] = await all(h, state); assert.equal(p[0], 'out'); assert.equal(p[1], 0); assert.equal(p[3].length, 1); assert.equal(p[3][0][1], 0); assert.deepEqual(p, q);
+    await a.do('T.ctx.enemies.find((e) => e.spawn.many).claim(); T.ctx.enemies.find((e) => e.spawn.many).hp = 0'); await h.run(1); const left = "return T.game.run.marks.list.filter((m) => m.uid === 'circle').map((m) => m.items.map((t) => t.id))", [x, y] = await all(h, left); assert.equal(x.length, 1); assert.equal(x[0].length, 2); assert.deepEqual(x, y); await errors(h);
+  } finally { await h.close(); }
+});
+test('struck by one of them, the ring turns round for all of them', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [, b] = h.all; try {
+    await all(h, "T.game.run.rare = 'cercle'"); await begin(h); await all(h, 'T.game.god = true; const c = T.game.run.circle.at, o = T.ctx.hero; o.auto = null; o.place(c.x + T.party.me, c.z + 6, Math.PI)'); await h.run(1); await b.do('const e = T.game.run.circle.ring[0]; e.claim(); e.hp = 0'); await h.run(3);
+    for (const l of await all(h, 'return [T.game.run.circle.state, T.game.run.circle.ring.length, T.game.run.rift.offers]')) assert.deepEqual(l, ['broken', 0, true]); await errors(h);
+  } finally { await h.close(); }
+});

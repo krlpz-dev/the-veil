@@ -151,7 +151,7 @@ export class Enemy {
     return this.suspicion >= 1;
   }
   notice() {
-    if (this.aware || !this.alive || this.still) return;
+    if (this.aware || !this.alive || this.still || this.sinks) return;
     if (this.strings) { this.ctx.net.rouse(this); return; }
     this.aware = true; this.lying = this.asleep = false; this.suspicion = 1; this.noticedAt = this.now;
     this.eyesTo = 0.8;
