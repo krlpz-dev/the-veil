@@ -1,9 +1,10 @@
 import { reads } from './reach.js';
 
 // The ledge from where one sees the castle of the scholars. It snows, the white wolf sleeps at the edge, and beyond it there is mist.
-// It opens for whoever carries the flame (boons.js) and from whom the void has never kept anything (mind.js): he goes to the edge, looks up, and the castle is there. For anybody else the mist stays shut.
+// It opens for whoever carries the flame (boons.js) and from whom the void has never kept anything (mind.js). As soon as he comes level with the wolf he goes to the edge by himself, looks up, and the castle is there: nobody can walk past it. For anybody else the mist stays shut.
 // Nothing leads here yet: the way up to the castle does not exist. sure: a tester asks for it, 'flame' with the flame in his hands, anything else without it.
-export const EDGE = 1; const PALE = 0.72;                                          // metres: how near the edge he has to be; how much colour the snow leaves
+export const NEAR = 3.4, LEVEL = 2.2;                                             // metres: from there he goes to the edge; or as soon as he is that close to being beside it, wherever he walks
+const PALE = 0.72, WALKS = 2.2, LATE = 5, SLOW = 6;                               // how much colour the snow leaves; metres a second; seconds he has to get there; seconds a slow network has to bring the painting
 export const sees = ({ boons, ctx }) => boons.warm > 0 && ctx.mind.top === 1;
 
 export class Ledge {
@@ -16,12 +17,16 @@ export class Ledge {
 
   enter(build) {
     this.leaves(); const at = build.marks?.ledge; if (!at) return; const { ctx } = this; this.at = at; ctx.stage.post.desat = PALE;
-    this.waits = sees(this.run); if (this.waits) ctx.ui.brings?.('scholars');
+    this.waits = sees(this.run); this.here = false; if (this.waits) Promise.resolve(ctx.ui.brings?.('scholars')).then(() => { if (this.at === at) this.here = true; });
   }
   update() {
-    const { at, run } = this; if (!at || !this.waits) return; const { hero, ui, director } = this.ctx;
-    if (!run.playing || ui.busy || run.co.busy || !hero.alive || hero.phase !== 'free' || director.engaged > 0 || Math.hypot(at.x - hero.x, at.z - hero.z) > EDGE || !sees(run)) return; this.waits = false; run.script(this.rises());
+    const { at, run } = this; if (!at || !this.waits) return; run.eyeAt = 1e9; const { hero, ui, director } = this.ctx;
+    if (!run.playing || ui.busy || run.co.busy || !hero.alive || hero.phase !== 'free' || director.engaged > 0 || !(hero.z < at.z + LEVEL || Math.hypot(at.x - hero.x, at.z - hero.z) < NEAR) || !sees(run)) return; this.waits = false; run.script(this.rises());
   }
-  // He stops, and looks from the wolf up to the castle.
-  *rises() { const { run, at } = this, { hero, ui } = this.ctx; run.hold(); hero.turnTo?.(Math.atan2(at.nx, at.nz)); run.look(at.x + at.nx * 2, at.z + at.nz * 2, 0.6, 1.08); yield 1.1; yield* reads(run, ui.vision({ art: 'scholars', pace: 'rise' }), () => hero.alive && hero.phase === 'free'); run.look(null); run.release(); }
+  // He goes to the edge, stops, and looks from the wolf up to the castle.
+  *rises() {
+    const { run, at } = this, { hero, ui } = this.ctx, from = run.g.time, since = () => run.g.time - from, still = () => hero.alive && hero.phase === 'free'; run.hold(); run.look(at.x + at.nx * 1.2, at.z - 0.4, 0.6, 1.08);
+    hero.auto = { x: at.x, z: at.z, speed: WALKS }; yield () => !still() || Math.hypot(at.x - hero.x, at.z - hero.z) < 0.3 || since() > LATE; hero.auto = null; if (!still()) { run.release(); this.waits = hero.alive; return; }
+    hero.gaze = Math.atan2(at.nx, at.nz); yield 0.7; yield () => this.here || since() > LATE + SLOW; yield* reads(run, ui.vision({ art: 'scholars', pace: 'rise' }), still); hero.gaze = null; run.look(null); run.release();
+  }
 }

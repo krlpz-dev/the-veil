@@ -107,7 +107,7 @@ function edge(d, k) {
   const { r, rim } = d; let ropes = 0;
   for (const p of r.shuffle(rim)) {
     if (d.up(p.x + p.nx * 0.6, p.z + p.nz * 0.6) > 0 || Math.abs(p.z) > d.L / 2 - 3) continue;
-    if (ropes < 2 && Math.abs(p.nx * p.nz) > 0.28 && d.set('ropeposts', p.x - p.nx * 0.42, p.z - p.nz * 0.42, { gap: 0.5, flip: p.nx * p.nz > 0, s: r.range(0.92, 1.02), any: true })) { ropes++; continue; }
+    if (!d.snow && ropes < 2 && Math.abs(p.nx * p.nz) > 0.28 && d.set('ropeposts', p.x - p.nx * 0.42, p.z - p.nz * 0.42, { gap: 0.5, flip: p.nx * p.nz > 0, s: r.range(0.92, 1.02), any: true })) { ropes++; continue; }
     if (r.chance(0.34)) inside(d, r.pick(['grass_a', 'grass_b', 'heather', 'grass_a', 'heather', 'grass_b', 'boulders_b']), p, r.range(0.1, 0.4), { gap: 0.6, s: r.range(0.62, 0.95) });
   }
 }

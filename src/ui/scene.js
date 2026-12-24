@@ -42,9 +42,9 @@ const LOOKS = [0.5, 2.1], TURNS = 0.085, MANY = 9, STITCHES = 5;                
 // round: how thick it is where it goes in, and how far from its middle that is: the water goes round it.  wet: how much of it has gone black, from the end that went in first.  light.  sway: how far its hem moves
 // n, of: which picture of how many, side by side (below zero: seen from the other side).  casts: how dark its shadow is
 const HOLD = { x: 0, y: 0.5, tall: 0, turn: 0, line: null, side: 1, round: [0, 0.07], wet: 0, light: 1, sway: 0, n: 0, of: 1, casts: 1 };
-// A painting is printed in larger dots than the words, and in four inks that are far from each other, like the engravings: one has to see that it is a print, and never take it for a photograph.
+// A painting is printed in dots a little larger than those of the words, and in four inks that are far from each other, like the engravings: one has to see that it is a print, and never take it for a photograph.
 // BROAD: how large a dot is, css px. TONE, GIVES: the four, and the light each of them gives. WAS: the light of the five of the Lady (vapour.js), a painting stays as light as it would be in those. LESS: a little darker than that, there are dots even in what is lit the most.
-const BROAD = 2.2, broad = () => Math.max(grid.k, Math.round(BROAD * grid.dpr));
+const BROAD = 1.6, broad = () => Math.max(grid.k, Math.round(BROAD * grid.dpr));
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t);
 
 const TEXT = /* glsl */`
