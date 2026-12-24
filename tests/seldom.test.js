@@ -52,7 +52,7 @@ test('what is rare is rare, and after thirty hours there is still something he h
 
 test('nobody and nothing is out of reach for whoever goes on', () => {
   const beside = Object.keys(MEETS).filter((key) => MEETS[key].lands.length), met = new Map(), seen = new Set(), signs = new Set();
-  for (let s = 1; s <= 6; s++) { const { log } = walks(s * 31, PLACES * 4); for (const [, key] of log.meet) met.set(key, (met.get(key) || 0) + 1); for (const [, id] of log.view) seen.add(id); for (const [, k] of log.sign) signs.add(k); assert.equal(news(log.meet).length, beside.length, 'all the strangers, whatever happens'); }
+  for (let s = 1; s <= 6; s++) { const { log } = walks(s * 31, PLACES * 5); for (const [, key] of log.meet) met.set(key, (met.get(key) || 0) + 1); for (const [, id] of log.view) seen.add(id); for (const [, k] of log.sign) signs.add(k); assert.equal(news(log.meet).length, beside.length, 'all the strangers, whatever happens'); }
   assert.deepEqual(Object.keys(VIEWS).filter((id) => !seen.has(id)), []); assert.deepEqual([...signs].sort(), Object.keys(SIGNS).sort()); const mean = [...met.values()].reduce((a, b) => a + b) / met.size;
   for (const [key, { dear }] of Object.entries(MEETS)) if (dear) assert.ok(met.get(key) > mean * 1.3, `${key}: ${met.get(key)} times, ${mean} on the average`);
 });

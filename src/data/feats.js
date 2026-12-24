@@ -54,7 +54,7 @@ kin('places', {
 });
 kin('people', {
   met_1: s('face', 'met', 1), met_25: s('face', 'met', 25), people_all: a('face', 'people'), dog_1: s('dog', 'dog', 1), dog_end: s('dog', 'dogend', 1), dame_1: s('dame', 'dame', 1), dame_eau: s('water', 'met.dame_eau', 1),
-  passant_1: s('shoe', 'met.passant', 1), fresque_1: s('ring', 'met.fresque', 1), bell_1: s('tower', 'bell', 1), bell_end: s('house', 'bell_end', 1), crown_1: s('crown', 'crown', 1), crown_end: s('ring', 'crown_end', 1), plateau_1: s('eye', 'plateau', 1), porte_1: s('door', 'met.porte', 1), manteau_1: s('coat', 'met.manteau', 1), moine_1: s('candle', 'met.moine_brule', 1), osselets_1: s('dice', 'met.osselets', 1),
+  passant_1: s('shoe', 'met.passant', 1), fresque_1: s('ring', 'met.fresque', 1), bell_1: s('tower', 'bell', 1), bell_end: s('house', 'bell_end', 1), crown_1: s('crown', 'crown', 1), crown_end: s('ring', 'crown_end', 1), plateau_1: s('eye', 'plateau', 1), traces_1: s('foot', 'traces', 1), porte_1: s('door', 'met.porte', 1), manteau_1: s('coat', 'met.manteau', 1), moine_1: s('candle', 'met.moine_brule', 1), osselets_1: s('dice', 'met.osselets', 1),
   buys_1: s('coin', 'buys', 1), buys_25: s('coin', 'buys', 25), sells_25: s('scales', 'sells', 25), purse_50: t('purse', 'coins', 50), coins_1000: s('coin', 'coins', 1000),
 });
 kin('magic', {

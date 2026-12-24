@@ -754,6 +754,10 @@
       "name": "The dead lie in rows before a sheet on a stand, wrapped in linen.",
       "lines": []
     },
+    "foret_traces": {
+      "name": "The Tracks",
+      "lines": []
+    },
     "village_puits": {
       "name": "A burnt village, still smoking. He climbs out of the well.",
       "lines": [
@@ -3416,6 +3420,10 @@
       "name": "The Whole Village",
       "line": "Outlast everyone the bell has called."
     },
+    "traces_1": {
+      "name": "To the End",
+      "line": "Follow the tracks in the snow and take what was carried away."
+    },
     "plateau_1": {
       "name": "In the Open",
       "line": "Open the chest of the bare plateau."
@@ -3454,6 +3462,7 @@
       "foret_deux": "One against the Other",
       "foret_pupitre": "The Reading by the Wall",
       "foret_absents": "The Wrapped Dead",
+      "foret_traces": "The Trail in the Snow",
       "village_puits": "The Village Well",
       "village_seaux": "The Line of Buckets",
       "village_cave": "The Bolted Cellar",

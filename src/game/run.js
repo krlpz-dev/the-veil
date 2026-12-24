@@ -15,6 +15,7 @@ import { Casket } from './casket.js';
 import { Nave } from './nave.js';
 import { Haul } from './haul.js';
 import { Plateau } from './plateau.js';
+import { Tracks } from './tracks.js';
 import { Threshold } from './threshold.js';
 import { Echoes } from './echoes.js';
 import { Ledge } from './ledge.js';
@@ -53,7 +54,7 @@ export class Run {
     this.co = new Co();                    // clock time: nights, pages, menus
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
-    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.blaze = new Blaze(this); this.wind = new Wind(this); this.nave = new Nave(this); this.bell = new Bell(this); this.haul = new Haul(this); this.crown = new Crown(this); this.plateau = new Plateau(this); this.threshold = new Threshold(this); this.echoes = new Echoes(this); this.ledge = new Ledge(this); this.gate = new Gate(this); this.hall = new Hall(this); this.lake = new Lake(this); this.casket = new Casket(this); this.views = new Views(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.fires = new Fires(this); this.brew = new Brew(this); this.rift = new Rift(this); this.circle = new Circle(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.hound = new Hound(this); this.first = new First(this); this.tally = new Tally(this.ctx);
+    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.blaze = new Blaze(this); this.wind = new Wind(this); this.nave = new Nave(this); this.bell = new Bell(this); this.haul = new Haul(this); this.crown = new Crown(this); this.plateau = new Plateau(this); this.tracks = new Tracks(this); this.threshold = new Threshold(this); this.echoes = new Echoes(this); this.ledge = new Ledge(this); this.gate = new Gate(this); this.hall = new Hall(this); this.lake = new Lake(this); this.casket = new Casket(this); this.views = new Views(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.fires = new Fires(this); this.brew = new Brew(this); this.rift = new Rift(this); this.circle = new Circle(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.hound = new Hound(this); this.first = new First(this); this.tally = new Tally(this.ctx);
     this.tells = this.told = this.heard = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who)), on('cast', (e) => { if (e.bone && e.what === 'sent' && e.hero === this.ctx.hero) this.regard.add(BROKEN); })];
@@ -112,8 +113,8 @@ export class Run {
   nodeAt(step, kind = null, biome = null) {
     const all = this.plan.steps.flat(), near = Math.min(...all.map((q) => Math.abs(q.step - step))), list = all.filter((q) => Math.abs(q.step - step) === near), { sure } = this.meets, fit = (q) => (!kind || q.kind === kind) && (!biome || q.biome === biome), own = (q) => fit(q) && (!sure || !kind || suits(q, sure));
     const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n) && !this.foe && !this.sign && !this.rare) return n;
-    const q = { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: null, budget: undefined, rare: undefined, trader: this.trader.sure && /feu|solitude/.test(kind || n.kind), id: n.id + '*' }, event = PLACES[this.rare];
-    if (event) { for (const k of ['trader', 'precedent', 'knight', 'meet', 'sign']) delete q[k]; return Object.assign(q, { rare: this.rare, biome: event.land, kind: event.kind, scene: event.scene, odd: 0, budget: 0 }); }
+    const q = { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: null, budget: undefined, rare: undefined, trader: this.trader.sure && /feu|solitude/.test(kind || n.kind), id: n.id + '*' }, [rare, deep] = (this.rare || '').split('.'), event = PLACES[rare];
+    if (event) { for (const k of ['trader', 'precedent', 'knight', 'meet', 'sign']) delete q[k]; return Object.assign(q, deep && { deep: +deep }, { rare, biome: event.land, kind: event.kind, scene: event.scene, odd: 0, budget: 0 }); }
     if (sure || this.foe) for (const k of ['trader', 'precedent', 'knight']) delete q[k]; if (sure || q.meet) q.meet = suits(q, sure) ? sure : undefined; if (this.foe) q.foe = this.foe; if (this.foe === 'chevalier') { Object.assign(q, { knight: true, kind: 'solitude', biome: 'ruines', scene: 'colonnade' }); delete q.meet; delete q.sign; } else delete q.knight; if (this.sign) { delete q.meet; delete q.precedent; q.sign = shown(q, this.sign) ? this.sign : undefined; } return q;                     // whom a tester wants to see is there, and nobody else
   }
 
@@ -154,7 +155,7 @@ export class Run {
     g.juice.lead(0, true);
     ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node); this.fires.enter(); this.trader.enter(b, node); this.meets.passes(b); this.meets.enter(b, node);
-    director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.bell.enter(b); this.haul.enter(b); this.crown.enter(b); this.plateau.enter(b); this.threshold.enter(b); this.echoes.enter(b); this.ledge.enter(b); this.gate.enter(b); this.hall.enter(b); this.lake.enter(b); this.casket.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.circle.enter(b); this.hound.enter(b);
+    director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.bell.enter(b); this.haul.enter(b); this.crown.enter(b); this.plateau.enter(b); this.tracks.enter(b); this.threshold.enter(b); this.echoes.enter(b); this.ledge.enter(b); this.gate.enter(b); this.hall.enter(b); this.lake.enter(b); this.casket.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.circle.enter(b); this.hound.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy || node.rare ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
     ctx.bus.emit('zone', { build: b, node }); net?.entered();
   }
@@ -200,11 +201,14 @@ export class Run {
     this.co.run(this.pass(exit, sent));
   }
   // Who follows, what hunts, and the place behind this edge.
-  onward(exit) { const { kit, director } = this.ctx; this.hunt.follow(); const followers = director.followers || [], chased = followers.length > 0 || this.hunt.pack.length > 0, next = this.ledge.after(this.meets.locks(kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level)), chased); return { followers, next: next.rare ? next : this.lake.after(next, chased), pack: this.hunt.pack, near: this.hunt.near }; }
+  onward(exit) {
+    const { kit, director } = this.ctx; this.hunt.follow(); const followers = director.followers || [], chased = followers.length > 0 || this.hunt.pack.length > 0, meant = kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level); if (exit.trail) return { followers: [], next: this.tracks.follows(meant), pack: this.hunt.pack, near: this.hunt.near };
+    const next = this.ledge.after(this.meets.locks(meant), chased); return { followers, next: next.rare ? next : this.lake.after(next, chased), pack: this.hunt.pack, near: this.hunt.near };
+  }
   // sent: the same, already decided for all of them (src/net/net.js).
   *pass(exit, sent) {
     const { ctx, g } = this, { director, kit } = ctx, from = ctx.build?.biome, a = BIOMES[from]?.air;
-    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next(); this.dusk = +((sent?.next || kit.nextNode(this.plan, exit))?.biome !== from); if (a?.kind === 'candle') ctx.audio.stuff?.('breath', { dur: 0.5, gain: 0.2, rate: 1.15 }); if (a?.kind === 'smoke') ctx.audio.stuff?.('gale', { dur: 2.6, gain: 0.2, rate: 0.72, x: -3 });
+    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next(); this.dusk = +((exit.trail ? ctx.build : sent?.next || kit.nextNode(this.plan, exit))?.biome !== from); if (a?.kind === 'candle') ctx.audio.stuff?.('breath', { dur: 0.5, gain: 0.2, rate: 1.15 }); if (a?.kind === 'smoke') ctx.audio.stuff?.('gale', { dur: 2.6, gain: 0.2, rate: 0.72, x: -3 });
     yield* tween(a?.into || INTO, (k) => this.air(k));
     const { followers, next, pack, near } = sent || this.onward(exit); this.hunt.pack = pack; this.hunt.near = near;
     director.leave(); if (this.fallen) this.stands();

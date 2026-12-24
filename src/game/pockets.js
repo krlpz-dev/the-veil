@@ -51,11 +51,16 @@ export const bone = (magic, rng) => { const l = Object.keys(BONES), n = l.filter
 
 // What the Void gives back in one of the great rare places: something that has been in it, and one of their bones. When they are several it is the same for all of them, whatever each of them has already. of: which question this is (run.dice).
 export function given(run, of, most = true, black = true) {
-  const { things, magic } = run.ctx, rng = run.dice(of), was = run.rng, items = []; run.rng = rng; try {
+  const { things, magic } = run.ctx, items = []; dealt(run, of, (rng) => {
     if (most) { const l = IMBUED.filter((id) => id !== 'or' && !RELICS[id]?.alone && !WEAPONS[id]?.poor && (run.shared || (!run.offered.has(id) && !things.has(id)))); if (l.length) { const id = rng.pick(l); run.offered.add(id); items.push(thing(id)); } else items.push(...offer(run, 1, { dark: 9 })); }
     if (black) items.push(bone(run.shared ? null : magic, rng));
-  } finally { run.rng = was; }
-  return items;
+  }); return items;
+}
+// Whatever is drawn in there falls the same way for all of them.
+export function dealt(run, of, draws) { const was = run.rng, rng = (run.rng = run.dice(of)); try { return draws(rng); } finally { run.rng = was; } }
+// What lies in the snow beside the tracks (tracks.js): something to put on, then something nobody leaves behind.
+export function found(run, deep) {
+  const { things } = run.ctx, l = FOUND.filter((id) => !run.offered.has(id) && (run.shared || !things.has(id))); if (deep > 1 || !l.length) return offer(run, 1, { weapon: 0.6, dark: 0 }); const id = run.rng.pick(l); run.offered.add(id); return [thing(id)];
 }
 
 // { coins: n }, { kind, id }, { page: true }, or null. Nothing that he has no place for, except what is worth making some room.

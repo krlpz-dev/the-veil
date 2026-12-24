@@ -22,6 +22,8 @@ export function onWall(d, walls, id, x, y, s = 1, tall = 2, o = null) {
 export const SCENES = {
   // The lake of the White Lady. It is never drawn, and it is not composed round a clearing: src/world/lac.js.
   lac: { kinds: [], run() {} },
+  // The tracks that leave the path, in the snow, and the clearings they go to. Never drawn either: src/world/traces.js.
+  traces: { kinds: [], run() {} },
   // One immense oak. Somebody sat down against it, for a moment.
   chene: { kinds: ['solitude', 'silence', 'embuscade', 'meute'], run(d, C, splat) {
     const { r } = d, s = C.side, id = r.pick(['tree_oak_a', 'tree_oak_b']), f = s < 0;

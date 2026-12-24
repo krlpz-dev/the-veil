@@ -69,10 +69,10 @@ void main() {
     d = (hair - .47 + (load - .5) * .42 - .42 * a * a * a + (vn(vG * 17.) - .5) * .26 + (st - .75) * .5) * .16;
     d = min(min(d, (1. - a) * vE.x), vE.y - .012 - abs(m.y) + .02); thick = .10 + .5 * smoothstep(.55, .85, hair);
   } else if (id < 4.5) {                  // a sole and a heel
-    vec2 q = m + (vec2(vn(m * 30. + sd), vn(m * 30. + sd + 9.)) - .5) * .020;
+    float k = vE.y / .17; m /= k; vec2 q = m + (vec2(vn(m * 30. + sd), vn(m * 30. + sd + 9.)) - .5) * .020;           // drawn for a man, then made as large as whoever walks there
     d = seg(q, vec2(.004, -.005), vec2(-.006, .088), .040, .050);
     d = max(d, .042 - length((q - vec2(0., -.108)) * vec2(1., .85)));
-    d += (vn(m * 38. + sd * 7.) - .5) * .050 * (1.5 - st) - (1. - st) * .020;
+    d += (vn(m * 38. + sd * 7.) - .5) * .050 * (1.5 - st) - (1. - st) * .020; d *= k;
     thick = .25;
   } else if (id < 5.5) {                  // the ground cracks: a crushed heart, broken rays that fork, a piece of a ring
     float R = vE.x, far = length(m), an0 = atan(m.y, m.x);

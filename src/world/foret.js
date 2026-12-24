@@ -11,6 +11,7 @@ import { clues } from './clues.js';
 import { meets, widens } from './meets.js';
 import { overgrow } from './masonry.js';
 import { lac } from './lac.js';
+import { traces } from './traces.js';
 
 const SIZE = { solitude: [17, 35, 40], meute: [18, 37, 44], silence: [17, 29, 34], embuscade: [18, 37, 44], feu: [16.5, 27, 30], page: [16.5, 28, 31], boss: [18, 31, 34], depart: [17, 28, 28] };
 const RADIUS = { solitude: 3.9, meute: 5.3, silence: 4.3, embuscade: 4.8, feu: 4.5, page: 4.2, boss: 6.2, depart: 3.3 };
@@ -21,7 +22,7 @@ const FIGURES = [
 ];
 
 export function foret(node, meta) {
-  if (node.scene === 'lac') return lac(node, meta);
+  if (node.scene === 'lac') return lac(node, meta); if (node.scene === 'traces') return traces(node, meta);
   const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.limit = 129;
   const name = node.scene && SCENES.foret[node.scene] ? node.scene : r.pick(sceneNames('foret', kind)), scene = SCENES.foret[name];
   d.scene = name;

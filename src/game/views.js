@@ -50,7 +50,7 @@ export class Views {
   enter(build) {
     this.came = this.land; this.land = build.biome; this.here = false; this.wish = null; this.kept.clear(); this.scene = null; this.faces(build.spawns);
     if (this.sure && VIEWS[this.sure] && !this.told) { this.told = true; this.wish = Object.assign(this.brings(this.sure), { after: 1, left: 60 }); return; }
-    const herald = HERALDS[this.ctx.node?.rare]; if (herald) { this.here = true; const w = (this.wish = { ...HERALD, art: herald, ready: false }); Promise.resolve(this.ctx.ui.brings?.(herald)).then((r) => { w.ready = r !== null; }, () => {}); return; }
+    const herald = !this.ctx.node?.deep && HERALDS[this.ctx.node?.rare]; if (herald) { this.here = true; const w = (this.wish = { ...HERALD, art: herald, ready: false }); Promise.resolve(this.ctx.ui.brings?.(herald)).then((r) => { w.ready = r !== null; }, () => {}); return; }
     const { marks: m } = build; if (m?.meet || m?.trader || m?.knight || this.ctx.node?.rare) { this.here = true; return; } if (build.kind === 'depart') return;
     const id = build.landmark && this.picks('scene'); if (id) this.scene = this.brings(id); else if (this.came !== this.land && build.kind !== 'silence' && build.kind !== 'feu') this.asks('land');
   }

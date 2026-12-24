@@ -733,6 +733,9 @@
     "foret_absents": {
       "lines": []
     },
+    "foret_traces": {
+      "lines": []
+    },
     "village_puits": {
       "lines": [
         "Vous vous êtes caché dans le puits pendant l’incendie du village."
@@ -3294,6 +3297,10 @@
       "name": "Tout le village",
       "line": "Survivre à tous ceux que la cloche appelle."
     },
+    "traces_1": {
+      "name": "Jusqu’au bout",
+      "line": "Suivre les traces dans la neige et prendre ce qui a été emporté."
+    },
     "plateau_1": {
       "name": "À découvert",
       "line": "Ouvrir le coffre du plateau nu."
@@ -3332,6 +3339,7 @@
       "foret_deux": "L’un contre l’autre",
       "foret_pupitre": "La lecture au pied du mur",
       "foret_absents": "Les morts enveloppés",
+      "foret_traces": "La piste dans la neige",
       "village_puits": "Le puits du village",
       "village_seaux": "La chaîne des seaux",
       "village_cave": "La cave verrouillée",
