@@ -7,7 +7,7 @@ import { Flow } from '../src/world/flow.js';
 import { planRun } from '../src/world/plan.js';
 import { PACE } from '../src/game/ai/suiveur.js';
 import { ROAD } from '../src/data/seldom.js';
-import { makeGame } from './harness.js';
+import { Bot, makeGame, play } from './harness.js';
 
 
 const DT = 1 / 60, road = (node) => (node.rare === 'derriere' || node.step === 5 ? generateZone({ ...node, scene: 'derriere', kind: 'meute' }) : generateZone(node));
@@ -47,4 +47,11 @@ test('his hand: nearly everything, once, then he waits, and nothing is given by 
 test('in some lives only, once, in the ruins, and not again before ten others', () => {
   let n = 0; for (let s = 1; s <= 300; s++) { const l = planRun(s, { runs: 3, deaths: 3 }).steps.flat().filter((q) => q.rare === 'derriere'); assert.ok(l.length < 2); if (l.length) { n++; assert.deepEqual([l[0].biome, l[0].scene, l[0].kind], ['ruines', 'derriere', 'meute']); } } assert.ok(n > 5 && n < 60, `${n} of 300`);
   for (let s = 1; s <= 300; s++) assert.ok(!planRun(s, { runs: 8, deaths: 3, road: { ...ROAD, lives: { 'place.derriere': 3 } } }).steps.flat().some((q) => q.rare === 'derriere'));
+});
+
+test('nobody has to fight him: whoever walks on gets out, with him behind', async () => {
+  for (const [i, seed] of [1351274248, 1002, 1014, 1020, 1032].entries()) {
+    const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {} } }); g.run.rare = 'derriere'; g.run.prepare({ seed, step: 7, weapon: 'epee' }); g.run.open(); g.god = true; const b = g.ctx.build; assert.equal(b.scene, 'derriere');
+    const t = await play(g, new Bot(g, ['decent', 'beginner'][i % 2], i), { max: 180, until: () => g.ctx.build !== b, each: () => { g.ctx.hero.light = g.ctx.hero.maxLight || 3; } }); assert.ok(g.ctx.build !== b, `seed ${seed}: still there after ${t.toFixed(0)} s`); g.dispose();
+  }
 });
