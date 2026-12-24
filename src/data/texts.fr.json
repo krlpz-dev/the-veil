@@ -29,6 +29,7 @@
     "equip": "Équiper",
     "stow": "Ranger",
     "drop": "Jeter",
+    "brew": "Préparer",
     "leave": "Laisser",
     "keep": "Garder",
     "all": "Tout garder",
@@ -1735,12 +1736,17 @@
     "herbs": {
       "name": "Herbes amères",
       "line": "",
-      "effect": "Elles referment une blessure, puis rendent lentement de la vie et du souffle."
+      "effect": "Elles referment une blessure, puis rendent lentement de la vie et du souffle. Trois herbes et une fiole vide font une potion de soin."
     },
     "flask": {
-      "name": "Flacon de terre",
+      "name": "Potion de soin",
       "line": "",
-      "effect": "Il rend plus de la moitié de votre vie si vous vous arrêtez pour boire."
+      "effect": "Elle rend plus de la moitié de votre vie si vous vous arrêtez pour boire."
+    },
+    "vial": {
+      "name": "Fiole vide",
+      "line": "",
+      "effect": "Avec trois herbes amères, elle permet de faire une potion de soin."
     },
     "salve": {
       "name": "Pot d’onguent",

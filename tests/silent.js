@@ -72,7 +72,7 @@ export class SilentUI {
     for (const t of items.slice(0, items.length - (this.leaves || 0))) { const yes = this.choose ? this.choose(t) : true; if (yes === false) leave(t); else if (yes !== null && finds(t)) keep(t); }
   }
   // Sees what he has carried piece by piece become one thing.
-  async joins({ of, whole, place }) { if (!whole?.id || !place || of.length < 2) throw new Error('nothing to join'); this.log.push(`joins:${of.map((t) => t.id).sort()}:${whole.id}:${place}`); await null; }
+  async joins({ of, whole, makes, asks, place = makes && 'asked' }) { if (makes && of.length > 1) { this.log.push(`brews:${asks ? 'asked' : 'sure'}`); await null; if (!asks || this.brews !== false) makes(); return; } if (!whole?.id || !place || of.length < 2) throw new Error('nothing to join'); this.log.push(`joins:${of.map((t) => t.id).sort()}:${whole.id}:${place}`); await null; }
   // Kneels down in front of whoever sells. `deal`: what is done there with his page.
   async trade(o) { this.log.push('trade'); for (const w of o.wares) if (!(w.cost > 0) || !w.t.id) throw new Error('sold for nothing'); await this.deal?.(o); }
   // What he sees when he comes in: nothing is asked.

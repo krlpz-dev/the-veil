@@ -29,6 +29,7 @@
     "equip": "Equip",
     "stow": "Stow",
     "drop": "Drop",
+    "brew": "Brew",
     "leave": "Leave",
     "keep": "Keep",
     "all": "Take all",
@@ -1855,12 +1856,17 @@
     "herbs": {
       "name": "Bitter Herbs",
       "line": "",
-      "effect": "They close a wound, then slowly give back some life and your breath."
+      "effect": "They close a wound, then slowly give back some life and your breath. Three herbs and an empty vial make a healing potion."
     },
     "flask": {
-      "name": "Clay Flask",
+      "name": "Healing Potion",
       "line": "",
       "effect": "It gives back more than half of your life if you stop to drink."
+    },
+    "vial": {
+      "name": "Empty Vial",
+      "line": "",
+      "effect": "With three bitter herbs, it makes a healing potion."
     },
     "salve": {
       "name": "Pot of Salve",

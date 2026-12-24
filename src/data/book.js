@@ -11,7 +11,7 @@ import { WEAPONS } from './weapons.js';
 import { GEAR } from './wear.js';
 import { RELICS } from './relics.js';
 import { JEWELS } from './jewels.js';
-import { ITEMS, LAID, PIECES, TRINKETS } from './items.js';
+import { ITEMS, LAID, PIECES, TRINKETS, VESSELS } from './items.js';
 import { BONES, LIT, SPELLS } from './spells.js';
 import { CARDS } from './cards.js';
 
@@ -35,7 +35,7 @@ export const CHAPTERS = [
   things('gear', Object.keys(GEAR).filter((k) => GEAR[k].worth > 0), (k) => T.GEAR[k]),
   things('relics', Object.keys(RELICS).filter((k) => !JEWELS[k]), (k) => T.RELICS[k]),
   { id: 'jewels', of: 'thing', list: list('jewels', Object.keys(JEWELS), (k) => T.RELICS[k], () => ({ jewel: true })) },
-  things('items', [...Object.keys(ITEMS), ...Object.keys(PIECES), ...Object.keys(LAID), ...Object.keys(TRINKETS)], (k) => T.ITEMS[k] || T.PIECES[k] || T.TRINKETS[k]),
+  things('items', [...Object.keys(ITEMS), ...Object.keys(VESSELS), ...Object.keys(PIECES), ...Object.keys(LAID), ...Object.keys(TRINKETS)], (k) => T.ITEMS[k] || T.PIECES[k] || T.TRINKETS[k]),
   { id: 'spells', of: 'spell', list: list('spells', Object.keys(SPELLS), (k) => T.SPELLS[k], () => ({})) },
   things('bones', Object.keys(BONES), (k) => T.BONES[k]),
   { id: 'cards', of: 'card', list: list('cards', Object.keys(CARDS), (k) => T.CARDS[k], (k) => ({ art: CARDS[k].art })) },

@@ -88,6 +88,8 @@ function casket(open) {
 }
 const MAKE = {
   flask: () => shape(...wheel([[0, -0.085, DARK], [0.036, -0.085, DARK], [0.052, -0.05, CLAY], [0.056, -0.005, CLAY], [0.045, 0.04, CLAY], [0.02, 0.068, DARK], [0.016, 0.1, CLAY], [0.024, 0.108, PALE], [0.012, 0.108, DARK]])),
+  // the same without its cork: one sees the dark in its neck
+  vial: () => shape(...wheel([[0, -0.085, DARK], [0.036, -0.085, DARK], [0.052, -0.05, CLAY], [0.056, -0.005, CLAY], [0.045, 0.04, CLAY], [0.02, 0.068, CLAY], [0.016, 0.088, CLAY], [0.025, 0.096, PALE], [0.013, 0.094, DARK], [0, 0.07, DARK]])),
   salve: () => shape(...wheel([[0, -0.03, DARK], [0.04, -0.03, DARK], [0.05, 0.0, CLAY], [0.045, 0.028, CLAY], [0.05, 0.034, PALE], [0.04, 0.036, PALE], [0, 0.03, FAT]])),
   bandage: () => shape(...wheel([[0, -0.05, PALE], [0.036, -0.05, PALE], [0.04, -0.03, LINEN], [0.04, 0.03, LINEN], [0.036, 0.05, PALE], [0.012, 0.05, DARK]])),
   herbs: () => shape(...leaves(11, 0.17)),

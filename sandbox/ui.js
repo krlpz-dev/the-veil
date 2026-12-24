@@ -7,6 +7,7 @@ import { UI } from '../src/ui/ui.js';
 import { Input } from '../src/core/input.js';
 import { AudioBox } from '../src/audio/audio.js';
 import { Things, thing } from '../src/game/things.js';
+import { BREWS } from '../src/data/items.js';
 import { Growth } from '../src/game/growth.js';
 import { Wounds } from '../src/game/wounds.js';
 import { Profile } from '../src/game/profile.js';
@@ -43,7 +44,7 @@ function somebody({ give = ['casque', 'dent', 'fiole', 'bague', 'cloche', 'corde
   const ctx = { hero: man, bus, enemies: [], relics: { apply() {}, wear() {}, maxLight: 1, ignite() {}, burning: () => false } }, rng = { next: Math.random }; ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.wounds = new Wounds(ctx); const { growth, things, wounds } = ctx;
   growth.give = (v) => { man.light = Math.min(1, man.light + v); }; for (const part of hurt) wounds.opens({ hero: man, bite: 0.3, contact: { seg: SEGS[part] } });
   for (const id of give) things.accept(thing(id)); things.fresh.clear(); Object.assign(growth.n, learn); for (const id in cards) growth.cards.set(id, cards[id]); growth.count(); growth.level = 3 + owed; growth.xp = 1.2; growth.owed = owed; if (three) growth.choices = three; growth.part.strength = 1.4;
-  return (ui.who = { things, growth, get light() { return man.light; }, wounds: wounds.list, heals: (t) => wounds.heals(t), treat: (t, o) => wounds.treats(t, o), drop: (p) => !!things.drops(p), here: true, sealed, waits: false, draw: () => growth.offer(rng), take: (id) => growth.take(id), power: (id) => growth.use(id), at: () => ({ x: innerWidth / 2, y: innerHeight * 0.52 }) });
+  return (ui.who = { things, growth, get light() { return man.light; }, wounds: wounds.list, heals: (t) => wounds.heals(t), treat: (t, o) => wounds.treats(t, o), drop: (p) => !!things.drops(p), brews: (t) => BREWS.flask.of.includes(t.id) && !!things.brews('flask'), brew: () => say('brews'), here: true, sealed, waits: false, draw: () => growth.offer(rng), take: (id) => growth.take(id), power: (id) => growth.use(id), at: () => ({ x: innerWidth / 2, y: innerHeight * 0.52 }) });
 }
 
 const finds = [['relic:main'], ['weapon:epee', 'wear:coat', 'wear:boots', 'wear:hood', 'item:herbs'], ['weapon:fourche'], ['item:flask'], ['trinket:letter'], ['weapon:or', 'relic:page', 'item:salve']], items = (l) => l.map((s) => { const [kind, id] = s.split(':'); return { kind, id }; });
@@ -62,6 +63,7 @@ const SHOW = {
   whisper: (o = {}) => ui.whisper(o.text || texts.HUNT.signs[turn++ % texts.HUNT.signs.length], { dur: 2.4, ...o }),
   take: (o = {}) => { somebody(o); const { things } = ui.who, at = (x, y) => () => ({ x: innerWidth * x, y: innerHeight * y }); return ui.take({ items: items(o.items || finds[turn++ % finds.length]), from: at(0.6, 0.66), to: at(0.45, 0.62), finds: (t) => things.finds(t), beside: (t) => things.beside(t), keep: (t) => things.accept(t) !== null, leave: (t) => say(`thrown away: ${t.id}`) }); },
   page: async (o = {}) => { const yes = await ui.page(); const r = !yes ? 'refused' : o.result || ['won', 'lost', 'spent'][turn++ % 3]; await ui.pageResult(r); return r; },
+  brew: (o = {}) => { somebody({ give: ['herbs', 'herbs', 'herbs', 'vial'], ...o }); const { things } = ui.who; return ui.joins({ of: things.brews('flask'), whole: thing('flask'), asks: !o.sure, makes: () => things.brew('flask') }); },
   death: (o = {}) => { const n = o.n ?? deaths++; return ui.death({ places: n % 8, kills: n * 2, ...o }); }, gone: () => ui.gone(),
   ending: (o) => ui.ending({ depth: 0, ...o }),
   hold: () => { ui.who = null; return ui.hold(); },

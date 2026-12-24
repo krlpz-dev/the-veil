@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cuts what was painted after the first three engravings of the tomb (tools/ui_tomb.py): armour, furs, veils, and the pictures of them, of the jewels and of the weapons.
 
-    python3 tools/ui_worn.py FOLDER_WITH_THE_ORIGINALS [worn|things|jewels]
+    python3 tools/ui_worn.py FOLDER_WITH_THE_ORIGINALS [worn|things|jewels|vial]
 
 Each garment was painted on effigy_b.png itself, whose stone stays the same to the dot: what is not alike any more is the garment. One can lay it on any other.
 To be run after ui_tomb.py and ui_things.py, on what they have made: dress.webp and tomb.json, then things.webp, arms.webp, things.json and one plate or large picture for each.
@@ -85,8 +85,9 @@ SHEETS = [('relics', 4, 4, ['chapel', 'bassinet', None, 'diademe', 'croc', None,
           ('bones', 5, 3, ['bone_' + i if i else None for i in ('tear', 'thread', 'noon', 'rubbed', 'cloth', 'hush', 'flame', 'pyre', 'wave', 'step', 'leech', 'double', 'knot', 'hands', None)])]
 JEWELS = [('jewels', 4, 3, [None, None, None, None, None, 'pendentif', None, None, 'bracelet', None, None, None]),           # the corrupted ones (src/data/jewels.js), painted after all the others: by themselves
           ('jewels2', 3, 3, ['bandeau', 'pendant', None, 'perles', 'medaillon', None, 'sceau', 'fibule', 'chapelet']), ('jewels3', 2, 1, ['camee', 'epingle'])]
+VIAL = [('vial', 1, 1, ['vial'])]                                                                        # made out of the painted flask by tools/ui_vial.py
 HOLLOW = {'bandeau', 'pendant', 'perles', 'medaillon', 'sceau', 'bracelet', 'fibule', 'chapelet', 'diademe', 'collier', 'torque', 'chevaliere', 'cuivre', 'argent', 'jonc', 'boucle', 'greaves', 'jambieres', 'blackboots', 'breeches', 'chausses', 'bone_noon', 'bone_hush', 'bone_double', 'bone_rubbed', 'bone_tear', 'bone_hands', 'bone_wave', 'bone_leech'}      # one sees through them, or between them
-WEAR = [i for n, _, _, l in SHEETS if n[:4] in ('wear', 'bone') for i in l if i and i != 'heaume']            # their page is in large/
+WEAR = [i for n, _, _, l in SHEETS if n[:4] in ('wear', 'bone') for i in l if i and i != 'heaume'] + ['vial']            # their page is in large/
 # The weapons, point down, from left to right, and how tall each is beside the others, of 975 (ui_things.py). They were painted over the models of the game: what one sees here is what he holds.
 ARMS = {'arms_1': {'courte': 500, 'espadon': 880, 'fauchon': 590, 'estoc': 850, 'stylet': 370, 'coutelas': 400, 'longue': 860}, 'arms_2': {'bourreau': 800, 'flamberge': 880, 'crochue': 620, 'obsidienne': 838, 'echarde': 390, 'givre': 860},
         'arms_3': {'masse': 620, 'marteau': 740, 'pic': 580, 'etoile': 720, 'barbue': 780, 'couperet': 790}, 'arms_4': {'epieu': 880, 'hallebarde': 880, 'vouge': 880, 'aiguillon': 880, 'bardiche': 860, 'pertuisane': 880}}
@@ -147,3 +148,4 @@ if __name__ == '__main__':
     if 'worn' in what: worn(sys.argv[1])
     if 'things' in what: things(sys.argv[1])
     if 'jewels' in what: things(sys.argv[1], JEWELS)
+    if 'vial' in what: things(sys.argv[1], VIAL)

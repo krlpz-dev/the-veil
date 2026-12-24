@@ -85,6 +85,8 @@ export class Game {
       },
       // Asked for while he looks at what he carries: he does it as soon as he has closed his bag.
       lights: (place) => { const t = ctx.things.get(place); if (t?.kind === 'fire') g.run.fires.wish = t; },
+      // He has all it takes to brew a potion, and this is part of it; he does it once his bag is closed.
+      brews: (t) => g.run.brew.can(t), brew: () => g.run.brew.wants(),
       at: () => ctx.stage.toScreen({ x: ctx.hero.x, y: 1.05, z: ctx.hero.z }),
       // A level is owed to him: the three cards, and the one he takes. power: one of those he uses with his thumb.
       draw: () => ctx.growth.offer(ctx.rng), take: (id) => ctx.growth.take(id),

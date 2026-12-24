@@ -257,7 +257,7 @@ export class Marks {
       });
       if (how === 'bag') yield ui.pack(); else if (n - list.length < some.length) break;                                   // what is left there was his choice
     }
-    yield* run.fires.joins(); if (waits) run.resume(); if (near) run.look(null);
+    yield* run.fires.joins(); yield* run.brew.joins(); if (waits) run.resume(); if (near) run.look(null);
   }
 
   // ---- where his things are ---------------------------------------------------------------------------------------------
