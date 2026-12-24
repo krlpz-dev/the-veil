@@ -8,11 +8,15 @@ import { readies } from './ui/title.js';
 import { patient } from './game/net.js';
 import { Beat, remember, remembered } from './gfx/pace.js';
 import { GEAR } from './data/wear.js';
+import { Shelf } from './game/kept.js';
+
+// The life he has left without meaning to, if there is one (src/game/kept.js). ?keep=b: another shelf, for two pages of one phone (tests).
+const shelf = new Shelf(new URLSearchParams(location.search).get('keep') || ''), left = shelf.read();
 
 // The door. The title needs almost nothing and shows at once; the game itself arrives behind it.
 // ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute ?biome=ruines ?depart=grotte ?weapon=hache ?know=tear,noon (what the black pages have taught him) ?rift=1 (the ground gives way wherever he goes) ?trader=1 (somebody sells wherever he can sit down, and he has coins) ?meet=dague (this one is wherever he could be) ?lake=1 (the lake of the White Lady) ?foe=assise (this kind of enemy, and nobody else; chevalier: the dead knight in his nave; creuseur, rampant: those of the crypts) ?sign=passant|fresque (what one may notice on the way) ?rare=<name>, ?rare=<name>.3 (this place that is an event by itself: PLACES, src/data/seldom.js; and how deep he already is in it) ?ledge=flame|mist (the ledge from where one sees the castle of the scholars, with what it takes or without it) ?view=oeil (this painting of src/data/views.js, as soon as he can look) ?coins=60 ?give=log,kindling,flint (what he already has on him) ?width=540 ?skip=1 (no title) ?tale=1 (what happened before, even with ?skip) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?lang=fr (the language, this time only) ?still=1 (nothing moves by itself, window.T drives)
 const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
-const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still'), eye = window.EYE;       // eye: the stone that shows while all this comes (eye.js, inside the page). Its left half: these lines and the title. Its right half: the game
+const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still'), door = !flag('skip') && !q.has('node'), eye = window.EYE;       // eye: the stone that shows while all this comes (eye.js, inside the page). Its left half: these lines and the title. Its right half: the game
 
 async function load(ui, audio) {
   const [{ makeKit }, { Game }, { makeT }] = await Promise.all([import('./game/kit.js'), import('./game/game.js'), import('./game/testapi.js')]);
@@ -26,6 +30,7 @@ async function load(ui, audio) {
   if (q.has('know')) window.T.knows(...q.get('know').split(','));
   for (const id of q.get('give')?.split(',') || []) window.T.give(id);
   if (flag('trader') || q.has('coins')) game.ctx.things.earn(num('coins', 45));
+  if (door) game.run.shelf = shelf;
   game.run.tells = flag('tale') || (!flag('skip') && !q.has('node'));
   if (flag('debug')) (await import('./game/debug.js')).attach(game);
   eye?.half(1, 0.9); await kit.stage.warm(); await game.warm();
@@ -91,8 +96,9 @@ async function company(ui, game) {
   const [{ Party, codeOf }, { PartyView }, link] = await Promise.all([import('./net/party.js'), import('./ui/party.js'), import('./net/link.js')]), at = codeOf(location.hash), local = q.get('wire') === 'near';
   const party = new Party({ tie: (code) => (local ? link.near(code, { lag: num('lag', 0) }) : link.far(code, { relays: q.get('relay')?.split(',') })), game, version: __BUILD__, made: __MADE__, renew }), view = (ui.party = new PartyView(ui, party)); window.PARTY = party;
   party.on(() => { const h = party.state === 'open' && party.code ? `#h=${party.code}` : null; if (h && location.hash !== h) history.replaceState(null, '', h); });      // loaded again, the page finds its friends again
-  document.addEventListener('visibilitychange', () => { if (document.hidden) party.away(); else party.back(); }); addEventListener('pagehide', () => party.link?.close());
-  if (at) party.join(at.code, at.host); return view;
+  const writes = () => window.GAME?.run.writes(); document.addEventListener('visibilitychange', () => { if (document.hidden) { writes(); party.away(); } else party.back(); }); addEventListener('pagehide', () => { writes(); party.link?.close(); });
+  view.offers = door && left && (!at || at.code === left.party?.code);                       // whoever comes by an invitation to other people has not come back for that life
+  if (at && !view.offers) party.join(at.code, at.host); return view;
 }
 
 async function boot() {
@@ -101,8 +107,11 @@ async function boot() {
   const ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
   ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile)); after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node')) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
   document.documentElement.lang = own; document.getElementById('sorry').textContent = texts.UI.refuses;
-  const door = !flag('skip') && !q.has('node'), ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
-  if (door) ui.stone = eye?.gone; failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { const asks = cloud.asks && cloud.ready().then(() => true, () => false); await met; await eye?.gone; if (window.GAME?.run.life) return; if (asks && (await Promise.race([asks, after(3000)]))) { await ui.gate(); if (window.GAME?.run.life) return; } await ui.title({ ready: failed }); if (window.GAME?.run.life) return; }          // life: the first of them has begun, and the game knows what to do
+  const ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
+  if (door) ui.stone = eye?.gone; failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { const asks = cloud.asks && cloud.ready().then(() => true, () => false); await met; await eye?.gone; if (window.GAME?.run.life) return; if (asks && (await Promise.race([asks, after(3000)]))) { await ui.gate(); if (window.GAME?.run.life) return; } 
+    const offers = ui.party ? ui.party.offers : left, how = await ui.title({ ready: failed, kept: offers ? () => (left.party && ui.party ? (ui.party.party.returns(left), true) : false) : null }); if (window.GAME?.run.life) return;
+    if (offers && how === 'back' && !(await failed)) { (await ready).run.comesBack(left); return; } if (offers && location.hash) history.replaceState(null, '', location.pathname + location.search);          // another life: he goes away from those he was with
+  }          // life: the first of them has begun, and the game knows what to do
   if (await failed) { ui.close(); document.getElementById('sorry').style.display = 'flex'; return; }
   (await ready).run.open();
 }

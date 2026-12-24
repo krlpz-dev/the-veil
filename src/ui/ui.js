@@ -84,7 +84,7 @@ export class UI {
 
   // ---- screens
   gate() { return this.guard(gate(this), undefined); }
-  title(o) { return this.guard(title(this, o), undefined).then(() => this.warm()); }
+  title(o) { return this.guard(title(this, o), undefined).then((how) => { this.warm(); return how; }); }
   tale(again) { return this.guard(tale(this, again), undefined); }
   take(o) { return this.guard(take(this, o), null); }
   // The last piece of something: join.js.

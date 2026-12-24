@@ -41,10 +41,10 @@ const HASTE = new Set(['chains', 'moor', 'winch']);                             
 const BACK = new Set(['rest', 'chest', 'body']), STANDS = 0.7;                       // what he can want again, and how long he stands over it, seconds
 const TOUCHED = { loot: 0.2, stash: 0.2, chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2, bell: 1.9, crown: 0.9, candle: 0.5, duel: 0.9, heap: 1.1, rope: 1.5, purse: 0.5, chains: 0.4, moor: 0.8, winch: 0.9 };           // what a finger can ask for, and how high its middle is
 export class Marks {
-  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.hands = new Set(); this.held = new Map(); this.out = new Map(); }
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.hands = new Set(); this.held = new Map(); this.out = new Map(); this.told = new Map(); }
 
   enter(build, node) {
-    this.wipes(); this.list.length = 0; for (const l of [this.hands, this.held, this.out]) l.clear(); this.seat = null;
+    this.wipes(); this.list.length = 0; for (const l of [this.hands, this.held, this.out, this.told]) l.clear(); this.seat = null;
     const m = build.marks || {}, run = this.run, r = run.dice(1);
     this.laid = (build.props || []).filter((p) => PLAIN.has(p.id));
     if (m.chest) this.closed(m.chest, m.stash); if (m.grave && node.precedent) this.hoard(m.grave);
@@ -155,13 +155,19 @@ export class Marks {
   // hands: ours. held: name -> the seat of whoever has his in it. out: what has been taken, for what is not there yet on this phone.
   reaches(k) { const { net } = this.ctx; if (!k || !net?.busy) return !k || !this.out.has(k); if (this.held.has(k) || this.out.has(k)) return false; this.hands.add(k); net.say('hand', { i: k }); return true; }
   has(k) { return !k || !this.ctx.net?.busy || this.hands.has(k); }
-  empties(k, m = null) { const { net } = this.ctx, left = m && { l: m.items.map(plain), c: m.coins || 0 }; if (!k || !this.run.shared) return; this.hands.delete(k); if (!left?.l.length && !left?.c) this.out.set(k, null); if (net?.busy) net.say('took', { i: k, ...left }); }
+  empties(k, m = null) { const { net } = this.ctx, left = m && { l: m.items.map(plain), c: m.coins || 0 }; if (!k || !this.run.shared) return; this.hands.delete(k); if (!left?.l.length && !left?.c) this.out.set(k, null); this.told.set(k, left); if (net?.busy) net.say('took', { i: k, ...left }); }
   lets(k) { if (this.hands.delete(k)) this.ctx.net?.say('free', { i: k }); }
   // The others.
   hand(k, seat) { if (this.hands.has(k)) { if (seat > this.ctx.net.seat) return; this.hands.delete(k); } this.held.set(k, seat); }
   free(k, seat) { if (this.held.get(k) === seat) this.held.delete(k); }
   gone(seat) { for (const [k, s] of [...this.held]) if (s === seat) this.held.delete(k); }
-  taken(k, l = [], c = 0) { this.held.delete(k); this.hands.delete(k); this.out.set(k, l.length || c ? { l, c } : null); const m = this.list.find((q) => (q.uid || q.key) === k); if (m) this.hears(m); else if (k === 'rift') this.run.rift.given = true; else if (k[0] === 'w') for (const e of this.armed) for (const q of e.body?.loose || []) if (this.iron(e, q) === k && q.mesh) q.mesh.visible = false; }
+  // The chest that is there for each of them: nobody else knows what he has taken out of it, so he remembers it himself (kept.js).
+  get own() { return this.list.filter((m) => m.kind === 'chest' && !m.uid && m.open).map((m) => ({ x: m.x, z: m.z, l: m.items.map(plain) })); }
+  owns(l = []) { for (const { x, z, l: items } of l) { const m = this.list.find((q) => q.kind === 'chest' && !q.uid && Math.hypot(q.x - x, q.z - z) < 0.1); if (m) { Object.assign(m, { open: true, asked: true, items, done: !items.length }); if (m.sprite && m.id !== 'bag') m.sprite.id = `${m.id}_open`; } } }
+  // Somebody comes in later than the others: what has been taken before he was there, and what lies on the ground.
+  welcomes(seat) { const { net } = this.ctx; for (const [k, left] of this.told) net.say('took', { i: k, ...left }, seat); for (const m of this.list) if (m.kind === 'rest' && !m.falls && m.items?.length) { m.uid ||= this.names(); if (typeof m.uid === 'number') net.say('left', { i: m.uid, x: m.x, z: m.z, l: m.items.map(plain) }, seat); } }
+  names() { return this.ctx.net.seat * 1000 + (this.uid = (this.uid || 0) + 1); }
+  taken(k, l = [], c = 0) { this.told.set(k, { l, c }); this.held.delete(k); this.hands.delete(k); this.out.set(k, l.length || c ? { l, c } : null); const m = this.list.find((q) => (q.uid || q.key) === k); if (m) this.hears(m); else if (k === 'rift') this.run.rift.given = true; else if (k[0] === 'w') for (const e of this.armed) for (const q of e.body?.loose || []) if (this.iron(e, q) === k && q.mesh) q.mesh.visible = false; }
   // What has been said about it before it was there, or just now.
   hears(m) {
     const k = m.uid || m.key; if (!this.out.has(k)) return; const left = this.out.get(k), was = m.items || []; if (left) this.out.delete(k); if (m.kind === 'fire') return; if (m.page) { m.page.spent = true; return; }
@@ -170,7 +176,7 @@ export class Marks {
   }
   pockets(o) { if (o.nid) return 'e ' + o.nid; const i = this.laid.indexOf(o); return i < 0 ? null : 'p ' + i; }
   iron(e, l) { return e.nid ? `w ${e.nid} ${l.weapon}` : null; }
-  share(m) { const { net } = this.ctx; if (!net?.busy) return; m.uid ||= net.seat * 1000 + (this.uid = (this.uid || 0) + 1); net.say('left', { i: m.uid, x: m.x, z: m.z, l: m.items.map(plain) }); }
+  share(m) { const { net } = this.ctx; if (!net?.busy) return; m.uid ||= this.names(); net.say('left', { i: m.uid, x: m.x, z: m.z, l: m.items.map(plain) }); }
   // What one of them has laid down.
   lay(uid, x, z, items) { this.out.delete(uid); let m = this.list.find((q) => q.uid === uid); if (!m) { m = this.add('rest', { x, z }); m.uid = uid; m.asked = true; } m.items = items; m.done = !items.length; this.shows(m); }
 

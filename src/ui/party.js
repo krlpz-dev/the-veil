@@ -72,8 +72,8 @@ export class PartyView {
 
   // ---- at the door ----------------------------------------------------------------------------------------------------
   // el: the screen. o.call: the word that is asked for, hidden while it is not for him to say.
-  mount(el, { call = null } = {}) {
-    const { ui } = this, box = document.createElement('div'); this.el = el; this.call = call; this.box = box; this.shown = [false, false, false]; box.className = 'party'; box.style.cssText = 'position:absolute;right:calc(10px + var(--r));bottom:calc(8px + var(--b));width:64px;z-index:2';
+  mount(el, { call = null, other = null } = {}) {
+    this.other = other; const { ui } = this, box = document.createElement('div'); this.el = el; this.call = call; this.box = box; this.shown = [false, false, false]; box.className = 'party'; box.style.cssText = 'position:absolute;right:calc(10px + var(--r));bottom:calc(8px + var(--b));width:64px;z-index:2';
     const row = document.createElement('div'); row.style.cssText = 'display:flex;justify-content:space-between;height:92px;opacity:0'; this.row = row; this.knives = [1, 2].map((s) => { const c = document.createElement('div'), k = new Knife(), name = new Word(this.words.seats[s], { size: 21, width: 40, worn: 0.2, seed: 3 + s }); c.style.cssText = 'width:32px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px'; k.canvas.style.display = 'block'; c.append(k.canvas, name.el); row.append(c); return { c, k, name, s }; });
     const b = document.createElement('button'), icon = (this.icon = new Icon(HOODS)); b.type = 'button'; b.className = 'icon'; b.style.position = 'static'; b.setAttribute('aria-label', this.words.invite); b.append(icon.canvas); b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onlit = (on) => icon.set(on ? 1.3 : 0.85); icon.set(0); ui.tap(b, () => this.invite()); box.append(row, b); el.append(box);
     this.line = document.createElement('div'); this.line.style.cssText = `position:absolute;left:0;right:0;text-align:center;pointer-events:none;transform:translateY(-50%);top:${call?.style.top || '86%'}`; el.append(this.line);
@@ -103,11 +103,11 @@ export class PartyView {
     const p = this.party, w = this.words; if (p.trouble && !p.others.length && (p.state !== 'open' || p.trouble !== 'nobody')) return w[p.trouble]; if (p.state === 'opening' || p.state === 'seeking' || p.state === 'full' || p.state === 'old' || p.state === 'lost') return w[p.state] || w.relay; if (p.state === 'seated') return p.first ? null : p.running ? w.running : w.seated; return null;
   }
   // He can only wait for the first of them. When nobody answers, or when there is no place for him, the eye is his again.
-  get waits() { const p = this.party; return (p.state === 'seeking' && !p.trouble) || (p.state === 'seated' && !p.first); }
+  get waits() { const p = this.party; return !!p.lives || (p.state === 'seeking' && !p.trouble) || (p.state === 'seated' && !p.first); }
   refresh(quick) {
     if (!this.there) return; this.icon.canvas.parentElement.setAttribute('aria-label', this.words.invite); const { party, ui } = this, open = party.state !== 'alone', text = this.message; this.row.style.transition = quick ? '' : 'opacity .5s'; this.row.style.opacity = open ? 1 : 0;
     for (const n of this.knives) { const on = !!party.seats[n.s]; if (on && !this.shown[n.s] && quick) this.shown[n.s] = true; if (!on) this.shown[n.s] = false; if (!on || this.shown[n.s]) { n.k.set({ gain: on ? 1 : 0.8, empty: !on }); n.name.set(1, on ? 1.1 : 0.45); } }
-    const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; if (this.call) this.call.style.visibility = waits ? 'hidden' : '';
+    const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; for (const b of [this.call, this.other]) if (b) b.style.visibility = waits ? 'hidden' : '';
     if (text !== this.told) { this.told = text; this.line.replaceChildren(); if (text) { const word = new Word(text, { size: 23, width: Math.min(ui.vw - 176, 330), worn: 0.25 }); this.line.append(word.el); ui.clock.run(0.6, (k) => word.set(k)); } } this.line.style.top = waits ? this.call?.style.top || '86%' : `calc(${this.call?.style.top || '86%'} - 62px)`;
   }
   // Somebody has come in: his knife falls, and goes into the stone.

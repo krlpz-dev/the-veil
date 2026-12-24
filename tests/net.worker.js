@@ -8,7 +8,7 @@ import { Party } from '../src/net/party.js';
 let time = 0; const errors = []; const wrong = console.error; console.error = (...a) => { errors.push(a.map((x) => x?.stack || String(x)).join(' ')); wrong(...a); }; const warn = console.warn; console.warn = (...a) => { errors.push(a.join(' ')); warn(...a); };
 const game = makeGame({ meta: { v: 1, runs: 5, deaths: W.seat === 0 ? 4 : 0 } }), { ctx } = game, party = new Party({ tie: (c) => near(c, { lag: W.lag ?? 0.04 }), game, version: W.version || '1', made: W.made || 0, patience: W.patience, renew: (...m) => { T.renewed = m; return !W.stuck; }, clock: () => time, delay: 0.12 }); ctx.ui.party = party;
 ctx.meta = { ...ctx.meta, hints: { move: true, trace: true, back: true, parry: true, swipe: true, hold: true, use: true, search: true, tool: true } };
-game.run.prepare({ seed: 100 + W.seat, ...W.start }); const bot = new Bot(game, W.skill || 'decent', 5 + W.seat, { marks: false, ...W.bot }), log = [], seen = new Map(), T = { game, ctx, party, bot, log, errors };
+game.run.prepare({ seed: 100 + W.seat, ...W.start }); const bot = new Bot(game, W.skill || 'decent', 5 + W.seat, { marks: false, ...W.bot }), log = [], seen = new Map(), T = { game, ctx, party, bot, log, errors, kept: new URL('../src/game/kept.js', import.meta.url).href };
 for (const k of ['kill', 'clear', 'zone', 'death']) ctx.bus.on(k, (e) => log.push({ k, t: +time.toFixed(2), n: e.target?.nid, p: ctx.net?.epoch, who: e.attacker?.ally ? e.attacker.seat : e.attacker === ctx.hero ? party.me : null, node: e.node?.id }));
 const drive = W.drive ? (await import(W.drive))[W.how] : null;
 parentPort.on('message', async (m) => {

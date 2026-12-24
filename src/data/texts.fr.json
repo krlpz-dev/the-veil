@@ -22,6 +22,8 @@
   },
   "UI": {
     "begin": "Commencer",
+    "rejoin": "Rejoindre la partie en cours",
+    "fresh": "Nouvelle partie",
     "resume": "Reprendre",
     "again": "Encore",
     "home": "Accueil",

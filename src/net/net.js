@@ -52,9 +52,12 @@ export class Net {
     this.epoch = this.next; this.count = 0; this.wait = 0; this.pending = new Map(); this.goners = []; this.crowd(build);
     for (const a of this.allies) { a.seen = false; a.raised = 0; }
   }
+  // He goes on alone for a moment, in a place he has come into with the others: what is in it is his to move, until they are back.
+  adopts(epoch) { this.epoch = this.next = epoch; this.pending = new Map(); this.goners = []; for (const e of this.ctx.enemies) { e.turn ??= 0; if (e.strings) this.claim(e); e.owner = this.seat; e.since = e.heard = this.now; } }
   entered() { this.dress = ''; this.say('here'); const L = this.later; this.later = []; for (const q of L) this.hear(q.m, q.seat); }
+  // forced: as many as when the others came in, for whoever comes back to a place where they are already.
   crowd(build) {
-    const n = this.size - 1; if (n < 1 || build.crowd || !build.spawns?.length) return; build.crowd = n; const rng = makeRng(hash(build.seed || 0, 91)), L = build.spawns, plain = L.filter((s) => !ALONE.has(s.type) && !s.still && !s.holds);
+    const n = this.forced ?? this.size - 1; this.forced = null; if (n < 1 || build.crowd || !build.spawns?.length) return; build.crowd = n; const rng = makeRng(hash(build.seed || 0, 91)), L = build.spawns, plain = L.filter((s) => !ALONE.has(s.type) && !s.still && !s.holds);
     for (const s of L) if (ALONE.has(s.type)) s.hp = (s.hp ?? ENEMIES[s.type].hp) * (1 + HARDER * n);
     const more = Math.min(plain.length * n, Math.round(plain.length * MORE * n)); for (const s of rng.shuffle([...plain, ...plain]).slice(0, more)) { if (s.trance) { L.push(between(s, build)); continue; } const a = rng.range(0, Math.PI * 2), q = this.floor(build, s.x + Math.sin(a) * 1.3, s.z + Math.cos(a) * 1.3, s); L.push({ ...s, x: q.x, z: q.z, yaw: s.yaw + rng.range(-0.7, 0.7) }); }
   }
@@ -69,7 +72,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.digger?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.plateau?.welcomes(a.seat); this.ctx.run.vigil?.welcomes(a.seat); this.ctx.run.cage?.welcomes(a.seat); this.ctx.run.duel?.welcomes(a.seat); this.ctx.run.brawl?.welcomes(a.seat); this.ctx.run.heap?.welcomes(a.seat); this.ctx.run.tree?.welcomes(a.seat); this.ctx.run.behind?.welcomes(a.seat); this.ctx.run.bridge?.welcomes(a.seat); this.ctx.run.winch?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.digger?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.plateau?.welcomes(a.seat); this.ctx.run.vigil?.welcomes(a.seat); this.ctx.run.cage?.welcomes(a.seat); this.ctx.run.duel?.welcomes(a.seat); this.ctx.run.brawl?.welcomes(a.seat); this.ctx.run.heap?.welcomes(a.seat); this.ctx.run.tree?.welcomes(a.seat); this.ctx.run.behind?.welcomes(a.seat); this.ctx.run.bridge?.welcomes(a.seat); this.ctx.run.winch?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); this.ctx.run.marks.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.

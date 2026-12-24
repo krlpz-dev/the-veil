@@ -22,6 +22,8 @@
   },
   "UI": {
     "begin": "Begin",
+    "rejoin": "Rejoin the game in progress",
+    "fresh": "New game",
     "resume": "Resume",
     "again": "Again",
     "home": "Menu",
