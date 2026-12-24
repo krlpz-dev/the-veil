@@ -16,7 +16,7 @@ export class SilentStage {
     const out = () => new Vector3();
     this.fx = {
       blood: (p, d, a) => num('blood', p.x, p.y, p.z, d.x, d.z, a), spurt: (getP, getDir, dur) => { num('spurt', dur); this.beats.push({ getP, getDir, dur, a: out(), b: out() }); },
-      gibs: (p, d, k) => num('gibs', p.x, d.x, k), sparks: (p) => num('sparks', p.x, p.y), dust: (p, r, k) => num('dust', p.x, p.z, r, k), chips: (p, d, k) => num('chips', p.x, d.x, k), glint: (p, s) => num('glint', p.x, p.y, p.z, s),
+      gibs: (p, d, k) => num('gibs', p.x, d.x, k), sparks: (p) => num('sparks', p.x, p.y), dust: (p, r, k) => num('dust', p.x, p.z, r, k), chips: (p, d, k) => num('chips', p.x, d.x, k), lure: (key, p, k) => num('lure', p.x, p.z, k), glint: (p, s) => num('glint', p.x, p.y, p.z, s),
       eyes: (k, l, r, i, f) => num('eyes', l.x, r.x, i, typeof f === 'number' ? f : 0), trail: (k, a, b, s) => num('trail', a.x, b.x, s), wave: (p, r, d) => num('wave', p.x, r, d), embers: (p, k) => num('embers', p.x, k), ambient: nop,
       flame: (p, size) => { num('flame', p.x, p.y, p.z, size); const f = { x: p.x, y: p.y, z: p.z, power: 1, target: 1, remove: () => { this.flames.delete(f); } }; this.flames.add(f); return f; },
       soul: (p, to, k, done) => { num('soul', p.x, p.y, p.z, k); this.souls.push({ t: 0, k, i: 0, to, done }); }, void: (t, { dur = 1, onDone } = {}) => { note('void'); this.voids.push({ t: 0, dur, onDone }); },

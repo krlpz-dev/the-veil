@@ -105,7 +105,7 @@ test('off the paths, something for his wounds: where he can go, near something s
   let n = 0, places = 0; const ids = {};
   for (let seed = 1; seed < 9; seed++) for (const kind of ['solitude', 'feu', 'silence']) {
     const g = makeGame({ meta: known }); g.run.prepare({ seed, step: 3, kind, weapon: 'epee' }); g.run.open(); places++; const { build, flow } = g.ctx;
-    for (const s of mark(g, 'stash')) { if (s.wood) continue; n++; assert.equal(s.found.kind, 'item'); ids[s.found.id] = 1; const k = flow.cell(s.x, s.z); assert.equal(flow.area[k], flow.main, 'he can get there'); for (const e of build.exits) assert.ok(Math.hypot(e.x - s.x, e.z - s.z) > 3.3); }
+    for (const s of mark(g, 'stash')) { if (s.wood || s.who) continue; n++; assert.equal(s.found.kind, 'item'); ids[s.found.id] = 1; const k = flow.cell(s.x, s.z); assert.equal(flow.area[k], flow.main, 'he can get there'); for (const e of build.exits) assert.ok(Math.hypot(e.x - s.x, e.z - s.z) > 3.3); }
     g.dispose();
   }
   assert.ok(n > places * 0.35 && n < places * 0.85, `${n} in ${places}`); assert.ok(ids.herbs && ids.bandage, Object.keys(ids).join());

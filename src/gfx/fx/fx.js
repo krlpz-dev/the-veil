@@ -26,6 +26,7 @@ const BLOOD = [
 ];
 const LEAD = 0.07;                           // seconds already gone when a wound appears: the frozen picture of the blow shows a gesture, not a dot
 const EARTH = [0.26, 0.215, 0.15], STONE = [0.31, 0.30, 0.28];          // dust, always paler than the ground it leaves
+const LURE = [[1.7, 0.065], [1.1, 0.085], [0.6, 0.10]];                                    // the pale patch round what lies there: metres across, how strong
 const GLINTS = 16, EYES = 16, SPURTS = 16;
 const wrap = (v, s) => v - Math.floor(v / s + 0.5) * s;
 
@@ -38,6 +39,7 @@ export class Fx {
     this.glintsN = 0; this.gl = Array.from({ length: GLINTS }, () => ({ on: false, x: 0, y: 0, z: 0, size: 1, t: 0, dur: 0.12, kind: 0, rot: 0 }));
     this.eyeN = 0; this.ey = Array.from({ length: EYES }, () => ({ ax: 0, ay: 0, az: 0, bx: 0, by: 0, bz: 0, k: 0, seed: 0 }));
     this.sp = Array.from({ length: SPURTS }, () => ({ on: false, getP: null, getDir: null, t: 0, dur: 1, kind: 0, phase: 0, last: -1, acc: 0 }));
+    this.lures = new Map();                                                       // what lies there and can be taken: key -> { x, y, z, k, to, left, seed }
     this.late = Array.from({ length: 12 }, () => ({ t: 0, x: 0, z: 0, size: 0, stretch: 1, angle: 0, kind: 0 }));
     this.cut = { x: 1, y: 0, z: 0, n: -1, side: 1 }; this.frame = 0;
     this.motes = new Float32Array(64 * 5); for (let i = 0; i < this.motes.length; i++) this.motes[i] = R();
@@ -60,7 +62,7 @@ export class Fx {
     }
     lights.forEach((l, i) => { if (!own[i] && !l.far && l.kind !== 'candles' && l.kind !== 'embers') this.flames.add(l.x, l.y ?? 0, l.z, 1, FIRE[l.kind] ? l.kind : 'torch', i); });
   }
-  clear() { this.parts.clear(); this.trails.clear(); this.souls.clear(); this.voids.clear(); this.field.clear(); this.black.clear(); this.crows.clear(); this.rift.close(); for (const g of this.gl) g.on = false; for (const s of this.sp) s.on = false; for (const q of this.late) q.t = 0; }
+  clear() { this.lures.clear(); this.parts.clear(); this.trails.clear(); this.souls.clear(); this.voids.clear(); this.field.clear(); this.black.clear(); this.crows.clear(); this.rift.close(); for (const g of this.gl) g.on = false; for (const s of this.sp) s.on = false; for (const q of this.late) q.t = 0; }
   // Coarse map of where there is ground, so that blood and stones fall into the abyss instead of landing on it.
   _floor(zone) {
     const f = zone?.floor, b = zone?.bounds; if (!f?.abyss || !b) { this.parts.floorAt = null; return; }
@@ -209,6 +211,16 @@ export class Fx {
   // 'true': the lethal blow. 'warn': the top of a wind-up, what the player learns to read. 'load': the hero's own blade is ready.
   glint(p, size = 1, kind = 'true') { if (kind === 'true') { const k = this.struck; k.x = p.x; k.y = p.y; k.z = p.z; k.t = 0; this._glint(p.x, p.y, p.z, 1.9 * size, 0.13, 0); } else if (kind === 'load') this._glint(p.x, p.y, p.z, 0.6 * size, 0.16, 2); else this._glint(p.x, p.y, p.z, 0.8 * size, 0.24, 1); }
   _glint(x, y, z, size, dur, kind) { let g = this.gl.find((q) => !q.on) || this.gl[0]; g.on = true; g.x = x; g.y = y; g.z = z; g.size = size; g.dur = dur; g.t = 0; g.kind = kind; g.rot = kind === 1 ? Math.PI / 2 + rr(-0.22, 0.22) : -rr(0.6, 1); }
+  // Something lies there. Said again as long as it does, k: how much of it he can see from where he is. It comes and goes slowly, and never flickers: a pale patch on the ground, and dust that rises in it.
+  lure(key, p, k = 1) { let l = this.lures.get(key); if (!l) { if (k <= 0) return; this.lures.set(key, (l = { k: 0, seed: (this.lures.size * 0.618 + 0.31) % 1 })); } l.x = p.x; l.y = p.y ?? 0; l.z = p.z; l.to = k; l.left = 0.3; }
+  _lures(dt, time) {
+    const B = this.batch;
+    for (const [key, l] of this.lures) {
+      if ((l.left -= dt) <= 0) l.to = 0; l.k += (l.to - l.k) * Math.min(1, dt * 2.2); if (l.k < 0.01 && l.to <= 0) { this.lures.delete(key); continue; }
+      for (const [w, a] of LURE) B.put(l.x, 0.035, l.z, w, -w * 0.8, 0, 0, MODE.FLAT, 0.80, 0.95, 0.90, a * l.k, CELL.halo, 0, 1, -0.02);
+      for (let i = 0; i < 5; i++) { const q = (time / (5.5 + i * 0.7) + l.seed + i * 0.382) % 1, a = i * 2.4 + l.seed * 6.283, d = 0.10 + 0.05 * i; B.put(l.x + Math.cos(a) * d + Math.sin(time * 0.5 + a) * 0.05, l.y + 0.04 + q * 0.75, l.z + Math.sin(a) * d * 0.7, 2, 0, 0, 0, MODE.PIXEL, 0.80, 0.92, 0.84, 0.95 * l.k * Math.sin(Math.PI * q), CELL.dot, 0, 0.6, 0.1); }
+    }
+  }
   // Two points of light, called every frame for every head. intensity: 0 off, 1 normal, 2 and more: about to strike.
   // facing: 1 towards the camera, 0.65 in profile, 0.15 away (number), or the forward vector of the head.
   eyes(key, pl, pr, intensity = 1, facing = 1, hooded = false) {
@@ -234,7 +246,7 @@ export class Fx {
     this.time = time; const P = this.parts, B = this.batch, t = lightUniforms.uFocus.value;
     this.wind = 0.4 + 0.3 * Math.sin(slow * 0.31) + 0.2 * Math.sin(slow * 0.83);
     this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(left, slow, this); this.mist.update(left, slow, t); this.smoke.update(left, this); this.voids.update(dt); this.crows.draw();
-    B.begin(); this._ambient(slow, t); this._colours(); P.draw_(B); this.field.draw(B, dt, time); this.black.draw(B, dt, time); this.rift.draw(B, dt); this.souls.update(dt, time, B); this._glints(real); this._eyes(); B.end(); this.frame++;
+    B.begin(); this._ambient(slow, t); this._colours(); P.draw_(B); this.field.draw(B, dt, time); this.black.draw(B, dt, time); this.rift.draw(B, dt); this.souls.update(dt, time, B); this._lures(real, slow); this._glints(real); this._eyes(); B.end(); this.frame++;
   }
   // Light cools down: sparks go white, orange, dull red.
   _colours() {

@@ -21,6 +21,13 @@ const HAS = {
   ancien: { coins: 40, none: 7, trinket: 11, item: 32, good: 12, bone: 17, dry: 5, most: 9 },
   abomination: { coins: 12, none: 14, trinket: 10, item: 20, good: 30, bone: 42, page: 34, most: 12 },
   walled: { coins: 14, none: 0, trinket: 0, item: 26, good: 60, bone: 0, most: 9 },
+  // what somebody has hidden (src/world/caches.js): there is always something in it. hoard: the best of what is in a chest
+  bones: { coins: 62, none: 0, trinket: 14, item: 8, jewel: 12, bone: 4, most: 7, least: 1 },
+  bag: { coins: 30, none: 0, trinket: 16, item: 34, good: 12, dry: 8, most: 8, least: 2 },
+  barrel: { coins: 34, none: 0, trinket: 8, item: 36, good: 8, dry: 14, most: 9, least: 2 },
+  cairn: { coins: 26, none: 0, trinket: 12, good: 28, jewel: 22, bone: 12, most: 14, least: 4 },
+  folded: { coins: 18, none: 0, item: 12, cloth: 70, most: 5, least: 1 },
+  hoard: { coins: 0, none: 0, good: 1, most: 14, least: 6 },
   laid: { coins: 29, none: 34, trinket: 17, item: 20, good: 1, bone: 2, dry: 7, most: 3 },
 };
 // What each level of luck changes: how much of the empty pockets is left, how much more often there is something good, coins that are always there.
@@ -39,7 +46,8 @@ export function pocket(run, who) {
   if (what === 'trinket') { const l = any(TRINKETS); t = l.length ? thing(rng.pick(l)) : null; }
   else if (what === 'item') t = remedy(rng); else if (what === 'dry') t = run.shared || (!whole(run.ctx) && SMALL.some((id) => !things.has(id))) ? piece(run, rng, SMALL) : null; else if (what === 'bone') t = bone(magic, rng);
   else if (what === 'good') { const l = FOUND.filter((id) => !run.offered.has(id) && !things.has(id)); if (l.length && rng.chance(0.5)) t = thing(rng.pick(l)); else [t = null] = offer(run, 1, { weapon: 0.45 }); }
+  else if (what === 'cloth') { const l = FOUND.filter((id) => !run.offered.has(id) && !things.has(id)); t = l.length ? thing(rng.pick(l)) : null; }
   else if (what === 'jewel') { const l = JEWELS.filter((id) => !run.offered.has(id) && !things.has(id)); t = l.length ? thing(rng.pick(l)) : null; }
-  if (t && (what === 'good' || what === 'jewel' || free(t))) { if (t.kind !== 'item' && t.kind !== 'bone' && t.kind !== 'piece') run.offered.add(t.id); return t; }
+  if (t && (what === 'good' || what === 'jewel' || what === 'cloth' || free(t))) { if (t.kind !== 'item' && t.kind !== 'bone' && t.kind !== 'piece') run.offered.add(t.id); return t; }
   return { coins: 1 + least + LUCKY.coins * luck + Math.floor(rng.next() ** 1.6 * (most - least)) };
 }

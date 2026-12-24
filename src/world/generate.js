@@ -6,6 +6,7 @@ import { ruines } from './ruines.js';
 import { cour } from './cour.js';
 import { trader } from './trader.js';
 import { garrison } from './garrison.js';
+import { caches } from './caches.js';
 
 export { planRun, nextNode, findNode, ripe, STEPS } from './plan.js';
 
@@ -19,6 +20,6 @@ export function generateZone(node, meta = {}) {
   if (!n.exits) n.exits = kind === 'boss' ? [] : [{ side: 'only', next: 'solitude', to: null }];
   const d = BUILD[biome](n, meta);
   if (n.trader) trader(d);
-  garrison(d);
+  garrison(d); caches(d);
   return d.finish();
 }

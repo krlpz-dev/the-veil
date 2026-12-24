@@ -4,6 +4,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 // Local frame of the palm: y goes out of the fist on the side of the thumb, the thing is held by its middle.
 const CLAY = [0.3, 0.17, 0.1], DARK = [0.13, 0.08, 0.055], PALE = [0.62, 0.55, 0.42], LINEN = [0.78, 0.71, 0.57], FAT = [0.5, 0.43, 0.24], GREEN = [0.2, 0.27, 0.13], DRY = [0.38, 0.36, 0.18], COAL = [0, 0, 0], WAX = [0.72, 0.64, 0.49], WORN = [0.4, 0.38, 0.345], IRON = [0.052, 0.055, 0.061], RIM = [0.135, 0.139, 0.147], RUST = [0.085, 0.055, 0.038], NIGHT = [0.0055, 0.0058, 0.0075], FELT = [0.034, 0.025, 0.019];
 
+const HIDE = [0.24, 0.16, 0.1], BRASS = [0.5, 0.39, 0.17];
 const LOG = [0.105, 0.078, 0.055], SPLIT = [0.42, 0.32, 0.2], STICK = [0.17, 0.135, 0.1], FLINT = [0.06, 0.064, 0.072];
 const shape = (pos, col) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); g.computeVertexNormals(); return g; };
 // rings: [radius, height, colour of the band that ends there]. n: sides. grain: how much darker some of them are.
@@ -121,6 +122,9 @@ const MAKE = {
     return shape(pos, col);
   },
   stitches: () => { const g = bone((t) => [t * 0.062 - 0.031, 1.583, 0.158 - 0.010 * (t * 2 - 1) ** 2], () => 0.0032, 4, 4, [], [], COAL); for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.0092; bone((t) => [x + 0.002 * (i % 2), 1.569 + t * 0.028, 0.161 - x * x * 9], () => 0.0026, 2, 4, ...g, COAL); } return shape(...g); },
+  // what lies on the ground: a purse with its string, a few coins
+  pouch: () => shape(...wheel([[0, -0.052, DARK], [0.04, -0.05, HIDE], [0.055, -0.02, HIDE], [0.047, 0.018, HIDE], [0.017, 0.042, DARK], [0.019, 0.05, PALE], [0.034, 0.07, HIDE], [0, 0.058, DARK]], 9, [], [], 0.35)),
+  coins: () => { const pos = [], col = []; [[0, 0, 0], [0.036, 0.012, 0.004], [-0.03, 0.026, 0], [0.012, -0.042, 0], [-0.046, -0.026, 0.004], [0.062, -0.028, 0]].forEach(([x, y, z], i) => { for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.2832, b = ((k + 1) / 8) * 6.2832, r = 0.019, h = z + 0.006; pos.push(x, y, h, x + Math.cos(a) * r, y + Math.sin(a) * r, h, x + Math.cos(b) * r, y + Math.sin(b) * r, h); for (let m = 0; m < 3; m++) col.push(...BRASS.map((c) => c * (0.75 + 0.25 * (i % 3)))); } }); return shape(pos, col); },
   // where half of a face is missing: black, and a pale broken edge all round. In metres, where a head is when one only stands there; FACE is how far the left half of it comes out, in millimetres
   hollow: () => {
     const pos = [], col = [], n = 22, FACE = [[0, 0, 0, 0, 0, 0], [144, 138, 125, 107, 60, 40], [145, 142, 134, 123, 103, 60], [152, 149, 139, 131, 116, 74], [167, 154, 138, 133, 120, 91], [158, 146, 136, 132, 124, 106], [146, 141, 140, 137, 126, 109], [149, 149, 147, 143, 134, 110], [146, 146, 145, 140, 129, 94], [143, 142, 139, 134, 120, 83], [133, 132, 128, 121, 103, 56]];
@@ -153,7 +157,9 @@ export function standing(by, id, { x, y, z, k = 1, yaw = 0, foot = 0 }) {
 }
 // On the ground, on its side, and larger than it was in the hand: from where one looks at it, it has to be seen. by: { shape, material }, as his hands have it.
 const LARGER = 1.75;
-export function lying(by, id, x, z, yaw = 0) {
-  const m = new Mesh(by.shape(id), by.material), k = LARGER, c = Math.cos(yaw) * k, s = Math.sin(yaw) * k; m.matrixAutoUpdate = false; m.name = 'small';
+// Which of these shapes something has when it lies there. What has none of its own is in a purse.
+export const looks = (t) => (t.coins ? 'coins' : t.kind === 'fire' ? 'log' : t.id === 'kindling' ? 'twigs' : MAKE[t.id] ? t.id : 'pouch');
+export function lying(by, id, x, z, yaw = 0, k = LARGER) {
+  const m = new Mesh(by.shape(id), by.material), c = Math.cos(yaw) * k, s = Math.sin(yaw) * k; m.matrixAutoUpdate = false; m.name = 'small';
   m.matrix.set(s, c, 0, x, 0, 0, k, 0.05, c, -s, 0, z, 0, 0, 0, 1); m.matrixWorld.copy(m.matrix); return m;
 }

@@ -9,7 +9,8 @@ import { BODY } from '../data/texts.en.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
 import { SPELL, again, thing } from './things.js';
 import { SPELLS } from '../data/spells.js';
-import { lying } from '../gfx/small.js';
+import { lying, looks } from '../gfx/small.js';
+import { CACHES } from '../world/caches.js';
 import { hash, makeRng } from '../core/rng.js';
 import { tween } from './co.js';
 import { SEATS } from '../net/seats.js';
@@ -19,7 +20,7 @@ import { comes, kneels, leans, opens, rises, walk } from './reach.js';
 // Nothing has a button. One comes near, one stops, it happens. A chest and the dead can also be touched.
 const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9, chest: 1.45, stash: 1.15, trader: 1.35, meet: 1.5 };
 const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.4, rest: 0.25, chest: 0.3, stash: 0.12, trader: 0.3, meet: 0.3 };
-const SEES = { stash: 4.2 }, FAR = 12;                                         // metres: how close he has to be to see it shine
+const SEES = { stash: 6.5 }, FAR = 11, HERE = 3.4;                               // metres: from where he begins to see that something lies there; the same for the pockets of the dead and what they were holding
 const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
 const FINGER = 92, OVER = 1.5, WALKS = 3.4, AFAR = 6.5;                                    // css px round what is touched; metres: he stands over a dead man; he goes there by himself; and to a fire
 const V = new Float32Array(3);
@@ -28,6 +29,7 @@ const NEEDS = { cocher: 'herbs' };                                              
 const PLAIN = new Set(['corpse_lying', 'corpse_lying_2', 'corpse_seated', 'corpse_seated_2']);
 const KNEELS = 0.62, TIPS = 0.34, STOOPS = 0.3;                                             // seconds with both hands in somebody's pockets; and to pick up what he was holding
 const HOARD = [12, 9];                                                         // coins in a chest that was shut: at least, and how many more
+const HEAP = 3;                                                                // how many of the things he has put down in one place can be seen
 const MOST = 7, STILL = 2.4;                                                   // things in the air at once; seconds one leaves him alone once he is down
 const LEAVES = 0.4, GONE = 1.05;                                               // how often somebody the Void has taken leaves a bone; seconds until there is nothing else left of him
 
@@ -39,9 +41,9 @@ export class Marks {
   enter(build, node) {
     this.wipes(); this.list.length = 0; for (const l of [this.hands, this.held, this.out]) l.clear(); this.lady?.sprite?.remove(); this.lady?.light?.remove(); this.lady = this.seat = null;
     const m = build.marks || {}, run = this.run, r = run.dice(1);
-    this.laid = (build.props || []).filter((p) => PLAIN.has(p.id)); this.shine = 0;
+    this.laid = (build.props || []).filter((p) => PLAIN.has(p.id));
     if (m.chest) this.closed(m.chest, m.stash); if (m.grave && node.precedent) this.hoard(m.grave);
-    if (m.lock) this.locked(m.lock); if (m.fire) this.add('fire', m.fire);
+    (m.caches || []).forEach((c, i) => this.cache(c, i)); if (m.lock) this.locked(m.lock); if (m.fire) this.add('fire', m.fire);
     if (m.page) this.written(this.add('page', m.page), node.seed);
     if (m.loot) {
       const fight = FIGHTS.has(build.kind);
@@ -49,23 +51,31 @@ export class Marks {
       const p = !fight ? 0.6 : node.step <= 1 ? (run.world.deaths > 0 ? 1 : 0) : node.step === 2 ? 0.45 : node.step === 7 ? 1 : 0.42, luck = run.shared ? 0 : run.boons?.luck || 0;      // what is there is the same for all of them: their luck does not count
       if (r.chance(1 - (1 - p) * 0.8 ** luck)) this.add('loot', m.loot, fight);
     }
-    for (const p of growing(this.ctx, r, this.list, NEEDS[build.marks?.meet?.key])) Object.assign(this.add('stash', p), { found: p.found });
-    for (const p of timber(run, node, this.list)) Object.assign(this.add('stash', p), { wood: p.wood });
+    for (const p of growing(this.ctx, r, this.list, NEEDS[build.marks?.meet?.key])) this.shows(Object.assign(this.add('stash', p), { found: p.found }));
+    for (const p of timber(run, node, this.list)) this.shows(Object.assign(this.add('stash', p), { wood: p.wood, found: wooden(run, node, p.wood) }));
     if (m.lady && !run.ladySeen) this.lady = { x: m.lady.x, z: m.lady.z, t: 0, sprite: null };
   }
   // key: its name for all of them (see: once for all of them). What is made afterwards has another one, or none.
-  add(kind, p, afterFight = false) { const m = { kind, key: ONCE.has(kind) ? `${kind} ${Math.round(p.x * 10)} ${Math.round(p.z * 10)}` : null, x: p.x, z: p.z, waits: afterFight, near: 0, away: true, done: false, glint: 0.8 }; this.list.push(m); return m; }
+  add(kind, p, afterFight = false) { const m = { kind, key: ONCE.has(kind) ? `${kind} ${Math.round(p.x * 10)} ${Math.round(p.z * 10)}` : null, x: p.x, z: p.z, waits: afterFight, near: 0, away: true, done: false }; this.list.push(m); return m; }
   // Where he was hidden: his things, or somebody's, in the first thing that could be shut. And what only those find who look for it.
   closed(at, hidden = []) {
     const { run, ctx } = this, { stage, hero, kit, meta } = ctx, rng = run.rng, d = run.dice(2), c = this.add('chest', at); c.id = at.id; c.flip = [at.flip, !at.flip].sort((a, b) => walk(hero, { ...at, flip: a }, ctx.world) - walk(hero, { ...at, flip: b }, ctx.world))[0]; c.sprite = stage.sprite?.(at.id, at.x, at.z, { flip: c.flip }) || null;
     c.items = run.shared ? outfits(run.dice(5), SEATS)[ctx.net?.seat || 0] : outfit(rng, meta.deaths === 0 && run.firstLife);          // the only chest that is there for each of them
-    const more = d.shuffle([...hidden]), stash = (o, p) => { if (!p) return; const m = this.add('stash', p); Object.assign(m, o); };
+    const more = d.shuffle([...hidden]), stash = (o, p) => { if (!p) return; const m = this.add('stash', p); Object.assign(m, o); this.shows(m); };
     stash({ coins: purse(rng) }, more[0]); const good = d.chance(run.shared ? 0.45 : luck(c.items)) ? better(rng, c.items) : null; if (good) stash({ found: good }, more[1]); stash({ found: remedy(rng) }, more[2]); if (d.chance(0.3)) stash({ coins: purse(rng, 4) }, more[3]);
     const cloth = [...c.items, good].filter((t) => t?.kind === 'wear'); kit.clothes?.({ ...hero.look, ...Object.fromEntries(cloth.map((t) => [this.on(t), t.id])) })?.catch?.(() => {});      // they are on their way before the lid is lifted
   }
   on(t) { return ON.find((p) => this.ctx.things.fits(t)[0] === p); }
   // It is shut, and one of them has something that could open it (meets.js). What is in it is only known when it opens.
   locked(at) { const c = this.add('chest', at); c.id = at.id; c.flip = at.flip; c.uid = 'lock'; c.lock = true; c.items = []; c.coins = 0; c.sprite = this.ctx.stage.sprite?.(at.id, at.x, at.z, { flip: at.flip }) || null; }
+  // What somebody has put away in a corner (src/world/caches.js). What is in it is only known by whoever puts his hand there first.
+  cache({ what, id, x, z, flip }, i) {
+    const { stage } = this.ctx, c = CACHES[what], m = this.add(c.opens ? 'chest' : 'stash', { x, z }); m.who = what; m.far = SEES.stash; m.sprite = (id && stage.sprite?.(id, x, z, { flip })) || null;
+    if (c.opens) Object.assign(m, { id, flip, uid: 'cache ' + i, items: [], coins: 0 });
+  }
+  fills(m) { const { run } = this, all = (m.who === 'chest' ? ['hoard', 'bag'] : [m.who]).map((who) => pocket(run, who)).filter(Boolean); m.items = all.filter((t) => t.kind); m.coins = all.reduce((n, t) => n + (t.coins || 0), m.who === 'chest' ? 3 : 0); }
+  // It has been emptied: the clothes are gone, the stones have been pushed aside.
+  spent(m) { if (!m.sprite || m.kind !== 'stash') return; if (m.who === 'cairn') { m.sprite.id = 'rubble_b'; m.sprite.s = 0.62; } else m.sprite.remove(); m.sprite = null; }
   // Whoever has no key feels that it does not give. Whoever has one leaves it there: it only turns once. False: it stays shut.
   *unlocks(m) {
     const { hero, things, audio, ui, stage } = this.ctx, run = this.run, key = things.of('cle'); kneels(hero); yield 0.55; for (const rate of key ? [1.25, 0.8] : [0.7, 0.62]) { audio.stuff?.('tin', { dur: 0.2, gain: 0.42, rate }); ui.buzz(key ? 9 : 6); yield 0.28; }
@@ -85,12 +95,17 @@ export class Marks {
   leaves({ target: e, result }) {
     if (!SPELLS[result?.spell] || !this.run.dice(3, e.nid || 0).chance(LEAVES)) return; const m = this.add('rest', e); m.items = [thing('bone_' + result.spell)]; m.body = e.body; m.after = GONE; m.falls = true; if (e.nid) { m.uid = 'bone ' + e.nid; this.hears(m); }
   }
-  // It lies there, and it can be seen.
+  // It lies there, and it can be seen: each thing as it is, clothes folded, what is very small in a purse.
+  what(m) { return m.done || m.who ? [] : m.coins && m.kind === 'stash' ? [{ coins: m.coins }] : m.kind === 'rest' ? (m.items || []).slice(0, HEAP) : m.found ? [m.found] : []; }
   shows(m) {
-    const { stage, hero } = this.ctx, by = hero.body?.weapons?.small, t = m.items?.[0]; if (m.mesh || t?.kind !== 'bone' || !by || !stage.scene) return;
-    m.mesh = lying(by, t.id, m.x, m.z, m.x * 7 + m.z * 3); stage.scene.add(m.mesh);
+    const { stage, hero } = this.ctx, arms = hero.body?.weapons, by = arms?.small, all = this.what(m); this.hides(m); m.shown = all; if (!by || !stage.scene) return;
+    m.mesh = all.map((t, i) => {
+      const a = m.x * 7 + m.z * 3 + i * 2.1, d = i ? 0.3 : 0, x = m.x + Math.cos(a) * d, z = m.z + Math.sin(a) * d * 0.7; if (t.kind === 'wear') return stage.sprite?.('clothes_folded', x, z, { flip: i % 2 > 0 });
+      const iron = t.kind === 'weapon' && arms.meshes?.[t.id], { material: mat } = arms; if (t.kind === 'weapon' && !iron) return null;
+      const o = iron ? lying({ shape: () => iron, material: typeof mat === 'function' ? mat(t.id) : mat }, t.id, x, z, a, 1) : lying(by, looks(t), x, z, a); stage.scene.add(o); return { remove: () => o.removeFromParent() };
+    }).filter(Boolean);
   }
-  hides(m) { m.mesh?.removeFromParent(); m.mesh = null; }
+  hides(m) { for (const o of m.mesh || []) o.remove(); m.mesh = m.shown = null; }
   wipes() { for (const m of this.list) this.hides(m); }
   // What is on a black page: the same for everybody who bends over it, and never something he already knows. seed: where it lies.
   written(m, seed) { m.page = { all: makeRng(hash(seed, 613)).shuffle(Object.keys(SPELLS)), tries: 0, spent: false }; return m; }
@@ -122,8 +137,8 @@ export class Marks {
   // What has been said about it before it was there, or just now.
   hears(m) {
     const k = m.uid || m.key; if (!this.out.has(k)) return; const left = this.out.get(k), was = m.items || []; if (left) this.out.delete(k); if (m.kind === 'fire') return; if (m.page) { m.page.spent = true; return; }
-    if (m.lock && !m.open) { m.open = true; this.run.meets.keys = false; if (m.sprite) m.sprite.id = `${m.id}_open`; }
-    m.items = left?.l || []; m.coins = left?.c || 0; m.done = !left; if (m.him) for (const t of was) if (!m.items.some((q) => q.id === t.id)) this.bares(m.him, t);
+    if ((m.lock || m.who) && m.kind === 'chest' && !m.open) { m.open = true; if (m.lock) this.run.meets.keys = false; if (m.sprite && m.id !== 'bag') m.sprite.id = `${m.id}_open`; }
+    m.items = left?.l || []; m.coins = left?.c || 0; m.done = !left; if (m.done) this.spent(m); if (m.him) for (const t of was) if (!m.items.some((q) => q.id === t.id)) this.bares(m.him, t);
   }
   pockets(o) { if (o.nid) return 'e ' + o.nid; const i = this.laid.indexOf(o); return i < 0 ? null : 'p ' + i; }
   iron(e, l) { return e.nid ? `w ${e.nid} ${l.weapon}` : null; }
@@ -134,21 +149,20 @@ export class Marks {
   update(dt) {
     const { hero, director, stage } = this.ctx, busy = director.engaged > 0;
     for (const m of this.list) {
-      if (m.mesh && (m.done || m.items?.[0]?.kind !== 'bone')) this.hides(m);
+      if (m.shown) { const l = this.what(m); if (l.length !== m.shown.length || l.some((t, i) => t.id !== m.shown[i].id)) this.shows(m); }          // somebody has taken some of it
       if (m.body) { m.x = m.body.x; m.z = m.body.z; }                          // it may still be sliding
       if (m.done || m.waits || (m.after > 0 && (m.after -= dt) > 0)) continue;
       if (m.falls) { m.falls = false; m.body = null; this.shows(m); this.ctx.audio.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 2.1 }); stage.fx.dust({ x: m.x, y: 0.03, z: m.z }, 0.2, 2); }
       const d = Math.hypot(hero.x - m.x, hero.z - m.z);
       if ((m.kind !== 'page' || m.low) && m.kind !== 'fire' && m.kind !== 'trader' && m.kind !== 'meet' && this.run.playing) {
-        m.glint -= dt;
-        if (m.glint <= 0 && d < (SEES[m.kind] || FAR)) { m.glint = 1.5 + Math.random() * 0.7; m.hand = !m.hand; stage.fx.glint({ x: m.x + (m.hand ? 0.26 : -0.24), y: 0.26, z: m.z + 0.12 }, 0.9, 'load'); }
+        const r = m.far || SEES[m.kind] || FAR; stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)));
       }
       if (d > NEAR[m.kind] + 1.1) m.away = true; if (m.asked) continue;                                            // he has seen what is there: only a finger opens it again
       const calm = !busy && hero.alive && hero.phase === 'free' && m.away && d < NEAR[m.kind] && (hero.speed < 0.3 || hero.steer.mag < 0.5);
       m.near = calm ? m.near + dt * (hero.speed < 0.3 ? 2 : 1) : 0;
       if (m.near > DWELL[m.kind] && (m.kind === 'fire' || !this.held.has(m.uid || m.key))) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
     }
-    if (!busy) this.gleam(dt);
+    if (!busy && this.run.playing) this.gleam();
     if (this.lady) this.watchLady(dt);
   }
 
@@ -176,10 +190,9 @@ export class Marks {
   arm(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const a of this.arms()) { const p = this.end(a), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = a; } } return best; }
   end(a) { const { hero } = this.ctx, d = (p) => Math.hypot(p.x - hero.x, p.z - hero.z); return a.at.reduce((p, q) => (d(q) < d(p) ? q : p)); }
   // Under his feet, somebody who still has his pockets shut, or the iron he was holding.
-  gleam(dt) {
-    if ((this.shine -= dt) > 0) return; const { stage } = this.ctx; this.shine = 0.7; this.turn = !this.turn; const a = this.arm(2.6), best = this.under(2.4);
-    if (a && (this.turn || !best)) stage.fx.glint({ x: a.at[2].x, y: a.at[2].y + 0.06, z: a.at[2].z }, 0.7, 'load');
-    else if (best) stage.fx.glint({ x: best.x + (Math.random() - 0.5) * 0.5, y: 0.24, z: best.z + 0.1 }, 0.5, 'load');
+  gleam() {
+    const { stage, hero } = this.ctx, a = this.arm(HERE), best = this.under(HERE), k = (p) => 0.8 * clamp((HERE - Math.hypot(p.x - hero.x, p.z - hero.z)) / 1.4);
+    if (a) stage.fx.lure(a.l, a.at[1], k(this.end(a))); if (best) stage.fx.lure(best, best, k(best));
   }
   under(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const o of this.quiet()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } } return best; }
   // Touched: the chest, the page, a fire, somebody he stands over, a weapon on the ground. From a little further he walks there first. Nobody searches pockets with one of them near; with nothing in his hands he picks up what he can.
@@ -239,7 +252,7 @@ export class Marks {
   // ---- where his things are ---------------------------------------------------------------------------------------------
   // The lid goes up, and what is inside comes up with it. Each thing he touches is on him at once. What he leaves stays there.
   *chest(m) {
-    if (!this.reaches(m.uid)) return; const { hero, stage } = this.ctx, run = this.run, look = (z, zoom) => run.look(m.x * 0.6 + hero.x * 0.4, m.z - z, 1, zoom); run.hold(); look(0.5, 1.35); yield* comes(this.ctx, m); if (m.lock && !m.open && !(yield* this.unlocks(m))) return;
+    if (!this.reaches(m.uid)) return; const { hero, stage } = this.ctx, run = this.run, look = (z, zoom) => run.look(m.x * 0.6 + hero.x * 0.4, m.z - z, 1, zoom); run.hold(); look(0.5, 1.35); yield* comes(this.ctx, m); if (m.lock && !m.open && !(yield* this.unlocks(m))) return; if (m.who && !m.open && this.has(m.uid)) this.fills(m);
     if (m.open) { look(3.1, 1.5); leans(hero, m); yield 0.55; } else { m.open = true; yield* opens(this.ctx, m, (what) => { this.yields(m, what); if (what === 'gives') look(3.1, 1.5); }); }
     if (m.coins) { if (this.has(m.uid)) yield* this.gives({ coins: m.coins }, m); m.coins = 0; if (m.items.length) yield 1.5; }
     yield* this.lays(m); run.lines.busy = Math.max(run.lines.busy, 2.7); run.lines.weight = 1;
@@ -280,7 +293,7 @@ export class Marks {
     if (!this.reaches(m.key)) return;
     const { hero, audio } = this.ctx, run = this.run; m.done = true;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.play('step_grass', { gain: 0.25, rate: 0.8 }); yield 0.5;
-    if (this.has(m.key)) { this.empties(m.key); yield* this.gives(m.coins ? { coins: m.coins } : m.wood ? wooden(run, run.node, m.wood) : m.found, m); } rises(hero); hero.gaze = null; yield 0.1; run.release();
+    if (this.has(m.key)) { this.empties(m.key); this.spent(m); yield* this.gives(m.coins ? { coins: m.coins } : m.who ? pocket(run, m.who) : m.wood && (this.ctx.things.has(m.found?.id) || !m.found) ? wooden(run, run.node, m.wood) : m.found, m); } rises(hero); hero.gaze = null; yield 0.1; run.release();
   }
 
   // ---- a hand still closed on something -----------------------------------------------------------------------------
