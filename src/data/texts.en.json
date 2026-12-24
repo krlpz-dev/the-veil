@@ -2784,6 +2784,10 @@
       "name": "Fallen Noble",
       "line": "Kill the cursed noble."
     },
+    "voile_2": {
+      "name": "The Lost",
+      "line": "Kill {n} nobles who are looking for the castle."
+    },
     "chevalier_1": {
       "name": "The Dead Knight",
       "line": "Defeat the knight of the nave."
@@ -3478,6 +3482,10 @@
       "maudit": {
         "name": "Cursed Noble",
         "line": "His armour no longer comes off him and his golden sword has turned black."
+      },
+      "voile": {
+        "name": "Lost Noble",
+        "line": "He is looking for the castle of the scholars, and his black cloak keeps him from seeing it."
       },
       "assise": {
         "name": "The Woman Who Sews",

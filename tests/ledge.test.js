@@ -21,7 +21,7 @@ test('snow, the wolf at the edge, nobody else, and one can go up to him', () => 
   }
 });
 
-test('no way leads there yet', () => { for (let s = 1; s <= 150; s++) assert.ok(!planRun(s, { runs: 3, deaths: 3 }).steps.flat().some((n) => n.scene === 'neige')); });
+test('no way leads there yet', () => { for (let s = 1; s <= 150; s++) assert.ok(!planRun(s, { runs: 3, deaths: 3 }).steps.flat().some((n) => n.scene === 'neige' || n.scene === 'montee')); });
 
 // He follows the way and does not care about the edge.
 const walks = async ({ g, h }, s) => { const lane = g.ctx.build.lanes[0]; let k = 0; for (let t = 0; t < s && !g.run.leaving; t += DT) { if (g.run.playing) { while (k < lane.length - 1 && (lane[k][1] > h.z - 1.2 || Math.hypot(lane[k][0] - h.x, lane[k][1] - h.z) < 1)) k++; h.auto = { x: lane[k][0], z: lane[k][1], speed: 2.4 }; } g.frame(DT); if (Math.round(t / DT) % 20 === 0) await null; } };
@@ -39,3 +39,17 @@ test('without the flame, or once the void has kept something, there is only mist
 });
 
 test('the colours come back in the next place', () => { const { g } = there('flame'); g.run.build({ biome: 'foret', kind: 'silence', seed: 3, step: 2, id: 'x', exits: [{ side: 'only', next: 'solitude', to: null }] }); assert.equal(g.ctx.stage.post.desat, 0); });
+
+test('the way up: two of them who are looking for it, room to fight, and an edge further on', () => {
+  for (let s = 1; s <= 60; s++) {
+    const z = generateZone({ biome: 'falaises', kind: 'solitude', scene: 'montee', seed: s * 977 + 3, step: 5, lady: false, budget: 0 }), m = z.marks.ledge, [a, b, c] = z.spawns; assert.equal(z.snow, 1); assert.ok(m?.art, `${s}: no edge`); assert.ok(a?.type === 'voile' && b?.type === 'voile' && !c, `${s}: not the two of them`);
+    assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 2.4, `${s}: one on top of the other`); assert.ok(m.z < a.z && z.entry.z - a.z > 7, `${s}: ${z.entry.z} ${a.z} ${m.z}`);
+  }
+});
+
+test('whoever has seen it finds the way up behind the ledge, and it comes back, nearer, once they are both dead', async () => {
+  const o = there('flame', 11), { g } = o; await walks(o, 40); assert.ok(g.run.leaving); g.run.co.clear(); const next = g.run.onward(g.ctx.build.exits[0]).next; assert.equal(next.scene, 'montee'); g.run.build(next); g.run.state = 'place'; g.run.playing = true; g.run.setLid(0);
+  const at = g.ctx.build.marks.ledge, two = g.ctx.enemies.filter((e) => e.type === 'voile'); assert.equal(two.length, 2); assert.deepEqual(two.map((e) => e.aware), [false, false]); assert.ok(g.ctx.stage.post.desat > 0.5);
+  assert.ok(!g.run.ledge.opens()); for (const e of two) { e.hp = 0; e.alive = false; e.phase = 'down'; } assert.ok(g.run.ledge.opens()); o.shown.length = 0; await stays({ ...o, at }, 3); assert.deepEqual(o.shown, ['scholars_near']); assert.equal(g.run.onward(g.ctx.build.exits[0]).next.scene === 'montee', false);
+  const b = there('mist', 11); b.g.run.co.clear(); assert.notEqual(b.g.run.onward(b.g.ctx.build.exits[0]).next.scene, 'montee');
+});

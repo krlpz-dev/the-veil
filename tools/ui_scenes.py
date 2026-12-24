@@ -58,6 +58,7 @@ LESS = {'epingle': (.84, .05, .46), 'camee': (.88, .03, .42), 'fibule': (.86, .0
 # nave, scholars, water, calm, eyering: photographs that Karl made before there was a game. calm is water without the dagger
 RAW = {'nave': dict(src='nave.jpg', cap=[(ALL, .72)], tone=(.85, .9, .92)), 'water': dict(src='water.jpg', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'calm': dict(src='water_b.png', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'eyering': dict(src='eyering.jpg', cap=[(ALL, .80)], tone=(.9, .9, .90)),
        'scholars': dict(src='scholars_bare.png', cap=[(ALL, .90)], tone=(1.0, .9, .94)),
+       'scholars_near': dict(src='scholars_near.png', cap=[(ALL, .95)], tone=(1.0, .9, .94)),
        'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, 1.15, .92)),
        'pool': dict(src='pool_2.png', over=[((330, 720), (460, 158), (62, 78)), ((300, 900), (440, 782), (74, 66))], tone=(.80, .9, .84)),
        'mud': dict(src='hand_4.png', closed='hand_4b.png', bare=[((286, 409), (295, 349), (42, 38))], hole=(.5165, .3385, .0290, .0135), tone=(.92, .95, .84)),

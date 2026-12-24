@@ -25,6 +25,7 @@ const HAS = {
   longues: { coins: 8, none: 10, trinket: 30, item: 12, good: 10, bone: 34, page: 16, most: 8 },
   gueule: { coins: 26, none: 6, trinket: 22, item: 14, good: 10, bone: 34, page: 10, most: 12 },
   maudit: { coins: 14, none: 0, trinket: 0, item: 6, good: 34, jewel: 30, bone: 0, page: 16, most: 16, least: 8 },
+  voile: { coins: 46, none: 0, trinket: 0, item: 10, good: 20, jewel: 24, bone: 0, most: 16, least: 8 },
   chevalier: { coins: 0, none: 0, trinket: 0, item: 0, good: 55, jewel: 45, bone: 0, most: 20, least: 10 },
   walled: { coins: 14, none: 0, trinket: 0, item: 26, good: 60, bone: 0, most: 9 },
   // what somebody has hidden (src/world/caches.js): there is always something in it. hoard: the best of what is in a chest

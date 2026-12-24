@@ -118,6 +118,14 @@ export const SCENES = {
     }
     d.first('hawthorn', [0.5, 0.62, 0.74, 0.38].flatMap((u) => [-0.35, -0.6, -0.1, -0.8].map((v) => [C.x - s * C.r * u, C.z + C.r * v])), { s: 1.2, flip: s > 0, gap: 0.2, hide: 60, exact: true });
   } },
+  // The way up to the castle. Two of them are looking for it, one at the edge and one across the path; further up, past them, the mist opens again.
+  montee: { faces: 'mer', form: 'corniche', kinds: [], run(d, C) {
+    d.snow = 1; const s = C.side, l = d.lanes[0], uc = d.uAt(C.z), r2 = (v) => Math.round(v * 1000) / 1000; d.landmark = { x: C.x, z: C.z };
+    const up = d.at(Math.min(0.86, uc + (C.r + 3.2) / l.total)), p = d.rim.filter((q) => d.up(q.x + q.nx * 0.6, q.z + q.nz * 0.6) < -0.2 && q.z < C.z - C.r * 0.6 && q.z > d.b.minZ + 5).sort((a, b) => Math.hypot(a.x - up.x, a.z - up.z) - Math.hypot(b.x - up.x, b.z - up.z))[0];
+    if (p) { const [x, z] = back(p, 0.75); d.marks.ledge = { x, z, nx: p.nx, nz: p.nz, art: 'scholars_near' }; d.reserve(x, z, 0.9); }
+    const edge = brink(d, C, (q) => Math.abs(q.z - C.z) * 0.3)[0], [ex, ez] = edge ? back(edge, 1.1) : [C.x + s * C.r * 0.4, C.z], q = d.at(Math.min(0.8, uc + (C.r * 0.75) / l.total));
+    d.marks.seekers = [{ x: r2(ex), z: r2(ez), yaw: r2(edge ? Math.atan2(edge.nx, edge.nz) : 0) }, { x: r2(q.x), z: r2(q.z), yaw: Math.PI }]; for (const m of d.marks.seekers) d.reserve(m.x, m.z, 1.1);
+  } },
   feu: { kinds: ['feu'], run(d, C, splat) { camp(d, C.x + C.side * C.r * 0.2, C.z, C.side, splat, 1); } },
   pupitre: { idea: 'lecture', kinds: ['page'], run(d, C, splat) {
     page(d, C, splat); const m = d.marks.page, s = C.side; clipped(d, arc(m.x, m.z + 0.2, 2.5, s > 0 ? -2.3 : -0.84, s > 0 ? 1.7 : -1.7), { h: 1.5, t: 0.46, ruin: 0.6 }); folk(d, [['body', 0, 0]], m.x + s * 1.5, m.z + 1.3, s < 0, { side: s });

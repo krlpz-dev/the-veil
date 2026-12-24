@@ -29,6 +29,9 @@ test('the promises hold through hundreds of fights', () => {
     s.enter(yard(type === 'noble' ? 'boss' : 'solitude', [{ type, x: 0, z: -1, yaw: Math.PI, group: 0, trigger: 'sight' }], { l: 24, step: 1 + (i % 8), solids: trunks(makeRng(i), 4, 14, 24).filter((t) => Math.hypot(t.x, t.z + 1) > t.r + 1) }));
     watch(s, 40);
   }
+  for (let i = 0; i < 12; i++) {                                                 // the two of them on the way up to the castle
+    const s = new Sim({ seed: 340 + i, level: ['decent', 'expert'][i % 2], weapon: ['epee', 'dague', 'lance', 'hache', 'or'][i % 5] }); s.enter(generateZone({ biome: 'falaises', kind: 'solitude', scene: 'montee', seed: 31 * i + 5, step: 6, budget: 0, lady: false })); watch(s, 50);
+  }
   for (let i = 0; i < 45; i++) {
     const node = { biome: ['foret', 'ruines'][i % 2], kind: ['meute', 'embuscade', 'solitude'][i % 3], seed: 900 + i, step: [2, 5, 4][i % 3], budget: 6 }, s = new Sim({ seed: 70 + i, level: ['decent', 'expert'][i % 2] });
     s.enter(generateZone(node)); watch(s, 50);

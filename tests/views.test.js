@@ -25,7 +25,7 @@ test('every view is painted, and stands somewhere it can happen', () => {
     assert.ok(whens.has(v.when), id); assert.ok(painted(id), `${id} is not painted`); for (const a of v.art) assert.ok(file(`scene_${a}`) && file(`scene_${a}_map`), a);
     for (const l of [...(v.lands || []), ...(v.from || [])]) assert.ok(LANDS.includes(l), `${id}: ${l}`); for (const w of v.who || []) assert.ok(ENEMIES[w], `${id}: ${w}`); assert.equal(v.when === 'meets', !!v.who, id);
   }
-  const used = new Set(Object.values(VIEWS).flatMap((v) => v.art)); for (const [n, d] of Object.entries(SCENES)) if (d.travel && n !== 'nave' && n !== 'scholars') assert.ok(used.has(n), `${n} is never shown`);
+  const used = new Set(Object.values(VIEWS).flatMap((v) => v.art)); for (const [n, d] of Object.entries(SCENES)) if (d.travel && n !== 'nave' && !n.startsWith('scholars')) assert.ok(used.has(n), `${n} is never shown`);
 });
 
 test('he comes into another country and sees it once, one view in one place', async () => {

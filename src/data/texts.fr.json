@@ -2684,6 +2684,10 @@
       "name": "Le noble déchu",
       "line": "Tuer le noble maudit."
     },
+    "voile_2": {
+      "name": "Les égarés",
+      "line": "Tuer {n} nobles qui cherchent le château."
+    },
     "chevalier_1": {
       "name": "Le chevalier mort",
       "line": "Vaincre le chevalier de la nef."
@@ -3378,6 +3382,10 @@
       "maudit": {
         "name": "Noble maudit",
         "line": "Son armure ne se détache plus de lui et son épée d’or est devenue noire."
+      },
+      "voile": {
+        "name": "Noble égaré",
+        "line": "Il cherche le château des érudits, et sa cape noire l’empêche de le voir."
       },
       "assise": {
         "name": "La femme qui coud",

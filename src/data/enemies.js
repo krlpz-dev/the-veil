@@ -193,6 +193,16 @@ export const ENEMIES = {
     },
     voice: null,
   },
+  // Two of them, on the way up to the castle of the scholars. They have been looking for it for a long time, and their own veil hides it from them: game/ai/voile.js.
+  voile: {
+    char: 'noble', height: 2.0, hp: 2.6, cost: 2, walk: 1.4, run: 4, gaits: [1.5, 2.8], acc: 6, brake: 10, turn: 5.5, radius: 0.38, mass: 2, poise: 3, sight: 8.5, fov: 1.5, ears: 1.2, budget: 6, weapons: ['or'],
+    blows: {
+      slash1: { near: 0, far: 3.2, reach: 2.1, wind: 0.72, hit: 0.14, end: 0.75, step: 1.2, bite: 0.62, dmg: 1.5, tell: 0.32 },
+      slash2: { near: 0, far: 3.0, reach: 2.1, wind: 0.46, hit: 0.14, end: 0.95, step: 1.0, bite: 0.62, dmg: 1.5, tell: 0.28 },
+      lunge: { near: 3.0, far: 4.9, reach: 4.2, wind: 0.8, hit: 0.24, end: 1.1, step: 3.3, bite: 0.62, dmg: 1.5, tell: 0.36, leap: true },
+    },
+    voice: null,
+  },
   // Animals. They have nothing to do with the rest and nobody has sent them. beast: actors/animal.js. teeth: no steel is stopped by that. hide: how far round from the front (radians), and what part of a cut the skin there keeps.
   // An old wolf: he throws himself at somebody once, and goes: game/ai/loup.js.
   loup: {
