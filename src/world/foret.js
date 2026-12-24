@@ -10,6 +10,7 @@ import { page } from './scenes.foret.js';
 import { clues } from './clues.js';
 import { meets, widens } from './meets.js';
 import { overgrow } from './masonry.js';
+import { lac } from './lac.js';
 
 const SIZE = { solitude: [17, 35, 40], meute: [18, 37, 44], silence: [17, 29, 34], embuscade: [18, 37, 44], feu: [16.5, 27, 30], page: [16.5, 28, 31], boss: [18, 31, 34], depart: [17, 28, 28] };
 const RADIUS = { solitude: 3.9, meute: 5.3, silence: 4.3, embuscade: 4.8, feu: 4.5, page: 4.2, boss: 6.2, depart: 3.3 };
@@ -20,6 +21,7 @@ const FIGURES = [
 ];
 
 export function foret(node, meta) {
+  if (node.scene === 'lac') return lac(node, meta);
   const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.limit = 129;
   const name = node.scene && SCENES.foret[node.scene] ? node.scene : r.pick(sceneNames('foret', kind)), scene = SCENES.foret[name];
   d.scene = name;
@@ -145,7 +147,7 @@ function doors(d) {
 }
 
 // Old trees where they weigh most: inside the bends, one side after the other, never two abreast, never over the fight.
-function greatTrees(d, k) {
+export function greatTrees(d, k) {
   const { r, rim } = d, list = [], bag = r.shuffle(['tree_oak_a', 'tree_oak_b', 'tree_oak_a', 'tree_yew', 'tree_oak_b', 'tree_oak_a', r.pick(DEAD), 'tree_yew']);
   for (let i = 0; i < rim.length; i++) {
     const p = rim[i]; if (p.nz > 0.4 || Math.abs(p.z) > d.L / 2 - 1.5) continue;
@@ -207,7 +209,7 @@ const LOW = [
   [['log', 0, 0.75, 1], ['fern_bronze', 1.3, 0.5, 0.9], ['mushrooms', -0.8, 0.35, 1]], [['bush_dark', 0, 0.85, 0.95], ['fern_green', 1.0, 0.45, 0.85], ['fern_green', -1.0, 0.6, 0.8]],
   [['boulders_b', 0, 0.75, 0.9], ['fern_bronze', -0.95, 0.4, 0.85], ['grass_a', 0.8, 0.2, 1]], [['fence', 0, 0.6, 1], ['grass_a', 0.9, 0.3, 1], ['bush_red', -1.1, 0.8, 0.85]],
 ];
-function groups(d) {
+export function groups(d) {
   const { r, rim } = d; let bag = r.shuffle(GROUPS), low = r.shuffle(LOW); const at = [];
   for (const i of r.shuffle(rim.map((_, k) => k))) {
     if (at.length > d.L / 3.6) break;
@@ -218,7 +220,7 @@ function groups(d) {
 }
 
 // The low green line where the walkable ground ends. It breathes: thick, then almost nothing, with the dark bushes behind.
-function fringe(d) {
+export function fringe(d) {
   const { r, rim } = d, n = rim.length, near = (x, z, m) => d.props.some((q) => Math.abs(q.x - x) < m && Math.abs(q.z - z) < m && Math.hypot(q.x - x, q.z - z) < m * (q.id.startsWith('tree') ? 1.3 : 1));
   for (let i = 0; i < n; i += 3) { const p = rim[i], o = r.range(1.25, 2.1), x = p.x + p.nx * o, z = p.z + p.nz * o; if (!near(x, z, 1.15) && Math.abs(p.z) < d.L / 2 - 1) { const k = r.next(); d.put(k < 0.68 ? 'bush_dark' : k < 0.84 ? 'bush_red' : k < 0.93 ? 'boulders_a' : 'tree_red', x, z, { s: r.range(1.0, 1.35), gap: 0.5, hide: 3 }); } }
   for (let i = 0; i < n; i++) {
@@ -243,13 +245,13 @@ export function behind(d, stand, most = 26) {
     const x = q[0] + r.range(-0.3, 0.3), z = q[1] + r.range(-0.3, 0.3), p = stand(x, z, q[2]); if (p) add(p); else q[2] = 0;
   }
 }
-function backRow(d) {
+export function backRow(d) {
   const { r } = d, o = { hide: 3, gap: 0.5 }, open = (x, z) => d.trees.every((t) => Math.hypot(t.x - x, t.z - z) > 3);
   behind(d, (x, z, room) => (room > 1.5 && open(x, z) && d.put(wood(d, ['tree_yew', 'tree_oak_a', 'tree_oak_b', 'tree_yew', 'tree_oak_b']), x, z + 0.8, { ...o, s: r.range(0.9, 1.15) })) || (room > 1.2 && d.put(r.pick(['canopy_a', 'canopy_b']), x, z + 0.5, { ...o, s: r.range(0.66, 0.85) })) || d.put(r.pick(['bush_dark', 'bush_dark', 'boulders_a']), x, z + 0.3, { ...o, s: r.range(1.3, 1.7) }));
 }
 
 // Black foliage in front of the lens: the bottom, the top and the corners of the picture.
-function frame(d) {
+export function frame(d) {
   const { r, b } = d, e = d.entry, id = () => r.pick(['canopy_a', 'canopy_a', 'canopy_b']), k = d.at(0.12).x > e.x ? -1 : 1; // heavy on the side the path does not take
   const leaf = (x, z, s) => d.put(id(), x, z, { s: s * r.range(0.94, 1.08), force: true });
   leaf(e.x + k * r.range(3.3, 3.9), b.maxZ - r.range(0.3, 0.7), 1.5); leaf(e.x - k * r.range(4.2, 4.8), b.maxZ + r.range(0, 0.5), 1.3); leaf(e.x + k * r.range(0.6, 1.4), b.maxZ + r.range(1.3, 1.8), 1.15);
@@ -283,7 +285,7 @@ function small(d, C) {
 
 // ---------------------------------------------------------------- the brush on the ground
 // A lawn from edge to edge, one trodden line of earth across it, dead leaves only in the dark under the trees, mud only where a scene asks for it.
-function ground(d) {
+export function ground(d) {
   const { noise } = d, P = d.A;
   return new Splat(d.b, 4).fill((x, z, o) => {
     const n = noise(x, z, 2.6), n2 = noise(x, z, 0.8, 1), t = P.at(x, z) + n * 0.1 + n2 * 0.1, out = d.F.at(x, z), wear = 0.5 + n * 0.12;
@@ -292,7 +294,7 @@ function ground(d) {
   });
 }
 // Leaves gather at the foot of the trunks, a little bare earth between the roots.
-function shade(d, splat) {
+export function shade(d, splat) {
   const { r } = d;
   for (const t of d.trees) { if (Math.abs(t.x) > d.W / 2 + 0.5) continue; splat.dab(t.x + r.range(-0.4, 0.4), t.z + 0.1, r.range(1.05, 1.5) * t.s, 2, 0.75, d.noise, 1.35, r.range(-0.4, 0.4)); if (!t.id.startsWith('tree_red')) splat.dab(t.x, t.z + 0.2, 0.7 * t.s, 1, 0.6, d.noise, 1.4); }
 }

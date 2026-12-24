@@ -132,6 +132,8 @@ RAW |= {
        'dame_reflet': dict(src='vues/dame_reflet_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
        'scholars_hands': dict(src='erudits/view_hands.png', cap=[(ALL, .9)], tone=(1.0, .9, .94)),
        'dame_eau': dict(src='vues/dame_eau_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
+       'lac': dict(src='vues/lac_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),                 # both made by ui_lake.py
+       'dame_dague': dict(src='vues/dague_1.png', cap=[(ALL, 0.86)], tone=(1.1, 0.9, 0.92)),
        'dame_escalier': dict(src='vues/dame_escalier_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
        'dame_seuil': dict(src='vues/dame_seuil_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
 }

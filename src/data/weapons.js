@@ -191,6 +191,13 @@ export const WEAPONS = {
     light: ['thrust', 'light2'], heavy: 'thrust', swing: 'swing_sword',
     size: 1.75, wind: 0.21, rest: [0.19, 0.265, 0.38], breath: 1.18, ahead: 'thrust', lasts: 100, splits: 0.55,
   },
+  // She holds it out over the water, once (src/game/lake.js): nobody else has it, and it is never found. alone: like the relics that come from one place only.
+  //   clears: how much of his mind a true blow gives back, never more than what is left to give back.
+  dame: {
+    mesh: 'dame', class: 'dagger', weight: 0.45, truth: { type: 'side', from: 1.2 }, dmg: 0.6, crit: 3,
+    light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
+    size: 0.4, wind: 0.09, rest: [0.065, 0.095, 0.16], breath: 0.56, ahead: 'stab1', lasts: 140, splits: 0.2, clears: 0.08, alone: true,
+  },
   // What the Void has left. void: how much of it there is in the thing, see src/data/taint.js.
   //   drinks: what a true blow gives him back of his life. stills: seconds, whoever it touches for the first time stands still. quakes: metres, a death shakes all those around.
   obsidienne: {

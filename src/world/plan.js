@@ -9,7 +9,7 @@ import { campNames } from './camps.js';
 import { defaultBudget } from './garrison.js';
 import { MEETS, suits } from '../data/meets.js';
 import { SIGNS, shown } from '../data/signs.js';
-import { LADY, PLACES, ROAD, SIGN, comesBack, isNew, longAgo } from '../data/seldom.js';
+import { PLACES, ROAD, SIGN, comesBack, isNew, longAgo } from '../data/seldom.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
@@ -82,7 +82,7 @@ function follows(steps, r, always) {
 function strangers(steps, r, only, meta) {
   const { n, meet, met } = meta.road || ROAD;
   if (only) { for (const q of steps.flat()) if (suits(q, only)) q.meet = only; return; }
-  const all = Object.keys(MEETS).filter((key) => !(n < MEETS[key].late) && longAgo(meta, 'meet.' + key, 1) && (MEETS[key].calm || r.chance(ALSO))), fresh = all.filter((key) => !met.includes(key)), old = comesBack(met, (key) => MEETS[key].dear).filter((key) => all.includes(key)), wants = isNew(met.length, r) ? [fresh, old] : [old, fresh];
+  const all = Object.keys(MEETS).filter((key) => MEETS[key].lands.length && !(n < MEETS[key].late) && longAgo(meta, 'meet.' + key, 1) && (MEETS[key].calm || r.chance(ALSO))), fresh = all.filter((key) => !met.includes(key)), old = comesBack(met, (key) => MEETS[key].dear).filter((key) => all.includes(key)), wants = isNew(met.length, r) ? [fresh, old] : [old, fresh];
   for (let i = Math.max(FIRST, meet - n); i < steps.length - 2; i++) for (const l of wants) {
     const some = l.filter((key) => steps[i].some((q) => suits(q, key))).map((key) => [key, (MEETS[key].dear ? 2 : 1) / MEETS[key].lands.length]); if (!some.length) continue;
     let v = r.next() * some.reduce((a, e) => a + e[1], 0); const [key] = some.find((e) => (v -= e[1]) <= 0) || some[0]; for (const q of steps[i]) if (suits(q, key)) q.meet = key; return;
@@ -131,10 +131,7 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   // A scene never comes twice in a run, nor another that says the same thing: the places with the least choice are served first. The first ones show nobody but the dead.
   const wish = steps.flat().filter((n) => !n.scene).map((n, i) => ({ n, i, names: n.kind === 'depart' && from[1] ? [from[1]] : sceneNames(n.biome, n.kind, n.exits.length).filter((q) => n.place > 1 || !SCENES[n.biome][q].people) })).sort((a, b) => a.names.length - b.names.length || a.i - b.i);
   for (const { n, names } of wish) { const left = names.filter((q) => !used.has(ideaOf(n.biome, q))); n.scene = r.pick(left.length ? left : names); used.add(ideaOf(n.biome, n.scene)); }
-  // The white lady shows herself in the silent places.
-  for (const n of steps.flat()) if (n.kind === 'silence') n.lady = r.chance(LADY);
   strangers(steps, makeRng(hash(seed, 577)), meet, meta);
-  if (steps.flat().some((n) => n.meet === 'dame_eau')) for (const n of steps.flat()) if (n.kind === 'silence') n.lady = false;                    // she shows herself once in a life
   knight(steps, makeRng(hash(seed, 617)));
   signs(steps, makeRng(hash(seed, 601)));
   rare(steps, makeRng(hash(seed, 659)), meta);
@@ -143,7 +140,7 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
 // Somebody knows where one can rest: one of the next places becomes a fire that was not on the way. The same one for all of them. Gives back its node, or null.
 const NEXT = 3;                                                                // that many places from here, at most
 export function rests(plan, id) {
-  const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.knight || n.rare || n.precedent || n.trader || n.lady; let had = null; if (i < 0) return null;
+  const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.knight || n.rare || n.precedent || n.trader; let had = null; if (i < 0) return null;
   for (let j = i + 1; j <= i + NEXT && j < steps.length - 2; j++) {
     const l = steps[j], lit = l.find((n) => n.kind === 'feu'), free = lit ? [] : l.filter((n) => !taken(n)); had ||= lit; if (!free.length) continue;
     const r = makeRng(hash(free[0].seed, 61)), alone = free.filter((n) => !n.meet), n = r.pick(alone.length ? alone : free); for (const k of ['meet', 'sign', 'odd', 'mild']) delete n[k];

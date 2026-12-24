@@ -22,7 +22,7 @@ export function garrison(d) {
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (d.snow) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
   if (node.knight) return G.knight();
-  if (kind === 'silence') { if (node.lady !== false) G.lady(); if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
+  if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
   budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return;
@@ -251,18 +251,6 @@ class Garrison {
     if (!s) { const c = d.clearings[0], q = d.at(clamp(d.uAt(c.z) - 0.1)); s = this.spot(q.x, q.z, 1.2, 0.8); } if (!s) return;
     const yaw = yawOf(d.entry.x - s.x, d.entry.z - s.z), e = this.add('precedent', s.x, s.z, yaw, { weapon: p.weapon, look: former(p.look, p.void), group: 'former', pose: 'seat' }); e.manner = p.manner || null; if (p.void) e.void = true; const other = (p.on || []).find((id) => WEAPONS[id] && id !== p.weapon); if (other) e.second = other;
     d.marks.grave = { x: e.x, z: e.z, yaw: e.yaw }; d.decal('stain', s.x, s.z + 0.1, 2.2, { alpha: 0.9 }); d.bleed({ x: s.x + 0.25, z: s.z + 0.2, r: 0.62 });
-  }
-  // Seen once, very far, between two trunks or along a wall. Nothing stands in front of her, and he has her before his eyes while he is still ten steps away.
-  lady() {
-    const { d } = this, { r } = d, out = (x, z) => Math.min(...d.exits.map((e) => Math.hypot(e.x - x, e.z - z))); let best = null, bv = -Infinity;
-    const plain = (x, z) => d.veiled(x, z, 1.9) < 0.15 && [-0.55, 0.55].every((k) => d.veiled(x + k, z, 1.9) < 0.3) && !d.arches.some((a) => a.z > z - 0.2 && a.z - z < a.h * 1.12 + 0.4 && Math.abs(a.x - x) < a.w / 2 + 1.6), sees = (x, z) => { const p = d.at(clamp(d.uAt(z + 9))); return Math.abs(p.x - x); };
-    const tries = (x, z, o = 0) => {
-      if (d.depth(x, z) < 0.4 || out(x, z) < 2.6 || d.exits.some((e) => z < e.z && Math.abs(x - e.x) < 4) || d.solids.some((s) => gap(s, x, z) < 0.35) || !plain(x, z)) return;
-      const v = o - z * 0.1 - Math.max(0, sees(x, z) - 2.4) * 0.9 - (d.toLane(x, z) < 0.8 ? 1.5 : 0) + r.next() * 0.5; if (v > bv) { bv = v; best = { x: r2(x), z: r2(z) }; }
-    };
-    for (let k = 0; k < 90; k++) { const q = d.rim[r.int(0, d.rim.length - 1)]; if (q.nz < -0.1 && q.z < 0) tries(q.x - q.nx * 0.7, q.z - q.nz * 0.7); }
-    for (let k = 0; k < 60; k++) { const q = d.at(r.range(0.55, 0.95)); tries(q.x + r.range(-3.4, 3.4), q.z + r.range(-1.5, 1.5), -0.8); }
-    if (best) d.marks.lady = best;
   }
   // One that never moves, turned away, at the edge of the light.
   watcher() { const { d } = this, q = d.at(0.7), p = this.near(q.x, q.z, 2.4); if (p) this.add('frais', p.x, p.z, this.gaze(p.x, p.z), { trigger: 'near', still: true }); }

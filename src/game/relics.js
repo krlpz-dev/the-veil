@@ -62,7 +62,7 @@ export class Relics {
   onHit(contact, r, act, echo) {
     const t = contact.target;
     if (!r || r.kind === 'dodge' || r.kind === 'none' || r.corpse) return;
-    const w = this.ctx.hero.weaponDef; if (r.truth && w?.drinks && !echo) this.ctx.growth?.give(w.drinks);
+    const w = this.ctx.hero.weaponDef; if (r.truth && w?.drinks && !echo) this.ctx.growth?.give(w.drinks); if (r.truth && w?.clears && !echo) this.ctx.mind?.clears(w.clears);
     if (w?.stills && !echo && t.alive && !this.chilled.has(t)) { this.chilled.add(t); t.stun?.(w.stills, 'freeze'); this.ctx.bus.emit('relic', { id: 'aiguillon', target: t }); }
     if (this.has('medaillon') && !echo) this.ctx.growth?.give(DRINKS);
     if (this.has('sceau') && !echo && !act.told) { act.told = true; this.blows = act.forced ? 0 : this.blows + 1; }

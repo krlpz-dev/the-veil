@@ -14,7 +14,7 @@ export class Ledge {
   dispose() { this.leaves(); }
   leaves() { if (this.at) this.ctx.stage.post.desat = 0; this.at = null; this.waits = false; }
   // The place a tester wants to see.
-  node(n, scene = { climb: 'montee', gate: 'chateau', hall: 'salle' }[this.sure] || 'neige') { const { trader, meet, sign, precedent, knight, foe, watcher, ...q } = n; return { ...q, id: n.id.replace('*', '') + '*', biome: scene === 'salle' ? 'cour' : 'falaises', kind: scene === 'montee' ? 'solitude' : 'silence', scene, lady: false, budget: 0 }; }
+  node(n, scene = { climb: 'montee', gate: 'chateau', hall: 'salle' }[this.sure] || 'neige') { const { trader, meet, sign, precedent, knight, foe, watcher, ...q } = n; return { ...q, id: n.id.replace('*', '') + '*', biome: scene === 'salle' ? 'cour' : 'falaises', kind: scene === 'montee' ? 'solitude' : 'silence', scene, budget: 0 }; }
   // What is behind the place he leaves: the way up, for whoever has seen the castle, then its door (gate.js), for whoever has seen it again.
   after(next) { if (this.run.gate.open) return this.node(next, 'salle'); if (!this.seen || !this.at) return next; this.seen = false; return this.node(next, this.at.art ? 'chateau' : 'montee'); }
   // Whether it shows itself: on the way up it only asks that nobody is left to stop him.

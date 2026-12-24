@@ -37,7 +37,7 @@ export function casket(d) {
 function draw(r, w) { let s = 0, q; for (const k in w) s += w[k]; q = r.next() * s; for (const k in w) if ((q -= w[k]) <= 0) return k; return Object.keys(w).pop(); }
 
 const round = (d, x, z, m) => { for (let a = 0; a < 6.2; a += 0.52) if (d.reached(x + Math.cos(a) * m, z + Math.sin(a) * m)) return true; return false; };
-const finds = (m) => [m.loot, m.page, m.fire, m.lock, m.meet, m.meet?.at, m.trader, m.trader?.cloth, m.lady, m.grave].filter(Boolean);
+const finds = (m) => [m.loot, m.page, m.fire, m.lock, m.meet, m.meet?.at, m.trader, m.trader?.cloth, m.grave].filter(Boolean);
 function spot(d, r, what, had) {
   const { id, opens } = CACHES[what] || { id: 'candles' }, { b, entry, exits, spawns, marks: m } = d, S = shape(id), far = (p, x, z) => Math.hypot(p.x - x, p.z - z), things = finds(m); let best = null;
   for (let k = 0; k < (TRIES[d.node.biome] ?? 90); k++) {

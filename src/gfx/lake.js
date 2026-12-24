@@ -1,0 +1,95 @@
+import { Mesh, BufferGeometry, BufferAttribute, ShaderMaterial, Vector4, Vector2, CustomBlending, OneFactor, OneMinusSrcAlphaFactor } from 'three';
+import { SHORE_GLSL } from '../world/shore.js';
+import { fetchImage, dataTexture } from './assets.js';
+import { SIN, COS } from './camera.js';
+import { lightUniforms, LIGHT_GLSL } from './light.js';
+
+// Black water in the forest, and the White Lady who stands on it. Both are there only where the place has a lake (zone.lake, src/world/lac.js).
+//   stage.lake.brings()            her picture, asked for before one sees her
+//   stage.lake.lady                { x, z, k, sinks }: where she stands, how much of her one sees (0..1), how far she has gone down, 0..1. What moves her: src/game/lake.js
+//   stage.lake.falls(x, z, k)      something touches the water: rings go out from there. k: how hard
+// Her reflection is not a second picture: every point of the water asks what stands above it, seen from the camera.
+export const TALL = 1.62;                                                     // metres of the picture, from her feet to the top of her veil
+const WIDE = 305 / 288, RINGS = 4;
+
+const VERT = 'varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }';
+// Who stands at uLady.xy, seen through a point of her picture: r.x metres to her left or right, r.y metres above her feet, in the plane of the picture.
+const LADY_GLSL = /* glsl */`
+uniform sampler2D uHer; uniform vec4 uLady;                                    // x, z, how much of her one sees, how far she has gone down
+vec4 her(vec2 r, float lod) {
+  float up = r.y / ${TALL.toFixed(3)}, h = clamp(up, 0.0, 1.0), s = uTime;
+  r.x += (sin(s * 0.9 + h * 3.1) * 0.020 + sin(s * 1.7 + h * 6.0 + r.x * 3.0) * 0.009) * smoothstep(0.75, 0.1, h) * smoothstep(0.12, 0.6, abs(r.x));        // only her veil moves, and least at her head
+  vec2 uv = vec2(r.x / ${(TALL * WIDE).toFixed(3)} + 0.5, 1.0 - up - uLady.w); if (uv.x < 0.004 || uv.x > 0.996 || uv.y < 0.004 || up < 0.0 || uv.y > 0.996) return vec4(0.0);
+  return textureLod(uHer, uv, lod);
+}`;
+
+const WATER = /* glsl */`
+#define LIT_GROUND
+${LIGHT_GLSL}
+varying vec3 vPos; uniform sampler2D uNoise; uniform vec4 uRing[${RINGS}];     // where something has touched it, since when, how hard
+${SHORE_GLSL}
+${LADY_GLSL}
+void main() {
+  vec2 p = vPos.xz; float t = uTime; vec4 n0 = texture(uNoise, p * 0.31 + 0.17); float d = shore(p) + (n0.r - 0.5) * 0.16 + sin(t * 0.55 + p.x * 0.8) * 0.012; if (d > 0.10) discard;
+  // two slow swells that cross, and the rings
+  vec2 a = texture(uNoise, p * vec2(0.085, 0.16) + vec2(t * 0.0065, t * 0.0040)).rg - 0.5, b = texture(uNoise, p * vec2(0.23, 0.41) + vec2(-t * 0.011, t * 0.008)).gb - 0.5; vec2 s = (a * 0.7 + b * 0.5) * 0.10; float crest = 0.0;
+  for (int i = 0; i < ${RINGS}; i++) {
+    vec4 q = uRing[i]; if (q.w <= 0.0 || q.z > 9.0) continue; vec2 r = p - q.xy; float l = max(length(r), 0.02), back = q.z * 0.62 - l;
+    float w = q.w * smoothstep(-0.03, 0.10, back) * exp(-max(back, 0.0) * 0.9 - q.z * 0.42) / (1.0 + l * 0.35); float v = sin(back * 17.0) * w; s += r / l * v * 0.16; crest += max(v, 0.0);
+  }
+  float deep = smoothstep(0.0, 1.5, -d), far = smoothstep(4.0, 0.2, -d);
+  // the sky, between black trees: it is lighter in the middle, and the wood closes over the edge
+  vec3 n = normalize(vec3(s.x * 2.4, 1.0, s.y * 2.4)); float open = smoothstep(0.4, 4.6, -d + (s.x + s.y) * 9.0);
+  vec3 c = (uSky * 0.20 + uMoon * 0.15) * mix(0.08, 1.0, open) * (0.45 + 0.95 * smoothstep(0.35, 0.75, texture(uNoise, p * 0.045 + s * 1.5).g));
+  c += (uMoon * 1.3 + uSky * 0.4) * (pow(max(dot(n, normalize(uMoonDir + uView)), 0.0), 90.0) * 0.50 * open + crest * 0.9);
+  // the fires and the eye of the night lie on it as long, thin lights
+  for (int i = 0; i < FIRES; i++) { vec4 f = uFirePos[i]; if (f.w <= 0.0) continue; vec2 r = p - f.xz + s * 3.0; c += uFireCol[i] * exp(-r.x * r.x * 2.6) * smoothstep(-0.2, 0.7, r.y) * smoothstep(f.w * 0.8, 0.3, r.y) * 0.045; }
+  // her, upside down. A point that lies dz in front of her feet shows what is dz * tan(42 degrees) above them.
+  if (uLady.z > 0.0) {
+    vec2 r = p - uLady.xy + s * vec2(2.2, 1.3) * smoothstep(0.0, 1.6, p.y - uLady.y); float up = r.y * ${SIN.toFixed(5)}; vec4 h = her(vec2(r.x, up), 1.0 + up * 1.4);
+    float glow = exp(-dot(r * vec2(1.0, 0.75), r * vec2(1.0, 0.75)) * 0.9); c += vec3(0.75, 0.93, 1.0) * glow * 0.030 * uLady.z; c = mix(c, h.rgb * h.rgb * vec3(0.62, 0.74, 0.76) * 0.62, h.a * uLady.z * 0.80 * (1.0 - 0.45 * up / ${TALL.toFixed(3)}));
+  }
+  float foot = uCastW.w > 0.5 ? texture(uCast, castUv(uGazePos, vPos, uCastW)).a : 0.0; c *= 1.0 - 0.5 * foot;
+  c *= (1.0 - uDark) * mix(1.0, 0.75, far);
+  float line = smoothstep(0.09, 0.0, abs(d + 0.05 + (n0.g - 0.5) * 0.05)) * smoothstep(0.45, 0.75, texture(uNoise, p * 0.9 + t * 0.012).b); c += (uMoon + uSky) * line * 0.16;                         // the thread of light where it touches the earth
+  float alpha = smoothstep(0.10, -0.34, d) * 0.94 + 0.05 * deep;
+  gl_FragColor = vec4(finish(c, vPos, gl_FragCoord.xy) * alpha, alpha);
+}`;
+
+const HER = /* glsl */`
+#define LIT_PLAIN
+${LIGHT_GLSL}
+varying vec3 vPos; ${LADY_GLSL}
+void main() {
+  vec2 r = vec2(vPos.x - uLady.x, vPos.y * ${COS.toFixed(5)}); vec4 h = her(r, 0.0); float up = r.y / ${TALL.toFixed(3)};
+  // she comes and goes as a print does, dot by dot
+  float a = h.a * smoothstep(0.0, 0.05, up + 0.01); if (uLady.z < 0.995) a *= smoothstep(-0.25, 0.25, uLady.z * 1.5 - 0.25 - bayer8(gl_FragCoord.xy)); if (a < 0.02) discard;
+  float l = h.r; vec3 c = vec3(0.86, 0.98, 0.97) * l * l * mix(0.50, 0.92, smoothstep(0.0, 0.7, up)); c *= 1.0 - uDark * 0.6;
+  gl_FragColor = vec4(finish(c, vec3(uFocus.x, 0.0, uFocus.z), gl_FragCoord.xy) * a, a);
+}`;
+
+const quad = () => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(12), 3)); g.setIndex([0, 2, 1, 1, 2, 3]); return g; };
+
+export class Lake {
+  constructor(stage) {
+    this.stage = stage; this.next = 0; this.lady = { x: 0, z: 0, k: 0, sinks: 0 };
+    this.uniforms = { ...lightUniforms, uNoise: { value: null }, uLake: { value: new Vector4(0, 0, 1, 1) }, uWaves: { value: new Vector2() }, uRing: { value: Array.from({ length: RINGS }, () => new Vector4()) }, uHer: { value: dataTexture(new Uint8Array(4), 1, 1) }, uLady: { value: new Vector4() } };
+    const make = (fragmentShader, o) => new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader, transparent: true, depthWrite: false, side: 2, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, ...o });
+    this.mesh = new Mesh(quad(), make(WATER)); this.her = new Mesh(quad(), make(HER)); this.mesh.name = 'lake'; this.her.name = 'white lady'; this.mesh.renderOrder = 2; this.her.renderOrder = 3; for (const m of [this.mesh, this.her]) { m.frustumCulled = false; m.visible = false; }
+  }
+  build(zone, kit) {
+    const l = zone.lake, u = this.uniforms; this.mesh.visible = !!l; this.lady = { x: 0, z: 0, k: 0, sinks: 0 }; this.her.visible = false; for (const q of u.uRing.value) q.set(0, 0, 0, 0); if (!l) return;
+    u.uNoise.value = kit.noise; u.uLake.value.set(l.x, l.z, l.rx, l.rz); u.uWaves.value.set(l.a, l.b); const w = l.rx * 1.2, h = l.rz * 1.2; this.lays(this.mesh, [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, z]) => [l.x + x, 0.008, l.z + z])); this.brings();
+  }
+  lays(m, points) { const a = m.geometry.getAttribute('position'); points.forEach((p, i) => a.setXYZ(i, ...p)); a.needsUpdate = true; }
+  brings() {
+    const { stage } = this, url = `${stage.kit?.base ?? 'assets/env/'}lady.webp`, get = () => fetchImage(url);
+    return (this.asked ||= get().then((img) => stage.painting(img, { srgb: false, pack: false, aniso: 1 }, get)).then((t) => { this.uniforms.uHer.value = t; this.here = true; }).catch(() => { this.asked = null; }));
+  }
+  falls(x, z, k = 1) { this.uniforms.uRing.value[this.next].set(x, z, 0, k); this.next = (this.next + 1) % RINGS; }
+  update(dt) {
+    if (!this.mesh.visible) return; for (const q of this.uniforms.uRing.value) q.z += dt;
+    const { lady: q, her } = this, on = this.here && q.k > 0.004; this.uniforms.uLady.value.set(q.x, q.z, on ? q.k : 0, q.sinks); if (!(her.visible = !!on)) return;
+    const w = (TALL * WIDE) / 2 + 0.05, h = TALL / COS; this.lays(her, [[q.x - w, h, q.z], [q.x + w, h, q.z], [q.x - w, 0.015, q.z], [q.x + w, 0.015, q.z]]);
+  }
+}

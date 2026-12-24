@@ -45,7 +45,7 @@ export const VIEWS = {
 };
 
 // Painted, and no longer shown by itself: they wait for a scene of their own. Those of the White Lady belong to her lake.
-export const RESTS = ['troncs', 'seul', 'pupille', 'crane', 'fuite', 'cercle', 'duel', 'acier', 'lames', 'genou', 'braises', 'dame_pre', 'dame_lueur', 'dame_geante', 'dame_seuil', 'dame_crete', 'dame_eau', 'dame_reflet', 'dame_escalier'];
+export const RESTS = ['troncs', 'seul', 'pupille', 'crane', 'fuite', 'cercle', 'duel', 'acier', 'lames', 'genou', 'braises', 'dame_pre', 'dame_lueur', 'dame_geante', 'dame_seuil', 'dame_crete', 'dame_escalier'];
 
 // Only those that have been painted.
 export const painted = (id, scenes = SCENES) => VIEWS[id].art.every((a) => Object.hasOwn(scenes, a));

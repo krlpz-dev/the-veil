@@ -30,7 +30,7 @@ export const nextView = (n, share) => n + Math.round((VIEW.from + (VIEW.most - V
 export const PLACES = {
   // name: { land, scene, kind, often }
 };
-export const LADY = 0.25;                                                        // the White Lady: how often she is in a silent place
+export const LAKE = 0.25;       // the lake of the White Lady (src/game/lake.js): how many of the lives may lead to it, if it is long ago. There has to be a quiet wood on the way: one in nine does
 export const SIGN = 0.15;                                                        // each of the signs of the way (signs.js): how often it is somewhere in a life
 export const CASKET = 0.02;                                                      // a corrupted jewel: how often there is room for its casket in a place
 // A save from before all this. knows: the strangers of his grimoire. Nothing rare waits for him at the door.

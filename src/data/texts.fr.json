@@ -1275,6 +1275,11 @@
       "name": "Vouge",
       "line": "Un long couteau fixé au bout d’une hampe."
     },
+    "dame": {
+      "name": "Dague de la Dame",
+      "line": "Une lame claire et froide, sans une trace d’usure.",
+      "effect": "Ses coups critiques vous éclaircissent l’esprit."
+    },
     "stylet": {
       "name": "Stylet",
       "line": "Une fine pointe d’acier sans tranchant."
@@ -2375,10 +2380,12 @@
     },
     "dame_eau": {
       "name": "Main blanche sur l’eau",
-      "line": "Une main blanche touche l’eau noire.",
-      "yes": "Baisser la dague",
+      "line": "L’eau est noire et parfaitement calme.",
+      "yes": "Mettre la main dans l’eau",
       "no": "Reculer",
-      "taken": "Votre esprit est de nouveau clair.",
+      "hers": "Une main blanche touche l’eau, tout près de la vôtre.",
+      "stays": "La laisser approcher",
+      "pulls": "Retirer la main",
       "left": "Il n’y a plus personne."
     },
     "anneau_oeil": {
@@ -3042,7 +3049,7 @@
     },
     "dame_eau": {
       "name": "La main sur l’eau",
-      "line": "Trouver la Dame blanche près de l’eau noire."
+      "line": "Mettre la main dans l’eau du lac noir."
     },
     "passant_1": {
       "name": "À contresens",
@@ -3246,6 +3253,7 @@
       "foret_maison": "La maison brûlée",
       "foret_grotte": "La route attaquée",
       "foret_camp": "Le camp à l’aube",
+      "foret_lac": "Le lac noir",
       "foret_chene": "Le grand chêne",
       "foret_tombes": "Une tombe pour chacun",
       "foret_dedans": "Les tombes ouvertes",

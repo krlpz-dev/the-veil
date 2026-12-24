@@ -52,6 +52,8 @@ export class Mind {
   called({ hero, id, what, bone }) { if (hero !== this.ctx.hero || what !== 'sent' || id === LIT) return; if (bone) this.takes(BONE); else if (!this.ctx.relics?.has('oeil')) { this.keeps(WORN); this.takes(CALL); } }
   // Somebody gives back a part of what was lost for good, and all the rest.
   mends(v) { this.top = Math.min(1, this.top + v); this.rests(); }
+  // A little of what comes back by itself where it is warm.
+  clears(v) { this.value = Math.min(this.top, this.value + v); }
   // It is warm here.
   rests() { this.value = this.top; }
 

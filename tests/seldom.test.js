@@ -17,7 +17,7 @@ const WHO = { foret: ['frais', 'frais_f', 'loup', 'sanglier'], village: ['gueux'
 
 // The plan, the memory and the paintings are those of the game. What happens in a place is drawn, as often as it does there.
 function walks(seed, places = PLACES, meta = M.freshMeta()) {
-  const r = makeRng(seed), heard = {}, log = { meet: [], view: [], lady: [], sign: [], trader: [] }, ctx = {
+  const r = makeRng(seed), heard = {}, log = { meet: [], view: [], sign: [], trader: [] }, ctx = {
     bus: { on: (n, f) => { (heard[n] ||= []).push(f); return () => {}; } }, meta, enemies: [], net: null, hero: { alive: true, phase: 'free', light: 1, x: 0, z: 0 }, mind: {}, kit: {},
     ui: { busy: false }, director: { engaged: 0, crowd: 0, holders: [], kills: 0, visible: () => true, masked: () => false },
   }, run = { ctx, state: 'place', playing: true, g: {}, co: {}, script() {} }, v = new Views(run); let n = 0, life = 0;
@@ -28,7 +28,7 @@ function walks(seed, places = PLACES, meta = M.freshMeta()) {
     for (let i = 0; i < steps.length && n < places; i++) {
       const node = r.pick(steps[i]), { biome, kind } = node, fights = !/feu|silence|depart/.test(kind), many = /meute|embuscade/.test(kind) ? r.int(3, 6) : fights ? 1 : 0; n++; ctx.node = node; ctx.enemies = Array.from({ length: many }, () => ({ type: r.pick(WHO[biome]), alive: true, d: 5 }));
       ctx.build = { biome, kind, scene: node.scene || r.pick(sceneNames(biome, kind)), landmark: { x: 0, z: 0 }, spawns: ctx.enemies, marks: { ...(node.meet && { meet: {} }), ...(node.trader && { trader: {} }) } }; ctx.meta = M.walks(ctx.meta, !!node.meet); v.enter(ctx.build);
-      if (node.meet) { log.meet.push([n, node.meet, ctx.meta.road.met.includes(node.meet), ctx.meta.runs]); ctx.meta = M.speaks(ctx.meta, node.meet); } if (node.lady) log.lady.push([n]); if (node.sign) log.sign.push([n, node.sign]); if (node.trader) log.trader.push([n]);
+      if (node.meet) { log.meet.push([n, node.meet, ctx.meta.road.met.includes(node.meet), ctx.meta.runs]); ctx.meta = M.speaks(ctx.meta, node.meet); } if (node.sign) log.sign.push([n, node.sign]); if (node.trader) log.trader.push([n]);
       waits(15); Object.assign(ctx.director, { engaged: many, crowd: many }); waits(8); if (r.chance(0.2)) { says('hunt', { state: 'sign', pack: [] }); waits(4); } Object.assign(ctx.director, { engaged: 0, crowd: 0, kills: many }); ctx.enemies = [];
       if (many) says('clear'); waits(8); if (r.chance(0.07)) says('rift', { what: 'open' }); if (kind === 'page') says('learnt', { hero: ctx.hero }); waits(8);
       if (r.chance(FALLS)) break;
@@ -42,7 +42,7 @@ const news = (l) => l.filter((e) => !e[2]), hours = (n) => (n * SECONDS) / 3600;
 test('what is rare is rare, and after thirty hours there is still something he has never seen', () => {
   const N = 24, all = Array.from({ length: N }, (_, i) => walks(i + 1)), mean = (f) => all.reduce((a, w) => a + f(w), 0) / N, strangers = Object.keys(MEETS).length, paintings = Object.keys(VIEWS).length;
   const meet = mean((w) => w.log.meet.length), view = mean((w) => w.log.view.length), late = (k) => mean((w) => news(w.log[k]).filter(([n]) => hours(n) > 20).length), known = (k) => mean((w) => news(w.log[k]).length);
-  if (process.env.SAYS) { const at = (k) => [1, 5, 10, 20, 30].map((h) => `${h} h: ${mean((w) => news(w.log[k]).filter(([n]) => hours(n) <= h).length).toFixed(1)}`).join('  '); console.log({ lives: mean((w) => w.life), meet, view, lady: mean((w) => w.log.lady.length), sign: mean((w) => w.log.sign.length), trader: mean((w) => w.log.trader.length), strangers: at('meet'), paintings: at('view') }); }
+  if (process.env.SAYS) { const at = (k) => [1, 5, 10, 20, 30].map((h) => `${h} h: ${mean((w) => news(w.log[k]).filter(([n]) => hours(n) <= h).length).toFixed(1)}`).join('  '); console.log({ lives: mean((w) => w.life), meet, view, sign: mean((w) => w.log.sign.length), trader: mean((w) => w.log.trader.length), strangers: at('meet'), paintings: at('view') }); }
   assert.ok(meet > 25 && meet < 55, `${meet} strangers`); assert.ok(view > 25 && view < 70, `${view} paintings`);
   assert.ok(known('meet') < strangers - 1 && known('view') < paintings - 3, 'there is something left'); assert.ok(late('meet') > 1.5 && late('view') > 3, 'and it still comes');
   for (const w of all) for (const k of ['meet', 'view']) { const last = {}; for (const [, id, , run] of w.log[k]) { assert.ok(!(run - last[id] <= LIVES), `${id} in the lives ${last[id]} and ${run}`); last[id] = run; } }
@@ -51,9 +51,9 @@ test('what is rare is rare, and after thirty hours there is still something he h
 });
 
 test('nobody and nothing is out of reach for whoever goes on', () => {
-  const met = new Map(), seen = new Set(), signs = new Set(); let ladies = 0;
-  for (let s = 1; s <= 6; s++) { const { log } = walks(s * 31, PLACES * 4); for (const [, key] of log.meet) met.set(key, (met.get(key) || 0) + 1); for (const [, id] of log.view) seen.add(id); for (const [, k] of log.sign) signs.add(k); ladies += log.lady.length; assert.equal(news(log.meet).length, Object.keys(MEETS).length, 'all the strangers, whatever happens'); }
-  assert.deepEqual(Object.keys(VIEWS).filter((id) => !seen.has(id)), []); assert.deepEqual([...signs].sort(), Object.keys(SIGNS).sort()); assert.ok(ladies > 100); const mean = [...met.values()].reduce((a, b) => a + b) / met.size;
+  const beside = Object.keys(MEETS).filter((key) => MEETS[key].lands.length), met = new Map(), seen = new Set(), signs = new Set();
+  for (let s = 1; s <= 6; s++) { const { log } = walks(s * 31, PLACES * 4); for (const [, key] of log.meet) met.set(key, (met.get(key) || 0) + 1); for (const [, id] of log.view) seen.add(id); for (const [, k] of log.sign) signs.add(k); assert.equal(news(log.meet).length, beside.length, 'all the strangers, whatever happens'); }
+  assert.deepEqual(Object.keys(VIEWS).filter((id) => !seen.has(id)), []); assert.deepEqual([...signs].sort(), Object.keys(SIGNS).sort()); const mean = [...met.values()].reduce((a, b) => a + b) / met.size;
   for (const [key, { dear }] of Object.entries(MEETS)) if (dear) assert.ok(met.get(key) > mean * 1.3, `${key}: ${met.get(key)} times, ${mean} on the average`);
 });
 

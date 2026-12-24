@@ -36,10 +36,10 @@ const LEAVES = 0.4, GONE = 1.05;                                               /
 const plain = (t) => Object.fromEntries(Object.entries(t).filter(([k, v]) => k !== 'lie' && (v === null || typeof v !== 'object' && typeof v !== 'function')));
 const TOUCHED = { chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2 };           // what a finger can ask for, and how high its middle is
 export class Marks {
-  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.lady = null; this.hands = new Set(); this.held = new Map(); this.out = new Map(); }
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.hands = new Set(); this.held = new Map(); this.out = new Map(); }
 
   enter(build, node) {
-    this.wipes(); this.list.length = 0; for (const l of [this.hands, this.held, this.out]) l.clear(); this.lady?.sprite?.remove(); this.lady?.light?.remove(); this.lady = this.seat = null;
+    this.wipes(); this.list.length = 0; for (const l of [this.hands, this.held, this.out]) l.clear(); this.seat = null;
     const m = build.marks || {}, run = this.run, r = run.dice(1);
     this.laid = (build.props || []).filter((p) => PLAIN.has(p.id));
     if (m.chest) this.closed(m.chest, m.stash); if (m.grave && node.precedent) this.hoard(m.grave);
@@ -53,7 +53,6 @@ export class Marks {
     }
     for (const p of growing(this.ctx, r, this.list, NEEDS[build.marks?.meet?.key])) this.shows(Object.assign(this.add('stash', p), { found: p.found }));
     for (const p of timber(run, node, this.list)) this.shows(Object.assign(this.add('stash', p), { wood: p.wood, found: wooden(run, node, p.wood) }));
-    if (m.lady && !run.ladySeen) this.lady = { x: m.lady.x, z: m.lady.z, t: 0, sprite: null };
   }
   // key: its name for all of them (see: once for all of them). What is made afterwards has another one, or none.
   add(kind, p, afterFight = false) { const m = { kind, key: ONCE.has(kind) ? `${kind} ${Math.round(p.x * 10)} ${Math.round(p.z * 10)}` : null, x: p.x, z: p.z, waits: afterFight, near: 0, away: true, done: false }; this.list.push(m); return m; }
@@ -164,7 +163,6 @@ export class Marks {
       if (m.near > DWELL[m.kind] && (m.kind === 'fire' || !this.held.has(m.uid || m.key))) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
     }
     if (!busy && this.run.playing) this.gleam();
-    if (this.lady) this.watchLady(dt);
   }
 
   // ---- a finger -----------------------------------------------------------------------------------------------------
@@ -338,21 +336,5 @@ export class Marks {
     if (what === 'spent' || (m.low && what === 'won')) m.done = true;
   }
 
-  // ---- her ----------------------------------------------------------------------------------------------------------
-  // At the edge of the light, for two seconds. When one looks properly there is nobody.
-  watchLady(dt) {
-    const { hero, stage, audio } = this.ctx, l = this.lady, d = Math.hypot(hero.x - l.x, hero.z - l.z), r = stage.lights.gaze.radius || 6;
-    if (!l.sprite) {
-      if (d > r * 1.55 + 1.5 || d < r * 0.7 || Math.abs(hero.x - l.x) > 3.7) return;                      // on the picture, or it is for nobody
-      l.sprite = stage.sprite?.('lady', l.x, l.z, { own: 0.75, flip: l.x > hero.x }) || { alpha: 0, remove() {} }; l.light = stage.pale?.(l.x, 1.2, l.z + 0.4, { radius: 3.4, intensity: 0.5 });
-      l.sprite.alpha = 0; this.run.ladySeen = true; this.ctx.bus.emit('deed', { of: 'dame' }); this.ctx.mind.rests();
-      audio.play('whisper', { gain: 0.28, x: l.x - hero.x, rate: 0.85 });
-    }
-    l.t += dt;
-    if (!l.gone && (l.t > 2.1 || d < r * 0.72)) { l.gone = true; l.t = 0; stage.lights.dark = 1; audio.play('light_out', { gain: 0.25, rate: 1.3 }); }
-    if (l.gone) { l.sprite.alpha = 0; stage.lights.dark = clamp(1 - l.t / 0.5); if (l.t > 0.5) { stage.lights.dark = 0; l.sprite.remove(); this.lady = null; this.run.views.asks('lady'); } } else l.sprite.alpha = clamp(l.t / 0.35);
-    if (l.light) { l.light.lit = l.gone ? 0 : clamp(l.t / 0.6); if (!this.lady) l.light.remove(); }
-  }
-
-  dispose() { this.wipes(); this.lady?.sprite?.remove(); this.lady?.light?.remove(); this.lady = null; this.list.length = 0; this.laid = []; }
+  dispose() { this.wipes(); this.list.length = 0; this.laid = []; }
 }

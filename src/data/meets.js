@@ -35,10 +35,10 @@ export const MEETS = {
   chien_garde: { art: 'dog', dear: true, lands: ['foret', 'village', 'ruines'], calm: true, body: 0.4, near: 1.24, front: true, same: true, long: [0.66, 0, 0.3], room: [[0.86, 0, 0.3], [-0.92, 0, 0.3], [0.25, 0.7, 0.25]] },
   nourrice: { art: 'cradle', lands: ['village', 'ruines'], calm: true, after: 3, body: 0.4, near: 0.98, front: true, same: true, long: [0.26, 0, 0.3], one: [0.92, 0.12, -1.86], stool: [-1.24, 0.70], lit: [0.5, 4.6, 1.05, 0.64, 0.40] },
   couturiere: { art: 'sews', lands: ['village', 'ruines', 'cour'], calm: true, body: 0.36, near: 1.05, front: true, same: true, him: [0.62, -0.05], long: [0.62, 0, 0.36], stool: [1.68, 0.36], lit: [0.5, 4.6, 1.05, 0.62, -0.5] },
-  dame_eau: { art: 'water', late: 250, lands: ['foret', 'ruines'], calm: true, body: 0.5, near: 1.1, front: true, pool: 2.4 },
+  dame_eau: { art: 'calm', lands: [], calm: true },                              // she is beside no way: she has a place of her own (src/game/lake.js)
   anneau_oeil: { art: 'eyering', late: 400, lands: ['foret', 'village', 'ruines', 'cour', 'falaises'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
 };
 export const CALM = ['solitude', 'silence'];
 const CROWDS = ['meute', 'embuscade'];
-// Could this one be in that place? One stranger at a time: where the old man sells, where one finds oneself, where she shows herself, there is nobody else.
-export const suits = (n, key) => { const m = MEETS[key]; return !!m && !n.knight && !n.trader && !n.precedent && !n.lady && !(n.place <= m.after) && m.lands.includes(n.biome) && (CALM.includes(n.kind) || (!m.calm && CROWDS.includes(n.kind))); };
+// Could this one be in that place? One stranger at a time: where the old man sells, where one finds oneself, there is nobody else.
+export const suits = (n, key) => { const m = MEETS[key]; return !!m && !n.knight && !n.trader && !n.precedent && !(n.place <= m.after) && m.lands.includes(n.biome) && (CALM.includes(n.kind) || (!m.calm && CROWDS.includes(n.kind))); };

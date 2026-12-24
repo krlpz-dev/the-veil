@@ -1393,6 +1393,11 @@
       "name": "Glaive",
       "line": "A long knife fixed to the end of a pole."
     },
+    "dame": {
+      "name": "The Lady’s Dagger",
+      "line": "A pale, cold blade without a trace of wear.",
+      "effect": "Its critical hits clear your mind."
+    },
     "stylet": {
       "name": "Stiletto",
       "line": "A thin steel point with no cutting edge."
@@ -2493,10 +2498,12 @@
     },
     "dame_eau": {
       "name": "White Hand on the Water",
-      "line": "A white hand touches the black water.",
-      "yes": "Lower the dagger",
+      "line": "The water is black and perfectly still.",
+      "yes": "Put your hand in the water",
       "no": "Step back",
-      "taken": "Your mind is clear again.",
+      "hers": "A white hand touches the water, close to yours.",
+      "stays": "Let her come closer",
+      "pulls": "Take your hand back",
       "left": "Nobody is there any more."
     },
     "anneau_oeil": {
@@ -3160,7 +3167,7 @@
     },
     "dame_eau": {
       "name": "The Hand on the Water",
-      "line": "Find the White Lady by the black water."
+      "line": "Put your hand in the water of the black lake."
     },
     "passant_1": {
       "name": "The Other Way",
@@ -3364,6 +3371,7 @@
       "foret_maison": "The Burnt House",
       "foret_grotte": "The Ambushed Road",
       "foret_camp": "The Camp at Dawn",
+      "foret_lac": "The Black Lake",
       "foret_chene": "The Great Oak",
       "foret_tombes": "A Grave for Each",
       "foret_dedans": "The Open Graves",

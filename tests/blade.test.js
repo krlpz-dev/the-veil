@@ -15,7 +15,7 @@ import { phys } from '../src/physics/phys.js';
 const DT = 1 / 120, CHARS = new URL('../public/assets/chars/', import.meta.url), KNOWN = new Map(), ARMS = Object.keys(BLADES).filter((k) => WEAPONS[k]);
 const asset = (id) => { if (!KNOWN.has(id)) KNOWN.set(id, readChar(id, (n) => fs.readFileSync(new URL(n, CHARS)))); return KNOWN.get(id); };
 const steel = JSON.parse(fs.readFileSync(new URL('../weapons/weapons.json', CHARS))), arms = { defs: Object.fromEntries(Object.keys(BLADES).map((k) => [k, { ...BLADES[k], ...steel[k] }])), meshes: {} };
-const FAR = { epee: 1.9, dague: 1.5, lance: 2.3, hache: 1.9, or: 1.9, fourche: 2.2, serpe: 1.5, gourdin: 1.75, troncon: 1.4, beche: 2, faux: 2, epee_rouillee: 1.9, hachette: 1.6,
+const FAR = { epee: 1.9, dague: 1.5, dame: 1.5, lance: 2.3, hache: 1.9, or: 1.9, fourche: 2.2, serpe: 1.5, gourdin: 1.75, troncon: 1.4, beche: 2, faux: 2, epee_rouillee: 1.9, hachette: 1.6,
   courte: 1.6, espadon: 2.1, fauchon: 1.7, estoc: 2, masse: 1.7, marteau: 1.75, pic: 1.6, barbue: 1.75, epieu: 2.2, hallebarde: 2, vouge: 2.2, stylet: 1.45, coutelas: 1.5, obsidienne: 1.9, echarde: 1.5, aiguillon: 2.3, couperet: 1.8, longue: 2, flamberge: 2.1, bourreau: 1.95, bardiche: 1.95, etoile: 1.75, crochue: 1.7, pertuisane: 2.25, givre: 2 }, TIMES = { wind: 0.19, hit: 0.12, end: 0.34 };
 const PITCH = (42 * Math.PI) / 180, UP = Math.cos(PITCH), IN = Math.sin(PITCH); // the camera of the game: up the glass is a bit of up and a bit of far
 
