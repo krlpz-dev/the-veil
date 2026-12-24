@@ -2,7 +2,7 @@ import { makeRng, hash } from '../core/rng.js';
 import { clamp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES } from '../data/biomes.js';
 import { GEAR, ON, somebody } from '../data/wear.js';
-import { REMAINS, ENDING, PARTY } from '../data/texts.en.js';
+import { REMAINS, ENDING, PARTY } from '../data/texts.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
 import { Marks } from './marks.js';

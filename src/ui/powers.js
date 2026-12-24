@@ -10,7 +10,7 @@ import { ACTIVES } from '../data/cards.js';
 // A line that begins there is still a blow: only a short touch is for them.
 //   ui.powers.touch(x, y)    true when it was for one of them
 //   ui.powers.learn(path, rank)    rank: he has reached a new one
-const R = 21, STEP = 66, ZONE = 33, BAR = 62, SHOWS = 2.6, clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const R = 21, STEP = 66, ZONE = 33, BAR = 62, SHOWS = 2.6, BAG = 28, clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export class Powers {
   constructor(ui) {
     this.ui = ui; this.all = []; this.key = ''; this.v = 0; this.up = 0; this.shown = 0; this.full = 0; this.rank = null; this.level = 0; this.fresh = 0;
@@ -25,7 +25,7 @@ export class Powers {
   learn(path, rank = 0) {
     if (rank) { this.shown = SHOWS; this.name(`${this.ui.texts.PATHS[path].name} ${rank}`); } else { if (!this.rank) this.name(this.ui.texts.PATHS[path].name, true); this.shown = Math.max(this.shown, SHOWS * 0.7); }
   }
-  name(text, plain = false) { if (this.said === text && this.word) return; this.said = text; this.rank = !plain; this.word?.el.remove(); this.word = new Word(text, { face: 'small', size: 21, seed: text.length + 2, worn: 0.25 }); this.word.set(1, plain ? 0.8 : 1.2); this.bar.append(this.word.el); }
+  name(text, plain = false) { if (this.said === text && this.word) return; this.said = text; this.rank = !plain; this.word?.el.remove(); this.word = new Word(text, { face: 'small', size: 21, seed: text.length + 2, worn: 0.25, left: true, width: this.ui.vw / 2 - BAG - (this.ui.who?.growth?.owed ? 78 : 20) }); this.word.set(1, plain ? 0.8 : 1.2); this.bar.append(this.word.el); }
 
   step(dt) {
     const { ui } = this, { who } = ui, g = who?.growth, here = this.here; if (!g) return;

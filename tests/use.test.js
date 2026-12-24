@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { makeGame, Bot, play, field } from './harness.js';
 import { ITEMS } from '../src/data/items.js';
 import { HINT_KEYS } from '../src/game/meta.js';
-import { ITEMS as WORDS, HINTS } from '../src/data/texts.en.js';
+import { ITEMS as WORDS, HINTS } from '../src/data/texts.js';
 import { bus } from '../src/core/bus.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };

@@ -1,4 +1,4 @@
-import { FIRST } from '../data/texts.en.js';
+import { FIRST } from '../data/texts.js';
 import { HINT_KEYS } from './meta.js';
 import { QUICK } from './things.js';
 

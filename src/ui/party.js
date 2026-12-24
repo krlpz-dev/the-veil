@@ -105,7 +105,7 @@ export class PartyView {
   // He can only wait for the first of them. When nobody answers, or when there is no place for him, the eye is his again.
   get waits() { const p = this.party; return (p.state === 'seeking' && !p.trouble) || (p.state === 'seated' && !p.first); }
   refresh(quick) {
-    if (!this.there) return; const { party, ui } = this, open = party.state !== 'alone', text = this.message; this.row.style.transition = quick ? '' : 'opacity .5s'; this.row.style.opacity = open ? 1 : 0;
+    if (!this.there) return; this.icon.canvas.parentElement.setAttribute('aria-label', this.words.invite); const { party, ui } = this, open = party.state !== 'alone', text = this.message; this.row.style.transition = quick ? '' : 'opacity .5s'; this.row.style.opacity = open ? 1 : 0;
     for (const n of this.knives) { const on = !!party.seats[n.s]; if (on && !this.shown[n.s] && quick) this.shown[n.s] = true; if (!on) this.shown[n.s] = false; if (!on || this.shown[n.s]) { n.k.set({ gain: on ? 1 : 0.8, empty: !on }); n.name.set(1, on ? 1.1 : 0.45); } }
     const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; if (this.call) this.call.style.visibility = waits ? 'hidden' : '';
     if (text !== this.told) { this.told = text; this.line.replaceChildren(); if (text) { const word = new Word(text, { size: 23, width: Math.min(ui.vw - 176, 330), worn: 0.25 }); this.line.append(word.el); ui.clock.run(0.6, (k) => word.set(k)); } } this.line.style.top = waits ? this.call?.style.top || '86%' : `calc(${this.call?.style.top || '86%'} - 62px)`;

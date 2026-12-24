@@ -1,4 +1,4 @@
-import { FIRST } from '../data/texts.en.js';
+import { FIRST } from '../data/texts.js';
 
 // The Eye. Once in a run at most, never explained: every light goes out except yours, the dead stop and look down,
 // and the ground opens an eyelid under everybody. Do not move.

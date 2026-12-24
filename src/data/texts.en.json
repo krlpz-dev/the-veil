@@ -41,7 +41,9 @@
     "rotate": "Hold the phone upright.",
     "near": "The enemies are too close.",
     "never": "You must keep a weapon in hand.",
-    "ground": "There is no room for a fire here."
+    "ground": "There is no room for a fire here.",
+    "vibration": "Vibration",
+    "refuses": "Your device cannot show the game."
   },
   "BODY": {
     "held": {
@@ -2283,5 +2285,13 @@
       "left": "The third player comes out of the dark and attacks you.",
       "lost": "You lose, and the dead stand up."
     }
+  },
+  "SONG": {
+    "listen": "Listen",
+    "choose": "Choose music",
+    "bad": "It does not play, choose another",
+    "off": "The sound is off",
+    "plays": "Playing {name}",
+    "touch": "Touch to listen"
   }
 }

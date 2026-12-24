@@ -7,7 +7,7 @@ import { bequeath } from '../src/game/keep.js';
 import { Manner, cleanManner } from '../src/game/manner.js';
 import { habits } from '../src/game/ai/precedent.js';
 import { PLACES, thing } from '../src/game/things.js';
-import { FORMER } from '../src/data/texts.en.js';
+import { FORMER } from '../src/data/texts.js';
 import { BARE, former } from '../src/data/wear.js';
 import { WAY, WEAPONS, armOf } from '../src/data/weapons.js';
 import { generateZone } from '../src/world/generate.js';

@@ -5,7 +5,7 @@ import { field, makeGame } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { thing } from '../src/game/things.js';
 import { CALM, MEETS, suits } from '../src/data/meets.js';
-import { ENCOUNTERS, RELICS, VOICES } from '../src/data/texts.en.js';
+import { ENCOUNTERS, RELICS, VOICES } from '../src/data/texts.js';
 import SCENES from '../src/data/scenes.json' with { type: 'json' };
 import { offer } from '../src/game/loot.js';
 import { pocket } from '../src/game/pockets.js';

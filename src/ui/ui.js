@@ -57,7 +57,7 @@ export class UI {
     this.still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.values = { sound: true, vibration: true, ...(settings || {}) };
     injectStyle(); setGrid();
-    const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = 'en'; this.host.append(el);
+    const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = texts?.tongue || 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
     this.fonts = this.loadFonts(); this.measure();
     signs(this.base); this.makeTurn(); this.makePeek(); this.quick = new Quick(this); this.powers = new Powers(this); this.listen();
@@ -71,6 +71,9 @@ export class UI {
   get settings() { return this.values; }
   set settings(v) { Object.assign(this.values, v || {}); if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound; }
   setSetting(key, value) { this.values[key] = value; if (key === 'sound' && this.audio && 'on' in this.audio) this.audio.on = value; this.onSetting?.(key, value); }
+  // The other language, from now on. Whoever shows something writes it again by himself.
+  speaks(id) { this.texts.speak(id); this.names(); this.setSetting('tongue', id); }
+  names() { const { tongue, UI: T } = this.texts; this.root.lang = document.documentElement.lang = tongue; this.told.textContent = T.rotate; }
   buzz(p = 8) { if (!this.values.vibration) return; try { navigator.vibrate?.(p); } catch { /* not allowed yet */ } }
   sound(name, o) { try { this.audio?.play?.(name, o); } catch (e) { console.warn(e); } }
 
@@ -144,6 +147,7 @@ export class UI {
   choice(text, fn, { face = 'big', size = 43, seed = 3, cursor = false, ...o } = {}) {
     const b = document.createElement(fn ? 'button' : 'div'); b.className = 'choice'; if (fn) { b.type = 'button'; b.setAttribute('aria-label', text); } else { b.setAttribute('aria-hidden', 'true'); b.style.pointerEvents = 'none'; }
     const word = new Word(text, { face, size, seed, width: this.vw - 40, worn: 0.45 }); b.append(word.el); b.word = word;
+    b.says = (t) => { word.text = t; word.build(); if (fn) b.setAttribute('aria-label', t); };
     if (cursor) { const c = new Word('>', { face, size, seed: 8, worn: 0.2 }), s = document.createElement('span'); s.className = 'cur'; s.append(c.el); b.append(s); b.cursor = c; }
     if (fn) this.tap(b, fn, { word, ...o });
     return b;
@@ -222,7 +226,7 @@ export class UI {
     for (const n of ['contextmenu', 'selectstart', 'dragstart', 'dblclick']) this.root.addEventListener(n, (e) => e.preventDefault());
     for (const n of ['touchstart', 'touchmove']) this.root.addEventListener(n, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   }
-  makeTurn() { const t = (this.turn = document.createElement('div')); t.className = 'turn'; const p = document.createElement('p'); p.textContent = this.texts?.UI?.rotate || ''; t.append(p); this.root.append(t); }
+  makeTurn() { const t = (this.turn = document.createElement('div')); t.className = 'turn'; const p = document.createElement('p'); p.textContent = this.texts?.UI?.rotate || ''; this.told = p; t.append(p); this.root.append(t); }
   // The phone lies on its side: so does the stone. It is upright again when the hand is.
   async lie() {
     const t = this.turn; if (!this.turned || t.eye) return; t.eye = true;

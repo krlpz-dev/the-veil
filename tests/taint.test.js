@@ -9,7 +9,7 @@ import { WEAPONS } from '../src/data/weapons.js';
 import { DARK, FOUND, GEAR, MOST, cutOf, ironOf, layersOf } from '../src/data/wear.js';
 import { RELICS } from '../src/data/relics.js';
 import { SOLD } from '../src/data/prices.js';
-import * as texts from '../src/data/texts.en.js';
+import * as texts from '../src/data/texts.js';
 import { offer } from '../src/game/loot.js';
 import { better, outfit } from '../src/game/start.js';
 import { thing } from '../src/game/things.js';

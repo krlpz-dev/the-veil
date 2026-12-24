@@ -2,7 +2,7 @@ import { clamp, smooth, wrapPi, yawOf } from '../core/mathx.js';
 import { air, moveCircle, onFloor } from '../world/collide.js';
 import { LIGHTS } from '../world/draft.js';
 import { AWAY, camps } from '../anim/camp.js';
-import { PARTY, UI } from '../data/texts.en.js';
+import { PARTY, UI } from '../data/texts.js';
 import { offer } from './loot.js';
 import { comes } from './reach.js';
 

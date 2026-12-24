@@ -116,10 +116,10 @@ const CSS = `
 .veil .card3.rare{border-color:#a59e86;box-shadow:0 0 14px 1px rgba(217,208,184,.35)}
 .veil .card3.on{border-color:#e2d9c0;background:#162120}
 .veil .card3.on span{color:#e2d9c0}
-.veil .under3{position:absolute;left:0;right:0;padding:0 28px;text-align:center;font-size:21px;line-height:1.28;color:#d9d0b8;pointer-events:none}
-.veil .under3 p{text-wrap:balance;margin-top:9px}
-.veil .under3 .quiet{color:#8ba497;font-size:19px}
-.veil .under3 .has{color:#d9d0b8;font-size:19px}
+.veil .under3{position:absolute;left:0;right:0;padding:0 28px;text-align:center;font-size:calc(21px*var(--z,1));line-height:1.28;color:#d9d0b8;pointer-events:none}
+.veil .under3 p{text-wrap:balance;margin-top:calc(9px*var(--z,1))}
+.veil .under3 .quiet{color:#8ba497;font-size:calc(19px*var(--z,1))}
+.veil .under3 .has{color:#d9d0b8;font-size:calc(19px*var(--z,1))}
 .veil .of3{display:flex;align-items:center;justify-content:center;gap:10px;color:#8ba497;font-size:19px;line-height:1.2}
 .veil .sheet{position:absolute;left:0;top:0;transform-origin:50% 50%}
 .veil .plate{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}

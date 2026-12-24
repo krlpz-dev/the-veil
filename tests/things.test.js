@@ -6,7 +6,7 @@ import { bus } from '../src/core/bus.js';
 import { WEAPONS } from '../src/data/weapons.js';
 import { RELICS } from '../src/data/relics.js';
 import { SKILLS, need } from '../src/data/skills.js';
-import * as texts from '../src/data/texts.en.js';
+import * as texts from '../src/data/texts.js';
 import { PLACES, WORN, BAG, QUICK, ROOM, SLOW, weightOf, thing } from '../src/game/things.js';
 import { GEAR, ON, BARE } from '../src/data/wear.js';
 import { ITEMS, TRINKETS } from '../src/data/items.js';

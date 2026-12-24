@@ -1,7 +1,7 @@
 import { segSeg } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { MEETS } from '../data/meets.js';
-import { ENCOUNTERS, VOICES } from '../data/texts.en.js';
+import { ENCOUNTERS, VOICES } from '../data/texts.js';
 import { air } from '../world/collide.js';
 import { rests } from '../world/plan.js';
 import { kneels, reads, rises } from './reach.js';

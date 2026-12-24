@@ -1,5 +1,5 @@
 import { Sheet, COLD, BLOOD, image, tones, wear, level, hash, grid } from './press.js';
-import { Word } from './word.js';
+import { Word, breaks } from './word.js';
 import { CARDS, STEPS } from '../data/cards.js';
 
 // One card: a carved frame lying on its side, a picture, and beside it what the card does. Used where one chooses (cards.js) and where one looks at what one has (character.js).
@@ -46,7 +46,8 @@ export class Card {
     const thick = (this.thick = Math.round(clamp(s.h * 0.082, 9, 15))), ah = s.h - thick * 2, aw = Math.round(Math.min(ah * 0.8, (s.w - thick * 2) * 0.47)); this.art = { x: thick, y: thick, w: aw, h: ah };
     if (this.rare) { const a = document.createElement('i'), b = document.createElement('i'); a.className = 'aura'; b.className = 'aura far'; el.append(a, b); this.aura = [a, b]; } el.append(s.canvas);
     const box = (this.box = document.createElement('div')); box.className = 'words'; const left = (thick + aw) * d + 9; box.style.cssText = `left:${left}px;right:${thick * d + 5}px;top:${thick * d + 5}px;bottom:${thick * d + 4}px`;
-    const name = new Word(t.name + (tier > 1 ? ' ' + ROMAN[tier] : ''), { face: 'small', left: true, size: h < 170 ? 21 : 27, width: this.w - left - thick * d - 4, seed: id.length + 3, worn: 0.3 }); name.set(1, 1.15); this.name = name;
+    const title = t.name + (tier > 1 ? ' ' + ROMAN[tier] : ''), wide = this.w - left - thick * d - 4, long = h < 250 && breaks(title, wide / (27 / 21) - 6, 'small').lines.length > 1;          // a long name takes the smaller letters: what the card does needs the room
+    const name = new Word(title, { face: 'small', left: true, size: h < 170 || long ? 21 : 27, width: wide, seed: id.length + 3, worn: 0.3 }); name.set(1, 1.15); this.name = name;
     const of = document.createElement('div'); of.className = 'of'; const p = document.createElement('span'); p.textContent = texts.PATHS[c.of].name; of.append(p, pips(n, more).canvas);
     const does = document.createElement('p'); does.className = 'does'; does.textContent = effect; box.append(name.el, of, does);
     if (cool) { const q = document.createElement('p'); q.className = 'cool'; q.textContent = cool; box.append(q); } if (set) { const q = document.createElement('p'); q.className = 'also'; q.textContent = set; box.append(q); }
@@ -54,7 +55,7 @@ export class Card {
     this.ready = Promise.all([artOf(ui, id), image(ui.base + 'ui/frame.webp')]).then(([art, frame]) => { this.make(art, frame); this.draw(); });
   }
   // The words are as large as they can be.
-  fit(most) { const { box } = this; requestAnimationFrame(() => { for (let z = most; z >= 12; z -= 0.5) { box.style.fontSize = z + 'px'; if (box.scrollHeight <= box.clientHeight + 1) break; } }); }
+  fit(most) { const { box } = this; requestAnimationFrame(() => { for (let z = most; z >= 11; z -= 0.5) { box.style.fontSize = z + 'px'; if (box.scrollHeight <= box.clientHeight + 1) break; } }); }
   make(art, frame) {
     const { w, h } = this.sheet, T = (this.T = new Uint8Array(w * h)), B = (this.B = new Uint8Array(w * h)), { thick, art: a } = this, seed = this.id.length * 7 + this.id.charCodeAt(1);
     if (frame) framed(frame, T, w, h, thick); wear(T, w, h, 31, 0.6);

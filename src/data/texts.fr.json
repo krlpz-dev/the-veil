@@ -1,0 +1,2228 @@
+{
+  "TITLE": "The Veil",
+  "PROLOGUE": {
+    "veil": "Après l’apparition du voile noir dans le ciel, une force inconnue est arrivée et a tout ravagé sur son passage, se dirigeant vers le nord.",
+    "left": "Ne laissant que des écorchés vifs et des fous.",
+    "light": "Vous sortez des décombres, attiré par une lumière délicate."
+  },
+  "PROLOGUE_NEXT": {
+    "survivor": "Un autre se relève des ténèbres, appelé par la même promesse de chaleur."
+  },
+  "FIRST": "L’œil vous voit.",
+  "VOID": {
+    "ask": "Voulez-vous regarder dans le vide ?",
+    "yes": "Oui",
+    "no": "Non",
+    "won": "Le vide vous regarde en retour.",
+    "lost": "Une présence rôde mais ne vous voit pas.",
+    "spent": "Aucune sensation.",
+    "refused": "Vous préférez détourner le regard.",
+    "full": "Vous ne pouvez retenir que trois sorts. Lequel oubliez-vous ?",
+    "leave": "Laisser celui-ci"
+  },
+  "UI": {
+    "begin": "Commencer",
+    "resume": "Reprendre",
+    "again": "Encore",
+    "skip": "Passer",
+    "equip": "Équiper",
+    "stow": "Ranger",
+    "drop": "Jeter",
+    "leave": "Laisser",
+    "keep": "Garder",
+    "away": "Jeter",
+    "swap": "Ceci prend la place de : {name}.",
+    "bag": "Votre sac est plein, touchez-le pour faire de la place.",
+    "look": "Regarder",
+    "turn": "Se détourner",
+    "sound": "Son",
+    "silence": "Silence",
+    "full": "Il n’y a plus de place.",
+    "rotate": "Tenez le téléphone droit.",
+    "near": "Les ennemis sont trop près.",
+    "never": "Vous devez garder une arme en main.",
+    "ground": "Il n’y a pas la place pour un feu ici.",
+    "vibration": "Vibration",
+    "refuses": "Votre appareil ne peut pas afficher le jeu."
+  },
+  "BODY": {
+    "held": {
+      "name": "Mains"
+    },
+    "rest": {
+      "name": "Dos"
+    },
+    "brow": {
+      "name": "Front"
+    },
+    "throat": {
+      "name": "Gorge"
+    },
+    "hand": {
+      "name": "Main"
+    },
+    "belt": {
+      "name": "Ceinture"
+    },
+    "top": {
+      "name": "Torse"
+    },
+    "legs": {
+      "name": "Jambes"
+    },
+    "cape": {
+      "name": "Épaules"
+    },
+    "quick": {
+      "name": "Accès rapide"
+    },
+    "bag": {
+      "name": "Sac"
+    },
+    "coins": {
+      "name": "Pièces",
+      "goes": "De vieilles pièces usées."
+    },
+    "none": "Rien ici.",
+    "sewn": {
+      "name": "Vos lèvres sont cousues."
+    }
+  },
+  "PACK": {
+    "equipment": "Équipement",
+    "flesh": "Chair",
+    "attributes": "Attributs",
+    "skills": "Aptitudes",
+    "part": "Touchez une partie de son corps pour voir ce qui peut s’y porter.",
+    "fits": "{name}. Vous portez ceci :",
+    "nofit": "Vous n’avez rien pour cet endroit.",
+    "inventory": "Inventaire",
+    "character": "Personnage",
+    "close": "Fermer",
+    "weapon": "Arme",
+    "second": "Seconde arme",
+    "quick": "Accès rapide",
+    "spells": "Sorts",
+    "bag": "Sac",
+    "weight": "Poids",
+    "life": "Vie",
+    "use": "Utiliser",
+    "touch": "Touchez un objet pour voir ce qu’il fait.",
+    "treat": "Touchez une blessure pour la soigner.",
+    "choose": "Choisissez la blessure à soigner.",
+    "nothing": "Il n’y a rien à soigner.",
+    "none": "Vous n’avez plus ni herbes ni bandage.",
+    "closed": "La blessure est refermée.",
+    "heavy": "Vous êtes trop chargé, votre souffle revient plus lentement."
+  },
+  "WOUNDS": {
+    "head": {
+      "name": "Tête blessée",
+      "line": "Du sang coule dans vos yeux.",
+      "effect": "Vous avez moins de temps pour parer."
+    },
+    "chest": {
+      "name": "Poitrine blessée",
+      "line": "Vous respirez avec difficulté.",
+      "effect": "Votre souffle revient plus lentement."
+    },
+    "arm": {
+      "name": "Bras blessé",
+      "line": "Votre main répond mal.",
+      "effect": "Vos coups coûtent plus de souffle."
+    },
+    "leg": {
+      "name": "Jambe blessée",
+      "line": "Vous boitez.",
+      "effect": "Vous marchez plus lentement."
+    }
+  },
+  "PATHS": {
+    "strength": {
+      "name": "Force",
+      "line": "Elle augmente quand vous frappez fort.",
+      "effect": "Vos coups sont plus puissants, et ce que vous portez pèse moins."
+    },
+    "dexterity": {
+      "name": "Dextérité",
+      "line": "Elle augmente quand vous parez ou esquivez au dernier moment.",
+      "effect": "Vos coups s’enchaînent mieux et vous avez plus de temps pour parer."
+    },
+    "breath": {
+      "name": "Souffle",
+      "line": "Il augmente quand vous allez au bout de vos forces.",
+      "effect": "Vos actions coûtent moins de souffle, et il revient plus vite."
+    },
+    "endurance": {
+      "name": "Endurance",
+      "line": "Elle augmente quand vous êtes blessé et que vous survivez.",
+      "effect": "Les blessures vous enlèvent moins de vie."
+    },
+    "stealth": {
+      "name": "Discrétion",
+      "line": "Elle augmente quand vous approchez des ennemis sans être vu.",
+      "effect": "Les ennemis vous voient de moins loin."
+    },
+    "void": {
+      "name": "Vide",
+      "line": "Il augmente quand vous utilisez la magie noire.",
+      "effect": "Votre magie est plus forte."
+    }
+  },
+  "CARDS": {
+    "edge": {
+      "name": "Pierre à aiguiser",
+      "line": "",
+      "effects": [
+        "Vos coups font 8 % de dégâts en plus.",
+        "Vos coups font 16 % de dégâts en plus.",
+        "Vos coups font 26 % de dégâts en plus."
+      ]
+    },
+    "ribs": {
+      "name": "Côte brisée",
+      "line": "",
+      "effects": [
+        "Vos coups lourds sont prêts 40 % plus tôt.",
+        "Vos coups lourds sont prêts 40 % plus tôt et font 30 % de dégâts en plus."
+      ]
+    },
+    "woodcutter": {
+      "name": "Bûcheron",
+      "line": "",
+      "effects": [
+        "20 % de dégâts en plus contre ceux qui sont déjà blessés.",
+        "35 % de dégâts en plus contre ceux qui sont déjà blessés."
+      ]
+    },
+    "palm": {
+      "name": "Paume du boucher",
+      "line": "",
+      "effects": [
+        "Trancher un membre vous rend 30 % de votre souffle.",
+        "Trancher un membre vous rend la moitié de votre souffle et un peu de vie."
+      ]
+    },
+    "shoulder": {
+      "name": "Épaule fendue",
+      "line": "",
+      "effects": [
+        "Une blessure n’arrête plus votre coup."
+      ]
+    },
+    "knees": {
+      "name": "Genoux de fossoyeur",
+      "line": "",
+      "effects": [
+        "Quand vous tuez, ceux qui sont à côté du corps chancellent.",
+        "Quand vous tuez, tous ceux qui entourent le corps chancellent plus longtemps."
+      ]
+    },
+    "headsman": {
+      "name": "Bourreau",
+      "line": "",
+      "effects": [
+        "40 % de dégâts en plus contre ceux qui ont moins de 40 % de leur vie.",
+        "70 % de dégâts en plus contre ceux qui ont moins de la moitié de leur vie."
+      ]
+    },
+    "harvest": {
+      "name": "Moisson",
+      "line": "",
+      "effects": [
+        "Chaque mort ajoute 12 % de dégâts pendant 8 secondes, jusqu’à 5 fois.",
+        "Chaque mort ajoute 16 % de dégâts pendant 12 secondes, jusqu’à 6 fois."
+      ]
+    },
+    "trade": {
+      "name": "Mauvais marché",
+      "line": "",
+      "effects": [
+        "5 % de dégâts en plus pour chaque carte de Force que vous possédez."
+      ]
+    },
+    "cry": {
+      "name": "La cloche intérieure",
+      "line": "",
+      "effects": [
+        "Vous criez, et tous ceux qui sont près de vous chancellent.",
+        "Vous criez, et tous ceux qui vous entourent chancellent plus longtemps."
+      ]
+    },
+    "verdict": {
+      "name": "Verdict",
+      "line": "",
+      "effects": [
+        "Votre prochain coup, dans les 6 secondes, traverse tout.",
+        "Votre prochain coup, dans les 8 secondes, traverse tout."
+      ]
+    },
+    "needle": {
+      "name": "Main rapide",
+      "line": "",
+      "effects": [
+        "Vous frappez 8 % plus vite.",
+        "Vous frappez 16 % plus vite.",
+        "Vous frappez 25 % plus vite."
+      ]
+    },
+    "finger": {
+      "name": "Doigt manquant",
+      "line": "",
+      "effects": [
+        "Votre parade dure 35 % plus longtemps.",
+        "Votre parade dure 70 % plus longtemps."
+      ]
+    },
+    "ankle": {
+      "name": "Brûlure de corde",
+      "line": "",
+      "effects": [
+        "Un pas de côté coûte moitié moins de souffle.",
+        "Un pas de côté ne coûte presque plus de souffle."
+      ]
+    },
+    "riposte": {
+      "name": "Riposte",
+      "line": "",
+      "effects": [
+        "Après une parade, votre prochain coup fait 50 % de dégâts en plus.",
+        "Après une parade, votre prochain coup fait 50 % de dégâts en plus et traverse tout."
+      ]
+    },
+    "still": {
+      "name": "Eau calme",
+      "line": "",
+      "effects": [
+        "Après un pas de côté au dernier moment, votre prochain coup fait 50 % de dégâts en plus.",
+        "Après un pas de côté au dernier moment, votre prochain coup fait deux fois plus de dégâts."
+      ]
+    },
+    "hip": {
+      "name": "Vieille entaille à la hanche",
+      "line": "",
+      "effects": [
+        "Le premier coup hors du fourreau traverse tout."
+      ]
+    },
+    "nail": {
+      "name": "Clou de cercueil",
+      "line": "",
+      "effects": [
+        "L’ennemi le plus proche est cloué au sol pendant 3 secondes.",
+        "L’ennemi le plus proche est cloué au sol pendant 4 secondes."
+      ]
+    },
+    "held": {
+      "name": "Souffle retenu",
+      "line": "",
+      "effects": [
+        "Tout coûte 8 % de souffle en moins.",
+        "Tout coûte 16 % de souffle en moins.",
+        "Tout coûte 25 % de souffle en moins."
+      ]
+    },
+    "lung": {
+      "name": "Poumon noyé",
+      "line": "",
+      "effects": [
+        "Le souffle revient 20 % plus vite, et deux fois plus vite quand vous n’en avez plus.",
+        "Le souffle revient 40 % plus vite, et quatre fois plus vite quand vous n’en avez plus."
+      ]
+    },
+    "belly": {
+      "name": "Ventre creux",
+      "line": "",
+      "effects": [
+        "Chaque mort vous rend tout votre souffle."
+      ]
+    },
+    "heart": {
+      "name": "Cœur en retard",
+      "line": "",
+      "effects": [
+        "Après une blessure, rien ne vous coûte de souffle pendant 3 secondes.",
+        "Après une blessure, rien ne vous coûte de souffle pendant 5 secondes."
+      ]
+    },
+    "dregs": {
+      "name": "Fond de gourde",
+      "line": "",
+      "effects": [
+        "Quand le souffle vous manque, vos coups font 35 % de dégâts en plus.",
+        "Quand le souffle vous manque, vos coups font 60 % de dégâts en plus."
+      ]
+    },
+    "lid": {
+      "name": "Paupière brûlée",
+      "line": "",
+      "effects": [
+        "Avec moins de 35 % de votre vie, vous frappez 40 % plus vite."
+      ]
+    },
+    "second": {
+      "name": "Second souffle",
+      "line": "",
+      "effects": [
+        "Vous reprenez votre souffle, et rien ne vous en coûte pendant 5 secondes.",
+        "Vous reprenez votre souffle, et rien ne vous en coûte pendant 8 secondes."
+      ]
+    },
+    "bleed": {
+      "name": "Saignée",
+      "line": "",
+      "effects": [
+        "Vous perdez 8 % de votre vie et retrouvez tout votre souffle.",
+        "Vous perdez 4 % de votre vie et retrouvez tout votre souffle."
+      ]
+    },
+    "skin": {
+      "name": "Peau épaisse",
+      "line": "",
+      "effects": [
+        "Les blessures vous enlèvent 8 % de vie en moins.",
+        "Les blessures vous enlèvent 15 % de vie en moins.",
+        "Les blessures vous enlèvent 23 % de vie en moins."
+      ]
+    },
+    "candle": {
+      "name": "Bougie volée",
+      "line": "",
+      "effects": [
+        "Les morts vous rendent 40 % de vie en plus.",
+        "Les morts vous rendent 80 % de vie en plus."
+      ]
+    },
+    "herbalist": {
+      "name": "Herboriste",
+      "line": "",
+      "effects": [
+        "Les herbes, les bandages et les potions soignent 30 % de plus.",
+        "Les herbes, les bandages et les potions soignent 60 % de plus."
+      ]
+    },
+    "nurse": {
+      "name": "Mains sûres",
+      "line": "",
+      "effects": [
+        "Vous utilisez les herbes, les bandages et les potions 40 % plus vite.",
+        "Vous utilisez les herbes, les bandages et les potions 80 % plus vite."
+      ]
+    },
+    "mule": {
+      "name": "Bête de somme",
+      "line": "",
+      "effects": [
+        "Vous portez plus de choses avant que le poids vous ralentisse.",
+        "Vous portez beaucoup plus de choses avant que le poids vous ralentisse."
+      ]
+    },
+    "embers": {
+      "name": "Braises",
+      "line": "",
+      "effects": [
+        "Hors des combats, votre vie revient lentement, jusqu’à la moitié.",
+        "Hors des combats, votre vie revient, jusqu’à 70 %."
+      ]
+    },
+    "grudge": {
+      "name": "Rancune",
+      "line": "",
+      "effects": [
+        "40 % de dégâts en plus contre ceux qui vous ont blessé.",
+        "80 % de dégâts en plus contre ceux qui vous ont blessé."
+      ]
+    },
+    "doll": {
+      "name": "Poupée de chiffon",
+      "line": "",
+      "effects": [
+        "Une fois par lieu, vous survivez à un coup qui aurait dû vous tuer."
+      ]
+    },
+    "stone": {
+      "name": "Changé en pierre",
+      "line": "",
+      "effects": [
+        "Pendant 4 secondes, les blessures enlèvent 70 % de vie en moins et ne vous arrêtent plus.",
+        "Pendant 6 secondes, les blessures enlèvent 70 % de vie en moins et ne vous arrêtent plus."
+      ]
+    },
+    "suture": {
+      "name": "Suture",
+      "line": "",
+      "effects": [
+        "Vous refermez votre pire blessure et retrouvez 20 % de votre vie.",
+        "Vous refermez toutes vos blessures et retrouvez 35 % de votre vie."
+      ]
+    },
+    "hood": {
+      "name": "Capuche basse",
+      "line": "",
+      "effects": [
+        "Ils vous voient de 12 % moins loin.",
+        "Ils vous voient de 24 % moins loin.",
+        "Ils vous voient de 38 % moins loin."
+      ]
+    },
+    "patience": {
+      "name": "Patience",
+      "line": "",
+      "effects": [
+        "Restez immobile 2 secondes, et votre prochain coup fait 40 % de dégâts en plus.",
+        "Restez immobile un instant, et votre prochain coup fait 80 % de dégâts en plus."
+      ]
+    },
+    "throat": {
+      "name": "Gorge ouverte",
+      "line": "",
+      "effects": [
+        "Tuer quelqu’un qui ne vous a pas vu vous rend 8 % de votre vie.",
+        "Tuer quelqu’un qui ne vous a pas vu vous rend 15 % de votre vie."
+      ]
+    },
+    "lip": {
+      "name": "Lèvre cousue",
+      "line": "",
+      "effects": [
+        "Deux fois plus de dégâts contre ceux qui ne vous ont pas vu.",
+        "Trois fois plus de dégâts contre ceux qui ne vous ont pas vu."
+      ]
+    },
+    "ghost": {
+      "name": "Personne",
+      "line": "",
+      "effects": [
+        "Par carte de Discrétion, on vous voit de 7 % moins loin et le pas de côté coûte 7 % de moins."
+      ]
+    },
+    "smoke": {
+      "name": "Ombre empruntée",
+      "line": "",
+      "effects": [
+        "Ceux qui vous entourent vous perdent de vue 2 secondes, et votre prochain coup traverse tout.",
+        "Ceux qui vous entourent vous perdent de vue près de 3 secondes, et votre prochain coup traverse tout."
+      ]
+    },
+    "tally": {
+      "name": "Le compte",
+      "line": "",
+      "effects": [
+        "Vos cartes actives sont prêtes 15 % plus tôt.",
+        "Vos cartes actives sont prêtes 30 % plus tôt."
+      ]
+    },
+    "ashes": {
+      "name": "Cendres",
+      "line": "",
+      "effects": [
+        "30 % de dégâts en plus contre ceux qui brûlent.",
+        "60 % de dégâts en plus contre ceux qui brûlent."
+      ]
+    },
+    "aftermath": {
+      "name": "Contrecoup",
+      "line": "",
+      "effects": [
+        "Après une carte active ou un sort, votre prochain coup fait 50 % de dégâts en plus.",
+        "Après une carte active ou un sort, votre prochain coup fait 90 % de dégâts en plus."
+      ]
+    },
+    "swirl": {
+      "name": "Le remous",
+      "line": "",
+      "effects": [
+        "Après chaque mort, vos cartes actives sont prêtes 4 secondes plus tôt."
+      ]
+    },
+    "watched": {
+      "name": "Observé",
+      "line": "",
+      "effects": [
+        "6 % de dégâts et de puissance magique en plus pour chaque carte du Vide que vous possédez."
+      ]
+    },
+    "cinder": {
+      "name": "Escarbilles",
+      "line": "",
+      "effects": [
+        "Tous ceux qui sont près de vous prennent feu.",
+        "Tous ceux qui vous entourent prennent feu."
+      ]
+    },
+    "blackstep": {
+      "name": "Pas noir",
+      "line": "",
+      "effects": [
+        "Rien ne peut vous toucher pendant une seconde et demie.",
+        "Rien ne peut vous toucher pendant plus de deux secondes."
+      ]
+    },
+    "tongue": {
+      "name": "L’autre langue",
+      "line": "",
+      "effects": [
+        "Vos sorts sont 20 % plus forts.",
+        "Vos sorts sont 40 % plus forts."
+      ]
+    },
+    "wick": {
+      "name": "Mèche courte",
+      "line": "",
+      "effects": [
+        "Vous lancez vos sorts 20 % plus vite et ils sont prêts 15 % plus tôt.",
+        "Vous lancez vos sorts 40 % plus vite et ils sont prêts 30 % plus tôt."
+      ]
+    },
+    "marrow": {
+      "name": "Moelle noire",
+      "line": "",
+      "effects": [
+        "Chaque os noir contient un sort de plus.",
+        "Chaque os noir contient deux sorts de plus."
+      ]
+    }
+  },
+  "SETS": {
+    "strength": [
+      "10 % de dégâts en plus.",
+      "22 % de dégâts en plus."
+    ],
+    "dexterity": [
+      "Après une parade ou un pas de côté au dernier moment, votre prochain coup fait 25 % de dégâts en plus.",
+      "Après une parade ou un pas de côté au dernier moment, votre prochain coup fait 50 % de dégâts en plus."
+    ],
+    "breath": [
+      "Tout coûte 12 % de souffle en moins.",
+      "Tout coûte 24 % de souffle en moins."
+    ],
+    "endurance": [
+      "Les blessures vous enlèvent 10 % de vie en moins.",
+      "Les blessures vous enlèvent 20 % de vie en moins."
+    ],
+    "stealth": [
+      "30 % de dégâts en plus contre ceux qui ne vous ont pas vu.",
+      "60 % de dégâts en plus contre ceux qui ne vous ont pas vu."
+    ],
+    "void": [
+      "Les cartes actives sont prêtes 15 % plus tôt et la magie est 10 % plus forte.",
+      "Les cartes actives sont prêtes 30 % plus tôt et la magie est 25 % plus forte."
+    ]
+  },
+  "LEVEL": {
+    "up": "Niveau gagné",
+    "level": "Niveau {n}",
+    "every": "Prête toutes les {n} s",
+    "set": "Avec {n} cartes de {skill} :",
+    "cards": "Cartes",
+    "none": "Pas encore de carte.",
+    "touch": "Touchez une carte pour voir ce qu’elle fait."
+  },
+  "HINTS": {
+    "move": "Marchez avec le pouce gauche.",
+    "trace": "Tracez le coup avec le pouce droit.",
+    "back": "Puis tracez-en un autre dans l’autre sens.",
+    "parry": "Quand l’ennemi frappe, touchez deux fois du pouce gauche pour parer.",
+    "swipe": "Glissez le pouce gauche pour faire un pas de côté.",
+    "hold": "Appuyez, attendez, puis tracez.",
+    "use": "Touchez le coin pour utiliser un objet.",
+    "search": "Touchez les morts pour les fouiller.",
+    "tool": "Touchez une arme au sol pour la ramasser.",
+    "cast": "Touchez deux fois du pouce droit pour lancer un sort.",
+    "wound": "Ouvrez le sac et touchez une blessure pour la soigner.",
+    "rift": "Touchez le noir pour y plonger la main.",
+    "fire": "Touchez le feu pour vous asseoir auprès."
+  },
+  "SIGHTS": {
+    "foret_maison": {
+      "lines": [
+        "Vous étiez caché sous le plancher."
+      ]
+    },
+    "foret_grotte": {
+      "lines": [
+        "Vous vous êtes caché pendant l’attaque du convoi."
+      ]
+    },
+    "foret_camp": {
+      "lines": [
+        "Les autres ont été emmenés pendant la nuit."
+      ]
+    },
+    "foret_chene": {
+      "lines": []
+    },
+    "foret_tombes": {
+      "lines": [
+        "Il a creusé une tombe pour chacun d’eux, et la dernière pour lui."
+      ]
+    },
+    "foret_dedans": {
+      "lines": []
+    },
+    "foret_charrette": {
+      "lines": []
+    },
+    "foret_coupe": {
+      "lines": []
+    },
+    "foret_steles": {
+      "lines": []
+    },
+    "foret_gibet": {
+      "lines": []
+    },
+    "foret_voile": {
+      "lines": [
+        "Une femme de pierre, les yeux fermés sous son voile."
+      ]
+    },
+    "foret_genoux": {
+      "lines": []
+    },
+    "foret_puits": {
+      "lines": []
+    },
+    "foret_repas": {
+      "lines": []
+    },
+    "foret_linge": {
+      "lines": []
+    },
+    "foret_bord": {
+      "lines": []
+    },
+    "foret_gue": {
+      "lines": []
+    },
+    "foret_souliers": {
+      "lines": [
+        "Des centaines de souliers pendent aux branches."
+      ]
+    },
+    "foret_deux": {
+      "lines": []
+    },
+    "foret_pupitre": {
+      "lines": []
+    },
+    "foret_absents": {
+      "lines": []
+    },
+    "ruines_colonnade": {
+      "lines": []
+    },
+    "ruines_tour": {
+      "lines": []
+    },
+    "ruines_table": {
+      "lines": []
+    },
+    "ruines_crypte": {
+      "lines": []
+    },
+    "ruines_autel": {
+      "lines": []
+    },
+    "ruines_fosse": {
+      "lines": [
+        "On jetait les morts ici."
+      ]
+    },
+    "ruines_puits": {
+      "lines": []
+    },
+    "ruines_cloitre": {
+      "lines": []
+    },
+    "ruines_gouffre": {
+      "lines": [
+        "La salle a été bâtie autour du trou."
+      ]
+    },
+    "ruines_souliers": {
+      "lines": []
+    },
+    "ruines_metier": {
+      "lines": []
+    },
+    "ruines_maison": {
+      "lines": []
+    },
+    "ruines_gibets": {
+      "lines": []
+    },
+    "ruines_escalier": {
+      "lines": []
+    },
+    "ruines_rebord": {
+      "lines": []
+    },
+    "ruines_tete": {
+      "lines": []
+    },
+    "ruines_cloche": {
+      "lines": [
+        "La cloche est tombée, et le sol vibre encore."
+      ]
+    },
+    "ruines_main": {
+      "lines": []
+    },
+    "ruines_pupitre": {
+      "lines": []
+    },
+    "cour_garde": {
+      "lines": []
+    },
+    "cour_auge": {
+      "lines": []
+    },
+    "cour_banquet": {
+      "lines": [
+        "Le repas est servi et personne n’y a touché."
+      ]
+    },
+    "cour_audience": {
+      "lines": []
+    },
+    "cour_lustre": {
+      "lines": []
+    },
+    "cour_metier": {
+      "lines": []
+    },
+    "cour_supplice": {
+      "lines": []
+    },
+    "cour_forge": {
+      "lines": []
+    },
+    "cour_escalier": {
+      "lines": []
+    },
+    "cour_cercueils": {
+      "lines": []
+    },
+    "cour_chantier": {
+      "lines": [
+        "Ils se sont emmurés eux-mêmes."
+      ]
+    },
+    "cour_releve": {
+      "lines": []
+    },
+    "cour_citerne": {
+      "lines": []
+    },
+    "cour_arbre": {
+      "lines": []
+    },
+    "cour_pupitre": {
+      "lines": []
+    },
+    "cour_plis": {
+      "lines": []
+    },
+    "feu": {
+      "lines": []
+    },
+    "feu_halte": {
+      "lines": []
+    },
+    "feu_dos": {
+      "lines": []
+    },
+    "feu_garde": {
+      "lines": []
+    },
+    "feu_repas": {
+      "lines": []
+    },
+    "feu_manteaux": {
+      "lines": []
+    },
+    "feu_veillee": {
+      "lines": []
+    },
+    "feu_cage": {
+      "lines": []
+    },
+    "feu_fuite": {
+      "lines": []
+    },
+    "feu_fossoyeur": {
+      "lines": []
+    },
+    "feu_bucherons": {
+      "lines": []
+    },
+    "feu_colonne": {
+      "lines": []
+    },
+    "feu_statue": {
+      "lines": []
+    }
+  },
+  "DEEPER": [
+    "Vous êtes déjà venu ici.",
+    "Quelque chose marche en dessous de vous.",
+    "On vous attendait."
+  ],
+  "REMAINS": {
+    "frais": [
+      "Une alliance.",
+      "Un trousseau de clés.",
+      "Un dé à coudre.",
+      "Un tablier couvert de farine."
+    ],
+    "frais_f": [
+      "Un ruban dans les cheveux.",
+      "Une alliance au bout d’une ficelle.",
+      "Un prénom brodé sur la robe."
+    ],
+    "gueux": [
+      "De la terre sous les ongles.",
+      "Une chemise souvent reprisée."
+    ],
+    "ancien": [
+      "Un nom effacé sur le col.",
+      "Il montait la garde."
+    ],
+    "abomination": [
+      "Une page noire, sous la langue."
+    ],
+    "precedent": [
+      "C’était vous."
+    ],
+    "noble": [
+      "Sous le voile, personne."
+    ]
+  },
+  "FORMER": {
+    "here": [
+      "Vous êtes mort ici."
+    ],
+    "else": [
+      "Il porte vos vêtements."
+    ],
+    "void": [
+      "Le Vide a pris votre corps."
+    ]
+  },
+  "HUNT": {
+    "signs": [
+      "Les oiseaux sont partis.",
+      "Quelque chose suit vos traces.",
+      "Quelque chose approche."
+    ],
+    "fire": "Ils attendent hors de la lumière.",
+    "knows": [
+      "Il connaît déjà ce coup.",
+      "Ce coup ne le surprend plus."
+    ]
+  },
+  "RIFT": {
+    "signs": [
+      "Le sol tremble.",
+      "Quelque chose pousse sous la terre."
+    ],
+    "opens": [
+      "Le sol s’est ouvert."
+    ],
+    "wet": [
+      "Vos pieds disparaissent dans le noir."
+    ],
+    "rises": [
+      "Les morts se relèvent."
+    ],
+    "hand": [
+      "Votre main ressort plus noire, et vos sorts reviennent."
+    ],
+    "bone": [
+      "Votre main se referme sur un os."
+    ],
+    "dip": {
+      "asks": "Que voulez-vous y plonger ?",
+      "hand": "Main gauche",
+      "spells": "Vos sorts reviennent, mais vous perdez une part de votre raison.",
+      "bone": "Il y a un os noir au fond, mais vous perdrez une part de votre raison.",
+      "cape": "Le Vide vous verra moins, mais votre raison s’abîmera tant que vous la porterez.",
+      "does": "Plonger"
+    },
+    "black": {
+      "line": "Elle est ressortie du noir sèche et froide.",
+      "effect": "Le Vide vous voit moins, mais votre raison s’abîme tant que vous la portez."
+    },
+    "cape": [
+      "Votre cape ressort noire."
+    ]
+  },
+  "TRADER": {
+    "first": "Regardez, j’achète aussi.",
+    "again": "Vous êtes encore en vie, tant mieux.",
+    "short": "Vous n’avez pas assez de pièces.",
+    "full": "Votre sac est plein.",
+    "empty": "Il n’a plus rien à vendre.",
+    "none": "Vous n’avez rien à vendre.",
+    "gone": "Il ne reviendra pas.",
+    "buy": "Acheter",
+    "sell": "Vendre"
+  },
+  "DEATH": {
+    "here": "Vous gisez ici.",
+    "gone": "Vous gisiez ici.",
+    "walked": "Distance",
+    "time": "Temps",
+    "places": "Lieux",
+    "kills": "Victimes",
+    "parries": "Coups parés",
+    "coins": "Pièces"
+  },
+  "WEAPONS": {
+    "epee": {
+      "name": "Épée émoussée",
+      "line": "Des entailles irrégulières, comme si elle avait frappé de la pierre."
+    },
+    "dague": {
+      "name": "Dague rouillée",
+      "line": "Un risque pour son porteur avant tout."
+    },
+    "lance": {
+      "name": "Lance d’if",
+      "line": "Une longue lance de garde."
+    },
+    "hache": {
+      "name": "Hache de bûcheron",
+      "line": "Une hache de bûcheron, lourde et ébréchée."
+    },
+    "or": {
+      "name": "Épée d’or noirci",
+      "line": "Une épée dorée et noircie, étrangement légère.",
+      "effect": "Après une parade ou un pas de côté, votre prochain coup est plus fort."
+    },
+    "fourche": {
+      "name": "Fourche à foin",
+      "line": "Une fourche de ferme dont une dent est tordue.",
+      "worn": "Le manche est fendu."
+    },
+    "serpe": {
+      "name": "Serpe",
+      "line": "Une petite lame courbe, usée par l’affûtage.",
+      "worn": "La lame bouge dans le manche."
+    },
+    "gourdin": {
+      "name": "Gourdin clouté",
+      "line": "Un gros morceau de bois planté de clous.",
+      "worn": "Le bois se fend."
+    },
+    "troncon": {
+      "name": "Épée brisée",
+      "line": "Une lame sans pointe. Inutile."
+    },
+    "beche": {
+      "name": "Bêche",
+      "line": "Un fer plat et lourd au bout d’un long manche.",
+      "worn": "Le fer bouge sur le manche."
+    },
+    "faux": {
+      "name": "Faux",
+      "line": "La pointe est cassée, mais la lame coupe encore.",
+      "worn": "Le manche plie à chaque coup."
+    },
+    "epee_rouillee": {
+      "name": "Épée rouillée",
+      "line": "Une vieille épée rongée par la rouille.",
+      "worn": "La lame est fissurée."
+    },
+    "hachette": {
+      "name": "Hachette",
+      "line": "Une petite hache pour fendre le bois.",
+      "worn": "Le fer glisse sur le manche."
+    },
+    "courte": {
+      "name": "Épée courte",
+      "line": "Une lame courte et large, facile à manier."
+    },
+    "espadon": {
+      "name": "Espadon",
+      "line": "Une très longue épée qui se tient à deux mains."
+    },
+    "fauchon": {
+      "name": "Fauchon",
+      "line": "Une lame lourde, plus large vers la pointe."
+    },
+    "estoc": {
+      "name": "Estoc",
+      "line": "Une épée étroite et rigide, faite pour passer entre les plaques d’une armure."
+    },
+    "masse": {
+      "name": "Masse à ailettes",
+      "line": "Une tête de fer à six ailettes cabossées."
+    },
+    "marteau": {
+      "name": "Marteau de guerre",
+      "line": "Un bloc de fer sur un long manche de frêne."
+    },
+    "pic": {
+      "name": "Pic de guerre",
+      "line": "Une pointe d’acier recourbée qui perce les armures."
+    },
+    "barbue": {
+      "name": "Hache barbue",
+      "line": "Une hache large dont le fer descend le long du manche."
+    },
+    "epieu": {
+      "name": "Épieu",
+      "line": "Une lance de chasse avec deux ailes de fer sous la lame."
+    },
+    "hallebarde": {
+      "name": "Hallebarde",
+      "line": "Une hache, un crochet et une pointe sur la même hampe."
+    },
+    "vouge": {
+      "name": "Vouge",
+      "line": "Un long couteau fixé au bout d’une hampe."
+    },
+    "stylet": {
+      "name": "Stylet",
+      "line": "Une fine pointe d’acier sans tranchant."
+    },
+    "coutelas": {
+      "name": "Coutelas",
+      "line": "Un couteau de chasse au manche de corne usé."
+    },
+    "obsidienne": {
+      "name": "Épée de verre noir",
+      "line": "Une lame de verre noir qui ne reflète rien.",
+      "effect": "Elle traverse les armures comme s’il n’y en avait pas."
+    },
+    "echarde": {
+      "name": "Écharde noire",
+      "line": "Un éclat de pierre noire, glacé au toucher.",
+      "effect": "Ses coups critiques vous rendent un peu de vie."
+    },
+    "aiguillon": {
+      "name": "Lance creuse",
+      "line": "La pointe est creuse, et un souffle léger en sort.",
+      "effect": "La première fois qu’elle touche un ennemi, il s’arrête un instant."
+    },
+    "couperet": {
+      "name": "Hache noire",
+      "line": "Une lame noire qui tombe sans aucun bruit.",
+      "effect": "Quand elle tue, les ennemis proches chancellent."
+    },
+    "longue": {
+      "name": "Épée de chevalier",
+      "line": "Une lame longue et étroite, à la garde recourbée vers la pointe."
+    },
+    "flamberge": {
+      "name": "Flamberge",
+      "line": "Une épée à deux mains dont la lame ondule."
+    },
+    "bourreau": {
+      "name": "Épée de bourreau",
+      "line": "Une large lame au bout arrondi, qui servait aux exécutions."
+    },
+    "bardiche": {
+      "name": "Bardiche",
+      "line": "Une lame longue comme un bras, fixée au manche par deux anneaux."
+    },
+    "etoile": {
+      "name": "Morgenstern",
+      "line": "Une boule de fer à pointes courtes, sur un manche de frêne."
+    },
+    "crochue": {
+      "name": "Épée courbe",
+      "line": "Une longue lame courbe au tranchant fin."
+    },
+    "pertuisane": {
+      "name": "Pertuisane",
+      "line": "Une lance de garde à large lame, avec deux ailes."
+    },
+    "givre": {
+      "name": "Épée froide",
+      "line": "Une simple lame noire, couverte de givre en toute saison.",
+      "effect": "Ses coups critiques vous rendent un peu de vie."
+    }
+  },
+  "RELICS": {
+    "os_noir": {
+      "name": "Os noir fendu",
+      "line": "Un éclat friable, glacial.",
+      "effect": "Il vous sauve une fois de la mort, puis se brise."
+    },
+    "bague": {
+      "name": "Bague d’os noir",
+      "line": "Un cercle d’os noir, poli jusqu’à briller, qui reste froid au doigt.",
+      "effect": "Après un pas de côté au dernier moment, votre prochain coup traverse tout."
+    },
+    "casque": {
+      "name": "Casque cabossé",
+      "line": "Le métal est creusé d’un impact profond.",
+      "effect": "Dans chaque lieu, la première blessure ne compte pas."
+    },
+    "page": {
+      "name": "Page noire consumée",
+      "line": "Un parchemin effrité, sans encre visible. Sa surface terne semble aspirer la lumière.",
+      "effect": "Vos coups critiques effacent ce qu’ils touchent."
+    },
+    "fiole": {
+      "name": "Fiole trouble",
+      "line": "Une petite fiole dont le liquide trouble remue tout seul.",
+      "effect": "Les morts vous rendent plus de vie."
+    },
+    "corde": {
+      "name": "Corde de chanvre",
+      "line": "Un morceau de corde noué en bracelet, impossible à défaire.",
+      "effect": "Ce qui est lourd vous pèse moins."
+    },
+    "aiguille": {
+      "name": "Aiguille d’os",
+      "line": "Une longue aiguille d’os, qui vibre à l’approche du sang.",
+      "effect": "Vos coups s’enchaînent plus vite."
+    },
+    "dent": {
+      "name": "Dent de lait",
+      "line": "Une petite dent dans un bout de tissu.",
+      "effect": "Vous vous essoufflez moins vite."
+    },
+    "main": {
+      "name": "Main séchée",
+      "line": "Une main coupée et desséchée, qui tient une bougie dont la cire ne fond pas.",
+      "effect": "Les ennemis que vous éclairez s’arrêtent un instant."
+    },
+    "cendre": {
+      "name": "Cendre tiède",
+      "line": "Une poignée de cendre qui ne refroidit jamais.",
+      "effect": "Vos coups critiques mettent le feu aux ennemis."
+    },
+    "clou": {
+      "name": "Clou de fer",
+      "line": "Un long clou de fer tordu, qui retombe toujours la pointe en bas.",
+      "effect": "Vos coups lourds clouent les ennemis sur place."
+    },
+    "cloche": {
+      "name": "Cloche sans battant",
+      "line": "Une petite cloche sans battant, qui sonne parfois.",
+      "effect": "Quand vous êtes blessé, les ennemis proches chancellent."
+    },
+    "alliance": {
+      "name": "Alliance",
+      "line": "Votre nom est gravé à l’intérieur.",
+      "effect": "Vos coups légers frappent une seconde fois, plus faiblement."
+    },
+    "meche": {
+      "name": "Mèche de cheveux blancs",
+      "line": "Quelques cheveux blancs attachés ensemble, qui bougent sans vent.",
+      "effect": "Les ennemis mettent plus de temps à vous remarquer."
+    },
+    "chapel": {
+      "name": "Chapel de fer",
+      "line": "Un chapeau de fer à large bord, cabossé d’un côté.",
+      "effect": "Il protège très bien la tête."
+    },
+    "diademe": {
+      "name": "Diadème d’argent",
+      "line": "Un fin bandeau d’argent, un peu tordu.",
+      "effect": "Votre esprit s’use plus lentement."
+    },
+    "croc": {
+      "name": "Croc de loup",
+      "line": "Un croc jauni sur un lacet de cuir.",
+      "effect": "Vos coups sont un peu plus forts."
+    },
+    "medaille": {
+      "name": "Médaille usée",
+      "line": "Une médaille dont la face est devenue lisse.",
+      "effect": "Les blessures vous prennent un peu moins de vie."
+    },
+    "collier": {
+      "name": "Collier d’ambre",
+      "line": "Des perles d’ambre sur un fil ciré.",
+      "effect": "Les remèdes vous soignent mieux."
+    },
+    "torque": {
+      "name": "Torque de bronze",
+      "line": "Un gros anneau de bronze torsadé, ouvert devant.",
+      "effect": "Les armes lourdes sont plus faciles à soulever."
+    },
+    "chevaliere": {
+      "name": "Chevalière",
+      "line": "Une bague en or au sceau d’une grande maison.",
+      "effect": "Le marchand baisse ses prix."
+    },
+    "cuivre": {
+      "name": "Bracelet de cuivre",
+      "line": "Une bande de cuivre martelé qui verdit.",
+      "effect": "Vous reprenez votre souffle plus vite."
+    },
+    "argent": {
+      "name": "Anneau d’argent",
+      "line": "Un simple anneau d’argent, poli par l’usure.",
+      "effect": "Les morts ont plus de pièces sur eux."
+    },
+    "brassard": {
+      "name": "Brassard de cuir",
+      "line": "Un brassard de cuir dur, entaillé par des lames.",
+      "effect": "Il protège les bras, et il est plus facile de parer."
+    },
+    "boucle": {
+      "name": "Boucle de fer",
+      "line": "Une boucle de fer large et épaisse.",
+      "effect": "Elle protège un peu la poitrine."
+    },
+    "ceinture": {
+      "name": "Large ceinture",
+      "line": "Une épaisse ceinture de cuir à plusieurs passants.",
+      "effect": "Vous pouvez porter plus sans être ralenti."
+    },
+    "heaume": {
+      "name": "Heaume aveugle",
+      "line": "Un casque noir sans ouverture pour les yeux, à travers lequel on voit quand même.",
+      "effect": "Rien ne protège mieux la tête."
+    },
+    "larme": {
+      "name": "Pendentif noir",
+      "line": "Une goutte noire qui ne cesse jamais de trembler.",
+      "effect": "Vos sorts sont plus forts, et chacun peut être lancé une fois de plus."
+    },
+    "jonc": {
+      "name": "Jonc noir",
+      "line": "Un lourd anneau noir qui se resserre autour du poignet.",
+      "effect": "Vos coups sont beaucoup plus forts."
+    },
+    "coupe": {
+      "name": "Coupe noire",
+      "line": "Elle est vide, et pourtant quelque chose bouge au fond.",
+      "effect": "Les morts vous rendent deux fois plus de vie."
+    },
+    "oeil": {
+      "name": "Anneau à l’œil",
+      "line": "Un lourd anneau noir dont la pierre ressemble à un œil.",
+      "effect": "Lancer un sort n’use plus votre esprit."
+    },
+    "bassinet": {
+      "name": "Bassinet",
+      "line": "Un casque fermé à longue visière, avec un col de mailles.",
+      "effect": "Il protège très bien la tête, mais il est lourd."
+    }
+  },
+  "GEAR": {
+    "shirt": {
+      "name": "Chemise de lin",
+      "line": "Une chemise de lin sale."
+    },
+    "jerkin": {
+      "name": "Justaucorps de cuir",
+      "line": "",
+      "effect": "Il protège la poitrine."
+    },
+    "coat": {
+      "name": "Manteau matelassé",
+      "line": "",
+      "effect": "Il protège bien la poitrine et les bras."
+    },
+    "rags": {
+      "name": "Haillons",
+      "line": "Un pantalon déchiré."
+    },
+    "hose": {
+      "name": "Chausses de laine",
+      "line": "",
+      "effect": "Elles protègent un peu les jambes."
+    },
+    "boots": {
+      "name": "Bottes usées",
+      "line": "",
+      "effect": "Elles protègent bien les jambes."
+    },
+    "mantle": {
+      "name": "Mantelet",
+      "line": "",
+      "effect": "Il protège un peu les épaules."
+    },
+    "cloak": {
+      "name": "Longue cape",
+      "line": "",
+      "effect": "Elle protège un peu la poitrine."
+    },
+    "hood": {
+      "name": "Capuche profonde",
+      "line": "",
+      "effect": "Elle protège bien la tête."
+    },
+    "sheet": {
+      "name": "Drap noir",
+      "line": "Un drap noir, étrangement léger.",
+      "effect": "Il protège un peu la poitrine, et la traque met plus de temps à vous trouver."
+    },
+    "gambeson": {
+      "name": "Gilet matelassé",
+      "line": "",
+      "effect": "Il protège bien la poitrine."
+    },
+    "mail": {
+      "name": "Cotte de mailles",
+      "line": "",
+      "effect": "Elle protège très bien la poitrine et les bras, mais elle est lourde."
+    },
+    "scales": {
+      "name": "Gilet d’écailles",
+      "line": "",
+      "effect": "Il protège très bien la poitrine, mais il est lourd."
+    },
+    "cuirass": {
+      "name": "Cuirasse",
+      "line": "",
+      "effect": "Elle protège très bien la poitrine, mais elle est très lourde."
+    },
+    "breeches": {
+      "name": "Culotte de cuir",
+      "line": "",
+      "effect": "Elle protège un peu les jambes."
+    },
+    "chausses": {
+      "name": "Chausses de mailles",
+      "line": "",
+      "effect": "Elles protègent très bien les jambes, mais elles sont lourdes."
+    },
+    "greaves": {
+      "name": "Jambières de fer",
+      "line": "",
+      "effect": "Elles protègent très bien les jambes, mais elles sont lourdes."
+    },
+    "fur": {
+      "name": "Mantelet de fourrure",
+      "line": "",
+      "effect": "Il protège un peu les épaules et la poitrine."
+    },
+    "coif": {
+      "name": "Coiffe de mailles",
+      "line": "",
+      "effect": "Elle protège très bien la tête, mais elle est lourde."
+    },
+    "blackmail": {
+      "name": "Mailles noires",
+      "line": "Des anneaux noirs qui ne pèsent rien.",
+      "effect": "Elles protègent la poitrine et les bras mieux que le fer."
+    },
+    "blackboots": {
+      "name": "Bottes noires",
+      "line": "Elles ne laissent aucune trace au sol.",
+      "effect": "Elles protègent très bien les jambes, et le pas de côté coûte beaucoup moins de souffle."
+    },
+    "blackhood": {
+      "name": "Capuche noire",
+      "line": "Celui qui la porte n’a plus de visage.",
+      "effect": "Elle protège bien la tête, et les ennemis ne vous remarquent que de près."
+    },
+    "harnois": {
+      "name": "Harnois noir",
+      "line": "",
+      "effect": "Il protège la poitrine et les bras mieux que tout autre fer, mais il est très lourd."
+    },
+    "epaule": {
+      "name": "Épaulière",
+      "line": "",
+      "effect": "Une grande plaque protège le bras gauche, par-dessus un gilet de cuir."
+    },
+    "jambieres": {
+      "name": "Jambières de plates",
+      "line": "",
+      "effect": "Rien ne protège mieux les jambes, mais elles sont lourdes."
+    },
+    "voile": {
+      "name": "Long voile",
+      "line": "",
+      "effect": "Les ennemis vous remarquent d’un peu moins loin."
+    },
+    "loup": {
+      "name": "Peau de loup",
+      "line": "",
+      "effect": "Elle protège la tête et les épaules."
+    },
+    "plumes": {
+      "name": "Mantelet de corbeau",
+      "line": "",
+      "effect": "Le pas de côté coûte moins de souffle."
+    },
+    "blackcoat": {
+      "name": "Manteau noir",
+      "line": "Un long manteau noir sans aucune couture.",
+      "effect": "Il protège bien la poitrine et les bras, et vous reprenez votre souffle plus vite."
+    }
+  },
+  "TAINT": {
+    "held": "Dans vos mains, cet objet ronge votre esprit et attire le Vide sur vous.",
+    "worn": "Porté, cet objet ronge votre esprit et attire le Vide sur vous."
+  },
+  "ITEMS": {
+    "bandage": {
+      "name": "Bandage",
+      "line": "",
+      "effect": "Il referme une blessure et rend une bonne partie de votre vie."
+    },
+    "herbs": {
+      "name": "Herbes amères",
+      "line": "",
+      "effect": "Elles referment une blessure, puis rendent lentement de la vie et du souffle."
+    },
+    "flask": {
+      "name": "Flacon de terre",
+      "line": "",
+      "effect": "Il rend plus de la moitié de votre vie si vous vous arrêtez pour boire."
+    },
+    "salve": {
+      "name": "Pot d’onguent",
+      "line": "",
+      "effect": "Il referme une blessure et rend presque toute votre vie pendant que vous marchez."
+    }
+  },
+  "TRINKETS": {
+    "horse": {
+      "name": "Cheval de bois",
+      "line": "Un petit jouet en bois."
+    },
+    "spectacles": {
+      "name": "Lunettes",
+      "line": "Une paire de lunettes aux verres rayés."
+    },
+    "letter": {
+      "name": "Lettre scellée",
+      "line": "Une lettre encore fermée par un sceau de cire."
+    },
+    "whistle": {
+      "name": "Sifflet d’os",
+      "line": "Un petit sifflet taillé dans un os."
+    },
+    "tally": {
+      "name": "Bâton de comptes",
+      "line": "Un bâton de bois marqué d’entailles."
+    },
+    "glove": {
+      "name": "Gant gauche",
+      "line": "Un vieux gant de cuir."
+    },
+    "doll": {
+      "name": "Poupée de chiffon",
+      "line": "Une vieille poupée sans visage."
+    },
+    "de": {
+      "name": "Dé à coudre",
+      "line": "Un dé à coudre en métal."
+    },
+    "cle": {
+      "name": "Clé",
+      "line": "Une vieille clé de fer."
+    }
+  },
+  "PIECES": {
+    "log": {
+      "name": "Bûche",
+      "line": "",
+      "effect": "Avec du petit bois et un silex, elle permet de faire un feu de camp."
+    },
+    "kindling": {
+      "name": "Petit bois",
+      "line": "",
+      "effect": "Avec une bûche et un silex, il permet de faire un feu de camp."
+    },
+    "flint": {
+      "name": "Silex",
+      "line": "",
+      "effect": "Avec une bûche et du petit bois, il permet de faire un feu de camp."
+    },
+    "campfire": {
+      "name": "Feu de camp",
+      "line": "",
+      "effect": "Allumez-le quand personne n’est proche, puis asseyez-vous auprès pour retrouver toute votre vie."
+    }
+  },
+  "SPELLS": {
+    "tear": {
+      "name": "Trait du vide",
+      "line": "Un trait noir, qui semble s’ouvrir quand on le regarde.",
+      "effect": "Déchire l’air devant vous et blesse gravement ceux qui s’y trouvent."
+    },
+    "thread": {
+      "name": "Fil noir",
+      "line": "Un fil noir, dont l’autre bout se perd dans le vide.",
+      "effect": "Tire un ennemi jusqu’à vous et le met à genoux."
+    },
+    "noon": {
+      "name": "Midi noir",
+      "line": "Un soleil noir, qui assombrit la page autour de lui.",
+      "effect": "Ouvre au sol une zone sombre qui ralentit et blesse ceux qui s’y trouvent."
+    },
+    "rubbed": {
+      "name": "Raturé",
+      "line": "Un nom raturé, que l’on oublie aussitôt lu.",
+      "effect": "Vous devenez invisible un instant, et votre prochain coup traverse tout."
+    },
+    "cloth": {
+      "name": "Étoffe de nuit",
+      "line": "Une étoffe noire, où brillent des étoiles inconnues.",
+      "effect": "Arrête le prochain coup et blesse le bras qui l’a porté."
+    },
+    "hush": {
+      "name": "Chut",
+      "line": "Une bouche cousue, et le silence se fait autour de la page.",
+      "effect": "Les ennemis proches s’arrêtent un moment, sauf si on les touche."
+    },
+    "flame": {
+      "name": "Flamme noire",
+      "line": "Une flamme noire qui n’éclaire pas la page.",
+      "effect": "Met le feu noir à votre arme pour un temps, et ses coups brûlent les ennemis."
+    },
+    "pyre": {
+      "name": "Bûcher noir",
+      "line": "Un homme debout au milieu de flammes noires.",
+      "effect": "Met le feu noir à un ennemi, et il se propage à ceux qui s’approchent de lui."
+    },
+    "wave": {
+      "name": "Onde noire",
+      "line": "Des cercles noirs qui semblent bouger sur la page.",
+      "effect": "Repousse tous les ennemis autour de vous."
+    },
+    "step": {
+      "name": "Pas creux",
+      "line": "Des traces de pas qui s’arrêtent au milieu de la page.",
+      "effect": "Vous disparaissez et revenez quelques pas plus loin."
+    },
+    "leech": {
+      "name": "Main froide",
+      "line": "Une main ouverte, dessinée dans le givre.",
+      "effect": "Prend la chaleur d’un ennemi, ce qui vous soigne et le ralentit."
+    },
+    "double": {
+      "name": "Ombre vide",
+      "line": "Une forme noire qui vous ressemble.",
+      "effect": "Laisse derrière vous une ombre qui attire les ennemis et se déchire quand ils la touchent."
+    },
+    "knot": {
+      "name": "Blessure partagée",
+      "line": "Trois silhouettes attachées par le même fil.",
+      "effect": "Lie jusqu’à trois ennemis, et la blessure de l’un fait mal aux autres."
+    },
+    "hands": {
+      "name": "Mains noires",
+      "line": "Des mains noires qui sortent du bas de la page.",
+      "effect": "Des mains sortent du sol et retiennent les ennemis par les jambes."
+    }
+  },
+  "BONES": {
+    "bone_tear": {
+      "name": "Côte noire",
+      "line": "Une côte noire et glacée, plus coupante qu’une lame.",
+      "effect": "Brisez-la pour déchirer l’air devant vous, une seule fois."
+    },
+    "bone_thread": {
+      "name": "Doigt noir",
+      "line": "Un doigt noirci, qui se tourne toujours vers quelqu’un.",
+      "effect": "Brisez-le pour tirer un ennemi jusqu’à vous, une seule fois."
+    },
+    "bone_noon": {
+      "name": "Vertèbre noire",
+      "line": "Une vertèbre noire, qui absorbe la lumière.",
+      "effect": "Brisez-la pour ouvrir une zone sombre au sol, une seule fois."
+    },
+    "bone_rubbed": {
+      "name": "Mâchoire noire",
+      "line": "Une mâchoire noire, qui murmure quand on la tient.",
+      "effect": "Brisez-la pour devenir invisible un instant, une seule fois."
+    },
+    "bone_cloth": {
+      "name": "Omoplate noire",
+      "line": "Une omoplate noire, que rien ne peut rayer.",
+      "effect": "Brisez-la pour arrêter le prochain coup, une seule fois."
+    },
+    "bone_hush": {
+      "name": "Osselet noir",
+      "line": "Un petit os noir, qui étouffe les bruits autour de lui.",
+      "effect": "Brisez-le pour arrêter un moment les ennemis proches, une seule fois."
+    },
+    "bone_flame": {
+      "name": "Tibia noir",
+      "line": "Un tibia noir, calciné aux deux bouts.",
+      "effect": "Brisez-le pour mettre le feu noir à votre arme, une seule fois."
+    },
+    "bone_pyre": {
+      "name": "Crâne noir",
+      "line": "Un crâne noir, avec de la fumée dans les yeux.",
+      "effect": "Brisez-le pour mettre le feu noir à un ennemi, une seule fois."
+    },
+    "bone_wave": {
+      "name": "Sternum noir",
+      "line": "Un sternum noir qui tremble dans la main.",
+      "effect": "Brisez-le pour repousser les ennemis autour de vous, une seule fois."
+    },
+    "bone_step": {
+      "name": "Talon noir",
+      "line": "Un talon noir qu’on ne sent pas dans la main.",
+      "effect": "Brisez-le pour disparaître et revenir quelques pas plus loin, une seule fois."
+    },
+    "bone_leech": {
+      "name": "Dent noire",
+      "line": "Une dent noire, si froide qu’elle brûle les doigts.",
+      "effect": "Brisez-la pour prendre la chaleur d’un ennemi, une seule fois."
+    },
+    "bone_double": {
+      "name": "Hanche noire",
+      "line": "Un os de hanche noir qui projette deux ombres.",
+      "effect": "Brisez-le pour laisser une ombre derrière vous, une seule fois."
+    },
+    "bone_knot": {
+      "name": "Coccyx noir",
+      "line": "Quelques os noirs qu’on ne peut pas séparer.",
+      "effect": "Brisez-les pour lier des ennemis entre eux, une seule fois."
+    },
+    "bone_hands": {
+      "name": "Main noire",
+      "line": "Les os d’une main noire qui se referme lentement.",
+      "effect": "Brisez-la pour faire sortir des mains du sol, une seule fois."
+    }
+  },
+  "MIND": {
+    "lines": [
+      "Il était plus lourd hier.",
+      "Votre nom est écrit dessus.",
+      "Vous l’avez déjà perdu une fois.",
+      "Il a l’odeur de votre maison.",
+      "Quelqu’un l’a déplacé.",
+      "Il est encore chaud."
+    ],
+    "calls": [
+      "Quelqu’un vous appelle.",
+      "Vous aviez promis de ne plus regarder.",
+      "Regardez derrière vous.",
+      "Quelqu’un lit avec vous.",
+      "Vous n’avez pas dormi depuis longtemps."
+    ],
+    "steps": [
+      "Les sons vous paraissent plus lointains.",
+      "Vous doutez de ce que vous portez.",
+      "Quelqu’un se tient là, sans ombre.",
+      "Votre main gauche ne vous obéit plus."
+    ]
+  },
+  "PARTY": {
+    "seats": [
+      "J1",
+      "J2",
+      "J3"
+    ],
+    "invite": "Inviter",
+    "share": "Viens jouer à The Veil avec moi.",
+    "copied": "Le lien est copié. Envoyez-le à un ami.",
+    "opening": "Ouverture de la partie.",
+    "seeking": "Recherche des autres.",
+    "seated": "En attente du début de la partie.",
+    "running": "La partie a déjà commencé, vous rejoindrez les autres à la prochaine.",
+    "nobody": "Personne ne répond encore. Demandez à votre ami de garder le jeu ouvert.",
+    "full": "Vous êtes déjà trois.",
+    "old": "Vos deux jeux sont différents. Rechargez la page sur les deux téléphones.",
+    "relay": "Le réseau ne répond pas.",
+    "path": "Ces deux téléphones ne peuvent pas se joindre. Essayez avec le même wifi.",
+    "wait": "Attendez les autres.",
+    "fallen": "Ils peuvent encore vous relever.",
+    "down": "L’un de vous est tombé. Restez près de lui.",
+    "gone": "L’un de vous est parti.",
+    "fire": "L’un de vous a allumé un feu."
+  },
+  "ENDING": {
+    "kneel": "Il savait qui vous étiez.",
+    "hole": "La pupille est ouverte."
+  },
+  "VOICES": {
+    "compteur": {
+      "name": "Vieillard soucieux",
+      "line": "Un vieil homme s’agite frénétiquement.",
+      "talk": [
+        {
+          "answers": [
+            {
+              "id": "apq2wgr",
+              "text": "Ne rien dire.",
+              "to": "rr80olq"
+            }
+          ],
+          "id": "robzum1",
+          "says": "... Deux, trois, quatre... Le compte n’est pas bon."
+        },
+        {
+          "answers": [
+            {
+              "id": "alre4cd",
+              "text": "Ne rien dire.",
+              "to": "r99epi1"
+            },
+            {
+              "id": "ayso3pj",
+              "text": "Laisser le vieil homme seul.",
+              "to": "end"
+            }
+          ],
+          "id": "rr80olq",
+          "says": "... Huit, neuf. Ils étaient dix, c’est ça ?"
+        },
+        {
+          "answers": [],
+          "id": "r99epi1",
+          "says": "J’espère que... Si vous les retrouvez... Ou s’ils vous retrouvent en premier... Pauvres enfants..."
+        }
+      ]
+    },
+    "porte": {
+      "name": "Femme apeurée",
+      "line": "Une femme bloque une porte avec son dos.",
+      "talk": [
+        {
+          "id": "porte1",
+          "says": "N’approchez pas... Cette porte doit rester fermée.",
+          "answers": [
+            {
+              "id": "porte1_1",
+              "text": "Qu’y a-t-il derrière ?",
+              "to": "porte2"
+            },
+            {
+              "id": "porte1_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte2",
+          "says": "Mon mari. Il n’est plus le même depuis que le ciel est devenu noir.",
+          "answers": [
+            {
+              "id": "porte2_1",
+              "text": "Est-il dangereux ?",
+              "to": "porte3"
+            },
+            {
+              "id": "porte2_2",
+              "text": "Laissez-moi entrer.",
+              "to": "porte4"
+            }
+          ]
+        },
+        {
+          "id": "porte3",
+          "says": "Il gratte la porte toute la nuit... Le matin, il m’appelle par mon prénom.",
+          "answers": [
+            {
+              "id": "porte3_1",
+              "text": "Il faut partir d’ici.",
+              "to": "porte5"
+            },
+            {
+              "id": "porte3_2",
+              "text": "Ne rien dire.",
+              "to": "porte5"
+            }
+          ]
+        },
+        {
+          "id": "porte4",
+          "says": "Non. Vous êtes armé, et je sais ce que vous lui feriez.",
+          "answers": [
+            {
+              "id": "porte4_1",
+              "text": "Il souffre.",
+              "to": "porte5"
+            },
+            {
+              "id": "porte4_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte5",
+          "says": "Si je pars, il mourra seul... Et si j’ouvre, il me tuera.",
+          "answers": [
+            {
+              "id": "porte5_1",
+              "text": "Ne rien dire.",
+              "to": "porte6"
+            },
+            {
+              "id": "porte5_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte6",
+          "says": "Allez-vous-en maintenant. Il s’est arrêté de gratter, il nous écoute.",
+          "answers": [
+            {
+              "id": "porte6_1",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "aveugle": {
+      "name": "Érudit aux yeux bandés",
+      "line": "Un homme aux yeux bandés tient une bougie allumée.",
+      "talk": [
+        {
+          "id": "aveugle1",
+          "says": "Il y a quelqu’un ? Prenez garde à la bougie, je ne la vois pas.",
+          "answers": [
+            {
+              "id": "aveugle1_1",
+              "text": "Pourquoi l’avoir allumée ?",
+              "to": "aveugle2"
+            },
+            {
+              "id": "aveugle1_2",
+              "text": "Qu’avez-vous aux yeux ?",
+              "to": "aveugle3"
+            }
+          ]
+        },
+        {
+          "id": "aveugle2",
+          "says": "Pour savoir quand le noir approche... Je sens la chaleur diminuer.",
+          "answers": [
+            {
+              "id": "aveugle2_1",
+              "text": "Qu’avez-vous aux yeux ?",
+              "to": "aveugle3"
+            },
+            {
+              "id": "aveugle2_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle3",
+          "says": "Rien, ils sont intacts. J’ai lu une page noire, et je n’arrivais plus à m’arrêter.",
+          "answers": [
+            {
+              "id": "aveugle3_1",
+              "text": "Que disait-elle ?",
+              "to": "aveugle4"
+            },
+            {
+              "id": "aveugle3_2",
+              "text": "J’en ai trouvé une, moi aussi.",
+              "to": "aveugle5"
+            }
+          ]
+        },
+        {
+          "id": "aveugle4",
+          "says": "Je ne sais plus... J’étais érudit, et je ne me souviens que d’elle.",
+          "answers": [
+            {
+              "id": "aveugle4_1",
+              "text": "J’en ai trouvé une, moi aussi.",
+              "to": "aveugle5"
+            },
+            {
+              "id": "aveugle4_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle5",
+          "says": "Alors brûlez-la, si vous en êtes encore capable. Moi, je l’ai gardée.",
+          "answers": [
+            {
+              "id": "aveugle5_1",
+              "text": "Ne rien dire.",
+              "to": "aveugle6"
+            },
+            {
+              "id": "aveugle5_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle6",
+          "says": "Avant de partir... Dites-moi si la bougie brûle encore.",
+          "answers": [
+            {
+              "id": "aveugle6_1",
+              "text": "Elle brûle encore.",
+              "to": "end"
+            },
+            {
+              "id": "aveugle6_2",
+              "text": "Ne rien dire.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "manteau": {
+      "name": "Homme au manteau",
+      "line": "Un homme serre un manteau vide dans ses bras.",
+      "talk": [
+        {
+          "id": "manteau1",
+          "says": "Doucement... Elle vient de s’endormir.",
+          "answers": [
+            {
+              "id": "manteau1_1",
+              "text": "Il n’y a personne dans ce manteau.",
+              "to": "manteau2"
+            },
+            {
+              "id": "manteau1_2",
+              "text": "Qui est-ce ?",
+              "to": "manteau3"
+            }
+          ]
+        },
+        {
+          "id": "manteau2",
+          "says": "Je sais... Laissez-moi encore un moment.",
+          "answers": [
+            {
+              "id": "manteau2_1",
+              "text": "Qui était-ce ?",
+              "to": "manteau4"
+            },
+            {
+              "id": "manteau2_2",
+              "text": "Le laisser seul.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau3",
+          "says": "Ma fille. Elle avait froid, je lui ai donné mon manteau.",
+          "answers": [
+            {
+              "id": "manteau3_1",
+              "text": "Où est-elle ?",
+              "to": "manteau4"
+            },
+            {
+              "id": "manteau3_2",
+              "text": "Le laisser seul.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau4",
+          "says": "Je portais ma fille sur la route quand le ciel est devenu noir... Après, il ne restait que le manteau.",
+          "answers": [
+            {
+              "id": "manteau4_1",
+              "text": "Elle est peut-être en vie.",
+              "to": "manteau5"
+            },
+            {
+              "id": "manteau4_2",
+              "text": "Ne rien dire.",
+              "to": "manteau6"
+            }
+          ]
+        },
+        {
+          "id": "manteau5",
+          "says": "Alors elle marche avec eux... Je préfère croire qu’elle dort.",
+          "answers": [
+            {
+              "id": "manteau5_1",
+              "text": "Ne rien dire.",
+              "to": "manteau6"
+            },
+            {
+              "id": "manteau5_2",
+              "text": "Le laisser seul.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau6",
+          "says": "Il fait froid la nuit. Si vous la croisez, dites-lui que je l’attends ici.",
+          "answers": [
+            {
+              "id": "manteau6_1",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ENCOUNTERS": {
+    "anneau": {
+      "name": "Main pâle",
+      "line": "Une main blanche sort de la boue et tend un anneau noir.",
+      "yes": "Prendre",
+      "no": "Laisser",
+      "taken": "La main se referme sur la vôtre, puis vous lâche.",
+      "left": "Les doigts se referment sur l’anneau."
+    },
+    "dague": {
+      "name": "Homme à la dague",
+      "line": "Un homme en haillons vous tend une dague, les mains tremblantes.",
+      "yes": "Prendre",
+      "no": "Refuser",
+      "taken": "Il vous remercie, puis s’éloigne sans se retourner.",
+      "left": "Il baisse les yeux et garde la dague."
+    },
+    "porte_qui_frappe": {
+      "name": "Mur de pierres neuves",
+      "line": "Quelqu’un frappe derrière un mur de pierres neuves.",
+      "yes": "Ouvrir",
+      "no": "Répondre",
+      "taken": "Les pierres tombent, et quelqu’un se tient derrière.",
+      "left": "Le bruit cesse, et un objet glisse sous le mur."
+    },
+    "couturiere": {
+      "name": "Couturière",
+      "line": "Une vieille femme recoud un visage et vous montre un tabouret.",
+      "yes": "S’asseoir",
+      "no": "Reculer",
+      "taken": "Elle recoud vos blessures, puis vos lèvres.",
+      "left": "Elle hoche la tête et reprend son travail."
+    },
+    "miroir_voile": {
+      "name": "Miroir couvert",
+      "line": "Un drap noir couvre un miroir, et quelque chose respire derrière.",
+      "yes": "Regarder",
+      "no": "Prendre le drap",
+      "taken": "Vous vous y voyez mort, une arme dans le corps.",
+      "left": "Vous mettez le drap sur vos épaules sans regarder le miroir."
+    },
+    "nourrice": {
+      "name": "Femme au berceau",
+      "line": "Une femme berce des pierres en chantant à voix basse.",
+      "yes": "S’asseoir",
+      "no": "Voler une pierre",
+      "taken": "Vous l’écoutez chanter, et vos forces reviennent.",
+      "left": "Elle se retourne, et il lui manque la moitié du visage."
+    },
+    "dame_eau": {
+      "name": "Main blanche sur l’eau",
+      "line": "Une main blanche touche l’eau noire.",
+      "yes": "Baisser la dague",
+      "no": "Reculer",
+      "taken": "Votre esprit est de nouveau clair.",
+      "left": "Il n’y a plus personne."
+    },
+    "anneau_oeil": {
+      "name": "Anneau sur une pierre",
+      "line": "Un anneau noir est posé sur la pierre.",
+      "yes": "Prendre",
+      "no": "Laisser",
+      "taken": "Il est plus lourd qu’il n’en a l’air.",
+      "left": "Vous le laissez où il est."
+    },
+    "homme_racines": {
+      "name": "Homme pris dans les racines",
+      "line": "Les racines d’un arbre serrent un vieil homme encore vivant.",
+      "yes": "Couper",
+      "no": "Donner à boire",
+      "taken": "Il vous remercie et meurt, une clé dans la main.",
+      "left": "Il boit, puis vous indique un endroit où vous reposer."
+    },
+    "noble_cape": {
+      "name": "Noble voilé",
+      "line": "Un noble voilé, assis au bord du chemin, ouvre sa cape pour vous abriter.",
+      "yes": "S’abriter",
+      "no": "Passer",
+      "taken": "La cape se referme, et plus personne ne vous voit.",
+      "left": "Il regarde longuement votre visage et ne dit rien."
+    },
+    "soldat_debout": {
+      "name": "Garde mort",
+      "line": "Un garde est mort debout, appuyé sur sa lance, un mot de passe dans la main.",
+      "yes": "Prendre la lance",
+      "no": "Dire le mot",
+      "taken": "Il s’effondre, et la lance est à vous.",
+      "left": "Il reste debout et garde le chemin derrière vous."
+    },
+    "moine_brule": {
+      "name": "Érudit aux mains brûlées",
+      "line": "Un vieil érudit protège une petite flamme dans ses mains, puis vous la tend.",
+      "yes": "Prendre",
+      "no": "Souffler dessus",
+      "taken": "La flamme ne brûle pas, et vos forces reviennent.",
+      "left": "La flamme s’éteint, et il cherche du bois à genoux."
+    },
+    "cocher": {
+      "name": "Calèche abîmée",
+      "line": "Derrière les rideaux fermés d’une calèche, un homme tousse et demande des herbes.",
+      "yes": "Donner",
+      "no": "Passer",
+      "taken": "Il vous remercie et vous souhaite bonne chance.",
+      "left": "Vous l’entendez encore tousser en vous éloignant."
+    },
+    "oiseau_main": {
+      "name": "Femme à l’oiseau",
+      "line": "Une femme morte tient un oiseau vivant dans ses mains.",
+      "yes": "Ouvrir les mains",
+      "no": "Ne rien faire",
+      "taken": "L’oiseau s’envole, et la chance vous accompagne.",
+      "left": "L’oiseau s’envole."
+    },
+    "chien_garde": {
+      "name": "Chien maigre",
+      "line": "Un chien couché sur son maître pousse vers vous la main du mort.",
+      "yes": "S’agenouiller",
+      "no": "Fouiller le mort",
+      "taken": "Le chien se lève et vous suit.",
+      "left": "Vous prenez ses pièces, et le chien reste avec lui."
+    },
+    "bouche_cousue": {
+      "name": "Homme à la bouche cousue",
+      "line": "Un jeune homme à la bouche cousue vous tend un couteau.",
+      "yes": "Couper le fil",
+      "no": "Refuser",
+      "taken": "Il crie, et quelque chose l’a entendu.",
+      "left": "Il écrit au sol le nom d’un objet."
+    },
+    "bougies_corps": {
+      "name": "Corps veillé",
+      "line": "Un corps repose sous un linge, entouré de bougies dont une est éteinte.",
+      "yes": "L’allumer",
+      "no": "Lever le linge",
+      "taken": "La bougie s’allume, et vous vous sentez plus fort.",
+      "left": "Il n’y a rien sous le linge."
+    },
+    "osselets": {
+      "name": "Joueurs d’osselets",
+      "line": "Deux morts sont assis devant un jeu d’osselets.",
+      "yes": "Jouer",
+      "no": "Passer",
+      "taken": "Vous gagnez, et leurs pièces sont à vous.",
+      "left": "Le troisième joueur sort de l’ombre et vous attaque.",
+      "lost": "Vous perdez, et les morts se lèvent."
+    }
+  },
+  "SONG": {
+    "listen": "Écouter",
+    "choose": "Choisir une musique",
+    "bad": "Lecture impossible, choisissez-en une autre",
+    "off": "Le son est coupé",
+    "plays": "Lecture de {name}",
+    "touch": "Touchez pour écouter"
+  }
+}

@@ -2,7 +2,7 @@ import { Enemy } from '../actors/enemy.js';
 import { NOTHING } from '../combat/resolve.js';
 import { clamp, damp, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
-import { MIND } from '../data/texts.en.js';
+import { MIND } from '../data/texts.js';
 import { TAINT } from '../data/taint.js';
 import { VEILED, villager } from '../data/wear.js';
 import { Brain } from './ai/brain.js';

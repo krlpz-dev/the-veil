@@ -24,7 +24,7 @@ const blow = (g, e, dmg = 0.4) => g.ctx.hero.land({ target: e, seg: SEG.torso, t
 const burning = (g) => g.ctx.magic.running.filter((r) => r.id === 'burning').map((r) => r.target);
 
 test('every spell has its words, its sign and its bone', async () => {
-  const T = await import('../src/data/texts.en.js'), fs = await import('node:fs'), signs = JSON.parse(fs.readFileSync(new URL('../src/data/glyphs.json', import.meta.url))), things = JSON.parse(fs.readFileSync(new URL('../public/assets/ui/things.json', import.meta.url))).things;
+  const T = await import('../src/data/texts.js'), fs = await import('node:fs'), signs = JSON.parse(fs.readFileSync(new URL('../src/data/glyphs.json', import.meta.url))), things = JSON.parse(fs.readFileSync(new URL('../public/assets/ui/things.json', import.meta.url))).things;
   for (const id in SPELLS) { assert.ok(T.SPELLS[id]?.name && T.SPELLS[id].effect, id); assert.ok(T.BONES['bone_' + id]?.name, id); assert.ok(signs[id]?.length > 2, 'sign of ' + id); assert.ok(things.includes(id) && things.includes('bone_' + id), 'print of ' + id); assert.ok(fs.existsSync(new URL(`../public/assets/ui/large/bone_${id}.webp`, import.meta.url)), 'large print of ' + id); }
 });
 

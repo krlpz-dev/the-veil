@@ -1,7 +1,7 @@
 import { clamp, lerp, smooth } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { VEILED, taken, villager } from '../data/wear.js';
-import { HUNT } from '../data/texts.en.js';
+import { HUNT } from '../data/texts.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WAY } from '../data/weapons.js';
 import { Habit } from './habit.js';

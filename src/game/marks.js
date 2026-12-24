@@ -5,7 +5,7 @@ import { better, luck, outfit, outfits, purse, remedy, used } from './start.js';
 import { growing, timber, wooden } from './nooks.js';
 import { WEAPONS } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
-import { BODY } from '../data/texts.en.js';
+import { BODY } from '../data/texts.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
 import { SPELL, again, thing } from './things.js';
 import { SPELLS } from '../data/spells.js';

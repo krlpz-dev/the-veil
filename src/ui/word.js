@@ -7,7 +7,7 @@ const bitmaps = new Map();
 // Where a text is cut, in dots of its letters: as few lines as `width` allows, then as narrow as they can be without one more, so that no word is alone at the end.
 // { lines: [{ text, wide, words: [{ text, x }] }], wide }   x: from the left of its line. wide: of the longest one (it can be more than what was asked for: a word is never cut)
 export function breaks(text, width, face = 'big') {
-  const f = FACES[face], g = (breaks.g ||= document.createElement('canvas').getContext('2d')), wide = (s) => g.measureText(s).width, parts = text.replace(/ ([?!;:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' '); g.font = `${f.em}px ${f.family}`; g.fontKerning = 'none';
+  const f = FACES[face], g = (breaks.g ||= document.createElement('canvas').getContext('2d')), wide = (s) => g.measureText(s).width, parts = text.replace(/ ([?!;:%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' '); g.font = `${f.em}px ${f.family}`; g.fontKerning = 'none';
   const cut = (max) => { const out = []; let line = ''; for (const w of parts) { const next = line ? line + ' ' + w : w; if (line && wide(next) > max) { out.push(line); line = w; } else line = next; } out.push(line); return out; };
   let lines = cut(width); if (lines.length > 1) for (let m = width * 0.96, n = lines.length; m > width * 0.4; m *= 0.96) { const l = cut(m); if (l.length > n || l.some((q) => wide(q) > width)) break; lines = l; }
   const out = lines.map((l) => { let had = ''; return { text: l, wide: wide(l), words: l.split(' ').map((w) => { const x = Math.round(wide(had)); had += w + ' '; return { text: w, x }; }) }; }); return { lines: out, wide: Math.max(...out.map((l) => l.wide)) };

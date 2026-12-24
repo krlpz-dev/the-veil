@@ -16,7 +16,7 @@ import { Input } from '../src/core/input.js';
 import { makeRng } from '../src/core/rng.js';
 import { Lines } from '../src/game/lines.js';
 import { planRun, generateZone } from '../src/world/generate.js';
-import { SIGHTS, DEEPER } from '../src/data/texts.en.js';
+import { SIGHTS, DEEPER } from '../src/data/texts.js';
 import { SCENES } from '../src/world/scenes.js';
 import { campNames } from '../src/world/camps.js';
 

@@ -7,7 +7,7 @@ import { WEAPONS, POOR, soundOf } from '../src/data/weapons.js';
 import { outfit, better } from '../src/game/start.js';
 import { offer } from '../src/game/loot.js';
 import { bequeath } from '../src/game/keep.js';
-import { WEAPONS as WORDS } from '../src/data/texts.en.js';
+import { WEAPONS as WORDS } from '../src/data/texts.js';
 import { bus } from '../src/core/bus.js';
 import { makeRng } from '../src/core/rng.js';
 

@@ -5,7 +5,7 @@ import { field, makeGame } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { MOVES, WAY } from '../src/data/weapons.js';
-import { HUNT } from '../src/data/texts.en.js';
+import { HUNT } from '../src/data/texts.js';
 import { Habit } from '../src/game/habit.js';
 import { generateZone } from '../src/world/generate.js';
 import { sceneNames } from '../src/world/scenes.js';

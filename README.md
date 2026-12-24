@@ -34,6 +34,12 @@ Six skills grow with what you do: strength, dexterity, breath, endurance, stealt
 
 The longer a night lasts, the more you are looked at, and what looks at you sends people after you. Those are the only ones who learn: after two blows of the same kind they are ready for the third. Whoever you were when you died may still be sitting where you fell, with your clothes, your weapon and your habits.
 
+## Two languages
+
+The game speaks English and French. It starts in the language of the phone, and the corner at the bottom left of the title changes it. Each player of a shared game keeps his own.
+
+All the words are in `src/data/texts.en.json` and `src/data/texts.fr.json`, with the same keys. Every new text goes in both files, and none in the code: `node --test tests/texts.test.js` names what is missing, and nothing is published until it is there. `?lang=fr` or `?lang=en` shows a language without keeping it.
+
 ## Run it
 
 ```

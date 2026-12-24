@@ -1,4 +1,4 @@
-import { SIGHTS, DEEPER, FORMER, REMAINS } from '../data/texts.en.js';
+import { SIGHTS, DEEPER, FORMER, REMAINS } from '../data/texts.js';
 
 // The few sentences of a run. One at a time, never twice in a row, and most of the time none at all: a place says nothing when one comes in.
 // What speaks is what somebody left there. One stands before it, nobody is left to fight, and one line comes.

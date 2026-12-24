@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { field, makeGame } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { LAID, PIECES } from '../src/data/items.js';
-import * as texts from '../src/data/texts.en.js';
+import * as texts from '../src/data/texts.js';
 import { BAG, thing } from '../src/game/things.js';
 import { wordsOf } from '../src/ui/stuff.js';
 import { AWAY, camps } from '../src/anim/camp.js';

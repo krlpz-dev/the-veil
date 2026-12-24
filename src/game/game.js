@@ -1,5 +1,5 @@
 import { bus } from '../core/bus.js';
-import { BODY } from '../data/texts.en.js';
+import { BODY } from '../data/texts.js';
 import { makeRng } from '../core/rng.js';
 import { clamp, damp, lerp } from '../core/mathx.js';
 import { Player } from '../actors/player.js';

@@ -2,7 +2,7 @@ import { segSeg } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { price, SOLD, worth } from '../data/prices.js';
 import { voidOf } from '../data/taint.js';
-import { TRADER } from '../data/texts.en.js';
+import { TRADER } from '../data/texts.js';
 import { GEAR } from '../data/wear.js';
 import { BEHIND } from '../anim/seat.js';
 import { air } from '../world/collide.js';

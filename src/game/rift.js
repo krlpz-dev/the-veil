@@ -1,7 +1,7 @@
 import { crack } from '../world/cracks.js';
 import { clamp, damp, lerp, smooth, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
-import { RIFT } from '../data/texts.en.js';
+import { RIFT } from '../data/texts.js';
 import { VEILED, taken, villager } from '../data/wear.js';
 import { bone } from './pockets.js';
 import { kneels, reads, rises } from './reach.js';

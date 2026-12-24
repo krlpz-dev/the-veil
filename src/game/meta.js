@@ -1,5 +1,6 @@
 // What the game remembers. Pure functions on a plain object (each one returns a new object), and a thin storage layer
 // that never throws: private mode, full storage or a damaged save only mean that nothing is remembered.
+import { TONGUES } from '../data/texts.js';
 import { WEAPONS } from '../data/weapons.js';
 import { RELICS } from '../data/relics.js';
 import { GEAR, cleanLook } from '../data/wear.js';
@@ -24,7 +25,7 @@ export function freshMeta() {
                          //   look, manner         who he was, how he fought  void   it had looked back at him: he is not one of the flayed
     heard: { strength: 0, dexterity: 0, breath: 0 }, // how far into each of the three stories the player has been told
     hints: {},           // hints already given: { move: true... }
-    settings: { sound: true, vibration: true },
+    settings: { sound: true, vibration: true, tongue: null },          // tongue: 'en' or 'fr', once he has chosen it. null: the one of his phone
   };
 }
 
@@ -43,6 +44,7 @@ export function cleanMeta(raw) {
   if (raw.heard && typeof raw.heard === 'object') for (const k of Object.keys(m.heard)) m.heard[k] = int(raw.heard[k]);
   if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true;
   if (raw.settings && typeof raw.settings === 'object') for (const k of ['sound', 'vibration']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k];
+  if (raw.settings && Object.hasOwn(TONGUES, raw.settings.tongue)) m.settings.tongue = raw.settings.tongue;
   return m;
 }
 
@@ -84,7 +86,7 @@ export const knowRelic = (m, id) => add(m, 'relics', id, RELICS);
 export const knowWeapon = (m, id) => add(m, 'weapons', id, WEAPONS);
 export const hear = (m, path) => ({ ...m, heard: { ...m.heard, [path]: m.heard[path] + 1 } });
 export const hintDone = (m, key) => (m.hints[key] ? m : { ...m, hints: { ...m.hints, [key]: true } });
-export const setSetting = (m, key, value) => ({ ...m, settings: { ...m.settings, [key]: !!value } });
+export const setSetting = (m, key, value) => ({ ...m, settings: { ...m.settings, [key]: key === 'tongue' ? value : !!value } });
 
 // ---------------------------------------------------------------- storage
 function box() { try { return globalThis.localStorage ?? null; } catch { return null; } }

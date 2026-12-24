@@ -1,6 +1,6 @@
 import { DEAD_ARMS } from '../actors/enemy.js';
 import { ENEMIES } from '../data/enemies.js';
-import { PARTY } from '../data/texts.en.js';
+import { PARTY } from '../data/texts.js';
 import { SPELLS } from '../data/spells.js';
 import { STAYS, WORKS } from '../game/works.js';
 import { WEAPONS } from '../data/weapons.js';

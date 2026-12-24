@@ -1,6 +1,6 @@
 import { ITEMS } from '../data/items.js';
 import { RELICS as KINDS } from '../data/relics.js';
-import { RELICS } from '../data/texts.en.js';
+import { RELICS } from '../data/texts.js';
 import { WORKS } from './works.js';
 
 // What somebody one has met leaves behind him, for a few places (strangers.js).

@@ -1,7 +1,8 @@
 // Every screen of the interface with invented data, over a painted lie of a forest. And a place to try one's thumbs.
 //   ?still=1 : nothing moves by itself. await T.show('loot'), await T.step(0.5)
+//   ?lang=fr : in the other language
 //   ?safe=1  : pretends there is a notch
-import * as texts from '../src/data/texts.en.js';
+import * as texts from '../src/data/texts.js';
 import { UI } from '../src/ui/ui.js';
 import { Input } from '../src/core/input.js';
 import { AudioBox } from '../src/audio/audio.js';
@@ -11,7 +12,7 @@ import { Wounds } from '../src/game/wounds.js';
 import { SEG } from '../src/anim/skeleton.js';
 
 const q = new URLSearchParams(location.search), still = q.get('still') === '1', $ = (id) => document.getElementById(id), canvas = $('game'), log = $('log');
-document.body.classList.toggle('still', still);
+document.body.classList.toggle('still', still); texts.speak(q.get('lang') || 'en');
 
 // ---- the forest that is not one
 let hero = { x: 0.5, y: 0.52, a: 0 }, lit = 1, flash = 0;

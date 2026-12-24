@@ -8,7 +8,7 @@ import { thing } from '../src/game/things.js';
 import { pocket } from '../src/game/pockets.js';
 import { outfit, outfits, better } from '../src/game/start.js';
 import { makeRng } from '../src/core/rng.js';
-import { PROLOGUE_NEXT } from '../src/data/texts.en.js';
+import { PROLOGUE_NEXT } from '../src/data/texts.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp'];
 const awake = (g) => g.run.playing, begin = (depart, seed = 5, meta = known) => { const g = makeGame({ meta }); g.run.prepare({ seed, depart }); g.run.open(); return g; };

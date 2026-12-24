@@ -5,7 +5,7 @@ import { bus } from '../src/core/bus.js';
 import { field, makeGame, play } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { BONES, SPELLS } from '../src/data/spells.js';
-import * as texts from '../src/data/texts.en.js';
+import * as texts from '../src/data/texts.js';
 import { STEPS } from '../src/game/mind.js';
 import { bone, pocket } from '../src/game/pockets.js';
 import { makeRng } from '../src/core/rng.js';

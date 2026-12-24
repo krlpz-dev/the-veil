@@ -7,7 +7,7 @@ import { bus } from '../src/core/bus.js';
 import { BREATH } from '../src/data/weapons.js';
 import { ACTIVES, CARDS, SETS, STEPS } from '../src/data/cards.js';
 import { RANK, SKILLS, bar, need } from '../src/data/skills.js';
-import * as texts from '../src/data/texts.en.js';
+import * as texts from '../src/data/texts.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };

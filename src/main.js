@@ -1,4 +1,4 @@
-import * as texts from './data/texts.en.js';
+import * as texts from './data/texts.js';
 import { loadMeta, saveMeta, setSetting } from './game/meta.js';
 import { AudioBox } from './audio/audio.js';
 import { UI } from './ui/ui.js';
@@ -8,7 +8,7 @@ import { Beat, remember, remembered } from './gfx/pace.js';
 import { GEAR } from './data/wear.js';
 
 // The door. The title needs almost nothing and shows at once; the game itself arrives behind it.
-// ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute ?biome=ruines ?depart=grotte ?weapon=hache ?know=tear,noon (what the black pages have taught him) ?rift=1 (the ground gives way wherever he goes) ?trader=1 (somebody sells wherever he can sit down, and he has coins) ?meet=dague (this one is wherever he could be) ?foe=assise (this kind of enemy; chevalier: the dead knight in his nave; and nobody else) ?sign=passant|fresque (what one may notice on the way) ?coins=60 ?give=log,kindling,flint (what he already has on him) ?width=540 ?skip=1 (no title) ?tale=1 (what happened before, even with ?skip) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?still=1 (nothing moves by itself, window.T drives)
+// ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute ?biome=ruines ?depart=grotte ?weapon=hache ?know=tear,noon (what the black pages have taught him) ?rift=1 (the ground gives way wherever he goes) ?trader=1 (somebody sells wherever he can sit down, and he has coins) ?meet=dague (this one is wherever he could be) ?foe=assise (this kind of enemy; chevalier: the dead knight in his nave; and nobody else) ?sign=passant|fresque (what one may notice on the way) ?coins=60 ?give=log,kindling,flint (what he already has on him) ?width=540 ?skip=1 (no title) ?tale=1 (what happened before, even with ?skip) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?lang=fr (the language, this time only) ?still=1 (nothing moves by itself, window.T drives)
 const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
 const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still'), eye = window.EYE;       // eye: the stone that shows while all this comes (eye.js, inside the page). Its left half: these lines and the title. Its right half: the game
 
@@ -92,8 +92,9 @@ async function company(ui, game) {
 
 async function boot() {
   window.fetch = patient(); eye?.half(0, 0.6); after(Math.max(0, LONG - performance.now())).then(() => { eye?.half(0, 1); eye?.half(1, 1); });
-  const meta = loadMeta(), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound });
+  const meta = loadMeta(), own = texts.speak(q.get('lang') || meta.settings.tongue || texts.spoken(navigator.languages)), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound });
   const ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
+  document.documentElement.lang = own; document.getElementById('sorry').textContent = texts.UI.refuses;
   const door = !flag('skip') && !q.has('node'), ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
   if (door) ui.stone = eye?.gone; failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { await met; await eye?.gone; if (window.GAME?.run.life) return; await ui.title({ ready: failed }); if (window.GAME?.run.life) return; }          // life: the first of them has begun, and the game knows what to do
   if (await failed) { ui.close(); document.getElementById('sorry').style.display = 'flex'; return; }
