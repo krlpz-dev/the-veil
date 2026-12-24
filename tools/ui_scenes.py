@@ -41,7 +41,7 @@ import cv2
 import numpy as np
 
 W, H, CW, CH = 576, 1024, 162, 288
-CRISP = 2.4                                                                    # about one dot of the print, on a phone (BROAD in src/ui/scene.js): what is as small as that has to stand out twice as much, or an eye is lost between the dots
+CRISP = 2.4                                                                    # a little more than one dot of the print, on a phone (BROAD in src/ui/scene.js): what is as small as that has to stand out twice as much, or an eye is lost between the dots
 HERE = Path(__file__).resolve().parent.parent
 PLACES = json.loads((HERE / 'src/data/scenes.json').read_text())
 # What is done to each of them before it is printed. fix: what the painter has put there and nobody had then: a spot to paint over. over: the same for something large, a piece of ground is laid over it: from, to, half its size, in dots of W x H
