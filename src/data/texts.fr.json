@@ -3332,6 +3332,7 @@
     },
     "account": {
       "enter": "Se connecter avec Google",
+      "without": "Continuer sans connexion",
       "busy": "Connexion…",
       "signed": "Compte Google connecté",
       "lost": "Compte injoignable, tout est gardé ici",

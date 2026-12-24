@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fonts of the interface: subset to what the game writes, capitals O and V redrawn, saved as woff2.
 
-    npm pack @fontsource/jacquard-24 @fontsource/jacquard-12 @fontsource/im-fell-english   (then unpack each one)
+    npm pack @fontsource/jacquard-24 @fontsource/jacquard-12 @fontsource/im-fell-english @fontsource/google-sans   (then unpack each one)
     python3 tools/ui_fonts.py FOLDER_WITH_THE_UNPACKED_PACKAGES
 
 All of them are under the SIL Open Font License 1.1 (licences saved next to the fonts). The blackletter O of the
@@ -148,6 +148,13 @@ def make(src, dst, family, patch=()):
     print(os.path.basename(dst), os.path.getsize(dst), 'bytes, missing:', ' '.join(f'U+{ord(c):04X}' for c in missing) or 'none')
 
 
+def signing(d):
+    """The letters of the button of Google (src/ui/gate.js), left as they are: its rules ask for Google Sans Medium."""
+    o = subset.Options(); o.flavor = 'woff2'; o.hinting = False; f = subset.load_font(os.path.join(d, 'files', 'google-sans-latin-500-normal.woff2'), o)
+    s = subset.Subsetter(o); s.populate(text=CHARS); s.subset(f); subset.save_font(f, os.path.join(OUT, 'google-sans.woff2'), o)
+    shutil.copy(os.path.join(d, 'LICENSE'), os.path.join(OUT, 'OFL-Google-Sans.txt'))
+
+
 def main(root):
     os.makedirs(OUT, exist_ok=True)
     pack = lambda n: glob.glob(os.path.join(root, f'*{n}-[0-9]*', '')) [0]
@@ -158,6 +165,7 @@ def main(root):
     make(file('im-fell-english', 'italic'), os.path.join(OUT, 'veil-text-italic.woff2'), 'Veil Text Italic')
     shutil.copy(os.path.join(pack('jacquard-24'), 'LICENSE'), os.path.join(OUT, 'OFL-Jacquard.txt'))
     shutil.copy(os.path.join(pack('im-fell-english'), 'LICENSE'), os.path.join(OUT, 'OFL-IM-Fell-English.txt'))
+    signing(pack('google-sans'))
 
 
 if __name__ == '__main__':

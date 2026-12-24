@@ -25,6 +25,9 @@ export class Cloud {
   keeps(o) { this.held = o; try { this.store.setItem(KEY, JSON.stringify(o)); } catch { /* it will ask again */ } }
   // Everything that is needed to open the window, fetched beforehand: a browser only lets it open at once after a touch.
   ready() { return this.config ? (this.kit ||= this.make(this.config).catch((e) => { this.kit = null; throw e; })) : Promise.reject(new Error('no cloud')); }
+  // Nobody has ever signed in here, and he has not said that he would rather not: he is asked once, before the title (ui/gate.js).
+  get asks() { return this.state === 'out' && !this.held.uid && !this.held.later; }
+  later() { this.keeps({ ...this.held, later: true }); }
   // At the start of the game: whoever was signed in still is.
   async wakes() { if (!this.config || !this.held.in) return; this.is('busy'); try { this.k = await this.ready(); if (this.k.uid) await this.sync(); else { this.keeps({ ...this.held, in: false }); this.is('out'); } } catch { this.is('lost'); } }
   async enter() {

@@ -3,8 +3,9 @@ import { FEATS, KINS } from '../data/feats.js';
 import { metres } from '../game/tally.js';
 import { LONGEST, profile as mine } from '../game/profile.js';
 import { thing } from '../game/things.js';
-import { closer, plate } from './closer.js';
+import { closer } from './closer.js';
 import { copy, engraved, engraving, ink, picture } from './fine.js';
+import { official } from './gate.js';
 import { Mark } from './marks.js';
 import { INKED, Sheet, grid, hash, image, inkOrder, level, noise, spent } from './press.js';
 import { Word } from './word.js';
@@ -101,7 +102,7 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   // His account: the way in, or how it stands and the way out.
   function account(leaf, acc) {
     const A = T.account, row = make('div', 'account5', `left:${PAD}px;width:${cw}px;bottom:${FOOT + (tight ? 78 : 82)}px`), link = (text, fn) => button(make('button', '', '', text), fn, text); let failed = false; leaf.append(row);
-    const draws = () => { if (!row.isConnected && over) return; row.replaceChildren(...(acc.state === 'busy' ? [make('span', '', '', A.busy)] : acc.state === 'out' ? [failed ? make('span', '', '', A.refused) : '', plate(ui, A.enter, () => { if (!drag?.far && !over) enters(); }, { size: 22, wide: Math.min(cw - 20, 290) })] : [make('span', '', '', acc.state === 'lost' ? A.lost : A.signed), link(A.leave, () => acc.leave())])); };
+    const draws = () => { if (!row.isConnected && over) return; row.replaceChildren(...(acc.state === 'busy' ? [make('span', '', '', A.busy)] : acc.state === 'out' ? [failed ? make('span', '', '', A.refused) : '', official(ui, () => { if (!drag?.far && !over) enters(); })] : [make('span', '', '', acc.state === 'lost' ? A.lost : A.signed), link(A.leave, () => acc.leave())])); };
     const enters = () => { failed = false; acc.enter().then((e) => { failed = !!e && !/closed|cancelled/.test(e); if (over) return; draws(); if (!e) again_(); }); }, again_ = () => { const l = leaves.get(0); if (l && !turning && !drag) { l.el.remove(); leaves.delete(0); if (i === 0) rests(); } };          // what was in his account is in the book now
     acc.ready().catch(() => {}); draws(); const off = acc.on(() => (row.isConnected ? draws() : off()));
   }

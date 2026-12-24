@@ -3416,6 +3416,7 @@
     },
     "account": {
       "enter": "Sign in with Google",
+      "without": "Continue without signing in",
       "busy": "Signing in…",
       "signed": "Google account connected",
       "lost": "Account out of reach, all is kept here",

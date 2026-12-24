@@ -54,6 +54,7 @@ function known({ every = 2, fresh = 6, name = 'Aldric', cloud = null } = {}) {
   for (const [k, v] of Object.entries({ lives: 34, ends: 3, kills: 412, parries: 96, hours: 11.4, km: 41.2, 'arm.epee': 160, 'kill.frais': 88, 'kill.gueux': 41, severs: 30, chests: 22 })) p.add(k, v); p.most('level', 17); const keep = new Set(p.p.fresh.filter((_, n) => n % 9 === 0).slice(0, fresh)); for (const k of [...p.p.fresh]) if (!keep.has(k)) p.looked(k); p.rename(name); ui.cloud = cloud && { state: cloud, on: () => () => {}, ready: async () => {}, enter: async () => 'failed', leave: async () => {} }; return (ui.profile = p);
 }
 const SHOW = {
+  gate: (o = {}) => { known({ cloud: 'out' }); Object.assign(ui.cloud, { later() {}, enter: async () => o.enter ?? 'failed' }); return ui.gate(); },
   honours: (o = {}) => { known(); for (const id of o.ids || ['kills_50', 'looks_4']) ui.honours(id); },
   book: (o = {}) => { known(o); ui.open('title', 'black'); return ui.book({ at: o.at }); }, 'book, empty': () => { ui.profile = new Profile(null); ui.open('title', 'black'); return ui.book(); },
   title: (o) => { known(); return ui.title({ deaths: 7, ...o }); },

@@ -80,9 +80,9 @@ test('an account: two phones hold the same grimoire, without a network nothing i
   const there = {}, make = (uid) => { const k = { uid: null, down: false, enter: async () => (k.uid = uid), leave: async () => { k.uid = null; }, write: async (u, fn) => { if (k.down) throw new Error('no network'); there[u] = fn(there[u] || null); } }; return k; };
   const phone = (k) => { const p = new Profile(memory()), c = new Cloud(p, { config: {}, make: async () => k, store: memory() }); return { p, c, k }; }, a = phone(make('karl')), b = phone(make('karl')), warn = console.warn; console.warn = () => {};
   try {
-    a.p.finds('arms.epee'); a.p.add('kills', 30); assert.equal(a.c.state, 'out'); await a.c.enter(); assert.equal(a.c.state, 'in'); b.p.finds('arms.dague'); b.p.add('kills', 25); await b.c.enter(); assert.ok(b.p.knows('arms.epee') && b.p.has('kills_50')); await a.c.sync(); await b.c.sync(); await a.c.sync(); assert.equal(a.p.sum('kills'), 55); assert.ok(a.p.knows('arms.dague'));
+    a.p.finds('arms.epee'); a.p.add('kills', 30); assert.equal(a.c.state, 'out'); assert.ok(a.c.asks && b.c.asks); b.c.later(); assert.ok(!b.c.asks); await a.c.enter(); assert.equal(a.c.state, 'in'); b.p.finds('arms.dague'); b.p.add('kills', 25); await b.c.enter(); assert.ok(b.p.knows('arms.epee') && b.p.has('kills_50')); await a.c.sync(); await b.c.sync(); await a.c.sync(); assert.equal(a.p.sum('kills'), 55); assert.ok(a.p.knows('arms.dague'));
     a.k.down = true; a.p.finds('arms.lance'); await a.c.sync(); assert.equal(a.c.state, 'lost'); assert.ok(a.p.knows('arms.lance')); a.k.down = false; await a.c.sync(); assert.equal(a.c.state, 'in'); assert.ok(there.karl.includes('arms.lance'));
-    await a.c.leave(); assert.equal(a.c.state, 'out'); a.k.enter = async () => (a.k.uid = 'other'); await a.c.enter(); assert.ok(!a.p.knows('arms.epee') && !there.other.includes('arms.epee'));
-    const c = new Cloud(new Profile(memory()), { config: null }); assert.equal(c.state, 'off'); await c.wakes(); assert.equal(c.state, 'off');
+    await a.c.leave(); assert.equal(a.c.state, 'out'); assert.ok(!a.c.asks); a.k.enter = async () => (a.k.uid = 'other'); await a.c.enter(); assert.ok(!a.p.knows('arms.epee') && !there.other.includes('arms.epee'));
+    const c = new Cloud(new Profile(memory()), { config: null }); assert.equal(c.state, 'off'); assert.ok(!c.asks); await c.wakes(); assert.equal(c.state, 'off');
   } finally { console.warn = warn; for (const o of [a, b]) clearTimeout(o.c.wait); }
 });

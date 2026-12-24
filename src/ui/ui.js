@@ -18,6 +18,7 @@ import { Scene } from './scene.js';
 import { trade } from './trade.js';
 import { unveils } from './unveil.js';
 import { book } from './book.js';
+import { gate } from './gate.js';
 import { honours } from './honour.js';
 import { vision } from './vision.js';
 import { dip } from './dip.js';
@@ -37,6 +38,7 @@ const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', '
 
 // The interface: sentences, plates, choices. During play there is nothing on the screen.
 //
+//   await ui.gate()                                  before her, the first time: his account, or not (gate.js)
 //   await ui.title({open, ready})                     the Lady. ready: a promise; she waits, her eyes shut, until it is kept.  ui.party?.mount(el): who else is there
 //   await ui.tale(again)                              what happened, before every life: words, one paragraph after the other, and a way to skip them. again: he knows it, and this is somebody else
 //   ui.vapour                                         what both of them are printed with: vapour.js
@@ -81,6 +83,7 @@ export class UI {
   sound(name, o) { try { this.audio?.play?.(name, o); } catch (e) { console.warn(e); } }
 
   // ---- screens
+  gate() { return this.guard(gate(this), undefined); }
   title(o) { return this.guard(title(this, o), undefined).then(() => this.warm()); }
   tale(again) { return this.guard(tale(this, again), undefined); }
   take(o) { return this.guard(take(this, o), null); }
