@@ -52,9 +52,12 @@ export const lightUniforms = {
   uCastW: { value: new Vector4(0, 0, 0, 0) },        // centre xz, 1 / size, on
   uCastF: { value: new Vector4(0, 0, 0, -1) },       // the same for the fire. w: index of the fire, or -1
   uShaft: { value: new Vector4(0, 0, 0, 0) },        // where the clouds let the light through: how far they have gone (metres xz), how much it takes to go through them (0.2 open, 1.2 nearly shut), how strong it is (0: nowhere)
+  uHole: { value: new Vector4(0, 0, 0, 0) },         // where a vault has come down: centre xz and radius of the one beam that enters there, instead of those of the clouds (0: nowhere)
+  uWell: { value: new Vector3(0, 0, 0) },            // the colour of it: under the ground there is no other moon
   uGale: { value: new Vector4(0, 1, 0, 0) },         // the gust (gale() below): its direction xz, how far its front has come that way, how strong it is
   uSnow: { value: 0 },                               // how much snow lies on what looks at the sky, 0 to 1
   uPale: { value: 0 },                               // how pale the walls are, 0 to 1: the hall of the scholars
+  uEnds: { value: new Vector4(0, 0, 0, 0) },         // under the ground, the light stops there: north end z, south end z, metres it takes (0: nowhere)
   uPit: { value: array(2, () => new Vector4(0, 0, 0, 0)) },                 // what black magic opens in the ground: centre xz, radius (0: none), where in its own noise
 };
 
@@ -79,7 +82,8 @@ export const LIGHT_GLSL = /* glsl */`
 #define FIRES ${MAX_FIRES}
 uniform vec3 uGazePos, uGazeCol, uSky, uUnder, uMoon, uMoonDir, uFog, uFocus, uView;
 uniform float uGazeRad, uGazeInt, uMist, uDark, uExposure, uTime, uSnow, uPale;
-uniform vec4 uShaft;
+uniform vec4 uShaft, uHole;
+uniform vec3 uWell;
 uniform vec4 uFirePos[FIRES];
 uniform vec3 uFireCol[FIRES];
 uniform float uFireRow[FIRES];
@@ -183,6 +187,7 @@ const vec3 BEAM = vec3(-0.50, 0.84, -0.20);
 float shaft(vec3 p) {
   if (uShaft.w <= 0.0) return 0.0;
   vec2 g = p.xz - BEAM.xz * (p.y / BEAM.y); float s = g.x * 0.87 - g.y * 0.49 + uShaft.x, t = g.x * 0.49 + g.y * 0.87 + uShaft.y;          // across them, along them: nearly the way one looks, so that they stay sharp in the air
+  if (uHole.z > 0.0) { vec2 o = g - uHole.xy; float a = atan(o.y, o.x); return (1.0 - smoothstep(0.7, 1.0, length(o) / (uHole.z * (1.0 + 0.11 * sin(a * 3.0 + 1.0) + 0.07 * sin(a * 7.0))))) * uShaft.w; }
   float f = sin(s * 0.47 + 1.1 * sin(t * 0.083)) + 0.62 * sin(s * 1.13 + 1.7 + 0.7 * sin(t * 0.127 + 1.0)) + 0.42 * sin(s * 2.7 + t * 0.06) + 0.24 * sin(s * 6.1 - t * 0.09) - 0.45 * (1.0 + sin(t * 0.21 + s * 0.35));
   return smoothstep(0.0, 0.16, f - uShaft.z) * uShaft.w;
 }
@@ -214,7 +219,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
   vec3 dif = albedo * (1.0 - metal * 0.75);
   vec3 spc = mix(vec3(0.25), albedo * 2.2, metal);
   vec3 sum = dif * ambient(n, ao), warm = vec3(0.0), l;
-  float open = shaft(wpos); if (open > 0.0) sum += dif * uMoon * open * smoothstep(-0.05, 0.9, dot(n, BEAM)) * mix(ao, 1.0, 0.3) * (1.0 - uDark);
+  float open = shaft(wpos); if (open > 0.0) sum += dif * (uMoon + uWell) * open * smoothstep(-0.05, 0.9, dot(n, BEAM)) * mix(ao, 1.0, 0.3) * (1.0 - uDark);
   float d2, heat = 0.0;
   vec3 red = mix(vec3(dot(dif, vec3(0.3, 0.5, 0.2))), dif, 0.7);               // green grass turns to rust
   for (int i = 0; i < FIRES; i++) {
@@ -258,7 +263,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
 // All the light arriving at a point, whatever the direction: for particles, mist, drops.
 vec3 lightAt(vec3 wpos) {
   vec3 l = uGazePos - wpos;
-  vec3 sum = (uSky + uUnder + uMoon * (0.5 + shaft(wpos) * 0.6)) * 0.6 * (1.0 - uDark) + uGazeCol * gazeFall(dot(l, l)) * 0.6;
+  vec3 sum = (uSky + uUnder + uMoon * 0.5 + (uMoon + uWell) * shaft(wpos) * 0.6) * 0.6 * (1.0 - uDark) + uGazeCol * gazeFall(dot(l, l)) * 0.6;
   for (int i = 0; i < FIRES; i++) {
     l = uFirePos[i].xyz - wpos;
     if (uFirePos[i].w > 0.0) sum += uFireCol[i] * fireFall(dot(l, l), uFirePos[i].w) * 0.6 * (1.0 - uDark);
@@ -293,11 +298,13 @@ vec3 pits(vec3 c, vec3 p) {
 // Snow. drift: from the noise of the ground, 0..1: where the wind has left it. h: relief, what stands out of it. Gives back how much of it lies there.
 float snows(float drift, float h) { return uSnow * smoothstep(0.20, 0.52, drift + (0.55 - h) * 0.42); }
 const vec3 SNOW = vec3(0.50, 0.53, 0.57);
+uniform vec4 uEnds;
 // Mist, tone curve, sRGB, and a little ordered noise so that the dark never bands.
 vec3 finish(vec3 lin, vec3 wpos, vec2 frag) {
   float deep = 1.0 - exp(min(wpos.y, 0.0) * 0.42);                             // what falls sinks in the clouds
   float far = smoothstep(6.0, 18.0, distance(wpos.xz, uFocus.xz)) * exp(-max(wpos.y, 0.0) * 0.55) * 0.3 * uMist;
   lin = mix(lin, uFog * mix(0.8, 0.3, step(far, deep)) * (1.0 - uDark), clamp(max(deep, far), 0.0, 1.0));
+  if (uEnds.z > 0.0) lin *= smoothstep(uEnds.x, uEnds.x + uEnds.z, wpos.z) * (1.0 - smoothstep(uEnds.y - uEnds.z, uEnds.y, wpos.z));
   vec3 c = max(toScreen(lin) + (bayer8(frag) - 0.5) * (1.6 / 255.0), 0.0);
   return uPit[0].z + uPit[1].z > 0.0 ? pits(c, wpos) : c;
 }

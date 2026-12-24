@@ -15,7 +15,7 @@ export const VIEWS = {
   marches: { when: 'land', lands: ['cour'], art: ['marches'] },
   // What the place is about
   arche: { when: 'scene', scenes: ['ruines_colonnade'], art: ['arche'] },                                 // the nave without a roof
-  gisants: { when: 'scene', scenes: ['ruines_crypte'], art: ['gisants'] },                                // tombs in rows
+  gisants: { when: 'scene', scenes: ['ruines_crypte', 'crypte_gisants'], art: ['gisants'] },              // tombs in rows
   mains: { when: 'scene', scenes: ['ruines_fosse'], art: ['mains'] },                                     // where they threw them
   puits: { when: 'scene', scenes: ['foret_puits', 'ruines_puits'], art: ['puits'] },                      // what one sees from down there
   clocher: { when: 'scene', scenes: ['village_cloche', 'ruines_cloche'], art: ['clocher'] },              // the bell, when it still hung

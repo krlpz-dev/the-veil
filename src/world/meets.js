@@ -17,7 +17,7 @@ import { little, sweeps } from './trader.js';
 
 const PARTS = [[0.32, 0.84], [0.2, 0.92]], OUT = [1.7, 1.9, 2.15, 2.45, 2.8, 3.2, 3.7];      // which part of the way, and how many metres from the middle of it
 const DOOR = 6.5, EXIT = 3.4, LOOT = 1.9, SUBJECT = 2.3, FREE = 0.55;                         // metres: from where one comes in, from the ways out, from what lies there, from what the place is about; what nobody else may lean over
-const BARE = { foret: 3, village: 1, falaises: 1, ruines: 2, cour: 2 }, LOOK = [0.722, 0.692], SOUTH = [0, 1], _w = {}, _v = {};                 // the earth of each country, trodden and wet; half towards the way, half towards us; or only towards us
+const BARE = { foret: 3, village: 1, falaises: 1, crypte: 1, ruines: 2, cour: 2 }, LOOK = [0.722, 0.692], SOUTH = [0, 1], _w = {}, _v = {};                 // the earth of each country, trodden and wet; half towards the way, half towards us; or only towards us
 const WIDE = [0, 0.25, 0.55, 0.85, 1.25, 1.65, 2.15], BESIDE = 1.05, LEAST = 2.4, CLEAR = [1.75, 2.3], EDGE = 0.45;           // the same for what is large, and seen from the front: how much farther from the way than its near end lets it be; that end from the way; how far its middle is at least; the ground in front of it where nothing stands; what may be lost of each of its ends
 const LOCK = { body: 0.42, near: 1, low: true };                                  // the chest: how thick it is, from where one opens it; and it is low
 const SEAT = 0.32, TURNED = 0.96, WAKES = ['plays_up', 1.62], UNDER = 0.13, CORNER = 1.95;                  // those who are asleep on both sides of a game: how thick one of them is, how much of him looks at us, and how he gets up (src/anim/beside.js); how far behind her the middle of her stool is; how far from the middle one goes round them
@@ -53,7 +53,7 @@ export function widens(d, F, not = []) {
 export function meets(d) { const m = met(d); if (d.node.locked) locks(d); if (d.node.sign === 'fresque') fresco(d); return m; }
 
 function met(d) {
-  const { meet: key, biome } = d.node, S = MEETS[key]?.shuts, find = S ? against : seat; let m = MEETS[key], best = null; if (!m) return null;
+  const { meet: key, biome } = d.node, M = MEETS[key]; let m = d.under && M?.under ? { ...M, shuts: M.under } : M, best = null; if (!m) return null; const S = m.shuts, find = S ? (m.shuts === M.under ? into : against) : seat;
   d.keep = d.keep.filter((k) => k[3] !== 'bay'); const looks = () => { for (const tight of [1, 0.7, 0.4]) { for (const l of d.lanes) best = find(d, l, m, tight, best); if (best) break; } }; looks();
   if (!best && S) { const all = d.props; d.props = all.filter((p) => !little(p)); looks(); d.props = all; if (best) for (const [u, v, r] of [[0, 0.6, 1.3], [-0.9, 0.7, 1.1], [0.9, 0.7, 1.1], ...along(S, best.side).map((u) => [u, -0.8, 1.2]), ...(m.room || []).map(([u, v, r]) => [u * best.side, v, r + 0.3])]) sweeps(d, { x: best.x + u, z: best.z + v }, r); }      // no room is left for it: it stands where there are only bushes and pebbles
   if (!best && m.stool) { m = { ...m, stool: null }; looks(); }                  // without the stool, then
@@ -115,6 +115,11 @@ function seat(d, lane, m, tight, best) {
     const v = Math.abs(w.d - 2.1) * 1.2 + hid * 6 + (core ? Math.max(0, 1 - far(core, x, z) / core.r) * 3 : 0) + Math.max(0, Math.abs(x) - d.W / 2 + 2.4) * 0.8 + r.next() * 1.1; if (!best || v < best.v) best = { v, x, z, yaw: Math.atan2(side * look[0], look[1]), side, at, path };
   } }
   return best;
+}
+// Set into the wall that this place has left bare for it (crypte.js).
+function into(d, lane, m, tight, best) {
+  const q = d.sealed; if (!q || best) return best; const { x } = q, z = q.z + m.shuts.step + 0.05, side = nearestOnPath(x, z, lane, _w).x > x ? 1 : -1, at = { x: x + side * 0.12, z: z + m.near };
+  return d.depth(at.x, at.z) < 0.4 || d.bumps(at.x, at.z, 0.35, tight) || d.gap(at.x, at.z) < 0.42 ? null : { v: 0, x, z, yaw: 0, side, at, path: walk(d, lane, m, { x, z, side }, at, tight) || [] };
 }
 // How far a large thing goes on both sides of the point one stops before, x to the right. By steps a body does not get through.
 const spans = ({ wide: [l, r] }, side) => (side > 0 ? [-l, r] : [-r, l]), along = (S, side, lost = 0.7, step = 1.2) => { const [l, r] = spans(S, side), a = l + lost, b = r - lost, n = Math.max(1, Math.ceil((b - a) / step - 1e-6)); return b <= a ? [(l + r) / 2] : Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n); };

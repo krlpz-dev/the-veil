@@ -2,10 +2,11 @@
 import { makeRng } from '../core/rng.js';
 import { clamp, TAU } from '../core/mathx.js';
 import { shape, VARIANTS } from './shapes.js';
-import { Field, makeNoise, spline, simplify, nearestOnPath, inPoly, resample } from './geom.js';
+import { Field, makeNoise, spline, simplify, nearestOnPath, inPoly, resample, squared } from './geom.js';
 
 export const LANE = 1.2;       // nothing solid closer than this to the axis of a way
 export const COT = 1.1106;     // 1 / tan(42 degrees): a thing of height h hides h * COT metres of ground behind it
+export const HIGH = 2.35;      // how high a wall is drawn under the ground, where nothing stands behind it
 export const FRAME = 3.5;      // the subject of a scene ends at most this far from the way: a phone shows 4.2 m on each side of the hero
 const r2 = (v) => Math.round(v * 1000) / 1000;
 
@@ -14,7 +15,7 @@ export class Draft {
   constructor(node, meta, W, L) {
     this.node = node; this.meta = meta; this.r = makeRng(node.seed); this.noise = makeNoise(this.r.fork()); if (typeof L === 'function') L = L(this.r);
     this.b = { minX: -W / 2, maxX: W / 2, minZ: -L / 2, maxZ: L / 2 }; this.W = W; this.L = L;
-    this.abyss = false; this.lanes = []; this.clearings = []; this.keep = []; this.samples = []; this.lone = [];
+    this.abyss = false; this.under = false; this.holes = []; this.lanes = []; this.clearings = []; this.keep = []; this.samples = []; this.lone = [];
     this.props = []; this.decals = []; this.blood = []; this.walls = []; this.arches = []; this.lights = []; this.solids = []; this.smokes = []; this.spawns = []; this.exits = []; this.marks = {};
     this.entry = { x: 0, z: this.b.maxZ - 5, yaw: Math.PI }; this.polys = []; this.trees = []; this.hard = []; this.limit = 148;
     this.bare = node.kind === 'solitude' && (node.budget ?? 0) >= 8; // the largest of them walks here: no crown, no wall hides a step of it
@@ -41,11 +42,11 @@ export class Draft {
 
   // ---- land
   field(cell = 0.25) { return new Field(this.b.minX - 1, this.b.minZ - 1, this.b.maxX + 1, this.b.maxZ + 1, cell); }
-  // Reads the outline back. islands: also keeps detached pieces.
-  land(field, tol = 0.07, islands = false) {
+  // Reads the outline back. islands: also keeps detached pieces. square: it was cut by men, its corners are sharp.
+  land(field, tol = 0.07, islands = false, square = false) {
     this.F = field; this.A = new Field(this.b.minX - 1, this.b.minZ - 1, this.b.maxX + 1, this.b.maxZ + 1, 0.4); this.A.d.fill(5); for (const l of this.lanes) this.A.axis(l, 5);
     const loops = field.outlines(1.2).filter((l) => l.area > 0), e = this.entry, main = loops.find((l) => inPoly(e.x, e.z, l.ring)) || loops[0];
-    this.polys = [simplify(main.ring, tol, true)];
+    this.polys = [simplify(square ? squared(simplify(main.ring, 0.004, true)) : main.ring, tol, true)];
     if (islands) for (const l of loops) if (l !== main) this.polys.push(simplify(l.ring, tol, true));
     // outline walked every half metre with the direction of the outside
     const ring = resample(this.polys[0], 0.5, true), n = ring.length;
@@ -98,8 +99,8 @@ export class Draft {
       most = Math.max(most, n / 3);
     }
     for (const q of this.solids) {
-      if (q.wall === undefined || q.h < 1.15 || Math.abs(q.x2 - q.x1) < 0.05) continue; const k = (x - q.x1) / (q.x2 - q.x1), e = 0.6 / Math.abs(q.x2 - q.x1); if (k < -e || k > 1 + e) continue; // the stones go a little farther than what stops a body
-      const f = q.z1 + (q.z2 - q.z1) * k; if (f > z) most = Math.max(most, clamp((q.h - (f - z) / COT) / tall));
+      if (q.wall === undefined || (q.seen ?? q.h) < 1.15 || Math.abs(q.x2 - q.x1) < 0.05) continue; const k = (x - q.x1) / (q.x2 - q.x1), e = 0.6 / Math.abs(q.x2 - q.x1); if (k < -e || k > 1 + e) continue; // the stones go a little farther than what stops a body
+      const f = q.z1 + (q.z2 - q.z1) * k; if (f > z) most = Math.max(most, clamp(((q.seen ?? q.h) - (f - z) / COT) / tall));
     }
     return most;
   }
@@ -138,12 +139,12 @@ export class Draft {
   }
   set(id, x, z, o) {
     const rng = this.r, s = o.s ?? rng.range(0.9, 1.12), flip = o.flip ?? rng.chance(0.5), b = this.b, V = VARIANTS[id]; if (V && !o.exact) id = rng.pick(V);
-    const S = shape(id), solid = S.solid * s, m = flip ? -s : s, box = S.box ? S.box.map(([a, c]) => [x + a * m, z + c * s]) : null, room = box && inside(box), seg = S.seg && solid > 0 ? [S.seg[0] * s * (flip ? -1 : 1), S.seg[1] * s, S.seg[2] * s] : null;
+    const S = shape(id), solid = S.solid * s, m = flip ? -s : s, box = S.box ? S.box.map(([a, c]) => [x + a * m, z + c * s]) : null, room = box && inside(box), seg = S.seg && solid > 0 ? [S.seg[0] * s * (flip ? -1 : 1), S.seg[1] * s, S.seg[2] * s] : null, X = x + (S.mid ? S.mid[0] * m : 0), Z = z + (S.mid ? S.mid[1] * s : 0);
     if (!o.force) {
       if (this.props.length >= this.limit || this.refuses?.(id, x, z, S.h * s)) return null;   // refuses: what a country does not want there
       if (x < b.minX - 1.5 || x > b.maxX + 1.5 || z < b.minZ - 1.5 || z > b.maxZ + 2.5) return null;
       if (box) { for (const [px, pz] of round(box)) if (!this.clear(px, pz, solid)) return null; for (const [px, pz, q] of room) if (this.bumps(px, pz, q, o.gap ?? 0.8, o.over)) return null; }
-      else if (seg) { for (const k of [-1, 0, 1]) if (!this.clear(x + seg[0] * k, z + seg[1] * k, seg[2])) return null; } else if (solid > 0 && !this.clear(x, z, solid)) return null;
+      else if (seg) { for (const k of [-1, 0, 1]) if (!this.clear(X + seg[0] * k, Z + seg[1] * k, seg[2])) return null; } else if (solid > 0 && !this.clear(X, Z, solid)) return null;
       if (this.abyss && !o.any && this.polys.length && this.depth(x, z) < Math.min(0.25, solid * 0.6 + 0.08)) return null;
       if (this.bumps(x, z, S.foot * s, o.gap ?? 0.8, o.over)) return null;
       if (S.crown && this.hides(x, z, id, s, flip) > (this.bare ? Math.min(1, o.hide ?? 5) : o.hide ?? 5)) return null; // bare: the largest of them must be seen wherever it stands
@@ -154,7 +155,7 @@ export class Draft {
     if (solid > 0 && !o.y && !o.soft) {
       const q = { h: r2(S.h * s), cast: r2(S.cast * s), prop: this.props.length - 1, ...(S.dark && { dark: r2(S.dark * s) }) };   // dark: what stands and yet lets the light through, down to that height
       if (box) { box.forEach(([ax, az], i) => { const [bx, bz] = box[(i + 1) % 4]; this.solids.push({ type: 'seg', x1: r2(ax), z1: r2(az), x2: r2(bx), z2: r2(bz), r: r2(solid), ...q }); }); this.lone.push(...room); } else
-      this.solids.push(seg ? { type: 'seg', x1: r2(x - seg[0]), z1: r2(z - seg[1]), x2: r2(x + seg[0]), z2: r2(z + seg[1]), r: r2(seg[2]), ...q } : { type: 'circle', x: p.x, z: p.z, r: r2(solid), ...q });
+      this.solids.push(seg ? { type: 'seg', x1: r2(X - seg[0]), z1: r2(Z - seg[1]), x2: r2(X + seg[0]), z2: r2(Z + seg[1]), r: r2(seg[2]), ...q } : { type: 'circle', x: r2(X), z: r2(Z), r: r2(solid), ...q });
     }
     if (S.base.startsWith('tree')) this.trees.push(p);
     return p;
@@ -194,14 +195,15 @@ export class Draft {
   // Something there has burnt, and has not finished: src/gfx/fx/smoke.js.
   smoke(x, z, o = {}) { if (!this.chokes?.(x, z, o.w ?? 0.6)) this.smokes.push({ x: r2(x), z: r2(z), y: o.y ?? 0.1, w: o.w ?? 0.6, h: o.h ?? 4, k: o.k ?? 0.5, hot: o.hot ?? 0 }); }
   // Masonry. Adds its collision segments, simplified.
+  // o.cut: for each side of the path, how high it is drawn where it begins and where it ends, when the wall is cut open so as to hide nothing (src/world/crypte.js); whoever is there still finds it as high as h. o.faces: what is painted on each of them (src/gfx/masonry.js).
   wall(path, o = {}) {
     if (path.length < 2) return null;
-    const w = { path: path.map((p) => [r2(p[0]), r2(p[1])]), h: o.h ?? 1, t: o.t ?? 0.45, ruin: o.ruin ?? 0, crenel: !!o.crenel, closed: !!o.closed, seed: this.r.int(1, 1e6) };
-    this.walls.push(w);
-    const s = simplify(w.closed ? [...w.path, w.path[0]] : w.path, 0.06).map((p) => p.slice());
+    const w = { path: path.map((p) => [r2(p[0]), r2(p[1])]), h: o.h ?? 1, t: o.t ?? 0.45, ruin: o.ruin ?? 0, crenel: !!o.crenel, closed: !!o.closed, seed: this.r.int(1, 1e6), ...(o.cut && { cut: o.cut.map((c) => c.map(r2)), faces: o.faces || [] }) };
+    this.walls.push(w); const round = w.closed ? [...w.path, w.path[0]] : w.path;
+    const s = (w.cut ? round : simplify(round, 0.06)).map((p) => p.slice());
     if (o.trim) { const a = s[0], b2 = s[1], l = Math.hypot(b2[0] - a[0], b2[1] - a[1]) || 1, k = Math.min(0.9, o.trim / l); a[0] += (b2[0] - a[0]) * k; a[1] += (b2[1] - a[1]) * k; if (l < o.trim) s.shift(); } // the stones start at the jamb, the collision a little farther
     for (let i = 1; i < s.length; i++) {
-      const q = { type: 'seg', x1: r2(s[i - 1][0]), z1: r2(s[i - 1][1]), x2: r2(s[i][0]), z2: r2(s[i][1]), r: r2(w.t / 2), h: r2(w.h * (1 - w.ruin * 0.35)), wall: this.walls.length - 1 };
+      const q = { type: 'seg', x1: r2(s[i - 1][0]), z1: r2(s[i - 1][1]), x2: r2(s[i][0]), z2: r2(s[i][1]), r: r2(w.t / 2), h: r2(w.h * (1 - w.ruin * 0.35)), wall: this.walls.length - 1, ...(w.cut && { seen: r2((w.cut[i - 1][0] + w.cut[i - 1][1]) / 2) }) };
       this.solids.push(q); this.hard.push({ s: q, x: (q.x1 + q.x2) / 2, z: (q.z1 + q.z2) / 2, r: Math.hypot(q.x2 - q.x1, q.z2 - q.z1) / 2 + q.r }); // hard: the same with a box, to look at few of them
     }
     return w;
@@ -209,7 +211,7 @@ export class Draft {
   // Something one cannot cross that is neither a wall nor a thing: the iron of a shut gate.
   bar(x1, z1, x2, z2, r, h) { const q = { type: 'seg', x1: r2(x1), z1: r2(z1), x2: r2(x2), z2: r2(z2), r, h: r2(h) }; this.solids.push(q); this.hard.push({ s: q, x: (x1 + x2) / 2, z: (z1 + z2) / 2, r: Math.hypot(x2 - x1, z2 - z1) / 2 + r }); }
   arch(x, z, rot, o = {}) {
-    const a = { x: r2(x), z: r2(z), rot: r2(rot), w: o.w ?? 2.6, h: o.h ?? 3.4, t: o.t ?? 0.8, ...(o.crown && { crown: o.crown }) }; this.arches.push(a);
+    const a = { x: r2(x), z: r2(z), rot: r2(rot), w: o.w ?? 2.6, h: o.h ?? 3.4, t: o.t ?? 0.8, ...(o.crown && { crown: o.crown }), ...(o.crenel === false && { crenel: false }) }; this.arches.push(a);
     const c = Math.cos(rot), s = -Math.sin(rot); // along the wall
     for (const k of [-1, 1]) this.solids.push({ type: 'circle', x: r2(x + c * k * (a.w / 2 + 0.3)), z: r2(z + s * k * (a.w / 2 + 0.3)), r: 0.32, h: a.h, arch: this.arches.length - 1 });
     return a;
@@ -219,10 +221,10 @@ export class Draft {
     const n = this.node;
     return {
       seed: n.seed, biome: n.biome, kind: n.kind, step: n.step, scene: this.scene, camp: this.camp || null, bounds: this.b,
-      floor: { polys: this.polys.map((p) => p.map((q) => [r2(q[0]), r2(q[1])])), abyss: this.abyss }, splat: this.splat.bake(),
+      floor: { polys: this.polys.map((p) => p.map((q) => [r2(q[0]), r2(q[1])])), abyss: this.abyss && !this.under, ...(this.under && { under: true }) }, splat: this.splat.bake(),
       props: this.props, decals: this.decals, blood: this.blood, walls: this.walls, arches: this.arches, lights: this.lights, smokes: this.smokes, solids: this.solids,
       entry: this.entry, exits: this.exits, spawns: this.spawns, marks: this.marks, landmark: this.landmark ? { x: r2(this.landmark.x), z: r2(this.landmark.z) } : null,
-      lanes: this.lanes.map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), clearings: this.clearings, choke: this.choke || null, form: this.form || null, place: n.place ?? null, relief: this.relief || null, sea: this.sea || 0, ...(this.snow && { snow: this.snow }), ...(this.pictures && { pictures: this.pictures }), ...(this.pale && { pale: this.pale }), ...(this.mood && { mood: this.mood }), ...(this.turn !== undefined && { turn: this.turn }), hanging: this.hanging || null,
+      lanes: this.lanes.map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), clearings: this.clearings, choke: this.choke || null, form: this.form || null, place: n.place ?? null, relief: this.relief || null, sea: this.sea || 0, ...(this.snow && { snow: this.snow }), ...(this.pictures && { pictures: this.pictures }), ...(this.pale && { pale: this.pale }), ...(this.mood && { mood: this.mood }), ...(this.turn !== undefined && { turn: this.turn }), hanging: this.hanging || null, ...(this.sky && { sky: this.sky }), ...(this.holes.length && { holes: this.holes }),
     };
   }
 }

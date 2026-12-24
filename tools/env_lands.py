@@ -103,6 +103,30 @@ LANDS = {
             'pillar': dict(w=.98, a=(.5, .955), m='stone', lum=.36, sat=.6, cut=3, solid=.42, cast=.4, h=3.6),
             'window_pale': dict(w=1.5, a=(.5, 1), m='stone', lum=.42, sat=.6, cut=3, solid=0, cast=0, h=2.6, hang=True),
         }),
+    'crypte': dict(
+        sheets={'crypt': (4, 3, ['bier', 'coffin_open', 'gisant', 'bone_stack', 'urns', 'shroud_bench', 'grave_gate', 'wax_altar', 'root_mass', 'vault_pillar', 'slab_pushed', 'spade_lantern']),
+                'black_bones': (2, 1, ['bones_black', 'skull_black']), 'lid_worn': (1, 1, ['lid_worn']),                       # made out of the others: bone that has turned, a lid seen from below,
+                **{n: (1, 1, [n]) for n in ('bricked', 'bricked_open', 'pit', 'pit_full', 'pit_left')}},                       # a small door walled up, then not; a tomb without its slab, the same full of earth, and once somebody has come out of it
+        items={
+            'bier': dict(w=1.95, a=(.42, .92), m='wood', lum=.23, sat=.5, cut=3, solid=.3, cast=.3, h=1.0, base=[(.0, .85), (.35, .995), (1, .72)]),
+            'coffin_open': dict(w=2.3, a=(.42, .86), m='wood', lum=.23, sat=.5, cut=3, solid=.34, cast=.2, h=.5, base=[(.0, .64), (.4, 1), (1, .5)]),
+            'gisant': dict(w=2.35, a=(.42, .9), m='stone', lum=.27, sat=.45, cut=4, solid=.42, cast=.45, h=1.1, base=[(.0, .77), (.34, .995), (1, .55)]),
+            'bone_stack': dict(w=1.35, a=(.48, .88), m='bone', lum=.29, sat=.5, cut=3, solid=.5, cast=.4, h=1.0, base=[(.0, .73), (.42, .99), (1, .67)]),
+            'urns': dict(w=1.1, a=(.52, .9), m='stone', lum=.22, sat=.5, cut=3, solid=.4, cast=.3, h=.95),
+            'shroud_bench': dict(w=2.1, a=(.42, .88), m='stone', lum=.27, sat=.45, cut=3, solid=.34, cast=.25, h=.8, base=[(.03, .75), (.3, .99), (.95, .56)]),
+            'grave_gate': dict(w=2.75, a=(.5, .78), m='iron', lum=.22, sat=.5, cut=3, solid=.14, cast=.06, h=2.1, base=[(.0, .47), (.1, .6), (.72, .9), (1, 1)]),
+            'wax_altar': dict(w=1.3, a=(.5, .93), m='wax', lum=.33, sat=.5, cut=3, solid=.48, cast=.4, h=1.2),
+            'root_mass': dict(w=2.7, a=(.5, .84), m='bark', lum=.2, sat=.45, cut=2, solid=.62, cast=.4, h=2.0),
+            'vault_pillar': dict(w=1.36, a=(.345, .955), m='stone', lum=.27, sat=.45, cut=4, solid=.3, cast=.34, h=2.6),
+            'slab_pushed': dict(w=2.55, a=(.46, .74), m='stone', lum=.26, sat=.45, cut=4, solid=.4, cast=.12, h=.45, base=[(.0, .65), (.4, 1), (1, .42)]),
+            'spade_lantern': dict(w=1.7, a=(.5, .86), m='iron', lum=.22, sat=.5, cut=2, solid=.3, cast=.0, h=1.0, fire=[[.36, .36]]),
+            'bones_black': dict(w=.8, a=(.5, .55), m='bone', lum=.1, sat=.5, cut=2, solid=0, cast=0, h=.1, flat=True),
+            'skull_black': dict(w=.68, a=(.5, .6), m='bone', lum=.1, sat=.5, cut=2, solid=0, cast=0, h=.1, flat=True),
+            'lid_worn': dict(w=1.85, a=(.5, .55), m='stone', lum=.29, sat=.4, cut=3, solid=0, cast=0, h=.15, flat=True),
+            'bricked': dict(w=.9, a=(.5, .985), m='stone', lum=.3, sat=.5, cut=1, solid=0, cast=0, h=2.15),
+            'bricked_open': dict(w=.9, a=(.5, .905), m='stone', lum=.13, sat=.5, cut=1, solid=0, cast=0, h=2.15),
+            **{n: dict(w=2.64, a=(.5, .49), m='stone', lum=l, sat=.45, cut=3, solid=.46, cast=0, h=.1, flat=True) for n, l in (('pit', .22), ('pit_full', .33), ('pit_left', .22))},
+        }),
 }
 
 

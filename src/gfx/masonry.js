@@ -36,12 +36,12 @@ class Builder {
 
 const norm = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
 
-// Cuts a path in steps of about one stone; every step knows both edges of the wall there.
+// Cuts a path in steps of about one stone; every step knows both edges of the wall there, on which side of the path it is, and how far along it.
 function resample(path, closed, size) {
   const pts = [], n = path.length, m = closed ? n : n - 1;
   for (let i = 0; i < m; i++) {
     const [ax, az] = path[i], [bx, bz] = path[(i + 1) % n], l = Math.hypot(bx - ax, bz - az), k = Math.max(1, Math.round(l / size));
-    for (let j = 0; j < k; j++) pts.push([ax + ((bx - ax) * j) / k, az + ((bz - az) * j) / k]);
+    for (let j = 0; j < k; j++) pts.push([ax + ((bx - ax) * j) / k, az + ((bz - az) * j) / k, i, (j + 0.5) / k]);
   }
   if (!closed) pts.push(path[n - 1].slice());
   const out = [], c = pts.length;
@@ -55,7 +55,7 @@ function resample(path, closed, size) {
     let nx = -(uz + vz), nz = ux + vx; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
     const mitre = clamp(1 / Math.max(nx * -uz + nz * ux, 0.45), 1, 1.8);
     if (i) s += lu;
-    out.push({ x: p[0], z: p[1], nx: nx * mitre, nz: nz * mitre, s });
+    out.push({ x: p[0], z: p[1], nx: nx * mitre, nz: nz * mitre, s, side: p[2], k: p[3] });
   }
   if (closed) { const f = out[0], l = pts[c - 1]; out.push({ ...f, s: s + Math.hypot(f.x - l[0], f.z - l[1]) }); }
   return out;
@@ -66,9 +66,9 @@ function buildWall(B, w, scale) {
   const rng = makeRng(hash(w.seed || 1, 77)), pts = resample(w.path, w.closed, 0.44), n = pts.length - 1, t = w.t;
   if (n < 1) return;
   const ruin = clamp(w.ruin || 0), rows = t > 0.42 ? 2 : 1, H = [];
-  const waves = [rng.range(0, 6), rng.range(0, 6), rng.range(0, 6)];
+  const waves = [rng.range(0, 6), rng.range(0, 6), rng.range(0, 6)], { cut, faces = [] } = w;     // cut: how high each side of the path is drawn, from its beginning to its end; the stones go down by steps
   for (let i = 0; i < n; i++) {
-    const s = pts[i].s, col = [];
+    const s = pts[i].s, col = []; if (cut) { const { side, k } = pts[i], [a, b] = cut[side], h = a + (b - a) * k; for (let r = 0; r < rows; r++) col.push(Math.max(COURSE, Math.round((h - (rng.chance(ruin) ? COURSE : 0)) / COURSE) * COURSE) + rng.range(-0.018, 0.018)); H.push(col); continue; }
     const fall = 0.5 + 0.5 * Math.sin(s * 0.55 + waves[0]) * 0.6 + 0.4 * Math.sin(s * 1.37 + waves[1]) * 0.5 + 0.2 * Math.sin(s * 3.1 + waves[2]);
     for (let r = 0; r < rows; r++) {
       let h = w.h;
@@ -87,7 +87,7 @@ function buildWall(B, w, scale) {
   for (let r = 0; r <= rows; r++) { const l = new Float32Array(n + 1); for (let i = 1; i <= n; i++) { const a = at(i - 1, r), b = at(i, r); l[i] = l[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]); } along.push(l); }
   const hAt = (i, r) => (r < 0 || r >= rows ? base : i < 0 || i >= n ? (w.closed ? H[(i + n) % n][r] : base) : H[i][r]);
   for (let i = 0; i < n; i++) {
-    const a = pts[i], b = pts[i + 1], dir = norm(b.x - a.x, 0, b.z - a.z), side = [-dir[2], 0, dir[0]];
+    const a = pts[i], b = pts[i + 1], dir = norm(b.x - a.x, 0, b.z - a.z), side = [-dir[2], 0, dir[0]], face1 = faces[a.side];     // face1: { u, v, plain }: the painting begins there, or it is the other one
     for (let r = 0; r < rows; r++) {
       const h = H[i][r], A = at(i, r), Bp = at(i + 1, r), D = at(i, r + 1), C = at(i + 1, r + 1), tone = rng.range(0.82, 1.16);
       // top, slightly tilted like a stone that has moved
@@ -98,10 +98,11 @@ function buildWall(B, w, scale) {
       const face = (P, Q, nn, low, flip, line) => {
         if (low >= h - 0.02) return;
         const x0 = P[0], z0 = P[1], x1 = Q[0], z1 = Q[1];
-        const s0 = (along[line][i] + u0) / scale.wall, s1 = (along[line][i + 1] + u0) / scale.wall, v1 = -h / scale.wall, v2 = -low / scale.wall, tan = flip ? [-dir[0], 0, -dir[2]] : dir;
+        const size = face1?.plain ? scale.cliff : scale.wall, sg = flip ? -1 : 1, up = face1?.v || 0, [e0, e1] = face1?.u === undefined ? [along[line][i] + u0, along[line][i + 1] + u0] : [sg * (x0 - face1.u), sg * (x1 - face1.u)], coat = face1?.plain ? CLIFF : WALL;
+        const s0 = e0 / size, s1 = e1 / size, v1 = -(h + up) / size, v2 = -(low + up) / size, tan = flip ? [-dir[0], 0, -dir[2]] : dir;
         const q = flip ? [[-s0, v1], [-s0, v2], [-s1, v2], [-s1, v1]] : [[s0, v1], [s0, v2], [s1, v2], [s1, v1]];
-        if (!flip) B.quad([x0, h, z0], [x0, low, z0], [x1, low, z1], [x1, h, z1], nn, tan, q, WALL, 1, [0, h - low, h - low, 0]);
-        else B.quad([x1, h, z1], [x1, low, z1], [x0, low, z0], [x0, h, z0], nn, tan, [q[3], q[2], q[1], q[0]], WALL, 1, [0, h - low, h - low, 0]);
+        if (!flip) B.quad([x0, h, z0], [x0, low, z0], [x1, low, z1], [x1, h, z1], nn, tan, q, coat, 1, [0, h - low, h - low, 0]);
+        else B.quad([x1, h, z1], [x1, low, z1], [x0, low, z0], [x0, h, z0], nn, tan, [q[3], q[2], q[1], q[0]], coat, 1, [0, h - low, h - low, 0]);
       };
       face(A, Bp, side, hAt(i, r - 1), dir[0] < 0, r);
       face(D, C, [-side[0], 0, -side[2]], hAt(i, r + 1), dir[0] < 0, r + 1);

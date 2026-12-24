@@ -92,6 +92,7 @@ two cards/trade
 help cards/nurse
 book book/cover .5 .686 1.4
 cliff book/place_falaises_vigie .56 .6 .62
+tomb book/place_crypte_gisants .45 .57 .56
 '''
 SIGNS = ['equipment', 'flesh', 'bag', 'arm', 'skills', 'level', 'hand', 'wind', 'shield', 'hood', 'swirl', 'weight', 'coins', 'bird']
 

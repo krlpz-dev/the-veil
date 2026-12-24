@@ -13,7 +13,7 @@ import { LADY, ROAD, SIGN, comesBack, isNew, longAgo } from '../data/seldom.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
-const LEADS = { foret: ['village', 'ruines', 'falaises'], village: ['foret', 'ruines', 'falaises'], ruines: ['foret', 'village', 'falaises'], falaises: ['foret', 'village', 'ruines'] }, LAST = 'cour', STRETCH = [3, 5], FAR = 12;      // which countries one comes to from there; places in one country before the next one; the court of the castle ends the way as soon as it has gone this far, and is nowhere else
+const LEADS = { foret: ['village', 'ruines', 'falaises'], village: ['foret', 'ruines', 'falaises', 'crypte'], ruines: ['foret', 'village', 'falaises', 'crypte'], falaises: ['foret', 'village', 'ruines'], crypte: ['ruines', 'village', 'foret'] }, LAST = 'cour', STRETCH = [3, 5], FAR = 12;      // which countries one comes to from there; places in one country before the next one; the court of the castle ends the way as soon as it has gone this far, and is nowhere else
 const STARTS = Object.entries(SCENES).flatMap(([land, l]) => Object.keys(l).filter((k) => l[k].wake).map((k) => [land, k]));
 const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14 };
 const LEARNS = [3, 4], APART = 2, OFTEN = 0.6;                                  // the first page is offered there, counted from 0, so that he has time to become somebody else; places between two of them, and then how often there is one

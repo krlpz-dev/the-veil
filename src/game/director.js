@@ -19,7 +19,7 @@ const VIEW = { w: 4.05, up: 12.5, down: 11 };            // metres round the cam
 const CROWNS = { tree_oak_a: [-0.2, 4.1, 3.3, 3.1], tree_oak_b: [-1.4, 3.9, 2.7, 3], tree_yew: [0.3, 3.9, 2.8, 2.9] };
 
 // What gives way under the weight of a big one (plows). Not what lights the place, and not what has something in it.
-const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|timbers|slates|tree_burnt|pot$|drywall|ropeposts|rope_stake|hawthorn|spyglass|firebasket)/, STONE = /^(cairn|grave|column|rubble|slates|pot|drywall)/;
+const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|timbers|slates|tree_burnt|pot$|drywall|ropeposts|rope_stake|hawthorn|spyglass|firebasket|bier|coffin_open|urns|bone_stack)/, STONE = /^(cairn|grave|column|rubble|slates|pot|drywall|urns)/, BONE = /^bone_/;
 const keeps = (build, s) => { const m = build.marks || {}; return [m.chest, m.loot, m.meet, m.trader, m.page, m.fire, m.lock, ...(m.stash || [])].some((q) => q && Math.hypot(q.x - (s.x ?? s.x1), q.z - (s.z ?? s.z1)) < s.r + 0.6); };
 const breaks = (build, s) => (s.frail ??= s.prop !== undefined && BREAKS.test(build.props[s.prop]?.id || '') && !keeps(build, s));
 
@@ -54,7 +54,7 @@ export class Director {
     this.hunger = (build.kind === 'boss' ? 0 : clamp((step - 4) / 4)) + 0.5 * depth;
     this.frozen = false; this.wide = this.through = null; this.opened = 0; this.dim = 0; if (c.stage) c.stage.shown = this.shown;
     this.crowns = (build.props || []).filter((p) => CROWNS[p.id]).map((p) => { const [u, b, rx, rz] = CROWNS[p.id], s = p.s || 1; return { x: p.x + u * s * (p.flip ? -1 : 1), z: p.z - b * s, rx: rx * s, rz: rz * s, fx: p.x, fz: p.z }; });
-    this.tall = (build.solids || []).filter((q) => q.type === 'seg' && q.h > 1.3 && Math.abs(q.x2 - q.x1) > 0.05);
+    this.tall = (build.solids || []).filter((q) => q.type === 'seg' && (q.seen ?? q.h) > 1.3 && Math.abs(q.x2 - q.x1) > 0.05).map((q) => (q.seen ? { ...q, h: q.seen } : q));       // seen: a wall that is drawn lower than it is
     this.entering = true; let nid = 0;                                                       // these are the same for everybody who comes in: nobody has to announce them
     for (const s of build.spawns || []) {
       const spec = { ...s, weak: !!s.weak, nid: ++nid };
@@ -352,7 +352,7 @@ export class Director {
   }
   // i: which solid. x, z: which way it is thrown.
   wreck(i, x, z) {
-    const { world, build, stage, audio } = this.ctx, s = world?.solids[i], p = build.props[s?.prop]; if (!p || s.off) return; const mat = STONE.test(p.id) ? 'stone' : 'wood', at = { x: s.x ?? (s.x1 + s.x2) / 2, y: Math.min(1, s.h * 0.5), z: s.z ?? (s.z1 + s.z2) / 2 }, from = this.from(at);
+    const { world, build, stage, audio } = this.ctx, s = world?.solids[i], p = build.props[s?.prop]; if (!p || s.off) return; const mat = STONE.test(p.id) ? 'stone' : BONE.test(p.id) ? 'bone' : 'wood', at = { x: s.x ?? (s.x1 + s.x2) / 2, y: Math.min(1, s.h * 0.5), z: s.z ?? (s.z1 + s.z2) / 2 }, from = this.from(at);
     for (const o of world.solids) if (o.prop === s.prop) o.off = true; stage?.sprites?.fade?.(p, 0, 0.16); stage?.fx?.chips?.(at, { x: x * 1.6, y: 1, z: z * 1.6 }, 14, mat); stage?.fx?.dust?.({ x: at.x, y: 0, z: at.z }, 0.8, 8); stage?.cam?.shake?.(0.07, 0.25);
     if (mat === 'wood') audio?.stuff?.('split', { dur: 0.35, gain: 0.9, ...from }); else this.play('step_stone', at, 0.9, { rate: 0.6 }); this.opened = 0.12;
   }

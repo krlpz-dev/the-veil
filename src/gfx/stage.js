@@ -20,6 +20,7 @@ import { clamp, damp, smoothstep } from '../core/mathx.js';
 import { Fx, Blood, Post, Eye, Gaze, BLOOD_GLSL, EYE_GLSL, flicker } from './fx/index.js';
 
 const ROWS = 24, REACH = 11;
+const WELL = [0.115, 0.158, 0.195], NONE = [0, 0, 0];       // the night that comes in where a vault has fallen
 const v = new Vector3(), NOWHERE = new Vector4(0, 0, 0, 0), GOLD = new Vector3(1.15, 0.8, 0.46);
 
 export class Stage {
@@ -91,8 +92,8 @@ export class Stage {
     this.paint.build(zone, this.map, kit);
     this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); if (kit.bank) this.post.uniforms.uSmoke.value = kit.bank;
     this.occluders = this.findOccluders(zone);
-    this.buildFires(zone);
-    this.mood = this.moodOf(zone.biome, zone.mood); if (zone.snow) this.mood.shafts = 0;
+    this.buildFires(zone); const b = zone.bounds, e = zone.floor?.under ? 3.2 : 0; if (b) lightUniforms.uEnds.value.set(b.minZ, b.maxZ, e, 0);
+    this.mood = this.moodOf(zone.biome, zone.mood); if (zone.snow) this.mood.shafts = 0; const q = zone.sky; lightUniforms.uHole.value.set(q?.x ?? 0, q?.z ?? 0, q?.r ?? 0, 0); if (q) Object.assign(this.mood, { shafts: 2.6, well: WELL });
     this.cam.cut(); this.fresh = true; if (this.adaptive && this.pace.turn()) this.level(this.pace.level); this.pace.rest();
     if (this.decals.build) this.decals.build(zone);
     if (this.eye.build) this.eye.build(zone);
@@ -133,7 +134,7 @@ export class Stage {
   // more: what this one place changes in the night of its country.
   moodOf(id, more) {
     const b = { ...(BIOMES[id] || BIOMES.foret), ...more }, by = (c) => c.map((v, i) => v * b.night * b.hue[i]);
-    return { sky: by(b.sky), under: by(b.under), moon: by(b.moon), fog: b.fog, mist: b.mist, glow: b.glow, shafts: b.shafts || 0 };
+    return { sky: by(b.sky), under: by(b.under), moon: by(b.moon), fog: b.fog, mist: b.mist, glow: b.glow, shafts: b.shafts || 0, well: NONE };
   }
 
   // ---- materials and casters
@@ -235,7 +236,7 @@ export class Stage {
     const U = lightUniforms, k = this.fresh ? 1 : 1 - Math.exp(-dt * 1.6);
     const f = this.night = 0.4 + 0.6 * smoothstep(2.4, 6, this.lights.gaze.radius);     // the night closes in as the gaze dies
     const go = (u, c, f) => { const a = u.value; a.x += (c[0] * f - a.x) * k; a.y += (c[1] * f - a.y) * k; a.z += (c[2] * f - a.z) * k; };
-    go(U.uSky, m.sky, f); go(U.uUnder, m.under, f); go(U.uMoon, m.moon, f); go(U.uFog, m.fog, this.lights.fog * f);
+    go(U.uSky, m.sky, f); go(U.uUnder, m.under, f); go(U.uMoon, m.moon, f); go(U.uWell, m.well, f); go(U.uFog, m.fog, this.lights.fog * f);
     U.uMist.value += (m.mist - U.uMist.value) * k; this.glow += (m.glow - this.glow) * k;
     this.fresh = false;
   }

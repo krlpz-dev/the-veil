@@ -30,6 +30,7 @@ const LEAD = 0.07;                           // seconds already gone when a woun
 const LURE = [[1.7, 0.065], [1.1, 0.085], [0.6, 0.10]];                                    // the pale patch round what lies there: metres across, how strong
 const GLINTS = 16, EYES = 16, SPURTS = 16;
 const wrap = (v, s) => v - Math.floor(v / s + 0.5) * s;
+const within = (p, x, z) => { let on = false; for (let a = 0, c = p.length - 1; a < p.length; c = a++) if (p[a][1] > z !== p[c][1] > z && x < ((p[c][0] - p[a][0]) * (z - p[a][1])) / (p[c][1] - p[a][1]) + p[a][0]) on = !on; return on; };
 
 export class Fx {
   constructor(stage) {
@@ -64,13 +65,13 @@ export class Fx {
     lights.forEach((l, i) => { if (!own[i] && !l.far && l.kind !== 'candles' && l.kind !== 'embers') for (const [x, y, z, s] of [[0, l.y ?? 0, 0, l.size ?? 1], ...(l.also ?? [])]) this.flames.add(l.x + x, y, l.z + z, s, FIRE[l.kind] ? l.kind : 'torch', i); });      // also: what else burns there, [metres to the side, height, metres towards us, how large]
   }
   clear() { this.lures.clear(); this.parts.clear(); this.trails.clear(); this.souls.clear(); this.voids.clear(); this.field.clear(); this.black.clear(); this.crows.clear(); this.rift.close(); for (const g of this.gl) g.on = false; for (const s of this.sp) s.on = false; for (const q of this.late) q.t = 0; }
-  // Coarse map of where there is ground, so that blood and stones fall into the abyss instead of landing on it.
+  // Coarse map of where there is ground, so that blood and stones fall into the abyss instead of landing on it. An open grave takes them too.
   _floor(zone) {
-    const f = zone?.floor, b = zone?.bounds; if (!f?.abyss || !b) { this.parts.floorAt = null; return; }
+    const f = zone?.floor, b = zone?.bounds, holes = zone?.holes; if (!f?.abyss || !b) { this.parts.floorAt = holes ? (x, z) => (holes.some((p) => within(p, x, z)) ? -Infinity : 0) : null; return; }
     const S = 0.4, w = Math.ceil((b.maxX - b.minX) / S), h = Math.ceil((b.maxZ - b.minZ) / S), g = new Uint8Array(w * h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const x = b.minX + (i + 0.5) * S, z = b.minZ + (j + 0.5) * S; let on = false;
-      for (const p of f.polys) for (let a = 0, c = p.length - 1; a < p.length; c = a++) if (p[a][1] > z !== p[c][1] > z && x < ((p[c][0] - p[a][0]) * (z - p[a][1])) / (p[c][1] - p[a][1]) + p[a][0]) on = !on;
+      for (const p of f.polys) if (within(p, x, z)) on = !on;
       g[j * w + i] = on ? 1 : 0;
     }
     this.parts.floorAt = (x, z) => { const i = Math.floor((x - b.minX) / S), j = Math.floor((z - b.minZ) / S); return i >= 0 && j >= 0 && i < w && j < h && g[j * w + i] ? 0 : -Infinity; };
@@ -173,6 +174,13 @@ export class Fx {
       const i = P.spawn(1); if (i < 0) return; const a = R() * TAU, v = spread * rr(0.3, 1);
       P.at(i, p.x + rr(-0.05, 0.05), p.y + rr(-0.04, 0.04), p.z + rr(-0.05, 0.05), Math.cos(a) * v, spread * rr(0.4, 1.3), Math.sin(a) * v, 1.4, rr(0.014, 0.026));
       P.draw[i] = DRAW.STREAK; P.cell[i] = CELL.tear; P.len[i] = 0.5; P.grav[i] = 12.5; P.land[i] = LAND.DIE; P.lit[i] = 1.9; P.kind[i] = 9; const c = rr(0.75, 1.2); P.tint(i, 0.27 * c, 0.33 * c, 0.33 * c);
+    }
+  }
+  // A drop falls into water that lies there: it opens, and once more inside that.
+  drip(p, r = 0.34) {
+    const P = this.parts, up = r * 0.84; this.water({ x: p.x, y: 0.05, z: p.z }, 3, 0.9);                // it is drawn upright: nearer to us and higher, so that the ground does not hide half of it
+    for (const [late, k] of [[0, 1], [0.16, 0.6]]) {
+      const i = P.spawn(1); if (i < 0) return; P.at(i, p.x, 0.02 + up, p.z + up * 1.11, 0, 0, 0, 0.5 + 0.55 * k, r * k * 0.3); P.delay[i] = late; P.cell[i] = CELL.ring; P.len[i] = 0.66; P.grow[i] = 5.2; P.cut0[i] = 0.2; P.cut1[i] = 0.9; P.land[i] = LAND.NONE; P.lit[i] = 2; P.kind[i] = 9; P.tint(i, 0.3, 0.36, 0.35, 0.8);
     }
   }
   sparks(p, dir, n = 10) {

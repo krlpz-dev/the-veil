@@ -1,6 +1,7 @@
 import { Mesh, BufferGeometry, BufferAttribute, ShaderMaterial, Vector4, Vector3, Vector2, CustomBlending, OneFactor, OneMinusSrcAlphaFactor } from 'three';
 import { lightUniforms, LIGHT_GLSL } from './light.js';
 import { dataTexture } from './assets.js';
+import { COT, HIGH } from '../world/draft.js';
 
 // The floor: one quad, four painted layers chosen by the splat map and torn apart by their own relief, plus everything flat painted on it.
 
@@ -15,7 +16,7 @@ varying vec3 vPos;
 uniform sampler2DArray uGroundC, uGroundN;
 uniform sampler2D uSplat, uZone, uNoise;
 uniform vec4 uBounds, uZoneRect, uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn;
-uniform float uAbyss, uVeil; uniform vec2 uTile; uniform vec4 uVein, uLush;
+uniform float uAbyss, uVeil, uBuried; uniform vec2 uTile; uniform vec4 uVein, uLush;
 ${blood || ''}
 ${eye || ''}
 // Black in the ground, that gives nothing back: no light, no mist in front of it. uVein: where it comes from, how far it has come, how much of it stands there. uVeil: what is left of it everywhere.
@@ -30,6 +31,13 @@ void main() {
   vec3 p = vPos;
   vec4 zone = texture(uZone, (p.xz - uZoneRect.xy) * uZoneRect.zw);
   if (uAbyss > 0.5 && zone.g < 0.36) discard;
+  // Under the ground: a lip of earth round the floor, another one above the walls that face us, then nothing at all.
+  float lip = 1.0;
+  if (uBuried > 0.0) {
+    vec4 torn = texture(uNoise, p.xz * 0.17 + 0.23); float over = texture(uZone, (p.xz + vec2(0.0, uBuried) - uZoneRect.xy) * uZoneRect.zw).a;
+    vec2 far = (1.0 - vec2(zone.a, over)) * 7.0 + (torn.rg - 0.5) * vec2(0.9, 1.5); vec2 k = 1.0 - smoothstep(vec2(0.45, 0.2), vec2(1.35, 1.5), far); lip = max(k.x, k.y);
+    if (lip <= 0.0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  }
   vec2 xz = p.xz;
 ${eye ? '  xz = eyeBend(xz);' : ''}
   vec4 big = texture(uNoise, xz * 0.061);
@@ -81,10 +89,10 @@ ${blood ? '  bloodOn(xz, alb, n, rough, spec);' : ''}
   float light = 1.0;
 ${eye ? '  eyeOn(p.xz, alb, n, light);' : ''}
   gBias = 0.0;
-  float inside = smoothstep(0.02, 0.86, zone.a);                          // the land dies under the trees
+  float inside = uBuried > 0.0 ? 1.0 : smoothstep(0.02, 0.86, zone.a);     // the land dies under the trees
   vec3 c = shade(alb * mix(0.55, 1.0, zone.r), n, p, clamp(rough - spec, 0.05, 1.0), 0.0, ao * zone.b * mix(0.3, 1.0, inside), 0.0);
   c *= light * mix(0.4, 1.0, inside);
-  c = finish(c, p, gl_FragCoord.xy);
+  c = finish(c, p, gl_FragCoord.xy) * lip;
   if (uVein.z + uVeil > 0.0) c *= 1.0 - vein(xz, big);
   gl_FragColor = vec4(c, 1.0);
 }`;
@@ -108,7 +116,7 @@ export class Ground {
     this.uniforms = {
       ...lightUniforms, uGroundC: { value: null }, uGroundN: { value: null }, uSplat: { value: null }, uZone: { value: null }, uNoise: { value: null },
       uBounds: { value: new Vector4() }, uZoneRect: { value: new Vector4() }, uLayer: { value: new Vector4() }, uGain: { value: new Vector4(1, 1, 1, 1) }, uLevel: { value: new Vector4(1, 1, 1, 1) }, uPunch: { value: new Vector4() },
-      uTile: { value: new Vector2() }, uTurn: { value: new Vector4() }, uScale: { value: new Vector4() }, uRelief: { value: new Vector4() }, uWorn: { value: new Vector4() }, uLush: { value: new Vector4() }, uAbyss: { value: 0 }, uVein: { value: new Vector4() }, uVeil: { value: 0 },
+      uTile: { value: new Vector2() }, uTurn: { value: new Vector4() }, uScale: { value: new Vector4() }, uRelief: { value: new Vector4() }, uWorn: { value: new Vector4() }, uLush: { value: new Vector4() }, uAbyss: { value: 0 }, uBuried: { value: 0 }, uVein: { value: new Vector4() }, uVeil: { value: 0 },
     };
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array([-0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0, 0.5]), 3));
@@ -129,7 +137,7 @@ export class Ground {
     u.uSplat.value = dataTexture(soften(s, abyss ? 1 : 2), s.w, s.h);
     u.uBounds.value.set(b.minX, b.minZ, 1 / (b.maxX - b.minX), 1 / (b.maxZ - b.minZ));
     u.uZone.value = map.texture; u.uZoneRect.value.fromArray(map.rect);
-    u.uAbyss.value = abyss ? 1 : 0;
+    u.uAbyss.value = abyss ? 1 : 0; u.uBuried.value = zone.floor?.under ? HIGH * COT : 0;
     u.uGroundC.value = kit.groundC.texture; u.uGroundN.value = kit.groundN.texture; u.uNoise.value = kit.noise;
     kit.layersOf(zone.biome, u);
     const turn = zone.turn ?? (zone.biome === 'cour' ? Math.PI / 4 : 0);

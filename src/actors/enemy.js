@@ -377,7 +377,7 @@ export class Enemy {
     if (near || b.stage === 'recover') return 0;
     return b.creep && b.stage === 'wind' ? Math.max(b.step * drive, b.creep * dt) : b.step * drive;
   }
-  cut() { const b = this.blow; this.touch(b, b.strike.step(this.director.targetsOf(this))); }
+  cut() { const b = this.blow; this.touch(b, b.strike.step(this.director.targetsOf(this))); this.ctx.scrapes?.feel(this, b.strike); }
   touch(b, contacts) {
     if (!contacts) return;
     for (let i = 0; i < contacts.length; i++) {

@@ -21,7 +21,7 @@ export function strays(G, kind, budget) {
 }
 // from: the first place where one can meet them; often: how many times out of one, where they live.
 const RARE = [
-  { make: bearer, from: 3, often: 0.22, where: /village|falaises|ruines|cour/, kind: /solitude|meute/ },
+  { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|ruines|cour/, kind: /solitude|meute/ },
   { make: stumped, from: 2, often: 0.18, where: /./, kind: /solitude|meute|embuscade/ },
 ];
 // Those the Void has taken hold of, further on. Their dice are their own: what the others do does not depend on them.

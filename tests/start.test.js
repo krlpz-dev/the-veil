@@ -10,7 +10,7 @@ import { outfit, outfits, better } from '../src/game/start.js';
 import { makeRng } from '../src/core/rng.js';
 import { PROLOGUE_NEXT } from '../src/data/texts.js';
 
-const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp', 'puits'];
+const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp', 'puits', 'fosse'];
 const awake = (g) => g.run.playing, begin = (depart, seed = 5, meta = known) => { const g = makeGame({ meta }); g.run.prepare({ seed, depart }); g.run.open(); return g; };
 const lying = (g, e) => [...g.run.marks.dead()].includes(e), mark = (g, kind) => g.run.marks.list.filter((m) => m.kind === kind), touch = (g, p, y = 0.3) => { const q = g.ctx.stage.toScreen({ x: p.x, y, z: p.z }); g.ctx.input.sim.tap(q.x, q.y); };
 const wait = (g, max, until) => play(g, null, { max, until });
@@ -38,7 +38,7 @@ test('whoever begins again after his death is somebody else: that is all he is t
 test('what happened is told once a life, before anything moves; she bends over him, and what she gave off waits at the way out', async () => {
   for (const depart of HIDES) {
     const g = makeGame({ meta: known }), { hero, ui, stage } = g.ctx, her = () => (stage.stood || []).filter((s) => s.id === 'lady_wake'); let over; ui.telling = new Promise((ok) => { over = ok; }); g.run.tells = true; g.run.prepare({ seed: 5, depart }); g.run.open(); await wait(g, 1);
-    const told = () => ui.log.filter((l) => l === 'tale').length; assert.equal(told(), 1); assert.equal(g.run.state, 'ready'); assert.equal(her().length, 0, 'not before the end of it'); over(); await wait(g, 0.5); const [w] = her(), [l] = stage.pales; assert.ok(w && !w.gone, depart); const d = Math.hypot(w.x - hero.x, w.z - hero.z); assert.ok(d > 0.6 && d < 1.8, `${depart}: ${d.toFixed(2)} m from him`); assert.ok(l.lit > 0.5);
+    const told = () => ui.log.filter((l) => l === 'tale').length; assert.equal(told(), 1); assert.equal(g.run.state, 'ready'); assert.equal(her().length, 0, 'not before the end of it'); over(); await wait(g, 0.5); const [w] = her(), [l] = stage.pales; assert.ok(w && !w.gone, depart); const at = g.ctx.build.marks.grave || hero, d = Math.hypot(w.x - at.x, w.z - at.z); assert.ok(d > 0.6 && d < 1.8, `${depart}: ${d.toFixed(2)} m from him`); assert.ok(l.lit > 0.5);
     await wait(g, 12, () => awake(g)); assert.ok(w.gone, 'when he moves there is nobody'); await wait(g, 12, () => Math.hypot(l.pos.x - g.ctx.build.exits[0].x, l.pos.z - g.ctx.build.exits[0].z) < 1.2); const [out] = g.ctx.build.exits; assert.ok(Math.hypot(l.pos.x - out.x, l.pos.z - out.z) < 1.2, `${depart}: her light has not gone there`); assert.ok(!l.gone);
     hero.auto = null; hero.place(out.x, out.z + 3, Math.PI); await wait(g, 3, () => l.gone); assert.ok(l.gone, 'and nobody ever stands in it'); assert.equal(told(), 1); assert.equal(her().length, 1); g.dispose();
   }

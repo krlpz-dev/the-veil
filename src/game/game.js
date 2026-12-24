@@ -15,6 +15,7 @@ import { Magic } from './magic.js';
 import { Mind } from './mind.js';
 import { Wounds } from './wounds.js';
 import { Juice } from './juice.js';
+import { Scrapes } from './scrapes.js';
 import { Trace } from '../ui/trace.js';
 import { Dog } from '../actors/dog.js';
 import { Run } from './run.js';
@@ -47,7 +48,7 @@ export class Game {
     ctx.hero = new Player(ctx);
     ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.magic = new Magic(ctx); ctx.mind = new Mind(ctx); ctx.wounds = new Wounds(ctx);
     ctx.director = new kit.Director(ctx);
-    this.juice = new Juice(this); this.trace = new Trace(ctx);
+    this.juice = new Juice(this); this.trace = new Trace(ctx); ctx.scrapes = new Scrapes(this);
     this.run = ctx.run = new Run(this); this.chronicle = new Chronicle(ctx, ctx.profile);
     ctx.ui.who = this.who(); ctx.ui.calm = () => this.run.playing && !(ctx.director.engaged > 0);
     this.off = [

@@ -875,6 +875,80 @@
       "name": "A page on a lectern, behind a low wall.",
       "lines": []
     },
+    "crypte_gisants": {
+      "name": "Stone figures, lying on their tombs.",
+      "lines": []
+    },
+    "crypte_cierges": {
+      "name": "One candle for each person of the village. Most of them have gone out.",
+      "lines": [
+        "One candle for each person of the village, and three of them still burn."
+      ]
+    },
+    "crypte_ossuaire": {
+      "name": "Bones, sorted by size. The black ones have been set aside.",
+      "lines": [
+        "Bones sorted by size, with a few black ones set aside."
+      ]
+    },
+    "crypte_dalle": {
+      "name": "The lid of a tomb, turned over. It has been scratched from the inside.",
+      "lines": [
+        "The lid of the tomb is turned over, and scratched from the inside."
+      ]
+    },
+    "crypte_bieres": {
+      "name": "Coffins that nobody has carried any further.",
+      "lines": []
+    },
+    "crypte_linceuls": {
+      "name": "Benches of stone, and the dead under their shrouds.",
+      "lines": []
+    },
+    "crypte_urnes": {
+      "name": "Urns, along the wall.",
+      "lines": []
+    },
+    "crypte_racines": {
+      "name": "Roots that have come down through the vault.",
+      "lines": []
+    },
+    "crypte_grille": {
+      "name": "An iron gate, and tombs behind it.",
+      "lines": []
+    },
+    "crypte_pelle": {
+      "name": "A spade and a lantern, beside an open tomb.",
+      "lines": []
+    },
+    "crypte_refuge": {
+      "name": "Somebody has lived down here for a while.",
+      "lines": []
+    },
+    "crypte_muree": {
+      "name": "A doorway, walled up not long ago.",
+      "lines": [
+        "A new wall in an old corridor, with the mark of a hand in its mortar."
+      ]
+    },
+    "crypte_chapelle": {
+      "name": "A low chapel. A few benches before an altar.",
+      "lines": []
+    },
+    "crypte_eboulis": {
+      "name": "Part of the vault has fallen in, and the night comes through.",
+      "lines": []
+    },
+    "crypte_fosse": {
+      "name": "A grave that is not deep, and somebody who gets out of it.",
+      "lines": [
+        "Whoever buried you was weeping, or in a hurry."
+      ]
+    },
+    "crypte_pupitre": {
+      "name": "A lectern among the tombs.",
+      "lines": []
+    },
     "ruines_colonnade": {
       "name": "Two rows of columns, and a statue without a head.",
       "lines": []
@@ -1088,6 +1162,14 @@
     "feu_vigie": {
       "name": "A small fire under an iron basket. The large one has not been lit.",
       "lines": []
+    },
+    "feu_planches": {
+      "name": "A fire of coffin boards. Somebody sits there.",
+      "lines": []
+    },
+    "feu_tombes": {
+      "name": "A fire between two tombs, and one who leans against the stone.",
+      "lines": []
     }
   },
   "DEEPER": [
@@ -1142,6 +1224,7 @@
       "Something is following your tracks.",
       "Something is coming."
     ],
+    "below": "The candles are going out behind you.",
     "fire": "They are waiting outside the light.",
     "knows": [
       "He already knows this blow.",
@@ -2995,6 +3078,10 @@
       "name": "The Cliffs",
       "line": "See every place of the cliffs."
     },
+    "crypte_all": {
+      "name": "The Crypts",
+      "line": "See every place of the crypts."
+    },
     "ruines_all": {
       "name": "The Ruins",
       "line": "See every place of the ruins."
@@ -3323,6 +3410,22 @@
       "falaises_marches": "The Steps in the Rock",
       "falaises_dos": "The Shape in the Grass",
       "falaises_pupitre": "The Reading in the Wind",
+      "crypte_gisants": "The Effigies",
+      "crypte_cierges": "The Room of Candles",
+      "crypte_ossuaire": "The Ossuary",
+      "crypte_dalle": "The Scratched Lid",
+      "crypte_bieres": "The Coffins",
+      "crypte_linceuls": "The Shrouds",
+      "crypte_urnes": "The Urns",
+      "crypte_racines": "The Roots",
+      "crypte_grille": "The Iron Gate",
+      "crypte_pelle": "The Spade and the Lantern",
+      "crypte_refuge": "The Shelter Below",
+      "crypte_muree": "The Walled-Up Door",
+      "crypte_chapelle": "The Low Chapel",
+      "crypte_eboulis": "The Fallen Vault",
+      "crypte_fosse": "The Shallow Grave",
+      "crypte_pupitre": "The Reading Underground",
       "ruines_colonnade": "The Colonnade",
       "ruines_tour": "Half a Tower",
       "ruines_table": "The Table for Six",
@@ -3373,6 +3476,8 @@
       "feu_marmite": "The Pot",
       "feu_abri": "The Fire by the Hut",
       "feu_vigie": "The Fire of the Lookout",
+      "feu_planches": "The Fire of Boards",
+      "feu_tombes": "The Fire between the Tombs",
       "cour_boss": "The Last Courtyard"
     },
     "title": "Grimoire",
@@ -3407,6 +3512,7 @@
       "foret": "The Forest",
       "village": "The Village",
       "falaises": "The Cliffs",
+      "crypte": "The Crypts",
       "ruines": "The Ruins",
       "cour": "The Castle",
       "fires": "The Fires",
@@ -3541,7 +3647,9 @@
         "line": "Men on their knees before a circle whose centre has been scratched out."
       }
     },
-    "tabs": { "places": "Places" },
+    "tabs": {
+      "places": "Places"
+    },
     "account": {
       "enter": "Sign in with Google",
       "without": "Continue without signing in",

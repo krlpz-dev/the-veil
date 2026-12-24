@@ -89,6 +89,12 @@ export function onFloor(x, z, world) {
   return false;
 }
 // Height of the ground: the forest goes on in the dark, the ruins do not.
+// What stands at this point and is at least that high there, or null.
+export function solidAt(x, z, high, w) {
+  const { S, sg } = w, i = Math.floor(x) - w.x0, j = Math.floor(z) - w.z0; if (i < 0 || j < 0 || i >= w.nx || j >= w.nz) return null; const c = j * w.nx + i;
+  for (let q = sg.start[c]; q < sg.start[c + 1]; q++) { const n = sg.list[q], o = n * 6; if (S[o + 5] >= high && !w.solids[n].off && segDist(x, z, S[o], S[o + 1], S[o + 2], S[o + 3]) < S[o + 4]) return w.solids[n]; }
+  return null;
+}
 export function floorAt(x, z, world) { return !world.abyss || onFloor(x, z, world) ? 0 : -Infinity; }
 
 // Nearest point of the outline of the floor. out: { x, z, d, inside }

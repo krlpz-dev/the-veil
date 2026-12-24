@@ -1,0 +1,20 @@
+import { reads } from './reach.js';
+import { longAgo } from '../data/seldom.js';
+
+// What he sees of a country before he is in it: a painting, in the dark between two places. Once in a life, never where he woke, and not again before many other lives.
+const DOORS = { crypte: 'crypte' };                                              // the country, and what it is painted on (src/data/scenes.json)
+export class Threshold {
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.reset(); }
+  reset() { this.been = new Set(); this.art = null; }
+  may(art) { return this.run.tried || longAgo(this.ctx.meta, 'door.' + art); }
+  // It is fetched one place ahead: nobody waits in front of a black picture.
+  enter(build) {
+    const { been, run, ctx: { ui, kit } } = this, art = DOORS[build.biome]; this.art = art && been.size && !been.has(build.biome) && this.may(art) ? art : null; been.add(build.biome);
+    for (const x of build.exits || []) { const to = kit.nextNode?.(run.plan, x)?.biome; if (DOORS[to] && !been.has(to) && this.may(DOORS[to])) ui.brings?.(DOORS[to]); }
+  }
+  // Behind it he is there already, and nobody has seen him yet. The other paintings (views.js) wait for another time.
+  *opens() {
+    const { run, art } = this, { hero, ui, kit } = this.ctx; if (!art) return; this.art = null; run.keeps('door.' + art); if (!run.tried) run.g.remember(kit.meta.rests);
+    yield* reads(run, ui.vision({ art, pace: 'door' }), () => hero.alive && hero.phase === 'free'); run.views.since = 0; run.views.here = true;
+  }
+}

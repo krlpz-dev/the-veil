@@ -23,6 +23,7 @@
 //   drops   water that falls far down, between stones           water   somebody comes out of it with his clothes on         rope    wet hemp under a weight
 //   beam    in a house that has been burning since the day before, one more of them gives way
 //   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
+//   counts  under the ground, further on, somebody says one number after the other: one hears that he counts, never how far he has got
 const IRON = [[392, 0.8, 0.05], [731, 1, 0.04], [1180, 0.8, 0.028], [2040, 0.5, 0.016], [3350, 0.25, 0.009]];
 const STEEL = [[1980, 0.5, 0.045], [3270, 0.9, 0.032], [4840, 0.7, 0.02], [6900, 0.4, 0.011]], POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
   BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
@@ -223,6 +224,19 @@ const MAKE = {
   water(d, dur, sr, rnd) {
     const n = Math.round(dur * sr), go = (k, p) => Math.min(1, k * 26) * (1 - k) ** p; rub(d, 0, n, sr, 380, 2400, 70, (k) => 1.2 * go(k, 2.2), rnd); rub(d, 0, n, sr, 2400, 7000, 26, (k) => 0.42 * go(k, 1.5), rnd);
     for (let k = 0; k < 30 + dur * 50; k++) { const u = rnd() ** 1.5; drop(d, Math.round(u * n), sr, 360 + rnd() ** 2 * 2600, (0.10 + rnd() * 0.24) * (1 - u * 0.6), 0.005 + rnd() * 0.012); }
+  },
+  // Low, always at the same pace, and each number falls a little. What comes back from the stone is louder than he is.
+  counts(d, dur, sr, rnd) {
+    const own = 0.96 + rnd() * 0.08, MOUTHS = [[[560, 1, 0.0042], [1010, 0.62, 0.0032], [2380, 0.16, 0.002]], [[330, 1, 0.006], [880, 0.5, 0.0036], [2240, 0.08, 0.002]], [[290, 1, 0.007], [2050, 0.3, 0.0024], [2700, 0.16, 0.002]], [[450, 1, 0.005], [1720, 0.42, 0.0026], [2480, 0.18, 0.002]], [[660, 1, 0.004], [1120, 0.7, 0.003], [2500, 0.14, 0.002]]];
+    let was = -1; for (let t = 0.05; t < dur - 1.1; t += 0.86 * (0.97 + rnd() * 0.06)) {
+      const two = rnd() < 0.35; let at = t; for (let i = 0; i < (two ? 2 : 1); i++) {
+        let v = (rnd() * MOUTHS.length) | 0; if (v === was) v = (v + 1) % MOUTHS.length; was = v; const len = two ? 0.16 + i * 0.05 : 0.27 + rnd() * 0.07, a = Math.round(at * sr), hz = (i ? 97 : 108) * own * (0.985 + rnd() * 0.03);
+        rub(d, a, Math.round(0.045 * sr), sr, 900, 3400, 14, (k) => 0.3 * (1 - k), rnd); croak(d, a + Math.round(0.02 * sr), Math.round(len * sr), sr, (k) => hz * (1.03 - 0.17 * k), (k) => Math.min(1, k * 8) * (1 - k) ** 0.75, MOUTHS[v], 0.5, rnd); at += len + 0.025;
+      }
+    }
+    const x = Float32Array.from(d), n = d.length, wet = new Float32Array(n); for (const [s, g] of [[0.0497, 0.80], [0.0571, 0.785], [0.0673, 0.765], [0.0743, 0.75]]) { const m = Math.round(s * sr), b = new Float32Array(m); let low = 0; for (let i = 0, j = 0; i < n; i++, j = j + 1 === m ? 0 : j + 1) { const y = b[j]; low += (y - low) * 0.42; b[j] = x[i] + low * g; wet[i] += y * 0.25; } }
+    for (const s of [0.0113, 0.0037]) { const m = Math.round(s * sr), b = new Float32Array(m); for (let i = 0, j = 0; i < n; i++, j = j + 1 === m ? 0 : j + 1) { const y = b[j] - 0.6 * wet[i]; b[j] = wet[i] + 0.6 * y; wet[i] = y; } }
+    let y = 0; for (let i = 0; i < n; i++) { y += (x[i] * 0.34 + wet[i] - y) * 0.52; d[i] = y; }
   },
   rope(d, dur, sr, rnd) { const f = 0.9 + rnd() * 0.2; croak(d, 0, Math.round(dur * sr), sr, (k) => 19 + 24 * Math.sin(Math.PI * Math.min(1, k * 1.2)), (k) => hump(0.7)(k), [[395 * f, 1, 0.008], [810 * f, 0.9, 0.005], [1460 * f, 0.5, 0.003]], 1.1, rnd); },
   beam(d, dur, sr, rnd) {

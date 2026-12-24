@@ -123,6 +123,16 @@ export function simplify(path, tol, closed = false) {
   return path.filter((_, i) => keep[i]);
 }
 
+// The outline of what was cut square, once its corners are given back to it: the grid it is read from had blunted them.
+export function squared(ring, reach = 0.42) {
+  const n = ring.length, out = ring.map((p) => p.slice()), gone = new Set(), long = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]) > reach, flat = (p, q) => long(p, q) && Math.abs(p[1] - q[1]) < 0.02, up = (p, q) => long(p, q) && Math.abs(p[0] - q[0]) < 0.02;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, p = ring[(i + n - 1) % n], a = ring[i], b = ring[j], q = ring[(i + 2) % n]; if (long(a, b)) continue;
+    if (flat(p, a) && up(b, q)) out[i] = [b[0], a[1]]; else if (up(p, a) && flat(b, q)) out[i] = [a[0], b[1]]; else continue; gone.add(j);
+  }
+  return out.filter((_, i) => !gone.has(i));
+}
+
 // ---------------------------------------------------------------- shapes as signed distances (negative inside)
 // Each one knows the box outside which it does not matter, so that only a few cells are touched.
 const boxed = (cx, cz, r, fn) => { fn.box = [cx - r - 2.2, cz - r - 2.2, cx + r + 2.2, cz + r + 2.2]; return fn; };

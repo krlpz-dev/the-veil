@@ -22,7 +22,7 @@ SIZE = 1536                                                            # they ar
 CACHE = '/tmp/env_tiles'
 
 # how: 'weave' (any angle), 'pave' (the painted stones laid again, one by one, on an irregular grid), 'blocks' (masonry, stone by stone),
-#      'fold' (painting without repetition: only its edges are joined)
+#      'fold' (painting without repetition: only its edges are joined), 'whole' (its edges meet already)
 # of: [(painting, period in px, metres of one period, share)]. m: metres of the tile. kind: how the relief is read.
 # lum, sat, tint, contrast: values. bump: slopes. rough: [low places, high places], shine: it is kept point by point (stones, water), otherwise one value. cell: usual stone size, bevel: its worn edge, in texels.
 # tight: (texels won by the stones on the joints, how far they are stretched for it). joint: height of the joints, 0..1.
@@ -52,6 +52,8 @@ GROUNDS = {
     # the cliffs, and the caves under them
     'turf':    dict(how='weave', m=8.0, of=[('turf', 1024, 3.2, 1)], cover=3.0, r=.9, kind='soft', lum=.25, sat=.62, bump=1.2, rough=(.95, .82), contrast=1.1, sharp=.5, flat=.8, tint=(.97, 1, 1)),
     'rock':    dict(how='weave', m=8.0, of=[('cave_floor', 2048, 7.4, 1)], cover=2.6, r=1.25, kind='rock', lum=.24, sat=.55, bump=1.35, rough=(.95, .7), shine=True, contrast=1.08, sharp=.5, flat=.75),
+    # the crypts: people lie under every slab
+    'tombs':   dict(how='whole', m=8.0, of=[('tombs', 0, 8.0, 1)], kind='stone', cell=44, bevel=3, joint=.34, lum=.26, sat=.5, bump=1.1, rough=(.95, .6), shine=True, contrast=1.04, sharp=.5, flat=.6, tint=(.97, 1.01, .97)),
 }
 WALLS = {
     'wall':    dict(how='blocks', m=7.6, of=[('wall', 1024, 4.1, 1)], course=.42, kind='stone', lum=.29, sat=.75, bump=1.15, rough=(.95, .8), cell=16, bevel=3.4, joint=.2,
@@ -61,6 +63,7 @@ WALLS = {
     'cliff':   dict(how='fold', m=7.5, of=[('cliff', 0, 9.6, 1)], over=.2, kind='rock', lum=.24, sat=.7, bump=1.5, rough=(.95, .85)),
     'daub':    dict(how='fold', m=4.2, of=[('daub', 0, 5.4, 1)], over=.2, kind='rock', lum=.27, sat=.7, bump=1.25, rough=(.95, .88)),
     'basalt':  dict(how='fold', m=8.0, of=[('basalt', 0, 9.4, 1)], over=.16, kind='rock', lum=.23, sat=.55, bump=1.5, rough=(.95, .8)),
+    'niches':  dict(how='whole', m=7.6, of=[('crypt_wall', 0, 7.6, 1)], kind='rock', lum=.25, sat=.62, bump=1.25, rough=(.95, .8), contrast=1.05, sharp=.5, flat=.35),
 }
 
 
@@ -266,7 +269,19 @@ def folded(g, raw):
     return cv2.resize(t, (SIZE, SIZE), interpolation=cv2.INTER_AREA)
 
 
-REV = dict(weave=1, pave=2, blocks=2, fold=1)                          # to change with the code of env_weave and env_lay: forgets what was kept
+def whole(g, raw):
+    """A painting that was made to repeat: only the few pixels on its seams are brought together."""
+    s = load(os.path.join(raw, g['of'][0][0] + '.png'), False)
+    for ax in (0, 1):
+        s = np.swapaxes(s, 0, ax).copy()
+        for j in range(8):
+            k, x, y = .5 * (1 - j / 8), s[j].copy(), s[-1 - j].copy()
+            s[j], s[-1 - j] = x * (1 - k) + y * k, y * (1 - k) + x * k
+        s = np.swapaxes(s, 0, ax)
+    return cv2.resize(np.ascontiguousarray(s), (SIZE, SIZE), interpolation=cv2.INTER_AREA)
+
+
+REV = dict(weave=1, pave=2, blocks=2, fold=1, whole=1)                          # to change with the code of env_weave and env_lay: forgets what was kept
 KEYS = ('how', 'm', 'of', 'cover', 'r', 'calm', 'hue', 'stone', 'cell', 'course', 'grid', 'soil', 'weeds', 'over', 'rows', 'lay', 'upright')
 
 
@@ -279,8 +294,8 @@ def finished(name, raw, seed=7):
     def go():
         rng = np.random.default_rng(seed + 100)
         ppm = SIZE / g['m']
-        if g['how'] == 'fold':
-            return folded(g, raw), None
+        if g['how'] in ('fold', 'whole'):
+            return (folded if g['how'] == 'fold' else whole)(g, raw), None
         t, lab, dist = cached(('base', REV[g['how']], seed, SIZE, [g.get(k) for k in KEYS], [stamp(raw, o[0]) for o in g['of']], [GROUNDS[k] for k in (g.get('soil'),
                               (g.get('weeds') or [0])[0]) if k]), lambda: composed(name, g, raw, seed))
         if lab is None and g.get('worn'):

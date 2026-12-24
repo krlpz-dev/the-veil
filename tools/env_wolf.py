@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The white wolf that sleeps on the ledge (src/game/ledge.js), cut out of the picture Karl made of the castle of the scholars.
+"""The white wolf that sleeps on the ledge (src/game/ledge.js), cut out of the picture of the castle of the scholars.
 It takes a free corner of the sheet of the cliffs: nothing else of it moves. Run again after env_lands.py, which does not know it.
    python3 tools/env_wolf.py <the picture> public/assets/env"""
 import json

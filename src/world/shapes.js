@@ -1,6 +1,7 @@
 // How much room every painted object takes, in metres at scale 1. Used only to compose and to collide; pictures come from env.json.
 // w: painted width. foot: radius kept free of other objects. crown: [half width, from, to, shift] = the mass that hides the ground behind it,
 // thin: how much of it stops the eye. seg: [dx, dz, r] half length of a long thing as it lies on the ground (mirrored with it).
+// mid: where the middle of what stops a body is, from the foot of the picture: a tomb is painted from the corner that is nearest to us.
 // box: the four corners of a whole house on the ground, [dx, dz], the nearest one first, then the one on its right: nobody gets in.
 import { PROPS } from '../data/props.js';
 
@@ -75,6 +76,14 @@ const MORE = {
   desk: { h: 1, solid: 0.45, cast: 0.2, w: 1.2, foot: 0.6 }, mat: { h: 0.15, solid: 0, cast: 0, w: 1.75, foot: 0.6 }, table_tea: { h: 0.55, solid: 0.4, cast: 0.1, w: 1.1, foot: 0.52 }, hearth_round: { h: 0.5, solid: 1.2, cast: 0, w: 2.5, foot: 1.25 }, pillar: { h: 3.6, solid: 0.42, cast: 0.4, w: 0.98, foot: 0.5 }, window_pale: { h: 2.6, solid: 0, cast: 0, w: 1.5, foot: 0 },
   wolf_white: { h: 0.5, solid: 0.45, cast: 0.3, w: 1.62, foot: 0.75, seg: [0.42, -0.04, 0.3] }, man_outline: { h: 0.05, solid: 0, cast: 0, w: 1.43, foot: 0.75 }, cairn_high: { h: 1.6, solid: 0.36, cast: 0.5, w: 2.25, foot: 0.95, seg: [0.6, 0, 0.36], crown: [0.5, 0, 1.6] }, menhir: { h: 2.8, solid: 0.5, cast: 0.45, w: 1.35, foot: 0.6, crown: [0.5, 0, 2.8] }, hawthorn: { h: 2.9, solid: 0.2, cast: 0.2, w: 3.1, foot: 0.7, crown: [1.3, 1.1, 2.9, 1.1], thin: 0.5 },
   heather: { h: 0.5, solid: 0, cast: 0, w: 1.6, foot: 0.55 }, firebasket: { h: 2.3, solid: 0.26, cast: 0.14, w: 0.8, foot: 0.4 }, spyglass: { h: 1.8, solid: 0.26, cast: 0.1, w: 0.98, foot: 0.45 },
+  // under the ground: what the dead were given, what has come down through the vault, and what somebody has taken out again
+  bier: { h: 1, solid: 0.3, cast: 0.3, w: 1.95, foot: 0.75, seg: [0.58, -0.27, 0.3], mid: [0.25, -0.33] }, coffin_open: { h: 0.5, solid: 0.27, cast: 0.2, w: 2.3, foot: 0.9, seg: [0.55, -0.42, 0.27], mid: [-0.07, -0.66] },
+  gisant: { h: 1.1, solid: 0.44, cast: 0.45, w: 2.35, foot: 1, seg: [0.48, -0.34, 0.44], mid: [0.18, -0.48] }, shroud_bench: { h: 0.8, solid: 0.28, cast: 0.25, w: 2.1, foot: 0.85, seg: [0.58, -0.34, 0.28], mid: [0.24, -0.36] },
+  bone_stack: { h: 1, solid: 0.5, cast: 0.4, w: 1.35, foot: 0.65, mid: [0, -0.2] }, urns: { h: 0.95, solid: 0.4, cast: 0.3, w: 1.1, foot: 0.52, mid: [0, -0.16] }, wax_altar: { h: 1.2, solid: 0.48, cast: 0.4, w: 1.3, foot: 0.65, mid: [0, -0.25] },
+  grave_gate: { h: 2.1, solid: 0.14, cast: 0.06, w: 2.75, foot: 0.9, seg: [0.9, 0.7, 0.14], crown: [1.1, 0, 1.9], thin: 0.35, dark: 0.4 }, vault_pillar: { h: 2.6, solid: 0.33, cast: 0.34, w: 1.36, foot: 0.5, crown: [0.4, 0, 2.6, 0.12], mid: [0, -0.12] },
+  root_mass: { h: 2, solid: 0.7, cast: 0.45, w: 2.7, foot: 1.05, crown: [0.6, 0, 2], mid: [0, -0.4] }, slab_pushed: { h: 0.45, solid: 0.46, cast: 0.1, w: 2.55, foot: 1.1, seg: [0.5, -0.41, 0.46], mid: [0.1, -0.42] },
+  spade_lantern: { h: 1, solid: 0.26, cast: 0, w: 1.7, foot: 0.65 }, bones_black: { h: 0.1, solid: 0, cast: 0, w: 0.8, foot: 0.3 }, skull_black: { h: 0.1, solid: 0, cast: 0, w: 0.68, foot: 0.25 }, lid_worn: { h: 0.15, solid: 0, cast: 0, w: 1.85, foot: 0.75 },
+  bricked: { h: 2.15, solid: 0, cast: 0, w: 0.9, foot: 0.45 }, bricked_open: { h: 2.15, solid: 0, cast: 0, w: 0.9, foot: 0.45 }, ...Object.fromEntries(['pit', 'pit_full', 'pit_left'].map((k) => [k, { h: 0.1, solid: 0.46, cast: 0, w: 2.64, foot: 1.1, seg: [0.5, -0.41, 0.46] }])),
   // the two halves of a well, for whoever comes out of it: what stops one is said where they are put
   well_deep: { h: 0.6, solid: 0, cast: 0, w: 1.85, foot: 0 }, well_front: { h: 0.6, solid: 0, cast: 0, w: 1.83, foot: 0 },
   // hung on a wall: painted from the front, anchor in the middle of the bottom edge

@@ -84,7 +84,7 @@ export class Hunt {
   begin(pack = null) {
     const { ctx, run } = this; this.state = 'sign'; this.k = 0; this.waited = 0; this.other = null; this.cried = false; this.pack = pack || this.muster(run.regard.level); this.habit.tell(this.mind); this.fetch();
     const q = this.behind(); run.omens.flight(Math.round(lerp(8, 13, this.rng.next())), q.x, q.z); ctx.ui?.buzz?.([14, 90, 22]);
-    if (this.n === 0 || this.rng.chance(0.3)) this.line = this.rng.pick(HUNT.signs);
+    if (this.n === 0 || this.rng.chance(0.3)) this.line = this.rng.pick(ctx.build.floor?.under ? [HUNT.below, ...HUNT.signs.slice(1)] : HUNT.signs);
     this.n++; ctx.bus.emit('hunt', { state: 'sign', pack: this.pack });
   }
   // Their bodies, before they are needed. A slow network: they are a little late.

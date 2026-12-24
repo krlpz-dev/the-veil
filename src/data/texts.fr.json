@@ -826,6 +826,64 @@
     "falaises_pupitre": {
       "lines": []
     },
+    "crypte_gisants": {
+      "lines": []
+    },
+    "crypte_cierges": {
+      "lines": [
+        "Un cierge par habitant du village, et trois brûlent encore."
+      ]
+    },
+    "crypte_ossuaire": {
+      "lines": [
+        "Des os rangés par taille, et quelques-uns, noirs, mis à part."
+      ]
+    },
+    "crypte_dalle": {
+      "lines": [
+        "Le couvercle de la tombe est retourné, et griffé de l’intérieur."
+      ]
+    },
+    "crypte_bieres": {
+      "lines": []
+    },
+    "crypte_linceuls": {
+      "lines": []
+    },
+    "crypte_urnes": {
+      "lines": []
+    },
+    "crypte_racines": {
+      "lines": []
+    },
+    "crypte_grille": {
+      "lines": []
+    },
+    "crypte_pelle": {
+      "lines": []
+    },
+    "crypte_refuge": {
+      "lines": []
+    },
+    "crypte_muree": {
+      "lines": [
+        "Un mur neuf dans un vieux couloir, dont le mortier garde la marque d’une main."
+      ]
+    },
+    "crypte_chapelle": {
+      "lines": []
+    },
+    "crypte_eboulis": {
+      "lines": []
+    },
+    "crypte_fosse": {
+      "lines": [
+        "Celui qui vous a enterré pleurait, ou se dépêchait."
+      ]
+    },
+    "crypte_pupitre": {
+      "lines": []
+    },
     "ruines_colonnade": {
       "lines": []
     },
@@ -988,6 +1046,12 @@
     },
     "feu_vigie": {
       "lines": []
+    },
+    "feu_planches": {
+      "lines": []
+    },
+    "feu_tombes": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -1042,6 +1106,7 @@
       "Quelque chose suit vos traces.",
       "Quelque chose approche."
     ],
+    "below": "Les bougies s’éteignent derrière vous.",
     "fire": "Ils attendent hors de la lumière.",
     "knows": [
       "Il connaît déjà ce coup.",
@@ -2895,6 +2960,10 @@
       "name": "Les falaises",
       "line": "Voir tous les lieux des falaises."
     },
+    "crypte_all": {
+      "name": "Les cryptes",
+      "line": "Voir tous les lieux des cryptes."
+    },
     "ruines_all": {
       "name": "Les ruines",
       "line": "Voir tous les lieux des ruines."
@@ -3223,6 +3292,22 @@
       "falaises_marches": "Les marches dans la roche",
       "falaises_dos": "La trace dans l’herbe",
       "falaises_pupitre": "La lecture en plein vent",
+      "crypte_gisants": "Les gisants",
+      "crypte_cierges": "La salle des cierges",
+      "crypte_ossuaire": "L’ossuaire",
+      "crypte_dalle": "La dalle griffée",
+      "crypte_bieres": "Les cercueils",
+      "crypte_linceuls": "Les linceuls",
+      "crypte_urnes": "Les urnes",
+      "crypte_racines": "Les racines",
+      "crypte_grille": "La grille",
+      "crypte_pelle": "La pelle et la lanterne",
+      "crypte_refuge": "L’abri sous terre",
+      "crypte_muree": "La porte murée",
+      "crypte_chapelle": "La chapelle basse",
+      "crypte_eboulis": "La voûte tombée",
+      "crypte_fosse": "La fosse peu profonde",
+      "crypte_pupitre": "La lecture sous terre",
       "ruines_colonnade": "La colonnade",
       "ruines_tour": "La moitié de tour",
       "ruines_table": "La table pour six",
@@ -3273,6 +3358,8 @@
       "feu_marmite": "La marmite",
       "feu_abri": "Le feu près de l’abri",
       "feu_vigie": "Le feu du guetteur",
+      "feu_planches": "Le feu de planches",
+      "feu_tombes": "Le feu entre les tombes",
       "cour_boss": "La dernière cour"
     },
     "title": "Grimoire",
@@ -3307,6 +3394,7 @@
       "foret": "La forêt",
       "village": "Le village",
       "falaises": "Les falaises",
+      "crypte": "Les cryptes",
       "ruines": "Les ruines",
       "cour": "Le château",
       "fires": "Les feux",
@@ -3441,7 +3529,9 @@
         "line": "Des hommes à genoux devant un cercle, dont le centre a été gratté."
       }
     },
-    "tabs": { "places": "Lieux" },
+    "tabs": {
+      "places": "Lieux"
+    },
     "account": {
       "enter": "Se connecter avec Google",
       "without": "Continuer sans connexion",

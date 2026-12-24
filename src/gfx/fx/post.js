@@ -6,7 +6,7 @@ import { noiseTexture } from './noise.js';
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
-uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke; uniform float uDusk;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 a bird), seconds, where in the noise
+uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke; uniform float uDusk;                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 a bird, 5 a candle), seconds, where in the noise
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
@@ -60,8 +60,16 @@ vec3 bird(vec3 c, float go) {
   float body = .062 * sqrt(clamp(1. - pow((p.y - .02) / .33, 2.), 0., 1.)) - x, tail = min(p.y + .46, -.10 - p.y) > 0. ? .035 + (-.10 - p.y) * .30 - x : -1.;
   float in_ = max(max(wing, body), tail), k = smoothstep(-.012, .05, in_) * .93; return mix(c * (1. - .30 * smoothstep(0., 1., near)), uAir, max(k, smoothstep(.80, .98, near)));
 }
+// A candle goes out, and a moment later another one is lit, somewhere else. go: 0 to 1 on the way in, 1 to 2 on the way out.
+vec3 candle(vec3 c, float go) {
+  float out_ = step(1., go), k = 1. - abs(go - 1.), t = uPass.z * 1.9 + uPass.w * 7.; vec2 p = (vUv - uGazeS.xy - out_ * vec2((uPass.w - .5) * .34, .13) * smoothstep(0., 1., k)) * vec2(uGazeS.w, 1.12);
+  float shakes = texture2D(uNoise, vec2(t, uPass.w)).r + texture2D(uNoise, vec2(t * 2.7, uPass.w + .4)).g - 1., grain = texture2D(uNoise, (floor(vUv * uSrcSize) + .5) / uSrcSize * vec2(uGazeS.w, 1.) * 2.2 + uPass.w).b - .5;
+  float far = mix(1.55, -.16, out_ > .5 ? pow(k, .55) : k) + shakes * .55 * smoothstep(.0, .35, k) + grain * .16, l = clamp(1.15 - length(p) / max(far, .001), 0., 1.) * step(.001, far), lit = floor(l * 5. + dots(floor(vUv * uSrcSize)) * .9) / 5.;
+  float w = smoothstep(.05, .7, k); return mix(uAir, mix(c, c * vec3(1.22, 1., .72) + dot(c, vec3(.33)) * vec3(.24, .12, .02), w) , mix(1., min(lit * 1.25, 1.), smoothstep(0., .18, k)) * (1. - smoothstep(.90, 1., k)));
+}
 // He walks out of one country and into the next. It comes from ahead, over him, and goes back ahead of him: always from the top of the picture.
 vec3 through(vec3 c, float r) {
+  if (uPass.y > 4.5) return candle(c, uPass.x);
   if (uPass.y > 3.5) return bird(c, uPass.x);
   if (uPass.y > 2.5) return smoke(c, uPass.x);
   if (uPass.y > 1.5) return mix(c, uAir, dark(uPass.x, r));
@@ -130,7 +138,7 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`;
 
-const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'bird'], TURNS = ['smoke', 'bird'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
+const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'bird', 'candle'], TURNS = ['smoke', 'bird', 'candle'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
     this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js

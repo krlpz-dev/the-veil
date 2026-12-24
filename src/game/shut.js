@@ -66,7 +66,7 @@ export class Walled extends Shut {
   }
   // What there is under the wall is known before he answers: the painting shows it.
   page() { const { things } = this.me.ctx, { run } = this.me; if (this.gift === undefined) { const l = FLAT.filter((id) => RELICS[id] && !run.offered.has(id) && !things.has(id)); this.gift = l.length ? run.rng.pick(l) : null; } return { gift: this.gift ? `plate_${this.gift}` : 'large/purse' }; }
-  turns(how) { this.here = false; if (how !== 'yes') return; this.sprite.id = 'walled_open'; this.me.ctx.stage.fx.dust({ x: this.me.at.x, y: 0.4, z: this.z + 0.3 }, 0.8, 12); if (!this.me.mark?.mine) for (const [name, rate] of [['knock', 0.5], ['earth', 0.7]]) this.sound(name, { dur: 0.6, gain: 0.8, rate }); }
+  turns(how) { this.here = false; if (how !== 'yes') return; this.sprite.id += '_open'; this.me.ctx.stage.fx.dust({ x: this.me.at.x, y: 0.4, z: this.z + 0.3 }, 0.8, 12); if (!this.me.mark?.mine) for (const [name, rate] of [['knock', 0.5], ['earth', 0.7]]) this.sound(name, { dur: 0.6, gain: 0.8, rate }); }
   *ends(how) {
     const { run, at } = this.me, p = { x: at.x, z: at.z }; if (how === 'yes') {
       this.comes(); if (!this.alive) { yield 0.2; return; } yield STEPS; if (!this.one || this.dead) return; yield* run.marks.gives({ coins: KEPT[0] + Math.floor(run.rng.next() * KEPT[1]) }, p); yield 0.7; if (!this.dead) yield* run.marks.offers(offer(run, 1, { weapon: 0.55 }), { ...p, high: 1.05 }); this.one.leaves = true; return;

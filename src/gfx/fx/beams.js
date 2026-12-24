@@ -12,9 +12,9 @@ ${LIGHT_GLSL}
 varying vec3 vRay;
 void main() {
   vec3 d = vRay / vRay.y, p = cameraPosition - d * cameraPosition.y; float a = 0., j = bayer4(gl_FragCoord.xy);
-  for (int i = 0; i < ${STEPS}; i++) { float k = (float(i) + j) / ${STEPS}.; a += shaft(p + d * (k * ${HIGH}.)) * (1. - k * .7); }
+  for (int i = 0; i < ${STEPS}; i++) { float k = (float(i) + j) / ${STEPS}.; float s = shaft(p + d * (k * ${HIGH}.)) * (1. - k * .7); a += uHole.z > 0. ? s * smoothstep(.8, .25, k) : s; }
   if (a <= 0.) discard;
-  gl_FragColor = vec4(toScreen((uMoon + uSky * .4) * a * ${SHOWS} * (1. - uDark)), 0.);
+  gl_FragColor = vec4(toScreen((uMoon + uWell * 2.2 + uSky * .4) * a * ${SHOWS} * (1. - uDark)), 0.);
 }`;
 
 export class Beams {

@@ -4,7 +4,7 @@
 // sea: how many metres below there is water, instead of nothing (src/gfx/ground.js).
 // shafts: how strong the light is that the clouds let through, in beams (src/gfx/light.js). gusts: the wind pushes there, and nobody hears anything (src/game/wind.js).
 // dust: what a step raises, always paler than the ground it leaves. leaves: how many of them fall in one picture. falls: what else does (src/gfx/fx/fx.js). smoke: how thick the one is that the wind drives across it (src/gfx/fx/drift.js).
-// air: what one walks through to get out of it (src/gfx/fx/post.js). into, out: how long that takes, when it is not as long as elsewhere, seconds.
+// air: what one walks through to get out of it (src/gfx/fx/post.js). into, out: how long that takes, when it is not as long as elsewhere, rest: how much longer it stays dark, seconds.
 export const BIOMES = {
   foret: {
     ground: ['grass', 'dirt', 'leaves', 'mud'], soft: true,
@@ -28,6 +28,14 @@ export const BIOMES = {
     sky: [0.07, 0.08, 0.095], under: [0.024, 0.028, 0.034], moon: [0.15, 0.165, 0.19], fog: [0.06, 0.068, 0.078], mist: 0.3, night: 1.5, hue: [0.96, 1, 1.06], glow: 1,
     dust: [0.29, 0.28, 0.26],
     air: { kind: 'bird', color: [0.047, 0.05, 0.057] }, ambience: 'amb_cliffs', step: 'step_grass',
+  },
+  // Ways cut square under the ground, and the dead on both sides of them. Nothing shines there but what somebody has lit.
+  crypte: {
+    ground: ['tombs', 'dirt', 'mud', 'flags'], stones: ['niches', 'walltop', 'wall'],
+    abyss: false,
+    sky: [0.05, 0.066, 0.057], under: [0.023, 0.031, 0.023], moon: [0, 0, 0], fog: [0.01, 0.013, 0.011], mist: 0.1, night: 1.4, hue: [0.96, 1.04, 0.92], glow: 1,
+    dust: [0.29, 0.28, 0.25],
+    air: { kind: 'candle', color: [0.003, 0.003, 0.003], rest: 0.35 }, ambience: 'amb_crypt', step: 'step_stone',
   },
   ruines: {
     ground: ['flags', 'grass', 'dirt', 'leaves'],

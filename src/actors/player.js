@@ -374,7 +374,7 @@ export class Player {
   cut() {
     const list = this.targets, a = this.act; list.length = 0;
     for (const e of this.foes) if ((e.alive || e.husk) && Math.abs(e.x - this.x) < 5 && Math.abs(e.z - this.z) < 5) list.push(e);
-    const cs = this.strike.step(list);
+    const cs = this.strike.step(list); this.ctx.scrapes?.feel(this, this.strike);
     for (let i = 0; i < cs.length; i++) { const { target: t } = cs[i]; if (t.unreal) { this.ctx.mind.fades(t, true); continue; } a.hits++; this.land(cs[i], a, false); }
     this.hack(a);
   }

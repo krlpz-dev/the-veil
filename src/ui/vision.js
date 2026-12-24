@@ -1,9 +1,9 @@
 import { Scene } from './scene.js';
 
-// A painting that comes out of the dark, stays, and goes: what he sees when he comes in somewhere (game/nave.js), and what the night shows him now and then (game/views.js). There is nothing to read and nothing to answer. A touch, and it goes.
+// A painting that comes out of the dark, stays, and goes: what he sees when he comes in somewhere (game/nave.js), what he goes through to come into a country (game/gates.js), and what the night shows him now and then (game/views.js). There is nothing to read and nothing to answer. A touch, and it goes.
 //
 //   await ui.vision({ art, pace })      art: a painting, or several, one after the other      true: he has looked until it went by itself
-const PACES = { glance: { comes: 0.4, stays: 1.3, goes: 0.4, held: 0.35, says: 0.3 }, look: { comes: 1.7, stays: 3.4, goes: 0.6, held: 0.7, says: 0.22 }, rise: { comes: 2.2, stays: 8.5, goes: 1.5, rests: 4, held: 4, says: 0.25 }, dream: { comes: 2.4, stays: 4.2, goes: 1.3, held: 0.9, says: 0.3 } };      // seconds: out of the dark, then whole, back into it; before a touch counts. rests: how long the eye has been where it was going, before the end. says: how loud it is
+const PACES = { glance: { comes: 0.4, stays: 1.3, goes: 0.4, held: 0.35, says: 0.3 }, look: { comes: 1.7, stays: 3.4, goes: 0.6, held: 0.7, says: 0.22 }, rise: { comes: 2.2, stays: 8.5, goes: 1.5, rests: 4, held: 4, says: 0.25 }, door: { comes: 1.5, stays: 3.2, goes: 0.9, held: 0.6, says: 0.24 }, dream: { comes: 2.4, stays: 4.2, goes: 1.3, held: 0.9, says: 0.3 } };      // seconds: out of the dark, then whole, back into it; before a touch counts. rests: how long the eye has been where it was going, before the end. says: how loud it is
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t);
 
 export async function vision(ui, { art, pace = 'look' }) {

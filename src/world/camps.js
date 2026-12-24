@@ -3,7 +3,7 @@ import { shape } from './shapes.js';
 // The fires. Who sat there is told only by what was left round the flames; the side of the way stays free, somebody will sit down.
 // Two bowls in every camp: the game may speak of them.
 // [id, metres away from the way, metres towards the lens, options]. What has a front looks at the fire.
-const LEFT = { corpse_seated: 1, corpse_seated_2: 1, bed: 1, cage: 1, cart: 1, bucket: 1, mirror: -1, weapon_rack: -1 }; // which way it was painted
+const LEFT = { corpse_seated: 1, corpse_seated_2: 1, bed: 1, cage: 1, cart: 1, bucket: 1, mirror: -1, weapon_rack: -1 }; // which way it was painted. Coffins and tombs, which have a middle of their own (mid), show their long side
 const BOWLS = ['bowls', -0.95, 0.6];
 
 const CAMPS = {
@@ -35,6 +35,10 @@ const CAMPS = {
   abri: [BOWLS, ['shelter', 2.1, -1.7, { leans: true }], ['corpse_seated', 0.35, -1.95], ['bench', 1.75, 0.35], ['bundle', -0.95, -1.3], ['firewood', 1.0, 1.05]],
   // Those who had to light the other fire. They kept warm with this one.
   vigie: [BOWLS, ['firebasket', 1.75, -1.75], ['stool', 0.45, -1.7], ['corpse_seated', 1.8, -0.35], ['firewood', 2.7, -1.2], ['blankets', 1.15, 0.95], ['bundle', -0.95, -1.35]],
+  // There was no other wood down there.
+  planches: [BOWLS, ['coffin_open', 1.95, -1.3], ['bier', 2.35, 0.85], ['corpse_seated', 0.3, -1.95], ['bench', -1.35, -1.35], ['bundle', 1.1, 1.05]],
+  // Between two of those who were there before them, with their backs to the stone.
+  tombes: [BOWLS, ['gisant', 1.95, -1.25], ['gisant', 2.1, 1.05], ['corpse_seated', 0.35, -1.9], ['candles', 1.0, -1.55, { s: 0.9 }], ['blankets', 0.75, 1.15], ['bundle', -0.95, -1.35]],
   // At the feet of somebody made of stone.
   statue: [BOWLS, ['statue_headless', 1.2, -1.9, { s: 1.2 }], ['candles', 0.45, -1.3, { s: 0.9 }], ['candles', 1.95, -1.25, { s: 0.9 }], ['bench', -1.35, -1.35], ['corpse_seated', 1.75, -0.1], ['bundle', 1.2, 0.95]],
 };
@@ -42,6 +46,7 @@ const AT = {
   foret: ['halte', 'fuite', 'fossoyeur', 'bucherons', 'veillee', 'manteaux', 'dos'],
   village: ['marmite', 'halte', 'fuite', 'repas', 'veillee', 'manteaux', 'dos'],
   falaises: ['abri', 'vigie', 'halte', 'fuite', 'dos'],
+  crypte: ['planches', 'tombes', 'statue', 'veillee'],
   ruines: ['repas', 'colonne', 'statue', 'veillee', 'cage', 'manteaux', 'dos'],
   cour: ['garde', 'repas', 'veillee', 'cage', 'manteaux', 'dos'],
 };
@@ -59,9 +64,9 @@ export function camp(d, x0, z0, s, splat, earth = 2) {
   const at = (q, t) => (q === BOWLS ? [q[1], q[2]] : [q[1] * Math.cos(t) - q[2] * Math.sin(t), q[1] * Math.sin(t) + q[2] * Math.cos(t)]); let turn = 0, most = -1;
   for (const t of [0, 0.3, 0.6, 0.9, 1.2, -0.35]) { let n = 0; for (const q of L) { const S = shape(q[0]); if (!S.solid) continue; const [a, b] = at(q, t), u = x + s * a, v = z + b; if (d.clear(u, v, S.solid) && d.depth(u, v) > 0.35 && !d.bumps(u, v, S.foot, 0.1)) n++; } if (n > most) { most = n; turn = t; } }
   for (const q of L) {
-    const k = q[0], o = q[3], [a, b] = at(q, turn), u = s * a, flip = k === 'bench' ? u * b > 0 : k === 'log' ? (o ? s < 0 : u * b < 0) : LEFT[k] ? LEFT[k] * u < 0 : undefined;
+    const k = q[0], o = q[3], [a, b] = at(q, turn), u = s * a, long = shape(k).mid, flip = long ? u * b < 0 : k === 'bench' ? u * b > 0 : k === 'log' ? (o ? s < 0 : u * b < 0) : LEFT[k] ? LEFT[k] * u < 0 : undefined;
     for (const lean of o?.leans ? [null, { over: true, any: true }] : [null]) {                // what leans may stand against the rock, or over a corner of it
-      if (NUDGE.some(([e, f]) => d.set(k, x + u + s * e, z + b + f, { gap: 0.1, hide: 40, ...o, ...lean, flip }))) break;
+      if (NUDGE.some(([e, f]) => d.set(k, x + u + s * e - (long ? (flip ? -long[0] : long[0]) : 0), z + b + f - (long ? long[1] : 0), { gap: 0.1, hide: 40, ...o, ...lean, flip }))) break;
     }
   }
   return { x, z, id };
