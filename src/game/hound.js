@@ -10,7 +10,7 @@ import { near, road } from './someone.js';
 //   enter(b)  another place. He comes in behind             joins(dog, seat)   he has got up, and goes with him
 //   flees(dog)  somebody has struck the dead man he was lying on
 //   update(dt)  every picture, in the time of the game
-const { atan2, cos, hypot, max, min, sin } = Math;
+const { abs, atan2, cos, hypot, max, min, sin } = Math;
 const SIZE = 0.2, NEAR = 1.15, FAR = 2.2, APART = 0.56, LOST = 15;                 // metres: how wide he is; how far behind he stays, from where he begins to run; how close he comes to a man; farther than that he has lost him, and is somewhere behind him
 const WALKS = 1.3, RUNS = 3.2, TURNS = 4.2, STEP = 0.22;                           // metres and radians a second; metres between two marks of a trail
 const AWAY = 0.55, BESIDE = [[0.8, 0.1], [1.1, 0.2], [0.7, 0.75], [0, 1.1]], SITS = 2.1, LIES = 13, WARM = [2.5, 7];                 // how far to the side of these marks he goes; where he waits, to the side and behind; seconds until he sits down, until he lies down; by a fire: until he lies down, until he sleeps
@@ -99,10 +99,13 @@ export class Hound {
     const p = { x: x - (dz / l) * AWAY * this.side, z: z + (dx / l) * AWAY * this.side }; return air(dog.x, dog.z, p.x, p.z, ctx.world, 0) > SIZE + 0.02 ? p : { x, z };
   }
   here(h) { const { dog } = this; return { x: dog.x, z: dog.z, yaw: atan2(h.x - dog.x, h.z - dog.z) }; }
-  // The side of him that is nearer, and where he can go straight.
+  // Near him, where he can go straight, and turned towards him: on the side that is nearer, and rather where one sees him from the side.
   beside(h) {
-    const { dog, ctx } = this, s = sin(h.yaw), c = cos(h.yaw), first = (dog.x - h.x) * c - (dog.z - h.z) * s >= 0 ? 1 : -1;
-    for (const k of [first, -first]) for (const [out, back] of BESIDE) { const x = h.x + c * out * k - s * back, z = h.z - s * out * k - c * back; if (air(dog.x, dog.z, x, z, ctx.world, 0) > SIZE + 0.03) return { x, z, yaw: h.yaw - k * 0.35 }; } return this.here(h);
+    const { dog, ctx } = this, s = sin(h.yaw), c = cos(h.yaw), first = (dog.x - h.x) * c - (dog.z - h.z) * s >= 0 ? 1 : -1; let best = null, most = 0;
+    for (const k of [first, -first]) for (const [out, back] of BESIDE) {
+      const x = c * out * k - s * back, z = -s * out * k - c * back, good = abs(x) / hypot(x, z) + (k === first ? 0.25 : 0); if (good > most + 0.02 && air(dog.x, dog.z, h.x + x, h.z + z, ctx.world, 0) > SIZE + 0.03) { most = good; best = [x, z]; }
+    }
+    if (!best) return this.here(h); const at = atan2(-best[0], -best[1]); return { x: h.x + best[0], z: h.z + best[1], yaw: wrapPi(at + wrapPi(h.yaw - at) * 0.2) };
   }
 
   // ---- what he hears --------------------------------------------------------------------------------------------------------
