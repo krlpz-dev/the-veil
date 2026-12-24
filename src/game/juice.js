@@ -4,6 +4,7 @@ import { BIOMES } from '../data/biomes.js';
 import { WEAPONS } from '../data/weapons.js';
 import { clamp, damp, smooth } from '../core/mathx.js';
 import { SEG } from '../anim/skeleton.js';
+import { stuffOf } from '../ui/stuff.js';
 
 // Everything that happens gets its share of stillness, sound, blood and movement. Restraint: if everything shouts, nothing does.
 //   a wound        a short stop, a small push of the picture along the blade
@@ -14,6 +15,7 @@ const SEWS = 8;                                                        // metres
 const GUIDE = { see: 5.5, out: 0.8, wait: 2.4, round: 3.4, far: 2 };   // metres and seconds: how far from him the light may look, towards somebody or up the road
 const LOUD = { bouclier: 'shield', garde: 'plate' };                     // who is heard walking, as long as he has that on
 const vec = () => ({ x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
+const steel = (id) => { const w = WEAPONS[id]; return !!w?.leaves || (!w?.poor && (w?.class === 'sword' || w?.class === 'dagger')); };      // its blade breaks, and not its haft
 const V = vec(), W = vec(), AX = vec(), BX = vec(), UP = { x: 0, y: 0.6, z: 0 };
 const LIMB = { [SEG.head]: 2.4, [SEG.torso]: 2.2, [SEG.thighL]: 2, [SEG.thighR]: 2 };   // seconds a stump goes on beating
 
@@ -25,7 +27,7 @@ export class Juice {
     this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
-      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('shed', this.shed), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
+      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('torn', this.torn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('shed', this.shed), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
       on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('sews', this.sews), on('scrape', this.scrape), on('sheath', this.sheath), on('bump', this.bump), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
     ];
   }
@@ -144,12 +146,17 @@ export class Juice {
   // What he picked up: it says so a few times, then it says nothing. Wood cracks along the grain, iron rings short.
   weak(h, k) { const b = h.body.blade; return V.set(b.ax + (b.bx - b.ax) * k, b.ay + (b.by - b.ay) * k, b.az + (b.bz - b.az) * k); }
   worn({ hero: h, id, left }) {
-    const { stage, audio } = this.ctx, iron = !!WEAPONS[id]?.leaves, p = this.weak(h, iron ? 0.45 : 0), mine = h === this.ctx.hero, o = this.at(p.x, p.z), gain = 0.62 - 0.07 * left;
+    const { stage, audio } = this.ctx, iron = steel(id), p = this.weak(h, iron ? 0.45 : 0), mine = h === this.ctx.hero, o = this.at(p.x, p.z), gain = 0.62 - 0.07 * left;
     if (iron) { this.play('clang', { ...o, gain: gain * 0.4, rate: 1.9, delay: 0.05 }); stage.fx.sparks(p, UP, 3); } else { audio.stuff?.('crack', { dur: 0.2 - 0.03 * left, gain, delay: 0.05, ...o }); stage.fx.chips(p, UP, left < 3 ? 3 : 2, 'wood'); }
     if (mine) this.buzz([0, 40, 9]);
   }
+  // What covered him comes off in pieces.
+  torn({ hero: h, thing: t }) {
+    const { stage, audio } = this.ctx, iron = stuffOf(t) === 'iron', p = { x: h.x, y: 1.1, z: h.z }, o = this.at(p.x, p.z);
+    if (iron) { this.play('clang', { ...o, gain: 0.5, rate: 0.8, delay: 0.04 }); stage.fx.sparks(p, UP, 6); } audio.stuff?.(iron ? 'snap' : 'cloth', { dur: 0.35, gain: 0.8, rate: 0.8, ...o }); if (h === this.ctx.hero) this.buzz([20, 30, 40]);
+  }
   snap({ hero: h, id, stuck }) {
-    const { stage, feel, audio } = this.ctx, iron = !!WEAPONS[id]?.leaves, p = this.weak(h, iron ? 1 : 0.12), mine = h === this.ctx.hero, o = this.at(p.x, p.z);
+    const { stage, feel, audio } = this.ctx, iron = steel(id), p = this.weak(h, iron ? 1 : 0.12), mine = h === this.ctx.hero, o = this.at(p.x, p.z);
     if (iron) { this.play('clang', { ...o, gain: 0.95, rate: 1.42 }); stage.fx.sparks(p, UP, 12); } else stage.fx.chips(p, UP, 12, 'wood');
     audio.stuff?.('snap', { dur: 0.3, gain: iron ? 0.5 : 1.15, ...o }); if (stuck) this.play('hit_bone', { ...o, gain: 0.5, rate: 0.8, delay: 0.02 });
     if (!mine) return; feel.stop(0.1); stage.cam.shake(0.09, 0.26); this.buzz([28, 26, 46]);

@@ -1,36 +1,37 @@
 // What a survivor is made of, and what he can put on. The cloth is in public/assets/wear (made by tools/wear_*.py), the words are in texts.en.json (GEAR).
 //   on       the place it takes: top, legs, or cape (what covers the head and the shoulders)
 //   guard    what it keeps away from the flesh, by part of the body (0..1)
-//   weight   what it costs to have it on him
+//   weight   what it costs to have it on him: some breath, every time he strikes, parries or steps aside (WEARY)
+//   lasts    how many blows it takes before there is nothing left of it. Nothing said: it does not wear out
 //   worth    0: what one wakes up in. 1: what any chest may hold. 2: rarer. 3: no merchant has one and no chest at the start of a life. One of them has been taken from somewhere (sheet, game/shut.js), the others are found by whoever goes far (DARK)
 export const GEAR = {
   shirt: { on: 'top', weight: 0, worth: 0, guard: {} },
-  jerkin: { on: 'top', weight: 1, worth: 1, guard: { torso: 0.16 } },
-  coat: { on: 'top', weight: 2, worth: 2, guard: { torso: 0.2, arms: 0.2 } },
+  jerkin: { on: 'top', weight: 1, worth: 1, guard: { torso: 0.16 }, lasts: 24 },
+  coat: { on: 'top', weight: 2, worth: 2, guard: { torso: 0.2, arms: 0.2 }, lasts: 22 },
   rags: { on: 'legs', weight: 0, worth: 0, guard: {} },
-  hose: { on: 'legs', weight: 0, worth: 1, guard: { legs: 0.1 } },
-  boots: { on: 'legs', weight: 1, worth: 2, guard: { legs: 0.22 } },
-  mantle: { on: 'cape', weight: 0, worth: 1, guard: { torso: 0.06 } },
-  cloak: { on: 'cape', weight: 1, worth: 1, guard: { torso: 0.1 } },
-  hood: { on: 'cape', weight: 1, worth: 2, guard: { head: 0.2, torso: 0.06 } },
+  hose: { on: 'legs', weight: 0, worth: 1, guard: { legs: 0.1 }, lasts: 12 },
+  boots: { on: 'legs', weight: 1, worth: 2, guard: { legs: 0.22 }, lasts: 24 },
+  mantle: { on: 'cape', weight: 0, worth: 1, guard: { torso: 0.06 }, lasts: 12 },
+  cloak: { on: 'cape', weight: 1, worth: 1, guard: { torso: 0.1 }, lasts: 14 },
+  hood: { on: 'cape', weight: 1, worth: 2, guard: { head: 0.2, torso: 0.06 }, lasts: 18 },
   sheet: { on: 'cape', weight: 0, worth: 3, guard: { torso: 0.1 }, void: 0.6, gives: { sent: 0.7 } },
   // What is cut like something above, in another stuff. like: whose shape it has. page: what it is made of (tools/wear_over.py). dye: what is left of its colour. iron: what is strapped over it (src/data/gear.json). short: nothing hangs down his back
-  gambeson: { on: 'top', weight: 1, worth: 1, guard: { torso: 0.2 }, like: 'jerkin', page: 'quilt' },
-  mail: { on: 'top', weight: 3, worth: 2, guard: { torso: 0.3, arms: 0.22 }, like: 'shirt', page: 'mail' },
-  scales: { on: 'top', weight: 3, worth: 2, guard: { torso: 0.36 }, like: 'jerkin', page: 'scales' },
-  cuirass: { on: 'top', weight: 4, worth: 2, guard: { torso: 0.44 }, like: 'jerkin', iron: ['plate'] },
-  breeches: { on: 'legs', weight: 0, worth: 1, guard: { legs: 0.14 }, like: 'hose', dye: [0.72, 0.52, 0.4] },
-  chausses: { on: 'legs', weight: 2, worth: 2, guard: { legs: 0.3 }, like: 'hose', page: 'mail_legs' },
-  greaves: { on: 'legs', weight: 2, worth: 2, guard: { legs: 0.36 }, like: 'boots', dye: [0.8, 1.15, 1.6], iron: ['greave_r', 'greave_l'] },
-  fur: { on: 'cape', weight: 1, worth: 1, guard: { torso: 0.1, arms: 0.08 }, like: 'mantle', page: 'fur' },
-  coif: { on: 'cape', weight: 2, worth: 2, guard: { head: 0.32, torso: 0.1 }, like: 'hood', page: 'mail_hood', short: true },
+  gambeson: { on: 'top', weight: 1, worth: 1, guard: { torso: 0.2 }, lasts: 22, like: 'jerkin', page: 'quilt' },
+  mail: { on: 'top', weight: 3, worth: 2, guard: { torso: 0.3, arms: 0.22 }, lasts: 40, like: 'shirt', page: 'mail' },
+  scales: { on: 'top', weight: 3, worth: 2, guard: { torso: 0.36 }, lasts: 44, like: 'jerkin', page: 'scales' },
+  cuirass: { on: 'top', weight: 4, worth: 2, guard: { torso: 0.44 }, lasts: 56, like: 'jerkin', iron: ['plate'] },
+  breeches: { on: 'legs', weight: 0, worth: 1, guard: { legs: 0.14 }, lasts: 18, like: 'hose', dye: [0.72, 0.52, 0.4] },
+  chausses: { on: 'legs', weight: 2, worth: 2, guard: { legs: 0.3 }, lasts: 40, like: 'hose', page: 'mail_legs' },
+  greaves: { on: 'legs', weight: 2, worth: 2, guard: { legs: 0.36 }, lasts: 48, like: 'boots', dye: [0.8, 1.15, 1.6], iron: ['greave_r', 'greave_l'] },
+  fur: { on: 'cape', weight: 1, worth: 1, guard: { torso: 0.1, arms: 0.08 }, lasts: 20, like: 'mantle', page: 'fur' },
+  coif: { on: 'cape', weight: 2, worth: 2, guard: { head: 0.32, torso: 0.1 }, lasts: 40, like: 'hood', page: 'mail_hood', short: true },
   // Made to be looked at (tools/gear_fine.py, src/data/harness.json). hides: his head is under it, and so is what he wears on it. falls: what hangs down his back (src/anim/wool.js)
-  harnois: { on: 'top', weight: 4, worth: 2, guard: { torso: 0.48, arms: 0.36 }, like: 'shirt', page: 'mail', dye: [0.5, 0.5, 0.54], iron: ['breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'] },
-  epaule: { on: 'top', weight: 2, worth: 2, guard: { torso: 0.24, arms: 0.2 }, like: 'jerkin', dye: [0.7, 0.66, 0.64], iron: ['great_l', 'arm_l', 'cross'] },
-  jambieres: { on: 'legs', weight: 3, worth: 2, guard: { legs: 0.44 }, like: 'hose', page: 'mail_legs', dye: [0.5, 0.5, 0.54], iron: ['thigh_l', 'thigh_r', 'knee_l', 'knee_r'] },
-  voile: { on: 'cape', weight: 0, worth: 2, guard: { head: 0.12, torso: 0.06 }, like: 'hood', dye: [0.17, 0.175, 0.2], falls: 'voile', gives: { seen: 0.85 } },
-  loup: { on: 'cape', weight: 2, worth: 2, guard: { head: 0.24, torso: 0.14, arms: 0.08 }, like: 'mantle', page: 'fur', dye: [0.62, 0.6, 0.6], iron: ['wolf', 'ruff'], hides: true, falls: 'pelt' },
-  plumes: { on: 'cape', weight: 0, worth: 2, guard: { torso: 0.1 }, like: 'mantle', page: 'fur', dye: [0.2, 0.21, 0.25], iron: ['plumage'], falls: 'plumes', gives: { aside: 0.8 } },
+  harnois: { on: 'top', weight: 4, worth: 2, guard: { torso: 0.48, arms: 0.36 }, lasts: 60, like: 'shirt', page: 'mail', dye: [0.5, 0.5, 0.54], iron: ['breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'] },
+  epaule: { on: 'top', weight: 2, worth: 2, guard: { torso: 0.24, arms: 0.2 }, lasts: 36, like: 'jerkin', dye: [0.7, 0.66, 0.64], iron: ['great_l', 'arm_l', 'cross'] },
+  jambieres: { on: 'legs', weight: 3, worth: 2, guard: { legs: 0.44 }, lasts: 54, like: 'hose', page: 'mail_legs', dye: [0.5, 0.5, 0.54], iron: ['thigh_l', 'thigh_r', 'knee_l', 'knee_r'] },
+  voile: { on: 'cape', weight: 0, worth: 2, guard: { head: 0.12, torso: 0.06 }, lasts: 14, like: 'hood', dye: [0.17, 0.175, 0.2], falls: 'voile', gives: { seen: 0.85 } },
+  loup: { on: 'cape', weight: 2, worth: 2, guard: { head: 0.24, torso: 0.14, arms: 0.08 }, lasts: 26, like: 'mantle', page: 'fur', dye: [0.62, 0.6, 0.6], iron: ['wolf', 'ruff'], hides: true, falls: 'pelt' },
+  plumes: { on: 'cape', weight: 0, worth: 2, guard: { torso: 0.1 }, lasts: 14, like: 'mantle', page: 'fur', dye: [0.2, 0.21, 0.25], iron: ['plumage'], falls: 'plumes', gives: { aside: 0.8 } },
   // What the Void has been in. void: how much of it there is, see src/data/taint.js. gives: what it changes in him (src/game/growth.js)
   blackmail: { on: 'top', weight: 0, worth: 3, guard: { torso: 0.42, arms: 0.34 }, like: 'shirt', page: 'mail', dye: [0.2, 0.21, 0.24], void: 1 },
   blackboots: { on: 'legs', weight: 0, worth: 3, guard: { legs: 0.3 }, like: 'boots', dye: [0.035, 0.04, 0.05], void: 1, gives: { aside: 0.4 } },
@@ -55,12 +56,12 @@ export const capeDye = (look) => (look?.black ? BLACK : look?.cape === 'sheet' ?
 export const sameWear = (a, b) => !a?.black === !b?.black && ON.every((k) => a?.[k] === b?.[k]);
 
 // How much of a blow stays in the cloth, by segment of the body (SEG, src/anim/skeleton.js).
-const COVERS = { torso: [0, 1], head: [2], arms: [3, 4, 5, 6], legs: [7, 8, 9, 10] };
+export const COVERS = { torso: [0, 1], head: [2], arms: [3, 4, 5, 6], legs: [7, 8, 9, 10] };
 export function guardOf(look) {
   return covers(ON.map((p) => GEAR[look[p]]?.guard));
 }
 // The same for any list of guards. However much iron there is on him, a part of the blow goes through: MOST.
-export const MOST = 0.75;
+export const MOST = 0.75, WEARY = 0.04;
 export function covers(guards) {
   const out = new Float32Array(12);
   for (const g of guards) for (const k in g || {}) for (const s of COVERS[k]) out[s] += g[k];

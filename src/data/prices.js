@@ -1,4 +1,4 @@
-import { WEAPONS } from './weapons.js';
+import { WEAPONS, soundOf } from './weapons.js';
 import { FOUND, GEAR } from './wear.js';
 import { RELICS } from './relics.js';
 import { ITEMS, LAID, PIECES, TRINKETS } from './items.js';
@@ -13,6 +13,6 @@ export function price(t) {
   if (t.kind === 'weapon') return ARM[t.id] ?? TOOL; if (t.kind === 'item') return CARE[t.id] ?? 4; if (t.kind === 'wear') return CLOTH[GEAR[t.id].worth]; if (t.kind === 'relic') return RELIC; if (t.kind === 'bone') return BONE; if (t.kind === 'trinket') return TRIFLE; return WOOD[t.id] ?? 0;
 }
 // What is given for it: less when it has served, never nothing.
-export function worth(t) { const w = t.kind === 'weapon' ? WEAPONS[t.id] : null, left = w?.lasts && t.left ? t.left / w.lasts : 1; return Math.max(1, Math.round(price(t) * BACK * left)); }
+export function worth(t) { return Math.max(1, Math.round(price(t) * BACK * soundOf(t))); }
 // Nobody who sells things touches what has been in the Void, in one way or the other.
 export const SOLD = { wear: FOUND, weapon: Object.keys(ARM).filter((id) => WEAPONS[id] && !voidOf(id)), relic: Object.keys(RELICS).filter((id) => !voidOf(id)), bone: Object.keys(BONES), item: Object.keys(ITEMS), trinket: Object.keys(TRINKETS), piece: Object.keys(PIECES), fire: Object.keys(LAID) };

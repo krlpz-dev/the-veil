@@ -148,10 +148,10 @@ export class Fires {
   lies() { const b = this.ctx.hero.body; b.lies = !!b.weapon && !b.sheath?.away; }
   // how: the gesture that takes him to the ground. What he has lost comes back in three times, and he stays there.
   *sits(f, how) {
-    const { hero, relics, wounds, magic, mind, net, director } = this.ctx, run = this.run, { anim } = hero.body, set = camps(hero.body.asset), a = yawOf(hero.x - f.x, hero.z - f.z), sat = (this.sat = { f, t: 0 }), end = set.get(how).def.marks.end, on = () => this.still(f) && !this.wants(); let n = 0;
+    const { hero, relics, wounds, magic, mind, net, director, things, audio } = this.ctx, run = this.run, { anim } = hero.body, set = camps(hero.body.asset), a = yawOf(hero.x - f.x, hero.z - f.z), sat = (this.sat = { f, t: 0 }), end = set.get(how).def.marks.end, on = () => this.still(f) && !this.wants(); let n = 0;
     anim.pose(how, { from: 0, loop: false, blend: 0.16, next: net?.busy && net.seat % 2 ? 'camp_knee' : 'camp_rest' }); this.takes(f, a, true); this.ear = 0; if (!f.made) this.ctx.audio.loop('fire', { gain: LOUD, fade: 1.5 });
     yield (dt) => (sat.t += dt) > end || !this.still(f); if (!this.still(f)) return; sat.t = 0;
-    wounds.rest(); if (!f.known) { f.known = true; this.ctx.bus.emit('deed', { of: 'fires' }); magic.mend(); mind.rests(); run.lines.fire(); }                     // the first time it gives back everything
+    wounds.rest(); if (things.mends()) audio.stuff?.('strike', { dur: 0.5, gain: 0.3, rate: 0.7 }); if (!f.known) { f.known = true; this.ctx.bus.emit('deed', { of: 'fires' }); magic.mend(); mind.rests(); run.lines.fire(); }                     // the first time it gives back everything
     yield (dt) => { sat.t += dt; if (n < LIFE.length && sat.t > LIFE[n]) { n++; if (hero.light < relics.maxLight - 0.005) { run.g.juice.souls({ x: f.x, z: f.z }, SHARE, 5); this.ctx.stage.fx.embers({ x: f.x, y: 0.4, z: f.z }, 5); } } return sat.t > GIVES || !on(); };
     if (on() && !f.made && !f.given && run.marks.reaches(f.i)) { f.given = true; yield 0.05; if (run.marks.has(f.i)) { run.marks.empties(f.i); yield* run.marks.offers(offer(run, 1, { weapon: 0.35 }), f); this.looks(f); this.rested = false; this.lies(); } }
     yield () => !on();

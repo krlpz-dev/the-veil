@@ -17,7 +17,7 @@ import { POOR, WEAPONS } from '../data/weapons.js';
 //     items          [{ kind, id }]    one thing, or all that was in a chest
 //     from(), to()   where they come from and where the man is on the screen, in css px: the picture behind still moves
 //     finds(t)       { place, out }: where it would go, and the weapon he would let go of for it. null: he has no room left
-//     beside(t)      what he has now of the same kind, to compare it with
+//     beside(t)      what he has now of the same kind, to compare it with, when it takes the place of nothing
 //     keep(t)        it is his. Called when it has reached him. False: there was no room after all
 //     leave(t)       he does not want it
 //   -> 'bag' when he wants to look into his bag first. Else nothing: all of it is settled, or he has had enough
@@ -59,9 +59,15 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   const { dot } = grid, W = ui.vw, top = ui.safe.t + (tight ? 50 : 66), low = ui.vh * (tight ? 0.63 : 0.6), mid = W / 2, all = [], wide = Math.min(W - 16, 420) / 2, word = (t, w, size) => new Word(wordsOf(texts, t).name, { face: 'small', size, seed: t.id.length + 2, width: w });
   const make = (t, view, x, y, name, under, half) => { const o = { t, view, x, y, name, half, px: x, py: y, vx: 0, vy: 0, size: 0.16, turn: 0, alpha: 0, gain: 1, state: 'in', age: -LATE - all.length * 0.1, beat: all.length * 0.9 }; if (name) { name.el.classList.add('at'); name.el.style.cssText = `left:${x}px;top:${under}px;transform:translateX(-50%)`; el.append(name.el); } view.el.style.opacity = 0; el.append(view.el); all.push(o); return o; };
   const words = document.createElement('div'); words.className = 'at told'; el.append(words);
+  // Its words, all of them. One thing alone: they come first, and the picture has what is left above his hands. On a small screen what it looks like is not said when that would leave nothing to see of it.
+  const under = ui.vh - ui.safe.b - (tight ? 112 : 132), box = (t, short) => {
+    const w = wordsOf(texts, t), f = finds(t), o = document.createElement('div'), says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); o.append(s.el); says.push(s); }; o.className = 'said'; if (!short || !w.effect) add(w.line, ''); add(w.effect, 'effect'); if (f?.out && one) add(texts.fill(T.swap, { name: wordsOf(texts, f.out).name }), 'swap');
+    const g = one && gauges(texts, t, f?.out || beside?.(t), !f?.out); if (g) o.append(g); return { el: o, says, g };
+  };
+  let brief = false; const high_ = (t, short) => { const b = box(t, short); for (const s of b.says) s.set(1); words.append(b.el); const h = b.el.offsetHeight; b.el.remove(); return h; };
   if (one) {
-    const [t] = items, arm = t.kind === 'weapon', room = low - top - (tight ? 84 : 118), css = plated ? Math.min(W * 0.58, 262, room / RATIO) : Math.min(arm ? W * 0.66 : W * 0.46, arm ? 300 : 206, room), view = plated ? new Framed(plate.fit(css)) : new Print(prints.icon(t, Math.round(css / dot)));
-    const name = word(t, W - 36, tight ? 28 : 32), high = view.h + name.sheet.h * name.sheet.dot + (tight ? 62 : 84), y0 = top + Math.max(0, (low - top - high) * 0.55); make(t, view, mid, y0 + view.h / 2, name, y0 + view.h + (plated ? 10 : 4), Math.max(view.w / 2, 70)); words.style.top = `${y0 + view.h + name.sheet.h * name.sheet.dot + (plated ? 10 : 4) + 2}px`;
+    const [t] = items, arm = t.kind === 'weapon', left = (h) => under - top - h - (tight ? 46 : 58), all_ = left(high_(t, false)); brief = all_ < 170; const room = Math.max(90, Math.min(low - top - (tight ? 84 : 118), brief ? left(high_(t, true)) : all_)), css = plated ? Math.min(W * 0.58, 262, room / RATIO) : Math.min(arm ? W * 0.66 : W * 0.46, arm ? 300 : 206, room), view = plated ? new Framed(plate.fit(css)) : new Print(prints.icon(t, Math.round(css / dot)));
+    const name = word(t, W - 36, tight ? 28 : 32), high = view.h + name.sheet.h * name.sheet.dot + (tight ? 62 : 84), y0 = top + Math.max(0, Math.min((low - top - high) * 0.55, (brief ? left(high_(t, true)) : all_) - room)); make(t, view, mid, y0 + view.h / 2, name, y0 + view.h + (plated ? 10 : 4), Math.max(view.w / 2, 70)); words.style.top = `${y0 + view.h + name.sheet.h * name.sheet.dot + (plated ? 10 : 4) + 2}px`;
   } else {
     const arms = items.filter((t) => t.kind === 'weapon'), small = items.filter((t) => t.kind !== 'weapon'), rows = arms.map((t) => [t]); while (small.length) rows.push(small.splice(0, 2)); const room = low - top - (tight ? 40 : 54), gap = tight ? 4 : 10;
     const plan = (k, real) => {
@@ -82,9 +88,8 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   // ---- its words
   let told = null; const tell = (t, line = null) => {
     if (told?.t === t && !line) return; const old = told; told = null; if (old) clock.run(0.1, (k) => { old.el.style.opacity = 1 - k; }).then(() => old.el.remove()); if (!t) return;
-    const w = wordsOf(texts, t), box = document.createElement('div'), f = finds(t), add = (text, cls) => { if (!text) return null; const s = new Say(text, cls); box.append(s.el); return s; }; box.className = 'said'; const lines = line ? [add(line, 'effect')] : [add(w.line, ''), add(w.effect, 'effect'), f?.out && one ? add(texts.fill(T.swap, { name: wordsOf(texts, f.out).name }), 'swap') : null]; words.append(box); told = { t: line ? null : t, el: box };
-    const g = one && !line ? gauges(texts, t, beside?.(t)) : null; if (g) { box.append(g); clock.run(0.3, (k) => { g.style.opacity = k; }, { delay: 0.2 }); }
-    lines.filter(Boolean).forEach((s, i) => clock.run(0.34, (k) => s.set(k), { delay: 0.04 + i * 0.1 }));
+    const b = line ? { el: Object.assign(document.createElement('div'), { className: 'said' }), says: [new Say(line, 'effect')] } : box(t, brief), { says: lines, g } = b; if (line) b.el.append(lines[0].el); if (g) { g.style.opacity = 0; clock.run(0.3, (k) => { g.style.opacity = k; }, { delay: 0.2 }); } words.append(b.el); told = { t: line ? null : t, el: b.el };
+    lines.forEach((s, i) => clock.run(0.34, (k) => s.set(k), { delay: 0.04 + i * 0.1 }));
   };
 
   // ---- what becomes of them

@@ -242,7 +242,7 @@ export class Marks {
     const out = (t) => { const i = list.indexOf(t); if (i >= 0) list.splice(i, 1); };
     while (list.length) {
       const some = list.slice(0, MOST), n = list.length, how = yield ui.take({
-        items: some, from: () => stage.toScreen({ x: p.x, y, z: p.z }), to: () => stage.toScreen({ x: hero.x, y: 0.9, z: hero.z }), finds: (t) => things.finds(t),
+        items: some, from: () => stage.toScreen({ x: p.x, y, z: p.z }), to: () => stage.toScreen({ x: hero.x, y: 0.9, z: hero.z }), finds: (t) => things.finds(t), beside: (t) => things.beside(t),
         keep: (t) => { if (!things.finds(t)) return false; out(t); this.puts(t); kept?.(t); return true; }, leave: (t) => { out(t); left(t); },
       });
       if (how === 'bag') yield ui.pack(); else if (n - list.length < some.length) break;                                   // what is left there was his choice

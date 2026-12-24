@@ -102,7 +102,7 @@ export class Trader {
   }
   page() {
     const me = this, { things } = this.ctx, says = !this.said ? (this.met ? TRADER.again : TRADER.first) : ''; this.said = true;
-    return { says, get wares() { return me.wares; }, get his() { return me.his; }, get coins() { return things.coins; }, can: (i) => me.can(i), buy: (i) => me.buys(i), sell: (p) => me.sells(p) };
+    return { says, get wares() { return me.wares; }, get his() { return me.his; }, get coins() { return things.coins; }, can: (i) => me.can(i), buy: (i) => me.buys(i), sell: (p) => me.sells(p), beside: (t) => things.beside(t) };
   }
 }
 const HIT = { s: 0, t: 0, d2: 0 };

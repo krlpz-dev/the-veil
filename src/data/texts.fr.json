@@ -105,6 +105,7 @@
     "force": "Force",
     "power": "Sorts",
     "ever": "ne s’use pas",
+    "gone": "{name} est hors d’usage.",
     "beside": "Comparaison avec : {name}"
   },
   "PACK": {
@@ -1716,7 +1717,7 @@
     "campfire": {
       "name": "Feu de camp",
       "line": "",
-      "effect": "Allumez-le quand personne n’est proche, puis asseyez-vous auprès pour retrouver toute votre vie."
+      "effect": "Allumez-le quand personne n’est proche, puis asseyez-vous auprès pour retrouver toute votre vie et réparer vos affaires."
     }
   },
   "SPELLS": {

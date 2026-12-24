@@ -3,7 +3,7 @@ import { wordsOf } from './stuff.js';
 import { BLOOD, COLD, Sheet } from './press.js';
 
 // The numbers of a thing, in ten notches a line, next to those of what he has in that place now.
-//   gauges(texts, t, his)   -> an element, or null when there is nothing to count
+//   gauges(texts, t, his, named)   named: it says what it is compared with   -> an element, or null when there is nothing to count
 // Green: what both have. White: what he would gain. Red: what he would lose. Full: it has it, empty: it has not. Dark: what the blows have already worn away.
 const N = 10, W = 7, H = 9, GAP = 2, WHITE = 0xffe9f7ff;
 function line(s, his) {
@@ -14,11 +14,11 @@ function line(s, his) {
   }
   sheet.put(); return sheet.canvas;
 }
-export function gauges(texts, t, his = null) {
+export function gauges(texts, t, his = null, named = true) {
   const l = statsOf(t); if (!l.length) return null; const T = texts.STATS, el = document.createElement('div'), old = his && his !== t ? statsOf(his) : []; el.className = 'gauges';
   for (const s of l) {
     const o = old.find((q) => q.key === s.key), a = document.createElement('span'), row = document.createElement('div'); a.textContent = T[s.key]; row.append(a);
     if (s.by) { const b = document.createElement('b'); b.textContent = `${s.by > 0 ? '+' : '−'}${Math.abs(s.by)} %`; row.className = 'by'; row.append(b); } else if (s.n === Infinity) { const b = document.createElement('em'); b.textContent = T.ever; row.append(b); } else row.append(line(s, o)); row.setAttribute('aria-label', `${T[s.key]} ${s.by ? `${s.by} %` : s.n === Infinity ? T.ever : s.n}`); el.append(row);
   }
-  if (old.length) { const p = document.createElement('p'); p.textContent = texts.fill(T.beside, { name: wordsOf(texts, his).name }); el.append(p); } return el;
+  if (old.length && named) { const p = document.createElement('p'); p.textContent = texts.fill(T.beside, { name: wordsOf(texts, his).name }); el.append(p); } return el;
 }

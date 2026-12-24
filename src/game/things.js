@@ -1,6 +1,6 @@
 import { RELICS } from '../data/relics.js';
-import { WEAPONS } from '../data/weapons.js';
-import { BARE, GEAR, ON } from '../data/wear.js';
+import { WEAPONS, lastsOf } from '../data/weapons.js';
+import { BARE, COVERS, GEAR, ON } from '../data/wear.js';
 import { ITEMS, LAID, PIECES, TRINKETS } from '../data/items.js';
 import { BONES, SPELLS } from '../data/spells.js';
 import { voidOf } from '../data/taint.js';
@@ -15,7 +15,7 @@ import { inherit } from './keep.js';
 //   bag0 .. bag5                  what is in the bag does nothing. It only weighs
 //   coins                         a number, not a thing
 // What makes a fire lies in the bag piece by piece. With the last one it is a campfire, and that goes where his fingers find it.
-// A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it. What does not last has `left`, the bodies it can still open; nothing there: it is whole (soundOf, src/data/weapons.js).
+// A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it. What does not last has `left`, the blows it can still give, or take when it covers him; nothing there: it is whole (soundOf, src/data/weapons.js).
 // A cape that has been in a breach is `black` (rift.js, VEILED in src/data/wear.js).
 const row = (name, n) => Array.from({ length: n }, (_, i) => name + i);
 export const ARMS = ['held', 'rest'], WORN = ['brow', 'throat', 'hand', 'belt'], SPELL = row('spell', 3), QUICK = row('quick', 3), BAG = row('bag', 6);
@@ -71,6 +71,14 @@ export class Things {
   get room() { return ROOM + (this.ctx.growth?.room || 0); }
   // How fast his breath comes back under all this. 1: he does not feel it.
   get ease() { return 1 / (1 + SLOW * Math.max(0, this.weight - this.room)); }
+
+  // A blow has landed there: everything that covers that part of him has taken some of it. Gives back what is not worth wearing any more, and he has it no longer.
+  wears(seg) {
+    const gone = []; for (const p of [...ON, ...WORN]) { const t = this.at[p], n = lastsOf(t), g = n && KINDS[t.kind].all[t.id].guard; if (!g || !Object.keys(g).some((k) => COVERS[k].includes(seg))) continue; t.left = (t.left ?? n) - 1; if (t.left <= 0) gone.push(t); }
+    for (const t of gone) this.lose(t); return gone;
+  }
+  // By a fire he mends all that he has. Gives back how many things were in need of it.
+  mends() { let n = 0; for (const p of PLACES) if (lastsOf(this.at[p]) && this.at[p].left !== undefined) { delete this.at[p].left; n++; } return n; }
 
   weigh(t) { return weightOf(t); }
   fits(t) { return fits(t); }
@@ -133,6 +141,7 @@ export class Things {
   act() {
     const { relics, hero } = this.ctx, id = this.at.held?.id || null, rest = this.at.rest?.id || null;
     this.taint = ['held', ...ON, ...WORN].reduce((n, p) => n + voidOf(this.at[p]?.id), 0);
+    this.dressed = [...ON, ...WORN].reduce((n, p) => n + (this.at[p] ? weightOf(this.at[p]) : 0), 0);
     relics.wear(WORN.map((p) => this.at[p]?.id).filter(Boolean), ['held', ...ON].map((p) => this.at[p]?.id).filter(Boolean));
     if (hero.weapon !== id || !hero.weaponDef) { if (hero.body) hero.equip(id); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
     hero.wear?.({ ...Object.fromEntries(ON.map((p) => [p, this.at[p]?.id || BARE[p]])), black: this.black }); hero.straps?.();

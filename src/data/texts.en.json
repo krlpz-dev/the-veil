@@ -105,6 +105,7 @@
     "force": "Strength",
     "power": "Spells",
     "ever": "never wears out",
+    "gone": "{name} is beyond use.",
     "beside": "Compared with: {name}"
   },
   "PACK": {
@@ -1816,7 +1817,7 @@
     "campfire": {
       "name": "Campfire",
       "line": "",
-      "effect": "Light it when nobody is near, then sit by it to get all your life back."
+      "effect": "Light it when nobody is near, then sit by it to get all your life back and mend your things."
     }
   },
   "SPELLS": {

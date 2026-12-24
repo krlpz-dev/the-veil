@@ -2,7 +2,7 @@
 // that never throws: private mode, full storage or a damaged save only mean that nothing is remembered.
 import { TONGUES } from '../data/texts.js';
 import { VIEWS } from '../data/views.js';
-import { WEAPONS } from '../data/weapons.js';
+import { WEAPONS, lastsOf } from '../data/weapons.js';
 import { RELICS } from '../data/relics.js';
 import { GEAR, cleanLook } from '../data/wear.js';
 import { kindOf } from './things.js';
@@ -51,7 +51,7 @@ export function cleanMeta(raw) {
 }
 
 const carried = (a, most = 9) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && kindOf(x)).slice(0, most) : []);
-const lasting = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => isWeapon(id) && int(n) > 0 && int(n) < WEAPONS[id].lasts).map(([id, n]) => [id, int(n)]));
+const lasting = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => int(n) > 0 && kindOf(id) && int(n) < lastsOf({ kind: kindOf(id), id })).map(([id, n]) => [id, int(n)]));
 const FIGHTS = ['solitude', 'meute', 'embuscade'];
 function cleanLast(l) {
   if (!l || typeof l !== 'object' || int(l.step) < 1 || int(l.step) > 9 || !(l.weapon === null || isWeapon(l.weapon))) return null;

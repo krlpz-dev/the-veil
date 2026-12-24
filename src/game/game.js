@@ -1,5 +1,7 @@
 import { bus } from '../core/bus.js';
+import * as texts from '../data/texts.js';
 import { BODY } from '../data/texts.js';
+import { wordsOf } from '../ui/stuff.js';
 import { makeRng } from '../core/rng.js';
 import { clamp, damp, lerp } from '../core/mathx.js';
 import { Player } from '../actors/player.js';
@@ -173,6 +175,7 @@ export class Game {
     const { hero, relics } = this.ctx, v = e.contact?.vel, p = e.contact?.point;
     if (!(e.bite > 0)) return;
     if (this.god) hero.light = 1;
+    for (const t of this.ctx.things.wears(e.contact?.seg)) { this.ctx.bus.emit('torn', { hero, thing: t }); this.run.lines.say(texts.fill(texts.STATS.gone, { name: wordsOf(texts, t).name }), 2.6, 'low', 4); }
     // what the last wound did to the body, in case it was the last
     const b = this.blow ||= { x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, power: 1 };
     let dx = v?.x ?? hero.x - (e.attacker?.x ?? hero.x), dy = v?.y ?? 0, dz = v?.z ?? hero.z - (e.attacker?.z ?? hero.z); const l = Math.hypot(dx, dy, dz) || 1;

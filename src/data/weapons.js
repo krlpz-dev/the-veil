@@ -1,3 +1,6 @@
+import { RELICS } from './relics.js';
+import { GEAR } from './wear.js';
+
 // Numbers of every weapon and every blow. Times in seconds, lengths in metres.
 // truth: the only way a weapon becomes lethal. A normal blow does `dmg`, a true one does `dmg * crit` and severs.
 //   tip   contact in the last part of the blade (t >= from)
@@ -19,29 +22,29 @@ export const WEAPONS = {
   epee: {
     mesh: 'epee', class: 'sword', weight: 1.0, truth: { type: 'tip', from: 0.72 }, dmg: 0.52, crit: 2.4,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
-    size: 1, wind: 0.17, rest: [0.13, 0.18, 0.28], breath: 1, ahead: 'light3',
+    size: 1, wind: 0.17, rest: [0.13, 0.18, 0.28], breath: 1, ahead: 'light3', lasts: 100, splits: 0.42, leaves: 'troncon',
   },
   dague: {
     mesh: 'dague', class: 'dagger', weight: 0.45, truth: { type: 'back', from: 1.95 }, dmg: 0.58, crit: 2.9,
     light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
-    size: 0.4, wind: 0.095, rest: [0.07, 0.1, 0.17], breath: 0.62, ahead: 'stab1',
+    size: 0.4, wind: 0.095, rest: [0.07, 0.1, 0.17], breath: 0.62, ahead: 'stab1', lasts: 70, splits: 0.2,
   },
   lance: {
     mesh: 'lance', class: 'spear', weight: 1.1, truth: { type: 'come', from: 1.2 }, dmg: 0.6, crit: 2.2,
     light: ['thrust', 'light2'], heavy: 'thrust', swing: 'swing_sword',
-    size: 1.7, wind: 0.185, rest: [0.17, 0.23, 0.33], breath: 1.05, ahead: 'thrust',
+    size: 1.7, wind: 0.185, rest: [0.17, 0.23, 0.33], breath: 1.05, ahead: 'thrust', lasts: 80, splits: 0.6,
   },
   hache: {
     mesh: 'hache', class: 'axe', weight: 1.5, truth: { type: 'again', from: 1 }, dmg: 0.92, crit: 2.1,
     light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.2, wind: 0.265, rest: [0.22, 0.3, 0.44], breath: 1.3, ahead: 'chop',
+    size: 1.2, wind: 0.265, rest: [0.22, 0.3, 0.44], breath: 1.3, ahead: 'chop', lasts: 120, splits: 0.3,
   },
   or: {
     mesh: 'or', class: 'sword', weight: 0.9, truth: { type: 'reply', from: 0.9 }, dmg: 0.5, crit: 2.8,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
     size: 1, wind: 0.165, rest: [0.12, 0.16, 0.24], breath: 0.95, ahead: 'light3', void: 0.6, gives: { answer: 1.25 },
   },
-  // What the others were holding. Nobody made these for that. Each has one way of doing it all the same, and none of them lasts.
+  // What the others were holding. Nobody made these for that. Each has one way of doing it all the same, and none of them lasts long.
   //   poor: found on people, never offered. lasts: how many bodies it opens before it breaks, bone and steel count twice; the last one is always a true blow. splits: metres from the hand where it breaks.
   //   gap: how close he goes with it. push: how much further it drives them back. tines: it goes through and takes nothing off. dull: it breaks and does not cut, always or only from the side. fells: puts them on the ground, 'side' with any wide enough sweep, 'load' with all of his weight.
   //   mows: a sweep is not stopped by a body. leaves: what is in his hand when it has broken is still a weapon, that one. both: where the other hand goes, for who was taught.
@@ -85,108 +88,108 @@ export const WEAPONS = {
     light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_sword',
     size: 0.7, wind: 0.2, rest: [0.16, 0.22, 0.34], breath: 1.05, ahead: 'chop', poor: true, lasts: 22, splits: 0.2,
   },
-  // Made for war, or for the hunt, and good for as long as he holds them.
+  // Made for war, or for the hunt: they last several times as long, and a fire makes them whole again (game/fires.js). What the Void has left does not wear out.
   //   pierces: how much of an armour it does not notice.
   courte: {
     mesh: 'courte', class: 'sword', weight: 0.8, truth: { type: 'tip', from: 0.66 }, dmg: 0.48, crit: 2.4,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_light',
-    size: 0.65, wind: 0.14, rest: [0.105, 0.145, 0.23], breath: 0.82, ahead: 'light3',
+    size: 0.65, wind: 0.14, rest: [0.105, 0.145, 0.23], breath: 0.82, ahead: 'light3', lasts: 110, splits: 0.3, leaves: 'troncon',
   },
   espadon: {
     mesh: 'espadon', class: 'sword', weight: 1.6, truth: { type: 'row', from: 1 }, dmg: 0.8, crit: 2,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.5, wind: 0.25, rest: [0.21, 0.29, 0.43], breath: 1.35, ahead: 'light3',
+    size: 1.5, wind: 0.25, rest: [0.21, 0.29, 0.43], breath: 1.35, ahead: 'light3', lasts: 130, splits: 0.6,
   },
   fauchon: {
     mesh: 'fauchon', class: 'sword', weight: 1.1, truth: { type: 'again', from: 1 }, dmg: 0.6, crit: 2.1,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
-    size: 0.8, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.02, ahead: 'light3',
+    size: 0.8, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.02, ahead: 'light3', lasts: 120, splits: 0.38,
   },
   estoc: {
     mesh: 'estoc', class: 'sword', weight: 0.95, truth: { type: 'come', from: 1.2 }, dmg: 0.5, crit: 2.6,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
-    size: 1.1, wind: 0.175, rest: [0.14, 0.19, 0.29], breath: 0.98, ahead: 'light3', pierces: 0.6,
+    size: 1.1, wind: 0.175, rest: [0.14, 0.19, 0.29], breath: 0.98, ahead: 'light3', lasts: 80, splits: 0.5, leaves: 'troncon', pierces: 0.6,
   },
   masse: {
     mesh: 'masse', class: 'axe', weight: 1.35, truth: { type: 'head' }, dmg: 0.8, crit: 1.7,
     light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 0.9, wind: 0.24, rest: [0.2, 0.28, 0.42], breath: 1.2, ahead: 'chop', dull: true,
+    size: 0.9, wind: 0.24, rest: [0.2, 0.28, 0.42], breath: 1.2, ahead: 'chop', lasts: 160, splits: 0.3, dull: true,
   },
   marteau: {
     mesh: 'marteau', class: 'axe', weight: 1.65, truth: { type: 'low' }, dmg: 0.96, crit: 2,
     light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.2, wind: 0.275, rest: [0.23, 0.31, 0.46], breath: 1.35, ahead: 'chop', dull: true, fells: 'load', pierces: 0.4,
+    size: 1.2, wind: 0.275, rest: [0.23, 0.31, 0.46], breath: 1.35, ahead: 'chop', lasts: 160, splits: 0.35, dull: true, fells: 'load', pierces: 0.4,
   },
   pic: {
     mesh: 'pic', class: 'axe', weight: 1.1, truth: { type: 'reply', from: 0.9 }, dmg: 0.74, crit: 2.2,
     light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_sword',
-    size: 0.8, wind: 0.21, rest: [0.17, 0.24, 0.36], breath: 1.08, ahead: 'chop', pierces: 0.8,
+    size: 0.8, wind: 0.21, rest: [0.17, 0.24, 0.36], breath: 1.08, ahead: 'chop', lasts: 130, splits: 0.25, pierces: 0.8,
   },
   barbue: {
     mesh: 'barbue', class: 'axe', weight: 1.4, truth: { type: 'side', from: 1.2 }, dmg: 0.88, crit: 2.1,
     light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.2, wind: 0.25, rest: [0.21, 0.29, 0.42], breath: 1.25, ahead: 'chop',
+    size: 1.2, wind: 0.25, rest: [0.21, 0.29, 0.42], breath: 1.25, ahead: 'chop', lasts: 130, splits: 0.3,
   },
   epieu: {
     mesh: 'epieu', class: 'spear', weight: 1.25, truth: { type: 'come', from: 1.2 }, dmg: 0.66, crit: 2.2,
     light: ['thrust', 'light2'], heavy: 'thrust', swing: 'swing_sword',
-    size: 1.6, wind: 0.2, rest: [0.18, 0.25, 0.36], breath: 1.12, ahead: 'thrust', push: 1.7,
+    size: 1.6, wind: 0.2, rest: [0.18, 0.25, 0.36], breath: 1.12, ahead: 'thrust', lasts: 100, splits: 0.55, push: 1.7,
   },
   hallebarde: {
     mesh: 'hallebarde', class: 'spear', weight: 1.6, truth: { type: 'row', from: 1 }, dmg: 0.72, crit: 2.3,
     light: ['light1', 'light2'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.8, wind: 0.27, rest: [0.235, 0.32, 0.47], breath: 1.35, ahead: 'chop', gap: 0.9,
+    size: 1.8, wind: 0.27, rest: [0.235, 0.32, 0.47], breath: 1.35, ahead: 'chop', lasts: 110, splits: 0.45, gap: 0.9,
   },
   vouge: {
     mesh: 'vouge', class: 'spear', weight: 1.35, truth: { type: 'side', from: 1 }, dmg: 0.62, crit: 2.4,
     light: ['light1', 'light2'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.7, wind: 0.23, rest: [0.2, 0.275, 0.4], breath: 1.18, ahead: 'chop', gap: 0.9,
+    size: 1.7, wind: 0.23, rest: [0.2, 0.275, 0.4], breath: 1.18, ahead: 'chop', lasts: 90, splits: 0.5, gap: 0.9,
   },
   stylet: {
     mesh: 'stylet', class: 'dagger', weight: 0.45, truth: { type: 'back', from: 1.95 }, dmg: 0.5, crit: 3.6,
     light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
-    size: 0.38, wind: 0.09, rest: [0.065, 0.095, 0.16], breath: 0.58, ahead: 'stab1', pierces: 0.7,
+    size: 0.38, wind: 0.09, rest: [0.065, 0.095, 0.16], breath: 0.58, ahead: 'stab1', lasts: 60, splits: 0.2, pierces: 0.7,
   },
   coutelas: {
     mesh: 'coutelas', class: 'dagger', weight: 0.55, truth: { type: 'side', from: 1 }, dmg: 0.62, crit: 2.4,
     light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
-    size: 0.45, wind: 0.105, rest: [0.08, 0.11, 0.185], breath: 0.68, ahead: 'stab1',
+    size: 0.45, wind: 0.105, rest: [0.08, 0.11, 0.185], breath: 0.68, ahead: 'stab1', lasts: 90, splits: 0.2,
   },
   // Made to be looked at, by people who had the time. It is not better for that, and he is known by it from far away.
   longue: {
     mesh: 'longue', class: 'sword', weight: 1.15, truth: { type: 'tip', from: 0.74 }, dmg: 0.6, crit: 2.4,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
-    size: 1.25, wind: 0.19, rest: [0.15, 0.205, 0.31], breath: 1.08, ahead: 'light3',
+    size: 1.25, wind: 0.19, rest: [0.15, 0.205, 0.31], breath: 1.08, ahead: 'light3', lasts: 110, splits: 0.5, leaves: 'troncon',
   },
   flamberge: {
     mesh: 'flamberge', class: 'sword', weight: 1.65, truth: { type: 'again', from: 1 }, dmg: 0.78, crit: 2.1,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.6, wind: 0.255, rest: [0.215, 0.295, 0.44], breath: 1.36, ahead: 'light3',
+    size: 1.6, wind: 0.255, rest: [0.215, 0.295, 0.44], breath: 1.36, ahead: 'light3', lasts: 110, splits: 0.6,
   },
   bourreau: {
     mesh: 'bourreau', class: 'sword', weight: 1.5, truth: { type: 'low' }, dmg: 0.84, crit: 2.5,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.3, wind: 0.245, rest: [0.205, 0.285, 0.42], breath: 1.3, ahead: 'chop',
+    size: 1.3, wind: 0.245, rest: [0.205, 0.285, 0.42], breath: 1.3, ahead: 'chop', lasts: 130, splits: 0.5,
   },
   bardiche: {
     mesh: 'bardiche', class: 'axe', weight: 1.65, truth: { type: 'side', from: 1.2 }, dmg: 1.0, crit: 2.1,
     light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.5, wind: 0.28, rest: [0.235, 0.32, 0.47], breath: 1.38, ahead: 'chop',
+    size: 1.5, wind: 0.28, rest: [0.235, 0.32, 0.47], breath: 1.38, ahead: 'chop', lasts: 130, splits: 0.25,
   },
   etoile: {
     mesh: 'etoile', class: 'axe', weight: 1.45, truth: { type: 'head' }, dmg: 0.86, crit: 1.7,
     light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy',
-    size: 1.05, wind: 0.25, rest: [0.21, 0.29, 0.43], breath: 1.26, ahead: 'chop', dull: true, pierces: 0.4,
+    size: 1.05, wind: 0.25, rest: [0.21, 0.29, 0.43], breath: 1.26, ahead: 'chop', lasts: 150, splits: 0.3, dull: true, pierces: 0.4,
   },
   crochue: {
     mesh: 'crochue', class: 'sword', weight: 0.95, truth: { type: 'side', from: 1 }, dmg: 0.56, crit: 2.4,
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
-    size: 0.9, wind: 0.165, rest: [0.125, 0.17, 0.265], breath: 0.95, ahead: 'light3',
+    size: 0.9, wind: 0.165, rest: [0.125, 0.17, 0.265], breath: 0.95, ahead: 'light3', lasts: 90, splits: 0.4,
   },
   pertuisane: {
     mesh: 'pertuisane', class: 'spear', weight: 1.4, truth: { type: 'come', from: 1.2 }, dmg: 0.7, crit: 2.2,
     light: ['thrust', 'light2'], heavy: 'thrust', swing: 'swing_sword',
-    size: 1.75, wind: 0.21, rest: [0.19, 0.265, 0.38], breath: 1.18, ahead: 'thrust',
+    size: 1.75, wind: 0.21, rest: [0.19, 0.265, 0.38], breath: 1.18, ahead: 'thrust', lasts: 100, splits: 0.55,
   },
   // What the Void has left. void: how much of it there is in the thing, see src/data/taint.js.
   //   drinks: what a true blow gives him back of his life. stills: seconds, whoever it touches for the first time stands still. quakes: metres, a death shakes all those around.
@@ -218,7 +221,9 @@ export const WEAPONS = {
 };
 export const POOR = Object.keys(WEAPONS).filter((id) => WEAPONS[id].poor);
 // How much is left in one of his things { kind, id, left }: 1 whole, or it is not of those that wear out.
-export const soundOf = (t) => { const n = t?.kind === 'weapon' && WEAPONS[t.id]?.lasts; return n ? (t.left ?? n) / n : 1; };
+// What covers him wears out too: one for every blow it has taken part of (game/things.js).
+export const lastsOf = (t) => ({ weapon: WEAPONS, wear: GEAR, relic: RELICS })[t?.kind]?.[t.id]?.lasts || 0;
+export const soundOf = (t) => { const n = lastsOf(t); return n ? (t.left ?? n) / n : 1; };
 // Nothing in them: what he wakes with. It breaks a jaw, it cuts nothing, and it has no truth.
 export const HANDS = {
   mesh: null, class: 'hand', weight: 0.3, truth: null, dmg: 0.78, crit: 1,

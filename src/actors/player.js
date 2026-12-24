@@ -1,7 +1,7 @@
-import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf } from '../data/weapons.js';
+import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf, lastsOf } from '../data/weapons.js';
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
-import { BARE, MOST, covered, guardOf, ironOf, sameWear } from '../data/wear.js';
+import { BARE, MOST, WEARY, covered, guardOf, ironOf, sameWear } from '../data/wear.js';
 import { forged } from '../anim/assets.js';
 import { ITEMS } from '../data/items.js';
 import { Manner } from '../game/manner.js';
@@ -59,7 +59,7 @@ export class Player {
 
   equip(id) { if (this.snapped) { this.snapped = 0; this.body?.drop?.(); } this.weapon = id || null; this.weaponDef = armOf(id); this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); this.bear(this.second); }
   // One of the two he had, when he takes a third one: it lies at his feet, as it is.
-  lays(t) { this.body?.putDown?.(t.id, t.left); }
+  lays(t) { this.body?.putDown?.(t.id, t.left || lastsOf(t) || undefined); }
   // The weapon he carries and does not use.
   bear(id) { this.second = id; this.body?.bear?.(id); }
   // Who he is and what he has on: src/data/wear.js.
@@ -436,7 +436,7 @@ export class Player {
     let l = Math.hypot(x, z); const f = this.foe || this.threatNear(DODGE.near);
     if (l < 0.2) { const s = this.steer; if (s.mag > 0.15) { x = s.x; z = s.z; } else { x = -Math.sin(this.yaw); z = -Math.cos(this.yaw); } l = Math.hypot(x, z) || 1; }
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null;
-    this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.manner.aside(); this.spend(BREATH.dodge * (this.ctx.growth?.aside ?? 1));
+    this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.manner.aside(); this.spend(BREATH.dodge * (this.ctx.growth?.aside ?? 1) * this.burden);
     this.perfect = false; this.seen = null; this.around = f; this.dodgeYaw = f ? yawOf(f.x - this.x, f.z - this.z) : this.yaw;
     this.dodgeWay = wayOf(wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw));
     this.setPhase('dodge'); takeStep(this.body.anim, this.dodgeWay);
@@ -453,7 +453,7 @@ export class Player {
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null; this.act.id = 'parry';
     this.parryT = 0; this.guardYaw = this.yaw;
     if (f) { const off = wrapPi(yawOf(f.x - this.x, f.z - this.z) - this.yaw); if (Math.abs(off) <= PARRY.turn) this.guardYaw = this.yaw + off; }
-    this.spend(BREATH.parry); this.manner.guard();
+    this.spend(BREATH.parry * this.burden); this.manner.guard();
     this.setPhase('parry');
     this.body.anim.play(this.body.anim.clips?.has?.('parry') ? 'parry' : 'light2', { dur: this.window + 0.07, wind: 0.06, hit: 0.1, end: 0.3, blend: 0.05 });
     this.ctx.bus.emit('guard', { hero: this });
@@ -517,7 +517,9 @@ export class Player {
   // Nothing stops the blow that has begun.
   get firm() { return !!this.ctx.growth?.firm && (this.phase === 'hit' || (this.phase === 'wind' && !this.loading)); }
   // What the wounds that are still open cost him: src/game/wounds.js.
-  cost(what) { return this.ctx.wounds?.cost(what) ?? 1; }
+  cost(what) { return (this.ctx.wounds?.cost(what) ?? 1) * (what === 'blow' ? this.burden : 1); }
+  // And what he has on him, every time he strikes, parries or steps aside.
+  get burden() { return 1 + WEARY * (this.ctx.things?.dressed || 0); }
   // How long his blade stays up when he parries.
   get window() { return PARRY.window * (this.ctx.growth?.window ?? 1) * this.cost('window'); }
   // What his legs still give.

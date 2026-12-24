@@ -56,6 +56,13 @@ test('it can be heard giving way, then it breaks: the last blow is a true one, t
   }
 });
 
+test('a real weapon breaks too, once it has given all it could', () => {
+  for (const id of Object.keys(WEAPONS).filter((k) => WEAPONS[k].lasts && !WEAPONS[k].poor)) {
+    const g = armed(id, 1), h = g.ctx.hero, e = stands(g, 0, 1.5); let broke = 0; const off = bus.on('break', () => broke++); for (let i = 0; i < 8 && !broke; i++) { e.x = h.x; e.z = h.z + (WEAPONS[id].class === 'dagger' ? 1.1 : 1.5); h.breath = 1; line(g, i % 2 ? 1 : -1, 0, 150, 1.1); }
+    run(g, 1.2); assert.equal(broke, 1, id); assert.equal(h.weapon, WEAPONS[id].leaves || null, id); off(); g.dispose();
+  }
+});
+
 test('when it breaks, the one that slept on him is in his hand, and never nowhere', () => {
   for (const id of ['hachette', 'fourche']) for (const rest of ['lance', 'or', 'dague', 'faux']) {
     const g = armed(id, 1, rest), h = g.ctx.hero, e = stands(g, 0, 1.5); let off = 0, seen = 0; const each = () => { const b = g.ctx.kit.blade(h.body); if (!h.body.weapon) return; seen++; if (!Number.isFinite(b.ax + b.ay + b.az + b.bx + b.by + b.bz)) off++; else assert.ok(Math.hypot(b.ax - h.x, b.az - h.z) < 2.4, `${rest}: ${Math.hypot(b.ax - h.x, b.az - h.z).toFixed(1)} m from him`); };
