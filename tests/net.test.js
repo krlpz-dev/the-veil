@@ -322,3 +322,11 @@ test('one of them rings the bell: the waves are the same for both, and whoever c
     await h.run(1); assert.deepEqual((await all(h, st)).map((l) => [l[0], l[1], l[3]]), [['over', 6, false], ['over', 6, false]]); const left = "return T.game.run.marks.list.some((m) => m.items?.some((t) => t.id === 'serpe'))"; assert.deepEqual(await all(h, left), [true, true], 'what he had is there for both'); await errors(h);
   } finally { await h.close(); }
 });
+
+test('the sword over the heap: one of them takes it, they get up for both, and it ends for both', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, his = "const H = T.game.run.heap, o = T.ctx.hero, m = T.ctx.build.marks.heap; o.light = 3; o.auto = null; "; try {
+    await all(h, "T.game.run.rare = 'bras'"); await begin(h); await inside(h); await all(h, his + 'o.place(m.to.x + (T.party.me ? 5 : 0), m.to.z + 3, Math.PI)'); await h.run(0.5); let [p, q] = await all(h, his + 'return [H.state, H.all.length, !!H.holder.weapon]'); assert.deepEqual([p, q], [['still', p[1], true], ['still', p[1], true]]); assert.ok(p[1] > 9, 'more of them');
+    await a.do(his + "T.game.run.marks.offers = function* (l, w, { kept }) { kept(l[0]); }; o.place(m.to.x, m.to.z, Math.PI)"); await h.run(3, { until: async () => (await b.do('return T.game.run.heap.state')) === 'up' }); await h.run(1); assert.deepEqual(await all(h, his + 'return [H.state, H.holder.weapon]'), [['up', null], ['up', null]]);
+    for (let i = 0; i < 60 && (await b.do('return T.game.run.heap.state')) !== 'over'; i++) { await all(h, his + 'for (const e of T.ctx.enemies) if (!e.strings && !e.asleep) e.hp = 0'); await h.run(1); } assert.deepEqual(await all(h, 'return [T.game.run.heap.state, T.ctx.enemies.filter((e) => e.alive).length]'), [['over', 0], ['over', 0]]); await errors(h);
+  } finally { await h.close(); }
+});

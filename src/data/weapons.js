@@ -204,6 +204,12 @@ export const WEAPONS = {
     light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
     size: 0.4, wind: 0.09, rest: [0.065, 0.095, 0.16], breath: 0.56, ahead: 'stab1', lasts: 140, splits: 0.2, clears: 0.08, alone: true,
   },
+  // The dead held it up over their heap (src/game/heap.js). It goes through the first of them and into the next one.
+  levee: {
+    mesh: 'levee', class: 'sword', weight: 1.1, truth: { type: 'tip', from: 0.68 }, dmg: 0.68, crit: 2.5,
+    light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
+    size: 1.15, wind: 0.175, rest: [0.135, 0.185, 0.285], breath: 1, ahead: 'light3', lasts: 200, splits: 0.5, mows: true, alone: true,
+  },
   // What the Void has left. void: how much of it there is in the thing, see src/data/taint.js.
   //   drinks: what a true blow gives him back of his life. stills: seconds, whoever it touches for the first time stands still. quakes: metres, a death shakes all those around.
   obsidienne: {

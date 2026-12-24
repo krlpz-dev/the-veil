@@ -96,6 +96,14 @@ export const SCENES = {
     }
     d.marks.haul.hides = hides; for (let u = 0.7; u < 0.95; u += 0.07) { const q = d.at(u); d.decal('drag_marks', q.x, q.z, 2.4, { rot: Math.atan2(q.tx, q.tz), alpha: 0.8 }); }
   } },
+  // They fought for this terrace, and nobody has come to bury them. In the middle they lie on top of one another, and an arm comes out of it with a sword (game/heap.js).
+  bras: { kinds: [], run(d, C, splat) {
+    const { r } = d, s = C.side, x = C.x + s * C.r * 0.12, z = C.z - C.r * 0.18, put = (id, a, b, o) => d.put(id, x + a, z + b, { force: true, exact: true, ...o });
+    put('corpse_pile', -0.75, -0.35, { s: 1.05, flip: false }); put('corpse_pile', 0.8, -0.3, { s: 1, flip: true }); put('corpse_pile', 0.05, 0.4, { s: 1.12, flip: s < 0 }); d.landmark = { x, z }; d.marks.heap = { x, z, side: s, to: { x, z: z + 1.75 } }; d.reserve(x, z, 2.1); d.light('moon', x, z, { radius: 5.2, intensity: 1, far: true });
+    splat.dab(x, z, 3.2, 2, 0.8, d.noise, 1.4); d.decal('stain', x, z + 0.6, 4.2); for (let k = 0; k < 7; k++) { const a = r.range(0, TAU), q = r.range(2, C.r); d.decal('stain', x + Math.sin(a) * q, z + Math.cos(a) * q, r.range(1.2, 2.2), { alpha: 0.8 }); }
+    let n = 0; for (let k = 0; k < 40 && n < 13; k++) { const q = d.at(r.range(0.14, 0.94)), o = r.sign() * r.range(0.5, 2.6), p = d.set('corpse_lying', q.x + q.nx * o, q.z + q.nz * o, { gap: 0.55 }); if (p) n++; }
+    for (const [id, u, o] of [['stakes', 0.3, 2.2], ['skulls', 0.62, -1.8], ['bones', 0.42, 1.8], ['cart', 0.72, 2.4], ['bones', 0.8, -1.6]]) { const q = d.at(u); d.put(id, q.x + q.nx * o * s, q.z + q.nz * o * s, { gap: 0.4, hide: 14 }); }
+  } },
   // They took off their shoes before they went. It is the only place where one sees that.
   souliers: { idea: 'souliers', kinds: ['silence', 'solitude'], run(d, C, splat) {
     const { r } = d; let best = null, bs = -1e9;

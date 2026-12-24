@@ -1035,6 +1035,11 @@
       "name": "A head of stone, larger than a cart.",
       "lines": []
     },
+    "ruines_bras": {
+      "lines": [
+        "An arm rises from the heap of the dead, still holding a sword."
+      ]
+    },
     "ruines_cortege": {
       "name": "They draw a great chest down the road.",
       "lines": [
@@ -1270,6 +1275,9 @@
       "This blow no longer surprises him."
     ]
   },
+  "HEAP": {
+    "over": "No one gets up any more."
+  },
   "BELL": {
     "line": "The village bell still hangs.",
     "yes": "Ring it",
@@ -1458,6 +1466,11 @@
     "vouge": {
       "name": "Glaive",
       "line": "A long knife fixed to the end of a pole."
+    },
+    "levee": {
+      "name": "Sword of the Heap",
+      "line": "A straight sword, still whole, that a dead man held above the others.",
+      "effect": "Its wide blows go through one body and into the next."
     },
     "dame": {
       "name": "The Lady’s Dagger",
@@ -3454,6 +3467,14 @@
       "name": "The Alarm Bell",
       "line": "Ring the bell of the village."
     },
+    "bras_1": {
+      "name": "The Sword of the Heap",
+      "line": "Leave the field of the dead with the sword."
+    },
+    "bras_end": {
+      "name": "The Field of the Dead",
+      "line": "Defeat everyone who rises there."
+    },
     "bell_end": {
       "name": "The Whole Village",
       "line": "Outlast everyone the bell has called."
@@ -3576,6 +3597,7 @@
       "ruines_escalier": "Stairs under the Terrace",
       "ruines_rebord": "The Ledge",
       "ruines_tete": "The Stone Head",
+      "ruines_bras": "The Raised Arm",
       "ruines_cortege": "The Procession",
       "ruines_cloche": "The Fallen Bell",
       "ruines_main": "The Stone Hand",

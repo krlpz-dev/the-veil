@@ -124,8 +124,9 @@ export const BLADES = {
   crochue: { length: 0.96, blade: [0.1, 0.74], radius: 0.035, second: null, edge: 'both', y: [-0.11, 0.8], x: -0.03 },
   pertuisane: { length: 2.08, blade: [0.88, 1.32], radius: 0.045, second: [0, -0.44, 0], edge: 'both', y: [-0.746, 1.33] },
   givre: { length: 1.44, blade: [0.1, 1.13], radius: 0.032, second: [0, -0.15, 0], edge: 'both', y: [-0.286, 1.14] },
-  dame: { length: 0.48, blade: [0.07, 0.34], radius: 0.02, second: null, edge: 'both', y: [-0.1, 0.373], from: 'longue' },      // from: that one, made short (short() below)
+  dame: { length: 0.48, blade: [0.07, 0.34], radius: 0.02, second: null, edge: 'both', y: [-0.1, 0.373], from: 'longue' },      // from: that one, made short (SHAPED below)
   serment: { length: 1.42, blade: [0.11, 1.125], radius: 0.025, second: [0, -0.15, 0], edge: 'both', y: [-0.292, 1.13], from: 'longue', whole: true },      // the same smith
+  levee: { length: 1.42, blade: [0.1, 1.125], radius: 0.027, second: [0, -0.15, 0], edge: 'both', y: [-0.292, 1.13], from: 'longue' },
   doree: { length: 0.48, blade: [0.08, 0.365], radius: 0.018, second: null, edge: 'both' },
 };
 
@@ -143,6 +144,13 @@ function short(geo) {
   p.needsUpdate = true; g.computeBoundingSphere(); return g;
 }
 
+// The same sword with a straight guard, as wide at the ends of it as in its middle, and a broader blade.
+function straight(geo) {
+  const g = geo.clone(), p = g.attributes.position, G = [-0.02, 0.2]; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), a = Math.abs(x), wing = a > 0.035 && y > G[0] && y < G[1]; if (wing) p.setXYZ(i, x * 0.86, y - 2.1 * (a - 0.035) ** 1.0 * 0.28, p.getZ(i)); else if (y > 0.12) p.setX(i, x * 1.12); }
+  p.needsUpdate = true; g.computeBoundingSphere(); return g;
+}
+const SHAPED = { dame: short, levee: straight };
+
 // { meshes: {id: geometry}, defs: {id: numbers}, maps: {weapons, tools: textures}, sheet: {id: which one}, material: set by the caller, one or a function of the id }
 export async function loadWeapons(base) {
   const defs = {}; for (const k in BLADES) defs[k] = { ...BLADES[k] };
@@ -154,7 +162,7 @@ export async function loadWeapons(base) {
       const g = await new GLTFLoader().loadAsync(`${base}${file}.glb`); g.scene.updateMatrixWorld(true);
       g.scene.traverse((o) => { if (!o.isMesh) return; const n = o.name in defs ? o.name : o.parent?.name; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); if (n) { out.meshes[n] = stout(geo); out.sheet[n] = file; } out.maps[file] ||= o.material.map; });
     }));
-    for (const k in defs) { const { from, whole } = defs[k]; if (from && out.meshes[from]) { out.meshes[k] = whole ? out.meshes[from] : short(out.meshes[from]); out.sheet[k] = out.sheet[from]; } }
+    for (const k in defs) { const { from, whole } = defs[k]; if (from && out.meshes[from]) { out.meshes[k] = whole ? out.meshes[from] : SHAPED[k](out.meshes[from]); out.sheet[k] = out.sheet[from]; } }
   } catch { /* plain blades are drawn instead */ }
   return out;
 }

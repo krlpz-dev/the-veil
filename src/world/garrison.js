@@ -21,7 +21,7 @@ export function garrison(d) {
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (d.snow) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
-  if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul();
+  if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul(); if (d.marks.heap) return G.heap();
   if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage(); if (d.marks.duel) return G.duel(); if (d.marks.brawl) return G.brawl();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
   if (node.knight) return G.knight();
@@ -252,6 +252,15 @@ class Garrison {
   haul() {
     const { d } = this, { path } = d.marks.haul, step = hard(d.node), n = step < 4 ? 4 : step < 7 ? 5 : 6, strong = step < 6 ? 1 : 2; let i = path.length > 9 ? 9 : 0;
     for (let k = 0; k < n; k++) { const [x, z] = path[Math.min(path.length - 2, i + (k >> 1) * 2)], q = path[Math.min(path.length - 1, i + 1)], s = this.add(k % 3 === 1 ? 'frais_f' : 'frais', x + (k % 2 ? 0.5 : -0.5), z, yawOf(q[0] - path[i][0], q[1] - path[i][1]), { group: 'haul', weak: k >= strong }); if (s) s.hauls = k; }
+  }
+  // Those who fell there (game/heap.js). One of them on top of the others, his sword up; four at his feet; the others lie all over the place, and most of them between him and the way out. more: those one only comes across later.
+  heap() {
+    const { d, v } = this, { x, z } = d.marks.heap, step = hard(d.node), strong = 0.12 + step * 0.05, dead = () => { const q = v.next(); return q < 0.4 ? 'frais' : q < 0.62 ? 'frais_f' : 'gueux'; }, o = (group) => ({ pose: 'lie', trigger: 'heap', group, weak: !v.chance(strong) });
+    const h = this.add('garde', x, z, -0.35 * d.marks.heap.side, { pose: 'raised', trigger: 'heap', group: 'heap', weapon: 'levee' }); h.holds = true;
+    const lies = (q, group) => { const t = dead(), yaw = v.range(0, TAU); return t === 'gueux' ? this.villager(q.x, q.z, yaw, o(group)) : this.add(t, q.x, q.z, yaw, o(group)); };
+    for (const a of [0.9, -0.9, 2.3, -2.2]) { const p = this.near(x + Math.sin(a) * 1.9, z + Math.cos(a) * 1.7, 0.7, 0.4); if (p) lies(p, 'heap'); }
+    const u0 = d.uAt(z), spots = [], n = step < 5 ? 5 : 7; for (const [k, u] of [-0.16, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.22, 0.32].entries()) { const w = u0 + u; if (w < 0.12 || w > 0.93) continue; const q = d.at(w, d.lanes[k % d.lanes.length]), s = k % 2 ? 1 : -1, p = this.near(q.x + q.nx * s * q.w * 0.7, q.z, 1.7, 0.5); if (p && !spots.some((m) => Math.hypot(m.x - p.x, m.z - p.z) < 1)) { spots.push(p); if (spots.length <= n) lies(p, 'field'); } }
+    const far = [...d.spawns].filter((s) => s.group === 'field').sort((a, b) => Math.hypot(b.x - x, b.z - z) - Math.hypot(a.x - x, a.z - z)).slice(0, 4), all = d.marks.heap.more = []; for (let k = 0; k < (step < 5 ? 4 : 6); k++) { const f = far[k % far.length]; if (f) all.push({ type: v.chance(0.6) ? 'frais' : 'frais_f', x: f.x, z: f.z, yaw: r2(v.range(0, TAU)), weak: !v.chance(strong), weapon: null }); }
   }
   // The dead knight, on his knees in the middle of the nave, turned towards whoever comes in. Two of them have stopped beside him: he lets them go past, and he will not let him.
   // All round the breach, at the same distance from one another, and all of them look at it. Half of them do not have much strength left, and there are fewer of them for whoever has only just begun.

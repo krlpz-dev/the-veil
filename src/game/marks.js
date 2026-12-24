@@ -18,8 +18,8 @@ import { comes, kneels, leans, opens, rises, walk } from './reach.js';
 
 // What can be found in a place: a chest, a fire, a page, a hand that is still closed, somebody who should not be there.
 // Nothing has a button. One comes near, one stops, it happens. A chest and the dead can also be touched.
-const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9, chest: 1.45, stash: 1.15, trader: 1.35, meet: 1.5, casket: 1.15, bell: 1.25, crown: 1.1, candle: 1.15, duel: 1.15 };
-const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.4, rest: 0.25, chest: 0.3, stash: 0.12, trader: 0.3, meet: 0.3, casket: 0.2, bell: 0.35, crown: 0.35, candle: 0.2, duel: 0.35 };
+const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9, chest: 1.45, stash: 1.15, trader: 1.35, meet: 1.5, casket: 1.15, bell: 1.25, crown: 1.1, candle: 1.15, duel: 1.15, heap: 1.35 };
+const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.4, rest: 0.25, chest: 0.3, stash: 0.12, trader: 0.3, meet: 0.3, casket: 0.2, bell: 0.35, crown: 0.35, candle: 0.2, duel: 0.35, heap: 0.3 };
 const SEES = { stash: 6.5 }, FAR = 11, HERE = 3.4;                               // metres: from where he begins to see that something lies there; the same for the pockets of the dead and what they were holding
 const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
 const FINGER = 92, OVER = 1.5, WALKS = 3.4, AFAR = 6.5;                                    // css px round what is touched; metres: he stands over a dead man; he goes there by himself; and to a fire
@@ -36,7 +36,7 @@ const LEAVES = 0.4, GONE = 1.05;                                               /
 
 const plain = (t) => Object.fromEntries(Object.entries(t).filter(([k, v]) => k !== 'lie' && (v === null || typeof v !== 'object' && typeof v !== 'function')));
 const BACK = new Set(['rest', 'chest', 'body']), STANDS = 0.7;                       // what he can want again, and how long he stands over it, seconds
-const TOUCHED = { loot: 0.2, stash: 0.2, chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2, bell: 1.9, crown: 0.9, candle: 0.5, duel: 0.9 };           // what a finger can ask for, and how high its middle is
+const TOUCHED = { loot: 0.2, stash: 0.2, chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2, bell: 1.9, crown: 0.9, candle: 0.5, duel: 0.9, heap: 1.1 };           // what a finger can ask for, and how high its middle is
 export class Marks {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.hands = new Set(); this.held = new Map(); this.out = new Map(); }
 
@@ -118,6 +118,7 @@ export class Marks {
   sign(m) { return m.page.all.find((id) => !this.ctx.magic.knows(id)) || m.page.all[0]; }
   *trader(m) { yield* this.run.trader.deals(m); }
   *casket(m) { yield* this.run.casket.opens(m); }
+  *heap(m) { yield* this.run.heap.takes(m); }
   *bell(m) { yield* this.run.bell.deals(m); }
   *crown(m) { yield* this.run.crown.takes(m); }
   *candle(m) { yield* this.run.vigil.takes(m); }

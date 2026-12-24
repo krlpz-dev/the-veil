@@ -951,6 +951,11 @@
     "ruines_tete": {
       "lines": []
     },
+    "ruines_bras": {
+      "lines": [
+        "Un bras dépasse du tas de morts et tient encore une épée."
+      ]
+    },
     "ruines_cortege": {
       "lines": [
         "On a traîné quelque chose de lourd par ici."
@@ -1145,6 +1150,9 @@
       "Ce coup ne le surprend plus."
     ]
   },
+  "HEAP": {
+    "over": "Plus personne ne se relève."
+  },
   "BELL": {
     "line": "La cloche du village tient encore.",
     "yes": "Sonner",
@@ -1333,6 +1341,11 @@
     "vouge": {
       "name": "Vouge",
       "line": "Un long couteau fixé au bout d’une hampe."
+    },
+    "levee": {
+      "name": "Épée du charnier",
+      "line": "Une épée droite, encore intacte, qu’un mort tenait au-dessus des autres.",
+      "effect": "Ses coups larges traversent un corps et touchent le suivant."
     },
     "dame": {
       "name": "Dague de la Dame",
@@ -3329,6 +3342,14 @@
       "name": "Le tocsin",
       "line": "Sonner la cloche du village."
     },
+    "bras_1": {
+      "name": "L’épée du charnier",
+      "line": "Sortir du champ des morts avec l’épée."
+    },
+    "bras_end": {
+      "name": "Le champ des morts",
+      "line": "Vaincre tous ceux qui s’y relèvent."
+    },
     "bell_end": {
       "name": "Tout le village",
       "line": "Survivre à tous ceux que la cloche appelle."
@@ -3451,6 +3472,7 @@
       "ruines_escalier": "L’escalier sous la terrasse",
       "ruines_rebord": "Le rebord",
       "ruines_tete": "La tête de pierre",
+      "ruines_bras": "Le bras levé",
       "ruines_cortege": "La procession",
       "ruines_cloche": "La cloche tombée",
       "ruines_main": "La main de pierre",
