@@ -43,8 +43,15 @@ export const VIEWS = {
   champ: { when: 'after', lands: ['foret', 'falaises'], art: ['champ'] },
 };
 
-// What announces a place that is an event by itself (PLACES, src/data/seldom.js): the painting is there as soon as he comes in, before anything has begun, every time that place is. The bell has its own when he is asked (src/game/bell.js), the lake too.
+// What announces a place that is an event by itself (PLACES, src/data/seldom.js): the painting comes when he gets near what it is about (REACHES), before anything has begun, every time that place is. The bell has its own when he is asked (src/game/bell.js), the lake too.
 export const HERALDS = { procession: 'coffre', cercle: 'transe', couronne: 'couronne', regard: 'pupille', neige: 'troncs', cierge: 'cierge', cage: 'cage', epee: 'genou', vivants: 'lames', bras: 'acier', loups: 'loups', arbre: 'arbre', derriere: 'crane', creuser: 'creuser', dormeurs: 'dormeurs', pont: 'pont', corde: 'corde' };
+
+// How near he has to be, in metres. near: to what the place is about (what it moves, or else its landmark). foes: to the first of those who are there, where they are what one sees first; it comes before they can know him.
+export const REACH = { near: 7.5 };
+export const REACHES = {
+  procession: { foes: 9, near: 9 }, cercle: { foes: 7.5 }, couronne: { near: 9 }, regard: { near: 9.5 }, neige: { near: 6 }, cierge: { near: 5 }, cage: { near: 7 }, epee: { foes: 7, near: 6.5 }, vivants: { foes: 7, near: 7 }, bras: { near: 6.5 }, loups: { near: 7.5 },
+  arbre: { near: 7 }, derriere: { near: 6 }, creuser: { near: 7.8 }, dormeurs: { foes: 2.2, near: 5 }, pont: { near: 6 }, corde: { near: 6 },
+};
 
 // Painted, and no longer shown by itself: they wait for a scene of their own. Those of the White Lady belong to her lake, the belfry to its bell (src/game/bell.js).
 // Those that come one step further: how deep one has to go for it (node.deep).

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import SCENES from '../src/data/scenes.json' with { type: 'json' };
 import { PLACES as RARE } from '../src/data/seldom.js';
-import { BEHIND, HERALDS, RESTS, VIEWS, painted } from '../src/data/views.js';
+import { BEHIND, HERALDS, REACH, REACHES, RESTS, VIEWS, painted } from '../src/data/views.js';
 import { PAINTED } from '../src/game/lake.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { LANDS } from '../src/data/biomes.js';
@@ -62,13 +62,24 @@ test('the first wolf of a life is seen as one, but not when there are several pl
   for (const net of [null, { busy: true }]) { const w = world({ spawns: [{ type: 'loup' }], net }); w.v.land = 'foret'; w.v.enter(w.ctx.build); w.v.wish = null; w.v.since = 99; w.ctx.enemies = [{ type: 'loup', alive: true, d: 5 }]; w.ctx.director.engaged = 1; await w.waits(1); assert.equal(w.shown.length, net ? 0 : 1); if (!net) assert.ok(VIEWS[w.shown[0]].who.includes('loup')); }
 });
 
-test('a place that is an event by itself is announced as soon as he comes in, every time, and nothing else is shown there', async () => {
+test('a place that is an event by itself is announced when he gets near what it is about, every time, and nothing else is shown there', async () => {
+  for (const place of Object.keys(REACHES)) assert.ok(HERALDS[place], place);
   for (const [place, art] of Object.entries(HERALDS)) {
-    assert.ok(RARE[place], place); assert.ok(file(`scene_${art}`) && file(`scene_${art}_map`), art);
+    assert.ok(RARE[place], place); assert.ok(file(`scene_${art}`) && file(`scene_${art}_map`), art); const { near, foes = 0 } = { ...REACH, ...REACHES[place] }; assert.ok(near >= 4 && near <= 10 && foes <= 10, `${place}: he has to be near`);
+    const comes = (save = {}) => {
+      const w = world({ kind: 'meute' }), seen = []; Object.assign(w.ctx.node, { rare: place, deep: BEHIND[place] }); Object.assign(w.ctx.meta, save); w.ctx.build.landmark = { x: 0, z: 0 }; w.v.run.haul = { on: false }; w.v.run.script = () => {};
+      const { opens } = w.v; w.v.opens = function (id, v) { seen.push([id, v.art[0]]); return opens.call(this, id, v); }; const goes = (d) => Object.assign(w.ctx.hero, { x: 0, z: d }); goes(16); w.v.enter(w.ctx.build); return { ...w, seen, goes };
+    };
     for (const save of [{}, { road: { n: 0, view: 99, meet: 0, met: [], lives: {} } }]) {
-      const w = world({ kind: 'meute' }), seen = []; w.ctx.node.rare = place; w.ctx.node.deep = BEHIND[place]; Object.assign(w.ctx.meta, save); w.v.run.script = () => {}; const opens = w.v.opens; w.v.opens = function (id, v) { seen.push([id, v.art[0]]); return opens.call(this, id, v); };
-      w.v.enter(w.ctx.build); await w.waits(0.3); assert.equal(seen.length, 0); await w.waits(60); assert.deepEqual(seen, [[null, art]]); assert.equal(w.shown.length, 0);
+      const w = comes(save); await w.waits(60); assert.equal(w.seen.length, 0, `${place}: he is far from it`); w.goes(near + 0.2); await w.waits(1); assert.equal(w.seen.length, 0);
+      w.goes(near - 0.2); await w.waits(60); assert.deepEqual(w.seen, [[null, art]]); assert.equal(w.shown.length, 0);
     }
-    const h = world({ kind: 'meute' }); let n = 0; h.ctx.node.rare = place; h.ctx.node.deep = BEHIND[place]; h.v.run.script = () => n++; h.ctx.director.engaged = 1; h.v.enter(h.ctx.build); await h.waits(20); h.ctx.director.engaged = 0; await h.waits(5); assert.equal(n, 0, 'too late: it has begun');
+    const f = comes(); f.ctx.enemies = [{ alive: true, x: 0, z: 16 + (foes || 3) - 0.2 }]; await f.waits(1); assert.equal(f.seen.length, foes ? 1 : 0, `${place}: those who are there`);
+    const h = comes(); h.ctx.director.engaged = 1; await h.waits(5); h.ctx.director.engaged = 0; h.goes(near - 1); await h.waits(5); assert.equal(h.seen.length, foes ? 0 : 1, `${place}: ${foes ? 'too late, it has begun' : 'it is still there'}`);
   }
+});
+
+test('the procession is what moves, not where it started', async () => {
+  const w = world({ kind: 'meute' }); let n = 0; w.ctx.node.rare = 'procession'; w.ctx.build.landmark = { x: 0, z: 0 }; w.v.run.haul = { on: true, x: 20, z: 0 }; w.v.run.script = () => n++; Object.assign(w.ctx.hero, { x: 0, z: 0 });
+  w.v.enter(w.ctx.build); await w.waits(3); assert.equal(n, 0); w.v.run.haul.x = 5; await w.waits(1); assert.equal(n, 1);
 });
