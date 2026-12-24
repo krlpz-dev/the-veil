@@ -1954,13 +1954,13 @@
   "SPELLS": {
     "lueur": {
       "name": "La flamme",
-      "line": "Une petite flamme, reçue des érudits. Elle ne brûle pas.",
-      "effect": "Soigne vous et ceux qui sont près de vous, éclaire un moment et fait hésiter les Écorchés. Se rallume au feu de camp.",
+      "line": "Une petite flamme reçue des érudits, qui ne brûle pas.",
+      "effect": "Elle vous soigne, ainsi que ceux qui sont près de vous, éclaire un moment et fait hésiter les Écorchés. Elle se rallume au feu de camp.",
       "says": "La flamme reste dans votre main.",
       "gone": "Vous avez lu une page noire, et la flamme s’est éteinte.",
       "master": [
         "Vous avez traversé l’enfer, et votre intention est restée noble.",
-        "Je le sens. Je peux vous confier ceci."
+        "Je le sens, et je peux vous confier ceci."
       ]
     },
     "tear": {

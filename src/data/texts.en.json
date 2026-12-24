@@ -2081,13 +2081,13 @@
   "SPELLS": {
     "lueur": {
       "name": "The Flame",
-      "line": "A small flame, given by the scholars. It does not burn.",
+      "line": "A small flame given by the scholars, which does not burn.",
       "effect": "Heals you and those close to you, gives light for a while and makes the Flayed hesitate. A campfire lights it again.",
       "says": "The flame stays in your hand.",
       "gone": "You have read a black page, and the flame has gone out.",
       "master": [
         "You have walked through hell, and your purpose is still noble.",
-        "I can feel it. I can entrust you with this."
+        "I can feel it, and I can entrust you with this."
       ]
     },
     "tear": {
@@ -3560,11 +3560,11 @@
       "line": "Reach the fire before he has touched you."
     },
     "corde": {
-      "name": "The ship’s chest",
+      "name": "The Ship’s Chest",
       "line": "Raise what hangs at the end of the rope."
     },
     "corde_end": {
-      "name": "Holding on",
+      "name": "Holding On",
       "line": "Defeat the one who came up with the chest."
     },
     "pont": {
@@ -3678,7 +3678,7 @@
       "falaises_marches": "The Steps in the Rock",
       "falaises_dos": "The Shape in the Grass",
       "falaises_pupitre": "The Reading in the Wind",
-      "falaises_treuil": "The rope",
+      "falaises_treuil": "The Rope",
       "falaises_plateau": "The Bare Plateau",
       "falaises_epee": "The Second Sword",
       "crypte_gisants": "The Effigies",
