@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateZone } from '../src/world/generate.js';
 import { planRun } from '../src/world/plan.js';
-import { makeWorld } from '../src/world/collide.js';
+import { air, makeWorld, onFloor } from '../src/world/collide.js';
 import { sees } from '../src/game/ledge.js';
 import { makeGame } from './harness.js';
 
@@ -21,7 +21,7 @@ test('snow, the wolf at the edge, nobody else, and one can go up to him', () => 
   }
 });
 
-test('no way leads there yet', () => { for (let s = 1; s <= 150; s++) assert.ok(!planRun(s, { runs: 3, deaths: 3 }).steps.flat().some((n) => ['neige', 'montee', 'chateau'].includes(n.scene))); });
+test('no way leads there yet', () => { for (let s = 1; s <= 150; s++) assert.ok(!planRun(s, { runs: 3, deaths: 3 }).steps.flat().some((n) => ['neige', 'montee', 'chateau', 'salle'].includes(n.scene))); });
 
 // He follows the way and does not care about the edge.
 const walks = async ({ g, h }, s) => { const lane = g.ctx.build.lanes[0]; let k = 0; for (let t = 0; t < s && !g.run.leaving; t += DT) { if (g.run.playing) { while (k < lane.length - 1 && (lane[k][1] > h.z - 1.2 || Math.hypot(lane[k][0] - h.x, lane[k][1] - h.z) < 1)) k++; h.auto = { x: lane[k][0], z: lane[k][1], speed: 2.4 }; } g.frame(DT); if (Math.round(t / DT) % 20 === 0) await null; } };
@@ -63,4 +63,25 @@ test('it opens for the flame, once he has left his black bones in the snow; with
   const a = at('gate', true), bone = { kind: 'bone', id: Object.keys(BONES)[0] }; assert.ok(a.m); assert.ok(a.g.ctx.things.accept(bone) !== false); assert.equal(a.g.run.gate.bones.length, 1); a.h.place(a.m.x, a.m.z + 5, Math.PI); await goes(a, 14);
   assert.equal(a.g.run.gate.bones.length, 0); assert.ok(a.g.run.marks.list.some((q) => q.kind === 'rest' && q.items.includes(bone)), 'left in the snow'); assert.ok(a.g.run.gate.open && a.g.run.leaving, 'he goes through');
   const b = at('gate', false); b.h.place(b.m.x, b.m.z + 5, Math.PI); await goes(b, 10); assert.ok(!b.g.run.gate.open && !b.g.run.leaving); assert.ok(b.h.z > b.m.z + 0.3, 'it is shut');
+});
+
+const hallOf = (s) => generateZone({ biome: 'cour', kind: 'silence', scene: 'salle', seed: s * 977 + 3, step: 6, lady: false, budget: 0 });
+test('the hall: a fire, seven of them round it, nobody to fight, nothing that lies about, and a way out', () => {
+  for (let s = 1; s <= 40; s++) {
+    const z = hallOf(s), m = z.marks.hall, n = (id) => z.props.filter((p) => p.id === id).length, w = makeWorld(z); assert.equal(z.scene, 'salle'); assert.equal(z.spawns.length, 0); assert.ok(!z.props.some((p) => /chest|barrel|corpse|bones|folded/.test(p.id)), `${s}: left there`);
+    for (const id of ['master', 'reader', 'warmer', 'learner', 'writer', 'sleeper', 'drinker', 'hearth_round']) assert.equal(n(id), 1, `${s}: ${id}`); assert.equal(z.exits.length, 1);
+    const free = (x, z) => onFloor(x, z, w) && air(x, z, x, z, w, 0) > 0.3; assert.ok(free(m.to.x, m.to.z), `${s}: no room beside him`); for (const [x, y] of z.lanes[0].slice(1, -1)) assert.ok(free(x, y), `${s}: something stands in the way at ${x} ${y}`);
+  }
+});
+
+test('behind the door is the hall; the flame is given there, once, and with it he heals, lights and stops the flayed, until he reads a black page', async () => {
+  const { LIT, SPELLS } = await import('../src/data/spells.js'), o = there('gate', 11), { g } = o, { magic, hero, mind, growth, wounds, bus } = g.ctx; assert.ok(!Object.keys(SPELLS).includes(LIT)); g.run.gate.open = true; g.run.co.clear();
+  const next = g.run.onward(g.ctx.build.exits[0]).next; assert.equal(next.scene, 'salle'); g.run.build(next); g.run.state = 'place'; g.run.playing = true; g.run.setLid(0); const m = g.ctx.build.marks.hall; assert.ok(m); hero.light = 0.3; o.shown.length = 0;
+  assert.equal(magic.known.length, 0); await stays({ ...o, at: { x: m.to.x * 1.5, z: m.to.z + 0.8 } }, 10); assert.deepEqual(o.shown, ['scholars_hands']); assert.deepEqual(magic.known.map((t) => t.id), [LIT]); assert.equal(hero.light, 1); assert.equal(g.ctx.stage.post.desat, 0); assert.ok(g.run.playing);
+  await stays({ ...o, at: { x: m.to.x * 1.5, z: m.to.z + 0.8 } }, 6); assert.equal(o.shown.length, 1, 'once'); assert.notEqual(g.run.onward(g.ctx.build.exits[0]).next.scene, 'salle');
+  // on the road
+  const t = magic.known[0], stunned = [], e = (voice, x) => ({ alive: true, x: hero.x + x, z: hero.z, radius: 0.3, def: { voice }, stun: (s, how) => stunned.push([voice, how]) }), top = mind.top, void0 = growth.n.void + growth.part.void, all = g.ctx.enemies.splice(0), foes = [e('flayed', 2), e('flayed', 9), e('beast', 2)]; hero.light = 0.3; wounds.opens({ hero, bite: 1, contact: null }); assert.equal(wounds.list.length, 1);
+  g.ctx.enemies.push(...foes); magic.send(hero, magic.answer(hero, 'spell0')); for (let i = 0; i < 30; i++) magic.step(DT); g.ctx.enemies.length = 0; g.ctx.enemies.push(...all); assert.deepEqual(stunned, [['flayed', 'freeze']]); assert.ok(hero.light > 0.6); assert.equal(wounds.list.length, 0); assert.equal(mind.top, top, 'it costs him nothing'); assert.equal(growth.n.void + growth.part.void, void0);
+  assert.equal(t.uses, 0); magic.onZone(); assert.equal(t.uses, 0, 'only a fire lights it again'); magic.mend(); assert.equal(t.uses, 1);
+  let out = 0; const off = bus.on('quenched', () => out++); magic.learn('tear'); off(); assert.equal(out, 1); assert.deepEqual(magic.known.map((q) => q.id), ['tear']); g.dispose();
 });

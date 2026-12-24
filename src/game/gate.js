@@ -3,7 +3,7 @@ import { kneels, rises } from './reach.js';
 
 // The door of the castle of the scholars (src/world/chateau.js). It has neither lock nor guard. It opens for a flame held out to it, and not while there is anything of the Void in his pockets:
 // he goes down on one knee and leaves his black bones in the snow. Without the flame it is a wall like any other.
-// Behind it there is only light: the great hall does not exist yet, and one comes out on the road again.
+// Behind it is the great hall (hall.js).
 const NEAR = 2.5, STANDS = 1.75, WALKS = 1.8, LATE = 4;                             // metres from the door: where it begins, where he stands; metres a second; seconds he has to get there
 const LEAF = 1.5, FRAMES = 4, OPENS = 3.4, PALE = 0.72;                             // how large the leaves are drawn (tools/env_gate.py); seconds; how much colour the snow leaves
 const FLAME = { radius: 3.6, intensity: 1.6, color: [1, 0.62, 0.3] }, DAY = { radius: 9, intensity: 3.2, color: [1, 0.95, 0.84] };

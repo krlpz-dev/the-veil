@@ -9,12 +9,14 @@ import { arc, clipped, line, mend } from './masonry.js';
 import { clues, crowns } from './clues.js';
 import { meets } from './meets.js';
 import { shape } from './shapes.js';
+import { salle } from './salle.js';
 
 const Q = Math.SQRT1_2, R2 = Math.SQRT2, GATE = 2.7;
 
 // The plans, all in the same grammar. The scene asks for one (form); without it the court is square.
 // nef: a long hall. lice: a passage between two walls, cut by low ones. aile: a side has come down. puits: the middle is a hole, one walks round it.
 export function cour(node, meta) {
+  if (node.scene === 'salle') return salle(node, meta);
   const S = SCENES.cour, names = sceneNames('cour', node.kind, node.exits.length);
   const d = new Draft(node, meta, 18, (l) => (node.kind === 'boss' ? 31 : node.kind === 'feu' || /nef|lice/.test(S[node.scene]?.form) ? l.range(28.5, 31) : l.range(31, 34)));
   d.scene = names.includes(node.scene) ? node.scene : d.r.pick(names); d.abyss = true; d.limit = 140; const form = d.form = S[d.scene].form || 'carre';

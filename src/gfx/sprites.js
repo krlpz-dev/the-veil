@@ -199,7 +199,7 @@ export class Sprites {
   // Which of the two books a thing is in, or none when its picture is not here.
   book(r) { return !r ? null : !r.page ? this.books[0] : r.page === this.land ? this.books[1] : null; }
   build(zone, map, kit) {
-    this.land = zone.biome; this.at = new Map(); this.leaving = []; this.alive.length = 0; this.uniforms.uZone.value = map.texture; this.uniforms.uZoneRect.value.fromArray(map.rect);
+    this.land = zone.pictures || zone.biome; this.at = new Map(); this.leaving = []; this.alive.length = 0; this.uniforms.uZone.value = map.texture; this.uniforms.uZoneRect.value.fromArray(map.rect);
     for (const b of this.books) {
       if (b.batch) { this.stage.scene.remove(b.batch.mesh); b.batch.geometry.dispose(); }
       const list = (zone.props || []).filter((p) => !p.live && this.book(kit.props[p.id]) === b).sort((a, c) => c.z - a.z), cards = [];

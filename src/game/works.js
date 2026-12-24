@@ -22,6 +22,20 @@ export function palm(who, o = vec(0, 0, 0)) { o.set(who.x + Math.sin(who.yaw) * 
 export function heart(e, o = vec(0, 0, 0)) { o.set(e.x, e.low ? 0.35 : 1.15, e.z); if (e.body?.ready) e.body.at?.(o, J.Spine01); return o; }
 
 export const WORKS = {
+  // The flame of the scholars, on his open hand. Whoever is close to it is better at once, its light goes with him for a while, and the flayed who come into that light stop and look at it.
+  lueur(ctx, who, def) {
+    const { hero, stage, wounds, growth, enemies } = ctx, met = new Set(); if (hero.alive && Math.hypot(who.x - hero.x, who.z - hero.z) < def.near) { growth.give(def.gives); if (wounds.worst) wounds.closes(wounds.worst); }
+    const p = palm(who), light = stage.pale?.(p.x, p.y + 0.3, p.z, { radius: 6.5, intensity: 0, color: [1, 0.66, 0.34] }), flame = stage.fx?.flame?.(p, 2.4, 'candles'), w = {
+      id: 'lueur', who, t: 0, left: def.lasts,
+      step(dt) {
+        w.t += dt; w.left -= dt; if (!who.alive) w.left = 0; const k = Math.min(clamp(w.t / 0.35), clamp(w.left / 2)); palm(who, p); if (light) { light.pos.set(p.x, p.y + 0.3, p.z); light.intensity = 2 * k; } if (flame) { flame.x = p.x; flame.y = p.y; flame.z = p.z; flame.target = k; flame.size = 2.4 * k; }
+        for (const e of enemies) if (e.alive && !met.has(e) && e.def?.voice === 'flayed' && Math.hypot(e.x - who.x, e.z - who.z) < def.reach) { met.add(e); e.stun?.(def.stops, 'freeze'); }
+        return w.left > 0;
+      },
+      end() { light?.remove?.(); flame?.remove?.(); },
+    };
+    return w;
+  },
   // A line at the height of the heart, from his palm to where the picture gives way. It runs, it stays open for as long as a breath, it shuts. Whoever stood in it is not there any more.
   // Walls, trunks and other people are only part of the picture.
   tear(ctx, who, def, call) {

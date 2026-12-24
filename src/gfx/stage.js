@@ -20,7 +20,7 @@ import { clamp, damp, smoothstep } from '../core/mathx.js';
 import { Fx, Blood, Post, Eye, Gaze, BLOOD_GLSL, EYE_GLSL, flicker } from './fx/index.js';
 
 const ROWS = 24, REACH = 11;
-const v = new Vector3(), NOWHERE = new Vector4(0, 0, 0, 0);
+const v = new Vector3(), NOWHERE = new Vector4(0, 0, 0, 0), GOLD = new Vector3(1.15, 0.8, 0.46);
 
 export class Stage {
   constructor(canvas, { width = 540, adaptive = true, level = 0, debug = false, pack = false } = {}) {
@@ -85,14 +85,14 @@ export class Stage {
     clearTimeout(this.rest); this.rest = setTimeout(() => kit.biome(zone.biome), 4000);      // the rest of the biome, while one walks
     if (this.map) this.map.dispose();
     this.map = makeZoneMap(zone, (id) => kit.props[id]);
-    lightUniforms.uSnow.value = zone.snow || 0; this.ground.build(zone, this.map, kit);
+    lightUniforms.uSnow.value = zone.snow || 0; lightUniforms.uPale.value = zone.pale || 0; this.ground.build(zone, this.map, kit);
     this.masonry.build(zone, kit); this.crag.build(zone, kit);
     this.sprites.build(zone, this.map, kit);
     this.paint.build(zone, this.map, kit);
     this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); if (kit.bank) this.post.uniforms.uSmoke.value = kit.bank;
     this.occluders = this.findOccluders(zone);
     this.buildFires(zone);
-    this.mood = this.moodOf(zone.biome); if (zone.snow) this.mood.shafts = 0;
+    this.mood = this.moodOf(zone.biome, zone.mood); if (zone.snow) this.mood.shafts = 0;
     this.cam.cut(); this.fresh = true; if (this.adaptive && this.pace.turn()) this.level(this.pace.level); this.pace.rest();
     if (this.decals.build) this.decals.build(zone);
     if (this.eye.build) this.eye.build(zone);
@@ -130,8 +130,9 @@ export class Stage {
     const f = this.kindled(l, i); f.remove = () => this.puts(f); list.push(f); this.reach(); return f;
   }
   puts(f) { f.lit = 0; const { fires } = this.lights, i = fires.indexOf(f), k = this.slots.indexOf(f); if (i >= 0) fires.splice(i, 1); if (k >= 0) this.slots[k] = null; }        // out
-  moodOf(id) {
-    const b = BIOMES[id] || BIOMES.foret, by = (c) => c.map((v, i) => v * b.night * b.hue[i]);
+  // more: what this one place changes in the night of its country.
+  moodOf(id, more) {
+    const b = { ...(BIOMES[id] || BIOMES.foret), ...more }, by = (c) => c.map((v, i) => v * b.night * b.hue[i]);
     return { sky: by(b.sky), under: by(b.under), moon: by(b.moon), fog: b.fog, mist: b.mist, glow: b.glow, shafts: b.shafts || 0 };
   }
 
@@ -202,6 +203,7 @@ export class Stage {
     U.uGazePos.value.copy(w.pos); U.uGazeRad.value = Math.max(w.radius, 0.05); 
     const c = w.color, r0 = c.isColor ? c.r : c.x, g0 = c.isColor ? c.g : c.y, b0 = c.isColor ? c.b : c.z;
     U.uGazeCol.value.set(r0 * 0.95, g0 * 1.02, b0 * 1.3);                      // emerald rather than lime
+    const warm = this.zone?.mood?.gaze; if (warm) U.uGazeCol.value.lerp(GOLD, warm);           // where there is a fire and nothing to fear, what he sees by is the colour of the fire
     this.fades(realDt);
     U.uGazeInt.value = w.intensity * this.glow;
     this.fires(realDt, slow);

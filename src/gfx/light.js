@@ -54,6 +54,7 @@ export const lightUniforms = {
   uShaft: { value: new Vector4(0, 0, 0, 0) },        // where the clouds let the light through: how far they have gone (metres xz), how much it takes to go through them (0.2 open, 1.2 nearly shut), how strong it is (0: nowhere)
   uGale: { value: new Vector4(0, 1, 0, 0) },         // the gust (gale() below): its direction xz, how far its front has come that way, how strong it is
   uSnow: { value: 0 },                               // how much snow lies on what looks at the sky, 0 to 1
+  uPale: { value: 0 },                               // how pale the walls are, 0 to 1: the hall of the scholars
   uPit: { value: array(2, () => new Vector4(0, 0, 0, 0)) },                 // what black magic opens in the ground: centre xz, radius (0: none), where in its own noise
 };
 
@@ -77,7 +78,7 @@ export function gale(g, x, z) {
 export const LIGHT_GLSL = /* glsl */`
 #define FIRES ${MAX_FIRES}
 uniform vec3 uGazePos, uGazeCol, uSky, uUnder, uMoon, uMoonDir, uFog, uFocus, uView;
-uniform float uGazeRad, uGazeInt, uMist, uDark, uExposure, uTime, uSnow;
+uniform float uGazeRad, uGazeInt, uMist, uDark, uExposure, uTime, uSnow, uPale;
 uniform vec4 uShaft;
 uniform vec4 uFirePos[FIRES];
 uniform vec3 uFireCol[FIRES];

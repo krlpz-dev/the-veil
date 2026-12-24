@@ -1722,6 +1722,13 @@
     }
   },
   "SPELLS": {
+    "lueur": {
+      "name": "La flamme",
+      "line": "Une petite flamme, reçue des érudits. Elle ne brûle pas.",
+      "effect": "Soigne vous et ceux qui sont près de vous, éclaire un moment et fait hésiter les Écorchés. Se rallume au feu de camp.",
+      "says": "La flamme reste dans votre main.",
+      "gone": "Vous avez lu une page noire, et la flamme s’est éteinte."
+    },
     "tear": {
       "name": "Trait du vide",
       "line": "Un trait noir, qui semble s’ouvrir quand on le regarde.",

@@ -72,6 +72,37 @@ LANDS = {
             'menhir': dict(w=1.35, a=(.5, .93), m='stone', lum=.24, sat=.5, cut=4, solid=.5, cast=.45, h=2.8),
             'heather': dict(w=1.6, a=(.52, .82), m='leaf', lum=.22, sat=.42, cut=1, solid=0, cast=0, h=.5, sway=.5),
         }),
+    # The great hall of the castle of the scholars (src/world/salle.js): a picture of its own, that nobody loads before he goes in. sway below 0: they breathe.
+    'erudits': dict(
+        sheets={'scholars_sit': (3, 2, ['reader', 'warmer', 'learner', 'writer', 'sleeper', 'drinker']), 'master': (2, 2, ['master', 'master_looks', 'master_gives', 'master_bows']),
+                'books': (4, 2, ['bookcase', 'bookcase_b', 'bookshelf', 'books_high', 'books_low', 'scrolls', 'book_stand', 'ladder_up']),
+                'furniture': (3, 2, ['table_books', 'bench_oak', 'candle_stand', 'desk', 'mat', 'table_tea']), 'stones': (2, 2, ['hearth_round', 'pillar', 'window_pale', None])},
+        items={
+            'reader': dict(w=.92, a=(.48, .93), m='cloth', lum=.33, sat=.75, cut=2, solid=.36, cast=.2, h=1.25, sway=-1),
+            'warmer': dict(w=1.0, a=(.42, .88), m='cloth', lum=.29, sat=.75, cut=2, solid=.36, cast=.2, h=1.25, sway=-1),
+            'learner': dict(w=.88, a=(.46, .86), m='cloth', lum=.33, sat=.75, cut=2, solid=.36, cast=.15, h=.85, sway=-1),
+            'writer': dict(w=1.36, a=(.52, .84), m='cloth', lum=.29, sat=.75, cut=2, solid=.5, cast=.2, h=1.2, sway=-1),
+            'sleeper': dict(w=1.0, a=(.48, .9), m='cloth', lum=.29, sat=.75, cut=2, solid=.38, cast=.2, h=1.3, sway=-1),
+            'drinker': dict(w=.95, a=(.55, .88), m='cloth', lum=.29, sat=.75, cut=2, solid=.36, cast=.15, h=.85, sway=-1),
+            **{k: dict(w=1.12, a=(.52, .88), m='cloth', lum=.36, sat=.8, cut=2, solid=.42, cast=.25, h=1.25, sway=-1) for k in ('master', 'master_looks', 'master_gives', 'master_bows')},
+            'bookcase': dict(w=1.62, a=(.5, 1), m='wood', lum=.25, sat=.75, cut=3, solid=0, cast=0, h=2.7, hang=True),
+            'bookcase_b': dict(w=1.62, a=(.5, 1), m='wood', lum=.25, sat=.75, cut=3, solid=0, cast=0, h=2.7, hang=True),
+            'bookshelf': dict(w=1.6, a=(.5, .97), m='wood', lum=.25, sat=.75, cut=3, solid=.3, cast=.2, h=1.1),
+            'books_high': dict(w=.66, a=(.5, .88), m='wood', lum=.28, sat=.75, cut=2, solid=.26, cast=.15, h=.9),
+            'books_low': dict(w=.6, a=(.5, .82), m='wood', lum=.32, sat=.75, cut=2, solid=0, cast=0, h=.45),
+            'scrolls': dict(w=.62, a=(.5, .86), m='wood', lum=.34, sat=.75, cut=2, solid=.22, cast=.12, h=.7),
+            'book_stand': dict(w=.98, a=(.5, .9), m='wood', lum=.31, sat=.75, cut=2, solid=.34, cast=.2, h=1.25),
+            'ladder_up': dict(w=1.05, a=(.5, .9), m='wood', lum=.26, sat=.7, cut=2, solid=.3, cast=.08, h=2.2),
+            'table_books': dict(w=2.3, a=(.5, .7), m='wood', lum=.28, sat=.75, cut=3, solid=.5, cast=.25, h=.85),
+            'bench_oak': dict(w=1.85, a=(.5, .72), m='wood', lum=.27, sat=.75, cut=3, solid=.3, cast=.1, h=.5),
+            'candle_stand': dict(w=.85, a=(.5, .93), m='iron', lum=.3, sat=.7, cut=2, solid=.2, cast=.08, h=1.75, fire=[[0, 1.86], [-.19, 1.73], [.19, 1.73], [-.33, 1.55], [.34, 1.57], [-.14, 1.49], [.15, 1.49]]),
+            'desk': dict(w=1.2, a=(.45, .8), m='wood', lum=.28, sat=.75, cut=3, solid=.45, cast=.2, h=1.0),
+            'mat': dict(w=1.75, a=(.5, .6), m='cloth', lum=.29, sat=.65, cut=2, solid=0, cast=0, h=.15),
+            'table_tea': dict(w=1.1, a=(.5, .72), m='wood', lum=.28, sat=.75, cut=3, solid=.4, cast=.1, h=.55),
+            'hearth_round': dict(w=2.5, a=(.5, .52), m='stone', lum=.33, sat=.6, cut=3, solid=1.2, cast=0, h=.5),
+            'pillar': dict(w=.98, a=(.5, .955), m='stone', lum=.36, sat=.6, cut=3, solid=.42, cast=.4, h=3.6),
+            'window_pale': dict(w=1.5, a=(.5, 1), m='stone', lum=.42, sat=.6, cut=3, solid=0, cast=0, h=2.6, hang=True),
+        }),
 }
 
 

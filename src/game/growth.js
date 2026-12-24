@@ -1,3 +1,4 @@
+import { LIT } from '../data/spells.js';
 import { ACTIVES, CARDS, LUCK, SETS, STEPS } from '../data/cards.js';
 import { DEEDS, RANK, SKILLS, bar, need } from '../data/skills.js';
 import { heft } from '../data/weapons.js';
@@ -15,7 +16,7 @@ export class Growth {
     this.ctx = ctx; const on = (n, f) => ctx.bus.on(n, f.bind(this)), his = (f) => (e) => { if (!e?.hero || e.hero === ctx.hero) f(e); };
     this.off = [
       on('hit', this.hit), on('kill', this.kill), on('sever', this.sever), on('hurt', this.hurt), on('parry', his(() => { this.answer('parry'); this.learn('dexterity', DEEDS.parry); })), on('perfect', his(() => { this.answer('step'); this.learn('dexterity', DEEDS.aside); })),
-      on('use', his((e) => { if (e.what === 'done') this.learn('endurance', DEEDS.mended); })), on('cast', his((e) => { if (e.what === 'sent') { this.after(); this.learn('void', DEEDS.cast); } })),
+      on('use', his((e) => { if (e.what === 'done') this.learn('endurance', DEEDS.mended); })), on('cast', his((e) => { if (e.what === 'sent' && e.id !== LIT) { this.after(); this.learn('void', DEEDS.cast); } })),
     ];
     this.reset();
   }

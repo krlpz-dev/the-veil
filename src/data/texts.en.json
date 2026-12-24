@@ -1822,6 +1822,13 @@
     }
   },
   "SPELLS": {
+    "lueur": {
+      "name": "The Flame",
+      "line": "A small flame, given by the scholars. It does not burn.",
+      "effect": "Heals you and those close to you, gives light for a while and makes the Flayed hesitate. A campfire lights it again.",
+      "says": "The flame stays in your hand.",
+      "gone": "You have read a black page, and the flame has gone out."
+    },
     "tear": {
       "name": "Void Stroke",
       "line": "A black line that seems to open when you look at it.",

@@ -22,6 +22,6 @@ export function generateZone(node, meta = {}) {
   if (!n.exits) n.exits = kind === 'boss' ? [] : [{ side: 'only', next: 'solitude', to: null }];
   const d = BUILD[biome](n, meta);
   if (n.trader) trader(d);
-  garrison(d); caches(d); casket(d);
+  if (!d.quiet) { garrison(d); caches(d); casket(d); }       // quiet: somebody lives there. Nobody else comes, and nothing lies about
   return d.finish();
 }

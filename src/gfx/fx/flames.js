@@ -8,7 +8,7 @@ const MAX = 64;
 export const FIRE = { camp: { w: 0.62, h: 0.86, k: 0 }, brazier: { w: 0.42, h: 0.72, k: 1 }, torch: { w: 0.20, h: 0.52, k: 1 }, candles: { w: 0.075, h: 0.17, k: 2 }, lantern: { w: 0.085, h: 0.19, k: 2 },
   black: { w: 0.62, h: 1.05, k: 3 }, blackedge: { w: 0.13, h: 0.40, k: 4 } };                        // k 3, 4: a heap and one flame of a fire that gives no light
 // Painted things that burn (env.json gives the place of their flames).
-const BURNS = { campfire: 'camp', brazier: 'brazier', candles: 'candles', lantern_post: 'lantern', sconce: 'torch' };
+const BURNS = { campfire: 'camp', brazier: 'brazier', candles: 'candles', candle_stand: 'candles', lantern_post: 'lantern', sconce: 'torch' };
 export const burns = (id) => BURNS[id] ?? BURNS[id.replace(/_\d+$/, '')] ?? 'torch';                      // candles_2 burns like candles
 
 const VERT = /* glsl */`

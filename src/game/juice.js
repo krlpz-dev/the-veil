@@ -1,6 +1,7 @@
 import { LATER } from './later.js';
 import { bus } from '../core/bus.js';
 import { BIOMES } from '../data/biomes.js';
+import { LIT } from '../data/spells.js';
 import { WEAPONS } from '../data/weapons.js';
 import { clamp, damp, smooth } from '../core/mathx.js';
 import { SEG } from '../anim/skeleton.js';
@@ -241,6 +242,7 @@ export class Juice {
   cast({ hero: h, id, bone, what, call: c, work, empty, nobody }) {
     const { stage, audio, feel } = this.ctx, mine = h === this.ctx.hero, F = stage.fx.field, o = this.at(h.x, h.z), hand = (l) => { const s = Math.sin(h.yaw), k = Math.cos(h.yaw); l.ax = h.x + s * 0.5; l.az = h.z + k * 0.5; l.ay = 1.2; return l; };
     if (what === 'deaf') { if (!mine) return; audio.stuff?.('cloth', { dur: 0.18, gain: 0.3 }); this.play('ui_tick', { gain: 0.35, rate: nobody ? 0.8 : empty ? 0.42 : 0.6 }); this.buzz(6); }
+    else if (id === LIT) { if (what === 'begin') audio.stuff?.('cloth', { dur: 0.3, gain: 0.32, ...o }); else if (what === 'sent') { audio.stuff?.('strike', { dur: 0.5, gain: 0.35, rate: 0.7, ...o }); if (mine) this.buzz([10, 40, 18]); } }      // a flame: nothing goes quiet
     else if (what === 'begin') {
       if (mine) audio.duck(0.8, c.wind + 0.5); audio.stuff?.('cloth', { dur: 0.3, gain: 0.32, ...o }); this.play('whisper', { ...o, gain: 0.5, rate: 1.5 }); if (bone) audio.stuff?.('crack', { dur: 0.16, gain: 0.5, delay: c.wind * 0.6, ...o });
       if (id === 'tear' || (id === 'thread' && !c.target)) F?.open((l) => { hand(l); l.bx = h.x + Math.sin(h.yaw) * c.def.reach; l.bz = h.z + Math.cos(h.yaw) * c.def.reach; l.by = 1.12; });

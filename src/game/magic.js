@@ -1,4 +1,4 @@
-import { BONES, SPELLS } from '../data/spells.js';
+import { BONES, LIT, SPELLS } from '../data/spells.js';
 import { QUICK, SPELL } from './things.js';
 import { clamp, wrapPi, yawOf } from '../core/mathx.js';
 import { WORKS } from './works.js';
@@ -20,18 +20,19 @@ export class Magic {
   ready(t) { return t.kind === 'bone' || (t.uses > 0 && !(t.wait > 0)); }
   // What he has become changes it (growth.js): power, wait and wind multiply, uses adds.
   get skill() { return { ...NOVICE, ...this.ctx.growth?.magic }; }
-  most(id) { return SPELLS[id].uses + this.skill.uses; }
+  most(id) { return SPELLS[id].uses + (id === LIT ? 0 : this.skill.uses); }
   // How long before it answers, 0..1 of the whole wait. A fire is the only cure for one that is empty.
   left(t) { return t.kind === 'bone' ? 0 : t.uses > 0 ? clamp((t.wait || 0) / (SPELLS[t.id].wait * this.skill.wait)) : 1; }
   // It is in him now, there, or where there is room. What was there is forgotten. Null: he knows three already, and he has to choose.
   learn(id, place = null) {
-    const { things, bus } = this.ctx, had = place && things.get(place), t = { kind: 'spell', id, uses: this.most(id), wait: 0 }; if (this.knows(id)) return null;
-    if (had) things.lose(had); const p = things.accept(t); if (p) { this.last = id; bus.emit('learnt', { hero: this.ctx.hero, id, place: p, lost: had?.id || null }); } return p;
+    const { things, bus } = this.ctx, t = { kind: 'spell', id, uses: this.most(id), wait: 0 }; let had = place && things.get(place); if (this.knows(id)) return null;
+    const lit = this.known.find((q) => q.id === LIT); if (lit) { things.lose(lit); bus.emit('quenched', { hero: this.ctx.hero }); if (place) had = things.get(place); }      // both cannot be in one hand
+    if (had) things.lose(had); const p = things.accept(t); if (p) { this.last = id; if (id !== LIT) bus.emit('learnt', { hero: this.ctx.hero, id, place: p, lost: had?.id || null }); } return p;
   }
   // This one has killed, and it is his again (relics.js).
   returns(id) { const t = this.known.find((q) => q.id === id); if (t) { t.uses = Math.min(this.most(id), t.uses + 1); t.wait = 0; } }
-  // A fire gives them all their strength again, a new place gives a little of it.
-  mend(n = Infinity) { for (const t of this.known) { t.uses = Math.min(this.most(t.id), t.uses + n); if (n === Infinity) t.wait = 0; } }
+  // A fire gives them all their strength again, a new place gives a little of it, but not to a flame.
+  mend(n = Infinity) { for (const t of this.known) { if (t.id === LIT && n < Infinity) continue; t.uses = Math.min(this.most(t.id), t.uses + n); if (n === Infinity) t.wait = 0; } }
 
   // ---- when he calls ------------------------------------------------------------------------------------------------
   // Which one: the one he has touched, else the last one he called, else the first that can answer. A bone is not broken unless he touches it, or knows nothing else.

@@ -112,7 +112,7 @@ export class Kit {
     const d = zone.splat && zone.splat.data, used = (k) => { if (!d) return true; for (let i = k; i < d.length; i += 4) if (d[i] > 8) return true; return false; };
     const jobs = (BIOMES[zone.biome] || BIOMES.foret).ground.filter((g, k) => !this.here.has(g) && used(k)).map((g) => this.ground(g));
     if (!this.walled(zone.biome) && ((zone.walls || []).length || (zone.arches || []).length || (zone.floor && zone.floor.abyss))) jobs.push(this.stones(zone.biome));
-    if (this.env.lands?.[zone.biome] && !this.pages[zone.biome]) jobs.push(this.land(zone.biome));
+    const land = zone.pictures || zone.biome; if (this.env.lands?.[land] && !this.pages[land]) jobs.push(this.land(land));       // pictures: a place that has a sheet of its own
     if (BIOMES[zone.biome]?.sea && !this.here.has('sea')) jobs.push(this.water(zone.biome));
     if (BIOMES[zone.biome]?.smoke && !this.here.has('smoke')) jobs.push(this.smoke(zone.biome));
     return jobs.length ? Promise.all(jobs) : null;

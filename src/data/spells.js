@@ -22,5 +22,10 @@ export const SPELLS = {
   knot: { how: 'throw', needs: true, wide: 4.5, wind: 0.4, rest: 0.24, wait: 12, uses: 2, reach: 8, lasts: 9, share: 0.6 },
   hands: { how: 'down', wind: 0.42, rest: 0.34, wait: 10, uses: 3, reach: 7.5, radius: 2.3, lasts: 3.8, dmg: 0.4 },
 };
+// The one gesture that is not black: the scholars teach it (src/game/hall.js). It does give light. It costs him nothing of what he is, only a fire gives it back, and the first black page he reads puts it out for good.
+// It is not among the others when one goes through them: no page, no bone and no chapter of the book has it.
+//   near   metres: how close somebody has to be to be healed too      gives   how much strength      reach   metres: the flayed who come closer than this stop, once each, for `stops` seconds
+export const LIT = 'lueur';
+Object.defineProperty(SPELLS, LIT, { value: { how: 'throw', self: true, wind: 0.42, rest: 0.26, wait: 1, uses: 1, near: 3, gives: 0.4, reach: 5, stops: 2.2, lasts: 9 } });
 // Somebody's bone, black all the way through. Whoever breaks it lets out what it holds, once.
 export const BONES = Object.fromEntries(Object.keys(SPELLS).map((id) => ['bone_' + id, { spell: id }]));
