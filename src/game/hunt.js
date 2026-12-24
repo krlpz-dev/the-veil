@@ -18,7 +18,7 @@ import { Habit } from './habit.js';
 // Under black cloth (rift.js) fewer of them find him, those who have found him lose him again, and nobody follows him to the next place who does not see him leave.
 const FIRST = 75, EVERY = [110, 50], SIGN = 5.6;                              // seconds: before the first ones; between two hunts when it hardly looks, when it cannot look any harder; from the first bird to the first of them
 const ROOM = 5.6, LATE = 14, MOST = 5;                                       // metres between him and the place where they come out; seconds they wait for that much room before they go round; how many follow him from one place to the next
-const MUTE = 1.2;                                                              // seconds without a word from the one who is hunted
+const MUTE = 1.2, WARNS = 15;                                                 // seconds without a word from the one who is hunted; how long before the first bird leaves the others are told, whose crows have to know it too (omens.js)
 const SAFE = new Set(['feu', 'boss', 'depart']);
 const BESIDE = 3.5, DOUBTS = 1.2, LOOKS = [3, 5];                              // under black cloth: metres round him where they still know where he is; seconds until they do not any more, seconds they look for him
 // Who comes, by how hard it looks (1..9). ' : one of a pack, it falls at the first blow.
@@ -55,6 +55,8 @@ export class Hunt {
   met() { if (this.shown === 0 || (this.quiet <= 0 && this.rng.chance(0.3))) { this.shown++; this.quiet = 40; this.line = this.rng.pick(HUNT.knows); this.saying = 0.35; } }
   get busy() { return this.state !== 'wait'; }
   get here() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.hunter && (e.aware || e.asleep)) n++; return n; }
+  // Seconds until something happens, when nobody has come yet and somebody will.
+  get soon() { const { build, net } = this.ctx; return this.state !== 'wait' || !build || SAFE.has(build.kind) || (this.run.boons.covered && !net?.busy) ? Infinity : this.left; }
   // Seconds until the next ones.
   rest() { return lerp(EVERY[0], EVERY[1], this.run.regard.weight) * this.rng.range(0.85, 1.2); }
 
@@ -125,7 +127,7 @@ export class Hunt {
   // When he has his nose in his bag, or lies on the ground, nothing comes any closer and he says nothing: the others have their colours back until it goes on.
   follows(dt) {
     const { net, build } = this.ctx, O = this.run.omens;
-    if (net.leads) { if (((this.spoke = (this.spoke || 0) - dt) <= 0 || this.said !== this.state) && (this.state !== 'wait' || this.said !== 'wait')) { this.spoke = 0.5; this.said = this.state; const q = this.state === 'sign' || this.state === 'come' ? this.behind() : build.entry; net.hunted({ s: this.state, q: this.k, n: this.n, x: q.x, z: q.z, w: this.left, pack: this.pack }); } return true; }
+    if (net.leads) { if (((this.spoke = (this.spoke || 0) - dt) <= 0 || this.said !== this.state) && (this.state !== 'wait' || this.said !== 'wait' || this.soon < WARNS)) { this.spoke = this.state === 'wait' ? 2 : 0.5; this.said = this.state; const q = this.state === 'sign' || this.state === 'come' ? this.behind() : build.entry; net.hunted({ s: this.state, q: this.k, n: this.n, x: q.x, z: q.z, w: this.left, pack: this.pack }); } return true; }
     this.mute += dt; const on = this.mute < MUTE; if (on && this.state === 'sign') this.k = Math.min(1, this.k + dt / SIGN); if (on && this.at && this.state !== 'wait') O.sign(this.state === 'outside' ? 0.4 : this.state === 'on' ? 0.3 : smooth(this.k), this.at.x, this.at.z); else O.sign(0); if (this.quiet > 0) this.quiet -= dt; return false;
   }
   echo({ s, q, n, x, z, w, pack }) {

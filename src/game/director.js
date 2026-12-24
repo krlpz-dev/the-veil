@@ -1,5 +1,6 @@
 import { ENEMIES } from '../data/enemies.js';
 import { Enemy } from '../actors/enemy.js';
+import { Animal } from '../actors/animal.js';
 import { clamp, damp, wrapPi } from '../core/mathx.js';
 import { bus as mainBus } from '../core/bus.js';
 import * as collide from '../world/collide.js';
@@ -63,7 +64,7 @@ export class Director {
     this.cleared = this.count === 0;
   }
   add(spec) {
-    const e = new Enemy(spec.type, spec, this.ctx);
+    const e = new (ENEMIES[spec.type]?.beast ? Animal : Enemy)(spec.type, spec, this.ctx);
     if (e.def.plows && !this.through && this.ctx.world) { const w = this.ctx.world; this.through = new Flow(Object.assign(Object.create(w), { solids: w.solids.map((s) => (breaks(this.ctx.build, s) ? { ...s, off: true } : s)) }), { radius: e.radius + 0.05 }); }          // for him they are not there
     if (e.radius > 0.6 && !this.wide && this.ctx.world) this.wide = new Flow(this.ctx.world, { radius: e.radius + 0.05 });       // the big ones do not pass everywhere
     e.group = spec.group; e.trigger = spec.trigger || 'sight';
@@ -87,7 +88,7 @@ export class Director {
   }
   // Those who were after you when you left. Ask before leave().
   get followers() {
-    return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && !e.def.big && e.type !== 'precedent' && e.d < 12)
+    return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && !e.def.big && !e.def.beast && e.type !== 'precedent' && e.d < 12)
       .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing, ...(e.body.worn && { wears: e.body.worn, board: e.board }), x: 0, z: 0, yaw: 0 }));
   }
 
@@ -102,6 +103,7 @@ export class Director {
     if (this.opened > 0 && (this.opened -= dt) <= 0) { flow?.refresh?.(); this.wide?.refresh(); }             // there is a way where there was none
     this.wake(); this.arrive(); this.hold();
     for (let i = 0; i < enemies.length; i++) enemies[i].step(dt);
+    for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].gone) this.loses(enemies[i], i);
     this.apart(dt);
     if ((this.look -= dt) <= 0) { this.look = 0.15; this.surround(); }
     let alive = 0, load = 0, mute = false;
@@ -111,6 +113,8 @@ export class Director {
     this.threat = damp(this.threat, to, to > this.threat ? 2.2 : 0.35, dt);
     if (!this.cleared && alive === 0 && !this.later.length && !this.arrivals.length) { this.cleared = true; this.ctx.bus.emit('clear', { build: this.build }); }
   }
+  // An animal that has left. There is nothing of it to stay here.
+  loses(e, i) { if (e.lit) this.ctx.stage?.fx?.eyes?.(e.key, this.pl, this.pr, 0, 0); this.ctx.enemies.splice(i, 1); this.rouses = this.rouses.filter((r) => r.e !== e); e.dispose(); }
   get alive() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && !e.still) n++; return n; }
   get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.strings && e.d > 9)) n++; return n; }          // what is after somebody else, further away, is his
 
@@ -274,8 +278,9 @@ export class Director {
   }
 
   // ------------------------------------------------------------ fear
-  onKill({ target, result, other }) {
+  onKill({ target, result, other, attacker }) {
     if (!target || target.team !== 'dead') return;
+    if (attacker?.def?.beast) { for (const o of this.ctx.enemies) if (o !== target && o.alive && !o.aware && !o.asleep && !o.still && Math.hypot(o.x - target.x, o.z - target.z) < 5) o.suspicion = Math.max(o.suspicion, 0.45); return; }      // between them: he has nothing to do with it, and it is quickly over
     this.kills++;
     if (!other) this.heard(6);
     // A death cry carries. Those who stand next to it turn round, the others answer from the dark.
@@ -367,6 +372,7 @@ export class Director {
   voice(e, what) {
     const v = VOICES[e.def.voice]; if (!v) return;
     const n = v[what]; if (!n) return;
+    if (Array.isArray(n)) { const [kind, dur, gain, rate = 1] = n; this.ctx.audio?.stuff?.(kind, { dur, gain, rate: rate * (0.95 + 0.02 * (e.id % 6)), ...this.from(e) }); return; }
     const rate = e.type === 'frais_f' ? 1.12 : e.kin === 'gueux' && what !== 'swing' ? 0.84 + 0.02 * (e.id % 7) : 0;       // they have not all the same throat
     this.play((what === 'swing' && e.armed && e.weaponDef().swing) || n, e, (what === 'idle' ? 0.55 : 1) * (e.weak ? 0.75 : 1), rate ? { rate } : null);
   }
@@ -421,6 +427,9 @@ function put(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
 const VOICES = {
   flayed: { idle: 'flayed_idle', alert: 'flayed_alert', attack: 'flayed_attack', scream: 'flayed_attack', death: 'flayed_death', swing: 'swing_light' },
   bone: { idle: 'bone_idle', alert: 'bone_idle', attack: 'bone_attack', death: 'bone_death', swing: 'swing_sword' },
+  // The throats of animals are made on the spot (audio/stuff.js): what, how long, how loud, how fast.
+  wolf: { attack: ['snarl', 0.62, 0.85], death: ['whine', 0.5, 0.6, 1.2] },
+  boar: { idle: ['grunt', 0.6, 0.42], alert: ['grunt', 0.6, 0.85, 0.9], attack: ['squeal', 0.7, 0.8], death: ['squeal', 0.7, 0.7, 0.8] },
   abom: { idle: 'abom_idle', alert: 'abom_idle', attack: 'abom_idle', roar: 'abom_roar', scream: 'abom_roar', death: 'abom_death', swing: 'swing_heavy' },
 };
 void ENEMIES; void wrapPi;

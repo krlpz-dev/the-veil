@@ -85,6 +85,8 @@ export class Flow {
     this.solve();
     return true;
   }
+  // The same ground with something else at the end of the way: for whoever is after somebody else.
+  apart() { const o = Object.create(this), n = this.d.length; for (const k of ['d', 'vx', 'vz']) o[k] = new Float32Array(n); o.cost = new Int32Array(n); o.tx = o.tz = 1e9; o.t = -1e9; o.runs = 0; return o; }
   cell(x, z) { const i = Math.floor((x - this.x0) / C), j = Math.floor((z - this.z0) / C); return i < 0 || j < 0 || i >= this.nx || j >= this.nz ? -1 : j * this.nx + i; }
   // The hero's cell, or the closest one round him from which he can be touched. land: only cells of that land.
   seed(land = 0) {

@@ -6,7 +6,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { courtier, former, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, precedent: 4, noble: 0 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, loup: 1.5, sanglier: 2.4, precedent: 4, noble: 0 };
 const WEAK = 0.55; // a member of a pack counts for about half
 const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled

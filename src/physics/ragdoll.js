@@ -1,5 +1,6 @@
 // A corpse: sixteen rigid bodies with human joints, born from the animated pose and its speed.
 // The muscles hold for an instant, then give way one after the other, the knees first.
+// The sixteen are the same for whatever has a trunk, a head and four limbs, always in this order; what they are on a man is written here, on an animal in carcass.js.
 import { Rig, gap, capsules } from './rig.js';
 
 // carrying joint, segment (its bit in `missing`), share of the mass
@@ -8,8 +9,8 @@ const PARTS = [
   ['LeftArm', 3, 0.029], ['LeftForeArm', 4, 0.02], ['LeftHand', 4, 0.011], ['RightArm', 5, 0.029], ['RightForeArm', 6, 0.02], ['RightHand', 6, 0.011],
   ['LeftUpLeg', 7, 0.107], ['LeftLeg', 8, 0.05], ['LeftFoot', 8, 0.019], ['RightUpLeg', 9, 0.107], ['RightLeg', 10, 0.05], ['RightFoot', 10, 0.019],
 ];
-const PEL = 0, BEL = 1, CHE = 2, HEA = 3, AL = 4, FL = 5, HL = 6, AR = 7, FR = 8, HR = 9, TL = 10, SL = 11, OL = 12, TR = 13, SR = 14, OR = 15;
-const NB = 16;
+export const PEL = 0, BEL = 1, CHE = 2, HEA = 3, AL = 4, FL = 5, HL = 6, AR = 7, FR = 8, HR = 9, TL = 10, SL = 11, OL = 12, TR = 13, SR = 14, OR = 15;
+export const NB = 16;
 const OWNER = { Hips: PEL, Spine02: BEL, Spine01: BEL, Spine: CHE, neck: CHE, Head: HEA, head_end: HEA, headfront: HEA, LeftShoulder: CHE, LeftArm: AL, LeftForeArm: FL, LeftHand: HL, RightShoulder: CHE, RightArm: AR, RightForeArm: FR, RightHand: HR, LeftUpLeg: TL, LeftLeg: SL, LeftFoot: OL, LeftToeBase: OL, RightUpLeg: TR, RightLeg: SR, RightFoot: OR, RightToeBase: OR };
 const HALF = { Spine01: [BEL, CHE], neck: [CHE, HEA] }; // these joints turn half way between two bodies
 const UP_OF = [-1, PEL, BEL, CHE, CHE, AL, FL, CHE, AR, FR, PEL, TL, SL, PEL, TR, SR];
@@ -30,20 +31,29 @@ const NJ = JOINTS.length;
 const PAIRS = [[TL, TR], [SL, SR], [TL, SR], [SL, TR], [OL, SR], [SL, OR], [OL, OR], [FL, BEL], [FL, CHE], [FL, PEL], [HL, BEL], [HL, CHE], [HL, PEL], [FL, TL], [HL, TL], [HL, TR], [FL, TR],
   [FR, BEL], [FR, CHE], [FR, PEL], [HR, BEL], [HR, CHE], [HR, PEL], [FR, TR], [HR, TR], [HR, TL], [FR, TL], [FL, FR], [HL, FR], [HR, FL], [FL, HEA], [FR, HEA], [HL, HEA], [HR, HEA], [AL, BEL], [AR, BEL]];
 
+// The tables of a man, in one piece. half: a joint that turns half way between two bodies has its pivot there too.
+const MAN = { parts: PARTS, owner: OWNER, halves: HALF, joints: JOINTS, rest: REST, limit: LIMIT, lax: LAX, pairs: PAIRS, bends: [J_KNEE[0], J_KNEE[1]], built: (rest, fit) => buildOf(rest, fit), pivot: (j, J) => (j === 1 ? mix(J('Spine01'), J('Spine'), 0.5) : j === 2 ? mix(J('neck'), J('Head'), 0.5) : null) };
+
 const rad = Math.PI / 180;
-const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const turn = (q, v) => { const t = cross(q, v), x = 2 * t[0], y = 2 * t[1], z = 2 * t[2]; return [v[0] + q[3] * x + q[1] * z - q[2] * y, v[1] + q[3] * y + q[2] * x - q[0] * z, v[2] + q[3] * z + q[0] * y - q[1] * x]; };
 const back = (q, v) => turn([-q[0], -q[1], -q[2], q[3]], v);
 const mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] + a[1] * b[3] + a[2] * b[0] - a[0] * b[2], a[3] * b[2] + a[2] * b[3] + a[0] * b[1] - a[1] * b[0], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
 const conj = (q) => [-q[0], -q[1], -q[2], q[3]];
-const norm4 = (q) => { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0] / l, q[1] / l, q[2] / l, q[3] / l]; };
-const at3 = (A, i) => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]];
-const at4 = (A, i) => [A[i * 4], A[i * 4 + 1], A[i * 4 + 2], A[i * 4 + 3]];
+export const norm4 = (q) => { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0] / l, q[1] / l, q[2] / l, q[3] / l]; };
+export const at3 = (A, i) => [A[i * 3], A[i * 3 + 1], A[i * 3 + 2]];
+export const at4 = (A, i) => [A[i * 4], A[i * 4 + 1], A[i * 4 + 2], A[i * 4 + 3]];
+
+// Knees and elbows: a hinge that opens to `away` only, between lo and hi degrees from the line of the bone before it.
+export function oneWay(sDir, d0, away, lo, hi, dev) {
+  const sin = (d) => Math.sin(d * rad), a = unit(cross(sDir, away)), f = cross(a, sDir), c = dot(unit(d0), a), h = hi - 90;
+  return { ax: a, list: [[a, Math.min(c, 0) - sin(dev)], [[-a[0], -a[1], -a[2]], -Math.max(c, 0) - sin(dev)], [f, sin(lo)], [add([sDir[0] * Math.cos(h * rad), sDir[1] * Math.cos(h * rad), sDir[2] * Math.cos(h * rad)], f, Math.sin(h * rad)), 0]] };
+}
 
 // Everything that depends only on the skeleton at rest (and on the fitted capsules), once per kind of creature.
 const builds = new WeakMap();
@@ -90,10 +100,6 @@ function buildOf(rest, fit) {
   const joint = (b, piv, d0, twist, list, ax) => { pivot.push(piv); dir.push(unit(d0)); tw.push(twist); hinge.push(ax || null); for (const [n, c] of list) planes.push([unit(n), c]); first.push(planes.length); };
   const sin = (d) => Math.sin(d * rad);
   const cone = (f, bk, side) => [[[0, 0, 1], -sin(bk)], [[0, 0, -1], -sin(f)], [[1, 0, 0], -sin(side)], [[-1, 0, 0], -sin(side)]];
-  const oneWay = (sDir, d0, away, lo, hi, dev) => { // knees and elbows: a hinge that opens to `away` only
-    const a = unit(cross(sDir, away)), f = cross(a, sDir), c = dot(unit(d0), a), h = hi - 90;
-    return { ax: a, list: [[a, Math.min(c, 0) - sin(dev)], [[-a[0], -a[1], -a[2]], -Math.max(c, 0) - sin(dev)], [f, sin(lo)], [add([sDir[0] * Math.cos(h * rad), sDir[1] * Math.cos(h * rad), sDir[2] * Math.cos(h * rad)], f, Math.sin(h * rad)), 0]] };
-  };
   joint(BEL, null, up, [-22, 22], cone(42, 16, 22));
   joint(CHE, null, up, [-24, 24], cone(36, 14, 20));
   if (headless) joint(HEA, null, up, [-3, 3], cone(4, 4, 4)); else joint(HEA, null, up, [-62, 62], cone(52, 42, 38));
@@ -126,7 +132,7 @@ function buildOf(rest, fit) {
 }
 
 // Distance between the axes of two capsules, by sampling: only used once per creature.
-function between([a, b], [c, d]) {
+export function between([a, b], [c, d]) {
   let best = 1e9; for (let i = 0; i <= 12; i++) { const p = mix(a, b, i / 12), u = sub(d, c), L = dot(u, u) || 1e-9, t = Math.min(1, Math.max(0, dot(sub(p, c), u) / L)); best = Math.min(best, Math.hypot(...sub(p, mix(c, d, t)))); }
   return best;
 }
@@ -158,9 +164,10 @@ function fitted(fit, rest, id, S, K, s) {
 const SPHERES_MAT = { flesh: [0.85, 0, 0.5], bone: [0.6, 0.22, 0.12] }; // friction, bounce, rolling resistance
 
 export class Ragdoll {
+  get kind() { return MAN; }
   constructor(phys, o) {
     const { rest, pos, quat, prevPos, prevQuat, dt = 1 / 120, missing = 0, mass = 70, ref = null, capsules: fit = null, mat = 'flesh', tone = missing & 4 ? 0.12 : 1 } = o; // no head: the strings are cut, it drops
-    const B = (this.build = buildOf(rest, fit)), n = B.names.length;
+    const { parts: PARTS, owner: OWNER, halves: HALF, joints: JOINTS, rest: REST, limit: LIMIT, pairs: PAIRS, built, pivot } = this.kind, B = (this.build = built(rest, fit)), n = B.names.length;
     this.phys = phys; this.ref = ref; this.mass = mass; this.mat = mat; this.missing = missing; this.what = 'body'; this.gone = false;
     const ns = B.S.length, r = (this.rig = new Rig(NB, NJ, B.planes.length, ns, NB, PAIRS.length));
     r.owner = this;
@@ -189,7 +196,7 @@ export class Ragdoll {
     r.jP.set(B.first); B.planes.forEach(([v, c], i) => { r.pn.set(v, i * 3); r.pc0[i] = c; });
     this.t0 = new Float64Array(NJ); this.mq0 = new Float64Array(NJ * 4); this.life = new Float64Array(NJ); this.t1 = new Float64Array(NJ); this.k1 = new Float64Array(NJ);
     for (let j = 0; j < NJ; j++) {
-      const [a, b, T, k, life, jv, jf] = JOINTS[j], piv = j === 1 ? mix(J('Spine01'), J('Spine'), 0.5) : j === 2 ? mix(J('neck'), J('Head'), 0.5) : J(PARTS[b][0]);
+      const [a, b, T, k, life, jv, jf] = JOINTS[j], piv = pivot(j, J) || J(PARTS[b][0]);
       r.jA[j] = a; r.jB[j] = b; r.ja.set(back(qb[a], sub(piv, pb[a])), j * 3); r.jb.set(back(qb[b], sub(piv, pb[b])), j * 3); r.jd.set(B.dir[j], j * 3);
       const rel = mul(conj(qb[a]), qb[b]); if (rel[3] < 0) for (let i = 0; i < 4; i++) rel[i] = -rel[i];
       const d = turn(rel, B.dir[j]);
@@ -224,7 +231,7 @@ export class Ragdoll {
   wake() { this.phys.wake(this.rig); }
   // Something goes through this segment at (x, y, z) and into what is behind it, at `to`. It hangs from there until it is loosened, or until that part of it is cut off.
   nail(seg, x, y, z, to, v = 6) {
-    const r = this.rig; let b = -1, best = 1e9; for (let i = 0; i < NB; i++) { if (PARTS[i][1] !== seg || !r.on[i]) continue; const d = Math.hypot(r.p[i * 3] - x, r.p[i * 3 + 1] - y, r.p[i * 3 + 2] - z); if (d < best) { best = d; b = i; } }
+    const r = this.rig, PARTS = this.kind.parts; let b = -1, best = 1e9; for (let i = 0; i < NB; i++) { if (PARTS[i][1] !== seg || !r.on[i]) continue; const d = Math.hypot(r.p[i * 3] - x, r.p[i * 3 + 1] - y, r.p[i * 3 + 2] - z); if (d < best) { best = d; b = i; } }
     if (b < 0) return false; r.nail = { b, a: back(at4(r.q, b), sub([x, y, z], at3(r.p, b))), to, v }; this.wake(); return true;
   }
   loosen() { if (this.rig.nail) { this.rig.nail = null; this.wake(); } }
@@ -233,7 +240,7 @@ export class Ragdoll {
   setMissing(mask, birth = false) {
     if (!birth && mask === this.missing) return;
     if (!birth) this.read(this.wp, this.wq);
-    this.missing = mask; const r = this.rig;
+    this.missing = mask; const r = this.rig, { parts: PARTS, owner: OWNER } = this.kind;
     for (let b = 0; b < NB; b++) r.on[b] = (mask >> PARTS[b][1]) & 1 ? 0 : 1;
     for (let j = 0; j < NJ; j++) r.jOn[j] = r.on[r.jA[j]] && r.on[r.jB[j]] ? 1 : 0;
     // joints of a missing part follow the nearest one that is left
@@ -270,7 +277,10 @@ export class Ragdoll {
   prepare(dt) {
     const r = this.rig, t = r.age / this.slow; // giants take their time
     this.yield(dt); if (t > 2.5) return;
-    const e = 1 - Math.exp(-dt / 0.1);
+    this.muscles(dt, t); this.falls(dt, t);
+  }
+  muscles(dt, t) {
+    const r = this.rig, { lax: LAX, bends } = this.kind, e = 1 - Math.exp(-dt / 0.1);
     for (let i = 0; i < r.np; i++) r.pc[i] += (r.pc0[i] - r.pc[i]) * e;
     let g = (t - 0.02) / 0.26; g = g < 0 ? 0 : g > 1 ? 1 : g * g * (3 - 2 * g);
     const f = this.fold, m = this.mq0, H = this.build.hinge;
@@ -283,13 +293,16 @@ export class Ragdoll {
       }
       r.mt[j] = alive;
       const x = f[j * 3], y = f[j * 3 + 1], z = f[j * 3 + 2], k = j * 4; if (!x && !y && !z) continue;
-      let ax = x, ay = y, az = z, an = x; if (j === J_KNEE[0] || j === J_KNEE[1]) { ax = H[j][0]; ay = H[j][1]; az = H[j][2]; } else { an = Math.sqrt(x * x + y * y + z * z); ax /= an; ay /= an; az /= an; }
+      let ax = x, ay = y, az = z, an = x; if (bends.includes(j)) { ax = H[j][0]; ay = H[j][1]; az = H[j][2]; } else { an = Math.sqrt(x * x + y * y + z * z); ax /= an; ay /= an; az /= an; }
       const h = an * g * 0.5, s = Math.sin(h), w = Math.cos(h); ax *= s; ay *= s; az *= s;
       const a = m[k], b = m[k + 1], c = m[k + 2], d = m[k + 3];
       r.mq[k] = w * a + ax * d + ay * c - az * b; r.mq[k + 1] = w * b + ay * d + az * a - ax * c; r.mq[k + 2] = w * c + az * d + ax * b - ay * a; r.mq[k + 3] = w * d - ax * a - ay * b - az * c;
     }
+  }
+  // What it does of its weight on the way down.
+  falls(dt, t) {
     // the weight of the chest goes on in that direction until it is low
-    const K = this.kneel, T = 0.5 + 0.3 * K;
+    const r = this.rig, K = this.kneel, T = 0.5 + 0.3 * K;
     if (t < T && r.on[CHE] && r.p[CHE * 3 + 1] > this.tall * 0.42) {
       const a = this.pull * dt * (1 - t / T), ax = this.lx * a, az = this.lz * a;
       for (let i = 0; i < 4; i++) if (r.on[i]) { const w = TOPPLE[i] + (ONKNEES[i] - TOPPLE[i]) * K; r.v[i * 3] += ax * w; r.v[i * 3 + 2] += az * w; }

@@ -272,7 +272,7 @@ export class CastMap {
         if (m.isSkinnedMesh && dx * dx + dz * dz < 18) this.crowd++;
         if (m.isSkinnedMesh && Math.abs(dx) < half && Math.abs(dz) < half) spots.body(m, s ? Math.max(0.8, s.radius / 1.7) : 1);
         const foe = m.userData.foe;                                 // what lives and wants you stands on darker ground, under a harder edge of night
-        if (foe) { const who = foe.owner, sits = !!who && (who.husk > 0 || (who.asleep && !!who.spawn?.up)), up = who && (who.alive !== false || sits), L = sits ? SEATED : FOE, u = m.material.uniforms; u.uRim.value += ((up ? L.rim : 1) - u.uRim.value) * 0.1; u.uDim.value += ((up ? L.dim : 0.8) - u.uDim.value) * 0.1; if (up && m.skeleton.pos) spots.put(m.skeleton.pos[J.Hips * 3], FOE.high, m.skeleton.pos[J.Hips * 3 + 2], L.pool, s ? Math.max(0.8, s.radius / 1.7) : 1); }
+        if (foe) { const who = foe.owner, sits = !!who && (who.husk > 0 || (who.asleep && !!who.spawn?.up)), up = who && (who.alive !== false || sits), L = foe.light || (sits ? SEATED : FOE), u = m.material.uniforms; u.uRim.value += ((up ? L.rim : 1) - u.uRim.value) * 0.1; u.uDim.value += ((up ? L.dim : 0.8) - u.uDim.value) * 0.1; if (up && m.skeleton.pos) spots.put(m.skeleton.pos[J.Hips * 3], FOE.high, m.skeleton.pos[J.Hips * 3 + 2], L.pool, s ? Math.max(0.8, s.radius / 1.7) : 1); }
         if (dx * dx + dz * dz < lim * lim) kids.push(this.stand(e, 'gaze'));
         if (fire) {
           const fx = at.x - fire.x, fz = at.z - fire.z;

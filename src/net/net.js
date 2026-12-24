@@ -16,7 +16,7 @@ import { DELAY, F, PHASES, Packet, Strings, headOf, idAt, turnAt } from './strin
 const EVERY = 1 / 20, AWAY = 3.5, LOST = 3, NEARER = 1.5, KEEPS = 1;      // seconds between two packets; without a word from him: he is somewhere else; without a word from who moves it; metres; seconds before it changes hands again
 const RAISE = { near: 1.3, time: 2.5, light: 0.35, cost: 0.2, least: 0.12 };      // how one of them gets the other back on his feet: how close, how long, with how much light, of which this much is his own
 const WAITS = 2.6, SHARE = 0.5, WIDE = 0.62;                                     // metres round an exit where one waits; what a death gives to those who only watched; how close two of them can stand
-const MORE = 0.4, HARDER = 0.5, ALONE = new Set(['noble', 'abomination', 'geant', 'maudit', 'precedent']);      // for each one more of them: how many more dead, how much longer the great ones last
+const MORE = 0.4, HARDER = 0.5, ALONE = new Set(['noble', 'abomination', 'geant', 'maudit', 'precedent', 'loup', 'sanglier']);      // for each one more of them: how many more dead, how much longer the great ones last
 const SMALL = (o) => { const r = {}; for (const k in o) { const v = o[k]; if (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'boolean' || typeof v === 'string') r[k] = v; } return r; };
 const xyz = (p) => (p ? [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)] : [0, 0, 0]), of3 = (a) => ({ x: a[0], y: a[1], z: a[2], set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
 const RESULT = ['kind', 'dmg', 'sever', 'crit', 'truth', 'kill', 'power', 'stop', 'heavy', 'corpse', 'void', 'burst', 'bite', 'through', 'spell', 'burn'], brief = (r) => { const o = {}; for (const k of RESULT) if (r?.[k] !== undefined && r[k] !== null && r[k] !== false) o[k] = r[k]; return o; };
@@ -47,7 +47,7 @@ export class Net {
   begin(life) { this.life = life; this.next = life * 100 + 1; this.later = this.later.filter((q) => q.m.e >= this.next); for (const a of this.allies) { a.dark = 1; a.raised = 0; } }
   // Before the place is filled. The more they are, the more there is in it.
   enter(build) {
-    this.epoch = this.next; this.count = 0; this.wait = 0; this.pending = new Map(); this.crowd(build);
+    this.epoch = this.next; this.count = 0; this.wait = 0; this.pending = new Map(); this.goners = []; this.crowd(build);
     for (const a of this.allies) { a.seen = false; a.raised = 0; }
   }
   entered() { this.dress = ''; this.say('here'); const L = this.later; this.later = []; for (const q of L) this.hear(q.m, q.seat); }
@@ -67,7 +67,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -165,14 +165,18 @@ export class Net {
   on_shed({ n, s, b, v, q }) { const e = this.find(n); if (!e?.body) return; e.board = b; if (!s) return; if (q) { e.body.unfasten(s); e.brain.bared?.(s); } else this.told(() => e.sheds(s, v)); }
   kill({ target: e, result: r, contact: c }) {
     if (this.hearing || !e.nid || e.strings) return; const v = c?.vel, l = v ? Math.hypot(v.x, v.y, v.z) || 1 : 1, h = this.ctx.hero, fall = r?.kind === 'fall';
-    this.say('dead', { n: e.nid, r: brief(r), k2: r?.kind, d: v ? [v.x / l, v.y / l, v.z / l] : fall ? [0, 0, 0] : [Math.sin(e.yaw) * 0.6, 0.1, Math.cos(e.yaw) * 0.6], p: c?.point ? xyz(c.point) : [e.x, 1.2, e.z], m: this.mine(e.lastBy) || e.lastBy === h ? 1 : 0 });
+    this.say('dead', { n: e.nid, r: brief(r), k2: r?.kind, d: v ? [v.x / l, v.y / l, v.z / l] : fall ? [0, 0, 0] : [Math.sin(e.yaw) * 0.6, 0.1, Math.cos(e.yaw) * 0.6], p: c?.point ? xyz(c.point) : [e.x, 1.2, e.z], m: this.mine(e.lastBy) || e.lastBy === h ? 1 : 0, ...(e.lastBy?.def?.beast && { w: e.lastBy.nid }) });
     if (e.type === 'precedent') this.forget();
   }
-  on_dead({ n, r = {}, d = [0, 0, 0], p, q, m }, a) {
+  // w: one of the animals has done it, and not a or anybody else.
+  on_dead({ n, r = {}, d = [0, 0, 0], p, q, m, w }, a) {
     this.pending?.delete(n); this.drop(n); const e = this.find(n); if (!e?.alive) return; if (e.blow || e.act) e.cancel(); const result = { sever: -1, dmg: 0, bite: 0, power: 1, truth: null, crit: false, kind: 'flesh', ...r, kill: true, burn: undefined }, dir = of3(d), point = of3(p || [e.x, 1, e.z]);
     e.strings = e.body.strings = null; e.alive = false; e.hp = 0; e.lastBy = a; e.body.die(dir, q ? 0.2 : result.power, point, result); if (q) { e.buried = true; e.phase = 'down'; e.eyes = e.eyesTo = 0; this.ctx.director.release(e); this.ctx.director.kills++; return; }
-    e.over(); this.told(() => this.ctx.bus.emit('kill', { target: e, attacker: a, result, other: true })); if (e.type === 'precedent') this.forget(); if (m && e.type !== 'noble') this.game.witness(e, SHARE);
+    e.over(); this.told(() => this.ctx.bus.emit('kill', { target: e, attacker: (w && this.find(w)) || a, result, other: true })); if (e.type === 'precedent') this.forget(); if (m && e.type !== 'noble') this.game.witness(e, SHARE);
   }
+  // An animal that has gone away: nobody has killed it.
+  quits(e) { if (!e.nid || e.strings) return; this.goners.push(e.nid); this.say('quits', { n: e.nid }); }
+  on_quits({ n }) { this.pending?.delete(n); this.drop(n); if (!this.goners.includes(n)) this.goners.push(n); const e = this.find(n); if (e?.alive) { e.strings = e.body.strings = null; e.quits(true); } }
   // Who he was before is laid to rest, whoever did it: it was the life of the one who opened the door.
   forget() { if (this.game.run.shared?.own) this.game.remember(this.ctx.kit.meta.forgetLast); }
 

@@ -18,6 +18,8 @@
 //   thread  a waxed thread that is pulled through something that holds it
 //   growl   a dog who shows his teeth                          bark    once, or twice        whine   he asks for something, with his mouth shut
 //   shake   his ears against his head                           sigh    he has lain down by the fire
+//   howl    a wolf, a long way off, and the wood that gives it back        snarl   the same one, much nearer
+//   grunt   a boar who eats, once to three times            squeal  he has been hurt, or he comes             snort   the air he throws out before he does
 //   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
 const IRON = [[392, 0.8, 0.05], [731, 1, 0.04], [1180, 0.8, 0.028], [2040, 0.5, 0.016], [3350, 0.25, 0.009]];
 const STEEL = [[1980, 0.5, 0.045], [3270, 0.9, 0.032], [4840, 0.7, 0.02], [6900, 0.4, 0.011]], POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
@@ -166,6 +168,33 @@ const MAKE = {
       const at = Math.round(k * (0.27 + rnd() * 0.04) * sr), len = Math.round((0.15 + rnd() * 0.03) * sr), open = (u) => Math.min(1, u * 16) * (1 - u) ** 1.1 * (k ? 0.85 : 1);
       croak(d, at, len, sr, (u) => (430 - 210 * u + 130 * Math.sin(Math.PI * Math.min(1, u * 2.4))) * f, open, [[620 * f, 1, 0.0030], [1150 * f, 1, 0.0021], [2050 * f, 0.6, 0.0012], [3300, 0.3, 0.0007]], 1.1, rnd); rub(d, at, len, sr, 700, 4200, 14, (u) => 0.55 * open(u) * (1 - u), rnd);
     }
+  },
+  // One long note that climbs, wavers and goes down again, with its mouth open. The trees send it back two or three times, each time with less of what is high in it.
+  howl(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round((dur - 0.5) * sr)), hz = 296 + rnd() * 26, x = new Float32Array(d.length); let ph = 0, a = 0, b = 0;
+    for (let i = 0; i < n; i++) {
+      const k = i / n, t = i / sr, up = Math.min(1, k / 0.17), f = hz * (1 + 0.62 * Math.sin((Math.PI / 2) * up) ** 1.4 - 0.05 * Math.max(0, k - 0.4) - 0.42 * Math.max(0, (k - 0.76) / 0.24) ** 1.7) * (1 + 0.007 * Math.sin(t * 31) * Math.min(1, k * 3) + 0.004 * Math.sin(t * 7.3));
+      ph += f / sr; const w = 6.2832 * ph, g = Math.min(1, k * 11) * Math.min(1, (1 - k) * 5) ** 1.3 * (0.72 + 0.28 * Math.sin(Math.PI * k)), r = rnd() * 2 - 1; a += (r - a) * 0.32; b += (a - b) * 0.1;
+      x[i] = (Math.sin(w) * 0.6 + Math.sin(2 * w) * 0.42 + Math.sin(3 * w) * 0.17 + Math.sin(4 * w) * 0.07 + (a - b) * 0.12) * g;
+    }
+    for (const [late, much, dull] of [[0, 1, 0.55], [0.127, 0.34, 0.3], [0.261, 0.27, 0.2], [0.437, 0.17, 0.13]]) { const o = Math.round(late * sr); let y = 0; for (let i = 0; i + o < d.length; i++) { y += (x[i] - y) * dull; d[i + o] += y * much; } }
+  },
+  snarl(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round(dur * sr)), f = 0.94 + rnd() * 0.12, open = (k) => Math.min(1, k * 13) * (1 - k) ** 0.8, rolls = (k) => 0.7 + 0.3 * Math.sin(6.2832 * 37 * k * dur + 2 * Math.sin(k * 8));
+    croak(d, 0, n, sr, (k) => (128 + 118 * Math.sin(Math.PI * Math.min(1, k * 1.5)) - 40 * k) * f, (k) => open(k) * rolls(k), [[510 * f, 0.8, 0.0032], [1240 * f, 1.2, 0.0019], [2480 * f, 0.9, 0.0011], [3600, 0.4, 0.0007]], 1.7, rnd); rub(d, 0, n, sr, 850, 4300, 22, (k) => 0.62 * open(k) * rolls(k), rnd);
+  },
+  grunt(d, dur, sr, rnd) {
+    const f = 0.92 + rnd() * 0.16; let t = 0.005; for (let k = 0; t < dur * 0.8 && k < 3; k++) {
+      const len = 0.13 + rnd() * 0.07, at = Math.round(t * sr), m = Math.round(len * sr), g = k ? 0.6 + rnd() * 0.4 : 1, go = (u) => Math.min(1, u * 9) * (1 - u) ** 1.2;
+      croak(d, at, m, sr, (u) => (78 - 26 * u + 14 * Math.sin(Math.PI * u)) * f, (u) => g * go(u), [[262 * f, 0.22, 0.0044], [580 * f, 1.1, 0.0029], [1060 * f, 1.35, 0.0018], [1980, 0.9, 0.0010]], 1.6, rnd); rub(d, at, m, sr, 520, 2300, 30, (u) => 0.75 * g * go(u), rnd); t += len + 0.06 + rnd() * 0.12;
+    }
+  },
+  squeal(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round(dur * sr)), hz = 560 + rnd() * 90, open = (k) => Math.min(1, k * 16) * (1 - k) ** 0.7, breaks = (k) => 0.74 + 0.26 * Math.sin(6.2832 * 29 * k * dur + 3 * Math.sin(k * 11));
+    croak(d, 0, n, sr, (k) => hz * (0.8 + 0.75 * Math.sin(Math.PI * Math.min(1, k * 1.25)) + 0.06 * Math.sin(k * dur * 74)), (k) => open(k) * breaks(k), [[820, 0.8, 0.0030], [1650, 1.2, 0.0021], [2900, 0.8, 0.0012], [4300, 0.3, 0.0007]], 1.2, rnd); rub(d, 0, n, sr, 1000, 4600, 18, (k) => 0.5 * open(k) * breaks(k), rnd);
+  },
+  snort(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round(dur * sr)), flap = 44 + rnd() * 12, go = (k) => Math.min(1, k * 22) * (1 - k) ** 1.5; rub(d, 0, n, sr, 560, 3600, 16, (k) => 1.2 * go(k) * (0.6 + 0.4 * Math.sin(6.2832 * flap * k * dur)), rnd); croak(d, 0, Math.round(n * 0.6), sr, (k) => 92 - 34 * k, (k) => 0.12 * go(k), [[430, 0.5, 0.003], [980, 1, 0.0020]], 1.7, rnd);
   },
   whine(d, dur, sr, rnd) {
     const n = Math.min(d.length, Math.round(dur * sr)), hz = 760 + rnd() * 120; let ph = 0, a = 0, b = 0;

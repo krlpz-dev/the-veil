@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { clamp, segSeg } from '../core/mathx.js';
-import { J, SEG } from '../anim/skeleton.js';
+import { J, SEG, isArm } from '../anim/skeleton.js';
 
 const HIT = { s: 0, t: 0, d2: 0 }, E = { ax: 0, ay: 0, az: 0, bx: 0, by: 0, bz: 0 };
 const STEP = 0.06; // the tip never travels further than this between two tests
@@ -87,13 +87,13 @@ export class Strike {
         const s = o.sphere, d = s.center, reach = s.radius + half + 0.1; if ((d.x - mx) ** 2 + (d.y - my) ** 2 + (d.z - mz) ** 2 > reach * reach) continue;
         const i = this.seen(t); if (this.mask[i] === -1) continue;
         if (kind === 'guard' && ((o.x - b.x) ** 2 + (o.z - b.z) ** 2 > CLOSE * b.scale ** 2 || out.some((k) => k.target === t))) continue; // breast against breast the blade passes behind them: the hilt strikes
-        // steel against steel: both must be striking. Two blades about to cross meet each other before they meet anybody.
-        if (kind !== 'body' && kind !== 'guard' && o.weapon && o.blade.on && t.phase === 'hit' && t.alive && !t.strike?.stopped && !(this.mask[i] & (1 << 20))) {
+        // steel against steel: both must be striking. Two blades about to cross meet each other before they meet anybody. Teeth do not stop anything.
+        if (kind !== 'body' && kind !== 'guard' && !this.move.teeth && o.weapon && o.blade.on && t.phase === 'hit' && t.alive && !t.strike?.stopped && !(this.mask[i] & (1 << 20))) {
           const r = e.r + o.blade.r + STEEL, u = sweep(e, o.blade, r); if (u >= 0) { this.add(out, t, -1, u, e, kind, o.blade, inv).weapon = true; continue; }
           if (sweep(ahead(e, S1, 0.022 * inv), ahead(o.blade, S2, 0.022 * inv), r) >= 0) continue;
         }
         for (const c of o.capsules) {
-          if (!c.on || this.mask[i] & (1 << c.seg)) continue;
+          if (!c.on || this.mask[i] & (1 << c.seg) || (this.move.teeth && t.strike && isArm(c.seg))) continue;                  // teeth go past arms that are striking
           const u = sweep(e, c, e.r + c.r); if (u < 0) continue;
           const old = out.find((k) => k.target === t && k.seg === c.seg);
           if (old) { if (old.u <= u) continue; out.splice(out.indexOf(old), 1); }

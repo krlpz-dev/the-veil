@@ -67,7 +67,7 @@ export class Crows {
     this.p = new InstancedBufferAttribute(this.P, 4).setUsage(DynamicDrawUsage); this.a = new InstancedBufferAttribute(this.A, 4).setUsage(DynamicDrawUsage); g.setAttribute('iPos', this.p); g.setAttribute('iAct', this.a); g.instanceCount = 0;
     this.flat = null; this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...lightUniforms }, side: DoubleSide });
     this.mesh = new Mesh(g, this.material); this.mesh.frustumCulled = false; this.mesh.renderOrder = 22; this.mesh.name = 'crows'; this.mesh.visible = false;
-    this.list = []; this.onLeave = null;                                             // onLeave(crow): somebody makes a sound of it
+    this.list = []; this.at = null; this.onLeave = null;                                             // onLeave(crow): somebody makes a sound of it
   }
   // Their shadows, for the map of what moves (uMap: where it lies). The higher the bird, the fainter.
   shade(uMap) {
@@ -77,12 +77,16 @@ export class Crows {
     }));
     this.flat.frustumCulled = false; this.flat.visible = false; return this.flat;
   }
-  clear() { this.list.length = 0; this.show(0); }
+  clear() { this.list.length = 0; this.at = null; this.show(0); }
   show(n) { this.mesh.geometry.instanceCount = n; this.mesh.visible = n > 0; if (this.flat) this.flat.visible = n > 0; }
   // spots: { x, y, z, yaw?, eats? }. Where they are when he comes in.
   settle(spots) { this.clear(); for (const s of spots.slice(0, MAX - 12)) this.list.push(this.bird(s, REST)); }
-  bird(s, state) { const yaw = s.yaw ?? R() * TAU; return { x: s.x, y: s.y ?? 0, z: s.z, yaw, to: yaw, vx: 0, vy: 0, vz: 0, state, t: 0, wait: 0, flap: R() * TAU, beat: rr(21, 27), shut: state === REST ? 1 : 0, down: 0, eats: !!s.eats, act: rr(0.3, 3), size: rr(0.92, 1.16), shy: rr(2.5, 3.9), left: 9, hop: 0, y0: s.y ?? 0, lean: 0 }; }
+  bird(s, state) { const yaw = s.yaw ?? R() * TAU; return { x: s.x, y: s.y ?? 0, z: s.z, yaw, to: yaw, vx: 0, vy: 0, vz: 0, state, t: 0, wait: 0, flap: R() * TAU, beat: rr(21, 27), shut: state === REST ? 1 : 0, down: 0, eats: !!s.eats, act: rr(0.3, 3), size: rr(0.92, 1.16), shy: rr(2.5, 3.9), left: 9, hop: 0, y0: s.y ?? 0, call: 0, late: 0 }; }
   get perched() { let n = 0; for (const c of this.list) if (c.state === REST) n++; return n; }
+  // One of those that sit there and are not eating calls. Which one: null when there is none.
+  calls() { const l = this.list.filter((c) => c.state === REST && !c.wait && !c.peck && !c.call), c = l[Math.floor(R() * l.length)] || null; if (c) { c.call = 0.0001; c.act = Math.max(c.act, 1); } return c; }
+  // They all look that way, one after the other, and nobody moves any more. null: it was nothing.
+  heeds(at) { if (at) for (const c of this.list) if (!this.at) c.late = rr(0.1, 1.9); this.at = at; }
   // Something frightens those that are less than r from (x, z). They go away from it, and up.
   scare(x, z, r = 7, slow = 0.35) { let n = 0; for (const c of this.list) if (c.state === REST && !c.wait && Math.hypot(c.x - x, c.z - z) < r) { c.wait = 0.02 + R() * slow; c.fx = x; c.fz = z; n++; } return n; }
   // Many of them, all from the same side, over his head: they have seen what is behind him. ax, az: where they go.
@@ -109,6 +113,7 @@ export class Crows {
         const d = hero ? Math.hypot(hero.x - c.x, hero.z - c.z) : 99;
         if (!c.wait && d < c.shy) this.scare(hero.x, hero.z, c.shy + 0.4, 0.3);
         if (c.wait && (c.wait -= dt) <= 0) { this.leave(c); continue; }
+        if (this.at && (c.late -= dt) <= 0) { c.to = Math.atan2(this.at.x - c.x, this.at.z - c.z); c.act = Math.max(c.act, 0.6); c.peck = 0; }
         if ((c.act -= dt) < 0) {                                                     // the head goes down, the head comes up; now and then a hop
           c.act = c.eats ? rr(0.25, 1.4) : rr(0.8, 4); const k = R();
           if (c.eats && k < 0.6) c.peck = 0.0001; else if (k < 0.8) c.to = c.yaw + rr(-1.3, 1.3); else if (c.y0 < 0.05) { c.hop = 0.0001; c.hx = Math.sin(c.yaw) * 0.16; c.hz = Math.cos(c.yaw) * 0.16; }
@@ -116,7 +121,8 @@ export class Crows {
         }
         c.yaw = wrapPi(c.yaw + clamp(wrapPi(c.to - c.yaw), -9 * dt, 9 * dt));
         if (c.peck) { c.peck += dt / 0.34; if (c.peck >= 1) c.peck = 0; } if (c.hop) { c.hop += dt / 0.26; c.x += c.hx * dt / 0.26; c.z += c.hz * dt / 0.26; if (c.hop >= 1) c.hop = 0; }
-        c.down = damp(c.down, c.peck ? Math.sin(Math.PI * c.peck) * 1.5 - 0.62 : -0.62, 22, dt); c.y = c.y0 + (c.hop ? Math.sin(Math.PI * c.hop) * 0.09 : 0); c.shut = 1;
+        if (c.call) { c.call += dt / 0.42; if (c.call >= 1) c.call = 0; }                                                                 // it leans over and says it with its whole body
+        c.down = damp(c.down, c.peck ? Math.sin(Math.PI * c.peck) * 1.5 - 0.62 : c.call ? Math.sin(Math.PI * Math.min(1, c.call * 1.2)) * 0.95 - 0.62 : this.at && c.late <= 0 ? -0.8 : -0.62, 22, dt); c.y = c.y0 + (c.hop ? Math.sin(Math.PI * c.hop) * 0.09 : 0); c.shut = 1;
       } else if (c.state === COMES) {                                                // it glides, it stands up on its tail, it is there
         const u = Math.min(1, c.t / c.dur), q = 1 - (1 - u) ** 1.7, end = u > 0.72 ? (u - 0.72) / 0.28 : 0; c.x = c.sx + (c.ex - c.sx) * q; c.z = c.sz + (c.ez - c.sz) * q; c.y = c.y0 + 5 * (1 - u) ** 1.35;
         c.flap = end > 0 ? c.flap + dt * 30 : 1.25 + Math.sin(c.t * 5) * 0.12; c.yaw = Math.atan2(c.ex - c.sx, c.ez - c.sz); c.down = damp(c.down, end > 0 ? -0.85 : 0.18, 9, dt); c.shut = end > 0.9 ? (end - 0.9) * 10 : 0;

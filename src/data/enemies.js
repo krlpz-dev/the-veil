@@ -180,6 +180,22 @@ export const ENEMIES = {
     },
     voice: null,
   },
+  // Animals. They have nothing to do with the rest and nobody has sent them. beast: actors/animal.js. teeth: no steel is stopped by that. hide: how far round from the front (radians), and what part of a cut the skin there keeps.
+  // An old wolf: he throws himself at somebody once, and goes: game/ai/loup.js.
+  loup: {
+    beast: true, char: 'wolf', height: 0.95, hp: 0.95, walk: 1.05, run: 6, acc: 16, brake: 18, turn: 5.5, radius: 0.3, mass: 0.7, poise: 0, sight: 9.5, fov: 1.5, ears: 1.4, budget: 1.5,
+    blows: { pounce: { near: 1, far: 4, reach: 3, wind: 0.68, hit: 0.44, end: 0.8, step: 3.1, bite: 0.42, dmg: 1.05, hands: 'R', tell: 0.42, leap: true, teeth: true } },
+    voice: 'wolf',
+  },
+  // A boar: whatever stands in front of him when he starts: game/ai/sanglier.js.
+  sanglier: {
+    beast: true, char: 'boar', height: 0.98, hp: 1.2, walk: 0.7, run: 2.6, acc: 10, brake: 12, turn: 3.2, radius: 0.42, mass: 2.4, poise: 2, sight: 6.5, fov: 1, ears: 1.5, budget: 2.4, hide: [0.9, 0.25],
+    blows: {
+      charge: { near: 2.2, far: 10, reach: 8, wind: 0.62, hit: 1.45, end: 1.15, step: 8.4, bite: 0.46, dmg: 1.7, hands: 'R', tell: 0.5, push: 20, leap: true, through: true, teeth: true },
+      gore: { near: 0, far: 1.7, reach: 1.3, wind: 0.44, hit: 0.16, end: 0.7, step: 0.5, bite: 0.34, dmg: 1.2, hands: 'R', tell: 0.26, push: 13, teeth: true },
+    },
+    voice: 'boar',
+  },
 };
 
 // What is left to those who have lost something: the other hand, the ground, the weight of the body.

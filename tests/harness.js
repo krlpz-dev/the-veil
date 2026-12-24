@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parts } from '../src/game/kit.js';
 import { Game } from '../src/game/game.js';
 import { Body } from '../src/actors/body.js';
+import { BEASTS, Beast, beastAsset } from '../src/actors/beast.js';
 import { BLADES, readChar } from '../src/anim/assets.js';
 import { shaped } from '../src/anim/grow.js';
 import { Bot, obey } from '../sandbox/bot.js';
@@ -21,11 +22,11 @@ export function allChars(dirs = [HOME]) {
 }
 
 export function makeGame({ meta = null, dirs, real = {} } = {}) {
-  const store = memory(meta), assets = { chars: allChars(dirs), weapons: { meshes: {}, defs: BLADES } };
+  const store = memory(meta), assets = { chars: { ...allChars(dirs), wolf: beastAsset('wolf'), boar: beastAsset('boar') }, weapons: { meshes: {}, defs: BLADES } };
   const shape = (id, look, back) => (back ? shaped(assets.chars[id], back, assets.chars) : assets.chars[id]);
   const kit = {
     ...parts, stage: new SilentStage(), audio: new SilentAudio(), ui: new SilentUI(), input: new QueueInput(), assets, shape,
-    newBody(id, a, stage, { look = null, back = null } = {}) { const b = new Body(shape(id, look, back), null, a.weapons); stage.scene.add(b.group); stage.addCaster(b.group); const end = b.dispose.bind(b); b.dispose = () => { stage.removeCaster(b.group); end(); }; return b; },
+    newBody(id, a, stage, { look = null, back = null } = {}) { const b = new (BEASTS[id] ? Beast : Body)(shape(id, look, back), null, a.weapons); stage.scene.add(b.group); stage.addCaster(b.group); const end = b.dispose.bind(b); b.dispose = () => { stage.removeCaster(b.group); end(); }; return b; },
     meta: { ...parts.meta, loadMeta: () => parts.meta.loadMeta(store), saveMeta: (m) => parts.meta.saveMeta(m, store) }, ...real,
   };
   const game = new Game(kit); game.saved = () => store.json;

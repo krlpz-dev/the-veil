@@ -5,6 +5,7 @@ import { Strike } from '../combat/strike.js';
 import { applyHit } from '../combat/apply.js';
 import { phys } from '../physics/phys.js';
 import { Body } from '../actors/body.js';
+import { BEASTS, Beast } from '../actors/beast.js';
 import { Dog } from '../actors/dog.js';
 import { Director } from './director.js';
 import { planRun, nextNode, ripe, generateZone } from '../world/generate.js';
@@ -39,7 +40,7 @@ export async function makeKit({ canvas, ui, audio, quality = 540, adaptive = tru
     },
     // A body in the scene, with its own copy of the material: each one bleeds by itself.
     newBody(id, assets, st, { look = null, back = null } = {}) {
-      const asset = this.shape(id, look, back), body = new Body(asset, (a) => st.charMaterial({ ...a.maps, flesh: a.flesh, layers: a.layers, dyes: a.dyes }), assets.weapons);
+      const asset = this.shape(id, look, back), body = new (BEASTS[id] ? Beast : Body)(asset, (a) => st.charMaterial({ ...a.maps, flesh: a.flesh, layers: a.layers, dyes: a.dyes }), assets.weapons);
       if (id !== 'hero' && body.u?.uRim) body.mesh.userData.foe = body;       // gfx/shadows.js makes it stand out as long as it lives
       st.scene.add(body.group); st.addCaster(body.group);
       const dispose = body.dispose.bind(body);

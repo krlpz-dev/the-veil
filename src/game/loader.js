@@ -1,3 +1,4 @@
+import { BEASTS, beastAsset } from '../actors/beast.js';
 import { loadChar, loadGear, loadWeapons, stout } from '../anim/assets.js';
 import { maws } from '../anim/maw.js';
 import { SHAPES, shaped } from '../anim/grow.js';
@@ -41,7 +42,7 @@ export class Loader {
   char(id) {
     let p = this.waiting.get(id);
     if (!p) {
-      p = loadChar(this.base + 'chars/', id, (k) => this.char(k)).then(async (a) => {
+      p = BEASTS[id] ? this.hide(id).then((a) => (this.chars[id] = beastAsset(id, a))) : loadChar(this.base + 'chars/', id, (k) => this.char(k)).then(async (a) => {
         if (Object.hasOwn(a, 'maps')) { await this.dress(id, a); if (a.geometry) { await breath(); coarse(a.geometry); await breath(); segmentsAt(a.geometry); } }      // who borrows a body borrows its skin, which is there already
         this.chars[id] = a; return a;
       });
@@ -62,14 +63,14 @@ export class Loader {
     return st.painting(t.image, { ...o, aniso: 1 }, async (from) => (await all(from))[name]);
   }
 
-  // The dog. He comes the first time somebody meets him.
-  dog() {
-    return (this.hound ||= (async () => {
-      const r = await fetch(this.base + 'dog.glb'); if (!r.ok) throw new Error(`${r.status} dog`); const { meshes, pages } = readGarment(await r.arrayBuffer()), g = whole(meshes.dog), maps = {}; coarse(g); segmentsAt(g);
-      for (const [k, as, o] of [['map', 'color', {}], ['normalMap', 'normal', { srgb: false, pack: false }], ['ormMap', 'orm', { srgb: false, pack: false }]]) maps[k] = await this.paint({ image: await decode(pages[as]) }, as, 'dog.glb', o);
-      return (this.hound.here = { geometry: g, maps });
-    })().catch((e) => { this.hound = null; throw e; }));
+  // An animal: its skin, cut limb by limb, and its three pages.
+  async hide(id) {
+    const r = await fetch(`${this.base}${id}.glb`); if (!r.ok) throw new Error(`${r.status} ${id}`); const { meshes, pages } = readGarment(await r.arrayBuffer()), geometry = whole(meshes[id]), maps = {}; await breath(); coarse(geometry); segmentsAt(geometry);
+    for (const [k, as, o] of [['map', 'color', {}], ['normalMap', 'normal', { srgb: false, pack: false }], ['ormMap', 'orm', { srgb: false, pack: false }]]) maps[k] = await this.paint({ image: await decode(pages[as]) }, as, `${id}.glb`, o);
+    return { geometry, maps };
   }
+  // The dog. He comes the first time somebody meets him.
+  dog() { return (this.hound ||= this.hide('dog').then((a) => (this.hound.here = a)).catch((e) => { this.hound = null; throw e; })); }
 
   // Shields, helmets, gold: what only a few of them have on. The same.
   gear() {
@@ -117,6 +118,7 @@ export class Loader {
     for (const n of next.slice(1)) { once('land ' + n.biome, () => this.biome(n.biome), n.biome === 'foret' ? 3200 : 900); once('air ' + n.biome, () => hear(BIOMES[n.biome].ambience), 2500); }
     if (level >= 2) once('gear', () => this.gear(), 1600);
     if (next.some((n) => n.meet === 'chien_garde')) once('dog', () => this.dog(), 600);
+    if (level >= 2 && next.some((n) => n.biome === 'foret')) { once('wolf', () => this.char('wolf'), 2600); once('boar', () => this.char('boar'), 3400); }
     if (level >= 4 || (level >= 2 && odd)) once('abomination', () => this.char('abomination'));
     if (next.some((n) => n.kind === 'boss')) { once('noble', () => this.char('noble'), 1500); once('last', () => hear('music_boss'), 4000); }
   }

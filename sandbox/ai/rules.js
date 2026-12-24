@@ -15,7 +15,7 @@ export class Rules {
     const m = this.of(e), t = this.s.t, d = this.s.director;
     if (phase === 'wind') {
       m.wind = t; m.lock = -1; m.feint = e.blow?.feint > 0;
-      if (!d.visible(e, 0.05) && !(e.doom > 0)) this.fail('starts a blow out of the picture', `${e.type} ${(e.x - this.s.hero.x).toFixed(1)},${(e.z - this.s.hero.z).toFixed(1)}`);
+      if (!d.visible(e, 0.05) && !(e.doom > 0) && !e.quarry) this.fail('starts a blow out of the picture', `${e.type} ${(e.x - this.s.hero.x).toFixed(1)},${(e.z - this.s.hero.z).toFixed(1)}`);
       if (m.rec > 0) { const rest = t - m.rec; m.rec = -1; if (rest < this.stats.minRest) this.stats.minRest = rest; if (rest < (e.type === 'precedent' ? 0.18 : 0.25)) this.fail('strikes again without a rest', `${e.type} ${e.blow?.name} ${rest.toFixed(2)}`); }
     }
     if (phase === 'hit') {

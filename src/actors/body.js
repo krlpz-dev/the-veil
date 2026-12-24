@@ -47,11 +47,8 @@ export class Body {
     this.x = 0; this.y = 0; this.z = 0; this.yaw = 0;                       // set by the owner before each update
     this.root = { x: 0, y: 0, z: 0, yaw: 0, turn: 0, vx: 0, vz: 0 };        // where the body is really shown
     this.dt = 1 / 120; this.ready = false; this.dead = false; this.erased = false; this.missing = 0; this.gore = new Float32Array(NSEG);
-    this.pos = new Float32Array(NJ * 3); this.quat = new Float32Array(NJ * 4); this.prevPos = new Float32Array(NJ * 3); this.prevQuat = new Float32Array(NJ * 4); this.lay = new Float32Array(NJ * 3);
-
-    const kg = (asset.kg || MASS[asset.id] || 70) / 70; this.anim = new Animator(asset.clips); this.react = new Reactions(); this.react.give = clamp(1 / Math.sqrt(kg), 0.4, 1.2); this.anim.weight = Math.max(1, Math.sqrt(this.scale) * kg ** 0.25);
-    this.feet = new Feet(asset.skel); this.left = new SecondHand(asset.skel); this.sheath = new Sheath(this); this.other = new Sheath(this); this.second = null; // other: the weapon he does not use, asleep on him
-    this.aim = new Aim(); this.anim.crossing = (clip) => this.aim.crossing(this, clip); this.aimAt = null; this.held = 0;                                 // the body our blows are for: `aimAt` if set, otherwise owner.target.body
+    const n = asset.skel.pos.length / 3; this.pos = new Float32Array(n * 3); this.quat = new Float32Array(n * 4); this.prevPos = new Float32Array(n * 3); this.prevQuat = new Float32Array(n * 4); this.lay = new Float32Array(n * 3);          // an animal has more joints than a man
+    this.limbs(asset, (asset.kg || MASS[asset.id] || 70) / 70); this.aimAt = null; this.held = 0;                          // the body our blows are for: `aimAt` if set, otherwise owner.target.body
     this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
     this.crawl = null; this.tumble = null; this.fallT = 0; this.seat = null; this.slip = { x: 0, z: 0, yaw: 0 }; this.agony = 0;
     this.rag = null; this.strings = null; this.still = 0; this.loose = []; this.stuck = []; this.dusk = 0;      // loose: what it left on the ground, stuck: what somebody left in it
@@ -69,6 +66,13 @@ export class Body {
     this.make = typeof material === 'function' ? material : null; this.material = this.make ? material(asset) : material; this.mesh = null; this.wmesh = null; this.small = null; this.cape = null; this.wind = null;
     if (asset.geometry && this.material) this.dress();
     this.applyMask();
+  }
+
+  // What a man moves with. kg: his weight, 1 for 70. An animal has its own (src/actors/beast.js).
+  limbs(asset, kg) {
+    this.anim = new Animator(asset.clips); this.react = new Reactions(); this.react.give = clamp(1 / Math.sqrt(kg), 0.4, 1.2); this.anim.weight = Math.max(1, Math.sqrt(this.scale) * kg ** 0.25);
+    this.feet = new Feet(asset.skel); this.left = new SecondHand(asset.skel); this.sheath = new Sheath(this); this.other = new Sheath(this); this.second = null; // other: the weapon he does not use, asleep on him
+    this.aim = new Aim(); this.anim.crossing = (clip) => this.aim.crossing(this, clip);
   }
 
   dress() {

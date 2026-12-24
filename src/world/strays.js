@@ -11,10 +11,11 @@ const ENTRY = 6.2, FACING = 8.4, OTHERS = 2.2, THINGS = 1.7, SEAT = 0.3, ROOM = 
 
 export function strays(G, kind, budget) {
   const { d } = G, { node } = d, w = (G.w = makeRng(hash(node.seed, 947))), step = STEPS(d);
-  if (node.foe) { const left = ONE[node.foe]?.(G, w); if (left !== undefined && left !== null) d.marks.foe = true; return left == null ? budget : 0; }          // somebody wants to see this one, and nobody else (testers)
+  if (node.foe) { const left = ONE[node.foe]?.(G, w, budget); if (left !== undefined && left !== null) d.marks.foe = true; return left ?? budget; }          // somebody wants to see this one, and nobody else (testers)
   if (node.first) return budget;
   const calm = node.precedent || kind === 'silence', one = (list, dice) => (calm ? null : list.find((o) => (node.place ?? step) >= o.from && o.where.test(node.biome) && o.kind.test(kind) && dice.chance(o.often)));
   const last = one(RARE, w), t = makeRng(hash(node.seed, 953)), held = last ? null : one(TAKEN, t), rest = held ? held.make(G, t, budget) : null; if (rest !== null) return rest;
+  const a = makeRng(hash(node.seed, 967)), beast = last || held || node.meet || node.trader ? null : one(BEASTS, a), kept = beast ? beast.make(G, a, budget) : null; if (kept !== null) return kept;
   const left = last ? last.make(G, w, budget) : null;
   return left == null ? waits(G, w, kind, step, budget) : left;
 }
@@ -29,7 +30,14 @@ const TAKEN = [
   { make: fingers, from: 4, often: 0.12, where: /./, kind: /solitude|embuscade/ },
   { make: mouth, from: 4, often: 0.12, where: /./, kind: /solitude|meute|embuscade/ },
 ];
+// Animals: where they live. They were there before anybody, and they are not on the path. Their dice are their own too.
+const BEASTS = [
+  { make: wolf, from: 3, often: 0.24, where: /foret/, kind: /solitude|meute/ },
+  { make: boar, from: 3, often: 0.24, where: /foret/, kind: /solitude|meute|embuscade/ },
+];
 const ONE = {
+  loup: (G, w, budget) => (wolf(G, w, 9) == null ? null : G.d.node.kind === 'meute' ? budget : 0),                  // among a pack, to see what he does with them
+  sanglier: (G, w, budget) => (boar(G, w, 9) == null ? null : G.d.node.kind === 'meute' ? budget : 0),
   moignon: (G, w) => (stumped(G, w, 9) == null ? null : 0),
   garde: (G) => (G.ancien(G.d.at(0.5).x, G.d.at(0.5).z, 2, null, { as: 'garde', group: 'post' }) ? 0 : null),
   courtisan: (G) => { const q = G.d.at(0.5), p = G.spot(q.x, q.z, 1.8); return p && G.courtier(p.x, p.z, Math.PI + 0.4, { group: 'court' }) ? 0 : null; },
@@ -74,6 +82,17 @@ function bearer(G, w, budget) {
   if (!at) return null; const n = 'iron' + d.spawns.length, look = villager(G.v, 'booted'); if (!G.add('bouclier', at.x, at.z, yawOf(d.entry.x - at.x, d.entry.z - at.z), { group: n, trigger: 'sight', pose: 'guards', look })) return null;
   budget -= COST; if (budget < 1 || !w.chance(0.75)) return budget; const s = w.sign(), b = { x: at.x + s * w.range(0.9, 1.5), z: at.z - w.range(1.6, 2.4) }; if (G.free(b.x, b.z, 0.5) && G.add('frais', b.x, b.z, w.range(-3, 3), { group: n, trigger: 'sight' })) budget -= 1; return budget;
 }
+// ---- animals -------------------------------------------------------------------------------------------------------------
+// off: metres from the middle of the way. Neither of them looks towards the entry.
+function beast(G, w, type, [a, b], [near, far], r) {
+  const { d } = G; for (let k = 0; k < 60; k++) {
+    const q = d.at(w.range(a, b)), s = w.sign() * w.range(near, far), x = q.x + q.nx * s, z = q.z + q.nz * s, l = Math.hypot(d.entry.x - x, d.entry.z - z); if (l < FACING || !G.free(x, z, r) || d.spawns.some((p) => Math.hypot(p.x - x, p.z - z) < OTHERS)) continue;
+    return G.add(type, x, z, yawOf(d.entry.x - x, d.entry.z - z) + w.sign() * w.range(ENEMIES[type].fov + 0.25, 2.8), { trigger: 'wild', group: 'wild' + d.spawns.length });
+  }
+  return null;
+}
+function wolf(G, w, budget) { const COST = 1.5; return budget >= COST && beast(G, w, 'loup', [0.4, 0.8], [1.6, 4], 0.6) ? budget - COST : null; }
+function boar(G, w, budget) { const COST = 2.4; return budget >= COST && beast(G, w, 'sanglier', [0.38, 0.78], [0.3, 2.6], 0.8) ? budget - COST : null; }
 // ---- those who had touched something --------------------------------------------------------------------------------------
 // They take nearly all of what the place could hold. Each of them is alone, or nearly. Close enough to see him come in, they are looking somewhere else.
 const ENOUGH = 0.62;                                                          // of what he costs: with less than that he does not come

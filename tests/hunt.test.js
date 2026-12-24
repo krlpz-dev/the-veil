@@ -15,6 +15,7 @@ import { makeRng } from '../src/core/rng.js';
 import { SEG } from '../src/anim/skeleton.js';
 import { thing } from '../src/game/things.js';
 import { VEILED } from '../src/data/wear.js';
+import { Crows } from '../src/gfx/fx/crows.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; };
@@ -35,6 +36,20 @@ test('crows sit in most places, never where he comes in, and none is left when i
     assert.equal(roosts(b, LEAVE, makeRng(s + 1)).length, 0); assert.ok(roosts(b, LEAVE * 0.7, makeRng(s + 1)).length <= 3);
   }
   assert.ok(some > n * 0.8, `${some} places out of ${n}`);
+});
+
+test('they call to each other, and fall silent when somebody will come from behind him: then they all look that way', () => {
+  const g = place('solitude'), { stage, audio, hero } = g.ctx, { omens: O, hunt } = g.run, birds = stage.fx.crows = new Crows(), said = [], was = audio.stuff; audio.stuff = (k, o) => { said.push(k); return was?.call(audio, k, o); };
+  birds.settle([[-4.5, -5], [4.5, -7], [5, 6], [-5, 3], [0, -11]].map(([x, z]) => ({ x, z, y: 1.5 }))); hero.place(0, -4, Math.PI); O.quiet = false; O.talk = 1; hunt.left = 60; let moved = 0; const yaws = birds.list.map((c) => c.yaw);
+  run(g, 30, () => { if (birds.list.some((c, i) => Math.abs(c.yaw - yaws[i]) > 0.3)) moved++; }); assert.ok(said.filter((k) => k === 'caw').length >= 2, 'one hears them'); assert.ok(moved > 0, 'they look about'); assert.equal(birds.perched, 5);
+  hunt.left = 11; run(g, 3); said.length = 0; const q = hunt.behind(), to = (c) => Math.abs(Math.atan2(Math.sin(Math.atan2(q.x - c.x, q.z - c.z) - c.yaw), Math.cos(Math.atan2(q.x - c.x, q.z - c.z) - c.yaw))); assert.ok(q.z > hero.z, 'they come from below'); assert.equal(O.quiet, true);
+  run(g, 6, () => { for (const c of birds.list) assert.ok(to(c) < 0.12, 'it looks that way'); }); assert.equal(said.length, 0, 'not a sound'); assert.equal(birds.perched, 5); run(g, 4); assert.notEqual(hunt.state, 'wait'); assert.equal(birds.perched, 0, 'and then they are gone'); assert.equal(O.quiet, false);
+  audio.stuff = was; g.dispose();
+});
+
+test('no bird falls silent where nobody can come, nor for something that has been put off', () => {
+  const g = place('feu'), { stage } = g.ctx, { omens: O, hunt } = g.run; stage.fx.crows = new Crows(); hunt.left = 5; run(g, 2); assert.equal(hunt.soon, Infinity); assert.equal(O.quiet, false); g.dispose();
+  const h = place('solitude'), b = h.ctx.stage.fx.crows = new Crows(); b.settle([{ x: 3, z: -6, y: 1 }]); h.run.hunt.left = 9; run(h, 1); assert.ok(h.run.omens.quiet && b.at); h.run.hunt.left = 50; run(h, 0.5); assert.ok(!h.run.omens.quiet && !b.at); h.dispose();
 });
 
 test('the world darkens as it looks harder, and a sign goes away when nobody comes any more', () => {

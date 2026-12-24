@@ -169,8 +169,8 @@ export class Marks {
   // ---- a finger -----------------------------------------------------------------------------------------------------
   // Whoever can have let something fall: those he fights, those one meets, himself.
   get armed() { const { enemies, hero } = this.ctx, { who } = this.run.meets || {}; return who?.nid ? [...enemies, hero, who] : [...enemies, hero]; }
-  // The dead one can go through, and where each of them lies.
-  *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && this.shut(p) && !this.sunk(p)) yield p; }
+  // The dead one can go through, and where each of them lies. An animal has nothing on it.
+  *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !e.def.beast && !this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && this.shut(p) && !this.sunk(p)) yield p; }
   // The same, with the one who only looks dead: as long as she has not moved, nothing tells her from the others but what she does with her hands.
   *quiet() { yield* this.dead(); for (const e of this.ctx.enemies) if (e.alive && e.asleep && e.spawn.feigns && !this.sunk(e.body)) yield e; }
   // Nobody has been through his pockets, and nobody is doing it.

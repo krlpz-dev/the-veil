@@ -23,7 +23,8 @@ export class Phys {
   setWorld(world = {}) { this.clear(); this.ground = new Ground(world); }
   clear() { for (const r of this.rigs) { r.owner.gone = true; r.asleep = true; } this.rigs.length = 0; this.pieces.length = 0; }
 
-  addRagdoll(o) { const d = new Ragdoll(this, o); this.enter(d.rig); return d; }
+  // Kind: what falls that is not a man (carcass.js).
+  addRagdoll(o, Kind = Ragdoll) { const d = new Kind(this, o); this.enter(d.rig); return d; }
   addPiece(o) {
     const p = new Piece(this, o); this.enter(p.rig); this.pieces.push(p);
     if (this.pieces.length > MAX_PIECES) this.drop(this.pieces[0]); // the oldest one makes room
