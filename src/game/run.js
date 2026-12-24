@@ -24,6 +24,7 @@ import { Gate } from './gate.js';
 import { Hall } from './hall.js';
 import { Lake } from './lake.js';
 import { Bell } from './bell.js';
+import { Duel } from './duel.js';
 import { Views } from './views.js';
 import { Omens } from './omens.js';
 import { Blaze } from './blaze.js';
@@ -56,7 +57,7 @@ export class Run {
     this.co = new Co();                    // clock time: nights, pages, menus
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
-    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.blaze = new Blaze(this); this.wind = new Wind(this); this.nave = new Nave(this); this.bell = new Bell(this); this.haul = new Haul(this); this.crown = new Crown(this); this.plateau = new Plateau(this); this.tracks = new Tracks(this); this.vigil = new Vigil(this); this.cage = new Cage(this); this.threshold = new Threshold(this); this.echoes = new Echoes(this); this.ledge = new Ledge(this); this.gate = new Gate(this); this.hall = new Hall(this); this.lake = new Lake(this); this.casket = new Casket(this); this.views = new Views(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.fires = new Fires(this); this.brew = new Brew(this); this.rift = new Rift(this); this.circle = new Circle(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.hound = new Hound(this); this.first = new First(this); this.tally = new Tally(this.ctx);
+    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.blaze = new Blaze(this); this.wind = new Wind(this); this.nave = new Nave(this); this.bell = new Bell(this); this.haul = new Haul(this); this.crown = new Crown(this); this.plateau = new Plateau(this); this.tracks = new Tracks(this); this.vigil = new Vigil(this); this.cage = new Cage(this); this.duel = new Duel(this); this.threshold = new Threshold(this); this.echoes = new Echoes(this); this.ledge = new Ledge(this); this.gate = new Gate(this); this.hall = new Hall(this); this.lake = new Lake(this); this.casket = new Casket(this); this.views = new Views(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.fires = new Fires(this); this.brew = new Brew(this); this.rift = new Rift(this); this.circle = new Circle(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.hound = new Hound(this); this.first = new First(this); this.tally = new Tally(this.ctx);
     this.tells = this.told = this.heard = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who)), on('cast', (e) => { if (e.bone && e.what === 'sent' && e.hero === this.ctx.hero) this.regard.add(BROKEN); })];
@@ -65,7 +66,7 @@ export class Run {
   dice(...of) { return this.shared ? makeRng(hash(this.seed, this.node?.seed ?? 0, ...of)) : this.rng; }
   // What the world remembers: his own past, or that of whoever opened the door.
   get world() { return this.shared || this.ctx.meta; }
-  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.views.dispose(); this.bell.dispose(); this.plateau.dispose(); this.vigil.dispose(); this.hunt.dispose(); this.circle.dispose(); this.crown.dispose(); this.cage.dispose(); this.trader.dispose(); this.meets.dispose(); this.hound.dispose(); this.ledge.dispose(); this.gate.dispose(); this.hall.dispose(); this.lake.dispose(); this.fires.dispose(); this.brew.dispose(); this.tally.dispose(); }
+  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.views.dispose(); this.bell.dispose(); this.plateau.dispose(); this.duel.dispose(); this.vigil.dispose(); this.hunt.dispose(); this.circle.dispose(); this.crown.dispose(); this.cage.dispose(); this.trader.dispose(); this.meets.dispose(); this.hound.dispose(); this.ledge.dispose(); this.gate.dispose(); this.hall.dispose(); this.lake.dispose(); this.fires.dispose(); this.brew.dispose(); this.tally.dispose(); }
 
   // ---- small levers used by the scripts -------------------------------------------------------------------------------
   script(gen) { return this.co.run(gen); }
@@ -157,7 +158,7 @@ export class Run {
     g.juice.lead(0, true);
     ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node); this.fires.enter(); this.trader.enter(b, node); this.meets.passes(b); this.meets.enter(b, node);
-    director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.bell.enter(b); this.haul.enter(b); this.crown.enter(b); this.plateau.enter(b); this.tracks.enter(b); this.vigil.enter(b); this.cage.enter(b); this.threshold.enter(b); this.echoes.enter(b); this.ledge.enter(b); this.gate.enter(b); this.hall.enter(b); this.lake.enter(b); this.casket.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.circle.enter(b); this.hound.enter(b);
+    director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.bell.enter(b); this.haul.enter(b); this.crown.enter(b); this.plateau.enter(b); this.tracks.enter(b); this.vigil.enter(b); this.cage.enter(b); this.duel.enter(b); this.threshold.enter(b); this.echoes.enter(b); this.ledge.enter(b); this.gate.enter(b); this.hall.enter(b); this.lake.enter(b); this.casket.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.circle.enter(b); this.hound.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy || node.rare ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
     ctx.bus.emit('zone', { build: b, node }); net?.entered();
   }
@@ -243,7 +244,7 @@ export class Run {
   // ---- every picture ---------------------------------------------------------------------------------------------------
   update(real, sim) {
     const { hero, build, director } = this.ctx;
-    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.rift.update(real); this.trader.update(real); this.meets.update(real); this.casket.update(real); this.hound.update(sim); this.fires.update(real); this.brew.update(); this.omens.update(real, sim); this.blaze.update(sim); this.wind.update(); this.nave.update(); this.bell.update(sim); this.haul.update(sim); this.crown.update(); this.plateau.update(real); this.vigil.update(real); this.echoes.update(real); this.ledge.update(); this.gate.update(sim); this.hall.update(sim); this.lake.update(sim); this.views.update(real);
+    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.rift.update(real); this.trader.update(real); this.meets.update(real); this.casket.update(real); this.hound.update(sim); this.fires.update(real); this.brew.update(); this.omens.update(real, sim); this.blaze.update(sim); this.wind.update(); this.nave.update(); this.bell.update(sim); this.haul.update(sim); this.crown.update(); this.plateau.update(real); this.vigil.update(real); this.duel.update(sim); this.echoes.update(real); this.ledge.update(); this.gate.update(sim); this.hall.update(sim); this.lake.update(sim); this.views.update(real);
     if (this.state !== 'place' || !build) return;
     if (sim > 0 && !this.leaving && this.ctx.net?.busy && (this.playing || this.fallen)) this.ctx.net.leave(sim, build);
     this.lines.update(real); this.first.update(real);
@@ -252,7 +253,7 @@ export class Run {
     if (sim > 0 && (this.playing || (this.fires.sat && this.ctx.net?.busy))) { this.t += sim; this.regard.step(sim); this.boons.step(sim); this.hunt.step(sim); }        // while he sits by a fire the night only waits for him when he is alone
     if (this.playing && sim > 0) {
       this.marks.update(sim); this.lines.look(hero, director.engaged === 0); if (!this.node.rare) this.ctx.mind.haunts(sim);
-      if (this.playing && !this.ctx.net?.busy) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
+      if (this.playing && !this.ctx.net?.busy && !this.duel.on) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
       if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }
     }
     if (build.kind === 'boss' && !this.met && director.engaged > 0) { this.met = true; this.lines.say(ENDING.kneel, 2.8, 'low', 4); }

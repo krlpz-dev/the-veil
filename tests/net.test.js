@@ -91,6 +91,16 @@ test('the dead knight gets up for both of them, and loses his helmet and his lif
   } finally { await h.close(); }
 });
 
+test('the second sword: it is between her and the one who has taken it, and the others watch', async () => {
+  const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, D = 'const D = T.game.run.duel, o = T.ctx.hero, e = D.her; o.auto = null; '; try {
+    await all(h, "T.game.run.rare = 'epee'"); await begin(h); await all(h, D + 'T.game.god = true; o.place(D.at.to.x + (T.party.me ? 3 : 0.6), D.at.to.z + 1.2, Math.PI)'); await h.run(0.5);
+    await b.do(D + 'D.begins(D.me); D.lends(); D.rouses(); o.place(D.at.to.x, D.at.to.z + 0.8, Math.PI)'); await h.run(2.5); let l = await all(h, D + 'return [D.state, D.mine, !!e.strings, e.sworn, e.aware, e.still, o.weapon]');
+    assert.deepEqual(l.map((q) => q[0]), ['on', 'on']); assert.deepEqual(l.map((q) => q[1]), [false, true]); assert.deepEqual(l.map((q) => q[2]), [true, false], 'moved by the one she fights'); assert.equal(l[0][3], l[1][3]); assert.ok(l[0][4] && l[1][4]); assert.deepEqual(l.map((q) => q[6]), ['epee', 'serment']);
+    const kept = await a.do(D + 'const hp = e.hp; e.claim(); return [e.parries(o, { seg: 0 }, {}, null), !!e.strings, e.hp === hp]'); assert.deepEqual(kept, [true, true, true], 'steel stops the others');
+    await b.do(D + 'T.game.god = false; o.light = 0'); await h.run(1.5); l = await all(h, D + 'return [D.state, o.alive, o.weapon]'); assert.deepEqual(l.map((q) => q[0]), ['lost', 'lost']); assert.ok(l[1][1]); await errors(h);
+  } finally { await h.close?.(); }
+});
+
 test('the great chest is drawn at the same pace for both, let go of at the same place, and what is in it is there once', async () => {
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, his = "const H = T.game.run.haul, o = T.ctx.hero; o.light = 3; o.auto = null; ", stays = his + 'const q = T.ctx.build.marks.haul.hides[2]; o.place(q.x + T.party.me * 0.1, q.z, Math.PI); '; try {
     await all(h, "T.game.run.rare = 'procession'"); await begin(h); await inside(h); for (let i = 0; i < 8; i++) { await all(h, stays); await h.run(0.5); }

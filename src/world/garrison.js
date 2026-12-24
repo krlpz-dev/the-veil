@@ -4,10 +4,10 @@ import { hash, makeRng } from '../core/rng.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-import { KNIGHT, courtier, former, taken, villager } from '../data/wear.js';
+import { DUELLIST, KNIGHT, courtier, former, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, loup: 1.5, sanglier: 2.4, precedent: 4, noble: 0, voile: 6 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, loup: 1.5, sanglier: 2.4, precedent: 4, dueliste: 0, noble: 0, voile: 6 };
 const WEAK = 0.55; // a member of a pack counts for about half
 const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
@@ -22,7 +22,7 @@ export function garrison(d) {
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (d.snow) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
   if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul();
-  if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage();
+  if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage(); if (d.marks.duel) return G.duel();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
   if (node.knight) return G.knight();
   if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
@@ -243,6 +243,8 @@ class Garrison {
     this.add('noble', m.x, m.z, Math.PI, { weapon: 'or', pose: 'kneel', trigger: 'near' });
   }
   // Those who draw the great chest, two by two in front of it, with nothing else in their hands. One of them is as strong as they ever are, two further on: it is a fight one can choose not to have.
+  // On her knees behind the second sword, turned towards whoever comes. She does not count as long as nobody takes it.
+  duel() { const { d } = this, { her: h } = d.marks.duel, s = this.add('dueliste', h.x, h.z, h.yaw, { weapon: 'serment', pose: 'kneel', group: 'duel', look: DUELLIST }); if (s) { s.still = true; s.hp = r2(9 + 0.25 * hard(d.node)); } }
   haul() {
     const { d } = this, { path } = d.marks.haul, step = hard(d.node), n = step < 4 ? 4 : step < 7 ? 5 : 6, strong = step < 6 ? 1 : 2; let i = path.length > 9 ? 9 : 0;
     for (let k = 0; k < n; k++) { const [x, z] = path[Math.min(path.length - 2, i + (k >> 1) * 2)], q = path[Math.min(path.length - 1, i + 1)], s = this.add(k % 3 === 1 ? 'frais_f' : 'frais', x + (k % 2 ? 0.5 : -0.5), z, yawOf(q[0] - path[i][0], q[1] - path[i][1]), { group: 'haul', weak: k >= strong }); if (s) s.hauls = k; }

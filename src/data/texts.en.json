@@ -886,6 +886,9 @@
       "name": "A wide bare plateau over the sea, with a chest in the middle of it.",
       "lines": []
     },
+    "falaises_epee": {
+      "lines": []
+    },
     "crypte_gisants": {
       "name": "Stone figures, lying on their tombs.",
       "lines": []
@@ -1275,6 +1278,16 @@
   "CAGE": {
     "key": "You have the key to the cage."
   },
+  "DUEL": {
+    "line": "A noblewoman kneels in the grass, and a second sword stands in the ground before her.",
+    "yes": "Take the sword",
+    "no": "Leave it",
+    "taken": "She stands up. You have only this sword to fight her with, no spells and no potions.",
+    "left": "She does not raise her head.",
+    "won": "Her sword is yours.",
+    "lost": "She lets you live and leaves with your best weapon.",
+    "spared": "She lets you live and walks away."
+  },
   "RIFT": {
     "signs": [
       "The ground is shaking.",
@@ -1473,6 +1486,11 @@
     "longue": {
       "name": "Knight’s Sword",
       "line": "A long, narrow blade, with a guard bent towards the point."
+    },
+    "serment": {
+      "name": "Sword of the Oath",
+      "line": "A long duelling sword, the twin of the one that stood in the grass.",
+      "effect": "After a parry or a step aside, your next blow is stronger."
     },
     "flamberge": {
       "name": "Flame-Bladed Sword",
@@ -3515,6 +3533,7 @@
       "falaises_dos": "The Shape in the Grass",
       "falaises_pupitre": "The Reading in the Wind",
       "falaises_plateau": "The Bare Plateau",
+      "falaises_epee": "The Second Sword",
       "crypte_gisants": "The Effigies",
       "crypte_cierges": "The Room of Candles",
       "crypte_ossuaire": "The Ossuary",
@@ -3735,6 +3754,10 @@
       "precedent": {
         "name": "Your Former Body",
         "line": "It wears what you had when you died and fights as you did."
+      },
+      "dueliste": {
+        "name": "The Duellist",
+        "line": "A noblewoman who kneels and waits for someone to take her second sword."
       },
       "noble": {
         "name": "Veiled Noble",

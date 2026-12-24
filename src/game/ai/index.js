@@ -12,10 +12,11 @@ import { Gueule } from './gueule.js';
 import { Maudit } from './maudit.js';
 import { Chevalier } from './chevalier.js';
 import { Precedent } from './precedent.js';
+import { Dueliste } from './dueliste.js';
 import { Noble } from './noble.js';
 import { Voile } from './voile.js';
 import { Loup } from './loup.js';
 import { Sanglier } from './sanglier.js';
 
-const BRAINS = { frais: Frais, frais_f: FraisF, gueux: Gueux, bouclier: Bearer, moignon: Moignon, courtisan: Courtisan, ancien: Ancien, garde: Garde, abomination: Abomination, geant: Geant, longues: Longues, gueule: Gueule, maudit: Maudit, chevalier: Chevalier, precedent: Precedent, noble: Noble, voile: Voile, loup: Loup, sanglier: Sanglier };
+const BRAINS = { frais: Frais, frais_f: FraisF, gueux: Gueux, bouclier: Bearer, moignon: Moignon, courtisan: Courtisan, ancien: Ancien, garde: Garde, abomination: Abomination, geant: Geant, longues: Longues, gueule: Gueule, maudit: Maudit, chevalier: Chevalier, precedent: Precedent, dueliste: Dueliste, noble: Noble, voile: Voile, loup: Loup, sanglier: Sanglier };
 export const brainFor = (type, enemy) => new BRAINS[type](enemy);

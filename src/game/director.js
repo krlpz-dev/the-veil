@@ -91,7 +91,7 @@ export class Director {
   }
   // Those who were after you when you left. Ask before leave().
   get followers() {
-    return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && !e.def.big && !e.def.beast && e.type !== 'precedent' && e.d < 12)
+    return this.ctx.enemies.filter((e) => e.alive && e.aware && !e.hunter && e.legs === 2 && !e.doom && !e.weak && e.type !== 'noble' && !e.def.big && !e.def.beast && e.type !== 'precedent' && e.type !== 'dueliste' && e.d < 12)
       .sort((a, b) => a.d - b.d).slice(0, 3).map((e) => ({ type: e.type, hp: Math.max(e.hp, e.maxHp * 0.4), weapon: e.weapon || '', look: e.spawn.look, missing: e.missing, ...(e.body.worn && { wears: e.body.worn, board: e.board }), x: 0, z: 0, yaw: 0 }));
   }
 
@@ -213,7 +213,8 @@ export class Director {
   // Whom a blow can touch: the hero, and the other dead when it is wide enough.
   targetsOf(e) {
     const T = this.targets, h = this.ctx.hero; T.length = 0;
-    if (h.alive) T.push(h); if (this.ctx.net) for (const a of this.ctx.net.there) if (a.alive) T.push(a);
+    if (h.alive) T.push(h); if (e.sworn !== null) return T;                                 // it is between the two of them (duel.js)
+    if (this.ctx.net) for (const a of this.ctx.net.there) if (a.alive) T.push(a);
     if (e.blow && e.blow.move.dmg > 0) for (const o of this.ctx.enemies) if (o !== e && o.alive && !o.lying && Math.abs(o.x - e.x) < 5 && Math.abs(o.z - e.z) < 5) T.push(o);
     return T;
   }
@@ -304,7 +305,7 @@ export class Director {
     for (const o of this.ctx.enemies) if (o.alive && !o.aware && !o.asleep && !o.still && o.def.voice === 'flayed' && Math.hypot(o.x - target.x, o.z - target.z) < 17) this.rouse(o, (Math.hypot(o.x - target.x, o.z - target.z) < 5.5 ? 0.15 : 0.8) + o.rng.range(0, 0.9));
     const head = result?.sever === 2, true_ = result?.crit || result?.truth;
     if (!true_) return;
-    for (const o of this.ctx.enemies) if (o !== target && o.alive && o.aware && o.type !== 'noble' && o.type !== 'precedent' && Math.hypot(o.x - target.x, o.z - target.z) < 6.5) o.fear((head ? 0.9 : 0.5) * (o.def.budget > 5 ? 0.4 : 1) * o.rng.range(0.85, 1.15));
+    for (const o of this.ctx.enemies) if (o !== target && o.alive && o.aware && o.type !== 'noble' && o.type !== 'precedent' && o.type !== 'dueliste' && Math.hypot(o.x - target.x, o.z - target.z) < 6.5) o.fear((head ? 0.9 : 0.5) * (o.def.budget > 5 ? 0.4 : 1) * o.rng.range(0.85, 1.15));
   }
 
   // The Eye. They stop where they are and look down.

@@ -835,6 +835,9 @@
     "falaises_plateau": {
       "lines": []
     },
+    "falaises_epee": {
+      "lines": []
+    },
     "crypte_gisants": {
       "lines": []
     },
@@ -1150,6 +1153,16 @@
   "CAGE": {
     "key": "Vous avez la clef de la cage."
   },
+  "DUEL": {
+    "line": "Une femme noble est à genoux dans l’herbe, et une seconde épée est plantée devant elle.",
+    "yes": "Prendre l’épée",
+    "no": "Laisser",
+    "taken": "Elle se lève. Vous n’avez que cette épée pour la combattre, sans sorts ni potions.",
+    "left": "Elle ne lève pas la tête.",
+    "won": "Son épée est à vous.",
+    "lost": "Elle vous laisse en vie et part avec votre meilleure arme.",
+    "spared": "Elle vous laisse en vie et s’en va."
+  },
   "RIFT": {
     "signs": [
       "Le sol tremble.",
@@ -1348,6 +1361,11 @@
     "longue": {
       "name": "Épée de chevalier",
       "line": "Une lame longue et étroite, à la garde recourbée vers la pointe."
+    },
+    "serment": {
+      "name": "Épée du serment",
+      "line": "Une longue épée de duel, sœur de celle qui était plantée dans l’herbe.",
+      "effect": "Après une parade ou un pas de côté, votre prochain coup est plus fort."
     },
     "flamberge": {
       "name": "Flamberge",
@@ -3390,6 +3408,7 @@
       "falaises_dos": "La trace dans l’herbe",
       "falaises_pupitre": "La lecture en plein vent",
       "falaises_plateau": "Le plateau nu",
+      "falaises_epee": "La seconde épée",
       "crypte_gisants": "Les gisants",
       "crypte_cierges": "La salle des cierges",
       "crypte_ossuaire": "L’ossuaire",
@@ -3610,6 +3629,10 @@
       "precedent": {
         "name": "Votre ancien corps",
         "line": "Il porte ce que vous aviez en mourant et se bat comme vous."
+      },
+      "dueliste": {
+        "name": "La duelliste",
+        "line": "Une femme noble qui attend, à genoux, que quelqu’un prenne sa seconde épée."
       },
       "noble": {
         "name": "Noble voilé",

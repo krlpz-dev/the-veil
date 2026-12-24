@@ -15,7 +15,7 @@ const LIKE = { serpe: ['dague', { loop: 0.1 }], gourdin: ['hache', { loop: 0.2, 
   epee_rouillee: ['epee', { case: [0.09, 0.86] }], hachette: ['hache', { loop: 0.2, out: 0.26 }],
   courte: ['epee'], espadon: ['or'], fauchon: ['epee'], estoc: ['epee'], obsidienne: ['epee'], masse: ['hache', { loop: 0.2, out: 0.26 }], marteau: ['hache'], pic: ['hache', { loop: 0.2, out: 0.26 }], barbue: ['hache'], couperet: ['hache'],
   epieu: ['lance'], hallebarde: ['lance', { loop: 0.1, tie: [-0.62, 0.4] }], vouge: ['lance', { loop: 0.1, tie: [-0.62, 0.4] }], aiguillon: ['lance'], stylet: ['dague'], coutelas: ['dague'], echarde: ['dague'], dame: ['dague'],
-  longue: ['epee'], flamberge: ['or', { loop: 0.2 }], bourreau: ['epee'], bardiche: ['hache', { loop: 0.2 }], etoile: ['hache', { loop: 0.2 }], crochue: ['hache', { loop: 0.12 }], pertuisane: ['lance'], givre: ['or', { loop: 0.16 }] };
+  longue: ['epee'], serment: ['epee'], flamberge: ['or', { loop: 0.2 }], bourreau: ['epee'], bardiche: ['hache', { loop: 0.2 }], etoile: ['hache', { loop: 0.2 }], crochue: ['hache', { loop: 0.12 }], pertuisane: ['lance'], givre: ['or', { loop: 0.16 }] };
 export const likeOf = (id) => LIKE[id]?.[0] || id;
 const stowOf = (asset, id) => { const s = asset.stow?.[likeOf(id)] || null; return s && LIKE[id] ? { ...s, ...LIKE[id][1] } : s; };
 const ease = (u) => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); };

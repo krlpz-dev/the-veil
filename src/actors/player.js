@@ -95,8 +95,8 @@ export class Player {
     if (k === 'grow' || k === 'cut') { this.refine(e); return; }
     if (k === 'lower') { this.lower(); return; }
     if (k === 'release') { if (this.loading) this.fall(this.ahead()); else if (this.want === 'load') this.draw(this.ahead()); return; }      // a hand without a finger (bots): straight down on them
-    if (this.locked > 0) return;
-    if (this.inHand && BUSY.has(k) && this.inHand(k)) return;                      // there is something in his left hand that he has to put down first (game/vigil.js)
+    if (this.locked > 0 || (this.sworn && (k === 'use' || k === 'cast'))) return;
+    if (this.inHand && BUSY.has(k) && this.inHand(k)) return;                      // there is something in his left hand that he has to put down first (game/vigil.js)                                     // sworn: this sword, and nothing else (game/duel.js)
     if (k === 'line') this.draw(e);
     else if (k === 'strike') this.draw(this.next());                          // any blow, to the other side
     else if (k === 'load') { this.held = true; this.ask('load'); }

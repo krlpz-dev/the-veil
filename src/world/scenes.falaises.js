@@ -117,6 +117,14 @@ export const SCENES = {
     d.set('man_outline', x, z, { s: 1.12, force: true }); d.guard({ x, z: z + 0.4 }, 14); d.alone(x, z, 0.78);
     for (let i = 0; i < n; i++) { const t = i * 2.399 + r.range(-0.3, 0.3), k = 1 + Math.sqrt(i / n) * r.range(0.35, 0.95); d.set(r.pick(['grass_a', 'grass_b', 'grass_a']), x + Math.cos(t) * 1.2 * k, z + Math.sin(t) * (Math.sin(t) > 0.2 ? 1.62 : 1.25) * k, { s: r.range(0.9, 1.35), gap: 0.3, any: true }); }
   } },
+  // A noblewoman on her knees in the grass, and a second sword before her. She has been waiting there for somebody who would take it (src/game/duel.js): open ground, and nothing to hide behind.
+  epee: { form: 'lande', kinds: [], run(d, C, splat) {
+    const { r } = d, { x, z } = d.aside(C.x - C.side * C.r * 0.12, C.z - C.r * 0.1, 1.2), l = d.lanes[0], road = [], n = 40; d.landmark = { x, z }; d.reserve(x, z + 0.4, 2.4); d.guard({ x, z: z + 0.6 }, 14);
+    for (let s = d.uAt(z) * l.total + 1; s < l.total - 0.3; s += 1) { const q = d.at(s / l.total); if (d.exits.some((e) => q.z < e.z + 0.2)) break; road.push([Math.round(q.x * 100) / 100, Math.round(q.z * 100) / 100]); }                 // she goes on by where he would have gone
+    d.marks.duel = { x, z: z + 0.55, to: { x, z: z + 1.35 }, her: { x, z: z - 0.95, yaw: 0 }, road }; splat.dab(x, z - 0.6, 1.5, 1, 0.55, d.noise, 1.2);
+    for (const [u, v] of [[-1.05, -1.15], [1.1, -0.9]]) { const c = d.set(u < 0 ? 'candles' : 'candles_2', x + u, z + v, { gap: 0.1, s: 0.9, hide: 60, any: true }); if (c && u < 0) d.light('candles', c.x + 0.3, c.z + 0.3, { radius: 4.4, intensity: 1.05 }); }      // nobody would see her otherwise
+    for (let i = 0; i < n; i++) { const t = i * 2.399 + r.range(-0.3, 0.3), k = 2.7 + Math.sqrt(i / n) * r.range(0.4, 2.2); d.set(r.pick(['grass_a', 'grass_b', 'grass_a']), x + Math.cos(t) * k, z + Math.sin(t) * k, { s: r.range(0.9, 1.35), gap: 0.3, any: true }); }
+  } },
   // Snow, and nothing beyond the edge but mist. A white wolf sleeps there, turned towards it. The way never leads here by itself: src/game/ledge.js.
   neige: { faces: 'mer', form: 'bord', kinds: [], run(d, C, splat) {
     d.snow = 1; const s = C.side; d.landmark = { x: C.x + s * C.r * 0.6, z: C.z };

@@ -3,7 +3,7 @@
 
     python3 tools/ui_dame.py <sources-jeu/tomb-2>        after ui_worn.py, which does not know it
 """
-import json, os, sys
+import json, os, shutil, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -31,5 +31,6 @@ if __name__ == '__main__':
     h = round(HIGH * SMALL); w = max(3, round(t.shape[1] * h / t.shape[0])); S = np.zeros((tall * 2, w + 4), np.float32); S[2:h + 2, 2:w + 2] = sharpen(levels(shrink(t, w, h), .035, hi, g), 1.0, .6); S[tall + 2:tall + h + 2, 2:w + 2] = shrink(a, w, h)
     Image.fromarray(np.uint8(np.hstack([old[:, :X], S]) * 255 + .5)).convert('RGB').save(f'{OUT}/arms.webp', quality=84, method=6); J['arms']['dame'] = dict(x=X, w=w + 4, h=h + 4); tomb['grips']['dame'] = [round(2 + w / 2, 1), round(2 + h * .20)]
     t, a = np.pad(t, 8), np.pad(a, 8); plate('dame', *trim(np.clip(nd.rotate(t, 38, order=1), 0, 1), np.clip(nd.rotate(a, 38, order=1), 0, 1)), hi, g)
+    J['arms']['serment'], tomb['grips']['serment'] = J['arms']['longue'], tomb['grips']['longue']; shutil.copy(f'{OUT}/plate_longue.webp', f'{OUT}/plate_serment.webp')      # the sword of the duel (src/game/duel.js), from the same smith: it waits for a painting of its own
     for f, o in (('things', J), ('tomb', tomb)): json.dump(o, open(f'{OUT}/{f}.json', 'w'), separators=(',', ':'))
     print('dame', J['arms']['dame'], tomb['grips']['dame'])

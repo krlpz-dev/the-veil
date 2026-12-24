@@ -191,6 +191,12 @@ export const WEAPONS = {
     light: ['thrust', 'light2'], heavy: 'thrust', swing: 'swing_sword',
     size: 1.75, wind: 0.21, rest: [0.19, 0.265, 0.38], breath: 1.18, ahead: 'thrust', lasts: 100, splits: 0.55,
   },
+  // The two swords of the cliffs (src/game/duel.js): whoever takes the one that stands in the ground fights with it, and whoever wins has hers.
+  serment: {
+    mesh: 'serment', class: 'sword', weight: 1.05, truth: { type: 'reply', from: 0.9 }, dmg: 0.62, crit: 2.9,
+    light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
+    size: 1.1, wind: 0.17, rest: [0.13, 0.17, 0.26], breath: 0.98, ahead: 'light3', lasts: 140, splits: 0.5, leaves: 'troncon', pierces: 0.4, gives: { answer: 1.25 }, alone: true,
+  },
   // She holds it out over the water, once (src/game/lake.js): nobody else has it, and it is never found. alone: like the relics that come from one place only.
   //   clears: how much of his mind a true blow gives back, never more than what is left to give back.
   dame: {

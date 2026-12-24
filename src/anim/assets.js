@@ -125,6 +125,7 @@ export const BLADES = {
   pertuisane: { length: 2.08, blade: [0.88, 1.32], radius: 0.045, second: [0, -0.44, 0], edge: 'both', y: [-0.746, 1.33] },
   givre: { length: 1.44, blade: [0.1, 1.13], radius: 0.032, second: [0, -0.15, 0], edge: 'both', y: [-0.286, 1.14] },
   dame: { length: 0.48, blade: [0.07, 0.34], radius: 0.02, second: null, edge: 'both', y: [-0.1, 0.373], from: 'longue' },      // from: that one, made short (short() below)
+  serment: { length: 1.42, blade: [0.11, 1.125], radius: 0.025, second: [0, -0.15, 0], edge: 'both', y: [-0.292, 1.13], from: 'longue', whole: true },      // the same smith
   doree: { length: 0.48, blade: [0.08, 0.365], radius: 0.018, second: null, edge: 'both' },
 };
 
@@ -153,7 +154,7 @@ export async function loadWeapons(base) {
       const g = await new GLTFLoader().loadAsync(`${base}${file}.glb`); g.scene.updateMatrixWorld(true);
       g.scene.traverse((o) => { if (!o.isMesh) return; const n = o.name in defs ? o.name : o.parent?.name; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); if (n) { out.meshes[n] = stout(geo); out.sheet[n] = file; } out.maps[file] ||= o.material.map; });
     }));
-    for (const k in defs) { const { from } = defs[k]; if (from && out.meshes[from]) { out.meshes[k] = short(out.meshes[from]); out.sheet[k] = out.sheet[from]; } }
+    for (const k in defs) { const { from, whole } = defs[k]; if (from && out.meshes[from]) { out.meshes[k] = whole ? out.meshes[from] : short(out.meshes[from]); out.sheet[k] = out.sheet[from]; } }
   } catch { /* plain blades are drawn instead */ }
   return out;
 }

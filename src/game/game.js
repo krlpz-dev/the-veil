@@ -190,9 +190,9 @@ export class Game {
     relics.onHurt(e.bite, e.attacker);
   }
   // There was nothing behind him, and he has been pushed there. No wound: he falls.
-  plunges({ x, z }) { const { hero } = this.ctx; if (this.god) { hero.kx = x * 26; hero.kz = z * 26; return; } this.blow = { x, y: 0.12, z, px: hero.x, py: 1.15, pz: hero.z, power: FALLS }; this.dying(); }
+  plunges({ x, z }) { const { hero } = this.ctx; if (this.god) { hero.kx = x * 26; hero.kz = z * 26; return; } this.blow = { x, y: 0.12, z, px: hero.x, py: 1.15, pz: hero.z, power: FALLS }; this.run.duel.drops(); this.dying(); }
   dying() {
-    const { hero, relics } = this.ctx;
+    const { hero, relics } = this.ctx; if (this.run.duel.yields()) return;
     if (this.ctx.growth.survive() || relics.onDeath()) return;
     if (this.god) { hero.light = 1; return; }
     this.run.death();

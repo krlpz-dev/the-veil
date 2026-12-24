@@ -63,7 +63,7 @@ export class Enemy {
     this.body.owner = this; this.kin = kind.of || type; this.board = spawn.board ?? kind.iron ?? 0; for (const n of new Set([...(spawn.wears || kind.wears || []), ...ironOf(spawn.look)])) this.body.fasten?.(n);
     if (kind.grown) this.body.graft?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.steel) this.body.steel?.uniforms?.uTint?.value.set(...kind.steel); if (kind.plates) this.body.plates?.(kind.plates, kind.edge); if (kind.holds) this.body.bring?.(kind.holds); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
     const made = /^([a-z]+)_(out|kept)$/.exec(spawn.pose || ''); if (made && this.body.asset?.clips?.skel) poses(this.body.asset, made[1]);          // a way of being there that nobody recorded (anim/beside.js)
-    this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
+    this.sworn = null; this.hunter = !!spawn.hunter; this.dark = 0;       // sent after him; how much of it is still in the black it came out of
     this.stain = this.hunter ? STAIN : !back ? 0 : spawn.own ? MIRROR : far ? FAR : WORN; if (kind.stain) this.stain = Math.max(this.stain, kind.stain); if (this.stain) this.body.veil?.(this.stain);
     if (spawn.missing) this.body.lose(spawn.missing);
     if (this.hunter) this.emerge();
@@ -116,7 +116,9 @@ export class Enemy {
   place() { const b = this.body; b.x = this.x; b.y = this.y; b.z = this.z; b.yaw = this.yaw; }
 
   // Whoever touches it moves it from now on.
-  claim() { if (this.strings) this.ctx.net.claim(this); }
+  claim() { if (this.strings && !this.barred) this.ctx.net.claim(this); }
+  // It has given its word to one of the others (game/duel.js): nobody else's blade gets through.
+  get barred() { const { net } = this.ctx; return this.sworn !== null && !!net?.busy && this.sworn !== net.seat; }
   // The blow that took it from the others is over with: it begins to want something again.
   settle() { this.settles = false; if (this.hold > 0 || this.blow || this.act || this.fright > 0) return; this.phase = 'free'; const b = this.brain; if (this.asleep) b.go('lying'); else if (!b.special() && this.aware) b.resume(); }
 
@@ -467,6 +469,7 @@ export class Enemy {
   parries(by, contact, move, weapon) {
     if (contact.board) return this.bears(by, contact, move, weapon);
     if (contact.seg === 2 && this.bareheaded(by, contact, move)) return true;
+    if (this.barred) { this.repel(4); return true; }
     if (this.ward) { this.repel(9); this.brain.parried?.(by); return true; }          // it does not even look
     if (this.act?.ward) return this.meets(by, contact, move);
     if (!this.guard || !this.aware || this.phase !== 'free' || this.fright > 0 || this.frozen || this.act) return false;
@@ -588,7 +591,7 @@ export class Enemy {
     this.body.flatten({ x: vel.x / l - (this.dx / this.d) * 0.7, y: 0.15, z: vel.z / l - (this.dz / this.d) * 0.7 }, 1.5, { x: this.x, y: Math.max(point.y, 1), z: this.z }); return true;
   }
   // How it gets up, and how long it takes.
-  get rises() { return this.back ? { clip: 'unseat_' + (this.brain.def?.class || 'hand'), from: 0.3, dur: 1.15 } : { clip: 'rise', from: 0, dur: this.def.voice === 'bone' ? 1.3 : 1.12 }; }
+  get rises() { return this.back || !this.body.anim.clips?.has?.('rise') ? { clip: 'unseat_' + (this.brain.def?.class || 'hand'), from: 0.3, dur: 1.15 } : { clip: 'rise', from: 0, dur: this.def.voice === 'bone' ? 1.3 : 1.12 }; }
   onRise(x, z, yaw) {
     if (!this.alive) return; const { clip, from, dur } = this.rises, m = this.kit.moveCircle(x, z, this.radius, 0, 0, this.ctx.world, WALKING);
     this.x = m.x; this.z = m.z; this.yaw = yaw; this.spin = this.mx = this.mz = this.kx = this.kz = 0; this.hold = 0; this.steady = dur + 1.6; if (this.kit.floorAt(x, z, this.ctx.world) < -1) { this.fall(); return; }
@@ -668,7 +671,7 @@ export class Enemy {
   show(dt) {
     const a = this.body.anim, still = !this.blow && !this.act && !(this.hold > 0);
     if (this.flareT > 0) this.flareT -= dt;
-    const to = this.flareT > 0 ? 1.7 : this.eyesTo * (this.fright > 0 ? 0.35 : 1);
+    const to = this.def.living ? 0 : this.flareT > 0 ? 1.7 : this.eyesTo * (this.fright > 0 ? 0.35 : 1);
     this.eyes = damp(this.eyes, to, this.flareT > 0 ? 40 : 7, dt);
     if (still) {
       const p = this.posing;
