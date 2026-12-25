@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { generateZone } from '../src/world/generate.js';
 import { makeWorld, onFloor, solidAt } from '../src/world/collide.js';
 import { Flow } from '../src/world/flow.js';
-import { SCENES } from '../src/world/scenes.js';
+import { sceneNames, SCENES } from '../src/world/scenes.js';
 import { ROAD } from '../src/data/seldom.js';
 import { makeGame } from './harness.js';
 
@@ -96,7 +96,8 @@ test('the last of the watch cuts one more stroke each time he comes back, and do
   ({ g, h, him, b, d } = at(5)); run(g, 30, () => !(b.post === 0 && b.told > 0.4 && b.told < 0.8)); h.unseen = 0; h.place(him.x, him.z + 2.4, Math.PI); h.vx = h.vz = 0; run(g, 1.2, () => { h.vx = 0; h.vz = -0.95; }); assert.ok(!him.aware, 'behind him, slowly'); h.place(him.x, him.z + 1.2, Math.PI); g.ctx.director.heard(5); run(g, 0.6); assert.ok(him.aware, 'he hears a blow'); g.dispose();
 });
 
-test('any place can be asked for by its name', () => {
+test('any place can be asked for by its name, and no land runs out of places when there are two ways out', () => {
+  for (const land of Object.keys(SCENES)) for (const kind of ['solitude', 'meute', 'embuscade', 'silence', 'feu', 'page']) if (sceneNames(land, kind, 1).length) assert.ok(sceneNames(land, kind, 2).length, `${land} ${kind}`);
   for (const [land, l] of Object.entries(SCENES)) for (const [name, s] of Object.entries(l)) {
     if (!s.kinds.some((k) => k !== 'depart')) continue; const g = makeGame(); g.run.at = `${land}_${name}`; g.run.prepare({ seed: 3, step: 5, weapon: 'epee' }); const { scene } = g.ctx.build, { biome, kind } = g.run.node; assert.ok(scene === name && biome === land && s.kinds.includes(kind), `${land}_${name}: ${biome} ${scene} ${kind}`); g.dispose();
   }
