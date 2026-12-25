@@ -66,6 +66,14 @@ export const BIOMES = {
     dust: [0.28, 0.25, 0.21],
     air: { kind: 'banner', color: [0.045, 0.014, 0.013], into: 0.85, out: 1.25, whole: true }, ambience: 'amb_ruins', step: 'step_grass',
   },
+  // A town that shut its gates to keep the flayed out. Some of them were inside already. The houses lean towards one another over the street, and somebody still trims two or three lamps.
+  ville: {
+    ground: ['cobbles', 'dirt', 'mud', 'flags'], stones: ['colombage', 'walltop', 'wall'], soft: true,
+    abyss: false,
+    sky: [0.06, 0.064, 0.078], under: [0.026, 0.024, 0.026], moon: [0.13, 0.14, 0.17], fog: [0.046, 0.047, 0.055], mist: 0.34, night: 1.45, hue: [0.99, 1, 1.06], glow: 1,
+    dust: [0.28, 0.275, 0.265],
+    air: { kind: 'shutters', color: [0.03, 0.025, 0.021], into: 0.85, out: 1.2, whole: true }, ambience: 'amb_ruins', step: 'step_stone',
+  },
   ruines: {
     ground: ['flags', 'grass', 'dirt', 'leaves'],
     abyss: true,

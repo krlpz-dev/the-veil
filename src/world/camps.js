@@ -16,6 +16,9 @@ const CAMPS = {
   // the last camp: they had pulled their beds up to it; the drum served as a table
   bivouac: [BOWLS, ['cot', 1.7, -1.25], ['corpse_seated', 0.3, -1.95], ['drum', -1.2, -1.3], ['arrow_barrel', 2.75, -0.6], ['helmets', 1.25, 0.95], ['blankets', -1.6, 0.25]],
   revue: [BOWLS, ['corpse_seated_2', 0.35, -1.85], ['corpse_seated', 1.65, -0.85], ['shields', 2.6, -1.7], ['spears', -1.1, -1.6], ['banner_tall', 1.4, -2.6], ['bundle', 1.35, 0.95]],
+  // the town: they had carried their chairs down into the street, and burnt the others
+  barricades: [BOWLS, ['barricade', 0.6, -2.5], ['chair', 1.75, -0.7], ['corpse_seated', 1.6, 0.45], ['chair', -1.15, -1.4], ['bundle', 1.2, 1.15], ['sacks', 2.75, -1.5]],
+  etal: [BOWLS, ['market_stall', 1.5, -2.2], ['corpse_seated', 0.2, -1.85], ['sacks', 2.6, -0.5], ['bench', -1.35, -1.3], ['bucket', 1.05, 0.95]],
   dos: [BOWLS, ['corpse_seated', -1.05, -1.75], ['stump', 0.15, -2.05], ['stump', 1.35, -1.75], ['bundle', 1.5, 0.55], ['firewood', 2.6, 0.3]],
   // The last watch. The racks are full.
   garde: [BOWLS, ['crates', 1.9, -1.4], ['barrel', 2.7, -0.7], ['bench', 1.7, 0.2], ['corpse_seated', 0.4, -1.9], ['bundle', -0.9, -1.2], ['weapon_rack', 1, -3.1], ['bones', -0.3, 1.5], ['stakes', 3, 1.6]],
@@ -58,6 +61,7 @@ const AT = {
   cavernes: ['boiseries', 'dos', 'halte', 'veillee'],
   greve: ['coque', 'epaves', 'veillee'],
   camp: ['bivouac', 'revue', 'garde', 'veillee', 'fuite'],
+  ville: ['barricades', 'etal', 'repas', 'fuite', 'manteaux', 'veillee', 'marmite'],
   ruines: ['repas', 'colonne', 'statue', 'veillee', 'cage', 'manteaux', 'dos'],
   cour: ['garde', 'repas', 'veillee', 'cage', 'manteaux', 'dos'],
 };

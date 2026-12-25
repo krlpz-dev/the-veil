@@ -4,6 +4,7 @@
 // mid: where the middle of what stops a body is, from the foot of the picture: a tomb is painted from the corner that is nearest to us.
 // box: the four corners of a whole house on the ground, [dx, dz], the nearest one first, then the one on its right: nobody gets in.
 import { PROPS } from '../data/props.js';
+import { LATER } from './shapes.later.js';
 
 const S = {
   tree_oak_a: { w: 7.3, foot: 1.3, crown: [3.3, 2.4, 8.0] }, tree_oak_b: { w: 7.2, foot: 1.35, crown: [2.6, 2.4, 7.4, -1.2] }, tree_yew: { w: 6.2, foot: 1.1, crown: [2.7, 2.3, 7.4] },
@@ -25,6 +26,7 @@ const S = {
 };
 // Things ENV painted on top of the list of src/data/props.js: h, solid, cast as there.
 const MORE = {
+  ...LATER,
   ivy_wall: { h: 2.5, solid: 0, cast: 0, w: 1.24, foot: 0.2 }, ruin_corner: { h: 1.6, solid: 0.95, cast: 0.7, w: 2.7, foot: 1.05 }, iron_fence: { h: 2.2, solid: 0.5, cast: 0.05, w: 1.5, foot: 0.55, seg: [0.6, 0.36, 0.1] },
   corpse_seated_2: { h: 1, solid: 0.5, cast: 0.25, w: 1.44, foot: 0.6 }, chair: { h: 0.6, solid: 0.3, cast: 0.1, w: 0.84, foot: 0.36 }, shoes: { h: 0.15, solid: 0, cast: 0, w: 0.9, foot: 0.32 }, doll: { h: 0.1, solid: 0, cast: 0, w: 0.44, foot: 0.18 },
   cradle: { h: 0.8, solid: 0.4, cast: 0.25, w: 0.96, foot: 0.45 }, bowls: { h: 0.1, solid: 0, cast: 0, w: 0.6, foot: 0.22 }, bundle: { h: 0.4, solid: 0, cast: 0, w: 0.96, foot: 0.36 }, clothesline: { h: 1.7, solid: 0, cast: 0, w: 1.8, foot: 0.55 },

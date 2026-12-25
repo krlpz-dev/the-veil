@@ -25,7 +25,7 @@ const SEEDS = +(process.env.SEEDS || 60), WALK = 0.45, LANE = 1.2;
 const segDist = (px, pz, s) => { const dx = s.x2 - s.x1, dz = s.z2 - s.z1, l = dx * dx + dz * dz, t = l < 1e-9 ? 0 : Math.max(0, Math.min(1, ((px - s.x1) * dx + (pz - s.z1) * dz) / l)); return Math.hypot(px - s.x1 - dx * t, pz - s.z1 - dz * t); };
 const COT = 1.1106, standsBefore = (s, p) => { const f = s.z1 + ((s.z2 - s.z1) * (p.x - s.x1)) / (s.x2 - s.x1); return f > p.z ? ((s.seen ?? s.h) - (f - p.z) / COT) / 1.9 : 0; }; // how much of somebody a wall hides from the picture
 const gap = (s, x, z) => (s.type === 'circle' ? Math.hypot(s.x - x, s.z - z) : segDist(x, z, s)) - s.r;
-const room = (z, x, y, skip) => { let m = 1e9; for (const s of z.solids) if (!skip || !skip(s)) m = Math.min(m, gap(s, x, y)); return m; };
+const room = (z, x, y, skip) => { let m = 1e9; for (const s of z.solids) if (!s.off && (!skip || !skip(s))) m = Math.min(m, gap(s, x, y)); return m; };
 
 const total = { ancien: 0, lit: 0 }, ROAD = KINDS.filter((k) => k !== 'depart' && k !== 'boss'), kindsOf = (biome) => KINDS.filter((k) => sceneNames(biome, k).length);      // nobody wakes in the ruins yet
 function nodeOf(biome, kind, s) {
@@ -68,7 +68,7 @@ function hidden(z, s) {
 function check(z, node, tag) {
   const bad = [], fail = (m) => { bad.push(`${tag} ${z.scene}: ${m}`); }, b = z.bounds, W = b.maxX - b.minX, L = b.maxZ - b.minZ, w = makeWorld(z);
   JSON.stringify(z, (k, v) => { if (typeof v === 'number' && !Number.isFinite(v)) fail(`bad number in ${k}`); return v; });
-  if (W < 14 || W > (/village|greve|camp|domaine/.test(z.biome) ? 20.51 : 18.01) || L < 26 || L > 46.01) fail(`size ${W} x ${L}`);      // houses take room, and the strand and the plain are all room
+  if (W < 14 || W > (/village|greve|camp|domaine|ville|forges|abbaye/.test(z.biome) ? 20.51 : 18.01) || L < 26 || L > 46.01) fail(`size ${W} x ${L}`);      // houses take room, and the strand and the plain are all room
   if (z.props.length < (z.biome === 'greve' ? 38 : z.biome === 'camp' ? 46 : 60) || z.props.length > 160) fail(`${z.props.length} props`);
   for (const p of z.props) { shape(p.id); if (!(p.s > 0)) fail(`${p.id} has no size`); }
   const ways = z.exits.filter((e) => !e.trail); if (ways.length !== node.exits.length) fail('exits'); ways.forEach((e, i) => { if (e.next !== node.exits[i].next || e.side !== node.exits[i].side || e.to !== node.exits[i].to) fail('exit data'); });

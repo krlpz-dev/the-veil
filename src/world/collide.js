@@ -10,7 +10,7 @@ const EYE = 1.35;            // what is lower does not hide a standing human
 export function makeWorld(build) {
   const b = build.bounds, polys = build.floor.whole || build.floor.polys, abyss = !!build.floor.abyss;
   const x0 = Math.floor(b.minX) - 2, z0 = Math.floor(b.minZ) - 2, nx = Math.ceil(b.maxX) + 2 - x0, nz = Math.ceil(b.maxZ) + 2 - z0;
-  const solids = build.solids.map((s) => ({ ...s, off: false }));
+  const solids = build.solids.map((s) => ({ ...s, off: !!s.off }));
   const edges = [];
   for (const p of polys) for (let i = 0, j = p.length - 1; i < p.length; j = i++) edges.push([p[j][0], p[j][1], p[i][0], p[i][1]]);
   const E = new Float32Array(edges.length * 4); edges.forEach((e, i) => E.set(e, i * 4));

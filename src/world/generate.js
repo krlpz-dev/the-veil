@@ -8,6 +8,7 @@ import { crypte } from './crypte.js';
 import { cavernes } from './cavernes.js';
 import { greve } from './greve.js';
 import { camp } from './camp.js';
+import { ville } from './ville.js';
 import { ruines } from './ruines.js';
 import { cour } from './cour.js';
 import { trader } from './trader.js';
@@ -18,8 +19,8 @@ import { caches, casket } from './caches.js';
 
 export { planRun, nextNode, findNode, ripe, STEPS } from './plan.js';
 
-const BUILD = { foret, village, falaises, crypte, cavernes, greve, camp, ruines, cour };
-const STEP = { foret: { solitude: 1, meute: 2, embuscade: 2 }, village: { solitude: 3, meute: 4, embuscade: 4 }, falaises: { solitude: 3, meute: 4, embuscade: 4 }, crypte: { solitude: 4, meute: 5, embuscade: 5, feu: 6, page: 6 }, cavernes: { solitude: 4, meute: 5, embuscade: 5, feu: 6, page: 6 }, greve: { solitude: 3, meute: 4, embuscade: 4 }, camp: { solitude: 5, meute: 5, embuscade: 6, feu: 6, page: 6 }, ruines: { solitude: 4, meute: 5, embuscade: 5, feu: 6, page: 6 }, cour: { feu: 8, boss: 9 } };
+const BUILD = { foret, village, falaises, crypte, cavernes, greve, camp, ville, ruines, cour };
+const STEP = { foret: { solitude: 1, meute: 2, embuscade: 2 }, village: { solitude: 3, meute: 4, embuscade: 4 }, falaises: { solitude: 3, meute: 4, embuscade: 4 }, crypte: { solitude: 4, meute: 5, embuscade: 5, feu: 6, page: 6 }, cavernes: { solitude: 4, meute: 5, embuscade: 5, feu: 6, page: 6 }, greve: { solitude: 3, meute: 4, embuscade: 4 }, camp: { solitude: 5, meute: 5, embuscade: 6, feu: 6, page: 6 }, ville: { solitude: 3, meute: 4, embuscade: 4 }, ruines: { solitude: 4, meute: 5, embuscade: 5, feu: 6, page: 6 }, cour: { feu: 8, boss: 9 } };
 
 // node: { biome, kind, seed } is enough; step, depth, scene, budget, exits, precedent, trader, meet come from planRun.
 export function generateZone(node, meta = {}) {
