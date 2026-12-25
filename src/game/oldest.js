@@ -56,9 +56,9 @@ export class Oldest extends Errand {
 
   // ---- the lodge -----------------------------------------------------------------------------------------------------------
   *opens(m) {
-    const { things } = this.ctx, key = things.has(KEY), how = yield* this.asks(m, 'lodge', 'things', key ? ['open', 'leave'] : ['leave']); if (how !== 'open' || !things.has(KEY) || this.facts.get('lodge')) return;
+    const { things } = this.ctx, key = things.has(KEY), how = yield* this.asks(m, 'lodge', 'rack', key ? ['open', 'leave'] : ['leave']); if (how !== 'open' || !things.has(KEY) || this.facts.get('lodge')) return;
     things.lose(KEY); m.done = true; this.quests.sets('lodge', true); this.ctx.audio?.stuff?.('hinge', { dur: 0.8, gain: 0.35, rate: 0.9 }); yield 0.5; const r = makeRng(hash(this.run.seed ?? 1, 1753)), two = r.shuffle(ARMS.filter((id) => !things.has(id))).slice(0, 2); if (!two.length) return;
-    m.done = false; const T = QUEST.lodge, id = two.length < 2 ? two[0] : yield* this.asks(m, 'lodge', 'things', [], { page: { line: T.ends.open, ways: [...two.map((w) => ({ how: w, text: NAMES[w].name })), { how: 'leave', text: T.ways.leave }], ends: {} } }); m.done = true; if (id && id !== 'leave') yield* this.hands([thing(id)], { x: m.x, z: m.z, high: 1 });
+    m.done = false; const T = QUEST.lodge, id = two.length < 2 ? two[0] : yield* this.asks(m, 'lodge', 'rack', [], { page: { line: T.ends.open, ways: [...two.map((w) => ({ how: w, text: NAMES[w].name })), { how: 'leave', text: T.ways.leave }], ends: {} } }); m.done = true; if (id && id !== 'leave') yield* this.hands([thing(id)], { x: m.x, z: m.z, high: 1 });
   }
   told({ s }) { if (s === 'coming' && this.state === 'empty') { this.state = 'coming'; this.t = 0; } else if (s === 'named') this.sits(true); else if (s === 'cross') this.turns(true); }
 }
