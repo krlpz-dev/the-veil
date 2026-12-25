@@ -6677,7 +6677,8 @@
       "domaine": "The Domain",
       "ville": "The Closed Town",
       "forges": "The Primordial Forge",
-      "abbaye": "The Abbey"
+      "abbaye": "The Abbey",
+      "survivors": "Survivors"
     },
     "kins": {
       "combat": "Combat",
@@ -7397,5 +7398,52 @@
       "shut": "The hatch to the next floor has fallen shut. You have to go back down.",
       "top": "There is nothing above. This chest is the finest in the tower."
     }
+  },
+  "SURVIVORS": {
+    "ask": "Choose a survivor",
+    "opens": "Wakes after: {name}",
+    "vagabond": {
+      "name": "Vagrant",
+      "gift": "A weapon and clothes left to chance.",
+      "lack": ""
+    },
+    "chasseur": {
+      "name": "Hunter",
+      "gift": "Enemies see him from less far away.",
+      "lack": "He has less life."
+    },
+    "fossoyeur": {
+      "name": "Gravedigger",
+      "gift": "He spots hidden things from farther away.",
+      "lack": "His spade wears out quickly."
+    },
+    "moine": {
+      "name": "Monk",
+      "gift": "He has more life, and heals better.",
+      "lack": "He refuses the black pages."
+    },
+    "soldat": {
+      "name": "Soldier",
+      "gift": "A bastard sword and a mail shirt.",
+      "lack": "Enemies notice him from farther away."
+    },
+    "erudit": {
+      "name": "Scholar",
+      "gift": "He already knows a spell.",
+      "lack": "He has already lost a part of his mind."
+    },
+    "noble": {
+      "name": "Fallen Noble",
+      "gift": "His purse is full.",
+      "lack": "He runs out of breath quickly."
+    },
+    "forgeron": {
+      "name": "Blacksmith",
+      "gift": "His weapons wear out half as fast.",
+      "lack": "He strikes more slowly."
+    },
+    "refuses": "He refuses to read this page.",
+    "opened": "Survivor awake",
+    "woke": "Awake since {date}"
   }
 }

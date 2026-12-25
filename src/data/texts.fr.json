@@ -6411,7 +6411,8 @@
       "domaine": "Le domaine",
       "ville": "La ville close",
       "forges": "La Forge Primordiale",
-      "abbaye": "L’abbaye"
+      "abbaye": "L’abbaye",
+      "survivors": "Survivants"
     },
     "kins": {
       "combat": "Combat",
@@ -7131,5 +7132,52 @@
       "shut": "La trappe de l’étage suivant est retombée. Il faut redescendre.",
       "top": "Il n’y a rien au-dessus. Ce coffre est le plus beau de la tour."
     }
+  },
+  "SURVIVORS": {
+    "ask": "Choisissez un survivant",
+    "opens": "Se réveille après : {name}",
+    "vagabond": {
+      "name": "Vagabond",
+      "gift": "Une arme et des vêtements au hasard.",
+      "lack": ""
+    },
+    "chasseur": {
+      "name": "Chasseur",
+      "gift": "Les ennemis le voient de moins loin.",
+      "lack": "Il a moins de vie."
+    },
+    "fossoyeur": {
+      "name": "Fossoyeur",
+      "gift": "Il repère les cachettes de plus loin.",
+      "lack": "Sa bêche s’use vite."
+    },
+    "moine": {
+      "name": "Moine",
+      "gift": "Il a plus de vie et se soigne mieux.",
+      "lack": "Il refuse les pages noires."
+    },
+    "soldat": {
+      "name": "Soldat",
+      "gift": "Une épée bâtarde et une cotte de mailles.",
+      "lack": "Les ennemis le repèrent de plus loin."
+    },
+    "erudit": {
+      "name": "Érudit",
+      "gift": "Il connaît déjà un sort.",
+      "lack": "Il a déjà perdu une part de son esprit."
+    },
+    "noble": {
+      "name": "Noble déchu",
+      "gift": "Sa bourse est pleine.",
+      "lack": "Il s’essouffle vite."
+    },
+    "forgeron": {
+      "name": "Forgeron",
+      "gift": "Ses armes s’usent deux fois moins vite.",
+      "lack": "Il frappe plus lentement."
+    },
+    "refuses": "Il refuse de lire cette page.",
+    "opened": "Survivant réveillé",
+    "woke": "Réveillé le {date}"
   }
 }

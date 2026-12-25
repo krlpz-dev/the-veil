@@ -1,12 +1,12 @@
 import { yawOf, clamp } from '../core/mathx.js';
 import { offer, take } from './loot.js';
 import { given, hidden, mail, pocket } from './pockets.js';
-import { better, luck, outfit, outfits, purse, remedy, used } from './start.js';
+import { belongings, better, luck, outfit, outfits, purse, remedy, used } from './start.js';
 import { growing, timber, wooden } from './nooks.js';
 import { made } from '../data/rank.js';
 import { WEAPONS, lastsOf, makeOf } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
-import { UI, BODY } from '../data/texts.js';
+import { UI, BODY, SURVIVORS } from '../data/texts.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
 import { SPELL, again, thing } from './things.js';
 import { SPELLS } from '../data/spells.js';
@@ -48,7 +48,7 @@ export class Marks {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.hands = new Set(); this.held = new Map(); this.out = new Map(); this.told = new Map(); }
 
   enter(build, node) {
-    this.wipes(); this.list.length = 0; for (const l of [this.hands, this.held, this.out, this.told]) l.clear(); this.seat = null;
+    this.wipes(); this.list.length = 0; for (const l of [this.hands, this.held, this.out, this.told]) l.clear(); this.seat = this.first = null;
     const m = build.marks || {}, run = this.run, r = run.dice(1);
     this.laid = (build.props || []).filter((p) => PLAIN.has(p.id));
     if (m.chest) this.closed(m.chest, m.stash); if (m.grave && node.precedent) this.hoard(m.grave);
@@ -72,10 +72,16 @@ export class Marks {
   closed(at, hidden = []) {
     const { run, ctx } = this, { stage, hero, kit, meta } = ctx, rng = run.rng, d = run.dice(2), c = this.add('chest', at); c.id = at.id; c.flip = [at.flip, !at.flip].sort((a, b) => walk(hero, { ...at, flip: a }, ctx.world) - walk(hero, { ...at, flip: b }, ctx.world))[0]; c.sprite = stage.sprite?.(at.art || at.id, at.x, at.z, { flip: c.flip }) || null; c.art = at.art; c.open = !!at.open;
     c.items = run.shared ? outfits(run.dice(5), SEATS)[ctx.net?.seat || 0] : outfit(rng, meta.deaths === 0 && run.firstLife);          // the only chest that is there for each of them
+    this.first = c; this.packs();
     const more = d.shuffle([...hidden]), stash = (o, p) => { if (!p) return; const m = this.add('stash', p); Object.assign(m, o); this.shows(m); };
     const coins = purse(rng), good = d.chance(run.shared ? 0.45 : luck(c.items)) ? better(rng, c.items) : null, { satchel: s } = ctx.build.marks; if (s) this.hears(Object.assign(this.add('chest', s), { id: 'bag', who: 'satchel', uid: 'satchel', far: SEES.stash, flip: s.flip, items: good ? [good] : [], coins, art: s.art, sprite: stage.sprite?.(s.art || 'bag', s.x, s.z, { flip: s.flip }) || null })); else { stash({ coins }, more[0]); if (good) stash({ found: good }, more[1]); }
     stash({ found: remedy(rng) }, more[2]); if (d.chance(0.3)) stash({ coins: purse(rng, 4) }, more[3]);
     const cloth = [...c.items, good].filter((t) => t?.kind === 'wear'); kit.clothes?.({ ...hero.look, ...Object.fromEntries(cloth.map((t) => [this.on(t), t.id])) })?.catch?.(() => {});      // they are on their way before the lid is lifted
+  }
+  // Somebody in particular has got up (src/data/survivors.js): what is in there was his. Always the same for one life, whether he has just been chosen or comes back to it.
+  packs() {
+    const { run, ctx: { growth, hero, kit } } = this, { self, who } = growth, had = who && belongings(makeRng(hash(run.seed, 911, run.salt || 0)), who); if (!had || !this.first) return;
+    this.first.items = had; if (self.coins) this.first.coins = self.coins; kit.clothes?.({ ...hero.look, ...Object.fromEntries(had.filter((t) => t.kind === 'wear').map((t) => [this.on(t), t.id])) })?.catch?.(() => {});
   }
   on(t) { return ON.find((p) => this.ctx.things.fits(t)[0] === p); }
   // It is shut, and one of them has something that could open it (meets.js). What is in it is only known when it opens.
@@ -198,7 +204,7 @@ export class Marks {
       if (m.falls) { m.falls = false; m.body = null; this.shows(m); this.ctx.audio.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 2.1 }); stage.fx.dust({ x: m.x, y: 0.03, z: m.z }, 0.2, 2); }
       const d = Math.hypot(hero.x - m.x, hero.z - m.z);
       if ((m.kind !== 'page' || m.low) && m.kind !== 'fire' && m.kind !== 'trader' && m.kind !== 'meet' && m.kind !== 'bell' && m.kind !== 'crown' && m.kind !== 'candle' && m.kind !== 'duel' && m.kind !== 'rope' && m.kind !== 'moor' && m.kind !== 'winch' && this.run.playing) {
-        const r = m.far || SEES[m.kind] || FAR; stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)), m.kind === 'chest' || m.kind === 'loot');
+        const r = (m.far || SEES[m.kind] || FAR) * (m.kind === 'stash' || m.far === SEES.stash ? this.ctx.growth?.self.finds || 1 : 1); stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)), m.kind === 'chest' || m.kind === 'loot');
       }
       if (d > reach(m) + 1.1) m.away = true; if (m.asked && !(BACK.has(m.kind) && this.returns(m, d, busy, dt))) continue;        // he has seen what is there: a finger opens it again, or he comes back and stands over it
       const calm = (HASTE.has(m.kind) || m.hot ? !this.ctx.enemies.some((e) => e.alive && e.aware && e.d < 2) : !busy) && hero.alive && hero.phase === 'free' && m.away && d < reach(m) && (hero.speed < 0.3 || hero.steer.mag < 0.5);
@@ -369,6 +375,7 @@ export class Marks {
 
   // ---- the page -----------------------------------------------------------------------------------------------------
   *page(m) {
+    if (this.ctx.growth?.self.refuses === 'page') { this.run.lines.say(SURVIVORS.refuses, 2.6, 'low', 4); return; }
     if (!m.page.spent && !this.reaches(m.key)) return;
     const { hero, ui, audio, stage } = this.ctx, run = this.run;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z);

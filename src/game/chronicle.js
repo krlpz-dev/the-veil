@@ -2,6 +2,8 @@ import { CARDS } from '../data/cards.js';
 import { SCHOLARS } from '../data/seldom.js';
 import { LIT } from '../data/spells.js';
 import { WEAPONS } from '../data/weapons.js';
+import { FEATS } from '../data/feats.js';
+import { SURVIVORS } from '../data/survivors.js';
 import { voidOf } from '../data/taint.js';
 import { entry, foePage, pageOf } from '../data/book.js';
 import { SEG } from '../anim/skeleton.js';
@@ -16,6 +18,8 @@ import { profile } from './profile.js';
 // The figures (sums and tops) are those src/data/feats.js asks for, and those the first page of the grimoire shows.
 const CHAIN = 6, BRINK = 0.15, SEES = 10, STANDS = 3.4, LOOKS = 0.4;       // seconds between the first and the last of several; how little life is hardly any; metres from which one has seen somebody, and a wall; seconds between two looks round
 
+const OPENS = new Set(Object.values(SURVIVORS).map((s) => s.opens?.deed));          // somebody wakes when it is done: he hears of it sooner
+
 export class Chronicle {
   constructor(ctx, p = profile) {
     this.ctx = ctx; this.p = p; this.wait = 0; this.life(); const mine = (f) => (e) => { if (e.hero === ctx.hero) f.call(this, e); };
@@ -23,13 +27,19 @@ export class Chronicle {
       wound: mine(() => p.add('wounds')), healed: mine(() => p.add('healed')), break: mine(() => p.add('broke')), use: mine((e) => { if (e.what === 'done') p.add('used'); }), cast: mine(this.cast), given: mine((e) => p.finds(pageOf(e.thing))), learnt: mine((e) => p.finds('spells.' + e.id)),
       level: (e) => { p.add('levels'); p.most('level', e.level); }, notch: (e) => p.most('rank', e.n), card: this.card, things: this.things, coins: (e) => { if (e.n > 0) p.add('coins', e.n); p.most('coins', e.all); }, trade: (e) => p.add(e.what),
       hunt: (e) => { if (e.state === 'over' && ctx.hero.alive) p.add('hunts'); }, rift: (e) => { const k = { open: 'rifts', hand: 'dips', cape: 'capes' }[e.what]; if (k) p.add(k); }, eye: (e) => { if (e.state === 'open') p.add('watched'); }, search: mine(() => p.add('searched')),
-      life: () => { this.life(); p.add('lives'); this.day(); this.place(ctx.build); p.save(); }, zone: this.zone, death: () => this.ends('deaths'), ending: this.ending, deed: this.deed };
+      life: () => { this.life(); p.add('lives'); p.add('who.' + (ctx.growth.who || 'vagabond')); p.rouses(); this.day(); this.place(ctx.build); p.save(); }, zone: this.zone, death: () => this.ends('deaths'), ending: this.ending, deed: this.deed };
     this.off = Object.entries(on).map(([n, f]) => ctx.bus.on(n, f.bind(this))); this.off.push(p.on((e) => { if (e.what === 'found') this.news.push(e.id); }));
     const doc = globalThis.document; if (doc?.addEventListener) { const hide = () => { if (doc.hidden) { this.walks(); p.save(); } }; doc.addEventListener('visibilitychange', hide); this.off.push(() => doc.removeEventListener('visibilitychange', hide)); }
   }
   dispose() { for (const f of this.off) f(); }
   // One of them begins. news: the pages this one has written.
-  life() { this.news = []; this.kills = this.parries = this.looks = this.clean = this.quiet = 0; this.row = []; this.here = null; this.walked = this.time = 0; this.dog = false; }
+  life() { const { p } = this; this.from = Object.fromEntries(Object.keys(FEATS).filter((id) => !p.has(id)).map((id) => [id, p.along(id)[0]])); this.news = []; this.kills = this.parries = this.looks = this.clean = this.quiet = 0; this.row = []; this.here = null; this.walked = this.time = 0; this.dog = false; }
+
+  // What the last screen says of what comes next: who has woken because of this life, and the deed it has brought closest: { id, v, n }, or null.
+  get woken() { return this.news.filter((k) => k.startsWith('survivors.')).map((k) => k.slice(10)).filter((id) => SURVIVORS[id]?.opens); }
+  nearest() {
+    let best = null; for (const id in this.from) { const [v, n] = this.p.along(id); if (this.p.has(id) || n < 2 || !(v > this.from[id])) continue; const k = v / n + (OPENS.has(id) ? 0.35 : 0); if (!best || k > best.k) best = { id, v: Math.floor(v), n, k }; } return best;
+  }
 
   // ---- fights -----------------------------------------------------------------------------------------------------------
   sees(e) { const h = this.ctx.hero; if (!e || e.team === 'hero' || !e.type || Math.hypot(e.x - h.x, e.z - h.z) > SEES) return; this.p.finds(foePage(e.type)); if (e.spawn?.feigns) this.p.finds('foes.assise'); }

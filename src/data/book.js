@@ -14,6 +14,7 @@ import { JEWELS } from './jewels.js';
 import { ITEMS, LAID, PIECES, TRINKETS, VESSELS } from './items.js';
 import { BONES, LIT, OFFICE, SPELLS } from './spells.js';
 import { CARDS } from './cards.js';
+import { ALL as SLEEPERS } from './survivors.js';
 
 const { BOOK } = T, scenes = Object.keys(T.BOOK.places);
 // Who is met on the road and has no entry in meets.js.
@@ -27,6 +28,8 @@ export const CHAPTERS = [
   { id: 'fires', of: 'place', big: true, list: list('fires', scenes.filter((k) => k.startsWith('feu_')), (k) => ({ name: BOOK.places[k], line: T.SIGHTS[k]?.lines[0] || '' }), (k) => ({ art: 'place_' + k })) },
   // The castle of the scholars and what they give (src/game/ledge.js): on no plan, so it has a chapter of its own, and nobody needs it to have seen every place of a country.
   { id: 'erudits', of: 'place', big: true, list: list('erudits', scenes.filter((k) => k.startsWith('erudits_')), (k) => ({ name: BOOK.places[k], line: k === 'erudits_' + LIT ? T.SPELLS[LIT].line : '' }), (k) => ({ art: 'place_' + k })) },
+  // Whoever gets up at the beginning of a life (survivors.js). One reads there what each of them waits for.
+  { id: 'survivors', of: 'survivor', big: true, list: list('survivors', SLEEPERS, (k) => { const { name, gift, lack } = T.SURVIVORS[k]; return { name, line: gift, effect: lack }; }, () => ({ who: true })) },
   { id: 'people', of: 'person', big: true, list: [...list('people', Object.keys(MEETS), (k) => T.VOICES[k] || T.ENCOUNTERS[k], (k) => ({ art: 'person_' + k })), ...list('people', ROAD, (k) => BOOK.people[k], (k) => ({ art: 'person_' + k }))] },
   { id: 'foes', of: 'foe', big: true, list: list('foes', FOES.filter((k) => !BOSSES.includes(k)), (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },
   { id: 'beasts', of: 'foe', big: true, list: list('beasts', BEASTS, (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },

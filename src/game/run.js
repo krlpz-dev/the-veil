@@ -71,6 +71,9 @@ import { shown } from '../data/signs.js';
 import { wakes } from './lady.js';
 import { Strokes } from './strokes.js';
 import { Tether } from './tether.js';
+import { SURVIVORS, asleep } from '../data/survivors.js';
+import { SPELLS } from '../data/spells.js';
+import { belongings } from './start.js';
 import { Tally } from './tally.js';
 import { EVERY, his, kept, lightOf, plain, setHis, setTheirs, theirs } from './kept.js';
 
@@ -180,7 +183,18 @@ export class Run {
     if (this.sent) { const [exit, sent] = this.sent; this.sent = null; this.leave(exit, sent); }                   // they have gone on while he was coming back
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
-  *before() { const { heard } = this; this.heard = true; yield this.ctx.ui.tale(heard); this.telling = false; this.open(); }
+  *before() { const { heard } = this; this.heard = true; yield this.ctx.ui.tale(heard); const some = this.lying(); if (some.length > 1) { const who = yield this.ctx.ui.sleepers(some); if (who) this.becomes(who); } this.telling = false; this.open(); }
+  // Those who sleep there tonight, and what each of them has: { id, at } (src/data/survivors.js). Whoever has nothing of his own has what is in the chest already.
+  lying() {
+    const { ctx } = this, { first } = this.marks; if (!first || !ctx.profile) return []; const lays = (l) => Object.fromEntries(l.filter((t) => t.kind === 'weapon' || t.kind === 'wear').map((t) => [t.kind === 'weapon' ? 'held' : this.marks.on(t), t]));
+    return asleep(ctx.profile, makeRng(hash(this.seed, 83, this.salt || 0))).map((id) => ({ id, at: { who: id, ...lays(belongings(makeRng(hash(this.seed, 911, this.salt || 0)), id) || first.items) } }));
+  }
+  // He is that one, from his first breath on. Nothing of it is left when he dies.
+  becomes(id) {
+    const { ctx } = this, { growth, hero, relics, magic, profile } = ctx; growth.who = SURVIVORS[id]?.gives || SURVIVORS[id]?.arm ? id : null; growth.count(); hero.light = relics.maxLight; this.marks.packs();
+    if (growth.self.spell) { const r = makeRng(hash(this.seed, 89, this.salt || 0)), all = Object.keys(SPELLS), had = all.filter((k) => profile?.knows('spells.' + k)); magic.learn(r.pick(had.length ? had : all)); ctx.mind.rests(); }
+    this.door.his = his(this);
+  }
   // He was hidden. He comes out, and then he is ours.
   *comes(way) { this.hidden = null; if (this.told && !this.back) this.co.run(wakes(this, way.beside)); this.waking = true; this.lines.enter(this.ctx.build); this.preload(); yield* rise(this, way); this.waking = false; this.release(); this.teach(); }
   teach() { if (this.firstLife || !this.ctx.meta.hints.dodge) this.first.begin(); }
@@ -386,7 +400,7 @@ export class Run {
     if (ctx.net) ui.whisper(null);        // nobody can raise him any more
     const dim = (k) => { const out = k > LAST ? (k - LAST) / (1 - LAST) : 0; stage.post.dying = k; stage.post.desat = clamp(t / 1.2) * 0.12; stage.lights.dark = Math.max(0.7 * clamp(t / 2), out); stage.lights.exposure = 1 + 0.6 * clamp(t / 2); stage.gaze.left = 1 - out; this.zoom = 1.1 + 0.35 * smooth(clamp(t / 8)); };
     yield (dt) => { t += this.hurry ? dt * 3 : dt; dim(LAST * smooth(t / 2)); return t >= 1.3; };
-    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins, pages: this.g.chronicle?.news.length || 0 }).then((v) => { how = v; over = true; });
+    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins, pages: this.g.chronicle?.news.length || 0, woken: this.g.chronicle?.woken, near: this.g.chronicle?.nearest() }).then((v) => { how = v; over = true; });
     yield (dt) => {
       t += dt; const u = t - STAYS;
       dim(u < 0 ? LAST * smooth(t / 2) : u < 0.5 ? LAST + (1 - LAST) * easeIn(u / 0.5, 1.6) : u < 1.3 ? 1 : 1 - (1 - LAST) * smooth((u - 1.3) / 1.4));

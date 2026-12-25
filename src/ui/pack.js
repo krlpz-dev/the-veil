@@ -35,7 +35,7 @@ export async function pack(ui, { tab = last } = {}) {
   const { who, clock, texts, audio } = ui, { things } = who, T = texts.UI, P = texts.PACK, el = ui.open('pack', 'black'); let over = false, answer; const done = new Promise((ok) => { answer = ok; });
   ui.held = true; audio?.duck?.(0.85, 0.3); el.quiet = () => true; el.style.opacity = 0; let stop = null, at = -1;
   el.onclose = () => { ui.held = false; stop?.(); over = true; answer(null); };
-  const slab = new Slab(ui.base + 'ui/'); await Promise.all([ui.fonts, slab.load()]); if (ui.screen !== el) return done;
+  const slab = new Slab(ui.base + 'ui/'); await Promise.all([ui.fonts, slab.load()]); if (ui.screen !== el) return done; slab.face = who.growth.who;
 
   // ---- where everything is, in css px of a page
   // A phone that lies on its side: the five engravings stand on the left, the cross and the rest are on the right, and the page has the whole height between them.
