@@ -86,7 +86,7 @@ test('together: he leaves the game, the others go on, and he finds them again', 
 }));
 
 // ---- an invitation, for somebody who still has a life they had together
-const view = "const { PartyView } = await import(new URL('../ui/party.js', T.kept.replace('/game/', '/net/')).href); const v = Object.create(PartyView.prototype); v.party = T.party; v.words = T.ctx.ui.texts?.PARTY || {}; v.other = {}; ";
+const view = "const { PartyView } = await import(new URL('../ui/party.js', T.kept.replace('/game/', '/net/')).href); const v = Object.create(PartyView.prototype); v.party = T.party; v.words = T.ctx.ui.texts?.PARTY || {}; v.lines = { back: {} }; ";
 test('the same door, for another life: he sits there before he has chosen anything, and has nothing to choose', () => pair(async (h, [a, b]) => {
   const code = await a.do('return T.party.code'); await all(h, gone); await a.do('T.party.lives = null; T.party.life = 0; T.party.playing = false; await T.party.open(' + JSON.stringify(code) + ')'); await b.do('T.party.join(T.k.party.code)'); await h.run(1, { pace: 1 });
   assert.deepEqual(await a.do('return [T.party.state, T.party.size]'), ['open', 2], 'the one who has invited him sees him'); assert.deepEqual(await b.do(view + 'return [T.party.state, v.chooses, v.waits]'), ['seated', false, true]);

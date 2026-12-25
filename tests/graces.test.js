@@ -72,7 +72,7 @@ test('the road of the day is the same on two phones, whatever they have been thr
 test('it is tried once, it is counted, and nothing of it stays in his world', () => {
   const g = game(), { profile } = g.ctx, day = dayOf(), c = new Chronicle(g.ctx, profile); g.run.prepare({ seed: seedOf(day), day }); const was = JSON.stringify([g.ctx.meta.runs, g.ctx.meta.deaths, g.ctx.meta.last]); g.run.open(); assert.equal(g.ctx.growth.who || 'vagabond', whoOf(day)); assert.ok(profile.p.days[day]); assert.equal(profile.sum('daily'), 1);
   assert.equal(shelf(g.run), null, 'alone, whoever leaves loses it'); g.run.state = 'place'; g.run.tally.walked = 320; g.run.kills = 4; g.run.death(); assert.equal(JSON.stringify([g.ctx.meta.runs, g.ctx.meta.deaths, g.ctx.meta.last]), was); assert.deepEqual([profile.p.days[day].m, profile.p.days[day].n], [320, 4]); assert.equal(profile.sum('daily'), 1); assert.equal(profile.p.past.length, 0); assert.ok(profile.sum('glow') > 0); c.dispose();
-  assert.equal(g.run.today.days[day].m, 320); g.run.prepare({ seed: 3 }); assert.equal(g.run.day, null); assert.ok(!g.run.tried);
+  assert.equal(profile.p.days[day].m, 320); g.run.prepare({ seed: 3 }); assert.equal(g.run.day, null); assert.ok(!g.run.tried);
 });
 
 test('two phones keep one try for each day, and a broken one keeps none', () => {
