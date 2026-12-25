@@ -19,7 +19,7 @@ export class Relics {
 
   reset() {
     this.more = 0;                                                               // what somebody has added to his light, for as long as he lives (surgeon.js)
-    this.own.clear(); this.gifts = []; this.guards = covers([]); this.iron = []; this.chilled = new WeakSet(); this.clearFires(); this.grace = 0; this.ring = 0; this.struck = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1; this.blows = this.beads = 0; this.spared = this.died = false; this.all = new Set(); this.sick.length = this.cold.length = 0; this.colds = this.crow = 0; this.oath = this.turned = this.hushed = false;
+    this.own.clear(); this.gifts = []; this.guards = covers([]); this.iron = []; this.chilled = new WeakSet(); this.clearFires(); this.strokes = 0; this.grace = 0; this.ring = 0; this.struck = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1; this.blows = this.beads = 0; this.spared = this.died = false; this.all = new Set(); this.sick.length = this.cold.length = 0; this.colds = this.crow = 0; this.oath = this.turned = this.hushed = false;
     this.apply();
   }
 
@@ -58,7 +58,7 @@ export class Relics {
   // ---- blows --------------------------------------------------------------------------------------------------------
   get forced() { return this.grace > 0 || this.ring > 0; }
   onStrike(act) {
-    act.forced = !!this.ctx.growth?.opens(act); if (this.has('sceau') && this.blows >= THIRD) act.forced = true; act.told = act.rung = act.cold = false;
+    act.forced = !!this.ctx.growth?.opens(act); if (this.has('sceau') && this.blows >= THIRD) act.forced = true; act.told = act.rung = act.cold = false; const { counts } = this.ctx.hero.weaponDef || {}; act.last = !!counts && this.strokes >= counts[0] - 1; act.counted = false; if (act.last) this.ctx.bus.emit('relic', { id: 'heure' });
     if (this.has('alliance') && !act.heavy) { const e = this.echo; e.live = true; e.t = 0; e.n = e.i = 0; e.done = false; e.strike = null; e.act.id = act.id; e.act.move = act.move; e.act.heavy = false; e.act.charged = false; e.act.hits = 0; e.act.forced = false; }
   }
 
@@ -68,6 +68,7 @@ export class Relics {
     m.dmg = (act.charged ? 1.25 : 1) * (echo ? 0.4 : 1) * (this.ctx.growth?.dmg(target, act) ?? 1) * (this.has('chapelet') ? 1 + Math.min(BEAD[1], BEAD[0] * this.beads) : 1);
     m.dmg *= this.ctx.run?.quests?.by.company.blow(hero.weaponDef) ?? 1;
     if (target.alive) { if (this.has('doigt') && target.hp < target.maxHp * AXE[0]) m.dmg *= AXE[1]; const { lone } = hero.weaponDef || {}; if (lone && this.alone(target)) m.dmg *= lone; }
+    if (act.last) m.dmg *= hero.weaponDef?.counts?.[1] ?? 1;
     m.forceTrue = act.forced; m.void = this.has('page'); m.echo = echo; m.stun = 0; m.reply = hero.reply > 0;
     return m;
   }
@@ -77,6 +78,7 @@ export class Relics {
 
   // What the weapons with a name leave behind them.
   after(t, r, act, w) {
+    if (w.counts && !act.counted) { act.counted = true; this.strokes = act.last ? 0 : this.strokes + 1; }
     if (act.heavy && w.tolls && !act.rung) { act.rung = true; this.around(w.tolls[0], w.tolls[1], t); this.ctx.bus.emit('relic', { id: 'fondeur', target: t }); }
     if (!t.alive) return;
     if (act.heavy && w.burns) this.ignite(t); if (w.venom) this.poisons(t, w.venom); if (r.truth && w.reels) t.stun?.(w.reels, 'stagger');

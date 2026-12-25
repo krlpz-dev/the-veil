@@ -23,6 +23,7 @@ export const TRINKETS = {
   ficelle: { of: 'creuseur' }, semelles: { of: 'rampant' }, sac_dents: { of: 'ramasseuse' },
   outre: { lands: ['camp'] },
   ordre: { quest: true }, trousse: { quest: true }, voile_dame: { quest: true }, cle_pavillon: { quest: true }, hanap: { quest: true, worth: 240 },      // quest: they lie in one place only (src/game/quests.js)
+  cle_pendu: { quest: true }, cle_maison: { quest: true }, cle_marcheur: { quest: true }, lettre_convoi: { quest: true }, pommeau_brise: { quest: true }, garde_brisee: { quest: true }, lame_haute: { quest: true }, lame_basse: { quest: true }, registre: { quest: true }, cle_cellule: { quest: true },
 };
 
 // What makes a fire. Each of them is worth nothing alone. The day he has all three of them they become one thing (src/game/things.js), and he can put it on the ground and light it (src/game/fires.js).

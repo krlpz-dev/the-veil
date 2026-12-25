@@ -2335,6 +2335,86 @@
     "chasse": {
       "name": "Hunting Sword",
       "line": "A narrow, quick blade, made to finish off beasts."
+    },
+    "supplice": {
+      "name": "Executioner’s Axe",
+      "line": "It was used on the great square for as long as there were judges.",
+      "effect": "It severs limbs, and its blows kill those who are on the ground."
+    },
+    "masse_apprenti": {
+      "name": "The Apprentice’s Hammer",
+      "line": "It struck the great iron in the pit, and later it struck the walls.",
+      "effect": "It is very slow. Its charged blows knock enemies down and stagger everyone nearby."
+    },
+    "besogne": {
+      "name": "Labour",
+      "line": "The master finished it before your eyes and gave it its name.",
+      "effect": "Its broad guard helps to parry, and its solid pommel adds weight to its blows."
+    },
+    "patience": {
+      "name": "Patience",
+      "line": "The master finished it before your eyes and gave it its name.",
+      "effect": "Its broad guard helps to parry, and its hollow pommel spares your breath."
+    },
+    "dette": {
+      "name": "The Debt",
+      "line": "The master finished it before your eyes and gave it its name.",
+      "effect": "Its narrow guard makes it quick, and its solid pommel adds weight to its blows."
+    },
+    "depart": {
+      "name": "The Leaving",
+      "line": "The master finished it before your eyes and gave it its name.",
+      "effect": "Its narrow guard makes it quick, and its hollow pommel spares your breath."
+    },
+    "langue": {
+      "name": "Tongue of Ash",
+      "line": "Broken on the night the furnaces were abandoned.",
+      "effect": "Its charged blows set enemies alight, and its wide blows pass through several bodies."
+    },
+    "relevee": {
+      "name": "The Raised",
+      "line": "A queen had it broken so that nobody would carry it after her.",
+      "effect": "Every enemy it kills gives you back your breath and some life."
+    },
+    "silence": {
+      "name": "The Long Silence",
+      "line": "It belonged to a man who never said for whom he killed.",
+      "effect": "You are noticed far less, and its blows from behind are terrible."
+    },
+    "sans_repos": {
+      "name": "Restless",
+      "line": "Its last master fought for three days before it gave way.",
+      "effect": "It strikes very fast and costs almost no breath."
+    },
+    "mere": {
+      "name": "Mother of Blades",
+      "line": "They say that every sword in the kingdom was cut to its measure.",
+      "effect": "Its wide blows pass through bodies, and its charged blows stagger every enemy nearby."
+    },
+    "verglas": {
+      "name": "Black Ice",
+      "line": "It came out of a frozen lake, still held in its bearer’s hand.",
+      "effect": "One blow in three freezes the enemy it touches."
+    },
+    "juge": {
+      "name": "The Last Judge",
+      "line": "It has no point, because it was only ever used for executions.",
+      "effect": "It severs limbs, and its blows are stronger against an enemy who is alone."
+    },
+    "heure": {
+      "name": "The Thirteenth Hour",
+      "line": "Twelve notches are filed into the blade, and the next one is missing.",
+      "effect": "After twelve blows that land, the next one strikes far harder than the others."
+    },
+    "alene": {
+      "name": "The Founder’s Needle",
+      "line": "A founder forged it very thin to finish those the metal had caught.",
+      "effect": "It goes through armour, and the wound keeps bleeding."
+    },
+    "fendu": {
+      "name": "Cloven Heart",
+      "line": "Its blade split in two at the first blow, and he went on using it.",
+      "effect": "Its critical blows stagger, and it goes through part of any armour."
     }
   },
   "RELICS": {
@@ -3067,6 +3147,16 @@
       "name": "Captain’s Armour",
       "line": "",
       "effect": "It protects the chest and the arms very well."
+    },
+    "soudee": {
+      "name": "Welded Cuirass",
+      "line": "Every weld had to be broken to get him out of it.",
+      "effect": "No armour protects the chest and arms better, but it weighs on your breath."
+    },
+    "robe": {
+      "name": "Scholar’s Robe",
+      "line": "It smells of wax and burnt paper.",
+      "effect": "Your mind wears away much more slowly."
     }
   },
   "TAINT": {
@@ -3257,6 +3347,46 @@
     "hanap": {
       "name": "Gold Cup",
       "line": "What is drunk from it heals better. A trader would pay dearly for it."
+    },
+    "cle_pendu": {
+      "name": "The Hanged Alderman’s Key",
+      "line": "He still wore it at his belt."
+    },
+    "cle_maison": {
+      "name": "The Barricaded Alderman’s Key",
+      "line": "He had locked himself in with it."
+    },
+    "cle_marcheur": {
+      "name": "The Walking Alderman’s Key",
+      "line": "He was taking it east with the others."
+    },
+    "lettre_convoi": {
+      "name": "Letter from the Convoy",
+      "line": "It is addressed to a young woman of the town, and the seal is unbroken."
+    },
+    "pommeau_brise": {
+      "name": "Broken Pommel",
+      "line": "The tang gave way just below it."
+    },
+    "garde_brisee": {
+      "name": "Broken Guard",
+      "line": "There is still a little of the blade in it."
+    },
+    "lame_haute": {
+      "name": "Piece of a Blade",
+      "line": "The broad part, broken at both ends."
+    },
+    "lame_basse": {
+      "name": "Point of a Blade",
+      "line": "It still cuts."
+    },
+    "registre": {
+      "name": "Register of the Cells",
+      "line": "The last names are struck out, all but one."
+    },
+    "cle_cellule": {
+      "name": "Cell Key",
+      "line": "A small number is stamped into the ring."
     }
   },
   "PIECES": {

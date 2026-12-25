@@ -74,11 +74,11 @@ def hafts():
     b = open(f'{OUT}/../weapons/armoury.glb', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n]); at = {m['name']: g['accessors'][m['primitives'][0]['attributes']['POSITION']] for m in g['meshes']}; return {i: a['max'][0] / (a['max'][0] - a['min'][0]) for i, a in at.items()}
 
 
-def arms(src):
+def arms(src, ARMS=ARMS, least=.5):
     J, tomb, steel = (json.load(open(f)) for f in (f'{OUT}/things.json', f'{OUT}/tomb.json', f'{OUT}/../weapons/weapons.json')); mine = {i for l in ARMS.values() for i in l}; assert not mine & set(J['arms']), 'already there: start again from the pictures of git'
     old = grey(f'{OUT}/arms.webp'); tall, X, strips, zero = J['tall'], old.shape[1], [old], hafts()
     for name, l in ARMS.items():
-        s = grey(os.path.join(src, name + '.png')); m = silhouette(blur(s, 1.2), False, .05); lab, n = nd.label(nd.binary_dilation(m > .5, iterations=4)); box = sorted((q for q in nd.find_objects(lab) if q[0].stop - q[0].start > s.shape[0] * .5), key=lambda q: q[1].start); assert len(box) == len(l), (name, len(box))
+        s = grey(os.path.join(src, name + '.png')); m = silhouette(blur(s, 1.2), False, .05); lab, n = nd.label(nd.binary_dilation(m > .5, iterations=4)); box = sorted((q for q in nd.find_objects(lab) if q[0].stop - q[0].start > s.shape[0] * least), key=lambda q: q[1].start); assert len(box) == len(l), (name, len(box))
         for (id, high), q in zip(l.items(), box):
             t, a = trim(s[q], m[q] * (nd.binary_dilation(lab[q] == np.bincount(lab[q][lab[q] > 0]).argmax(), iterations=2))); hi, g = light(id, t, a); t = t * nd.gaussian_filter(a, 1); h = round(high * SMALL); w = max(3, round(t.shape[1] * h / t.shape[0])); S = np.zeros((tall * 2, w + 4), np.float32); S[2:h + 2, 2:w + 2] = sharpen(levels(shrink(t, w, h), .035, hi, g), 1.0, .6); S[tall + 2:tall + h + 2, 2:w + 2] = shrink(a, w, h)
             strips.append(S); J['arms'][id] = dict(x=X, w=w + 4, h=h + 4); X += w + 4; lo, up = steel[id]['y']; tomb['grips'][id] = [round(2 + w * zero[id], 1), round(238 - h * -lo / (up - lo))]

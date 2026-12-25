@@ -2167,6 +2167,86 @@
     "chasse": {
       "name": "Épée de chasse",
       "line": "Une lame étroite et rapide, faite pour achever les bêtes."
+    },
+    "supplice": {
+      "name": "Hache du bourreau",
+      "line": "Elle a servi sur la grande place tant qu’il est resté des juges.",
+      "effect": "Elle tranche les membres, et ses coups portés à terre tuent."
+    },
+    "masse_apprenti": {
+      "name": "Marteau de l’apprenti",
+      "line": "Il frappait le grand fer dans la fosse, puis il a frappé les murs.",
+      "effect": "Il est très lent. Ses coups chargés jettent à terre et font chanceler tous les ennemis proches."
+    },
+    "besogne": {
+      "name": "Besogne",
+      "line": "Le maître l’a finie sous vos yeux et lui a donné son nom.",
+      "effect": "Sa large garde aide à parer, et son pommeau plein alourdit ses coups."
+    },
+    "patience": {
+      "name": "Patience",
+      "line": "Le maître l’a finie sous vos yeux et lui a donné son nom.",
+      "effect": "Sa large garde aide à parer, et son pommeau creux ménage votre souffle."
+    },
+    "dette": {
+      "name": "La Dette",
+      "line": "Le maître l’a finie sous vos yeux et lui a donné son nom.",
+      "effect": "Sa garde étroite la rend rapide, et son pommeau plein alourdit ses coups."
+    },
+    "depart": {
+      "name": "Le Départ",
+      "line": "Le maître l’a finie sous vos yeux et lui a donné son nom.",
+      "effect": "Sa garde étroite la rend rapide, et son pommeau creux ménage votre souffle."
+    },
+    "langue": {
+      "name": "Langue de Cendre",
+      "line": "Brisée la nuit où les fourneaux ont été abandonnés.",
+      "effect": "Ses coups chargés mettent le feu, et ses coups larges traversent plusieurs corps."
+    },
+    "relevee": {
+      "name": "La Relevée",
+      "line": "Une reine l’a fait briser pour que personne ne la porte après elle.",
+      "effect": "Chaque ennemi qu’elle tue vous rend votre souffle et de la vie."
+    },
+    "silence": {
+      "name": "Le Long Silence",
+      "line": "Elle appartenait à un homme qui n’a jamais dit pour qui il tuait.",
+      "effect": "On vous remarque bien moins, et ses coups dans le dos sont terribles."
+    },
+    "sans_repos": {
+      "name": "Sans-Repos",
+      "line": "Son dernier maître s’est battu trois jours avant qu’elle ne cède.",
+      "effect": "Elle frappe très vite et ne coûte presque pas de souffle."
+    },
+    "mere": {
+      "name": "Mère des Lames",
+      "line": "On dit que toutes les épées du royaume ont été taillées sur sa mesure.",
+      "effect": "Ses coups larges traversent les corps, et ses coups chargés font chanceler tous les ennemis proches."
+    },
+    "verglas": {
+      "name": "Verglas",
+      "line": "On l’a sortie d’un lac gelé, encore prise dans la main de son porteur.",
+      "effect": "Un coup sur trois fige sur place l’ennemi touché."
+    },
+    "juge": {
+      "name": "Le Dernier Juge",
+      "line": "Elle n’a plus de pointe, parce qu’elle n’a jamais servi qu’aux exécutions.",
+      "effect": "Elle tranche les membres, et ses coups sont plus forts contre un ennemi seul."
+    },
+    "heure": {
+      "name": "La Treizième Heure",
+      "line": "Douze encoches sont limées dans la lame, et la suivante manque.",
+      "effect": "Après douze coups portés, le suivant frappe bien plus fort que les autres."
+    },
+    "alene": {
+      "name": "L’Aiguille du Fondeur",
+      "line": "Un fondeur l’a forgée très fine pour finir ceux que le métal avait pris.",
+      "effect": "Elle traverse les armures, et la blessure continue de saigner."
+    },
+    "fendu": {
+      "name": "Cœur-Fendu",
+      "line": "Sa lame s’est ouverte en deux au premier coup, et il a continué à s’en servir.",
+      "effect": "Ses coups critiques font chanceler, et elle traverse une partie des armures."
     }
   },
   "RELICS": {
@@ -2899,6 +2979,16 @@
       "name": "Armure du capitaine",
       "line": "",
       "effect": "Elle protège très bien la poitrine et les bras."
+    },
+    "soudee": {
+      "name": "Cuirasse soudée",
+      "line": "Il a fallu briser chaque soudure pour l’en sortir.",
+      "effect": "Aucune armure ne protège mieux la poitrine et les bras, mais elle pèse sur votre souffle."
+    },
+    "robe": {
+      "name": "Robe d’érudit",
+      "line": "Elle sent la cire et le papier brûlé.",
+      "effect": "Votre esprit s’use beaucoup plus lentement."
     }
   },
   "TAINT": {
@@ -3089,6 +3179,46 @@
     "hanap": {
       "name": "Coupe en or",
       "line": "On guérit mieux de ce qu’on y boit. Un marchand la paierait très cher."
+    },
+    "cle_pendu": {
+      "name": "Clé de l’échevin pendu",
+      "line": "Il la portait encore à la ceinture."
+    },
+    "cle_maison": {
+      "name": "Clé de l’échevin barricadé",
+      "line": "Il s’était enfermé avec elle."
+    },
+    "cle_marcheur": {
+      "name": "Clé de l’échevin qui marche",
+      "line": "Il l’emportait vers l’est avec les autres."
+    },
+    "lettre_convoi": {
+      "name": "Lettre du convoi",
+      "line": "Elle est adressée à une jeune femme de la ville, et le cachet est intact."
+    },
+    "pommeau_brise": {
+      "name": "Pommeau cassé",
+      "line": "La soie a cédé juste au-dessous."
+    },
+    "garde_brisee": {
+      "name": "Garde brisée",
+      "line": "Il reste un peu de lame dedans."
+    },
+    "lame_haute": {
+      "name": "Morceau de lame",
+      "line": "La partie large, brisée aux deux bouts."
+    },
+    "lame_basse": {
+      "name": "Pointe de lame",
+      "line": "Elle coupe encore."
+    },
+    "registre": {
+      "name": "Registre des cellules",
+      "line": "Les derniers noms sont rayés, sauf un."
+    },
+    "cle_cellule": {
+      "name": "Clé de cellule",
+      "line": "Un petit numéro est frappé dans l’anneau."
     }
   },
   "PIECES": {
