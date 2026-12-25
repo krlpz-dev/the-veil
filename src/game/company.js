@@ -66,7 +66,7 @@ export class Company extends Errand {
 
   // Before they take their step: whom each of them goes for, and who goes for them.
   step() {
-    if (this.n <= 0) return; const { enemies, hero, net } = this.ctx, men = (this.slots = this.alive.filter((e) => !e.asleep)), b = this.bearer || hero, foes = enemies.filter((e) => e.alive && !e.def.friend && !e.asleep && !e.still && !e.def.trails && (e.aware || Math.hypot(e.x - b.x, e.z - b.z) < NEAR * 0.7)), all = [hero, ...(net?.there || [])].filter((h) => h.alive);
+    if (this.n <= 0) return; const { enemies, hero, net } = this.ctx, men = (this.slots = this.alive.filter((e) => !e.asleep)), b = this.bearer || hero, foes = enemies.filter((e) => e.alive && !e.def.friend && !e.asleep && !e.still && !e.def.trails && (e.aware || !e.spawn?.goes) && (e.aware || Math.hypot(e.x - b.x, e.z - b.z) < NEAR * 0.7)), all = [hero, ...(net?.there || [])].filter((h) => h.alive);
     for (const e of men) { e.aware = true; let best = null, bd = NEAR + 2; for (const o of foes) { if (Math.hypot(o.x - b.x, o.z - b.z) > NEAR) continue; const d = Math.hypot(o.x - e.x, o.z - e.z) + (e.rival === o ? -0.8 : 0); if (d < bd) { bd = d; best = o; } } e.rival = best; }
     for (const o of foes) { if (o.sworn !== null || (o.rival && !o.rival.def.trails) || o.def.big) continue; let m = null, md = 5; for (const e of men) { const d = Math.hypot(o.x - e.x, o.z - e.z) + (o.rival === e ? -0.7 : 0); if (d < md) { md = d; m = e; } } const h = Math.min(99, ...all.map((p) => Math.hypot(p.x - o.x, p.z - o.z))); o.rival = m && md < h + 0.3 ? m : null; if (o.rival && !o.aware && !o.strings) o.notice(); }
   }
