@@ -63,7 +63,8 @@ test('the hide: the bucket comes down for both of them, what is in it is there o
 test('the traps: an iron that has closed under one of them is closed for the other, and one of the dead leaves its foot in it on both phones', () => there(2, "T.game.run.at = 'foret_piege'; T.ctx.hero.unseen = 1e9;", async (h, [a, b]) => {
   const [p, q] = await a.do('return T.game.run.traps.list.map((t) => [t.x, t.z])'), foot = (who, [x, z]) => `T.ctx.bus.emit('foot', { who: ${who}, x: ${x}, z: ${z}, side: 'R', speed: 1, yaw: 0 });`, set = 'T.game.run.traps.list.map((t) => t.set)';
   await by(b, p[0], p[1] + 1); await b.do(foot('T.ctx.hero', p)); await h.run(0.5); assert.deepEqual((await all(h, `return ${set}`)).map((l) => l.slice(0, 3)), [[false, true, true], [false, true, true]]);
-  for (const f of [a, b]) await f.do(`const e = T.ctx.enemies.find((o) => o.alive && !o.strings && o.legs === 2 && o.mass <= 1.5); if (e && ${set}[1]) { ${foot('e', q)} }`); await till(h, 4, 'T.ctx.enemies.some((e) => e.legs < 2)'); assert.deepEqual((await all(h, `return ${set}[1]`)), [false, false]);
+  for (let n = 0, shut = false; n < 20 && !shut; n++) { for (const f of [a, b]) await f.do(`const e = T.ctx.enemies.find((o) => o.alive && !o.strings && o.legs === 2 && o.mass <= 1.5); if (e && ${set}[1]) { ${foot('e', q)} }`); await h.run(0.1); shut = (await all(h, `return !${set}[1]`)).some(Boolean); }          // one of them may just have been passed on to the other phone, and is nobody's for a moment
+  await till(h, 4, 'T.ctx.enemies.some((e) => e.legs < 2)'); assert.deepEqual((await all(h, `return ${set}[1]`)), [false, false]);
 }));
 
 test('the guards’ tower and the small white cairn: what is done to a stone is done on both phones', async () => {
