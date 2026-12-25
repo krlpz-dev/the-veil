@@ -23,7 +23,7 @@ async function lies(ui, el, list, turned, gone) {
 
   const cut = []; for (const o of list) { cut.push(await carves(ui, o.at, aw, ah)); if (gone()) return null; }
   const all = list.map((o, i) => {
-    const t = T[o.id], b = make('button', 'sleeper', `left:${x0 + (flat ? i * (w + gap) : 0)}px;top:${y0 + (flat ? 0 : i * (h + gap))}px;width:${w}px;height:${h}px`), man = new Effigy(...cut[i], { side: 1, foot: flat ? 0.94 : 0.8, seed: 3 + i }).light(0), left = man.css.w + (flat ? 4 : 10), box = make('div', 'words', `left:${left}px;right:4px`); b.type = 'button'; b.setAttribute('aria-label', [t.name, t.gift, t.lack].filter(Boolean).join('. '));
+    const t = T[o.id], b = make('button', 'sleeper', `left:${x0 + (flat ? i * (w + gap) : 0)}px;top:${y0 + (flat ? 0 : i * (h + gap))}px;width:${w}px;height:${h}px`), man = new Effigy(...cut[i], { side: 1, foot: flat ? 0.94 : 0.8, seed: 3 + i }).light(0), left = man.css.w + (flat ? 4 : 10), box = make('div', 'words', `left:${left}px;right:4px`); b.type = 'button'; b.setAttribute('aria-label', [t.name + '.', t.gift, t.lack].filter(Boolean).join(' '));
     const wide = w - left - 4, big = flat || tight ? 27 : 32, long = list.some((q) => T[q.id].name.length * big * 0.5 > wide), name = new Word(t.name, { face: 'small', left: true, size: long ? big - 6 : big, width: wide, seed: o.id.length + 3, worn: 0.25 }), says = [new Say(t.gift, 'gift'), ...(t.lack ? [new Say(t.lack, 'lack')] : [])]; box.append(name.el, ...says.map((s) => s.el)); b.append(man.el, box); page.append(b);
     return { id: o.id, b, man, name, says, box, k: 0, on: 0, to: 0 };
   });
