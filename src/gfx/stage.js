@@ -340,7 +340,7 @@ export class Stage {
   async restore() {
     this.packer.start(); const from = new Map();
     await Promise.all([this.kit && this.kit.restore(), ...this.again.map((f) => f(from))]);
-    this.polar.texture.needsUpdate = true; this.polarFire.texture.needsUpdate = true;
+    this.fine?.lost(); this.polar.texture.needsUpdate = true; this.polarFire.texture.needsUpdate = true;
     this.fine?.arrived(); if (this.decals.restore) this.decals.restore();
     await this.warm();
   }
