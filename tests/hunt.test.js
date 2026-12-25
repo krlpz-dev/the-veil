@@ -83,6 +83,14 @@ test('he leaves with them on his heels: they are there again, as he left them; b
   assert.equal(c.missing, lost, 'what was cut off does not grow back'); assert.ok(Math.abs(c.hp - a.maxHp * 0.6) < 0.01); assert.equal(d.weapon, 'hache'); goTo(g, 'boss'); assert.equal(H.state, 'wait'); assert.equal(H.pack.length, 0); g.dispose();
 });
 
+test('by the fire those who wait have a body, they are nobody to fight, and they keep him from nothing', () => {
+  const g = place('silence', { generateZone }), H = g.run.hunt; H.state = 'on'; H.follow = () => { H.pack = [{ type: 'frais' }, { type: 'ancien' }, { type: 'gueux' }]; }; goTo(g, 'feu'); const { hero, build, director } = g.ctx, W = H.watchers.list, f = g.run.fires.list[0]; hero.auto = null; hero.light = 0.3; hero.place(f.x, f.z + 3.5, Math.PI); run(g, 2);
+  assert.equal(H.state, 'outside'); assert.equal(W.length, 3, 'one for each of them'); assert.equal(g.ctx.enemies.length, 0); assert.equal(director.engaged, 0);
+  for (const e of W) { assert.equal(e.body.faint, 0, 'all of him is there'); assert.ok(e.body.dusk > 0.2 && e.body.edge > 0.5, 'black, with a line round him'); assert.ok(Math.hypot(e.x - build.entry.x, e.z - build.entry.z) < 3); for (const o of W) assert.ok(o === e || Math.hypot(o.x - e.x, o.z - e.z) > 0.7); }
+  hero.place(W[0].x, W[0].z, 0); run(g, 0.2); assert.equal(W[0].body.faint, 1, 'nobody is there for whoever goes and looks'); hero.place(f.x, f.z + 1.9, Math.PI); let sat = false; run(g, 10, () => { sat ||= !!g.run.fires.sat; }); assert.ok(sat, 'he sits down'); assert.ok(hero.light > 0.9, 'he sits down and gets his life back'); assert.equal(W[0].body.faint, 0);
+  goTo(g, 'silence'); assert.equal(H.watchers.list.length, 0, 'they do not stay behind'); g.dispose();
+});
+
 test('when all of them are down it is quiet again, for less long each time it looks harder', () => {
   const g = place(), H = g.run.hunt, left = {}; for (const l of [1, 9]) { g.ctx.hero.place(0, 0, Math.PI); g.run.t = 30; H.reset(3); g.run.regard.reset(l); H.left = 0.05; H.muster = () => [{ type: 'frais', weak: true }]; run(g, 9); assert.equal(H.state, 'on'); for (const e of here(g)) e.perish(0, 1, 1, 'spent'); run(g, 0.2); assert.equal(H.state, 'wait'); left[l] = H.left; }
   assert.ok(left[1] > 80 && left[9] < 70 && left[9] > 35, JSON.stringify(left)); g.dispose();

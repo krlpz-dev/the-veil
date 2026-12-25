@@ -6,6 +6,7 @@ import { RISE } from '../data/climb.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WAY } from '../data/weapons.js';
 import { Habit } from './habit.js';
+import { Outside } from './outside.js';
 
 // The longer it looks at him, the more it sends after him: from behind, by the way he came, blackened by what sent them.
 // Nothing falls out of the air. The birds leave, the country stops talking, the black comes up over the ground from where they will come, and a few seconds later they are there.
@@ -39,12 +40,12 @@ const TOOLS = ['serpe', 'gourdin', 'fourche', 'beche', 'troncon', 'serpe', 'gour
 
 export class Hunt {
   constructor(run) {
-    this.run = run; this.ctx = run.ctx; this.habit = new Habit(); this.reset(1);
+    this.run = run; this.ctx = run.ctx; this.habit = new Habit(); this.watchers = new Outside(run.ctx); this.reset(1);
     const on = (n, f) => this.ctx.bus.on(n, f.bind(this)); this.off = [on('phase', this.watch), on('hit', this.felt), on('ward', this.met)];
   }
-  dispose() { for (const f of this.off) f(); }
+  dispose() { for (const f of this.off) f(); this.watchers.clear(); }
   // A new life. seed: of the run, so that the same life is hunted by the same ones.
-  reset(seed) { this.rng = makeRng(hash(seed, 83)); this.state = 'wait'; this.left = FIRST * this.rng.range(0.9, 1.15); this.k = 0; this.n = 0; this.pack = []; this.gap = 0; this.waited = 0; this.other = null; this.wait = null; this.told = false; this.shown = 0; this.quiet = 0; this.lost = false; this.mute = 0; this.habit.reset(); }
+  reset(seed) { this.watchers.clear(); this.rng = makeRng(hash(seed, 83)); this.state = 'wait'; this.left = FIRST * this.rng.range(0.9, 1.15); this.k = 0; this.n = 0; this.pack = []; this.gap = 0; this.waited = 0; this.other = null; this.wait = null; this.told = false; this.shown = 0; this.quiet = 0; this.lost = false; this.mute = 0; this.habit.reset(); }
   // How many of his gestures they can keep in mind.
   get mind() { return this.run.regard.level > 4 ? 2 : 1; }
   // His arm goes up. Those who know this one put something in the way.
@@ -152,20 +153,16 @@ export class Hunt {
     this.near = on.length > 0; this.pack = [...on, ...(this.state === 'on' || black ? [] : this.pack)].slice(0, MOST); this.lost = black && !on.length;
   }
   enter(build) {
-    if (this.state === 'wait') return;
+    this.watchers.clear(); if (this.state === 'wait') return;
     if (!this.pack.length || build.kind === 'boss' || this.run.node?.rare) { this.state = 'wait'; this.left = Math.max(this.left, this.lost ? this.rest() : 30); this.pack = []; this.run.omens.sign(0); return; }
     const e = build.entry; this.fetch(); this.waited = 0; this.other = null; this.cried = true;
     if (build.kind === 'feu') { this.state = 'outside'; if (!this.told) { this.told = true; this.line = null; this.say = 4.5; } return; }
     this.state = 'sign'; this.k = this.near ? 0.35 : Math.min(this.k, 0.3); this.run.omens.sign(this.k, e.x, e.z);
   }
-  // Every picture. By the fire one only sees their eyes.
+  // Every picture. By the fire they are only shapes, and their eyes (outside.js).
   show(real) {
-    if (this.state !== 'outside') return; const { build, stage } = this.ctx, fx = stage?.fx, e = build?.entry; if (!fx?.eyes || !e) return;
+    if (this.state !== 'outside') { if (this.watchers.of) this.watchers.clear(); return; } const e = this.ctx.build?.entry; if (!e) return;
     if (this.say > 0 && (this.say -= real) <= 0) this.run.lines.say(HUNT.fire, 3, 'low', 3);
-    this.pack.forEach((s, i) => {
-      const big = ENEMIES[s.type].big ? 1.5 : 1, x = e.x + (((i * 2 + 1) % MOST) - 2) * 0.95 + Math.sin(this.run.t * 0.31 + i * 2) * 0.12, y = (1.55 + 0.12 * Math.sin(i * 5)) * big, z = e.z + 0.5 + (i % 2) * 0.9;
-      A.x = x - 0.036 * big; B.x = x + 0.036 * big; A.y = B.y = y; A.z = B.z = z; fx.eyes('outside' + i, A, B, 1, 1);
-    });
+    this.watchers.shows(this.pack, e, real);
   }
 }
-const A = { x: 0, y: 0, z: 0 }, B = { x: 0, y: 0, z: 0 };

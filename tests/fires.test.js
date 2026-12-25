@@ -65,7 +65,7 @@ test('every weapon: what has no place on him lies on the ground while he sits, a
 });
 
 test('not while somebody is near, nor where there is no room: it stays his', () => {
-  const g = alone(), { hero, input, director } = g.ctx; Object.defineProperty(director, 'engaged', { value: 1, configurable: true }); input.sim.use(0); run(g, 0.3); assert.ok(g.run.playing && held(g, 'campfire')); assert.equal(said(g, texts.UI.near), 1); assert.equal(all(g).length, 0); delete director.engaged; assert.equal(director.engaged, 0); void hero; g.dispose();
+  const g = alone(), { hero, input, director } = g.ctx; Object.defineProperty(director, 'pressing', { value: 1, configurable: true }); input.sim.use(0); run(g, 0.3); assert.ok(g.run.playing && held(g, 'campfire')); assert.equal(said(g, texts.UI.near), 1); assert.equal(all(g).length, 0); delete director.pressing; assert.equal(director.pressing, 0); void hero; g.dispose();
   const walls = (b) => { for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; b.solids.push({ x: Math.sin(a) * 1.1, z: Math.cos(a) * 1.1, r: 0.2 }); } }, n = alone({ more: walls }); n.ctx.input.sim.use(0); run(n, 0.3); assert.ok(n.run.playing && held(n, 'campfire')); assert.equal(said(n, texts.UI.ground), 1); n.dispose();
 });
 
@@ -77,7 +77,7 @@ test('disturbed before the wood is down he still has it; after that it stays the
 
 test('somebody comes: he is up at once, and the fire is still there afterwards', () => {
   const g = alone(), { hero, input, director } = g.ctx; input.sim.use(0); until(g, () => pose(g) === 'camp_rest', 7); run(g, 3.5); const e = director.add({ type: 'frais', x: hero.x + 7, z: hero.z, yaw: -Math.PI / 2, group: 'one', trigger: 'sight' }); director.cleared = false; e.brain.step = () => {}; run(g, 0.2); e.suspect?.(hero); e.woken?.(hero); e.aware = true; run(g, 0.2);
-  Object.defineProperty(director, 'engaged', { value: 1, configurable: true }); until(g, () => g.run.playing, 0.9); assert.ok(!g.run.fires.sat && !hero.body.lies); input.sim.line(1, 0, 100); run(g, 0.15); assert.notEqual(hero.phase, 'free', 'he strikes'); delete director.engaged; g.scorch(e, 99); run(g, 2);
+  Object.defineProperty(director, 'pressing', { value: 1, configurable: true }); until(g, () => g.run.playing, 0.9); assert.ok(!g.run.fires.sat && !hero.body.lies); input.sim.line(1, 0, 100); run(g, 0.15); assert.notEqual(hero.phase, 'free', 'he strikes'); delete director.pressing; g.scorch(e, 99); run(g, 2);
   assert.ok(taps(g, all(g)[0]), 'and back again'); until(g, () => pose(g) === 'camp_rest', 5); g.dispose();
 });
 
@@ -104,4 +104,11 @@ test('taken away from it, or killed beside it, nothing of it stays with him', ()
 
 test('the first time one burns near him he is told that he can sit there', () => {
   const g = alone({ meta: { ...known, hints: { ...known.hints, fire: false } }, kind: 'solitude' }), { hero, ui } = g.ctx; g.run.first.begin(); const f = g.run.fires.puts('fire 1 1', 3, 1.5); g.run.fires.lights(f); run(g, 5); assert.equal(ui.log.filter((l) => l === 'hint:fire').length, 1); assert.ok(taps(g, f)); until(g, () => !g.run.playing, 4); run(g, 0.3); assert.ok(g.ctx.meta.hints.fire, 'he knows it now'); void hero; g.dispose();
+});
+
+test('somebody far away does not keep him from his fire; somebody near does, and he is told', () => {
+  const g = alone(), { hero, director } = g.ctx; let at = 12; const e = director.add({ type: 'ancien', x: 0, z: 12, trigger: 'hunt' }), holds = () => { e.x = hero.x; e.z = hero.z + at; e.frozen = true; };
+  g.run.fires.lays(g.ctx.things.get('quick0')); until(g, () => { holds(); return g.run.fires.sat; }, 12); assert.ok(director.engaged > 0 && director.pressing === 0); run(g, 3, holds); assert.ok(hero.light > 0.9);
+  at = 5; run(g, 2, holds); assert.ok(!g.run.fires.sat, 'he is up again'); assert.equal(said(g, texts.UI.near), 0); taps(g, all(g)[0].mark); run(g, 0.2, holds); assert.equal(said(g, texts.UI.near), 1); assert.ok(!g.run.fires.sat);
+  at = 1.5; run(g, 6, holds); taps(g, all(g)[0].mark); assert.equal(said(g, texts.UI.near), 1, 'not in the middle of a fight'); g.dispose();
 });
