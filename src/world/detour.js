@@ -1,6 +1,6 @@
 // A way beside the way. Some places are wider than the others (node.wide, src/world/plan.js): a path leaves the road, goes round something and stops. Whoever has the time to follow it always finds something at its end:
 // the way down to what is under the ground (donjon.js), or a chest, and somebody who had got there before him.
-//   d.detour  { x, z, k, cache }   its end; k: on which side of the way (-1, 1); cache: what lies there, as in marks.caches
+//   d.detour  { x, z, k, cache }   its end; k: on which side of the way (-1, 1); cache: what lies there, as in marks.caches; way: the path itself, which leads nowhere: whoever walks through the place (build.lanes) does not know it
 import { hash, makeRng } from '../core/rng.js';
 import { WIDE } from '../data/dungeons.js';
 
@@ -13,7 +13,7 @@ export function detour(d, C) {
     const v = Math.min(long, 10) - (Math.hypot(q.x - C.x, q.z - C.z) < C.r + 0.5 ? 2 : 0) + r.next() * 3; if (!best || v > best.v) best = { v, x, z, q, k };
   }
   if (!best) return; const { x, z, q, k } = best, m = r.sign() * r.range(0.5, 1.3), at = (u, o = 0) => [q.x + (x - q.x) * u, q.z + (z - q.z) * u + o], s = 1 - 1.5 / Math.hypot(x - q.x, z - q.z);
-  d.lane([[q.x, q.z, 1.6], [...at(0.3, m), 1.6], [...at(0.62, m * 0.4), 1.75], [...at(s), 2.9]]); d.detour = { x, z, k }; d.limit += 14;
+  d.lane([[q.x, q.z, 1.6], [...at(0.3, m), 1.6], [...at(0.62, m * 0.4), 1.75], [...at(s), 2.9]]); d.detour = { x, z, k, way: d.lanes.at(-1) }; d.limit += 14;
 }
 // What is at the end of it when there is nothing under the ground.
 export function ends(d) {

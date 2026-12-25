@@ -11,7 +11,7 @@ import { ruines } from './ruines.js';
 import { cour } from './cour.js';
 import { trader } from './trader.js';
 import { settles } from './donjon.js';
-import { SKINS } from '../data/dungeons.js';
+import { KINDS, SKINS } from '../data/dungeons.js';
 import { garrison } from './garrison.js';
 import { caches, casket } from './caches.js';
 
@@ -26,6 +26,7 @@ export function generateZone(node, meta = {}) {
   const n = { depth: 0, step: STEP[biome][kind] ?? 3, exits: undefined, ...node, biome, kind, seed: (node.seed ?? hash(1, 2)) >>> 0 };
   if (!n.exits) n.exits = kind === 'boss' ? [] : [{ side: 'only', next: 'solitude', to: null }];
   if (SKINS[n.scene] === biome && !n.dungeon) Object.assign(n, { rare: 'donjon', deep: 1, dungeon: { skin: n.scene, size: 'petit', floors: 1, vault: false } });      // somebody only wants to look at it
+  if (n.rare || !KINDS.includes(kind)) n.wide = n.below = undefined;            // a rare place, or a fire, is what it is, whatever it stands in for
   const d = BUILD[biome](n, meta);
   settles(d); if (n.trader) trader(d);
   if (!d.quiet) { garrison(d); if (!d.marks.donjon) caches(d); casket(d); }       // quiet: somebody lives there. Nobody else comes, and nothing lies about

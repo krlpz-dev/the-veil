@@ -39,7 +39,7 @@ test('from the next place on a stone lies before every way out, with as many str
     const g = starts(makeGame({ meta: known }), { seed, biome }), { strokes } = g.run; g.god = true; g.run.views.asks = () => {}; assert.ok(!strokes.on && !strokes.list.length); strokes.follows();
     for (let i = 0; i < 3; i++) {
       const e = g.ctx.build.exits[i % g.ctx.build.exits.length], s = strokes.list.find((q) => q.exit === e), was = g.ctx.build; g.run.leave(e); await settle(g, 14, () => g.ctx.build === was || g.run.leaving || !g.run.playing); assert.notEqual(g.ctx.build, was, `${biome} ${seed}`); g.run.hunt.left = Infinity; const { build } = g.ctx;
-      if (s) { assert.equal(build.spawns.filter((q) => !q.still).length, s.n, `${biome} ${seed}: ${build.biome} ${build.kind}`); many.add(s.n); } assert.equal(strokes.list.length, build.exits.length, `${biome} ${seed}: every way out has its own`);
+      if (s) { assert.equal(build.spawns.filter((q) => !q.still).length, s.n, `${biome} ${seed}: ${build.biome} ${build.kind}`); many.add(s.n); } assert.equal(strokes.list.length, build.exits.filter((q) => !q.trail).length, `${biome} ${seed}: every way out has its own`);
       for (const q of strokes.list) { stones++; const { exit } = q, d = Math.hypot(q.x - exit.x, q.z - exit.z); assert.ok(d > 1.3 && d < 5.4, `${d} metres from the way out`); assert.ok(onFloor(q.x, q.z, g.ctx.world)); for (const o of strokes.list) assert.ok(o === q || Math.hypot(o.x - q.x, o.z - q.z) >= 1.5, 'one does not take one for the other'); }
     }
     g.dispose();

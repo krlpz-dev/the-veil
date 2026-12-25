@@ -31,7 +31,7 @@ test('whatever goes down leads somewhere: no stairs, no hole in the rock is only
 
 test('a wider place has a way beside the way, and something at its end', () => {
   const bad = []; let had = 0, n = 0; for (const biome of WIDE.lands) for (const kind of KINDS) for (let s = 1; s <= 6; s++) {
-    const node = { biome, kind, seed: s * 104729, step: 4, place: 5, exits: TWO.slice(0, 1 + (s % 2)) }, z = generateZone({ ...node, wide: true }), can = walks(z), say = `${biome} ${kind} ${s} ${z.scene}: `, end = z.lanes.length > node.exits.length && z.lanes.at(-1).at(-1); n++; if (z.bounds.maxX * 2 < 23) bad.push(say + 'not wider'); for (const e of z.exits) if (!can(e, e.r)) bad.push(say + 'shut'); if (!end) continue; had++;
+    const node = { biome, kind, seed: s * 104729, step: 4, place: 5, exits: TWO.slice(0, 1 + (s % 2)) }, z = generateZone({ ...node, wide: true }), can = walks(z), say = `${biome} ${kind} ${s} ${z.scene}: `, end = z.detour; n++; if (z.bounds.maxX * 2 < 23) bad.push(say + 'not wider'); for (const e of z.exits) if (!can(e, e.r)) bad.push(say + 'shut'); if (!end) continue; had++; if (z.lanes.some((l) => Math.hypot(l.at(-1)[0] - end[0], l.at(-1)[1] - end[1]) < 3)) bad.push(say + 'the others are sent there');
     if (!can({ x: end[0], z: end[1] })) bad.push(say + 'the end is out of reach'); const c = z.marks.caches?.[0]; if (!z.marks.below && !(c && Math.hypot(c.x - end[0], c.z - end[1]) < 4 && can(c, 1))) bad.push(say + 'nothing at the end of it');
   }
   assert.deepEqual(bad, []); assert.ok(had / n > 0.9, `${had} of ${n}`);

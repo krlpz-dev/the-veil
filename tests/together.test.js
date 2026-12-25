@@ -74,3 +74,11 @@ test('the guards’ tower and the small white cairn: what is done to a stone is 
     await till(h, 6, 'T.game.run.proud.bare'); await till(h, 4, 'T.game.run.proud.down && T.game.run.proud.her.aware');
   });
 });
+
+test('under the ruins: both of them go down, find the same rooms and one chest between them, and come up at the same place', () => there(2, "T.game.run.at = 'ruines_escalier'; T.ctx.hero.unseen = 1e9;", async (h, [a, b]) => {
+  const go = async (p, which) => { const n = await a.do('return T.ctx.net.epoch'); await all(h, `T.ctx.director.leave(); T.ctx.hero.auto = null; const x = T.ctx.build.exits.find((e) => ${which}), o = T.ctx.hero; o.x = o.body.x = x.x; o.z = o.body.z = x.z`); await h.run(14, { until: both(h, `T.ctx.net.epoch > ${n} && T.game.run.playing && !T.ctx.hero.auto`) }); assert.ok(await both(h, `T.ctx.net.epoch === ${n + 1}`)()); };
+  await all(h, "Object.assign(T.ctx.build.marks.below, { skin: 'tombeau', size: 'moyen', floors: 2, vault: false })"); const up = await a.do('return T.game.run.onward(T.ctx.build.exits.find((e) => !e.trail)).next.id'), see = 'const { node, marks, zone } = T.ctx.build, n = T.game.run.node || node || zone?.node; return JSON.stringify([n?.id, n?.deep, marks.donjon])';
+  await go(a, 'e.trail'); let l = await all(h, see); assert.equal(l[0], l[1]); assert.match(l[0], /"last":false/); await go(b, 'e.trail'); l = await all(h, see); assert.equal(l[0], l[1]); assert.match(l[0], /"last":true/);
+  assert.equal(new Set(await all(h, "return T.game.run.marks.list.filter((m) => m.who === 'donjon').map((m) => m.uid).join()")).size, 1);
+  await go(a, '!e.trail && !e.back'); assert.deepEqual(await all(h, 'return !!T.ctx.build.marks.donjon'), [false, false]); assert.deepEqual(await all(h, 'return T.game.run.node?.id ?? null'), [up, up]);
+}));
