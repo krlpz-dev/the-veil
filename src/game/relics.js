@@ -18,6 +18,7 @@ export class Relics {
   }
 
   reset() {
+    this.more = 0;                                                               // what somebody has added to his light, for as long as he lives (surgeon.js)
     this.own.clear(); this.gifts = []; this.guards = covers([]); this.iron = []; this.chilled = new WeakSet(); this.clearFires(); this.grace = 0; this.ring = 0; this.struck = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1; this.blows = this.beads = 0; this.spared = this.died = false; this.all = new Set(); this.sick.length = this.cold.length = 0; this.colds = this.crow = 0; this.oath = this.turned = this.hushed = false;
     this.apply();
   }
@@ -45,7 +46,7 @@ export class Relics {
   apply() {
     const h = this.ctx.hero, g = this.ctx.growth, k = (path) => (g ? g.factor(path) : 1); let max = 1;
     for (const id of this.own) max += RELICS[id].light || 0;
-    this.maxLight = max = Math.max(0.2, max - (this.ctx.wounds?.less ?? 0));                                                                 // what is open on him (wounds.js)
+    this.maxLight = max = Math.max(0.2, max - (this.ctx.wounds?.less ?? 0) + (this.more || 0));                                                                 // what is open on him (wounds.js)
     if (!h) return;
     h.lungs = (this.has('dent') ? 0.7 : 1) * k('breath'); h.force = (this.has('corde') ? 1.35 : 1) * k('strength'); h.dexterite = (this.has('aiguille') ? 1.35 : 1) * k('dexterity');
     h.mods.sight = (this.has('meche') ? 0.65 : 1) * (g?.seen ?? 1); h.mods.bite = this.helmet || this.cameo || this.owed ? 0 : g?.bite ?? 1;   // the helmet takes the whole bite, once
@@ -65,6 +66,7 @@ export class Relics {
     const m = this.m;
     if (!act.forced && this.forced) { act.forced = true; if (this.ring > 0) this.ring = 0; else { this.grace--; this.ctx.bus.emit('grace', { left: this.grace }); } }
     m.dmg = (act.charged ? 1.25 : 1) * (echo ? 0.4 : 1) * (this.ctx.growth?.dmg(target, act) ?? 1) * (this.has('chapelet') ? 1 + Math.min(BEAD[1], BEAD[0] * this.beads) : 1);
+    m.dmg *= this.ctx.run?.quests?.by.company.blow(hero.weaponDef) ?? 1;
     if (target.alive) { if (this.has('doigt') && target.hp < target.maxHp * AXE[0]) m.dmg *= AXE[1]; const { lone } = hero.weaponDef || {}; if (lone && this.alone(target)) m.dmg *= lone; }
     m.forceTrue = act.forced; m.void = this.has('page'); m.echo = echo; m.stun = 0; m.reply = hero.reply > 0;
     return m;

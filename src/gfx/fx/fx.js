@@ -12,6 +12,7 @@ import { Beams } from './beams.js';
 import { Souls } from './souls.js';
 import { Crows } from './crows.js';
 import { Rats } from './rats.js';
+import { Shades } from './shade.js';
 import { Moths } from './moths.js';
 import { Flock } from './flock.js';
 import { Voids } from './void.js';
@@ -38,7 +39,7 @@ const within = (p, x, z) => { let on = false; for (let a = 0, c = p.length - 1; 
 export class Fx {
   constructor(stage) {
     this.stage = stage; this.time = 0; this.wind = 0.4; this.biome = 'foret'; this.land = BIOMES.foret;
-    this.parts = new Particles(600); this.batch = new Batch(2000); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.drift = new Drift(); this.beams = new Beams(); this.souls = new Souls(this); this.voids = new Voids(); this.field = new Field(); this.black = new Black(); this.black.flames = this.flames; this.flock = new Flock(stage); this.crows = new Crows(); this.rats = new Rats(); this.moths = new Moths(); this.rift = new Rift(stage);
+    this.parts = new Particles(600); this.shades = new Shades(); this.batch = new Batch(2000); this.trails = new Trails(); this.flames = new Flames(); this.mist = new Mist(); this.smoke = new Smoke(); this.drift = new Drift(); this.beams = new Beams(); this.souls = new Souls(this); this.voids = new Voids(); this.field = new Field(); this.black = new Black(); this.black.flames = this.flames; this.flock = new Flock(stage); this.crows = new Crows(); this.rats = new Rats(); this.moths = new Moths(); this.rift = new Rift(stage);
     this.parts.onLand = (i, vx, vy, vz) => this._land(i, vx, vy, vz);
     this.struck = { x: 0, y: 0, z: 0, t: 9 };                                   // where the last true blow went in, and how long ago
     this.glintsN = 0; this.gl = Array.from({ length: GLINTS }, () => ({ on: false, x: 0, y: 0, z: 0, size: 1, t: 0, dur: 0.12, kind: 0, rot: 0 }));
@@ -48,7 +49,7 @@ export class Fx {
     this.late = Array.from({ length: 12 }, () => ({ t: 0, x: 0, z: 0, size: 0, stretch: 1, angle: 0, kind: 0 }));
     this.cut = { x: 1, y: 0, z: 0, n: -1, side: 1 }; this.frame = 0;
     this.motes = new Float32Array(64 * 5); for (let i = 0; i < this.motes.length; i++) this.motes[i] = R();
-    const s = stage?.scene; if (s) s.add(this.mist.mesh, this.smoke.mesh, this.drift.mesh, this.beams.mesh, this.flames.mesh, this.trails.mesh, this.batch.mesh, this.crows.mesh, this.rats.mesh, this.moths.mesh, this.flock.mesh);
+    const s = stage?.scene; if (s) s.add(this.shades.mesh, this.mist.mesh, this.smoke.mesh, this.drift.mesh, this.beams.mesh, this.flames.mesh, this.trails.mesh, this.batch.mesh, this.crows.mesh, this.rats.mesh, this.moths.mesh, this.flock.mesh);
   }
   resize(w, h) { this.batch.uniforms.uRes.value.set(w, h); }
   build(zone) {
@@ -67,7 +68,7 @@ export class Fx {
     }
     lights.forEach((l, i) => { if (!own[i] && !l.far && l.kind !== 'candles' && l.kind !== 'embers') for (const [x, y, z, s] of [[0, l.y ?? 0, 0, l.size ?? 1], ...(l.also ?? [])]) this.flames.add(l.x + x, y, l.z + z, s, FIRE[l.kind] ? l.kind : 'torch', i); });      // also: what else burns there, [metres to the side, height, metres towards us, how large]
   }
-  clear() { this.lures.clear(); this.parts.clear(); this.trails.clear(); this.souls.clear(); this.voids.clear(); this.field.clear(); this.black.clear(); this.crows.clear(); this.rats.clear(); this.moths.clear(); this.rift.close(); for (const g of this.gl) g.on = false; for (const s of this.sp) s.on = false; for (const q of this.late) q.t = 0; }
+  clear() { this.shades.clear(); this.lures.clear(); this.parts.clear(); this.trails.clear(); this.souls.clear(); this.voids.clear(); this.field.clear(); this.black.clear(); this.crows.clear(); this.rats.clear(); this.moths.clear(); this.rift.close(); for (const g of this.gl) g.on = false; for (const s of this.sp) s.on = false; for (const q of this.late) q.t = 0; }
   // Coarse map of where there is ground, so that blood and stones fall into the abyss instead of landing on it. An open grave takes them too.
   _floor(zone) {
     const f = zone?.floor, b = zone?.bounds, holes = zone?.holes; if (!f?.abyss || !b) { this.parts.floorAt = holes ? (x, z) => (holes.some((p) => within(p, x, z)) ? -Infinity : 0) : null; return; }

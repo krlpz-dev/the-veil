@@ -103,6 +103,7 @@ function paper(burnt) {
 }
 const PAPER = [0.33, 0.29, 0.215], WRITTEN = [0.245, 0.212, 0.155], BROWN = [0.15, 0.095, 0.05], CHAR = [0.018, 0.015, 0.013], TIN = [0.2, 0.205, 0.21], SHINE = [0.36, 0.365, 0.37], BREW = [0.03, 0.022, 0.016], GLASS = [0.3, 0.34, 0.35];
 const MAKE = {
+  bow: () => { const g = bone((t) => { const u = t * 2 - 1; return [0, u * 0.72, 0.03 + 0.2 * (1 - u * u) - 0.16 - (Math.abs(u) > 0.86 ? (Math.abs(u) - 0.86) * -0.5 : 0)]; }, (t) => 0.019 - 0.011 * Math.abs(t * 2 - 1), 16, 6, [], [], STICK); bone((t) => [0, t * 1.42 - 0.71, -0.125], () => 0.0035, 1, 4, ...g, LINEN); return shape(...g); },
   leaf: () => shape(...paper(1)), leaf_b: () => shape(...paper(-1)),
   // tin, with something dark in it
   cup: () => { const g = wheel([[0, 0, TIN], [0.034, 0, TIN], [0.037, 0.006, TIN], [0.036, 0.066, TIN], [0.040, 0.074, SHINE], [0.036, 0.074, SHINE], [0.034, 0.058, TIN], [0, 0.058, BREW]], 10); bone((t) => [0.036 + 0.026 * Math.sin(t * 3.1416), 0.016 + t * 0.044, 0], () => 0.0045, 6, 4, ...g, TIN); return shape(...g); },

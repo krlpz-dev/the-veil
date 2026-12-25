@@ -51,6 +51,27 @@ export const ENEMIES = {
     },
     voice: 'flayed',
   },
+  // He was in the second row. His arrow falls where one is going to be: game/ai/archer.js.
+  archer: {
+    of: 'gueux', char: 'gueux', height: 1.8, hp: 1, walk: 0.85, run: 1.3, slow: 1.2, gaits: [1.5, 2.4], acc: 12, brake: 20, turn: 4.6, radius: 0.31, mass: 0.95, poise: 0, sight: 10.5, fov: 1.2, ears: 1.3, budget: 1.6, holds: 'bow',
+    blows: { claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.5, hit: 0.14, end: 0.75, step: 0.6, bite: 0.24, dmg: 0, hands: 'R', tell: 0.26 }, lunge: { near: 1.7, far: 2.2, reach: 2, wind: 0.6, hit: 0.3, end: 1, step: 1.4, bite: 0.28, dmg: 0, hands: 'both', tell: 0.28, leap: true } },
+    voice: 'flayed',
+  },
+  // He carries the banner. A sword broken a hand from the guard in the other one, and no wish to use it.
+  etendard: {
+    of: 'gueux', char: 'gueux', height: 1.86, hp: 1.8, walk: 0.8, run: 1.15, slow: 1.2, gaits: [1.5, 2.4], acc: 9, brake: 18, turn: 4.2, radius: 0.33, mass: 1.2, poise: 1, sight: 9, fov: 1.3, ears: 1, budget: 2.2, banner: true, weapons: ['troncon'], wears: ['plate'],
+    habits: { troncon: { loops: 'short', quick: 'hack', then: 0.2, end: 1.1, hack: [0, 2, 1] } },
+    blows: { claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.5, hit: 0.14, end: 0.7, step: 0.6, bite: 0.3, dmg: 0, hands: 'R', tell: 0.26 }, lunge: { near: 1.7, far: 2.6, reach: 2.3, wind: 0.6, hit: 0.3, end: 1, step: 1.8, bite: 0.34, dmg: 0, hands: 'both', tell: 0.28, leap: true }, hack: { near: 0, far: 2, reach: 1.4, wind: 0.55, hit: 0.14, end: 0.75, step: 0.7, bite: 0.4, dmg: 0.8, tell: 0.28 } },
+    voice: 'flayed',
+  },
+  // One of those who had a hand on the pole (game/company.js). They follow whoever has taken it, and nothing he does harms them: game/ai/compagnon.js.
+  compagnon: {
+    of: 'ancien', char: 'ancien', height: 1.86, hp: 2.2, walk: 1.5, run: 2.6, slow: 1, acc: 9, brake: 14, turn: 5, radius: 0.33, mass: 1.15, poise: 2, sight: 10, fov: 3, ears: 1, budget: 0, friend: true, trails: true, duels: 0.75,
+    weapons: ['epee_rouillee'], wears: ['helm', 'plate', 'greave', 'bracer'], tint: [0.34, 0.35, 0.4],
+    habits: { epee_rouillee: { range: 2.4, back: 1, end: 1.35, slash: [0, 2.3, 3], thrust: [1.7, 3.1, 1] } },
+    blows: { slash: { near: 0, far: 2.5, reach: 1.75, wind: 0.6, hit: 0.14, end: 0.8, step: 0.9, bite: 0.5, dmg: 1, tell: 0.3 }, thrust: { near: 1.2, far: 3.3, reach: 2.3, wind: 0.6, hit: 0.12, end: 0.75, step: 1.3, bite: 0.5, dmg: 1, tell: 0.3 } },
+    voice: 'bone', mute: true,
+  },
   // What he holds was nailed somewhere. Two slow blows, wide, then from above, and it breaks: what is left is a stake. game/ai/planche.js.
   planche: {
     of: 'gueux', char: 'gueux', height: 1.82, hp: 1.35, walk: 0.85, run: 1.25, slow: 1.2, gaits: [1.5, 2.4], acc: 11, brake: 20, turn: 4.4, radius: 0.33, mass: 1.1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.8,
@@ -195,6 +216,16 @@ export const ENEMIES = {
       slam: { near: 0, far: 2.9, reach: 2.3, wind: 0.78, hit: 0.14, end: 1.05, step: 0.8, bite: 0.85, blast: 1.35, dmg: 3, hands: 'R', tell: 0.34 },
       sweep: { near: 1.2, far: 3.1, reach: 2.6, wind: 0.62, hit: 0.22, end: 0.95, step: 0.9, bite: 0.66, dmg: 1.4, hands: 'R', tell: 0.3 },
       charge: { near: 4, far: 10, reach: 7, wind: 0.7, hit: 0.9, end: 1.3, step: 7.2, bite: 0.8, dmg: 3, hands: 'both', tell: 0.36, leap: true, through: true },
+    },
+    voice: 'abom',
+  },
+  // There are several men in it. It is taller than the tents, and it goes through them: game/ai/colosse.js, game/siege.js.
+  colosse: {
+    char: 'gueux', shape: 'colosse', big: true, height: 3.9, hp: 9, walk: 0.85, run: 4.2, gaits: [2, 4.2], acc: 4, brake: 6, turn: 2.4, radius: 0.85, mass: 9, poise: 5, sight: 12, fov: 1.05, ears: 1.5, budget: 8, plows: true, stain: 0.35,
+    blows: {
+      slam: { near: 0, far: 3.7, reach: 3, wind: 1, hit: 0.16, end: 1.35, step: 0.9, bite: 0.8, blast: 1.7, dmg: 3, hands: 'R', tell: 0.42 },
+      sweep: { near: 1.6, far: 4, reach: 3.4, wind: 0.85, hit: 0.26, end: 1.2, step: 0.9, bite: 0.62, dmg: 1.6, hands: 'R', tell: 0.38 },
+      charge: { near: 5, far: 11, reach: 7, wind: 0.95, hit: 1, end: 1.6, step: 7, bite: 0.75, dmg: 3, hands: 'both', tell: 0.42, leap: true, through: true },
     },
     voice: 'abom',
   },

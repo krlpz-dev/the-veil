@@ -29,6 +29,12 @@ export const SHAPES = {
     long: { ...both({ Spine02: 1.08, Spine01: 1.1, Spine: 1.12, neck: 0.8, Head: 0.74, UpLeg: 1.04, Leg: 1.04 }), LeftArm: 1.3, LeftForeArm: 1.38, LeftHand: 1.34, RightArm: 1.1, RightForeArm: 1.12, RightHand: 1.1 },
     wide: { ...both({ Spine02: 1.12, Spine01: 1.2, Spine: 1.24, neck: 1.1, Head: 0.76, UpLeg: 1.12, Leg: 1.1 }), LeftShoulder: 1.3, LeftArm: 1.5, LeftForeArm: 1.62, LeftHand: 1.5, RightArm: 1.12, RightForeArm: 1.1, RightHand: 1.12 },
   },
+  // The same thing, to a whole rank of them.
+  colosse: {
+    size: 2.05, thin: 1, kg: 900, moves: 'abomination',
+    long: { ...both({ Spine02: 1.1, Spine01: 1.12, Spine: 1.14, neck: 0.7, Head: 0.5, UpLeg: 1.06, Leg: 1.02 }), LeftArm: 1.2, LeftForeArm: 1.24, LeftHand: 1.1, RightArm: 1.34, RightForeArm: 1.42, RightHand: 1.2 },
+    wide: { ...both({ Spine02: 1.16, Spine01: 1.18, Spine: 1.12, neck: 1, Head: 0.52, UpLeg: 1.05, Leg: 0.98 }), RightShoulder: 1.25, RightArm: 1.36, RightForeArm: 1.4, RightHand: 1.2, LeftArm: 1.08, LeftForeArm: 1.02 },
+  },
   // The arms have been pulled until the fingers touched the ground.
   longues: {
     size: 1.12, thin: 0.84, kg: 84, moves: 'frais',

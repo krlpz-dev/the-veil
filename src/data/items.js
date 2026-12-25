@@ -13,11 +13,13 @@ export const ITEMS = {
 };
 
 // What serves no purpose, and was in somebody's pocket all the same. Some of those one meets know one of them, and give something for it (`knows`, meets.js).
+//   quest   nobody has it in his pocket: it is asked for, or carried to somebody (src/data/quests.js)
 //   lands   it is only found there       of   only one of them has it on him (src/data/enemies.js)       worth   what it costs, for the few that are worth something (src/data/prices.js)
 export const TRINKETS = {
   horse: {}, spectacles: {}, letter: {}, whistle: {}, tally: {}, glove: {}, doll: {}, de: {}, cle: {}, dent_or: { worth: 21 },
   morceau_corde: { lands: ['ruines', 'falaises'] }, mortier_sec: { lands: ['crypte', 'ruines'] }, brique_mot: { lands: ['crypte', 'village'] }, sel: { lands: ['village', 'greve'] }, plume_blanche: { lands: ['falaises'] }, fleur_sechee: { lands: ['crypte'] }, osselet: { lands: ['crypte', 'cavernes'] }, coquillage: { lands: ['greve'] },
   ficelle: { of: 'creuseur' }, semelles: { of: 'rampant' }, sac_dents: { of: 'ramasseuse' },
+  ordre: { quest: true }, trousse: { quest: true },
 };
 
 // What makes a fire. Each of them is worth nothing alone. The day he has all three of them they become one thing (src/game/things.js), and he can put it on the ground and light it (src/game/fires.js).

@@ -29,7 +29,7 @@ function apart(G, kind, budget) {
 const RARE = [
   { make: digs, from: 2, often: 0.32, sure: 'pelle', where: /crypte/, kind: /solitude|meute|embuscade/ },
   { make: picks, from: 1, often: 0.42, where: /greve/, kind: /solitude|meute|embuscade/ },
-  { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|cavernes|ruines|cour/, kind: /solitude|meute/ },
+  { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|cavernes|camp|ruines|cour/, kind: /solitude|meute/ },
   { make: stumped, from: 2, often: 0.18, where: /./, kind: /solitude|meute|embuscade/ },
   { make: lord, from: 5, often: 0.09, where: /ruines|cour|falaises/, kind: /solitude/ },
   { make: chained, from: 3, often: 0.22, where: /crypte|cavernes|ruines|cour/, kind: /solitude|embuscade/ },

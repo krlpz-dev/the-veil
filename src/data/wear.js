@@ -115,12 +115,15 @@ export function somebody(rng) {
 // One of those who have scratched themselves to the bone, in what is left of his clothes. as: which ones, any if it is not said.
 export const FOLK = {
   plain: { top: 'shirt', legs: 'rags', cape: null }, worker: { top: 'jerkin', legs: 'rags', cape: null }, shawl: { top: 'shirt', legs: 'rags', cape: 'mantle' },
-  booted: { top: 'jerkin', legs: 'boots', cape: null }, reaper: { top: 'shirt', legs: 'rags', cape: 'hood' },
+  booted: { top: 'jerkin', legs: 'boots', cape: null }, soldier: { top: 'coat', legs: 'boots', cape: null }, reaper: { top: 'shirt', legs: 'rags', cape: 'hood' },
 };
+const VILLAGE = ['plain', 'worker', 'shawl', 'booted', 'reaper'];
 const FILTH = [[0.42, 0.4, 0.385], [0.33, 0.325, 0.325], [0.47, 0.43, 0.39], [0.37, 0.32, 0.3]], MUD = [[0.58, 0.56, 0.54], [0.46, 0.47, 0.48], [0.64, 0.57, 0.5]], NIGHT = [[0.36, 0.36, 0.38], [0.29, 0.28, 0.28], [0.44, 0.4, 0.37]], OPEN = [[1, 1, 1], [0.86, 0.8, 0.78], [0.66, 0.6, 0.6], [0.44, 0.41, 0.43]];      // the last one is turning black
+const ARMY = [[0.5, 0.44, 0.42], [0.42, 0.37, 0.36], [0.55, 0.47, 0.42]];                                 // what the rain has left of one colour
+export function soldier(rng, cape = false) { const l = villager(rng, 'soldier'), k = ARMY[Math.floor(rng.next() * ARMY.length)]; return { ...l, cape: cape ? 'mantle' : null, dyes: { ...l.dyes, top: k, cape: k, feet: [0.6, 0.58, 0.56] } }; }
 export function villager(rng, as = null) {
   const p = (l) => l[Math.floor(rng.next() * l.length)], hair = rng.next() < 0.3 ? 'hair_mane' : null;
-  return { flayed: true, hair, beard: null, ...FOLK[as || p(Object.keys(FOLK))], dyes: { skin: p(OPEN), shirt: p(FILTH), top: p(MUD), legs: p(MUD), cape: p(NIGHT), hair: p(MUD) } };
+  return { flayed: true, hair, beard: null, ...FOLK[as || p(VILLAGE)], dyes: { skin: p(OPEN), shirt: p(FILTH), top: p(MUD), legs: p(MUD), cape: p(NIGHT), hair: p(MUD) } };
 }
 // The one who sits beside the road (game/behind.js). One hardly sees that there is still a face.
 export const HOODED = { hair: null, beard: null, ...FOLK.reaper, dyes: { skin: [0.62, 0.6, 0.58], shirt: [0.3, 0.29, 0.29], legs: [0.34, 0.33, 0.33], cape: [0.3, 0.29, 0.29] } };

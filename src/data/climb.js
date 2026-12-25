@@ -20,5 +20,5 @@ export const harms = (c, bite) => Math.max(bite, Math.min(bite * (1 + RISE.bite 
 // Who comes on top of the others, by what he costs: whoever is alone there is not alone any more, and they do not all strike in the same way. from: the climb before which nobody meets him as one more; where: the countries he lives in.
 export const MORE = [
   { type: 'frais', cost: 1, often: 3 }, { type: 'frais_f', cost: 1.2, often: 3 }, { type: 'gueux', cost: 1.6, often: 4 }, { type: 'moignon', cost: 1.4, often: 2, from: 0.15 },
-  { type: 'bouclier', cost: 2, often: 3, from: 0.2 }, { type: 'courtisan', cost: 1.8, often: 4, from: 0.2, where: /cour/ }, { type: 'ancien', cost: 3, often: 4, from: 0.35 }, { type: 'garde', cost: 3.4, often: 3, from: 0.5, where: /ruines|cour|crypte/ }, { type: 'gueule', cost: 3.6, often: 2, from: 0.65 },
+  { type: 'archer', cost: 1.3, often: 5, where: /camp/ }, { type: 'bouclier', cost: 2, often: 3, from: 0.2 }, { type: 'courtisan', cost: 1.8, often: 4, from: 0.2, where: /cour/ }, { type: 'ancien', cost: 3, often: 4, from: 0.35 }, { type: 'garde', cost: 3.4, often: 3, from: 0.5, where: /ruines|cour|crypte|camp/ }, { type: 'gueule', cost: 3.6, often: 2, from: 0.65 },
 ];

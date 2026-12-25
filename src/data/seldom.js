@@ -47,6 +47,8 @@ export const PLACES = {
   loups: { land: 'foret', scene: 'loups', kind: 'meute' },                        // a pack, and what it has found: src/game/pack.js
   creuser: { land: 'crypte', scene: 'tombe', kind: 'solitude' },         // a man who digs a grave, and those his spade calls: src/game/digger.js
   vivants: { land: 'village', scene: 'vivants', kind: 'solitude' },     // two men who fight over an open chest: src/game/brawl.js
+  etendard: { land: 'camp', scene: 'etendard', kind: 'silence' },        // a banner, and every hand that was on it: src/game/company.js
+  machine: { land: 'camp', scene: 'machine', kind: 'solitude' },         // a loaded trebuchet, and what comes up the road: src/game/siege.js
   epee: { land: 'falaises', scene: 'epee', kind: 'solitude' },          // a noblewoman on her knees, and a second sword: src/game/duel.js
 };
 // The castle of the scholars (src/game/ledge.js): node.rare, and its four places in the order one walks through them.
