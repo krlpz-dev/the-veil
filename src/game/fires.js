@@ -42,7 +42,7 @@ export class Fires {
   // ---- he makes one --------------------------------------------------------------------------------------------------
   lays(t) {
     const { hero, director } = this.ctx, run = this.run; if (!run.playing || run.g.paused || !hero.alive || hero.phase !== 'free') return false;
-    const at = director.engaged > 0 ? null : this.room(); if (!at) { run.lines.say(director.engaged > 0 ? UI.near : UI.ground, 2, 'low', 4); return false; }
+    const near = director.pressing > 0, at = near ? null : this.room(); if (!at) { run.lines.say(near ? UI.near : UI.ground, 2, 'low', 4); return false; }
     run.script(this.kindles(at, t)); return true;
   }
   // Where there is room for it, an arm's length from him: rather to the side he looks at, and never on somebody, nor in a way out.
@@ -158,15 +158,15 @@ export class Fires {
     yield (dt) => { sat.t += dt; if (n < LIFE.length && sat.t > LIFE[n]) { n++; if (hero.light < relics.maxLight - 0.005) { run.g.juice.souls({ x: f.x, z: f.z }, SHARE, 5); this.ctx.stage.fx.embers({ x: f.x, y: 0.4, z: f.z }, 5); } } return sat.t > GIVES || !on(); };
     if (on() && !f.made && !f.given && run.marks.reaches(f.i)) { f.given = true; yield 0.05; if (run.marks.has(f.i)) { run.marks.empties(f.i); yield* run.marks.offers(offer(run, 1, { weapon: 0.35 }), f); this.looks(f); this.rested = false; this.lies(); } }
     yield () => !on();
-    if (!hero.alive || hero.phase !== 'free') return; const up = set.get('camp_up').def.marks.end, fast = director.engaged > 0; let t = 0; this.sat = null; hero.gaze = null; anim.pose('camp_up', { from: 0, loop: false, blend: 0.16, ends: true, rate: fast ? 1.5 : 1 });
+    if (!hero.alive || hero.phase !== 'free') return; const up = set.get('camp_up').def.marks.end, fast = director.pressing > 0; let t = 0; this.sat = null; hero.gaze = null; anim.pose('camp_up', { from: 0, loop: false, blend: 0.16, ends: true, rate: fast ? 1.5 : 1 });
     yield (dt) => { t += dt * (fast ? 1.5 : 1); if (t > 0.18) hero.body.lies = false; return t > up - 0.06 || !hero.alive || hero.phase !== 'free'; };
   }
 
   // ---- him ----------------------------------------------------------------------------------------------------------------
   begins(at) { const { hero } = this.ctx; this.run.hold(); this.rested = false; this.called = false; this.looks(at); hero.auto = null; }
   looks(at) { const { hero } = this.ctx; this.run.look(at.x * 0.62 + hero.x * 0.38, at.z * 0.62 + hero.z * 0.38 - 0.15, 1, 1.6); }
-  // Nothing has happened to him, or to it.
-  still(f = null) { const { hero, director } = this.ctx; return hero.alive && hero.phase === 'free' && director.engaged === 0 && (!f || f.how !== 'out'); }
+  // Nothing has happened to him, or to it. Somebody who is after him, but far away or unable to come, does not keep him from his fire.
+  still(f = null) { const { hero, director } = this.ctx; return hero.alive && hero.phase === 'free' && director.pressing === 0 && (!f || f.how !== 'out'); }
   // A thumb that was there before says nothing until it has been lifted once.
   wants() { const { move } = this.ctx.input, on = Math.hypot(move.x, move.y) > THUMB; if (!on) this.rested = true; return this.called || (on && this.rested); }
   hears(e) { if (CALLS.has(e.type)) this.called = true; }

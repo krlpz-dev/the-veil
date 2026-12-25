@@ -5,7 +5,7 @@ import { better, luck, outfit, outfits, purse, remedy, used } from './start.js';
 import { growing, timber, wooden } from './nooks.js';
 import { WEAPONS } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
-import { BODY } from '../data/texts.js';
+import { UI, BODY } from '../data/texts.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
 import { SPELL, again, thing } from './things.js';
 import { SPELLS } from '../data/spells.js';
@@ -25,6 +25,7 @@ const SEES = { stash: 6.5 }, FAR = 11, HERE = 3.4;                              
 const KEY = 0.6;                                                                    // how often the key to the last door finds one more thing
 const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
 const FINGER = 92, OVER = 1.5, WALKS = 3.4, AFAR = 6.5;                                    // css px round what is touched; metres: he stands over a dead man; he goes there by himself; and to a fire
+const SPARES = 3;                                                              // metres: closer than that a finger is for the blade, wherever it lands
 const V = new Float32Array(3);
 const ONCE = new Set(['loot', 'page', 'fire', 'stash']);
 const NEEDS = { cocher: 'herbs' };                                                // what grows near somebody who will ask for it
@@ -241,7 +242,7 @@ export class Marks {
   under(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const o of this.quiet()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } } return best; }
   // Touched: the chest, the page, a fire, somebody he stands over, a weapon on the ground. From a little further he walks there first. Nobody searches pockets with one of them near; with nothing in his hands he picks up what he can.
   touch(e) {
-    const { hero, stage, director } = this.ctx, run = this.run, busy = director.pressing > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free' || (busy && hero.weapon)) return false; if (!busy && run.rift?.touch(e)) return true;
+    const { hero, stage, director } = this.ctx, run = this.run, busy = director.pressing > 0; if (run.state !== 'place' || !run.playing || !hero.alive || hero.phase !== 'free') return false; if (busy && hero.weapon) { this.refuses(e); return false; } if (!busy && run.rift?.touch(e)) return true;
     const seen = (p, y = 0.25) => { const q = stage.toScreen({ x: p.x, y, z: p.z }); return Math.hypot(q.x - e.px, q.y - e.py); }, him = seen(hero, 0.8), far = (p) => Math.hypot(p.x - hero.x, p.z - hero.z);
     let best = null, bd = FINGER; for (const m of this.list) if (!busy && TOUCHED[m.kind] && !m.done && !m.waits && !(m.after > 0) && far(m) < (m.kind === 'fire' ? AFAR : WALKS)) { const d = seen(m, m.low ? 0.2 : TOUCHED[m.kind]); if (d < bd) { bd = d; best = { m }; } }
     if (!busy) for (const o of this.quiet()) { const p = this.lies(o), r = far(p); if (r > WALKS) continue; const d = Math.min(seen(p), r < OVER ? him + 20 : 1e9); if (d < bd) { bd = d; best = { o, p }; } }
@@ -250,6 +251,11 @@ export class Marks {
     if (best.m) { best.m.away = true; if (far(best.m) > reach(best.m) * 0.9) this.go(best.m, reach(best.m) * (best.m.kind === 'chest' || best.m.reach > NEAR[best.m.kind] ? 0.86 : 0.72), () => { best.m.asked = false; }); else { best.m.asked = false; best.m.near = 9; } return true; }
     const { o } = best, opens = () => { if (o.alive) o.getUp(); else run.script(this.search(o)); };                         // that one was not dead
     if (far(best.p) < OVER) opens(); else this.go(best.p, 0.55, () => { if (run.playing && director.pressing === 0 && far(best.p) < OVER + 0.3) opens(); }); return true;
+  }
+  // He would like to sit down, and one of them is too near for that, though not near enough to strike: he is told why nothing happens.
+  refuses(e) {
+    const { hero, stage, enemies } = this.ctx, m = this.list.find((q) => q.kind === 'fire' && !q.done && Math.hypot(q.x - hero.x, q.z - hero.z) < AFAR); if (!m || enemies.some((o) => o.alive && o.aware && (o.blow || o.d < SPARES))) return;
+    const q = stage.toScreen({ x: m.x, y: 0.25, z: m.z }); if (Math.hypot(q.x - e.px, q.y - e.py) < FINGER) this.run.lines.say(UI.near, 2, 'low', 4);
   }
   go(p, stop, done) { const { hero } = this.ctx, a = Math.atan2(hero.x - p.x, hero.z - p.z); hero.auto = { x: p.x + Math.sin(a) * stop, z: p.z + Math.cos(a) * stop, speed: hero.pace, done }; }
 
