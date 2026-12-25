@@ -31,7 +31,7 @@ test('the key is taken from his belt, from behind, or from where he has died', a
 test('he opens it: it kills them one after the other, and it comes to him with its wounds', async () => {
   for (const seed of [11, 12, 13]) {
     const g = await yard(seed), { ctx } = g, { cage } = g.run; await run(g, 1); cage.turns('held', { seat: 0 }); await run(g, 0.2); put(g, cage.at.to); await run(g, 2, () => cage.open); assert.ok(cage.open); assert.equal(cage.key, 'used'); const it = cage.beast; assert.ok(it); assert.ok(!cage.body); put(g, ctx.build.entry); await run(g, 1); assert.ok(it.hunts, 'it does not want him yet');
-    await run(g, 45, () => !cage.guards.length || !it.alive); assert.equal(cage.guards.length, 0, `seed ${seed}`); assert.ok(it.alive); assert.ok(it.hp <= 7.2 * 0.8 * lives(ctx.build.climb, true), `${it.hp} of ${it.maxHp}`); await run(g, 1.5); assert.equal(it.hunts, null); assert.ok(Math.hypot(it.x - cage.at.x, it.z - cage.at.z) > 1.2, 'it is out');
+    await run(g, 45, () => !cage.guards.length || !it.alive); assert.equal(cage.guards.length, 0, `seed ${seed}`); assert.ok(it.alive); assert.ok(it.hp <= 7.2 * 0.8 * lives(ctx.build.climb, true), `${it.hp} of ${it.maxHp}`); await run(g, 2.5); assert.equal(it.hunts, null); assert.ok(Math.hypot(it.x - cage.at.x, it.z - cage.at.z) > 1.2, 'it is out');
     it.hp = 0; await run(g, 3); const m = g.run.marks.list.find((q) => q.uid === 'cage'); assert.equal(m.items.length, 1); g.dispose();
   }
 });

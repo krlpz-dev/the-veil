@@ -31,7 +31,7 @@ const load = (g) => { g.ctx.hero.command({ type: 'load' }); run(g, 0.9); g.ctx.h
 const wound = (g, { bite = 0.3, z = 1 } = {}) => { const h = g.ctx.hero, from = { team: 'dead', type: 'frais', x: h.x, z: h.z + z, body: null }; h.safe = 0; h.iframe = false; h.yaw = 0; return g.ctx.kit.applyHit(from, h, { target: h, seg: 1, t: 1, along: 0.5, speed: 9, edge: 'fist', point: { x: h.x, y: 1.2, z: h.z }, vel: { x: 0, y: 0, z: -9 * z } }, { bite }, null, h.mods); };
 
 test('a hundred things, twenty with a name, and all of them have their words in both languages', () => {
-  const all = [...Object.keys(MORE_ARMS).map((id) => ['WEAPONS', id]), ...Object.keys(MORE_WEAR).map((id) => ['GEAR', id]), ...Object.keys(MORE_RELICS).map((id) => ['RELICS', id])]; assert.equal(all.length, 100); assert.equal(new Set(all.map(([, id]) => id)).size, 100); assert.equal(all.filter(([, id]) => voidOf(id)).length, 20);
+  const all = [...Object.keys(MORE_ARMS).map((id) => ['WEAPONS', id]), ...Object.keys(MORE_WEAR).map((id) => ['GEAR', id]), ...Object.keys(MORE_RELICS).map((id) => ['RELICS', id])].filter(([g, id]) => !{ WEAPONS: MORE_ARMS, GEAR: MORE_WEAR, RELICS: MORE_RELICS }[g][id].own); assert.equal(all.length, 100); assert.equal(new Set(all.map(([, id]) => id)).size, 100); assert.equal(all.filter(([, id]) => voidOf(id)).length, 20);
   for (const T of [EN, FR]) for (const [g, id] of all) { const w = T[g][id]; assert.ok(w?.name && w.line, id); if (g !== 'WEAPONS' || voidOf(id)) assert.ok(w.effect, id); }
   for (const T of [EN, FR]) { const names = [...Object.values(T.WEAPONS), ...Object.values(T.GEAR), ...Object.values(T.RELICS)].map((w) => w.name), twice = names.filter((n, i) => names.indexOf(n) !== i); assert.deepEqual(twice, []); }
 });

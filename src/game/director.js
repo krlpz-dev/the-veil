@@ -14,7 +14,7 @@ import { applyHit } from '../combat/apply.js';
 // Fair rules live here: nobody strikes from outside the picture, two at a time, never two blows landing together,
 // no blow lands within 0.75 s of being noticed, a breath after each wound.
 // They get hungrier near the end of the way, and hungrier still each time he has looked into the pupil: they wait less, a third pair of hands comes in, then a fourth.
-const LEAVES = 0.2, waiting = (e) => !!(e.brain.patient || e.brain.calm);      // how much of him is seen in a hedge (park.js); somebody who only waits for what he will say (ring.js, oldest.js)
+const LEAVES = 0.2, waiting = (e) => !!(e.brain.patient || typeof e.brain.calm === 'string');      // how much of him is seen in a hedge (park.js); somebody who only waits for what he will say (ring.js, oldest.js)
 const MAX_ALIVE = 12, HANDS = 2, SURPRISE = 0.75;
 const VIEW = { w: 4.05, up: 12.5, down: 11 }, WIDE = { w: 9.6, up: 6.4, down: 5.6 };            // metres round the camera that a phone shows; and when it lies on its side
 // What the big crowns hide behind them: centre (sideways, then metres behind the foot) and half sizes of the patch of ground.

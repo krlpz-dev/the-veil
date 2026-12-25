@@ -107,7 +107,7 @@ test('the pockets of the dead: often a few coins, rarely more, and nothing twice
 test('some of the small things are only found in one land, or only on one of them', () => {
   const g = begin('camp', 3), { run } = g, { build } = g.ctx; run.meets.wants = () => null;          // nobody on the way knows any of them (tests/known.test.js)
   const seen = (who, land) => { build.biome = land; const s = new Set(); for (let i = 0; i < 3000; i++) { if (i % 60 === 0) run.offered.clear(); const t = pocket(run, who); if (t?.kind === 'trinket') s.add(t.id); } return s; }, all = Object.entries(TRINKETS);
-  for (const land of LANDS) { const s = seen('frais', land); for (const [id, t] of all) assert.equal(s.has(id), !t.of && (!t.lands || t.lands.includes(land)), `${id} in ${land}`); }
+  for (const land of LANDS) { const s = seen('frais', land); for (const [id, t] of all) assert.equal(s.has(id), !t.of && !t.quest && (!t.lands || t.lands.includes(land)), `${id} in ${land}`); }
   for (const [id, t] of all) if (t.of) assert.ok(seen(t.of, 'crypte').has(id), id); assert.ok(worth(thing('dent_or')) > 2 * worth(thing('horse')), 'gold is gold'); g.dispose();
 });
 

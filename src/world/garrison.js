@@ -131,7 +131,7 @@ class Garrison {
     return 'serpe';
   }
   villager(x, z, yaw, { weapon = this.tool(), ...o } = {}) {
-    if (this.d.node.biome === 'domaine') { const s = dressed(this, this.v, x, z, yaw, o); if (s) return s; }
+    if (this.d.node.biome === 'domaine' && this.d.node.kind !== 'depart') { const s = dressed(this, this.v, x, z, yaw, o); if (s) return s; }
     if (this.d.node.biome === 'cour' && this.v.chance(COURT)) return this.courtier(x, z, yaw, o); return this.add('gueux', x, z, yaw, { weapon, look: villager(this.v, weapon === 'faux' ? 'reaper' : this.v.pick(this.folk)), ...o });
   }
   // One does not dig in those clothes: he has found somebody on the ground, or he stands there.

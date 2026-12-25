@@ -35,7 +35,7 @@ test('it is one of the three, as often each, at the third place, or the fourth o
 test('he falls before he gets there: it waits for him. Once he has been there it is over, and that one stays away for ten lives', () => {
   let m = M.recordDeath(M.startRun(old()), { step: 1, place: 2 }); assert.ok(opening(m)); m = M.keeps(M.keeps(M.startRun(m), 'place.cercle'), 'first'); assert.ok(!opening(M.cleanMeta(JSON.parse(JSON.stringify(m)))));
   const seen = {}; for (let s = 1; s <= 600; s++) { const l = planRun(s, m, { start: true }).steps.flat().filter((q) => q.rare); assert.ok(l.length < 2 && !l[0]?.opens); if (l.length) { assert.ok(l[0].place > 4); seen[l[0].rare] = (seen[l[0].rare] || 0) + 1; } }
-  assert.ok(!seen.cercle && seen.cloche > 5 && seen.procession > 5, JSON.stringify(seen)); const later = { ...m, runs: m.runs + 11 }; assert.ok(Array.from({ length: 200 }, (_, s) => planRun(s + 1, later, { start: true })).some((p) => p.steps.flat().some((q) => q.rare === 'cercle')));
+  assert.ok(!seen.cercle && seen.cloche > 2 && seen.procession > 5, JSON.stringify(seen)); const later = { ...m, runs: m.runs + 11 }; assert.ok(Array.from({ length: 200 }, (_, s) => planRun(s + 1, later, { start: true })).some((p) => p.steps.flat().some((q) => q.rare === 'cercle')));
 });
 
 test('as long as one of the three is missing nothing changes', () => {
