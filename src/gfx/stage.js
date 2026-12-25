@@ -101,7 +101,7 @@ export class Stage {
     this.mood = this.moodOf(zone.biome, zone.mood); this.buildFires(zone); const b = zone.bounds, e = zone.floor?.under ? 3.2 : 0; if (b) lightUniforms.uEnds.value.set(b.minZ, b.maxZ, e, 0);
     if (zone.snow) this.mood.shafts = 0; const q = zone.sky; lightUniforms.uHole.value.set(q?.x ?? 0, q?.z ?? 0, q?.r ?? 0, 0); if (q) Object.assign(this.mood, { shafts: 2.6, well: WELL });
     // A house of stone: the picture stops at its walls, it is darker towards its edges, and one does not see what is behind its doors.
-    const I = zone.inside; this.cam.room = I ? { x0: I.x0, x1: I.x1, v0: I.z0 * SIN - I.top * COS, v1: I.z1 * SIN } : null; this.post.room = I ? 1 : 0;
+    const I = zone.inside; this.cam.room = I ? { x0: I.x0, x1: I.x1, v0: I.z0 * SIN - I.top * COS, v1: I.z1 * SIN } : null; this.post.room = I ? 1 : 0; this.abyss.uniforms.uWalls.value.set(I?.x0 ?? 0, I?.x1 ?? 0, I ? 1 : 0);
     lightUniforms.uDoor.value.forEach((d, i) => { const o = I && zone.exits?.[i]; if (o) d.set(o.x, o.z, o.out?.[0] ?? 0, o.out?.[1] ?? -1); else d.set(0, 0, 0, 0); });
     this.cam.cut(); this.fresh = true; if (this.adaptive && this.pace.turn()) this.level(this.pace.level); this.pace.rest();
     if (this.decals.build) this.decals.build(zone);

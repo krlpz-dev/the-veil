@@ -261,7 +261,7 @@ export class Decals {
 const A_FRAG = /* glsl */`
 #define LIT_PLAIN
 ${LIGHT_GLSL}
-uniform sampler2D uNoise, uSea; uniform vec3 uEye, uRight, uUp, uAhead; uniform float uDeep;
+uniform sampler2D uNoise, uSea; uniform vec3 uEye, uRight, uUp, uAhead, uWalls; uniform float uDeep;    // uWalls: of a house, the one on the left, the one on the right, and whether it is one
 varying vec2 vNdc;
 // Two copies of the same water that go their own way. Where one gives way to the other a crest breaks, and another one closes.
 vec3 sea(vec2 p) {
@@ -298,6 +298,7 @@ void main() {
   c = mix(c, uFog * mix(0.16, 0.66, high.y), high.x * 0.9);
   if (uSnow > 0.0) c = mix(c, uFog * (1.5 + 1.5 * low.x * low.y + 2.4 * high.x * high.y), uSnow);         // it snows: mist, and nothing under it
   c *= 1.0 + (bayer4(f) - 0.5) * 0.3;                                        // the painter's cross-hatching
+  if (uWalls.z > 0.0) { float x = uEye.x - d.x * uEye.y / d.y; c *= 1.0 - smoothstep(-0.5, 0.1, max(uWalls.x - x, x - uWalls.y)); }     // a phone held sideways sees more than the room: nothing, behind its walls
   gl_FragColor = vec4(max(toScreen(c * (1.0 - uDark)) + (bayer8(f) - 0.5) * (1.6 / 255.0), 0.0), 1.0);
 }`;
 
@@ -305,7 +306,7 @@ export class Abyss {
   constructor() {
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-    this.uniforms = { ...lightUniforms, uNoise: { value: null }, uEye: { value: new Vector3() }, uRight: { value: new Vector3() }, uUp: { value: new Vector3() }, uAhead: { value: new Vector3() }, uSea: { value: dataTexture(new Uint8Array([40, 44, 48, 255]), 1, 1) }, uDeep: { value: 0 } };
+    this.uniforms = { ...lightUniforms, uNoise: { value: null }, uEye: { value: new Vector3() }, uRight: { value: new Vector3() }, uUp: { value: new Vector3() }, uAhead: { value: new Vector3() }, uSea: { value: dataTexture(new Uint8Array([40, 44, 48, 255]), 1, 1) }, uDeep: { value: 0 }, uWalls: { value: new Vector3() } };
     this.material = new ShaderMaterial({
       uniforms: this.uniforms, depthWrite: false, fragmentShader: A_FRAG,
       vertexShader: 'varying vec2 vNdc; void main() { vNdc = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }',
