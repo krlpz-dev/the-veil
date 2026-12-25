@@ -31,7 +31,7 @@ test('somebody who did all that before has them at once', () => { const store = 
 test('what he has is in the chest, what he is lasts as long as he does, and whoever comes back finds the same', () => {
   const g = game(), { run, ctx } = g; for (const id of ALL.filter((k) => k !== 'vagabond')) {
     run.prepare({ seed: 21 }); run.becomes(id); const s = SURVIVORS[id], had = run.marks.first.items.map((t) => t.id); assert.deepEqual(had.slice(0, 4), [s.arm, ...s.wear], id); assert.equal(ctx.growth.who, id);
-    if (s.light) assert.ok(ctx.relics.maxLight < 1 && ctx.hero.light <= ctx.relics.maxLight); for (const k in s.gives || {}) assert.equal(ctx.growth.m[k], s.gives[k], `${id} ${k}`); if (s.coins) assert.equal(run.marks.first.coins, s.coins);
+    if (s.light) assert.ok(Math.abs(ctx.relics.maxLight - 1 - s.light) < 1e-9 && ctx.hero.light <= ctx.relics.maxLight); for (const k in s.gives || {}) assert.equal(ctx.growth.m[k], s.gives[k], `${id} ${k}`); if (s.coins) assert.equal(run.marks.first.coins, s.coins);
     if (s.spell) { assert.equal(ctx.magic.known.length, 1); assert.ok(ctx.mind.top < 1); } const page = JSON.parse(JSON.stringify(his(run))); ctx.growth.reset(); setHis(run, page); assert.equal(ctx.growth.who, id);
   }
   run.prepare({ seed: 22 }); assert.equal(ctx.growth.who, null); assert.equal(ctx.growth.m.lungs, 1); assert.equal(ctx.relics.maxLight, 1); g.dispose();
