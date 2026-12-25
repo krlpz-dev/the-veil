@@ -1881,11 +1881,19 @@
   "WEAPONS": {
     "epee": {
       "name": "Blunted Sword",
-      "line": "Uneven notches, as if it had been striking stone."
+      "line": "Uneven notches, as if it had been striking stone.",
+      "made": {
+        "name": "Arming Sword",
+        "line": "A heavy blade, well tempered."
+      }
     },
     "dague": {
       "name": "Rusted Dagger",
-      "line": "A danger to its bearer above all."
+      "line": "A danger to its bearer above all.",
+      "made": {
+        "name": "Dagger",
+        "line": "A short blade, well sharpened."
+      }
     },
     "lance": {
       "name": "Yew Spear",
@@ -5714,6 +5722,7 @@
     "Makeshift",
     "Crafted",
     "Masterwork",
-    "Of Legend"
+    "Of Legend",
+    "Of the First Fire"
   ]
 }

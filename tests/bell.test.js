@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeGame, play } from './harness.js';
+import { named } from '../src/game/things.js';
 import { makeRng } from '../src/core/rng.js';
 import { WAVES, wave } from '../src/data/tocsin.js';
 import { ENEMIES } from '../src/data/enemies.js';
@@ -36,5 +37,5 @@ test('he rings it: they come wave after wave, the last one had something on him,
   assert.equal(bell.state, 'on'); assert.ok(ctx.director.waits); let ringer = null;
   for (let i = 0; i < 600 && bell.state === 'on'; i++) { await run(g, 0.5); ctx.hero.light = 1; await null; const up = ctx.enemies.filter((e) => e.alive); most.push(up.length); for (const e of up) { seen.add(e); if (e.spawn.rings) ringer = e; } if (i % 4 === 3) for (const e of up) { e.hp = 0; e.die?.({ attacker: ctx.hero, dx: 0, dz: 1 }); } }
   assert.equal(bell.state, 'over'); assert.equal(bell.n, WAVES.length); assert.ok(seen.size >= 25, `${seen.size}`); assert.ok(Math.max(...most) <= 12); assert.ok(ringer); await run(g, 1); assert.deepEqual([...new Set(clears)], ['over'], 'the place is not quiet before the last of them'); assert.ok(ctx.enemies.length < 24, 'their dead do not pile up');
-  assert.ok(bell.gift.length === 2 && g.run.marks.list.some((m) => bell.gift.every((id) => m.items?.some((t) => t.id === id))), 'what he had'); g.dispose();
+  assert.ok(bell.gift.length === 2 && g.run.marks.list.some((m) => bell.gift.every((id) => m.items?.some((t) => named(t) === id))), 'what he had'); g.dispose();
 });

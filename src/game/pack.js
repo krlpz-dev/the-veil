@@ -1,5 +1,6 @@
 import { WOLVES } from '../data/texts.js';
 import { offer } from './loot.js';
+import { named } from './things.js';
 
 // A pack round something of the Void, in the snow (scene `loups`, src/world/scenes.foret.js). It has killed two of them and it is losing its blood. None of them minds him.
 //   fight   they go for it one after the other (ai/meute.js), it strikes at whoever is nearest (ai/decharne.js)
@@ -45,7 +46,7 @@ export class Pack {
   }
   falls(e) {
     if (e === this.it) {
-      this.pays(); this.run.marks.spoils(e, { on: offer(this.run, THINGS, { weapon: 0.35 }).map((t) => t.id) }); const live = this.left.length; this.state = live && !this.angry ? 'won' : 'over'; if (this.state !== 'won') return;
+      this.pays(); this.run.marks.spoils(e, { on: offer(this.run, THINGS, { weapon: 0.35 }).map(named) }); const live = this.left.length; this.state = live && !this.angry ? 'won' : 'over'; if (this.state !== 'won') return;
       this.meal = e; this.tame = true; this.ctx.audio.stuff?.('howl', { dur: 3.4, gain: 0.5, rate: 1, ...this.ctx.director.from(e) }); this.run.lines.say(WOLVES.tame, 3.4, 'low', 5); return;
     }
     if (this.state !== 'fight' || this.left.length) return; this.state = 'alone'; this.pays(); if (this.angry && !this.it.strings) this.it.notice();

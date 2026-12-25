@@ -1,18 +1,18 @@
 import { voidOf } from '../data/taint.js';
 import { cutOf } from '../data/wear.js';
-import { soundOf } from '../data/weapons.js';
+import { makeOf, soundOf } from '../data/weapons.js';
 
 // What a thing is made of, how it sounds when a hand takes it, and its words.
 const STUFF = { haubert: 'iron', plastron: 'iron', demi: 'iron', guet: 'iron', brigandine: 'iron', genoux: 'iron', cuissots: 'iron', acier: 'iron', noye: 'iron', mille: 'iron', cerveliere: 'iron', barbute: 'iron', salade: 'iron', armet: 'iron', gorgerin: 'iron', gantelet: 'iron', clef: 'iron', masque: 'ring', resille: 'ring', creole: 'ring', plomb: 'ring', dents: 'bone', sifflet: 'bone', grenats: 'glass', perle: 'glass', reliquaire: 'ring', saphir: 'glass', osselets: 'bone', fer: 'ring', emeraude: 'ring', rubis: 'ring', jais: 'ring', argentier: 'ring', chatelaine: 'ring', affiloir: 'flint', glacial: 'ring', braise: 'flint', profondeurs: 'flint', sablier: 'glass', doigt: 'bone', casque: 'iron', chapel: 'iron', heaume: 'iron', boucle: 'iron', mail: 'iron', scales: 'iron', cuirass: 'iron', chausses: 'iron', greaves: 'iron', coif: 'iron', blackmail: 'iron', harnois: 'iron', epaule: 'iron', jambieres: 'iron', bassinet: 'iron', croc: 'bone', larme: 'glass', diademe: 'ring', cercle_or: 'ring', noces: 'ring', medaille: 'ring', torque: 'ring', chevaliere: 'ring', cuivre: 'ring', argent: 'ring', jonc: 'ring', oeil: 'ring', bandeau: 'ring', pendant: 'ring', epingle: 'ring', perles: 'ring', medaillon: 'ring', pendentif: 'glass', camee: 'glass', sceau: 'ring', bracelet: 'ring', fibule: 'ring', chapelet: 'ring', coupe: 'ring', collier: 'bone', clou: 'iron', cle: 'iron', cloche: 'bell', dent: 'bone', os_noir: 'bone', bague: 'bone', aiguille: 'bone', log: 'wood', kindling: 'twigs', flint: 'flint', campfire: 'wood', horse: 'bone', whistle: 'bone', tally: 'bone', alliance: 'ring', de: 'ring', fiole: 'glass', flask: 'glass', vial: 'glass', salve: 'glass', spectacles: 'glass' };   // what is not in the list is soft
 export const stuffOf = (t) => (t.kind === 'weapon' ? 'iron' : t.kind === 'bone' ? 'bone' : STUFF[t.id] || 'cloth');
 
-// { name, line, effect }, whatever it is. A tool that is about to give way has another line, and nothing else tells it. lie: what he reads there when he is not himself any more (game/mind.js). black: a cape that has been in a breach (game/rift.js); it has its name still, and nothing else of what it was.
+// { name, line, effect }, whatever it is. A weapon whose name says how bad it is has another one when it is better made (`made` in the texts). A tool that is about to give way has another line, and nothing else tells it. lie: what he reads there when he is not himself any more (game/mind.js). black: a cape that has been in a breach (game/rift.js); it has its name still, and nothing else of what it was.
 const TIRED = 0.4, HIDE = new Set(['jerkin', 'boots']);
 // What comes out of the Void says what it costs, whatever it is.
 const costs = (texts, t, w) => (voidOf(t.id) && t.kind !== 'item' && texts.TAINT ? { ...w, effect: [w.effect, texts.TAINT[t.kind === 'weapon' ? 'held' : t.id === 'bandeau' ? 'drawn' : 'worn']].filter(Boolean).join(' ') } : w);
 export function wordsOf(texts, t) {
-  const w = costs(texts, t, (({ weapon: texts.WEAPONS, relic: texts.RELICS, wear: texts.GEAR, item: texts.ITEMS, vessel: texts.ITEMS, trinket: texts.TRINKETS, piece: texts.PIECES, fire: texts.PIECES, spell: texts.SPELLS, bone: texts.BONES, purse: texts.BEHIND })[t.kind] || {})[t.id] || { name: t.id, line: '' }), b = t.black && texts.RIFT?.black;
-  if (b) return { ...w, line: t.lie || b.line, effect: b.effect }; return t.lie ? { ...w, line: t.lie } : w.worn && soundOf(t) < TIRED ? { ...w, line: w.worn } : w;
+  let w = costs(texts, t, (({ weapon: texts.WEAPONS, relic: texts.RELICS, wear: texts.GEAR, item: texts.ITEMS, vessel: texts.ITEMS, trinket: texts.TRINKETS, piece: texts.PIECES, fire: texts.PIECES, spell: texts.SPELLS, bone: texts.BONES, purse: texts.BEHIND })[t.kind] || {})[t.id] || { name: t.id, line: '' }); const b = t.black && texts.RIFT?.black;
+  if (t.kind === 'weapon' && w.made && makeOf(t) > 1) w = { ...w, ...w.made }; if (b) return { ...w, line: t.lie || b.line, effect: b.effect }; return t.lie ? { ...w, line: t.lie } : w.worn && soundOf(t) < TIRED ? { ...w, line: w.worn } : w;
 }
 
 export function handled(ui, t, gain = 1) {
