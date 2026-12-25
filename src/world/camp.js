@@ -27,7 +27,7 @@ const TENTS = ['tent_square', 'tent_round', 'tent_shut', 'tent_long', 'tent_smal
 const ONCE = /^(drum|cart|table_tools|trebuchet|mantlet)$/;
 
 export function camp(node, meta) {
-  const [W, l0, l1] = SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W + wider(node), (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind, starts = kind === 'depart'; d.limit = 150; d.earth = EARTH;
+  const [W, l0, l1] = SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W + wider(node), (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind, starts = kind === 'depart'; d.limit = 130; d.earth = EARTH;
   d.refuses = (id, x, z, h) => (ONCE.test(id) && !d.playing && d.props.some((p) => p.id === id)) || (h < 2 && behindWalls(d, x, z) > 0.12);
   const name = node.scene && SCENES.camp[node.scene] ? node.scene : r.pick(sceneNames('camp', kind, node.exits.length)), scene = SCENES.camp[name]; d.scene = name; d.last = scene.last || null;
   const goes = scene.form?.split(' '), suits = goes ? SUITS[kind].filter((f) => goes.includes(f)) : SUITS[kind], form = d.form = r.pick(suits.length ? suits : goes), T = FORMS[form];
