@@ -1,5 +1,5 @@
 """What a village has left to kill with: a fork short of a tine, a sickle, a root with nails in it, a scythe that lost its point, half a sword, a spade.
-And what somebody without a tool has torn off: a plank with its nails, a corner of a door, the end of a bench. And the pincers of those who go over the strand.
+And what somebody without a tool has torn off: a plank with its nails, a corner of a door, the end of a bench. And the pincers of those who go over the strand, and the iron of a man who was cutting stone.
 
 python3 tools/weapons_poor.py OUT_DIR [PREVIEW.jpg VIEWER_DIR]      writes tools.glb and adds its numbers to weapons.json
 
@@ -380,7 +380,15 @@ def pincers():
     return t, dict(length=.56, blade=[.29, .42], radius=.045, second=None, edge='both', y=[-.13, .425])
 
 
-MAKE = dict(fourche=fork, serpe=sickle, gourdin=club, faux=scythe, troncon=stump, beche=spade, planche=plank, porte=door, banc=bench, pince=pincers)
+def chisel():
+    """a stone-cutter's iron: six sides, a head that the mallet has spread, and a flat end as wide as two fingers"""
+    t = Thing()
+    t.tube(line((0, -.092, 0), (.0005, -.080, 0), (0, -.066, 0), (0, .02, 0), (0, .10, 0), (0, .126, 0), n=11), np.interp(np.linspace(0, 1, 11), [0, .06, .14, .5, 1], [.0145, .0190, .0122, .0112, .0088]), 'rust', 6)
+    lath(t, [(.108, -.0090, .0090), (.140, -.0122, .0122), (.170, -.0178, .0180), (.183, -.0186, .0186)], .0095, row='edge', u0=.3, bow=0, seed=9)
+    return t, dict(length=.28, blade=[.13, .183], radius=.03, second=None, edge='both', y=[-.092, .183])
+
+
+MAKE = dict(fourche=fork, serpe=sickle, gourdin=club, faux=scythe, troncon=stump, beche=spade, planche=plank, porte=door, banc=bench, pince=pincers, burin=chisel)
 
 
 def build():

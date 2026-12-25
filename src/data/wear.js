@@ -126,6 +126,8 @@ export function villager(rng, as = null) {
   const p = (l) => l[Math.floor(rng.next() * l.length)], hair = rng.next() < 0.3 ? 'hair_mane' : null;
   return { flayed: true, hair, beard: null, ...FOLK[as || p(VILLAGE)], dyes: { skin: p(OPEN), shirt: p(FILTH), top: p(MUD), legs: p(MUD), cape: p(NIGHT), hair: p(MUD) } };
 }
+// The man who was cutting his own face out of a block (tailleur, src/world/scenes.ruines.js). The dust of it is on him from head to foot.
+export const CUTTER = { hair: 'hair_short', beard: 'beard', top: 'jerkin', legs: 'boots', cape: null, dyes: { hair: [1.4, 1.7, 2.1], skin: [0.46, 0.47, 0.48], shirt: [0.42, 0.42, 0.41], top: [0.62, 0.68, 0.72], legs: [0.74, 0.62, 0.5], feet: [0.6, 0.66, 0.7] } };
 // The one who sits beside the road (game/behind.js). One hardly sees that there is still a face.
 export const HOODED = { hair: null, beard: null, ...FOLK.reaper, dyes: { skin: [0.62, 0.6, 0.58], shirt: [0.3, 0.29, 0.29], legs: [0.34, 0.33, 0.33], cape: [0.3, 0.29, 0.29] } };
 // He buries the others. Good leather, good boots, all of it the colour of the earth he turns, and a long beard on what has been bone for a while. His hat is in gear.json.

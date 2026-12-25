@@ -13,6 +13,7 @@ export const SPADE = { at: [0.17, -0.07, 0.43], up: [-0.2627, 0.9552, -0.1361], 
 export const RISEN = { up: 3.4, calls: 4, casts: 8, fold: 0.7, stands: 1.2, book: [0.13, 1.10, 0.76] };                                                                                 // seconds: how long each lasts, when the pen is in the fold, when the book leaves his knees; where his hand is under it
 export const SPENT = { folds: 0.62, up: 3 };                                                                                                                                       // seconds: the letter is against his chest, and he is on his feet
 export const TALLIED = { up: 2.15, stroke: [0.5, 0.84] };                                                                                                                      // seconds: he has drawn one more stroke, and he is on his feet
+export const CARVES = { x: -0.94, z: 0.72, yaw: 2.2, tip: [-0.36, 0.8, 0.4] };                                                                                                                              // where he stands before the stone, from the middle of it, and which way he looks (tailleur, src/world/scenes.ruines.js)
 const some = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };                                                  // -1..1, always the same
 
 // Both knees on the ground, and he sits on his heels.
@@ -71,6 +72,14 @@ const MADE = {
     };
     set.add('spade_out', { ...film([[0, at({})], [1.5, at({ b: 1, x: -0.036 })], [3, at({ b: 0.1, x: -0.02, lean: -2 })], [4.2, at({ b: 0.9 })], [T, at({})]], T), loop: true }, FPS);
     set.add('spade_kept', { ...film([[0, at({})], [0.38, at({ open: 1, rise: 1, head: [-10, 6, 9], b: 1 }), 'soft'], [0.95, at({ open: 1, rise: 0.85, head: [-8, 5, 8], b: 0.6 })], [1.45, at({ head: [4, 0, -3] })], [1.7, at({})]], 1.7), loop: false }, FPS);
+  },
+  // He had laid his forehead against the stone, to see what he was doing or to rest. He has died there, on his feet, and it is the stone that carries him. The iron is still where he was cutting.
+  carves(set, asset) {
+    const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key(), ball = d.sole.L.ball[1] / d.s, c = Math.cos(CARVES.yaw), s = Math.sin(CARVES.yaw);
+    const tip = [CARVES.tip[0] - CARVES.x, CARVES.tip[2] - CARVES.z], at = [(tip[0] * c - tip[1] * s) / d.s, CARVES.tip[1] / d.s, (tip[0] * s + tip[1] * c) / d.s], iron = [0.18, -0.42, 0.89];
+    d.like(rest); d.p[0] = 0; d.p[1] = 0.9 * d.s; d.p[2] = 0.27 * d.s; d.fk().turn('Hips', 14, 0, 0).back(11, -8, 2).turn('neck', 16, -8, 6).turn('Head', 20, -10, 8);
+    d.foot('R', [-0.13, ball, -0.03], 14, -12, 0, [-0.2, 0, 1], 0.3).foot('L', [0.10, ball, -0.20], 26, 14, 0, [0.16, 0, 1], 0.4); d.hold('R', at.map((v, i) => v - iron[i] * 0.17), iron, [-0.75, -0.5, -0.5]); hangs(d, 'L', 0.27, 0.66, 0.44); const still = d.key();
+    set.add('carves_kept', { ...film([[0, still], [1, still]], 1), loop: true }, FPS);
   },
   // A man who counts. One knee on the ground, his candle in one hand over what he writes, and in the other a piece of chalk: four strokes, one across them, and then he lifts his head and listens for more. Afterwards he draws one for whoever has asked him to, and he is on his feet.
   tallies(set, asset) {

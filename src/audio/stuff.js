@@ -37,6 +37,7 @@
 //   counts  under the ground, further on, somebody says one number after the other: one hears that he counts, never how far he has got
 //   murmur  a man who talks to himself: one hears that he says something, never what
 //   mass    one who reads aloud on a single note, and those who answer him, under a vault          scold   a stick on the flagstones, twice, and somebody who wants silence
+//   flap    a strip of linen that the wind shakes, and lets go
 const IRON = [[392, 0.8, 0.05], [731, 1, 0.04], [1180, 0.8, 0.028], [2040, 0.5, 0.016], [3350, 0.25, 0.009]];
 const STEEL = [[1980, 0.5, 0.045], [3270, 0.9, 0.032], [4840, 0.7, 0.02], [6900, 0.4, 0.011]], POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
   BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
@@ -174,6 +175,13 @@ const MAKE = {
     let y = 0; const a = 1 - Math.exp((-2 * Math.PI * 1500) / sr); for (let i = 0; i < d.length; i++) d[i] = y += (d[i] - y) * a;
   },
   mow(d, dur, sr, rnd) { rub(d, 0, Math.round(dur * sr), sr, 1300, 6200, 22, (u) => hump(1.7)(u ** 0.8), rnd); rub(d, 0, Math.round(dur * sr), sr, 240, 900, 90, (u) => 0.6 * hump(2)(u), rnd); },
+  flap(d, dur, sr, rnd) {
+    let t = 0.004, beat = 0.046 + rnd() * 0.03;
+    while (t < dur * 0.82) {
+      const g = (1 - t / dur) ** 1.2 * (0.5 + rnd() * 0.6); rub(d, Math.round(t * sr), Math.round(beat * 0.9 * sr), sr, 260, 1700, 26, (u) => g * hump(1.4)(u), rnd); rub(d, Math.round((t + beat * 0.4) * sr), Math.round(0.007 * sr), sr, 900, 4200, 5, (u) => g * 1.3 * (1 - u), rnd);
+      t += beat * (0.8 + rnd() * 0.5); beat *= 1.04 + rnd() * 0.08;
+    }
+  },
   cloth(d, dur, sr, rnd) { let t = 0; const n = 2 + (rnd() < 0.5 ? 1 : 0); for (let k = 0; k < n; k++) { const len = (dur / n) * (0.75 + rnd() * 0.5); rub(d, Math.round(t * sr), Math.round(len * sr), sr, 420 + rnd() * 260, 1900 + rnd() * 1500, 130, (u) => hump(0.8)(u) * (1 - k * 0.22), rnd); t += len * (0.7 + rnd() * 0.25); } },
   lid(d, dur, sr, rnd) {
     const go = dur * 0.72; let t = 0.02, rate = 26 + rnd() * 10;                               // it catches and lets go, quicker and quicker

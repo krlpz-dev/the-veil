@@ -57,7 +57,7 @@ export class Stage {
     this.chunks = { blood: BLOOD_GLSL, eye: EYE_GLSL, hide: HIDE_GLSL, shared: Object.assign({}, this.decals.uniforms, this.eye.uniforms) };
     this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.crag = new Crag(this); this.lake = new Lake(this); this.molten = new Molten(); this.prints = new Prints(); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
     this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.crag.mesh, this.crag.fall, this.lake.mesh, this.lake.her, this.molten.mesh, this.paint.mesh, this.prints.mesh, ...this.sprites.books.map((b) => b.live.mesh));
-    this.post = new Post(this); this.fx = new Fx(this); this.cast.extras.push(this.fx.crows.shade(this.cast.uMapW));
+    this.post = new Post(this); this.fx = new Fx(this); this.cast.extras.push(this.fx.crows.shade(this.cast.uMapW), this.fx.ribbons.shade(this.cast.uMapW));
     canvas.addEventListener('webglcontextlost', () => this.ledger.reset());
     canvas.addEventListener('webglcontextrestored', () => { this.restored = true; });
     this.resize(this.css.w, this.css.h, 1);
@@ -113,6 +113,7 @@ export class Stage {
   findOccluders(zone) {
     const out = [], props = zone.props || [];
     for (const s of zone.solids || []) {
+      if (s.open) continue;                                                                  // a rope: it stops a body, nothing else
       if (s.type === 'seg') { out.push(s.dark ? { ...s, h: s.dark } : s); continue; }
       const p = s.prop !== undefined ? props[s.prop] : props.find((q) => Math.abs(q.x - s.x) < 0.3 && Math.abs(q.z - s.z) < 0.3), d = p && (PROPS[p.id] || PROPS[p.id.replace(/_\d+$/, '')]);
       const r = s.cast !== undefined ? s.cast : d ? d.cast * (p.s || 1) : s.r;

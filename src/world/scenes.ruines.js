@@ -1,12 +1,14 @@
 // Ruins: what still stands on the terrace, and what it was for. C {x, z, r, side}, seen from the south.
 // form: the plan that a scene needs (nef: a nave, cloitre: a square garden one walks round, rotonde: a hall round a hole). Without it the terraces decide.
 import { TAU } from '../core/mathx.js';
+import { hash, makeRng } from '../core/rng.js';
 import { listeners, onTable, onWall, page } from './scenes.foret.js';
 import { arc, clipped, line } from './masonry.js';
 import { camp } from './camps.js';
 import { folk, gaze, rows } from './folk.js';
 import { leads } from './donjon.js';
 import { NOTCH } from '../anim/notch.js';
+import { CARVES } from '../anim/beside.js';
 
 const brazier = (d, x, z, o = {}) => { const p = d.put('brazier', x, z, { s: 1, gap: 0.4, hide: 30, ...o }); if (p) d.light('brazier', p.x, p.z); return p; };
 const candle = (d, x, z, s = 1) => d.put('candles', x, z, { gap: 0.15, s, hide: 30 });
@@ -29,6 +31,9 @@ function facing(d, C, w) {
   }
   return best || { x: C.x + C.side * C.r * 0.5, z: C.z - C.r * 0.5, score: 99 };
 }
+// The bridge of `rubans`: where its posts stand on each side, metres along it and from its middle. The one in the middle of them stands on the point of the pier.
+const POSTS = [[-4.9, 1.8], [-3.2, 1.8], [-1.42, 1.82], [0, 2.7], [1.42, 1.82], [3.2, 1.8], [4.9, 1.8]], HOLE = 0.84, STUB = 0.42, OLD = 28, MOST = 48, LINEN = 7;      // metres: how high the rope goes through a post, and through what is left of one; ribbons that have always been there; no more of his than that; his own cloth
+const r3 = (v) => Math.round(v * 1000) / 1000;
 export const SCENES = {
   // A nave without a roof. The columns no longer carry anything.
   colonnade: { form: 'nef', kinds: ['solitude', 'meute', 'silence', 'embuscade'], run(d, C, splat) {
@@ -57,6 +62,13 @@ export const SCENES = {
     if (late) { d.put('corpse_seated', next + 0.15, face + 0.42, { gap: 0.02, hide: 40, flip: false }); d.decal('stain', next, face + 0.9, 1.2); } else { d.marks.duty = { wall: [next - NOTCH.side, face + NOTCH.ahead], yaw: Math.PI, next, step: 0.155, face, y: 0.97 }; for (const k of [0, 0.9, 1.8]) d.reserve(next + 0.25, face + NOTCH.ahead + k, 0.95); }
     d.put('weapon_rack', x + 1.95, face + 0.42, { gap: 0.05, hide: 40 }); d.put('helmets', x - 0.9, face + 0.5, { gap: 0.02, s: 0.9 }); d.put('firewood', x - 2.0, face + 2.0, { gap: 0.1, hide: 30, s: 0.85 }); d.put('bench', x + 1.8, face + 1.8, { gap: 0.15, hide: 30 });
     for (const k of [-1.3, 0, 1.3]) d.alone(x + k, face + 0.45, 0.75); splat.dab(x, face + 1.3, 2.3, 2, 0.7, d.noise, 1.3);
+  } },
+  // A block that was to be something else, and a man who had begun to cut his own face out of it. He got as far as the mouth. He is still standing there, his forehead against the stone (Garrison.cutter).
+  tailleur: { kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {
+    const { x, z } = facing(d, C, 1.3), p = d.put('portrait', x, z, { s: 1, gap: 0.02, hide: 60, exact: true, flip: false, force: true }); if (!p) return; d.landmark = { x: p.x, z: p.z + 0.5 };
+    d.marks.cutter = { x: p.x + CARVES.x, z: p.z + CARVES.z, yaw: CARVES.yaw }; d.light('moon', p.x + 0.3, p.z + 1.7, { y: 1.7, radius: 5, intensity: 1.6, far: true }); splat.dab(p.x, p.z + 0.9, 1.9, 2, 0.7, d.noise, 1.3);
+    d.put('bucket', p.x + 1.0, p.z + 0.62, { gap: 0.02, s: 0.95 }); d.put('stool', p.x + 1.45, p.z + 1.25, { gap: 0.05, hide: 30 }); d.put('rubble_b', p.x - 1.35, p.z + 0.1, { gap: 0.02, hide: 30 }); d.put('slab', p.x + 1.7, p.z - 0.5, { gap: 0.05, hide: 30 });
+    for (const k of [-1, 0, 1]) d.guard({ x: p.x + k, z: p.z + 1 }, 10); d.alone(p.x, p.z + 1, 1.35);
   } },
   // A table set for six, and those who died round it.
   table: { idea: 'table', people: true, kinds: ['silence', 'meute', 'solitude', 'embuscade'], run(d, C, splat) {
@@ -138,6 +150,26 @@ export const SCENES = {
     splat.dab(x, z, 3.2, 2, 0.8, d.noise, 1.4); d.decal('stain', x, z + 0.6, 4.2); for (let k = 0; k < 7; k++) { const a = r.range(0, TAU), q = r.range(2, C.r); d.decal('stain', x + Math.sin(a) * q, z + Math.cos(a) * q, r.range(1.2, 2.2), { alpha: 0.8 }); }
     let n = 0; for (let k = 0; k < 40 && n < 13; k++) { const q = d.at(r.range(0.14, 0.94)), o = r.sign() * r.range(0.5, 2.6), p = d.set('corpse_lying', q.x + q.nx * o, q.z + q.nz * o, { gap: 0.55 }); if (p) n++; }
     for (const [id, u, o] of [['stakes', 0.3, 2.2], ['skulls', 0.62, -1.8], ['bones', 0.42, 1.8], ['cart', 0.72, 2.4], ['bones', 0.8, -1.6]]) { const q = d.at(u); d.put(id, q.x + q.nx * o * s, q.z + q.nz * o * s, { gap: 0.4, hide: 14 }); }
+  } },
+  // An old bridge over a gulf. Those who crossed it have tied ribbons to its ropes. There is one more of the same linen for every life that has been lost, and the last one is of today (gfx/fx/ribbons.js).
+  rubans: { form: 'viaduc', kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {
+    const { r } = d, { P } = C, first = r.chance(0.5), ropes = [], spans = [];
+    for (const s of [-1, 1]) {
+      const stub = (s < 0) === first ? 1 : 5, out = stub === 1 ? 0 : 6, at = POSTS.map(([t, v], i) => { const [x, z] = P(t, s * v), p = d.put(i === stub ? 'bollard_b' : 'bollard', x, z, { s: 1, force: true, exact: true, flip: r.chance(0.5) }); return [p.x, i === stub ? STUB : HOLE, p.z]; });
+      for (let i = 0; i < at.length - 1; i++) {
+        const a = at[i], b = at[i + 1]; if (Math.min(i, i + 1) === Math.min(stub, out)) continue;                // there it has given way: nothing holds back whoever is pushed
+        const sag = r.range(0.09, 0.17); ropes.push({ p: [a, b], sag }); spans.push({ a, b, sag, s, i }); d.solids.push({ type: 'seg', x1: a[0], z1: a[2], x2: b[0], z2: b[2], r: 0.05, h: HOLE, open: true });
+      }
+      const k = Math.sign(POSTS[stub][0] - POSTS[out][0]), [t, v] = POSTS[out], over = (u, w, y) => { const [x, z] = P(t + k * u, s * w); return [r3(x), y, r3(z)]; }; ropes.push({ p: [at[out], over(0.3, v + 0.2, 0.05), over(0.42, v + 0.62, -0.9)], sag: 0 });
+    }
+    // his own, on the side where the wind comes from: it flies over the way
+    const q = makeRng(hash(d.node.seed >>> 0, 1873)), tied = [], on = ({ a, b, sag }, k) => ({ x: r3(a[0] + (b[0] - a[0]) * k), y: r3(a[1] + (b[1] - a[1]) * k - 4 * sag * k * (1 - k)), z: r3(a[2] + (b[2] - a[2]) * k), free: r3(4 * k * (1 - k)) });
+    const tie = (o) => { let best = null; for (let n = 0; n < 6; n++) { const p = on(q.pick(spans), q.range(0.07, 0.93)), far = Math.min(...tied.map((e, i) => Math.hypot(e.x - p.x, e.z - p.z) - (i ? 0 : 0.3))); if (!best || far > best.far) best = { far, p }; } tied.push({ ...best.p, long: r3(q.range(0.5, 0.95)), wide: r3(q.range(0.065, 0.11)), dye: q.int(0, LINEN - 1), worn: r3(q.range(0.35, 1)), ink: 0, at: r3(q.range(0, TAU)), ...o }); };
+    const mine = on(spans.find((e) => e.s < 0 && e.i === 2), 0.56), lives = Math.min(d.meta.deaths ?? 0, MOST); tied.push({ ...mine, long: 1, wide: 0.115, dye: LINEN, worn: 0, ink: 1, at: 1.3 });
+    for (let n = 0; n < OLD; n++) tie(); for (let n = 1; n <= lives; n++) tie({ dye: LINEN, worn: r3(0.25 + 0.7 * (n / (lives + 1))), ink: r3(0.7 * (1 - n / (lives + 1))) });
+    d.marks.ribbons = { ropes, tied }; d.landmark = { x: mine.x, z: mine.z }; d.light('moon', C.x, C.z, { radius: 7.5, intensity: 1.1, far: true });
+    for (const [t, v] of [[-4.5, 1.55], [2.6, 1.6], [-0.5, -2.2], [4.3, -1.55]]) { const [x, z] = P(t, v); d.put(r.pick(['grass_a', 'grass_b']), x, z, { s: r.range(0.6, 0.8), force: true }); }
+    for (const t of [-4.4, -2.2, 0, 2.2, 4.4]) d.alone(...P(t), 2.3); for (const s of [-1, 1]) d.alone(...P(0, s * 2.2), 1.2);
   } },
   // They took off their shoes before they went. It is the only place where one sees that.
   souliers: { idea: 'souliers', kinds: ['silence', 'solitude'], run(d, C, splat) {

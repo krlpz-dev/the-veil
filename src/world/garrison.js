@@ -6,7 +6,7 @@ import { BIOMES } from '../data/biomes.js';
 import { MORE, RISE, lives } from '../data/climb.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-import { DUELLIST, HOODED, KNIGHT, KEEPER, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
+import { CUTTER, DUELLIST, HOODED, KNIGHT, KEEPER, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 import { dressed, drives, five, husband } from './hunters.js';
 import { aide, dresses, fallen, looms, musters, ranks, siege } from './army.js';
@@ -37,8 +37,8 @@ function settles(d) {
   if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul(); if (d.marks.heap) return G.heap(); if (d.marks.behind) return G.behind(); if (d.marks.bridge) return G.bridge(); if (d.marks.winch) return;                 // nobody: he calls them himself (game/winch.js)
   if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage(); if (d.marks.duel) return G.duel(); if (d.marks.brawl) return G.brawl(); if (d.marks.pack) return G.wolves(); if (d.marks.digger) return G.digger();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
-  if (node.knight) return G.knight();
-  if (kind === 'silence') { if (d.marks.star) G.star(0); if (node.watcher) G.watcher(); if (!d.marks.star) strays(G, kind, 0); return; }
+  if (node.knight) return G.knight(); if (d.marks.cutter) G.cutter();
+  if (kind === 'silence') { if (d.marks.star) G.star(0); if (node.watcher) G.watcher(); if (!d.marks.star && !d.marks.cutter) strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent && !node.precedent.buried) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
   if (d.marks.nef) G.faithful(budget >= 5 ? 3 : 2); if (d.marks.star) budget -= G.star(kind === 'embuscade' ? budget : 0);
@@ -315,6 +315,8 @@ class Garrison {
       const k = SEAT.from / Math.hypot(p.x - x, p.z - z); Object.assign(s, { dead: true, still: true, has: 'laid', solid: d.solids.push({ type: 'circle', x: r2(p.x + (p.x - x) * k), z: r2(p.z + (p.z - z) * k), r: SEAT.r, h: 0.4, cast: 0 }) - 1 });
     } return spent;
   }
+  // He died on his feet, his forehead against the stone he was cutting (tailleur, the ruins). He is not counted: whoever lays a hand on him brings him down, and that is all.
+  cutter() { const { d } = this, m = d.marks.cutter, s = this.add('gueux', m.x, m.z, m.yaw, { weapon: 'burin', look: CUTTER, group: 'cutter', trigger: 'wake', pose: 'carves_kept' }); if (s) Object.assign(s, { dead: true, still: true, has: 'laid', solid: d.solids.push({ type: 'circle', x: s.x, z: s.z, r: 0.28, h: 0.8, cast: 0 }) - 1 }); }
   duty() {
     const { d } = this, m = d.marks.duty, [x, z] = m.wall, r = makeRng(hash(d.node.seed, 1313)), s = this.add('garde', x, z, m.yaw, { weapon: 'epee_rouillee', group: 'duty' }); if (!s) return 0;
     const spots = Array.from({ length: 30 }, (_, k) => { const q = d.at(r.range(0.24, 0.9), d.lanes[k % d.lanes.length]), v = r.range(-0.7, 0.7); return [r2(q.x + q.nx * v), r2(q.z + q.nz * v)]; }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let best = null;

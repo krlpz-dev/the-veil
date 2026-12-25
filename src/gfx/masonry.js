@@ -240,8 +240,16 @@ function buildArch(B, a, scale) {
 
 // Rock and old foundations under the edge of the floor, going down into the mist.
 // raised: the height of what goes up beside the place. There it does not fall; and nobody has built anything under the rest.
-function buildCliffs(B, polys, scale, raised) {
-  const rng = makeRng(991);
+// spans: the bridges of stone (ruines.js), { x, z, a: which way they go, w: half their width, crown: how thick they are where they are the thinnest, arches: [[metres from the middle, half its width], ...] }.
+const arched = (spans) => (x, z) => {
+  for (const s of spans) {
+    const dx = x - s.x, dz = z - s.z, t = dx * s.a[0] + dz * s.a[1]; if (Math.abs(dz * s.a[0] - dx * s.a[1]) > s.w) continue;
+    for (const [c, r] of s.arches) if (Math.abs(t - c) < r) return Math.sqrt(r * r - (t - c) * (t - c)) - r - s.crown;
+  }
+  return -99;
+};
+function buildCliffs(B, polys, scale, raised, spans) {
+  const rng = makeRng(991), low = spans && arched(spans);
   for (const poly of polys) {
     let area = 0;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) area += (poly[j][0] - poly[i][0]) * (poly[j][1] + poly[i][1]);
@@ -257,6 +265,7 @@ function buildCliffs(B, polys, scale, raised) {
       const sign = area !== 0 ? -1 : 1;
       nx *= sign; nz *= sign;
       if (nz < -0.2 || (raised && [0.9, -0.9].some((o) => stands(raised, (a.x + b.x) / 2 + nx * o, (a.z + b.z) / 2 + nz * o)))) continue;
+      if (low && [a, b].some((q) => low(q.x, q.z) > -99)) { arch(B, a, b, low, [nx, 0, nz], [-dx / l, 0, -dz / l], scale.wall); continue; }
       for (let k = 0; k < levels.length - 1; k++) {
         const p = (q, o, y) => [q.x + sign * q.nx * o, y, q.z + sign * q.nz * o];
         const o00 = off[i][k], o01 = off[i][k + 1], o10 = off[i + 1][k], o11 = off[i + 1][k + 1], y0 = levels[k], y1 = levels[k + 1];
@@ -266,6 +275,15 @@ function buildCliffs(B, polys, scale, raised) {
         B.quad(p(b, o10, y0), p(b, o11, y1), p(a, o01, y1), p(a, o00, y0), nn, [-dx / l, 0, -dz / l], [[-s1, v0], [-s1, v1], [-s0, v1], [-s0, v0]], built ? WALL : CLIFF, k === 0 ? 1.15 : 1, [k === 0 ? 0 : 9, 9, 9, k === 0 ? 0 : 9]);
       }
     }
+  }
+}
+
+// The side of a bridge, from a to b: straight down, as far as there is stone under it.
+function arch(B, a, b, low, n, t, scale) {
+  const N = 5, at = (j) => { const k = j / N, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k; return { x, z, s: a.s + (b.s - a.s) * k, y: Math.max(low(x, z), -7.5) }; };
+  for (let j = 0; j < N; j++) for (let p = at(j), q = at(j + 1), y0 = 0; y0 > Math.min(p.y, q.y); y0 -= 0.5) {
+    const y1 = y0 - 0.5, [pa, pb, qa, qb] = [[p, y0], [p, y1], [q, y0], [q, y1]].map(([o, y]) => ({ o, y: Math.max(y, o.y) })), P = ({ o, y }) => [o.x, y, o.z], uv = ({ o, y }) => [-o.s / scale, -y / scale];
+    B.quad(P(qa), P(qb), P(pb), P(pa), n, t, [uv(qa), uv(qb), uv(pb), uv(pa)], WALL, y0 === 0 ? 1.15 : 1, [y0 ? 9 : 0, 9, 9, y0 ? 9 : 0]);
   }
 }
 
@@ -341,7 +359,7 @@ export class Masonry {
   }
   build(zone, kit) {
     const walls = new Builder(), rock = new Builder(), scale = { ...kit.stoneScale(zone.biome), leaf: BIOMES[zone.biome]?.stones?.[0] === 'hedge' }; this.land = zone.biome;
-    if (zone.floor && zone.floor.abyss) buildCliffs(rock, zone.floor.polys, scale, zone.relief);
+    if (zone.floor && zone.floor.abyss) buildCliffs(rock, zone.floor.polys, scale, zone.relief, zone.floor.spans);
     for (const w of zone.walls || []) if (w.path && w.path.length > 1) { if (solid(w)) buildTower(walls, w, scale); else buildWall(walls, w, scale); }
     for (const a of zone.arches || []) buildArch(walls, a, scale);
     for (const [m, b] of [[this.mesh, walls], [this.cliffs, rock]]) { m.geometry.dispose(); m.full = b.c > 0; m.geometry = b.geometry(); }

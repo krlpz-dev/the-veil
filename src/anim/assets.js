@@ -103,6 +103,7 @@ export const BLADES = {
   porte: { length: 1.25, blade: [0.28, 0.85], radius: 0.105, second: [0, -0.25, 0], edge: 'both', y: [-0.38, 0.875] },
   banc: { length: 1.33, blade: [0.34, 0.92], radius: 0.085, second: [0, -0.28, 0], edge: 'both', y: [-0.42, 0.925] },
   pince: { length: 0.56, blade: [0.29, 0.42], radius: 0.045, second: null, edge: 'both', y: [-0.13, 0.425] },
+  burin: { length: 0.28, blade: [0.13, 0.183], radius: 0.03, second: null, edge: 'both', y: [-0.092, 0.183] },
   courte: { length: 0.68, blade: [0.075, 0.58], radius: 0.022, second: null, edge: 'both', y: [-0.095, 0.585] },
   espadon: { length: 1.46, blade: [0.2, 1.165], radius: 0.025, second: [0, -0.17, 0], edge: 'both', y: [-0.29, 1.17] },
   fauchon: { length: 0.78, blade: [0.09, 0.67], radius: 0.028, second: null, edge: 'x+', y: [-0.09, 0.69], x: 0.018 },
