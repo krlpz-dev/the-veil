@@ -11,7 +11,7 @@ import { GEAR } from './data/wear.js';
 import { Shelf } from './game/kept.js';
 import { turns } from './turns.js';
 
-turns();
+let ui = null; turns(window, { asks: () => ui?.whisper(texts.UI.turn, { dur: 4 }), heard: () => ui?.whisper(null) });
 
 // The life he has left without meaning to, if there is one (src/game/kept.js). ?keep=b: another shelf, for two pages of one phone (tests).
 const shelf = new Shelf(new URLSearchParams(location.search).get('keep') || ''), left = shelf.read();
@@ -104,7 +104,7 @@ async function company(ui, game) {
 async function boot() {
   window.fetch = patient(); eye?.half(0, 0.6); after(Math.max(0, LONG - performance.now())).then(() => { eye?.half(0, 1); eye?.half(1, 1); });
   const meta = loadMeta(), own = texts.speak(q.get('lang') || meta.settings.tongue || texts.spoken(navigator.languages)), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound });
-  const ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
+  ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
   ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile)); after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node')) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
   document.documentElement.lang = own; document.getElementById('sorry').textContent = texts.UI.refuses;
   const ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });

@@ -47,6 +47,7 @@
     "never": "You must keep a weapon in hand.",
     "ground": "There is no room for a fire here.",
     "vibration": "Vibration",
+    "turn": "Touch the screen to turn the game.",
     "refuses": "Your device cannot show the game."
   },
   "BODY": {
