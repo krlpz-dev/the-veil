@@ -1,6 +1,7 @@
 // The way: a stretch of one country, then another one, and nobody knows how long it is. Which places come, in which order and by which exits is drawn from the seed before he wakes.
 // How strong those he will meet are is not: that belongs to what looks at him, and is only known when he gets there (src/game/regard.js). Until then,
 //   step    1..9, what it would be for somebody who neither hurries nor lingers       place   the number of the place in the run, from 1
+//   climb   how much harder this place is than the first ones, by how far it is and how many countries lie behind it (src/data/climb.js)
 //   odd     1: somebody far too strong for this place stands in it, and nothing says so. -1: somebody weaker
 import { makeRng, hash } from '../core/rng.js';
 import { clamp } from '../core/mathx.js';
@@ -8,6 +9,7 @@ import { ideaOf, sceneNames, SCENES } from './scenes.js';
 import { campNames } from './camps.js';
 import { defaultBudget } from './garrison.js';
 import { MEETS, suits } from '../data/meets.js';
+import { climbs } from '../data/climb.js';
 import { SIGNS, shown } from '../data/signs.js';
 import { EVENT, FIRST as OPENS, PLACES, ROAD, SIGN, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
 
@@ -126,8 +128,9 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   const r = makeRng(hash(seed, 9137)), depth = Math.max(0, meta.depth | 0), first = !(meta.runs > 1 || meta.deaths > 0 || meta.victories > 0), green = !(meta.victories > 0 || meta.deaths > 2);
   const one = start === true && !meet && opening(meta) ? makeRng(hash(seed, 877)).pick(OPENS.filter((key) => longAgo(meta, 'place.' + key, 1))) : null, soon = one && PLACES[one].land, wakes = STARTS.some((s) => s[0] === soon), near = STARTS.filter((s) => !one || (wakes ? s[0] === soon : LEADS[s[0]].includes(soon))), at = one ? begins(one, wakes && !first) : -1;
   const from = STARTS.find((s) => s[1] === start) || (start ? makeRng(hash(seed, 71)).pick(near) : ['foret']), { land, ends } = lands(r, from[0], soon || from[0], at), shape = kinds(r, land.length, ends, start, first, at, PLACES[one]?.kind), told = new Set(), t = makeRng(hash(seed, 411));
+  let was = 0; const gone = land.map((b, i) => (i && b !== land[i - 1] ? ++was : was));      // countries behind him. The last place has its own rules: whoever is there is as hard as she is
   const steps = shape.map((list, i) => list.map((kind, k) => {
-    const node = { id: `${i + 1}${list.length > 1 ? 'ab'[k] : ''}`, step: clamp(1 + Math.floor(i * 0.6), 1, STEPS), place: i + 1, biome: land[i], kind, scene: null, seed: hash(seed, i + 1, k, 31), depth, first: first && i < 2, exits: [] };
+    const node = { id: `${i + 1}${list.length > 1 ? 'ab'[k] : ''}`, step: clamp(1 + Math.floor(i * 0.6), 1, STEPS), place: i + 1, biome: land[i], kind, scene: null, seed: hash(seed, i + 1, k, 31), depth, climb: i === land.length - 1 ? 0 : climbs(i + 1, gone[i]), first: first && i < 2, exits: [] };
     if (kind === 'boss') { node.step = STEPS; if (i === land.length - 1) node.end = true; } if (i === ends[0]) Object.assign(node, { knight: true, scene: NAVE, odd: 0 }); else if (i > 1 && (kind === 'solitude' || CROWD.includes(kind))) { const u = t.next(); node.odd = u < STRANGE ? 1 : u > 1 - STRANGE ? -1 : 0; } if (green && i === 2) node.mild = true;     // one body less in the first crowd, for the first three lives
     node.budget = defaultBudget(node);
     if (kind === 'feu') { const c = campNames(land[i]), l = c.filter((q) => !told.has(q)); node.camp = t.pick(l.length ? l : c); told.add(node.camp); }          // who sat at that fire: never the same story twice in a run

@@ -13,6 +13,8 @@ export const SKILL = {
   beginner: { react: 0.36, sees: 0.34, parry: 0.35, late: 0.13, truth: 0.12, patience: 0.12, heavy: 0.05, pace: 0.34, spare: 0 },
   decent: { react: 0.27, sees: 0.66, parry: 0.5, late: 0.075, truth: 0.45, patience: 0.5, heavy: 0.1, pace: 0.27, spare: 0.2 },
   expert: { react: 0.21, sees: 0.92, parry: 0.6, late: 0.04, truth: 0.8, patience: 0.85, heavy: 0.14, pace: 0.22, spare: 0.3 },
+  // Somebody who knows every blow of every one of them.
+  master: { react: 0.17, sees: 0.985, parry: 0.8, late: 0.018, truth: 0.95, patience: 0.98, heavy: 0.14, pace: 0.22, spare: 0.35 },
 };
 const GOOD = { hand: [0.3, 0.95], sword: [1.2, 2.05], dagger: [0.35, 1.35], spear: [1.8, 2.8], axe: [0.95, 1.85] };     // from chest to skin, where each weapon is at its best
 const IDEAL = { hand: 0.6, sword: 1.62, dagger: 0.85, spear: 2.3, axe: 1.4 };                                   // the same for a line of middle length: closer asks for a shorter one

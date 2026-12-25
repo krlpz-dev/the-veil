@@ -5,7 +5,8 @@ import { J } from '../anim/skeleton.js';
 import { poses } from '../anim/beside.js';
 import { VEILED, ironOf } from '../data/wear.js';
 import { WAY } from '../data/weapons.js';
-import { bites, lasts } from '../data/crowd.js';
+import { GREAT, bites, lasts } from '../data/crowd.js';
+import { harms, lives } from '../data/climb.js';
 import { hash, makeRng } from '../core/rng.js';
 
 // A corpse that still moves (a Fighter). It has senses, weight, blows and wounds; what it wants is decided by its brain.
@@ -44,7 +45,7 @@ export class Enemy {
     this.wx = 0; this.wz = 0; this.wyaw = null; this.wturn = 1;
     this.radius = def.radius; this.mass = def.mass;
     this.weak = !!spawn.weak;              // one of a pack: dies from one blow, clumsy
-    this.more = 1; this.maxHp = this.hp = spawn.hp ?? (this.weak ? Math.min(0.5, def.hp * 0.55) : def.hp); this.faces(this.others);      // more: how much of it there is because he is not alone
+    this.more = 1; this.maxHp = this.hp = spawn.hp ?? (this.weak ? Math.min(0.5, def.hp * 0.55) : def.hp * lives(this.climb, GREAT.has(type))); this.faces(this.others);      // more: how much of it there is because he is not alone
     this.poise = def.poise; this.poiseLeft = def.poise; this.steady = 0;
     this.alive = true; this.phase = 'free'; this.iframe = false; this.guard = false; this.ward = false;
     this.wounds = { total: 0, seg: {} }; this.taken = { n: 0, at: -9, by: null };
@@ -288,6 +289,8 @@ export class Enemy {
   get top() { return this.def.slow ? this.def.run * (this.hunter ? SENT : 1) * (this.brain?.load ?? 1) : Infinity; }
   // As fast as it goes.
   get fast() { return this.def.slow ? this.top : this.def.run; }
+  // How far from the first places this one is (data/climb.js).
+  get climb() { return this.ctx.build?.climb || 0; }
   // How many more of them there are, and what it is worth against that many. Its wounds keep their share. Whoever only watches it (strings) is told what it has left by whoever moves it.
   get others() { return (this.ctx.net?.size || 1) - 1; }
   faces(n) { const k = lasts(this.type, n), by = k / this.more; if (by === 1) return; this.more = k; this.maxHp *= by; this.hp = this.strings ? Math.min(this.hp * Math.max(by, 1), this.maxHp) : this.hp * by; }
@@ -305,8 +308,8 @@ export class Enemy {
     const b = this._b, m = b.move = b.move && b.name === name ? b.move : Object.create(base);
     const mirror = o?.mirror ?? false;
     m.clip = o?.clip || base.clip || name; m.name = name;
-    m.wind = wind; m.bite = b.bite = bites(this.type, this.others, base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1) * (this.def.slow ? HEAVY : 1));
-    m.reach = base.reach; m.mirror = mirror; m.dmg = against ? this.def.duels ?? Math.max(base.dmg, base.bite) : base.dmg;
+    m.wind = wind; m.bite = b.bite = bites(this.type, this.others, harms(this.climb, base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1) * (this.def.slow ? HEAVY : 1)));
+    m.reach = base.reach; m.mirror = mirror; m.dmg = (against ? this.def.duels ?? Math.max(base.dmg, base.bite) : base.dmg) * lives(this.climb, GREAT.has(this.type));      // what they do to one another keeps up with what they can take
     m.hands = this.armed && !base.bare ? null : mirror ? (base.hands === 'L' ? 'R' : base.hands === 'both' ? 'both' : 'L') : base.hands || 'R';
     b.name = name; b.t = 0; b.stage = 'wind'; b.wind = wind; b.hit = base.hit; b.end = base.end * (o?.end ?? 1);
     b.tell = Math.min(base.tell || 0.24, wind * 0.62); b.feint = o?.feint ? wind * this.rng.range(0.5, 0.62) : 0;
@@ -612,7 +615,7 @@ export class Enemy {
   }
   // Steel met its blow: the arm goes behind, the chest is open. The heavy ones only lose their balance. spin: the clash turned it round, its back is there.
   thrown(by, move, spin) {
-    this.claim(); const t = this.mass > 4 ? 0.62 : this.mass > 1.5 ? 0.72 : 0.92;
+    this.claim(); if (this.brain.unbroken?.(by)) return; const t = this.brain.opens || (this.mass > 4 ? 0.62 : this.mass > 1.5 ? 0.72 : 0.92);
     this.act = null; this.cancel(); this.fright = 0; this.steady = 0; this.poiseLeft = Math.min(this.poiseLeft, 1);
     this.hold = this.opened = t; this.setPhase('stagger');
     this.shove(this.x - by.x, this.z - by.z, 3.2);

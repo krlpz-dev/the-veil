@@ -2,6 +2,7 @@
 import { TAU, clamp, lerp, wrapPi, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { BIOMES } from '../data/biomes.js';
+import { MORE, RISE, lives } from '../data/climb.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
 import { DUELLIST, HOODED, KNIGHT, KEEPER, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
@@ -31,6 +32,7 @@ export function garrison(d) {
   if (node.precedent && !node.precedent.buried) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
   budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return;
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') G.ambush(budget);
+  G.more();
 }
 
 // How hard a place is: what it should be, and those who do not belong there.
@@ -63,9 +65,9 @@ const GRAVE = 0.98;                                                            /
 const TURNS = 0.85;                                                            // how often one of a crowd looks at where he comes from
 const keeps = (s) => (s.dead || s.feigns ? 1.5 : 0.95);                                  // metres: nobody is any closer to anybody, and even less to one who sits there by herself
 class Garrison {
-  constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); this.v = makeRng(hash(d.node.seed, 733)); this.folk = this.v.shuffle(['plain', 'worker', 'shawl', 'booted']).slice(0, 2); this.home = d.node.biome === 'village' ? 1.4 : 1; this.seen = {}; d.limit = Math.max(d.limit, Math.min(158, d.props.length + 8)); }      // however full the place is, there is room for the lamps of those who stand there
+  constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); this.v = makeRng(hash(d.node.seed, 733)); this.w2 = makeRng(hash(d.node.seed, 1409)); this.folk = this.v.shuffle(['plain', 'worker', 'shawl', 'booted']).slice(0, 2); this.home = d.node.biome === 'village' ? 1.4 : 1; this.seen = {}; d.limit = Math.max(d.limit, Math.min(158, d.props.length + 8)); }      // however full the place is, there is room for the lamps of those who stand there
   add(type, x, z, yaw, o = {}) {
-    const { d } = this; if (this.n >= 12 && o.trigger !== 'later') return null;
+    const { d } = this, c = d.node.rare ? 0 : d.node.climb || 0; if (o.weak && c && this.w2.chance(RISE.whole * c)) o = { ...o, weak: false }; if (this.n >= 12 && o.trigger !== 'later') return null;
     const s = { type, x: r2(x), z: r2(z), yaw: r2(yaw), group: o.group ?? 0, trigger: o.trigger ?? 'sight', weapon: o.weapon ?? null, pose: o.pose ?? 'stand' };
     if (o.weak) s.weak = true; if (o.at) s.at = o.at; if (o.on) s.on = o.on; if (o.look) s.look = o.look;
     d.spawns.push(s); this.n++; return s;
@@ -226,6 +228,19 @@ class Garrison {
     if (budget >= 1) this.scratcher('frais', r.range(0.84, 0.9), { group: 1, trigger: 'near', weak: true });
   }
 
+  // Those who are there because he has come far (data/climb.js): what is left of the way has somebody on it, one after the other, and some of them belong to those he meets first. Where there is no room for one more he comes later.
+  more() {
+    const { d, w2: r } = this, { node } = d, c = node.climb || 0; if (!c || node.foe || d.marks.foe || node.precedent) return;
+    let left = RISE.dead * c * (node.kind === 'solitude' ? 1 : 0.8); left = Math.floor(left) + (r.chance(left % 1) ? 1 : 0);
+    for (let k = 0; left >= 0.95 && k < 9; k++) {
+      const l = MORE.filter((m) => m.cost <= left + 0.05 && c >= (m.from || 0) && (!m.where || m.where.test(node.biome))); let q = r.next() * l.reduce((s, m) => s + m.often, 0); const m = l.find((e) => (q -= e.often) <= 0) || l[0]; left -= m.cost;
+      const at = d.at(r.range(0.34, 0.9), d.lanes[k % d.lanes.length]), s = r.sign(), p = this.near(at.x + at.nx * s * at.w * 0.45, at.z, 1.6, 0.55) || this.near(at.x, at.z, 2.6, 0.5); if (!p) continue;
+      const late = this.n >= 11, o = { group: late ? 3 : r.chance(0.35 + RISE.as_one * c) ? 0 : 'more' + k, trigger: late ? 'later' : 'sight' }, yaw = this.gaze() + r.range(-0.5, 0.5);
+      if (m.type === 'gueux') this.villager(p.x, p.z, yaw, o); else if (m.type === 'ancien') this.add('ancien', p.x, p.z, yaw, { ...o, weapon: this.arm() }); else if (m.type === 'garde') this.add('garde', p.x, p.z, yaw, { ...o, weapon: 'epee_rouillee' }); else if (m.type === 'courtisan') this.courtier(p.x, p.z, yaw, o);
+      else this.add(m.type, p.x, p.z, yaw, { ...o, ...(m.type === 'moignon' && { weapon: 'troncon' }), ...(m.type === 'bouclier' && { pose: 'guards', look: villager(this.v, 'booted') }) });
+    }
+  }
+
   // A crowd that stands still, all turned towards the end of the road. Some lie on the ground among them.
   pack(budget) {
     const { d } = this, { r, node } = d, c = d.clearings[0]; let n = clamp(Math.round(budget / WEAK), node.precedent && !node.precedent.buried ? 2 : 5, 12); // he is worth seven of them: few stay round him
@@ -274,17 +289,17 @@ class Garrison {
   }
   // Those who draw the great chest, two by two in front of it, with nothing else in their hands. One of them is as strong as they ever are, two further on: it is a fight one can choose not to have.
   // On her knees behind the second sword, turned towards whoever comes. She does not count as long as nobody takes it.
-  duel() { const { d } = this, { her: h } = d.marks.duel, s = this.add('dueliste', h.x, h.z, h.yaw, { weapon: 'serment', pose: 'kneel', group: 'duel', look: DUELLIST }); if (s) { s.still = true; s.hp = r2(9 + 0.25 * hard(d.node)); } }
+  duel() { const { d } = this, { her: h } = d.marks.duel, s = this.add('dueliste', h.x, h.z, h.yaw, { weapon: 'serment', pose: 'kneel', group: 'duel', look: DUELLIST }); if (s) { s.still = true; s.hp = r2((9 + 0.25 * hard(d.node)) * lives(d.node.climb, true)); } }
   // One on each side, already at it.
   // Five of them stand, two do not any more. One more when he has come far.
   wolves() {
-    const { d, v } = this, { x, z, r } = d.marks.pack, step = hard(d.node), n = step < 7 ? 5 : 6, a0 = v.range(0, TAU), it = this.add('decharne', x, z, v.range(-0.6, 0.6), { group: 'tall', look: GAUNT }); if (it) it.hp = r2(5.2 + 0.3 * step);
+    const { d, v } = this, { x, z, r } = d.marks.pack, step = hard(d.node), n = step < 7 ? 5 : 6, a0 = v.range(0, TAU), it = this.add('decharne', x, z, v.range(-0.6, 0.6), { group: 'tall', look: GAUNT }); if (it) it.hp = r2((5.2 + 0.3 * step) * lives(d.node.climb, true));
     for (let k = 0; k < n; k++) { const a = a0 + (k / n) * TAU, s = this.add('loup', x + Math.sin(a) * r, z + Math.cos(a) * r, a + Math.PI, { group: 'pack' }); if (s) s.pack = true; }
     for (const [a, l] of [[a0 + 0.9, r * 0.62], [a0 + 3.4, r * 0.9]]) { const s = this.add('loup', x + Math.sin(a) * l, z + Math.cos(a) * l, a + 1, { group: 'dead' }); if (s) s.slain = s.still = true; }
   }
   digger() { const { d } = this, { him } = d.marks.digger, s = this.add('fossoyeur', him.x, him.z, him.yaw, { weapon: 'beche', pose: 'dig', group: 'digger', look: DIGGER }); if (s) s.still = true; }
   brawl() {
-    const { d } = this, { men } = d.marks.brawl, step = hard(d.node); men.forEach((p, i) => { const o = men[1 - i], s = this.add('vivant', p.x, p.z, yawOf(o.x - p.x, o.z - p.z), { weapon: i ? 'epee' : 'courte', group: 'brawl', look: SWORDSMEN[i] }); if (s) s.hp = r2(1.7 + 0.07 * step); });
+    const { d } = this, { men } = d.marks.brawl, step = hard(d.node); men.forEach((p, i) => { const o = men[1 - i], s = this.add('vivant', p.x, p.z, yawOf(o.x - p.x, o.z - p.z), { weapon: i ? 'epee' : 'courte', group: 'brawl', look: SWORDSMEN[i] }); if (s) s.hp = r2((1.7 + 0.07 * step) * lives(d.node.climb)); });
   }
   haul() {
     const { d } = this, { path } = d.marks.haul, step = hard(d.node), n = step < 4 ? 4 : step < 7 ? 5 : 6, strong = step < 6 ? 1 : 2; let i = path.length > 9 ? 9 : 0;

@@ -1,5 +1,5 @@
 // Whole lives in node, real rules and real bodies, no picture: where one dies, of what, how long a fight lasts.
-//   node sandbox/lives.mjs [beginner|decent|expert] [lives=40] [seed=1]      SEC=40 stops after 40 seconds, GOD=1 nobody dies: how long a whole run is, DEPTH=2 how many times the end was reached before, CHARS2=<dir> second place to look for bodies
+//   node sandbox/lives.mjs [beginner|decent|expert|master] [lives=40] [seed=1]      SEC=40 stops after 40 seconds, GOD=1 nobody dies: how long a whole run is, DEPTH=2 how many times the end was reached before, CHARS2=<dir> second place to look for bodies
 import { fileURLToPath } from 'node:url';
 import { makeGame, play, Bot } from '../tests/harness.js';
 import { makeRng } from '../src/core/rng.js';
@@ -32,7 +32,7 @@ const dice = makeRng(+seed + 9), cards = () => { const { growth, director, hero 
 const bot = new Bot(g, skill, +seed + 3), t0 = performance.now(), over = () => g.ctx.meta.deaths + g.ctx.meta.victories; let n = 0;
 while (n < +lives && performance.now() - t0 < budget) {
   const was = over(), wins = g.ctx.meta.victories, at = g.time; let step = 0, since = at;
-  await play(g, bot, { max: 900, until: () => over() > was, each: () => { cards(); if (g.run.step !== step) { if (step) { inc(S.time, step, g.time - since); inc(S.seen, step); } step = g.run.step; since = g.time; } } });
+  await play(g, bot, { max: 3600, until: () => over() > was, each: () => { cards(); if (g.run.step !== step) { if (step) { inc(S.time, step, g.time - since); inc(S.seen, step); } step = g.run.step; since = g.time; } } });
   if (over() === was) {                                                       // a place without a way out, or a bot without ideas: show it
     const h = g.ctx.hero; console.log('STUCK', g.run.state, g.run.step, g.ctx.build.kind, g.ctx.build.scene, 'seed', g.run.seed, `hero ${h.x.toFixed(2)} ${h.z.toFixed(2)} ${h.phase} ${h.weapon} loading ${h.loading} held ${h.held} wants ${h.want} waiting ${h.waiting} breath ${h.breath.toFixed(2)} since ${h.act.t.toFixed(1)} s, playing ${g.run.playing}`, 'exit', JSON.stringify(bot.exit), 'marks', JSON.stringify(g.run.marks.list.map((m) => [m.kind, m.x, m.z, m.waits, m.done])), 'eye', g.run.eyeOpen, 'paused', g.paused, 'time', g.ctx.feel.k, 'scripts', g.run.co.list.length, 'bot', JSON.stringify({ out: bot.out, stay: bot.stay, stuck: bot.stuck, hold: bot.hold, calm: bot.calm, w: bot.w }));
     const free = []; for (let i = 0; i < 16; i++) { const a = i * 0.3927, m = g.ctx.kit.moveCircle(h.x, h.z, h.radius, Math.sin(a) * 0.2, Math.cos(a) * 0.2, g.ctx.world); free.push(Math.hypot(m.x - h.x, m.z - h.z).toFixed(2)); }

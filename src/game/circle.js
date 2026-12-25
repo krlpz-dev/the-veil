@@ -1,3 +1,4 @@
+import { lives } from '../data/climb.js';
 import { clamp, lerp } from '../core/mathx.js';
 import { hash } from '../core/rng.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -77,7 +78,7 @@ export class Circle {
 
   // Nothing moves. What is coming is already down there.
   waits(k) {
-    const { director, build } = this.ctx, { x, z } = this.at; this.state = 'still'; this.t = 0; this.run.rift.hold.shut = true; const hp = ENEMIES.abomination.hp * k * (this.run.step < 4 ? YOUNG : 1);
+    const { director, build } = this.ctx, { x, z } = this.at; this.state = 'still'; this.t = 0; this.run.rift.hold.shut = true; const hp = ENEMIES.abomination.hp * lives(build.climb, true) * k * (this.run.step < 4 ? YOUNG : 1);
     const e = director.add({ type: 'abomination', x, z, yaw: Math.atan2((build.entry?.x ?? x) - x, (build.entry?.z ?? z + 1) - z), trigger: 'sight', pose: 'lie', group: 'circle', hp, has: 'many', many: k >= 1 ? 2 : 1, up: ['rise', RISES + 0.5] }); director.cleared = false; this.holds(e); this.tell({ w: 'still' });
   }
   // On every phone: it is there and nobody sees it.

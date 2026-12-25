@@ -23,11 +23,11 @@ export class Packet {
   constructor(most = 24) { this.bytes = new Uint8Array(HEAD + SIZE * most); this.view = new DataView(this.bytes.buffer); this.at = 0; }
   begin(seat, epoch, ms) { const v = this.view; v.setUint8(0, 1); v.setUint8(1, seat); v.setUint16(2, epoch); v.setUint32(4, ms >>> 0); this.at = HEAD; }
   get room() { return this.at + SIZE <= this.bytes.length; }
-  // o: { id, turn, x, z, yaw, flags, hp, eyes }
+  // o: { id, turn, x, z, yaw, flags, hp, eyes }. hp is never told as less than it is: whoever has lost some of it has been struck
   add(o, body) {
     const v = this.view, x = Math.round(o.x * 200) / 200, z = Math.round(o.z * 200) / 200, p = body.pos, near = (d) => Math.round(clamp(d, -8, 8) * 4000); let a = this.at;
     v.setUint16(a, o.id); v.setUint16(a + 2, o.turn); v.setInt16(a + 4, Math.round(x * 200)); v.setInt16(a + 6, Math.round(z * 200)); v.setInt16(a + 8, Math.round(wrapPi(o.yaw) * 10000)); v.setUint16(a + 10, o.flags);
-    v.setUint16(a + 12, Math.round(clamp(o.hp, 0, 130) * 500)); v.setUint8(a + 14, Math.round(clamp(o.eyes, 0, 2.5) * 100)); v.setUint16(a + 15, body.missing); v.setInt16(a + 17, near(p[0] - x)); v.setInt16(a + 19, near(p[1])); v.setInt16(a + 21, near(p[2] - z)); a += 23;
+    v.setUint16(a + 12, Math.ceil(clamp(o.hp, 0, 262) * 250 - 1e-4)); v.setUint8(a + 14, Math.round(clamp(o.eyes, 0, 2.5) * 100)); v.setUint16(a + 15, body.missing); v.setInt16(a + 17, near(p[0] - x)); v.setInt16(a + 19, near(p[1])); v.setInt16(a + 21, near(p[2] - z)); a += 23;
     for (const i of SENT) { v.setUint32(a, squeeze(body.quat, i * 4)); a += 4; } this.at = a;
   }
   done() { return this.bytes.slice(0, this.at); }
@@ -40,7 +40,7 @@ export class Strings {
   constructor() { this.list = Array.from({ length: KEPT }, blank); this.n = 0; this.now = blank(); this.up = [false, false]; this.last = -9; }
   // One more moment of it. t: when it was, on his clock.
   push(h, i, t) {
-    if (this.n && t <= this.newest.t) return; const v = h.v, a = HEAD + i * SIZE, s = this.list[this.n++ % KEPT]; s.t = t; s.x = v.getInt16(a + 4) / 200; s.z = v.getInt16(a + 6) / 200; s.yaw = v.getInt16(a + 8) / 10000; s.flags = v.getUint16(a + 10); s.hp = v.getUint16(a + 12) / 500; s.eyes = v.getUint8(a + 14) / 100; s.missing = v.getUint16(a + 15);
+    if (this.n && t <= this.newest.t) return; const v = h.v, a = HEAD + i * SIZE, s = this.list[this.n++ % KEPT]; s.t = t; s.x = v.getInt16(a + 4) / 200; s.z = v.getInt16(a + 6) / 200; s.yaw = v.getInt16(a + 8) / 10000; s.flags = v.getUint16(a + 10); s.hp = v.getUint16(a + 12) / 250; s.eyes = v.getUint8(a + 14) / 100; s.missing = v.getUint16(a + 15);
     s.hips[0] = s.x + v.getInt16(a + 17) / 4000; s.hips[1] = v.getInt16(a + 19) / 4000; s.hips[2] = s.z + v.getInt16(a + 21) / 4000; let b = a + 23; for (const j of SENT) { swell(v.getUint32(b), s.quat, j * 4); b += 4; }
     qcopy(s.quat, J.head_end * 4, s.quat, J.Head * 4); qcopy(s.quat, J.headfront * 4, s.quat, J.Head * 4);
   }

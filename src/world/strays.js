@@ -1,6 +1,7 @@
 import { yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { WAITS } from '../anim/beside.js';
+import { RISE } from '../data/climb.js';
 import { ENEMIES } from '../data/enemies.js';
 import { highborn, taken, villager } from '../data/wear.js';
 
@@ -17,7 +18,7 @@ function apart(G, kind, budget) {
   const { d } = G, { node } = d, w = (G.w = makeRng(hash(node.seed, 947))), step = STEPS(d);
   if (node.foe) { const left = ONE[node.foe]?.(G, w, budget); if (left !== undefined && left !== null) d.marks.foe = true; return left ?? budget; }          // somebody wants to see this one, and nobody else (testers)
   if (node.first) return budget;
-  const calm = node.precedent || kind === 'silence', one = (list, dice) => (calm ? null : list.find((o) => (node.place ?? step) >= o.from && o.where.test(node.biome) && o.kind.test(kind) && dice.chance(o.sure && o.sure === d.scene ? 1 : o.often)));
+  const calm = node.precedent || kind === 'silence', more = 1 + RISE.odd * (node.climb || 0), one = (list, dice) => (calm ? null : list.find((o) => (node.place ?? step) >= o.from && o.where.test(node.biome) && o.kind.test(kind) && dice.chance(o.sure && o.sure === d.scene ? 1 : list === BEASTS ? o.often : o.often * more)));
   const last = one(RARE, w), t = makeRng(hash(node.seed, 953)), held = last ? null : one(TAKEN, t), rest = held ? held.make(G, t, budget) : null; if (rest !== null) return rest;
   const a = makeRng(hash(node.seed, 967)), beast = last || held || node.meet || node.trader ? null : one(BEASTS, a), kept = beast ? beast.make(G, a, budget) : null; if (kept !== null) return kept;
   const left = last ? last.make(G, w, budget) : null;

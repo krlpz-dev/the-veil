@@ -1,3 +1,4 @@
+import { lives } from '../data/climb.js';
 import { hash, makeRng } from '../core/rng.js';
 import { ENEMIES } from '../data/enemies.js';
 import { TREE } from '../data/texts.js';
@@ -64,7 +65,7 @@ export class Tree {
   }
   rises(q, mine) {
     if (q.state === 'up') return; q.state = 'up'; q.sprite?.remove?.(); q.sprite = null; if (!mine) return; const { director, hero } = this.ctx, top = q.id === 'hung_top', type = WHO[q.id];
-    const e = director.add({ type, x: q.x, z: q.z, yaw: yawOf(hero.x - q.x, hero.z - q.z), trigger: 'wake', pose: 'lie', group: 'tree', hanged: top ? 2 : 1, weak: !top && q.i % HALE > 0, ...(top && { hp: ENEMIES[type].hp * STRONG }) }); director.cleared = false; e.getUp();
+    const e = director.add({ type, x: q.x, z: q.z, yaw: yawOf(hero.x - q.x, hero.z - q.z), trigger: 'wake', pose: 'lie', group: 'tree', hanged: top ? 2 : 1, weak: !top && q.i % HALE > 0, ...(top && { hp: ENEMIES[type].hp * STRONG * lives(this.ctx.build.climb) }) }); director.cleared = false; e.getUp();
   }
   // The highest is down for good.
   leaves(e) { const { run } = this, { director, world, bus } = this.ctx; bus.emit('deed', { of: 'tree_end' }); const z = e.z + 0.7, m = run.marks.add('rest', director.kit.onFloor(e.x, z, world) ? { x: e.x, z } : e); Object.assign(m, { items: given(run, 39, true, false), after: 1.2, falls: true, uid: 'hung top' }); run.marks.hears(m); }

@@ -1,3 +1,4 @@
+import { lives } from '../data/climb.js';
 import { clamp, smooth, wrapPi, yawOf } from '../core/mathx.js';
 import { CAGE } from '../data/texts.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -19,7 +20,7 @@ const REACH = 1.22, BACK = 1.75, STEALS = 0.28, PICKS = 0.8;                    
 const DOOR = 1.05, TURNS = 0.55, SWINGS = 1.1;                                       // metres from the door, seconds in front of it, seconds until it is wide open
 const HALF = 1.35, WIDE = 1.5;                                                       // half a side of the cage; how far the door goes, radians
 const SEEN = 5.5, RAGES = [5, 9], LOOKS = 1.3;                                       // metres from which it knows him; seconds between two times it throws itself against the bars; how fast it turns
-const WORN = 0.8, SPARES = 0.5, NEAR = 2.2;                                                      // what is left of it when they are still there to strike it through the bars as the door opens; how much of their strength they have against it after that; metres from which one he has struck goes on wanting him all the same
+const WORN = 0.8, SPARES = 0.42, NEAR = 2.2;                                                      // what is left of it when they are still there to strike it through the bars as the door opens; how much of their strength they have against it after that; metres from which one he has struck goes on wanting him all the same
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Cage {
@@ -48,7 +49,7 @@ export class Cage {
     if (this.open) return; const { world, flow, director, audio, stage, bus } = this.ctx, { at } = this, alone = !this.guards.length; this.open = true; this.turn = 0; const s = world.solids[at.solid]; if (s) s.off = true; flow?.refresh?.();
     audio.play?.('clang', { gain: 0.5, rate: 0.6, ...this.ear(at) }); audio.stuff?.('tin', { dur: 0.4, gain: 0.5, rate: 0.6 }); stage.fx.dust?.({ x: at.to.x, y: 0.1, z: at.to.z }, 0.5, 5); this.hand(null); for (const e of this.guards) director.rouse(e, 0.2 + e.rng.next() * 0.5);
     if (!mine) return; bus.emit('deed', { of: 'cage' });
-    const e = director.add({ type: 'abomination', x: at.x, z: at.z, yaw: this.body?.yaw ?? this.yaw, trigger: 'hunt', group: 'cage', caged: alone ? 2 : 1, ...(!alone && { hp: ENEMIES.abomination.hp * WORN }) }); director.cleared = false; e.brain.go('roar'); this.frees();
+    const e = director.add({ type: 'abomination', x: at.x, z: at.z, yaw: this.body?.yaw ?? this.yaw, trigger: 'hunt', group: 'cage', caged: alone ? 2 : 1, ...(!alone && { hp: ENEMIES.abomination.hp * WORN * lives(this.ctx.build.climb, true) }) }); director.cleared = false; e.brain.go('roar'); this.frees();
   }
   // It is one of them now, and what stood there in its place is not needed any more.
   frees() { this.body?.dispose?.(); this.body = null; }

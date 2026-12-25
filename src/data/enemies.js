@@ -237,15 +237,15 @@ export const ENEMIES = {
   },
   // The last one: what keeps Malthaus (game/ai/gardienne.js). On all fours she is as high as two men, and her sword is longer than that. bare: this blow is her hand's, whatever the other one holds.
   gardienne: {
-    char: 'gueux', shape: 'gardienne', big: true, prowls: true, height: 3.4, hp: 42, walk: 1.5, run: 3.4, acc: 5, brake: 8, turn: 2.3, radius: 0.8, mass: 9, poise: 3, sight: 30, fov: 3.2, budget: 14, weapons: ['veille'], wears: ['visage'], tint: [0.17, 0.17, 0.19], steel: [0.4, 0.39, 0.4],
+    char: 'gueux', shape: 'gardienne', big: true, prowls: true, height: 3.4, hp: 108, walk: 1.5, run: 3.4, acc: 5, brake: 8, turn: 2.3, radius: 0.8, mass: 9, poise: 3, sight: 30, fov: 3.2, budget: 14, weapons: ['veille'], wears: ['visage'], tint: [0.17, 0.17, 0.19], steel: [0.4, 0.39, 0.4],
     blows: {
-      mow: { near: 0, far: 4.7, reach: 4.4, wind: 1, hit: 0.32, end: 1.15, step: 0.5, bite: 0.6, dmg: 4, tell: 0.4, clip: 'sweep' },
-      back: { near: 0, far: 4.7, reach: 4.4, wind: 0.95, hit: 0.32, end: 1.15, step: 0.5, bite: 0.6, dmg: 4, tell: 0.36, clip: 'sweep' },
-      fell: { near: 1.6, far: 5, reach: 4.4, wind: 1.25, hit: 0.24, end: 1.5, step: 0.4, bite: 0.85, blast: 1.5, dmg: 6, tell: 0.44, clip: 'slam', wild: true },
-      run: { near: 3.4, far: 8.6, reach: 7, wind: 1.05, hit: 0.42, end: 1.35, step: 3.8, bite: 0.75, dmg: 4, tell: 0.42, leap: true, clip: 'slam' },
-      palm: { near: 0, far: 2.7, reach: 1.9, push: 8, wind: 0.82, hit: 0.18, end: 1.05, step: 0.2, bite: 0.7, blast: 1.35, dmg: 4, hands: 'L', bare: true, tell: 0.36, clip: 'slam' },
-      rake: { near: 0, far: 2.9, reach: 2.2, wind: 0.66, hit: 0.22, end: 0.9, step: 0.2, bite: 0.5, dmg: 3, hands: 'L', bare: true, tell: 0.32, clip: 'sweep' },
-      crush: { near: 0, far: 4, reach: 2.6, wind: 1.5, hit: 0.3, end: 1.9, step: 0.9, bite: 0.95, blast: 2.7, dmg: 8, hands: 'both', bare: true, tell: 0.5, clip: 'slam', wild: true },
+      mow: { near: 0, far: 4.7, reach: 4.4, wind: 1, hit: 0.32, end: 1.15, step: 0.5, bite: 0.7, dmg: 4, tell: 0.4, clip: 'sweep' },
+      back: { near: 0, far: 4.7, reach: 4.4, wind: 0.95, hit: 0.32, end: 1.15, step: 0.5, bite: 0.7, dmg: 4, tell: 0.36, clip: 'sweep' },
+      fell: { near: 1.6, far: 5, reach: 4.4, wind: 1.25, hit: 0.24, end: 1.5, step: 0.4, bite: 0.9, blast: 1.5, dmg: 6, tell: 0.44, clip: 'slam', wild: true },
+      run: { near: 3.4, far: 8.6, reach: 7, wind: 1.05, hit: 0.42, end: 1.35, step: 3.8, bite: 0.82, dmg: 4, tell: 0.42, leap: true, clip: 'slam' },
+      palm: { near: 0, far: 2.7, reach: 1.9, push: 8, wind: 0.82, hit: 0.18, end: 1.05, step: 0.2, bite: 0.74, blast: 1.35, dmg: 4, hands: 'L', bare: true, tell: 0.36, clip: 'slam' },
+      rake: { near: 0, far: 2.9, reach: 2.2, wind: 0.66, hit: 0.22, end: 0.9, step: 0.2, bite: 0.6, dmg: 3, hands: 'L', bare: true, tell: 0.32, clip: 'sweep' },
+      crush: { near: 0, far: 4, reach: 2.6, wind: 1.5, hit: 0.3, end: 1.9, step: 0.9, bite: 0.97, blast: 2.7, dmg: 8, hands: 'both', bare: true, tell: 0.5, clip: 'slam', wild: true },
     },
     voice: 'abom',
   },

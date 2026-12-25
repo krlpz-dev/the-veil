@@ -1,4 +1,5 @@
 import { ENEMIES } from '../data/enemies.js';
+import { RISE } from '../data/climb.js';
 import { BIOMES } from '../data/biomes.js';
 import { Enemy } from '../actors/enemy.js';
 import { Animal } from '../actors/animal.js';
@@ -52,8 +53,8 @@ export class Director {
     const c = this.ctx, step = build.step ?? c.run?.step ?? 0, depth = c.meta?.depth ?? 0;
     this.build = build; this.kit = { ...collide, Strike, applyHit, ...(c.kit || {}) };
     this.time = 0; this.mercy = 0; this.lastStart = -9; this.noise = 0; this.count = 0; this.kills = 0; this.released = -9; this.presence = 3; this.threat = 0;
-    this.tempo = clamp(1.12 - 0.02 * step - 0.05 * depth, 0.85, 1.15); this.early = step <= 1 && depth === 0;      // the first place teaches
-    this.hunger = (build.kind === 'boss' ? 0 : clamp((step - 4) / 4)) + 0.5 * depth;
+    this.tempo = clamp(1.12 - 0.02 * step - 0.05 * depth, 0.85, 1.15) * (1 - RISE.quick * (build.climb || 0)); this.early = step <= 1 && depth === 0;      // the first place teaches
+    this.hunger = (build.kind === 'boss' ? 0 : clamp((step - 4) / 4)) + 0.5 * depth + RISE.hunger * (build.climb || 0);
     this.frozen = false; this.wide = this.through = null; this.opened = 0; this.dim = 0; if (c.stage) c.stage.shown = this.shown;
     this.crowns = (build.props || []).filter((p) => CROWNS[p.id]).map((p) => { const [u, b, rx, rz] = CROWNS[p.id], s = p.s || 1; return { x: p.x + u * s * (p.flip ? -1 : 1), z: p.z - b * s, rx: rx * s, rz: rz * s, fx: p.x, fz: p.z }; });
     this.tall = (build.solids || []).filter((q) => q.type === 'seg' && (q.seen ?? q.h) > 1.3 && Math.abs(q.x2 - q.x1) > 0.05).map((q) => (q.seen ? { ...q, h: q.seen } : q));       // seen: a wall that is drawn lower than it is

@@ -2,6 +2,7 @@ import { clamp, lerp, smooth } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { VEILED, taken, villager } from '../data/wear.js';
 import { HUNT } from '../data/texts.js';
+import { RISE } from '../data/climb.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WAY } from '../data/weapons.js';
 import { Habit } from './habit.js';
@@ -33,6 +34,7 @@ const PACKS = [
   ['abomination', "ancien ancien gueux frais_f'", 'geant', 'longues gueule'],
   ["abomination frais_f' frais_f'", 'ancien ancien gueux gueux', "geant frais' frais_f'", 'maudit', 'longues longues'],
 ];
+const AFTER = ["frais'", 'frais', 'frais_f', 'gueux', 'moignon', 'ancien'];      // who comes with them when he is far on his way (data/climb.js)
 const TOOLS = ['serpe', 'gourdin', 'fourche', 'beche', 'troncon', 'serpe', 'gourdin'];
 
 export class Hunt {
@@ -60,12 +62,14 @@ export class Hunt {
   // Seconds until something happens, when nobody has come yet and somebody will.
   get soon() { const { build, net } = this.ctx; return this.state !== 'wait' || !build || this.safe || (this.run.boons.covered && !net?.busy) ? Infinity : this.left; }
   // Seconds until the next ones.
-  rest() { return lerp(EVERY[0], EVERY[1], this.run.regard.weight) * this.rng.range(0.85, 1.2); }
+  rest() { return lerp(EVERY[0], EVERY[1], this.run.regard.weight) * this.rng.range(0.85, 1.2) * (1 - RISE.sooner * this.climb); }
+  get climb() { return this.ctx.build?.climb || 0; }
 
   // Who comes next, and with what.
   muster(level) {
     const r = this.rng, list = PACKS[clamp(level, 1, PACKS.length) - 1], out = [];
-    for (const w of r.pick(list).split(' ')) { const weak = w.endsWith("'"), type = weak ? w.slice(0, -1) : w, s = { type, weak }; if (type === 'gueux') s.weapon = r.pick(TOOLS); if (ENEMIES[type].char === 'gueux') s.look = ENEMIES[type].shape ? taken(r, type) : villager(r); out.push(s); }
+    const more = Array.from({ length: Math.round(RISE.hunt * this.climb) }, () => r.pick(this.climb > 0.6 ? AFTER : AFTER.slice(0, 4)));      // the further he goes, the more of them
+    for (const w of [...r.pick(list).split(' '), ...more]) { const weak = w.endsWith("'"), type = weak ? w.slice(0, -1) : w, s = { type, weak }; if (type === 'gueux') s.weapon = r.pick(TOOLS); if (ENEMIES[type].char === 'gueux') s.look = ENEMIES[type].shape ? taken(r, type) : villager(r); out.push(s); }
     return out;
   }
 
