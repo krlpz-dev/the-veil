@@ -1,4 +1,5 @@
 // The town inside its walls: the doors one shuts behind him, whoever goes round with a lantern, those one meets, and what one is looking for from house to house. The real game, without a picture: see harness.js.
+import { makeGame } from './harness.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { thing } from '../src/game/things.js';
@@ -58,4 +59,9 @@ test('the roofs: every board goes behind him, and what is left is still a way ou
 test('the scaffold: they look as long as it lasts, and the man follows', () => {
   let o = there('echafaud', { kind: 'meute', more: { rare: 'echafaud' } }), { g, h, q } = o, s = q.by.scaffold; assert.ok(s.him && s.man); assert.ok(s.crowd.length > 5); s.begins(); h.place(s.at.x, s.at.z + 1.8, Math.PI); run(g, 3); assert.equal(s.state, 'on'); assert.ok(s.him.aware); assert.ok(!s.crowd.some((e) => e.aware)); s.him.perish(0, 1, 1, 'test'); run(g, 1); assert.equal(s.state, 'won'); assert.equal(q.by.company.n, 1); run(g, 6); assert.ok(s.man.alive && !s.crowd.some((e) => e.aware)); g.dispose();
   o = there('echafaud', { kind: 'meute' }); ({ g, h, q } = o); s = q.by.scaffold; h.place(s.at.x, s.at.z - 6, Math.PI); run(g, 3); assert.equal(s.state, 'over'); assert.ok(!s.man.alive); g.dispose();
+});
+
+test('whoever is outside when it shuts can push the wood back from there', () => {
+  const g = makeGame({ meta: { v: 1, runs: 9, deaths: 8 } }); let doors = null; for (let seed = 1; !doors && seed < 40; seed++) { g.run.at = 'ville_barricade'; g.run.prepare({ seed, step: 5, kind: 'solitude', biome: 'ville', weapon: 'epee' }); g.run.open(); doors = g.ctx.build.marks.house && g.run.quests.parts.find((q) => q.doors?.length); }
+  const { hero } = g.ctx, [o] = doors.doors; hero.x = o.x; hero.z = o.z - o.side; doors.turns(o, 'shut'); doors.update(1 / 60); assert.ok((o.mark.z - o.z) * o.side < 0, 'inside, it is where he stands'); hero.z = o.z + o.side; doors.update(1 / 60); assert.ok((o.mark.z - o.z) * o.side > 0, 'and outside too'); doors.turns(o, 'open'); doors.update(1 / 60); assert.ok((o.mark.z - o.z) * o.side < 0); g.dispose();
 });

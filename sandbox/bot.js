@@ -157,8 +157,11 @@ export class Bot {
       if (this.stay > 25) { this.gone.add(m); this.stay = 0; }
       break;
     }
-    // He has shut himself in a house of the town (src/game/doors.js): the piece of wood on the side of the way out is pushed back.
-    const shut = run.quests?.parts?.find((q) => q.doors)?.doors.filter((q) => q.state === 'shut') || []; if (shut.length && goal === this.exit && goal && director.engaged === 0) { this.flow.target(goal.x, goal.z); if (!Number.isFinite(this.flow.dist(hero.x, hero.z))) { const o = shut.find((q) => Number.isFinite(this.flow.dist(q.x, q.z + q.side))) || shut[0]; goal = { x: o.x, z: o.z - o.side * 0.85 }; if (Math.hypot(goal.x - hero.x, goal.z - hero.z) < 0.35) return this.out; } }
+    // A house of the town is between him and the way out, and it is shut (src/game/doors.js): he pushes back the piece of wood that is on that side.
+    const house = goal && goal === this.exit && director.engaged === 0 && run.quests?.parts?.find((q) => q.doors?.length); if (house && house.doors.some((q) => q.state === 'shut')) {
+      this.flow.target(goal.x, goal.z); const far = (q) => this.flow.dist(q.x, q.z + q.side), inside = house.within(hero), out = house.doors.reduce((a, b) => (far(b) < far(a) ? b : a)), o = inside ? out : Number.isFinite(this.flow.dist(hero.x, hero.z)) ? null : house.doors.find((q) => q !== out && q.state === 'shut') || out;
+      if (o?.state === 'shut') { goal = o.mark; if (!goal.away) { this.go(0, Math.sign(goal.z - o.z), 1); return this.out; } if (Math.hypot(goal.x - hero.x, goal.z - hero.z) < 0.35) return this.out; }          // whoever has just touched it steps back first
+    }
     if (build.kind === 'boss' && !goal) { goal = build.marks.medallion || { x: 0, z: 0 }; if (Math.hypot(goal.x - hero.x, goal.z - hero.z) < 1.6) return o; }
     if (!goal) return o;
     this.path(goal, true); let { x, z } = this.w;

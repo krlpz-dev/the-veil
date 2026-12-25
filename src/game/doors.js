@@ -44,7 +44,8 @@ export class Doors extends Errand {
   update(dt) {
     if (!this.at || !(dt > 0)) return; const { hero, enemies, audio, stage, growth } = this.ctx;
     for (const o of this.doors) {
-      const { wood: w } = o; o.t += dt; if (w && o.state !== 'broken') { const k = smooth(clamp(o.t / SLIDES)), u = o.state === 'shut' ? k : 1 - k; if (o.t < SLIDES + 0.2) { w.x = lerp(o.from.x, o.to.x, u); w.z = lerp(o.from.z, o.to.z, u); } w.turn = o.shakes > 0 ? Math.sin(o.shakes * 60) * 0.035 : 0; if (o.shakes > 0) o.shakes -= dt; } else if (w) { w.alpha = Math.max(0, 1 - o.t * 3); w.turn += dt * 2; }
+      const { wood: w } = o; o.t += dt; if (o.state !== 'broken') o.mark.z = o.z - o.side * STANDS * (o.state === 'shut' && (hero.z - o.z) * o.side > 0 ? -1 : 1);          // whoever is on the wrong side of it when it shuts can push it back from there
+      if (w && o.state !== 'broken') { const k = smooth(clamp(o.t / SLIDES)), u = o.state === 'shut' ? k : 1 - k; if (o.t < SLIDES + 0.2) { w.x = lerp(o.from.x, o.to.x, u); w.z = lerp(o.from.z, o.to.z, u); } w.turn = o.shakes > 0 ? Math.sin(o.shakes * 60) * 0.035 : 0; if (o.shakes > 0) o.shakes -= dt; } else if (w) { w.alpha = Math.max(0, 1 - o.t * 3); w.turn += dt * 2; }
       if (o.state !== 'shut') continue; let n = 0; for (const e of enemies) if (e.alive && e.aware && !e.asleep && (e.z - o.z) * o.side > -0.2 && Math.hypot(e.x - o.x, e.z - o.z) < LEANS + e.radius) n += e.def.big ? 2 : 1; if (!n) { o.thud = 0.3; continue; }
       if ((o.thud -= dt) <= 0) { o.thud = lerp(THUDS[1], THUDS[0], clamp((n - 1) / 3)); o.shakes = 0.2; const far = { x: o.x - hero.x, z: o.z - hero.z }; audio.stuff?.('knock', { dur: 0.2, gain: 0.8, rate: 0.5, ...far }); if (o.left < HOLDS / 2) audio.stuff?.('snap', { dur: 0.15, gain: 0.35, rate: 0.7, ...far }); stage.fx?.dust?.({ x: o.x, y: 0.5, z: o.z }, 0.4, 3); }
       if ((o.left -= dt * Math.min(MOST, n)) <= 0 && this.leads) this.turns(o, 'broken');
