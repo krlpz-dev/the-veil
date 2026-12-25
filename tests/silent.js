@@ -93,7 +93,7 @@ export class SilentUI {
   async pageResult(k, o) { this.log.push('page:' + k); this.told = o || null; return o?.known ? this.lets ?? false : null; }
   async ranks(day) { this.log.push('ranks'); this.ranked = day; }
   async death(o) { this.log.push('death'); this.last = o; if (this.stays) await this.stays; return this.leaves ?? 'again'; }
-  gone() { this.log.push('gone'); } buzz() {}
+  buzz() {}
   async ending() { this.log.push('ending'); return this.end ?? 'look'; }
   // Chooses at once: `card` changes its mind.
   async cards() { const { who } = this, got = []; while (who.growth.owed) { const three = who.draw(); if (!three.length) break; const c = this.card ? this.card(three) : three[0]; if (!who.take(c.id)) throw new Error('not one of the three'); got.push(c.id); this.log.push(`card:${c.id}:${c.tier}`); } return got; }

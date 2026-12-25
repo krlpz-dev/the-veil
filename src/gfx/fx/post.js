@@ -13,6 +13,7 @@ uniform vec3 uTide;                                                             
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
 uniform vec4 uHeave;                                                                           // the ground has given way: where (uv), how far it is felt already (heights of the picture), how much it moves things
 uniform float uRoom;                                                                            // inside a house: how dark it is towards the edges
+uniform vec2 uEnd;                                                                              // he is dead: how much of the colours has gone, how much of the picture is under the ink
 uniform float uLost;                                                                            // how much of his mind is gone
 uniform vec4 uRip; uniform vec3 uTorn;                                                          // from, to (uv) | how far it opens (heights of the picture), how far it has run, where in the noise
 varying vec2 vUv;
@@ -253,6 +254,13 @@ vec3 print_(vec3 c) {
   vec2 g = floor(vUv * uSrcSize); float l = dot(c, vec3(.30, .59, .11)), t = floor(clamp(sqrt(l) * 1.3 - .13, 0., 1.) * 3. + b2(g * .5) * .25 + b2(g));      // the four tones of the interface (ui/press.js)
   return t < .5 ? vec3(.047, .047, .051) : t < 1.5 ? vec3(.122, .204, .200) : t < 2.5 ? vec3(.380, .486, .443) : vec3(.812, .776, .682);
 }
+// The end of a life. An engraver goes over the picture until nothing of it is left: strokes one way, then across them, then all of it is black. He begins at the edges, and he comes to the dead man last.
+float stroke(vec2 g, float turn) { return abs(fract((g.x * turn + g.y * .62 + 3. * texture2D(uNoise, g * .0021).r) / 9.) - .5) * 2.; }
+vec3 inks(vec3 c, float k) {
+  vec2 g = floor(vUv * uSrcSize), f = (g + .5) / uSrcSize, p = (f - uGazeS.xy) * vec2(uGazeS.w * 1.5, 1.); float n = (texture2D(uNoise, f * vec2(uGazeS.w, 1.) * .9 + .37).r - .5) * .55 + (texture2D(uNoise, f * vec2(uGazeS.w, 1.) * 4.1).g - .5) * .16, a = (length(p) + n - mix(1.15, -.78, k)) / .72;
+  if (a <= 0.) return c; float grain = (h1(g.x * .37 + g.y * 57.3) - .5) * .16;
+  return stroke(g, 1.) < a * 1.9 + grain || stroke(g, -1.) < a * 1.9 - .55 + grain ? vec3(12., 12., 13.) / 255. : c * (1. - .5 * min(a, 1.));
+}
 void main() {
   vec2 at = vUv; float sea = -1., torn = 1., still = 0.;
   if (uHush.w > 0.) { vec2 p = (vUv - uHush.xy) * vec2(uGazeS.w, 1.5); float d = length(p), a = d - uHush.z; still = uHush.w * step(a + (texture2D(uNoise, p * 3.).r - .5) * .03, 0.); at -= p / max(d, .001) / vec2(uGazeS.w, 1.5) * .011 * exp(-a * a * 1200.) * smoothstep(.06, .18, uHush.z); }
@@ -280,10 +288,12 @@ void main() {
   float hu = uA.y * smoothstep(.02, .80, edge);
   c = mix(c, vec3(l), clamp(max(uA.w, hu * 1.3), 0., 1.)); c *= 1. - hu * .92;
   if (uB.y > 0.) { float k = mix(1.9, .02, sqrt(uB.y)); c = mix(c, vec3(l), uB.y * .7) * (1. - smoothstep(k, k + .30, r)); }
+  if (uEnd.x > 0.) { float k = smoothstep(0., .5, uEnd.x * 2.6 - length((vUv - uGazeS.xy) * vec2(uGazeS.w, 1.)) * 1.6), v = dot(c, vec3(.30, .59, .11)); c = mix(c, (pow(v, .92) * 1.18 + .024) * vec3(.98, 1., 1.02), k); }      // it goes from him outwards, and leaves the grey of ashes
   // the lethal blow: around the wound only (uHit: uv, radius), first nothing is left but what shines, then everything at once; no colour
   if (uA.z > 0.) { float k = 1. - smoothstep(.45, 1., length((vUv - uHit.xy) * vec2(uGazeS.w, 1.)) / uHit.z); if (k > 0.) c = mix(c, uA.z > 1.5 ? vec3(smoothstep(.50, .58, l)) : vec3(.72, .74, .76) * smoothstep(.13, .30, l), .85 * k); }
   if (uPass.x > 0.) c = through(c, r);
   c += (h(floor(vUv * uSrcSize)) - .5) * uB.z * (.35 + l);
+  if (uEnd.y > 0.) c = inks(c, uEnd.y);
   if (uA.x > 0.) c = mix(c, vec3(12., 12., 13.) / 255., dark(uA.x, r));                              // the night between two lives, as black as the paper of the interface
   gl_FragColor = vec4(c, 1.);
 }`;
@@ -293,8 +303,8 @@ const BIRDS = [[0.32, 0.40, 0.040, 0.5], [0.70, 0.29, 0.048, 0.3], [0.44, 0.68, 
 const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle', 'well', 'ebb', 'banner', 'thicket', 'shutters', 'sparks', 'pages'], TURNS = ['smoke', 'spray', 'candle', 'well', 'ebb', 'banner', 'thicket', 'shutters', 'sparks', 'pages'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
-    this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null; this.room = 0;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
-    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uRoom: { value: 0 }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uSmoke: { value: noiseTexture() }, uDusk: { value: 0 }, uWind: { value: 1 }, uFlock: { value: noiseTexture() }, uBirds: { value: BIRDS.map(() => new Vector4()) }, uHangs: { value: BIRDS.map(() => new Vector4()) }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uHeave: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
+    this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null; this.room = 0; this.grey = 0; this.ink = 0;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
+    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uRoom: { value: 0 }, uEnd: { value: new Vector2() }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uSmoke: { value: noiseTexture() }, uDusk: { value: 0 }, uWind: { value: 1 }, uFlock: { value: noiseTexture() }, uBirds: { value: BIRDS.map(() => new Vector4()) }, uHangs: { value: BIRDS.map(() => new Vector4()) }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uHeave: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
     this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, depthTest: false, depthWrite: false, blending: NoBlending });
     this.scene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const m = new Mesh(new PlaneGeometry(2, 2), this.material); m.frustumCulled = false; this.scene.add(m);
     this.v = new Vector3(); this.size = new Vector2();
@@ -325,7 +335,7 @@ export class Post {
     const sh = s?.cam?.shift; if (sh) U.uShift.value.set(sh[0], sh[1]);
     const t = renderer.getRenderTarget(); if (t) U.uOutSize.value.set(t.width, t.height); else renderer.getDrawingBufferSize(U.uOutSize.value);
     if (w && s.camera) { this.v.copy(w.pos).project(s.camera); const a = s.camera.aspect || 0.46, hgt = 2 * Math.tan((s.camera.fov * Math.PI) / 360) * s.camera.position.distanceTo(w.pos); U.uGazeS.value.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, Math.max(0.03, w.light.radius / hgt), a); }
-    U.uA.value.set(clamp(this.night), clamp(hurt), this.flashN > 0 ? this.flashN : 0, clamp(this.desat)); U.uB.value.set(this.vignette, clamp(this.dying), this.grain, clamp(this.drain)); U.uTide.value.set(clamp(this.tide), time, this.swell); U.uLost.value = clamp(this.lost); U.uRoom.value = this.room; U.uSeed.value = (Math.floor(time * 24) * 0.137) % 1; U.uPass.value.z = time;
+    U.uA.value.set(clamp(this.night), clamp(hurt), this.flashN > 0 ? this.flashN : 0, clamp(this.desat)); U.uB.value.set(this.vignette, clamp(this.dying), this.grain, clamp(this.drain)); U.uTide.value.set(clamp(this.tide), time, this.swell); U.uLost.value = clamp(this.lost); U.uRoom.value = this.room; U.uEnd.value.set(clamp(this.grey), clamp(this.ink)); U.uSeed.value = (Math.floor(time * 24) * 0.137) % 1; U.uPass.value.z = time;
     const S = s?.still, H = U.uHush.value; H.w = 0;
     if (S && S.k > 0 && s.camera) { this.v.set(S.x, 0.9, S.z); const tall = 2 * Math.tan((s.camera.fov * Math.PI) / 360) * s.camera.position.distanceTo(this.v); this.v.project(s.camera); H.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, S.r / tall, clamp(S.k)); }
     const E = this.heave, W = U.uHeave.value; W.w = 0; if (E && s?.camera) { E.t += dt; if (E.t > HEAVE) this.heave = null; else { this.v.set(E.x, 0, E.z).project(s.camera); W.set(this.v.x * 0.5 + 0.5, this.v.y * 0.5 + 0.5, E.t * 1.15, 0.017 * (1 - E.t / HEAVE)); } }

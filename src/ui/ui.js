@@ -56,7 +56,7 @@ const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', '
 //   await ui.take({items, from, to, finds, keep, leave})   what he has found, large: a touch and it is his, a stroke upwards and it is thrown away: take.js
 //   ui.coins(n, {x, y})                               coins, from there into his purse: purse.js
 //   await ui.page({ sign }) -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused', { sign, known })   (abyss.js)
-//   await ui.death({places, kills})                   resolves at the tap on "Again".  ui.gone(): his body is no longer there
+//   await ui.death({places, kills})                   resolves at the tap on "Again".
 //   await ui.ending({depth}) -> 'look' | 'turn'
 //   await ui.cards()                                  a level is owed: three cards, he takes one: cards.js
 //   ui.powers     what he learns, the mark of a level, and the cards he uses with his thumb: powers.js
@@ -129,7 +129,6 @@ export class UI {
   // Where he stands on the path of the day, once it is over for him: daily.js.
   ranks(day) { return this.guard(ranks(this, day), undefined); }
   death(o) { return this.guard(death(this, o), undefined); }
-  gone() { this.screen?.gone?.(); }
   ending(o) { return this.guard(ending(this, o), 'turn'); }
   // A level: one short light on him, there where he stands on the screen.
   graces(at) { try { return grace(this, at.x, at.y); } catch (e) { console.error('[ui]', e); return false; } }

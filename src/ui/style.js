@@ -19,12 +19,7 @@ const CSS = `
 .veil .whisper{position:absolute;left:0;right:0;text-align:center;text-wrap:balance;padding:0 34px;font-size:21px;line-height:1.3;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}
 .veil .screen:not(.title):not(.tale)~.whisper,.veil .screen~.gest{visibility:hidden}
 .veil .epitaph{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
-.veil .sum{width:min(296px,78vw);margin-top:10px;font-size:21px;line-height:1.2;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c}
-.veil .sum div{display:flex;align-items:baseline;padding:4px 0}
-.veil .sum .next{margin-top:9px}.veil .sum .next,.veil .sum .next~div{color:#e6dcc2}.veil .sum .next dt,.veil .sum .next~div dt{color:#8ba497}
-.veil .sum dt{color:#a59e89}
-.veil .sum i{flex:1;margin:0 9px;height:2px;align-self:flex-end;margin-bottom:7px;background:repeating-linear-gradient(90deg,#617c71 0 1.5px,transparent 1.5px 7px);opacity:.75}
-.veil .sum dd{font-variant-numeric:tabular-nums lining-nums}
+.veil .low{margin:12px 0 0;font-size:14px;line-height:1.2;letter-spacing:.02em;color:#77756c;font-variant-numeric:lining-nums}.veil .low~.low{margin-top:5px}
 .veil .coins{font-size:27px;line-height:1;color:#ead9ac;font-variant-numeric:lining-nums;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c}
 .veil .after{font-size:20px;line-height:1.5;color:#b9b19b;text-shadow:0 0 3px #0b0b0c,0 1px 9px #0b0b0c}
 .veil .choice{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:64px;min-width:112px;padding:8px 14px}
@@ -347,9 +342,7 @@ const CSS = `
 .veil .icon.new5::after{content:"";position:absolute;right:13px;top:14px;width:8px;height:8px;border-radius:50%;background:#e2d9c0;box-shadow:0 0 5px #0b0b0c}
 .veil .again{left:50%}
 .veil .zone{left:0;height:26%}
-.veil .way{width:50%}
-.veil .way.left{left:0}
-.veil .way.right{right:0}
+.veil .way{left:0;width:100%}
 .veil .two{flex-direction:column;gap:4px;bottom:calc(5% + var(--b))}
 .veil.flat .two{left:66%;right:var(--r);top:0;bottom:0;gap:26px}
 .veil.flat .split>.line,.veil.flat .split>.mid{left:46%;right:var(--r)}
@@ -357,9 +350,7 @@ const CSS = `
 .veil.flat .epitaph{left:var(--l);right:52%;top:0;bottom:0;justify-content:center}
 .veil.flat .again{left:74%}
 .veil.flat .zone{left:50%;height:62%}
-.veil.flat .way{width:24%}
-.veil.flat .way.left{left:50%}
-.veil.flat .way.right{right:2%}
+.veil.flat .way{left:50%;width:48%}
 .veil .two5{flex-direction:row;flex-wrap:wrap;column-gap:16px}
 .veil .two5 .row5{width:calc(50% - 8px)}
 .veil .two5 .row5:last-child:nth-child(even){width:100%}

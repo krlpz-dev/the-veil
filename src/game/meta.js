@@ -32,6 +32,7 @@ export function freshMeta() {
                          //   n                    which death it was         t      when, ms: his page in the grimoire (profile.js)          dog        a dog was with him (faithful.js)
     leaves: { n: 0, at: 0 },          // how many leaves of Malthaus have been read (src/data/leaves.js), and in which life, counted in runs, the last one was
     older: [],           // the bodies before that one, those nobody has put down (bodies.js)
+    said: 0,             // which line the last death had (DEATH.lines, texts), counted from 1
     got: 0,              // the life, counted in runs, in which something of an earlier one was last taken back: once in a life, whoever had it
     heard: { strength: 0, dexterity: 0, breath: 0 }, // how far into each of the three stories the player has been told
     views: [],           // what the night has shown him (src/data/views.js), the last one at the end
@@ -51,7 +52,7 @@ const ids = (a, all) => (Array.isArray(a) ? [...new Set(a.filter((x) => typeof x
 export function cleanMeta(raw) {
   const m = freshMeta();
   if (!raw || typeof raw !== 'object') return m;
-  for (const k of ['runs', 'deaths', 'kills', 'victories', 'depth', 'best']) m[k] = int(raw[k]);
+  for (const k of ['runs', 'deaths', 'kills', 'victories', 'depth', 'best', 'said']) m[k] = int(raw[k]);
   m.best = Math.min(m.best, 9);
   m.relics = ids(raw.relics, RELICS); m.weapons = ids(raw.weapons, WEAPONS);
   m.pawn = cleanPawn(raw.pawn); m.last = cleanLast(raw.last, m.deaths); m.older = (Array.isArray(raw.older) ? raw.older : []).map((l) => cleanLast(l, m.deaths)).filter(Boolean).slice(0, KEPT); m.got = int(raw.got); if (raw.leaves && typeof raw.leaves === 'object') m.leaves = { n: Math.min(12, int(raw.leaves.n)), at: int(raw.leaves.at) }; m.views = ids(raw.views, VIEWS); m.road = raw.road && typeof raw.road === 'object' ? { n: int(raw.road.n), meet: int(raw.road.meet), view: int(raw.road.view), met: ids(raw.road.met, MEETS), lives: Object.fromEntries(Object.entries(raw.road.lives && typeof raw.road.lives === 'object' ? raw.road.lives : {}).filter(([k, v]) => /^[a-z][\w.]{0,47}$/i.test(k) && Number.isInteger(v) && v >= 0)) } : m.runs > 0 ? null : m.road;

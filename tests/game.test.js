@@ -18,7 +18,7 @@ import { makeRng } from '../src/core/rng.js';
 import { Lines } from '../src/game/lines.js';
 import { planRun, generateZone } from '../src/world/generate.js';
 import { ENDS, QUESTS } from '../src/data/quests.js';
-import { SIGHTS, DEEPER, ENDING } from '../src/data/texts.js';
+import { SIGHTS, DEEPER, ENDING, DEATH } from '../src/data/texts.js';
 import { SKINS } from '../src/data/dungeons.js';
 import { PLACES } from '../src/data/seldom.js';
 import { SCENES } from '../src/world/scenes.js';
@@ -283,11 +283,17 @@ test('thirty deaths in a row, and nothing is left behind', async () => {
   for (let k = 0; k < 3; k++) assert.ok(last[k] <= first[k] + 6, `grows: ${JSON.stringify(first)} -> ${JSON.stringify(last)}`); assert.equal(g.saved().deaths, g.ctx.meta.deaths); g.dispose();
 });
 
-test('he lies there until somebody gets up: then the light goes out, and he is gone', async () => {
+test('whoever dies is left alone there: the others come apart, the colours go, the ink closes, and it waits for as long as one wants', async () => {
   const g = makeGame({ meta: known }), { ui, stage, hero } = g.ctx; let up; ui.stays = new Promise((r) => { up = r; }); g.run.prepare({ seed: 8, step: 4, kind: 'solitude' }); g.run.open(); await play(g, null, { max: 2 });
-  const body = hero.body; hero.light = 0; await play(g, null, { max: 3 }); assert.equal(g.run.state, 'dead'); assert.deepEqual([ui.last.places, ui.last.kills, ui.last.parries, ui.last.coins], [g.run.node.place, 0, 0, 0]); assert.ok(ui.last.walked > 0.5 && ui.last.walked < 12 && ui.last.time > 1 && ui.last.time < 6, `${ui.last.walked} m in ${ui.last.time} s`); assert.ok(body.group.visible && stage.gaze.left === 1 && stage.post.dying > 0.2 && stage.post.dying < 0.5, 'one still sees him');
-  await play(g, null, { max: 8.4 }); assert.ok(ui.log.includes('gone') && !body.group.visible); await play(g, null, { max: 3 }); assert.ok(stage.gaze.left === 1 && stage.post.dying < 0.5, 'the light is back'); assert.equal(g.run.state, 'dead', 'and it waits for as long as one wants');
-  up(); await play(g, null, { max: 4, until: () => g.run.state === 'place' }); assert.equal(g.run.step, 1); assert.equal(stage.lights.exposure, 1); assert.equal(stage.post.dying, 0); g.dispose();
+  const e = g.ctx.director.add({ type: 'frais', x: hero.x + 1.6, z: hero.z, yaw: 0, group: 1, trigger: 'near', weapon: null }), { body } = hero; hero.light = 0; await play(g, null, { max: 0.4 }); assert.equal(g.run.state, 'dead'); assert.ok(!g.run.alone, 'one sees who did it');
+  await play(g, null, { max: 2.4 }); assert.ok(g.run.alone, 'and then nobody'); assert.equal(stage.post.grey, 1); assert.ok(stage.post.ink > 0 && stage.post.ink < 1 && g.run.zoom < 0.8); assert.equal(ui.last, undefined, 'not a word before that');
+  await play(g, null, { max: 3 }); assert.equal(stage.post.ink, 1); assert.equal(ui.last.kills, 0); assert.ok(ui.last.walked > 0.5 && ui.last.walked < 12, `${ui.last.walked} m`); assert.ok(DEATH.lines.includes(ui.last.line)); assert.equal(DEATH.lines[g.ctx.meta.said - 1], ui.last.line); assert.equal(hero.body, body, 'it is him, as he was');
+  const at = e.x; await play(g, null, { max: 8 }); assert.equal(e.x, at); assert.equal(g.run.state, 'dead');
+  up(); await play(g, null, { max: 4, until: () => g.run.state === 'place' }); assert.equal(g.run.step, 1); assert.deepEqual([stage.lights.exposure, stage.lights.dark, stage.post.grey, stage.post.ink, g.run.alone], [1, 0, 0, 0, false]); g.dispose();
+});
+
+test('no line is said twice in a row over the dead', () => {
+  const g = makeGame({ meta: known }); g.run.prepare({ seed: 8 }); const all = Array.from({ length: 60 }, () => g.run.epitaph()); for (let i = 1; i < all.length; i++) assert.notEqual(all[i], all[i - 1]); assert.equal(new Set(all).size, DEATH.lines.length); g.dispose();
 });
 
 test('whoever is dead can go back to the title, and begins from there', async () => {

@@ -32,6 +32,7 @@
     "left": "You can join the others again as long as they are playing.",
     "again": "Again",
     "home": "Menu",
+    "back": "Back to menu",
     "skip": "Skip",
     "equip": "Equip",
     "stow": "Stow",
@@ -2362,8 +2363,15 @@
     "sell": "Sell"
   },
   "DEATH": {
-    "here": "Here you lie.",
-    "gone": "Here you lay.",
+    "lines": [
+      "The void takes you.",
+      "Silence falls again.",
+      "You are dead.",
+      "Your road ends here.",
+      "No one will come.",
+      "The cold takes hold of you.",
+      "Your body stays here."
+    ],
     "walked": "Distance",
     "time": "Time",
     "places": "Places",

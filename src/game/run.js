@@ -3,7 +3,7 @@ import { makeRng, hash } from '../core/rng.js';
 import { clamp, lerp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES, LANDS } from '../data/biomes.js';
 import { GEAR, ON, somebody } from '../data/wear.js';
-import { REMAINS, ENDING, PARTY } from '../data/texts.js';
+import { DEATH, REMAINS, ENDING, PARTY } from '../data/texts.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
 import { Marks } from './marks.js';
@@ -92,7 +92,9 @@ const SHUT = 0.3, DAWN = 1.7, INTO = 0.5, OUT = 0.8, CLEARS = -0.8;             
 // What one hears of the air between two places. x: from which side, the sea being on the right.
 const GOES = { banner: [['cloth', { dur: 0.9, gain: 0.3, rate: 0.55 }], ['gale', { dur: 2.2, gain: 0.24, rate: 0.95, x: -3 }], ['cloth', { dur: 0.6, gain: 0.22, rate: 0.7, delay: 0.7 }]], thicket: [['mow', { dur: 1.3, gain: 0.2, rate: 0.7 }], ['cloth', { dur: 0.5, gain: 0.12, rate: 1.5, delay: 0.5 }]], candle: [['breath', { dur: 0.5, gain: 0.2, rate: 1.15 }]], well: [['gale', { dur: 2.8, gain: 0.17, rate: 0.5 }], ['knock', { gain: 0.16, rate: 1.5, delay: 0.25 }], ['knock', { gain: 0.09, rate: 1.42, delay: 0.62 }], ['knock', { gain: 0.05, rate: 1.36, delay: 0.88 }], ['drops', { dur: 0.2, gain: 0.12, delay: 1.7 }]], smoke: [['gale', { dur: 2.6, gain: 0.2, rate: 0.72, x: -3 }]], spray: [['surf', { dur: 2.8, gain: 0.42, x: 3 }], ['gale', { dur: 2.4, gain: 0.3, rate: 1.05, x: 3 }]] };
 const LATE = 12;                                                                // seconds he walks in the air between two places before he is led somewhere else
-const LIGHT = 0.35, LAST = 0.36, STAYS = 9; // the light that is left on a dead man; how long he lies in it, in seconds
+const LIGHT = 0.35;                                                              // the light that is left to somebody who is raised
+// The end of a life, in seconds: when the others come apart and how long each takes, from when to when the colours go, one goes up (FAR: how small the place is then) and the ink closes, and when the line comes.
+const PARTS = 0.55, FADES = 1.1, GREY = [0.35, 1.5], RISE = [0.4, 3.8], FAR = 0.46, INK = [1.7, 4.2], SPEAKS = 3.2;
 
 export class Run {
   constructor(game) {
@@ -146,7 +148,7 @@ export class Run {
     this.offered.clear(); this.told = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null; this.tally.reset();
     this.lines.since = 12; this.lines.busy = 0;
     hero.weapon = from.weapon; g.spawnHero(); ctx.wounds.reset(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); ctx.mind.reset(seed); hero.manner?.reset();
-    stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
+    stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0; stage.post.grey = 0; stage.post.ink = 0; this.alone = false;
     stage.gaze.revive?.(1);
     this.look(null); this.setLid(1); this.held = null; this.air(0);
     this.trader.reset(); this.casket.reset(); this.crown.reset(); this.pack.reset(); this.volley.reset(); this.standard.reset(); this.quests.reset(); this.digger.reset(); this.meets.reset(); this.boons.reset(); this.strokes.reset(); this.tether.reset(); this.ledge.reset(); this.lake.reset(seed); this.hound.reset(); this.faithful.leaves(); this.oaths.reset(); this.graces.reset(); this.leaves.counts(); this.behind.reset(); this.fires.reset(); this.brew.reset(); this.starts = start; this.plan = this.draws(); this.regard.reset(step); this.omens.reset(); this.views.reset(seed); this.threshold.reset(); this.hunt.reset(seed); this.rift.reset(seed);
@@ -421,24 +423,35 @@ export class Run {
   }
   raised(light) { if (!this.fallen || this.leaving) return; this.stands(light); this.co.run(this.gathers()); }
   *gathers() { const { hero, audio } = this.ctx; audio.play('light_in', { gain: 0.8 }); hero.body.anim.pose('kneel'); yield 0.7; hero.body.anim.pose(null); yield 0.25; this.release(); }
-  // His light draws back on him and stays there, and one line says it. Whatever killed him is still in the picture.
-  // Whoever does not get up at once sees the light go out. When it comes back there is nobody on the ground any more: he will be met again.
+  // How a life ends. Whatever killed him comes apart, and so do all the others: there is nobody there but him. The colours leave the place, from him outwards, and one goes up, away from him, while the ink closes over the picture (src/gfx/fx/post.js).
+  // One line is left on the black, then what this life comes to, and two ways out. A touch makes it shorter.
   *dying(glow = 0) {
-    const { ctx, day } = this, { ui, stage, audio, hero } = ctx; let t = 0, over = false, gone = false, how = null;
+    const { ctx, day } = this, { ui, stage, hero, audio } = ctx, { post } = stage; let t = 0, how = null, over = false, gone = false, pale = null; const ease = (a, b) => smooth(clamp((t - a) / (b - a)));
     if (ctx.net) ui.whisper(null);        // nobody can raise him any more
-    const dim = (k) => { const out = k > LAST ? (k - LAST) / (1 - LAST) : 0; stage.post.dying = k; stage.post.desat = clamp(t / 1.2) * 0.12; stage.lights.dark = Math.max(0.7 * clamp(t / 2), out); stage.lights.exposure = 1 + 0.6 * clamp(t / 2); stage.gaze.left = 1 - out; this.zoom = 1.1 + 0.35 * smooth(clamp(t / 8)); };
-    yield (dt) => { t += this.hurry ? dt * 3 : dt; dim(LAST * smooth(t / 2)); return t >= 1.3; };
-    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins, glow, pages: this.g.chronicle?.news.length || 0, woken: this.g.chronicle?.woken, near: this.g.chronicle?.nearest(), day }).then((v) => { how = v; over = true; });
-    yield (dt) => {
-      t += dt; const u = t - STAYS;
-      dim(u < 0 ? LAST * smooth(t / 2) : u < 0.5 ? LAST + (1 - LAST) * easeIn(u / 0.5, 1.6) : u < 1.3 ? 1 : 1 - (1 - LAST) * smooth((u - 1.3) / 1.4));
-      if (u > 0.9 && !gone) { gone = true; hero.body.group.visible = false; ui.gone(); }
-      return over;
+    const goes = (dt) => {
+      t += this.hurry ? dt * 3 : dt; post.grey = ease(...GREY); post.ink = clamp((t - INK[0]) / (INK[1] - INK[0])); this.zoom = lerp(1, FAR, ease(...RISE)); stage.lights.dark = 0.3 * post.grey; stage.lights.exposure = 1 + 0.35 * post.grey;
+      if (!gone && t > PARTS) { gone = true; this.empties(); }
+      if (!pale && t > GREY[0]) pale = stage.pale?.(hero.body.x, 1.5, hero.body.z + 0.5, { radius: 3.6, intensity: 2.4, quick: true, color: [0.8, 0.9, 1] });              // wherever he fell, one finds him
     };
-    yield* this.shut(0.32);
+    yield (dt) => { goes(dt); return t >= SPEAKS; };
+    ui.death({ line: day ? null : this.epitaph(), walked: this.tally.walked, kills: this.kills, glow, woken: this.g.chronicle?.woken, day }).then((v) => { how = v; over = true; });
+    yield (dt) => { goes(dt); return over; };
+    yield* this.shut(0.32); pale?.remove();
     audio.stop('fire', { fade: 0.5 }); audio.muffle(0);
     const wait = this.prepare(); this.co.run(day ? this.ranks(day, wait) : this.again(how === 'title' ? ui.title({ ready: wait }) : wait));          // by the first screen, for whoever wants to stop there. prepare() has cleared what was running, this included: nothing may be waited for here
   }
+  // They come apart, those who are near him first: black, then smoke, then not even that.
+  empties() {
+    const { ctx } = this, { hero, enemies, stage, audio, mind } = ctx, all = enemies.filter((e) => e.alive && e.body), far = (e) => Math.hypot(e.x - hero.x, e.z - hero.z);
+    mind.next = Infinity; for (const e of mind.figures) mind.fades(e);          // and those he alone saw
+    this.co.run((function* (run) {
+      const l = all.sort((a, b) => far(a) - far(b)), back = []; run.frees = () => { for (const f of back) f(); }; let t = 0, i = 0; if (l.length) audio.play('whisper', { gain: 0.3, rate: 0.6 });
+      yield (dt) => { t += dt; while (i < l.length && t >= Math.min(i * 0.09, 0.6)) { const e = l[i++], { x, z } = e.body; back.push(run.g.juice.takes(e.body, FADES)); stage.fx.dust({ x, y: 0.9, z }, 0.5, 7); stage.fx.dust({ x, y: 0.2, z }, 0.6, 5); } return i >= l.length; };
+      yield FADES; run.alone = true;
+    })(this));
+  }
+  // One of the lines, never the same twice in a row.
+  epitaph() { const { ctx } = this, all = DEATH.lines, was = ctx.meta.said - 1, i = Math.floor(Math.random() * (was >= 0 ? all.length - 1 : all.length)), n = was >= 0 && i >= was ? i + 1 : i; this.g.remember((m) => ({ ...m, said: n + 1 })); return all[n]; }
   // The path of the day is over, however it ended: where he stands among all the others (ui/daily.js), then the first screen. day: null for any other life.
   *ranks(day, wait) { const { ui } = this.ctx; if (day) yield ui.ranks(day); yield* this.again(ui.title({ ready: wait })); }
   // The others are ready, or the first of them is: a new life, the same one for all of them, whatever this phone was showing.

@@ -32,6 +32,7 @@
     "left": "Vous pourrez rejoindre les autres tant qu’ils jouent.",
     "again": "Encore",
     "home": "Accueil",
+    "back": "Retour au menu",
     "skip": "Passer",
     "equip": "Équiper",
     "stow": "Ranger",
@@ -2087,8 +2088,15 @@
     "sell": "Vendre"
   },
   "DEATH": {
-    "here": "Vous gisez ici.",
-    "gone": "Vous gisiez ici.",
+    "lines": [
+      "Le vide vous emporte.",
+      "Le silence retombe.",
+      "Vous êtes mort.",
+      "Votre route s’arrête ici.",
+      "Personne ne viendra.",
+      "Le froid vous gagne.",
+      "Votre corps reste ici."
+    ],
     "walked": "Distance",
     "time": "Temps",
     "places": "Lieux",
