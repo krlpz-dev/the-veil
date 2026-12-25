@@ -181,7 +181,7 @@ const CSS = `
 .veil .sleeper .word{align-self:flex-start;margin-left:-3px}
 .veil .sleeper .ink{margin:0;align-self:flex-start;text-align:left;font-size:19px;line-height:1.22}
 .veil .sleeper .lack{color:#8ba497}
-.veil .daily{position:absolute;inset:0;background:#0c0d0d}
+.veil .daily{position:absolute;inset:0;z-index:3;background:#0c0d0d}
 .veil .daily .head{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
 .veil .daily .head .word{margin:0 auto}
 .veil .daily .head .ink{margin:4px 0 0;padding:0 24px;max-width:420px;font-size:18.5px;line-height:1.24;text-align:center;text-wrap:balance;color:#aaa48f}
@@ -207,6 +207,7 @@ const CSS = `
 .veil .note6 .ink{margin:0;font-size:17px;line-height:1.2;color:#8ba497}
 .veil .note6 .ink.red{color:#c4684e}
 .veil .daily .google{pointer-events:auto}
+.veil .ahead6{z-index:3}
 .veil .persona6{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
 .veil .who6{position:absolute;display:flex;flex-direction:column;align-items:center}
 .veil .who6 input{display:block;margin-top:8px;padding:0;background:none;border:0;border-radius:0;outline:none;text-align:center;font-family:Veil12,VeilText,serif;font-kerning:none;color:#e6dec8;caret-color:#8ba497;pointer-events:auto;-webkit-user-select:text;user-select:text;touch-action:auto}
