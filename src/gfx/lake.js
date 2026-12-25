@@ -5,7 +5,7 @@ import { SIN, COS } from './camera.js';
 import { BIOMES } from '../data/biomes.js';
 import { lightUniforms, LIGHT_GLSL } from './light.js';
 import { Mirror, GLASS, RINGS } from './mirror.js';
-import { FINE } from './fineflag.js';
+import { FINE, RICH } from './fineflag.js';
 
 // Black water in the forest, and the White Lady who stands on it. Both are there only where the place has a lake (zone.lake, src/world/lac.js).
 //   stage.lake.brings()            her picture, asked for before one sees her
@@ -158,7 +158,7 @@ export class Lake {
     this.stage = stage; this.next = 0; this.lady = { x: 0, z: 0, k: 0, sinks: 0 };
     this.uniforms = { ...lightUniforms, uNoise: { value: null }, uLake: { value: new Vector4(0, 0, 1, 1) }, uWaves: { value: new Vector2() }, ...GLASS, uHer: { value: dataTexture(new Uint8Array(4), 1, 1) }, uLady: { value: new Vector4() }, uDrowned: { value: dataTexture(new Uint8Array(4), 1, 1) }, uStairs: { value: new Vector3() } }; this.mirror = new Mirror(stage);
     const make = (fragmentShader, o) => new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader, transparent: true, depthWrite: false, side: 2, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, ...o });
-    this.water = make(FINE ? POND : WATER); this.black = make(BLACK); this.milk = make(MILK); this.mesh = new Mesh(quad(), this.water); this.her = new Mesh(quad(), make(HER)); this.mesh.name = 'lake'; this.her.name = 'white lady'; this.mesh.renderOrder = 2; this.her.renderOrder = 3; for (const m of [this.mesh, this.her]) { m.frustumCulled = false; m.visible = false; }
+    this.water = make(RICH ? POND : WATER); this.black = make(BLACK); this.milk = make(MILK); this.mesh = new Mesh(quad(), this.water); this.her = new Mesh(quad(), make(HER)); this.mesh.name = 'lake'; this.her.name = 'white lady'; this.mesh.renderOrder = 2; this.her.renderOrder = 3; for (const m of [this.mesh, this.her]) { m.frustumCulled = false; m.visible = false; }
   }
   build(zone, kit) {
     const l = zone.lake, u = this.uniforms; this.mesh.visible = !!l; this.lady = { x: 0, z: 0, k: 0, sinks: 0 }; this.her.visible = false; for (const q of u.uRing.value) q.set(0, 0, 0, 0); this.mirror.build(l, !!BIOMES[zone.biome]?.tide, zone.pictures || zone.biome); if (!l) return; this.mesh.material = l.milk ? this.milk : l.mirror ? this.black : this.water;

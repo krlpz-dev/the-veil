@@ -41,7 +41,7 @@ vec3 glass(vec3 c, vec2 lean, float wet) {
   r *= uPane.z / w; sky = sky * (1.0 - r.a) + r.rgb * 0.9;
   return mix(c, sky, wet * mix(0.62, 0.93, smoothstep(0.0, 0.8, at.y)));
 }
-#ifdef FINE
+#ifdef RICH
 // Rain that has stayed in the hollows: what stands behind it, upside down and out of focus, the more so the farther it is.
 vec3 puddle(vec3 c, vec2 lean, float wet) {
   vec2 at = gl_FragCoord.xy * uPane.xy, on = vec2(1.0 - at.x - lean.x * 0.06, at.y + lean.y * 0.08); vec4 r = vec4(0.0); float w = 0.0;
@@ -128,7 +128,7 @@ ${eye ? '  xz = eyeBend(xz);' : ''}
     alb *= mix(1.0, 0.52, max(wet, 0.55 * smoothstep(level + 0.30, level, h))) * mix(1.18, 0.92, pool); rough = mix(rough, 0.12, wet); ao = mix(ao, zone.r, wet * 0.8); n = normalize(mix(n, vec3(s.x, 1.0, s.y), wet * 0.86));
     alb *= (1.0 + 0.75 * (1.0 - sea) * smoothstep(0.22, 0.03, sd)) * mix(1.0, 0.34, bank);                          // salt on its edge, its own shade under it
   }
-#ifdef FINE
+#ifdef RICH
   float pud = 0.0;
   if (uDamp > 0.0 && uTide <= 0.0) {
     vec4 far = texture(uNoise, xz * 0.043 + 0.61); float shore = uPool.z > 0.0 ? smoothstep(1.22, 0.98, length((xz - uPool.xy) / uPool.zw) + (big.a - 0.5) * 0.12) : 0.0;
@@ -147,7 +147,7 @@ ${eye ? '  eyeOn(p.xz, alb, n, light);' : ''}
   c *= light * mix(0.4, 1.0, inside);
   c = finish(c, p, gl_FragCoord.xy) * lip;
   if (wet > 0.0) c = glass(c, lean, wet);
-#ifdef FINE
+#ifdef RICH
   if (pud > 0.01) c = puddle(c, lean, pud);
 #endif
   if (uVein.z + uVeil > 0.0) c *= 1.0 - vein(xz, big);

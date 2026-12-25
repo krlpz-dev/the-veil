@@ -1,5 +1,5 @@
 import { Vector2, Vector3, Vector4, DataTexture, RGBAFormat, FloatType, NearestFilter } from 'three';
-import { FINE } from './fineflag.js';
+import { FINE, RICH } from './fineflag.js';
 
 // The night. One lighting function for every material of the game.
 //
@@ -98,6 +98,7 @@ export function gale(g, x, z) {
 
 export const LIGHT_GLSL = /* glsl */`
 ${FINE ? '#define FINE' : ''}
+${RICH ? '#define RICH' : ''}
 #define FIRES ${MAX_FIRES}
 uniform vec3 uGazePos, uGazeCol, uSky, uUnder, uMoon, uMoonDir, uFog, uFocus, uView;
 uniform vec2 uGazeAim;
@@ -268,7 +269,7 @@ float behindDoor(vec2 p) {
   return k;
 }
 // albedo: linear. n: world normal. ao: 0..1. thick: 0 stone .. 1 leaf (how much light goes through).
-#ifndef FINE
+#ifndef RICH
 vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, float thick) {
 #ifdef LIT_GROUND
   if (uCastW.w > 0.5) gCast = texture(uCast, castUv(uGazePos, wpos, uCastW));
@@ -278,6 +279,17 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
   vec3 dif = albedo * (1.0 - metal * 0.75);
   vec3 spc = mix(vec3(0.25), albedo * 2.2, metal);
   vec3 sum = dif * ambient(n, ao), warm = vec3(0.0), l;
+#if defined(FINE) && !defined(LIT_PLAIN)
+  // the moon itself, cut out by all that stands before it, and what it takes from the windows it goes through
+  if (uKey.b > 0.0 && uDark < 1.0) {
+    float v = moonVis(wpos) * breathes(landsAt(wpos));
+#ifdef LIT_GROUND
+    v *= 1.0 - gCast.r * 0.72;
+#endif
+    vec2 k = lit(n, normalize(vec3(-uFall.x, 1.0, -uFall.y)), rough, thick); sum += (dif * k.x * mix(ao, 1.0, 0.25) + spc * k.y * 0.25) * uKey * v * (1.0 - uDark);
+    if (uGlassK > 0.0) sum += dif * mix(k.x, 1.0, 0.45) * panes(wpos) * (1.0 - uDark);
+  }
+#endif
   float open = shaft(wpos); if (open > 0.0) sum += dif * (uMoon + uWell) * open * smoothstep(-0.05, 0.9, dot(n, BEAM)) * mix(ao, 1.0, 0.3) * (1.0 - uDark);
   float d2, heat = 0.0;
   vec3 red = mix(vec3(dot(dif, vec3(0.3, 0.5, 0.2))), dif, 0.7);               // green grass turns to rust

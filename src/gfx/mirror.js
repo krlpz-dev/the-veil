@@ -1,5 +1,5 @@
 import { PerspectiveCamera, WebGLRenderTarget, Matrix4, Vector3, Vector4, Color, LinearFilter, NoColorSpace, RGBAFormat, UnsignedByteType } from 'three';
-import { FINE } from './fineflag.js';
+import { RICH } from './fineflag.js';
 import { MOONLIGHT } from '../data/moonlight.js';
 
 // What black water shows of all that stands round it: the place, drawn once more, seen from under the ground as if the water were a window. Only where a place asks for it (zone.lake.mirror) and while one sees the water: it costs nothing anywhere else.
@@ -17,7 +17,7 @@ export class Mirror {
     this.stage = stage; this.on = false; this.camera = new PerspectiveCamera(); this.camera.matrixAutoUpdate = this.camera.matrixWorldAutoUpdate = false; this.target = null; this.hidden = [];
   }
   // lake: { x, z, rx, rz }, or null. tide: the whole ground is wet, and shows it everywhere.
-  build(lake, tide = false, land = '') { const look = FINE && MOONLIGHT[land]; this.share = look?.mirror || SHARE; this.lake = lake && (lake.mirror || (look && !lake.milk)) ? lake : null; this.all = tide || !!look?.whole; this.on = !!this.lake || tide; if (!this.on && this.target) { this.target.dispose(); this.target = null; } }
+  build(lake, tide = false, land = '') { const look = RICH && MOONLIGHT[land]; this.share = look?.mirror || SHARE; this.lake = lake && (lake.mirror || (look && !lake.milk)) ? lake : null; this.all = tide || !!look?.whole; this.on = !!this.lake || tide; if (!this.on && this.target) { this.target.dispose(); this.target = null; } }
   sized(w, h) {
     w = Math.max(8, Math.round(w * this.share)); h = Math.max(8, Math.round(h * this.share)); if (this.target?.width === w && this.target.height === h) return this.target; this.target?.dispose();
     this.target = new WebGLRenderTarget(w, h, { format: RGBAFormat, type: UnsignedByteType, colorSpace: NoColorSpace, depthBuffer: true, stencilBuffer: false, generateMipmaps: false, minFilter: LinearFilter, magFilter: LinearFilter }); this.target.scissorTest = true; return this.target;
@@ -29,7 +29,7 @@ export class Mirror {
   }
   // Gives back whether there is a picture to show.
   render(renderer, scene, camera, w, h) {
-    if (!this.on || (FINE && this.stage.plan.wet === false)) return false; const box = this.seen(camera); if (!box) return false; const t = this.sized(w, h), v = this.camera, { hidden } = this, { uHide, uShow } = this.stage.hideUniforms, opens = [uHide.value.z, uShow.value[0].z, uShow.value[1].z];
+    if (!this.on || (RICH && this.stage.plan.wet === false)) return false; const box = this.seen(camera); if (!box) return false; const t = this.sized(w, h), v = this.camera, { hidden } = this, { uHide, uShow } = this.stage.hideUniforms, opens = [uHide.value.z, uShow.value[0].z, uShow.value[1].z];
     v.projectionMatrix.copy(camera.projectionMatrix); v.projectionMatrixInverse.copy(camera.projectionMatrixInverse); v.matrixWorld.copy(OVER).multiply(camera.matrixWorld).multiply(HAND); v.matrixWorldInverse.copy(v.matrixWorld).invert();
     hidden.length = 0; for (const o of scene.children) if (o.visible && FLAT.test(o.name)) { o.visible = false; hidden.push(o); }
     uHide.value.z = uShow.value[0].z = uShow.value[1].z = 0;                 // nothing opens in front of him there

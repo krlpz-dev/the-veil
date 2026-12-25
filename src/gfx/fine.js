@@ -1,7 +1,7 @@
 import { WebGLRenderTarget, DepthTexture, UnsignedIntType, UnsignedByteType, RGBAFormat, NoColorSpace, LinearFilter, NearestFilter, Scene, OrthographicCamera, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial, Vector2, Vector3, Vector4, Matrix4, CustomBlending, OneFactor, MaxEquation } from 'three';
 import { fullScreen } from './shadows.js';
 import { lightUniforms, LIGHT_GLSL } from './light.js';
-import { FINE } from './fineflag.js';
+import { FINE, RICH } from './fineflag.js';
 import { COS, SIN } from './camera.js';
 import { MOONLIGHT } from '../data/moonlight.js';
 export { FINE };
@@ -134,6 +134,11 @@ void main() {
   vec2 g = gl_FragCoord.xy; gl_FragColor = vec4(c + ((b2(g * 0.25) * 0.0625 + b2(g * 0.5) * 0.25 + b2(g)) / 1.3125 - 0.5) / 255.0, src.a);
 }`;
 
+// With the mist alone there is no film: the picture keeps its own colours, and only what the air adds to it or hides of it is laid on.
+const LAID = /* glsl */`
+vec3 shown(vec3 c) { c = 1.0 - exp(-max(c, 0.0) * 1.12); return mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41666)) - 0.055, step(vec3(0.0031308), c)); }
+`, PLAIN = DEVELOP.replace('void main() {', `${LAID}void main() {`).replace(/  c = c \* air\.a[^]*?\n  vec2 g = /, '  c = clamp(src.rgb + shown(c * air.a + air.rgb * air.rgb * uFilm.z) - shown(c), 0.0, 1.0);\n  vec2 g = ');
+
 export class Fine {
   constructor(stage) {
     this.stage = stage; this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); this.look = null; this.dirty = false; this.moon = this.glass = this.spare = null; this.scenes = [];
@@ -146,18 +151,18 @@ export class Fine {
     this.tidy = pass(TIDY, { uPic: v(null), uStep: v(new Vector2()), uDepth: this.air.u.uDepth, uNear: (this.near = v(new Vector2(1, 2))) });
     this.gobo = pass(GOBO, { uNoise: v(null), uRect: this.rect, uAlong: this.along, uKind: v(1), uPool: U.uPool });
     this.bright = pass(BRIGHT, { uPic: v(null), uStep: v(new Vector2()) }); this.smaller = pass(SMALLER, { uPic: v(null), uStep: v(new Vector2()) }); this.larger = pass(LARGER, { uPic: v(null), uWith: v(null), uStep: v(new Vector2()), uMore: v(1) });
-    this.film = pass(DEVELOP, { uPic: v(null), uAirPic: v(null), uShines: v(null), uStep: v(new Vector2()), uLow: v(new Vector3(1, 1, 1)), uHigh: v(new Vector3(1, 1, 1)), uFilm: v(new Vector4(1, 0, 1, 0)), uDepth: this.air.u.uDepth, uNear: this.near });
+    this.film = pass(RICH ? DEVELOP : PLAIN, { uPic: v(null), uAirPic: v(null), uShines: v(null), uStep: v(new Vector2()), uLow: v(new Vector3(1, 1, 1)), uHigh: v(new Vector3(1, 1, 1)), uFilm: v(new Vector4(1, 0, 1, 0)), uDepth: this.air.u.uDepth, uNear: this.near });
     this.airT = target(4, 4); this.clean = target(4, 4); this.out = target(4, 4); this.glow = [0, 1, 2, 3].map(() => target(4, 4)); this.back = [0, 1, 2].map(() => target(4, 4)); this.inv = new Matrix4();
     // what one sees through needs to know how far everything is
     const t = stage.target; t.depthTexture = new DepthTexture(4, 4, UnsignedIntType); t.depthTexture.minFilter = t.depthTexture.magFilter = NearestFilter;
   }
   sized(w, h) {
     for (const t of [this.airT, this.clean]) t.setSize(Math.ceil(w / 4), Math.ceil(h / 4)); this.out.setSize(w, h);
-    this.glow.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))); this.back.forEach((t, i) => t.setSize(this.glow[i].width, this.glow[i].height));
+    if (RICH) this.glow.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))); if (RICH) this.back.forEach((t, i) => t.setSize(this.glow[i].width, this.glow[i].height));
   }
   // ---- a new place
   build(zone) {
-    const L = this.look = MOONLIGHT[zone.pictures || zone.biome] || MOONLIGHT[zone.biome] || MOONLIGHT.foret, U = lightUniforms, b = zone.bounds; this.zone = zone;
+    const all = MOONLIGHT[zone.pictures || zone.biome] || MOONLIGHT[zone.biome] || MOONLIGHT.foret, L = this.look = RICH ? all : { ...all, ...all.alone }, U = lightUniforms, b = zone.bounds; this.zone = zone;
     U.uKey.value.fromArray(L.key); U.uFall.value.set(L.fall[0], L.fall[1], L.breath, 0); U.uDamp.value = L.damp; U.uGlassK.value = 0;
     const m = this.stage.mood, k0 = L.fill ?? 1; for (const n of ['sky', 'under', 'moon']) m[n] = m[n].map((c) => c * k0);
     const l = zone.lake; if (l) U.uPool.value.set(l.x, l.z, l.rx, l.rz); else U.uPool.value.set(0, 0, 0, 0);
@@ -210,10 +215,12 @@ export class Fine {
   render(r, camera, scene) {
     const { stage, look: L } = this, plan = stage.plan, w = scene.width, h = scene.height, run = (p, to) => { r.setRenderTarget(to); r.render(p.s, this.cam); };
     const a = this.air.u; a.uDepth.value = scene.depthTexture; a.uNoise.value = stage.kit?.noise || null; a.uBack.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert(); a.uFrom.value.setFromMatrixPosition(camera.matrixWorld);
-    const tall = stage.cam.span; a.uHalf.value.set((0.40 / tall) * (h / w), 0.40 / tall); a.uTake.value = plan.air ?? 6; a.uShade.value = plan.air === 0 ? 0 : 0.9; run(this.air, this.airT);
+    const tall = stage.cam.span; a.uHalf.value.set((0.40 / tall) * (h / w), 0.40 / tall); a.uTake.value = plan.air ?? 6; a.uShade.value = plan.air === 0 || !RICH ? 0 : 0.9; run(this.air, this.airT);
     const t = this.tidy.u; t.uPic.value = this.airT.texture; t.uStep.value.set(1 / this.airT.width, 1 / this.airT.height); this.near.value.set(camera.near, camera.far); run(this.tidy, this.clean);
-    let from = scene; this.glow.forEach((t, i) => { const p = i ? this.smaller : this.bright; p.u.uPic.value = from.texture; p.u.uStep.value.set(1 / from.width, 1 / from.height); run(p, t); from = t; });
+    let from = scene; if (RICH) {
+    this.glow.forEach((t, i) => { const p = i ? this.smaller : this.bright; p.u.uPic.value = from.texture; p.u.uStep.value.set(1 / from.width, 1 / from.height); run(p, t); from = t; });
     from = this.glow[3]; for (let i = 2; i >= 0; i--) { const u = this.larger.u, to = this.back[i]; u.uPic.value = from.texture; u.uWith.value = this.glow[i].texture; u.uStep.value.set(1 / from.width, 1 / from.height); u.uMore.value = 0.85; run(this.larger, to); from = to; }
+    }
     const f = this.film.u; f.uPic.value = scene.texture; f.uAirPic.value = this.clean.texture; f.uShines.value = from.texture; f.uStep.value.set(1 / this.airT.width, 1 / this.airT.height); f.uFilm.value.set(L.expose, L.bloom, lightUniforms.uExposure.value, 0); run(this.film, this.out);
     r.setRenderTarget(null); return this.out.texture;
   }

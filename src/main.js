@@ -7,15 +7,15 @@ import { Profile } from './game/profile.js';
 import { makeT } from './game/testapi.js';
 import { freshMeta } from './game/meta.js';
 import { Beat } from './gfx/pace.js';
-import { FINE } from './gfx/fineflag.js';
+import { LOOK } from './gfx/fineflag.js';
 import { PLACES, bare } from './essai/places.js';
 import { Quiet } from './essai/quiet.js';
 import { Apparition } from './essai/lady.js';
 
 // The graphic trial. No title, no account, nobody else, nothing to find: three places that lead to one another, to look at the picture and to walk in it.
-// ?lieu=0..2 (where one begins) ?avant (the same places as they are painted in the game) ?perf=1 (one line of numbers) ?mute=1 ?width=540 ?still=1 (nothing moves by itself, window.T drives)
+// ?lieu=0..2 (where one begins) ?avant ?brume ?complet (which picture: gfx/fineflag.js) ?perf=1 (one line of numbers) ?mute=1 ?width=540 ?still=1 (nothing moves by itself, window.T drives)
 const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d), el = (id) => document.getElementById(id);
-const still = flag('still'), canvas = el('game'); let at = Math.min(Math.max((/^#(?:avant|apres)-(\d)$/.exec(location.hash)?.[1] ?? num('lieu', 0)) | 0, 0), PLACES.length - 1);
+const still = flag('still'), canvas = el('game'); let at = Math.min(Math.max((/^#(?:avant|brume|complet)-(\d)$/.exec(location.hash)?.[1] ?? num('lieu', 0)) | 0, 0), PLACES.length - 1);
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 async function load() {
@@ -49,12 +49,11 @@ function perf(stage, beat) {
   return (ms, js) => { n++; sum += ms; work += js; worst = Math.max(worst, ms); if (sum < 500) return; box.textContent = `${(sum / n).toFixed(1)} ms  js ${(work / n).toFixed(1)}  max ${worst.toFixed(0)}  ${Math.round(beat.hz || 60)} Hz  niveau ${stage.pace.level}  ${stage.w}>${stage.canvas.width}\n${stage.count.calls} appels  ${Math.round(stage.count.tris / 1000)}k tri  ${(stage.ledger.textures / 1048576).toFixed(0)} Mo`; n = sum = work = worst = 0; };
 }
 
-// The two words at the bottom: the same place as it was before (the page comes again, and the end of its address says how), and the next one, by the same way as on foot.
-const goes = (how) => { const u = new URL(location.href); u.searchParams.delete('avant'); u.searchParams.delete('lieu'); if (u.search !== location.search) { u.hash = how; location.replace(u); return; } location.hash = how; location.reload(); };
+// The words at the top: the same place in another picture (the page comes again, and the end of its address says which), and the next one, by the same way as on foot.
+const goes = (how) => { const u = new URL(location.href); for (const k of ['avant', 'brume', 'complet']) u.searchParams.delete(k); u.searchParams.delete('lieu'); if (u.search !== location.search) { u.hash = how; location.replace(u); return; } location.hash = how; location.reload(); };
 function tells() { el('where').textContent = PLACES[at].name; }
 async function boot() {
-  el('avant').textContent = FINE ? 'avant' : 'après'; tells();
-  el('avant').onclick = () => goes(`${FINE ? 'avant' : 'apres'}-${at}`);
+  tells(); for (const k of ['avant', 'brume', 'complet']) { el(k).setAttribute('aria-pressed', k === LOOK); el(k).onclick = () => { if (k !== LOOK) goes(`${k}-${at}`); }; }
   el('next').onclick = () => { const run = game?.run; if (run?.playing && run.state === 'place') run.leave(game.ctx.build.exits[0]); };
   let game; try { game = await load(); } catch (e) { console.error(e); el('say').textContent = "L'image n'a pas pu se charger. Rechargez la page."; return; }
   if (still) { el('door').remove(); el('foot').style.display = 'none'; game.run.open(); window.READY = true; return; }
