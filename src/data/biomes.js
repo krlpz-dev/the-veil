@@ -74,6 +74,22 @@ export const BIOMES = {
     dust: [0.28, 0.275, 0.265],
     air: { kind: 'shutters', color: [0.03, 0.025, 0.021], into: 0.85, out: 1.2, whole: true }, ambience: 'amb_ruins', step: 'step_stone',
   },
+  // Where everything the kingdom held in its hand was made. Black halls, chimneys, metal that still runs. The night is thick with soot, and what one sees one sees by the fires.
+  forges: {
+    ground: ['flags', 'dirt', 'ash', 'mud'], stones: ['suie', 'walltop', 'cliff'], soft: true,
+    abyss: false,
+    sky: [0.05, 0.043, 0.04], under: [0.028, 0.02, 0.016], moon: [0.1, 0.094, 0.092], fog: [0.045, 0.034, 0.028], mist: 0.3, night: 1.3, hue: [1.08, 1, 0.9], glow: 1,
+    dust: [0.24, 0.225, 0.21], falls: 'ash', smoke: 0.6,
+    air: { kind: 'sparks', color: [0.02, 0.011, 0.007], into: 0.75, out: 1.2 }, ambience: 'amb_ruins', step: 'step_stone',
+  },
+  // An abbey without a roof. Its glass is whole, and the moon comes down through it.
+  abbaye: {
+    ground: ['flags', 'dirt', 'turf', 'leaves'], stones: ['wall', 'walltop', 'cliff'], soft: true,
+    abyss: false, open: 1.1, shafts: 1.6,
+    sky: [0.066, 0.076, 0.1], under: [0.022, 0.026, 0.036], moon: [0.17, 0.19, 0.25], fog: [0.06, 0.068, 0.088], mist: 0.42, night: 1.6, hue: [0.95, 1, 1.12], glow: 1,
+    dust: [0.29, 0.29, 0.28], leaves: 2,
+    air: { kind: 'pages', color: [0.03, 0.03, 0.036], into: 0.85, out: 1.25, whole: true }, ambience: 'amb_ruins', step: 'step_stone',
+  },
   ruines: {
     ground: ['flags', 'grass', 'dirt', 'leaves'],
     abyss: true,

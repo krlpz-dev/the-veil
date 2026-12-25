@@ -1,6 +1,6 @@
 // The town inside its walls. The houses are higher than the streets are wide, and behind a few shutters there is still a light.
 // Here and there the way goes through a house that is open at both ends: whoever goes in can shut the door behind him (src/game/doors.js).
-import { slab } from './geom.js';
+import { across } from './across.js';
 import { lays, wet, clamp, smoothstep } from './lay.js';
 
 export const STONES = 0, DIRT = 1, MUD = 2, FLAGS = 3;                         // the brush
@@ -33,28 +33,14 @@ const K = {
 };
 export const ville = (node, meta) => lays(node, meta, K);
 
-// A house across the way, without its roof: a door to the south, a door to the north, and no other way. What is in it is pushed against the wall.
+// A house across the way, without its roof. What is in it is pushed against the wall, and both its doorways can be shut (src/game/doors.js).
 // marks.house { x, z, w, h, doors: [{ x, z, side: 1 south, -1 north, solid }] }
 const INSIDE = [[['bed', -0.6, -0.5], ['chair', 0.62, -0.62]], [['table', 0.6, -0.42], ['chair', 0.2, -0.66], ['barrel', -0.72, -0.62]], [['loom', -0.58, -0.45], ['bench', 0.6, -0.55]], [['sacks', 0.66, -0.5], ['barrel', -0.72, -0.6], ['crates', -0.62, 0.25]]];
-const REST = 0.7, BEND = 3.6;                                                    // metres on both sides of the house where the way is straight, and those it takes to be itself again
 function through(d, C, F) {
-  const { r } = d; if (d.form === 'rue' && !r.chance(0.4)) return null; const l = d.lanes[0], w = 3.3, h = 2.5; let best = null, bv = 1e9;
-  for (let z = d.entry.z - h - 3.6; z > (d.lanes[1]?.[0][1] ?? d.exits[0].z + 1) + h + REST + 2; z -= 0.4) {
-    const on = l.filter((q) => Math.abs(q[1] - z) < h + REST), x = clamp(on.reduce((a, q) => a + q[0], 0) / on.length, -d.W / 2 + w + 0.6, d.W / 2 - w - 0.6); if (Math.hypot(x - C.x, z - C.z) < C.r + h + 0.7) continue;
-    const v = Math.max(...on.map((q) => Math.abs(q[0] - x))) + r.next() * 0.6; if (v < bv && v < 2.4) { bv = v; best = { x, z, w, h, s: x, n: x }; }
-  }
-  if (!best) return null; const { x, z } = best, t = 0.4;
-  let s = 0; l.forEach((q, i) => { const k = 1 - smoothstep(h + REST, h + REST + BEND, Math.abs(q[1] - z)); q[0] += (x - q[0]) * k; if (i) s += Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]); q.s = s; }); l.total = s; F.ribbon(l.filter((q) => Math.abs(q[1] - z) < h + REST + BEND + 1).map((q) => [q[0], q[1], 1.7]));
-  best.s = best.n = x; best.x = clamp(x + r.sign() * r.range(0.5, 1.1), -d.W / 2 + w + 0.6, d.W / 2 - w - 0.6); return stands(d, F, best, t);
-}
-function stands(d, F, best, t) {
-  const { r } = d, { x, z, w, h } = best;
-  F.cut(slab(0, z, d.W, h + 0.55), 0.25); F.add(slab(x, z, w - 0.1, h + 0.2, 0, 0.1), 0.02); for (const [a, k] of [[best.s, 1], [best.n, -1]]) F.add(slab(a, z + k * (h + 0.6), DOOR + 0.45, 1.3), 0.2);
-  return { ...best, stands(splat) {
-    const W = (a, b, c, e, o) => d.wall([[a, b], [c, e]], { t, ruin: 0, ...o }), jamb = DOOR, low = 0.75; d.keep.push([x, z, 0.1]); splat.dab(x, z, w * 1.05, FLAGS, 0.75, null, 1);
-    for (const [a, k, H] of [[best.s, 1, low], [best.n, -1, 2.5]]) { W(x - w, z + k * h, a - jamb - t / 2, z + k * h, { h: H }); W(a + jamb + t / 2, z + k * h, x + w, z + k * h, { h: H }); } for (const k of [-1, 1]) W(x + k * w, z + h, x + k * w, z - h, { h: 1.5, ruin: 0.12 });
-    const doors = [[best.s, 1], [best.n, -1]].map(([a, k]) => { d.solids.push({ type: 'seg', x1: r2(a - jamb), z1: r2(z + k * h), x2: r2(a + jamb), z2: r2(z + k * h), r: 0.24, h: 1.2, off: true }); d.alone(a, z + k * h, 1.0); return { x: r2(a), z: r2(z + k * h), side: k, solid: d.solids.length - 1 }; });
+  const { r } = d, q = across(d, C, F, { w: 3.3, h: 2.5, often: d.form === 'rue' ? 0.4 : 1, jamb: DOOR, paved: FLAGS }); if (!q) return null; const { x, z, w, h, a } = q;
+  return { stands(splat) {
+    q.stands(splat); const doors = [1, -1].map((k) => { d.solids.push({ type: 'seg', x1: r2(a - DOOR), z1: r2(z + k * h), x2: r2(a + DOOR), z2: r2(z + k * h), r: 0.24, h: 1.2, off: true }); d.alone(a, z + k * h, 1.0); return { x: r2(a), z: r2(z + k * h), side: k, solid: d.solids.length - 1 }; });
     d.marks.house = { x: r2(x), z: r2(z), w, h, doors }; for (const [id, u, v] of r.pick(INSIDE)) d.set(id, x + u * w, z + v * h, { s: r.range(0.9, 1), gap: 0.2, hide: 40, any: true });
-    d.set('candles', x + (best.n > x ? -1 : 1) * w * 0.4, z - h + 0.6, { s: 1.1, gap: 0.1, hide: 90 }); d.light('candles', x + (best.n > x ? -1 : 1) * w * 0.4, z - h + 0.7, { radius: 5.2, intensity: 1.1 }); d.decal('stain', x + r.range(-1, 1), z + 0.4, 1.6, { alpha: 0.6 });
+    const c = x + (a > x ? -1 : 1) * w * 0.4; d.set('candles', c, z - h + 0.6, { s: 1.1, gap: 0.1, hide: 90 }); d.light('candles', c, z - h + 0.7, { radius: 5.2, intensity: 1.1 });
   } };
 }

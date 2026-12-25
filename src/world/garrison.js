@@ -62,8 +62,8 @@ function settleLoot(d) {
   for (let k = 0; k < 24; k++) { const q = d.at(d.r.range(0.2, 0.85)), s = d.r.sign(), x = q.x + q.nx * s * q.w * 0.8, z = q.z + q.nz * s * q.w * 0.8; if (near(x, z) && d.put('corpse_lying', x, z, { s: 1, gap: 0.6 })) { d.marks.loot = { x: r2(x), z: r2(z) }; return; } }
 }
 
-const DIRT = { foret: 1, village: 0, falaises: 1, crypte: 1, cavernes: 1, greve: 0, camp: 0, ville: 1, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
-const PALE = { foret: 2, village: 2, falaises: 1, crypte: 3, cavernes: 1, greve: 0, camp: 3, ville: 1, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
+const DIRT = { foret: 1, village: 0, falaises: 1, crypte: 1, cavernes: 1, greve: 0, camp: 0, ville: 1, forges: 1, abbaye: 1, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
+const PALE = { foret: 2, village: 2, falaises: 1, crypte: 3, cavernes: 1, greve: 0, camp: 3, ville: 1, forges: 2, abbaye: 1, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
 // A flame that never closes a passage: a lantern or a brazier where there is room round it, candles on the ground elsewhere.
 function lamp(d, x, z) {
   if (d.depth(x, z) < 0.5 || (d.landmark && Math.hypot(d.landmark.x - x, d.landmark.z - z) < 0.8) || d.spawns.some((s) => Math.hypot(s.x - x, s.z - z) < 1.2)) return null; // nobody lies in the fire

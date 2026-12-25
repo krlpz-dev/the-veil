@@ -19,6 +19,12 @@ const CAMPS = {
   // the town: they had carried their chairs down into the street, and burnt the others
   barricades: [BOWLS, ['barricade', 0.6, -2.5], ['chair', 1.75, -0.7], ['corpse_seated', 1.6, 0.45], ['chair', -1.15, -1.4], ['bundle', 1.2, 1.15], ['sacks', 2.75, -1.5]],
   etal: [BOWLS, ['market_stall', 1.5, -2.2], ['corpse_seated', 0.2, -1.85], ['sacks', 2.6, -0.5], ['bench', -1.35, -1.3], ['bucket', 1.05, 0.95]],
+  // the forges: they had let the great fires go out, and kept a small one
+  equipe: [BOWLS, ['ingots', 1.7, -0.6], ['ingots', -1.35, -1.35], ['corpse_seated', 0.3, -1.9], ['coal_bin', 2.6, -1.6], ['tool_rack', 1.3, -2.9], ['bucket', 1.1, 0.95]],
+  trempe: [BOWLS, ['quench', 1.8, -1.3], ['anvil_forge', 0.5, -2.0], ['corpse_seated', 1.7, 0.2], ['coal_cart', 3.0, -2.2], ['charcoal', -1.2, -1.5]],
+  // the abbey: they went on keeping the hours
+  matines: [BOWLS, ['prayer_bench', 1.7, -1.2], ['corpse_seated', 0.3, -1.95], ['prayer_bench', -1.5, -1.5], ['candelabra', 1.2, -2.7], ['books_burnt', 1.3, 0.9]],
+  tisane: [BOWLS, ['apothecary', 1.6, -2.2], ['mortar_great', 2.4, -0.5], ['corpse_seated', 0.2, -1.8], ['pot', 1.35, 0.6], ['herb_bed', -1.8, -1.9]],
   dos: [BOWLS, ['corpse_seated', -1.05, -1.75], ['stump', 0.15, -2.05], ['stump', 1.35, -1.75], ['bundle', 1.5, 0.55], ['firewood', 2.6, 0.3]],
   // The last watch. The racks are full.
   garde: [BOWLS, ['crates', 1.9, -1.4], ['barrel', 2.7, -0.7], ['bench', 1.7, 0.2], ['corpse_seated', 0.4, -1.9], ['bundle', -0.9, -1.2], ['weapon_rack', 1, -3.1], ['bones', -0.3, 1.5], ['stakes', 3, 1.6]],
@@ -62,6 +68,8 @@ const AT = {
   greve: ['coque', 'epaves', 'veillee'],
   camp: ['bivouac', 'revue', 'garde', 'veillee', 'fuite'],
   ville: ['barricades', 'etal', 'repas', 'fuite', 'manteaux', 'veillee', 'marmite'],
+  forges: ['equipe', 'trempe', 'garde', 'veillee', 'dos'],
+  abbaye: ['matines', 'tisane', 'boiseries', 'statue', 'veillee'],
   ruines: ['repas', 'colonne', 'statue', 'veillee', 'cage', 'manteaux', 'dos'],
   cour: ['garde', 'repas', 'veillee', 'cage', 'manteaux', 'dos'],
 };

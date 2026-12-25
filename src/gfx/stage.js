@@ -11,6 +11,7 @@ import { Ground, Decals as FlatPaint, Abyss } from './ground.js';
 import { Masonry } from './masonry.js';
 import { Crag } from './crag.js';
 import { Lake } from './lake.js';
+import { Molten } from './molten.js';
 import { Pen } from './pen.js';
 import { Prints } from './fx/prints.js';
 import { Sprites, HIDE_GLSL } from './sprites.js';
@@ -54,8 +55,8 @@ export class Stage {
     this.decals = new Blood(this); this.eye = new Eye(this); this.gaze = new Gaze(this);
     this.lights.gaze = this.gaze.light || { pos: new Vector3(0, 2.7, 0), aim: new Vector2(), radius: 6.5, intensity: 1, color: new Vector3(0.5, 0.96, 0.62) };
     this.chunks = { blood: BLOOD_GLSL, eye: EYE_GLSL, hide: HIDE_GLSL, shared: Object.assign({}, this.decals.uniforms, this.eye.uniforms) };
-    this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.crag = new Crag(this); this.lake = new Lake(this); this.prints = new Prints(); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
-    this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.crag.mesh, this.crag.fall, this.lake.mesh, this.lake.her, this.paint.mesh, this.prints.mesh, ...this.sprites.books.map((b) => b.live.mesh));
+    this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.crag = new Crag(this); this.lake = new Lake(this); this.molten = new Molten(); this.prints = new Prints(); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
+    this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.crag.mesh, this.crag.fall, this.lake.mesh, this.lake.her, this.molten.mesh, this.paint.mesh, this.prints.mesh, ...this.sprites.books.map((b) => b.live.mesh));
     this.post = new Post(this); this.fx = new Fx(this); this.cast.extras.push(this.fx.crows.shade(this.cast.uMapW));
     canvas.addEventListener('webglcontextlost', () => this.ledger.reset());
     canvas.addEventListener('webglcontextrestored', () => { this.restored = true; });
@@ -93,7 +94,7 @@ export class Stage {
     if (this.map) this.map.dispose();
     this.map = makeZoneMap(zone, (id) => kit.props[id]);
     lightUniforms.uSnow.value = zone.snow || 0; lightUniforms.uPale.value = zone.pale || 0; this.ground.build(zone, this.map, kit);
-    this.masonry.build(zone, kit); this.crag.build(zone, kit); this.lake.build(zone, kit); this.prints.clear();
+    this.masonry.build(zone, kit); this.crag.build(zone, kit); this.lake.build(zone, kit); this.molten.build(zone, kit); this.prints.clear();
     this.sprites.build(zone, this.map, kit);
     this.paint.build(zone, this.map, kit);
     this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); this.post.dress(null, kit.flock);
