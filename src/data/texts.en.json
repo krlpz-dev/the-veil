@@ -2369,52 +2369,52 @@
     "langue": {
       "name": "Tongue of Ash",
       "line": "Broken on the night the furnaces were abandoned.",
-      "effect": "Its charged blows set enemies alight, and its wide blows pass through several bodies."
+      "effect": "A charged blow sometimes lets out a sheet of primordial fire that spreads in front of you."
     },
     "relevee": {
       "name": "The Raised",
       "line": "A queen had it broken so that nobody would carry it after her.",
-      "effect": "Every enemy it kills gives you back your breath and some life."
+      "effect": "When it kills, primordial fire leaps to the two nearest enemies. It gives you back breath and life."
     },
     "silence": {
       "name": "The Long Silence",
       "line": "It belonged to a man who never said for whom he killed.",
-      "effect": "You are noticed far less, and its blows from behind are terrible."
+      "effect": "An enemy struck in the back then burns from the inside, without a sound. You are much less noticed."
     },
     "sans_repos": {
       "name": "Restless",
       "line": "Its last master fought for three days before it gave way.",
-      "effect": "It strikes very fast and costs almost no breath."
+      "effect": "After nine blows without a pause, the blade turns white. For six seconds all its blows burn and strike harder."
     },
     "mere": {
       "name": "Mother of Blades",
       "line": "They say that every sword in the kingdom was cut to its measure.",
-      "effect": "Its wide blows pass through bodies, and its charged blows stagger every enemy nearby."
+      "effect": "A charged blow sometimes opens a circle of primordial fire all around you. Its wide blows go through bodies."
     },
     "verglas": {
       "name": "Black Ice",
       "line": "It came out of a frozen lake, still held in its bearer’s hand.",
-      "effect": "One blow in three freezes the enemy it touches."
+      "effect": "One blow in three freezes the enemy. Striking him while he cannot move bursts the ice into a spray of fire."
     },
     "juge": {
       "name": "The Last Judge",
       "line": "It has no point, because it was only ever used for executions.",
-      "effect": "It severs limbs, and its blows are stronger against an enemy who is alone."
+      "effect": "An enemy who is almost dead may explode under the blow, and those around him catch fire."
     },
     "heure": {
       "name": "The Thirteenth Hour",
       "line": "Twelve notches are filed into the blade, and the next one is missing.",
-      "effect": "After twelve blows that land, the next one strikes far harder than the others."
+      "effect": "After twelve blows landed the next is terrible, and a pillar of primordial fire rises where it falls."
     },
     "alene": {
       "name": "The Founder’s Needle",
       "line": "A founder forged it very thin to finish those the metal had caught.",
-      "effect": "It goes through armour, and the wound keeps bleeding."
+      "effect": "It goes through armour, and a line of fire comes out behind whoever it pierces and strikes the next ones."
     },
     "fendu": {
       "name": "Cloven Heart",
       "line": "Its blade split in two at the first blow, and he went on using it.",
-      "effect": "Its critical blows stagger, and it goes through part of any armour."
+      "effect": "Its critical blows leave primordial fire on the ground, which burns those who walk in it."
     }
   },
   "RELICS": {

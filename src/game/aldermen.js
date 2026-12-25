@@ -64,7 +64,7 @@ export class Aldermen extends Errand {
   // There is room for one thing under his arm, and for all the coins.
   *picks(m) {
     const { stage, audio, ui } = this.ctx, l = (this.all ||= offer(this.run, THREE, { weapon: 0.5, least: 3 })); if (this.box && !this.lifted) { this.lifted = true; const { x, z } = this.box; this.box.remove?.(); this.box = stage.sprite?.('chest_open', x, z, { s: 1.25 }) || null; audio.stuff?.('lid', { dur: 0.6, gain: 0.6, rate: 0.9 }); ui.buzz?.(12); yield 0.6; }
-    const ways = l.map((_, i) => 'pick' + i), how = yield* this.asks(m, 'treasure', 'things', [...ways, 'leave'], { texts: Object.fromEntries(l.map((t, i) => ['pick' + i, wordsOf(TEXTS, t).name])) }); if (!how || how === 'leave' || m.done) return; m.done = true; this.say({ s: 'got', w: 'pick' });
+    const ways = l.map((_, i) => 'pick' + i), how = yield* this.asks(m, 'treasure', 'things', [...ways, 'leave'], { texts: Object.fromEntries(l.map((t, i) => ['pick' + i, wordsOf(TEXTS, t).name])) }); if (!/^pick/.test(how || '') || m.done) return; m.done = true; this.say({ s: 'got', w: 'pick' });
     yield* this.run.marks.gives({ coins: COINS }, m); yield 0.8; yield* this.hands([l[+how.slice(4)]], { ...m, high: 0.7 });
   }
   update(dt) { if (!(dt > 0)) return; this.t += dt; this.crowd.update(dt); if (this.hung) this.hung.turn = SWINGS * Math.sin(this.t * 0.9); if (this.fades && (this.fades.alpha = Math.max(0, this.fades.alpha - dt * 1.4)) <= 0) { this.fades.remove?.(); this.fades = null; } }

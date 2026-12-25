@@ -1,6 +1,7 @@
 import { RELICS } from '../data/relics.js';
 import { WEAPONS } from '../data/weapons.js';
 import { GEAR, covers } from '../data/wear.js';
+import { FirstFire } from './firstfire.js';
 
 // What you wear changes one rule each. The words are in texts.en.js and never say more than that. Where things are: things.js.
 // Everything that can force a blow to be true lives here too: the ring, the void that looked back, the Eye that closed.
@@ -8,16 +9,17 @@ const BURN = { dur: 2.5, dps: 0.62, reach: 1.2 }, ECHO = 0.18, AHEAD = 0.35, RIN
 
 // The corrupted jewels: what each blow gives back of his life; how many blows before one that cuts through everything; what each death adds to his blows, and the most of it; how much of a wound goes back to whoever gave it, in parts of what it took.
 // The twenty with a name. frost: seconds whoever wounds him stays frozen. queen: how close the first one of a place has to come, and how long he stays so then. ember: under so much light every blow burns. salt: how much light comes back every second, and up to where. sand: seconds taken off what a spell waits. axe: under so much of his life a blow is worth so many. crow: seconds before it can do it again. near: metres, whoever is further away does not count.
-const FROST = 1.2, QUEEN = [7, 2.5], EMBER = 0.35, SALT = [0.006, 0.5], SAND = 4, AXE = [0.15, 3], CROW = 5, NEAR = 14, BEHIND = 1.95;
+const FROST = 1.2, QUEEN = [7, 2.5], EMBER = 0.35, SALT = [0.006, 0.5], SAND = 4, AXE = [0.15, 3], CROW = 5, NEAR = 14, HOT = 1.35, BEHIND = 1.95;
 
 export class Relics {
   constructor(ctx) {
     this.ctx = ctx; this.own = new Set(); this.all = new Set(); this.sick = []; this.cold = []; this.fires = []; this.echo = { live: false, t: 0, n: 0, i: 0, path: [], act: {}, strike: null };
-    this.m = { dmg: 1, forceTrue: false, void: false, stun: 0, echo: false };
+    this.first = new FirstFire(ctx, this); this.hot = 0; this.m = { dmg: 1, forceTrue: false, void: false, stun: 0, echo: false };
     this.reset();
   }
 
   reset() {
+    this.cools(); this.first.reset();
     this.more = 0;                                                               // what somebody has added to his light, for as long as he lives (surgeon.js)
     this.own.clear(); this.gifts = []; this.guards = covers([]); this.iron = []; this.chilled = new WeakSet(); this.clearFires(); this.strokes = 0; this.grace = 0; this.ring = 0; this.struck = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1; this.blows = this.beads = 0; this.spared = this.died = false; this.all = new Set(); this.sick.length = this.cold.length = 0; this.colds = this.crow = 0; this.oath = this.turned = this.hushed = false;
     this.apply();
@@ -53,7 +55,7 @@ export class Relics {
     h.light = Math.min(h.light, max);
   }
 
-  onZone() { this.struck = this.died = this.hushed = false; this.sick.length = this.cold.length = 0; this.beads = 0; this.chilled = new WeakSet(); this.apply(); this.clearFires(); this.lit = new WeakSet(); this.echo.live = false; }
+  onZone() { this.struck = this.died = this.hushed = false; this.sick.length = this.cold.length = 0; this.beads = 0; this.chilled = new WeakSet(); this.apply(); this.clearFires(); this.lit = new WeakSet(); this.echo.live = false; this.cools(); this.first.reset(); }
 
   // ---- blows --------------------------------------------------------------------------------------------------------
   get forced() { return this.grace > 0 || this.ring > 0; }
@@ -68,6 +70,7 @@ export class Relics {
     m.dmg = (act.charged ? 1.25 : 1) * (echo ? 0.4 : 1) * (this.ctx.growth?.dmg(target, act) ?? 1) * (this.has('chapelet') ? 1 + Math.min(BEAD[1], BEAD[0] * this.beads) : 1);
     m.dmg *= this.ctx.run?.quests?.by.company.blow(hero.weaponDef) ?? 1;
     if (target.alive) { if (this.has('doigt') && target.hp < target.maxHp * AXE[0]) m.dmg *= AXE[1]; const { lone } = hero.weaponDef || {}; if (lone && this.alone(target)) m.dmg *= lone; }
+    if (this.hot > 0) m.dmg *= HOT;
     if (act.last) m.dmg *= hero.weaponDef?.counts?.[1] ?? 1;
     m.forceTrue = act.forced; m.void = this.has('page'); m.echo = echo; m.stun = 0; m.reply = hero.reply > 0;
     return m;
@@ -80,7 +83,8 @@ export class Relics {
   after(t, r, act, w) {
     if (w.counts && !act.counted) { act.counted = true; this.strokes = act.last ? 0 : this.strokes + 1; }
     if (act.heavy && w.tolls && !act.rung) { act.rung = true; this.around(w.tolls[0], w.tolls[1], t); this.ctx.bus.emit('relic', { id: 'fondeur', target: t }); }
-    if (!t.alive) return;
+    if (w.first && !r.spell) this.first.struck(t, r, act, w);
+    if (!t.alive) return; if (this.hot > 0) this.ignite(t, this.white);
     if (act.heavy && w.burns) this.ignite(t); if (w.venom) this.poisons(t, w.venom); if (r.truth && w.reels) t.stun?.(w.reels, 'stagger');
     if (w.colds && !act.cold && (act.cold = true) && ++this.colds >= w.colds[0]) { this.colds = 0; this.freezes(t, w.colds[1]); }
   }
@@ -105,6 +109,7 @@ export class Relics {
     if (target && this.has('chapelet')) this.beads++;
     if (r?.spell && this.has('pendentif')) this.ctx.magic?.returns(r.spell);
     const w = this.ctx.hero.weaponDef; if (w?.quakes && target && !r?.burn && !r?.spell) { this.around(w.quakes, 0.8, target); this.ctx.bus.emit('relic', { id: 'couperet', target }); }
+    if (w?.first && target && !r?.burn && !r?.spell) this.first.killed(target, w);
     if (w?.reaps && target && !r?.burn && !r?.spell) { this.ctx.hero.inhale?.(w.reaps[0]); this.ctx.growth?.give(w.reaps[1]); } return (this.has('fiole') ? 1.6 : 1) * (this.ctx.growth?.light ?? 1); }       // how much more light the dead give back
 
   // The dented helmet: the first wound of each place costs nothing. True: it took this one.
@@ -139,9 +144,13 @@ export class Relics {
   }
 
   // ---- things that last ---------------------------------------------------------------------------------------------
-  ignite(e) {
+  // The iron itself: red from a hearth (src/game/hearths.js), white from the first fire. Every blow sets fire to somebody and goes deeper, until it is cold again.
+  heats(lasts, white = false) { this.hot = lasts; this.white = white; this.ctx.bus.emit('heat', { on: true, white }); }
+  cools() { if (!(this.hot > 0)) return; this.hot = 0; this.ctx.bus.emit('heat', { on: false }); }
+  // pale: it is the first fire, not the one of a hearth.
+  ignite(e, pale = false) {
     for (const f of this.fires) if (f.e === e) { f.t = BURN.dur; return; }
-    const f = { e, t: BURN.dur, tick: 0.3, flame: null };
+    const f = { pale, e, t: BURN.dur, tick: 0.3, flame: null };
     this.fires.push(f);
     this.ctx.bus.emit('burn', { target: e, on: true, fire: f });
   }
@@ -159,7 +168,7 @@ export class Relics {
 
   step(dt) {
     const { hero, enemies, stage } = this.ctx;
-    if (this.ring > 0) this.ring -= dt;
+    if (this.ring > 0) this.ring -= dt; if (this.hot > 0 && (this.hot -= dt) <= 0) { this.hot = 0.001; this.cools(); } this.first.step(dt);
     for (let i = this.fires.length - 1; i >= 0; i--) {
       const f = this.fires[i], e = f.e;
       f.t -= dt; f.tick -= dt;

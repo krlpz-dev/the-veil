@@ -2201,52 +2201,52 @@
     "langue": {
       "name": "Langue de Cendre",
       "line": "Brisée la nuit où les fourneaux ont été abandonnés.",
-      "effect": "Ses coups chargés mettent le feu, et ses coups larges traversent plusieurs corps."
+      "effect": "Un coup chargé lâche parfois une nappe de feu primordial, qui se répand devant vous."
     },
     "relevee": {
       "name": "La Relevée",
       "line": "Une reine l’a fait briser pour que personne ne la porte après elle.",
-      "effect": "Chaque ennemi qu’elle tue vous rend votre souffle et de la vie."
+      "effect": "Quand elle tue, le feu primordial saute sur les deux ennemis les plus proches. Elle vous rend du souffle et de la vie."
     },
     "silence": {
       "name": "Le Long Silence",
       "line": "Elle appartenait à un homme qui n’a jamais dit pour qui il tuait.",
-      "effect": "On vous remarque bien moins, et ses coups dans le dos sont terribles."
+      "effect": "Un ennemi frappé dans le dos brûle ensuite de l’intérieur, sans un bruit. On vous remarque bien moins."
     },
     "sans_repos": {
       "name": "Sans-Repos",
       "line": "Son dernier maître s’est battu trois jours avant qu’elle ne cède.",
-      "effect": "Elle frappe très vite et ne coûte presque pas de souffle."
+      "effect": "Après neuf coups sans pause, la lame devient blanche. Pendant six secondes, tous ses coups brûlent et frappent plus fort."
     },
     "mere": {
       "name": "Mère des Lames",
       "line": "On dit que toutes les épées du royaume ont été taillées sur sa mesure.",
-      "effect": "Ses coups larges traversent les corps, et ses coups chargés font chanceler tous les ennemis proches."
+      "effect": "Un coup chargé ouvre parfois un cercle de feu primordial tout autour de vous. Ses coups larges traversent les corps."
     },
     "verglas": {
       "name": "Verglas",
       "line": "On l’a sortie d’un lac gelé, encore prise dans la main de son porteur.",
-      "effect": "Un coup sur trois fige sur place l’ennemi touché."
+      "effect": "Un coup sur trois fige l’ennemi. Le frapper quand il ne bouge plus fait éclater la glace en une gerbe de feu."
     },
     "juge": {
       "name": "Le Dernier Juge",
       "line": "Elle n’a plus de pointe, parce qu’elle n’a jamais servi qu’aux exécutions.",
-      "effect": "Elle tranche les membres, et ses coups sont plus forts contre un ennemi seul."
+      "effect": "Un ennemi presque mort peut exploser sous le coup, et le feu prend sur ceux qui l’entourent."
     },
     "heure": {
       "name": "La Treizième Heure",
       "line": "Douze encoches sont limées dans la lame, et la suivante manque.",
-      "effect": "Après douze coups portés, le suivant frappe bien plus fort que les autres."
+      "effect": "Après douze coups portés, le suivant est terrible, et une colonne de feu primordial se lève là où il tombe."
     },
     "alene": {
       "name": "L’Aiguille du Fondeur",
       "line": "Un fondeur l’a forgée très fine pour finir ceux que le métal avait pris.",
-      "effect": "Elle traverse les armures, et la blessure continue de saigner."
+      "effect": "Elle traverse les armures, et un trait de feu ressort derrière celui qu’elle perce pour toucher les suivants."
     },
     "fendu": {
       "name": "Cœur-Fendu",
       "line": "Sa lame s’est ouverte en deux au premier coup, et il a continué à s’en servir.",
-      "effect": "Ses coups critiques font chanceler, et elle traverse une partie des armures."
+      "effect": "Ses coups critiques laissent au sol un feu primordial, qui brûle ceux qui marchent dedans."
     }
   },
   "RELICS": {

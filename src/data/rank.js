@@ -13,7 +13,7 @@ const SMALL = { salve: 3, flask: 2, campfire: 2, vial: 2, flint: 2, cle: 2, spec
 export function rankOf(t) {
   const { kind, id } = t;
   if (t.black || voidOf(id)) return 4; if (kind === 'spell') return id === LIT ? 4 : 3; if (kind === 'bone') return 3;
-  if (kind === 'weapon') return POOR.includes(id) || WORN.includes(id) ? 1 : WEAPONS[id].alone ? 4 : by(price(t));
+  if (kind === 'weapon') return POOR.includes(id) || WORN.includes(id) ? 1 : WEAPONS[id].forged ? 5 : WEAPONS[id].alone ? 4 : by(price(t));
   if (kind === 'relic') return RELICS[id].alone ? 4 : by(price(t));
   if (kind === 'wear') { const g = GEAR[id]; return g.alone ? 4 : (g.worth || 1) < 2 ? 1 : sum(g.guard) >= GUARD || (g.gives && !g.weight) ? 3 : 2; }
   return SMALL[id] ?? 1;

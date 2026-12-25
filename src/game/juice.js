@@ -31,7 +31,7 @@ export class Juice {
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
       on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('torn', this.torn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('shed', this.shed), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
-      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('sews', this.sews), on('scrape', this.scrape), on('sheath', this.sheath), on('bump', this.bump), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
+      on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('first', this.firsts), on('heat', this.heat), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('sews', this.sews), on('scrape', this.scrape), on('sheath', this.sheath), on('bump', this.bump), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
     ];
   }
   dispose() { for (const f of this.off) f(); }
@@ -420,8 +420,16 @@ export class Juice {
 
   burn({ target, on, fire }) {
     target.body?.burn?.(on ? 1 : 0);
-    if (on) { fire.flame = this.ctx.stage.fx.flame(V.set(target.x, 0.7, target.z), target.radius > 0.6 ? 1.1 : 0.75, 'camp'); this.play('fire_ignite', this.at(target.x, target.z, { gain: 0.7, rate: 1.15 })); }
+    if (on) { fire.flame = this.ctx.stage.fx.flame(V.set(target.x, 0.7, target.z), (target.radius > 0.6 ? 1.1 : 0.75) * (fire.pale ? 5 : 1), fire.pale ? 'candles' : 'camp'); this.play('fire_ignite', this.at(target.x, target.z, { gain: 0.7, rate: 1.15 })); }
     else { fire.flame?.remove(); fire.flame = null; }
+  }
+  // The first fire makes no more noise than a breath, and then one hears what it was.
+  firsts({ x, z, rate, gain }) { const at = (o) => this.at(x, z, o); this.play('fire_ignite', at({ gain, rate: rate * 0.8 })); this.ctx.audio.stuff?.('breath', { dur: 0.7, gain: 0.5 * gain, rate: 0.55 * rate, x: x - this.ctx.hero.x, z: z - this.ctx.hero.z }); if (gain > 0.9) this.play('body_fall', at({ gain: 0.45, rate: 0.7 })); }
+  // The blade is hot: two small flames run along it, and it gives some light.
+  heat({ on, white }) { const { stage, hero } = this.ctx; if (this.iron) { for (const f of this.iron.flames) f?.remove?.(); this.iron.light?.remove?.(); this.iron = null; } if (!on) { this.ctx.audio.stuff?.('sigh', { dur: 0.8, gain: 0.3, rate: 1.8 }); return; } this.play('fire_ignite', { gain: 0.6, rate: 1.4 }); this.iron = { white, t: 0, flames: white ? [0, 1, 2, 3].map(() => stage.fx.flame({ x: hero.x, y: 1, z: hero.z }, 2.2, 'candles')) : [], light: stage.pale?.(hero.x, 1, hero.z, { radius: white ? 4.2 : 3.4, intensity: 1, color: white ? [1, 0.75, 0.45] : [1, 0.36, 0.1] }) }; }
+  irons(dt) {
+    const i = this.iron, b = this.ctx.hero.body?.blade; if (!i || !b) return; const { relics, stage } = this.ctx, k = Math.min(1, relics.hot / 2.5); i.flames.forEach((f, j) => { const u = 0.35 + 0.2 * j; f.x = b.ax + (b.bx - b.ax) * u; f.y = b.ay + (b.by - b.ay) * u - 0.05; f.z = b.az + (b.bz - b.az) * u; f.target = k; }); if (i.light) { i.light.pos.set((b.ax + b.bx) / 2, (b.ay + b.by) / 2, (b.az + b.bz) / 2); i.light.intensity = (i.white ? 1.5 : 1.1) * k; }
+    if ((i.t -= dt) <= 0) { i.t = 0.1 + 0.25 * (1 - k); const u = 0.3 + 0.7 * Math.random(); stage.fx.embers?.({ x: b.ax + (b.bx - b.ax) * u, y: b.ay + (b.by - b.ay) * u - 0.2, z: b.az + (b.bz - b.az) * u, size: 0.35 }, 1); }
   }
   // Fire follows what it eats, standing or lying.
   fires() {
@@ -482,7 +490,7 @@ export class Juice {
       if (s) stage.fx.trail(e, AX.set(s.ax, s.ay, s.az), BX.set(s.bx, s.by, s.bz), on ? 0.7 : 0);
       if (on) this.steel.add(e); else this.steel.delete(e);
     }
-    if (relics.fires.length) this.fires();
+    if (relics.fires.length) this.fires(); if (this.iron) this.irons(real);
     for (let i = this.voids.length - 1; i >= 0; i--) { const v = this.voids[i]; v.t += sim; if (v.t > 1.1 || v.b.gone) { if (!v.b.gone) v.b.group.visible = false; this.voids.splice(i, 1); } }
     // somebody near is about to strike: the light tightens
     let fear = 0;

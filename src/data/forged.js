@@ -1,5 +1,6 @@
 // What the walled town, the forges and the abbey have kept: nobody sells any of it, and it lies in no chest but its own.
 // The numbers are those of weapons.js and wear.js. Nothing is imported here.
+//   first      what the first fire does with it (src/game/firstfire.js): each of the ten has its own
 //   counts     every so many blows, one that falls much harder: [blows, how much harder] (src/game/relics.js)
 const SWORD = { class: 'sword', light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword', ahead: 'light3', own: true }, SABRE = { ...SWORD, light: ['light3', 'light2', 'light3'], swing: 'swing_light' };
 const AXE = { class: 'axe', light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy', ahead: 'chop', own: true }, DAGGER = { class: 'dagger', light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light', ahead: 'stab1', own: true };
@@ -10,16 +11,16 @@ export const FINISHED = { large: { heavy: 'besogne', hollow: 'patience' }, thin:
 
 // The ten that were in four pieces (src/game/giant.js). Each has been somebody's, and none of them wears out. forged: nothing else in the game is above them (src/data/rank.js), and they strike a sixth harder than what is written here.
 export const TEN = {
-  langue: { ...SWORD, weight: 1.2, truth: { type: 'tip', from: 0.68 }, dmg: 0.72, crit: 2.5, size: 1.25, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.04, burns: true, mows: true },
-  relevee: { ...SWORD, weight: 1.05, truth: { type: 'reply', from: 0.9 }, dmg: 0.7, crit: 2.7, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.96, reaps: [0.7, 0.08], gives: { answer: 1.25 } },
-  silence: { ...DAGGER, weight: 0.6, truth: { type: 'back', from: 1.8 }, dmg: 0.72, crit: 3.6, size: 0.5, wind: 0.095, rest: [0.068, 0.098, 0.165], breath: 0.58, gives: { seen: 0.6, sly: 1.35 } },
-  sans_repos: { ...SABRE, weight: 0.75, truth: { type: 'again', from: 1 }, dmg: 0.56, crit: 2.6, size: 0.85, wind: 0.12, rest: [0.082, 0.115, 0.185], breath: 0.62 },
-  mere: { ...SWORD, swing: 'swing_heavy', weight: 1.9, truth: { type: 'row', from: 1 }, dmg: 1.08, crit: 2.2, size: 1.75, wind: 0.275, rest: [0.23, 0.315, 0.46], breath: 1.42, mows: true, tolls: [4.5, 1] },
-  verglas: { ...SWORD, weight: 1, truth: { type: 'pinned' }, dmg: 0.68, crit: 2.6, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.97, colds: [3, 1.5] },
-  juge: { ...SWORD, swing: 'swing_heavy', weight: 1.35, truth: { type: 'low' }, dmg: 0.82, crit: 2.6, size: 1.2, wind: 0.215, rest: [0.17, 0.235, 0.35], breath: 1.14, lone: 1.35, saws: true },
-  heure: { ...SWORD, weight: 1.15, truth: { type: 'head' }, dmg: 0.7, crit: 2.3, size: 1.2, wind: 0.175, rest: [0.135, 0.185, 0.285], breath: 1, counts: [13, 5] },
-  alene: { ...SWORD, light: ['light3', 'light2', 'light3'], heavy: 'thrust', weight: 1.1, truth: { type: 'come', from: 0.9 }, dmg: 0.66, crit: 2.9, size: 1.35, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.96, pierces: 0.65, venom: [5, 0.16] },
-  fendu: { ...DAGGER, weight: 0.52, truth: { type: 'side', from: 0.9 }, dmg: 0.7, crit: 3, size: 0.42, wind: 0.09, rest: [0.064, 0.092, 0.155], breath: 0.55, reels: 1, pierces: 0.4 },
+  langue: { ...SWORD, first: 'front', weight: 1.2, truth: { type: 'tip', from: 0.68 }, dmg: 0.72, crit: 2.5, size: 1.25, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.04, burns: true, mows: true },
+  relevee: { ...SWORD, first: 'leaps', weight: 1.05, truth: { type: 'reply', from: 0.9 }, dmg: 0.7, crit: 2.7, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.96, reaps: [0.7, 0.08], gives: { answer: 1.25 } },
+  silence: { ...DAGGER, first: 'inward', weight: 0.6, truth: { type: 'back', from: 1.8 }, dmg: 0.72, crit: 3.6, size: 0.5, wind: 0.095, rest: [0.068, 0.098, 0.165], breath: 0.58, gives: { seen: 0.6, sly: 1.35 } },
+  sans_repos: { ...SABRE, first: 'heats', weight: 0.75, truth: { type: 'again', from: 1 }, dmg: 0.56, crit: 2.6, size: 0.85, wind: 0.12, rest: [0.082, 0.115, 0.185], breath: 0.62 },
+  mere: { ...SWORD, first: 'ring', swing: 'swing_heavy', weight: 1.9, truth: { type: 'row', from: 1 }, dmg: 1.08, crit: 2.2, size: 1.75, wind: 0.275, rest: [0.23, 0.315, 0.46], breath: 1.42, mows: true, tolls: [4.5, 1] },
+  verglas: { ...SWORD, first: 'shatters', weight: 1, truth: { type: 'pinned' }, dmg: 0.68, crit: 2.6, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.97, colds: [3, 1.5] },
+  juge: { ...SWORD, first: 'sentence', swing: 'swing_heavy', weight: 1.35, truth: { type: 'low' }, dmg: 0.82, crit: 2.6, size: 1.2, wind: 0.215, rest: [0.17, 0.235, 0.35], breath: 1.14, lone: 1.35, saws: true },
+  heure: { ...SWORD, first: 'pillar', weight: 1.15, truth: { type: 'head' }, dmg: 0.7, crit: 2.3, size: 1.2, wind: 0.175, rest: [0.135, 0.185, 0.285], breath: 1, counts: [13, 5] },
+  alene: { ...SWORD, first: 'needle', light: ['light3', 'light2', 'light3'], heavy: 'thrust', weight: 1.1, truth: { type: 'come', from: 0.9 }, dmg: 0.66, crit: 2.9, size: 1.35, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.96, pierces: 0.65, venom: [5, 0.16] },
+  fendu: { ...DAGGER, first: 'pool', weight: 0.52, truth: { type: 'side', from: 0.9 }, dmg: 0.7, crit: 3, size: 0.42, wind: 0.09, rest: [0.064, 0.092, 0.155], breath: 0.55, reels: 1, pierces: 0.4 },
 };
 
 const ARMS = {
