@@ -626,7 +626,7 @@
       ]
     },
     "wall": {
-      "name": "Back to the Wall",
+      "name": "Cornered",
       "line": "",
       "effects": [
         "12% more damage for each enemy close to you after the first, up to 4.",
@@ -666,7 +666,7 @@
       ]
     },
     "seam": {
-      "name": "Needle and Thread",
+      "name": "Sewing Needle",
       "line": "",
       "effects": [
         "25% more damage when you strike a different enemy from the last one.",
@@ -682,7 +682,7 @@
       ]
     },
     "trick": {
-      "name": "Trick of the Eye",
+      "name": "Feint",
       "line": "",
       "effects": [
         "Whoever you avoid at the last moment staggers.",
@@ -923,7 +923,7 @@
     "foret_cage": {
       "name": "A cage beside the road, after an attack. The labelled things of those who were taken lie in a heap. He pushes the door and comes out.",
       "lines": [
-        "It was never locked."
+        "The cage was never locked."
       ]
     },
     "foret_chene": {
@@ -1007,19 +1007,19 @@
     "foret_piege": {
       "name": "A wolf trap closed on a boot, laced to the top, with nothing in it.",
       "lines": [
-        "He took the time to lace it again."
+        "The trap has closed on an empty boot."
       ]
     },
     "foret_echelles": {
       "name": "A ladder against a dead tree, then another above it, then another.",
       "lines": [
-        "The top one is out of sight."
+        "Three ladders, one above the other, go up a dead tree."
       ]
     },
     "foret_arrache": {
       "name": "An uprooted oak. The hole is too deep, and somebody has cut steps in it.",
       "lines": [
-        "It was not the wind."
+        "Steps go down into the hole the oak has left."
       ]
     },
     "foret_pupitre": {
@@ -1129,7 +1129,7 @@
     "falaises_dents": {
       "name": "A small cairn, very white, too regular to be made of stone. Somebody is on her knees behind it.",
       "lines": [
-        "Someone was proud of it."
+        "This small white heap is made of teeth."
       ]
     },
     "falaises_guet": {
@@ -1320,19 +1320,19 @@
     "greve_rames": {
       "name": "Oars planted upright, each with a cap on it.",
       "lines": [
-        "The sea gave these back."
+        "Oars are planted in the sand, with a cap on each."
       ]
     },
     "greve_poissons": {
       "name": "Thousands of stranded fish, all turned the same way.",
       "lines": [
-        "East."
+        "All the fish are turned to the east."
       ]
     },
     "greve_lanternes": {
       "name": "A boat full of lanterns, all of them out, laid down with care.",
       "lines": [
-        "Someone was gathering them in."
+        "Somebody has laid dozens of dead lanterns here."
       ]
     },
     "greve_amarres": {
@@ -1545,7 +1545,7 @@
     "cour_ecuries": {
       "name": "A row of empty stalls, the names of the horses still on the doors. One door is on the ground, and a man’s clothes lie in the hay.",
       "lines": [
-        "Somebody slept here, after the horses."
+        "Somebody slept in the hay after the horses were gone."
       ]
     },
     "cour_chapelle": {
@@ -2482,31 +2482,31 @@
     },
     "dent_or": {
       "name": "Gold Tooth",
-      "line": "It was pulled by somebody who knew how."
+      "line": "A gold tooth with its root."
     },
     "morceau_corde": {
       "name": "Bell Rope",
-      "line": "Polished by hands, up to the height of a child."
+      "line": "A piece of bell rope, polished by hands."
     },
     "mortier_sec": {
       "name": "Dry Mortar",
-      "line": "There is a small fingerprint in it."
+      "line": "A piece of mortar with a fingerprint in it."
     },
     "brique_mot": {
       "name": "Brick",
-      "line": "A word scratched on the hidden face says sorry."
+      "line": "A brick with the word “sorry” scratched on it."
     },
     "sel": {
       "name": "Pinch of Salt",
-      "line": "Folded in a page torn from a prayer book."
+      "line": "A little salt in a folded page."
     },
     "plume_blanche": {
       "name": "White Feather",
-      "line": "No bird around here is that colour."
+      "line": "A long white feather."
     },
     "fleur_sechee": {
       "name": "Pressed Flower",
-      "line": "It has kept its colour."
+      "line": "A dried flower that has kept its colour."
     },
     "osselet": {
       "name": "Knucklebone",
@@ -2518,15 +2518,15 @@
     },
     "semelles": {
       "name": "Leather Soles",
-      "line": "They were sewn to his palms."
+      "line": "Leather soles that were sewn to somebody’s palms."
     },
     "coquillage": {
       "name": "Shell",
-      "line": "You can hear people in it."
+      "line": "A shell in which you seem to hear voices."
     },
     "sac_dents": {
       "name": "Teeth",
-      "line": "A bag of teeth, sorted."
+      "line": "A small bag of sorted teeth."
     }
   },
   "PIECES": {
@@ -4201,7 +4201,7 @@
       "line": "Kill every guard, then the creature in the cage."
     },
     "gardienne_1": {
-      "name": "The keeper",
+      "name": "The Keeper",
       "line": "Defeat the keeper."
     }
   },
@@ -4583,7 +4583,7 @@
         "line": "He waits at the end of the road with a golden sword in his hands."
       },
       "gardienne": {
-        "name": "The keeper",
+        "name": "The Keeper",
         "line": "She sleeps on her sword, on all fours, in front of the one she keeps."
       }
     },

@@ -919,7 +919,7 @@
     },
     "foret_cage": {
       "lines": [
-        "Elle n’a jamais été fermée."
+        "La cage n’a jamais été fermée à clef."
       ]
     },
     "foret_chene": {
@@ -984,17 +984,17 @@
     },
     "foret_piege": {
       "lines": [
-        "Il a pris le temps de la relacer."
+        "Le piège s’est refermé sur une botte vide."
       ]
     },
     "foret_echelles": {
       "lines": [
-        "La dernière est hors de vue."
+        "Trois échelles bout à bout montent le long d’un arbre mort."
       ]
     },
     "foret_arrache": {
       "lines": [
-        "Ce n’était pas le vent."
+        "Des marches descendent dans le trou laissé par le chêne."
       ]
     },
     "foret_pupitre": {
@@ -1080,7 +1080,7 @@
     },
     "falaises_dents": {
       "lines": [
-        "Quelqu’un en était fier."
+        "Ce petit tas blanc est fait de dents."
       ]
     },
     "falaises_guet": {
@@ -1231,17 +1231,17 @@
     },
     "greve_rames": {
       "lines": [
-        "La mer a rendu ceux-là."
+        "Des rames sont plantées dans le sable, un bonnet sur chacune."
       ]
     },
     "greve_poissons": {
       "lines": [
-        "À l’est."
+        "Tous les poissons sont tournés vers l’est."
       ]
     },
     "greve_lanternes": {
       "lines": [
-        "Quelqu’un les ramassait."
+        "Quelqu’un a rangé ici des dizaines de lanternes éteintes."
       ]
     },
     "greve_amarres": {
@@ -1409,7 +1409,7 @@
     },
     "cour_ecuries": {
       "lines": [
-        "Quelqu’un a dormi ici, après les chevaux."
+        "Quelqu’un a dormi dans le foin après le départ des chevaux."
       ]
     },
     "cour_chapelle": {
@@ -2318,31 +2318,31 @@
     },
     "dent_or": {
       "name": "Dent en or",
-      "line": "Arrachée par quelqu’un du métier."
+      "line": "Une dent en or avec sa racine."
     },
     "morceau_corde": {
       "name": "Bout de corde",
-      "line": "Polie par des mains, jusqu’à hauteur d’enfant."
+      "line": "Un bout de corde de cloche, poli par les mains."
     },
     "mortier_sec": {
       "name": "Mortier sec",
-      "line": "Il y a une petite empreinte de doigt dedans."
+      "line": "Un morceau de mortier qui garde une empreinte de doigt."
     },
     "brique_mot": {
       "name": "Brique",
-      "line": "Un mot gravé sur la face cachée demande pardon."
+      "line": "Une brique où le mot « pardon » est gravé."
     },
     "sel": {
       "name": "Pincée de sel",
-      "line": "Pliée dans une page de livre de prières."
+      "line": "Un peu de sel dans une page pliée."
     },
     "plume_blanche": {
       "name": "Plume blanche",
-      "line": "Aucun oiseau d’ici n’est de cette couleur."
+      "line": "Une longue plume blanche."
     },
     "fleur_sechee": {
       "name": "Fleur séchée",
-      "line": "Elle a gardé sa couleur."
+      "line": "Une fleur séchée qui a gardé sa couleur."
     },
     "osselet": {
       "name": "Osselet",
@@ -2350,19 +2350,19 @@
     },
     "ficelle": {
       "name": "Ficelle",
-      "line": "Une ficelle à nœuds."
+      "line": "Une longue ficelle à nœuds."
     },
     "semelles": {
       "name": "Semelles",
-      "line": "Des semelles de cuir cousues aux paumes."
+      "line": "Des semelles de cuir qui étaient cousues à des paumes."
     },
     "coquillage": {
       "name": "Coquillage",
-      "line": "On y entend des gens."
+      "line": "Un coquillage où l’on croit entendre des voix."
     },
     "sac_dents": {
       "name": "Dents",
-      "line": "Un sac de dents, triées."
+      "line": "Un petit sac de dents triées."
     }
   },
   "PIECES": {
