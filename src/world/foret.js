@@ -8,6 +8,7 @@ import { shape } from './shapes.js';
 import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
 import { clues } from './clues.js';
+import { detour, wider } from './detour.js';
 import { meets, widens } from './meets.js';
 import { overgrow } from './masonry.js';
 import { lac } from './lac.js';
@@ -23,7 +24,7 @@ const FIGURES = [
 
 export function foret(node, meta) {
   if (node.scene === 'lac') return lac(node, meta); if (node.scene === 'traces') return traces(node, meta);
-  const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.limit = 129;
+  const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W + wider(node), (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.limit = 129;
   const name = node.scene && SCENES.foret[node.scene] ? node.scene : r.pick(sceneNames('foret', kind)), scene = SCENES.foret[name];
   d.scene = name;
   const form = scene.form || r.pick(['sentier', 'sentier', 'futaie', 'combe']);
@@ -43,7 +44,7 @@ export function foret(node, meta) {
   play(d, scene, C, splat); if (kind === 'page') page(d, C, splat); d.guard(d.landmark);
   if (d.walls.length && !starts) overgrow(d, splat, 0, 2);
   if (nook) lootNook(d, nook, splat);
-  if (d.lanes.length > 1) fork(d); meets(d);
+  if (node.exits.length > 1) fork(d); meets(d);
 
   // 3. the masses
   if (kind === 'solitude') scratchTree(d);
@@ -56,7 +57,7 @@ export function foret(node, meta) {
 // ---------------------------------------------------------------- the way
 // o: what another country changes in it: radius of the clearing by kind, calm (how much it bends), wide(u) half width, uc where the clearing is (0..1).
 export function way(d, form, { radius = RADIUS, calm = form === 'futaie' ? 0.62 : 1, wide: own, uc: middle } = {}) {
-  const { r, b, node } = d, kind = node.kind, W = d.W, two = node.exits.length > 1, A = W / 2 - 4.3, m = r.sign();
+  const { r, b, node } = d, kind = node.kind, W = d.W - wider(node), two = node.exits.length > 1, A = W / 2 - 4.3, m = r.sign();
   const f = r.pick(FIGURES).map((v) => clamp(v * m * calm + r.range(-0.1, 0.1), -1, 1) * A);
   const zi = b.maxZ - 5.6, zo = b.minZ + 4.6, zAt = (u) => lerp(zi, zo, u), uc = middle ?? (form === 'combe' ? r.range(0.58, 0.64) : r.range(0.45, 0.57)), split = 0.73;
   const xAt = (u) => { const k = clamp(u) * 4, i = Math.min(3, Math.floor(k)), t = k - i, s = t * t * (3 - 2 * t); return f[i] + (f[i + 1] - f[i]) * s; };
@@ -77,7 +78,7 @@ export function way(d, form, { radius = RADIUS, calm = form === 'futaie' ? 0.62 
   node.exits.forEach((e, i) => { const l = d.lanes[Math.min(i, d.lanes.length - 1)], q = d.at(d.uAt(zo, l), l); d.exits.push({ x: q.x, z: zo, r: 1.5, side: sides[i], next: e.next, to: e.to }); });
   // the clearing opens on the side where there is room
   const c = d.at(d.uAt(zAt(uc))), side = c.x > 0.6 ? -1 : c.x < -0.6 ? 1 : r.sign();
-  const C = { x: clamp(c.x + side * R * 0.42, b.minX + R + 1.2, b.maxX - R - 1.2), z: c.z + r.range(-0.4, 0.4), r: R, side, lane: c }; d.clearings.push(C);
+  const C = { x: clamp(c.x + side * R * 0.42, b.minX + R + 1.2, b.maxX - R - 1.2), z: c.z + r.range(-0.4, 0.4), r: R, side, lane: c }; d.clearings.push(C); detour(d, C);
   return C;
 }
 

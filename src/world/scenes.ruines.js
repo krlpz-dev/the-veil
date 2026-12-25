@@ -5,6 +5,7 @@ import { listeners, onTable, onWall, page } from './scenes.foret.js';
 import { arc, clipped, line } from './masonry.js';
 import { camp } from './camps.js';
 import { folk, gaze, rows } from './folk.js';
+import { leads } from './donjon.js';
 import { NOTCH } from '../anim/notch.js';
 
 const brazier = (d, x, z, o = {}) => { const p = d.put('brazier', x, z, { s: 1, gap: 0.4, hide: 30, ...o }); if (p) d.light('brazier', p.x, p.z); return p; };
@@ -168,7 +169,7 @@ export const SCENES = {
   } },
   // Stairs under the terrace. Whoever dug them started from below.
   escalier: { idea: 'escalier', kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {
-    const s = C.side, p = d.first('stairs_down', [[C.x + s * C.r * 0.3, C.z - C.r * 0.25], [C.x + s * C.r * 0.48, C.z - C.r * 0.2], [C.x + s * C.r * 0.62, C.z]], { s: 1.1, gap: 0.25, hide: 60, wide: 1.5, flip: s > 0, exact: true }); if (!p) return; d.landmark = p;
+    const s = C.side, p = d.first('stairs_down', [[C.x + s * C.r * 0.3, C.z - C.r * 0.25], [C.x + s * C.r * 0.48, C.z - C.r * 0.2], [C.x + s * C.r * 0.62, C.z]], { s: 1.1, gap: 0.25, hide: 60, wide: 1.5, flip: s > 0, exact: true, soft: true }); if (!p) return; d.landmark = p; leads(d, p.x, p.z + 0.1, 'tombeau');
     for (const [a, b, q] of [[-1.35, 0.35, 1], [1.35, 0.3, 0.9], [0.1, -1.15, 0.85]]) candle(d, p.x + a, p.z + b, q); d.light('candles', p.x, p.z + 0.4, { y: 0.35, radius: 4.8, intensity: 1.05 }); for (const [a, b, w] of [[-1.7, 1.3, 0.75], [-0.6, 2, 1.1]]) d.decal('drag_marks', p.x + s * a, p.z + b, 2.8, { rot: s > 0 ? -w : Math.PI + w });
     d.put('bundle', p.x - s * 1.6, p.z + 1.2, { gap: 0.1 }); clipped(d, arc(p.x, p.z + 0.2, 2.6, s > 0 ? -2.2 : Math.PI + 0.6, 1.7), { h: 2.4, t: 0.5, ruin: 0.55, min: 1.2, tall: true }); splat.dab(p.x, p.z, 1.9, 2, 0.6, d.noise);
   } },

@@ -1,6 +1,6 @@
 // The places, seen two ways.
 //   ?view=plan (default)  a grid of seeds drawn from above: &biome=foret &kind=solitude &seed=1 &n=12 &cols=6 &two=1 (two exits) &run=1 (the nine places of a run)
-//   ?view=stage           one place in the real Stage: window.T.show({biome,kind,seed}), T.at(u) stands at the fraction u of the way, T.whole() shows it entire
+//   ?view=stage           one place in the real Stage: window.T.show({biome,kind,seed,also: {...what else the node has}}), T.at(u) stands at the fraction u of the way, T.whole() shows it entire
 // ?still=1: no loop, no buttons, window.T drives everything.
 import { planRun, generateZone } from '../src/world/generate.js';
 import { drawPlan } from './world-plan.js';
@@ -10,9 +10,9 @@ const Q = new URLSearchParams(location.search), $ = (id) => document.getElementB
 const o = { view: Q.get('view') || 'plan', biome: Q.get('biome') || 'foret', kind: Q.get('kind') || 'solitude', seed: num('seed', 1), n: num('n', 12), cols: num('cols', 6), two: num('two', 0), run: num('run', 0), depth: num('depth', 0) };
 if (Q.has('still')) document.body.classList.add('still');
 
-export function nodeOf({ biome, kind, seed, two, step, depth = 0, scene, camp, next }) {
+export function nodeOf({ biome, kind, seed, two, step, depth = 0, scene, camp, next, also }) {
   const exits = kind === 'boss' ? [] : two ? [{ side: 'left', next: next || 'feu' }, { side: 'right', next: 'page' }] : [{ side: 'only', next: next || 'meute' }];
-  const n = { biome, kind, seed: seed * 7919 + 13, exits, depth }; if (step) n.step = step; if (scene) n.scene = scene; if (camp) n.camp = camp; return n;
+  const n = { biome, kind, seed: seed * 7919 + 13, exits, depth }; if (step) n.step = step; if (scene) n.scene = scene; if (camp) n.camp = camp; return Object.assign(n, also);
 }
 
 function grid() {

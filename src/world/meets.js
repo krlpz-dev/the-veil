@@ -17,6 +17,8 @@ import { HEAD, buries, dug, rows } from './buried.js';
 import { nearestOnPath, oval, slab } from './geom.js';
 import { shape } from './shapes.js';
 import { little, sweeps } from './trader.js';
+import { enters } from './donjon.js';
+import { ends as beyond } from './detour.js';
 
 const PARTS = [[0.32, 0.84], [0.2, 0.92]], OUT = [1.7, 1.9, 2.15, 2.45, 2.8, 3.2, 3.7];      // which part of the way, and how many metres from the middle of it
 const DOOR = 6.5, EXIT = 3.4, LOOT = 1.9, SUBJECT = 2.3, FREE = 0.55;                         // metres: from where one comes in, from the ways out, from what lies there, from what the place is about; what nobody else may lean over
@@ -64,7 +66,7 @@ function juts(d, F) {
   if (!best) return; const { x, z } = best; F.add(oval(x - k * 0.45, z + 0.55, rx, rz), 0.7); d.spit = { x, z }; for (const [a, b, r] of [[0, 0.1, 1.2], [-k * 0.9, 0.9, 1.1]]) d.keep.push([x + a, z + b, r, 'bay']);
 }
 
-export function meets(d) { const m = met(d); if (d.node.precedent?.buried) tomb(d); if (d.node.locked) locks(d); if (d.node.sign === 'fresque') fresco(d); return m; }
+export function meets(d) { const m = met(d); enters(d); beyond(d); if (d.node.precedent?.buried) tomb(d); if (d.node.locked) locks(d); if (d.node.sign === 'fresque') fresco(d); return m; }
 
 function met(d) {
   const { meet: key, biome } = d.node, M = MEETS[key]; let m = d.under && M?.under ? { ...M, shuts: M.under } : M, best = null; if (!m) return null; const S = m.shuts, find = S ? (m.shuts === M.under ? into : against) : seat;

@@ -11,6 +11,7 @@ import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
 import { desk } from './scenes.crypte.js';
 import { clues } from './clues.js';
+import { wider } from './detour.js';
 import { meets, widens } from './meets.js';
 import { way } from './foret.js';
 import { echoes } from './crypte.js';
@@ -29,13 +30,13 @@ const SUITS = { solitude: ['salle', 'chapelet', 'salle', 'lac'], meute: ['salle'
 const EARTH = 1, MUD = 2, SHINGLE = 3;
 
 export function cavernes(node, meta) {
-  const [W, l0, l1] = SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r } = d, kind = node.kind; d.limit = 126; d.earth = EARTH; d.abyss = d.under = d.inside = true;
+  const own = SCENES.cavernes[node.scene]?.plan, [W, l0, l1] = own ? own.SIZE(node) : SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W + wider(node), (l) => l.range(l0, l1)), { r } = d, kind = node.kind; d.limit = 126; d.earth = EARTH; d.abyss = d.under = d.inside = true;
   const name = node.scene && SCENES.cavernes[node.scene] ? node.scene : r.pick(sceneNames('cavernes', kind, node.exits.length)), scene = SCENES.cavernes[name]; d.scene = name;
   const goes = scene.form?.split(' '), suits = goes ? SUITS[kind].filter((f) => goes.includes(f)) : SUITS[kind], form = d.form = r.pick(suits.length ? suits : goes), T = FORMS[form];
 
   // 1. what water has hollowed out
-  const small = /^(feu|page)$/.test(kind), C = way(d, 'sentier', { calm: T.calm, wide: () => r.range(...T.wide), radius: { [kind]: small ? 4.3 : T.room } }), F = d.field();
-  hollow(d, F, C, T); widens(d, F); d.land(F, 0.06); d.reserve(d.entry.x, d.entry.z, 1.7); d.open();
+  const small = /^(feu|page)$/.test(kind), C = own ? own.digs(d) : way(d, 'sentier', { calm: T.calm, wide: () => r.range(...T.wide), radius: { [kind]: small ? 4.3 : T.room } }), F = d.field();
+  if (own) { own.carves(d, F); closes(d, F); } else hollow(d, F, C, T); widens(d, F); d.land(F, 0.06); d.reserve(d.entry.x, d.entry.z, 1.7); d.open();
   d.relief = relief(d, { up: () => 9, high: (x, z) => 2.9 + d.noise(x, z, 5, 8) * 0.5, vault: true, flat: d.lake ? (x, z) => shore(d.lake, x, z) - 0.05 : null }); shuts(d, HIGH);
 
   // 2. what this place is about
@@ -43,7 +44,7 @@ export function cavernes(node, meta) {
   if (d.nook) lootNook(d, d.nook, splat); meets(d);
 
   // 3. what has grown there, what one sees it by, what one hears
-  columns(d, C, T); lights(d, C); gates(d); litter(d); soils(d, splat); clues(d); echoes(d, [2, 4], 0);
+  columns(d, C, T); if (d.rooms) { for (const q of d.rooms) if (q.role === 'end' || (q.role !== 'start' && r.chance(0.72))) lights(d, { ...q, r: Math.min(q.hw, q.hh) }, q.role === 'end' ? d.landmark || q : q, 0); lights(d, C, null); } else lights(d, C); gates(d); litter(d); soils(d, splat); clues(d); echoes(d, [2, 4], 0);
   return d;
 }
 
@@ -63,7 +64,10 @@ function hollow(d, F, C, T) {
   F.rough(d.noise, 0.42, 2.3).rough(d.noise, 0.15, 0.8, 1);
   for (const l of d.lanes) F.ribbon(l.map((q) => [q[0], q[1], 1.4]));                                    // whatever the noise has closed, one still gets through, and a weapon with him
   if (d.lake) { const l = d.lake, wet = (x, z) => shore(l, x, z) - 0.12; wet.box = [l.x - l.rx * 1.3, l.z - l.rz * 1.3, l.x + l.rx * 1.3, l.z + l.rz * 1.3]; F.cut(wet, 0.12); }
-  for (const k of [-1, 1]) F.cut(slab(k * (W / 2 + 4.55), 0, 5, d.L), 0.3); F.cut(slab(0, b.maxZ + 4.6, W, 5), 0.3); F.cut(slab(0, b.minZ - 4.6, W, 5), 0.3);
+  closes(d, F);
+}
+function closes(d, F) {
+  const { b, W } = d; for (const k of [-1, 1]) F.cut(slab(k * (W / 2 + 4.55), 0, 5, d.L), 0.3); F.cut(slab(0, b.maxZ + 4.6, W, 5), 0.3); F.cut(slab(0, b.minZ - 4.6, W, 5), 0.3);
 }
 
 // ---------------------------------------------------------------- what stands there
@@ -82,15 +86,15 @@ function lootNook(d, n, splat) {
 }
 // One flame to the great room: what the scene has lit, or a fire that somebody has left in a basket of iron. Then one or two on the way, far from it and from each other. Between them, nothing at all.
 const FAR = 8;
-function lights(d, C) {
+function lights(d, C, about = d.landmark || C, more) {
   const { r } = d, flames = () => d.lights.filter((l) => l.kind !== 'moon'), near = (x, z, list) => list.reduce((a, l) => Math.min(a, Math.hypot(l.x - x, l.z - z)), 99);
   const make = (x, z, tall) => {
     if (tall) { const p = d.set('brazier', x, z, { s: 1, gap: 0.3, exact: true, hide: 14 }); if (p) d.light('brazier', p.x, p.z, { radius: 6.6, intensity: 1.35 }); return p; }
     if (r.chance(0.45)) return d.post(x, z, { hide: 30 }, { radius: 5, intensity: 1 });
     const p = d.set(r.pick(['candles', 'candles_2']), x, z, { s: 1, gap: 0.2, hide: 40, exact: true }); if (p) { d.light('candles', p.x, p.z + 0.2, { y: 0.55, radius: 4.9, intensity: 1.05 }); d.lit = true; } return p;
   };
-  const about = d.landmark || C; if (!d.sky && !d.lake && near(C.x, C.z, flames()) > C.r + 1) for (let k = 0; k < 80; k++) { const a = k * 2.4, q = 1.1 + 0.32 * Math.sqrt(k % 40) * 1.6, x = about.x + Math.cos(a) * q, z = about.z + Math.sin(a) * q * 0.8; if (k < 40 && (Math.sin(a) < 0 || Math.abs(Math.cos(a) * q) < 0.9)) continue; if (d.depth(x, z) > 0.5 && make(x, z, true)) break; }      // before it and to one side, or else wherever there is room
-  let want = r.int(1, 2); for (const p of r.shuffle(d.rim)) { if (want <= 0) break; const x = p.x - p.nx * 0.5, z = p.z - p.nz * 0.5; if (p.nz > 0.3 || Math.abs(z) > d.L / 2 - 4 || near(x, z, flames()) < FAR || Math.hypot(x - d.entry.x, z - d.entry.z) < 2.4) continue; if (make(x, z, false)) want--; }
+  if (about && !d.sky && !d.lake && near(C.x, C.z, flames()) > C.r + 1) for (let k = 0; k < 80; k++) { const a = k * 2.4, q = 1.1 + 0.32 * Math.sqrt(k % 40) * 1.6, x = about.x + Math.cos(a) * q, z = about.z + Math.sin(a) * q * 0.8; if (k < 40 && (Math.sin(a) < 0 || Math.abs(Math.cos(a) * q) < 0.9)) continue; if (d.depth(x, z) > 0.5 && make(x, z, true)) break; }      // before it and to one side, or else wherever there is room
+  let want = more ?? r.int(1, 2); if (want) for (const p of r.shuffle(d.rim)) { if (want <= 0) break; const x = p.x - p.nx * 0.5, z = p.z - p.nz * 0.5; if (p.nz > 0.3 || Math.abs(z) > d.L / 2 - 4 || near(x, z, flames()) < FAR || Math.hypot(x - d.entry.x, z - d.entry.z) < 2.4) continue; if (make(x, z, false)) want--; }
 }
 // Along the rock. Large things come once or twice in a place, and never all of them.
 const LARGE = ['stalagmites', 'wet_rocks', 'stalagmites', 'boulders_a', 'wet_rocks', 'limestone_tall'], FOOT = ['cone_a', 'cone_b', 'cone_c', 'boulders_b', 'rubble_b', 'cone_c', 'cone_a', 'mushrooms', 'bones'], LOWS = ['rubble_b', 'boulders_b', 'mushrooms', 'cone_a', 'bones', 'rubble_b'];

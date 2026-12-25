@@ -1,5 +1,6 @@
 // What the game remembers. Pure functions on a plain object (each one returns a new object), and a thin storage layer
 // that never throws: private mode, full storage or a damaged save only mean that nothing is remembered.
+import { SIZES, SKINS } from '../data/dungeons.js';
 import { TONGUES } from '../data/texts.js';
 import { MEETS } from '../data/meets.js';
 import { ROAD, nextMeet, nextView } from '../data/seldom.js';
@@ -60,7 +61,7 @@ function cleanLast(l) {
   if (!l || typeof l !== 'object' || int(l.step) < 1 || int(l.step) > 9 || !(l.weapon === null || isWeapon(l.weapon))) return null;
   const a = l.at, name = (s) => typeof s === 'string' && /^[a-z_0-9]{1,24}$/.test(s), there = a && typeof a === 'object' && name(a.biome) && FIGHTS.includes(a.kind) && name(a.scene) && [a.seed, a.x, a.z].every(Number.isFinite);
   return {
-    step: int(l.step), place: int(l.place) || Math.round(int(l.step) * 1.6), depth: int(l.depth), at: there ? { biome: a.biome, kind: a.kind, scene: a.scene, seed: a.seed, ways: a.ways === 2 ? 2 : 1, x: a.x, z: a.z } : null,
+    step: int(l.step), place: int(l.place) || Math.round(int(l.step) * 1.6), depth: int(l.depth), at: there ? { biome: a.biome, kind: a.kind, scene: a.scene, seed: a.seed, ways: a.ways === 2 ? 2 : 1, ...(a.wide === true && { wide: true }), ...(SKINS[a.below?.skin] && SIZES[a.below.size] && { below: { skin: a.below.skin, size: a.below.size, floors: SIZES[a.below.size].floors, vault: !!a.below.vault } }), x: a.x, z: a.z } : null,
     weapon: l.weapon, on: carried(l.on || [l.weapon, ...(l.relics || [])]), bag: carried(l.bag), left: lasting(l.left), black: carried(l.black).filter((id) => GEAR[id]?.on === 'cape'), coins: int(l.coins), look: cleanLook(l.look), manner: cleanManner(l.manner), void: l.void === true, buried: l.buried === true,
   };
 }

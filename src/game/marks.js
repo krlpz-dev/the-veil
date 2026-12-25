@@ -85,6 +85,7 @@ export class Marks {
   }
   fills(m) {
     const { run } = this; if (m.who === 'satchel') return; if (m.who === 'haul') { m.items = offer(run, 3, { weapon: 0.5 }); m.coins = TRUNK[0] + Math.floor(run.rng.next() * TRUNK[1]); return; }
+    if (m.who === 'donjon') { run.dungeon.fills(m); return; }
     if (m.who === 'sleepers') { const t = hidden(run); m.items = t.items; m.coins = t.coins; this.ctx.bus.emit('deed', { of: 'sleepers' }); return; }
     if (m.who === 'pont') { m.items = [...offer(run, 2, { weapon: 0.6 }), ...mail(run)]; m.coins = LOAD[0] + Math.floor(run.rng.next() * LOAD[1]); return; }
     if (m.who === 'seau') { m.items = [remedy(run.rng)]; if (run.rng.chance(0.5)) m.items.push(remedy(run.rng)); return; }

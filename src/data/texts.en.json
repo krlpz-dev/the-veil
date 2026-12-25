@@ -1267,6 +1267,22 @@
       "name": "The Candle",
       "lines": []
     },
+    "crypte_cellier": {
+      "name": "A cellar under a house, larger than the house.",
+      "lines": []
+    },
+    "crypte_souterrain": {
+      "name": "Passages that somebody has dug, and left.",
+      "lines": []
+    },
+    "crypte_tombeau": {
+      "name": "Rooms of the dead, one under the other.",
+      "lines": []
+    },
+    "cavernes_gouffre": {
+      "name": "A hole in the rock. It goes on.",
+      "lines": []
+    },
     "cavernes_lac": {
       "name": "A black lake. A torch burns on the other shore.",
       "lines": [
@@ -4652,6 +4668,14 @@
       "name": "The Whole Village",
       "line": "Outlast everyone the bell has called."
     },
+    "donjon_1": {
+      "name": "All the Way Down",
+      "line": "Open the chest at the end of a dungeon."
+    },
+    "donjon_10": {
+      "name": "Under the Earth",
+      "line": "Open {n} chests at the end of a dungeon."
+    },
     "sleepers_1": {
       "name": "Without a Sound",
       "line": "Open the chest at the back of the cellar."
@@ -4783,6 +4807,10 @@
       "crypte_pupitre": "The Reading Underground",
       "crypte_tombe": "The Gravedigger’s Tomb",
       "crypte_cierge": "The Candle Gallery",
+      "crypte_cellier": "The Cellar",
+      "crypte_souterrain": "The Tunnels",
+      "crypte_tombeau": "The Deep Tomb",
+      "cavernes_gouffre": "The Chasm",
       "cavernes_lac": "The Black Lake",
       "cavernes_noye": "The Man at the Water",
       "cavernes_fond": "The Drowned Steps",

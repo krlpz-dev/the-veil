@@ -71,7 +71,7 @@ function check(z, node, tag) {
   if (W < 14 || W > (/village|greve/.test(z.biome) ? 20.51 : 18.01) || L < 26 || L > 46.01) fail(`size ${W} x ${L}`);      // houses take room, and the strand is all room
   if (z.props.length < (z.biome === 'greve' ? 38 : 60) || z.props.length > 160) fail(`${z.props.length} props`);
   for (const p of z.props) { shape(p.id); if (!(p.s > 0)) fail(`${p.id} has no size`); }
-  if (z.exits.length !== node.exits.length) fail('exits'); z.exits.forEach((e, i) => { if (e.next !== node.exits[i].next || e.side !== node.exits[i].side || e.to !== node.exits[i].to) fail('exit data'); });
+  const ways = z.exits.filter((e) => !e.trail); if (ways.length !== node.exits.length) fail('exits'); ways.forEach((e, i) => { if (e.next !== node.exits[i].next || e.side !== node.exits[i].side || e.to !== node.exits[i].to) fail('exit data'); });
   // the way: entry and exits on the floor, room round them, room along every axis, and a body really gets there
   const reach = flood(z, w), points = [['entry', z.entry], ...z.exits.map((e) => ['exit ' + e.side, e])];
   for (const [n, p] of points) { if (!onFloor(p.x, p.z, w)) fail(n + ' off the floor'); if (!reach(p.x, p.z, 0.4)) fail(n + ' out of reach'); const r = room(z, p.x, p.z, crawls(z)); if (r < LANE - 0.03) fail(`${n} has ${r.toFixed(2)} m of room`); }

@@ -1192,6 +1192,18 @@
     "crypte_cierge": {
       "lines": []
     },
+    "crypte_cellier": {
+      "lines": []
+    },
+    "crypte_souterrain": {
+      "lines": []
+    },
+    "crypte_tombeau": {
+      "lines": []
+    },
+    "cavernes_gouffre": {
+      "lines": []
+    },
     "cavernes_lac": {
       "lines": [
         "Une torche brûle sur l’autre rive."
@@ -4488,6 +4500,14 @@
       "name": "Tout le village",
       "line": "Survivre à tous ceux que la cloche appelle."
     },
+    "donjon_1": {
+      "name": "Tout au fond",
+      "line": "Ouvrir le coffre au bout d’un donjon."
+    },
+    "donjon_10": {
+      "name": "Sous la terre",
+      "line": "Ouvrir {n} coffres au bout d’un donjon."
+    },
     "sleepers_1": {
       "name": "Sans un bruit",
       "line": "Ouvrir le coffre au fond de la cave."
@@ -4619,6 +4639,10 @@
       "crypte_pupitre": "La lecture sous terre",
       "crypte_tombe": "La tombe du fossoyeur",
       "crypte_cierge": "La galerie au cierge",
+      "crypte_cellier": "Le cellier",
+      "crypte_souterrain": "Les souterrains",
+      "crypte_tombeau": "Le tombeau profond",
+      "cavernes_gouffre": "Le gouffre",
       "cavernes_lac": "Le lac noir",
       "cavernes_noye": "L’homme au bord de l’eau",
       "cavernes_fond": "Le fond noyé",

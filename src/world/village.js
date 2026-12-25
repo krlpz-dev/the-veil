@@ -8,6 +8,7 @@ import { shape } from './shapes.js';
 import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
 import { clues } from './clues.js';
+import { wider } from './detour.js';
 import { meets, widens } from './meets.js';
 import { behindWalls, corners, faces, furnish, hearth, isHouse, middle, rail } from './houses.js';
 import { way, hideout, pocket, behind } from './foret.js';
@@ -25,7 +26,7 @@ const SUITS = { solitude: ['rue', 'rue', 'cours', 'lisiere', 'place'], meute: ['
 const ONCE = /^(trough|well|cart_burnt|pot|cage|anvil|loom|mule|barrel_burnt|door_down|firewood|bench)$/;   // one of each is enough: seen twice, it is a pattern
 
 export function village(node, meta) {
-  const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.limit = 132; d.earth = 0;
+  const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W + wider(node), (l) => l.range(l0, l1)), { r, b } = d, kind = node.kind; d.limit = 132; d.earth = 0;
   d.chokes = (x, z, w) => { const L = d.landmark; return !!L && z > L.z + 0.2 && z - L.z < 6.5 && Math.abs(L.x - x) < w + 1.5; };   // no smoke between us and what the place is about
   d.refuses = (id, x, z, h) => (ONCE.test(id) && d.props.some((p) => p.id === id)) || (h < 2.2 && behindWalls(d, x, z) > 0.12);
   const name = node.scene && SCENES.village[node.scene] ? node.scene : r.pick(sceneNames('village', kind)), scene = SCENES.village[name]; d.scene = name;
@@ -46,7 +47,7 @@ export function village(node, meta) {
   play(d, scene, C, splat); if (kind === 'page') page(d, C, splat); d.guard(d.landmark);
   if (room) furnish(d, room, splat);
   if (nook) lootNook(d, nook, splat);
-  if (d.lanes.length > 1) fork(d); meets(d);
+  if (node.exits.length > 1) fork(d); meets(d);
 
   // 3. the houses, and the land that reaches their walls
   const built = houses(d, Math.round((d.L / 4.6) * T.houses)); against(d, F, built);

@@ -5,6 +5,7 @@ import { camp } from './camps.js';
 import { folk } from './folk.js';
 import { shape } from './shapes.js';
 import * as vigil from './vigil.js';
+import * as donjon from './donjon.js';
 import { GRAVE } from '../anim/grave.js';
 
 const EARTH = 1;
@@ -33,6 +34,10 @@ const inCells = (d, make) => (d.cells || []).map((c, i) => make(c.x, c.z, c, i))
 export const SCENES = {
   // One candle, a gallery of open graves, and a gate: it has a plan of its own, and it is never drawn (src/data/seldom.js).
   cierge: { kinds: [], plan: vigil, run: vigil.run },
+  // What is under a trapdoor or at the foot of some stairs, beside the way (src/data/dungeons.js). No way goes there by itself.
+  cellier: { kinds: [], plan: donjon, run: donjon.run },
+  souterrain: { kinds: [], plan: donjon, run: donjon.run },
+  tombeau: { kinds: [], plan: donjon, run: donjon.run },
   // Lords, or people who had the means to be carved as if they were asleep.
   gisants: { form: 'salle nef croix rotonde galerie', kinds: ['solitude', 'meute', 'silence', 'embuscade'], run(d, C, splat) {
     const s = C.side, f = s < 0, one = (k) => (x, z) => { const p = lay(d, 'gisant', x, z, { flip: k, s: 1 }); if (p) dust(d, splat, p, 1.3, 0.55); return p; };

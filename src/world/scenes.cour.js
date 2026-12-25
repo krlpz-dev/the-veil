@@ -4,6 +4,7 @@ import { TAU } from '../core/mathx.js';
 import { before, page, onTable, stash } from './scenes.foret.js';
 import { camp } from './camps.js';
 import { folk, rows, gaze } from './folk.js';
+import { leads } from './donjon.js';
 
 const brazier = (d, x, z) => { const p = d.put('brazier', x, z, { gap: 0.4, hide: 40, s: 1 }); if (p) d.light('brazier', p.x, p.z); return p; };
 const candle = (d, x, z, s = 1) => d.put('candles', x, z, { gap: 0.15, s, hide: 30 });
@@ -94,7 +95,7 @@ export const SCENES = {
   } },
   // Stairs that were not there before. All the tracks go down.
   escalier: { idea: 'escalier', kinds: FIGHT, run(d, C) {
-    const s = C.side; let p = null; for (const [u, v] of [[2.7, -1.6], [3.1, -2.3], [3.7, -0.9], [0.4, -4.4], [2.2, -3.6], [4.2, 0.3], [-3.6, 0.2], [0, -5]]) if ((p = d.set('stairs_down', C.x + s * u, C.z + v, { gap: 0.2, hide: 40, s: 1.05, flip: s > 0, exact: true }))) break; d.landmark = p || { x: C.x, z: C.z - 2 }; if (!p) return; const g = gaze(s > 0);
+    const s = C.side; let p = null; for (const [u, v] of [[2.7, -1.6], [3.1, -2.3], [3.7, -0.9], [0.4, -4.4], [2.2, -3.6], [4.2, 0.3], [-3.6, 0.2], [0, -5]]) if ((p = d.set('stairs_down', C.x + s * u, C.z + v, { gap: 0.2, hide: 40, s: 1.05, flip: s > 0, exact: true, soft: true }))) break; d.landmark = p || { x: C.x, z: C.z - 2 }; if (!p) return; leads(d, p.x, p.z + 0.1, 'tombeau'); const g = gaze(s > 0);
     for (const [u, v, id] of [[-1.7, -0.6, 'bundle'], [-2.5, 0.6, 'blankets']]) d.set(id, p.x + g[0] * u - g[1] * v, p.z + g[1] * u + g[0] * v, { gap: 0.1, flip: s < 0 });
     for (const [x, z] of [[-1.35, 0.55], [1.35, 0.5], [0.2, -1.15]]) candle(d, p.x + x, p.z + z); d.light('candles', p.x, p.z + 0.4, { y: 0.35, radius: 4.8, intensity: 1.05 }); for (const [x, z, w] of [[-s * 1.8, 1.4, 0.75], [-s * 0.9, 2.1, 1.1]]) d.decal('drag_marks', p.x + x, p.z + z, 2.8, { rot: s > 0 ? -w : Math.PI + w });
     const q = C.P(s, C.a * 0.6, 1.1); d.put('weapon_rack', q[0], q[1], { gap: 0.3, flip: s < 0 });

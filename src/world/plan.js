@@ -10,6 +10,8 @@ import { campNames } from './camps.js';
 import { defaultBudget } from './garrison.js';
 import { MEETS, suits } from '../data/meets.js';
 import { climbs } from '../data/climb.js';
+import { APART as SPACED, CHANCE, DOORS, KINDS, MOST, WIDE } from '../data/dungeons.js';
+import { below } from './donjon.js';
 import { SIGNS, shown } from '../data/signs.js';
 import { EVENT, FIRST as OPENS, PLACES, ROAD, SIGN, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
 
@@ -70,7 +72,7 @@ function grave(steps, dead) {
     if (far < least) { least = far; row = i; same = it; }
   }
   if (row < 0) return null;
-  for (const n of steps[row]) { n.precedent = dead; n.odd = 0; if (same) { Object.assign(n, { kind: here.kind, scene: here.scene, seed: here.seed, same: true }); n.budget = defaultBudget(n); } }
+  for (const n of steps[row]) { n.precedent = dead; n.odd = 0; if (same) { Object.assign(n, { kind: here.kind, scene: here.scene, seed: here.seed, same: true, ...(here.wide && { wide: true }), ...(here.below && { below: here.below }) }); n.budget = defaultBudget(n); } }
   return same ? steps[row] : null;
 }
 
@@ -146,7 +148,21 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   strangers(steps, makeRng(hash(seed, 577)), meet, meta, at + 1);
   signs(steps.slice(at + 1), makeRng(hash(seed, 601)));
   if (at < 0 && !meet) rare(steps, makeRng(hash(seed, 659)), meta);
+  aside(steps, makeRng(hash(seed, 683)));
   return { seed, depth, steps, start: steps[0][0] };
+}
+// What there is beside the way (src/data/dungeons.js): a place wider than the others, with a path that leaves the road; and now and then something under the ground. It takes the place of nobody.
+const STAIRS = /^(foret_arrache|ruines_escalier|cour_escalier|cavernes_percee)$/;                  // these scenes have their own (donjon.js, leads)
+function aside(steps, r) {
+  let last = -SPACED, many = 0; for (const [i, l] of steps.entries()) {
+    const deep = r.chance(CHANCE) && many < MOST && i - last >= SPACED; if (l.some((n) => STAIRS.test(n.biome + '_' + n.scene))) { last = i; many++; }
+    for (const n of l) {
+      const u = r.next(), v = r.next(), s = r.next(); if (n.place < WIDE.from || !KINDS.includes(n.kind) || n.knight || n.rare || n.precedent || n.first || i >= steps.length - 2) continue;
+      if (u < WIDE.chance && WIDE.lands.includes(n.biome) && !n.meet && !n.trader) n.wide = true; if (!deep || n.meet || n.trader || n.sign || last === i || !DOORS[n.biome]) continue;
+      const list = DOORS[n.biome], [, skin] = list[Math.floor(v * list.length)]; n.below = below({ ...n, seed: hash(n.seed, Math.floor(s * 1e6)) }, skin);
+    }
+    if (l.some((n) => n.below)) { last = i; many++; }
+  }
 }
 // Somebody knows where one can rest: one of the next places becomes a fire that was not on the way. The same one for all of them. Gives back its node, or null.
 const NEXT = 3;                                                                // that many places from here, at most
@@ -154,7 +170,7 @@ export function rests(plan, id) {
   const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.kind === 'boss' || n.knight || n.rare || n.precedent || n.trader; let had = null; if (i < 0) return null;
   for (let j = i + 1; j <= i + NEXT && j < steps.length - 2; j++) {
     const l = steps[j], lit = l.find((n) => n.kind === 'feu'), free = lit ? [] : l.filter((n) => !taken(n)); had ||= lit; if (!free.length) continue;
-    const r = makeRng(hash(free[0].seed, 61)), alone = free.filter((n) => !n.meet), n = r.pick(alone.length ? alone : free); for (const k of ['meet', 'sign', 'odd', 'mild']) delete n[k];
+    const r = makeRng(hash(free[0].seed, 61)), alone = free.filter((n) => !n.meet), n = r.pick(alone.length ? alone : free); for (const k of ['meet', 'sign', 'odd', 'mild', 'wide', 'below']) delete n[k];
     n.kind = 'feu'; n.scene = r.pick(sceneNames(n.biome, 'feu', n.exits.length)); n.camp = r.pick(campNames(n.biome)); n.budget = defaultBudget(n); for (const q of steps[j - 1]) for (const e of q.exits) if (e.to === n.id) e.next = 'feu'; return n;
   }
   return had || null;                                                           // no room for another: the one that burns there already

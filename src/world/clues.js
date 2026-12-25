@@ -4,7 +4,7 @@ const ON = { force: true };
 export function clues(d) {
   const { r } = d, page = (x, z, size) => { if (d.depth(x, z) > 0.4) d.decal('page_ground', x, z, size, { rot: r.range(-0.7, 0.7) + (r.chance(0.5) ? Math.PI : 0) }); };
   const p = d.marks.page; if (p) for (let k = 0, a = r.range(0, 6); k < 5; k++, a += r.range(1, 1.5)) page(p.x + Math.cos(a) * r.range(0.9, 2.3), p.z + Math.sin(a) * r.range(0.9, 1.9), r.range(0.52, 0.74)); // the same torn sheets lie there
-  for (const [i, e] of d.exits.entries()) {
+  for (const [i, e] of d.exits.entries()) { if ((e.trail && d.marks.below) || d.marks.donjon) continue;      // nobody has left word of what is down there
     const s = e.x > 0 ? 1 : -1, [ox, oz] = e.out || [0, -1];                                    // which way it leads
     const at = (ahead, side) => [e.x + ox * ahead - oz * side, e.z + oz * ahead + ox * side];   // metres beyond the threshold, metres to its right
     SIGNS[e.next]?.(d, e, s, at, page); if (d.node.exits[i]?.trader) sells(d, s, at);

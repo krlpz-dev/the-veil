@@ -15,7 +15,7 @@ export class Strokes {
 
   enter(build) {
     this.leaves(); if (!this.on) return; this.level = this.run.regard.level;
-    for (const exit of build.exits || []) { const n = this.awaits(exit), p = n === null ? null : beside(build, exit, this.ctx.world, this.list); if (p) this.list.push({ exit, ...p, n, sprite: null }); }
+    for (const exit of (build.exits || []).filter((e) => !e.trail)) { const n = this.awaits(exit), p = n === null ? null : beside(build, exit, this.ctx.world, this.list); if (p) this.list.push({ exit, ...p, n, sprite: null }); }
     for (const s of this.list) this.draws(s);
   }
   // How many wait behind this way out, as things stand: those who only sleep do not count. null: nobody knows what is there.

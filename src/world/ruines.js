@@ -8,6 +8,7 @@ import { arc, clipped, mend, overgrow } from './masonry.js';
 import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
 import { clues, crowns } from './clues.js';
+import { detour, wider } from './detour.js';
 import { meets } from './meets.js';
 
 const SIZE = { solitude: [18, 37, 42], meute: [18, 39, 45], silence: [17.5, 30, 35], embuscade: [18, 38, 44], feu: [17, 28, 31], page: [17, 28, 31], boss: [18, 32, 35] };
@@ -18,7 +19,7 @@ const FIGURES = [
 ];
 
 export function ruines(node, meta) {
-  const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r } = d, kind = node.kind; d.abyss = true; d.limit = 144;
+  const [W, l0, l1] = SIZE[node.kind], d = new Draft(node, meta, W + wider(node), (l) => l.range(l0, l1)), { r } = d, kind = node.kind; d.abyss = true; d.limit = 144;
   const name = node.scene && SCENES.ruines[node.scene] ? node.scene : r.pick(sceneNames('ruines', kind)), scene = SCENES.ruines[name];
   d.scene = name; const form = d.form = scene.form || r.pick(['terrasses', 'terrasses', 'terrasses', 'pont']);
 
@@ -38,7 +39,7 @@ export function ruines(node, meta) {
 
 // ---------------------------------------------------------------- the way
 function way(d, form) {
-  const { r, b, node } = d, kind = node.kind, W = d.W, two = node.exits.length > 1, A = W / 2 - 4.5, m = r.sign();
+  const { r, b, node } = d, kind = node.kind, W = d.W - wider(node), two = node.exits.length > 1, A = W / 2 - 4.5, m = r.sign();
   const calm = form === 'nef' || form === 'cortege' ? 0.25 : form === 'cloitre' || form === 'rotonde' ? 0.7 : 1, f = r.pick(FIGURES).map((v) => clamp(v * m * calm + r.range(-0.1, 0.1), -1, 1) * A);
   const zi = b.maxZ - 5.6, zo = b.minZ + 5.4, zAt = (u) => lerp(zi, zo, u), uc = r.range(0.47, 0.57), R = RADIUS[kind] * r.range(0.95, 1.05);
   const xAt = (u) => { const k = clamp(u) * 4, i = Math.min(3, Math.floor(k)), t = k - i, s = t * t * (3 - 2 * t); return f[i] + (f[i + 1] - f[i]) * s; };
@@ -64,7 +65,7 @@ function way(d, form) {
   const sides = two ? ['left', 'right'] : ['only'];
   node.exits.forEach((e, i) => { const l = d.lanes[Math.min(i, d.lanes.length - 1)], q = d.at(d.uAt(zo, l), l); d.exits.push({ x: q.x, z: zo, r: 1.35, side: sides[i], next: e.next, to: e.to }); });
   if (!C) { const c = d.at(d.uAt(zAt(uc))), side = c.x > 0.6 ? -1 : c.x < -0.6 ? 1 : r.sign(); C = { x: clamp(c.x + side * R * 0.42, b.minX + R + 1.1, b.maxX - R - 1.1), z: c.z, r: R, side, lane: c }; }
-  C.lane = C.lane || d.at(d.uAt(C.z)); d.clearings.push({ x: C.x, z: C.z, r: C.r });
+  C.lane = C.lane || d.at(d.uAt(C.z)); d.clearings.push({ x: C.x, z: C.z, r: C.r }); detour(d, C);
   return C;
 }
 

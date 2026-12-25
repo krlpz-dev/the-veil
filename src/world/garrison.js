@@ -7,6 +7,8 @@ import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
 import { DUELLIST, HOODED, KNIGHT, KEEPER, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
+import { guards } from './donjon.js';
+import { keeps as beside } from './detour.js';
 
 export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, planche: 1.8, enchaine: 1.5, creuseur: 2.6, rampant: 0.9, ramasseuse: 1.1, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, gardienne: 0, loup: 1.5, sanglier: 2.4, chien: 0.6, precedent: 4, dueliste: 0, vivant: 1.6, seigneur: 5, fossoyeur: 0, decharne: 0, noble: 0, voile: 6 };
 const WEAK = 0.55; // a member of a pack counts for about half
@@ -21,6 +23,7 @@ const TOOLS = { serpe: 3, gourdin: 3, fourche: 2.4, beche: 2, troncon: 1.7, faux
 export function garrison(d) {
   const { node, r } = d, kind = node.kind;
   d.flood(0.52); settleLoot(d); const G = new Garrison(d); // 0.52 on a grid of half a metre: a body of 0.45 really passes
+  if (d.marks.donjon) return guards(G);
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') return G.first(node.budget ?? defaultBudget(node));
   if (d.snow && !d.marks.pack) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
@@ -32,7 +35,7 @@ export function garrison(d) {
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent && !node.precedent.buried) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
   if (d.marks.duty) { budget -= G.duty(); if (budget < 0.9) { G.more(); return; } }
-  budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return;
+  beside(G); budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return;
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') { if (d.marks.hide) G.below(budget); else G.ambush(budget); }
   if (BIOMES[node.biome].open) G.beats();
   G.more();
@@ -70,7 +73,7 @@ const keeps = (s) => (s.dead || s.feigns ? 1.5 : 0.95);                         
 class Garrison {
   constructor(d) { this.d = d; this.n = 0; this.spots = scratchSpots(d); this.v = makeRng(hash(d.node.seed, 733)); this.w2 = makeRng(hash(d.node.seed, 1409)); this.folk = this.v.shuffle(['plain', 'worker', 'shawl', 'booted']).slice(0, 2); this.home = d.node.biome === 'village' ? 1.4 : 1; this.seen = {}; d.limit = Math.max(d.limit, Math.min(158, d.props.length + 8)); }      // however full the place is, there is room for the lamps of those who stand there
   add(type, x, z, yaw, o = {}) {
-    const { d } = this, c = d.node.rare ? 0 : d.node.climb || 0; if (o.weak && c && this.w2.chance(RISE.whole * c)) o = { ...o, weak: false }; if (this.n >= 12 && o.trigger !== 'later') return null;
+    const { d } = this, c = d.node.rare && !d.marks.donjon ? 0 : d.node.climb || 0; if (o.weak && c && this.w2.chance(RISE.whole * c)) o = { ...o, weak: false }; if (this.n >= 12 && o.trigger !== 'later') return null;
     const s = { type, x: r2(x), z: r2(z), yaw: r2(yaw), group: o.group ?? 0, trigger: o.trigger ?? 'sight', weapon: o.weapon ?? null, pose: o.pose ?? 'stand' };
     if (o.weak) s.weak = true; if (o.at) s.at = o.at; if (o.on) s.on = o.on; if (o.look) s.look = o.look;
     d.spawns.push(s); this.n++; return s;
@@ -92,7 +95,7 @@ class Garrison {
   }
   free(x, z, r) {
     const { d } = this; if (!d.reached(x, z) || d.depth(x, z) < 0.55) return false;
-    for (const s of d.spawns) if (Math.hypot(s.x - x, s.z - z) < keeps(s)) return false;
+    for (const s of d.spawns) if (Math.hypot(s.x - x, s.z - z) < keeps(s)) return false; if (d.marks.below && d.exits.some((e) => e.trail && Math.hypot(e.x - x, e.z - z) < 1.5)) return false;
     return Math.hypot(x - d.entry.x, z - d.entry.z) > 5 && d.gap(x, z) >= r && d.veiled(x, z) < SEEN; // nobody is born behind a crown or a wall
   }
   // Somebody can stand against this trunk or this wall: feet on the ground, and one can walk up to him.
@@ -102,7 +105,7 @@ class Garrison {
     return Math.hypot(s.x - d.entry.x, s.z - d.entry.z) > 5 && d.veiled(s.x, s.z) < SEEN;
   }
   // The way they look when nothing keeps them busy: up the road, where all of them are going, whatever stands in the place. One point for all of them: nobody of a crowd looks another way than the others.
-  gaze() { const { entry, exits: l } = this.d; if (!l.length) return Math.PI; let x = 0, z = 0; for (const e of l) { x += e.x / l.length; z += e.z / l.length; } return yawOf(x - entry.x, z - entry.z); }
+  gaze() { const { entry } = this.d, l = this.d.exits.filter((e) => !e.trail); if (!l.length) return Math.PI; let x = 0, z = 0; for (const e of l) { x += e.x / l.length; z += e.z / l.length; } return yawOf(x - entry.x, z - entry.z); }
   scratcher(type, u, o = {}) {
     const { d } = this, q = d.at(u); let best = null, bs = 1e9; const own = this.spots.filter((s) => s.first && !s.used && this.against(s)).sort((a, b) => a.facing - b.facing)[0];
     if (own) { best = own; bs = 0; for (const s of this.spots) if (s.first) s.used = true; } else for (const s of this.spots) {
@@ -197,6 +200,17 @@ class Garrison {
       if (lamp(d, p.x + u, p.z + v)) break;
     }
     d.splat.dab(p.x, p.z - 0.4, 2.1, PALE[d.node.biome], 0.55, d.noise, 1.3);
+  }
+
+  // Whoever is not like the others, where somebody else has already chosen his place (donjon.js).
+  get costs() { return COST; }
+  special(type, x, z, yaw, o = {}) {
+    const { v, d } = this; if (type === 'geant') { const s = this.giant(x, z, yaw); if (s) Object.assign(s, { group: o.group }); return s; }
+    if (type === 'enchaine') {
+      for (const k of [0, 0.8, 1.6, 2.4]) { const s = Math.sin(k) * 0.75, c = Math.cos(k) * 0.75; if (!this.free(x + s, z + c, 0.5) || !this.free(x - s, z - c, 0.5)) continue; const irons = 'irons' + d.spawns.length, l = [[1, 'plain', 'R'], [-1, 'worker', 'L']].map(([m, w, wrist]) => { const q = this.add(type, x + s * m, z + c * m, yaw + m, { ...o, pose: 'tugs', group: irons, look: villager(v, w) }); if (q) Object.assign(q, { irons, wrist }); return q; }); if (l[0] && !l[1]) d.spawns.splice(d.spawns.indexOf(l[0]), 1); return l[1]; }
+      return this.villager(x, z, yaw, o);
+    }
+    return this.add(type, x, z, yaw, { ...o, ...(type === 'moignon' && { weapon: 'troncon' }), ...(type === 'bouclier' && { pose: 'guards', look: villager(v, 'booted') }), ...(type === 'planche' && { weapon: v.pick(ENEMIES.planche.weapons), look: villager(v) }), ...(/longues|gueule/.test(type) && { look: taken(v, type) }) });
   }
 
   // One man, and far too much of him, in the shirt he had on.

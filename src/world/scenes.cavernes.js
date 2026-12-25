@@ -4,6 +4,7 @@ import { page, show, dead } from './scenes.foret.js';
 import { camp } from './camps.js';
 import { shape } from './shapes.js';
 import { shore } from './shore.js';
+import * as donjon from './donjon.js';
 
 const EARTH = 1, SHINGLE = 3, TURN = (nx, nz) => Math.atan2(-nx, -nz);
 // The foot of the rock round the room, the nearest to `at` first. on: 'north' the one that looks at us, 'side' the free side, 'back' all but those we see from behind. m: metres from the rock.
@@ -20,6 +21,8 @@ const stands = (d, C, list) => { for (const [k, id, s] of list) { const [x, z] =
 const open = (d, C, k = 1) => Array.from({ length: 26 }, (_, i) => { const a = i * 2.4, q = 0.35 * Math.sqrt(i) * k; return { x: C.x + C.side * (0.9 + q * Math.cos(a)), z: C.z - 0.4 + q * Math.sin(a) }; });      // the free side of the room, from its middle outwards
 
 export const SCENES = {
+  // Behind a hole in the rock, beside the way (src/data/dungeons.js). No way goes there by itself.
+  gouffre: { kinds: [], plan: donjon, run: donjon.run },
   // The black lake. On the far side somebody has planted a torch, and nobody is there.
   lac: { form: 'lac', kinds: ['solitude', 'silence'], run(d, C, splat) {
     const [x, z] = bank(d, C, -0.78), s = C.side, p = d.set('cairn', x + s * 0.34, z - 0.16, { s: 0.72, gap: 0, any: true, hide: 60 }) || { x, z }; d.set('peg', x, z, { s: 1.3, force: true, any: true }); d.light('torch', x, z, { y: 1.16, radius: 8, intensity: 1.6 }); about(d, C, { x, z }); splat.dab(x, z, 1.3, SHINGLE, 0.8, d.noise, 1.4); (d.marks.drips ||= []).push([d.lake.x - s * d.lake.rx * 0.45, d.lake.z - 0.3]);
@@ -46,7 +49,7 @@ export const SCENES = {
   // A hole in the rock, and all that has come out of it is on this side.
   percee: { form: 'salle chapelet boyau', kinds: ['solitude', 'silence', 'embuscade'], run(d, C, splat) {
     const p = put(d, 'rock_hole', [...foot(d, C, 'north', 0.14, { x: C.x + C.side * 0.6, z: C.z - C.r }), ...foot(d, C, 'north', 0.14, C, 40)], { s: 1.08, gap: 0, hide: 30, any: true, over: true }); about(d, C, p); if (!p) return;
-    for (const [a, b, k, id] of [[-1.25, 0.75, 0.85, 'rubble_b'], [1.35, 0.6, 0.7, 'wet_rocks'], [0.5, 1.5, 0.7, 'rubble_b'], [-0.6, 1.15, 0.6, 'boulders_b']]) d.set(id, p.x + a, p.z + b, { s: k, gap: 0.15, hide: 24 }); splat.dab(p.x, p.z + 0.9, 1.5, EARTH, 0.85, d.noise, 1.4); candle(d, p.x + C.side * 1.15, p.z + 1.5) || candle(d, p.x - C.side * 1.15, p.z + 1.5);
+    for (const [a, b, k, id] of [[-1.25, 0.75, 0.85, 'rubble_b'], [1.35, 0.6, 0.7, 'wet_rocks'], [0.5, 1.5, 0.7, 'rubble_b'], [-0.6, 1.15, 0.6, 'boulders_b']]) d.set(id, p.x + a, p.z + b, { s: k, gap: 0.15, hide: 24 }); splat.dab(p.x, p.z + 0.9, 1.5, EARTH, 0.85, d.noise, 1.4); candle(d, p.x + C.side * 1.15, p.z + 1.5) || candle(d, p.x - C.side * 1.15, p.z + 1.5); donjon.leads(d, p.x, p.z + 0.5, 'gouffre', 0.8);
   } },
   // She has knelt under a drip. It has gone on.
   pierre: { form: 'salle chapelet', kinds: ['silence', 'solitude'], run(d, C) {

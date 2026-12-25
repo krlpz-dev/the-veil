@@ -8,6 +8,7 @@ import { shape } from './shapes.js';
 import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
 import { clues } from './clues.js';
+import { wider } from './detour.js';
 import { meets, widens } from './meets.js';
 import { way, hideout } from './foret.js';
 
@@ -24,7 +25,7 @@ const SUITS = { solitude: ['banc', 'chenal', 'banc', 'langue'], meute: ['banc', 
 export const SAND = 0, SILT = 1, WRACK = 2, LAST = 3;                          // the brush. The last one is shingle, or what a scene lays there (last)
 
 export function greve(node, meta) {
-  const [W, l0, l1] = SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W, (l) => l.range(l0, l1)), { r } = d, kind = node.kind, starts = kind === 'depart'; d.limit = 140; d.earth = SAND;
+  const [W, l0, l1] = SIZE[node.kind] || SIZE.solitude, d = new Draft(node, meta, W + wider(node), (l) => l.range(l0, l1)), { r } = d, kind = node.kind, starts = kind === 'depart'; d.limit = 140; d.earth = SAND;
   const name = node.scene && SCENES.greve[node.scene] ? node.scene : r.pick(sceneNames('greve', kind, node.exits.length)), scene = SCENES.greve[name]; d.scene = name; d.last = scene.last || null;
   const goes = scene.form?.split(' '), suits = goes ? SUITS[kind].filter((f) => goes.includes(f)) : SUITS[kind], form = d.form = r.pick(suits.length ? suits : goes), T = FORMS[form];
 

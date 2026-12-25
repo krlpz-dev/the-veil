@@ -6,6 +6,7 @@ import { arc, clipped, line } from './masonry.js';
 import { PEN, SILL, swung } from '../anim/pen.js';
 import { camp } from './camps.js';
 import { folk, rows, gaze } from './folk.js';
+import { leads } from './donjon.js';
 
 const ring = (d, id, n, x, z, rx, rz, a0, o = {}) => { const out = []; for (let k = 0; k < n; k++) { const a = a0 + (k * TAU) / n + d.r.range(-0.12, 0.12), p = d.put(id, x + Math.cos(a) * rx, z + Math.sin(a) * rz, { gap: 0.6, ...o }); if (p) out.push(p); } return out; };
 const lamp = (d, ...at) => { for (let i = 0; i < at.length; i += 2) { const p = d.post(at[i], at[i + 1]); if (p) return p; } return null; };
@@ -189,7 +190,7 @@ export const SCENES = {
   arrache: { kinds: ['solitude', 'silence', 'embuscade', 'meute'], run(d, C, splat) {
     const p = besides(d, C, 'steps_oak', 1, [[-1, -0.12, 0.5], [-0.1, 0.27, 0.5], [0.86, 0.66, 0.5], [0.75, -0.95, 0.62]], [2.5, 2.8, 3.1, 3.4, 3.8, 4.2], [[-1.5, 0]], { gap: 0.05 }), f = p.flip, m = f ? -1 : 1;
     const n = (a, b) => [p.x + m * a, p.z + b]; d.landmark = { x: p.x, z: p.z }; d.put('oak_down', ...n(1.45, -1.05), { s: 1, force: true, flip: f }); for (const a of [1.4, 2.8, 4.2]) d.guard({ x: p.x + m * a, z: p.z - 0.9 }, 5);
-    d.solids.push({ type: 'seg', x1: n(-1.0, 0)[0], z1: n(0, -0.12)[1], x2: n(0.86, 0)[0], z2: n(0, 0.66)[1], r: 0.5, h: 0.05 }, { type: 'circle', x: n(0.75, 0)[0], z: n(0, -0.95)[1], r: 0.62, h: 0.5, cast: 0.2 }); d.lone.push([p.x, p.z, 1.7]);
+    d.solids.push({ type: 'seg', x1: n(-1.0, 0)[0], z1: n(0, -0.12)[1], x2: n(0.86, 0)[0], z2: n(0, 0.66)[1], r: 0.5, h: 0.05 }, { type: 'circle', x: n(0.75, 0)[0], z: n(0, -0.95)[1], r: 0.62, h: 0.5, cast: 0.2 }); d.lone.push([p.x, p.z, 1.7]); leads(d, ...n(-1.2, 0.1), 'gouffre', 1);
     splat.dab(...n(0, 0.1), 2.6, 1, 1, d.noise, 1.4); splat.dab(...n(1.2, -0.8), 1.9, 1, 0.9, d.noise, 1.4); splat.dab(...n(-1.9, 0.5), 1.1, 1, 0.8, d.noise, 1.5); lamp(d, ...n(-2.15, 0.75), ...n(2, 1.35), ...n(-2.1, -0.5));
   } },
   // A dead tree hung with shoes, by the hundred. The lowest ones are the smallest.

@@ -24,7 +24,7 @@ const r2 = (v) => Math.round(v * 1000) / 1000;
 
 export function caches(d) {
   const { node, marks } = d; if (node.kind === 'depart' || node.kind === 'boss') return;
-  const r = makeRng(hash(node.seed, 401)), u = r.next(), n = u < TWO ? 2 : node.first || u < 1 - NONE ? 1 : 0, w = { ...WHERE[node.biome] }, out = []; if (!n) return;   // the first evening there is always one: he learns that it is worth looking
+  const r = makeRng(hash(node.seed, 401)), u = r.next(), end = d.detour?.cache, n = end ? 1 : u < TWO ? 2 : node.first || u < 1 - NONE ? 1 : 0, w = { ...WHERE[node.biome] }, out = end ? [end] : []; if (!n) return;   // the first evening there is always one: he learns that it is worth looking
   d.flood(0.42);
   for (let i = 0; i < n; i++) { const what = draw(r, w), c = hidden(d, r, what, out); if (!c) continue; delete w[what]; out.push(c); }
   if (out.length) marks.caches = out;
