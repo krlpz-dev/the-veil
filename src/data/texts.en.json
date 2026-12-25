@@ -607,6 +607,246 @@
         "The black bones you break are 40% stronger.",
         "The black bones you break are 80% stronger."
       ]
+    },
+    "ram": {
+      "name": "Charge",
+      "line": "",
+      "effects": [
+        "Stepping aside knocks back those who are in your way.",
+        "Stepping aside throws those it touches much farther back, and they stagger for longer."
+      ]
+    },
+    "quake": {
+      "name": "Dead Weight",
+      "line": "",
+      "effects": [
+        "Your heavy blows stagger those beside their target.",
+        "Your heavy blows stagger everybody around their target for longer."
+      ]
+    },
+    "wall": {
+      "name": "Back to the Wall",
+      "line": "",
+      "effects": [
+        "12% more damage for each enemy close to you after the first, up to 4.",
+        "20% more damage for each enemy close to you after the first, up to 4."
+      ]
+    },
+    "grooves": {
+      "name": "Notches",
+      "line": "",
+      "effects": [
+        "Each kill adds 1% damage for the rest of your life, up to 30%.",
+        "Each kill adds 2% damage for the rest of your life, up to 50%."
+      ]
+    },
+    "hook": {
+      "name": "Hook",
+      "line": "",
+      "effects": [
+        "You pull the farthest enemy within 7 metres to you, and he falls to his knees.",
+        "You pull the farthest enemy within 9 metres to you, and he takes longer to get up."
+      ]
+    },
+    "offering": {
+      "name": "Offering",
+      "line": "",
+      "effects": [
+        "You lose 20% of your life and your blows do 60% more damage for 8 seconds.",
+        "You lose 12% of your life and your blows do 60% more damage for 12 seconds."
+      ]
+    },
+    "mirror": {
+      "name": "Veiled Mirror",
+      "line": "",
+      "effects": [
+        "Your parry wounds whoever struck you.",
+        "Your parry wounds whoever struck you twice as much."
+      ]
+    },
+    "seam": {
+      "name": "Needle and Thread",
+      "line": "",
+      "effects": [
+        "25% more damage when you strike a different enemy from the last one.",
+        "45% more damage when you strike a different enemy from the last one."
+      ]
+    },
+    "hammer": {
+      "name": "Relentless",
+      "line": "",
+      "effects": [
+        "Each blow on the same enemy adds 10% damage, up to 4 times or until you are wounded.",
+        "Each blow on the same enemy adds 12% damage, up to 6 times or until you are wounded."
+      ]
+    },
+    "trick": {
+      "name": "Trick of the Eye",
+      "line": "",
+      "effects": [
+        "Whoever you avoid at the last moment staggers.",
+        "Whoever you avoid at the last moment staggers for much longer."
+      ]
+    },
+    "duel": {
+      "name": "One on One",
+      "line": "",
+      "effects": [
+        "20% more damage when there is only one enemy near you.",
+        "35% more damage when there is only one enemy near you."
+      ]
+    },
+    "fever": {
+      "name": "Fever",
+      "line": "",
+      "effects": [
+        "You strike 40% faster for 6 seconds.",
+        "You strike 50% faster for 8 seconds."
+      ]
+    },
+    "full": {
+      "name": "Full Lungs",
+      "line": "",
+      "effects": [
+        "When you have all your breath, your blow does 30% more damage.",
+        "When you have all your breath, your blow does 50% more damage."
+      ]
+    },
+    "pact": {
+      "name": "Blood Debt",
+      "line": "",
+      "effects": [
+        "Out of breath, you can keep fighting, but each move takes a little of your life.",
+        "Out of breath, you can keep fighting, and each move takes half as much of your life."
+      ]
+    },
+    "dash": {
+      "name": "Momentum",
+      "line": "",
+      "effects": [
+        "After each kill, you walk 25% faster for 4 seconds.",
+        "After each kill, you walk 35% faster for 7 seconds."
+      ]
+    },
+    "gust": {
+      "name": "Gust",
+      "line": "",
+      "effects": [
+        "You push back everybody close to you.",
+        "You push everybody around you much farther back."
+      ]
+    },
+    "shell": {
+      "name": "Scales",
+      "line": "",
+      "effects": [
+        "Every 15 seconds, the next wound takes half as much of your life.",
+        "Every 10 seconds, the next wound takes a third as much of your life."
+      ]
+    },
+    "fang": {
+      "name": "Fang",
+      "line": "",
+      "effects": [
+        "Each heavy blow that lands gives you 3% of your life back.",
+        "Each heavy blow that lands gives you 5% of your life back."
+      ]
+    },
+    "burden": {
+      "name": "Burden",
+      "line": "",
+      "effects": [
+        "The heavier your clothes and armour are, the harder you strike, up to 20%.",
+        "The heavier your clothes and armour are, the harder you strike, up to 35%."
+      ]
+    },
+    "scars": {
+      "name": "Old Scars",
+      "line": "",
+      "effects": [
+        "15% more damage for each open wound.",
+        "25% more damage for each open wound."
+      ]
+    },
+    "watch": {
+      "name": "Vigil",
+      "line": "",
+      "effects": [
+        "Each new place gives you 15% of your life back.",
+        "Each new place gives you 30% of your life back."
+      ]
+    },
+    "vanish": {
+      "name": "Gone",
+      "line": "",
+      "effects": [
+        "Killing somebody who has not seen you hides you from everybody for 3 seconds.",
+        "Killing somebody who has not seen you hides you from everybody for 5 seconds."
+      ]
+    },
+    "venom": {
+      "name": "Slow Poison",
+      "line": "",
+      "effects": [
+        "Your blows poison for 4 seconds.",
+        "Your blows poison much more strongly, for 5 seconds."
+      ]
+    },
+    "behind": {
+      "name": "In the Back",
+      "line": "",
+      "effects": [
+        "30% more damage when you strike from behind.",
+        "60% more damage when you strike from behind."
+      ]
+    },
+    "greed": {
+      "name": "Greed",
+      "line": "",
+      "effects": [
+        "1% more damage for every 4 coins you keep on you, up to 20%.",
+        "1% more damage for every 2 coins you keep on you, up to 30%."
+      ]
+    },
+    "bundle": {
+      "name": "Kindling",
+      "line": "",
+      "effects": [
+        "When a burning enemy dies, those close to him catch fire.",
+        "When a burning enemy dies, everybody around him catches fire."
+      ]
+    },
+    "dice": {
+      "name": "Knucklebones",
+      "line": "",
+      "effects": [
+        "One blow in 6, at random, does two and a half times the damage.",
+        "One blow in 4, at random, does two and a half times the damage."
+      ]
+    },
+    "twice": {
+      "name": "Said Twice",
+      "line": "",
+      "effects": [
+        "One time in 3, an active card is ready again at once.",
+        "One time in 2, an active card is ready again at once."
+      ]
+    },
+    "knell": {
+      "name": "Knell",
+      "line": "",
+      "effects": [
+        "Those close to you with less than 25% of their life die, except the greatest.",
+        "Those around you with less than 40% of their life die, except the greatest."
+      ]
+    },
+    "thirst": {
+      "name": "Black Thirst",
+      "line": "",
+      "effects": [
+        "A spell cast near an enemy gives you 6% of your life back.",
+        "A spell cast near an enemy gives you 10% of your life back."
+      ]
     }
   },
   "SETS": {

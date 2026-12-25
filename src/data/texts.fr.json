@@ -607,6 +607,246 @@
         "Les os noirs que vous brisez sont 40 % plus puissants.",
         "Les os noirs que vous brisez sont 80 % plus puissants."
       ]
+    },
+    "ram": {
+      "name": "Charge",
+      "line": "",
+      "effects": [
+        "Votre pas de côté bouscule ceux qui sont sur votre chemin.",
+        "Votre pas de côté repousse bien plus loin ceux qu’il touche, et ils chancellent plus longtemps."
+      ]
+    },
+    "quake": {
+      "name": "Poids mort",
+      "line": "",
+      "effects": [
+        "Vos coups lourds font chanceler ceux qui sont à côté de leur cible.",
+        "Vos coups lourds font chanceler plus longtemps tous ceux qui entourent leur cible."
+      ]
+    },
+    "wall": {
+      "name": "Dos au mur",
+      "line": "",
+      "effects": [
+        "12 % de dégâts en plus pour chaque ennemi proche après le premier, jusqu’à 4.",
+        "20 % de dégâts en plus pour chaque ennemi proche après le premier, jusqu’à 4."
+      ]
+    },
+    "grooves": {
+      "name": "Encoches",
+      "line": "",
+      "effects": [
+        "Chaque mort ajoute 1 % de dégâts jusqu’à la fin de votre vie, jusqu’à 30 %.",
+        "Chaque mort ajoute 2 % de dégâts jusqu’à la fin de votre vie, jusqu’à 50 %."
+      ]
+    },
+    "hook": {
+      "name": "Crochet",
+      "line": "",
+      "effects": [
+        "Vous tirez jusqu’à vous l’ennemi le plus éloigné, à 7 mètres au plus, et il tombe à genoux.",
+        "Vous tirez jusqu’à vous l’ennemi le plus éloigné, à 9 mètres au plus, et il se relève plus tard."
+      ]
+    },
+    "offering": {
+      "name": "Offrande",
+      "line": "",
+      "effects": [
+        "Vous perdez 20 % de votre vie et vos coups font 60 % de dégâts en plus pendant 8 secondes.",
+        "Vous perdez 12 % de votre vie et vos coups font 60 % de dégâts en plus pendant 12 secondes."
+      ]
+    },
+    "mirror": {
+      "name": "Miroir voilé",
+      "line": "",
+      "effects": [
+        "Votre parade blesse celui qui vous a frappé.",
+        "Votre parade blesse deux fois plus celui qui vous a frappé."
+      ]
+    },
+    "seam": {
+      "name": "Aiguille et fil",
+      "line": "",
+      "effects": [
+        "25 % de dégâts en plus quand vous frappez un autre ennemi que le précédent.",
+        "45 % de dégâts en plus quand vous frappez un autre ennemi que le précédent."
+      ]
+    },
+    "hammer": {
+      "name": "Acharnement",
+      "line": "",
+      "effects": [
+        "Chaque coup sur le même ennemi ajoute 10 % de dégâts, jusqu’à 4 fois ou jusqu’à une blessure.",
+        "Chaque coup sur le même ennemi ajoute 12 % de dégâts, jusqu’à 6 fois ou jusqu’à une blessure."
+      ]
+    },
+    "trick": {
+      "name": "Trompe-l’œil",
+      "line": "",
+      "effects": [
+        "Celui que vous évitez au dernier moment chancelle.",
+        "Celui que vous évitez au dernier moment chancelle bien plus longtemps."
+      ]
+    },
+    "duel": {
+      "name": "Seul à seul",
+      "line": "",
+      "effects": [
+        "20 % de dégâts en plus quand il n’y a qu’un seul ennemi près de vous.",
+        "35 % de dégâts en plus quand il n’y a qu’un seul ennemi près de vous."
+      ]
+    },
+    "fever": {
+      "name": "Fièvre",
+      "line": "",
+      "effects": [
+        "Vous frappez 40 % plus vite pendant 6 secondes.",
+        "Vous frappez 50 % plus vite pendant 8 secondes."
+      ]
+    },
+    "full": {
+      "name": "Plein souffle",
+      "line": "",
+      "effects": [
+        "Quand vous avez tout votre souffle, votre coup fait 30 % de dégâts en plus.",
+        "Quand vous avez tout votre souffle, votre coup fait 50 % de dégâts en plus."
+      ]
+    },
+    "pact": {
+      "name": "Dette de sang",
+      "line": "",
+      "effects": [
+        "À bout de souffle, vous pouvez continuer à vous battre, mais chaque geste prend un peu de votre vie.",
+        "À bout de souffle, vous pouvez continuer à vous battre, et chaque geste prend deux fois moins de vie."
+      ]
+    },
+    "dash": {
+      "name": "Élan",
+      "line": "",
+      "effects": [
+        "Après chaque mort, vous marchez 25 % plus vite pendant 4 secondes.",
+        "Après chaque mort, vous marchez 35 % plus vite pendant 7 secondes."
+      ]
+    },
+    "gust": {
+      "name": "Bourrasque",
+      "line": "",
+      "effects": [
+        "Vous repoussez tous ceux qui sont près de vous.",
+        "Vous repoussez bien plus loin tous ceux qui vous entourent."
+      ]
+    },
+    "shell": {
+      "name": "Écailles",
+      "line": "",
+      "effects": [
+        "Toutes les 15 secondes, la blessure suivante vous enlève moitié moins de vie.",
+        "Toutes les 10 secondes, la blessure suivante vous enlève trois fois moins de vie."
+      ]
+    },
+    "fang": {
+      "name": "Croc",
+      "line": "",
+      "effects": [
+        "Chaque coup lourd qui touche vous rend 3 % de votre vie.",
+        "Chaque coup lourd qui touche vous rend 5 % de votre vie."
+      ]
+    },
+    "burden": {
+      "name": "Fardeau",
+      "line": "",
+      "effects": [
+        "Plus vos vêtements et votre armure sont lourds, plus vous frappez fort, jusqu’à 20 %.",
+        "Plus vos vêtements et votre armure sont lourds, plus vous frappez fort, jusqu’à 35 %."
+      ]
+    },
+    "scars": {
+      "name": "Cicatrices",
+      "line": "",
+      "effects": [
+        "15 % de dégâts en plus pour chaque blessure ouverte.",
+        "25 % de dégâts en plus pour chaque blessure ouverte."
+      ]
+    },
+    "watch": {
+      "name": "Veillée",
+      "line": "",
+      "effects": [
+        "Chaque nouveau lieu vous rend 15 % de votre vie.",
+        "Chaque nouveau lieu vous rend 30 % de votre vie."
+      ]
+    },
+    "vanish": {
+      "name": "Disparu",
+      "line": "",
+      "effects": [
+        "Tuer quelqu’un qui ne vous a pas vu vous cache de tous pendant 3 secondes.",
+        "Tuer quelqu’un qui ne vous a pas vu vous cache de tous pendant 5 secondes."
+      ]
+    },
+    "venom": {
+      "name": "Poison lent",
+      "line": "",
+      "effects": [
+        "Vos coups empoisonnent pendant 4 secondes.",
+        "Vos coups empoisonnent bien plus fort, pendant 5 secondes."
+      ]
+    },
+    "behind": {
+      "name": "Dans le dos",
+      "line": "",
+      "effects": [
+        "30 % de dégâts en plus quand vous frappez dans le dos.",
+        "60 % de dégâts en plus quand vous frappez dans le dos."
+      ]
+    },
+    "greed": {
+      "name": "Cupidité",
+      "line": "",
+      "effects": [
+        "1 % de dégâts en plus pour 4 pièces que vous gardez sur vous, jusqu’à 20 %.",
+        "1 % de dégâts en plus pour 2 pièces que vous gardez sur vous, jusqu’à 30 %."
+      ]
+    },
+    "bundle": {
+      "name": "Fagot",
+      "line": "",
+      "effects": [
+        "Quand un ennemi en feu meurt, ceux qui sont près de lui prennent feu.",
+        "Quand un ennemi en feu meurt, tous ceux qui l’entourent prennent feu."
+      ]
+    },
+    "dice": {
+      "name": "Osselets",
+      "line": "",
+      "effects": [
+        "Un coup sur 6, au hasard, fait deux fois et demie plus de dégâts.",
+        "Un coup sur 4, au hasard, fait deux fois et demie plus de dégâts."
+      ]
+    },
+    "twice": {
+      "name": "Redite",
+      "line": "",
+      "effects": [
+        "Une fois sur 3, une carte active est prête de nouveau aussitôt.",
+        "Une fois sur 2, une carte active est prête de nouveau aussitôt."
+      ]
+    },
+    "knell": {
+      "name": "Glas",
+      "line": "",
+      "effects": [
+        "Ceux qui sont près de vous et ont moins de 25 % de leur vie meurent, sauf les plus grands.",
+        "Ceux qui vous entourent et ont moins de 40 % de leur vie meurent, sauf les plus grands."
+      ]
+    },
+    "thirst": {
+      "name": "Soif noire",
+      "line": "",
+      "effects": [
+        "Un sort lancé près d’un ennemi vous rend 6 % de votre vie.",
+        "Un sort lancé près d’un ennemi vous rend 10 % de votre vie."
+      ]
     }
   },
   "SETS": {

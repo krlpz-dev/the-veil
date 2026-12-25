@@ -2,8 +2,9 @@ import { LIT } from '../data/spells.js';
 import { ACTIVES, CARDS, LUCK, SETS, STEPS } from '../data/cards.js';
 import { DEEDS, RANK, SKILLS, bar, need } from '../data/skills.js';
 import { heft } from '../data/weapons.js';
+import { wrapPi, yawOf } from '../core/mathx.js';
 import { inherit } from './keep.js';
-import { use } from './actives.js';
+import { slow, use } from './actives.js';
 
 // He becomes what he does. Each deed teaches one skill a little, and each rank of it changes him a little.
 // Everything he learns fills the same bar. When it is full a level is owed to him: three cards, and he takes one. Its cards are what he is made of (src/data/cards.js).
@@ -11,14 +12,15 @@ const SEEN = 14;                                                        // metre
 const ANSWER = 1.3, BURST = 3;                                          // seconds he has to answer after a parry or a step at the last moment; how much a rank adds to the bar, in deeds: 1 / BURST of what it asked
 const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1, mind: 1, sent: 1, price: 1, coins: 1, bones: 1, far: 1 }, NONE = { room: 0 };
 const RISES = 0.35;                                                     // how much of his light a level gives back to him
+const CLOSE = 4, ALONE = 9, TICK = 0.5, BEHIND = 2;                      // metres: those who stand round him, and how far there has to be nobody else; seconds between two bites of the poison; radians: whoever turns his back on him
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Growth {
   constructor(ctx) {
     this.ctx = ctx; const on = (n, f) => ctx.bus.on(n, f.bind(this)), his = (f) => (e) => { if (!e?.hero || e.hero === ctx.hero) f(e); };
     this.off = [
-      on('hit', this.hit), on('kill', this.kill), on('sever', this.sever), on('hurt', this.hurt), on('parry', his(() => { this.answer('parry'); this.learn('dexterity', DEEDS.parry); })), on('perfect', his(() => { this.answer('step'); this.learn('dexterity', DEEDS.aside); })),
-      on('use', his((e) => { if (e.what === 'done') this.learn('endurance', DEEDS.mended); })), on('cast', his((e) => { if (e.what === 'sent' && e.id !== LIT) { this.after(); if (ctx.enemies.some((q) => q.alive && far(q, ctx.hero) < SEEN)) this.learn('void', DEEDS.cast); } })),
+      on('hit', this.hit), on('kill', this.kill), on('sever', this.sever), on('hurt', this.hurt), on('parry', his((e) => { this.answer('parry'); this.learn('dexterity', DEEDS.parry); this.returns(e.attacker); })), on('perfect', his((e) => { this.answer('step'); this.learn('dexterity', DEEDS.aside); this.fools(e.attacker); })),
+      on('use', his((e) => { if (e.what === 'done') this.learn('endurance', DEEDS.mended); })), on('cast', his((e) => { if (e.what === 'sent' && e.id !== LIT) { this.after(); if (ctx.enemies.some((q) => q.alive && far(q, ctx.hero) < SEEN)) { this.learn('void', DEEDS.cast); this.give(this.tier('thirst')?.life); } } })),
     ];
     this.reset();
   }
@@ -29,6 +31,7 @@ export class Growth {
     this.n = { ...zero(), ...from.skills }; this.part = zero(); this.trend = zero(); this.cards = new Map(Object.entries(from.cards || {}));
     this.level = from.level || 0; this.xp = 0; this.owed = 0; this.dry = 0; this.choices = null;
     this.free = 0; this.low = false; this.hard = 0; this.sure = 0; this.gone = 0; this.next = 0; this.dolls = 1; this.row = 0; this.rowT = 0; this.told = { how: '', t: 0 }; this.waits = {}; this.grudges = new WeakSet();
+    this.cuts = 0; this.rage = 0; this.hot = 0; this.runs = 0; this.shut = 0; this.away = 0; this.was = this.on = null; this.row_on = 0; this.poison = []; this.rammed = new Set(); this.rolls = Math.random;
     this.count();
   }
 
@@ -53,10 +56,10 @@ export class Growth {
   // ---- what it changes ----------------------------------------------------------------------------------------------
   // The three numbers of the hero that the things he wears change as well: relics.js multiplies them.
   factor(path) {
-    const { m, n } = this, lid = this.low ? this.tier('lid').haste : 1;
+    const { m, n } = this, lid = (this.low ? this.tier('lid').haste : 1) * (this.hot > 0 ? this.tier('fever')?.haste ?? 1 : 1);
     return path === 'breath' ? m.lungs / (1 + RANK.lungs * n.breath) : path === 'strength' ? (1 + RANK.force * n.strength) * m.force * lid : (1 + RANK.skill * n.dexterity) * m.skill * lid;
   }
-  get bite() { return (this.m.bite * (this.hard > 0 ? this.tier('stone')?.takes ?? 1 : 1)) / (1 + RANK.bite * this.n.endurance); }      // what a wound takes from him
+  get bite() { return (this.m.bite * (this.hard > 0 ? this.tier('stone')?.takes ?? 1 : 1) * (this.shut <= 0 ? this.tier('shell')?.takes ?? 1 : 1)) / (1 + RANK.bite * this.n.endurance); }      // what a wound takes from him
   get seen() { return this.m.seen / (1 + RANK.seen * this.n.stealth); }                                                               // how far they see him
   get window() { return (1 + RANK.window * this.n.dexterity) * this.m.window; }                                                       // how long the blade stays up
   get aside() { return this.m.aside / (1 + RANK.aside * this.n.dexterity); }                                                          // what a step aside costs
@@ -64,6 +67,8 @@ export class Growth {
   get empty() { return this.m.empty; }                                                                                                // how long he stays without any
   get load() { return this.m.load; }                                                                                                  // how long the weapon takes to go up
   get firm() { return this.has('shoulder') || this.hard > 0; }                                                                        // a wound does not stop his blow
+  get pace() { return this.runs > 0 ? this.tier('dash')?.pace ?? 1 : 1; }                                                             // how fast he walks
+  get price() { return this.tier('pact')?.price ?? 0; }                                                                               // out of breath, what a gesture takes from his life instead
   get light() { return this.m.light; }                                                                                                // what the dead give back
   get far() { return this.m.far; }                                                                                                    // how much more of what is round him he sees
   get heal() { return this.m.heal; }                                                                                                  // what a remedy gives
@@ -76,7 +81,8 @@ export class Growth {
     const { hero } = this.ctx, { m } = this, rip = this.tier('riposte'), water = this.tier('still'), dregs = this.tier('dregs'), wait = this.tier('patience'), then = this.tier('aftermath'), t = this.told; let k = 1, sure = !!act.first && this.has('hip');
     if (t.t > 0) { k *= m.answer; if (t.how === 'parry' && rip) { k *= rip.after; if (rip.true) sure = true; } if (t.how === 'step' && water) k *= water.after; t.t = 0; }
     if (dregs && hero.breath < dregs.under) k *= dregs.last; if (wait && this.calm >= wait.wait_for) k *= wait.after; if (this.next > 0 && then) { k *= then.after; this.next = 0; } if (this.sure > 0) { sure = true; this.sure = 0; }
-    this.calm = 0; act.bonus = k; act.sly = false; return sure;
+    const full = this.tier('full'), dice = this.tier('dice'); if (full && hero.breath + (act.paid || 0) * hero.lungs > 0.95) k *= full.full; if (dice && this.rolls() * dice.one_in < 1) { k *= dice.luck; this.shows('dice'); }
+    if (this.rage > 0) k *= this.tier('offering')?.more ?? 1; act.shook = act.fed = false; this.calm = 0; act.bonus = k; act.sly = false; return sure;
   }
   answer(how) { this.told.how = how; this.told.t = ANSWER; }
   after() { const t = this.tier('aftermath'); if (t) this.next = t.lasts; }
@@ -92,8 +98,23 @@ export class Growth {
     if ((t = this.tier('ashes')) && this.ctx.relics.burning(target)) k *= t.burns;
     if ((t = this.tier('harvest')) && this.rowT > 0) k *= 1 + t.each * this.row;
     if ((t = this.tier('trade'))) k *= 1 + t.each * this.held('strength'); if ((t = this.tier('watched'))) k *= 1 + t.each * this.held('void');
+    return k * this.stands(target);
+  }
+
+  // Where he stands, whom he strikes, and what he has on him.
+  stands(target) {
+    const { hero, enemies, things, wounds } = this.ctx; let k = 1, t; const round = (r) => enemies.reduce((n, e) => n + (e.alive && e.awake !== false && !e.hidden && !e.def?.friend && far(e, hero) - (e.radius || 0) < r ? 1 : 0), 0);
+    if ((t = this.tier('wall'))) k *= 1 + t.each * Math.min(t.most, Math.max(0, round(CLOSE) - 1)); if ((t = this.tier('duel')) && round(ALONE) === 1) k *= t.alone;
+    if ((t = this.tier('grooves'))) k *= 1 + t.each * Math.min(t.most, this.cuts); if ((t = this.tier('seam')) && this.was && this.was !== target) k *= t.other; if ((t = this.tier('hammer')) && this.on === target) k *= 1 + t.each * Math.min(t.most, this.row_on);
+    if ((t = this.tier('burden'))) k *= 1 + Math.min(t.most, t.each * (things.dressed || 0)); if ((t = this.tier('scars'))) k *= 1 + t.each * wounds.list.length; if ((t = this.tier('greed'))) k *= 1 + Math.min(t.most, Math.floor(things.coins / t.per) / 100);
+    if ((t = this.tier('behind')) && target.awake !== false && target.yaw !== undefined && Math.abs(wrapPi(yawOf(hero.x - target.x, hero.z - target.z) - target.yaw)) > BEHIND) k *= t.back_on;
     return k;
   }
+  // It has happened, and it is seen (juice.js).
+  shows(id, target) { this.ctx.bus.emit('power', { hero: this.ctx.hero, id, target }); }
+  // The blade that was stopped, or the one that went past, costs whoever held it something.
+  returns(e) { const t = this.tier('mirror'); if (!t || !e?.alive) return; this.shows('mirror', e); this.ctx.scorch(e, t.gives, 'mirror'); }
+  fools(e) { const t = this.tier('trick'); if (!t || !e?.alive) return; this.shows('trick', e); e.stun?.(t.stun * slow(e), 'stagger'); }
 
   // ---- deeds --------------------------------------------------------------------------------------------------------
   mine(who) { const h = this.ctx.hero; return who === h || who?.echoOf === h; }
@@ -102,11 +123,20 @@ export class Growth {
 
   hit({ attacker, target, result: r }) {
     const { act } = this.ctx.hero; if (!this.mine(attacker) || target === this.ctx.hero || !r || r.corpse || r.kind === 'none' || r.kind === 'dodge') return;
-    if (r.spell) return; this.arm((DEEDS.blow * (act.heavy ? 2 : 1) + (r.truth ? DEEDS.truth : 0)) * (attacker.echoOf ? 0.5 : 1)); if (act.sly && !attacker.echoOf) { this.learn('stealth', DEEDS.unseen); act.sly = 'seen'; }
+    if (r.spell) return; this.touches(target, act, attacker); this.arm((DEEDS.blow * (act.heavy ? 2 : 1) + (r.truth ? DEEDS.truth : 0)) * (attacker.echoOf ? 0.5 : 1)); if (act.sly && !attacker.echoOf) { this.learn('stealth', DEEDS.unseen); act.sly = 'seen'; }
+  }
+  // What a blow does besides, to him, to the one it has touched and to those beside.
+  touches(target, act, attacker) {
+    let t; const { hero, enemies } = this.ctx; if (this.on === target) this.row_on++; else { this.on = target; this.row_on = 1; } this.was = target; if (attacker !== hero) return;
+    if (act.heavy && (t = this.tier('fang')) && !act.fed) { act.fed = true; this.give(t.life); }
+    if (act.heavy && (t = this.tier('quake')) && !act.shook) { act.shook = true; let n = 0; for (const e of enemies) if (e !== target && e.alive && far(e, target) < t.reach + e.radius) { e.stun?.(t.stun * slow(e), 'stagger'); n++; } if (n) this.shows('quake', target); }
+    if ((t = this.tier('venom')) && target.alive) { const p = this.poison.find((q) => q.e === target); if (p) p.t = t.lasts; else this.poison.push({ e: target, t: t.lasts, tick: TICK }); }
   }
   kill({ attacker, target, result }) {
     if (!this.mine(attacker) && !result?.burn) return;
-    const { hero, enemies } = this.ctx, v = DEEDS.kill * Math.sqrt(target.def?.budget || 1) * (target.weak ? DEEDS.crowd : 1); let t; if (result?.spell || result?.burn) this.learn('void', v); else this.arm(v);
+    const { hero, enemies } = this.ctx, v = DEEDS.kill * Math.sqrt(target.def?.budget || 1) * (target.weak ? DEEDS.crowd : 1); let t; if (result?.spell || (result?.burn && result.kind !== 'mirror' && result.kind !== 'venom')) this.learn('void', v); else this.arm(v);
+    if (!target.weak) this.cuts++; if ((t = this.tier('dash'))) this.runs = t.lasts; if ((t = this.tier('vanish')) && hero.act.sly && !result?.burn && !result?.spell) this.fades(t.lasts);
+    if ((t = this.tier('bundle')) && this.ctx.relics.burning(target)) { let n = 0; for (const e of enemies) if (e !== target && e.alive && far(e, target) < t.reach + e.radius) { this.ctx.relics.ignite(e); n++; } if (n) this.shows('bundle', target); }
     if (this.has('belly')) hero.inhale(1);
     if ((t = this.tier('knees'))) for (const e of enemies) if (e !== target && e.alive && far(e, target) < t.reach + e.radius) e.stun?.(t.stun, 'stagger');
     if ((t = this.tier('harvest'))) { this.row = this.rowT > 0 ? Math.min(t.most, this.row + 1) : 1; this.rowT = t.lasts; }
@@ -116,8 +146,12 @@ export class Growth {
   sever({ target, result }) { const t = this.tier('palm'); if (!t || result?.corpse || target === this.ctx.hero || !(this.mine(target.lastBy) || target.lastBy == null)) return; this.ctx.hero.inhale(t.breath); this.give(t.life); }
   hurt({ hero, bite, attacker }) {
     if (hero !== this.ctx.hero || !(bite > 0)) return; if (attacker && this.has('grudge')) this.grudges.add(attacker);
+    this.on = null; this.row_on = 0; const c = this.tier('shell'); if (c) { this.shut = c.every; this.ctx.relics.apply(); }
     if (!(hero.light > 0)) return; this.learn('endurance', DEEDS.wound); const t = this.tier('heart'); if (t) this.free = Math.max(this.free, t.free);
   }
+  // Nobody sees him any more, until he strikes. The number is his own: a spell that hides him as well is not cut short by it.
+  fades(s) { const { hero, enemies } = this.ctx; if (hero.unseen > 0 && !this.away) return; this.away = s; hero.unseen = this.mark = s + 0.0137; for (const e of enemies) e.lose?.(s); this.shows('vanish'); }
+  found() { const { hero, enemies } = this.ctx, was = this.away > 0.2; this.away = 0; if (hero.unseen === this.mark) hero.unseen = 0; if (was) for (const e of enemies) if (e.astray > 0) e.astray = Math.min(e.astray, 0.4); }
   // The hero says so himself: v in parts of a full chest.
   spent(v) { this.learn('breath', DEEDS.spent * v); }
   emptied() { this.learn('breath', DEEDS.empty); }
@@ -166,17 +200,27 @@ export class Growth {
   left(id) { return this.waits[id] > 0 ? Math.min(1, this.waits[id] / this.cool(id)) : 0; }
   use(id) {
     const { hero, bus } = this.ctx, c = CARDS[id]; if (!c?.cool || !this.has(id) || this.waits[id] > 0 || !hero.alive || hero.phase === 'stagger' || hero.phase === 'down' || !use[id](this.ctx, this, this.tier(id))) return false;
-    this.waits[id] = this.cool(id); if (id !== 'verdict') this.after(); bus.emit('power', { hero, id }); return true;
+    const again = this.tier('twice'); this.waits[id] = this.cool(id); if (again && this.rolls() * again.one_in < 1) { this.waits[id] = 0; this.shows('twice'); } if (id !== 'verdict') this.after(); bus.emit('power', { hero, id }); return true;
   }
   // The rag doll dies in his place, once in each place.
   survive() { const t = this.tier('doll'), { hero, relics, bus } = this.ctx; if (!t || this.dolls < 1) return false; this.dolls--; hero.light = Math.min(relics.maxLight, t.left); hero.safe = 1.4; relics.around(4, 1.2); bus.emit('power', { hero, id: 'doll' }); return true; }
-  onZone() { this.dolls = 1; }
+  onZone() { this.dolls = 1; this.poison.length = 0; this.was = this.on = null; if (this.away > 0) this.found(); const t = this.tier('watch'); if (t) this.give(t.life); }
+
+  // He goes through them when he steps aside, and what is in them goes on without him.
+  rams() {
+    const { hero, enemies } = this.ctx, t = this.tier('ram'); if (hero.phase !== 'dodge') { if (this.rammed.size) this.rammed.clear(); return; } if (!t) return;
+    for (const e of enemies) if (e.alive && !e.hidden && !this.rammed.has(e) && far(e, hero) < e.radius + hero.radius + 0.35) { this.rammed.add(e); e.stun?.(t.stun * slow(e), 'stagger'); e.shove?.(e.x - hero.x, e.z - hero.z, t.push); this.shows('ram', e); }
+  }
+  poisons(dt) {
+    const t = this.tier('venom'); for (let i = this.poison.length - 1; i >= 0; i--) { const p = this.poison[i]; p.t -= dt; p.tick -= dt; if (p.t <= 0 || !p.e.alive || !t) { this.poison.splice(i, 1); continue; } if (p.tick <= 0) { p.tick += TICK; this.ctx.scorch(p.e, t.dps * TICK, 'venom'); } }
+  }
 
   // ---- every step ---------------------------------------------------------------------------------------------------
   step(dt) {
     const { hero, enemies, director, relics } = this.ctx; let t;
     if (this.free > 0) this.free -= dt; if (this.sure > 0) this.sure -= dt; if (this.next > 0) this.next -= dt; if (this.told.t > 0) this.told.t -= dt; if (this.rowT > 0) this.rowT -= dt;
-    if (this.hard > 0 && (this.hard -= dt) <= 0) relics.apply();
+    if (this.hard > 0 && (this.hard -= dt) <= 0) relics.apply(); if (this.hot > 0 && (this.hot -= dt) <= 0) relics.apply(); if (this.shut > 0 && (this.shut -= dt) <= 0) relics.apply();
+    if (this.rage > 0) this.rage -= dt; if (this.runs > 0) this.runs -= dt; if (this.away > 0 && ((this.away -= dt) <= 0 || hero.phase === 'hit')) this.found(); this.rams(); this.poisons(dt);
     for (const id in this.waits) if (this.waits[id] > 0) this.waits[id] = Math.max(0, this.waits[id] - dt);
     const low = this.has('lid') && hero.light < this.tier('lid').life; if (low !== this.low) { this.low = low; relics.apply(); }
     if (!hero.alive) return; this.calm = hero.still > 0 ? hero.still : hero.phase === 'free' ? 0 : this.calm || 0;

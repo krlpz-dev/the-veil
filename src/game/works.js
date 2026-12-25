@@ -142,7 +142,7 @@ export const WORKS = {
 };
 
 // He is pulled as far as an arm and a blade from whoever holds the thread, and turned towards him on the way.
-function comes(who, e, def) {
+export function comes(who, e, def) {
   const dx = e.x - who.x, dz = e.z - who.z, l = Math.hypot(dx, dz) || 1, near = def.near + e.radius, share = e.mass > HEAVY ? 0.4 : e.mass > STOUT ? 0.7 : 1, go = Math.max(0, l - near) * share, down = def.knees * (e.mass > HEAVY ? 0.7 : 1);
   e.stun?.(PULL + down, 'haul'); if (!e.alive) return; e.twist = wrapPi(yawOf(-dx, -dz) - e.yaw); if (go > 0.05 && e.drag && !e.body?.tumble) e.drag(e.x - (dx / l) * go, e.z - (dz / l) * go, PULL);
 }

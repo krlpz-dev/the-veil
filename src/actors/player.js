@@ -198,7 +198,7 @@ export class Player {
 
   // ---- breath -------------------------------------------------------------------------------------------------------
   spend(v) {
-    const g = this.ctx.growth; this.breathT = BREATH.wait; if (g?.free > 0) return;                        // there are wounds after which nothing costs anything, for a while
+    const g = this.ctx.growth; this.breathT = BREATH.wait; if (g?.free > 0) return; if (this.breath <= 0 && g?.price) { this.light = Math.max(0.02, this.light - v * g.price); return; }                        // there are wounds after which nothing costs anything, for a while
     this.breath -= v * this.lungs; g?.spent(v);
     if (this.breath <= 0.004) { this.breath = 0; this.winded = true; this.breathT = BREATH.empty * (g?.empty ?? 1); g?.emptied(); }
   }
@@ -206,7 +206,7 @@ export class Player {
   inhale(v) { this.breath = Math.min(1, this.breath + v); this.winded = false; this.breathT = Math.min(this.breathT, 0.15); }
   // Is there enough to begin something? Whatever is left is enough.
   able() {
-    if (this.breath > 0 && !this.winded) return true;
+    if ((this.breath > 0 && !this.winded) || (this.ctx.growth?.price && this.light > PAYS)) return true;
     if (this.gaspT <= 0) { this.gaspT = 0.7; this.ctx.bus.emit('gasp', { hero: this }); }
     return false;
   }
@@ -528,7 +528,7 @@ export class Player {
   // How long his blade stays up when he parries.
   get window() { return PARRY.window * (this.ctx.growth?.window ?? 1) * this.cost('window'); }
   // What his legs still give.
-  get pace() { return Math.max(PACE.least, lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))) * this.cost('pace')) * this.mire; }
+  get pace() { return Math.max(PACE.least, lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))) * this.cost('pace')) * this.mire * (this.ctx.growth?.pace ?? 1); }
   get hurt() { return 1 - smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low))); }
 
   face(dt) {
@@ -677,7 +677,7 @@ export class Player {
 }
 
 const FLUNG = 1.45, BRINK = 0.62, THROWN = 2.6, FLIES = 0.34, WALKS = 1.4, APART = { x: 0, z: 0 }, NOMODS = { dmg: 1 }, SPENT = { step: () => [] }, BACKED = { pushed: true }, NEXT = { type: 'line', x: 1, y: 0, len: 110, id: 0, px: 0, py: 0 }, SPOT = { x: 0, y: 0, z: 0 };
-const HEAVY = {};
+const HEAVY = {}, PAYS = 0.1;                                            // he does not pay with the last of his life
 // Weapons without a proper heavy clip load the thrust: slower, deeper. A dagger has no shaft for the other hand: one long step, one arm.
 export function heavyOf(id, cls) {
   const m = MOVES[id]; if (m.hold) return m;

@@ -73,7 +73,7 @@ export class Juice {
   notch({ path, n }) { this.ctx.audio.stone?.('grind', { dur: 0.13, gain: 0.2, rate: 1.9 }); this.ctx.ui.powers?.learn(path, n); }
   level() { const { hero, stage } = this.ctx; this.ctx.audio.stuff?.('grace', { dur: GRACE, gain: 0.62 }); this.ctx.ui.graces?.(stage.toScreen({ x: hero.x, y: 0, z: hero.z })); stage.fx.wave(V.set(hero.x, 0.02, hero.z), 2.6, 0.9); stage.fx.embers(V.set(hero.x, 0.4, hero.z), 10); this.buzz([14, 60, 24]); }
   // A card he uses with his thumb. What it does to the others is seen on them.
-  power({ hero, id }) {
+  power({ hero, id, target }) {
     const { stage, kit } = this.ctx, mine = hero === this.ctx.hero, feel = mine ? this.ctx.feel : null, { fx } = stage, low = V.set(hero.x, 0.02, hero.z), wave = (r, t) => fx.wave(low, r, t), up = (y) => W.set(hero.x, y, hero.z); if (mine) this.buzz(18);
     if (id === 'cry') { this.play('bell_far', { gain: 1, rate: 0.8 }); this.play('abom_slam', { gain: 0.4, rate: 1.3 }); wave(5, 0.5); stage.cam.shake(0.1, 0.35); feel?.stop(0.05); }
     else if (id === 'verdict') { this.play('clang', { gain: 0.35, rate: 1.7 }); const b = kit.blade?.(hero.body); if (b) fx.glint(AX.set(b.bx, b.by, b.bz), 1.4, 'load'); }
@@ -85,6 +85,22 @@ export class Juice {
     else if (id === 'smoke') { this.play('light_out', { gain: 0.8, rate: 0.8 }); fx.dust(low, 1.6, 26); wave(3.5, 0.7); }
     else if (id === 'cinder') { this.play('fire_ignite', { gain: 1, rate: 0.9 }); fx.embers(up(0.5), 26); wave(4.5, 0.5); }
     else if (id === 'blackstep') { this.play('void_open', { gain: 0.7, rate: 1.5 }); fx.dust(low, 0.8, 10); wave(1.6, 0.5); }
+    else if (id === 'offering') { this.play('sever', { gain: 0.4, rate: 0.8 }); this.play('abom_slam', { gain: 0.3, rate: 0.8 }); fx.blood(up(1.1), BX.set(0.2, 0.9, 0.2), 0.8); stage.decals.splat(hero.x, hero.z, 0.5); wave(2, 0.6); }
+    else if (id === 'fever') { this.play('dodge', { gain: 0.7, rate: 1.4 }); fx.embers(up(1), 7); wave(1.6, 0.35); }
+    else if (id === 'gust') { this.play('dodge', { gain: 1, rate: 0.5 }); fx.dust(low, 2.2, 30); wave(4.5, 0.4); stage.cam.shake(0.07, 0.25); }
+    else if (id === 'knell') { this.play('bell_far', { gain: 1, rate: 0.55 }); wave(6.5, 1); feel?.stop(0.09); stage.cam.shake(0.06, 0.4); }
+    else if (id === 'dice') { this.play('step_stone', { gain: 0.35, rate: 2.2 }); const b = kit.blade?.(hero.body); if (b) fx.glint(AX.set(b.bx, b.by, b.bz), 1.1, 'load'); }
+    else if (id === 'twice') this.play('light_in', { gain: 0.4, rate: 1.5 });
+    else if (id === 'vanish') { this.play('light_out', { gain: 0.6, rate: 1.1 }); fx.dust(low, 1, 14); }
+    else if (target && (id === 'mirror' || id === 'trick' || id === 'ram' || id === 'quake' || id === 'bundle' || id === 'hooked')) {
+      const there = AX.set(target.x, 0.02, target.z), far = (o) => this.at(target.x, target.z, o);
+      if (id === 'mirror') { this.play('hit_flesh', far({ gain: 0.7, rate: 1.2 })); fx.blood(W.set(target.x, 1.2, target.z), BX.set(target.x - hero.x, 0.5, target.z - hero.z), 0.4); }
+      else if (id === 'trick') fx.dust(there, 0.6, 6);
+      else if (id === 'ram') { this.play('body_fall', far({ gain: 0.6, rate: 1.3 })); fx.dust(there, 0.7, 8); stage.cam.shake(0.05, 0.15); }
+      else if (id === 'quake') { this.play('abom_slam', far({ gain: 0.5, rate: 1.2 })); fx.wave(there, 2.6, 0.4); fx.dust(there, 1.2, 12); }
+      else if (id === 'bundle') { this.play('fire_ignite', far({ gain: 0.8 })); fx.embers(W.set(target.x, 0.5, target.z), 16); }
+      else this.play('swing_light', { gain: 0.7, rate: 0.7 });
+    }
     else if (id === 'doll') { this.play('limb_drop', { gain: 0.8, rate: 0.8 }); this.play('light_in', { gain: 0.9, rate: 0.7 }); feel?.stop(0.12); feel?.slow?.(0.2, 0.6); wave(4, 0.7); if (mine) this.flash(); }
   }
 

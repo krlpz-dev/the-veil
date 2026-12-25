@@ -36,7 +36,7 @@ export class Chronicle {
   kill({ target, attacker, result: r, other }) {
     const { p, ctx } = this, { hero } = ctx; if (target.team === 'hero' || other || !(attacker === hero || attacker?.echoOf === hero || r?.burn)) return; const w = WEAPONS[hero.weapon];
     this.sees(target); p.add('kills'); p.add('kill.' + target.type); if (target.spawn?.feigns) p.add('kill.assise'); p.most('kills', ++this.kills); if (this.here) this.here.kills++;
-    if (r?.burn) p.add('by.burn'); else if (r?.spell) p.add('by.spell'); else { p.add('by.' + (w ? w.class : 'hand')); if (w) p.add('arm.' + hero.weapon); if (w?.poor) p.add('by.tool'); if (voidOf(hero.weapon)) p.add('by.void'); if (hero.act?.sly) p.add('unseen'); }
+    if (r?.burn) { if (r.kind === 'burn') p.add('by.burn'); } else if (r?.spell) p.add('by.spell'); else { p.add('by.' + (w ? w.class : 'hand')); if (w) p.add('arm.' + hero.weapon); if (w?.poor) p.add('by.tool'); if (voidOf(hero.weapon)) p.add('by.void'); if (hero.act?.sly) p.add('unseen'); }
     if (hero.light < BRINK && hero.alive) p.add('brink');
     this.row = [...this.row.filter((t) => ctx.time - t < CHAIN), ctx.time]; p.most('chain', this.row.length);
   }

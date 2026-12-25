@@ -40,7 +40,7 @@ export class Game {
       stage: kit.stage, audio: kit.audio, ui: kit.ui, input: kit.input, bus, feel: kit.feel, phys: kit.phys, kit,
       assets: kit.assets, meta: kit.meta.loadMeta(), profile: kit.profile || kit.ui.profile || profile, run: null, relics: null, growth: null, things: null, magic: null, mind: null, director: null, net: null, time: 0,
       makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts), makeDog: () => kit.newDog?.(this.ctx.stage) ?? new Dog(),
-      scorch: (e, dmg) => this.scorch(e, dmg),
+      scorch: (e, dmg, kind) => this.scorch(e, dmg, kind),
     };
     if (!ctx.meta.road) ctx.meta = { ...ctx.meta, road: roadOf(Object.keys(MEETS).filter((key) => ctx.profile.knows?.('people.' + key)), ctx.meta.views, ctx.meta.views.length / Object.keys(VIEWS).length, ctx.meta.runs) };
     this.time = 0; this.haste = 1; this.paused = 0; this.speed = 1; this.god = false; this.duel = 1; this.blow = null; this.idle = 0; this.owedSim = this.owedReal = 0;
@@ -210,14 +210,14 @@ export class Game {
   // One of the others has put him down. Whoever was there has a part of the light.
   witness(target, k) { const { hero, meta } = this.ctx; if (hero.alive && Math.hypot(target.x - hero.x, target.z - hero.z) < 14) this.juice.souls(target, GAIN.kill * k * LESS ** (this.run.world.depth ?? meta.depth), 2); }
 
-  // Fire on a corpse: no blade, no stop, only less and less of it.
-  scorch(e, dmg) {
+  // Fire on a corpse, or poison, or a bell: no blade, no stop, only less and less of it.
+  scorch(e, dmg, kind = 'burn') {
     if (!e.alive) return; e.claim?.();
     e.hp = Math.max(e.least || 0, e.hp - dmg); e.lastBy = this.ctx.hero;
     if (e.hp > 0 || e.perish) return;                                         // a real corpse notices by itself that it is over
     e.hp = 0; e.alive = false; e.phase = 'down';
     e.body.die({ x: 0, y: 0, z: 0 }, 0.2, { x: e.x, y: 1, z: e.z });
-    bus.emit('kill', { target: e, attacker: this.ctx.hero, result: { burn: true, truth: null, kill: true, dmg, kind: 'burn' } });
+    bus.emit('kill', { target: e, attacker: this.ctx.hero, result: { burn: true, truth: null, kill: true, dmg, kind } });
   }
 
   // ---- where the picture looks --------------------------------------------------------------------------------------
