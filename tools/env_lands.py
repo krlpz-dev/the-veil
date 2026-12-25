@@ -232,6 +232,61 @@ LANDS = {
             'fish_b': dict(w=.32, a=(.5, .55), m='wet', lum=.34, sat=.5, cut=1, solid=0, cast=0, h=.05, flat=True),
             'fish_bones': dict(w=.46, a=(.5, .55), m='bone', lum=.32, sat=.5, cut=0, solid=0, cast=0, h=.05, flat=True),
         }),
+    # The last camp: an army that has lost. The canvas was painted torn, and is brought down to what the night leaves of white.
+    'camp': dict(
+        sheets={'camp_bits': (4, 3, ['spears', 'arrows', 'mantlet', 'banner_tall', 'cot', 'table_tools', 'wheel_off', 'arrow_rack', 'shields', 'drum', 'arrow_barrel', 'bandage_post']),
+                'tents': (2, 2, ['tent_square', 'tent_round', 'tent_shut', 'tent_long']), 'tents2': (2, 2, ['tent_small', 'tent_torn', 'spiked_log', 'stake_row']),
+                'trebuchet': (1, 1, ['trebuchet']), 'cart': (1, 1, ['cart_dead'])},
+        items={
+            'spears': dict(w=1.6, a=(.62, .97), m='wood', lum=.24, sat=.5, keep=.2, cut=0, solid=0, cast=.1, h=2.0),
+            'arrows': dict(w=.4, a=(.5, .975), m='wood', lum=.25, sat=.4, keep=.2, cut=0, solid=0, cast=.05, h=.85),
+            'mantlet': dict(w=1.65, a=(.45, .93), m='wood', lum=.21, sat=.55, cut=3, solid=.6, cast=.45, h=1.9, base=[(.0, .82), (.28, .985), (.6, .86), (1, .8)]),
+            'banner_tall': dict(w=1.25, a=(.47, .99), m='cloth', lum=.17, sat=.62, cut=2, solid=.12, cast=.12, h=2.9, sway=.5),
+            'cot': dict(w=2.05, a=(.5, .84), m='cloth', lum=.24, sat=.5, cut=2, solid=.5, cast=.2, h=.6, base=[(.0, .62), (.55, .985), (1, .72)]),
+            'table_tools': dict(w=1.6, a=(.5, .86), m='wood', lum=.25, sat=.5, cut=2, solid=.5, cast=.25, h=.95, base=[(.0, .72), (.62, .985), (1, .78)]),
+            'wheel_off': dict(w=1.15, a=(.5, .97), m='wood', lum=.21, sat=.55, cut=3, solid=.3, cast=.2, h=1.2),
+            'arrow_rack': dict(w=1.05, a=(.5, .97), m='wood', lum=.22, sat=.45, keep=.2, cut=0, solid=0, cast=.12, h=1.1),
+            'shields': dict(w=1.35, a=(.5, .86), m='iron', lum=.17, sat=.45, cut=2, solid=.5, cast=.3, h=.7),
+            'drum': dict(w=.85, a=(.5, .88), m='wood', lum=.22, sat=.5, cut=2, solid=.4, cast=.3, h=.9),
+            'arrow_barrel': dict(w=.78, a=(.5, .92), m='wood', lum=.21, sat=.5, cut=3, solid=.38, cast=.3, h=1.1),
+            'bandage_post': dict(w=.36, a=(.62, .985), m='wood', lum=.3, sat=.45, cut=2, solid=.1, cast=.05, h=1.5),
+            'tent_square': dict(w=5.0, a=(.44, .985), m='cloth', lum=.215, sat=.42, contrast=.72, cut=3, solid=.15, cast=.25, h=2.6, base=[(.03, .68), (.44, .985), (.89, .7)]),
+            'tent_round': dict(w=5.0, a=(.5, .985), m='cloth', lum=.21, sat=.42, contrast=.72, cut=3, solid=.15, cast=.25, h=2.6, base=[(.06, .72), (.28, .93), (.5, .985), (.72, .94), (.92, .72)]),
+            'tent_shut': dict(w=4.8, a=(.44, .985), m='cloth', lum=.2, sat=.42, contrast=.72, cut=3, solid=.15, cast=.25, h=2.4, base=[(.05, .7), (.44, .985), (.88, .72)]),
+            'tent_long': dict(w=5.0, a=(.41, .985), m='cloth', lum=.2, sat=.42, contrast=.72, cut=3, solid=.15, cast=.25, h=2.2, base=[(.05, .76), (.41, .985), (.9, .72)]),
+            'tent_small': dict(w=3.6, a=(.36, .97), m='cloth', lum=.19, sat=.42, contrast=.72, cut=3, solid=.15, cast=.25, h=1.9, base=[(.0, .72), (.36, .97), (1, .72)]),
+            'tent_torn': dict(w=4.4, a=(.51, .975), m='cloth', lum=.2, sat=.42, contrast=.72, cut=3, solid=.12, cast=.1, h=2.1, base=[(.0, .62), (.05, .61), (.51, .975), (1, .72)]),
+            'spiked_log': dict(w=2.7, a=(.5, .7), m='wood', lum=.2, sat=.5, cut=2, solid=.36, cast=.25, h=.9, base=[(.0, .92), (.15, .92), (.95, .5), (1, .48)]),
+            'stake_row': dict(w=3.3, a=(.5, .8), m='wood', lum=.21, sat=.5, keep=.2, cut=0, solid=.3, cast=.1, h=1.7, base=[(.0, .74), (.2, .77), (.8, .93), (1, .9)]),
+            'trebuchet': dict(w=5.2, a=(.56, .985), m='wood', lum=.19, sat=.5, cut=3, solid=.5, cast=.4, h=5.2, base=[(.0, .72), (.56, .985), (1, .8)]),
+            'cart_dead': dict(w=4.4, a=(.42, .97), m='wood', lum=.2, sat=.5, cut=3, solid=.6, cast=.6, h=2.9, base=[(.0, .72), (.1, .8), (.4, .985), (.8, .76), (.95, .74), (1, .7)]),
+        }),
+    # The park of the nobles. What is straight there is the hedges, which are walls (data/biomes.js): these are what stands along them.
+    'domaine': dict(
+        sheets={'park_bits': (4, 3, ['basin', 'statue_hood', 'bench_stone', 'urn_reeds', None, None, 'kennel', 'lamp_iron', 'statue_hound', 'ladder_white', 'spear_rack', 'balustrade']),
+                'park_gate': (1, 1, ['gate_park']), 'park_wall': (1, 1, ['wall_park']), 'hourglass': (1, 1, ['hourglass']),
+                'hedges': (2, 2, [None, None, 'hedge_block', 'topiary']), 'manor_cut': (1, 1, ['manor']), 'wardrobe': (3, 1, ['wardrobe_shut', 'wardrobe_ajar', 'wardrobe_open'])},
+        items={
+            'basin': dict(w=2.9, a=(.5, .8), m='stone', lum=.23, sat=.4, cut=3, solid=.95, cast=.5, h=1.0),
+            'statue_hood': dict(w=.98, a=(.52, .955), m='stone', lum=.27, sat=.4, cut=3, solid=.42, cast=.4, h=2.4),
+            'bench_stone': dict(w=1.95, a=(.5, .82), m='stone', lum=.25, sat=.4, cut=3, solid=.4, cast=.25, h=1.0, base=[(.0, .72), (.12, .72), (.68, .985), (1, .92)]),
+            'urn_reeds': dict(w=.9, a=(.48, .95), m='stone', lum=.24, sat=.4, cut=3, solid=.36, cast=.35, h=1.9),
+            'kennel': dict(w=2.1, a=(.58, .97), m='stone', lum=.22, sat=.4, cut=3, solid=.7, cast=.6, h=1.6, base=[(.0, .85), (.6, .985), (1, .74)]),
+            'lamp_iron': dict(w=.72, a=(.5, .97), m='iron', lum=.15, sat=.4, cut=3, solid=.2, cast=.15, h=2.7, fire=[[0, 2.1]]),
+            'statue_hound': dict(w=1.25, a=(.52, .93), m='stone', lum=.27, sat=.4, cut=3, solid=.5, cast=.4, h=1.8),
+            'ladder_white': dict(w=.92, a=(.55, .96), m='wood', lum=.25, sat=.4, keep=.2, cut=0, solid=.3, cast=.1, h=2.2),
+            'spear_rack': dict(w=1.5, a=(.5, .93), m='wood', lum=.21, sat=.5, keep=.2, cut=0, solid=.4, cast=.15, h=2.0),
+            'balustrade': dict(w=1.15, a=(.52, .93), m='stone', lum=.24, sat=.4, cut=3, solid=.45, cast=.4, h=1.5),
+            'gate_park': dict(w=3.7, a=(.5, .92), m='iron', lum=.18, sat=.4, keep=.2, cut=0, solid=.3, cast=.15, h=3.0, base=[(.0, .88), (.2, .9), (.8, .985), (1, .985)]),
+            'wall_park': dict(w=2.75, a=(.5, .9), m='stone', lum=.22, sat=.4, cut=3, solid=.3, cast=.3, h=1.9, base=[(.0, .88), (1, .985)]),
+            'hourglass': dict(w=.44, a=(.5, .95), m='iron', lum=.3, sat=.55, cut=1, solid=0, cast=0, h=.6),
+            'hedge_block': dict(w=2.6, a=(.18, .985), m='leaf', lum=.135, sat=.36, cut=9, solid=.6, cast=.6, h=1.9, base=[(.0, .88), (.18, .985), (1, .78)]),
+            'topiary': dict(w=1.5, a=(.52, .93), m='leaf', lum=.13, sat=.36, cut=9, solid=.55, cast=.5, h=2.7),
+            'manor': dict(w=13.2, a=(.5, .985), m='stone', lum=.17, sat=.45, cut=3, solid=.3, cast=.3, h=6.4),
+            'wardrobe_shut': dict(w=1.32, a=(.5, .985), m='wood', lum=.17, sat=.55, cut=3, solid=0, cast=.3, h=2.7),
+            'wardrobe_ajar': dict(w=1.42, a=(.5, .985), m='wood', lum=.17, sat=.55, cut=3, solid=0, cast=.3, h=2.7),
+            'wardrobe_open': dict(w=1.82, a=(.58, .985), m='wood', lum=.18, sat=.55, cut=3, solid=0, cast=.3, h=2.7),
+        }),
 }
 
 
@@ -266,6 +321,8 @@ def build(name, raw, out):
         sys.exit(f'{name}: not found in the sheets: {", ".join(lost)}')
     best = None
     for width in (1024, 1280, 1536, 2048):
+        if width < max(v.shape[1] for v in sprites.values()) + 16:
+            continue
         got = E.lay(sprites, land['items'], width, range(512, 2049, 64), data)
         if best is None or got[0].size < best[0].size:
             best = got
