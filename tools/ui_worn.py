@@ -82,7 +82,7 @@ SHEETS = [('relics', 4, 4, ['chapel', 'bassinet', None, 'diademe', 'croc', None,
           ('relics2', 3, 1, ['medaille', 'jonc', 'larme']),
           ('wear', 5, 4, ['gambeson', 'mail', 'scales', 'cuirass', 'harnois', 'epaule', None, None, 'chausses', None, 'jambieres', 'fur', 'coif', None, 'plumes', 'voile', 'blackmail', 'blackboots', 'blackhood', None]),
           ('wear2', 3, 2, ['blackcoat', 'breeches', 'greaves', 'loup', 'heaume', None]),
-          ('bones', 5, 3, ['bone_' + i if i else None for i in ('tear', 'thread', 'noon', 'rubbed', 'cloth', 'hush', 'flame', 'pyre', 'wave', 'step', 'leech', 'double', 'knot', 'hands', None)])]
+          ('bones', 5, 3, ['bone_' + i if i else None for i in ('tear', 'thread', 'noon', 'rubbed', 'cloth', 'hush', 'flame', 'pyre', 'wave', 'step', 'leech', 'double', 'knot', 'hands', 'split')])]
 JEWELS = [('jewels', 4, 3, [None, None, None, None, None, 'pendentif', None, None, 'bracelet', None, None, None]),           # the corrupted ones (src/data/jewels.js), painted after all the others: by themselves
           ('jewels2', 3, 3, ['bandeau', 'pendant', None, 'perles', 'medaillon', None, 'sceau', 'fibule', 'chapelet']), ('jewels3', 2, 1, ['camee', 'epingle'])]
 VIAL = [('vial', 1, 1, ['vial'])]                                                                        # made out of the painted flask by tools/ui_vial.py

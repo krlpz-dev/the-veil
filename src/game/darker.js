@@ -35,12 +35,12 @@ export function kindle(ctx, who, e, name, def, power = 1, left = def.burns) {
 }
 
 export const MORE = {
-  // His weapon burns, whatever it is, and gives no light. Everybody it opens burns too.
+  // His weapon burns, whatever it is, and gives no light. Everybody it opens burns too. stays (a bone, spells.js): until he leaves the place, and if he falls and is raised there it burns again.
   flame(ctx, who, def, call) {
-    who.brand?.end?.(); const mine = who === ctx.hero, w = {
-      id: 'flame', who, t: 0, k: 0, left: def.lasts * (call.power ?? 1), sharp: def.sharp,
+    who.brand?.end?.(); const mine = who === ctx.hero, stays = !!call.stays, w = {
+      id: 'flame', who, t: 0, k: 0, stays, left: stays ? Infinity : def.lasts * (call.power ?? 1), sharp: def.sharp,
       bites(e, r) { if (!w.over && r && r.dmg > 0 && !r.corpse && !r.spell) kindle(ctx, who, e, 'flame', def, call.power ?? 1); },
-      step(dt) { w.t += dt; w.left -= dt; if (mine && !who.alive) w.left = 0; w.k = Math.min(clamp(w.t / 0.45), clamp(w.left / 0.8)); return w.left > 0; },
+      step(dt) { if (stays && who.alive === false) w.t = 0; else w.t += dt; w.left -= dt; if (stays ? who.here === false : mine && !who.alive) w.left = 0; w.k = Math.min(clamp(w.t / 0.45), clamp(w.left / 0.8)); return w.left > 0; },
       end() { if (w.over) return; w.over = true; if (who.brand === w) who.brand = null; bus.emit('work', { hero: who, id: 'flame', what: 'over', work: w }); },
     };
     if (mine) who.brand = w; return w;

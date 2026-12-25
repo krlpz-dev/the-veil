@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { bus } from '../src/core/bus.js';
 import { field, makeGame } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
-import { SPELLS } from '../src/data/spells.js';
+import { BONES, SPELLS } from '../src/data/spells.js';
 import { SEG } from '../src/anim/skeleton.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
@@ -28,9 +28,22 @@ test('every spell has its words, its sign and its bone', async () => {
   for (const id in SPELLS) { assert.ok(T.SPELLS[id]?.name && T.SPELLS[id].effect, id); assert.ok(T.BONES['bone_' + id]?.name, id); assert.ok(signs[id]?.length > 2, 'sign of ' + id); assert.ok(things.includes(id) && things.includes('bone_' + id), 'print of ' + id); assert.ok(fs.existsSync(new URL(`../public/assets/ui/large/bone_${id}.webp`, import.meta.url)), 'large print of ' + id); }
 });
 
+test('every bone has its words, its two pictures and its shape on the ground', async () => {
+  const T = await import('../src/data/texts.js'), fs = await import('node:fs'), at = (p) => new URL('../' + p, import.meta.url), { things } = JSON.parse(fs.readFileSync(at('public/assets/ui/things.json'))), small = fs.readFileSync(at('src/gfx/small.js'), 'utf8');
+  for (const id in BONES) { assert.ok(T.BONES[id]?.name && T.BONES[id].effect, id); assert.ok(things.includes(id) && fs.existsSync(at(`public/assets/ui/large/${id}.webp`)), 'pictures of ' + id); assert.ok(small.includes(`  ${id}: () =>`), 'shape of ' + id); }
+});
+
 test('Black Flame: whoever his weapon opens goes on burning, for as long as the weapon does', () => {
   const g = empty('flame'), h = g.ctx.hero, e = dead(g, 1.4); cast(g, 0, 0.8); assert.ok(h.brand); blow(g, e); const hp = e.hp; assert.ok(hp < 50); assert.deepEqual(burning(g), [e]); run(g, 1); assert.ok(hp - e.hp > 0.35 && hp - e.hp < 0.55, 'every second: ' + (hp - e.hp));
   run(g, SPELLS.flame.lasts); assert.equal(h.brand, null); assert.equal(burning(g).length, 0); blow(g, e); assert.equal(burning(g).length, 0, 'it is only steel again'); g.dispose();
+});
+
+test('the split bone: his weapon burns until he leaves the place, and nothing shorter takes it from him', () => {
+  const g = empty('flame'), { things, magic } = g.ctx, h = g.ctx.hero, e = dead(g, 1.4), t = spell(g, 'flame'), got = heard('cast'), brk = () => { const b = things.at.quick0; assert.equal(b?.id, 'bone_split'); assert.ok(g.who().use('quick0')); run(g, 1); return b; };
+  things.accept({ kind: 'bone', id: 'bone_split' }); brk(); assert.equal(things.get('quick0'), null, 'it is broken'); assert.ok(h.brand?.stays); run(g, 60, () => { h.safe = 9; }); assert.ok(h.brand?.stays, 'a minute later'); blow(g, e); assert.deepEqual(burning(g), [e]);
+  cast(g, 0, 1); assert.equal(t.wait, 0, 'his own spell is not spent on it'); assert.ok(h.brand.stays); things.accept({ kind: 'bone', id: 'bone_split' }); brk(); assert.ok(things.get('quick0'), 'and neither is a second bone'); assert.equal(got.l.at(-1).what, 'deaf');
+  h.alive = false; magic.step(DT); assert.equal(h.brand.k, 0); h.alive = true; run(g, 1); assert.ok(h.brand.k > 0.9, 'raised, and it burns again');
+  g.run.build({ biome: 'foret', kind: 'silence', seed: 3, step: 4, id: 'x', exits: [{ side: 'only', next: 'solitude', to: null }] }); assert.equal(h.brand, null, 'the next place'); assert.equal(magic.running.length, 0); got.off(); g.dispose();
 });
 
 test('Black Pyre: it eats him, goes over to who is close, not to who is far, and he falls by it', () => {

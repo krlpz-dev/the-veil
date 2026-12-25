@@ -50,9 +50,10 @@ export class Magic {
   answer(who, place, px = 0, py = 0) {
     const t = this.which(place); if (!t) return null;
     if (!this.ready(t)) { this.ctx.bus.emit('cast', { hero: who, thing: t, id: t.id, what: 'deaf', empty: this.spent(t) }); return null; }
-    const bone = t.kind === 'bone', id = bone ? BONES[t.id].spell : t.id, def = SPELLS[id], { power, wind, bones } = this.skill, target = def.self ? null : this.aim(who, def.reach, px, py);
+    const bone = t.kind === 'bone', id = bone ? BONES[t.id].spell : t.id, stays = !!(bone && BONES[t.id].stays), def = SPELLS[id], { power, wind, bones } = this.skill, target = def.self ? null : this.aim(who, def.reach, px, py);
+    if (id === 'flame' && who.brand?.stays) { this.ctx.bus.emit('cast', { hero: who, thing: t, id, what: 'deaf' }); return null; }      // his weapon burns until he leaves: nothing is spent for less
     if ((def.needs && !target) || (def.wide && def.needs && !this.ctx.enemies.some((e) => e !== target && e.alive && !e.hidden && Math.hypot(e.x - target.x, e.z - target.z) < def.wide))) { this.ctx.bus.emit('cast', { hero: who, thing: t, id, what: 'deaf', nobody: true }); return null; }
-    return { thing: t, id, def, bone, target, at: def.goes || (def.how === 'down' && !def.self) ? this.spot(who, def.reach, target, px, py, def.goes ? def.reach : AHEAD) : null, power: power * (bone ? bones : 1), yaw: target ? yawOf(target.x - who.x, target.z - who.z) : this.point(who, px, py), t: 0, wind: def.wind * wind, rest: def.rest, sent: false };
+    return { thing: t, id, def, bone, stays, target, at: def.goes || (def.how === 'down' && !def.self) ? this.spot(who, def.reach, target, px, py, def.goes ? def.reach : AHEAD) : null, power: power * (bone ? bones : 1), yaw: target ? yawOf(target.x - who.x, target.z - who.z) : this.point(who, px, py), t: 0, wind: def.wind * wind, rest: def.rest, sent: false };
   }
   // Whom it is for: whoever is under the finger, else the one his eyes are on, else the nearest who wants him, else whoever is in front of him and has not seen him.
   aim(who, reach, px, py) {

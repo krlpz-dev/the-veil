@@ -29,3 +29,5 @@ export const LIT = 'lueur';
 Object.defineProperty(SPELLS, LIT, { value: { how: 'throw', self: true, wind: 0.42, rest: 0.26, wait: 1, uses: 1, near: 3, gives: 0.4, reach: 5, stops: 2.2, lasts: 9 } });
 // Somebody's bone, black all the way through. Whoever breaks it lets out what it holds, once.
 export const BONES = Object.fromEntries(Object.keys(SPELLS).map((id) => ['bone_' + id, { spell: id }]));
+// One that no page teaches. stays: what it does is not over before he has left the place.
+BONES.bone_split = { spell: 'flame', stays: true };

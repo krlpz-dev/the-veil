@@ -2255,6 +2255,11 @@
       "name": "Main noire",
       "line": "Les os d’une main noire qui se referme lentement.",
       "effect": "Brisez-la pour faire sortir des mains du sol, une seule fois."
+    },
+    "bone_split": {
+      "name": "Fémur noir",
+      "line": "Un fémur noir, fendu d’un bout à l’autre.",
+      "effect": "Brisez-le pour mettre le feu noir à votre arme jusqu’à la sortie de la zone, une seule fois."
     }
   },
   "MIND": {

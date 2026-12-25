@@ -198,10 +198,10 @@ export class Net {
   power({ hero, id }) { if (hero === this.ctx.hero) this.say('power', { i: id }); }
   on_power({ i }, a) { const h = this.ctx.hero; if (a.here && Math.hypot(a.x - h.x, a.z - h.z) < 14) this.ctx.bus.emit('power', { hero: a, id: i }); }
   // Black magic is seen by everybody. What it does is done by whoever called it.
-  cast({ hero, id, what, call }) { if (hero !== this.ctx.hero || !['begin', 'broken', 'sent'].includes(what)) return; this.say('cast', { i: id, w: what, y: hero.yaw, c: { wind: call?.wind, power: call?.power }, n: call?.target?.nid || 0, o: call?.at ? [+call.at.x.toFixed(2), +call.at.z.toFixed(2)] : 0 }); }
+  cast({ hero, id, what, call }) { if (hero !== this.ctx.hero || !['begin', 'broken', 'sent'].includes(what)) return; this.say('cast', { i: id, w: what, y: hero.yaw, c: { wind: call?.wind, power: call?.power, ...(call?.stays && { stays: true }) }, n: call?.target?.nid || 0, o: call?.at ? [+call.at.x.toFixed(2), +call.at.z.toFixed(2)] : 0 }); }
   // n: whom it is for, o: where on the ground. What stays in the place acts here too, on those this phone moves; for the rest his own phone does it, and here it is only seen.
   on_cast({ i, w, y, c, n, o }, a) {
-    const { magic, bus, hero } = this.ctx, def = SPELLS[i], call = { ...c, def, target: (n && this.find(n)) || null, at: o ? { x: o[0], z: o[1] } : null }; if (!def || !a.here || Math.hypot(a.x - hero.x, a.z - hero.z) > 14) return; a.yaw = y; const work = w === 'sent' ? WORKS[i]?.(STAYS.has(i) ? this.ctx : { ...this.ctx, enemies: [] }, a, def, call) : null;
+    const { magic, bus, hero } = this.ctx, def = SPELLS[i], call = { ...c, def, target: (n && this.find(n)) || null, at: o ? { x: o[0], z: o[1] } : null }; if (!def || !a.here || (Math.hypot(a.x - hero.x, a.z - hero.z) > 14 && !(c?.stays && w === 'sent'))) return; a.yaw = y; const work = w === 'sent' ? WORKS[i]?.(STAYS.has(i) ? this.ctx : { ...this.ctx, enemies: [] }, a, def, call) : null;
     bus.emit('cast', { hero: a, id: i, what: w, call, work: work || null }); if (work?.step) magic.running.push(work);
   }
 

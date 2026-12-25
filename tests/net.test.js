@@ -280,6 +280,11 @@ test('what one of them calls is there for both: at the same place, for whoever i
   const arms = await all(h, 'return [T.ctx.net.allies[0].arm, T.ctx.net.allies[0].body.black]'); assert.ok(arms[1][0] > 0.49 && arms[1][0] < 0.54 && arms[1][1] === arms[1][0], 'his left arm has gone black, and the other one sees it ' + arms); assert.equal(arms[0][0], 0);
 }));
 
+test('the split bone: the other one sees his weapon burn, however far he stands, for as long as they are there', () => still(2, {}, async (h, [a, b]) => {
+  await inside(h); await all(h, 'T.game.god = true; T.game.run.hunt.left = Infinity'); await a.do(put(0, 0)); await b.do(put(0, -18)); await h.run(0.4); await a.do("T.ctx.things.accept({ kind: 'bone', id: 'bone_split' }); T.ctx.input.sim.cast()"); const lit = "return T.ctx.magic.running.filter((w) => w.id === 'flame' && w.k > 0.9).length";
+  await h.run(16, { pace: 2 }); assert.deepEqual(await all(h, lit), [1, 1]); await a.do('T.party.close()'); await h.run(1); assert.equal(await b.do(lit), 0, 'he is gone, and so is the fire');
+}));
+
 test('the first of them leaves in the middle of it: the others go on, and the second one is the first', () => still(3, { start: { step: 3, weapon: 'epee', kind: 'solitude' } }, async (h, [a, b, c]) => {
   await a.do('T.party.close()'); await h.run(1); assert.deepEqual(await Promise.all([b, c].map((p) => p.do('return [T.ctx.net.leads, T.ctx.net.allies.length, T.ctx.enemies.every((e) => !e.alive || e.owner > 0), T.ctx.enemies.length > 0]'))), [[true, 1, true, true], [false, 1, true, true]]); assert.equal(await a.do('return T.ctx.net'), null);
   for (const p of [b, c]) await p.do('T.game.god = true; T.ctx.director.leave(); const x = T.ctx.build.exits[0], h = T.ctx.hero; h.x = h.body.x = x.x; h.z = h.body.z = x.z'); await h.run(4); assert.deepEqual(await Promise.all([b, c].map((p) => p.do('return T.ctx.net.epoch'))), [102, 102]);

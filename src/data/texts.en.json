@@ -2409,6 +2409,11 @@
       "name": "Black Hand",
       "line": "The bones of a black hand that closes slowly.",
       "effect": "Break it to hold enemies by the legs, once."
+    },
+    "bone_split": {
+      "name": "Black Thigh Bone",
+      "line": "A black thigh bone, split from one end to the other.",
+      "effect": "Break it to set your weapon on black fire until you leave the area, once."
     }
   },
   "MIND": {

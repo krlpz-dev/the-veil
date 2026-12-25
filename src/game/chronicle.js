@@ -49,7 +49,7 @@ export class Chronicle {
   clear() { const h = this.here; if (!h || h.hurt || !h.kills || h.over) return; h.over = true; this.p.add('clean'); this.p.most('clean', ++this.clean); }
 
   // ---- what he learns and what he finds ------------------------------------------------------------------------------------
-  cast({ bone, what, id }) { if (what !== 'sent' || id === LIT) return; this.p.add('casts'); if (bone) { this.p.add('bones'); this.p.finds('bones.bone_' + id); } }
+  cast({ bone, what, id, thing }) { if (what !== 'sent' || id === LIT) return; this.p.add('casts'); if (bone) { this.p.add('bones'); this.p.finds('bones.' + thing.id); } }
   card({ id, tier }) { const { p } = this, c = CARDS[id], { cards } = this.ctx.growth; p.finds('cards.' + id); if (tier === c.tiers.length && tier > 1) p.add('last'); if (c.rare === 2 && tier === 1) p.add('rare'); let n = 0; for (const k of cards.keys()) if (CARDS[k].of === c.of) n++; p.most('same', n); }
   things({ thing: t, place, found }) { const { p, ctx: { things } } = this; if (found && t) p.finds(pageOf(t)); if (!place || !things) return; p.most('weight', things.weight); p.most('void', things.onHim.filter((q) => voidOf(q.id)).length); }
   deed({ of, id }) {
