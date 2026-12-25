@@ -21,6 +21,7 @@ import { makeFireMap } from './firemap.js';
 import { BIOMES } from '../data/biomes.js';
 import { PROPS } from '../data/props.js';
 import { clamp, damp, smoothstep } from '../core/mathx.js';
+import { Fine, FINE } from './fine.js';
 import { Fx, Blood, Post, Eye, Gaze, BLOOD_GLSL, EYE_GLSL, flicker } from './fx/index.js';
 
 const ROWS = 24, REACH = 11;
@@ -60,6 +61,7 @@ export class Stage {
     this.post = new Post(this); this.fx = new Fx(this); this.cast.extras.push(this.fx.crows.shade(this.cast.uMapW), this.fx.ribbons.shade(this.cast.uMapW));
     canvas.addEventListener('webglcontextlost', () => this.ledger.reset());
     canvas.addEventListener('webglcontextrestored', () => { this.restored = true; });
+    this.fine = FINE ? new Fine(this) : null;
     this.resize(this.css.w, this.css.h, 1);
   }
 
@@ -71,7 +73,7 @@ export class Stage {
     this.kit = kit;
     setNoise(kit.noise); this.abyss.uniforms.uNoise.value = kit.noise;
     // Pictures that come after their place has been drawn.
-    kit.onArrival = () => { if (this.zone) { kit.layersOf(this.zone.biome, this.ground.uniforms); this.masonry.dress(kit); this.crag.dress(kit); this.sprites.dress(kit); this.abyss.dress(kit, this.zone.biome, this.zone.snow); } };
+    kit.onArrival = () => { if (this.zone) { kit.layersOf(this.zone.biome, this.ground.uniforms); this.masonry.dress(kit); this.crag.dress(kit); this.sprites.dress(kit); this.abyss.dress(kit, this.zone.biome, this.zone.snow); this.fine?.arrived(); } };
     if (this.zone) this.build(this.zone);
     return this;
   }
@@ -108,6 +110,7 @@ export class Stage {
     if (this.decals.build) this.decals.build(zone);
     if (this.eye.build) this.eye.build(zone);
     if (this.fx.build) this.fx.build(zone);
+    if (this.fine) { this.fine.build(zone); this.mood.shafts = 0; }          // its beams are those of the moon map
   }
   // What stops light: walls, and the foot of every painted thing that has one.
   findOccluders(zone) {
@@ -168,7 +171,7 @@ export class Stage {
     const k = Math.min(1, Math.sqrt(1000000 / (w * h)));
     w = Math.max(2, Math.round((w * k) / 2) * 2); h = Math.max(2, Math.round((h * k) / 2) * 2);
     this.w = w; this.h = h;
-    this.target.setSize(w, h);
+    this.target.setSize(w, h); this.fine?.sized(w, h);
     const up = clamp((this.css.w * dpr) / w, 1, this.plan.out);
     this.renderer.setSize(Math.round(w * up), Math.round(h * up), false);
     if (this.fx && this.fx.resize) this.fx.resize(w, h);
@@ -194,7 +197,7 @@ export class Stage {
     make(this.scene, this.camera, this.target); make(this.twins.real, this.camera, this.target); make(this.twins.flat, cast.camera, this.target);
     make(cast.statScene, cast.camera, this.target); make(cast.blurScene, cast.camera, this.target);
     if (this.decals.dryScene) { make(this.decals.scene, this.decals.cam, this.target); make(this.decals.dryScene, this.decals.cam, this.target); }
-    make(this.post.scene, this.post.cam, null);
+    make(this.post.scene, this.post.cam, null); if (this.fine) for (const s of this.fine.scenes) make(s, this.fine.cam, this.target);
     r.setRenderTarget(was); this.keep();
     await Promise.race([Promise.all(jobs), new Promise((ok) => setTimeout(ok, 8000))]).catch((e) => console.warn('[gfx]', e));
   }
@@ -233,7 +236,7 @@ export class Stage {
     this.cast.fireReach = this.mood?.near < 1 ? 6.5 : 4.5; const second = this.bodyFire(realDt); if (this.plan.cast === 1 || this.frame & 1) this.cast.render(r, w.pos, second, reach, w.aim);
 
     this.fx.update(dt, time, realDt, slow, dt * go);
-    if (!this.plan.mist) this.fx.mist.mesh.visible = false;
+    if (!this.plan.mist || this.fine) this.fx.mist.mesh.visible = false; this.fine?.before(r);
     if (this.decals.render) this.decals.render(dt); else if (this.decals.update) this.decals.update(dt, time);
     this.scene.updateMatrixWorld(); if (this.lake.mirror.on) this.lake.reflects(r, this.scene, this.camera, this.target);
 
@@ -241,7 +244,7 @@ export class Stage {
     r.clear(true, true, false);
     r.render(this.scene, this.camera);
     r.setRenderTarget(null);
-    this.post.render(r, this.target.texture, dt, time, realDt);
+    this.post.render(r, this.fine ? this.fine.render(r, this.camera, this.target) : this.target.texture, dt, time, realDt);
     if (r.info.programs.length !== this.known) this.keep();
     this.count.calls = r.info.render.calls; this.count.tris = r.info.render.triangles;
   }
@@ -338,7 +341,7 @@ export class Stage {
     this.packer.start(); const from = new Map();
     await Promise.all([this.kit && this.kit.restore(), ...this.again.map((f) => f(from))]);
     this.polar.texture.needsUpdate = true; this.polarFire.texture.needsUpdate = true;
-    if (this.decals.restore) this.decals.restore();
+    this.fine?.arrived(); if (this.decals.restore) this.decals.restore();
     await this.warm();
   }
   dispose() { clearTimeout(this.rest); this.cast.dispose(); this.target.dispose(); this.renderer.dispose(); }

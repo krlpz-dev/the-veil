@@ -1,122 +1,63 @@
 import * as texts from './data/texts.js';
-import { Cloud } from './game/cloud.js';
-import { Profile, profile } from './game/profile.js';
-import { Roads } from './game/roads.js';
-import { LOUD, loadMeta, saveMeta, setSetting } from './game/meta.js';
 import { AudioBox } from './audio/audio.js';
-import { UI } from './ui/ui.js';
-import { readies } from './ui/title.js';
-import { patient } from './game/net.js';
-import { Beat, remember, remembered } from './gfx/pace.js';
-import { GEAR } from './data/wear.js';
-import { Shelf } from './game/kept.js';
-import { turns } from './turns.js';
+import { makeKit } from './game/kit.js';
+import { Game } from './game/game.js';
+import { Profile } from './game/profile.js';
+import { makeT } from './game/testapi.js';
+import { freshMeta } from './game/meta.js';
+import { Beat } from './gfx/pace.js';
+import { FINE } from './gfx/fineflag.js';
+import { PLACES, bare } from './essai/places.js';
+import { Quiet } from './essai/quiet.js';
+import { Apparition } from './essai/lady.js';
 
-let ui = null; turns(window, { asks: () => ui?.whisper(texts.UI.turn, { dur: 4 }), heard: () => ui?.whisper(null) });
+// The graphic trial. No title, no account, nobody else, nothing to find: three places that lead to one another, to look at the picture and to walk in it.
+// ?lieu=0..2 (where one begins) ?avant (the same places as they are painted in the game) ?perf=1 (one line of numbers) ?mute=1 ?width=540 ?still=1 (nothing moves by itself, window.T drives)
+const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d), el = (id) => document.getElementById(id);
+const still = flag('still'), canvas = el('game'); let at = Math.min(Math.max((/^#(?:avant|apres)-(\d)$/.exec(location.hash)?.[1] ?? num('lieu', 0)) | 0, 0), PLACES.length - 1);
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-// The life he has left without meaning to, if there is one (src/game/kept.js). ?keep=b: another shelf, for two pages of one phone (tests).
-const shelf = new Shelf(new URLSearchParams(location.search).get('keep') || ''), left = shelf.read();
-
-// The door. The title needs almost nothing and shows at once; the game itself arrives behind it.
-// ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute (boss: the noble, fin: those who keep the Eye) ?biome=ruines ?depart=grotte ?weapon=hache ?at=ruines_ronde (this place, by its land and its name in src/world/scenes.<land>.js) ?know=tear,noon (what the black pages have taught him) ?rift=1 (the ground gives way wherever he goes) ?trader=1 (somebody sells wherever he can sit down, and he has coins) ?meet=dague (this one is wherever he could be) ?lake=1 (the lake of the White Lady) ?foe=assise (this kind of enemy, and nobody else; chevalier: the dead knight in his nave; creuseur, rampant: those of the crypts; ramasseuse: those of the strand) ?sign=passant|fresque (what one may notice on the way) ?rare=<name>, ?rare=<name>.3 (this place that is an event by itself: PLACES, src/data/seldom.js; and how deep he already is in it) ?ledge=flame|mist (the ledge from where one sees the castle of the scholars, with what it takes or without it) ?view=oeil (this painting of src/data/views.js, as soon as he can look) ?coins=60 ?give=log,kindling,flint (what he already has on him) ?width=540 ?skip=1 (no title) ?tale=1 (what happened before, even with ?skip) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?lang=fr (the language, this time only) ?still=1 (nothing moves by itself, window.T drives)
-const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
-const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still'), door = !flag('skip') && !q.has('node') && !q.has('at'), eye = window.EYE;       // eye: the stone that shows while all this comes (eye.js, inside the page). Its left half: these lines and the title. Its right half: the game
-
-async function load(ui, audio) {
-  const [{ makeKit }, { Game }, { makeT }] = await Promise.all([import('./game/kit.js'), import('./game/game.js'), import('./game/testapi.js')]);
-  const kit = await makeKit({ canvas, ui, audio, quality: num('width', 540), adaptive: !still && !q.has('width'), level: remembered(), pack: flag('pack') });
-  let now = []; const game = (window.GAME = new Game(kit)), size = () => { const to = [innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3)]; if (to.some((v, i) => v !== now[i])) kit.stage.resize(...(now = to)); };
+async function load() {
+  const ui = new Quiet(texts), audio = new AudioBox('assets/audio/', { muted: flag('mute'), loud: 0.7, music: 0 }), kit = await makeKit({ canvas, ui, audio, quality: num('width', 540), adaptive: !still && !q.has('width') });
+  const blank = { ...freshMeta(), runs: 3 }; blank.hints = { ...blank.hints, dodge: true };
+  audio.music = () => {};                                                                                                        // the wind, the drops and the blades only: no music is even asked for
+  Object.assign(kit, { profile: new Profile(null), meta: { ...kit.meta, loadMeta: () => blank, saveMeta() {} } });          // nothing is read from the phone, nothing is left on it
+  const makes = kit.generateZone; kit.generateZone = (node, m) => bare(makes(node, m), (PLACES.find((p) => p.node.id === node.id) || PLACES[0]).who);
+  const next = () => PLACES[(at + 1) % PLACES.length].node; kit.ahead = () => { setTimeout(() => { kit.stage.prepare(next().biome); audio.prepare?.(BREATH[(at + 1) % 3]); }, 1200); };          // only what comes next
+  const game = (window.GAME = new Game(kit)), { run } = game; let now = []; const size = () => { const to = [innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3)]; if (to.some((v, i) => v !== now[i])) kit.stage.resize(...(now = to)); };
   size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
-  await kit.loader.first((v) => { ui.progress = v; eye?.half(1, v * 0.8); });
-  window.T = makeT(game, still);
-  game.run.rift.sure = flag('rift'); game.run.trader.sure = flag('trader'); game.run.meets.sure = q.get('meet'); game.run.casket.sure = q.get('casket'); game.run.foe = q.get('foe'); game.run.sign = q.get('sign'); game.run.rare = q.get('rare'); game.run.at = q.get('at'); game.run.ledge.sure = q.get('ledge'); game.run.lake.sure = flag('lake'); game.run.views.sure = q.get('view');
-  await game.run.prepareAsync({ seed: q.has('seed') ? num('seed', 1) : undefined, step: num('node', q.has('at') ? 5 : 1), kind: q.get('kind'), weapon: q.get('weapon') || (q.has('node') || q.has('kind') || q.has('at') ? 'epee' : null), wear: q.has('wear') ? dressed(q.get('wear')) : null, biome: q.get('biome'), depart: q.get('depart') });
-  if (q.has('know')) window.T.knows(...q.get('know').split(','));
-  for (const id of q.get('give')?.split(',') || []) window.T.give(id);
-  if (flag('trader') || q.has('coins')) game.ctx.things.earn(num('coins', 45));
-  if (door) game.run.shelf = shelf;
-  game.run.tells = flag('tale') || (!flag('skip') && !q.has('node') && !q.has('at'));
-  if (flag('debug')) (await import('./game/debug.js')).attach(game);
-  eye?.half(1, 0.9); await kit.stage.warm(); await game.warm();
-  if (!still) loop(game);
-  window.READY = true;
+  run.lake = new Apparition(run); run.nodeAt = () => PLACES[at].node; run.onward = () => { at = (at + 1) % PLACES.length; tells(); return { followers: [], next: PLACES[at].node, pack: [], near: undefined }; };
+  const enters = run.build.bind(run); run.build = (...a) => { enters(...a); run.eyeAt = 1e9; };                                    // the Eye does not open there
+  await kit.loader.first((v) => { el('line').style.transform = `scaleX(${v * 0.8})`; }); await Promise.all(['frais', 'gueux'].map((id) => kit.loader.char(id)));
+  window.T = makeT(game, still); await run.prepareAsync({ seed: 11, step: PLACES[at].node.step, weapon: 'epee' }); el('line').style.transform = 'scaleX(.9)'; await kit.stage.warm(); await game.warm(); el('line').style.transform = 'scaleX(1)';
   return game;
 }
+const BREATH = ['amb_forest', 'amb_crypt', 'amb_ruins'];
 
-// ?wear=hood,coat,boots for whoever wants to see him in something.
-const dressed = (l) => Object.fromEntries(l.split(',').filter((id) => GEAR[id]).map((id) => [GEAR[id].on, id]));
-
-// Sixty pictures a second whatever the screen (see gfx/pace.js); nothing at all while nobody looks.
+// Sixty pictures a second whatever the screen; nothing at all while nobody looks.
 function loop(game) {
-  const stage = game.ctx.stage, beat = new Beat(), meter = flag('perf') ? perf(stage, beat) : null;
-  let last = performance.now(), id = 0, broken = 0, saved = 0, kept = stage.pace.level, held = 0;
-  // An error that comes back forty pictures in a row will not go away by itself: another night, three times at most.
-  const frame = (dt) => { try { game.frame(dt); broken = 0; } catch (e) { if (!broken++) console.error(e); if (broken > 40 && saved < 3) { broken = 0; saved++; game.run.rescue(); } } };
+  const { stage } = game.ctx, beat = new Beat(), meter = flag('perf') ? perf(stage, beat) : null; let last = performance.now(), id = 0, told = false;
   const tick = (now) => {
-    id = requestAnimationFrame(tick);
-    if (!beat.due(now) || now - last < 4) return;
-    const ms = now - last; last = now; if (/idle|waiting|ready/.test(game.run.state)) stage.pace.rest(600); else stage.follow(ms);     // before a life the title and the words have the screen: how long they take says nothing about this picture
-    if (stage.pace.level === kept || stage.pace.trial) held = 0; else if ((held += ms) > 8000) remember(kept = stage.pace.level);     // for the next visit
-    const from = meter ? performance.now() : 0; frame(ms / 1000); if (meter) meter(ms, performance.now() - from);
+    id = requestAnimationFrame(tick); if (!beat.due(now) || now - last < 4) return; const ms = now - last; last = now; stage.follow(ms); const from = performance.now();
+    try { game.frame(ms / 1000); } catch (e) { if (!told) { told = true; console.error(e); } } meter?.(ms, performance.now() - from);
   };
-  id = requestAnimationFrame(tick);
-  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(id); if (!document.hidden) { last = performance.now(); stage.pace.rest(1000); id = requestAnimationFrame(tick); } });
+  id = requestAnimationFrame(tick); document.addEventListener('visibilitychange', () => { cancelAnimationFrame(id); if (!document.hidden) { last = performance.now(); stage.pace.rest(1000); id = requestAnimationFrame(tick); } });
 }
-
-// What a phone says about itself, twice a second.
 function perf(stage, beat) {
-  const el = document.createElement('div'), gl = stage.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).replace(/ANGLE \(|\)$/g, '').slice(0, 34);
-  el.style.cssText = 'position:fixed;left:4px;top:calc(env(safe-area-inset-top, 0px) + 3px);z-index:99;padding:1px 4px;font:10px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#d8d0ba;background:rgba(0,0,0,.72);pointer-events:none;white-space:pre'; document.body.append(el);
-  let n = 0, sum = 0, work = 0, worst = 0;
-  return (ms, cpu) => {
-    n++; sum += ms; work += cpu; worst = Math.max(worst, ms); if (sum < 500) return;
-    el.textContent = `${(sum / n).toFixed(1)} ms  js ${(work / n).toFixed(1)}  max ${worst.toFixed(0)}  ${Math.round(beat.hz || 60)} Hz  level ${stage.pace.level}  ${stage.w}>${stage.canvas.width}\n${stage.count.calls} calls  ${Math.round(stage.count.tris / 1000)}k tri  ${(stage.ledger.textures / 1048576).toFixed(0)} MB${stage.packer.on ? ' etc2' : ''}  ${gpu}`;
-    n = sum = work = worst = 0;
-  };
+  const box = el('perf'); box.style.display = 'block'; let n = 0, sum = 0, work = 0, worst = 0;
+  return (ms, js) => { n++; sum += ms; work += js; worst = Math.max(worst, ms); if (sum < 500) return; box.textContent = `${(sum / n).toFixed(1)} ms  js ${(work / n).toFixed(1)}  max ${worst.toFixed(0)}  ${Math.round(beat.hz || 60)} Hz  niveau ${stage.pace.level}  ${stage.w}>${stage.canvas.width}\n${stage.count.calls} appels  ${Math.round(stage.count.tris / 1000)}k tri  ${(stage.ledger.textures / 1048576).toFixed(0)} Mo`; n = sum = work = worst = 0; };
 }
 
-// On a slow network the Lady comes first: the ten megabytes of the game wait until she is there (three seconds at most). The stone does not keep anybody longer than LONG: what is still on its way then comes behind her.
-const LONG = 8000, after = (ms) => new Promise((ok) => setTimeout(ok, ms)), her = (ui) => { const all = readies(ui).catch(() => {}); all.then(() => eye?.half(0, 1)); return Promise.race([all, after(3000)]); };
-
-// The code itself was lost on the way: begin again when the network is back, three times at most.
-function lost(e) {
-  let n = 9; try { n = +sessionStorage.getItem('veil.lost') || 0; sessionStorage.setItem('veil.lost', n + 1); } catch { /* no memory, no second try */ }
-  if (n > 2 || !/module/i.test(e?.message || '')) return false;
-  const go = () => location.reload(); if (navigator.onLine === false) addEventListener('online', go); else setTimeout(go, 1500 * (n + 1));
-  return true;
-}
-
-// Somebody has a newer game: this page is loaded again, past what the phone and the network remember of it. Twice for the same one, and then he is told.
-function renew(version, code, host) {
-  const k = 'veil.renewed'; try { const [v, n] = (sessionStorage.getItem(k) || '').split(' '); if (v === version && +n >= 2) return false; sessionStorage.setItem(k, `${version} ${v === version ? +n + 1 : 1}`); } catch { if (q.has('new')) return false; }
-  const u = new URL(location.href); u.searchParams.set('new', `${version}-${Date.now().toString(36)}`); u.hash = `${host ? 'h' : 'j'}=${code}`; location.replace(u); return true;
-}
-
-// Playing with somebody: nothing of it is loaded, and nobody is spoken to, before he asks for it or has been asked (src/net). #j=code: he is invited. ?wire=near: two pages of the same phone (tests).
-async function company(ui, game) {
-  const [{ Party, codeOf }, { PartyView }, link] = await Promise.all([import('./net/party.js'), import('./ui/party.js'), import('./net/link.js')]), at = codeOf(location.hash), local = q.get('wire') === 'near';
-  const party = new Party({ tie: (code) => (local ? link.near(code, { lag: num('lag', 0) }) : link.far(code, { relays: q.get('relay')?.split(',') })), game, version: __BUILD__, made: __MADE__, renew }), view = (ui.party = new PartyView(ui, party)); window.PARTY = party;
-  party.on(() => { const h = party.state === 'open' && party.code ? `#h=${party.code}` : null; if (h && location.hash !== h) history.replaceState(null, '', h); });      // loaded again, the page finds its friends again
-  const writes = () => window.GAME?.run.writes(); document.addEventListener('visibilitychange', () => { if (document.hidden) { writes(); party.away(); } else party.back(); }); addEventListener('pagehide', () => { writes(); party.link?.close(); });
-  view.offers = door && left && (!at || at.code === left.party?.code);                       // whoever comes by an invitation to other people has not come back for that life
-  if (at) party.join(at.code, at.host);                                                      // he is at their door before he has chosen anything: the one who has invited him sees him come in
-  addEventListener('hashchange', () => { const to = codeOf(location.hash); if (to && to.code !== party.code) location.reload(); }); return view;          // another invitation, touched while the game was open: the phone only changes the end of the address
-}
-
+// The two words at the bottom: the same place as it was before (the page comes again, and the end of its address says how), and the next one, by the same way as on foot.
+const goes = (how) => { const u = new URL(location.href); u.searchParams.delete('avant'); u.searchParams.delete('lieu'); if (u.search !== location.search) { u.hash = how; location.replace(u); return; } location.hash = how; location.reload(); };
+function tells() { el('where').textContent = PLACES[at].name; }
 async function boot() {
-  window.fetch = patient(); eye?.half(0, 0.6); after(Math.max(0, LONG - performance.now())).then(() => { eye?.half(0, 1); eye?.half(1, 1); });
-  const meta = loadMeta(), own = texts.speak(q.get('lang') || meta.settings.tongue || texts.spoken(navigator.languages)), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound, loud: meta.settings.loud / LOUD, music: meta.settings.music / LOUD });
-  ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
-  ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile)); ui.roads = new Roads(cloud, profile); ui.version = __VERSION__; after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node')) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
-  document.documentElement.lang = own; document.getElementById('sorry').textContent = texts.UI.refuses;
-  const ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
-  if (door) ui.stone = eye?.gone; failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { const guest = /[#&]j=/.test(location.hash), asks = !guest && cloud.asks && cloud.ready().then(() => true, () => false); await met; await eye?.gone; if (window.GAME?.run.life) return; if (asks && (await Promise.race([asks, after(3000)]))) { await ui.gate(); if (window.GAME?.run.life) return; }
-    if (!guest && ui.roads.signed && !ui.roads.named) { await ui.persona(); if (window.GAME?.run.life) return; }          // what the others will read of him (ui/persona.js): once, right after his account. Whoever has been invited is not kept waiting
-    const offers = ui.party ? ui.party.offers : left, how = await ui.title({ ready: failed, kept: offers ? () => (left.party && ui.party ? (ui.party.party.returns(left), true) : false) : null }); if (window.GAME?.run.life) return;
-    if (offers && how === 'back' && !(await failed)) { (await ready).run.comesBack(left); return; }
-    if (how?.day && !(await failed)) { const { run } = await ready; run.co.run(run.again(how)); return; }
-  }          // life: the first of them has begun, and the game knows what to do
-  if (await failed) { ui.close(); document.getElementById('sorry').style.display = 'flex'; return; }
-  (await ready).run.open();
+  el('avant').textContent = FINE ? 'avant' : 'après'; tells();
+  el('avant').onclick = () => goes(`${FINE ? 'avant' : 'apres'}-${at}`);
+  el('next').onclick = () => { const run = game?.run; if (run?.playing && run.state === 'place') run.leave(game.ctx.build.exits[0]); };
+  let game; try { game = await load(); } catch (e) { console.error(e); el('say').textContent = "L'image n'a pas pu se charger. Rechargez la page."; return; }
+  if (still) { el('door').remove(); el('foot').style.display = 'none'; game.run.open(); window.READY = true; return; }
+  el('say').textContent = 'Toucher pour entrer'; el('line').style.opacity = 0; window.READY = true; await new Promise((ok) => el('door').addEventListener('pointerup', ok, { once: true }));
+  game.ctx.audio.unlock?.(); el('door').style.opacity = 0; el('door').style.pointerEvents = 'none'; game.run.open(); loop(game); await wait(1400); el('door').remove();
 }
 boot();

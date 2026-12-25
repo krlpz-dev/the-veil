@@ -2,12 +2,12 @@
 // Down fast (two seconds at most), up slowly, only while the picture is black between two places, and never twice into the same wall. A step down that brings nothing is given back:
 // the brake is then elsewhere (battery saver, a frame that is only allowed 30 pictures a second), and paint is not the price of it.
 export const LEVELS = [
-  { width: 1, out: 2, cast: 1, mist: true },            // as it was painted
-  { width: 1, out: 1.5, cast: 1, mist: true },          // the same painting, laid on fewer pixels of the screen
-  { width: 0.9, out: 1.4, cast: 1, mist: true },
-  { width: 0.8, out: 1.25, cast: 1, mist: true },
-  { width: 0.7, out: 1.1, cast: 2, mist: false },         // cast: the moving shadows are drawn one picture in two, and tremble a little under those who walk
-  { width: 0.6, out: 1, cast: 2, mist: false },
+  { width: 1, out: 2, cast: 1, mist: true, air: 6 },            // as it was painted. air: how many times one looks into the fog on the way to the ground, wet: whether the puddles show what stands there (gfx/fine.js)
+  { width: 1, out: 1.5, cast: 1, mist: true, air: 6 },          // the same painting, laid on fewer pixels of the screen
+  { width: 0.9, out: 1.4, cast: 1, mist: true, air: 5 },
+  { width: 0.8, out: 1.25, cast: 1, mist: true, air: 5, wet: false },
+  { width: 0.7, out: 1.1, cast: 2, mist: false, air: 4, wet: false },         // cast: the moving shadows are drawn one picture in two, and tremble a little under those who walk
+  { width: 0.6, out: 1, cast: 2, mist: false, air: 3, wet: false },
 ];
 const WINDOW = 500, SLOW = 18.4, FAST = 17.4, KEY = 'the-veil.pace';        // milliseconds
 

@@ -41,6 +41,15 @@ vec3 glass(vec3 c, vec2 lean, float wet) {
   r *= uPane.z / w; sky = sky * (1.0 - r.a) + r.rgb * 0.9;
   return mix(c, sky, wet * mix(0.62, 0.93, smoothstep(0.0, 0.8, at.y)));
 }
+#ifdef FINE
+// Rain that has stayed in the hollows: what stands behind it, upside down and out of focus, the more so the farther it is.
+vec3 puddle(vec3 c, vec2 lean, float wet) {
+  vec2 at = gl_FragCoord.xy * uPane.xy, on = vec2(1.0 - at.x - lean.x * 0.06, at.y + lean.y * 0.08); vec4 r = vec4(0.0); float w = 0.0;
+  for (int i = -2; i <= 2; i++) { float k = float(i), g = exp(-k * k * 0.34); r += texture(uGlass, on + vec2(0.0, k * 0.0052)) * g; w += g; }
+  r *= uPane.z / w; vec3 sky = sqrt(max(uSky * 0.42 + uMoon * 0.10, 0.0)) * (1.0 - uDark) * 0.55;
+  return mix(c, sky * (1.0 - r.a) + r.rgb * 0.95, wet * mix(0.42, 0.72, smoothstep(0.0, 0.9, at.y)));       // the more one looks along it, the more it gives back
+}
+#endif
 void main() {
   vec3 p = vPos;
   vec4 zone = texture(uZone, (p.xz - uZoneRect.xy) * uZoneRect.zw);
@@ -119,6 +128,16 @@ ${eye ? '  xz = eyeBend(xz);' : ''}
     alb *= mix(1.0, 0.52, max(wet, 0.55 * smoothstep(level + 0.30, level, h))) * mix(1.18, 0.92, pool); rough = mix(rough, 0.12, wet); ao = mix(ao, zone.r, wet * 0.8); n = normalize(mix(n, vec3(s.x, 1.0, s.y), wet * 0.86));
     alb *= (1.0 + 0.75 * (1.0 - sea) * smoothstep(0.22, 0.03, sd)) * mix(1.0, 0.34, bank);                          // salt on its edge, its own shade under it
   }
+#ifdef FINE
+  float pud = 0.0;
+  if (uDamp > 0.0 && uTide <= 0.0) {
+    vec4 far = texture(uNoise, xz * 0.043 + 0.61); float shore = uPool.z > 0.0 ? smoothstep(1.22, 0.98, length((xz - uPool.xy) / uPool.zw) + (big.a - 0.5) * 0.12) : 0.0;
+    float film = clamp(uDamp * smoothstep(0.30, 0.66, far.g * 0.6 + big.b * 0.4) + shore * 0.9, 0.0, 1.0), level = uDamp * smoothstep(0.49, 0.62, far.r * 0.62 + big.g * 0.38) * 1.08 + shore * 0.25;
+    pud = smoothstep(level + 0.05, level - 0.07, h + (big.a - 0.5) * 0.10) * smoothstep(0.10, 0.30, level) * smoothstep(0.2, 0.9, zone.a);
+    vec2 s = (texture(uNoise, xz * vec2(0.34, 0.52) + vec2(uTime * 0.016, uTime * 0.009)).rg - 0.5) * 0.045;
+    alb *= mix(1.0, 0.62, film) * mix(1.0, 0.45, pud); rough = mix(mix(rough, rough * 0.52, film), 0.17, pud); lean = s + n.xz * 0.05; n = normalize(mix(n, vec3(s.x, 1.0, s.y), pud * 0.9)); ao = mix(ao, zone.r, pud * 0.7);
+  }
+#endif
 ${blood ? '  bloodOn(xz, alb, n, rough, spec);' : ''}
   float light = 1.0;
 ${eye ? '  eyeOn(p.xz, alb, n, light);' : ''}
@@ -128,6 +147,9 @@ ${eye ? '  eyeOn(p.xz, alb, n, light);' : ''}
   c *= light * mix(0.4, 1.0, inside);
   c = finish(c, p, gl_FragCoord.xy) * lip;
   if (wet > 0.0) c = glass(c, lean, wet);
+#ifdef FINE
+  if (pud > 0.01) c = puddle(c, lean, pud);
+#endif
   if (uVein.z + uVeil > 0.0) c *= 1.0 - vein(xz, big);
   gl_FragColor = vec4(c, 1.0);
 }`;

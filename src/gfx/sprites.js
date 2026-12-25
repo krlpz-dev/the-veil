@@ -118,6 +118,10 @@ ${blood ? '  if (up < 0.16) { vec3 nn = n, st = alb; bloodOn(vPos.xz, st, nn, ro
   vec3 at = vPos; if (gSpan.x + gSpan.y > 0.0) { float over = max(at.y - vMisc.z, 0.0); at.y -= over; at.z -= over * COSP / SINP; }      // what is painted higher than a low thing is lies further back, on top of it
   vec3 lit3 = shade(alb, n, at, clamp(rough - spec, 0.1, 1.0), 0.0, foot * mix(0.45, 1.0, inside), thick);
   lit3 *= mix(0.45, 1.0, inside);
+#ifdef FINE
+  // the panes: the moon stands behind them, and they burn with it
+  if (uGlassK > 0.0) { float hi = max(c.r, max(c.g, c.b)), sat = (hi - min(c.r, min(c.g, c.b))) / max(hi, 0.001); lit3 += c.rgb * smoothstep(0.42, 0.62, sat) * smoothstep(0.6, 1.1, up) * step(2.5, vMisc.z) * breathes(landsAt(vPos)) * vec3(2.7, 2.9, 3.3) * (1.0 - uDark); }
+#endif
   if (own > 0.0) lit3 = mix(lit3, c.rgb * vec3(0.96, 1.02, 1.0) * mix(0.42, 1.5, smoothstep(0.05, 1.1, up)), own);     // her feet are already in the night
   gl_FragColor = vec4(finish(lit3, vPos, gl_FragCoord.xy), 1.0);
 }`;

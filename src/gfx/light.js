@@ -1,4 +1,5 @@
 import { Vector2, Vector3, Vector4, DataTexture, RGBAFormat, FloatType, NearestFilter } from 'three';
+import { FINE } from './fineflag.js';
 
 // The night. One lighting function for every material of the game.
 //
@@ -60,6 +61,15 @@ export const lightUniforms = {
   uSnow: { value: 0 },                               // how much snow lies on what looks at the sky, 0 to 1
   uPale: { value: 0 },                               // how pale the walls are, 0 to 1: the hall of the scholars
   uEnds: { value: new Vector4(0, 0, 0, 0) },         // under the ground, the light stops there: north end z, south end z, metres it takes (0: nowhere)
+  // The graphic trial (gfx/fine.js). All of it is still while FINE is false.
+  uKey: { value: new Vector3() },                    // what comes straight from the moon, colour x strength
+  uFall: { value: new Vector4(0.9, 0.6, 0, 0) },     // where a shadow goes: metres xz for each metre of height; z: how much the light breathes; w: 1 when there is a map
+  uMoonMap: { value: NO_CAST },                      // the place seen along the moon, laid on the ground: what stands in its way under 1 m, from 1 to 3 m, and higher
+  uMoonRect: { value: new Vector4(0, 0, 1, 1) },     // corner xz, 1 / size
+  uGlassMap: { value: NO_CAST },                     // the colour of the panes it goes through, laid down in the same way
+  uGlassK: { value: 0 },                             // how strong that is, 0: there is no window
+  uDamp: { value: 0 },                               // how wet the ground is, 0 to 1
+  uPool: { value: new Vector4(0, 0, 0, 0) },         // the water that throws its light around: centre xz, half axes (0: none)
   uPit: { value: array(2, () => new Vector4(0, 0, 0, 0)) },                 // what black magic opens in the ground: centre xz, radius (0: none), where in its own noise
 };
 
@@ -87,6 +97,7 @@ export function gale(g, x, z) {
 }
 
 export const LIGHT_GLSL = /* glsl */`
+${FINE ? '#define FINE' : ''}
 #define FIRES ${MAX_FIRES}
 uniform vec3 uGazePos, uGazeCol, uSky, uUnder, uMoon, uMoonDir, uFog, uFocus, uView;
 uniform vec2 uGazeAim;
@@ -100,6 +111,9 @@ uniform float uFireRow[FIRES];
 uniform highp sampler2D uPolar, uPolarFire;
 uniform sampler2D uCast;
 uniform vec4 uCastW, uCastF;
+#ifdef FINE
+uniform sampler2D uMoonMap, uGlassMap;
+#endif
 #ifdef LIT_GROUND
 uniform sampler2D uFireMap; uniform vec4 uFireRect, uFireChan[FIRES];
 #endif
@@ -121,6 +135,32 @@ vec4 gCast = vec4(0.0);   // what shade() has read in uCast: bodies, fire, walls
 vec4 gFires = vec4(-1.0); // and in uFireMap, once for all the fires
 #endif
 
+#ifdef FINE
+uniform vec3 uKey; uniform vec4 uFall, uMoonRect, uPool; uniform float uGlassK, uDamp;
+// Clouds go by, high up and slowly: the light of the moon is never twice the same. No texture: it is asked for everywhere, and in the air.
+float breathes(vec2 g) {
+  vec2 q = g * 0.16 + vec2(uTime * 0.045, uTime * 0.021); float a = sin(q.x + 1.3 * sin(q.y * 0.7 + 0.4)) + 0.7 * sin(q.y * 1.3 - q.x * 0.6 + 1.9 + 0.8 * sin(q.x * 1.7)) + 0.35 * sin(q.x * 2.9 + q.y * 2.3);
+  return mix(1.0, 0.30 + 0.85 * smoothstep(-1.2, 1.1, a), uFall.z);
+}
+vec2 landsAt(vec3 p) { return p.xz + uFall.xy * max(p.y, 0.0); }
+#ifndef LIT_PLAIN
+// Part of the moon that reaches p. What stands in the same slice of height as p is left out: a painted thing does not lie in its own shadow.
+float moonVis(vec3 p) {
+  if (uFall.w < 0.5) return 1.0;
+  vec2 g = landsAt(p); vec4 m = textureLod(uMoonMap, (g + sin(uTime * vec2(0.7, 0.9) + g.yx * 0.8) * 0.035 - uMoonRect.xy) * uMoonRect.zw, 0.0);
+  vec3 k = 1.0 - m.rgb * vec3(1.0 - smoothstep(0.02, 0.30, p.y), 1.0 - smoothstep(0.55, 1.0, p.y), 1.0 - smoothstep(2.2, 3.0, p.y)) * vec3(0.94);
+  return k.x * k.y * k.z;
+}
+vec3 panes(vec3 p) { return uGlassK <= 0.0 || p.y > 3.2 ? vec3(0.0) : textureLod(uGlassMap, (landsAt(p) - uMoonRect.xy) * uMoonRect.zw, 0.0).rgb * uGlassK * (1.0 - smoothstep(2.0, 3.2, p.y)); }
+#endif
+// What moving water throws on all that stands round it: a net of light, drawn by arithmetic.
+float nearWater(vec3 p) { if (uPool.z <= 0.0) return 0.0; vec2 q = (p.xz - uPool.xy) / uPool.zw; return smoothstep(1.75, 0.80, length(q)) * exp(-max(p.y, 0.0) * 0.55); }
+float net(vec3 p) {
+  vec2 q = (p.xz + vec2(p.y * 0.9, -p.y * 0.7)) * 1.55, i = q; float t = uTime * 0.42, c = 0.0;
+  for (int n = 0; n < 3; n++) { float a = t * (1.0 - 0.29 * float(n)); i = q + vec2(cos(a - i.x) + sin(a + i.y), sin(a - i.y) + cos(a + i.x)); c += 1.0 / length(vec2(1.0 / (sin(i.x + a) + 1.0001), 1.0 / (cos(i.y + a) + 1.0001)) + 1e-3); }
+  c *= 0.3333; return pow(clamp(c, 0.0, 1.4), 5.0);
+}
+#endif
 // Ordered 8x8 pattern, 0..1.
 float bayer2(vec2 a) { a = floor(a); return fract(a.x * 0.5 + a.y * a.y * 0.75); }
 float bayer4(vec2 a) { return bayer2(a * 0.5) * 0.25 + bayer2(a); }
@@ -228,6 +268,7 @@ float behindDoor(vec2 p) {
   return k;
 }
 // albedo: linear. n: world normal. ao: 0..1. thick: 0 stone .. 1 leaf (how much light goes through).
+#ifndef FINE
 vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, float thick) {
 #ifdef LIT_GROUND
   if (uCastW.w > 0.5) gCast = texture(uCast, castUv(uGazePos, wpos, uCastW));
@@ -276,6 +317,72 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
   sum += warm;
   return sum * behindDoor(wpos.xz);
 }
+#else
+// The same night, modelled further. Its light comes from one side and from behind, and what stands there stops it; surfaces shine by how rough they are and by how much they turn away from us; leaves, cloth and flesh let some of it through.
+vec4 surface(vec3 n, vec3 l, float rough, float thick, vec3 f0) {             // rgb: diffuse, a: how much of f0 comes back
+  float nl = dot(n, l), w = gWrap + thick * 0.45; vec3 d = vec3(clamp((nl + w) / (1.0 + w), 0.0, 1.0));
+#ifdef LIT_ACTOR
+  d = mix(clamp((nl + vec3(0.42, 0.16, 0.08)) / (1.0 + vec3(0.42, 0.16, 0.08)), 0.0, 1.0), d, step(0.01, gWrap)) * mix(1.0, 0.92, gKey);       // red goes farther under the skin than the rest
+#endif
+  d += thick * (0.30 + 0.70 * pow(clamp(dot(-l, uView) * 0.5 + 0.62, 0.0, 1.0), 3.0)) * clamp(0.35 - nl, 0.0, 1.0) * vec3(0.95, 1.05, 0.55);
+  vec3 h = normalize(l + uView); float r = max(rough, 0.16), a = r * r, nh = clamp(dot(n, h), 0.0, 1.0), lh = clamp(dot(l, h), 0.0, 1.0), q = nh * nh * (a * a - 1.0) + 1.0001;
+  return vec4(d, min(a * a / (q * q * max(0.1, lh * lh) * (r * 4.0 + 2.0)), 9.0) * smoothstep(-0.02, 0.18, nl));
+}
+vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, float thick) {
+#ifdef LIT_GROUND
+  if (uCastW.w > 0.5) gCast = texture(uCast, castUv(uGazePos, wpos, uCastW));
+  gCast.ra *= gBody; albedo *= 1.0 - gCast.a * 0.4; ao *= 1.0 - gCast.a * 0.45;
+#endif
+  float turned = 1.0 - clamp(dot(n, uView), 0.0, 1.0), t2 = turned * turned, fres = t2 * t2 * turned, awake = 1.0 - uDark;
+  vec3 dif = albedo * (1.0 - metal * 0.75), f0 = mix(vec3(0.045), albedo * 2.2, metal), F = f0 + (1.0 - f0) * fres * (1.0 - rough * 0.75), l; F *= 0.9;
+  vec3 sum = dif * ambient(n, ao) * vec3(0.74, 0.76, 0.80), warm = vec3(0.0); float d2, heat = 0.0;
+  // the moon itself, cut out by all that stands before it
+#ifndef LIT_PLAIN
+  if (uKey.b > 0.0 && uDark < 1.0) {
+    float v = moonVis(wpos) * breathes(landsAt(wpos)); l = normalize(vec3(-uFall.x, 1.0, -uFall.y));
+#ifdef LIT_GROUND
+    v *= 1.0 - gCast.r * 0.72;
+#endif
+    vec4 k = surface(n, l, rough, thick, F); vec3 key = uKey * v * awake;
+    sum += (dif * k.rgb * mix(ao, 1.0, 0.25) + F * k.a * ao) * key;
+#ifndef LIT_GROUND
+    sum += key * (0.018 + albedo * 0.55) * t2 * smoothstep(-0.25, 0.65, dot(n, l)) * ao;                                           // the edge that turns towards it
+#endif
+    if (uGlassK > 0.0) { vec3 g = panes(wpos) * awake; sum += (dif * mix(k.rgb, vec3(1.0), 0.45) + F * k.a * 0.6) * g; }
+  }
+#endif
+  float open = shaft(wpos); if (open > 0.0) sum += dif * (uMoon + uWell) * open * smoothstep(-0.05, 0.9, dot(n, BEAM)) * mix(ao, 1.0, 0.3) * awake;
+  vec3 red = mix(vec3(dot(dif, vec3(0.3, 0.5, 0.2))), dif, 0.7);
+  for (int i = 0; i < FIRES; i++) {
+    l = uFirePos[i].xyz - wpos; d2 = dot(l, l); float r = uFirePos[i].w;
+    if (d2 < r * r) {
+      float f = fireFall(d2, r) * fireVis(i, wpos) * awake; l.y += 0.35; l = normalize(l); vec4 k = surface(n, l, rough, thick, F);
+#ifdef LIT_ACTOR
+      gEdge += uFireCol[i] * f * clamp(dot(n, l) * 1.3 - 0.1, 0.0, 1.0);
+#endif
+      warm += (red * k.rgb * mix(ao, 1.0, 0.35) + F * k.a * ao) * uFireCol[i] * f; heat += f * uFireCol[i].r;
+    }
+  }
+  l = uGazePos - wpos; float a = gazeFall(l);
+  if (a > 0.002) {
+    l.y += 0.3; vec4 k = surface(n, normalize(l), rough, thick, F); float vis = gazeVis(wpos);
+#ifndef LIT_ACTOR
+    sum *= 1.0 - 0.42 * (1.0 - vis) * smoothstep(0.0, 0.5, a);
+#endif
+    a *= gGaze * vis * (1.0 - 0.62 * clamp(heat * 0.7, 0.0, 1.0));
+#ifdef LIT_ACTOR
+    float shine = min(a, 1.2);
+#else
+    float shine = a;
+#endif
+    sum += (dif * k.rgb * mix(ao, 1.0, 0.35) * a + F * k.a * ao * shine) * mix(uGazeCol, vec3(0.72, 0.95, 0.66), gOwn * 0.7);
+  }
+  sum += warm;
+  float w = nearWater(wpos); if (w > 0.01) sum *= 1.0 + w * (net(wpos) * 1.7 - 0.18);
+  sum /= 1.0 + 0.55 * max(max(sum.r, max(sum.g, sum.b)) - 0.55, 0.0);                                                                  // nothing beside a flame turns white
+  return sum * behindDoor(wpos.xz);
+}
+#endif
 
 // All the light arriving at a point, whatever the direction: for particles, mist, drops.
 vec3 lightAt(vec3 wpos) {

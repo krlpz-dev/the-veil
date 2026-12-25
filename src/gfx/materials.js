@@ -187,6 +187,12 @@ void main() {
   rim *= 1.0 - 0.6 * wool;
 #endif
   c += uRim * rim * (cold * clamp(dot(N, left) * 1.5 - 0.15, 0.0, 1.0) * (1.0 - uDark) + uGazeCol * fall * 0.35 * clamp(dot(N, lw * inversesqrt(d2 + 1e-4)) * 1.3 - 0.1, 0.0, 1.0) + gEdge * 0.3) * (0.32 + alb * 2.0);
+#ifdef FINE
+  {                                                                       // what turns away from us gives back the light that comes from behind: thin on cloth, sharp on steel
+    float f = turn * turn * turn * (1.0 - 0.6 * rough) * round_, v = moonVis(vPos) * breathes(landsAt(vPos)); vec3 k = normalize(vec3(-uFall.x, 1.0, -uFall.y));
+    c += uKey * v * (1.0 - uDark) * f * smoothstep(-0.35, 0.55, dot(N, k)) * (0.42 + alb * 3.0) + panes(vPos) * f * 0.30 + gEdge * f * 0.22;
+  }
+#endif
 #ifdef SEGMENTS
   // what lives and wants you (uRim over 1): the night lies on its head and shoulders, whatever the ground is
   if (uRim > 1.01) c += cold * (uRim - 1.0) * (1.0 - uDark) * smoothstep(0.25, 0.95, dot(n, normalize(left + vec3(0.0, 0.9, 0.0)))) * (0.055 + alb * 2.6) * low * (1.0 - vCap);

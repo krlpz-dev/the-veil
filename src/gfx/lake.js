@@ -5,6 +5,7 @@ import { SIN, COS } from './camera.js';
 import { BIOMES } from '../data/biomes.js';
 import { lightUniforms, LIGHT_GLSL } from './light.js';
 import { Mirror, GLASS, RINGS } from './mirror.js';
+import { FINE } from './fineflag.js';
 
 // Black water in the forest, and the White Lady who stands on it. Both are there only where the place has a lake (zone.lake, src/world/lac.js).
 //   stage.lake.brings()            her picture, asked for before one sees her
@@ -88,6 +89,37 @@ ${MOVES}
   float alpha = smoothstep(0.10, -0.42, d) * 0.965; gl_FragColor = vec4(o * alpha, alpha);
 }`;
 
+// The same water as WATER, for the graphic trial: it gives back what truly stands round it, its bed shows near the shore, and there is something in it that is not in the sky.
+const POND = /* glsl */`
+${FACE}
+uniform sampler2D uGlass; uniform vec3 uPane;
+${LADY_GLSL}
+void main() {
+${MOVES}
+  float deep = smoothstep(0.05, 2.1, -d); vec2 at = gl_FragCoord.xy * uPane.xy, on = vec2(1.0 - at.x - s.x * 0.075, at.y + s.y * 0.10); vec4 r = vec4(0.0); float w = 0.0, soft = 0.0024 + 0.0040 * deep;
+  for (int i = -2; i <= 2; i++) { float k = float(i), g = exp(-k * k * 0.32); r += texture(uGlass, on + vec2(s.x * k * 0.012, k * soft)) * g; w += g; }
+  r *= uPane.z / w; vec3 seen = r.rgb / max(r.a, 0.02); seen = -log(1.0 - min(seen * seen * (0.55 + 0.45 * seen), 0.96)) / 1.12;         // back to light
+  // the sky: no more than a little less black between the trees
+  vec2 q = vec2((at.x - 0.5) * uPane.y / uPane.x, at.y - 0.5) + vec2(s.x, s.y) * 0.11; float cloud = texture(uNoise, q * vec2(0.55, 0.9) + vec2(t * 0.0016, 0.21)).r * 0.65 + texture(uNoise, q * vec2(1.6, 2.7) + vec2(t * 0.0031, 0.0)).g * 0.35;
+  vec3 sky = (uSky * 0.20 + uMoon * 0.13) * (0.35 + 1.5 * smoothstep(0.38, 0.72, cloud));
+  // a black sun. Nobody who looks up sees it; it is as far as the moon is, and it stays where it is while he walks
+  vec2 e = q - vec2(0.045, 0.165); float l = length(e), ang = atan(e.y, e.x), R = 0.040, rays = texture(uNoise, vec2(ang * 0.31831, t * 0.004)).b * 0.6 + texture(uNoise, vec2(ang * 0.95493 + 0.3, 0.5 - t * 0.006)).a * 0.4;
+  float disc = smoothstep(R + 0.0025, R - 0.005, l), out_ = max(l - R, 0.0), ring = exp(-out_ * 210.0) * (0.75 + 0.5 * rays) + exp(-out_ * 30.0) * 0.22 * smoothstep(0.30, 0.72, rays);
+  sky = sky * (1.0 - disc * 0.96) * (1.0 - 0.55 * exp(-out_ * 22.0)) + vec3(0.80, 0.90, 0.96) * ring * (1.0 - disc) * 0.46 * smoothstep(0.20, 0.55, cloud + 0.15);
+  float F = 0.34 + 0.66 * pow(1.0 - clamp(dot(normalize(vec3(s.x * 1.6, 1.0, s.y * 1.6)), uView), 0.0, 1.0), 2.4); vec3 c = mix(sky, seen, min(r.a, 1.0)) * mix(0.45, 1.0, deep) * (0.62 + F * 0.75);
+  // the way of the moon on it, broken by the swell, and the crest of the rings
+  vec3 n = normalize(vec3(s.x * 3.4, 1.0, s.y * 3.4)), key = uKey * moonVis(vPos) * breathes(p); float g = pow(max(dot(n, normalize(normalize(vec3(-uFall.x, 1.0, -uFall.y)) + uView)), 0.0), 220.0);
+  c += key * (g * 0.45 + crest * 0.13) + uGazeCol * uGazeInt * crest * 0.05;
+  for (int i = 0; i < FIRES; i++) { vec4 f = uFirePos[i]; if (f.w <= 0.0) continue; vec2 v = p - f.xz + s * 3.0; c += uFireCol[i] * exp(-v.x * v.x * 2.6) * smoothstep(-0.2, 0.7, v.y) * smoothstep(f.w * 0.8, 0.3, v.y) * 0.045; }
+  if (uLady.z > 0.0) {
+    vec2 v = p - uLady.xy + s * vec2(2.2, 1.3) * smoothstep(0.0, 1.6, p.y - uLady.y); float up = v.y * ${SIN.toFixed(5)}; vec4 h = her(vec2(v.x, up), 1.0 + up * 1.4);
+    c = mix(c, h.rgb * h.rgb * vec3(0.62, 0.74, 0.76) * 0.42, h.a * uLady.z * 0.80 * (1.0 - 0.45 * up / ${TALL.toFixed(3)}));
+  }
+  float foot = uCastW.w > 0.5 ? texture(uCast, castUv(uGazePos, vPos, uCastW)).a : 0.0; c *= 1.0 - 0.5 * foot; c *= 1.0 - uDark;
+  float line = smoothstep(0.07, 0.0, abs(d + 0.05 + (n0.g - 0.5) * 0.05)) * smoothstep(0.45, 0.75, texture(uNoise, p * 0.9 + t * 0.012).b); c += (key * 0.5 + uSky) * line * 0.16;
+  float alpha = smoothstep(0.10, -0.10, d) * mix(0.42, 0.985, smoothstep(0.0, 1.35, -d)); gl_FragColor = vec4(finish(c, vPos, gl_FragCoord.xy) * alpha, alpha);
+}`;
+
 // Water full of lime: it hides its bottom at an arm's length, and gives back all the light that falls on it. A flight of steps can go on under it (zone.lake.stairs, tools/env_steps.py).
 const UP = 0.3256, DOWN = 0.1769;                                             // of the width of the flight: how far its picture goes above the foot of the dry one, and below
 const MILK = /* glsl */`
@@ -126,10 +158,10 @@ export class Lake {
     this.stage = stage; this.next = 0; this.lady = { x: 0, z: 0, k: 0, sinks: 0 };
     this.uniforms = { ...lightUniforms, uNoise: { value: null }, uLake: { value: new Vector4(0, 0, 1, 1) }, uWaves: { value: new Vector2() }, ...GLASS, uHer: { value: dataTexture(new Uint8Array(4), 1, 1) }, uLady: { value: new Vector4() }, uDrowned: { value: dataTexture(new Uint8Array(4), 1, 1) }, uStairs: { value: new Vector3() } }; this.mirror = new Mirror(stage);
     const make = (fragmentShader, o) => new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader, transparent: true, depthWrite: false, side: 2, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, ...o });
-    this.water = make(WATER); this.black = make(BLACK); this.milk = make(MILK); this.mesh = new Mesh(quad(), this.water); this.her = new Mesh(quad(), make(HER)); this.mesh.name = 'lake'; this.her.name = 'white lady'; this.mesh.renderOrder = 2; this.her.renderOrder = 3; for (const m of [this.mesh, this.her]) { m.frustumCulled = false; m.visible = false; }
+    this.water = make(FINE ? POND : WATER); this.black = make(BLACK); this.milk = make(MILK); this.mesh = new Mesh(quad(), this.water); this.her = new Mesh(quad(), make(HER)); this.mesh.name = 'lake'; this.her.name = 'white lady'; this.mesh.renderOrder = 2; this.her.renderOrder = 3; for (const m of [this.mesh, this.her]) { m.frustumCulled = false; m.visible = false; }
   }
   build(zone, kit) {
-    const l = zone.lake, u = this.uniforms; this.mesh.visible = !!l; this.lady = { x: 0, z: 0, k: 0, sinks: 0 }; this.her.visible = false; for (const q of u.uRing.value) q.set(0, 0, 0, 0); this.mirror.build(l, !!BIOMES[zone.biome]?.tide); if (!l) return; this.mesh.material = l.milk ? this.milk : l.mirror ? this.black : this.water;
+    const l = zone.lake, u = this.uniforms; this.mesh.visible = !!l; this.lady = { x: 0, z: 0, k: 0, sinks: 0 }; this.her.visible = false; for (const q of u.uRing.value) q.set(0, 0, 0, 0); this.mirror.build(l, !!BIOMES[zone.biome]?.tide, zone.pictures || zone.biome); if (!l) return; this.mesh.material = l.milk ? this.milk : l.mirror ? this.black : this.water;
     u.uNoise.value = kit.noise; u.uLake.value.set(l.x, l.z, l.rx, l.rz); u.uWaves.value.set(l.a, l.b); const w = l.rx * 1.2, h = l.rz * 1.2; this.lays(this.mesh, [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, z]) => [l.x + x, 0.008, l.z + z])); if (l.stairs) this.sinks(l.stairs); else u.uStairs.value.set(0, 0, 0); if (!l.mirror && !l.milk) this.brings();
   }
   // The steps under the water: without their picture there is only the water.
