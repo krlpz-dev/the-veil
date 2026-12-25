@@ -13,6 +13,7 @@ from ui_worn import OUT, WEAR, things
 
 ARMS = {'arms': {'scie': 560, 'capitaine': 880, 'chasse': 690}}
 SMALL = ['voile_dame', 'hanap', 'ordre', 'trousse']                    # things.png, three to a row; the last two are not used
+WEAR += SMALL + ['outre']
 LIKE = {'capitaine_cuirasse': 'demi', 'cle_pavillon': 'cle'}            # they look like something that is already painted
 
 

@@ -5,7 +5,7 @@ import { lerp } from '../core/mathx.js';
 import { shape } from './shapes.js';
 
 export const HEAD = [0.708, -0.559];                                          // metres, from the middle of a heap to its rod
-const STEPS = [1.5, 1.32], FROM = [0.75, -1.75], OUT = 2.4, NEAR = 0.62, EARTH = { foret: 1, village: 0, falaises: 1, crypte: 1, cavernes: 1, greve: 0, camp: 0, ruines: 2, cour: 2 };         // from one to the next, in a row and from row to row; where the first of them is; how far into the woods; how thick one is; the bare earth of each country
+const STEPS = [1.5, 1.32], FROM = [0.75, -1.75], OUT = 2.4, NEAR = 0.62, EARTH = { foret: 1, village: 0, falaises: 1, crypte: 1, cavernes: 1, greve: 0, camp: 0, domaine: 0, ruines: 2, cour: 2 };         // from one to the next, in a row and from row to row; where the first of them is; how far into the woods; how thick one is; the bare earth of each country
 
 export function buries(d, x, z, { flip = false, small = false, rod = true, s = 1 } = {}) {
   const k = flip ? -1 : 1, how = { force: true, soft: true, exact: true, rot: 0 }; d.put(small ? 'mound_b' : 'mound', x, z, { s, flip, ...how }); d.splat.dab(x, z + 0.05, 1.05 * s, EARTH[d.node.biome] ?? 1, 0.85, d.noise, 1.3, k * -0.5);

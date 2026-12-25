@@ -2,6 +2,7 @@ import { Mesh, BufferGeometry, BufferAttribute, ShaderMaterial, Vector3, CustomB
 import { lightUniforms, LIGHT_GLSL, SPRAYED } from './light.js';
 import { makeRng, hash } from '../core/rng.js';
 import { clamp } from '../core/mathx.js';
+import { BIOMES } from '../data/biomes.js';
 import { stands } from '../world/relief.js';
 
 // Walls, arches and the sides of the floating ground: one mesh, one draw call, built once per place.
@@ -65,6 +66,7 @@ function resample(path, closed, size) {
 function buildWall(B, w, scale) {
   const rng = makeRng(hash(w.seed || 1, 77)), pts = resample(w.path, w.closed, 0.44), n = pts.length - 1, t = w.t;
   if (n < 1) return;
+  const leaf = scale.leaf && !w.built, crest = scale.leaf && w.built ? CLIFF : TOP, plain = scale.leaf && w.built;                 // leaf: a hedge, cut level, all of one piece. built: a real wall in a country of hedges (data/biomes.js)
   const ruin = clamp(w.ruin || 0), rows = t > 0.42 ? 2 : 1, H = [];
   const waves = [rng.range(0, 6), rng.range(0, 6), rng.range(0, 6)], { cut, faces = [] } = w;     // cut: how high each side of the path is drawn, from its beginning to its end; the stones go down by steps
   for (let i = 0; i < n; i++) {
@@ -76,7 +78,7 @@ function buildWall(B, w, scale) {
         h -= w.h * ruin * clamp(fall) * 0.85 + (rng.chance(0.35 * ruin + 0.1) ? COURSE * rng.int(1, 2) : 0) + (r && rng.chance(0.4) ? COURSE : 0);
         h = Math.max(COURSE * (rng.chance(0.5) ? 1 : 2), Math.round(h / COURSE) * COURSE);
       }
-      col.push(h + rng.range(-0.018, 0.018));
+      col.push(leaf ? h : h + rng.range(-0.018, 0.018));
     }
     H.push(col);
   }
@@ -89,16 +91,16 @@ function buildWall(B, w, scale) {
   for (let i = 0; i < n; i++) {
     const a = pts[i], b = pts[i + 1], dir = norm(b.x - a.x, 0, b.z - a.z), side = [-dir[2], 0, dir[0]], face1 = faces[a.side];     // face1: { u, v, plain }: the painting begins there, or it is the other one
     for (let r = 0; r < rows; r++) {
-      const h = H[i][r], A = at(i, r), Bp = at(i + 1, r), D = at(i, r + 1), C = at(i + 1, r + 1), tone = rng.range(0.82, 1.16);
+      const h = H[i][r], A = at(i, r), Bp = at(i + 1, r), D = at(i, r + 1), C = at(i + 1, r + 1), tone = leaf ? 1.5 : rng.range(0.82, 1.16);
       // top, slightly tilted like a stone that has moved
-      const tx = rng.range(-0.05, 0.05) + rng.range(-0.05, 0.05) * ruin, tz = rng.range(-0.05, 0.05), nt = norm(tx, 1, tz), v0 = r * (t / rows);
+      const tx = rng.range(-0.05, 0.05) + rng.range(-0.05, 0.05) * ruin, tz = rng.range(-0.05, 0.05), nt = leaf ? [0, 1, 0] : norm(tx, 1, tz), v0 = r * (t / rows);
       B.quad([A[0], h, A[1]], [D[0], h, D[1]], [C[0], h, C[1]], [Bp[0], h, Bp[1]], nt, dir,
-        [[a.s + u0, v0], [a.s + u0, v0 + t / rows], [b.s + u0, v0 + t / rows], [b.s + u0, v0]].map(([p, q]) => [p / scale.top, q / scale.top]), TOP, tone, [9, 9, 9, 9], [Math.hypot(C[0] - D[0], C[1] - D[1]), t / rows]);
+        [[a.s + u0, v0], [a.s + u0, v0 + t / rows], [b.s + u0, v0 + t / rows], [b.s + u0, v0]].map(([p, q]) => [p / scale.top, q / scale.top]), crest, tone, leaf ? (r ? [0.2, 0.02, 0.02, 0.2] : [0.02, 0.2, 0.2, 0.02]) : [9, 9, 9, 9], leaf ? null : [Math.hypot(C[0] - D[0], C[1] - D[1]), t / rows]);
       // the two long sides (r-1 is the +side neighbour)
       const face = (P, Q, nn, low, flip, line) => {
         if (low >= h - 0.02) return;
         const x0 = P[0], z0 = P[1], x1 = Q[0], z1 = Q[1];
-        const size = face1?.plain ? scale.cliff : scale.wall, sg = flip ? -1 : 1, up = face1?.v || 0, [e0, e1] = face1?.u === undefined ? [along[line][i] + u0, along[line][i + 1] + u0] : [sg * (x0 - face1.u), sg * (x1 - face1.u)], coat = face1?.plain ? CLIFF : WALL;
+        const size = face1?.plain || plain ? scale.cliff : scale.wall, sg = flip ? -1 : 1, up = face1?.v || 0, [e0, e1] = face1?.u === undefined ? [along[line][i] + u0, along[line][i + 1] + u0] : [sg * (x0 - face1.u), sg * (x1 - face1.u)], coat = face1?.plain || plain ? CLIFF : WALL;
         const s0 = e0 / size, s1 = e1 / size, v1 = -(h + up) / size, v2 = -(low + up) / size, tan = flip ? [-dir[0], 0, -dir[2]] : dir;
         const q = flip ? [[-s0, v1], [-s0, v2], [-s1, v2], [-s1, v1]] : [[s0, v1], [s0, v2], [s1, v2], [s1, v1]];
         if (!flip) B.quad([x0, h, z0], [x0, low, z0], [x1, low, z1], [x1, h, z1], nn, tan, q, coat, 1, [0, h - low, h - low, 0]);
@@ -111,7 +113,7 @@ function buildWall(B, w, scale) {
         if (low >= h - 0.02) return;
         const l = t / rows / scale.wall, v1 = -h / scale.wall, v2 = -low / scale.wall, uu = (r * t) / rows / scale.wall + u;
         const tan = nn[2] === 0 && nn[0] === 0 ? [1, 0, 0] : [nn[2], 0, -nn[0]];
-        B.quad([P[0], h, P[1]], [P[0], low, P[1]], [Q[0], low, Q[1]], [Q[0], h, Q[1]], nn, tan, [[uu, v1], [uu, v2], [uu + l, v2], [uu + l, v1]], WALL, 1, [0, h - low, h - low, 0]);
+        B.quad([P[0], h, P[1]], [P[0], low, P[1]], [Q[0], low, Q[1]], [Q[0], h, Q[1]], nn, tan, [[uu, v1], [uu, v2], [uu + l, v2], [uu + l, v1]], plain ? CLIFF : WALL, 1, [0, h - low, h - low, 0]);
       };
       end(D, A, [-dir[0], 0, -dir[2]], hAt(i - 1, r), 0.13);
       end(Bp, C, dir, hAt(i + 1, r), 0.57);
@@ -338,7 +340,7 @@ export class Masonry {
     for (const m of [this.mesh, this.cliffs]) { m.frustumCulled = false; m.visible = false; }
   }
   build(zone, kit) {
-    const walls = new Builder(), rock = new Builder(), scale = kit.stoneScale(zone.biome); this.land = zone.biome;
+    const walls = new Builder(), rock = new Builder(), scale = { ...kit.stoneScale(zone.biome), leaf: BIOMES[zone.biome]?.stones?.[0] === 'hedge' }; this.land = zone.biome;
     if (zone.floor && zone.floor.abyss) buildCliffs(rock, zone.floor.polys, scale, zone.relief);
     for (const w of zone.walls || []) if (w.path && w.path.length > 1) { if (solid(w)) buildTower(walls, w, scale); else buildWall(walls, w, scale); }
     for (const a of zone.arches || []) buildArch(walls, a, scale);

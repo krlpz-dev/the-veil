@@ -4,7 +4,7 @@ export const KINDS = ['solitude', 'meute', 'embuscade', 'silence'];
 // Where there can be one, and what one sees of it from above: [the painting, what is under it].
 export const DOORS = {
   foret: [['cave', 'gouffre'], ['trapdoor', 'souterrain']], village: [['cellar_open', 'cellier'], ['trapdoor', 'cellier']], ruines: [['stairs_down', 'tombeau'], ['trapdoor', 'souterrain']],
-  falaises: [['cave', 'gouffre']], greve: [['stairs_down', 'gouffre']], crypte: [['stairs_down', 'tombeau']], cavernes: [['rock_hole', 'gouffre']], camp: [['trapdoor', 'souterrain']], cour: [['trapdoor', 'souterrain'], ['stairs_down', 'tombeau']],
+  falaises: [['cave', 'gouffre']], greve: [['stairs_down', 'gouffre']], crypte: [['stairs_down', 'tombeau']], cavernes: [['rock_hole', 'gouffre']], camp: [['trapdoor', 'souterrain']], domaine: [['trapdoor', 'cellier']], cour: [['trapdoor', 'souterrain'], ['stairs_down', 'tombeau']],
 };
 // skin: the country whose stones it has, and the scene (its page in the grimoire).
 export const SKINS = { cellier: 'crypte', souterrain: 'crypte', tombeau: 'crypte', gouffre: 'cavernes' };

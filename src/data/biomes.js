@@ -66,6 +66,14 @@ export const BIOMES = {
     dust: [0.28, 0.25, 0.21],
     air: { kind: 'banner', color: [0.045, 0.014, 0.013], into: 0.85, out: 1.25, whole: true }, ambience: 'amb_ruins', step: 'step_grass',
   },
+  // The park of the Nobles. Everything in it is straight, and black; what they walk on was brought there by cart. Here and there, a lamp that somebody still lights.
+  domaine: {
+    ground: ['turf', 'leaves', 'shingle', 'flags'], stones: ['hedge', 'hedgetop', 'wall'], soft: true,
+    abyss: false,
+    sky: [0.07, 0.082, 0.094], under: [0.026, 0.031, 0.031], moon: [0.135, 0.158, 0.19], fog: [0.048, 0.06, 0.062], mist: 0.42, night: 1.7, hue: [0.98, 1.02, 0.98], glow: 1,
+    dust: [0.27, 0.26, 0.23], leaves: 2,
+    air: { kind: 'thicket', color: [0.030, 0.040, 0.030], into: 0.85, out: 1.2, whole: true }, ambience: 'amb_forest', step: 'step_grass',
+  },
   ruines: {
     ground: ['flags', 'grass', 'dirt', 'leaves'],
     abyss: true,
