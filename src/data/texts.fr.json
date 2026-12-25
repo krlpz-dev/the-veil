@@ -1652,6 +1652,18 @@
     },
     "domaine_billet": {
       "lines": []
+    },
+    "feu_bivouac": {
+      "lines": []
+    },
+    "feu_revue": {
+      "lines": []
+    },
+    "feu_pelouse": {
+      "lines": []
+    },
+    "feu_meute": {
+      "lines": []
     }
   },
   "DEEPER": [

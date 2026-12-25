@@ -17,6 +17,7 @@ import { Input } from '../src/core/input.js';
 import { makeRng } from '../src/core/rng.js';
 import { Lines } from '../src/game/lines.js';
 import { planRun, generateZone } from '../src/world/generate.js';
+import { QUESTS } from '../src/data/quests.js';
 import { SIGHTS, DEEPER, ENDING } from '../src/data/texts.js';
 import { SKINS } from '../src/data/dungeons.js';
 import { PLACES } from '../src/data/seldom.js';
@@ -380,7 +381,7 @@ test('a place opens once all it shows is here, and not one moment later', async 
 });
 
 test('what speaks is what stands there: most places are silent, and none speaks for nobody', () => {
-  const rare = new Set(Object.values(PLACES).map((p) => `${p.land}_${p.scene}`)); const FIRES = { foret: ['feu'], camp: ['feu'], domaine: ['feu'], village: ['feu'], falaises: ['feu'], crypte: ['feu'], cavernes: ['feu'], greve: ['feu'], ruines: ['feu'], cour: ['porte', 'barbacane'] }, things = new Set(Object.keys(SCENES).flatMap((b) => Object.keys(SCENES[b]).filter((s) => s !== 'boss' && SCENES[b][s].kinds.length && !FIRES[b].includes(s)).map((s) => `${b}_${s}`))), camps = new Set(Object.keys(SCENES).flatMap((b) => campNames(b)));
+  const rare = new Set([...Object.values(PLACES), ...Object.values(QUESTS).flatMap((q) => q.parts.map((p) => ({ land: q.land, scene: p.scene })))].map((p) => `${p.land}_${p.scene}`)).add('domaine_grille'); const FIRES = { foret: ['feu'], camp: ['feu'], domaine: ['feu'], village: ['feu'], falaises: ['feu'], crypte: ['feu'], cavernes: ['feu'], greve: ['feu'], ruines: ['feu'], cour: ['porte', 'barbacane'] }, things = new Set(Object.keys(SCENES).flatMap((b) => Object.keys(SCENES[b]).filter((s) => s !== 'boss' && SCENES[b][s].kinds.length && !FIRES[b].includes(s)).map((s) => `${b}_${s}`))), camps = new Set(Object.keys(SCENES).flatMap((b) => campNames(b)));
   const under = new Set(Object.entries(SKINS).map(([s, b]) => `${b}_${s}`)); for (const k of under) assert.ok(SIGHTS[k]?.name, 'nobody has looked at ' + k);
   for (const k of things) assert.ok(Array.isArray(SIGHTS[k]?.lines) && SIGHTS[k].name, 'nobody has looked at ' + k); for (const k of Object.keys(SIGHTS)) assert.ok(k === 'feu' || things.has(k) || rare.has(k) || camps.has(k.replace('feu_', '')) || under.has(k), 'about nobody: ' + k); for (const c of camps) assert.ok(SIGHTS['feu_' + c], 'no fire called ' + c);
   let near = 0, said = 0, early = 0;

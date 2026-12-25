@@ -1,4 +1,5 @@
 // The park: what a hedge hides, who comes when the horn is heard, and what lasts several places. The real game, without a picture: see harness.js.
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onFloor } from '../src/world/collide.js';
@@ -50,4 +51,10 @@ test('the game of the five: they look for him on the way, and the gate pays', ()
 
 test('the maze: the cup, the dark, and somebody who follows what he hears', () => {
   const o = park('labyrinthe', { more: { rare: 'labyrinthe', budget: 0 } }), z = o.q.by.maze; assert.equal(z.lamps.length, 6); const r = answers(o, z, 'cup', 'take'); assert.deepEqual(r.given, ['hanap']); assert.equal(z.state, 'taken'); const held = () => o.h.place(o.m.maze.x, o.m.maze.z + 0.4, 0); run(o.g, 7, held); assert.ok(z.him, 'he has come in'); assert.ok(z.out >= 2); const d0 = Math.hypot(z.him.x - o.h.x, z.him.z - o.h.z); let least = d0; run(o.g, 40, () => { held(); least = Math.min(least, Math.hypot(z.him.x - o.h.x, z.him.z - o.h.z)); return least > 1.8; }); assert.ok(least < d0 - 3, `he finds a way through the hedges: ${d0.toFixed(1)} ${least.toFixed(1)}`); o.g.dispose();
+});
+
+test('every painting that a quest asks for is there', () => {
+  const at = (p) => new URL(p, import.meta.url), told = JSON.parse(fs.readFileSync(at('../src/data/scenes.json'), 'utf8')), miss = [];
+  for (const f of fs.readdirSync(at('../src/game/')).filter((n) => n.endsWith('.js'))) for (const [, art] of fs.readFileSync(at('../src/game/' + f), 'utf8').matchAll(/this\.asks\(m, (?:[^,'?]+\? )?'\w+'(?: : '\w+')?, '(\w+)'/g)) if (!told[art] || !fs.existsSync(at(`../public/assets/ui/scene_${art}.webp`))) miss.push(`${f}: ${art}`);
+  assert.deepEqual(miss, []);
 });
