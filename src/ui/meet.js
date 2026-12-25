@@ -8,6 +8,7 @@ import { Word, breaks } from './word.js';
 // Somebody one comes across, or something. A painting that lives, one sentence that says what is there, and two plates. What he has chosen happens before his eyes, one sentence says how it ended, and it goes out by itself.
 //
 //   await ui.meet({ art, line, ways: [{ how, text, cost, short }], ends: { how: line }, chosen, writes })   how, or null: he could not stay. chosen(how): as soon as he has touched it; it can give back how it turns out, when that is not his to choose. writes: what somebody writes who cannot speak
+//     shows: which of his small things he can give away here: the answer is 'shows'. In a talk it is on what is said then
 //     next: { how: { line, ways, ends } }   that answer is not the end: this is said then, and something else is asked. No sentence at the end: it goes out at once
 //   await ui.meet({ art, line, talk: [{ id, says, answers: [{ id, text, to }] }], from, hears })   somebody who speaks. to: what he says then, 'end': nothing more. from: where he begins, the first by default. hears(id): he says this now. Gives back the last answer, or 'heard'. line: only for those who cannot see the painting
 //     art        which painting (scene.js), what happens in it: ACTS
@@ -51,6 +52,18 @@ async function writes(o, text, y) {
   const s = w.el.style; Object.assign(s, { position: 'absolute', left: `${scene.mid.toFixed(1)}px`, top: `${(y * scene.vh).toFixed(1)}px`, transform: 'translate(-50%,-50%) rotate(-1.4deg)', clipPath: 'inset(0 100% 0 0)' }); o.el.append(w.el);
   for (let i = 1; i <= n; i++) { if (text[i - 1] !== ' ') { o.sound('nail', { dur: 0.10 + Math.random() * 0.06, gain: 0.30, rate: 0.55 + Math.random() * 0.25 }); if (i % 2) ui.buzz(5); } const to = i === n ? 0 : 100 * (1 - (breaks(text.slice(0, i), 1e4, 'small').wide + 3) / (all + 6)); s.clipPath = `inset(0 ${to.toFixed(2)}% 0 0)`; await clock.wait(text[i - 1] === ' ' ? 0.12 : 0.07 + Math.random() * 0.06); if (o.over()) return; }
   await clock.wait(0.35);
+}
+
+// He holds out one of his small things, and it is taken. AT: where, on each painting.
+const AT = { coat: [0.42, 0.40], door: [0.50, 0.42], count: [0.50, 0.56], blind: [0.50, 0.70], sews: [0.50, 0.50], graves: [0.46, 0.46], cradle: [0.46, 0.42], ink: [0.46, 0.42] };
+const LONG = { doll: 0.20, horse: 0.17, glove: 0.18, spectacles: 0.13, letter: 0.14, de: 0.10, dent_or: 0.08 };        // how large each of them is in his hand, in heights of the screen
+const LIGHT = { doll: 1.1, letter: 1.1, spectacles: 3 };                         // how bright each of them is there: most are dark, the first two are pale already
+async function shows(o, id) {
+  const { ui, scene, clock } = o, tall = LONG[id] || 0.15, arm = await reaches(o, 0.10), puts = await has(o, arm, id, [164, 74 - 490 * tall], tall), h = puts.h, LIT = LIGHT[id] || 1.5, [X, Y] = AT[scene.id] || [0.5, 0.45]; if (o.over()) return; if (h) h.light = LIT; const at = (k) => { arm?.goes(X, Y + tall / 2, k); puts(1, 0.10); };
+  o.sound('cloth', { dur: 0.6, gain: 0.28, rate: 0.8 }); await clock.run(1.25, (k) => { scene.nears = 0.30 * ease(k); at(ease(k)); }); if (o.over()) return; ui.buzz(8); await clock.run(0.75, () => at(1)); if (o.over()) return;
+  const from = h && [h.x, h.y, h.tall], to = scene.at(X, Y, 0.5); ui.buzz(6); o.sound('cloth', { dur: 0.4, gain: 0.22, rate: 1.1 });
+  await clock.run(0.8, (k) => { const u = ease(k); arm?.goes(X, Y + tall / 2, 1 - u); if (!h) return; h.x = mix(from[0], (to.x - scene.mid) / scene.vh, u); h.y = mix(from[1], to.y / scene.vh, u); h.tall = from[2] * (1 - 0.35 * u); h.light = LIT * (1 - u); }); if (h) h.tall = 0; if (arm) arm.h.tall = 0;
+  if (o.over()) return; await clock.run(0.5, (k) => { scene.nears = 0.30 * (1 - ease(k)); });
 }
 
 // ---- what is thrown on the ground -----------------------------------------------------------------------------------------
@@ -251,6 +264,8 @@ export const ACTS = {
       o.sound('crack', { dur: 0.35, gain: 0.4, rate: 0.75 }); await clock.run(0.14, (k) => { scene.come = 1 - k; }); const keep = scene.things, there = await scene.becomes('stare'); if (o.over() || !there) return; scene.things = keep; await clock.wait(0.12); if (o.over()) return;
       o.audio?.play?.('bone_idle', { gain: 0.6, rate: 0.7 }); ui.buzz([40, 60, 24]); scene.jolts(0.8); await clock.run(0.22, (k) => { scene.come = ease(k); }); if (o.over()) return; await clock.run(1.6, (k) => { scene.nears = 0.30 * ease(k); }); if (!o.over()) o.tells();
     },
+    // With one of his own.
+    shows(o) { return ACTS.bones.yes(o); },
     async no(o) {
       const { ui, scene, clock } = o, who = await image(`${ui.base}ui/held_third.webp`); if (o.over()) return; for (const [at, g] of [[0, 0.16], [0.62, 0.26], [1.2, 0.36]]) clock.wait(at).then(() => { if (!o.over()) ui.sound('step_stone', { gain: g, rate: 0.62 }); });
       // His shadow comes up on the wall, between them. Then it is no shadow any more.
@@ -499,12 +514,12 @@ export async function meet(ui, page) {
   // ---- one thing, and two ways to answer it
   async function chooses(q) {
     given = o.how = page.chosen?.(q.how) || q.how; ui.buzz(8); const then_ = page.next?.[given], line = then_ ? then_.line : page.ends?.[given]; let told = null; ends = () => { ends = null; told = says(line).then(() => { last = true; said_ = t; }); }; const old = said; said = null; if (old) clock.run(0.25, (k) => old.fade(k)).then(() => old.el.remove()); await clears(); if (over) return; if (!then_) ways.style.height = '8px';            // nothing else will be pressed: the last sentence stands lower, and leaves him to be seen
-    await acts[q.how]?.(o); if (over) return; if (!line) { leave(); return; } ends?.(); await told; if (over) return; if (then_) { last = false; page = then_; given = null; await clock.wait(ASKS); if (!over) offers(page.ways, chooses); return; }
+    if (acts[q.how]) await acts[q.how](o); else if (q.how === 'shows') await shows(o, page.shows); if (over) return; if (!line) { leave(); return; } ends?.(); await told; if (over) return; if (then_) { last = false; page = then_; given = null; await clock.wait(ASKS); if (!over) offers(page.ways, chooses); return; }
     await clock.wait(Math.max(0.8, STAYS - (t - said_))); leave();
   }
   // ---- somebody who speaks
   async function speaks(id) {
-    const at = page.talk.find((q) => q.id === id); if (!at || over) return leave(); if (acts.says) { if (said) await says(''); if (over) return; await acts.says(o, id); if (over) return; } now = id; page.hears?.(id);
+    const at = page.talk.find((q) => q.id === id); if (!at || over) return leave(); if (acts.says) { if (said) await says(''); if (over) return; await acts.says(o, id); if (over) return; } if (at.shows) { page.hears?.(id); await shows(o, at.shows); if (over) return; } now = id; if (!at.shows) page.hears?.(id);
     ui.sound('whisper', { gain: 0.10, rate: (acts.tone || 0.8) * (0.94 + Math.random() * 0.12) }); await says(at.says); if (over) return;
     if (!at.answers.length) { given = 'heard'; last = true; await clock.wait(STAYS + at.says.length * 0.02); leave(); return; }
     offers(at.answers, async (q) => { given = q.id; ui.buzz(6); await clears(); if (over) return; if (q.to === 'end') leave(); else speaks(q.to); });

@@ -1,7 +1,7 @@
 import { segSeg } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { MEETS } from '../data/meets.js';
-import { ENCOUNTERS, VOICES } from '../data/texts.js';
+import { ENCOUNTERS, KNOWN, VOICES } from '../data/texts.js';
 import { air } from '../world/collide.js';
 import { rests } from '../world/plan.js';
 import { kneels, reads, rises } from './reach.js';
@@ -12,6 +12,7 @@ import { STRANGERS } from './strangers.js';
 //   who there is: src/data/meets.js. When: src/world/plan.js. Where he is in the place: src/world/meets.js. What he does there: strangers.js
 const STANDS = [0, 0.45, -0.45, 0.9, -0.9], ROOM = 0.25;                         // from where one looks at him, best first: radians; metres
 const MILD = /^(frais|frais_f|gueux)$/;                                          // who can let somebody pass
+const SHOWS = 'shows';                                                         // the answer of whoever gives him what he knows
 const CALM = /^(solitude|silence|feu)$/, GLOW = { radius: 7, intensity: 1.4, color: [1, 0.46, 0.16] };      // where there can be a chest that is shut; the light of a fire, behind an exit
 
 export class Meets {
@@ -26,8 +27,17 @@ export class Meets {
   }
   // Nobody is there any more: one walks through.
   frees() { const s = this.ctx.world?.solids?.[this.at?.solid]; if (s) s.off = true; }
-  leaves() { this.glow?.remove(); this.glow = null; this.who?.dispose(); this.who = this.at = this.build = this.mark = null; this.how = this.from = this.last = this.by = null; this.free = false; }
+  leaves() { this.glow?.remove(); this.glow = null; this.who?.dispose(); this.who = this.at = this.build = this.mark = null; this.how = this.from = this.last = this.by = null; this.free = this.gave = this.owes = false; }
   dispose() { this.leaves(); this.off(); }
+  // The small thing that somebody on the way from here knows, as long as he has never come across it (pockets.js).
+  wants() {
+    const { run, ctx } = this, steps = run.plan?.steps, id = String(run.node?.id).replace('*', ''), i = steps ? steps.findIndex((l) => l.some((n) => n.id === id)) : -1; if (i < 0) return null;
+    for (const n of steps.slice(i).flat()) { const t = MEETS[n.meet]?.knows; if (t && !run.offered.has(t) && !ctx.things.has(t)) return t; } return null;
+  }
+  // He has on him what this one knows, and nobody has given it yet.
+  get brings() { const { knows } = this.def; return !!knows && !this.gave && this.ctx.things.has(knows); }
+  // Whoever speaks has been given it, by him or by one of the others. There is nothing more to say.
+  shown() { this.gave = true; this.last = SHOWS; if (this.mark) this.mark.done = true; this.who?.gets?.(); }
   // One of them has seen that he left the ring where it was: in the next place where somebody waits, somebody does not move.
   passes(build) {
     if (!this.mercy) return; const list = (build.spawns || []).filter((s) => MILD.test(s.type) && !s.still && !s.feigns && !s.hunter && !s.own); if (!list.length) return;
@@ -60,9 +70,9 @@ export class Meets {
   answers(how, told = false) { if (this.how) return; this.how = how; if (this.mark) this.mark.done = true; this.who?.turns(how); if (this.at?.key === 'anneau' && how === 'no') this.mercy = true; if (!told) this.say(how); }
   say(how, seat, id) { this.ctx.net?.say?.('met', id ? { how, id } : { how }, seat); }
   // He says this. Whoever comes back to him finds him where he was: at the last thing he said.
-  hears(id) { this.from = id; if (this.who?.hears?.(id)) { this.last = id; this.say('hears', undefined, id); } }
+  hears(id) { if (id === SHOWS) { if (!this.brings) return; this.ctx.things.lose(this.def.knows); this.owes = true; this.shown(); this.say('hears', undefined, id); return; } this.from = id; if (this.who?.hears?.(id)) { this.last = id; this.say('hears', undefined, id); } }
   // One of the others was there first.
-  told(how, id, seat) { const { who } = this; if (how === 'dog') { this.run.hound.joins(null, seat); return; } if (how === 'mercy') { this.mercy = true; return; } if (how === 'key') { this.keys = true; return; } if (!who) return; if (how === 'passes') { who.starts?.(); return; } if (how === 'hears') { who.hears?.(this.last = id); return; } if (how === 'killed') { if (!who.dead && who.body) { const { x, z } = who.body; who.struck({ x, y: 1, z, dir: { x: 0, y: 0.1, z: 1 } }); } if (this.mark) this.mark.done = true; return; } this.by = seat; this.answers(how, true); who.sinks?.(); }
+  told(how, id, seat) { const { who } = this; if (how === 'dog') { this.run.hound.joins(null, seat); return; } if (how === 'mercy') { this.mercy = true; return; } if (how === 'key') { this.keys = true; return; } if (!who) return; if (how === 'passes') { who.starts?.(); return; } if (how === 'hears' && id === SHOWS) { this.shown(); return; } if (how === 'hears') { who.hears?.(this.last = id); return; } if (how === 'killed') { if (!who.dead && who.body) { const { x, z } = who.body; who.struck({ x, y: 1, z, dir: { x: 0, y: 0.1, z: 1 } }); } if (this.mark) this.mark.done = true; return; } this.by = seat; this.answers(how, true); who.sinks?.(); }
   welcomes(seat) { if (this.who?.dead) this.say('killed', seat); else if (this.how) this.say(this.how, seat); else if (this.last) this.say('hears', seat, this.last); if (this.mercy) this.say('mercy', seat); if (this.ctx.things.has('cle')) this.say('key', seat); if (this.run.hound.mine) this.say('dog', seat); }
 
   *deals(m) {
@@ -72,12 +82,15 @@ export class Meets {
     const still = () => hero.alive && hero.phase === 'free' && this.who === who && (who.here || !!m.mine); if (!still()) { run.release(); return; }
     hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); run.look((at.x + hero.x) / 2, Math.min(at.z, hero.z) - 0.5, 0.9, 1.55); yield 0.25; if (who.kneels) { kneels(hero); yield 0.45; }
     let how = null; m.mine = false; if (still()) { if (!m.met) { this.ctx.bus.emit('deed', { of: 'met', id: at.key }); if (!run.tried) run.g.remember(ctx.kit.meta.speaks, at.key); } m.met = true; how = yield* reads(run, ui.meet(this.page(m)), still); }
+    if (this.owes && this.who === who && hero.alive) { this.owes = false; yield* who.gives(); }
     const stays = def.talks || who.stays?.(how); if (how && this.who === who && !stays) { this.answers(how); yield* who.ends(how); }
     if (who.kneels) rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.mine = false; if (!how || stays) { m.away = false; m.asked = !!how; }      // whoever speaks, or still waits, can be asked again with a finger
   }
   page(m) {
-    const { art, talks } = this.def, { key } = this.at, T = (talks ? VOICES : ENCOUNTERS)[key], { who } = this, chosen = (way) => { const how = who?.plays?.(way) ?? way; m.mine = true; if (!who?.stays?.(how)) this.answers(how); return how; }, { ways = ['yes', 'no'], price = {}, ...more } = who?.page?.() || {}, asks = (how) => price[how] && { cost: price[how], short: this.ctx.things.coins < price[how] };       // not everything that happens is his to choose
-    return talks ? { art, line: T.line, talk: T.talk, from: this.from || undefined, hears: (id) => { m.mine = true; this.hears(id); } } : { art, line: T.line, ways: ways.map((how) => ({ how, text: T[how], ...asks(how) })), ends: { yes: T.taken, no: T.left, ...(T.lost && { lost: T.lost }) }, chosen, ...more };
+    const { art, talks } = this.def, { key } = this.at, T = (talks ? VOICES : ENCOUNTERS)[key], { who } = this, known = this.brings && KNOWN[key], chosen = (way) => { if (way === SHOWS) this.ctx.things.lose(this.def.knows); const how = who?.plays?.(way) ?? way; m.mine = true; if (!who?.stays?.(how)) this.answers(how); return how; }, { ways = ['yes', 'no'], price = {}, ...more } = who?.page?.() || {}, asks = (how) => price[how] && { cost: price[how], short: this.ctx.things.coins < price[how] };       // not everything that happens is his to choose
+    return talks ? { art, line: T.line, talk: known ? asked(T.talk, known, this.def.knows) : T.talk, from: this.from || undefined, hears: (id) => { m.mine = true; this.hears(id); } } : { art, line: T.line, shows: this.def.knows, ways: (known ? [...ways.slice(0, -1), SHOWS, ways.at(-1)] : ways).map((how) => ({ how, text: how === SHOWS ? known.show : T[how], ...asks(how) })), ends: { yes: T.taken, no: T.left, ...(known && { [SHOWS]: known.says }), ...(T.lost && { lost: T.lost }) }, chosen, ...more };
   }
 }
+// He can show it whatever he is being told, also at the end of it all.
+const asked = (talk, { show, says }, thing) => [...talk.map((q) => ({ ...q, answers: [...q.answers.slice(0, 1), { id: SHOWS, text: show, to: SHOWS }, ...(q.answers.length ? q.answers.slice(1) : [{ id: 'leaves', text: KNOWN.leave, to: 'end' }])] })), { id: SHOWS, says, answers: [], shows: thing }];
 const HIT = { s: 0, t: 0, d2: 0 };

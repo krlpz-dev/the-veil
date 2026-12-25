@@ -10,7 +10,7 @@ import { Burier } from './burier.js';
 import { Copyist } from './copyist.js';
 import { Stayer } from './stayer.js';
 import { Teller } from './teller.js';
-import { Candle, Lit, Someone, none, onHead, wears } from './someone.js';
+import { Candle, Lit, Someone, hands, leaf, none, onHead, wears } from './someone.js';
 import { offer } from './loot.js';
 import { Coach, Glass, Walled } from './shut.js';
 import { thing } from './things.js';
@@ -23,6 +23,7 @@ import { thing } from './things.js';
 //   turns(how)        he has been answered. The page still hides him    *ends(how) the page has gone out: what one gets
 //   page()            what his page has that the others have not: ways, which answers there are for whoever has not everything; price, how many coins an answer costs; what the painting needs to know (src/ui/meet.js)
 //   stays(how)        this answer changes nothing: he waits, and one can come back to him
+//   gets()            whoever speaks has been given what he knows (`knows`, src/data/meets.js), by him or by one of the others        *gives()  what he hands over for it, once the page has gone out. Those who do not speak are answered with 'shows'
 //   hears(id)         he says this now, to him or to one of the others (VOICES). True when something about him is not as it was afterwards
 //   not(ctx)          (static) he is not there at all for somebody who has this already
 const PALE = 0.53, RING = 0.47, FROM = 12, GLINTS = [1.5, 2.3], SINKS = 1.7, DEEP = 0.68;     // the scale of the hand (its picture is twice too large); metres: how high the ring is, from where one sees it shine, or a blade; seconds between two glints; how long it takes to go down, and how far
@@ -75,6 +76,8 @@ export class Counter extends Someone {
   get makes() { return 'counts'; }
   lives() { if (this.first === 'counts_kept') this.watches(); }
   hears(id) { if (id !== 'r99epi1' || this.first === 'counts_kept') return false; this.holds('counts_kept'); return true; }
+  gets() { if (this.first !== 'counts_kept') this.holds('counts_kept'); }
+  *gives() { const { run, at } = this.me; yield 0.4; yield* run.marks.offers(['salve', 'flask'].map((id) => thing(id)), { x: at.x, z: at.z, high: 1.05 }); }
 }
 
 // A woman with her back against a door, and her husband on the other side of it. Once she has said that he listens, he does. Whoever strikes her down lets him out.
@@ -87,6 +90,7 @@ export class Keeper extends Someone {
     audio.stuff?.('claws', { dur: 0.6 + Math.random() * 0.5, gain: 0.5 * (1 - d / HEARD) ** 0.8, rate: 0.85 + Math.random() * 0.25, x: at.x - hero.x }); b.anim.pose('holds_struck', { blend: 0.06 }); this.jolt = 1;
   }
   hears(id) { if (id !== 'porte6' || this.first === 'holds_kept') return false; this.jolt = 0; this.holds('holds_kept'); return true; }
+  *gives() { yield* hands(this.me, ['alliance', 'argent', 'chevaliere']); }
   dies(c) { super.dies(c); this.opens = OPENS; }
   // Nobody holds it any more.
   after(dt) {
@@ -105,6 +109,7 @@ export class Scholar extends Lit {
   after() { const b = this.body; if (!b) return; this.binds?.(); const f = this.flame; if (!f || this.dead) return; b.palm(P, Q); qrot(P, 3, Q, 0, 0, WICK, 0); f.x = P[0] + P[3]; f.y = P[1] + P[4]; f.z = P[2] + P[5]; }
   lives() { this.body.look(null); }
   hears(id) { if (id !== 'aveugle6' || !this.goesOut()) return false; this.holds('minds_kept'); return true; }
+  *gives() { yield 0.4; yield* leaf(this.me); }
 }
 const P = new Float32Array(6), Q = new Float32Array(16);
 
@@ -113,12 +118,15 @@ export class Father extends Someone {
   constructor(me) { super(me, FATHER, null, 'rocks_out'); this.high = 1.35; this.kneels = false; }
   get makes() { return 'rocks'; }
   has(b) {
-    const { ctx } = this.me, make = () => { if (this.over || this.dead) return; const c = (this.coat = ctx.makeBody('hero', null, { hero: true, look: COAT })), [far, high] = HELD; c.x = b.x + Math.sin(b.yaw) * far; c.z = b.z + Math.cos(b.yaw) * far; c.y = high; c.yaw = b.yaw; this.pairs(0); }, wait = ctx.kit.clothes?.(COAT); if (wait) wait.then(make, () => {}); else make();
+    const { ctx } = this.me, make = () => { if (this.over || this.dead || this.bare) return; const c = (this.coat = ctx.makeBody('hero', null, { hero: true, look: COAT })), [far, high] = HELD; c.x = b.x + Math.sin(b.yaw) * far; c.z = b.z + Math.cos(b.yaw) * far; c.y = high; c.yaw = b.yaw; this.pairs(0); }, wait = ctx.kit.clothes?.(COAT); if (wait) wait.then(make, () => {}); else make();
   }
   // Both of them from the beginning of the same movement.
   pairs(blend) { const kept = this.first === 'rocks_kept'; this.body.anim.pose(this.first, { loop: true, blend }); this.coat?.anim.pose(kept ? 'rocks_coat_kept' : 'rocks_coat', { loop: true, blend }); }
   after(dt) { if (dt > 0) this.coat?.update(dt); }
-  lives() {}
+  lives() { if (this.bare) this.watches(); }
+  // His arms are empty.
+  gets() { const { anim } = this.body || {}; this.bare = true; this.coat?.dispose(); this.coat = null; anim?.pose(null, { blend: this.me.run.g.paused ? 0 : 0.6 }); anim?.loco(0); }
+  *gives() { yield* hands(this.me, ['coat', 'cloak', 'fur']); }
   hears(id) { const to = id === 'manteau2' || id === 'manteau4' ? 'rocks_kept' : 'rocks_out'; if (to === this.first) return false; this.first = to; this.pairs(this.me.run.g.paused ? 0 : 1.1); return true; }
   dies(c) { super.dies(c); this.coat?.die({ x: c.dir.x * 0.3, y: 0, z: c.dir.z * 0.3 }, 0.25, { x: c.x, y: 1, z: c.z }); }
   dispose() { super.dispose(); this.coat?.dispose(); this.coat = null; }
@@ -253,8 +261,8 @@ export class Seamstress extends Someone {
     if (was >= PULL.at || t < PULL.at) return; if (d < HEARD) audio.stuff?.('thread', { dur: 0.8, gain: 0.3 * (1 - d / HEARD) ** 0.8, rate: 0.95 + Math.random() * 0.1, x: b.x - hero.x }); if (this.thread && d < FROM) stage.fx.glint({ x: P[0] + P[3], y: P[1] + P[4], z: P[2] + P[5] + 0.03 }, 0.55, 'load');
   }
   // He finds himself on the stool.
-  turns(how) { const { ctx, at, mark } = this.me; this.here = false; if (how === 'yes' && mark?.mine && at.stool && ctx.hero.body) sits(ctx.hero, at.stool, at.him); }
-  *ends(how) { const { run, ctx } = this.me; if (how !== 'yes') { yield 0.4; return; } run.boons.sews(); yield 0.6; yield* getsUp(ctx.hero); }
+  turns(how) { const { ctx, at, mark } = this.me; this.here = false; if (how !== 'no' && mark?.mine && at.stool && ctx.hero.body) sits(ctx.hero, at.stool, at.him); }
+  *ends(how) { const { run, ctx } = this.me; if (how === 'no') { yield 0.4; return; } run.boons.sews(how === 'yes'); yield 0.6; yield* getsUp(ctx.hero); }
   dies(c) { super.dies(c); this.man?.die({ x: 0, y: 0, z: 0.2 }, 0.15, { x: this.man.x, y: 0.3, z: this.man.z }); }
   dispose() { super.dispose(); this.man?.dispose(); this.man = null; this.stool.remove(); this.candle.dispose(); }
 }
@@ -322,6 +330,7 @@ export class Bearer extends Someone {
 const SEAT = [0, 0, 0];
 
 // Two dead men on both sides of a game. They are two of the dead of the place (src/world/meets.js), and they sleep: whoever loses wakes them, and so does whoever strikes one of them. There was a third one, and he is not far.
+const ALL = 2;                                                                 // with a small bone of his own, that always falls on the same side: he cannot lose, and has the coins of both of them
 const HAND = [-0.27, 0.115, 0.03], WINS = [0.5, 0.12, 0.85], STAKE = [9, 7], GETS = 0.35, COMES = [3.2, 0.4], WAITS = 3;      // the candle on their stone; how often one wins, with each level of luck, and at most; how many coins, at least and more; seconds between the two of them; metres: from behind the stone; seconds the others give to whoever is still behind his page
 export class Players {
   constructor(me) {
@@ -335,12 +344,12 @@ export class Players {
   leaves(e) { const i = this.both.indexOf(e), s = this.me.ctx.world?.solids?.[this.me.at.seats?.[i]]; if (s) s.off = true; }
   // Is it his? The small bones say so.
   plays(how) { const { run } = this.me, [half, more, most] = WINS; return how !== 'yes' || run.rng.chance(Math.min(most, half + more * run.boons.luck)) ? how : 'lost'; }
-  turns(how) { this.here = false; if (how === 'yes') this.stone.id = 'gaming_bare'; if (how === 'lost') for (const e of this.both) if (e.asleep) e.sleepPose = 'plays_kept'; }
+  turns(how) { this.here = false; if (how === 'yes' || how === 'shows') this.stone.id = 'gaming_bare'; if (how === 'lost') for (const e of this.both) if (e.asleep) e.sleepPose = 'plays_kept'; }
   *ends(how) {
-    const { run, at } = this.me; if (how === 'yes') { yield* run.marks.gives({ coins: STAKE[0] + Math.floor(run.rng.next() * STAKE[1]) }, { x: at.x, z: at.z }); yield 0.4; } else { this.comes(how); yield 0.2; }
+    const { run, at } = this.me; if (how === 'yes' || how === 'shows') { yield* run.marks.gives({ coins: (STAKE[0] + Math.floor(run.rng.next() * STAKE[1])) * (how === 'shows' ? ALL : 1) }, { x: at.x, z: at.z }); yield 0.4; } else { this.comes(how); yield 0.2; }
   }
   // One of the others was there. He has not closed his page yet.
-  sinks() { if (this.me.how !== 'yes') this.t = WAITS; }
+  sinks() { if (this.me.how === 'no' || this.me.how === 'lost') this.t = WAITS; }
   comes(how) {
     if (this.came) return; this.came = true; if (how === 'lost') { this.wakes(); return; } const { ctx, at } = this.me, { director, net, hero, kit } = ctx; if (net?.busy && !net.leads) return;
     const p = { x: at.x + COMES[1] * at.side, z: at.z - COMES[0] }, q = kit.nearestFloor?.(p.x, p.z, ctx.world, 0.45, {}) || p, e = director.add({ type: 'gueux', x: q.x, z: q.z, yaw: Math.atan2(hero.x - q.x, hero.z - q.z), group: 'third', trigger: 'hunt', weapon: 'serpe', look: villager(ctx.rng.fork(), 'reaper') }); director.cleared = false; e?.emerge?.();
@@ -367,9 +376,10 @@ export class Nurse {
   get she() { return (this._she ||= this.me.ctx.enemies.find((e) => e.group === 'mother' && e.spawn.up) || null); }
   // The page has its own song.
   page() { this.hush(0.7); this.quiet = true; return {}; }
-  turns(how) { const { me: { ctx, at, mark, run }, she } = this; this.here = false; if (how === 'yes') { if (mark?.mine && at.stool && ctx.hero.body) sits(ctx.hero, at.stool, at); return; } this.k = 0; this.hush(0.1); if (she?.asleep) { she.sleepPose = 'lulls_kept'; she.body.anim.pose('lulls_kept', { loop: true, blend: run.g.paused ? 0 : 0.35 }); } }
+  turns(how) { const { me: { ctx, at, mark, run }, she } = this; this.here = false; if (how === 'yes') { if (mark?.mine && at.stool && ctx.hero.body) sits(ctx.hero, at.stool, at); return; } if (how === 'shows') return; this.k = 0; this.hush(0.1); if (she?.asleep) { she.sleepPose = 'lulls_kept'; she.body.anim.pose('lulls_kept', { loop: true, blend: run.g.paused ? 0 : 0.35 }); } }
   *ends(how) {
     const { run, ctx, at } = this.me; if (how === 'yes') { ctx.growth.give(9); yield LISTENS; yield* getsUp(ctx.hero); return; }
+    if (how === 'shows') { yield 0.4; yield* run.marks.offers(offer(run, 1, { weapon: 0 }), { x: at.x, z: at.z, high: 0.6 }); return; }           // she goes on singing
     yield SEEN; yield* run.marks.offers(offer(run, 1, { weapon: 0 }), { x: at.x, z: at.z, high: 0.6 }); this.wakes(); yield 0.2;
   }
   // One of the others was there. He has not closed his page yet.

@@ -3,10 +3,12 @@ import { SPADE } from '../anim/beside.js';
 import { frame } from '../anim/limb.js';
 import { qnlerp } from '../anim/flat.js';
 import { HEAD } from '../world/buried.js';
+import { worth } from '../data/prices.js';
+import { thing } from './things.js';
 import { Someone } from './someone.js';
 
 // The last one of a village that he has buried himself. He digs beside the way, and those he has already laid down are behind him, row after row (src/world/buried.js).
-// He stops when somebody comes, and rests on his spade. One can pay him for a grave: whoever dies after that is laid in it with everything he had, and the next one finds it (tomb.js). Whoever does not pay leaves him digging, and can come back.
+// He stops when somebody comes, and rests on his spade. One can pay him for a grave: whoever dies after that is laid in it with everything he had, and the next one finds it (tomb.js). A gold tooth that was one of theirs does as well. Whoever does not pay leaves him digging, and can come back.
 const LOOK = { hair: 'hair_ring', beard: 'beard', top: 'jerkin', legs: 'boots', cape: null, dyes: { hair: [4.6, 6.8, 10.5], skin: [1, 0.94, 0.88], shirt: [0.92, 0.86, 0.76], top: [0.34, 0.3, 0.28], legs: [0.36, 0.33, 0.31], feet: [0.6, 0.55, 0.52] } };
 export const PRICE = 15;
 const SEES = 4.6, LOSES = 7, AGAIN = 3.2, TURN = 2.5, LEANS = 0.45, SHRUGS = 1.7;                // metres: from there he hears somebody, there he goes back to work, and there one has to go before he stops for him again; radians a second; seconds
@@ -22,12 +24,12 @@ export class Burier extends Someone {
   page() { return { price: { yes: PRICE } }; }
   stays(how) { return how === 'no'; }
   plays(how) {
-    const { ctx, run } = this.me; if (how === 'yes' && ctx.things.pay(PRICE)) { run.boons.pays(PRICE); return 'yes'; }
+    const { ctx, run } = this.me; if (how === 'shows') { run.boons.pays(worth(thing('dent_or'))); return how; } if (how === 'yes' && ctx.things.pay(PRICE)) { run.boons.pays(PRICE); return 'yes'; }
     this.shrug = SHRUGS; this.body?.anim.pose('spade_kept', { loop: false, blend: 0.3 }); return 'no';
   }
   // Behind the page he has gone back to his hole, and there is a rod at the head of it now.
   turns(how) {
-    const { body: b, me: { at, ctx } } = this; this.here = false; if (how !== 'yes') return; const { hole } = at, k = hole?.flip ? -1 : 1; if (hole) this.rod = ctx.stage.sprite?.('peg', hole.x + HEAD[0] * k, hole.z + HEAD[1], { flip: hole.flip }) || null;
+    const { body: b, me: { at, ctx } } = this; this.here = false; if (how === 'no') return; const { hole } = at, k = hole?.flip ? -1 : 1; if (hole) this.rod = ctx.stage.sprite?.('peg', hole.x + HEAD[0] * k, hole.z + HEAD[1], { flip: hole.flip }) || null;
     this.up = false; if (b) { b.yaw = this.to; b.look(null); this.k = 0; b.anim.pose('dig', { loop: true, blend: 0 }); }
   }
   *ends() { yield 0.4; }

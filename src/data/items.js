@@ -12,7 +12,7 @@ export const ITEMS = {
   salve: { weight: 0, light: 0.8, last: 14, breath: 0, time: 1.9, how: 'bind', worth: 2, closes: true },
 };
 
-// What serves no purpose, and was in somebody's pocket all the same.
+// What serves no purpose, and was in somebody's pocket all the same. Some of those one meets know one of them, and give something for it (`knows`, meets.js).
 //   lands   it is only found there       of   only one of them has it on him (src/data/enemies.js)       worth   what it costs, for the few that are worth something (src/data/prices.js)
 export const TRINKETS = {
   horse: {}, spectacles: {}, letter: {}, whistle: {}, tally: {}, glove: {}, doll: {}, de: {}, cle: {}, dent_or: { worth: 21 },

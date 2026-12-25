@@ -4,6 +4,8 @@ import { qimul, qirot, qmul, qmuli, qrot } from '../anim/flat.js';
 import { J, SEG } from '../anim/skeleton.js';
 import { standing } from '../gfx/small.js';
 import { nearestOnPath } from '../world/geom.js';
+import { offer } from './loot.js';
+import { thing } from './things.js';
 
 // What those one meets are made of (strangers.js, shut.js).
 export const none = { remove() {}, visible: true, alpha: 1, y: 0 };
@@ -46,6 +48,11 @@ export class Someone {
 export const near = (l, p) => l.reduce((a, q) => (Math.hypot(q[0] - p.x, q[1] - p.z) < Math.hypot(a[0] - p.x, a[1] - p.z) ? q : a));
 // The way that passes nearest to where somebody is.
 export const road = (build, p) => build.lanes.reduce((a, l) => (nearestOnPath(p.x, p.z, l, A).d < nearestOnPath(p.x, p.z, a, B).d ? l : a)), A = {}, B = {};
+
+// What somebody hands over, in front of him. ids: the first of them that he has not got, or else something that is worth as much.
+export function* hands(me, ids, high = 1.05) { const { run, at, ctx } = me, id = ids.find((q) => !ctx.things.has(q)); if (id) run.offered.add(id); yield 0.4; yield* run.marks.offers(id ? [thing(id)] : offer(run, 1, { weapon: 0 }), { x: at.x, z: at.z, high }); }
+// A black page like the others (marks.js), from his hand.
+export function* leaf({ run, at, ctx }) { const { marks } = run, m = marks.written(Object.assign(marks.add('page', { x: at.at.x, z: at.at.z - 0.45 }), { key: null }), Math.floor(run.rng.next() * 1e9)); m.low = m.asked = true; m.away = false; yield* marks.page(m); ctx.hero.gaze = null; }
 
 // Where a point of his head is now. x, y, z: where it was when one only stands there.
 export function onHead(p, b, x, y, z) { const { bindPos: at, bindQuat: by } = b.skel, h = J.Head; qmuli(R, 0, b.quat, h * 4, by, h * 4); qrot(p, 0, R, 0, x - at[h * 3], y - at[h * 3 + 1], z - at[h * 3 + 2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; return p; }

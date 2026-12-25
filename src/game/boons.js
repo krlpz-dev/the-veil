@@ -10,7 +10,7 @@ import { WORKS } from './works.js';
 //   warms()     a flame that did not burn: he has all his strength again, and it goes on coming back for a while
 //   named()     something somebody could write the name of (null: he knows of nothing)     names()   it is what he will find next
 //   wakes()     a candle has been lit for a dead man: whoever he lays down gives him back a little of his life, until the next fire
-//   sews()      an old woman has sewn up his wounds, and his lips: he cannot drink until the thread gives way
+//   sews()      an old woman has sewn up his wounds, and his lips: he cannot drink until the thread gives way. lips false: she has left those alone
 //   pays(n)     an old man has been paid for a grave (burier.js): whoever dies now is laid in it with all he had (tomb.js). owed(): he will not dig it any more, and what was given for it comes back
 //   ropes()     a man who lives where the land ends has tied one round his waist (stayer.js): once, whatever throws him over an edge, it holds him (tether.js)
 //   lucky()     something that was going to die has flown away: one more level of luck, for the rest of his life. It weighs on what he finds (pockets.js, marks.js) and on what he plays for
@@ -26,7 +26,7 @@ export class Boons {
   shelters() { this.covered = true; this.crossed = false; this.covers(); }
   warms() { this.warm = PLACES; this.ctx.growth.give(9); }
   wakes() { this.wake = true; }
-  sews() { this.sewn = PLACES; this.ctx.wounds.rest(); this.ctx.growth.give(9); }
+  sews(lips = true) { if (lips) this.sewn = PLACES; this.ctx.wounds.rest(); this.ctx.growth.give(9); }
   lucky() { this.luck++; }
   pays(n) { this.paid = n; }
   ropes() { this.roped = true; }

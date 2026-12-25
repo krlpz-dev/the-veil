@@ -2468,6 +2468,45 @@
     "gone": "The shadow closes over you forever.",
     "warns": "Your life ends here and you will keep nothing from it. If you look, another begins at once."
   },
+  "KNOWN": {
+    "leave": "Leave.",
+    "manteau": {
+      "show": "Show him the doll.",
+      "says": "That is her doll... Take the coat, there is still some wear in it."
+    },
+    "porte": {
+      "show": "Show her the glove.",
+      "says": "That is my husband’s glove... Take his ring as well, he does not know it any more."
+    },
+    "compteur": {
+      "show": "Show him the wooden horse.",
+      "says": "That is the youngest one’s horse... Take these remedies, I was keeping them for the children."
+    },
+    "aveugle": {
+      "show": "Hand him the spectacles.",
+      "says": "I know this scratch, they were mine... Take my black page, I do not want it any more."
+    },
+    "couturiere": {
+      "show": "Give her the thimble",
+      "says": "She puts the thimble on and sews up your wounds, and leaves your lips alone."
+    },
+    "osselets": {
+      "show": "Play your knucklebone",
+      "says": "It falls on the right side, and all their coins are yours."
+    },
+    "dernier_fossoyeur": {
+      "show": "Give him the gold tooth",
+      "says": "He knows the tooth of one of his dead, and promises you a grave in return."
+    },
+    "nourrice": {
+      "show": "Give her the doll",
+      "says": "She lays the doll among the stones and hands you something hidden under them."
+    },
+    "erudit_mourant": {
+      "show": "Give him the letter",
+      "says": "The letter was for him. He reads it, then gives you his page and his spectacles."
+    }
+  },
   "VOICES": {
     "compteur": {
       "name": "Worried Old Man",
