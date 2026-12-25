@@ -5,7 +5,7 @@ import { deck } from './deck.js';
 import { spells } from './spells.js';
 import { copy, picture } from './fine.js';
 import { gauges } from './gauges.js';
-import { cross } from './icons.js';
+import { cross, way } from './icons.js';
 import { switches } from './pause.js';
 import { Sheet, grid } from './press.js';
 import { Sign } from './signs.js';
@@ -23,7 +23,7 @@ import { handled, wordsOf } from './stuff.js';
 //   skills        his cards (deck.js)
 // A touch on a thing brings it to the middle of the screen, large, with its words and what can be done with it (closer.js). A finger can also take it from one place to another.
 //
-//   ui.who     what the game lets one see: { things, growth, light, most, sealed, wounds, heals(), treat(), refuses(), drop(), lights(), brews(), brew() }     (src/game/game.js)
+//   ui.who     what the game lets one see: { things, growth, light, most, sealed, wounds, heals(), treat(), refuses(), drop(), lights(), brews(), brew(), together, quits() }     (src/game/game.js)
 //   await ui.pack({ tab })       until he closes it. tab: 0..5, the last one he has looked at when it is not said
 const PAGES = ['equipment', 'flesh', 'inventory', 'magic', 'attributes', 'skills'], MARK = ['equipment', 'flesh', 'bag', 'page', 'arm', 'skills'], QUICK = ['quick0', 'quick1', 'quick2'], BAG = ['bag0', 'bag1', 'bag2', 'bag3', 'bag4', 'bag5'];
 const relic = (id) => ({ kind: 'relic', id }), UNDER = { top: 'shirt', legs: 'rags' };   // what is under his clothes
@@ -170,6 +170,9 @@ export async function pack(ui, { tab = last } = {}) {
     if (i === 3) g.live = spells(ui, g.el, look); if (i === 4) g.live = attributes(ui, g.el); if (i === 5) g.live = deck(ui, g.el); all(); if (g !== was || first) clock.run(0.16, (k) => { g.el.style.opacity = k; });
   }
   const signs = switches(ui, el), x = cross(), shut = make('button', 'icon'); x.set(0.9); shut.type = 'button'; shut.setAttribute('aria-label', P.close); shut.style.cssText = `right:calc(6px + var(--r));top:calc(${tight && !flat ? -6 : 2}px + var(--t));z-index:3`; shut.append(x.canvas); shut.onlit = (on) => x.set(on ? 1.4 : 0.9); const back = () => { if (near) near.shut?.(); else leave(); }; ui.tap(shut, back, { sound: 'ui_confirm' }); el.append(shut);
+  // Enough for now. He is asked once, because the finger may have slipped.
+  if (who.quits) { const b = make('button', 'icon'), i = way(); b.type = 'button'; b.dataset.how = 'quits'; b.setAttribute('aria-label', T.quit); b.append(i.canvas); i.set(0.8); b.onlit = (on) => i.set(on ? 1.3 : 0.8); ui.tap(b, () => { if (!near && !grab) stops(); }); el.append(b); signs.push(b); }
+  const stops = () => closerTo(async () => ({ name: T.quit, mid: true, lines: [[who.together ? T.left : T.kept, '']], ways: [{ how: 'stay', text: T.stay, fn: () => near?.shut?.() }, { how: 'quit', text: T.quits, fn: async () => { if (over) return; await near?.shut?.(true); if (over) return; await leave(); who.quits(); } }] }));
   signs.forEach((b, i) => { b.style.cssText = flat ? `right:calc(6px + var(--r));bottom:calc(${6 + (signs.length - 1 - i) * 60}px + var(--b));height:56px` : `left:calc(${i * 48 + 4}px + var(--l));top:calc(${tight ? -6 : 2}px + var(--t));width:56px`; });
 
   // ---- time

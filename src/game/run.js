@@ -395,6 +395,18 @@ export class Run {
   joined({ seed, meta, salt, life, own, alone = false, ...o }) {
     const { ui } = this.ctx, door = ui.screen?.begin ? ui.screen : null; this.co.clear(); if (door) door.begin(); else { ui.close?.(); ui.started = true; } ui.whisper(null); const wait = this.prepare({ ...o, seed, salt, shared: alone ? null : { ...this.ctx.meta, ...meta, own } }); this.life = life; this.co.run(this.again(Promise.all([wait, door ? door.white : ui.stone])));
   }
+  // He has asked to stop, in what he carries (ui/pack.js). His life is written down, the others see him go, and he is in front of the title again, where he can go back to it (kept.js) or begin another.
+  get party() { const { party } = this.ctx.ui; return party?.party || party || null; }
+  quits() {
+    if (this.state !== 'place' || this.leaving || !this.ctx.hero.alive) return false; this.writes(); const k = this.shelf?.read() || null;
+    this.breaks(); this.playing = false; this.state = 'left'; this.pause(); this.ctx.hero.safe = 1e9; this.party?.close(); this.co.run(this.goes(k)); return true;          // held: nothing of that place can touch him any more
+  }
+  *goes(k) { const { audio } = this.ctx; this.first.end(); audio.music(null, { fade: 0.5 }); this.score = null; yield* this.shut(0.32); audio.stop('fire', { fade: 0.5 }); audio.muffle(0); const wait = this.prepare(); this.co.run(this.stays(k, wait)); }
+  *stays(k, wait) {
+    const { ui } = this.ctx, party = k?.party && this.party, how = yield ui.title({ ready: wait, kept: k && (() => { if (party) Promise.resolve(wait).then(() => party.returns(k)); return !!party; }) });
+    if (how === 'back') { this.comesBack(k); return; } if (k && globalThis.location?.hash) history.replaceState(null, '', location.pathname + location.search);          // another life: he goes away from those he was with
+    yield* this.again(null);
+  }
   *again(shown) { yield shown; if (this.state !== 'ready') yield () => this.state === 'ready'; this.open(); }
 
   // ---- the end ---------------------------------------------------------------------------------------------------------

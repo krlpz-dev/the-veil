@@ -68,3 +68,20 @@ test('together: a phone that has been put away finds the others again by itself,
   assert.deepEqual(await all(h, 'return [T.ctx.net.allies.length, T.ctx.things.coins]'), [[1, 0], [1, 9]]);
   await a.do('T.party.close()'); await h.run(4, { pace: 1 }); assert.deepEqual(await b.do('return [T.game.run.playing, T.party.state, T.party.playing, T.ctx.things.coins]'), [true, 'open', true, 9]);
 }, { patience: 4 }));
+
+// ---- he asks for it himself, in what he carries
+const doors = (g, answers) => { g.ctx.ui.title = async (o) => { g.ctx.ui.log.push('title'); return answers(o); }; };
+test('alone: he leaves the game from his bag, is in front of the title, and goes back to his life', async () => {
+  const g = makeGame({ meta: { v: 1, runs: 5, deaths: 4 } }), shelf = new Shelf('', store()); g.run.prepare({ seed: 42, weapon: 'epee' }); g.run.shelf = shelf; g.run.open(); run(g, 2); g.god = true; g.ctx.things.earn(17);
+  g.run.leave(g.ctx.build.exits[0]); run(g, 12, () => g.run.playing && g.run.node.place === 2); const place = JSON.stringify(g.run.node), { runs } = g.ctx.meta; g.ctx.hero.light = 0.4;
+  let go; doors(g, (o) => { assert.equal(o.kept(), false, 'nobody to wait for'); return new Promise((ok) => { go = ok; }); }); assert.equal(g.run.quits(), true); assert.equal(g.run.quits(), false, 'once'); run(g, 1); await settle(g); assert.equal(g.run.state, 'ready'); assert.ok(shelf.read(), 'his life is still there while he looks at the title');
+  go('back'); await settle(g); run(g, 3); assert.equal(g.run.state, 'place'); assert.ok(g.run.playing); assert.equal(g.paused, 0); assert.equal(JSON.stringify(g.run.node), place); assert.deepEqual([g.ctx.things.coins, g.ctx.meta.runs, g.ctx.meta.deaths], [17, runs, 4]); assert.ok(g.ctx.hero.light <= 0.41);
+});
+test('alone: he leaves the game, and begins another life', async () => {
+  const g = makeGame({ meta: { v: 1, runs: 5, deaths: 4 } }); g.run.prepare({ seed: 42, weapon: 'epee' }); g.run.shelf = new Shelf('', store()); g.run.open(); run(g, 2); g.ctx.things.earn(17); doors(g, () => 'new'); g.run.quits(); run(g, 1); await settle(g); run(g, 20, () => g.run.playing); assert.ok(g.run.playing); assert.deepEqual([g.run.node.place, g.ctx.things.coins, g.ctx.meta.deaths], [1, 0, 4]);
+});
+test('together: he leaves the game, the others go on, and he finds them again', () => pair(async (h, [a, b]) => {
+  await b.do("T.ctx.things.earn(23); T.game.run.shelf = { k: null, write(k) { if (k) this.k = JSON.stringify(k); }, read() { return this.k && JSON.parse(this.k); }, clear() { this.k = null; } }; T.ctx.ui.title = (o) => new Promise(() => { T.back = () => o.kept(); }); T.game.run.quits()");
+  await h.run(1.5); assert.deepEqual(await a.do('return [T.ctx.net.busy, T.game.run.playing]'), [false, true]); assert.equal(await b.do('return T.party.state'), 'alone');
+  assert.equal(await b.do('return T.back()'), true); await here(h); const [x, y] = await all(h, 'return [T.ctx.node.id, T.ctx.net.epoch, T.game.run.life]'); assert.deepEqual(x, y); assert.equal(await b.do('return T.ctx.things.coins'), 23);
+}));

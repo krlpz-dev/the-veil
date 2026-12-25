@@ -12,6 +12,7 @@ import { grid } from './press.js';
 //     lines          [[text, class]]    '', effect, note, red
 //     ways           [{ how, text, fn }]     what can be pressed, the first one is what one most likely wants
 //     rare           the thing itself, when it is one: how rare it is, under its name (nails.js). fresh: he had not seen it yet
+//     mid            nothing to look at, only a question: the words and what can be answered stand together in the middle
 //     others         an element shown in place of the picture
 //     back()         it has been put back
 //   c.tell(text, red)   one more line, when something was refused.   c.shut(quick)
@@ -23,11 +24,12 @@ export function plate(ui, text, fn, { how = '', main = false, size = 28, wide = 
   b.onlit = (on) => { b.classList.toggle('lit', on); w.set(1, on ? 1.7 : light); w.el.style.transform = on ? `translateY(${grid.dot}px)` : ''; }; ui.tap(b, fn, { sound: null }); return b;
 }
 
-export async function closer(ui, host, { art = null, from = null, lying = false, name = '', lines = [], ways = [], others = null, stats = null, back = null, rare = null, fresh = false }) {
+export async function closer(ui, host, { art = null, from = null, lying = false, name = '', lines = [], ways = [], others = null, stats = null, mid = false, back = null, rare = null, fresh = false }) {
   const wood = art && (await carved(ui)), { clock } = ui, el = make('closer'), said = make('told3'), foot = make('ways3'), W = host.clientWidth || ui.vw, H = host.clientHeight || ui.vh, tight = H < 700; let over = false, note = null; host.append(el);
   const word = new Word(name, { face: 'small', size: tight ? 32 : 40, seed: name.length, width: (ui.flat && (art || others) ? W * 0.56 : W) - 40, worn: 0.25 }), says = [], nail = rare && nails(ui, rare); said.append(word.el); if (nail) { said.append(nail.el); if (fresh) nail.el.style.opacity = 0; } for (const [text, cls] of lines) if (text) { const s = new Say(text, cls); said.append(s.el); says.push(s); } if (stats) said.append(stats);
   const flat = ui.flat && (art || others), half = flat ? W * 0.56 : W; if (flat) { said.style.left = foot.style.left = `${Math.round(W - half)}px`; el.classList.add('flat3'); }          // on its side: the picture on the left, the words and the plates on the right
   const each = Math.min(190, (half - 32 - (ways.length - 1) * 10) / Math.max(1, ways.length)), size = each < 112 ? 24 : 28; ways.forEach((o, i) => foot.append(plate(ui, o.text, () => { if (!over) o.fn(); }, { how: o.how, main: !i && ways.length > 1, size: Math.min(size, Math.floor((each - 28) / o.text.length * 2)), wide: each }))); el.append(said, foot); const top = flat ? ui.safe.t + Math.max(12, (H - ui.safe.t - ui.safe.b - 84 - said.offsetHeight) / 2) : ui.safe.t + (tight ? 14 : Math.round(H * 0.07)); said.style.top = `${top}px`;
+  if (mid) { const y = Math.round(H * (tight ? 0.5 : 0.46) - (said.offsetHeight + 40 + foot.offsetHeight) / 2); said.style.top = `${y}px`; foot.style.top = `${y + said.offsetHeight + 40}px`; foot.style.bottom = 'auto'; }
 
   // What is left between the words and what can be done is for the picture.
   const under = flat ? ui.safe.t + 14 : top + said.offsetHeight + (tight ? 8 : 16), low = flat ? H - ui.safe.b - 14 : H - (ways.length ? foot.offsetHeight + 18 + ui.safe.b : 16 + ui.safe.b) - (tight ? 8 : 18), room = low - under; let pose = () => {};
