@@ -26,6 +26,11 @@ const HAS = {
   courtisan: { coins: 50, none: 0, trinket: 0, item: 6, jewel: 44, bone: 0, most: 16, least: 7 },                                   // gold, or a ring
   garde: { coins: 36, none: 7, trinket: 12, item: 32, good: 15, bone: 17, dry: 5, most: 9 },
   ancien: { coins: 40, none: 7, trinket: 11, item: 32, good: 12, bone: 17, dry: 5, most: 9 },
+  veilleur: { coins: 48, none: 4, trinket: 12, item: 30, good: 9, bone: 5, dry: 10, most: 9 },
+  fondeur: { coins: 40, none: 8, trinket: 14, item: 31, good: 6, bone: 6, dry: 12, most: 7 },
+  erudit: { coins: 14, none: 12, trinket: 12, item: 26, good: 5, bone: 24, page: 6, most: 5 },                                    // what he went on reading
+  doyen: { coins: 0, none: 0, good: 40, bone: 40, page: 20, most: 14, least: 6 },
+  bourreau: { coins: 60, none: 0, item: 10, good: 30, most: 16, least: 8 },                                                      // they paid him by the head
   abomination: { coins: 12, none: 14, trinket: 10, item: 20, good: 30, bone: 42, page: 34, most: 12 },
   many: { coins: 1, none: 0, most: 46, least: 26 },                                                                                      // what all those of the ring had on them (circle.js)
   geant: { coins: 4, none: 0, trinket: 0, item: 8, good: 74, bone: 6, page: 8, most: 12 },                                   // what he had in his fist

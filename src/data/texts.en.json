@@ -1820,6 +1820,209 @@
     },
     "domaine_billet": {
       "lines": []
+    },
+    "ville_fontaine": {
+      "lines": []
+    },
+    "ville_marche": {
+      "lines": [
+        "The stalls were kept full until the end."
+      ]
+    },
+    "ville_barricade": {
+      "lines": [
+        "It faces the inside of the town."
+      ]
+    },
+    "ville_pilori": {
+      "lines": []
+    },
+    "ville_cordonnier": {
+      "lines": [
+        "He mended dozens of pairs, and nobody came back for them."
+      ]
+    },
+    "ville_marches": {
+      "lines": []
+    },
+    "ville_paille": {
+      "lines": [
+        "Straw is laid before the house of the sick, to dull the noise of the wheels."
+      ]
+    },
+    "ville_porte": {
+      "lines": [
+        "The gate is barred from this side."
+      ]
+    },
+    "ville_chaises": {
+      "lines": [
+        "They had brought their chairs out to watch the street."
+      ]
+    },
+    "ville_loges": {
+      "lines": []
+    },
+    "ville_pendu": {
+      "lines": []
+    },
+    "ville_conseil": {
+      "lines": [
+        "Three chairs are drawn back, and only one has fallen."
+      ]
+    },
+    "ville_tresor": {
+      "lines": []
+    },
+    "ville_convoi": {
+      "lines": []
+    },
+    "ville_noms": {
+      "lines": []
+    },
+    "ville_charrette": {
+      "lines": []
+    },
+    "ville_toits": {
+      "lines": []
+    },
+    "ville_echafaud": {
+      "lines": []
+    },
+    "ville_registre": {
+      "lines": []
+    },
+    "forges_enclume": {
+      "lines": []
+    },
+    "forges_roue": {
+      "lines": [
+        "The water still turns the wheel, and the wheel turns nothing any more."
+      ]
+    },
+    "forges_soufflets": {
+      "lines": []
+    },
+    "forges_lingots": {
+      "lines": [
+        "The iron is stacked by year."
+      ]
+    },
+    "forges_creuset": {
+      "lines": []
+    },
+    "forges_charbon": {
+      "lines": []
+    },
+    "forges_crochets": {
+      "lines": []
+    },
+    "forges_confluent": {
+      "lines": []
+    },
+    "forges_commandes": {
+      "lines": []
+    },
+    "forges_lame": {
+      "lines": []
+    },
+    "forges_pommeaux": {
+      "lines": []
+    },
+    "forges_bassin": {
+      "lines": []
+    },
+    "forges_coups": {
+      "lines": []
+    },
+    "forges_apprenti": {
+      "lines": []
+    },
+    "forges_geante": {
+      "lines": [
+        "Its fire burned before the kingdom did."
+      ]
+    },
+    "forges_coulee": {
+      "lines": []
+    },
+    "forges_fer": {
+      "lines": []
+    },
+    "abbaye_simples": {
+      "lines": []
+    },
+    "abbaye_dortoir": {
+      "lines": []
+    },
+    "abbaye_vitrail": {
+      "lines": []
+    },
+    "abbaye_refectoire": {
+      "lines": [
+        "The meal was served and nobody touched it."
+      ]
+    },
+    "abbaye_puits": {
+      "lines": []
+    },
+    "abbaye_copistes": {
+      "lines": [
+        "Every desk is open at the same page."
+      ]
+    },
+    "abbaye_apothicairerie": {
+      "lines": []
+    },
+    "abbaye_autel": {
+      "lines": []
+    },
+    "abbaye_malades": {
+      "lines": [
+        "The monks slept here among the sick."
+      ]
+    },
+    "abbaye_portier": {
+      "lines": []
+    },
+    "abbaye_cellule": {
+      "lines": []
+    },
+    "abbaye_fenetre": {
+      "lines": []
+    },
+    "abbaye_dalle": {
+      "lines": []
+    },
+    "abbaye_office": {
+      "lines": []
+    },
+    "abbaye_tour": {
+      "lines": []
+    },
+    "abbaye_lutrin": {
+      "lines": []
+    },
+    "crypte_clocher": {
+      "lines": []
+    },
+    "feu_barricades": {
+      "lines": []
+    },
+    "feu_etal": {
+      "lines": []
+    },
+    "feu_equipe": {
+      "lines": []
+    },
+    "feu_trempe": {
+      "lines": []
+    },
+    "feu_matines": {
+      "lines": []
+    },
+    "feu_tisane": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -5867,6 +6070,166 @@
     "park_cup": {
       "name": "The Cup",
       "line": "Leave the maze with the cup."
+    },
+    "ville_all": {
+      "name": "The Closed Town",
+      "line": "See every place of the town."
+    },
+    "forges_all": {
+      "name": "The Primordial Forge",
+      "line": "See every place of the Primordial Forge."
+    },
+    "abbaye_all": {
+      "name": "The Abbey",
+      "line": "See every place of the abbey."
+    },
+    "ville_door": {
+      "name": "Barred",
+      "line": "Bar a door against those who follow you."
+    },
+    "ville_bed": {
+      "name": "A Night Under a Roof",
+      "line": "Sleep in the landlady’s room."
+    },
+    "ville_key": {
+      "name": "The Landlady’s Key",
+      "line": "Accept a key from the landlady."
+    },
+    "ville_pawn": {
+      "name": "Redeemed",
+      "line": "Buy back what another survivor had pawned."
+    },
+    "ville_keys": {
+      "name": "Three Aldermen",
+      "line": "Find the keys of the three aldermen."
+    },
+    "ville_treasury": {
+      "name": "The Treasury",
+      "line": "Open the treasury with its three keys."
+    },
+    "ville_forced": {
+      "name": "Without the Last Key",
+      "line": "Force the lock of the treasury."
+    },
+    "ville_letter": {
+      "name": "A Letter for Her",
+      "line": "Bring the letter to the daughter from the last convoy."
+    },
+    "ville_cart": {
+      "name": "The False Bottom",
+      "line": "Open the false bottom of the cart."
+    },
+    "ville_roofs": {
+      "name": "Over the Roofs",
+      "line": "Cross the town over its roofs."
+    },
+    "ville_scaffold": {
+      "name": "The Scaffold",
+      "line": "Defeat the executioner before the crowd."
+    },
+    "ville_saved": {
+      "name": "The Condemned Man",
+      "line": "Defeat the executioner before the axe falls."
+    },
+    "forges_heat": {
+      "name": "Red Blade",
+      "line": "Heat your blade in a hearth."
+    },
+    "forges_metal": {
+      "name": "Into the Metal",
+      "line": "Push an enemy into the molten metal."
+    },
+    "forges_smith": {
+      "name": "The Forge Master",
+      "line": "Have a weapon worked by the forge master."
+    },
+    "forges_embers": {
+      "name": "Embers",
+      "line": "Light a hearth again with the embers of the woman with the coal."
+    },
+    "forges_store": {
+      "name": "The Coal Bag",
+      "line": "Find what the woman with the coal had hidden."
+    },
+    "forges_sword": {
+      "name": "The Unfinished Sword",
+      "line": "Finish somebody else’s sword."
+    },
+    "forges_apprentice": {
+      "name": "The Last Apprentice",
+      "line": "Defeat the apprentice who is still striking."
+    },
+    "forges_casting": {
+      "name": "The Sluice",
+      "line": "Open the sluice of the casting."
+    },
+    "forges_poured": {
+      "name": "The Casting",
+      "line": "Catch four enemies in one casting."
+    },
+    "forges_welded": {
+      "name": "The Welded Man",
+      "line": "Defeat the man welded into his armour."
+    },
+    "forges_pieces": {
+      "name": "In Four Pieces",
+      "line": "Bring together the four pieces of the broken sword."
+    },
+    "forges_giant": {
+      "name": "Of the First Fire",
+      "line": "Remake a weapon in the great forge."
+    },
+    "abbaye_light": {
+      "name": "Under the Glass",
+      "line": "Hold enemies back by standing in the light of a window."
+    },
+    "abbaye_window": {
+      "name": "The Light Comes Back",
+      "line": "Tear the boards from a window."
+    },
+    "abbaye_slab": {
+      "name": "Three Lights",
+      "line": "Lift the slab where the three lights meet."
+    },
+    "abbaye_register": {
+      "name": "The Register of the Sick",
+      "line": "Read the last page of the register of the sick."
+    },
+    "abbaye_cured": {
+      "name": "Cured",
+      "line": "Open the cell of a man who is cured."
+    },
+    "abbaye_patient": {
+      "name": "Not Cured",
+      "line": "Defeat what the last cell was holding."
+    },
+    "abbaye_office": {
+      "name": "To Read in His Place",
+      "line": "Take the scholar’s book before the kneeling monks."
+    },
+    "abbaye_book": {
+      "name": "As Far as the Door",
+      "line": "Leave the service without ceasing to read."
+    },
+    "abbaye_tower": {
+      "name": "The Tower",
+      "line": "Climb to the second floor of the tower of the abbey."
+    },
+    "abbaye_top": {
+      "name": "The Last Floor",
+      "line": "Defeat the dean at the top of the tower."
+    },
+    "abbaye_herbs": {
+      "name": "Two Bundles",
+      "line": "Trade herbs for a preparation."
+    },
+    "abbaye_recipe": {
+      "name": "The Garden’s Pupil",
+      "line": "Learn a recipe from the herbalist."
+    },
+    "abbaye_bound": {
+      "name": "Two Pages in One",
+      "line": "Have two spells bound together."
     }
   },
   "BOOK": {
@@ -6088,7 +6451,66 @@
       "domaine_grille": "The Other Gate",
       "domaine_labyrinthe": "The Maze",
       "domaine_armoire": "The Wardrobe",
-      "domaine_billet": "The Pavilion"
+      "domaine_billet": "The Pavilion",
+      "ville_fontaine": "The Fountain",
+      "ville_marche": "The Market",
+      "ville_barricade": "The Barricade",
+      "ville_pilori": "The Pillory",
+      "ville_cordonnier": "The Cobbler",
+      "ville_marches": "The Steps",
+      "ville_paille": "The Street of Straw",
+      "ville_porte": "The Town Gate",
+      "ville_chaises": "The Chairs",
+      "ville_loges": "The Lodgings",
+      "ville_pendu": "The Hanged Alderman",
+      "ville_conseil": "The Council Room",
+      "ville_tresor": "The Treasury",
+      "ville_convoi": "The Convoy",
+      "ville_noms": "The Names on the Doors",
+      "ville_charrette": "The Empty Cart",
+      "ville_toits": "The Roofs",
+      "ville_echafaud": "The Scaffold",
+      "ville_registre": "The Town Register",
+      "forges_enclume": "The Anvil",
+      "forges_roue": "The Wheel",
+      "forges_soufflets": "The Bellows",
+      "forges_lingots": "The Ingots",
+      "forges_creuset": "The Crucible",
+      "forges_charbon": "The Coal",
+      "forges_crochets": "The Hooks",
+      "forges_confluent": "Where the Metal Meets",
+      "forges_commandes": "The Order Book",
+      "forges_lame": "The Unfinished Blade",
+      "forges_pommeaux": "The Pommels",
+      "forges_bassin": "The Quenching Basin",
+      "forges_coups": "The Hammer Blows",
+      "forges_apprenti": "The Apprentice",
+      "forges_geante": "The Great Forge",
+      "forges_coulee": "The Casting",
+      "forges_fer": "The Welded Man",
+      "abbaye_simples": "The Herb Garden",
+      "abbaye_dortoir": "The Dormitory",
+      "abbaye_vitrail": "The Great Window",
+      "abbaye_refectoire": "The Refectory",
+      "abbaye_puits": "The Cloister Well",
+      "abbaye_copistes": "The Copyists’ Room",
+      "abbaye_apothicairerie": "The Apothecary",
+      "abbaye_autel": "The Altar",
+      "abbaye_malades": "The Sickroom",
+      "abbaye_portier": "The Brother Porter",
+      "abbaye_cellule": "The Last Cell",
+      "abbaye_fenetre": "The Boarded Window",
+      "abbaye_dalle": "The Slab",
+      "abbaye_office": "The Service",
+      "abbaye_tour": "The Tower",
+      "abbaye_lutrin": "The Lectern",
+      "crypte_clocher": "Inside the Tower",
+      "feu_barricades": "The Fire at the Barricade",
+      "feu_etal": "The Fire by the Stall",
+      "feu_equipe": "The Fire of the Shift",
+      "feu_trempe": "The Fire by the Quench",
+      "feu_matines": "The Fire at Matins",
+      "feu_tisane": "The Fire for Herbs"
     },
     "title": "Grimoire",
     "profile": "Profile",
@@ -6142,7 +6564,10 @@
       "cards": "Cards",
       "erudits": "The Flame",
       "camp": "The Last Camp",
-      "domaine": "The Domain"
+      "domaine": "The Domain",
+      "ville": "The Closed Town",
+      "forges": "The Primordial Forge",
+      "abbaye": "The Abbey"
     },
     "kins": {
       "combat": "Combat",
@@ -6310,6 +6735,38 @@
       "rabatteur": {
         "name": "The Beater",
         "line": "He searches the hedges with a stick and carries the horn."
+      },
+      "veilleur": {
+        "name": "The watchman",
+        "line": "He still goes on his round. One sees his lantern before one sees him."
+      },
+      "fondeur": {
+        "name": "The founder",
+        "line": "He throws the metal in his ladle before him. The gesture is slow, and the ground burns afterwards."
+      },
+      "erudit": {
+        "name": "The corrupted scholar",
+        "line": "He reads a black spell under his breath. One blow is enough to interrupt him."
+      },
+      "doyen": {
+        "name": "The dean",
+        "line": "He keeps the last floor of the tower and knows more than one spell. He moves away when he has been struck too often."
+      },
+      "sauve": {
+        "name": "The man of the scaffold",
+        "line": "He was about to die before the whole town. He follows you as far as the way out."
+      },
+      "bourreau": {
+        "name": "The executioner",
+        "line": "He goes on with his work before a crowd that no longer moves."
+      },
+      "apprenti": {
+        "name": "The apprentice",
+        "line": "He was learning the trade here. The Void has changed him and he has kept the hammer."
+      },
+      "soude": {
+        "name": "The welded man",
+        "line": "Iron has been welded all over his body. Cold water makes it brittle."
       }
     },
     "people": {

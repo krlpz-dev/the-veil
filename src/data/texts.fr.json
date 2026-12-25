@@ -1652,6 +1652,209 @@
     },
     "domaine_billet": {
       "lines": []
+    },
+    "ville_fontaine": {
+      "lines": []
+    },
+    "ville_marche": {
+      "lines": [
+        "Les étals sont restés garnis jusqu’à la fin."
+      ]
+    },
+    "ville_barricade": {
+      "lines": [
+        "Elle est tournée vers l’intérieur de la ville."
+      ]
+    },
+    "ville_pilori": {
+      "lines": []
+    },
+    "ville_cordonnier": {
+      "lines": [
+        "Il a réparé des dizaines de paires, et personne n’est venu les reprendre."
+      ]
+    },
+    "ville_marches": {
+      "lines": []
+    },
+    "ville_paille": {
+      "lines": [
+        "On met de la paille devant la maison d’un malade, pour étouffer le bruit des roues."
+      ]
+    },
+    "ville_porte": {
+      "lines": [
+        "La barre de la porte est posée de ce côté."
+      ]
+    },
+    "ville_chaises": {
+      "lines": [
+        "Ils avaient sorti leurs chaises pour regarder la rue."
+      ]
+    },
+    "ville_loges": {
+      "lines": []
+    },
+    "ville_pendu": {
+      "lines": []
+    },
+    "ville_conseil": {
+      "lines": [
+        "Trois chaises sont tirées, et une seule est tombée."
+      ]
+    },
+    "ville_tresor": {
+      "lines": []
+    },
+    "ville_convoi": {
+      "lines": []
+    },
+    "ville_noms": {
+      "lines": []
+    },
+    "ville_charrette": {
+      "lines": []
+    },
+    "ville_toits": {
+      "lines": []
+    },
+    "ville_echafaud": {
+      "lines": []
+    },
+    "ville_registre": {
+      "lines": []
+    },
+    "forges_enclume": {
+      "lines": []
+    },
+    "forges_roue": {
+      "lines": [
+        "L’eau fait encore tourner la roue, et la roue ne fait plus rien tourner."
+      ]
+    },
+    "forges_soufflets": {
+      "lines": []
+    },
+    "forges_lingots": {
+      "lines": [
+        "Le fer est rangé par année."
+      ]
+    },
+    "forges_creuset": {
+      "lines": []
+    },
+    "forges_charbon": {
+      "lines": []
+    },
+    "forges_crochets": {
+      "lines": []
+    },
+    "forges_confluent": {
+      "lines": []
+    },
+    "forges_commandes": {
+      "lines": []
+    },
+    "forges_lame": {
+      "lines": []
+    },
+    "forges_pommeaux": {
+      "lines": []
+    },
+    "forges_bassin": {
+      "lines": []
+    },
+    "forges_coups": {
+      "lines": []
+    },
+    "forges_apprenti": {
+      "lines": []
+    },
+    "forges_geante": {
+      "lines": [
+        "Son feu brûlait avant le royaume."
+      ]
+    },
+    "forges_coulee": {
+      "lines": []
+    },
+    "forges_fer": {
+      "lines": []
+    },
+    "abbaye_simples": {
+      "lines": []
+    },
+    "abbaye_dortoir": {
+      "lines": []
+    },
+    "abbaye_vitrail": {
+      "lines": []
+    },
+    "abbaye_refectoire": {
+      "lines": [
+        "Le repas a été servi et personne n’y a touché."
+      ]
+    },
+    "abbaye_puits": {
+      "lines": []
+    },
+    "abbaye_copistes": {
+      "lines": [
+        "Tous les pupitres sont ouverts à la même page."
+      ]
+    },
+    "abbaye_apothicairerie": {
+      "lines": []
+    },
+    "abbaye_autel": {
+      "lines": []
+    },
+    "abbaye_malades": {
+      "lines": [
+        "Les moines y dormaient entre les malades."
+      ]
+    },
+    "abbaye_portier": {
+      "lines": []
+    },
+    "abbaye_cellule": {
+      "lines": []
+    },
+    "abbaye_fenetre": {
+      "lines": []
+    },
+    "abbaye_dalle": {
+      "lines": []
+    },
+    "abbaye_office": {
+      "lines": []
+    },
+    "abbaye_tour": {
+      "lines": []
+    },
+    "abbaye_lutrin": {
+      "lines": []
+    },
+    "crypte_clocher": {
+      "lines": []
+    },
+    "feu_barricades": {
+      "lines": []
+    },
+    "feu_etal": {
+      "lines": []
+    },
+    "feu_equipe": {
+      "lines": []
+    },
+    "feu_trempe": {
+      "lines": []
+    },
+    "feu_matines": {
+      "lines": []
+    },
+    "feu_tisane": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -5699,6 +5902,166 @@
     "park_cup": {
       "name": "La coupe",
       "line": "Sortir du labyrinthe avec la coupe."
+    },
+    "ville_all": {
+      "name": "La ville close",
+      "line": "Voir tous les lieux de la ville."
+    },
+    "forges_all": {
+      "name": "La Forge Primordiale",
+      "line": "Voir tous les lieux de la Forge Primordiale."
+    },
+    "abbaye_all": {
+      "name": "L’abbaye",
+      "line": "Voir tous les lieux de l’abbaye."
+    },
+    "ville_door": {
+      "name": "Porte close",
+      "line": "Barrer une porte devant vos poursuivants."
+    },
+    "ville_bed": {
+      "name": "Une nuit sous un toit",
+      "line": "Dormir dans la chambre de la logeuse."
+    },
+    "ville_key": {
+      "name": "La clé de la logeuse",
+      "line": "Accepter une clé de la logeuse."
+    },
+    "ville_pawn": {
+      "name": "Racheté",
+      "line": "Racheter ce qu’un autre survivant avait laissé en gage."
+    },
+    "ville_keys": {
+      "name": "Les trois échevins",
+      "line": "Trouver les clés des trois échevins."
+    },
+    "ville_treasury": {
+      "name": "La salle du trésor",
+      "line": "Ouvrir la salle du trésor avec ses trois clés."
+    },
+    "ville_forced": {
+      "name": "Sans la dernière clé",
+      "line": "Forcer la serrure de la salle du trésor."
+    },
+    "ville_letter": {
+      "name": "Une lettre pour elle",
+      "line": "Porter sa lettre à la fille du dernier convoi."
+    },
+    "ville_cart": {
+      "name": "Le double fond",
+      "line": "Ouvrir le double fond de la charrette."
+    },
+    "ville_roofs": {
+      "name": "Par les toits",
+      "line": "Traverser la ville par les toits."
+    },
+    "ville_scaffold": {
+      "name": "L’échafaud",
+      "line": "Vaincre le bourreau devant la foule."
+    },
+    "ville_saved": {
+      "name": "Le condamné",
+      "line": "Vaincre le bourreau avant que la hache tombe."
+    },
+    "forges_heat": {
+      "name": "Lame rouge",
+      "line": "Chauffer votre lame dans un foyer."
+    },
+    "forges_metal": {
+      "name": "Dans la coulée",
+      "line": "Pousser un ennemi dans le métal en fusion."
+    },
+    "forges_smith": {
+      "name": "Le maître forgeron",
+      "line": "Faire travailler une arme par le maître de la forge."
+    },
+    "forges_embers": {
+      "name": "Des braises",
+      "line": "Rallumer un foyer avec les braises de la porteuse."
+    },
+    "forges_store": {
+      "name": "Le sac de charbon",
+      "line": "Retrouver ce que la porteuse avait caché."
+    },
+    "forges_sword": {
+      "name": "L’épée inachevée",
+      "line": "Finir l’épée de quelqu’un d’autre."
+    },
+    "forges_apprentice": {
+      "name": "Le dernier apprenti",
+      "line": "Vaincre l’apprenti qui frappe toujours."
+    },
+    "forges_casting": {
+      "name": "La vanne",
+      "line": "Ouvrir la vanne de la coulée."
+    },
+    "forges_poured": {
+      "name": "La coulée",
+      "line": "Prendre quatre ennemis dans une seule coulée."
+    },
+    "forges_welded": {
+      "name": "L’homme soudé",
+      "line": "Vaincre l’homme soudé dans son armure."
+    },
+    "forges_pieces": {
+      "name": "En quatre morceaux",
+      "line": "Réunir les quatre morceaux de l’épée brisée."
+    },
+    "forges_giant": {
+      "name": "Du premier feu",
+      "line": "Refaire une arme dans la forge géante."
+    },
+    "abbaye_light": {
+      "name": "Sous les vitraux",
+      "line": "Repousser des ennemis en entrant dans la lumière d’un vitrail."
+    },
+    "abbaye_window": {
+      "name": "La lumière revient",
+      "line": "Arracher les planches d’un vitrail."
+    },
+    "abbaye_slab": {
+      "name": "Trois lumières",
+      "line": "Soulever la dalle où se rejoignent les trois lumières."
+    },
+    "abbaye_register": {
+      "name": "Le registre des malades",
+      "line": "Lire la dernière page du registre des malades."
+    },
+    "abbaye_cured": {
+      "name": "Guéri",
+      "line": "Ouvrir la cellule d’un homme guéri."
+    },
+    "abbaye_patient": {
+      "name": "Pas guéri",
+      "line": "Vaincre celui que la dernière cellule retenait."
+    },
+    "abbaye_office": {
+      "name": "Lire à sa place",
+      "line": "Prendre le livre de l’érudit devant les moines à genoux."
+    },
+    "abbaye_book": {
+      "name": "Jusqu’à la sortie",
+      "line": "Sortir de l’office sans cesser de lire."
+    },
+    "abbaye_tower": {
+      "name": "La tour",
+      "line": "Monter au deuxième étage de la tour de l’abbaye."
+    },
+    "abbaye_top": {
+      "name": "Le dernier étage",
+      "line": "Vaincre le doyen en haut de la tour."
+    },
+    "abbaye_herbs": {
+      "name": "Deux bouquets",
+      "line": "Échanger des herbes contre une préparation."
+    },
+    "abbaye_recipe": {
+      "name": "L’élève du jardin",
+      "line": "Apprendre une recette de l’herboriste."
+    },
+    "abbaye_bound": {
+      "name": "Deux pages en une",
+      "line": "Faire relier deux sorts ensemble."
     }
   },
   "BOOK": {
@@ -5920,7 +6283,66 @@
       "domaine_grille": "L’autre grille",
       "domaine_labyrinthe": "Le labyrinthe",
       "domaine_armoire": "L’armoire",
-      "domaine_billet": "Le kiosque"
+      "domaine_billet": "Le kiosque",
+      "ville_fontaine": "La fontaine",
+      "ville_marche": "Le marché",
+      "ville_barricade": "La barricade",
+      "ville_pilori": "Le pilori",
+      "ville_cordonnier": "Le cordonnier",
+      "ville_marches": "Les marches",
+      "ville_paille": "La rue couverte de paille",
+      "ville_porte": "La porte de la ville",
+      "ville_chaises": "Les chaises",
+      "ville_loges": "Les logis",
+      "ville_pendu": "L’échevin pendu",
+      "ville_conseil": "La salle du conseil",
+      "ville_tresor": "La salle du trésor",
+      "ville_convoi": "Le convoi",
+      "ville_noms": "Les noms sur les portes",
+      "ville_charrette": "La charrette vide",
+      "ville_toits": "Les toits",
+      "ville_echafaud": "L’échafaud",
+      "ville_registre": "Le registre de la ville",
+      "forges_enclume": "L’enclume",
+      "forges_roue": "La roue",
+      "forges_soufflets": "Les soufflets",
+      "forges_lingots": "Les lingots",
+      "forges_creuset": "Le creuset",
+      "forges_charbon": "Le charbon",
+      "forges_crochets": "Les crochets",
+      "forges_confluent": "La rencontre des coulées",
+      "forges_commandes": "Le livre des commandes",
+      "forges_lame": "La lame inachevée",
+      "forges_pommeaux": "Les pommeaux",
+      "forges_bassin": "Le bassin de trempe",
+      "forges_coups": "Les coups de marteau",
+      "forges_apprenti": "L’apprenti",
+      "forges_geante": "La forge géante",
+      "forges_coulee": "La coulée",
+      "forges_fer": "L’homme soudé",
+      "abbaye_simples": "Le jardin des simples",
+      "abbaye_dortoir": "Le dortoir",
+      "abbaye_vitrail": "Le grand vitrail",
+      "abbaye_refectoire": "Le réfectoire",
+      "abbaye_puits": "Le puits du cloître",
+      "abbaye_copistes": "La salle des copistes",
+      "abbaye_apothicairerie": "L’apothicairerie",
+      "abbaye_autel": "L’autel",
+      "abbaye_malades": "La salle des malades",
+      "abbaye_portier": "Le frère portier",
+      "abbaye_cellule": "La dernière cellule",
+      "abbaye_fenetre": "La fenêtre clouée",
+      "abbaye_dalle": "La dalle",
+      "abbaye_office": "L’office",
+      "abbaye_tour": "La tour",
+      "abbaye_lutrin": "Le lutrin",
+      "crypte_clocher": "Les étages de la tour",
+      "feu_barricades": "Le feu de la barricade",
+      "feu_etal": "Le feu sous l’étal",
+      "feu_equipe": "Le feu de l’équipe",
+      "feu_trempe": "Le feu près de la trempe",
+      "feu_matines": "Le feu du matin",
+      "feu_tisane": "Le feu à tisane"
     },
     "title": "Grimoire",
     "profile": "Profil",
@@ -5974,7 +6396,10 @@
       "cards": "Cartes",
       "erudits": "La flamme",
       "camp": "Le dernier camp",
-      "domaine": "Le domaine"
+      "domaine": "Le domaine",
+      "ville": "La ville close",
+      "forges": "La Forge Primordiale",
+      "abbaye": "L’abbaye"
     },
     "kins": {
       "combat": "Combat",
@@ -6142,6 +6567,38 @@
       "rabatteur": {
         "name": "Le rabatteur",
         "line": "Il fouille les haies avec un bâton et porte le cor."
+      },
+      "veilleur": {
+        "name": "Le veilleur",
+        "line": "Il fait encore sa ronde. On voit sa lanterne avant de le voir."
+      },
+      "fondeur": {
+        "name": "Le fondeur",
+        "line": "Il jette devant lui le métal de sa louche. Le geste est lent, et le sol brûle ensuite."
+      },
+      "erudit": {
+        "name": "L’érudit corrompu",
+        "line": "Il lit un sort noir à voix basse. Un seul coup suffit à l’interrompre."
+      },
+      "doyen": {
+        "name": "Le doyen",
+        "line": "Il garde le dernier étage de la tour et connaît plus d’un sort. Il change de place quand on l’a trop frappé."
+      },
+      "sauve": {
+        "name": "L’homme de l’échafaud",
+        "line": "Il allait mourir devant toute la ville. Il vous suit jusqu’à la sortie."
+      },
+      "bourreau": {
+        "name": "Le bourreau",
+        "line": "Il continue son travail devant une foule qui ne bouge plus."
+      },
+      "apprenti": {
+        "name": "L’apprenti",
+        "line": "Il apprenait le métier ici. Le Vide l’a changé et il a gardé le marteau."
+      },
+      "soude": {
+        "name": "L’homme soudé",
+        "line": "On a soudé du fer sur tout son corps. L’eau froide rend ce fer cassant."
       }
     },
     "people": {

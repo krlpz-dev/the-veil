@@ -12,7 +12,7 @@ import { GEAR } from './wear.js';
 import { RELICS } from './relics.js';
 import { JEWELS } from './jewels.js';
 import { ITEMS, LAID, PIECES, TRINKETS, VESSELS } from './items.js';
-import { BONES, LIT, SPELLS } from './spells.js';
+import { BONES, LIT, OFFICE, SPELLS } from './spells.js';
 import { CARDS } from './cards.js';
 
 const { BOOK } = T, scenes = Object.keys(T.BOOK.places);
@@ -47,5 +47,5 @@ export const thingOf = (of, e) => (OF[of] ? { kind: OF[of], id: e.id } : null);
 export const entry = (key) => ALL.get(key) || null, PAGES = ALL.size;
 // The page of something he has in his hand.
 const KIND = { weapon: 'arms', wear: 'gear', item: 'items', piece: 'items', fire: 'items', trinket: 'items', spell: 'spells', bone: 'bones' };
-export const pageOf = (t) => (t.id === LIT ? 'erudits.erudits_' + LIT : t.kind === 'relic' ? (JEWELS[t.id] ? 'jewels.' : 'relics.') + t.id : `${KIND[t.kind] || 'items'}.${t.id}`);
+export const pageOf = (t) => (t.id === LIT ? 'erudits.erudits_' + LIT : t.id === OFFICE ? 'abbaye.abbaye_office' : t.kind === 'relic' ? (JEWELS[t.id] ? 'jewels.' : 'relics.') + t.id : `${KIND[t.kind] || 'items'}.${t.id}`);
 export const foePage = (type) => `${BOSSES.includes(type) ? 'bosses' : ENEMIES[type]?.beast ? 'beasts' : 'foes'}.${type}`;
