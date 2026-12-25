@@ -65,7 +65,7 @@ export function resolve(contact, ctx) {
   let sever = -1; const edge = energy * (move.sever ?? 1) * (weapon.weight ?? 1), burst = dull && seg === SEG.head && kill && crit && !(mods.void && crit);          // what does not cut a head off leaves nothing of it
   if (dull || weapon.tines) { /* it stays on: in pieces, or with holes in it */ } else if (!blunt && isLimb(seg)) {
     const second = (ctx.seg ?? 0) >= 1;
-    if ((crit && edge > 0.2) || (heavy && edge > 0.55) || (second && edge > 0.3)) { const child = SEG_CHILD[seg]; sever = contact.along > 0.68 && child >= 0 && !((ctx.missing ?? 0) & (1 << child)) ? child : seg; }
+    if ((crit && edge > 0.2) || (heavy && edge > 0.55) || (second && edge > 0.3) || (weapon.saws && edge > 0.35)) { const child = SEG_CHILD[seg]; sever = contact.along > 0.68 && child >= 0 && !((ctx.missing ?? 0) & (1 << child)) ? child : seg; }
   } else if (!blunt && seg === SEG.head && (kill || crit) && edge > 0.3) sever = SEG.head;
   else if (!blunt && kill && heavy && crit && contact.waist && Math.abs(contact.level ?? 0) > 0.55 && edge > 1.2) sever = SEG.torso; // cut in two at the waist
   if (mods.void && crit) sever = sever >= 0 ? sever : seg === SEG.torso || seg === SEG.pelvis ? -1 : seg;

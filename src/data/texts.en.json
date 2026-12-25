@@ -1691,6 +1691,135 @@
     },
     "foret_loups": {
       "lines": []
+    },
+    "camp_tentes": {
+      "lines": [
+        "The army of the kingdom had set its camp here to stop the tide."
+      ]
+    },
+    "camp_pieux": {
+      "lines": [
+        "The stakes point west."
+      ]
+    },
+    "camp_fleches": {
+      "lines": []
+    },
+    "camp_machines": {
+      "lines": []
+    },
+    "camp_infirmerie": {
+      "lines": [
+        "The beds have been made again."
+      ]
+    },
+    "camp_tambour": {
+      "lines": [
+        "Nobody beat the retreat."
+      ]
+    },
+    "camp_bannieres": {
+      "lines": []
+    },
+    "camp_fosse": {
+      "lines": [
+        "They had begun to bury them."
+      ]
+    },
+    "camp_palissade": {
+      "lines": []
+    },
+    "camp_pont": {
+      "lines": []
+    },
+    "camp_rangs": {
+      "lines": []
+    },
+    "camp_chevet": {
+      "lines": []
+    },
+    "camp_tranchee": {
+      "lines": [
+        "Bandages hang from the stakes."
+      ]
+    },
+    "camp_etendard": {
+      "lines": []
+    },
+    "camp_machine": {
+      "lines": []
+    },
+    "camp_charrette": {
+      "lines": [
+        "Somebody closed your eyes. You had to open them again."
+      ]
+    },
+    "camp_ordres": {
+      "lines": []
+    },
+    "domaine_allee": {
+      "lines": [
+        "The nobles used to hunt in this park."
+      ]
+    },
+    "domaine_bassin": {
+      "lines": []
+    },
+    "domaine_statues": {
+      "lines": []
+    },
+    "domaine_topiaires": {
+      "lines": [
+        "Somebody still clips them."
+      ]
+    },
+    "domaine_terrasse": {
+      "lines": []
+    },
+    "domaine_curee": {
+      "lines": [
+        "What the hunt had caught was shared out here."
+      ]
+    },
+    "domaine_manoir": {
+      "lines": [
+        "A few windows are lit."
+      ]
+    },
+    "domaine_rond": {
+      "lines": []
+    },
+    "domaine_banc": {
+      "lines": []
+    },
+    "domaine_chasseur": {
+      "lines": []
+    },
+    "domaine_jardinier": {
+      "lines": []
+    },
+    "domaine_chenil": {
+      "lines": []
+    },
+    "domaine_pavillon": {
+      "lines": []
+    },
+    "domaine_chasse": {
+      "lines": []
+    },
+    "domaine_grille": {
+      "lines": []
+    },
+    "domaine_labyrinthe": {
+      "lines": []
+    },
+    "domaine_armoire": {
+      "lines": [
+        "The other wardrobe has stopped knocking."
+      ]
+    },
+    "domaine_billet": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -2194,6 +2323,18 @@
       "name": "Sickle of the Graveless",
       "line": "Names that nobody claims are carved into it.",
       "effect": "Each enemy it kills gives back your breath and a little life."
+    },
+    "scie": {
+      "name": "Surgeon’s Saw",
+      "line": "Slow to wield, it cuts through limbs."
+    },
+    "capitaine": {
+      "name": "Captain’s Sword",
+      "line": "A well balanced war sword, cared for until the last day."
+    },
+    "chasse": {
+      "name": "Hunting Sword",
+      "line": "A narrow, quick blade, made to finish off beasts."
     }
   },
   "RELICS": {
@@ -2921,6 +3062,11 @@
       "name": "Mantle of the White Crow",
       "line": "White feathers that never hold the mud.",
       "effect": "It stops a blow to your back, then needs a few moments."
+    },
+    "capitaine_cuirasse": {
+      "name": "Captain’s Armour",
+      "line": "",
+      "effect": "It protects the chest and the arms very well."
     }
   },
   "TAINT": {
@@ -3087,6 +3233,30 @@
     "eclat_pierre": {
       "name": "Stone Chip",
       "line": "A piece of a statue, with the corner of an eye on it."
+    },
+    "outre": {
+      "name": "Waterskin",
+      "line": "A leather skin, with some wine left at the bottom."
+    },
+    "ordre": {
+      "name": "Sealed Letter",
+      "line": "An order from the kingdom, addressed to a captain of the camp."
+    },
+    "trousse": {
+      "name": "Surgeon’s Case",
+      "line": "Knives, a saw and pincers, rolled in leather."
+    },
+    "voile_dame": {
+      "name": "Folded Veil",
+      "line": "A lady’s veil. It shields whoever carries it from the Void."
+    },
+    "cle_pavillon": {
+      "name": "Lodge Key",
+      "line": "A key taken from the collar of an old hound."
+    },
+    "hanap": {
+      "name": "Gold Cup",
+      "line": "What is drunk from it heals better. A trader would pay dearly for it."
     }
   },
   "PIECES": {
@@ -3372,6 +3542,10 @@
     "garde_affale": {
       "show": "Show him the opened letter.",
       "says": "That is her handwriting... Keep my arms, I do not need them to go home."
+    },
+    "camp_garde": {
+      "show": "Give him the waterskin",
+      "says": "He drinks for a long time. My pay is under the wheel, I have nothing left to buy."
     }
   },
   "VOICES": {
@@ -4202,6 +4376,71 @@
           ]
         }
       ]
+    },
+    "camp_garde": {
+      "name": "Guard against the wheel",
+      "line": "A guard without a helmet is slumped against a cart wheel, talking to himself.",
+      "talk": [
+        {
+          "id": "nuit1",
+          "says": "We had set the stakes facing west.",
+          "answers": [
+            {
+              "id": "nuit1_1",
+              "text": "Against what?",
+              "to": "nuit2"
+            },
+            {
+              "id": "nuit1_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "nuit2",
+          "says": "The tide came from behind, without a sound. The first ones were our own.",
+          "answers": [
+            {
+              "id": "nuit2_1",
+              "text": "And the archers?",
+              "to": "archers"
+            },
+            {
+              "id": "nuit2_2",
+              "text": "What did you do?",
+              "to": "nuit3"
+            }
+          ]
+        },
+        {
+          "id": "nuit3",
+          "says": "I took off my helmet to hear the orders, there were none left.",
+          "answers": [
+            {
+              "id": "nuit3_1",
+              "text": "And the archers?",
+              "to": "archers"
+            },
+            {
+              "id": "nuit3_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "archers",
+          "says": "They still shoot at anything that makes a noise. I know where their arrows fall, I counted them.",
+          "answers": [
+            {
+              "id": "archers_1",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
     }
   },
   "ENCOUNTERS": {
@@ -4383,6 +4622,45 @@
       "no": "Walk on",
       "taken": "He lights the fire, hands you a cup and ties a rope round your waist.",
       "left": "He goes back to looking at the sea."
+    },
+    "chirurgienne": {
+      "name": "Surgeon",
+      "line": "A woman in an apron lays out her instruments before empty beds.",
+      "has": "She recognises the case you carry.",
+      "after": "Her instruments are all there, and she counts them again.",
+      "dear": "She looks at your wound. She would need herbs or a vial.",
+      "heal": "Let her sew it",
+      "ask": "Ask what is missing",
+      "back": "Return the case",
+      "no": "Leave",
+      "healed": "She cleans the wound and closes it without a word.",
+      "told": "Her aide ran away with the best ones. He hung bandages on the stakes to find his way back.",
+      "returned": "She lays you down and operates on you. You will last longer.",
+      "left": "She goes back to her instruments."
+    },
+    "dame": {
+      "name": "Lady with a folded veil",
+      "line": "A lady in mourning sits on a bench, her veil folded on her knees.",
+      "has": "She looks at the veil under your cloak.",
+      "after": "She is waiting for someone and no longer looks at you.",
+      "sit": "Sit beside her",
+      "take": "Ask whose veil it is",
+      "no": "Leave",
+      "sat": "The hunters pass without seeing her, nor you.",
+      "told": "Her husband hunts in the park and wears the same ring as she does. She gives you the veil, he will understand.",
+      "left": "She smooths the veil with the flat of her hand."
+    },
+    "jardinier": {
+      "name": "Old gardener",
+      "line": "An old man keeps trimming the same hedge. His hands are covered in cuts.",
+      "hunted": "He hears the dogs and parts the branches.",
+      "after": "He trims the hedge where you went through it.",
+      "hide": "Go into the hedge",
+      "ask": "Ask him about the kennel",
+      "no": "Leave",
+      "hid": "He closes the hedge behind you, and the dogs go past.",
+      "told": "The oldest hound wears the key to the lodge. He only obeys his name, and the names are carved at the kennel.",
+      "left": "He goes back to his trimming."
     }
   },
   "SONG": {
@@ -5277,6 +5555,82 @@
     "gardienne_1": {
       "name": "The Keeper",
       "line": "Defeat the keeper."
+    },
+    "camp_all": {
+      "name": "The Last Camp",
+      "line": "See every place of the camp."
+    },
+    "domaine_all": {
+      "name": "The Domain",
+      "line": "See every place of the domain."
+    },
+    "volley_1": {
+      "name": "Noise",
+      "line": "Bring the dead archers’ arrows down on an enemy."
+    },
+    "camp_order": {
+      "name": "Dismissed",
+      "line": "Deliver the sealed order to the captain."
+    },
+    "camp_seal": {
+      "name": "The Broken Seal",
+      "line": "Open the kingdom’s order."
+    },
+    "camp_case": {
+      "name": "All Accounted For",
+      "line": "Return the surgeon her instruments."
+    },
+    "camp_saw": {
+      "name": "The Saw",
+      "line": "Keep the surgeon’s saw."
+    },
+    "camp_banner": {
+      "name": "Behind the Banner",
+      "line": "Take the standard of the dead."
+    },
+    "camp_planted": {
+      "name": "On the Rise",
+      "line": "Plant the standard where the camp ends."
+    },
+    "camp_stones": {
+      "name": "Three Stones",
+      "line": "Hit the creature on the road three times."
+    },
+    "camp_tide": {
+      "name": "Taller than the Tents",
+      "line": "Kill the creature on the road."
+    },
+    "park_veil": {
+      "name": "The Veil Returned",
+      "line": "Bring the lady’s veil to her husband."
+    },
+    "park_kept": {
+      "name": "Under the Cloak",
+      "line": "Keep the lady’s veil."
+    },
+    "park_name": {
+      "name": "The Right Name",
+      "line": "Call the old hound by his name."
+    },
+    "park_silent": {
+      "name": "Before the Horn",
+      "line": "Kill a beater before he sounds the horn."
+    },
+    "park_hedge": {
+      "name": "From the Hedge",
+      "line": "Surprise an enemy from inside a hedge."
+    },
+    "park_gate": {
+      "name": "The Other Gate",
+      "line": "Reach the far gate of the park during the hunt."
+    },
+    "park_five": {
+      "name": "Five Swords",
+      "line": "Kill the five nobles of the hunt."
+    },
+    "park_cup": {
+      "name": "The Cup",
+      "line": "Leave the maze with the cup."
     }
   },
   "BOOK": {
@@ -5463,7 +5817,42 @@
       "erudits_montee": "The Lost Nobles",
       "erudits_chateau": "The Door",
       "erudits_salle": "The Great Hall",
-      "erudits_lueur": "The Flame"
+      "erudits_lueur": "The Flame",
+      "camp_tentes": "The Camp",
+      "camp_pieux": "The Stakes",
+      "camp_fleches": "The Field of Arrows",
+      "camp_machines": "The Siege Machine",
+      "camp_infirmerie": "The Infirmary",
+      "camp_tambour": "The Drum",
+      "camp_bannieres": "The Banners",
+      "camp_fosse": "The Pit",
+      "camp_palissade": "The Palisade",
+      "camp_pont": "The Camp Bridge",
+      "camp_rangs": "The Ranks",
+      "camp_chevet": "The Clean Tent",
+      "camp_tranchee": "The Trench",
+      "camp_etendard": "The Standard",
+      "camp_machine": "The Three Stones",
+      "camp_charrette": "The Cart of the Dead",
+      "camp_ordres": "The Tent of Orders",
+      "domaine_allee": "The Great Alley",
+      "domaine_bassin": "The Black Basin",
+      "domaine_statues": "The Veiled Statues",
+      "domaine_topiaires": "The Clipped Trees",
+      "domaine_terrasse": "The Terrace",
+      "domaine_curee": "The Spoils",
+      "domaine_manoir": "The Manor",
+      "domaine_rond": "The Hunting Circle",
+      "domaine_banc": "The Bench",
+      "domaine_chasseur": "The Man with the Ring",
+      "domaine_jardinier": "The Trimmed Hedge",
+      "domaine_chenil": "The Kennel",
+      "domaine_pavillon": "The Hunting Lodge",
+      "domaine_chasse": "The Hourglass",
+      "domaine_grille": "The Other Gate",
+      "domaine_labyrinthe": "The Maze",
+      "domaine_armoire": "The Wardrobe",
+      "domaine_billet": "The Pavilion"
     },
     "title": "Grimoire",
     "profile": "Profile",
@@ -5515,7 +5904,9 @@
       "spells": "Spells",
       "bones": "Black Bones",
       "cards": "Cards",
-      "erudits": "The Flame"
+      "erudits": "The Flame",
+      "camp": "The Last Camp",
+      "domaine": "The Domain"
     },
     "kins": {
       "combat": "Combat",
@@ -5663,6 +6054,26 @@
       "gardienne": {
         "name": "The Keeper",
         "line": "She sleeps on her sword, on all fours, in front of the one she keeps."
+      },
+      "archer": {
+        "name": "The Archer",
+        "line": "He shoots from afar and is worth nothing up close."
+      },
+      "etendard": {
+        "name": "The Standard Bearer",
+        "line": "As long as his banner stands, the soldiers around him get up again."
+      },
+      "compagnon": {
+        "name": "The Companion",
+        "line": "He follows the banner, and whoever carries it."
+      },
+      "colosse": {
+        "name": "The One on the Road",
+        "line": "He is taller than the tents, and he walks towards you."
+      },
+      "rabatteur": {
+        "name": "The Beater",
+        "line": "He searches the hedges with a stick and carries the horn."
       }
     },
     "people": {
@@ -5715,5 +6126,149 @@
     "Crafted",
     "Masterwork",
     "Of Legend"
-  ]
+  ],
+  "QUEST": {
+    "courier": {
+      "line": "A messenger died before the bridge. He still holds a sealed letter, addressed to a captain.",
+      "ways": {
+        "take": "Take the letter",
+        "open": "Open the letter",
+        "leave": "Leave it with him"
+      },
+      "ends": {
+        "take": "The captain is further on in the camp, with his men.",
+        "open": "The kingdom was ordering the army home."
+      }
+    },
+    "captain": {
+      "sees": "A captain waits in front of his men.",
+      "line": "The captain looks at the letter you carry.",
+      "ways": {
+        "give": "Give it to him",
+        "leave": "Step back"
+      },
+      "ends": {
+        "give": "He reads it twice, then he dismisses his men and hands you his sword."
+      }
+    },
+    "captain_open": {
+      "line": "The captain is waiting for an order, and the seal on yours is broken.",
+      "ways": {
+        "tell": "Tell him to go home",
+        "leave": "Step back"
+      },
+      "ends": {
+        "tell": "He looks at the broken seal and draws his sword."
+      }
+    },
+    "case": {
+      "line": "The aide had taken the surgeon’s instruments with him.",
+      "ways": {
+        "take": "Take the case",
+        "saw": "Keep the saw",
+        "leave": "Leave it all"
+      },
+      "ends": {
+        "take": "Nothing is missing.",
+        "saw": "The rest of the case is worth nothing without it."
+      }
+    },
+    "standard": {
+      "line": "Soldiers in armour have died in a heap, their hands on the pole of their banner.",
+      "ways": {
+        "take": "Take the banner",
+        "leave": "Leave it"
+      },
+      "ends": {
+        "take": "They let go of it, and they rise."
+      },
+      "up": "They follow the banner.",
+      "alone": "There is nobody left behind you."
+    },
+    "plant": {
+      "line": "The camp ends here, on a rise.",
+      "ways": {
+        "plant": "Plant the banner",
+        "leave": "Keep it"
+      },
+      "ends": {
+        "plant": "They lie down around it."
+      }
+    },
+    "machine": {
+      "comes": "Something is walking up the road, taller than the tents."
+    },
+    "ring": {
+      "line": "A hunter wears the same ring as the lady on the bench.",
+      "ways": {
+        "show": "Show him the veil",
+        "keep": "Keep it for yourself",
+        "leave": "Step back"
+      },
+      "ends": {
+        "show": "He takes the veil, ends the hunt and lays his sword before you.",
+        "keep": "He has seen the veil under your cloak."
+      }
+    },
+    "kennel": {
+      "line": "Names are carved above the niches: {names}. Under {name}, the stone is worn as it is nowhere else.",
+      "ways": {
+        "leave": "Leave"
+      },
+      "ends": {}
+    },
+    "hound": {
+      "line": "The oldest of the hounds stops in front of you. There is a key on his collar.",
+      "ways": {
+        "call": "Call {name}",
+        "leave": "Say nothing"
+      },
+      "ends": {
+        "right": "He sits down and lets you take the key.",
+        "wrong": "That was not his name."
+      },
+      "names": [
+        "Ranter",
+        "Ringwood",
+        "Bellman",
+        "Trueman",
+        "Fowler",
+        "Countess"
+      ]
+    },
+    "lodge": {
+      "line": "The hunting lodge is locked.",
+      "ways": {
+        "open": "Open it",
+        "leave": "Leave"
+      },
+      "ends": {
+        "open": "Two weapons have been left on the wall."
+      }
+    },
+    "hunt": {
+      "line": "Five nobles wait for you at the gate. One of them sets an hourglass on the wall and points to the far end of the park.",
+      "ways": {
+        "run": "Run",
+        "leave": "Refuse"
+      },
+      "ends": {
+        "run": "They turn to the wall to give you a start.",
+        "leave": "They laugh, and let you go another way."
+      },
+      "sand": "The hourglass is empty.",
+      "end": "You have reached the other gate."
+    },
+    "maze": {
+      "line": "A gold cup stands at the centre of the maze.",
+      "ways": {
+        "take": "Take the cup",
+        "leave": "Leave it"
+      },
+      "ends": {
+        "take": "A lantern goes out at the entrance."
+      },
+      "out": "Somebody has come into the maze."
+    }
+  }
 }

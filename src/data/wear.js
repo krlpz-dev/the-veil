@@ -44,7 +44,7 @@ export const GEAR = {
 export const cutOf = (id) => GEAR[id]?.like || id;
 // Nothing of what he has on his head is seen under it.
 export const covered = (look) => cutOf(look?.cape) === 'hood' || !!GEAR[look?.cape]?.hides;
-export const FOUND = Object.keys(GEAR).filter((id) => GEAR[id].worth === 1 || GEAR[id].worth === 2);
+export const FOUND = Object.keys(GEAR).filter((id) => (GEAR[id].worth === 1 || GEAR[id].worth === 2) && !GEAR[id].own);
 export const DARK = Object.keys(GEAR).filter((id) => GEAR[id].void && id !== 'sheet');
 export const ON = ['top', 'legs', 'cape'], BARE = { top: 'shirt', legs: 'rags', cape: null };
 // A cape that has been in the black of a breach (game/rift.js) is still the same cape, and it has no colour left. What hunts him does not see it well, and he does not stay himself for long under it.

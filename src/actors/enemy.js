@@ -721,6 +721,9 @@ const WALKING = {}, PUSHED = { pushed: true }, NOMODS = {};
 const IRON = { plate: 1.7, greave: 9, greave_r: 9, greave_l: 9, bracer: 9 }, KEEPS = 0.5;                  // radians from what he faces: how far round each piece goes; share of a blow it keeps
 // Weapons of the dead: only what COMBAT needs to know about them.
 const ARMS = {
+  scie: { mesh: 'scie', class: 'axe', weight: 1.1, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
+  capitaine: { mesh: 'capitaine', class: 'sword', weight: 1.15, dmg: 1, crit: 1, truth: null },
+  chasse: { mesh: 'chasse', class: 'sword', weight: 0.8, dmg: 1, crit: 1, truth: null },
   epee_rouillee: { mesh: 'epee_rouillee', class: 'sword', weight: 1.05, dmg: 1, crit: 1, truth: null },
   hachette: { mesh: 'hachette', class: 'axe', weight: 0.9, dmg: 1, crit: 1, truth: null },
   lance: { mesh: 'lance', class: 'spear', weight: 1.1, dmg: 1, crit: 1, truth: null },

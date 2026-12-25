@@ -9,7 +9,7 @@ import { WEAPONS } from '../data/weapons.js';
 export function offer(run, n = 1, { weapon = 0.55, dark = 1, least = 0 } = {}) {
   const { things, meta } = run.ctx, rng = run.rng, step = run.step, out = [], far = (kind, id) => (id === 'or' ? 1 : often(rankOf({ kind, id }), step) * (voidOf(id) ? rarity(step) * dark : 1));
   const relicPool = Object.keys(RELICS).filter((id) => !RELICS[id].alone && !(id === run.boons?.name && run.boons.here === run.ctx.build) && !run.offered.has(id) && !things.has(id)).map((id) => ({ kind: 'relic', id, w: (meta.relics.includes(id) ? 1 : 2.4) * far('relic', id) }));
-  const weaponPool = Object.keys(WEAPONS).filter((id) => !WEAPONS[id].poor && !WEAPONS[id].alone && !things.has(id) && !run.offered.has(id))
+  const weaponPool = Object.keys(WEAPONS).filter((id) => !WEAPONS[id].poor && !WEAPONS[id].alone && !WEAPONS[id].own && !things.has(id) && !run.offered.has(id))
     .map((id) => ({ kind: 'weapon', id, w: (meta.weapons.includes(id) ? 1 : 2) * (id === 'or' ? (step < 4 ? 0.25 : 1.4) : far('weapon', id)) }));
   if (least) for (const pool of [relicPool, weaponPool]) { const good = pool.filter((p) => rankOf(p) >= least); if (good.length) pool.splice(0, pool.length, ...good); }
   const draw = (pool) => {

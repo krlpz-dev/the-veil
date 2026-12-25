@@ -46,6 +46,10 @@ export const MEETS = {
   compte_vivants: { art: 'chalk', lands: ['crypte', 'cavernes'], calm: true, body: 0.34, near: 1.05, front: true, lit: [0.6, 4.6, 1.05, 0.42], by: [['tally_a', 1.02, 0.34, 1], ['tally_b', -0.92, 0.3, 1], ['tally_c', 0.92, -0.3, 0.95], ['tally_a', -1.0, -0.42, 0.95], ['tally_b', 0.16, -0.9, 1], ['tally_c', -0.2, 0.82, 0.92]] },
   erudit_mourant: { art: 'ink', knows: 'letter', lands: ['crypte', 'cavernes', 'ruines'], calm: true, body: 0.38, near: 1.12, front: true, same: true, sits: { id: 'column_broken', s: 1, back: 0.44, r: 0.3 }, lit: [0.5, 4.6, 1.05, 0.3, 0.62] },
   deux_tasses: { art: 'cups', lands: ['falaises'], calm: true, body: 0.42, near: 1.99, front: true, rim: true, stands: [1.72, 1], fire: [0.74, 0.8], sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
+  camp_garde: { art: 'wheel', knows: 'outre', talks: true, dear: true, lands: ['camp'], calm: true, body: 0.38, near: 1.2, front: true, sits: { id: 'wheel_off', s: 1.25, back: 0.42, r: 0.3 } },
+  chirurgienne: { art: 'surgeon', lands: [], calm: true, body: 0.3, near: 1.45, front: true },          // she is where her quest puts her (src/data/quests.js), like the lady and the gardener of the park
+  dame: { art: 'bench', lands: [], calm: true, body: 0.42, near: 1.15, front: true, sits: { id: 'bench_stone', s: 1, back: 0.12 } },
+  jardinier: { art: 'trims', lands: [], calm: true, body: 0.3, near: 1.15, front: true },
   dame_eau: { art: 'calm', lands: [], calm: true },                              // she is beside no way: she has a place of her own (src/game/lake.js)
   anneau_oeil: { art: 'eyering', late: 400, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'greve'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
 };

@@ -349,4 +349,29 @@ const MADE = {
     const kept = (b) => { low(d, up.rest, { bow: 26 + b, tilt: 2, head: [-25 - b, 0, 2] }); d.hold('R', [-0.17, 0.41, 0.31], [0.55, -0.35, 0.75], [-0.8, -0.5, -0.4]).push('L', [0.14, 0.42, 0.28], [0, -1, 0.1], [-0.3, 0.05, 0.95], [0.8, -0.5, -0.4]); return d.key(); };
     set.add('offers_kept', { ...film([[0, kept(0)], [2.1, kept(-2)], [4.4, kept(0)]], 4.4), loop: true }, FPS);
   },
+  // A woman in front of a table: she puts one thing straight, then the next one, and begins again. Afterwards her hands hold each other.
+  aligns(set, asset) {
+    const d = new Dummy(asset), up = stands(d, set), T = 7.2;
+    const at = ({ u = 0, lift = 0, b = 0, nod = 0, l = 0 }) => { up({ y: -0.012, bow: 15 - b, twist: -u * 7, head: [19 + nod, -u * 13, 0] }); return d.push('R', [-0.06 + u * 0.17, 0.90 + lift, 0.40], [0.1, -0.95, 0.3], [0.1, -0.3, 0.95], [-0.9, -0.35, -0.3]).push('L', [0.19 + l * 0.05, 0.89, 0.36], [0, -1, 0.1], [-0.35, -0.2, 0.9], [0.9, -0.4, -0.3]).key(); };
+    const keys = [[0, at({ u: -0.9 })]]; for (let i = 0; i < 4; i++) { const u = -0.9 + i * 0.6, t = i * 1.5; keys.push([t + 0.45, at({ u: u + 0.05, l: i & 1, nod: 2 })], [t + 0.85, at({ u: u + 0.05, l: i & 1, b: 1 })], [t + 1.2, at({ u: u + 0.4, lift: 0.07, b: 1.4 })]); } keys.push([6.5, at({ u: 0.2, lift: 0.06, b: 2, nod: -5 })], [T, keys[0][1]]);
+    set.add('aligns_out', { ...film(keys, T), loop: true }, FPS);
+    const kept = (k) => { up({ y: -0.006, bow: 5 - k, head: [6 - k, 0, 2] }); return d.push('R', [-0.035, 0.93, 0.245], [0.75, 0.1, -0.65], [0.62, -0.55, 0.56], [-0.8, -0.6, -0.3]).push('L', [0.045, 0.915, 0.235], [-0.75, 0.1, -0.65], [-0.62, -0.55, 0.56], [0.8, -0.6, -0.3]).key(); };
+    set.add('aligns_kept', { ...film([[0, kept(0)], [2.4, kept(1.2)], [5, kept(0)]], 5), loop: true }, FPS);
+  },
+  // A lady on a bench, very straight, her hands on the veil that is folded on her knees. Now and then one of them smooths it. Afterwards there is nothing under them.
+  smooths(set, asset) {
+    const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key(), T = 8;
+    const at = ({ b = 0, u = 0, head = [0, 0, 0] }) => { high(d, rest, { bow: 5 - b, tilt: -2, head: [9 + head[0], head[1], head[2]], wide: 0.10, L: 0.46, R: 0.44, out: 5, knee: 0.14 }); return d.push('R', [-0.05 - u * 0.07, 0.655, 0.27 + u * 0.05], [0.05, -1, 0.05], [0.72, -0.1, 0.66], [-0.95, -0.35, -0.25]).push('L', [0.075, 0.65, 0.25], [-0.05, -1, 0.05], [-0.75, -0.1, 0.62], [0.95, -0.35, -0.25]).key(); };
+    set.add('smooths_out', { ...film([[0, at({})], [2, at({ b: 1.3 })], [3.6, at({ head: [2, 0, 0] })], [4.2, at({ u: 1, head: [4, 3, 0] })], [4.9, at({ u: -0.1, head: [4, 1, 0] })], [6.4, at({ b: 1.3, head: [-6, 0, 0] })], [T, at({})]], T), loop: true }, FPS);
+    set.add('smooths_kept', { ...film([[0, at({ head: [-7, 0, 0] })], [2.6, at({ b: 1.3, head: [-8, 0, 0] })], [5.4, at({ head: [-7, 0, 0] })]], 5.4), loop: true }, FPS);
+  },
+  // An old man and his hedge: he leans, he cuts twice, he looks at it, and he cuts again. Afterwards he holds the branches apart.
+  trims(set, asset) {
+    const d = new Dummy(asset), up = stands(d, set), T = 6.4;
+    const at = ({ x = 0, y = 0, cut = 0, bow = 22, nod = 0, tw = 12 }) => { up({ x: x * 0.3, y: -0.03, z: 0.02, bow, twist: tw + x * 40, head: [12 + nod, 14, 0], feet: { R: [-0.14, -0.04], L: [0.13, 0.14] } }); return d.push('R', [0.06 + x - cut * 0.035, 0.98 + y, 0.50], [0.7, -0.2, -0.6], [0.45, -0.1, 0.88], [-0.9, -0.5, -0.2]).push('L', [0.22 + x + cut * 0.035, 1.0 + y, 0.47], [-0.7, -0.2, -0.6], [-0.1, -0.05, 0.99], [0.9, -0.5, -0.2]).key(); };
+    const snips = (t, o) => [[t, at(o)], [t + 0.16, at({ ...o, cut: 1 }), 'hit'], [t + 0.42, at(o)], [t + 0.58, at({ ...o, cut: 1 }), 'hit'], [t + 0.9, at(o)]], keys = [...snips(0, {}), ...snips(1.7, { x: 0.1, y: 0.05 }), [3.3, at({ x: 0.04, bow: 9, nod: -8 })], [4.1, at({ x: 0.04, bow: 8, nod: -3 })], ...snips(4.8, { x: -0.07, y: -0.06, bow: 27 }), [T, at({})]];
+    set.add('trims_out', { ...film(keys, T), loop: true }, FPS);
+    const kept = (k) => { up({ bow: 12 - k, twist: 24, head: [2, -34, 0], feet: { R: [-0.14, -0.04], L: [0.13, 0.14] } }); return d.push('R', [0.02, 1.12, 0.46], [0.3, 0.1, 0.95], [0.1, 0.95, 0.1], [-0.9, -0.5, -0.2]).push('L', [0.44, 1.16, 0.32], [0.6, 0.1, 0.7], [0.1, 0.95, 0.1], [0.9, -0.5, -0.2]).key(); };
+    set.add('trims_kept', { ...film([[0, kept(0)], [2.4, kept(1.2)], [5, kept(0)]], 5), loop: true }, FPS);
+  },
 };

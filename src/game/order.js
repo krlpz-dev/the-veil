@@ -10,7 +10,7 @@ export const ORDER = 'ordre', SWORD = 'capitaine';
 const HEARS = 9, FALLS = [0.5, 0.28];                                            // metres from which something is said about them; seconds: before the first of them lies down, and from one to the next
 
 export class Order extends Errand {
-  constructor(quests) { super(quests, 'order'); this.leaves(); this.off = this.ctx.bus.on('kill', (e) => { if (e.target === this.captain && e.target) this.run.marks.spoils(e.target, { on: [SWORD, 'heaume'].slice(0, 1) }); }); }
+  constructor(quests) { super(quests, 'order'); this.leaves(); this.off = this.ctx.bus.on('kill', (e) => { if (e.target === this.captain && e.target) this.run.marks.spoils(e.target, { on: [SWORD] }); }); }
   dispose() { this.off(); this.leaves(); }
   leaves() { this.captain = null; this.men = []; this.state = 'none'; this.t = 0; this.said = false; this.queue = []; }
   reset() { this.leaves(); }

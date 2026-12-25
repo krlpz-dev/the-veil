@@ -55,7 +55,7 @@ const VIAL = 0.35;
 const HIS = 0.6, LOCAL = 0.5;
 // When somebody on the way ahead knows one of them (meets.js), it is that one, this often.
 const HERS = 0.6;
-const trifle = (land, who, all, rng) => { const l = Object.entries(all), only = (f) => l.filter(([, t]) => f(t)).map(([id]) => id), his = only((t) => t.of === who), here = only((t) => t.lands?.includes(land)); return his.length && rng.chance(HIS) ? his : here.length && rng.chance(LOCAL) ? here : only((t) => !t.of && !t.lands); };
+const trifle = (land, who, all, rng) => { const l = Object.entries(all), only = (f) => l.filter(([, t]) => f(t)).map(([id]) => id), his = only((t) => t.of === who), here = only((t) => t.lands?.includes(land)); return his.length && rng.chance(HIS) ? his : here.length && rng.chance(LOCAL) ? here : only((t) => !t.of && !t.lands && !t.quest); };
 // Which one: what he does not know himself comes first.
 export const bone = (magic, rng) => { const l = Object.keys(BONES), n = l.filter((id) => !magic?.knows(BONES[id].spell)); return thing(rng.pick(n.length && rng.chance(0.7) ? n : l)); };
 

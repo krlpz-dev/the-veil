@@ -4,6 +4,7 @@
 //   burns      a loaded blow sets fire to whom it touches                venom    [seconds, life a second] goes on in him afterwards
 //   reels      seconds, a true blow makes him stagger                    colds    every so many blows, one that freezes: [blows, seconds]
 //   tolls      a loaded blow makes all those around stagger: [metres, seconds]
+//   saws       whatever limb it meets comes off
 //   lone       how much harder it falls on the last one who stands       reaps    what a death gives him: [breath, life]
 const SWORD = { class: 'sword', light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword', ahead: 'light3' }, DAGGER = { class: 'dagger', light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light', ahead: 'stab1' };
 const AXE = { class: 'axe', light: ['light1', 'chop'], heavy: 'heavy', swing: 'swing_heavy', ahead: 'chop' }, SPEAR = { class: 'spear', light: ['thrust', 'light2'], heavy: 'thrust', swing: 'swing_sword', ahead: 'thrust' }, BILL = { class: 'spear', light: ['light1', 'light2'], heavy: 'heavy', swing: 'swing_heavy', ahead: 'chop' };
@@ -36,6 +37,10 @@ const ARMS = {
   mailloche: { ...AXE, weight: 1.9, truth: { type: 'low' }, dmg: 1.15, crit: 2, size: 1.3, wind: 0.3, rest: [0.265, 0.36, 0.53], breath: 1.52, lasts: 180, splits: 0.35, dull: true, fells: 'load', pierces: 0.5, worth: 32 },
   siege: { ...SWORD, swing: 'swing_heavy', weight: 1.75, truth: { type: 'row', from: 1 }, dmg: 0.92, crit: 2.1, size: 1.7, wind: 0.275, rest: [0.235, 0.32, 0.47], breath: 1.44, lasts: 150, splits: 0.6, mows: true, worth: 36 },
   cavaliere: { ...SPEAR, weight: 1.45, truth: { type: 'come', from: 1.2 }, dmg: 0.82, crit: 2.4, size: 1.85, wind: 0.225, rest: [0.205, 0.285, 0.41], breath: 1.24, lasts: 90, splits: 0.6, gap: 0.9, push: 1.6, worth: 33 },
+  // What the camp and the park of the Nobles have kept (src/game/order.js, src/game/surgeon.js, src/game/veil.js). own: only there, and nobody sells them
+  scie: { ...AXE, weight: 1.15, truth: { type: 'again', from: 1 }, dmg: 0.7, crit: 2, size: 0.75, wind: 0.25, rest: [0.21, 0.29, 0.42], breath: 1.1, lasts: 110, splits: 0.12, saws: true, own: true, worth: 24 },
+  capitaine: { ...SWORD, weight: 1.15, truth: { type: 'tip', from: 0.7 }, dmg: 0.66, crit: 2.5, size: 1.15, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.04, lasts: 190, splits: 0.45, leaves: 'troncon', own: true, worth: 34 },
+  chasse: { ...SWORD, light: ['light3', 'light2', 'light3'], swing: 'swing_light', weight: 0.72, truth: { type: 'low' }, dmg: 0.54, crit: 3, size: 0.85, wind: 0.14, rest: [0.1, 0.14, 0.22], breath: 0.82, lasts: 130, splits: 0.45, leaves: 'troncon', own: true, worth: 30 },
   // Those that have a name. The Void has been in all of them.
   fournaises: { ...SWORD, weight: 1.15, truth: { type: 'tip', from: 0.7 }, dmg: 0.64, crit: 2.4, size: 1.25, wind: 0.185, rest: [0.145, 0.2, 0.3], breath: 1.06, burns: true, void: 1.2 },
   guivre: { ...DAGGER, weight: 0.5, truth: { type: 'side', from: 0.9 }, dmg: 0.54, crit: 2.7, size: 0.42, wind: 0.095, rest: [0.068, 0.098, 0.165], breath: 0.6, venom: [4, 0.16], void: 1 },
@@ -59,6 +64,7 @@ const TOPS = {
   livree: { weight: 1, worth: 2, guard: { torso: 0.18, arms: 0.16 }, lasts: 24, like: 'coat', dye: [0.52, 0.52, 0.6], gives: { mind: 0.85 } },
   demi: { weight: 4, worth: 2, guard: { torso: 0.46, arms: 0.32 }, lasts: 58, like: 'shirt', page: 'mail', iron: ['breast', 'shoulder_l', 'shoulder_r'] },
   guet: { weight: 3, worth: 2, guard: { torso: 0.42, arms: 0.22 }, lasts: 60, like: 'jerkin', iron: ['breast', 'fauld', 'arm_l', 'arm_r', 'cross'] },
+  capitaine_cuirasse: { weight: 4, worth: 2, guard: { torso: 0.52, arms: 0.36 }, lasts: 90, like: 'shirt', page: 'mail', dye: [0.7, 0.68, 0.72], iron: ['breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'], own: true },      // what the captain of the last camp wore (src/game/company.js)
   noye: { weight: 2, worth: 3, guard: { torso: 0.44, arms: 0.2 }, like: 'shirt', page: 'mail', dye: [0.42, 0.56, 0.52], iron: ['breast'], void: 1.2 },                // the blow he has begun leaves all the same
   mille: { weight: 1, worth: 3, guard: { torso: 0.32, arms: 0.3 }, like: 'shirt', page: 'mail', dye: [1.25, 1.22, 1.14], void: 1 },                              // whoever has parried is owed one wound
 };

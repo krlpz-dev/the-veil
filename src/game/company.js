@@ -9,7 +9,7 @@ import { thing } from './things.js';
 // Where the camp ends there is a rise: whoever plants it there has what their captain was wearing.
 //   n      how many of them are left, 0: nobody        by     the seat of whoever carries it (0 when he is alone)
 const MOST = 6, NEAR = 7.5, HUSH = 1.1, EACH = 0.45, HEAVY = 1.05, FEEBLE = [0.9, 0.74];                  // metres round him; seconds; what a weapon weighs that wants both hands; what is left of a blow, with a light one and with a heavy one
-const PLACES = [[-0.9, -1.5], [0.9, -1.5], [-1.6, -2.6], [1.6, -2.6], [0, -2.9], [0, -3.9]], POLE = [0.34, -0.1], ARMOUR = 'plastron_capitaine';
+const PLACES = [[-0.9, -1.5], [0.9, -1.5], [-1.6, -2.6], [1.6, -2.6], [0, -2.9], [0, -3.9]], POLE = [0.34, -0.1], ARMOUR = 'capitaine_cuirasse';
 
 export class Company extends Errand {
   constructor(quests) { super(quests, 'company'); this.n = 0; this.by = null; this.leaves(); }

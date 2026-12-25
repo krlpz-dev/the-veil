@@ -102,11 +102,19 @@ def widow():
 def graveless():
     t = Thing(); grip(t, -.075, .055, .0155, 'bone'); rings(t, (-.072, .054), .0185, 'iron', .007); k = np.linspace(0, 1, 15); a = -.55 + 3.05 * k; c = np.column_stack([.118 - .118 * np.cos(a * .82 + .0), .15 + .155 * np.sin(a * .82), 0 * k]); c = c - c[0] + [0, .062, 0]; g = np.gradient(c, axis=0); g /= np.linalg.norm(g, axis=1)[:, None]; q = np.column_stack([g[:, 1], -g[:, 0], 0 * k]); w = np.interp(k, [0, .2, .7, 1], [.020, .034, .028, .001]); t.strip(c - q * (w * .45)[:, None], c + q * (w * .55)[:, None], .0085, bevel=.55, row='black'); return t, nums(.5, [.10, .345], .035, None, 'x+', [-.08, .40], x=.03)
 
+# ---- what the camp and the park have kept (src/world/camp.js, src/world/domaine.js)
+def bonesaw():
+    t = Thing(); grip(t, -.075, .055, .0165, 'wood'); t.tube(line((0, .05), (0, .10)), [.012, .012], 'iron', 6); n = 21; y = np.linspace(.09, .66, n); tooth = np.where(np.arange(n) % 2, .010, 0); back(t, y, np.interp(y, [.09, .14, .55, .66], [.050, .066, .044, .012]) - tooth, .0060, -.022); return t, nums(.75, [.13, .64], .03, None, 'x+', [-.08, .66], x=.02)
+def captain():
+    t = Thing(); grip(t, -.165, .055, .0160, 'black'); ball(t, -.198, .030); rings(t, (-.052,), .0182, 'iron', .006); cross(t, .070, .132, .0105); y = np.linspace(.082, 1.05, 14); cut(t, y, np.interp(y, [.082, .7, .95, 1.05], [.030, .026, .019, .001]), .0120, bevel=.5); return t, nums(1.27, [.11, 1.04], .03, [0, -.11, 0], 'both', [-.228, 1.05])
+def hanger():
+    t = Thing(); grip(t, -.070, .050, .0140, 'black'); ball(t, -.090, .0200, 'brass'); cross(t, .060, .075, .0070, .010, 'brass'); y = np.linspace(.070, .80, 11); cut(t, y, np.interp(y, [.07, .5, .72, .80], [.0185, .0165, .012, .0008]), .0095, 'edge', bevel=.7); return t, nums(.91, [.09, .79], .022, None, 'both', [-.11, .80])
+
 
 # How his hands want them, once they have been tried on him (tests/blade.test.js): the butt a little further from his elbow, the part that cuts a little nearer.
 HANDS = dict(pieu=dict(y=[-.54, 1.14]), danoise=dict(y=[-.42, .975]), cavaliere=dict(blade=[.98, 1.3]), couteau=dict(blade=[.07, .335]), misericorde=dict(blade=[.065, .337]), ivoire=dict(blade=[.075, .337]))
 MAKE = dict(pieu=stake, massue=femur, couteau=kitchen, tisonnier=poker, maillet=mallet, gaffe=gaff, baton=pole, tranchoir=cleaver, batarde=bastard, danoise=dane, corbin=beak, misericorde=rondel, messer=messer, guisarme=billhook, gauche=parrying, lansquenet=lansquenet,
-            rapiere=court, ivoire=ivory, gravee=engraved, procession=procession, mailloche=maul, siege=siege, cavaliere=rider, fournaises=furnace, guivre=wyvern, noyes=drowned, hiver=winter, fondeur=founder, veuve=widow, tombes=graveless)
+            rapiere=court, ivoire=ivory, gravee=engraved, procession=procession, mailloche=maul, siege=siege, cavaliere=rider, fournaises=furnace, guivre=wyvern, noyes=drowned, hiver=winter, fondeur=founder, veuve=widow, tombes=graveless, scie=bonesaw, capitaine=captain, chasse=hanger)
 VOID = ('fournaises', 'guivre', 'noyes', 'hiver', 'veuve', 'tombes')
 
 

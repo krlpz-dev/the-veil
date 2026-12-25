@@ -15,4 +15,4 @@ export function price(t) {
 // What is given for it: less when it has served, never nothing.
 export function worth(t) { return Math.max(1, Math.round(price(t) * BACK * soundOf(t))); }
 // Nobody who sells things touches what has been in the Void, in one way or the other.
-export const SOLD = { wear: FOUND, weapon: Object.keys(WEAPONS).filter((id) => (ARM[id] || WEAPONS[id].worth) && !WEAPONS[id].alone && !voidOf(id)), relic: Object.keys(RELICS).filter((id) => !voidOf(id) && !RELICS[id].alone), bone: Object.keys(BONES), item: Object.keys(ITEMS), trinket: Object.keys(TRINKETS), piece: Object.keys(PIECES), vessel: Object.keys(VESSELS), fire: Object.keys(LAID) };
+export const SOLD = { wear: FOUND, weapon: Object.keys(WEAPONS).filter((id) => (ARM[id] || WEAPONS[id].worth) && !WEAPONS[id].alone && !WEAPONS[id].own && !voidOf(id)), relic: Object.keys(RELICS).filter((id) => !voidOf(id) && !RELICS[id].alone), bone: Object.keys(BONES), item: Object.keys(ITEMS), trinket: Object.keys(TRINKETS).filter((id) => !TRINKETS[id].quest), piece: Object.keys(PIECES), vessel: Object.keys(VESSELS), fire: Object.keys(LAID) };

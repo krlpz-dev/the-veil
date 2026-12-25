@@ -1523,6 +1523,135 @@
     },
     "foret_loups": {
       "lines": []
+    },
+    "camp_tentes": {
+      "lines": [
+        "L’armée du royaume avait monté son camp ici pour arrêter la marée."
+      ]
+    },
+    "camp_pieux": {
+      "lines": [
+        "Les pieux sont tournés vers l’ouest."
+      ]
+    },
+    "camp_fleches": {
+      "lines": []
+    },
+    "camp_machines": {
+      "lines": []
+    },
+    "camp_infirmerie": {
+      "lines": [
+        "Les lits ont été refaits."
+      ]
+    },
+    "camp_tambour": {
+      "lines": [
+        "Personne n’a battu la retraite."
+      ]
+    },
+    "camp_bannieres": {
+      "lines": []
+    },
+    "camp_fosse": {
+      "lines": [
+        "Ils avaient commencé à les enterrer."
+      ]
+    },
+    "camp_palissade": {
+      "lines": []
+    },
+    "camp_pont": {
+      "lines": []
+    },
+    "camp_rangs": {
+      "lines": []
+    },
+    "camp_chevet": {
+      "lines": []
+    },
+    "camp_tranchee": {
+      "lines": [
+        "Des bandages sont accrochés aux piquets."
+      ]
+    },
+    "camp_etendard": {
+      "lines": []
+    },
+    "camp_machine": {
+      "lines": []
+    },
+    "camp_charrette": {
+      "lines": [
+        "Quelqu’un vous a fermé les yeux. Il a fallu les rouvrir."
+      ]
+    },
+    "camp_ordres": {
+      "lines": []
+    },
+    "domaine_allee": {
+      "lines": [
+        "Les nobles chassaient dans ce parc."
+      ]
+    },
+    "domaine_bassin": {
+      "lines": []
+    },
+    "domaine_statues": {
+      "lines": []
+    },
+    "domaine_topiaires": {
+      "lines": [
+        "Quelqu’un les taille encore."
+      ]
+    },
+    "domaine_terrasse": {
+      "lines": []
+    },
+    "domaine_curee": {
+      "lines": [
+        "On partageait ici ce que la chasse avait pris."
+      ]
+    },
+    "domaine_manoir": {
+      "lines": [
+        "Quelques fenêtres sont éclairées."
+      ]
+    },
+    "domaine_rond": {
+      "lines": []
+    },
+    "domaine_banc": {
+      "lines": []
+    },
+    "domaine_chasseur": {
+      "lines": []
+    },
+    "domaine_jardinier": {
+      "lines": []
+    },
+    "domaine_chenil": {
+      "lines": []
+    },
+    "domaine_pavillon": {
+      "lines": []
+    },
+    "domaine_chasse": {
+      "lines": []
+    },
+    "domaine_grille": {
+      "lines": []
+    },
+    "domaine_labyrinthe": {
+      "lines": []
+    },
+    "domaine_armoire": {
+      "lines": [
+        "L’autre armoire a cessé de frapper."
+      ]
+    },
+    "domaine_billet": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -2026,6 +2155,18 @@
       "name": "Serpe des sans-tombe",
       "line": "On y a gravé des noms que personne ne réclame.",
       "effect": "Chaque ennemi qu’elle tue vous rend votre souffle et un peu de vie."
+    },
+    "scie": {
+      "name": "Scie de chirurgien",
+      "line": "Lente à manier, elle coupe les membres."
+    },
+    "capitaine": {
+      "name": "Épée du capitaine",
+      "line": "Une épée de guerre bien équilibrée, entretenue jusqu’au dernier jour."
+    },
+    "chasse": {
+      "name": "Épée de chasse",
+      "line": "Une lame étroite et rapide, faite pour achever les bêtes."
     }
   },
   "RELICS": {
@@ -2753,6 +2894,11 @@
       "name": "Manteau du corbeau blanc",
       "line": "Des plumes blanches qui ne prennent jamais la boue.",
       "effect": "Il arrête un coup reçu dans le dos, puis il lui faut quelques instants."
+    },
+    "capitaine_cuirasse": {
+      "name": "Armure du capitaine",
+      "line": "",
+      "effect": "Elle protège très bien la poitrine et les bras."
     }
   },
   "TAINT": {
@@ -2919,6 +3065,30 @@
     "eclat_pierre": {
       "name": "Éclat de pierre",
       "line": "Un morceau de statue où l’on reconnaît le coin d’un œil."
+    },
+    "outre": {
+      "name": "Outre",
+      "line": "Une outre de cuir, il reste du vin au fond."
+    },
+    "ordre": {
+      "name": "Lettre cachetée",
+      "line": "Un ordre du royaume, adressé à un capitaine du camp."
+    },
+    "trousse": {
+      "name": "Trousse de chirurgie",
+      "line": "Des couteaux, une scie et des pinces, roulés dans du cuir."
+    },
+    "voile_dame": {
+      "name": "Voile plié",
+      "line": "Le voile d’une dame. Il protège du Vide celui qui le porte sur lui."
+    },
+    "cle_pavillon": {
+      "name": "Clé du pavillon",
+      "line": "Une clé prise au collier d’un vieux chien."
+    },
+    "hanap": {
+      "name": "Coupe en or",
+      "line": "On guérit mieux de ce qu’on y boit. Un marchand la paierait très cher."
     }
   },
   "PIECES": {
@@ -3204,6 +3374,10 @@
     "garde_affale": {
       "show": "Lui montrer la lettre ouverte.",
       "says": "C’est son écriture... Gardez mes armes, je n’en ai pas besoin pour rentrer."
+    },
+    "camp_garde": {
+      "show": "Lui donner l’outre",
+      "says": "Il boit longtemps. Ma solde est sous la roue, je n’ai plus rien à acheter."
     }
   },
   "VOICES": {
@@ -4034,6 +4208,71 @@
           ]
         }
       ]
+    },
+    "camp_garde": {
+      "name": "Garde contre la roue",
+      "line": "Un garde sans casque est affalé contre une roue de charrette, il parle tout seul.",
+      "talk": [
+        {
+          "id": "nuit1",
+          "says": "On avait planté les pieux vers l’ouest.",
+          "answers": [
+            {
+              "id": "nuit1_1",
+              "text": "Contre quoi ?",
+              "to": "nuit2"
+            },
+            {
+              "id": "nuit1_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "nuit2",
+          "says": "La marée est arrivée par derrière, sans bruit. Les premiers étaient des nôtres.",
+          "answers": [
+            {
+              "id": "nuit2_1",
+              "text": "Et les archers ?",
+              "to": "archers"
+            },
+            {
+              "id": "nuit2_2",
+              "text": "Qu’avez-vous fait ?",
+              "to": "nuit3"
+            }
+          ]
+        },
+        {
+          "id": "nuit3",
+          "says": "J’ai enlevé mon casque pour entendre les ordres, il n’y en avait plus.",
+          "answers": [
+            {
+              "id": "nuit3_1",
+              "text": "Et les archers ?",
+              "to": "archers"
+            },
+            {
+              "id": "nuit3_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "archers",
+          "says": "Ils tirent encore sur tout ce qui fait du bruit. Je sais où tombent leurs flèches, je les ai comptées.",
+          "answers": [
+            {
+              "id": "archers_1",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
     }
   },
   "ENCOUNTERS": {
@@ -4215,6 +4454,45 @@
       "no": "Passer",
       "taken": "Il allume le feu, vous tend une tasse et noue une corde autour de votre taille.",
       "left": "Il se remet à regarder la mer."
+    },
+    "chirurgienne": {
+      "name": "Chirurgienne",
+      "line": "Une femme en tablier range ses instruments devant des lits vides.",
+      "has": "Elle reconnaît la trousse que vous portez.",
+      "after": "Ses instruments sont au complet, elle les compte encore.",
+      "dear": "Elle regarde votre blessure. Il lui faudrait des herbes ou une fiole.",
+      "heal": "Se faire recoudre",
+      "ask": "Demander ce qui manque",
+      "back": "Rendre la trousse",
+      "no": "Partir",
+      "healed": "Elle nettoie la plaie et la referme sans parler.",
+      "told": "Son aide s’est enfui avec les meilleurs. Il a accroché des bandages aux piquets pour retrouver son chemin.",
+      "returned": "Elle vous allonge et vous opère. Vous tiendrez plus longtemps.",
+      "left": "Elle se remet à ranger."
+    },
+    "dame": {
+      "name": "Dame au voile plié",
+      "line": "Une dame en deuil est assise sur un banc, son voile plié sur les genoux.",
+      "has": "Elle regarde le voile sous votre manteau.",
+      "after": "Elle attend quelqu’un et ne vous regarde plus.",
+      "sit": "S’asseoir à côté d’elle",
+      "take": "Demander à qui est le voile",
+      "no": "Partir",
+      "sat": "Les chasseurs passent sans la voir, et vous non plus.",
+      "told": "Son mari chasse dans le parc et porte la même bague qu’elle. Elle vous confie le voile, il comprendra.",
+      "left": "Elle lisse le voile du plat de la main."
+    },
+    "jardinier": {
+      "name": "Vieux jardinier",
+      "line": "Un vieil homme taille toujours la même haie. Ses mains sont pleines de coupures.",
+      "hunted": "Il entend les chiens et écarte les branches.",
+      "after": "Il taille la haie à l’endroit où vous êtes passé.",
+      "hide": "Passer dans la haie",
+      "ask": "Lui parler du chenil",
+      "no": "Partir",
+      "hid": "Il referme la haie derrière vous, et les chiens passent.",
+      "told": "Le plus vieux des chiens porte la clé du pavillon. Il n’obéit qu’à son nom, et les noms sont gravés au chenil.",
+      "left": "Il reprend sa taille."
     }
   },
   "SONG": {
@@ -5109,6 +5387,82 @@
     "gardienne_1": {
       "name": "La gardienne",
       "line": "Vaincre la gardienne."
+    },
+    "camp_all": {
+      "name": "Le dernier camp",
+      "line": "Voir tous les lieux du camp."
+    },
+    "domaine_all": {
+      "name": "Le domaine",
+      "line": "Voir tous les lieux du domaine."
+    },
+    "volley_1": {
+      "name": "Du bruit",
+      "line": "Faire tomber les flèches des archers morts sur un ennemi."
+    },
+    "camp_order": {
+      "name": "Rompez",
+      "line": "Remettre l’ordre cacheté au capitaine."
+    },
+    "camp_seal": {
+      "name": "Le cachet brisé",
+      "line": "Ouvrir l’ordre du royaume."
+    },
+    "camp_case": {
+      "name": "Le compte y est",
+      "line": "Rendre ses instruments à la chirurgienne."
+    },
+    "camp_saw": {
+      "name": "La scie",
+      "line": "Garder la scie de la chirurgienne."
+    },
+    "camp_banner": {
+      "name": "Derrière la bannière",
+      "line": "Prendre l’étendard des morts."
+    },
+    "camp_planted": {
+      "name": "Sur la butte",
+      "line": "Planter l’étendard à la sortie du camp."
+    },
+    "camp_stones": {
+      "name": "Trois pierres",
+      "line": "Toucher trois fois la créature de la route."
+    },
+    "camp_tide": {
+      "name": "Plus haut que les tentes",
+      "line": "Tuer la créature de la route."
+    },
+    "park_veil": {
+      "name": "Le voile rendu",
+      "line": "Rapporter son voile au mari de la dame."
+    },
+    "park_kept": {
+      "name": "Sous le manteau",
+      "line": "Garder le voile de la dame."
+    },
+    "park_name": {
+      "name": "Le bon nom",
+      "line": "Appeler le vieux chien par son nom."
+    },
+    "park_silent": {
+      "name": "Avant le cor",
+      "line": "Tuer un rabatteur avant qu’il sonne."
+    },
+    "park_hedge": {
+      "name": "Dans la haie",
+      "line": "Surprendre un ennemi en sortant d’une haie."
+    },
+    "park_gate": {
+      "name": "L’autre grille",
+      "line": "Atteindre l’autre grille du parc pendant la chasse."
+    },
+    "park_five": {
+      "name": "Cinq épées",
+      "line": "Tuer les cinq nobles de la chasse."
+    },
+    "park_cup": {
+      "name": "La coupe",
+      "line": "Sortir du labyrinthe avec la coupe."
     }
   },
   "BOOK": {
@@ -5295,7 +5649,42 @@
       "erudits_montee": "Les nobles égarés",
       "erudits_chateau": "La porte",
       "erudits_salle": "La grande salle",
-      "erudits_lueur": "La flamme"
+      "erudits_lueur": "La flamme",
+      "camp_tentes": "Le camp",
+      "camp_pieux": "Les pieux",
+      "camp_fleches": "Le champ de flèches",
+      "camp_machines": "La machine de siège",
+      "camp_infirmerie": "L’infirmerie",
+      "camp_tambour": "Le tambour",
+      "camp_bannieres": "Les bannières",
+      "camp_fosse": "La fosse",
+      "camp_palissade": "La palissade",
+      "camp_pont": "Le pont du camp",
+      "camp_rangs": "Les rangs",
+      "camp_chevet": "La tente propre",
+      "camp_tranchee": "La tranchée",
+      "camp_etendard": "L’étendard",
+      "camp_machine": "Les trois pierres",
+      "camp_charrette": "La charrette des morts",
+      "camp_ordres": "La tente des ordres",
+      "domaine_allee": "La grande allée",
+      "domaine_bassin": "Le bassin noir",
+      "domaine_statues": "Les statues voilées",
+      "domaine_topiaires": "Les arbres taillés",
+      "domaine_terrasse": "La terrasse",
+      "domaine_curee": "La curée",
+      "domaine_manoir": "Le manoir",
+      "domaine_rond": "Le rond de chasse",
+      "domaine_banc": "Le banc",
+      "domaine_chasseur": "L’homme à la bague",
+      "domaine_jardinier": "La haie taillée",
+      "domaine_chenil": "Le chenil",
+      "domaine_pavillon": "Le pavillon de chasse",
+      "domaine_chasse": "Le sablier",
+      "domaine_grille": "L’autre grille",
+      "domaine_labyrinthe": "Le labyrinthe",
+      "domaine_armoire": "L’armoire",
+      "domaine_billet": "Le kiosque"
     },
     "title": "Grimoire",
     "profile": "Profil",
@@ -5347,7 +5736,9 @@
       "spells": "Sorts",
       "bones": "Os noirs",
       "cards": "Cartes",
-      "erudits": "La flamme"
+      "erudits": "La flamme",
+      "camp": "Le dernier camp",
+      "domaine": "Le domaine"
     },
     "kins": {
       "combat": "Combat",
@@ -5495,6 +5886,26 @@
       "gardienne": {
         "name": "La gardienne",
         "line": "Elle dort sur son épée, à quatre pattes, devant celui qu’elle garde."
+      },
+      "archer": {
+        "name": "L’archer",
+        "line": "Il tire de loin et ne vaut rien de près."
+      },
+      "etendard": {
+        "name": "Le porte-étendard",
+        "line": "Tant que sa bannière est debout, les soldats autour de lui se relèvent."
+      },
+      "compagnon": {
+        "name": "Le compagnon",
+        "line": "Il suit la bannière, et celui qui la porte."
+      },
+      "colosse": {
+        "name": "Celui de la route",
+        "line": "Il est plus haut que les tentes, et il marche vers vous."
+      },
+      "rabatteur": {
+        "name": "Le rabatteur",
+        "line": "Il fouille les haies avec un bâton et porte le cor."
       }
     },
     "people": {
@@ -5547,5 +5958,149 @@
     "De métier",
     "De maître",
     "De légende"
-  ]
+  ],
+  "QUEST": {
+    "courier": {
+      "line": "Un messager est mort avant le pont. Il tient encore une lettre cachetée, adressée à un capitaine.",
+      "ways": {
+        "take": "Prendre la lettre",
+        "open": "Ouvrir la lettre",
+        "leave": "La lui laisser"
+      },
+      "ends": {
+        "take": "Le capitaine est plus loin dans le camp, avec ses hommes.",
+        "open": "Le royaume ordonnait à l’armée de rentrer."
+      }
+    },
+    "captain": {
+      "sees": "Un capitaine attend devant ses hommes.",
+      "line": "Le capitaine regarde la lettre que vous portez.",
+      "ways": {
+        "give": "La lui donner",
+        "leave": "Reculer"
+      },
+      "ends": {
+        "give": "Il la lit deux fois, puis il renvoie ses hommes et vous tend son épée."
+      }
+    },
+    "captain_open": {
+      "line": "Le capitaine attend un ordre, et le vôtre n’a plus de cachet.",
+      "ways": {
+        "tell": "Lui dire de rentrer",
+        "leave": "Reculer"
+      },
+      "ends": {
+        "tell": "Il regarde le cachet brisé et tire son épée."
+      }
+    },
+    "case": {
+      "line": "L’aide avait emporté les instruments de la chirurgienne.",
+      "ways": {
+        "take": "Prendre la trousse",
+        "saw": "Garder la scie",
+        "leave": "Tout laisser"
+      },
+      "ends": {
+        "take": "Il ne manque rien.",
+        "saw": "Le reste de la trousse ne vaut rien sans elle."
+      }
+    },
+    "standard": {
+      "line": "Des soldats en armure sont morts en tas, la main sur la hampe de leur bannière.",
+      "ways": {
+        "take": "Prendre la bannière",
+        "leave": "La laisser"
+      },
+      "ends": {
+        "take": "Ils la lâchent, et ils se lèvent."
+      },
+      "up": "Ils suivent la bannière.",
+      "alone": "Il ne reste plus personne derrière vous."
+    },
+    "plant": {
+      "line": "Le camp finit ici, sur une butte.",
+      "ways": {
+        "plant": "Planter la bannière",
+        "leave": "La garder"
+      },
+      "ends": {
+        "plant": "Ils se couchent autour d’elle."
+      }
+    },
+    "machine": {
+      "comes": "Quelque chose marche sur la route, plus haut que les tentes."
+    },
+    "ring": {
+      "line": "Un chasseur porte la même bague que la dame du banc.",
+      "ways": {
+        "show": "Lui montrer le voile",
+        "keep": "Le garder pour vous",
+        "leave": "Reculer"
+      },
+      "ends": {
+        "show": "Il prend le voile, arrête la chasse et pose son épée devant vous.",
+        "keep": "Il a vu le voile sous votre manteau."
+      }
+    },
+    "kennel": {
+      "line": "Des noms sont gravés au-dessus des niches : {names}. Sous {name}, la pierre est usée comme nulle part ailleurs.",
+      "ways": {
+        "leave": "Partir"
+      },
+      "ends": {}
+    },
+    "hound": {
+      "line": "Le plus vieux des chiens s’arrête devant vous. Il a une clé à son collier.",
+      "ways": {
+        "call": "Appeler {name}",
+        "leave": "Se taire"
+      },
+      "ends": {
+        "right": "Il s’assoit et vous laisse prendre la clé.",
+        "wrong": "Ce n’était pas son nom."
+      },
+      "names": [
+        "Miraut",
+        "Brifaut",
+        "Clairaut",
+        "Ronfleur",
+        "Tapageur",
+        "Fanfare"
+      ]
+    },
+    "lodge": {
+      "line": "Le pavillon de chasse est fermé à clé.",
+      "ways": {
+        "open": "Ouvrir",
+        "leave": "Partir"
+      },
+      "ends": {
+        "open": "Deux armes sont restées au mur."
+      }
+    },
+    "hunt": {
+      "line": "Cinq nobles vous attendent à la grille. L’un d’eux pose un sablier sur le mur et montre l’autre bout du parc.",
+      "ways": {
+        "run": "Courir",
+        "leave": "Refuser"
+      },
+      "ends": {
+        "run": "Ils se tournent vers le mur pour vous laisser de l’avance.",
+        "leave": "Ils rient, et vous laissent prendre un autre chemin."
+      },
+      "sand": "Le sablier est vide.",
+      "end": "Vous avez atteint l’autre grille."
+    },
+    "maze": {
+      "line": "Une coupe en or est posée au centre du labyrinthe.",
+      "ways": {
+        "take": "Prendre la coupe",
+        "leave": "La laisser"
+      },
+      "ends": {
+        "take": "Une lanterne s’éteint à l’entrée."
+      },
+      "out": "Quelqu’un est entré dans le labyrinthe."
+    }
+  }
 }

@@ -18,14 +18,14 @@ export class Surgeon extends Someone {
   get pays() { const { things } = this.me.ctx; return PAID.find((id) => things.has(id)) || null; }
   page() {
     const { ctx } = this.me, { facts } = this, T = ENCOUNTERS.chirurgienne, has = ctx.things.has(CASE), open = !!ctx.wounds?.worst && !this.closed, ways = [...(has ? ['back'] : []), ...(open && this.pays ? ['heal'] : []), ...(!has && !facts.get('case') ? ['ask'] : []), 'no'];
-    return { ways, line: has ? T.has : facts.get('case') === 'back' ? T.after : T.line, ends: { heal: T.healed, ask: T.told, back: T.back, no: T.left }, ...(open && !this.pays && !has && { line: T.dear }) };
+    return { ways, line: has ? T.has : facts.get('case') === 'back' ? T.after : T.line, ends: { heal: T.healed, ask: T.told, back: T.returned, no: T.left }, ...(open && !this.pays && !has && { line: T.dear }) };
   }
   // Her hands do it behind the page.
   plays(way) {
     const { ctx, run } = this.me, { quests } = run;
     if (way === 'heal') { const o = ctx.wounds.worst, id = this.pays; if (o && id) { ctx.things.lose(id); ctx.wounds.closes(o); this.closed = true; ctx.bus.emit('deed', { of: 'camp_surgeon' }); } }
     if (way === 'ask') { quests.begins('trousse'); quests.sets('case', 'known'); }
-    if (way === 'back') { ctx.things.lose(CASE); quests.sets('case', 'back'); ctx.relics.more = Math.max(ctx.relics.more || 0, MORE); ctx.relics.apply(); ctx.hero.light = ctx.hero.maxLight; ctx.bus.emit('deed', { of: 'camp_case' }); }
+    if (way === 'back') { ctx.things.lose(CASE); quests.sets('case', 'back'); ctx.relics.more = Math.max(ctx.relics.more || 0, MORE); ctx.relics.apply(); ctx.hero.light = Math.max(ctx.hero.light, ctx.relics.maxLight); ctx.bus.emit('deed', { of: 'camp_case' }); }
     return way;
   }
   stays() { return true; }

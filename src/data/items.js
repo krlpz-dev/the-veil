@@ -21,7 +21,8 @@ export const TRINKETS = {
   bouton_corne: {}, liste: { lands: ['village'] }, bocal: { lands: ['village', 'cavernes'] }, portrait: { lands: ['village', 'cour'] }, fer_cheval: { lands: ['village', 'cour'] }, carnet_bal: { lands: ['cour'] }, eventail: { lands: ['cour'] }, invitation: { lands: ['cour'] },
   lettre_ouverte: { lands: ['ruines'] }, eclat_pierre: { lands: ['ruines'] }, jeton_peage: { lands: ['falaises', 'ruines'] }, carte: { lands: ['foret', 'falaises'] },
   ficelle: { of: 'creuseur' }, semelles: { of: 'rampant' }, sac_dents: { of: 'ramasseuse' },
-  ordre: { quest: true }, trousse: { quest: true },
+  outre: { lands: ['camp'] },
+  ordre: { quest: true }, trousse: { quest: true }, voile_dame: { quest: true }, cle_pavillon: { quest: true }, hanap: { quest: true, worth: 240 },      // quest: they lie in one place only (src/game/quests.js)
 };
 
 // What makes a fire. Each of them is worth nothing alone. The day he has all three of them they become one thing (src/game/things.js), and he can put it on the ground and light it (src/game/fires.js).

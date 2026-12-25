@@ -30,7 +30,7 @@ export class Siege extends Errand {
     if (this.shots >= SHOTS || !/waits|comes/.test(this.state) || this.fly >= 0) return; const { hero, audio } = this.ctx, { run } = this; run.hold(); hero.gaze = Math.atan2(this.at.x - hero.x, this.at.z - hero.z); audio.stuff?.('links', { dur: 0.5, gain: 0.4, rate: 0.8 }); yield 0.35; hero.gaze = null; run.release(); m.away = true; m.asked = false; m.after = WINDS; this.shoots();
   }
   shoots(told = false) {
-    if (this.fly >= 0 || this.shots >= SHOTS) return; this.shots++; if (!told) this.say({ s: 'shoots' }); this.begins(true); const { audio, stage } = this.ctx; this.fly = 0; this.ball?.remove?.(); this.stone = stage.sprite?.(STONE, this.at.x, this.at.z + 0.1, { s: 0.62, y: 5 }) || null; this.shade = stage.fx?.shades?.cast(this.spot.x, this.spot.z, WIDE * 0.9) || null; audio.stuff?.('snap', { dur: 0.4, gain: 0.7, rate: 0.35 }); audio.stuff?.('whistle', { dur: 1.1, gain: 0.2, rate: 0.5, delay: 0.2 }); stage.cam?.shake?.(0.05, 0.25);
+    if (this.fly >= 0 || this.shots >= SHOTS) return; this.shots++; if (!told) this.say({ s: 'shoots' }); this.begins(true); const { audio, stage } = this.ctx; this.fly = 0; this.stone = stage.sprite?.(STONE, this.at.x, this.at.z + 0.1, { s: 0.62, y: 5 }) || null; this.shade = stage.fx?.shades?.cast(this.spot.x, this.spot.z, WIDE * 0.9) || null; audio.stuff?.('snap', { dur: 0.4, gain: 0.7, rate: 0.35 }); audio.stuff?.('whistle', { dur: 1.1, gain: 0.2, rate: 0.5, delay: 0.2 }); stage.cam?.shake?.(0.05, 0.25);
     if (this.mark) this.mark.done = this.shots >= SHOTS;
   }
   begins(told = false) { if (this.state !== 'waits') return; this.state = 'comes'; this.t = 0; if (!told) this.say({ s: 'comes' }); this.run.lines.say(QUEST.machine.comes, 3, 'low', 5); this.it.spawn.halts = false; }
@@ -39,7 +39,7 @@ export class Siege extends Errand {
     if (!(dt > 0) || this.state === 'none') return; this.t += dt; const { it } = this;
     if (this.state === 'waits' && (this.near(this.at, WAKES) || this.t > LATE)) this.begins();
     if (this.fly >= 0) this.flies(dt); if (!this.at || !it?.alive) return;
-    if (this.state === 'comes' && (it.aware || Math.hypot(it.x - this.at.x, it.z - this.at.z) < CLOSE)) this.arrives();
+    if (this.state === 'comes' && (it.aware || Math.hypot(it.x - this.at.x, it.z - this.at.z) < CLOSE || Math.hypot(it.x - this.road.at(-1)[0], it.z - this.road.at(-1)[1]) < 1)) this.arrives();
   }
   flies(dt) {
     this.fly += dt; const k = Math.min(1, this.fly / FLIES), { at, spot, stone } = this; if (stone) { stone.x = at.x + (spot.x - at.x) * k; stone.z = at.z + (spot.z - at.z) * k; stone.y = 5 * (1 - k) + 4 * (HIGH - 4) * k * (1 - k); stone.turn = this.fly * 5; } this.shade?.set?.(0.2 + 0.6 * k, k); if (k >= 1) this.lands();

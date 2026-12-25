@@ -214,8 +214,8 @@ export class Director {
   // Whom a blow can touch: the hero, and the other dead when it is wide enough.
   targetsOf(e) {
     const T = this.targets, h = this.ctx.hero; T.length = 0;
-    if (h.alive) T.push(h); if (e.sworn !== null) return T;                                 // it is between the two of them (duel.js)
-    if (this.ctx.net) for (const a of this.ctx.net.there) if (a.alive) T.push(a);
+    if (h.alive && !e.def.friend) T.push(h); if (e.sworn !== null) return T;                // it is between the two of them (duel.js)
+    if (this.ctx.net && !e.def.friend) for (const a of this.ctx.net.there) if (a.alive) T.push(a);
     if (e.against) T.push(e.against);
     if (e.blow && e.blow.move.dmg > 0) for (const o of this.ctx.enemies) if (o !== e && o !== e.against && o.alive && !o.lying && Math.abs(o.x - e.x) < 5 && Math.abs(o.z - e.z) < 5) T.push(o);
     return T;
