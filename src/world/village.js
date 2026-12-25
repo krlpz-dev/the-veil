@@ -59,8 +59,8 @@ export function village(node, meta) {
 // ---------------------------------------------------------------- houses
 const HOUSES = ['cottage_burnt', 'cottage', 'cottage_burnt', 'roof_down', 'cottage', 'cottage_burnt'];
 // They stand where a wall runs along the way, one side after the other, never in front of it.
-function houses(d, want) {
-  const { r } = d, list = [], out = [], bag = r.shuffle(HOUSES), n = d.rim.length;
+export function houses(d, want, ids = HOUSES) {
+  const { r } = d, list = [], out = [], bag = r.shuffle(ids), n = d.rim.length;
   for (let i = 0; i < n; i++) { const p = d.rim[i]; if (p.nz > 0.25 || Math.abs(p.z) > d.L / 2 - 1) continue; const a = d.rim[(i + n - 6) % n], q = d.rim[(i + 6) % n]; list.push({ p, bulge: ((a.x + q.x) / 2 - p.x) * p.nx + ((a.z + q.z) / 2 - p.z) * p.nz, j: r.next(), h: {} }); }
   for (let k = 0; k < want * 2 && out.length < want; k++) {
     const id = bag[k % bag.length], s = r.range(0.96, 1.07), box = shape(id).box; let best = null, bs = 1e9;
@@ -82,7 +82,7 @@ function doors(d, list) {
   const out = []; for (const { cx, cz } of list) { let best = null, bd = 6; for (const q of d.rim) { const x = q.x - q.nx * 0.75, z = q.z - q.nz * 0.75, l = Math.hypot(x - cx, z - cz); if (l < bd && d.depth(x, z) > 0.45) { bd = l; best = { x: r2(x), z: r2(z) }; } } if (best && !out.some((o) => Math.hypot(o.x - best.x, o.z - best.z) < 2)) out.push(best); }
   return out;
 }
-function against(d, F, list) {
+export function against(d, F, list) {
   const old = d.samples; let more = false;
   for (const { c } of list) faces(c, (a, b, nx, nz, l) => {
     const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (F.at(mx + nx * 0.95, mz + nz * 0.95) > 1.25) return;

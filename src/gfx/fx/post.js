@@ -145,8 +145,34 @@ vec3 ebb(vec3 c, float go) {
   }
   return c * (1. - uDusk * smoothstep(.62, .985, near));                        // another country lies behind it: no light comes through any more
 }
+// A banner that nobody holds any more. The wind drives it across, from the side it blows from; it takes the whole picture, turns once, and goes on.
+// uSmoke: the cloth (tools/passes.py). go: 0 to 1 on the way in, 1 to 2 on the way out. Lengths are heights of the picture.
+vec3 banner(vec3 c, float go) {
+  vec2 g = floor(vUv * uSrcSize), at = (g + .5) / uSrcSize; float wide = uGazeS.w, x = (uWind < 0. ? 1. - at.x : at.x) * wide, y = at.y, near = 1. - abs(go - 1.), o = uPass.w * 7., d = dots(g) - .5, z = uPass.z, in_ = 1. - pow(1. - min(go, 1.), 1.55), out_ = pow(max(go - 1., 0.), 1.35);
+  float beat = sin(y * 5.2 - z * 5.5 + o) * .035 + sin(y * 11.7 + z * 8.3 + o * 2.) * .014, rag = (texture2D(uNoise, vec2(y * .9 + o, .31)).r - .5) * .20 + (texture2D(uNoise, vec2(y * 4.1 - o, .77)).g - .5) * .06;
+  // its near edge comes in ragged; the one it was nailed by goes out straight
+  float front = -.16 + (wide + .46) * in_ + beat + rag * (1. - .5 * near), tail = -.34 + (wide + .52) * out_ + beat * 1.4 + rag * .3; float u = front - x, v = x - tail;
+  c *= 1. - .55 * smoothstep(-.16, 0., u) * step(u, 0.) * step(0., v + .2) - .45 * smoothstep(-.14, 0., v) * step(v, 0.) * step(1., go);           // the shade it throws
+  if (u <= 0. || (go > 1. && v <= 0.)) return c;
+  float run = in_ * .9 + out_ * 1.1, fold = texture2D(uSmoke, vec2(x * .62 - run * .8 + o, y * .30 + beat)).g, deep = texture2D(uSmoke, vec2(x * 1.25 - run * 1.25 + o * .7, y * .42 - beat)).g; vec2 q = vec2(x - run * .9 + fold * .10, y + beat * .8 + fold * .05) * 1.9 + o; vec3 t = texture2D(uSmoke, q).rgb;
+  float full = smoothstep(.74, .95, near), hole = smoothstep(.75, .83, t.b + .10 * smoothstep(.12, 0., min(u, go > 1. ? v : 1.)) - .5 * full), lit = .22 + 1.15 * smoothstep(.18, .92, fold) * (.45 + .75 * deep); vec3 w = uAir * lit * (.35 + 1.55 * t.r) * (1. - .55 * full) + vec3(.012, .010, .009);
+  w *= .55 + .45 * smoothstep(0., .02, min(u, go > 1. ? v : 1.)); w = floor(w * 64. + d + .5) / 64.; return mix(w * (1. - uDusk * smoothstep(.62, .985, near)), c * .55, hole * (1. - full));
+}
+// A hedge closes in front of the picture, from both sides, leaf by leaf, and opens again.
+vec3 thicket(vec3 c, float go) {
+  vec2 g = floor(vUv * uSrcSize), at = (g + .5) / uSrcSize; float wide = uGazeS.w, y = at.y, near = 1. - abs(go - 1.), o = uPass.w * 7., d = dots(g) - .5, k = go < 1. ? 1. - pow(1. - go, 1.7) : 1. - pow(go - 1., 1.35), mid = .5 + (uPass.w - .5) * .16 + (texture2D(uNoise, vec2(y * .5 + o, .4)).r - .5) * .12;
+  float s = at.x < mid ? -1. : 1., x = abs(at.x - mid) * wide, most = max(mid, 1. - mid) * wide + .10;
+  for (int i = 0; i < 3; i++) {                                                // the farthest boughs first
+    float f = float(i), gap = most * (1. - clamp(k * (1.42 - f * .13) - .05 * f, 0., 1.35)); float sway = sin(uPass.z * (1.3 + f * .4) + y * 6. + f) * .006; vec2 u = vec2(x - gap, y) * (1.7 - f * .42) * vec2(s, 1.) + vec2(o + f * .37 + sway, o * .6 + f * .21); vec3 t = texture2D(uSmoke, u).rgb;
+    float rough = (texture2D(uNoise, vec2(y * 1.5 + o + f, .2 + s * .1)).r - .5) * .22 + (t.g - .5) * .12, e = x - gap + rough; if (e > -.05 && e < 0.) c *= .72; if (e <= 0.) continue;
+    float in2 = smoothstep(0., .30, e); vec3 w = uAir * (.10 + 1.7 * t.r * (.35 + .9 * t.b)) * mix(1.25, .42, in2) * (.45 + .30 * f); c = floor(w * 72. + d + .5) / 72.;
+  }
+  return c * (1. - .82 * smoothstep(.70, 1., near)) * (1. - uDusk * smoothstep(.62, .985, near));
+}
 // He walks out of one country and into the next. It comes from ahead, over him, and goes back ahead of him: always from the top of the picture.
 vec3 through(vec3 c, float r) {
+  if (uPass.y > 8.5) return thicket(c, uPass.x);
+  if (uPass.y > 7.5) return banner(c, uPass.x);
   if (uPass.y > 6.5) return ebb(c, uPass.x);
   if (uPass.y > 5.5) return well(c, uPass.x);
   if (uPass.y > 4.5) return candle(c, uPass.x);
@@ -224,7 +250,7 @@ void main() {
 
 // The birds one still sees in the spray: where in the picture (fractions of it, from the bottom left), how large (heights of the picture), how blurred.
 const BIRDS = [[0.32, 0.40, 0.040, 0.5], [0.70, 0.29, 0.048, 0.3], [0.44, 0.68, 0.066, 0], [0.16, 0.81, 0.088, 0], [0.82, 0.60, 0.100, 0.4]];
-const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle', 'well', 'ebb'], TURNS = ['smoke', 'spray', 'candle', 'well', 'ebb'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
+const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle', 'well', 'ebb', 'banner', 'thicket'], TURNS = ['smoke', 'spray', 'candle', 'well', 'ebb', 'banner', 'thicket'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
     this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null; this.room = 0;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js

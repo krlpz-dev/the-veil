@@ -71,6 +71,9 @@ WALLS = {
     'daub':    dict(how='fold', m=4.2, of=[('daub', 0, 5.4, 1)], over=.2, kind='rock', lum=.27, sat=.7, bump=1.25, rough=(.95, .88)),
     'basalt':  dict(how='fold', m=8.0, of=[('basalt', 0, 9.4, 1)], over=.16, kind='rock', lum=.23, sat=.55, bump=1.5, rough=(.95, .8)),
     'cave':    dict(how='fold', m=7.6, of=[('cave_wall', 0, 7.8, 1)], over=.16, kind='rock', lum=.24, sat=.68, bump=1.4, rough=(.95, .55), shine=True, sharp=.5),
+    # the park of the nobles: its hedges are walls. The leaves are cut out of the painting of a hedge (tools/key_grey.py works on the same one)
+    'hedge':   dict(how='weave', m=6.0, of=[('hedge', 1024, 1.5, .55), ('hedge_b', 1024, 1.5, .45)], upright=True, cover=3.0, r=.6, kind='soft', lum=.15, sat=.36, bump=1.5, rough=(.95, .7), contrast=1.12, sharp=.5, flat=.8),
+    'hedgetop': dict(how='weave', m=4.8, of=[('hedge_b', 1024, 1.3, 1)], cover=3.0, r=.55, kind='soft', lum=.2, sat=.36, bump=1.5, rough=(.95, .7), contrast=1.1, sharp=.5, flat=.85),
     'niches':  dict(how='whole', m=7.6, of=[('crypt_wall', 0, 7.6, 1)], kind='rock', lum=.25, sat=.62, bump=1.25, rough=(.95, .8), contrast=1.05, sharp=.5, flat=.35),
 }
 

@@ -58,6 +58,14 @@ export const BIOMES = {
     dust: [0.28, 0.28, 0.27],
     air: { kind: 'ebb', color: [0.50, 0.535, 0.55], into: 0.95, out: 1.35, whole: true, still: 2.1 }, ambience: 'amb_shore', step: 'step_grass',      // still: seconds one hears nothing any more. One has heard the sea all the time and never seen it: here is the water, and it makes no noise
   },
+  // A plain of turned earth. An army was sent there to stop the tide, and it was beaten in one night. The banners still stand; the wind has done the rest.
+  camp: {
+    ground: ['dirt', 'mud', 'turf', 'ash'], stones: ['wall', 'walltop', 'cliff'], soft: true,
+    abyss: false, open: 1.12,
+    sky: [0.094, 0.086, 0.078], under: [0.034, 0.029, 0.025], moon: [0.17, 0.162, 0.15], fog: [0.088, 0.08, 0.07], mist: 0.46, night: 1.75, hue: [1.05, 1, 0.93], glow: 1,
+    dust: [0.28, 0.25, 0.21],
+    air: { kind: 'banner', color: [0.045, 0.014, 0.013], into: 0.85, out: 1.25, whole: true }, ambience: 'amb_ruins', step: 'step_grass',
+  },
   ruines: {
     ground: ['flags', 'grass', 'dirt', 'leaves'],
     abyss: true,

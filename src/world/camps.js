@@ -13,6 +13,9 @@ const CAMPS = {
   // the strand: an overturned hull against the wind, and what one sits on when there is not a tree for miles
   coque: [BOWLS, ['boat_down', 1.2, -2.5], ['corpse_seated', 1.55, -1.05], ['cask_sunk', -1.25, -1.35], ['driftwood', 2.5, 0.35, { s: 0.8 }], ['bundle', -0.5, -1.75], ['rope_coil', -1.75, 0.35]],
   epaves: [BOWLS, ['nets', 0.7, -2.55], ['driftwood', 1.75, -0.6, { s: 0.85 }], ['corpse_seated', 0.35, -1.7], ['barrel', -1.3, -1.45], ['cask_sunk', 1.45, 0.75], ['bundle', -1.7, -0.35], ['rope_coil', 2.4, 0.6]],
+  // the last camp: they had pulled their beds up to it; the drum served as a table
+  bivouac: [BOWLS, ['cot', 1.7, -1.25], ['corpse_seated', 0.3, -1.95], ['drum', -1.2, -1.3], ['arrow_barrel', 2.75, -0.6], ['helmets', 1.25, 0.95], ['blankets', -1.6, 0.25]],
+  revue: [BOWLS, ['corpse_seated_2', 0.35, -1.85], ['corpse_seated', 1.65, -0.85], ['shields', 2.6, -1.7], ['spears', -1.1, -1.6], ['banner_tall', 1.4, -2.6], ['bundle', 1.35, 0.95]],
   dos: [BOWLS, ['corpse_seated', -1.05, -1.75], ['stump', 0.15, -2.05], ['stump', 1.35, -1.75], ['bundle', 1.5, 0.55], ['firewood', 2.6, 0.3]],
   // The last watch. The racks are full.
   garde: [BOWLS, ['crates', 1.9, -1.4], ['barrel', 2.7, -0.7], ['bench', 1.7, 0.2], ['corpse_seated', 0.4, -1.9], ['bundle', -0.9, -1.2], ['weapon_rack', 1, -3.1], ['bones', -0.3, 1.5], ['stakes', 3, 1.6]],
@@ -54,6 +57,7 @@ const AT = {
   crypte: ['planches', 'tombes', 'statue', 'veillee'],
   cavernes: ['boiseries', 'dos', 'halte', 'veillee'],
   greve: ['coque', 'epaves', 'veillee'],
+  camp: ['bivouac', 'revue', 'garde', 'veillee', 'fuite'],
   ruines: ['repas', 'colonne', 'statue', 'veillee', 'cage', 'manteaux', 'dos'],
   cour: ['garde', 'repas', 'veillee', 'cage', 'manteaux', 'dos'],
 };
