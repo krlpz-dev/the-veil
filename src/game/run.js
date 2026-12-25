@@ -83,7 +83,7 @@ import { Tally } from './tally.js';
 import { EVERY, his, kept, lightOf, plain, setHis, setTheirs, theirs } from './kept.js';
 
 // One life: one place after the other, until he falls. Night before it and night after it, and never in between: there he only walks through the air of the country.
-const SHUT = 0.3, DAWN = 1.7, INTO = 0.5, OUT = 0.8;
+const SHUT = 0.3, DAWN = 1.7, INTO = 0.5, OUT = 0.8, CLEARS = -0.8;                    // CLEARS: how much light there is when the night gives way: below zero, more than there ever was
 // What one hears of the air between two places. x: from which side, the sea being on the right.
 const GOES = { banner: [['cloth', { dur: 0.9, gain: 0.3, rate: 0.55 }], ['gale', { dur: 2.2, gain: 0.24, rate: 0.95, x: -3 }], ['cloth', { dur: 0.6, gain: 0.22, rate: 0.7, delay: 0.7 }]], thicket: [['mow', { dur: 1.3, gain: 0.2, rate: 0.7 }], ['cloth', { dur: 0.5, gain: 0.12, rate: 1.5, delay: 0.5 }]], candle: [['breath', { dur: 0.5, gain: 0.2, rate: 1.15 }]], well: [['gale', { dur: 2.8, gain: 0.17, rate: 0.5 }], ['knock', { gain: 0.16, rate: 1.5, delay: 0.25 }], ['knock', { gain: 0.09, rate: 1.42, delay: 0.62 }], ['knock', { gain: 0.05, rate: 1.36, delay: 0.88 }], ['drops', { dur: 0.2, gain: 0.12, delay: 1.7 }]], smoke: [['gale', { dur: 2.6, gain: 0.2, rate: 0.72, x: -3 }]], spray: [['surf', { dur: 2.8, gain: 0.42, x: 3 }], ['gale', { dur: 2.4, gain: 0.3, rate: 1.05, x: 3 }]] };
 const LATE = 12;                                                                // seconds he walks in the air between two places before he is led somewhere else
@@ -440,7 +440,7 @@ export class Run {
   // ---- the end ---------------------------------------------------------------------------------------------------------
   // Nothing keeps Malthaus any more. He lays down his pen, gets up, and what he calls takes whoever has come that far. For everybody there, and nobody has a say in it.
   *victory(noble) {
-    const { ctx } = this, { hero, stage, audio, ui, build, kit } = ctx, at = build.marks?.scribe || build.marks?.medallion || { x: noble.x, z: noble.z }, dark = (to, d) => { const a = stage.lights.dark; return tween(d, (k) => { stage.lights.dark = lerp(a, to, k); }); };
+    const { ctx } = this, { hero, stage, audio, ui, build, kit } = ctx, free = this.scribe.mayBeStopped(), at = build.marks?.scribe || build.marks?.medallion || { x: noble.x, z: noble.z }, dark = (to, d) => { const a = stage.lights.dark; return tween(d, (k) => { stage.lights.dark = lerp(a, to, k); }); };
     hero.safe = 1e9; this.state = 'over'; this.shelf?.clear();
     // first of all, what must not be lost
     ctx.meta = kit.meta.recordVictory(ctx.meta, { looked: true, kills: this.kills }); kit.meta.saveMeta(ctx.meta); ctx.bus.emit('ending', {});
@@ -448,6 +448,7 @@ export class Run {
     this.look(noble.x, noble.z, 0.6, 1.12);
     yield 2.6;
     if (hero.phase !== 'free') yield (dt) => hero.phase === 'free' || (hero.safe -= dt) < 1e9 - 2;
+    if (free) { this.look(at.x, at.z, 1, 1.3); yield 1.8; ui.whisper(ENDING.writes, { dur: 3.6 }); yield 1.6; this.look(null); if (yield* this.scribe.waits()) { yield* this.stopped(at); return; } }
     this.hold(); ui.whisper(null); hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); ui.close?.();
     this.look(at.x, at.z, 1, 1.45); yield 1.3;
     this.scribe.stops(); yield 1.1;
@@ -464,6 +465,16 @@ export class Run {
     yield* this.shut(0.9); audio.stop('void_pulse', { fade: 1.6 }); yield 0.9;
     ui.whisper(ENDING.gone, { dur: 4.4, where: 'mid' }); yield 6.2;
     w.over = true; const wait = this.prepare(); this.fell = true; this.co.run(this.again(ui.title({ ready: wait })));          // the next night is a little deeper
+  }
+
+  // The other end. He has read all that there is to read (src/data/leaves.js), he has been here before, and he has cut off the hand that wrote. It goes on for a while without anybody. Then the old man lifts his head, and the night is not as dark as it was.
+  *stopped(at) {
+    const { ctx } = this, { hero, stage, audio, ui, kit } = ctx; this.hold(); ui.whisper(null); hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z);
+    ctx.meta = { ...ctx.meta, depth: Math.max(0, ctx.meta.depth - 1) }; kit.meta.saveMeta(ctx.meta); ctx.bus.emit('deed', { of: 'hand' });          // this time it has not become any deeper
+    yield 0.5; yield ui.vision({ art: 'tranche', pace: 'writes' });
+    yield ui.vision({ art: 'leve', pace: 'dream' });
+    this.look((at.x + hero.x) / 2, (at.z + hero.z) / 2, 1, 1.2); const was = stage.lights.dark; this.co.run(tween(5, (k) => { stage.lights.dark = lerp(was, CLEARS, smooth(k)); })); yield 4.6;
+    yield ui.vision({ art: 'aube', pace: 'rise' }); yield* this.shut(1.6); yield 1.4; const wait = this.prepare(); this.co.run(this.again(ui.title({ ready: wait })));
   }
 
   // ---- testers ---------------------------------------------------------------------------------------------------------

@@ -43,7 +43,7 @@ kin('levels', {
 kin('road', {
   deaths_1: s('grave', 'deaths', 1), deaths_10: s('grave', 'deaths', 10), deaths_50: s('grave', 'deaths', 50), deaths_100: s('grave', 'deaths', 100),
   step_3: t('road', 'step', 3), step_5: t('road', 'step', 5), step_7: t('road', 'step', 7), step_9: t('road', 'step', 9),
-  ends_1: s('castle', 'ends', 1), ends_5: s('castle', 'ends', 5), ends_20: s('castle', 'ends', 20), deep_3: t('pit', 'deep', 3),
+  ends_1: s('castle', 'ends', 1), ends_5: s('castle', 'ends', 5), ends_20: s('castle', 'ends', 20), deep_3: t('pit', 'deep', 3), hand_1: s('hand', 'hand', 1),
   places_50: s('road', 'places', 50), places_500: s('road', 'places', 500), metres_10: s('boot', 'km', 10), metres_100: s('boot', 'km', 100),
   hours_1: s('glass', 'hours', 1), hours_10: s('glass', 'hours', 10), hours_50: s('glass', 'hours', 50), days_7: s('sun', 'days', 7), days_30: s('sun', 'days', 30),
   hunts_1: s('bird', 'hunts', 1), hunts_25: s('bird', 'hunts', 25), quiet_3: t('shoe', 'quiet', 3), row_1: s('teeth', 'row', 1),

@@ -21,7 +21,7 @@ const PAST = 30, WORD = /^[a-z_0-9]{1,32}$/i, word = (s) => (typeof s === 'strin
 // One of the lives he has had.
 function life(o) {
   o = group(o); const on = group(o.on); if (!num(o.t)) return null;
-  return { t: o.t, who: word(o.who) || FIRST, land: word(o.land), by: word(o.by), m: Math.round(num(o.m)), s: Math.round(num(o.s)), n: Math.round(num(o.n)), on: Object.fromEntries(['held', 'top', 'legs', 'cape'].filter((k) => word(on[k])).map((k) => [k, on[k]])), ...(Array.isArray(o.vows) && o.vows.length && { vows: o.vows.filter(word).slice(0, 9) }), ...(o.won === true && { won: true }), ...(num(o.back) && { back: o.back }) };
+  return { t: o.t, who: word(o.who) || FIRST, land: word(o.land), by: word(o.by), m: Math.round(num(o.m)), s: Math.round(num(o.s)), n: Math.round(num(o.n)), on: Object.fromEntries(['held', 'top', 'legs', 'cape'].filter((k) => word(on[k])).map((k) => [k, on[k]])), ...(Array.isArray(o.vows) && o.vows.length && { vows: o.vows.filter(word).slice(0, 9) }), ...(o.won === true && { won: true }), ...(o.hand === true && { hand: true }), ...(num(o.back) && { back: o.back }) };
 }
 const lives = (...l) => { const m = new Map(); for (const o of l.flat().map(life)) if (o) { const had = m.get(o.t); m.set(o.t, had?.back ? had : o); } return [...m.values()].sort((a, b) => b.t - a.t).slice(0, PAST); };
 const some = () => Math.random().toString(36).slice(2, 12).padEnd(10, '0');
@@ -92,6 +92,8 @@ export class Profile {
   // A life is over. And later: somebody has taken back what he had.
   buries(o) { this.p.past = lives([o], this.p.past); this.dirty = true; }
   heir(t) { const o = this.p.past.find((q) => q.t === t); if (o && !o.back) { o.back = this.clock(); this.dirty = true; } }
+  // How that life ended is known a little later than that it has.
+  frees() { const o = this.p.past[0]; if (o?.won) { o.hand = true; this.dirty = true; } }
   looked(key) { const i = this.p.fresh.indexOf(key); if (i >= 0) { this.p.fresh.splice(i, 1); this.dirty = true; } }
   rename(s) { this.p.name = called(s); this.dirty = true; this.save(); }
   // Another one of his comes in.

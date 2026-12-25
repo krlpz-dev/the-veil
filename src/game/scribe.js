@@ -1,13 +1,14 @@
 import { BufferGeometry, Euler, Float32BufferAttribute, Mesh, MeshBasicMaterial, Quaternion } from 'three';
 import { RISEN } from '../anim/beside.js';
-import { J } from '../anim/skeleton.js';
-import { clamp, lerp, smooth } from '../core/mathx.js';
+import { J, SEG } from '../anim/skeleton.js';
+import { clamp, lerp, segSeg, smooth } from '../core/mathx.js';
 import { Someone } from './someone.js';
 
 // Malthaus. He sits at the end of the way, behind what keeps him, under a black hood, and he writes on black paper. He does not lift his head for anybody, and nothing reaches him.
 // The day nothing keeps him any more his hand stops in the middle of a line. He gets up, and it is the last thing one sees.
 export const LOOK = { hair: null, beard: 'beard_long', top: 'blackcoat', legs: 'boots', cape: 'blackhood', dyes: { beard: [2.6, 2.6, 2.7], hair: [2.6, 2.6, 2.7], skin: [0.74, 0.74, 0.78], feet: [0.14, 0.14, 0.16] } };
 const PAPER = [0.0045, 0.0042, 0.005], EDGE = [0.075, 0.06, 0.042], QUILL = [0.62, 0.58, 0.5], BOOK = { y: 0.6, z: 0.43, wide: 0.36, deep: 0.25, tilt: 0.3 };       // metres, from under him: the middle of the book on his knees
+const WAITS = 75, SLACK = 0.16, HIT = {};                                                  // seconds he has to go up to him; metres: a sleeve is wide
 const SEEN = 6.5, LAID = new Quaternion().setFromEuler(new Euler(1.5, 0, -1.15));                                  // the pen, across the pages
 
 const mesh = (list, material) => {
@@ -48,6 +49,19 @@ export class Scribe {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.him = null; }
   dispose() { this.him?.dispose(); this.him = null; }
   enter(build) { this.dispose(); const at = build.marks?.scribe; if (at) this.him = new Writer({ ctx: this.ctx, run: this.run, build, at: { x: at.x, z: at.z, yaw: 0 } }); }
+  // Whoever has read the last of the leaves, and has seen how it ends, can stop the hand. By himself: the others would not have read them.
+  mayBeStopped() { const { ctx, run } = this; return !!this.him && ctx.meta.victories > 0 && !ctx.net?.busy && run.leaves.has('sort'); }
+  // He goes on writing. One can go up to him, and strike. Gives back true when it is done, false when nobody has: then he gets up.
+  *waits() { this.open = true; this.cut = false; let left = WAITS; yield (dt) => this.cut || (left -= dt) <= 0; this.open = false; return this.cut; }
+  // Is there steel in his arm? step(): every step of the clock.
+  step() {
+    if (!this.open) return; const { hero } = this.ctx, b = this.him?.body, e = hero.body?.blade; if (!b || hero.phase !== 'hit' || !e?.on) return;
+    for (const c of b.capsules) if (segSeg(e.ax, e.ay, e.az, e.bx, e.by, e.bz, c.ax, c.ay, c.az, c.bx, c.by, c.bz, HIT).d2 < (c.r + e.r + SLACK) ** 2) { this.falls(e); return; }
+  }
+  falls(e) {
+    const { stage, feel, audio, ui } = this.ctx, b = this.him.body, h = J.RightHand * 3, p = { x: b.pos[h], y: b.pos[h + 1], z: b.pos[h + 2] }, dx = e.bx - e.qx, dz = e.bz - e.qz, l = Math.hypot(dx, dz) || 1, dir = { x: dx / l, y: -0.4, z: dz / l }; this.open = false; this.cut = true; this.stops();
+    feel.stop(0.16); feel.slow(0.25, 0.9); stage.cam.kick?.(dir.x, dir.z, 0.16); audio.play('sever', { gain: 1 }); audio.play('hit_bone', { gain: 0.6, rate: 0.8 }); ui.buzz?.([24, 30, 40]); b.sever(SEG.foreR, p, dir, 0.6); stage.fx.blood(p, { x: dir.x * 3, y: 0.6, z: dir.z * 3 }, 0.5, 'black');
+  }
   // Nothing is left between him and whoever has come.
   stops() { this.him?.holds('writes_kept', 0.35); }
   rises() { this.him?.rises(); }

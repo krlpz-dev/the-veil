@@ -3549,6 +3549,7 @@
   },
   "ENDING": {
     "kneel": "He knew who you were.",
+    "writes": "His hand is still writing.",
     "gone": "The shadow closes over you forever.",
     "warns": "Your life ends here and you will keep nothing from it. If you look, another begins at once."
   },
@@ -5159,6 +5160,7 @@
       "name": "Pilgrim",
       "line": "Finish {n} runs."
     },
+    "hand_1": { "name": "The Severed Hand", "line": "Stop what is writing." },
     "deep_3": {
       "name": "Deeper",
       "line": "Finish {n} runs without dying in between."
@@ -6384,6 +6386,7 @@
         "leave": "They laugh, and let you go another way."
       },
       "sand": "The hourglass is empty.",
+      "hand": "You cut off the hand.",
       "end": "You have reached the other gate."
     },
     "maze": {
