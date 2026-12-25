@@ -7,6 +7,7 @@ import { seats } from './seat.js';
 import { casts } from './casts.js';
 import { knees } from './knees.js';
 import { opens } from './opens.js';
+import { runs } from './jog.js';
 import { boards } from './board.js';
 import { highs } from './high.js';
 import { clamp, smooth } from '../core/mathx.js';
@@ -99,4 +100,4 @@ function guarded(set, asset) {
   }
 }
 
-export function handmade(asset) { if (asset.id === 'hero') { hero(asset.clips, asset); rise(asset.clips, asset); steps(asset.clips, asset); seats(asset.clips, asset); casts(asset.clips, asset); opens(asset.clips, asset); } else if (asset.clips.has('hurt')) { thrown(asset.clips, asset); knees(asset.clips, asset); if (asset.id !== 'noble') guarded(asset.clips, asset); if (asset.id === 'gueux') boards(asset.clips, asset); if (asset.id === 'ancien') highs(asset.clips, asset); } }
+export function handmade(asset) { if (asset.id === 'hero') { hero(asset.clips, asset); rise(asset.clips, asset); steps(asset.clips, asset); seats(asset.clips, asset); casts(asset.clips, asset); opens(asset.clips, asset); runs(asset.clips, asset); } else if (asset.clips.has('hurt')) { thrown(asset.clips, asset); knees(asset.clips, asset); if (asset.id !== 'noble') guarded(asset.clips, asset); if (asset.id === 'gueux') boards(asset.clips, asset); if (asset.id === 'ancien') highs(asset.clips, asset); } }

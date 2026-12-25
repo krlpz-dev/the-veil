@@ -383,6 +383,8 @@ export class Juice {
     else if (biome.prints && this.ctx.audio.stuff) { const deep = this.ctx.trail?.soil(x, z).water > 0.45; this.ctx.audio.stuff(deep ? 'wade' : 'sand', { dur: deep ? 0.3 : 0.2, gain: ((mine ? 0.26 : 0.17) + 0.36 * v * (mine ? 1 : 0.7)) * left, rate: 0.9 + Math.random() * 0.18, ...this.at(x, z) }); }      // sand that keeps his steps is heard too
     else this.play(biome.step, this.at(x, z, { gain: ((mine ? 0.2 : 0.13) + 0.3 * v * (mine ? 1 : 0.7)) * left, rate: 0.94 + Math.random() * 0.12 }));
     if (LOUD[who.type] && who.body.has?.(LOUD[who.type])) this.ctx.audio.stuff?.('plate', { dur: 0.3, gain: (0.2 + 0.2 * v) * left, rate: who.type === 'bouclier' ? 0.8 : 1, ...this.at(x, z) });          // one hears that he is coming
+    const rush = mine && !hand ? hero.rush || 0 : 0;                                                                          // he runs: one hears what he carries, and each step is felt a little
+    if (rush > 0.35) { const load = this.ctx.things?.dressed || 0; this.ctx.audio.stuff?.('cloth', { dur: 0.22, gain: (0.1 + 0.1 * rush) * left, rate: 0.78 + Math.random() * 0.12 }); if (load > 2) this.ctx.audio.stuff?.('plate', { dur: 0.26, gain: Math.min(0.22, 0.04 * load) * rush * left, rate: 0.8 }); stage.cam.shake(0.014 * rush, 0.13); }
     if (wet > 0.3 && mine) this.play('limb_drop', { gain: 0.1 + 0.12 * v, rate: 1.5 });      // one walks in it
     if (v > 0.6 && !big) stage.fx.dust(V.set(x, 0.03, z), 0.12, 2);
     stage.decals.walk?.(who, x, z, yaw ?? who.yaw);

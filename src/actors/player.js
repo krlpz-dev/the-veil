@@ -14,9 +14,11 @@ const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet']);
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
 // Everything he does costs breath. With none left, nothing leaves.
-// He walks, he never runs: whatever wants him is faster. Wounded, he drags himself.
+// He walks. With nobody near he can also run (RUN), and it is heavy: it comes slowly, it turns wide and it does not stop at once. Whatever wants him is faster. Wounded, he drags himself.
 // Once somebody is close he does not turn his back again: he comes at them, goes round them or backs away with his eyes on them.
 export const PACE = { walk: 1.65, hurt: 1.0, least: 0.9, low: 0.25, sound: 0.62, side: 0.86, back: 0.7 };   // m/s whole, nearly out of light and at the very worst, the light at which the first two begin, and what is left of it sideways and backwards
+// by: times his walk. up: m/s2 beyond the walk, down: when he lets go. turn: rad/s. bend: what is left of it across the way he faces. near: metres from which somebody awake makes him walk. lasts: seconds during which his weight still goes on
+export const RUN = { by: 1.6, up: 2.1, down: 6, turn: 4.4, bend: 0.5, near: 8, lasts: 0.55 };
 const TURN = 9, WATCH = 11, AIM = 17;
 const GUARD = { near: 4.6, far: 6, keep: 0.8 };                        // metres: his eyes go to somebody this close, leave them this far; another one must be closer by this much
 const REACH = { sword: 3.4, dagger: 3.2, spear: 4.4, axe: 3.4, hand: 3 };     // how far a blow looks for somebody to aim at
@@ -39,7 +41,7 @@ export class Player {
     this.wounds = { total: 0, seg: {} };
     this.mods = { sight: 1 };                                        // read by the dead and by applyHit
     this.force = this.dexterite = this.lungs = 1;                    // what the relics change
-    this.steer = { x: 0, z: 0, mag: 0 };                             // where the thumb points, in world space
+    this.steer = { x: 0, z: 0, mag: 0, run: false };                             // where the thumb points, in world space
     this.act = { id: '', move: null, def: null, t: 0, pt: 0, heavy: false, advance: 0, charged: false, hits: 0, slot: 0, line: 0, amp: 0.5, roll: 0 };
     this.targets = []; this.queue = Array.from({ length: LINES }, () => ({ x: 0, y: 0, len: 0, id: 0, t: 0, px: 0, py: 0 })); this.waiting = 0;
     this.body = null; this.strike = null; this.token = 0; this.slot = 0; this.look = { ...BARE };
@@ -57,7 +59,7 @@ export class Player {
     this.breath = 1; this.winded = false; this.breathT = 0; this.gaspT = 0;
     this.safe = 0; this.stagger = 0; this.reply = 0; this.target = null; this.foe = null; this.locked = 0; this.auto = null; this.still = 0;
     this.lame = false; this.kit = ''; this.armed = this.ready = true; this.calm = 0; this.first = false;      // armed: the weapon should be in his hands; ready: how he carries himself now; first: it has not struck since it was asleep
-    this.vx = this.vz = this.kx = this.kz = 0; this.wounds.total = 0; this.wounds.seg = {}; this.token++;
+    this.vx = this.vz = this.kx = this.kz = this.ran = 0; this.wounds.total = 0; this.wounds.seg = {}; this.token++;
     this.act.move = null; this.using = this.casting = null; this.cures.length = 0; this.body?.bring?.(null); this.snapped = 0;
   }
 
@@ -88,7 +90,7 @@ export class Player {
   frees() { if (this.phase === 'free' && !this.foe && !this.threatNear(PEACE.near)) { this.armed = false; this.calm = PEACE.wait; } }
   // Nothing has begun yet: it sleeps.
   asleep() { this.armed = false; this.first = true; this.calm = PEACE.wait; this.body?.sheath?.sleep(); }
-  place(x, z, yaw) { this.skewer = null; if (this.floor) { this.floor = null; this.body?.upright?.(); this.setPhase('free'); } if (this.snapped) this.letGo(); this.body?.tidy?.(); this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
+  place(x, z, yaw) { this.skewer = null; if (this.floor) { this.floor = null; this.body?.upright?.(); this.setPhase('free'); } if (this.snapped) this.letGo(); this.body?.tidy?.(); this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = this.ran = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
 
   // ---- commands -----------------------------------------------------------------------------------------------------
   // Events of src/core/input.js. y > 0 is up the screen, that is -z.
@@ -529,6 +531,10 @@ export class Player {
   get window() { return PARRY.window * (this.ctx.growth?.window ?? 1) * this.cost('window'); }
   // What his legs still give.
   get pace() { return Math.max(PACE.least, lerp(PACE.hurt, PACE.walk, smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low)))) * this.cost('pace')) * this.mire * (this.ctx.growth?.pace ?? 1); }
+  // Nobody to fight, both legs, and nothing else to do.
+  get mayRun() { return this.alive && this.phase === 'free' && !this.foe && !this.lame && this.locked <= 0 && !this.using && !this.threatNear(RUN.near) && !this.ctx.director?.grip; }
+  // How much of a run there is in how he goes now: 0 a walk, 1 all of it.
+  get rush() { const w = this.pace; return this.phase === 'free' && !this.foe ? clamp((Math.hypot(this.vx, this.vz) / w - 1) / (RUN.by - 1)) : 0; }
   get hurt() { return 1 - smooth(clamp((this.light - PACE.low) / (PACE.sound - PACE.low))); }
 
   face(dt) {
@@ -545,15 +551,15 @@ export class Player {
     else if (p === 'free') {
       const foe = this.foe;
       if (foe) this.yaw = turnTowards(this.yaw, yawOf(foe.x - this.x, foe.z - this.z), WATCH * dt);
-      else if (s.mag > 0.08) this.yaw = turnTowards(this.yaw, yawOf(s.x, s.z), TURN * dt);
+      else if (s.mag > 0.08) this.yaw = turnTowards(this.yaw, yawOf(s.x, s.z), lerp(TURN, RUN.turn, this.ran) * dt);
       else if (this.auto) this.yaw = turnTowards(this.yaw, yawOf(this.auto.x - this.x, this.auto.z - this.z), TURN * 0.5 * dt);
       else if (this.gaze != null) this.yaw = turnTowards(this.yaw, this.gaze, 5 * dt);
     }
   }
 
   walk(dt) {
-    const p = this.phase, s = this.steer, a = this.act, free = this.locked <= 0;
-    const most = this.pace, up = PACE.walk / 0.17, down = PACE.walk / 0.13; let gx = 0, gz = 0;
+    const p = this.phase, s = this.steer, a = this.act, free = this.locked <= 0, runs = !!s.run && this.mayRun, ran = (this.ran = p !== 'free' || this.foe ? 0 : runs ? Math.max(this.ran, this.rush) : Math.max(0, this.ran - dt / RUN.lasts));
+    const most = this.pace, up = PACE.walk / 0.17, down = ran > 0 && this.speed > 0.05 ? RUN.down : PACE.walk / 0.13; let gx = 0, gz = 0;
     if (s.mag >= 0.08) this.auto = null;                                                                  // the thumb takes over for good, or he would go back to where he was being led once it lets go
     if ((p === 'free' || p === 'recover' || (p === 'wind' && this.loading)) && free) {
       const m = s.mag; let v = m < 0.08 ? 0 : lerp(0.6, most, clamp((m - 0.08) / 0.52));
@@ -561,6 +567,9 @@ export class Player {
       if (v > 0) { const c = (s.x * Math.sin(this.yaw) + s.z * Math.cos(this.yaw)) / m; if (this.foe) v *= c > 0 ? lerp(PACE.side, 1, c) : lerp(PACE.side, PACE.back, -c); }
       if (p === 'recover') { const k = a.move ? a.pt / a.move.end : 0; v *= a.move ? smooth((k - 0.45) / 0.4) : 0.3; if (k > 0.8 && m > 0.3) { this.token++; this.body.anim.stop?.(); this.setPhase('free'); } }
       if (v > 0) { gx = s.x / m * v; gz = s.z / m * v; }
+      if (v > 0 && (runs || ran > 0)) {                                                                  // all of him has to come round: he goes where he faces, and slower as long as that is not where he wants to go
+        const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), c = Math.max(0, (gx * fx + gz * fz) / v), w = runs ? Math.min(most * RUN.by * lerp(RUN.bend, 1, c), Math.max(most, Math.hypot(this.vx, this.vz)) + RUN.up * dt) : v, x = lerp(gx / v, fx, ran), z = lerp(gz / v, fz, ran), l = Math.hypot(x, z) || 1; gx = x / l * w; gz = z / l * w;
+      }
     }
     if (p === 'free' && this.auto && s.mag < 0.08) {
       const ax = this.auto.x - this.x, az = this.auto.z - this.z, l = Math.hypot(ax, az);
@@ -577,7 +586,7 @@ export class Player {
       vx = this.dx * v; vz = this.dz * v;
     } else {
       const ex = gx - vx, ez = gz - vz, e = Math.hypot(ex, ez), faster = gx * gx + gz * gz > vx * vx + vz * vz;
-      const lim = (p === 'wind' && !this.loading ? 34 : p === 'hit' ? 60 : faster ? up : down) * dt;
+      const lim = (p === 'wind' && !this.loading ? 34 : p === 'hit' ? 60 : faster || runs ? up : down) * dt;
       if (e <= lim) { vx = gx; vz = gz; } else { vx += ex / e * lim; vz += ez / e * lim; }
     }
     this.vx = vx; this.vz = vz; this.mire = 1;
@@ -591,6 +600,7 @@ export class Player {
     if (this.kx || this.kz) { dx += this.kx * dt; dz += this.kz * dt; const f = Math.exp(-9 * dt); this.kx *= f; this.kz *= f; if (this.kx * this.kx + this.kz * this.kz < 0.01) this.kx = this.kz = 0; }
     if (p !== 'dodge') { const o = this.apart(dt); dx += o.x; dz += o.z; }
     const m = this.ctx.kit.moveCircle(this.x, this.z, this.radius, dx, dz, this.ctx.world);
+    if (ran > 0 && dt > 0) { const v = Math.hypot(vx, vz), real = Math.max(most, Math.hypot(m.x - this.x, m.z - this.z) / dt); if (real < v * 0.95) { this.vx = vx *= real / v; this.vz = vz *= real / v; } }      // a wall: nobody runs against it
     this.x = m.x; this.z = m.z;
     this.speed = Math.hypot(vx, vz); this.moving = this.speed > 0.3;
     this.still = this.speed < 0.15 && p === 'free' ? this.still + dt : 0;

@@ -887,6 +887,7 @@
   },
   "HINTS": {
     "move": "Walk with your left thumb.",
+    "run": "Push the left thumb further to run.",
     "trace": "Draw the blow with your right thumb.",
     "back": "Then trace another one the other way.",
     "parry": "When the enemy strikes, tap twice with the left thumb to parry.",

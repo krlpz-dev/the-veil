@@ -20,7 +20,7 @@ export function layers(b, dt) {
   // hips towards the walk, chest towards the target
   if (!low && Math.abs(a.turn * b.walk) > 0.002) { const t = a.turn * b.walk; yaw(J.Hips, t); yaw(J.Spine02, -t * 0.35); yaw(J.Spine01, -t * 0.35); yaw(J.Spine, -t * 0.3); }
   // he runs in armour: the back of the clip is too low, it straightens with speed and the neck pays for it
-  const up = low ? 0 : (STAND[b.asset.id] || 0) * a.wRun * b.walk; if (up > 1e-3) { pitch(J.Spine02, -up * 0.4); pitch(J.Spine01, -up * 0.35); pitch(J.Spine, -up * 0.25); pitch(J.neck, up * 0.3); pitch(J.Head, up * 0.25); }
+  const up = low ? 0 : (a.use.run === 'run' ? STAND[b.asset.id] || 0 : 0) * a.wRun * b.walk; if (up > 1e-3) { pitch(J.Spine02, -up * 0.4); pitch(J.Spine01, -up * 0.35); pitch(J.Spine, -up * 0.25); pitch(J.neck, up * 0.3); pitch(J.Head, up * 0.25); }
   if (b.heel) { roll(J.Spine01, -b.heel); roll(J.Spine, -b.heel * 0.7); roll(J.neck, b.heel); }
   if (!low) { b.aim.step(b, dt); b.aim.bend(pitch, yaw, roll); }
   // breath: slow at rest, short after an effort

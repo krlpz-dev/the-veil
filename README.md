@@ -12,7 +12,8 @@ Up to three can play the same life together: the icon at the bottom right of the
 
 | | Phone | Desktop |
 |---|---|---|
-| Walk | left thumb. There is no running, and wounds slow you down | arrows or WASD |
+| Walk | left thumb. Wounds slow you down | arrows or WASD |
+| Run | with nobody near, push the left thumb further the same way; bring it back a little to walk | R while walking |
 | Strike | draw a line with the right thumb: its direction and its length are the blow | drag with the mouse |
 | Combo | draw back the other way, until you are out of breath | the same |
 | Heavy blow | rest the right thumb, wait, then draw | hold still, then drag |

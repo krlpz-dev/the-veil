@@ -3,15 +3,17 @@
 //   left half    the stick is born under the thumb and follows it if it is dragged too far
 //                two short touches at the same place: parry, said when the second one lands
 //                a swipe that leaves the glass while it is still moving: dodge
+//                a thumb that walks and is pushed on, quickly, past the edge of the stick: he runs, until it comes back a little or leaves
 //   right half   a line is a blow, said as soon as its direction can be read; it grows until the finger stops, lifts or turns back,
 //                and a finger that turns back begins the next line without leaving the glass
 //                a finger that does not move: the weapon goes up. The line that follows lets it fall, lifting the finger lowers it
 //                two short touches at the same place: black magic, said when the second one leaves (one that becomes a line is a blow)
-//   mouse        a drag anywhere is a line, the other button parries.   keys: arrows, WASD or ZQSD, Space dodges, F parries, J strikes, 1 2 3 use what is in the quick places, E calls black magic, 4 5 6 choose which
+//   mouse        a drag anywhere is a line, the other button parries.   keys: arrows, WASD or ZQSD, Space dodges, F parries, J strikes, 1 2 3 use what is in the quick places, E calls black magic, 4 5 6 choose which, R runs
 //
 //   anywhere     a short touch that said nothing else is a touch of the thing itself, there on the glass
 //
 //   input.move           {x, y}, length 0..1, y > 0 is up the screen
+//   input.runs           the thumb asks him to run. Whoever does not want him to puts it back to false: it has to be pushed again
 //   input.unit           css px of this screen for one px of a phone 390 wide
 //   input.poll()         events since the last call: {type, x, y, len, px, py, id}
 //                        'any'    something was touched
@@ -25,6 +27,7 @@
 
 const RADIUS = 56; // css px: the stick at full stretch
 const DEAD = 0.08;
+const PUSH = 34, FADES = 300, EASES = 0.55, EDGE = 16; // to run: css px past the full stretch, ms in which they are forgotten; how far the stick may come back before he walks again; css px: a thumb this near the edge of the glass can go no further
 const START = 20; // css px: from there a direction can be read, forwards or backwards
 const TURN = -0.17; // cosine of the angle (100 degrees) beyond which a finger comes back
 const STILL = 8; // a finger that moved less than this is resting
@@ -36,7 +39,7 @@ const TRAIL = 48;
 const NONE = Object.freeze([]);
 const KEYS = {
   KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  ShiftLeft: 'slow', ShiftRight: 'slow', Space: 'dodge', KeyK: 'dodge', KeyF: 'parry', KeyL: 'parry', KeyJ: 'act', Enter: 'act', Digit1: 'use0', Digit2: 'use1', Digit3: 'use2', KeyE: 'cast0', Digit4: 'cast1', Digit5: 'cast2', Digit6: 'cast3',
+  ShiftLeft: 'slow', ShiftRight: 'slow', Space: 'dodge', KeyK: 'dodge', KeyF: 'parry', KeyL: 'parry', KeyJ: 'act', Enter: 'act', Digit1: 'use0', Digit2: 'use1', Digit3: 'use2', KeyE: 'cast0', Digit4: 'cast1', Digit5: 'cast2', Digit6: 'cast3', KeyR: 'run',
 };
 
 class Touch {
@@ -63,7 +66,7 @@ const G = { x: 0, y: 0 };
 export class Input {
   constructor(el, { ring = true, clock = null } = {}) {
     this.el = el; this.move = { x: 0, y: 0 };
-    this.on = true; this.queue = []; this.stick = null; this.serial = 0; this.unit = 1;
+    this.on = true; this.runs = false; this.pushed = 0; this.steered = 0; this.queue = []; this.stick = null; this.serial = 0; this.unit = 1;
     this.touches = Array.from({ length: 6 }, () => new Touch());
     this.tap = { x: 0, y: 0, t: -1e9 };       // the first half of a parry
     this.first = { x: 0, y: 0, t: -1e9 };     // the same, from the other hand: the first half of black magic
@@ -102,7 +105,7 @@ export class Input {
   clear() {
     const up = this.touches.some((p) => p.id !== null && p.mode === LOAD) || this.pad.act === 2;
     for (const p of this.touches) { p.id = null; p.mode = FREE; }
-    this.stick = null; this.keys.clear(); this.queue.length = 0; this.drawn.length = 0; this.pad.act = this.pad.line = 0; this.pad.dodge = this.pad.parry = this.pad.cast = false; this.tap.t = this.first.t = -1e9; this.move.x = this.move.y = 0; this.showRing();
+    this.stick = null; this.runs = false; this.pushed = 0; this.keys.clear(); this.queue.length = 0; this.drawn.length = 0; this.pad.act = this.pad.line = 0; this.pad.dodge = this.pad.parry = this.pad.cast = false; this.tap.t = this.first.t = -1e9; this.move.x = this.move.y = 0; this.showRing();
     if (up) this.say('lower', null);
   }
 
@@ -143,7 +146,7 @@ export class Input {
     const k = this.tap, s = this.stick;
     if (s && (t - s.moved < 260 || Math.hypot(s.x - s.bx, s.y - s.by) > 10)) { p.mode = IDLE; return; }      // the stick is in use: something else touched the glass
     if (s) s.mode = IDLE;
-    this.stick = p; p.mode = STICK;
+    this.stick = p; p.mode = STICK; this.pushed = 0;
     if (t - k.t < TWICE && Math.hypot(x - k.x, y - k.y) < NEAR * this.unit) { k.t = -1e9; p.t0 -= 1e4; this.say('parry', p); }      // this touch has said its word: it can only walk now
   }
 
@@ -154,7 +157,7 @@ export class Input {
     p.push(x, y, t);
     if (p.mode === IDLE) {                                                          // unless it leads better than the one that has the stick
       const s = this.stick; if (p.x0 >= this.w * 0.5 || p.most < START || (s && t - s.moved < 260)) return;
-      if (s) s.mode = IDLE; this.stick = p; p.mode = STICK; p.t0 -= 1e4; p.bx = x; p.by = y; return;
+      if (s) s.mode = IDLE; this.stick = p; p.mode = STICK; this.pushed = 0; p.t0 -= 1e4; p.bx = x; p.by = y; return;
     }
     if (p.mode < NEW) return;
     if (p.mode === LINE) {
@@ -203,10 +206,10 @@ export class Input {
   }
 
   steer() {
-    const m = this.move, p = this.stick, k = this.keys;
+    const m = this.move, p = this.stick, k = this.keys, now = this.now(); this.pushed *= Math.exp(-Math.max(0, now - this.steered) / FADES); this.steered = now;
     if (p) {
       let dx = p.x - p.bx, dy = p.y - p.by; const d = Math.hypot(dx, dy);
-      if (d > RADIUS) { p.bx = p.x - (dx / d) * RADIUS; p.by = p.y - (dy / d) * RADIUS; }
+      if (d > RADIUS) { this.pushed += d - RADIUS; if (this.pushed > PUSH || this.against(p, now)) this.runs = true; p.bx = p.x - (dx / d) * RADIUS; p.by = p.y - (dy / d) * RADIUS; }
       if (dx < 0 && p.bx < RADIUS) dx *= RADIUS / Math.max(p.bx, 18);                 // born against the edge: the glass that is left is worth the whole way
       const l = Math.hypot(dx, dy), v = l < 1e-3 ? 0 : Math.max(0, Math.min(1, l / RADIUS) - DEAD) / (1 - DEAD) / l;
       m.x = dx * v; m.y = -dy * v;
@@ -217,10 +220,14 @@ export class Input {
     } else if (this.padX || this.padY) { m.x = this.padX; m.y = this.padY; }
     else if (this.held) { m.x = this.held.x; m.y = this.held.y; }
     else m.x = m.y = 0;
+    if (this.runs && Math.hypot(m.x, m.y) < EASES) this.runs = false;
     this.showRing();
   }
 
-  // Left stick walks, right stick thrown draws, a trigger held loads. A or B dodge, X or a shoulder parry, Y calls black magic.
+  // There is no glass left that way, and it came there quickly.
+  against(p, t) { const out = p.x < EDGE ? -1 : p.y > this.h - EDGE ? 1 : 0; return !!out && p.since(t, 250) > PUSH && (out < 0 ? -G.x > Math.abs(G.y) : -G.y > Math.abs(G.x)); }
+
+  // Left stick walks, right stick thrown draws, a trigger held loads. A or B dodge, X or a shoulder parry, Y calls black magic, the left stick pressed runs.
   readPad(t) {
     this.padX = this.padY = 0;
     if (!this.usesPad || typeof navigator === 'undefined' || !navigator.getGamepads) return;
@@ -232,7 +239,7 @@ export class Input {
       const X = g.axes[2] || 0, Y = g.axes[3] || 0, L = Math.hypot(X, Y), len = 60 + 120 * Math.min(1, Math.max(0, (L - 0.55) / 0.4));
       if (!P.line && L > 0.55) { P.line = ++this.serial; P.act = P.act === 2 ? 3 : P.act; this.say('line', null, X / L, -Y / L, len, P.line); P.x = X / L; P.y = -Y / L; P.len = len; }
       else if (P.line && L < 0.35) { this.say('cut', null, P.x, P.y, P.len, P.line); P.line = 0; } else if (P.line && len > P.len + 4) { P.len = len; this.say('grow', null, P.x, P.y, len, P.line); }
-      const act = on(7) || on(6), dodge = on(0) || on(1), parry = on(2) || on(4) || on(5), cast = on(3);
+      const act = on(7) || on(6), dodge = on(0) || on(1), parry = on(2) || on(4) || on(5), cast = on(3); if (on(10) && l > 0.18) this.runs = true;
       if (act && !P.act) { P.act = 2; this.say('load', null); } else if (!act && P.act) { if (P.act === 2) this.say('lower', null); P.act = 0; }
       if (dodge && !P.dodge) this.say('dodge', null, this.padX, this.padY); if (parry && !P.parry) this.say('parry', null); if (cast && !P.cast) this.call();
       P.dodge = dodge; P.parry = parry; P.cast = cast;
@@ -291,7 +298,7 @@ export class Input {
       const k = KEYS[e.code]; if (!this.on || !k || e.metaKey || e.ctrlKey || e.altKey) return;
       stop(e); if (e.repeat) return;
       this.keys.add(k); this.say('any', null);
-      if (k === 'dodge') { this.steer(); this.say('dodge', null, this.move.x, this.move.y); } else if (k === 'parry') this.say('parry', null);
+      if (k === 'dodge') { this.steer(); this.say('dodge', null, this.move.x, this.move.y); } else if (k === 'parry') this.say('parry', null); else if (k === 'run') { this.steer(); this.runs = Math.hypot(this.move.x, this.move.y) > EASES; }
       else if (k.startsWith('use')) this.say('use', null, +k[3]); else if (k.startsWith('cast')) this.call(+k[4]);
       else if (k === 'act') { this.side = -this.side; this.sim.line(this.side, 0, this.keys.has('slow') ? 60 : 120, 60); }
     });
@@ -345,6 +352,7 @@ export class Input {
     const at = (t) => (t === undefined ? this.now() : t);
     return {
       stick: (x = 0, y = 0) => { this.held = x || y ? { x, y } : null; }, // held until told otherwise
+      run: (on = true) => { this.steer(); this.runs = on && Math.hypot(this.move.x, this.move.y) > EASES; },      // as long as the stick is held
       // A line in this direction (y up), `len` css px long, drawn in `ms`. Gives back its id.
       line: (x = 1, y = 0, len = 110, ms = 0) => {
         const l = Math.hypot(x, y) || 1, id = ++this.serial, from = ms > 0 ? Math.min(len, START) : len; x /= l; y /= l;

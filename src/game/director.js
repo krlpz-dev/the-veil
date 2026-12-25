@@ -128,7 +128,7 @@ export class Director {
   // What the hero lets them hear: his step if he does not hold it back, a blow, a fall.
   listen(dt) {
     const h = this.ctx.hero, v = Math.hypot(h.vx || 0, h.vz || 0);
-    const r = h.phase === 'hit' ? 5.5 : h.unseen > 0 ? 0 : h.phase === 'dodge' ? 4.5 : v > 1.6 ? 2.5 : v > 0.9 ? 1.2 : 0;
+    const r = h.phase === 'hit' ? 5.5 : h.unseen > 0 ? 0 : h.phase === 'dodge' ? 4.5 : v > 2.1 ? 4 : v > 1.6 ? 2.5 : v > 0.9 ? 1.2 : 0;
     this.noise = Math.max(r, this.noise - 9 * dt);
     if (r > 1.5) { this.sound.x = h.x; this.sound.z = h.z; this.sound.t = this.time; }
   }

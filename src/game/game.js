@@ -173,6 +173,7 @@ export class Game {
     const { input, hero, ui } = this.ctx, s = hero.steer, ok = this.run.playing && !this.paused && !ui.pause, events = input.poll(), m = input.move;
     const l = Math.hypot(m.x, m.y), k = l > 1 ? 1 / l : 1;
     if (ok) { s.x = m.x * k; s.z = -m.y * k; s.mag = Math.min(1, l); } else { s.x = s.z = s.mag = 0; }
+    if (ok && input.runs && !hero.mayRun) input.runs = false; s.run = ok && input.runs;                        // once it is over he does not set off by himself
     for (const e of events) { this.run.onInput(e); if (ok || e.type === 'lower') hero.command(e); }        // a finger that leaves is always heard: nothing may stay up in the dark
     if (!ok) hero.waiting = 0;
   }

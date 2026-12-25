@@ -11,6 +11,8 @@ const up = (a, b, t) => Math.max(0, Math.min(1, (t - a) / (b - a))), smooth = (v
 const stroke = (loop, x0, x1, lift, t0 = 0.3, dur = 0.24) => (t) => [0, 0.04, 0.08].map((late, i) => { const g = smooth(up(t0 + late, t0 + dur + late, t)); return [x0 + (x1 - x0) * g, -lift * Math.sin(g * 3.1416), up(0.05, 0.18, t) * (1 - up(t0 + dur + 0.1, t0 + dur + 0.42 - i * 0.1, t)) * (i ? (g > 0 && g < 1 ? 0.55 : 0) : 1), i ? 0.5 : 1.05, 1]; });
 const GESTURES = {
   move: { x: 0.26, y: 0.75, loop: 2.7, ring: true, at: (t) => { const g = smooth(up(0.35, 1.0, t)); return [[8 * Math.sin(g * 3) * g, -52 * g, up(0, 0.12, t) * (1 - up(2.05, 2.4, t)), 0.95, 1]]; } },
+  // the same way, and past the edge of the stick
+  run: { x: 0.26, y: 0.75, loop: 2.9, ring: true, at: (t) => { const g = smooth(up(0.3, 0.7, t)), far = smooth(up(1.05, 1.3, t)); return [[6 * Math.sin(g * 3) * g, -46 * g - 62 * far, up(0, 0.12, t) * (1 - up(2.3, 2.65, t)), 0.95 + 0.15 * far, 1]]; } },
   trace: { x: 0.72, y: 0.7, loop: 1.7, at: stroke(1.7, 72, -72, 16) },
   // the same thumb, without leaving the glass: there, and back
   back: { x: 0.72, y: 0.7, loop: 2.1, at: (t) => { const g = smooth(up(0.25, 0.47, t)) - smooth(up(0.62, 0.86, t)); return [[72 - 144 * g, -14 * g, up(0.03, 0.14, t) * (1 - up(1.0, 1.35, t)), 1.05, 1]]; } },

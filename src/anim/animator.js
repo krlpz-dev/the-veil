@@ -62,7 +62,7 @@ export class Animator {
   // How he holds himself between two blows: both hands on what he carries, or nothing in them; legs that answer, or one that drags.
   carry(armed, lame) {
     const k = this.kit === 'sword' ? '' : `_${this.kit}`, own = (n) => (this.clips.has(n + k) ? n + k : n);                  // what has no place on the back stays in the hand, at ease
-    this.style(armed ? { idle: `idle${k}`, walk: `${lame ? 'limp' : 'walk'}${k}` } : { idle: own('rest'), walk: own(lame ? 'limp_free' : 'stroll') });
+    this.style(armed ? { idle: `idle${k}`, walk: `${lame ? 'limp' : 'walk'}${k}`, run: own('jog') } : { idle: own('rest'), walk: own(lame ? 'limp_free' : 'stroll'), run: own('jog_free') });
   }
   // Which clips stand for idle, walk and run (a guard, a limp...).
   style(o) { for (const k in o) if (this.use[k] !== o[k]) { this.use[k] = o[k]; this.join(0.25); } }
