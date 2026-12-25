@@ -468,7 +468,7 @@ export class Run {
     this.look(noble.x, noble.z, 0.6, 1.12);
     yield 2.6;
     if (hero.phase !== 'free') yield (dt) => hero.phase === 'free' || (hero.safe -= dt) < 1e9 - 2;
-    if (free) { this.look(at.x, at.z, 1, 1.3); yield 1.8; ui.whisper(ENDING.writes, { dur: 3.6 }); yield 1.6; this.look(null); if (yield* this.scribe.waits()) { yield* this.stopped(at); return; } }
+    if (free) { this.look(at.x, at.z, 1, 1.3); yield 1.8; yield ui.vision({ art: 'ecrit', pace: 'look' }); ui.whisper(ENDING.writes, { dur: 3.6 }); yield 1.6; this.look(null); if (yield* this.scribe.waits()) { yield* this.stopped(at); return; } }
     this.hold(); ui.whisper(null); hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); ui.close?.();
     this.look(at.x, at.z, 1, 1.45); yield 1.3;
     this.scribe.stops(); yield 1.1;

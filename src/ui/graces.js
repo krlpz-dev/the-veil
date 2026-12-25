@@ -48,8 +48,8 @@ async function stands(ui, el, { bank, oaths, all, taken, sworn, turned, gone }) 
   if (word) {
     page.append(line); for (let i = 1; i <= FULL; i++) { const n = make('notch', `left:${(i / FULL) * 100}%`); line.append(n); }
     const L = parseFloat(line.style.width), one = L / oaths.length, size = Math.min(one - 6, gaugeH - 16); seals = await Promise.all(oaths.map(async (id, i) => {
-      const b = document.createElement('button'), s = await seal(ui, id, size); b.type = 'button'; b.className = 'seal5'; b.style.cssText = `left:${X + i * one}px;width:${one}px;height:${gaugeH}px;bottom:${flat ? low - 8 : low + press + (tight ? 6 : 14) - 4}px`; b.append(s.el); page.append(b); const q = { id, b, s, v: 0, on: false }; b.onlit = (on) => { q.on = on; }; ui.tap(b, () => swears(q), { sound: null }); return q;
-    })); if (gone()) return null;
+      const b = document.createElement('button'), s = await seal(ui, id, size); b.type = 'button'; b.className = 'seal5'; b.style.cssText = `left:${X + i * one}px;width:${one}px;height:${gaugeH}px;bottom:${flat ? low - 8 : low + press + (tight ? 6 : 14) - 4}px`; b.append(s.el); const q = { id, b, s, v: 0, on: false }; b.onlit = (on) => { q.on = on; }; ui.tap(b, () => swears(q), { sound: null }); return q;
+    })); if (gone()) return null; page.append(...seals.map((q) => q.b));
   }
   // ---- what he can still do
   const points = () => costs(ids()), wants = () => Math.max(0, asks(points()) - weighs([...sworn])), pays = () => bank - points(); let need = null;

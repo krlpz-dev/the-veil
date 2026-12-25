@@ -88,6 +88,7 @@ export class SilentUI {
   }
   coins(n, at) { if (!(n > 0) || !Number.isFinite(at.x + at.y)) throw new Error('coins from nowhere'); this.log.push('coins:' + n); }
   async page() { this.log.push('page'); return this.look ?? true; }
+  async leaf(id) { this.log.push('leaf:' + id); return null; }
   // `lets`: which of the three he knows he lets go of, false when he leaves this one.
   async pageResult(k, o) { this.log.push('page:' + k); this.told = o || null; return o?.known ? this.lets ?? false : null; }
   async death(o) { this.log.push('death'); this.last = o; if (this.stays) await this.stays; return this.leaves ?? 'again'; }

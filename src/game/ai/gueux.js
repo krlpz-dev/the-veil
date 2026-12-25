@@ -117,7 +117,7 @@ export class Gueux extends Flayed {
   // What takes two hands and two legs falls when one of them is gone. Then it has its nails, like the others.
   maimed() {
     super.maimed(); const e = this.e;
-    if (e.weapon && e.def.habits[e.weapon].two && !(e.hasL && e.hasR && e.legs === 2)) { e.body.drop(); e.weapon = null; }
+    if (e.weapon && e.def.habits[e.weapon]?.two && !(e.hasL && e.hasR && e.legs === 2)) { e.body.drop(); e.weapon = null; }
     this.hold();
   }
 }

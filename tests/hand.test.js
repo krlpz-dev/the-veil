@@ -28,6 +28,6 @@ test('his hand is cut off: he lifts his head, and the night is no deeper than it
   const { scribe } = g.run, b = scribe.him.body; hero.place(b.x, b.z + 1.35, Math.PI); await play(g, null, { max: 0.6 }); const s = g.ctx.input.sim; s.line(1, 0, 130, 70);
   await play(g, null, { max: 2, until: () => scribe.cut }); if (!scribe.cut) { s.line(-1, 0, 130, 70); await play(g, null, { max: 3, until: () => scribe.cut }); } assert.ok(scribe.cut, 'steel has found it'); assert.ok(b.missing & (1 << SEG.foreR)); let light = 0;
   await play(g, null, { max: 60, until: () => { light = Math.min(light, g.ctx.stage.lights.dark); return g.run.state === 'place' && g.run.step === 1; } });
-  const at = (l) => ui.log.findIndex((q) => q.startsWith(l)); assert.ok(at('vision:tranche') >= 0 && at('vision:leve') > at('vision:tranche') && at('vision:aube') > at('vision:leve') && at('title') > at('vision:aube')); assert.ok(!said(ui, 'vision:malthaus') && !said(ui, ENDING.gone));
+  const at = (l) => ui.log.findIndex((q) => q.startsWith(l)); assert.ok(at('vision:ecrit') >= 0 && at('vision:tranche') > at('vision:ecrit') && at('vision:leve') > at('vision:tranche') && at('vision:aube') > at('vision:leve') && at('title') > at('vision:aube')); assert.ok(!said(ui, 'vision:malthaus') && !said(ui, ENDING.gone));
   assert.ok(light < -0.5, 'one sees more than one ever did'); assert.equal(deeds, 1); assert.equal(g.ctx.meta.victories, 2); assert.equal(g.ctx.meta.depth, 0); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
 });
