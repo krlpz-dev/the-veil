@@ -1,6 +1,7 @@
 import { Mesh } from 'three';
 import { poses } from '../anim/beside.js';
-import { qimul, qirot, qmul, qmuli, qrot } from '../anim/flat.js';
+import { twin } from '../anim/flesh.js';
+import { qarc, qimul, qirot, qmul, qmuli, qrot } from '../anim/flat.js';
 import { J, SEG } from '../anim/skeleton.js';
 import { standing } from '../gfx/small.js';
 import { nearestOnPath } from '../world/geom.js';
@@ -26,12 +27,12 @@ export class Someone {
   watches() {
     const { body: b, me: { at, ctx: { hero } } } = this, dx = hero.x - b.x, dz = hero.z - b.z, off = Math.atan2(dx, dz) - b.yaw, turn = Math.abs(Math.atan2(Math.sin(off), Math.cos(off))); if (at && hero.alive && Math.hypot(dx, dz) < SEES && turn < TURNS) b.look(hero.x, hero.body?.anim?.still ? 1.0 : this.lifts || 1.55, hero.z); else b.look(null);
   }
-  // Along the way, in the direction one goes, until nobody sees him any more.
-  goes(dt, fast = WALKS, far = FAR) {
+  // Along the way, in the direction one goes, or back to where one comes from, until nobody sees him any more.
+  goes(dt, fast = WALKS, far = FAR, way = 1) {
     const { body: b, me: { build, ctx } } = this, { hero, net } = ctx, l = this.road ||= road(build, b); if (this.i === undefined) { this.i = l.findIndex((p) => p === near(l, b)); this.pace = 0; }
-    while (this.i < l.length - 1 && Math.hypot(l[this.i][0] - b.x, l[this.i][1] - b.z) < 0.7) this.i++; const [x, z] = l[this.i], dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz) || 1, want = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(want - b.yaw), Math.cos(want - b.yaw));
+    while (l[this.i + way] && Math.hypot(l[this.i][0] - b.x, l[this.i][1] - b.z) < 0.7) this.i += way; const [x, z] = l[this.i], dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz) || 1, want = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(want - b.yaw), Math.cos(want - b.yaw));
     b.yaw += Math.max(-2.6 * dt, Math.min(2.6 * dt, turn)); this.pace += (fast * Math.max(0.25, Math.cos(turn)) - this.pace) * Math.min(1, dt * 3); b.x += Math.sin(b.yaw) * this.pace * dt; b.z += Math.cos(b.yaw) * this.pace * dt; b.anim.loco(this.pace, b.yaw);
-    const eyes = [hero, ...(net?.there || [])], away = Math.min(...eyes.map((h) => Math.hypot(h.x - b.x, h.z - b.z))); if (away > far || (this.i >= l.length - 1 && d < 0.8)) this.dim = 1e-3;
+    const eyes = [hero, ...(net?.there || [])], away = Math.min(...eyes.map((h) => Math.hypot(h.x - b.x, h.z - b.z))); if (away > far || (!l[this.i + way] && d < 0.8)) this.dim = 1e-3;
   }
   // What he has let fall stays where it is.
   fades(dt) { const b = this.body; this.dim = Math.min(1, this.dim + dt / (this.quick || FADES)); b.fade(this.dim); if (this.dim >= 1) { this.gone = true; for (const m of b.group.children) if (!b.loose.some((l) => l.mesh === m)) m.visible = false; } }
@@ -54,6 +55,20 @@ export function* hands(me, ids, high = 1.05) { const { run, at, ctx } = me, id =
 // A black page like the others (marks.js), from his hand.
 export function* leaf({ run, at, ctx }) { const { marks } = run, m = marks.written(Object.assign(marks.add('page', { x: at.at.x, z: at.at.z - 0.45 }), { key: null }), Math.floor(run.rng.next() * 1e9)); m.low = m.asked = true; m.away = false; yield* marks.page(m); ctx.hero.gaze = null; }
 
+// Where his right fist is now.
+export function fist(p, b) { const h = J.RightHand, g = b.asset.grip.R.pos; qrot(p, 0, b.quat, h * 4, g[0], g[1], g[2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; return p; }
+const BUTT = 0.79;                                                             // metres from the butt of a spear to the middle of its haft
+// A spear nobody fights with: it stands on the ground, and goes through his fist or leans on something.
+export class Upright {
+  constructor(b) { const { weapons: w } = b, g = w?.meshes?.lance, m = w?.material; this.b = b; this.mesh = null; if (!g || !b.material) return; this.mesh = new Mesh(g, twin(typeof m === 'function' ? m('lance') : m)); this.mesh.matrixAutoUpdate = false; this.mesh.frustumCulled = false; b.group.add(this.mesh); }
+  // u, v: where it stands, from the middle of him, metres to his left and in front. p: what it goes through, in the place.
+  stands(u, v, p) {
+    const { b, mesh } = this; if (!mesh) return; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), x = b.x + u * c + v * s, z = b.z - u * s + v * c, dx = p[0] - x, dy = p[1], dz = p[2] - z, l = Math.hypot(dx, dy, dz) || 1;
+    qarc(R, 0, 0, 1, 0, dx / l, dy / l, dz / l); AT[0] = x + (dx / l) * BUTT; AT[1] = (dy / l) * BUTT; AT[2] = z + (dz / l) * BUTT; b.carry(mesh, AT, R);
+  }
+  remove() { if (this.mesh) { this.b.group.remove(this.mesh); this.mesh.material.dispose(); this.mesh = null; } }
+}
+const AT = new Float32Array(3);
 // Where a point of his head is now. x, y, z: where it was when one only stands there.
 export function onHead(p, b, x, y, z) { const { bindPos: at, bindQuat: by } = b.skel, h = J.Head; qmuli(R, 0, b.quat, h * 4, by, h * 4); qrot(p, 0, R, 0, x - at[h * 3], y - at[h * 3 + 1], z - at[h * 3 + 2]); for (let i = 0; i < 3; i++) p[i] += b.pos[h * 3 + i]; return p; }
 const R = new Float32Array(4);

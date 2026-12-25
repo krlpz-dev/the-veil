@@ -11,6 +11,7 @@ export const WAITS = { every: 6, pulls: 0.42, tight: 1.7, up: 1.1 };            
 // A spade that stands in the ground in front of him: where its point is, which way its haft goes up, and how far it is from there to where his hand holds it when he carries it (game/burier.js)
 export const SPADE = { at: [0.17, -0.07, 0.43], up: [-0.2627, 0.9552, -0.1361], tip: 0.966, R: 1.33, L: 1.17 };
 export const RISEN = { up: 3.4, calls: 4, casts: 8, fold: 0.7, stands: 1.2, book: [0.13, 1.10, 0.76] };                                                                                 // seconds: how long each lasts, when the pen is in the fold, when the book leaves his knees; where his hand is under it
+export const SPENT = { folds: 0.62, up: 3 };                                                                                                                                       // seconds: the letter is against his chest, and he is on his feet
 export const TALLIED = { up: 2.15, stroke: [0.5, 0.84] };                                                                                                                      // seconds: he has drawn one more stroke, and he is on his feet
 const some = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };                                                  // -1..1, always the same
 
@@ -185,6 +186,38 @@ const MADE = {
     const at = ({ bow = 0, lean = 0, head = [0, 0, 0] }) => { up({ x: -0.055, y: -0.045, z: 0.01, tilt: 5, bow: 13 + bow, twist: 6, lean: 5 + lean, head, feet: FEET }); d.hold('R', [-0.345, 1.215, 0.165], [0.02, 1, -0.02], [-0.75, -0.62, -0.2]); hangs(d, 'L', 0.255, 0.70, 0.13); return d.key(); };
     const out = (k) => at({ lean: 0.5 * k, head: [31 + k, -9, 7 + 1.2 * k] }); set.add('leans_out', { ...film([[0, out(0)], [2.1, out(1)], [4.6, out(-0.7)], [6.8, out(0)]], 6.8), loop: true }, FPS);
     const kept = (k) => at({ bow: -10, lean: -3 + 0.4 * k, head: [-27, 3, 0] }); set.add('leans_kept', { ...film([[0, kept(0)], [2.4, kept(1)], [6.8, kept(0)]], 6.8), loop: true }, FPS);
+  },
+  // A soldier with his back against a wall, who looks at something above everybody. His arms hang, and only his head moves, slowly, from one side of it to the other. Afterwards it is down; or he is on duty again, very straight, a spear upright in his fist.
+  gazes(set, asset) {
+    const d = new Dummy(asset), up = stands(d, set), T = 11, FEET = { R: [-0.12, 0.13], L: [0.13, 0.20] };
+    const at = ({ b = 0, bow = -2, head }) => { up({ y: -0.035 - 0.003 * b, z: -0.1, tilt: -7, bow: bow + b, head, feet: FEET }); hangs(d, 'R', -0.31, 0.755 + 0.004 * b, -0.03); hangs(d, 'L', 0.31, 0.75 + 0.004 * b, -0.02); return d.key(); };
+    const out = (yaw, b, nod = 0) => at({ b, head: [-29 + nod, yaw, yaw * 0.35] }), kept = (b, yaw = 0) => at({ b, bow: 5, head: [26 - b, -4 + yaw, 3] });
+    set.add('gazes_out', { ...film([[0, out(-7, 0)], [1.8, out(-9, 1)], [3.4, out(-4, -0.3, -2)], [5.2, out(6, 1, -3)], [7.0, out(10, -0.2)], [8.8, out(5, 1, 1)], [T, out(-7, 0)]], T), loop: true }, FPS);
+    set.add('gazes_kept', { ...film([[0, kept(0)], [2.7, kept(1.6, 2)], [5.4, kept(-0.2, 1)], [T * 0.75, kept(0)]], T * 0.75), loop: true }, FPS);
+    const duty = (b) => { up({ x: -0.01, y: -0.004, bow: 1 - b, head: [-2, 0, 0], feet: { R: [-0.12, 0.05], L: [0.11, 0.08] } }); d.hold('R', [-0.34, 1.20, 0.13], [0, 1, 0], [-0.75, -0.62, -0.2]); hangs(d, 'L', 0.29, 0.77, 0.03); return d.key(); };
+    set.add('gazes_duty', { ...film([[0, duty(0)], [2.2, duty(1.1)], [4.8, duty(0)]], 4.8), loop: true }, FPS);
+  },
+  // A soldier who has slid down along his wall, his legs before him. He speaks with his head down, nods to what he hears, and one of his hands taps on the ground. Afterwards he reads what he holds with both hands; then he puts it against his chest, and gets up.
+  murmurs(set, asset) {
+    const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key(), { s } = d, ball = d.sole.L.ball[1] / s, T = 10;
+    const at = ({ y = 0.13, z = 0, tilt = -14, bow = 12, twist = 0, lean = 0, head, R, L }) => {
+      high(d, rest, { y, z, tilt, bow, twist, lean, head }); d.foot('L', [0.25, 0.10, 0.80], -30, 20, 0, [0.6, 0.9, 0.2]).foot('R', [-0.27, 0.10, 0.71], -26, -22, 0, [-0.65, 0.9, 0.3]); d.push('R', ...R).push('L', ...L); return d.key();
+    };
+    const says = ({ b = 0, nod = 0, yaw = 8, tap = 0 } = {}) => at({ y: 0.13 + 0.002 * b, bow: 12 - b, twist: 3, lean: 5, head: [17 + nod, yaw, 13], R: [[-0.44, 0.05 + tap, 0.14], [0, -1, 0.1 + tap], [-0.35, -0.05 + tap * 2, 0.93], [-1, 0.2, -0.6]], L: [[0.42, 0.06, 0.26], [0.1, 1, 0.1], [0.3, 0.05, 0.95], [1, 0.1, -0.5]] }), keys = [];
+    for (const [t, o] of [[0, {}], [0.7, { nod: 4 }], [1.2, { nod: 0, b: 0.6 }], [1.75, { nod: 5 }], [2.4, { nod: 1, b: 1.2 }], [3.5, { nod: -3, yaw: 2, b: 1.6 }], [4.4, { nod: 3, yaw: 4 }], [4.62, { nod: 3, yaw: 4, tap: 0.035 }], [4.75, { nod: 4, yaw: 5 }], [4.95, { nod: 4, yaw: 5, tap: 0.035 }], [5.08, { nod: 5, yaw: 6 }], [6.2, { nod: 1, yaw: 9, b: 1.4 }], [6.9, { nod: 5, yaw: 10 }], [7.5, { nod: 1, yaw: 10, b: 0.5 }], [8.6, { nod: 3, yaw: 9, b: 1.2 }], [T, {}]]) keys.push([t, says(o)]);
+    set.add('murmurs_out', { ...film(keys, T), loop: true }, FPS);
+    const reads = (i, n) => { const q = (k, m) => (n > 1 ? some(i % n, k) * m : 0), b = Math.sin((i / n) * 2 * Math.PI); return at({ bow: 19 - b * 1.6, head: [21 - b, 3 * Math.cos((i / n) * 6 * Math.PI) + q(1, 0.5), 0], R: [[-0.115, 0.44 + q(2, 0.005), 0.36 + q(3, 0.004)], [0.45, 0.1, -0.9], [0.55, 0.62, 0.35], [-1, -0.6, -0.2]], L: [[0.115, 0.44 + q(4, 0.005), 0.36 + q(5, 0.004)], [-0.45, 0.1, -0.9], [-0.55, 0.62, 0.35], [1, -0.6, -0.2]] }); };
+    set.add('murmurs_kept', { ...film(shakes(24, 4.4, (i) => reads(i, 24)), 4.4), loop: true }, FPS);
+    const dead = at({ y: 0.12, tilt: -15, bow: 21, twist: 4, lean: 13, head: [35, 9, 17], R: [[-0.46, 0.05, 0.17], [0.1, 1, 0.1], [-0.4, 0.02, 0.92], [-1, -0.1, -0.5]], L: [[0.36, 0.055, 0.24], [0.1, 1, 0.1], [0.35, 0.02, 0.94], [1, 0.1, -0.5]] });
+    set.add('murmurs_dead', { ...film([[0, dead], [1, dead]], 1), loop: true }, FPS);
+    const folds = at({ bow: 15, head: [10, 0, 0], R: [[-0.045, 0.50, 0.20], [0.35, -0.05, -1], [0.93, 0.3, 0.1], [-1, -0.7, 0.1]], L: [[0.05, 0.47, 0.215], [-0.35, -0.05, -1], [-0.93, 0.3, 0.1], [1, -0.7, 0.1]] });
+    // Both hands on the ground, one foot under him, and then his hand on that knee.
+    const half = (o) => { d.like(rest); d.p[0] = 0; d.p[1] = o.y * s; d.p[2] = o.z * s; d.fk().turn('Hips', o.tilt, 0, 0).back(o.bow, o.twist || 0, 0).turn('neck', o.nod / 2, 0, 0).turn('Head', o.nod / 2, 0, 0); for (const f of ['L', 'R']) d.foot(f, ...o[f]); d.push('R', ...o.r).push('L', ...o.l); return d.key(); };
+    const gathers = half({ y: 0.19, z: 0.05, tilt: 8, bow: 26, nod: -8, L: [[0.17, ball, 0.42], 0, 12, 0, [0.35, 0.9, 0.5]], R: [[-0.20, 0.05, 0.36], 10, -20, 0, [-0.6, 0.8, 0.4]], r: [[-0.36, 0.05, 0.05], [0, -1, 0.1], [-0.4, -0.05, 0.9], [-1, 0.3, -0.7]], l: [[0.34, 0.05, 0.02], [0, -1, 0.1], [0.4, -0.05, 0.9], [1, 0.3, -0.7]] });
+    const pushes = half({ y: 0.45, z: 0.17, tilt: 20, bow: 27, nod: -16, L: [[0.15, ball, 0.40], 0, 10, 0, [0.4, 0.4, 1]], R: [[-0.15, 0.05, 0.03], 52, -8, 0, [-0.35, -0.1, 1], 0.4], r: [[-0.33, 0.10, 0.27], [0, -1, 0.1], [-0.2, -0.3, 0.93], [-1, 0.2, -0.5]], l: [[0.17, 0.60, 0.42], [0, -1, 0.1], [0.05, -0.2, 0.97], [1, -0.2, -0.5]] });
+    const rises = half({ y: 0.76, z: 0.20, tilt: 14, bow: 21, nod: -13, L: [[0.14, ball, 0.36], 0, 10, 0, [0.3, 0.2, 1]], R: [[-0.13, 0.045, 0.06], 34, -8, 0, [-0.25, 0, 1], 0.4], r: [[-0.33, 0.68, 0.26], [0.3, -0.9, 0.1], [0.1, -0.7, 0.7], [-1, -0.2, -0.6]], l: [[0.20, 0.72, 0.38], [0, -1, 0.1], [0.05, -0.5, 0.85], [1, -0.2, -0.5]] });
+    d.like(rest); d.p[2] += 0.24 * s; const stood = d.fk().key();
+    set.add('murmurs_up', { ...film([[0, reads(0, 1)], [SPENT.folds, folds], [0.95, folds], [1.45, gathers], [1.95, pushes], [2.45, rises], [SPENT.up, stood]], SPENT.up), marks: { end: SPENT.up } }, FPS);
   },
   // He sits very straight, one arm out with a side of his cloak in his fist: there is room for one under it. Then it closes, or his hand goes back to his knee.
   shelters(set, asset) {

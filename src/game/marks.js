@@ -9,7 +9,7 @@ import { BODY } from '../data/texts.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
 import { SPELL, again, thing } from './things.js';
 import { SPELLS } from '../data/spells.js';
-import { lying, looks } from '../gfx/small.js';
+import { ON_FOOT, lying, looks, standing } from '../gfx/small.js';
 import { CACHES } from '../world/caches.js';
 import { hash, makeRng } from '../core/rng.js';
 import { tween } from './co.js';
@@ -125,7 +125,7 @@ export class Marks {
     m.mesh = all.map((t, i) => {
       const a = m.x * 7 + m.z * 3 + i * 2.1, d = i ? 0.3 : 0, x = m.x + Math.cos(a) * d, z = m.z + Math.sin(a) * d * 0.7; if (t.kind === 'wear') return stage.sprite?.('clothes_folded', x, z, { flip: i % 2 > 0 });
       const iron = t.kind === 'weapon' && arms.meshes?.[t.id], { material: mat } = arms; if (t.kind === 'weapon' && !iron) return null;
-      const o = iron ? lying({ shape: () => iron, material: typeof mat === 'function' ? mat(t.id) : mat }, t.id, x, z, a, 1) : lying(by, looks(t), x, z, a); stage.scene.add(o); return { remove: () => o.removeFromParent() };
+      const o = iron ? lying({ shape: () => iron, material: typeof mat === 'function' ? mat(t.id) : mat }, t.id, x, z, a, 1) : ON_FOOT[t.id] ? standing(by, ON_FOOT[t.id].id, { ...ON_FOOT[t.id], x, y: 0, z, yaw: a }) : lying(by, looks(t), x, z, a); stage.scene.add(o); return { remove: () => o.removeFromParent() };
     }).filter(Boolean);
   }
   hides(m) { for (const o of m.mesh || []) o.remove(); m.mesh = m.shown = null; }

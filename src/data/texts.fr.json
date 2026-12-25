@@ -3196,6 +3196,14 @@
     "femme_fenetre": {
       "show": "Montrer le petit portrait.",
       "says": "C’est lui... C’est bien l’homme d’hier. Prenez ses affaires, vous le croiserez peut-être."
+    },
+    "garde_adosse": {
+      "show": "Montrer l’invitation.",
+      "says": "Vous êtes attendu... On m’a laissé cette clé pour vous."
+    },
+    "garde_affale": {
+      "show": "Lui montrer la lettre ouverte.",
+      "says": "C’est son écriture... Gardez mes armes, je n’en ai pas besoin pour rentrer."
     }
   },
   "VOICES": {
@@ -3642,6 +3650,388 @@
           "id": "fenetre_non",
           "says": "Pardonnez-moi, c’est la lumière. S’ils vous cherchent, je dirai que vous êtes parti de l’autre côté.",
           "answers": []
+        }
+      ]
+    },
+    "garde_adosse": {
+      "name": "Garde épuisé",
+      "line": "Un garde est adossé au mur et regarde le ciel.",
+      "talk": [
+        {
+          "id": "soupe1",
+          "says": "J’ai ouvert la porte à ceux qui fuyaient, ils avaient froid.",
+          "answers": [
+            {
+              "id": "soupe1_1",
+              "text": "Vous avez bien fait.",
+              "to": "soupe2"
+            },
+            {
+              "id": "soupe1_2",
+              "text": "Où sont-ils ?",
+              "to": "soupe2"
+            }
+          ]
+        },
+        {
+          "id": "soupe2",
+          "says": "Je les ai installés dans la grande salle. Au matin ils étaient assis à la même place et ils n’avaient plus de peau.",
+          "answers": [
+            {
+              "id": "soupe2_1",
+              "text": "Qui leur a fait ça ?",
+              "to": "soupe3"
+            },
+            {
+              "id": "soupe2_2",
+              "text": "Et vous ?",
+              "to": "soupe4"
+            }
+          ]
+        },
+        {
+          "id": "soupe3",
+          "says": "Personne n’est entré, j’ai gardé la porte toute la nuit.",
+          "answers": [
+            {
+              "id": "soupe3_1",
+              "text": "Et vous ?",
+              "to": "soupe4"
+            },
+            {
+              "id": "soupe3_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "soupe4",
+          "says": "Ils m’ont remercié, et ils ont demandé s’il restait de la soupe.",
+          "answers": [
+            {
+              "id": "soupe4_1",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "releve1",
+          "says": "On devait me relever à l’aube.",
+          "answers": [
+            {
+              "id": "releve1_1",
+              "text": "Personne n’est venu ?",
+              "to": "releve2"
+            },
+            {
+              "id": "releve1_2",
+              "text": "Depuis quand êtes-vous ici ?",
+              "to": "releve2"
+            }
+          ]
+        },
+        {
+          "id": "releve2",
+          "says": "Il est venu à l’heure, avec sa lance et son manteau. Il n’avait plus de visage, et il m’a donné le mot de passe.",
+          "answers": [
+            {
+              "id": "releve2_1",
+              "text": "Qu’avez-vous fait ?",
+              "to": "releve3"
+            },
+            {
+              "id": "releve2_2",
+              "text": "Vous êtes sûr que c’était lui ?",
+              "to": "releve4"
+            }
+          ]
+        },
+        {
+          "id": "releve3",
+          "says": "Je lui ai laissé la place, puisqu’il avait le mot de passe.",
+          "answers": [
+            {
+              "id": "releve3_1",
+              "text": "Vous êtes sûr que c’était lui ?",
+              "to": "releve4"
+            },
+            {
+              "id": "releve3_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "releve4",
+          "says": "Il boitait comme lui.",
+          "answers": [
+            {
+              "id": "releve4_1",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde1",
+          "says": "On a descendu le plus jeune du haut du mur, au bout d’une corde, pour qu’il aille voir.",
+          "answers": [
+            {
+              "id": "corde1_1",
+              "text": "Voir quoi ?",
+              "to": "corde2"
+            },
+            {
+              "id": "corde1_2",
+              "text": "Est-il remonté ?",
+              "to": "corde3"
+            }
+          ]
+        },
+        {
+          "id": "corde2",
+          "says": "Ce qui restait du village.",
+          "answers": [
+            {
+              "id": "corde2_1",
+              "text": "Est-il remonté ?",
+              "to": "corde3"
+            },
+            {
+              "id": "corde2_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde3",
+          "says": "Il nous criait que tout allait bien et qu’on pouvait descendre. Quand on a tiré la corde, il n’y avait plus personne au bout.",
+          "answers": [
+            {
+              "id": "corde3_1",
+              "text": "Vous êtes descendus ?",
+              "to": "corde4"
+            },
+            {
+              "id": "corde3_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde4",
+          "says": "Les autres, oui. Il les appelait par leur prénom.",
+          "answers": [
+            {
+              "id": "corde4_1",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "four1",
+          "says": "Le boulanger est mort le deuxième soir, et le lendemain son four était allumé.",
+          "answers": [
+            {
+              "id": "four1_1",
+              "text": "Qui l’avait allumé ?",
+              "to": "four2"
+            },
+            {
+              "id": "four1_2",
+              "text": "Vous êtes allé voir ?",
+              "to": "four2"
+            }
+          ]
+        },
+        {
+          "id": "four2",
+          "says": "C’était lui. Il travaillait dos à la porte, comme d’habitude, et il nous a dit d’attendre.",
+          "answers": [
+            {
+              "id": "four2_1",
+              "text": "Vous avez attendu ?",
+              "to": "four3"
+            },
+            {
+              "id": "four2_2",
+              "text": "Qu’y avait-il dans le four ?",
+              "to": "four4"
+            }
+          ]
+        },
+        {
+          "id": "four3",
+          "says": "On n’avait rien mangé depuis trois jours.",
+          "answers": [
+            {
+              "id": "four3_1",
+              "text": "Qu’y avait-il dans le four ?",
+              "to": "four4"
+            },
+            {
+              "id": "four3_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "four4",
+          "says": "Je ne lui ai pas demandé. C’était chaud.",
+          "answers": [
+            {
+              "id": "four4_1",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "garde_affale": {
+      "name": "Garde qui parle seul",
+      "line": "Un garde est affalé contre un mur, il parle les yeux fermés.",
+      "talk": [
+        {
+          "id": "poterne1",
+          "says": "Rien à signaler.",
+          "answers": [
+            {
+              "id": "poterne1_1",
+              "text": "Vous allez bien ?",
+              "to": "poterne2"
+            },
+            {
+              "id": "poterne1_2",
+              "text": "Que s’est-il passé ici ?",
+              "to": "poterne2"
+            }
+          ]
+        },
+        {
+          "id": "poterne2",
+          "says": "La nuit est calme. Ils sont entrés par la poterne, sans faire de bruit.",
+          "answers": [
+            {
+              "id": "poterne2_1",
+              "text": "Qui est entré ?",
+              "to": "poterne3"
+            },
+            {
+              "id": "poterne2_2",
+              "text": "Vous m’entendez ?",
+              "to": "poterne3"
+            }
+          ]
+        },
+        {
+          "id": "poterne3",
+          "says": "J’ai vu leurs visages par terre, rangés le long du mur. Rien à signaler.",
+          "answers": [
+            {
+              "id": "poterne3_1",
+              "text": "Les visages de qui ?",
+              "to": "poterne4"
+            },
+            {
+              "id": "poterne3_2",
+              "text": "Levez-vous.",
+              "to": "poterne4"
+            }
+          ]
+        },
+        {
+          "id": "poterne4",
+          "says": "On me relève à l’aube.",
+          "answers": [
+            {
+              "id": "poterne4_1",
+              "text": "L’aube est passée.",
+              "to": "poterne5"
+            },
+            {
+              "id": "poterne4_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "poterne5",
+          "says": "Rien à signaler.",
+          "answers": [
+            {
+              "id": "poterne5_1",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "volets1",
+          "says": "Les volets, la barre, la chandelle.",
+          "answers": [
+            {
+              "id": "volets1_1",
+              "text": "Que dites-vous ?",
+              "to": "volets2"
+            },
+            {
+              "id": "volets1_2",
+              "text": "Vous êtes blessé ?",
+              "to": "volets2"
+            }
+          ]
+        },
+        {
+          "id": "volets2",
+          "says": "J’ai tout fermé, et le petit dormait au-dessus des cuisines.",
+          "answers": [
+            {
+              "id": "volets2_1",
+              "text": "Quel petit ?",
+              "to": "volets3"
+            },
+            {
+              "id": "volets2_2",
+              "text": "Regardez-moi.",
+              "to": "volets3"
+            }
+          ]
+        },
+        {
+          "id": "volets3",
+          "says": "Un homme est descendu avec le manteau du petit sur les épaules.",
+          "answers": [
+            {
+              "id": "volets3_1",
+              "text": "Qu’avez-vous fait ?",
+              "to": "volets4"
+            },
+            {
+              "id": "volets3_2",
+              "text": "Vous m’entendez ?",
+              "to": "volets4"
+            }
+          ]
+        },
+        {
+          "id": "volets4",
+          "says": "Les volets, la barre, la chandelle.",
+          "answers": [
+            {
+              "id": "volets4_1",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
         }
       ]
     }

@@ -17,6 +17,8 @@ export const nextMeet = ({ n, met }) => n + Math.round(Math.min(MEET.most, MEET.
 // Is it one he does not know yet? For so many of them always, and then less and less often.
 const NEW = [[5, 1], [12, 0.5], [Infinity, 0.34]];
 export const isNew = (known, r) => r.chance(NEW.find(([k]) => known < k)[1]);
+// Then it is worth so many places more, until one of them can stand there: otherwise those who only live in one or two countries are never met, however long one plays.
+export const FURTHER = 5;
 // Which of them can come back, when it is long ago: those he met before the others, and those something else depends on (`dear`).
 export const comesBack = (met, dear) => met.filter((key, i) => i < met.length / 2 || dear(key));
 

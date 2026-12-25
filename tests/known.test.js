@@ -42,6 +42,11 @@ test('those who speak take it once, and give something for it', async () => {
   }
 });
 
+test('the soldier on his feet has been waiting for whoever is invited; the one on the ground leaves his arms', async () => {
+  const a = (await shows('garde_adosse')).g; assert.ok(has(a, 'cle') && !has(a, 'invitation')); assert.ok(!who(a).here && !who(a).dead); assert.ok(a.run.playing && !a.paused); a.dispose();
+  const b = (await shows('garde_affale')).g; assert.ok(has(b, 'estoc') && has(b, 'chapel') && !has(b, 'lettre_ouverte')); assert.ok(!who(b).here && !who(b).dead); assert.equal(b.ctx.hero.phase, 'free'); assert.ok(b.run.playing && !b.paused); b.dispose();
+});
+
 test('the seamstress leaves his lips alone, and the woman at the cradle goes on singing', async () => {
   const a = (await shows('couturiere')).g; assert.equal(a.run.boons.sewn, 0); assert.ok(!has(a, 'de')); assert.ok(a.ctx.hero.light > 0.95); a.dispose(); const b = (await shows('couturiere', 9, 'yes')).g; assert.ok(b.run.boons.sewn > 0 && has(b, 'de')); b.dispose();
   const c = (await shows('nourrice')).g; assert.ok(!has(c, 'doll') && !who(c).up && who(c).k === 1); assert.ok(c.ctx.things.onHim.length + c.ctx.things.inBag.length > 1, 'something else'); c.dispose();
