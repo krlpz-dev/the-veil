@@ -3042,11 +3042,11 @@
     },
     "bouton_corne": {
       "name": "Horn Button",
-      "line": "Chewed on one side."
+      "line": "A large coat button, chewed on one side."
     },
     "liste": {
       "name": "List",
-      "line": "Salt, thread, candles, then the same three words down to the bottom."
+      "line": "Salt, thread and candles."
     },
     "lettre_ouverte": {
       "name": "Opened Letter",
@@ -3058,15 +3058,15 @@
     },
     "bocal": {
       "name": "Jar",
-      "line": "It is empty, and somebody has licked the inside."
+      "line": "A glass jar, empty, with no lid."
     },
     "jeton_peage": {
       "name": "Toll Token",
-      "line": "Good for one crossing, it does not say which."
+      "line": "A lead token to cross a bridge."
     },
     "fer_cheval": {
       "name": "Horseshoe",
-      "line": "The nails were taken out one by one."
+      "line": "An old worn shoe, without its nails."
     },
     "carte": {
       "name": "Half a Map",
@@ -3074,19 +3074,19 @@
     },
     "carnet_bal": {
       "name": "Dance Card",
-      "line": "Every dance is promised to the same name."
+      "line": "Every dance in it is promised to the same name."
     },
     "eventail": {
       "name": "Fan",
-      "line": "Two holes are cut in it, for the eyes."
+      "line": "A paper fan, with two holes for the eyes."
     },
     "invitation": {
       "name": "Invitation",
-      "line": "It is for tonight, and has said so for a long time."
+      "line": "A sealed paper, inviting someone to a ball tonight."
     },
     "eclat_pierre": {
       "name": "Stone Chip",
-      "line": "The corner of an eye, with one lash."
+      "line": "A piece of a statue, with the corner of an eye on it."
     }
   },
   "PIECES": {

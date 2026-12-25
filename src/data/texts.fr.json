@@ -2874,11 +2874,11 @@
     },
     "bouton_corne": {
       "name": "Bouton de corne",
-      "line": "Mâchonné d’un côté."
+      "line": "Un gros bouton de manteau, mâchonné d’un côté."
     },
     "liste": {
       "name": "Liste",
-      "line": "Du sel, du fil, des bougies, puis les trois mêmes mots jusqu’en bas."
+      "line": "Du sel, du fil et des bougies."
     },
     "lettre_ouverte": {
       "name": "Lettre ouverte",
@@ -2890,15 +2890,15 @@
     },
     "bocal": {
       "name": "Bocal",
-      "line": "Il est vide, et on a léché l’intérieur."
+      "line": "Un bocal en verre, vide et sans couvercle."
     },
     "jeton_peage": {
       "name": "Jeton de péage",
-      "line": "Bon pour un passage, sans dire lequel."
+      "line": "Un jeton de plomb pour passer un pont."
     },
     "fer_cheval": {
       "name": "Fer à cheval",
-      "line": "Les clous ont été retirés un par un."
+      "line": "Un vieux fer usé, sans ses clous."
     },
     "carte": {
       "name": "Moitié de carte",
@@ -2906,19 +2906,19 @@
     },
     "carnet_bal": {
       "name": "Carnet de bal",
-      "line": "Toutes les danses sont promises au même nom."
+      "line": "Toutes les danses y sont promises au même nom."
     },
     "eventail": {
       "name": "Éventail",
-      "line": "Deux trous y sont découpés, pour les yeux."
+      "line": "Un éventail de papier, avec deux trous pour les yeux."
     },
     "invitation": {
       "name": "Invitation",
-      "line": "Elle est pour ce soir, et elle le dit depuis longtemps."
+      "line": "Un papier cacheté qui invite à un bal, ce soir."
     },
     "eclat_pierre": {
       "name": "Éclat de pierre",
-      "line": "Le coin d’un œil, avec un cil."
+      "line": "Un morceau de statue où l’on reconnaît le coin d’un œil."
     }
   },
   "PIECES": {
