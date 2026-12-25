@@ -32,6 +32,9 @@ const K = {
   },
   after(d, C, splat, scene) {
     const { r } = d, T = K.forms[d.form]; if (!scene.dry && r.chance(T.pours)) for (let k = 0, n = 0; k < 26 && n < (d.form === 'canal' ? 2 : 1); k++) { const i = beside(d, r.range(0.14, 0.72), r.range(4.6, 8), r.sign()); if (i !== null) { n++; for (const [x, z] of d.marks.molten[i].path) splat.dab(x, z, 0.9, ASH, 0.6, d.noise, 1.2); } }
+    if (!d.marks.casting && !d.marks.welded && !d.marks.giant && /solitude|silence|embuscade/.test(d.node.kind)) for (let k = 0; k < 60; k++) {      // one that is out, for whoever has embers (src/game/coaler.js)
+      const q = d.at(r.range(0.25, 0.8)), s = r.sign(), o = r.range(1.9, 2.8), p = d.put('hearth_out', q.x + q.nx * s * o, q.z + q.nz * s * o, { s: 1, gap: 0.35, hide: 30, exact: true }); if (!p) continue; const e = Math.sign(p.x - q.x) || 1; d.marks.cold = { x: r2(p.x), z: r2(p.z), bag: { x: r2(p.x + e * 1.15), z: r2(p.z + 0.15) } }; d.alone(p.x, p.z + 0.7, 0.45); d.reserve(p.x + e * 1.15, p.z + 0.15, 0.4); break;
+    }
     if (!d.marks.hearths?.length) for (let k = 0; k < 50; k++) { const q = d.at(r.range(0.25, 0.75)), s = r.sign(), o = r.range(2, 2.7); if (hearth(d, q.x + q.nx * s * o, q.z + q.nz * s * o, true)) break; }
   },
   // the furnaces that are not out light the ground in front of them

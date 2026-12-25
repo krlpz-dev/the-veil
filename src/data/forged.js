@@ -40,3 +40,11 @@ export const LATER_WEAR = {
   soudee: { on: 'top', weight: 5, worth: 3, guard: { torso: 0.62, arms: 0.44, head: 0.08 }, like: 'shirt', page: 'mail', dye: [0.42, 0.4, 0.42], iron: ['breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'], own: true, alone: true, gives: { back: 0.92 } },
   robe: { on: 'top', weight: 0, worth: 2, guard: { torso: 0.16, arms: 0.1, legs: 0.08 }, lasts: 30, like: 'coat', dye: [0.24, 0.24, 0.28], own: true, gives: { mind: 0.72 } },
 };
+
+// The mark of the master of the forges (src/game/smith.js): an edge that goes deeper, less weight at the end of the arm, or iron that lasts. COVER: how much more what he has mended keeps out.
+export const EDGE = 1.18, LIGHT = { weight: 0.82, time: 0.88, breath: 0.84 }, SOLID = 2.5, COVER = 1.35;
+// What a weapon is once he has worked on it. how: 'edge' 'weight' 'solid'
+export function marked(def, how) {
+  if (!def || !how) return def; if (how === 'edge') return { ...def, dmg: def.dmg * EDGE }; if (how === 'solid') return def.lasts ? { ...def, lasts: Math.round(def.lasts * SOLID) } : def;
+  return { ...def, weight: def.weight * LIGHT.weight, wind: def.wind * LIGHT.time, rest: def.rest?.map((v) => v * LIGHT.time), breath: def.breath * LIGHT.breath };
+}

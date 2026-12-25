@@ -52,6 +52,8 @@ export const PLACES = {
   etendard: { land: 'camp', scene: 'etendard', kind: 'silence' },        // a banner, and every hand that was on it: src/game/company.js
   toits: { land: 'ville', scene: 'toits', kind: 'silence' },              // over the town, from roof to roof: src/game/roofs.js
   echafaud: { land: 'ville', scene: 'echafaud', kind: 'meute' },         // the executioner, and all those who look at him: src/game/scaffold.js
+  coulee: { land: 'forges', scene: 'coulee', kind: 'silence' },            // the hall under the great furnace: src/game/casting.js
+  fer: { land: 'forges', scene: 'fer', kind: 'silence' },                  // the man who was welded into his armour: src/game/welded.js
   machine: { land: 'camp', scene: 'machine', kind: 'solitude' },         // a loaded trebuchet, and what comes up the road: src/game/siege.js
   epee: { land: 'falaises', scene: 'epee', kind: 'solitude' },          // a noblewoman on her knees, and a second sword: src/game/duel.js
 };

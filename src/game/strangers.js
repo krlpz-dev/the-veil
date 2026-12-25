@@ -11,6 +11,8 @@ import { Stayer } from './stayer.js';
 import { Surgeon } from './surgeon.js';
 import { Lodger } from './lodger.js';
 import { Pawn } from './pawn.js';
+import { Smith } from './smith.js';
+import { Coaler } from './coaler.js';
 import { Witness } from './witness.js';
 import { Teller } from './teller.js';
 import { Waiting } from './pane.js';
@@ -453,4 +455,4 @@ export class Ring {
 }
 
 export const STRANGERS = { chien_garde: Master, anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, femme_fenetre: Waiting, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, garde_adosse: Leaning, garde_affale: Murmurer, oiseau_main: Bearer, osselets: Players,
-  homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled, couturiere: Seamstress, nourrice: Nurse, anneau_oeil: Ring, dernier_fossoyeur: Burier, compte_vivants: Teller, erudit_mourant: Copyist, deux_tasses: Stayer, camp_garde: Witness, chirurgienne: Surgeon, logeuse: Lodger, preteur: Pawn };
+  homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled, couturiere: Seamstress, nourrice: Nurse, anneau_oeil: Ring, dernier_fossoyeur: Burier, compte_vivants: Teller, erudit_mourant: Copyist, deux_tasses: Stayer, camp_garde: Witness, chirurgienne: Surgeon, logeuse: Lodger, preteur: Pawn, maitre: Smith, porteuse: Coaler };

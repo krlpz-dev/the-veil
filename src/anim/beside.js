@@ -54,6 +54,14 @@ function atPane(set, asset, name, k) {
 }
 
 const MADE = {
+  // A man at an anvil: his hammer goes up, it falls, it bounces, and his other hand turns what is on the iron. He never looks at it, he listens to it. BEATS: seconds from one blow to the next.
+  beats(set, asset) {
+    const d = new Dummy(asset), up = stands(d, set), T = 1.7, FEET = { R: [-0.16, -0.08], L: [0.15, 0.16] };
+    const at = ({ y = 1.02, z = 0.36, x = -0.12, axis = [0.35, -0.12, 0.92], bow = 17, twist = 4, head = [6, 0, 0], l = 0 }) => { up({ y: -0.04, z: 0.02, bow, twist, head, feet: FEET }); d.hold('R', [x, y, z], axis, [-1, -0.5, -0.3]); d.push('L', [0.16 + l * 0.02, 0.98 + l * 0.01, 0.46], [0, 0.9, 0.2], [-0.5, -0.1, 0.85], [0.9, -0.5, -0.4]); return d.key(); };
+    const high = { y: 1.5, z: 0.14, x: -0.26, axis: [0.16, 0.86, -0.42], bow: 9, twist: -9, head: [2, 3, 0] };
+    set.add('beats_out', { ...film([[0, at({}), 'hit'], [0.12, at({ y: 1.07, axis: [0.34, 0.1, 0.92] })], [0.5, at({ y: 1.1, l: 1, axis: [0.32, 0.18, 0.9] })], [1.2, at(high)], [1.38, at({ ...high, y: 1.53 })], [1.6, at({ y: 1.12, axis: [0.32, 0.25, 0.9], bow: 15 })], [T, at({})]], T), loop: true }, FPS);
+    set.add('beats_kept', { ...film([[0, at({ y: 1.05, bow: 10, head: [-6, 0, 0], l: 1 })], [2.2, at({ y: 1.055, bow: 9, head: [-8, 2, 0], l: 0.6 })], [4.4, at({ y: 1.05, bow: 10, head: [-6, 0, 0], l: 1 })]], 4.4), loop: true }, FPS);
+  },
   // An old man who was digging. His spade stands in the ground, the haft goes up beside his face, and he rests on it with both hands while he looks at whoever has come. When one does not want what he sells he shows an empty hand: it is all the same to him.
   spade(set, asset) {
     const d = new Dummy(asset), up = stands(d, set), on = (k) => SPADE.at.map((v, i) => v + SPADE.up[i] * k), T = 5.2, FEET = { R: [-0.15, 0.02], L: [0.13, 0.13] };

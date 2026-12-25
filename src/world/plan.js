@@ -12,7 +12,7 @@ import { MEETS, suits } from '../data/meets.js';
 import { climbs } from '../data/climb.js';
 import { APART as SPACED, CHANCE, DOORS, KINDS, MOST, WIDE } from '../data/dungeons.js';
 import { below } from './donjon.js';
-import { ASKED, GATES, QUESTS } from '../data/quests.js';
+import { ASKED, ENDS, GATES, QUESTS } from '../data/quests.js';
 import { SIGNS, shown } from '../data/signs.js';
 import { EVENT, FIRST as OPENS, FURTHER, PLACES, ROAD, SIGN, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
 
@@ -22,7 +22,7 @@ const LEADS = { foret: ['village', 'ruines', 'falaises', 'cavernes', 'ville', 'v
 // Those who wait on the way, each one harder than the one before. Every one of them ends a stretch of the country he belongs to, with a fire in front of him: the dead knight in his nave, the veiled noble in the court, and those who keep the Eye, in the last one. The way goes there as soon as it has gone GAP places since the one before.
 export const GUARDS = ['ruines', 'cour', 'cour']; const GAP = 7;
 // Two countries that belong to one part of the way: the camp of those who were beaten there comes after the dead knight, and the park of the Nobles before their court. How often each of them is on the way. There is room in them for what takes several places (src/data/quests.js).
-const AFTER = { camp: 0.6, domaine: 0 }, LONG = [4, 5];
+const AFTER = { camp: 0.6, domaine: 0 }, LONG = [4, 5], LARGE = new Set(['ville', 'forges', 'abbaye']);
 const STARTS = Object.entries(SCENES).flatMap(([land, l]) => Object.keys(l).filter((k) => l[k].wake).map((k) => [land, k]));
 const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14 };
 const LEARNS = [3, 4], APART = 2, OFTEN = 0.6;                                  // the first page is offered there, counted from 0, so that he has time to become somebody else; places between two of them, and then how often there is one
@@ -36,7 +36,7 @@ const FORK = 0.68, STRANGE = 0.14;                                              
 function lands(r, first, soon = first, at = -1) {
   const out = [], ends = [], seen = new Set(); let b = first, from = 0; if (soon !== first) { for (let k = at; k > 0; k--) out.push(b); seen.add(b); b = soon; }
   for (;;) {
-    for (let k = Math.max(r.int(...(AFTER[b] ? LONG : STRETCH)), out.length ? 0 : at + 1); k > 0; k--) out.push(b); let to = GUARDS[ends.length], past = false;
+    for (let k = Math.max(r.int(...(AFTER[b] || LARGE.has(b) ? LONG : STRETCH)), out.length ? 0 : at + 1); k > 0; k--) out.push(b); let to = GUARDS[ends.length], past = false;
     if (b === to && out.length - from >= GAP) { ends.push(out.length - 1); from = out.length; past = ends.length === 1; to = GUARDS[ends.length]; if (!to) return { land: out, ends }; }
     seen.add(b); const l = LEADS[b].filter((q) => q !== to), fresh = l.filter((q) => !seen.has(q)), near = b !== to && out.length - from >= GAP - STRETCH[0];
     b = past && !seen.has('camp') && r.chance(AFTER.camp) ? 'camp' : near && ends.length === 1 && !seen.has('domaine') && r.chance(AFTER.domaine) ? 'domaine' : near ? to : r.pick(fresh.length ? fresh : l);
@@ -105,7 +105,8 @@ function tasks(steps, r, meta, used, only = null) {
   const free = (i) => i > 1 && i < steps.length - 2 && !steps[i - 1].some((n) => n.same) && steps[i].every((n) => !(n.knight || n.rare || n.opens || n.precedent || n.trader || n.first || n.quest || n.scene || n.kind === 'boss')) && (!steps[i].some((n) => n.kind === 'page') || (steps[i].length > 1 && i > 5)) && (!lit(i) || (steps[i].length > 1 && dark(i) <= ROOM));
   const becomes = (i, { scene, kind, meet }, quest) => { const n = steps[i].find((q) => q.kind !== 'feu' && q.kind !== 'page') || steps[i][0]; steps[i] = [n]; for (const k of ['camp', 'mild']) delete n[k]; Object.assign(n, { id: String(i + 1), kind, scene, odd: 0, ...(meet && { meet }), ...(quest && { quest }) }); n.budget = defaultBudget(n); used.add(ideaOf(n.biome, scene)); };
   for (let a = 0, b; a < steps.length; a = b) {
-    const land = steps[a][0].biome; for (b = a + 1; b < steps.length && steps[b][0].biome === land; ) b++; const all = Object.keys(QUESTS).filter((id) => QUESTS[id].land === land && (!only || id === only)); if (!all.length) continue;
+    const land = steps[a][0].biome; for (b = a + 1; b < steps.length && steps[b][0].biome === land; ) b++; const end = ENDS[land]; let last = b; if (end) { let i = b - 1; while (i > a && !free(i)) i--; if (free(i)) { becomes(i, end); for (const n of steps[i]) n.ends = true; last = i; } }
+    const all = Object.keys(QUESTS).filter((id) => QUESTS[id].land === land && (!only || id === only)); if (!all.length) continue;
     const wants = only || r.chance(ASKED), fits = (parts, k, i) => { if (k === parts.length) return []; const { first, gap } = parts[k], l = first ? [a] : gap ? Array.from({ length: gap[1] - gap[0] + 1 }, (_, j) => i + gap[0] + j) : r.shuffle([a, a + 1, a + 2]); for (const j of l) if (j < b && free(j)) { const more = fits(parts, k + 1, j); if (more) return [j, ...more]; } return null; };
     if (wants) for (const id of r.shuffle(all)) { if (!only && !longAgo(meta, 'quest.' + id, 1)) continue; const { parts } = QUESTS[id], at = fits(parts, 0, 0); if (!at) continue; at.forEach((i, part) => becomes(i, parts[part], { id, part })); break; }
     const gate = GATES[land]; if (gate && a > 0 && free(a)) becomes(a, gate);

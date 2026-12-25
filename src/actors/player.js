@@ -1,3 +1,4 @@
+import { COVER, marked } from '../data/forged.js';
 import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf, lastsOf } from '../data/weapons.js';
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
@@ -63,14 +64,14 @@ export class Player {
     this.act.move = null; this.using = this.casting = null; this.cures.length = 0; this.body?.bring?.(null); this.snapped = 0;
   }
 
-  equip(id) { if (this.snapped) { this.snapped = 0; this.body?.drop?.(); } this.weapon = id || null; this.weaponDef = armOf(id); this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); this.bear(this.second); }
+  equip(id) { if (this.snapped) { this.snapped = 0; this.body?.drop?.(); } this.weapon = id || null; this.weaponDef = marked(armOf(id), this.ctx?.relics?.marks?.[id]); this.side = 0; this.armed = true; this.calm = 0; this.body?.equip(id); this.bear(this.second); }
   // One of the two he had, when he takes a third one: it lies at his feet, as it is.
   lays(t) { this.body?.putDown?.(t.id, t.left || lastsOf(t) || undefined); }
   // The weapon he carries and does not use.
   bear(id) { this.second = id; this.body?.bear?.(id); }
   // Who he is and what he has on: src/data/wear.js.
   wear(on = null) {
-    const look = { ...this.look, ...on }, same = this.look && sameWear(look, this.look); this.look = look; if (!same || !this.keeps) this.keeps = guardOf(look);
+    const look = { ...this.look, ...on }, same = this.look && sameWear(look, this.look); this.look = look; if (!same || !this.keeps) { this.keeps = guardOf(look); if (this.ctx?.relics?.marks?.[look.top] === 'cover') for (let i = 0; i < this.keeps.length; i++) this.keeps[i] *= COVER; }
     if (!same) this.dons();
   }
   // The iron he has on, over his clothes. Under a hood nobody sees what is on his head.

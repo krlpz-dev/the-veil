@@ -4814,6 +4814,38 @@
       "lent": "He counts out the coins, then writes your name on the label.",
       "returned": "He tears off the label and gives it back to you.",
       "left": "He puts out his lamp."
+    },
+    "maitre": {
+      "name": "Forge master",
+      "line": "The fire has whitened the forge master’s eyes. He knows your weapon by touching it, and offers to rework it once.",
+      "hammer": "He recognises the hammer you are carrying. It is his, and his apprentice had gone off with it.",
+      "again": "He has his hammer back and can work for you once more.",
+      "spent": "He has put his mark on the blade. He will not touch it again.",
+      "none": "He holds out his hands, but you have no iron to give him.",
+      "edge": "Rework the edge",
+      "weight": "Lighten the blade",
+      "solid": "Make it stronger",
+      "cover": "Reinforce what you wear",
+      "back": "Give him his hammer",
+      "no": "Leave",
+      "edged": "It will cut better until the end of your road.",
+      "weighed": "It will be lighter until the end of your road.",
+      "steadied": "It will last much longer.",
+      "covered": "He has riveted iron under the cloth.",
+      "returned": "He weighs it in his hand, and offers to work for you again.",
+      "left": "He goes back to his hammering."
+    },
+    "porteuse": {
+      "name": "Coal carrier",
+      "line": "The coal carrier keeps embers at the bottom of her basket. She would give some for wood.",
+      "none": "The coal carrier keeps embers at the bottom of her basket. She would give some for wood, and you have none.",
+      "after": "She points to the dead hearths. The embers will light one of them.",
+      "give": "Give her some wood",
+      "ask": "Ask where the store is",
+      "no": "Leave",
+      "given": "She empties a handful of embers into a pot. They will light the hearth of your choice.",
+      "told": "The workers hid their belongings behind a dead hearth, further on.",
+      "left": "She pulls up her basket."
     }
   },
   "SONG": {
@@ -6552,6 +6584,122 @@
     },
     "saved": {
       "last": "The man from the scaffold will leave you at the edge of the town."
+    },
+    "hearth": {
+      "hot": "The blade turns red. Its blows burn as long as it is hot."
+    },
+    "bare": {
+      "line": "A bare blade lies on the anvil, very fine and never finished. It has no guard, no pommel, and has never been quenched.",
+      "ways": {
+        "leave": "Leave"
+      },
+      "ends": {}
+    },
+    "guards": {
+      "line": "Two guards were forged for this blade. Whoever takes one takes the blade as well.",
+      "ways": {
+        "large": "The wide guard, for stronger blows",
+        "thin": "The thin guard, for quicker blows",
+        "leave": "Leave"
+      },
+      "ends": {
+        "large": "A pommel is still needed, and then water.",
+        "thin": "A pommel is still needed, and then water."
+      }
+    },
+    "pommels": {
+      "line": "Two pommels were left on the edge of the trough.",
+      "ways": {
+        "heavy": "The solid pommel, which gives weight",
+        "hollow": "The hollow pommel, which saves breath",
+        "leave": "Leave"
+      },
+      "ends": {
+        "heavy": "Only the quenching is left to do.",
+        "hollow": "Only the quenching is left to do."
+      },
+      "none": "Two pommels were left on the edge of the trough. You do not have the blade they belong to."
+    },
+    "heating": {
+      "line": "The hearth is hot enough for the blade. It has to be carried red to the basin, on the other side.",
+      "ways": {
+        "heat": "Heat the blade",
+        "leave": "Leave"
+      },
+      "ends": {},
+      "none": "The hearth is hot enough to temper a blade, and the basin is on the other side.",
+      "carry": "Carry it to the basin before it cools.",
+      "cools": "The blade is darkening.",
+      "cold": "The blade is cold. It has to be heated again.",
+      "named": "The name the master had given it appears on the blade."
+    },
+    "blows": {
+      "line": "Somebody has struck the walls with a hammer, higher and higher. It is the forge master’s, and his apprentice left with it.",
+      "ways": {
+        "leave": "Follow the blows"
+      },
+      "ends": {}
+    },
+    "embers": {
+      "line": "This hearth is out. It would take embers to light it again.",
+      "ways": {
+        "light": "Light it and sit down",
+        "leave": "Leave"
+      },
+      "ends": {},
+      "has": "This hearth is out. The coal carrier’s embers would be enough to light one.",
+      "rested": "The fire lasted as long as your rest."
+    },
+    "giant": {
+      "line": "The primordial forge is out. Its fire was burning before the kingdom, and a sword broken in four was waiting there to be made again.",
+      "ways": {
+        "light": "Lay down the pieces and light the forge",
+        "leave": "Leave"
+      },
+      "ends": {
+        "light": "The noise will be heard all over the country."
+      },
+      "some": "The primordial forge is out. Some pieces of the sword are still missing.",
+      "all": "You have the four pieces of the sword. The forge can be lit again.",
+      "piece": "A piece of a broken sword. The strongest ones here keep the others.",
+      "four": "You have the four pieces. The giant forge is at the far end of the country.",
+      "lit": "The forge works by itself. Hold until it has finished.",
+      "ready": "The sword is ready."
+    },
+    "forged": {
+      "line": "The sword is whole again, and the first fire has stayed in it.",
+      "ways": {
+        "take": "Take it",
+        "leave": "Leave"
+      },
+      "ends": {}
+    },
+    "point": {
+      "line": "A cast-iron switch.",
+      "ways": {
+        "turn": "Turn it",
+        "leave": "Leave"
+      },
+      "ends": {},
+      "left": "The metal will go left.",
+      "right": "The metal will go right.",
+      "wall": "On this side the metal will run along the wall.",
+      "middle": "On this side the metal will cross the middle of the hall, where the chest is."
+    },
+    "valve": {
+      "line": "The furnace is full. The valve would let all the metal into the gutters.",
+      "ways": {
+        "open": "Open the valve",
+        "leave": "Leave"
+      },
+      "ends": {},
+      "heard": "Those who are left have heard you.",
+      "melts": "The chest has melted."
+    },
+    "welded": {
+      "hot": "His armour is red and your blows bounce off. The water from the wheel could cool it.",
+      "cold": "The iron is cooling and turning brittle.",
+      "bare": "He has no iron left."
     }
   }
 }

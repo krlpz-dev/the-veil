@@ -524,7 +524,7 @@ export class Enemy {
     a.dur = Math.min(a.dur, a.t + 0.2); this.shove(this.x - by.x, this.z - by.z, 1.3); this.brain.parried?.(by); if (all) this.body.anim.recoil?.(0.7); else this.ctx.bus.emit('ward', { who: this, by, way: a.ward, point: contact.point }); return true;
   }
   // What no wound can take from it for now.
-  get least() { return this.brain.least || 0; }
+  get least() { return this.lasts || this.brain.least || 0; }
   // A blow that opens three bones is one blow. Counts them, and forgets when they stop coming.
   tally(r, within = 1.5) {
     const s = this.wounds.strike, t = this.now, c = this.taken;

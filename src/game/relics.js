@@ -20,6 +20,7 @@ export class Relics {
 
   reset() {
     this.cools(); this.first.reset();
+    this.marks = {};                                                            // what the master of the forges has worked on, by its name (smith.js)
     this.more = 0;                                                               // what somebody has added to his light, for as long as he lives (surgeon.js)
     this.own.clear(); this.gifts = []; this.guards = covers([]); this.iron = []; this.chilled = new WeakSet(); this.clearFires(); this.strokes = 0; this.grace = 0; this.ring = 0; this.struck = false; this.lit = new WeakSet(); this.echo.live = false; this.maxLight = 1; this.blows = this.beads = 0; this.spared = this.died = false; this.all = new Set(); this.sick.length = this.cold.length = 0; this.colds = this.crow = 0; this.oath = this.turned = this.hushed = false;
     this.apply();

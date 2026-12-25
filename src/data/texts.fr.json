@@ -4646,6 +4646,38 @@
       "lent": "Il compte les pièces, puis il écrit votre nom sur l’étiquette.",
       "returned": "Il arrache l’étiquette et vous rend l’objet.",
       "left": "Il éteint sa lampe."
+    },
+    "maitre": {
+      "name": "Maître de forge",
+      "line": "Le feu a blanchi les yeux du maître de forge. Il reconnaît votre arme en la touchant, et propose de la reprendre une seule fois.",
+      "hammer": "Il reconnaît le marteau que vous portez. C’est le sien, et son apprenti était parti avec.",
+      "again": "Il a retrouvé son marteau et peut travailler une fois encore pour vous.",
+      "spent": "Il a posé sa marque sur la lame. Il n’y touchera plus.",
+      "none": "Il tend les mains, mais vous n’avez pas de fer à lui donner.",
+      "edge": "Reprendre le tranchant",
+      "weight": "Alléger la lame",
+      "solid": "La rendre plus solide",
+      "cover": "Renforcer votre habit",
+      "back": "Lui rendre son marteau",
+      "no": "Partir",
+      "edged": "Elle coupera mieux jusqu’à la fin de votre route.",
+      "weighed": "Elle sera plus légère jusqu’à la fin de votre route.",
+      "steadied": "Elle durera bien plus longtemps.",
+      "covered": "Il a rivé du fer sous le tissu.",
+      "returned": "Il le soupèse, et propose de travailler encore pour vous.",
+      "left": "Il se remet à frapper."
+    },
+    "porteuse": {
+      "name": "Porteuse de charbon",
+      "line": "La porteuse de charbon garde des braises au fond de sa hotte. Elle en donnerait contre du bois.",
+      "none": "La porteuse de charbon garde des braises au fond de sa hotte. Elle en donnerait contre du bois, et vous n’en avez pas.",
+      "after": "Elle montre les foyers éteints. Les braises en rallumeront un.",
+      "give": "Lui donner du bois",
+      "ask": "Demander où est la réserve",
+      "no": "Partir",
+      "given": "Elle vide une poignée de braises dans un pot. Elles rallumeront le foyer de votre choix.",
+      "told": "Les ouvriers cachaient leurs affaires derrière un foyer éteint, plus loin.",
+      "left": "Elle remonte sa hotte."
     }
   },
   "SONG": {
@@ -6384,6 +6416,122 @@
     },
     "saved": {
       "last": "L’homme de l’échafaud vous quittera à la sortie de la ville."
+    },
+    "hearth": {
+      "hot": "La lame rougit. Ses coups brûlent tant qu’elle est chaude."
+    },
+    "bare": {
+      "line": "Une lame nue attend sur l’enclume, très belle et jamais finie. Il lui manque une garde, un pommeau et la trempe.",
+      "ways": {
+        "leave": "Partir"
+      },
+      "ends": {}
+    },
+    "guards": {
+      "line": "Deux gardes ont été forgées pour cette lame. En prendre une, c’est emporter la lame avec.",
+      "ways": {
+        "large": "La garde large, pour des coups plus forts",
+        "thin": "La garde fine, pour des coups plus rapides",
+        "leave": "Partir"
+      },
+      "ends": {
+        "large": "Il reste à trouver un pommeau, puis de l’eau.",
+        "thin": "Il reste à trouver un pommeau, puis de l’eau."
+      }
+    },
+    "pommels": {
+      "line": "Deux pommeaux sont restés sur le bord de la cuve.",
+      "ways": {
+        "heavy": "Le pommeau plein, qui donne du poids",
+        "hollow": "Le pommeau creux, qui économise le souffle",
+        "leave": "Partir"
+      },
+      "ends": {
+        "heavy": "Il ne manque plus que la trempe.",
+        "hollow": "Il ne manque plus que la trempe."
+      },
+      "none": "Deux pommeaux sont restés sur le bord de la cuve. Vous n’avez pas la lame qui va avec."
+    },
+    "heating": {
+      "line": "Le foyer est assez chaud pour la lame. Il faudra la porter rouge jusqu’au bassin, de l’autre côté.",
+      "ways": {
+        "heat": "Chauffer la lame",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "none": "Le foyer est assez chaud pour tremper une lame, et le bassin est de l’autre côté.",
+      "carry": "Portez-la au bassin avant qu’elle refroidisse.",
+      "cools": "La lame s’assombrit.",
+      "cold": "La lame est froide. Il faut la chauffer de nouveau.",
+      "named": "Le nom que le maître lui avait donné apparaît sur la lame."
+    },
+    "blows": {
+      "line": "Quelqu’un a frappé les murs avec un marteau, de plus en plus haut. C’est celui du maître de forge, parti avec son apprenti.",
+      "ways": {
+        "leave": "Suivre les coups"
+      },
+      "ends": {}
+    },
+    "embers": {
+      "line": "Ce foyer est éteint. Il faudrait des braises pour le rallumer.",
+      "ways": {
+        "light": "Le rallumer et s’asseoir",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "has": "Ce foyer est éteint. Les braises de la porteuse suffiraient à en rallumer un.",
+      "rested": "Le feu a tenu le temps de votre repos."
+    },
+    "giant": {
+      "line": "La forge primordiale est éteinte. Son feu brûlait avant le royaume, et une épée brisée en quatre y attendait d’être refaite.",
+      "ways": {
+        "light": "Poser les morceaux et rallumer la forge",
+        "leave": "Partir"
+      },
+      "ends": {
+        "light": "Le bruit va s’entendre dans tout le pays."
+      },
+      "some": "La forge primordiale est éteinte. Il manque encore des morceaux de l’épée.",
+      "all": "Vous avez les quatre morceaux de l’épée. La forge peut être rallumée.",
+      "piece": "Un morceau d’épée brisée. Les plus forts d’ici gardent les autres.",
+      "four": "Vous avez les quatre morceaux. La forge géante est au bout du pays.",
+      "lit": "La forge travaille seule. Tenez jusqu’à ce qu’elle ait fini.",
+      "ready": "L’épée est prête."
+    },
+    "forged": {
+      "line": "L’épée est refaite, et le premier feu est resté dedans.",
+      "ways": {
+        "take": "La prendre",
+        "leave": "Partir"
+      },
+      "ends": {}
+    },
+    "point": {
+      "line": "Un aiguillage de fonte.",
+      "ways": {
+        "turn": "Le basculer",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "left": "Le métal ira à gauche.",
+      "right": "Le métal ira à droite.",
+      "wall": "De ce côté, le métal longera le mur.",
+      "middle": "De ce côté, le métal traversera le milieu de la halle, où est le coffre."
+    },
+    "valve": {
+      "line": "Le fourneau est plein. La vanne lâcherait tout le métal dans les canaux.",
+      "ways": {
+        "open": "Ouvrir la vanne",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "heard": "Ceux qui restent vous ont entendu.",
+      "melts": "Le coffre a fondu."
+    },
+    "welded": {
+      "hot": "Son armure est rouge et vos coups rebondissent. L’eau de la roue pourrait la refroidir.",
+      "cold": "Le fer refroidit et devient cassant.",
+      "bare": "Il ne lui reste plus de fer."
     }
   }
 }
