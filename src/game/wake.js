@@ -5,6 +5,7 @@ import { digs, GRAVE } from '../anim/grave.js';
 import { creeps, lifted } from '../anim/hull.js';
 import { pushes, swung } from '../anim/pen.js';
 import { comes, rocks } from '../anim/cart.js';
+import { emerges } from '../anim/closet.js';
 import { COS } from '../gfx/camera.js';
 import { J } from '../anim/skeleton.js';
 
@@ -24,6 +25,7 @@ const WAYS = {
   hull: { clip: 'wake_hull', made: creeps, first: 0.9, beside: { x: 1.05, z: -0.45 }, sees: { x: -0.5, z: -0.9 }, inside: true, boat: true, heard: [[0.24, 'strain'], [1.0, 'strain'], [1.34, 'cloth'], [2.5, 'strain'], [2.96, 'earth'], [3.3, 'earth'], [3.5, 'cloth'], [3.86, 'cloth'], [4.14, 'earth'], [4.5, 'cloth'], [5.0, 'gasp'], [5.66, 'gasp'], [6.02, 'cloth'], [7.06, 'left'], [7.28, 'right']] },
   cage: { clip: 'wake_cage', made: pushes, first: 0.5, beside: { x: 1.3, z: -0.95 }, sees: { x: 0, z: -1.3 }, inside: true, pen: true, heard: [[0.7, 'cloth'], [1.7, 'cloth'], [1.88, 'hand'], [2.2, 'cloth'], [2.54, 'links'], [4.3, 'cloth'], [4.5, 'left'], [5.3, 'right'], [5.72, 'left'], [6.4, 'cloth']] },
   cart: { clip: 'wake_cart', made: comes, first: 0.7, beside: { x: -0.9, z: 0.35, flip: true }, sees: { x: 0.8, z: -0.9 }, inside: true, hearse: true, heard: [[0.25, 'strain'], [0.78, 'cloth'], [1.16, 'cloth'], [1.64, 'hand'], [2.05, 'cloth'], [2.42, 'strain'], [2.87, 'right'], [3.24, 'left'], [3.89, 'cloth'], [4.96, 'cloth'], [5.7, 'left'], [5.76, 'right'], [6.31, 'left'], [6.6, 'right']] },
+  wardrobe: { clip: 'wake_wardrobe', made: emerges, first: 1, beside: { x: 1.1, z: 0.1 }, sees: { x: 0, z: -0.95 }, inside: true, closet: true, heard: [[0.6, 'cloth'], [2.5, 'gasp'], [3.1, 'cloth'], [3.6, 'cloth'], [4.6, 'left'], [4.95, 'right'], [5.4, 'left'], [5.65, 'right'], [7.75, 'left'], [8.1, 'right'], [8.5, 'left']] },
 };
 const LASTS = { cloth: 0.42, links: 0.4, rope: 0.8, water: 0.95, drops: 1.7, earth: 0.6, strain: 0.75 };
 
@@ -40,7 +42,7 @@ export function* rise(run, way) {
     if (what === 'left' || what === 'right') hero.body.onStep?.(what === 'right' ? 1 : 0, 1);
     else if (what === 'hand') audio.play('step_stone', { gain: 0.3, rate: 1.35 }); else if (what === 'gasp') audio.play('dodge', { gain: 0.35, rate: 0.62 }); else audio.stuff?.(what, { dur: LASTS[what] || 0.42, gain: 0.3 });
   };
-  if (way.wet) run.co.run(drips(run, way.wet)); if (way.soil) run.co.run(crumbles(run, way.soil)); if (way.boat) run.co.run(heaves(run)); if (way.pen) run.co.run(opens(run)); if (way.hearse) run.co.run(stirs(run)); run.hurry = false; run.asleep = true; let t = 0; yield (dt) => (t += dt) > (way.first ?? FIRST) || run.hurry; run.asleep = false;
+  if (way.wet) run.co.run(drips(run, way.wet)); if (way.soil) run.co.run(crumbles(run, way.soil)); if (way.boat) run.co.run(heaves(run)); if (way.pen) run.co.run(opens(run)); if (way.hearse) run.co.run(stirs(run)); if (way.closet) run.co.run(shuts(run)); run.hurry = false; run.asleep = true; let t = 0; yield (dt) => (t += dt) > (way.first ?? FIRST) || run.hurry; run.asleep = false;
   yield () => {
     if (!anim.still || hero.body.rag) return true; anim.still.rate = run.hurry ? FAST : 1; run.zoom = 1 + (CLOSE - 1) * (1 - smooth(clamp(anim.still.t / end * 1.7 - 0.65))); while (i < way.heard.length && way.heard[i][0] <= anim.still.t) hear(way.heard[i++][1]); return anim.still.t >= end - 0.03;
   };
@@ -78,7 +80,7 @@ function* crumbles(run, { gives, runs }) {
 //   STEM: the point of its picture that stays on the sand.  ARM: from there to where he is, in metres.  HARD: how hard it comes down, each time
 const STEM = [-1.6, -0.31], ARM = 2.45, HARD = [0.35, 0.65, 1];
 // The cage, too, is there for whoever comes back or joins the others: its door is wide open then (marks.pen).
-export const covers = (run) => { const { stage, build } = run.ctx, { hull: h, pen, hearse } = build.marks || {}, c = (h && stage.lid?.('boat_down', h.x, h.z, { s: h.s, flip: h.flip, at: STEM })) || (pen && stage.pen?.(pen, build.seed)) || (hearse && carries(stage, hearse)) || null; run.cover?.remove(); if (pen && c) c.turn = swung(Infinity); return c; };
+export const covers = (run) => { const { stage, build } = run.ctx, { hull: h, pen, hearse, wardrobe: w } = build.marks || {}, c = (h && stage.lid?.('boat_down', h.x, h.z, { s: h.s, flip: h.flip, at: STEM })) || (pen && stage.pen?.(pen, build.seed)) || (hearse && carries(stage, hearse)) || (w && stage.lid?.('wardrobe_shut', w.x, w.z, { s: w.s })) || null; run.cover?.remove(); if (pen && c) c.turn = swung(Infinity); return c; };
 function* heaves(run) {
   const { hero, stage, audio, build } = run.ctx, { body } = hero, { fx } = stage, lid = run.cover, h = build.marks.hull; if (!lid || !h) return;
   const { falls, presses, end } = body.anim.clips.get('wake_hull').def.marks, side = h.flip ? -1 : 1; let i = 0, k = 0, t = 0;
@@ -114,6 +116,16 @@ function* stirs(run) {
     return t >= end || run.ctx.build !== build || !hero.alive || !!body.rag;
   };
   cart.turn = 0; flap.turn = 0; flap.alpha = 1;
+}
+// The wardrobe: a hand's breadth, and somebody looks; then both doors, and he shuts them after him.
+const EYE = [0.27, 1.42];                                                       // where he looks out, from the foot of it, metres
+function* shuts(run) {
+  const { hero, stage, audio, build } = run.ctx, { body } = hero, box = run.cover, at = build.marks.wardrobe, { ajar, opens: wide, half, shuts: shut, end } = body.anim.clips.get('wake_wardrobe').def.marks; if (!box || !at) return; let was = null, seen = false, t = 0;
+  yield () => {
+    t = body.anim.still?.t ?? end; const id = t < ajar ? 'wardrobe_shut' : t < wide ? 'wardrobe_ajar' : t < half ? 'wardrobe_open' : t < shut ? 'wardrobe_ajar' : 'wardrobe_shut'; if (id !== was) { if (was) audio.stuff?.('hinge', { dur: 0.5, gain: 0.2, rate: id === 'wardrobe_shut' ? 1.25 : 1 }); if (was && id === 'wardrobe_shut') audio.stuff?.('knock', { dur: 0.09, gain: 0.35, rate: 0.6 }); box.id = was = id; }
+    if (!seen && t > ajar + 0.35 && t < wide) { seen = true; p.set(at.x + EYE[0], EYE[1], at.z + 0.05); stage.fx?.glint?.(p, 0.35, 'load'); } body.group.visible = t >= wide; return t >= end || run.ctx.build !== build || !hero.alive || !!body.rag;
+  };
+  body.group.visible = true; box.id = 'wardrobe_shut';
 }
 // On his feet, however far he was in his sleep.
 export function up(run) { const { hero, stage } = run.ctx; run.asleep = false; hero.body.anim.pose(null, { blend: 0.12 }); hero.body.feet.on = true; stage.hide = true; run.look(null); }
