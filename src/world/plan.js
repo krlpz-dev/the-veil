@@ -12,14 +12,17 @@ import { MEETS, suits } from '../data/meets.js';
 import { climbs } from '../data/climb.js';
 import { APART as SPACED, CHANCE, DOORS, KINDS, MOST, WIDE } from '../data/dungeons.js';
 import { below } from './donjon.js';
+import { ASKED, GATES, QUESTS } from '../data/quests.js';
 import { SIGNS, shown } from '../data/signs.js';
 import { EVENT, FIRST as OPENS, PLACES, ROAD, SIGN, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
-const LEADS = { foret: ['village', 'ruines', 'falaises', 'cavernes'], village: ['foret', 'ruines', 'falaises', 'crypte', 'greve'], ruines: ['foret', 'village', 'falaises', 'crypte', 'cavernes', 'greve'], falaises: ['foret', 'village', 'ruines', 'cavernes', 'greve'], crypte: ['ruines', 'village', 'foret', 'cavernes'], cavernes: ['foret', 'falaises', 'crypte', 'greve'], greve: ['falaises', 'village', 'cavernes'], cour: ['falaises', 'crypte', 'foret', 'cavernes', 'greve'] }, STRETCH = [3, 5];      // which countries one comes to from there; places in one country before the next one
+const LEADS = { foret: ['village', 'ruines', 'falaises', 'cavernes'], village: ['foret', 'ruines', 'falaises', 'crypte', 'greve'], ruines: ['foret', 'village', 'falaises', 'crypte', 'cavernes', 'greve'], falaises: ['foret', 'village', 'ruines', 'cavernes', 'greve'], crypte: ['ruines', 'village', 'foret', 'cavernes'], cavernes: ['foret', 'falaises', 'crypte', 'greve'], greve: ['falaises', 'village', 'cavernes'], camp: ['village', 'falaises', 'crypte', 'foret'], domaine: ['crypte', 'falaises', 'cavernes', 'foret'], cour: ['falaises', 'crypte', 'foret', 'cavernes', 'greve'] }, STRETCH = [3, 5];      // which countries one comes to from there; places in one country before the next one
 // Those who wait on the way, each one harder than the one before. Every one of them ends a stretch of the country he belongs to, with a fire in front of him: the dead knight in his nave, the veiled noble in the court, and those who keep the Eye, in the last one. The way goes there as soon as it has gone GAP places since the one before.
 export const GUARDS = ['ruines', 'cour', 'cour']; const GAP = 7;
+// Two countries that belong to one part of the way: the camp of those who were beaten there comes after the dead knight, and the park of the Nobles before their court. How often each of them is on the way. There is room in them for what takes several places (src/data/quests.js).
+const AFTER = { camp: 0.6, domaine: 0 }, LONG = [4, 5];
 const STARTS = Object.entries(SCENES).flatMap(([land, l]) => Object.keys(l).filter((k) => l[k].wake).map((k) => [land, k]));
 const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14 };
 const LEARNS = [3, 4], APART = 2, OFTEN = 0.6;                                  // the first page is offered there, counted from 0, so that he has time to become somebody else; places between two of them, and then how often there is one
@@ -33,9 +36,10 @@ const FORK = 0.68, STRANGE = 0.14;                                              
 function lands(r, first, soon = first, at = -1) {
   const out = [], ends = [], seen = new Set(); let b = first, from = 0; if (soon !== first) { for (let k = at; k > 0; k--) out.push(b); seen.add(b); b = soon; }
   for (;;) {
-    for (let k = Math.max(r.int(...STRETCH), out.length ? 0 : at + 1); k > 0; k--) out.push(b); let to = GUARDS[ends.length];
-    if (b === to && out.length - from >= GAP) { ends.push(out.length - 1); from = out.length; to = GUARDS[ends.length]; if (!to) return { land: out, ends }; }
-    seen.add(b); const l = LEADS[b].filter((q) => q !== to), fresh = l.filter((q) => !seen.has(q)); b = b !== to && out.length - from >= GAP - STRETCH[0] ? to : r.pick(fresh.length ? fresh : l);
+    for (let k = Math.max(r.int(...(AFTER[b] ? LONG : STRETCH)), out.length ? 0 : at + 1); k > 0; k--) out.push(b); let to = GUARDS[ends.length], past = false;
+    if (b === to && out.length - from >= GAP) { ends.push(out.length - 1); from = out.length; past = ends.length === 1; to = GUARDS[ends.length]; if (!to) return { land: out, ends }; }
+    seen.add(b); const l = LEADS[b].filter((q) => q !== to), fresh = l.filter((q) => !seen.has(q)), near = b !== to && out.length - from >= GAP - STRETCH[0];
+    b = past && !seen.has('camp') && r.chance(AFTER.camp) ? 'camp' : near && ends.length === 1 && !seen.has('domaine') && r.chance(AFTER.domaine) ? 'domaine' : near ? to : r.pick(fresh.length ? fresh : l);
   }
 }
 
@@ -77,7 +81,7 @@ function grave(steps, dead) {
 }
 
 // He had paid for his grave: he lies in the forest with all those the old man has buried, and not far. Where the way does not go through the forest, wherever there is earth.
-const EARTH = { foret: 0, village: 2, ruines: 3, falaises: 3, greve: 4, crypte: 6, cavernes: 6, cour: 7 }, EARLY = 4;
+const EARTH = { foret: 0, village: 2, camp: 2, domaine: 2, ruines: 3, falaises: 3, greve: 4, crypte: 6, cavernes: 6, cour: 7 }, EARLY = 4;
 function laid(steps, dead) {
   let row = null, least = 1e9; for (let i = 2; i < steps.length - 1; i++) { const l = steps[i]; if (!l.every((n) => FIGHTS.includes(n.kind) && !n.rare && !n.knight)) continue; const far = Math.max(0, i - EARLY) + Math.max(...l.map((n) => EARTH[n.biome] ?? 4)) + (l.some((n) => CROWD.includes(n.kind)) ? 0.5 : 0); if (far < least) { least = far; row = l; } }
   for (const n of row || []) { n.precedent = dead; n.odd = 0; } return null;
@@ -91,6 +95,21 @@ function follows(steps, r, always) {
     const i = by.map((d) => want + d).find((i) => i >= low && i <= last - 2 && seats(i).length); if (i === undefined) break; sits(i); low = i + AGAIN[0]; want = i + r.int(...AGAIN);
   }
   sits(last);
+}
+
+// What takes several places (QUESTS): the country has room for it, its places come one after the other, and all the ways lead there. It takes nothing away from anybody: neither a fire, nor a page, nor whoever waits or sells. used: the scenes that have been taken already.
+// only: the one a tester wants to see.
+const ROOM = 7;                                                // how many places without a fire there may be
+function tasks(steps, r, meta, used, only = null) {
+  const lit = (i) => steps[i].some((n) => n.kind === 'feu'), dark = (i) => { let a = i, b = i; while (a > 0 && !lit(a - 1)) a--; while (b < steps.length - 1 && !lit(b + 1)) b++; return b - a + 1; };
+  const free = (i) => i > 1 && i < steps.length - 2 && !steps[i - 1].some((n) => n.same) && steps[i].every((n) => !(n.knight || n.rare || n.opens || n.precedent || n.trader || n.first || n.quest || n.scene || n.kind === 'boss')) && (!steps[i].some((n) => n.kind === 'page') || (steps[i].length > 1 && i > 5)) && (!lit(i) || (steps[i].length > 1 && dark(i) <= ROOM));
+  const becomes = (i, { scene, kind, meet }, quest) => { const n = steps[i].find((q) => q.kind !== 'feu' && q.kind !== 'page') || steps[i][0]; steps[i] = [n]; for (const k of ['camp', 'mild']) delete n[k]; Object.assign(n, { id: String(i + 1), kind, scene, odd: 0, ...(meet && { meet }), ...(quest && { quest }) }); n.budget = defaultBudget(n); used.add(ideaOf(n.biome, scene)); };
+  for (let a = 0, b; a < steps.length; a = b) {
+    const land = steps[a][0].biome; for (b = a + 1; b < steps.length && steps[b][0].biome === land; ) b++; const all = Object.keys(QUESTS).filter((id) => QUESTS[id].land === land && (!only || id === only)); if (!all.length) continue;
+    const wants = only || r.chance(ASKED), fits = (parts, k, i) => { if (k === parts.length) return []; const { first, gap } = parts[k], l = first ? [a] : gap ? Array.from({ length: gap[1] - gap[0] + 1 }, (_, j) => i + gap[0] + j) : r.shuffle([a, a + 1, a + 2]); for (const j of l) if (j < b && free(j)) { const more = fits(parts, k + 1, j); if (more) return [j, ...more]; } return null; };
+    if (wants) for (const id of r.shuffle(all)) { if (!only && !longAgo(meta, 'quest.' + id, 1)) continue; const { parts } = QUESTS[id], at = fits(parts, 0, 0); if (!at) continue; at.forEach((i, part) => becomes(i, parts[part], { id, part })); break; }
+    const gate = GATES[land]; if (gate && a > 0 && free(a)) becomes(a, gate);
+  }
 }
 
 // A stranger beside the way: one in a life at most, and in most lives nobody. When: src/data/seldom.js. Those he has never met come first, and whoever can only be in a few countries before the others.
@@ -114,7 +133,7 @@ function signs(steps, r) {
 const GROWN = 4, SEEN = 15, staged = (n, key) => Object.assign(n, { rare: key, kind: PLACES[key].kind, scene: PLACES[key].scene, odd: 0, budget: 0 });
 function rare(steps, r, meta) {
   if (!r.chance(EVENT)) return;
-  const free = (n, { land, kind }) => n.biome === land && steps[n.place - 1].every((q) => q === n || q.kind !== kind) && (!CROWD.includes(kind) || CROWD.includes(n.kind) || ![n.place - 2, n.place].some((i) => steps[i]?.some((q) => CROWD.includes(q.kind)))) && FIGHTS.includes(n.kind) && !n.precedent && !n.trader && !n.meet && !n.knight && !n.sign;
+  const free = (n, { land, kind }) => n.biome === land && steps[n.place - 1].every((q) => q === n || q.kind !== kind) && (!CROWD.includes(kind) || CROWD.includes(n.kind) || ![n.place - 2, n.place].some((i) => steps[i]?.some((q) => CROWD.includes(q.kind)))) && FIGHTS.includes(n.kind) && !n.precedent && !n.trader && !n.meet && !n.knight && !n.sign && !n.quest;
   for (const key of r.shuffle(Object.keys(PLACES))) {
     const { kind } = PLACES[key], l = steps.filter((s, i) => i >= GROWN && i < SEEN && s.some((n) => free(n, PLACES[key]))); if (!l.length || !longAgo(meta, 'place.' + key, 1)) continue;
     const n = staged(r.pick(l).find((q) => free(q, PLACES[key])), key); for (const e of steps.flat().flatMap((q) => q.exits)) if (e.to === n.id) e.next = kind; return;
@@ -126,7 +145,7 @@ const SOON = 2, begins = (key, early) => (early ? SOON : CROWD.includes(PLACES[k
 
 // Returns { seed, depth, steps: [[node], [node, node], ...], start }: steps[i] = the places one may choose there. A node knows its exits: { side, next: kind, to: node id }.
 // start: the run begins where somebody was hidden, in the country of that place. true, or its name. Without it the way begins on the road, in the forest. trader: he sits wherever he can; meet: this one is wherever he could be (testers).
-export function planRun(seed, meta = {}, { start = null, trader = false, meet = null } = {}) {
+export function planRun(seed, meta = {}, { start = null, trader = false, meet = null, quest = null } = {}) {
   const r = makeRng(hash(seed, 9137)), depth = Math.max(0, meta.depth | 0), first = !(meta.runs > 1 || meta.deaths > 0 || meta.victories > 0), green = !(meta.victories > 0 || meta.deaths > 2);
   const one = start === true && !meet && opening(meta) ? makeRng(hash(seed, 877)).pick(OPENS.filter((key) => longAgo(meta, 'place.' + key, 1))) : null, soon = one && PLACES[one].land, wakes = STARTS.some((s) => s[0] === soon), near = STARTS.filter((s) => !one || (wakes ? s[0] === soon : LEADS[s[0]].includes(soon))), at = one ? begins(one, wakes && !first) : -1;
   const from = STARTS.find((s) => s[1] === start) || (start ? makeRng(hash(seed, 71)).pick(near) : ['foret']), { land, ends } = lands(r, from[0], soon || from[0], at), shape = kinds(r, land.length, ends, start, first, at, PLACES[one]?.kind), told = new Set(), t = makeRng(hash(seed, 411));
@@ -141,6 +160,7 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   if (one) for (const n of steps[at]) { delete n.mild; staged(n, one).opens = true; }
   const used = new Set([ideaOf(GUARDS[0], NAVE)]), dead = meta.last ? grave(steps, meta.last) : null; if (dead) for (const n of dead) used.add(ideaOf(n.biome, n.scene));
   follows(steps, makeRng(hash(seed, 733)), trader);
+  tasks(steps, makeRng(hash(seed, 641)), meta, used, quest);
   steps.forEach((opts, i) => { const next = steps[i + 1]; for (const n of opts) n.exits = next ? next.map((q, k) => ({ side: next.length > 1 ? (k ? 'right' : 'left') : 'only', next: q.kind, to: q.id, ...(q.trader && { trader: true }) })) : []; });
   // A scene never comes twice in a run, nor another that says the same thing: the places with the least choice are served first. The first ones show nobody but the dead.
   const wish = steps.flat().filter((n) => !n.scene).map((n, i) => ({ n, i, names: n.kind === 'depart' && from[1] ? [from[1]] : sceneNames(n.biome, n.kind, n.exits.length).filter((q) => (n.place > 1 || !SCENES[n.biome][q].people) && !(n.biome === GUARDS[0] && q === NAVE)) })).sort((a, b) => a.names.length - b.names.length || a.i - b.i);
@@ -152,12 +172,12 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   return { seed, depth, steps, start: steps[0][0] };
 }
 // What there is beside the way (src/data/dungeons.js): a place wider than the others, with a path that leaves the road; and now and then something under the ground. It takes the place of nobody.
-const STAIRS = /^(foret_arrache|ruines_escalier|cour_escalier|cavernes_percee)$/;                  // these scenes have their own (donjon.js, leads)
+const GATE = (n) => GATES[n.biome]?.scene === n.scene, STAIRS = /^(foret_arrache|ruines_escalier|cour_escalier|cavernes_percee)$/;                  // these scenes have their own (donjon.js, leads)
 function aside(steps, r) {
   let last = -SPACED, many = 0; for (const [i, l] of steps.entries()) {
     const deep = r.chance(CHANCE) && many < MOST && i - last >= SPACED; if (l.some((n) => STAIRS.test(n.biome + '_' + n.scene))) { last = i; many++; }
     for (const n of l) {
-      const u = r.next(), v = r.next(), s = r.next(); if (n.place < WIDE.from || !KINDS.includes(n.kind) || n.knight || n.rare || n.precedent || n.first || i >= steps.length - 2) continue;
+      const u = r.next(), v = r.next(), s = r.next(); if (n.quest || GATE(n) || n.place < WIDE.from || !KINDS.includes(n.kind) || n.knight || n.rare || n.precedent || n.first || i >= steps.length - 2) continue;
       if (u < WIDE.chance && WIDE.lands.includes(n.biome) && !n.meet && !n.trader) n.wide = true; if (!deep || n.meet || n.trader || n.sign || last === i || !DOORS[n.biome]) continue;
       const list = DOORS[n.biome], [, skin] = list[Math.floor(v * list.length)]; n.below = below({ ...n, seed: hash(n.seed, Math.floor(s * 1e6)) }, skin);
     }
@@ -167,7 +187,7 @@ function aside(steps, r) {
 // Somebody knows where one can rest: one of the next places becomes a fire that was not on the way. The same one for all of them. Gives back its node, or null.
 const NEXT = 3;                                                                // that many places from here, at most
 export function rests(plan, id) {
-  const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.kind === 'boss' || n.knight || n.rare || n.precedent || n.trader; let had = null; if (i < 0) return null;
+  const { steps } = plan, i = steps.findIndex((l) => l.some((n) => n.id === String(id).replace('*', ''))), taken = (n) => n.kind === 'page' || n.kind === 'boss' || n.knight || n.rare || n.precedent || n.trader || n.quest; let had = null; if (i < 0) return null;
   for (let j = i + 1; j <= i + NEXT && j < steps.length - 2; j++) {
     const l = steps[j], lit = l.find((n) => n.kind === 'feu'), free = lit ? [] : l.filter((n) => !taken(n)); had ||= lit; if (!free.length) continue;
     const r = makeRng(hash(free[0].seed, 61)), alone = free.filter((n) => !n.meet), n = r.pick(alone.length ? alone : free); for (const k of ['meet', 'sign', 'odd', 'mild', 'wide', 'below']) delete n[k];

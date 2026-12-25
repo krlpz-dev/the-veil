@@ -1,0 +1,14 @@
+// What somebody asks of him, or what he finds, that is only over some places further on. One at most in each stretch of the country it belongs to, and each of them once in a life.
+//   when: src/world/plan.js (tasks). What he has done of it, and what happens there: src/game/quests.js
+//   land     the country      parts    the places of it, one after the other, on every way: nobody can walk past one of them without having seen it
+//     scene  what the place is (src/world/scenes.<land>.js, with no kinds: it never comes otherwise)      kind    what it becomes      meet    who is there (MEETS)
+//     gap    how many places after the part before it: at least, at most        first   only where he comes into that country
+export const QUESTS = {
+  ordre: { land: 'camp', parts: [{ scene: 'pont', kind: 'solitude', first: true }, { scene: 'rangs', kind: 'solitude', gap: [1, 3] }] },                                                        // a sealed order, and the captain it was meant for
+  trousse: { land: 'camp', parts: [{ scene: 'infirmerie', kind: 'silence', meet: 'chirurgienne' }, { scene: 'tranchee', kind: 'solitude', gap: [1, 2] }, { scene: 'chevet', kind: 'silence', meet: 'chirurgienne', gap: [1, 2] }] },      // what an aide has taken from the woman who sews up the dead
+  voile: { land: 'domaine', parts: [{ scene: 'banc', kind: 'silence', meet: 'dame' }, { scene: 'chasseur', kind: 'solitude', gap: [1, 3] }] },                                                 // a folded veil, and the man who has the same ring as she has
+  chien: { land: 'domaine', parts: [{ scene: 'jardinier', kind: 'silence', meet: 'jardinier' }, { scene: 'chenil', kind: 'solitude', gap: [1, 2] }, { scene: 'pavillon', kind: 'silence', gap: [1, 2] }] },      // the oldest of the hounds has a key round his neck, and a name
+};
+export const ASKED = 0.75;                                                       // in how many of those stretches there is one, when there is room for it and it is long ago
+// The first place of a country, when it has one of its own that says that one comes in there.
+export const GATES = { camp: { scene: 'pont', kind: 'solitude' } };

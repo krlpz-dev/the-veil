@@ -86,6 +86,11 @@ export const SCENES = {
     for (let j = 0; j < 2; j++) for (let i = -2; i <= 2; i++) at.push({ x: r2(x0 + i * 1.25 + (j ? 0.6 : 0)), z: r2(z0 - 1.5 - j * 1.35) }); d.marks.captain = { x: r2(x0), z: r2(z0 + 0.6) }; d.marks.company = at.filter((p) => d.depth(p.x, p.z) > 0.4); d.reserve(x0, z0 + 0.6, 1.3);
     around(d, { x: x0, z: z0 }, s, [['banner_tall', -3.4, -1.4], ['banner_tall', 4.1, -1.7], ['tent_square', 0.6, -4.9, 1.02], ['spears', 3.9, 0.6]]);
   } },
+  // She has carried what she needs to where she is needed next (game/surgeon.js).
+  chevet: { kinds: [], form: 'plaine rues', bare: true, quiet: true, run(d, C, splat) {
+    const s = C.side, p = d.first('tent_long', open(C, 2.2, 40).map(([x, z]) => [x + s * 1.4, z - 1.2]), { gap: 0.3, hide: 46, wide: 1.9, exact: true, s: 1.02, flip: s < 0 }) || large(d, C, 'cart'); about(d, C, p); if (!p) return; splat.dab(p.x, p.z + 0.6, 3.2, TURF, 0.7, d.noise, 1.4);
+    around(d, p, s, [['cot', -2.9, 0.4, 1, { flip: false }], ['table_tools', -1.3, 1.3], ['bandage_post', 1.7, 1.2], ['bandage_post', -4.3, 1.1], ['bucket', -0.3, 1.5], ['blankets', -3.1, 1.5]]);
+  } },
   // It was dug to be fought from. Strips of linen, on stakes, say where it is.
   tranchee: { kinds: [], form: 'levee', bare: true, quiet: true, run(d, C, splat) {
     const { r } = d, s = C.side, x = C.x + s * 1.1, z = C.z - 0.5; about(d, C, { x, z }); d.marks.aide = { x: r2(x), z: r2(z) }; splat.dab(x, z, 2.5, MUD, 1, d.noise, 1.7); d.alone(x, z, 1.1);
