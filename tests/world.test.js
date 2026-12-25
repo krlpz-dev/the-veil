@@ -73,7 +73,9 @@ function check(z, node, tag) {
   for (const p of z.props) { shape(p.id); if (!(p.s > 0)) fail(`${p.id} has no size`); }
   const ways = z.exits.filter((e) => !e.trail); if (ways.length !== node.exits.length) fail('exits'); ways.forEach((e, i) => { if (e.next !== node.exits[i].next || e.side !== node.exits[i].side || e.to !== node.exits[i].to) fail('exit data'); });
   // the way: entry and exits on the floor, room round them, room along every axis, and a body really gets there
-  const reach = flood(z, w), points = [['entry', z.entry], ...z.exits.map((e) => ['exit ' + e.side, e])];
+  const reach = flood(z, w), points = [['entry', z.entry], ...ways.map((e) => ['exit ' + e.side, e])];
+  // what goes down is a hole or a doorway: one does not stand in it, one goes near enough (its r)
+  for (const e of z.exits) if (e.trail) { let ok = false; for (const k of [0, 0.5, 0.95]) for (let q = 0; q < 6.3 && !ok; q += 0.3) { const x = e.x + Math.cos(q) * k * e.r, y = e.z + Math.sin(q) * k * e.r; ok = onFloor(x, y, w) && reach(x, y, 0.25) && room(z, x, y, crawls(z)) >= 0.35; } if (!ok) fail('nobody gets near enough to go down'); }
   for (const [n, p] of points) { if (!onFloor(p.x, p.z, w)) fail(n + ' off the floor'); if (!reach(p.x, p.z, 0.4)) fail(n + ' out of reach'); const r = room(z, p.x, p.z, crawls(z)); if (r < LANE - 0.03) fail(`${n} has ${r.toFixed(2)} m of room`); }
   const last = z.exits.length ? Math.min(...z.exits.map((e) => e.z)) : -1e9;
   for (const l of z.lanes) for (const q of l) { if (q[1] > z.entry.z || q[1] < last) continue; const r = room(z, q[0], q[1], crawls(z)); if (r < LANE - 0.03) fail(`way blocked at ${q}: ${r.toFixed(2)} m`); if (!onFloor(q[0], q[1], w)) fail(`way off the floor at ${q}`); }

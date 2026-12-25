@@ -56,7 +56,7 @@ const burn = 'for (const e of [...T.ctx.enemies]) if (!e.strings && !/teeth|duty
 const till = async (h, s, code) => { const is = both(h, code); await h.run(s, { pace: 5, until: is }); assert.ok(await is(), code); };
 
 test('the hide: the bucket comes down for both of them, what is in it is there once, and both see it go up again', () => there(2, "T.game.run.at = 'foret_affut'; T.ctx.hero.unseen = 1e9;", async (h, [a, b]) => {
-  const { x, z } = await a.do('const { x, z } = T.ctx.build.marks.hide; return { x, z }'); await by(a, x - 2, z + 4); await by(b, x + 1.6, z + 4); await h.run(0.5); await all(h, burn);
+  const { x, z } = await a.do('const { x, z } = T.ctx.build.marks.hide; return { x, z }'); await by(a, x - 2, z + 4); await by(b, x + 1.6, z + 4); await h.run(0.5); for (let n = 0; n < 6; n++) { await all(h, burn); await h.run(0.3); }          // one of them may just have been passed on to the other phone, and is nobody's for a moment
   await till(h, 20, "T.game.run.above.state === 'down'"); await by(b, x + 0.3, z + 1.5); await till(h, 10, '!!T.game.run.above.box?.done'); await till(h, 12, "T.game.run.above.state === 'over'");
 }));
 
