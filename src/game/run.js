@@ -60,6 +60,7 @@ import { Brew } from './brew.js';
 import { Fires } from './fires.js';
 import { suits } from '../data/meets.js';
 import { PLACES } from '../data/seldom.js';
+import { sceneNames, SCENES } from '../world/scenes.js';
 import { shown } from '../data/signs.js';
 import { wakes } from './lady.js';
 import { Strokes } from './strokes.js';
@@ -145,11 +146,13 @@ export class Run {
 
   // The first place that is about this hard (testers can ask for a kind or a country the plan did not choose there).
   nodeAt(step, kind = null, biome = null) {
+    const [land, scene] = (this.at || '').split('_'), its = SCENES[land]?.[scene]?.kinds.filter((k) => k !== 'depart'), one = !!its?.length; if (one) { biome = land; if (!its.includes(kind)) kind = its[0]; }      // one place among all of them, by its name
     if (kind === 'fin') return this.plan.steps.at(-1)[0]; const all = this.plan.steps.flat(), near = Math.min(...all.map((q) => Math.abs(q.step - step))), list = all.filter((q) => Math.abs(q.step - step) === near), { sure } = this.meets, fit = (q) => (!kind || q.kind === kind) && (!biome || q.biome === biome), own = (q) => fit(q) && (!sure || !kind || suits(q, sure));
-    const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n) && !this.foe && !this.sign && !this.rare) return n;
-    const q = { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: null, budget: undefined, rare: undefined, trader: this.trader.sure && /feu|solitude/.test(kind || n.kind), id: n.id + '*' }, [rare, deep] = (this.rare || '').split('.'), event = PLACES[rare];
+    const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n) && !this.foe && !this.sign && !this.rare && !one) return n;
+    const q = { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: one ? scene : null, budget: undefined, rare: undefined, trader: this.trader.sure && /feu|solitude/.test(kind || n.kind), id: n.id + '*' }, [rare, deep] = (this.rare || '').split('.'), event = PLACES[rare];
     if (event) { for (const k of ['trader', 'precedent', 'knight', 'meet', 'sign']) delete q[k]; return Object.assign(q, deep && { deep: +deep }, { rare, biome: (deep && event.under) || event.land, kind: event.kind, scene: event.scene, odd: 0, budget: 0 }); }
-    if (sure || this.foe) for (const k of ['trader', 'precedent', 'knight']) delete q[k]; if (sure || q.meet) q.meet = suits(q, sure) ? sure : undefined; if (this.foe) q.foe = this.foe; if (this.foe === 'chevalier') { Object.assign(q, { knight: true, kind: 'solitude', biome: 'ruines', scene: 'colonnade' }); delete q.meet; delete q.sign; } else delete q.knight; if (this.sign) { delete q.meet; delete q.precedent; q.sign = shown(q, this.sign) ? this.sign : undefined; } return q;                     // whom a tester wants to see is there, and nobody else
+    if (one) { for (const k of ['meet', 'sign']) delete q[k]; if (!sceneNames(land, kind, q.exits?.length).includes(scene)) q.exits = q.exits.slice(0, 1); }
+    if (sure || this.foe || one) for (const k of ['trader', 'precedent', 'knight']) delete q[k]; if (sure || q.meet) q.meet = suits(q, sure) ? sure : undefined; if (this.foe) q.foe = this.foe; if (this.foe === 'chevalier') { Object.assign(q, { knight: true, kind: 'solitude', biome: 'ruines', scene: 'colonnade' }); delete q.meet; delete q.sign; } else delete q.knight; if (this.sign) { delete q.meet; delete q.precedent; q.sign = shown(q, this.sign) ? this.sign : undefined; } return q;                     // whom a tester wants to see is there, and nobody else
   }
 
   // Whom a tester wants to see needs room: the first of these places where he has it.

@@ -31,6 +31,7 @@ export function garrison(d) {
   if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent && !node.precedent.buried) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
+  if (d.marks.duty) { budget -= G.duty(); if (budget < 0.9) { G.more(); return; } }
   budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return;
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') { if (d.marks.hide) G.below(budget); else G.ambush(budget); }
   if (BIOMES[node.biome].open) G.beats();
@@ -278,9 +279,19 @@ class Garrison {
       const [a, b] = l; Object.assign(s, { x: a[0], z: a[1], yaw: r2(yawOf(b[0] - a[0], b[1] - a[1])), walks: [b, a], pose: 'stand', trigger: 'sight', group: 'walks' + n++ }); delete s.on;
     }
   }
+  // The last of the watch (ronde, the ruins): from the wall out to the way, then along it as far as one sees it, and back.
+  duty() {
+    const { d } = this, m = d.marks.duty, [x, z] = m.wall, r = makeRng(hash(d.node.seed, 1313)), s = this.add('garde', x, z, m.yaw, { weapon: 'epee_rouillee', group: 'duty' }); if (!s) return 0;
+    const spots = Array.from({ length: 30 }, (_, k) => { const q = d.at(r.range(0.24, 0.9), d.lanes[k % d.lanes.length]), v = r.range(-0.7, 0.7); return [r2(q.x + q.nx * v), r2(q.z + q.nz * v)]; }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let best = null;
+    const out = [[0.6, 1.7], [-0.7, 1.9], [0, 2.7], [1.4, 2.6], [-1.6, 2.6]].map(([a, b]) => [r2(x + a), r2(z + b)]);                  // straight out first, when a wall stands between him and the way
+    for (const a of [...spots, ...out]) { const u = far(m.wall, a); if (u < 1.6 || u > 7.5 || !this.open(x, z + 0.3, ...a, 5.4)) continue; for (const b of [a, ...spots]) { const v = far(a, b), l = Math.min(u + v, 9.5) + (b === a ? 0 : 0.4) - Math.max(0, 3.5 - far(m.wall, b)); if ((b !== a && (v < 2 || v > 6)) || (best && l <= best.l) || (b !== a && !this.open(...a, ...b, 5.4))) continue; best = { l, way: b === a ? [a] : [a, b] }; } }
+    const { wall, yaw, next, step, face, y } = m; s.duty = { wall, yaw, way: best?.way ?? [], next, step, face, y }; return COST.garde;
+  }
+  // Nothing between here and there, and not where he comes in.
+  open(ax, az, bx, bz, away = 7.5) { const { d } = this, { x: ex, z: ez } = d.entry, l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l / 0.4); for (let i = 0; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n; if (d.depth(x, z) < 0.65 || d.gap(x, z) < 0.55 || Math.hypot(x - ex, z - ez) < away) return false; } return d.reached(bx, bz); }
   // The longest straight way across, near him, with nothing on it.
   across(s, r) {
-    const { d } = this, { x: ex, z: ez } = d.entry, free = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l / 0.4); for (let i = 0; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n; if (d.depth(x, z) < 0.65 || d.gap(x, z) < 0.55 || Math.hypot(x - ex, z - ez) < 7.5) return false; } return d.reached(bx, bz); };
+    const { d } = this, free = (...l) => this.open(...l);
     let best = null; for (let k = 0; k < 12; k++) {
       const lane = d.lanes[k % d.lanes.length], q = d.at(clamp(d.uAt(s.z, lane) + r.range(-0.12, 0.12), 0.32, 0.86), lane), slant = r.range(-0.55, 0.55), u = q.nx + q.tx * slant, v = q.nz + q.tz * slant;
       const [a, b] = [-1, 1].map((e) => { for (let l = 4.6; l > 1.3; l -= 0.3) if (free(q.x, q.z, q.x + u * e * l, q.z + v * e * l)) return [r2(q.x + u * e * l), r2(q.z + v * e * l)]; return null; });

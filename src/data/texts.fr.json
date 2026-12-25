@@ -1035,6 +1035,11 @@
     "ruines_tour": {
       "lines": []
     },
+    "ruines_ronde": {
+      "lines": [
+        "Une ronde par nuit, gravée au mur, et les dernières sont toutes de la même main."
+      ]
+    },
     "ruines_table": {
       "lines": []
     },
@@ -3903,6 +3908,7 @@
       "greve_barque": "La barque",
       "ruines_colonnade": "La colonnade",
       "ruines_tour": "La moitié de tour",
+      "ruines_ronde": "La tour des gardes",
       "ruines_table": "La table pour six",
       "ruines_crypte": "La crypte",
       "ruines_autel": "L’autel",

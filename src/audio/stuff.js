@@ -184,6 +184,12 @@ const MAKE = {
     const n = Math.round(dur * sr), low = 1500 + rnd() * 500; ring(tick(6, rnd), sr, d, [[1900 + rnd() * 500, 1, 0.008], [3400, 0.6, 0.005], [760, 0.5, 0.012]], 0.8);
     rub(d, Math.round(0.02 * sr), n, sr, low, low * 2.6, 26, (k) => hump(0.35)(k) * (0.7 + 0.3 * Math.sin(k * 63 + 2 * Math.sin(k * 17))), rnd); rub(d, Math.round(0.02 * sr), n, sr, 480, 900, 60, (k) => 0.35 * hump(0.4)(k), rnd);
   },
+  // An iron point in stone, drawn down with somebody's weight on it: it bites, it jumps from grain to grain, and it lets go.
+  notch(d, dur, sr, rnd) {
+    const n = Math.round(dur * 0.8 * sr), f = 0.93 + rnd() * 0.14, slow = 5 + rnd() * 3; ring(tick(14, rnd), sr, d, SLATE, 1.1, 0); rub(d, 20, n, sr, 1500 * f, 5200 * f, 7, (k) => (0.35 + 0.65 * k) * hump(0.62)(k) * (0.62 + 0.38 * Math.sin(k * slow * TAU + 3 * Math.sin(k * 11))) * 1.25, rnd); rub(d, 20, n, sr, 380, 950, 34, (k) => 0.5 * hump(0.55)(k), rnd);
+    for (let t = 0.012; t < dur * 0.78; t += 0.008 + rnd() ** 2 * 0.03) ring(tick(6, rnd), sr, d, [[(2350 + rnd() * 420) * f, 1, 0.006], [(4100 + rnd() * 800) * f, 0.6, 0.004]], 0.16 + 0.34 * rnd() * hump(0.62)(t / dur), Math.round(t * sr));
+    ring(tick(16, rnd), sr, d, STEEL.map(([m, a, l]) => [m * f, a, l * 1.3]), 0.55, Math.round(dur * 0.79 * sr));
+  },
   claws(d, dur, sr, rnd) {
     const n = Math.max(1, Math.round(dur / 0.42)); for (let k = 0; k < n; k++) for (let f = 0; f < 4; f++) { const at = Math.round(((k + 0.10 * rnd()) * (dur / n) + f * (0.012 + rnd() * 0.016)) * sr), len = Math.round((dur / n) * (0.42 + rnd() * 0.3) * sr), top = 2100 + rnd() * 1500; rub(d, at, len, sr, top * 0.4, top, 120 + Math.floor(rnd() * 90), (u) => hump(0.35)(u) * (0.7 + 0.3 * Math.sin(u * 60 + f)), rnd); }
     for (let k = 0; k < n * 9; k++) ring(tick(12, rnd), sr, d, BOARD, 0.10 + rnd() * 0.16, Math.round(rnd() * dur * 0.86 * sr));                               // the boards answer

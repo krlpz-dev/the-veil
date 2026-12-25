@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { generateZone } from '../src/world/generate.js';
 import { makeWorld, onFloor, solidAt } from '../src/world/collide.js';
 import { Flow } from '../src/world/flow.js';
+import { SCENES } from '../src/world/scenes.js';
 import { ROAD } from '../src/data/seldom.js';
 import { makeGame } from './harness.js';
 
@@ -74,4 +75,29 @@ test('she lets people go by, and gets up for the gold one, for a foot in the res
   ({ g, h, proud, her, t } = at(4)); proud.box.waits = true; h.place(t.x, t.z + 1.4, Math.PI); g.run.playing = false; feet(g, h, t.x, t.z + 0.1); assert.ok(!proud.down, 'he minds his feet when he leans over it'); g.run.playing = true; feet(g, h, t.x, t.z + 0.5); assert.ok(!proud.down, 'beside it'); feet(g, h, t.x + 0.1, t.z + 0.1); assert.ok(proud.down && her.rising); assert.ok(g.run.marks.list.includes(proud.box) && !proud.box.done, 'the gold one is still in there'); g.dispose();
   ({ g, h, proud, her, t } = at(5)); const e = { on: true, r: 0.03, ax: t.x - 1, ay: 0.3, az: t.z + 0.1, bx: t.x - 0.4, by: 0.3, bz: t.z + 0.1 }; h.weapon = 'epee'; h.phase = 'hit'; h.body = Object.assign(Object.create(h.body || null), { blade: e }); proud.step(); assert.ok(!proud.down, 'it stops before'); e.bx = t.x + 0.3; proud.step(); assert.ok(proud.down && her.rising); g.dispose();
   ({ g, proud, her } = at(6)); proud.told({ s: 'down' }); assert.ok(proud.down && her.asleep, 'it was so before he came in'); g.dispose();
+});
+
+test('the guards’ tower: the wall stands whole, nothing is hung over the strokes, and he has somewhere to go', () => {
+  let walks = 0, watches = 0, bare = 0;
+  for (const kind of ['solitude', 'embuscade', 'silence']) for (let s = 1; s <= SEEDS / 2; s++) {
+    const { b, w, f } = place('ronde', s, kind, { biome: 'ruines' }), p = b.props.find((q) => q.id === 'rounds'); if (!p) { bare++; continue; }
+    for (const q of b.props) if (q !== p && q.wall !== undefined && Math.abs(q.z - p.z) < 0.3) assert.ok(Math.abs(q.x - p.x) > 1.2, `${kind} ${s}: ${q.id} over the strokes`);
+    const g = b.spawns.find((e) => e.duty); if (kind === 'silence') { assert.ok(!g && b.props.some((q) => q.id === 'corpse_seated' && Math.hypot(q.x - p.x, q.z - p.z) < 1.6), `silence ${s}: nobody under them`); continue; } if (!g) continue;
+    watches++; const { wall, way } = g.duty; f.target(b.entry.x, b.entry.z, 60); assert.ok(f.dist(...wall) < 1e4, `${kind} ${s}: nobody can go there`); if (way.length) walks++;
+    for (const [x, z] of [wall, ...way]) assert.ok(onFloor(x, z, w) && !solidAt(x, z, 0, w), `${kind} ${s}: ${x} ${z}`);
+  }
+  assert.ok(bare <= 2, `${bare} without their wall`); assert.ok(watches > 35, `${watches}`); assert.ok(walks > watches * 0.85, `${walks} of ${watches}`);
+});
+
+test('the last of the watch cuts one more stroke each time he comes back, and does not hear a slow step meanwhile', () => {
+  const at = (seed) => { const o = there('ronde', 'solitude', seed, {}, 'ruines'), { g, h } = o, him = g.ctx.enemies.find((e) => e.group === 'duty'); g.god = true; gone(g.ctx.enemies.filter((e) => e !== him)); g.run.hunt.left = Infinity; h.unseen = 1e9; return { g, h, him, b: him.brain, d: him.spawn.duty }; };
+  let { g, h, him, b, d } = at(5), far = 0, cut = []; const sprite = g.ctx.stage.sprite; g.ctx.stage.sprite = (id, x, ...o) => { if (id === 'round_one') cut.push(x); return sprite?.call(g.ctx.stage, id, x, ...o) ?? null; };
+  const s = run(g, 90, () => { far = Math.max(far, Math.hypot(him.x - d.wall[0], him.z - d.wall[1])); return !(b.strokes >= 2); }); assert.ok(s > 20 && s < 40, `${s}`); assert.ok(far > 1.5, `${far}`); assert.equal(cut.length, 2); assert.ok(Math.abs(cut[1] - cut[0] - d.step) < 1e-6 && Math.abs(cut[0] - d.next) < 1e-6, 'side by side'); assert.ok(!him.aware); g.dispose();
+  ({ g, h, him, b, d } = at(5)); run(g, 30, () => !(b.post === 0 && b.told > 0.4 && b.told < 0.8)); h.unseen = 0; h.place(him.x, him.z + 2.4, Math.PI); h.vx = h.vz = 0; run(g, 1.2, () => { h.vx = 0; h.vz = -0.95; }); assert.ok(!him.aware, 'behind him, slowly'); h.place(him.x, him.z + 1.2, Math.PI); g.ctx.director.heard(5); run(g, 0.6); assert.ok(him.aware, 'he hears a blow'); g.dispose();
+});
+
+test('any place can be asked for by its name', () => {
+  for (const [land, l] of Object.entries(SCENES)) for (const [name, s] of Object.entries(l)) {
+    if (!s.kinds.some((k) => k !== 'depart')) continue; const g = makeGame(); g.run.at = `${land}_${name}`; g.run.prepare({ seed: 3, step: 5, weapon: 'epee' }); const { scene } = g.ctx.build, { biome, kind } = g.run.node; assert.ok(scene === name && biome === land && s.kinds.includes(kind), `${land}_${name}: ${biome} ${scene} ${kind}`); g.dispose();
+  }
 });

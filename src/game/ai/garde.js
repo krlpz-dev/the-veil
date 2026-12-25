@@ -1,3 +1,5 @@
+import { wrapPi } from '../../core/mathx.js';
+import { NOTCH, notches } from '../../anim/notch.js';
 import { Ancien } from './ancien.js';
 
 // He stood guard there, and nobody has told him that there is nothing left to guard. Both hands on his sword, then the sword above his head: he does not come running, he comes, he stops, and he waits.
@@ -5,12 +7,29 @@ import { Ancien } from './ancien.js';
 const LETS = [0.45, 1.5];                       // metres he gives before it falls
 const STANDS = [2.6, 5.4], COMES = 1.4;         // seconds he waits for you, and how fast he then comes and gets you
 const CLOSE = 1.55, CUTS = 2.45, WALL = 0.16;   // metres: too close for him, and from where the blow reaches; seconds against something behind him
+const LOOKS = 2.6, ALONE = 14, BENT = 0.6, MOST = 4;                                    // the round: seconds he stays at the end of it, or before the wall when there is no way out of there; how far he sees and hears with his eyes on what he cuts, 1 being on his way; strokes there is room for beside the others
 
 export class Garde extends Ancien {
   constructor(e) { super(e); this.gives = this.given = 0; this.nears = false; this.high = false; this.stands(false); }
   // Straight in any case: at his post, or behind what is about to fall.
   stands(on) { this.high = on; const a = this.e.body.anim; a.style(this.e.armed ? { walk: 'walk_h', idle: on ? 'idle_h' : 'post_h' } : { walk: 'walk', idle: 'idle' }); }
   stance() {}
+
+  // The last of the watch. spawn.duty: { wall: [x, z], yaw, way: [[x, z], ...], next, step, face, y }. He goes to the end of his round and comes back, always over the same ground, and each time he cuts one more stroke in the wall, beside the others.
+  dormant(dt) {
+    const e = this.e, g = e.spawn.duty; if (!g || !e.armed || e.still) { super.dormant(dt); return; }
+    if (e.suspect(dt)) { e.dull = 1; e.notice(); return; } e.rest(); e.nerves = 0;
+    if (e.suspicion > 0.45) { e.dull = 1; e.stop(); e.watch(); this.told = 0; return; }
+    if (!this.beat_) { this.beat_ = [g.wall, ...g.way, ...g.way.slice(0, -1).reverse()]; this.post = this.strokes = this.told = 0; this.stays = 1; const { asset } = e.body; if (asset?.clips?.skel) notches(asset.clips, asset); }
+    if (this.idles > 0) { this.idles -= dt; e.stop(); return; }
+    const n = this.post, at = this.beat_[n], x = at[0] + (n ? 0 : Math.min(this.strokes, MOST) * g.step);
+    if (this.stays <= 0) { if (this.goTo(x, at[1], e.def.walk * 0.9, dt) < (n ? 0.4 : 0.08)) this.stays = n === g.way.length ? LOOKS : n ? 0.02 : 1; return; }
+    e.stop(); if (n) { if ((this.stays -= dt) <= 0) this.post = (n + 1) % this.beat_.length; return; }
+    e.turnTo(g.yaw, 0.7); if (!this.told && Math.abs(wrapPi(g.yaw - e.yaw)) > 0.05) return;
+    const s = e.body.anim.still, t = s?.name === 'notch' ? s.t : 0; if (this.told && (!t || t >= NOTCH.dur)) { this.told = this.stays = 0; e.dull = 1; this.post = 1 % this.beat_.length; if (!this.post) this.idles = ALONE; return; }
+    e.pose('notch'); e.dull = BENT; NOTCH.at.forEach((a, i) => { if (this.told < a && t >= a) e.director.toil(e, 'notch', i); });
+    if (this.told < NOTCH.at[1] + 0.5 && t >= NOTCH.at[1] + 0.5 && this.strokes++ <= MOST) this.ctx.stage?.sprite?.('round_one', g.next + (this.strokes - 1) * g.step, g.face, { y: g.y, wall: 0 }); this.told = t || this.told;
+  }
 
   on_turn() { this.stands(true); }
   on_duel() { this.stands(true); this.given = 0; this.nears = false; this.gives = this.rng.range(...LETS); this.patience = this.rng.range(...STANDS) * (1.2 - 0.4 * this.nerve) * this.haste; }

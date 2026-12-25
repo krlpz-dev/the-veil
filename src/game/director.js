@@ -385,6 +385,7 @@ export class Director {
     else if (what === 'dig' && !n) { audio?.stuff?.('spade', { dur: 0.2, gain: 0.6, ...at }); if (near) fx?.dust?.(p.set(p.x, 0, p.z), 0.25, 3); }
     else if (what === 'dig') { audio?.stuff?.('earth', { dur: 0.55, gain: 0.4, delay: 0.16, ...at }); if (near) fx?.chips?.(p, { x: c, y: 0.5, z: -s }, 7, 'earth'); }                    // over the left shoulder
     else if (what === 'hew') { if (hard) this.play('clang', e, 0.42, { rate: 0.72 }); else audio?.stuff?.('knock', { dur: 0.2, gain: 0.85, rate: e.weapon === 'gourdin' ? 0.82 : 1.06, ...at }); if (near) fx?.chips?.(p, { x: -s, y: 0.4, z: -c }, 4, hard ? 'stone' : 'wood'); }
+    else if (what === 'notch') { audio?.stuff?.('notch', { dur: 0.6, gain: n ? 0.55 : 0.7, ...at }); if (near) fx?.chips?.(p, { x: -s, y: -0.2, z: -c }, 3, 'stone'); }
     else if (what === 'gleans' && !n) { audio?.stuff?.('pinch', { dur: 0.24, gain: 0.5, ...at }); if (near) fx?.dust?.(p.set(p.x, 0, p.z), 0.1, 1); }
     else if (what === 'gleans') audio?.stuff?.('tooth', { dur: 0.3, gain: 0.42, rate: 0.94 + 0.12 * e.rng.next(), ...at });
     else { this.play('hit_flesh', e, n ? 0.6 : 0.42, { rate: 0.86 }); if (near) fx?.blood?.(p, { x: -s * 0.4, y: 0.9, z: -c * 0.4 }, n ? 0.3 : 0.18); }

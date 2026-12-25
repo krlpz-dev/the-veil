@@ -5,6 +5,7 @@ import { listeners, onTable, onWall, page } from './scenes.foret.js';
 import { arc, clipped, line } from './masonry.js';
 import { camp } from './camps.js';
 import { folk, gaze, rows } from './folk.js';
+import { NOTCH } from '../anim/notch.js';
 
 const brazier = (d, x, z, o = {}) => { const p = d.put('brazier', x, z, { s: 1, gap: 0.4, hide: 30, ...o }); if (p) d.light('brazier', p.x, p.z); return p; };
 const candle = (d, x, z, s = 1) => d.put('candles', x, z, { gap: 0.15, s, hide: 30 });
@@ -17,6 +18,15 @@ function nave(d, C, P, a, splat) {
   const m = P(0, -2.4); d.marks.knight = { x: m[0], z: m[1] }; d.landmark = { x: m[0], z: m[1] }; d.light('moon', m[0], m[1], { radius: 4.6, intensity: 0.9, far: true });
   if (d.lanes.length === 1) { const q = d.at(d.uAt(C.z - 7.7)); d.arch(q.x, q.z, Math.atan2(-q.tx, -q.tz), { w: 3.6, h: 4.6, t: 0.8 }); }      // where two ways part there is no room for it
   for (const k of [-1, 1]) candle(d, ...P(k * 2.2, -4.4), 0.9); splat.dab(m[0], m[1], 2.6, 2, 0.5, d.noise, 1.8, a + 1.57);
+}
+// Where a wall w metres wide on each side can stand across, near the clearing, and look at whoever comes up the way: { x, z }, the middle of it.
+function facing(d, C, w) {
+  let best = null;
+  for (const [k, far, room] of [[1, 0, 1], [0.8, 1.6, 1], [0.8, 3, 0.6]]) for (let v = -4 - far; v <= 2.4 + far && (!best || (best.k === k && best.far === far)); v += 0.4) for (let u = -5; u <= 5; u += 0.4) {
+    const x = C.x + u, z = C.z + v, way = d.at(d.uAt(z + 2.6)), score = Math.abs(x + 0.4 - way.x) + Math.abs(v) * 0.22; if (best && score >= best.score) continue;
+    let ok = d.depth(x + 0.6, z + 1.6) > room && d.depth(x + 0.4, z + 2.7) > room * 0.8; for (let i = 0; ok && i <= 8; i++) { const q = x + w * k * (i / 4 - 1); ok = d.clear(q, z, 0.42 * k) && d.depth(q, z) > 0.1; } if (ok) best = { x, z, score, k, far };
+  }
+  return best || { x: C.x + C.side * C.r * 0.5, z: C.z - C.r * 0.5, score: 99 };
 }
 export const SCENES = {
   // A nave without a roof. The columns no longer carry anything.
@@ -36,6 +46,16 @@ export const SCENES = {
     const p = d.put('stele_eye', x + C.side * 0.7, z - q * 0.5, { gap: 0.4, hide: 20, s: 1.15 }); d.landmark = p || { x, z };
     d.put('rubble_a', x + C.side * q * 0.55, z + q * 0.2, { gap: 0.5 }); d.put('bench', x + C.side * q * 0.45, z - q * 0.12, { gap: 0.4 }); d.put('bones', x - 0.4, z - q * 0.2, { gap: 0.4 }); splat.dab(x + C.side * q * 0.4, z, 1.6, 1, 0.7, d.noise);
     if (d.node.kind === 'page') page(d, C, splat); else brazier(d, x - C.side * q * 0.35, z - q * 0.62);
+  } },
+  // The guards' tower. A stroke in the wall for each night's round, by one hand after another, and the last ones are all by the same. He is still there (game/ai/garde.js), or he has sat down under them.
+  ronde: { kinds: ['solitude', 'silence', 'embuscade'], run(d, C, splat) {
+    const { x, z } = facing(d, C, 1.72), L = (a, b, c, e, o) => clipped(d, line(x + a, z + b, x + c, z + e), { t: 0.55, min: 0.8, edge: true, ...o }), late = d.node.kind === 'silence' || (d.node.step ?? 1) < 4;
+    const back = L(-2.35, 0, 2.35, 0, { h: d.r.range(3.2, 3.6), ruin: 0.16, crenel: true, tall: true }); L(2.35, 0, 2.4, 2.6, { h: 1.9, ruin: 0.55 }); L(-2.35, 0, -2.4, 1.3, { h: 1.6, ruin: 0.55 }); d.landmark = { x, z: z + 0.8 };
+    const p = onWall(d, back, 'rounds', x - 0.12, 0.92, 1, 2.2); if (!p) return; const face = p.z, next = x - 0.12 + 0.755; for (const k of [-1.3, 0, 1.3]) d.guard({ x: x + k, z: face + 0.4 }, 9);
+    const fire = brazier(d, x - 1.75, face + 0.95, { gap: 0.05, hide: 60 }); d.light('brazier', fire?.x ?? x - 1.6, (fire?.z ?? face + 0.9) + 0.05, { y: 1.25, radius: 5.2, intensity: 0.7 });
+    if (late) { d.put('corpse_seated', next + 0.15, face + 0.42, { gap: 0.02, hide: 40, flip: false }); d.decal('stain', next, face + 0.9, 1.2); } else { d.marks.duty = { wall: [next - NOTCH.side, face + NOTCH.ahead], yaw: Math.PI, next, step: 0.155, face, y: 0.97 }; for (const k of [0, 0.9, 1.8]) d.reserve(next + 0.25, face + NOTCH.ahead + k, 0.95); }
+    d.put('weapon_rack', x + 1.95, face + 0.42, { gap: 0.05, hide: 40 }); d.put('helmets', x - 0.9, face + 0.5, { gap: 0.02, s: 0.9 }); d.put('firewood', x - 2.0, face + 2.0, { gap: 0.1, hide: 30, s: 0.85 }); d.put('bench', x + 1.8, face + 1.8, { gap: 0.15, hide: 30 });
+    for (const k of [-1.3, 0, 1.3]) d.alone(x + k, face + 0.45, 0.75); splat.dab(x, face + 1.3, 2.3, 2, 0.7, d.noise, 1.3);
   } },
   // A table set for six, and those who died round it.
   table: { idea: 'table', people: true, kinds: ['silence', 'meute', 'solitude', 'embuscade'], run(d, C, splat) {

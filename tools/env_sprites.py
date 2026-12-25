@@ -62,6 +62,7 @@ SHEETS = {
     'laid_wood': (1, 1, ['laid_wood']),
     'hole': (1, 1, ['hole']), 'mound': (1, 1, ['mound']), 'mound_b': (1, 1, ['mound_b']), 'peg': (1, 1, ['peg']), 'peg_b': (1, 1, ['peg_b']),
     'cairn_teeth': (1, 1, ['cairn_teeth']), 'cairn_teeth_b': (1, 1, ['cairn_teeth_b']), 'cairn_teeth_down': (1, 1, ['cairn_teeth_down']),
+    'rounds': (1, 1, ['rounds']), 'round_one': (1, 1, ['round_one']),
     'belongings': (1, 1, ['belongings']), 'bag_label': (1, 1, ['bag_label']),
     'slates': (5, 3, [f'slate_{i}' for i in range(13)] + [None, None]), 'tallies': (3, 1, ['tally_a', 'tally_b', 'tally_c']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
@@ -271,6 +272,9 @@ ITEMS = {
     'banner_2': dict(w=1.5, a=(.5, 1), m='cloth', lum=.2, sat=1.0, cut=2, like='banner', h=2.1, hang=True),
     'sconce': dict(w=.3, a=(.22, 1), m='iron', lum=.22, sat=.7, cut=2, like='banner', h=.66, sway=0, hang=True, fire=[[0, .55]]),
     'chains': dict(w=.9, a=(.5, 1), m='iron', lum=.24, sat=.65, cut=2, like='banner', h=1.6, sway=0, hang=True),
+    # strokes cut in a wall, one for each night's round, and the one that he adds
+    'rounds': dict(w=2.35, a=(.5, 1), m='stone', lum=.09, sat=.7, cut=0, keep=.3, like='banner', h=1.13, sway=0, hang=True, solid=0, cast=0, set=['ruines']),
+    'round_one': dict(w=.095, a=(.5, 1), m='stone', lum=.42, sat=.7, cut=0, keep=.3, like='banner', h=.28, sway=0, hang=True, solid=0, cast=0, set=['ruines']),
     'window_bars': dict(w=.95, a=(.5, 1), m='stone', lum=.27, sat=.65, cut=3, like='banner', h=1.3, sway=0, hang=True),
     'coats': dict(w=1.6, a=(.5, 1), m='cloth', lum=.24, sat=.7, cut=2, like='banner', h=1.3, sway=0, hang=True),
     'plaque_eye': dict(w=.8, a=(.5, 1), m='stone', lum=.3, sat=.6, cut=3, like='banner', h=.8, sway=0, hang=True),
