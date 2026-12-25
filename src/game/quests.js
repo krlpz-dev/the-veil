@@ -2,10 +2,11 @@ import { Order } from './order.js';
 import { Aide } from './surgeon.js';
 import { Company } from './company.js';
 import { Siege } from './siege.js';
+import { Doors } from './doors.js';
 
 // What lasts longer than one place (src/data/quests.js). facts: what they have done of it, the same for all of them who play together, written down with the life (kept.js). What is carried is an ordinary thing in somebody's bag.
 export class Quests {
-  constructor(run) { this.run = run; this.ctx = run.ctx; this.facts = new Map(); this.parts = [new Order(this), new Aide(this), new Company(this), new Siege(this)]; this.by = Object.fromEntries(this.parts.map((p) => [p.name, p])); }
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.facts = new Map(); this.parts = [new Order(this), new Aide(this), new Company(this), new Siege(this), new Doors(this)]; this.by = Object.fromEntries(this.parts.map((p) => [p.name, p])); }
   dispose() { for (const p of this.parts) p.dispose(); }
   reset() { this.facts.clear(); for (const p of this.parts) p.reset(); }
   enter(build) { for (const p of this.parts) p.enter(build); }

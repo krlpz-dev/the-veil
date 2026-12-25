@@ -6269,6 +6269,10 @@
         "take": "A lantern goes out at the entrance."
       },
       "out": "Somebody has come into the maze."
+    },
+    "door": {
+      "shut": "Both doors hold.",
+      "breaks": "The door has given way."
     }
   }
 }

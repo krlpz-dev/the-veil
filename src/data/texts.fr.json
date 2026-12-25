@@ -6101,6 +6101,10 @@
         "take": "Une lanterne s’éteint à l’entrée."
       },
       "out": "Quelqu’un est entré dans le labyrinthe."
+    },
+    "door": {
+      "shut": "Les deux portes tiennent.",
+      "breaks": "La porte a cédé."
     }
   }
 }
