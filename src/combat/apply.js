@@ -22,7 +22,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
   if (target.team === 'hero' && target.wrapped?.(attacker, contact, move)) { if (strike) strike.stopped = true; return TURNED; }      // it has gone into what he wears (game/works.js, cloth)
   target.claim?.();                                                                       // another phone was moving it
   const body = target.body, hero = target.team === 'hero', dead = !target.alive;
-  const ctx = context(attacker, target, contact, move, weapon, mods, strike);
+  const ctx = context(attacker, target, contact, move, weapon, mods, strike); if (hero && !dead && target.spares?.(ctx.back)) ctx.mods = { ...mods, bite: 0 };
   if (!dead && !hero && !contact.weapon && target.parries?.(attacker, contact, move, weapon)) ctx.parry = true;
   const r = resolve(contact, ctx);
   strike?.spend(r, target);

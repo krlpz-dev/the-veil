@@ -9,7 +9,7 @@ import { Manner } from '../game/manner.js';
 import { lip } from '../world/brink.js';
 import { SUBTREE } from '../anim/skeleton.js';
 
-const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet']);
+const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet', 'cap', 'skull', 'barbute', 'salade', 'armet', 'mask']);
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
@@ -451,6 +451,8 @@ export class Player {
     this.ctx.bus.emit('dodge', { hero: this, perfect: false, attacker: null });
   }
   // A blow has just gone through where you were.
+  // Something he wears takes this one (relics.js). back: from where it comes.
+  spares(back) { return !!this.ctx.relics?.spares(back); }
   onPerfect(attacker) { if (this.phase !== 'dodge' || this.perfect) return false; this.perfect = true; this.reply = 1.2; this.replyTo = attacker; this.breath = Math.min(1, this.breath + 0.15); this.winded = false; this.restT = 0; return true; }
 
   // ---- parry --------------------------------------------------------------------------------------------------------

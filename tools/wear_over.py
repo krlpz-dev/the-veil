@@ -86,6 +86,52 @@ def fur(a, b, P):
     return c * (1 - .25 * np.clip(fog(40) * .5, 0, 1)[..., None]), n * .008 + hair * .0006, .95 - .1 * n, 0 * n
 
 
+# ---- what poor people have on, and what the rich had made for themselves
+def sack(a, b, P):
+    u, v = a / .0042, b / .0042; x, y = np.sin(np.pi * u) ** 2, np.sin(np.pi * v) ** 2; over = np.where((np.floor(u) + np.floor(v)) % 2 > 0, x, y); slub = np.clip(1 + .22 * fog(3) + .15 * fog(12), .4, 1.6); dirt = np.clip(fog(44) * .5 + .35, 0, 1); hole = np.clip(fog(16) * 1.4 - 2.6, 0, 1)
+    c = lin(.25, .20, .135) * ((.30 + .75 * over) * slub)[..., None] * (1 - .5 * dirt)[..., None] * (1 - .8 * hole)[..., None]; return c, over * .0011 - hole * .002, .95 - .04 * over, 0 * a
+
+
+def hide(a, b, P):
+    skin = fog(34) * .5 + fog(9) * .25; fold = np.exp(-(np.abs(fog(20)) / .07) ** 2); seam = np.abs((a / .16) - np.round(a / .16)) * .16; stitch = np.exp(-(seam / .0022) ** 2); knot = stitch * (np.sin(b * 420) > .2); hair = np.clip(fog(2) * .5 + .5, 0, 1) * (np.abs(fog(60)) > 1.2)
+    c = lin(.155, .108, .072) * np.clip(1 + .35 * skin, .3, 1.8)[..., None] * (1 - .35 * fold)[..., None] * (1 - .75 * stitch)[..., None] + lin(.16, .13, .09) * (knot * .6)[..., None] + lin(.08, .066, .05) * hair[..., None]; return c, skin * .0012 - stitch * .002 + knot * .0016 + hair * .001, .82 + .1 * hair, 0 * a
+
+
+def bands(a, b, P):
+    y = (b / .062) % 1; edge = np.exp(-((y - .97) / .03) ** 2); shade = np.exp(-(y / .07) ** 2); r = np.hypot(((a / .055) % 1 - .5) * .055, (y - .86) * .062); nail = np.clip(1 - r / .0052, 0, 1) ** .5; grain = fog(2.2) * .10 + fog(18) * .2; cut = np.clip(fog(5) * fog(26) - 1.5, 0, 1)
+    c = lin(.105, .062, .042) * np.clip(1 + grain, .3, 1.7)[..., None] * (1 - .8 * shade)[..., None] * (1 - .4 * cut)[..., None] + lin(.10, .066, .045) * edge[..., None] * .6; c = c * (1 - (nail > 0))[..., None] + lin(.19, .185, .17) * nail[..., None]
+    return c, (1 - (1 - y) ** 2 * .6) * .005 + nail * .003 - cut * .001, .6 - .15 * edge, .7 * (nail > 0)
+
+
+def rivets(a, b, P):
+    x, y, r = cells(a, b, .036, .036); d = np.hypot(x, y) * .018; nail = np.clip(1 - d / .0050, 0, 1) ** .5; w = fog(1.0) * .12 + fog(24) * .2; line = np.exp(-(((b / .036) % 1 - .02) / .05) ** 2)
+    c = lin(.062, .060, .060) * np.clip(1 + w, .3, 1.7)[..., None] * (1 - .35 * line)[..., None] * (1 - .5 * np.exp(-((d - .006) / .002) ** 2))[..., None]; c = c * (1 - (nail > 0))[..., None] + lin(.22, .215, .20) * nail[..., None]; return c, nail * .0034 - line * .0012, .9 - .5 * (nail > 0), .75 * (nail > 0)
+
+
+def damask(a, b, P):
+    u, v = a / .085, b / .115; j = np.floor(u) % 2; x = ((u % 1) - .5) * 2; y = (((v + .5 * j) % 1) - .5) * 2; r = np.hypot(x * 1.25, y); t = np.arctan2(y, np.abs(x) * 1.25); bud = r < .52 + .20 * np.cos(5 * t) + .08 * np.cos(11 * t); core = r < .22 + .07 * np.cos(4 * t); stem = np.abs(np.abs(x) - .82 - .12 * np.cos(y * np.pi)) < .055; on = gaussian_filter(((bud & ~core) | stem).astype(float), .8); pile = fog(1.2) * .1 + fog(30) * .16
+    c = lin(.032, .030, .036) * np.clip(1 + pile, .4, 1.6)[..., None] + lin(.075, .070, .078) * (on * (1 + .3 * fog(1.5)))[..., None]; return c, on * -.0009 + fog(1.) * .0001, .9 - .42 * on, 0 * a
+
+
+def straw(a, b, P):
+    y = (b / .085) % 1; j = np.floor(b / .085); n = np.zeros((S, S)); top = np.zeros((S, S))
+    for k, w in enumerate((.0058, .0044, .0033)): x, _, r = cells(a + .010 * np.sin(b * (14 + 9 * k) + k * 2 + j * 1.7), b * 0 + j * .01 + k, w, .01); t = np.clip(1 - np.abs(x), 0, 1) * (.4 + .6 * r) * (y < .70 + .30 * r); n = np.maximum(n, t); top = np.where(t >= n, r, top)
+    shade = np.exp(-(y / .10) ** 2); tie = np.exp(-((y - .13) / .035) ** 2); c = lin(.020, .015, .009) + lin(.42, .325, .17) * (n * (.5 + .6 * top))[..., None]; c = c * (1 - .65 * shade)[..., None] * (1 - .55 * tie)[..., None]; return c, n * .004 + (1 - y) * -.004, .88 - .1 * n, 0 * a
+
+
+def sheep(a, b, P):
+    n = np.zeros((S, S)); fold = np.zeros((S, S))
+    for k, w in enumerate((.026, .017, .011)):
+        x, y, r = cells(a + .006 * np.sin(b * 70 + 3 * k), b + .005 * np.sin(a * 80 + k), w, w * .9); d = np.hypot(x, y); curl = .5 + .5 * np.cos(d * 9 + np.arctan2(y, x) * 2 + r * 6); t = np.clip(1.1 - d, 0, 1) * (.55 + .45 * curl) * (.6 + .4 * r); n = np.maximum(n, t); fold += t / 3
+    dirt = np.clip(fog(38) * .5 + .3, 0, 1); c = lin(.10, .085, .065) + lin(.42, .375, .30) * (n ** 1.2)[..., None]; return c * (1 - .4 * dirt)[..., None], n * .010, .96 - .05 * n, 0 * a
+
+
+def down(a, b, P):
+    """white feathers, one over the other"""
+    x, y, r = cells(a, b, .050, .040); edge = y - (1 - .9 * x * x); on = edge < 0; d = np.where(on, -edge, .9 - edge); q = np.exp(-(x / .06) ** 2) * on; barb = .5 + .5 * np.sin((y * 1.4 + np.abs(x) * 2.4) * 26); rim = np.exp(-(d / .12) ** 2); lift = np.where(on, .5 + .5 * y, .05)
+    c = lin(.40, .395, .385) * ((.30 + .70 * np.clip(lift, 0, 1)) * (.82 + .18 * barb) * (.85 + .3 * r))[..., None] + lin(.10, .10, .10) * (q + rim * on * .6)[..., None]; return c * (1 - .3 * np.clip(fog(34) * .5, 0, 1))[..., None], lift * .005 + barb * .0004, .85 - .1 * rim, 0 * a
+
+
 def singed(P, G, c):
     """A robe that has been too near a fire: its hem and the ends of its sleeves are charred, and the cloth has turned brown above that."""
     big, small = fog(26), fog(7); up = P[..., 1] - (.13 + .085 * big + .018 * small); arm = (G >= 3) & (G <= 6); up = np.where(arm, .355 + .012 * big + .006 * small - np.abs(P[..., 0]), up)
@@ -94,7 +140,8 @@ def singed(P, G, c):
     c = c * (1 - brown + brown * lin(.52, .33, .19)); return c * (1 - char) + lin(.0075, .0068, .0064) * char + lin(.05, .047, .043) * ash * .7, char[..., 0]
 
 
-MAKE = {'mail': ('shirt', 'shirt', mail), 'mail_legs': ('hose', 'hose', mail), 'mail_hood': ('hood', 'hood', mail), 'scales': ('jerkin', 'jerkin', scale), 'quilt': ('jerkin', 'jerkin', quilt), 'fur': ('mantle', 'mantle', fur), 'singed': ('gown', 'gown', singed)}
+MAKE = {'mail': ('shirt', 'shirt', mail), 'mail_legs': ('hose', 'hose', mail), 'mail_hood': ('hood', 'hood', mail), 'scales': ('jerkin', 'jerkin', scale), 'quilt': ('jerkin', 'jerkin', quilt), 'fur': ('mantle', 'mantle', fur), 'singed': ('gown', 'gown', singed),
+        'sack': ('shirt', 'shirt', sack), 'sack_hood': ('hood', 'hood', sack), 'hide': ('jerkin', 'jerkin', hide), 'bands': ('jerkin', 'jerkin', bands), 'rivets': ('jerkin', 'jerkin', rivets), 'damask': ('jerkin', 'jerkin', damask), 'straw': ('mantle', 'mantle', straw), 'sheep': ('mantle', 'mantle', sheep), 'down': ('mantle', 'mantle', down)}
 
 
 def page(name, src, mesh, paint):

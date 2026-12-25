@@ -4,6 +4,7 @@ import { thing } from './things.js';
 
 // What is in the chest beside which he wakes: something to hold, something for each part of him. What is worth more is rarer. More often than not the weapon was a tool, and it has served.
 const ARMS = { dague: 2, epee: 2, hache: 1, lance: 1, courte: 1, coutelas: 1, epieu: 0.5, fauchon: 0.5, masse: 0.5, pic: 0.5, barbue: 0.5, stylet: 0.5 }, TOOLS = { fourche: 2, serpe: 2, gourdin: 2, troncon: 2, epee_rouillee: 2, hachette: 2, beche: 1, faux: 1 };       // the gold one belongs to somebody
+const RUDE = { pieu: 0.45, massue: 0.45, couteau: 0.45, tisonnier: 0.45, maillet: 0.45, gaffe: 0.45, baton: 0.45, tranchoir: 0.45 };                       // made to be held and no more than that: in the first chest, never in what is hidden
 const OFTEN = { 1: 3, 2: 1 };
 
 export function draw(rng, w) { let s = 0, q; for (const k in w) s += w[k]; q = rng.next() * s; for (const k in w) if ((q -= w[k]) <= 0) return k; return Object.keys(w).pop(); }
@@ -18,12 +19,12 @@ const CARE = { herbs: 40, bandage: 36, flask: 24, salve: 9 };
 export const remedy = (rng, all = CARE) => thing(draw(rng, all));
 
 // first: the very first life has a sword. Whoever was hidden had thought of his wounds.
-export const outfit = (rng, first = false) => [first ? thing('epee') : used(rng, draw(rng, { ...ARMS, ...TOOLS }), 0.55, 0.95), ...ON.map((p) => thing(draw(rng, wears(p)))), remedy(rng, { herbs: 1, bandage: 1 })];
+export const outfit = (rng, first = false) => [first ? thing('epee') : used(rng, draw(rng, { ...ARMS, ...TOOLS, ...RUDE }), 0.55, 0.95), ...ON.map((p) => thing(draw(rng, wears(p)))), remedy(rng, { herbs: 1, bandage: 1 })];
 
 // Several of them, in the same chest: each finds his own things there, and nobody the same as another as long as there is something else. n: how many of them.
 export function outfits(rng, n) {
   const had = new Set(), other = (w) => { const l = Object.fromEntries(Object.entries(w).filter(([id]) => !had.has(id))), id = draw(rng, Object.keys(l).length ? l : w); had.add(id); return id; };
-  return Array.from({ length: n }, () => [used(rng, other({ ...ARMS, ...TOOLS }), 0.55, 0.95), ...ON.map((p) => thing(other(wears(p)))), thing(other({ herbs: 1, bandage: 1, flask: 1 }))]);
+  return Array.from({ length: n }, () => [used(rng, other({ ...ARMS, ...TOOLS, ...RUDE }), 0.55, 0.95), ...ON.map((p) => thing(other(wears(p)))), thing(other({ herbs: 1, bandage: 1, flask: 1 }))]);
 }
 
 // Whoever looks behind things sometimes finds better than what was in the chest: a piece of clothing, or a weapon somebody made. More often when there was only a tool in it.

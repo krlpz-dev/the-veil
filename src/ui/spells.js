@@ -1,4 +1,5 @@
 import { copy, picture } from './fine.js';
+import { nails } from './nails.js';
 import { Word } from './word.js';
 import { wordsOf } from './stuff.js';
 import { LIT } from '../data/spells.js';
@@ -16,7 +17,7 @@ export function spells(ui, host, look) {
 
   function row(p, i) {
     const t = things.get(p), r = make(t ? 'button' : 'div', 'spell3', `position:absolute;left:0;top:${i * high}px;width:${wide}px;height:${high}px`), s = make('div', 'slot' + (t ? '' : ' bare'), `width:${side}px;height:${side}px`), told = make('div', 'does4'); r.append(s, told); el.append(r); r.dataset.place = p; if (!t) { told.append(say('p', M.place)); return { r, s, t: null }; }
-    const w = wordsOf(texts, t), name = new Word(w.name, { face: 'small', left: true, size: tight ? 26 : 30, seed: w.name.length + 2, width: wide - side - 48, worn: 0.25 }), turns = make('div', 'turns'), line = make('em'), full = make('i'), n = Math.round(magic.whole(t.id)); name.set(1, 1.15); told.append(name.el, say('p', w.effect)); things.fresh.delete(t);
+    const w = wordsOf(texts, t), name = new Word(w.name, { face: 'small', left: true, size: tight ? 26 : 30, seed: w.name.length + 2, width: wide - side - 48, worn: 0.25 }), turns = make('div', 'turns'), line = make('em'), full = make('i'), n = Math.round(magic.whole(t.id)); name.set(1, 1.15); told.append(name.el, say('p', w.effect)); const nail = nails(ui, t, { word: false }).el; s.append(nail); things.fresh.delete(t);
     if (t.id !== LIT) { line.append(full); turns.append(say('span', texts.fill(M.recharge, { n })), line); told.append(turns); }
     r.type = 'button'; r.setAttribute('aria-label', w.name); ui.tap(r, () => { magic.prefers(t); lights(); ui.buzz(6); }, { sound: 'page_touch' }); const mine = news; picture(ui, t).then((a) => { if (mine === news) s.append(copy(a, side - 12, side - 12)); }); return { r, s, t, full };
   }
@@ -26,7 +27,7 @@ export function spells(ui, host, look) {
     news++; el.replaceChildren(); rows = PLACES.map(row); lights(); const mine = news, bones = things.inBag.filter((t) => t.kind === 'bone'), under = make('div', 'bones3', flat ? `left:${wide}px;width:${W - wide}px;top:8px` : `left:0;width:${W}px;top:${high * 3 + (tight ? 4 : 12)}px`); if (magic.known.some((t) => t.id !== LIT)) under.append(say('p', M.thumb));
     if (bones.length) {
       const list = make('div'), room = (flat ? W - wide : W) - 32, b = Math.min(flat ? 58 : tight ? 44 : 56, flat ? 58 : (room - 8 * (bones.length - 1)) / bones.length); under.append(say('p', M.bones), list);
-      for (const t of bones) { const k = make('button', 'slot', `width:${b}px;height:${b}px`); k.type = 'button'; k.dataset.bone = t.id; k.setAttribute('aria-label', wordsOf(texts, t).name); ui.tap(k, () => look(t, k), { sound: 'ui_tick' }); picture(ui, t).then((a) => { if (mine === news) k.append(copy(a, b - 8, b - 8)); }); list.append(k); }
+      for (const t of bones) { const k = make('button', 'slot', `width:${b}px;height:${b}px`); k.type = 'button'; k.dataset.bone = t.id; k.setAttribute('aria-label', wordsOf(texts, t).name); ui.tap(k, () => look(t, k), { sound: 'ui_tick' }); picture(ui, t).then((a) => { if (mine === news) k.append(copy(a, b - 8, b - 8), nails(ui, t, { word: false }).el); }); list.append(k); }
     }
     el.append(under);
   }

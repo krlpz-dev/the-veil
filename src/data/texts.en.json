@@ -112,7 +112,12 @@
     "far": "Sight",
     "ever": "never wears out",
     "gone": "{name} is beyond use.",
-    "beside": "Compared with: {name}"
+    "beside": "Compared with: {name}",
+    "aside": "Step Aside",
+    "mind": "Mind Loss",
+    "seen": "Visibility",
+    "skill": "Blow Speed",
+    "sent": "Hunt"
   },
   "PACK": {
     "equipment": "Equipment",
@@ -2033,6 +2038,142 @@
       "name": "Cold Sword",
       "line": "A plain black blade, covered in frost in every season.",
       "effect": "A critical hit restores a little life."
+    },
+    "pieu": {
+      "name": "Hardened Stake",
+      "line": "A fence stake whose point was hardened in a fire."
+    },
+    "massue": {
+      "name": "Bone Club",
+      "line": "A horse’s thigh bone tied to a short handle."
+    },
+    "couteau": {
+      "name": "Kitchen Knife",
+      "line": "A blade worn thin by years of sharpening."
+    },
+    "tisonnier": {
+      "name": "Fire Iron",
+      "line": "An iron bar bent at the end, still black with soot."
+    },
+    "maillet": {
+      "name": "Cooper’s Mallet",
+      "line": "A beech head split by use.",
+      "effect": "A loaded blow knocks an enemy down."
+    },
+    "gaffe": {
+      "name": "Boat Hook",
+      "line": "A boatman’s long pole with an iron hook.",
+      "effect": "It pushes enemies far back."
+    },
+    "baton": {
+      "name": "Iron-Shod Staff",
+      "line": "A walking staff ringed with iron at both ends."
+    },
+    "tranchoir": {
+      "name": "Butcher’s Cleaver",
+      "line": "A broad, heavy blade made for bones."
+    },
+    "batarde": {
+      "name": "Bastard Sword",
+      "line": "A war sword held in one hand or in two."
+    },
+    "danoise": {
+      "name": "Great Danish Axe",
+      "line": "A wide, thin head at the end of a long handle."
+    },
+    "corbin": {
+      "name": "Crow’s Beak",
+      "line": "A hammer on one side, an iron beak on the other.",
+      "effect": "Its beak goes through almost any armour."
+    },
+    "misericorde": {
+      "name": "Misericord",
+      "line": "A narrow blade, for finishing the wounded through their armour.",
+      "effect": "It slips between the plates, and its critical hits are terrible."
+    },
+    "messer": {
+      "name": "Messer",
+      "line": "A large war knife with a single edge."
+    },
+    "guisarme": {
+      "name": "Guisarme",
+      "line": "A vine hook mounted as a weapon of war.",
+      "effect": "Its side blows sweep the legs."
+    },
+    "gauche": {
+      "name": "Parrying Dagger",
+      "line": "A duelling dagger with a wide guard.",
+      "effect": "It is easier to parry."
+    },
+    "lansquenet": {
+      "name": "Landsknecht Sword",
+      "line": "A short, broad sword for tight fighting."
+    },
+    "rapiere": {
+      "name": "Court Sword",
+      "line": "A very thin blade under a chased guard."
+    },
+    "ivoire": {
+      "name": "Ivory Dagger",
+      "line": "Its handle is a carved walrus tooth."
+    },
+    "gravee": {
+      "name": "Engraved Axe",
+      "line": "The head is covered in knotwork inlaid with silver."
+    },
+    "procession": {
+      "name": "Procession Spear",
+      "line": "It was carried before the relics on feast days."
+    },
+    "mailloche": {
+      "name": "Quarry Maul",
+      "line": "A block of iron once used to split stone.",
+      "effect": "A loaded blow knocks an enemy down, and armour stops only half its strength."
+    },
+    "siege": {
+      "name": "Siege Sword",
+      "line": "A huge blade, forged to hold a breach.",
+      "effect": "Its wide blows go through one body and hit the next."
+    },
+    "cavaliere": {
+      "name": "Rider’s Lance",
+      "line": "A charging lance, cut down for fighting on foot.",
+      "effect": "It pushes enemies far back."
+    },
+    "fournaises": {
+      "name": "Longsword of the Furnaces",
+      "line": "It has never cooled since the day it was quenched.",
+      "effect": "Its loaded blows set enemies on fire."
+    },
+    "guivre": {
+      "name": "Wyvern’s Tooth",
+      "line": "A fang as long as a hand, set in a horn handle.",
+      "effect": "Its venom keeps wounding for a few seconds."
+    },
+    "noyes": {
+      "name": "Spear of the Drowned",
+      "line": "Raised from a pond with those who still held it.",
+      "effect": "It pushes enemies very far back, and its critical hits make them stagger."
+    },
+    "hiver": {
+      "name": "Axe of the Last Winter",
+      "line": "The iron stays white with frost, even beside a fire.",
+      "effect": "One blow in three freezes the enemy it hits."
+    },
+    "fondeur": {
+      "name": "Bell Founder’s Hammer",
+      "line": "It goes on ringing long after it has struck.",
+      "effect": "Its loaded blows make all nearby enemies stagger."
+    },
+    "veuve": {
+      "name": "The Grey Widow",
+      "line": "Seven men carried it, and none of them came back.",
+      "effect": "Its blows are much stronger against a lone enemy."
+    },
+    "tombes": {
+      "name": "Sickle of the Graveless",
+      "line": "Names that nobody claims are carved into it.",
+      "effect": "Each enemy it kills gives back your breath and a little life."
     }
   },
   "RELICS": {
@@ -2265,6 +2406,191 @@
       "name": "Corrupted Beads",
       "line": "Small silver bones linked in a chain, with a skull worn down by fingers.",
       "effect": "Each death makes your blows stronger, until you leave the place."
+    },
+    "calotte": {
+      "name": "Leather Cap",
+      "line": "Four pieces of leather sewn together, with two ear flaps.",
+      "effect": "It protects the head a little."
+    },
+    "cerveliere": {
+      "name": "Skullcap",
+      "line": "A plain iron bowl, badly dented.",
+      "effect": "It protects the head well."
+    },
+    "barbute": {
+      "name": "Barbute",
+      "line": "A single piece of iron, open at the eyes and mouth.",
+      "effect": "It protects the head very well, but it is heavy."
+    },
+    "salade": {
+      "name": "Sallet",
+      "line": "Its long tail reaches down to the shoulders.",
+      "effect": "It protects the head very well."
+    },
+    "armet": {
+      "name": "Armet",
+      "line": "It closes entirely around the face.",
+      "effect": "Nothing protects the head better, but it is very heavy."
+    },
+    "lin": {
+      "name": "Linen Band",
+      "line": "A strip of clean linen, tied behind the head.",
+      "effect": "Your mind wears away a little more slowly."
+    },
+    "resille": {
+      "name": "Pearl Net",
+      "line": "A net of gold thread missing a single pearl.",
+      "effect": "Remedies heal you better."
+    },
+    "creole": {
+      "name": "Gold Earring",
+      "line": "A gold ring, kept to pay for a burial.",
+      "effect": "The dead have more coins on them."
+    },
+    "plomb": {
+      "name": "Lead Medal",
+      "line": "A saint whose face was worn away by a thumb.",
+      "effect": "Wounds take a little less life from you."
+    },
+    "dents": {
+      "name": "Tooth Necklace",
+      "line": "Wolf’s teeth, and a few others.",
+      "effect": "Your blows are a little stronger."
+    },
+    "sifflet": {
+      "name": "Bone Whistle",
+      "line": "Carved from a bird’s bone. Blowing it makes no sound.",
+      "effect": "The hunt takes a little longer to find you."
+    },
+    "gorgerin": {
+      "name": "Gorget",
+      "line": "A jointed steel collar.",
+      "effect": "It protects the head and chest a little."
+    },
+    "grenats": {
+      "name": "Garnet Necklace",
+      "line": "Dark red stones, set close together.",
+      "effect": "Your blows are stronger."
+    },
+    "perle": {
+      "name": "Grey Pearl",
+      "line": "An uneven pearl on a thin chain.",
+      "effect": "Your mind wears away more slowly."
+    },
+    "reliquaire": {
+      "name": "Silver Reliquary",
+      "line": "It holds a sliver of bone and a name almost worn away.",
+      "effect": "Wounds take less life from you."
+    },
+    "saphir": {
+      "name": "Sapphire Pendant",
+      "line": "A deep blue stone, cold in the morning.",
+      "effect": "You catch your breath faster."
+    },
+    "osselets": {
+      "name": "Bone Ring",
+      "line": "Polished by the fingers of those who wore it.",
+      "effect": "Your blows follow each other a little faster."
+    },
+    "fer": {
+      "name": "Iron Ring",
+      "line": "A horseshoe nail bent into a ring.",
+      "effect": "Heavy weapons are a little easier to lift."
+    },
+    "gants": {
+      "name": "Leather Gloves",
+      "line": "Thick at the palm, worn at the fingers.",
+      "effect": "They protect the arms a little, and you tend your wounds faster."
+    },
+    "gantelet": {
+      "name": "Steel Gauntlet",
+      "line": "Thin plates that follow every finger.",
+      "effect": "It protects the arms well."
+    },
+    "emeraude": {
+      "name": "Emerald Ring",
+      "line": "A green stone, cracked through the middle.",
+      "effect": "Remedies heal you much better."
+    },
+    "rubis": {
+      "name": "Ruby Ring",
+      "line": "A red stone held by four gold claws.",
+      "effect": "Your riposte is stronger."
+    },
+    "jais": {
+      "name": "Jet Ring",
+      "line": "A dull black stone that gives back no light.",
+      "effect": "Enemies notice you from less far."
+    },
+    "argentier": {
+      "name": "Hammered Silver Bracelet",
+      "line": "Every hammer mark can still be seen.",
+      "effect": "It is easier to parry."
+    },
+    "bourse": {
+      "name": "Leather Purse",
+      "line": "Its string was cut, then tied again.",
+      "effect": "The dead have a few more coins on them."
+    },
+    "besace": {
+      "name": "Satchel",
+      "line": "A large canvas bag with two pockets.",
+      "effect": "You can carry much more without being slowed down."
+    },
+    "patte": {
+      "name": "Hare’s Foot",
+      "line": "The fur is worn where it gets rubbed.",
+      "effect": "Stepping aside costs less breath."
+    },
+    "ceinturon": {
+      "name": "War Belt",
+      "line": "Broad leather set with iron plates.",
+      "effect": "It protects the chest a little."
+    },
+    "chatelaine": {
+      "name": "Silver Chatelaine",
+      "line": "Keys, a thimble and scissors hung on thin chains.",
+      "effect": "The merchant lowers his prices."
+    },
+    "affiloir": {
+      "name": "Whetstone",
+      "line": "Hollowed in the middle by years of blades.",
+      "effect": "Your blows are a little stronger."
+    },
+    "glacial": {
+      "name": "Glacial Ring",
+      "line": "The skin turns white around the finger that wears it.",
+      "effect": "Whoever wounds you freezes where he stands."
+    },
+    "masque": {
+      "name": "Mask of the Mute Queen",
+      "line": "A silver face without a mouth.",
+      "effect": "In each place, the first enemy to come near you freezes for a long moment."
+    },
+    "braise": {
+      "name": "Ember Heart",
+      "line": "It still beats, very slowly.",
+      "effect": "When you have little life left, your blows set enemies on fire."
+    },
+    "profondeurs": {
+      "name": "Salt of the Deep",
+      "line": "A block of black salt, raised from a bottomless well.",
+      "effect": "Out of combat, your life slowly climbs back to half."
+    },
+    "clef": {
+      "name": "Key to the Last Door",
+      "line": "It opens no known lock.",
+      "effect": "Bags and chests often hold one more thing."
+    },
+    "sablier": {
+      "name": "Hourglass of the Blind Monk",
+      "line": "The sand in it rises instead of falling.",
+      "effect": "A step aside at the last moment makes your spells ready sooner."
+    },
+    "doigt": {
+      "name": "Executioner’s Finger",
+      "line": "A dried finger set in silver.",
+      "effect": "Your blows are three times stronger on an enemy who is almost dead."
     }
   },
   "GEAR": {
@@ -2410,6 +2736,171 @@
       "name": "Black Coat",
       "line": "A long black coat without a single seam.",
       "effect": "It protects the chest and arms well, and you catch your breath faster."
+    },
+    "toile": {
+      "name": "Burlap Tunic",
+      "line": "A grain sack with three holes cut in it.",
+      "effect": "It barely protects the chest."
+    },
+    "peau": {
+      "name": "Rawhide Vest",
+      "line": "A badly tanned hide sewn with sinew.",
+      "effect": "It protects the chest a little."
+    },
+    "tablier": {
+      "name": "Blacksmith’s Apron",
+      "line": "The leather is pitted with small burns.",
+      "effect": "It protects the chest and legs a little."
+    },
+    "bouilli": {
+      "name": "Boiled Leather Cuirass",
+      "line": "Strips of leather hardened in wax.",
+      "effect": "It protects the chest well."
+    },
+    "brigandine": {
+      "name": "Brigandine",
+      "line": "Iron plates riveted under dark cloth.",
+      "effect": "It protects the chest well."
+    },
+    "haubert": {
+      "name": "Rusted Hauberk",
+      "line": "Its rings leave rust on the hands.",
+      "effect": "It protects the chest well and the arms a little, but it is heavy."
+    },
+    "plastron": {
+      "name": "Steel Breastplate",
+      "line": "A single plate, dented by old blows.",
+      "effect": "It protects the chest very well, but it is heavy."
+    },
+    "velours": {
+      "name": "Velvet Doublet",
+      "line": "Black velvet with large flowers, barely worn at the elbows.",
+      "effect": "The merchant lowers his prices a little."
+    },
+    "livree": {
+      "name": "Court Coat",
+      "line": "Its silver braid has blackened with time.",
+      "effect": "Your mind wears away a little more slowly."
+    },
+    "demi": {
+      "name": "Half Armour",
+      "line": "A breastplate and two pauldrons over a coat of mail.",
+      "effect": "It protects better than almost anything, but it is very heavy."
+    },
+    "guet": {
+      "name": "Watch Armour",
+      "line": "Worn by the men who kept the gates at night.",
+      "effect": "It protects the chest very well and the arms well, but it is heavy."
+    },
+    "noye": {
+      "name": "Cuirass of the Drowned King",
+      "line": "Black water still runs from it when it is lifted.",
+      "effect": "It protects the chest very well, and a wound no longer stops your blows."
+    },
+    "mille": {
+      "name": "Mail of a Thousand Oaths",
+      "line": "Each ring bears a name, scratched with a needle.",
+      "effect": "After a parry, the next wound does nothing to you."
+    },
+    "bandes": {
+      "name": "Cloth Wraps",
+      "line": "Old sheets wound tightly around the legs.",
+      "effect": "They barely protect the legs."
+    },
+    "guetres": {
+      "name": "Leather Gaiters",
+      "line": "They belonged to a shepherd.",
+      "effect": "They protect the legs a little."
+    },
+    "cavalier": {
+      "name": "Riding Boots",
+      "line": "Tall boots of supple leather.",
+      "effect": "Stepping aside costs a little less breath."
+    },
+    "genoux": {
+      "name": "Iron Knee Guards",
+      "line": "Two iron shells over leather hose.",
+      "effect": "They protect the legs well."
+    },
+    "cuissots": {
+      "name": "Cuisses",
+      "line": "Two long plates buckled over the thighs.",
+      "effect": "They protect the legs very well, but they are heavy."
+    },
+    "feutre": {
+      "name": "Felt Boots",
+      "line": "Their thick soles muffle each step.",
+      "effect": "Enemies notice you from a little less far."
+    },
+    "acier": {
+      "name": "Guard’s Legs",
+      "line": "Steel plates over mail.",
+      "effect": "Nothing protects the legs better, but they are heavy."
+    },
+    "passeur": {
+      "name": "Ferryman’s Boots",
+      "line": "Always wet, even after days of walking on dry land.",
+      "effect": "Stepping aside no longer costs any breath."
+    },
+    "braises": {
+      "name": "Boots of the Ember Walker",
+      "line": "A red glow sometimes shows between the seams.",
+      "effect": "After a step aside at the last moment, whoever attacked you catches fire."
+    },
+    "paille": {
+      "name": "Straw Cape",
+      "line": "Tied bundles of straw, against the rain.",
+      "effect": "It barely protects the shoulders."
+    },
+    "laine": {
+      "name": "Wool Cloak",
+      "line": "Thick wool that still smells of sheep.",
+      "effect": "It protects the chest a little."
+    },
+    "capuchon": {
+      "name": "Jute Hood",
+      "line": "A sack slit down the front.",
+      "effect": "It barely protects the head."
+    },
+    "mouton": {
+      "name": "Sheepskin",
+      "line": "A whole fleece thrown over the shoulders.",
+      "effect": "It protects the chest and shoulders a little."
+    },
+    "pelerin": {
+      "name": "Pilgrim’s Cloak",
+      "line": "Its hem is worn by hundreds of leagues.",
+      "effect": "You catch your breath a little faster."
+    },
+    "ours": {
+      "name": "Bear Pelisse",
+      "line": "A dark fur, heavy and very warm.",
+      "effect": "It protects the shoulders and chest well."
+    },
+    "veneur": {
+      "name": "Huntsman’s Hood",
+      "line": "It belonged to a man who spent his nights lying in wait.",
+      "effect": "Your blows are stronger on those who have not seen you."
+    },
+    "zibeline": {
+      "name": "Sable Mantle",
+      "line": "A costly fur, soft and almost black.",
+      "effect": "The merchant lowers his prices."
+    },
+    "deuil": {
+      "name": "Mourning Cloak",
+      "line": "Black cloth, worn for somebody since forgotten.",
+      "effect": "Your mind wears away a little more slowly."
+    },
+    "linceul": {
+      "name": "Shroud of the First Night",
+      "line": "The first of the dead slept in it before he was buried.",
+      "effect": "As long as you do not move, enemies do not notice you."
+    },
+    "corbeau": {
+      "name": "Mantle of the White Crow",
+      "line": "White feathers that never hold the mud.",
+      "effect": "It stops a blow to your back, then needs a few moments."
     }
   },
   "TAINT": {
@@ -4632,5 +5123,11 @@
     "recharge": "Recharge: {n} s",
     "bones": "Black bones, each can be used once",
     "thumb": "Tap twice with your right thumb to cast the spell that is lit."
-  }
+  },
+  "RARITY": [
+    "Makeshift",
+    "Crafted",
+    "Masterwork",
+    "Of Legend"
+  ]
 }

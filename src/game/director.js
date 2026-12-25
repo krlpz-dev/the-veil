@@ -101,7 +101,7 @@ export class Director {
     if (dt <= 0) return;
     const { hero, enemies, flow } = this.ctx;
     this.time += dt; this.dt = dt;
-    this.stealth = hero.unseen > 0 ? 0 : (hero.mods?.sight ?? 1) * (this.shade ?? 1);
+    this.stealth = hero.unseen > 0 || (this.ctx.relics?.on?.('linceul') && hero.phase === 'free' && Math.hypot(hero.vx || 0, hero.vz || 0) < 0.15) ? 0 : (hero.mods?.sight ?? 1) * (this.shade ?? 1);
     this.listen(dt);
     flow?.target?.(hero.x, hero.z); this.wide?.target(hero.x, hero.z); this.through?.target(hero.x, hero.z);
     if (this.opened > 0 && (this.opened -= dt) <= 0) { flow?.refresh?.(); this.wide?.refresh(); }             // there is a way where there was none

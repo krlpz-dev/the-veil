@@ -53,8 +53,8 @@ export class Game {
     ctx.ui.who = this.who(); ctx.ui.calm = () => this.run.playing && !(ctx.director.engaged > 0);
     this.off = [
       ctx.profile.on((e) => { if (e.what === 'done') ctx.ui.honours?.(e.id); }),
-      bus.on('dodge', (e) => { if (e.perfect && e.hero === ctx.hero && ctx.hero.onPerfect(e.attacker)) { ctx.relics.onPerfect(); bus.emit('perfect', { hero: ctx.hero, attacker: e.attacker }); } }),
-      bus.on('hurt', (e) => { if (e.hero === ctx.hero) this.wounded(e); }), bus.on('plunge', (e) => { if (e.hero === ctx.hero) this.plunges(e); }),
+      bus.on('dodge', (e) => { if (e.perfect && e.hero === ctx.hero && ctx.hero.onPerfect(e.attacker)) { ctx.relics.onPerfect(e.attacker); bus.emit('perfect', { hero: ctx.hero, attacker: e.attacker }); } }),
+      bus.on('parry', (e) => { if (e.hero === ctx.hero) ctx.relics.parried(); }), bus.on('hurt', (e) => { if (e.hero === ctx.hero) this.wounded(e); }), bus.on('plunge', (e) => { if (e.hero === ctx.hero) this.plunges(e); }),
       bus.on('kill', (e) => { if (e.target.team !== 'hero') this.killed(e); }),
     ];
   }

@@ -1,3 +1,5 @@
+import { MORE_WEAR } from './armoury.js';
+
 // What a survivor is made of, and what he can put on. The cloth is in public/assets/wear (made by tools/wear_*.py), the words are in texts.en.json (GEAR).
 //   on       the place it takes: top, legs, or cape (what covers the head and the shoulders)
 //   guard    what it keeps away from the flesh, by part of the body (0..1)
@@ -37,6 +39,7 @@ export const GEAR = {
   blackboots: { on: 'legs', weight: 0, worth: 3, guard: { legs: 0.3 }, like: 'boots', dye: [0.035, 0.04, 0.05], void: 1, gives: { aside: 0.4 } },
   blackhood: { on: 'cape', weight: 0, worth: 3, guard: { head: 0.24, torso: 0.06 }, like: 'hood', dye: [0.12, 0.125, 0.15], void: 1.2, gives: { seen: 0.5 } },
   blackcoat: { on: 'top', weight: 0, worth: 3, guard: { torso: 0.24, arms: 0.24 }, like: 'coat', dye: [0.16, 0.165, 0.19], void: 1, gives: { back: 1.2 } },
+  ...MORE_WEAR,
 };
 export const cutOf = (id) => GEAR[id]?.like || id;
 // Nothing of what he has on his head is seen under it.

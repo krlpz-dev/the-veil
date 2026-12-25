@@ -75,6 +75,14 @@ const CSS = `
 .veil .gauges b{font-weight:400;color:#fff7e9}
 .veil .gauges em{font-style:normal;color:#8ba497}
 .veil .gauges p{margin-top:5px;font-size:16px;text-align:center;color:#8ba497}
+.veil .nails{display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;line-height:1;pointer-events:none;text-shadow:0 0 3px #0b0b0c}
+.veil .nails canvas{flex:none;position:static;image-rendering:pixelated}
+.veil .told3 .nails{margin-top:3px}
+.veil .said .nails{margin:0 0 5px}
+.veil .row3{display:flex;align-items:center;justify-content:center;gap:10px}
+.veil .slot .nails{position:absolute;left:0;right:0;bottom:2px}
+.veil .slot.gone .nails{visibility:hidden}
+.veil .ware .nails{position:absolute;left:0;right:0;bottom:-15px;z-index:1}
 .veil .told3 p{text-wrap:balance;margin-top:8px}
 .veil .told3 .effect,.veil .told3 .note{color:#8ba497}
 .veil .big{will-change:transform;pointer-events:none;background:radial-gradient(closest-side,#1b2725,#0b0e0e)}
@@ -205,6 +213,7 @@ const CSS = `
 .veil .cell5 .blot5{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .veil .cell5 .dim5{opacity:.5}
 .veil .cell5 .name5{position:absolute;left:-7px;right:-7px;bottom:0;display:flex;justify-content:center;text-align:center;text-wrap:balance;font-size:17px;line-height:1.08}
+.veil .nails5{position:absolute;left:0;right:0;bottom:45px}
 .veil .cell5 .name5 canvas{margin-top:4px}
 .veil .rows5{position:absolute;display:flex;flex-direction:column}
 .veil .row5{display:flex;align-items:center;width:100%;padding:0;text-align:left;font-size:20px;font-variant-numeric:lining-nums;position:relative}

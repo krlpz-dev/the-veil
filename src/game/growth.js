@@ -66,7 +66,7 @@ export class Growth {
   get back() { return (1 + RANK.back * this.n.breath) * this.m.back; }                                                                // how fast his breath comes back
   get empty() { return this.m.empty; }                                                                                                // how long he stays without any
   get load() { return this.m.load; }                                                                                                  // how long the weapon takes to go up
-  get firm() { return this.has('shoulder') || this.hard > 0; }                                                                        // a wound does not stop his blow
+  get firm() { return this.has('shoulder') || this.hard > 0 || !!this.ctx.relics.on?.('noye'); }                                                                        // a wound does not stop his blow
   get pace() { return this.runs > 0 ? this.tier('dash')?.pace ?? 1 : 1; }                                                             // how fast he walks
   get price() { return this.tier('pact')?.price ?? 0; }                                                                               // out of breath, what a gesture takes from his life instead
   get light() { return this.m.light; }                                                                                                // what the dead give back

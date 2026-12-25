@@ -1,3 +1,4 @@
+import { MORE_ARMS } from './armoury.js';
 import { RELICS } from './relics.js';
 import { GEAR } from './wear.js';
 
@@ -237,6 +238,7 @@ export const WEAPONS = {
     light: ['light1', 'light2', 'light3'], heavy: 'heavy', swing: 'swing_sword',
     size: 1.3, wind: 0.185, rest: [0.145, 0.2, 0.3], breath: 1.08, ahead: 'light3', drinks: 0.05, void: 1.2,
   },
+  ...MORE_ARMS,
 };
 export const POOR = Object.keys(WEAPONS).filter((id) => WEAPONS[id].poor);
 // How much is left in one of his things { kind, id, left }: 1 whole, or it is not of those that wear out.

@@ -51,7 +51,7 @@ test('whoever dies with one of them on him gets up as one of them', () => {
 });
 
 test('nobody sells them, nobody buys them, and no life starts with one', () => {
-  for (const l of Object.values(SOLD)) for (const id of l) assert.equal(voidOf(id), 0, id); assert.ok(!FOUND.some(voidOf) && DARK.length === 4 && !DARK.includes('sheet')); const r = makeRng(4);
+  for (const l of Object.values(SOLD)) for (const id of l) assert.equal(voidOf(id), 0, id); assert.ok(!FOUND.some(voidOf) && DARK.length === 10 && !DARK.includes('sheet')); const r = makeRng(4);
   for (let i = 1; i < 300; i++) { for (const t of [...stock(i, 7), ...outfit(r), better(r, [])]) assert.equal(voidOf(t.id), 0, t.id); }
   const g = empty({ bag0: 'larme', bag1: 'croc' }); assert.deepEqual(g.run.trader.his.map((o) => o.t.id), ['croc']); assert.equal(g.run.trader.sells('bag0'), 0); g.dispose();
 });

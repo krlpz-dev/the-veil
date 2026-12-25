@@ -9,6 +9,8 @@ import { cross } from './icons.js';
 import { switches } from './pause.js';
 import { Sheet, grid } from './press.js';
 import { Sign } from './signs.js';
+import { nails, small as pins } from './nails.js';
+import { rankOf } from '../data/rank.js';
 import { Slab } from './slab.js';
 import { handled, wordsOf } from './stuff.js';
 
@@ -60,14 +62,17 @@ export async function pack(ui, { tab = last } = {}) {
   const small = (t, c) => picture(ui, t).then((a) => copy(a, c.w - (t.kind === 'weapon' ? 14 : 12), c.h - 10));
   function draw(p, g = page()) {
     if (g === stone && !g.slots[p]) { laid = false; return null; } const s = g.slots[p], t = holds(p); if (!s) return null; s.classList.toggle('gone', !!t && away.has(t)); s.classList.toggle('fresh', !!t && things.fresh.has(t)); if (s.shown === t) return null; s.shown = t; s.classList.toggle('bare', !t);
-    if (!t) { s.replaceChildren(); return null; } return small(t, g.cells[p]).then((c) => { if (s.shown === t) s.replaceChildren(c); });
+    if (!t) { s.replaceChildren(); return null; } return small(t, g.cells[p]).then((c) => { if (s.shown === t) s.replaceChildren(c, nails(ui, t, { word: false }).el); });
   }
   const wounds = () => who.wounds || [], inBag = () => [...QUICK, ...BAG].map((p) => things.at[p]).filter(Boolean), cures = () => [...new Map(inBag().filter((t) => who.heals?.(t)).map((t) => [t.id, t])).values()].slice(0, 3);
   // One line under the stone: the name of what he has touched, or what is asked of him.
-  function row() { const t = sel && holds(sel); life.style.display = at === 1 && !asks ? '' : 'none'; says(asks ? P.choose : sel && at === 0 ? (t ? wordsOf(texts, t).name : UNDER[sel] ? texts.GEAR[UNDER[sel]].name : texts.BODY[sel].name) : '', !!asks); }
-  function says(text, red = false) { if (said.text === text) return; said.text = text; if (!text) { said.replaceChildren(); return; } const s = new Say(text, red ? 'red' : ''); said.replaceChildren(s.el); clock.run(0.2, (k) => s.set(k)); }
+  function row() { const t = sel && holds(sel); life.style.display = at === 1 && !asks ? '' : 'none'; says(asks ? P.choose : sel && at === 0 ? (t ? wordsOf(texts, t).name : UNDER[sel] ? texts.GEAR[UNDER[sel]].name : texts.BODY[sel].name) : '', !!asks, !asks && t); }
+  function says(text, red = false, t = null) { if (said.text === text && said.of === t) return; said.text = text; said.of = t; if (!text) { said.replaceChildren(); return; } const s = new Say(text, red ? 'red' : ''); said.replaceChildren(s.el, ...(t ? [nails(ui, t, { word: false }).el] : [])); clock.run(0.2, (k) => s.set(k)); }
   function all() { row(); laid = false; const l = []; for (const p in bag.cells) l.push(draw(p, bag)); for (const p in stone.slots) l.push(draw(p, stone)); const n = things.weight, r = things.room; much.textContent = `${n} / ${r}`; load.setAttribute('aria-label', `${P.weight} ${n} / ${r}`); load.classList.toggle('red', n > r); dots(); return Promise.all(l); }
   function pulse() { const most = who.most ?? 1; blood.style.width = `${(clamp(light) * 100).toFixed(1)}%`; lost.style.width = `${(clamp(1 - most) * 100).toFixed(1)}%`; life.setAttribute('aria-label', `${P.life} ${Math.round(light * 100)}`); }
+
+  // How rare it is, at the foot of each niche that has something in it.
+  function pinned() { for (const p of slab.places) { const t = holds(p), c = !slab.open(p) && t && !away.has(t) && there(p) && slab.box(p); if (!c || c[1] >= slab.H) continue; const n = rankOf(t); if (slab.low(p) || !lid.x) pins(paper.px, W, Math.round(slab.x + c[0] + (c[2] - n * 5 + 2) / 2), Math.round(c[1] + c[3] - 5), n); } }
 
   // One part of him is lit, with what he carries that could go there.
   function choose(p) { sel = p; row(); }
@@ -84,8 +89,8 @@ export async function pack(ui, { tab = last } = {}) {
   const ways = (t) => { const l = []; if (who.sealed) return l; const add = (how, text) => l.push({ how, text, fn: () => act(how, t) }); if ((t.kind === 'item' && !idle(t)) || t.kind === 'fire') add('use', P.use); if (who.brews?.(t)) add('brew', T.brew); else if (things.goes(t, 'equip')) add('equip', T.equip); else if (at !== 1 && (things.goes(t, 'stow') || things.goes(t, 'stow') === '')) add('stow', T.stow); if (things.lets(t)) add('drop', T.drop); return l; };
   async function closerTo(o) { if (near || over) return; const token = (near = { over: false }), c = await o(), n = !over && near === token && (await closer(ui, el, { ...c, back: () => { near = null; c.back?.(); } })); if (n) { near = n; if (over) n.el.remove(); } }
   const look = (t, p) => closerTo(async () => {
-    const w = wordsOf(texts, t), art = await picture(ui, t), g = page(); things.fresh.delete(t); const from = place(p), still = g === stone && slab.open(p); if (!still) { away.add(t); draw(p, g); }          // what he wears stays on him
-    return { art: copy(art, 100, 100), from, lying: t.kind === 'weapon', name: w.name, lines: [[w.line, ''], [w.effect, 'effect'], [who.sealed ? T.near : idle(t) ? why(t) : '', who.sealed ? 'red' : 'note']], ways: ways(t), stats: gauges(texts, t, things.beside(t)), back: () => { away.delete(t); if (!over) { all(); g.live?.again?.(); } } };
+    const w = wordsOf(texts, t), art = await picture(ui, t), g = page(), fresh = things.fresh.has(t); things.fresh.delete(t); const from = place(p), still = g === stone && slab.open(p); if (!still) { away.add(t); draw(p, g); }          // what he wears stays on him
+    return { art: copy(art, 100, 100), from, lying: t.kind === 'weapon', name: w.name, lines: [[w.line, ''], [w.effect, 'effect'], [who.sealed ? T.near : idle(t) ? why(t) : '', who.sealed ? 'red' : 'note']], ways: ways(t), rare: t, fresh, stats: gauges(texts, t, things.beside(t)), back: () => { away.delete(t); if (!over) { all(); g.live?.again?.(); } } };
   });
   const sore = (o) => closerTo(async () => {
     const w = texts.WOUNDS[o.part], mine = who.sealed ? [] : cures(), rack = make('div'), each = Math.min(118, (wide - 44) / Math.max(2, mine.length)); one = o; dirty = true;
@@ -172,7 +177,7 @@ export async function pack(ui, { tab = last } = {}) {
     if (Math.abs(who.light - light) > 0.002) light += (who.light - light) * Math.min(1, dt * 3.2); pulse(); if (!lid.held && lid.x !== lid.to) { lid.x += (lid.to - lid.x) * (1 - Math.exp(-dt * 11)); if (Math.abs(lid.x - lid.to) < 1 || ui.still) lid.x = lid.to; dirty = true; }
     const want = wanted(), all_ = at === 0 && sel && !grab ? 1 : 0; let glows = false; for (const p of slab.places) { const a = glow[p] || 0, b = want[p] || 0; if (a !== b) { glow[p] = Math.abs(a - b) < 0.03 ? b : a + (b - a) * Math.min(1, dt * 14); glows = true; stone.slots[p]?.style.setProperty('--lit', glow[p].toFixed(2)); } } if (dim !== all_) { dim = Math.abs(dim - all_) < 0.03 ? all_ : dim + (all_ - dim) * Math.min(1, dt * 12); dirty = true; }
     if (gone.length) { for (const g of gone) g.k -= dt / 0.7; gone = gone.filter((g) => g.k > 0); dirty = true; } if (asks) { beat += dt; dirty = true; } if (!laid) { laid = dirty = true; slab.lay(things.at, away); glows = true; } if (glows) { slab.light(glow); dirty = true; }
-    if (!dirty) return; dirty = false; if (lid.x > 0) slab.flesh(wounds(), { lit: one, asked: !!asks, pulse: beat, gone }); slab.print(paper.px, { off: lid.x, dim }); paper.put();
+    if (!dirty) return; dirty = false; if (lid.x > 0) slab.flesh(wounds(), { lit: one, asked: !!asks, pulse: beat, gone }); slab.print(paper.px, { off: lid.x, dim }); pinned(); paper.put();
   }
   stop = clock.add((dt) => {
     if (!el.isConnected) return false; if (over) return; if (at < 2) stands(dt); if (grab && finger) aim(dt);

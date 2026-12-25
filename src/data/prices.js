@@ -10,9 +10,9 @@ const ARM = { dague: 11, epee: 16, hache: 15, lance: 15, or: 30, courte: 14, esp
 const BACK = 0.34;                                                              // what one gets for something, of what it costs
 
 export function price(t) {
-  if (t.kind === 'weapon') return ARM[t.id] ?? TOOL; if (t.kind === 'item') return CARE[t.id] ?? 4; if (t.kind === 'wear') return CLOTH[GEAR[t.id].worth]; if (t.kind === 'relic') return RELICS[t.id].worth ?? RELIC; if (t.kind === 'bone') return BONE; if (t.kind === 'trinket') return TRINKETS[t.id].worth ?? TRIFLE; return WOOD[t.id] ?? 0;
+  if (t.kind === 'weapon') return ARM[t.id] ?? WEAPONS[t.id]?.worth ?? TOOL; if (t.kind === 'item') return CARE[t.id] ?? 4; if (t.kind === 'wear') return CLOTH[GEAR[t.id].worth]; if (t.kind === 'relic') return RELICS[t.id].worth ?? RELIC; if (t.kind === 'bone') return BONE; if (t.kind === 'trinket') return TRINKETS[t.id].worth ?? TRIFLE; return WOOD[t.id] ?? 0;
 }
 // What is given for it: less when it has served, never nothing.
 export function worth(t) { return Math.max(1, Math.round(price(t) * BACK * soundOf(t))); }
 // Nobody who sells things touches what has been in the Void, in one way or the other.
-export const SOLD = { wear: FOUND, weapon: Object.keys(ARM).filter((id) => WEAPONS[id] && !WEAPONS[id].alone && !voidOf(id)), relic: Object.keys(RELICS).filter((id) => !voidOf(id) && !RELICS[id].alone), bone: Object.keys(BONES), item: Object.keys(ITEMS), trinket: Object.keys(TRINKETS), piece: Object.keys(PIECES), vessel: Object.keys(VESSELS), fire: Object.keys(LAID) };
+export const SOLD = { wear: FOUND, weapon: Object.keys(WEAPONS).filter((id) => (ARM[id] || WEAPONS[id].worth) && !WEAPONS[id].alone && !voidOf(id)), relic: Object.keys(RELICS).filter((id) => !voidOf(id) && !RELICS[id].alone), bone: Object.keys(BONES), item: Object.keys(ITEMS), trinket: Object.keys(TRINKETS), piece: Object.keys(PIECES), vessel: Object.keys(VESSELS), fire: Object.keys(LAID) };

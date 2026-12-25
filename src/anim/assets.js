@@ -133,6 +133,37 @@ export const BLADES = {
   levee: { length: 1.42, blade: [0.1, 1.125], radius: 0.027, second: [0, -0.15, 0], edge: 'both', y: [-0.292, 1.13], from: 'longue' },
   veille: { length: 3.5, blade: [0.3, 2.6], radius: 0.05, second: null, edge: 'both', y: [-0.72, 2.62], from: 'longue' },      // the one she leans on
   doree: { length: 0.48, blade: [0.08, 0.365], radius: 0.018, second: null, edge: 'both' },
+  // the thirty of tools/weapons_hundred.py
+  pieu: { length: 1.64, blade: [0.82, 1.13], radius: 0.03, second: [0, -0.42, 0], edge: 'both', y: [-0.54, 1.14] },
+  massue: { length: 0.83, blade: [0.42, 0.65], radius: 0.055, second: [0, -0.1, 0], edge: 'both', y: [-0.195, 0.671] },
+  tisonnier: { length: 1.06, blade: [0.16, 0.92], radius: 0.022, second: [0, -0.05, 0], edge: 'both', y: [-0.133, 0.93] },
+  maillet: { length: 0.87, blade: [0.54, 0.655], radius: 0.06, second: [0, -0.12, 0], edge: 'both', y: [-0.176, 0.673] },
+  gaffe: { length: 1.87, blade: [0.88, 1.14], radius: 0.035, second: [0, -0.42, 0], edge: 'both', y: [-0.726, 1.15] },
+  baton: { length: 1.77, blade: [0.62, 0.94], radius: 0.03, second: [0, -0.36, 0], edge: 'both', y: [-0.82, 0.945] },
+  procession: { length: 2.1, blade: [0.94, 1.32], radius: 0.035, second: [0, -0.44, 0], edge: 'both', y: [-0.766, 1.33] },
+  cavaliere: { length: 2.1, blade: [0.98, 1.3], radius: 0.03, second: [0, -0.4, 0], edge: 'both', y: [-0.72, 1.37] },
+  noyes: { length: 2.05, blade: [0.9, 1.3], radius: 0.035, second: [0, -0.44, 0], edge: 'both', y: [-0.746, 1.31] },
+  corbin: { length: 1.78, blade: [0.76, 1.0], radius: 0.045, second: [0, -0.38, 0], edge: 'both', y: [-0.666, 1.12], x: 0.03 },
+  tranchoir: { length: 0.51, blade: [0.17, 0.41], radius: 0.03, second: null, edge: 'x+', y: [-0.07, 0.43], x: 0.075 },
+  guisarme: { length: 1.99, blade: [0.82, 1.1], radius: 0.04, second: [0, -0.42, 0], edge: 'x+', y: [-0.746, 1.25], x: 0.035 },
+  veuve: { length: 1.37, blade: [0.1, 1.15], radius: 0.02, second: [0, -0.11, 0], edge: 'both', y: [-0.215, 1.16] },
+  couteau: { length: 0.4, blade: [0.07, 0.335], radius: 0.018, second: null, edge: 'x+', y: [-0.06, 0.335], x: 0.012 },
+  misericorde: { length: 0.45, blade: [0.065, 0.337], radius: 0.018, second: null, edge: 'both', y: [-0.063, 0.385] },
+  gauche: { length: 0.55, blade: [0.08, 0.44], radius: 0.018, second: null, edge: 'both', y: [-0.092, 0.46] },
+  ivoire: { length: 0.46, blade: [0.075, 0.337], radius: 0.018, second: null, edge: 'both', y: [-0.089, 0.37] },
+  lansquenet: { length: 0.8, blade: [0.09, 0.69], radius: 0.028, second: null, edge: 'both', y: [-0.098, 0.7] },
+  batarde: { length: 1.24, blade: [0.1, 1.01], radius: 0.024, second: [0, -0.11, 0], edge: 'both', y: [-0.221, 1.02] },
+  messer: { length: 1.06, blade: [0.09, 0.87], radius: 0.028, second: [0, -0.1, 0], edge: 'x+', y: [-0.161, 0.9], x: 0.008 },
+  guivre: { length: 0.52, blade: [0.075, 0.39], radius: 0.022, second: null, edge: 'both', y: [-0.084, 0.43], x: -0.02 },
+  tombes: { length: 0.5, blade: [0.1, 0.345], radius: 0.035, second: null, edge: 'x+', y: [-0.079, 0.293], x: 0.03 },
+  rapiere: { length: 1.12, blade: [0.09, 1.01], radius: 0.02, second: null, edge: 'both', y: [-0.107, 1.02] },
+  siege: { length: 1.56, blade: [0.12, 1.21], radius: 0.042, second: [0, -0.19, 0], edge: 'both', y: [-0.337, 1.22] },
+  fournaises: { length: 1.42, blade: [0.11, 1.12], radius: 0.03, second: [0, -0.15, 0], edge: 'both', y: [-0.285, 1.13] },
+  danoise: { length: 1.45, blade: [0.74, 0.965], radius: 0.035, second: [0, -0.24, 0], edge: 'x+', y: [-0.42, 0.975], x: 0.185 },
+  gravee: { length: 1.02, blade: [0.56, 0.745], radius: 0.035, second: [0, -0.14, 0], edge: 'x+', y: [-0.246, 0.765], x: 0.135 },
+  mailloche: { length: 1.15, blade: [0.64, 0.775], radius: 0.065, second: [0, -0.2, 0], edge: 'both', y: [-0.306, 0.822] },
+  hiver: { length: 1.09, blade: [0.53, 0.765], radius: 0.04, second: [0, -0.17, 0], edge: 'x+', y: [-0.276, 0.78], x: 0.17 },
+  fondeur: { length: 1.06, blade: [0.625, 0.755], radius: 0.06, second: [0, -0.18, 0], edge: 'both', y: [-0.286, 0.765], x: 0.05 },
 };
 
 // A blade seen from its edge is thinner than a dot of the picture, and comes and goes as he walks. z is the thin way of every weapon: no flat of a blade is
@@ -168,7 +199,7 @@ export async function loadWeapons(base) {
   const j = await json(`${base}weapons.json`); if (j) for (const k in j) defs[k] = { ...defs[k], ...j[k] };
   try {
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-    await Promise.all(['weapons', 'tools', 'arms'].map(async (file) => {
+    await Promise.all(['weapons', 'tools', 'arms', 'armoury'].map(async (file) => {
       const g = await new GLTFLoader().loadAsync(`${base}${file}.glb`); g.scene.updateMatrixWorld(true);
       g.scene.traverse((o) => { if (!o.isMesh) return; const n = o.name in defs ? o.name : o.parent?.name; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); if (n) { out.meshes[n] = stout(geo); out.sheet[n] = file; } out.maps[file] ||= o.material.map; });
     }));

@@ -41,6 +41,9 @@ export const CHAPTERS = [
   { id: 'cards', of: 'card', list: list('cards', Object.keys(CARDS), (k) => T.CARDS[k], (k) => ({ art: CARDS[k].art })) },
 ];
 const ALL = new Map(CHAPTERS.flatMap((c) => c.list.map((e) => [e.key, e])));
+// The thing that a page is about, when it is one that he can have in his hand. of: the chapter.
+const OF = { arms: 'weapon', gear: 'wear', relics: 'relic', jewels: 'relic', items: 'item', spells: 'spell', bones: 'bone' };
+export const thingOf = (of, e) => (OF[of] ? { kind: OF[of], id: e.id } : null);
 export const entry = (key) => ALL.get(key) || null, PAGES = ALL.size;
 // The page of something he has in his hand.
 const KIND = { weapon: 'arms', wear: 'gear', item: 'items', piece: 'items', fire: 'items', trinket: 'items', spell: 'spells', bone: 'bones' };

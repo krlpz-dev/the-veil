@@ -439,7 +439,13 @@ export class Juice {
     else if (id === 'os_noir') {
       feel.stop(0.13); feel.slow(0.15, 0.7); this.play('bone_break', { gain: 1 }); stage.fx.gibs(V.set(hero.x, 1.3, hero.z), W.set(0, 1, 0), 7, 'void');
       stage.fx.wave(V.set(hero.x, 0.02, hero.z), 5, 0.6); this.flash(); stage.post.hit?.(0.9); this.buzz([30, 40, 80]);
-    } else if (id === 'main' && target) this.play('flayed_alert', this.at(target.x, target.z, { gain: 0.35, rate: 1.2 }));
+    } else if (id === 'fondeur' && target) { this.play('bell_far', this.at(target.x, target.z, { gain: 0.8, rate: 1.1 })); stage.fx.wave(V.set(target.x, 0.02, target.z), 4, 0.5); stage.cam.shake(0.06, 0.25); }
+    else if (id === 'glacial' && target) { this.play('clang', this.at(target.x, target.z, { gain: 0.22, rate: 2.8 })); stage.fx.chips(V.set(target.x, 1.1, target.z), W.set(0, 1.4, 0), 7); }
+    else if (id === 'guivre' && target) stage.decals.pool(target.x + (Math.random() - 0.5) * 0.4, target.z + (Math.random() - 0.5) * 0.4, 0.09, 3, 'black');
+    else if (id === 'mille' || id === 'camee') { feel.stop(0.06); this.play('clang', { gain: 0.6, rate: 1.5 }); stage.fx.sparks(V.set(hero.x, 1.25, hero.z), W.set(0, 1, 0), 9); this.buzz(24); }
+    else if (id === 'corbeau') { this.play('body_fall', { gain: 0.35, rate: 1.6 }); stage.fx.dust(V.set(hero.x, 1.2, hero.z), 0.3, 6); this.buzz(18); }
+    else if (id === 'sablier') this.play('light_in', { gain: 0.3, rate: 1.4 });
+    else if (id === 'main' && target) this.play('flayed_alert', this.at(target.x, target.z, { gain: 0.35, rate: 1.2 }));
   }
 
   // ---- souls: what one lives on -------------------------------------------------------------------------------------

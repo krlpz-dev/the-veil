@@ -112,7 +112,12 @@
     "far": "Vue",
     "ever": "ne s’use pas",
     "gone": "{name} est hors d’usage.",
-    "beside": "Comparaison avec : {name}"
+    "beside": "Comparaison avec : {name}",
+    "aside": "Pas de côté",
+    "mind": "Usure de l’esprit",
+    "seen": "Visibilité",
+    "skill": "Vitesse des coups",
+    "sent": "Traque"
   },
   "PACK": {
     "equipment": "Équipement",
@@ -1869,6 +1874,142 @@
       "name": "Épée froide",
       "line": "Une simple lame noire, couverte de givre en toute saison.",
       "effect": "Ses coups critiques vous rendent un peu de vie."
+    },
+    "pieu": {
+      "name": "Pieu durci",
+      "line": "Un pieu de clôture dont la pointe a été durcie au feu."
+    },
+    "massue": {
+      "name": "Massue d’os",
+      "line": "Un fémur de cheval, ficelé à un manche court."
+    },
+    "couteau": {
+      "name": "Couteau de cuisine",
+      "line": "Une lame amincie par des années d’affûtage."
+    },
+    "tisonnier": {
+      "name": "Tisonnier",
+      "line": "Une barre de fer coudée au bout, encore noire de suie."
+    },
+    "maillet": {
+      "name": "Maillet de tonnelier",
+      "line": "Une masse de hêtre fendue par l’usage.",
+      "effect": "Un coup chargé renverse un ennemi."
+    },
+    "gaffe": {
+      "name": "Gaffe",
+      "line": "Une longue perche de batelier avec un crochet de fer.",
+      "effect": "Elle repousse loin les ennemis."
+    },
+    "baton": {
+      "name": "Bâton ferré",
+      "line": "Un bâton de marche, cerclé de fer aux deux bouts."
+    },
+    "tranchoir": {
+      "name": "Tranchoir de boucher",
+      "line": "Une lame large et lourde, faite pour les os."
+    },
+    "batarde": {
+      "name": "Épée bâtarde",
+      "line": "Une épée de guerre qui se tient à une main ou à deux."
+    },
+    "danoise": {
+      "name": "Grande hache danoise",
+      "line": "Un fer large et mince au bout d’un long manche."
+    },
+    "corbin": {
+      "name": "Bec de corbin",
+      "line": "Un marteau d’un côté, un bec de fer de l’autre.",
+      "effect": "Son bec traverse presque toutes les armures."
+    },
+    "misericorde": {
+      "name": "Miséricorde",
+      "line": "Une lame étroite, pour achever les blessés à travers leur armure.",
+      "effect": "Elle se glisse entre les plaques, et ses coups critiques sont terribles."
+    },
+    "messer": {
+      "name": "Messer",
+      "line": "Un grand couteau de guerre à un seul tranchant."
+    },
+    "guisarme": {
+      "name": "Guisarme",
+      "line": "Une serpe de vigneron montée en arme de guerre.",
+      "effect": "Ses coups de côté fauchent les jambes."
+    },
+    "gauche": {
+      "name": "Main-gauche",
+      "line": "Une dague de duel à la garde large.",
+      "effect": "Il est plus facile de parer."
+    },
+    "lansquenet": {
+      "name": "Épée de lansquenet",
+      "line": "Une épée courte et large, pour les mêlées serrées."
+    },
+    "rapiere": {
+      "name": "Épée de cour",
+      "line": "Une lame très fine sous une garde ciselée."
+    },
+    "ivoire": {
+      "name": "Dague d’ivoire",
+      "line": "Son manche est une dent de morse sculptée."
+    },
+    "gravee": {
+      "name": "Hache gravée",
+      "line": "Le fer est couvert d’entrelacs incrustés d’argent."
+    },
+    "procession": {
+      "name": "Lance de procession",
+      "line": "On la portait devant les reliques, les jours de fête."
+    },
+    "mailloche": {
+      "name": "Masse de carrier",
+      "line": "Un bloc de fer qui servait à fendre la pierre.",
+      "effect": "Un coup chargé renverse un ennemi, et l’armure n’arrête que la moitié de sa force."
+    },
+    "siege": {
+      "name": "Épée de siège",
+      "line": "Une lame immense, forgée pour tenir une brèche.",
+      "effect": "Ses coups larges traversent un corps et touchent le suivant."
+    },
+    "cavaliere": {
+      "name": "Lance de cavalier",
+      "line": "Une lance de charge, raccourcie pour le combat à pied.",
+      "effect": "Elle repousse loin les ennemis."
+    },
+    "fournaises": {
+      "name": "Épée longue des fournaises",
+      "line": "Elle n’a jamais refroidi depuis le jour de sa trempe.",
+      "effect": "Ses coups chargés mettent le feu aux ennemis."
+    },
+    "guivre": {
+      "name": "Dent de la guivre",
+      "line": "Un croc long comme la main, monté sur un manche de corne.",
+      "effect": "Son venin continue de blesser pendant quelques secondes."
+    },
+    "noyes": {
+      "name": "Lance des noyés",
+      "line": "Remontée d’un étang avec ceux qui la tenaient encore.",
+      "effect": "Elle repousse très loin les ennemis, et ses coups critiques les font chanceler."
+    },
+    "hiver": {
+      "name": "Hache du dernier hiver",
+      "line": "Le fer reste blanc de givre, même près du feu.",
+      "effect": "Un coup sur trois fige sur place l’ennemi touché."
+    },
+    "fondeur": {
+      "name": "Marteau du fondeur de cloches",
+      "line": "Il sonne encore longtemps après avoir frappé.",
+      "effect": "Ses coups chargés font chanceler tous les ennemis proches."
+    },
+    "veuve": {
+      "name": "La Veuve grise",
+      "line": "Sept hommes l’ont portée, et aucun n’est revenu.",
+      "effect": "Ses coups sont bien plus forts contre un ennemi seul."
+    },
+    "tombes": {
+      "name": "Serpe des sans-tombe",
+      "line": "On y a gravé des noms que personne ne réclame.",
+      "effect": "Chaque ennemi qu’elle tue vous rend votre souffle et un peu de vie."
     }
   },
   "RELICS": {
@@ -2101,6 +2242,191 @@
       "name": "Chapelet corrompu",
       "line": "De petits os d’argent montés en chaîne, avec un crâne usé par les doigts.",
       "effect": "Chaque mort rend vos coups plus forts, jusqu’à ce que vous quittiez le lieu."
+    },
+    "calotte": {
+      "name": "Calotte de cuir",
+      "line": "Quatre pièces de cuir cousues, et deux oreillettes.",
+      "effect": "Elle protège un peu la tête."
+    },
+    "cerveliere": {
+      "name": "Cervelière",
+      "line": "Un simple bol de fer, cabossé.",
+      "effect": "Elle protège bien la tête."
+    },
+    "barbute": {
+      "name": "Barbute",
+      "line": "Une seule pièce de fer, ouverte devant les yeux et la bouche.",
+      "effect": "Elle protège très bien la tête, mais elle est lourde."
+    },
+    "salade": {
+      "name": "Salade",
+      "line": "Sa longue couvre-nuque descend jusqu’aux épaules.",
+      "effect": "Elle protège très bien la tête."
+    },
+    "armet": {
+      "name": "Armet",
+      "line": "Il se ferme entièrement autour du visage.",
+      "effect": "Rien ne protège mieux la tête, mais il est très lourd."
+    },
+    "lin": {
+      "name": "Bandeau de lin",
+      "line": "Une bande de lin propre, nouée derrière la tête.",
+      "effect": "Votre esprit s’use un peu plus lentement."
+    },
+    "resille": {
+      "name": "Résille de perles",
+      "line": "Un filet de fil d’or où il ne manque qu’une perle.",
+      "effect": "Les remèdes vous soignent mieux."
+    },
+    "creole": {
+      "name": "Boucle d’oreille en or",
+      "line": "Un anneau d’or, gardé pour payer un enterrement.",
+      "effect": "Les morts ont plus de pièces sur eux."
+    },
+    "plomb": {
+      "name": "Médaille de plomb",
+      "line": "Un saint au visage effacé par le pouce.",
+      "effect": "Les blessures vous prennent un peu moins de vie."
+    },
+    "dents": {
+      "name": "Collier de dents",
+      "line": "Des dents de loup, et quelques autres.",
+      "effect": "Vos coups sont un peu plus forts."
+    },
+    "sifflet": {
+      "name": "Sifflet d’os",
+      "line": "Taillé dans un os d’oiseau. On n’entend rien quand on souffle.",
+      "effect": "La traque met un peu plus de temps à vous trouver."
+    },
+    "gorgerin": {
+      "name": "Gorgerin",
+      "line": "Un col d’acier articulé.",
+      "effect": "Il protège un peu la tête et la poitrine."
+    },
+    "grenats": {
+      "name": "Collier de grenats",
+      "line": "Des pierres rouge sombre, montées serrées.",
+      "effect": "Vos coups sont plus forts."
+    },
+    "perle": {
+      "name": "Perle grise",
+      "line": "Une perle irrégulière, pendue à une chaîne fine.",
+      "effect": "Votre esprit s’use plus lentement."
+    },
+    "reliquaire": {
+      "name": "Reliquaire d’argent",
+      "line": "Il contient un fragment d’os et un nom presque effacé.",
+      "effect": "Les blessures vous prennent moins de vie."
+    },
+    "saphir": {
+      "name": "Pendentif de saphir",
+      "line": "Une pierre d’un bleu profond, froide au réveil.",
+      "effect": "Vous reprenez votre souffle plus vite."
+    },
+    "osselets": {
+      "name": "Anneau d’os",
+      "line": "Poli par les doigts de ceux qui l’ont porté.",
+      "effect": "Vos coups s’enchaînent un peu plus vite."
+    },
+    "fer": {
+      "name": "Anneau de fer",
+      "line": "Un clou de fer à cheval, tordu en bague.",
+      "effect": "Les armes lourdes sont un peu plus faciles à soulever."
+    },
+    "gants": {
+      "name": "Gants de cuir",
+      "line": "Épais aux paumes, usés aux doigts.",
+      "effect": "Ils protègent un peu les bras, et vous vous soignez plus vite."
+    },
+    "gantelet": {
+      "name": "Gantelet d’acier",
+      "line": "Des plaques fines qui suivent chaque doigt.",
+      "effect": "Il protège bien les bras."
+    },
+    "emeraude": {
+      "name": "Bague d’émeraude",
+      "line": "Une pierre verte, fêlée en son milieu.",
+      "effect": "Les remèdes vous soignent bien mieux."
+    },
+    "rubis": {
+      "name": "Bague de rubis",
+      "line": "Une pierre rouge tenue par quatre griffes d’or.",
+      "effect": "Votre riposte est plus forte."
+    },
+    "jais": {
+      "name": "Bague de jais",
+      "line": "Une pierre noire et mate, qui ne renvoie aucune lumière.",
+      "effect": "Les ennemis vous remarquent de moins loin."
+    },
+    "argentier": {
+      "name": "Bracelet d’argent martelé",
+      "line": "On voit encore chaque coup de marteau.",
+      "effect": "Il est plus facile de parer."
+    },
+    "bourse": {
+      "name": "Bourse de cuir",
+      "line": "Son cordon a été coupé, puis renoué.",
+      "effect": "Les morts ont un peu plus de pièces sur eux."
+    },
+    "besace": {
+      "name": "Besace",
+      "line": "Un grand sac de toile à deux poches.",
+      "effect": "Vous pouvez porter bien plus sans être ralenti."
+    },
+    "patte": {
+      "name": "Patte de lièvre",
+      "line": "Le poil est usé là où on la frotte.",
+      "effect": "Le pas de côté coûte moins de souffle."
+    },
+    "ceinturon": {
+      "name": "Ceinturon de guerre",
+      "line": "Un large cuir garni de plaques de fer.",
+      "effect": "Il protège un peu la poitrine."
+    },
+    "chatelaine": {
+      "name": "Châtelaine d’argent",
+      "line": "Des clefs, un dé et des ciseaux, pendus à des chaînes fines.",
+      "effect": "Le marchand baisse ses prix."
+    },
+    "affiloir": {
+      "name": "Pierre à aiguiser",
+      "line": "Creusée au milieu par des années de lames.",
+      "effect": "Vos coups sont un peu plus forts."
+    },
+    "glacial": {
+      "name": "Anneau glacial",
+      "line": "La peau blanchit autour du doigt qui le porte.",
+      "effect": "Celui qui vous blesse se fige sur place."
+    },
+    "masque": {
+      "name": "Masque de la reine muette",
+      "line": "Un visage d’argent sans bouche.",
+      "effect": "Dans chaque lieu, le premier ennemi qui vous approche se fige un long moment."
+    },
+    "braise": {
+      "name": "Cœur de braise",
+      "line": "Il bat encore, très lentement.",
+      "effect": "Quand il vous reste peu de vie, vos coups mettent le feu aux ennemis."
+    },
+    "profondeurs": {
+      "name": "Sel des profondeurs",
+      "line": "Un bloc de sel noir, remonté d’un puits sans fond.",
+      "effect": "Hors des combats, votre vie remonte lentement jusqu’à la moitié."
+    },
+    "clef": {
+      "name": "Clef de la dernière porte",
+      "line": "Elle n’ouvre aucune serrure connue.",
+      "effect": "Les sacs et les coffres contiennent souvent un objet de plus."
+    },
+    "sablier": {
+      "name": "Sablier du moine aveugle",
+      "line": "Le sable y monte au lieu de descendre.",
+      "effect": "Un pas de côté au dernier moment rend vos sorts prêts plus tôt."
+    },
+    "doigt": {
+      "name": "Doigt du bourreau",
+      "line": "Un doigt sec, serti dans l’argent.",
+      "effect": "Vos coups sont trois fois plus forts sur un ennemi presque mort."
     }
   },
   "GEAR": {
@@ -2246,6 +2572,171 @@
       "name": "Manteau noir",
       "line": "Un long manteau noir sans aucune couture.",
       "effect": "Il protège bien la poitrine et les bras, et vous reprenez votre souffle plus vite."
+    },
+    "toile": {
+      "name": "Tunique de toile",
+      "line": "Un sac de grain percé de trois trous.",
+      "effect": "Elle protège à peine la poitrine."
+    },
+    "peau": {
+      "name": "Gilet de peau brute",
+      "line": "Une peau mal tannée, cousue avec du tendon.",
+      "effect": "Il protège un peu la poitrine."
+    },
+    "tablier": {
+      "name": "Tablier de forgeron",
+      "line": "Le cuir est criblé de petites brûlures.",
+      "effect": "Il protège un peu la poitrine et les jambes."
+    },
+    "bouilli": {
+      "name": "Cuirasse de cuir bouilli",
+      "line": "Des lames de cuir durcies dans la cire.",
+      "effect": "Elle protège bien la poitrine."
+    },
+    "brigandine": {
+      "name": "Brigandine",
+      "line": "Des plaques de fer rivetées sous une toile sombre.",
+      "effect": "Elle protège bien la poitrine."
+    },
+    "haubert": {
+      "name": "Haubert rouillé",
+      "line": "Ses mailles laissent de la rouille sur les mains.",
+      "effect": "Il protège bien la poitrine et un peu les bras, mais il est lourd."
+    },
+    "plastron": {
+      "name": "Plastron d’acier",
+      "line": "Une seule plaque, bosselée par d’anciens coups.",
+      "effect": "Il protège très bien la poitrine, mais il est lourd."
+    },
+    "velours": {
+      "name": "Pourpoint de velours",
+      "line": "Un velours noir à grandes fleurs, à peine usé aux coudes.",
+      "effect": "Le marchand baisse un peu ses prix."
+    },
+    "livree": {
+      "name": "Manteau de cour",
+      "line": "Le galon d’argent a noirci avec le temps.",
+      "effect": "Votre esprit s’use un peu plus lentement."
+    },
+    "demi": {
+      "name": "Demi-armure",
+      "line": "Un plastron et deux épaulières par-dessus une cotte de mailles.",
+      "effect": "Elle protège mieux que presque tout, mais elle pèse très lourd."
+    },
+    "guet": {
+      "name": "Armure du guet",
+      "line": "Celle des hommes qui gardaient les portes la nuit.",
+      "effect": "Elle protège très bien la poitrine et bien les bras, mais elle est lourde."
+    },
+    "noye": {
+      "name": "Cuirasse du roi noyé",
+      "line": "De l’eau noire en coule encore quand on la soulève.",
+      "effect": "Elle protège très bien la poitrine, et une blessure n’arrête plus vos coups."
+    },
+    "mille": {
+      "name": "Cotte des mille serments",
+      "line": "Chaque anneau porte un nom, gravé à la pointe.",
+      "effect": "Après une parade, la blessure suivante ne vous fait rien."
+    },
+    "bandes": {
+      "name": "Bandes de toile",
+      "line": "De vieux draps serrés autour des jambes.",
+      "effect": "Elles protègent à peine les jambes."
+    },
+    "guetres": {
+      "name": "Guêtres de cuir",
+      "line": "Elles ont appartenu à un berger.",
+      "effect": "Elles protègent un peu les jambes."
+    },
+    "cavalier": {
+      "name": "Bottes de cavalier",
+      "line": "De hautes bottes au cuir souple.",
+      "effect": "Le pas de côté coûte un peu moins de souffle."
+    },
+    "genoux": {
+      "name": "Genouillères de fer",
+      "line": "Deux coques de fer sur des chausses de cuir.",
+      "effect": "Elles protègent bien les jambes."
+    },
+    "cuissots": {
+      "name": "Cuissots",
+      "line": "Deux plaques longues, bouclées sur la cuisse.",
+      "effect": "Ils protègent très bien les jambes, mais ils sont lourds."
+    },
+    "feutre": {
+      "name": "Bottes de feutre",
+      "line": "Leur semelle épaisse étouffe les pas.",
+      "effect": "Les ennemis vous remarquent d’un peu moins loin."
+    },
+    "acier": {
+      "name": "Jambes de la garde",
+      "line": "Des plaques d’acier par-dessus la maille.",
+      "effect": "Rien ne protège mieux les jambes, mais elles sont lourdes."
+    },
+    "passeur": {
+      "name": "Bottes du passeur",
+      "line": "Toujours mouillées, même après des jours de marche au sec.",
+      "effect": "Le pas de côté ne coûte plus de souffle."
+    },
+    "braises": {
+      "name": "Bottes du marcheur de braises",
+      "line": "Une lueur rouge passe parfois entre les coutures.",
+      "effect": "Après un pas de côté au dernier moment, celui qui vous attaquait prend feu."
+    },
+    "paille": {
+      "name": "Cape de paille",
+      "line": "Des bottes de paille nouées, contre la pluie.",
+      "effect": "Elle protège à peine les épaules."
+    },
+    "laine": {
+      "name": "Cape de laine",
+      "line": "Une laine épaisse, qui sent encore le mouton.",
+      "effect": "Elle protège un peu la poitrine."
+    },
+    "capuchon": {
+      "name": "Capuchon de jute",
+      "line": "Un sac fendu sur le devant.",
+      "effect": "Il protège à peine la tête."
+    },
+    "mouton": {
+      "name": "Peau de mouton",
+      "line": "Une toison entière, jetée sur les épaules.",
+      "effect": "Elle protège un peu la poitrine et les épaules."
+    },
+    "pelerin": {
+      "name": "Cape de pèlerin",
+      "line": "L’ourlet est usé par des centaines de lieues.",
+      "effect": "Vous reprenez votre souffle un peu plus vite."
+    },
+    "ours": {
+      "name": "Pelisse d’ours",
+      "line": "Une fourrure sombre, lourde et très chaude.",
+      "effect": "Elle protège bien les épaules et la poitrine."
+    },
+    "veneur": {
+      "name": "Capuche de veneur",
+      "line": "Celle d’un homme qui passait ses nuits à l’affût.",
+      "effect": "Vos coups sont plus forts sur ceux qui ne vous ont pas vu."
+    },
+    "zibeline": {
+      "name": "Mantelet de zibeline",
+      "line": "Une fourrure de grand prix, douce et presque noire.",
+      "effect": "Le marchand baisse ses prix."
+    },
+    "deuil": {
+      "name": "Manteau de deuil",
+      "line": "Un drap noir, porté pour quelqu’un qu’on a oublié.",
+      "effect": "Votre esprit s’use un peu plus lentement."
+    },
+    "linceul": {
+      "name": "Linceul de la première nuit",
+      "line": "Le premier mort y a dormi avant d’être mis en terre.",
+      "effect": "Tant que vous ne bougez pas, les ennemis ne vous remarquent pas."
+    },
+    "corbeau": {
+      "name": "Manteau du corbeau blanc",
+      "line": "Des plumes blanches qui ne prennent jamais la boue.",
+      "effect": "Il arrête un coup reçu dans le dos, puis il lui faut quelques instants."
     }
   },
   "TAINT": {
@@ -4468,5 +4959,11 @@
     "recharge": "Recharge : {n} s",
     "bones": "Os noirs, à usage unique",
     "thumb": "Touchez deux fois du pouce droit pour lancer le sort éclairé."
-  }
+  },
+  "RARITY": [
+    "De fortune",
+    "De métier",
+    "De maître",
+    "De légende"
+  ]
 }

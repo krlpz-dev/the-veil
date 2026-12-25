@@ -149,6 +149,50 @@ def basinet(b):
     plate(t, np.array(rows), 'steel', .006)
     for s in (1, -1): q = np.radians(s * np.linspace(10, 40, 7)); o = np.stack([HEAD[0] + np.sin(q) * .131, np.full(7, 1.668), HEAD[2] + np.cos(q) * .150 + (.046) * np.exp(-(np.degrees(q) / 27) ** 2)], 1); plate(t, np.stack([o + [0, .0075, -.004], o + [0, 0, .003], o - [0, .0075, -.004]]), 'dark', .003); [t.tube(np.array([[s * (.022 + .017 * i), 1.592 - .012 * j, .030 + .128 + .070 - .030 * i], [s * (.022 + .017 * i), 1.592 - .012 * j, .030 + .140 + .070 - .030 * i]]), [.0040, .0040], 'dark', 5) for i in range(2) for j in range(2)]; c = HEAD + lin(s * .118, .045, .02); t.tube(np.array([c, c + lin(s * .016, 0, 0)]), [.019, .013], 'brass', 8)
     plate(t, bowl([1.525, 1.49, 1.45, 1.415], [.118, .132, .160, .188], [.130, .140, .156, .168], [0, 0, -.004, -.012]), 'mail', .004, close=True, k=1.6); return t, 'Head', 'head', 2.2
+# ---- plainer ones, and three of the great helmets
+YS, RX, RZ, ZS = [1.845, 1.825, 1.79, 1.745, 1.69], [.004, .036, .074, .102, .117], [.004, .044, .086, .118, .135], [-.030, -.028, -.020, -.010, -.002]
+def round_head(t, rows=(), row='steel', a0=-180, a1=180, n=25, close=True, k=.8):
+    """a bowl on his head, and what goes on under it: (y, half its width, half its depth, how far back)"""
+    y, x, z, o = ([*l, *(r[i] for r in rows)] for i, l in enumerate((YS, RX, RZ, ZS))); plate(t, bowl(y, x, z, o, n, a0, a1), row, close=close, k=k)
+def cap(b):
+    """boiled leather sewn in four pieces, and its two flaps"""
+    t = Thing(); round_head(t, [(1.665, .120, .138, 0)], 'leather', k=1.4)
+    for s in (1, -1): a = np.linspace(s * 62, s * 118, 7); plate(t, bowl([1.672, 1.63, 1.585, 1.545], [.119, .117, .108, .094], [.128, .124, .114, .098], [0, 0, .004, .010], 7, a[0], a[-1]), 'leather', .006, back='leather', k=1.4)
+    q = np.radians(np.linspace(-90, 90, 13)); P = np.stack([np.stack([.004 + w + 0 * q, 1.69 + .157 * np.cos(q), .028 + .140 * np.sin(q)], 1) for w in (-.008, 0, .008)]); plate(t, P, 'leather', .004, k=1.6); return t, 'Head', 'head', .5
+def skull(b):
+    t = Thing(); round_head(t, [(1.662, .122, .140, 0)]); q = np.radians(np.linspace(-90, 90, 13)); P = np.stack([np.stack([.004 + w + 0 * q, 1.69 + .160 * np.cos(q) + e, .028 + .143 * np.sin(q)], 1) for w, e in ((-.011, -.002), (0, .006), (.011, -.002))]); plate(t, P, 'edge', .004)
+    plate(t, bowl([1.690, 1.676, 1.662], [.122, .126, .125], [.140, .144, .143], [0, 0, 0]), 'edge', .004, close=True); return t, 'Head', 'head', 1.4
+def barbute(b):
+    """one piece of iron, open in front of his eyes and down to his chin"""
+    t = Thing(); round_head(t); plate(t, bowl([1.70, 1.66, 1.61, 1.55, 1.50, 1.465], [.117, .121, .121, .117, .120, .132], [.135, .139, .137, .130, .128, .138], [-.002, 0, 0, 0, -.004, -.010], 27, 34, 326), close=False)
+    for s in (1, -1): a = s * np.linspace(9, 36, 6); plate(t, bowl([1.625, 1.59, 1.54, 1.49, 1.462], [.121, .121, .119, .120, .130], [.146, .150, .146, .142, .144], [0, 0, 0, 0, 0], 6, a[0], a[-1]), 'steel', .005)
+    plate(t, bowl([1.722, 1.706, 1.692], [.118, .122, .123], [.138, .143, .143], [0, 0, 0], 17, -60, 60), 'edge', .005); w = np.linspace(-1, 1, 5); P = np.stack([np.stack([.004 + w * h, np.full(5, y), .030 + z - .010 * w * w], 1) for y, h, z in ((1.71, .016, .140), (1.67, .011, .153), (1.632, .013, .162), (1.618, .006, .163))]); plate(t, P, 'edge', .005); return t, 'Head', 'head', 2.0
+def salade(b):
+    """long behind, low in front, and a slit to see through"""
+    t = Thing(); round_head(t, [(1.655, .124, .144, 0), (1.625, .130, .150, -.004)]); plate(t, bowl([1.64, 1.60, 1.565, 1.545], [.128, .134, .144, .154], [.146, .160, .188, .214], [-.004, -.008, -.014, -.018], 21, 82, 278), 'steel', .006)
+    n = 19; a = np.linspace(-86, 86, n); q = np.radians(a); rows = [np.stack([.004 + np.sin(q) * r, np.full(n, y), .030 + np.cos(q) * (r + .012) + o * np.exp(-(a / 26) ** 2)], 1) for y, r, o in ((1.660, .127, .010), (1.640, .129, .020), (1.605, .127, .026), (1.575, .124, .020))]; plate(t, np.array(rows), 'steel', .006)
+    a = np.linspace(-58, 58, 15); q = np.radians(a); o = np.stack([.004 + np.sin(q) * .131, np.full(15, 1.664), .030 + np.cos(q) * .144 + .012 * np.exp(-(a / 26) ** 2)], 1); plate(t, np.stack([o + [0, .008, -.004], o + [0, 0, .003], o - [0, .007, -.004]]), 'dark', .003); q = np.radians(np.linspace(-80, 86, 13)); P = np.stack([np.stack([.004 + w + 0 * q, 1.69 + .158 * np.cos(q) + e, .028 + .142 * np.sin(q)], 1) for w, e in ((-.010, -.002), (0, .008), (.010, -.002))]); plate(t, P, 'edge', .004); return t, 'Head', 'head', 2.4
+def armet(b):
+    """it closes round his whole head: a comb, a visor in two pieces, and a collar"""
+    t = Thing(); round_head(t, [(1.63, .121, .139, 0), (1.56, .114, .130, 0), (1.505, .104, .118, .002)], n=29); n = 17; a = np.linspace(-80, 80, n); q = np.radians(a); face = lambda l, row: plate(t, np.array([np.stack([.004 + np.sin(q) * r, np.full(n, y), .030 + np.cos(q) * (r + .014) + o * np.exp(-(a / 24) ** 2)], 1) for y, r, o in l]), row, .006)
+    face(((1.735, .117, .006), (1.705, .126, .014), (1.678, .131, .022)), 'steel'); face(((1.658, .131, .026), (1.622, .131, .052), (1.580, .127, .044), (1.535, .118, .022), (1.505, .110, .008)), 'steel'); o = np.stack([.004 + np.sin(q) * .127, np.full(n, 1.668), .030 + np.cos(q) * .140 + .018 * np.exp(-(a / 24) ** 2)], 1); plate(t, np.stack([o + [0, .010, 0], o, o - [0, .010, 0]]), 'dark', .003)
+    q = np.radians(np.linspace(-88, 78, 15)); P = np.stack([np.stack([.004 + w + 0 * q, 1.69 + .157 * np.cos(q) + e, .028 + .141 * np.sin(q)], 1) for w, e in ((-.008, 0), (0, .022), (.008, 0))]); plate(t, P, 'edge', .004)
+    for i in range(4): x = .030 + .013 * i; [t.tube(np.array([[.004 + s * x, 1.612 - .003 * i, .205 - .013 * i], [.004 + s * x, 1.560 - .003 * i, .196 - .013 * i]]), [.0032, .0032], 'dark', 4) for s in (1, -1)]
+    plate(t, bowl([1.515, 1.485, 1.450, 1.425], [.108, .118, .142, .166], [.122, .130, .148, .160], [0, 0, -.004, -.010]), 'steel', .005, close=True); [t.tube(np.array([[.004 + s * .126, 1.672, .036], [.004 + s * .143, 1.672, .036]]), [.017, .011], 'brass', 8) for s in (1, -1)]; return t, 'Head', 'head', 2.6
+def mask(b):
+    """a face of silver, that has nothing to say"""
+    t = Thing(); n = 17; a = np.linspace(-74, 74, n); q = np.radians(a); rows = []
+    for y, r, z, o in ((1.775, .090, .100, 0), (1.745, .104, .122, 0), (1.705, .110, .136, .004), (1.683, .110, .134, .010), (1.655, .109, .134, .020), (1.630, .105, .134, .030), (1.612, .101, .134, .010), (1.590, .095, .134, .013), (1.565, .084, .130, .012), (1.540, .064, .118, .010), (1.525, .040, .104, .004)): rows.append(np.stack([.004 + np.sin(q) * r, np.full(n, y), .030 + np.cos(q) * z + o * np.exp(-(a / 9) ** 2) + .012], 1))
+    plate(t, np.array(rows), 'edge', .005, k=.5)
+    for s in (1, -1): c = np.radians(np.linspace(0, 360, 11)); P = np.stack([np.stack([.004 + s * .040 + np.cos(c) * .019 * f, 1.684 + np.sin(c) * .0085 * f, .030 + .150 - .10 * np.abs(s * .040 + np.cos(c) * .019 * f) ** 1.2 + .002 + 0 * c], 1) for f in (.05, 1)]); plate(t, P, 'dark', .002)
+    return t, 'Head', 'head', .6
+def gorget(b):
+    """what goes round his neck and over the top of his chest"""
+    t = Thing(); plate(t, b.wrap([1.405, 1.375, 1.335, 1.295], -78, 78, [.006, .014, .020, .024], 25, low=lambda a: -.055 * ridge(a, 30), top=lambda a: np.interp(np.abs(a), [0, 28, 60, 78], [1.395, 1.41, 1.41, 1.38])), 'steel', .006); a = np.linspace(-180, 180, 25); q = np.radians(a)
+    for y, h, R in ((1.415, .040, .100), (1.392, .030, .128)): r = np.stack([np.full(25, R) + d for d in (0., .004, .014)]) * (1 - .10 * np.abs(np.sin(q))); plate(t, np.stack([np.sin(q) * r, np.stack([np.full(25, y + h), np.full(25, y + h * .4), np.full(25, y - .012)]), .012 + np.cos(q) * r * .96], 2), 'steel', .005, close=True)
+    return t, 'Spine', 'torso', 1.3
+
+
 def feather(t, o, g, l, w, n, seed=0, row='feather', bend=.16):
     """a plume from o, along g, its flat side towards n"""
     g = norm(np.asarray(g, float)); n = norm(np.asarray(n, float) - g * (np.asarray(n, float) @ g)); s = np.cross(g, n); m = 6; q = np.linspace(0, 1, m); hw = w * np.interp(q, [0, .15, .55, .85, 1], [.25, .8, 1, .7, .05]); c = o + g * (q * l)[:, None] + n * (.10 * l * np.sin(q * 2.2) - bend * l * q ** 2)[:, None]; lo, hi = ROWS[row]; P = np.stack([c - s * hw[:, None], c + n * .004, c + s * hw[:, None]], 1); UV = np.stack(np.broadcast_arrays(((seed * .17) % 1 + q * l * .9)[:, None], lin(lo, (lo + hi) / 2, hi)[None]), 2)
@@ -185,7 +229,8 @@ def plumage(b):
 
 
 MAKE = {'breast': breast, 'fauld': fauld, 'shoulder_l': lambda b: pauldron(b, 0, high=True), 'shoulder_r': lambda b: pauldron(b, 1), 'arm_l': lambda b: vambrace(b, 0), 'arm_r': lambda b: vambrace(b, 1), 'great_l': lambda b: pauldron(b, 0, big=1.18, high=True, lames=5, keel=.07), 'cross': belt, 'knee_l': lambda b: leg(b, 0), 'knee_r': lambda b: leg(b, 1), 'thigh_l': lambda b: thigh(b, 0), 'thigh_r': lambda b: thigh(b, 1),
-        'basinet': basinet, 'wolf': wolf, 'ruff': ruff, 'plumage': plumage}
+        'basinet': basinet, 'wolf': wolf, 'ruff': ruff, 'plumage': plumage,
+        'cap': cap, 'skull': skull, 'barbute': barbute, 'salade': salade, 'armet': armet, 'mask': mask, 'gorget': gorget}
 
 
 def main():

@@ -5,6 +5,7 @@ import { Prints } from './prints.js';
 import { Plate, RATIO } from './plate.js';
 import { outline } from './bag.js';
 import { gauges } from './gauges.js';
+import { nails } from './nails.js';
 import { plate as iron } from './closer.js';
 import { handled, wordsOf } from './stuff.js';
 import { RELICS } from '../data/relics.js';
@@ -21,7 +22,7 @@ import { POOR, WEAPONS } from '../data/weapons.js';
 //     leave(t)       he does not want it
 //   Turned on its side: a thing alone is on the left, its words and the two plates on the right. More: all in one row. When the phone is turned, what is still there is shown again, in its place (turned).
 //   -> 'bag' when he wants to look into his bag first. Else nothing: all of it is settled, or he has had enough
-const INK = [0, 0x7a0c0b0b, 0xc80c0b0b, 0xf00c0b0b], RISE = 0.52, LATE = 0.12, FLASH = 0.09, GO = 0.32, UP = 0.3, TAP = 10, FAR = 74, FLICK = 0.55, WAIT = 0.3, PLATE = 58;          // seconds; css px: a finger that has only touched, one that has thrown; px/ms
+const INK = [0, 0x7a0c0b0b, 0xc80c0b0b, 0xf00c0b0b], RISE = 0.52, LATE = 0.12, FLASH = 0.09, GO = 0.32, UP = 0.3, TAP = 10, FAR = 74, FLICK = 0.55, WAIT = 0.3, PLATE = 58, NAILS = 14;          // seconds; css px: a finger that has only touched, one that has thrown; px/ms
 const PLATED = (t) => (t.kind === 'relic' && t.id in RELICS) || (t.kind === 'weapon' && t.id in WEAPONS && !POOR.includes(t.id));                                                 // somebody has engraved them on a plate of their own
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t), out = (t) => 1 - (1 - t) ** 3;
 
@@ -57,12 +58,12 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
 
   // ---- where they wait. One: as large as it can be, its words under it. More: each weapon on its side on its own line, the rest two by two
   const { dot } = grid, W = ui.vw, top = ui.safe.t + (tight ? 66 : 78), low = ui.vh * (tight ? 0.63 : 0.6), mid = W / 2, all = [], wide = Math.min(W - 16, 420) / 2, word = (t, w, size) => new Word(wordsOf(texts, t).name, { face: 'small', size, seed: t.id.length + 2, width: w });
-  const make = (t, view, x, y, name, under, half) => { const o = { t, view, x, y, name, half, px: x, py: y, vx: 0, vy: 0, size: 0.16, turn: 0, alpha: 0, gain: 1, state: 'in', age: turned ? RISE : -LATE - all.length * 0.1, beat: all.length * 0.9 }; if (name) { name.el.classList.add('at'); name.el.style.cssText = `left:${x}px;top:${under}px;transform:translateX(-50%)`; el.append(name.el); } view.el.style.opacity = 0; el.append(view.el); all.push(o); return o; };
+  const make = (t, view, x, y, name, under, half) => { const o = { t, view, x, y, name, half, px: x, py: y, vx: 0, vy: 0, nail: !one && name ? nails(ui, t, { word: false }) : null, size: 0.16, turn: 0, alpha: 0, gain: 1, state: 'in', age: turned ? RISE : -LATE - all.length * 0.1, beat: all.length * 0.9 }; if (name) { name.el.classList.add('at'); name.el.style.cssText = `left:${x}px;top:${under}px;transform:translateX(-50%)`; el.append(name.el); if (o.nail) { o.nail.set(0); o.nail.el.classList.add('at'); o.nail.el.style.cssText = `left:${x}px;top:${under + name.sheet.h * name.sheet.dot - 1}px;transform:translateX(-50%);opacity:0`; el.append(o.nail.el); } } view.el.style.opacity = 0; el.append(view.el); all.push(o); return o; };
   const words = document.createElement('div'); words.className = 'at told'; el.append(words);
   // Its words, all of them. One thing alone: they come first, and the picture has what is left above his hands. On a small screen what it looks like is not said when that would leave nothing to see of it.
   const under = ui.vh - ui.safe.b - PLATE - (tight ? 34 : 60), box = (t, short) => {
-    const w = wordsOf(texts, t), f = finds(t), o = document.createElement('div'), says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); o.append(s.el); says.push(s); }; o.className = 'said'; if (!short || (!w.effect && !flat)) add(w.line, ''); add(w.effect, 'effect'); if (f?.out && one) add(texts.fill(T.swap, { name: wordsOf(texts, f.out).name }), 'swap');
-    const g = one && gauges(texts, t, f?.out || beside?.(t), !f?.out); if (g) o.append(g); return { el: o, says, g };
+    const w = wordsOf(texts, t), f = finds(t), o = document.createElement('div'), says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); o.append(s.el); says.push(s); }; o.className = 'said'; const nail = one && nails(ui, t); if (nail) o.append(nail.el); if (!short || (!w.effect && !flat)) add(w.line, ''); add(w.effect, 'effect'); if (f?.out && one) add(texts.fill(T.swap, { name: wordsOf(texts, f.out).name }), 'swap');
+    const g = one && gauges(texts, t, f?.out || beside?.(t), !f?.out); if (g) o.append(g); return { el: o, says, g, nail };
   };
   let brief = false; const ends_ = (y) => clamp(y, ui.vh * 0.6, ui.vh - ui.safe.b - PLATE - (tight ? 20 : 48)), high_ = (t, short) => { const b = box(t, short); for (const s of b.says) s.set(1); words.append(b.el); const h = b.el.offsetHeight; b.el.remove(); return h; };
   if (one && flat) {
@@ -77,12 +78,12 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
     const plan = (k, real) => {
       let y = top; const n = Math.round((Math.min(each * 0.72, flat ? 190 : 136) * k) / dot);
       for (const row of rows) {
-        const arm = !flat && row[0].kind === 'weapon', a = arm && prints.d.arms[row[0].id], s = row.map((t) => (arm ? prints.laid(t, (clamp(a.h * 0.72, W * 0.5, Math.min(W * 0.86, 400)) * (0.35 + 0.65 * k)) / dot / a.h) : prints.icon(t, n))), high = Math.max(...s.map((q) => q.h)) * dot, names = row.map((t) => word(t, arm ? W * 0.9 : each - 6, tight ? 24 : 27)), under = Math.max(...names.map((w) => w.sheet.h * w.sheet.dot));
+        const arm = !flat && row[0].kind === 'weapon', a = arm && prints.d.arms[row[0].id], s = row.map((t) => (arm ? prints.laid(t, (clamp(a.h * 0.72, W * 0.5, Math.min(W * 0.86, 400)) * (0.35 + 0.65 * k)) / dot / a.h) : prints.icon(t, n))), high = Math.max(...s.map((q) => q.h)) * dot, names = row.map((t) => word(t, arm ? W * 0.9 : each - 6, tight ? 24 : 27)), under = Math.max(...names.map((w) => w.sheet.h * w.sheet.dot)) + NAILS;
         if (real) row.forEach((t, i) => { const x = mid + (i - (row.length - 1) / 2) * each; make(t, new Print(s[i]), x, y + high / 2, names[i], y + high + 1, arm ? W / 2 : each / 2); }); y += high + under + gap;
       }
       return y;
     };
-    let k = 1, end = plan(1); for (let n = 0; n < 4 && end - top > room; n++) { k = Math.max(0.42, k * ((room / (end - top)) * 0.985)); end = plan(k); } const down = Math.max(0, (room - (end - top)) * 0.45); plan(k, true); for (const o of all) { o.y += down; o.py = o.y; o.name.el.style.top = `${parseFloat(o.name.el.style.top) + down}px`; } words.style.top = `${end + down - gap + 6}px`;
+    let k = 1, end = plan(1); for (let n = 0; n < 4 && end - top > room; n++) { k = Math.max(0.42, k * ((room / (end - top)) * 0.985)); end = plan(k); } const down = Math.max(0, (room - (end - top)) * 0.45); plan(k, true); for (const o of all) { o.y += down; o.py = o.y; for (const e of [o.name.el, o.nail.el]) e.style.top = `${parseFloat(e.style.top) + down}px`; } words.style.top = `${end + down - gap + 6}px`;
   }
 
   // ---- what one can do: two plates of iron, right under what is said of the thing. The gestures do the same.
@@ -94,12 +95,12 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   // ---- its words
   let told = null; const tell = (t, line = null) => {
     if (told?.t === t && !line) return; const old = told; told = null; if (old) clock.run(0.1, (k) => { old.el.style.opacity = 1 - k; }).then(() => old.el.remove()); if (!t) return;
-    const b = line ? { el: Object.assign(document.createElement('div'), { className: 'said' }), says: [new Say(line, 'effect')] } : box(t, brief), { says: lines, g } = b; if (line) b.el.append(lines[0].el); if (g) { g.style.opacity = 0; clock.run(0.3, (k) => { g.style.opacity = k; }, { delay: 0.2 }); } words.append(b.el); told = { t: line ? null : t, el: b.el };
+    const b = line ? { el: Object.assign(document.createElement('div'), { className: 'said' }), says: [new Say(line, 'effect')] } : box(t, brief), { says: lines, g, nail } = b; if (nail) { if (turned) nail.set(1); else nail.drive(); } if (line) b.el.append(lines[0].el); if (g) { g.style.opacity = 0; clock.run(0.3, (k) => { g.style.opacity = k; }, { delay: 0.2 }); } words.append(b.el); told = { t: line ? null : t, el: b.el };
     lines.forEach((s, i) => clock.run(0.34, (k) => s.set(k), { delay: 0.04 + i * 0.1 }));
   };
 
   // ---- what becomes of them
-  const left = () => all.filter((o) => o.state === 'here' || o.state === 'in' || o.state === 'held').length, hide = (o) => { const ink = o.name.ink; clock.run(0.14, (k) => o.name.set(ink * (1 - k))); };
+  const left = () => all.filter((o) => o.state === 'here' || o.state === 'in' || o.state === 'held').length, hide = (o) => { const ink = o.name.ink; clock.run(0.14, (k) => { o.name.set(ink * (1 - k)); if (o.nail) o.nail.el.style.opacity = 1 - k; }); };
   function keeps(o) {
     if (over || !['here', 'held'].includes(o.state)) return; const f = finds(o.t); if (!f) { refuses(o); return; }
     o.state = 'go'; o.t0 = 0; o.place = f.all ? 'bag' : f.place; o.x0 = o.px; o.y0 = o.py; hide(o); ui.buzz(10); handled(ui, o.t, 0.6); if (one) tell(null);
@@ -113,7 +114,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   }
   const settled = () => { if (!over && !all.some((o) => o.state !== 'done')) ends(); };
   function lands(o) {
-    if (keep(o.t) === false) { refuses(o); clock.run(0.2, (k) => o.name.set(k)); return; }
+    if (keep(o.t) === false) { refuses(o); clock.run(0.2, (k) => { o.name.set(k); if (o.nail) o.nail.el.style.opacity = k; }); return; }
     o.state = 'done'; o.view.el.remove(); handled(ui, o.t); ui.buzz(14); if (o.place.startsWith('bag')) bag.bump(1); if (!one) tell(o.t, wordsOf(texts, o.t).line); settled();
   }
 
@@ -124,7 +125,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
     for (const o of all) {
       o.age += dt; if (o.state === 'done' || o.age < 0) continue;
       if (o.state === 'in') {
-        const k = clamp(o.age / RISE), s = out(k); if (!o.seen) { o.seen = true; if (!turned) ui.sound('page_touch', { gain: 0.24, rate: 1.2 + o.beat * 0.07 }); } o.px = a.x + (o.x - a.x) * s; o.py = a.y + (o.y - a.y) * s; o.size = 0.16 + 0.84 * (1 + 1.9 * (k - 1) ** 3 + 0.9 * (k - 1) ** 2); o.alpha = k * 4; o.gain = 1.3 - 0.2 * k; if (k >= 1) { o.state = 'here'; o.size = 1; o.vx = o.vy = 0; o.born = t; if (one) tell(o.t); } pose(o);
+        const k = clamp(o.age / RISE), s = out(k); if (!o.seen) { o.seen = true; if (!turned) ui.sound('page_touch', { gain: 0.24, rate: 1.2 + o.beat * 0.07 }); } o.px = a.x + (o.x - a.x) * s; o.py = a.y + (o.y - a.y) * s; o.size = 0.16 + 0.84 * (1 + 1.9 * (k - 1) ** 3 + 0.9 * (k - 1) ** 2); o.alpha = k * 4; o.gain = 1.3 - 0.2 * k; if (k >= 1) { o.state = 'here'; o.size = 1; o.vx = o.vy = 0; o.born = t; if (one) tell(o.t); else if (o.nail) { if (turned) o.nail.set(1); else o.nail.drive(); } } pose(o);
         if (o.name) o.name.set(clamp((o.age - RISE * 0.5) / 0.36), 1); continue;
       }
       if (o.state === 'go') {
@@ -162,7 +163,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   async function ends(how = null) {
     if (over) return; over = true; finger = null; el.style.pointerEvents = 'none'; tell(null); for (const o of all) if (o.state === 'go') { o.state = 'done'; o.view.el.remove(); if (keep(o.t) !== false && o.place.startsWith('bag')) bag.bump(1); }
     const rest = all.filter((o) => o.state !== 'done' && o.state !== 'up'), a = from(), ink = shown; rest.forEach((o) => { o.x0 = o.px; o.y0 = o.py; o.state = 'done'; });
-    await clock.run(rest.length ? 0.32 : 0.24, (k) => { dark(1 - k); show(ink * (1 - clamp(k * 2))); const s = k * k; for (const o of rest) { o.px = o.x0 + (a.x - o.x0) * s; o.py = o.y0 + (a.y - o.y0) * s; o.size = 1 - 0.85 * s; o.alpha = 1 - s; pose(o); o.name.set(1 - clamp(k * 2.5)); } });
+    await clock.run(rest.length ? 0.32 : 0.24, (k) => { dark(1 - k); show(ink * (1 - clamp(k * 2))); const s = k * k; for (const o of rest) { o.px = o.x0 + (a.x - o.x0) * s; o.py = o.y0 + (a.y - o.y0) * s; o.size = 1 - 0.85 * s; o.alpha = 1 - s; pose(o); o.name.set(1 - clamp(k * 2.5)); if (o.nail) o.nail.el.style.opacity = 1 - clamp(k * 2.5); } });
     el.onclose = null; ui.hangs(false); ui.close(el); answer(how);
   }
   return done;

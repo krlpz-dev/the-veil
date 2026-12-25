@@ -6,6 +6,7 @@ import { SKILL } from '../sandbox/bot.js';
 import { bus } from '../src/core/bus.js';
 import { WEAPONS, blowOf } from '../src/data/weapons.js';
 import { RELICS } from '../src/data/relics.js';
+import { MORE_RELICS } from '../src/data/armoury.js';
 import { DODGE, PACE, PARRY, readLine } from '../src/actors/player.js';
 import { HINT_KEYS, cleanMeta } from '../src/game/meta.js';
 import { offer } from '../src/game/loot.js';
@@ -204,8 +205,21 @@ const each = {
   lunettes(g) { assert.equal(g.ctx.growth.far, 1.1); run(g, 1); assert.ok(Math.abs(g.run.zoom * (g.duel || 1) / g.ctx.stage.cam.zoom - 1.1) < 0.03, `${g.ctx.stage.cam.zoom}`); },
   fibule(g) { const { m } = g.ctx.growth; assert.ok(m.seen === 0.5 && m.sly === 2); },
   chapelet(g) { const { relics, hero } = g.ctx, e = dummy(g, 3), k = () => relics.modsFor(hero, e, {}, false).dmg, was = k(); relics.onKill(e, {}); relics.onKill(e, {}); assert.ok(Math.abs(k() / was - 1.2) < 1e-9); for (let i = 0; i < 30; i++) relics.onKill(e, {}); assert.ok(Math.abs(k() / was - 2) < 1e-9); relics.onZone(); assert.ok(Math.abs(k() - was) < 1e-9); },
+  // those with a name (the weapons and the clothes: legends.test.js)
+  glacial(g) { const e = facing(g), froze = []; const was = e.stun.bind(e); e.stun = (s, k) => { froze.push(k); was(s, k); }; g.ctx.relics.onHurt(0.2, e); assert.ok(froze.includes('freeze') && e.fright > 1); e.fright = 0; e.blow = { locked: true }; froze.length = 0; g.ctx.relics.onHurt(0.2, e); assert.equal(froze.length, 0, 'not in the middle of his blow'); e.blow = null; run(g, 0.1); assert.deepEqual(froze, ['freeze'], 'as soon as it is over'); },
+  masque(g) { const a = facing(g, 3); assert.ok(a.fright > 2); const b = facing(g, 4); assert.ok(!(b.fright > 0), 'only the first'); g.ctx.relics.onZone(); run(g, 0.1); assert.ok(b.fright > 2 || a.fright > 2); },
+  braise(g) { const h = g.ctx.hero, e = dummy(g, 1.6); run(g, 0.1); strike(g, 1); assert.ok(!g.ctx.relics.burning(e)); h.light = 0.2; strike(g, 1); assert.ok(g.ctx.relics.burning(e)); },
+  profondeurs(g) { const h = g.ctx.hero; h.light = 0.2; run(g, 5); assert.ok(Math.abs(h.light - 0.23) < 0.003, `${h.light}`); h.light = 0.498; run(g, 2); assert.equal(h.light, 0.5); h.light = 0.2; facing(g, 5); const was = h.light; run(g, 2); assert.equal(h.light, was, 'not while somebody is after him'); },
+  clef(g) { const count = (on) => { let n = 0; for (let i = 0; i < 60; i++) { const m = { who: 'bag', items: null }; g.run.offered.clear(); if (on) g.ctx.relics.own.add('clef'); else g.ctx.relics.own.delete('clef'); g.run.marks.fills(m); n += m.items.length; } return n; }; assert.ok(count(true) > count(false) + 20); },
+  sablier(g) { const { things, relics } = g.ctx; things.accept({ kind: 'spell', id: 'tear' }); const [t] = g.ctx.magic.known; assert.ok(t); t.wait = 6; relics.onPerfect(); assert.equal(t.wait, 2); relics.onPerfect(); assert.equal(t.wait, 0); },
+  doigt(g) { const { relics, hero } = g.ctx, e = dummy(g, 3, { hp: 10 }), k = () => relics.modsFor(hero, e, {}, false).dmg, was = k(); e.hp = 1.4; assert.ok(Math.abs(k() / was - 3) < 1e-9); },
 };
-for (const id of Object.keys(RELICS)) test('relic: ' + id, () => { const g = empty({ relics: [id] }); assert.ok(each[id], 'no test for ' + id); assert.ok(g.ctx.relics.has(id)); each[id](g); g.dispose(); });
+// Those of which every rule is a number: what it gives is counted, what it covers is covered, and its iron is on him.
+function plain(g, id) {
+  const { gives = {}, guard = {}, iron = [] } = MORE_RELICS[id], { growth, hero, things } = g.ctx, SEG = { torso: 1, head: 2, arms: 3 }; assert.ok(Object.keys(gives).length + Object.keys(guard).length, id);
+  for (const k in gives) if (k === 'room') assert.equal(things.room, 9 + gives.room); else assert.ok(Math.abs(growth.m[k] - gives[k]) < 1e-9, k); for (const k in guard) assert.ok(Math.abs(hero.cloth(SEG[k]) - guard[k]) < 1e-6, `${k} ${hero.cloth(SEG[k])}`); for (const n of iron) assert.ok(hero.body.has(n), n);
+}
+for (const id of Object.keys(RELICS)) test('relic: ' + id, () => { const g = empty({ relics: [id] }), own = each[id] || (MORE_RELICS[id] && !RELICS[id].void && ((o) => plain(o, id))); assert.ok(own, 'no test for ' + id); assert.ok(g.ctx.relics.has(id)); own(g); g.dispose(); });
 
 test('what is offered: never twice in a run, never what one holds', () => {
   const g = empty(), seen = new Set();

@@ -3,7 +3,7 @@ import { GEAR, cutOf } from '../data/wear.js';
 import { load as sheets } from './prints.js';
 
 // The tomb, printed. On its lid, the man as they carved him, in what he really has on, with what he carries in the niches round him. Under the lid the same man, with nothing but a cloth.
-// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py. Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
+// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py, tools/ui_hundred.py (on a second sheet). Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
 //
 //   fit(W, w)              cuts everything for a paper W dots wide and a slab of w
 //   lay(at, away)          puts each thing in its place, except those that are in the air. What he wears is on him
@@ -23,7 +23,7 @@ const LEFT = new Set([3, 4, 7, 8]), cutsOf = (o) => CUTS[o.part === 'arm' || o.p
 
 let kept = null;
 const load = (base) => kept || (kept = (async () => {
-  const [d, tomb, cloth, s] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), sheets(base)]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, cloth, ...s, sheet: s.d, d };
+  const [d, tomb, cloth, more, s] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), image(base + 'dress_b.webp'), sheets(base)]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, cloth: [cloth, more], ...s, sheet: s.d, d };
 })().catch((e) => { kept = null; throw e; }));
 
 export class Slab {
@@ -52,8 +52,8 @@ export class Slab {
   // Its own engraving, or that of what is cut like it.
   cut(id) { return this.d.dress[id] ? id : ALIKE[id] || cutOf(id); }
   put(g, name, night = false) {
-    const q = this.d.dress[name]; if (!q) return; if (!night) { g.drawImage(this.cloth, q[0], q[1], q[2], q[3], q[4], q[5], q[2], q[3]); return; }
-    const c = document.createElement('canvas'), o = c.getContext('2d'); c.width = q[2]; c.height = q[3]; o.drawImage(this.cloth, q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); o.globalCompositeOperation = 'source-atop'; o.fillStyle = 'rgba(0,0,0,.52)'; o.fillRect(0, 0, q[2], q[3]); g.drawImage(c, q[4], q[5]);
+    const q = this.d.dress[name], cloth = q && this.cloth[q[6] || 0]; if (!cloth) return; if (!night) { g.drawImage(cloth, q[0], q[1], q[2], q[3], q[4], q[5], q[2], q[3]); return; }
+    const c = document.createElement('canvas'), o = c.getContext('2d'); c.width = q[2]; c.height = q[3]; o.drawImage(cloth, q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); o.globalCompositeOperation = 'source-atop'; o.fillStyle = 'rgba(0,0,0,.52)'; o.fillRect(0, 0, q[2], q[3]); g.drawImage(c, q[4], q[5]);
   }
   // The shape of what he has there, as large as the lid. Nothing on his shoulders: where it would be.
   mask(p) {

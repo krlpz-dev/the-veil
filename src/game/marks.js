@@ -22,6 +22,7 @@ const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9, chest: 
 const reach = (m) => Math.max(NEAR[m.kind], m.reach || 0);                      // one can stop farther from some of them: there is a fire between them and him (meets.js)
 const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.4, rest: 0.25, chest: 0.3, stash: 0.12, trader: 0.3, meet: 0.3, casket: 0.2, bell: 0.35, crown: 0.35, candle: 0.2, duel: 0.35, heap: 0.3, rope: 0.9, purse: 0.4, chains: 0.3, moor: 1, winch: 0.4 };
 const SEES = { stash: 6.5 }, FAR = 11, HERE = 3.4;                               // metres: from where he begins to see that something lies there; the same for the pockets of the dead and what they were holding
+const KEY = 0.6;                                                                    // how often the key to the last door finds one more thing
 const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
 const FINGER = 92, OVER = 1.5, WALKS = 3.4, AFAR = 6.5;                                    // css px round what is touched; metres: he stands over a dead man; he goes there by himself; and to a fire
 const V = new Float32Array(3);
@@ -89,7 +90,7 @@ export class Marks {
     if (m.who === 'seau') { m.items = [remedy(run.rng)]; if (run.rng.chance(0.5)) m.items.push(remedy(run.rng)); return; }
     if (m.who === 'corde') { m.items = offer(run, 4, { weapon: 0.5 }); m.coins = HOLD[0] + Math.floor(run.rng.next() * HOLD[1]); return; }
     if (m.who === 'plateau') { m.items = given(run, 8); this.ctx.bus.emit('deed', { of: 'plateau' }); return; }
-    const all = (m.who === 'chest' ? ['hoard', 'bag'] : [m.who]).map((who) => pocket(run, who)).filter(Boolean); m.items = all.filter((t) => t.kind); m.coins = all.reduce((n, t) => n + (t.coins || 0), m.who === 'chest' ? 3 : 0);
+    const all = (m.who === 'chest' ? ['hoard', 'bag'] : [m.who]).map((who) => pocket(run, who)).filter(Boolean); m.items = all.filter((t) => t.kind); if (this.ctx.relics?.has('clef') && run.rng.chance(KEY)) m.items.push(...offer(run, 1)); m.coins = all.reduce((n, t) => n + (t.coins || 0), m.who === 'chest' ? 3 : 0);
   }
   // It has been emptied: the clothes are gone, the stones have been pushed aside.
   spent(m) { if (!m.sprite || m.kind !== 'stash') return; if (m.who === 'cairn') { m.sprite.id = 'rubble_b'; m.sprite.s = 0.62; } else m.sprite.remove(); m.sprite = null; }

@@ -1,4 +1,5 @@
-import { CHAPTERS, PAGES } from '../data/book.js';
+import { CHAPTERS, PAGES, thingOf } from '../data/book.js';
+import { nails } from './nails.js';
 import { FEATS, KINS } from '../data/feats.js';
 import { metres } from '../game/tally.js';
 import { LONGEST, profile as mine } from '../game/profile.js';
@@ -109,7 +110,7 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   }
   // One thing: its picture and its name, or the ink over both.
   function cell(leaf, c, e, x, y, w, h, high) {
-    const state = profile.state(e), wet = state && profile.p.fresh.includes(e.key), b = make('button', 'cell5' + (!state ? ' black5' : wet ? ' wet5' : ''), `left:${x}px;top:${y}px;width:${w}px;height:${h + high}px`), art = make('div', 'art5', `height:${h}px`), name = make('div', 'name5', `height:${high - 7}px`), of = e.jewel ? 'thing' : c.of, seed = seedOf(e.key), blot = !state || wet ? new Blot(w, h, seed) : null; b.dataset.key = e.key; b.append(art, name); leaf.append(b);
+    const state = profile.state(e), wet = state && profile.p.fresh.includes(e.key), b = make('button', 'cell5' + (!state ? ' black5' : wet ? ' wet5' : ''), `left:${x}px;top:${y}px;width:${w}px;height:${h + high}px`), art = make('div', 'art5', `height:${h}px`), name = make('div', 'name5', `height:${high - 7}px`), of = e.jewel ? 'thing' : c.of, seed = seedOf(e.key), blot = !state || wet ? new Blot(w, h, seed) : null; b.dataset.key = e.key; b.append(art, name); leaf.append(b); const thing = state && thingOf(c.id, e); if (thing) { const n = nails(ui, thing, { word: false }).el; n.classList.add('nails5'); b.append(n); }
     const says = () => { name.replaceChildren(state && !(wet && blot.ink > 0.5) ? e.T.name : scratch(w * (0.55 + hash(seed, 1, 1) * 0.35), seed)); }; says(); if (blot) art.append(blot.draw(1).el);
     pictureOf(ui, e, of).then((a) => { if (state) { const full = c.big || of === 'card', p = full ? copy(a, w, h) : leans(a, w - 14, h - 12); if (full) { p.style.width = `${w}px`; p.style.height = `${h}px`; p.style.objectFit = 'cover'; } if (state === 'seen') p.className = 'dim5'; art.prepend(p); } blot?.under(c.big || of === 'card' ? a : leans(a, w - 14, h - 12)); });
     button(b, () => (state ? looks(c, e, of, b, art) : shakes(b)), state ? e.T.name : T.unknown);
@@ -121,7 +122,7 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   async function looks(c, e, of, b, art) {
     if (near) return; const token = (near = {}), r = art.getBoundingClientRect(), R = el.getBoundingClientRect(), t = e.T, had = profile.state(e) === 'found', n = c.of === 'foe' ? profile.sum('kill.' + e.id) : 0; ui.sound('page_touch', { gain: 0.35, rate: 1.2 }); ui.buzz(6);
     const a = await pictureOf(ui, e, of); if (over) return; const big = c.of !== 'thing' && c.of !== 'spell';
-    const n_ = await closer(ui, el, { art: copy(a, 100, 100), from: { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height }, lying: a.width > a.height * 1.6 && !big, name: t.name, lines: [[t.line || '', ''], [t.effect || t.effects?.[0] || '', 'effect'], [n ? `${T.fallen} : ${n}` : '', 'note'], [had ? texts.fill(T.found, { date: day(ui, profile.p.found[e.key]) }) : T.appeared, 'note']], ways: [], back: () => { near = null; } }); if (near === token) near = n_;
+    const n_ = await closer(ui, el, { art: copy(a, 100, 100), from: { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height }, lying: a.width > a.height * 1.6 && !big, name: t.name, rare: thingOf(c.id, e), lines: [[t.line || '', ''], [t.effect || t.effects?.[0] || '', 'effect'], [n ? `${T.fallen} : ${n}` : '', 'note'], [had ? texts.fill(T.found, { date: day(ui, profile.p.found[e.key]) }) : T.appeared, 'note']], ways: [], back: () => { near = null; } }); if (near === token) near = n_;
   }
   function deed(leaf, id, y) {
     const f = FEATS[id], t = texts.FEATS[id], at_ = profile.p.done[id], [v, n] = profile.along(id), row = make('div', 'deed5' + (at_ ? '' : ' not5'), `left:${PAD}px;width:${cw}px;top:${y}px`), m = new Mark(f.icon, { base: ui.base }).set(1, !at_), box = make('div', '', 'flex:none;width:62px;height:62px'), say = make('div'); box.append(m.canvas);

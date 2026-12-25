@@ -1,3 +1,5 @@
+import { MORE_RELICS } from './armoury.js';
+
 // Objects you can carry. The words are in texts.en.js, the effects are applied by src/game/relics.js.
 // on: the part of the body it is worn on. weight: what it costs to have it with you, worn or not.
 // gives: numbers of his that it multiplies, or adds to (src/game/growth.js). guard: what it keeps away from the flesh, as a garment does (wear.js). iron: what one sees of it on him (gear.json).
@@ -50,4 +52,5 @@ export const RELICS = {
   fibule: { on: 'belt', weight: 0, gives: { seen: 0.5, sly: 2 }, void: 1.5, alone: true, corrupt: true },
   chapelet: { on: 'belt', weight: 0, void: 1.5, alone: true, corrupt: true },
   coupe: { on: 'belt', weight: 1, gives: { light: 2 }, void: 1 },
+  ...MORE_RELICS,
 };
