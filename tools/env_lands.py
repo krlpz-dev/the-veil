@@ -239,7 +239,7 @@ LANDS = {
     'camp': dict(
         sheets={'camp_bits': (4, 3, ['spears', 'arrows', 'mantlet', 'banner_tall', 'cot', 'table_tools', 'wheel_off', 'arrow_rack', 'shields', 'drum', 'arrow_barrel', 'bandage_post']),
                 'tents': (2, 2, ['tent_square', 'tent_round', 'tent_shut', 'tent_long']), 'tents2': (2, 2, ['tent_small', 'tent_torn', 'spiked_log', 'stake_row']),
-                'trebuchet': (1, 1, ['trebuchet']), 'cart': (1, 1, ['cart_dead'])},
+                'trebuchet': (1, 1, ['trebuchet']), 'cart': (1, 1, ['cart_dead']), 'cart_flap': (1, 1, ['cart_flap'])},
         items={
             'spears': dict(w=1.6, a=(.62, .97), m='wood', lum=.24, sat=.5, keep=.2, cut=0, solid=0, cast=.1, h=2.0),
             'arrows': dict(w=.4, a=(.5, .975), m='wood', lum=.25, sat=.4, keep=.2, cut=0, solid=0, cast=.05, h=.85),
@@ -263,6 +263,7 @@ LANDS = {
             'stake_row': dict(w=3.3, a=(.5, .8), m='wood', lum=.21, sat=.5, keep=.2, cut=0, solid=.3, cast=.1, h=1.7, base=[(.0, .74), (.2, .77), (.8, .93), (1, .9)]),
             'trebuchet': dict(w=5.2, a=(.56, .985), m='wood', lum=.19, sat=.5, cut=3, solid=.5, cast=.4, h=5.2, base=[(.0, .72), (.56, .985), (1, .8)]),
             'cart_dead': dict(w=4.4, a=(.42, .97), m='wood', lum=.2, sat=.5, cut=3, solid=.6, cast=.6, h=2.9, base=[(.0, .72), (.1, .8), (.4, .985), (.8, .76), (.95, .74), (1, .7)]),
+            'cart_flap': dict(w=1.33, a=(.5, .985), m='cloth', lum=.17, sat=.45, cut=2, solid=0, cast=0, h=1.2),
         }),
     # The park of the nobles. What is straight there is the hedges, which are walls (data/biomes.js): these are what stands along them.
     'domaine': dict(
