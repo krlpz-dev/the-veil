@@ -26,7 +26,7 @@ export const TEN = {
 const ARMS = {
   // The axe of the scaffold (src/game/scaffold.js) and the hammer of the apprentice (src/game/hammer.js).
   supplice: { ...AXE, weight: 1.75, truth: { type: 'low' }, dmg: 1.1, crit: 2.5, size: 1.45, wind: 0.29, rest: [0.25, 0.34, 0.5], breath: 1.42, lasts: 190, splits: 0.55, saws: true, worth: 38 },
-  masse_apprenti: { ...AXE, weight: 2.4, truth: { type: 'head' }, dmg: 1.42, crit: 1.8, size: 1.7, wind: 0.38, rest: [0.34, 0.46, 0.66], breath: 1.75, lasts: 300, splits: 0.45, dull: true, fells: 'load', push: 2, tolls: [3, 0.7], worth: 40 },
+  masse_apprenti: { ...AXE, weight: 2.4, truth: { type: 'head' }, dmg: 1.42, crit: 1.8, size: 1.7, wind: 0.3, rest: [0.26, 0.36, 0.52], breath: 1.45, lasts: 300, splits: 0.45, dull: true, fells: 'load', push: 2, tolls: [3, 0.7], worth: 40 },
   besogne: { ...HALF, dmg: 0.72, weight: 1.15, breath: 1.02, gives: { window: 1.3 } },
   patience: { ...HALF, breath: 0.8, gives: { window: 1.3 } },
   dette: { ...HALF, dmg: 0.72, weight: 1.05, wind: 0.145, rest: [0.112, 0.152, 0.235] },
