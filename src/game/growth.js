@@ -1,6 +1,7 @@
 import { LIT } from '../data/spells.js';
 import { ACTIVES, CARDS, LUCK, SETS, STEPS } from '../data/cards.js';
 import { DEEDS, RANK, SKILLS, bar, need } from '../data/skills.js';
+import { SURVIVORS } from '../data/survivors.js';
 import { heft } from '../data/weapons.js';
 import { wrapPi, yawOf } from '../core/mathx.js';
 import { inherit } from './keep.js';
@@ -29,7 +30,7 @@ export class Growth {
   reset(from = inherit()) {
     const zero = () => Object.fromEntries(SKILLS.map((p) => [p, 0]));
     this.n = { ...zero(), ...from.skills }; this.part = zero(); this.trend = zero(); this.cards = new Map(Object.entries(from.cards || {}));
-    this.level = from.level || 0; this.xp = 0; this.owed = 0; this.dry = 0; this.choices = null;
+    this.who = null; this.level = from.level || 0; this.xp = 0; this.owed = 0; this.dry = 0; this.choices = null;
     this.free = 0; this.low = false; this.hard = 0; this.sure = 0; this.gone = 0; this.next = 0; this.dolls = 1; this.row = 0; this.rowT = 0; this.told = { how: '', t: 0 }; this.waits = {}; this.grudges = new WeakSet();
     this.cuts = 0; this.rage = 0; this.hot = 0; this.runs = 0; this.shut = 0; this.away = 0; this.was = this.on = null; this.row_on = 0; this.poison = []; this.rammed = new Set(); this.rolls = Math.random;
     this.count();
@@ -45,11 +46,14 @@ export class Growth {
   // Those he uses with his thumb, in the order he took them.
   get actives() { return [...this.cards.keys()].filter((id) => CARDS[id].cool); }
 
+  // Who he was (src/data/survivors.js): what it gives him, what it costs him. who: null for whoever has nothing of his own.
+  get self() { return SURVIVORS[this.who] || SURVIVORS.vagabond; }
+
   // Everything that multiplies or adds, once and for all until the next card.
   count() {
     const m = (this.m = { ...ONE, ...NONE }), put = (t) => { for (const k in t) if (k in ONE) m[k] *= t[k]; else if (k in NONE) m[k] += t[k]; };
     for (const id of this.cards.keys()) put(this.tier(id)); for (const of of SKILLS) { const k = this.set(of); if (k) put(SETS[of][k - 1]); }
-    for (const t of this.ctx.relics.gifts || []) put(t);                                                                                                       // and what he has on him
+    put(this.self.gives); for (const t of this.ctx.relics.gifts || []) put(t);                                                                                                       // and what he has on him
     const g = this.tier('ghost'), n = this.held('stealth'); if (g) { m.seen *= g.each ** n; m.aside *= g.each ** n; } this.ctx.relics.apply();
   }
 

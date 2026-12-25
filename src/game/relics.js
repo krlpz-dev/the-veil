@@ -44,7 +44,7 @@ export class Relics {
 
   // The rules that are simply true as long as you wear the thing, over what your body has become (growth.js).
   apply() {
-    const h = this.ctx.hero, g = this.ctx.growth, k = (path) => (g ? g.factor(path) : 1); let max = 1;
+    const h = this.ctx.hero, g = this.ctx.growth, k = (path) => (g ? g.factor(path) : 1); let max = 1 + (g?.self?.light || 0);
     for (const id of this.own) max += RELICS[id].light || 0;
     this.maxLight = max = Math.max(0.2, max - (this.ctx.wounds?.less ?? 0) + (this.more || 0));                                                                 // what is open on him (wounds.js)
     if (!h) return;

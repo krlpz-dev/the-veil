@@ -21,6 +21,7 @@ const CSS = `
 .veil .epitaph{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .veil .sum{width:min(296px,78vw);margin-top:10px;font-size:21px;line-height:1.2;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c}
 .veil .sum div{display:flex;align-items:baseline;padding:4px 0}
+.veil .sum .next{margin-top:9px}.veil .sum .next,.veil .sum .next~div{color:#e6dcc2}.veil .sum .next dt,.veil .sum .next~div dt{color:#8ba497}
 .veil .sum dt{color:#a59e89}
 .veil .sum i{flex:1;margin:0 9px;height:2px;align-self:flex-end;margin-bottom:7px;background:repeating-linear-gradient(90deg,#617c71 0 1.5px,transparent 1.5px 7px);opacity:.75}
 .veil .sum dd{font-variant-numeric:tabular-nums lining-nums}
@@ -173,6 +174,13 @@ const CSS = `
 .veil .thumb .dots{position:relative}
 .veil .peek{position:absolute;left:50%;top:0;width:92px;height:calc(84px + var(--t));margin-left:-46px;pointer-events:auto;touch-action:none}
 .veil .peek .dots{position:absolute;left:50%;top:calc(var(--t) + 14px);transform:translateX(-50%)}
+.veil .sleeper{position:absolute;padding:0;text-align:left;color:#cfc6ae;touch-action:manipulation}
+.veil .sleeper>.dots{position:absolute;left:0;top:0;will-change:transform}
+.veil .sleeper .words{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:9px;pointer-events:none}
+.veil .sleeper .word{align-self:flex-start;margin-left:-3px}
+.veil .sleeper .ink{margin:0;align-self:flex-start;text-align:left;font-size:19px;line-height:1.22}
+.veil .sleeper .lack{color:#8ba497}
+.veil.flat .sleeper .ink{font-size:17px}
 .veil .card{position:absolute;padding:0;text-align:left;color:#cfc6ae;will-change:transform,opacity}
 .veil .card:not(.rare){z-index:1}
 .veil .card>.dots{position:relative}

@@ -1,4 +1,4 @@
-import { CHAPTERS, PAGES, thingOf } from '../data/book.js';
+import { CHAPTERS, PAGES, entry, thingOf } from '../data/book.js';
 import { nails } from './nails.js';
 import { FEATS, KINS } from '../data/feats.js';
 import { metres } from '../game/tally.js';
@@ -8,6 +8,8 @@ import { varies } from '../data/weapons.js';
 import { closer } from './closer.js';
 import { copy, engraved, engraving, ink, picture } from './fine.js';
 import { official } from './gate.js';
+import { engravedMan, wearing } from './effigy.js';
+import { SURVIVORS } from '../data/survivors.js';
 import { Mark, Sign24 } from './marks.js';
 import { INKED, Sheet, grid, hash, image, inkOrder, level, noise, spent } from './press.js';
 import { Bend, opened, quill, tomeOf } from './tome.js';
@@ -55,7 +57,7 @@ function leans(a, w, h) {
 const rankless = (of, e) => { const t = thingOf(of, e); return t?.kind === 'weapon' && varies(t.id) ? null : t; };
 const seedOf = (key) => [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
 // The picture of a page, as it is looked at: a canvas.
-export const pictureOf = (ui, e, of) => (of === 'card' ? engraving(ui, e.art) : e.art && of !== 'thing' ? engraved(ui, e.art) : picture(ui, thing(e.id)));
+export const pictureOf = (ui, e, of) => (of === 'survivor' ? engravedMan(ui, e.id, wearing(e.id)) : of === 'card' ? engraving(ui, e.art) : e.art && of !== 'thing' ? engraved(ui, e.art) : picture(ui, thing(e.id)));
 
 // The way in: a small picture in a corner of `el`, with a dot on it when there are pages he has not looked at.   b.ink(0..1)
 export function door(ui, el, { icon = 'book', css = '', at, wide = false } = {}) {
@@ -78,7 +80,7 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   const button = (el_, fn, label) => { el_.type = 'button'; if (label) el_.setAttribute('aria-label', label); el_.onlit = (on) => el_.classList.toggle('lit', on); ui.tap(el_, () => { if (!drag?.far && !near && !over) fn(); }, { sound: null }); return el_; };
 
   // ---- the pages: what is on each, and how it is drawn when one comes to it
-  const PARTS = { me: 'me', table: 'table', people: 'people', foes: 'foes', beasts: 'foes', bosses: 'foes', arms: 'arms', gear: 'arms', relics: 'relics', jewels: 'relics', items: 'relics', spells: 'spells', bones: 'spells', cards: 'spells', feats: 'feats' }, partOf = (id) => PARTS[id] || (id.startsWith('kin ') ? 'feats' : 'places');
+  const PARTS = { me: 'me', table: 'table', people: 'people', survivors: 'people', foes: 'foes', beasts: 'foes', bosses: 'foes', arms: 'arms', gear: 'arms', relics: 'relics', jewels: 'relics', items: 'relics', spells: 'spells', bones: 'spells', cards: 'spells', feats: 'feats' }, partOf = (id) => PARTS[id] || (id.startsWith('kin ') ? 'feats' : 'places');
   const pages = [], part_ = [], where = {}, add = (id, draw) => { where[id] ??= pages.length; pages.push(draw); part_.push(partOf(id)); }, chunk = (list, n) => { const out = []; n = Math.max(1, n); for (let i = 0; i < list.length; i += n) out.push(list.slice(i, i + n)); return out; };
   add('me', me); const HIGH = tight ? 33 : 35.5, lines = Math.floor(ch / HIGH), rows = [...CHAPTERS.map((c) => [T.chapters[c.id], c.id, () => [profile.written(c.id), c.list.length], () => profile.p.fresh.some((k) => k.startsWith(c.id + '.'))])], kins = KINS, byKin = Object.fromEntries(kins.map((k) => [k, Object.keys(FEATS).filter((id) => FEATS[id].kin === k)]));
   for (const part of chunk(rows, lines)) add('table', (leaf) => table(leaf, T.contents, counts(profile.written(), PAGES), part)); for (const part of chunk(kins.map((k) => [T.kins[k], 'kin ' + k, () => [byKin[k].filter((id) => profile.has(id)).length, byKin[k].length]]), lines)) add('feats', (leaf) => table(leaf, T.feats, counts(Object.keys(profile.p.done).filter((id) => FEATS[id]).length, Object.keys(FEATS).length), part));
@@ -121,11 +123,13 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
     return { shown() { if (!wet || !blot.el.isConnected) return; profile.looked(e.key); let said = false; const dries = clock.run(ui.still ? 0.05 : DRY, (k) => { blot.draw(1 - k); if (k > 0.5 && !said) { said = true; says(); } }, { delay: 0.25 }); dries.then(() => { blot.el.remove(); b.classList.remove('wet5'); }); } };
   }
   const shakes = (b) => { ui.sound('page_touch', { gain: 0.2, rate: 0.6 }); clock.run(0.22, (k) => { b.style.transform = k < 1 ? `translateX(${(Math.sin(k * 18) * 2.5 * (1 - k)).toFixed(1)}px)` : ''; }); };
+  // What a survivor waits for, and how far along that is.
+  const waits = (id) => { const { deed, page } = SURVIVORS[id].opens || {}, [v, n] = profile.near(id), name = deed ? texts.FEATS[deed].name : page && entry(page).T.name; return name ? texts.fill(texts.SURVIVORS.opens, { name }) + (n > 1 ? `, ${counts(v, n)}` : '') : ''; };
   // From nearer: its words, what it does, when it was found.
   async function looks(c, e, of, b, art) {
     if (near) return; const token = (near = {}), r = art.getBoundingClientRect(), R = el.getBoundingClientRect(), t = e.T, had = profile.state(e) === 'found', n = c.of === 'foe' ? profile.sum('kill.' + e.id) : 0; ui.sound('page_touch', { gain: 0.35, rate: 1.2 }); ui.buzz(6);
     const a = await pictureOf(ui, e, of); if (over) return; const big = c.of !== 'thing' && c.of !== 'spell';
-    const n_ = await closer(ui, el, { art: copy(a, 100, 100), from: { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height }, lying: a.width > a.height * 1.6 && !big, name: t.name, rare: rankless(c.id, e), lines: [[t.line || '', ''], [t.effect || t.effects?.[0] || '', 'effect'], [n ? `${T.fallen} : ${n}` : '', 'note'], [had ? texts.fill(T.found, { date: day(ui, profile.p.found[e.key]) }) : T.appeared, 'note']], ways: [], back: () => { near = null; } }); if (near === token) near = n_;
+    const n_ = await closer(ui, el, { art: copy(a, 100, 100), from: { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height }, lying: a.width > a.height * 1.6 && !big, name: t.name, rare: rankless(c.id, e), lines: [[t.line || '', ''], [t.effect || t.effects?.[0] || '', 'effect'], [n ? `${T.fallen} : ${n}` : '', 'note'], [had ? texts.fill(c.of === 'survivor' ? texts.SURVIVORS.woke : T.found, { date: day(ui, profile.p.found[e.key]) }) : c.of === 'survivor' ? waits(e.id) : T.appeared, 'note']], ways: [], back: () => { near = null; } }); if (near === token) near = n_;
   }
   function deed(leaf, id, y) {
     const f = FEATS[id], t = texts.FEATS[id], at_ = profile.p.done[id], [v, n] = profile.along(id), row = make('div', 'deed5' + (at_ ? '' : ' not5'), `left:${PAD}px;width:${cw}px;top:${y}px`), m = new Mark(f.icon, { base: ui.base }).set(1, !at_), box = make('div', '', 'flex:none;width:62px;height:62px'), say = make('div'); box.append(m.canvas);

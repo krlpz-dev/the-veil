@@ -5965,7 +5965,8 @@
       "cards": "Cards",
       "erudits": "The Flame",
       "camp": "The Last Camp",
-      "domaine": "The Domain"
+      "domaine": "The Domain",
+      "survivors": "Survivors"
     },
     "kins": {
       "combat": "Combat",
@@ -6330,5 +6331,52 @@
       },
       "out": "Somebody has come into the maze."
     }
+  },
+  "SURVIVORS": {
+    "ask": "Choose a survivor",
+    "opens": "Wakes after: {name}",
+    "vagabond": {
+      "name": "Vagrant",
+      "gift": "A weapon and clothes left to chance.",
+      "lack": ""
+    },
+    "chasseur": {
+      "name": "Hunter",
+      "gift": "Enemies see him from less far away.",
+      "lack": "He has less life."
+    },
+    "fossoyeur": {
+      "name": "Gravedigger",
+      "gift": "He spots hidden things from farther away.",
+      "lack": "His spade wears out quickly."
+    },
+    "moine": {
+      "name": "Monk",
+      "gift": "Remedies give him more life back.",
+      "lack": "He refuses the black pages."
+    },
+    "soldat": {
+      "name": "Soldier",
+      "gift": "A bastard sword and a mail shirt.",
+      "lack": "Enemies notice him from farther away."
+    },
+    "erudit": {
+      "name": "Scholar",
+      "gift": "He already knows a spell.",
+      "lack": "He has already lost a part of his mind."
+    },
+    "noble": {
+      "name": "Fallen Noble",
+      "gift": "His purse is full.",
+      "lack": "He runs out of breath quickly."
+    },
+    "forgeron": {
+      "name": "Blacksmith",
+      "gift": "His weapons wear out half as fast.",
+      "lack": "He strikes more slowly."
+    },
+    "refuses": "He refuses to read this page.",
+    "opened": "Survivor awake",
+    "woke": "Awake since {date}"
   }
 }

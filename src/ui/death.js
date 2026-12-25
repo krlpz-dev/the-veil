@@ -5,9 +5,12 @@ import { maskInk } from './press.js';
 // One line says that he is dead, and under it what this life comes to: names on the left, figures on the right, no sentence. The picture stays behind it: he lies there, in what is left of his light.
 //
 //   await ui.death({ walked, time, places, kills, parries, coins, pages })   metres, seconds, and plain numbers (pages: what he has found that was not in the grimoire yet, left out when there is none). Resolves with 'again', or with 'title' for whoever goes back to the first screen. The grimoire opens over it, and leaves it as it was.
+//     woken, near    who may get up from now on (ids of survivors.js), and the deed this life has brought closest: { id, v, n }. Two lines at most, under the others
 //   ui.gone()                           there is nobody on the ground any more: the line is put in the past
 
 const ROWS = [['walked', metres], ['time', clockOf], ['places', Math.round], ['kills', Math.round], ['parries', Math.round], ['coins', Math.round], ['pages', Math.round]], ROW = 0.16, COUNTS = 0.7;
+
+const line2 = () => { const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); row.append(dt, document.createElement('i'), dd); return { row, dt, dd }; };
 
 export async function death(ui, life = {}) {
   const { clock, texts } = ui, T = texts.DEATH, el = ui.open('death'), tight = ui.vh < 700;
@@ -15,10 +18,13 @@ export async function death(ui, life = {}) {
   await ui.letters; if (ui.screen !== el) return;
 
   // ---- the line, high in the picture: he lies in the middle of it
-  const head = document.createElement('div'), sum = document.createElement('dl'); sum.className = 'sum'; head.className = 'epitaph'; el.classList.add('split'); if (!ui.flat) head.style.top = `calc(${tight ? 9 : 13}% + var(--t))`; const wide = Math.min(ui.vw, ui.vh * 1.1); el.append(head);
+  const head = document.createElement('div'), sum = document.createElement('dl'); sum.className = 'sum'; head.className = 'epitaph'; el.classList.add('split'); if (!ui.flat) head.style.top = `calc(${tight || (life.woken?.length && life.near) ? 8 : 12}% + var(--t))`; const wide = Math.min(ui.vw, ui.vh * 1.1); el.append(head);
   const carve = (text, seed) => new Word(text, { face: 'big', size: tight ? 50 : 57, seed, width: wide - 36, worn: 0.5 }); let line = carve(T.here, 5);
   head.append(line.el, sum); head.setAttribute('role', 'status'); head.setAttribute('aria-label', T.here);
   const rows = ROWS.filter(([key]) => key !== 'pages' || life.pages).map(([key, say]) => { const a = document.createElement('dt'), dots = document.createElement('i'), b = document.createElement('dd'), row = document.createElement('div'); a.textContent = key === 'pages' ? texts.BOOK.pages : T[key]; b.textContent = say(life[key] || 0); row.append(a, dots, b); sum.append(row); maskInk(row, 0); return { row, b, say, n: life[key] || 0 }; });
+  // What comes next: who has woken in the meantime, and the deed that is not far any more.
+  const next = [...(life.woken || []).map((id) => [texts.SURVIVORS.opened, texts.SURVIVORS[id].name]), ...(life.near ? [[texts.FEATS[life.near.id].name, `${life.near.v} / ${life.near.n}`]] : [])].slice(0, 2);
+  next.forEach(([a, c], i) => { const { row, dt, dd } = line2(); dt.textContent = a; dd.textContent = c; if (!i) row.classList.add('next'); sum.append(row); maskInk(row, 0); clock.run(0.4, (k) => maskInk(row, k), { delay: 0.8 + (rows.length + 1 + i) * ROW }); });
   clock.run(1, (k) => line.set(k, 0.95)); rows.forEach(({ row, b, say, n }, i) => {                                        // the figures run up to what they are
     clock.run(0.3, (k) => maskInk(row, k), { delay: 0.8 + i * ROW }); if (n > 0) { b.textContent = say(0); clock.run(COUNTS, (k) => { b.textContent = say(k >= 1 ? n : n * (1 - (1 - k) ** 3)); }, { delay: 0.8 + i * ROW }); }
   });

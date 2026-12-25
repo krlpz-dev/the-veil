@@ -8,6 +8,7 @@
 //   tops               { step: 5 }: the best of them
 import { FEATS } from '../data/feats.js';
 import { CHAPTERS, entry } from '../data/book.js';
+import { ALL as SLEEPERS, FIRST, near, wakes } from '../data/survivors.js';
 import { JEWELS } from '../data/jewels.js';
 import { loadMeta } from './meta.js';
 
@@ -38,7 +39,7 @@ export class Profile {
   constructor(store = box(), clock = () => Date.now()) { this.store = store; this.clock = clock; this.ears = new Set(); this.read(); }
   read() {
     let raw = null; try { raw = JSON.parse(this.store.getItem(KEY)); } catch { /* nothing has been kept */ }
-    this.p = raw ? cleanProfile(raw) : freshProfile(this.clock()); this.adds(); if (!raw) this.before(); this.dirty = false;
+    this.p = raw ? cleanProfile(raw) : freshProfile(this.clock()); this.adds(); if (!raw) this.before(); this.quiet = true; this.rouses(); this.quiet = false; this.dirty = false;
   }
   adds() { this.all = {}; for (const o of Object.values(this.p.sums)) for (const k in o) this.all[k] = (this.all[k] || 0) + o[k]; }
   // Whoever has played before there was a grimoire does not begin at nothing.
@@ -59,7 +60,7 @@ export class Profile {
   // Can this jewel be found? It has to have appeared in the grimoire first: the deed it waits for is done, or it waits for none.
   opens(id) { const j = JEWELS[id]; return !j || !j.deed || this.has(j.deed); }
   // What a page looks like: 'found', 'seen' (it has appeared, he has not had it yet) or null (black).
-  state(e) { return this.knows(e.key) ? 'found' : e.jewel && this.opens(e.id) ? 'seen' : null; }
+  state(e) { return this.knows(e.key) ? 'found' : (e.jewel && this.opens(e.id)) || e.who ? 'seen' : null; }
   sum(k) { return this.all[k] || 0; }
   top(k) { return this.p.tops[k] || 0; }
   written(chapter) { let n = 0; for (const c of CHAPTERS) if (!chapter || c.id === chapter) for (const e of c.list) if (this.p.found[e.key]) n++; return n; }
@@ -71,10 +72,14 @@ export class Profile {
   most(k, v) { if (!(v > this.top(k))) return; this.p.tops[k] = v; this.dirty = true; this.weighs(BY.top[k]); }
   // A page is written. False: it already was, or there is none for this.
   finds(key) {
-    if (this.p.found[key] || !entry(key)) return false; this.p.found[key] = this.clock(); this.p.fresh.push(key); this.tell({ what: 'found', id: key }); this.weighs(BY.all[key.slice(0, key.indexOf('.'))]); this.weighs(BY.pages); return true;
+    if (this.p.found[key] || !entry(key)) return false; this.p.found[key] = this.clock(); this.p.fresh.push(key); this.tell({ what: 'found', id: key }); this.weighs(BY.all[key.slice(0, key.indexOf('.'))]); this.weighs(BY.pages); this.rouses(); return true;
   }
   weighs(list) { for (const id of list || []) if (!this.has(id)) { const [v, n] = this.along(id); if (v >= n) this.earns(id); } }
-  earns(id) { if (this.has(id) || !FEATS[id]) return false; this.p.done[id] = this.clock(); this.tell({ what: 'done', id }); return true; }
+  earns(id) { if (this.has(id) || !FEATS[id]) return false; this.p.done[id] = this.clock(); this.tell({ what: 'done', id }); this.rouses(); return true; }
+  // Whoever may get up from now on (src/data/survivors.js) has his page. The first of them has one as soon as there has been a life.
+  rouses() { for (const id of SLEEPERS) if (id === FIRST ? this.sum('lives') > 0 : wakes(this, id)) this.finds('survivors.' + id); }
+  // What this one waits for: [so far, how much it takes].
+  near(id) { return near(this, id); }
   looked(key) { const i = this.p.fresh.indexOf(key); if (i >= 0) { this.p.fresh.splice(i, 1); this.dirty = true; } }
   rename(s) { this.p.name = called(s); this.dirty = true; this.save(); }
   // Another one of his comes in.

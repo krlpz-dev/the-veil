@@ -1,6 +1,7 @@
 import { made } from '../data/rank.js';
 import { WEAPONS, lastsOf } from '../data/weapons.js';
 import { FOUND, GEAR, ON } from '../data/wear.js';
+import { SURVIVORS } from '../data/survivors.js';
 import { thing } from './things.js';
 
 // What is in the chest beside which he wakes: something to hold, something for each part of him. What is worth more is rarer. More often than not the weapon was a tool, and it has served.
@@ -22,6 +23,12 @@ export const remedy = (rng, all = CARE) => thing(draw(rng, all));
 
 // first: the very first life has a sword. Whoever was hidden had thought of his wounds.
 export const outfit = (rng, first = false) => [first ? thing('epee') : taken(rng, draw(rng, { ...ARMS, ...TOOLS, ...RUDE })), ...ON.map((p) => thing(draw(rng, wears(p)))), remedy(rng, { herbs: 1, bandage: 1 })];
+
+// What was his before he fell asleep (src/data/survivors.js), when he is somebody. null: dressed by chance, like the others.
+export function belongings(rng, who) {
+  const w = SURVIVORS[who]; if (!w?.arm) return null;
+  return [taken(rng, w.arm), ...w.wear.map((id) => thing(id)), remedy(rng, { herbs: 1, bandage: 1 })];
+}
 
 // Several of them, in the same chest: each finds his own things there, and nobody the same as another as long as there is something else. n: how many of them.
 export function outfits(rng, n) {
