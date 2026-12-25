@@ -10,7 +10,7 @@ export const SURVIVORS = {
   vagabond: {},
   chasseur: { opens: { deed: 'loup_5' }, arm: 'epieu', wear: ['peau', 'guetres', 'loup'], gives: { seen: 0.7 }, light: -0.15 },
   fossoyeur: { opens: { page: 'people.dernier_fossoyeur' }, arm: 'beche', wear: ['jerkin', 'boots', 'paille'], finds: 1.8 },
-  moine: { opens: { deed: 'refused_1' }, arm: 'baton', wear: ['toile', 'bandes', 'hood'], gives: { heal: 1.5 }, refuses: 'page' },
+  moine: { opens: { deed: 'refused_1' }, arm: 'baton', wear: ['toile', 'bandes', 'hood'], also: ['flask'], gives: { heal: 1.5 }, light: 0.15, refuses: 'page' },
   soldat: { opens: { deed: 'chevalier_1' }, arm: 'batarde', wear: ['mail', 'hose', 'mantle'], gives: { seen: 1.4 } },
   erudit: { opens: { deed: 'spells_7' }, arm: 'couteau', wear: ['coat', 'hose', 'pelerin'], spell: true },
   noble: { opens: { deed: 'noble_1' }, arm: 'rapiere', wear: ['velours', 'cavalier', 'zibeline'], coins: 40, gives: { lungs: 1.3 } },

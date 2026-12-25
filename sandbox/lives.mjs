@@ -1,5 +1,5 @@
 // Whole lives in node, real rules and real bodies, no picture: where one dies, of what, how long a fight lasts.
-//   node sandbox/lives.mjs [beginner|decent|expert|master] [lives=40] [seed=1]      SEC=40 stops after 40 seconds, GOD=1 nobody dies: how long a whole run is, DEPTH=2 how many times the end was reached before, CHARS2=<dir> second place to look for bodies
+//   node sandbox/lives.mjs [beginner|decent|expert|master] [lives=40] [seed=1]      SEC=40 stops after 40 seconds, GOD=1 nobody dies: how long a whole run is, WHO=soldat who he is (src/data/survivors.js), DEPTH=2 how many times the end was reached before, CHARS2=<dir> second place to look for bodies
 import { fileURLToPath } from 'node:url';
 import { makeGame, play, Bot } from '../tests/harness.js';
 import { makeRng } from '../src/core/rng.js';
@@ -26,7 +26,8 @@ bus.on('death', (e) => { inc(S.step, e.step); inc(S.blow, `${last?.type}:${last?
 bus.on('notch', (e) => { inc(S.notch, e.path); S.life = (S.life || 0) + 1; }); bus.on('card', (e) => { S.scars++; inc(S.cards, e.id); }); bus.on('level', () => { S.levels++; if (!S.at) { S.at = 1; S.first.push(g.run.kills); } }); bus.on('things', () => { S.weight = Math.max(S.weight, g?.ctx.things?.weight || 0); });
 
 g = makeGame({ dirs }); for (const k of HINT_KEYS) g.ctx.meta.hints[k] = true;       // not the first evening
-g.ctx.meta.runs = 1; g.ctx.meta.depth = +(process.env.DEPTH || 0); g.god = !!process.env.GOD; g.run.prepare({ seed: +seed }); g.run.open();
+g.ctx.meta.runs = 1; g.ctx.meta.depth = +(process.env.DEPTH || 0); g.god = !!process.env.GOD; if (process.env.WHO) { const open = g.run.open.bind(g.run); g.run.open = () => { if (g.run.step === 1 && g.run.marks.first) g.run.becomes(process.env.WHO); return open(); }; }
+g.run.prepare({ seed: +seed }); g.run.open();
 // He takes one of the three without thinking, and uses what he has as soon as somebody is near. CARDS=0: he leaves them.
 const dice = makeRng(+seed + 9), cards = () => { const { growth, director, hero } = g.ctx; if (process.env.CARDS === '0' || !hero.alive) return; if (growth.owed) { const three = growth.offer(dice); growth.take(three[Math.floor(dice.next() * three.length)]?.id); } if (director.engaged > 0 && dice.next() < 0.02) for (const id of growth.actives) growth.use(id); };
 const bot = new Bot(g, skill, +seed + 3), t0 = performance.now(), over = () => g.ctx.meta.deaths + g.ctx.meta.victories; let n = 0;

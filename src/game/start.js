@@ -27,7 +27,7 @@ export const outfit = (rng, first = false) => [first ? thing('epee') : taken(rng
 // What was his before he fell asleep (src/data/survivors.js), when he is somebody. null: dressed by chance, like the others.
 export function belongings(rng, who) {
   const w = SURVIVORS[who]; if (!w?.arm) return null;
-  return [taken(rng, w.arm), ...w.wear.map((id) => thing(id)), remedy(rng, { herbs: 1, bandage: 1 })];
+  return [taken(rng, w.arm), ...w.wear.map((id) => thing(id)), remedy(rng, { herbs: 1, bandage: 1 }), ...(w.also || []).map((id) => thing(id))];
 }
 
 // Several of them, in the same chest: each finds his own things there, and nobody the same as another as long as there is something else. n: how many of them.
