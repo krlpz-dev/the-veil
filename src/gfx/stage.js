@@ -89,7 +89,7 @@ export class Stage {
     this.zone = zone;
     if (!this.kit) return;
     const kit = this.kit;
-    kit.need(zone);
+    kit.enters(zone.pictures || zone.biome); kit.need(zone);
     clearTimeout(this.rest); this.rest = setTimeout(() => kit.biome(zone.biome), 4000);      // the rest of the biome, while one walks
     if (this.map) this.map.dispose();
     this.map = makeZoneMap(zone, (id) => kit.props[id]);

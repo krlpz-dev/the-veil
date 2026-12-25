@@ -22,7 +22,7 @@ export class Kit {
     this.renderer = renderer; this.base = base + 'env/'; this.packer = packer; this.sheets = [];
     this.noise = noiseTexture(256, 11);
     this.jobs = new Map(); this.here = new Set(); this.shown = []; this.props = {}; this.decals = {}; this.done = 0; this.total = 0; this.onProgress = null;
-    this.groundMetres = 8; this.gain = {}; this.pages = {}; this.banks = {};
+    this.groundMetres = 8; this.gain = {}; this.pages = {}; this.lands = {}; this.banks = {};
   }
   async image(name) {
     this.total++;
@@ -46,9 +46,11 @@ export class Kit {
     this.groundMetres = (metres('ground', 'grass', 8) + metres('ground', 'flags', 8)) / 2;     // one scale for all, or their joints would show
     const props = this.sheet('prop', 'props'), decals = this.sheet('decal', 'decals');
     await Promise.all([props, decals, ...FIRST.map((g) => this.ground(g))]);
-    for (const [id, l] of Object.entries(env.lands || {})) for (const [k, r] of Object.entries(propRects({ ppm: env.ppm, props: l.props }, l.w, l.h, 'props'))) this.props[k] = Object.assign(r, { page: id });
+    for (const [id, l] of Object.entries(env.lands || {})) for (const [k, r] of Object.entries(propRects({ ppm: env.ppm, props: l.props }, l.w, l.h, 'props'))) (this.lands[id] ||= {})[k] = this.props[k] = Object.assign(r, { page: id });
     return this;
   }
+  // Several lands may show the same thing, each from its own picture: this is the one that is being walked through.
+  enters(id) { Object.assign(this.props, this.lands[id]); }
   async sheet(kind, file) {
     const [c, n] = await Promise.all([this.image(file), this.image(file + '_n')]), W = c ? c.width : 1, H = c ? c.height : 1, rects = c ? propRects(this.env, W, H, kind + 's') : {};
     if (c && kind === 'prop') await trim(c, rects);                            // while the picture is still in our hands
@@ -65,7 +67,7 @@ export class Kit {
     const l = this.env.lands?.[id]; if (!l) return null;
     return this.once('land ' + id, async () => {
       const [c, n] = await Promise.all([this.image(id), this.image(id + '_n')]); if (!c || !n) return [false];
-      await trim(c, Object.fromEntries(Object.keys(l.props).map((k) => [k, this.props[k]])));
+      await trim(c, this.lands[id]);
       const page = { texel: [1 / c.width, 1 / c.height] };
       for (const [k, im, name, alpha] of [['C', c, id, true], ['N', n, id + '_n', false]]) {
         const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { alpha, srgb: alpha, pack: alpha, repeat: false })); page[k] = s.texture;

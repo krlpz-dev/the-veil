@@ -1,3 +1,4 @@
+import { comers } from '../src/game/crowded.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -31,4 +32,11 @@ test('the first fire: each of the ten does something else with it, and it never 
       for (let t = 0; t < 5; t += 1 / 60) g.frame(1 / 60); assert.equal(relics.first.fronts.length + relics.first.pools.length + relics.first.leaping.length, 0, id); g.dispose();
     }
   } finally { Math.random = random; }
+});
+
+test('whoever comes in later is made ready with the place: his body, and the clothes he may have on', () => {
+  for (const [mark, biome, types] of [['council', 'ville', ['gueux']], ['cell', 'abbaye', ['sauve', 'gueule', 'longues']], ['giant', 'forges', ['garde', 'geant', 'gueule', 'fondeur']], ['boards', 'abbaye', ['erudit', 'bouclier']]]) {
+    const l = comers({ marks: { [mark]: {} }, biome }); for (const t of types) { assert.ok(l.some((s) => s.type === t), `${mark}: ${t}`); if (t !== 'garde') assert.ok(l.every((s) => s.type !== t || s.look), `${mark}: ${t} has nothing on`); }
+  }
+  assert.equal(comers({ marks: {}, biome: 'foret' }).length, 0);
 });

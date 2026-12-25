@@ -11,7 +11,7 @@ import { thing } from './things.js';
 // With the four of them it can be lit again. It takes its time, everybody hears it, and those who come are not the weakest. Then there is a blade in it, one of ten, and not the one of the last lives.
 //   pieces    'begun'        forge   'lit' it is at work        'ready' the blade is in it        'done' somebody has it
 export const PIECES = ['pommeau_brise', 'garde_brisee', 'lame_haute', 'lame_basse'];
-const WORKS = 32, BEAT = 2.4, MANY = 5, FIRST = ['garde', 'fondeur', 'ancien', 'enchaine', 'garde', 'bouclier'], THEN = ['ancien', 'garde', 'seigneur', 'fondeur', 'ancien'], LAST = 'geant';       // seconds before it is done, and between two blows; how many there are where two of them have a piece; who comes, and who comes last
+const WORKS = 32, BEAT = 2.4, MANY = 5, FIRST = ['garde', 'fondeur', 'ancien', 'moignon', 'garde', 'bouclier'], THEN = ['ancien', 'garde', 'gueule', 'fondeur', 'ancien'], LAST = 'geant';       // seconds before it is done, and between two blows; how many there are where two of them have a piece; who comes, and who comes last
 const PALE = [1, 0.74, 0.42], BED = 3.44;                                      // metres: how high the coals are, in front of the painting and as if behind the anvil
 export class Giant extends Errand {
   constructor(quests) { super(quests, 'giant'); this.crowd = new Crowd(this.run, 'giant'); this.off = this.ctx.bus.on('kill', (e) => { const o = this.men.find((q) => q.e === e.target); if (o) this.falls(o); }); this.leaves(); }

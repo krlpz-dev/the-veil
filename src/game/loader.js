@@ -6,6 +6,7 @@ import { SHAPES, shaped } from '../anim/grow.js';
 import { BIOMES } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { FOLK, ironOf } from '../data/wear.js';
+import { comers } from './crowded.js';
 import { decode, glbPictures } from '../gfx/assets.js';
 import { coarse } from '../gfx/shadows.js';
 import { segmentsAt } from '../gfx/materials.js';
@@ -92,7 +93,7 @@ export class Loader {
 
   // null when everybody of this place is here, otherwise a promise.
   need(build, extra = []) {
-    const jobs = this.cast(build.spawns, extra);
+    const jobs = this.cast(build.spawns, extra), late = comers(build), w = this.wardrobe; if (late.length) { jobs.push(...this.cast(late.map(({ look, ...s }) => s))); for (const { look } of late) if (look && !w.ready(look)) jobs.push(w.need(look)); }
     if (!this.done.has(build.biome) && build.biome !== 'foret') jobs.push(this.biome(build.biome));
     if (build.marks?.meet?.key === 'chien_garde' && !this.hound?.here) jobs.push(this.dog().catch((e) => console.warn(e)));
     const art = this.stage.kit?.need?.(build); if (art) jobs.push(art);        // a wall or mud in the first forest: only what this place shows

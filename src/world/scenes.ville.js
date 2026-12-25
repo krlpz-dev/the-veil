@@ -113,7 +113,7 @@ export const SCENES = {
   toits: { kinds: [], form: 'rue', bare: true, whole: true, quiet: true, high: true, last: 'slates', islands: true, land: roofs, run(d, C, splat) {
     const { r } = d, L = d.marks.roofs; about(d, C, { x: L.chest.x, z: L.chest.z }); splat.fill((x, z, o) => { o[0] = o[2] = 0; o[1] = clamp(d.noise(x, z, 1.7) * 0.5 - 0.1); o[3] = 1; });
     d.put('chest', L.chest.x, L.chest.z, { s: 1.25, force: true, live: true, any: true, exact: true, flip: false }); d.light('candles', L.chest.x, L.chest.z + 0.3, { y: 1.1, radius: 4.6, intensity: 0.9 });
-    for (const [i, t] of L.tops.entries()) if (i && i < L.tops.length - 1) for (const k of [-1, 1]) if (r.chance(0.75)) d.put(k > 0 ? 'chimney' : r.pick(['chimney', 'crates', 'shutters_down']), t.x + k * (t.w - 0.65), t.z - t.h * 0.45, { s: 0.75, gap: 0.1, any: true });
+    for (const [i, t] of L.tops.entries()) if (i && i < L.tops.length - 1) for (const k of [-1, 1]) if (r.chance(0.75)) d.put(k > 0 ? 'stack' : r.pick(['stack', 'crates', 'shutters_down']), t.x + k * (t.w - 0.65), t.z - t.h * 0.45, { s: 0.75, gap: 0.1, any: true });
     stands(d, { x: 0, z: 0 }, L.ridge.map((p, i) => ['veilleur', p.x, p.z, { group: 'roof' + i, exact: true, weapon: 'hallebarde', more: { rounds: { x: p.x, z: p.z, r: 0.9, v: i % 2 ? 0.7 : -0.7 } } }]));
   } },
   // A platform, a block, and a crowd that looks at it (src/game/scaffold.js).

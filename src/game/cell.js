@@ -1,5 +1,6 @@
 import { hash, makeRng } from '../core/rng.js';
 import { LIVING } from '../data/wear.js';
+import { dressed } from './crowded.js';
 import { QUEST } from '../data/texts.js';
 import { offer } from './loot.js';
 import { thing } from './things.js';
@@ -40,7 +41,7 @@ export class Cell extends Errand {
   }
   comes() {
     const { director, stage, audio } = this.ctx, { x, z } = this.at, place = this.run.node?.place ?? this.run.step ?? 5; this.run.lines.say(QUEST.cell.ill, 2.6, 'low', 5); audio.stuff?.('snarl', { dur: 1, gain: 0.9, rate: 0.5 }); stage.cam?.shake?.(0.08, 0.5); if (!this.leads) return;
-    const type = BEASTS.filter(([, from]) => place >= from).at(-1)[0]; this.beast = director.add({ type, x, z: z + 0.2, yaw: 0, trigger: 'hunt', group: 'patient' }); this.beast.emerge?.(); director.cleared = false; this.say({ s: 'beast', n: this.beast.nid });
+    const type = BEASTS.filter(([, from]) => place >= from).at(-1)[0]; this.beast = director.add({ ...dressed({ type }, makeRng(hash(this.ctx.build.seed ?? 1, 43)), 'abbaye'), x, z: z + 0.2, yaw: 0, trigger: 'hunt', group: 'patient' }); this.beast.emerge?.(); director.cleared = false; this.say({ s: 'beast', n: this.beast.nid });
   }
   falls() {
     this.beast = null; const { x, z } = this.at, p = { x, z: z - 0.1 }; this.say({ s: 'left' }); this.left(p); this.ctx.bus.emit('deed', { of: 'abbaye_patient' });
