@@ -3,7 +3,8 @@ import { offer, take } from './loot.js';
 import { given, hidden, mail, pocket } from './pockets.js';
 import { better, luck, outfit, outfits, purse, remedy, used } from './start.js';
 import { growing, timber, wooden } from './nooks.js';
-import { WEAPONS } from '../data/weapons.js';
+import { made } from '../data/rank.js';
+import { WEAPONS, lastsOf, makeOf } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
 import { UI, BODY } from '../data/texts.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
@@ -105,8 +106,8 @@ export class Marks {
   // The bag of somebody one has been: he sits on it.
   hoard({ x, z, yaw }) { const s = Math.sin(yaw), c = Math.cos(yaw), at = { x: x - s * 0.5 + c * 0.2, z: z - c * 0.5 - s * 0.2 }; this.seat = { ...at, flip: c < 0, sprite: this.ctx.stage.sprite?.('bag', at.x, at.z, { flip: c < 0 }) || null }; }
   // He is down. What he had on him comes off him piece by piece, what he had put aside is where he sat. on, bag: ids. Nobody gives twice what one has already.
-  spoils(e, { on = [], bag = [], coins = 0, left = {}, black = [] }) {
-    const m = this.add('body', e), all = (l) => l.map((id) => again(id, { left, black })).filter(Boolean), arms = (l) => [...l.filter((t) => t.kind === 'weapon'), ...l.filter((t) => t.kind !== 'weapon')]; m.items = arms(all(on)); m.him = e; m.body = e.body; m.after = STILL; m.uid = 'him'; this.searched.add(e); this.hears(m);
+  spoils(e, { on = [], bag = [], coins = 0, left = {}, black = [], made: how = {} }) {
+    const m = this.add('body', e), all = (l) => l.map((id) => again(id, { left, black, made: how })).filter(Boolean), arms = (l) => [...l.filter((t) => t.kind === 'weapon'), ...l.filter((t) => t.kind !== 'weapon')]; m.items = arms(all(on)); m.him = e; m.body = e.body; m.after = STILL; m.uid = 'him'; this.searched.add(e); this.hears(m);
     for (const t of m.items) this.run.offered.add(t.id); if (!this.seat || !(bag.length || coins)) return;
     const c = this.add('chest', this.seat); c.id = 'bag'; c.flip = this.seat.flip; c.items = arms(all(bag)); c.coins = coins; c.sprite = this.seat.sprite; c.after = STILL; c.uid = 'his bag'; this.hears(c); for (const t of c.items) if (t.kind !== 'item') this.run.offered.add(t.id);
   }
@@ -270,12 +271,12 @@ export class Marks {
     rises(hero); hero.gaze = null; yield 0.08; run.release();
     if (got?.page) { const m = this.written(Object.assign(this.add('page', p), { key: null }), Math.floor(run.rng.next() * 1e9)); m.low = m.asked = true; m.away = false; yield* this.page(m); }      // it was against his skin
   }
-  // What one of them was holding. It has served, and nobody made it for this. Of two that are the same he keeps the better one.
+  // What one of them was holding. It has served, and nobody made it for this. Of two that are the same he keeps the better one; one that is better made than his he may have too.
   *picks({ l, e, at: ends }) {
     const { hero, things, director } = this.ctx, run = this.run, p = this.end({ at: ends }), still = () => hero.alive && hero.phase === 'free', k = this.iron(e, l); if (!this.reaches(k)) return; let t = 0;
     run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); kneels(hero); yield (dt) => (t += dt) > STOOPS || !still(); hero.gaze = null; if (!still() || l.piece.gone || !l.weapon || !this.has(k)) { this.lets(k); rises(hero); run.release(); return; }
-    const id = l.weapon, w = WEAPONS[id], had = things.of(id), his = () => { if (l.mesh) l.mesh.visible = false; l.piece.remove(); l.weapon = null; this.empties(k); }; if (w.lasts) l.left ??= used(run.rng, id, 0.35, 0.8).left; this.ctx.bus.emit('pick', { hero, id }); const t0 = { kind: 'weapon', id, left: l.left };
-    if (had) { const n = had.left ?? w.lasts; if (w.lasts && l.left > n) { had.left = l.left; l.left = n; } if (things.where(had) === 'rest') things.move('rest', 'held'); this.ctx.audio.play('clang', { gain: 0.14, rate: 1.1 }); }
+    const id = l.weapon, w = WEAPONS[id], had = things.of(id), his = () => { if (l.mesh) l.mesh.visible = false; l.piece.remove(); l.weapon = null; this.empties(k); }; l.make ??= made(run.rng, id); if (w.lasts) l.left ??= used(run.rng, id, 0.35, 0.8, l.make).left; this.ctx.bus.emit('pick', { hero, id }); const t0 = thing(id, l.left, l.make), same = had && makeOf(had) >= makeOf(t0);
+    if (same) { const n = had.left ?? lastsOf(had); if (w.lasts && l.left > n) { had.left = l.left; l.left = n; } if (things.where(had) === 'rest') things.move('rest', 'held'); this.ctx.audio.play('clang', { gain: 0.14, rate: 1.1 }); }
     else if (!hero.weapon || director.engaged > 0) { this.puts(t0); his(); }                                               // no time to look at it
     else yield* this.offers([t0], p, { kept: his, left: () => {} });
     this.lets(k);

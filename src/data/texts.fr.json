@@ -1842,11 +1842,19 @@
   "WEAPONS": {
     "epee": {
       "name": "Épée émoussée",
-      "line": "Des entailles irrégulières, comme si elle avait frappé de la pierre."
+      "line": "Des entailles irrégulières, comme si elle avait frappé de la pierre.",
+      "made": {
+        "name": "Épée d’armes",
+        "line": "Une lame lourde et bien trempée."
+      }
     },
     "dague": {
       "name": "Dague rouillée",
-      "line": "Un risque pour son porteur avant tout."
+      "line": "Un risque pour son porteur avant tout.",
+      "made": {
+        "name": "Dague",
+        "line": "Une lame courte et bien affûtée."
+      }
     },
     "lance": {
       "name": "Lance d’if",
@@ -6142,7 +6150,8 @@
     "De fortune",
     "De métier",
     "De maître",
-    "De légende"
+    "De légende",
+    "Du premier feu"
   ],
   "QUEST": {
     "courier": {

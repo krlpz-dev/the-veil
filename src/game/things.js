@@ -1,5 +1,6 @@
 import { RELICS } from '../data/relics.js';
-import { WEAPONS, lastsOf } from '../data/weapons.js';
+import { marked } from '../data/forged.js';
+import { WEAPONS, defOf, lastsOf, makeOf, varies } from '../data/weapons.js';
 import { BARE, COVERS, GEAR, ON } from '../data/wear.js';
 import { BREWS, ITEMS, LAID, PIECES, TRINKETS, VESSELS } from '../data/items.js';
 import { BONES, SPELLS } from '../data/spells.js';
@@ -15,7 +16,7 @@ import { inherit } from './keep.js';
 //   bag0 .. bag5                  what is in the bag does nothing. It only weighs
 //   coins                         a number, not a thing
 // What makes a fire lies in the bag piece by piece. With the last one it is a campfire, and that goes where his fingers find it.
-// A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it. What does not last has `left`, the blows it can still give, or take when it covers him; nothing there: it is whole (soundOf, src/data/weapons.js).
+// A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it. What does not last has `left`, the blows it can still give, or take when it covers him; nothing there: it is whole (soundOf, src/data/weapons.js). A weapon has `make`, how well it is made (defOf, there too).
 // A cape that has been in a breach is `black` (rift.js, VEILED in src/data/wear.js).
 const row = (name, n) => Array.from({ length: n }, (_, i) => name + i);
 export const ARMS = ['held', 'rest'], WORN = ['brow', 'throat', 'hand', 'belt'], SPELL = row('spell', 3), QUICK = row('quick', 3), BAG = row('bag', 6);
@@ -36,9 +37,11 @@ export const KINDS = {
   spell: { all: SPELLS, fits: () => SPELL, weight: () => 0 },
 };
 export const kindOf = (id) => Object.keys(KINDS).find((k) => Object.hasOwn(KINDS[k].all, id)) || null;
-export const thing = (id, left) => { const kind = kindOf(id); return kind ? { kind, id, ...(left > 0 && { left }) } : null; };
+export const thing = (id, left, make) => { const kind = kindOf(id); return kind ? { kind, id, ...(left > 0 && { left }), ...(make >= 1 && make <= 3 && varies(id) && { make }) } : null; };
+// One word for a thing and how well it is made, when only words can be sent or kept: 'epee:3'. again() reads it.
+export const named = (t) => (t.make ? `${t.id}:${t.make}` : t.id);
 // The same, as somebody one has been has left it (keep.js).
-export const again = (id, { left = {}, black = [] } = {}) => { const t = thing(id, left[id]); return t && black.includes(id) ? { ...t, black: true } : t; };
+export const again = (name, { left = {}, black = [], made = {} } = {}) => { const [id, make] = name.split(':'), t = thing(id, left[id], +make || made[id]); return t && black.includes(id) ? { ...t, black: true } : t; };
 export const weightOf = (t) => { const k = KINDS[t.kind]; return k.weight(k.all[t.id]); };
 export const fits = (t) => { const k = KINDS[t.kind]; return k.fits(k.all[t.id]); };
 
@@ -109,10 +112,10 @@ export class Things {
   }
 
   // Where something would go if he took it: { place, out }. A garment that is better than the one he has on goes over him, and the other one into his bag. He carries two weapons: out is the one he lets go of
-  // for a third, a tool nobody made for this if he has one, else the one on his back. A black cape stays on him until he takes it off himself, and never goes on him by itself. Nothing that comes out of the Void takes the place of what he has on. null: he has no room left.
+  // for a third: the same one less well made, or a tool nobody made for this if he has one, else the one on his back. A black cape stays on him until he takes it off himself, and never goes on him by itself. Nothing that comes out of the Void takes the place of what he has on. null: he has no room left.
   finds(t) {
     const all = this.whole(t); if (all) return { place: QUICK.find((p) => !this.at[p]) || this.where(all.of[0]), out: null, all };
-    if (t.kind === 'weapon') { const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor; return { place: 'held', out: held && rest ? (tool(rest) || !tool(held) ? rest : held) : null }; }
+    if (t.kind === 'weapon') { const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor, less = [rest, held].find((q) => q && q.id === t.id && makeOf(q) < makeOf(t)); return { place: 'held', out: held && rest ? less || (tool(rest) || !tool(held) ? rest : held) : null }; }
     const place = fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && this.at[on]; return { place: his && !his.black && !voidOf(t.id) && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
   }
   // What he has now where this one would go, to compare the two. null: nothing like it.
@@ -143,7 +146,7 @@ export class Things {
   // It broke in his hands. He has not let go of what is left of it yet: nobody acts on this before he does (hero.letGo).
   broke(t) { if (this.at.held !== t) return; t.left = 0; this.at.held = this.at.rest; this.at.rest = null; }
   // It broke, and what is left of it is another weapon. It is still the same thing.
-  turns(t, id) { t.id = id; delete t.left; this.fresh.add(t); }
+  turns(t, id) { t.id = id; delete t.left; delete t.make; this.fresh.add(t); }
 
   // Only what is worn acts, only what is held strikes, and what covers him is seen.
   act() {
@@ -151,7 +154,7 @@ export class Things {
     this.taint = ['held', ...ON, ...WORN].reduce((n, p) => n + voidOf(this.at[p]?.id), 0);
     this.dressed = [...ON, ...WORN].reduce((n, p) => n + (this.at[p] ? weightOf(this.at[p]) : 0), 0);
     relics.wear(WORN.map((p) => this.at[p]?.id).filter(Boolean), ['held', ...ON].map((p) => this.at[p]?.id).filter(Boolean));
-    if (hero.weapon !== id || !hero.weaponDef) { if (hero.body) hero.equip(id); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
+    const def = marked(defOf(this.at.held), this.ctx.relics?.marks?.[id]); if (hero.weapon !== id || !hero.weaponDef || (def && hero.weaponDef !== def)) { if (hero.body) hero.equip(id, def); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
     hero.wear?.({ ...Object.fromEntries(ON.map((p) => [p, this.at[p]?.id || BARE[p]])), black: this.black }); hero.straps?.();
   }
 }

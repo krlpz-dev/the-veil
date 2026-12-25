@@ -29,7 +29,7 @@ export class Smith extends Someone {
     const { ctx, run } = this.me, { quests } = run, { relics, hero, bus } = ctx;
     if (way === 'back') { ctx.things.lose(HAMMER); quests.begins('marteau'); quests.sets('hammer', 'back'); bus.emit('deed', { of: 'forges_hammer' }); }
     else if (way === 'cover' && this.cover) { relics.marks[this.cover] = 'cover'; quests.sets('smith', (this.facts.get('smith') || 0) + 1); hero.keeps = null; ctx.things.act(); }
-    else if (/^(edge|weight|solid)$/.test(way) && this.iron) { const id = this.iron; relics.marks[id] = way; quests.sets('smith', (this.facts.get('smith') || 0) + 1); hero.equip(id); bus.emit('deed', { of: 'forges_smith' }); }
+    else if (/^(edge|weight|solid)$/.test(way) && this.iron) { const id = this.iron; relics.marks[id] = way; quests.sets('smith', (this.facts.get('smith') || 0) + 1); if (ctx.things.get('held')?.id === id) ctx.things.act(); else hero.equip(id); bus.emit('deed', { of: 'forges_smith' }); }
     return way;
   }
   stays() { return true; }

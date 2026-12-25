@@ -7,6 +7,7 @@ import { GEAR } from '../data/wear.js';
 import { BEHIND } from '../anim/seat.js';
 import { air } from '../world/collide.js';
 import { kneels, reads, rises } from './reach.js';
+import { made } from '../data/rank.js';
 import { remedy } from './start.js';
 import { BAG, QUICK, thing } from './things.js';
 
@@ -23,7 +24,7 @@ const SHELF = 4, SPARE = 7, STANDS = [0, 0.5, -0.5, 0.9, -0.9], FRONT = 0.92, RO
 // What he has with him: something for the wounds, something to wear, something to hold, and what nobody understands. The same for all of them who are there.
 export function stock(seed, step = 5) {
   const rng = makeRng(hash(seed, 911)), out = [], good = step >= 6, add = (t) => { if (t && !out.some((q) => q.id === t.id)) out.push(t); }, any = (l) => thing(rng.pick(l));
-  const wear = () => any(SOLD.wear.filter((id) => good || GEAR[id].worth < 2 || rng.chance(0.4))), arm = () => any(SOLD.weapon);
+  const wear = () => any(SOLD.wear.filter((id) => good || GEAR[id].worth < 2 || rng.chance(0.4))), how = makeRng(hash(seed, 917)), arm = () => { const id = rng.pick(SOLD.weapon); return thing(id, 0, made(how, id, step)); };
   add(remedy(rng)); add(rng.chance(0.62) ? wear() : arm()); add(rng.chance(0.7) ? any(SOLD.relic) : any(SOLD.bone)); add(rng.chance(0.5) ? remedy(rng) : arm());
   const wood = makeRng(hash(seed, 913)); if (wood.chance(WOOD)) out.splice(SHELF - 1, 0, wood.chance(WHOLE) ? thing('campfire') : thing(wood.pick(SOLD.piece)));
   for (let k = 0; out.length < SPARE && k < 40; k++) add([wear, arm, () => any(SOLD.relic), () => remedy(rng)][k % 4]());

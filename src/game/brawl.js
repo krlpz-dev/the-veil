@@ -4,7 +4,7 @@ import { BRAWL } from '../data/texts.js';
 import { WEAPONS } from '../data/weapons.js';
 import { nearestFloor } from '../world/collide.js';
 import { offer } from './loot.js';
-import { thing } from './things.js';
+import { named, thing } from './things.js';
 
 // Two of the living (scene `vivants`, src/world/scenes.village.js). They fight for an open chest, they can hardly stand, and neither of them looks at whoever comes.
 //   fight    neither has fallen      seen   he has had his hand in the chest and one of them saw it: they turn round together
@@ -57,7 +57,7 @@ export class Brawl {
   betrays() { this.run.lines.say(BRAWL.betrays, 3, 'low', 5); this.turns(true); }
   // He bends over it, then he goes. All of it, if nobody was there before him.
   took(e) {
-    const { mark: m } = this; e.spawn.goes = this.at.road; e.brain.then = null; this.went = e; if (this.state === 'takes' && !m.filled) { m.filled = m.done = true; this.gift = offer(this.run, ALL / 2, { weapon: 0.35 }).map((t) => t.id); this.say({ s: 'took', g: this.gift }); } else this.gift = []; e.brain.go('dormant');
+    const { mark: m } = this; e.spawn.goes = this.at.road; e.brain.then = null; this.went = e; if (this.state === 'takes' && !m.filled) { m.filled = m.done = true; this.gift = offer(this.run, ALL / 2, { weapon: 0.35 }).map(named); this.say({ s: 'took', g: this.gift }); } else this.gift = []; e.brain.go('dormant');
   }
 
   // ---- further on ----------------------------------------------------------------------------------------------------------

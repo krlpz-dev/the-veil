@@ -1,4 +1,5 @@
-import { WEAPONS } from '../data/weapons.js';
+import { made } from '../data/rank.js';
+import { WEAPONS, lastsOf } from '../data/weapons.js';
 import { FOUND, GEAR, ON } from '../data/wear.js';
 import { thing } from './things.js';
 
@@ -11,7 +12,8 @@ export function draw(rng, w) { let s = 0, q; for (const k in w) s += w[k]; q = r
 const wears = (p, least = 1) => Object.fromEntries(FOUND.filter((id) => GEAR[id].on === p && GEAR[id].worth >= least).map((id) => [id, OFTEN[GEAR[id].worth]]));
 
 // A weapon that has been in other hands: from and to are parts of what it can do whole.
-export const used = (rng, id, from, to) => thing(id, WEAPONS[id].lasts && Math.max(3, Math.round(WEAPONS[id].lasts * rng.range(from, to))));
+export const used = (rng, id, from, to, make) => { const n = lastsOf({ kind: 'weapon', id, make }); return thing(id, n && Math.max(3, Math.round(n * rng.range(from, to))), make); };
+const taken = (rng, id) => used(rng, id, 0.55, 0.95, made(rng, id));
 const poor = (t) => t.kind === 'weapon' && !!WEAPONS[t.id].poor;
 
 // What closes a wound: what everybody could make for himself is found more often than what somebody had to brew.
@@ -19,18 +21,18 @@ const CARE = { herbs: 40, bandage: 36, flask: 24, salve: 9 };
 export const remedy = (rng, all = CARE) => thing(draw(rng, all));
 
 // first: the very first life has a sword. Whoever was hidden had thought of his wounds.
-export const outfit = (rng, first = false) => [first ? thing('epee') : used(rng, draw(rng, { ...ARMS, ...TOOLS, ...RUDE }), 0.55, 0.95), ...ON.map((p) => thing(draw(rng, wears(p)))), remedy(rng, { herbs: 1, bandage: 1 })];
+export const outfit = (rng, first = false) => [first ? thing('epee') : taken(rng, draw(rng, { ...ARMS, ...TOOLS, ...RUDE })), ...ON.map((p) => thing(draw(rng, wears(p)))), remedy(rng, { herbs: 1, bandage: 1 })];
 
 // Several of them, in the same chest: each finds his own things there, and nobody the same as another as long as there is something else. n: how many of them.
 export function outfits(rng, n) {
   const had = new Set(), other = (w) => { const l = Object.fromEntries(Object.entries(w).filter(([id]) => !had.has(id))), id = draw(rng, Object.keys(l).length ? l : w); had.add(id); return id; };
-  return Array.from({ length: n }, () => [used(rng, other({ ...ARMS, ...TOOLS, ...RUDE }), 0.55, 0.95), ...ON.map((p) => thing(other(wears(p)))), thing(other({ herbs: 1, bandage: 1, flask: 1 }))]);
+  return Array.from({ length: n }, () => [taken(rng, other({ ...ARMS, ...TOOLS, ...RUDE })), ...ON.map((p) => thing(other(wears(p)))), thing(other({ herbs: 1, bandage: 1, flask: 1 }))]);
 }
 
 // Whoever looks behind things sometimes finds better than what was in the chest: a piece of clothing, or a weapon somebody made. More often when there was only a tool in it.
 export const luck = (items) => (items.some(poor) ? 0.55 : 0.38);
 export function better(rng, items) {
   const had = new Set(items.map((t) => t.id)), arm = Object.fromEntries(Object.entries(ARMS).filter(([id]) => !had.has(id) && WEAPONS[id])), wear = ON.filter((p) => !items.some((t) => t.kind === 'wear' && GEAR[t.id].on === p && GEAR[t.id].worth > 1)).flatMap((p) => Object.keys(wears(p, 2)));
-  return thing(wear.length && rng.chance(items.some(poor) ? 0.4 : 0.62) ? rng.pick(wear) : draw(rng, arm));
+  if (wear.length && rng.chance(items.some(poor) ? 0.4 : 0.62)) return thing(rng.pick(wear)); const id = draw(rng, arm); return thing(id, 0, made(rng, id, 1, 2));
 }
 export const purse = (rng, most = 9) => 2 + Math.floor(rng.next() ** 1.7 * (most - 1));

@@ -13,7 +13,7 @@ export const FINISHED = { large: { heavy: 'besogne', hollow: 'patience' }, thin:
 export const TEN = {
   langue: { ...SWORD, first: 'front', weight: 1.2, truth: { type: 'tip', from: 0.68 }, dmg: 0.72, crit: 2.5, size: 1.25, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.04, burns: true, mows: true },
   relevee: { ...SWORD, first: 'leaps', weight: 1.05, truth: { type: 'reply', from: 0.9 }, dmg: 0.7, crit: 2.7, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.96, reaps: [0.7, 0.08], gives: { answer: 1.25 } },
-  silence: { ...DAGGER, first: 'inward', weight: 0.6, truth: { type: 'back', from: 1.8 }, dmg: 0.72, crit: 3.6, size: 0.5, wind: 0.095, rest: [0.068, 0.098, 0.165], breath: 0.58, gives: { seen: 0.6, sly: 1.35 } },
+  silence: { ...DAGGER, first: 'inward', weight: 0.6, truth: { type: 'back', from: 1.8 }, dmg: 0.72, crit: 3.5, size: 0.5, wind: 0.095, rest: [0.068, 0.098, 0.165], breath: 0.58, gives: { seen: 0.6, sly: 1.35 } },
   sans_repos: { ...SABRE, first: 'heats', weight: 0.75, truth: { type: 'again', from: 1 }, dmg: 0.56, crit: 2.6, size: 0.85, wind: 0.12, rest: [0.082, 0.115, 0.185], breath: 0.62 },
   mere: { ...SWORD, first: 'ring', swing: 'swing_heavy', weight: 1.9, truth: { type: 'row', from: 1 }, dmg: 1.08, crit: 2.2, size: 1.75, wind: 0.275, rest: [0.23, 0.315, 0.46], breath: 1.42, mows: true, tolls: [4.5, 1] },
   verglas: { ...SWORD, first: 'shatters', weight: 1, truth: { type: 'pinned' }, dmg: 0.68, crit: 2.6, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.97, colds: [3, 1.5] },
@@ -26,7 +26,7 @@ export const TEN = {
 const ARMS = {
   // The axe of the scaffold (src/game/scaffold.js) and the hammer of the apprentice (src/game/hammer.js).
   supplice: { ...AXE, weight: 1.75, truth: { type: 'low' }, dmg: 1.1, crit: 2.5, size: 1.45, wind: 0.29, rest: [0.25, 0.34, 0.5], breath: 1.42, lasts: 190, splits: 0.55, saws: true, worth: 38 },
-  masse_apprenti: { ...AXE, weight: 2.4, truth: { type: 'head' }, dmg: 1.55, crit: 1.8, size: 1.7, wind: 0.38, rest: [0.34, 0.46, 0.66], breath: 1.75, lasts: 300, splits: 0.45, dull: true, fells: 'load', push: 2, tolls: [3, 0.7], worth: 40 },
+  masse_apprenti: { ...AXE, weight: 2.4, truth: { type: 'head' }, dmg: 1.42, crit: 1.8, size: 1.7, wind: 0.38, rest: [0.34, 0.46, 0.66], breath: 1.75, lasts: 300, splits: 0.45, dull: true, fells: 'load', push: 2, tolls: [3, 0.7], worth: 40 },
   besogne: { ...HALF, dmg: 0.72, weight: 1.15, breath: 1.02, gives: { window: 1.3 } },
   patience: { ...HALF, breath: 0.8, gives: { window: 1.3 } },
   dette: { ...HALF, dmg: 0.72, weight: 1.05, wind: 0.145, rest: [0.112, 0.152, 0.235] },
@@ -44,7 +44,10 @@ export const LATER_WEAR = {
 // The mark of the master of the forges (src/game/smith.js): an edge that goes deeper, less weight at the end of the arm, or iron that lasts. COVER: how much more what he has mended keeps out.
 export const EDGE = 1.18, LIGHT = { weight: 0.82, time: 0.88, breath: 0.84 }, SOLID = 2.5, COVER = 1.35;
 // What a weapon is once he has worked on it. how: 'edge' 'weight' 'solid'
-export function marked(def, how) {
-  if (!def || !how) return def; if (how === 'edge') return { ...def, dmg: def.dmg * EDGE }; if (how === 'solid') return def.lasts ? { ...def, lasts: Math.round(def.lasts * SOLID) } : def;
+// The same one each time for the same weapon.
+const DONE = new WeakMap();
+export function marked(def, how) { if (!def || !how) return def; let m = DONE.get(def); if (!m) DONE.set(def, (m = {})); return (m[how] ||= works(def, how)); }
+function works(def, how) {
+  if (how === 'edge') return { ...def, dmg: def.dmg * EDGE }; if (how === 'solid') return def.lasts ? { ...def, lasts: Math.round(def.lasts * SOLID) } : def;
   return { ...def, weight: def.weight * LIGHT.weight, wind: def.wind * LIGHT.time, rest: def.rest?.map((v) => v * LIGHT.time), breath: def.breath * LIGHT.breath };
 }
