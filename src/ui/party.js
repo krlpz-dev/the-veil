@@ -68,6 +68,7 @@ export class PartyView {
   // What the game asks before each life, and what the door says when it opens.
   through(run) { return this.party.through(run); }
   begins() { return this.party.begins(); }
+  fresh() { this.party.fresh(); if (this.party.state === 'alone' && location.hash) history.replaceState(null, '', location.pathname + location.search); }
   get link() { return `${this.page()}#j=${this.party.code}`; }
 
   // ---- at the door ----------------------------------------------------------------------------------------------------
@@ -100,14 +101,16 @@ export class PartyView {
   hears() { if (this.listens) return; this.listens = true; const { audio } = this.ui; if (audio?.unlock && !audio.ctx) addEventListener('pointerup', () => { audio.unlock(); }, { capture: true, once: true }); }
   // What he is told, if he has to be told something.
   get message() {
-    const p = this.party, w = this.words; if (p.trouble && !p.others.length && (p.state !== 'open' || p.trouble !== 'nobody')) return w[p.trouble]; if (p.state === 'opening' || p.state === 'seeking' || p.state === 'full' || p.state === 'old' || p.state === 'lost') return w[p.state] || w.relay; if (p.state === 'seated') return p.first ? null : p.running ? w.running : w.seated; return null;
+    const p = this.party, w = this.words; if (this.chooses) return null; if (p.trouble && !p.others.length && (p.state !== 'open' || p.trouble !== 'nobody')) return w[p.trouble]; if (p.state === 'opening' || p.state === 'seeking' || p.state === 'full' || p.state === 'old' || p.state === 'lost') return w[p.state] || w.relay; if (p.state === 'seated') return p.first ? null : p.running ? w.running : w.seated; return null;
   }
   // He can only wait for the first of them. When nobody answers, or when there is no place for him, the eye is his again.
-  get waits() { const p = this.party; return !!p.lives || (p.state === 'seeking' && !p.trouble) || (p.state === 'seated' && !p.first); }
+  // There is a life he can go back to, and it is for him to say: they are in the middle of it, or have not answered yet. Those who wait at the door for a new one do not leave him that choice.
+  get chooses() { const p = this.party; return !!this.other && !p.lives && (p.state === 'seeking' || (p.state === 'seated' && !p.first && p.running)); }
+  get waits() { const p = this.party; if (this.chooses) return false; return !!p.lives || (p.state === 'seeking' && !p.trouble) || (p.state === 'seated' && !p.first); }
   refresh(quick) {
     if (!this.there) return; this.icon.canvas.parentElement.setAttribute('aria-label', this.words.invite); const { party, ui } = this, open = party.state !== 'alone', text = this.message; this.row.style.transition = quick ? '' : 'opacity .5s'; this.row.style.opacity = open ? 1 : 0;
     for (const n of this.knives) { const on = !!party.seats[n.s]; if (on && !this.shown[n.s] && quick) this.shown[n.s] = true; if (!on) this.shown[n.s] = false; if (!on || this.shown[n.s]) { n.k.set({ gain: on ? 1 : 0.8, empty: !on }); n.name.set(1, on ? 1.1 : 0.45); } }
-    const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; for (const b of [this.call, this.other]) if (b) b.style.visibility = waits ? 'hidden' : '';
+    const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; for (const b of [this.call, this.other]) if (b) b.style.visibility = waits || (b === this.call && this.other && party.state === 'open' && party.others.length) ? 'hidden' : '';          // somebody has come for another life
     if (text !== this.told) { this.told = text; this.line.replaceChildren(); if (text) { const word = new Word(text, { size: 23, width: Math.min(ui.vw - 176, 330), worn: 0.25 }); this.line.append(word.el); ui.clock.run(0.6, (k) => word.set(k)); } } this.line.style.top = waits ? this.call?.style.top || '86%' : `calc(${this.call?.style.top || '86%'} - 62px)`;
   }
   // Somebody has come in: his knife falls, and goes into the stone.

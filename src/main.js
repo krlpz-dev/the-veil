@@ -98,7 +98,8 @@ async function company(ui, game) {
   party.on(() => { const h = party.state === 'open' && party.code ? `#h=${party.code}` : null; if (h && location.hash !== h) history.replaceState(null, '', h); });      // loaded again, the page finds its friends again
   const writes = () => window.GAME?.run.writes(); document.addEventListener('visibilitychange', () => { if (document.hidden) { writes(); party.away(); } else party.back(); }); addEventListener('pagehide', () => { writes(); party.link?.close(); });
   view.offers = door && left && (!at || at.code === left.party?.code);                       // whoever comes by an invitation to other people has not come back for that life
-  if (at && !view.offers) party.join(at.code, at.host); return view;
+  if (at) party.join(at.code, at.host);                                                      // he is at their door before he has chosen anything: the one who has invited him sees him come in
+  addEventListener('hashchange', () => { const to = codeOf(location.hash); if (to && to.code !== party.code) location.reload(); }); return view;          // another invitation, touched while the game was open: the phone only changes the end of the address
 }
 
 async function boot() {
@@ -110,7 +111,7 @@ async function boot() {
   const ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
   if (door) ui.stone = eye?.gone; failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { const asks = cloud.asks && cloud.ready().then(() => true, () => false); await met; await eye?.gone; if (window.GAME?.run.life) return; if (asks && (await Promise.race([asks, after(3000)]))) { await ui.gate(); if (window.GAME?.run.life) return; } 
     const offers = ui.party ? ui.party.offers : left, how = await ui.title({ ready: failed, kept: offers ? () => (left.party && ui.party ? (ui.party.party.returns(left), true) : false) : null }); if (window.GAME?.run.life) return;
-    if (offers && how === 'back' && !(await failed)) { (await ready).run.comesBack(left); return; } if (offers && location.hash) history.replaceState(null, '', location.pathname + location.search);          // another life: he goes away from those he was with
+    if (offers && how === 'back' && !(await failed)) { (await ready).run.comesBack(left); return; }
   }          // life: the first of them has begun, and the game knows what to do
   if (await failed) { ui.close(); document.getElementById('sorry').style.display = 'flex'; return; }
   (await ready).run.open();

@@ -226,7 +226,7 @@ export class Run {
   }
 
   // What he would come back to is written down (kept.js). shelf: where; a life that somebody tries has none.
-  writes() { this.page = EVERY; if (this.shelf && !this.leaving) this.shelf.write(kept(this)); }
+  writes() { this.page = EVERY; if (!this.shelf || this.leaving) return; const k = kept(this); if (k) this.shelf.write(k); else if (this.state === 'place') this.shelf.clear(); }
   // One place more on his way. A life that somebody tries by its address does not count.
   get tried() { const { step, kind, weapon } = this.asked || {}; return step > 1 || !!kind || !!weapon; }
   // Something rare has come, and stays away for many lives (src/data/seldom.js).
@@ -420,7 +420,7 @@ export class Run {
   joined({ seed, meta, salt, life, own, alone = false, ...o }) {
     const { ui } = this.ctx, door = ui.screen?.begin ? ui.screen : null; this.co.clear(); if (door) door.begin(); else { ui.close?.(); ui.started = true; } ui.whisper(null); const wait = this.prepare({ ...o, seed, salt, shared: alone ? null : { ...this.ctx.meta, ...meta, own } }); this.life = life; this.co.run(this.again(Promise.all([wait, door ? door.white : ui.stone])));
   }
-  // He has asked to stop, in what he carries (ui/pack.js). His life is written down, the others see him go, and he is in front of the title again, where he can go back to it (kept.js) or begin another.
+  // He has asked to stop, in what he carries (ui/pack.js). The others see him go, and he is in front of the title again, where he can go back to them (kept.js) or begin another life. Alone, that life is over.
   get party() { const { party } = this.ctx.ui; return party?.party || party || null; }
   quits() {
     if (this.state !== 'place' || this.leaving || !this.ctx.hero.alive) return false; this.writes(); const k = this.shelf?.read() || null;
@@ -429,7 +429,7 @@ export class Run {
   *goes(k) { const { audio } = this.ctx; this.first.end(); audio.music(null, { fade: 0.5 }); this.score = null; yield* this.shut(0.32); audio.stop('fire', { fade: 0.5 }); audio.muffle(0); const wait = this.prepare(); this.co.run(this.stays(k, wait)); }
   *stays(k, wait) {
     const { ui } = this.ctx, party = k?.party && this.party, how = yield ui.title({ ready: wait, kept: k && (() => { if (party) Promise.resolve(wait).then(() => party.returns(k)); return !!party; }) });
-    if (how === 'back') { this.comesBack(k); return; } if (k && globalThis.location?.hash) history.replaceState(null, '', location.pathname + location.search);          // another life: he goes away from those he was with
+    if (how === 'back') { this.comesBack(k); return; }
     yield* this.again(null);
   }
   *again(shown) { yield shown; if (this.state !== 'ready') yield () => this.state === 'ready'; this.open(); }
