@@ -38,9 +38,10 @@ function settles(d) {
   if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage(); if (d.marks.duel) return G.duel(); if (d.marks.brawl) return G.brawl(); if (d.marks.pack) return G.wolves(); if (d.marks.digger) return G.digger();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
   if (node.knight) return G.knight();
-  if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
+  if (kind === 'silence') { if (d.marks.star) G.star(0); if (node.watcher) G.watcher(); if (!d.marks.star) strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent && !node.precedent.buried) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
+  if (d.marks.nef) G.faithful(budget >= 5 ? 3 : 2); if (d.marks.star) budget -= G.star(kind === 'embuscade' ? budget : 0);
   if (d.marks.duty) { budget -= G.duty(); if (budget < 0.9) { G.more(); return G; } }
   beside(G); if (node.biome === 'camp') budget = musters(G, kind, budget); else if (node.biome === 'domaine') budget = drives(G, kind, budget); else budget = joins(G, kind, budget); budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return G;
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') { if (d.marks.hide) G.below(budget); else G.ambush(budget); }
@@ -75,6 +76,7 @@ function lamp(d, x, z) {
   const c = d.set('candles', x, z, { gap: 0.2, hide: 40, s: 1.1 }); if (c) d.light('candles', c.x, c.z, { radius: 4.8, intensity: 1.05 }); return c;
 }
 
+const SEAT = { from: 0.62, r: 0.34 };                                                 // what stops one in front of a body on its back: metres from his feet
 const GRAVE = 0.98;                                                            // metres from where he stands to the middle of what he digs
 const TURNS = 0.85;                                                            // how often one of a crowd looks at where he comes from
 const keeps = (s) => (s.dead || s.feigns ? 1.5 : 0.95);                                  // metres: nobody is any closer to anybody, and even less to one who sits there by herself
@@ -102,7 +104,7 @@ class Garrison {
     return best ? { x: best[0], z: best[1] } : null;
   }
   free(x, z, r) {
-    const { d } = this; if (!d.reached(x, z) || d.depth(x, z) < 0.55) return false;
+    const { d } = this, n = d.marks.nef?.box; if (!d.reached(x, z) || d.depth(x, z) < 0.55 || (n && x > n.x0 - 0.8 && x < n.x1 + 0.8 && z > n.z0 - 0.8 && z < n.z1 + 0.8)) return false;      // nobody else has gone in there
     for (const s of d.spawns) if (Math.hypot(s.x - x, s.z - z) < keeps(s)) return false; if (d.marks.below && d.exits.some((e) => e.trail && Math.hypot(e.x - x, e.z - z) < 1.5)) return false;
     return Math.hypot(x - d.entry.x, z - d.entry.z) > 5 && d.gap(x, z) >= r && d.veiled(x, z) < SEEN; // nobody is born behind a crown or a wall
   }
@@ -303,6 +305,16 @@ class Garrison {
     }
   }
   // The last of the watch (ronde, the ruins): from the wall out to the way, then along it as far as one sees it, and back.
+  // They have come for the service, and they are not going to look round. They are not counted, unless somebody makes a noise (game/absent.js).
+  faithful(n) { const { d } = this, { nef: m } = d.marks; for (const p of m.seats.slice(0, n)) { const s = this.add(this.v.chance(0.4) ? 'frais_f' : 'frais', p.x, p.z, yawOf(m.x - p.x, m.z - p.z), { group: 'nef', trigger: 'wake', pose: 'bows_out' }); if (s) { s.still = true; s.up = ['bows_up', 1.1]; } } }
+  // Round a dead fire, their feet to the ashes. Asleep since the same evening; for a fight, as many of them get up as it can afford.
+  star(budget) {
+    const { d } = this, { x, z, rays } = d.marks.star; let spent = 0;
+    for (const p of rays) {
+      const up = budget - spent >= COST.gueux, s = this.villager(p.x, p.z, p.yaw, { group: 'star', trigger: 'wake', pose: 'lie', ...(!up && { weapon: '' }) }); if (!s) continue; if (up) { spent += COST.gueux; continue; }
+      const k = SEAT.from / Math.hypot(p.x - x, p.z - z); Object.assign(s, { dead: true, still: true, has: 'laid', solid: d.solids.push({ type: 'circle', x: r2(p.x + (p.x - x) * k), z: r2(p.z + (p.z - z) * k), r: SEAT.r, h: 0.4, cast: 0 }) - 1 });
+    } return spent;
+  }
   duty() {
     const { d } = this, m = d.marks.duty, [x, z] = m.wall, r = makeRng(hash(d.node.seed, 1313)), s = this.add('garde', x, z, m.yaw, { weapon: 'epee_rouillee', group: 'duty' }); if (!s) return 0;
     const spots = Array.from({ length: 30 }, (_, k) => { const q = d.at(r.range(0.24, 0.9), d.lanes[k % d.lanes.length]), v = r.range(-0.7, 0.7); return [r2(q.x + q.nx * v), r2(q.z + q.nz * v)]; }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let best = null;

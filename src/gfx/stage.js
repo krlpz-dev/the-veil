@@ -118,6 +118,7 @@ export class Stage {
       const r = s.cast !== undefined ? s.cast : d ? d.cast * (p.s || 1) : s.r;
       if (r > 0) out.push({ type: 'circle', x: s.x, z: s.z, r, h: s.h || (d ? d.h : 2), src: s });
     }
+    if (zone.absent) out.push(...zone.absent);                                               // what stood there: nobody sees it any more, and light does not know that yet (game/absent.js)
     return out;
   }
   buildFires(zone) {

@@ -36,6 +36,7 @@
 //   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
 //   counts  under the ground, further on, somebody says one number after the other: one hears that he counts, never how far he has got
 //   murmur  a man who talks to himself: one hears that he says something, never what
+//   mass    one who reads aloud on a single note, and those who answer him, under a vault          scold   a stick on the flagstones, twice, and somebody who wants silence
 const IRON = [[392, 0.8, 0.05], [731, 1, 0.04], [1180, 0.8, 0.028], [2040, 0.5, 0.016], [3350, 0.25, 0.009]];
 const STEEL = [[1980, 0.5, 0.045], [3270, 0.9, 0.032], [4840, 0.7, 0.02], [6900, 0.4, 0.011]], POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
   BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
@@ -68,6 +69,14 @@ function croak(d, at, n, sr, pitch, open, mouth, rough, rnd) {
 // One drop: the air it takes down with it rings, higher and higher.
 function drop(d, at, sr, f, gain, len) { let ph = 0; for (let i = 0, n = Math.round(len * 6 * sr); i < n && at + i < d.length; i++) { const t = i / sr; ph += (f * (1 + t * 5)) / sr; d[at + i] += Math.sin(6.2832 * ph) * Math.exp(-t / len) * Math.min(1, i / 14) * gain; } }
 const hump = (p) => (k) => Math.sin(Math.PI * k) ** p, tick = (n, rnd) => Float32Array.from({ length: n }, (_, i) => (rnd() * 2 - 1) * (1 - i / n));
+
+// A high vault of stone over all of it: four ways round the walls, and what they become. wet: how much of it one hears, keep: how long it stays.
+function vault(d, sr, wet, keep) {
+  const x = Float32Array.from(d), n = d.length, w = new Float32Array(n);
+  for (const s of [0.0497, 0.0571, 0.0673, 0.0743]) { const m = Math.round(s * 1.28 * sr), b = new Float32Array(m), g = keep - s * 0.6; let low = 0; for (let i = 0, j = 0; i < n; i++, j = j + 1 === m ? 0 : j + 1) { const y = b[j]; low += (y - low) * 0.45; b[j] = x[i] + low * g; w[i] += y * wet; } }
+  for (const s of [0.0113, 0.0037]) { const m = Math.round(s * sr), b = new Float32Array(m); for (let i = 0, j = 0; i < n; i++, j = j + 1 === m ? 0 : j + 1) { const y = b[j] - 0.6 * w[i]; b[j] = w[i] + 0.6 * y; w[i] = y; } }
+  for (let i = 0; i < n; i++) d[i] = x[i] * 0.4 + w[i];
+}
 
 const MAKE = {
   // A few voices on one open chord, the high ones later than the low ones, each of them a little beside itself, and air through all of them.
@@ -344,6 +353,20 @@ const MAKE = {
     let y = 0; for (let i = 0; i < n; i++) { y += (x[i] * 0.34 + wet[i] - y) * 0.52; d[i] = y; }
   },
   // A few syllables that run into each other, lower and lower, and he stops as if he had been answered.
+  mass(d, dur, sr, rnd) {
+    const say = (t, len, hz, v, g, late = 0) => { const a = Math.round((t + late) * sr); if (a + len * sr > d.length) return; rub(d, a, Math.round(0.03 * sr), sr, 900, 3000, 14, (k) => 0.16 * g * (1 - k), rnd); croak(d, a + Math.round(0.012 * sr), Math.round(len * sr), sr, (k) => hz * (1.012 - 0.02 * k), (k) => g * Math.min(1, k * 7) * (1 - k) ** 0.5, MOUTHS[v], 0.5, rnd); };
+    const any = () => (rnd() * MOUTHS.length) | 0, all = [98, 111.5, 124, 110, 164, 196].map((hz) => ({ hz: hz * (0.985 + rnd() * 0.03), late: rnd() * 0.055, g: 0.2 + rnd() * 0.14 })), ends = dur - 1.1; let t = 0.05;
+    while (t < ends - 2.2) {
+      const n = 9 + ((rnd() * 6) | 0); for (let i = 0; i < n && t < ends - 2.1; i++) { const last = i > n - 3, len = last ? 0.24 + rnd() * 0.08 : 0.1 + rnd() * 0.06; say(t, len, last ? 104 : i === (n >> 1) ? 131 : 123.5, any(), 0.62); t += len + 0.03 + rnd() * 0.02; }      // a third lower at the end of the verse
+      t += 0.34; for (let i = 0; i < 6 && t < ends; i++) { const v = any(), len = i > 3 ? 0.34 : 0.17; for (const w of all) say(t, len, w.hz * (i > 3 ? 0.891 : 1), v, w.g, w.late); t += len + 0.05; } t += 0.75 + rnd() * 0.5;
+    }
+    vault(d, sr, 0.25, 0.86);
+  },
+  scold(d, dur, sr, rnd) {
+    for (const [at, g] of [[0.0, 1], [0.21, 0.78]]) { const a = 30 + Math.round(at * sr); ring(tick(34, rnd), sr, d, [[186, 0.9, 0.05], [612, 1, 0.026], [1430, 0.62, 0.014], [2750, 0.3, 0.008]], 2.1 * g, a); rub(d, a, Math.round(0.02 * sr), sr, 1200, 5200, 12, (u) => 0.8 * g * (1 - u) ** 2, rnd); }
+    rub(d, Math.round(0.66 * sr), Math.round(0.62 * sr), sr, 1900, 6800, 40, (u) => 1.7 * Math.min(1, u * 9) * (1 - u) ** 0.8, rnd); vault(d, sr, 0.13, 0.78);
+  },
+
   murmur(d, dur, sr, rnd) {
     const own = 0.95 + rnd() * 0.1; let was = -1, t = 0.03; while (t < dur - 0.5) {
       const n = 4 + ((rnd() * 5) | 0); for (let i = 0; i < n && t < dur - 0.32; i++) {

@@ -30,9 +30,9 @@ export function foret(node, meta) {
   const form = scene.form || r.pick(['sentier', 'sentier', 'futaie', 'combe']);
 
   // 1. the way, the clearing, the land
-  const starts = kind === 'depart', C = starts ? hideout(d, scene) : way(d, form), F = d.field();
+  const starts = kind === 'depart', C = starts ? hideout(d, scene) : way(d, form, scene.road), F = d.field();
   for (const l of d.lanes) F.ribbon(l.filter((_, i) => i % 2 === 0 || i === l.length - 1));
-  F.add(oval(C.x, C.z, C.r * 1.08, C.r * 0.96, r.range(-0.4, 0.4)), 1.3);
+  F.add(oval(C.x, C.z, C.r * 1.08, C.r * 0.96, r.range(-0.4, 0.4)), 1.3); scene.floor?.(F, C);
   const nook = kind === 'boss' || starts ? null : pocket(d, C); if (nook) F.add(disc(nook.x, nook.z, 1.8), 0.9); widens(d, F, [nook]);
   F.rough(d.noise, 0.4, 3).rough(d.noise, 0.12, 0.9, 1);
   if (!starts) F.cut(slab(0, d.entry.z + 6.8, W, 5), 0.5); F.cut(slab(0, b.minZ + 4.6 - 6.9, W, 5), 0.5);
@@ -56,7 +56,8 @@ export function foret(node, meta) {
 
 // ---------------------------------------------------------------- the way
 // o: what another country changes in it: radius of the clearing by kind, calm (how much it bends), wide(u) half width, uc where the clearing is (0..1).
-export function way(d, form, { radius = RADIUS, calm = form === 'futaie' ? 0.62 : 1, wide: own, uc: middle } = {}) {
+// leads(x, z, side): the points it goes through there, when the scene knows them itself; house: what it goes through is a house, half its width and how far it goes, up and down. Then the clearing is there, and its side is the one with more room.
+export function way(d, form, { radius = RADIUS, calm = form === 'futaie' ? 0.62 : 1, wide: own, uc: middle, leads = null, house = null } = {}) {
   const { r, b, node } = d, kind = node.kind, W = d.W - wider(node), two = node.exits.length > 1, A = W / 2 - 4.3, m = r.sign();
   const f = r.pick(FIGURES).map((v) => clamp(v * m * calm + r.range(-0.1, 0.1), -1, 1) * A);
   const zi = b.maxZ - 5.6, zo = b.minZ + 4.6, zAt = (u) => lerp(zi, zo, u), uc = middle ?? (form === 'combe' ? r.range(0.58, 0.64) : r.range(0.45, 0.57)), split = 0.73;
@@ -64,8 +65,8 @@ export function way(d, form, { radius = RADIUS, calm = form === 'futaie' ? 0.62 
   if (two) { f[4] = -A * 0.98; f[3] = clamp(f[3], -A * 0.4, A * 0.4); }
   if (Math.abs(f[0] - xAt(uc)) > 4.6) f[0] = xAt(uc) + Math.sign(f[0] - xAt(uc)) * 4.6; // the subject is seen from the first step
   const wide = own || ((u) => (form === 'futaie' ? (u > 0.12 && u < 0.86 ? r.range(2.7, 3.2) : 2.1) : form === 'combe' ? (u < uc - 0.1 ? r.range(1.7, 1.85) : r.range(2, 2.4)) : r.range(1.85, 2.45)));
-  const pts = [[f[0] * 0.92, b.maxZ + 1.5, 1.7], [f[0], zi, 1.9]];
-  for (const u of [0.13, 0.26, 0.4, 0.52, 0.64, 0.73]) pts.push([xAt(u) + r.range(-0.25, 0.25), zAt(u), wide(u)]);
+  const pts = [[f[0] * 0.92, b.maxZ + 1.5, 1.7], [f[0], zi, 1.9]], here = leads && { side: m, x: clamp(xAt(uc), -1.4, 1.4) - m * 0.6, z: zAt(uc) }, led = here ? leads(here.x, here.z, m) : [];
+  for (const u of [0.13, 0.26, 0.4, 0.52, 0.64, 0.73]) { const z = zAt(u), p = [xAt(u) + r.range(-0.25, 0.25), z, wide(u)]; if (!here || z > led[0][1] + 1.6) pts.push(p); else if (z < led.at(-1)[1] - 1.6) led.push(p); } pts.push(...led);
   pts.push(two ? [-A * 0.62, zAt(0.87), 1.9] : [xAt(0.87), zAt(0.87), wide(0.87)], [f[4], zo, 1.9], [f[4] * 1.03, b.minZ - 1, 1.7]);
   const R = radius[kind] * r.range(0.95, 1.06);
   // a throat before the clearing: a pack can only come through it two by two
@@ -78,7 +79,7 @@ export function way(d, form, { radius = RADIUS, calm = form === 'futaie' ? 0.62 
   node.exits.forEach((e, i) => { const l = d.lanes[Math.min(i, d.lanes.length - 1)], q = d.at(d.uAt(zo, l), l); d.exits.push({ x: q.x, z: zo, r: 1.5, side: sides[i], next: e.next, to: e.to }); });
   // the clearing opens on the side where there is room
   const c = d.at(d.uAt(zAt(uc))), side = c.x > 0.6 ? -1 : c.x < -0.6 ? 1 : r.sign();
-  const C = { x: clamp(c.x + side * R * 0.42, b.minX + R + 1.2, b.maxX - R - 1.2), z: c.z + r.range(-0.4, 0.4), r: R, side, lane: c }; d.clearings.push(C); detour(d, C);
+  const C = here ? { ...here, r: R, lane: c, ...(house && { house: { x0: here.x - house[0], x1: here.x + house[0], z0: here.z - house[1], z1: here.z + house[2] } }) } : { x: clamp(c.x + side * R * 0.42, b.minX + R + 1.2, b.maxX - R - 1.2), z: c.z + r.range(-0.4, 0.4), r: R, side, lane: c }; d.clearings.push(C); detour(d, C);
   return C;
 }
 

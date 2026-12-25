@@ -77,7 +77,7 @@ export class Enemy {
     this.husk = 0; if (spawn.slain) this.slain(); else if (spawn.dead) this.sits();
   }
   // It has been dead since long before he came, and it sits there like the ones who are not. Nothing happens to it before he touches it; then it falls, like any other body.
-  sits() { this.husk = STILL; this.still = true; this.alive = false; this.buried = true; this.hp = 0; this.phase = 'down'; this.body.anim.pose?.(this.spawn.pose, { loop: true, blend: 0 }); }
+  sits() { this.husk = STILL; this.still = true; this.alive = false; this.buried = true; this.hp = 0; this.phase = 'down'; const p = this.spawn.pose, down = p === 'lie'; this.body.anim.pose?.(down ? 'rise' : p, down ? { from: 0, rate: 0, loop: false, blend: 0 } : { loop: true, blend: 0 }); }
   // Killed a moment before he came: it lies where it has fallen.
   slain() { this.still = true; this.alive = false; this.buried = true; this.hp = 0; this.phase = 'down'; const a = this.yaw + 1.6; this.body.update(1 / 60); this.body.die({ x: Math.sin(a), y: 0.1, z: Math.cos(a) }, 0.4, { x: this.x, y: 0.6, z: this.z }); if (this.body.gore) this.body.gore[1] = 0.8; }
   topples(dir, power, p) { this.leaves(); this.body.die(dir, power, p); }

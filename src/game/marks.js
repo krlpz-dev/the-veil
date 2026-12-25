@@ -60,7 +60,7 @@ export class Marks {
       const p = !fight ? 0.6 : node.step <= 1 ? (run.world.deaths > 0 ? 1 : 0) : node.step === 2 ? 0.45 : node.step === 7 ? 1 : 0.42, luck = run.shared ? 0 : run.boons?.luck || 0;      // what is there is the same for all of them: their luck does not count
       if (r.chance(1 - (1 - p) * 0.8 ** luck)) this.add('loot', m.loot, fight);
     }
-    const bell = m.bell ? [m.bell.to] : m.duel ? [m.duel.to] : [];
+    const bell = m.bell ? [m.bell.to] : m.duel ? [m.duel.to] : m.ring ? [m.ring] : [];
     const B = build.marks?.bridge, firm = (p) => !B || Math.abs(p.x - B.x) > B.w + 0.5 || p.z > B.a || p.z < B.b;      // nothing has been left on a bridge
     for (const p of growing(this.ctx, r, [...this.list, ...bell], NEEDS[build.marks?.meet?.key])) if (firm(p)) this.shows(Object.assign(this.add('stash', p), { found: p.found }));
     for (const p of timber(run, node, [...this.list, ...bell])) if (firm(p)) this.shows(Object.assign(this.add('stash', p), { wood: p.wood, found: wooden(run, node, p.wood) }));

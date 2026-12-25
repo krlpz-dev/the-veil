@@ -2217,6 +2217,9 @@
     "gone": "The rope has given way.",
     "climbs": "It came up with the chest."
   },
+  "ABSENT": {
+    "through": "Somebody asks you to use the door."
+  },
   "BRIDGE": {
     "come": "They are coming from the other side.",
     "moor": "The whole bridge hangs from these two posts.",

@@ -15,11 +15,25 @@ import numpy as np
 import env_sprites as E
 from env_lib import half_normal, load, save_webp, tile, tone
 
+MILE = (.163, .115, .163, .152, .163, .152, .152, .163, .167, .148)               # how wide a knife cuts each of the ten figures
+
 LANDS = {
     # Their paintings are put together from those there already were (planks, irons, bark, earth, an oak turned on its side): no new painting was needed.
     'foret': dict(
-        sheets={**{n: (1, 1, [n]) for n in ('blind', 'climb_0', 'climb_1', 'climb_2', 'climb_3', 'oak_down', 'steps_oak', 'trap_set', 'trap_shut', 'trap_boot', 'pail')}, **{f'bark_{i}': (1, 1, [f'bark_{i}']) for i in range(9)}},
+        sheets={**{n: (1, 1, [n]) for n in ('blind', 'climb_0', 'climb_1', 'climb_2', 'climb_3', 'oak_down', 'steps_oak', 'trap_set', 'trap_shut', 'trap_boot', 'pail')}, **{f'bark_{i}': (1, 1, [f'bark_{i}']) for i in range(9)}, **{n: (1, 1, [n]) for n in ('mile', 'num_cut', *(f'num_{i}' for i in range(10)), 'footing', 'footing_b', 'footing_v', 'footing_w', 'plinth', 'sill', 'sill_v')}},
         items={
+            # a milestone, and what a knife has cut in it: ten figures and the two strokes that cross them out
+            'mile': dict(w=.826, a=(.504, .9718), m='stone', lum=.265, sat=.55, cut=1, solid=.36, cast=.36, h=1.7),
+            'num_cut': dict(w=.648, a=(.5, 1), m='stone', lum=.42, sat=.6, cut=0, keep=.3, like='banner', h=.2, sway=0, hang=True, solid=0, cast=0),
+            **{f'num_{i}': dict(w=w, a=(.5, 1), m='stone', lum=.45, sat=.6, cut=0, keep=.3, like='banner', h=.3, sway=0, hang=True, solid=0, cast=0) for i, w in enumerate(MILE)},
+            # the feet of walls that are not there any more, across and along, the bed of a column, the threshold
+            'footing': dict(w=1.63, a=(.4955, .5683), m='stone', lum=.235, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
+            'footing_b': dict(w=1.567, a=(.5106, .5615), m='stone', lum=.225, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
+            'footing_v': dict(w=.6, a=(.5123, .5239), m='stone', lum=.23, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
+            'footing_w': dict(w=.585, a=(.5127, .5442), m='stone', lum=.225, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
+            'plinth': dict(w=.981, a=(.5019, .5447), m='stone', lum=.25, sat=.5, cut=1, solid=0, cast=0, h=.15, flat=True),
+            'sill': dict(w=2.159, a=(.5009, .5694), m='stone', lum=.29, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
+            'sill_v': dict(w=.62, a=(.5, .54), m='stone', lum=.29, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
             'blind': dict(w=2.863, a=(.42, .992), m='wood', lum=.205, sat=.6, cut=2, solid=0, cast=.2, h=5.4),
             # a dead tree without a top, in four lengths, one on the other
             'climb_0': dict(w=4.125, a=(.5782, .7227), m='bark', lum=.25, sat=.7, cut=1, solid=.55, cast=.45, h=5.8),

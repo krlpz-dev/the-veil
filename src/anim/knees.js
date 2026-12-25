@@ -10,7 +10,7 @@ export function knees(set, asset) {
   // drop: 0 standing, 1 on the knees. one: this foot is still, or already, flat on the ground in front of him.
   const pose = (drop, sit, bow, twist, lean, head, hands, one = null) => {
     d.like(rest).hips(0, low * drop - 0.10 * sit, -0.05 * drop - 0.16 * sit).back(bow, twist, lean); d.turn('neck', head * 0.55, -twist * 0.2, lean * -0.3).turn('Head', head * 0.45, 0, lean * -0.4);
-    for (const f of ['R', 'L']) { const k = f === 'L' ? 1 : -1; if (one === f || drop < 0.6) d.foot(f, one === f ? [k * wide, feet[f][1], fore + 0.34] : feet[f], 0, 0, 0, [k * 0.3, 0.1, 1]); else d.foot(f, [k * (wide + 0.02), 0.035, fore - 0.05 - l2 * 0.93], 62, k * -6, 0, [k * 0.22, -0.9, 0.7], 0.25); }
+    for (const f of ['R', 'L']) { const k = f === 'L' ? 1 : -1; if (one === f || drop < 0.6) d.foot(f, one === f ? [k * wide, feet[f][1], fore + 0.34] : feet[f], 0, 0, 0, [k * 0.3, 0.1, 1]); else d.foot(f, [k * (wide + 0.02), 0.035, fore - 0.05 - l2 * 0.93 - 0.055 * Math.max(0, sit - 1)], 62, k * -6, 0, [k * 0.22, -0.9, 0.7], 0.25); }
     for (const [f, k] of [['R', -1], ['L', 1]]) { const h = hands[f]; d.hold(f, [k * h[0], h[1], h[2]], [k * h[3], h[4], h[5]], [k * 0.8, -0.1, -0.6]); }
     return d.key();
   };
@@ -31,6 +31,10 @@ export function knees(set, asset) {
     d.like(rest).hips(0, -0.03, 0).back(-3, 3 + sway, 2); d.turn('neck', x * 0.5, y * 0.4, z * 0.5).turn('Head', x * 0.5, y * 0.6, z * 0.5); for (const f of ['R', 'L']) { const k = f === 'L' ? 1 : -1; d.foot(f, feet[f], 0, 0, 0, [k * 0.25, 0.1, 1]); }
     for (const [f, k] of [['R', -1], ['L', 1]]) d.hold(f, [k * 0.34, 0.82, 0.05 + 0.02 * k], [k * 0.12, -0.82, 0.55], [k * 0.7, -0.1, -0.8]); return d.key();
   };
+  // He has been there since it began, sitting on his heels, his hands on his knees and his head low. Then he hears something behind him.
+  const lap = { R: [0.17, 0.31, 0.10, -0.3, -0.6, 0.75], L: [0.16, 0.30, 0.12, -0.3, -0.6, 0.75] }, prays = (k) => pose(1, 2.15 + 0.06 * k, 38 + 3 * k, 1, 1, 40 + 4 * k, lap), heeds = pose(1, 1.6, 10, 12, 2, -10, lap);
+  set.add('bows_out', { ...film([[0, prays(0)], [2.4, prays(1)], [4.8, prays(0)]], 4.8), loop: true }, FPS);
+  set.add('bows_up', { ...film([[0, prays(0)], [0.30, heeds], [0.62, push], [1.02, rest]], 1.02), marks: { end: 1.02 } }, FPS);
   set.add('listen', { ...film([[0, rest], [0.42, hear(-20, 10, 7, 0)], [1.30, hear(-25, 20, 12, 2)], [2.30, hear(-22, 15, 9, -2)], [2.72, hear(-16, 8, 6, 0)], [3.10, rest]], 3.1), marks: { end: 3.1 } }, FPS);
   set.add('knees', { ...film([[0, jolt], [0.05, jolt], [0.17, fall], [0.30, down, 'hit'], [0.72, sag], [1.08, wake], [1.34, push], [1.66, rest]], 1.66), marks: { down: 0.30, up: 1.08, end: 1.66 } }, FPS);
 }

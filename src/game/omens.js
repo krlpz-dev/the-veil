@@ -29,7 +29,8 @@ export class Omens {
     if (stage?.post && this.near < 0.02) stage.post.swell = this.run.rng.next();
     this.quiet = false; if (!b) return; if (build.kind === 'boss') { b.clear(); return; }
     this.talk = 2 + Math.random() * 5;
-    b.settle(roosts(build, w, makeRng(hash(build.seed ?? 1, 91 + (build.step | 0))), (x, z) => floorAt(x, z, world) === 0 && air(x, z, x, z, world, 0) > 0.1, (x, z) => !director?.masked?.(x, z)));
+    const g = build.marks?.ring, ring = g ? Array.from({ length: g.n }, (_, i) => { const a = g.a + (i / g.n) * Math.PI * 2, at = { x: g.x, z: g.z, r: g.r, a }; return { x: g.x + Math.sin(a) * g.r, y: 0, z: g.z + Math.cos(a) * g.r, yaw: a + Math.PI, ring: at }; }) : [];
+    b.settle(ring.concat(roosts(build, w, makeRng(hash(build.seed ?? 1, 91 + (build.step | 0))), (x, z) => floorAt(x, z, world) === 0 && air(x, z, x, z, world, 0) > 0.1, (x, z) => !director?.masked?.(x, z) && !(g && Math.hypot(x - g.x, z - g.z) < g.r + 1.2))));
     this.ctx.audio?.keep?.('wings', 1.1); this.ctx.audio?.keep?.('caw', this.run.rng.chance(0.5) ? 0.34 : 0.8);
   }
 
@@ -42,7 +43,7 @@ export class Omens {
   // They call to each other, here and there. When they do not any more, it is that something comes from behind him.
   chatter(dt, birds) {
     const { hunt } = this.run, quiet = (hunt?.soon ?? 99) < SOON; if (quiet !== this.quiet) { this.quiet = quiet; birds?.heeds(quiet ? hunt.behind() : null); this.talk = 2 + Math.random() * 4; }
-    if (!birds || quiet || (this.talk -= dt) > 0 || !this.ctx.hero.alive) return; this.talk = lerp(TALK[0], TALK[1], Math.random()) * (1 + 1.6 * this.k); if (this.near > 0.02) return;
+    if (!birds || quiet || this.run.ring?.holds || (this.talk -= dt) > 0 || !this.ctx.hero.alive) return; this.talk = lerp(TALK[0], TALK[1], Math.random()) * (1 + 1.6 * this.k); if (this.near > 0.02) return;
     const t = this.ctx.stage.cam.target, c = birds.calls(), x = c ? c.x - t.x : (Math.random() < 0.5 ? -1 : 1) * 7, z = c ? c.z - t.z : -9, d = Math.hypot(x, z); this.call('caw', { x, z }, c && d < 11 ? 0.2 : 0.09);          // the others are farther than one sees
   }
   gone(c) { const t = this.ctx.stage.cam.target, at = { x: c.x - t.x, z: c.z - t.z }; this.call('wings', at, 0.34); if (Math.random() < 0.3) this.call('caw', at, 0.3, 0.1 + Math.random() * 0.4); }
@@ -59,7 +60,7 @@ export class Omens {
     stage.lights.fog = 1 + 0.25 * k + 0.45 * n + 0.2 * f;
     stage.post.drain = 0.2 * k + 0.55 * Math.max(n, 0.6 * f); stage.post.tide = 0.8 * smooth((n - 0.25) / 0.75);
     if (u?.uVein) { u.uVein.value.set(this.from.x, this.from.z, 16.5 * n, 3 * smooth((n - 0.35) / 0.65)); const b = this.ctx.build; u.uVeil.value = b?.snow || BIOMES[b?.biome]?.tide ? 0 : k * k; }
-    const still = this.ctx.director?.hushed ? 0.72 : this.quiet ? 0.36 : 0; this.hush = damp(this.hush, still, still ? 1.6 : 0.7, real); audio?.shut?.(Math.max(0.12 * k + 0.78 * n, 0.88 * f, this.hush, DEAF * lost ** 0.8));
+    const still = this.ctx.director?.hushed ? 0.72 : this.run.ring?.holds ? 0.6 : this.quiet ? 0.36 : 0; this.hush = damp(this.hush, still, still ? 1.6 : 0.7, real); audio?.shut?.(Math.max(0.12 * k + 0.78 * n, 0.88 * f, this.hush, DEAF * lost ** 0.8));
     const beat = Math.round(Math.max(clamp((n - 0.15) / 0.85), 0.5 * clamp((f - 0.2) / 0.8)) * 8) / 8; if (beat !== this.pulse && audio?.loop) { if (beat > 0) audio.loop('void_pulse', { gain: 0.62 * beat, fade: 0.7 }); else audio.stop('void_pulse', { fade: 1.4 }); this.pulse = beat; }
   }
   // They come back for whoever has stopped moving. Not for those it was looking at too hard: nothing wants to eat that.

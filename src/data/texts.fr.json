@@ -1951,6 +1951,9 @@
     "gone": "La corde a cédé.",
     "climbs": "Il est remonté avec le coffre."
   },
+  "ABSENT": {
+    "through": "Quelqu’un vous demande de passer par la porte."
+  },
   "BRIDGE": {
     "come": "Ils arrivent par l’autre bout.",
     "moor": "Tout le pont tient à ces deux poteaux.",
