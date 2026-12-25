@@ -1,15 +1,15 @@
 import { Sheet, grid } from './press.js';
 import { rankOf } from '../data/rank.js';
 
-// How rare a thing is, under its name: one nail, or two, or three, or four, driven into the picture, and one word. Iron, copper, silver, gold: all of them are of the metal of the last one.
+// How rare a thing is, under its name: one nail, or two, or three, or four, driven into the picture, and one word. Iron, copper, silver, gold, and five of red-hot iron for what only the forge makes: all of them are of the metal of the last one.
 // The first time he sees the thing they are driven in one after the other, and he hears it. Afterwards they are simply there.
 //
 //   const n = nails(ui, t, { word, big })     word: false when there is no room for one      n.el   n.w, n.h: css px   n.rank
 //     n.set(k)       0..1: how much of it is there, without a sound
 //     n.drive()      now, one by one
 //   small(px, w, x, y, rank)   the same in a sheet that is already there: heads of three dots, for a corner of a square
-const METAL = [null, [0xff2a2624, 0xff4d4744, 0xff8a827d, 0xffc9c2bd], [0xff141c33, 0xff26406f, 0xff4577b8, 0xff8fc0ee], [0xff302c29, 0xff7a736d, 0xffc6c0ba, 0xffffffff], [0xff0c2638, 0xff1d5f8c, 0xff3fa6dc, 0xffb4ecff]];     // abgr: its shadow, itself, what is lit, and one point of light
-export const INKS = [null, '#8d8781', '#b07a4c', '#c9c4bd', '#dca63f'];                                                                        // the word, in the same metal
+const METAL = [null, [0xff2a2624, 0xff4d4744, 0xff8a827d, 0xffc9c2bd], [0xff141c33, 0xff26406f, 0xff4577b8, 0xff8fc0ee], [0xff302c29, 0xff7a736d, 0xffc6c0ba, 0xffffffff], [0xff0c2638, 0xff1d5f8c, 0xff3fa6dc, 0xffb4ecff], [0xff0a0a3c, 0xff1420a0, 0xff2c50f0, 0xffa0d2ff]];     // abgr: its shadow, itself, what is lit, and one point of light
+export const INKS = [null, '#8d8781', '#b07a4c', '#c9c4bd', '#dca63f', '#e8573a'];                                                                        // the word, in the same metal
 const HEAD = ['..222..', '.23221.', '2332211', '2222111', '2221110', '.21110.', '..100..'], N = 7, GAP = 4, EACH = 0.13, WAIT = 0.12, FALL = 0.09;
 const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -29,7 +29,7 @@ export function nails(ui, t, { word = true } = {}) {
     set(k) { all(); el.style.opacity = clamp(k); return o; },
     drive() {
       el.style.opacity = 1; if (says) says.style.opacity = 0; draw(() => [1, -1]); let n = 0; const end = WAIT + EACH * rank, long = end + (rank > 2 ? 0.55 : 0.12);
-      const beat = () => { const last = n === rank - 1; ui.sound('clang', { gain: 0.09 + 0.03 * n, rate: 2.5 - 0.22 * n }); ui.audio?.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 1.7 - 0.12 * n }); ui.buzz(last ? 10 + rank * 4 : 7); if (last && rank === 4) ui.sound('bell_far', { gain: 0.42, rate: 1.5 }); n++; };
+      const beat = () => { const last = n === rank - 1; ui.sound('clang', { gain: 0.09 + 0.03 * n, rate: 2.5 - 0.22 * n }); ui.audio?.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 1.7 - 0.12 * n }); ui.buzz(last ? 10 + rank * 4 : 7); if (last && rank >= 4) ui.sound('bell_far', { gain: 0.42, rate: 1.5 }); n++; };
       return ui.clock.run(long, (k) => {
         if (!alive) return; const t_ = k * long; while (n < rank && t_ >= WAIT + EACH * n) beat();
         draw((i) => { const a = t_ - (WAIT + EACH * i); return [a >= 0 ? 0 : clamp(-a / FALL), rank > 2 && t_ > end ? ((t_ - end) / 0.55) * 1.7 - i * 0.2 : -1]; }); if (says) says.style.opacity = clamp((t_ - end + 0.05) / 0.17); if (k >= 1) all();

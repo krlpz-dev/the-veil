@@ -1,5 +1,5 @@
 import { HINT_KEYS } from './meta.js';
-import { thing } from './things.js';
+import { again } from './things.js';
 import { need } from '../data/skills.js';
 import { SPELLS } from '../data/spells.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -30,7 +30,7 @@ export function makeT(game, manual = false) {
         marks: ctx.build?.marks, calls: ctx.stage.count?.calls, tris: ctx.stage.count?.tris, deaths: ctx.meta.deaths, victories: ctx.meta.victories, paused: game.paused,
       };
     },
-    give(id) { const t = thing(id); return t && `${t.kind} ${id} ${ctx.things.accept(t)}`; },
+    give(id) { const t = again(id); return t && `${t.kind} ${id} ${ctx.things.accept(t)}`; },
     // These spells, as if he had read them on their pages.
     knows(...ids) { for (const id of ids) if (SPELLS[id]) ctx.magic.learn(id); return ctx.magic.known.map((t) => t.id); },
     // The ground gives way there, now.

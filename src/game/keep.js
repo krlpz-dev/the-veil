@@ -7,8 +7,8 @@ export function inherit() {
 }
 
 // The dead man himself stays in the world, on what he had: his clothes, his weapon and his way of using it. Whoever puts him down takes it all back.
-//   on, bag   ids of things: what he had on him, what was in his bag        left   { id: n }, of those that do not last        black   ids of those that have been in a breach        manner   how he fought (manner.js)
+//   on, bag   ids of things: what he had on him, what was in his bag        left   { id: n }, of those that do not last        made   { id: 1..3 }, how well his weapons are made        black   ids of those that have been in a breach        manner   how he fought (manner.js)
 export function bequeath({ things, hero }) {
   const ids = (l) => l.map((t) => t.id), left = Object.fromEntries([...things.onHim, ...things.inBag].filter((t) => t.left > 0).map((t) => [t.id, t.left]));
-  return { weapon: things.get('held')?.id || null, on: ids(things.onHim), bag: ids(things.inBag), left, black: ids([...things.onHim, ...things.inBag].filter((t) => t.black)), coins: things.coins, look: hero.look || null, manner: hero.manner?.sum() || null };
+  return { weapon: things.get('held')?.id || null, on: ids(things.onHim), bag: ids(things.inBag), left, black: ids([...things.onHim, ...things.inBag].filter((t) => t.black)), made: Object.fromEntries([...things.onHim, ...things.inBag].filter((t) => t.make).map((t) => [t.id, t.make])), coins: things.coins, look: hero.look || null, manner: hero.manner?.sum() || null };
 }

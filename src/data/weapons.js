@@ -240,10 +240,12 @@ export const WEAPONS = {
   },
   ...MORE_ARMS,
 };
+// What they cost, in coins, as their kind usually is (prices.js); those of armoury.js say it themselves (`worth`).
+export const COINS = { dague: 11, epee: 16, hache: 15, lance: 15, or: 30, courte: 14, espadon: 22, fauchon: 17, estoc: 18, masse: 17, marteau: 20, pic: 16, barbue: 17, epieu: 15, hallebarde: 22, vouge: 20, stylet: 12, coutelas: 10, longue: 26, flamberge: 30, bourreau: 27, bardiche: 28, etoile: 24, crochue: 23, pertuisane: 26, dame: 30, serment: 34, levee: 34 };
 export const POOR = Object.keys(WEAPONS).filter((id) => WEAPONS[id].poor);
 // How much is left in one of his things { kind, id, left }: 1 whole, or it is not of those that wear out.
 // What covers him wears out too: one for every blow it has taken part of (game/things.js).
-export const lastsOf = (t) => ({ weapon: WEAPONS, wear: GEAR, relic: RELICS })[t?.kind]?.[t.id]?.lasts || 0;
+export const lastsOf = (t) => (t?.kind === 'weapon' ? defOf(t) : { wear: GEAR, relic: RELICS }[t?.kind]?.[t.id])?.lasts || 0;
 export const soundOf = (t) => { const n = lastsOf(t); return n ? (t.left ?? n) / n : 1; };
 // Nothing in them: what he wakes with. It breaks a jaw, it cuts nothing, and it has no truth.
 export const HANDS = {
@@ -251,6 +253,18 @@ export const HANDS = {
   light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
   size: 0.3, wind: 0.11, rest: [0.1, 0.14, 0.22], breath: 0.7, ahead: 'stab1',
 };
+// One kind of weapon is not always as well made. A thing says it with `make`: 1 makeshift, 2 crafted, 3 masterwork (rank.js). Without it, it is as its kind usually is (ownOf), with the numbers written above; for each rank more or less it hits and lasts a little more or less, and nothing else of it changes.
+// A tool, whatever has a story, what comes out of the Void and what is made in the forge (`forged`, the fifth rank) are always the same.
+const COST = [11, 21], PLAIN = ['epee', 'dague'], HARDER = 1.12, LONGER = 1.35;     // in coins: under the first it is makeshift, from the second on it is a master's; the blunt sword and the rusted dagger of the start, whose names say it
+export const varies = (id) => { const w = WEAPONS[id]; return !!w && !w.poor && !w.alone && !w.void && !w.forged && !w.own; };
+export const rankAt = (n) => (n < COST[0] ? 1 : n < COST[1] ? 2 : 3);
+export const ownOf = (id) => { const w = WEAPONS[id]; return w.forged ? 5 : w.void || w.alone ? 4 : w.poor || PLAIN.includes(id) ? 1 : rankAt(COINS[id] ?? w.worth ?? 0); };
+export const makeOf = (t) => (t.make && varies(t.id) ? t.make : ownOf(t.id));
+export const offOf = (t) => (WEAPONS[t.id] ? makeOf(t) - ownOf(t.id) : 0);
+const made = new Map();
+export function defOf(t) {
+  const w = WEAPONS[t?.id], n = w ? offOf(t) : 0; if (!n) return w; const k = `${t.id} ${n}`; if (!made.has(k)) made.set(k, { ...w, dmg: w.dmg * HARDER ** n, ...(w.lasts && { lasts: Math.round(w.lasts * LONGER ** n) }) }); return made.get(k);
+}
 export const armOf = (id) => WEAPONS[id] || HANDS;
 
 // Player blows. wind, hit, end: how long each part lasts in the game, whatever the clip says.

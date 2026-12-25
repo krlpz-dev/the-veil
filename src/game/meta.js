@@ -5,7 +5,7 @@ import { TONGUES } from '../data/texts.js';
 import { MEETS } from '../data/meets.js';
 import { ROAD, nextMeet, nextView } from '../data/seldom.js';
 import { VIEWS } from '../data/views.js';
-import { WEAPONS, lastsOf } from '../data/weapons.js';
+import { WEAPONS, lastsOf, varies } from '../data/weapons.js';
 import { RELICS } from '../data/relics.js';
 import { GEAR, cleanLook } from '../data/wear.js';
 import { kindOf } from './things.js';
@@ -55,14 +55,15 @@ export function cleanMeta(raw) {
 }
 
 const carried = (a, most = 9) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && kindOf(x)).slice(0, most) : []);
-const lasting = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => int(n) > 0 && kindOf(id) && int(n) < lastsOf({ kind: kindOf(id), id })).map(([id, n]) => [id, int(n)]));
+const crafted = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => isWeapon(id) && varies(id) && [1, 2, 3].includes(n)));
+const lasting = (o, made) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => int(n) > 0 && kindOf(id) && int(n) < lastsOf({ kind: kindOf(id), id, make: made[id] })).map(([id, n]) => [id, int(n)]));
 const FIGHTS = ['solitude', 'meute', 'embuscade'];
 function cleanLast(l) {
   if (!l || typeof l !== 'object' || int(l.step) < 1 || int(l.step) > 9 || !(l.weapon === null || isWeapon(l.weapon))) return null;
   const a = l.at, name = (s) => typeof s === 'string' && /^[a-z_0-9]{1,24}$/.test(s), there = a && typeof a === 'object' && name(a.biome) && FIGHTS.includes(a.kind) && name(a.scene) && [a.seed, a.x, a.z].every(Number.isFinite);
   return {
     step: int(l.step), place: int(l.place) || Math.round(int(l.step) * 1.6), depth: int(l.depth), at: there ? { biome: a.biome, kind: a.kind, scene: a.scene, seed: a.seed, ways: a.ways === 2 ? 2 : 1, ...(a.wide === true && { wide: true }), ...(SKINS[a.below?.skin] && SIZES[a.below.size] && { below: { skin: a.below.skin, size: a.below.size, floors: SIZES[a.below.size].floors, vault: !!a.below.vault } }), x: a.x, z: a.z } : null,
-    weapon: l.weapon, on: carried(l.on || [l.weapon, ...(l.relics || [])]), bag: carried(l.bag), left: lasting(l.left), black: carried(l.black).filter((id) => GEAR[id]?.on === 'cape'), coins: int(l.coins), look: cleanLook(l.look), manner: cleanManner(l.manner), void: l.void === true, buried: l.buried === true,
+    weapon: l.weapon, on: carried(l.on || [l.weapon, ...(l.relics || [])]), bag: carried(l.bag), left: lasting(l.left, crafted(l.made)), made: crafted(l.made), black: carried(l.black).filter((id) => GEAR[id]?.on === 'cape'), coins: int(l.coins), look: cleanLook(l.look), manner: cleanManner(l.manner), void: l.void === true, buried: l.buried === true,
   };
 }
 
