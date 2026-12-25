@@ -5,7 +5,7 @@ import { shape } from './shapes.js';
 // [id, metres away from the way, metres towards the lens, options]. What has a front looks at the fire.
 const LEFT = { corpse_seated: 1, corpse_seated_2: 1, bed: 1, cage: 1, cart: 1, bucket: 1, mirror: -1, weapon_rack: -1, loft: -1 }; // which way it was painted. Coffins and tombs, which have a middle of their own (mid), show their long side
 const BOWLS = ['bowls', -0.95, 0.6];
-const HELD = { grange: ['basin', 1.15, { y: 0.36, size: 0.72 }] };      // where it does not burn on the ground: in what, how large that is, and its flame
+const HELD = { grange: ['fire_tub', 1.15, { y: 0.36, size: 0.72 }] };      // where it does not burn on the ground: in what, how large that is, and its flame
 
 const CAMPS = {
   // Two bowls. Somebody has just left, somebody has not.
@@ -51,7 +51,7 @@ const CAMPS = {
   // The pot is still on its hook, over what is left of another fire.
   marmite: [BOWLS, ['pot', 1.55, -1.15], ['bench', 0.2, -1.95], ['corpse_seated', 1.75, 0.15], ['barrel', 2.5, -0.5], ['firewood', -1.15, -1.35], ['bundle', 0.95, 1.0]],
   // What is left of a barn. There is a blanket up there, in the hay: whoever sleeps there draws the ladder up, and the fire is in a basin, because of the straw.
-  grange: [BOWLS, ['loft', 1.7, -2.6, { gap: 0.05, hide: 80 }], ['corpse_seated', 1.7, -0.2], ['bucket', -1.0, -1.25], ['firewood', 2.6, 0.75], ['stool', -0.55, -1.75], ['bundle', 1.05, 1.0]],
+  grange: [BOWLS, ['loft', 1.7, -2.6, { gap: 0.05, hide: 80, first: true }], ['corpse_seated', 1.7, -0.2], ['bucket', -1.0, -1.25], ['firewood', 2.6, 0.75], ['stool', -0.55, -1.75], ['bundle', 1.05, 1.0]],
   // Behind the walls of a hut, out of the wind.
   abri: [BOWLS, ['shelter', 2.1, -1.7, { leans: true }], ['corpse_seated', 0.35, -1.95], ['bench', 1.75, 0.35], ['bundle', -0.95, -1.3], ['firewood', 1.0, 1.05]],
   // Those who had to light the other fire. They kept warm with this one.
@@ -92,7 +92,8 @@ export function camp(d, x0, z0, s, splat, earth = 2) {
   splat.dab(x, z, earth === 1 ? 2.1 : 1.85, earth, 0.9, d.noise, 1.22); d.reserve(x - s * 1.6, z + 0.6, 0.7); d.guard({ x, z: z + 0.3 }, 11); d.guard({ x: x + s * 1.5, z: z - 0.1 }); // nothing grows in front of them
   // Where the way bends behind the fire, or a wall stands there, the whole company turns round it until it has room.
   const at = (q, t) => (q === BOWLS ? [q[1], q[2]] : [q[1] * Math.cos(t) - q[2] * Math.sin(t), q[1] * Math.sin(t) + q[2] * Math.cos(t)]); let turn = 0, most = -1;
-  for (const t of [0, 0.3, 0.6, 0.9, 1.2, -0.35]) { let n = 0; for (const q of L) { const S = shape(q[0]); if (!S.solid) continue; const [a, b] = at(q, t), u = x + s * a, v = z + b; if (d.clear(u, v, S.solid) && d.depth(u, v) > 0.35 && !d.bumps(u, v, S.foot, 0.1)) n++; } if (n > most) { most = n; turn = t; } }
+  const along = (id, a, b) => { const { seg: [e, f, r] } = shape(id), m = LEFT[id] * a < 0 ? -1 : 1; return NUDGE.some(([g, h]) => [-1, 0, 1].every((k) => d.clear(x + s * (a + g) + k * s * m * e, z + b + h + k * f, r))); };      // the whole length of it is beside the way
+  for (const t of [0, 0.3, 0.6, 0.9, 1.2, -0.35]) { let n = 0; for (const q of L) { const S = shape(q[0]); if (!S.solid) continue; const [a, b] = at(q, t), u = x + s * a, v = z + b; if (q[3]?.first && along(q[0], a, b)) n += 9; if (d.clear(u, v, S.solid) && d.depth(u, v) > 0.35 && !d.bumps(u, v, S.foot, 0.1)) n++; } if (n > most) { most = n; turn = t; } }
   for (const q of L) {
     const k = q[0], o = q[3], [a, b] = at(q, turn), u = s * a, long = shape(k).mid, flip = long ? u * b < 0 : k === 'bench' ? u * b > 0 : k === 'log' ? (o ? s < 0 : u * b < 0) : LEFT[k] ? LEFT[k] * u < 0 : undefined;
     for (const lean of o?.leans ? [null, { over: true, any: true }] : [null]) {                // what leans may stand against the rock, or over a corner of it

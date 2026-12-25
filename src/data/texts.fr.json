@@ -1867,6 +1867,47 @@
     },
     "feu_meute": {
       "lines": []
+    },
+    "village_sillon": {
+      "lines": []
+    },
+    "village_renversee": {
+      "lines": [
+        "Le petit cheval de bois est tourné dans l’autre sens."
+      ]
+    },
+    "feu_grange": {
+      "lines": [
+        "Le feu est dans une bassine, à cause du foin."
+      ]
+    },
+    "foret_nef": {
+      "lines": []
+    },
+    "foret_borne": {
+      "lines": [
+        "Les distances ont été corrigées au couteau."
+      ]
+    },
+    "foret_etoile": {
+      "lines": [
+        "Ils se sont endormis en même temps."
+      ]
+    },
+    "foret_corbeaux": {
+      "lines": [
+        "Aucun corbeau ne s’approche du centre."
+      ]
+    },
+    "ruines_tailleur": {
+      "lines": [
+        "Il sculptait son propre visage, et la bouche est réussie."
+      ]
+    },
+    "ruines_rubans": {
+      "lines": [
+        "L’un des rubans porte votre écriture."
+      ]
     }
   },
   "DEEPER": [
@@ -6357,7 +6398,16 @@
       "feu_equipe": "Le feu de l’équipe",
       "feu_trempe": "Le feu près de la trempe",
       "feu_matines": "Le feu du matin",
-      "feu_tisane": "Le feu à tisane"
+      "feu_tisane": "Le feu à tisane",
+      "village_sillon": "Le sillon",
+      "village_renversee": "La charrette renversée",
+      "feu_grange": "Le feu de la grange",
+      "foret_nef": "La chapelle disparue",
+      "foret_borne": "La borne",
+      "foret_etoile": "Le feu éteint",
+      "foret_corbeaux": "Les corbeaux en rond",
+      "ruines_tailleur": "Le tailleur de pierre",
+      "ruines_rubans": "Le pont aux rubans"
     },
     "title": "Grimoire",
     "profile": "Profil",

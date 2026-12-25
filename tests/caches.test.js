@@ -26,8 +26,8 @@ test('off the way, away from the doors, never twice the same in one place, and n
 });
 
 test('he comes near and stops: it opens, there is always something in it, and it is empty afterwards', async () => {
-  const done = {};
-  for (const biome of LANDS) for (let seed = 1; seed < 26 && Object.keys(done).length < 6; seed++) {
+  const done = {}, all = Object.keys(CACHES).filter((k) => k !== 'crock');       // the pot is only in the furrow: fields.test.js
+  for (const biome of LANDS) for (let seed = 1; seed < 26 && Object.keys(done).length < all.length; seed++) {
     const g = begin({ seed, kind: biome === 'cour' ? 'feu' : 'silence', biome }), { hero, things, ui } = g.ctx; await wait(g, 3, () => g.run.playing && !hero.auto);
     for (const m of hid(g)) {
       if (done[m.who]) continue; for (const q of g.run.marks.list) q.done = q !== m; const had = ui.log.length, { flow } = g.ctx; let k = -1, bd = 9; for (let i = 0; i < flow.area.length; i++) { const d = Math.hypot(flow.px[i] - m.x, flow.pz[i] - m.z); if (flow.area[i] === flow.main && d > 0.5 && d < bd) { bd = d; k = i; } }
@@ -36,7 +36,7 @@ test('he comes near and stops: it opens, there is always something in it, and it
     }
     g.dispose();
   }
-  assert.deepEqual(Object.keys(done).sort(), Object.keys(CACHES).sort());
+  assert.deepEqual(Object.keys(done).sort(), all.sort());
 });
 
 test('what one of them has taken the others find empty, and open', () => {

@@ -41,7 +41,8 @@ function settles(d) {
   if (kind === 'silence') { if (d.marks.star) G.star(0); if (node.watcher) G.watcher(); if (!d.marks.star && !d.marks.cutter) strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent && !node.precedent.buried) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
-  if (d.marks.nef) G.faithful(budget >= 5 ? 3 : 2); if (d.marks.star) budget -= G.star(kind === 'embuscade' ? budget : 0);
+  if (d.marks.nef) { const n = budget >= 5 ? 3 : budget >= 3 ? 2 : 1; G.faithful(n); budget -= n * COST.frais; if (budget < 0.9) { beside(G); G.more(); return G; } }      // whoever does not use the door has them all on him
+  if (d.marks.star) budget -= G.star(kind === 'embuscade' ? budget : 0);
   if (d.marks.duty) { budget -= G.duty(); if (budget < 0.9) { G.more(); return G; } }
   beside(G); if (node.biome === 'camp') budget = musters(G, kind, budget); else if (node.biome === 'domaine') budget = drives(G, kind, budget); else budget = joins(G, kind, budget); budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return G;
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') { if (d.marks.hide) G.below(budget); else G.ambush(budget); }
@@ -104,13 +105,15 @@ class Garrison {
     return best ? { x: best[0], z: best[1] } : null;
   }
   free(x, z, r) {
-    const { d } = this, n = d.marks.nef?.box; if (!d.reached(x, z) || d.depth(x, z) < 0.55 || (n && x > n.x0 - 0.8 && x < n.x1 + 0.8 && z > n.z0 - 0.8 && z < n.z1 + 0.8)) return false;      // nobody else has gone in there
+    const { d } = this, n = d.marks.nef?.box; if (!d.reached(x, z) || d.depth(x, z) < 0.55 || this.ringed(x, z)) return false;
+    if (n && x > n.x0 - 0.8 && x < n.x1 + 0.8 && z > n.z0 - 0.8 && z < n.z1 + 0.8) return false;      // nobody else has gone in there
     for (const s of d.spawns) if (Math.hypot(s.x - x, s.z - z) < keeps(s)) return false; if (d.marks.below && d.exits.some((e) => e.trail && Math.hypot(e.x - x, e.z - z) < 1.5)) return false;
     return Math.hypot(x - d.entry.x, z - d.entry.z) > 5 && d.gap(x, z) >= r && d.veiled(x, z) < SEEN; // nobody is born behind a crown or a wall
   }
+  ringed(x, z) { const { ring: m } = this.d.marks; return !!m && Math.hypot(x - m.x, z - m.z) < m.r + 1.4; }      // the crows would not have stayed
   // Somebody can stand against this trunk or this wall: feet on the ground, and one can walk up to him.
   against(s) {
-    const { d } = this; if (d.depth(s.x, s.z) < 0.34 || d.gap(s.x, s.z) < 0.32 || ![0, 1, 1.6].some((k) => d.reached(s.x + (s.x - s.ax) * k, s.z + (s.z - s.az) * k))) return false;
+    const { d } = this; if (this.ringed(s.x, s.z) || d.depth(s.x, s.z) < 0.34 || d.gap(s.x, s.z) < 0.32 || ![0, 1, 1.6].some((k) => d.reached(s.x + (s.x - s.ax) * k, s.z + (s.z - s.az) * k))) return false;
     for (const q of d.spawns) if (Math.hypot(q.x - s.x, q.z - s.z) < keeps(q)) return false;
     return Math.hypot(s.x - d.entry.x, s.z - d.entry.z) > 5 && d.veiled(s.x, s.z) < SEEN;
   }

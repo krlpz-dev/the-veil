@@ -2133,6 +2133,56 @@
     "feu_tisane": {
       "name": "The Fire for Herbs.",
       "lines": []
+    },
+    "village_sillon": {
+      "name": "A plough left in the middle of its furrow. The yoke is empty.",
+      "lines": []
+    },
+    "village_renversee": {
+      "name": "A cart overturned in the street, with all that a family had taken along. A small wooden horse stands with its back to it.",
+      "lines": [
+        "The little wooden horse is facing the other way."
+      ]
+    },
+    "feu_grange": {
+      "name": "A fire in an iron basin, in a barn that is still full of hay.",
+      "lines": [
+        "The fire is in a basin, because of the hay."
+      ]
+    },
+    "foret_nef": {
+      "name": "The feet of the walls of a chapel, in the grass. The dead kneel where the pews were, and somebody still reads aloud.",
+      "lines": []
+    },
+    "foret_borne": {
+      "name": "A milestone. Its distances have been corrected with a knife, over and over again.",
+      "lines": [
+        "Somebody has corrected the distances with a knife."
+      ]
+    },
+    "foret_etoile": {
+      "name": "A dead fire, and those who lie round it with their feet to the ashes. Two places are empty.",
+      "lines": [
+        "They all went to sleep at the same time."
+      ]
+    },
+    "foret_corbeaux": {
+      "name": "Nine crows on the ground, in a ring, turned towards a point where there is nothing.",
+      "lines": [
+        "None of the crows goes near the middle."
+      ]
+    },
+    "ruines_tailleur": {
+      "name": "A block of stone with a face half carved in it. The man who was carving it is dead on his feet, his forehead against it.",
+      "lines": [
+        "He was carving his own face, and he got the mouth right."
+      ]
+    },
+    "ruines_rubans": {
+      "name": "An old bridge of stone over a gulf. Ribbons are tied to its ropes, and one of them is new.",
+      "lines": [
+        "One of the ribbons is in your handwriting."
+      ]
     }
   },
   "DEEPER": [
@@ -6623,7 +6673,16 @@
       "feu_equipe": "The Fire of the Shift",
       "feu_trempe": "The Fire by the Quench",
       "feu_matines": "The Fire at Matins",
-      "feu_tisane": "The Fire for Herbs"
+      "feu_tisane": "The Fire for Herbs",
+      "village_sillon": "The Furrow",
+      "village_renversee": "The Overturned Cart",
+      "feu_grange": "The Fire in the Barn",
+      "foret_nef": "The Chapel That Is Gone",
+      "foret_borne": "The Milestone",
+      "foret_etoile": "The Cold Fire",
+      "foret_corbeaux": "The Ring of Crows",
+      "ruines_tailleur": "The Stonecutter",
+      "ruines_rubans": "The Bridge of Ribbons"
     },
     "title": "Grimoire",
     "profile": "Profile",

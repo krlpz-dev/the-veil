@@ -171,7 +171,7 @@ export const SCENES = {
   } },
   // A first name cut in the bark of each tree, one after the other as one goes on. The newest are the lowest. Whoever cut them is under the last one.
   ecorces: { kinds: ['solitude', 'silence'], run(d, C, splat) {
-    const { r } = d, l = d.lanes[0]; let k = C.side; d.landmark = { x: C.x, z: C.z };
+    const { r } = d, l = d.lanes[0]; let k = C.side; d.landmark = { x: C.x, z: C.z }; d.limit -= NAMES + 1;                    // the names come last: names()
     // two by two, one a little behind the other: the crown of a tree hides whatever stands three metres behind it
     for (const u of [0.17, 0.38, 0.6, 0.81]) {
       k = -k; const q = d.at(u, l); for (const e of [k, -k]) { const at = (o, z) => d.set(r.pick(['tree_oak_a', 'tree_oak_a', 'tree_yew']), q.x + e * (q.w + o), q.z + z, { s: r.range(0.92, 1.02), hide: 26, gap: 0.2, flip: r.chance(0.5) }), t = at(0.85, 0) || at(1.2, -0.3) || at(1.6, 0); if (!t) continue; const o = Math.abs(t.x - q.x) - q.w, z = t.z - q.z, two = [t, at(o + 1.5, z - 2.0) || at(o + 1.7, z - 1.6) || at(o + 0.4, z - 2.3)].filter(Boolean);
@@ -180,7 +180,7 @@ export const SCENES = {
   }, after(d) { names(d); } },
   // Nothing is left of it above the grass but the feet of its walls. The way goes in by the door, up to the altar, and out by the side.
   // What is not there any more still stops the light (Draft.absent), and the service goes on (src/game/absent.js).
-  nef: { form: 'sentier', kinds: ['silence', 'solitude'], road: { uc: 0.46, house: [NAVE.wide, NAVE.end, NAVE.front], leads: (x, z, s) => [[x, z + 5.7, 1.9], [x, z + 4, 1.5], [x, z + 1.4, 1.5], [x + s * 0.3, z - 0.5, 1.4], [x + s * NAVE.wide, z + NAVE.door, 1.1], [x + s * 4.75, z - 3.4, 1.7], [x + s * 4.5, z - 5.7, 1.9]] },
+  nef: { form: 'sentier', idea: 'genoux', kinds: ['silence', 'solitude'], road: { uc: 0.46, house: [NAVE.wide, NAVE.end, NAVE.front], leads: (x, z, s) => [[x, z + 5.7, 1.9], [x, z + 4, 1.5], [x, z + 1.4, 1.5], [x + s * 0.3, z - 0.5, 1.4], [x + s * NAVE.wide, z + NAVE.door, 1.1], [x + s * 4.75, z - 3.4, 1.7], [x + s * 4.5, z - 5.7, 1.9]] },
     floor(F, C) { F.add(slab(C.x, C.z + 0.25, 4.9, 6.5), 0.6); },
     run(d, C, splat) {
       const { r } = d, { x, z, side: s } = C, { x0, x1, z0, z1 } = C.house, D = z + NAVE.door, H = NAVE.high, w = NAVE.out, lay = (id, px, pz, o) => d.put(id, px, pz, { s: 1, force: true, exact: true, flip: r.chance(0.5), ...o });
@@ -205,8 +205,8 @@ export const SCENES = {
     const { r } = d, s = C.side, at = [2.1, 2.35, 2.7, 3.1].flatMap((m) => [-0.3, -0.1, 0.12, -0.5, 0.35].map((k) => { const z = C.z + C.r * k; return [d.at(d.uAt(z)).x + s * m, z]; })), o = { s: 1.06, gap: 0.2, flip: false };
     const p = d.first('mile', at, { ...o, hide: 20, wide: 0 }) || d.first('mile', at, { ...o, hide: 90, wide: 0 }) || d.put('mile', ...at[8], { ...o, force: true }); d.landmark = p;
     const far = 7 + Math.max(5, d.meta?.road?.n || 0), then = [r.range(0.12, 0.3), r.range(0.45, 0.75)].map((k) => 7 + Math.round((far - 7) * k)), cut = (n, y, size) => { const l = [...String(n)].map(Number), w = l.reduce((t, i) => t + KNIFE[i] + 0.03, -0.03), k = Math.min(size, 0.66 / w) * p.s; let x = p.x - (w * k) / 2; for (const i of l) { d.hang('num_' + i, x + (KNIFE[i] * k) / 2, p.z + 0.015, 0, { y: y * p.s, s: k, flip: false, force: true }); x += (KNIFE[i] + 0.03) * k; } return w * k; };
-    const strike = (y, w) => d.hang('num_cut', p.x + r.range(-0.015, 0.015), p.z + 0.03, 0, { y: y * p.s, s: w / 0.62, flip: r.chance(0.5), force: true }); strike(1.29, 0.55);
-    if (then[0] < then[1]) strike(1.09, cut(then[0], 1.02, 0.78) + 0.13); strike(0.85, cut(then[1], 0.77, 0.8) + 0.13); cut(far, 0.4, 1.12);
+    const hand = [0, 1, 2].map(() => [r.range(-0.015, 0.015), r.chance(0.5)]), strike = (y, w) => { const [a, flip] = hand.pop(); d.hang('num_cut', p.x + a, p.z + 0.03, 0, { y: y * p.s, s: w / 0.62, flip, force: true }); }, others = d.props.length; strike(1.29, 0.55);
+    if (then[0] < then[1]) strike(1.09, cut(then[0], 1.02, 0.78) + 0.13); strike(0.85, cut(then[1], 0.77, 0.8) + 0.13); cut(far, 0.4, 1.12); d.limit += d.props.length - others - 12;        // however many figures there are, the rest of the place is the same
     splat.dab(p.x, p.z + 0.5, 1.5, 1, 0.9, d.noise, 1.3); d.put('slab', p.x - s * 0.75, p.z + 0.62, { gap: 0.05, s: 0.72 }); d.put('slab', p.x - s * 1.75, p.z + 0.95, { gap: 0.05, s: 0.66 }); d.put('grass_b', p.x + s * 0.62, p.z + 0.1, { gap: 0.1, s: 0.8 }); d.put('fern_green', p.x + s * 1.25, p.z - 0.35, { gap: 0.3, s: 0.85 }); d.put('mushrooms', p.x + s * 0.7, p.z + 0.7, { gap: 0.2 });
     d.alone(p.x, p.z + 1.05, 0.62); lamp(d, p.x - s * 0.95, p.z + 0.35, p.x + s * 1.05, p.z + 0.55, p.x + s * 1.3, p.z + 0.9, p.x - s * 1.2, p.z + 0.1); d.guard(p, 16);
   } },
@@ -218,7 +218,9 @@ export const SCENES = {
   } },
   // The fire is dead, and they lie round it like the spokes of a wheel, their feet to the ashes. Two are not there any more. In a place that is not quiet, the others are not either (Garrison.star).
   etoile: { people: true, form: 'sentier', road: { radius: { silence: 5, solitude: 5, embuscade: 5.2 } }, kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {
-    const { r } = d, s = C.side, z = C.z, x = d.at(d.uAt(z)).x + s * 3.2, on = (deg, m) => { const a = (deg * Math.PI) / 180; return [x + s * Math.cos(a) * m, z + Math.sin(a) * m]; }, fire = d.put('campfire', x, z, { s: 0.95, force: true, out: true, exact: true, flip: s < 0 }); d.landmark = { x, z };
+    const { r } = d, s = C.side, z = C.z, on = (deg, m) => { const a = (deg * Math.PI) / 180; return [x + s * Math.cos(a) * m, z + Math.sin(a) * m]; }; let x = d.at(d.uAt(z)).x + s * 3.2;
+    for (let k = 0; k < 8 && d.toLane(...on(198, FEET + 0.62)) < 1.58; k++) x += s * 0.08;                  // where the way bends towards them, they lie further from it
+    const fire = d.put('campfire', x, z, { s: 0.95, force: true, out: true, exact: true, flip: s < 0 }); d.landmark = { x, z };
     d.decal('ash', x, z + 0.05, 2.1, { alpha: 0.9 }); splat.dab(x, z, 1.1, 1, 1, d.noise, 1.2); const bed = (a, k) => { for (const [m, q] of [[1.25, 0.34], [1.75, 0.42], [2.25, 0.38], [2.62, 0.24]]) splat.dab(...on(a, m), q, 1, k, d.noise, 1.5, (s > 0 ? a : 180 - a) * Math.PI / 180); }; for (const a of [-18, 54, 198]) bed(a, 0.5); for (const a of [-90, 126]) bed(a, 1);
     d.put('blankets', ...on(-90, 2.35), { gap: 0.05, s: 0.72, hide: 40 }); d.put('bag', ...on(126, 2.75), { gap: 0.05, s: 0.8, hide: 40, flip: s < 0 });
     d.marks.star = { x, z, rays: [-18, 198, 54].map((a) => { const [px, pz] = on(a, FEET); return { x: px, z: pz, yaw: Math.atan2(x - px, z - pz) }; }) };

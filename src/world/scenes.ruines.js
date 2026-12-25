@@ -22,12 +22,12 @@ function nave(d, C, P, a, splat) {
   if (d.lanes.length === 1) { const q = d.at(d.uAt(C.z - 7.7)); d.arch(q.x, q.z, Math.atan2(-q.tx, -q.tz), { w: 3.6, h: 4.6, t: 0.8 }); }      // where two ways part there is no room for it
   for (const k of [-1, 1]) candle(d, ...P(k * 2.2, -4.4), 0.9); splat.dab(m[0], m[1], 2.6, 2, 0.5, d.noise, 1.8, a + 1.57);
 }
-// Where a wall w metres wide on each side can stand across, near the clearing, and look at whoever comes up the way: { x, z }, the middle of it.
-function facing(d, C, w) {
+// Where a wall w metres wide on each side can stand across, near the clearing, and look at whoever comes up the way: { x, z }, the middle of it. before: [x, z] from there, somebody who has to stand in front of it.
+function facing(d, C, w, before) {
   let best = null;
   for (const [k, far, room] of [[1, 0, 1], [0.8, 1.6, 1], [0.8, 3, 0.6]]) for (let v = -4 - far; v <= 2.4 + far && (!best || (best.k === k && best.far === far)); v += 0.4) for (let u = -5; u <= 5; u += 0.4) {
     const x = C.x + u, z = C.z + v, way = d.at(d.uAt(z + 2.6)), score = Math.abs(x + 0.4 - way.x) + Math.abs(v) * 0.22; if (best && score >= best.score) continue;
-    let ok = d.depth(x + 0.6, z + 1.6) > room && d.depth(x + 0.4, z + 2.7) > room * 0.8; for (let i = 0; ok && i <= 8; i++) { const q = x + w * k * (i / 4 - 1); ok = d.clear(q, z, 0.42 * k) && d.depth(q, z) > 0.1; } if (ok) best = { x, z, score, k, far };
+    let ok = d.depth(x + 0.6, z + 1.6) > room && d.depth(x + 0.4, z + 2.7) > room * 0.8; for (let i = 0; ok && i <= 8; i++) { const q = x + w * k * (i / 4 - 1); ok = d.clear(q, z, 0.42 * k) && d.depth(q, z) > 0.1; } if (ok && before) ok = d.depth(x + before[0], z + before[1]) > 0.3; if (ok) best = { x, z, score, k, far };
   }
   return best || { x: C.x + C.side * C.r * 0.5, z: C.z - C.r * 0.5, score: 99 };
 }
@@ -65,7 +65,7 @@ export const SCENES = {
   } },
   // A block that was to be something else, and a man who had begun to cut his own face out of it. He got as far as the mouth. He is still standing there, his forehead against the stone (Garrison.cutter).
   tailleur: { kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {
-    const { x, z } = facing(d, C, 1.3), p = d.put('portrait', x, z, { s: 1, gap: 0.02, hide: 60, exact: true, flip: false, force: true }); if (!p) return; d.landmark = { x: p.x, z: p.z + 0.5 };
+    const { x, z } = facing(d, C, 1.3, [CARVES.x, CARVES.z]), p = d.put('portrait', x, z, { s: 1, gap: 0.02, hide: 60, exact: true, flip: false, force: true }); if (!p) return; d.landmark = { x: p.x, z: p.z + 0.5 };
     d.marks.cutter = { x: p.x + CARVES.x, z: p.z + CARVES.z, yaw: CARVES.yaw }; d.light('moon', p.x + 0.3, p.z + 1.7, { y: 1.7, radius: 5, intensity: 1.6, far: true }); splat.dab(p.x, p.z + 0.9, 1.9, 2, 0.7, d.noise, 1.3);
     d.put('bucket', p.x + 1.0, p.z + 0.62, { gap: 0.02, s: 0.95 }); d.put('stool', p.x + 1.45, p.z + 1.25, { gap: 0.05, hide: 30 }); d.put('rubble_b', p.x - 1.35, p.z + 0.1, { gap: 0.02, hide: 30 }); d.put('slab', p.x + 1.7, p.z - 0.5, { gap: 0.05, hide: 30 });
     for (const k of [-1, 0, 1]) d.guard({ x: p.x + k, z: p.z + 1 }, 10); d.alone(p.x, p.z + 1, 1.35);
@@ -155,7 +155,7 @@ export const SCENES = {
   rubans: { form: 'viaduc', kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {
     const { r } = d, { P } = C, first = r.chance(0.5), ropes = [], spans = [];
     for (const s of [-1, 1]) {
-      const stub = (s < 0) === first ? 1 : 5, out = stub === 1 ? 0 : 6, at = POSTS.map(([t, v], i) => { const [x, z] = P(t, s * v), p = d.put(i === stub ? 'bollard_b' : 'bollard', x, z, { s: 1, force: true, exact: true, flip: r.chance(0.5) }); return [p.x, i === stub ? STUB : HOLE, p.z]; });
+      const stub = (s < 0) === first ? 1 : 5, out = stub === 1 ? 0 : 6, at = POSTS.map(([t, v], i) => { let [x, z] = P(t, s * v); for (let k = 1; k < 12 && d.depth(x, z) < 0.03; k++) [x, z] = P(t, s * (v - 0.03 * k)); const p = d.put(i === stub ? 'bollard_b' : 'bollard', x, z, { s: 1, force: true, exact: true, flip: r.chance(0.5) }); return [p.x, i === stub ? STUB : HOLE, p.z]; });
       for (let i = 0; i < at.length - 1; i++) {
         const a = at[i], b = at[i + 1]; if (Math.min(i, i + 1) === Math.min(stub, out)) continue;                // there it has given way: nothing holds back whoever is pushed
         const sag = r.range(0.09, 0.17); ropes.push({ p: [a, b], sag }); spans.push({ a, b, sag, s, i }); d.solids.push({ type: 'seg', x1: a[0], z1: a[2], x2: b[0], z2: b[2], r: 0.05, h: HOLE, open: true });
