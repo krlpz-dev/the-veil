@@ -20,7 +20,7 @@ import { grid } from './press.js';
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), make = (cls) => { const e = document.createElement('div'); e.className = cls; return e; }, WOOD = 0.128, RATIO = 1.25;
 
 export function plate(ui, text, fn, { how = '', main = false, size = 28, wide = 0 } = {}) {
-  const b = document.createElement('button'), w = new Word(text, { face: 'small', size, seed: text.length + 3, worn: 0.15 }), light = main ? 1.25 : 1; w.set(1, light); b.type = 'button'; b.className = 'plate3' + (main ? ' main' : ''); if (how) b.dataset.how = how; if (wide) b.style.width = `${wide}px`; b.setAttribute('aria-label', text); b.append(document.createElement('i'), w.el);
+  const b = document.createElement('button'), w = new Word(text, { face: 'small', size, width: Math.max(360, wide), seed: text.length + 3, worn: 0.15 }), light = main ? 1.25 : 1; w.set(1, light); b.type = 'button'; b.className = 'plate3' + (main ? ' main' : ''); if (how) b.dataset.how = how; if (wide) b.style.width = `${wide}px`; b.setAttribute('aria-label', text); b.append(document.createElement('i'), w.el);
   b.onlit = (on) => { b.classList.toggle('lit', on); w.set(1, on ? 1.7 : light); w.el.style.transform = on ? `translateY(${grid.dot}px)` : ''; }; ui.tap(b, fn, { sound: null }); return b;
 }
 
