@@ -7,7 +7,7 @@ import { thing } from './things.js';
 //   veil   'has' somebody carries it to him       'back' he has it: there is no hunt any more, as far as the park goes       'kept' somebody has only wanted the veil. They want it back, and they come without being called (park.js)
 // As long as it is on somebody the Void has less of a hold on him (mind.js).
 export const VEIL = 'voile_dame', BLADE = 'chasse';
-const BLACK = { hair: 'hair_tied', beard: null, top: 'skirts', legs: 'rags', cape: null, dyes: { hair: [0.34, 0.31, 0.3], skin: [1.2, 1.18, 1.16], top: [0.12, 0.12, 0.14], shirt: [0.16, 0.16, 0.18], feet: [0.2, 0.2, 0.22] } };
+const BLACK = { hair: 'hair_tied', beard: null, top: 'gown', legs: 'rags', cape: 'mantle', dyes: { hair: [6, 9, 14], skin: [1.3, 1.3, 1.32], arms: [0.09, 0.09, 0.11], top: [0.2, 0.2, 0.23], cape: [0.17, 0.17, 0.2] } };
 
 // Beside her, nobody is looked for.
 export class Lady extends Someone {
