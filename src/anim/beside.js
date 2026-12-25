@@ -39,6 +39,19 @@ function stands(d, set) {
 // A sleeve with nothing in it.
 function hangs(d, side, x, y, z) { const k = side === 'L' ? 1 : -1; d.push(side, [x, y, z], [-k, 0, 0], [0, -1, 0.05], [k * 0.4, 0, -1]); }
 
+// k: 1 when the broken pane is on her left, -1 on her right.
+function atPane(set, asset, name, k) {
+  const d = new Dummy(asset), up = stands(d, set), [out, other] = k > 0 ? ['L', 'R'] : ['R', 'L'], T = 9;
+  const sill = (side, m, b) => d.push(side, [m * (0.2 + 0.004 * b), 1.035, 0.25], [0, -1, 0.08], [m * -0.25, -0.05, 1], [m * 0.8, -0.35, -0.6]);
+  const at = ({ b = 0, yaw = 0, nod = 0, bow = 12, z = -0.15, rap = null, reach = 0, lean = 0 }) => {
+    up({ x: 0.012 * k * lean, y: -0.05 - 0.004 * b, z, tilt: 9, bow: bow + b, twist: yaw * 0.12, lean: lean * k, head: [-30 + nod, yaw * k, lean * 1.5 * k] }); sill(other, -k, b);
+    if (reach) d.push(out, [k * 0.17, 1.17 + 0.006 * b, 0.68], [0, 0.9, -0.35], [k * -0.12, 0.05, 1], [k * 0.7, -0.75, -0.2]); else if (rap !== null) d.push(out, [k * 0.2, 1.47, 0.235 + rap], [0, 0.25, 1], [k * -0.1, 1, -0.2], [k * 0.75, -0.7, -0.1]); else sill(out, k, b);
+    return d.key();
+  };
+  set.add(`${name}_out`, { ...film([[0, at({})], [1.1, at({ yaw: -30, b: 0.8 })], [2.6, at({ yaw: -33, b: -0.4 })], [3.6, at({ yaw: 22, b: 0.6 })], [5.2, at({ yaw: 28, b: -0.2 })], [6.2, at({ yaw: 6, rap: -0.04 })], [6.55, at({ yaw: 3, rap: 0.012 }), 'hit'], [6.67, at({ yaw: 3, rap: -0.035 })], [6.8, at({ yaw: 3, rap: 0.012 }), 'hit'], [7.1, at({ yaw: 2, rap: -0.03, b: 0.4 })], [7.9, at({ yaw: 0, b: 0.6 })], [T, at({})]], T), loop: true }, FPS);
+  set.add(`${name}_kept`, { ...film([[0, at({ reach: 1, bow: 16, z: -0.11, lean: 4 })], [2.5, at({ reach: 1, bow: 16, z: -0.11, lean: 5, b: 1.2, nod: 2 })], [5.2, at({ reach: 1, bow: 16, z: -0.11, lean: 4 })]], 5.2), loop: true }, FPS);
+}
+
 const MADE = {
   // An old man who was digging. His spade stands in the ground, the haft goes up beside his face, and he rests on it with both hands while he looks at whoever has come. When one does not want what he sells he shows an empty hand: it is all the same to him.
   spade(set, asset) {
@@ -148,6 +161,9 @@ const MADE = {
     set.add('holds_struck', film([[0, at({})], [0.07, at({ z: 0.06, bow: 10, y: -0.012, head: [17, 10, -6] }), 'hit'], [0.3, at({ z: 0.004, bow: 2, y: -0.055, twist: 4, head: [-6, 14, 4] })], [0.62, at({ y: -0.035, twist: 2, head: [-3, 8, 2] })], [1.0, at({})]], 1.0), FPS);
     const kept = (b) => at({ bow: b, y: -0.02, twist: -9, head: [9, -20, 5] }); set.add('holds_kept', { ...film([[0, kept(0)], [2.7, kept(1.1)], [5.6, kept(0)]], 5.6), loop: true }, FPS);
   },
+  // A woman at a window, her hands on the sill. She looks along the street, one way and then the other, and raps on the glass. When she believes she sees him, her arm goes out through the broken pane. The same with the other hand, where the house is turned round.
+  awaits(set, asset) { atPane(set, asset, 'awaits', 1); },
+  awaited(set, asset) { atPane(set, asset, 'awaited', -1); },
   // A man on his heels, very straight, a candle between his hands. He does not look at anything: he listens, first with one ear, then with the other.
   minds(set, asset) {
     const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key();

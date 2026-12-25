@@ -10,6 +10,7 @@ import { Burier } from './burier.js';
 import { Copyist } from './copyist.js';
 import { Stayer } from './stayer.js';
 import { Teller } from './teller.js';
+import { Waiting } from './pane.js';
 import { Candle, Lit, Someone, hands, leaf, none, onHead, wears } from './someone.js';
 import { offer } from './loot.js';
 import { Coach, Glass, Walled } from './shut.js';
@@ -24,7 +25,7 @@ import { thing } from './things.js';
 //   page()            what his page has that the others have not: ways, which answers there are for whoever has not everything; price, how many coins an answer costs; what the painting needs to know (src/ui/meet.js)
 //   stays(how)        this answer changes nothing: he waits, and one can come back to him
 //   gets()            whoever speaks has been given what he knows (`knows`, src/data/meets.js), by him or by one of the others        *gives()  what he hands over for it, once the page has gone out. Those who do not speak are answered with 'shows'
-//   hears(id)         he says this now, to him or to one of the others (VOICES). True when something about him is not as it was afterwards
+//   hears(id)         he says this now, to him or to one of the others (VOICES). True when something about him is not as it was afterwards        owes    with this he has something for whoever has made him say it: *gives()
 //   not(ctx)          (static) he is not there at all for somebody who has this already
 const PALE = 0.53, RING = 0.47, FROM = 12, GLINTS = [1.5, 2.3], SINKS = 1.7, DEEP = 0.68;     // the scale of the hand (its picture is twice too large); metres: how high the ring is, from where one sees it shine, or a blade; seconds between two glints; how long it takes to go down, and how far
 const RAGS = { hair: 'hair_mane', beard: 'beard_long', top: 'shirt', legs: 'rags', cape: null, dyes: { hair: [0.62, 0.58, 0.54], skin: [0.95, 0.9, 0.86], shirt: [0.86, 0.8, 0.72], legs: [0.78, 0.73, 0.68] } };
@@ -452,5 +453,5 @@ export class Ring {
   dispose() { this.drops(); }
 }
 
-export const STRANGERS = { chien_garde: Master, anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players,
+export const STRANGERS = { chien_garde: Master, anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, femme_fenetre: Waiting, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players,
   homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled, couturiere: Seamstress, nourrice: Nurse, anneau_oeil: Ring, dernier_fossoyeur: Burier, compte_vivants: Teller, erudit_mourant: Copyist, deux_tasses: Stayer };

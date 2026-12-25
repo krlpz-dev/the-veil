@@ -2,7 +2,7 @@
 //   art      what the page shows (src/data/scenes.json)      talks   he answers and is answered: VOICES in texts.en.json. Otherwise he is in ENCOUNTERS
 //   lands    where he can be                                 calm    only where no pack waits: nobody would have sat down there
 //   body     the thickness of him, in metres                 near    how far from him one stops
-//   shuts    he stands against this, or it is what one finds { id (src/world/shapes.js), s: how large it is, wide: how far it goes on his left and on his right, step: how far behind him its foot is, leaf: how far aside the foot of it is, seg: what stops a body [from, to, behind its foot, how thick], bay: the way is wider there for it [how far it goes from its middle, how deep] }. The game draws it: it can change
+//   shuts    he stands against this, or it is what one finds { id (src/world/shapes.js), s: how large it is, wide: how far it goes on his left and on his right, step: how far behind him its foot is, leaf: how far aside the foot of it is, seg: what stops a body [from, to, behind its foot, how thick], gap: from where to where light goes through that, deep: what is behind it, a whole house [[x, z, how thick]...], bay: the way is wider there for it [how far it goes from its middle, how deep] }. The game draws it: it can change
 //   lit      he has a light: how high, how far, how strong, how far in front of him if it is not in his hands, and how far aside
 //   sits     he sits on this: { id, s, back }: how large it is, and how far behind him
 //   front    he looks at us, and one stops south of him, whichever side the way is on
@@ -24,6 +24,7 @@ export const MEETS = {
   porte: { art: 'door', knows: 'glove', talks: true, lands: ['foret', 'village', 'ruines'], calm: true, body: 0.28, near: 1.15, shuts: { id: 'cellar', wide: [1.9, 1.9], step: 0.3, leaf: 0.107, seg: [-1.4, 1.4, 0.55, 0.5] } },
   aveugle: { art: 'blind', knows: 'spectacles', talks: true, lands: ['ruines', 'cour', 'crypte', 'cavernes'], calm: true, body: 0.34, near: 1.05, lit: [0.9, 4.2, 1.1] },
   manteau: { art: 'coat', knows: 'doll', talks: true, lands: ['foret', 'village', 'ruines', 'falaises'], calm: true, body: 0.34, near: 1.1 },
+  femme_fenetre: { art: 'pane', knows: 'portrait', talks: true, lands: ['village'], calm: true, body: 0, near: 0.95, front: true, him: [0, -0.42], shuts: { id: 'window_front', wide: [1.95, 1.35], step: 0.12, leaf: 0, seg: [-1.6, 1.085, 0.04, 0.09], gap: [-0.4, 0.4], deep: [[-1.05, -0.75, 0.55], [-0.25, -0.75, 0.55], [0.53, -0.75, 0.55], [-0.9, -1.75, 0.7], [0.38, -1.75, 0.7]] }, lit: [1.2, 4.8, 1.15, -0.32, -0.25] },
   soldat_debout: { art: 'guard', lands: ['ruines', 'cour'], calm: true, body: 0.32, near: 1.1 },
   noble_cape: { art: 'noble', lands: ['foret', 'ruines', 'falaises', 'greve'], calm: true, body: 0.42, near: 1.15, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
   moine_brule: { art: 'flame', dear: true, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'crypte', 'cavernes', 'greve'], calm: true, body: 0.34, near: 1, lit: [0.85, 4.2, 1.1] },

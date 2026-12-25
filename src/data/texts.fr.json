@@ -3192,6 +3192,10 @@
     "erudit_mourant": {
       "show": "Donner la lettre",
       "says": "La lettre était pour lui. Il la lit, puis vous donne sa page et ses lunettes."
+    },
+    "femme_fenetre": {
+      "show": "Montrer le petit portrait.",
+      "says": "C’est lui... C’est bien l’homme d’hier. Prenez ses affaires, vous le croiserez peut-être."
     }
   },
   "VOICES": {
@@ -3526,6 +3530,118 @@
               "to": "end"
             }
           ]
+        }
+      ]
+    },
+    "femme_fenetre": {
+      "name": "Femme à la fenêtre",
+      "line": "Une femme se tient derrière un carreau cassé, une bougie à côté d’elle.",
+      "talk": [
+        {
+          "id": "fenetre1",
+          "says": "Qui est là ? Approchez de la lumière, je ne vois plus très bien.",
+          "answers": [
+            {
+              "id": "fenetre1_1",
+              "text": "Je ne fais que passer.",
+              "to": "fenetre2"
+            },
+            {
+              "id": "fenetre1_2",
+              "text": "Que faites-vous à cette fenêtre ?",
+              "to": "fenetre2"
+            }
+          ]
+        },
+        {
+          "id": "fenetre2",
+          "says": "J’attends quelqu’un. Il doit rentrer par cette rue, mais j’ai oublié son visage.",
+          "answers": [
+            {
+              "id": "fenetre2_1",
+              "text": "Qui attendez-vous ?",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre2_2",
+              "text": "Depuis quand attendez-vous ?",
+              "to": "fenetre4"
+            }
+          ]
+        },
+        {
+          "id": "fenetre3",
+          "says": "Mon fils, je crois. Un homme a frappé hier et je l’ai renvoyé, j’ai peur que ce soit lui.",
+          "answers": [
+            {
+              "id": "fenetre3_1",
+              "text": "Qu’a-t-il dit ?",
+              "to": "fenetre5"
+            },
+            {
+              "id": "fenetre3_2",
+              "text": "Votre bougie baisse.",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre4",
+          "says": "J’avais une caisse pleine de bougies quand j’ai commencé.",
+          "answers": [
+            {
+              "id": "fenetre4_1",
+              "text": "Qui attendez-vous ?",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre4_2",
+              "text": "Celle-ci est presque finie.",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre5",
+          "says": "Il m’a appelée maman, comme tous les autres.",
+          "answers": [
+            {
+              "id": "fenetre5_1",
+              "text": "Votre bougie baisse.",
+              "to": "fenetre6"
+            },
+            {
+              "id": "fenetre5_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "fenetre6",
+          "says": "C’est toi... Tu as maigri.",
+          "answers": [
+            {
+              "id": "fenetre6_1",
+              "text": "Oui, c’est moi.",
+              "to": "fenetre_oui"
+            },
+            {
+              "id": "fenetre6_2",
+              "text": "Ce n’est pas moi.",
+              "to": "fenetre_non"
+            }
+          ]
+        },
+        {
+          "id": "fenetre_oui",
+          "says": "Je t’ai gardé tes affaires au sec. Ne reste pas dans la rue, ils passent le soir.",
+          "answers": []
+        },
+        {
+          "id": "fenetre_non",
+          "says": "Pardonnez-moi, c’est la lumière. S’ils vous cherchent, je dirai que vous êtes parti de l’autre côté.",
+          "answers": []
         }
       ]
     }

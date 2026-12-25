@@ -54,7 +54,7 @@ async function writes(o, text, y) {
 // PALM: the picture of that hand, in dots of the painting it was cut out of (tools/ui_scenes.py), where its hollow is, and how many of them are a centimetre.
 const PALM = { size: [580, 1388], at: [364, 478], cm: 42 }, OPEN = 0.80, LOW = 0.18;      // how tall that picture is, and how far its hollow is above the lower edge, in parts of what one sees
 // How long each thing is, in centimetres, how far it is turned on his hand, how bright it is there. FRAME: how high the paper of an engraving is, for the longest side of what is on it.
-const GIVEN = { doll: [11.5, 0.1, 0.85], horse: [9.5, 0.15, 1.45], glove: [13, -0.35, 1.35], spectacles: [11, 0.05, 2.6], letter: [10, 0.12, 0.95], de: [2.8, 0.2, 1.35], osselet: [3.4, 0, 1.1], dent_or: [2.8, 0.9, 1.15], herbs: [14, -0.3, 1.8], flask: [10.5, 0.35, 1.25], purse: [9, 0.1, 1.6] }, FRAME = 360 / 262;
+const GIVEN = { portrait: [7, 0.12, 1.2], lettre_ouverte: [14, 0.1, 0.8], invitation: [11, 0.1, 0.8], doll: [11.5, 0.1, 0.85], horse: [9.5, 0.15, 1.45], glove: [13, -0.35, 1.35], spectacles: [11, 0.05, 2.6], letter: [10, 0.12, 0.95], de: [2.8, 0.2, 1.35], osselet: [3.4, 0, 1.1], dent_or: [2.8, 0.9, 1.15], herbs: [14, -0.3, 1.8], flask: [10.5, 0.35, 1.25], purse: [9, 0.1, 1.6] }, FRAME = 360 / 262;
 const RISES = 0.95, RESTS = 1.35, FADES = 0.75;                              // seconds
 export async function gives(o, id, sound = 'cloth') {
   const { ui, scene, clock } = o, [palm, img] = await Promise.all([image(`${ui.base}ui/held_palm.webp`), image(`${ui.base}ui/large/${id}.webp`)]); if (o.over() || !palm || !img) return; const [cm, turn, light] = GIVEN[id] || [8, 0.1, 1.6];
@@ -144,6 +144,25 @@ export const ACTS = {
     comes(o) { let next = 1.5; o.quiet = o.from === 'porte6'; o.each = (dt) => { if (o.quiet || o.over() || (next -= dt) > 0) return; next = 3.8 + Math.random() * 3.4; claws(o); }; },
     async says(o, id) { const { clock, ui } = o; if (id === 'porte3') { claws(o, 1.5); ui.buzz(14); await clock.wait(1.0); } if (id === 'porte6' && !o.quiet) { claws(o, 1.2); await clock.wait(0.9); o.quiet = true; await clock.wait(1.5); } },
     leaves(o, id) { if (id !== 'porte6') return; o.sound('knock', { dur: 0.2, gain: 0.9, rate: 0.5 }); o.scene.jolts(1.5); o.ui.buzz([30, 40, 16]); },
+  },
+  // A woman behind a broken window. Her candle goes down whenever she has said something. When it is low she sees somebody else: she gives him what was his and puts it out, or she lights another one.
+  pane: {
+    tone: 1.2,
+    async comes(o) { if (o.from === 'fenetre6') await o.scene.becomes('pane_low'); },
+    async says(o, id) {
+      const { scene, clock, ui } = o, burns = { fenetre2: 0.9, fenetre3: 0.8, fenetre4: 0.8, fenetre5: 0.7 }[id], is = scene.id, from = scene.fire;
+      if (burns) { await clock.run(0.9, (k) => { scene.fire = mix(from, Math.min(from, burns), ease(k)) - 0.10 * Math.sin(k * Math.PI) * (0.6 + 0.4 * Math.sin(k * 23)); }); return; }
+      const dark = async (s = 0.7) => { await clock.run(s, (k) => { scene.come = 1 - ease(k); }); }, comes = async (s) => { await clock.run(s, (k) => { scene.come = ease(k); }); };
+      if (id === 'fenetre6' && is !== 'pane_low') {
+        o.sound('gale', { dur: 1.4, gain: 0.07, rate: 1.5 }); await clock.run(1.3, (k) => { scene.fire = mix(from, 0.2, ease(k)) + 0.14 * Math.sin(k * 29) * (1 - k); }); if (o.over()) return; await dark(0.5); if (o.over()) return; await scene.becomes('pane_low'); if (o.over()) return; scene.fire = 0.9; await comes(1.2); return;
+      }
+      if (id === 'fenetre_oui') { o.sound('cloth', { dur: 0.7, gain: 0.35, rate: 0.7 }); await dark(); if (o.over()) return; await scene.becomes('pane_gives'); if (o.over()) return; scene.fire = 0.9; ui.buzz(10); await comes(1.1); return; }
+      if (id === 'fenetre_non' && is !== 'pane') {
+        await clock.run(0.35, (k) => { scene.fire = from * (1 - k); }); if (o.over()) return; ui.sound('light_out', { gain: 0.18, rate: 1.3 }); await dark(0.6); if (o.over()) return; await scene.becomes('pane'); if (o.over()) return; scene.fire = 0; await clock.wait(0.5); if (o.over()) return;
+        o.sound('nail', { dur: 0.12, gain: 0.3, rate: 1.6 }); ui.buzz(6); await clock.run(1.3, (k) => { scene.come = Math.min(1, k * 1.6); scene.fire = ease(k); });
+      }
+    },
+    leaves(o, id) { if (id !== 'fenetre_oui') return; o.scene.fire = 0; o.ui.sound('light_out', { gain: 0.25, rate: 1.2 }); },
   },
   // A man who has bound his own eyes, with a candle in his hands. It goes out before he asks about it.
   blind: {

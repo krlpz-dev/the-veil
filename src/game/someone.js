@@ -84,5 +84,7 @@ export class Candle {
   constructor(ctx, at, k, size) { this.ctx = ctx; this.size = size; const by = ctx.hero.body?.weapons?.small; this.tip = { x: at.x, y: at.y + (WAX.foot + WAX.wick + WAX.over) * k, z: at.z }; if (by?.shape && ctx.stage.scene) { this.mesh = standing(by, 'candle', { ...at, k, foot: WAX.foot, yaw: 0.7 }); ctx.stage.scene.add(this.mesh); } }
   lights(index) { if (this.flame) return; this.flame = this.ctx.stage.fx.flame?.(this.tip, this.size, 'candles') || null; if (this.flame && index !== undefined) this.flame.index = index; }
   goesOut() { this.flame?.remove(); this.flame = null; }
+  // It has burnt down by that much: its foot is under what it stands on.
+  sinks(by) { const y = this.top ??= this.tip.y; this.tip.y = y - by; if (this.flame) this.flame.y = this.tip.y; if (this.mesh) { this.foot ??= this.mesh.matrix.elements[13]; this.mesh.matrix.elements[13] = this.foot - by; this.mesh.matrixWorldNeedsUpdate = true; } }
   dispose() { this.goesOut(); this.mesh?.removeFromParent(); this.mesh = null; }
 }

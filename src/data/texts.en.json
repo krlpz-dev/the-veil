@@ -3360,6 +3360,10 @@
     "erudit_mourant": {
       "show": "Give him the letter",
       "says": "The letter was for him. He reads it, then gives you his page and his spectacles."
+    },
+    "femme_fenetre": {
+      "show": "Show her the small portrait.",
+      "says": "That is him... He is the man from yesterday. Take his things, you may meet him on the road."
     }
   },
   "VOICES": {
@@ -3694,6 +3698,118 @@
               "to": "end"
             }
           ]
+        }
+      ]
+    },
+    "femme_fenetre": {
+      "name": "Woman at the Window",
+      "line": "A woman stands behind a broken window, with a candle beside her.",
+      "talk": [
+        {
+          "id": "fenetre1",
+          "says": "Who is there? Come into the light, I no longer see very well.",
+          "answers": [
+            {
+              "id": "fenetre1_1",
+              "text": "I am only passing by.",
+              "to": "fenetre2"
+            },
+            {
+              "id": "fenetre1_2",
+              "text": "What are you doing at this window?",
+              "to": "fenetre2"
+            }
+          ]
+        },
+        {
+          "id": "fenetre2",
+          "says": "I am waiting for somebody. He will come home by this street, but I have forgotten his face.",
+          "answers": [
+            {
+              "id": "fenetre2_1",
+              "text": "Who are you waiting for?",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre2_2",
+              "text": "How long have you been waiting?",
+              "to": "fenetre4"
+            }
+          ]
+        },
+        {
+          "id": "fenetre3",
+          "says": "My son, I think. A man knocked yesterday and I sent him away, I am afraid it was him.",
+          "answers": [
+            {
+              "id": "fenetre3_1",
+              "text": "What did he say?",
+              "to": "fenetre5"
+            },
+            {
+              "id": "fenetre3_2",
+              "text": "Your candle is burning low.",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre4",
+          "says": "I had a whole crate of candles when I began.",
+          "answers": [
+            {
+              "id": "fenetre4_1",
+              "text": "Who are you waiting for?",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre4_2",
+              "text": "This one is nearly gone.",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre5",
+          "says": "He called me mother, like all the others.",
+          "answers": [
+            {
+              "id": "fenetre5_1",
+              "text": "Your candle is burning low.",
+              "to": "fenetre6"
+            },
+            {
+              "id": "fenetre5_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "fenetre6",
+          "says": "It is you... You have lost weight.",
+          "answers": [
+            {
+              "id": "fenetre6_1",
+              "text": "Yes, it is me.",
+              "to": "fenetre_oui"
+            },
+            {
+              "id": "fenetre6_2",
+              "text": "I am not him.",
+              "to": "fenetre_non"
+            }
+          ]
+        },
+        {
+          "id": "fenetre_oui",
+          "says": "I kept your things dry for you. Do not stay in the street, they come by in the evening.",
+          "answers": []
+        },
+        {
+          "id": "fenetre_non",
+          "says": "Forgive me, it is the light. If they are looking for you, I will say you went the other way.",
+          "answers": []
         }
       ]
     }

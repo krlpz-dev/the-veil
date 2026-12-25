@@ -6,6 +6,7 @@ import { WORKS } from './works.js';
 
 // What somebody one has met leaves behind him, for a few places (strangers.js).
 //   guards()    a dead man has taken his word: nobody is sent after them from behind       for all of them
+//   misleads()  a woman at her window will say that they went the other way: whoever comes next from behind does not find them   for all of them
 //   shelters()  a black cloak has been closed over him: nobody sees him until he strikes, or until he has crossed a place where somebody waited
 //   warms()     a flame that did not burn: he has all his strength again, and it goes on coming back for a while
 //   named()     something somebody could write the name of (null: he knows of nothing)     names()   it is what he will find next
@@ -19,10 +20,11 @@ const BACK = 0.07;                                                             /
 
 export class Boons {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.reset(); }
-  reset() { this.guard = this.warm = this.luck = this.sewn = this.paid = 0; this.covered = this.crossed = this.wake = this.roped = false; this.work = this.next = this.name = null; }
+  reset() { this.guard = this.warm = this.luck = this.sewn = this.paid = 0; this.covered = this.crossed = this.wake = this.roped = this.wrong = false; this.work = this.next = this.name = null; }
 
   // ---- what they give ---------------------------------------------------------------------------------------------------
   guards() { this.guard = PLACES; }
+  misleads() { this.wrong = true; }
   shelters() { this.covered = true; this.crossed = false; this.covers(); }
   warms() { this.warm = PLACES; this.ctx.growth.give(9); }
   wakes() { this.wake = true; }
@@ -47,9 +49,13 @@ export class Boons {
   lays() { if (this.wake) this.ctx.growth.give(BACK); }
   step(dt) { if (this.warm > 0) this.ctx.growth.give(WARMTH * dt); if (this.covered && this.work?.over) this.covered = false; }
 
-  // Somebody was going to come from behind. True: he does not. Far away iron falls on iron, twice.
+  // Somebody was going to come from behind. True: he does not. Far away iron falls on iron, twice. Or somebody knocks at a shutter there, and walks away on the other side.
   stops() {
-    if (!(this.guard > 0)) return false; const { audio, hero, build } = this.ctx, z = Math.max(FAR, (build?.entry?.z ?? 0) - hero.z);
+    if (!this.wrong && !(this.guard > 0)) return false; const { audio, hero, build } = this.ctx, z = Math.max(FAR, (build?.entry?.z ?? 0) - hero.z);
+    if (this.wrong) {
+      this.wrong = false; for (const [delay, rate] of [[0, 0.8], [0.32, 0.74]]) audio?.stuff?.('knock', { x: 0, z, dur: 0.2, gain: 0.7, rate, delay });
+      for (let i = 0; i < 5; i++) audio?.play?.('step_grass', { x: -i * 1.2, z: z + i, gain: 0.42 - i * 0.07, rate: 0.62, delay: 1.7 + i * 0.75 }); return true;
+    }
     for (const [delay, rate] of [[0, 0.62], [0.55, 0.54]]) audio?.play?.('clang', { x: 0, z, gain: 0.5, rate, delay }); audio?.play?.('body_fall', { x: 0, z, gain: 0.45, rate: 0.8, delay: 1.3 }); return true;
   }
   // What had been written on the ground, the first time there is something to find somewhere else.
