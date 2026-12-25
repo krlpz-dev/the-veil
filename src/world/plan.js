@@ -69,7 +69,9 @@ function kinds(r, n, ends, start, first, at = -1, event = null) {
 // The former body waits where it fell. The way goes through that very place again when there is a place like it about as far; otherwise he is somewhere in the same country.
 // Gives back the nodes that are the very same place, which already know their scene, or null. The nave belongs to the knight (GUARDS), and there is one in a life.
 const FIGHTS = ['solitude', ...CROWD], NAVE = 'colonnade';
-function grave(steps, dead) {
+// near: he is as close to the beginning as he can be.
+function grave(steps, dead, near = false) {
+  if (near) { const l = steps.find((s, i) => i > 1 && i < steps.length - 1 && s.every((n) => FIGHTS.includes(n.kind) && !n.rare && !n.knight)); for (const n of l || []) { n.precedent = dead; n.odd = 0; } return null; }
   if (dead.buried) return laid(steps, dead);
   const at = clamp((dead.place || Math.round(dead.step * 1.6)) - 1, 2, steps.length - 3), here = dead.at && dead.at.scene !== NAVE && sceneNames(dead.at.biome, dead.at.kind, dead.at.ways).includes(dead.at.scene) ? dead.at : null, loud = (l) => l?.some((n) => CROWD.includes(n.kind)); let row = -1, same = false, least = 1e9;
   for (let i = 2; i < steps.length - 1; i++) {
@@ -155,7 +157,7 @@ const SOON = 2, begins = (key, early) => (early ? SOON : CROWD.includes(PLACES[k
 
 // Returns { seed, depth, steps: [[node], [node, node], ...], start }: steps[i] = the places one may choose there. A node knows its exits: { side, next: kind, to: node id }.
 // start: the run begins where somebody was hidden, in the country of that place. true, or its name. Without it the way begins on the road, in the forest. trader: he sits wherever he can; meet: this one is wherever he could be (testers).
-export function planRun(seed, meta = {}, { start = null, trader = false, meet = null, quest = null } = {}) {
+export function planRun(seed, meta = {}, { start = null, trader = false, meet = null, quest = null, near: early = false } = {}) {
   const r = makeRng(hash(seed, 9137)), depth = Math.max(0, meta.depth | 0), first = !(meta.runs > 1 || meta.deaths > 0 || meta.victories > 0), green = !(meta.victories > 0 || meta.deaths > 2);
   const one = start === true && !meet && opening(meta) ? makeRng(hash(seed, 877)).pick(OPENS.filter((key) => longAgo(meta, 'place.' + key, 1))) : null, soon = one && PLACES[one].land, wakes = STARTS.some((s) => s[0] === soon), near = STARTS.filter((s) => !one || (wakes ? s[0] === soon : LEADS[s[0]].includes(soon))), at = one ? begins(one, wakes && !first) : -1;
   const from = STARTS.find((s) => s[1] === start) || (start ? makeRng(hash(seed, 71)).pick(near) : ['foret']), { land, ends } = lands(r, from[0], soon || from[0], at), shape = kinds(r, land.length, ends, start, first, at, PLACES[one]?.kind), told = new Set(), t = makeRng(hash(seed, 411));
@@ -168,7 +170,7 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
     return node;
   }));
   if (one) for (const n of steps[at]) { delete n.mild; staged(n, one).opens = true; }
-  const used = new Set([ideaOf(GUARDS[0], NAVE)]), his = lies(meta, seed), dead = his ? grave(steps, his) : null; if (dead) for (const n of dead) used.add(ideaOf(n.biome, n.scene));
+  const used = new Set([ideaOf(GUARDS[0], NAVE)]), his = lies(meta, seed), dead = his ? grave(steps, his, early) : null; if (dead) for (const n of dead) used.add(ideaOf(n.biome, n.scene));
   follows(steps, makeRng(hash(seed, 733)), trader);
   tasks(steps, makeRng(hash(seed, 641)), meta, used, quest);
   steps.forEach((opts, i) => { const next = steps[i + 1]; for (const n of opts) n.exits = next ? next.map((q, k) => ({ side: next.length > 1 ? (k ? 'right' : 'left') : 'only', next: q.kind, to: q.id, ...(q.trader && { trader: true }) })) : []; });

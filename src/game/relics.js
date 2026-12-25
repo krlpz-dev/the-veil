@@ -49,7 +49,7 @@ export class Relics {
     this.maxLight = max = Math.max(0.2, max - (this.ctx.wounds?.less ?? 0) + (this.more || 0));                                                                 // what is open on him (wounds.js)
     if (!h) return;
     h.lungs = (this.has('dent') ? 0.7 : 1) * k('breath'); h.force = (this.has('corde') ? 1.35 : 1) * k('strength'); h.dexterite = (this.has('aiguille') ? 1.35 : 1) * k('dexterity');
-    h.mods.sight = (this.has('meche') ? 0.65 : 1) * (g?.seen ?? 1); h.mods.bite = this.helmet || this.cameo || this.owed ? 0 : g?.bite ?? 1;   // the helmet takes the whole bite, once
+    h.mods.sight = (this.has('meche') ? 0.65 : 1) * (g?.seen ?? 1); h.mods.bite = this.ctx.run?.graces?.veil || this.helmet || this.cameo || this.owed ? 0 : g?.bite ?? 1;   // the helmet takes the whole bite, once
     h.light = Math.min(h.light, max);
   }
 
@@ -103,12 +103,12 @@ export class Relics {
     if (target && this.has('chapelet')) this.beads++;
     if (r?.spell && this.has('pendentif')) this.ctx.magic?.returns(r.spell);
     const w = this.ctx.hero.weaponDef; if (w?.quakes && target && !r?.burn && !r?.spell) { this.around(w.quakes, 0.8, target); this.ctx.bus.emit('relic', { id: 'couperet', target }); }
-    if (w?.reaps && target && !r?.burn && !r?.spell) { this.ctx.hero.inhale?.(w.reaps[0]); this.ctx.growth?.give(w.reaps[1]); } return (this.has('fiole') ? 1.6 : 1) * (this.ctx.growth?.light ?? 1); }       // how much more light the dead give back
+    if (w?.reaps && target && !r?.burn && !r?.spell) { this.ctx.hero.inhale?.(w.reaps[0]); this.ctx.growth?.give(w.reaps[1]); } return (this.has('fiole') ? 1.6 : 1) * (this.ctx.run?.graces?.more('morts', 'light') ?? 1) * (this.ctx.growth?.light ?? 1); }       // how much more light the dead give back
 
   // The dented helmet: the first wound of each place costs nothing. True: it took this one.
   guard(attacker) {
-    const id = this.turned ? 'corbeau' : this.helmet ? 'casque' : this.owed ? 'mille' : this.cameo ? 'camee' : null; if (!id) return false;
-    if (id === 'corbeau') { this.turned = false; this.crow = CROW; } else if (id === 'casque') this.struck = true; else if (id === 'mille') this.oath = false; else this.spared = true; this.apply();
+    const id = this.ctx.run?.graces?.hides() ? 'voile' : this.turned ? 'corbeau' : this.helmet ? 'casque' : this.owed ? 'mille' : this.cameo ? 'camee' : null; if (!id) return false;
+    if (id === 'corbeau') { this.turned = false; this.crow = CROW; } else if (id === 'casque') this.struck = true; else if (id === 'mille') this.oath = false; else if (id === 'camee') this.spared = true; this.apply();
     const h = this.ctx.hero; h.safe = Math.max(h.safe, 0.5);
     const dx = h.x - (attacker?.x ?? h.x), dz = h.z - (attacker?.z ?? h.z), l = Math.hypot(dx, dz) || 1; h.kx = dx / l * 3.5; h.kz = dz / l * 3.5;
     this.ctx.bus.emit('relic', { id });
@@ -118,7 +118,7 @@ export class Relics {
   onHurt(bite = 0, attacker = null) {
     if (this.spared) { this.spared = false; this.apply(); }
     if (attacker?.alive && attacker.hp > 0 && attacker !== this.ctx.hero && this.has('epingle')) { this.ctx.scorch(attacker, bite * BACK); this.ctx.bus.emit('relic', { id: 'epingle', target: attacker }); }
-    if (attacker?.alive && attacker !== this.ctx.hero && attacker.stun && this.has('glacial')) this.freezes(attacker, FROST);
+    if (attacker?.alive && attacker !== this.ctx.hero && attacker.stun && (this.has('glacial') || this.ctx.run?.graces?.acts('froid'))) this.freezes(attacker, FROST);
     if (this.has('cloche')) { this.around(4, 0.9); this.ctx.bus.emit('relic', { id: 'cloche' }); } }
 
   // The split black bone breaks instead of you.

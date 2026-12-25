@@ -1,25 +1,25 @@
 import { Effigy, carves } from './effigy.js';
 import { plate } from './closer.js';
-import { seal, vows } from './oaths.js';
+import { daily } from './daily.js';
 import { grid } from './press.js';
 import { Say } from './say.js';
 import { Word } from './word.js';
 
 // Before a life: up to three of them sleep in the dark, carved like the dead on their tombs. A pale light goes from one to the next. One is touched, the two others go back into the night, and he gets up.
 //
-//   await ui.sleepers([{ id, at }], { oaths })      -> { id, sworn }. at: what he has on and in his hands (effigy.js). null: the screen was closed
-//   oaths: what he can swear before he leaves, none at first. An iron plate then leads to it (oaths.js), and what he has sworn lies beside it
+//   await ui.sleepers([{ id, at }], { day })      -> { id }, or { day: true }. at: what he has on and in his hands (effigy.js). null: the screen was closed
+//   day: the road of the day (daily.js), or null. An iron plate leads to it, and whoever takes it chooses none of them
 //   Upright: one under the other, each beside his words. On its side: next to one another, from head to foot.
 const COMES = 0.7, EACH = 0.32, WAITS = 0.35, GOES = 0.5, SEEN = 0.85, OUT = 0.6, REST = 0.94, LIT = 1.5;          // seconds: one of them comes out of the dark, from one to the next, before a finger counts, the others go, he is seen alone, he goes too. And how much light
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t);
 
-export async function sleepers(ui, list, { oaths = [] } = {}) {
+export async function sleepers(ui, list, { day = null } = {}) {
   const { audio } = ui, el = ui.open('sleepers', 'black'); let gone = false; el.onclose = () => { gone = true; }; await ui.fonts; if (gone) return null;
-  const sworn = new Set(); let id = 'again', turned = false; while (id === 'again') { id = await lies(ui, el, list, turned, () => gone, oaths, sworn); turned = true; } if (ui.screen === el) ui.close(el); audio?.duck?.(0, 0.6); return id && { id, sworn: [...sworn] };
+  let id = 'again', turned = false; while (id === 'again') { id = await lies(ui, el, list, turned, () => gone, day); turned = true; } if (ui.screen === el) ui.close(el); audio?.duck?.(0, 0.6); return id && (id === 'day' ? { day: true } : { id });
 }
 
-async function lies(ui, el, list, turned, gone, oaths, sworn) {
-  const { clock, texts, flat, safe } = ui, T = texts.SURVIVORS, n = list.length, tight = ui.vh < 700, head = flat ? 52 : tight ? 58 : 84, word = oaths.length > 0, foot = flat ? 10 : (tight ? 10 : 26) + (word ? 64 : 0), gap = flat ? 18 : tight ? 6 : 14, make = (tag, cls, css) => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; };
+async function lies(ui, el, list, turned, gone, day) {
+  const { clock, texts, flat, safe } = ui, T = texts.SURVIVORS, n = list.length, tight = ui.vh < 700, head = flat ? 52 : tight ? 58 : 84, word = !!day, foot = flat ? 10 : (tight ? 10 : 26) + (word ? 64 : 0), gap = flat ? 18 : tight ? 6 : 14, make = (tag, cls, css) => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; };
   const W = Math.min(ui.vw - Math.max(safe.l, safe.r) * 2 - (flat ? 28 : 20), flat ? 1100 : 470), room = ui.vh - safe.t - safe.b - head - foot, w = flat ? Math.min(330, (W - gap * (n - 1)) / n) : W, h = flat ? Math.min(420, room) : Math.min(290, (room - gap * 2) / 3), high = flat ? h : h * n + gap * (n - 1), x0 = (ui.vw - (flat ? w * n + gap * (n - 1) : w)) / 2, y0 = safe.t + head + Math.max(0, (room - high) / 2);
   const aw = Math.round((flat ? Math.min(w * 0.46, h * 0.52) : Math.min(w * (tight && word ? 0.4 : 0.46), h * 0.86)) / grid.dot), ah = Math.round(h / grid.dot), page = make('div', '', 'position:absolute;inset:0'); el.append(page);
   const ask = new Word(T.ask, { face: 'small', size: tight ? 27 : 33, seed: 9, width: ui.vw - 30, worn: 0.3 }); ask.el.classList.add('at'); ask.el.style.cssText = `left:0;right:0;text-align:center;top:${flat ? safe.t + 12 : y0 - (tight ? 46 : 62)}px;pointer-events:none`; ask.sheet.canvas.style.margin = '0 auto'; page.append(ask.el); ask.set(0);
@@ -31,10 +31,9 @@ async function lies(ui, el, list, turned, gone, oaths, sworn) {
     return { id: o.id, b, man, name, says, box, k: 0, on: 0, to: 0 };
   });
   const paint = (o, k) => { o.man.light(k * (REST + (LIT - REST) * o.on)); o.name.set(clamp(k * 1.6 - 0.5), 1.05 + 0.45 * o.on); o.says.forEach((s, i) => { const v = clamp(k * 1.9 - 0.8 - i * 0.12); if (v !== s.was) { s.was = v; s.set(v); } }); };
-  // The iron plate, and the seals of what he has sworn already.
+  // The iron plate that leads to the road of the day.
   let door = null; if (word) {
-    const O = texts.OATHS, box = make('div', flat ? 'swears flat' : 'swears', flat ? `right:${safe.r + 14}px;top:${safe.t + 4}px` : `left:0;right:0;top:${y0 + high + (tight ? 6 : 12)}px`), b = plate(ui, O.title, async () => { if (picked) return; page.style.opacity = 0.0; await vows(ui, el, oaths, sworn); if (page.isConnected) { page.style.opacity = ''; shows(); } }, { how: 'oaths', wide: flat ? 150 : 176, size: flat ? 24 : 27 }), had = make('div', 'had', ''); box.append(had, b); page.append(box);
-    const shows = async () => { const l = await Promise.all([...sworn].map((id) => seal(ui, id, flat ? 34 : 40))); had.replaceChildren(...l.map((s) => s.set(1.25).el)); }; shows(); door = { box, set: (k) => { box.style.opacity = k; } };
+    const box = make('div', 'ways4', flat ? `right:${safe.r + 14}px;top:${safe.t + 4}px` : `left:0;right:0;top:${y0 + high + (tight ? 6 : 12)}px`), b = plate(ui, texts.DAILY.title, async () => { if (picked) return; const how = await daily(ui, el, day); if (how === 'goes' && !picked) answer('day'); }, { how: 'day', wide: flat ? 190 : 230, size: flat ? 24 : 27 }); box.append(b); page.append(box); door = { set: (k) => { box.style.opacity = k; } };
   }
   let picked = null, answer; const done = new Promise((ok) => { answer = ok; }), was = el.onclose; el.onclose = () => { was?.(); answer(null); }; let t = 0;
   if (!turned) ui.audio?.stuff?.('halo', { dur: 3.4, gain: 0.12, rate: 0.55 });
@@ -43,7 +42,7 @@ async function lies(ui, el, list, turned, gone, oaths, sworn) {
   });
   const pick = (o) => { if (picked) return; picked = o; answer(o.id); }; for (const o of all) { o.b.onlit = (on) => { o.to = on ? 1 : 0; }; ui.tap(o.b, () => pick(o), { sound: null, after: turned ? 0 : WAITS }); }
   let at = -1; const go = (d) => { at = (at + d + n) % n; all.forEach((o, i) => { o.to = i === at ? 1 : 0; }); }; el.keys = { left: () => go(-1), right: () => go(1), up: () => go(-1), down: () => go(1), ok: () => at >= 0 && pick(all[at]) }; el.refit = () => { if (!picked) answer('again'); };
-  const how = await done; el.onclose = was; el.keys = null; if (how === null || how === 'again') { stop(); page.remove(); return how; }
+  const how = await done; el.onclose = was; el.keys = null; if (how === null || how === 'again' || how === 'day') { stop(); page.remove(); return how; }
 
   // The others go back into the night. He comes to the middle, alone in her light, and then there is only the night he wakes in.
   el.refit = null; page.style.pointerEvents = 'none'; ui.buzz([10, 40, 22]); ui.sound('ui_confirm', { gain: 0.5 }); ui.audio?.play?.('light_in', { gain: 0.5, rate: 0.8 });

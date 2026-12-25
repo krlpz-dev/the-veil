@@ -15,6 +15,7 @@ import { ITEMS, LAID, PIECES, TRINKETS, VESSELS } from './items.js';
 import { BONES, LIT, SPELLS } from './spells.js';
 import { CARDS } from './cards.js';
 import { ALL as SLEEPERS } from './survivors.js';
+import { GRACES } from './graces.js';
 import { OATHS } from './oaths.js';
 import { LEAVES, artOf } from './leaves.js';
 
@@ -34,6 +35,8 @@ export const CHAPTERS = [
   { id: 'survivors', of: 'survivor', big: true, list: list('survivors', SLEEPERS, (k) => { const { name, gift, lack } = T.SURVIVORS[k]; return { name, line: gift, effect: lack }; }, () => ({ who: true })) },
   // The words he can give before he leaves (oaths.js). A seal is his when he has kept one as far as the end.
   { id: 'oaths', of: 'oath', big: true, list: list('oaths', Object.keys(OATHS), (k) => T.OATHS[k], (k) => ({ sworn: true, art: OATHS[k].art })) },
+  // What the White Lady can be asked for (graces.js). It is written the day he leaves with it; what he could ask for already can be read there.
+  { id: 'graces', of: 'grace', big: true, list: list('graces', Object.keys(GRACES), (k) => T.GRACES[k], (k) => ({ asked: true, art: GRACES[k].art })) },
   // What Malthaus has written and thrown away (leaves.js): each has a page to itself.
   { id: 'leaves', of: 'leaf', big: true, list: list('leaves', LEAVES, (k) => ({ name: T.LEAVES.title, line: T.LEAVES[k] }), (k) => ({ art: artOf(k) })) },
   { id: 'people', of: 'person', big: true, list: [...list('people', Object.keys(MEETS), (k) => T.VOICES[k] || T.ENCOUNTERS[k], (k) => ({ art: 'person_' + k })), ...list('people', ROAD, (k) => BOOK.people[k], (k) => ({ art: 'person_' + k }))] },

@@ -56,6 +56,7 @@ const CSS = `
 .veil .panel .red,.veil .closer .red{color:#d8775b}
 .veil .row3{font-size:20px;line-height:1.1;color:#d9d0b8;text-align:center;pointer-events:none;white-space:nowrap}
 .veil .purse{display:flex;align-items:center;gap:12px}
+.veil .ray{justify-content:center;gap:5px;pointer-events:none}
 .veil .life{height:6px;background:#2c1512}
 .veil .life i,.veil .life b{position:absolute;top:0;bottom:0;left:0;background:#a33a28}
 .veil .life b{left:auto;right:0;background:repeating-linear-gradient(90deg,#0b0d0d 0 3px,#6a2419 3px 5px)}
@@ -182,23 +183,33 @@ const CSS = `
 .veil .sleeper .lack{color:#8ba497}
 .veil .sleeper .close{gap:4px}
 .veil .sleeper .close .ink{font-size:16.5px;line-height:1.16}
-.veil .swears{position:absolute;display:flex;align-items:center;justify-content:center;gap:12px}
-.veil .swears.flat{flex-direction:row}
-.veil .swears .plate3{height:50px}
-.veil .swears.flat .plate3{height:42px}
-.veil .swears .had{display:flex;gap:4px}
-.veil .vows{position:absolute;inset:0;background:#0c0d0d}
-.veil .vow{position:absolute;display:flex;align-items:center;gap:16px;padding:0;text-align:left;color:#7f8c82;touch-action:manipulation}
-.veil .vow>.dots{flex:none}
-.veil .vow .words{flex:1;display:flex;flex-direction:column;gap:5px;pointer-events:none}
-.veil .vow .word{align-self:flex-start;margin-left:-3px}
-.veil .vow .ink{margin:0;text-align:left;font-size:18px;line-height:1.2}
-.veil .vow.sworn{color:#cfc6ae}
-.veil .vow.tall{flex-direction:column;gap:8px;text-align:center}
-.veil .vow.tall .words{flex:none;align-items:center}
-.veil .vow.tall .word{align-self:center;margin:0}
-.veil .vow.tall .ink{text-align:center;font-size:15.5px}
+.veil .ways4{position:absolute;display:flex;justify-content:center}
+.veil .ways4 .plate3{height:50px}
+.veil.flat .ways4 .plate3{height:42px}
+.veil .daily{position:absolute;inset:0;background:#0c0d0d}
+.veil .daily .head{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
+.veil .daily .when{font-size:20px;color:#8ba497}
+.veil .daily .told{position:absolute;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+.veil .daily .told .ink{margin:0;font-size:19px;line-height:1.22}
+.veil .daily .sum{width:100%;margin:6px 0 0;font-size:18px;color:#7f8c82}
+.veil .daily .sum div{display:flex;align-items:baseline;gap:9px;padding:3px 0}
+.veil .daily .sum i{flex:1;border-bottom:1px dotted #3e544d}
+.veil .daily .sum dd{margin:0}
+.veil .daily .sum .now{color:#e0d8c2}
 .veil.flat .sleeper .ink{font-size:17px}
+.veil .grace{position:absolute;padding:3px;box-sizing:border-box;color:#7f8c82;touch-action:manipulation;border:1px solid rgba(97,124,113,calc(var(--k,0)*.32));display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.veil .grace.had{border-color:#cfc6ae;color:#cfc6ae}
+.veil .grace .price{font-family:Veil12,VeilText,serif;font-size:18px;line-height:18px;height:18px;opacity:var(--k,0)}
+.veil .about{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;pointer-events:none}
+.veil .about .ink{margin:0;font-size:18.5px;line-height:1.2}
+.veil .needs{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.veil .needs .ink{margin:0}
+.veil .gauge5{position:absolute;height:2px;background:#1f3433;pointer-events:none}
+.veil .gauge5 .fill{position:absolute;left:0;top:0;height:2px;background:#cfc6ae;transition:width .3s}
+.veil .gauge5 .notch{position:absolute;top:-4px;width:6px;height:6px;margin-left:-5px;transform:rotate(45deg);background:#0c0d0d;border:1.5px solid #617c71}
+.veil .gauge5 .notch.on{background:#cfc6ae;border-color:#cfc6ae}
+.veil .seal5{position:absolute;padding:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.veil .plate3.off{opacity:.45}
 .veil .card{position:absolute;padding:0;text-align:left;color:#cfc6ae;will-change:transform,opacity}
 .veil .card:not(.rare){z-index:1}
 .veil .card>.dots{position:relative}

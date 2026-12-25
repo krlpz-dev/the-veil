@@ -8,6 +8,7 @@ import { gauges } from './gauges.js';
 import { cross, way } from './icons.js';
 import { switches } from './pause.js';
 import { Sheet, grid } from './press.js';
+import { Mark } from './marks.js';
 import { Sign } from './signs.js';
 import { nails, small as pins } from './nails.js';
 import { rankOf } from '../data/rank.js';
@@ -55,6 +56,8 @@ export async function pack(ui, { tab = last } = {}) {
   if (flat) { QUICK.forEach((p, i) => put(bag, p, pad + i * (cw + gap), y, cw, ch)); BAG.forEach((p, i) => put(bag, p, pad + i * (cw + gap), y + ch + gap + apart, cw, ch)); }
   else for (const list of [QUICK, BAG]) { list.forEach((p, i) => put(bag, p, pad + (i % 3) * (cw + gap), y + ((i / 3) | 0) * (ch + gap), cw, ch)); y += Math.ceil(list.length / 3) * (ch + gap) + apart; }
   const sum = make('div', 'at coins purse', `left:${pad}px;top:${H - footH}px;height:${footH - 4}px`), many = make('span'), load = make('div', 'at coins purse load', `right:${pad}px;top:${H - footH}px;height:${footH - 4}px`), much = make('span'); many.textContent = String(things.coins); sum.setAttribute('aria-label', `${texts.BODY.coins.name} ${things.coins}`); sum.append(many); load.append(much, new Sign('weight', 30).set(1).canvas); bag.el.append(sum, load); sum.prepend(new Sign('coins', 34).set(1.1).canvas);
+  // The light he carries back to the White Lady, once there is some.
+  const ray = who.glow > 0 ? make('div', 'at coins purse ray', `left:0;right:${flat ? 0 : 52}px;top:${H - footH}px;height:${footH - 4}px;color:#cfd8cf`) : null; if (ray) { const n = make('span'); n.textContent = String(who.glow); ray.setAttribute('aria-label', `${texts.BODY.glow.name} ${who.glow}`); ray.append(new Mark('candle', { size: 36, frame: false, base: ui.base }).set(1).canvas, n); bag.el.append(ray); }
 
   // ---- a place, and what is in it
   let grab = null, near = null, asks = null, sel = null, one = null; const away = new Set();          // one: the wound he looks at. near: what is large, in the middle. asks: the remedy he is choosing a wound for. sel: the part of him that is lit

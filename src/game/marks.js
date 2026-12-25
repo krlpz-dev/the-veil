@@ -206,7 +206,7 @@ export class Marks {
       if (m.falls) { m.falls = false; m.body = null; this.shows(m); this.ctx.audio.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 2.1 }); stage.fx.dust({ x: m.x, y: 0.03, z: m.z }, 0.2, 2); }
       const d = Math.hypot(hero.x - m.x, hero.z - m.z);
       if ((m.kind !== 'page' || m.low) && m.kind !== 'fire' && m.kind !== 'trader' && m.kind !== 'meet' && m.kind !== 'bell' && m.kind !== 'crown' && m.kind !== 'candle' && m.kind !== 'duel' && m.kind !== 'rope' && m.kind !== 'moor' && m.kind !== 'winch' && this.run.playing) {
-        const r = (m.far || SEES[m.kind] || FAR) * (m.kind === 'stash' || m.far === SEES.stash ? this.ctx.growth?.self.finds || 1 : 1); stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)), m.kind === 'chest' || m.kind === 'loot');
+        const r = (m.far || SEES[m.kind] || FAR) * (m.kind === 'stash' || m.far === SEES.stash ? (this.ctx.growth?.self.finds || 1) * this.run.graces.more('noir', 'finds') : 1); stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)), m.kind === 'chest' || m.kind === 'loot');
       }
       if (d > reach(m) + 1.1) m.away = true; if (m.asked && !(BACK.has(m.kind) && this.returns(m, d, busy, dt))) continue;        // he has seen what is there: a finger opens it again, or he comes back and stands over it
       const calm = (HASTE.has(m.kind) || m.hot ? !this.ctx.enemies.some((e) => e.alive && e.aware && e.d < 2) : !busy) && hero.alive && hero.phase === 'free' && m.away && d < reach(m) && (hero.speed < 0.3 || hero.steer.mag < 0.5);

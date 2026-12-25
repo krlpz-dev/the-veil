@@ -72,7 +72,7 @@ const SHOW = {
   hold: () => { ui.who = null; return ui.hold(); },
   pack: (o) => { somebody(o); return ui.pack(); }, 'pack, hurt': () => { somebody({ hurt: ['chest', 'leg'] }); return ui.pack(); },
   leaf: ({ id = 'l5' } = {}) => ui.leaf(id),
-  sleepers: (o = {}) => ui.sleepers((o.ids || ['vagabond', 'chasseur', 'soldat']).map((id) => ({ id, at: wearing(id) })), { oaths: o.oaths || [] }),
+  sleepers: (o = {}) => ui.sleepers((o.ids || ['vagabond', 'chasseur', 'soldat']).map((id) => ({ id, at: wearing(id) })), { day: o.day || null }),
   cards: (o) => { somebody(o); return ui.cards(); }, play: (o) => { somebody(o); }, learn: (o = {}) => { ui.who.growth.learn(o.path || 'strength', o.v ?? 0.4); },
   attributes: (o) => { somebody(o); return ui.pack({ tab: 4 }); }, deck: (o) => { somebody(o); return ui.pack({ tab: 5 }); },
   magic: (o = {}) => { somebody({ give: ['herbs', 'bandage'], ...o }); const { magic, things } = ui.who; for (const id of o.spells || ['flame', 'thread', 'hands']) magic.learn(id); for (const id of o.bones || ['tear', 'pyre', 'hush']) things.accept({ kind: 'bone', id: 'bone_' + id }); if (magic.known[1]) magic.known[1].wait = 6; return ui.pack({ tab: 3 }); },

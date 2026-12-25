@@ -95,6 +95,10 @@
     "none": "Rien ici.",
     "sewn": {
       "name": "Vos lèvres sont cousues."
+    },
+    "glow": {
+      "name": "Lueurs",
+      "goes": "La Dame blanche en gardera une part si vous mourez."
     }
   },
   "STATS": {
@@ -1849,7 +1853,8 @@
     "places": "Lieux",
     "kills": "Victimes",
     "parries": "Coups parés",
-    "coins": "Pièces"
+    "coins": "Pièces",
+    "glow": "Lueurs gardées"
   },
   "WEAPONS": {
     "epee": {
@@ -4953,7 +4958,10 @@
       "name": "Pèlerin",
       "line": "Finir {n} parties."
     },
-    "hand_1": { "name": "La main tranchée", "line": "Arrêter ce qui écrit." },
+    "hand_1": {
+      "name": "La main tranchée",
+      "line": "Arrêter ce qui écrit."
+    },
     "deep_3": {
       "name": "Plus bas",
       "line": "Finir {n} parties sans mourir entre elles."
@@ -5533,6 +5541,34 @@
     "leaves_12": {
       "name": "La main de Malthaüs",
       "line": "Trouvez {n} feuillets."
+    },
+    "grace_1": {
+      "name": "Demandé",
+      "line": "Demandez une grâce à la Dame blanche."
+    },
+    "graces_all": {
+      "name": "Tout demandé",
+      "line": "Demandez une fois chacune des grâces."
+    },
+    "gauge_90": {
+      "name": "Trois sceaux",
+      "line": "Partez avec {n} points de grâces."
+    },
+    "gauge_150": {
+      "name": "La jauge pleine",
+      "line": "Partez avec {n} points de grâces."
+    },
+    "glow_500": {
+      "name": "Porteur de lueurs",
+      "line": "Rapportez {n} lueurs."
+    },
+    "daily_1": {
+      "name": "Le chemin de tous",
+      "line": "Tenter la route du jour"
+    },
+    "daily_7": {
+      "name": "Sept matins",
+      "line": "Tenter {n} routes du jour"
     }
   },
   "BOOK": {
@@ -5811,7 +5847,8 @@
       "domaine": "Le domaine",
       "survivors": "Survivants",
       "oaths": "Serments",
-      "leaves": "Feuillets"
+      "leaves": "Feuillets",
+      "graces": "Grâces"
     },
     "kins": {
       "oaths": "Serments",
@@ -5827,7 +5864,8 @@
       "things": "Objets",
       "others": "À plusieurs",
       "book": "Grimoire",
-      "leaves": "Feuillets"
+      "leaves": "Feuillets",
+      "graces": "Grâces"
     },
     "foes": {
       "frais": {
@@ -6242,8 +6280,6 @@
     "woke": "Réveillé le {date}"
   },
   "OATHS": {
-    "title": "Serments",
-    "back": "Revenir",
     "refuses": "Votre serment vous l’interdit.",
     "kept": "Tenu le {date}",
     "open": "Un serment se tient jusqu’à la fin.",
@@ -6287,5 +6323,92 @@
     "l10": "Il me manque l’autre moitié. Elle est sous le château, on me l’a dit. Je ne sais plus qui me l’a dit.",
     "l11": "Une bête s’est couchée devant ma porte et ne laisse entrer personne. Je crois qu’elle me garde. J’ai cessé de manger et je n’ai pas faim.",
     "l12": "J’ai voulu poser la plume aujourd’hui. Ma main a continué sans moi."
+  },
+  "GRACES": {
+    "title": "Grâces",
+    "glow": "{n} lueurs",
+    "glow1": "{n} lueur",
+    "leave": "Partir",
+    "asks": "Jurez {n} serment de plus",
+    "asks_n": "Jurez {n} serments de plus",
+    "touch": "Touchez une grâce, ou partez sans rien.",
+    "dear": "Il vous manque {n} lueurs.",
+    "roof": "Tuez le chevalier mort pour demander plus.",
+    "full": "La jauge est pleine.",
+    "clash": "Votre serment l’interdit.",
+    "first": "Les boss rapportent le plus de lueurs.",
+    "had": "Demandée le {date}",
+    "seen": "La Dame blanche peut vous l’accorder.",
+    "waits": "Après : {what}",
+    "gain": "Lueurs sur la route : + {n} %",
+    "opens": {
+      "pas": "atteindre le niveau 5",
+      "corps": "reprendre un héritage",
+      "morts": "tuer 100 ennemis",
+      "voile": "tuer le chevalier mort",
+      "froid": "parer 50 coups",
+      "sort": "lancer trois sorts différents",
+      "oubli": "survivre à une traque",
+      "temps": "tuer 10 ennemis en étant presque mort",
+      "relever": "tuer le noble voilé"
+    },
+    "main": {
+      "name": "Main de l’abîme",
+      "line": "Quand vous tombez dans le vide, une main vous rattrape."
+    },
+    "noir": {
+      "name": "Clarté des ténèbres",
+      "line": "Les cachettes luisent de loin."
+    },
+    "plaie": {
+      "name": "Linceul des plaies",
+      "line": "Une blessure se referme à chaque nouveau lieu."
+    },
+    "pas": {
+      "name": "Pas de brume",
+      "line": "Dans chaque lieu, personne ne vous voit pendant dix secondes, sauf si vous frappez."
+    },
+    "corps": {
+      "name": "Appel du défunt",
+      "line": "Un de vos anciens corps vous attend dans les premiers lieux."
+    },
+    "morts": {
+      "name": "Souffle des morts",
+      "line": "Les ennemis tués vous rendent plus de vie."
+    },
+    "voile": {
+      "name": "Voile de la Dame",
+      "line": "Dans chaque lieu, le premier coup reçu ne vous fait rien."
+    },
+    "froid": {
+      "name": "Givre du tombeau",
+      "line": "L’ennemi qui vous blesse reste figé un instant."
+    },
+    "sort": {
+      "name": "Murmure des érudits",
+      "line": "Vous connaissez un sort dès le départ."
+    },
+    "oubli": {
+      "name": "Oubli du Vide",
+      "line": "Le Vide met deux fois plus de temps à vous traquer."
+    },
+    "temps": {
+      "name": "Sursis de l’agonie",
+      "line": "Une fois par lieu, le temps ralentit quand vous allez mourir."
+    },
+    "relever": {
+      "name": "Réveil du gisant",
+      "line": "Une seule fois, vous vous relevez au lieu de mourir."
+    },
+    "against": "« {name} » l’interdit."
+  },
+  "DAILY": {
+    "title": "Route du jour",
+    "once": "La même pour tous, en un seul essai.",
+    "done": "Vous l’avez tentée aujourd’hui.",
+    "kill": "victime",
+    "kills": "victimes",
+    "back": "Revenir",
+    "leave": "Partir"
   }
 }

@@ -9,7 +9,7 @@ import { kindOf } from './things.js';
 export const VERSION = 1, EVERY = 3;                                            // seconds between two pages of it
 const KEY = 'veil.life', LEFT = 0.35;                                           // how much light he comes back with, when he was lying on the ground and the others are still there
 const HIS = {
-  boons: ['guard', 'warm', 'luck', 'sewn', 'paid', 'covered', 'crossed', 'wake', 'roped', 'wrong', 'next', 'name'], views: ['shown', 'met', 'land', 'came', 'since'], threshold: ['been'], oaths: ['sworn'], casket: ['found'], crown: ['owes', 'gives'], hound: ['with', 'seat'], ledge: ['seen', 'done'], lake: ['due', 'skips', 'art'],
+  boons: ['guard', 'warm', 'luck', 'sewn', 'paid', 'covered', 'crossed', 'wake', 'roped', 'wrong', 'next', 'name'], views: ['shown', 'met', 'land', 'came', 'since'], threshold: ['been'], oaths: ['sworn'], graces: ['had', 'slain', 'rose'], casket: ['found'], crown: ['owes', 'gives'], hound: ['with', 'seat'], ledge: ['seen', 'done'], lake: ['due', 'skips', 'art'],
   tally: ['walked', 'time', 'parries'], '': ['kills', 'looked', 'eyeDone', 'offered', 'curse'],
 };
 const THEIRS = {
@@ -47,7 +47,7 @@ export function setHis(run, r) {
 export function kept(run) {
   const { ctx, door } = run, { hero, net } = ctx, me = ctx.ui.party?.party || ctx.ui.party; if (!door || run.state !== 'place') return null;
   const code = run.shared && me?.code ? { code: me.code, seat: net ? net.seat : me.me, was: me.link?.id || null, epoch: net?.epoch || 0 } : null;
-  return { v: VERSION, at: Date.now(), seed: run.seed, salt: run.salt, asked: plain(run.asked), life: run.life, past: run.past, shared: !!run.shared, own: !!run.shared?.own, party: code, door, now: { x: +hero.x.toFixed(2), z: +hero.z.toFixed(2), yaw: hero.yaw, light: Math.max(0, hero.light), his: run.shared ? his(run) : null, own: run.shared ? run.marks.own : [] } };
+  return { v: VERSION, at: Date.now(), seed: run.seed, salt: run.salt, ...(run.day && { day: run.day }), asked: plain(run.asked), life: run.life, past: run.past, shared: !!run.shared, own: !!run.shared?.own, party: code, door, now: { x: +hero.x.toFixed(2), z: +hero.z.toFixed(2), yaw: hero.yaw, light: Math.max(0, hero.light), his: run.shared ? his(run) : null, own: run.shared ? run.marks.own : [] } };
 }
 export const lightOf = (k, together) => (together ? (k.now.light > 0 ? k.now.light : LEFT) : k.now.light > 0 ? Math.min(k.now.light, k.door.his.light) : LEFT);
 

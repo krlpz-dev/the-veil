@@ -3,7 +3,7 @@
 //   sum    what adds up over all his lives, and how much of it (n)          top    the best he has done at once, and how much of that
 //   all    a chapter of the grimoire (book.js): this many of its pages, or every one of them        pages   pages of the whole grimoire
 // What each figure counts is told in src/game/chronicle.js. A name (kills_50) never changes: a profile remembers it, and a jewel can wait for it (jewels.js).
-export const KINS = ['combat', 'blows', 'arms', 'foes', 'levels', 'road', 'oaths', 'places', 'people', 'magic', 'things', 'others', 'book'];
+export const KINS = ['combat', 'blows', 'arms', 'foes', 'levels', 'road', 'oaths', 'graces', 'graces', 'places', 'people', 'leaves', 'magic', 'things', 'others', 'book'];
 const F = {};
 const kin = (k, all) => { for (const [id, f] of Object.entries(all)) F[id] = { kin: k, ...f }; };
 const s = (icon, sum, n) => ({ icon, sum, n }), t = (icon, top, n) => ({ icon, top, n }), a = (icon, all, n) => ({ icon, all, ...(n && { n }) });
@@ -46,13 +46,16 @@ kin('road', {
   ends_1: s('castle', 'ends', 1), ends_5: s('castle', 'ends', 5), ends_20: s('castle', 'ends', 20), deep_3: t('pit', 'deep', 3), hand_1: s('hand', 'hand', 1),
   places_50: s('road', 'places', 50), places_500: s('road', 'places', 500), metres_10: s('boot', 'km', 10), metres_100: s('boot', 'km', 100),
   hours_1: s('glass', 'hours', 1), hours_10: s('glass', 'hours', 10), hours_50: s('glass', 'hours', 50), days_7: s('sun', 'days', 7), days_30: s('sun', 'days', 30),
-  hunts_1: s('bird', 'hunts', 1), hunts_25: s('bird', 'hunts', 25), quiet_3: t('shoe', 'quiet', 3), row_1: s('teeth', 'row', 1),
+  hunts_1: s('bird', 'hunts', 1), hunts_25: s('bird', 'hunts', 25), quiet_3: t('shoe', 'quiet', 3), row_1: s('teeth', 'row', 1), daily_1: s('sun', 'daily', 1), daily_7: s('sun', 'daily', 7),
 });
 kin('leaves', {
   leaves_1: a('page', 'leaves', 1), leaves_3: a('face', 'leaves', 3), leaves_6: a('eye', 'leaves', 6), leaves_9: a('veil', 'leaves', 9), leaves_12: a('hand', 'leaves', 12),
 });
 kin('oaths', {
   oath_page: s('page', 'oath.page', 1), oath_armure: s('coat', 'oath.armure', 1), oath_arme: s('sword', 'oath.arme', 1), oath_remede: s('flask', 'oath.remede', 1), oath_nuit: s('moon', 'oath.nuit', 1), oath_3: t('ring', 'oaths', 3), oath_5: t('ring', 'oaths', 5),
+});
+kin('graces', {
+  grace_1: a('dame', 'graces', 1), graces_all: a('dame', 'graces'), gauge_90: t('ring', 'gauge', 90), gauge_150: t('ring', 'gauge', 150), glow_500: s('candle', 'glow', 500),
 });
 kin('places', {
   foret_all: a('tree', 'foret'), village_all: a('house', 'village'), falaises_all: a('cliff', 'falaises'), crypte_all: a('tomb', 'crypte'), cavernes_all: a('cave', 'cavernes'), greve_all: a('boat', 'greve'), camp_all: a('spear', 'camp'), domaine_all: a('bird', 'domaine'), ruines_all: a('column', 'ruines'), cour_all: a('tower', 'cour'), feux_all: a('fire', 'fires'),

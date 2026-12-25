@@ -5,6 +5,7 @@ import { HUNT } from '../data/texts.js';
 import { RISE } from '../data/climb.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WAY } from '../data/weapons.js';
+import { MORE } from './graces.js';
 import { Habit } from './habit.js';
 import { Outside } from './outside.js';
 
@@ -65,7 +66,7 @@ export class Hunt {
   // Seconds until the next ones.
   // Somebody has let them go by.
   passes() { if (this.state === 'wait') this.left = Math.max(this.left, this.rest()); }
-  rest() { return lerp(EVERY[0], EVERY[1], this.run.regard.weight) * this.rng.range(0.85, 1.2) * (1 - RISE.sooner * this.climb); }
+  rest() { return lerp(EVERY[0], EVERY[1], this.run.regard.weight) * this.rng.range(0.85, 1.2) * (1 - RISE.sooner * this.climb) * (this.run.graces.has('oubli') ? MORE.rest : 1); }
   get climb() { return this.ctx.build?.climb || 0; }
 
   // Who comes next, and with what.

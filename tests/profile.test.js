@@ -17,6 +17,7 @@ import { ENEMIES } from '../src/data/enemies.js';
 import { MEETS } from '../src/data/meets.js';
 import { KINDS, thing } from '../src/game/things.js';
 import { EQUIP } from '../src/data/taint.js';
+import { OATHS } from '../src/data/oaths.js';
 import * as texts from '../src/data/texts.js';
 
 const none = (list, what) => assert.equal(list.length, 0, `${what}\n  ${list.join('\n  ')}\n`);
@@ -37,8 +38,8 @@ test('every deed has its words and its group, and something in the game counts t
   none(Object.keys(FEATS).filter((id) => !texts.FEATS[id]?.name || !texts.FEATS[id].line), 'A deed without words: FEATS in the texts.'); none(Object.keys(texts.FEATS).filter((id) => !FEATS[id]), 'Words for a deed that does not exist.');
   none(Object.entries(FEATS).filter(([, f]) => !KINS.includes(f.kin) || !texts.BOOK.kins[f.kin]).map(([id]) => id), 'A deed in no group.'); none(Object.entries(FEATS).filter(([, f]) => f.all && !CHAPTERS.some((c) => c.id === f.all)).map(([id]) => id), 'No such chapter.');
   none(Object.entries(FEATS).filter(([id, f]) => (f.n > 1 && !['step_9', 'regard_9', 'jewels_all'].includes(id) ? !texts.FEATS[id].line.includes('{n}') : texts.FEATS[id].line.includes('{n}'))).map(([id]) => id), 'The figure is in the line when there is one: {n}.');
-  const told = read('game/chronicle.js') + ['marks', 'fires', 'meets', 'trader', 'passer', 'lake', 'hound', 'rift', 'bell', 'crown', 'tracks', 'plateau', 'vigil', 'cage', 'heap', 'tree', 'behind', 'sleepers', 'donjon', 'bridge', 'winch', 'above', 'traps', 'volley', 'order', 'surgeon', 'siege', 'company', 'park', 'ring', 'oldest', 'chase', 'maze'].map((f) => read(`game/${f}.js`)).join('') + read('net/net.js'), said = (k) => told.includes(`'${k}'`);
-  none(Object.entries(FEATS).filter(([, f]) => f.top ? !said(f.top) : f.sum && !(/^kill\./.test(f.sum) ? ENEMIES[f.sum.slice(5)] || f.sum === 'kill.assise' : /^met\./.test(f.sum) ? entry('people.' + f.sum.slice(4)) : /^by\.(sword|dagger|spear|axe)$/.test(f.sum) || said(f.sum) || told.includes(f.sum + ':') || said(f.sum.replace(/^by\./, '')) || ['chests', 'buys', 'sells'].includes(f.sum))).map(([id]) => id), 'Nothing counts towards it (src/game/chronicle.js).');
+  const told = read('game/chronicle.js') + ['marks', 'fires', 'meets', 'trader', 'passer', 'lake', 'hound', 'rift', 'bell', 'crown', 'tracks', 'plateau', 'vigil', 'cage', 'heap', 'tree', 'behind', 'sleepers', 'donjon', 'bridge', 'winch', 'above', 'traps', 'volley', 'order', 'surgeon', 'siege', 'company', 'park', 'ring', 'oldest', 'chase', 'maze', 'graces', 'profile'].map((f) => read(`game/${f}.js`)).join('') + read('net/net.js'), said = (k) => told.includes(`'${k}'`);
+  none(Object.entries(FEATS).filter(([, f]) => f.top ? !said(f.top) : f.sum && !(/^kill\./.test(f.sum) ? ENEMIES[f.sum.slice(5)] || f.sum === 'kill.assise' : /^met\./.test(f.sum) ? entry('people.' + f.sum.slice(4)) : /^by\.(sword|dagger|spear|axe)$/.test(f.sum) || (/^oath\./.test(f.sum) && OATHS[f.sum.slice(5)]) || said(f.sum) || told.includes(f.sum + ':') || said(f.sum.replace(/^by\./, '')) || ['chests', 'buys', 'sells'].includes(f.sum))).map(([id]) => id), 'Nothing counts towards it (src/game/chronicle.js).');
   none(Object.entries(JEWELS).filter(([, j]) => j.deed && !FEATS[j.deed]).map(([id]) => id), 'A jewel waits for a deed that does not exist.');
 });
 

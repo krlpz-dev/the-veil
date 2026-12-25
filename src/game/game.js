@@ -68,7 +68,7 @@ export class Game {
       // What is open on him, and what takes care of it: wounds.js.
       wounds: ctx.wounds.list, heals: (t) => ctx.wounds.heals(t), treat: (t, o) => ((!o && g.run.boons.refuses(t)) || g.run.oaths.bars(t) ? false : ctx.wounds.treats(t, o)), refuses: (t) => !!g.run?.boons.refuses(t),
       // Why not: he has given his word (oaths.js). null: for another reason.
-      sworn: (t) => (g.run?.oaths.forbids(t) || g.run?.oaths.bars(t) ? OATHS.refuses : null), get oaths() { return g.run?.oaths.sworn || []; },
+      sworn: (t) => (g.run?.oaths.forbids(t) || g.run?.oaths.bars(t) ? OATHS.refuses : null), get oaths() { return g.run?.oaths.sworn || []; }, get glow() { return g.run && (!g.run.tried || g.run.day) ? g.run.graces.glow : 0; },
       // The others do not stop while he looks at himself, or chooses.
       get together() { return !!ctx.net?.busy; },
       // Something he has not looked at yet.
@@ -197,7 +197,7 @@ export class Game {
   plunges({ x, z }) { const { hero } = this.ctx; if (this.god) { hero.kx = x * 26; hero.kz = z * 26; return; } if (this.run.tether.catches({ x, z })) return; this.blow = { x, y: 0.12, z, px: hero.x, py: 1.15, pz: hero.z, power: FALLS }; this.run.duel.drops(); this.dying(); }
   dying() {
     const { hero, relics } = this.ctx; if (this.run.duel.yields()) return;
-    if (this.ctx.growth.survive() || relics.onDeath()) return;
+    if (this.ctx.growth.survive() || relics.onDeath() || this.run.graces.raises()) return;
     if (this.god) { hero.light = 1; return; }
     this.run.death();
   }

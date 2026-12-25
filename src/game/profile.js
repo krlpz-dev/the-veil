@@ -7,9 +7,12 @@
 //   sums               { device: { kills: 12 } }: what adds up, counted apart on each phone
 //   tops               { step: 5 }: the best of them
 //   past               the last lives, the newest first: { t: when it ended, who, land: 'foret_souche', by: who killed him, m, s, n: metres, seconds, how many he killed, on: { held, top, legs, cape }, vows: what he had sworn, won, back: when what he had was taken back }
+//   days               the roads of the day he has tried (src/data/daily.js): { '2026-12-25': { m, n, p, won } }: metres, how many he killed, places
 import { FEATS } from '../data/feats.js';
 import { CHAPTERS, entry } from '../data/book.js';
 import { ALL as SLEEPERS, FIRST, near, wakes } from '../data/survivors.js';
+import { DAY } from '../data/daily.js';
+import { open } from '../data/graces.js';
 import { OPENS as SWEARS } from '../data/oaths.js';
 import { JEWELS } from '../data/jewels.js';
 import { loadMeta } from './meta.js';
@@ -24,22 +27,25 @@ function life(o) {
   return { t: o.t, who: word(o.who) || FIRST, land: word(o.land), by: word(o.by), m: Math.round(num(o.m)), s: Math.round(num(o.s)), n: Math.round(num(o.n)), on: Object.fromEntries(['held', 'top', 'legs', 'cape'].filter((k) => word(on[k])).map((k) => [k, on[k]])), ...(Array.isArray(o.vows) && o.vows.length && { vows: o.vows.filter(word).slice(0, 9) }), ...(o.won === true && { won: true }), ...(o.hand === true && { hand: true }), ...(num(o.back) && { back: o.back }) };
 }
 const lives = (...l) => { const m = new Map(); for (const o of l.flat().map(life)) if (o) { const had = m.get(o.t); m.set(o.t, had?.back ? had : o); } return [...m.values()].sort((a, b) => b.t - a.t).slice(0, PAST); };
+// The roads of the day: one try for each day, and of two phones the one that went farther.
+const road = (o) => { o = group(o); return { m: Math.round(num(o.m)), n: Math.round(num(o.n)), p: Math.round(num(o.p)), ...(o.won === true && { won: true }) }; };
+const roads = (...l) => { const out = {}; for (const [d, o] of l.flatMap((q) => Object.entries(group(q)))) if (DAY.test(d)) { const r = road(o); if (!out[d] || r.m > out[d].m) out[d] = r; } return Object.fromEntries(Object.keys(out).sort().reverse().slice(0, PAST).map((d) => [d, out[d]])); };
 const some = () => Math.random().toString(36).slice(2, 12).padEnd(10, '0');
 export const called = (s) => (typeof s === 'string' ? s.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, LONGEST) : '') || null;
 
-export const freshProfile = (now = Date.now()) => ({ v: 1, id: 'p' + some(), device: 'd' + some(), name: null, born: now, found: {}, fresh: [], done: {}, sums: {}, tops: {}, past: [] });
+export const freshProfile = (now = Date.now()) => ({ v: 1, id: 'p' + some(), device: 'd' + some(), name: null, born: now, found: {}, fresh: [], done: {}, sums: {}, tops: {}, past: [], days: {} });
 // Anything at all becomes something one can trust. A page or a deed the game does not know any more stays: it may come back.
 export function cleanProfile(raw) {
   const p = freshProfile(), r = group(raw); for (const k of ['id', 'device']) if (typeof r[k] === 'string' && NAME.test(r[k])) p[k] = r[k];
   p.name = called(r.name); p.born = num(r.born) || p.born; p.found = figures(r.found); p.done = figures(r.done); p.tops = figures(r.tops);
   p.fresh = Array.isArray(r.fresh) ? [...new Set(r.fresh)].filter((k) => p.found[k]) : []; for (const [d, o] of Object.entries(group(r.sums))) if (NAME.test(d)) p.sums[d] = figures(o);
-  p.past = lives(Array.isArray(r.past) ? r.past : []); return p;
+  p.past = lives(Array.isArray(r.past) ? r.past : []); p.days = roads(r.days); return p;
 }
 const both = (a, b, f) => { const out = { ...a }; for (const k in b) out[k] = k in out ? f(out[k], b[k]) : b[k]; return out; };
 // Two profiles of the same man. a is the one of this phone.
 export function merge(a, b) {
   const found = both(a.found, b.found, Math.min), sums = both(a.sums, b.sums, (x, y) => both(x, y, Math.max));
-  return { ...a, id: a.born <= b.born ? a.id : b.id, name: a.name || b.name, born: Math.min(a.born, b.born), found, fresh: [...a.fresh, ...Object.keys(b.found).filter((k) => !a.found[k] && b.fresh.includes(k))], done: both(a.done, b.done, Math.min), sums, tops: both(a.tops, b.tops, Math.max), past: lives(a.past, b.past) };
+  return { ...a, id: a.born <= b.born ? a.id : b.id, name: a.name || b.name, born: Math.min(a.born, b.born), found, fresh: [...a.fresh, ...Object.keys(b.found).filter((k) => !a.found[k] && b.fresh.includes(k))], done: both(a.done, b.done, Math.min), sums, tops: both(a.tops, b.tops, Math.max), past: lives(a.past, b.past), days: roads(a.days, b.days) };
 }
 
 function box() { try { return globalThis.localStorage ?? null; } catch { return null; } }
@@ -69,8 +75,10 @@ export class Profile {
   // Can this jewel be found? It has to have appeared in the grimoire first: the deed it waits for is done, or it waits for none.
   opens(id) { const j = JEWELS[id]; return !j || !j.deed || this.has(j.deed); }
   // What a page looks like: 'found', 'seen' (it has appeared, he has not had it yet) or null (black).
-  state(e) { return this.knows(e.key) ? 'found' : e.sworn ? (this.has(SWEARS) ? 'seen' : null) : (e.jewel && this.opens(e.id)) || e.who ? 'seen' : null; }
+  state(e) { return this.knows(e.key) ? 'found' : e.sworn ? (this.has(SWEARS) ? 'seen' : null) : e.asked ? (open(this, e.id) ? 'seen' : null) : (e.jewel && this.opens(e.id)) || e.who ? 'seen' : null; }
   sum(k) { return this.all[k] || 0; }
+  // How many different ones have been counted under that name: 'cast.' for the spells he has sent.
+  many(start) { return Object.keys(this.all).filter((k) => k.startsWith(start)).length; }
   top(k) { return this.p.tops[k] || 0; }
   written(chapter) { let n = 0; for (const c of CHAPTERS) if (!chapter || c.id === chapter) for (const e of c.list) if (this.p.found[e.key]) n++; return n; }
   // How far along a deed is: [so far, how much it takes].
@@ -90,6 +98,8 @@ export class Profile {
   // What this one waits for: [so far, how much it takes].
   near(id) { return near(this, id); }
   // A life is over. And later: somebody has taken back what he had.
+  // The road of the day: the first time it is a try, and then it is what that try has come to.
+  tries(day, o) { const { days } = this.p; if (!days[day]) this.add('daily'); this.p.days = roads({ ...days, [day]: null }, { [day]: o }); this.dirty = true; }
   buries(o) { this.p.past = lives([o], this.p.past); this.dirty = true; }
   heir(t) { const o = this.p.past.find((q) => q.t === t); if (o && !o.back) { o.back = this.clock(); this.dirty = true; } }
   // How that life ended is known a little later than that it has.

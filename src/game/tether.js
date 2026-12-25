@@ -9,6 +9,7 @@ import { air, onFloor, solidAt } from '../world/collide.js';
 import { qmuli, qrot } from '../anim/flat.js';
 
 // A man who lives where the land ends has tied a rope round his waist (stayer.js, boons.roped). The first time something throws him over an edge, it catches on a stone and holds him: he hangs over the void, climbs back (src/anim/rim.js), and it has given way.
+// The White Lady holds out her hand to whoever has asked for it (graces.js): the same, without a rope.
 // Several of them: the others see him go over and come back. The rope is on his own screen only.
 const ROUND = 0.42, ASIDE = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9], ROOM = 0.3, BACK = 2.8;                            // metres: how much of the ground says which way an edge looks; where else along it he can climb back; what has to be free round him, and how far he goes, before he is where one walks
 const STONE = { near: 0.9, far: 3.2, best: 1.7, aside: 0.5, size: 0.7 }, DEEP = 1.34, LIP = 0.02, LOOSE = 0.75;         // metres from the edge: the stone it catches on, and how large it is when there was none; how far under the edge his waist stops; how high the rope goes over it; what hangs from him afterwards
@@ -46,21 +47,21 @@ export class Tether {
 
   // He goes over. false: nothing holds him.
   catches({ x, z }) {
-    const { ctx, run } = this, { hero, stage, feel, audio } = ctx, { boons } = run; if (!boons.roped) return false; const at = this.edge(hero, x, z); if (!at) return false; this.leaves(); this.sees(); boons.roped = false;
-    const { marks } = hauls(hero.body.asset).get('rim_haul').def, by = this.stone(at), over = [at.x + at.nx * EDGE, LIP, at.z + at.nz * EDGE], m = hero.body.weapons?.small?.material, rope = m && stage.scene ? new Ropes(stage.scene, m, 2, -99) : NONE;
-    this.fall = { at, by: [by.x, 0.1, by.z], lip: over, rope, marks, was: 0, end: null, long: DEEP + Math.hypot(over[0] - by.x, over[2] - by.z) };
-    hero.hangs(at, Math.atan2(-at.nx, -at.nz), 'rim_haul', marks.end); this.sees(); run.look(at.x + at.nx * 0.5, at.z + at.nz * 0.5 + 0.75, 1, 1.5); feel.slow(0.4, 0.34); audio.stuff?.('grunt', { dur: 0.4, gain: 0.5 }); ctx.bus.emit('caught', { hero, at }); return true;
+    const { ctx, run } = this, { hero, stage, feel, audio } = ctx, { boons } = run; const hand = !boons.roped && run.graces.acts('main'); if (!boons.roped && !hand) return false; const at = this.edge(hero, x, z); if (!at) return false; this.leaves(); this.sees(); boons.roped = false;
+    const { marks } = hauls(hero.body.asset).get('rim_haul').def, by = hand ? at.home : this.stone(at), over = [at.x + at.nx * EDGE, LIP, at.z + at.nz * EDGE], m = hero.body.weapons?.small?.material, rope = m && stage.scene && !hand ? new Ropes(stage.scene, m, 2, -99) : NONE;
+    this.fall = { at, hand, by: [by.x, 0.1, by.z], lip: over, rope, marks, was: 0, end: null, long: DEEP + Math.hypot(over[0] - by.x, over[2] - by.z) };
+    hero.hangs(at, Math.atan2(-at.nx, -at.nz), 'rim_haul', marks.end); this.sees(); run.look(at.x + at.nx * 0.5, at.z + at.nz * 0.5 + 0.75, 1, 1.5); feel.slow(0.4, 0.34); audio.stuff?.('grunt', { dur: 0.4, gain: 0.5 }); ctx.bus.emit('caught', { hero, at }); if (hand) run.graces.comes(at.home.x, at.home.z); return true;
   }
 
   // Every picture. Its waist is where his body is, the rest of it follows.
   update() {
     this.sees(); const f = this.fall; if (!f) return; const { ctx, run } = this, { hero, stage, feel, audio } = ctx, b = hero.body, { marks: M, at } = f, t = hero.floor?.clip === 'rim_haul' ? hero.floor.up : M.end + 1, past = (k) => f.was < k && t >= k, dust = (n) => stage.fx?.dust?.({ x: f.lip[0], y: 0.03, z: f.lip[2] }, 0.24, n);
-    if (past(M.tight)) { feel.stop(0.07); stage.cam?.kick?.(at.nx, at.nz + 0.6, 0.26); ctx.ui.buzz?.(34); audio.stuff?.('rope', { dur: 0.7, gain: 0.6, rate: 0.8 }); audio.play?.('hit_body', { gain: 0.5, rate: 0.8 }); audio.stuff?.('grunt', { dur: 0.5, gain: 0.5, rate: 0.86 }); dust(5); }
-    for (const k of CREAKS) if (past(k)) audio.stuff?.('rope', { dur: 0.4, gain: 0.22, rate: 0.9 + k * 0.1 }); if (past(CREAKS[0])) audio.stuff?.('breath', { dur: 1.1, gain: 0.4 });
+    if (past(M.tight)) { feel.stop(0.07); stage.cam?.kick?.(at.nx, at.nz + 0.6, 0.26); ctx.ui.buzz?.(34); if (!f.hand) audio.stuff?.('rope', { dur: 0.7, gain: 0.6, rate: 0.8 }); audio.play?.('hit_body', { gain: 0.5, rate: 0.8 }); audio.stuff?.('grunt', { dur: 0.5, gain: 0.5, rate: 0.86 }); dust(5); }
+    for (const k of CREAKS) if (past(k) && !f.hand) audio.stuff?.('rope', { dur: 0.4, gain: 0.22, rate: 0.9 + k * 0.1 }); if (past(CREAKS[0])) audio.stuff?.('breath', { dur: 1.1, gain: 0.4 });
     for (const k of M.grips) if (past(k)) { audio.stuff?.('slap', { dur: 0.16, gain: 0.45, rate: 0.8 }); dust(2); }
-    if (past(M.snaps)) { audio.stuff?.('snap', { dur: 0.24, gain: 0.7, rate: 0.8 }); stage.cam?.kick?.(at.nx, at.nz + 0.5, 0.12); ctx.ui.buzz?.(18); dust(4); this.gives(); }
+    if (past(M.snaps)) { if (!f.hand) audio.stuff?.('snap', { dur: 0.24, gain: 0.7, rate: 0.8 }); stage.cam?.kick?.(at.nx, at.nz + 0.5, 0.12); ctx.ui.buzz?.(18); dust(4); this.gives(); }
     if (past(M.heaves)) audio.stuff?.('grunt', { dur: 0.6, gain: 0.45, rate: 0.92 }); if (past(M.knee)) { audio.stuff?.('breath', { dur: 1, gain: 0.4, rate: 0.9 }); run.look(null); }
-    for (const o of this.left) o.alpha = Math.min(1, t / 0.12); f.was = t; if (t >= M.end || !b) { this.lies(); run.look(null); if (hero.alive) run.lines.say(WINCH.gone, 3, 'low', 4); return; }
+    for (const o of this.left) o.alpha = Math.min(1, t / 0.12); f.was = t; if (t >= M.end || !b) { this.lies(); run.look(null); if (hero.alive && !f.hand) run.lines.say(WINCH.gone, 3, 'low', 4); return; }
     this.draws(t);
   }
   // Where it is tied, on his belly.

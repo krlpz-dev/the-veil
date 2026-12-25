@@ -95,6 +95,10 @@
     "none": "Nothing there.",
     "sewn": {
       "name": "Your lips are sewn."
+    },
+    "glow": {
+      "name": "Glimmers",
+      "goes": "The White Lady keeps a share of them if you die."
     }
   },
   "STATS": {
@@ -2056,7 +2060,8 @@
     "places": "Places",
     "kills": "Victims",
     "parries": "Blows parried",
-    "coins": "Coins"
+    "coins": "Coins",
+    "glow": "Glimmers kept"
   },
   "WEAPONS": {
     "epee": {
@@ -5160,7 +5165,10 @@
       "name": "Pilgrim",
       "line": "Finish {n} runs."
     },
-    "hand_1": { "name": "The Severed Hand", "line": "Stop what is writing." },
+    "hand_1": {
+      "name": "The Severed Hand",
+      "line": "Stop what is writing."
+    },
     "deep_3": {
       "name": "Deeper",
       "line": "Finish {n} runs without dying in between."
@@ -5740,6 +5748,34 @@
     "leaves_12": {
       "name": "The Hand of Malthaüs",
       "line": "Find {n} leaves."
+    },
+    "grace_1": {
+      "name": "Asked for",
+      "line": "Ask the White Lady for a grace."
+    },
+    "graces_all": {
+      "name": "Everything asked",
+      "line": "Ask for each of the graces once."
+    },
+    "gauge_90": {
+      "name": "Three seals",
+      "line": "Leave with {n} points of graces."
+    },
+    "gauge_150": {
+      "name": "The full gauge",
+      "line": "Leave with {n} points of graces."
+    },
+    "glow_500": {
+      "name": "Bearer of glimmers",
+      "line": "Bring back {n} glimmers."
+    },
+    "daily_1": {
+      "name": "Everyone’s road",
+      "line": "Try the road of the day"
+    },
+    "daily_7": {
+      "name": "Seven mornings",
+      "line": "Try {n} roads of the day"
     }
   },
   "BOOK": {
@@ -6018,7 +6054,8 @@
       "domaine": "The Domain",
       "survivors": "Survivors",
       "oaths": "Oaths",
-      "leaves": "Leaves"
+      "leaves": "Leaves",
+      "graces": "Graces"
     },
     "kins": {
       "oaths": "Oaths",
@@ -6034,7 +6071,8 @@
       "things": "Things",
       "others": "Together",
       "book": "Grimoire",
-      "leaves": "Leaves"
+      "leaves": "Leaves",
+      "graces": "Graces"
     },
     "foes": {
       "frais": {
@@ -6449,8 +6487,6 @@
     "woke": "Awake since {date}"
   },
   "OATHS": {
-    "title": "Oaths",
-    "back": "Back",
     "refuses": "Your oath forbids it.",
     "kept": "Kept on {date}",
     "open": "An oath is kept to the very end.",
@@ -6494,5 +6530,92 @@
     "l10": "I am missing the other half. It is under the castle, I was told. I no longer know who told me.",
     "l11": "A beast has lain down in front of my door and lets nobody in. I believe it is guarding me. I have stopped eating and I am not hungry.",
     "l12": "I wanted to put down the pen today. My hand went on without me."
+  },
+  "GRACES": {
+    "title": "Graces",
+    "glow": "{n} glimmers",
+    "glow1": "{n} glimmer",
+    "leave": "Leave",
+    "asks": "Swear {n} more oath",
+    "asks_n": "Swear {n} more oaths",
+    "touch": "Touch a grace, or leave with nothing.",
+    "dear": "You are {n} glimmers short.",
+    "roof": "Kill the dead knight to ask for more.",
+    "full": "The gauge is full.",
+    "clash": "Your oath forbids it.",
+    "first": "Bosses bring the most glimmers.",
+    "had": "Asked for on {date}",
+    "seen": "The White Lady can grant it to you.",
+    "waits": "After: {what}",
+    "gain": "Glimmers on the road: + {n} %",
+    "opens": {
+      "pas": "reach level 5",
+      "corps": "take back an inheritance",
+      "morts": "kill 100 enemies",
+      "voile": "kill the dead knight",
+      "froid": "parry 50 blows",
+      "sort": "cast three different spells",
+      "oubli": "survive a hunt",
+      "temps": "kill 10 enemies while nearly dead",
+      "relever": "kill the veiled noble"
+    },
+    "main": {
+      "name": "Hand of the abyss",
+      "line": "When you fall into the void, a hand catches you."
+    },
+    "noir": {
+      "name": "Gleam of the dark",
+      "line": "Hiding places glow from afar."
+    },
+    "plaie": {
+      "name": "Shroud of wounds",
+      "line": "One wound closes in each new place."
+    },
+    "pas": {
+      "name": "Step of mist",
+      "line": "In each place, nobody sees you for ten seconds, unless you strike."
+    },
+    "corps": {
+      "name": "Call of the departed",
+      "line": "One of your former bodies waits for you in the first places."
+    },
+    "morts": {
+      "name": "Breath of the dead",
+      "line": "Enemies you kill give you back more life."
+    },
+    "voile": {
+      "name": "Veil of the Lady",
+      "line": "In each place, the first blow you take does nothing."
+    },
+    "froid": {
+      "name": "Frost of the tomb",
+      "line": "The enemy who wounds you is frozen for a moment."
+    },
+    "sort": {
+      "name": "Whisper of the scholars",
+      "line": "You know a spell from the start."
+    },
+    "oubli": {
+      "name": "Oblivion of the Void",
+      "line": "The Void takes twice as long to hunt you."
+    },
+    "temps": {
+      "name": "Reprieve of the dying",
+      "line": "Once in each place, time slows when you are about to die."
+    },
+    "relever": {
+      "name": "Waking of the effigy",
+      "line": "Once only, you rise instead of dying."
+    },
+    "against": "“{name}” forbids it."
+  },
+  "DAILY": {
+    "title": "Road of the day",
+    "once": "The same for everyone, in a single try.",
+    "done": "You have tried it today.",
+    "kill": "victim",
+    "kills": "victims",
+    "back": "Back",
+    "leave": "Leave"
   }
 }

@@ -1,3 +1,4 @@
+import { DAY, blank, dayOf, seedOf, whoOf } from '../data/daily.js';
 import { makeRng, hash } from '../core/rng.js';
 import { clamp, lerp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES } from '../data/biomes.js';
@@ -63,7 +64,9 @@ import { Tomb } from './tomb.js';
 import { Hound } from './hound.js';
 import { bodies } from './bodies.js';
 import { Leaves } from './leaves.js';
+import { Graces } from './graces.js';
 import { Oaths } from './oaths.js';
+import { ALL as GRACES, GRACES as WAYS, held, near as nearly, open as opened } from '../data/graces.js';
 import { offered } from '../data/oaths.js';
 import { Faithful } from './faithful.js';
 import { Brew } from './brew.js';
@@ -95,7 +98,7 @@ export class Run {
     this.co = new Co();                    // clock time: nights, pages, menus
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
-    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.blaze = new Blaze(this); this.wind = new Wind(this); this.nave = new Nave(this); this.bell = new Bell(this); this.haul = new Haul(this); this.irons = new Irons(this); this.crown = new Crown(this); this.plateau = new Plateau(this); this.tracks = new Tracks(this); this.vigil = new Vigil(this); this.cage = new Cage(this); this.duel = new Duel(this); this.brawl = new Brawl(this); this.heap = new Heap(this); this.volley = new Volley(this); this.standard = new Standard(this); this.quests = new Quests(this); this.pack = new Pack(this); this.tree = new Tree(this); this.behind = new Behind(this); this.digger = new Digger(this); this.sleepers = new Sleepers(this); this.dungeon = new Dungeon(this); this.bridge = new Bridge(this); this.winch = new Winch(this); this.above = new Above(this); this.traps = new Traps(this); this.proud = new Proud(this); this.threshold = new Threshold(this); this.echoes = new Echoes(this); this.gloom = new Gloom(this); this.trail = new Trail(this); this.ledge = new Ledge(this); this.portcullis = new Portcullis(this); this.scribe = new Scribe(this); this.gate = new Gate(this); this.hall = new Hall(this); this.lake = new Lake(this); this.casket = new Casket(this); this.views = new Views(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.fires = new Fires(this); this.brew = new Brew(this); this.tomb = new Tomb(this); this.strokes = new Strokes(this); this.tether = new Tether(this); this.rift = new Rift(this); this.circle = new Circle(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.hound = new Hound(this); this.faithful = new Faithful(this); this.leaves = new Leaves(this); this.oaths = new Oaths(this); this.first = new First(this); this.tally = new Tally(this.ctx);
+    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.blaze = new Blaze(this); this.wind = new Wind(this); this.nave = new Nave(this); this.bell = new Bell(this); this.haul = new Haul(this); this.irons = new Irons(this); this.crown = new Crown(this); this.plateau = new Plateau(this); this.tracks = new Tracks(this); this.vigil = new Vigil(this); this.cage = new Cage(this); this.duel = new Duel(this); this.brawl = new Brawl(this); this.heap = new Heap(this); this.volley = new Volley(this); this.standard = new Standard(this); this.quests = new Quests(this); this.pack = new Pack(this); this.tree = new Tree(this); this.behind = new Behind(this); this.digger = new Digger(this); this.sleepers = new Sleepers(this); this.dungeon = new Dungeon(this); this.bridge = new Bridge(this); this.winch = new Winch(this); this.above = new Above(this); this.traps = new Traps(this); this.proud = new Proud(this); this.threshold = new Threshold(this); this.echoes = new Echoes(this); this.gloom = new Gloom(this); this.trail = new Trail(this); this.ledge = new Ledge(this); this.portcullis = new Portcullis(this); this.scribe = new Scribe(this); this.gate = new Gate(this); this.hall = new Hall(this); this.lake = new Lake(this); this.casket = new Casket(this); this.views = new Views(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.fires = new Fires(this); this.brew = new Brew(this); this.tomb = new Tomb(this); this.strokes = new Strokes(this); this.tether = new Tether(this); this.rift = new Rift(this); this.circle = new Circle(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.hound = new Hound(this); this.faithful = new Faithful(this); this.leaves = new Leaves(this); this.oaths = new Oaths(this); this.graces = new Graces(this); this.first = new First(this); this.tally = new Tally(this.ctx);
     this.tells = this.told = this.heard = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who)), on('cast', (e) => { if (e.bone && e.what === 'sent' && e.hero === this.ctx.hero) this.regard.add(BROKEN); })];
@@ -104,7 +107,7 @@ export class Run {
   dice(...of) { return this.shared ? makeRng(hash(this.seed, this.node?.seed ?? 0, ...of)) : this.rng; }
   // What the world remembers: his own past, or that of whoever opened the door. since: what it was when this life began, for whoever comes back to it.
   get world() { return this.shared || this.since || this.ctx.meta; }
-  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.views.dispose(); this.bell.dispose(); this.plateau.dispose(); this.duel.dispose(); this.brawl.dispose(); this.pack.dispose(); this.digger.dispose(); this.vigil.dispose(); this.echoes.dispose(); this.trail.dispose(); this.heap.dispose(); this.volley.dispose(); this.standard.clear(); this.quests.dispose(); this.behind.dispose(); this.bridge.dispose(); this.winch.dispose(); this.above.dispose(); this.traps.dispose(); this.proud.dispose(); this.hunt.dispose(); this.circle.dispose(); this.crown.dispose(); this.cage.dispose(); this.tree.dispose(); this.trader.dispose(); this.meets.dispose(); this.hound.dispose(); this.faithful.dispose(); this.leaves.dispose(); this.ledge.dispose(); this.portcullis.dispose(); this.scribe.dispose(); this.gate.dispose(); this.hall.dispose(); this.lake.dispose(); this.fires.dispose(); this.brew.dispose(); this.tomb.dispose(); this.strokes.dispose(); this.tether.dispose(); this.tally.dispose(); }
+  dispose() { for (const f of this.off) f(); this.graces.dispose(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.views.dispose(); this.bell.dispose(); this.plateau.dispose(); this.duel.dispose(); this.brawl.dispose(); this.pack.dispose(); this.digger.dispose(); this.vigil.dispose(); this.echoes.dispose(); this.trail.dispose(); this.heap.dispose(); this.volley.dispose(); this.standard.clear(); this.quests.dispose(); this.behind.dispose(); this.bridge.dispose(); this.winch.dispose(); this.above.dispose(); this.traps.dispose(); this.proud.dispose(); this.hunt.dispose(); this.circle.dispose(); this.crown.dispose(); this.cage.dispose(); this.tree.dispose(); this.trader.dispose(); this.meets.dispose(); this.hound.dispose(); this.faithful.dispose(); this.leaves.dispose(); this.ledge.dispose(); this.portcullis.dispose(); this.scribe.dispose(); this.gate.dispose(); this.hall.dispose(); this.lake.dispose(); this.fires.dispose(); this.brew.dispose(); this.tomb.dispose(); this.strokes.dispose(); this.tether.dispose(); this.tally.dispose(); }
 
   // ---- small levers used by the scripts -------------------------------------------------------------------------------
   script(gen) { return this.co.run(gen); }
@@ -126,13 +129,15 @@ export class Run {
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place in the dark. Nothing is visible, nothing moves yet.
   // depart: the name of the place where he was hidden. Whoever is given a weapon (testers) was not hidden: his way begins on the road.
-  prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null, wear = null, biome = null, depart = null, shared = null, salt = 0, back = null } = {}) {
+  prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null, wear = null, biome = null, depart = null, shared = null, salt = 0, back = null, day = null } = {}) {
     this.frees?.(); this.frees = null;                                             // whoever the shadow took is seen again
-    this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.back = back; this.door = this.sent = null; this.since = back && !shared ? { ...this.ctx.meta, ...back.past } : null; this.fallen = this.telling = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
+    this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.back = back; this.door = this.sent = null; this.day = day; this.since = back && !shared ? { ...this.ctx.meta, ...back.past } : day ? blank(this.ctx.meta, this.ctx.kit.meta.freshMeta()) : null; this.fallen = this.telling = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
     this.co.clear(); this.waking = this.asleep = false; ctx.stage.hide = true; this.first.end(); kit.feel.reset?.(); g.paused = 0; g.haste = 1; this.state = 'waiting'; ctx.director.leave(); this.setLid(1);
     hero.look = back?.look ? { ...back.look } : { ...somebody(makeRng(salt ? hash(seed, 79, salt) : hash(seed, 79))), ...from.wear };                    // somebody else, every time
     const start = depart || (!weapon && !kind && step === 1), go = () => this.begin(from, { seed, step, kind, biome, start }), wait = kit.clothes?.(hero.look); return wait ? wait.then(go, go) : go();           // a garment that got lost on the way does not keep him from living
   }
+  // The way of this life. more: what somebody has asked for on it (graces.js).
+  draws(more = {}) { return this.ctx.kit.planRun(this.seed, this.world, { start: this.starts, trader: this.trader.sure, meet: this.meets.sure, ...more }); }
   begin(from, { seed, step, kind, biome, start }) {
     const { ctx, g } = this, { kit, hero, relics, growth, things, stage } = ctx;
     this.seed = seed; this.rng = makeRng(this.salt ? hash(seed, 77, this.salt) : hash(seed, 77)); ctx.rng = makeRng(this.salt ? hash(seed, 78, this.salt) : hash(seed, 78));
@@ -142,7 +147,7 @@ export class Run {
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
     this.look(null); this.setLid(1); this.held = null; this.air(0);
-    this.trader.reset(); this.casket.reset(); this.crown.reset(); this.pack.reset(); this.volley.reset(); this.standard.reset(); this.quests.reset(); this.digger.reset(); this.meets.reset(); this.boons.reset(); this.strokes.reset(); this.tether.reset(); this.ledge.reset(); this.lake.reset(seed); this.hound.reset(); this.faithful.leaves(); this.oaths.reset(); this.leaves.counts(); this.behind.reset(); this.fires.reset(); this.brew.reset(); this.plan = kit.planRun(seed, this.world, { start, trader: this.trader.sure, meet: this.meets.sure }); this.regard.reset(step); this.omens.reset(); this.views.reset(seed); this.threshold.reset(); this.hunt.reset(seed); this.rift.reset(seed);
+    this.trader.reset(); this.casket.reset(); this.crown.reset(); this.pack.reset(); this.volley.reset(); this.standard.reset(); this.quests.reset(); this.digger.reset(); this.meets.reset(); this.boons.reset(); this.strokes.reset(); this.tether.reset(); this.ledge.reset(); this.lake.reset(seed); this.hound.reset(); this.faithful.leaves(); this.oaths.reset(); this.graces.reset(); this.leaves.counts(); this.behind.reset(); this.fires.reset(); this.brew.reset(); this.starts = start; this.plan = this.draws(); this.regard.reset(step); this.omens.reset(); this.views.reset(seed); this.threshold.reset(); this.hunt.reset(seed); this.rift.reset(seed);
     this.firstLife = kit.meta.isFirstRun(ctx.meta); const { settings, hints, ...past } = this.world; this.past = plain(past); const { back } = this;
     const at = back ? back.door.node : this.nodeAt(step, kind, biome), node = back ? at : this.ledge.sure ? this.ledge.node(at) : this.lake.sure ? this.lake.node(at) : this.shows(at);
     const go = () => { if (back) this.returns(back); else { this.build(node); this.hidden = hide(this); } this.state = 'ready'; }, wait = kit.need?.(kit.generateZone(node, this.world), back ? [...back.door.followers, ...(back.door.theirs.hunt?.pack || [])].map((f) => f.type) : []);
@@ -152,11 +157,11 @@ export class Run {
   async prepareAsync(o) { await this.prepare(o); }
   // He had left without meaning to. back: { door, now, his, look } of kept.js. Alone he comes in by the entrance once more; with the others he is where he was, if they are still there.
   returns(back) {
-    const { door, now } = back, { hero, relics } = this.ctx; setHis(this, back.his); setTheirs(this, door.theirs); this.oaths.darkens(this.plan); this.told = true; this.build(door.node, door.followers);
+    const { door, now } = back, { hero, relics } = this.ctx; setHis(this, back.his); setTheirs(this, door.theirs); this.graces.plans(); this.oaths.darkens(this.plan); this.told = true; this.build(door.node, door.followers);
     this.hidden = door.first && !this.shared ? hide(this) : null; if (now.here) { this.marks.owns(now.own); hero.place(now.x, now.z, now.yaw); this.g.aim(hero.x, hero.z); } hero.light = Math.min(relics.maxLight, back.light);
   }
   // The life he had left. k: what is kept of it.   alone: nobody is there any more, or there never was anybody.
-  comesBack(k) { this.joined({ ...k.asked, seed: k.seed, salt: k.salt, meta: k.past, life: k.life, own: k.own, alone: !k.shared, back: { door: k.door, now: k.now, his: k.door.his, look: k.door.his.look, light: lightOf(k, false) } }); }
+  comesBack(k) { this.joined({ ...k.asked, seed: k.seed, salt: k.salt, day: DAY.test(k.day) ? k.day : null, meta: k.past, life: k.life, own: k.own, alone: !k.shared, back: { door: k.door, now: k.now, his: k.door.his, look: k.door.his.look, light: lightOf(k, false) } }); }
 
   // The first place that is about this hard (testers can ask for a kind or a country the plan did not choose there).
   nodeAt(step, kind = null, biome = null) {
@@ -177,10 +182,11 @@ export class Run {
   open() {
     const { ctx, g } = this, { hero } = ctx;
     if (this.state !== 'ready' || (ctx.ui.party && !ctx.ui.party.through(this))) return;
+    if (this.day && this.hidden && !this.told && !this.back) { this.told = true; this.becomes(whoOf(this.day)); this.counts(); }
     if (this.tells && this.hidden && !this.told && !this.fell) { this.told = this.telling = true; this.co.run(this.before()); return; }
     if (this.telling) return;
     const { back } = this; this.state = 'place'; this.playing = !this.hidden; this.started = g.time;
-    if (!back) { g.remember(ctx.kit.meta.startRun); this.walked(); ctx.bus.emit('life', {}); } this.writes();
+    if (!back) { if (!this.day) g.remember(ctx.kit.meta.startRun); this.walked(); ctx.bus.emit('life', {}); } this.writes();
     this.ambience(1.6); ctx.audio.theme?.(null, { fade: 7 }); ctx.ui.reveal?.();
     this.co.run(this.wake());
     if (this.fell) { this.fell = false; this.lines.deeper(ctx.meta.depth); }       // it is not quite the same night any more
@@ -188,18 +194,32 @@ export class Run {
     if (this.sent) { const [exit, sent] = this.sent; this.sent = null; this.leave(exit, sent); }                   // they have gone on while he was coming back
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
-  *before() { const { heard } = this; this.heard = true; yield this.ctx.ui.tale(heard); const some = this.lying(); if (some.length > 1) { const it = yield this.ctx.ui.sleepers(some, { oaths: offered(this.ctx.profile, !!this.ctx.net?.busy) }); if (it) this.becomes(it.id, it.sworn); } this.telling = false; this.open(); }
+  *before() {
+    const { heard, offers, ctx: { ui } } = this; this.heard = true; yield ui.tale(heard); const some = this.lying(); let who = some.length > 1 ? yield ui.sleepers(some, { day: this.today }) : null;
+    if (who?.day) { const day = dayOf(), wait = this.prepare({ seed: seedOf(day), day }); this.co.run(this.again(wait)); return; }          // prepare() has cleared what was running, this included
+    const deal = offers ? yield ui.wishes(offers) : null;
+    if (who || deal) this.becomes(who?.id, deal?.sworn, deal?.graces); this.telling = false; this.open();
+  }
+  // The road of the day (src/data/daily.js): what the screen of those who sleep says about it. null for whoever is not alone.
+  get today() { const { profile, net } = this.ctx, day = dayOf(); return !profile || net?.busy ? null : { day, who: whoOf(day), days: profile.p.days }; }
+  // What there is of it so far is written down as he goes: whoever leaves it has had his try.
+  counts(won = false) { const { ctx: { profile } } = this; if (!this.day || !profile) return; profile.tries(this.day, { m: this.tally.walked, n: this.kills, p: this.node?.place, won }); profile.save(); }
+  // What the White Lady can be asked tonight (src/ui/graces.js). null: he has never fallen, or there is nothing he could take and nothing he could swear.
+  get offers() {
+    const { profile, net } = this.ctx, alone = !net?.busy; if (!profile?.sum('deaths')) return null; const bank = held(profile), oaths = offered(profile, !alone), all = GRACES.filter((id) => alone || !WAYS[id].alone); if (!oaths.length && !all.some((id) => opened(profile, id) && WAYS[id].price <= bank)) return null;
+    return { bank, oaths, all: all.map((id) => ({ id, open: opened(profile, id), near: nearly(profile, id) })) };
+  }
   // Those who sleep there tonight, and what each of them has: { id, at } (src/data/survivors.js). Whoever has nothing of his own has what is in the chest already.
   lying() {
     const { ctx } = this, { first } = this.marks; if (!first || !ctx.profile) return []; const lays = (l) => Object.fromEntries(l.filter((t) => t.kind === 'weapon' || t.kind === 'wear').map((t) => [t.kind === 'weapon' ? 'held' : this.marks.on(t), t]));
     return asleep(ctx.profile, makeRng(hash(this.seed, 83, this.salt || 0))).map((id) => ({ id, at: { who: id, ...lays(belongings(makeRng(hash(this.seed, 911, this.salt || 0)), id) || first.items) } }));
   }
   // He is that one, from his first breath on. Nothing of it is left when he dies.
-  becomes(id, sworn = []) {
-    this.oaths.swears(sworn);
+  becomes(id, sworn = [], graces = []) {
+    this.graces.takes(graces); this.oaths.swears(sworn);
     const { ctx } = this, { growth, hero, relics, magic, profile } = ctx; growth.who = SURVIVORS[id]?.gives || SURVIVORS[id]?.arm ? id : null; growth.count(); hero.light = relics.maxLight; this.marks.packs();
     if (growth.self.spell) { const r = makeRng(hash(this.seed, 89, this.salt || 0)), all = Object.keys(SPELLS), had = all.filter((k) => profile?.knows('spells.' + k)); magic.learn(r.pick(had.length ? had : all)); ctx.mind.rests(); }
-    this.door.his = his(this);
+    this.graces.gives(); this.door.his = his(this); this.door.theirs = theirs(this);
   }
   // He was hidden. He comes out, and then he is ours.
   *comes(way) { this.hidden = null; if (this.told && !this.back) this.co.run(wakes(this, way.beside)); this.waking = true; this.lines.enter(this.ctx.build); this.preload(); yield* rise(this, way); this.waking = false; this.release(); this.teach(); }
@@ -221,7 +241,7 @@ export class Run {
     this.look(null); g.aim(hero.x, hero.z);                                    // whatever he was looking at has stayed behind
     stage.build(b); this.cover = covers(this);
     g.juice.lead(0, true);
-    ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6;
+    ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6; this.graces.enter(node.place > 1);
     this.marks.enter(b, node); this.fires.enter(); this.trader.enter(b, node); this.meets.passes(b); this.meets.enter(b, node);
     director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.bell.enter(b); this.haul.enter(b); this.irons.enter(b); this.crown.enter(b); this.plateau.enter(b); this.tracks.enter(b); this.vigil.enter(b); this.cage.enter(b); this.duel.enter(b); this.brawl.enter(b); this.heap.enter(b); this.volley.enter(b); this.standard.enter(b); this.quests.enter(b); this.pack.enter(b); this.tree.enter(b); this.behind.enter(b); this.digger.enter(b); this.sleepers.enter(b); this.dungeon.enter(b); this.bridge.enter(b); this.winch.enter(b); this.above.enter(b); this.traps.enter(b); this.proud.enter(b); this.threshold.enter(b); this.echoes.enter(b); this.gloom.enter(b); this.trail.enter(b); this.ledge.enter(b); this.portcullis.enter(b); this.scribe.enter(b); this.gate.enter(b); this.hall.enter(b); this.lake.enter(b); this.casket.enter(b); this.tomb.enter(b); this.strokes.enter(b); this.tether.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.circle.enter(b); this.hound.enter(b); this.faithful.enter(b); this.leaves.enter(b, node);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy || node.rare ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
@@ -229,9 +249,9 @@ export class Run {
   }
 
   // What he would come back to is written down (kept.js). shelf: where; a life that somebody tries has none.
-  writes() { this.page = EVERY; if (this.shelf && !this.leaving) this.shelf.write(kept(this)); }
-  // One place more on his way. A life that somebody tries by its address does not count.
-  get tried() { const { step, kind, weapon } = this.asked || {}; return step > 1 || !!kind || !!weapon; }
+  writes() { this.page = EVERY; this.counts(); if (this.shelf && !this.leaving) this.shelf.write(kept(this)); }
+  // One place more on his way. A life that somebody tries by its address does not count, and the road of the day leaves nothing in his world.
+  get tried() { const { step, kind, weapon } = this.asked || {}; return step > 1 || !!kind || !!weapon || !!this.day; }
   // Something rare has come, and stays away for many lives (src/data/seldom.js).
   keeps(key) { if (!this.tried) this.g.remember(this.ctx.kit.meta.keeps, key); }
   walked() { if (!this.tried) this.g.remember(this.ctx.kit.meta.walks, !!this.meets.who && !!this.meets.at); }
@@ -313,7 +333,7 @@ export class Run {
   // ---- every picture ---------------------------------------------------------------------------------------------------
   update(real, sim) {
     const { hero, build, director } = this.ctx;
-    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.rift.update(real); this.trader.update(real); this.meets.update(real); this.casket.update(real); this.hound.update(sim); this.faithful.update(sim); this.fires.update(real); this.brew.update(); this.tomb.update(); this.strokes.update(); this.tether.update(); this.omens.update(real, sim); this.blaze.update(sim); this.wind.update(); this.nave.update(); this.bell.update(sim); this.haul.update(sim); this.irons.update(sim); this.crown.update(); this.plateau.update(real); this.vigil.update(real); this.duel.update(sim); this.brawl.update(sim); this.heap.update(sim); this.volley.update(sim); this.standard.update(sim); this.quests.update(sim); this.pack.update(); this.behind.update(sim); this.digger.update(sim); this.bridge.update(sim); this.winch.update(sim); this.above.update(sim); this.traps.update(sim); this.proud.update(sim); this.echoes.update(real); this.gloom.update(sim); this.trail.update(sim); this.ledge.update(); this.portcullis.update(sim); this.scribe.update(sim); this.gate.update(sim); this.hall.update(sim); this.lake.update(sim); this.views.update(real);
+    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.rift.update(real); this.trader.update(real); this.meets.update(real); this.casket.update(real); this.hound.update(sim); this.faithful.update(sim); this.graces.update(sim); this.fires.update(real); this.brew.update(); this.tomb.update(); this.strokes.update(); this.tether.update(); this.omens.update(real, sim); this.blaze.update(sim); this.wind.update(); this.nave.update(); this.bell.update(sim); this.haul.update(sim); this.irons.update(sim); this.crown.update(); this.plateau.update(real); this.vigil.update(real); this.duel.update(sim); this.brawl.update(sim); this.heap.update(sim); this.volley.update(sim); this.standard.update(sim); this.quests.update(sim); this.pack.update(); this.behind.update(sim); this.digger.update(sim); this.bridge.update(sim); this.winch.update(sim); this.above.update(sim); this.traps.update(sim); this.proud.update(sim); this.echoes.update(real); this.gloom.update(sim); this.trail.update(sim); this.ledge.update(); this.portcullis.update(sim); this.scribe.update(sim); this.gate.update(sim); this.hall.update(sim); this.lake.update(sim); this.views.update(real);
     if (this.state !== 'place' || !build) return;
     if ((this.page = (this.page ?? EVERY) - real) <= 0) this.writes();
     if (sim > 0 && !this.leaving && this.ctx.net?.busy && (this.playing || this.fallen)) this.ctx.net.leave(sim, build);
@@ -379,15 +399,15 @@ export class Run {
     hero.spoil(); hero.alive = false; hero.phase = 'down'; hero.light = 0;
     // first of all, what must not be lost
     const n = this.node, at = { biome: n.biome, kind: n.kind, scene: n.scene || ctx.build.scene, seed: n.seed, ways: n.exits?.length || 1, ...(n.wide && { wide: true }), ...(n.below && { below: n.below }), x: hero.x, z: hero.z };
-    ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, place: n.place, at, t: Date.now(), dog: this.hound.mine, buried: this.boons.paid > 0, void: !this.boons.paid && (this.looked > 0 || ctx.things.taint > 0), kills: this.kills }); kit.meta.saveMeta(ctx.meta);
-    ctx.bus.emit('death', { step: this.step, kills: this.kills });
+    this.counts(); if (!this.day) ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, place: n.place, at, t: Date.now(), dog: this.hound.mine, buried: this.boons.paid > 0, void: !this.boons.paid && (this.looked > 0 || ctx.things.taint > 0), kills: this.kills }); kit.meta.saveMeta(ctx.meta);
+    const glow = this.graces.closes(); ctx.bus.emit('death', { step: this.step, kills: this.kills });
     this.breaks(); this.first.end(); this.lines.busy = 0;
     kit.feel.stop(0.13); kit.feel.slow(0.2, 1.3);
     audio.music(null, { fade: 0.5 }); this.score = null; audio.play('death', { gain: 1 }); audio.duck(0.85, 2.6);
     stage.gaze.die?.();
     const d = g.blow || { x: 0, y: 0, z: 0, px: hero.x, py: 1.2, pz: hero.z, power: 0.4 };
     hero.body.look?.(null); if (!was) hero.body.die({ x: d.x, y: d.y, z: d.z }, d.power, { x: d.px, y: d.py, z: d.pz });
-    this.co.run(this.dying());
+    this.co.run(this.dying(glow));
   }
   // He is down, and he is not alone: nothing is over. He lies there and looks at the others, until one of them comes and stays beside him, or until there is nobody left.
   falls() {
@@ -402,12 +422,12 @@ export class Run {
   *gathers() { const { hero, audio } = this.ctx; audio.play('light_in', { gain: 0.8 }); hero.body.anim.pose('kneel'); yield 0.7; hero.body.anim.pose(null); yield 0.25; this.release(); }
   // His light draws back on him and stays there, and one line says it. Whatever killed him is still in the picture.
   // Whoever does not get up at once sees the light go out. When it comes back there is nobody on the ground any more: he will be met again.
-  *dying() {
+  *dying(glow = 0) {
     const { ctx } = this, { ui, stage, audio, hero } = ctx; let t = 0, over = false, gone = false, how = null;
     if (ctx.net) ui.whisper(null);        // nobody can raise him any more
     const dim = (k) => { const out = k > LAST ? (k - LAST) / (1 - LAST) : 0; stage.post.dying = k; stage.post.desat = clamp(t / 1.2) * 0.12; stage.lights.dark = Math.max(0.7 * clamp(t / 2), out); stage.lights.exposure = 1 + 0.6 * clamp(t / 2); stage.gaze.left = 1 - out; this.zoom = 1.1 + 0.35 * smooth(clamp(t / 8)); };
     yield (dt) => { t += this.hurry ? dt * 3 : dt; dim(LAST * smooth(t / 2)); return t >= 1.3; };
-    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins, pages: this.g.chronicle?.news.length || 0, woken: this.g.chronicle?.woken, near: this.g.chronicle?.nearest() }).then((v) => { how = v; over = true; });
+    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins, glow, pages: this.g.chronicle?.news.length || 0, woken: this.g.chronicle?.woken, near: this.g.chronicle?.nearest() }).then((v) => { how = v; over = true; });
     yield (dt) => {
       t += dt; const u = t - STAYS;
       dim(u < 0 ? LAST * smooth(t / 2) : u < 0.5 ? LAST + (1 - LAST) * easeIn(u / 0.5, 1.6) : u < 1.3 ? 1 : 1 - (1 - LAST) * smooth((u - 1.3) / 1.4));
@@ -443,7 +463,7 @@ export class Run {
     const { ctx } = this, { hero, stage, audio, ui, build, kit } = ctx, free = this.scribe.mayBeStopped(), at = build.marks?.scribe || build.marks?.medallion || { x: noble.x, z: noble.z }, dark = (to, d) => { const a = stage.lights.dark; return tween(d, (k) => { stage.lights.dark = lerp(a, to, k); }); };
     hero.safe = 1e9; this.state = 'over'; this.shelf?.clear();
     // first of all, what must not be lost
-    ctx.meta = kit.meta.recordVictory(ctx.meta, { looked: true, kills: this.kills }); kit.meta.saveMeta(ctx.meta); ctx.bus.emit('ending', {});
+    ctx.meta = kit.meta.recordVictory(ctx.meta, { looked: true, kills: this.kills }); kit.meta.saveMeta(ctx.meta); this.counts(true); this.graces.closes(true); ctx.bus.emit('ending', {});
     audio.music(null, { fade: 0.2 }); audio.hush(1.6, 2.5); ctx.feel.slow(0.2, 1.5); ui.brings?.('malthaus');
     this.look(noble.x, noble.z, 0.6, 1.12);
     yield 2.6;

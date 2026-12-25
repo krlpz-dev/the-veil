@@ -101,6 +101,8 @@ export class Juice {
       else if (id === 'bundle') { this.play('fire_ignite', far({ gain: 0.8 })); fx.embers(W.set(target.x, 0.5, target.z), 16); }
       else this.play('swing_light', { gain: 0.7, rate: 0.7 });
     }
+    else if (id === 'held') { this.play('bell_far', { gain: 0.5, rate: 0.5 }); this.play('light_in', { gain: 0.5, rate: 0.5 }); }
+    else if (id === 'grace') { this.play('light_in', { gain: 1, rate: 0.55 }); this.play('bell_far', { gain: 0.6, rate: 0.7 }); feel?.stop(0.14); feel?.slow?.(0.2, 0.9); wave(5, 0.9); if (mine) this.flash(); }
     else if (id === 'doll') { this.play('limb_drop', { gain: 0.8, rate: 0.8 }); this.play('light_in', { gain: 0.9, rate: 0.7 }); feel?.stop(0.12); feel?.slow?.(0.2, 0.6); wave(4, 0.7); if (mine) this.flash(); }
   }
 
@@ -434,6 +436,7 @@ export class Juice {
 
   relic({ id, target }) {
     const { hero, stage, feel } = this.ctx;
+    if (id === 'voile') { feel.stop(0.06); this.play('dodge', { gain: 0.8, rate: 0.6 }); this.play('light_out', { gain: 0.7, rate: 1.3 }); stage.fx.wave?.(V.set(hero.x, 0.02, hero.z), 1.8, 0.4); this.buzz(20); }
     if (id === 'casque') { feel.stop(0.09); this.play('clang', { gain: 1, rate: 0.72 }); this.play('body_fall', { gain: 0.5 }); stage.fx.sparks(V.set(hero.x, 1.65, hero.z), W.set(0, 1, 0), 18); stage.cam.shake(0.12, 0.3); this.buzz(40); }
     else if (id === 'cloche') { this.play('bell_far', { gain: 0.9, rate: 1.35 }); stage.fx.wave(V.set(hero.x, 0.02, hero.z), 4, 0.6); }
     else if (id === 'os_noir') {
