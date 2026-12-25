@@ -10,7 +10,7 @@ import { Word } from './word.js';
 //
 //   await ui.wishes({ bank, oaths, all })      -> { graces, sworn }, or null when the screen was closed.   bank: how much light she holds.   oaths: what he can swear, none at first.   all: [{ id, open, near: [v, n] }]
 //   Upright: she is above, the graces under her in rows of four. On its side: she stands on the left.
-const COMES = 0.9, EACH = 0.045, GOES = 0.7, SHARE = { shut: 0.2, dear: 0.36, free: 0.72, had: 1.35 }, DULL = 0.8, SWORN = 1.4;          // seconds; how much light falls on what she has not opened, on what costs too much, on what he can have, on what he has; on a seal
+const COMES = 0.9, EACH = 0.045, GOES = 0.7, SHARE = { shut: 0.2, dear: 0.36, free: 0.72, had: 1.08 }, DULL = 0.8, SWORN = 1.4;          // seconds; how much light falls on what she has not opened, on what costs too much, on what he can have, on what he has; on a seal
 const HER = [0.12, 0.02, 0.76, 0.98], clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t), make = (cls, css = '') => { const e = document.createElement('div'); e.className = cls; e.style.cssText = css; return e; };
 
 // A picture that takes more or less light, printed again only when that changes. fade: how much of its foot goes into the night.

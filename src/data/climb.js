@@ -7,6 +7,10 @@ export const climbs = (place, lands = 0) => (place > CALM ? clamp(PLACE * (place
 // The same way for whoever has sworn to go through the long night (oaths.js): it begins at once, and it goes faster.
 export const longer = (place, climb) => clamp(climb + STEEP * place + (place > CALM ? PLACE * (CALM - place) : 0), 0, MOST);
 
+// Whoever asks the White Lady for much has a harder way without the long night too: a little more for each fifth of the gauge (graces.js), all of it from the end of CALM on.
+const FIFTH = 0.1;
+export const heavier = (place, climb, fifths) => clamp(climb + FIFTH * fifths * clamp(place / CALM, 0, 1), 0, MOST);
+
 // What it is worth. Each of these for a climb of 1.
 //   life   one lasts longer: three plain blows where two were enough, never four      great   the same for those one meets face to face
 //   bite   what a blow takes from him       hunger   they wait less, and more of them dare at once (game/director.js)

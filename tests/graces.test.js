@@ -34,6 +34,11 @@ test('light is earned on the way, lost in part by whoever falls, and never by wh
   const poor = game(); poor.ctx.profile.add('glow', 5); poor.run.becomes('soldat', [], ['main']); assert.deepEqual(poor.run.graces.had, []); assert.equal(held(poor.ctx.profile), 5);
 });
 
+test('every fifth of the gauge makes the way a little harder, never the last place, and not on top of the long night', () => {
+  const way = (g) => g.run.plan.steps.flat().map((n) => [n.climb || 0, !!n.end]), calm = way(asked('main')), hard = way(asked('voile', 'relever', 'morts')); assert.deepEqual(way(asked('noir')), calm); assert.ok(hard.some(([c], i) => c > calm[i][0] + 0.25)); hard.forEach(([c, end], i) => assert.ok(end ? c === calm[i][0] : c >= calm[i][0]));
+  const both = (l) => { const g = game(); g.ctx.profile.add('glow', 500); g.run.becomes('soldat', ['nuit'], l); return way(g); }; assert.deepEqual(both(['voile', 'relever', 'morts']), both([]));
+});
+
 test('she is not there before he has fallen, nor when there is nothing to ask her for', () => {
   const g = game(), { profile } = g.ctx; assert.equal(g.run.offers, null); profile.add('deaths'); assert.equal(g.run.offers, null); profile.add('glow', 10); const o = g.run.offers; assert.equal(o.bank, 10); assert.deepEqual(o.oaths, []); assert.equal(o.all.length, 12); assert.deepEqual(o.all.filter((q) => q.open).map((q) => q.id), ['main', 'noir', 'plaie']);
 });

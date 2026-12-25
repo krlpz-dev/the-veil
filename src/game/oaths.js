@@ -1,5 +1,6 @@
 import { OATHS as ALL } from '../data/oaths.js';
-import { longer } from '../data/climb.js';
+import { heavier, longer } from '../data/climb.js';
+import { asks, costs } from '../data/graces.js';
 import { ITEMS } from '../data/items.js';
 import { GEAR } from '../data/wear.js';
 
@@ -15,7 +16,11 @@ export class Oaths {
   has(id) { return this.sworn.includes(id); }
   swears(ids = []) { this.sworn = [...new Set(ids)].filter((id) => ALL[id]); this.darkens(this.run.plan); return this; }
   // The plan is drawn before he has said anything: every place of it that he has not reached is worse than it was.
-  darkens(plan) { if (!this.has('nuit') || !plan || plan.long) return; plan.long = true; for (const l of plan.steps) for (const n of l) n.climb = longer(n.place, n.climb || 0); }
+  // By the long night, or else by what he has asked of the White Lady. The last place stays as it is.
+  darkens(plan) {
+    const night = this.has('nuit'), fifths = asks(costs(this.run.graces?.had || [])); if (!plan || plan.long || !(night || fifths)) return; plan.long = true;
+    for (const l of plan.steps) for (const n of l) if (night) n.climb = longer(n.place, n.climb || 0); else if (!n.end) n.climb = heavier(n.place, n.climb || 0, fifths);
+  }
   forbids(t) {
     if (t?.kind === 'wear') return this.has('armure') && armour(t.id); if (t?.kind !== 'weapon' || !this.has('arme')) return false;
     const { held, rest } = this.ctx.things.at; return !!held && t !== held && t !== rest;
