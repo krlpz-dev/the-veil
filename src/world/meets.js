@@ -105,7 +105,7 @@ function met(d) {
 const PAINTED = { body: 0, near: 1.1, front: true, shuts: { id: 'fresco', wide: [2, 2], step: 0.1, seg: [-1.75, 1.75, 0.28, 0.25], leaf: 0 } };
 function fresco(d) {
   let best = null; for (const tight of [1, 0.7, 0.4]) { for (const l of d.lanes) best = against(d, l, PAINTED, tight, best); if (best) break; } if (!best) return; const { x, z, at } = best, { step, seg: [a, b, back, r] } = PAINTED.shuts, zw = z - step - back;
-  d.wall([[x + a, zw], [x - 0.6, zw], [x + 0.6, zw], [x + b, zw]], { h: 2.75, t: r * 2, ruin: 0.14 }); d.hang('fresco', x, zw + r, 0, { force: true, y: 0.42, s: 1 });
+  d.wall([[x + a, zw], [x - 0.6, zw], [x + 0.6, zw], [x + b, zw]], { h: 2.75, t: r * 2, ruin: 0.14 }); if (d.node.whole) d.pictures = 'fresque'; d.hang(d.node.whole ? 'fresco_whole' : 'fresco', x, zw + r, 0, { force: true, y: 0.42, s: 1 });
   for (const k of [-1.2, 0, 1.2]) { d.reserve(x + k, z + 0.1, 0.9); d.guard({ x: x + k, z }, 6); d.alone(x + k, z + 0.6, 0.8); } for (const p of best.path || []) d.reserve(p.x, p.z, 0.6);
   d.splat.dab(x, z + 0.4, 1.4, BARE[d.node.biome], 0.8, d.noise, 1.4); d.marks.fresque = { ...at2(best), at: at2(at) };
 }

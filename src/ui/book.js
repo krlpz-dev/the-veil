@@ -11,6 +11,8 @@ import { official } from './gate.js';
 import { engravedMan, wearing } from './effigy.js';
 import { SURVIVORS } from '../data/survivors.js';
 import { OATHS } from '../data/oaths.js';
+import { EACH, partOf as sectionOf } from '../data/leaves.js';
+import { drawing, letters } from './leaf.js';
 import { seal } from './oaths.js';
 import { bodies } from '../game/bodies.js';
 import { loadMeta } from '../game/meta.js';
@@ -84,12 +86,13 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   const button = (el_, fn, label) => { el_.type = 'button'; if (label) el_.setAttribute('aria-label', label); el_.onlit = (on) => el_.classList.toggle('lit', on); ui.tap(el_, () => { if (!drag?.far && !near && !over) fn(); }, { sound: null }); return el_; };
 
   // ---- the pages: what is on each, and how it is drawn when one comes to it
-  const PARTS = { me: 'me', table: 'table', people: 'people', survivors: 'people', past: 'people', oaths: 'feats', foes: 'foes', beasts: 'foes', bosses: 'foes', arms: 'arms', gear: 'arms', relics: 'relics', jewels: 'relics', items: 'relics', spells: 'spells', bones: 'spells', cards: 'spells', feats: 'feats' }, partOf = (id) => PARTS[id] || (id.startsWith('kin ') ? 'feats' : 'places');
+  const PARTS = { me: 'me', table: 'table', people: 'people', survivors: 'people', past: 'people', leaves: 'people', oaths: 'feats', foes: 'foes', beasts: 'foes', bosses: 'foes', arms: 'arms', gear: 'arms', relics: 'relics', jewels: 'relics', items: 'relics', spells: 'spells', bones: 'spells', cards: 'spells', feats: 'feats' }, partOf = (id) => PARTS[id] || (id.startsWith('kin ') ? 'feats' : 'places');
   const pages = [], part_ = [], where = {}, add = (id, draw) => { where[id] ??= pages.length; pages.push(draw); part_.push(partOf(id)); }, chunk = (list, n) => { const out = []; n = Math.max(1, n); for (let i = 0; i < list.length; i += n) out.push(list.slice(i, i + n)); return out; };
   const { past } = profile.p, laid = new Map(past.length ? bodies(loadMeta()).map((b) => [b.t, b]) : []);
   add('me', me); const HIGH = tight ? 33 : 35.5, lines = Math.floor(ch / HIGH), rows = [...CHAPTERS.map((c) => [T.chapters[c.id], c.id, () => [profile.written(c.id), c.list.length], () => profile.p.fresh.some((k) => k.startsWith(c.id + '.'))])]; if (past.length) rows.splice(rows.findIndex((r) => r[1] === 'survivors') + 1, 0, [T.past.title, 'past', () => [past.length]]); const kins = KINS, byKin = Object.fromEntries(kins.map((k) => [k, Object.keys(FEATS).filter((id) => FEATS[id].kin === k)]));
   for (const part of chunk(rows, lines)) add('table', (leaf) => table(leaf, T.contents, counts(profile.written(), PAGES), part)); for (const part of chunk(kins.map((k) => [T.kins[k], 'kin ' + k, () => [byKin[k].filter((id) => profile.has(id)).length, byKin[k].length]]), lines)) add('feats', (leaf) => table(leaf, T.feats, counts(Object.keys(profile.p.done).filter((id) => FEATS[id]).length, Object.keys(FEATS).length), part));
   for (const c of CHAPTERS) {
+    if (c.of === 'leaf') { for (const e of c.list) add(c.id, (leaf) => written(leaf, c, e)); continue; }
     const cols = c.big ? 2 : 3, gap = c.big ? 22 : 20, w = Math.min((cw - gap * (cols - 1)) / cols, 190), name = 42, deep = c.big || c.of === 'card' ? 1.25 : 1.12, most = Math.max(1, Math.floor((ch + 12) / (w * (c.big ? 1.02 : deep) + name + 12))), h = Math.min(w * deep, (ch - (most - 1) * 12) / most - name), step = Math.min(h + name + 34, (ch - (h + name)) / Math.max(1, most - 1) || 0);
     for (const part of chunk(c.list, cols * most)) add(c.id, (leaf) => { top(leaf, T.chapters[c.id], counts(profile.written(c.id), c.list.length)); const x0 = PAD + (cw - w * cols - gap * (cols - 1)) / 2; return part.map((e, i) => cell(leaf, c, e, x0 + (i % cols) * (w + gap), HEAD + ((i / cols) | 0) * step, w, h, name)); });
     if (c.id === 'survivors') for (const o of past) add('past', (leaf) => gone(leaf, o));
@@ -126,6 +129,14 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
     top(leaf, texts.SURVIVORS[o.who]?.name || T.nameless, texts.fill(o.won ? P.end : P.date, { date: day(ui, o.t) })); const high = flat ? Math.min(34, ch / rows.length) : tight ? 29 : 33, room = flat ? ch - 6 : ch - rows.length * high - 20, w = Math.min(flat ? cw * 0.42 : cw - 24, room / 1.25), h = w * 1.25, x = flat ? PAD + 6 : PAD + (cw - w) / 2, art = make('div', 'cell5 past5', `left:${x}px;top:${HEAD + 4}px;width:${w}px;height:${h}px`), in_ = make('div', 'art5', `height:${h}px`), left = flat ? x + w + 20 : PAD + 8;
     art.append(in_); leaf.append(art); engravedMan(ui, `past ${o.t}`, at_).then((a) => { const c = copy(a, w, h); Object.assign(c.style, { width: `${w}px`, height: `${h}px`, objectFit: 'cover' }); in_.append(c); if (o.vows?.length) { const row = make('div', 'vows5'); in_.append(row); const n = Math.min(w / 6, 44); Promise.all(o.vows.filter((id) => OATHS[id]).map((id) => seal(ui, id, n))).then((l) => row.append(...l.map((q) => q.set(1.3).el))); } });
     const box = make('div', 'rows5', `left:${left}px;width:${W - RIGHT - 8 - left}px;top:${flat ? HEAD + (ch - rows.length * high) / 2 : HEAD + h + 18}px`); for (const [a, v] of rows) { const row = make('div', 'row5', `height:${high}px;font-size:${flat ? 15.5 : tight ? 17 : 19}px`); row.append(make('span', '', '', a), make('i'), make('b', '', '', String(v))); if (String(v).length + a.length > (flat ? 17 : 34)) row.style.fontSize = flat ? '13.5px' : '16px'; box.append(row); } leaf.append(box); return [];
+  }
+  // A leaf of Malthaus: what he has drawn and written, on a page to itself. One that nobody has found is a blot, and lines nobody can read.
+  function written(leaf, c, e) {
+    const L = texts.LEAVES, i = c.list.indexOf(e), part = sectionOf(e.id), had = profile.state(e), wet = had && profile.p.fresh.includes(e.key), some = c.list.some((q) => sectionOf(q.id) === part && profile.state(q)); top(leaf, some ? L[part] : T.chapters.leaves, `${(i % EACH) + 1} / ${EACH}`);
+    const w = flat ? Math.min(cw * 0.46, (ch - 10) * 1.1) : Math.min(cw * 0.84, ch * 0.5), h = w / 1.1, up = Math.max(4, (ch - h - 170) * 0.36), x = flat ? PAD : PAD + (cw - w) / 2, art = make('div', '', `position:absolute;left:${x}px;top:${HEAD + (flat ? (ch - h) / 2 - 10 : up)}px;width:${w}px;height:${h}px`), box = make('div', 'hand5', flat ? `left:${PAD + w + 20}px;right:${RIGHT + 10}px;top:${HEAD}px;bottom:${FOOT}px;align-items:center` : `left:${PAD + 14}px;right:${RIGHT + 10}px;top:${HEAD + up + h + 26}px;bottom:${FOOT}px`), seed = seedOf(e.key), blot = had && !wet ? null : new Blot(w * 0.62, h * 0.8, seed); leaf.append(art, box);
+    const p = make('p', '', `margin:0;font-size:${flat ? 22 : tight ? 21 : 26}px`, had ? L[e.id] : ''); if (had) { box.append(p); drawing(ui, e.id, w).then((d) => art.prepend(d)); letters(ui); } else { const l = make('div', '', 'display:flex;flex-direction:column;gap:13px;width:100%'); for (let k = 0; k < (flat ? 4 : 5); k++) l.append(scratch((flat ? cw - w - 40 : cw - 30) * (k === 4 ? 0.45 : 0.8 + 0.2 * hash(seed, k, 3)), seed + k)); box.append(l); }
+    if (!blot) return []; const b = blot.draw(1).el; b.style.cssText += ';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)'; art.append(b); if (!had) return [];
+    p.style.opacity = 0; return [{ shown() { if (!b.isConnected) return; profile.looked(e.key); clock.run(ui.still ? 0.05 : DRY, (k) => { blot.draw(1 - k); p.style.opacity = clamp(k * 1.6 - 0.6); }, { delay: 0.25 }).then(() => b.remove()); } }];
   }
   // One thing: its picture and its name, or the ink over both.
   function cell(leaf, c, e, x, y, w, h, high) {

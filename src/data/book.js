@@ -16,10 +16,11 @@ import { BONES, LIT, SPELLS } from './spells.js';
 import { CARDS } from './cards.js';
 import { ALL as SLEEPERS } from './survivors.js';
 import { OATHS } from './oaths.js';
+import { LEAVES, artOf } from './leaves.js';
 
 const { BOOK } = T, scenes = Object.keys(T.BOOK.places);
 // Who is met on the road and has no entry in meets.js.
-const ROAD = ['marchand', 'dame', 'chien', 'malthaus', ...Object.keys(SIGNS)];
+const ROAD = ['marchand', 'dame', 'chien', 'malthaus', ...Object.keys(SIGNS).filter((k) => !SIGNS[k].needs)];
 const FOES = [...Object.keys(ENEMIES).filter((k) => !ENEMIES[k].beast), 'assise'], BEASTS = Object.keys(ENEMIES).filter((k) => ENEMIES[k].beast), BOSSES = ['chevalier', 'precedent', 'dueliste', 'noble', 'gardienne'];
 
 const list = (id, ids, words, more) => ids.map((k) => ({ key: `${id}.${k}`, id: k, get T() { return words(k); }, ...more?.(k) }));
@@ -33,6 +34,8 @@ export const CHAPTERS = [
   { id: 'survivors', of: 'survivor', big: true, list: list('survivors', SLEEPERS, (k) => { const { name, gift, lack } = T.SURVIVORS[k]; return { name, line: gift, effect: lack }; }, () => ({ who: true })) },
   // The words he can give before he leaves (oaths.js). A seal is his when he has kept one as far as the end.
   { id: 'oaths', of: 'oath', big: true, list: list('oaths', Object.keys(OATHS), (k) => T.OATHS[k], (k) => ({ sworn: true, art: OATHS[k].art })) },
+  // What Malthaus has written and thrown away (leaves.js): each has a page to itself.
+  { id: 'leaves', of: 'leaf', big: true, list: list('leaves', LEAVES, (k) => ({ name: T.LEAVES.title, line: T.LEAVES[k] }), (k) => ({ art: artOf(k) })) },
   { id: 'people', of: 'person', big: true, list: [...list('people', Object.keys(MEETS), (k) => T.VOICES[k] || T.ENCOUNTERS[k], (k) => ({ art: 'person_' + k })), ...list('people', ROAD, (k) => BOOK.people[k], (k) => ({ art: 'person_' + k }))] },
   { id: 'foes', of: 'foe', big: true, list: list('foes', FOES.filter((k) => !BOSSES.includes(k)), (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },
   { id: 'beasts', of: 'foe', big: true, list: list('beasts', BEASTS, (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },

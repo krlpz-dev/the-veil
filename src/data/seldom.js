@@ -62,6 +62,7 @@ export const LAKE = 0.25;       // the lake of the White Lady (src/game/lake.js)
 export const FIRST = ['cloche', 'cercle', 'procession'];
 export const opening = ({ road }) => FIRST.every((key) => PLACES[key]) && road?.lives?.first === undefined;
 export const SIGN = 0.15;                                                        // each of the signs of the way (signs.js): how often it is somewhere in a life
+export const WALL = 0.4;                                                         // the painted wall, once he has read what was on it (leaves.js): in the ruins first
 export const CASKET = 0.02;                                                      // a corrupted jewel: how often there is room for its casket in a place
 // A save from before all this. knows: the strangers of his grimoire. Nothing rare waits for him at the door.
 export const roadOf = (met, views, share, runs) => { const r = { ...ROAD, met, lives: Object.fromEntries([...met.map((k) => 'meet.' + k), ...views.map((k) => 'view.' + k)].map((k) => [k, runs])) }; return { ...r, meet: Math.round(nextMeet(r) / 2), view: Math.round(clamp(nextView(0, share) / 2, 4, 20)) }; };

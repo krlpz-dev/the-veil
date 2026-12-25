@@ -65,7 +65,7 @@ export class Chronicle {
   things({ thing: t, place, found }) { const { p, ctx: { things } } = this; if (found && t) p.finds(pageOf(t)); if (!place || !things) return; p.most('weight', things.weight); p.most('void', things.onHim.filter((q) => voidOf(q.id)).length); }
   deed({ of, id }) {
     const { p } = this; if (of === 'met') { if (entry('people.' + id)) { p.add('met'); p.add('met.' + id); p.finds('people.' + id); } if (id === 'dame_eau') p.finds('people.dame'); return; }
-    if (of === 'heir') p.heir(id); if (of === 'dog') { this.dog = true; p.finds('people.chien'); } if (of === 'dame') p.finds('people.dame'); if (of === 'wakes') { p.finds('people.dame'); return; }
+    if (of === 'leaf') p.finds('leaves.' + id); if (of === 'heir') p.heir(id); if (of === 'dog') { this.dog = true; p.finds('people.chien'); } if (of === 'dame') p.finds('people.dame'); if (of === 'wakes') { p.finds('people.dame'); return; }
     if (of === 'looks') p.most('looks', ++this.looks); p.add(of);
   }
 

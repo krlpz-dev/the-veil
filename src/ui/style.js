@@ -241,6 +241,10 @@ const CSS = `
 .veil .cell5 .name5{position:absolute;left:-7px;right:-7px;bottom:0;display:flex;justify-content:center;text-align:center;text-wrap:balance;font-size:17px;line-height:1.08}
 .veil .nails5{position:absolute;left:0;right:0;bottom:45px}
 .veil .cell5 .name5 canvas{margin-top:4px}
+.veil .leaf6{position:absolute;opacity:0;filter:drop-shadow(0 10px 26px #000)}
+.veil .hand6{position:absolute;display:flex;align-items:center;font-family:Malthaus,VeilText,serif;line-height:1.16;color:#1a1716}
+.veil .hand6 .ink{margin:0;font-size:inherit;line-height:inherit;text-align:left;color:inherit}
+.veil .hand5{position:absolute;display:flex;align-items:flex-start;font-family:Malthaus,VeilText,serif;line-height:1.17;color:#1a1716;text-align:left}
 .veil .vows5{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}
 .veil .rows5{position:absolute;display:flex;flex-direction:column}
 .veil .row5{display:flex;align-items:center;width:100%;padding:0;text-align:left;font-size:20px;font-variant-numeric:lining-nums;position:relative}

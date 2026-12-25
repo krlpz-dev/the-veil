@@ -29,6 +29,7 @@ export function freshMeta() {
                          //   weapon               in his hands, or null      on, bag, coins   what he had on him, in his bag, in his purse      left   what his tools could still do
                          //   look, manner         who he was, how he fought  void   it had looked back at him: he is not one of the flayed      buried   he had paid for his grave (burier.js)
                          //   n                    which death it was         t      when, ms: his page in the grimoire (profile.js)          dog        a dog was with him (faithful.js)
+    leaves: { n: 0, at: 0 },          // how many leaves of Malthaus have been read (src/data/leaves.js), and in which life, counted in runs, the last one was
     older: [],           // the bodies before that one, those nobody has put down (bodies.js)
     got: 0,              // the life, counted in runs, in which something of an earlier one was last taken back: once in a life, whoever had it
     heard: { strength: 0, dexterity: 0, breath: 0 }, // how far into each of the three stories the player has been told
@@ -50,7 +51,7 @@ export function cleanMeta(raw) {
   for (const k of ['runs', 'deaths', 'kills', 'victories', 'depth', 'best']) m[k] = int(raw[k]);
   m.best = Math.min(m.best, 9);
   m.relics = ids(raw.relics, RELICS); m.weapons = ids(raw.weapons, WEAPONS);
-  m.last = cleanLast(raw.last, m.deaths); m.older = (Array.isArray(raw.older) ? raw.older : []).map((l) => cleanLast(l, m.deaths)).filter(Boolean).slice(0, KEPT); m.got = int(raw.got); m.views = ids(raw.views, VIEWS); m.road = raw.road && typeof raw.road === 'object' ? { n: int(raw.road.n), meet: int(raw.road.meet), view: int(raw.road.view), met: ids(raw.road.met, MEETS), lives: Object.fromEntries(Object.entries(raw.road.lives && typeof raw.road.lives === 'object' ? raw.road.lives : {}).filter(([k, v]) => /^[a-z][\w.]{0,47}$/i.test(k) && Number.isInteger(v) && v >= 0)) } : m.runs > 0 ? null : m.road;
+  m.last = cleanLast(raw.last, m.deaths); m.older = (Array.isArray(raw.older) ? raw.older : []).map((l) => cleanLast(l, m.deaths)).filter(Boolean).slice(0, KEPT); m.got = int(raw.got); if (raw.leaves && typeof raw.leaves === 'object') m.leaves = { n: Math.min(12, int(raw.leaves.n)), at: int(raw.leaves.at) }; m.views = ids(raw.views, VIEWS); m.road = raw.road && typeof raw.road === 'object' ? { n: int(raw.road.n), meet: int(raw.road.meet), view: int(raw.road.view), met: ids(raw.road.met, MEETS), lives: Object.fromEntries(Object.entries(raw.road.lives && typeof raw.road.lives === 'object' ? raw.road.lives : {}).filter(([k, v]) => /^[a-z][\w.]{0,47}$/i.test(k) && Number.isInteger(v) && v >= 0)) } : m.runs > 0 ? null : m.road;
   if (raw.heard && typeof raw.heard === 'object') for (const k of Object.keys(m.heard)) m.heard[k] = int(raw.heard[k]);
   if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true;
   if (raw.settings && typeof raw.settings === 'object') for (const k of ['sound', 'vibration']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k];
@@ -73,6 +74,8 @@ function cleanLast(l, deaths = 0) {
 }
 
 export const isFirstRun = (m) => m.runs === 0 && m.deaths === 0;
+// He has read that many leaves.
+export const reads = (m, n) => (n > m.leaves.n ? { ...m, leaves: { n, at: m.runs } } : m);
 export const startRun = (m) => ({ ...m, runs: m.runs + 1 });
 
 // Everything is lost: what he held, what he had understood, how deep he had gone. Only the counts stay, what the thumb has learnt, and a body.

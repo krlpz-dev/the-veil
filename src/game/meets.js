@@ -6,6 +6,7 @@ import { air } from '../world/collide.js';
 import { rests } from '../world/plan.js';
 import { kneels, reads, rises } from './reach.js';
 import { Passer } from './passer.js';
+import { Watcher } from './watcher.js';
 import { STRANGERS } from './strangers.js';
 
 // Somebody beside the way, or something. One comes near and stops: a painting opens (src/ui/meet.js), one answers, and what was answered happens there.
@@ -21,7 +22,7 @@ export class Meets {
 
   // ---- a place --------------------------------------------------------------------------------------------------------
   enter(build, node) {
-    this.leaves(); const { ctx, run } = this, at = build.marks?.meet, Who = at && STRANGERS[at.key]; this.keys = false; if (ctx.things.has('cle')) this.say('key'); if (!at) { if (node?.sign === 'passant') { this.build = build; this.who = new Passer(this); } return; } this.at = at; this.build = build; this.how = this.from = this.last = null; this.def = MEETS[at.key]; this.first = this.begins();
+    this.leaves(); const { ctx, run } = this, at = build.marks?.meet, Who = at && STRANGERS[at.key]; this.keys = false; if (ctx.things.has('cle')) this.say('key'); if (!at) { const Goes = { passant: Passer, ecrivain: Watcher }[node?.sign]; if (Goes) { this.build = build; this.who = new Goes(this); } return; } this.at = at; this.build = build; this.how = this.from = this.last = null; this.def = MEETS[at.key]; this.first = this.begins();
     if (!Who || Who.not?.(ctx)) { this.frees(); this.at = null; return; }
     this.who = new Who(this); const m = (this.mark = run.marks.add('meet', at, /meute|embuscade/.test(build.kind))); m.high = this.who.high; m.reach = (this.def.near || 0) + 0.25; ctx.ui.brings?.(this.def.art);
   }

@@ -5718,6 +5718,26 @@
     "oath_5": {
       "name": "A man of his word",
       "line": "Keep {n} oaths in the same run."
+    },
+    "leaves_1": {
+      "name": "Torn Paper",
+      "line": "Find a leaf of Malthaüs."
+    },
+    "leaves_3": {
+      "name": "The Scholar",
+      "line": "Find {n} leaves."
+    },
+    "leaves_6": {
+      "name": "The Eye",
+      "line": "Find {n} leaves."
+    },
+    "leaves_9": {
+      "name": "The Veil",
+      "line": "Find {n} leaves."
+    },
+    "leaves_12": {
+      "name": "The Hand of Malthaüs",
+      "line": "Find {n} leaves."
     }
   },
   "BOOK": {
@@ -5995,7 +6015,8 @@
       "camp": "The Last Camp",
       "domaine": "The Domain",
       "survivors": "Survivors",
-      "oaths": "Oaths"
+      "oaths": "Oaths",
+      "leaves": "Leaves"
     },
     "kins": {
       "oaths": "Oaths",
@@ -6010,7 +6031,8 @@
       "magic": "Magic and the Void",
       "things": "Things",
       "others": "Together",
-      "book": "Grimoire"
+      "book": "Grimoire",
+      "leaves": "Leaves"
     },
     "foes": {
       "frais": {
@@ -6449,5 +6471,25 @@
       "name": "The long night",
       "line": "Enemies are stronger from the start."
     }
+  },
+  "LEAVES": {
+    "title": "Leaves of Malthaüs",
+    "shut": "Fold it",
+    "erudit": "The Scholar",
+    "oeil": "The Eye",
+    "voile": "The Veil",
+    "sort": "His Fate",
+    "l1": "Our fathers use the fire to heal, and they are content with that. I asked what it would do to a wall, and I was told to be quiet.",
+    "l2": "I have copied their books for thirty years, and none of them says why we live in hiding. They chose a new master this morning. It is not me.",
+    "l3": "The old well of the house had been walled up. I went down alone, with a rope, and brought up what they had hidden at the bottom.",
+    "l4": "It is half of something round, heavy as stone and cold as iron. I cannot look at it for long, so I turn my back to it when I work.",
+    "l5": "It whispers at night. I understood nothing, but my hand began to write. In the morning there were four pages and the ink was still moving.",
+    "l6": "The man who brings me bread has touched a page. I will have to find somebody else for the bread.",
+    "l7": "My signs are truer every day. In the village people no longer sleep, and they stand in the street. I have no time to see to it.",
+    "l8": "I finished the great sign tonight. The sky opened above the house, blacker than the night. Nobody had done that before me.",
+    "l9": "A woman in white stands at the end of the field. She was not there yesterday. She goes from one of the dead to the next and bends over each of them.",
+    "l10": "I am missing the other half. It is under the castle, I was told. I no longer know who told me.",
+    "l11": "A beast has lain down in front of my door and lets nobody in. I believe it is guarding me. I have stopped eating and I am not hungry.",
+    "l12": "I wanted to put down the pen today. My hand went on without me."
   }
 }

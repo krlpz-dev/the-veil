@@ -71,6 +71,7 @@ const SHOW = {
   ending: (o) => ui.ending({ depth: 0, ...o }),
   hold: () => { ui.who = null; return ui.hold(); },
   pack: (o) => { somebody(o); return ui.pack(); }, 'pack, hurt': () => { somebody({ hurt: ['chest', 'leg'] }); return ui.pack(); },
+  leaf: ({ id = 'l5' } = {}) => ui.leaf(id),
   sleepers: (o = {}) => ui.sleepers((o.ids || ['vagabond', 'chasseur', 'soldat']).map((id) => ({ id, at: wearing(id) })), { oaths: o.oaths || [] }),
   cards: (o) => { somebody(o); return ui.cards(); }, play: (o) => { somebody(o); }, learn: (o = {}) => { ui.who.growth.learn(o.path || 'strength', o.v ?? 0.4); },
   attributes: (o) => { somebody(o); return ui.pack({ tab: 4 }); }, deck: (o) => { somebody(o); return ui.pack({ tab: 5 }); },

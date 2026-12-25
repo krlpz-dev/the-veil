@@ -155,6 +155,15 @@ def signing(d):
     shutil.copy(os.path.join(d, 'LICENSE'), os.path.join(OUT, 'OFL-Google-Sans.txt'))
 
 
+# The hand of Malthaus, for his leaves (src/ui/leaf.js): Jim Nightshade, from github.com/google/fonts (ofl/jimnightshade). Its name is reserved, so the piece of it that the game carries has another one.
+def hand(src):
+    o = subset.Options(); o.flavor = 'woff2'; o.hinting = False; f = subset.load_font(src, o)
+    s = subset.Subsetter(o); s.populate(text=CHARS); s.subset(f)
+    for n in f['name'].names:
+        if n.nameID in (1, 3, 4, 6, 16): n.string = 'VeilHand' if n.nameID == 6 else 'Veil Hand'
+    subset.save_font(f, os.path.join(OUT, 'malthaus.woff2'), o)
+
+
 def main(root):
     os.makedirs(OUT, exist_ok=True)
     pack = lambda n: glob.glob(os.path.join(root, f'*{n}-[0-9]*', '')) [0]
@@ -166,6 +175,7 @@ def main(root):
     shutil.copy(os.path.join(pack('jacquard-24'), 'LICENSE'), os.path.join(OUT, 'OFL-Jacquard.txt'))
     shutil.copy(os.path.join(pack('im-fell-english'), 'LICENSE'), os.path.join(OUT, 'OFL-IM-Fell-English.txt'))
     signing(pack('google-sans'))
+    hand(os.path.join(root, 'JimNightshade-Regular.ttf'))
 
 
 if __name__ == '__main__':

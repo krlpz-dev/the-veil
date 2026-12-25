@@ -2,7 +2,8 @@
 """A painted wall: men on their knees before a circle, and the circle scratched by everybody who went past.
 It is made of what the atlas already has (those who kneel are its own sprites, flattened into three pigments), and takes the free corner of the sheet:
 nothing else of it moves. Run again after env_sprites.py and env_json.py, which do not know it.
-   python3 tools/env_fresco.py public/assets/env [preview.png]"""
+   python3 tools/env_fresco.py public/assets/env [preview.png]
+   python3 tools/env_fresco.py public/assets/env --whole [preview.png]      the same wall before anybody scratched it, on a sheet of its own (fresque.webp): the circle was a disc of stone, broken in two"""
 import json
 import os
 import re
@@ -26,7 +27,7 @@ def over(img, colour, k):
     img[:] = img * (1 - k[..., None]) + colour * k[..., None]
 
 
-def paint(sheet, props):
+def paint(sheet, props, whole=False):
     w, h, rng = W * UP, H * UP, np.random.default_rng(1217)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     grain, slow, wide = soft((h, w), 1.6, rng), soft((h, w), 14, rng), soft((h, w), 60, rng)
@@ -56,20 +57,33 @@ def paint(sheet, props):
     d = np.hypot(x - cx, y - cy) + 2.4 * slow
     over(img, SOOT, smooth(R + 3, R, d) * (.72 + .2 * worn))
     over(img, OCHRE, smooth(6, 3, abs(d - R * 1.17)) * .85 * worn)
-    # Nails, knives, stones: short and angry, most of them across the middle.
     cut = np.zeros((h, w), np.float32)
-    for _ in range(75):
-        t, l = rng.normal(-.75, .5) if rng.random() < .75 else rng.uniform(0, 3.1), R * rng.uniform(.5, 2.0)
-        px, py = cx + rng.normal(0, R * .36), cy + rng.normal(0, R * .36)
-        u, v = np.cos(t) * l / 2, np.sin(t) * l / 2
-        b = rng.normal(0, l * .06)
-        pts = np.array([[px - u, py - v], [px + b, py - b], [px + u, py + v]])
-        q = np.array([(1 - s) ** 2 * pts[0] + 2 * s * (1 - s) * pts[1] + s * s * pts[2] for s in np.linspace(0, 1, 9)])
-        one = np.zeros((h, w), np.uint8)
-        cv2.polylines(one, [np.round(q * 8).astype(np.int32)], False, 255, int(rng.integers(3, 8)), cv2.LINE_AA, 3)
-        cut = np.maximum(cut, one / 255 * rng.uniform(.6, 1))
-    cut *= smooth(-2.2, -.8, grain + slow)
-    over(img, PALE * (1 + .06 * grain)[..., None], cut * .92)
+    if whole:                                                          # two halves of a disc, a little apart, and the veins that went from one into the other
+        lean = np.cos(.32) * (x - cx) + np.sin(.32) * (y - cy) + 1.3 * slow + 2.2 * np.sin((y - cy) * .045)
+        inside = smooth(R - 4, R - 9, d)
+        for k, (bend, far) in enumerate(((.9, .32), (-.7, .55), (.5, -.38), (-1.1, -.62), (1.5, .05))):
+            line = np.abs(-np.sin(bend) * (x - cx) + np.cos(bend) * (y - cy) - far * R + 6 * np.sin((x + y) * .02 + k))
+            over(img, OCHRE * 1.5, smooth(2.6, .8, line) * inside * .75 * worn)
+        over(img, PLASTER * 1.05, smooth(5.2, 3.6, np.abs(lean)) * smooth(R + 5, R + 1, d))
+        over(img, SOOT, smooth(1.5, .5, np.abs(np.abs(lean) - 6)) * inside * .6)
+        for k in range(26):                                            # what comes out of it, thin and straight, over the heads of all of them
+            t = k / 26 * 6.283
+            u, v = (x - cx) * np.cos(t) + (y - cy) * np.sin(t), -(x - cx) * np.sin(t) + (y - cy) * np.cos(t)
+            over(img, OCHRE, smooth(2.0, .9, np.abs(v)) * smooth(R * 1.28, R * 1.32, u) * smooth(R * (1.62 if k % 2 else 1.95), R * (1.58 if k % 2 else 1.9), u) * .7 * worn)
+    else:
+        # Nails, knives, stones: short and angry, most of them across the middle.
+        for _ in range(75):
+            t, l = rng.normal(-.75, .5) if rng.random() < .75 else rng.uniform(0, 3.1), R * rng.uniform(.5, 2.0)
+            px, py = cx + rng.normal(0, R * .36), cy + rng.normal(0, R * .36)
+            u, v = np.cos(t) * l / 2, np.sin(t) * l / 2
+            b = rng.normal(0, l * .06)
+            pts = np.array([[px - u, py - v], [px + b, py - b], [px + u, py + v]])
+            q = np.array([(1 - s) ** 2 * pts[0] + 2 * s * (1 - s) * pts[1] + s * s * pts[2] for s in np.linspace(0, 1, 9)])
+            one = np.zeros((h, w), np.uint8)
+            cv2.polylines(one, [np.round(q * 8).astype(np.int32)], False, 255, int(rng.integers(3, 8)), cv2.LINE_AA, 3)
+            cut = np.maximum(cut, one / 255 * rng.uniform(.6, 1))
+        cut *= smooth(-2.2, -.8, grain + slow)
+        over(img, PALE * (1 + .06 * grain)[..., None], cut * .92)
     # Where the plaster has come off, the wall shows.
     edge = np.minimum(np.minimum(x, w - x) * .8, np.minimum(y, h - y)) / UP + 4.2 * slow + 2.0 * wide + .5 * grain
     holes = smooth(2.05, 2.25, soft((h, w), 26, rng) + .25 * slow)
@@ -91,8 +105,34 @@ def free(sheet, props, w, h):
     return int(x + 1) // 2 * 2, int(y + 1) // 2 * 2
 
 
+def whole(env, preview=None):
+    """The wall that whoever has read enough of Malthaus sees in the ruins (src/world/meets.js): one picture on a sheet of its own, in `lands`."""
+    at = lambda n: os.path.join(env, n)
+    read = lambda n, m: np.asarray(Image.open(at(n)).convert(m), np.float32) / 255
+    text = open(at('env.json')).read()
+    data = json.loads(text)
+    pic, nrm = paint(read('props.webp', 'RGBA'), data['props'], True)
+    if preview:
+        Image.fromarray(((pic[..., :3] * pic[..., 3:] + .2 * (1 - pic[..., 3:])) * 255).astype(np.uint8)).resize((W * 5, H * 5)).save(preview)
+        return
+    w, h, pad = 256, 160, 4
+    sheet, normal = np.zeros((h, w, 4), np.float32), np.zeros((h // 2, w // 2, 3), np.float32)
+    sheet[pad:pad + H, pad:pad + W] = pic
+    n = np.dstack([nrm, np.full((H, W), 6 / 255, np.float32)])
+    normal[pad // 2:(pad + H) // 2, pad // 2:(pad + W) // 2] = cv2.resize(n, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+    save_webp(at('fresque.webp'), sheet, 88)
+    save_webp(at('fresque_n.webp'), normal, 88)
+    land = dict(w=w, h=h, props=dict(fresco_whole=dict(x=pad, y=pad, w=W, h=H, ax=W / 2, ay=H, solid=0.0, h3=round(H / 90, 2), cast=0.0, sway=0, flat=False, hang=True)))
+    data['lands'].pop('fresque', None)
+    text = re.sub(r',\n"fresque":[^\n]*(?=\}\}$)', '', text)              # the last of the lands, on a line of its own
+    open(at('env.json'), 'w').write(text[:-2] + ',\n"fresque":' + json.dumps(land, separators=(',', ':')) + '}}')
+
+
 if __name__ == '__main__':
     env = sys.argv[1]
+    if '--whole' in sys.argv:
+        whole(env, sys.argv[3] if len(sys.argv) > 3 else None)
+        sys.exit()
     at = lambda n: os.path.join(env, n)
     read = lambda n, m: np.asarray(Image.open(at(n)).convert(m), np.float32) / 255
     text = open(at('env.json')).read()

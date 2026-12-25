@@ -14,8 +14,9 @@ import { APART as SPACED, CHANCE, DOORS, KINDS, MOST, WIDE } from '../data/dunge
 import { below } from './donjon.js';
 import { ASKED, GATES, QUESTS } from '../data/quests.js';
 import { SIGNS, shown } from '../data/signs.js';
+import { LIES, SHARE, WAITS, WHERE, LEAVES, has } from '../data/leaves.js';
 import { lies } from '../game/bodies.js';
-import { EVENT, FIRST as OPENS, FURTHER, PLACES, ROAD, SIGN, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
+import { EVENT, FIRST as OPENS, FURTHER, PLACES, ROAD, SIGN, WALL, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
@@ -127,8 +128,14 @@ function strangers(steps, r, only, meta, from = 0, dog = false) {          // do
 }
 
 // Then what is only there to be seen, where nobody waits for him, and not in every life. Of two ways, the other one has it as well when it can.
-function signs(steps, r) {
-  for (const key of Object.keys(SIGNS)) { if (!r.chance(SIGN)) continue; const free = steps.filter((l) => l.some((n) => !n.sign && shown(n, key))); if (free.length) for (const n of r.pick(free)) if (!n.sign && shown(n, key)) n.sign = key; }
+function signs(steps, r, meta) {
+  for (const key of Object.keys(SIGNS)) { const { needs } = SIGNS[key], whole = key === 'fresque' && has(meta, 'oeil'); if ((needs && !has(meta, needs)) || !r.chance(whole ? WALL : SIGN)) continue; const at = (land) => steps.filter((l) => l.some((n) => !n.sign && shown(n, key) && (!land || n.biome === land))), here = whole ? at('ruines') : [], free = here.length ? here : at(); if (free.length) for (const n of r.pick(free)) if (!n.sign && shown(n, key)) n.sign = key; }
+}
+
+// A leaf in the hand of Malthaus (src/data/leaves.js): one in a life at most. Of two ways, both have it. Nobody finds one in the first life of all.
+function leaf(steps, r, meta) {
+  const { n = 0, at = 0 } = meta.leaves || {}, sure = (meta.runs || 0) - at > WAITS; if (n >= LEAVES.length || !(meta.deaths > 0 || meta.victories > 0) || !(r.chance(SHARE) || sure)) return;
+  const free = (q) => LIES.includes(q.kind) && !q.meet && !q.trader && !q.precedent && !q.knight && !q.quest, l = steps.filter((s) => s[0].place >= WHERE[0] && s[0].place <= WHERE[1] && s.some(free)); if (l.length) for (const q of r.pick(l)) if (free(q)) q.leaf = true;
 }
 
 // A place that is an event by itself (PLACES, src/data/seldom.js): one in a life at most, where there would have been a fight, and where nobody waits for him. Not among the first ones: he has to have become somebody. Nor so far that most of them never get there.
@@ -169,7 +176,8 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   const wish = steps.flat().filter((n) => !n.scene).map((n, i) => ({ n, i, names: n.kind === 'depart' && from[1] ? [from[1]] : sceneNames(n.biome, n.kind, n.exits.length).filter((q) => (n.place > 1 || !SCENES[n.biome][q].people) && !(n.biome === GUARDS[0] && q === NAVE)) })).sort((a, b) => a.names.length - b.names.length || a.i - b.i);
   for (const { n, names } of wish) { const left = names.filter((q) => !used.has(ideaOf(n.biome, q))); n.scene = r.pick(left.length ? left : names); used.add(ideaOf(n.biome, n.scene)); }
   strangers(steps, makeRng(hash(seed, 577)), meet, meta, at + 1, his?.dog);
-  signs(steps.slice(at + 1), makeRng(hash(seed, 601)));
+  signs(steps.slice(at + 1), makeRng(hash(seed, 601)), meta); for (const n of steps.flat()) if (n.sign === 'fresque' && n.biome === 'ruines' && has(meta, 'oeil')) n.whole = true;
+  leaf(steps, makeRng(hash(seed, 887)), meta);
   if (at < 0 && !meet) rare(steps, makeRng(hash(seed, 659)), meta);
   aside(steps, makeRng(hash(seed, 683)));
   return { seed, depth, steps, start: steps[0][0] };

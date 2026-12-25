@@ -48,6 +48,9 @@ kin('road', {
   hours_1: s('glass', 'hours', 1), hours_10: s('glass', 'hours', 10), hours_50: s('glass', 'hours', 50), days_7: s('sun', 'days', 7), days_30: s('sun', 'days', 30),
   hunts_1: s('bird', 'hunts', 1), hunts_25: s('bird', 'hunts', 25), quiet_3: t('shoe', 'quiet', 3), row_1: s('teeth', 'row', 1),
 });
+kin('leaves', {
+  leaves_1: a('page', 'leaves', 1), leaves_3: a('face', 'leaves', 3), leaves_6: a('eye', 'leaves', 6), leaves_9: a('veil', 'leaves', 9), leaves_12: a('hand', 'leaves', 12),
+});
 kin('oaths', {
   oath_page: s('page', 'oath.page', 1), oath_armure: s('coat', 'oath.armure', 1), oath_arme: s('sword', 'oath.arme', 1), oath_remede: s('flask', 'oath.remede', 1), oath_nuit: s('moon', 'oath.nuit', 1), oath_3: t('ring', 'oaths', 3), oath_5: t('ring', 'oaths', 5),
 });

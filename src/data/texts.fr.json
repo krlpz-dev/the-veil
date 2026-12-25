@@ -5511,6 +5511,26 @@
     "oath_5": {
       "name": "Homme de parole",
       "line": "Tenez {n} serments dans la même partie."
+    },
+    "leaves_1": {
+      "name": "Papier déchiré",
+      "line": "Trouvez un feuillet de Malthaüs."
+    },
+    "leaves_3": {
+      "name": "L’érudit",
+      "line": "Trouvez {n} feuillets."
+    },
+    "leaves_6": {
+      "name": "L’Œil",
+      "line": "Trouvez {n} feuillets."
+    },
+    "leaves_9": {
+      "name": "Le Voile",
+      "line": "Trouvez {n} feuillets."
+    },
+    "leaves_12": {
+      "name": "La main de Malthaüs",
+      "line": "Trouvez {n} feuillets."
     }
   },
   "BOOK": {
@@ -5788,7 +5808,8 @@
       "camp": "Le dernier camp",
       "domaine": "Le domaine",
       "survivors": "Survivants",
-      "oaths": "Serments"
+      "oaths": "Serments",
+      "leaves": "Feuillets"
     },
     "kins": {
       "oaths": "Serments",
@@ -5803,7 +5824,8 @@
       "magic": "Magie et Vide",
       "things": "Objets",
       "others": "À plusieurs",
-      "book": "Grimoire"
+      "book": "Grimoire",
+      "leaves": "Feuillets"
     },
     "foes": {
       "frais": {
@@ -6242,5 +6264,25 @@
       "name": "La nuit longue",
       "line": "Les ennemis sont plus forts dès le départ."
     }
+  },
+  "LEAVES": {
+    "title": "Feuillets de Malthaüs",
+    "shut": "Refermer",
+    "erudit": "L’érudit",
+    "oeil": "L’Œil",
+    "voile": "Le Voile",
+    "sort": "Son sort",
+    "l1": "Nos pères se servent du feu pour soigner, et ils en sont contents. J’ai demandé ce qu’il ferait à une muraille, et on m’a prié de me taire.",
+    "l2": "J’ai copié leurs livres pendant trente ans, et aucun ne dit pourquoi nous vivons cachés. Ils ont choisi un nouveau maître ce matin. Ce n’est pas moi.",
+    "l3": "On avait muré le vieux puits de la maison. J’y suis descendu seul, avec une corde, et j’ai remonté ce qu’ils avaient caché au fond.",
+    "l4": "C’est la moitié d’une chose ronde, lourde comme la pierre et froide comme le fer. Je n’arrive pas à la regarder longtemps, alors je lui tourne le dos pour travailler.",
+    "l5": "Elle murmure la nuit. Je n’ai rien compris, mais ma main s’est mise à écrire. Au matin il y avait quatre pages et l’encre remuait encore.",
+    "l6": "L’homme qui m’apporte le pain a touché une page. Il faudra que je trouve quelqu’un d’autre pour le pain.",
+    "l7": "Mes signes sont plus justes chaque jour. Au village, les gens ne dorment plus et restent debout dans la rue. Je n’ai pas le temps de m’en occuper.",
+    "l8": "J’ai terminé le grand signe ce soir. Le ciel s’est ouvert au-dessus de la maison, plus noir que la nuit. Personne n’avait fait cela avant moi.",
+    "l9": "Une femme en blanc se tient au bout du champ. Elle n’y était pas hier. Elle va d’un mort à l’autre et se penche sur chacun d’eux.",
+    "l10": "Il me manque l’autre moitié. Elle est sous le château, on me l’a dit. Je ne sais plus qui me l’a dit.",
+    "l11": "Une bête s’est couchée devant ma porte et ne laisse entrer personne. Je crois qu’elle me garde. J’ai cessé de manger et je n’ai pas faim.",
+    "l12": "J’ai voulu poser la plume aujourd’hui. Ma main a continué sans moi."
   }
 }
