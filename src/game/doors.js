@@ -19,7 +19,7 @@ export class Doors extends Errand {
   dispose() { this.leaves(); }
 
   enter({ marks = {} }) {
-    this.leaves(); const at = marks.house; if (!at) return; this.at = at; const { stage } = this.ctx;
+    this.leaves(); const at = marks.house; if (!at?.doors) return; this.at = at; const { stage } = this.ctx;
     this.doors = at.doors.map((p, i) => {
       const z = p.z - p.side * 0.32, k = p.x > at.x ? -1 : 1, x = clamp(p.x + k * BESIDE, at.x - at.w + 1.1, at.x + at.w - 1.1), o = { ...p, i, state: 'open', left: HOLDS, t: 9, thud: 0, from: { x, z: z - p.side * 0.1 }, to: { x: p.x, z } };
       o.wood = stage.sprite?.('barricade', o.from.x, o.from.z, { s: 0.92, flip: k < 0 }) || null; o.mark = this.put(`door ${i}`, { x: p.x, z: p.z - p.side * STANDS }, { high: 0.8, reach: 0.95 }); o.mark.hot = true; o.mark.i = i; return o;

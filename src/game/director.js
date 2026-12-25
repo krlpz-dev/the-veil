@@ -14,6 +14,7 @@ import { applyHit } from '../combat/apply.js';
 // Fair rules live here: nobody strikes from outside the picture, two at a time, never two blows landing together,
 // no blow lands within 0.75 s of being noticed, a breath after each wound.
 // They get hungrier near the end of the way, and hungrier still each time he has looked into the pupil: they wait less, a third pair of hands comes in, then a fourth.
+const LEAVES = 0.2, waiting = (e) => !!(e.brain.patient || typeof e.brain.calm === 'string');      // how much of him is seen in a hedge (park.js); somebody who only waits for what he will say (ring.js, oldest.js)
 const MAX_ALIVE = 12, HANDS = 2, SURPRISE = 0.75;
 const VIEW = { w: 4.05, up: 12.5, down: 11 }, WIDE = { w: 9.6, up: 6.4, down: 5.6 };            // metres round the camera that a phone shows; and when it lies on its side
 // What the big crowns hide behind them: centre (sideways, then metres behind the foot) and half sizes of the patch of ground.
@@ -101,7 +102,7 @@ export class Director {
     if (dt <= 0) return;
     const { hero, enemies, flow } = this.ctx;
     this.time += dt; this.dt = dt;
-    this.stealth = hero.unseen > 0 || (this.ctx.relics?.on?.('linceul') && hero.phase === 'free' && Math.hypot(hero.vx || 0, hero.vz || 0) < 0.15) ? 0 : (hero.mods?.sight ?? 1) * (this.shade ?? 1);
+    this.stealth = hero.unseen > 0 || (this.ctx.relics?.on?.('linceul') && hero.phase === 'free' && Math.hypot(hero.vx || 0, hero.vz || 0) < 0.15) ? 0 : (hero.mods?.sight ?? 1) * (this.shade ?? 1) * (this.hid ? LEAVES : 1);
     this.listen(dt);
     flow?.target?.(hero.x, hero.z); this.wide?.target(hero.x, hero.z); this.through?.target(hero.x, hero.z);
     if (this.opened > 0 && (this.opened -= dt) <= 0) { flow?.refresh?.(); this.wide?.refresh(); }             // there is a way where there was none
@@ -120,10 +121,10 @@ export class Director {
   // An animal that has left. There is nothing of it to stay here.
   loses(e, i) { if (e.lit) this.ctx.stage?.fx?.eyes?.(e.key, this.pl, this.pr, 0, 0); this.ctx.enemies.splice(i, 1); this.rouses = this.rouses.filter((r) => r.e !== e); e.dispose(); }
   get alive() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && !e.still && !e.def.trails) n++; return n; }
-  get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.hunts && e.far > CLOSE) && !((e.strings || e.def.trails) && e.d > 9)) n++; return n; }          // what is after somebody else, further away, is his
+  get engaged() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !waiting(e) && !(e.hunts && e.far > CLOSE) && !((e.strings || e.def.trails) && e.d > 9)) n++; return n; }          // what is after somebody else, further away, is his
 
   // The same, close enough to matter to whoever bends down. One that has lost sight of him at the other end of the place, or cannot get to him, does not keep him from picking things up.
-  get pressing() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !(e.hunts && e.far > CLOSE) && (e.d < NEARBY || (e.blow && !e.strings))) n++; return n; }
+  get pressing() { let n = 0; for (const e of this.ctx.enemies) if (e.alive && e.aware && !waiting(e) && !(e.hunts && e.far > CLOSE) && (e.d < NEARBY || (e.blow && !e.strings))) n++; return n; }
 
   // What the hero lets them hear: his step if he does not hold it back, a blow, a fall.
   listen(dt) {

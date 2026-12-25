@@ -28,6 +28,9 @@ const CAMPS = {
   dos: [BOWLS, ['corpse_seated', -1.05, -1.75], ['stump', 0.15, -2.05], ['stump', 1.35, -1.75], ['bundle', 1.5, 0.55], ['firewood', 2.6, 0.3]],
   // The last watch. The racks are full.
   garde: [BOWLS, ['crates', 1.9, -1.4], ['barrel', 2.7, -0.7], ['bench', 1.7, 0.2], ['corpse_seated', 0.4, -1.9], ['bundle', -0.9, -1.2], ['weapon_rack', 1, -3.1], ['bones', -0.3, 1.5], ['stakes', 3, 1.6]],
+  // In the park. It was a picnic.
+  pelouse: [BOWLS, ['bench_stone', 1.6, -1.5], ['blankets', 1.5, 0.8], ['corpse_seated', 0.3, -1.95], ['bundle', -1.3, -1.2], ['urn_reeds', 2.9, -0.9]],
+  meute: [BOWLS, ['spear_rack', 1.1, -2.5], ['corpse_seated_2', 0.2, -1.8], ['corpse_seated', 1.7, -0.8], ['bones', -1.2, -1.3], ['bucket', 1.3, 0.95]],
   // They all got up at the same time, except one.
   repas: [BOWLS, ['table', 1.35, -1.55, { s: 1.05 }], ['chair', 0.25, -2.0], ['chair', 2.4, -1.7], ['chair', 1.75, -0.4], ['corpse_seated', -0.75, -1.65], ['barrel', 2.7, -0.8], ['bucket', 1.0, 0.95]],
   // They were drying their clothes by the fire.
@@ -67,6 +70,7 @@ const AT = {
   cavernes: ['boiseries', 'dos', 'halte', 'veillee'],
   greve: ['coque', 'epaves', 'veillee'],
   camp: ['bivouac', 'revue', 'garde', 'veillee', 'fuite'],
+  domaine: ['pelouse', 'meute', 'veillee', 'manteaux', 'fuite'],
   ville: ['barricades', 'etal', 'repas', 'fuite', 'manteaux', 'veillee', 'marmite'],
   forges: ['equipe', 'trempe', 'garde', 'veillee', 'dos'],
   abbaye: ['matines', 'tisane', 'boiseries', 'statue', 'veillee'],

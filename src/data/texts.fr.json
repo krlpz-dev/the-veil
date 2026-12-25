@@ -1855,6 +1855,18 @@
     },
     "feu_tisane": {
       "lines": []
+    },
+    "feu_bivouac": {
+      "lines": []
+    },
+    "feu_revue": {
+      "lines": []
+    },
+    "feu_pelouse": {
+      "lines": []
+    },
+    "feu_meute": {
+      "lines": []
     }
   },
   "DEEPER": [
@@ -4826,18 +4838,6 @@
       "returned": "Elle vous allonge et vous opère. Vous tiendrez plus longtemps.",
       "left": "Elle se remet à ranger."
     },
-    "dame": {
-      "name": "Dame au voile plié",
-      "line": "Une dame en deuil est assise sur un banc, son voile plié sur les genoux.",
-      "has": "Elle regarde le voile sous votre manteau.",
-      "after": "Elle attend quelqu’un et ne vous regarde plus.",
-      "sit": "S’asseoir à côté d’elle",
-      "take": "Demander à qui est le voile",
-      "no": "Partir",
-      "sat": "Les chasseurs passent sans la voir, et vous non plus.",
-      "told": "Son mari chasse dans le parc et porte la même bague qu’elle. Elle vous confie le voile, il comprendra.",
-      "left": "Elle lisse le voile du plat de la main."
-    },
     "jardinier": {
       "name": "Vieux jardinier",
       "line": "Un vieil homme taille toujours la même haie. Ses mains sont pleines de coupures.",
@@ -4932,6 +4932,18 @@
       "no": "Partir",
       "bound": "Il coud les deux pages en regardant ailleurs. Il reste de la place pour un autre sort.",
       "left": "Il reprend son fil."
+    },
+    "dame_banc": {
+      "name": "Dame au voile plié",
+      "line": "Une dame en deuil est assise sur un banc, son voile plié sur les genoux.",
+      "has": "Elle regarde le voile sous votre manteau.",
+      "after": "Elle attend quelqu’un et ne vous regarde plus.",
+      "sit": "S’asseoir à côté d’elle",
+      "take": "Demander à qui est le voile",
+      "no": "Partir",
+      "sat": "Les chasseurs passent sans la voir, et vous non plus.",
+      "told": "Son mari chasse dans le parc et porte la même bague qu’elle. Elle vous confie le voile, il comprendra.",
+      "left": "Elle lisse le voile du plat de la main."
     }
   },
   "SONG": {

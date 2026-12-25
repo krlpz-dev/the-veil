@@ -23,6 +23,7 @@
 //   growl   a dog who shows his teeth                          bark    once, or twice        whine   he asks for something, with his mouth shut
 //   shake   his ears against his head                           sigh    he has lain down by the fire
 //   whistle somebody calls a dog back, from very far away
+//   horn    a hunting horn, and the hedges that give it back
 //   howl    a wolf, a long way off, and the wood that gives it back        snarl   the same one, much nearer
 //   grunt   a boar who eats, once to three times            squeal  he has been hurt, or he comes             snort   the air he throws out before he does
 //   drops   water that falls far down, between stones           water   somebody comes out of it with his clothes on         rope    wet hemp under a weight
@@ -222,6 +223,16 @@ const MAKE = {
     }
   },
   // One long note that climbs, wavers and goes down again, with its mouth open. The trees send it back two or three times, each time with less of what is high in it.
+  // A hunting horn in the park: it slips on to its note, it climbs to the next one, and the hedges give it back.
+  horn(d, dur, sr, rnd) {
+    const n = Math.min(d.length, Math.round((dur - 0.6) * sr)), hz = 174 + rnd() * 8, x = new Float32Array(d.length); let ph = 0, a = 0;
+    for (let i = 0; i < n; i++) {
+      const k = i / n, t = i / sr, up = Math.min(1, Math.max(0, (k - 0.3) / 0.05)), f = hz * (1 - 0.1 * Math.exp(-t * 22)) * (1 + 0.498 * up * up * (3 - 2 * up)) * (1 - 0.05 * Math.max(0, (k - 0.93) / 0.07)) * (1 + 0.004 * Math.sin(t * 34) * Math.min(1, k * 2)), gap = 1 - 0.55 * Math.exp(-(((k - 0.31) / 0.018) ** 2));
+      ph += f / sr; const w = 6.2832 * ph, g = Math.min(1, t * 16) * Math.min(1, (1 - k) * 9) * (0.78 + 0.22 * Math.sin(Math.PI * k)) * gap, bright = 0.55 + 0.45 * g; a += (rnd() * 2 - 1 - a) * 0.25;
+      let v = 0; for (let h = 1; h < 8; h++) v += (Math.sin(h * w) * bright ** (h - 1)) / h ** 0.8; x[i] = (v * 0.34 + a * 0.07) * g;
+    }
+    for (const [late, much, dull] of [[0, 1, 0.42], [0.173, 0.3, 0.22], [0.349, 0.22, 0.15], [0.577, 0.13, 0.1]]) { const o = Math.round(late * sr); let y = 0; for (let i = 0; i + o < d.length; i++) { y += (x[i] - y) * dull; d[i + o] += y * much; } }
+  },
   howl(d, dur, sr, rnd) {
     const n = Math.min(d.length, Math.round((dur - 0.5) * sr)), hz = 296 + rnd() * 26, x = new Float32Array(d.length); let ph = 0, a = 0, b = 0;
     for (let i = 0; i < n; i++) {

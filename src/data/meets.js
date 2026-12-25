@@ -26,15 +26,15 @@ export const MEETS = {
   aveugle: { art: 'blind', knows: 'spectacles', talks: true, lands: ['ruines', 'cour', 'crypte', 'cavernes'], calm: true, body: 0.34, near: 1.05, lit: [0.9, 4.2, 1.1] },
   manteau: { art: 'coat', knows: 'doll', talks: true, lands: ['foret', 'village', 'ruines', 'falaises'], calm: true, body: 0.34, near: 1.1 },
   femme_fenetre: { art: 'pane', knows: 'portrait', talks: true, lands: ['village'], calm: true, body: 0, near: 0.95, front: true, him: [0, -0.42], shuts: { id: 'window_front', wide: [1.95, 1.35], step: 0.12, leaf: 0, seg: [-1.6, 1.085, 0.04, 0.09], gap: [-0.4, 0.4], deep: [[-1.05, -0.75, 0.55], [-0.25, -0.75, 0.55], [0.53, -0.75, 0.55], [-0.9, -1.75, 0.7], [0.38, -1.75, 0.7]] }, lit: [1.2, 4.8, 1.15, -0.32, -0.25] },
-  soldat_debout: { art: 'guard', lands: ['ruines', 'cour'], calm: true, body: 0.32, near: 1.1 },
+  soldat_debout: { art: 'guard', lands: ['ruines', 'cour', 'camp'], calm: true, body: 0.32, near: 1.1 },
   garde_adosse: { art: 'weary', knows: 'invitation', talks: true, tells: { soupe1: 'soupe4', releve1: 'releve4', corde1: 'corde4', four1: 'four4' }, lands: ['ruines', 'cour'], calm: true, body: 0.3, near: 1.1, front: true, shuts: { wide: [1.3, 1.3], step: 0.28, leaf: 0, seg: [-1.2, 1.2, 0.22, 0.24] }, wall: [-1.3, 1.1, -0.5, 1.9] },
   garde_affale: { art: 'slump', knows: 'lettre_ouverte', talks: true, tells: { poterne1: 'poterne5', volets1: 'volets4' }, lands: ['ruines', 'cour'], calm: true, body: 0.38, near: 1.2, front: true, shuts: { wide: [1.3, 1.3], step: 0.34, leaf: 0, seg: [-1.2, 1.2, 0.22, 0.24] }, wall: [-1.1, 1.3, -0.56, 1.5] },
-  noble_cape: { art: 'noble', lands: ['foret', 'ruines', 'falaises', 'greve'], calm: true, body: 0.42, near: 1.15, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
-  moine_brule: { art: 'flame', dear: true, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'crypte', 'cavernes', 'greve'], calm: true, body: 0.34, near: 1, lit: [0.85, 4.2, 1.1] },
-  bouche_cousue: { art: 'sewn', lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'crypte', 'cavernes', 'greve'], calm: true, body: 0.28, near: 1.08 },
+  noble_cape: { art: 'noble', lands: ['foret', 'ruines', 'falaises', 'greve', 'domaine'], calm: true, body: 0.42, near: 1.15, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
+  moine_brule: { art: 'flame', dear: true, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'crypte', 'cavernes', 'greve', 'camp', 'domaine'], calm: true, body: 0.34, near: 1, lit: [0.85, 4.2, 1.1] },
+  bouche_cousue: { art: 'sewn', lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'crypte', 'cavernes', 'greve', 'camp', 'domaine'], calm: true, body: 0.28, near: 1.08 },
   bougies_corps: { art: 'wake', lands: ['foret', 'village', 'ruines', 'cour', 'crypte', 'cavernes'], calm: true, body: 0.4, near: 1.05, front: true, long: [0.74, 0.2, 0.34], by: [['candles', -0.5, -1.26, 1.15], ['candles', 0.62, -0.86, 1], ['candles', -1.5, 0.12, 0.95]], lit: [0.85, 5, 0.9, 0.5] },
   oiseau_main: { art: 'bird', lands: ['foret', 'village', 'ruines', 'falaises'], calm: true, body: 0.4, near: 1.1, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
-  osselets: { art: 'bones', knows: 'osselet', lands: ['foret', 'village', 'ruines', 'cavernes', 'greve'], calm: true, after: 3, body: 0.34, near: 0.98, front: true, two: [0.8, -0.1], lit: [0.55, 4.4, 0.95, 0.34] },
+  osselets: { art: 'bones', knows: 'osselet', lands: ['foret', 'village', 'ruines', 'cavernes', 'greve', 'camp'], calm: true, after: 3, body: 0.34, near: 0.98, front: true, two: [0.8, -0.1], lit: [0.55, 4.4, 0.95, 0.34] },
   homme_racines: { art: 'roots', lands: ['foret'], calm: true, body: 0.42, near: 1.02, front: true, sits: { id: 'trunk', s: 1, back: 0.36, r: 0.46 } },
   cocher: { art: 'coach', lands: ['foret'], calm: true, body: 0, near: 0.85, front: true, shuts: { id: 'coach', s: 0.92, wide: [2.05, 1.5], step: 0.1, leaf: 0.48, seg: [-0.8, 1.45, 0.5, 0.45], bay: [3.4, 1.5] }, by: [['horse_a', -2.75, -0.24, 1.6]], room: [[-2.6, 0.2, 0.6], [-3.8, 0.1, 0.7]] },
   miroir_voile: { art: 'veil', lands: ['cour', 'ruines'], calm: true, body: 0, near: 0.9, front: true, shuts: { id: 'glass_sheet', wide: [0.5, 0.5], step: 0.1, leaf: 0, seg: [-0.28, 0.28, 0.1, 0.14] }, wall: [-1.35, 0.85, -0.85, 2.3] },
@@ -46,9 +46,9 @@ export const MEETS = {
   compte_vivants: { art: 'chalk', lands: ['crypte', 'cavernes'], calm: true, body: 0.34, near: 1.05, front: true, lit: [0.6, 4.6, 1.05, 0.42], by: [['tally_a', 1.02, 0.34, 1], ['tally_b', -0.92, 0.3, 1], ['tally_c', 0.92, -0.3, 0.95], ['tally_a', -1.0, -0.42, 0.95], ['tally_b', 0.16, -0.9, 1], ['tally_c', -0.2, 0.82, 0.92]] },
   erudit_mourant: { art: 'ink', knows: 'letter', lands: ['crypte', 'cavernes', 'ruines'], calm: true, body: 0.38, near: 1.12, front: true, same: true, sits: { id: 'column_broken', s: 1, back: 0.44, r: 0.3 }, lit: [0.5, 4.6, 1.05, 0.3, 0.62] },
   deux_tasses: { art: 'cups', lands: ['falaises'], calm: true, body: 0.42, near: 1.99, front: true, rim: true, stands: [1.72, 1], fire: [0.74, 0.8], sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
-  camp_garde: { art: 'wheel', knows: 'outre', talks: true, dear: true, lands: ['camp'], calm: true, body: 0.38, near: 1.2, front: true, sits: { id: 'wheel_off', s: 1.25, back: 0.42, r: 0.3 } },
+  camp_garde: { art: 'wheel', knows: 'outre', talks: true, lands: ['camp'], calm: true, body: 0.38, near: 1.2, front: true, sits: { id: 'wheel_off', s: 1.25, back: 0.42, r: 0.3 } },
   chirurgienne: { art: 'surgeon', lands: [], calm: true, body: 0.3, near: 1.45, front: true },          // she is where her quest puts her (src/data/quests.js), like the lady and the gardener of the park
-  dame: { art: 'bench', lands: [], calm: true, body: 0.42, near: 1.15, front: true, sits: { id: 'bench_stone', s: 1, back: 0.12 } },
+  dame_banc: { art: 'bench', lands: [], calm: true, body: 0.42, near: 1.15, front: true, sits: { id: 'bench_stone', s: 1, back: 0.46 } },
   jardinier: { art: 'trims', lands: [], calm: true, body: 0.3, near: 1.15, front: true },
   // The town. scene: the only place where one meets them, and it is made for them (src/world/plan.js puts it there)
   logeuse: { art: 'keys', lands: ['ville'], scene: 'loges', calm: true, body: 0.42, near: 1.15, front: true, sits: { id: 'bench', s: 0.9, back: 0.3, r: 0.3 } },
@@ -60,7 +60,7 @@ export const MEETS = {
   herboriste: { art: 'healer', lands: ['abbaye'], scene: 'simples', calm: true, body: 0.34, near: 1.3, front: true, by: [['herb_bed', 0.9, 0.75, 0.95]] },
   relieur: { art: 'binder', lands: ['abbaye'], calm: true, body: 0.36, near: 1.05, front: true, by: [['binder_table', 1.2, -0.2, 1], ['books_burnt', -1.0, 0.1, 0.9]], lit: [0.5, 4.6, 1.05, 0.62, -0.5] },
   dame_eau: { art: 'calm', lands: [], calm: true },                              // she is beside no way: she has a place of her own (src/game/lake.js)
-  anneau_oeil: { art: 'eyering', late: 400, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'greve'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
+  anneau_oeil: { art: 'eyering', late: 400, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'greve', 'domaine'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
 };
 export const CALM = ['solitude', 'silence'];
 const CROWDS = ['meute', 'embuscade'];

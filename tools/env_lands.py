@@ -239,7 +239,7 @@ LANDS = {
     'camp': dict(
         sheets={'camp_bits': (4, 3, ['spears', 'arrows', 'mantlet', 'banner_tall', 'cot', 'table_tools', 'wheel_off', 'arrow_rack', 'shields', 'drum', 'arrow_barrel', 'bandage_post']),
                 'tents': (2, 2, ['tent_square', 'tent_round', 'tent_shut', 'tent_long']), 'tents2': (2, 2, ['tent_small', 'tent_torn', 'spiked_log', 'stake_row']),
-                'trebuchet': (1, 1, ['trebuchet']), 'cart': (1, 1, ['cart_dead'])},
+                'trebuchet': (1, 1, ['trebuchet']), 'cart': (1, 1, ['cart_dead']), 'cart_flap': (1, 1, ['cart_flap'])},
         items={
             'spears': dict(w=1.6, a=(.62, .97), m='wood', lum=.24, sat=.5, keep=.2, cut=0, solid=0, cast=.1, h=2.0),
             'arrows': dict(w=.4, a=(.5, .975), m='wood', lum=.25, sat=.4, keep=.2, cut=0, solid=0, cast=.05, h=.85),
@@ -263,19 +263,20 @@ LANDS = {
             'stake_row': dict(w=3.3, a=(.5, .8), m='wood', lum=.21, sat=.5, keep=.2, cut=0, solid=.3, cast=.1, h=1.7, base=[(.0, .74), (.2, .77), (.8, .93), (1, .9)]),
             'trebuchet': dict(w=5.2, a=(.56, .985), m='wood', lum=.19, sat=.5, cut=3, solid=.5, cast=.4, h=5.2, base=[(.0, .72), (.56, .985), (1, .8)]),
             'cart_dead': dict(w=4.4, a=(.42, .97), m='wood', lum=.2, sat=.5, cut=3, solid=.6, cast=.6, h=2.9, base=[(.0, .72), (.1, .8), (.4, .985), (.8, .76), (.95, .74), (1, .7)]),
+            'cart_flap': dict(w=1.33, a=(.5, .985), m='cloth', lum=.17, sat=.45, cut=2, solid=0, cast=0, h=1.2),
         }),
     # The park of the nobles. What is straight there is the hedges, which are walls (data/biomes.js): these are what stands along them.
     'domaine': dict(
         sheets={'park_bits': (4, 3, ['basin', 'statue_hood', 'bench_stone', 'urn_reeds', None, None, 'kennel', 'lamp_iron', 'statue_hound', 'ladder_white', 'spear_rack', 'balustrade']),
                 'park_gate': (1, 1, ['gate_park']), 'park_wall': (1, 1, ['wall_park']), 'hourglass': (1, 1, ['hourglass']),
-                'hedges': (2, 2, [None, None, 'hedge_block', 'topiary']), 'manor_cut': (1, 1, ['manor']), 'wardrobe': (3, 1, ['wardrobe_shut', 'wardrobe_ajar', 'wardrobe_open'])},
+                'hedges': (2, 2, [None, None, 'hedge_block', 'topiary']), 'manor_cut': (1, 1, ['manor']), 'lodge': (1, 1, ['lodge']), 'wardrobe': (3, 1, ['wardrobe_shut', 'wardrobe_ajar', 'wardrobe_open'])},
         items={
             'basin': dict(w=2.9, a=(.5, .8), m='stone', lum=.23, sat=.4, cut=3, solid=.95, cast=.5, h=1.0),
             'statue_hood': dict(w=.98, a=(.52, .955), m='stone', lum=.27, sat=.4, cut=3, solid=.42, cast=.4, h=2.4),
             'bench_stone': dict(w=1.95, a=(.5, .82), m='stone', lum=.25, sat=.4, cut=3, solid=.4, cast=.25, h=1.0, base=[(.0, .72), (.12, .72), (.68, .985), (1, .92)]),
             'urn_reeds': dict(w=.9, a=(.48, .95), m='stone', lum=.24, sat=.4, cut=3, solid=.36, cast=.35, h=1.9),
             'kennel': dict(w=2.1, a=(.58, .97), m='stone', lum=.22, sat=.4, cut=3, solid=.7, cast=.6, h=1.6, base=[(.0, .85), (.6, .985), (1, .74)]),
-            'lamp_iron': dict(w=.72, a=(.5, .97), m='iron', lum=.15, sat=.4, cut=3, solid=.2, cast=.15, h=2.7, fire=[[0, 2.1]]),
+            'lamp_iron': dict(w=.72, a=(.5, .97), m='iron', lum=.15, sat=.4, cut=3, solid=.2, cast=.15, h=2.7, fire=[[0, 3.0]]),
             'statue_hound': dict(w=1.25, a=(.52, .93), m='stone', lum=.27, sat=.4, cut=3, solid=.5, cast=.4, h=1.8),
             'ladder_white': dict(w=.92, a=(.55, .96), m='wood', lum=.25, sat=.4, keep=.2, cut=0, solid=.3, cast=.1, h=2.2),
             'spear_rack': dict(w=1.5, a=(.5, .93), m='wood', lum=.21, sat=.5, keep=.2, cut=0, solid=.4, cast=.15, h=2.0),
@@ -286,6 +287,7 @@ LANDS = {
             'hedge_block': dict(w=2.6, a=(.18, .985), m='leaf', lum=.135, sat=.36, cut=9, solid=.6, cast=.6, h=1.9, base=[(.0, .88), (.18, .985), (1, .78)]),
             'topiary': dict(w=1.5, a=(.52, .93), m='leaf', lum=.13, sat=.36, cut=9, solid=.55, cast=.5, h=2.7),
             'manor': dict(w=13.2, a=(.5, .985), m='stone', lum=.17, sat=.45, cut=3, solid=.3, cast=.3, h=6.4),
+            'lodge': dict(w=5.2, a=(.5, .97), m='stone', lum=.17, sat=.45, cut=3, solid=.3, cast=.3, h=4.4),
             'wardrobe_shut': dict(w=1.32, a=(.5, .985), m='wood', lum=.17, sat=.55, cut=3, solid=0, cast=.3, h=2.7),
             'wardrobe_ajar': dict(w=1.42, a=(.5, .985), m='wood', lum=.17, sat=.55, cut=3, solid=0, cast=.3, h=2.7),
             'wardrobe_open': dict(w=1.82, a=(.58, .985), m='wood', lum=.18, sat=.55, cut=3, solid=0, cast=.3, h=2.7),

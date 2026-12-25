@@ -19,6 +19,7 @@ const LEAST = 0.1, PAGE = 0.25, LOOK = 0.05, CALL = 0.035, WORN = 0.005, BONE = 
 const WARM = 7, HEALS = 1 / 60;                                                  // metres round one of the others, and how much comes back beside him, every second
 const LIES = [0, 0, 0.5, 0.5, 0.8], CALM = new Set(['feu', 'boss', 'depart']);
 const COMES = 1.2, GOES = 0.5, THROUGH = 0.75, LEAVES = 3.1, STAYS = [9, 22];    // seconds until one sees all of it, until one sees nothing; metres: he has walked into it, he has come too close to whoever only stood there; seconds before they are gone by themselves
+const VEIL = 'voile_dame', KEPT = 0.35;                                          // the veil of a widow (game/ring.js): what is left of what the Void takes, as long as he has it on him
 const TOOLS = ['serpe', 'gourdin', 'fourche', 'beche'];
 
 // It stands there, and it looks at him.
@@ -115,7 +116,7 @@ export class Mind {
   // Every simulated second in which the thumb leads him (game/run.js).
   haunts(dt) {
     if (this.ctx.things.black) { this.takes(VEILED.mind * dt); this.keeps(VEILED.forever * dt); }                          // what he has on his shoulders
-    const k = this.ctx.things.taint; if (k > 0) { this.takes(TAINT.mind * k * dt); this.keeps(TAINT.forever * k * dt); }                                 // what comes out of the Void, in his hands or on him
+    const k = this.ctx.things.taint * (this.ctx.things.has(VEIL) ? KEPT : 1); if (k > 0) { this.takes(TAINT.mind * k * dt); this.keeps(TAINT.forever * k * dt); }                                 // what comes out of the Void, in his hands or on him
     const { ctx, deep, rng } = this, { run, build, director } = ctx, calm = director.engaged === 0; if (deep !== this.was) { if (deep > this.was) this.wait = 2.6; this.was = deep; this.twists(Object.values(ctx.things.at)); }
     if (this.wait > 0) this.wait -= dt; else if (deep > this.told && calm && run.lines.say(MIND.steps[this.told], 3.2, 'low', 3)) { this.told++; this.wait = 7; }
     if (deep < 3 || CALM.has(build.kind)) return;

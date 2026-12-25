@@ -26,6 +26,10 @@ const HAS = {
   courtisan: { coins: 50, none: 0, trinket: 0, item: 6, jewel: 44, bone: 0, most: 16, least: 7 },                                   // gold, or a ring
   garde: { coins: 36, none: 7, trinket: 12, item: 32, good: 15, bone: 17, dry: 5, most: 9 },
   ancien: { coins: 40, none: 7, trinket: 11, item: 32, good: 12, bone: 17, dry: 5, most: 9 },
+  archer: { coins: 42, none: 9, trinket: 12, item: 32, good: 5, bone: 6, dry: 6, most: 6 },
+  rabatteur: { coins: 44, none: 10, trinket: 18, item: 30, good: 2, bone: 3, dry: 9, most: 5 },
+  etendard: { coins: 38, none: 5, trinket: 10, item: 32, good: 15, bone: 14, dry: 5, most: 9 },
+  colosse: { coins: 14, none: 12, trinket: 10, item: 22, good: 30, bone: 36, page: 20, most: 12 },
   veilleur: { coins: 48, none: 4, trinket: 12, item: 30, good: 9, bone: 5, dry: 10, most: 9 },
   fondeur: { coins: 40, none: 8, trinket: 14, item: 31, good: 6, bone: 6, dry: 12, most: 7 },
   erudit: { coins: 14, none: 12, trinket: 12, item: 26, good: 5, bone: 24, page: 6, most: 5 },                                    // what he went on reading

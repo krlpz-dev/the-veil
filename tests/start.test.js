@@ -13,7 +13,7 @@ import { outfit, outfits, better } from '../src/game/start.js';
 import { makeRng } from '../src/core/rng.js';
 import { PROLOGUE_NEXT } from '../src/data/texts.js';
 
-const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp', 'puits', 'fosse', 'barque', 'cage'];
+const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp', 'puits', 'fosse', 'barque', 'cage', 'charrette'];
 const awake = (g) => g.run.playing, begin = (depart, seed = 5, meta = known) => { const g = makeGame({ meta }); g.run.prepare({ seed, depart }); g.run.open(); return g; };
 const lying = (g, e) => [...g.run.marks.dead()].includes(e), mark = (g, kind) => g.run.marks.list.filter((m) => m.kind === kind), touch = (g, p, y = 0.3) => { const q = g.ctx.stage.toScreen({ x: p.x, y, z: p.z }); g.ctx.input.sim.tap(q.x, q.y); };
 const wait = (g, max, until) => play(g, null, { max, until });
@@ -107,7 +107,7 @@ test('the pockets of the dead: often a few coins, rarely more, and nothing twice
 test('some of the small things are only found in one land, or only on one of them', () => {
   const g = begin('camp', 3), { run } = g, { build } = g.ctx; run.meets.wants = () => null;          // nobody on the way knows any of them (tests/known.test.js)
   const seen = (who, land) => { build.biome = land; const s = new Set(); for (let i = 0; i < 3000; i++) { if (i % 60 === 0) run.offered.clear(); const t = pocket(run, who); if (t?.kind === 'trinket') s.add(t.id); } return s; }, all = Object.entries(TRINKETS);
-  for (const land of LANDS) { const s = seen('frais', land); for (const [id, t] of all) assert.equal(s.has(id), !t.of && (!t.lands || t.lands.includes(land)), `${id} in ${land}`); }
+  for (const land of LANDS) { const s = seen('frais', land); for (const [id, t] of all) assert.equal(s.has(id), !t.of && !t.quest && (!t.lands || t.lands.includes(land)), `${id} in ${land}`); }
   for (const [id, t] of all) if (t.of) assert.ok(seen(t.of, 'crypte').has(id), id); assert.ok(worth(thing('dent_or')) > 2 * worth(thing('horse')), 'gold is gold'); g.dispose();
 });
 

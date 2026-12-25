@@ -88,7 +88,7 @@ test('behind the door is the hall; the flame is given there, once, and with it h
 
 test('in a life: whoever carries the flame comes out on the ledge two places later at the latest, walks through the four places, and finds the way where he had left it', () => {
   const nodes = (g) => g.run.plan.steps.flat(), next = (g) => g.run.onward(g.ctx.build.exits[0]).next, build = (g, n) => { g.run.co.clear(); g.run.build(n); g.run.state = 'place'; g.run.playing = true; g.ctx.enemies.length = 0; };
-  let cliffs = 0; for (let seed = 1; seed <= 12; seed++) {
+  let cliffs = 0; for (let seed = 1; seed <= 20; seed++) {
     const { g } = there(null, seed), { run, ctx } = g; for (const n of nodes(g)) delete n.rare; run.lake.due = true; Object.defineProperty(run, 'tried', { value: false }); run.boons.warms(); let l = 0, was = ctx.build.biome, n = next(g); while (!n.rare && l < 5) { was = n.biome; build(g, n); l++; n = next(g); }
     assert.ok(n.rare === 'chateau' && n.scene === 'neige', `${seed}: never`); assert.ok(l <= 2, `${seed}: after ${l}`); if (l < 2) cliffs++; assert.ok(!run.lake.due); const goes = n.exits[0].to, warm = run.boons.warm;
     const seen = []; for (;;) { build(g, n); seen.push(ctx.build.scene); if (n.scene === 'chateau') run.gate.open = true; else run.ledge.seen = true; n = next(g); if (n.scene === 'salle' && seen.at(-1) === 'salle') assert.fail('twice'); if (!n.rare) break; }

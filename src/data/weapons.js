@@ -258,7 +258,7 @@ export const HANDS = {
 // One kind of weapon is not always as well made. A thing says it with `make`: 1 makeshift, 2 crafted, 3 masterwork (rank.js). Without it, it is as its kind usually is (ownOf), with the numbers written above; for each rank more or less it hits and lasts a little more or less, and nothing else of it changes.
 // A tool, whatever has a story, what comes out of the Void and what is made in the forge (`forged`, the fifth rank) are always the same.
 const COST = [11, 21], PLAIN = ['epee', 'dague'], HARDER = 1.12, LONGER = 1.35;     // in coins: under the first it is makeshift, from the second on it is a master's; the blunt sword and the rusted dagger of the start, whose names say it
-export const varies = (id) => { const w = WEAPONS[id]; return !!w && !w.poor && !w.alone && !w.void && !w.forged; };
+export const varies = (id) => { const w = WEAPONS[id]; return !!w && !w.poor && !w.alone && !w.void && !w.forged && !w.own; };
 export const rankAt = (n) => (n < COST[0] ? 1 : n < COST[1] ? 2 : 3);
 export const ownOf = (id) => { const w = WEAPONS[id]; return w.forged ? 5 : w.void || w.alone ? 4 : w.poor || PLAIN.includes(id) ? 1 : rankAt(COINS[id] ?? w.worth ?? 0); };
 export const makeOf = (t) => (t.make && varies(t.id) ? t.make : ownOf(t.id));

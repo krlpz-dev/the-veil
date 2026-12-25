@@ -113,10 +113,14 @@ function paper(burnt) {
 }
 const PAPER = [0.33, 0.29, 0.215], WRITTEN = [0.245, 0.212, 0.155], BROWN = [0.15, 0.095, 0.05], CHAR = [0.018, 0.015, 0.013], TIN = [0.2, 0.205, 0.21], SHINE = [0.36, 0.365, 0.37], BREW = [0.03, 0.022, 0.016], GLASS = [0.3, 0.34, 0.35];
 const MAKE = {
+  // An ox horn, with a rim of iron at each end.
+  horn: () => { const at = (t) => [0, -0.05 + 0.17 * t - 0.2 * t * t, 0.16 - 0.4 * t], g = bone(at, (t) => 0.043 - 0.034 * t ** 0.7, 12, 8, [], [], STICK); bone((t) => at(t * 0.07), () => 0.047, 2, 8, ...g, TIN); return shape(...g); },
   bow: () => { const g = bone((t) => { const u = t * 2 - 1; return [0, u * 0.72, 0.03 + 0.2 * (1 - u * u) - 0.16 - (Math.abs(u) > 0.86 ? (Math.abs(u) - 0.86) * -0.5 : 0)]; }, (t) => 0.019 - 0.011 * Math.abs(t * 2 - 1), 16, 6, [], [], STICK); bone((t) => [0, t * 1.42 - 0.71, -0.125], () => 0.0035, 1, 4, ...g, LINEN); return shape(...g); },
   leaf: () => shape(...paper(1)), leaf_b: () => shape(...paper(-1)),
   // tin, with something dark in it
   cup: () => { const g = wheel([[0, 0, TIN], [0.034, 0, TIN], [0.037, 0.006, TIN], [0.036, 0.066, TIN], [0.040, 0.074, SHINE], [0.036, 0.074, SHINE], [0.034, 0.058, TIN], [0, 0.058, BREW]], 10); bone((t) => [0.036 + 0.026 * Math.sin(t * 3.1416), 0.016 + t * 0.044, 0], () => 0.0045, 6, 4, ...g, TIN); return shape(...g); },
+  // a cup of gold, on a foot
+  goblet: () => shape(...wheel([[0, 0, GOLD], [0.046, 0, GOLD], [0.042, 0.01, GOLD], [0.012, 0.022, GOLD], [0.010, 0.05, GOLD], [0.018, 0.058, GOLD], [0.010, 0.066, GOLD], [0.034, 0.084, GOLD], [0.048, 0.112, GOLD], [0.050, 0.15, GOLD], [0.046, 0.15, GOLD], [0.040, 0.11, DARK], [0, 0.092, DARK]], 14)),
   // two glasses that touch each other
   lunettes: () => { const g = [[], []]; for (const x of [-0.036, 0.036]) { const a = g[0].length / 3; for (let i = 0; i < 12; i++) { const p = (i / 12) * 6.2832, q = ((i + 1) / 12) * 6.2832; g[0].push(x, 0.004, 0, x + Math.cos(q) * 0.029, 0.004, Math.sin(q) * 0.029, x + Math.cos(p) * 0.029, 0.004, Math.sin(p) * 0.029); } for (let i = a; i < g[0].length / 3; i++) g[1].push(...GLASS); bone((t) => [x + Math.cos(t * 6.2832) * 0.03, 0.004, Math.sin(t * 6.2832) * 0.03], () => 0.0034, 14, 4, ...g, SHINE); } return shape(...g); },
   flask: () => shape(...wheel([[0, -0.085, DARK], [0.036, -0.085, DARK], [0.052, -0.05, CLAY], [0.056, -0.005, CLAY], [0.045, 0.04, CLAY], [0.02, 0.068, DARK], [0.016, 0.1, CLAY], [0.024, 0.108, PALE], [0.012, 0.108, DARK]])),

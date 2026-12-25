@@ -55,7 +55,7 @@ test('they have worked side by side for a long time: they do not cut one another
 });
 
 test('what she has on her is teeth, more often than anything else', () => {
-  const g = alone(), n = {}, { things } = g.ctx, again = () => { g.run.offered.clear(); for (const l of [things.trinkets, things.bag].filter(Array.isArray)) l.length = 0; }; for (let i = 0; i < 400; i++) { again(); const t = pocket(g.run, 'ramasseuse'); const k = t ? (t.kind === 'trinket' ? t.id : t.kind) : 'none'; n[k] = (n[k] || 0) + 1; } assert.ok(n.sac_dents > 30, JSON.stringify(n)); assert.equal(TRINKETS.sac_dents.of, 'ramasseuse');
+  const g = alone(), n = {}, { things } = g.ctx; g.run.meets.wants = () => null; const again = () => { g.run.offered.clear(); for (const l of [things.trinkets, things.bag].filter(Array.isArray)) l.length = 0; }; for (let i = 0; i < 400; i++) { again(); const t = pocket(g.run, 'ramasseuse'); const k = t ? (t.kind === 'trinket' ? t.id : t.kind) : 'none'; n[k] = (n[k] || 0) + 1; } assert.ok(n.sac_dents > 30, JSON.stringify(n)); assert.equal(TRINKETS.sac_dents.of, 'ramasseuse');
   let shells = 0; for (let i = 0; i < 600; i++) { again(); const t = pocket(g.run, 'frais'); assert.notEqual(t?.id, 'sac_dents'); if (t?.id === 'coquillage') shells++; } assert.ok(shells > 5, 'and on the others, now and then, a shell'); g.dispose();
 });
 

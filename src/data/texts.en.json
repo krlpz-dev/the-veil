@@ -1693,132 +1693,183 @@
       "lines": []
     },
     "camp_tentes": {
+      "name": "Tents, a drum, and nobody in them.",
       "lines": [
         "The army of the kingdom had set its camp here to stop the tide."
       ]
     },
     "camp_pieux": {
+      "name": "Rows of sharpened stakes, all turned one way.",
       "lines": [
         "The stakes point west."
       ]
     },
     "camp_fleches": {
+      "name": "A barrel of arrows, and those that have come down round it.",
       "lines": []
     },
     "camp_machines": {
+      "name": "An engine that throws stones, ready to be used.",
       "lines": []
     },
     "camp_infirmerie": {
+      "name": "Camp beds in rows, made again.",
       "lines": [
         "The beds have been made again."
       ]
     },
     "camp_tambour": {
+      "name": "A drummer beside his drum.",
       "lines": [
         "Nobody beat the retreat."
       ]
     },
     "camp_bannieres": {
+      "name": "The banner of each company, and nothing left to read on them.",
       "lines": []
     },
     "camp_fosse": {
+      "name": "A pit for the dead, half filled.",
       "lines": [
         "They had begun to bury them."
       ]
     },
     "camp_palissade": {
+      "name": "A palisade that has fallen inwards.",
       "lines": []
     },
     "camp_pont": {
+      "name": "A small bridge that was held.",
       "lines": []
     },
     "camp_rangs": {
+      "name": "A company still in its ranks, and its captain.",
       "lines": []
     },
     "camp_chevet": {
+      "name": "The surgeon beside the beds.",
       "lines": []
     },
     "camp_tranchee": {
+      "name": "A trench, and strips of linen that lead to it.",
       "lines": [
         "Bandages hang from the stakes."
       ]
     },
     "camp_etendard": {
+      "name": "A heap of men in armour, their hands on one banner.",
       "lines": []
     },
     "camp_machine": {
+      "name": "An engine that is loaded, and something tall on the road.",
       "lines": []
     },
     "camp_charrette": {
+      "name": "The cart of the dead. He wakes in it.",
       "lines": [
         "Somebody closed your eyes. You had to open them again."
       ]
     },
     "camp_ordres": {
+      "name": "A stand with orders on it.",
       "lines": []
     },
     "domaine_allee": {
+      "name": "An avenue of statues.",
       "lines": [
         "The nobles used to hunt in this park."
       ]
     },
     "domaine_bassin": {
+      "name": "A stone basin, full.",
       "lines": []
     },
     "domaine_statues": {
+      "name": "A crowd of statues, some without a head.",
       "lines": []
     },
     "domaine_topiaires": {
+      "name": "Clipped trees, and the ladder against one of them.",
       "lines": [
         "Somebody still clips them."
       ]
     },
     "domaine_terrasse": {
+      "name": "A terrace with its balustrade.",
       "lines": []
     },
     "domaine_curee": {
+      "name": "Where the hounds were given their share.",
       "lines": [
         "What the hunt had caught was shared out here."
       ]
     },
     "domaine_manoir": {
+      "name": "The front of the house, and a few windows with a light.",
       "lines": [
         "A few windows are lit."
       ]
     },
     "domaine_rond": {
+      "name": "Where the avenues meet.",
       "lines": []
     },
     "domaine_banc": {
+      "name": "A lady on a stone bench.",
       "lines": []
     },
     "domaine_chasseur": {
+      "name": "A noble and his two dogs.",
       "lines": []
     },
     "domaine_jardinier": {
+      "name": "An old man who clips a hedge.",
       "lines": []
     },
     "domaine_chenil": {
+      "name": "The kennels, with a name over each of them.",
       "lines": []
     },
     "domaine_pavillon": {
+      "name": "A hunting lodge, locked.",
       "lines": []
     },
     "domaine_chasse": {
+      "name": "Five nobles at the gate, and an hourglass.",
       "lines": []
     },
     "domaine_grille": {
+      "name": "The gate at the other end of the park.",
       "lines": []
     },
     "domaine_labyrinthe": {
+      "name": "A maze of hedges, a cup in the middle.",
       "lines": []
     },
     "domaine_armoire": {
+      "name": "Two wardrobes in what is left of a room. He wakes in one of them.",
       "lines": [
         "The other wardrobe has stopped knocking."
       ]
     },
     "domaine_billet": {
+      "name": "An invitation on a stand.",
+      "lines": []
+    },
+    "feu_bivouac": {
+      "name": "A camp fire, and their beds pulled up to it.",
+      "lines": []
+    },
+    "feu_revue": {
+      "name": "A fire in front of a tent where orders were given.",
+      "lines": []
+    },
+    "feu_pelouse": {
+      "name": "A fire on the lawn, by a bench.",
+      "lines": []
+    },
+    "feu_meute": {
+      "name": "A fire where the hounds were kept warm.",
       "lines": []
     },
     "ville_fontaine": {
@@ -4994,7 +5045,7 @@
       "returned": "She lays you down and operates on you. You will last longer.",
       "left": "She goes back to her instruments."
     },
-    "dame": {
+    "dame_banc": {
       "name": "Lady with a folded veil",
       "line": "A lady in mourning sits on a bench, her veil folded on her knees.",
       "has": "She looks at the veil under your cloak.",

@@ -37,10 +37,6 @@ const ARMS = {
   mailloche: { ...AXE, weight: 1.9, truth: { type: 'low' }, dmg: 1.15, crit: 2, size: 1.3, wind: 0.3, rest: [0.265, 0.36, 0.53], breath: 1.52, lasts: 180, splits: 0.35, dull: true, fells: 'load', pierces: 0.5, worth: 32 },
   siege: { ...SWORD, swing: 'swing_heavy', weight: 1.75, truth: { type: 'row', from: 1 }, dmg: 0.92, crit: 2.1, size: 1.7, wind: 0.275, rest: [0.235, 0.32, 0.47], breath: 1.44, lasts: 150, splits: 0.6, mows: true, worth: 36 },
   cavaliere: { ...SPEAR, weight: 1.45, truth: { type: 'come', from: 1.2 }, dmg: 0.82, crit: 2.4, size: 1.85, wind: 0.225, rest: [0.205, 0.285, 0.41], breath: 1.24, lasts: 90, splits: 0.6, gap: 0.9, push: 1.6, worth: 33 },
-  // What the camp and the park of the Nobles have kept (src/game/order.js, src/game/surgeon.js, src/game/veil.js). own: only there, and nobody sells them
-  scie: { ...AXE, weight: 1.15, truth: { type: 'again', from: 1 }, dmg: 0.7, crit: 2, size: 0.75, wind: 0.25, rest: [0.21, 0.29, 0.42], breath: 1.1, lasts: 110, splits: 0.12, saws: true, own: true, worth: 24 },
-  capitaine: { ...SWORD, weight: 1.15, truth: { type: 'tip', from: 0.7 }, dmg: 0.66, crit: 2.5, size: 1.15, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.04, lasts: 190, splits: 0.45, leaves: 'troncon', own: true, worth: 34 },
-  chasse: { ...SWORD, light: ['light3', 'light2', 'light3'], swing: 'swing_light', weight: 0.72, truth: { type: 'low' }, dmg: 0.54, crit: 3, size: 0.85, wind: 0.14, rest: [0.1, 0.14, 0.22], breath: 0.82, lasts: 130, splits: 0.45, leaves: 'troncon', own: true, worth: 30 },
   // Those that have a name. The Void has been in all of them.
   fournaises: { ...SWORD, weight: 1.15, truth: { type: 'tip', from: 0.7 }, dmg: 0.64, crit: 2.4, size: 1.25, wind: 0.185, rest: [0.145, 0.2, 0.3], breath: 1.06, burns: true, void: 1.2 },
   guivre: { ...DAGGER, weight: 0.5, truth: { type: 'side', from: 0.9 }, dmg: 0.54, crit: 2.7, size: 0.42, wind: 0.095, rest: [0.068, 0.098, 0.165], breath: 0.6, venom: [4, 0.16], void: 1 },
@@ -49,6 +45,10 @@ const ARMS = {
   fondeur: { ...AXE, weight: 1.6, truth: { type: 'head' }, dmg: 0.94, crit: 1.8, size: 1.2, wind: 0.27, rest: [0.225, 0.305, 0.45], breath: 1.32, dull: true, tolls: [4, 0.9], void: 1 },
   veuve: { ...SWORD, weight: 1, truth: { type: 'tip', from: 0.72 }, dmg: 0.56, crit: 2.5, size: 1.2, wind: 0.165, rest: [0.125, 0.17, 0.26], breath: 0.97, lone: 1.5, void: 1 },
   tombes: { ...DAGGER, weight: 0.5, truth: { type: 'side', from: 1 }, dmg: 0.56, crit: 2.6, size: 0.45, wind: 0.1, rest: [0.074, 0.105, 0.175], breath: 0.62, reaps: [0.5, 0.05], void: 1 },
+  // What the camp and the park of the Nobles have kept (src/game/order.js, src/game/surgeon.js, src/game/veil.js). own: only there, and nobody sells them
+  scie: { ...AXE, weight: 1.15, truth: { type: 'again', from: 1 }, dmg: 0.7, crit: 2, size: 0.75, wind: 0.25, rest: [0.21, 0.29, 0.42], breath: 1.1, lasts: 110, splits: 0.12, saws: true, own: true, worth: 24 },
+  capitaine: { ...SWORD, weight: 1.15, truth: { type: 'tip', from: 0.7 }, dmg: 0.66, crit: 2.5, size: 1.15, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.04, lasts: 190, splits: 0.45, leaves: 'troncon', own: true, worth: 34 },
+  chasse: { ...SWORD, light: ['light3', 'light2', 'light3'], swing: 'swing_light', weight: 0.72, truth: { type: 'low' }, dmg: 0.54, crit: 3, size: 0.85, wind: 0.155, rest: [0.1, 0.14, 0.22], breath: 0.82, lasts: 130, splits: 0.45, leaves: 'troncon', own: true, worth: 30 },
 };
 export const MORE_ARMS = Object.fromEntries(Object.entries(ARMS).map(([id, w]) => [id, { mesh: id, ...w }]));
 

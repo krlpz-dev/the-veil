@@ -104,7 +104,7 @@ export const SCENES = {
   } },
   // It is loaded. Something taller than the tents is coming up the road (game/siege.js).
   machine: { kinds: [], form: 'plaine', bare: true, quiet: true, run(d, C, splat) {
-    const z = Math.min(d.entry.z - 7.5, C.z + 2.2), q = d.at(d.uAt(z)), s = q.x > 0 ? -1 : 1, x = q.x + s * 3.2; const p = d.put('trebuchet', x, z, { s: 0.98, flip: false, force: true, live: true, exact: true }); about(d, C, { x: p.x, z: p.z }); splat.dab(x - 0.3, z - 1.4, 3.6, MUD, 0.9, d.noise, 1.3);
+    const z = Math.min(d.entry.z - 7.5, C.z + 2.2), q = d.at(d.uAt(z)), s = q.x > 0 ? -1 : 1, x = q.x + s * 3.2; const p = d.put('trebuchet', x, z, { s: 0.98, flip: false, force: true, exact: true }); about(d, C, { x: p.x, z: p.z }); splat.dab(x - 0.3, z - 1.4, 3.6, MUD, 0.9, d.noise, 1.3);
     d.marks.siege = { x: p.x, z: p.z, side: s, crank: { x: r2(x - s * 1.7), z: r2(z + 0.75) } }; d.reserve(x - s * 1.7, z + 0.75, 0.7); const e = d.exits[0]; d.marks.tide = { x: r2(clamp(e.x, d.b.minX + 4, d.b.maxX - 4)), z: r2(d.b.minZ - 1.5) };
     for (const [id, a, b, k = 1] of [['boulders_b', s * 2.9, 0.4, 0.75], ['boulders_b', s * 3.7, 1.0, 0.7], ['arrow_barrel', s * 3.4, -0.9], ['corpse_lying', s * 1.4, 1.5]]) d.set(id, x + a, z + b, { s: k, gap: 0.1, hide: 40, any: true });
   } },

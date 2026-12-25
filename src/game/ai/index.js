@@ -31,6 +31,7 @@ import { Enchaine } from './enchaine.js';
 import { Seigneur } from './seigneur.js';
 import { Suiveur } from './suiveur.js';
 import { Archer } from './archer.js';
+import { Rabatteur } from './rabatteur.js';
 import { Etendard } from './etendard.js';
 import { Compagnon } from './compagnon.js';
 import { Colosse } from './colosse.js';
@@ -39,5 +40,5 @@ import { Sauve } from './sauve.js';
 import { Doyen } from './doyen.js';
 import { Lanceur } from './lanceur.js';
 
-const BRAINS = { veilleur: Veilleur, sauve: Sauve, fondeur: Lanceur, erudit: Lanceur, doyen: Doyen, bourreau: Gueux, apprenti: Gueux, soude: Geant, frais: Frais, frais_f: FraisF, gueux: Gueux, bouclier: Bearer, moignon: Moignon, planche: Planche, enchaine: Enchaine, creuseur: Creuseur, rampant: Rampant, ramasseuse: Ramasseuse, courtisan: Courtisan, ancien: Ancien, garde: Garde, abomination: Abomination, geant: Geant, longues: Longues, decharne: Decharne, gueule: Gueule, maudit: Maudit, chevalier: Chevalier, gardienne: Gardienne, precedent: Precedent, dueliste: Dueliste, seigneur: Seigneur, vivant: Vivant, fossoyeur: Fossoyeur, noble: Noble, voile: Voile, suiveur: Suiveur, loup: Loup, chien: Chien, sanglier: Sanglier, archer: Archer, etendard: Etendard, compagnon: Compagnon, colosse: Colosse };
+const BRAINS = { veilleur: Veilleur, sauve: Sauve, fondeur: Lanceur, erudit: Lanceur, doyen: Doyen, bourreau: Gueux, apprenti: Gueux, soude: Geant, frais: Frais, frais_f: FraisF, gueux: Gueux, bouclier: Bearer, moignon: Moignon, planche: Planche, enchaine: Enchaine, creuseur: Creuseur, rampant: Rampant, ramasseuse: Ramasseuse, courtisan: Courtisan, rabatteur: Rabatteur, ancien: Ancien, garde: Garde, abomination: Abomination, geant: Geant, longues: Longues, decharne: Decharne, gueule: Gueule, maudit: Maudit, chevalier: Chevalier, gardienne: Gardienne, precedent: Precedent, dueliste: Dueliste, seigneur: Seigneur, vivant: Vivant, fossoyeur: Fossoyeur, noble: Noble, voile: Voile, suiveur: Suiveur, loup: Loup, chien: Chien, sanglier: Sanglier, archer: Archer, etendard: Etendard, compagnon: Compagnon, colosse: Colosse };
 export const brainFor = (type, enemy) => new (enemy.spawn.pack ? Meute : BRAINS[type])(enemy);

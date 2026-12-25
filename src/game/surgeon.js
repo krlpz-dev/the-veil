@@ -41,7 +41,7 @@ export class Aide extends Errand {
   falls() { this.down = true; const { him } = this; this.run.marks.searched.add(him); this.mark = this.put('case', { x: him.x, z: him.z }, { body: him.body, after: 0.9, high: 0.3 }); }
   update() { if (this.him && !this.down && !this.him.alive) this.falls(); }
   *touched(m) {
-    const how = yield* this.asks(m, 'case', 'things', ['take', 'saw', 'leave'], { low: true }); if (!how || how === 'leave') return; m.done = true; this.run.marks.empties(m.uid); this.quests.begins('trousse'); let got = false;
+    const how = yield* this.asks(m, 'case', 'roll', ['take', 'saw', 'leave'], { low: true }); if (!how || how === 'leave') return; m.done = true; this.run.marks.empties(m.uid); this.quests.begins('trousse'); let got = false;
     yield* this.hands([thing(how === 'saw' ? SAW : CASE)], m, () => { got = true; }); if (got) this.quests.sets('case', how === 'saw' ? 'kept' : 'has'); if (got && how === 'saw') this.ctx.bus.emit('deed', { of: 'camp_saw' });
   }
 }

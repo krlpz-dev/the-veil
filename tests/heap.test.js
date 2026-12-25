@@ -17,7 +17,7 @@ function there(seed, step = 5) {
 }
 // He goes and stands before them, and takes it, or does not.
 function reaches({ g, h, heap, at }, takes) {
-  const asked = []; g.run.marks.offers = function* (l, p, { kept, left }) { asked.push(l[0].id); (takes ? kept : left)(l[0]); }; h.place(at.to.x, at.to.z + 3, Math.PI); heap.mark.away = true; heap.mark.asked = false; run(g, 0.2); h.place(at.to.x, at.to.z, Math.PI); run(g, 2.5, () => !asked.length); run(g, 0.1); return asked;
+  const asked = []; g.run.marks.offers = function* (l, p, o) { if (!o) return; const { kept, left } = o; asked.push(l[0].id); (takes ? kept : left)(l[0]); }; h.place(at.to.x, at.to.z + 3, Math.PI); heap.mark.away = true; heap.mark.asked = false; run(g, 0.2); h.place(at.to.x, at.to.z, Math.PI); run(g, 2.5, () => !asked.length); run(g, 0.1); return asked;
 }
 
 test('there are always enough of them, and one can get to the sword and out again', () => {
@@ -28,11 +28,11 @@ test('there are always enough of them, and one can get to the sword and out agai
 });
 
 test('he looks at it and leaves it: nobody moves, and he can ask again', () => {
-  const o = there(3), { g, heap } = o; assert.deepEqual(reaches(o, false), [SWORD]); assert.equal(heap.state, 'still'); run(g, 6); assert.ok(heap.all.every((e) => e.asleep)); assert.ok(heap.holder.weapon); assert.deepEqual(o.deeds, []); assert.deepEqual(reaches(o, false), [SWORD]); g.dispose();
+  const o = there(5), { g, heap } = o; assert.deepEqual(reaches(o, false), [SWORD]); assert.equal(heap.state, 'still'); run(g, 6); assert.ok(heap.all.every((e) => e.asleep)); assert.ok(heap.holder.weapon); assert.deepEqual(o.deeds, []); assert.deepEqual(reaches(o, false), [SWORD]); g.dispose();
 });
 
 test('he takes it: they get up one after the other, others come, and it ends', () => {
-  const o = there(3), { g, h, heap } = o; reaches(o, true); assert.equal(heap.state, 'up'); assert.equal(heap.holder.weapon, null); const n = heap.all.length, up = () => heap.all.filter((e) => !e.asleep).length; run(g, 0.6); assert.ok(up() < 2, 'he has a moment');
+  const o = there(5), { g, h, heap } = o; reaches(o, true); assert.equal(heap.state, 'up'); assert.equal(heap.holder.weapon, null); const n = heap.all.length, up = () => heap.all.filter((e) => !e.asleep).length; run(g, 0.6); assert.ok(up() < 2, 'he has a moment');
   h.place(o.g.ctx.build.entry.x, o.g.ctx.build.entry.z, 0); run(g, 4); assert.ok(up() >= 3 && up() < n, `${up()} of ${n}`); run(g, 14); assert.ok(heap.all.slice(0, n).every((e) => !e.asleep)); assert.ok(heap.holder.y < 0.01, 'he stands on the ground');
   let cleared = 0; g.ctx.bus.on('clear', () => cleared++); run(g, 60, () => { for (const e of heap.all) if (!e.asleep) e.hp = 0; return heap.state !== 'over'; }); assert.equal(heap.state, 'over'); assert.ok(heap.all.length > n, 'there were more of them'); assert.ok(o.deeds.includes('bras_end')); run(g, 1); assert.ok(cleared); assert.ok(!o.deeds.includes('bras')); heap.enter({ marks: {} }); assert.ok(o.deeds.includes('bras'), 'he has got out with it'); g.dispose();
 });

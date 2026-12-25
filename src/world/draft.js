@@ -196,16 +196,18 @@ export class Draft {
   // Something there has burnt, and has not finished: src/gfx/fx/smoke.js.
   smoke(x, z, o = {}) { if (!this.chokes?.(x, z, o.w ?? 0.6)) this.smokes.push({ x: r2(x), z: r2(z), y: o.y ?? 0.1, w: o.w ?? 0.6, h: o.h ?? 4, k: o.k ?? 0.5, hot: o.hot ?? 0 }); }
   // Masonry. Adds its collision segments, simplified.
+  // o.built: it is made of stone, where the others are hedges.
+  // o.soft: a hedge. One goes through it, and nobody sees well who is in it (src/game/park.js): it is only kept as marks.hedges.
   // o.cut: for each side of the path, how high it is drawn where it begins and where it ends, when the wall is cut open so as to hide nothing (src/world/crypte.js); whoever is there still finds it as high as h. o.faces: what is painted on each of them (src/gfx/masonry.js).
   wall(path, o = {}) {
     if (path.length < 2) return null;
-    const w = { path: path.map((p) => [r2(p[0]), r2(p[1])]), h: o.h ?? 1, t: o.t ?? 0.45, ruin: o.ruin ?? 0, crenel: !!o.crenel, closed: !!o.closed, seed: this.r.int(1, 1e6), ...(o.cut && { cut: o.cut.map((c) => c.map(r2)), faces: o.faces || [] }) };
+    const w = { path: path.map((p) => [r2(p[0]), r2(p[1])]), h: o.h ?? 1, t: o.t ?? 0.45, ruin: o.ruin ?? 0, crenel: !!o.crenel, closed: !!o.closed, ...(o.built && { built: true }), seed: this.r.int(1, 1e6), ...(o.cut && { cut: o.cut.map((c) => c.map(r2)), faces: o.faces || [] }) };
     this.walls.push(w); const round = w.closed ? [...w.path, w.path[0]] : w.path;
     const s = (w.cut ? round : simplify(round, 0.06)).map((p) => p.slice());
     if (o.trim) { const a = s[0], b2 = s[1], l = Math.hypot(b2[0] - a[0], b2[1] - a[1]) || 1, k = Math.min(0.9, o.trim / l); a[0] += (b2[0] - a[0]) * k; a[1] += (b2[1] - a[1]) * k; if (l < o.trim) s.shift(); } // the stones start at the jamb, the collision a little farther
     for (let i = 1; i < s.length; i++) {
       const q = { type: 'seg', x1: r2(s[i - 1][0]), z1: r2(s[i - 1][1]), x2: r2(s[i][0]), z2: r2(s[i][1]), r: r2(w.t / 2), h: r2(w.h * (1 - w.ruin * 0.35)), wall: this.walls.length - 1, ...(w.cut && { seen: r2((w.cut[i - 1][0] + w.cut[i - 1][1]) / 2) }) };
-      this.solids.push(q); this.hard.push({ s: q, x: (q.x1 + q.x2) / 2, z: (q.z1 + q.z2) / 2, r: Math.hypot(q.x2 - q.x1, q.z2 - q.z1) / 2 + q.r }); // hard: the same with a box, to look at few of them
+      if (o.soft) { delete q.wall; (this.marks.hedges ||= []).push([q.x1, q.z1, q.x2, q.z2, q.r]); } else this.solids.push(q); this.hard.push({ s: q, x: (q.x1 + q.x2) / 2, z: (q.z1 + q.z2) / 2, r: Math.hypot(q.x2 - q.x1, q.z2 - q.z1) / 2 + q.r }); // hard: the same with a box, to look at few of them
     }
     return w;
   }

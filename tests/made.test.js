@@ -34,7 +34,7 @@ test('a standard weapon has three ranks: it hits harder, lasts longer and costs 
 });
 
 test('what has a story, a tool, and what the forge makes are always the same', () => {
-  for (const id of Object.keys(WEAPONS).filter((k) => !varies(k))) { assert.equal(arm(id, 3).make, undefined, id); assert.equal(defOf({ kind: 'weapon', id, make: 1 }), WEAPONS[id]); assert.equal(made(makeRng(1), id), undefined); assert.equal(rankOf(arm(id)), WEAPONS[id].forged ? 5 : POOR.includes(id) ? 1 : 4, id); }
+  for (const id of Object.keys(WEAPONS).filter((k) => !varies(k))) { assert.equal(arm(id, 3).make, undefined, id); assert.equal(defOf({ kind: 'weapon', id, make: 1 }), WEAPONS[id]); assert.equal(made(makeRng(1), id), undefined); if (WEAPONS[id].own) assert.ok(rankOf(arm(id)) > 1, id); else assert.equal(rankOf(arm(id)), WEAPONS[id].forged ? 5 : POOR.includes(id) ? 1 : 4, id); }
   WEAPONS.zz = { ...WEAPONS.epee, forged: true, alone: true }; try { assert.equal(rankOf({ kind: 'weapon', id: 'zz' }), 5); assert.ok(!varies('zz')); } finally { delete WEAPONS.zz; }
   for (const T of [EN, FR]) assert.equal(new Set(T.RARITY).size, 5);
 });

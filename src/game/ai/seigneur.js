@@ -17,18 +17,26 @@ const IRON = { black: [[0.36, 0.36, 0.41], 2.4], dark: [[0.62, 0.62, 0.68], 1.7]
 
 export class Seigneur extends Dueliste {
   constructor(e) {
-    e.spawn.manner ||= TAUGHT[e.weapon] || TAUGHT.or; super(e); this.begun = false; const { asset } = e.body; if (asset?.clips?.skel) salutes(asset.clips, asset); const c = IRON[e.spawn.metal]; if (c) e.body.plates?.(...c);
+    e.spawn.manner ||= TAUGHT[e.weapon] || TAUGHT.or; super(e); this.begun = false; this.patient = false; const { asset } = e.body; if (asset?.clips?.skel) salutes(asset.clips, asset); const c = IRON[e.spawn.metal]; if (c) e.body.plates?.(...c);
   }
   get worn() { return super.worn * 0.6; }
   get least() { return 0; }
 
-  dormant() { const e = this.e, h = this.ctx.hero; e.stop(); e.rest(); e.pose('lord_rest'); e.ward = true; if (h.alive && e.los && e.d < SEES && !e.director.frozen && e.director.visible(e, 0.08)) e.notice(); }
+  // road: he looks for somebody, up and down the alleys, and he does not stand on ceremony (src/game/chase.js). Whoever comes from behind finds his back.
+  seeks(dt) {
+    const e = this.e, l = e.spawn.road; e.ward = false; if (e.suspicion > 0.4) { e.stop(); e.watch(); e.faceHero(0.4); } else {
+      if (this.leg === undefined) { this.leg = l.reduce((a, p, i) => (Math.hypot(p[0] - e.x, p[1] - e.z) < Math.hypot(l[a][0] - e.x, l[a][1] - e.z) ? i : a), 0); this.way = -1; this.stops = 0; }
+      const [x, z] = l[this.leg], d = Math.hypot(x - e.x, z - e.z); if (this.stops > 0) { this.stops -= dt; e.stop(); if (this.looks !== undefined) e.turnTo(this.looks, 0.3); } else { e.run(this.round(Math.atan2(x - e.x, z - e.z), dt), 1.15); if (d < 0.6 || (this.late = (this.late || 0) + dt) > 5) { this.late = 0; if (!l[this.leg + this.way]) this.way = -this.way; this.leg += this.way; if (this.rng.chance(0.3)) { this.stops = this.rng.range(1.4, 2.8); this.looks = e.yaw + this.rng.sign() * this.rng.range(0.6, 1.3); } } }
+    }
+    if (e.suspect(dt)) { this.begun = true; e.notice(); }
+  }
+  dormant(dt) { const e = this.e, h = this.ctx.hero; if (e.spawn.road && !e.still) { this.seeks(dt); return; } e.stop(); if (this.back !== undefined) e.turnTo(this.back, 0.5); e.rest(); e.pose('lord_rest'); e.ward = true; if (h.alive && e.los && e.d < SEES && !e.director.frozen && e.director.visible(e, 0.08)) e.notice(); }
   noticed() { const e = this.e; if (this.begun) { this.begins(); return; } e.ward = true; e.gesture('lord_bows', BOWS, { then: 'waits', face: 0.6, blend: 0.3 }); }
   stands() { this.begins(); }
   // Ready when he is.
   waits() {
     const e = this.e, h = this.ctx.hero; e.stop(); e.watch(); e.faceHero(0.7); e.ward = true; if (!h.alive) return;
-    if (e.d > STAYS) { e.ward = true; e.aware = false; e.suspicion = 0; this.go('dormant'); return; } if ((e.d < BEGINS && this.t > 0.15) || (this.t > PATIENT && !this.spared)) this.begins();
+    if (e.d > STAYS) { e.ward = true; e.aware = false; e.suspicion = 0; this.go('dormant'); return; } if (this.patient) return; if ((e.d < BEGINS && this.t > 0.15) || (this.t > PATIENT && !this.spared)) this.begins();
   }
   begins() { const e = this.e; e.ward = false; this.begun = true; if (e.act) e.cancel(); this.go('mirror'); }
   // He has struck first, and his blade has gone off this one.
