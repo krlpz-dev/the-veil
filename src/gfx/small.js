@@ -92,6 +92,16 @@ function casket(open) {
   put([0, 0.031, 0], [0.066, 0.009, 0.040], EBONY, true); put([0, 0.044, 0], [0.052, 0.005, 0.029], EBONY, true); for (const x of [-0.060, 0.060]) put([x, 0.032, 0], [0.007, 0.010, 0.0425], GILT, true); put([0, 0.050, 0], [0.010, 0.003, 0.010], GILT, true); put([0, 0.024, 0.043], [0.010, 0.013, 0.003], GILT, true);
   if (open) { put([0, 0.0225, 0], [0.057, 0.0015, 0.033], SILK); put([0, 0.028, 0.004], [0.012, 0.006, 0.009], GEM); } return shape(...g);
 }
+// An iron hat. up: where its brim is; nod: degrees it goes down on his forehead
+function kettle([x0, y0, z0] = [0, 0, 0], nod = 0) {
+  const n = 24, rows = [[0.204, 0], [0.198, 0.011], [0.150, 0.030], [0.113, 0.043], [0.111, 0.060], [0.106, 0.099], [0.088, 0.136], [0.052, 0.160], [0.001, 0.168]], pos = [], col = [], s = Math.sin((nod * Math.PI) / 180), c = Math.cos((nod * Math.PI) / 180);
+  const at = (i, j) => { const a = (i / n) * 6.2832, [r, h] = rows[j], w = j > 3 ? 0.0016 * Math.sin(i * 4.7 + j * 2.9) : 0.004 * Math.sin(i * 1.9), y = h + w + (j > 4 && i % 12 === 0 ? 0.010 : 0), z = Math.cos(a) * r * 1.06; return [x0 + Math.sin(a) * r * 0.92, y0 + y * c - z * s, z0 + z * c + y * s]; };
+  for (let j = 1; j < rows.length; j++) for (let i = 0; i < n; i++) {
+    const p = at(i, j - 1), q = at(i + 1, j - 1), u = at(i, j), v = at(i + 1, j), k = 0.84 + 0.34 * Math.abs(Math.sin(i * 12.9 + j * 78.2)), comb = j > 4 && (i % 12 === 0 || i % 12 === 11), t = (j === 1 || j === 4 || comb ? RIM : j < 4 && i % 7 === 2 ? RUST : IRON).map((x) => x * k); pos.push(...p, ...q, ...u, ...u, ...q, ...v); for (let m = 0; m < 6; m++) col.push(...t);
+    if (y0 && j < 4) { pos.push(...q, ...p, ...u, ...q, ...u, ...v); for (let m = 0; m < 6; m++) col.push(...IRON.map((x) => x * 0.5)); }          // from below one sees under its brim
+  }
+  return shape(pos, col);
+}
 // A leaf of paper on the ground, written on, and a fire has been at one of its corners.
 function paper(burnt) {
   const pos = [], col = [], W = 6, H = 9, at = (i, j) => { const u = i / W - 0.5, v = j / H - 0.5; return [u * 0.2, 0.004 + 0.03 * Math.max(0, u * burnt + v - 0.35) + 0.012 * Math.max(0, -u * burnt - v - 0.3) + 0.0016 * Math.sin(i * 2.1 + j * 1.3), v * 0.28]; };
@@ -169,6 +179,17 @@ const MAKE = {
     }
     return shape(pos, col);
   },
+  // the same in iron, as those who stand on walls have it: a comb from front to back, and a brim that goes down all round. On its foot; and on his head
+  kettle: () => kettle(), kettle_on: () => kettle([0, 1.678, 0.022], -5),
+  // a letter he holds by both its sides, folded twice. Between his hands: y goes from one to the other, x down, and what is written is on his side
+  letter: () => {
+    const pos = [], col = [], W = 4, H = 6, at = (i, j) => { const u = i / W - 0.5, v = j / H - 0.5; return [v * 0.19, u * 0.216, v * 0.035 + (i === W / 2 ? 0.013 : 0) + (j === H / 2 ? 0.007 : 0)]; };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const p = at(i, j), q = at(i + 1, j), u = at(i, j + 1), v = at(i + 1, j + 1), k = (i < W / 2 ? 1.06 : 0.86) * (j < H / 2 ? 1 : 0.9); pos.push(...p, ...u, ...q, ...q, ...u, ...v); for (let m = 0; m < 6; m++) col.push(...PAPER.map((x) => x * k * 1.25));
+      pos.push(...p.map((x, n) => x - (n === 2 ? 0.002 : 0)), ...q.map((x, n) => x - (n === 2 ? 0.002 : 0)), ...u.map((x, n) => x - (n === 2 ? 0.002 : 0)), ...q.map((x, n) => x - (n === 2 ? 0.002 : 0)), ...v.map((x, n) => x - (n === 2 ? 0.002 : 0)), ...u.map((x, n) => x - (n === 2 ? 0.002 : 0))); for (let m = 0; m < 6; m++) col.push(...(j % 2 ? WRITTEN : PAPER));
+    }
+    return shape(pos, col);
+  },
   // an iron cap that comes down over the neck and leaves his face open; a thin black cloth in front of somebody's face, down to his chest; a thread that goes through both his lips. In metres too, where his head is when he only stands there
   helm: () => {
     const n = 24, rows = [[1.510, 0.110], [1.548, 0.116], [1.602, 0.1205], [1.645, 0.122], [1.650, 0.1285], [1.673, 0.1285], [1.677, 0.1215], [1.712, 0.1145], [1.750, 0.0985], [1.786, 0.074], [1.814, 0.044], [1.830, 0.001]], pos = [], col = [], quad = (p, q, u, v, c) => { pos.push(...p, ...q, ...u, ...u, ...q, ...v); for (let m = 0; m < 6; m++) col.push(...c); };
@@ -229,6 +250,8 @@ export function standing(by, id, { x, y, z, k = 1, yaw = 0, foot = 0 }) {
 const LARGER = 1.75;
 // Which of these shapes something has when it lies there. What has none of its own is in a purse.
 export const looks = (t) => (t.coins ? 'coins' : t.kind === 'fire' ? 'log' : t.id === 'kindling' ? 'twigs' : MAKE[t.id] ? t.id : 'pouch');
+// What does not lie there, but stands on the ground: which shape it has, and how much larger than it is.
+export const ON_FOOT = { chapel: { id: 'kettle', k: 1.15 } };
 export function lying(by, id, x, z, yaw = 0, k = LARGER) {
   const m = new Mesh(by.shape(id), by.material), c = Math.cos(yaw) * k, s = Math.sin(yaw) * k; m.matrixAutoUpdate = false; m.name = 'small';
   m.matrix.set(s, c, 0, x, 0, 0, k, 0.05, c, -s, 0, z, 0, 0, 0, 1); m.matrixWorld.copy(m.matrix); return m;

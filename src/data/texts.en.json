@@ -3039,6 +3039,54 @@
     "sac_dents": {
       "name": "Teeth",
       "line": "A small bag of sorted teeth."
+    },
+    "bouton_corne": {
+      "name": "Horn Button",
+      "line": "A large coat button, chewed on one side."
+    },
+    "liste": {
+      "name": "List",
+      "line": "Salt, thread and candles."
+    },
+    "lettre_ouverte": {
+      "name": "Opened Letter",
+      "line": "It asks him to come home, and the rest is about the weather."
+    },
+    "portrait": {
+      "name": "Small Portrait",
+      "line": "He looks like you, but tired."
+    },
+    "bocal": {
+      "name": "Jar",
+      "line": "A glass jar, empty, with no lid."
+    },
+    "jeton_peage": {
+      "name": "Toll Token",
+      "line": "A lead token to cross a bridge."
+    },
+    "fer_cheval": {
+      "name": "Horseshoe",
+      "line": "An old worn shoe, without its nails."
+    },
+    "carte": {
+      "name": "Half a Map",
+      "line": "The half with the names is missing."
+    },
+    "carnet_bal": {
+      "name": "Dance Card",
+      "line": "Every dance in it is promised to the same name."
+    },
+    "eventail": {
+      "name": "Fan",
+      "line": "A paper fan, with two holes for the eyes."
+    },
+    "invitation": {
+      "name": "Invitation",
+      "line": "A sealed paper, inviting someone to a ball tonight."
+    },
+    "eclat_pierre": {
+      "name": "Stone Chip",
+      "line": "A piece of a statue, with the corner of an eye on it."
     }
   },
   "PIECES": {
@@ -3312,6 +3360,18 @@
     "erudit_mourant": {
       "show": "Give him the letter",
       "says": "The letter was for him. He reads it, then gives you his page and his spectacles."
+    },
+    "femme_fenetre": {
+      "show": "Show her the small portrait.",
+      "says": "That is him... He is the man from yesterday. Take his things, you may meet him on the road."
+    },
+    "garde_adosse": {
+      "show": "Show him the invitation.",
+      "says": "You are expected... They left me this key for you."
+    },
+    "garde_affale": {
+      "show": "Show him the opened letter.",
+      "says": "That is her handwriting... Keep my arms, I do not need them to go home."
     }
   },
   "VOICES": {
@@ -3642,6 +3702,500 @@
           "answers": [
             {
               "id": "manteau6_1",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "femme_fenetre": {
+      "name": "Woman at the Window",
+      "line": "A woman stands behind a broken window, with a candle beside her.",
+      "talk": [
+        {
+          "id": "fenetre1",
+          "says": "Who is there? Come into the light, I no longer see very well.",
+          "answers": [
+            {
+              "id": "fenetre1_1",
+              "text": "I am only passing by.",
+              "to": "fenetre2"
+            },
+            {
+              "id": "fenetre1_2",
+              "text": "What are you doing at this window?",
+              "to": "fenetre2"
+            }
+          ]
+        },
+        {
+          "id": "fenetre2",
+          "says": "I am waiting for somebody. He will come home by this street, but I have forgotten his face.",
+          "answers": [
+            {
+              "id": "fenetre2_1",
+              "text": "Who are you waiting for?",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre2_2",
+              "text": "How long have you been waiting?",
+              "to": "fenetre4"
+            }
+          ]
+        },
+        {
+          "id": "fenetre3",
+          "says": "My son, I think. A man knocked yesterday and I sent him away, I am afraid it was him.",
+          "answers": [
+            {
+              "id": "fenetre3_1",
+              "text": "What did he say?",
+              "to": "fenetre5"
+            },
+            {
+              "id": "fenetre3_2",
+              "text": "Your candle is burning low.",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre4",
+          "says": "I had a whole crate of candles when I began.",
+          "answers": [
+            {
+              "id": "fenetre4_1",
+              "text": "Who are you waiting for?",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre4_2",
+              "text": "This one is nearly gone.",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre5",
+          "says": "He called me mother, like all the others.",
+          "answers": [
+            {
+              "id": "fenetre5_1",
+              "text": "Your candle is burning low.",
+              "to": "fenetre6"
+            },
+            {
+              "id": "fenetre5_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "fenetre6",
+          "says": "It is you... You have lost weight.",
+          "answers": [
+            {
+              "id": "fenetre6_1",
+              "text": "Yes, it is me.",
+              "to": "fenetre_oui"
+            },
+            {
+              "id": "fenetre6_2",
+              "text": "I am not him.",
+              "to": "fenetre_non"
+            }
+          ]
+        },
+        {
+          "id": "fenetre_oui",
+          "says": "I kept your things dry for you. Do not stay in the street, they come by in the evening.",
+          "answers": []
+        },
+        {
+          "id": "fenetre_non",
+          "says": "Forgive me, it is the light. If they are looking for you, I will say you went the other way.",
+          "answers": []
+        }
+      ]
+    },
+    "garde_adosse": {
+      "name": "Weary Guard",
+      "line": "A guard leans against the wall and looks at the sky.",
+      "talk": [
+        {
+          "id": "soupe1",
+          "says": "I opened the gate to the people who were running away, they were cold.",
+          "answers": [
+            {
+              "id": "soupe1_1",
+              "text": "You did well.",
+              "to": "soupe2"
+            },
+            {
+              "id": "soupe1_2",
+              "text": "Where are they?",
+              "to": "soupe2"
+            }
+          ]
+        },
+        {
+          "id": "soupe2",
+          "says": "I settled them in the great hall. In the morning they were sitting in the same places, and they had no skin.",
+          "answers": [
+            {
+              "id": "soupe2_1",
+              "text": "Who did that to them?",
+              "to": "soupe3"
+            },
+            {
+              "id": "soupe2_2",
+              "text": "And you?",
+              "to": "soupe4"
+            }
+          ]
+        },
+        {
+          "id": "soupe3",
+          "says": "Nobody came in, I kept the gate all night.",
+          "answers": [
+            {
+              "id": "soupe3_1",
+              "text": "And you?",
+              "to": "soupe4"
+            },
+            {
+              "id": "soupe3_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "soupe4",
+          "says": "They thanked me, and they asked if there was any soup left.",
+          "answers": [
+            {
+              "id": "soupe4_1",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "releve1",
+          "says": "I was to be relieved at dawn.",
+          "answers": [
+            {
+              "id": "releve1_1",
+              "text": "Nobody came?",
+              "to": "releve2"
+            },
+            {
+              "id": "releve1_2",
+              "text": "How long have you been here?",
+              "to": "releve2"
+            }
+          ]
+        },
+        {
+          "id": "releve2",
+          "says": "He came on time, with his spear and his cloak. He had no face left, and he gave me the password.",
+          "answers": [
+            {
+              "id": "releve2_1",
+              "text": "What did you do?",
+              "to": "releve3"
+            },
+            {
+              "id": "releve2_2",
+              "text": "Are you sure it was him?",
+              "to": "releve4"
+            }
+          ]
+        },
+        {
+          "id": "releve3",
+          "says": "I gave him my place, since he had the password.",
+          "answers": [
+            {
+              "id": "releve3_1",
+              "text": "Are you sure it was him?",
+              "to": "releve4"
+            },
+            {
+              "id": "releve3_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "releve4",
+          "says": "He limped the way he always did.",
+          "answers": [
+            {
+              "id": "releve4_1",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde1",
+          "says": "We let the youngest of us down from the top of the wall on a rope, so that he could go and look.",
+          "answers": [
+            {
+              "id": "corde1_1",
+              "text": "Look at what?",
+              "to": "corde2"
+            },
+            {
+              "id": "corde1_2",
+              "text": "Did he come back up?",
+              "to": "corde3"
+            }
+          ]
+        },
+        {
+          "id": "corde2",
+          "says": "At what was left of the village.",
+          "answers": [
+            {
+              "id": "corde2_1",
+              "text": "Did he come back up?",
+              "to": "corde3"
+            },
+            {
+              "id": "corde2_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde3",
+          "says": "He shouted that all was well and that we could come down. When we pulled the rope in, there was nobody on it.",
+          "answers": [
+            {
+              "id": "corde3_1",
+              "text": "Did you go down?",
+              "to": "corde4"
+            },
+            {
+              "id": "corde3_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde4",
+          "says": "The others did. He was calling them by name.",
+          "answers": [
+            {
+              "id": "corde4_1",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "four1",
+          "says": "The baker died on the second evening, and the next day his oven was lit.",
+          "answers": [
+            {
+              "id": "four1_1",
+              "text": "Who had lit it?",
+              "to": "four2"
+            },
+            {
+              "id": "four1_2",
+              "text": "Did you go and look?",
+              "to": "four2"
+            }
+          ]
+        },
+        {
+          "id": "four2",
+          "says": "It was him. He was working with his back to the door, as usual, and he told us to wait.",
+          "answers": [
+            {
+              "id": "four2_1",
+              "text": "Did you wait?",
+              "to": "four3"
+            },
+            {
+              "id": "four2_2",
+              "text": "What was in the oven?",
+              "to": "four4"
+            }
+          ]
+        },
+        {
+          "id": "four3",
+          "says": "We had eaten nothing for three days.",
+          "answers": [
+            {
+              "id": "four3_1",
+              "text": "What was in the oven?",
+              "to": "four4"
+            },
+            {
+              "id": "four3_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "four4",
+          "says": "I did not ask him. It was warm.",
+          "answers": [
+            {
+              "id": "four4_1",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "garde_affale": {
+      "name": "Guard Who Talks to Himself",
+      "line": "A guard lies slumped against a wall, talking with his eyes shut.",
+      "talk": [
+        {
+          "id": "poterne1",
+          "says": "Nothing to report.",
+          "answers": [
+            {
+              "id": "poterne1_1",
+              "text": "Are you all right?",
+              "to": "poterne2"
+            },
+            {
+              "id": "poterne1_2",
+              "text": "What happened here?",
+              "to": "poterne2"
+            }
+          ]
+        },
+        {
+          "id": "poterne2",
+          "says": "The night is quiet. They came in by the postern, they made no noise.",
+          "answers": [
+            {
+              "id": "poterne2_1",
+              "text": "Who came in?",
+              "to": "poterne3"
+            },
+            {
+              "id": "poterne2_2",
+              "text": "Can you hear me?",
+              "to": "poterne3"
+            }
+          ]
+        },
+        {
+          "id": "poterne3",
+          "says": "I saw their faces on the ground, laid out along the wall. Nothing to report.",
+          "answers": [
+            {
+              "id": "poterne3_1",
+              "text": "Whose faces?",
+              "to": "poterne4"
+            },
+            {
+              "id": "poterne3_2",
+              "text": "Get up.",
+              "to": "poterne4"
+            }
+          ]
+        },
+        {
+          "id": "poterne4",
+          "says": "I am relieved at dawn.",
+          "answers": [
+            {
+              "id": "poterne4_1",
+              "text": "Dawn has passed.",
+              "to": "poterne5"
+            },
+            {
+              "id": "poterne4_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "poterne5",
+          "says": "Nothing to report.",
+          "answers": [
+            {
+              "id": "poterne5_1",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "volets1",
+          "says": "The shutters, the bar, the candle.",
+          "answers": [
+            {
+              "id": "volets1_1",
+              "text": "What are you saying?",
+              "to": "volets2"
+            },
+            {
+              "id": "volets1_2",
+              "text": "Are you hurt?",
+              "to": "volets2"
+            }
+          ]
+        },
+        {
+          "id": "volets2",
+          "says": "I locked up everything, and the boy was asleep above the kitchens.",
+          "answers": [
+            {
+              "id": "volets2_1",
+              "text": "What boy?",
+              "to": "volets3"
+            },
+            {
+              "id": "volets2_2",
+              "text": "Look at me.",
+              "to": "volets3"
+            }
+          ]
+        },
+        {
+          "id": "volets3",
+          "says": "A man came down with the boy’s coat on his shoulders.",
+          "answers": [
+            {
+              "id": "volets3_1",
+              "text": "What did you do?",
+              "to": "volets4"
+            },
+            {
+              "id": "volets3_2",
+              "text": "Can you hear me?",
+              "to": "volets4"
+            }
+          ]
+        },
+        {
+          "id": "volets4",
+          "says": "The shutters, the bar, the candle.",
+          "answers": [
+            {
+              "id": "volets4_1",
               "text": "Leave.",
               "to": "end"
             }

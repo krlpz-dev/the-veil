@@ -67,6 +67,7 @@ LANDS = {
             'houses': (2, 2, ['cottage', 'cottage_burnt', 'roof_down', 'chimney']),
             'doors': (1, 1, ['door_barred']),
             'well': (2, 1, ['well_deep', 'well_front']),              # the well of env_sprites.py, and its near side alone: somebody can stand between the two
+            'window_front': (1, 1, ['window_front']), 'window_room': (1, 1, ['window_room']),      # a small house seen from the front, the panes of its window cut out, and the wall one sees through them
         },
         items={
             'timbers': dict(w=2.5, a=(.5, .66), m='wood', lum=.2, sat=.6, cut=4, solid=.75, cast=.35, h=.9),
@@ -88,6 +89,8 @@ LANDS = {
             'door_barred': dict(w=1.85, a=(.5, 1), m='wood', lum=.25, sat=.6, cut=3, solid=0, cast=0, h=2.2, hang=True),
             'well_deep': dict(w=1.85, a=(.42, .5054), m='stone', lum=.27, sat=.65, cut=4, solid=0, cast=0, h=.6),
             'well_front': dict(w=1.8306, a=(.4192, .8667), m='stone', lum=.2904, sat=.65, cut=4, solid=0, cast=0, h=.6),
+            'window_front': dict(w=4.085, a=(.59, .985), m='wood', lum=.22, sat=.6, cut=0, solid=0, cast=.2, h=3.0),
+            'window_room': dict(w=1.68, a=(.5, 1), m='stone', lum=.13, sat=.5, cut=0, solid=0, cast=0, h=1.1, hang=True),
         }),
     'falaises': dict(
         tiles={'sea': dict(of='sea', period=512, lum=.34, sat=.4, contrast=1.25)},

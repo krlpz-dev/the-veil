@@ -14,7 +14,7 @@ import { APART as SPACED, CHANCE, DOORS, KINDS, MOST, WIDE } from '../data/dunge
 import { below } from './donjon.js';
 import { ASKED, GATES, QUESTS } from '../data/quests.js';
 import { SIGNS, shown } from '../data/signs.js';
-import { EVENT, FIRST as OPENS, PLACES, ROAD, SIGN, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
+import { EVENT, FIRST as OPENS, FURTHER, PLACES, ROAD, SIGN, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
@@ -118,7 +118,8 @@ function strangers(steps, r, only, meta, from = 0) {
   const { n, meet, met } = meta.road || ROAD;
   if (only) { for (const q of steps.flat()) if (suits(q, only)) q.meet = only; return; }
   const all = Object.keys(MEETS).filter((key) => MEETS[key].lands.length && !(n < MEETS[key].late) && longAgo(meta, 'meet.' + key, 1) && (MEETS[key].calm || r.chance(ALSO))), fresh = all.filter((key) => !met.includes(key)), old = comesBack(met, (key) => MEETS[key].dear).filter((key) => all.includes(key)), wants = isNew(met.length, r) ? [fresh, old] : [old, fresh];
-  for (let i = Math.max(FIRST, from, meet - n); i < steps.length - 2; i++) for (const l of wants) {
+  const last = steps.length - 2, begins = Math.max(FIRST, from, meet - n), draws = []; if (wants[0] === fresh) for (let i = begins; i < Math.min(last, begins + FURTHER); i++) draws.push([i, fresh]); for (let i = begins; i < last; i++) for (const l of wants) draws.push([i, l]);
+  for (const [i, l] of draws) {
     const some = l.filter((key) => steps[i].some((q) => suits(q, key))).map((key) => [key, (MEETS[key].dear ? 2 : 1) / MEETS[key].lands.length ** 2]); if (!some.length) continue;
     let v = r.next() * some.reduce((a, e) => a + e[1], 0); const [key] = some.find((e) => (v -= e[1]) <= 0) || some[0]; for (const q of steps[i]) if (suits(q, key)) q.meet = key; return;
   }

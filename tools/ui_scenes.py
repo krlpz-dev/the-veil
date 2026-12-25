@@ -156,6 +156,8 @@ RAW |= {
        'dame_escalier': dict(src='vues/dame_escalier_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
        'dame_seuil': dict(src='vues/dame_seuil_1.png', cap=[(ALL, 0.86)], tone=(1.22, 0.9, 0.92)),
 }
+RAW |= {n: dict(src=f, crop=[.19, .115, .66, .66], tone=(.84, .9, .88)) for n, f in (('pane', 'pane_1.png'), ('pane_low', 'pane_low.png'), ('pane_gives', 'pane_gives.png'))}
+RAW |= {n: dict(src=f'{n}.png', crop=c, cap=[(ALL, .84)], tone=(.88, .95, .84)) for n, c in (('weary', [.064, .03, .86, .86]), ('slump', [.02, .03, .96, .96]), ('slump_read', [.02, .03, .96, .96]))}
 # The corrupted jewels (src/data/jewels.js)
 RAW |= {i: dict(src=f'jewel_{i}.png', cap=[(ALL, .78)], tone=(.86, .95, .86), **({'less': LESS[i]} if i in LESS else {})) for i in ('bandeau', 'pendant', 'epingle', 'perles', 'medaillon', 'pendentif', 'camee', 'sceau', 'bracelet', 'fibule', 'chapelet')}
 soft = lambda a, s: cv2.GaussianBlur(np.asarray(a, np.float32), (0, 0), s)

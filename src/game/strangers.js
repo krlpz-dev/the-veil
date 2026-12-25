@@ -1,6 +1,5 @@
 import { Mesh } from 'three';
 import { LULLS, NUDGE, poses } from '../anim/beside.js';
-import { twin } from '../anim/flesh.js';
 import { qarc, qmul, qrot } from '../anim/flat.js';
 import { J } from '../anim/skeleton.js';
 import { villager } from '../data/wear.js';
@@ -10,9 +9,11 @@ import { Burier } from './burier.js';
 import { Copyist } from './copyist.js';
 import { Stayer } from './stayer.js';
 import { Teller } from './teller.js';
-import { Candle, Lit, Someone, hands, leaf, none, onHead, wears } from './someone.js';
+import { Waiting } from './pane.js';
+import { Candle, Lit, Someone, Upright, fist, hands, leaf, none, onHead, wears } from './someone.js';
 import { offer } from './loot.js';
 import { Coach, Glass, Walled } from './shut.js';
+import { Leaning, Murmurer } from './spent.js';
 import { thing } from './things.js';
 
 // Each of those one meets (src/data/meets.js): what there is of him in the place, how he passes the time, and what happens there once he has been answered.
@@ -24,7 +25,7 @@ import { thing } from './things.js';
 //   page()            what his page has that the others have not: ways, which answers there are for whoever has not everything; price, how many coins an answer costs; what the painting needs to know (src/ui/meet.js)
 //   stays(how)        this answer changes nothing: he waits, and one can come back to him
 //   gets()            whoever speaks has been given what he knows (`knows`, src/data/meets.js), by him or by one of the others        *gives()  what he hands over for it, once the page has gone out. Those who do not speak are answered with 'shows'
-//   hears(id)         he says this now, to him or to one of the others (VOICES). True when something about him is not as it was afterwards
+//   hears(id)         he says this now, to him or to one of the others (VOICES). True when something about him is not as it was afterwards        owes    with this he has something for whoever has made him say it: *gives()
 //   not(ctx)          (static) he is not there at all for somebody who has this already
 const PALE = 0.53, RING = 0.47, FROM = 12, GLINTS = [1.5, 2.3], SINKS = 1.7, DEEP = 0.68;     // the scale of the hand (its picture is twice too large); metres: how high the ring is, from where one sees it shine, or a blade; seconds between two glints; how long it takes to go down, and how far
 const RAGS = { hair: 'hair_mane', beard: 'beard_long', top: 'shirt', legs: 'rags', cape: null, dyes: { hair: [0.62, 0.58, 0.54], skin: [0.95, 0.9, 0.86], shirt: [0.86, 0.8, 0.72], legs: [0.78, 0.73, 0.68] } };
@@ -137,7 +138,7 @@ const GUARD = { hair: null, beard: 'beard', top: 'coat', legs: 'boots', cape: 'm
 const NOBLE = { hair: null, beard: null, top: 'coat', legs: 'boots', cape: 'hood', black: true, dyes: { skin: [0.05, 0.05, 0.06], top: [0.17, 0.175, 0.2], feet: [0.2, 0.2, 0.23] } };
 const BURNT = { hair: 'hair_ring', beard: 'beard_long', top: 'shirt', legs: 'hose', cape: 'mantle', dyes: { hair: [4.6, 6.8, 10.5], skin: [1, 0.93, 0.86], shirt: [0.115, 0.085, 0.066], legs: [0.36, 0.32, 0.3], cape: [0.52, 0.42, 0.34] } };
 const YOUNG = { hair: 'hair_short', beard: null, top: 'shirt', legs: 'hose', cape: null, dyes: { hair: [0.6, 0.54, 0.5], skin: [1.4, 1.46, 1.55], shirt: [1.12, 1.07, 0.99], legs: [0.62, 0.58, 0.55] } };
-const FOOT = [-0.36, 0.17], BUTT = 0.79, FALLS = 2.6, EDGE = { joint: 'RightHand', c: 0, r: 5, at: [0, 0.07, 0.02] };      // where the spear stands on the ground, from the middle of him; metres from its butt to the middle of its haft; seconds he takes to lie still; which point of his cloak the noble has in his hand
+const FOOT = [-0.36, 0.17], FALLS = 2.6, EDGE = { joint: 'RightHand', c: 0, r: 5, at: [0, 0.07, 0.02] };      // where the spear stands on the ground, from the middle of him; seconds he takes to lie still; which point of his cloak the noble has in his hand
 const RUNS = 2.7, CRIES = 0.7, SMALL = 0.74, ABOVE = 0.055;                    // metres a second; seconds after which somebody has heard; the flame that nothing holds: how large, and how far above his hands
 
 // A soldier who has died on his feet. Only his spear keeps him up.
@@ -145,15 +146,10 @@ export class Guard extends Someone {
   static not = ({ things }) => things.has('lance');
   constructor(me) { super(me, GUARD, null, 'leans_out'); this.high = 1.35; this.kneels = false; this.dry = true; }
   get makes() { return 'leans'; }
-  has(b) {
-    this.binds = wears(b, 'helm'); const { weapons: w } = b, g = w?.meshes?.lance; if (!g || !b.material) return; const m = w.material; this.spear = new Mesh(g, twin(typeof m === 'function' ? m('lance') : m)); this.spear.matrixAutoUpdate = false; this.spear.frustumCulled = false; b.group.add(this.spear);
-  }
+  has(b) { this.binds = wears(b, 'helm'); this.spear = new Upright(b); }
   // It stands on the ground, and goes through his fist.
-  after() {
-    const b = this.body; if (!b) return; this.binds?.(); if (!this.spear) return; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), h = J.RightHand, g = b.asset.grip.R.pos, x = b.x + FOOT[0] * c + FOOT[1] * s, z = b.z - FOOT[0] * s + FOOT[1] * c;
-    qrot(P, 0, b.quat, h * 4, g[0], g[1], g[2]); const dx = P[0] + b.pos[h * 3] - x, dy = P[1] + b.pos[h * 3 + 1], dz = P[2] + b.pos[h * 3 + 2] - z, l = Math.hypot(dx, dy, dz) || 1; qarc(Q, 0, 0, 1, 0, dx / l, dy / l, dz / l); P[0] = x + (dx / l) * BUTT; P[1] = (dy / l) * BUTT; P[2] = z + (dz / l) * BUTT; b.carry(this.spear, P, Q);
-  }
-  unhands() { const { body: b, spear: s } = this; if (s) { b.group.remove(s); s.material.dispose(); this.spear = null; } }
+  after() { const b = this.body; if (!b) return; this.binds?.(); this.spear?.stands(...FOOT, fist(P, b)); }
+  unhands() { this.spear?.remove(); this.spear = null; }
   lives() {}
   turns(how) {
     const { run } = this.me, b = this.body; this.here = false; if (how === 'no') { this.holds('leans_kept'); run.boons.guards(); return; } if (!b) return; this.unhands(); this.me.frees(); this.dead = true; const s = Math.sin(b.yaw), c = Math.cos(b.yaw); b.die({ x: s * 0.4 - c * 0.7, y: 0, z: c * 0.4 + s * 0.7 }, 0.35, { x: b.x, y: 1.2, z: b.z }); run.co.run(this.falls(run));
@@ -452,5 +448,5 @@ export class Ring {
   dispose() { this.drops(); }
 }
 
-export const STRANGERS = { chien_garde: Master, anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, oiseau_main: Bearer, osselets: Players,
+export const STRANGERS = { chien_garde: Master, anneau: Hand, dague: Giver, compteur: Counter, porte: Keeper, femme_fenetre: Waiting, aveugle: Scholar, manteau: Father, soldat_debout: Guard, noble_cape: Noble, moine_brule: Burnt, bouche_cousue: Sewn, bougies_corps: Wake, garde_adosse: Leaning, garde_affale: Murmurer, oiseau_main: Bearer, osselets: Players,
   homme_racines: Rooted, cocher: Coach, miroir_voile: Glass, porte_qui_frappe: Walled, couturiere: Seamstress, nourrice: Nurse, anneau_oeil: Ring, dernier_fossoyeur: Burier, compte_vivants: Teller, erudit_mourant: Copyist, deux_tasses: Stayer };

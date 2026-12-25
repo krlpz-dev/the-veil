@@ -34,6 +34,7 @@
 //   patter  a few rats who run on stone, all of their nails                      squeak  one of them says something to the others
 //   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
 //   counts  under the ground, further on, somebody says one number after the other: one hears that he counts, never how far he has got
+//   murmur  a man who talks to himself: one hears that he says something, never what
 const IRON = [[392, 0.8, 0.05], [731, 1, 0.04], [1180, 0.8, 0.028], [2040, 0.5, 0.016], [3350, 0.25, 0.009]];
 const STEEL = [[1980, 0.5, 0.045], [3270, 0.9, 0.032], [4840, 0.7, 0.02], [6900, 0.4, 0.011]], POT = [[1, 1, 0.13], [2.32, 0.62, 0.09], [4.25, 0.4, 0.05], [6.6, 0.2, 0.025]],
   BOARD = [[104, 1, 0.035], [212, 0.8, 0.026], [388, 0.55, 0.018], [760, 0.3, 0.011]], HINGE = [[430, 0.5, 0.02], [905, 0.8, 0.016], [1510, 0.7, 0.012], [2480, 0.45, 0.008]], COIN = [[1, 1, 0.09], [1.52, 0.7, 0.065], [2.31, 0.5, 0.045], [3.07, 0.28, 0.03]], THROAT = [[290, 1, 0.022], [640, 0.5, 0.014], [1180, 0.2, 0.01]],
@@ -41,6 +42,7 @@ const STEEL = [[1980, 0.5, 0.045], [3270, 0.9, 0.032], [4840, 0.7, 0.02], [6900,
 
 const NAIL = [[1750, 0.7, 0.0035], [3180, 1, 0.0026], [5350, 0.6, 0.0018]];
 const SOLE = [[118, 1, 0.026], [236, 0.75, 0.017], [512, 0.62, 0.010], [1130, 0.4, 0.005]];
+const MOUTHS = [[[560, 1, 0.0042], [1010, 0.62, 0.0032], [2380, 0.16, 0.002]], [[330, 1, 0.006], [880, 0.5, 0.0036], [2240, 0.08, 0.002]], [[290, 1, 0.007], [2050, 0.3, 0.0024], [2700, 0.16, 0.002]], [[450, 1, 0.005], [1720, 0.42, 0.0026], [2480, 0.18, 0.002]], [[660, 1, 0.004], [1120, 0.7, 0.003], [2500, 0.14, 0.002]]];      // what a mouth makes of a man's voice
 
 function ring(x, sr, out, modes, gain = 1, at = 0) {
   for (const [f, a, len] of modes) {
@@ -319,7 +321,7 @@ const MAKE = {
   },
   // Low, always at the same pace, and each number falls a little. What comes back from the stone is louder than he is.
   counts(d, dur, sr, rnd) {
-    const own = 0.96 + rnd() * 0.08, MOUTHS = [[[560, 1, 0.0042], [1010, 0.62, 0.0032], [2380, 0.16, 0.002]], [[330, 1, 0.006], [880, 0.5, 0.0036], [2240, 0.08, 0.002]], [[290, 1, 0.007], [2050, 0.3, 0.0024], [2700, 0.16, 0.002]], [[450, 1, 0.005], [1720, 0.42, 0.0026], [2480, 0.18, 0.002]], [[660, 1, 0.004], [1120, 0.7, 0.003], [2500, 0.14, 0.002]]];
+    const own = 0.96 + rnd() * 0.08;
     let was = -1; for (let t = 0.05; t < dur - 1.1; t += 0.86 * (0.97 + rnd() * 0.06)) {
       const two = rnd() < 0.35; let at = t; for (let i = 0; i < (two ? 2 : 1); i++) {
         let v = (rnd() * MOUTHS.length) | 0; if (v === was) v = (v + 1) % MOUTHS.length; was = v; const len = two ? 0.16 + i * 0.05 : 0.27 + rnd() * 0.07, a = Math.round(at * sr), hz = (i ? 97 : 108) * own * (0.985 + rnd() * 0.03);
@@ -329,6 +331,17 @@ const MAKE = {
     const x = Float32Array.from(d), n = d.length, wet = new Float32Array(n); for (const [s, g] of [[0.0497, 0.80], [0.0571, 0.785], [0.0673, 0.765], [0.0743, 0.75]]) { const m = Math.round(s * sr), b = new Float32Array(m); let low = 0; for (let i = 0, j = 0; i < n; i++, j = j + 1 === m ? 0 : j + 1) { const y = b[j]; low += (y - low) * 0.42; b[j] = x[i] + low * g; wet[i] += y * 0.25; } }
     for (const s of [0.0113, 0.0037]) { const m = Math.round(s * sr), b = new Float32Array(m); for (let i = 0, j = 0; i < n; i++, j = j + 1 === m ? 0 : j + 1) { const y = b[j] - 0.6 * wet[i]; b[j] = wet[i] + 0.6 * y; wet[i] = y; } }
     let y = 0; for (let i = 0; i < n; i++) { y += (x[i] * 0.34 + wet[i] - y) * 0.52; d[i] = y; }
+  },
+  // A few syllables that run into each other, lower and lower, and he stops as if he had been answered.
+  murmur(d, dur, sr, rnd) {
+    const own = 0.95 + rnd() * 0.1; let was = -1, t = 0.03; while (t < dur - 0.5) {
+      const n = 4 + ((rnd() * 5) | 0); for (let i = 0; i < n && t < dur - 0.32; i++) {
+        let v = (rnd() * MOUTHS.length) | 0; if (v === was) v = (v + 1) % MOUTHS.length; was = v; const last = i === n - 1, len = last ? 0.19 + rnd() * 0.08 : 0.08 + rnd() * 0.07, a = Math.round(t * sr), hz = (108 - 17 * (i / n) + (rnd() - 0.5) * 9) * own, g = last ? 0.62 : 0.7 + rnd() * 0.4;
+        rub(d, a, Math.round(0.028 * sr), sr, 900, 3000, 14, (k) => 0.22 * (1 - k), rnd); croak(d, a + Math.round(0.011 * sr), Math.round(len * sr), sr, (k) => hz * (1.03 - 0.09 * k), (k) => g * Math.min(1, k * 7) * (1 - k) ** 0.6, MOUTHS[v], 0.9, rnd); t += len + 0.015 + rnd() * 0.03;
+      }
+      t += 0.32 + rnd() * 0.75;
+    }
+    let y = 0; for (let i = 0; i < d.length; i++) { y += (d[i] - y) * 0.6; d[i] = y; }
   },
   rope(d, dur, sr, rnd) { const f = 0.9 + rnd() * 0.2; croak(d, 0, Math.round(dur * sr), sr, (k) => 19 + 24 * Math.sin(Math.PI * Math.min(1, k * 1.2)), (k) => hump(0.7)(k), [[395 * f, 1, 0.008], [810 * f, 0.9, 0.005], [1460 * f, 0.5, 0.003]], 1.1, rnd); },
   strain(d, dur, sr, rnd) { const f = 0.85 + rnd() * 0.25; croak(d, 0, Math.round(dur * sr), sr, (k) => 13 + 30 * Math.sin(Math.PI * Math.min(1, k * 1.15)) ** 1.5, (k) => hump(0.6)(k), [[236 * f, 0.45, 0.011], [515 * f, 1, 0.009], [985 * f, 1, 0.006], [2080 * f, 0.7, 0.003]], 0.9, rnd); },

@@ -9,7 +9,8 @@ from PIL import Image
 from ui_worn import HOLLOW, WEAR, things
 
 FOUND = ['lunettes']                                                  # objets/<name>.png
-POCKET = ['dent_or', 'morceau_corde', 'mortier_sec', 'brique_mot', 'sel', 'plume_blanche', 'fleur_sechee', 'osselet', 'ficelle', 'semelles', 'coquillage', 'sac_dents']      # the same: their page is in large/
+POCKET = ['dent_or', 'morceau_corde', 'mortier_sec', 'brique_mot', 'sel', 'plume_blanche', 'fleur_sechee', 'osselet', 'ficelle', 'semelles', 'coquillage', 'sac_dents',
+          'bouton_corne', 'liste', 'lettre_ouverte', 'portrait', 'bocal', 'jeton_peage', 'fer_cheval', 'carte', 'carnet_bal', 'eventail', 'invitation', 'eclat_pierre']      # the same: their page is in large/
 WEAR += POCKET; HOLLOW.add('ficelle')
 
 
