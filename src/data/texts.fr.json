@@ -44,7 +44,7 @@
     "swap": "Ceci prend la place de : {name}.",
     "bag": "Votre sac est plein, touchez-le pour faire de la place.",
     "look": "Regarder",
-    "turn": "Se détourner",
+    "turn": "Touchez l’écran pour tourner le jeu.",
     "sound": "Son",
     "silence": "Silence",
     "full": "Il n’y a plus de place.",
@@ -52,7 +52,6 @@
     "never": "Vous devez garder une arme en main.",
     "ground": "Il n’y a pas la place pour un feu ici.",
     "vibration": "Vibration",
-    "turn": "Touchez l’écran pour tourner le jeu.",
     "refuses": "Votre appareil ne peut pas afficher le jeu."
   },
   "BODY": {
@@ -1930,7 +1929,7 @@
     "misericorde": {
       "name": "Miséricorde",
       "line": "Une lame étroite, pour achever les blessés à travers leur armure.",
-      "effect": "Elle se glisse entre les plaques, et ses coups critiques sont terribles."
+      "effect": "Elle se glisse entre les plaques, et ses coups critiques sont bien plus forts."
     },
     "messer": {
       "name": "Messer",
@@ -2280,27 +2279,27 @@
     },
     "resille": {
       "name": "Résille de perles",
-      "line": "Un filet de fil d’or où il ne manque qu’une perle.",
+      "line": "Un filet de fil d’or garni de petites perles.",
       "effect": "Les remèdes vous soignent mieux."
     },
     "creole": {
       "name": "Boucle d’oreille en or",
-      "line": "Un anneau d’or, gardé pour payer un enterrement.",
+      "line": "Un simple anneau d’or.",
       "effect": "Les morts ont plus de pièces sur eux."
     },
     "plomb": {
       "name": "Médaille de plomb",
-      "line": "Un saint au visage effacé par le pouce.",
+      "line": "Un saint au visage presque effacé.",
       "effect": "Les blessures vous prennent un peu moins de vie."
     },
     "dents": {
       "name": "Collier de dents",
-      "line": "Des dents de loup, et quelques autres.",
+      "line": "Des dents de loup percées et enfilées sur un cordon.",
       "effect": "Vos coups sont un peu plus forts."
     },
     "sifflet": {
-      "name": "Sifflet d’os",
-      "line": "Taillé dans un os d’oiseau. On n’entend rien quand on souffle.",
+      "name": "Sifflet en os d’oiseau",
+      "line": "Il ne fait aucun bruit quand on souffle dedans.",
       "effect": "La traque met un peu plus de temps à vous trouver."
     },
     "gorgerin": {
@@ -2325,7 +2324,7 @@
     },
     "saphir": {
       "name": "Pendentif de saphir",
-      "line": "Une pierre d’un bleu profond, froide au réveil.",
+      "line": "Une pierre d’un bleu profond.",
       "effect": "Vous reprenez votre souffle plus vite."
     },
     "osselets": {
@@ -2360,7 +2359,7 @@
     },
     "jais": {
       "name": "Bague de jais",
-      "line": "Une pierre noire et mate, qui ne renvoie aucune lumière.",
+      "line": "Une pierre noire et mate qui ne renvoie aucune lumière.",
       "effect": "Les ennemis vous remarquent de moins loin."
     },
     "argentier": {
@@ -2370,7 +2369,7 @@
     },
     "bourse": {
       "name": "Bourse de cuir",
-      "line": "Son cordon a été coupé, puis renoué.",
+      "line": "Une petite bourse au cordon renoué.",
       "effect": "Les morts ont un peu plus de pièces sur eux."
     },
     "besace": {
@@ -2415,7 +2414,7 @@
     },
     "profondeurs": {
       "name": "Sel des profondeurs",
-      "line": "Un bloc de sel noir, remonté d’un puits sans fond.",
+      "line": "Un bloc de sel noir remonté d’un puits très profond.",
       "effect": "Hors des combats, votre vie remonte lentement jusqu’à la moitié."
     },
     "clef": {
@@ -2650,7 +2649,7 @@
     },
     "guetres": {
       "name": "Guêtres de cuir",
-      "line": "Elles ont appartenu à un berger.",
+      "line": "Un cuir épais qui couvre les mollets.",
       "effect": "Elles protègent un peu les jambes."
     },
     "cavalier": {
@@ -2674,7 +2673,7 @@
       "effect": "Les ennemis vous remarquent d’un peu moins loin."
     },
     "acier": {
-      "name": "Jambes de la garde",
+      "name": "Jambières de la garde",
       "line": "Des plaques d’acier par-dessus la maille.",
       "effect": "Rien ne protège mieux les jambes, mais elles sont lourdes."
     },
@@ -2695,7 +2694,7 @@
     },
     "laine": {
       "name": "Cape de laine",
-      "line": "Une laine épaisse, qui sent encore le mouton.",
+      "line": "Une laine épaisse qui sent encore le mouton.",
       "effect": "Elle protège un peu la poitrine."
     },
     "capuchon": {
@@ -2720,7 +2719,7 @@
     },
     "veneur": {
       "name": "Capuche de veneur",
-      "line": "Celle d’un homme qui passait ses nuits à l’affût.",
+      "line": "Une capuche sombre faite pour l’affût.",
       "effect": "Vos coups sont plus forts sur ceux qui ne vous ont pas vu."
     },
     "zibeline": {
@@ -2730,7 +2729,7 @@
     },
     "deuil": {
       "name": "Manteau de deuil",
-      "line": "Un drap noir, porté pour quelqu’un qu’on a oublié.",
+      "line": "Un long drap noir porté aux enterrements.",
       "effect": "Votre esprit s’use un peu plus lentement."
     },
     "linceul": {

@@ -44,7 +44,7 @@
     "swap": "It takes the place of your {name}.",
     "bag": "Your bag is full, touch it to make room.",
     "look": "Look",
-    "turn": "Turn away",
+    "turn": "Touch the screen to turn the game.",
     "sound": "Sound",
     "silence": "Silence",
     "full": "There is no room left.",
@@ -52,7 +52,6 @@
     "never": "You must keep a weapon in hand.",
     "ground": "There is no room for a fire here.",
     "vibration": "Vibration",
-    "turn": "Touch the screen to turn the game.",
     "refuses": "Your device cannot show the game."
   },
   "BODY": {
@@ -2094,7 +2093,7 @@
     "misericorde": {
       "name": "Misericord",
       "line": "A narrow blade, for finishing the wounded through their armour.",
-      "effect": "It slips between the plates, and its critical hits are terrible."
+      "effect": "It slips between the plates, and its critical hits are much stronger."
     },
     "messer": {
       "name": "Messer",
@@ -2444,27 +2443,27 @@
     },
     "resille": {
       "name": "Pearl Net",
-      "line": "A net of gold thread missing a single pearl.",
+      "line": "A net of gold thread set with small pearls.",
       "effect": "Remedies heal you better."
     },
     "creole": {
       "name": "Gold Earring",
-      "line": "A gold ring, kept to pay for a burial.",
+      "line": "A plain gold ring.",
       "effect": "The dead have more coins on them."
     },
     "plomb": {
       "name": "Lead Medal",
-      "line": "A saint whose face was worn away by a thumb.",
+      "line": "A saint whose face is almost worn away.",
       "effect": "Wounds take a little less life from you."
     },
     "dents": {
       "name": "Tooth Necklace",
-      "line": "Wolf’s teeth, and a few others.",
+      "line": "Wolf’s teeth, pierced and strung on a cord.",
       "effect": "Your blows are a little stronger."
     },
     "sifflet": {
-      "name": "Bone Whistle",
-      "line": "Carved from a bird’s bone. Blowing it makes no sound.",
+      "name": "Bird-Bone Whistle",
+      "line": "It makes no sound when it is blown.",
       "effect": "The hunt takes a little longer to find you."
     },
     "gorgerin": {
@@ -2489,7 +2488,7 @@
     },
     "saphir": {
       "name": "Sapphire Pendant",
-      "line": "A deep blue stone, cold in the morning.",
+      "line": "A deep blue stone.",
       "effect": "You catch your breath faster."
     },
     "osselets": {
@@ -2534,7 +2533,7 @@
     },
     "bourse": {
       "name": "Leather Purse",
-      "line": "Its string was cut, then tied again.",
+      "line": "A small purse with a mended string.",
       "effect": "The dead have a few more coins on them."
     },
     "besace": {
@@ -2579,7 +2578,7 @@
     },
     "profondeurs": {
       "name": "Salt of the Deep",
-      "line": "A block of black salt, raised from a bottomless well.",
+      "line": "A block of black salt, raised from a very deep well.",
       "effect": "Out of combat, your life slowly climbs back to half."
     },
     "clef": {
@@ -2814,7 +2813,7 @@
     },
     "guetres": {
       "name": "Leather Gaiters",
-      "line": "They belonged to a shepherd.",
+      "line": "Thick leather that covers the calves.",
       "effect": "They protect the legs a little."
     },
     "cavalier": {
@@ -2838,7 +2837,7 @@
       "effect": "Enemies notice you from a little less far."
     },
     "acier": {
-      "name": "Guard’s Legs",
+      "name": "Guard’s Greaves",
       "line": "Steel plates over mail.",
       "effect": "Nothing protects the legs better, but they are heavy."
     },
@@ -2884,7 +2883,7 @@
     },
     "veneur": {
       "name": "Huntsman’s Hood",
-      "line": "It belonged to a man who spent his nights lying in wait.",
+      "line": "A dark hood made for lying in wait.",
       "effect": "Your blows are stronger on those who have not seen you."
     },
     "zibeline": {
@@ -2894,7 +2893,7 @@
     },
     "deuil": {
       "name": "Mourning Cloak",
-      "line": "Black cloth, worn for somebody since forgotten.",
+      "line": "A long black cloth worn at burials.",
       "effect": "Your mind wears away a little more slowly."
     },
     "linceul": {
