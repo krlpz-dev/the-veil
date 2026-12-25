@@ -36,7 +36,7 @@ ${SHORE_GLSL}`;
 const MOVES = /* glsl */`
   vec2 p = vPos.xz; float t = uTime; vec4 n0 = texture(uNoise, p * 0.31 + 0.17); float d = shore(p) + (n0.r - 0.5) * 0.16 + sin(t * 0.55 + p.x * 0.8) * 0.012; if (d > 0.10) discard;
   // two slow swells that cross, and the rings
-  vec2 a = texture(uNoise, p * vec2(0.085, 0.16) + vec2(t * 0.0065, t * 0.0040)).rg - 0.5, b = texture(uNoise, p * vec2(0.23, 0.41) + vec2(-t * 0.011, t * 0.008)).gb - 0.5; vec2 s = (a * 0.7 + b * 0.5) * 0.10; float crest = 0.0;
+  vec2 a = texture(uNoise, p * ${FINE ? 'vec2(0.085, 0.075)' : 'vec2(0.085, 0.16)'} + vec2(t * 0.0065, t * 0.0040)).rg - 0.5, b = texture(uNoise, p * ${FINE ? 'vec2(0.23, 0.20)' : 'vec2(0.23, 0.41)'} + vec2(-t * 0.011, t * 0.008)).gb - 0.5; vec2 s = (a * 0.7 + b * 0.5) * 0.10; float crest = 0.0;
   for (int i = 0; i < ${RINGS}; i++) {
     vec4 q = uRing[i]; if (q.w <= 0.0 || q.z > 9.0) continue; vec2 r = p - q.xy; float l = max(length(r), 0.02), back = q.z * 0.62 - l;
     float w = q.w * smoothstep(-0.03, 0.10, back) * exp(-max(back, 0.0) * 0.9 - q.z * 0.42) / (1.0 + l * 0.35); float v = sin(back * 17.0) * w; s += r / l * v * 0.16; crest += max(v, 0.0);
@@ -77,7 +77,7 @@ ${MOVES}
   r *= uPane.z / w;
   // What fires lay on it by themselves: the crest of a ring, the thread of light along the shore.
   // And the path of a flame, broken by the swell, a long way towards us.
-  vec3 lit = vec3(0.0), path = vec3(0.0); float torn = smoothstep(0.48, 0.74, texture(uNoise, vec2(p.x * 0.34 + s.x * 1.5, p.y * 0.92 - t * 0.016)).g) * smoothstep(0.30, 0.62, texture(uNoise, vec2(p.x * 0.12 + 0.4, p.y * 0.31 + t * 0.007)).r);
+  vec3 lit = vec3(0.0), path = vec3(0.0); float torn = smoothstep(0.48, 0.74, texture(uNoise, vec2(p.x * 0.34 + s.x * 1.5, p.y * 0.92 - t * 0.016)).g) * smoothstep(0.30, 0.62, texture(uNoise, vec2(p.x * 0.12 + 0.4, p.y * 0.31 + t * 0.007)).r);${FINE ? ' torn = 0.22 + torn * 0.30;' : ''}
   for (int i = 0; i < FIRES; i++) {
     vec4 f = uFirePos[i]; if (f.w <= 0.0) continue; lit += uFireCol[i] * pow(max(1.0 - distance(p, f.xz) / (f.w * 1.25), 0.0), 2.0);
     vec2 q = p - f.xz + s * vec2(2.4, 1.0); float w = 0.08 + max(q.y, 0.0) * 0.040; path += uFireCol[i] * exp(-q.x * q.x / (w * w)) * smoothstep(1.0, 2.0, q.y) * exp(-max(q.y - 1.6, 0.0) * 0.55);
@@ -100,7 +100,7 @@ ${MOVES}
   for (int i = -2; i <= 2; i++) { float k = float(i), g = exp(-k * k * 0.32); r += texture(uGlass, on + vec2(s.x * k * 0.012, k * soft)) * g; w += g; }
   r *= uPane.z / w; vec3 seen = r.rgb / max(r.a, 0.02); seen = -log(1.0 - min(seen * seen * (0.55 + 0.45 * seen), 0.96)) / 1.12;         // back to light
   // the sky: no more than a little less black between the trees
-  vec2 q = vec2((at.x - 0.5) * uPane.y / uPane.x, at.y - 0.5) + vec2(s.x, s.y) * 0.11; float cloud = texture(uNoise, q * vec2(0.55, 0.9) + vec2(t * 0.0016, 0.21)).r * 0.65 + texture(uNoise, q * vec2(1.6, 2.7) + vec2(t * 0.0031, 0.0)).g * 0.35;
+  vec2 q = vec2((at.x - 0.5) * uPane.y / uPane.x, at.y - 0.5) + vec2(s.x, s.y) * 0.11; float cloud = texture(uNoise, q * vec2(0.55, 0.9) + vec2(t * 0.0016, 0.21)).r * 0.65 + texture(uNoise, q * vec2(1.6, 1.5) + vec2(t * 0.0031, 0.0)).g * 0.35;
   vec3 sky = (uSky * 0.20 + uMoon * 0.13) * (0.35 + 1.5 * smoothstep(0.38, 0.72, cloud));
   // a black sun. Nobody who looks up sees it; it is as far as the moon is, and it stays where it is while he walks
   vec2 e = q - vec2(0.045, 0.165); float l = length(e), ang = atan(e.y, e.x), R = 0.040, rays = texture(uNoise, vec2(ang * 0.31831, t * 0.004)).b * 0.6 + texture(uNoise, vec2(ang * 0.95493 + 0.3, 0.5 - t * 0.006)).a * 0.4;

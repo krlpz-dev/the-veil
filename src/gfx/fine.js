@@ -58,12 +58,12 @@ float hides(highp sampler2D map, int row, vec3 l, vec3 p) {                    /
   vec2 q = p.xz - l.xz; int n = textureSize(map, 0).x; return 1.0 - behind(texelFetch(map, ivec2(int((atan(q.y, q.x) * 0.15915494 + 0.5) * float(n)) & (n - 1), row), 0), length(q) - 0.15, p.y, l.y);
 }
 void main() {
-  float d = textureLod(uDepth, vUv, 0.0).r; vec3 p = placed(vUv, d); float j = bayer2(gl_FragCoord.xy) + 0.125;                 // four looks side by side, and the last pass takes the middle of the four: nothing is left of the pattern
-  // the dark of the corners: how much of what lies round this point is nearer to us than it is
+  float d = textureLod(uDepth, vUv, 0.0).r; vec3 p = placed(vUv, d); float j = bayer4(gl_FragCoord.xy) + 0.03125;                 // sixteen looks side by side, and TIDY takes the middle of the sixteen: nothing is left of the pattern
+  // the dark of the corners: how much of what lies round this point is nearer to us than it is. Only what is within a forearm of it: what stands far in front of the ground is no corner, and would wear a black rim.
   float shut = 0.0; vec3 up = uView;
   if (uShade > 0.0) for (int i = 0; i < 6; i++) {
     float a = (float(i) + j) * 2.39996, r = (0.12 + 0.88 * (float(i) + 0.5) / 6.0); vec2 o = vec2(cos(a), sin(a)) * r * uHalf; float e = textureLod(uDepth, vUv + o, 0.0).r;
-    vec3 q = placed(vUv + o, e) - p; float h = dot(q, up), l = length(q - up * h); shut += smoothstep(0.02 + l * 1.05, 0.30 + l * 1.4, h) * (1.0 - smoothstep(0.7, 1.7, h));       // the ground itself comes nearer to us towards the bottom: that is not a corner
+    vec3 q = placed(vUv + o, e) - p; float h = dot(q, up), l = length(q - up * h); shut += smoothstep(0.02 + l * 1.05, 0.16 + l * 1.4, h) * (1.0 - smoothstep(0.22, 0.50, h));       // the ground itself comes nearer to us towards the bottom: that is not a corner
   }
   float ao = 1.0 - uShade * shut / 6.0;
   // from where the fog begins down to what we see
@@ -72,8 +72,8 @@ void main() {
     float n = uTake, dy = (top - low) / n, len = length(way) * dy;
     for (float i = 0.0; i < n; i++) {
       float y = top - (i + j) * dy; vec3 at = p - way * (y - p.y); vec2 w = at.xz + vec2(uTime * 0.16, uTime * 0.045);
-      // banks of it: large ones that wander, torn by small ones that rise
-      float big = textureLod(uNoise, w * vec2(0.031, 0.047), 0.0).r, fine = textureLod(uNoise, w * vec2(0.115, 0.19) + vec2(uTime * 0.006, y * 0.17 - uTime * 0.012), 1.0).b, thin = textureLod(uNoise, at.xz * 0.37 - vec2(uTime * 0.021, y * 0.31), 1.0).g;
+      // banks of it: large ones that wander, torn by small ones that rise. We look down at it: what is as long as it is wide on the picture is longer on the ground
+      float big = textureLod(uNoise, w * vec2(0.034, 0.025), 0.0).r, fine = textureLod(uNoise, w * vec2(0.098, 0.070) + vec2(uTime * 0.006, y * 0.05 - uTime * 0.010), 1.0).r, thin = textureLod(uNoise, at.xz * vec2(0.21, 0.15) - vec2(uTime * 0.016, y * 0.09), 1.0).r;
       float bank = smoothstep(0.34, 0.72, big * 0.62 + fine * 0.38 + (thin - 0.5) * 0.22), lies = exp(-y / uAir.y * 1.55), k = uAir.x * lies * (0.10 + 1.9 * bank * bank) * smoothstep(top, top * 0.7, y);
       float moon = moonVis(at) * breathes(landsAt(at)); vec3 l = (uSky * 0.22 + uFog * 0.25) * (1.0 - uDark) + uKey * moon * uLit.x * (1.0 - uDark);
       if (uGlassK > 0.0) l += panes(at) * uLit.y * (1.0 - uDark);
@@ -84,6 +84,16 @@ void main() {
     s *= behindDoor(p.xz); if (uEnds.z > 0.0) s *= smoothstep(uEnds.x, uEnds.x + uEnds.z, p.z) * (1.0 - smoothstep(uEnds.y - uEnds.z, uEnds.y, p.z));
   }
   float r = (bayer8(gl_FragCoord.xy) - 0.5) / 255.0; gl_FragColor = vec4(sqrt(clamp(s, 0.0, 1.0)) + r, t * ao + r);
+}`;
+
+// The middle of sixteen looks, but only of those that see what lies as far as this one: the mist behind a trunk does not take the dark of the trunk.
+const FAR = /* glsl */`uniform highp sampler2D uDepth; uniform vec2 uNear; float far(vec2 uv) { return uNear.x * uNear.y / (uNear.y - textureLod(uDepth, uv, 0.0).r * (uNear.y - uNear.x)); }`;
+const TIDY = /* glsl */`
+varying vec2 vUv; uniform sampler2D uPic; uniform vec2 uStep; ${FAR}
+void main() {
+  float d = far(vUv), w = 0.0; vec4 s = vec4(0.0);
+  for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) { vec2 at = vUv + vec2(float(x), float(y)) * uStep; float k = 1.0 / (1.0 + pow(abs(far(at) - d) * 3.0, 4.0)); s += textureLod(uPic, at, 0.0) * k; w += k; }
+  gl_FragColor = s / w;
 }`;
 
 // What finish() (light.js) has done to the light of the picture, undone.
@@ -105,7 +115,7 @@ void main() {
   vec3 w = texture(uWith, vUv).rgb; gl_FragColor = vec4(sqrt(min(c * uMore + w * w, 1.0)), 1.0);
 }`;
 const DEVELOP = /* glsl */`
-varying vec2 vUv; uniform sampler2D uPic, uAirPic, uShines; uniform vec2 uStep; uniform vec3 uLow, uHigh; uniform vec4 uFilm; ${LIGHT_BACK}
+varying vec2 vUv; uniform sampler2D uPic, uAirPic, uShines; uniform vec2 uStep; uniform vec3 uLow, uHigh; uniform vec4 uFilm; ${FAR} ${LIGHT_BACK}
 float b2(vec2 a) { a = floor(a); return fract(a.x * 0.5 + a.y * a.y * 0.75); }
 vec3 aces(vec3 c) {                                                             // the fit of Stephen Hill
   c = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * c;
@@ -114,7 +124,10 @@ vec3 aces(vec3 c) {                                                             
 }
 void main() {
   vec4 src = texture(uPic, vUv); vec3 c = back(src.rgb);
-  vec4 air = (texture(uAirPic, vUv + uStep * vec2(-0.5, -0.5)) + texture(uAirPic, vUv + uStep * vec2(0.5, -0.5)) + texture(uAirPic, vUv + uStep * vec2(-0.5, 0.5)) + texture(uAirPic, vUv + uStep * vec2(0.5, 0.5))) * 0.25;
+  // the air was looked at in a small picture: of its four points round this one, those count that lie as far
+  vec2 g0 = vUv / uStep - 0.5, f0 = fract(g0), a0 = (floor(g0) + 0.5) * uStep; vec4 air = vec4(0.0); float d = far(vUv), sum = 0.0;
+  for (int i = 0; i < 4; i++) { vec2 o = vec2(float(i & 1), float(i >> 1)), at = a0 + o * uStep, m = mix(1.0 - f0, f0, o); float k = (m.x * m.y + 0.002) / (1.0 + pow(abs(far(at) - d) * 3.0, 4.0)); air += texture(uAirPic, at) * k; sum += k; }
+  air /= max(sum, 1e-6);
   c = c * air.a + air.rgb * air.rgb * uFilm.z; vec3 b = texture(uShines, vUv).rgb; c += b * b * uFilm.y;
   float l = dot(c, vec3(0.27, 0.62, 0.11)); c *= mix(uLow, uHigh, smoothstep(0.01, 0.5, l)); c = aces(c * uFilm.x);
   c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41666)) - 0.055, step(vec3(0.0031308), c));
@@ -130,15 +143,16 @@ export class Fine {
     this.cards = [0, 1].map(() => cast(CAST_FRAG, { uPic: v(null), uTint: v(0) })); this.walls = cast(WALL_FRAG, {});
     this.blur = pass(BLUR, { uPic: v(null), uStep: v(new Vector2()), uWide: v(new Vector4()) });
     this.air = pass(AIR, { ...U, uDepth: v(null), uNoise: v(null), uBack: v(new Matrix4()), uFrom: v(new Vector3()), uHue: v(new Vector3(1, 1, 1)), uAir: v(new Vector4()), uLit: v(new Vector4()), uHalf: v(new Vector2()), uSizeAir: v(new Vector2()), uTake: v(7), uShade: v(0.6) });
+    this.tidy = pass(TIDY, { uPic: v(null), uStep: v(new Vector2()), uDepth: this.air.u.uDepth, uNear: (this.near = v(new Vector2(1, 2))) });
     this.gobo = pass(GOBO, { uNoise: v(null), uRect: this.rect, uAlong: this.along, uKind: v(1), uPool: U.uPool });
     this.bright = pass(BRIGHT, { uPic: v(null), uStep: v(new Vector2()) }); this.smaller = pass(SMALLER, { uPic: v(null), uStep: v(new Vector2()) }); this.larger = pass(LARGER, { uPic: v(null), uWith: v(null), uStep: v(new Vector2()), uMore: v(1) });
-    this.film = pass(DEVELOP, { uPic: v(null), uAirPic: v(null), uShines: v(null), uStep: v(new Vector2()), uLow: v(new Vector3(1, 1, 1)), uHigh: v(new Vector3(1, 1, 1)), uFilm: v(new Vector4(1, 0, 1, 0)) });
-    this.airT = target(4, 4); this.out = target(4, 4); this.glow = [0, 1, 2, 3].map(() => target(4, 4)); this.back = [0, 1, 2].map(() => target(4, 4)); this.inv = new Matrix4();
+    this.film = pass(DEVELOP, { uPic: v(null), uAirPic: v(null), uShines: v(null), uStep: v(new Vector2()), uLow: v(new Vector3(1, 1, 1)), uHigh: v(new Vector3(1, 1, 1)), uFilm: v(new Vector4(1, 0, 1, 0)), uDepth: this.air.u.uDepth, uNear: this.near });
+    this.airT = target(4, 4); this.clean = target(4, 4); this.out = target(4, 4); this.glow = [0, 1, 2, 3].map(() => target(4, 4)); this.back = [0, 1, 2].map(() => target(4, 4)); this.inv = new Matrix4();
     // what one sees through needs to know how far everything is
     const t = stage.target; t.depthTexture = new DepthTexture(4, 4, UnsignedIntType); t.depthTexture.minFilter = t.depthTexture.magFilter = NearestFilter;
   }
   sized(w, h) {
-    this.airT.setSize(Math.ceil(w / 4), Math.ceil(h / 4)); this.out.setSize(w, h);
+    for (const t of [this.airT, this.clean]) t.setSize(Math.ceil(w / 4), Math.ceil(h / 4)); this.out.setSize(w, h);
     this.glow.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))); this.back.forEach((t, i) => t.setSize(this.glow[i].width, this.glow[i].height));
   }
   // ---- a new place
@@ -196,10 +210,11 @@ export class Fine {
   render(r, camera, scene) {
     const { stage, look: L } = this, plan = stage.plan, w = scene.width, h = scene.height, run = (p, to) => { r.setRenderTarget(to); r.render(p.s, this.cam); };
     const a = this.air.u; a.uDepth.value = scene.depthTexture; a.uNoise.value = stage.kit?.noise || null; a.uBack.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert(); a.uFrom.value.setFromMatrixPosition(camera.matrixWorld);
-    const tall = stage.cam.span; a.uHalf.value.set((0.55 / tall) * (h / w), 0.55 / tall); a.uTake.value = plan.air ?? 6; a.uShade.value = plan.air === 0 ? 0 : 0.85; run(this.air, this.airT);
+    const tall = stage.cam.span; a.uHalf.value.set((0.40 / tall) * (h / w), 0.40 / tall); a.uTake.value = plan.air ?? 6; a.uShade.value = plan.air === 0 ? 0 : 0.9; run(this.air, this.airT);
+    const t = this.tidy.u; t.uPic.value = this.airT.texture; t.uStep.value.set(1 / this.airT.width, 1 / this.airT.height); this.near.value.set(camera.near, camera.far); run(this.tidy, this.clean);
     let from = scene; this.glow.forEach((t, i) => { const p = i ? this.smaller : this.bright; p.u.uPic.value = from.texture; p.u.uStep.value.set(1 / from.width, 1 / from.height); run(p, t); from = t; });
     from = this.glow[3]; for (let i = 2; i >= 0; i--) { const u = this.larger.u, to = this.back[i]; u.uPic.value = from.texture; u.uWith.value = this.glow[i].texture; u.uStep.value.set(1 / from.width, 1 / from.height); u.uMore.value = 0.85; run(this.larger, to); from = to; }
-    const f = this.film.u; f.uPic.value = scene.texture; f.uAirPic.value = this.airT.texture; f.uShines.value = from.texture; f.uStep.value.set(1 / this.airT.width, 1 / this.airT.height); f.uFilm.value.set(L.expose, L.bloom, lightUniforms.uExposure.value, 0); run(this.film, this.out);
+    const f = this.film.u; f.uPic.value = scene.texture; f.uAirPic.value = this.clean.texture; f.uShines.value = from.texture; f.uStep.value.set(1 / this.airT.width, 1 / this.airT.height); f.uFilm.value.set(L.expose, L.bloom, lightUniforms.uExposure.value, 0); run(this.film, this.out);
     r.setRenderTarget(null); return this.out.texture;
   }
 }
