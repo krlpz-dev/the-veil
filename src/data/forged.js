@@ -13,7 +13,7 @@ export const FINISHED = { large: { heavy: 'besogne', hollow: 'patience' }, thin:
 export const TEN = {
   langue: { ...SWORD, first: 'front', weight: 1.2, truth: { type: 'tip', from: 0.68 }, dmg: 0.72, crit: 2.5, size: 1.25, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.04, burns: true, mows: true },
   relevee: { ...SWORD, first: 'leaps', weight: 1.05, truth: { type: 'reply', from: 0.9 }, dmg: 0.7, crit: 2.7, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.96, reaps: [0.7, 0.08], gives: { answer: 1.25 } },
-  silence: { ...DAGGER, first: 'inward', weight: 0.6, truth: { type: 'back', from: 1.8 }, dmg: 0.72, crit: 3.5, size: 0.5, wind: 0.095, rest: [0.068, 0.098, 0.165], breath: 0.58, gives: { seen: 0.6, sly: 1.35 } },
+  silence: { ...DAGGER, first: 'inward', weight: 0.6, truth: { type: 'back', from: 1.8 }, dmg: 0.72, crit: 3.05, size: 0.5, wind: 0.095, rest: [0.068, 0.098, 0.165], breath: 0.58, gives: { seen: 0.6, sly: 1.35 } },
   sans_repos: { ...SABRE, first: 'heats', weight: 0.75, truth: { type: 'again', from: 1 }, dmg: 0.56, crit: 2.6, size: 0.85, wind: 0.12, rest: [0.082, 0.115, 0.185], breath: 0.62 },
   mere: { ...SWORD, first: 'ring', swing: 'swing_heavy', weight: 1.9, truth: { type: 'row', from: 1 }, dmg: 1.08, crit: 2.2, size: 1.75, wind: 0.275, rest: [0.23, 0.315, 0.46], breath: 1.42, mows: true, tolls: [4.5, 1] },
   verglas: { ...SWORD, first: 'shatters', weight: 1, truth: { type: 'pinned' }, dmg: 0.68, crit: 2.6, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.97, colds: [3, 1.5] },
