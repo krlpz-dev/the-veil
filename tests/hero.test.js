@@ -17,7 +17,7 @@ function alone(weapon, real = {}) {
 }
 const come = (g, d) => { const h = g.ctx.hero; g.ctx.director.add({ type: 'frais', x: h.x, z: h.z + d, yaw: Math.PI, group: 7, trigger: 'sight', weapon: null }); const e = g.ctx.enemies.at(-1); e.notice(); return e; };
 const tip = (h) => { const b = h.body.blade; return [b.bx - h.x, b.by, b.bz - h.z]; }, apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const NAMES = Object.keys(WEAPONS), is = (w, ...c) => c.includes(WEAPONS[w].class), WORN = NAMES.filter((w) => !is(w, 'spear')), LONG = NAMES.filter((w) => is(w, 'spear')), ONE = ['dague', 'dame', 'hache', 'serpe', 'gourdin', 'troncon', 'hachette', 'courte', 'fauchon', 'masse', 'pic', 'stylet', 'coutelas', 'echarde', 'crochue', 'massue', 'couteau', 'misericorde', 'gauche', 'ivoire', 'guivre', 'tombes', 'tranchoir', 'maillet', 'lansquenet', 'rapiere'];      // worn on him, never put away, held in one hand
+const NAMES = Object.keys(WEAPONS), is = (w, ...c) => c.includes(WEAPONS[w].class), WORN = NAMES.filter((w) => !is(w, 'spear')), LONG = NAMES.filter((w) => is(w, 'spear')), ONE = ['scie', 'chasse', 'dague', 'dame', 'hache', 'serpe', 'gourdin', 'troncon', 'hachette', 'courte', 'fauchon', 'masse', 'pic', 'stylet', 'coutelas', 'echarde', 'crochue', 'massue', 'couteau', 'misericorde', 'gauche', 'ivoire', 'guivre', 'tombes', 'tranchoir', 'maillet', 'lansquenet', 'rapiere'];      // worn on him, never put away, held in one hand
 
 test('a life begins with the weapon asleep; three seconds after the last blow it goes back there', () => {
   for (const w of WORN) {

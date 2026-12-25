@@ -48,7 +48,7 @@ const ARMS = {
   // What the camp and the park of the Nobles have kept (src/game/order.js, src/game/surgeon.js, src/game/veil.js). own: only there, and nobody sells them
   scie: { ...AXE, weight: 1.15, truth: { type: 'again', from: 1 }, dmg: 0.7, crit: 2, size: 0.75, wind: 0.25, rest: [0.21, 0.29, 0.42], breath: 1.1, lasts: 110, splits: 0.12, saws: true, own: true, worth: 24 },
   capitaine: { ...SWORD, weight: 1.15, truth: { type: 'tip', from: 0.7 }, dmg: 0.66, crit: 2.5, size: 1.15, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.04, lasts: 190, splits: 0.45, leaves: 'troncon', own: true, worth: 34 },
-  chasse: { ...SWORD, light: ['light3', 'light2', 'light3'], swing: 'swing_light', weight: 0.72, truth: { type: 'low' }, dmg: 0.54, crit: 3, size: 0.85, wind: 0.14, rest: [0.1, 0.14, 0.22], breath: 0.82, lasts: 130, splits: 0.45, leaves: 'troncon', own: true, worth: 30 },
+  chasse: { ...SWORD, light: ['light3', 'light2', 'light3'], swing: 'swing_light', weight: 0.72, truth: { type: 'low' }, dmg: 0.54, crit: 3, size: 0.85, wind: 0.155, rest: [0.1, 0.14, 0.22], breath: 0.82, lasts: 130, splits: 0.45, leaves: 'troncon', own: true, worth: 30 },
 };
 export const MORE_ARMS = Object.fromEntries(Object.entries(ARMS).map(([id, w]) => [id, { mesh: id, ...w }]));
 
