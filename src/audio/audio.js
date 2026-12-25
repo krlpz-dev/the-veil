@@ -321,13 +321,13 @@ export class AudioBox {
 
   // ---- what is done to everything
 
-  // Lowers what is around for a moment. What was launched in the last instant stays in front.
-  duck(amount = 0.8, seconds = 0.5) {
+  // Lowers what is around for a moment. What was launched in the last instant stays in front. falls: seconds it takes to go down.
+  duck(amount = 0.8, seconds = 0.5, falls = 0.03) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime, k = clamp(1 - amount, 0, 1), g = this.bed.gain;
     try {
-      const v = this.valueOf(g); g.cancelScheduledValues(0); g.setValueAtTime(v, t); g.linearRampToValueAtTime(k, t + 0.03); g.setValueAtTime(k, t + Math.max(0.03, seconds)); g.linearRampToValueAtTime(1, t + Math.max(0.03, seconds) + 0.45);
-      for (const o of this.voices) if (o.src && t - o.at > 0.05 && o.rank < 5) this.ramp(o.out.gain, o.level * k, 0.04);
+      const v = this.valueOf(g); g.cancelScheduledValues(0); g.setValueAtTime(v, t); g.linearRampToValueAtTime(k, t + falls); g.setValueAtTime(k, t + Math.max(falls, seconds)); g.linearRampToValueAtTime(1, t + Math.max(falls, seconds) + 0.45);
+      for (const o of this.voices) if (o.src && t - o.at > 0.05 && o.rank < 5) this.ramp(o.out.gain, o.level * k, Math.max(0.04, falls));
     } catch (e) { this.warn(e); }
   }
 

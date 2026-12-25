@@ -1,5 +1,5 @@
 """What a village has left to kill with: a fork short of a tine, a sickle, a root with nails in it, a scythe that lost its point, half a sword, a spade.
-And what somebody without a tool has torn off: a plank with its nails, a corner of a door, the end of a bench.
+And what somebody without a tool has torn off: a plank with its nails, a corner of a door, the end of a bench. And the pincers of those who go over the strand.
 
 python3 tools/weapons_poor.py OUT_DIR [PREVIEW.jpg VIEWER_DIR]      writes tools.glb and adds its numbers to weapons.json
 
@@ -365,7 +365,22 @@ def bench():
     return t, dict(length=1.33, blade=[.34, .92], radius=.085, second=[0, -.28, 0], edge='both', y=[-.42, .925])
 
 
-MAKE = dict(fourche=fork, serpe=sickle, gourdin=club, faux=scythe, troncon=stump, beche=spade, planche=plank, porte=door, banc=bench)
+def pincers():
+    """two arms of iron on one pin, and at the end of each of them half a mouth, hollowed like a spoon: whatever is between them comes out of the sand"""
+    t = Thing()
+    for s in (1, -1):
+        t.tube(line((s * .021, -.128, 0), (s * .0245, -.085, 0), (s * .0205, -.03, 0), (s * .0155, .03, 0), (s * .010, .085, s * .004), (-s * .004, .118, s * .0055), (-s * .0135, .165, s * .003), (-s * .0165, .225, 0), (-s * .0150, .292, 0), n=17), np.interp(np.linspace(0, 1, 17), [0, .06, .5, .62, .8, 1], [.0098, .0082, .0080, .0098, .0076, .0088]), 'worn' if s > 9 else 'rust', 6, u0=.21 * (s + 1), flat=.8)
+        f = np.linspace(0, 1, 7); y = .280 + .145 * f; wide = np.interp(f, [0, .12, .45, .75, 1], [.012, .026, .029, .018, .003]); deep = np.interp(f, [0, .3, .75, 1], [.014, .026, .017, .004]); q = np.linspace(-1, 1, 7)       # the mouth, open by a finger
+        G = np.stack([np.stack([-s * (deep[i] * (1 - .92 * q ** 2) + .0045 + .006 * (1 - f[i])), np.full(7, y[i]), q * wide[i]], 1) for i in range(7)])
+        lo, hi = ROWS['rust']; e0, e1 = ROWS['edge']
+        for side in (1, -1):
+            V = (G + [side * .0013, 0, 0]).reshape(-1, 3); m = np.broadcast_to(abs(q)[None], (7, 7)).ravel(); uv = np.stack([V[:, 1] / LONG * 3 + .13 * s + .3, np.where(m > .9, e0 + (e1 - e0) * .8, lo + (hi - lo) * (.12 + .76 * (V[:, 2] / .06 + .5)))], 1); k = np.array([v for i in range(6) for j in range(6) for v in ((i * 7 + j, i * 7 + j + 1, i * 7 + 7 + j), (i * 7 + j + 1, i * 7 + 8 + j, i * 7 + 7 + j))])
+            g = np.cross(V[k[:, 1]] - V[k[:, 0]], V[k[:, 2]] - V[k[:, 0]]); t.add(V, uv, k if (g[:, 0] * side).sum() > 0 else k[:, ::-1])
+    t.tube(np.array([[0, .118, -.0145], [0, .118, .0145]]), [.0125, .0125], 'edge', 7); t.tube(np.array([[0, .118, -.0085], [0, .118, .0085]]), [.0215, .0215], 'rust', 8, u0=.4)      # the pin, and what holds it
+    return t, dict(length=.56, blade=[.29, .42], radius=.045, second=None, edge='both', y=[-.13, .425])
+
+
+MAKE = dict(fourche=fork, serpe=sickle, gourdin=club, faux=scythe, troncon=stump, beche=spade, planche=plank, porte=door, banc=bench, pince=pincers)
 
 
 def build():

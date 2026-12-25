@@ -13,7 +13,7 @@ import { outfit, outfits, better } from '../src/game/start.js';
 import { makeRng } from '../src/core/rng.js';
 import { PROLOGUE_NEXT } from '../src/data/texts.js';
 
-const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp', 'puits', 'fosse'];
+const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, HIDES = ['maison', 'grotte', 'camp', 'puits', 'fosse', 'barque'];
 const awake = (g) => g.run.playing, begin = (depart, seed = 5, meta = known) => { const g = makeGame({ meta }); g.run.prepare({ seed, depart }); g.run.open(); return g; };
 const lying = (g, e) => [...g.run.marks.dead()].includes(e), mark = (g, kind) => g.run.marks.list.filter((m) => m.kind === kind), touch = (g, p, y = 0.3) => { const q = g.ctx.stage.toScreen({ x: p.x, y, z: p.z }); g.ctx.input.sim.tap(q.x, q.y); };
 const wait = (g, max, until) => play(g, null, { max, until });
@@ -89,7 +89,7 @@ test('whatever he picks up, the picture comes back on him, and none of it stays 
   const taken = () => ui.log.filter((l) => l.startsWith('take:')).length, free = async (what) => { await wait(g, 4, () => awake(g)); assert.ok(awake(g), what); assert.equal(run.focus, null, `${what}: the picture stayed there`); assert.equal(run.zoom, 1, what); };
   let close = 0; const see = stage.render.bind(stage); stage.render = (...a) => { see(...a); close = Math.max(close, run.zoom); };
   for (let i = 0; i < 16 && taken() < 2; i++) { const e = await fallen(g, 0, -1.1); touch(g, run.marks.lies(e)); await wait(g, 0.3); await free('pockets'); } assert.ok(taken() >= 2, 'one of them had something'); assert.ok(close > 1.2, 'one sees it from nearer');
-  const e = g.ctx.director.add({ type: 'gueux', x: hero.x, z: hero.z - 1.2, yaw: 0, group: 1, trigger: 'near', weapon: 'hachette' }); await wait(g, 0.4); g.scorch(e, 99); await wait(g, 2.6); const [a] = run.marks.arms(); assert.ok(a, 'it is on the ground'); const n = taken(), q = stage.toScreen(a.at[1]); g.ctx.input.sim.tap(q.x, q.y); await wait(g, 6, () => taken() > n); assert.equal(taken(), n + 1); await free('a weapon on the ground');
+  const e = g.ctx.director.add({ type: 'gueux', x: hero.x, z: hero.z - 1.2, yaw: 0, group: 1, trigger: 'near', weapon: 'hachette' }); await wait(g, 0.4); g.scorch(e, 99); await wait(g, 2.6); const [a] = run.marks.arms(); assert.ok(a, 'it is on the ground'); if (Math.hypot(a.at[1].x - hero.x, a.at[1].z - hero.z) > 2) { hero.place(a.at[1].x, a.at[1].z + 1, Math.PI); await wait(g, 1); } const n = taken(), q = stage.toScreen(a.at[1]); g.ctx.input.sim.tap(q.x, q.y); await wait(g, 6, () => taken() > n); assert.equal(taken(), n + 1); await free('a weapon on the ground');
   run.look(hero.x + 30, hero.z + 20, 1, 1.45); run.leave(g.ctx.build.exits[0]); await wait(g, 9, () => !run.leaving && run.playing); await wait(g, 1.5); assert.equal(run.focus, null); assert.ok(off() < 3, `${off().toFixed(1)} m from him`); g.dispose();
 });
 

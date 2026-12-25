@@ -2,6 +2,7 @@
 // ground: the four layers of the splat map, in RGBA order. stones: the faces of its walls, what they show from above, its rock; the usual ones otherwise (src/gfx/kit.js). soft: one walks on earth there, not on stone.
 // sky, under, moon, fog, mist: the night. night: how much of it comes down, hue: over the abyss it is bluer, under the trees it is not. glow: leaves drink more of the gaze than stone gives back.
 // sea: how many metres below there is water, instead of nothing (src/gfx/ground.js).
+// tide: how much water the sea has left on the ground, 0 to 1: it lies in the hollows, and shows what stands over it (src/gfx/ground.js, src/gfx/mirror.js).
 // birds: black ones hang in the air, stopped (src/gfx/fx/flock.js).
 // shafts: how strong the light is that the clouds let through, in beams (src/gfx/light.js). gusts: the wind pushes there, and nobody hears anything (src/game/wind.js).
 // dust: what a step raises, always paler than the ground it leaves. leaves: how many of them fall in one picture. falls: what else does (src/gfx/fx/fx.js). smoke: how thick the one is that the wind drives across it (src/gfx/fx/drift.js).
@@ -48,6 +49,14 @@ export const BIOMES = {
     sky: [0.036, 0.046, 0.05], under: [0.02, 0.026, 0.028], moon: [0, 0, 0], fog: [0.006, 0.008, 0.009], mist: 0.12, hue: [0.94, 1.02, 1.05], ...INSIDE, near: 0.5, fires: [1.95, 1.3],
     dust: [0.27, 0.265, 0.25],
     air: { kind: 'well', color: [0.60, 0.62, 0.62], into: 0.95, out: 1.25, rest: 0.3, whole: true }, ambience: 'amb_crypt', step: 'step_stone', black: true, echo: true,       // black: game/gloom.js. echo: game/echoes.js
+  },
+  // The sea went out one night, and has not come back. Its water still lies in the sand and gives back the sky. Nothing stands there between anybody and anybody else, and the sand keeps every step.
+  greve: {
+    ground: ['sand', 'silt', 'wrack', 'shingle'], soft: true,
+    abyss: false, tide: 1, prints: true, open: 1.3,
+    sky: [0.10, 0.112, 0.125], under: [0.036, 0.04, 0.044], moon: [0.2, 0.222, 0.248], fog: [0.21, 0.232, 0.245], mist: 1.1, night: 2.1, hue: [0.97, 1, 1.05], glow: 1,
+    dust: [0.28, 0.28, 0.27],
+    air: { kind: 'ebb', color: [0.50, 0.535, 0.55], into: 0.95, out: 1.35, whole: true, still: 2.1 }, ambience: 'amb_shore', step: 'step_grass',      // still: seconds one hears nothing any more. One has heard the sea all the time and never seen it: here is the water, and it makes no noise
   },
   ruines: {
     ground: ['flags', 'grass', 'dirt', 'leaves'],

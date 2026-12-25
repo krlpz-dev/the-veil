@@ -109,6 +109,21 @@ export const ENEMIES = {
     blows: { ankle: { near: 0, far: 1.25, reach: 0.95, wind: 0.5, hit: 0.16, end: 0.5, step: 0.3, grips: true, bite: 0.15, dmg: 0, hands: 'R', tell: 0.26, clip: 'crawl' }, claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.3, dmg: 0, hands: 'R', tell: 0.24 } },
     voice: 'flayed',
   },
+  // They come with the low tide and they go in a line, their backs bent, each with her pincers and her bag. What they pick up is teeth. They hear next to nothing and they look at the sand: whoever goes by behind them goes by.
+  // One of them takes hold of somebody (`grips`), and the others are there: game/ai/ramasseuse.js.
+  ramasseuse: {
+    of: 'gueux', char: 'gueux', height: 1.7, hp: 1.15, walk: 0.8, run: 1.25, slow: 1.2, gaits: [1.5, 2.4], acc: 10, brake: 18, turn: 3.6, radius: 0.31, mass: 0.85, poise: 0, sight: 7, fov: 0.62, ears: 0.3, budget: 1.1,
+    weapons: ['pince'],
+    habits: { pince: { loops: 'short', quick: 'pinch', then: 0.5, end: 1.1, pinch: [0, 2, 2], hack: [0, 1.9, 1] } },
+    blows: {
+      pinch: { near: 0, far: 2, reach: 1.45, wind: 0.6, hit: 0.14, end: 0.85, step: 0.7, grips: true, bite: 0.2, dmg: 0.5, tell: 0.3 },
+      hack: { near: 0, far: 2, reach: 1.4, wind: 0.54, hit: 0.14, end: 0.7, step: 0.7, bite: 0.36, dmg: 0.7, tell: 0.27 },
+      hack2: { near: 0, far: 1.9, reach: 1.4, wind: 0.36, hit: 0.13, end: 0.66, step: 0.6, bite: 0.32, dmg: 0.7, tell: 0.21 },
+      claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.35, dmg: 0, hands: 'R', tell: 0.24 },
+      lunge: { near: 1.7, far: 2.9, reach: 2.6, wind: 0.55, hit: 0.3, end: 0.95, step: 2.3, bite: 0.4, dmg: 0, hands: 'both', tell: 0.26, leap: true },
+    },
+    voice: 'flayed',
+  },
   // The end of a blade has gone into his forearm and does not come out any more. There is no hand left: he uses it as it is. Short, sooner back than all the others, and one can take it from him for good.
   moignon: {
     of: 'frais', char: 'frais', height: 1.72, hp: 1, walk: 0.8, run: 1.3, slow: 1.15, gaits: [1.5, 2.4], acc: 16, brake: 25, turn: 5.4, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1.4,

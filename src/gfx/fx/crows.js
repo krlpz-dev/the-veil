@@ -55,7 +55,8 @@ varying vec3 vPos;
 void main() {
   vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos))); if (dot(n, uView) < 0.) n = -n;
   float moon = clamp(dot(n, uMoonDir), 0., 1.), rim = pow(1. - clamp(dot(n, uView), 0., 1.), 2.);
-  vec3 c = lightAt(vPos) * (.004 + .012 * moon) + uMoon * (.010 * moon + .34 * pow(moon, 12.) + .05 * rim) * (1. - uDark);      // black, and blue where it is lit
+  vec3 sky = uMoon * min(1., .3 / max(max(uMoon.r, uMoon.g), max(uMoon.b, .001)));                                                // under the brightest skies it would pass for a gull
+  vec3 c = lightAt(vPos) * (.004 + .012 * moon) + sky * (.010 * moon + .34 * pow(moon, 12.) + .05 * rim) * (1. - uDark);        // black, and blue where it is lit
   gl_FragColor = vec4(finish(c, vec3(vPos.x, max(vPos.y, .6), vPos.z), gl_FragCoord.xy), 1.);
 }`;
 

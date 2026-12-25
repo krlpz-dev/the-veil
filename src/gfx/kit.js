@@ -3,17 +3,19 @@ import { propRects, trim } from './sprites.js';
 import { BIOMES } from '../data/biomes.js';
 
 // Everything painted for the world, on the graphics card: what the first place shows first, the rest when a place asks for it.
-const GROUNDS = ['grass', 'dirt', 'leaves', 'flags', 'cobbles', 'mud', 'ash', 'turf', 'rock', 'tombs', 'shingle'];
+const GROUNDS = ['grass', 'dirt', 'leaves', 'flags', 'cobbles', 'mud', 'ash', 'turf', 'rock', 'tombs', 'shingle', 'sand', 'silt', 'wrack', 'fish'];
 // Mean luminance (linear) every painting is brought to, so that no ground is lighter than the plan says.
-const LEVEL = { grass: 0.112, dirt: 0.052, leaves: 0.075, flags: 0.078, cobbles: 0.078, mud: 0.048, ash: 0.074, turf: 0.088, rock: 0.066, tombs: 0.074, shingle: 0.06, wall: 0.082, walltop: 0.105, cliff: 0.07, daub: 0.08, basalt: 0.066, niches: 0.08, cave: 0.074 };
+const LEVEL = { grass: 0.112, dirt: 0.052, leaves: 0.075, flags: 0.078, cobbles: 0.078, mud: 0.048, ash: 0.074, turf: 0.088, rock: 0.066, tombs: 0.074, shingle: 0.06, sand: 0.082, silt: 0.05, wrack: 0.042, fish: 0.086, wall: 0.082, walltop: 0.105, cliff: 0.07, daub: 0.08, basalt: 0.066, niches: 0.08, cave: 0.074 };
 // Contrast given back to the paintings that a phone would show flat (exponent - 1).
-const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, mud: 0.4, ash: 0.2, turf: 0.25, rock: 0.1, tombs: 0.15, shingle: 0.1 };
+const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, mud: 0.4, ash: 0.2, turf: 0.25, rock: 0.1, tombs: 0.15, shingle: 0.1, sand: 0.2, silt: 0.2, wrack: 0.25, fish: 0.1 };
 // Tiles laid wider than they were painted: on a phone a blade of grass must stay a blade. Relief: how much the hollows darken a painting.
-const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2, ash: 1.1, turf: 1.2, rock: 1.1, tombs: 1, shingle: 1 };
-const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8, ash: 0.5, turf: 0.35, rock: 0.9, tombs: 1, shingle: 0.9 };
+const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2, ash: 1.1, turf: 1.2, rock: 1.1, tombs: 1, shingle: 1, sand: 1.4, silt: 1.5, wrack: 1.1, fish: 1 };
+const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8, ash: 0.5, turf: 0.35, rock: 0.9, tombs: 1, shingle: 0.9, sand: 0.9, silt: 0.8, wrack: 0.5, fish: 0.7 };
+// How much of the water of the strand each of them holds (src/gfx/ground.js, only where a land has a tide).
+const SOAK = { sand: 0.62, silt: 1, wrack: 0.12, fish: 0.62, shingle: 0.3 };
 const STONES = ['wall', 'walltop', 'cliff', 'daub', 'basalt', 'niches', 'cave'], USUAL = ['wall', 'walltop', 'cliff'], SIZE = 1024;     // a land may be built of something else (data/biomes.js): faces, tops, rock under the floor. SIZE: pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
 const FIRST = ['grass', 'dirt', 'leaves'];                                 // what the first place always shows, the rest comes when asked for
-const BANKS = ['smoke', 'spray', 'well'];                                          // the airs between two places (data/biomes.js) that are made of a picture
+const BANKS = ['smoke', 'spray', 'well', 'ebb'];                                          // the airs between two places (data/biomes.js) that are made of a picture
 
 export class Kit {
   constructor(renderer, base, packer) {
@@ -116,7 +118,7 @@ export class Kit {
   // What one place shows and is not here yet: a promise, or null when nothing is missing.
   need(zone) {
     const d = zone.splat && zone.splat.data, used = (k) => { if (!d) return true; for (let i = k; i < d.length; i += 4) if (d[i] > 8) return true; return false; };
-    const jobs = (BIOMES[zone.biome] || BIOMES.foret).ground.filter((g, k) => !this.here.has(g) && used(k)).map((g) => this.ground(g));
+    const jobs = this.grounds(zone.biome, zone).filter((g, k) => !this.here.has(g) && used(k)).map((g) => this.ground(g));
     if (!this.walled(zone.biome) && ((zone.walls || []).length || (zone.arches || []).length || (zone.floor && zone.floor.abyss) || zone.relief)) jobs.push(this.stones(zone.biome));
     const land = zone.pictures || zone.biome; if (this.env.lands?.[land] && !this.pages[land]) jobs.push(this.land(land));       // pictures: a place that has a sheet of its own
     if (BIOMES[zone.biome]?.sea && !this.here.has('sea')) jobs.push(this.water(zone.biome));
@@ -124,14 +126,16 @@ export class Kit {
     if (zone.hanging?.length && !this.here.has('birds')) jobs.push(this.birds(zone.biome));
     return jobs.length ? Promise.all(jobs) : null;
   }
+  // The four layers of the splat map. A place can lay something else in the last one (zone.floor.last).
+  grounds(id, zone) { const all = (BIOMES[id] || BIOMES.foret).ground, last = zone?.floor?.last; return last ? [...all.slice(0, 3), last] : all; }
   // Fills the uniforms of the ground for one biome.
-  layersOf(id, { uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn, uLush }) {
-    const g = (BIOMES[id] || BIOMES.foret).ground.map((n) => (this.here.has(n) ? n : 'dirt'));    // earth stands in for what is still on its way
+  layersOf(id, { uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn, uLush, uWet }, zone) {
+    const g = this.grounds(id, zone).map((n) => (this.here.has(n) ? n : 'dirt'));    // earth stands in for what is still on its way
     const { soft } = BIOMES[id] || BIOMES.foret, wild = soft ? 1 : 0.7;          // weeds between stones stay under the light of the stones
     const dim = (n) => (n === 'grass' || n === 'leaves' ? wild : 1);
     uLayer.value.set(...g.map((n) => GROUNDS.indexOf(n))); uGain.value.set(...g.map((n) => (this.gain[n] || 1) * dim(n)));
     uLevel.value.set(...g.map((n) => 1 / (LEVEL[n] * dim(n)))); uPunch.value.set(...g.map((n) => PUNCH[n]));
-    uScale.value.set(...g.map((n) => 1 / (WIDER[n] * this.groundMetres))); uRelief.value.set(...g.map((n) => RELIEF[n]));
+    uScale.value.set(...g.map((n) => 1 / (WIDER[n] * this.groundMetres))); uRelief.value.set(...g.map((n) => RELIEF[n])); uWet.value.set(...g.map((n) => SOAK[n] || 0));
     uWorn.value.set(...g.map((n) => (soft && n === 'dirt' ? 0.55 : 0)));
     uLush.value.set(...g.map((n) => (n === 'turf' || n === 'grass' ? 1 : 0)));                             // what the wind lays down
     uTurn.value.set(...g.map((n) => (n === 'cobbles' || n === 'flags' ? 1 : 0)));                       // only paving follows the walls

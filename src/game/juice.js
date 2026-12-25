@@ -364,6 +364,7 @@ export class Juice {
     }
     const v = clamp((speed || 0) / 3.6), wet = stage.decals.wet?.(x, z) || 0, din = this.ctx.director?.din || 0, left = 1 - (mine ? 0.45 : 0.75) * din;     // under the wind (game/wind.js)
     if (big) { this.play('abom_step', this.at(x, z, { gain: (0.5 + 0.4 * v) * left })); stage.cam.shake(0.02 + 0.03 * v, 0.18); stage.fx.dust(V.set(x, 0.03, z), 0.5, 6); }
+    else if (biome.prints && this.ctx.audio.stuff) { const deep = this.ctx.trail?.soil(x, z).water > 0.45; this.ctx.audio.stuff(deep ? 'wade' : 'sand', { dur: deep ? 0.3 : 0.2, gain: ((mine ? 0.26 : 0.17) + 0.36 * v * (mine ? 1 : 0.7)) * left, rate: 0.9 + Math.random() * 0.18, ...this.at(x, z) }); }      // sand that keeps his steps is heard too
     else this.play(biome.step, this.at(x, z, { gain: ((mine ? 0.2 : 0.13) + 0.3 * v * (mine ? 1 : 0.7)) * left, rate: 0.94 + Math.random() * 0.12 }));
     if (LOUD[who.type] && who.body.has?.(LOUD[who.type])) this.ctx.audio.stuff?.('plate', { dur: 0.3, gain: (0.2 + 0.2 * v) * left, rate: who.type === 'bouclier' ? 0.8 : 1, ...this.at(x, z) });          // one hears that he is coming
     if (wet > 0.3 && mine) this.play('limb_drop', { gain: 0.1 + 0.12 * v, rate: 1.5 });      // one walks in it

@@ -8,11 +8,12 @@ import { WEAPONS } from '../data/weapons.js';
 import { DUELLIST, HOODED, KNIGHT, KEEPER, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, planche: 1.8, enchaine: 1.5, creuseur: 2.6, rampant: 0.9, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, gardienne: 0, loup: 1.5, sanglier: 2.4, chien: 0.6, precedent: 4, dueliste: 0, vivant: 1.6, seigneur: 5, fossoyeur: 0, decharne: 0, noble: 0, voile: 6 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, planche: 1.8, enchaine: 1.5, creuseur: 2.6, rampant: 0.9, ramasseuse: 1.1, courtisan: 1.8, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, gardienne: 0, loup: 1.5, sanglier: 2.4, chien: 0.6, precedent: 4, dueliste: 0, vivant: 1.6, seigneur: 5, fossoyeur: 0, decharne: 0, noble: 0, voile: 6 };
 const WEAK = 0.55; // a member of a pack counts for about half
 const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
 const r2 = (v) => Math.round(v * 1000) / 1000;
+const WALKERS = /^(frais|frais_f|gueux|ancien|garde)$/, WORKS = /^(scratch|dig|reap|mow|hew|stab)/;                 // those who can go to and fro (Garrison.beats), and what they leave for it
 // What the villagers have in their hands: how often each tool comes, and what they go on doing with it. ROOM: metres between him and what he hits.
 const TOOLS = { serpe: 3, gourdin: 3, fourche: 2.4, beche: 2, troncon: 1.7, faux: 1.3 }, WORK = { faux: 'reap', beche: 'dig', fourche: 'dig' }, ROOM = { gourdin: 1.1, serpe: 0.84, troncon: 0.88 };
 
@@ -32,6 +33,7 @@ export function garrison(d) {
   if (node.precedent && !node.precedent.buried) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
   budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return;
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') G.ambush(budget);
+  if (BIOMES[node.biome].open) G.beats();
   G.more();
 }
 
@@ -52,8 +54,8 @@ function settleLoot(d) {
   for (let k = 0; k < 24; k++) { const q = d.at(d.r.range(0.2, 0.85)), s = d.r.sign(), x = q.x + q.nx * s * q.w * 0.8, z = q.z + q.nz * s * q.w * 0.8; if (near(x, z) && d.put('corpse_lying', x, z, { s: 1, gap: 0.6 })) { d.marks.loot = { x: r2(x), z: r2(z) }; return; } }
 }
 
-const DIRT = { foret: 1, village: 0, falaises: 1, crypte: 1, cavernes: 1, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
-const PALE = { foret: 2, village: 2, falaises: 1, crypte: 3, cavernes: 1, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
+const DIRT = { foret: 1, village: 0, falaises: 1, crypte: 1, cavernes: 1, greve: 0, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
+const PALE = { foret: 2, village: 2, falaises: 1, crypte: 3, cavernes: 1, greve: 0, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
 // A flame that never closes a passage: a lantern or a brazier where there is room round it, candles on the ground elsewhere.
 function lamp(d, x, z) {
   if (d.depth(x, z) < 0.5 || (d.landmark && Math.hypot(d.landmark.x - x, d.landmark.z - z) < 0.8) || d.spawns.some((s) => Math.hypot(s.x - x, s.z - z) < 1.2)) return null; // nobody lies in the fire
@@ -267,6 +269,24 @@ class Garrison {
   passer(budget) {
     const [[x, z], ...goes] = this.d.marks.passer, big = budget >= COST.ancien + 1, yaw = yawOf(goes[0][0] - x, goes[0][1] - z), o = { group: 'passer', trigger: 'near' };
     const s = big ? this.add('ancien', x, z, yaw, { ...o, weapon: 'lance' }) : this.villager(x, z, yaw, { ...o, weapon: 'beche' }); if (!s) return 0; s.goes = goes; return COST[s.type];
+  }
+  // On open ground (open, src/data/biomes.js) nobody stands and waits: some of them go to and fro from one side of the way to the other, and come upon the steps of whoever went by (game/trail.js).
+  beats() {
+    const { d } = this, { node } = d, r = makeRng(hash(node.seed, 977)), most = node.kind === 'meute' ? 3 : node.kind === 'solitude' ? 2 : 1; let n = 0;
+    for (const s of d.spawns) {
+      if (n >= most || !WALKERS.test(s.type) || s.trigger === 'later' || s.goes || s.at || (s.pose !== 'stand' && !WORKS.test(s.pose))) continue; const l = this.across(s, r); if (!l) continue;
+      const [a, b] = l; Object.assign(s, { x: a[0], z: a[1], yaw: r2(yawOf(b[0] - a[0], b[1] - a[1])), walks: [b, a], pose: 'stand', trigger: 'sight', group: 'walks' + n++ }); delete s.on;
+    }
+  }
+  // The longest straight way across, near him, with nothing on it.
+  across(s, r) {
+    const { d } = this, { x: ex, z: ez } = d.entry, free = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l / 0.4); for (let i = 0; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n; if (d.depth(x, z) < 0.65 || d.gap(x, z) < 0.55 || Math.hypot(x - ex, z - ez) < 7.5) return false; } return d.reached(bx, bz); };
+    let best = null; for (let k = 0; k < 12; k++) {
+      const lane = d.lanes[k % d.lanes.length], q = d.at(clamp(d.uAt(s.z, lane) + r.range(-0.12, 0.12), 0.32, 0.86), lane), slant = r.range(-0.55, 0.55), u = q.nx + q.tx * slant, v = q.nz + q.tz * slant;
+      const [a, b] = [-1, 1].map((e) => { for (let l = 4.6; l > 1.3; l -= 0.3) if (free(q.x, q.z, q.x + u * e * l, q.z + v * e * l)) return [r2(q.x + u * e * l), r2(q.z + v * e * l)]; return null; });
+      if (!a || !b) continue; const far = Math.hypot(a[0] - b[0], a[1] - b[1]); if (far > 3.4 && far > (best?.far || 0) && !d.spawns.some((o) => o.walks && Math.min(...o.walks.map((w) => Math.abs(w[1] - q.z))) < 2.6)) best = { far, l: r.chance(0.5) ? [a, b] : [b, a] };
+    }
+    return best?.l;
   }
   // Bodies on the ground. The ones already behind you are the ones that get up.
   ambush(budget) {

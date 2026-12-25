@@ -46,10 +46,10 @@ kin('road', {
   ends_1: s('castle', 'ends', 1), ends_5: s('castle', 'ends', 5), ends_20: s('castle', 'ends', 20), deep_3: t('pit', 'deep', 3),
   places_50: s('road', 'places', 50), places_500: s('road', 'places', 500), metres_10: s('boot', 'km', 10), metres_100: s('boot', 'km', 100),
   hours_1: s('glass', 'hours', 1), hours_10: s('glass', 'hours', 10), hours_50: s('glass', 'hours', 50), days_7: s('sun', 'days', 7), days_30: s('sun', 'days', 30),
-  hunts_1: s('bird', 'hunts', 1), hunts_25: s('bird', 'hunts', 25), quiet_3: t('shoe', 'quiet', 3),
+  hunts_1: s('bird', 'hunts', 1), hunts_25: s('bird', 'hunts', 25), quiet_3: t('shoe', 'quiet', 3), row_1: s('teeth', 'row', 1),
 });
 kin('places', {
-  foret_all: a('tree', 'foret'), village_all: a('house', 'village'), falaises_all: a('cliff', 'falaises'), crypte_all: a('tomb', 'crypte'), cavernes_all: a('cave', 'cavernes'), ruines_all: a('column', 'ruines'), cour_all: a('tower', 'cour'), feux_all: a('fire', 'fires'),
+  foret_all: a('tree', 'foret'), village_all: a('house', 'village'), falaises_all: a('cliff', 'falaises'), crypte_all: a('tomb', 'crypte'), cavernes_all: a('cave', 'cavernes'), greve_all: a('boat', 'greve'), ruines_all: a('column', 'ruines'), cour_all: a('tower', 'cour'), feux_all: a('fire', 'fires'),
   fires_1: s('fire', 'fires', 1), fires_25: s('fire', 'fires', 25), camp_1: s('log', 'camps', 1), camp_25: s('log', 'camps', 25),
   chests_10: s('chest', 'chests', 10), chests_100: s('chest', 'chests', 100), stashes_5: s('spade', 'stashes', 5), stashes_50: s('spade', 'stashes', 50), searched_25: s('purse', 'searched', 25), searched_250: s('purse', 'searched', 250),
 });

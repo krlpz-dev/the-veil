@@ -84,7 +84,7 @@ export const ironOf = (look) => ON.flatMap((p) => GEAR[look?.[p]]?.iron || []);
 // look: { hair, beard, top, legs, cape, dyes: { hair, skin, shirt, top, legs, feet, cape, arms: what they are covered with, in a gown }, singed: his gown has been too near a fire, flayed, black: his cape has been in a breach, empty: only what is on his back, and nobody in it }. Gives back the meshes to put together: { file, mesh, page, slot, dye }, what covers what, and the cape that hangs.
 // flayed: he has scratched himself to the bone. The same body with another page: what is under the skin.
 export function layersOf(look) {
-  const top = cutOf(look.top), legs = cutOf(look.legs), cape = cutOf(look.cape), stuff = (p) => GEAR[look[p]]?.page, tint = (p, d) => GEAR[look[p]]?.dye || d, coat = top === 'coat', gown = top === 'gown', hood = cape === 'hood', d = { ...look.dyes, top: tint('top', look.dyes?.top), legs: tint('legs', look.dyes?.legs), feet: tint('legs', look.dyes?.feet) }, wool = capeDye(look), out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
+  const top = cutOf(look.top), legs = cutOf(look.legs), cape = cutOf(look.cape), stuff = (p) => GEAR[look[p]]?.page, tint = (p, d) => GEAR[look[p]]?.dye || d, coat = top === 'coat', gown = top === 'gown', skirts = top === 'skirts', hood = cape === 'hood', d = { ...look.dyes, top: tint('top', look.dyes?.top), legs: tint('legs', look.dyes?.legs), feet: tint('legs', look.dyes?.feet) }, wool = capeDye(look), out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
   const add = (file, mesh, slot, dye, page = null) => out.push({ file, mesh, page: page || (look.flayed && slot === 'flesh' ? 'flayed' : file), slot: SLOT[slot], dye: dye || null }), close = (l) => l.forEach((p) => closed.add(p));
   if (look.empty) { add(top, top, top === 'shirt' && !stuff('top') ? 'shirt' : 'top', d.top, stuff('top')); return { list: out, mask: 0, closed, hang: null }; }                       // nobody is in it
   if (hood) { add('hood', 'hood', 'cape', wool, stuff('cape')); if (!coat) add('hood', 'strap', 'cape', wool, stuff('cape')); add('hood', 'cuts', 'cape', wool, stuff('cape')); close(HOOD_CUTS); }
@@ -92,8 +92,10 @@ export function layersOf(look) {
   if (!hood && (cape || coat)) add('mantle', 'mantle', 'cape', cape ? wool : NAVY, stuff('cape'));          // the coat alone still has its own shoulders
   if (coat) { add('coat', 'coat', 'top', d.top); add('coat', 'cuts', 'top', d.top); close(COAT_CUTS); }
   else if (gown) { if (d.arms) add('body', 'arms', 'shirt', d.arms); else add('body', 'arms', 'flesh', d.skin); add('gown', 'gown', 'top', d.top, look.singed ? 'singed' : null); }        // what the women one meets have on: nothing is worn under it, and nobody finds one
+  else if (skirts) { add('body', 'arms', 'flesh', d.skin); add('skirts', 'skirts', 'top', d.top); add('skirts', 'linen', 'shirt', d.shirt); add('skirts', 'locks', 'hair', d.hair, 'hair_mane'); }                  // tucked up, with a kerchief, an apron and a bag: the kerchief leaves some of her hair out
   else { add('body', 'arms', 'flesh', d.skin); if (top === 'shirt' && stuff('top')) add('shirt', 'shirt', 'top', d.top, stuff('top')); else add('shirt', 'shirt', 'shirt', d.shirt); if (top === 'jerkin') add('jerkin', 'jerkin', 'top', d.top, stuff('top')); }
   if (gown) add('body', 'legs', 'flesh', d.skin);
+  else if (skirts) add('body', 'legs', 'feet', d.feet, look.flayed ? 'flayed' : null);
   else if (legs === 'boots') { add('boots', 'boots', 'feet', d.feet); if (coat) add('boots', 'hose', 'feet', d.feet); else add('breeches', 'breeches', 'legs', d.legs); add('boots', 'cuts', 'feet', d.feet); close(BOOT_CUTS); }
   else if (legs === 'hose') add('hose', 'hose', 'legs', d.legs, stuff('legs'));
   else { add('body', 'legs', 'flesh', d.skin); add('rags', 'rags', 'legs', d.legs); }
@@ -122,6 +124,9 @@ export const HOODED = { hair: null, beard: null, ...FOLK.reaper, dyes: { skin: [
 // He buries the others. Good leather, good boots, all of it the colour of the earth he turns, and a long beard on what has been bone for a while. His hat is in gear.json.
 const DRIED = [[1.2, 1.85, 2.05], [1.05, 1.5, 1.6]], SOIL = [[0.46, 0.43, 0.4], [0.38, 0.37, 0.36], [0.5, 0.44, 0.37]];
 export function spademan(rng) { const p = (l) => l[Math.floor(rng.next() * l.length)]; return { flayed: true, hair: null, beard: rng.next() < 0.6 ? 'beard_long' : null, top: 'jerkin', legs: 'boots', cape: null, dyes: { skin: p(DRIED), shirt: p(FILTH), top: p(SOIL), legs: p(SOIL), feet: [0.62, 0.58, 0.55], hair: [1.5, 1.55, 1.6] } }; }
+// She goes along the lines the tide has left, with the others, and picks up teeth (game/ai/ramasseuse.js). Her skirts are tucked up, her sleeves are rolled up, and the mud has dried on her legs.
+const GOWNS = [[0.24, 0.225, 0.22], [0.2, 0.22, 0.28], [0.29, 0.225, 0.19], [0.27, 0.275, 0.28]], LAUNDRY = [[0.86, 0.84, 0.8], [0.74, 0.74, 0.76], [0.8, 0.73, 0.62]], LOCKS = [[0.35, 0.3, 0.28], [0.62, 0.6, 0.6], [0.24, 0.22, 0.21]], SILTED = [[0.52, 0.55, 0.55], [0.44, 0.47, 0.48]];
+export function picker(rng) { const p = (l) => l[Math.floor(rng.next() * l.length)]; return { flayed: true, hair: null, beard: null, top: 'skirts', legs: 'rags', cape: null, dyes: { skin: p(OPEN), hair: p(LOCKS), top: p(GOWNS), shirt: p(LAUNDRY), feet: p(SILTED) } }; }
 // One whom the Void has taken hold of. His flesh is as black as theirs, and what he had on that day is still there: the linen of longues, the apron of gueule. was: what he was wearing, when that is known.
 const GONE = [[0.2, 0.19, 0.21], [0.25, 0.22, 0.23]], LINENS = [[0.86, 0.84, 0.8], [0.72, 0.72, 0.74], [0.8, 0.72, 0.6]];
 export function taken(rng, type, was = null) {

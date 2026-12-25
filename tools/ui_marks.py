@@ -94,6 +94,8 @@ book book/cover .5 .686 1.4
 cliff book/place_falaises_vigie .56 .6 .62
 tomb book/place_crypte_gisants .45 .57 .56
 cave book/place_cavernes_pioches .46 .6 .56
+boat scene_maree .375 .60 .43
+teeth large/sac_dents
 '''
 SIGNS = ['equipment', 'flesh', 'bag', 'arm', 'skills', 'level', 'hand', 'wind', 'shield', 'hood', 'swirl', 'weight', 'coins', 'bird']
 

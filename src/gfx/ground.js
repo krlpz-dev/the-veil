@@ -2,6 +2,8 @@ import { Mesh, BufferGeometry, BufferAttribute, ShaderMaterial, Vector4, Vector3
 import { lightUniforms, LIGHT_GLSL } from './light.js';
 import { dataTexture } from './assets.js';
 import { COT, HIGH } from '../world/draft.js';
+import { BIOMES } from '../data/biomes.js';
+import { GLASS, RINGS } from './mirror.js';
 
 // The floor: one quad, four painted layers chosen by the splat map and torn apart by their own relief, plus everything flat painted on it.
 
@@ -16,7 +18,8 @@ varying vec3 vPos;
 uniform sampler2DArray uGroundC, uGroundN;
 uniform sampler2D uSplat, uZone, uNoise;
 uniform vec4 uBounds, uZoneRect, uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn;
-uniform float uAbyss, uVeil, uBuried; uniform vec2 uTile; uniform vec4 uVein, uLush;
+uniform float uAbyss, uVeil, uBuried, uTide; uniform vec2 uTile; uniform vec4 uVein, uLush, uWet;
+uniform sampler2D uGlass; uniform vec3 uPane; uniform vec4 uRing[${RINGS}];
 ${blood || ''}
 ${eye || ''}
 // Black in the ground, that gives nothing back: no light, no mist in front of it. uVein: where it comes from, how far it has come, how much of it stands there. uVeil: what is left of it everywhere.
@@ -26,6 +29,17 @@ float vein(vec2 p, vec4 big) {
   float w = 0.055 * k * sqrt(k) + 0.010 * uVeil * smoothstep(0.42, 0.62, big.a), r = min(abs(a.r - 0.5), abs(b.g - 0.5) * 0.62 + 0.012 * (1.0 - k));
   float ink = w > 0.001 ? 1.0 - smoothstep(w * 0.45, w, r) : 0.0;
   return uVein.w > 0.01 ? max(ink, 1.0 - smoothstep(uVein.w * 0.62, uVein.w, d + (b.r - 0.5) * 0.9)) : ink;
+}
+// What the sea has left on the strand gives back the sky, and upside down whoever stands there (gfx/mirror.js). c: the colour of the screen. lean: how the surface leans. wet: how much water there is.
+vec3 glass(vec3 c, vec2 lean, float wet) {
+  vec2 at = gl_FragCoord.xy * uPane.xy, q = vec2((at.x - 0.5) * uPane.y / uPane.x, at.y) + lean * 0.10; float t = uTime;
+  // the sky is far away: it stays where it is on the screen, and the ground slides over it
+  float a = texture(uNoise, q * vec2(0.30, 0.52) + vec2(t * 0.0021, 0.13)).r, b = texture(uNoise, q * vec2(0.85, 1.5) + vec2(t * 0.0046, -t * 0.0008)).g, light = smoothstep(0.33, 0.66, a * 0.68 + b * 0.32) * mix(0.42, 1.0, smoothstep(0.0, 0.8, at.y));
+  vec3 sky = mix(vec3(0.165, 0.190, 0.205), vec3(0.68, 0.735, 0.75), light) * (1.0 - uDark);
+  vec2 on = vec2(1.0 - at.x - lean.x * 0.05, at.y + lean.y * 0.07); vec4 r = vec4(0.0); float w = 0.0;
+  for (int i = -2; i <= 2; i++) { float k = float(i), g = exp(-k * k * 0.30); r += texture(uGlass, on + vec2(0.0, k * 0.0036)) * g; w += g; }
+  r *= uPane.z / w; sky = sky * (1.0 - r.a) + r.rgb * 0.9;
+  return mix(c, sky, wet * mix(0.62, 0.93, smoothstep(0.0, 0.8, at.y)));
 }
 void main() {
   vec3 p = vPos;
@@ -42,8 +56,12 @@ void main() {
 ${eye ? '  xz = eyeBend(xz);' : ''}
   vec4 big = texture(uNoise, xz * 0.061);
   // the two strongest layers here
-  vec4 w = texture(uSplat, (xz + (big.wz - 0.5) * 0.9 - uBounds.xy) * uBounds.zw);
+  vec2 past = uTide > 0.0 ? max(abs((xz - uBounds.xy) * uBounds.zw - 0.5) - 0.5, 0.0) / uBounds.zw : vec2(0.0), look = xz + (big.wz - 0.5) * 0.9; look.x += past.y > 0.0 ? (texture(uNoise, vec2(0.37, xz.y * 0.019)).r - 0.5) * past.y * 1.7 : 0.0;
+  vec4 w = texture(uSplat, (look - uBounds.xy) * uBounds.zw);
   w += uWorn * smoothstep(0.5, 0.78, big.g * 0.6 + big.b * 0.4);             // a lawn is never whole
+  if (uTide > 0.0) {                                                       // past what is painted: the flats, as far as one sees, and a bank of sand here and there. The way goes on, half under water
+    float bar = smoothstep(0.50, 0.64, texture(uNoise, xz * vec2(0.021, 0.034) + 0.7).b); w = mix(w, vec4(0.9 * bar, 1.0 - 0.9 * bar, 0.0, 0.0), smoothstep(-0.2, 2.6, past.x + past.y * 0.12 + (big.r - 0.5) * 2.4));
+  }
   int a = 0, b = 1; float wa = -1.0, wb = -1.0;
   for (int i = 0; i < 4; i++) {
     float v = w[i];
@@ -54,15 +72,18 @@ ${eye ? '  xz = eyeBend(xz);' : ''}
   vec2 laid = vec2(xz.x * uTile.x - xz.y * uTile.y, xz.x * uTile.y + xz.y * uTile.x);
   vec2 ua = mix(xz, laid, uTurn[a]) * uScale[a], ub = mix(xz, laid, uTurn[b]) * uScale[b];
   float wind = gale(xz); vec2 lies = uGale.xy * wind; ua -= lies * uLush[a] * uScale[a] * 0.16; ub -= lies * uLush[b] * uScale[b] * 0.16;       // a gust lays the grass down
+  if (uTide > 0.0) { vec2 bent = (big.wx - 0.5) * 0.62; ua += bent * uScale[a]; ub += bent * uScale[b]; }          // no two ripples are the same
   const float SHARP = -0.75;                                              // the camera moves by whole pixels: no shimmer to fear
   vec4 na = texture(uGroundN, vec3(ua, uLayer[a]), SHARP), nb = texture(uGroundN, vec3(ub, uLayer[b]), SHARP);
   // relief decides who shows: grass grows in the joints, earth fills the hollows
+  float calm = 0.0; if (uTide > 0.0 && a == 0) { calm = smoothstep(0.44, 0.60, texture(uNoise, xz * vec2(0.013, 0.037) + 0.19).g + (big.r - 0.5) * 0.25); na.b = mix(na.b, 0.66, calm * 0.82); na.rg = mix(na.rg, vec2(0.5), calm * 0.72); }      // the first layer of the strand is its sand: the ripples come in bands, and between them it is as smooth as a sheet
   float sum = wa + wb + 1e-4;
   float k = smoothstep(-0.11, 0.11, (wb - wa) / sum * 0.75 + (nb.b - na.b) * 0.95);
   if (wb < 0.02) k = 0.0;
   if (wa < 0.02) k = 1.0;
   vec4 nh = mix(na, nb, k);
-  vec3 alb = mix(texture(uGroundC, vec3(ua, uLayer[a]), SHARP).rgb * uGain[a], texture(uGroundC, vec3(ub, uLayer[b]), SHARP).rgb * uGain[b], k);
+  vec3 one = texture(uGroundC, vec3(ua, uLayer[a]), SHARP).rgb; if (calm > 0.0) one = mix(one, textureLod(uGroundC, vec3(ua, uLayer[a]), 4.5).rgb, calm * 0.7);
+  vec3 alb = mix(one * uGain[a], texture(uGroundC, vec3(ub, uLayer[b]), SHARP).rgb * uGain[b], k);
   alb *= pow(clamp(dot(alb, vec3(0.3, 0.55, 0.15)) * mix(uLevel[a], uLevel[b], k), 0.25, 2.2), mix(uPunch[a], uPunch[b], k));
   vec2 nxy = nh.rg * 2.0 - 1.0;                                            // image right, image up
   nxy = mix(nxy, vec2(nxy.x * uTile.x - nxy.y * uTile.y, nxy.x * uTile.y + nxy.y * uTile.x), mix(uTurn[a], uTurn[b], k));
@@ -84,15 +105,29 @@ ${eye ? '  xz = eyeBend(xz);' : ''}
   alb *= mix(1.0, mix(0.62, 1.22, smoothstep(0.12, 0.85, h)), relief);        // hollows sink, crests catch the eye
   float ao = mix(1.0, mix(0.42, 1.0, smoothstep(0.05, 0.75, h)), relief) * zone.r;
   if (uSnow > 0.0) { float s = snows(m * 0.75 + big.a * 0.35, h); alb = mix(alb, SNOW * (0.80 + 0.32 * m + 0.10 * h), s); n = normalize(mix(n, vec3((big.r - 0.5) * 0.5, 1.0, (big.b - 0.5) * 0.5), s * 0.8)); rough = mix(rough, 0.95, s); ao = mix(ao, zone.r, s * 0.7); }
-  float spec = 0.0;
+  float spec = 0.0, wet = 0.0; vec2 lean = vec2(0.0);
+  if (uTide > 0.0) {
+    // the sand that carries him stands a hand above the flats. Out there water covers everything, in here it stays between the ripples
+    float torn = (h - 0.5) * 0.30 + (big.z - 0.5) * 0.55 + 0.06, sd = (zone.g - 0.5) * 4.0 + torn, over = (texture(uZone, (p.xz - vec2(0.0, 0.19) - uZoneRect.xy) * uZoneRect.zw).g - 0.5) * 4.0 + torn, sea = smoothstep(0.03, -0.03, sd), bank = sea * smoothstep(-0.03, 0.03, over);
+    float soak = mix(uWet[a], uWet[b], k), pool = smoothstep(0.34, 0.62, m), level = soak * mix(mix(0.30, 0.80, pool) * smoothstep(-0.1, 1.1, sd), 1.04, sea); wet = smoothstep(level + 0.05, level - 0.05, h + (big.a - 0.5) * 0.08) * uTide * (1.0 - bank); wet = max(wet, calm * (1.0 - k) * (1.0 - sea) * 0.34);
+    vec2 s = (texture(uNoise, xz * vec2(0.21, 0.37) + vec2(uTime * 0.011, uTime * 0.007)).rg - 0.5) * 0.05;
+    for (int i = 0; i < ${RINGS}; i++) {
+      vec4 q = uRing[i]; if (q.w <= 0.0 || q.z > 4.0) continue; vec2 r = xz - q.xy; float l = max(length(r), 0.02), back = q.z * 0.62 - l;
+      s += r / l * sin(back * 21.0) * q.w * smoothstep(-0.03, 0.08, back) * exp(-max(back, 0.0) * 1.6 - q.z * 0.9) * 0.6;
+    }
+    float brim = wet * (1.0 - wet) * 4.0; lean = s + n.xz * (0.10 + 0.5 * brim);                                    // the water climbs a little along what stands out of it
+    alb *= mix(1.0, 0.52, max(wet, 0.55 * smoothstep(level + 0.30, level, h))) * mix(1.18, 0.92, pool); rough = mix(rough, 0.12, wet); ao = mix(ao, zone.r, wet * 0.8); n = normalize(mix(n, vec3(s.x, 1.0, s.y), wet * 0.86));
+    alb *= (1.0 + 0.75 * (1.0 - sea) * smoothstep(0.22, 0.03, sd)) * mix(1.0, 0.34, bank);                          // salt on its edge, its own shade under it
+  }
 ${blood ? '  bloodOn(xz, alb, n, rough, spec);' : ''}
   float light = 1.0;
 ${eye ? '  eyeOn(p.xz, alb, n, light);' : ''}
   gBias = 0.0;
-  float inside = uBuried > 0.0 ? 1.0 : smoothstep(0.02, 0.86, zone.a);     // the land dies under the trees
+  float inside = uBuried + uTide > 0.0 ? 1.0 : smoothstep(0.02, 0.86, zone.a);     // the land dies under the trees
   vec3 c = shade(alb * mix(0.55, 1.0, zone.r), n, p, clamp(rough - spec, 0.05, 1.0), 0.0, ao * zone.b * mix(0.3, 1.0, inside), 0.0);
   c *= light * mix(0.4, 1.0, inside);
   c = finish(c, p, gl_FragCoord.xy) * lip;
+  if (wet > 0.0) c = glass(c, lean, wet);
   if (uVein.z + uVeil > 0.0) c *= 1.0 - vein(xz, big);
   gl_FragColor = vec4(c, 1.0);
 }`;
@@ -116,7 +151,7 @@ export class Ground {
     this.uniforms = {
       ...lightUniforms, uGroundC: { value: null }, uGroundN: { value: null }, uSplat: { value: null }, uZone: { value: null }, uNoise: { value: null },
       uBounds: { value: new Vector4() }, uZoneRect: { value: new Vector4() }, uLayer: { value: new Vector4() }, uGain: { value: new Vector4(1, 1, 1, 1) }, uLevel: { value: new Vector4(1, 1, 1, 1) }, uPunch: { value: new Vector4() },
-      uTile: { value: new Vector2() }, uTurn: { value: new Vector4() }, uScale: { value: new Vector4() }, uRelief: { value: new Vector4() }, uWorn: { value: new Vector4() }, uLush: { value: new Vector4() }, uAbyss: { value: 0 }, uBuried: { value: 0 }, uVein: { value: new Vector4() }, uVeil: { value: 0 },
+      uTile: { value: new Vector2() }, uTurn: { value: new Vector4() }, uScale: { value: new Vector4() }, uRelief: { value: new Vector4() }, uWorn: { value: new Vector4() }, uLush: { value: new Vector4() }, uAbyss: { value: 0 }, uBuried: { value: 0 }, uVein: { value: new Vector4() }, uVeil: { value: 0 }, uTide: { value: 0 }, uWet: { value: new Vector4() }, ...GLASS,
     };
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array([-0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0, 0.5]), 3));
@@ -139,7 +174,7 @@ export class Ground {
     u.uZone.value = map.texture; u.uZoneRect.value.fromArray(map.rect);
     u.uAbyss.value = abyss ? 1 : 0; u.uBuried.value = zone.floor?.under ? HIGH * COT : 0;
     u.uGroundC.value = kit.groundC.texture; u.uGroundN.value = kit.groundN.texture; u.uNoise.value = kit.noise;
-    kit.layersOf(zone.biome, u);
+    kit.layersOf(zone.biome, u, zone); u.uTide.value = BIOMES[zone.biome]?.tide || 0;
     const turn = zone.turn ?? (zone.biome === 'cour' ? Math.PI / 4 : 0);
     u.uTile.value.set(Math.cos(turn), Math.sin(turn));
   }

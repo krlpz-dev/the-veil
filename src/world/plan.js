@@ -15,7 +15,7 @@ import { EVENT, FIRST as OPENS, PLACES, ROAD, SIGN, comesBack, isNew, longAgo, o
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
-const LEADS = { foret: ['village', 'ruines', 'falaises', 'cavernes'], village: ['foret', 'ruines', 'falaises', 'crypte'], ruines: ['foret', 'village', 'falaises', 'crypte', 'cavernes'], falaises: ['foret', 'village', 'ruines', 'cavernes'], crypte: ['ruines', 'village', 'foret', 'cavernes'], cavernes: ['foret', 'falaises', 'crypte'], cour: ['falaises', 'crypte', 'foret', 'cavernes'] }, STRETCH = [3, 5];      // which countries one comes to from there; places in one country before the next one
+const LEADS = { foret: ['village', 'ruines', 'falaises', 'cavernes'], village: ['foret', 'ruines', 'falaises', 'crypte', 'greve'], ruines: ['foret', 'village', 'falaises', 'crypte', 'cavernes', 'greve'], falaises: ['foret', 'village', 'ruines', 'cavernes', 'greve'], crypte: ['ruines', 'village', 'foret', 'cavernes'], cavernes: ['foret', 'falaises', 'crypte', 'greve'], greve: ['falaises', 'village', 'cavernes'], cour: ['falaises', 'crypte', 'foret', 'cavernes', 'greve'] }, STRETCH = [3, 5];      // which countries one comes to from there; places in one country before the next one
 // Those who wait on the way, each one harder than the one before. Every one of them ends a stretch of the country he belongs to, with a fire in front of him: the dead knight in his nave, the veiled noble in the court, and those who keep the Eye, in the last one. The way goes there as soon as it has gone GAP places since the one before.
 export const GUARDS = ['ruines', 'cour', 'cour']; const GAP = 7;
 const STARTS = Object.entries(SCENES).flatMap(([land, l]) => Object.keys(l).filter((k) => l[k].wake).map((k) => [land, k]));
@@ -75,7 +75,7 @@ function grave(steps, dead) {
 }
 
 // He had paid for his grave: he lies in the forest with all those the old man has buried, and not far. Where the way does not go through the forest, wherever there is earth.
-const EARTH = { foret: 0, village: 2, ruines: 3, falaises: 3, crypte: 6, cavernes: 6, cour: 7 }, EARLY = 4;
+const EARTH = { foret: 0, village: 2, ruines: 3, falaises: 3, greve: 4, crypte: 6, cavernes: 6, cour: 7 }, EARLY = 4;
 function laid(steps, dead) {
   let row = null, least = 1e9; for (let i = 2; i < steps.length - 1; i++) { const l = steps[i]; if (!l.every((n) => FIGHTS.includes(n.kind) && !n.rare && !n.knight)) continue; const far = Math.max(0, i - EARLY) + Math.max(...l.map((n) => EARTH[n.biome] ?? 4)) + (l.some((n) => CROWD.includes(n.kind)) ? 0.5 : 0); if (far < least) { least = far; row = l; } }
   for (const n of row || []) { n.precedent = dead; n.odd = 0; } return null;
@@ -98,7 +98,7 @@ function strangers(steps, r, only, meta, from = 0) {
   if (only) { for (const q of steps.flat()) if (suits(q, only)) q.meet = only; return; }
   const all = Object.keys(MEETS).filter((key) => MEETS[key].lands.length && !(n < MEETS[key].late) && longAgo(meta, 'meet.' + key, 1) && (MEETS[key].calm || r.chance(ALSO))), fresh = all.filter((key) => !met.includes(key)), old = comesBack(met, (key) => MEETS[key].dear).filter((key) => all.includes(key)), wants = isNew(met.length, r) ? [fresh, old] : [old, fresh];
   for (let i = Math.max(FIRST, from, meet - n); i < steps.length - 2; i++) for (const l of wants) {
-    const some = l.filter((key) => steps[i].some((q) => suits(q, key))).map((key) => [key, (MEETS[key].dear ? 2 : 1) / MEETS[key].lands.length]); if (!some.length) continue;
+    const some = l.filter((key) => steps[i].some((q) => suits(q, key))).map((key) => [key, (MEETS[key].dear ? 2 : 1) / MEETS[key].lands.length ** 2]); if (!some.length) continue;
     let v = r.next() * some.reduce((a, e) => a + e[1], 0); const [key] = some.find((e) => (v -= e[1]) <= 0) || some[0]; for (const q of steps[i]) if (suits(q, key)) q.meet = key; return;
   }
 }

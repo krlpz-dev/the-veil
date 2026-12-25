@@ -41,6 +41,12 @@
   "loopEnd": 24.19604,
   "gain": 0.85
  },
+ "amb_shore": {
+  "file": "amb_shore.mp3",
+  "loopStart": 0.19604,
+  "loopEnd": 24.19604,
+  "gain": 0.8
+ },
  "music_explore": {
   "file": "music_explore.mp3",
   "loopStart": 0.19604,

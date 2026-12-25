@@ -54,6 +54,11 @@ GROUNDS = {
     'rock':    dict(how='weave', m=8.0, of=[('cave_floor', 2048, 7.4, 1)], cover=2.6, r=1.25, kind='rock', lum=.24, sat=.55, bump=1.35, rough=(.95, .7), shine=True, contrast=1.08, sharp=.5, flat=.75),
     # the caves and the shore: what water has rolled for a long time
     'shingle': dict(how='weave', m=8.0, of=[('pebbles', 512, 2.667, 1)], cover=3.0, r=.8, kind='stone', cell=15, bevel=3, joint=.3, lum=.225, sat=.5, bump=1.1, rough=(.9, .5), shine=True, contrast=1.05, sharp=.5, flat=.8, tint=(1.02, 1, .97)),
+    # the strand: what the sea has left when it went. It has wrinkled the sand, and it still shines where the water has not dried
+    'sand':    dict(how='weave', m=8.0, of=[('sand', 1024, 5.333, .55), ('wet', 1024, 4.0, .45)], upright=True, cover=2.2, r=1.2, kind='mud', shine=True, lum=.262, sat=.42, bump=1.5, rough=(.42, .88), contrast=1.08, sharp=.5, flat=.75, tint=(1, 1, 1)),
+    'silt':    dict(how='weave', m=8.0, of=[('silt', 1024, 5.333, 1)], upright=True, cover=2.2, r=1.3, kind='mud', shine=True, lum=.185, sat=.42, bump=1.35, rough=(.42, .6), contrast=1.06, sharp=.5, flat=.7),
+    'wrack':   dict(how='weave', m=8.0, of=[('wrack', 1024, 2.667, 1)], cover=2.8, r=.72, kind='soft', lum=.15, sat=.5, bump=1.35, rough=(.7, .5), contrast=1.1, sharp=.5, flat=.7, calm=.8),
+    'fish':    dict(how='whole', m=8.0, of=[('fish', 0, 8.0, 1)], kind='soft', lum=.27, sat=.5, bump=1.5, rough=(.85, .55), shine=True, contrast=1.05, sharp=.5, flat=.3),
     # the crypts: people lie under every slab
     'tombs':   dict(how='whole', m=8.0, of=[('tombs', 0, 8.0, 1)], kind='stone', cell=44, bevel=3, joint=.34, lum=.26, sat=.5, bump=1.1, rough=(.95, .6), shine=True, contrast=1.04, sharp=.5, flat=.6, tint=(.97, 1.01, .97)),
 }

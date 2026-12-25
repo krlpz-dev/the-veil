@@ -4,6 +4,7 @@ import { Bearer } from './bearer.js';
 import { Moignon } from './moignon.js';
 import { Creuseur } from './creuseur.js';
 import { Rampant } from './rampant.js';
+import { Ramasseuse } from './ramasseuse.js';
 import { Courtisan } from './courtisan.js';
 import { Ancien } from './ancien.js';
 import { Garde } from './garde.js';
@@ -30,5 +31,5 @@ import { Enchaine } from './enchaine.js';
 import { Seigneur } from './seigneur.js';
 import { Suiveur } from './suiveur.js';
 
-const BRAINS = { frais: Frais, frais_f: FraisF, gueux: Gueux, bouclier: Bearer, moignon: Moignon, planche: Planche, enchaine: Enchaine, creuseur: Creuseur, rampant: Rampant, courtisan: Courtisan, ancien: Ancien, garde: Garde, abomination: Abomination, geant: Geant, longues: Longues, decharne: Decharne, gueule: Gueule, maudit: Maudit, chevalier: Chevalier, gardienne: Gardienne, precedent: Precedent, dueliste: Dueliste, seigneur: Seigneur, vivant: Vivant, fossoyeur: Fossoyeur, noble: Noble, voile: Voile, suiveur: Suiveur, loup: Loup, chien: Chien, sanglier: Sanglier };
+const BRAINS = { frais: Frais, frais_f: FraisF, gueux: Gueux, bouclier: Bearer, moignon: Moignon, planche: Planche, enchaine: Enchaine, creuseur: Creuseur, rampant: Rampant, ramasseuse: Ramasseuse, courtisan: Courtisan, ancien: Ancien, garde: Garde, abomination: Abomination, geant: Geant, longues: Longues, decharne: Decharne, gueule: Gueule, maudit: Maudit, chevalier: Chevalier, gardienne: Gardienne, precedent: Precedent, dueliste: Dueliste, seigneur: Seigneur, vivant: Vivant, fossoyeur: Fossoyeur, noble: Noble, voile: Voile, suiveur: Suiveur, loup: Loup, chien: Chien, sanglier: Sanglier };
 export const brainFor = (type, enemy) => new (enemy.spawn.pack ? Meute : BRAINS[type])(enemy);

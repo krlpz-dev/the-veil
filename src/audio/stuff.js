@@ -27,6 +27,9 @@
 //   grunt   a boar who eats, once to three times            squeal  he has been hurt, or he comes             snort   the air he throws out before he does
 //   drops   water that falls far down, between stones           water   somebody comes out of it with his clothes on         rope    wet hemp under a weight
 //   beam    in a house that has been burning since the day before, one more of them gives way
+//   pinch   two small iron jaws that meet, in the sand      tooth   a tooth that falls on others, in a leather bag
+//   strain  the planks of a boat that somebody lifts            hull    it comes down on the sand again, with the air that was under it
+//   sand    a step in damp sand: the heel, then all of the foot      wade    a step where there is a finger of water on it
 //   slap    the sole of a shoe, sewn into a palm, that comes down on stone and drags a little
 //   patter  a few rats who run on stone, all of their nails                      squeak  one of them says something to the others
 //   cough   an old man, behind a curtain                       breath  something breathes in through a cloth. Slower: it breathes out
@@ -270,6 +273,25 @@ const MAKE = {
     rub(d, Math.round(0.03 * sr), Math.round(0.11 * sr), sr, 380, 1500, 90, (u) => 0.34 * hump(0.7)(u) * (1 - u), rnd);
     for (const [t, k] of [[0.105, 0.075], [0.163, 0.04]]) rub(d, Math.round((t + rnd() * 0.012) * sr), Math.round(0.05 * sr), sr, 300, 1300, 60, (u) => k * 2.2 * (1 - u) ** 2, rnd);          // the vault gives it back
   },
+  // Wet sand first, then the iron: the jaws meet, and touch again.
+  pinch(d, dur, sr, rnd) {
+    const f = 0.95 + rnd() * 0.12; rub(d, 0, Math.round(0.07 * sr), sr, 900, 3600, 30, (u) => 0.5 * hump(0.6)(u), rnd);
+    for (const [t, k] of [[0.062, 1], [0.096, 0.34]]) ring(tick(18, rnd), sr, d, [[1180, 0.5, 0.02], [2140, 1, 0.034], [3390, 0.7, 0.024], [5200, 0.35, 0.014]].map(([m, a, l]) => [m * f, a, l]), k * 0.75, Math.round((t + rnd() * 0.004) * sr));
+  },
+  // It falls on the others, it rolls a little, and the leather keeps most of it.
+  tooth(d, dur, sr, rnd) {
+    let t = 0.012, k = 0.8; for (let i = 0; i < 4; i++) { const f = 0.86 + rnd() * 0.4; ring(tick(12, rnd), sr, d, [[1460, 1, 0.009], [2620, 0.7, 0.006], [4100, 0.3, 0.004]].map(([m, a, l]) => [m * f, a, l]), k, Math.round(t * sr)); t += 0.018 + rnd() * 0.05; k *= 0.42 + rnd() * 0.2; }
+    rub(d, 0, Math.round(0.12 * sr), sr, 260, 1100, 40, (u) => 0.3 * (1 - u) ** 2, rnd);
+  },
+  // It packs under the heel, it squeaks a little under the rest, and it lets go of the toes.
+  sand(d, dur, sr, rnd) {
+    const f = 0.9 + rnd() * 0.2, at = Math.round((0.052 + rnd() * 0.02) * sr); ring(tick(70, rnd), sr, d, CLOD.map(([m, a, l]) => [m * f * 2.3, a, l * 0.6]), 0.24, 0); rub(d, 0, Math.round(0.05 * sr), sr, 420, 2300, 22, (u) => 1.5 * hump(0.7)(u ** 0.7), rnd);
+    rub(d, at, Math.round((0.085 + rnd() * 0.02) * sr), sr, 700, 3400, 17, (u) => 1.05 * hump(0.8)(u ** 0.65), rnd); rub(d, at, Math.round(0.07 * sr), sr, 3000, 6500, 9, (u) => 0.22 * hump(1)(u), rnd); rub(d, at + Math.round(0.1 * sr), Math.round(0.04 * sr), sr, 500, 1500, 30, (u) => 0.22 * (1 - u) * u * 4, rnd);
+  },
+  wade(d, dur, sr, rnd) {
+    const n = Math.round(0.13 * sr), at = Math.round(0.05 * sr); rub(d, 0, Math.round(0.03 * sr), sr, 380, 1500, 24, (u) => 1.1 * (1 - u) ** 1.4, rnd); rub(d, 0, n, sr, 900, 5200, 16, (u) => 0.85 * Math.min(1, u * 9) * (1 - u) ** 2.2, rnd); rub(d, at, n, sr, 600, 2600, 30, (u) => 0.5 * hump(0.9)(u), rnd);
+    for (let k = 0; k < 7; k++) { const u = rnd(); drop(d, Math.round((0.02 + u * (dur - 0.06)) * sr), sr, 700 + rnd() ** 1.5 * 1900, (0.12 + rnd() * 0.3) * (1 - u * 0.5), 0.005 + rnd() * 0.008); }
+  },
   // Four feet, twice in a gallop, and several of them at once: it swells, it goes away. Under the nails, what the bodies brush.
   patter(d, dur, sr, rnd) {
     for (let q = 0; q < 4; q++) { const f = 0.82 + rnd() * 0.4, pace = 0.088 + rnd() * 0.024; for (let t = 0.02 + rnd() * 0.2; t < dur - 0.08; t += pace * (0.92 + rnd() * 0.16)) { const g = Math.sin((Math.PI * t) / dur) ** 0.8; for (const late of [0, 0.017, 0.038, 0.054]) ring(tick(Math.round(0.0012 * sr), rnd), sr, d, NAIL.map(([m, a, l]) => [m * f * (0.9 + rnd() * 0.25), a, l]), g * (0.16 + rnd() * 0.42), Math.round((t + late + rnd() * 0.004) * sr)); } }
@@ -303,6 +325,12 @@ const MAKE = {
     let y = 0; for (let i = 0; i < n; i++) { y += (x[i] * 0.34 + wet[i] - y) * 0.52; d[i] = y; }
   },
   rope(d, dur, sr, rnd) { const f = 0.9 + rnd() * 0.2; croak(d, 0, Math.round(dur * sr), sr, (k) => 19 + 24 * Math.sin(Math.PI * Math.min(1, k * 1.2)), (k) => hump(0.7)(k), [[395 * f, 1, 0.008], [810 * f, 0.9, 0.005], [1460 * f, 0.5, 0.003]], 1.1, rnd); },
+  strain(d, dur, sr, rnd) { const f = 0.85 + rnd() * 0.25; croak(d, 0, Math.round(dur * sr), sr, (k) => 13 + 30 * Math.sin(Math.PI * Math.min(1, k * 1.15)) ** 1.5, (k) => hump(0.6)(k), [[236 * f, 0.45, 0.011], [515 * f, 1, 0.009], [985 * f, 1, 0.006], [2080 * f, 0.7, 0.003]], 0.9, rnd); },
+  hull(d, dur, sr, rnd) {
+    const f = 0.92 + rnd() * 0.16, at = 60; ring(tick(120, rnd), sr, d, BOARD.map(([m, a, l]) => [m * f * 0.7, a, l * 2.1]), 2.2, at); ring(tick(46, rnd), sr, d, STICK.map(([m, a, l]) => [m * f * 0.8, a, l * 2.4]), 2.6, at); ring(tick(300, rnd), sr, d, [[88 * f, 1, 0.085], [134 * f, 0.8, 0.06]], 0.3, at);
+    rub(d, 40, Math.round(0.2 * sr), sr, 190, 1600, 60, (u) => 1.1 * (1 - u) ** 2, rnd); for (let k = 0, t = 0.09; k < 3; k++, t += 0.05 + rnd() * 0.06) ring(tick(40, rnd), sr, d, BOARD.map(([m, a, l]) => [m * f * (1.9 + rnd() * 0.6), a, l]), 1.5 / (k + 1), Math.round(t * sr));
+    for (let k = 0; k < 20; k++) { const u = rnd() ** 1.5, q = 0.9 + rnd() * 1.5; ring(tick(20, rnd), sr, d, CLOD.map(([m, a, l]) => [m * q, a, l]), 0.4 * (1 - u) + 0.08, Math.round((0.06 + u * (dur - 0.12)) * sr)); }
+  },
   beam(d, dur, sr, rnd) {
     const at = Math.round(0.34 * sr), f = 0.9 + rnd() * 0.2; for (let t = 0.004; t < 0.3; t += 0.01 + rnd() ** 2 * 0.07) ring(tick(14, rnd), sr, d, STICK.map(([m, a, l]) => [m * f * 0.7, a, l * 1.2]), 0.4 + rnd() * 0.5 + t, Math.round(t * sr));
     ring(tick(90, rnd), sr, d, BOARD.map(([m, a, l]) => [m * f * 1.3, a, l * 1.4]), 2.2, at); ring(tick(50, rnd), sr, d, STICK.map(([m, a, l]) => [m * f * 0.6, a, l * 2]), 1.7, at); ring(tick(240, rnd), sr, d, DEEP, 0.2, at); ring(tick(60, rnd), sr, d, BOARD, 1.1, at + Math.round((0.12 + rnd() * 0.08) * sr));

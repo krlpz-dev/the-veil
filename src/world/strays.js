@@ -3,7 +3,7 @@ import { hash, makeRng } from '../core/rng.js';
 import { WAITS } from '../anim/beside.js';
 import { RISE } from '../data/climb.js';
 import { ENEMIES } from '../data/enemies.js';
-import { highborn, taken, villager } from '../data/wear.js';
+import { highborn, picker, taken, villager } from '../data/wear.js';
 
 // Those who are not like the others. One of them at a time, not in every place, and never in the first one: what there is of them is taken from what the place could hold.
 // G: the garrison of the place (garrison.js). Each of these returns what is left of the budget, or null when there was no room for it.
@@ -28,6 +28,7 @@ function apart(G, kind, budget) {
 // The one who digs is at home under the ground: about one place in three, and always where there is an open grave.
 const RARE = [
   { make: digs, from: 2, often: 0.32, sure: 'pelle', where: /crypte/, kind: /solitude|meute|embuscade/ },
+  { make: picks, from: 1, often: 0.42, where: /greve/, kind: /solitude|meute|embuscade/ },
   { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|cavernes|ruines|cour/, kind: /solitude|meute/ },
   { make: stumped, from: 2, often: 0.18, where: /./, kind: /solitude|meute|embuscade/ },
   { make: lord, from: 5, often: 0.09, where: /ruines|cour|falaises/, kind: /solitude/ },
@@ -54,6 +55,7 @@ const ONE = {
   chien: (G, w, budget) => (dogs(G, w, 9) == null ? null : Math.min(budget, 1.6)),                              // and somebody who may make him bleed
   moignon: (G, w) => (stumped(G, w, 9) == null ? null : 0),
   creuseur: (G, w) => (digs(G, w, 9) == null ? null : 0),
+  ramasseuse: (G, w) => (picks(G, w, 9) == null ? null : 0),
   rampant: (G, w, budget) => (crawls(G, w, 9) == null ? null : Math.min(budget, 1.8)),                          // and somebody he holds one for
   garde: (G) => (G.ancien(G.d.at(0.5).x, G.d.at(0.5).z, 2, null, { as: 'garde', group: 'post' }) ? 0 : null),
   courtisan: (G) => { const q = G.d.at(0.5), p = G.spot(q.x, q.z, 1.8); return p && G.courtier(p.x, p.z, Math.PI + 0.4, { group: 'court' }) ? 0 : null; },
@@ -119,6 +121,20 @@ function planked(G, w, budget) {
 }
 // ---- he buries the others ------------------------------------------------------------------------------------------------
 function digs(G, w, budget) { const COST = 2.6; return budget >= COST && G.spades({ group: 'digs' + G.d.spawns.length }) ? budget - COST : null; }
+// ---- they pick up what the sea has left ----------------------------------------------------------------------------------
+// In a row from one side of the way to the other, along one of the lines where the water has stopped (`lines`, src/world/greve.js), and all of them go the same way: towards him, or the way he goes. After a while they turn round and they come back. Three of them, and more the further on one is.
+const ABREAST = 1.5, STOP = 1.25, EACH = 0.55, AWAY = 7.4;                                    // metres between two of them, and from one place where they bend down to the next; seconds by which each of them is later than the one beside her; metres from where he comes in
+function picks(G, w, budget) {
+  const { d } = G, { node, entry: e } = d, crowd = node.kind === 'meute', all = Math.min(6, 11 - G.n, 3 + (crowd ? 1 : 0) + Math.floor((node.climb || 0) * 2 + w.next() * 0.9)); if (budget < 2.4 || all < 3) return null;
+  const free = (x, z) => Math.hypot(e.x - x, e.z - z) > AWAY && G.free(x, z, 0.5), r3 = (v) => Math.round(v * 1000) / 1000; let best = null, top = 0;
+  for (const l of w.shuffle(d.lines || [])) for (const n of all > 3 ? [all, all - 1, 3] : [3]) for (let k = 0; k < 5; k++) {
+    const mid = d.at(d.uAt(l.z)).x + w.range(-0.8, 0.8), rows = []; for (let a = -4; a <= 4; a++) rows.push(Array.from({ length: n }, (_, i) => { const x = mid + (i - (n - 1) / 2) * ABREAST; return [r3(x), r3(l.at(x) + a * STOP)]; }));
+    const good = rows.map((r) => r.every(([x, z]) => free(x, z))); for (let a = 0; a < good.length; a++) { let b = a; while (b < good.length && good[b] && b - a < 6) b++; const v = b - a + n * 1.2 + w.next(); if (b - a > 2 && v > top) { top = v; best = { run: rows.slice(a, b), n }; } }
+  }
+  if (!best) return null; const { run, n } = best, line = {}, group = 'picks' + d.spawns.length, stops = w.chance(0.5) ? run.reverse() : run, from = w.int(0, stops.length - 1), first = w.sign();
+  for (let i = 0; i < n; i++) { const own = stops.map((r) => r[i]), [x, z] = own[from], [a, c] = from ? own[from - 1] : own[1], s = G.add('ramasseuse', x, z, yawOf(x - a, z - c), { trigger: 'sight', group, weapon: 'pince', look: picker(w) }); if (s) s.gleans = { line, stops: own, from, lag: r3((first > 0 ? i : n - 1 - i) * EACH), rank: r3((i / (n - 1)) * 2 - 1) }; }
+  if (node.kind === 'solitude') { d.marks.foe = true; return 0; } return Math.max(0, budget - n * 0.95);
+}
 // ---- he has no legs left -------------------------------------------------------------------------------------------------
 function crawls(G, w, budget) { return G.crawler({ group: 'low' + G.d.spawns.length }) ? Math.max(0, budget - 0.9) : null; }
 // ---- he was told to stand there --------------------------------------------------------------------------------------------

@@ -6,10 +6,11 @@ import { SCENES as V } from './scenes.village.js';
 import { SCENES as B } from './scenes.falaises.js';
 import { SCENES as T } from './scenes.crypte.js';
 import { SCENES as K } from './scenes.cavernes.js';
+import { SCENES as G } from './scenes.greve.js';
 import { SCENES as R } from './scenes.ruines.js';
 import { SCENES as C } from './scenes.cour.js';
 
-export const SCENES = { foret: F, village: V, falaises: B, crypte: T, cavernes: K, ruines: R, cour: C };
+export const SCENES = { foret: F, village: V, falaises: B, crypte: T, cavernes: K, greve: G, ruines: R, cour: C };
 // at: the heart of a scene made of many things, in radiuses of the clearing, and how far it spreads in metres. The whole of it slides towards the way.
 export function play(d, scene, C, splat) {
   if (scene.at) { // where the way bends into it, the scene goes up or down the clearing until it has its room

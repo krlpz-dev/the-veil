@@ -7,7 +7,7 @@ import { FLOCK } from '../../data/flock.js';
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
-uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke, uFlock; uniform float uDusk, uWind; uniform vec4 uBirds[5], uHangs[5];                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 spray, 5 a candle, 6 a shaft), seconds, where in the noise
+uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke, uFlock; uniform float uDusk, uWind; uniform vec4 uBirds[5], uHangs[5];                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 spray, 5 a candle, 6 a shaft, 7 a sheet of water), seconds, where in the noise
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
@@ -115,22 +115,53 @@ vec3 well(vec3 c, float go) {
   for (int i = 0; i < 2; i++) { float f = float(i), n = 38. + f * 27., s = floor((a + .5) * n), z = up * 2.2 + uPass.z * (4.4 + f * 1.9) + h1(s + f * 57.) * 40., e = floor(z); if (h1(s * 3.1 + e * 17.3 + f * 91.) < .06 && abs(fract((a + .5) * n) - .5) * r * 6.2832 / n < px * .7 && fract(z) < .16 && r > mouth * 1.2) w = max(w, uAir * (.16 + .55 * falls)); }
   return w * (1. - smoothstep(.95, 1., k));
 }
+// The last of a wave, thinner than a finger. It comes over everything from ahead with its lace before it, a second one runs over the first, and what lies under them moves; then there is only the sky in it. It goes back the way it came and leaves the ground wet.
+// uSmoke: what it carries (tools/ebb.py). go: 0 to 1 on the way in, 1 to 2 on the way out. Lengths are heights of the picture, from its top.
+float lobes(float x, float o) {                                               // the edge of a sheet of water: round tongues, and a point between one and the next
+  float s = x * 2.5 + o * 5., m = -9.; for (int i = 0; i < 4; i++) { float c = floor(s) + float(i) - 1.5, a = s - c - .5 - (h1(c + o * 31.) - .5) * .6; m = max(m, h1(c * 1.7 + o * 17.) * .15 - a * a * .12); }
+  return m + (texture2D(uNoise, vec2(x * .9 + o, .37)).r - .5) * .05 + (texture2D(uNoise, vec2(x * 3.1 - o, .81)).g - .5) * .014;
+}
+vec3 ebb(vec3 c, float go) {
+  vec2 g = floor(vUv * uSrcSize), at = (g + .5) / uSrcSize; float wide = uGazeS.w, x = at.x * wide, y = 1. - at.y, near = 1. - abs(go - 1.), back = max(go - 1., 0.), o = uPass.w * 7., d = dots(g) - .5, whole = smoothstep(.56, .97, near), ran = mix(back, back * back * (3. - 2. * back), .65);
+  // what it has left behind it: wet sand, and the little valleys in which the last of it runs away
+  if (go > 1.) {
+    float e = y - 1.42 + 1.78 * ran - lobes(x, o + 1.3), wet = step(0., e) * exp(-max(e, 0.) * 1.1) * (1. - smoothstep(.70, 1., back)); vec4 t = texture2D(uSmoke, vec2(x, y - back * .10) * 1.15 + o);
+    c = mix(c, c * .62 + uAir * (.05 + .30 * t.b * smoothstep(.55, .05, e)) * (.4 + .9 * texture2D(uNoise, vec2(x * .5, y * .9) + o).r) * smoothstep(.004, .07, dot(c, vec3(.33))), wet);
+  }
+  for (int i = 0; i < 2; i++) {
+    float f = float(i), in_ = clamp((go - .16 * f) / (.80 + .04 * f), 0., 1.), far = go < 1. ? -.20 + (i == 0 ? 1.02 : 1.62) * (1. - pow(1. - in_, 1.7)) : (i == 0 ? .82 : 1.42) - 1.78 * ran, e = far + lobes(x, o + 1.3 * f) - y;
+    if (go < 1.) c *= 1. - .42 * smoothstep(-.035, 0., e) * step(e, 0.);       // the line of shade it pushes before it
+    if (e <= 0. || (i == 0 && go > 1.)) continue;
+    float deep = smoothstep(0., .55, e), run = go < 1. ? far * .82 : 1.164 - ran * .22; vec2 u = vec2(x, y - run) * vec2(.62, .74) + o * vec2(.31, .47) + f * .37, s; float h0 = texture2D(uSmoke, u, 2.5).g; s = vec2(texture2D(uSmoke, u + vec2(.007, 0.), 2.5).g, texture2D(uSmoke, u + vec2(0., .007), 2.5).g) - h0;
+    vec2 u2 = u * 2.7 + vec2(uPass.z * .012, .2); s += .30 * (vec2(texture2D(uSmoke, u2 + vec2(.007, 0.), 2.).g, texture2D(uSmoke, u2 + vec2(0., .007), 2.).g) - texture2D(uSmoke, u2, 2.).g);
+    float lift = smoothstep(0., .07, e) * (1. - .35 * whole) * (1. - .45 * smoothstep(.05, .6, back)), sky = texture2D(uNoise, vec2(x * .42, y * .8 + far * .12) + s * .5 + o).r * .65 + texture2D(uNoise, vec2(x * 1.3, y * 2.1 + far * .3) + s * .8 - o).g * .35;
+    vec3 under = (i == 0 ? pick(vUv + s * vec2(-.05, .05) * lift).rgb : mix(c, pick(vUv + s * vec2(-.05, .05) * lift).rgb, .6)) * mix(.90, .66, deep);
+    float gives = clamp(.06 + .20 * deep + s.y * 2.6 * lift + (sky - .46) * .75 * deep, 0., 1.); gives = mix(gives, 1., whole);      // how much of the sky it gives back: all of it, when it is still
+    vec3 w = mix(under, uAir * ((.30 + .95 * sky) * mix(1.12, .84, y) + s.y * .95), gives);
+    // the lace
+    vec2 q = vec2(x, go < 1. ? y - far : (y + ran * .16) * .62) * 1.25 + o * vec2(.57, .23) + f * .43; float n = texture2D(uSmoke, q + s * .10).r, fine = texture2D(uSmoke, q * 2.4 + .3).r, worn = go < 1. ? mix(.12, .86, smoothstep(0., .36, e)) : mix(mix(.90, .30, smoothstep(0., .22, back)), .90, smoothstep(.30, .90, back)), foam = smoothstep(worn, worn + .24, n + fine * .30 * smoothstep(.12, 0., e) + d * .06);
+    foam = max(foam, step(e, .0035 + .010 * fine + .006 * n) * (go < 1. ? 1. : .55)); w = mix(w, uAir * 1.62, foam * (go < 1. ? .92 - .35 * whole : .55));
+    c = floor(w * 20. + d + .5) / 20.;
+  }
+  return c * (1. - uDusk * smoothstep(.62, .985, near));                        // another country lies behind it: no light comes through any more
+}
 // He walks out of one country and into the next. It comes from ahead, over him, and goes back ahead of him: always from the top of the picture.
 vec3 through(vec3 c, float r) {
+  if (uPass.y > 6.5) return ebb(c, uPass.x);
   if (uPass.y > 5.5) return well(c, uPass.x);
   if (uPass.y > 4.5) return candle(c, uPass.x);
   if (uPass.y > 3.5) return spray(c, uPass.x);
   if (uPass.y > 2.5) return smoke(c, uPass.x);
   if (uPass.y > 1.5) return mix(c, uAir, dark(uPass.x, r));
-  vec2 p = vec2(vUv.x * uGazeS.w, vUv.y) + uPass.w; float k = uPass.x, up = 1. - vUv.y, side = abs(vUv.x - .5);
+  vec2 p = vec2(vUv.x * uGazeS.w, vUv.y) + uPass.w; float k = uPass.x, up = 1. - vUv.y, side = abs(vUv.x - .5); vec3 air = uAir * (1. - uDusk * smoothstep(.55, .985, k));      // another country lies behind it
   if (uPass.y < .5) {                                                          // boughs between him and us: first their shade, then themselves
     vec4 a = texture2D(uNoise, p * .55 + vec2(uPass.z * .012, 0.)), b = texture2D(uNoise, p * 2.3 - vec2(uPass.z * .02, 0.));
     float m = up * .62 - side * .30 + (a.r - .5) * .85 + (b.g - .5) * .42 + (b.b - .4) * .22, w = k * 1.72 - .60 - m + 9. * step(.985, k);
     c *= 1. - .72 * smoothstep(-.42, .02, w);
-    return mix(c, uAir * (.55 + .9 * step(.52, b.g) * step(.34, a.r)), smoothstep(0., .035, w));
+    return mix(c, air * (.55 + .9 * step(.52, b.g) * step(.34, a.r)), smoothstep(0., .035, w));
   }
   vec4 a = texture2D(uNoise, p * vec2(.42, .75) + vec2(uPass.z * .020, uPass.z * .011)), b = texture2D(uNoise, p * vec2(1.1, 1.9) + vec2(uPass.z * .035, -uPass.z * .016));
-  float n = a.r * .68 + b.g * .32, w = k * 1.62 - .22 - up * .45 - (n - .5) * .75 + step(.985, k); return mix(c, uAir * (.62 + .76 * n), smoothstep(0., .62, w));                         // a bank of mist
+  float n = a.r * .68 + b.g * .32, w = k * 1.62 - .22 - up * .45 - (n - .5) * .75 + step(.985, k); return mix(c, air * (.62 + .76 * n), smoothstep(0., .62, w));                          // a bank of mist
 }
 // What comes from behind him lights nothing and has no edge: it moves what it has not reached yet. p: heights of the picture, from the bottom left. More than 0: inside.
 float tide(vec2 p) {
@@ -193,7 +224,7 @@ void main() {
 
 // The birds one still sees in the spray: where in the picture (fractions of it, from the bottom left), how large (heights of the picture), how blurred.
 const BIRDS = [[0.32, 0.40, 0.040, 0.5], [0.70, 0.29, 0.048, 0.3], [0.44, 0.68, 0.066, 0], [0.16, 0.81, 0.088, 0], [0.82, 0.60, 0.100, 0.4]];
-const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle', 'well'], TURNS = ['smoke', 'spray', 'candle', 'well'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
+const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle', 'well', 'ebb'], TURNS = ['smoke', 'spray', 'candle', 'well', 'ebb'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
     this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null; this.room = 0;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js

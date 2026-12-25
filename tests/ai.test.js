@@ -9,7 +9,7 @@ import { PACE } from '../src/actors/player.js';
 import { Rules } from '../sandbox/ai/rules.js';
 
 const DT = 1 / 120;
-const TYPES = ['frais', 'frais_f', 'gueux', 'ancien', 'abomination', 'precedent', 'dueliste', 'vivant', 'fossoyeur', 'noble', 'bouclier', 'moignon', 'courtisan', 'garde', 'geant', 'longues', 'decharne', 'gueule', 'maudit', 'chevalier', 'gardienne', 'loup', 'sanglier', 'creuseur', 'rampant', 'chien', 'planche', 'enchaine', 'seigneur'];
+const TYPES = ['frais', 'frais_f', 'gueux', 'ancien', 'abomination', 'precedent', 'dueliste', 'vivant', 'fossoyeur', 'noble', 'bouclier', 'moignon', 'courtisan', 'garde', 'geant', 'longues', 'decharne', 'gueule', 'maudit', 'chevalier', 'gardienne', 'loup', 'sanglier', 'creuseur', 'rampant', 'chien', 'planche', 'enchaine', 'seigneur', 'ramasseuse'];
 const alone = (type, o = {}) => { const s = new Sim({ seed: o.seed ?? 3, level: null, weapon: o.weapon }); s.enter(yard(o.kind || 'solitude', [{ type, x: 0, z: 2, yaw: 0, group: 0, trigger: 'hunt', ...o.spawn }], o.yard)); s.hero.place(o.x ?? 0, o.z ?? 6, Math.PI); return s; };
 const tame = (e) => { e.brain.step = () => {}; e.cancel(); e.setPhase('free'); e.noticedAt = -9; };
 const run = (s, t, each) => { for (let i = 0; i < t / DT; i++) { s.step(DT); each?.(i * DT); } };
@@ -124,7 +124,7 @@ test('a body walks or runs, nothing in between', () => {
 
 test('the dead are slower than he walks, those of the Void and the nobles are not', () => {
   const fastest = (type, spawn) => { let top = 0; for (const seed of [3, 4]) { const s = alone(type, { seed, spawn, z: 9 }), e = s.ctx.enemies[0]; s.hero.light = 1e6; run(s, 9, () => { if (!e.blow) top = Math.max(top, Math.hypot(e.mx, e.mz)); }); s.dispose(); } return top; };
-  for (const type of ['frais', 'frais_f', 'gueux', 'bouclier', 'moignon', 'ancien', 'garde', 'creuseur', 'rampant', 'planche', 'enchaine']) { const v = fastest(type); assert.ok(v > 1 && v < PACE.walk - 0.1, `${type} at ${v.toFixed(2)}`); assert.ok(ENEMIES[type].run > PACE.walk * PACE.back, type + ' never reaches who steps back'); }
+  for (const type of ['frais', 'frais_f', 'gueux', 'bouclier', 'moignon', 'ancien', 'garde', 'creuseur', 'rampant', 'planche', 'enchaine', 'ramasseuse']) { const v = fastest(type); assert.ok(v > 1 && v < PACE.walk - 0.1, `${type} at ${v.toFixed(2)}`); assert.ok(ENEMIES[type].run > PACE.walk * PACE.back, type + ' never reaches who steps back'); }
   for (const type of ['longues', 'gueule', 'courtisan', 'precedent', 'seigneur']) { const v = fastest(type); assert.ok(v > PACE.walk, `${type} at ${v.toFixed(2)}`); }
   const sent = fastest('frais', { hunter: true }); assert.ok(sent > PACE.walk && sent < 2.8, 'sent by the Void at ' + sent.toFixed(2));
 });

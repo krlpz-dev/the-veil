@@ -1038,6 +1038,58 @@
       "name": "A lectern on the bare rock.",
       "lines": []
     },
+    "greve_rames": {
+      "name": "Oars planted upright, each with a cap on it.",
+      "lines": [
+        "The sea gave these back."
+      ]
+    },
+    "greve_poissons": {
+      "name": "Thousands of stranded fish, all turned the same way.",
+      "lines": [
+        "East."
+      ]
+    },
+    "greve_lanternes": {
+      "name": "A boat full of lanterns, all of them out, laid down with care.",
+      "lines": [
+        "Someone was gathering them in."
+      ]
+    },
+    "greve_amarres": {
+      "name": "Posts to tie boats to, and no water.",
+      "lines": []
+    },
+    "greve_jetee": {
+      "name": "A jetty that stops over dry sand.",
+      "lines": []
+    },
+    "greve_casiers": {
+      "name": "Wicker pots, and a net that somebody was mending.",
+      "lines": []
+    },
+    "greve_rochers": {
+      "name": "Rocks covered with weed, and pools between them.",
+      "lines": []
+    },
+    "greve_mat": {
+      "name": "A mast that came down with its sail. Somebody lies beside it.",
+      "lines": []
+    },
+    "greve_cargaison": {
+      "name": "Crates and casks that a ship has thrown over the side.",
+      "lines": []
+    },
+    "greve_pupitre": {
+      "name": "A lectern on the sand, with candles round it.",
+      "lines": []
+    },
+    "greve_barque": {
+      "name": "A boat turned over on the sand. It is lifted from below, and falls back.",
+      "lines": [
+        "You remember the sea being here."
+      ]
+    },
     "ruines_colonnade": {
       "name": "Two rows of columns, and a statue without a head.",
       "lines": []
@@ -1291,6 +1343,14 @@
     },
     "feu_boiseries": {
       "name": "A fire of church panelling. There is something to eat, and three folded blankets.",
+      "lines": []
+    },
+    "feu_coque": {
+      "name": "A fire in the shelter of an upturned boat.",
+      "lines": []
+    },
+    "feu_epaves": {
+      "name": "A fire of driftwood, and a net to keep the wind off.",
       "lines": []
     },
     "feu_tombes": {
@@ -2164,6 +2224,14 @@
     "semelles": {
       "name": "Leather Soles",
       "line": "They were sewn to his palms."
+    },
+    "coquillage": {
+      "name": "Shell",
+      "line": "You can hear people in it."
+    },
+    "sac_dents": {
+      "name": "Teeth",
+      "line": "A bag of teeth, sorted."
     }
   },
   "PIECES": {
@@ -3397,6 +3465,10 @@
       "name": "Without a Sound",
       "line": "Cross {n} guarded places in a row without killing."
     },
+    "row_1": {
+      "name": "Behind Their Backs",
+      "line": "Get past a row of tooth pickers without being seen."
+    },
     "foret_all": {
       "name": "The Forest",
       "line": "See every place of the forest."
@@ -3416,6 +3488,10 @@
     "cavernes_all": {
       "name": "The Caverns",
       "line": "See every place of the caverns."
+    },
+    "greve_all": {
+      "name": "The Low Sea",
+      "line": "See every place of the strand."
     },
     "ruines_all": {
       "name": "The Ruins",
@@ -3870,6 +3946,17 @@
       "cavernes_jour": "The Daylight",
       "cavernes_eboulement": "The Rockfall",
       "cavernes_pupitre": "The Reading in the Rock",
+      "greve_rames": "The Oars",
+      "greve_poissons": "The Stranded Fish",
+      "greve_lanternes": "The Boat of Lanterns",
+      "greve_amarres": "The Moorings",
+      "greve_jetee": "The Jetty",
+      "greve_casiers": "The Wicker Pots",
+      "greve_rochers": "The Rocks",
+      "greve_mat": "The Mast",
+      "greve_cargaison": "The Cargo",
+      "greve_pupitre": "The Reading on the Sand",
+      "greve_barque": "The Boat",
       "ruines_colonnade": "The Colonnade",
       "ruines_tour": "Half a Tower",
       "ruines_table": "The Table for Six",
@@ -3929,6 +4016,8 @@
       "feu_vigie": "The Fire of the Lookout",
       "feu_planches": "The Fire of Boards",
       "feu_boiseries": "The Fire of Panelling",
+      "feu_coque": "The Fire by the Hull",
+      "feu_epaves": "The Driftwood Fire",
       "feu_tombes": "The Fire between the Tombs",
       "cour_boss": "The Last Courtyard",
       "village_tocsin": "The Alarm Bell",
@@ -3975,6 +4064,7 @@
       "falaises": "The Cliffs",
       "crypte": "The Crypts",
       "cavernes": "The Caverns",
+      "greve": "The Low Sea",
       "ruines": "The Ruins",
       "cour": "The Castle",
       "fires": "The Fires",
@@ -4046,6 +4136,10 @@
       "rampant": {
         "name": "The Crawler",
         "line": "He has no legs left and takes hold of the ankle of whoever walks past."
+      },
+      "ramasseuse": {
+        "name": "The Tooth Picker",
+        "line": "She looks for teeth in the sand and only sees those who walk in front of her. Her pincers hold you while the others come."
       },
       "abomination": {
         "name": "Abomination",

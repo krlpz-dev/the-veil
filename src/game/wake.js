@@ -2,10 +2,12 @@ import { clamp, smooth } from '../core/mathx.js';
 import { SCENES } from '../world/scenes.js';
 import { climbs } from '../anim/well.js';
 import { digs, GRAVE } from '../anim/grave.js';
+import { creeps, lifted } from '../anim/hull.js';
+import { COS } from '../gfx/camera.js';
 import { J } from '../anim/skeleton.js';
 
 // A life begins where somebody was hidden while it happened. He is there before the stone opens; then he comes out, and takes his time. A finger on the glass only makes him quicker.
-//   heard: [when, what] along his movement. 'left', 'right': that foot lands.  beside: where she bends over him, see lady.js.  sees: where the picture looks at first, from him.  first: how long one looks at the place before he moves, when it is not as long as elsewhere
+//   heard: [when, what] along his movement. 'left', 'right': that foot lands.  beside: where she bends over him, see lady.js.  sees: where the picture looks at first, from him (both are turned round with a boat that lies the other way).  first: how long one looks at the place before he moves, when it is not as long as elsewhere
 // The picture is close to him at first, and draws back while he gets up.
 const FAST = 2.8, FIRST = 1.5;                                                 // how much quicker; how long one looks at the place before he moves, in seconds
 const CLOSE = 1.5, AHEAD = 0.8;                                                 // how close, and how far in front of him it looks, in metres
@@ -17,12 +19,14 @@ const WAYS = {
     wet: { first: 0.5, lands: 4.02, runs: [[0.52, 'R', 5, 0.7], [0.98, 'L', 5, 0.7], [3.05, 'hips', 16, 0.6], [3.3, 'chest', 12, 0.6], [3.7, 'hips', 10, 0.8], [4.02, 'chest', 34, 2.2], [4.62, 'head', 8, 0.9], [5.04, 'head', 6, 0.8]] } },
   grave: { clip: 'wake_grave', made: digs, first: 0.8, beside: { x: -0.35, z: -0.2, flip: true }, sees: { x: 0.45, z: 0.1 }, inside: true, heard: [[0.12, 'earth'], [0.58, 'earth'], [1.24, 'hand'], [1.46, 'earth'], [1.96, 'hand'], [2.3, 'earth'], [2.58, 'gasp'], [2.96, 'gasp'], [3.36, 'gasp'], [3.82, 'earth'], [4.36, 'cloth'], [4.98, 'cloth'], [6.4, 'hand'], [6.84, 'right'], [7.12, 'left']],
     soil: { gives: 2.44, runs: [[0.2, 'grave', 3, 0.35], [0.4, 'grave', 4, 0.4], [0.6, 'R', 10, 0.75], [1.24, 'R', 4, 0.3], [1.48, 'L', 10, 0.75], [1.96, 'L', 4, 0.3], [2.2, 'chest', 10, 0.5], [2.5, 'chest', 30, 1], [2.96, 'head', 8, 0.5], [3.36, 'head', 8, 0.5], [3.9, 'hips', 16, 0.6], [4.38, 'legR', 8, 0.4], [5.1, 'head', 4, 0.25], [5.42, 'head', 5, 0.25]] } },
+  hull: { clip: 'wake_hull', made: creeps, first: 0.9, beside: { x: 1.05, z: -0.45 }, sees: { x: -0.5, z: -0.9 }, inside: true, boat: true, heard: [[0.24, 'strain'], [1.0, 'strain'], [1.34, 'cloth'], [2.5, 'strain'], [2.96, 'earth'], [3.3, 'earth'], [3.5, 'cloth'], [3.86, 'cloth'], [4.14, 'earth'], [4.5, 'cloth'], [5.0, 'gasp'], [5.66, 'gasp'], [6.02, 'cloth'], [7.06, 'left'], [7.28, 'right']] },
 };
-const LASTS = { cloth: 0.42, rope: 0.8, water: 0.95, drops: 1.7, earth: 0.6 };
+const LASTS = { cloth: 0.42, rope: 0.8, water: 0.95, drops: 1.7, earth: 0.6, strain: 0.75 };
 
+const other = (q) => q && { ...q, x: -q.x, flip: !q.flip }, turned = (way, flip) => (way && flip ? { ...way, beside: other(way.beside), sees: other(way.sees) } : way);
 // Puts him where he hides, before anything is seen. Null when nobody hides here.
 export function hide(run) {
-  const { hero, build, stage } = run.ctx, way = WAYS[SCENES[build.biome]?.[build.scene]?.wake], body = hero.body; way?.made?.(body.asset); if (build.kind !== 'depart' || !way || !body.anim.clips.has(way.clip)) return null;
+  const { hero, build, stage } = run.ctx, way = turned(WAYS[SCENES[build.biome]?.[build.scene]?.wake], build.marks.hull?.flip), body = hero.body; way?.made?.(body.asset); if (build.kind !== 'depart' || !way || !body.anim.clips.has(way.clip)) return null;
   body.anim.pose(way.clip, { from: 0, rate: 0 }); body.feet.on = false; stage.hide = !way.inside;                 // inside: the stone he comes out of does not open in front of him
   const { x = 0, z = -AHEAD } = way.sees || {}, g = build.marks.grave; if (way.soil && g) run.soil = stage.sprite?.('pit_full', g.x, g.z, { s: g.s, y: 0.015 }); run.look(hero.x + x, hero.z + z, 1, CLOSE); run.g.aim(hero.x + x, hero.z + z); return way;
 }
@@ -32,7 +36,7 @@ export function* rise(run, way) {
     if (what === 'left' || what === 'right') hero.body.onStep?.(what === 'right' ? 1 : 0, 1);
     else if (what === 'hand') audio.play('step_stone', { gain: 0.3, rate: 1.35 }); else if (what === 'gasp') audio.play('dodge', { gain: 0.35, rate: 0.62 }); else audio.stuff?.(what, { dur: LASTS[what] || 0.42, gain: 0.3 });
   };
-  if (way.wet) run.co.run(drips(run, way.wet)); if (way.soil) run.co.run(crumbles(run, way.soil)); run.hurry = false; run.asleep = true; let t = 0; yield (dt) => (t += dt) > (way.first ?? FIRST) || run.hurry; run.asleep = false;
+  if (way.wet) run.co.run(drips(run, way.wet)); if (way.soil) run.co.run(crumbles(run, way.soil)); if (way.boat) run.co.run(heaves(run)); run.hurry = false; run.asleep = true; let t = 0; yield (dt) => (t += dt) > (way.first ?? FIRST) || run.hurry; run.asleep = false;
   yield () => {
     if (!anim.still || hero.body.rag) return true; anim.still.rate = run.hurry ? FAST : 1; run.zoom = 1 + (CLOSE - 1) * (1 - smooth(clamp(anim.still.t / end * 1.7 - 0.65))); while (i < way.heard.length && way.heard[i][0] <= anim.still.t) hear(way.heard[i++][1]); return anim.still.t >= end - 0.03;
   };
@@ -65,6 +69,24 @@ function* crumbles(run, { gives, runs }) {
     return t > end || !here();
   };
   over?.remove();
+}
+// A boat that lies on its face (marks.hull). It goes up by its stern as far as he holds it, and comes down at once. It is there whether somebody comes out of it or not.
+//   STEM: the point of its picture that stays on the sand.  ARM: from there to where he is, in metres.  HARD: how hard it comes down, each time
+const STEM = [-1.6, -0.31], ARM = 2.45, HARD = [0.35, 0.65, 1];
+export const covers = ({ ctx: { stage, build } }) => { const h = build.marks?.hull; return (h && stage.lid?.('boat_down', h.x, h.z, { s: h.s, flip: h.flip, at: STEM })) || null; };
+function* heaves(run) {
+  const { hero, stage, audio, build } = run.ctx, { body } = hero, { fx } = stage, lid = run.cover, h = build.marks.hull; if (!lid || !h) return;
+  const { falls, presses, end } = body.anim.clips.get('wake_hull').def.marks, side = h.flip ? -1 : 1; let i = 0, k = 0, t = 0;
+  yield () => {
+    t = body.anim.still?.t ?? end; lid.turn = side * Math.asin(Math.min(1, (lifted(t) * COS) / (ARM * h.s)));
+    while (i < falls.length && falls[i] <= t) {
+      const q = HARD[i++]; audio.stuff?.('hull', { dur: 0.8, gain: 0.25 + 0.5 * q, rate: 1.12 - 0.14 * q }); stage.cam?.kick?.(0, 1, 0.07 * q);
+      for (const u of [0.25, 0.85, 1.45]) p.set(h.x + side * u, 0.04, h.z + 0.1 - u * 0.78), fx?.dust?.(p, 0.2 + 0.15 * q, 2), fx?.chips?.(p, { x: 0, y: 0.35 * q, z: 0.5 * q }, 1 + Math.round(4 * q), 'earth');
+    }
+    while (k < presses.length && presses[k][0] <= t) { const [, x, z] = presses[k++]; stage.prints?.add?.(hero.x + x, hero.z + z, 0, { w: 0.075, l: 0.1, deep: 0.8, soak: 0.7 }); }
+    return t >= end || run.ctx.build !== build || !hero.alive || !!body.rag;
+  };
+  lid.turn = 0;
 }
 // On his feet, however far he was in his sleep.
 export function up(run) { const { hero, stage } = run.ctx; run.asleep = false; hero.body.anim.pose(null, { blend: 0.12 }); hero.body.feet.on = true; stage.hide = true; run.look(null); }

@@ -957,6 +957,47 @@
     "cavernes_pupitre": {
       "lines": []
     },
+    "greve_rames": {
+      "lines": [
+        "La mer a rendu ceux-là."
+      ]
+    },
+    "greve_poissons": {
+      "lines": [
+        "À l’est."
+      ]
+    },
+    "greve_lanternes": {
+      "lines": [
+        "Quelqu’un les ramassait."
+      ]
+    },
+    "greve_amarres": {
+      "lines": []
+    },
+    "greve_jetee": {
+      "lines": []
+    },
+    "greve_casiers": {
+      "lines": []
+    },
+    "greve_rochers": {
+      "lines": []
+    },
+    "greve_mat": {
+      "lines": []
+    },
+    "greve_cargaison": {
+      "lines": []
+    },
+    "greve_pupitre": {
+      "lines": []
+    },
+    "greve_barque": {
+      "lines": [
+        "Vous vous rappelez que la mer était là."
+      ]
+    },
     "ruines_colonnade": {
       "lines": []
     },
@@ -1153,6 +1194,12 @@
       "lines": []
     },
     "feu_boiseries": {
+      "lines": []
+    },
+    "feu_coque": {
+      "lines": []
+    },
+    "feu_epaves": {
       "lines": []
     },
     "feu_tombes": {
@@ -2023,6 +2070,14 @@
     "semelles": {
       "name": "Semelles",
       "line": "Des semelles de cuir cousues aux paumes."
+    },
+    "coquillage": {
+      "name": "Coquillage",
+      "line": "On y entend des gens."
+    },
+    "sac_dents": {
+      "name": "Dents",
+      "line": "Un sac de dents, triées."
     }
   },
   "PIECES": {
@@ -3256,6 +3311,10 @@
       "name": "Sans bruit",
       "line": "Traverser {n} lieux gardés de suite sans tuer."
     },
+    "row_1": {
+      "name": "Dans leur dos",
+      "line": "Passer une ligne de ramasseuses sans être vu."
+    },
     "foret_all": {
       "name": "La forêt",
       "line": "Voir tous les lieux de la forêt."
@@ -3275,6 +3334,10 @@
     "cavernes_all": {
       "name": "Les cavernes",
       "line": "Voir tous les lieux des cavernes."
+    },
+    "greve_all": {
+      "name": "La mer basse",
+      "line": "Voir tous les lieux de la grève."
     },
     "ruines_all": {
       "name": "Les ruines",
@@ -3729,6 +3792,17 @@
       "cavernes_jour": "La lumière du jour",
       "cavernes_eboulement": "L’éboulement",
       "cavernes_pupitre": "La lecture sous la roche",
+      "greve_rames": "Les rames",
+      "greve_poissons": "Les poissons échoués",
+      "greve_lanternes": "La barque aux lanternes",
+      "greve_amarres": "Les amarres",
+      "greve_jetee": "La jetée",
+      "greve_casiers": "Les casiers",
+      "greve_rochers": "Les rochers",
+      "greve_mat": "Le mât",
+      "greve_cargaison": "La cargaison",
+      "greve_pupitre": "La lecture sur le sable",
+      "greve_barque": "La barque",
       "ruines_colonnade": "La colonnade",
       "ruines_tour": "La moitié de tour",
       "ruines_table": "La table pour six",
@@ -3788,6 +3862,8 @@
       "feu_vigie": "Le feu du guetteur",
       "feu_planches": "Le feu de planches",
       "feu_boiseries": "Le feu de boiseries",
+      "feu_coque": "Le feu près de la coque",
+      "feu_epaves": "Le feu de bois flotté",
       "feu_tombes": "Le feu entre les tombes",
       "cour_boss": "La dernière cour",
       "village_tocsin": "Le tocsin",
@@ -3834,6 +3910,7 @@
       "falaises": "Les falaises",
       "crypte": "Les cryptes",
       "cavernes": "Les cavernes",
+      "greve": "La mer basse",
       "ruines": "Les ruines",
       "cour": "Le château",
       "fires": "Les feux",
@@ -3905,6 +3982,10 @@
       "rampant": {
         "name": "Le rampant",
         "line": "Il n’a plus de jambes et saisit la cheville de celui qui passe."
+      },
+      "ramasseuse": {
+        "name": "La ramasseuse",
+        "line": "Elle cherche des dents dans le sable et ne voit que ceux qui passent devant elle. Sa pince vous retient pendant que les autres arrivent."
       },
       "abomination": {
         "name": "Abomination",

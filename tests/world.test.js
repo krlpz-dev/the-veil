@@ -68,8 +68,8 @@ function hidden(z, s) {
 function check(z, node, tag) {
   const bad = [], fail = (m) => { bad.push(`${tag} ${z.scene}: ${m}`); }, b = z.bounds, W = b.maxX - b.minX, L = b.maxZ - b.minZ, w = makeWorld(z);
   JSON.stringify(z, (k, v) => { if (typeof v === 'number' && !Number.isFinite(v)) fail(`bad number in ${k}`); return v; });
-  if (W < 14 || W > (z.biome === 'village' ? 20.51 : 18.01) || L < 26 || L > 46.01) fail(`size ${W} x ${L}`);      // houses take room
-  if (z.props.length < 60 || z.props.length > 160) fail(`${z.props.length} props`);
+  if (W < 14 || W > (/village|greve/.test(z.biome) ? 20.51 : 18.01) || L < 26 || L > 46.01) fail(`size ${W} x ${L}`);      // houses take room, and the strand is all room
+  if (z.props.length < (z.biome === 'greve' ? 38 : 60) || z.props.length > 160) fail(`${z.props.length} props`);
   for (const p of z.props) { shape(p.id); if (!(p.s > 0)) fail(`${p.id} has no size`); }
   if (z.exits.length !== node.exits.length) fail('exits'); z.exits.forEach((e, i) => { if (e.next !== node.exits[i].next || e.side !== node.exits[i].side || e.to !== node.exits[i].to) fail('exit data'); });
   // the way: entry and exits on the floor, room round them, room along every axis, and a body really gets there
@@ -178,14 +178,14 @@ test('a run: nobody knows how long it is, what comes next, nor by which way', ()
     assert.ok(S.length >= 21 && S.length <= 39, `${S.length} places`); assert.deepEqual([S[0][0].kind, S[1][0].kind, S.at(-2)[0].kind, S.at(-1)[0].kind], ['depart', 'solitude', 'feu', 'boss']); assert.equal(S.at(-1)[0].step, STEPS); assert.ok(crowd(S[2]), 'the third place is a crowd');
     assert.ok(S.every((o, i) => o.every((n) => n.place === i + 1 && n.biome === o[0].biome)), 'the same country on both sides of a fork'); assert.ok(S.every((o) => o.length === 1 || o[0].kind !== o[1].kind), 'a choice between two and the same');
     // three to five places in one country, then another one
-    const land = S.map((o) => o[0].biome); assert.ok(['foret', 'village', 'crypte'].includes(land[0]), 'where he was hidden, or buried'); assert.equal(land.at(-1), 'cour'); let k = 1; for (let i = 1; i <= land.length; i++) { if (land[i] === land[i - 1]) { k++; continue; } assert.ok(k >= 3 && k <= 5, `seed ${s}: ${k} places of ${land[i - 1]}`); k = 1; }
+    const land = S.map((o) => o[0].biome); assert.ok(['foret', 'village', 'crypte', 'greve'].includes(land[0]), 'where he was hidden, or buried'); assert.equal(land.at(-1), 'cour'); let k = 1; for (let i = 1; i <= land.length; i++) { if (land[i] === land[i - 1]) { k++; continue; } assert.ok(k >= 3 && k <= 5, `seed ${s}: ${k} places of ${land[i - 1]}`); k = 1; }
     let fire = 0; S.forEach((o, i) => { if (i > 0) { assert.ok(!(crowd(o) && crowd(S[i - 1])), `seed ${s}: two crowds in a row`); fire = o.some((n) => n.kind === 'feu') ? 0 : fire + 1; assert.ok(fire <= 7, `seed ${s}: no fire for ${fire} places`); } });
     // every exit leads to the next place, and the clue tells the truth
     S.forEach((o, i) => { for (const n of o) { assert.equal(n.exits.length, S[i + 1]?.length ?? 0); for (const e of n.exits) { const to = nextNode(p, e); assert.equal(to.place, n.place + 1); assert.equal(to.kind, e.next); assert.equal(findNode(p, to.id), to); } } });
     assert.equal(new Set(flat.map((n) => n.id)).size, flat.length); const fires = flat.filter((n) => n.kind === 'feu').map((n) => n.camp); assert.ok(fires.length > 1 && fires.every(Boolean));
     for (const n of flat) { all++; if (n.odd !== undefined) { odd.n++; if (n.odd > 0) odd.up++; if (n.odd < 0) odd.down++; } } forks += S.filter((o) => o.length > 1).length / S.length;
   }
-  assert.ok(lengths.size > 5, 'the way is never as long'); assert.equal(first.size, 5); assert.ok(Math.min(...first.values()) > 40, 'one wakes in all of them'); assert.ok(forks / 300 > 0.2 && forks / 300 < 0.5, `${forks / 300} of the places have two ways out`); assert.ok(odd.up / odd.n > 0.09 && odd.up / odd.n < 0.2 && odd.down / odd.n > 0.09, 'somebody who does not belong there, now and then');
+  assert.ok(lengths.size > 5, 'the way is never as long'); assert.equal(first.size, 6); assert.ok(Math.min(...first.values()) > 32, 'one wakes in all of them'); assert.ok(forks / 300 > 0.2 && forks / 300 < 0.5, `${forks / 300} of the places have two ways out`); assert.ok(odd.up / odd.n > 0.09 && odd.up / odd.n < 0.2 && odd.down / odd.n > 0.09, 'somebody who does not belong there, now and then');
   assert.equal(planRun(4, {}, { start: 'grotte' }).start.scene, 'grotte'); assert.equal(planRun(4, {}).start.kind, 'solitude', 'without a start the way begins on the road');
   const a = planRun(3, {}, { start: true }); assert.ok(a.start.first); assert.deepEqual(a.steps[2].map((n) => n.kind), ['meute']); const z = generateZone(a.steps[1][0]); assert.ok(z.spawns.length && z.spawns.every((s) => s.type === 'frais'));
   const pack = (m) => planRun(3, m).steps[2][0].budget; assert.ok(pack({}) < pack({ runs: 4, deaths: 3 })); assert.equal(pack({ runs: 2, deaths: 1, victories: 1 }), pack({ runs: 4, deaths: 3 })); assert.ok(sceneNames('foret', 'solitude').length >= 10);
@@ -250,7 +250,7 @@ test('the pack finds the way round walls, even thin ones, even from against them
   const r = makeRng(9); let lost = 0, n = 0;
   for (const biome of Object.keys(SCENES)) for (let s = 0; s < 9; s++) {
     const l = kindsOf(biome), z = generateZone(nodeOf(biome, l[s % l.length], s * 3)), q = makeWorld(z), g = new Flow(q), reach = flood(z, q), any = (R) => { let x, y; do { x = r.range(z.bounds.minX, z.bounds.maxX); y = r.range(z.bounds.minZ, z.bounds.maxZ); } while (!reach(x, y, 0.1)); const a = r.range(0, 6.3); for (let i = 0; i < 40; i++) { const m = moveCircle(x, y, R, Math.cos(a) * 0.05, Math.sin(a) * 0.05, q); x = m.x; y = m.z; } return [x, y]; };
-    for (let h = 0; h < 2; h++) { const [hx, hz] = any(0.32); g.target(hx, hz); for (let k = 0; k < 15; k++) { const R = [0.3, 0.32, 0.34][k % 3], [x, y] = any(R); n++; if (!walk(g, q, R, x, y, hx, hz)) lost++; } }
+    for (let h = 0; h < 2; h++) { const [hx, hz] = any(0.32); g.target(hx, hz, h); for (let k = 0; k < 15; k++) { const R = [0.3, 0.32, 0.34][k % 3], [x, y] = any(R); n++; if (!walk(g, q, R, x, y, hx, hz)) lost++; } }
   }
   assert.ok(lost <= 1, `${lost} of ${n} walkers are lost`);
 });

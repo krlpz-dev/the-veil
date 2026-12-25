@@ -232,12 +232,13 @@ export class Fx {
   glint(p, size = 1, kind = 'true') { if (kind === 'true') { const k = this.struck; k.x = p.x; k.y = p.y; k.z = p.z; k.t = 0; this._glint(p.x, p.y, p.z, 1.9 * size, 0.13, 0); } else if (kind === 'load') this._glint(p.x, p.y, p.z, 0.6 * size, 0.16, 2); else this._glint(p.x, p.y, p.z, 0.8 * size, 0.24, 1); }
   _glint(x, y, z, size, dur, kind) { let g = this.gl.find((q) => !q.on) || this.gl[0]; g.on = true; g.x = x; g.y = y; g.z = z; g.size = size; g.dur = dur; g.t = 0; g.kind = kind; g.rot = kind === 1 ? Math.PI / 2 + rr(-0.22, 0.22) : -rr(0.6, 1); }
   // Something lies there. Said again as long as it does, k: how much of it he can see from where he is. It comes and goes slowly, and never flickers: a pale patch on the ground, and dust that rises in it.
-  lure(key, p, k = 1) { let l = this.lures.get(key); if (!l) { if (k <= 0) return; this.lures.set(key, (l = { k: 0, seed: (this.lures.size * 0.618 + 0.31) % 1 })); } l.x = p.x; l.y = p.y ?? 0; l.z = p.z; l.to = k; l.left = 0.3; }
+  // under: what stands there has a front, painted down to the ground: the patch lies beneath it, or it would be cut in two.
+  lure(key, p, k = 1, under = false) { let l = this.lures.get(key); if (!l) { if (k <= 0) return; this.lures.set(key, (l = { k: 0, seed: (this.lures.size * 0.618 + 0.31) % 1 })); } l.x = p.x; l.y = p.y ?? 0; l.z = p.z; l.to = k; l.left = 0.3; l.under = under; }
   _lures(dt, time) {
     const B = this.batch;
     for (const [key, l] of this.lures) {
       if ((l.left -= dt) <= 0) l.to = 0; l.k += (l.to - l.k) * Math.min(1, dt * 2.2); if (l.k < 0.01 && l.to <= 0) { this.lures.delete(key); continue; }
-      for (const [w, a] of LURE) B.put(l.x, 0.035, l.z, w, -w * 0.8, 0, 0, MODE.FLAT, 0.80, 0.95, 0.90, a * l.k, CELL.halo, 0, 1, -0.02);
+      for (const [w, a] of LURE) B.put(l.x, l.under ? 0.006 : 0.035, l.z, w, -w * 0.8, 0, 0, MODE.FLAT, 0.80, 0.95, 0.90, a * l.k, CELL.halo, 0, 1, -0.02);
       for (let i = 0; i < 5; i++) { const q = (time / (5.5 + i * 0.7) + l.seed + i * 0.382) % 1, a = i * 2.4 + l.seed * 6.283, d = 0.10 + 0.05 * i; B.put(l.x + Math.cos(a) * d + Math.sin(time * 0.5 + a) * 0.05, l.y + 0.04 + q * 0.75, l.z + Math.sin(a) * d * 0.7, 2, 0, 0, 0, MODE.PIXEL, 0.80, 0.92, 0.84, 0.95 * l.k * Math.sin(Math.PI * q), CELL.dot, 0, 0.6, 0.1); }
     }
   }

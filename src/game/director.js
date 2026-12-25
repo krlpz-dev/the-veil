@@ -20,7 +20,7 @@ const VIEW = { w: 4.05, up: 12.5, down: 11 }, WIDE = { w: 9.6, up: 6.4, down: 5.
 const CROWNS = { tree_oak_a: [-0.2, 4.1, 3.3, 3.1], tree_oak_b: [-1.4, 3.9, 2.7, 3], tree_yew: [0.3, 3.9, 2.8, 2.9] };
 
 // What gives way under the weight of a big one (plows). Not what lights the place, and not what has something in it.
-const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|timbers|slates|tree_burnt|pot$|drywall|ropeposts|rope_stake|hawthorn|spyglass|firebasket|bier|coffin_open|urns|bone_stack|stalagmites|cone_|pit_prop|pickaxes)/, STONE = /^(cairn|grave|column|rubble|slates|pot|drywall|urns|stalagmites|cone_)/, BONE = /^bone_/;
+const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|timbers|slates|tree_burnt|pot$|drywall|ropeposts|rope_stake|hawthorn|spyglass|firebasket|bier|coffin_open|urns|bone_stack|stalagmites|cone_|pit_prop|pickaxes|driftwood|nets|pots_wicker|cask_sunk|oar_)/, STONE = /^(cairn|grave|column|rubble|slates|pot|drywall|urns|stalagmites|cone_)/, BONE = /^bone_/;
 const keeps = (build, s) => { const m = build.marks || {}; return [m.chest, m.loot, m.meet, m.trader, m.page, m.fire, m.lock, ...(m.stash || [])].some((q) => q && Math.hypot(q.x - (s.x ?? s.x1), q.z - (s.z ?? s.z1)) < s.r + 0.6); };
 const breaks = (build, s) => (s.frail ??= s.prop !== undefined && BREAKS.test(build.props[s.prop]?.id || '') && !keeps(build, s));
 
@@ -385,6 +385,8 @@ export class Director {
     else if (what === 'dig' && !n) { audio?.stuff?.('spade', { dur: 0.2, gain: 0.6, ...at }); if (near) fx?.dust?.(p.set(p.x, 0, p.z), 0.25, 3); }
     else if (what === 'dig') { audio?.stuff?.('earth', { dur: 0.55, gain: 0.4, delay: 0.16, ...at }); if (near) fx?.chips?.(p, { x: c, y: 0.5, z: -s }, 7, 'earth'); }                    // over the left shoulder
     else if (what === 'hew') { if (hard) this.play('clang', e, 0.42, { rate: 0.72 }); else audio?.stuff?.('knock', { dur: 0.2, gain: 0.85, rate: e.weapon === 'gourdin' ? 0.82 : 1.06, ...at }); if (near) fx?.chips?.(p, { x: -s, y: 0.4, z: -c }, 4, hard ? 'stone' : 'wood'); }
+    else if (what === 'gleans' && !n) { audio?.stuff?.('pinch', { dur: 0.24, gain: 0.5, ...at }); if (near) fx?.dust?.(p.set(p.x, 0, p.z), 0.1, 1); }
+    else if (what === 'gleans') audio?.stuff?.('tooth', { dur: 0.3, gain: 0.42, rate: 0.94 + 0.12 * e.rng.next(), ...at });
     else { this.play('hit_flesh', e, n ? 0.6 : 0.42, { rate: 0.86 }); if (near) fx?.blood?.(p, { x: -s * 0.4, y: 0.9, z: -c * 0.4 }, n ? 0.3 : 0.18); }
   }
   // Measured from the middle of the picture.

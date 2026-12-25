@@ -29,7 +29,7 @@ attribute vec4 iPos;      // x, z, scale (negative: mirrored), height above the 
 attribute vec4 iRect;     // u0 v0 u1 v1
 attribute vec4 iBox;      // metres in the picture plane: left, right, above the foot, below it
 attribute vec4 iMisc;     // sway, light radius of the foot, real height, alpha
-attribute vec3 iKind;     // 0 standing, 1 flat on the ground, 2 hung on a wall; tone; yaw of the wall, or how far it leans when it stands
+attribute vec4 iKind;     // 0 standing, 1 flat on the ground, 2 hung on a wall; tone; yaw of the wall, or how far it leans when it stands; how much lower in the picture its foot is one metre to the right
 attribute vec2 iSpan;     // a long low thing: metres from this card's foot to its left end and to its right end in the picture
 attribute vec4 iCutA, iCutB; attribute float aBand;     // for each of the eight bands of the card: from where to where it is painted
 varying vec3 vPos; varying vec2 vUv1; varying vec4 vMisc; varying vec4 vInfo; varying vec2 vWall;
@@ -41,18 +41,19 @@ void main() {
   float cut = aBand < 3.5 ? iCutA[int(aBand + 0.5)] : iCutB[int(aBand - 3.5)];
   float across = mix(floor(cut / 256.0), mod(cut, 256.0), position.x) / 255.0, px = mix(-iBox.x, iBox.y, across) * s;
   float sink = iMisc.z < 1.1 ? 1.0 - eyeSink(iPos.xy) : 1.0;                  // small things go down when the ground opens
-  float top = position.y * iBox.z * sink, low = (1.0 - position.y) * iBox.w * sink;
+  float runs = iKind.x < 0.5 ? iKind.w * px / s : 0.0, over = iBox.z + runs, under = iBox.w - runs;                 // the foot of a strip follows the thing it is cut from: without this its image in water would go down in steps
+  float top = position.y * over * sink, low = (1.0 - position.y) * under * sink;
   vec3 w = vec3(iPos.x + px * side, iPos.w, iPos.y);
   float v;
   float seed = fract(iPos.x * 0.37 + iPos.y * 0.71) * 6.283, blown = gale(iPos.xy);
-  vWall = iKind.x > 1.5 ? vec2(sin(iKind.z), cos(iKind.z)) : iSpan.x + iSpan.y > 0.0 && iPos.w < 0.3 ? (side > 0.0 ? iSpan : iSpan.yx) * s + vec2(px, -px) * side : vec2(0.0);      // on a wall, where it looks; on the ground, what there is of it on both sides of here; nothing for what stands on something else
+  vWall = iKind.x > 1.5 ? vec2(sin(iKind.z), cos(iKind.z)) : iSpan.x + iSpan.y > 0.0 && (iPos.w < 0.3 || iKind.w * iKind.z != 0.0) ? (side > 0.0 ? iSpan : iSpan.yx) * s + vec2(px, -px) * side : vec2(0.0);      // on a wall, where it looks; on the ground, what there is of it on both sides of here; nothing for what stands on something else
   if (iKind.x > 1.5) {                                                          // hung: it swings from its top
     v = mix(iRect.w, iRect.y, position.y);
     float k = (1.0 - position.y) * iMisc.x * position.z, blow = sin(uTime * 0.8 + seed) * 0.05 + sin(uTime * 1.9 + seed * 2.0) * 0.02 + uGust.x * 0.1;
     w.xz = iPos.xy + vec2(vWall.y, -vWall.x) * (px * side + k * blow) + vWall * (0.035 + k * abs(blow) * 0.8);
     w.y = iPos.w + mix(-iBox.w, iBox.z, position.y) * s * position.z;
   } else if (position.z > 0.5) {
-    v = iRect.y + (1.0 - position.y) * iBox.z / (iBox.z + iBox.w) * (iRect.w - iRect.y);
+    v = iRect.y + (1.0 - position.y) * over / (iBox.z + iBox.w) * (iRect.w - iRect.y); w.z += runs * s / SINP;
     if (iKind.x > 0.5) { w.z -= top * s / SINP; w.y += 0.012; }                 // never in the very plane of the ground: the two would fight for each pixel
     else {
       w.y += top * s / COSP;
@@ -62,14 +63,14 @@ void main() {
       if (blown > 0.0) { float bows = k * blown * (1.0 + 0.25 * sin(uTime * 23.0 + seed)); w.x += bows * (uGale.x * 0.7 + 0.1 * sin(uTime * 17.0 + seed)); w.y -= bows * 0.2; }
     }
   } else {
-    v = iRect.w - position.y * iBox.w / (iBox.z + iBox.w) * (iRect.w - iRect.y);
-    w.z += low * s / SINP;
+    v = iRect.w - position.y * under / (iBox.z + iBox.w) * (iRect.w - iRect.y);
+    w.z += (runs + low) * s / SINP;
     w.y += 0.012;
   }
   // It rocks: it turns about its foot in the plane of the picture. What goes under the fold lies down, what comes over it stands up.
   if (iKind.x < 0.5 && iKind.z != 0.0) {
-    float c = cos(iKind.z), n = sin(iKind.z), a = px * side, q = position.z > 0.5 ? top * s : -low * s, h = a * n + q * c;
-    w = vec3(iPos.x + a * c - q * n, iPos.w + (h > 0.0 ? h / COSP : 0.012), iPos.y - min(h, 0.0) / SINP);
+    float c = cos(iKind.z), n = sin(iKind.z), a = px * side, foot = runs * s, q = (position.z > 0.5 ? top * s : -low * s) - foot, h = a * n + q * c + foot;
+    w = vec3(iPos.x + a * c - q * n, iPos.w + (h > 0.0 ? h / COSP : 0.012), iPos.y + (foot - min(h, 0.0)) / SINP);
   }
   vPos = w; vUv1 = vec2(mix(iRect.x, iRect.z, across), v);
   vMisc = iMisc; vInfo = vec4(side, iKind.x, iKind.y, seed);
@@ -149,7 +150,7 @@ export async function trim(img, rects) {
     await new Promise((ok) => setTimeout(ok));
   }
   c.width = c.height = 0;
-  for (const r of list) { [r.cut, r.hung] = r.lim.map((l) => Float32Array.from({ length: UP + LOW }, (_, k) => (l[k * 2 + 1] < 0 ? 0 : Math.max(0, Math.floor(((l[k * 2] - 3) / r.w) * 255)) * 256 + Math.min(255, Math.ceil(((l[k * 2 + 1] + 4) / r.w) * 255))))); delete r.lim; }
+  for (const r of list) { if (r.runs) { delete r.lim; continue; } [r.cut, r.hung] = r.lim.map((l) => Float32Array.from({ length: UP + LOW }, (_, k) => (l[k * 2 + 1] < 0 ? 0 : Math.max(0, Math.floor(((l[k * 2] - 3) / r.w) * 255)) * 256 + Math.min(255, Math.ceil(((l[k * 2 + 1] + 4) / r.w) * 255))))); delete r.lim; }
 }
 
 class Batch {
@@ -158,7 +159,7 @@ class Batch {
     g.setAttribute('position', new BufferAttribute(new Float32Array(CARD), 3)); g.setAttribute('aBand', new BufferAttribute(new Float32Array(BAND), 1));
     g.setIndex(CARD_INDEX);
     this.a = {};
-    for (const [name, size] of [['iPos', 4], ['iRect', 4], ['iBox', 4], ['iMisc', 4], ['iKind', 3], ['iSpan', 2], ['iCutA', 4], ['iCutB', 4]]) {
+    for (const [name, size] of [['iPos', 4], ['iRect', 4], ['iBox', 4], ['iMisc', 4], ['iKind', 4], ['iSpan', 2], ['iCutA', 4], ['iCutB', 4]]) {
       this.a[name] = new InstancedBufferAttribute(new Float32Array(count * size), size);
       g.setAttribute(name, this.a[name]);
     }
@@ -174,7 +175,7 @@ class Batch {
     const k = wall !== undefined && !r.hang ? 1 / COS : 1;               // on a wall, what was painted from the camera gets its real height back
     a.iBox.setXYZW(i, r.left, r.right, r.up * k, r.down * k);
     a.iMisc.setXYZW(i, r.sway, r.cast * s, r.h3 * s, alpha);
-    a.iKind.setXYZ(i, wall !== undefined ? 2 : r.flat ? 1 : 0, tone, wall || turn);
+    a.iKind.setXYZW(i, wall !== undefined ? 2 : r.flat ? 1 : 0, tone, wall || turn, r.runs || 0);
     a.iSpan.setXY(i, r.span[0], r.span[1]);
     const c = (wall !== undefined ? r.hung : r.cut) || FULL; a.iCutA.setXYZW(i, c[0], c[1], c[2], c[3]); a.iCutB.setXYZW(i, c[4], c[5], c[6], c[7]);
   }
@@ -196,13 +197,13 @@ export class Sprites {
       for (const k in live.a) live.a[k].setUsage(DynamicDrawUsage);
       live.mesh.renderOrder = 19; live.mesh.name = i ? 'live sprites of the land' : 'live sprites'; return { uniforms, material, live, batch: null };
     });
-    this.alive = [];
+    this.alive = []; this.lids = [];
     this.gust = { v: 0, to: 0, t: 0 };
   }
   // Which of the two books a thing is in, or none when its picture is not here.
   book(r) { return !r ? null : !r.page ? this.books[0] : r.page === this.land ? this.books[1] : null; }
   build(zone, map, kit) {
-    this.land = zone.pictures || zone.biome; this.at = new Map(); this.leaving = []; this.alive.length = 0; this.uniforms.uZone.value = map.texture; this.uniforms.uZoneRect.value.fromArray(map.rect);
+    this.land = zone.pictures || zone.biome; this.at = new Map(); this.leaving = []; this.alive.length = this.lids.length = 0; this.uniforms.uZone.value = map.texture; this.uniforms.uZoneRect.value.fromArray(map.rect);
     for (const b of this.books) {
       if (b.batch) { this.stage.scene.remove(b.batch.mesh); b.batch.geometry.dispose(); }
       const list = (zone.props || []).filter((p) => !p.live && this.book(kit.props[p.id]) === b).sort((a, c) => c.z - a.z), cards = [];
@@ -232,6 +233,12 @@ export class Sprites {
     if (this.alive.length < MOVING) this.alive.push(o);
     return o;
   }
+  // A long thing that somebody lifts by one end: it keeps its strips, each where it stands, and they turn together about one point of its picture, like a lid. at: [x, y], that point, in metres of the picture from its foot, y up. turn: as above.
+  lid(id, x, z, { s = 1, flip = false, at = [0, 0] } = {}) { const o = { id, x, z, s, flip, at, turn: 0, remove: () => { const i = this.lids.indexOf(o); if (i >= 0) this.lids.splice(i, 1); } }; this.lids.push(o); return o; }
+  lifts(live, n, o, r) {
+    const k = o.flip ? -o.s : o.s, c = Math.cos(o.turn) - 1, v = Math.sin(o.turn);
+    for (const q of r.strips || [r]) { const a = ((q.dx || 0) - o.at[0]) * k, b = (-(q.dz || 0) * SIN - o.at[1]) * o.s; if (n < MOVING) live.put(n++, q, o.x + (q.dx || 0) * k + a * c - b * v, o.z + (q.dz || 0) * o.s, o.s, o.flip, (a * v + b * c) / COS, 1, 1, undefined, o.turn); } return n;
+  }
   update(dt, time) {
     const g = this.gust;                                  // the wind comes in slow breaths
     g.t -= dt; if (g.t <= 0) { g.t = 2.5 + Math.random() * 5; g.to = Math.random() < 0.5 ? 0 : Math.random() * 1.4 - 0.4; }
@@ -243,6 +250,7 @@ export class Sprites {
     for (const b of this.books) {
       const { live } = b; let n = 0;
       if (b.uniforms.uPropC.value) for (const o of this.alive) if (o.visible && o.alpha > 0.01 && this.book(kit.props[o.id]) === b) live.put(n++, kit.props[o.id], o.x, o.z, o.s, o.flip, o.y, Math.min(o.alpha, 1), o.own > 0 ? 2 + Math.min(o.own, 1) : 1, o.wall, o.turn);
+      if (b.uniforms.uPropC.value) for (const o of this.lids) if (this.book(kit.props[o.id]) === b) n = this.lifts(live, n, o, kit.props[o.id]);
       if (n || live.geometry.instanceCount) live.count(n);
     }
   }
@@ -263,7 +271,10 @@ export function propRects(env, W, H, names) {
       sway: r.sway ?? d.sway ?? 0, cast: r.cast ?? d.cast ?? 0, h3: r.h3 ?? d.h ?? 1, solid: r.solid ?? d.solid ?? 0, flat: !!r.flat, hang: !!r.hang, fire: r.fire,
     };
     // strips: [from x, to x, where it stands] in pixels of the picture. Each one goes north by what its foot is above the foot of the whole; a texel in common, or a crack would show.
-    if (r.folds) out[id].strips = r.folds.map(([a, b, y], i, all) => { const c = (a + b) / 2, to = i < all.length - 1 ? b + 1 : b - e; return { ...out[id], u0: (r.x + Math.max(a, e)) / W, u1: (r.x + to) / W, w: Math.round(to - a), left: (c - Math.max(a, e)) / ppm, right: (to - c) / ppm, up: Math.max(y, 1) / ppm, down: Math.max(r.h - y, 0) / ppm, dx: (c - ax) / ppm, dz: (y - ay) / ppm / SIN, span: out[id].span[1] ? [c / ppm, (r.w - c) / ppm] : NO_SPAN }; });
+    if (r.folds) out[id].strips = r.folds.map(([a, b, feet], i, all) => {
+      const c = (a + b) / 2, to = i < all.length - 1 ? b + 1 : b - e, l = all[i - 1], n = all[i + 1], half = (q) => (q ? (q[2] + feet) / 2 : null), y0 = half(l) ?? 2 * feet - (half(n) ?? feet), y1 = half(n) ?? 2 * feet - (half(l) ?? feet), [ya, yb] = [y0, y1].map((v) => Math.min(Math.max(v, 1), r.h)), y = (ya + yb) / 2;
+      return { ...out[id], runs: (yb - ya) / (b - a), u0: (r.x + Math.max(a, e)) / W, u1: (r.x + to) / W, w: Math.round(to - a), left: (c - Math.max(a, e)) / ppm, right: (to - c) / ppm, up: Math.max(y, 1) / ppm, down: Math.max(r.h - y, 0) / ppm, dx: (c - ax) / ppm, dz: (y - ay) / ppm / SIN, span: out[id].span[1] ? [c / ppm, (r.w - c) / ppm] : NO_SPAN };
+    });
   }
   return out;
 }

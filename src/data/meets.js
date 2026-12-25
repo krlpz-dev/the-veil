@@ -24,12 +24,12 @@ export const MEETS = {
   aveugle: { art: 'blind', talks: true, lands: ['ruines', 'cour', 'crypte', 'cavernes'], calm: true, body: 0.34, near: 1.05, lit: [0.9, 4.2, 1.1] },
   manteau: { art: 'coat', talks: true, lands: ['foret', 'village', 'ruines', 'falaises'], calm: true, body: 0.34, near: 1.1 },
   soldat_debout: { art: 'guard', lands: ['ruines', 'cour'], calm: true, body: 0.32, near: 1.1 },
-  noble_cape: { art: 'noble', lands: ['foret', 'ruines', 'falaises'], calm: true, body: 0.42, near: 1.15, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
-  moine_brule: { art: 'flame', dear: true, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'crypte', 'cavernes'], calm: true, body: 0.34, near: 1, lit: [0.85, 4.2, 1.1] },
-  bouche_cousue: { art: 'sewn', lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'crypte', 'cavernes'], calm: true, body: 0.28, near: 1.08 },
+  noble_cape: { art: 'noble', lands: ['foret', 'ruines', 'falaises', 'greve'], calm: true, body: 0.42, near: 1.15, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
+  moine_brule: { art: 'flame', dear: true, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'crypte', 'cavernes', 'greve'], calm: true, body: 0.34, near: 1, lit: [0.85, 4.2, 1.1] },
+  bouche_cousue: { art: 'sewn', lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'crypte', 'cavernes', 'greve'], calm: true, body: 0.28, near: 1.08 },
   bougies_corps: { art: 'wake', lands: ['foret', 'village', 'ruines', 'cour', 'crypte', 'cavernes'], calm: true, body: 0.4, near: 1.05, front: true, long: [0.74, 0.2, 0.34], by: [['candles', -0.5, -1.26, 1.15], ['candles', 0.62, -0.86, 1], ['candles', -1.5, 0.12, 0.95]], lit: [0.85, 5, 0.9, 0.5] },
   oiseau_main: { art: 'bird', lands: ['foret', 'village', 'ruines', 'falaises'], calm: true, body: 0.4, near: 1.1, sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
-  osselets: { art: 'bones', lands: ['foret', 'village', 'ruines'], calm: true, after: 3, body: 0.34, near: 0.98, front: true, two: [0.8, -0.1], lit: [0.55, 4.4, 0.95, 0.34] },
+  osselets: { art: 'bones', lands: ['foret', 'village', 'ruines', 'cavernes', 'greve'], calm: true, after: 3, body: 0.34, near: 0.98, front: true, two: [0.8, -0.1], lit: [0.55, 4.4, 0.95, 0.34] },
   homme_racines: { art: 'roots', lands: ['foret'], calm: true, body: 0.42, near: 1.02, front: true, sits: { id: 'trunk', s: 1, back: 0.36, r: 0.46 } },
   cocher: { art: 'coach', lands: ['foret'], calm: true, body: 0, near: 0.85, front: true, shuts: { id: 'coach', s: 0.92, wide: [2.05, 1.5], step: 0.1, leaf: 0.48, seg: [-0.8, 1.45, 0.5, 0.45], bay: [3.4, 1.5] }, by: [['horse_a', -2.64, 0.02, 1], ['horse_b', -2.9, 0.82, 1]], room: [[-2.3, 0.4, 0.6], [-3.2, 0.4, 0.6]] },
   miroir_voile: { art: 'veil', lands: ['cour', 'ruines'], calm: true, body: 0, near: 0.9, front: true, shuts: { id: 'glass_sheet', wide: [0.5, 0.5], step: 0.1, leaf: 0, seg: [-0.28, 0.28, 0.1, 0.14] }, wall: [-1.35, 0.85, -0.85, 2.3] },
@@ -42,7 +42,7 @@ export const MEETS = {
   erudit_mourant: { art: 'ink', lands: ['crypte', 'cavernes', 'ruines'], calm: true, body: 0.38, near: 1.12, front: true, same: true, sits: { id: 'column_broken', s: 1, back: 0.44, r: 0.3 }, lit: [0.5, 4.6, 1.05, 0.3, 0.62] },
   deux_tasses: { art: 'cups', lands: ['falaises'], calm: true, body: 0.42, near: 1.99, front: true, rim: true, stands: [1.72, 1], fire: [0.74, 0.8], sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
   dame_eau: { art: 'calm', lands: [], calm: true },                              // she is beside no way: she has a place of her own (src/game/lake.js)
-  anneau_oeil: { art: 'eyering', late: 400, lands: ['foret', 'village', 'ruines', 'cour', 'falaises'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
+  anneau_oeil: { art: 'eyering', late: 400, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'greve'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
 };
 export const CALM = ['solitude', 'silence'];
 const CROWDS = ['meute', 'embuscade'];

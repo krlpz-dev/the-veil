@@ -13,6 +13,7 @@ export const VIEWS = {
   voutes: { when: 'land', lands: ['ruines'], art: ['voutes'] },
   chateau: { when: 'land', lands: ['cour'], art: ['chateau'] },
   marches: { when: 'land', lands: ['cour'], art: ['marches'] },
+  maree: { when: 'land', lands: ['greve'], art: ['maree'] },                                              // the sand as far as one can see, and what was at anchor
   // What the place is about
   arche: { when: 'scene', scenes: ['ruines_colonnade'], art: ['arche'] },                                 // the nave without a roof
   gisants: { when: 'scene', scenes: ['ruines_crypte', 'crypte_gisants'], art: ['gisants'] },              // tombs in rows

@@ -29,7 +29,7 @@ export class Animal extends Enemy {
   cloth(seg, back = 0) { const k = this.def.hide; return k && !(this.opened > 0) && seg <= 6 && seg !== 0 && back < k[0] ? k[1] : 0; }
   // Its leap is over as soon as something has met it.
   onHit(r, contact, by) {
-    const b = this.blow, air = b && b.leap && !b.move.through && b.stage === 'hit' && this.mass <= LIGHT; super.onHit(r, contact, by); if (air && this.alive && r.dmg > 0) this.downs(by, contact.vel, contact.speed);
+    const b = this.blow, air = b && b.leap && !b.move.through && b.stage === 'hit' && this.mass <= LIGHT && this.body.flatten; super.onHit(r, contact, by); if (air && this.alive && r.dmg > 0) this.downs(by, contact.vel, contact.speed);
   }
   thrown(by, move, spin) { if (this.mass > LIGHT || !this.blow?.leap || !this.body.flatten) { super.thrown(by, move, spin); return; } this.claim(); this.downs(by); }
   // Brought down on its side. It lies there, open, for as long as it takes to find its feet.

@@ -90,7 +90,7 @@ function eigen(M) {
 
 // Ready-made shapes, in the local space of the thing (blade towards +Y, origin at the grip).
 // def: an entry of weapons.json. A fifth number is the weight of the sphere.
-const HAFTED = { fourche: [2.3, 0.05, 1.3], beche: [2.6, 0.07, 2], gourdin: [2.4, 0.055, 3.4], faux: [2.4, 0.03, 1.4], serpe: [0.7, 0.02, 1.2], planche: [2.6, 0.05, 3], porte: [3.4, 0.08, 3], banc: [3.8, 0.07, 3.2] };      // kilos, half width of what is at the end, and its weight against the haft
+const HAFTED = { fourche: [2.3, 0.05, 1.3], beche: [2.6, 0.07, 2], gourdin: [2.4, 0.055, 3.4], faux: [2.4, 0.03, 1.4], serpe: [0.7, 0.02, 1.2], planche: [2.6, 0.05, 3], porte: [3.4, 0.08, 3], banc: [3.8, 0.07, 3.2], pince: [0.8, 0.03, 1.2] };      // kilos, half width of what is at the end, and its weight against the haft
 export const WOODEN = new Set(['gourdin', 'planche', 'porte', 'banc']);                                                // no iron at the end of it
 export function weaponShape(id, def = {}) {
   const [y0, y1] = def.blade || [0.12, 0.82], end = -Math.max(0.08, (def.length ?? y1 + 0.2) - y1);

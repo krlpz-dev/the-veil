@@ -2,8 +2,9 @@ import { Mesh, BufferGeometry, BufferAttribute, ShaderMaterial, Vector4, Vector3
 import { SHORE_GLSL } from '../world/shore.js';
 import { fetchImage, dataTexture } from './assets.js';
 import { SIN, COS } from './camera.js';
+import { BIOMES } from '../data/biomes.js';
 import { lightUniforms, LIGHT_GLSL } from './light.js';
-import { Mirror } from './mirror.js';
+import { Mirror, GLASS, RINGS } from './mirror.js';
 
 // Black water in the forest, and the White Lady who stands on it. Both are there only where the place has a lake (zone.lake, src/world/lac.js).
 //   stage.lake.brings()            her picture, asked for before one sees her
@@ -12,7 +13,7 @@ import { Mirror } from './mirror.js';
 // Her reflection is not a second picture: every point of the water asks what stands above it, seen from the camera.
 // Under a vault there is no sky and nobody stands on the water. It is black, and shows whatever is lit round it (zone.lake.mirror, gfx/mirror.js), or white with lime, and shows nothing (zone.lake.milk).
 export const TALL = 1.62;                                                     // metres of the picture, from her feet to the top of her veil
-const WIDE = 305 / 288, RINGS = 4;
+const WIDE = 305 / 288;
 
 const VERT = 'varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }';
 // Who stands at uLady.xy, seen through a point of her picture: r.x metres to her left or right, r.y metres above her feet, in the plane of the picture.
@@ -123,12 +124,12 @@ const quad = () => { const g = new BufferGeometry(); g.setAttribute('position', 
 export class Lake {
   constructor(stage) {
     this.stage = stage; this.next = 0; this.lady = { x: 0, z: 0, k: 0, sinks: 0 };
-    this.uniforms = { ...lightUniforms, uNoise: { value: null }, uLake: { value: new Vector4(0, 0, 1, 1) }, uWaves: { value: new Vector2() }, uRing: { value: Array.from({ length: RINGS }, () => new Vector4()) }, uHer: { value: dataTexture(new Uint8Array(4), 1, 1) }, uLady: { value: new Vector4() }, uGlass: { value: null }, uPane: { value: new Vector3() }, uDrowned: { value: dataTexture(new Uint8Array(4), 1, 1) }, uStairs: { value: new Vector3() } }; this.mirror = new Mirror(stage);
+    this.uniforms = { ...lightUniforms, uNoise: { value: null }, uLake: { value: new Vector4(0, 0, 1, 1) }, uWaves: { value: new Vector2() }, ...GLASS, uHer: { value: dataTexture(new Uint8Array(4), 1, 1) }, uLady: { value: new Vector4() }, uDrowned: { value: dataTexture(new Uint8Array(4), 1, 1) }, uStairs: { value: new Vector3() } }; this.mirror = new Mirror(stage);
     const make = (fragmentShader, o) => new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader, transparent: true, depthWrite: false, side: 2, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, ...o });
     this.water = make(WATER); this.black = make(BLACK); this.milk = make(MILK); this.mesh = new Mesh(quad(), this.water); this.her = new Mesh(quad(), make(HER)); this.mesh.name = 'lake'; this.her.name = 'white lady'; this.mesh.renderOrder = 2; this.her.renderOrder = 3; for (const m of [this.mesh, this.her]) { m.frustumCulled = false; m.visible = false; }
   }
   build(zone, kit) {
-    const l = zone.lake, u = this.uniforms; this.mesh.visible = !!l; this.lady = { x: 0, z: 0, k: 0, sinks: 0 }; this.her.visible = false; for (const q of u.uRing.value) q.set(0, 0, 0, 0); this.mirror.build(l); if (!l) return; this.mesh.material = l.milk ? this.milk : l.mirror ? this.black : this.water;
+    const l = zone.lake, u = this.uniforms; this.mesh.visible = !!l; this.lady = { x: 0, z: 0, k: 0, sinks: 0 }; this.her.visible = false; for (const q of u.uRing.value) q.set(0, 0, 0, 0); this.mirror.build(l, !!BIOMES[zone.biome]?.tide); if (!l) return; this.mesh.material = l.milk ? this.milk : l.mirror ? this.black : this.water;
     u.uNoise.value = kit.noise; u.uLake.value.set(l.x, l.z, l.rx, l.rz); u.uWaves.value.set(l.a, l.b); const w = l.rx * 1.2, h = l.rz * 1.2; this.lays(this.mesh, [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, z]) => [l.x + x, 0.008, l.z + z])); if (l.stairs) this.sinks(l.stairs); else u.uStairs.value.set(0, 0, 0); if (!l.mirror && !l.milk) this.brings();
   }
   // The steps under the water: without their picture there is only the water.
@@ -145,7 +146,7 @@ export class Lake {
   reflects(renderer, scene, camera, target) { const u = this.uniforms, on = this.mirror.on && this.mirror.render(renderer, scene, camera, target.width, target.height); u.uPane.value.set(1 / target.width, 1 / target.height, on ? 1 : 0); u.uGlass.value = on ? this.mirror.target.texture : u.uHer.value; }
   falls(x, z, k = 1) { this.uniforms.uRing.value[this.next].set(x, z, 0, k); this.next = (this.next + 1) % RINGS; }
   update(dt) {
-    if (!this.mesh.visible) return; for (const q of this.uniforms.uRing.value) q.z += dt;
+    for (const q of GLASS.uRing.value) q.z += dt; if (!this.mesh.visible) return;
     const { lady: q, her } = this, on = this.here && q.k > 0.004; this.uniforms.uLady.value.set(q.x, q.z, on ? q.k : 0, q.sinks); if (!(her.visible = !!on)) return;
     const w = (TALL * WIDE) / 2 + 0.05, h = TALL / COS; this.lays(her, [[q.x - w, h, q.z], [q.x + w, h, q.z], [q.x - w, 0.015, q.z], [q.x + w, 0.015, q.z]]);
   }

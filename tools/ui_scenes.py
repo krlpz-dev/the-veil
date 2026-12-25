@@ -96,6 +96,7 @@ RAW |= {
        'clocher': dict(src='vues/clocher_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92), fix=[(0.465, 0.063, 0.045, 0.034)]),
        'arche': dict(src='vues/arche_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'voutes': dict(src='vues/voutes_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
+       'maree': dict(src='vues/beach.png', cap=[(ALL, .88)], tone=(1.0, 0.92, 0.94)),
        'marches': dict(src='vues/marches_1.png', fix=[(.49, .41, .024, .034)], cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'chateau': dict(src='vues/chateau_1.png', fix=[(.445, .797, .026, .032), (.44, .610, .016, .018)], cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'seul': dict(src='vues/seul_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),

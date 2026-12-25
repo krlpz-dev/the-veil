@@ -153,6 +153,40 @@ LANDS = {
             'panel_burnt': dict(w=.8, a=(.5, .6), m='wood', lum=.19, sat=.5, cut=2, solid=0, cast=0, h=.1, flat=True),
             'rails': dict(w=3.0, a=(.5, .52), m='iron', lum=.2, sat=.45, cut=2, solid=0, cast=0, h=.1, flat=True),
         }),
+    'greve': dict(
+        sheets={'shore_b': (3, 4, ['anchor', 'bell_sunk', 'driftwood', 'nets', 'pots_wicker', 'weed_rocks', 'tide_pool', 'mast_down', 'moorings', None, None, 'rope_coil']),
+                'hulls': (2, 2, ['boat_dry', 'ribs', 'boat_down', 'jetty']),
+                'shore2_b': (3, 4, ['boat_lamps', 'sea_chest', 'net_heap', 'tide_line', 'anchor_chain', 'shells', None, None, None, 'dune_grass', 'cask_sunk', None]),
+                **{n: (1, 1, [n]) for n in ('oar_a', 'oar_b', 'oar_c', 'oar_d', 'oar_e', 'fish_a', 'fish_b', 'fish_bones', 'boat_hollow')}},      # every oar has its own cap; a few fish that lie by themselves; what is under a boat
+        items={
+            'anchor': dict(w=2.0, a=(.4, .86), m='iron', lum=.17, sat=.5, cut=3, solid=.55, cast=.4, h=1.5, base=[(.0, .74), (.1, .92), (.55, .92), (.75, .985), (1, .72)]),
+            'bell_sunk': dict(w=1.45, a=(.52, .86), m='iron', lum=.16, sat=.45, cut=3, solid=.5, cast=.4, h=1.2),
+            'driftwood': dict(w=2.3, a=(.5, .82), m='bark', lum=.3, sat=.4, cut=3, solid=.6, cast=.3, h=1.1, base=[(.0, .92), (.12, .95), (.5, .76), (.8, .985), (1, .84)]),
+            'nets': dict(w=3.5, a=(.5, .92), m='wood', lum=.2, sat=.5, cut=2, solid=0, cast=0, h=2.1, base=[(.0, .94), (.14, .935), (.42, .8), (.62, .8), (.92, .935), (1, .96)]),
+            'pots_wicker': dict(w=1.6, a=(.5, .84), m='wood', lum=.21, sat=.5, cut=3, solid=.62, cast=.45, h=1.1, base=[(.0, .82), (.35, .86), (.6, .985), (1, .8)]),
+            'weed_rocks': dict(w=2.4, a=(.5, .8), m='wet', lum=.17, sat=.5, cut=3, solid=.86, cast=.6, h=1.5, base=[(.0, .72), (.12, .86), (.5, .985), (.88, .94), (1, .7)]),
+            'tide_pool': dict(w=2.7, a=(.5, .74), m='wet', lum=.18, sat=.5, cut=3, solid=.95, cast=.4, h=.7, base=[(.0, .66), (.15, .86), (.5, .985), (.85, .92), (1, .62)]),
+            'mast_down': dict(w=4.2, a=(.45, .62), m='wood', lum=.21, sat=.5, cut=2, solid=0, cast=0, h=.3, flat=True),
+            'moorings': dict(w=2.9, a=(.45, .86), m='wood', lum=.2, sat=.5, cut=3, solid=0, cast=0, h=1.6, base=[(.0, .985), (.26, .98), (.36, .81), (.5, .81), (.58, .68), (.78, .68), (.84, .56), (1, .56)]),
+            'rope_coil': dict(w=.92, a=(.5, .74), m='cloth', lum=.23, sat=.5, cut=3, solid=0, cast=.2, h=.25, flat=True),
+            'boat_dry': dict(w=4.5, a=(.42, .82), m='wood', lum=.19, sat=.45, cut=3, solid=0, cast=0, h=1.7, base=[(.0, .72), (.1, .93), (.22, .985), (.55, .82), (.9, .56), (1, .38)]),
+            'ribs': dict(w=5.4, a=(.42, .84), m='wood', lum=.18, sat=.45, cut=3, solid=0, cast=0, h=2.2, base=[(.0, .72), (.1, .93), (.22, .985), (.55, .82), (.9, .5), (1, .34)]),
+            'boat_down': dict(w=3.9, a=(.45, .86), m='wood', lum=.19, sat=.45, cut=3, solid=0, cast=0, h=1.25, base=[(.0, .985), (.06, .985), (.3, .92), (.6, .77), (.85, .56), (1, .4)]),
+            'boat_hollow': dict(w=3.450, a=(0.3905, 0.9133), m='wood', lum=.035, sat=.4, cut=0, solid=0, cast=0, h=.3, base=[(0.000, 0.936), (0.250, 0.865), (0.550, 0.722), (0.820, 0.508), (1.000, 0.329)]),      # the dark under boat_down, which hides it until somebody lifts it. What is under its line lies on the ground
+            'jetty': dict(w=4.9, a=(.38, .97), m='wood', lum=.2, sat=.45, cut=3, solid=0, cast=0, h=3.0, base=[(.0, .82), (.1, .82), (.3, .97), (.44, .985), (.62, .82), (.7, .82), (.9, .66), (1, .62)]),
+            'boat_lamps': dict(w=4.1, a=(.42, .82), m='wood', lum=.19, sat=.45, cut=3, solid=0, cast=0, h=1.5, base=[(.0, .72), (.1, .93), (.22, .985), (.55, .82), (.9, .56), (1, .38)]),
+            'sea_chest': dict(w=1.02, a=(.5, .82), m='wood', lum=.2, sat=.5, cut=2, solid=.42, cast=.3, h=.95, base=[(.0, .8), (.62, .99), (.9, .92), (1, .62)]),
+            'net_heap': dict(w=1.9, a=(.5, .72), m='cloth', lum=.2, sat=.5, cut=2, solid=.6, cast=.25, h=.7, base=[(.0, .66), (.25, .84), (.5, .985), (.8, .9), (1, .62)]),
+            'tide_line': dict(w=2.5, a=(.5, .52), m='leaf', lum=.16, sat=.5, cut=2, solid=0, cast=0, h=.1, flat=True),
+            'anchor_chain': dict(w=2.3, a=(.5, .52), m='iron', lum=.17, sat=.5, cut=2, solid=0, cast=0, h=.1, flat=True),
+            'shells': dict(w=.95, a=(.5, .52), m='bone', lum=.34, sat=.4, cut=2, solid=0, cast=0, h=.05, flat=True),
+            'dune_grass': dict(w=1.05, a=(.42, .9), m='leaf', lum=.24, sat=.5, cut=2, solid=0, cast=.1, h=1.0, sway=.5),
+            'cask_sunk': dict(w=.86, a=(.5, .88), m='wood', lum=.2, sat=.5, cut=3, solid=.36, cast=.3, h=.8),
+            **{f'oar_{k}': dict(w=w, a=(x, .975), m='wood', lum=.22, sat=.55, cut=2, solid=.09, cast=.1, h=2.1) for k, w, x in (('a', .50, .68), ('b', .39, .68), ('c', .35, .3), ('d', .43, .28), ('e', .55, .24))},
+            'fish_a': dict(w=.46, a=(.5, .55), m='wet', lum=.36, sat=.5, cut=1, solid=0, cast=0, h=.05, flat=True),
+            'fish_b': dict(w=.32, a=(.5, .55), m='wet', lum=.34, sat=.5, cut=1, solid=0, cast=0, h=.05, flat=True),
+            'fish_bones': dict(w=.46, a=(.5, .55), m='bone', lum=.32, sat=.5, cut=0, solid=0, cast=0, h=.05, flat=True),
+        }),
 }
 
 

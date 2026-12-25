@@ -11,13 +11,14 @@ import { profile } from './profile.js';
 // Most of it is said by the game already. What nobody said has one word of its own, `deed`: { of: the figure it adds to, id: which one of them }.
 //   chests stashes fires camps      opened, found, sat by, lit                 met { id }       somebody beside the way (src/data/meets.js), the merchant, the dog
 //   lost refused looks              a black page: it brought something, he turned away, he has read it                 raised dame      a companion on his feet again; the white one, at the edge of the light
+//   row      the women in a row on the strand: he has gone through it, and none of them has looked up
 // The figures (sums and tops) are those src/data/feats.js asks for, and those the first page of the grimoire shows.
 const CHAIN = 6, BRINK = 0.15, SEES = 10, STANDS = 3.4, LOOKS = 0.4;       // seconds between the first and the last of several; how little life is hardly any; metres from which one has seen somebody, and a wall; seconds between two looks round
 
 export class Chronicle {
   constructor(ctx, p = profile) {
     this.ctx = ctx; this.p = p; this.wait = 0; this.life(); const mine = (f) => (e) => { if (e.hero === ctx.hero) f.call(this, e); };
-    const on = { kill: this.kill, hit: this.hit, sever: this.sever, notice: (e) => this.sees(e.who), former: (e) => this.sees(e.who), mood: (e) => this.sees(e.who), parry: mine(this.parry), perfect: () => p.add('asides'), clear: this.clear, hurt: mine(this.hurt),
+    const on = { kill: this.kill, hit: this.hit, sever: this.sever, notice: (e) => { this.sees(e.who); if (e.who?.spawn?.gleans && this.here) this.here.row = false; }, former: (e) => this.sees(e.who), mood: (e) => this.sees(e.who), parry: mine(this.parry), perfect: () => p.add('asides'), clear: this.clear, hurt: mine(this.hurt),
       wound: mine(() => p.add('wounds')), healed: mine(() => p.add('healed')), break: mine(() => p.add('broke')), use: mine((e) => { if (e.what === 'done') p.add('used'); }), cast: mine(this.cast), given: mine((e) => p.finds(pageOf(e.thing))), learnt: mine((e) => p.finds('spells.' + e.id)),
       level: (e) => { p.add('levels'); p.most('level', e.level); }, notch: (e) => p.most('rank', e.n), card: this.card, things: this.things, coins: (e) => { if (e.n > 0) p.add('coins', e.n); p.most('coins', e.all); }, trade: (e) => p.add(e.what),
       hunt: (e) => { if (e.state === 'over' && ctx.hero.alive) p.add('hunts'); }, rift: (e) => { const k = { open: 'rifts', hand: 'dips', cape: 'capes' }[e.what]; if (k) p.add(k); }, eye: (e) => { if (e.state === 'open') p.add('watched'); }, search: mine(() => p.add('searched')),
@@ -59,12 +60,12 @@ export class Chronicle {
 
   // ---- the road -----------------------------------------------------------------------------------------------------------
   place(build) {
-    const { p, ctx } = this, { run } = ctx; this.here = { hurt: false, kills: 0, fought: ctx.director?.alive > 0 }; if (!build) return;
+    const { p, ctx } = this, { run } = ctx; this.here = { hurt: false, kills: 0, fought: ctx.director?.alive > 0, row: !!build?.spawns?.some((s) => s.gleans) }; if (!build) return;
     p.finds(build.camp ? 'fires.feu_' + build.camp : SCHOLARS.includes(build.scene) ? 'erudits.erudits_' + build.scene : `${build.biome}.${build.biome}_${build.scene}`); if (run) { p.most('step', run.step); p.most('regard', run.regard.level); }
   }
   // The first place of a life is built before it begins (run.js): it is only seen when he opens his eyes.
   zone({ build }) {
-    const { p, ctx } = this, { run, net } = ctx; if (run?.state !== 'place') return; const h = this.here; if (h) { this.quiet = h.fought ? (h.kills ? 0 : this.quiet + 1) : this.quiet; p.most('quiet', this.quiet); }
+    const { p, ctx } = this, { run, net } = ctx; if (run?.state !== 'place') return; const h = this.here; if (h) { this.quiet = h.fought ? (h.kills ? 0 : this.quiet + 1) : this.quiet; p.most('quiet', this.quiet); if (h.row) p.add('row'); }
     p.add('places'); if (net?.busy) p.add('with'); this.place(build); if (this.dog && run.hound?.with && run.step >= 9) p.add('dogend'); this.walks(); p.save();
   }
   // What the tally of this life has counted since the last time.
