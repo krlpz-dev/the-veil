@@ -90,6 +90,7 @@ RAW |= {'graves': dict(src='graves_1.png', cap=[(ALL, .72)], tone=(1.0, .95, .90
 RAW |= {
        'troncs': dict(src='vues/troncs_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'lisiere': dict(src='vues/lisiere_1.png', fix=[(.497, .649, .024, .034)], cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'lacnoir': dict(src='vues/cave_2.png', gains=[([[0, .02], [1, .02], [1, .50], [0, .60]], 1.35, 60), ([[.58, .36], [.86, .36], [.86, .72], [.58, .72]], 1.25, 40)], cap=[(ALL, .90)], tone=(1.0, 0.9, 0.92)),
        'rue': dict(src='vues/rue_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'incendie': dict(src='vues/incendie_1.png', crop=[0, .03, .62, .62], cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'clocher': dict(src='vues/clocher_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92), fix=[(0.465, 0.063, 0.045, 0.034)]),

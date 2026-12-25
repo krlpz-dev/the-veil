@@ -21,6 +21,7 @@ import { Vigil } from './vigil.js';
 import { Sleepers } from './sleepers.js';
 import { Threshold } from './threshold.js';
 import { Echoes } from './echoes.js';
+import { Gloom } from './gloom.js';
 import { Ledge } from './ledge.js';
 import { Portcullis } from './portcullis.js';
 import { Scribe } from './scribe.js';
@@ -65,7 +66,7 @@ import { EVERY, his, kept, lightOf, plain, setHis, setTheirs, theirs } from './k
 // One life: one place after the other, until he falls. Night before it and night after it, and never in between: there he only walks through the air of the country.
 const SHUT = 0.3, DAWN = 1.7, INTO = 0.5, OUT = 0.8;
 // What one hears of the air between two places. x: from which side, the sea being on the right.
-const GOES = { candle: [['breath', { dur: 0.5, gain: 0.2, rate: 1.15 }]], smoke: [['gale', { dur: 2.6, gain: 0.2, rate: 0.72, x: -3 }]], spray: [['surf', { dur: 2.8, gain: 0.42, x: 3 }], ['gale', { dur: 2.4, gain: 0.3, rate: 1.05, x: 3 }]] };
+const GOES = { candle: [['breath', { dur: 0.5, gain: 0.2, rate: 1.15 }]], well: [['gale', { dur: 2.8, gain: 0.17, rate: 0.5 }], ['knock', { gain: 0.16, rate: 1.5, delay: 0.25 }], ['knock', { gain: 0.09, rate: 1.42, delay: 0.62 }], ['knock', { gain: 0.05, rate: 1.36, delay: 0.88 }], ['drops', { dur: 0.2, gain: 0.12, delay: 1.7 }]], smoke: [['gale', { dur: 2.6, gain: 0.2, rate: 0.72, x: -3 }]], spray: [['surf', { dur: 2.8, gain: 0.42, x: 3 }], ['gale', { dur: 2.4, gain: 0.3, rate: 1.05, x: 3 }]] };
 const LATE = 12;                                                                // seconds he walks in the air between two places before he is led somewhere else
 const LIGHT = 0.35, LAST = 0.36, STAYS = 9; // the light that is left on a dead man; how long he lies in it, in seconds
 
@@ -75,7 +76,7 @@ export class Run {
     this.co = new Co();                    // clock time: nights, pages, menus
     this.playing = false;                  // the thumb commands the hero
     this.zoom = 1; this.focus = null; this.score = null; this.lid = 1; this.offered = new Set();
-    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.blaze = new Blaze(this); this.wind = new Wind(this); this.nave = new Nave(this); this.bell = new Bell(this); this.haul = new Haul(this); this.irons = new Irons(this); this.crown = new Crown(this); this.plateau = new Plateau(this); this.tracks = new Tracks(this); this.vigil = new Vigil(this); this.cage = new Cage(this); this.duel = new Duel(this); this.brawl = new Brawl(this); this.heap = new Heap(this); this.pack = new Pack(this); this.tree = new Tree(this); this.behind = new Behind(this); this.digger = new Digger(this); this.sleepers = new Sleepers(this); this.bridge = new Bridge(this); this.winch = new Winch(this); this.threshold = new Threshold(this); this.echoes = new Echoes(this); this.ledge = new Ledge(this); this.portcullis = new Portcullis(this); this.scribe = new Scribe(this); this.gate = new Gate(this); this.hall = new Hall(this); this.lake = new Lake(this); this.casket = new Casket(this); this.views = new Views(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.fires = new Fires(this); this.brew = new Brew(this); this.tomb = new Tomb(this); this.strokes = new Strokes(this); this.tether = new Tether(this); this.rift = new Rift(this); this.circle = new Circle(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.hound = new Hound(this); this.first = new First(this); this.tally = new Tally(this.ctx);
+    this.rng = makeRng(1); this.regard = new Regard(this.ctx); this.omens = new Omens(this); this.blaze = new Blaze(this); this.wind = new Wind(this); this.nave = new Nave(this); this.bell = new Bell(this); this.haul = new Haul(this); this.irons = new Irons(this); this.crown = new Crown(this); this.plateau = new Plateau(this); this.tracks = new Tracks(this); this.vigil = new Vigil(this); this.cage = new Cage(this); this.duel = new Duel(this); this.brawl = new Brawl(this); this.heap = new Heap(this); this.pack = new Pack(this); this.tree = new Tree(this); this.behind = new Behind(this); this.digger = new Digger(this); this.sleepers = new Sleepers(this); this.bridge = new Bridge(this); this.winch = new Winch(this); this.threshold = new Threshold(this); this.echoes = new Echoes(this); this.gloom = new Gloom(this); this.ledge = new Ledge(this); this.portcullis = new Portcullis(this); this.scribe = new Scribe(this); this.gate = new Gate(this); this.hall = new Hall(this); this.lake = new Lake(this); this.casket = new Casket(this); this.views = new Views(this); this.hunt = new Hunt(this); this.lines = new Lines(this); this.marks = new Marks(this); this.fires = new Fires(this); this.brew = new Brew(this); this.tomb = new Tomb(this); this.strokes = new Strokes(this); this.tether = new Tether(this); this.rift = new Rift(this); this.circle = new Circle(this); this.trader = new Trader(this); this.meets = new Meets(this); this.boons = new Boons(this); this.hound = new Hound(this); this.first = new First(this); this.tally = new Tally(this.ctx);
     this.tells = this.told = this.heard = false; this.eyeDone = false; this.eyeOpen = false; this.step = 1; this.kills = 0; this.looked = 0; this.state = 'idle';
     this.shared = null; this.fallen = false;      // shared: the world they have in common, when they are several (src/net). fallen: he is down, and somebody is still there to help him up
     const on = (n, f) => this.ctx.bus.on(n, f); this.off = [on('clear', () => this.cleared()), on('former', (e) => this.lines.former(e.who)), on('cast', (e) => { if (e.bone && e.what === 'sent' && e.hero === this.ctx.hero) this.regard.add(BROKEN); })];
@@ -84,7 +85,7 @@ export class Run {
   dice(...of) { return this.shared ? makeRng(hash(this.seed, this.node?.seed ?? 0, ...of)) : this.rng; }
   // What the world remembers: his own past, or that of whoever opened the door. since: what it was when this life began, for whoever comes back to it.
   get world() { return this.shared || this.since || this.ctx.meta; }
-  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.views.dispose(); this.bell.dispose(); this.plateau.dispose(); this.duel.dispose(); this.brawl.dispose(); this.pack.dispose(); this.digger.dispose(); this.vigil.dispose(); this.heap.dispose(); this.behind.dispose(); this.bridge.dispose(); this.winch.dispose(); this.hunt.dispose(); this.circle.dispose(); this.crown.dispose(); this.cage.dispose(); this.tree.dispose(); this.trader.dispose(); this.meets.dispose(); this.hound.dispose(); this.ledge.dispose(); this.portcullis.dispose(); this.scribe.dispose(); this.gate.dispose(); this.hall.dispose(); this.lake.dispose(); this.fires.dispose(); this.brew.dispose(); this.tomb.dispose(); this.strokes.dispose(); this.tether.dispose(); this.tally.dispose(); }
+  dispose() { for (const f of this.off) f(); this.co.clear(); this.first.end(); this.marks.dispose(); this.omens.dispose(); this.views.dispose(); this.bell.dispose(); this.plateau.dispose(); this.duel.dispose(); this.brawl.dispose(); this.pack.dispose(); this.digger.dispose(); this.vigil.dispose(); this.echoes.dispose(); this.heap.dispose(); this.behind.dispose(); this.bridge.dispose(); this.winch.dispose(); this.hunt.dispose(); this.circle.dispose(); this.crown.dispose(); this.cage.dispose(); this.tree.dispose(); this.trader.dispose(); this.meets.dispose(); this.hound.dispose(); this.ledge.dispose(); this.portcullis.dispose(); this.scribe.dispose(); this.gate.dispose(); this.hall.dispose(); this.lake.dispose(); this.fires.dispose(); this.brew.dispose(); this.tomb.dispose(); this.strokes.dispose(); this.tether.dispose(); this.tally.dispose(); }
 
   // ---- small levers used by the scripts -------------------------------------------------------------------------------
   script(gen) { return this.co.run(gen); }
@@ -100,8 +101,8 @@ export class Run {
   setLid(v) { this.lid = v; this.ctx.stage.post.night = v; }
   *shut(d = SHUT) { const a = this.lid; yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
   *wake() { this.setLid(1); yield* tween(DAWN, (k) => this.setLid(1 - smooth(k))); }
-  // The air of a place: k of it between him and us.
-  air(k, biome = this.ctx.build?.biome) { this.veil = k; this.ctx.stage.post.air?.(BIOMES[biome]?.air, k, this.turn, this.dusk, this.side || this.ctx.build?.sea || 1); }
+  // The air of a place: k of it between him and us. held: the land he comes from, when its passage is a whole (air.whole): what closed there is what opens here.
+  air(k, biome = this.held || this.ctx.build?.biome) { const a = BIOMES[biome]?.air, { stage } = this.ctx; this.veil = k; if (k > 0) stage.airs?.(a?.kind); stage.post.air?.(a, k, this.turn, this.dusk, this.side || this.ctx.build?.sea || 1); }
 
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place in the dark. Nothing is visible, nothing moves yet.
@@ -121,7 +122,7 @@ export class Run {
     hero.weapon = from.weapon; g.spawnHero(); ctx.wounds.reset(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); ctx.mind.reset(seed); hero.manner?.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0;
     stage.gaze.revive?.(1);
-    this.look(null); this.setLid(1); this.air(0);
+    this.look(null); this.setLid(1); this.held = null; this.air(0);
     this.trader.reset(); this.casket.reset(); this.crown.reset(); this.pack.reset(); this.digger.reset(); this.meets.reset(); this.boons.reset(); this.strokes.reset(); this.tether.reset(); this.ledge.reset(); this.lake.reset(seed); this.hound.reset(); this.behind.reset(); this.fires.reset(); this.brew.reset(); this.plan = kit.planRun(seed, this.world, { start, trader: this.trader.sure, meet: this.meets.sure }); this.regard.reset(step); this.omens.reset(); this.views.reset(seed); this.threshold.reset(); this.hunt.reset(seed); this.rift.reset(seed);
     this.firstLife = kit.meta.isFirstRun(ctx.meta); const { settings, hints, ...past } = this.world; this.past = plain(past); const { back } = this;
     const at = back ? back.door.node : this.nodeAt(step, kind, biome), node = back ? at : this.ledge.sure ? this.ledge.node(at) : this.lake.sure ? this.lake.node(at) : this.shows(at);
@@ -187,7 +188,7 @@ export class Run {
     g.juice.lead(0, true);
     ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6;
     this.marks.enter(b, node); this.fires.enter(); this.trader.enter(b, node); this.meets.passes(b); this.meets.enter(b, node);
-    director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.bell.enter(b); this.haul.enter(b); this.irons.enter(b); this.crown.enter(b); this.plateau.enter(b); this.tracks.enter(b); this.vigil.enter(b); this.cage.enter(b); this.duel.enter(b); this.brawl.enter(b); this.heap.enter(b); this.pack.enter(b); this.tree.enter(b); this.behind.enter(b); this.digger.enter(b); this.sleepers.enter(b); this.bridge.enter(b); this.winch.enter(b); this.threshold.enter(b); this.echoes.enter(b); this.ledge.enter(b); this.portcullis.enter(b); this.scribe.enter(b); this.gate.enter(b); this.hall.enter(b); this.lake.enter(b); this.casket.enter(b); this.tomb.enter(b); this.strokes.enter(b); this.tether.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.circle.enter(b); this.hound.enter(b);
+    director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.bell.enter(b); this.haul.enter(b); this.irons.enter(b); this.crown.enter(b); this.plateau.enter(b); this.tracks.enter(b); this.vigil.enter(b); this.cage.enter(b); this.duel.enter(b); this.brawl.enter(b); this.heap.enter(b); this.pack.enter(b); this.tree.enter(b); this.behind.enter(b); this.digger.enter(b); this.sleepers.enter(b); this.bridge.enter(b); this.winch.enter(b); this.threshold.enter(b); this.echoes.enter(b); this.gloom.enter(b); this.ledge.enter(b); this.portcullis.enter(b); this.scribe.enter(b); this.gate.enter(b); this.hall.enter(b); this.lake.enter(b); this.casket.enter(b); this.tomb.enter(b); this.strokes.enter(b); this.tether.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.circle.enter(b); this.hound.enter(b);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy || node.rare ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
     ctx.bus.emit('zone', { build: b, node }); net?.entered();
   }
@@ -243,7 +244,7 @@ export class Run {
   // sent: the same, already decided for all of them (src/net/net.js).
   *pass(exit, sent) {
     const { ctx, g } = this, { director, kit } = ctx, from = ctx.build?.biome, a = BIOMES[from]?.air;
-    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next(); this.dusk = +((exit.trail ? ctx.build : sent?.next || kit.nextNode(this.plan, exit))?.biome !== from); this.side = ctx.build?.sea || 0;
+    this.held = null; this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next(); this.dusk = +((exit.trail ? ctx.build : sent?.next || kit.nextNode(this.plan, exit))?.biome !== from); this.side = ctx.build?.sea || 0;
     for (const [name, o] of GOES[a?.kind] || []) ctx.audio.stuff?.(name, { ...o, x: (o.x || 0) * (this.side || 1) });
     yield* tween(a?.into || INTO, (k) => this.air(k));
     const { followers, next, pack, near } = sent || this.onward(exit); this.hunt.pack = pack; this.hunt.near = near;
@@ -254,7 +255,7 @@ export class Run {
       let here = false; wait.then(() => { here = true; }, (e) => { console.error('[run]', e); }); const late = () => { let t = 0; return (dt) => here || (t += dt) > LATE; };
       yield late(); while (!here && !(to = sent ? null : this.meanwhile(next, from))) { to = next; yield late(); } if (here) to = next;
     }
-    this.dusk = +(to.biome !== from); this.build(to, followers); this.side ||= ctx.build.sea || 1; this.air(1);            // the wind does not turn while one goes through it
+    this.dusk = +(to.biome !== from); this.build(to, followers); this.side ||= ctx.build.sea || 1; this.held = a?.whole ? from : null; this.air(1);            // the wind does not turn while one goes through it
     yield 0.06 + (a?.rest || 0);                                              // the first picture of a place is the slowest: nobody sees it
     yield* this.threshold.opens();
     this.state = 'place'; this.playing = true;
@@ -263,7 +264,7 @@ export class Run {
     this.ambience();
     this.arrive();
   }
-  *clears() { yield* tween(BIOMES[this.ctx.build?.biome]?.air?.out || OUT, (k) => this.air((1 - k) ** 1.25)); }
+  *clears() { yield* tween(BIOMES[this.held || this.ctx.build?.biome]?.air?.out || OUT, (k) => this.air((1 - k) ** 1.25)); this.held = null; }
   // The next place does not come. A quiet one, made only of what is here already, and the way out of it leads to the one that was missing. null: there is none.
   meanwhile(next, from) {
     const { kit } = this.ctx, id = next.id.replace('*', ''), { trader, meet, sign, precedent, knight, foe, watcher, rare, opens, scene, ...q } = next;
@@ -277,7 +278,7 @@ export class Run {
   // ---- every picture ---------------------------------------------------------------------------------------------------
   update(real, sim) {
     const { hero, build, director } = this.ctx;
-    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.rift.update(real); this.trader.update(real); this.meets.update(real); this.casket.update(real); this.hound.update(sim); this.fires.update(real); this.brew.update(); this.tomb.update(); this.strokes.update(); this.tether.update(); this.omens.update(real, sim); this.blaze.update(sim); this.wind.update(); this.nave.update(); this.bell.update(sim); this.haul.update(sim); this.irons.update(sim); this.crown.update(); this.plateau.update(real); this.vigil.update(real); this.duel.update(sim); this.brawl.update(sim); this.heap.update(sim); this.pack.update(); this.behind.update(sim); this.digger.update(sim); this.bridge.update(sim); this.winch.update(sim); this.echoes.update(real); this.ledge.update(); this.portcullis.update(sim); this.scribe.update(sim); this.gate.update(sim); this.hall.update(sim); this.lake.update(sim); this.views.update(real);
+    this.co.update(real); this.watch(real); this.ctx.mind.update(real); this.rift.update(real); this.trader.update(real); this.meets.update(real); this.casket.update(real); this.hound.update(sim); this.fires.update(real); this.brew.update(); this.tomb.update(); this.strokes.update(); this.tether.update(); this.omens.update(real, sim); this.blaze.update(sim); this.wind.update(); this.nave.update(); this.bell.update(sim); this.haul.update(sim); this.irons.update(sim); this.crown.update(); this.plateau.update(real); this.vigil.update(real); this.duel.update(sim); this.brawl.update(sim); this.heap.update(sim); this.pack.update(); this.behind.update(sim); this.digger.update(sim); this.bridge.update(sim); this.winch.update(sim); this.echoes.update(real); this.gloom.update(sim); this.ledge.update(); this.portcullis.update(sim); this.scribe.update(sim); this.gate.update(sim); this.hall.update(sim); this.lake.update(sim); this.views.update(real);
     if (this.state !== 'place' || !build) return;
     if ((this.page = (this.page ?? EVERY) - real) <= 0) this.writes();
     if (sim > 0 && !this.leaving && this.ctx.net?.busy && (this.playing || this.fallen)) this.ctx.net.leave(sim, build);

@@ -3,8 +3,8 @@
 import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
 import { COT, Draft } from './draft.js';
 import { Splat } from './splat.js';
-import { oval, slab, simplify } from './geom.js';
-import { relief, heightAt } from './relief.js';
+import { oval, slab } from './geom.js';
+import { relief, heightAt, shuts } from './relief.js';
 import { shape } from './shapes.js';
 import { SCENES, sceneNames, play } from './scenes.js';
 import { page } from './scenes.foret.js';
@@ -86,15 +86,7 @@ function raise(d, C, T) {
   const cape = T.cape ? { z: C.z + r.range(-0.5, 0.5), h: C.r + r.range(0.6, 1.8) } : null;                     // there the land falls on both sides
   const up = (d.up = (x, z) => { let u = (coast(z) - x) * k; if (cape) u = Math.min(u, (Math.abs(z - cape.z + noise(x, 4, 4, 13) * 1.2) - cape.h) * 1.2); return u; });
   const h0 = r.range(...T.high), high = (x, z) => h0 + noise(x, z, 6, 8) * 0.5 + clamp(F.at(x, z), 0, 7) * 0.12;
-  d.relief = relief(d, { up, high, ways: d.paths });
-  // nobody goes through it, nor does the light: a line along its foot, and the height of it a step behind
-  const ring = d.polys[0], line = simplify([...ring, ring[0]], 0.12, false), y = (x, z) => heightAt(d.relief, x, z);
-  for (let i = 1; i < line.length; i++) {
-    const [ax, az] = line[i - 1], [bx, bz] = line[i], l = Math.hypot(bx - ax, bz - az); if (l < 0.05) continue; let nx = (bz - az) / l, nz = -(bx - ax) / l; const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (F.at(mx + nx * 0.3, mz + nz * 0.3) < F.at(mx - nx * 0.3, mz - nz * 0.3)) { nx = -nx; nz = -nz; }
-    const h = Math.max(y(mx + nx * 0.9, mz + nz * 0.9), y(mx + nx * 1.3, mz + nz * 1.3)); if (h < 0.25) continue;
-    d.bar(ax + nx * 0.1, az + nz * 0.1, bx + nx * 0.1, bz + nz * 0.1, 0.12, Math.max(1.4, h)); d.solids.at(-1).dark = 0.12; d.solids.at(-1).rock = true;
-    const q = { type: 'seg', x1: ax + nx * 0.75, z1: az + nz * 0.75, x2: bx + nx * 0.75, z2: bz + nz * 0.75, r: 0.1, h: h * 0.92, rock: true }; for (const v of ['x1', 'z1', 'x2', 'z2', 'h']) q[v] = Math.round(q[v] * 1000) / 1000; d.solids.push(q);
-  }
+  d.relief = relief(d, { up, high, ways: d.paths }); shuts(d);
 }
 
 // ---------------------------------------------------------------- what stands there

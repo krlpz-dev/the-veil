@@ -128,6 +128,31 @@ LANDS = {
             **{n: dict(w=2.64, a=(.5, .49), m='stone', lum=l, sat=.45, cut=3, solid=.46, cast=0, h=.1, flat=True) for n, l in (('pit', .22), ('pit_full', .33), ('pit_left', .22))},
             'dug': dict(w=1.5, a=(.5, .62), m='stone', lum=.19, sat=.6, cut=2, solid=0, cast=0, h=.1, flat=True),
         }),
+    'cavernes': dict(
+        sheets={'cave': (4, 3, ['stalagmites', None, 'rock_basin', 'pit_prop', 'pit_prop_b', 'ore_cart', 'shaft_winch', 'pickaxes', None, 'wet_rocks', 'planks', None]),
+                **{n: (1, 1, [n]) for n in ('limestone_tall', 'cone_a', 'cone_b', 'cone_c', 'stone_woman', 'rock_hole', 'nail_marks', 'panels', 'panel_burnt', 'rails')}, 'steps_dry': (1, 1, ['steps_dry'])},      # made out of the others: a column that goes up into the dark, single stalagmites, somebody whom the stone has covered, a hole broken from behind, what nails leave, the wood of a choir, a track without its cart
+        items={
+            'stalagmites': dict(w=1.75, a=(.46, .82), m='wet', lum=.27, sat=.55, cut=3, solid=.56, cast=.42, h=2.0, base=[(.0, .82), (.42, .985), (1, .84)]),
+            'limestone_tall': dict(w=1.4, a=(.49, .87), m='wet', lum=.26, sat=.55, cut=2, solid=.44, cast=.42, h=3.2),
+            'rock_basin': dict(w=2.0, a=(.5, .76), m='wet', lum=.27, sat=.5, cut=3, solid=.72, cast=.34, h=1.5, base=[(.0, .74), (.12, .8), (.2, .94), (.4, .995), (.82, .93), (.9, .78), (1, .73)]),
+            'pit_prop': dict(w=2.0, a=(.5, .86), m='wood', lum=.2, sat=.5, cut=3, solid=0, cast=0, h=2.5, base=[(.0, .74), (.24, .75), (.7, .99), (1, 1)]),
+            'pit_prop_b': dict(w=2.4, a=(.5, .84), m='wood', lum=.2, sat=.5, cut=3, solid=.5, cast=.3, h=1.9, base=[(.0, .78), (.14, .9), (.4, .95), (1, .9)]),
+            'ore_cart': dict(w=2.15, a=(.45, .80), m='iron', lum=.2, sat=.45, cut=3, solid=.62, cast=.5, h=1.35, base=[(.0, .78), (.25, .985), (.5, .9), (1, .62)]),
+            'shaft_winch': dict(w=2.05, a=(.5, .74), m='wood', lum=.21, sat=.5, cut=3, solid=.86, cast=.3, h=1.8, base=[(.0, .73), (.4, .93), (.55, .985), (1, .76)]),
+            'pickaxes': dict(w=2.3, a=(.5, .80), m='stone', lum=.24, sat=.45, cut=3, solid=.72, cast=.6, h=1.5, base=[(.0, .66), (.3, .87), (.56, .985), (.9, .97), (1, .75)]),
+            'wet_rocks': dict(w=2.2, a=(.5, .72), m='wet', lum=.24, sat=.45, cut=3, solid=.78, cast=.55, h=1.3, base=[(.0, .64), (.1, .84), (.4, .985), (.8, .96), (1, .7)]),
+            'planks': dict(w=2.7, a=(.5, .56), m='wood', lum=.21, sat=.5, cut=3, solid=0, cast=0, h=.2, flat=True),
+            'cone_a': dict(w=.46, a=(.5, .86), m='wet', lum=.27, sat=.55, cut=2, solid=.17, cast=.15, h=.85),
+            'cone_b': dict(w=.4, a=(.5, .88), m='wet', lum=.25, sat=.55, cut=2, solid=.15, cast=.13, h=.95),
+            'cone_c': dict(w=.62, a=(.5, .84), m='wet', lum=.27, sat=.55, cut=2, solid=.2, cast=.17, h=1.0),
+            'stone_woman': dict(w=1.24, a=(.52, .85), m='wet', lum=.31, sat=.5, cut=3, solid=.42, cast=.36, h=1.5),
+            'rock_hole': dict(w=1.9, a=(.5, .845), m='stone', lum=.17, sat=.45, cut=2, solid=0, cast=0, h=1.7),
+            'steps_dry': dict(w=3.4, a=(.5, .998), m='wet', lum=.27, sat=.5, cut=1, solid=0, cast=0, h=6.2),                                          # env_steps.py; the rest of the flight is under the water
+            'nail_marks': dict(w=.72, a=(.5, .985), m='stone', lum=.3, sat=.6, cut=0, solid=0, cast=0, h=1.4),
+            'panels': dict(w=1.5, a=(.5, .55), m='wood', lum=.19, sat=.5, cut=2, solid=.5, cast=0, h=.3, flat=True),
+            'panel_burnt': dict(w=.8, a=(.5, .6), m='wood', lum=.19, sat=.5, cut=2, solid=0, cast=0, h=.1, flat=True),
+            'rails': dict(w=3.0, a=(.5, .52), m='iron', lum=.2, sat=.45, cut=2, solid=0, cast=0, h=.1, flat=True),
+        }),
 }
 
 

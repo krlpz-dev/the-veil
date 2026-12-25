@@ -211,13 +211,13 @@ function soils(d, splat) {
   for (let k = 0; k < 4; k++) { const q = d.at(r.range(0.08, 0.92)); d.decal(r.pick(['cracks', 'moss', 'cracks', 'stain']), q.x + r.range(-1.6, 1.6), q.z + r.range(-0.8, 0.8), r.range(1.5, 2.3), { alpha: r.range(0.45, 0.8) }); }
 }
 // What is heard there (src/game/echoes.js). Water comes through the vault in two or three places, always the same ones, and has made a pool. In some of them somebody counts, beyond the way out.
-const DRIPS = [1, 3], APART = 4.5, COUNTS = 0.36;
-function echoes(d) {
-  const { r } = d, list = [], most = r.int(...DRIPS);
+const APART = 4.5;
+export function echoes(d, drips = [1, 3], counts = 0.36) {
+  const { r } = d, list = [], most = r.int(...drips);
   for (let k = 0; k < 60 && list.length < most; k++) {
     const q = d.at(r.range(0.06, 0.94), r.pick(d.lanes)), m = r.range(-1.5, 1.5), x = Math.round((q.x + q.nx * m) * 100) / 100, z = Math.round((q.z + q.nz * m) * 100) / 100;
     if (d.depth(x, z) < 0.8 || Math.hypot(d.entry.x - x, d.entry.z - z) < 2.4 || list.some((p) => Math.hypot(p[0] - x, p[1] - z) < APART) || d.props.some((p) => !p.y && Math.hypot(p.x - x, p.z - z) < 0.55 + shape(p.id).foot * p.s)) continue;
     d.decal('puddle', x, z, r.range(1.0, 1.4), { alpha: 0.6 }); list.push([x, z]);
   }
-  if (list.length) d.marks.drips = list; const out = r.pick(d.exits); if (/^(solitude|silence|embuscade|page)$/.test(d.node.kind) && r.chance(COUNTS)) d.marks.counts = { x: out.x, z: Math.round((out.z - 3) * 100) / 100 };
+  if (list.length) d.marks.drips = list; const out = r.pick(d.exits); if (/^(solitude|silence|embuscade|page)$/.test(d.node.kind) && r.chance(counts)) d.marks.counts = { x: out.x, z: Math.round((out.z - 3) * 100) / 100 };
 }

@@ -17,7 +17,7 @@ varying vec2 vP; varying vec4 vB; varying float vW;
 void main() {
   vec4 v = viewMatrix * vec4(iA.xyz, 1.);
   vec2 e = vec2(iA.w * 1.5, iB.x * 1.55);
-  v.xy += corner * e + vec2(0., e.y * .46);
+  v.xy += (corner * e + vec2(0., e.y * .46)) * sign(viewMatrix[1].y);         // seen in the water (gfx/mirror.js) it hangs head down
   v.z += iB.y > 3.5 ? -.03 : .55;                                             // out of the painted logs, which stand in the same plane; and behind the blade it is on
   vP = corner * e + vec2(0., e.y * .46); vB = iB; vW = iA.w;
   gl_Position = projectionMatrix * v;

@@ -41,6 +41,14 @@ export const BIOMES = {
     dust: [0.29, 0.28, 0.25],
     air: { kind: 'candle', color: [0.003, 0.003, 0.003], rest: 0.35 }, ambience: 'amb_crypt', step: 'step_stone',
   },
+  // What water has made under the rock. Nobody has cut anything there, and nobody has ever lit it: one sees what a flame reaches, and whoever stands in its light is seen from everywhere.
+  cavernes: {
+    ground: ['rock', 'dirt', 'mud', 'shingle'], stones: ['wall', 'walltop', 'cave'],
+    abyss: false,
+    sky: [0.036, 0.046, 0.05], under: [0.02, 0.026, 0.028], moon: [0, 0, 0], fog: [0.006, 0.008, 0.009], mist: 0.12, hue: [0.94, 1.02, 1.05], ...INSIDE, near: 0.5, fires: [1.95, 1.3],
+    dust: [0.27, 0.265, 0.25],
+    air: { kind: 'well', color: [0.60, 0.62, 0.62], into: 0.95, out: 1.25, rest: 0.3, whole: true }, ambience: 'amb_crypt', step: 'step_stone', black: true, echo: true,       // black: game/gloom.js. echo: game/echoes.js
+  },
   ruines: {
     ground: ['flags', 'grass', 'dirt', 'leaves'],
     abyss: true,

@@ -50,6 +50,9 @@ const JEWELS = ['bague', 'alliance', 'chevaliere', 'argent', 'cuivre', 'medaille
 const BLACK = 0.12, THEIRS = 4;
 // How often what was worth nothing was an empty vial, for whoever has none.
 const VIAL = 0.35;
+// Of the things that are worth nothing: what only he can have on him, then what is only found in this land, then all the others.
+const HIS = 0.6, LOCAL = 0.5;
+const trifle = (land, who, all, rng) => { const l = Object.entries(all), only = (f) => l.filter(([, t]) => f(t)).map(([id]) => id), his = only((t) => t.of === who), here = only((t) => t.lands?.includes(land)); return his.length && rng.chance(HIS) ? his : here.length && rng.chance(LOCAL) ? here : only((t) => !t.of && !t.lands); };
 // Which one: what he does not know himself comes first.
 export const bone = (magic, rng) => { const l = Object.keys(BONES), n = l.filter((id) => !magic?.knows(BONES[id].spell)); return thing(rng.pick(n.length && rng.chance(0.7) ? n : l)); };
 
@@ -82,7 +85,7 @@ export function pocket(run, who) {
   const dark = who === 'abomination' ? THEIRS : 1, left = (l) => l.filter((id) => !run.offered.has(id) && !things.has(id)), clothes = () => { const black = rng.chance(BLACK * dark * rarity(run.step)) ? left(DARK) : []; return black.length ? black : left(FOUND); };
   const what = draw(rng, w); let t = null;
   if (what === 'none') return null; if (what === 'page') return { page: true };
-  if (what === 'trinket') { const l = things.has('vial') || !rng.chance(VIAL) ? any(TRINKETS) : Object.keys(VESSELS); t = l.length ? thing(rng.pick(l)) : null; }
+  if (what === 'trinket') { const l = things.has('vial') || !rng.chance(VIAL) ? trifle(run.ctx.build?.biome, who, Object.fromEntries(any(TRINKETS).map((id) => [id, TRINKETS[id]])), rng) : Object.keys(VESSELS); t = l.length ? thing(rng.pick(l)) : null; }
   else if (what === 'item') t = remedy(rng); else if (what === 'dry') t = run.shared || (!whole(run.ctx) && SMALL.some((id) => !things.has(id))) ? piece(run, rng, SMALL) : null; else if (what === 'bone') t = bone(magic, rng);
   else if (what === 'good') { const l = clothes(); if (l.length && rng.chance(0.5)) t = thing(rng.pick(l)); else [t = null] = offer(run, 1, { weapon: 0.45, dark }); }
   else if (what === 'cloth') { const l = clothes(); t = l.length ? thing(rng.pick(l)) : null; }

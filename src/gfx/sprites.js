@@ -45,7 +45,7 @@ void main() {
   vec3 w = vec3(iPos.x + px * side, iPos.w, iPos.y);
   float v;
   float seed = fract(iPos.x * 0.37 + iPos.y * 0.71) * 6.283, blown = gale(iPos.xy);
-  vWall = iKind.x > 1.5 ? vec2(sin(iKind.z), cos(iKind.z)) : iSpan.x + iSpan.y > 0.0 ? (side > 0.0 ? iSpan : iSpan.yx) * s + vec2(px, -px) * side : vec2(0.0);      // on a wall, where it looks; on the ground, what there is of it on both sides of here
+  vWall = iKind.x > 1.5 ? vec2(sin(iKind.z), cos(iKind.z)) : iSpan.x + iSpan.y > 0.0 && iPos.w < 0.3 ? (side > 0.0 ? iSpan : iSpan.yx) * s + vec2(px, -px) * side : vec2(0.0);      // on a wall, where it looks; on the ground, what there is of it on both sides of here; nothing for what stands on something else
   if (iKind.x > 1.5) {                                                          // hung: it swings from its top
     v = mix(iRect.w, iRect.y, position.y);
     float k = (1.0 - position.y) * iMisc.x * position.z, blow = sin(uTime * 0.8 + seed) * 0.05 + sin(uTime * 1.9 + seed * 2.0) * 0.02 + uGust.x * 0.1;

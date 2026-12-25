@@ -25,7 +25,7 @@ test('black water, nobody round it, and the way goes past it', () => {
 test('one life in four may lead there, not before ten others are over, and never while something is after him', () => {
   const next = { id: '4a', biome: 'foret', kind: 'solitude', scene: 'chene', exits: [], budget: 3, sign: 'x' }, own = { ...next, sign: undefined }, life = (seed, meta = { runs: 20, road: { lives: {} } }, chased = false, q = own) => { const l = new Lake({ ctx: { meta, stage: {}, ui: {} } }); l.reset(seed); const got = []; for (let i = 0; i < 8; i++) if (l.after(q, chased).scene === 'lac') got.push(i); return got; };
   let n = 0; for (let s = 1; s <= 2000; s++) { const g = life(s); assert.ok(g.length < 2); n += g.length; assert.equal(life(s, { runs: 20, road: { lives: { 'place.lac': 12 } } }).length, 0); assert.equal(life(s, undefined, true).length, 0); assert.equal(life(s, undefined, false, next).length, 0, 'whoever waits there keeps his place'); } assert.ok(n / 2000 > 0.21 && n / 2000 < 0.29, `${n / 2000}`);
-  for (let s = 1; s <= 150; s++) assert.ok(!planRun(s, { runs: 3, deaths: 3 }).steps.flat().some((q) => q.scene === 'lac'), 'it is on no plan');
+  for (let s = 1; s <= 150; s++) assert.ok(!planRun(s, { runs: 3, deaths: 3 }).steps.flat().some((q) => q.biome === 'foret' && q.scene === 'lac'), 'it is on no plan');
 });
 
 // He goes down the way to the shore.

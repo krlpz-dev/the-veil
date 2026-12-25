@@ -412,14 +412,14 @@ export class Player {
   // What one body takes from a tool nobody made for that: once per blow, twice as much for what is hard.
   costs({ target, weapon }) { const s = this.strike; if (!s || !target.alive || s.worn?.has(target)) return 0; return weapon || target.body?.asset?.flesh === 'black' ? 2 : 1; }
   tire(t, n, contact, r) {
-    (this.strike.worn ||= new Set()).add(contact.target); t.left = (t.left ?? this.weaponDef.lasts) - n;
+    const s = this.strike; if (s) (s.worn ||= new Set()).add(contact.target); t.left = (t.left ?? this.weaponDef.lasts) - n;
     if (t.left <= 0) this.crack(t, contact, r); else if (t.left <= WORN) this.ctx.bus.emit('worn', { hero: this, id: t.id, left: t.left, point: contact.point });
   }
   // It gives way on the one it has just opened, and stays in it. The arms finish their movement with what is left.
   crack(t, contact, r) {
     const b = contact.target.body, v = contact.vel, l = contact.speed || 1, off = r.sever >= 0 && SUBTREE[r.sever] & (1 << contact.seg), into = r.kind !== 'clash' && !r.dull && !r.void && !off && b?.lodge ? b : null;
     if (into && this.skewer?.wall) this.skewer = null;                            // nobody will ever take that one down
-    this.strike.stopped = true; this.body.snap?.(this.weaponDef.splits, { into, seg: contact.seg, dir: { x: v.x / l, y: v.y / l, z: v.z / l } });
+    if (this.strike) this.strike.stopped = true; this.body.snap?.(this.weaponDef.splits, { into, seg: contact.seg, dir: { x: v.x / l, y: v.y / l, z: v.z / l } });
     const { id } = t, left = this.weaponDef.leaves; if (left) { this.ctx.things.turns(t, left); this.equip(left); this.cleave = SPENT; } else { this.ctx.things.broke(t); this.snapped = 1e-6; }      // half a sword is still a sword
     this.ctx.bus.emit('break', { hero: this, id, point: contact.point, target: contact.target, stuck: !!into });
   }

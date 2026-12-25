@@ -187,7 +187,7 @@ export const SCENES = {
 export const show = (d, p, w = 20) => { if (p) d.guard(p, w); return p; };              // no tree comes in front of it
 export const chest = (d, id, x, z, o = {}) => { const p = d.put(id, x, z, { s: 1, gap: 0.3, hide: 40, live: true, exact: true, ...o }) || d.put(id, x, z, { s: 1, force: true, live: true, exact: true, ...o }); d.marks.chest = { id, x: p.x, z: p.z, flip: p.flip }; return show(d, p); };
 export const stash = (d, ...at) => { d.marks.stash = at.map(([x, z]) => ({ x, z })); };
-const dead = (d, id, x, z, o = {}) => { const p = d.put(id, x, z, { s: 1, gap: 0.2, hide: 40, ...o }); if (p) d.decal('stain', p.x, p.z + 0.1, 1.7, { alpha: 0.85 }); return p; };
+export const dead = (d, id, x, z, o = {}) => { const p = d.put(id, x, z, { s: 1, gap: 0.2, hide: 40, ...o }); if (p) d.decal('stain', p.x, p.z + 0.1, 1.7, { alpha: 0.85 }); return p; };
 const house = (d, n, list) => { for (const [a, b, c, e, h, ruin] of list) clipped(d, line(...n(a, b), ...n(c, e), 0.4), { h, ruin, t: 0.46, min: 0.5, edge: true, tall: true }); };
 const burnt = (d, n, a, b, q) => { splat(d, n(a, b), q, 1, 0.95); splat(d, n(a, b), q * 0.62, 3, 0.7); };
 const splat = (d, at, q, layer, k, wide = 1.25) => d.splat.dab(...at, q, layer, k, d.noise, wide);

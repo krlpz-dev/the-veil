@@ -978,6 +978,66 @@
       "name": "The Candle",
       "lines": []
     },
+    "cavernes_lac": {
+      "name": "A black lake. A torch burns on the other shore.",
+      "lines": [
+        "A torch burns on the other shore."
+      ]
+    },
+    "cavernes_noye": {
+      "name": "A man lying at the edge of the water, under a lantern.",
+      "lines": []
+    },
+    "cavernes_fond": {
+      "name": "Steps that go on under white water.",
+      "lines": []
+    },
+    "cavernes_pioches": {
+      "name": "Picks against the rock, and broken nails in it further on.",
+      "lines": [
+        "The tools are still good."
+      ]
+    },
+    "cavernes_percee": {
+      "name": "A hole in the rock. The stones have all fallen on this side.",
+      "lines": [
+        "Somebody has dug from the other end."
+      ]
+    },
+    "cavernes_pierre": {
+      "name": "Somebody on her knees, under a crust of stone.",
+      "lines": [
+        "The water has covered her with stone."
+      ]
+    },
+    "cavernes_wagonnet": {
+      "name": "A cart full of stones, at the end of its rails.",
+      "lines": []
+    },
+    "cavernes_vasques": {
+      "name": "Basins that the water has made, drop by drop.",
+      "lines": []
+    },
+    "cavernes_seau": {
+      "name": "A winch over a shaft, and its bucket.",
+      "lines": []
+    },
+    "cavernes_champignons": {
+      "name": "Pale mushrooms, where it is wet.",
+      "lines": []
+    },
+    "cavernes_jour": {
+      "name": "A hole in the vault, and grass where the daylight falls.",
+      "lines": []
+    },
+    "cavernes_eboulement": {
+      "name": "The rock has come down beside the way.",
+      "lines": []
+    },
+    "cavernes_pupitre": {
+      "name": "A lectern on the bare rock.",
+      "lines": []
+    },
     "ruines_colonnade": {
       "name": "Two rows of columns, and a statue without a head.",
       "lines": []
@@ -1227,6 +1287,10 @@
     },
     "feu_planches": {
       "name": "A fire of coffin boards. Somebody sits there.",
+      "lines": []
+    },
+    "feu_boiseries": {
+      "name": "A fire of church panelling. There is something to eat, and three folded blankets.",
       "lines": []
     },
     "feu_tombes": {
@@ -2060,6 +2124,46 @@
     "cle": {
       "name": "Key",
       "line": "An old iron key."
+    },
+    "dent_or": {
+      "name": "Gold Tooth",
+      "line": "It was pulled by somebody who knew how."
+    },
+    "morceau_corde": {
+      "name": "Bell Rope",
+      "line": "Polished by hands, up to the height of a child."
+    },
+    "mortier_sec": {
+      "name": "Dry Mortar",
+      "line": "There is a small fingerprint in it."
+    },
+    "brique_mot": {
+      "name": "Brick",
+      "line": "A word scratched on the hidden face says sorry."
+    },
+    "sel": {
+      "name": "Pinch of Salt",
+      "line": "Folded in a page torn from a prayer book."
+    },
+    "plume_blanche": {
+      "name": "White Feather",
+      "line": "No bird around here is that colour."
+    },
+    "fleur_sechee": {
+      "name": "Pressed Flower",
+      "line": "It has kept its colour."
+    },
+    "osselet": {
+      "name": "Knucklebone",
+      "line": "It always falls on the same side."
+    },
+    "ficelle": {
+      "name": "String",
+      "line": "A long string with knots in it."
+    },
+    "semelles": {
+      "name": "Leather Soles",
+      "line": "They were sewn to his palms."
     }
   },
   "PIECES": {
@@ -3309,6 +3413,10 @@
       "name": "The Crypts",
       "line": "See every place of the crypts."
     },
+    "cavernes_all": {
+      "name": "The Caverns",
+      "line": "See every place of the caverns."
+    },
     "ruines_all": {
       "name": "The Ruins",
       "line": "See every place of the ruins."
@@ -3749,6 +3857,19 @@
       "crypte_pupitre": "The Reading Underground",
       "crypte_tombe": "The Gravedigger’s Tomb",
       "crypte_cierge": "The Candle Gallery",
+      "cavernes_lac": "The Black Lake",
+      "cavernes_noye": "The Man at the Water",
+      "cavernes_fond": "The Drowned Steps",
+      "cavernes_pioches": "The Picks",
+      "cavernes_percee": "The Hole in the Rock",
+      "cavernes_pierre": "The Woman of Stone",
+      "cavernes_wagonnet": "The Ore Cart",
+      "cavernes_vasques": "The Basins",
+      "cavernes_seau": "The Shaft",
+      "cavernes_champignons": "The Pale Mushrooms",
+      "cavernes_jour": "The Daylight",
+      "cavernes_eboulement": "The Rockfall",
+      "cavernes_pupitre": "The Reading in the Rock",
       "ruines_colonnade": "The Colonnade",
       "ruines_tour": "Half a Tower",
       "ruines_table": "The Table for Six",
@@ -3807,6 +3928,7 @@
       "feu_abri": "The Fire by the Hut",
       "feu_vigie": "The Fire of the Lookout",
       "feu_planches": "The Fire of Boards",
+      "feu_boiseries": "The Fire of Panelling",
       "feu_tombes": "The Fire between the Tombs",
       "cour_boss": "The Last Courtyard",
       "village_tocsin": "The Alarm Bell",
@@ -3852,6 +3974,7 @@
       "village": "The Village",
       "falaises": "The Cliffs",
       "crypte": "The Crypts",
+      "cavernes": "The Caverns",
       "ruines": "The Ruins",
       "cour": "The Castle",
       "fires": "The Fires",

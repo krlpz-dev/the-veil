@@ -283,6 +283,7 @@ MATERIALS = {
     'bone':  dict(rim=.05, puff=.9, w=(.12, .3, .4, .35, .2), up=.4, thick=.25),
     'cloth': dict(rim=.10, puff=.8, w=(.10, .28, .5, .6, .35), up=.4, thick=.3),
     'wax':   dict(rim=.04, puff=1.0, w=(.1, .25, .3, .3, .2), up=.4, thick=.6),
+    'wet':   dict(rim=.1, puff=.85, w=(.12, .3, .45, .6, .5), up=.5, thick=.1),       # stone that water has laid: light goes a little way into it
 }
 
 

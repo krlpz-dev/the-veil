@@ -910,6 +910,53 @@
     "crypte_cierge": {
       "lines": []
     },
+    "cavernes_lac": {
+      "lines": [
+        "Une torche brûle sur l’autre rive."
+      ]
+    },
+    "cavernes_noye": {
+      "lines": []
+    },
+    "cavernes_fond": {
+      "lines": []
+    },
+    "cavernes_pioches": {
+      "lines": [
+        "Les outils sont encore bons."
+      ]
+    },
+    "cavernes_percee": {
+      "lines": [
+        "Quelqu’un a creusé depuis l’autre bout."
+      ]
+    },
+    "cavernes_pierre": {
+      "lines": [
+        "L’eau l’a recouverte de pierre."
+      ]
+    },
+    "cavernes_wagonnet": {
+      "lines": []
+    },
+    "cavernes_vasques": {
+      "lines": []
+    },
+    "cavernes_seau": {
+      "lines": []
+    },
+    "cavernes_champignons": {
+      "lines": []
+    },
+    "cavernes_jour": {
+      "lines": []
+    },
+    "cavernes_eboulement": {
+      "lines": []
+    },
+    "cavernes_pupitre": {
+      "lines": []
+    },
     "ruines_colonnade": {
       "lines": []
     },
@@ -1103,6 +1150,9 @@
       "lines": []
     },
     "feu_planches": {
+      "lines": []
+    },
+    "feu_boiseries": {
       "lines": []
     },
     "feu_tombes": {
@@ -1933,6 +1983,46 @@
     "cle": {
       "name": "Clé",
       "line": "Une vieille clé de fer."
+    },
+    "dent_or": {
+      "name": "Dent en or",
+      "line": "Arrachée par quelqu’un du métier."
+    },
+    "morceau_corde": {
+      "name": "Bout de corde",
+      "line": "Polie par des mains, jusqu’à hauteur d’enfant."
+    },
+    "mortier_sec": {
+      "name": "Mortier sec",
+      "line": "Il y a une petite empreinte de doigt dedans."
+    },
+    "brique_mot": {
+      "name": "Brique",
+      "line": "Un mot gravé sur la face cachée demande pardon."
+    },
+    "sel": {
+      "name": "Pincée de sel",
+      "line": "Pliée dans une page de livre de prières."
+    },
+    "plume_blanche": {
+      "name": "Plume blanche",
+      "line": "Aucun oiseau d’ici n’est de cette couleur."
+    },
+    "fleur_sechee": {
+      "name": "Fleur séchée",
+      "line": "Elle a gardé sa couleur."
+    },
+    "osselet": {
+      "name": "Osselet",
+      "line": "Il tombe toujours du même côté."
+    },
+    "ficelle": {
+      "name": "Ficelle",
+      "line": "Une ficelle à nœuds."
+    },
+    "semelles": {
+      "name": "Semelles",
+      "line": "Des semelles de cuir cousues aux paumes."
     }
   },
   "PIECES": {
@@ -3182,6 +3272,10 @@
       "name": "Les cryptes",
       "line": "Voir tous les lieux des cryptes."
     },
+    "cavernes_all": {
+      "name": "Les cavernes",
+      "line": "Voir tous les lieux des cavernes."
+    },
     "ruines_all": {
       "name": "Les ruines",
       "line": "Voir tous les lieux des ruines."
@@ -3622,6 +3716,19 @@
       "crypte_pupitre": "La lecture sous terre",
       "crypte_tombe": "La tombe du fossoyeur",
       "crypte_cierge": "La galerie au cierge",
+      "cavernes_lac": "Le lac noir",
+      "cavernes_noye": "L’homme au bord de l’eau",
+      "cavernes_fond": "Le fond noyé",
+      "cavernes_pioches": "Les pioches",
+      "cavernes_percee": "La percée",
+      "cavernes_pierre": "La femme de pierre",
+      "cavernes_wagonnet": "Le wagonnet",
+      "cavernes_vasques": "Les vasques",
+      "cavernes_seau": "Le puits de mine",
+      "cavernes_champignons": "Les champignons pâles",
+      "cavernes_jour": "La lumière du jour",
+      "cavernes_eboulement": "L’éboulement",
+      "cavernes_pupitre": "La lecture sous la roche",
       "ruines_colonnade": "La colonnade",
       "ruines_tour": "La moitié de tour",
       "ruines_table": "La table pour six",
@@ -3680,6 +3787,7 @@
       "feu_abri": "Le feu près de l’abri",
       "feu_vigie": "Le feu du guetteur",
       "feu_planches": "Le feu de planches",
+      "feu_boiseries": "Le feu de boiseries",
       "feu_tombes": "Le feu entre les tombes",
       "cour_boss": "La dernière cour",
       "village_tocsin": "Le tocsin",
@@ -3725,6 +3833,7 @@
       "village": "Le village",
       "falaises": "Les falaises",
       "crypte": "Les cryptes",
+      "cavernes": "Les cavernes",
       "ruines": "Les ruines",
       "cour": "Le château",
       "fires": "Les feux",

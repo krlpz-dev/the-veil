@@ -8,7 +8,7 @@ import SCENES from './scenes.json' with { type: 'json' };
 //   pace    glance: a second and a half, while something is about to happen.  look: a landscape.  dream: she has all the time there is
 export const VIEWS = {
   // Countries
-  lisiere: { when: 'land', lands: ['foret'], from: ['village', 'ruines', 'falaises'], art: ['lisiere'] },
+  lisiere: { when: 'land', lands: ['foret'], from: ['village', 'ruines', 'falaises', 'cavernes'], art: ['lisiere'] },
   rue: { when: 'land', lands: ['village'], art: ['rue'] },
   voutes: { when: 'land', lands: ['ruines'], art: ['voutes'] },
   chateau: { when: 'land', lands: ['cour'], art: ['chateau'] },
@@ -24,6 +24,7 @@ export const VIEWS = {
   boue: { when: 'scene', scenes: ['foret_tombes', 'village_jardin'], art: ['boue'] },                     // graves that somebody has begun
   procession: { when: 'scene', scenes: ['foret_dedans', 'ruines_souliers'], art: ['procession'] },        // they all went the same way
   assise: { when: 'scene', scenes: ['ruines_metier', 'cour_metier'], art: ['assise'] },                   // she who wove there
+  lacnoir: { when: 'scene', scenes: ['cavernes_lac'], art: ['lacnoir'] },                                 // somebody has a light on the other shore
   erudit: { when: 'scene', scenes: ['falaises_chapelle'], art: ['erudit'] },                              // one of those the sea has kept
   // Those one meets
   loup_loin: { when: 'meets', who: ['loup'], lands: ['falaises', 'foret'], art: ['loup_loin'], pace: 'glance' },

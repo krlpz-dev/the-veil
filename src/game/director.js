@@ -20,7 +20,7 @@ const VIEW = { w: 4.05, up: 12.5, down: 11 }, WIDE = { w: 9.6, up: 6.4, down: 5.
 const CROWNS = { tree_oak_a: [-0.2, 4.1, 3.3, 3.1], tree_oak_b: [-1.4, 3.9, 2.7, 3], tree_yew: [0.3, 3.9, 2.8, 2.9] };
 
 // What gives way under the weight of a big one (plows). Not what lights the place, and not what has something in it.
-const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|timbers|slates|tree_burnt|pot$|drywall|ropeposts|rope_stake|hawthorn|spyglass|firebasket|bier|coffin_open|urns|bone_stack)/, STONE = /^(cairn|grave|column|rubble|slates|pot|drywall|urns)/, BONE = /^bone_/;
+const BREAKS = /^(barrel|crates|cart|chair|bench|table_long|fence|loom|scaffold|weapon_rack|coffins|firewood|cairn|grave_[ab]|grave_man|stakes|thorn_dead|tree_red|bush_|column_broken|rubble_a|trough|timbers|slates|tree_burnt|pot$|drywall|ropeposts|rope_stake|hawthorn|spyglass|firebasket|bier|coffin_open|urns|bone_stack|stalagmites|cone_|pit_prop|pickaxes)/, STONE = /^(cairn|grave|column|rubble|slates|pot|drywall|urns|stalagmites|cone_)/, BONE = /^bone_/;
 const keeps = (build, s) => { const m = build.marks || {}; return [m.chest, m.loot, m.meet, m.trader, m.page, m.fire, m.lock, ...(m.stash || [])].some((q) => q && Math.hypot(q.x - (s.x ?? s.x1), q.z - (s.z ?? s.z1)) < s.r + 0.6); };
 const breaks = (build, s) => (s.frail ??= s.prop !== undefined && BREAKS.test(build.props[s.prop]?.id || '') && !keeps(build, s));
 
@@ -101,7 +101,7 @@ export class Director {
     if (dt <= 0) return;
     const { hero, enemies, flow } = this.ctx;
     this.time += dt; this.dt = dt;
-    this.stealth = hero.unseen > 0 ? 0 : hero.mods?.sight ?? 1;
+    this.stealth = hero.unseen > 0 ? 0 : (hero.mods?.sight ?? 1) * (this.shade ?? 1);
     this.listen(dt);
     flow?.target?.(hero.x, hero.z); this.wide?.target(hero.x, hero.z); this.through?.target(hero.x, hero.z);
     if (this.opened > 0 && (this.opened -= dt) <= 0) { flow?.refresh?.(); this.wide?.refresh(); }             // there is a way where there was none

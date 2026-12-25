@@ -365,7 +365,7 @@ test('a place opens once all it shows is here, and not one moment later', async 
 });
 
 test('what speaks is what stands there: most places are silent, and none speaks for nobody', () => {
-  const rare = new Set(Object.values(PLACES).map((p) => `${p.land}_${p.scene}`)); const FIRES = { foret: ['feu'], village: ['feu'], falaises: ['feu'], crypte: ['feu'], ruines: ['feu'], cour: ['porte', 'barbacane'] }, things = new Set(Object.keys(SCENES).flatMap((b) => Object.keys(SCENES[b]).filter((s) => s !== 'boss' && SCENES[b][s].kinds.length && !FIRES[b].includes(s)).map((s) => `${b}_${s}`))), camps = new Set(Object.keys(SCENES).flatMap((b) => campNames(b)));
+  const rare = new Set(Object.values(PLACES).map((p) => `${p.land}_${p.scene}`)); const FIRES = { foret: ['feu'], village: ['feu'], falaises: ['feu'], crypte: ['feu'], cavernes: ['feu'], ruines: ['feu'], cour: ['porte', 'barbacane'] }, things = new Set(Object.keys(SCENES).flatMap((b) => Object.keys(SCENES[b]).filter((s) => s !== 'boss' && SCENES[b][s].kinds.length && !FIRES[b].includes(s)).map((s) => `${b}_${s}`))), camps = new Set(Object.keys(SCENES).flatMap((b) => campNames(b)));
   for (const k of things) assert.ok(Array.isArray(SIGHTS[k]?.lines) && SIGHTS[k].name, 'nobody has looked at ' + k); for (const k of Object.keys(SIGHTS)) assert.ok(k === 'feu' || things.has(k) || rare.has(k) || camps.has(k.replace('feu_', '')), 'about nobody: ' + k); for (const c of camps) assert.ok(SIGHTS['feu_' + c], 'no fire called ' + c);
   let near = 0, said = 0, early = 0;
   for (let k = 0; k < 480; k++) {

@@ -49,7 +49,7 @@ kin('road', {
   hunts_1: s('bird', 'hunts', 1), hunts_25: s('bird', 'hunts', 25), quiet_3: t('shoe', 'quiet', 3),
 });
 kin('places', {
-  foret_all: a('tree', 'foret'), village_all: a('house', 'village'), falaises_all: a('cliff', 'falaises'), crypte_all: a('tomb', 'crypte'), ruines_all: a('column', 'ruines'), cour_all: a('tower', 'cour'), feux_all: a('fire', 'fires'),
+  foret_all: a('tree', 'foret'), village_all: a('house', 'village'), falaises_all: a('cliff', 'falaises'), crypte_all: a('tomb', 'crypte'), cavernes_all: a('cave', 'cavernes'), ruines_all: a('column', 'ruines'), cour_all: a('tower', 'cour'), feux_all: a('fire', 'fires'),
   fires_1: s('fire', 'fires', 1), fires_25: s('fire', 'fires', 25), camp_1: s('log', 'camps', 1), camp_25: s('log', 'camps', 25),
   chests_10: s('chest', 'chests', 10), chests_100: s('chest', 'chests', 100), stashes_5: s('spade', 'stashes', 5), stashes_50: s('spade', 'stashes', 50), searched_25: s('purse', 'searched', 25), searched_250: s('purse', 'searched', 250),
 });

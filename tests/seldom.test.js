@@ -13,7 +13,7 @@ import { sceneNames } from '../src/world/scenes.js';
 
 const SECONDS = 72, HOURS = 30, PLACES = Math.round((HOURS * 3600) / SECONDS);      // what somebody takes for a place, all in all. Simulated hands take 42 and look at nothing
 const FALLS = 0.09;                                                              // how often he dies in a place: about eleven of them in a life
-const WHO = { foret: ['frais', 'frais_f', 'loup', 'sanglier'], village: ['gueux', 'frais', 'geant', 'chien', 'planche'], falaises: ['gueux', 'loup'], ruines: ['enchaine', 'ancien', 'garde', 'longues', 'maudit'], cour: ['garde', 'ancien', 'noble'], crypte: ['frais', 'ancien', 'gueux', 'garde', 'creuseur', 'rampant'] };
+const WHO = { foret: ['frais', 'frais_f', 'loup', 'sanglier'], village: ['gueux', 'frais', 'geant', 'chien', 'planche'], falaises: ['gueux', 'loup'], ruines: ['enchaine', 'ancien', 'garde', 'longues', 'maudit'], cour: ['garde', 'ancien', 'noble'], crypte: ['frais', 'ancien', 'gueux', 'garde', 'creuseur', 'rampant'], cavernes: ['frais', 'frais_f', 'gueux', 'rampant', 'ancien', 'moignon'] };
 
 // The plan, the memory and the paintings are those of the game. What happens in a place is drawn, as often as it does there.
 function walks(seed, places = PLACES, meta = M.freshMeta()) {

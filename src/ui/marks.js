@@ -5,7 +5,7 @@ import { COLD, Sheet, grid, image, print } from './press.js';
 // The small pictures of the deeds and of the grimoire: each is a piece cut out of an engraving of the game (tools/ui_marks.py has the same names, in the same order).
 //   new Mark(name, { size, frame })     .set(gain, off)     a canvas, `size` css px wide. frame: with its two thin lines round it. off: not done yet, a sketch on the page
 //   new Sign24('profile')               the one of the title, which goes with its neighbours: drawn in dots, one dot thick
-const PICTURES = `profile skull moon three cross anvil foot shield candle eye drop hammer point bone axe wound bandage sword dagger spear fist fork black broken rack helm crown needle paw hulk hand jaw knight mirror veil stairs arrow fan card grave road castle door pit boot glass sun bird shoe tree house column tower fire log chest spade purse face dog dame water ring coat dice coin scales page spark flame crack bag flask two help book cliff tomb`.split(/\s+/), CELL = 112, ACROSS = 10;
+const PICTURES = `profile skull moon three cross anvil foot shield candle eye drop hammer point bone axe wound bandage sword dagger spear fist fork black broken rack helm crown needle paw hulk hand jaw knight mirror veil stairs arrow fan card grave road castle door pit boot glass sun bird shoe tree house column tower fire log chest spade purse face dog dame water ring coat dice coin scales page spark flame crack bag flask two help book cliff tomb cave`.split(/\s+/), CELL = 112, ACROSS = 10;
 export const MARKS = PICTURES;
 
 let sheet = null; const sheetOf = (base) => (sheet ||= image(`${base}ui/marks.webp`).then((i) => { if (!i) sheet = null; return i; }));

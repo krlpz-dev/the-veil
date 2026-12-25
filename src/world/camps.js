@@ -37,6 +37,8 @@ const CAMPS = {
   vigie: [BOWLS, ['firebasket', 1.75, -1.75], ['stool', 0.45, -1.7], ['corpse_seated', 1.8, -0.35], ['firewood', 2.7, -1.2], ['blankets', 1.15, 0.95], ['bundle', -0.95, -1.35]],
   // There was no other wood down there.
   planches: [BOWLS, ['coffin_open', 1.95, -1.3], ['bier', 2.35, 0.85], ['corpse_seated', 0.3, -1.95], ['bench', -1.35, -1.35], ['bundle', 1.1, 1.05]],
+  // The wood of a choir, taken to pieces. There is something to eat, and three blankets, folded.
+  boiseries: [BOWLS, ['bowls', 0.95, -0.7], ['panels', 1.95, -1.15, { flip: 0 }], ['panel_burnt', 0.42, -0.8, { over: true, any: true, gap: 0 }], ['clothes_folded', -0.2, -1.85, { s: 1.15 }], ['clothes_folded', -0.95, -1.5, { s: 1.15 }], ['clothes_folded', 1.25, -2.0, { s: 1.15 }], ['bucket', 1.35, 0.85]],
   // Between two of those who were there before them, with their backs to the stone.
   tombes: [BOWLS, ['gisant', 1.95, -1.25], ['gisant', 2.1, 1.05], ['corpse_seated', 0.35, -1.9], ['candles', 1.0, -1.55, { s: 0.9 }], ['blankets', 0.75, 1.15], ['bundle', -0.95, -1.35]],
   // At the feet of somebody made of stone.
@@ -47,6 +49,7 @@ const AT = {
   village: ['marmite', 'halte', 'fuite', 'repas', 'veillee', 'manteaux', 'dos'],
   falaises: ['abri', 'vigie', 'halte', 'fuite', 'dos'],
   crypte: ['planches', 'tombes', 'statue', 'veillee'],
+  cavernes: ['boiseries', 'dos', 'halte', 'veillee'],
   ruines: ['repas', 'colonne', 'statue', 'veillee', 'cage', 'manteaux', 'dos'],
   cour: ['garde', 'repas', 'veillee', 'cage', 'manteaux', 'dos'],
 };

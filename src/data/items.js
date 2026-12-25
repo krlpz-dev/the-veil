@@ -13,8 +13,11 @@ export const ITEMS = {
 };
 
 // What serves no purpose, and was in somebody's pocket all the same.
+//   lands   it is only found there       of   only one of them has it on him (src/data/enemies.js)       worth   what it costs, for the few that are worth something (src/data/prices.js)
 export const TRINKETS = {
-  horse: {}, spectacles: {}, letter: {}, whistle: {}, tally: {}, glove: {}, doll: {}, de: {}, cle: {},
+  horse: {}, spectacles: {}, letter: {}, whistle: {}, tally: {}, glove: {}, doll: {}, de: {}, cle: {}, dent_or: { worth: 21 },
+  morceau_corde: { lands: ['ruines', 'falaises'] }, mortier_sec: { lands: ['crypte', 'ruines'] }, brique_mot: { lands: ['crypte', 'village'] }, sel: { lands: ['village'] }, plume_blanche: { lands: ['falaises'] }, fleur_sechee: { lands: ['crypte'] }, osselet: { lands: ['crypte', 'cavernes'] },
+  ficelle: { of: 'creuseur' }, semelles: { of: 'rampant' },
 };
 
 // What makes a fire. Each of them is worth nothing alone. The day he has all three of them they become one thing (src/game/things.js), and he can put it on the ground and light it (src/game/fires.js).

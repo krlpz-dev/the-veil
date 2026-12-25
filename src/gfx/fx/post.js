@@ -7,7 +7,7 @@ import { FLOCK } from '../../data/flock.js';
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
-uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke, uFlock; uniform float uDusk, uWind; uniform vec4 uBirds[5], uHangs[5];                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 spray, 5 a candle), seconds, where in the noise
+uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke, uFlock; uniform float uDusk, uWind; uniform vec4 uBirds[5], uHangs[5];                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 spray, 5 a candle, 6 a shaft), seconds, where in the noise
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
@@ -91,8 +91,33 @@ vec3 candle(vec3 c, float go) {
   float far = mix(1.55, -.16, out_ > .5 ? pow(k, .55) : k) + shakes * .55 * smoothstep(.0, .35, k) + grain * .16, l = clamp(1.15 - length(p) / max(far, .001), 0., 1.) * step(.001, far), lit = floor(l * 5. + dots(floor(vUv * uSrcSize)) * .9) / 5.;
   float w = smoothstep(.05, .7, k); return mix(uAir, mix(c, c * vec3(1.22, 1., .72) + dot(c, vec3(.33)) * vec3(.24, .12, .02), w) , mix(1., min(lit * 1.25, 1.), smoothstep(0., .18, k)) * (1. - smoothstep(.90, 1., k)));
 }
+// He goes down. The place he leaves is a round of light above him, as the mouth of a well is for whoever lies at the bottom of it: the rock goes up past him, the round grows smaller, then it is a star, then nothing. It opens again somewhere else.
+// uSmoke: the wall, unrolled (tools/well.py). go: 0 to 1 on the way in, 1 to 2 on the way out. In the picture, lengths are parts of its height. In the shaft, they are its half width: what one sees at r is WIDE / r above the eye.
+#define WIDE .46
+vec3 wall(float a, float z, float r, float o, float px, float dim) { return textureLod(uSmoke, vec2(a * 3., z * .4775 + o), clamp(log2(max(px / (6.2832 * r) * 3., px * WIDE / (r * r) * .4775) * 512.) - .5, dim, 7.)).rgb; }
+vec3 well(vec3 c, float go) {
+  float k = 1. - abs(go - 1.), o = uPass.w * 7., px = 1. / uSrcSize.y; vec2 g = floor(vUv * uSrcSize), at = (g + .5) / uSrcSize, mid = vec2(.5, .56), p = (at - mid) * vec2(uGazeS.w, 1.); float r = max(length(p), .0008), a = atan(p.y, p.x) * .1591549, d = dots(g) - .5;
+  // its mouth: nobody has cut it, and it is worn
+  float whole = length(vec2(uGazeS.w * .5, .56)) * 1.18, mouth = whole * pow(1. - k, 2.) + .0042 * smoothstep(1., .94, k), torn = (texture2D(uNoise, vec2(a * 2. + o, .21)).r - .5) * .42 + (texture2D(uNoise, vec2(a * 5. + o, .63)).g - .5) * .14, day = smoothstep(.16, .60, k), up = WIDE / r, low = WIDE / mouth;
+  // how far under the mouth
+  float at_ = low - up, deep = at_ - up * (torn + (wall(a, at_, r, o, px, 3.).b - .5) * .10);
+  // the sky in it: the place itself, going away (never faster than its round, or one would see where the picture ends), then only that there is light
+  if (deep < 0. || r < px * .8) {
+    float fits = min(1., mouth * 1.3 / min(uGazeS.w * .5, .44)); vec2 q = p * whole / mouth, in_ = mid + p / (fits * (2. - fits)) / vec2(uGazeS.w, 1.); float cloud = texture2D(uNoise, q * .21 + o).r * .62 + texture2D(uNoise, q * .55 - o + uPass.z * .01).g * .38; vec3 seen = texture2D(uSrc, in_).rgb, pale = uAir * (.50 + .78 * smoothstep(.30, .72, cloud)) * mix(.62, 1.35, smoothstep(.3, .95, k));
+    vec3 sky = mix(seen, pale, day * (.86 + .14 * cloud)); return floor(sky * 40. + d + .5) / 40. * (1. - smoothstep(.96, 1., k));
+  }
+  vec3 t = wall(a, at_, r, o, px, 0.); float rim = exp(-deep * 7.), falls = exp(-deep * .80);
+  float l = smoothstep(.16, 1., t.g) * (.30 + 1.05 * t.r) * (.55 + .6 * t.b) * falls * 1.15 + rim * (.10 + .6 * t.g) * .5; l *= .30 + .70 * day;
+  // what hangs in the shaft takes the light: a halo, and beams that come down with him
+  float off = (r - mouth) / (mouth + .10), beam = texture2D(uNoise, vec2(a * 3. + o, uPass.z * .035)).r * texture2D(uNoise, vec2(a * 7. - o, .4 - uPass.z * .05)).g; l += day * (.17 * exp(-max(off, 0.) * 3.2) + .85 * beam * beam * exp(-max(off, 0.) * 1.15)) * smoothstep(.0, .05, mouth);
+  l = floor(clamp(l, 0., 1.) * 15. + d + .5) / 15.; vec3 w = mix(vec3(.007, .007, .009), uAir * mix(vec3(.96, .86, .72), vec3(1.), l) * .92, l);
+  // drops that fall with him
+  for (int i = 0; i < 2; i++) { float f = float(i), n = 38. + f * 27., s = floor((a + .5) * n), z = up * 2.2 + uPass.z * (4.4 + f * 1.9) + h1(s + f * 57.) * 40., e = floor(z); if (h1(s * 3.1 + e * 17.3 + f * 91.) < .06 && abs(fract((a + .5) * n) - .5) * r * 6.2832 / n < px * .7 && fract(z) < .16 && r > mouth * 1.2) w = max(w, uAir * (.16 + .55 * falls)); }
+  return w * (1. - smoothstep(.95, 1., k));
+}
 // He walks out of one country and into the next. It comes from ahead, over him, and goes back ahead of him: always from the top of the picture.
 vec3 through(vec3 c, float r) {
+  if (uPass.y > 5.5) return well(c, uPass.x);
   if (uPass.y > 4.5) return candle(c, uPass.x);
   if (uPass.y > 3.5) return spray(c, uPass.x);
   if (uPass.y > 2.5) return smoke(c, uPass.x);
@@ -151,7 +176,7 @@ void main() {
     if (w > 0. && w / .30 > b2(g * .5) * .25 + b2(g)) c = print_(c);
   }
   if (uRoom > 0.) {                                                            // dot by dot, in the four tones of the engravings, down to black
-    vec2 g = floor(vUv * uSrcSize), f = (g + .5) / uSrcSize * 2. - 1.; float w = uRoom * smoothstep(.22, 1.12, dot(f * vec2(.86, .92), f * vec2(.86, .92))), t = floor(w * 3. + b2(g * .5) * .25 + b2(g));
+    vec2 g = floor(vUv * uSrcSize), f = (g + .5) / uSrcSize * 2. - 1.; float w = uRoom * smoothstep(.22, 1.12, dot(f * vec2(.86, .92), f * vec2(.86, .92)) + (texture2D(uNoise, f * vec2(.42, .80) + .37).r - .5) * .42), t = floor(w * 3. + b2(g * .5) * .25 + b2(g));
     c *= t < .5 ? 1. : t < 1.5 ? .52 : t < 2.5 ? .20 : .03;
   }
   if (sea > -.12) c *= 1. - smoothstep(-.009, .004, sea) - .55 * smoothstep(-.12, -.009, sea) * (1. - smoothstep(-.009, .004, sea));
@@ -168,7 +193,7 @@ void main() {
 
 // The birds one still sees in the spray: where in the picture (fractions of it, from the bottom left), how large (heights of the picture), how blurred.
 const BIRDS = [[0.32, 0.40, 0.040, 0.5], [0.70, 0.29, 0.048, 0.3], [0.44, 0.68, 0.066, 0], [0.16, 0.81, 0.088, 0], [0.82, 0.60, 0.100, 0.4]];
-const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle'], TURNS = ['smoke', 'spray', 'candle'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
+const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle', 'well'], TURNS = ['smoke', 'spray', 'candle', 'well'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
     this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null; this.room = 0;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js

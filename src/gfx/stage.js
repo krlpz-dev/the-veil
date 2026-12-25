@@ -78,6 +78,9 @@ export class Stage {
   // A picture of somebody else (bodies, weapons), kept as small as the eye allows. img is let go. again(): brings it back after a lost context.
   async painting(img, o, again) { const s = new Sheet(this.renderer, this.packer, img.width, img.height, o); await s.put(img); this.again.push(async (from) => { s.make(); await s.put(await again(from)); }); return s.texture; }
 
+  // What one goes through between two places: the picture of that air, once it is here (kit.bank).
+  airs(kind) { const b = this.kit?.banks?.[kind]; if (b) this.post.dress(b); }
+
   // ---- a new place
   build(zone) {
     this.zone = zone;
@@ -91,7 +94,7 @@ export class Stage {
     this.masonry.build(zone, kit); this.crag.build(zone, kit); this.lake.build(zone, kit);
     this.sprites.build(zone, this.map, kit);
     this.paint.build(zone, this.map, kit);
-    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); this.post.dress(kit.banks?.[BIOMES[zone.biome]?.air?.kind], kit.flock);
+    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); this.post.dress(null, kit.flock);
     this.occluders = this.findOccluders(zone);
     this.mood = this.moodOf(zone.biome, zone.mood); this.buildFires(zone); const b = zone.bounds, e = zone.floor?.under ? 3.2 : 0; if (b) lightUniforms.uEnds.value.set(b.minZ, b.maxZ, e, 0);
     if (zone.snow) this.mood.shafts = 0; const q = zone.sky; lightUniforms.uHole.value.set(q?.x ?? 0, q?.z ?? 0, q?.r ?? 0, 0); if (q) Object.assign(this.mood, { shafts: 2.6, well: WELL });
@@ -177,7 +180,7 @@ export class Stage {
       const body = new SkinnedMesh(full, this.charMaterial({})), thing = new Mesh(full, this.rigidMaterial({})), t = this.twins = { real: new Scene(), flat: new Scene() };
       const dressed = new SkinnedMesh(full, this.charMaterial({ layers: new Float32Array(8), dyes: Array.from({ length: 8 }, () => new Vector3(1, 1, 1)) }));
       const toned = full.clone(); toned.setAttribute('color', new BufferAttribute(new Float32Array(9), 3)); t.real.add(body, dressed, thing, new Mesh(toned, this.rigidMaterial({ vertexColors: true }))); for (const g of [bare, full]) t.flat.add(new SkinnedMesh(g, cast.flat(body, false)), new Mesh(g, cast.flat(thing, false)));
-      t.flat.children.push(cast.spots.mesh, ...cast.extras);
+      for (const m of [this.lake.black, this.lake.milk]) t.real.add(new Mesh(bare, m)); t.flat.children.push(cast.spots.mesh, ...cast.extras);
     }
     const make = (scene, cam, target) => { r.setRenderTarget(target); jobs.push(r.compileAsync(scene, cam)); };
     make(this.scene, this.camera, this.target); make(this.twins.real, this.camera, this.target); make(this.twins.flat, cast.camera, this.target);
@@ -224,7 +227,7 @@ export class Stage {
     this.fx.update(dt, time, realDt, slow, dt * go);
     if (!this.plan.mist) this.fx.mist.mesh.visible = false;
     if (this.decals.render) this.decals.render(dt); else if (this.decals.update) this.decals.update(dt, time);
-    this.scene.updateMatrixWorld();
+    this.scene.updateMatrixWorld(); if (this.lake.mirror.on) this.lake.reflects(r, this.scene, this.camera, this.target);
 
     r.setRenderTarget(this.target);
     r.clear(true, true, false);

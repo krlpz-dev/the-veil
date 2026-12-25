@@ -52,6 +52,8 @@ GROUNDS = {
     # the cliffs, and the caves under them
     'turf':    dict(how='weave', m=8.0, of=[('turf', 1024, 3.2, 1)], cover=3.0, r=.9, kind='soft', lum=.25, sat=.62, bump=1.2, rough=(.95, .82), contrast=1.1, sharp=.5, flat=.8, tint=(.97, 1, 1)),
     'rock':    dict(how='weave', m=8.0, of=[('cave_floor', 2048, 7.4, 1)], cover=2.6, r=1.25, kind='rock', lum=.24, sat=.55, bump=1.35, rough=(.95, .7), shine=True, contrast=1.08, sharp=.5, flat=.75),
+    # the caves and the shore: what water has rolled for a long time
+    'shingle': dict(how='weave', m=8.0, of=[('pebbles', 512, 2.667, 1)], cover=3.0, r=.8, kind='stone', cell=15, bevel=3, joint=.3, lum=.225, sat=.5, bump=1.1, rough=(.9, .5), shine=True, contrast=1.05, sharp=.5, flat=.8, tint=(1.02, 1, .97)),
     # the crypts: people lie under every slab
     'tombs':   dict(how='whole', m=8.0, of=[('tombs', 0, 8.0, 1)], kind='stone', cell=44, bevel=3, joint=.34, lum=.26, sat=.5, bump=1.1, rough=(.95, .6), shine=True, contrast=1.04, sharp=.5, flat=.6, tint=(.97, 1.01, .97)),
 }
@@ -63,6 +65,7 @@ WALLS = {
     'cliff':   dict(how='fold', m=7.5, of=[('cliff', 0, 9.6, 1)], over=.2, kind='rock', lum=.24, sat=.7, bump=1.5, rough=(.95, .85)),
     'daub':    dict(how='fold', m=4.2, of=[('daub', 0, 5.4, 1)], over=.2, kind='rock', lum=.27, sat=.7, bump=1.25, rough=(.95, .88)),
     'basalt':  dict(how='fold', m=8.0, of=[('basalt', 0, 9.4, 1)], over=.16, kind='rock', lum=.23, sat=.55, bump=1.5, rough=(.95, .8)),
+    'cave':    dict(how='fold', m=7.6, of=[('cave_wall', 0, 7.8, 1)], over=.16, kind='rock', lum=.24, sat=.68, bump=1.4, rough=(.95, .55), shine=True, sharp=.5),
     'niches':  dict(how='whole', m=7.6, of=[('crypt_wall', 0, 7.6, 1)], kind='rock', lum=.25, sat=.62, bump=1.25, rough=(.95, .8), contrast=1.05, sharp=.5, flat=.35),
 }
 

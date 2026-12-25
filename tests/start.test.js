@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeGame, play } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
+import { LANDS } from '../src/data/biomes.js';
+import { TRINKETS } from '../src/data/items.js';
+import { worth } from '../src/data/prices.js';
 import { GEAR, ON } from '../src/data/wear.js';
 import { thing } from '../src/game/things.js';
 import { pocket } from '../src/game/pockets.js';
@@ -99,6 +102,12 @@ test('from further away he walks there first, and gives up when something is in 
 test('the pockets of the dead: often a few coins, rarely more, and nothing twice that is one of a kind', () => {
   const g = begin('camp', 3), r = {}, one = {}; for (let i = 0; i < 1500; i++) { const got = pocket(g.run, 'frais'); const k = !got ? 'none' : got.coins ? 'coins' : got.kind; r[k] = (r[k] || 0) + 1; if (got?.coins) assert.ok(got.coins >= 1 && got.coins <= 9); if (got?.kind === 'trinket') { assert.ok(!one[got.id], got.id + ' twice'); one[got.id] = 1; } }
   assert.ok(r.coins > 650 && r.none > 120 && r.item > 280 && r.item < 480 && r.piece > 60 && r.piece < 160, JSON.stringify(r)); g.ctx.things.accept(thing('campfire')); for (let i = 0; i < 300; i++) assert.notEqual(pocket(g.run, 'frais')?.kind, 'piece', 'he has a fire already'); assert.ok(Object.keys(one).length >= 8); g.dispose();
+});
+
+test('some of the small things are only found in one land, or only on one of them', () => {
+  const g = begin('camp', 3), { run } = g, { build } = g.ctx, seen = (who, land) => { build.biome = land; const s = new Set(); for (let i = 0; i < 900; i++) { if (i % 60 === 0) run.offered.clear(); const t = pocket(run, who); if (t?.kind === 'trinket') s.add(t.id); } return s; }, all = Object.entries(TRINKETS);
+  for (const land of LANDS) { const s = seen('frais', land); for (const [id, t] of all) assert.equal(s.has(id), !t.of && (!t.lands || t.lands.includes(land)), `${id} in ${land}`); }
+  for (const [id, t] of all) if (t.of) assert.ok(seen(t.of, 'crypte').has(id), id); assert.ok(worth(thing('dent_or')) > 2 * worth(thing('horse')), 'gold is gold'); g.dispose();
 });
 
 test('off the paths, something for his wounds: where he can go, near something solid, and not in every place', async () => {

@@ -12,7 +12,7 @@ const FRAG = (hide) => /* glsl */`
 ${LIGHT_GLSL}
 varying vec3 vPos, vNor; varying vec2 vOver;
 uniform sampler2DArray uGroundC, uGroundN, uStoneC, uStoneN; uniform sampler2D uNoise;
-uniform vec4 uTurf, uPath, uRock; uniform vec4 uTouch;                      // layer, gain, 1 / metres, 1 / its light. uTouch: contrast and relief of the grass, then of the earth
+uniform vec4 uTurf, uPath, uRock; uniform float uFar; uniform vec4 uTouch;                      // layer, gain, 1 / metres, 1 / its light. uTouch: contrast and relief of the grass, then of the earth
 ${hide}
 ${SPRAYED}
 struct Paint { vec3 c, n; float h, rough; };
@@ -52,7 +52,7 @@ void main() {
   }
   if (uSnow > 0.0) { float s = snows(m * 0.75 + big.a * 0.35, p.h) * smoothstep(0.45, 0.80, lies); p.c = mix(p.c, SNOW * (0.80 + 0.32 * m), s); p.n = normalize(mix(p.n, N, s * 0.8)); p.rough = mix(p.rough, 0.95, s); ao = mix(ao, 1.0, s * 0.7); }
   gBias = 0.35;
-  vec3 c = shade(p.c, p.n, vPos, clamp(p.rough, 0.1, 1.0), 0.0, ao, 0.0) * mix(1.0, 0.36, vOver.x);                            // the land dies away from us
+  vec3 c = shade(p.c, p.n, vPos, clamp(p.rough, 0.1, 1.0), 0.0, ao, 0.0) * (uFar > 0.0 ? mix(1.0, uFar, vOver.x) : smoothstep(0.62, 0.0, vOver.x - p.h * 0.34 - (big.g - 0.5) * 0.5));                            // the land dies away from us; under a vault nothing is left of it, and what stands out goes last
 #ifdef FALL
   c *= exp(min(y, 0.0) * 0.22); float a = uShaft.w > 0.0 ? sprayed(vPos) : smoothstep(-5.8, -0.9, y + (big.b - 0.5) * 2.4);                                    // it melts in the mist below
   gl_FragColor = vec4(finish(c, vec3(vPos.x, 0.0, vPos.z), gl_FragCoord.xy) * a, a);
@@ -64,14 +64,14 @@ void main() {
 export class Crag {
   constructor(stage) {
     const { hide } = stage.chunks, V = () => ({ value: new Vector4() });
-    this.uniforms = { ...lightUniforms, ...stage.hideUniforms, uGroundC: { value: null }, uGroundN: { value: null }, uStoneC: { value: null }, uStoneN: { value: null }, uNoise: { value: null }, uTurf: V(), uPath: V(), uRock: V(), uTouch: V() };
+    this.uniforms = { ...lightUniforms, ...stage.hideUniforms, uGroundC: { value: null }, uGroundN: { value: null }, uStoneC: { value: null }, uStoneN: { value: null }, uNoise: { value: null }, uTurf: V(), uPath: V(), uRock: V(), uTouch: V(), uFar: { value: 0.36 } };
     const make = (extra) => new ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG(hide), ...extra });
     this.mesh = new Mesh(new BufferGeometry(), make({})); this.mesh.renderOrder = 11; this.mesh.name = 'crag';
     this.fall = new Mesh(this.mesh.geometry, make({ defines: { FALL: '' }, transparent: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor })); this.fall.renderOrder = -5; this.fall.name = 'crag falls';
     for (const m of [this.mesh, this.fall]) { m.frustumCulled = false; m.visible = false; }
   }
   build(zone, kit) {
-    const q = zone.relief; this.land = zone.biome; for (const m of [this.mesh, this.fall]) { m.geometry.dispose(); m.visible = false; m.full = false; } if (!q) return;
+    const q = zone.relief; this.land = zone.biome; for (const m of [this.mesh, this.fall]) { m.geometry.dispose(); m.visible = false; m.full = false; } if (!q) return; this.uniforms.uFar.value = zone.floor?.under ? 0 : 0.36;
     const { w, h, y, cell } = q, at = new Int32Array(w * h).fill(-1), pos = [], nor = [], over = [], solid = [], falls = [], deep = DEEP * 1000 + 200, Y = (k, o) => (y[k] === NONE ? y[o] : y[k]);
     const node = (k) => {
       if (at[k] >= 0) return at[k]; const i = k % w, j = (k / w) | 0, dx = (Y(i < w - 1 ? k + 1 : k, k) - Y(i ? k - 1 : k, k)) / 1000 / (cell * 2), dz = (Y(j < h - 1 ? k + w : k, k) - Y(j ? k - w : k, k)) / 1000 / (cell * 2), l = Math.hypot(dx, 1, dz);

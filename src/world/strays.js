@@ -28,10 +28,10 @@ function apart(G, kind, budget) {
 // The one who digs is at home under the ground: about one place in three, and always where there is an open grave.
 const RARE = [
   { make: digs, from: 2, often: 0.32, sure: 'pelle', where: /crypte/, kind: /solitude|meute|embuscade/ },
-  { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|ruines|cour/, kind: /solitude|meute/ },
+  { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|cavernes|ruines|cour/, kind: /solitude|meute/ },
   { make: stumped, from: 2, often: 0.18, where: /./, kind: /solitude|meute|embuscade/ },
   { make: lord, from: 5, often: 0.09, where: /ruines|cour|falaises/, kind: /solitude/ },
-  { make: chained, from: 3, often: 0.22, where: /crypte|ruines|cour/, kind: /solitude|embuscade/ },
+  { make: chained, from: 3, often: 0.22, where: /crypte|cavernes|ruines|cour/, kind: /solitude|embuscade/ },
   { make: planked, from: 2, often: 0.34, where: /village|ruines/, kind: /solitude|meute|embuscade/ },
 ];
 // Those the Void has taken hold of, further on. Their dice are their own: what the others do does not depend on them.
@@ -47,7 +47,7 @@ const BEASTS = [
   { make: dogs, from: 2, often: 0.3, where: /village/, kind: /solitude|embuscade/ },
 ];
 // On the ground, where it is dark, and whoever else is there: he holds, they strike. He takes nobody's place.
-const LOW = [{ make: crawls, from: 2, often: 0.42, where: /crypte/, kind: /solitude|meute|embuscade/ }];
+const LOW = [{ make: crawls, from: 2, often: 0.42, where: /crypte|cavernes/, kind: /solitude|meute|embuscade/ }];
 const ONE = {
   loup: (G, w, budget) => (wolf(G, w, 9) == null ? null : G.d.node.kind === 'meute' ? budget : 0),                  // among a pack, to see what he does with them
   sanglier: (G, w, budget) => (boar(G, w, 9) == null ? null : G.d.node.kind === 'meute' ? budget : 0),
