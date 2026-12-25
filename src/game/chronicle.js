@@ -27,13 +27,13 @@ export class Chronicle {
       wound: mine(() => p.add('wounds')), healed: mine(() => p.add('healed')), break: mine(() => p.add('broke')), use: mine((e) => { if (e.what === 'done') p.add('used'); }), cast: mine(this.cast), given: mine((e) => p.finds(pageOf(e.thing))), learnt: mine((e) => p.finds('spells.' + e.id)),
       level: (e) => { p.add('levels'); p.most('level', e.level); }, notch: (e) => p.most('rank', e.n), card: this.card, things: this.things, coins: (e) => { if (e.n > 0) p.add('coins', e.n); p.most('coins', e.all); }, trade: (e) => p.add(e.what),
       hunt: (e) => { if (e.state === 'over' && ctx.hero.alive) p.add('hunts'); }, rift: (e) => { const k = { open: 'rifts', hand: 'dips', cape: 'capes' }[e.what]; if (k) p.add(k); }, eye: (e) => { if (e.state === 'open') p.add('watched'); }, search: mine(() => p.add('searched')),
-      life: () => { this.life(); p.add('lives'); p.add('who.' + (ctx.growth.who || 'vagabond')); p.rouses(); this.day(); this.place(ctx.build); p.save(); }, zone: this.zone, death: () => this.ends('deaths'), ending: this.ending, deed: this.deed };
+      life: () => { this.life(); p.add('lives'); p.add('who.' + (ctx.growth.who || 'vagabond')); p.rouses(); this.day(); this.place(ctx.build); p.save(); }, zone: this.zone, death: () => { this.gone(this.ctx.meta.last?.t); this.ends('deaths'); }, ending: this.ending, deed: this.deed };
     this.off = Object.entries(on).map(([n, f]) => ctx.bus.on(n, f.bind(this))); this.off.push(p.on((e) => { if (e.what === 'found') this.news.push(e.id); }));
     const doc = globalThis.document; if (doc?.addEventListener) { const hide = () => { if (doc.hidden) { this.walks(); p.save(); } }; doc.addEventListener('visibilitychange', hide); this.off.push(() => doc.removeEventListener('visibilitychange', hide)); }
   }
   dispose() { for (const f of this.off) f(); }
   // One of them begins. news: the pages this one has written.
-  life() { const { p } = this; this.from = Object.fromEntries(Object.keys(FEATS).filter((id) => !p.has(id)).map((id) => [id, p.along(id)[0]])); this.news = []; this.kills = this.parries = this.looks = this.clean = this.quiet = 0; this.row = []; this.here = null; this.walked = this.time = 0; this.dog = false; }
+  life() { const { p } = this; this.from = Object.fromEntries(Object.keys(FEATS).filter((id) => !p.has(id)).map((id) => [id, p.along(id)[0]])); this.news = []; this.kills = this.parries = this.looks = this.clean = this.quiet = 0; this.row = []; this.here = null; this.walked = this.time = 0; this.dog = false; this.by = null; }
 
   // What the last screen says of what comes next: who has woken because of this life, and the deed it has brought closest: { id, v, n }, or null.
   get woken() { return this.news.filter((k) => k.startsWith('survivors.')).map((k) => k.slice(10)).filter((id) => SURVIVORS[id]?.opens); }
@@ -56,7 +56,7 @@ export class Chronicle {
   }
   sever({ target, seg, result: r }) { const { p, ctx: { hero } } = this; if (target === hero || r?.corpse || (target.lastBy && target.lastBy !== hero)) return; p.add('severs'); if (seg === SEG.head) p.add('heads'); }
   parry({ heavy }) { this.p.add('parries'); if (heavy) this.p.add('stops'); this.p.most('parries', ++this.parries); }
-  hurt({ bite }) { if (bite > 0) { this.clean = 0; if (this.here) this.here.hurt = true; } }
+  hurt({ bite, attacker }) { if (bite > 0) { this.by = attacker?.type || null; this.clean = 0; if (this.here) this.here.hurt = true; } }
   clear() { const h = this.here; if (!h || h.hurt || !h.kills || h.over) return; h.over = true; this.p.add('clean'); this.p.most('clean', ++this.clean); }
 
   // ---- what he learns and what he finds ------------------------------------------------------------------------------------
@@ -65,7 +65,7 @@ export class Chronicle {
   things({ thing: t, place, found }) { const { p, ctx: { things } } = this; if (found && t) p.finds(pageOf(t)); if (!place || !things) return; p.most('weight', things.weight); p.most('void', things.onHim.filter((q) => voidOf(q.id)).length); }
   deed({ of, id }) {
     const { p } = this; if (of === 'met') { if (entry('people.' + id)) { p.add('met'); p.add('met.' + id); p.finds('people.' + id); } if (id === 'dame_eau') p.finds('people.dame'); return; }
-    if (of === 'dog') { this.dog = true; p.finds('people.chien'); } if (of === 'dame') p.finds('people.dame'); if (of === 'wakes') { p.finds('people.dame'); return; }
+    if (of === 'heir') p.heir(id); if (of === 'dog') { this.dog = true; p.finds('people.chien'); } if (of === 'dame') p.finds('people.dame'); if (of === 'wakes') { p.finds('people.dame'); return; }
     if (of === 'looks') p.most('looks', ++this.looks); p.add(of);
   }
 
@@ -83,7 +83,12 @@ export class Chronicle {
   walks() { const { p } = this, t = this.ctx.run?.tally; if (!t) return; if (t.walked > this.walked) p.add('km', (t.walked - this.walked) / 1000); if (t.time > this.time) p.add('hours', (t.time - this.time) / 3600); this.walked = t.walked; this.time = t.time; }
   day() { const d = new Date(this.p.clock()), n = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); if (n > this.p.top('day')) { this.p.most('day', n); this.p.add('days'); } }
   ends(how) { this.walks(); this.p.add(how); this.p.save(); }
-  ending() { const { p, ctx } = this; p.most('deep', ctx.meta.depth); if (ctx.net?.busy) p.add('endwith'); this.ends('ends'); }
+  // His page among the lives he has had (src/ui/book.js).
+  gone(t, won = false) {
+    const { ctx, p } = this, { run, build, growth, things } = ctx, own = (k) => things?.get(k)?.id, on = Object.fromEntries(['held', 'top', 'legs', 'cape'].filter(own).map((k) => [k, own(k)])); if (run?.tried) return;
+    p.buries({ t: t || p.clock(), who: growth?.who || 'vagabond', land: build ? (build.camp ? 'feu_' + build.camp : `${build.biome}_${build.scene}`) : null, by: won ? null : this.by, m: run?.tally?.walked, s: run?.tally?.time, n: run?.kills, on, won });
+  }
+  ending() { const { p, ctx } = this; this.gone(0, true); p.most('deep', ctx.meta.depth); if (ctx.net?.busy) p.add('endwith'); this.ends('ends'); }
 
   // Every picture: what one only has to walk up to.
   look(real) {

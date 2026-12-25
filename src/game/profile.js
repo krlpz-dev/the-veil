@@ -6,6 +6,7 @@
 //   done               { kills_50: when }: the deeds
 //   sums               { device: { kills: 12 } }: what adds up, counted apart on each phone
 //   tops               { step: 5 }: the best of them
+//   past               the last lives, the newest first: { t: when it ended, who, land: 'foret_souche', by: who killed him, m, s, n: metres, seconds, how many he killed, on: { held, top, legs, cape }, won, back: when what he had was taken back }
 import { FEATS } from '../data/feats.js';
 import { CHAPTERS, entry } from '../data/book.js';
 import { ALL as SLEEPERS, FIRST, near, wakes } from '../data/survivors.js';
@@ -15,22 +16,29 @@ import { loadMeta } from './meta.js';
 export const KEY = 'the-veil-profile', LONGEST = 18;
 const NAME = /^[a-z][\w.]{0,47}$/i, num = (v) => (Number.isFinite(v) && v > 0 ? v : 0), group = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
 const figures = (o) => Object.fromEntries(Object.entries(group(o)).filter(([k, v]) => NAME.test(k) && num(v)));
+const PAST = 30, WORD = /^[a-z_0-9]{1,32}$/i, word = (s) => (typeof s === 'string' && WORD.test(s) ? s : null);
+// One of the lives he has had.
+function life(o) {
+  o = group(o); const on = group(o.on); if (!num(o.t)) return null;
+  return { t: o.t, who: word(o.who) || FIRST, land: word(o.land), by: word(o.by), m: Math.round(num(o.m)), s: Math.round(num(o.s)), n: Math.round(num(o.n)), on: Object.fromEntries(['held', 'top', 'legs', 'cape'].filter((k) => word(on[k])).map((k) => [k, on[k]])), ...(o.won === true && { won: true }), ...(num(o.back) && { back: o.back }) };
+}
+const lives = (...l) => { const m = new Map(); for (const o of l.flat().map(life)) if (o) { const had = m.get(o.t); m.set(o.t, had?.back ? had : o); } return [...m.values()].sort((a, b) => b.t - a.t).slice(0, PAST); };
 const some = () => Math.random().toString(36).slice(2, 12).padEnd(10, '0');
 export const called = (s) => (typeof s === 'string' ? s.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, LONGEST) : '') || null;
 
-export const freshProfile = (now = Date.now()) => ({ v: 1, id: 'p' + some(), device: 'd' + some(), name: null, born: now, found: {}, fresh: [], done: {}, sums: {}, tops: {} });
+export const freshProfile = (now = Date.now()) => ({ v: 1, id: 'p' + some(), device: 'd' + some(), name: null, born: now, found: {}, fresh: [], done: {}, sums: {}, tops: {}, past: [] });
 // Anything at all becomes something one can trust. A page or a deed the game does not know any more stays: it may come back.
 export function cleanProfile(raw) {
   const p = freshProfile(), r = group(raw); for (const k of ['id', 'device']) if (typeof r[k] === 'string' && NAME.test(r[k])) p[k] = r[k];
   p.name = called(r.name); p.born = num(r.born) || p.born; p.found = figures(r.found); p.done = figures(r.done); p.tops = figures(r.tops);
   p.fresh = Array.isArray(r.fresh) ? [...new Set(r.fresh)].filter((k) => p.found[k]) : []; for (const [d, o] of Object.entries(group(r.sums))) if (NAME.test(d)) p.sums[d] = figures(o);
-  return p;
+  p.past = lives(Array.isArray(r.past) ? r.past : []); return p;
 }
 const both = (a, b, f) => { const out = { ...a }; for (const k in b) out[k] = k in out ? f(out[k], b[k]) : b[k]; return out; };
 // Two profiles of the same man. a is the one of this phone.
 export function merge(a, b) {
   const found = both(a.found, b.found, Math.min), sums = both(a.sums, b.sums, (x, y) => both(x, y, Math.max));
-  return { ...a, id: a.born <= b.born ? a.id : b.id, name: a.name || b.name, born: Math.min(a.born, b.born), found, fresh: [...a.fresh, ...Object.keys(b.found).filter((k) => !a.found[k] && b.fresh.includes(k))], done: both(a.done, b.done, Math.min), sums, tops: both(a.tops, b.tops, Math.max) };
+  return { ...a, id: a.born <= b.born ? a.id : b.id, name: a.name || b.name, born: Math.min(a.born, b.born), found, fresh: [...a.fresh, ...Object.keys(b.found).filter((k) => !a.found[k] && b.fresh.includes(k))], done: both(a.done, b.done, Math.min), sums, tops: both(a.tops, b.tops, Math.max), past: lives(a.past, b.past) };
 }
 
 function box() { try { return globalThis.localStorage ?? null; } catch { return null; } }
@@ -80,6 +88,9 @@ export class Profile {
   rouses() { for (const id of SLEEPERS) if (id === FIRST ? this.sum('lives') > 0 : wakes(this, id)) this.finds('survivors.' + id); }
   // What this one waits for: [so far, how much it takes].
   near(id) { return near(this, id); }
+  // A life is over. And later: somebody has taken back what he had.
+  buries(o) { this.p.past = lives([o], this.p.past); this.dirty = true; }
+  heir(t) { const o = this.p.past.find((q) => q.t === t); if (o && !o.back) { o.back = this.clock(); this.dirty = true; } }
   looked(key) { const i = this.p.fresh.indexOf(key); if (i >= 0) { this.p.fresh.splice(i, 1); this.dirty = true; } }
   rename(s) { this.p.name = called(s); this.dirty = true; this.save(); }
   // Another one of his comes in.

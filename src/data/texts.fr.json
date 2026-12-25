@@ -5955,6 +5955,20 @@
         "line": "Il écrit sur du papier noir, sans lever la tête, derrière celle qui le garde."
       }
     },
+    "past": {
+      "title": "Vies passées",
+      "land": "Lieu",
+      "by": "Tué par",
+      "arm": "Arme",
+      "body": "Corps",
+      "lies": "Sur la route",
+      "taken": "Pris par le Vide",
+      "back": "Repris",
+      "lost": "Disparu",
+      "won": "Fin atteinte",
+      "date": "Mort le {date}",
+      "end": "Le {date}"
+    },
     "tabs": {
       "places": "Lieux"
     },

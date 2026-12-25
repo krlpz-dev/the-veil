@@ -22,6 +22,6 @@ export class Tomb {
   update() {
     const { at, mark: m, run } = this, { hero, kit } = this.ctx; if (!at) return; if (!this.said && run.playing && hero.alive && Math.hypot(hero.x - at.x, hero.z - at.z) < NEAR) this.said = !!run.lines.former({ spawn: { buried: true } });
     if (this.iron?.id && !m.items.some((t) => t.id === this.iron.id)) { this.iron.remove(); this.iron = null; }
-    if (!this.known && (m.open || m.done || m.items.length < this.all)) { this.known = true; if (!run.shared || run.shared.own) run.g.remember(kit.meta.forgetLast); }
+    if (!this.known && (m.open || m.done || m.items.length < this.all)) { this.known = true; const who = run.node.precedent; if (!run.shared || run.shared.own) run.g.remember(kit.meta.forgetLast, who.n); this.ctx.bus.emit('deed', { of: 'heir', id: who.t }); }
   }
 }

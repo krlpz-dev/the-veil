@@ -184,7 +184,7 @@ export class Net {
   quits(e) { if (!e.nid || e.strings) return; this.goners.push(e.nid); this.say('quits', { n: e.nid }); }
   on_quits({ n }) { this.pending?.delete(n); this.drop(n); if (!this.goners.includes(n)) this.goners.push(n); const e = this.find(n); if (e?.alive) { e.strings = e.body.strings = null; e.quits(true); } }
   // Who he was before is laid to rest, whoever did it: it was the life of the one who opened the door.
-  forget() { if (this.game.run.shared?.own) this.game.remember(this.ctx.kit.meta.forgetLast); }
+  forget() { if (this.game.run.shared?.own) this.game.remember(this.ctx.kit.meta.forgetLast, this.game.run.node?.precedent?.n); }
 
   // One of ours reaches one of them. He is the only one who knows whether his blade was up.
   strike(e, a, c, b) { this.say('struck', { n: e.nid, s: c.seg, g: c.edge, p: xyz(c.point), v: xyz(c.vel), o: c.falloff ?? 1, m: SMALL(b.move), w: e.armed ? e.weapon : null }, a.seat); }

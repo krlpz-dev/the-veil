@@ -6162,6 +6162,20 @@
         "line": "He writes on black paper and never lifts his head, behind the one who keeps him."
       }
     },
+    "past": {
+      "title": "Past lives",
+      "land": "Place",
+      "by": "Killed by",
+      "arm": "Weapon",
+      "body": "Body",
+      "lies": "On the road",
+      "taken": "Taken by the Void",
+      "back": "Recovered",
+      "lost": "Lost",
+      "won": "Reached the end",
+      "date": "Died on {date}",
+      "end": "On {date}"
+    },
     "tabs": {
       "places": "Places"
     },

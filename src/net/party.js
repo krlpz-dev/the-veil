@@ -4,6 +4,7 @@
 //   seeking   he has been invited, and looks for the others     seated   he has a place, and waits for the first of them
 //   full, old, lost     no place left; their game is not the same as his, and loading the page again has not helped; no way leads to them
 // The first seat opened the door. Should he leave, whoever sits next is the first one: seats do not change, and the door stays open.
+import { lies } from '../game/bodies.js';
 import { kept, lightOf, theirs } from '../game/kept.js';
 export { SEATS } from './seats.js';
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789', LENGTH = 10, PATIENCE = 25, MINE = 7, KNOCK = 2.5, BACK = 3;      // nothing that can be read for something else; seconds before one says that nobody has been found, and begins again from nothing; seconds a phone that has been looked at again waits for somebody
@@ -89,7 +90,7 @@ export class Party {
   // ---- when it begins ---------------------------------------------------------------------------------------------------
   // The first of them has touched the eye: it opens on all the phones at once, and not when his own has finished.
   async begins() { if (!this.guest && this.state !== 'open') return; if (this.guest && this.me < 0) { this.close(); return; } const game = await this.game; if (game && this.first && this.others.length && !(this.life && game.run.life === this.life)) this.launch(game.run); }
-  launch(run) { const m = run.ctx.meta, start = { k: 'start', life: this.life + 1, seed: run.seed, at: run.asked, meta: { runs: m.runs, deaths: m.deaths, victories: m.victories, depth: m.depth, last: m.last, road: m.road } }; for (const o of this.others) this.link.say(start, o.id); this.start(start, true); }
+  launch(run) { const m = run.ctx.meta, start = { k: 'start', life: this.life + 1, seed: run.seed, at: run.asked, meta: { runs: m.runs, deaths: m.deaths, victories: m.victories, depth: m.depth, last: lies(m, run.seed), older: [], road: m.road } }; for (const o of this.others) this.link.say(start, o.id); this.start(start, true); }
   // Called by the game each time a life is about to open. False: not yet, or not like this; whoever is first will say when.
   through(run) {
     if (this.life && run.life === this.life) return true; if (this.state === 'alone' || this.state === 'opening') return true;
