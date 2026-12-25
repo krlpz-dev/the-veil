@@ -157,6 +157,8 @@ export class Bot {
       if (this.stay > 25) { this.gone.add(m); this.stay = 0; }
       break;
     }
+    // He has shut himself in a house of the town (src/game/doors.js): the piece of wood on the side of the way out is pushed back.
+    const shut = run.quests?.parts?.find((q) => q.doors)?.doors.filter((q) => q.state === 'shut') || []; if (shut.length && goal === this.exit && goal && director.engaged === 0) { this.flow.target(goal.x, goal.z); if (!Number.isFinite(this.flow.dist(hero.x, hero.z))) { const o = shut.find((q) => Number.isFinite(this.flow.dist(q.x, q.z + q.side))) || shut[0]; goal = { x: o.x, z: o.z - o.side * 0.85 }; if (Math.hypot(goal.x - hero.x, goal.z - hero.z) < 0.35) return this.out; } }
     if (build.kind === 'boss' && !goal) { goal = build.marks.medallion || { x: 0, z: 0 }; if (Math.hypot(goal.x - hero.x, goal.z - hero.z) < 1.6) return o; }
     if (!goal) return o;
     this.path(goal, true); let { x, z } = this.w;
