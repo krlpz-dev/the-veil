@@ -54,7 +54,7 @@ async function writes(o, text, y) {
 // PALM: the picture of that hand, in dots of the painting it was cut out of (tools/ui_scenes.py), where its hollow is, and how many of them are a centimetre.
 const PALM = { size: [580, 1388], at: [364, 478], cm: 42 }, OPEN = 0.80, LOW = 0.18;      // how tall that picture is, and how far its hollow is above the lower edge, in parts of what one sees
 // How long each thing is, in centimetres, how far it is turned on his hand, how bright it is there. FRAME: how high the paper of an engraving is, for the longest side of what is on it.
-const GIVEN = { portrait: [7, 0.12, 1.2], lettre_ouverte: [12.5, 0.1, 0.8], invitation: [11, 0.1, 0.8], doll: [11.5, 0.1, 0.85], horse: [9.5, 0.15, 1.45], glove: [13, -0.35, 1.35], spectacles: [11, 0.05, 2.6], letter: [10, 0.12, 0.95], de: [2.8, 0.2, 1.35], osselet: [3.4, 0, 1.1], dent_or: [2.8, 0.9, 1.15], herbs: [14, -0.3, 1.8], flask: [10.5, 0.35, 1.25], purse: [9, 0.1, 1.6] }, FRAME = 360 / 262;
+const GIVEN = { portrait: [7, 0.12, 0.98], lettre_ouverte: [12.5, 0.1, 0.8], invitation: [11, 0.1, 0.8], doll: [11.5, 0.1, 0.85], horse: [9.5, 0.15, 1.45], glove: [13, -0.35, 1.35], spectacles: [11, 0.05, 2.6], letter: [10, 0.12, 0.95], de: [2.8, 0.2, 1.35], osselet: [3.4, 0, 1.1], dent_or: [2.8, 0.9, 1.15], herbs: [14, -0.3, 1.8], flask: [10.5, 0.35, 1.25], purse: [9, 0.1, 1.6] }, FRAME = 360 / 262;
 const RISES = 0.95, RESTS = 1.35, FADES = 0.75;                              // seconds
 export async function gives(o, id, sound = 'cloth') {
   const { ui, scene, clock } = o, [palm, img] = await Promise.all([image(`${ui.base}ui/held_palm.webp`), image(`${ui.base}ui/large/${id}.webp`)]); if (o.over() || !palm || !img) return; const [cm, turn, light] = GIVEN[id] || [8, 0.1, 1.6];
