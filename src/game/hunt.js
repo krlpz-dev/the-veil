@@ -62,6 +62,8 @@ export class Hunt {
   // Seconds until something happens, when nobody has come yet and somebody will.
   get soon() { const { build, net } = this.ctx; return this.state !== 'wait' || !build || this.safe || (this.run.boons.covered && !net?.busy) ? Infinity : this.left; }
   // Seconds until the next ones.
+  // Somebody has let them go by.
+  passes() { if (this.state === 'wait') this.left = Math.max(this.left, this.rest()); }
   rest() { return lerp(EVERY[0], EVERY[1], this.run.regard.weight) * this.rng.range(0.85, 1.2) * (1 - RISE.sooner * this.climb); }
   get climb() { return this.ctx.build?.climb || 0; }
 

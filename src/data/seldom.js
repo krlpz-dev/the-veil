@@ -27,7 +27,7 @@ const VIEW = { from: 8, most: 100, loose: 0.35 };
 export const AGAIN = 0.03;                                                        // one he has already seen: how often it comes back, where a new one would have come. Hardly ever: otherwise those that can happen anywhere would leave no room for the others
 export const nextView = (n, share) => n + Math.round((VIEW.from + (VIEW.most - VIEW.from) * clamp(share)) * between(n, 59, 1 - VIEW.loose, 1 + VIEW.loose));
 
-// Places that are an event by themselves: one of them in a life at most, and not again before ten others. land: in which country. under: how what lies below it is built. scene: src/world/scenes.<land>.js, with no kinds, so that it never comes otherwise. kind: what it becomes.
+// Places that are an event by themselves: one of them in a life at most, and not again before ten others. land: in which country. under: how what lies below it is built. scene: src/world/scenes.<land>.js, with no kinds, so that it never comes otherwise. kind: what it becomes. leaves: how many ordinary places of that country have to come after it.
 // The place has node.rare = its name. Nothing else happens there: nobody hunts him, nothing opens, nobody follows him in (run.js).
 export const EVENT = 0.4;                                                        // in how many of the lives one of them is on the way, however many of them there are. Two times out of three he does not get that far
 export const PLACES = {
@@ -51,6 +51,8 @@ export const PLACES = {
   vivants: { land: 'village', scene: 'vivants', kind: 'solitude' },     // two men who fight over an open chest: src/game/brawl.js
   etendard: { land: 'camp', scene: 'etendard', kind: 'silence' },        // a banner, and every hand that was on it: src/game/company.js
   machine: { land: 'camp', scene: 'machine', kind: 'solitude' },         // a loaded trebuchet, and what comes up the road: src/game/siege.js
+  chasse: { land: 'domaine', scene: 'chasse', kind: 'solitude', leaves: 2 },     // five nobles at a gate, and an hourglass: src/game/chase.js
+  labyrinthe: { land: 'domaine', scene: 'labyrinthe', kind: 'solitude' },         // a gold cup in the middle of a maze: src/game/maze.js
   epee: { land: 'falaises', scene: 'epee', kind: 'solitude' },          // a noblewoman on her knees, and a second sword: src/game/duel.js
 };
 // The castle of the scholars (src/game/ledge.js): node.rare, and its four places in the order one walks through them.

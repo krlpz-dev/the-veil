@@ -57,6 +57,19 @@ export const ENEMIES = {
     blows: { claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.5, hit: 0.14, end: 0.75, step: 0.6, bite: 0.24, dmg: 0, hands: 'R', tell: 0.26 }, lunge: { near: 1.7, far: 2.2, reach: 2, wind: 0.6, hit: 0.3, end: 1, step: 1.4, bite: 0.28, dmg: 0, hands: 'both', tell: 0.28, leap: true } },
     voice: 'flayed',
   },
+  // He beats the hedges of the park, and he has a horn: game/ai/rabatteur.js.
+  rabatteur: {
+    of: 'gueux', char: 'gueux', height: 1.8, hp: 1.1, walk: 0.85, run: 1.35, slow: 1.2, gaits: [1.5, 2.4], acc: 13, brake: 22, turn: 4.6, radius: 0.32, mass: 1, poise: 0, sight: 8.5, fov: 1.05, ears: 0.8, budget: 1.6, holds: 'horn',
+    weapons: ['baton'], habits: { baton: { loops: 'long', quick: 'mow', then: 0.4, end: 1.6, fell: [0.9, 2.5, 2], mow: [0, 2.3, 3] } },
+    blows: {
+      claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.46, hit: 0.14, end: 0.62, step: 0.7, bite: 0.3, dmg: 0, hands: 'R', tell: 0.24 },
+      lunge: { near: 1.7, far: 2.6, reach: 2.4, wind: 0.55, hit: 0.3, end: 0.95, step: 2, bite: 0.34, dmg: 0, hands: 'both', tell: 0.26, leap: true },
+      push: { near: 0, far: 1.4, reach: 1, wind: 0.36, hit: 0.12, end: 0.55, step: 0.45, bite: 0.16, dmg: 0.1, tell: 0.2, push: 14 },
+      fell: { near: 0.9, far: 2.5, reach: 1.7, wind: 0.8, hit: 0.12, end: 1.1, step: 0.6, bite: 0.42, dmg: 1.1, tell: 0.33, clip: 'smash' },
+      mow: { near: 0, far: 2.4, reach: 1.8, wind: 0.7, hit: 0.2, end: 0.95, step: 0.65, bite: 0.32, dmg: 0.8, tell: 0.3 },
+    },
+    voice: 'flayed',
+  },
   // He carries the banner. A sword broken a hand from the guard in the other one, and no wish to use it.
   etendard: {
     of: 'gueux', char: 'gueux', height: 1.86, hp: 1.8, walk: 0.8, run: 1.15, slow: 1.2, gaits: [1.5, 2.4], acc: 9, brake: 18, turn: 4.2, radius: 0.33, mass: 1.2, poise: 1, sight: 9, fov: 1.3, ears: 1, budget: 2.2, banner: true, weapons: ['troncon'], wears: ['plate'],

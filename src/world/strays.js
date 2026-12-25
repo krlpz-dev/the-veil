@@ -32,12 +32,13 @@ const RARE = [
   { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|cavernes|camp|ruines|cour/, kind: /solitude|meute/ },
   { make: stumped, from: 2, often: 0.18, where: /./, kind: /solitude|meute|embuscade/ },
   { make: lord, from: 5, often: 0.09, where: /ruines|cour|falaises/, kind: /solitude/ },
+  { make: lord, from: 3, often: 0.16, where: /domaine/, kind: /solitude/ },
   { make: chained, from: 3, often: 0.22, where: /crypte|cavernes|ruines|cour/, kind: /solitude|embuscade/ },
   { make: planked, from: 2, often: 0.34, where: /village|ruines/, kind: /solitude|meute|embuscade/ },
 ];
 // Those the Void has taken hold of, further on. Their dice are their own: what the others do does not depend on them.
 const TAKEN = [
-  { make: cursed, from: 6, often: 0.16, where: /ruines|cour/, kind: /solitude|embuscade/ },
+  { make: cursed, from: 6, often: 0.16, where: /ruines|cour|domaine/, kind: /solitude|embuscade/ },
   { make: fingers, from: 4, often: 0.12, where: /./, kind: /solitude|embuscade/ },
   { make: mouth, from: 4, often: 0.12, where: /./, kind: /solitude|meute|embuscade/ },
 ];
@@ -45,7 +46,7 @@ const TAKEN = [
 const BEASTS = [
   { make: wolf, from: 3, often: 0.24, where: /foret/, kind: /solitude|meute/ },
   { make: boar, from: 3, often: 0.24, where: /foret/, kind: /solitude|meute|embuscade/ },
-  { make: dogs, from: 2, often: 0.3, where: /village/, kind: /solitude|embuscade/ },
+  { make: dogs, from: 2, often: 0.3, where: /village|domaine/, kind: /solitude|embuscade/ },
 ];
 // On the ground, where it is dark, and whoever else is there: he holds, they strike. He takes nobody's place.
 const LOW = [{ make: crawls, from: 2, often: 0.42, where: /crypte|cavernes/, kind: /solitude|meute|embuscade/ }];

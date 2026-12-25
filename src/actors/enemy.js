@@ -24,6 +24,7 @@ const WILD = new Set(['charge', 'slam']), CRUSH = new Set(['sweep', 'judgment'])
 const LANDS = { lunge: 0.55, ram: 0.5, sweep: 0.67, thrust: 0.3, slash2: 0.3, claw2: 0.38, hack: 0.5, hack2: 0.27, stab: 0.5, mow: 0.48, fell: 0.33 }, LAND = 0.43;
 const STAIN = 0.11, WORN = 0.05, FAR = 0.12, MIRROR = 0.42;      // of the black (Body.veil): on what was sent, on somebody one has been, on one the void has looked back at, on one who is only its reflection
 const SORE = 6;                             // seconds one of those who are after somebody else wants him, once he has struck it
+const HEDGE = 0.13;                         // of what it sees: how far it finds whoever stands in the leaves (game/park.js)
 const LAID = 0.55, CLOSES = 0.14;           // seconds after a blow that has laid him on the ground: whoever gave it is done with it. After a hand that has closed on him: it holds
 const HEAVY = 1.15, SENT = 1.65;            // of those who are slow (enemies.js): how much more light their blow takes, and how much faster one goes when the Void has sent it
 export const CUE = 0.38;                   // seconds before contact: the cold glint that says "now". Two touches of a thumb take a tenth, the eye takes two
@@ -252,7 +253,7 @@ export class Enemy {
   }
   // Either he is in front of its eyes again, or there has never been anybody. Whoever was sent always finds him, except under black cloth.
   found() {
-    this.astray = 0; this.seek = null; const h = this.ctx.hero, dx = h.x - this.x, dz = h.z - this.z, d = Math.hypot(dx, dz), sees = d < this.def.sight * (this.veiled ? VEILED.eyes : 0.8) && Math.abs(wrapPi(Math.atan2(dx, dz) - this.yaw)) < this.def.fov * 1.3 && this.kit.lineOfSight(this.x, this.z, h.x, h.z, this.ctx.world) !== false;
+    this.astray = 0; this.seek = null; const h = this.ctx.hero, dx = h.x - this.x, dz = h.z - this.z, d = Math.hypot(dx, dz), sees = d < this.def.sight * (this.director.hid ? HEDGE : this.veiled ? VEILED.eyes : 0.8) && Math.abs(wrapPi(Math.atan2(dx, dz) - this.yaw)) < this.def.fov * 1.3 && this.kit.lineOfSight(this.x, this.z, h.x, h.z, this.ctx.world) !== false;
     if (sees || (this.hunter && !this.veiled) || this.back || this.def.mute || this.type === 'noble') { this.noticedAt = this.now; this.goOn(); return; }
     this.aware = false; this.suspicion = 0.5; this.eyesTo = 0; this.goOn();
   }

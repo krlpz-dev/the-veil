@@ -9,6 +9,7 @@ import { Manner } from '../game/manner.js';
 import { lip } from '../world/brink.js';
 import { SUBTREE } from '../anim/skeleton.js';
 
+const CUP = 1.5;                             // what he drinks gives back so much more out of the gold cup (game/maze.js)
 const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet', 'cap', 'skull', 'barbute', 'salade', 'armet', 'mask']);
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
@@ -171,7 +172,7 @@ export class Player {
   consume(dt) {
     const u = this.using, { m, item, thing } = u, { bus, things } = this.ctx, b = this.body, tell = (what) => bus.emit('use', { hero: this, thing, item, what, rate: u.rate }); u.t += dt * u.rate;
     if (!u.has && u.t >= m.take) { u.has = true; b.bring?.(thing.id); tell('take'); }
-    if (!u.done && u.t >= m.done) { u.done = true; things.lose(thing); if (item.breath) this.inhale(item.breath); this.cures.push({ left: item.last, rate: (item.light / item.last) * (this.ctx.growth?.heal ?? 1) }); tell('done'); }
+    if (!u.done && u.t >= m.done) { u.done = true; things.lose(thing); if (item.breath) this.inhale(item.breath); this.cures.push({ left: item.last, rate: (item.light / item.last) * (this.ctx.growth?.heal ?? 1) * (item.how === 'drink' && things.has('hanap') ? CUP : 1) }); tell('done'); }
     if (!u.gone && u.t >= m.gone) { u.gone = true; b.bring?.(null); }
     if (this.phase === 'use' && u.done && u.gone) this.setPhase('free');                                      // his hands are his own again. What is left of the movement goes on if he has nothing better to do
     const his = b.anim.still?.name === u.name; if (u.t < m.end && (this.phase === 'use' || his)) return; if (his) b.anim.pose(null, { blend: 0.2 }); this.using = null;

@@ -50,7 +50,7 @@ export const SCENES = {
   rond: { kinds: ['meute', 'embuscade', 'solitude'], form: 'rond', run(d, C, splat) {
     const p = large(d, C, 'statue_hood', { s: 1.15 }); about(d, C, p); if (!p) return; splat.dab(p.x, p.z, 2.4, SLABS, 0.85, d.noise, 1.1); twice(d, p, [['urn_reeds', 1.25, 0.2], ['bench_stone', 2.7, -0.3]]); around(d, p, C.side, [['corpse_lying', 0.4, 1.4]]);
   } },
-  // She is on the bench, and they all walk past her (src/game/lady.js).
+  // She is on the bench, and they all walk past her (src/game/ring.js).
   banc: { kinds: [], form: 'terrasse rond', run(d, C, splat) {
     const p = large(d, C, 'basin', { s: 1.05 }); about(d, C, p); if (!p) return; splat.dab(p.x, p.z - 0.2, 2.7, SLABS, 0.95, d.noise, 1.1); twice(d, p, [['urn_reeds', 2.3, -0.6], ['topiary', 3.1, -2.1]]);
   } },
@@ -63,12 +63,12 @@ export const SCENES = {
   jardinier: { kinds: [], form: 'carres', run(d, C, splat) {
     const s = C.side, p = large(d, C, 'ladder_white', { s: 1.05, flip: s < 0 }); about(d, C, p); if (!p) return; splat.dab(p.x, p.z, 2.6, LEAVES, 1, d.noise, 1.2); twice(d, p, [['topiary', 1.6, -0.7], ['topiary', 3.0, 0.7, 0.92]]); around(d, p, s, [['bucket', 0.8, 0.8], ['bench_stone', 2.1, 2.1]]);
   } },
-  // A name over each door. The dogs are out (src/game/hound.js).
+  // A name over each door. The dogs are out (src/game/oldest.js).
   chenil: { kinds: [], form: 'terrasse', empty: true, run(d, C, splat) {
     const s = C.side, x = C.x + s * 1.2, z = C.z - 1.6; splat.dab(x, z + 0.9, 4, GRAVEL, 0.8, d.noise, 1.4); let first = null; for (const k of [0, 1, -1, 2]) { const p = d.set('kennel', x + s * k * 2.15, z, { s: 1.02, flip: false, gap: 0.2, hide: 90, exact: true }); if (p) first ||= p; }
     about(d, C, first); if (!first) return; d.marks.kennel = { x: r2(first.x), z: r2(first.z + 0.55) }; d.reserve(first.x, first.z + 1.1, 0.8); for (const [id, a, b] of [['bones', -1.1, 1.3], ['bowls', 1.0, 1.0], ['bones_2', 2.4, 1.6], ['skulls', -2.3, 1.7]]) d.set(id, first.x + a, first.z + b, { gap: 0.1, hide: 60, any: true }); lamp(d, first.x + s * 3.6, z + 0.9); around(d, first, s, [['spear_rack', -2.4, 0.3]]);
   } },
-  // Whoever has the key can go in (src/game/hound.js).
+  // Whoever has the key can go in (src/game/oldest.js).
   pavillon: { kinds: [], form: 'terrasse', empty: true, run(d, C, splat) {
     const s = C.side, p = d.first('lodge', open(C, 2.4, 44).map(([x, z]) => [x + s * 1.1, z - 1.7]), { gap: 0.2, hide: 90, wide: 2.2, exact: true, s: 1, flip: false }) || d.put('lodge', C.x + s * 1.6, C.z - 2, { s: 1, force: true, exact: true, flip: false }); about(d, C, p); splat.dab(p.x, p.z + 0.7, 3, SLABS, 0.95, d.noise, 1.5);
     d.marks.lodge = { x: r2(p.x), z: r2(p.z + 0.35) }; d.reserve(p.x, p.z + 0.9, 0.8); d.light('candles', p.x - 1.5, p.z + 0.4, { y: 1.3, radius: 4.6, intensity: 0.9 }); d.light('candles', p.x + 1.5, p.z + 0.4, { y: 1.3, radius: 4.6, intensity: 0.9 }); twice(d, p, [['urn_reeds', 1.0, 0.75], ['topiary', 3.4, 0.1], ['statue_hound', 2.4, 1.3, 0.98]]);
@@ -91,7 +91,7 @@ export const SCENES = {
       const [a, b, c] = MAZE.half, M = { x: C.x, z: C.z, out: [], lamps: [], half: c }; about(d, C, { x: C.x, z: C.z }); splat.dab(C.x, C.z, 2.2, SLABS, 1, null, 1); for (const k of [(a + b) / 2, (b + c) / 2]) for (let i = 0; i < 40; i++) { const q = (i / 40) * 8, e = q | 0, t = ((q % 2) - 1) * k, [u, v] = [[t, -k], [k, t], [t, k], [-k, t]][(e / 2) | 0]; splat.dab(C.x + u, C.z + v, 1.5, GRAVEL, 0.75, d.noise, 1); }
       const p = d.put('altar', C.x, C.z - 0.45, { s: 0.82, force: true, exact: true, flip: false }); d.marks.cup = { x: r2(C.x), z: r2(C.z - 0.35), high: r2(0.8 * p.s) };
       // the lanterns, in the order in which one passes them on the way in: they go out from the last to the first
-      const L = [[0.95, c + 0.75], [-(b + c) / 2, (b + c) / 2 - 0.55], [(b + c) / 2, -(b + c) / 2 + 0.55], [-(a + b) / 2, -(a + b) / 2 + 0.55], [(a + b) / 2, (a + b) / 2 - 0.55], [-0.95, -0.95]];
+      const o = c - 0.62, i = b - 0.62, L = [[1.35, c + 0.75], [-o, o], [o, -o], [-i, -i], [i, i], [-0.95, -0.95]];
       for (const [u, v] of L) { const q = d.put('lantern_post', C.x + u, C.z + v, { s: 0.92, force: true, exact: true, live: true, flip: u > 0 }); d.light('candles', q.x + 0.4 * (q.flip ? -1 : 1), q.z + 0.12, { y: 1.45, radius: 5.4, intensity: 1.05 }); M.lamps.push({ i: d.props.length - 1, light: d.lights.length - 1, x: q.x, z: q.z }); d.lit = true; }
       M.door = { x: r2(C.x), z: r2(C.z + c + 0.9) }; d.marks.maze = M;
     }, maze(d, C) {

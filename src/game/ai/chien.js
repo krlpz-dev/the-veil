@@ -19,13 +19,15 @@ export class Chien extends Loup {
   }
   get others() { return this.ctx.enemies.filter((o) => o !== this.e && o.type === this.e.type && o.group === this.e.group); }
   // One of them has been hurt. It is enough.
-  get afraid() { return this.others.some((o) => !o.alive ? !o.gone : o.hp < o.maxHp - 1e-3); }
-  get bleeds() { const h = this.ctx.hero; return h.alive && h.light < BLOOD; }
-  step(dt) { if (!this.leapt && this.state !== 'leaves' && this.afraid) { this.leapt = true; if (this.rng.chance(0.5)) this.says('whine', 0.45, 0.35, 1.35); this.go('leaves'); } super.step(dt); }
+  get afraid() { return !this.e.spawn.oldest && this.others.some((o) => !o.alive ? !o.gone : o.hp < o.maxHp - 1e-3); }
+  get bleeds() { const h = this.ctx.hero; return h.alive && (this.e.spawn.sent || h.light < BLOOD); }
+  // It has been called by its name, or it waits to be: it does not go for anybody.
+  minds(dt) { const e = this.e, h = this.ctx.hero; e.watch(); if (this.calm === 'comes' && e.d > (this.near || 2.1)) { e.pose('stand'); this.follows(h.x, h.z, e.d > 5 ? 3.6 : 1.5); } else { e.stop(); e.faceHero(0.5); e.pose(this.calm === 'comes' ? 'wary' : 'sit'); } void dt; }
+  step(dt) { if (this.calm) { this.minds(dt); return; } if (!this.leapt && this.state !== 'leaves' && this.afraid) { this.leapt = true; if (this.rng.chance(0.5)) this.says('whine', 0.45, 0.35, 1.35); this.go('leaves'); } super.step(dt); }
 
   // ---- nobody yet
   dormant(dt) {
-    const e = this.e; if (this.trailing) { this.go('trails'); return; } e.stop(); e.rest(); e.pose(e.suspicion > 0.4 ? 'wary' : e.spawn.rests || 'lie'); if (e.suspicion > 0.4) e.watch();
+    const e = this.e; if (e.still) { e.stop(); e.pose(e.spawn.rests || 'sit'); e.watch(); return; } if (this.trailing) { this.go('trails'); return; } e.stop(); e.rest(); e.pose(e.suspicion > 0.4 ? 'wary' : e.spawn.rests || 'lie'); if (e.suspicion > 0.4) e.watch();
     if (e.suspect(dt) || this.others.some((o) => o.alive && o.brain.trailing && this.t > 0.5)) { this.trailing = true; this.go('trails'); }
   }
   // Behind him, a little to one side, each at its own distance. He does not know yet whether he has company.
@@ -40,8 +42,8 @@ export class Chien extends Loup {
   }
 
   // ---- he bleeds
-  noticed() { this.trailing = true; if (this.leapt) this.go('leaves'); else this.go('prowls'); }
-  on_prowls() { super.on_prowls(); this.until = this.rng.range(1.2, 5); }
+  noticed() { if (this.calm) return; this.trailing = true; if (this.leapt) this.go('leaves'); else this.go('prowls'); }
+  on_prowls() { super.on_prowls(); this.until = this.rng.range(1.2, 5) + (this.holdsBack || 0); this.holdsBack = 0; }
   prowls(dt) { if (this.whistled()) return; super.prowls(dt); }
   // Nobody has ever seen who it is.
   whistled() {
@@ -53,6 +55,6 @@ export class Chien extends Loup {
     const e = this.e, h = this.ctx.hero; if (this.whistled()) return; e.watch(); e.eyesTo = 1.1; e.pose('prowl'); if (this.t > 2.6) { this.go('prowls'); return; }
     if (e.d > FROM) this.follows(h.x, h.z, clamp(2 + this.t * 5, 2, 4.6)); else { e.stop(); e.faceHero(1.3); } if (e.d < FROM + 0.2 && e.los && Math.abs(e.off) < 0.5) this.may('nip', dt, { lead: 0.4 });
   }
-  after() { if (++this.nips >= ENOUGH) { this.leapt = this.full = true; this.go('leaves'); } else this.go('backs', this.rng.range(0.6, 1.1)); }
+  after() { if (++this.nips >= ENOUGH && !this.e.spawn.oldest) { this.leapt = this.full = true; this.go('leaves'); } else this.go('backs', this.rng.range(0.6, 1.1)); }
   backs() { const e = this.e; e.watch(); e.pose('prowl'); if (this.t > this.until || !this.sets(wrapPi(e.yawTo + Math.PI + this.side * 0.5), 3.2)) this.go('prowls'); }
 }

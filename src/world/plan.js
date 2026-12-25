@@ -22,7 +22,7 @@ const LEADS = { foret: ['village', 'ruines', 'falaises', 'cavernes'], village: [
 // Those who wait on the way, each one harder than the one before. Every one of them ends a stretch of the country he belongs to, with a fire in front of him: the dead knight in his nave, the veiled noble in the court, and those who keep the Eye, in the last one. The way goes there as soon as it has gone GAP places since the one before.
 export const GUARDS = ['ruines', 'cour', 'cour']; const GAP = 7;
 // Two countries that belong to one part of the way: the camp of those who were beaten there comes after the dead knight, and the park of the Nobles before their court. How often each of them is on the way. There is room in them for what takes several places (src/data/quests.js).
-const AFTER = { camp: 0.6, domaine: 0 }, LONG = [4, 5];
+const AFTER = { camp: 0.6, domaine: 0.62 }, LONG = [4, 5];
 const STARTS = Object.entries(SCENES).flatMap(([land, l]) => Object.keys(l).filter((k) => l[k].wake).map((k) => [land, k]));
 const WISH = { solitude: 28, meute: 18, embuscade: 16, silence: 12, feu: 14 };
 const LEARNS = [3, 4], APART = 2, OFTEN = 0.6;                                  // the first page is offered there, counted from 0, so that he has time to become somebody else; places between two of them, and then how often there is one
@@ -134,7 +134,8 @@ function signs(steps, r) {
 const GROWN = 4, SEEN = 15, staged = (n, key) => Object.assign(n, { rare: key, kind: PLACES[key].kind, scene: PLACES[key].scene, odd: 0, budget: 0 });
 function rare(steps, r, meta) {
   if (!r.chance(EVENT)) return;
-  const free = (n, { land, kind }) => n.biome === land && steps[n.place - 1].every((q) => q === n || q.kind !== kind) && (!CROWD.includes(kind) || CROWD.includes(n.kind) || ![n.place - 2, n.place].some((i) => steps[i]?.some((q) => CROWD.includes(q.kind)))) && FIGHTS.includes(n.kind) && !n.precedent && !n.trader && !n.meet && !n.knight && !n.sign && !n.quest;
+  const room = (n, k) => { for (let i = n.place, left = k; left > 0; i++) { const l = steps[i]; if (!l || l[0].biome !== n.biome || i > n.place + 2) return false; if (l.every((q) => !(q.quest || q.meet || q.knight || q.precedent || q.trader || q.kind === 'boss'))) left--; } return true; };
+  const free = (n, { land, kind, leaves = 0 }) => n.biome === land && room(n, leaves) && steps[n.place - 1].every((q) => q === n || q.kind !== kind) && (!CROWD.includes(kind) || CROWD.includes(n.kind) || ![n.place - 2, n.place].some((i) => steps[i]?.some((q) => CROWD.includes(q.kind)))) && FIGHTS.includes(n.kind) && !n.precedent && !n.trader && !n.meet && !n.knight && !n.sign && !n.quest;
   for (const key of r.shuffle(Object.keys(PLACES))) {
     const { kind } = PLACES[key], l = steps.filter((s, i) => i >= GROWN && i < SEEN && s.some((n) => free(n, PLACES[key]))); if (!l.length || !longAgo(meta, 'place.' + key, 1)) continue;
     const n = staged(r.pick(l).find((q) => free(q, PLACES[key])), key); for (const e of steps.flat().flatMap((q) => q.exits)) if (e.to === n.id) e.next = kind; return;
