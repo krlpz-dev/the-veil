@@ -6,6 +6,7 @@ import { WORKS } from './works.js';
 // Black magic. What the pages have taught him lies in three places of his (things.js, spell0 .. spell2), as often as he likes, with
 // `wait` seconds before the same one answers again. Only the flame of the scholars is counted (`uses`), and lit again by a fire. A black bone holds one of them too, and gives it once to whoever breaks it.
 // What has left somebody's hand goes on by itself in here, step after step, whoever he was.
+const SEWN = 0.12;                                       // of a level (regard.js): what two pages at once cost him
 const NOVICE = { power: 1, wait: 1, wind: 1, bones: 1 };
 const FINGER = 90, FRONT = 1.1, AWAY = 1.2, AHEAD = 2.8; // css px round the finger; radians in front of him; metres: a finger that points closer than this points at nothing, and then it is for the place that lies this far ahead
 
@@ -16,14 +17,16 @@ export class Magic {
 
   // ---- what he knows ------------------------------------------------------------------------------------------------
   get known() { return SPELL.map((p) => this.ctx.things.at[p]).filter(Boolean); }
-  knows(id) { return this.known.some((t) => t.id === id); }
+  knows(id) { return this.known.some((t) => t.id === id || t.with === id); }
+  // Two pages sewn into one (binder.js): the one that takes longer decides when both of them answer again.
+  long(t) { return Math.max(this.whole(t.id), t.with ? this.whole(t.with) : 0); }
   ready(t) { return t.kind === 'bone' || !(this.spent(t) || t.wait > 0); }
   // The flame has been given, and no fire has lit it again.
   spent(t) { return t.id === LIT && !(t.uses > 0); }
   // What he has become changes it (growth.js): all of it multiplies. bones: the power of one that is broken.
   get skill() { return { ...NOVICE, ...this.ctx.growth?.magic }; }
   // How long before it answers, 0..1 of the whole wait.
-  left(t) { return t.kind === 'bone' ? 0 : this.spent(t) ? 1 : clamp((t.wait || 0) / this.whole(t.id)); }
+  left(t) { return t.kind === 'bone' ? 0 : this.spent(t) ? 1 : clamp((t.wait || 0) / this.long(t)); }
   // The whole of it, in seconds.
   whole(id) { return SPELLS[id].wait * this.skill.wait; }
   // It is in him now, there, or where there is room. What was there is forgotten. Null: he knows three already, and he has to choose.
@@ -36,7 +39,7 @@ export class Magic {
   get first() { const l = this.known; return l.find((t) => t.id === this.last) || l[0] || null; }
   prefers(t) { if (this.known.includes(t)) this.last = t.id; }
   // This one has killed, and it is his again (relics.js).
-  returns(id) { const t = this.known.find((q) => q.id === id); if (t && id !== LIT) t.wait = 0; }
+  returns(id) { const t = this.known.find((q) => q.id === id || q.with === id); if (t && id !== LIT) t.wait = 0; }
   // By a fire all of them are ready, and the flame is lit again.
   mend() { for (const t of this.known) { if (t.id === LIT) t.uses = SPELLS[LIT].uses; t.wait = 0; } }
 
@@ -73,10 +76,12 @@ export class Magic {
     if (!target && l < AWAY) return { x: who.x + Math.sin(who.yaw) * ahead, z: who.z + Math.cos(who.yaw) * ahead }; const k = l > reach ? reach / l : 1; return { x: who.x + x * k, z: who.z + z * k };
   }
 
+  // The other page of the two. It is for whoever the first was for, or for whoever is there; if nobody is, it goes out in front of him.
+  second(who, c, id) { const def = SPELLS[id], target = def.self ? null : (c.target?.alive && c.target) || this.aim(who, def.reach, 0, 0); this.ctx.run?.regard?.add(SEWN); return { ...c, id, def, target, second: true, at: def.goes || (def.how === 'down' && !def.self) ? this.spot(who, def.reach, target, 0, 0, def.goes ? def.reach : AHEAD) : null }; }
   // It leaves him, and it is spent. Whoever it was for has gone on moving in the meantime, or somebody else has put him down.
   send(who, c) {
-    const { things, bus } = this.ctx, { thing: t, id, def, bone } = c; if (c.target && !c.target.alive) c.target = this.aim(who, def.reach, 0, 0); if (c.at && c.target) c.at = this.spot(who, def.reach + 0.8, c.target); if (bone) things.lose(t); else { if (id === LIT) t.uses--; t.wait = this.whole(id); this.last = id; }
-    const w = WORKS[id](this.ctx, who, def, c); bus.emit('cast', { hero: who, thing: t, id, bone, what: 'sent', call: c, work: w || null }); if (w?.step) this.running.push(w);
+    const { things, bus } = this.ctx, { thing: t, id, def, bone } = c; if (c.target && !c.target.alive) c.target = this.aim(who, def.reach, 0, 0); if (c.at && c.target) c.at = this.spot(who, def.reach + 0.8, c.target); if (bone) things.lose(t); else { if (id === LIT) t.uses--; t.wait = this.long(t); this.last = id; }
+    const w = WORKS[id](this.ctx, who, def, c); bus.emit('cast', { hero: who, thing: t, id, bone, what: 'sent', call: c, work: w || null }); if (w?.step) this.running.push(w); if (t.with && !bone && !c.second) this.send(who, this.second(who, c, t.with));
   }
 
   // ---- every step ---------------------------------------------------------------------------------------------------

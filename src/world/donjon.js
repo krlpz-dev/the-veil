@@ -14,7 +14,7 @@ const EDGE = [0.9, 1.25];                                                       
 
 // ---------------------------------------------------------------- the way down
 export function below(node, skin) {
-  if (node.below) return node.below; const r = makeRng(hash(node.seed >>> 0, 521)), place = node.place ?? 3, l = Object.keys(SIZES).filter((k) => place >= SIZES[k].from && (!ONLY[skin] || ONLY[skin].includes(k)));
+  if (node.below) return node.below; const r = makeRng(hash(node.seed >>> 0, 521)), place = node.place ?? 3, l = Object.keys(SIZES).filter((k) => SIZES[k].often && place >= SIZES[k].from && (!ONLY[skin] || ONLY[skin].includes(k)));
   let q = r.next() * l.reduce((n, k) => n + SIZES[k].often, 0); const size = l.find((k) => (q -= SIZES[k].often) <= 0) || l[0] || 'petit'; return { skin, size, floors: SIZES[size].floors, vault: r.chance(SIZES[size].vault) };
 }
 export function leads(d, x, z, skin, r = 0.7) {

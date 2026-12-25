@@ -22,8 +22,10 @@ export class Lanceur extends Flayed {
   }
   throws() {
     const e = this.e, { volley } = this.ctx.run || {}, { clip, at, dur } = THROWS[this.kind], fall = volley?.takes?.(this.kind); if (!fall || Math.abs(e.off) > 0.7 || (!e.against && !e.director.may(e, at + fall))) { this.pause = 0.25; return false; }
-    if (this.kind === 'black') e.eyesTo = 1; e.gesture(clip, dur, { at, fn: () => { const t = e.against || this.ctx.hero, k = fall * LEADS; e.director.release(e); if (t.alive) volley.casts(e, t.x + (t.vx || 0) * k, t.z + (t.vz || 0) * k, this.kind); }, then: 'aims', face: 0.7, blend: 0.2 }); this.pause = this.rng.range(...REST[this.kind]) * this.haste; return true;
+    if (this.kind === 'black') e.eyesTo = 1; e.gesture(clip, dur, { at, fn: () => { const t = e.against || this.ctx.hero, k = fall * LEADS; e.director.release(e); if (t.alive) for (const [x, z] of this.spread(t, t.x + (t.vx || 0) * k, t.z + (t.vz || 0) * k)) volley.casts(e, x, z, this.kind); }, then: 'aims', face: 0.7, blend: 0.2 }); this.pause = this.rng.range(...REST[this.kind]) * this.haste; return true;
   }
+  // One, where one is going to be.
+  spread(t, x, z) { return [[x, z]]; }
   after() { this.go('aims'); }
   resume() { this.go(this.home); }
   decide() { if (this.able && this.e.d > TOUCH) this.go('aims'); else super.decide(); }

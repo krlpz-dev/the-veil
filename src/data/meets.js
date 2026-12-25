@@ -56,6 +56,9 @@ export const MEETS = {
   // The forges
   maitre: { art: 'smith', lands: ['forges'], calm: true, body: 0.34, near: 1.45, front: true, by: [['anvil_forge', 0, 0.62, 1], ['quench', -1.35, -0.1, 0.95]] },
   porteuse: { art: 'coal', lands: ['forges'], calm: true, body: 0.32, near: 1, front: true, sits: { id: 'stump', s: 1, back: 0.22, r: 0.3 }, by: [['charcoal', 1.15, -0.2, 1]] },
+  // The abbey
+  herboriste: { art: 'healer', lands: ['abbaye'], scene: 'simples', calm: true, body: 0.34, near: 1.3, front: true, by: [['herb_bed', 0.9, 0.75, 0.95]] },
+  relieur: { art: 'binder', lands: ['abbaye'], calm: true, body: 0.36, near: 1.05, front: true, by: [['binder_table', 1.2, -0.2, 1], ['books_burnt', -1.0, 0.1, 0.9]], lit: [0.5, 4.6, 1.05, 0.62, -0.5] },
   dame_eau: { art: 'calm', lands: [], calm: true },                              // she is beside no way: she has a place of her own (src/game/lake.js)
   anneau_oeil: { art: 'eyering', late: 400, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'greve'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
 };

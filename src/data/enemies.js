@@ -76,6 +76,10 @@ export const ENEMIES = {
   erudit: {
     of: 'gueux', char: 'gueux', height: 1.86, hp: 1.2, walk: 0.7, run: 1.15, slow: 1.2, gaits: [1.5, 2.4], acc: 9, brake: 18, turn: 4, radius: 0.31, mass: 0.95, poise: 0, sight: 10, fov: 1.25, ears: 1.2, budget: 2.3, casts: 'black', blows: HANDS, voice: 'flayed',
   },
+  // The one at the top of the tower: he knows more than one of them (game/ai/doyen.js, game/belfry.js).
+  doyen: {
+    of: 'gueux', char: 'gueux', height: 1.96, hp: 7, walk: 0.75, run: 1.2, slow: 1.2, gaits: [1.5, 2.4], acc: 9, brake: 18, turn: 4, radius: 0.33, mass: 1.6, poise: 0, sight: 14, fov: 2.4, ears: 1.2, budget: 0, casts: 'black', blows: HANDS, voice: 'flayed',
+  },
   // The man of the scaffold (game/scaffold.js). He follows whoever got him down from there, as far as the end of the town: game/ai/sauve.js, game/company.js.
   sauve: {
     of: 'gueux', char: 'gueux', height: 1.78, hp: 3, walk: 1.5, run: 2.8, slow: 1, gaits: [1.6, 2.4], acc: 11, brake: 18, turn: 5.5, radius: 0.31, mass: 1, poise: 1, sight: 10, fov: 3, ears: 1, budget: 0, friend: true, trails: true, living: true, duels: 0.75, weapons: ['troncon'],

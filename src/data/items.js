@@ -4,11 +4,14 @@
 //   light   what it gives back, over `last` seconds once it is done       breath   what it gives back at once
 //   time    seconds before it does anything: a blow in between, and it is not used        how   the gesture
 //   leaves  what is left in his hand once it is used up
+//   eases   his breath comes back faster for so many seconds        clears   how much of his mind it gives back
 //   closes  it closes one of his wounds as well (src/game/wounds.js)
 export const ITEMS = {
   bandage: { weight: 0, light: 0.38, last: 2.4, breath: 0, time: 2.1, how: 'bind', worth: 1, closes: true },
   herbs: { weight: 0, light: 0.2, last: 5, breath: 0.4, time: 1.1, how: 'eat', worth: 1, closes: true },
   flask: { weight: 1, light: 0.6, last: 1.2, breath: 1, time: 1.55, how: 'drink', worth: 2, leaves: 'vial' },
+  cordial: { weight: 1, light: 0.18, last: 3, breath: 1, time: 1.55, how: 'drink', worth: 2, leaves: 'vial', eases: 50 },
+  decoction: { weight: 1, light: 0.18, last: 3, breath: 0.3, time: 1.55, how: 'drink', worth: 2, leaves: 'vial', clears: 0.4 },
   salve: { weight: 0, light: 0.8, last: 14, breath: 0, time: 1.9, how: 'bind', worth: 2, closes: true },
 };
 
@@ -32,5 +35,8 @@ export const PIECES = { log: { weight: 2 }, kindling: { weight: 0 }, flint: { we
 export const VESSELS = { vial: { weight: 0 } };
 // What he can brew when he has all of it. Nothing is taken from him before he has said so: herbs also close wounds, and a potion does not (src/game/brew.js).
 export const BREWS = { flask: { of: ['herbs', 'herbs', 'herbs', 'vial'] } };
+// What the old monk of the abbey teaches (src/game/herbalist.js): one of them in a life, and it takes one herb less.
+export const RECIPES = { wounds: 'flask', breath: 'cordial', mind: 'decoction' };
+export const TAUGHT = ['herbs', 'herbs', 'vial'];
 // What he can burn where he stands. of: what it is made of.
 export const LAID = { campfire: { weight: 2, of: ['log', 'kindling', 'flint'] } };

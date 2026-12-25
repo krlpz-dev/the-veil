@@ -3029,6 +3029,16 @@
       "name": "Pot d’onguent",
       "line": "",
       "effect": "Il referme une blessure et rend presque toute votre vie pendant que vous marchez."
+    },
+    "cordial": {
+      "name": "Cordial",
+      "line": "",
+      "effect": "Il rend tout votre souffle, qui revient ensuite plus vite pendant un moment."
+    },
+    "decoction": {
+      "name": "Décoction",
+      "line": "",
+      "effect": "Elle calme l’esprit et rend une partie de ce que la magie noire a pris."
     }
   },
   "TRINKETS": {
@@ -3332,6 +3342,11 @@
       "name": "Mains noires",
       "line": "Des mains noires qui sortent du bas de la page.",
       "effect": "Des mains sortent du sol et retiennent les ennemis par les jambes."
+    },
+    "psaume": {
+      "name": "L’office",
+      "line": "Le livre de l’abbaye, que vous savez maintenant par cœur.",
+      "effect": "Tous les ennemis proches tombent à genoux et restent sans défense un moment."
     }
   },
   "BONES": {
@@ -4686,6 +4701,34 @@
       "given": "Elle vide une poignée de braises dans un pot. Elles rallumeront le foyer de votre choix.",
       "told": "Les ouvriers cachaient leurs affaires derrière un foyer éteint, plus loin.",
       "left": "Elle remonte sa hotte."
+    },
+    "herboriste": {
+      "name": "Herboriste",
+      "line": "Un vieux moine arrache les mauvaises herbes autour d’un mort. Contre deux bouquets d’herbes, il donne la préparation de votre choix.",
+      "none": "Un vieux moine arrache les mauvaises herbes autour d’un mort. Contre deux bouquets d’herbes il donne une préparation, et son jardin en est plein.",
+      "which": "Il ne vous en apprendra qu’une.",
+      "wounds": "Une potion pour les blessures",
+      "breath": "Un cordial pour le souffle",
+      "mind": "Une décoction pour l’esprit",
+      "teach": "Lui demander d’apprendre une recette",
+      "learn_wounds": "La potion de soin",
+      "learn_breath": "Le cordial",
+      "learn_mind": "La décoction",
+      "no": "Partir",
+      "given": "Il choisit une fiole sur l’étagère.",
+      "shows": "Il étale trois plantes devant vous.",
+      "taught": "Vous saurez la préparer avec deux bouquets d’herbes et une fiole vide, jusqu’à la fin de votre route.",
+      "left": "Il reprend son travail."
+    },
+    "relieur": {
+      "name": "Relieur",
+      "line": "Le relieur coud des cahiers sans les lire. Il peut relier deux de vos pages noires, et les deux sorts partiront d’un seul geste. L’Œil vous remarquera davantage.",
+      "none": "Le relieur coud des cahiers sans les lire. Il pourrait relier deux pages noires en une seule, et vous n’en avez pas assez.",
+      "after": "Il a refermé sa boîte à aiguilles.",
+      "bind": "Relier {one} et {other}",
+      "no": "Partir",
+      "bound": "Il coud les deux pages en regardant ailleurs. Il reste de la place pour un autre sort.",
+      "left": "Il reprend son fil."
     }
   },
   "SONG": {
@@ -6144,7 +6187,8 @@
     "place": "Lisez une page noire pour apprendre un sort.",
     "recharge": "Recharge : {n} s",
     "bones": "Os noirs, à usage unique",
-    "thumb": "Touchez deux fois du pouce droit pour lancer le sort éclairé."
+    "thumb": "Touchez deux fois du pouce droit pour lancer le sort éclairé.",
+    "two": "{one} et {other}"
   },
   "RARITY": [
     "De fortune",
@@ -6541,6 +6585,82 @@
       "hot": "Son armure est rouge et vos coups rebondissent. L’eau de la roue pourrait la refroidir.",
       "cold": "Le fer refroidit et devient cassant.",
       "bare": "Il ne lui reste plus de fer."
+    },
+    "boards": {
+      "line": "Quelqu’un a cloué des planches devant ce vitrail, de l’intérieur.",
+      "ways": {
+        "tear": "Arracher les planches",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "last": "C’est le dernier des trois vitraux bouchés. Il donne sur la même dalle que les deux autres.",
+      "light": "La lumière gagne du terrain, et le bruit a porté loin."
+    },
+    "slab": {
+      "line": "Les trois lumières se rejoignent sur cette dalle, et une ligne apparaît tout autour.",
+      "ways": {
+        "lift": "Soulever la dalle",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "dark": "Une grande dalle, au milieu de la nef. Le vitrail qui l’éclairait est encore bouché.",
+      "missing": "Il manque de la lumière sur cette dalle. L’un des vitraux de l’abbaye est resté bouché.",
+      "flame": "Une flamme des érudits brûlait encore dessous. Elle vous suit, et elle montre le chemin de leur château."
+    },
+    "register": {
+      "line": "Le registre des malades est ouvert à la dernière page.",
+      "ways": {
+        "leave": "Refermer le registre"
+      },
+      "ends": {},
+      "nails": "Le dernier malade du registre est dans la cellule du cloître. En arrivant il avait les ongles noirs, et il a demandé qu’on ferme de l’extérieur.",
+      "eyes": "Le dernier malade du registre est dans la cellule du cloître. En arrivant il ne clignait plus des yeux, et il a demandé qu’on ferme de l’extérieur.",
+      "shadow": "Le dernier malade du registre est dans la cellule du cloître. En arrivant il n’avait plus d’ombre, et il a demandé qu’on ferme de l’extérieur."
+    },
+    "porter": {
+      "line": "Le frère portier est mort au milieu des lits, une clé dans la main.",
+      "ways": {
+        "take": "Prendre la clé",
+        "leave": "Partir"
+      },
+      "ends": {}
+    },
+    "cell": {
+      "line": "Un homme enfermé demande à sortir. Il dit qu’il est guéri depuis longtemps.",
+      "ways": {
+        "look": "Vérifier ce que disait le registre",
+        "open": "Ouvrir la cellule",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "shut": "Un homme enfermé demande à sortir et dit qu’il est guéri. Le portier avait la clé.",
+      "nails_well": "Il passe les mains par le guichet. Ses ongles sont roses.",
+      "nails_ill": "Il refuse de montrer ses mains.",
+      "eyes_well": "Il approche son visage du guichet et cligne des yeux à la lumière.",
+      "eyes_ill": "Il vous regarde longtemps par le guichet, sans cligner des yeux.",
+      "shadow_well": "Vous levez la bougie, et son ombre bouge avec lui sur le mur.",
+      "shadow_ill": "Vous levez la bougie, et le mur reste nu derrière lui.",
+      "thanks": "Il vous donne tout ce qu’il a, et montre une trappe que les moines utilisaient.",
+      "ill": "Ce qui sort n’a plus rien d’un homme."
+    },
+    "office": {
+      "line": "Un érudit corrompu lit à voix haute devant des moines à genoux. Ils resteront à genoux tant que quelqu’un lira.",
+      "ways": {
+        "take": "Lui prendre le livre et lire à sa place",
+        "leave": "Partir"
+      },
+      "ends": {
+        "take": "Lisez jusqu’à la sortie, sans vous arrêter."
+      },
+      "sees": "Quelqu’un lit, et personne ne se retourne.",
+      "hold": "Gardez un doigt appuyé à droite pour lire, et marchez vers la sortie.",
+      "up": "La lecture s’est arrêtée. Ils se lèvent.",
+      "learnt": "Vous savez par cœur ce que disait le livre."
+    },
+    "belfry": {
+      "clear": "L’étage est calme. Ouvrez ce coffre et redescendez, ou laissez-le fermé et montez vers un meilleur.",
+      "shut": "La trappe de l’étage suivant est retombée. Il faut redescendre.",
+      "top": "Il n’y a rien au-dessus. Ce coffre est le plus beau de la tour."
     }
   }
 }

@@ -28,7 +28,7 @@ const K = {
     const q = across(d, C, F, { w: 4, h: 4.2, jamb: 1.4, high: [0.8, 2.6, 1.6], paved: FLAGS, off: [0.1, 0.6], ruin: 0.3 }); if (!q) return null; const { r } = d, { x, z, w, h, a } = q;
     return { stands(splat) { q.stands(splat); for (const k of [-1, 1]) { pane(d, x + k * (w - 1.05), z - h + 0.95, k > 0 === r.chance(0.5) ? 'glass_blue' : 'glass_red', true); for (const v of [0.2, 0.62]) d.set('prayer_bench', x + k * (w - 1.1), z + h * v, { gap: 0.2, hide: 40, any: true, flip: k > 0 }); } if (Math.abs(a - x) > 1.6) d.set('font', x, z, { gap: 0.2, any: true }); } };
   },
-  after(d) { const { r } = d; for (let k = 0, n = d.marks.panes?.length || 0; k < 60 && n < 2; k++) { const q = d.at(r.range(0.2, 0.8)), s = r.sign(), o = r.range(1.9, 2.8); if ((d.marks.panes || []).some((p) => Math.hypot(p.x - q.x - q.nx * s * o, p.z - q.z) < 6)) continue; if (pane(d, q.x + q.nx * s * o, q.z + q.nz * s * o - 1.2, r.pick(['glass_blue', 'glass_red']))) n++; } },
+  after(d) { const { r } = d; if (!d.playing) for (const p of d.props) if (p.id === 'herb_bed' && (d.marks.herbs?.length || 0) < 6 && d.toLane(p.x, p.z) < 2.9 && !d.marks.herbs?.some((q) => q.x === p.x && q.z === p.z)) (d.marks.herbs ||= []).push({ x: p.x, z: p.z }); if (d.marks.boards) return; for (let k = 0, n = d.marks.panes?.length || 0; k < 60 && n < 2; k++) { const q = d.at(r.range(0.2, 0.8)), s = r.sign(), o = r.range(1.9, 2.8); if ((d.marks.panes || []).some((p) => Math.hypot(p.x - q.x - q.nx * s * o, p.z - q.z) < 6)) continue; if (pane(d, q.x + q.nx * s * o, q.z + q.nz * s * o - 1.2, r.pick(['glass_blue', 'glass_red']))) n++; } },
 };
 // A window that is still standing, and what it lets through on the ground in front of it.
 //   marks.panes [{ x, z, r, id }]
@@ -36,4 +36,9 @@ export function pane(d, x, z, id, force) {
   const p = d.put(id, x, z, { s: 1, gap: 0.3, hide: force ? 60 : 18, exact: true, any: !!force, flip: false }); if (!p) return null; const at = { x: r2(p.x), z: r2(p.z + 1.75), r: 1.45, id };
   (d.marks.panes ||= []).push(at); d.light('moon', at.x, at.z, { y: 0.9, radius: 3.1, intensity: 2.6, far: true, color: TINT[id] || TINT.glass_blue }); d.guard({ x: at.x, z: at.z }, 12); return p;
 }
+// One that has been boarded up: src/game/windows.js takes the boards away, and puts the glass and its light there. open: it is one of those that were uncovered before.
+export function boarded(d, x, z, id = d.r.pick(['glass_blue', 'glass_red']), open = false) {
+  const p = d.put('glass_boarded', x, z, { s: 1, force: true, exact: true, any: true, flip: false, live: true }), q = { x: r2(p.x), z: r2(p.z), id, i: d.props.indexOf(p) }; if (!open) d.marks.boards = q; d.reserve(q.x, q.z + 0.8, 0.9); d.guard({ x: q.x, z: q.z + 1.7 }, 12); return q;
+}
+export { TINT };
 export const abbaye = (node, meta) => lays(node, meta, K);

@@ -33,6 +33,6 @@ export function generateZone(node, meta = {}) {
   if (n.rare || !KINDS.includes(kind)) n.wide = n.below = undefined;            // a rare place, or a fire, is what it is, whatever it stands in for
   const d = BUILD[biome](n, meta);
   settles(d); if (n.trader) trader(d);
-  if (!d.quiet) { garrison(d); if (!d.marks.donjon) caches(d); casket(d); }       // quiet: somebody lives there. Nobody else comes, and nothing lies about
+  if (!d.quiet) { garrison(d); if (!d.marks.donjon && !d.marks.belfry) caches(d); casket(d); }       // quiet: somebody lives there. Nobody else comes, and nothing lies about
   return d.finish();
 }

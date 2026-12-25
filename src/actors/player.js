@@ -47,7 +47,7 @@ export class Player {
     this.targets = []; this.queue = Array.from({ length: LINES }, () => ({ x: 0, y: 0, len: 0, id: 0, t: 0, px: 0, py: 0 })); this.waiting = 0;
     this.body = null; this.strike = null; this.token = 0; this.slot = 0; this.look = { ...BARE };
     this.manner = new Manner();                                      // how he fights: what will be left of it in his body
-    this.using = null; this.cures = [];                              // what he is drinking, eating or tying; what goes on working in him: { left (seconds), rate }
+    this.using = null; this.cures = []; this.eased = 0;                              // what he is drinking, eating or tying; what goes on working in him: { left (seconds), rate }
     this.casting = null;                                             // what his open hand is calling: game/magic.js
     this.unseen = 0; this.cloak = null; this.brand = null; this.mire = 1;               // what it has done to him: seconds during which nobody sees him, what he wears over himself, what is left of his steps in it
     this.revive();
@@ -172,7 +172,7 @@ export class Player {
   consume(dt) {
     const u = this.using, { m, item, thing } = u, { bus, things } = this.ctx, b = this.body, tell = (what) => bus.emit('use', { hero: this, thing, item, what, rate: u.rate }); u.t += dt * u.rate;
     if (!u.has && u.t >= m.take) { u.has = true; b.bring?.(thing.id); tell('take'); }
-    if (!u.done && u.t >= m.done) { u.done = true; things.lose(thing); if (item.breath) this.inhale(item.breath); this.cures.push({ left: item.last, rate: (item.light / item.last) * (this.ctx.growth?.heal ?? 1) }); tell('done'); }
+    if (!u.done && u.t >= m.done) { u.done = true; things.lose(thing); if (item.breath) this.inhale(item.breath); if (item.eases) this.eased = item.eases; if (item.clears) this.ctx.mind?.clears(item.clears); this.cures.push({ left: item.last, rate: (item.light / item.last) * (this.ctx.growth?.heal ?? 1) }); tell('done'); }
     if (!u.gone && u.t >= m.gone) { u.gone = true; b.bring?.(null); }
     if (this.phase === 'use' && u.done && u.gone) this.setPhase('free');                                      // his hands are his own again. What is left of the movement goes on if he has nothing better to do
     const his = b.anim.still?.name === u.name; if (u.t < m.end && (this.phase === 'use' || his)) return; if (his) b.anim.pose(null, { blend: 0.2 }); this.using = null;
@@ -217,7 +217,7 @@ export class Player {
     if (this.gaspT > 0) this.gaspT -= dt;
     if (this.breath >= 1) return;
     if (this.breathT > 0) { if (this.phase !== 'hit' && !(this.phase === 'wind' && !this.loading)) this.breathT -= dt; return; }
-    this.breath = Math.min(1, this.breath + dt / BREATH.full * (this.loading ? 0.4 : 1) * (this.ctx.growth?.back ?? 1) * (this.ctx.things?.ease ?? 1) * this.cost('back'));      // what he has learnt, under what he carries, with what is open on him
+    this.breath = Math.min(1, this.breath + dt / BREATH.full * (this.eased > 0 ? 1.5 : 1) * (this.loading ? 0.4 : 1) * (this.ctx.growth?.back ?? 1) * (this.ctx.things?.ease ?? 1) * this.cost('back'));      // what he has learnt, under what he carries, with what is open on him
     if (this.winded && this.breath > 0.12) this.winded = false;
   }
 
@@ -237,7 +237,7 @@ export class Player {
     else if (this.open > 0) { this.open -= dt; if (this.open <= 0 && this.phase === 'recover' && !a.move) this.setPhase('free'); }
     if (this.skewer && (this.skewer.t -= dt) <= 0) { this.skewer.rag.loosen(); this.skewer = null; }
     if (this.snapped && (this.snapped += dt) > BREAKS && (this.phase === 'free' || this.snapped > 0.9)) this.letGo();
-    this.breathe(dt); if (this.cures.length) this.mend(dt); if (this.floor) { this.lies(dt); return; } if (this.using) this.consume(dt); if (this.casting) this.conjure(dt);
+    this.breathe(dt); if (this.eased > 0) this.eased -= dt; if (this.cures.length) this.mend(dt); if (this.floor) { this.lies(dt); return; } if (this.using) this.consume(dt); if (this.casting) this.conjure(dt);
     if (this.want || this.waiting) this.serve(dt);
     this.watch(); if (this.foe) this.manner.near(dt);
     this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= DODGE.safe1);

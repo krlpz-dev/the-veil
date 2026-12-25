@@ -16,10 +16,15 @@ import { Embers } from './coaler.js';
 import { Giant } from './giant.js';
 import { Casting } from './casting.js';
 import { Welded } from './welded.js';
+import { Panes } from './panes.js';
+import { Windows } from './windows.js';
+import { Cell } from './cell.js';
+import { Office } from './office.js';
+import { Belfry } from './belfry.js';
 
 // What lasts longer than one place (src/data/quests.js). facts: what they have done of it, the same for all of them who play together, written down with the life (kept.js). What is carried is an ordinary thing in somebody's bag.
 export class Quests {
-  constructor(run) { this.run = run; this.ctx = run.ctx; this.facts = new Map(); this.parts = [new Order(this), new Aide(this), new Company(this), new Siege(this), new Doors(this), new Watch(this), new Rooms(this), new Aldermen(this), new Daughter(this), new Roofs(this), new Scaffold(this), new Hearths(this), new Basin(this), new Hammer(this), new Embers(this), new Giant(this), new Casting(this), new Welded(this)]; this.by = Object.fromEntries(this.parts.map((p) => [p.name, p])); }
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.facts = new Map(); this.parts = [new Order(this), new Aide(this), new Company(this), new Siege(this), new Doors(this), new Watch(this), new Rooms(this), new Aldermen(this), new Daughter(this), new Roofs(this), new Scaffold(this), new Hearths(this), new Basin(this), new Hammer(this), new Embers(this), new Giant(this), new Casting(this), new Welded(this), new Panes(this), new Windows(this), new Cell(this), new Office(this), new Belfry(this)]; this.by = Object.fromEntries(this.parts.map((p) => [p.name, p])); }
   dispose() { for (const p of this.parts) p.dispose(); }
   reset() { this.facts.clear(); for (const p of this.parts) p.reset(); }
   enter(build) { for (const p of this.parts) p.enter(build); }

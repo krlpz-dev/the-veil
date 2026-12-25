@@ -3197,6 +3197,16 @@
       "name": "Pot of Salve",
       "line": "",
       "effect": "It closes a wound and gives back most of your life while you walk."
+    },
+    "cordial": {
+      "name": "Cordial",
+      "line": "",
+      "effect": "It gives back all your breath, which then returns faster for a while."
+    },
+    "decoction": {
+      "name": "Decoction",
+      "line": "",
+      "effect": "It calms the mind and gives back part of what black magic has taken."
     }
   },
   "TRINKETS": {
@@ -3500,6 +3510,11 @@
       "name": "Black Hands",
       "line": "Black hands that come out of the bottom of the page.",
       "effect": "Hands come out of the ground and hold enemies by the legs."
+    },
+    "psaume": {
+      "name": "The Office",
+      "line": "The book of the abbey, which you now know by heart.",
+      "effect": "All nearby enemies fall to their knees and are defenceless for a while."
     }
   },
   "BONES": {
@@ -4854,6 +4869,34 @@
       "given": "She empties a handful of embers into a pot. They will light the hearth of your choice.",
       "told": "The workers hid their belongings behind a dead hearth, further on.",
       "left": "She pulls up her basket."
+    },
+    "herboriste": {
+      "name": "Herbalist",
+      "line": "An old monk is pulling up the weeds around a dead man. For two bunches of herbs he gives the preparation of your choice.",
+      "none": "An old monk is pulling up the weeds around a dead man. He gives a preparation for two bunches of herbs, and his garden is full of them.",
+      "which": "He will teach you only one.",
+      "wounds": "A potion for wounds",
+      "breath": "A cordial for the breath",
+      "mind": "A decoction for the mind",
+      "teach": "Ask him to teach a recipe",
+      "learn_wounds": "The healing potion",
+      "learn_breath": "The cordial",
+      "learn_mind": "The decoction",
+      "no": "Leave",
+      "given": "He picks a vial from the shelf.",
+      "shows": "He lays three plants out in front of you.",
+      "taught": "You can make it with two bunches of herbs and an empty vial, until the end of your road.",
+      "left": "He goes back to his work."
+    },
+    "relieur": {
+      "name": "Bookbinder",
+      "line": "The bookbinder sews books without reading them. He can bind two of your black pages, and both spells will leave with a single gesture. The Eye will notice you more.",
+      "none": "The bookbinder sews books without reading them. He could bind two black pages into one, and you do not have enough.",
+      "after": "He has closed his box of needles.",
+      "bind": "Bind {one} and {other}",
+      "no": "Leave",
+      "bound": "He sews the two pages while looking away. There is room for another spell.",
+      "left": "He picks up his thread."
     }
   },
   "SONG": {
@@ -6312,7 +6355,8 @@
     "place": "Read a black page to learn a spell.",
     "recharge": "Recharge: {n} s",
     "bones": "Black bones, each can be used once",
-    "thumb": "Tap twice with your right thumb to cast the spell that is lit."
+    "thumb": "Tap twice with your right thumb to cast the spell that is lit.",
+    "two": "{one} and {other}"
   },
   "RARITY": [
     "Makeshift",
@@ -6709,6 +6753,82 @@
       "hot": "His armour is red and your blows bounce off. The water from the wheel could cool it.",
       "cold": "The iron is cooling and turning brittle.",
       "bare": "He has no iron left."
+    },
+    "boards": {
+      "line": "Somebody has nailed boards over this window, from the inside.",
+      "ways": {
+        "tear": "Tear the boards away",
+        "leave": "Leave"
+      },
+      "ends": {},
+      "last": "This is the last of the three covered windows. It looks onto the same slab as the other two.",
+      "light": "The light is gaining ground, and the noise has carried far."
+    },
+    "slab": {
+      "line": "The three lights meet on this slab, and a line appears all around it.",
+      "ways": {
+        "lift": "Lift the slab",
+        "leave": "Leave"
+      },
+      "ends": {},
+      "dark": "A large slab in the middle of the nave. The window that lit it is still covered.",
+      "missing": "This slab lacks light. One of the abbey’s windows is still covered.",
+      "flame": "A flame of the scholars was still burning underneath. It follows you, and shows the way to their castle."
+    },
+    "register": {
+      "line": "The register of the sick is open at the last page.",
+      "ways": {
+        "leave": "Close the register"
+      },
+      "ends": {},
+      "nails": "The last patient in the register is in the cell by the cloister. When he arrived his fingernails were black, and he asked to be locked in from the outside.",
+      "eyes": "The last patient in the register is in the cell by the cloister. When he arrived he had stopped blinking, and he asked to be locked in from the outside.",
+      "shadow": "The last patient in the register is in the cell by the cloister. When he arrived he no longer had a shadow, and he asked to be locked in from the outside."
+    },
+    "porter": {
+      "line": "The brother porter died among the beds with a key in his hand.",
+      "ways": {
+        "take": "Take the key",
+        "leave": "Leave"
+      },
+      "ends": {}
+    },
+    "cell": {
+      "line": "A man locked inside asks to be let out. He says he has been well for a long time.",
+      "ways": {
+        "look": "Check what the register said",
+        "open": "Open the cell",
+        "leave": "Leave"
+      },
+      "ends": {},
+      "shut": "A man locked inside asks to be let out, and says he is well. The porter had the key.",
+      "nails_well": "He puts his hands through the hatch. His fingernails are pink.",
+      "nails_ill": "He refuses to show his hands.",
+      "eyes_well": "He brings his face to the hatch and blinks in the light.",
+      "eyes_ill": "He looks at you through the hatch for a long time without blinking.",
+      "shadow_well": "You raise the candle, and his shadow moves with him on the wall.",
+      "shadow_ill": "You raise the candle, and the wall behind him stays bare.",
+      "thanks": "He gives you all he has, and points to a trapdoor the monks used.",
+      "ill": "What comes out is no longer a man."
+    },
+    "office": {
+      "line": "A corrupted scholar is reading aloud to kneeling monks. They will stay on their knees as long as somebody reads.",
+      "ways": {
+        "take": "Take the book from him and read in his place",
+        "leave": "Leave"
+      },
+      "ends": {
+        "take": "Read until you reach the way out, without stopping."
+      },
+      "sees": "Somebody is reading, and nobody turns around.",
+      "hold": "Keep a finger pressed on the right to read, and walk to the way out.",
+      "up": "The reading has stopped. They are getting up.",
+      "learnt": "You know by heart what the book said."
+    },
+    "belfry": {
+      "clear": "The floor is quiet. Open this chest and go back down, or leave it closed and climb towards a better one.",
+      "shut": "The hatch to the next floor has fallen shut. You have to go back down.",
+      "top": "There is nothing above. This chest is the finest in the tower."
     }
   }
 }

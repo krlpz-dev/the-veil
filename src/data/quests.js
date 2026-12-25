@@ -12,6 +12,8 @@ export const QUESTS = {
   lettre: { land: 'ville', parts: [{ scene: 'convoi', kind: 'silence', first: true }, { scene: 'noms', kind: 'silence', gap: [1, 2] }, { scene: 'charrette', kind: 'solitude', gap: [1, 2] }] },             // a letter from the last convoy, and three doors with the same name: src/game/daughter.js
   epee: { land: 'forges', parts: [{ scene: 'lame', kind: 'silence', first: true }, { scene: 'pommeaux', kind: 'solitude', gap: [1, 2] }, { scene: 'bassin', kind: 'meute', gap: [1, 2] }] },                       // a sword nobody finished: src/game/basin.js
   marteau: { land: 'forges', parts: [{ scene: 'coups', kind: 'solitude', first: true }, { scene: 'apprenti', kind: 'solitude', gap: [1, 2] }, { scene: 'enclume', kind: 'silence', meet: 'maitre', gap: [1, 1] }] },      // the hammer of the master: src/game/hammer.js
+  cellule: { land: 'abbaye', parts: [{ scene: 'malades', kind: 'silence', first: true }, { scene: 'portier', kind: 'solitude', gap: [1, 2] }, { scene: 'cellule', kind: 'silence', gap: [1, 2] }] },              // a man who says that he is well, and what had been written about him: src/game/cell.js
+  vitraux: { land: 'abbaye', parts: [{ scene: 'fenetre', kind: 'silence' }, { scene: 'fenetre', kind: 'solitude', gap: [1, 2] }, { scene: 'dalle', kind: 'silence', gap: [1, 2] }] },                          // three windows, and the stone they look at: src/game/windows.js
 };
 export const ASKED = 0.75;                                                       // in how many of those stretches there is one, when there is room for it and it is long ago
 // The first place of a country, when it has one of its own that says that one comes in there.

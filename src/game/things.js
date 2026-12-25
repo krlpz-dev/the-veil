@@ -123,10 +123,10 @@ export class Things {
   // The last piece of something: { id, of }, what they make together and the others, where they lie. null: something is still missing.
   whole(t) { if (t.kind !== 'piece') return null; for (const id in LAID) { const l = LAID[id].of, of = l.filter((q) => q !== t.id).map((q) => this.of(q)); if (l.includes(t.id) && of.every(Boolean)) return { id, of }; } return null; }
   // Everything it takes to brew this, as it lies on him: the things themselves. null: something is still missing.
-  brews(id) { const all = [...QUICK, ...BAG].map((p) => this.at[p]), of = []; for (const need of BREWS[id].of) { const t = all.find((q) => q?.id === need && !of.includes(q)); if (!t) return null; of.push(t); } return of; }
+  brews(id, takes = BREWS[id].of) { const all = [...QUICK, ...BAG].map((p) => this.at[p]), of = []; for (const need of takes) { const t = all.find((q) => q?.id === need && !of.includes(q)); if (!t) return null; of.push(t); } return of; }
   // They become one thing, which goes where his fingers find it. Gives back its place, or null: nothing has moved.
-  brew(id) {
-    const of = this.brews(id); if (!of) return null; const { at } = this, made = thing(id), first = this.where(of[0]); for (const q of of) { at[this.where(q)] = null; this.fresh.delete(q); } const place = QUICK.find((p) => !at[p]) || first;
+  brew(id, takes) {
+    const of = this.brews(id, takes); if (!of) return null; const { at } = this, made = thing(id), first = this.where(of[0]); for (const q of of) { at[this.where(q)] = null; this.fresh.delete(q); } const place = QUICK.find((p) => !at[p]) || first;
     at[place] = made; this.fresh.add(made); this.act(); this.ctx.bus.emit('things', { thing: made, place, found: true }); return place;
   }
   // It is his. Gives back its place, or null: no room, and nothing has moved.
