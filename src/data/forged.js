@@ -14,7 +14,7 @@ export const TEN = {
   langue: { ...SWORD, first: 'front', weight: 1.2, truth: { type: 'tip', from: 0.68 }, dmg: 0.72, crit: 2.5, size: 1.25, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.04, burns: true, mows: true },
   relevee: { ...SWORD, first: 'leaps', weight: 1.05, truth: { type: 'reply', from: 0.9 }, dmg: 0.7, crit: 2.7, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.96, reaps: [0.7, 0.08], gives: { answer: 1.25 } },
   silence: { ...DAGGER, first: 'inward', weight: 0.6, truth: { type: 'back', from: 1.8 }, dmg: 0.72, crit: 3.05, size: 0.5, wind: 0.095, rest: [0.068, 0.098, 0.165], breath: 0.58, gives: { seen: 0.6, sly: 1.35 } },
-  sans_repos: { ...SABRE, first: 'heats', weight: 0.75, truth: { type: 'again', from: 1 }, dmg: 0.56, crit: 2.6, size: 0.85, wind: 0.12, rest: [0.082, 0.115, 0.185], breath: 0.62 },
+  sans_repos: { ...SABRE, first: 'heats', weight: 0.75, truth: { type: 'again', from: 1 }, dmg: 0.56, crit: 2.6, size: 0.85, wind: 0.15, rest: [0.082, 0.115, 0.185], breath: 0.62 },
   mere: { ...SWORD, first: 'ring', swing: 'swing_heavy', weight: 1.9, truth: { type: 'row', from: 1 }, dmg: 1.08, crit: 2.2, size: 1.75, wind: 0.275, rest: [0.23, 0.315, 0.46], breath: 1.42, mows: true, tolls: [4.5, 1] },
   verglas: { ...SWORD, first: 'shatters', weight: 1, truth: { type: 'pinned' }, dmg: 0.68, crit: 2.6, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.97, colds: [3, 1.5] },
   juge: { ...SWORD, first: 'sentence', swing: 'swing_heavy', weight: 1.35, truth: { type: 'low' }, dmg: 0.82, crit: 2.6, size: 1.2, wind: 0.215, rest: [0.17, 0.235, 0.35], breath: 1.14, lone: 1.35, saws: true },
@@ -29,8 +29,8 @@ const ARMS = {
   masse_apprenti: { ...AXE, weight: 2.4, truth: { type: 'head' }, dmg: 1.42, crit: 1.8, size: 1.7, wind: 0.3, rest: [0.26, 0.36, 0.52], breath: 1.45, lasts: 300, splits: 0.45, dull: true, fells: 'load', push: 2, tolls: [3, 0.7], worth: 40 },
   besogne: { ...HALF, dmg: 0.72, weight: 1.15, breath: 1.02, gives: { window: 1.3 } },
   patience: { ...HALF, breath: 0.8, gives: { window: 1.3 } },
-  dette: { ...HALF, dmg: 0.72, weight: 1.05, wind: 0.145, rest: [0.112, 0.152, 0.235] },
-  depart: { ...HALF, weight: 0.85, breath: 0.78, wind: 0.145, rest: [0.112, 0.152, 0.235] },
+  dette: { ...HALF, dmg: 0.72, weight: 1.05, wind: 0.16, rest: [0.112, 0.152, 0.235] },
+  depart: { ...HALF, weight: 0.85, breath: 0.78, wind: 0.158, rest: [0.112, 0.152, 0.235] },
   ...Object.fromEntries(Object.entries(TEN).map(([id, w]) => [id, { ...w, dmg: Math.round(w.dmg * 117) / 100, alone: true, forged: true }])),
 };
 export const LATER_ARMS = Object.fromEntries(Object.entries(ARMS).map(([id, w]) => [id, { mesh: id, ...w }]));
