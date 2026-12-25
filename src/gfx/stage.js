@@ -263,16 +263,16 @@ export class Stage {
     U.uMist.value += (m.mist - U.uMist.value) * k; this.glow += (m.glow - this.glow) * k; this.near += (m.near - this.near) * k;
     this.fresh = false;
   }
-  // A light that goes about: { pos, radius, intensity, lit, remove() }. No wall stops it, and it does not tremble. It lasts as long as the place does.
-  pale(x, y, z, { radius = 4, intensity = 1, color = [0.9, 1, 1.06] } = {}) {
-    const list = this.lights.fires, f = { kind: 'pale', index: 0, pos: new Vector3(x, y, z), radius, intensity, color: new Vector3(...color), light: y, on: 1, lit: 1, slot: -1, row: -1, now: 1, channel: NOWHERE, remove: () => this.puts(f) };
+  // A light that goes about: { pos, radius, intensity, lit, remove() }. No wall stops it, and it does not tremble. quick: it bursts, it is there at once. It lasts as long as the place does.
+  pale(x, y, z, { radius = 4, intensity = 1, color = [0.9, 1, 1.06], quick = false } = {}) {
+    const list = this.lights.fires, f = { kind: 'pale', index: 0, pos: new Vector3(x, y, z), radius, intensity, color: new Vector3(...color), light: y, on: 1, lit: 1, slot: -1, row: -1, now: 1, quick, channel: NOWHERE, remove: () => this.puts(f) };
     list.push(f); return f;
   }
   // The fires that matter, faded in and out so that none ever pops.
   fires(dt, time) {
     const list = this.lights.fires, U = lightUniforms, f0 = this.cam.at, s = this.slots, burns = this.mood?.fires[0] ?? 1;
     for (const f of list) {
-      f.far = Math.max(0, Math.hypot(f.pos.x - f0.x, (f.pos.z - f0.z) * 0.6) - f.radius * 0.4 - (f.slot >= 0 ? 0.8 : 0));
+      f.far = Math.max(0, Math.hypot(f.pos.x - f0.x, (f.pos.z - f0.z) * 0.6) - f.radius * 0.4 - (f.slot >= 0 ? 0.8 : 0) - (f.quick ? 2.5 : 0));
       f.want = false;
     }
     for (let n = 0; n < s.length; n++) {
@@ -281,9 +281,9 @@ export class Stage {
       if (best && best.far < 14) best.want = true;
     }
     for (const f of list) {
-      f.on = this.frame < 3 ? (f.want ? 1 : 0) : damp(f.on, f.want ? 1 : 0, 7, dt);
+      f.on = this.frame < 3 ? (f.want ? 1 : 0) : damp(f.on, f.want ? 1 : 0, f.quick ? 26 : 7, dt);
       if (!f.want && f.on < 0.02 && f.slot >= 0) { s[f.slot] = null; f.slot = -1; }
-      if (f.want && f.slot < 0) { const i = s.indexOf(null); if (i >= 0) { s[i] = f; f.slot = i; f.on = this.frame < 3 ? 1 : 0; } }
+      if (f.want && f.slot < 0) { let i = s.indexOf(null); if (i < 0 && f.quick) { i = s.findIndex((q) => !q.want); if (i >= 0) { s[i].slot = -1; s[i].on = 0; } } if (i >= 0) { s[i] = f; f.slot = i; f.on = this.frame < 3 ? 1 : 0; } }
       f.now = (f.kind === 'moon' || f.kind === 'pale' ? 1 : burns * flicker(f.index, time)) * f.intensity * f.lit * f.on * (f.swell ?? 1);      // swell: something has just fallen in it
     }
     for (let i = 0; i < s.length; i++) {

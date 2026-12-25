@@ -5,10 +5,10 @@ import { Lanceur } from './lanceur.js';
 // Like the others, whoever strikes him while he raises his hands has nothing to be afraid of.
 const FAN = 1.75, ROUND = 2.1, TIRED = 3, CROSS = 3.2;                             // metres: from one of a line to the next, from the middle of a ring; how many blows; how far from the middle he comes back
 export class Doyen extends Lanceur {
-  constructor(e) { super(e); this.turn = 0; this.had = e.hp; this.blows = 0; }
+  constructor(e) { super(e); this.nth = 0; this.had = e.hp; this.blows = 0; }
   // Where it falls, for each of the things he knows.
   spread(t, x, z) {
-    const { e } = this, a = yawOf(x - e.x, z - e.z), kind = this.turn++ % 3; if (kind === 0) return [[x, z]];
+    const { e } = this, a = yawOf(x - e.x, z - e.z), kind = this.nth++ % 3; if (kind === 0) return [[x, z]];
     if (kind === 1) { const n = Math.max(2, Math.min(5, Math.round(Math.hypot(x - e.x, z - e.z) / FAN) + 1)); return Array.from({ length: n }, (_, i) => [e.x + Math.sin(a) * FAN * (i + 0.8), e.z + Math.cos(a) * FAN * (i + 0.8)]); }
     return Array.from({ length: 5 }, (_, i) => [x + Math.sin(a + (i * Math.PI * 2) / 5) * ROUND, z + Math.cos(a + (i * Math.PI * 2) / 5) * ROUND]);
   }

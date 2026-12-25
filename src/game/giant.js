@@ -12,7 +12,7 @@ import { thing } from './things.js';
 //   pieces    'begun'        forge   'lit' it is at work        'ready' the blade is in it        'done' somebody has it
 export const PIECES = ['pommeau_brise', 'garde_brisee', 'lame_haute', 'lame_basse'];
 const WORKS = 32, BEAT = 2.4, MANY = 5, FIRST = ['garde', 'fondeur', 'ancien', 'enchaine', 'garde', 'bouclier'], THEN = ['ancien', 'garde', 'seigneur', 'fondeur', 'ancien'], LAST = 'geant';       // seconds before it is done, and between two blows; how many there are where two of them have a piece; who comes, and who comes last
-const PALE = [1, 0.74, 0.42];
+const PALE = [1, 0.74, 0.42], BED = 3.44;                                      // metres: how high the coals are, in front of the painting and as if behind the anvil
 export class Giant extends Errand {
   constructor(quests) { super(quests, 'giant'); this.crowd = new Crowd(this.run, 'giant'); this.off = this.ctx.bus.on('kill', (e) => { const o = this.men.find((q) => q.e === e.target); if (o) this.falls(o); }); this.leaves(); }
   dispose() { this.off(); this.leaves(); }
@@ -38,12 +38,12 @@ export class Giant extends Errand {
   // Fire in its mouth, and somebody has heard it.
   lights() {
     const { stage, audio, director } = this.ctx, { mouth } = this.at; this.t = 0; this.beat = 1.2; const big = this.run.marks.list.find((m) => m.by === this && m.who === 'giant'); if (big) big.done = true; this.light = stage.pale?.(mouth.x, 1.3, mouth.z + 0.4, { radius: 9, intensity: 0, color: PALE }) || null;
-    this.fires = [-0.75, -0.3, 0.15, 0.6].map((k) => stage.fx?.flame?.({ x: mouth.x + k, y: 0.55, z: mouth.z }, 0.1, 'candles') || null); audio.play?.('fire_ignite', { gain: 1, rate: 0.5 }); audio.stuff?.('breath', { dur: 2.4, gain: 1, rate: 0.35 }); stage.cam?.shake?.(0.1, 0.8); this.run.lines.say(QUEST.giant.lit, 3.2, 'low', 5);
+    this.fires = [-0.62, -0.1, 0.42, 0.92, 1.36].map((k) => stage.fx?.flame?.({ x: mouth.x + k, y: BED, z: mouth.z + 0.9 }, 0.1, 'first') || null); audio.play?.('fire_ignite', { gain: 1, rate: 0.5 }); audio.stuff?.('breath', { dur: 2.4, gain: 1, rate: 0.35 }); stage.cam?.shake?.(0.1, 0.8); this.run.lines.say(QUEST.giant.lit, 3.2, 'low', 5);
     if (!this.leads) return; const place = this.run.node?.place ?? this.run.node?.step ?? 8, l = [...FIRST, ...(place > 9 ? THEN.slice(0, Math.min(THEN.length, Math.floor((place - 6) / 3))) : []), LAST]; director.cleared = false; this.crowd.calls(l, { gap: [2.4, 3.6], wait: 2.6, up: 3 });
   }
   update(dt) {
     if (!(dt > 0)) return; this.crowd.update(dt); if (this.t < 0 || !this.at) return; const { stage, audio, hero, director } = this.ctx, { mouth } = this.at; this.t += dt; const k = Math.min(1, this.t / WORKS), at = { x: mouth.x - hero.x, z: mouth.z - hero.z };
-    if (this.light) this.light.intensity = (0.8 + 2.4 * k) * (0.92 + 0.08 * Math.sin(this.t * 9)); this.fires.forEach((f, i) => { if (f) f.size = (3 + 7 * k) * (0.85 + 0.15 * Math.sin(this.t * 5 + i * 2)); });
+    if (this.light) this.light.intensity = (0.8 + 2.4 * k) * (0.92 + 0.08 * Math.sin(this.t * 9)); this.fires.forEach((f, i) => { if (f) f.size = (3.5 + 6.5 * k) * (i % 4 ? 1 : 0.7) * (0.85 + 0.15 * Math.sin(this.t * 5 + i * 2)); });
     if (k < 1 && (this.beat -= dt) <= 0) { this.beat = BEAT; audio.play?.('clang', { gain: 0.8, rate: 0.42, ...at }); audio.play?.('bell_far', { gain: 0.35, rate: 0.6, ...at }); stage.fx?.sparks?.({ x: mouth.x, y: 1, z: mouth.z + 0.2 }, { x: 0, y: 1.2, z: 1 }, 14); stage.cam?.shake?.(0.035, 0.2); }
     if (k < 1) { director.waits = true; return; } if (this.crowd.left || this.ready) return; this.ready = true; director.waits = false; this.quests.sets('forge', 'ready'); this.t = -1; for (const f of this.fires) if (f) f.size = 3; if (this.light) this.light.intensity = 1.4; this.put('forged', this.at.at, { high: 1.1, reach: 1.35 }); this.run.lines.say(QUEST.giant.ready, 3, 'low', 5); audio.play?.('bell_far', { gain: 0.7, rate: 0.8, ...at });
   }
