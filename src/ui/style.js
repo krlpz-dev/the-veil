@@ -188,14 +188,40 @@ const CSS = `
 .veil.flat .ways4 .plate3{height:42px}
 .veil .daily{position:absolute;inset:0;background:#0c0d0d}
 .veil .daily .head{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
-.veil .daily .when{font-size:20px;color:#8ba497}
-.veil .daily .told{position:absolute;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
-.veil .daily .told .ink{margin:0;font-size:19px;line-height:1.22}
-.veil .daily .sum{width:100%;margin:6px 0 0;font-size:18px;color:#7f8c82}
-.veil .daily .sum div{display:flex;align-items:baseline;gap:9px;padding:3px 0}
-.veil .daily .sum i{flex:1;border-bottom:1px dotted #3e544d}
-.veil .daily .sum dd{margin:0}
-.veil .daily .sum .now{color:#e0d8c2}
+.veil .daily .head .word{margin:0 auto}
+.veil .daily .head .ink{margin:4px 0 0;padding:0 24px;max-width:420px;font-size:18.5px;line-height:1.24;text-align:center;text-wrap:balance;color:#aaa48f}
+.veil .daily .told{position:absolute;display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+.veil .daily .words6{display:flex;flex-direction:column;gap:5px;min-width:0}
+.veil .daily .words6 .ink{margin:0;font-size:17.5px;line-height:1.2}
+.veil .daily .words6 .lack{color:#8ba497}
+.veil .board6{position:absolute}
+.veil .over6,.veil .line6{display:flex;align-items:center;gap:9px}
+.veil .over6{height:38px;border-bottom:1px solid #3e544d;color:#8ba497;font-size:15.5px;align-items:flex-end;padding:0 6px 6px 2px}
+.veil .over6 .word{flex:1;margin-bottom:-3px}
+.veil .m6,.veil .n6{flex:none;text-align:right;font-variant-numeric:tabular-nums lining-nums}
+.veil .m6{width:78px}.veil .n6{width:58px}
+.veil .rows6{position:absolute;left:0;right:0;top:38px;overflow:hidden;touch-action:none;pointer-events:auto;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,calc(1 - var(--up,0))) 0,#000 26px,#000 calc(100% - 30px),rgba(0,0,0,calc(1 - var(--down,0))) 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,calc(1 - var(--up,0))) 0,#000 26px,#000 calc(100% - 30px),rgba(0,0,0,calc(1 - var(--down,0))) 100%)}
+.veil .line6{color:#aaa48f;font-size:17.5px;padding:0 6px 0 2px;pointer-events:none}
+.veil .line6 em{flex:none;width:28px;text-align:right;font-style:normal;color:#7f8c82;font-variant-numeric:tabular-nums lining-nums}
+.veil .line6 .gothic{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:clip;text-align:left;color:#cfc6ae;padding:3px 0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
+.veil .line6.mine6{color:#efe7cf;background:linear-gradient(90deg,transparent,rgba(97,124,113,.24) 18%,rgba(97,124,113,.24) 82%,transparent)}
+.veil .line6.mine6 em,.veil .line6.mine6 .gothic{color:#efe7cf}
+.veil .line6.apart6{position:absolute;left:0;right:0;bottom:0;border-top:1px solid #3e544d}
+.veil .empty6{margin-top:22px;text-align:center;font-size:18px;color:#8ba497;text-wrap:balance;padding:0 20px}
+.veil .note6{height:28px;text-align:center;pointer-events:none}
+.veil .note6 .ink{margin:0;font-size:17px;line-height:1.2;color:#8ba497}
+.veil .note6 .ink.red{color:#c4684e}
+.veil .daily .google{pointer-events:auto}
+.veil .persona6{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
+.veil .who6{position:absolute;display:flex;flex-direction:column;align-items:center}
+.veil .who6 input{display:block;margin-top:8px;padding:0;background:none;border:0;border-radius:0;outline:none;text-align:center;font-family:Veil12,VeilText,serif;font-kerning:none;color:#e6dec8;caret-color:#8ba497;pointer-events:auto;-webkit-user-select:text;user-select:text;touch-action:auto}
+.veil .who6 input::placeholder{color:#617c71;opacity:1}
+.veil .who6 i{width:190px;height:1px;background:linear-gradient(90deg,transparent,#8ba497 22%,#8ba497 78%,transparent)}
+.veil .who6 input:focus+i{background:linear-gradient(90deg,transparent,#cfc6ae 12%,#cfc6ae 88%,transparent)}
+.veil .who6 .note6{margin-top:7px;width:100%}
+.veil .faces6{position:absolute;overflow:hidden;touch-action:none;pointer-events:auto;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,calc(1 - var(--up,0))) 0,#000 34px,#000 calc(100% - 40px),rgba(0,0,0,calc(1 - var(--down,0))) 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,calc(1 - var(--up,0))) 0,#000 34px,#000 calc(100% - 40px),rgba(0,0,0,calc(1 - var(--down,0))) 100%)}
+.veil .avatar{pointer-events:none}
+.veil .faces6 .on6{border-radius:50%;box-shadow:0 0 0 1.5px #cfc6ae}
 .veil.flat .sleeper .ink{font-size:17px}
 .veil .grace{position:absolute;padding:3px;box-sizing:border-box;color:#7f8c82;touch-action:manipulation;border:1px solid rgba(97,124,113,calc(var(--k,0)*.32));display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 .veil .grace.had{border-color:#cfc6ae;color:#cfc6ae}

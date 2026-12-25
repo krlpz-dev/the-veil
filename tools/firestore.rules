@@ -1,12 +1,38 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // His profile: his alone.
     match /profiles/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['data', 'at'])
         && request.resource.data.data is string
         && request.resource.data.data.size() < 200000;
+    }
+    // The road of the day (src/game/roads.js): one line for each player and each day. Everybody reads them, each one writes his own, once: it is there from the moment he leaves, it only grows, no faster than one can walk, and it is shut when he falls.
+    match /roads/{day}/runs/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      // A day begins and ends at another time in each country: from UTC+14 to UTC-12.
+      function dawn() { return timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10])); }
+      function dated() { return day.matches('^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$'); }
+      function line(d) {
+        return d.keys().hasOnly(['name', 'face', 'm', 'n', 'over', 'at']) && d.keys().hasAll(['name', 'face', 'm', 'n', 'over', 'at'])
+          && d.name is string && d.name.matches("^[A-Za-z0-9ÀÂÆÇÈÉÊËÎÏÔÙÛàâäæçèéêëîïôöùûüŒœ .'’_-]{2,18}$")
+          && d.face is string && d.face.matches('^[a-z0-9_]{1,40}$')
+          && d.m is int && d.n is int && d.over is bool;
+      }
+      allow get: if true;
+      allow list: if request.query.limit <= 1000;
+      allow create: if mine() && dated() && line(request.resource.data)
+        && request.time > dawn() - duration.value(14, 'h') && request.time < dawn() + duration.value(37, 'h')
+        && request.resource.data.at == request.time && request.resource.data.m == 0 && request.resource.data.n == 0 && request.resource.data.over == false;
+      allow update: if mine() && line(request.resource.data) && resource.data.over == false
+        && request.time < dawn() + duration.value(61, 'h')
+        && request.resource.data.at == resource.data.at
+        && request.resource.data.m >= resource.data.m && request.resource.data.n >= resource.data.n
+        && request.resource.data.m <= 100 + 6 * (request.time.toMillis() - resource.data.at.toMillis()) / 1000
+        && request.resource.data.n <= 12 + (request.time.toMillis() - resource.data.at.toMillis()) / 2000;
+      allow delete: if mine() && dated() && request.time > dawn() + duration.value(61, 'h');          // once nobody can write there any more: not to try twice
     }
   }
 }

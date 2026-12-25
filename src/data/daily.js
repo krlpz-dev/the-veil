@@ -10,5 +10,7 @@ const two = (n) => String(n).padStart(2, '0');
 export const dayOf = (ms = Date.now()) => { const d = new Date(ms); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 export const seedOf = (day) => hash(+day.replaceAll('-', ''), 4211);
 export const whoOf = (day) => makeRng(hash(seedOf(day), 83)).pick(ALL);
+// What the road is called, this one day: none comes back before all the others have been. names: as many as one likes, in the words (DAILY.names).
+export const calledOn = (day, names) => { const [y, m, d] = day.split('-').map(Number); return names[(Math.floor(Date.UTC(y, m - 1, d) / 864e5) * 11) % names.length]; };
 const FAR = 400;          // places walked before it, in all: enough for anything rare to be possible there
 export const blank = (meta, fresh) => ({ ...fresh, runs: 5, deaths: 4, best: 9, road: { ...ROAD, n: FAR, lives: { first: 0 } }, settings: meta.settings, hints: meta.hints });

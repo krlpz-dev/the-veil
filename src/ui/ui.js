@@ -28,6 +28,7 @@ import { coins } from './purse.js';
 import { grace } from './grace.js';
 import { hint } from './hint.js';
 import { graces } from './graces.js';
+import { persona } from './persona.js';
 import { sleepers } from './sleepers.js';
 import { tale } from './tale.js';
 import { cards } from './cards.js';
@@ -92,6 +93,8 @@ export class UI {
   // Three of them sleep there, one gets up: sleepers.js.
   sleepers(l, o) { return this.guard(sleepers(this, l, o), null); }
   // What he asks of the White Lady before he leaves, and what he swears for it: graces.js.
+  // His name and his picture: persona.js.
+  persona(o) { return this.guard(persona(this, o), false); }
   wishes(o) { return this.guard(graces(this, o), null); }
   take(o) { return this.guard(take(this, o), null); }
   // The last piece of something: join.js.

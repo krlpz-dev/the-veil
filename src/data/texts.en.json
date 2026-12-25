@@ -6469,11 +6469,11 @@
     },
     "daily_1": {
       "name": "Everyone’s road",
-      "line": "Try the road of the day"
+      "line": "Try the path of the day"
     },
     "daily_7": {
       "name": "Seven mornings",
-      "line": "Try {n} roads of the day"
+      "line": "Try {n} paths of the day"
     }
   },
   "BOOK": {
@@ -7734,12 +7734,63 @@
     "against": "“{name}” forbids it."
   },
   "DAILY": {
-    "title": "Road of the day",
-    "once": "The same for everyone, in a single try.",
-    "done": "You have tried it today.",
-    "kill": "victim",
-    "kills": "victims",
+    "title": "Path of the day",
+    "once": "Discover the path of the day. You have only one try to enter the world ranking.",
+    "done": "You have tried the path of the day. Another one awaits you tomorrow.",
+    "board": "World ranking",
+    "far": "Distance",
+    "fell": "Victims",
+    "first": "Nobody has left yet.",
+    "lost": "The ranking is out of reach. It takes an Internet connection.",
+    "sign": "Sign in to leave.",
+    "busy": "One moment…",
+    "leave": "Leave",
     "back": "Back",
-    "leave": "Leave"
+    "names": [
+      "The Path of Ashes",
+      "The Road of the Hanged",
+      "The Trail of the Blind",
+      "The Gallows Road",
+      "The Path of Bones",
+      "The Widows’ Road",
+      "The Path of the Bell",
+      "The Road of Crows",
+      "The Gravedigger’s Trail",
+      "The Road of the Absent",
+      "The Path of Candles",
+      "The Shroud Road",
+      "The Path of Wolves",
+      "The Lepers’ Road",
+      "The Trail of Mud",
+      "The Road of the Innocents",
+      "The Monks’ Path",
+      "The Headsman’s Road",
+      "The Path of the Drowned",
+      "The Road of Carts",
+      "The Trail of Brambles",
+      "The Road of Hunger",
+      "The Path of Graves",
+      "The Road of Shadows",
+      "The Path of the Knell",
+      "The Beggars’ Road",
+      "The She-Wolf’s Trail",
+      "The Road of Crosses",
+      "The Path of Fever",
+      "The Road of Murmurs",
+      "The Path of the Last Fire",
+      "The Road of the Flayed",
+      "The Trail of the Tomb",
+      "The Winter Road",
+      "The Path of the Damned",
+      "The Road of the Well",
+      "The Path of Madmen"
+    ]
+  },
+  "PERSONA": {
+    "name": "Your name",
+    "keep": "Confirm",
+    "short": "It takes at least two letters.",
+    "waits": "You must first have seen this scene in the game.",
+    "face": "Profile picture"
   }
 }

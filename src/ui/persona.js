@@ -1,0 +1,44 @@
+import { ALL, any, free } from '../data/avatars.js';
+import { lettered, nameable, LONGEST, profile as mine } from '../game/profile.js';
+import { Avatar } from './avatar.js';
+import { plate } from './closer.js';
+import { Say, sharp } from './say.js';
+import { scrolls } from './scroll.js';
+
+// What the others see of him: a round picture in a fine line and, under it, the name he goes by. Both on one page: he writes on the name, and takes his picture among those of the game, under it.
+//   await persona(ui, { host, back })     -> true once he has kept them, false when he has gone back.   host: over the screen that is open, which waits under it. Without one it is a screen by itself.   back: he may go back without having chosen
+//   Upright: the pictures under the name. On its side: at the right of it.
+const make = (tag, cls = '', css = '') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; }, clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), GAP = 10, EACH = 58;
+
+export async function persona(ui, { host = null, back = !!host } = {}) {
+  const own = !host; host ||= ui.open('persona', 'black'); let gone = false; if (own) host.onclose = () => { gone = true; answer?.(null); }; let answer = null; await ui.fonts; if (gone || !host.isConnected) return false;
+  const profile = ui.profile || mine, was = { keys: host.keys, refit: host.refit, covered: host.covered }, kept = { name: lettered(profile.p.name || ''), face: profile.p.face || any(profile), y: 0 }; if (!own) host.covered = true; let how = 'again', turned = false;
+  while (how === 'again') { how = await stands(ui, host, profile, kept, { back, turned, set: (fn) => { answer = fn; } }); turned = true; }
+  host.keys = was.keys; host.refit = was.refit; host.covered = was.covered; if (own && ui.screen === host) ui.close(host); return how === true;
+}
+
+async function stands(ui, host, profile, kept, { back, turned, set }) {
+  const { clock, texts, flat, safe } = ui, T = texts.PERSONA, tight = ui.vh < 700, el = make('div', 'persona6'); host.append(el); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T.name);
+  const W = flat ? Math.min(330, ui.vw * 0.42) : ui.vw, x0 = flat ? safe.l + 8 : 0, foot = safe.b + (flat ? 12 : tight ? 14 : 28), size = flat ? Math.min(132, ui.vh * 0.34) : tight ? 118 : 156, size2 = sharp(tight || flat ? 30 : 38), top = safe.t + (flat ? Math.max(12, (ui.vh - safe.t - safe.b - size - 200) / 2) : tight ? 18 : 46);
+  // ---- who he is
+  const big = new Avatar(ui, size), who = make('div', 'who6', `left:${x0}px;width:${W}px;top:${top}px`), f = make('input', '', `font-size:${size2}px;height:${Math.round(size2 * 1.5)}px;width:${Math.min(W - 36, 330)}px`), rule = make('i'), note = make('div', 'note6'); f.type = 'text'; f.maxLength = LONGEST; f.value = kept.name; f.placeholder = T.name; f.autocomplete = 'off'; f.spellcheck = false; f.enterKeyHint = 'done'; f.setAttribute('aria-label', T.name); f.setAttribute('autocapitalize', 'words'); who.append(big.el, f, rule, note); el.append(who);
+  let said = null, open = true; const says = (text, red = true) => { const s = new Say(text, red ? 'red' : ''); note.replaceChildren(s.el); said = s; clock.run(ui.still ? 0.02 : 0.25, (k) => s.set(k)); clock.wait(3.2).then(() => { if (said === s) { note.replaceChildren(); said = null; } }); };
+  for (const n of ['touchstart', 'touchmove', 'pointerdown', 'pointerup']) f.addEventListener(n, (e) => e.stopPropagation(), { passive: true });          // the game refuses the touches of the browser (ui.listen), and with them the keyboard
+  f.addEventListener('input', (e) => { if (e.isComposing) return; const v = lettered(f.value); if (v !== f.value) f.value = v; kept.name = v; }); f.addEventListener('compositionend', () => { f.value = kept.name = lettered(f.value); }); f.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') f.blur(); });
+  let turns = false; f.addEventListener('focus', () => { el.writes = true; }); f.addEventListener('blur', () => { el.writes = false; kept.name = f.value = lettered(f.value).trim(); window.scrollTo?.(0, 0); if (turns) { turns = false; ends('again'); } });
+  // ---- the pictures: only those one sees are there
+  const list = [...ALL.filter((id) => free(profile, id)), ...ALL.filter((id) => !free(profile, id))], left = flat ? x0 + W + 14 : 14, room = (flat ? ui.vw - left - safe.r - 14 : ui.vw - 28), wide = flat ? room : Math.min(room, 460), cols = Math.max(4, Math.floor((wide + GAP) / (EACH + GAP))), cell = (wide - GAP * (cols - 1)) / cols, each = Math.min(EACH + 6, cell - 6), step = each + 6 + GAP, y0 = flat ? safe.t + 12 : top + big.wide + size2 * 1.5 + (tight ? 38 : 52), low = foot + 52 + (flat ? 12 : tight ? 12 : 22), rows = Math.ceil(list.length / cols);
+  const boxed = make('div', 'faces6', `left:${flat ? left : (ui.vw - wide) / 2}px;width:${wide}px;top:${y0}px;bottom:${low}px`), inner = make('div', '', `position:absolute;left:0;right:0;top:0;height:${rows * step + 8}px`), here = new Map(); boxed.setAttribute('role', 'listbox'); boxed.setAttribute('aria-label', T.face); boxed.append(inner); el.append(boxed);
+  const mark = () => { for (const [i, a] of here) { const on = list[i] === kept.face; a.set(1, on ? 1.12 : 0.72); a.el.classList.toggle('on6', on); a.el.setAttribute('aria-selected', String(on)); } };
+  const fills = (y) => { const a = Math.max(0, Math.floor(y / step) - 1), b = Math.min(rows, Math.ceil((y + boxed.clientHeight) / step) + 1); for (const [i, o] of here) if (i < a * cols || i >= b * cols) { o.el.remove(); here.delete(i); } for (let i = a * cols; i < Math.min(list.length, b * cols); i++) if (!here.has(i)) { const id = list[i], can = free(profile, id), o = new Avatar(ui, each, { fine: true, dim: can ? 1 : 0.55 }); o.el.style.position = 'absolute'; o.el.style.left = `${(i % cols) * (cell + GAP) + (cell - o.wide) / 2}px`; o.el.style.top = `${Math.floor(i / cols) * step + 4}px`; o.el.setAttribute('role', 'option'); if (!can) o.el.classList.add('shut6'); inner.append(o.el); here.set(i, o); if (can) o.shows(id); } mark(); kept.y = y; };
+  const takes = (id) => { if (!open) return; if (f === document.activeElement) f.blur(); if (!free(profile, id)) { ui.sound('ui_tick', { gain: 0.35, rate: 0.7 }); says(T.waits, false); return; } if (id === kept.face) return; kept.face = id; ui.sound('ui_tick', { gain: 0.6 }); ui.buzz(8); mark(); const n = (takes.n = (takes.n || 0) + 1); clock.run(ui.still ? 0.02 : 0.12, (k) => { if (takes.n === n) big.set(1 - k); }).then(() => big.shows(id)).then(() => { if (takes.n === n) clock.run(ui.still ? 0.02 : 0.45, (k) => { if (takes.n === n) big.set(k); }); }); };
+  const s = scrolls(ui, boxed, inner, { high: () => rows * step + 8, moves: fills, taps: (x, y) => { const i = Math.floor((y - 4) / step) * cols + Math.floor(x / (cell + GAP)); if (list[i]) takes(list[i]); } });
+  s.to(turned ? kept.y : Math.max(0, Math.floor(list.indexOf(kept.face) / cols) * step - boxed.clientHeight / 2 + step / 2), true); big.set(0); big.shows(kept.face).then(() => clock.run(ui.still || turned ? 0.02 : 0.7, (k) => big.set(k), { delay: turned ? 0 : 0.15 }));
+  // ---- and the way out
+  let done; const over = new Promise((ok) => { done = ok; }), ends = (how) => { if (!open) return; open = false; set(null); s.stop(); el.style.pointerEvents = 'none'; clock.run(ui.still || how === 'again' ? 0.02 : 0.3, (k) => { el.style.opacity = 1 - k; }).then(() => { el.remove(); done(how); }); }; set(() => ends(null));
+  const keeps = () => { if (f === document.activeElement) f.blur(); if (!open) return; const name = nameable(f.value); if (!name) { ui.sound('ui_tick', { gain: 0.35, rate: 0.7 }); says(T.short); f.focus(); return; } profile.rename(name, kept.face); ui.sound('ui_confirm', { gain: 0.5 }); ui.buzz([10, 40, 22]); ends(true); }, press = make('div', 'ways3', flat ? `left:${left}px;right:auto;width:${wide}px;bottom:${foot}px` : `bottom:${foot}px`), each2 = back ? Math.min(168, (Math.min(ui.vw, 400) - 50) / 2) : 210;
+  if (back) press.append(plate(ui, texts.DAILY.back, () => ends(false), { how: 'back', wide: each2 })); press.append(plate(ui, T.keep, keeps, { how: 'keep', main: true, wide: each2 })); el.append(press);
+  const go = (n) => { const free_ = list.filter((id) => free(profile, id)), i = clamp(free_.indexOf(kept.face) + n, 0, free_.length - 1); takes(free_[i]); s.to(Math.floor(i / cols) * step - boxed.clientHeight / 2 + step / 2); };
+  host.keys = { ok: keeps, no: back ? () => ends(false) : null, left: () => go(-1), right: () => go(1) }; host.refit = () => { if (el.writes) { turns = true; return; } ends('again'); };          // the keyboard of the phone takes half of the screen: that is no reason to lay it out again
+  el.style.opacity = 0; clock.run(ui.still || turned ? 0.02 : 0.45, (k) => { if (open) el.style.opacity = k; }); return over;
+}

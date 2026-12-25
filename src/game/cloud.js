@@ -6,11 +6,15 @@ import { CLOUD } from '../data/cloud.js';
 //   enter()  a window of Google opens: call it from a touch, once ready() has been kept.   leave()   on(fn)   sync()
 const KEY = 'the-veil-account', APART = 45;                                    // whose profile this phone holds, and whether he is signed in. Seconds between two visits
 const google = async (config) => {
-  const [app, auth, base] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore/lite')]), a = app.initializeApp(config), who = auth.getAuth(a), db = base.getFirestore(a), at = (uid) => base.doc(db, 'profiles', uid); await who.authStateReady();
+  const [app, auth, base] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore/lite')]), a = app.initializeApp(config), who = auth.getAuth(a), db = base.getFirestore(a), at = (uid) => base.doc(db, 'profiles', uid), runs = (day) => base.collection(db, 'roads', day, 'runs'); await who.authStateReady();
   return {
     get uid() { return who.currentUser?.uid || null; }, enter: () => auth.signInWithPopup(who, new auth.GoogleAuthProvider()).then((r) => r.user.uid), leave: () => auth.signOut(who),
     // fn(what is there, or null) -> what has to be there
     write: (uid, fn) => base.runTransaction(db, async (t) => { const d = await t.get(at(uid)); t.set(at(uid), { data: fn(d.exists() ? d.data().data : null), at: Date.now() }); }),
+    // The road of the day (roads.js).
+    rows: (day, n) => base.getDocs(base.query(runs(day), base.orderBy('m', 'desc'), base.limit(n))).then((s) => s.docs.map((d) => ({ ...d.data(), uid: d.id }))), row: (day, uid) => base.getDoc(base.doc(runs(day), uid)).then((d) => (d.exists() ? d.data() : null)),
+    above: (day, m) => base.getCount(base.query(runs(day), base.where('m', '>', m), base.limit(999))).then((s) => s.data().count),
+    begins: (day, uid, o) => base.setDoc(base.doc(runs(day), uid), { ...o, m: 0, n: 0, over: false, at: base.serverTimestamp() }), adds: (day, uid, o) => base.updateDoc(base.doc(runs(day), uid), o),
   };
 };
 const box = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };

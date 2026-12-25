@@ -207,7 +207,7 @@ export class Run {
   // The road of the day (src/data/daily.js): what the screen of those who sleep says about it. null for whoever is not alone.
   get today() { const { profile, net } = this.ctx, day = dayOf(); return !profile || net?.busy ? null : { day, who: whoOf(day), days: profile.p.days }; }
   // What there is of it so far is written down as he goes: whoever leaves it has had his try.
-  counts(won = false) { const { ctx: { profile } } = this; if (!this.day || !profile) return; profile.tries(this.day, { m: this.tally.walked, n: this.kills, p: this.node?.place, won }); profile.save(); }
+  counts(won = false, over = won) { const { ctx: { profile, ui } } = this; if (!this.day || !profile) return; profile.tries(this.day, { m: this.tally.walked, n: this.kills, p: this.node?.place, won }); profile.save(); ui.roads?.tells(this.day, { m: this.tally.walked, n: this.kills, over }); }
   // What the White Lady can be asked tonight (src/ui/graces.js). null: he has never fallen, or there is nothing he could take and nothing he could swear.
   get offers() {
     const { profile, net } = this.ctx, alone = !net?.busy; if (!profile?.sum('deaths')) return null; const bank = held(profile), oaths = offered(profile, !alone), all = GRACES.filter((id) => alone || !WAYS[id].alone); if (!oaths.length && !all.some((id) => opened(profile, id) && WAYS[id].price <= bank)) return null;

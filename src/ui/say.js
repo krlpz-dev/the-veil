@@ -1,7 +1,7 @@
 import { grid, maskInk } from './press.js';
 
 // The size, in css px, at which one pixel of the blackletter is so many whole pixels of the screen, the nearest to what is wished: its letters are only sharp there.
-const EM = 21, WISH = 24, sharp = (wish) => (EM * Math.max(1, Math.round((wish / EM) * grid.dpr))) / grid.dpr;
+const EM = 21, WISH = 24; export const sharp = (wish) => (EM * Math.max(1, Math.round((wish / EM) * grid.dpr))) / grid.dpr;
 
 // A sentence in ink: the words come one after the other, dot by dot, and the letters stay sharp.
 //   gothic in cls     in the blackletter of the names of his skills: whatever is said low on the screen.   size: css px, about

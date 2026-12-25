@@ -6194,11 +6194,11 @@
     },
     "daily_1": {
       "name": "Le chemin de tous",
-      "line": "Tenter la route du jour"
+      "line": "Tenter le chemin du jour"
     },
     "daily_7": {
       "name": "Sept matins",
-      "line": "Tenter {n} routes du jour"
+      "line": "Tenter {n} chemins du jour"
     }
   },
   "BOOK": {
@@ -7459,12 +7459,63 @@
     "against": "« {name} » l’interdit."
   },
   "DAILY": {
-    "title": "Route du jour",
-    "once": "La même pour tous, en un seul essai.",
-    "done": "Vous l’avez tentée aujourd’hui.",
-    "kill": "victime",
-    "kills": "victimes",
+    "title": "Chemin du jour",
+    "once": "Découvrez le chemin du jour. Vous n’avez qu’un seul essai pour entrer au classement mondial.",
+    "done": "Vous avez tenté le chemin du jour. Un autre vous attend demain.",
+    "board": "Classement mondial",
+    "far": "Distance",
+    "fell": "Victimes",
+    "first": "Personne n’est encore parti.",
+    "lost": "Classement injoignable. Il faut une connexion à Internet.",
+    "sign": "Connectez-vous pour partir.",
+    "busy": "Un instant…",
+    "leave": "Partir",
     "back": "Revenir",
-    "leave": "Partir"
+    "names": [
+      "Le Chemin des Cendres",
+      "La Route des Pendus",
+      "Le Sentier des Aveugles",
+      "La Route du Gibet",
+      "Le Chemin des Os",
+      "La Route des Veuves",
+      "Le Chemin de la Cloche",
+      "La Route des Corbeaux",
+      "Le Sentier du Fossoyeur",
+      "La Route des Absents",
+      "Le Chemin des Cierges",
+      "La Route du Linceul",
+      "Le Chemin des Loups",
+      "La Route des Lépreux",
+      "Le Sentier de la Boue",
+      "La Route des Innocents",
+      "Le Chemin des Moines",
+      "La Route du Bourreau",
+      "Le Chemin des Noyés",
+      "La Route des Charrettes",
+      "Le Sentier des Ronces",
+      "La Route de la Faim",
+      "Le Chemin des Tombes",
+      "La Route des Ombres",
+      "Le Chemin du Glas",
+      "La Route des Mendiants",
+      "Le Sentier de la Louve",
+      "La Route des Croix",
+      "Le Chemin de la Fièvre",
+      "La Route des Murmures",
+      "Le Chemin du Dernier Feu",
+      "La Route des Écorchés",
+      "Le Sentier du Gisant",
+      "La Route de l’Hiver",
+      "Le Chemin des Damnés",
+      "La Route du Puits",
+      "Le Chemin des Fous"
+    ]
+  },
+  "PERSONA": {
+    "name": "Votre nom",
+    "keep": "Valider",
+    "short": "Il faut au moins deux lettres.",
+    "waits": "Il faut d’abord avoir vu cette scène dans le jeu.",
+    "face": "Image de profil"
   }
 }
