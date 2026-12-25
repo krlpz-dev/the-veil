@@ -415,7 +415,7 @@ export class Player {
   // What one body takes from a tool nobody made for that: once per blow, twice as much for what is hard.
   costs({ target, weapon }) { const s = this.strike; if (!s || !target.alive || s.worn?.has(target)) return 0; return weapon || target.body?.asset?.flesh === 'black' ? 2 : 1; }
   tire(t, n, contact, r) {
-    const s = this.strike; if (s) (s.worn ||= new Set()).add(contact.target); t.left = (t.left ?? this.weaponDef.lasts) - n * (this.ctx.growth?.self?.wears ?? 1);
+    const s = this.strike; if (s) (s.worn ||= new Set()).add(contact.target); t.left = (t.left ?? this.weaponDef.lasts) - (this.ctx.run?.oaths?.spares ? 0 : n) * (this.ctx.growth?.self?.wears ?? 1);
     if (t.left <= 0) this.crack(t, contact, r); else if (t.left <= WORN) this.ctx.bus.emit('worn', { hero: this, id: t.id, left: t.left, point: contact.point });
   }
   // It gives way on the one it has just opened, and stays in it. The arms finish their movement with what is left.

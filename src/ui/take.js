@@ -108,7 +108,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   // One after the other, as long as there is room.
   async function keepsAll() { for (const o of all) { if (over) return; if (o.state !== 'here') continue; keeps(o); if (o.state === 'here') return; await clock.wait(FLASH + GO + 0.06); } }
   // No room. It stays where it is, and his bag shows that it is full.
-  function refuses(o) { o.state = 'here'; o.no = 0.42; ui.buzz([6, 40, 6]); bag.bump(-0.5); ui.sound('ui_tick', { gain: 0.6, rate: 0.6 }); tell(o.t, T.bag); }
+  function refuses(o) { o.state = 'here'; o.no = 0.42; ui.buzz([6, 40, 6]); bag.bump(-0.5); ui.sound('ui_tick', { gain: 0.6, rate: 0.6 }); tell(o.t, ui.who?.sworn?.(o.t) || T.bag); }
   function throws(o, v = 0) {
     if (over || !['here', 'held'].includes(o.state)) return; o.state = 'up'; o.t0 = 0; o.x0 = o.px; o.y0 = o.py; o.v = Math.max(1050, -v * 1000); o.spin = (o.vx || (Math.random() - 0.5) * 60) > 0 ? 50 : -50; hide(o); ui.buzz(8); ui.audio?.stuff?.('cloth', { dur: 0.22, gain: 0.34, rate: 1.9 }); if (one) tell(null); leave(o.t);
   }

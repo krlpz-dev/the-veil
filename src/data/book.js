@@ -15,6 +15,7 @@ import { ITEMS, LAID, PIECES, TRINKETS, VESSELS } from './items.js';
 import { BONES, LIT, SPELLS } from './spells.js';
 import { CARDS } from './cards.js';
 import { ALL as SLEEPERS } from './survivors.js';
+import { OATHS } from './oaths.js';
 
 const { BOOK } = T, scenes = Object.keys(T.BOOK.places);
 // Who is met on the road and has no entry in meets.js.
@@ -30,6 +31,8 @@ export const CHAPTERS = [
   { id: 'erudits', of: 'place', big: true, list: list('erudits', scenes.filter((k) => k.startsWith('erudits_')), (k) => ({ name: BOOK.places[k], line: k === 'erudits_' + LIT ? T.SPELLS[LIT].line : '' }), (k) => ({ art: 'place_' + k })) },
   // Whoever gets up at the beginning of a life (survivors.js). One reads there what each of them waits for.
   { id: 'survivors', of: 'survivor', big: true, list: list('survivors', SLEEPERS, (k) => { const { name, gift, lack } = T.SURVIVORS[k]; return { name, line: gift, effect: lack }; }, () => ({ who: true })) },
+  // The words he can give before he leaves (oaths.js). A seal is his when he has kept one as far as the end.
+  { id: 'oaths', of: 'oath', big: true, list: list('oaths', Object.keys(OATHS), (k) => T.OATHS[k], (k) => ({ sworn: true, art: OATHS[k].art })) },
   { id: 'people', of: 'person', big: true, list: [...list('people', Object.keys(MEETS), (k) => T.VOICES[k] || T.ENCOUNTERS[k], (k) => ({ art: 'person_' + k })), ...list('people', ROAD, (k) => BOOK.people[k], (k) => ({ art: 'person_' + k }))] },
   { id: 'foes', of: 'foe', big: true, list: list('foes', FOES.filter((k) => !BOSSES.includes(k)), (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },
   { id: 'beasts', of: 'foe', big: true, list: list('beasts', BEASTS, (k) => BOOK.foes[k], (k) => ({ art: 'foe_' + k })) },

@@ -10,6 +10,8 @@ import { copy, engraved, engraving, ink, picture } from './fine.js';
 import { official } from './gate.js';
 import { engravedMan, wearing } from './effigy.js';
 import { SURVIVORS } from '../data/survivors.js';
+import { OATHS } from '../data/oaths.js';
+import { seal } from './oaths.js';
 import { bodies } from '../game/bodies.js';
 import { loadMeta } from '../game/meta.js';
 import { Mark, Sign24 } from './marks.js';
@@ -82,7 +84,7 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   const button = (el_, fn, label) => { el_.type = 'button'; if (label) el_.setAttribute('aria-label', label); el_.onlit = (on) => el_.classList.toggle('lit', on); ui.tap(el_, () => { if (!drag?.far && !near && !over) fn(); }, { sound: null }); return el_; };
 
   // ---- the pages: what is on each, and how it is drawn when one comes to it
-  const PARTS = { me: 'me', table: 'table', people: 'people', survivors: 'people', past: 'people', foes: 'foes', beasts: 'foes', bosses: 'foes', arms: 'arms', gear: 'arms', relics: 'relics', jewels: 'relics', items: 'relics', spells: 'spells', bones: 'spells', cards: 'spells', feats: 'feats' }, partOf = (id) => PARTS[id] || (id.startsWith('kin ') ? 'feats' : 'places');
+  const PARTS = { me: 'me', table: 'table', people: 'people', survivors: 'people', past: 'people', oaths: 'feats', foes: 'foes', beasts: 'foes', bosses: 'foes', arms: 'arms', gear: 'arms', relics: 'relics', jewels: 'relics', items: 'relics', spells: 'spells', bones: 'spells', cards: 'spells', feats: 'feats' }, partOf = (id) => PARTS[id] || (id.startsWith('kin ') ? 'feats' : 'places');
   const pages = [], part_ = [], where = {}, add = (id, draw) => { where[id] ??= pages.length; pages.push(draw); part_.push(partOf(id)); }, chunk = (list, n) => { const out = []; n = Math.max(1, n); for (let i = 0; i < list.length; i += n) out.push(list.slice(i, i + n)); return out; };
   const { past } = profile.p, laid = new Map(past.length ? bodies(loadMeta()).map((b) => [b.t, b]) : []);
   add('me', me); const HIGH = tight ? 33 : 35.5, lines = Math.floor(ch / HIGH), rows = [...CHAPTERS.map((c) => [T.chapters[c.id], c.id, () => [profile.written(c.id), c.list.length], () => profile.p.fresh.some((k) => k.startsWith(c.id + '.'))])]; if (past.length) rows.splice(rows.findIndex((r) => r[1] === 'survivors') + 1, 0, [T.past.title, 'past', () => [past.length]]); const kins = KINS, byKin = Object.fromEntries(kins.map((k) => [k, Object.keys(FEATS).filter((id) => FEATS[id].kin === k)]));
@@ -122,7 +124,7 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
     const S = T.stats, P = T.past, b = laid.get(o.t), foe = T.foes[o.by]?.name, kind = { held: 'weapon' }, at_ = { who: o.who, ...Object.fromEntries(Object.entries(o.on).map(([k, id]) => [k, { kind: kind[k] || 'wear', id }])) };
     const state = o.back ? P.back : b ? (b.void ? P.taken : P.lies) : P.lost, rows = [[P.land, T.places[o.land]], ...(o.won ? [] : [[P.by, foe]]), [P.arm, texts.WEAPONS[o.on.held]?.name], [S.walked, metres(o.m)], [S.time, clockOf(o.s)], [S.kills, o.n], [P.body, o.won ? P.won : state]].filter(([, v]) => v !== undefined && v !== null);
     top(leaf, texts.SURVIVORS[o.who]?.name || T.nameless, texts.fill(o.won ? P.end : P.date, { date: day(ui, o.t) })); const high = flat ? Math.min(34, ch / rows.length) : tight ? 29 : 33, room = flat ? ch - 6 : ch - rows.length * high - 20, w = Math.min(flat ? cw * 0.42 : cw - 24, room / 1.25), h = w * 1.25, x = flat ? PAD + 6 : PAD + (cw - w) / 2, art = make('div', 'cell5 past5', `left:${x}px;top:${HEAD + 4}px;width:${w}px;height:${h}px`), in_ = make('div', 'art5', `height:${h}px`), left = flat ? x + w + 20 : PAD + 8;
-    art.append(in_); leaf.append(art); engravedMan(ui, `past ${o.t}`, at_).then((a) => { const c = copy(a, w, h); Object.assign(c.style, { width: `${w}px`, height: `${h}px`, objectFit: 'cover' }); in_.append(c); });
+    art.append(in_); leaf.append(art); engravedMan(ui, `past ${o.t}`, at_).then((a) => { const c = copy(a, w, h); Object.assign(c.style, { width: `${w}px`, height: `${h}px`, objectFit: 'cover' }); in_.append(c); if (o.vows?.length) { const row = make('div', 'vows5'); in_.append(row); const n = Math.min(w / 6, 44); Promise.all(o.vows.filter((id) => OATHS[id]).map((id) => seal(ui, id, n))).then((l) => row.append(...l.map((q) => q.set(1.3).el))); } });
     const box = make('div', 'rows5', `left:${left}px;width:${W - RIGHT - 8 - left}px;top:${flat ? HEAD + (ch - rows.length * high) / 2 : HEAD + h + 18}px`); for (const [a, v] of rows) { const row = make('div', 'row5', `height:${high}px;font-size:${flat ? 15.5 : tight ? 17 : 19}px`); row.append(make('span', '', '', a), make('i'), make('b', '', '', String(v))); if (String(v).length + a.length > (flat ? 17 : 34)) row.style.fontSize = flat ? '13.5px' : '16px'; box.append(row); } leaf.append(box); return [];
   }
   // One thing: its picture and its name, or the ink over both.
@@ -141,7 +143,7 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   async function looks(c, e, of, b, art) {
     if (near) return; const token = (near = {}), r = art.getBoundingClientRect(), R = el.getBoundingClientRect(), t = e.T, had = profile.state(e) === 'found', n = c.of === 'foe' ? profile.sum('kill.' + e.id) : 0; ui.sound('page_touch', { gain: 0.35, rate: 1.2 }); ui.buzz(6);
     const a = await pictureOf(ui, e, of); if (over) return; const big = c.of !== 'thing' && c.of !== 'spell';
-    const n_ = await closer(ui, el, { art: copy(a, 100, 100), from: { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height }, lying: a.width > a.height * 1.6 && !big, name: t.name, rare: rankless(c.id, e), lines: [[t.line || '', ''], [t.effect || t.effects?.[0] || '', 'effect'], [n ? `${T.fallen} : ${n}` : '', 'note'], [had ? texts.fill(c.of === 'survivor' ? texts.SURVIVORS.woke : T.found, { date: day(ui, profile.p.found[e.key]) }) : c.of === 'survivor' ? waits(e.id) : T.appeared, 'note']], ways: [], back: () => { near = null; } }); if (near === token) near = n_;
+    const n_ = await closer(ui, el, { art: copy(a, 100, 100), from: { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height }, lying: a.width > a.height * 1.6 && !big, name: t.name, rare: rankless(c.id, e), lines: [[t.line || '', ''], [t.effect || t.effects?.[0] || '', 'effect'], [n ? `${T.fallen} : ${n}` : '', 'note'], [had ? texts.fill(c.of === 'survivor' ? texts.SURVIVORS.woke : c.of === 'oath' ? texts.OATHS.kept : T.found, { date: day(ui, profile.p.found[e.key]) }) : c.of === 'survivor' ? waits(e.id) : c.of === 'oath' ? texts.OATHS.open : T.appeared, 'note']], ways: [], back: () => { near = null; } }); if (near === token) near = n_;
   }
   function deed(leaf, id, y) {
     const f = FEATS[id], t = texts.FEATS[id], at_ = profile.p.done[id], [v, n] = profile.along(id), row = make('div', 'deed5' + (at_ ? '' : ' not5'), `left:${PAD}px;width:${cw}px;top:${y}px`), m = new Mark(f.icon, { base: ui.base }).set(1, !at_), box = make('div', '', 'flex:none;width:62px;height:62px'), say = make('div'); box.append(m.canvas);

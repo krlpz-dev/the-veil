@@ -180,6 +180,24 @@ const CSS = `
 .veil .sleeper .word{align-self:flex-start;margin-left:-3px}
 .veil .sleeper .ink{margin:0;align-self:flex-start;text-align:left;font-size:19px;line-height:1.22}
 .veil .sleeper .lack{color:#8ba497}
+.veil .sleeper .close{gap:4px}
+.veil .sleeper .close .ink{font-size:16.5px;line-height:1.16}
+.veil .swears{position:absolute;display:flex;align-items:center;justify-content:center;gap:12px}
+.veil .swears.flat{flex-direction:row}
+.veil .swears .plate3{height:50px}
+.veil .swears.flat .plate3{height:42px}
+.veil .swears .had{display:flex;gap:4px}
+.veil .vows{position:absolute;inset:0;background:#0c0d0d}
+.veil .vow{position:absolute;display:flex;align-items:center;gap:16px;padding:0;text-align:left;color:#7f8c82;touch-action:manipulation}
+.veil .vow>.dots{flex:none}
+.veil .vow .words{flex:1;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.veil .vow .word{align-self:flex-start;margin-left:-3px}
+.veil .vow .ink{margin:0;text-align:left;font-size:18px;line-height:1.2}
+.veil .vow.sworn{color:#cfc6ae}
+.veil .vow.tall{flex-direction:column;gap:8px;text-align:center}
+.veil .vow.tall .words{flex:none;align-items:center}
+.veil .vow.tall .word{align-self:center;margin:0}
+.veil .vow.tall .ink{text-align:center;font-size:15.5px}
 .veil.flat .sleeper .ink{font-size:17px}
 .veil .card{position:absolute;padding:0;text-align:left;color:#cfc6ae;will-change:transform,opacity}
 .veil .card:not(.rare){z-index:1}
@@ -223,6 +241,7 @@ const CSS = `
 .veil .cell5 .name5{position:absolute;left:-7px;right:-7px;bottom:0;display:flex;justify-content:center;text-align:center;text-wrap:balance;font-size:17px;line-height:1.08}
 .veil .nails5{position:absolute;left:0;right:0;bottom:45px}
 .veil .cell5 .name5 canvas{margin-top:4px}
+.veil .vows5{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}
 .veil .rows5{position:absolute;display:flex;flex-direction:column}
 .veil .row5{display:flex;align-items:center;width:100%;padding:0;text-align:left;font-size:20px;font-variant-numeric:lining-nums;position:relative}
 .veil .row5 i{flex:1;margin:6px 9px 0;height:2px;background:repeating-linear-gradient(90deg,#4a4d44 0 1.5px,transparent 1.5px 6px);opacity:.75}

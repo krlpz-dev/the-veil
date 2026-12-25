@@ -6,10 +6,11 @@
 //   done               { kills_50: when }: the deeds
 //   sums               { device: { kills: 12 } }: what adds up, counted apart on each phone
 //   tops               { step: 5 }: the best of them
-//   past               the last lives, the newest first: { t: when it ended, who, land: 'foret_souche', by: who killed him, m, s, n: metres, seconds, how many he killed, on: { held, top, legs, cape }, won, back: when what he had was taken back }
+//   past               the last lives, the newest first: { t: when it ended, who, land: 'foret_souche', by: who killed him, m, s, n: metres, seconds, how many he killed, on: { held, top, legs, cape }, vows: what he had sworn, won, back: when what he had was taken back }
 import { FEATS } from '../data/feats.js';
 import { CHAPTERS, entry } from '../data/book.js';
 import { ALL as SLEEPERS, FIRST, near, wakes } from '../data/survivors.js';
+import { OPENS as SWEARS } from '../data/oaths.js';
 import { JEWELS } from '../data/jewels.js';
 import { loadMeta } from './meta.js';
 
@@ -20,7 +21,7 @@ const PAST = 30, WORD = /^[a-z_0-9]{1,32}$/i, word = (s) => (typeof s === 'strin
 // One of the lives he has had.
 function life(o) {
   o = group(o); const on = group(o.on); if (!num(o.t)) return null;
-  return { t: o.t, who: word(o.who) || FIRST, land: word(o.land), by: word(o.by), m: Math.round(num(o.m)), s: Math.round(num(o.s)), n: Math.round(num(o.n)), on: Object.fromEntries(['held', 'top', 'legs', 'cape'].filter((k) => word(on[k])).map((k) => [k, on[k]])), ...(o.won === true && { won: true }), ...(num(o.back) && { back: o.back }) };
+  return { t: o.t, who: word(o.who) || FIRST, land: word(o.land), by: word(o.by), m: Math.round(num(o.m)), s: Math.round(num(o.s)), n: Math.round(num(o.n)), on: Object.fromEntries(['held', 'top', 'legs', 'cape'].filter((k) => word(on[k])).map((k) => [k, on[k]])), ...(Array.isArray(o.vows) && o.vows.length && { vows: o.vows.filter(word).slice(0, 9) }), ...(o.won === true && { won: true }), ...(num(o.back) && { back: o.back }) };
 }
 const lives = (...l) => { const m = new Map(); for (const o of l.flat().map(life)) if (o) { const had = m.get(o.t); m.set(o.t, had?.back ? had : o); } return [...m.values()].sort((a, b) => b.t - a.t).slice(0, PAST); };
 const some = () => Math.random().toString(36).slice(2, 12).padEnd(10, '0');
@@ -68,7 +69,7 @@ export class Profile {
   // Can this jewel be found? It has to have appeared in the grimoire first: the deed it waits for is done, or it waits for none.
   opens(id) { const j = JEWELS[id]; return !j || !j.deed || this.has(j.deed); }
   // What a page looks like: 'found', 'seen' (it has appeared, he has not had it yet) or null (black).
-  state(e) { return this.knows(e.key) ? 'found' : (e.jewel && this.opens(e.id)) || e.who ? 'seen' : null; }
+  state(e) { return this.knows(e.key) ? 'found' : e.sworn ? (this.has(SWEARS) ? 'seen' : null) : (e.jewel && this.opens(e.id)) || e.who ? 'seen' : null; }
   sum(k) { return this.all[k] || 0; }
   top(k) { return this.p.tops[k] || 0; }
   written(chapter) { let n = 0; for (const c of CHAPTERS) if (!chapter || c.id === chapter) for (const e of c.list) if (this.p.found[e.key]) n++; return n; }

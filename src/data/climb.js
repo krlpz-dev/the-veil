@@ -2,8 +2,10 @@
 // 0 as far as CALM: that is where one learns. Then it never goes down, and it is about 1 when the end is near.
 import { clamp } from '../core/mathx.js';
 
-const CALM = 5, PLACE = 0.034, LAND = 0.055, MOST = 1.5;                          // places; what each place adds; what each country after the first one adds; no further than that
+const CALM = 5, PLACE = 0.034, LAND = 0.055, MOST = 1.5, STEEP = 0.06;                          // places; what each place adds; what each country after the first one adds; no further than that; what each place adds in the long night
 export const climbs = (place, lands = 0) => (place > CALM ? clamp(PLACE * (place - CALM) + LAND * lands, 0, MOST) : 0);
+// The same way for whoever has sworn to go through the long night (oaths.js): it begins at once, and it goes faster.
+export const longer = (place, climb) => clamp(climb + STEEP * place + (place > CALM ? PLACE * (CALM - place) : 0), 0, MOST);
 
 // What it is worth. Each of these for a climb of 1.
 //   life   one lasts longer: three plain blows where two were enough, never four      great   the same for those one meets face to face

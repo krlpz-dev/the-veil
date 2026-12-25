@@ -6,7 +6,7 @@ import { growing, timber, wooden } from './nooks.js';
 import { made } from '../data/rank.js';
 import { WEAPONS, lastsOf, makeOf } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
-import { UI, BODY, SURVIVORS } from '../data/texts.js';
+import { UI, BODY, SURVIVORS, OATHS } from '../data/texts.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
 import { SPELL, again, thing } from './things.js';
 import { SPELLS } from '../data/spells.js';
@@ -80,8 +80,9 @@ export class Marks {
   }
   // Somebody in particular has got up (src/data/survivors.js): what is in there was his. Always the same for one life, whether he has just been chosen or comes back to it.
   packs() {
+    const { oaths } = this.run; if (oaths.has('armure') && this.first) this.first.items = this.first.items.filter((t) => !oaths.forbids(t));
     const { run, ctx: { growth, hero, kit } } = this, { self, who } = growth, had = who && belongings(makeRng(hash(run.seed, 911, run.salt || 0)), who); if (!had || !this.first) return;
-    this.first.items = had; if (self.coins) this.first.coins = self.coins; kit.clothes?.({ ...hero.look, ...Object.fromEntries(had.filter((t) => t.kind === 'wear').map((t) => [this.on(t), t.id])) })?.catch?.(() => {});
+    this.first.items = had.filter((t) => !oaths.forbids(t)); if (self.coins) this.first.coins = self.coins; kit.clothes?.({ ...hero.look, ...Object.fromEntries(had.filter((t) => t.kind === 'wear').map((t) => [this.on(t), t.id])) })?.catch?.(() => {});
   }
   on(t) { return ON.find((p) => this.ctx.things.fits(t)[0] === p); }
   // It is shut, and one of them has something that could open it (meets.js). What is in it is only known when it opens.
@@ -375,6 +376,7 @@ export class Marks {
 
   // ---- the page -----------------------------------------------------------------------------------------------------
   *page(m) {
+    if (this.run.oaths.has('page')) { this.run.lines.say(OATHS.refuses, 2.6, 'low', 4); return; }
     if (this.ctx.growth?.self.refuses === 'page') { this.run.lines.say(SURVIVORS.refuses, 2.6, 'low', 4); return; }
     if (!m.page.spent && !this.reaches(m.key)) return;
     const { hero, ui, audio, stage } = this.ctx, run = this.run;

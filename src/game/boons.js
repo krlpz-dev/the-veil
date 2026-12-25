@@ -44,7 +44,7 @@ export class Boons {
     this.crossed = (build.spawns || []).some((s) => !s.still); this.covers();
   }
   // His lips are sewn: this one stays where it is. Herbs he can still lay on a wound (player.js).
-  refuses(t) { return this.sewn > 0 && ITEMS[t?.id]?.how === 'drink'; }
+  refuses(t) { return !!this.run.oaths?.bars(t) || this.sewn > 0 && ITEMS[t?.id]?.how === 'drink'; }
   // He has laid somebody down.
   lays() { if (this.wake) this.ctx.growth.give(BACK); }
   step(dt) { if (this.warm > 0) this.ctx.growth.give(WARMTH * dt); if (this.covered && this.work?.over) this.covered = false; }

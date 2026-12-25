@@ -88,7 +88,7 @@ export class UI {
   title(o) { return this.guard(title(this, o), undefined).then((how) => { this.warm(); return how; }); }
   tale(again) { return this.guard(tale(this, again), undefined); }
   // Three of them sleep there, one gets up: sleepers.js.
-  sleepers(l) { return this.guard(sleepers(this, l), null); }
+  sleepers(l, o) { return this.guard(sleepers(this, l, o), null); }
   take(o) { return this.guard(take(this, o), null); }
   // The last piece of something: join.js.
   joins(o) { return this.guard(joins(this, o), null); }

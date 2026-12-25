@@ -5483,6 +5483,34 @@
     "park_cup": {
       "name": "La coupe",
       "line": "Sortir du labyrinthe avec la coupe."
+    },
+    "oath_page": {
+      "name": "Yeux fermés",
+      "line": "Finissez une partie sans lire de page noire, après l’avoir juré."
+    },
+    "oath_armure": {
+      "name": "En chemise",
+      "line": "Finissez une partie sans armure, après l’avoir juré."
+    },
+    "oath_arme": {
+      "name": "La même lame",
+      "line": "Finissez une partie avec une seule arme, après l’avoir juré."
+    },
+    "oath_remede": {
+      "name": "Rien que le feu",
+      "line": "Finissez une partie sans remède, après l’avoir juré."
+    },
+    "oath_nuit": {
+      "name": "Nuit longue",
+      "line": "Finissez une partie dans la nuit longue."
+    },
+    "oath_3": {
+      "name": "Trois serments",
+      "line": "Tenez {n} serments dans la même partie."
+    },
+    "oath_5": {
+      "name": "Homme de parole",
+      "line": "Tenez {n} serments dans la même partie."
     }
   },
   "BOOK": {
@@ -5759,9 +5787,11 @@
       "erudits": "La flamme",
       "camp": "Le dernier camp",
       "domaine": "Le domaine",
-      "survivors": "Survivants"
+      "survivors": "Survivants",
+      "oaths": "Serments"
     },
     "kins": {
+      "oaths": "Serments",
       "combat": "Combat",
       "blows": "Coups et blessures",
       "arms": "Armes",
@@ -6185,5 +6215,32 @@
     "refuses": "Il refuse de lire cette page.",
     "opened": "Survivant réveillé",
     "woke": "Réveillé le {date}"
+  },
+  "OATHS": {
+    "title": "Serments",
+    "back": "Revenir",
+    "refuses": "Votre serment vous l’interdit.",
+    "kept": "Tenu le {date}",
+    "open": "Un serment se tient jusqu’à la fin.",
+    "page": {
+      "name": "Sans page",
+      "line": "Vous ne lisez aucune page noire."
+    },
+    "armure": {
+      "name": "Sans armure",
+      "line": "Vous ne portez que des habits légers."
+    },
+    "arme": {
+      "name": "Une seule arme",
+      "line": "Vous gardez votre première arme, qui ne casse pas."
+    },
+    "remede": {
+      "name": "Sans remède",
+      "line": "Seuls les feux de camp vous soignent."
+    },
+    "nuit": {
+      "name": "La nuit longue",
+      "line": "Les ennemis sont plus forts dès le départ."
+    }
   }
 }

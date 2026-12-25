@@ -5690,6 +5690,34 @@
     "park_cup": {
       "name": "The Cup",
       "line": "Leave the maze with the cup."
+    },
+    "oath_page": {
+      "name": "Eyes shut",
+      "line": "Finish a run without reading a black page, having sworn it."
+    },
+    "oath_armure": {
+      "name": "In a shirt",
+      "line": "Finish a run without armour, having sworn it."
+    },
+    "oath_arme": {
+      "name": "The same blade",
+      "line": "Finish a run with a single weapon, having sworn it."
+    },
+    "oath_remede": {
+      "name": "Fire alone",
+      "line": "Finish a run without a remedy, having sworn it."
+    },
+    "oath_nuit": {
+      "name": "Long night",
+      "line": "Finish a run in the long night."
+    },
+    "oath_3": {
+      "name": "Three oaths",
+      "line": "Keep {n} oaths in the same run."
+    },
+    "oath_5": {
+      "name": "A man of his word",
+      "line": "Keep {n} oaths in the same run."
     }
   },
   "BOOK": {
@@ -5966,9 +5994,11 @@
       "erudits": "The Flame",
       "camp": "The Last Camp",
       "domaine": "The Domain",
-      "survivors": "Survivors"
+      "survivors": "Survivors",
+      "oaths": "Oaths"
     },
     "kins": {
+      "oaths": "Oaths",
       "combat": "Combat",
       "blows": "Blows and Wounds",
       "arms": "Weapons",
@@ -6392,5 +6422,32 @@
     "refuses": "He refuses to read this page.",
     "opened": "Survivor awake",
     "woke": "Awake since {date}"
+  },
+  "OATHS": {
+    "title": "Oaths",
+    "back": "Back",
+    "refuses": "Your oath forbids it.",
+    "kept": "Kept on {date}",
+    "open": "An oath is kept to the very end.",
+    "page": {
+      "name": "No page",
+      "line": "You read no black page."
+    },
+    "armure": {
+      "name": "No armour",
+      "line": "You wear only light clothes."
+    },
+    "arme": {
+      "name": "One weapon",
+      "line": "You keep your first weapon, and it does not break."
+    },
+    "remede": {
+      "name": "No remedy",
+      "line": "Only campfires heal you."
+    },
+    "nuit": {
+      "name": "The long night",
+      "line": "Enemies are stronger from the start."
+    }
   }
 }

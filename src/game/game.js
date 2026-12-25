@@ -3,7 +3,7 @@ import { roadOf } from '../data/seldom.js';
 import { VIEWS } from '../data/views.js';
 import { bus } from '../core/bus.js';
 import * as texts from '../data/texts.js';
-import { BODY } from '../data/texts.js';
+import { BODY, OATHS } from '../data/texts.js';
 import { wordsOf } from '../ui/stuff.js';
 import { makeRng } from '../core/rng.js';
 import { clamp, damp, lerp } from '../core/mathx.js';
@@ -66,7 +66,9 @@ export class Game {
       things: ctx.things, growth: ctx.growth, get luck() { return g.run?.boons.luck || 0; }, magic: ctx.magic,
       get light() { return clamp(ctx.hero.light); }, get most() { return clamp(ctx.relics.maxLight); },
       // What is open on him, and what takes care of it: wounds.js.
-      wounds: ctx.wounds.list, heals: (t) => ctx.wounds.heals(t), treat: (t, o) => (!o && g.run.boons.refuses(t) ? false : ctx.wounds.treats(t, o)), refuses: (t) => !!g.run?.boons.refuses(t),
+      wounds: ctx.wounds.list, heals: (t) => ctx.wounds.heals(t), treat: (t, o) => ((!o && g.run.boons.refuses(t)) || g.run.oaths.bars(t) ? false : ctx.wounds.treats(t, o)), refuses: (t) => !!g.run?.boons.refuses(t),
+      // Why not: he has given his word (oaths.js). null: for another reason.
+      sworn: (t) => (g.run?.oaths.forbids(t) || g.run?.oaths.bars(t) ? OATHS.refuses : null), get oaths() { return g.run?.oaths.sworn || []; },
       // The others do not stop while he looks at himself, or chooses.
       get together() { return !!ctx.net?.busy; },
       // Something he has not looked at yet.
@@ -80,7 +82,7 @@ export class Game {
       use: (place) => {
         const h = ctx.hero, t = ctx.things.get(place), type = t?.kind === 'spell' || t?.kind === 'bone' ? 'cast' : 'use'; if (!t || !g.run.playing || g.paused || !h.alive || h.phase === 'use' || h.phase === 'cast') return false;
         if (t.kind === 'fire') return g.run.fires.lays(t);
-        if (type === 'use' && g.run.boons.refuses(t)) { g.run.lines.say(BODY.sewn.name, 2, 'low', 4); return false; }
+        if (type === 'use' && g.run.boons.refuses(t)) { g.run.lines.say(g.run.oaths.bars(t) ? OATHS.refuses : BODY.sewn.name, 2, 'low', 4); return false; }
         h.command({ type, place }); return h.want === type && (type === 'use' || ctx.magic.ready(t));
       },
       // Asked for while he looks at what he carries: he does it as soon as he has closed his bag.

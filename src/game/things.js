@@ -84,14 +84,15 @@ export class Things {
   mends() { let n = 0; for (const p of PLACES) if (lastsOf(this.at[p]) && this.at[p].left !== undefined) { delete this.at[p].left; n++; } return n; }
 
   weigh(t) { return weightOf(t); }
-  fits(t) { return fits(t); }
+  // forbids(t): what he has sworn not to wear can only lie in his bag, and what he has sworn not to hold he leaves (oaths.js).
+  fits(t) { const l = fits(t); return !this.forbids?.(t) ? l : t.kind === 'weapon' ? [] : l.filter((p) => BAG.includes(p)); }
   // Whether a thing can lie there, whatever is there now.
-  may(t, p) { return fits(t).includes(p); }
+  may(t, p) { return this.fits(t).includes(p); }
 
   // What he can do with something: have it on him or in his hands (equip), or put it away (stow). Gives back the place it would go to.
   // null: it is already so, or it is not made for that. '': it could, and there is no room. false: his hands would be empty.
   goes(t, how) {
-    if (t.kind === 'spell') return null; if (t === this.at.held && !this.at.rest && how !== 'equip') return false; const at = this.where(t), arm = t.kind === 'weapon', all = fits(t), away = arm ? ['rest'] : all.filter((p) => BAG.includes(p)), on = all.filter((p) => !away.includes(p)), free = (list) => list.find((p) => !this.at[p]);
+    if (t.kind === 'spell') return null; if (t === this.at.held && !this.at.rest && how !== 'equip') return false; const at = this.where(t), arm = t.kind === 'weapon', all = this.fits(t), away = arm ? ['rest'] : all.filter((p) => BAG.includes(p)), on = all.filter((p) => !away.includes(p)), free = (list) => list.find((p) => !this.at[p]);
     if (how === 'equip') return on.includes(at) ? null : free(on) || on[0] || null;
     return away.includes(at) ? null : free(away) || (arm ? 'rest' : '');
   }
@@ -105,7 +106,7 @@ export class Things {
   move(a, b) {
     const t = this.at[a], u = this.at[b]; if (!t || a === b || !this.may(t, b)) return false;
     const next = { ...this.at, [a]: null, [b]: t };
-    if (u) { const to = this.may(u, a) ? a : fits(u).find((p) => p !== b && !next[p]); if (!to) return false; next[to] = u; }
+    if (u) { const to = this.may(u, a) ? a : this.fits(u).find((p) => p !== b && !next[p]); if (!to) return false; next[to] = u; }
     if (!next.held && this.at.held) { if (!next.rest || next.rest === t) return false; next.held = next.rest; next.rest = null; }
     this.at = next; this.act(); this.ctx.bus.emit('things', { thing: t, place: b }); return true;
   }
@@ -114,11 +115,12 @@ export class Things {
   // for a third: the same one less well made, or a tool nobody made for this if he has one, else the one on his back. A black cape stays on him until he takes it off himself, and never goes on him by itself. Nothing that comes out of the Void takes the place of what he has on. null: he has no room left.
   finds(t) {
     const all = this.whole(t); if (all) return { place: QUICK.find((p) => !this.at[p]) || this.where(all.of[0]), out: null, all };
+    if (t.kind === 'weapon' && this.forbids?.(t)) return null;
     if (t.kind === 'weapon') { const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor, less = [rest, held].find((q) => q && q.id === t.id && makeOf(q) < makeOf(t)); return { place: 'held', out: held && rest ? less || (tool(rest) || !tool(held) ? rest : held) : null }; }
-    const place = fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && this.at[on]; return { place: his && !his.black && !voidOf(t.id) && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
+    const place = this.fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && !this.forbids?.(t) && this.at[on]; return { place: his && !his.black && !voidOf(t.id) && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
   }
   // What he has now where this one would go, to compare the two. null: nothing like it.
-  beside(t) { const p = t.kind === 'weapon' ? 'held' : t.kind === 'wear' ? GEAR[t.id].on : fits(t).find((q) => this.at[q] && !/^(bag|quick)/.test(q)), o = p && this.at[p]; return o && o !== t && o.kind === t.kind ? o : null; }
+  beside(t) { const p = t.kind === 'weapon' ? 'held' : t.kind === 'wear' ? GEAR[t.id].on : this.fits(t).find((q) => this.at[q] && !/^(bag|quick)/.test(q)), o = p && this.at[p]; return o && o !== t && o.kind === t.kind ? o : null; }
   // The last piece of something: { id, of }, what they make together and the others, where they lie. null: something is still missing.
   whole(t) { if (t.kind !== 'piece') return null; for (const id in LAID) { const l = LAID[id].of, of = l.filter((q) => q !== t.id).map((q) => this.of(q)); if (l.includes(t.id) && of.every(Boolean)) return { id, of }; } return null; }
   // Everything it takes to brew this, as it lies on him: the things themselves. null: something is still missing.
