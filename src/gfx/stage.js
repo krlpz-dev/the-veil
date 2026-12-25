@@ -11,6 +11,7 @@ import { Ground, Decals as FlatPaint, Abyss } from './ground.js';
 import { Masonry } from './masonry.js';
 import { Crag } from './crag.js';
 import { Lake } from './lake.js';
+import { Molten } from './molten.js';
 import { Pen } from './pen.js';
 import { Prints } from './fx/prints.js';
 import { Sprites, HIDE_GLSL } from './sprites.js';
@@ -54,9 +55,9 @@ export class Stage {
     this.decals = new Blood(this); this.eye = new Eye(this); this.gaze = new Gaze(this);
     this.lights.gaze = this.gaze.light || { pos: new Vector3(0, 2.7, 0), aim: new Vector2(), radius: 6.5, intensity: 1, color: new Vector3(0.5, 0.96, 0.62) };
     this.chunks = { blood: BLOOD_GLSL, eye: EYE_GLSL, hide: HIDE_GLSL, shared: Object.assign({}, this.decals.uniforms, this.eye.uniforms) };
-    this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.crag = new Crag(this); this.lake = new Lake(this); this.prints = new Prints(); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
-    this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.crag.mesh, this.crag.fall, this.lake.mesh, this.lake.her, this.paint.mesh, this.prints.mesh, ...this.sprites.books.map((b) => b.live.mesh));
-    this.post = new Post(this); this.fx = new Fx(this); this.cast.extras.push(this.fx.crows.shade(this.cast.uMapW));
+    this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.crag = new Crag(this); this.lake = new Lake(this); this.molten = new Molten(); this.prints = new Prints(); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
+    this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.crag.mesh, this.crag.fall, this.lake.mesh, this.lake.her, this.molten.mesh, this.paint.mesh, this.prints.mesh, ...this.sprites.books.map((b) => b.live.mesh));
+    this.post = new Post(this); this.fx = new Fx(this); this.cast.extras.push(this.fx.crows.shade(this.cast.uMapW), this.fx.ribbons.shade(this.cast.uMapW));
     canvas.addEventListener('webglcontextlost', () => this.ledger.reset());
     canvas.addEventListener('webglcontextrestored', () => { this.restored = true; });
     this.resize(this.css.w, this.css.h, 1);
@@ -88,12 +89,12 @@ export class Stage {
     this.zone = zone;
     if (!this.kit) return;
     const kit = this.kit;
-    kit.need(zone);
+    kit.enters(zone.pictures || zone.biome); kit.need(zone);
     clearTimeout(this.rest); this.rest = setTimeout(() => kit.biome(zone.biome), 4000);      // the rest of the biome, while one walks
     if (this.map) this.map.dispose();
     this.map = makeZoneMap(zone, (id) => kit.props[id]);
     lightUniforms.uSnow.value = zone.snow || 0; lightUniforms.uPale.value = zone.pale || 0; this.ground.build(zone, this.map, kit);
-    this.masonry.build(zone, kit); this.crag.build(zone, kit); this.lake.build(zone, kit); this.prints.clear();
+    this.masonry.build(zone, kit); this.crag.build(zone, kit); this.lake.build(zone, kit); this.molten.build(zone, kit); this.prints.clear();
     this.sprites.build(zone, this.map, kit);
     this.paint.build(zone, this.map, kit);
     this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); this.post.dress(null, kit.flock);
@@ -112,11 +113,13 @@ export class Stage {
   findOccluders(zone) {
     const out = [], props = zone.props || [];
     for (const s of zone.solids || []) {
+      if (s.open) continue;                                                                  // a rope: it stops a body, nothing else
       if (s.type === 'seg') { out.push(s.dark ? { ...s, h: s.dark } : s); continue; }
       const p = s.prop !== undefined ? props[s.prop] : props.find((q) => Math.abs(q.x - s.x) < 0.3 && Math.abs(q.z - s.z) < 0.3), d = p && (PROPS[p.id] || PROPS[p.id.replace(/_\d+$/, '')]);
       const r = s.cast !== undefined ? s.cast : d ? d.cast * (p.s || 1) : s.r;
       if (r > 0) out.push({ type: 'circle', x: s.x, z: s.z, r, h: s.h || (d ? d.h : 2), src: s });
     }
+    if (zone.absent) out.push(...zone.absent);                                               // what stood there: nobody sees it any more, and light does not know that yet (game/absent.js)
     return out;
   }
   buildFires(zone) {
@@ -262,16 +265,16 @@ export class Stage {
     U.uMist.value += (m.mist - U.uMist.value) * k; this.glow += (m.glow - this.glow) * k; this.near += (m.near - this.near) * k;
     this.fresh = false;
   }
-  // A light that goes about: { pos, radius, intensity, lit, remove() }. No wall stops it, and it does not tremble. It lasts as long as the place does.
-  pale(x, y, z, { radius = 4, intensity = 1, color = [0.9, 1, 1.06] } = {}) {
-    const list = this.lights.fires, f = { kind: 'pale', index: 0, pos: new Vector3(x, y, z), radius, intensity, color: new Vector3(...color), light: y, on: 1, lit: 1, slot: -1, row: -1, now: 1, channel: NOWHERE, remove: () => this.puts(f) };
+  // A light that goes about: { pos, radius, intensity, lit, remove() }. No wall stops it, and it does not tremble. quick: it bursts, it is there at once. It lasts as long as the place does.
+  pale(x, y, z, { radius = 4, intensity = 1, color = [0.9, 1, 1.06], quick = false } = {}) {
+    const list = this.lights.fires, f = { kind: 'pale', index: 0, pos: new Vector3(x, y, z), radius, intensity, color: new Vector3(...color), light: y, on: 1, lit: 1, slot: -1, row: -1, now: 1, quick, channel: NOWHERE, remove: () => this.puts(f) };
     list.push(f); return f;
   }
   // The fires that matter, faded in and out so that none ever pops.
   fires(dt, time) {
     const list = this.lights.fires, U = lightUniforms, f0 = this.cam.at, s = this.slots, burns = this.mood?.fires[0] ?? 1;
     for (const f of list) {
-      f.far = Math.max(0, Math.hypot(f.pos.x - f0.x, (f.pos.z - f0.z) * 0.6) - f.radius * 0.4 - (f.slot >= 0 ? 0.8 : 0));
+      f.far = Math.max(0, Math.hypot(f.pos.x - f0.x, (f.pos.z - f0.z) * 0.6) - f.radius * 0.4 - (f.slot >= 0 ? 0.8 : 0) - (f.quick ? 2.5 : 0));
       f.want = false;
     }
     for (let n = 0; n < s.length; n++) {
@@ -280,9 +283,9 @@ export class Stage {
       if (best && best.far < 14) best.want = true;
     }
     for (const f of list) {
-      f.on = this.frame < 3 ? (f.want ? 1 : 0) : damp(f.on, f.want ? 1 : 0, 7, dt);
+      f.on = this.frame < 3 ? (f.want ? 1 : 0) : damp(f.on, f.want ? 1 : 0, f.quick ? 26 : 7, dt);
       if (!f.want && f.on < 0.02 && f.slot >= 0) { s[f.slot] = null; f.slot = -1; }
-      if (f.want && f.slot < 0) { const i = s.indexOf(null); if (i >= 0) { s[i] = f; f.slot = i; f.on = this.frame < 3 ? 1 : 0; } }
+      if (f.want && f.slot < 0) { let i = s.indexOf(null); if (i < 0 && f.quick) { i = s.findIndex((q) => !q.want); if (i >= 0) { s[i].slot = -1; s[i].on = 0; } } if (i >= 0) { s[i] = f; f.slot = i; f.on = this.frame < 3 ? 1 : 0; } }
       f.now = (f.kind === 'moon' || f.kind === 'pale' ? 1 : burns * flicker(f.index, time)) * f.intensity * f.lit * f.on * (f.swell ?? 1);      // swell: something has just fallen in it
     }
     for (let i = 0; i < s.length; i++) {

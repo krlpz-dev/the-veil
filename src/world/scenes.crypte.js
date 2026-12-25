@@ -1,5 +1,6 @@
 // Under the ground: the dead who were put there, and what has been done to them since. Seen from the south, with C.side the side of the room where the way does not go.
 // form: the only plans it goes with (src/world/crypte.js). sealed: it wants a piece of bare wall in front of us, for something that is set into it.
+import * as belfry from './belfry.js';
 import { chest, page, show, stash } from './scenes.foret.js';
 import { camp } from './camps.js';
 import { folk } from './folk.js';
@@ -38,6 +39,8 @@ export const SCENES = {
   cellier: { kinds: [], plan: donjon, run: donjon.run },
   souterrain: { kinds: [], plan: donjon, run: donjon.run },
   tombeau: { kinds: [], plan: donjon, run: donjon.run },
+  // One floor of the tower of the abbey, for whoever goes up (src/game/belfry.js).
+  clocher: { kinds: [], plan: belfry, run: belfry.run },
   // Lords, or people who had the means to be carved as if they were asleep.
   gisants: { form: 'salle nef croix rotonde galerie', kinds: ['solitude', 'meute', 'silence', 'embuscade'], run(d, C, splat) {
     const s = C.side, f = s < 0, one = (k) => (x, z) => { const p = lay(d, 'gisant', x, z, { flip: k, s: 1 }); if (p) dust(d, splat, p, 1.3, 0.55); return p; };

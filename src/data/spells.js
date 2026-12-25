@@ -27,6 +27,10 @@ export const SPELLS = {
 //   near   metres: how close somebody has to be to be healed too      gives   how much strength      reach   metres: the flayed who come closer than this stop, once each, for `stops` seconds
 export const LIT = 'lueur';
 Object.defineProperty(SPELLS, LIT, { value: { how: 'throw', self: true, wind: 0.42, rest: 0.26, wait: 1, uses: 1, near: 3, gives: 0.4, reach: 5, stops: 2.2, lasts: 9 } });
+// What the book of the office holds (src/game/office.js): it is on no other page, and no bone has it either. Those who hear it go down on their knees, as they did.
+//   lasts   how long they stay there, seconds
+export const OFFICE = 'psaume';
+Object.defineProperty(SPELLS, OFFICE, { value: { how: 'self', self: true, wind: 0.5, rest: 0.2, wait: 34, reach: 8.5, lasts: 5 } });
 // Somebody's bone, black all the way through. Whoever breaks it lets out what it holds, once.
 export const BONES = Object.fromEntries(Object.keys(SPELLS).map((id) => ['bone_' + id, { spell: id }]));
 // One that no page teaches. stays: what it does is not over before he has left the place.

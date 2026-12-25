@@ -15,9 +15,10 @@ export class Errand {
   put(who, at, o = {}) { const m = this.run.marks.add('quest', at); Object.assign(m, { by: this, who, uid: `${this.name} ${who}`, high: 0.4, ...o }); return m; }
   near(p, d) { const { hero } = this.ctx; return hero.alive && Math.hypot(hero.x - p.x, hero.z - p.z) < d; }
 
+  // texts, ends: what an answer is called here, and what is said after it, when that changes from one time to the next. price: what an answer costs.
   // A painting, what is said, and what can be answered. page: the parts of it that are not the same every time (line, ways, ends). of: QUEST in texts.*.json { line, ways: { how: text }, ends: { how: what is said then } }. Gives back the answer, or null: he could not stay.
-  *asks(m, of, art, hows, { low = false, line, next, page: own } = {}) {
-    const { run, ctx } = this, { hero, ui } = ctx, T = QUEST[of], { marks } = run; if (!marks.reaches(m.uid)) { m.away = false; return null; } let how = null; const page = (Q, l) => ({ line: Q.line, ways: l.map((k) => ({ how: k, text: Q.ways[k] })), ends: Q.ends || {} });
+  *asks(m, of, art, hows, { low = false, line, next, page: own, texts = {}, ends = {}, price = {} } = {}) {
+    const { run, ctx } = this, { hero, ui } = ctx, T = QUEST[of], { marks } = run; if (!marks.reaches(m.uid)) { m.away = false; return null; } let how = null; const page = (Q, l) => ({ line: Q.line, ways: l.map((k) => ({ how: k, text: texts[k] ?? Q.ways[k], ...(price[k] && { cost: price[k], short: ctx.things.coins < price[k] }) })), ends: { ...Q.ends, ...ends } });
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); run.look((m.x + hero.x) / 2, Math.min(m.z, hero.z) - 0.5, 0.9, 1.5); if (low) kneels(hero); yield low ? 0.7 : 0.3; const still = () => hero.alive && hero.phase === 'free' && !m.done;
     if (still()) how = yield* reads(run, ui.meet({ art, ...page(T, hows), ...own, ...(line && { line }), ...(next && { next: Object.fromEntries(Object.entries(next).map(([k, l]) => [k, page(QUEST[`${of}_${k}`], l)])) }) }), still);
     if (low) rises(hero); hero.gaze = null; run.look(null); yield 0.15; run.release(); m.away = false; m.asked = true; marks.lets(m.uid); return how;

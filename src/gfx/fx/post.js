@@ -7,7 +7,7 @@ import { FLOCK } from '../../data/flock.js';
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
-uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke, uFlock; uniform float uDusk, uWind; uniform vec4 uBirds[5], uHangs[5];                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 spray, 5 a candle, 6 a shaft, 7 a sheet of water), seconds, where in the noise
+uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uSmoke, uFlock; uniform float uDusk, uWind; uniform vec4 uBirds[5], uHangs[5];                                   // the air between two places: how much of it, which (0 leaves, 1 mist, 2 the dark, 3 smoke, 4 spray, 5 a candle, 6 a shaft, 7 a sheet of water, 8 a banner, 9 a hedge, 10 shutters, 11 sparks, 12 pages), seconds, where in the noise
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
@@ -169,8 +169,48 @@ vec3 thicket(vec3 c, float go) {
   }
   return c * (1. - .82 * smoothstep(.70, 1., near)) * (1. - uDusk * smoothstep(.62, .985, near));
 }
+// Somebody closes the shutters on him, one leaf after the other, and opens them on another street. He is inside: what he sees of them is their dark side, and the light between the boards.
+vec3 shutters(vec3 c, float go) {
+  vec2 g = floor(vUv * uSrcSize), at = (g + .5) / uSrcSize; float wide = uGazeS.w, d = dots(g) - .5, o = uPass.w * 7., back = max(go - 1., 0.), left = step(at.x, .5), k = go < 1. ? min(go * (1.16 - .14 * left), 1.) : 1. - max(back * 1.1 - .1 * left, 0.);
+  float turn = go < 1. ? k * k * (1.9 - .9 * k) : k * k * (3. - 2. * k), a = 1.5708 * (1. - turn) + .035 * sin(uPass.z * 9. + left) * (1. - turn) * turn, half_ = wide * .5 + .002;       // how far each leaf still has to go: a quarter of a turn
+  float x = (left > .5 ? at.x : 1. - at.x) * wide, s = sin(a), co = cos(a), u = x / max(co * half_ + x * s * .55, .0004), deep = 1. - u * s * .32, y = (at.y - .5) * deep + .5; c *= 1. - .5 * smoothstep(0., .8, turn);
+  if (u >= 1.) return c * (1. - .55 * smoothstep(.10, 0., x - co * half_));
+  vec2 q = vec2(u * half_ * 1.55 + left * .37 + o, y * .9 + o * .3); vec3 t = texture2D(uSmoke, q).rgb; float rail = min(abs(y - .20), abs(y - .80)), bar = 1. - smoothstep(.030, .034, rail), under = smoothstep(.075, .034, rail) * (1. - bar); if (bar > .5) t = texture2D(uSmoke, q.yx * vec2(1., 1.4) + .21).rgb;
+  float lit = .62 + 2.4 * s * co + .25 * (1. - turn), nail = bar * (1. - smoothstep(.004, .008, length(vec2(abs(fract(u * 4.) - .5) * half_ * .25, rail - .012)))); vec3 w = uAir * lit * (.35 + 1.7 * t.r * (.55 + .7 * t.b)) * (1. - .35 * under) * (1. + .35 * bar) * (1. - .7 * nail);
+  float slit = max(smoothstep(.55, .95, t.g) * (1. - bar) * step(.42, texture2D(uNoise, vec2(floor(q.x * 4. + .5) * .37, y * .8 + o)).r), smoothstep(.988, 1., u)) * (1. - smoothstep(.80, .97, turn)); w = mix(w * (1. - .6 * t.g * (1. - bar)), c * 1.3, slit * .8);
+  w = floor(w * 72. + d + .5) / 72.; return w * (1. - .75 * smoothstep(.80, 1., turn)) * (1. - uDusk * smoothstep(.62, .985, 1. - abs(go - 1.)));
+}
+// A shower of sparks goes across the picture, takes the light with it and dies in the dark. The last of them are still falling when the other place is there.
+vec3 sparks(vec3 c, float go) {
+  vec2 g = floor(vUv * uSrcSize), at = (g + .5) / uSrcSize, p = vec2(uWind < 0. ? 1. - at.x : at.x, at.y) * vec2(uGazeS.w, 1.); float wide = uGazeS.w, near = 1. - abs(go - 1.), back = max(go - 1., 0.), o = uPass.w * 7., d = dots(g) - .5, run = min(go, 1.);
+  float head = -.35 + (wide + 1.25) * (1. - pow(1. - run, 1.4)), rough = (texture2D(uNoise, p * vec2(.7, .5) + o).r - .5) * .5, e = head - p.x - (p.y - .5) * .35 + rough, dark = go < 1. ? smoothstep(.05, 1.15, e) : 1. - smoothstep(0., .62, back * 1.7 - p.y * .5 - .1 + rough * .6);
+  dark = max(dark, smoothstep(.88, .97, near)); float glow = go < 1. ? exp(-abs(e - .06) * 4.5) * (1. - smoothstep(.75, .95, run)) * smoothstep(0., .12, go) : 0.; c += vec3(.30, .085, .015) * glow * (.35 + dot(c, vec3(1.2))); c = mix(c, uAir * (.8 + .6 * texture2D(uNoise, p * .6 + o).g), dark);
+  for (int i = 0; i < 4; i++) {                                                // each of them is a short line along the way it goes: up and over at first, then down
+    float f = float(i), s = 5. + f * 3.4, fall = go * 1.5 + f * .2; vec2 v = normalize(vec2(1., .55 - fall * .75)), b = vec2(dot(p, v), dot(p, vec2(-v.y, v.x))); b.x -= go * (1.5 + f * .35) + uPass.z * .10; b = b * vec2(s * .62, s * 2.2) + o * (3. + f); vec2 q = floor(b), l = fract(b) - .5;
+    float a = h1(q.x + q.y * 57. + f * 131.), k = h1(a * 91.7 + 1.3), life = smoothstep(.0, .12, near) * (go < 1. ? smoothstep(-.12, .03, e) * smoothstep(1.9, .5, e + k * .5) * (1. - smoothstep(.72, .94, near)) : (1. - smoothstep(.1, .75, back + k * .35)) * .7 * smoothstep(.0, .14, back));
+    if (a > (go < 1. ? .62 : .26)) continue; float px = s * 2.2 / uSrcSize.y, tail = .10 + .34 * k, t = (l.x + tail * .5) / tail; if (abs(l.y - (k - .5) * .7) > px * (.7 + .6 * step(.7, k)) || t < 0. || t > 1.) continue; c = mix(c, mix(vec3(.55, .10, .015), vec3(1., .72, .34), t * t * (.5 + .5 * k)), life * (.5 + .5 * t));
+  }
+  return floor(c * 96. + d * .6 + .5) / 96. * (1. - uDusk * smoothstep(.62, .985, near));
+}
+// The pages of a book somebody has thrown on a fire. They come down slowly, more and more of them, until there is nothing else, and the last ones fall away. uSmoke: one of them (tools/passes.py).
+vec3 pages(vec3 c, float go) {
+  vec2 g = floor(vUv * uSrcSize), at = (g + .5) / uSrcSize; float wide = uGazeS.w, near = 1. - abs(go - 1.), o = uPass.w * 7., d = dots(g) - .5, z = uPass.z, cover = smoothstep(.05, .92, near); c *= 1. - .55 * cover;
+  for (int i = 0; i < 5; i++) {                                                // the farthest first, small and slow
+    float f = float(i), s = 5.2 - f * .85, fall = go * (.42 + f * .17) + z * .03; vec2 b = vec2(at.x * wide + sin(z * .7 + f * 2.) * .012 + f * .13 + o, at.y + fall + f * .37) * s; b.y += h1(floor(b.x) * 7.3 + f * 31.) * 1.; vec2 q = floor(b);
+    for (int j = 0; j < 9; j++) {                                              // a page hangs over into the cells next to its own
+      vec2 n = q + vec2(mod(float(j), 3.) - 1., floor(float(j) / 3.) - 1.); float a = h1(n.x * 1.7 + n.y * 57. + f * 131.), k = h1(a * 91.7 + 1.3); if (a > cover * 1.35 - .10 * f) continue;
+      float r = (k - .5) * 5. + sin(z * (.6 + k) + a * 40.) * .22 + go * (k - .5) * 1.4, tip = .45 + .55 * abs(cos(a * 19. + go * 2.2 + z * .5)); vec2 l = b - n - .5 - (vec2(k, h1(k * 47.1)) - .5) * .5; l = vec2(l.x * cos(r) - l.y * sin(r), l.x * sin(r) + l.y * cos(r)) / vec2(.98, 1.32 * tip) + .5;
+      if (any(greaterThan(abs(l - .5), vec2(.5)))) continue; l.x = k > .5 ? l.x : 1. - l.x; vec3 t = textureLod(uSmoke, l, max(log2(512. * s / uSrcSize.y / 1.1), 0.)).rgb; if (t.b < .22) { if (t.b > .04) c *= .8; continue; }
+      float char_ = smoothstep(.62, .24, t.b), lit = (.20 + .8 * tip) * (.30 + .14 * f) * (1. - .55 * near); c = uAir * 11. * lit * vec3(1., .95, .86) * (t.r - .52 * t.g) * (1. - .93 * char_) + vec3(.10, .022, .003) * smoothstep(.30, .22, t.b) * step(.6, a / max(cover, .1));
+    }
+  }
+  c = floor(c * 72. + d + .5) / 72.; return mix(c, uAir * .35, smoothstep(.84, 1., near)) * (1. - uDusk * smoothstep(.62, .985, near));
+}
 // He walks out of one country and into the next. It comes from ahead, over him, and goes back ahead of him: always from the top of the picture.
 vec3 through(vec3 c, float r) {
+  if (uPass.y > 11.5) return pages(c, uPass.x);
+  if (uPass.y > 10.5) return sparks(c, uPass.x);
+  if (uPass.y > 9.5) return shutters(c, uPass.x);
   if (uPass.y > 8.5) return thicket(c, uPass.x);
   if (uPass.y > 7.5) return banner(c, uPass.x);
   if (uPass.y > 6.5) return ebb(c, uPass.x);
@@ -250,7 +290,7 @@ void main() {
 
 // The birds one still sees in the spray: where in the picture (fractions of it, from the bottom left), how large (heights of the picture), how blurred.
 const BIRDS = [[0.32, 0.40, 0.040, 0.5], [0.70, 0.29, 0.048, 0.3], [0.44, 0.68, 0.066, 0], [0.16, 0.81, 0.088, 0], [0.82, 0.60, 0.100, 0.4]];
-const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle', 'well', 'ebb', 'banner', 'thicket'], TURNS = ['smoke', 'spray', 'candle', 'well', 'ebb', 'banner', 'thicket'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
+const AIRS = ['leaves', 'mist', 'dark', 'smoke', 'spray', 'candle', 'well', 'ebb', 'banner', 'thicket', 'shutters', 'sparks', 'pages'], TURNS = ['smoke', 'spray', 'candle', 'well', 'ebb', 'banner', 'thicket', 'shutters', 'sparks', 'pages'], GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half of what is missing where it is widest; seconds a push from below takes to leave the picture
 export class Post {
   constructor(stage) {
     this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null; this.room = 0;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js

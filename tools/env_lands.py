@@ -15,11 +15,25 @@ import numpy as np
 import env_sprites as E
 from env_lib import half_normal, load, save_webp, tile, tone
 
+MILE = (.163, .115, .163, .152, .163, .152, .152, .163, .167, .148)               # how wide a knife cuts each of the ten figures
+
 LANDS = {
     # Their paintings are put together from those there already were (planks, irons, bark, earth, an oak turned on its side): no new painting was needed.
     'foret': dict(
-        sheets={**{n: (1, 1, [n]) for n in ('blind', 'climb_0', 'climb_1', 'climb_2', 'climb_3', 'oak_down', 'steps_oak', 'trap_set', 'trap_shut', 'trap_boot', 'pail')}, **{f'bark_{i}': (1, 1, [f'bark_{i}']) for i in range(9)}},
+        sheets={**{n: (1, 1, [n]) for n in ('blind', 'climb_0', 'climb_1', 'climb_2', 'climb_3', 'oak_down', 'steps_oak', 'trap_set', 'trap_shut', 'trap_boot', 'pail')}, **{f'bark_{i}': (1, 1, [f'bark_{i}']) for i in range(9)}, **{n: (1, 1, [n]) for n in ('mile', 'num_cut', *(f'num_{i}' for i in range(10)), 'footing', 'footing_b', 'footing_v', 'footing_w', 'plinth', 'sill', 'sill_v')}},
         items={
+            # a milestone, and what a knife has cut in it: ten figures and the two strokes that cross them out
+            'mile': dict(w=.826, a=(.504, .9718), m='stone', lum=.265, sat=.55, cut=1, solid=.36, cast=.36, h=1.7),
+            'num_cut': dict(w=.648, a=(.5, 1), m='stone', lum=.42, sat=.6, cut=0, keep=.3, like='banner', h=.2, sway=0, hang=True, solid=0, cast=0),
+            **{f'num_{i}': dict(w=w, a=(.5, 1), m='stone', lum=.45, sat=.6, cut=0, keep=.3, like='banner', h=.3, sway=0, hang=True, solid=0, cast=0) for i, w in enumerate(MILE)},
+            # the feet of walls that are not there any more, across and along, the bed of a column, the threshold
+            'footing': dict(w=1.63, a=(.4955, .5683), m='stone', lum=.235, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
+            'footing_b': dict(w=1.567, a=(.5106, .5615), m='stone', lum=.225, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
+            'footing_v': dict(w=.6, a=(.5123, .5239), m='stone', lum=.23, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
+            'footing_w': dict(w=.585, a=(.5127, .5442), m='stone', lum=.225, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
+            'plinth': dict(w=.981, a=(.5019, .5447), m='stone', lum=.25, sat=.5, cut=1, solid=0, cast=0, h=.15, flat=True),
+            'sill': dict(w=2.159, a=(.5009, .5694), m='stone', lum=.29, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
+            'sill_v': dict(w=.62, a=(.5, .54), m='stone', lum=.29, sat=.5, cut=1, solid=0, cast=0, h=.1, flat=True),
             'blind': dict(w=2.863, a=(.42, .992), m='wood', lum=.205, sat=.6, cut=2, solid=0, cast=.2, h=5.4),
             # a dead tree without a top, in four lengths, one on the other
             'climb_0': dict(w=4.125, a=(.5782, .7227), m='bark', lum=.25, sat=.7, cut=1, solid=.55, cast=.45, h=5.8),
@@ -68,6 +82,7 @@ LANDS = {
             'doors': (1, 1, ['door_barred']),
             'well': (2, 1, ['well_deep', 'well_front']),              # the well of env_sprites.py, and its near side alone: somebody can stand between the two
             'window_front': (1, 1, ['window_front']), 'window_room': (1, 1, ['window_room']),      # a small house seen from the front, the panes of its window cut out, and the wall one sees through them
+            **{n: (1, 1, [n]) for n in ('plough', 'yoke', 'furrow', 'furrow_b', 'crock', 'crock_empty', 'cart_over', 'loft', 'fire_tub')},      # the furrow is laid end to end, one step of (1.559, .9) metres after the other: scenes.village.js
         },
         items={
             'timbers': dict(w=2.5, a=(.5, .66), m='wood', lum=.2, sat=.6, cut=4, solid=.75, cast=.35, h=.9),
@@ -91,6 +106,15 @@ LANDS = {
             'well_front': dict(w=1.8306, a=(.4192, .8667), m='stone', lum=.2904, sat=.65, cut=4, solid=0, cast=0, h=.6),
             'window_front': dict(w=4.085, a=(.59, .985), m='wood', lum=.22, sat=.6, cut=0, solid=0, cast=.2, h=3.0),
             'window_room': dict(w=1.68, a=(.5, 1), m='stone', lum=.13, sat=.5, cut=0, solid=0, cast=0, h=1.1, hang=True),
+            'plough': dict(w=3.037, a=(.4896, .6989), m='wood', lum=.215, sat=.62, cut=0, solid=.3, cast=.1, h=.9, base=[(.0, .46), (.284, .60), (.746, .87), (1, .998)]),
+            'yoke': dict(w=1.4222, a=(.5013, .4793), m='wood', lum=.26, sat=.6, cut=0, solid=0, cast=0, h=.15, flat=True),
+            'furrow': dict(w=1.9148, a=(.5019, .4816), m='stone', lum=.235, sat=.62, cut=0, solid=0, cast=0, h=.05, flat=True),
+            'furrow_b': dict(w=1.9148, a=(.5019, .4816), m='stone', lum=.235, sat=.62, cut=0, solid=0, cast=0, h=.05, flat=True),
+            'crock': dict(w=.8481, a=(.5022, .56), m='stone', lum=.24, sat=.72, cut=0, solid=0, cast=0, h=.25),
+            'crock_empty': dict(w=.8333, a=(.5111, .56), m='stone', lum=.225, sat=.72, cut=0, solid=0, cast=0, h=.25),
+            'cart_over': dict(w=2.8556, a=(.4319, .7949), m='wood', lum=.215, sat=.62, cut=0, solid=.6, cast=.4, h=1.45, base=[(.0, .82), (.08, .975), (.68, .77), (1, .56)]),
+            'loft': dict(w=3.7222, a=(.4512, .7244), m='wood', lum=.265, sat=.66, cut=0, solid=.8, cast=.3, h=3.1, base=[(.0, .67), (.04, .70), (.215, .915), (.863, .756), (1, .72)]),
+            'fire_tub': dict(w=.9148, a=(.5, .7424), m='iron', lum=.17, sat=.8, cut=0, solid=.42, cast=0, h=.4),
         }),
     'falaises': dict(
         tiles={'sea': dict(of='sea', period=512, lum=.34, sat=.4, contrast=1.25)},
@@ -158,7 +182,7 @@ LANDS = {
         items={
             'bier': dict(w=1.95, a=(.42, .92), m='wood', lum=.23, sat=.5, cut=3, solid=.3, cast=.3, h=1.0, base=[(.0, .85), (.35, .995), (1, .72)]),
             'coffin_open': dict(w=2.3, a=(.42, .86), m='wood', lum=.23, sat=.5, cut=3, solid=.34, cast=.2, h=.5, base=[(.0, .64), (.4, 1), (1, .5)]),
-            'gisant': dict(w=2.35, a=(.42, .9), m='stone', lum=.27, sat=.45, cut=4, solid=.42, cast=.45, h=1.1, base=[(.0, .77), (.34, .995), (1, .55)]),
+            'gisant': dict(w=2.6, a=(.42, .9), m='stone', lum=.27, sat=.45, cut=4, solid=.42, cast=.45, h=1.1, base=[(.0, .77), (.34, .995), (1, .55)]),
             'bone_stack': dict(w=1.35, a=(.48, .88), m='bone', lum=.29, sat=.5, cut=3, solid=.5, cast=.4, h=1.0, base=[(.0, .73), (.42, .99), (1, .67)]),
             'urns': dict(w=1.1, a=(.52, .9), m='stone', lum=.22, sat=.5, cut=3, solid=.4, cast=.3, h=.95),
             'shroud_bench': dict(w=2.1, a=(.42, .88), m='stone', lum=.27, sat=.45, cut=3, solid=.34, cast=.25, h=.8, base=[(.03, .75), (.3, .99), (.95, .56)]),
@@ -292,6 +316,91 @@ LANDS = {
             'wardrobe_ajar': dict(w=1.42, a=(.5, .985), m='wood', lum=.17, sat=.55, cut=3, solid=0, cast=.3, h=2.7),
             'wardrobe_open': dict(w=1.82, a=(.58, .985), m='wood', lum=.18, sat=.55, cut=3, solid=0, cast=.3, h=2.7),
         }),
+    # A town inside its walls. Its houses are higher than the streets are wide (tools/cut_loose.py for the pieces of these three lands).
+    'ville': dict(
+        sheets={**{n: (1, 1, [n]) for n in ('house_shut', 'house_lit', 'house_gallery', 'house_steps', 'house_shop', 'barricade', 'market_stall', 'street_steps', 'street_lamp', 'sign_boot', 'sacks', 'handcart', 'fountain', 'straw_box', 'gibbet', 'strongbox', 'pillory', 'shutters_down', 'block_high', 'gate_town', 'door_treasury', 'door_pawn', 'door_street')}, 'stack': (1, 1, ['stack']), 'burnt': (4, 3, [None] * 6 + ['pot'] + [None] * 5), **{n: (1, 1, [n]) for n in ('spears', 'wheel_off')}},      # and what these countries borrow from others
+        items={
+            'house_shut': dict(w=5.0, a=(0.5, 0.985), m='wood', lum=0.215, sat=0.5, cut=3, solid=0.15, cast=0.25, h=5, contrast=0.85, base=[(0.1, 0.86), (0.5, 0.985), (0.9, 0.86)]),
+            'house_lit': dict(w=5.4, a=(0.51, 0.985), m='wood', lum=0.215, sat=0.55, cut=3, solid=0.15, cast=0.25, h=5, contrast=0.9, base=[(0.12, 0.87), (0.51, 0.985), (0.9, 0.87)]),
+            'house_gallery': dict(w=5.2, a=(0.52, 0.985), m='wood', lum=0.21, sat=0.55, cut=3, solid=0.15, cast=0.25, h=5, contrast=0.9, base=[(0.1, 0.86), (0.52, 0.985), (0.9, 0.86)]),
+            'house_steps': dict(w=5.0, a=(0.5, 0.985), m='wood', lum=0.21, sat=0.5, cut=3, solid=0.15, cast=0.25, h=5, contrast=0.85, base=[(0.1, 0.86), (0.5, 0.985), (0.9, 0.86)]),
+            'house_shop': dict(w=5.6, a=(0.58, 0.985), m='wood', lum=0.21, sat=0.5, cut=3, solid=0.15, cast=0.25, h=4.4, contrast=0.85, base=[(0.18, 0.88), (0.58, 0.985), (0.9, 0.88)]),
+            'barricade': dict(w=3.0, a=(0.5, 0.95), m='wood', lum=0.2, sat=0.5, cut=2, solid=0.5, cast=0.35, h=1.1, base=[(0.0, 0.7), (0.52, 0.97), (1, 0.68)]),
+            'market_stall': dict(w=2.7, a=(0.45, 0.97), m='cloth', lum=0.215, sat=0.45, cut=3, solid=0.5, cast=0.3, h=2.3, contrast=0.8, base=[(0.0, 0.82), (0.42, 0.985), (0.95, 0.78)]),
+            'street_steps': dict(w=2.2, a=(0.55, 0.93), m='stone', lum=0.24, sat=0.45, cut=3, solid=0.5, cast=0.4, h=1.2, base=[(0.0, 0.62), (0.6, 0.985), (1, 0.86)]),
+            'street_lamp': dict(w=0.72, a=(0.45, 0.985), m='iron', lum=0.17, sat=0.5, cut=2, solid=0.18, cast=0.12, h=2.9, fire=[[0, 2.6]]),
+            'sign_boot': dict(w=1.45, a=(0.36, 0.955), m='wood', lum=0.2, sat=0.5, cut=2, solid=0.14, cast=0.12, h=2.6),
+            'sacks': dict(w=1.7, a=(0.5, 0.92), m='cloth', lum=0.22, sat=0.5, cut=3, solid=0.55, cast=0.4, h=1.1),
+            'handcart': dict(w=2.3, a=(0.55, 0.78), m='wood', lum=0.2, sat=0.5, cut=2, solid=0.6, cast=0.35, h=1.2),
+            'fountain': dict(w=2.7, a=(0.5, 0.84), m='stone', lum=0.23, sat=0.45, cut=3, solid=1.1, cast=0.45, h=1.5),
+            'straw_box': dict(w=2.0, a=(0.52, 0.95), m='wood', lum=0.21, sat=0.5, cut=3, solid=0.5, cast=0.3, h=0.9, base=[(0.0, 0.66), (0.5, 0.985), (1, 0.7)]),
+            'gibbet': dict(w=1.75, a=(0.43, 0.945), m='wood', lum=0.19, sat=0.5, cut=2, solid=0.16, cast=0.15, h=3),
+            'strongbox': dict(w=1.25, a=(0.5, 0.93), m='iron', lum=0.17, sat=0.5, cut=2, solid=0.5, cast=0.35, h=0.8),
+            'pillory': dict(w=1.35, a=(0.52, 0.94), m='wood', lum=0.2, sat=0.5, cut=2, solid=0.26, cast=0.2, h=2),
+            'shutters_down': dict(w=2.2, a=(0.5, 0.93), m='wood', lum=0.2, sat=0.5, cut=3, solid=0.5, cast=0.35, h=1.1, base=[(0.0, 0.7), (0.5, 0.97), (1, 0.78)]),
+            'block_high': dict(w=4.7, a=(0.5, 0.97), m='wood', lum=0.215, sat=0.5, cut=2, solid=0.4, cast=0.3, h=1.3, base=[(0.0, 0.86), (0.2, 0.97), (0.5, 0.97), (1, 0.76)]),
+            'gate_town': dict(w=3.3, a=(0.5, 0.985), m='stone', lum=0.215, sat=0.5, cut=3, solid=0.3, cast=0.3, h=3.4, base=[(0, 0.985), (1, 0.985)]),
+            'door_treasury': dict(w=2.3, a=(0.45, 0.985), m='stone', lum=0.2, sat=0.45, cut=3, solid=0, cast=0.3, h=2.7, hang=True),
+            'door_pawn': dict(w=2.5, a=(0.5, 0.985), m='wood', lum=0.2, sat=0.5, cut=3, solid=0.3, cast=0.3, h=2.7, base=[(0, 0.985), (1, 0.985)]),
+            'door_street': dict(w=1.2, a=(0.45, 0.985), m='wood', lum=0.19, sat=0.5, cut=2, solid=0, cast=0.2, h=2.1, base=[(0, 0.985), (1, 0.985)]),
+            'pot': dict(w=1.05, a=(.5, .90), m='iron', lum=.22, sat=.6, cut=3, solid=.36, cast=.2, h=1.2),
+            'stack': dict(w=.95, a=(.5, .9), m='stone', lum=.24, sat=.5, cut=2, solid=.42, cast=.3, h=1.5),
+            'spears': dict(w=1.6, a=(.62, .97), m='wood', lum=.24, sat=.5, keep=.2, cut=0, solid=0, cast=.1, h=2.0),
+            'wheel_off': dict(w=1.15, a=(.5, .97), m='wood', lum=.21, sat=.55, cut=3, solid=.3, cast=.2, h=1.2),
+        }),
+    # Where the iron of the kingdom was made.
+    'forges': dict(
+        sheets={n: (1, 1, [n]) for n in ('furnace_lit', 'furnace_cold', 'furnace_dead', 'bellows', 'mill_wheel', 'anvil_forge', 'charcoal', 'ingots', 'quench', 'coal_bin', 'hearth_lit', 'hearth_out', 'tool_rack', 'chain_hook', 'slag', 'crucible', 'coal_heap', 'coal_cart', 'valve', 'forge_giant')},
+        items={
+            'furnace_lit': dict(w=4.2, a=(0.47, 0.985), m='stone', lum=0.18, sat=0.62, cut=3, solid=0.15, cast=0.4, h=4.4, base=[(0.03, 0.84), (0.47, 0.985), (0.97, 0.85)]),
+            'furnace_cold': dict(w=4.2, a=(0.48, 0.985), m='stone', lum=0.165, sat=0.4, cut=3, solid=0.15, cast=0.4, h=4.4, base=[(0.03, 0.84), (0.48, 0.985), (0.97, 0.85)]),
+            'furnace_dead': dict(w=4.0, a=(0.5, 0.985), m='stone', lum=0.165, sat=0.4, cut=3, solid=0.15, cast=0.4, h=4.3, base=[(0.03, 0.84), (0.5, 0.985), (0.97, 0.85)]),
+            'bellows': dict(w=2.0, a=(0.48, 0.96), m='wood', lum=0.19, sat=0.5, cut=2, solid=0.6, cast=0.35, h=1.9, base=[(0.0, 0.8), (0.48, 0.985), (1, 0.78)]),
+            'mill_wheel': dict(w=4.0, a=(0.52, 0.97), m='wood', lum=0.19, sat=0.5, cut=2, solid=0.5, cast=0.3, h=3.8, base=[(0.0, 0.84), (0.52, 0.985), (1, 0.86)]),
+            'anvil_forge': dict(w=1.25, a=(0.48, 0.93), m='iron', lum=0.18, sat=0.45, cut=2, solid=0.4, cast=0.3, h=0.95),
+            'charcoal': dict(w=1.6, a=(0.55, 0.9), m='stone', lum=0.12, sat=0.4, cut=2, solid=0, cast=0.1, h=0.7),
+            'ingots': dict(w=1.35, a=(0.5, 0.9), m='iron', lum=0.15, sat=0.4, cut=2, solid=0.5, cast=0.35, h=0.8),
+            'quench': dict(w=1.5, a=(0.5, 0.9), m='stone', lum=0.19, sat=0.4, cut=3, solid=0.6, cast=0.35, h=1),
+            'coal_bin': dict(w=1.7, a=(0.53, 0.92), m='stone', lum=0.14, sat=0.4, cut=3, solid=0.6, cast=0.35, h=0.8),
+            'hearth_lit': dict(w=1.8, a=(0.48, 0.955), m='stone', lum=0.2, sat=0.7, cut=2, solid=0.15, cast=0.4, h=1.6, base=[(0.03, 0.8), (0.48, 0.985), (0.97, 0.8)], fire=[[0, 0.55]]),
+            'hearth_out': dict(w=1.8, a=(0.5, 0.95), m='stone', lum=0.17, sat=0.5, cut=3, solid=0.6, cast=0.4, h=1, base=[(0.05, 0.72), (0.5, 0.985), (0.95, 0.74)]),
+            'tool_rack': dict(w=1.7, a=(0.55, 0.9), m='wood', lum=0.19, sat=0.5, cut=1, solid=0.3, cast=0.15, h=1.6, base=[(0.0, 0.78), (0.65, 0.97), (1, 0.84)]),
+            'chain_hook': dict(w=1.35, a=(0.72, 0.97), m='wood', lum=0.19, sat=0.5, cut=1, solid=0.16, cast=0.12, h=2.4),
+            'slag': dict(w=1.6, a=(0.53, 0.92), m='stone', lum=0.14, sat=0.4, cut=3, solid=0.6, cast=0.4, h=1),
+            'crucible': dict(w=1.5, a=(0.52, 0.93), m='iron', lum=0.17, sat=0.45, cut=2, solid=0.5, cast=0.35, h=1.2),
+            'coal_heap': dict(w=1.7, a=(0.5, 0.8), m='stone', lum=0.115, sat=0.4, cut=2, solid=0, cast=0.1, h=0.5),
+            'coal_cart': dict(w=2.4, a=(0.5, 0.9), m='wood', lum=0.18, sat=0.5, cut=2, solid=0.65, cast=0.4, h=1.2),
+            'valve': dict(w=1.7, a=(0.5, 0.94), m='iron', lum=0.19, sat=0.4, cut=2, solid=0.55, cast=0.35, h=1.4),
+            'forge_giant': dict(w=7.6, a=(0.5, 0.975), m='stone', lum=0.175, sat=0.5, cut=2, solid=0.3, cast=0.4, h=5.2, base=[(0, 0.95), (1, 0.95)]),
+        }),
+    # The abbey: what stands in it was made to last, and did.
+    'abbaye': dict(
+        sheets={**{n: (1, 1, [n]) for n in ('glass_blue', 'glass_red', 'glass_broken', 'glass_boarded', 'herb_bed', 'font', 'monk_bed', 'altar_stone', 'prayer_bench', 'book_desk', 'binder_table', 'apothecary', 'mortar_great', 'candelabra', 'well_cross', 'books_burnt', 'cloister', 'cloister_broken', 'bell_tower', 'cell_door')}, 'burnt': (4, 3, [None] * 6 + ['pot'] + [None] * 5), **{n: (1, 1, [n]) for n in ('panels', 'panel_burnt')}},      # and what these countries borrow from others
+        items={
+            'glass_blue': dict(w=1.75, a=(0.5, 0.985), m='stone', lum=0.24, sat=0.8, cut=2, solid=0, cast=0.2, h=4, base=[(0, 0.985), (1, 0.985)]),
+            'glass_red': dict(w=1.8, a=(0.5, 0.985), m='stone', lum=0.24, sat=0.8, cut=2, solid=0, cast=0.2, h=4, base=[(0, 0.985), (1, 0.985)]),
+            'glass_broken': dict(w=1.1, a=(0.5, 0.985), m='stone', lum=0.22, sat=0.6, cut=2, solid=0, cast=0.2, h=4, base=[(0, 0.985), (1, 0.985)]),
+            'glass_boarded': dict(w=1.8, a=(0.5, 0.985), m='stone', lum=0.21, sat=0.55, cut=2, solid=0, cast=0.2, h=4, base=[(0, 0.985), (1, 0.985)]),
+            'herb_bed': dict(w=2.3, a=(0.53, 0.94), m='leaf', lum=0.215, sat=0.6, cut=3, solid=0.5, cast=0.15, h=0.9, base=[(0.0, 0.66), (0.52, 0.985), (1, 0.74)]),
+            'font': dict(w=1.35, a=(0.5, 0.93), m='stone', lum=0.24, sat=0.4, cut=3, solid=0.42, cast=0.35, h=1.3),
+            'monk_bed': dict(w=2.3, a=(0.55, 0.9), m='cloth', lum=0.2, sat=0.45, cut=2, solid=0.5, cast=0.2, h=0.9, base=[(0.0, 0.62), (0.58, 0.985), (1, 0.78)]),
+            'altar_stone': dict(w=1.8, a=(0.5, 0.94), m='stone', lum=0.23, sat=0.4, cut=3, solid=0.7, cast=0.4, h=1.2),
+            'prayer_bench': dict(w=1.9, a=(0.3, 0.96), m='wood', lum=0.2, sat=0.5, cut=3, solid=0.32, cast=0.2, h=1, base=[(0.0, 0.92), (0.25, 0.985), (1, 0.72)]),
+            'book_desk': dict(w=1.0, a=(0.47, 0.965), m='wood', lum=0.215, sat=0.5, cut=2, solid=0.3, cast=0.2, h=1.5),
+            'binder_table': dict(w=1.5, a=(0.55, 0.95), m='wood', lum=0.21, sat=0.5, cut=3, solid=0.5, cast=0.3, h=1.5, base=[(0.0, 0.8), (0.55, 0.985), (1, 0.8)]),
+            'apothecary': dict(w=1.7, a=(0.6, 0.95), m='wood', lum=0.21, sat=0.55, cut=3, solid=0.4, cast=0.35, h=1.7, base=[(0.0, 0.7), (0.6, 0.985), (1, 0.82)]),
+            'mortar_great': dict(w=1.5, a=(0.5, 0.93), m='stone', lum=0.21, sat=0.4, cut=3, solid=0.55, cast=0.35, h=1.2),
+            'candelabra': dict(w=0.8, a=(0.5, 0.96), m='iron', lum=0.22, sat=0.6, cut=1, solid=0.18, cast=0.08, h=1.9, fire=[[-0.28, 1.55], [0.01, 1.78], [0.3, 1.55]]),
+            'well_cross': dict(w=2.1, a=(0.5, 0.9), m='stone', lum=0.215, sat=0.45, cut=3, solid=0.85, cast=0.4, h=1.8),
+            'books_burnt': dict(w=1.2, a=(0.5, 0.85), m='cloth', lum=0.2, sat=0.5, cut=2, solid=0, cast=0.1, h=0.4),
+            'cloister': dict(w=5.4, a=(0.5, 0.96), m='stone', lum=0.23, sat=0.4, cut=2, solid=0.2, cast=0.2, h=2.5, base=[(0, 0.96), (1, 0.96)]),
+            'cloister_broken': dict(w=5.8, a=(0.5, 0.96), m='stone', lum=0.23, sat=0.4, cut=2, solid=0.2, cast=0.2, h=2.5, base=[(0, 0.96), (1, 0.96)]),
+            'bell_tower': dict(w=6.0, a=(0.5, 0.97), m='stone', lum=0.21, sat=0.42, cut=2, solid=0.3, cast=0.4, h=6.6, base=[(0, 0.97), (1, 0.97)]),
+            'cell_door': dict(w=4.2, a=(0.62, 0.975), m='stone', lum=0.22, sat=0.42, cut=2, solid=0.3, cast=0.3, h=3.2, base=[(0, 0.975), (1, 0.975)]),
+            'pot': dict(w=1.05, a=(.5, .90), m='iron', lum=.22, sat=.6, cut=3, solid=.36, cast=.2, h=1.2),
+            'panels': dict(w=1.5, a=(.5, .55), m='wood', lum=.19, sat=.5, cut=2, solid=.5, cast=0, h=.3, flat=True),
+            'panel_burnt': dict(w=.8, a=(.5, .6), m='wood', lum=.19, sat=.5, cut=2, solid=0, cast=0, h=.1, flat=True),
+        }),
 }
 
 
@@ -328,7 +437,7 @@ def build(name, raw, out):
     for width in (1024, 1280, 1536, 2048):
         if width < max(v.shape[1] for v in sprites.values()) + 16:
             continue
-        got = E.lay(sprites, land['items'], width, range(512, 2049, 64), data)
+        got = E.lay(sprites, land['items'], width, range(512, 3073, 64), data)
         if best is None or got[0].size < best[0].size:
             best = got
     col, nrm, props, used = best

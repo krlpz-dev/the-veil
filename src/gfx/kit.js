@@ -3,26 +3,26 @@ import { propRects, trim } from './sprites.js';
 import { BIOMES } from '../data/biomes.js';
 
 // Everything painted for the world, on the graphics card: what the first place shows first, the rest when a place asks for it.
-const GROUNDS = ['grass', 'dirt', 'leaves', 'flags', 'cobbles', 'mud', 'ash', 'turf', 'rock', 'tombs', 'shingle', 'sand', 'silt', 'wrack', 'fish'];
+const GROUNDS = ['grass', 'dirt', 'leaves', 'flags', 'cobbles', 'mud', 'ash', 'turf', 'rock', 'tombs', 'shingle', 'sand', 'silt', 'wrack', 'fish', 'slates'];
 // Mean luminance (linear) every painting is brought to, so that no ground is lighter than the plan says.
-const LEVEL = { grass: 0.112, dirt: 0.052, leaves: 0.075, flags: 0.078, cobbles: 0.078, mud: 0.048, ash: 0.074, turf: 0.088, rock: 0.066, tombs: 0.074, shingle: 0.06, sand: 0.082, silt: 0.05, wrack: 0.042, fish: 0.086, wall: 0.082, walltop: 0.105, cliff: 0.07, daub: 0.08, basalt: 0.066, niches: 0.08, cave: 0.074, hedge: 0.03, hedgetop: 0.05 };
+const LEVEL = { grass: 0.112, dirt: 0.052, leaves: 0.075, flags: 0.078, cobbles: 0.078, mud: 0.048, ash: 0.074, turf: 0.088, rock: 0.066, tombs: 0.074, shingle: 0.06, sand: 0.082, silt: 0.05, wrack: 0.042, fish: 0.086, slates: 0.05, wall: 0.082, walltop: 0.105, cliff: 0.07, daub: 0.08, colombage: 0.066, suie: 0.05, basalt: 0.066, niches: 0.08, cave: 0.074, hedge: 0.03, hedgetop: 0.05 };
 // Contrast given back to the paintings that a phone would show flat (exponent - 1).
-const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, mud: 0.4, ash: 0.2, turf: 0.25, rock: 0.1, tombs: 0.15, shingle: 0.1, sand: 0.2, silt: 0.2, wrack: 0.25, fish: 0.1 };
+const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, mud: 0.4, ash: 0.2, turf: 0.25, rock: 0.1, tombs: 0.15, shingle: 0.1, sand: 0.2, silt: 0.2, wrack: 0.25, fish: 0.1, slates: 0.2 };
 // Tiles laid wider than they were painted: on a phone a blade of grass must stay a blade. Relief: how much the hollows darken a painting.
-const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2, ash: 1.1, turf: 1.2, rock: 1.1, tombs: 1, shingle: 1, sand: 1.4, silt: 1.5, wrack: 1.1, fish: 1 };
-const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8, ash: 0.5, turf: 0.35, rock: 0.9, tombs: 1, shingle: 0.9, sand: 0.9, silt: 0.8, wrack: 0.5, fish: 0.7 };
+const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2, ash: 1.1, turf: 1.2, rock: 1.1, tombs: 1, shingle: 1, sand: 1.4, silt: 1.5, wrack: 1.1, fish: 1, slates: 0.42 };
+const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8, ash: 0.5, turf: 0.35, rock: 0.9, tombs: 1, shingle: 0.9, sand: 0.9, silt: 0.8, wrack: 0.5, fish: 0.7, slates: 1 };
 // How much of the water of the strand each of them holds (src/gfx/ground.js, only where a land has a tide).
 const SOAK = { sand: 0.62, silt: 1, wrack: 0.12, fish: 0.62, shingle: 0.3 };
-const STONES = ['wall', 'walltop', 'cliff', 'daub', 'basalt', 'niches', 'cave', 'hedge', 'hedgetop'], USUAL = ['wall', 'walltop', 'cliff'], SIZE = 1024;     // a land may be built of something else (data/biomes.js): faces, tops, rock under the floor. SIZE: pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
+const STONES = ['wall', 'walltop', 'cliff', 'daub', 'basalt', 'niches', 'cave', 'hedge', 'hedgetop', 'colombage', 'suie'], USUAL = ['wall', 'walltop', 'cliff'], SIZE = 1024;     // a land may be built of something else (data/biomes.js): faces, tops, rock under the floor. SIZE: pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
 const FIRST = ['grass', 'dirt', 'leaves'];                                 // what the first place always shows, the rest comes when asked for
-const BANKS = ['smoke', 'spray', 'well', 'ebb', 'banner', 'thicket'];                                          // the airs between two places (data/biomes.js) that are made of a picture
+const BANKS = ['smoke', 'spray', 'well', 'ebb', 'banner', 'thicket', 'shutters', 'pages'];                                          // the airs between two places (data/biomes.js) that are made of a picture
 
 export class Kit {
   constructor(renderer, base, packer) {
     this.renderer = renderer; this.base = base + 'env/'; this.packer = packer; this.sheets = [];
     this.noise = noiseTexture(256, 11);
     this.jobs = new Map(); this.here = new Set(); this.shown = []; this.props = {}; this.decals = {}; this.done = 0; this.total = 0; this.onProgress = null;
-    this.groundMetres = 8; this.gain = {}; this.pages = {}; this.banks = {};
+    this.groundMetres = 8; this.gain = {}; this.pages = {}; this.lands = {}; this.banks = {};
   }
   async image(name) {
     this.total++;
@@ -46,9 +46,11 @@ export class Kit {
     this.groundMetres = (metres('ground', 'grass', 8) + metres('ground', 'flags', 8)) / 2;     // one scale for all, or their joints would show
     const props = this.sheet('prop', 'props'), decals = this.sheet('decal', 'decals');
     await Promise.all([props, decals, ...FIRST.map((g) => this.ground(g))]);
-    for (const [id, l] of Object.entries(env.lands || {})) for (const [k, r] of Object.entries(propRects({ ppm: env.ppm, props: l.props }, l.w, l.h, 'props'))) this.props[k] = Object.assign(r, { page: id });
+    for (const [id, l] of Object.entries(env.lands || {})) for (const [k, r] of Object.entries(propRects({ ppm: env.ppm, props: l.props }, l.w, l.h, 'props'))) (this.lands[id] ||= {})[k] = this.props[k] = Object.assign(r, { page: id });
     return this;
   }
+  // Several lands may show the same thing, each from its own picture: this is the one that is being walked through.
+  enters(id) { Object.assign(this.props, this.lands[id]); }
   async sheet(kind, file) {
     const [c, n] = await Promise.all([this.image(file), this.image(file + '_n')]), W = c ? c.width : 1, H = c ? c.height : 1, rects = c ? propRects(this.env, W, H, kind + 's') : {};
     if (c && kind === 'prop') await trim(c, rects);                            // while the picture is still in our hands
@@ -65,7 +67,7 @@ export class Kit {
     const l = this.env.lands?.[id]; if (!l) return null;
     return this.once('land ' + id, async () => {
       const [c, n] = await Promise.all([this.image(id), this.image(id + '_n')]); if (!c || !n) return [false];
-      await trim(c, Object.fromEntries(Object.keys(l.props).map((k) => [k, this.props[k]])));
+      await trim(c, this.lands[id]);
       const page = { texel: [1 / c.width, 1 / c.height] };
       for (const [k, im, name, alpha] of [['C', c, id, true], ['N', n, id + '_n', false]]) {
         const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { alpha, srgb: alpha, pack: alpha, repeat: false })); page[k] = s.texture;

@@ -63,6 +63,7 @@ SHEETS = {
     'hole': (1, 1, ['hole']), 'mound': (1, 1, ['mound']), 'mound_b': (1, 1, ['mound_b']), 'peg': (1, 1, ['peg']), 'peg_b': (1, 1, ['peg_b']),
     'cairn_teeth': (1, 1, ['cairn_teeth']), 'cairn_teeth_b': (1, 1, ['cairn_teeth_b']), 'cairn_teeth_down': (1, 1, ['cairn_teeth_down']),
     'rounds': (1, 1, ['rounds']), 'round_one': (1, 1, ['round_one']),
+    'portrait': (1, 1, ['portrait']), 'bollard': (1, 1, ['bollard']), 'bollard_b': (1, 1, ['bollard_b']),
     'belongings': (1, 1, ['belongings']), 'bag_label': (1, 1, ['bag_label']),
     'slates': (5, 3, [f'slate_{i}' for i in range(13)] + [None, None]), 'tallies': (3, 1, ['tally_a', 'tally_b', 'tally_c']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
@@ -275,6 +276,10 @@ ITEMS = {
     # strokes cut in a wall, one for each night's round, and the one that he adds
     'rounds': dict(w=2.35, a=(.5, 1), m='stone', lum=.09, sat=.7, cut=0, keep=.3, like='banner', h=1.13, sway=0, hang=True, solid=0, cast=0, set=['ruines']),
     'round_one': dict(w=.095, a=(.5, 1), m='stone', lum=.42, sat=.7, cut=0, keep=.3, like='banner', h=.28, sway=0, hang=True, solid=0, cast=0, set=['ruines']),
+    # the stone a man was making his own face out of; the posts of a bridge whose parapet was only a rope
+    'portrait': dict(w=1.489, a=(.4888, .7298), m='stone', lum=.33, sat=.7, cut=0, keep=.35, like='boulders_a', h=1.72, solid=.4, cast=.4, set=['ruines']),
+    'bollard': dict(w=.441, a=(.4958, .8557), m='stone', lum=.33, sat=.7, cut=0, keep=.35, like='grave_b', h=1.05, solid=.16, cast=.14, set=['ruines']),
+    'bollard_b': dict(w=.441, a=(.5042, .78), m='stone', lum=.33, sat=.7, cut=0, keep=.35, like='grave_b', h=.6, solid=.16, cast=.14, set=['ruines']),
     'window_bars': dict(w=.95, a=(.5, 1), m='stone', lum=.27, sat=.65, cut=3, like='banner', h=1.3, sway=0, hang=True),
     'coats': dict(w=1.6, a=(.5, 1), m='cloth', lum=.24, sat=.7, cut=2, like='banner', h=1.3, sway=0, hang=True),
     'plaque_eye': dict(w=.8, a=(.5, 1), m='stone', lum=.3, sat=.6, cut=3, like='banner', h=.8, sway=0, hang=True),

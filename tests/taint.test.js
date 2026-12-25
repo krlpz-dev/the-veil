@@ -29,7 +29,7 @@ function dummy(g, dz, { dx = 0, hp = 50 } = {}) {
 const strike = (g, s = 1) => { g.ctx.hero.command({ type: 'strike' }); run(g, s); };
 
 test('one thing in five has the Void in it, and every one of them has its words and its pictures', () => {
-  const share = IMBUED.length / EQUIP.length; assert.ok(EQUIP.length >= 80 && share >= 0.18 && share <= 0.22, `${IMBUED.length} of ${EQUIP.length}`);
+  const found = EQUIP.filter((id) => !(WEAPONS[id] || GEAR[id] || RELICS[id])?.own), share = IMBUED.length / found.length; assert.ok(EQUIP.length >= 80 && share >= 0.18 && share <= 0.22, `${IMBUED.length} of ${found.length}`);
   const sheet = JSON.parse(readFileSync('public/assets/ui/things.json')), tomb = JSON.parse(readFileSync('public/assets/ui/tomb.json')), at = (f) => existsSync('public/assets/ui/' + f);
   for (const id of EQUIP) {
     const kind = WEAPONS[id] ? 'weapon' : GEAR[id] ? 'wear' : 'relic', w = wordsOf(texts, thing(id)); assert.ok(w.name && w.name !== id && (w.line || w.effect), id); assert.equal((w.effect || '').includes('eats at your mind'), !!voidOf(id), id);

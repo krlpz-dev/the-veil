@@ -3,9 +3,11 @@ import { longAgo } from '../data/seldom.js';
 
 // What one hears under the ground. Water comes through the vault and falls, always in the same places. And somebody counts, further on, out of sight: he stops as soon as one comes near, and one does not hear him again before many other lives (src/data/seldom.js).
 // In the caverns the rock says his steps after him, a little late. When he stops, now and then, there is one step more.
+// And on the old bridge the wind shakes the ribbons (gfx/fx/ribbons.js): the more of them there are, the less it leaves them alone.
 const DRIPS = [1.5, 5.5], HIGH = 2.5, FALLS = 0.62;                              // seconds between two drops of one place; from how high, metres, and how long it takes
 const DUR = 9, FIRST = [5, 11], EVERY = [8, 17], NEAR = 7.5, LOUD = 0.5;        // seconds he counts; before he begins, and between two times; metres
 const LATE = 0.25, FAR = 7.5, WEAK = 0.62, MORE = 1.05, WALKED = 7, OFTEN = 0.4, SELDOM = [18, 40];                 // the rock: how late, seconds; how far away, metres; how loud. The step more: seconds after his last one; how many he must have made; how often, and seconds between two
+const FLAPS = [0.35, 1.7], AROUND = 7, FEW = 30;                                 // the ribbons: seconds between two that one hears, when there are that many of them; metres
 const KEY = 'counts', pick = ([a, b]) => a + Math.random() * (b - a);
 
 export class Echoes {
@@ -13,7 +15,7 @@ export class Echoes {
   dispose() { this.off?.(); }
   enter(build) {
     const { run } = this, { audio, meta } = this.ctx; this.voice?.stop(0.5); this.voice = null; this.drips = (build.marks?.drips || []).map(([x, z]) => ({ x, z, left: Math.random() * DRIPS[1], falls: 0 }));
-    this.who = (run.tried || longAgo(meta, KEY)) && build.marks?.counts || null; this.left = pick(FIRST); this.known = false; if (this.who) audio.keep?.('counts', DUR, 2); if (this.drips.length) audio.keep?.('drops', 0.2, 4);
+    this.who = (run.tried || longAgo(meta, KEY)) && build.marks?.counts || null; this.left = pick(FIRST); this.known = false; if (this.who) audio.keep?.('counts', DUR, 2); if (this.drips.length) audio.keep?.('drops', 0.2, 4); this.flies = build.marks?.ribbons?.tied || null; this.flap = 1; if (this.flies) audio.keep?.('flap', 0.5, 4);
     const land = BIOMES[build.biome]; this.rock = land?.echo ? { step: land.step, a: Math.random() * 6.28, made: 0, since: 0, left: pick(SELDOM) } : null;
   }
   // from: an angle, 0 is the top of the picture.
@@ -28,6 +30,9 @@ export class Echoes {
     for (const q of drips) {
       if (q.falls > 0) { if ((q.falls -= dt) <= 0) { stage.fx?.drip?.(q); stage.lake?.falls?.(q.x, q.z, 0.25); audio.stuff?.('drops', { dur: 0.2, gain: 0.3, rate: 0.85 + Math.random() * 0.3, x: q.x - hero.x, z: q.z - hero.z }); } continue; }
       if ((q.left -= dt) <= 0) { q.left = pick(DRIPS); q.falls = FALLS; stage.fx?.water?.({ x: q.x, y: HIGH, z: q.z }, 1, 0); }
+    }
+    if (this.flies && (this.flap -= dt) <= 0) {
+      const { flies } = this, q = flies[Math.floor(Math.random() * flies.length)], x = q.x - hero.x, z = q.z - hero.z; this.flap = pick(FLAPS) * (FEW / flies.length); if (Math.hypot(x, z) < AROUND) audio.stuff?.('flap', { dur: 0.5, gain: 0.1 + 0.12 * Math.random(), rate: 0.8 + Math.random() * 0.45, x, z });
     }
     const { rock } = this; if (rock) {
       rock.left -= dt; const before = rock.since; rock.since += dt;

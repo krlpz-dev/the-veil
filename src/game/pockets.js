@@ -30,6 +30,11 @@ const HAS = {
   rabatteur: { coins: 44, none: 10, trinket: 18, item: 30, good: 2, bone: 3, dry: 9, most: 5 },
   etendard: { coins: 38, none: 5, trinket: 10, item: 32, good: 15, bone: 14, dry: 5, most: 9 },
   colosse: { coins: 14, none: 12, trinket: 10, item: 22, good: 30, bone: 36, page: 20, most: 12 },
+  veilleur: { coins: 48, none: 4, trinket: 12, item: 30, good: 9, bone: 5, dry: 10, most: 9 },
+  fondeur: { coins: 40, none: 8, trinket: 14, item: 31, good: 6, bone: 6, dry: 12, most: 7 },
+  erudit: { coins: 14, none: 12, trinket: 12, item: 26, good: 5, bone: 24, page: 6, most: 5 },                                    // what he went on reading
+  doyen: { coins: 0, none: 0, good: 40, bone: 40, page: 20, most: 14, least: 6 },
+  bourreau: { coins: 60, none: 0, item: 10, good: 30, most: 16, least: 8 },                                                      // they paid him by the head
   abomination: { coins: 12, none: 14, trinket: 10, item: 20, good: 30, bone: 42, page: 34, most: 12 },
   many: { coins: 1, none: 0, most: 46, least: 26 },                                                                                      // what all those of the ring had on them (circle.js)
   geant: { coins: 4, none: 0, trinket: 0, item: 8, good: 74, bone: 6, page: 8, most: 12 },                                   // what he had in his fist
@@ -47,6 +52,7 @@ const HAS = {
   cairn: { coins: 26, none: 0, trinket: 12, good: 28, jewel: 22, bone: 12, most: 14, least: 4 },
   folded: { coins: 18, none: 0, item: 12, cloth: 70, most: 5, least: 1 },
   hoard: { coins: 0, none: 0, good: 1, most: 14, least: 6 },
+  crock: { coins: 1, none: 0, most: 24, least: 14 },                                                                                      // what somebody had put in the earth long before all this (scenes.village.js: sillon)
   laid: { coins: 29, none: 34, trinket: 17, item: 20, good: 1, bone: 2, dry: 7, most: 3 },
 };
 // What each level of luck changes: how much of the empty pockets is left, how much more often there is something good, coins that are always there.

@@ -52,7 +52,7 @@ export class Marks {
     const m = build.marks || {}, run = this.run, r = run.dice(1);
     this.laid = (build.props || []).filter((p) => PLAIN.has(p.id));
     if (m.chest) this.closed(m.chest, m.stash); if (m.grave && node.precedent) this.hoard(m.grave);
-    (m.caches || []).forEach((c, i) => this.cache(c, i)); if (m.lock) this.locked(m.lock); if (m.fire) this.add('fire', m.fire);
+    (m.caches || []).forEach((c, i) => this.cache(c, i)); if (m.lock) this.locked(m.lock); if (m.fire) this.add('fire', m.fire); if (m.toy) { run.offered.add(m.toy.id); this.shows(Object.assign(this.add('stash', m.toy), { found: thing(m.toy.id), yaw: m.toy.yaw })); }
     if (m.page) this.written(this.add('page', m.page), node.seed);
     if (m.loot) {
       const fight = FIGHTS.has(build.kind);
@@ -60,7 +60,7 @@ export class Marks {
       const p = !fight ? 0.6 : node.step <= 1 ? (run.world.deaths > 0 ? 1 : 0) : node.step === 2 ? 0.45 : node.step === 7 ? 1 : 0.42, luck = run.shared ? 0 : run.boons?.luck || 0;      // what is there is the same for all of them: their luck does not count
       if (r.chance(1 - (1 - p) * 0.8 ** luck)) this.add('loot', m.loot, fight);
     }
-    const bell = m.bell ? [m.bell.to] : m.duel ? [m.duel.to] : [];
+    const bell = m.bell ? [m.bell.to] : m.duel ? [m.duel.to] : m.ring ? [m.ring] : [];
     const B = build.marks?.bridge, firm = (p) => !B || Math.abs(p.x - B.x) > B.w + 0.5 || p.z > B.a || p.z < B.b;      // nothing has been left on a bridge
     for (const p of growing(this.ctx, r, [...this.list, ...bell], NEEDS[build.marks?.meet?.key])) if (firm(p)) this.shows(Object.assign(this.add('stash', p), { found: p.found }));
     for (const p of timber(run, node, [...this.list, ...bell])) if (firm(p)) this.shows(Object.assign(this.add('stash', p), { wood: p.wood, found: wooden(run, node, p.wood) }));
@@ -93,7 +93,7 @@ export class Marks {
     if (c.opens) Object.assign(m, { id, flip, uid: 'cache ' + i, items: [], coins: 0 });
   }
   fills(m) {
-    const { run } = this; if (m.who === 'satchel') return; if (m.who === 'haul') { m.items = offer(run, 3, { weapon: 0.5 }); m.coins = TRUNK[0] + Math.floor(run.rng.next() * TRUNK[1]); return; }
+    const { run } = this; if (m.who === 'satchel') return; if (m.fill) { Object.assign(m, m.fill()); return; } if (m.who === 'haul') { m.items = offer(run, 3, { weapon: 0.5 }); m.coins = TRUNK[0] + Math.floor(run.rng.next() * TRUNK[1]); return; }
     if (m.who === 'donjon') { run.dungeon.fills(m); return; }
     if (m.who === 'sleepers') { const t = hidden(run); m.items = t.items; m.coins = t.coins; this.ctx.bus.emit('deed', { of: 'sleepers' }); return; }
     if (m.who === 'pont') { m.items = [...offer(run, 2, { weapon: 0.6 }), ...mail(run)]; m.coins = LOAD[0] + Math.floor(run.rng.next() * LOAD[1]); return; }
@@ -103,7 +103,7 @@ export class Marks {
     const all = (m.who === 'chest' ? ['hoard', 'bag'] : [m.who]).map((who) => pocket(run, who)).filter(Boolean); m.items = all.filter((t) => t.kind); if (this.ctx.relics?.has('clef') && run.rng.chance(KEY)) m.items.push(...offer(run, 1)); m.coins = all.reduce((n, t) => n + (t.coins || 0), m.who === 'chest' ? 3 : 0);
   }
   // It has been emptied: the clothes are gone, the stones have been pushed aside.
-  spent(m) { if (!m.sprite || m.kind !== 'stash') return; if (m.who === 'cairn') { m.sprite.id = 'rubble_b'; m.sprite.s = 0.62; } else m.sprite.remove(); m.sprite = null; }
+  spent(m) { if (!m.sprite || m.kind !== 'stash') return; if (m.who === 'cairn') { m.sprite.id = 'rubble_b'; m.sprite.s = 0.62; } else if (m.who === 'crock') m.sprite.id = 'crock_empty'; else m.sprite.remove(); m.sprite = null; }
   // Whoever has no key feels that it does not give. Whoever has one leaves it there: it only turns once. False: it stays shut.
   *unlocks(m) {
     const { hero, things, audio, ui, stage } = this.ctx, run = this.run, key = things.of('cle'); kneels(hero); yield 0.55; for (const rate of key ? [1.25, 0.8] : [0.7, 0.62]) { audio.stuff?.('tin', { dur: 0.2, gain: 0.42, rate }); ui.buzz(key ? 9 : 6); yield 0.28; }
@@ -118,7 +118,7 @@ export class Marks {
     for (const t of m.items) this.run.offered.add(t.id); if (!this.seat || !(bag.length || coins)) return;
     const c = this.add('chest', this.seat); c.id = 'bag'; c.flip = this.seat.flip; c.items = arms(all(bag)); c.coins = coins; c.sprite = this.seat.sprite; c.after = STILL; c.uid = 'his bag'; this.hears(c); for (const t of c.items) if (t.kind !== 'item') this.run.offered.add(t.id);
   }
-  // A chest that somebody has just got out of where it was: its front is turned to him, and it is filled when he opens it (fills). o: uid, who, s, sprite.
+  // A chest that somebody has just got out of where it was: its front is turned to him, and it is filled when he opens it (fills). o: uid, who, s, sprite; fill: gives { items, coins }, when whoever puts it there knows what is in it.
   trunk(p, o) {
     const { hero, world } = this.ctx, c = Object.assign(this.add('chest', p), { id: 'chest', items: [], coins: 0, flip: false, ...o }), far = (flip) => walk(hero, { ...c, flip }, world); c.flip = far(true) < far(false); if (c.sprite) c.sprite.flip = c.flip; this.hears(c); return c;
   }
@@ -134,7 +134,7 @@ export class Marks {
     m.mesh = all.map((t, i) => {
       const a = m.x * 7 + m.z * 3 + i * 2.1, d = i ? 0.3 : 0, x = m.x + Math.cos(a) * d, z = m.z + Math.sin(a) * d * 0.7; if (t.kind === 'wear') return stage.sprite?.('clothes_folded', x, z, { flip: i % 2 > 0 });
       const iron = t.kind === 'weapon' && arms.meshes?.[t.id], { material: mat } = arms; if (t.kind === 'weapon' && !iron) return null;
-      const o = iron ? lying({ shape: () => iron, material: typeof mat === 'function' ? mat(t.id) : mat }, t.id, x, z, a, 1) : ON_FOOT[t.id] ? standing(by, ON_FOOT[t.id].id, { ...ON_FOOT[t.id], x, y: 0, z, yaw: a }) : lying(by, looks(t), x, z, a); stage.scene.add(o); return { remove: () => o.removeFromParent() };
+      const o = iron ? lying({ shape: () => iron, material: typeof mat === 'function' ? mat(t.id) : mat }, t.id, x, z, a, 1) : ON_FOOT[t.id] ? standing(by, ON_FOOT[t.id].id, { ...ON_FOOT[t.id], x, y: 0, z, yaw: m.yaw ?? a }) : lying(by, looks(t), x, z, a); stage.scene.add(o); return { remove: () => o.removeFromParent() };
     }).filter(Boolean);
   }
   hides(m) { for (const o of m.mesh || []) o.remove(); m.mesh = m.shown = null; }

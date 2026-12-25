@@ -13,6 +13,7 @@ export const SPADE = { at: [0.17, -0.07, 0.43], up: [-0.2627, 0.9552, -0.1361], 
 export const RISEN = { up: 3.4, calls: 4, casts: 8, fold: 0.7, stands: 1.2, book: [0.13, 1.10, 0.76] };                                                                                 // seconds: how long each lasts, when the pen is in the fold, when the book leaves his knees; where his hand is under it
 export const SPENT = { folds: 0.62, up: 3 };                                                                                                                                       // seconds: the letter is against his chest, and he is on his feet
 export const TALLIED = { up: 2.15, stroke: [0.5, 0.84] };                                                                                                                      // seconds: he has drawn one more stroke, and he is on his feet
+export const CARVES = { x: -0.94, z: 0.72, yaw: 2.2, tip: [-0.36, 0.8, 0.4] };                                                                                                                              // where he stands before the stone, from the middle of it, and which way he looks (tailleur, src/world/scenes.ruines.js)
 const some = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };                                                  // -1..1, always the same
 
 // Both knees on the ground, and he sits on his heels.
@@ -54,6 +55,14 @@ function atPane(set, asset, name, k) {
 }
 
 const MADE = {
+  // A man at an anvil: his hammer goes up, it falls, it bounces, and his other hand turns what is on the iron. He never looks at it, he listens to it. BEATS: seconds from one blow to the next.
+  beats(set, asset) {
+    const d = new Dummy(asset), up = stands(d, set), T = 1.7, FEET = { R: [-0.16, -0.08], L: [0.15, 0.16] };
+    const at = ({ y = 1.02, z = 0.36, x = -0.12, axis = [0.35, -0.12, 0.92], bow = 17, twist = 4, head = [6, 0, 0], l = 0 }) => { up({ y: -0.04, z: 0.02, bow, twist, head, feet: FEET }); d.hold('R', [x, y, z], axis, [-1, -0.5, -0.3]); d.push('L', [0.16 + l * 0.02, 0.98 + l * 0.01, 0.46], [0, 0.9, 0.2], [-0.5, -0.1, 0.85], [0.9, -0.5, -0.4]); return d.key(); };
+    const high = { y: 1.5, z: 0.14, x: -0.26, axis: [0.16, 0.86, -0.42], bow: 9, twist: -9, head: [2, 3, 0] };
+    set.add('beats_out', { ...film([[0, at({}), 'hit'], [0.12, at({ y: 1.07, axis: [0.34, 0.1, 0.92] })], [0.5, at({ y: 1.1, l: 1, axis: [0.32, 0.18, 0.9] })], [1.2, at(high)], [1.38, at({ ...high, y: 1.53 })], [1.6, at({ y: 1.12, axis: [0.32, 0.25, 0.9], bow: 15 })], [T, at({})]], T), loop: true }, FPS);
+    set.add('beats_kept', { ...film([[0, at({ y: 1.05, bow: 10, head: [-6, 0, 0], l: 1 })], [2.2, at({ y: 1.055, bow: 9, head: [-8, 2, 0], l: 0.6 })], [4.4, at({ y: 1.05, bow: 10, head: [-6, 0, 0], l: 1 })]], 4.4), loop: true }, FPS);
+  },
   // An old man who was digging. His spade stands in the ground, the haft goes up beside his face, and he rests on it with both hands while he looks at whoever has come. When one does not want what he sells he shows an empty hand: it is all the same to him.
   spade(set, asset) {
     const d = new Dummy(asset), up = stands(d, set), on = (k) => SPADE.at.map((v, i) => v + SPADE.up[i] * k), T = 5.2, FEET = { R: [-0.15, 0.02], L: [0.13, 0.13] };
@@ -63,6 +72,14 @@ const MADE = {
     };
     set.add('spade_out', { ...film([[0, at({})], [1.5, at({ b: 1, x: -0.036 })], [3, at({ b: 0.1, x: -0.02, lean: -2 })], [4.2, at({ b: 0.9 })], [T, at({})]], T), loop: true }, FPS);
     set.add('spade_kept', { ...film([[0, at({})], [0.38, at({ open: 1, rise: 1, head: [-10, 6, 9], b: 1 }), 'soft'], [0.95, at({ open: 1, rise: 0.85, head: [-8, 5, 8], b: 0.6 })], [1.45, at({ head: [4, 0, -3] })], [1.7, at({})]], 1.7), loop: false }, FPS);
+  },
+  // He had laid his forehead against the stone, to see what he was doing or to rest. He has died there, on his feet, and it is the stone that carries him. The iron is still where he was cutting.
+  carves(set, asset) {
+    const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key(), ball = d.sole.L.ball[1] / d.s, c = Math.cos(CARVES.yaw), s = Math.sin(CARVES.yaw);
+    const tip = [CARVES.tip[0] - CARVES.x, CARVES.tip[2] - CARVES.z], at = [(tip[0] * c - tip[1] * s) / d.s, CARVES.tip[1] / d.s, (tip[0] * s + tip[1] * c) / d.s], iron = [0.18, -0.42, 0.89];
+    d.like(rest); d.p[0] = 0; d.p[1] = 0.9 * d.s; d.p[2] = 0.27 * d.s; d.fk().turn('Hips', 14, 0, 0).back(11, -8, 2).turn('neck', 16, -8, 6).turn('Head', 20, -10, 8);
+    d.foot('R', [-0.13, ball, -0.03], 14, -12, 0, [-0.2, 0, 1], 0.3).foot('L', [0.10, ball, -0.20], 26, 14, 0, [0.16, 0, 1], 0.4); d.hold('R', at.map((v, i) => v - iron[i] * 0.17), iron, [-0.75, -0.5, -0.5]); hangs(d, 'L', 0.27, 0.66, 0.44); const still = d.key();
+    set.add('carves_kept', { ...film([[0, still], [1, still]], 1), loop: true }, FPS);
   },
   // A man who counts. One knee on the ground, his candle in one hand over what he writes, and in the other a piece of chalk: four strokes, one across them, and then he lifts his head and listens for more. Afterwards he draws one for whoever has asked him to, and he is on his feet.
   tallies(set, asset) {

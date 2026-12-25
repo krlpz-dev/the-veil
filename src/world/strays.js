@@ -29,12 +29,12 @@ function apart(G, kind, budget) {
 const RARE = [
   { make: digs, from: 2, often: 0.32, sure: 'pelle', where: /crypte/, kind: /solitude|meute|embuscade/ },
   { make: picks, from: 1, often: 0.42, where: /greve/, kind: /solitude|meute|embuscade/ },
-  { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|cavernes|camp|ruines|cour/, kind: /solitude|meute/ },
+  { make: bearer, from: 3, often: 0.22, where: /village|falaises|crypte|cavernes|camp|ville|ruines|cour/, kind: /solitude|meute/ },
   { make: stumped, from: 2, often: 0.18, where: /./, kind: /solitude|meute|embuscade/ },
   { make: lord, from: 5, often: 0.09, where: /ruines|cour|falaises/, kind: /solitude/ },
   { make: lord, from: 3, often: 0.16, where: /domaine/, kind: /solitude/ },
-  { make: chained, from: 3, often: 0.22, where: /crypte|cavernes|ruines|cour/, kind: /solitude|embuscade/ },
-  { make: planked, from: 2, often: 0.34, where: /village|ruines/, kind: /solitude|meute|embuscade/ },
+  { make: chained, from: 3, often: 0.22, where: /crypte|cavernes|forges|ruines|cour/, kind: /solitude|embuscade/ },
+  { make: planked, from: 2, often: 0.34, where: /village|forges|ruines/, kind: /solitude|meute|embuscade/ },
 ];
 // Those the Void has taken hold of, further on. Their dice are their own: what the others do does not depend on them.
 const TAKEN = [
@@ -46,10 +46,10 @@ const TAKEN = [
 const BEASTS = [
   { make: wolf, from: 3, often: 0.24, where: /foret/, kind: /solitude|meute/ },
   { make: boar, from: 3, often: 0.24, where: /foret/, kind: /solitude|meute|embuscade/ },
-  { make: dogs, from: 2, often: 0.3, where: /village|domaine/, kind: /solitude|embuscade/ },
+  { make: dogs, from: 2, often: 0.3, where: /vill(ag)?e|domaine/, kind: /solitude|embuscade/ },
 ];
 // On the ground, where it is dark, and whoever else is there: he holds, they strike. He takes nobody's place.
-const LOW = [{ make: crawls, from: 2, often: 0.42, where: /crypte|cavernes/, kind: /solitude|meute|embuscade/ }];
+const LOW = [{ make: crawls, from: 2, often: 0.42, where: /crypte|cavernes|abbaye/, kind: /solitude|meute|embuscade/ }];
 const ONE = {
   loup: (G, w, budget) => (wolf(G, w, 9) == null ? null : G.d.node.kind === 'meute' ? budget : 0),                  // among a pack, to see what he does with them
   sanglier: (G, w, budget) => (boar(G, w, 9) == null ? null : G.d.node.kind === 'meute' ? budget : 0),

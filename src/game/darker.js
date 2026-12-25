@@ -35,6 +35,19 @@ export function kindle(ctx, who, e, name, def, power = 1, left = def.burns) {
 }
 
 export const MORE = {
+  // The office. All those who can hear it kneel, one after the other as it reaches them, and what strikes them then goes all the way in.
+  psaume(ctx, who, def, call) {
+    const { enemies } = ctx, met = new Set(), w = {
+      id: 'psaume', who, x: who.x, z: who.z, t: 0, r: 0,
+      step(dt) {
+        w.t += dt; w.r = def.reach * (1 - (1 - clamp(w.t / 0.7)) ** 1.6);
+        for (const e of enemies) { if (!e.alive || e.strings || e.still || e.asleep || met.has(e) || dist(e, w) - e.radius > w.r) continue; met.add(e); e.stun?.(def.lasts * (call.power ?? 1) * (e.mass > HEAVY ? 0.5 : 1), 'knees'); }
+        return w.t < 0.8;
+      },
+      end() { w.over = true; },
+    };
+    return w;
+  },
   // His weapon burns, whatever it is, and gives no light. Everybody it opens burns too. stays (a bone, spells.js): until he leaves the place, and if he falls and is raised there it burns again.
   flame(ctx, who, def, call) {
     who.brand?.end?.(); const mine = who === ctx.hero, stays = !!call.stays, w = {

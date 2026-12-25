@@ -13,7 +13,7 @@ export function rankOf(t) {
   const { kind, id } = t;
   if (kind === 'weapon') return makeOf(t); if (t.black || voidOf(id)) return 4; if (kind === 'spell') return id === LIT ? 4 : 3; if (kind === 'bone') return 3;
   if (kind === 'relic') return RELICS[id].alone ? 4 : rankAt(price(t));
-  if (kind === 'wear') { const g = GEAR[id]; return (g.worth || 1) < 2 ? 1 : sum(g.guard) >= GUARD || (g.gives && !g.weight) ? 3 : 2; }
+  if (kind === 'wear') { const g = GEAR[id]; return g.alone ? 4 : (g.worth || 1) < 2 ? 1 : sum(g.guard) >= GUARD || (g.gives && !g.weight) ? 3 : 2; }
   return SMALL[id] ?? 1;
 }
 // How often each of them comes up where something good can be found (src/game/loot.js), at the beginning and later on. What comes out of the Void is rarer still at first: taint.js.

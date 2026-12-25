@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Mesh } from 'three';
 
 // Hemp under a load, all of it in one mesh. Each rope goes through a few points one gives it, and hangs between the first two. material: what small things are painted with (small.js).
-const RINGS = 16, SIDES = 5, THICK = 0.021, HEMP = [0.25, 0.185, 0.11];                                   // rings along each of them; metres
+export const RINGS = 16, SIDES = 5; const THICK = 0.021, HEMP = [0.25, 0.185, 0.11];                                   // rings along each of them; metres
 const VERTS = RINGS * (SIDES + 1);
 export class Ropes {
   constructor(scene, material, count, low = THICK, tint = HEMP) {                                                     // low: no point of it is any lower: the ground

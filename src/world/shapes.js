@@ -4,6 +4,7 @@
 // mid: where the middle of what stops a body is, from the foot of the picture: a tomb is painted from the corner that is nearest to us.
 // box: the four corners of a whole house on the ground, [dx, dz], the nearest one first, then the one on its right: nobody gets in.
 import { PROPS } from '../data/props.js';
+import { LATER } from './shapes.later.js';
 
 const S = {
   tree_oak_a: { w: 7.3, foot: 1.3, crown: [3.3, 2.4, 8.0] }, tree_oak_b: { w: 7.2, foot: 1.35, crown: [2.6, 2.4, 7.4, -1.2] }, tree_yew: { w: 6.2, foot: 1.1, crown: [2.7, 2.3, 7.4] },
@@ -25,6 +26,7 @@ const S = {
 };
 // Things ENV painted on top of the list of src/data/props.js: h, solid, cast as there.
 const MORE = {
+  ...LATER,
   ivy_wall: { h: 2.5, solid: 0, cast: 0, w: 1.24, foot: 0.2 }, ruin_corner: { h: 1.6, solid: 0.95, cast: 0.7, w: 2.7, foot: 1.05 }, iron_fence: { h: 2.2, solid: 0.5, cast: 0.05, w: 1.5, foot: 0.55, seg: [0.6, 0.36, 0.1] },
   corpse_seated_2: { h: 1, solid: 0.5, cast: 0.25, w: 1.44, foot: 0.6 }, chair: { h: 0.6, solid: 0.3, cast: 0.1, w: 0.84, foot: 0.36 }, shoes: { h: 0.15, solid: 0, cast: 0, w: 0.9, foot: 0.32 }, doll: { h: 0.1, solid: 0, cast: 0, w: 0.44, foot: 0.18 },
   cradle: { h: 0.8, solid: 0.4, cast: 0.25, w: 0.96, foot: 0.45 }, bowls: { h: 0.1, solid: 0, cast: 0, w: 0.6, foot: 0.22 }, bundle: { h: 0.4, solid: 0, cast: 0, w: 0.96, foot: 0.36 }, clothesline: { h: 1.7, solid: 0, cast: 0, w: 1.8, foot: 0.55 },
@@ -65,6 +67,9 @@ const MORE = {
   roof_down: { h: 2.2, solid: 0.15, cast: 0.25, w: 5.2, foot: 0.4, box: [[0, 0], [2.29, -1.61], [-0.62, -3.63], [-2.91, -2.02]], crown: [2.4, 0.2, 4.2, -0.3] }, chimney: { h: 4.3, solid: 0.7, cast: 0.6, w: 2.5, foot: 1.0, crown: [0.6, 0, 4.4, 0.1] },
   belfry: { h: 4.9, solid: 0, cast: 0.5, w: 2.5, foot: 1.25, crown: [1.1, 0, 4.9], thin: 0.7 }, ...Object.fromEntries([0, 1, 2, 3].map((k) => ['bell_hung_' + k, { h: 4.9, solid: 0, cast: 0, w: 0.8, foot: 0 }])),
   window_front: { h: 2.9, solid: 0, cast: 0.2, w: 4.09, foot: 1.7, crown: [1.95, 0.4, 4.6, -0.37] }, window_room: { h: 1.4, solid: 0, cast: 0, w: 1.68, foot: 0 },      // a house one sees from the front, somebody can stand behind its window (src/game/pane.js)
+  plough: { h: 0.9, solid: 0.3, cast: 0.1, w: 3.04, foot: 1.0, seg: [1.17, 0.675, 0.2], mid: [0.13, 0.07] }, yoke: { h: 0.15, solid: 0, cast: 0, w: 1.42, foot: 0.45 }, furrow: { h: 0.05, solid: 0, cast: 0, w: 1.91, foot: 0.3 }, furrow_b: { h: 0.05, solid: 0, cast: 0, w: 1.91, foot: 0.3 },
+  crock: { h: 0.25, solid: 0, cast: 0, w: 0.85, foot: 0.26 }, crock_empty: { h: 0.25, solid: 0, cast: 0, w: 0.83, foot: 0.26 }, cart_over: { h: 1.45, solid: 0.6, cast: 0.4, w: 2.86, foot: 1.15, seg: [0.87, -0.315, 0.48], crown: [1.0, 0, 1.5], mid: [-0.28, -0.05] },
+  loft: { h: 3.1, solid: 0.8, cast: 0.15, w: 3.72, foot: 1.5, seg: [0.95, -0.42, 0.72], crown: [1.7, 0, 3.4], thin: 0.8 }, fire_tub: { h: 0.4, solid: 0.42, cast: 0, w: 0.91, foot: 0.5 },
   timbers: { h: 0.9, solid: 0.75, cast: 0.35, w: 2.5, foot: 0.95 }, beam: { h: 0.35, solid: 0, cast: 0, w: 2.8, foot: 0.9 }, slates: { h: 0.8, solid: 0.7, cast: 0.35, w: 2.5, foot: 0.95 }, thatch: { h: 0.5, solid: 0, cast: 0, w: 2.5, foot: 0.9 },
   door_down: { h: 0.1, solid: 0, cast: 0, w: 2.1, foot: 0.8 }, shutter: { h: 0.1, solid: 0, cast: 0, w: 1.5, foot: 0.55 }, ladder: { h: 0.1, solid: 0, cast: 0, w: 2.3, foot: 0.8 }, buckets: { h: 0.35, solid: 0, cast: 0, w: 1.7, foot: 0.6 },
   cart_burnt: { h: 1.4, solid: 0.9, cast: 0.5, w: 2.6, foot: 1.1 }, barrel_burnt: { h: 0.8, solid: 0.42, cast: 0.3, w: 1.05, foot: 0.5 }, pot: { h: 1.2, solid: 0.36, cast: 0.2, w: 1.05, foot: 0.5 }, tree_burnt: { h: 1.5, solid: 0.3, cast: 0.2, w: 3.4, foot: 1.0, seg: [0.9, -0.8, 0.22] },
@@ -122,6 +127,10 @@ const MORE = {
   // a stall is entered by nobody: its four sides stop everything. Its anchor is the foot of its left post
   ...Object.fromEntries(['stall_shut', 'stall_kicked', 'stall_open'].map((k) => [k, { h: 1.2, solid: 0.1, cast: 0.3, w: 1.8, foot: 0, box: [[0, -0.1], [1.66, -0.1], [1.66, -2.1], [0, -2.1]] }])), stall_end: { h: 1.2, solid: 0, cast: 0, w: 0.17, foot: 0 }, stall_door: { h: 0.05, solid: 0, cast: 0, w: 1.7, foot: 0.75 }, horse: { h: 0.3, solid: 0, cast: 0, w: 1.1, foot: 0 },
   ...Object.fromEntries(['pew', 'pew_worn'].map((k) => [k, { h: 0.85, solid: 0.22, cast: 0.2, w: 2.2, foot: 0.3, seg: [0.88, 0, 0.22], mid: [0, -0.2] }])), altar_cloth: { h: 1.15, solid: 0.1, cast: 0.3, w: 2.9, foot: 0, box: [[-1.05, 0], [1.05, 0], [1.05, -0.82], [-1.05, -0.82]] },
+  mile: { h: 1.7, solid: 0.36, cast: 0.36, w: 0.83, foot: 0.5, seg: [0.2, 0, 0.2], mid: [0, -0.19] }, num: { h: 0.3, solid: 0, cast: 0, w: 0.16, foot: 0 }, num_cut: { h: 0.2, solid: 0, cast: 0, w: 0.65, foot: 0 },
+  footing: { h: 0.05, solid: 0, cast: 0, w: 1.63, foot: 0.45 }, footing_b: { h: 0.05, solid: 0, cast: 0, w: 1.57, foot: 0.45 }, footing_v: { h: 0.05, solid: 0, cast: 0, w: 0.6, foot: 0.45 }, footing_w: { h: 0.05, solid: 0, cast: 0, w: 0.59, foot: 0.45 },
+  portrait: { h: 1.72, solid: 0.4, cast: 0.4, w: 1.49, foot: 0.75, seg: [0.2, 0, 0.4], crown: [0.6, 0, 1.8] }, bollard: { h: 1.05, solid: 0.16, cast: 0.13, w: 0.44, foot: 0.2 }, bollard_b: { h: 0.55, solid: 0.16, cast: 0.1, w: 0.44, foot: 0.2 },
+  plinth: { h: 0.1, solid: 0, cast: 0, w: 0.98, foot: 0.5 }, sill: { h: 0.05, solid: 0, cast: 0, w: 2.16, foot: 0.6 }, sill_v: { h: 0.05, solid: 0, cast: 0, w: 0.62, foot: 0.5 },
   steps_oak: { h: 0.05, solid: 0, cast: 0, w: 3.77, foot: 1.3 }, pail: { h: 0.5, solid: 0, cast: 0, w: 0.52, foot: 0.26 }, trap_set: { h: 0.05, solid: 0, cast: 0, w: 1.6, foot: 0.4 }, trap_shut: { h: 0.35, solid: 0, cast: 0, w: 1.6, foot: 0.4 }, trap_boot: { h: 0.6, solid: 0, cast: 0, w: 1.6, foot: 0.45 }, bark: { h: 0.3, solid: 0, cast: 0, w: 0.8, foot: 0 },
   tide_line: { h: 0.05, solid: 0, cast: 0, w: 2.5, foot: 0.9 }, anchor_chain: { h: 0.1, solid: 0, cast: 0, w: 2.3, foot: 0.7 }, shells: { h: 0.03, solid: 0, cast: 0, w: 0.95, foot: 0.4 }, dune_grass: { h: 0.9, solid: 0, cast: 0, w: 1.05, foot: 0.3 }, ...Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((k) => ['oar_' + k, { h: 2.1, solid: 0.07, cast: 0.06, w: 0.48, foot: 0.24 }])),
   fish_a: { h: 0.05, solid: 0, cast: 0, w: 0.46, foot: 0.2 }, fish_b: { h: 0.05, solid: 0, cast: 0, w: 0.32, foot: 0.14 }, fish_bones: { h: 0.05, solid: 0, cast: 0, w: 0.46, foot: 0.2 },

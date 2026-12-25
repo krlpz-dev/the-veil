@@ -35,10 +35,10 @@ test('some of them still obey: somebody whistles, and they leave him there', () 
   const g = pack({ light: 0.5, heeds: true }), { enemies } = g.ctx; g.god = true; run(g, 22, () => { g.ctx.hero.light = 0.5; return enemies.length > 0; }); assert.equal(enemies.length, 0); g.dispose();
 });
 
-test('three or four of them, in the village and nowhere else, two at least with a collar', () => {
+test('three or four of them, in the village, in the town, in the park, and nowhere else, two at least with a collar', () => {
   let n = 0, all = 0; for (const biome of LANDS) for (const kind of ['solitude', 'embuscade', 'silence', 'meute', 'page', 'feu']) for (const step of [1, 2, 6]) for (let s = 1; s <= (biome === 'village' ? 12 : 2); s++) {
     const z = generateZone({ biome, kind, step, seed: ((s * 37 + step) * 2654435761 + 17) >>> 0, exits: [{ side: 'only', next: 'meute', to: 'a' }], depth: 0 }), l = z.spawns.filter((e) => e.type === 'chien'); if (biome === 'village' && step > 1 && /solitude|embuscade/.test(kind)) all++; if (!l.length) continue;
-    n++; assert.equal(biome, 'village'); assert.ok(step >= 2 && /solitude|embuscade/.test(kind)); assert.ok(l.length >= 2 && l.length <= 4, `${l.length}`); const w = makeWorld(z); for (const e of l) { assert.ok(onFloor(e.x, e.z, w)); assert.ok(far(e, z.entry) > 5); } assert.ok(l.filter((e) => e.wears.length).length >= 2); assert.ok(z.spawns.length <= 12);
+    n++; assert.match(biome, /^vill(ag)?e$|domaine/); assert.ok(step >= 2 && /solitude|embuscade/.test(kind)); assert.ok(l.length >= 2 && l.length <= 4, `${l.length}`); const w = makeWorld(z); for (const e of l) { assert.ok(onFloor(e.x, e.z, w)); assert.ok(far(e, z.entry) > 5); } assert.ok(l.filter((e) => e.wears.length).length >= 2); assert.ok(z.spawns.length <= 12);
   }
   assert.ok(n > all * 0.15 && n < all * 0.5, `${n} in ${all} places`);
 });

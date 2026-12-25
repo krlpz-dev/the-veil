@@ -38,7 +38,7 @@ const GLASS = [0.2, 0.21, 0.25], SOOT = [0.05, 0.055, 0.07], DRY = [1.06, 0.96, 
 const PIECES = { ...GEAR.pieces, ...FINE, ...MAWS, ...VISAGE, ...GIRDLES, ...COLLARS };
 const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), C = new Float32Array(3 + NJ * 4), FP = new Float32Array(NJ * 3), FQ = new Float32Array(NJ * 4), HIP = { x: 0, y: 0, z: 0 };
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3, planche: 1.35, porte: 1.45, banc: 1.5, doree: 0.5, pince: 0.55 }, bit = (s) => 1 << s;
+const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3, planche: 1.35, porte: 1.45, banc: 1.5, doree: 0.5, pince: 0.55, burin: 0.4 }, bit = (s) => 1 << s;
 const PLAIN = [1, 1, 1], RISES = { clip: 'rise', from: 0 }, LIES = 0.72;        // how a body gets up when nobody says better; seconds it stays down at least
 const FINGERS = 0.72;                                                          // of his forearm: from the wrist to the end of the fingers
 const LEGLESS = bit(SEG.pelvis) | bit(SEG.thighL) | bit(SEG.shinL) | bit(SEG.thighR) | bit(SEG.shinR);

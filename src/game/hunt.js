@@ -114,7 +114,7 @@ export class Hunt {
     if (this.quiet > 0) this.quiet -= dt; if (this.saying > 0 && (this.saying -= dt) <= 0 && run.lines.say(this.line, 2.6, 'low', 3)) this.line = null;
     if (this.state === 'outside') { O.sign(0.4, build.entry.x, build.entry.z); return; }
     if (this.state === 'wait') {
-      if (this.safe || (run.boons.covered && !ctx.net?.busy)) return;                  // nothing finds him by a fire, nor whoever cannot be seen
+      if (this.safe || run.ring?.holds || (run.boons.covered && !ctx.net?.busy)) return;                  // nothing finds him by a fire, nor whoever cannot be seen
       if ((this.left -= dt * (ctx.things.black ? VEILED.sent : 1) * (ctx.growth?.m?.sent ?? 1)) > 0 || run.eyeOpen || director.engaged > (run.regard.level > 4 ? 2 : 0) || (run.t < 6 && this.n === 0)) return;
       if (run.boons.stops()) { this.left = this.rest(); return; } this.begin();
     }

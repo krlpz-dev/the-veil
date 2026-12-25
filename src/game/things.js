@@ -1,4 +1,5 @@
 import { RELICS } from '../data/relics.js';
+import { marked } from '../data/forged.js';
 import { WEAPONS, defOf, lastsOf, makeOf, varies } from '../data/weapons.js';
 import { BARE, COVERS, GEAR, ON } from '../data/wear.js';
 import { BREWS, ITEMS, LAID, PIECES, TRINKETS, VESSELS } from '../data/items.js';
@@ -124,10 +125,10 @@ export class Things {
   // The last piece of something: { id, of }, what they make together and the others, where they lie. null: something is still missing.
   whole(t) { if (t.kind !== 'piece') return null; for (const id in LAID) { const l = LAID[id].of, of = l.filter((q) => q !== t.id).map((q) => this.of(q)); if (l.includes(t.id) && of.every(Boolean)) return { id, of }; } return null; }
   // Everything it takes to brew this, as it lies on him: the things themselves. null: something is still missing.
-  brews(id) { const all = [...QUICK, ...BAG].map((p) => this.at[p]), of = []; for (const need of BREWS[id].of) { const t = all.find((q) => q?.id === need && !of.includes(q)); if (!t) return null; of.push(t); } return of; }
+  brews(id, takes = BREWS[id].of) { const all = [...QUICK, ...BAG].map((p) => this.at[p]), of = []; for (const need of takes) { const t = all.find((q) => q?.id === need && !of.includes(q)); if (!t) return null; of.push(t); } return of; }
   // They become one thing, which goes where his fingers find it. Gives back its place, or null: nothing has moved.
-  brew(id) {
-    const of = this.brews(id); if (!of) return null; const { at } = this, made = thing(id), first = this.where(of[0]); for (const q of of) { at[this.where(q)] = null; this.fresh.delete(q); } const place = QUICK.find((p) => !at[p]) || first;
+  brew(id, takes) {
+    const of = this.brews(id, takes); if (!of) return null; const { at } = this, made = thing(id), first = this.where(of[0]); for (const q of of) { at[this.where(q)] = null; this.fresh.delete(q); } const place = QUICK.find((p) => !at[p]) || first;
     at[place] = made; this.fresh.add(made); this.act(); this.ctx.bus.emit('things', { thing: made, place, found: true }); return place;
   }
   // It is his. Gives back its place, or null: no room, and nothing has moved.
@@ -155,7 +156,7 @@ export class Things {
     this.taint = ['held', ...ON, ...WORN].reduce((n, p) => n + voidOf(this.at[p]?.id), 0);
     this.dressed = [...ON, ...WORN].reduce((n, p) => n + (this.at[p] ? weightOf(this.at[p]) : 0), 0);
     relics.wear(WORN.map((p) => this.at[p]?.id).filter(Boolean), ['held', ...ON].map((p) => this.at[p]?.id).filter(Boolean));
-    const def = defOf(this.at.held); if (hero.weapon !== id || !hero.weaponDef || (def && hero.weaponDef !== def)) { if (hero.body) hero.equip(id, def); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
+    const def = marked(defOf(this.at.held), this.ctx.relics?.marks?.[id]); if (hero.weapon !== id || !hero.weaponDef || (def && hero.weaponDef !== def)) { if (hero.body) hero.equip(id, def); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
     hero.wear?.({ ...Object.fromEntries(ON.map((p) => [p, this.at[p]?.id || BARE[p]])), black: this.black }); hero.straps?.();
   }
 }

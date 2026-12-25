@@ -32,7 +32,7 @@ test('a place that never comes does not keep him in the dark: a quiet one, and t
   let lost = null; const need = (b) => (lost && b.biome === lost ? new Promise(() => {}) : null), g = await there({ need }), { run } = g;
   const exit = g.ctx.build.exits[0], next = g.ctx.kit.nextNode(run.plan, exit); assert.ok(next); next.biome = lost = 'falaises'; next.kind = 'solitude'; next.scene = null;
   run.leave(exit); await wait(g, 8); assert.ok(run.leaving, 'it may still come'); await wait(g, 12, () => !run.leaving); await wait(g, 2);
-  assert.ok(!run.leaving && run.playing); assert.equal(g.seen, 0); assert.notEqual(g.ctx.build.biome, 'falaises'); assert.equal(g.ctx.enemies.length, 0);
+  assert.ok(!run.leaving && run.playing); assert.equal(g.seen, 0); assert.notEqual(g.ctx.build.biome, 'falaises'); assert.ok(g.ctx.enemies.every((e) => e.still), 'nobody who would come at him');
   lost = null; run.leave(g.ctx.build.exits[0]); await wait(g, 4); assert.equal(g.ctx.build.biome, 'falaises', 'it was only late'); assert.equal(run.node.id, next.id); assert.equal(g.seen, 0); g.dispose();
 });
 

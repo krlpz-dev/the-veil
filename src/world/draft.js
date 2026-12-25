@@ -78,7 +78,7 @@ export class Draft {
     return false;
   }
   // Metres between a point and the nearest solid.
-  gap(x, z) { let m = 9; for (const s of this.solids) m = Math.min(m, (s.type === 'circle' ? Math.hypot(s.x - x, s.z - z) : segDist(x, z, s)) - s.r); return m; }
+  gap(x, z) { let m = 9; for (const s of this.solids) if (!s.off) m = Math.min(m, (s.type === 'circle' ? Math.hypot(s.x - x, s.z - z) : segDist(x, z, s)) - s.r); return m; }
   // How much of the ways and clearings the mass of a tall thing hides.
   hides(x, z, id, s, flip) {
     const q = shape(id), c = q.crown; if (!c || !this.samples.length) return 0;
@@ -110,7 +110,7 @@ export class Draft {
     const { b, F } = this, C = 0.5, w = Math.ceil((b.maxX - b.minX) / C), h = Math.ceil((b.maxZ - b.minZ) / C), g = new Uint8Array(w * h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (F.at(b.minX + (i + 0.5) * C, b.minZ + (j + 0.5) * C) > -r) g[j * w + i] = 1;
     for (const s of this.solids) {
-      const c = s.type === 'circle', x0 = (c ? s.x : Math.min(s.x1, s.x2)) - s.r - r, x1 = (c ? s.x : Math.max(s.x1, s.x2)) + s.r + r, z0 = (c ? s.z : Math.min(s.z1, s.z2)) - s.r - r, z1 = (c ? s.z : Math.max(s.z1, s.z2)) + s.r + r;
+      if (s.off) continue; const c = s.type === 'circle', x0 = (c ? s.x : Math.min(s.x1, s.x2)) - s.r - r, x1 = (c ? s.x : Math.max(s.x1, s.x2)) + s.r + r, z0 = (c ? s.z : Math.min(s.z1, s.z2)) - s.r - r, z1 = (c ? s.z : Math.max(s.z1, s.z2)) + s.r + r;
       for (let j = Math.max(0, Math.floor((z0 - b.minZ) / C)); j <= Math.min(h - 1, Math.floor((z1 - b.minZ) / C)); j++) for (let i = Math.max(0, Math.floor((x0 - b.minX) / C)); i <= Math.min(w - 1, Math.floor((x1 - b.minX) / C)); i++) {
         const x = b.minX + (i + 0.5) * C, z = b.minZ + (j + 0.5) * C; if ((c ? Math.hypot(x - s.x, z - s.z) : segDist(x, z, s)) < s.r + r) g[j * w + i] = 1;
       }
@@ -224,10 +224,10 @@ export class Draft {
     const n = this.node;
     return {
       seed: n.seed, biome: n.biome, kind: n.kind, step: n.step, scene: this.scene, camp: this.camp || null, bounds: this.b,
-      floor: { polys: this.polys.map((p) => p.map((q) => [r2(q[0]), r2(q[1])])), abyss: this.abyss && !this.under, ...(this.under && { under: true }), ...(this.last && { last: this.last }), ...(this.whole && { whole: this.whole.map((p) => p.map((q) => [r2(q[0]), r2(q[1])])) }) }, splat: this.splat.bake(),
+      floor: { polys: this.polys.map((p) => p.map((q) => [r2(q[0]), r2(q[1])])), abyss: this.abyss && !this.under, ...(this.under && { under: true }), ...(this.last && { last: this.last }), ...(this.spans && { spans: this.spans }), ...(this.whole && { whole: this.whole.map((p) => p.map((q) => [r2(q[0]), r2(q[1])])) }) }, splat: this.splat.bake(),
       props: this.props, decals: this.decals, blood: this.blood, walls: this.walls, arches: this.arches, lights: this.lights, smokes: this.smokes, solids: this.solids,
       entry: this.entry, exits: this.exits, spawns: this.spawns, marks: this.marks, landmark: this.landmark ? { x: r2(this.landmark.x), z: r2(this.landmark.z) } : null,
-      lanes: this.lanes.filter((l) => l !== this.detour?.way).map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), detour: this.detour ? [r2(this.detour.x), r2(this.detour.z)] : null, clearings: this.clearings, choke: this.choke || null, form: this.form || null, place: n.place ?? null, climb: n.climb || 0, relief: this.relief || null, sea: this.sea || 0, ...(this.lake && { lake: this.lake }), ...(this.snow && { snow: this.snow }), ...(this.pictures && { pictures: this.pictures }), ...(this.pale && { pale: this.pale }), ...(this.mood && { mood: this.mood }), ...(this.turn !== undefined && { turn: this.turn }), hanging: this.hanging || null, ...(this.sky && { sky: this.sky }), ...(this.inside && { inside: room(this.walls.length ? this.walls : [{ path: this.rim.map((p) => [p.x + p.nx * 0.9, p.z + p.nz * 0.9]), h: HIGH }], this.entry) }), ...(this.holes.length && { holes: this.holes }),
+      lanes: this.lanes.filter((l) => l !== this.detour?.way).map((l) => l.map((q) => [r2(q[0]), r2(q[1])])), detour: this.detour ? [r2(this.detour.x), r2(this.detour.z)] : null, clearings: this.clearings, choke: this.choke || null, form: this.form || null, place: n.place ?? null, climb: n.climb || 0, relief: this.relief || null, sea: this.sea || 0, ...(this.lake && { lake: this.lake }), ...(this.snow && { snow: this.snow }), ...(this.pictures && { pictures: this.pictures }), ...(this.pale && { pale: this.pale }), ...(this.mood && { mood: this.mood }), ...(this.turn !== undefined && { turn: this.turn }), hanging: this.hanging || null, ...(this.absent && { absent: this.absent }), ...(this.sky && { sky: this.sky }), ...(this.inside && { inside: room(this.walls.length ? this.walls : [{ path: this.rim.map((p) => [p.x + p.nx * 0.9, p.z + p.nz * 0.9]), h: HIGH }], this.entry) }), ...(this.holes.length && { holes: this.holes }),
     };
   }
 }

@@ -35,6 +35,7 @@ export function freshMeta() {
     heard: { strength: 0, dexterity: 0, breath: 0 }, // how far into each of the three stories the player has been told
     views: [],           // what the night has shown him (src/data/views.js), the last one at the end
     road: { ...ROAD },   // how far he has walked in all his lives, and when the next rare thing may come (src/data/seldom.js). null in a save from before that: game.js asks his grimoire
+    pawn: null,          // what somebody has left behind the grille of the town, and what was lent on it: { kind, id, left, lent } (src/game/pawn.js)
     hints: {},           // hints already given: { move: true... }
     settings: { sound: true, vibration: true, tongue: null },          // tongue: 'en' or 'fr', once he has chosen it. null: the one of his phone
   };
@@ -51,7 +52,7 @@ export function cleanMeta(raw) {
   for (const k of ['runs', 'deaths', 'kills', 'victories', 'depth', 'best']) m[k] = int(raw[k]);
   m.best = Math.min(m.best, 9);
   m.relics = ids(raw.relics, RELICS); m.weapons = ids(raw.weapons, WEAPONS);
-  m.last = cleanLast(raw.last, m.deaths); m.older = (Array.isArray(raw.older) ? raw.older : []).map((l) => cleanLast(l, m.deaths)).filter(Boolean).slice(0, KEPT); m.got = int(raw.got); if (raw.leaves && typeof raw.leaves === 'object') m.leaves = { n: Math.min(12, int(raw.leaves.n)), at: int(raw.leaves.at) }; m.views = ids(raw.views, VIEWS); m.road = raw.road && typeof raw.road === 'object' ? { n: int(raw.road.n), meet: int(raw.road.meet), view: int(raw.road.view), met: ids(raw.road.met, MEETS), lives: Object.fromEntries(Object.entries(raw.road.lives && typeof raw.road.lives === 'object' ? raw.road.lives : {}).filter(([k, v]) => /^[a-z][\w.]{0,47}$/i.test(k) && Number.isInteger(v) && v >= 0)) } : m.runs > 0 ? null : m.road;
+  m.pawn = cleanPawn(raw.pawn); m.last = cleanLast(raw.last, m.deaths); m.older = (Array.isArray(raw.older) ? raw.older : []).map((l) => cleanLast(l, m.deaths)).filter(Boolean).slice(0, KEPT); m.got = int(raw.got); if (raw.leaves && typeof raw.leaves === 'object') m.leaves = { n: Math.min(12, int(raw.leaves.n)), at: int(raw.leaves.at) }; m.views = ids(raw.views, VIEWS); m.road = raw.road && typeof raw.road === 'object' ? { n: int(raw.road.n), meet: int(raw.road.meet), view: int(raw.road.view), met: ids(raw.road.met, MEETS), lives: Object.fromEntries(Object.entries(raw.road.lives && typeof raw.road.lives === 'object' ? raw.road.lives : {}).filter(([k, v]) => /^[a-z][\w.]{0,47}$/i.test(k) && Number.isInteger(v) && v >= 0)) } : m.runs > 0 ? null : m.road;
   if (raw.heard && typeof raw.heard === 'object') for (const k of Object.keys(m.heard)) m.heard[k] = int(raw.heard[k]);
   if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true;
   if (raw.settings && typeof raw.settings === 'object') for (const k of ['sound', 'vibration']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k];
@@ -101,6 +102,9 @@ export const inherits = (m) => ({ ...m, got: m.runs });
 export const inherited = (m) => m.got > 0 && m.got === m.runs;
 
 const add = (m, k, id, all) => (!Object.hasOwn(all, id) || m[k].includes(id) ? m : { ...m, [k]: [...m[k], id] });
+// Left behind the grille, or taken back (null).
+export const pawns = (m, t) => ({ ...m, pawn: t });
+const cleanPawn = (p) => (p && typeof p === 'object' && kindOf(p.id) === p.kind && int(p.lent) > 0 ? { kind: p.kind, id: p.id, ...(int(p.left) > 0 && { left: int(p.left) }), lent: Math.min(200, int(p.lent)) } : null);
 export const knowRelic = (m, id) => add(m, 'relics', id, RELICS);
 export const knowWeapon = (m, id) => add(m, 'weapons', id, WEAPONS);
 export const hear = (m, path) => ({ ...m, heard: { ...m.heard, [path]: m.heard[path] + 1 } });

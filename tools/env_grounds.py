@@ -74,6 +74,9 @@ WALLS = {
     # the park of the nobles: its hedges are walls. The leaves are cut out of the painting of a hedge (tools/key_grey.py works on the same one)
     'hedge':   dict(how='weave', m=6.0, of=[('hedge', 1024, 1.5, .55), ('hedge_b', 1024, 1.5, .45)], upright=True, cover=3.0, r=.6, kind='soft', lum=.15, sat=.36, bump=1.5, rough=(.95, .7), contrast=1.12, sharp=.5, flat=.8),
     'hedgetop': dict(how='weave', m=4.8, of=[('hedge_b', 1024, 1.3, 1)], cover=3.0, r=.55, kind='soft', lum=.2, sat=.36, bump=1.5, rough=(.95, .7), contrast=1.1, sharp=.5, flat=.85),
+    # the town: plaster between beams. The forges: black blocks, and a hundred years of smoke on them
+    'colombage': dict(how='fold', m=5.6, of=[('v_wall', 0, 6.4, 1)], over=.14, kind='rock', lum=.21, sat=.6, bump=1.15, rough=(.95, .88), contrast=.8),
+    'suie':    dict(how='fold', m=6.4, of=[('f_wall', 0, 7.2, 1)], over=.14, kind='rock', lum=.17, sat=.4, bump=1.35, rough=(.9, .7), contrast=1.05),
     'niches':  dict(how='whole', m=7.6, of=[('crypt_wall', 0, 7.6, 1)], kind='rock', lum=.25, sat=.62, bump=1.25, rough=(.95, .8), contrast=1.05, sharp=.5, flat=.35),
 }
 

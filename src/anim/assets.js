@@ -103,6 +103,7 @@ export const BLADES = {
   porte: { length: 1.25, blade: [0.28, 0.85], radius: 0.105, second: [0, -0.25, 0], edge: 'both', y: [-0.38, 0.875] },
   banc: { length: 1.33, blade: [0.34, 0.92], radius: 0.085, second: [0, -0.28, 0], edge: 'both', y: [-0.42, 0.925] },
   pince: { length: 0.56, blade: [0.29, 0.42], radius: 0.045, second: null, edge: 'both', y: [-0.13, 0.425] },
+  burin: { length: 0.28, blade: [0.13, 0.183], radius: 0.03, second: null, edge: 'both', y: [-0.092, 0.183] },
   courte: { length: 0.68, blade: [0.075, 0.58], radius: 0.022, second: null, edge: 'both', y: [-0.095, 0.585] },
   espadon: { length: 1.46, blade: [0.2, 1.165], radius: 0.025, second: [0, -0.17, 0], edge: 'both', y: [-0.29, 1.17] },
   fauchon: { length: 0.78, blade: [0.09, 0.67], radius: 0.028, second: null, edge: 'x+', y: [-0.09, 0.69], x: 0.018 },
@@ -167,6 +168,24 @@ export const BLADES = {
   mailloche: { length: 1.15, blade: [0.64, 0.775], radius: 0.065, second: [0, -0.2, 0], edge: 'both', y: [-0.306, 0.822] },
   hiver: { length: 1.09, blade: [0.53, 0.765], radius: 0.04, second: [0, -0.17, 0], edge: 'x+', y: [-0.276, 0.78], x: 0.17 },
   fondeur: { length: 1.06, blade: [0.625, 0.755], radius: 0.06, second: [0, -0.18, 0], edge: 'both', y: [-0.286, 0.765], x: 0.05 },
+  // what was forged again, and what came with it: src/data/forged.js
+  supplice: { length: 1.42, blade: [0.6, 0.9], radius: 0.045, second: [0, -0.24, 0], edge: 'x+', y: [-0.426, 1.01], x: 0.26 },
+  masse_apprenti: { length: 1.31, blade: [0.64, 0.925], radius: 0.09, second: [0, -0.24, 0], edge: 'both', y: [-0.366, 0.945] },
+  inachevee: { length: 1.19, blade: [0.1, 0.98], radius: 0.028, second: [0, -0.1, 0], edge: 'both', y: [-0.202, 0.99] },
+  besogne: { length: 1.19, blade: [0.1, 0.98], radius: 0.028, second: [0, -0.1, 0], edge: 'both', y: [-0.202, 0.99], from: 'inachevee', whole: true },
+  patience: { length: 1.19, blade: [0.1, 0.98], radius: 0.028, second: [0, -0.1, 0], edge: 'both', y: [-0.202, 0.99], from: 'inachevee', whole: true },
+  dette: { length: 1.19, blade: [0.1, 0.98], radius: 0.028, second: [0, -0.1, 0], edge: 'both', y: [-0.202, 0.99], from: 'inachevee', whole: true },
+  depart: { length: 1.19, blade: [0.1, 0.98], radius: 0.028, second: [0, -0.1, 0], edge: 'both', y: [-0.202, 0.99], from: 'inachevee', whole: true },
+  langue: { length: 1.39, blade: [0.11, 1.11], radius: 0.03, second: [0, -0.14, 0], edge: 'both', y: [-0.265, 1.12] },
+  relevee: { length: 1.25, blade: [0.11, 1.01], radius: 0.032, second: [0, -0.12, 0], edge: 'both', y: [-0.231, 1.02] },
+  silence: { length: 0.64, blade: [0.08, 0.55], radius: 0.034, second: null, edge: 'both', y: [-0.078, 0.56] },
+  sans_repos: { length: 1.0, blade: [0.09, 0.88], radius: 0.024, second: null, edge: 'x+', y: [-0.104, 0.9], x: 0.0 },
+  mere: { length: 1.61, blade: [0.12, 1.25], radius: 0.05, second: [0, -0.2, 0], edge: 'both', y: [-0.352, 1.26] },
+  verglas: { length: 1.03, blade: [0.1, 0.89], radius: 0.026, second: null, edge: 'both', y: [-0.133, 0.9] },
+  juge: { length: 1.25, blade: [0.11, 0.995], radius: 0.042, second: [0, -0.13, 0], edge: 'both', y: [-0.25, 1.0] },
+  heure: { length: 1.22, blade: [0.1, 1.0], radius: 0.026, second: [0, -0.1, 0], edge: 'both', y: [-0.212, 1.01] },
+  alene: { length: 1.43, blade: [0.1, 1.19], radius: 0.022, second: [0, -0.13, 0], edge: null, y: [-0.23, 1.2] },
+  fendu: { length: 0.54, blade: [0.08, 0.337], radius: 0.036, second: null, edge: 'both', y: [-0.11, 0.43] },
 };
 
 // A blade seen from its edge is thinner than a dot of the picture, and comes and goes as he walks. z is the thin way of every weapon: no flat of a blade is

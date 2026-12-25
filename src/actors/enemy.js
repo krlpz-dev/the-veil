@@ -77,7 +77,7 @@ export class Enemy {
     this.husk = 0; if (spawn.slain) this.slain(); else if (spawn.dead) this.sits();
   }
   // It has been dead since long before he came, and it sits there like the ones who are not. Nothing happens to it before he touches it; then it falls, like any other body.
-  sits() { this.husk = STILL; this.still = true; this.alive = false; this.buried = true; this.hp = 0; this.phase = 'down'; this.body.anim.pose?.(this.spawn.pose, { loop: true, blend: 0 }); }
+  sits() { this.husk = STILL; this.still = true; this.alive = false; this.buried = true; this.hp = 0; this.phase = 'down'; const p = this.spawn.pose, down = p === 'lie'; this.body.anim.pose?.(down ? 'rise' : p, down ? { from: 0, rate: 0, loop: false, blend: 0 } : { loop: true, blend: 0 }); }
   // Killed a moment before he came: it lies where it has fallen.
   slain() { this.still = true; this.alive = false; this.buried = true; this.hp = 0; this.phase = 'down'; const a = this.yaw + 1.6; this.body.update(1 / 60); this.body.die({ x: Math.sin(a), y: 0.1, z: Math.cos(a) }, 0.4, { x: this.x, y: 0.6, z: this.z }); if (this.body.gore) this.body.gore[1] = 0.8; }
   topples(dir, power, p) { this.leaves(); this.body.die(dir, power, p); }
@@ -525,7 +525,7 @@ export class Enemy {
     a.dur = Math.min(a.dur, a.t + 0.2); this.shove(this.x - by.x, this.z - by.z, 1.3); this.brain.parried?.(by); if (all) this.body.anim.recoil?.(0.7); else this.ctx.bus.emit('ward', { who: this, by, way: a.ward, point: contact.point }); return true;
   }
   // What no wound can take from it for now.
-  get least() { return this.brain.least || 0; }
+  get least() { return this.lasts || this.brain.least || 0; }
   // A blow that opens three bones is one blow. Counts them, and forgets when they stop coming.
   tally(r, within = 1.5) {
     const s = this.wounds.strike, t = this.now, c = this.taken;
@@ -741,6 +741,10 @@ const ARMS = {
   porte: { mesh: 'porte', class: 'axe', weight: 1.45, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
   banc: { mesh: 'banc', class: 'axe', weight: 1.5, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
   pince: { mesh: 'pince', class: 'dagger', weight: 0.55, dmg: 1, crit: 1, truth: null },
+  hallebarde: { mesh: 'hallebarde', class: 'spear', weight: 1.35, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
+  supplice: { mesh: 'supplice', class: 'axe', weight: 1.7, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
+  masse_apprenti: { mesh: 'masse_apprenti', class: 'axe', weight: 1.9, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
+  burin: { mesh: 'burin', class: 'dagger', weight: 0.4, dmg: 1, crit: 1, truth: null },
   pieu: { mesh: 'planche', class: 'spear', weight: 0.8, dmg: 1, crit: 1, truth: null, swing: 'swing_sword' },
 };
 export { ARMS as DEAD_ARMS };

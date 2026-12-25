@@ -9,7 +9,7 @@ const POST = 1.02, HAND = 0.86, SAG = 0.13, SPANS = 4, OUT = 0.12;              
 const WOOD = [0.125, 0.1, 0.08], WET = [0.05, 0.042, 0.038], SWING = 2.6, HANGS = 1.5;   // how fast it goes down, and how far, in radians
 const TEARS = 0.95, FALLS = 7, DEEP = 9;                                              // radians at which the other end gives way too; metres a second, each second; metres until one does not see it any more
 export class Deck {
-  constructor(scene, material, { x, a, b, w }, seed = 1) {
+  constructor(scene, material, { x, a, b, w }, seed = 1, bare = false) {
     const r = makeRng(seed), pos = [], nor = [], col = [], out = OUT + w; this.scene = scene; this.x = x; this.a = a; this.b = b; this.out = out;
     const box = (cx, cy, cz, hx, hy, hz, c, yaw = 0, roll = 0) => {
       const s = Math.sin(yaw), k = Math.cos(yaw), at = (u, v, q) => { const X = u * hx, Z = q * hz; return [cx + X * k + Z * s, cy + v * hy + X * roll, cz - X * s + Z * k]; };
@@ -23,13 +23,14 @@ export class Deck {
     }
     const g = (this.g = new BufferGeometry()); for (const [n, l, k] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', new Float32Array((pos.length / 3) * 2), 2]]) g.setAttribute(n, new BufferAttribute(new Float32Array(l), k));
     this.mesh = new Mesh(g, material); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; scene.add(this.mesh);
-    pos.length = nor.length = col.length = 0; for (const s of [-1, 1]) for (const z of [a + 0.25, b - 0.25]) box(x + s * out, POST / 2 - 0.05, z, 0.075, POST / 2 + 0.05, 0.075, WOOD, r.range(-0.2, 0.2), 0);
+    pos.length = nor.length = col.length = 0; this.bare = bare; for (const s of bare ? [] : [-1, 1]) for (const z of [a + 0.25, b - 0.25]) box(x + s * out, POST / 2 - 0.05, z, 0.075, POST / 2 + 0.05, 0.075, WOOD, r.range(-0.2, 0.2), 0);
     const p = (this.p = new BufferGeometry()); for (const [n, l, k] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', new Float32Array((pos.length / 3) * 2), 2]]) p.setAttribute(n, new BufferAttribute(new Float32Array(l), k));
     this.posts = new Mesh(p, material); this.posts.matrixAutoUpdate = false; scene.add(this.posts); this.ropes = new Ropes(scene, material, SPANS * 2, -99); this.turn = 0; this.v = 0; this.falls = false; this.lays();
   }
   // Where a point of it is, z metres along and y above the boards, when it hangs.
   at(y, z) { const s = Math.sin(this.turn), c = Math.cos(this.turn), d = z - this.b; return [y * c - d * s - (this.low || 0), this.b + d * c + y * s]; }
   lays() {
+    if (this.bare) return;                                                  // only boards, from one edge to the other: nothing to hold on to
     const L = this.a + 0.25 - (this.b - 0.25); for (const [j, s] of [[0, -1], [1, 1]]) for (let i = 0; i < SPANS; i++) { const e = (k) => { const z = this.b - 0.25 + (L * k) / SPANS, [y, q] = this.turn ? this.at(HAND * Math.max(0.2, 1 - this.turn * 0.4), z) : [HAND, z]; return [this.x + s * this.out, y, q]; }; this.ropes.lay(j * SPANS + i, [e(i), e(i + 1)], SAG * (1 + (i % 2) * 0.4)); } this.ropes.sent();
   }
   cut() { this.falls = true; }

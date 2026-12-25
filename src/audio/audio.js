@@ -30,7 +30,7 @@ const FAMILY = [
 const TRIM = { ui_tick: 2.4, swing_sword: 1.6, swing_light: 1.5, clang: 1.35, hit_crit: 0.85, sever: 0.85, abom_roar: 0.75, abom_death: 0.85, void_bolt: 0.8 };
 const family = (g) => { for (const f of FAMILY) if (f[0].test(g)) return f; return [null, 0, 3, 2]; };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const SAMPLES = { hum: 16000, counts: 16000, murmur: 16000, grace: 22050 };                                                   // how many a second, where nothing is high: half the work
+const SAMPLES = { hum: 16000, counts: 16000, murmur: 16000, mass: 16000, grace: 22050 };                                                   // how many a second, where nothing is high: half the work
 const heard = (d) => (d > 4 ? 1 / (1 + (d - 4) * 0.2 + (d - 4) ** 2 * 0.02) : 1); // what is left of a sound at d metres
 
 export class AudioBox {

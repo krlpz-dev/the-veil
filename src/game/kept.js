@@ -13,10 +13,10 @@ const HIS = {
   tally: ['walked', 'time', 'parries'], '': ['kills', 'looked', 'eyeDone', 'offered', 'curse'],
 };
 const THEIRS = {
-  regard: ['value'], trader: ['met', 'gone'], pack: ['tame'], digger: ['far'], meets: ['mercy', 'keys'], strokes: ['on'], behind: ['asked', 'state', 'left', 'touched', 'gap', 'due'], rift: ['lack'], volley: ['known'], quests: ['facts'], 'quests.by.company': ['n', 'by'],
+  regard: ['value'], trader: ['met', 'gone'], pack: ['tame'], digger: ['far'], meets: ['mercy', 'keys'], strokes: ['on'], behind: ['asked', 'state', 'left', 'touched', 'gap', 'due'], rift: ['lack'], volley: ['known'], quests: ['facts'], 'quests.by.company': ['n', 'by', 'land', 'sort'],
   hunt: ['state', 'left', 'k', 'n', 'pack', 'near', 'gap', 'waited', 'told', 'shown', 'quiet', 'lost', 'mute'], 'hunt.habit': ['ways', 'n', 'known', 'seen'],
 };
-const BODY = { growth: ['who', 'n', 'part', 'trend', 'cards', 'level', 'xp', 'owed', 'dry', 'dolls', 'cuts'], relics: ['grace', 'spared', 'blows', 'more'], mind: ['top', 'value', 'told'], wounds: ['list'], 'hero.manner': ['ways', 'n', 'loads', 'steps', 'parries', 'time'] };
+const BODY = { growth: ['who', 'n', 'part', 'trend', 'cards', 'level', 'xp', 'owed', 'dry', 'dolls', 'cuts'], relics: ['grace', 'spared', 'blows', 'more', 'marks'], mind: ['top', 'value', 'told'], wounds: ['list'], 'hero.manner': ['ways', 'n', 'loads', 'steps', 'parries', 'time'] };
 
 // What can be written down of something. undefined: nothing.
 export function plain(v) {

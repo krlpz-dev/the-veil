@@ -3,7 +3,7 @@ import { line, clipped } from './masonry.js';
 import { shape } from './shapes.js';
 import { COT } from './draft.js';
 
-const WHOLE = /^(cottage|cottage_burnt|roof_down)$/;
+const WHOLE = /^(cottage|cottage_burnt|roof_down|house_\w+|furnace_\w+)$/;
 export const isHouse = (id) => WHOLE.test(id);
 // The four corners of a house on the ground: the one nearest to us, its right, the far one, its left.
 export const corners = (p) => { const m = p.flip ? -p.s : p.s, q = shape(p.id).box.map(([a, c]) => [p.x + a * m, p.z + c * p.s]); return p.flip ? [q[0], q[3], q[2], q[1]] : q; };
@@ -16,7 +16,7 @@ export const faces = (c, fn) => { for (const [a, b] of [[c[3], c[0]], [c[0], c[1
 export function behindWalls(d, x, z) {
   let most = 0;
   for (const p of d.props) {
-    if (!isHouse(p.id) || p.z < z || Math.abs(p.x - x) > 3.2) continue; const c = corners(p), tall = p.id === 'roof_down' ? 1.6 : 3;
+    if (!isHouse(p.id) || p.z < z || Math.abs(p.x - x) > 3.2) continue; const c = corners(p), tall = p.id === 'roof_down' ? 1.6 : /^(house|furnace)_/.test(p.id) ? 3.6 : 3;
     for (let i = 0; i < 4; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4], k = (x - ax) / (bx - ax || 1e-6); if (k < -0.06 || k > 1.06) continue; const f = az + (bz - az) * k; if (f > z) most = Math.max(most, tall * p.s - (f - z) / COT); }
   }
   return most;

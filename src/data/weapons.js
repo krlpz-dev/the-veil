@@ -1,4 +1,5 @@
 import { MORE_ARMS } from './armoury.js';
+import { LATER_ARMS } from './forged.js';
 import { RELICS } from './relics.js';
 import { GEAR } from './wear.js';
 
@@ -239,6 +240,7 @@ export const WEAPONS = {
     size: 1.3, wind: 0.185, rest: [0.145, 0.2, 0.3], breath: 1.08, ahead: 'light3', drinks: 0.05, void: 1.2,
   },
   ...MORE_ARMS,
+  ...LATER_ARMS,
 };
 // What they cost, in coins, as their kind usually is (prices.js); those of armoury.js say it themselves (`worth`).
 export const COINS = { dague: 11, epee: 16, hache: 15, lance: 15, or: 30, courte: 14, espadon: 22, fauchon: 17, estoc: 18, masse: 17, marteau: 20, pic: 16, barbue: 17, epieu: 15, hallebarde: 22, vouge: 20, stylet: 12, coutelas: 10, longue: 26, flamberge: 30, bourreau: 27, bardiche: 28, etoile: 24, crochue: 23, pertuisane: 26, dame: 30, serment: 34, levee: 34 };

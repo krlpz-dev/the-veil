@@ -269,6 +269,8 @@ export class Net {
   on_winch(m) { this.ctx.run.winch?.told(m); }
   // The bucket that comes down from the hide (game/above.js), the irons that have closed (game/traps.js), and the small white cairn that somebody has walked into (game/proud.js).
   on_above(m) { this.ctx.run.above?.told(m); }
+  // Somebody has gone through a wall that is not there (game/absent.js).
+  on_absent(m) { this.ctx.run.absent?.hears(m); }
   on_traps(m) { this.ctx.run.traps?.told(m); }
   on_proud(m) { this.ctx.run.proud?.told(m); }
   // The last of the watch has cut one more stroke in his wall (game/ai/garde.js).

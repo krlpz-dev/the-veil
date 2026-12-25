@@ -20,6 +20,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
     return DODGED;
   }
   if (target.team === 'hero' && target.wrapped?.(attacker, contact, move)) { if (strike) strike.stopped = true; return TURNED; }      // it has gone into what he wears (game/works.js, cloth)
+  if (target.iron?.(attacker, contact, move)) return TURNED;                              // there is iron on all of him (game/welded.js)
   target.claim?.();                                                                       // another phone was moving it
   const body = target.body, hero = target.team === 'hero', dead = !target.alive;
   const ctx = context(attacker, target, contact, move, weapon, mods, strike); if (hero && !dead && target.spares?.(ctx.back)) ctx.mods = { ...mods, bite: 0 };

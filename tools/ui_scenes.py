@@ -163,6 +163,8 @@ RAW |= {
 RAW |= {n: dict(src=f, crop=[.19, .115, .66, .66], tone=(.84, .9, .88)) for n, f in (('pane', 'pane_1.png'), ('pane_low', 'pane_low.png'), ('pane_gives', 'pane_gives.png'))}
 RAW |= {n: dict(src=f'{n}.png', crop=c, cap=[(ALL, .84)], tone=(.88, .95, .84)) for n, c in (('weary', [.064, .03, .86, .86]), ('slump', [.02, .03, .96, .96]), ('slump_read', [.02, .03, .96, .96]))}
 RAW |= {n: dict(src=f'{n}.png', cap=[(ALL, .86)], tone=(t, .93, .88)) for n, t in (('messenger', .95), ('captain', .92), ('surgeon', .84), ('banner', .92), ('wheel', .95), ('roll', 1.0), ('ringed', .95), ('five', .95), ('stones', .92), ('bench', .92), ('trims', 1.0), ('hound', .92), ('maze', 1.05), ('rack', .8), ('lodge', .95))}      # the last camp and the domain
+# the town, the forges and the abbey
+RAW |= {n: dict(src=f'{f}.png', cap=[(ALL, .86)], tone=(.92, .93, .88)) for n, f in (('keys', 'p_logeuse'), ('grille', 'p_preteur'), ('letter', 'p_convoi'), ('daughter', 'p_fille'), ('scaffold', 'p_echafaud'), ('street', 'p_ville'), ('roofs', 'p_toits'), ('smith', 'p_maitre'), ('coal', 'p_porteuse'), ('blade', 'p_epee'), ('pour', 'p_coulee'), ('welded', 'p_fer'), ('hearth', 'p_geante'), ('forge', 'p_forges'), ('healer', 'p_herboriste'), ('binder', 'p_relieur'), ('cell', 'p_cellule'), ('office', 'p_office'), ('belfry', 'p_clocher'), ('abbey', 'p_abbaye'))}
 # The corrupted jewels (src/data/jewels.js)
 RAW |= {i: dict(src=f'jewel_{i}.png', cap=[(ALL, .78)], tone=(.86, .95, .86), **({'less': LESS[i]} if i in LESS else {})) for i in ('bandeau', 'pendant', 'epingle', 'perles', 'medaillon', 'pendentif', 'camee', 'sceau', 'bracelet', 'fibule', 'chapelet')}
 soft = lambda a, s: cv2.GaussianBlur(np.asarray(a, np.float32), (0, 0), s)

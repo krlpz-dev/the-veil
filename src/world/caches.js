@@ -14,8 +14,9 @@ export const CACHES = {
   cairn: { id: 'cairn' },                                                         // stones that somebody has piled up over something
   folded: { id: 'clothes_folded' },                                               // clothes, put down with care
   bones: { id: 'bones_2', still: true },                                          // somebody who got no further, and what he had in his hand
+  crock: { id: 'crock' },                                                         // a pot that a plough has struck: only where a scene puts it (d.hoard)
 };
-const WHERE = { foret: { bag: 4, cairn: 4, bones: 3, folded: 2, chest: 1 }, village: { barrel: 3.4, bag: 2.4, bones: 2.4, chest: 1.8, cairn: 1 }, falaises: { cairn: 3.4, bones: 3, folded: 2.4, bag: 2, chest: 1.4 }, crypte: { bones: 4, folded: 2.4, bag: 2, chest: 1.6, barrel: 1 }, cavernes: { bones: 4, cairn: 2.4, bag: 2.4, folded: 2, chest: 1.4 }, greve: { barrel: 3.4, bag: 2.6, bones: 2, folded: 2.6, chest: 1.8 }, camp: { barrel: 3, bones: 3, folded: 2.6, bag: 2.4, chest: 1.6 }, domaine: { folded: 4, bag: 3, bones: 2.6, chest: 2.4 }, ruines: { barrel: 3, bones: 3, cairn: 2, bag: 2, folded: 1.2, chest: 1.4 }, cour: { barrel: 4, folded: 3, bones: 2, bag: 1.4, chest: 1.6 } };
+const WHERE = { foret: { bag: 4, cairn: 4, bones: 3, folded: 2, chest: 1 }, village: { barrel: 3.4, bag: 2.4, bones: 2.4, chest: 1.8, cairn: 1 }, falaises: { cairn: 3.4, bones: 3, folded: 2.4, bag: 2, chest: 1.4 }, crypte: { bones: 4, folded: 2.4, bag: 2, chest: 1.6, barrel: 1 }, cavernes: { bones: 4, cairn: 2.4, bag: 2.4, folded: 2, chest: 1.4 }, greve: { barrel: 3.4, bag: 2.6, bones: 2, folded: 2.6, chest: 1.8 }, camp: { barrel: 3, bones: 3, folded: 2.6, bag: 2.4, chest: 1.6 }, domaine: { folded: 4, bag: 3, bones: 2.6, chest: 2.4 }, ville: { barrel: 3.6, bag: 3, chest: 2, bones: 1.8, folded: 1.6 }, forges: { barrel: 3, bag: 2.4, bones: 3, chest: 1.8, cairn: 1 }, abbaye: { folded: 3.4, bones: 3, bag: 2, chest: 1.8, cairn: 1.4 }, ruines: { barrel: 3, bones: 3, cairn: 2, bag: 2, folded: 1.2, chest: 1.4 }, cour: { barrel: 4, folded: 3, bones: 2, bag: 1.4, chest: 1.6 } };
 const NONE = 0.28, TWO = 0.24;                                                    // how often there is nothing, and how often there are two
 const TRIES = { village: 360 }, OFF = 1.9, DOOR = 7, OUT = 3.6, OTHERS = 1.9, THINGS = 2.3, SUBJECT = 3.6, APART = 6;  // how many spots are looked at (90 elsewhere: between houses there is less room beside the way); metres: from the way, from where he comes in, from the ways out, from somebody, from what else there is to find, from what the place is about, from another one
 const CANDLE = 0.3, TRAIL = 0.4;                                                  // how often a flame still burns beside it, and how often whoever hid it was bleeding
@@ -24,8 +25,8 @@ const r2 = (v) => Math.round(v * 1000) / 1000;
 
 export function caches(d) {
   const { node, marks } = d; if (node.kind === 'depart' || node.kind === 'boss') return;
-  const r = makeRng(hash(node.seed, 401)), u = r.next(), end = d.detour?.cache, n = end ? 1 : u < TWO ? 2 : node.first || u < 1 - NONE ? 1 : 0, w = { ...WHERE[node.biome] }, out = end ? [end] : []; if (!n) return;   // the first evening there is always one: he learns that it is worth looking
-  d.flood(0.42);
+  const r = makeRng(hash(node.seed, 401)), u = r.next(), out = [d.detour?.cache, d.hoard].filter(Boolean), n = out.length ? 2 - out.length : u < TWO ? 2 : node.first || u < 1 - NONE ? 1 : 0, w = { ...WHERE[node.biome] };   // the first evening there is always one: he learns that it is worth looking
+  if (n) d.flood(0.42);
   for (let i = 0; i < n; i++) { const what = draw(r, w), c = hidden(d, r, what, out); if (!c) continue; delete w[what]; out.push(c); }
   if (out.length) marks.caches = out;
 }

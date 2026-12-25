@@ -26,7 +26,7 @@ const SEEDS = +(process.env.SEEDS || 60), WALK = 0.45, LANE = 1.2;
 const segDist = (px, pz, s) => { const dx = s.x2 - s.x1, dz = s.z2 - s.z1, l = dx * dx + dz * dz, t = l < 1e-9 ? 0 : Math.max(0, Math.min(1, ((px - s.x1) * dx + (pz - s.z1) * dz) / l)); return Math.hypot(px - s.x1 - dx * t, pz - s.z1 - dz * t); };
 const COT = 1.1106, standsBefore = (s, p) => { const f = s.z1 + ((s.z2 - s.z1) * (p.x - s.x1)) / (s.x2 - s.x1); return f > p.z ? ((s.seen ?? s.h) - (f - p.z) / COT) / 1.9 : 0; }; // how much of somebody a wall hides from the picture
 const gap = (s, x, z) => (s.type === 'circle' ? Math.hypot(s.x - x, s.z - z) : segDist(x, z, s)) - s.r;
-const room = (z, x, y, skip) => { let m = 1e9; for (const s of z.solids) if (!skip || !skip(s)) m = Math.min(m, gap(s, x, y)); return m; };
+const room = (z, x, y, skip) => { let m = 1e9; for (const s of z.solids) if (!s.off && (!skip || !skip(s))) m = Math.min(m, gap(s, x, y)); return m; };
 
 const total = { ancien: 0, lit: 0 }, ROAD = KINDS.filter((k) => k !== 'depart' && k !== 'boss'), kindsOf = (biome) => KINDS.filter((k) => sceneNames(biome, k).length);      // nobody wakes in the ruins yet
 function nodeOf(biome, kind, s) {
@@ -69,7 +69,7 @@ function hidden(z, s) {
 function check(z, node, tag) {
   const bad = [], fail = (m) => { bad.push(`${tag} ${z.scene}: ${m}`); }, b = z.bounds, W = b.maxX - b.minX, L = b.maxZ - b.minZ, w = makeWorld(z);
   JSON.stringify(z, (k, v) => { if (typeof v === 'number' && !Number.isFinite(v)) fail(`bad number in ${k}`); return v; });
-  if (W < 14 || W > (/village|greve|camp|domaine/.test(z.biome) ? 20.51 : 18.01) || L < 26 || L > 46.01) fail(`size ${W} x ${L}`);      // houses take room, and the strand and the plain are all room
+  if (W < 14 || W > (/village|greve|camp|domaine|ville|forges|abbaye/.test(z.biome) ? 20.51 : 18.01) || L < 26 || L > 46.01) fail(`size ${W} x ${L}`);      // houses take room, and the strand and the plain are all room
   if (z.props.length < (z.biome === 'greve' ? 38 : z.biome === 'camp' ? 46 : z.biome === 'domaine' ? 54 : 60) || z.props.length > 160) fail(`${z.props.length} props`);
   for (const p of z.props) { shape(p.id); if (!(p.s > 0)) fail(`${p.id} has no size`); }
   const ways = z.exits.filter((e) => !e.trail); if (ways.length !== node.exits.length) fail('exits'); ways.forEach((e, i) => { if (e.next !== node.exits[i].next || e.side !== node.exits[i].side || e.to !== node.exits[i].to) fail('exit data'); });
@@ -113,7 +113,8 @@ function check(z, node, tag) {
 
 test('the nave of the dead knight: one can always walk round him and out', () => {
   const bad = []; for (let s = 0; s < SEEDS * 2; s++) { const node = { ...nodeOf('ruines', 'solitude', s), scene: 'colonnade', knight: true }; for (const k of ['precedent', 'trader', 'meet', 'sign']) delete node[k]; const z = generateZone(node); assert.equal(z.spawns[0].type, 'chevalier'); bad.push(...check(z, node, `nave/${s}`).bad); }
-  assert.equal(bad.length, 0, bad.slice(0, 12).join('\n'));
+  assert.equal(bad.length, 0, bad.slice(0, 12).join('\
+'));
 });
 
 for (const biome of Object.keys(SCENES)) test(`${biome}: ${SEEDS} seeds of every kind`, () => {
@@ -123,7 +124,8 @@ for (const biome of Object.keys(SCENES)) test(`${biome}: ${SEEDS} seeds of every
     seen.add(z.scene); if (z.camp) camps.add(z.camp); if (kind !== 'boss' && kind !== 'depart') looks.add([z.scene, z.exits.length, Math.round(z.bounds.maxZ), ...z.lanes[0].filter((_, i) => i % 6 === 0).map((q) => Math.round(q[0] * 2)), ...z.props.filter((p) => p.wall === undefined && !p.y).slice(0, 8).map((p) => Math.round(p.x))].join());   // how the land and what stands on it are laid out
     if (s % 10 === 0) { const y = generateZone(node); assert.equal(JSON.stringify(y), JSON.stringify(z), tag + ' differs the second time'); assert.deepEqual(y.splat.data, z.splat.data); }
   }
-  assert.equal(bad.length, 0, `${bad.length} defects in ${n} places:\n` + bad.slice(0, +(process.env.SHOW || 12)).join('\n'));
+  assert.equal(bad.length, 0, `${bad.length} defects in ${n} places:\n` + bad.slice(0, +(process.env.SHOW || 12)).join('\
+'));
   const most = n - SEEDS * (biome === 'foret' ? 2 : 1); assert.ok(looks.size > most * 0.97, `only ${looks.size} different places out of ${most}`); // the last court is meant to be found again, and where he was hidden is a picture, not a road
   if (SEEDS >= 40) for (const k of Object.keys(SCENES[biome])) if (SCENES[biome][k].kinds.length) assert.ok(seen.has(k), `scene ${k} never comes`);
   if (SEEDS >= 40) for (const k of campNames(biome)) assert.ok(camps.has(k), `camp ${k} never comes`);
@@ -145,22 +147,24 @@ test('every thing put down is painted, every painting is used', (t) => {
   const file = new URL('../public/assets/env/env.json', import.meta.url); if (!existsSync(file)) return t.skip('no atlas here');
   const env = JSON.parse(readFileSync(file, 'utf8')), used = new Set(), miss = new Set(), painted = (id, biome) => env.props[id] || env.lands?.[biome]?.props[id];      // some countries have an atlas of their own
   for (const biome of Object.keys(SCENES)) for (const kind of kindsOf(biome)) for (let s = 0; s < 24; s++) { const z = generateZone(nodeOf(biome, kind, s)); for (const p of z.props) { used.add(p.id); if (!painted(p.id, biome)) miss.add(`${biome}: ${p.id}`); } for (const d of z.decals) { used.add(d.id); if (!env.decals[d.id]) miss.add(d.id); } }
+  for (const [biome, l] of Object.entries(SCENES)) for (const [scene, { kinds }] of Object.entries(l)) for (let s = 1; s < 5 && kinds.length; s++) for (const p of generateZone({ ...nodeOf(biome, kinds[s % kinds.length], s), scene }).props) { used.add(p.id); if (!painted(p.id, biome)) miss.add(`${scene}: ${p.id}`); }      // a country has more of them than it has seeds up there
+  for (const n of [38, 449, 2006, 5717]) for (const p of generateZone({ ...nodeOf('foret', 'solitude', 3), scene: 'borne' }, { road: { n } }).props) used.add(p.id);      // its figures say how far all the lives have gone
   for (const [meet, m] of Object.entries(MEETS)) for (const biome of m.lands) for (let s = 1; s < 3; s++) for (const p of generateZone({ ...nodeOf(biome, 'solitude', s), trader: false, meet }).props) used.add(p.id);
-  for (const { land, scene, kind, meet } of [...Object.values(QUESTS).flatMap((q) => q.parts.map((p) => ({ land: q.land, ...p }))), ...Object.values(PLACES).filter((p) => /camp|domaine/.test(p.land))]) for (let s = 1; s < 5; s++) for (const p of generateZone({ ...nodeOf(land, kind || 'solitude', s), trader: false, scene, meet }).props) { used.add(p.id); if (!painted(p.id, land)) miss.add(`${scene}: ${p.id}`); }
+  for (const { land, scene, kind, meet } of [...Object.values(QUESTS).flatMap((q) => q.parts.map((p) => ({ land: q.land, ...p }))), ...Object.values(PLACES).filter((p) => /camp|domaine|ville|forges|abbaye/.test(p.land))]) for (let s = 1; s < 5; s++) for (const p of generateZone({ ...nodeOf(land, kind || 'solitude', s), trader: false, scene, meet }).props) { used.add(p.id); if (!painted(p.id, land)) miss.add(`${scene}: ${p.id}`); }
   for (let s = 1; s < 9; s++) for (const p of generateZone({ ...nodeOf('cour', 'silence', s), scene: 'salle' }).props) { used.add(p.id); if (!painted(p.id, 'erudits')) miss.add('salle: ' + p.id); }      // no way leads there yet
   for (let s = 1; s < 5; s++) for (const p of generateZone({ ...nodeOf('village', 'meute', s), scene: 'tocsin' }).props) { used.add(p.id); if (!painted(p.id, 'village')) miss.add('tocsin: ' + p.id); }
   for (let s = 1; s < 5; s++) for (const p of generateZone({ ...nodeOf('foret', 'meute', s), scene: 'pendus' }).props) { used.add(p.id); if (!painted(p.id, 'foret')) miss.add('pendus: ' + p.id); }
   for (const l of Object.values(VARIANTS)) for (const id of l) if (!env.props[id]) miss.add(id);
-  assert.deepEqual([...miss], []); const later = new Set(['cart_flap', 'wardrobe_ajar', 'wardrobe_open', 'window_room', 'trap_shut', 'pail', 'cairn_teeth_b', 'cairn_teeth_down', 'round_one', 'lady', 'lady_wake', 'chest_open', 'barrel_open', 'trader_pack', 'trader_wares', 'hand_ring', 'hand_open', 'hand_shut', 'cellar_open', 'wake', 'wake_bare', 'gaming', 'gaming_bare', 'glass_fallen', 'glass', 'walled_open', 'bricked_open', 'pit_full', 'cradle_stones', 'laid_wood', 'gate_0', 'gate_1', 'gate_2', 'gate_3', 'gate_light', 'bag_label', 'master_looks', 'master_gives', 'master_bows', 'bell_hung_0', 'bell_hung_1', 'bell_hung_2', 'bell_hung_3', 'hung_a', 'hung_b', 'hung_c', 'hung_d', 'hung_top', 'laid_a', 'laid_b', 'fresco_whole', ...Array.from({ length: 13 }, (_, n) => `slate_${n}`)]), fresco = new Set(['kneel_a', 'kneel_c', 'kneel_d']), idle = [...Object.keys(env.props), ...Object.keys(env.decals), ...Object.values(env.lands ?? {}).flatMap((l) => Object.keys(l.props))].filter((k) => !used.has(k) && !later.has(k) && !fresco.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k] || Object.values(env.lands ?? {}).some((l) => l.props[k]), k + ': the game stands it there itself');
+  assert.deepEqual([...miss], []); const later = new Set(['crock_empty', 'door_street', 'forge_giant', 'cart_flap', 'wardrobe_ajar', 'wardrobe_open', 'window_room', 'trap_shut', 'pail', 'cairn_teeth_b', 'cairn_teeth_down', 'round_one', 'lady', 'lady_wake', 'chest_open', 'barrel_open', 'trader_pack', 'trader_wares', 'hand_ring', 'hand_open', 'hand_shut', 'cellar_open', 'wake', 'wake_bare', 'gaming', 'gaming_bare', 'glass_fallen', 'glass', 'walled_open', 'bricked_open', 'pit_full', 'cradle_stones', 'laid_wood', 'gate_0', 'gate_1', 'gate_2', 'gate_3', 'gate_light', 'bag_label', 'master_looks', 'master_gives', 'master_bows', 'bell_hung_0', 'bell_hung_1', 'bell_hung_2', 'bell_hung_3', 'hung_a', 'hung_b', 'hung_c', 'hung_d', 'hung_top', 'laid_a', 'laid_b', 'fresco_whole', ...Array.from({ length: 13 }, (_, n) => `slate_${n}`)]), fresco = new Set(['kneel_a', 'kneel_c', 'kneel_d']), idle = [...Object.keys(env.props), ...Object.keys(env.decals), ...Object.values(env.lands ?? {}).flatMap((l) => Object.keys(l.props))].filter((k) => !used.has(k) && !later.has(k) && !fresco.has(k)); t.diagnostic('painted, never seen here: ' + (idle.join(' ') || 'none')); assert.ok(idle.length < 5, idle.join(' ')); for (const k of later) assert.ok(env.props[k] || Object.values(env.lands ?? {}).some((l) => l.props[k]), k + ': the game stands it there itself');
 });
 
 test('the villagers: two ways of being dressed in one place, one scythe, one fork, and the work of each where it can be done', () => {
   const jobs = {}, tools = {}; let places = 0, n = 0;
   for (const biome of LANDS) for (const kind of ['solitude', 'solitude', 'meute', 'embuscade', ...(biome === 'foret' ? ['depart'] : [])]) for (let i = 0; i < 24; i++) {
-    const seed = ++n, z = generateZone({ id: 'v', biome, kind, seed, step: 1 + (seed % 7), exits: [{ side: 'only', next: 'feu', to: null }] }), l = z.spawns.filter((s) => s.type === 'gueux'), where = `${biome}/${kind}/${seed}`; if (!l.length) continue; places++;
+    const seed = ++n, z = generateZone({ id: 'v', biome, kind, seed, step: 1 + (seed % 7), exits: [{ side: 'only', next: 'feu', to: null }] }), l = z.spawns.filter((s) => s.type === 'gueux' && !s.dead), where = `${biome}/${kind}/${seed}`; if (!l.length) continue; places++;
     const worn = new Set(l.filter((s) => s.weapon !== 'faux').map((s) => `${s.look.top} ${s.look.legs} ${s.look.cape}`)); assert.ok(worn.size <= 2, `${where}: ${worn.size} ways of being dressed`); for (const t of ['faux', 'fourche']) assert.ok(l.filter((s) => s.weapon === t).length < 2, `${where}: more than one ${t}`);
     for (const s of l) {
-      jobs[s.pose] = (jobs[s.pose] || 0) + 1; tools[s.weapon] = (tools[s.weapon] || 0) + 1; assert.ok(s.look.flayed && (s.weapon === '' || ENEMIES.gueux.weapons.includes(s.weapon)), where); assert.equal(s.look.cape === 'hood', s.weapon === 'faux' && biome !== 'camp', where);
+      jobs[s.pose] = (jobs[s.pose] || 0) + 1; tools[s.weapon] = (tools[s.weapon] || 0) + 1; assert.ok(s.look.flayed && (s.weapon === '' || ENEMIES.gueux.weapons.includes(s.weapon)), where); if (biome !== 'abbaye') assert.equal(s.look.cape === 'hood', s.weapon === 'faux' && biome !== 'camp', where);
       if (s.at) { const dx = s.at.x - s.x, dz = s.at.z - s.z, d = Math.hypot(dx, dz); assert.ok(d > 0.75 && d < 1.2, `${where}: ${s.pose} from ${d.toFixed(2)} m`); assert.ok(Math.abs(wrapPi(Math.atan2(dx, dz) - s.yaw)) < 0.05, `${where}: he looks elsewhere`); }
       if (s.pose === 'butcher') assert.ok(z.props.some((p) => p.id.startsWith('corpse_lying') && Math.hypot(p.x - s.at.x, p.z - s.at.z) < 0.01), where + ': nobody under the iron');
     }

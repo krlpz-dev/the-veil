@@ -7,6 +7,7 @@ import { PEN, SILL, swung } from '../anim/pen.js';
 import { camp } from './camps.js';
 import { folk, rows, gaze } from './folk.js';
 import { leads } from './donjon.js';
+import { slab } from './geom.js';
 
 const ring = (d, id, n, x, z, rx, rz, a0, o = {}) => { const out = []; for (let k = 0; k < n; k++) { const a = a0 + (k * TAU) / n + d.r.range(-0.12, 0.12), p = d.put(id, x + Math.cos(a) * rx, z + Math.sin(a) * rz, { gap: 0.6, ...o }); if (p) out.push(p); } return out; };
 const lamp = (d, ...at) => { for (let i = 0; i < at.length; i += 2) { const p = d.post(at[i], at[i + 1]); if (p) return p; } return null; };
@@ -22,6 +23,11 @@ export function onWall(d, walls, id, x, y, s = 1, tall = 2, o = null) {
 }
 
 const HELD = { hung_a: 1.48, hung_b: 1.41, hung_c: 1.48, hung_d: 1.41, hung_top: 1.5 };                 // metres from their feet to the rope
+
+const KNIFE = [0.163, 0.115, 0.163, 0.152, 0.163, 0.152, 0.152, 0.163, 0.167, 0.148];            // how wide each figure is, cut with a knife (tools/env_lands.py)
+const FEET = 0.98;                                                                      // metres from the ashes to the feet of those who sleep round them
+// The nave that is not there: metres from its middle to its side walls, to its end and to its front, to the side door; how high it was; half the width of the side door, and of the one in front.
+const NAVE = { wide: 3.15, end: 4.2, front: 4.6, door: -1.9, high: 6, out: 0.65, in: 1 };
 
 export const SCENES = {
   // The lake of the White Lady. It is never drawn, and it is not composed round a clearing: src/world/lac.js.
@@ -165,13 +171,62 @@ export const SCENES = {
   } },
   // A first name cut in the bark of each tree, one after the other as one goes on. The newest are the lowest. Whoever cut them is under the last one.
   ecorces: { kinds: ['solitude', 'silence'], run(d, C, splat) {
-    const { r } = d, l = d.lanes[0]; let k = C.side; d.landmark = { x: C.x, z: C.z };
+    const { r } = d, l = d.lanes[0]; let k = C.side; d.landmark = { x: C.x, z: C.z }; d.limit -= NAMES + 1;                    // the names come last: names()
     // two by two, one a little behind the other: the crown of a tree hides whatever stands three metres behind it
     for (const u of [0.17, 0.38, 0.6, 0.81]) {
       k = -k; const q = d.at(u, l); for (const e of [k, -k]) { const at = (o, z) => d.set(r.pick(['tree_oak_a', 'tree_oak_a', 'tree_yew']), q.x + e * (q.w + o), q.z + z, { s: r.range(0.92, 1.02), hide: 26, gap: 0.2, flip: r.chance(0.5) }), t = at(0.85, 0) || at(1.2, -0.3) || at(1.6, 0); if (!t) continue; const o = Math.abs(t.x - q.x) - q.w, z = t.z - q.z, two = [t, at(o + 1.5, z - 2.0) || at(o + 1.7, z - 1.6) || at(o + 0.4, z - 2.3)].filter(Boolean);
         for (const p of two) { d.guard({ x: p.x, z: p.z }, 16); splat.dab(p.x, p.z + 0.3, 1.5, 1, 0.75, d.noise, 1.3); } wax(d, t.x - e * 0.7, t.z + 0.75, 1, true); break; }
     }
   }, after(d) { names(d); } },
+  // Nothing is left of it above the grass but the feet of its walls. The way goes in by the door, up to the altar, and out by the side.
+  // What is not there any more still stops the light (Draft.absent), and the service goes on (src/game/absent.js).
+  nef: { form: 'sentier', idea: 'genoux', kinds: ['silence', 'solitude'], road: { uc: 0.46, house: [NAVE.wide, NAVE.end, NAVE.front], leads: (x, z, s) => [[x, z + 5.7, 1.9], [x, z + 4, 1.5], [x, z + 1.4, 1.5], [x + s * 0.3, z - 0.5, 1.4], [x + s * NAVE.wide, z + NAVE.door, 1.1], [x + s * 4.75, z - 3.4, 1.7], [x + s * 4.5, z - 5.7, 1.9]] },
+    floor(F, C) { F.add(slab(C.x, C.z + 0.25, 4.9, 6.5), 0.6); },
+    run(d, C, splat) {
+      const { r } = d, { x, z, side: s } = C, { x0, x1, z0, z1 } = C.house, D = z + NAVE.door, H = NAVE.high, w = NAVE.out, lay = (id, px, pz, o) => d.put(id, px, pz, { s: 1, force: true, exact: true, flip: r.chance(0.5), ...o });
+      // what one sees: across, along, the two thresholds, the beds of the columns, what is left of the floor
+      const across = () => r.pick(['footing', 'footing_b']), along = () => r.pick(['footing_v', 'footing_w']), here = s > 0 ? x1 : x0, there = s > 0 ? x0 : x1;
+      for (const [a, k] of [[-1.92, 1], [1.92, 1], [-2.75, 0.5], [2.75, 1]]) if (r.chance(k)) lay(across(), x + a, z1); for (const [a, k] of [[-2.35, 1], [-0.78, 1], [0.8, 0.8], [2.35, 1]]) if (r.chance(k)) lay(across(), x + a, z0);
+      for (const [b, k] of [[3.65, 1], [1.97, 1], [0.27, 0.75], [-1.43, 1], [-3.15, 1]]) if (r.chance(k)) lay(along(), there, z + b); for (const [b, k] of [[3.65, 1], [1.95, 0.8], [0.25, 1], [-3.35, 1]]) if (r.chance(k)) lay(along(), here, z + b);
+      lay('sill', x, z1 + 0.02, { flip: false }); lay('sill_v', here, D, { flip: false }); const beds = [[-1, 3], [1, 3], [-1, 1.35], [1, 1.35], [-1, -0.3], [1, -0.3], [-s, -1.95]].map(([a, b]) => [x + a * 1.78, z + b]); for (const [a, b] of beds) lay('plinth', a, b, { s: 0.84 });
+      for (const [a, b] of [[0.06, 3.55], [-0.12, 2.1], [0.1, 0.75], [s * 0.95, -0.72], [s * 2.1, -1.45]]) lay('slab', x + a, z + b, { s: r.range(0.66, 0.78) });
+      // what the light still finds: walls with their windows, and columns
+      const face = 0.27, wall = (ax, az, bx, bz, h = H) => ({ type: 'seg', x1: ax, z1: az, x2: bx, z2: bz, r: 0.04, h }), side = (X, holes) => { const l = []; let at = z1; for (const [mid, half, low] of holes) { l.push(wall(X, at, X, mid + half)); if (low) l.push(wall(X, mid + half, X, mid - half, low)); at = mid - half; } l.push(wall(X, at, X, z0)); return l; };
+      const lit = [2.15, 0.5].map((b) => [z + b, 0.42, 0.3]), k = there < here ? 1 : -1; d.absent = [...side(there - k * face, [...lit, [z - 1.15, 0.42, 0.3]]), ...side(here + k * face, [...lit, [D, w]]), wall(x0 - face, z1 + face, x - NAVE.in, z1 + face), wall(x + NAVE.in, z1 + face, x1 + face, z1 + face), wall(x0 - face, z0 - face, x1 + face, z0 - face), ...beds.map(([a, b]) => ({ type: 'circle', x: a, z: b, r: 0.25, h: H }))];
+      // whom one hears, and what one must not go through
+      const p = lay('altar', x, z - 3.05, { s: 0.92 }); onTable(d, p, 0.98, 0.9); Object.assign(d.lights.at(-1), { radius: 12, intensity: 2.3, y: 1.7 }); d.landmark = { x: p.x, z: p.z };
+      d.marks.nef = { x: p.x, z: p.z, box: { x0, x1, z0, z1 }, walls: [[x0, z1, x - NAVE.in, z1], [x + NAVE.in, z1, x1, z1], [x0, z0, x1, z0], [there, z0, there, z1], [here, z1, here, D + w], [here, D - w, here, z0]], seats: [[-s * 0.25, -1.62], [-s * 1.15, -1.2], [-s * 0.95, 0.35]].map(([a, b]) => ({ x: x + a, z: z + b })) };
+      splat.dab(x, z - 1.2, 2.3, 1, 0.6, d.noise, 1.2); splat.dab(x, z + 2.4, 1.5, 1, 0.45, d.noise, 1.1); splat.dab(there + s * 0.6, z - 0.4, 1.3, 2, 0.8, d.noise, 1.4, 1.57); d.decal('leaves_brown', there + s * 0.9, z + 0.6, 2.2, { alpha: 0.8 }); d.decal('leaves_brown', here - s * 0.8, z + 3.4, 1.9, { alpha: 0.7 });
+      for (const [id, a, b] of [['fern_green', x0 + 0.5, z0 + 0.55], ['fern_bronze', x1 - 0.5, z0 + 0.5], ['grass_b', x0 - 0.45, z + 2.8], ['grass_a', x1 + 0.45, z + 1.2], ['fern_bronze', there - s * 0.5, z - 2.2], ['grass_b', x1 + 0.3, z1 + 0.35], ['grass_a', x0 - 0.3, z1 + 0.4], ['mushrooms', there + s * 0.45, z - 0.7]]) d.put(id, a, b, { gap: 0.2, hide: 40, s: r.range(0.7, 0.95) });
+      for (let a = x0; a <= x1 + 0.1; a += 1.05) for (let b = z0; b <= z1 + 0.1; b += 1.1) d.samples.push([a, b, 3]); for (const b of [3.6, 1.2, -1.2]) d.alone(x, z + b, 1.3); d.alone(here, D, 1.1); d.alone(x, z1 + 0.9, 1.1); d.guard({ x: here + s * 1.3, z: D - 0.4 }, 9);
+    } },
+  // How far it is. Somebody has corrected it with a knife, and somebody after him. The last number is the one that counts: it goes up with every place that has been walked, in all the lives there were.
+  borne: { kinds: ['solitude', 'silence', 'embuscade'], run(d, C, splat) {
+    const { r } = d, s = C.side, at = [2.1, 2.35, 2.7, 3.1].flatMap((m) => [-0.3, -0.1, 0.12, -0.5, 0.35].map((k) => { const z = C.z + C.r * k; return [d.at(d.uAt(z)).x + s * m, z]; })), o = { s: 1.06, gap: 0.2, flip: false };
+    const p = d.first('mile', at, { ...o, hide: 20, wide: 0 }) || d.first('mile', at, { ...o, hide: 90, wide: 0 }) || d.put('mile', ...at[8], { ...o, force: true }); d.landmark = p;
+    const far = 7 + Math.max(5, d.meta?.road?.n || 0), then = [r.range(0.12, 0.3), r.range(0.45, 0.75)].map((k) => 7 + Math.round((far - 7) * k)), cut = (n, y, size) => { const l = [...String(n)].map(Number), w = l.reduce((t, i) => t + KNIFE[i] + 0.03, -0.03), k = Math.min(size, 0.66 / w) * p.s; let x = p.x - (w * k) / 2; for (const i of l) { d.hang('num_' + i, x + (KNIFE[i] * k) / 2, p.z + 0.015, 0, { y: y * p.s, s: k, flip: false, force: true }); x += (KNIFE[i] + 0.03) * k; } return w * k; };
+    const hand = [0, 1, 2].map(() => [r.range(-0.015, 0.015), r.chance(0.5)]), strike = (y, w) => { const [a, flip] = hand.pop(); d.hang('num_cut', p.x + a, p.z + 0.03, 0, { y: y * p.s, s: w / 0.62, flip, force: true }); }, others = d.props.length; strike(1.29, 0.55);
+    if (then[0] < then[1]) strike(1.09, cut(then[0], 1.02, 0.78) + 0.13); strike(0.85, cut(then[1], 0.77, 0.8) + 0.13); cut(far, 0.4, 1.12); d.limit += d.props.length - others - 12;        // however many figures there are, the rest of the place is the same
+    splat.dab(p.x, p.z + 0.5, 1.5, 1, 0.9, d.noise, 1.3); d.put('slab', p.x - s * 0.75, p.z + 0.62, { gap: 0.05, s: 0.72 }); d.put('slab', p.x - s * 1.75, p.z + 0.95, { gap: 0.05, s: 0.66 }); d.put('grass_b', p.x + s * 0.62, p.z + 0.1, { gap: 0.1, s: 0.8 }); d.put('fern_green', p.x + s * 1.25, p.z - 0.35, { gap: 0.3, s: 0.85 }); d.put('mushrooms', p.x + s * 0.7, p.z + 0.7, { gap: 0.2 });
+    d.alone(p.x, p.z + 1.05, 0.62); lamp(d, p.x - s * 0.95, p.z + 0.35, p.x + s * 1.05, p.z + 0.55, p.x + s * 1.3, p.z + 0.9, p.x - s * 1.2, p.z + 0.1); d.guard(p, 16);
+  } },
+  // Nine crows on the ground, in a ring, and nothing in the middle. They do not mind anybody (src/game/crowring.js). The leaves have not fallen there either.
+  corbeaux: { kinds: ['silence', 'solitude'], run(d, C, splat) {
+    const { r } = d, s = C.side, z = C.z - 0.3, R = 1.5, x = d.at(d.uAt(z)).x + s * 2.6; d.landmark = { x, z }; d.marks.ring = { x: Math.round(x * 1000) / 1000, z, r: R, n: 9, a: r.range(0, 0.7) };
+    splat.dab(x, z, R + 0.75, 1, 1, d.noise); splat.dab(x, z, R * 0.7, 1, 1, d.noise); for (let k = 0; k < 13; k++) { const a = (k / 13) * TAU + r.range(-0.1, 0.1), m = R + r.range(1.25, 1.6); splat.dab(x + Math.cos(a) * m, z + Math.sin(a) * m, r.range(0.75, 1), 2, 0.95, d.noise, 1.3, a + 1.57); } for (const [a, m, q] of [[0.5, 2.5, 2.3], [2.4, 2.6, 2.5], [3.6, 2.4, 2.1], [5.2, 2.5, 2.4]]) d.decal(r.pick(['leaves_brown', 'leaves_red']), x + Math.cos(a) * m, z + Math.sin(a) * m, q, { alpha: 0.85 });
+    d.light('moon', x, z + 0.3, { y: 1.7, radius: 5, intensity: 1.7, far: true }); d.reserve(x, z, R + 0.9); d.alone(x, z, R + 0.35); for (const [a, b] of [[0, 0], [-1.2, 0.6], [1.2, 0.6], [0, 1.4], [0, -1.2]]) d.guard({ x: x + a, z: z + b }, 12); lamp(d, x + s * 2.9, z - 2.3, x - s * 4.7, z - 1.6, x + s * 2.4, z + 3);
+  } },
+  // The fire is dead, and they lie round it like the spokes of a wheel, their feet to the ashes. Two are not there any more. In a place that is not quiet, the others are not either (Garrison.star).
+  etoile: { people: true, form: 'sentier', road: { radius: { silence: 5, solitude: 5, embuscade: 5.2 } }, kinds: ['silence', 'solitude', 'embuscade'], run(d, C, splat) {
+    const { r } = d, s = C.side, z = C.z, on = (deg, m) => { const a = (deg * Math.PI) / 180; return [x + s * Math.cos(a) * m, z + Math.sin(a) * m]; }; let x = d.at(d.uAt(z)).x + s * 3.2;
+    for (let k = 0; k < 8 && d.toLane(...on(198, FEET + 0.62)) < 1.58; k++) x += s * 0.08;                  // where the way bends towards them, they lie further from it
+    const fire = d.put('campfire', x, z, { s: 0.95, force: true, out: true, exact: true, flip: s < 0 }); d.landmark = { x, z };
+    d.decal('ash', x, z + 0.05, 2.1, { alpha: 0.9 }); splat.dab(x, z, 1.1, 1, 1, d.noise, 1.2); const bed = (a, k) => { for (const [m, q] of [[1.25, 0.34], [1.75, 0.42], [2.25, 0.38], [2.62, 0.24]]) splat.dab(...on(a, m), q, 1, k, d.noise, 1.5, (s > 0 ? a : 180 - a) * Math.PI / 180); }; for (const a of [-18, 54, 198]) bed(a, 0.5); for (const a of [-90, 126]) bed(a, 1);
+    d.put('blankets', ...on(-90, 2.35), { gap: 0.05, s: 0.72, hide: 40 }); d.put('bag', ...on(126, 2.75), { gap: 0.05, s: 0.8, hide: 40, flip: s < 0 });
+    d.marks.star = { x, z, rays: [-18, 198, 54].map((a) => { const [px, pz] = on(a, FEET); return { x: px, z: pz, yaw: Math.atan2(x - px, z - pz) }; }) };
+    d.put('bowls', ...on(18, 0.95), { gap: 0.05, s: 0.9 }); d.put('bundle', ...on(-52, 2.5), { gap: 0.2, s: 0.95 }); d.put('bucket', ...on(-130, 1.15), { gap: 0.05, s: 0.85, flip: s < 0 }); d.put('firewood', ...on(90, 2.9), { gap: 0.3, hide: 30, s: 0.9 });
+    lamp(d, ...on(-54, 1.5), ...on(-126, 1.8), ...on(18, 2.2), ...on(-54, 2.9)); for (const a of [-90, -18, 54, 126, 198]) d.alone(...on(a, 1.8), 0.95); for (const [a, m] of [[0, 0], [-90, 1.8], [126, 1.8], [198, 1.8], [54, 1.8], [-18, 1.8]]) d.guard({ x: on(a, m)[0], z: on(a, m)[1] }, 7);
+  } },
   // One has closed on a boot, which somebody has laced again. The others lie open under the leaves, and they still work (src/game/traps.js).
   piege: { kinds: ['solitude', 'silence', 'embuscade', 'meute'], run(d, C, splat) {
     const { r } = d, s = C.side, f = s < 0, p = d.first('trap_boot', [[C.x + s * C.r * 0.18, C.z - C.r * 0.1], [C.x + s * C.r * 0.34, C.z - C.r * 0.2], [C.x + s * C.r * 0.5, C.z]], { s: 1.12, gap: 0.2, hide: 40, flip: f }); if (!p) return; d.landmark = p;

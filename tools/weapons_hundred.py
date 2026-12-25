@@ -111,11 +111,50 @@ def hanger():
     t = Thing(); grip(t, -.070, .050, .0140, 'black'); ball(t, -.090, .0200, 'brass'); cross(t, .060, .075, .0070, .010, 'brass'); y = np.linspace(.070, .80, 11); cut(t, y, np.interp(y, [.07, .5, .72, .80], [.0185, .0165, .012, .0008]), .0095, 'edge', bevel=.7); return t, nums(.91, [.09, .79], .022, None, 'both', [-.11, .80])
 
 
+# ---- what the town, the forges and the abbey have kept (src/world/ville.js, src/world/forges.js)
+def headsman():
+    t = Thing(); haft(t, -.42, .98, .0205, bend=.003); rings(t, (.70, .92), .0250, 'iron', .012); axehead(t, .82, .290, .190, .230, thick=.024); t.tube(line((-.018, .82), (-.085, .82)), [.024, .020], 'iron', 6); grip(t, -.30, .06, .0225); return t, nums(1.42, [.63, 1.01], .045, [0, -.24, 0], 'x+', [-.426, .985], x=.26)
+def sledge():
+    """what the apprentice had in his hands: nobody was meant to lift it alone"""
+    t = Thing(); haft(t, -.36, .92, .0230, bend=.003); rings(t, (.18, .44, .68), .0275, 'iron', .014); t.tube(line((-.190, .83), (-.165, .83), (-.06, .83), (.06, .83), (.165, .83), (.190, .83)), [.082, .098, .090, .090, .098, .082], 'iron', 4, spin=np.pi / 4); t.tube(line((0, .92), (0, .945)), [.030, .024], 'iron', 7); grip(t, -.30, .06, .0250); return t, nums(1.31, [.735, .925], .09, [0, -.24, 0], 'both', [-.366, .945])
+def unfinished():
+    t = Thing(); grip(t, -.135, .055, .0155); disc(t, -.170, .032, .017); cross(t, .068, .130, .0105); n = 16; y = np.linspace(.08, .99, n); cut(t, y, np.interp(y, [.08, .6, .88, .99], [.031, .028, .021, .002]) - nib(rnd(71), n, .004, 5), .0125, bevel=.35); return t, nums(1.19, [.1, .98], .028, [0, -.10, 0], 'both', [-.202, .99])
+# The ten that the great hearth can put together again. Each of them had been broken in two: one still sees where.
+def weld(t, y, w, z=.0085): [t.tube(line((-w, y - .012, s * z), (-w * .3, y + .010, s * z), (w * .3, y - .008, s * z), (w, y + .014, s * z)), [.0035, .0058, .0052, .0035], 'black', 5) for s in (-1, 1)]
+def cinder():
+    t = Thing(); grip(t, -.195, .055, .0158, 'black'); disc(t, -.232, .033, .016); cross(t, .070, .150, .0100, .018); n = 25; y = np.linspace(.083, 1.12, n); wave = .0050 * np.sin(np.arange(n) * np.pi * .62) * np.clip((1.05 - y) * 4, 0, 1); cut(t, y, np.interp(y, [.083, .8, 1.0, 1.12], [.029, .025, .018, .001]), .0120, 'black', bevel=.5, mid=wave); [t.tube(line((0, .12, z * .0070), (0, .95, z * .0055)), [.0045, .0022], 'shine', 5) for z in (-1, 1)]; weld(t, .50, .024); return t, nums(1.39, [.11, 1.11], .03, [0, -.14, 0], 'both', [-.248, 1.12])
+def raised():
+    t = Thing(); grip(t, -.165, .055, .0158); ball(t, -.200, .031, 'iron', .7); cross(t, .070, .135, .0105, .040); n = 15; y = np.linspace(.084, 1.02, n); cut(t, y, np.interp(y, [.084, .5, .85, 1.02], [.034, .031, .025, .001]) - nib(rnd(73), n, .003, 3), .0125, bevel=.5); weld(t, .47, .033, .0100); weld(t, .52, .032, .0095); return t, nums(1.25, [.11, 1.01], .032, [0, -.12, 0], 'both', [-.231, 1.02])
+def hushed():
+    t = Thing(); grip(t, -.062, .050, .0150, 'black'); t.tube(line((0, -.062), (0, -.078)), [.020, .024], 'black', 10); cross(t, .060, .048, .0075, row='black'); n = 11; y = np.linspace(.068, .56, n); cut(t, y, np.interp(y, [.068, .30, .44, .56], [.030, .036, .030, .001]), .0100, 'black', bevel=.72); weld(t, .27, .030, .0075); return t, nums(.64, [.08, .55], .034, None, 'both', [-.08, .56])
+def restless():
+    t = Thing(); grip(t, -.070, .052, .0140, 'black'); t.tube(line((.020, -.098), (.004, -.090), (0, -.070)), [.007, .017, .014], 'iron', 7); a = np.linspace(0, 1, 9); t.tube(np.column_stack([.054 * np.sin(np.pi * a), .058 - .140 * a, 0 * a]), .0060, 'iron', 6); cross(t, .062, .050, .0070); n = 16; k = np.linspace(0, 1, n); y = .07 + .83 * k; back(t, y, np.interp(k, [0, .6, .85, 1], [.032, .028, .022, .001]), .0090, lean=-.012 - .095 * k ** 2, bevel=.6); return t, nums(1.0, [.09, .88], .024, None, 'x+', [-.10, .90], x=.0)
+def mother():
+    t = Thing(); grip(t, -.285, .055, .0190); block(t, -.030, .030, -.318, .034, sides=4); rings(t, (-.274, -.12), .0215); t.tube(line((-.175, .078), (-.150, .078), (.150, .078), (.175, .078)), [.020, .016, .016, .020], 'iron', 4, spin=np.pi / 4); n = 17; y = np.linspace(.092, 1.26, n); cut(t, y, np.interp(y, [.092, .9, 1.14, 1.26], [.060, .058, .046, .004]) - nib(rnd(76), n, .004, 5), .0170, bevel=.3); weld(t, .62, .056, .0130); return t, nums(1.61, [.12, 1.25], .05, [0, -.20, 0], 'both', [-.352, 1.26])
+def frost():
+    t = Thing(); grip(t, -.085, .055, .0155, 'bone'); ball(t, -.108, .0250, 'iron', .7); cross(t, .066, .090, .0085); n = 13; y = np.linspace(.078, .90, n); cut(t, y, np.interp(y, [.078, .5, .76, .90], [.027, .024, .019, .001]), .0105, 'shine', bevel=.62); weld(t, .42, .025, .0080); return t, nums(1.03, [.1, .89], .026, None, 'both', [-.133, .90])
+def judge():
+    t = Thing(); grip(t, -.185, .055, .0165); t.tube(line((0, -.250), (0, -.232), (0, -.205), (0, -.190)), [.020, .031, .024, .015], 'iron', 9); cross(t, .069, .105, .0110); n = 15; y = np.linspace(.082, 1.00, n); w = np.interp(y, [.082, .6, .985, 1.0], [.038, .041, .044, .036]) - nib(rnd(78), n, .003, 3); cut(t, y, w, .0115, bevel=.7); [t.tube(line((0, .12, z * .0062), (0, .66, z * .0058)), [.0070, .0040], 'black', 5) for z in (-1, 1)]; weld(t, .78, .039, .0070); return t, nums(1.25, [.11, .995], .042, [0, -.13, 0], 'both', [-.262, 1.0])
+def hour():
+    t = Thing(); grip(t, -.145, .055, .0150, 'black'); a = np.linspace(0, 2 * np.pi, 13); t.tube(np.column_stack([.027 * np.sin(a), -.178 + .027 * np.cos(a), 0 * a]), .0070, 'iron', 6); cross(t, .069, .115, .0085)
+    for x in (-1, 1): t.tube(np.column_stack([x * .045 + .021 * np.sin(a), .092 + .021 * np.cos(a), 0 * a]), .0045, 'iron', 6)
+    y = np.linspace(.082, 1.01, 13); cut(t, y, np.interp(y, [.082, .7, .92, 1.01], [.026, .022, .016, .001]), .0112, bevel=.6)
+    for i in range(12): [t.tube(line((-.009, .16 + i * .045, z * .0072), (.009, .16 + i * .045, z * .0072)), .0030, 'black', 5) for z in (-1, 1)]
+    return t, nums(1.22, [.1, 1.0], .026, [0, -.10, 0], 'both', [-.212, 1.01])
+def bodkin():
+    t = Thing(); grip(t, -.185, .055, .0145, 'black'); ball(t, -.208, .022); cross(t, .067, .078, .0085, .014); y = np.linspace(.078, 1.20, 11); t.tube(np.column_stack([0 * y, y, 0 * y]), np.interp(y, [.078, .8, 1.20], [.0170, .0110, .0006]), 'edge', 4); t.tube(line((0, .30), (0, .33), (0, .36)), [.0160, .0190, .0150], 'iron', 7); return t, nums(1.43, [.1, 1.19], .022, [0, -.13, 0], None, [-.23, 1.20])
+def cloven():
+    t = Thing(); grip(t, -.062, .050, .0150, 'wood'); disc(t, -.084, .026, .014); cross(t, .061, .078, .0085); n = 9; y = np.linspace(.070, .43, n)
+    for x in (-1, 1): m = x * np.interp(y, [.07, .12, .30, .43], [.010, .024, .018, .003]); cut(t, y, np.interp(y, [.07, .12, .34, .43], [.012, .015, .010, .001]), .0095, bevel=.7, mid=m)
+    t.tube(line((0, .06), (0, .11)), [.014, .012], 'iron', 6); return t, nums(.54, [.08, .337], .036, None, 'both', [-.112, .43])
+
+
 # How his hands want them, once they have been tried on him (tests/blade.test.js): the butt a little further from his elbow, the part that cuts a little nearer.
 HANDS = dict(pieu=dict(y=[-.54, 1.14]), danoise=dict(y=[-.42, .975]), cavaliere=dict(blade=[.98, 1.3]), couteau=dict(blade=[.07, .335]), misericorde=dict(blade=[.065, .337]), ivoire=dict(blade=[.075, .337]))
 MAKE = dict(pieu=stake, massue=femur, couteau=kitchen, tisonnier=poker, maillet=mallet, gaffe=gaff, baton=pole, tranchoir=cleaver, batarde=bastard, danoise=dane, corbin=beak, misericorde=rondel, messer=messer, guisarme=billhook, gauche=parrying, lansquenet=lansquenet,
-            rapiere=court, ivoire=ivory, gravee=engraved, procession=procession, mailloche=maul, siege=siege, cavaliere=rider, fournaises=furnace, guivre=wyvern, noyes=drowned, hiver=winter, fondeur=founder, veuve=widow, tombes=graveless, scie=bonesaw, capitaine=captain, chasse=hanger)
-VOID = ('fournaises', 'guivre', 'noyes', 'hiver', 'veuve', 'tombes')
+            rapiere=court, ivoire=ivory, gravee=engraved, procession=procession, mailloche=maul, siege=siege, cavaliere=rider, fournaises=furnace, guivre=wyvern, noyes=drowned, hiver=winter, fondeur=founder, veuve=widow, tombes=graveless, scie=bonesaw, capitaine=captain, chasse=hanger,
+            supplice=headsman, masse_apprenti=sledge, inachevee=unfinished, langue=cinder, relevee=raised, silence=hushed, sans_repos=restless, mere=mother, verglas=frost, juge=judge, heure=hour, alene=bodkin, fendu=cloven)
+VOID = ('fournaises', 'langue', 'verglas', 'guivre', 'noyes', 'hiver', 'veuve', 'tombes')
 
 
 def main():

@@ -1,4 +1,5 @@
 import { MORE_WEAR } from './armoury.js';
+import { LATER_WEAR } from './forged.js';
 
 // What a survivor is made of, and what he can put on. The cloth is in public/assets/wear (made by tools/wear_*.py), the words are in texts.en.json (GEAR).
 //   on       the place it takes: top, legs, or cape (what covers the head and the shoulders)
@@ -39,7 +40,7 @@ export const GEAR = {
   blackboots: { on: 'legs', weight: 0, worth: 3, guard: { legs: 0.3 }, like: 'boots', dye: [0.035, 0.04, 0.05], void: 1, gives: { aside: 0.4 } },
   blackhood: { on: 'cape', weight: 0, worth: 3, guard: { head: 0.24, torso: 0.06 }, like: 'hood', dye: [0.12, 0.125, 0.15], void: 1.2, gives: { seen: 0.5 } },
   blackcoat: { on: 'top', weight: 0, worth: 3, guard: { torso: 0.24, arms: 0.24 }, like: 'coat', dye: [0.16, 0.165, 0.19], void: 1, gives: { back: 1.2 } },
-  ...MORE_WEAR,
+  ...MORE_WEAR, ...LATER_WEAR,
 };
 export const cutOf = (id) => GEAR[id]?.like || id;
 // Nothing of what he has on his head is seen under it.
@@ -125,6 +126,8 @@ export function villager(rng, as = null) {
   const p = (l) => l[Math.floor(rng.next() * l.length)], hair = rng.next() < 0.3 ? 'hair_mane' : null;
   return { flayed: true, hair, beard: null, ...FOLK[as || p(VILLAGE)], dyes: { skin: p(OPEN), shirt: p(FILTH), top: p(MUD), legs: p(MUD), cape: p(NIGHT), hair: p(MUD) } };
 }
+// The man who was cutting his own face out of a block (tailleur, src/world/scenes.ruines.js). The dust of it is on him from head to foot.
+export const CUTTER = { hair: 'hair_short', beard: 'beard', top: 'jerkin', legs: 'boots', cape: null, dyes: { hair: [1.4, 1.7, 2.1], skin: [0.46, 0.47, 0.48], shirt: [0.42, 0.42, 0.41], top: [0.62, 0.68, 0.72], legs: [0.74, 0.62, 0.5], feet: [0.6, 0.66, 0.7] } };
 // The one who sits beside the road (game/behind.js). One hardly sees that there is still a face.
 export const HOODED = { hair: null, beard: null, ...FOLK.reaper, dyes: { skin: [0.62, 0.6, 0.58], shirt: [0.3, 0.29, 0.29], legs: [0.34, 0.33, 0.33], cape: [0.3, 0.29, 0.29] } };
 // He buries the others. Good leather, good boots, all of it the colour of the earth he turns, and a long beard on what has been bone for a while. His hat is in gear.json.
@@ -140,6 +143,8 @@ export function taken(rng, type, was = null) {
   const pale = p(LINENS), skin = p(GONE); if (was) return { ...was, cape: null, dyes: { ...was.dyes, skin } };
   const mouth = type === 'gueule', gown = !mouth && rng.next() < 0.5; return { flayed: true, hair: mouth ? null : gown ? 'hair_mane' : p([null, 'hair_mane']), beard: null, top: mouth ? 'jerkin' : gown ? 'gown' : 'shirt', legs: 'rags', cape: null, dyes: { skin, shirt: pale, top: gown ? pale : p(MUD), legs: p(MUD), hair: skin } };
 }
+// He was to die that morning (game/scaffold.js). They had taken his coat.
+export const LIVING = { hair: 'hair_short', beard: 'beard', top: 'shirt', legs: 'boots', cape: null, dyes: { hair: [0.6, 0.52, 0.45], skin: [1, 0.93, 0.87], shirt: [0.6, 0.55, 0.48], legs: [0.5, 0.45, 0.4] } };
 // The old man who digs (game/digger.js): there is nothing on him that was not made to work in.
 export const DIGGER = { hair: null, beard: 'beard', top: 'jerkin', legs: 'boots', cape: null, dyes: { hair: [1.1, 1.08, 1.04], skin: [1.02, 0.96, 0.9], shirt: [0.7, 0.62, 0.52], top: [0.5, 0.42, 0.34], legs: [0.46, 0.4, 0.34] } };
 // The tall one of the clearing (game/pack.js). There is nothing on him any more, and he is as black as what made him.

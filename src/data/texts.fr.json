@@ -1205,6 +1205,9 @@
     "crypte_tombeau": {
       "lines": []
     },
+    "crypte_clocher": {
+      "lines": []
+    },
     "cavernes_gouffre": {
       "lines": []
     },
@@ -1657,6 +1660,206 @@
     "domaine_billet": {
       "lines": []
     },
+    "ville_fontaine": {
+      "lines": []
+    },
+    "ville_marche": {
+      "lines": [
+        "Les étals sont restés garnis jusqu’à la fin."
+      ]
+    },
+    "ville_barricade": {
+      "lines": [
+        "Elle est tournée vers l’intérieur de la ville."
+      ]
+    },
+    "ville_pilori": {
+      "lines": []
+    },
+    "ville_cordonnier": {
+      "lines": [
+        "Il a réparé des dizaines de paires, et personne n’est venu les reprendre."
+      ]
+    },
+    "ville_marches": {
+      "lines": []
+    },
+    "ville_paille": {
+      "lines": [
+        "On met de la paille devant la maison d’un malade, pour étouffer le bruit des roues."
+      ]
+    },
+    "ville_porte": {
+      "lines": [
+        "La barre de la porte est posée de ce côté."
+      ]
+    },
+    "ville_chaises": {
+      "lines": [
+        "Ils avaient sorti leurs chaises pour regarder la rue."
+      ]
+    },
+    "ville_loges": {
+      "lines": []
+    },
+    "ville_pendu": {
+      "lines": []
+    },
+    "ville_conseil": {
+      "lines": [
+        "Trois chaises sont tirées, et une seule est tombée."
+      ]
+    },
+    "ville_tresor": {
+      "lines": []
+    },
+    "ville_convoi": {
+      "lines": []
+    },
+    "ville_noms": {
+      "lines": []
+    },
+    "ville_charrette": {
+      "lines": []
+    },
+    "ville_toits": {
+      "lines": []
+    },
+    "ville_echafaud": {
+      "lines": []
+    },
+    "ville_registre": {
+      "lines": []
+    },
+    "forges_enclume": {
+      "lines": []
+    },
+    "forges_roue": {
+      "lines": [
+        "L’eau fait encore tourner la roue, et la roue ne fait plus rien tourner."
+      ]
+    },
+    "forges_soufflets": {
+      "lines": []
+    },
+    "forges_lingots": {
+      "lines": [
+        "Le fer est rangé par année."
+      ]
+    },
+    "forges_creuset": {
+      "lines": []
+    },
+    "forges_charbon": {
+      "lines": []
+    },
+    "forges_crochets": {
+      "lines": []
+    },
+    "forges_confluent": {
+      "lines": []
+    },
+    "forges_commandes": {
+      "lines": []
+    },
+    "forges_lame": {
+      "lines": []
+    },
+    "forges_pommeaux": {
+      "lines": []
+    },
+    "forges_bassin": {
+      "lines": []
+    },
+    "forges_coups": {
+      "lines": []
+    },
+    "forges_apprenti": {
+      "lines": []
+    },
+    "forges_geante": {
+      "lines": [
+        "Son feu brûlait avant le royaume."
+      ]
+    },
+    "forges_coulee": {
+      "lines": []
+    },
+    "forges_fer": {
+      "lines": []
+    },
+    "abbaye_simples": {
+      "lines": []
+    },
+    "abbaye_dortoir": {
+      "lines": []
+    },
+    "abbaye_vitrail": {
+      "lines": []
+    },
+    "abbaye_refectoire": {
+      "lines": [
+        "Le repas a été servi et personne n’y a touché."
+      ]
+    },
+    "abbaye_puits": {
+      "lines": []
+    },
+    "abbaye_copistes": {
+      "lines": [
+        "Tous les pupitres sont ouverts à la même page."
+      ]
+    },
+    "abbaye_apothicairerie": {
+      "lines": []
+    },
+    "abbaye_autel": {
+      "lines": []
+    },
+    "abbaye_malades": {
+      "lines": [
+        "Les moines y dormaient entre les malades."
+      ]
+    },
+    "abbaye_portier": {
+      "lines": []
+    },
+    "abbaye_cellule": {
+      "lines": []
+    },
+    "abbaye_fenetre": {
+      "lines": []
+    },
+    "abbaye_dalle": {
+      "lines": []
+    },
+    "abbaye_office": {
+      "lines": []
+    },
+    "abbaye_tour": {
+      "lines": []
+    },
+    "abbaye_lutrin": {
+      "lines": []
+    },
+    "feu_barricades": {
+      "lines": []
+    },
+    "feu_etal": {
+      "lines": []
+    },
+    "feu_equipe": {
+      "lines": []
+    },
+    "feu_trempe": {
+      "lines": []
+    },
+    "feu_matines": {
+      "lines": []
+    },
+    "feu_tisane": {
+      "lines": []
+    },
     "feu_bivouac": {
       "lines": []
     },
@@ -1668,6 +1871,47 @@
     },
     "feu_meute": {
       "lines": []
+    },
+    "village_sillon": {
+      "lines": []
+    },
+    "village_renversee": {
+      "lines": [
+        "Le petit cheval de bois est tourné dans l’autre sens."
+      ]
+    },
+    "feu_grange": {
+      "lines": [
+        "Le feu est dans une bassine, à cause du foin."
+      ]
+    },
+    "foret_nef": {
+      "lines": []
+    },
+    "foret_borne": {
+      "lines": [
+        "Les distances ont été corrigées au couteau."
+      ]
+    },
+    "foret_etoile": {
+      "lines": [
+        "Ils se sont endormis en même temps."
+      ]
+    },
+    "foret_corbeaux": {
+      "lines": [
+        "Aucun corbeau ne s’approche du centre."
+      ]
+    },
+    "ruines_tailleur": {
+      "lines": [
+        "Il sculptait son propre visage, et la bouche est réussie."
+      ]
+    },
+    "ruines_rubans": {
+      "lines": [
+        "L’un des rubans porte votre écriture."
+      ]
     }
   },
   "DEEPER": [
@@ -1751,6 +1995,9 @@
     "worn": "La corde s’effiloche.",
     "gone": "La corde a cédé.",
     "climbs": "Il est remonté avec le coffre."
+  },
+  "ABSENT": {
+    "through": "Quelqu’un vous demande de passer par la porte."
   },
   "BRIDGE": {
     "come": "Ils arrivent par l’autre bout.",
@@ -2192,6 +2439,86 @@
     "chasse": {
       "name": "Épée de chasse",
       "line": "Une lame étroite et rapide, faite pour achever les bêtes."
+    },
+    "supplice": {
+      "name": "Hache du bourreau",
+      "line": "Elle a servi sur la grande place tant qu’il est resté des juges.",
+      "effect": "Elle tranche les membres, et ses coups portés à terre tuent."
+    },
+    "masse_apprenti": {
+      "name": "Marteau de l’apprenti",
+      "line": "Il frappait le grand fer dans la fosse, puis il a frappé les murs.",
+      "effect": "Il est très lent. Ses coups chargés jettent à terre et font chanceler tous les ennemis proches."
+    },
+    "besogne": {
+      "name": "Besogne",
+      "line": "Le maître l’a finie sous vos yeux et lui a donné son nom.",
+      "effect": "Sa large garde aide à parer, et son pommeau plein alourdit ses coups."
+    },
+    "patience": {
+      "name": "Patience",
+      "line": "Le maître l’a finie sous vos yeux et lui a donné son nom.",
+      "effect": "Sa large garde aide à parer, et son pommeau creux ménage votre souffle."
+    },
+    "dette": {
+      "name": "La Dette",
+      "line": "Le maître l’a finie sous vos yeux et lui a donné son nom.",
+      "effect": "Sa garde étroite la rend rapide, et son pommeau plein alourdit ses coups."
+    },
+    "depart": {
+      "name": "Le Départ",
+      "line": "Le maître l’a finie sous vos yeux et lui a donné son nom.",
+      "effect": "Sa garde étroite la rend rapide, et son pommeau creux ménage votre souffle."
+    },
+    "langue": {
+      "name": "Langue de Cendre",
+      "line": "Brisée la nuit où les fourneaux ont été abandonnés.",
+      "effect": "Un coup chargé lâche parfois une nappe de feu primordial, qui se répand devant vous."
+    },
+    "relevee": {
+      "name": "La Relevée",
+      "line": "Une reine l’a fait briser pour que personne ne la porte après elle.",
+      "effect": "Quand elle tue, le feu primordial saute sur les deux ennemis les plus proches. Elle vous rend du souffle et de la vie."
+    },
+    "silence": {
+      "name": "Le Long Silence",
+      "line": "Elle appartenait à un homme qui n’a jamais dit pour qui il tuait.",
+      "effect": "Un ennemi frappé dans le dos brûle ensuite de l’intérieur, sans un bruit. On vous remarque bien moins."
+    },
+    "sans_repos": {
+      "name": "Sans-Repos",
+      "line": "Son dernier maître s’est battu trois jours avant qu’elle ne cède.",
+      "effect": "Après neuf coups sans pause, la lame devient blanche. Pendant six secondes, tous ses coups brûlent et frappent plus fort."
+    },
+    "mere": {
+      "name": "Mère des Lames",
+      "line": "On dit que toutes les épées du royaume ont été taillées sur sa mesure.",
+      "effect": "Un coup chargé ouvre parfois un cercle de feu primordial tout autour de vous. Ses coups larges traversent les corps."
+    },
+    "verglas": {
+      "name": "Verglas",
+      "line": "On l’a sortie d’un lac gelé, encore prise dans la main de son porteur.",
+      "effect": "Un coup sur trois fige l’ennemi. Le frapper quand il ne bouge plus fait éclater la glace en une gerbe de feu."
+    },
+    "juge": {
+      "name": "Le Dernier Juge",
+      "line": "Elle n’a plus de pointe, parce qu’elle n’a jamais servi qu’aux exécutions.",
+      "effect": "Un ennemi presque mort peut exploser sous le coup, et le feu prend sur ceux qui l’entourent."
+    },
+    "heure": {
+      "name": "La Treizième Heure",
+      "line": "Douze encoches sont limées dans la lame, et la suivante manque.",
+      "effect": "Après douze coups portés, le suivant est terrible, et une colonne de feu primordial se lève là où il tombe."
+    },
+    "alene": {
+      "name": "L’Aiguille du Fondeur",
+      "line": "Un fondeur l’a forgée très fine pour finir ceux que le métal avait pris.",
+      "effect": "Elle traverse les armures, et un trait de feu ressort derrière celui qu’elle perce pour toucher les suivants."
+    },
+    "fendu": {
+      "name": "Cœur-Fendu",
+      "line": "Sa lame s’est ouverte en deux au premier coup, et il a continué à s’en servir.",
+      "effect": "Ses coups critiques laissent au sol un feu primordial, qui brûle ceux qui marchent dedans."
     }
   },
   "RELICS": {
@@ -2924,6 +3251,16 @@
       "name": "Armure du capitaine",
       "line": "",
       "effect": "Elle protège très bien la poitrine et les bras."
+    },
+    "soudee": {
+      "name": "Cuirasse soudée",
+      "line": "Il a fallu briser chaque soudure pour l’en sortir.",
+      "effect": "Aucune armure ne protège mieux la poitrine et les bras, mais elle pèse sur votre souffle."
+    },
+    "robe": {
+      "name": "Robe d’érudit",
+      "line": "Elle sent la cire et le papier brûlé.",
+      "effect": "Votre esprit s’use beaucoup plus lentement."
     }
   },
   "TAINT": {
@@ -2956,6 +3293,16 @@
       "name": "Pot d’onguent",
       "line": "",
       "effect": "Il referme une blessure et rend presque toute votre vie pendant que vous marchez."
+    },
+    "cordial": {
+      "name": "Cordial",
+      "line": "",
+      "effect": "Il rend tout votre souffle, qui revient ensuite plus vite pendant un moment."
+    },
+    "decoction": {
+      "name": "Décoction",
+      "line": "",
+      "effect": "Elle calme l’esprit et rend une partie de ce que la magie noire a pris."
     }
   },
   "TRINKETS": {
@@ -3114,6 +3461,46 @@
     "hanap": {
       "name": "Coupe en or",
       "line": "On guérit mieux de ce qu’on y boit. Un marchand la paierait très cher."
+    },
+    "cle_pendu": {
+      "name": "Clé de l’échevin pendu",
+      "line": "Il la portait encore à la ceinture."
+    },
+    "cle_maison": {
+      "name": "Clé de l’échevin barricadé",
+      "line": "Il s’était enfermé avec elle."
+    },
+    "cle_marcheur": {
+      "name": "Clé de l’échevin qui marche",
+      "line": "Il l’emportait vers l’est avec les autres."
+    },
+    "lettre_convoi": {
+      "name": "Lettre du convoi",
+      "line": "Elle est adressée à une jeune femme de la ville, et le cachet est intact."
+    },
+    "pommeau_brise": {
+      "name": "Pommeau cassé",
+      "line": "La soie a cédé juste au-dessous."
+    },
+    "garde_brisee": {
+      "name": "Garde brisée",
+      "line": "Il reste un peu de lame dedans."
+    },
+    "lame_haute": {
+      "name": "Morceau de lame",
+      "line": "La partie large, brisée aux deux bouts."
+    },
+    "lame_basse": {
+      "name": "Pointe de lame",
+      "line": "Elle coupe encore."
+    },
+    "registre": {
+      "name": "Registre des cellules",
+      "line": "Les derniers noms sont rayés, sauf un."
+    },
+    "cle_cellule": {
+      "name": "Clé de cellule",
+      "line": "Un petit numéro est frappé dans l’anneau."
     }
   },
   "PIECES": {
@@ -3219,6 +3606,11 @@
       "name": "Mains noires",
       "line": "Des mains noires qui sortent du bas de la page.",
       "effect": "Des mains sortent du sol et retiennent les ennemis par les jambes."
+    },
+    "psaume": {
+      "name": "L’office",
+      "line": "Le livre de l’abbaye, que vous savez maintenant par cœur.",
+      "effect": "Tous les ennemis proches tombent à genoux et restent sans défense un moment."
     }
   },
   "BONES": {
@@ -3347,9 +3739,9 @@
   },
   "ENDING": {
     "kneel": "Il savait qui vous étiez.",
-    "writes": "Sa main écrit toujours.",
     "gone": "L’ombre se referme sur vous à tout jamais.",
-    "warns": "Votre vie se termine ici et vous n’en garderez rien. Si vous regardez, une autre commence aussitôt."
+    "warns": "Votre vie se termine ici et vous n’en garderez rien. Si vous regardez, une autre commence aussitôt.",
+    "writes": "Sa main écrit toujours."
   },
   "KNOWN": {
     "leave": "Partir.",
@@ -4496,18 +4888,6 @@
       "returned": "Elle vous allonge et vous opère. Vous tiendrez plus longtemps.",
       "left": "Elle se remet à ranger."
     },
-    "dame_banc": {
-      "name": "Dame au voile plié",
-      "line": "Une dame en deuil est assise sur un banc, son voile plié sur les genoux.",
-      "has": "Elle regarde le voile sous votre manteau.",
-      "after": "Elle attend quelqu’un et ne vous regarde plus.",
-      "sit": "S’asseoir à côté d’elle",
-      "take": "Demander à qui est le voile",
-      "no": "Partir",
-      "sat": "Les chasseurs passent sans la voir, et vous non plus.",
-      "told": "Son mari chasse dans le parc et porte la même bague qu’elle. Elle vous confie le voile, il comprendra.",
-      "left": "Elle lisse le voile du plat de la main."
-    },
     "jardinier": {
       "name": "Vieux jardinier",
       "line": "Un vieil homme taille toujours la même haie. Ses mains sont pleines de coupures.",
@@ -4519,6 +4899,102 @@
       "hid": "Il referme la haie derrière vous, et les chiens passent.",
       "told": "Le plus vieux des chiens porte la clé du pavillon. Il n’obéit qu’à son nom, et les noms sont gravés au chenil.",
       "left": "Il reprend sa taille."
+    },
+    "logeuse": {
+      "name": "Logeuse",
+      "line": "Une vieille femme garde un trousseau de clés sur ses genoux. Trois maisons de la rue sont à elle, et elle veut bien en prêter une.",
+      "after": "Elle montre la rue du menton. La clé ouvre n’importe laquelle des trois.",
+      "spent": "Elle recompte les clés qui lui restent.",
+      "yes": "Prendre une clé",
+      "no": "Partir",
+      "taken": "Elle vous conseille d’écouter aux portes avant d’ouvrir.",
+      "left": "Elle garde les mains sur ses clés."
+    },
+    "preteur": {
+      "name": "Prêteur sur gages",
+      "line": "Un homme maigre prête de l’argent derrière sa grille. Il garde l’objet, et votre nom sur une étiquette.",
+      "theirs": "Il décroche un objet dont l’étiquette porte un nom que vous connaissez : {thing}.",
+      "refused": "Une étiquette porte un nom que vous connaissez : {thing}. Il refuse de vous le rendre.",
+      "yours": "Votre objet est rangé avec les autres. Il restera là après vous.",
+      "nothing": "Il regarde ce que vous portez et secoue la tête.",
+      "lend": "Laisser {thing} pour {coins} pièces",
+      "back": "Racheter {thing}",
+      "no": "Partir",
+      "lent": "Il compte les pièces, puis il écrit votre nom sur l’étiquette.",
+      "returned": "Il arrache l’étiquette et vous rend l’objet.",
+      "left": "Il éteint sa lampe."
+    },
+    "maitre": {
+      "name": "Maître de forge",
+      "line": "Le feu a blanchi les yeux du maître de forge. Il reconnaît votre arme en la touchant, et propose de la reprendre une seule fois.",
+      "hammer": "Il reconnaît le marteau que vous portez. C’est le sien, et son apprenti était parti avec.",
+      "again": "Il a retrouvé son marteau et peut travailler une fois encore pour vous.",
+      "spent": "Il a posé sa marque sur la lame. Il n’y touchera plus.",
+      "none": "Il tend les mains, mais vous n’avez pas de fer à lui donner.",
+      "edge": "Reprendre le tranchant",
+      "weight": "Alléger la lame",
+      "solid": "La rendre plus solide",
+      "cover": "Renforcer votre habit",
+      "back": "Lui rendre son marteau",
+      "no": "Partir",
+      "edged": "Elle coupera mieux jusqu’à la fin de votre route.",
+      "weighed": "Elle sera plus légère jusqu’à la fin de votre route.",
+      "steadied": "Elle durera bien plus longtemps.",
+      "covered": "Il a rivé du fer sous le tissu.",
+      "returned": "Il le soupèse, et propose de travailler encore pour vous.",
+      "left": "Il se remet à frapper."
+    },
+    "porteuse": {
+      "name": "Porteuse de charbon",
+      "line": "La porteuse de charbon garde des braises au fond de sa hotte. Elle en donnerait contre du bois.",
+      "none": "La porteuse de charbon garde des braises au fond de sa hotte. Elle en donnerait contre du bois, et vous n’en avez pas.",
+      "after": "Elle montre les foyers éteints. Les braises en rallumeront un.",
+      "give": "Lui donner du bois",
+      "ask": "Demander où est la réserve",
+      "no": "Partir",
+      "given": "Elle vide une poignée de braises dans un pot. Elles rallumeront le foyer de votre choix.",
+      "told": "Les ouvriers cachaient leurs affaires derrière un foyer éteint, plus loin.",
+      "left": "Elle remonte sa hotte."
+    },
+    "herboriste": {
+      "name": "Herboriste",
+      "line": "Un vieux moine arrache les mauvaises herbes autour d’un mort. Contre deux bouquets d’herbes, il donne la préparation de votre choix.",
+      "none": "Un vieux moine arrache les mauvaises herbes autour d’un mort. Contre deux bouquets d’herbes il donne une préparation, et son jardin en est plein.",
+      "which": "Il ne vous en apprendra qu’une.",
+      "wounds": "Une potion pour les blessures",
+      "breath": "Un cordial pour le souffle",
+      "mind": "Une décoction pour l’esprit",
+      "teach": "Lui demander d’apprendre une recette",
+      "learn_wounds": "La potion de soin",
+      "learn_breath": "Le cordial",
+      "learn_mind": "La décoction",
+      "no": "Partir",
+      "given": "Il choisit une fiole sur l’étagère.",
+      "shows": "Il étale trois plantes devant vous.",
+      "taught": "Vous saurez la préparer avec deux bouquets d’herbes et une fiole vide, jusqu’à la fin de votre route.",
+      "left": "Il reprend son travail."
+    },
+    "relieur": {
+      "name": "Relieur",
+      "line": "Le relieur coud des cahiers sans les lire. Il peut relier deux de vos pages noires, et les deux sorts partiront d’un seul geste. L’Œil vous remarquera davantage.",
+      "none": "Le relieur coud des cahiers sans les lire. Il pourrait relier deux pages noires en une seule, et vous n’en avez pas assez.",
+      "after": "Il a refermé sa boîte à aiguilles.",
+      "bind": "Relier {one} et {other}",
+      "no": "Partir",
+      "bound": "Il coud les deux pages en regardant ailleurs. Il reste de la place pour un autre sort.",
+      "left": "Il reprend son fil."
+    },
+    "dame_banc": {
+      "name": "Dame au voile plié",
+      "line": "Une dame en deuil est assise sur un banc, son voile plié sur les genoux.",
+      "has": "Elle regarde le voile sous votre manteau.",
+      "after": "Elle attend quelqu’un et ne vous regarde plus.",
+      "sit": "S’asseoir à côté d’elle",
+      "take": "Demander à qui est le voile",
+      "no": "Partir",
+      "sat": "Les chasseurs passent sans la voir, et vous non plus.",
+      "told": "Son mari chasse dans le parc et porte la même bague qu’elle. Elle vous confie le voile, il comprendra.",
+      "left": "Elle lisse le voile du plat de la main."
     }
   },
   "SONG": {
@@ -4957,10 +5433,6 @@
     "ends_20": {
       "name": "Pèlerin",
       "line": "Finir {n} parties."
-    },
-    "hand_1": {
-      "name": "La main tranchée",
-      "line": "Arrêter ce qui écrit."
     },
     "deep_3": {
       "name": "Plus bas",
@@ -5494,6 +5966,170 @@
       "name": "La coupe",
       "line": "Sortir du labyrinthe avec la coupe."
     },
+    "ville_all": {
+      "name": "La ville close",
+      "line": "Voir tous les lieux de la ville."
+    },
+    "forges_all": {
+      "name": "La Forge Primordiale",
+      "line": "Voir tous les lieux de la Forge Primordiale."
+    },
+    "abbaye_all": {
+      "name": "L’abbaye",
+      "line": "Voir tous les lieux de l’abbaye."
+    },
+    "ville_door": {
+      "name": "Porte close",
+      "line": "Barrer une porte devant vos poursuivants."
+    },
+    "ville_bed": {
+      "name": "Une nuit sous un toit",
+      "line": "Dormir dans la chambre de la logeuse."
+    },
+    "ville_key": {
+      "name": "La clé de la logeuse",
+      "line": "Accepter une clé de la logeuse."
+    },
+    "ville_pawn": {
+      "name": "Racheté",
+      "line": "Racheter ce qu’un autre survivant avait laissé en gage."
+    },
+    "ville_keys": {
+      "name": "Les trois échevins",
+      "line": "Trouver les clés des trois échevins."
+    },
+    "ville_treasury": {
+      "name": "La salle du trésor",
+      "line": "Ouvrir la salle du trésor avec ses trois clés."
+    },
+    "ville_forced": {
+      "name": "Sans la dernière clé",
+      "line": "Forcer la serrure de la salle du trésor."
+    },
+    "ville_letter": {
+      "name": "Une lettre pour elle",
+      "line": "Porter sa lettre à la fille du dernier convoi."
+    },
+    "ville_cart": {
+      "name": "Le double fond",
+      "line": "Ouvrir le double fond de la charrette."
+    },
+    "ville_roofs": {
+      "name": "Par les toits",
+      "line": "Traverser la ville par les toits."
+    },
+    "ville_scaffold": {
+      "name": "L’échafaud",
+      "line": "Vaincre le bourreau devant la foule."
+    },
+    "ville_saved": {
+      "name": "Le condamné",
+      "line": "Vaincre le bourreau avant que la hache tombe."
+    },
+    "forges_heat": {
+      "name": "Lame rouge",
+      "line": "Chauffer votre lame dans un foyer."
+    },
+    "forges_metal": {
+      "name": "Dans la coulée",
+      "line": "Pousser un ennemi dans le métal en fusion."
+    },
+    "forges_smith": {
+      "name": "Le maître forgeron",
+      "line": "Faire travailler une arme par le maître de la forge."
+    },
+    "forges_embers": {
+      "name": "Des braises",
+      "line": "Rallumer un foyer avec les braises de la porteuse."
+    },
+    "forges_store": {
+      "name": "Le sac de charbon",
+      "line": "Retrouver ce que la porteuse avait caché."
+    },
+    "forges_sword": {
+      "name": "L’épée inachevée",
+      "line": "Finir l’épée de quelqu’un d’autre."
+    },
+    "forges_apprentice": {
+      "name": "Le dernier apprenti",
+      "line": "Vaincre l’apprenti qui frappe toujours."
+    },
+    "forges_casting": {
+      "name": "La vanne",
+      "line": "Ouvrir la vanne de la coulée."
+    },
+    "forges_poured": {
+      "name": "La coulée",
+      "line": "Prendre quatre ennemis dans une seule coulée."
+    },
+    "forges_welded": {
+      "name": "L’homme soudé",
+      "line": "Vaincre l’homme soudé dans son armure."
+    },
+    "forges_pieces": {
+      "name": "En quatre morceaux",
+      "line": "Réunir les quatre morceaux de l’épée brisée."
+    },
+    "forges_giant": {
+      "name": "Du premier feu",
+      "line": "Refaire une arme dans la forge géante."
+    },
+    "abbaye_light": {
+      "name": "Sous les vitraux",
+      "line": "Repousser des ennemis en entrant dans la lumière d’un vitrail."
+    },
+    "abbaye_window": {
+      "name": "La lumière revient",
+      "line": "Arracher les planches d’un vitrail."
+    },
+    "abbaye_slab": {
+      "name": "Trois lumières",
+      "line": "Soulever la dalle où se rejoignent les trois lumières."
+    },
+    "abbaye_register": {
+      "name": "Le registre des malades",
+      "line": "Lire la dernière page du registre des malades."
+    },
+    "abbaye_cured": {
+      "name": "Guéri",
+      "line": "Ouvrir la cellule d’un homme guéri."
+    },
+    "abbaye_patient": {
+      "name": "Pas guéri",
+      "line": "Vaincre celui que la dernière cellule retenait."
+    },
+    "abbaye_office": {
+      "name": "Lire à sa place",
+      "line": "Prendre le livre de l’érudit devant les moines à genoux."
+    },
+    "abbaye_book": {
+      "name": "Jusqu’à la sortie",
+      "line": "Sortir de l’office sans cesser de lire."
+    },
+    "abbaye_tower": {
+      "name": "La tour",
+      "line": "Monter au deuxième étage de la tour de l’abbaye."
+    },
+    "abbaye_top": {
+      "name": "Le dernier étage",
+      "line": "Vaincre le doyen en haut de la tour."
+    },
+    "abbaye_herbs": {
+      "name": "Deux bouquets",
+      "line": "Échanger des herbes contre une préparation."
+    },
+    "abbaye_recipe": {
+      "name": "L’élève du jardin",
+      "line": "Apprendre une recette de l’herboriste."
+    },
+    "abbaye_bound": {
+      "name": "Deux pages en une",
+      "line": "Faire relier deux sorts ensemble."
+    },
+    "hand_1": {
+      "name": "La main tranchée",
+      "line": "Arrêter ce qui écrit."
+    },
     "oath_page": {
       "name": "Yeux fermés",
       "line": "Finissez une partie sans lire de page noire, après l’avoir juré."
@@ -5790,7 +6426,75 @@
       "domaine_grille": "L’autre grille",
       "domaine_labyrinthe": "Le labyrinthe",
       "domaine_armoire": "L’armoire",
-      "domaine_billet": "Le kiosque"
+      "domaine_billet": "Le kiosque",
+      "ville_fontaine": "La fontaine",
+      "ville_marche": "Le marché",
+      "ville_barricade": "La barricade",
+      "ville_pilori": "Le pilori",
+      "ville_cordonnier": "Le cordonnier",
+      "ville_marches": "Les marches",
+      "ville_paille": "La rue couverte de paille",
+      "ville_porte": "La porte de la ville",
+      "ville_chaises": "Les chaises",
+      "ville_loges": "Les logis",
+      "ville_pendu": "L’échevin pendu",
+      "ville_conseil": "La salle du conseil",
+      "ville_tresor": "La salle du trésor",
+      "ville_convoi": "Le convoi",
+      "ville_noms": "Les noms sur les portes",
+      "ville_charrette": "La charrette vide",
+      "ville_toits": "Les toits",
+      "ville_echafaud": "L’échafaud",
+      "ville_registre": "Le registre de la ville",
+      "forges_enclume": "L’enclume",
+      "forges_roue": "La roue",
+      "forges_soufflets": "Les soufflets",
+      "forges_lingots": "Les lingots",
+      "forges_creuset": "Le creuset",
+      "forges_charbon": "Le charbon",
+      "forges_crochets": "Les crochets",
+      "forges_confluent": "La rencontre des coulées",
+      "forges_commandes": "Le livre des commandes",
+      "forges_lame": "La lame inachevée",
+      "forges_pommeaux": "Les pommeaux",
+      "forges_bassin": "Le bassin de trempe",
+      "forges_coups": "Les coups de marteau",
+      "forges_apprenti": "L’apprenti",
+      "forges_geante": "La forge géante",
+      "forges_coulee": "La coulée",
+      "forges_fer": "L’homme soudé",
+      "abbaye_simples": "Le jardin des simples",
+      "abbaye_dortoir": "Le dortoir",
+      "abbaye_vitrail": "Le grand vitrail",
+      "abbaye_refectoire": "Le réfectoire",
+      "abbaye_puits": "Le puits du cloître",
+      "abbaye_copistes": "La salle des copistes",
+      "abbaye_apothicairerie": "L’apothicairerie",
+      "abbaye_autel": "L’autel",
+      "abbaye_malades": "La salle des malades",
+      "abbaye_portier": "Le frère portier",
+      "abbaye_cellule": "La dernière cellule",
+      "abbaye_fenetre": "La fenêtre clouée",
+      "abbaye_dalle": "La dalle",
+      "abbaye_office": "L’office",
+      "abbaye_tour": "La tour",
+      "abbaye_lutrin": "Le lutrin",
+      "crypte_clocher": "Les étages de la tour",
+      "feu_barricades": "Le feu de la barricade",
+      "feu_etal": "Le feu sous l’étal",
+      "feu_equipe": "Le feu de l’équipe",
+      "feu_trempe": "Le feu près de la trempe",
+      "feu_matines": "Le feu du matin",
+      "feu_tisane": "Le feu à tisane",
+      "village_sillon": "Le sillon",
+      "village_renversee": "La charrette renversée",
+      "feu_grange": "Le feu de la grange",
+      "foret_nef": "La chapelle disparue",
+      "foret_borne": "La borne",
+      "foret_etoile": "Le feu éteint",
+      "foret_corbeaux": "Les corbeaux en rond",
+      "ruines_tailleur": "Le tailleur de pierre",
+      "ruines_rubans": "Le pont aux rubans"
     },
     "title": "Grimoire",
     "profile": "Profil",
@@ -5845,13 +6549,15 @@
       "erudits": "La flamme",
       "camp": "Le dernier camp",
       "domaine": "Le domaine",
+      "ville": "La ville close",
+      "forges": "La Forge Primordiale",
+      "abbaye": "L’abbaye",
       "survivors": "Survivants",
       "oaths": "Serments",
       "leaves": "Feuillets",
       "graces": "Grâces"
     },
     "kins": {
-      "oaths": "Serments",
       "combat": "Combat",
       "blows": "Coups et blessures",
       "arms": "Armes",
@@ -5864,6 +6570,7 @@
       "things": "Objets",
       "others": "À plusieurs",
       "book": "Grimoire",
+      "oaths": "Serments",
       "leaves": "Feuillets",
       "graces": "Grâces"
     },
@@ -6019,6 +6726,38 @@
       "rabatteur": {
         "name": "Le rabatteur",
         "line": "Il fouille les haies avec un bâton et porte le cor."
+      },
+      "veilleur": {
+        "name": "Le veilleur",
+        "line": "Il fait encore sa ronde. On voit sa lanterne avant de le voir."
+      },
+      "fondeur": {
+        "name": "Le fondeur",
+        "line": "Il jette devant lui le métal de sa louche. Le geste est lent, et le sol brûle ensuite."
+      },
+      "erudit": {
+        "name": "L’érudit corrompu",
+        "line": "Il lit un sort noir à voix basse. Un seul coup suffit à l’interrompre."
+      },
+      "doyen": {
+        "name": "Le doyen",
+        "line": "Il garde le dernier étage de la tour et connaît plus d’un sort. Il change de place quand on l’a trop frappé."
+      },
+      "sauve": {
+        "name": "L’homme de l’échafaud",
+        "line": "Il allait mourir devant toute la ville. Il vous suit jusqu’à la sortie."
+      },
+      "bourreau": {
+        "name": "Le bourreau",
+        "line": "Il continue son travail devant une foule qui ne bouge plus."
+      },
+      "apprenti": {
+        "name": "L’apprenti",
+        "line": "Il apprenait le métier ici. Le Vide l’a changé et il a gardé le marteau."
+      },
+      "soude": {
+        "name": "L’homme soudé",
+        "line": "On a soudé du fer sur tout son corps. L’eau froide rend ce fer cassant."
       }
     },
     "people": {
@@ -6047,6 +6786,18 @@
         "line": "Il écrit sur du papier noir, sans lever la tête, derrière celle qui le garde."
       }
     },
+    "tabs": {
+      "places": "Lieux"
+    },
+    "account": {
+      "enter": "Se connecter avec Google",
+      "without": "Continuer sans connexion",
+      "busy": "Connexion…",
+      "signed": "Compte Google connecté",
+      "lost": "Compte injoignable, tout est gardé ici",
+      "leave": "Se déconnecter",
+      "refused": "La connexion a échoué. Tout est gardé sur ce téléphone."
+    },
     "past": {
       "title": "Vies passées",
       "land": "Lieu",
@@ -6060,25 +6811,14 @@
       "won": "Fin atteinte",
       "date": "Mort le {date}",
       "end": "Le {date}"
-    },
-    "tabs": {
-      "places": "Lieux"
-    },
-    "account": {
-      "enter": "Se connecter avec Google",
-      "without": "Continuer sans connexion",
-      "busy": "Connexion…",
-      "signed": "Compte Google connecté",
-      "lost": "Compte injoignable, tout est gardé ici",
-      "leave": "Se déconnecter",
-      "refused": "La connexion a échoué. Tout est gardé sur ce téléphone."
     }
   },
   "MAGIC": {
     "place": "Lisez une page noire pour apprendre un sort.",
     "recharge": "Recharge : {n} s",
     "bones": "Os noirs, à usage unique",
-    "thumb": "Touchez deux fois du pouce droit pour lancer le sort éclairé."
+    "thumb": "Touchez deux fois du pouce droit pour lancer le sort éclairé.",
+    "two": "{one} et {other}"
   },
   "RARITY": [
     "De fortune",
@@ -6217,8 +6957,8 @@
         "leave": "Ils rient, et vous laissent prendre un autre chemin."
       },
       "sand": "Le sablier est vide.",
-      "hand": "Vous avez tranché la main.",
-      "end": "Vous avez atteint l’autre grille."
+      "end": "Vous avez atteint l’autre grille.",
+      "hand": "Vous avez tranché la main."
     },
     "maze": {
       "line": "Une coupe en or est posée au centre du labyrinthe.",
@@ -6230,6 +6970,328 @@
         "take": "Une lanterne s’éteint à l’entrée."
       },
       "out": "Quelqu’un est entré dans le labyrinthe."
+    },
+    "door": {
+      "shut": "Les deux portes tiennent.",
+      "breaks": "La porte a cédé."
+    },
+    "room": {
+      "line": "La porte est fermée à clé.",
+      "ways": {
+        "listen": "Écouter à la porte",
+        "open": "Ouvrir avec la clé",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "key": "La clé de la vieille femme entre dans la serrure. Elle ne servira qu’une fois.",
+      "hears": {
+        "bed": "Vous n’entendez rien, et une odeur de linge propre passe sous la porte.",
+        "store": "Un rat court sur du bois, puis des bouteilles tintent.",
+        "fight": "Quelque chose gratte lentement le plancher."
+      },
+      "slept": "Vous avez dormi, et personne n’est entré."
+    },
+    "hanged": {
+      "line": "Un échevin est pendu au-dessus de la place, une clé à la ceinture.",
+      "ways": {
+        "take": "Couper la corde",
+        "leave": "Partir"
+      },
+      "ends": {
+        "take": "Il tombe sur les pavés avec sa clé."
+      }
+    },
+    "council": {
+      "line": "Un échevin s’est barricadé dans cette maison. Il marche encore derrière la porte.",
+      "ways": {
+        "open": "Forcer la porte",
+        "leave": "Partir"
+      },
+      "ends": {
+        "open": "Il porte encore sa clé autour du cou."
+      }
+    },
+    "treasury": {
+      "line": "Les trois clés des échevins ouvrent la salle du trésor.",
+      "ways": {
+        "open": "Ouvrir la salle",
+        "force": "Forcer la dernière serrure",
+        "leave": "Partir"
+      },
+      "ends": {
+        "force": "La serrure cède, et toute la rue l’a entendue."
+      },
+      "none": "Cette porte a trois serrures, une pour chaque échevin de la ville.",
+      "one": "Vous n’avez qu’une clé sur trois, et la porte ne bouge pas.",
+      "two": "Vous avez deux clés. La dernière serrure pourrait céder, mais on l’entendrait dans toute la rue.",
+      "heard": "Des pas arrivent de toute la rue."
+    },
+    "treasure": {
+      "line": "La ville avait gardé de l’or et quelques objets de valeur. Vous ne pouvez emporter qu’un objet.",
+      "ways": {
+        "leave": "Réfléchir"
+      },
+      "ends": {}
+    },
+    "convoy": {
+      "line": "Cet homme conduisait le dernier convoi. Il tient une lettre pour sa fille, qui habite la ville.",
+      "ways": {
+        "take": "Prendre la lettre",
+        "leave": "La lui laisser"
+      },
+      "ends": {
+        "take": "Son nom est écrit dessus, et celui de sa rue."
+      }
+    },
+    "name": {
+      "line": "Son nom est gravé sur la porte.",
+      "ways": {
+        "knock": "Frapper",
+        "slip": "Glisser la lettre sous la porte",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "hers": "Son nom est gravé sur la porte, et le volet du grenier est fermé de l’intérieur.",
+      "others": [
+        "Son nom est gravé sur la porte, qui porte des traces de griffes.",
+        "Son nom est gravé sur la porte. Du sang a séché sur le seuil."
+      ],
+      "hush": "Quelqu’un retient son souffle en haut, et personne ne répond.",
+      "wakes": "Des ongles répondent de l’autre côté.",
+      "takes": "La lettre disparaît sous la porte."
+    },
+    "daughter": {
+      "line": "Elle ouvre à peine le volet. Son père cachait toujours ses affaires sous le double fond de sa charrette, un peu plus loin dans la ville.",
+      "ways": {
+        "thanks": "La remercier"
+      },
+      "ends": {
+        "thanks": "Elle referme le volet et ne dit plus rien."
+      }
+    },
+    "cart": {
+      "line": "Une charrette vide est restée au bord de la rue.",
+      "ways": {
+        "open": "Soulever le double fond",
+        "leave": "Partir"
+      },
+      "ends": {
+        "open": "Il avait préparé de quoi voyager à deux."
+      },
+      "told": "C’est la charrette de son père, avec son nom sous le banc."
+    },
+    "roofs": {
+      "gone": "Les planches ont cédé derrière vous.",
+      "below": "La rue se remplit en dessous."
+    },
+    "scaffold": {
+      "line": "Le bourreau attend, sa hache à la main. L’homme à genoux devant lui est encore vivant.",
+      "ways": {
+        "up": "Défier le bourreau",
+        "leave": "Reculer"
+      },
+      "ends": {
+        "up": "La foule vous regarde et ne bouge pas."
+      },
+      "sees": "Une foule regarde l’échafaud sans bouger.",
+      "won": "La foule se disperse.",
+      "lost": "Vous avez quitté le cercle, et la foule se referme.",
+      "over": "La hache est tombée. La foule se tourne vers vous."
+    },
+    "saved": {
+      "last": "L’homme de l’échafaud vous quittera à la sortie de la ville."
+    },
+    "hearth": {
+      "hot": "La lame rougit. Ses coups brûlent tant qu’elle est chaude."
+    },
+    "bare": {
+      "line": "Une lame nue attend sur l’enclume, très belle et jamais finie. Il lui manque une garde, un pommeau et la trempe.",
+      "ways": {
+        "leave": "Partir"
+      },
+      "ends": {}
+    },
+    "guards": {
+      "line": "Deux gardes ont été forgées pour cette lame. En prendre une, c’est emporter la lame avec.",
+      "ways": {
+        "large": "La garde large, pour des coups plus forts",
+        "thin": "La garde fine, pour des coups plus rapides",
+        "leave": "Partir"
+      },
+      "ends": {
+        "large": "Il reste à trouver un pommeau, puis de l’eau.",
+        "thin": "Il reste à trouver un pommeau, puis de l’eau."
+      }
+    },
+    "pommels": {
+      "line": "Deux pommeaux sont restés sur le bord de la cuve.",
+      "ways": {
+        "heavy": "Le pommeau plein, qui donne du poids",
+        "hollow": "Le pommeau creux, qui économise le souffle",
+        "leave": "Partir"
+      },
+      "ends": {
+        "heavy": "Il ne manque plus que la trempe.",
+        "hollow": "Il ne manque plus que la trempe."
+      },
+      "none": "Deux pommeaux sont restés sur le bord de la cuve. Vous n’avez pas la lame qui va avec."
+    },
+    "heating": {
+      "line": "Le foyer est assez chaud pour la lame. Il faudra la porter rouge jusqu’au bassin, de l’autre côté.",
+      "ways": {
+        "heat": "Chauffer la lame",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "none": "Le foyer est assez chaud pour tremper une lame, et le bassin est de l’autre côté.",
+      "carry": "Portez-la au bassin avant qu’elle refroidisse.",
+      "cools": "La lame s’assombrit.",
+      "cold": "La lame est froide. Il faut la chauffer de nouveau.",
+      "named": "Le nom que le maître lui avait donné apparaît sur la lame."
+    },
+    "blows": {
+      "line": "Quelqu’un a frappé les murs avec un marteau, de plus en plus haut. C’est celui du maître de forge, parti avec son apprenti.",
+      "ways": {
+        "leave": "Suivre les coups"
+      },
+      "ends": {}
+    },
+    "embers": {
+      "line": "Ce foyer est éteint. Il faudrait des braises pour le rallumer.",
+      "ways": {
+        "light": "Le rallumer et s’asseoir",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "has": "Ce foyer est éteint. Les braises de la porteuse suffiraient à en rallumer un.",
+      "rested": "Le feu a tenu le temps de votre repos."
+    },
+    "giant": {
+      "line": "La forge primordiale est éteinte. Son feu brûlait avant le royaume, et une épée brisée en quatre y attendait d’être refaite.",
+      "ways": {
+        "light": "Poser les morceaux et rallumer la forge",
+        "leave": "Partir"
+      },
+      "ends": {
+        "light": "Le bruit va s’entendre dans tout le pays."
+      },
+      "some": "La forge primordiale est éteinte. Il manque encore des morceaux de l’épée.",
+      "all": "Vous avez les quatre morceaux de l’épée. La forge peut être rallumée.",
+      "piece": "Un morceau d’épée brisée. Les plus forts d’ici gardent les autres.",
+      "four": "Vous avez les quatre morceaux. La forge géante est au bout du pays.",
+      "lit": "La forge travaille seule. Tenez jusqu’à ce qu’elle ait fini.",
+      "ready": "L’épée est prête."
+    },
+    "forged": {
+      "line": "L’épée est refaite, et le premier feu est resté dedans.",
+      "ways": {
+        "take": "La prendre",
+        "leave": "Partir"
+      },
+      "ends": {}
+    },
+    "point": {
+      "line": "Un aiguillage de fonte.",
+      "ways": {
+        "turn": "Le basculer",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "left": "Le métal ira à gauche.",
+      "right": "Le métal ira à droite.",
+      "wall": "De ce côté, le métal longera le mur.",
+      "middle": "De ce côté, le métal traversera le milieu de la halle, où est le coffre."
+    },
+    "valve": {
+      "line": "Le fourneau est plein. La vanne lâcherait tout le métal dans les canaux.",
+      "ways": {
+        "open": "Ouvrir la vanne",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "heard": "Ceux qui restent vous ont entendu.",
+      "melts": "Le coffre a fondu."
+    },
+    "welded": {
+      "hot": "Son armure est rouge et vos coups rebondissent. L’eau de la roue pourrait la refroidir.",
+      "cold": "Le fer refroidit et devient cassant.",
+      "bare": "Il ne lui reste plus de fer."
+    },
+    "boards": {
+      "line": "Quelqu’un a cloué des planches devant ce vitrail, de l’intérieur.",
+      "ways": {
+        "tear": "Arracher les planches",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "last": "C’est le dernier des trois vitraux bouchés. Il donne sur la même dalle que les deux autres.",
+      "light": "La lumière gagne du terrain, et le bruit a porté loin."
+    },
+    "slab": {
+      "line": "Les trois lumières se rejoignent sur cette dalle, et une ligne apparaît tout autour.",
+      "ways": {
+        "lift": "Soulever la dalle",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "dark": "Une grande dalle, au milieu de la nef. Le vitrail qui l’éclairait est encore bouché.",
+      "missing": "Il manque de la lumière sur cette dalle. L’un des vitraux de l’abbaye est resté bouché.",
+      "flame": "Une flamme des érudits brûlait encore dessous. Elle vous suit, et elle montre le chemin de leur château."
+    },
+    "register": {
+      "line": "Le registre des malades est ouvert à la dernière page.",
+      "ways": {
+        "leave": "Refermer le registre"
+      },
+      "ends": {},
+      "nails": "Le dernier malade du registre est dans la cellule du cloître. En arrivant il avait les ongles noirs, et il a demandé qu’on ferme de l’extérieur.",
+      "eyes": "Le dernier malade du registre est dans la cellule du cloître. En arrivant il ne clignait plus des yeux, et il a demandé qu’on ferme de l’extérieur.",
+      "shadow": "Le dernier malade du registre est dans la cellule du cloître. En arrivant il n’avait plus d’ombre, et il a demandé qu’on ferme de l’extérieur."
+    },
+    "porter": {
+      "line": "Le frère portier est mort au milieu des lits, une clé dans la main.",
+      "ways": {
+        "take": "Prendre la clé",
+        "leave": "Partir"
+      },
+      "ends": {}
+    },
+    "cell": {
+      "line": "Un homme enfermé demande à sortir. Il dit qu’il est guéri depuis longtemps.",
+      "ways": {
+        "look": "Vérifier ce que disait le registre",
+        "open": "Ouvrir la cellule",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "shut": "Un homme enfermé demande à sortir et dit qu’il est guéri. Le portier avait la clé.",
+      "nails_well": "Il passe les mains par le guichet. Ses ongles sont roses.",
+      "nails_ill": "Il refuse de montrer ses mains.",
+      "eyes_well": "Il approche son visage du guichet et cligne des yeux à la lumière.",
+      "eyes_ill": "Il vous regarde longtemps par le guichet, sans cligner des yeux.",
+      "shadow_well": "Vous levez la bougie, et son ombre bouge avec lui sur le mur.",
+      "shadow_ill": "Vous levez la bougie, et le mur reste nu derrière lui.",
+      "thanks": "Il vous donne tout ce qu’il a, et montre une trappe que les moines utilisaient.",
+      "ill": "Ce qui sort n’a plus rien d’un homme."
+    },
+    "office": {
+      "line": "Un érudit corrompu lit à voix haute devant des moines à genoux. Ils resteront à genoux tant que quelqu’un lira.",
+      "ways": {
+        "take": "Lui prendre le livre et lire à sa place",
+        "leave": "Partir"
+      },
+      "ends": {
+        "take": "Lisez jusqu’à la sortie, sans vous arrêter."
+      },
+      "sees": "Quelqu’un lit, et personne ne se retourne.",
+      "hold": "Gardez un doigt appuyé à droite pour lire, et marchez vers la sortie.",
+      "up": "La lecture s’est arrêtée. Ils se lèvent.",
+      "learnt": "Vous savez par cœur ce que disait le livre."
+    },
+    "belfry": {
+      "clear": "L’étage est calme. Ouvrez ce coffre et redescendez, ou laissez-le fermé et montez vers un meilleur.",
+      "shut": "La trappe de l’étage suivant est retombée. Il faut redescendre.",
+      "top": "Il n’y a rien au-dessus. Ce coffre est le plus beau de la tour."
     }
   },
   "SURVIVORS": {

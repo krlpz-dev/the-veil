@@ -1,18 +1,19 @@
 // Who is there, where they stand, what they look at. Every placement tells the player something before the first blow.
+import { called, one, joins, robes } from './folk.later.js';
 import { TAU, clamp, lerp, wrapPi, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { BIOMES } from '../data/biomes.js';
 import { MORE, RISE, lives } from '../data/climb.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-import { DUELLIST, HOODED, KNIGHT, KEEPER, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
+import { CUTTER, DUELLIST, HOODED, KNIGHT, KEEPER, GAUNT, SWORDSMEN, DIGGER, courtier, former, spademan, taken, villager } from '../data/wear.js';
 import { strays } from './strays.js';
 import { dressed, drives, five, husband } from './hunters.js';
 import { aide, dresses, fallen, looms, musters, ranks, siege } from './army.js';
 import { guards } from './donjon.js';
 import { keeps as beside } from './detour.js';
 
-export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, planche: 1.8, enchaine: 1.5, creuseur: 2.6, rampant: 0.9, ramasseuse: 1.1, courtisan: 1.8, rabatteur: 2.6, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, gardienne: 0, loup: 1.5, sanglier: 2.4, chien: 0.6, precedent: 4, dueliste: 0, vivant: 1.6, seigneur: 5, fossoyeur: 0, decharne: 0, noble: 0, voile: 6, archer: 1.3, etendard: 2.2, compagnon: 0, colosse: 0 };
+export const COST = { frais: 1, frais_f: 1.2, gueux: 1.6, bouclier: 2, moignon: 1.4, planche: 1.8, enchaine: 1.5, creuseur: 2.6, rampant: 0.9, ramasseuse: 1.1, courtisan: 1.8, rabatteur: 2.6, ancien: 3, garde: 3.4, abomination: 8, geant: 7, longues: 4.5, gueule: 4, maudit: 8, chevalier: 0, gardienne: 0, loup: 1.5, sanglier: 2.4, chien: 0.6, precedent: 4, dueliste: 0, vivant: 1.6, seigneur: 5, fossoyeur: 0, decharne: 0, noble: 0, voile: 6, archer: 1.3, veilleur: 2.4, fondeur: 1.9, erudit: 2.3, bourreau: 0, sauve: 0, apprenti: 0, soude: 0, doyen: 0, etendard: 2.2, compagnon: 0, colosse: 0 };
 const WEAK = 0.55; // a member of a pack counts for about half
 const COURT = 0.5, GUARDS = 0.32;          // how often somebody who still has his clothes on had very good ones, where such people lived; and how often one of the old ones stood guard there
 export const SEEN = 0.34; // how much of a body may be hidden where it is born, see Draft.veiled
@@ -22,7 +23,7 @@ const WALKERS = /^(frais|frais_f|gueux|ancien|garde)$/, WORKS = /^(scratch|dig|r
 const TOOLS = { serpe: 3, gourdin: 3, fourche: 2.4, beche: 2, troncon: 1.7, faux: 1.3 }, WORK = { faux: 'reap', beche: 'dig', fourche: 'dig' }, ROOM = { gourdin: 1.1, serpe: 0.84, troncon: 0.88 };
 
 
-export function garrison(d) { const G = settles(d); if (d.node.biome === 'camp' && G) dresses(G); }
+export function garrison(d) { const G = settles(d); if (d.node.biome === 'camp' && G) dresses(G); if (d.node.biome === 'abbaye' && G) robes(G); }
 function settles(d) {
   const { node, r } = d, kind = node.kind;
   d.flood(0.52); settleLoot(d); const G = new Garrison(d); // 0.52 on a grid of half a metre: a body of 0.45 really passes
@@ -31,16 +32,19 @@ function settles(d) {
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') { G.first(node.budget ?? defaultBudget(node)); return G; }
   if (d.snow && !d.marks.pack) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
   if (d.marks.husband) { husband(G); return G; } if (d.marks.hunt) { five(G); return G; }
+  if (d.marks.folks) { called(G); return G; }
   if (d.marks.captain) { ranks(G); return G; } if (d.marks.aide) { aide(G); return G; } if (d.marks.standard) { fallen(G); return G; } if (d.marks.siege) { siege(G); return G; }
   if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul(); if (d.marks.heap) return G.heap(); if (d.marks.behind) return G.behind(); if (d.marks.bridge) return G.bridge(); if (d.marks.winch) return;                 // nobody: he calls them himself (game/winch.js)
   if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage(); if (d.marks.duel) return G.duel(); if (d.marks.brawl) return G.brawl(); if (d.marks.pack) return G.wolves(); if (d.marks.digger) return G.digger();
   if (node.rare) return;                                                         // an event by itself (PLACES, src/data/seldom.js): whoever is there is put there by its scene
-  if (node.knight) return G.knight();
-  if (kind === 'silence') { if (node.watcher) G.watcher(); strays(G, kind, 0); return; }
+  if (node.knight) return G.knight(); if (d.marks.cutter) G.cutter();
+  if (kind === 'silence') { if (d.marks.star) G.star(0); if (node.watcher) G.watcher(); if (!d.marks.star && !d.marks.cutter) strays(G, kind, 0); return; }
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent && !node.precedent.buried) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
+  if (d.marks.nef) { const n = budget >= 5 ? 3 : budget >= 3 ? 2 : 1; G.faithful(n); budget -= n * COST.frais; if (budget < 0.9) { beside(G); G.more(); return G; } }      // whoever does not use the door has them all on him
+  if (d.marks.star) budget -= G.star(kind === 'embuscade' ? budget : 0);
   if (d.marks.duty) { budget -= G.duty(); if (budget < 0.9) { G.more(); return G; } }
-  beside(G); if (node.biome === 'camp') budget = musters(G, kind, budget); if (node.biome === 'domaine') budget = drives(G, kind, budget); budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return G;
+  beside(G); if (node.biome === 'camp') budget = musters(G, kind, budget); else if (node.biome === 'domaine') budget = drives(G, kind, budget); else budget = joins(G, kind, budget); budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return G;
   if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') { if (d.marks.hide) G.below(budget); else G.ambush(budget); }
   if (node.tide) looms(G);
   if (BIOMES[node.biome].open) G.beats();
@@ -64,8 +68,8 @@ function settleLoot(d) {
   for (let k = 0; k < 24; k++) { const q = d.at(d.r.range(0.2, 0.85)), s = d.r.sign(), x = q.x + q.nx * s * q.w * 0.8, z = q.z + q.nz * s * q.w * 0.8; if (near(x, z) && d.put('corpse_lying', x, z, { s: 1, gap: 0.6 })) { d.marks.loot = { x: r2(x), z: r2(z) }; return; } }
 }
 
-const DIRT = { foret: 1, village: 0, falaises: 1, crypte: 1, cavernes: 1, greve: 0, camp: 0, domaine: 1, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
-const PALE = { foret: 2, village: 2, falaises: 1, crypte: 3, cavernes: 1, greve: 0, camp: 3, domaine: 2, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
+const DIRT = { foret: 1, village: 0, falaises: 1, crypte: 1, cavernes: 1, greve: 0, camp: 0, domaine: 1, ville: 1, forges: 1, abbaye: 1, ruines: 2, cour: 2 }; // the layer of the brush that is bare earth
+const PALE = { foret: 2, village: 2, falaises: 1, crypte: 3, cavernes: 1, greve: 0, camp: 3, domaine: 2, ville: 1, forges: 2, abbaye: 1, ruines: 2, cour: 3 }; // the layer of the brush that lets black bones show
 // A flame that never closes a passage: a lantern or a brazier where there is room round it, candles on the ground elsewhere.
 function lamp(d, x, z) {
   if (d.depth(x, z) < 0.5 || (d.landmark && Math.hypot(d.landmark.x - x, d.landmark.z - z) < 0.8) || d.spawns.some((s) => Math.hypot(s.x - x, s.z - z) < 1.2)) return null; // nobody lies in the fire
@@ -73,6 +77,7 @@ function lamp(d, x, z) {
   const c = d.set('candles', x, z, { gap: 0.2, hide: 40, s: 1.1 }); if (c) d.light('candles', c.x, c.z, { radius: 4.8, intensity: 1.05 }); return c;
 }
 
+const SEAT = { from: 0.62, r: 0.34 };                                                 // what stops one in front of a body on its back: metres from his feet
 const GRAVE = 0.98;                                                            // metres from where he stands to the middle of what he digs
 const TURNS = 0.85;                                                            // how often one of a crowd looks at where he comes from
 const keeps = (s) => (s.dead || s.feigns ? 1.5 : 0.95);                                  // metres: nobody is any closer to anybody, and even less to one who sits there by herself
@@ -100,13 +105,15 @@ class Garrison {
     return best ? { x: best[0], z: best[1] } : null;
   }
   free(x, z, r) {
-    const { d } = this; if (!d.reached(x, z) || d.depth(x, z) < 0.55) return false;
+    const { d } = this, n = d.marks.nef?.box; if (!d.reached(x, z) || d.depth(x, z) < 0.55 || this.ringed(x, z)) return false;
+    if (n && x > n.x0 - 0.8 && x < n.x1 + 0.8 && z > n.z0 - 0.8 && z < n.z1 + 0.8) return false;      // nobody else has gone in there
     for (const s of d.spawns) if (Math.hypot(s.x - x, s.z - z) < keeps(s)) return false; if (d.marks.below && d.exits.some((e) => e.trail && Math.hypot(e.x - x, e.z - z) < 1.5)) return false;
     return Math.hypot(x - d.entry.x, z - d.entry.z) > 5 && d.gap(x, z) >= r && d.veiled(x, z) < SEEN; // nobody is born behind a crown or a wall
   }
+  ringed(x, z) { const { ring: m } = this.d.marks; return !!m && Math.hypot(x - m.x, z - m.z) < m.r + 1.4; }      // the crows would not have stayed
   // Somebody can stand against this trunk or this wall: feet on the ground, and one can walk up to him.
   against(s) {
-    const { d } = this; if (d.depth(s.x, s.z) < 0.34 || d.gap(s.x, s.z) < 0.32 || ![0, 1, 1.6].some((k) => d.reached(s.x + (s.x - s.ax) * k, s.z + (s.z - s.az) * k))) return false;
+    const { d } = this; if (this.ringed(s.x, s.z) || d.depth(s.x, s.z) < 0.34 || d.gap(s.x, s.z) < 0.32 || ![0, 1, 1.6].some((k) => d.reached(s.x + (s.x - s.ax) * k, s.z + (s.z - s.az) * k))) return false;
     for (const q of d.spawns) if (Math.hypot(q.x - s.x, q.z - s.z) < keeps(q)) return false;
     return Math.hypot(s.x - d.entry.x, s.z - d.entry.z) > 5 && d.veiled(s.x, s.z) < SEEN;
   }
@@ -217,7 +224,7 @@ class Garrison {
       for (const k of [0, 0.8, 1.6, 2.4]) { const s = Math.sin(k) * 0.75, c = Math.cos(k) * 0.75; if (!this.free(x + s, z + c, 0.5) || !this.free(x - s, z - c, 0.5)) continue; const irons = 'irons' + d.spawns.length, l = [[1, 'plain', 'R'], [-1, 'worker', 'L']].map(([m, w, wrist]) => { const q = this.add(type, x + s * m, z + c * m, yaw + m, { ...o, pose: 'tugs', group: irons, look: villager(v, w) }); if (q) Object.assign(q, { irons, wrist }); return q; }); if (l[0] && !l[1]) d.spawns.splice(d.spawns.indexOf(l[0]), 1); return l[1]; }
       return this.villager(x, z, yaw, o);
     }
-    return this.add(type, x, z, yaw, { ...o, ...(type === 'moignon' && { weapon: 'troncon' }), ...(type === 'bouclier' && { pose: 'guards', look: villager(v, 'booted') }), ...(type === 'planche' && { weapon: v.pick(ENEMIES.planche.weapons), look: villager(v) }), ...(/longues|gueule/.test(type) && { look: taken(v, type) }), ...(/archer|etendard/.test(type) && { look: villager(v) }) });
+    return this.add(type, x, z, yaw, { ...o, ...(type === 'moignon' && { weapon: 'troncon' }), ...(type === 'bouclier' && { pose: 'guards', look: villager(v, 'booted') }), ...(type === 'planche' && { weapon: v.pick(ENEMIES.planche.weapons), look: villager(v) }), ...(/longues|gueule/.test(type) && { look: taken(v, type) }), ...(/archer|etendard|fondeur|erudit/.test(type) && { look: villager(v) }) });
   }
 
   // One man, and far too much of him, in the shirt he had on.
@@ -260,7 +267,7 @@ class Garrison {
       const l = MORE.filter((m) => m.cost <= left + 0.05 && c >= (m.from || 0) && (!m.where || m.where.test(node.biome))); let q = r.next() * l.reduce((s, m) => s + m.often, 0); const m = l.find((e) => (q -= e.often) <= 0) || l[0]; left -= m.cost;
       const at = d.at(r.range(0.34, 0.9), d.lanes[k % d.lanes.length]), s = r.sign(), p = this.near(at.x + at.nx * s * at.w * 0.45, at.z, 1.6, 0.55) || this.near(at.x, at.z, 2.6, 0.5); if (!p) continue;
       const late = this.n >= 11, o = { group: late ? 3 : r.chance(0.35 + RISE.as_one * c) ? 0 : 'more' + k, trigger: late ? 'later' : 'sight' }, yaw = this.gaze() + r.range(-0.5, 0.5);
-      if (m.type === 'gueux') this.villager(p.x, p.z, yaw, o); else if (m.type === 'ancien') this.add('ancien', p.x, p.z, yaw, { ...o, weapon: this.arm() }); else if (m.type === 'garde') this.add('garde', p.x, p.z, yaw, { ...o, weapon: 'epee_rouillee' }); else if (m.type === 'courtisan') this.courtier(p.x, p.z, yaw, o); else if (m.type === 'archer') this.add('archer', p.x, p.z, yaw, { ...o, look: villager(this.v) });
+      if (m.type === 'gueux') this.villager(p.x, p.z, yaw, o); else if (m.type === 'ancien') this.add('ancien', p.x, p.z, yaw, { ...o, weapon: this.arm() }); else if (m.type === 'garde') this.add('garde', p.x, p.z, yaw, { ...o, weapon: 'epee_rouillee' }); else if (m.type === 'courtisan') this.courtier(p.x, p.z, yaw, o); else if (/^(veilleur|fondeur|erudit)$/.test(m.type)) one(this, m.type, p.x, p.z, yaw, o); else if (m.type === 'archer') this.add('archer', p.x, p.z, yaw, { ...o, look: villager(this.v) });
       else this.add(m.type, p.x, p.z, yaw, { ...o, ...(m.type === 'moignon' && { weapon: 'troncon' }), ...(m.type === 'bouclier' && { pose: 'guards', look: villager(this.v, 'booted') }) });
     }
   }
@@ -301,6 +308,18 @@ class Garrison {
     }
   }
   // The last of the watch (ronde, the ruins): from the wall out to the way, then along it as far as one sees it, and back.
+  // They have come for the service, and they are not going to look round. They are not counted, unless somebody makes a noise (game/absent.js).
+  faithful(n) { const { d } = this, { nef: m } = d.marks; for (const p of m.seats.slice(0, n)) { const s = this.add(this.v.chance(0.4) ? 'frais_f' : 'frais', p.x, p.z, yawOf(m.x - p.x, m.z - p.z), { group: 'nef', trigger: 'wake', pose: 'bows_out' }); if (s) { s.still = true; s.up = ['bows_up', 1.1]; } } }
+  // Round a dead fire, their feet to the ashes. Asleep since the same evening; for a fight, as many of them get up as it can afford.
+  star(budget) {
+    const { d } = this, { x, z, rays } = d.marks.star; let spent = 0;
+    for (const p of rays) {
+      const up = budget - spent >= COST.gueux, s = this.villager(p.x, p.z, p.yaw, { group: 'star', trigger: 'wake', pose: 'lie', ...(!up && { weapon: '' }) }); if (!s) continue; if (up) { spent += COST.gueux; continue; }
+      const k = SEAT.from / Math.hypot(p.x - x, p.z - z); Object.assign(s, { dead: true, still: true, has: 'laid', solid: d.solids.push({ type: 'circle', x: r2(p.x + (p.x - x) * k), z: r2(p.z + (p.z - z) * k), r: SEAT.r, h: 0.4, cast: 0 }) - 1 });
+    } return spent;
+  }
+  // He died on his feet, his forehead against the stone he was cutting (tailleur, the ruins). He is not counted: whoever lays a hand on him brings him down, and that is all.
+  cutter() { const { d } = this, m = d.marks.cutter, s = this.add('gueux', m.x, m.z, m.yaw, { weapon: 'burin', look: CUTTER, group: 'cutter', trigger: 'wake', pose: 'carves_kept' }); if (s) Object.assign(s, { dead: true, still: true, has: 'laid', solid: d.solids.push({ type: 'circle', x: s.x, z: s.z, r: 0.28, h: 0.8, cast: 0 }) - 1 }); }
   duty() {
     const { d } = this, m = d.marks.duty, [x, z] = m.wall, r = makeRng(hash(d.node.seed, 1313)), s = this.add('garde', x, z, m.yaw, { weapon: 'epee_rouillee', group: 'duty' }); if (!s) return 0;
     const spots = Array.from({ length: 30 }, (_, k) => { const q = d.at(r.range(0.24, 0.9), d.lanes[k % d.lanes.length]), v = r.range(-0.7, 0.7); return [r2(q.x + q.nx * v), r2(q.z + q.nz * v)]; }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let best = null;
