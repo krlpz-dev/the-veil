@@ -1,3 +1,4 @@
+import './essai/plain.js';
 import * as texts from './data/texts.js';
 import { AudioBox } from './audio/audio.js';
 import { makeKit } from './game/kit.js';
