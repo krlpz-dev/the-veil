@@ -1,4 +1,5 @@
 // Who is there, where they stand, what they look at. Every placement tells the player something before the first blow.
+import { called } from './folk.later.js';
 import { TAU, clamp, lerp, wrapPi, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { BIOMES } from '../data/biomes.js';
@@ -29,6 +30,7 @@ function settles(d) {
   if (kind === 'boss') return G.boss();
   if (kind === 'feu' || kind === 'page') return; if (kind === 'depart') { G.first(node.budget ?? defaultBudget(node)); return G; }
   if (d.snow && !d.marks.pack) { for (const m of d.marks.seekers || []) G.add('voile', m.x, m.z, m.yaw, { weapon: 'or', group: 'seekers' }); return; }      // nobody else has come up here
+  if (d.marks.folks) { called(G); return G; }
   if (d.marks.captain) { ranks(G); return G; } if (d.marks.aide) { aide(G); return G; } if (d.marks.standard) { fallen(G); return G; } if (d.marks.siege) { siege(G); return G; }
   if (d.marks.circle) return G.circle(); if (d.marks.haul) return G.haul(); if (d.marks.heap) return G.heap(); if (d.marks.behind) return G.behind(); if (d.marks.bridge) return G.bridge(); if (d.marks.winch) return;                 // nobody: he calls them himself (game/winch.js)
   if (d.marks.crown) return G.crown(); if (d.marks.cage) return G.cage(); if (d.marks.duel) return G.duel(); if (d.marks.brawl) return G.brawl(); if (d.marks.pack) return G.wolves(); if (d.marks.digger) return G.digger();

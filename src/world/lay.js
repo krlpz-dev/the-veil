@@ -38,6 +38,7 @@ export function lays(node, meta, K) {
   if (nook) rests(d, nook, splat, K); meets(d); K.after?.(d, C, splat, scene);
 
   // 3. what is high, then what lies at its foot
+  if (scene.high) { d.built = []; soils(d, splat, K); clues(d); return d; }      // over the roofs there is nothing but roofs
   const built = houses(d, Math.round((d.L / K.dense) * T.houses * (scene.bare ? 0.45 : 1)), K.houses); against(d, F, built); d.built = built;
   K.dress?.(d, built, splat); heaps(d, K); fringe(d, K); backRow(d, K); frame(d, K); lantern(d, K); soils(d, splat, K); clues(d);
   return d;
