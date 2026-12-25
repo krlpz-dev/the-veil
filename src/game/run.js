@@ -67,7 +67,7 @@ import { Hound } from './hound.js';
 import { bodies } from './bodies.js';
 import { Leaves } from './leaves.js';
 import { Graces, holds, offers } from './graces.js';
-import { GRACES } from '../data/graces.js';
+import { GRACES, costs } from '../data/graces.js';
 import { Oaths } from './oaths.js';
 import { Faithful } from './faithful.js';
 import { Brew } from './brew.js';
@@ -131,9 +131,9 @@ export class Run {
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place in the dark. Nothing is visible, nothing moves yet.
   // depart: the name of the place where he was hidden. Whoever is given a weapon (testers) was not hidden: his way begins on the road.
-  prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null, wear = null, biome = null, depart = null, shared = null, salt = 0, back = null, day = null } = {}) {
+  prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null, wear = null, biome = null, depart = null, shared = null, salt = 0, back = null, day = null, by = null } = {}) {
     this.frees?.(); this.frees = null;                                             // whoever the shadow took is seen again
-    this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.back = back; this.door = this.sent = null; this.day = day; this.since = back && !shared ? { ...this.ctx.meta, ...back.past } : day ? blank(this.ctx.meta, this.ctx.kit.meta.freshMeta()) : null; this.fallen = this.telling = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
+    this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.by = by; this.back = back; this.door = this.sent = null; this.day = day; this.since = back && !shared ? { ...this.ctx.meta, ...back.past } : day ? blank(this.ctx.meta, this.ctx.kit.meta.freshMeta()) : null; this.fallen = this.telling = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
     this.co.clear(); this.waking = this.asleep = false; ctx.stage.hide = true; this.first.end(); kit.feel.reset?.(); g.paused = 0; g.haste = 1; this.state = 'waiting'; ctx.director.leave(); this.setLid(1);
     hero.look = back?.look ? { ...back.look } : { ...somebody(makeRng(salt ? hash(seed, 79, salt) : hash(seed, 79))), ...from.wear };                    // somebody else, every time
     const start = depart || (!weapon && !kind && step === 1), go = () => this.begin(from, { seed, step, kind, biome, start }), wait = kit.clothes?.(hero.look); return wait ? wait.then(go, go) : go();           // a garment that got lost on the way does not keep him from living
@@ -198,8 +198,9 @@ export class Run {
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
   *before() {
-    const { heard, offers, ctx: { ui } } = this; this.heard = true; yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some) : null;
-    const mine = holds(offers, ui.wished), deal = offers ? mine || (yield ui.wishes(offers)) : null; ui.wished = null;          // he may have asked her already, before he left (ui/title.js)
+    const { heard, offers, graces, ctx: { ui } } = this, mine = holds(offers, ui.wished), says = (n, sure) => graces.says(n, sure); this.heard = true; if (mine || !offers) says(mine ? costs(mine.graces) : 0, true); yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some) : null;
+    // He may have asked her already, before he left (ui/title.js). Whoever has been asked to come takes no more than the one who has begun: when he has too much, or when that one has not made up his mind, he is asked once more.
+    const { limit } = graces, fits = mine && (!limit || (limit.sure && costs(mine.graces) <= limit.n)), none = !offers || (limit?.sure && !limit.n && !offers.oaths.length), deal = none ? null : fits ? mine : yield ui.wishes({ ...offers, had: ui.wished, limit: () => graces.limit, leads: graces.leads, told: (n) => says(n, false) }); ui.wished = null; if (!mine) says(costs(deal?.graces || []), true);
     if (who || deal) this.becomes(who?.id, deal?.sworn, deal?.graces); this.telling = false; this.open();
   }
   // What there is of it so far is written down as he goes: whoever leaves it has had his try.

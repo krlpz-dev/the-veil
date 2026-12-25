@@ -9,7 +9,7 @@ import { kindOf } from './things.js';
 export const VERSION = 1, EVERY = 3;                                            // seconds between two pages of it
 const KEY = 'veil.life', LEFT = 0.35;                                           // how much light he comes back with, when he was lying on the ground and the others are still there
 const HIS = {
-  boons: ['guard', 'warm', 'luck', 'sewn', 'paid', 'covered', 'crossed', 'wake', 'roped', 'wrong', 'next', 'name'], views: ['shown', 'met', 'land', 'came', 'since'], threshold: ['been'], oaths: ['sworn'], graces: ['had', 'slain', 'rose'], casket: ['found'], crown: ['owes', 'gives'], hound: ['with', 'seat'], ledge: ['seen', 'done'], lake: ['due', 'skips', 'art'],
+  boons: ['guard', 'warm', 'luck', 'sewn', 'paid', 'covered', 'crossed', 'wake', 'roped', 'wrong', 'next', 'name'], views: ['shown', 'met', 'land', 'came', 'since'], threshold: ['been'], oaths: ['sworn'], graces: ['had', 'slain', 'rose', 'weight'], casket: ['found'], crown: ['owes', 'gives'], hound: ['with', 'seat'], ledge: ['seen', 'done'], lake: ['due', 'skips', 'art'],
   tally: ['walked', 'time', 'parries'], '': ['kills', 'looked', 'eyeDone', 'offered', 'curse'],
 };
 const THEIRS = {

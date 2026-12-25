@@ -250,6 +250,7 @@ const CSS = `
 .veil .gauge5{position:absolute;height:2px;background:#1f3433;pointer-events:none}
 .veil .gauge5 .fill{position:absolute;left:0;top:0;height:2px;background:#cfc6ae;transition:width .3s}
 .veil .gauge5 .notch{position:absolute;top:-4px;width:6px;height:6px;margin-left:-5px;transform:rotate(45deg);background:#0c0d0d;border:1.5px solid #617c71}
+.veil .gauge5 .cap{position:absolute;top:-9px;width:2px;height:20px;margin-left:-1px;background:#cfc6ae;transition:left .3s}
 .veil .gauge5 .notch.on{background:#cfc6ae;border-color:#cfc6ae}
 .veil .seal5{position:absolute;padding:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .veil .plate3.off{opacity:.45}

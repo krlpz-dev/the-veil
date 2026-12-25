@@ -44,7 +44,7 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   const mark = document.createElement('div'); mark.className = 'mark6'; mark.textContent = ui.version || ''; mark.setAttribute('aria-label', `${texts.MENU.version} ${ui.version || ''}`); el.append(mark);
   // Where the lines are: at the foot of the screen, one above the other. On its side there is no height for that.
   const place = () => {
-    const { vw, vh, flat, safe } = ui, n = lines.length, cols = flat ? 2 : 1, rows = Math.ceil(n / cols), high = flat ? Math.min(48, vh * 0.115) : Math.min(vh * 0.055, 52), size = flat ? 29 : Math.min(34, vw * 0.082, vh * 0.042), wide = flat ? Math.min(210, vw * 0.27) : Math.min(vw * 0.72, 320);
+    const { vw, vh, flat, safe } = ui, n = lines.length, cols = flat ? 2 : 1, rows = Math.ceil(n / cols), high = flat ? Math.min(48, vh * 0.115) : Math.min(vh * 0.047, 44), size = flat ? 29 : Math.min(34, vw * 0.082, vh * 0.042), wide = flat ? Math.min(210, vw * 0.27) : Math.min(vw * 0.72, 320);
     foot = Math.round(vh - safe.b - (flat ? 16 : Math.max(20, vh * 0.045))); top = Math.round(foot - high * rows); shade.style.height = `${vh - top + high}px`;
     lines.forEach((l, i) => { const { word } = l.b, big = size; if (word.o.size !== big) { word.o.size = big; word.build(); } l.b.style.cssText = `position:absolute;min-height:0;padding:0;left:${Math.round(vw / 2 + (flat ? (Math.floor(i / rows) ? 1 : -1) * wide * 0.62 : 0) - wide / 2)}px;top:${top + (i % rows) * high}px;width:${wide}px;height:${high}px`; });
   };

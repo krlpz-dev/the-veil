@@ -16,9 +16,9 @@ export class Oaths {
   has(id) { return this.sworn.includes(id); }
   swears(ids = []) { this.sworn = [...new Set(ids)].filter((id) => ALL[id]); this.darkens(this.run.plan); return this; }
   // The plan is drawn before he has said anything: every place of it that he has not reached is worse than it was.
-  // By the long night, or else by what he has asked of the White Lady. The last place stays as it is.
+  // By the long night, or else by what he has asked of the White Lady: together, by what the one who has begun it has asked, and the way is the same for all of them. The last place stays as it is.
   darkens(plan) {
-    const night = this.has('nuit'), fifths = asks(costs(this.run.graces?.had || [])); if (!plan || plan.long || !(night || fifths)) return; plan.long = true;
+    const night = this.has('nuit'), fifths = asks(this.run.graces?.weight ?? costs(this.run.graces?.had || [])); if (!plan || plan.long || !(night || fifths)) return; plan.long = true;
     for (const l of plan.steps) for (const n of l) if (night) n.climb = longer(n.place, n.climb || 0); else if (!n.end) n.climb = heavier(n.place, n.climb || 0, fifths);
   }
   forbids(t) {

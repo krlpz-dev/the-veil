@@ -7457,7 +7457,14 @@
       "name": "Réveil du gisant",
       "line": "Une seule fois, vous vous relevez au lieu de mourir."
     },
-    "against": "« {name} » l’interdit."
+    "against": "« {name} » l’interdit.",
+    "leads": "Les autres pourront demander autant de lueurs que vous.",
+    "limit": "Jusqu’à {n} lueurs, comme {who}",
+    "none": "{who} part sans grâce",
+    "mulls": "{who} choisit ses grâces",
+    "mulls_n": "{who} choisit encore, {n} lueurs",
+    "over": "{n} lueurs de trop, retirez une grâce",
+    "beyond": "Vous dépasseriez le total de {who}."
   },
   "DAILY": {
     "title": "Chemin du jour",

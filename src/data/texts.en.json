@@ -7732,7 +7732,14 @@
       "name": "Waking of the effigy",
       "line": "Once only, you rise instead of dying."
     },
-    "against": "“{name}” forbids it."
+    "against": "“{name}” forbids it.",
+    "leads": "The others can ask for as many glimmers as you.",
+    "limit": "Up to {n} glimmers, like {who}",
+    "none": "{who} leaves with no grace",
+    "mulls": "{who} is choosing graces",
+    "mulls_n": "{who} is still choosing, {n} glimmers",
+    "over": "{n} glimmers too many, put a grace back",
+    "beyond": "That is more than {who} has asked for."
   },
   "DAILY": {
     "title": "Path of the day",

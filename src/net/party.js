@@ -96,7 +96,7 @@ export class Party {
   // ---- when it begins ---------------------------------------------------------------------------------------------------
   // The first of them has touched the eye: it opens on all the phones at once, and not when his own has finished.
   async begins() { if (!this.guest && this.state !== 'open') return; if (this.guest && this.me < 0) { this.close(); return; } const game = await this.game; if (game && this.first && this.others.length && !(this.life && game.run.life === this.life)) this.launch(game.run); }
-  launch(run) { const m = run.ctx.meta, start = { k: 'start', life: this.life + 1, seed: run.seed, at: run.asked, meta: { runs: m.runs, deaths: m.deaths, victories: m.victories, depth: m.depth, last: lies(m, run.seed), older: [], road: m.road } }; for (const o of this.others) this.link.say(start, o.id); this.start(start, true); }
+  launch(run) { const m = run.ctx.meta, start = { k: 'start', by: this.me, life: this.life + 1, seed: run.seed, at: run.asked, meta: { runs: m.runs, deaths: m.deaths, victories: m.victories, depth: m.depth, last: lies(m, run.seed), older: [], road: m.road } }; for (const o of this.others) this.link.say(start, o.id); this.start(start, true); }
   // Called by the game each time a life is about to open. False: not yet, or not like this; whoever is first will say when.
   through(run) {
     if (this.life && run.life === this.life) return true; if (this.state === 'alone' || this.state === 'opening') return true;
@@ -107,7 +107,7 @@ export class Party {
   async start(m, own = false) {
     const [game] = await Promise.all([this.game, import('./net.js')]); if (!game || this.me < 0 || m.life <= this.life) return; this.life = m.life; this.begun = m; this.lives = null; this.playing = true; if (!own) this.set('seated');
     await this.ties(game);
-    this.seated(); this.net.begin(m.life); this.tell('start'); game.run.joined({ ...m.at, seed: m.seed, meta: m.meta, life: m.life, own, salt: this.me * 7919 });
+    this.seated(); this.net.begin(m.life); this.tell('start'); game.run.joined({ ...m.at, seed: m.seed, meta: m.meta, life: m.life, own, by: m.by, salt: this.me * 7919 });
   }
   async ties(game) { const { Net } = await import('./net.js'); if (!this.net) this.net = new Net(game, { seat: this.me, say: (w, seat) => { const id = seat === undefined ? null : this.seats[seat]; if (seat !== undefined && !id) return; if (id) this.link?.say(w, id); else for (const o of this.others) this.link?.say(w, o.id); }, show: (b) => { for (const o of this.others) this.link?.show(b, o.id); }, ...Object.fromEntries(Object.entries(this.o).filter(([, v]) => v !== undefined)) }); }
   // The game knows who is there.
