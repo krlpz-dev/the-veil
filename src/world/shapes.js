@@ -31,7 +31,7 @@ const MORE = {
   bench: { h: 0.6, solid: 0.5, cast: 0.2, w: 1.7, foot: 0.65, seg: [0.62, 0.34, 0.2] }, bucket: { h: 0.3, solid: 0, cast: 0, w: 0.62, foot: 0.24 }, mirror: { h: 1.8, solid: 0.35, cast: 0.3, w: 0.84, foot: 0.42 },
   tally_a: { h: 0.02, solid: 0, cast: 0, w: 1.27, foot: 0.3 }, tally_b: { h: 0.02, solid: 0, cast: 0, w: 0.87, foot: 0.3 }, tally_c: { h: 0.02, solid: 0, cast: 0, w: 1.12, foot: 0.3 },      // strokes of chalk on the ground (src/game/teller.js)
   hole: { h: 0.3, solid: 0.42, cast: 0, w: 2.1, foot: 0.85, seg: [0.5, -0.22, 0.32], mid: [-0.08, 0.16] }, mound: { h: 0.3, solid: 0, cast: 0, w: 2, foot: 0.7 }, mound_b: { h: 0.2, solid: 0, cast: 0, w: 1.83, foot: 0.65 }, peg: { h: 0.86, solid: 0, cast: 0, w: 0.1, foot: 0.05 }, peg_b: { h: 0.6, solid: 0, cast: 0, w: 0.13, foot: 0.05 },
-  grave_open: { h: 0.3, solid: 0.7, cast: 0, w: 2.3, foot: 0.95 }, cairn: { h: 0.9, solid: 0.3, cast: 0.3, w: 0.8, foot: 0.4 },
+  grave_open: { h: 0.3, solid: 0.7, cast: 0, w: 2.3, foot: 0.95 }, cairn: { h: 0.9, solid: 0.3, cast: 0.3, w: 0.8, foot: 0.4 }, cairn_teeth: { h: 0.45, solid: 0, cast: 0, w: 0.6, foot: 0.27 }, cairn_teeth_b: { h: 0.42, solid: 0, cast: 0, w: 0.6, foot: 0.27 }, cairn_teeth_down: { h: 0.12, solid: 0, cast: 0, w: 1.46, foot: 0.4 },
   table: { h: 0.8, solid: 0.6, cast: 0.3, w: 1.45, foot: 0.72 },
   // landmarks
   head_fallen: { h: 1.6, solid: 1.05, cast: 0.9, w: 2.6, foot: 1.3 }, hand_stone: { h: 0.7, solid: 0.75, cast: 0.35, w: 2, foot: 0.95 }, bell: { h: 1.2, solid: 0.6, cast: 0.5, w: 1.3, foot: 0.7 },

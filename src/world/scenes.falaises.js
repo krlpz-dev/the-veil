@@ -3,7 +3,10 @@
 import { arc, clipped, line } from './masonry.js';
 import { camp } from './camps.js';
 import { folk } from './folk.js';
-import { onWall, page } from './scenes.foret.js';
+import { STACKS } from '../anim/glean.js';
+import { hash, makeRng } from '../core/rng.js';
+import { picker } from '../data/wear.js';
+import { onWall, page, stash } from './scenes.foret.js';
 
 const COATS = ['coat_stone', 'coat_stone_b', 'coat_stone_c', 'coat_stone_d'];
 // The points of the edge near the clearing, over the sea, the best first. less(p): what one would rather do without.
@@ -86,6 +89,13 @@ export const SCENES = {
   cairn: { kinds: ['solitude', 'meute', 'silence', 'embuscade'], run(d, C, splat) {
     const s = C.side, p = d.first('cairn_high', [[C.x + s * C.r * 0.3, C.z - C.r * 0.2], [C.x + s * C.r * 0.5, C.z], [C.x + s * C.r * 0.6, C.z - C.r * 0.4]], { s: 1.05, gap: 0.3, hide: 40, exact: true, flip: d.r.chance(0.5) }); d.landmark = p || { x: C.x, z: C.z }; if (!p) return;
     bare(d, splat, p.x, p.z + 0.3, 1.8, 0.6); d.put('corpse_seated', p.x + s * 1.35, p.z + 0.55, { gap: 0.1, flip: s > 0, hide: 30 }); d.put('bundle', p.x - s * 1.5, p.z + 0.4, { gap: 0.1, hide: 30 });
+  } },
+  // A small one, very white, and its stones are all of one size. She who has made it is still on her knees behind it: game/proud.js.
+  dents: { kinds: ['solitude', 'silence', 'embuscade', 'meute'], run(d, C, splat) {
+    const { r } = d, s = C.side, r2 = (v) => +v.toFixed(2), v = C.z - C.r * 0.05, p = d.aside(d.beside(C.x + s * C.r * 0.35, v, 2.3), v, 1.25), x = r2(p.x), z = r2(p.z), look = makeRng(hash(d.node.seed, 433)); d.landmark = { x, z };
+    d.set('cairn_teeth', x, z, { s: 1, force: true, exact: true, live: true, flip: false }); d.marks.teeth = { x, z, flip: false }; d.spawns.push({ type: 'ramasseuse', x, z: r2(z - STACKS.ahead), yaw: 0, group: 'teeth', trigger: 'wake', weapon: 'pince', pose: 'stacks', still: true, up: ['stacks_up', STACKS.up], look: picker(look) });
+    d.reserve(x, z, 1.2); d.alone(x, z, 0.95); d.alone(x, z - STACKS.ahead, 0.7); d.guard({ x, z: z + 0.3 }, 16); d.light('moon', x, z + 0.4, { radius: 5, intensity: 0.95, far: true }); bare(d, splat, x, z - 0.1, 1.7, 0.85);
+    d.put('bundle', x + s * 1.55, z - 0.75, { gap: 0.1, hide: 30 }); d.put('bucket', x - s * 1.35, z - 0.6, { gap: 0.1, hide: 30 }); stash(d, [x + s * 1.75, z + 0.35], [x + s * 1.2, z + 1.5], [C.x + s * C.r * 0.8, C.z + r.range(-0.6, 0.6)]);
   } },
   // The basket of the watch. Nobody has lit it that night.
   guet: { faces: 'mer', kinds: ['solitude', 'meute', 'embuscade', 'silence'], run(d, C, splat) {

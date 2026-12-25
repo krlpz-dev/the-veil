@@ -61,6 +61,7 @@ SHEETS = {
     'stool': (1, 1, ['stool']), 'nursery': (1, 1, ['cradle_stones']),
     'laid_wood': (1, 1, ['laid_wood']),
     'hole': (1, 1, ['hole']), 'mound': (1, 1, ['mound']), 'mound_b': (1, 1, ['mound_b']), 'peg': (1, 1, ['peg']), 'peg_b': (1, 1, ['peg_b']),
+    'cairn_teeth': (1, 1, ['cairn_teeth']), 'cairn_teeth_b': (1, 1, ['cairn_teeth_b']), 'cairn_teeth_down': (1, 1, ['cairn_teeth_down']),
     'belongings': (1, 1, ['belongings']), 'bag_label': (1, 1, ['bag_label']),
     'slates': (5, 3, [f'slate_{i}' for i in range(13)] + [None, None]), 'tallies': (3, 1, ['tally_a', 'tally_b', 'tally_c']),
     'walls': (4, 3, ['banner', 'banner_2', 'sconce', 'chains', 'window_bars', 'coats', 'plaque_eye', 'ivy_hang', 'roots_hang', 'door', 'portcullis', 'cloth_nailed']),
@@ -256,6 +257,10 @@ ITEMS = {
     'mound_b': dict(w=1.83, a=(.5, .56), m='stone', lum=.29, sat=.65, cut=1, like='bones', h=.2, flat=True, set=['foret', 'ruines', 'cour']),
     'peg': dict(w=.102, a=(.4, .985), m='wood', lum=.25, sat=.6, cut=0, keep=.4, like='lantern_post', h=.86, solid=0, cast=.05, set=['foret', 'ruines', 'cour']),
     'peg_b': dict(w=.134, a=(.72, .985), m='wood', lum=.24, sat=.6, cut=0, keep=.4, like='lantern_post', h=.6, solid=0, cast=.05, set=['foret', 'ruines', 'cour']),
+    # a small cairn that is not made of stones, with the gold one on top, without it, and when somebody has walked into it
+    'cairn_teeth': dict(w=.6, a=(.505, .693), m='bone', lum=.6, sat=.8, cut=0, keep=.4, like='bones', h=.45, solid=0, cast=0, set=['falaises']),
+    'cairn_teeth_b': dict(w=.608, a=(.498, .665), m='bone', lum=.6, sat=.8, cut=0, keep=.4, like='bones', h=.42, solid=0, cast=0, set=['falaises']),
+    'cairn_teeth_down': dict(w=1.46, a=(.492, .483), m='bone', lum=.52, sat=.8, cut=0, keep=.35, like='bones', h=.12, solid=0, cast=0, flat=True, set=['falaises']),
     # the things of those who were in the cage, with their labels, and the one whose label has been scratched
     'belongings': dict(w=1.6, a=(.5, .70), m='cloth', lum=.27, sat=.62, cut=1, like='crates', h=.7, solid=.55, cast=.3, set=['foret']),
     'bag_label': dict(w=.66, a=(.5, .84), m='cloth', lum=.27, sat=.65, cut=1, like='bones', h=.45, set=['foret']),

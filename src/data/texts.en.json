@@ -885,6 +885,12 @@
       "name": "A large heap of stones. Everybody who goes by has put one there.",
       "lines": []
     },
+    "falaises_dents": {
+      "name": "A small cairn, very white, too regular to be made of stone. Somebody is on her knees behind it.",
+      "lines": [
+        "Someone was proud of it."
+      ]
+    },
     "falaises_guet": {
       "name": "An iron basket on a pole, for a fire that has not been lit.",
       "lines": []
@@ -4004,6 +4010,7 @@
       "falaises_corde": "The Taut Rope",
       "falaises_manteaux": "The Coats on the Edge",
       "falaises_cairn": "The Great Cairn",
+      "falaises_dents": "The Small White Cairn",
       "falaises_guet": "The Lookout",
       "falaises_epine": "The Hawthorn",
       "falaises_bergerie": "The Sheepfold",

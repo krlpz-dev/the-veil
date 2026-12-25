@@ -1,4 +1,4 @@
-// The places of the forest that he kept: the hide and whoever lives in it, the wolf traps, the names in the bark, the ladders, the oak. The real game, without a picture: see harness.js.
+// The places he kept: in the forest the hide and whoever lives in it, the wolf traps, the names in the bark, the ladders, the oak; on the cliffs the small white cairn. The real game, without a picture: see harness.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateZone } from '../src/world/generate.js';
@@ -10,9 +10,9 @@ import { makeGame } from './harness.js';
 const DT = 1 / 60, SEEDS = 60, node = (scene, seed, kind = 'solitude', o = {}) => ({ seed, step: 3 + (seed % 12), place: 3 + (seed % 12), biome: 'foret', kind, scene, exits: [{}, {}].slice(0, 1 + (seed % 2)), ...o });
 const place = (...a) => { const b = generateZone(node(...a)), w = makeWorld(b); return { b, w, f: new Flow(w) }; };
 const run = (g, s, each) => { for (let t = 0; t < s; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; };
-function there(scene, kind, seed, meta = {}) {
-  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {}, ...meta }, real: { generateZone: (n) => generateZone({ ...n, scene, kind, biome: 'foret' }) } }); g.run.prepare({ seed, step: 4, kind, biome: 'foret', weapon: 'epee' }); g.run.rift.clear(); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true;
-  g.run.state = 'place'; g.run.playing = true; g.run.hunt.left = Infinity; g.ctx.hero.auto = null; const { above, traps } = g.run; return { g, h: g.ctx.hero, above, traps, at: g.ctx.build.marks, say: [] };
+function there(scene, kind, seed, meta = {}, biome = 'foret') {
+  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {}, ...meta }, real: { generateZone: (n) => generateZone({ ...n, scene, kind, biome }) } }); g.run.prepare({ seed, step: 4, kind, biome, weapon: 'epee' }); g.run.rift.clear(); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true;
+  g.run.state = 'place'; g.run.playing = true; g.run.hunt.left = Infinity; g.ctx.hero.auto = null; const { above, traps, proud } = g.run; return { g, h: g.ctx.hero, above, traps, proud, at: g.ctx.build.marks, say: [] };
 }
 const gone = (l) => { for (const e of l) if (e.alive) { e.hp = 0; e.perish(0, 1, 0.4, 'fire'); } }, feet = (g, who, x, z) => g.ctx.bus.emit('foot', { who, x, z, side: 'R', speed: 1, yaw: 0 });
 
@@ -57,4 +57,21 @@ test('one of the dead leaves its foot in there and goes on without it', async ()
 test('the names go down the trunks as one goes on, and the ladders only shed some bark', () => {
   let low = 0, some = 0; for (let s = 1; s <= SEEDS; s++) { const { b } = place('ecorces', s), l = b.props.filter((p) => /^bark_/.test(p.id)).map((p) => p.y); some += l.length; assert.ok(l.length > 2, `seed ${s}: ${l.length} names`); if (l.at(-1) < l[0]) low++; } assert.ok(low > SEEDS * 0.95, `${low}`); assert.ok(some > SEEDS * 4, `${some}`);
   const { g, h, above, at } = there('echelles', 'silence', 2), was = h.light; h.place(at.climb.x, at.climb.z + 1, 0); run(g, 16); assert.equal(above.tree.n, 2); assert.equal(h.light, was); g.dispose();
+});
+
+test('the small white cairn: near the way, she is behind it, and nobody has to go through it', () => {
+  for (let s = 1; s <= SEEDS; s++) for (const kind of ['solitude', 'silence', 'embuscade', 'meute']) {
+    const { b, w } = place('dents', s, kind, { biome: 'falaises' }), t = b.marks.teeth, her = b.spawns.filter((e) => e.group === 'teeth'); assert.ok(t && her.length === 1, `seed ${s} ${kind}`); assert.ok(her[0].still && her[0].z < t.z && Math.hypot(her[0].x - t.x, her[0].z - t.z) < 0.7);
+    assert.ok([[0, 0], [0, 0.9], [0.8, 0.3], [-0.8, 0.3]].every(([x, z]) => onFloor(t.x + x, t.z + z, w)), `seed ${s} ${kind}: too near the edge`); const far = Math.min(...b.lanes.flat().map(([x, z]) => Math.hypot(x - t.x, z - t.z))); assert.ok(far > 1 && far < 3.3, `seed ${s} ${kind}: ${far.toFixed(1)} m from the way`);
+    const f = new Flow(makeWorld({ ...b, solids: [...b.solids, { x: t.x, z: t.z, r: 0.45, h: 1 }] })); for (const e of b.exits) { f.target(e.x, e.z, 9); assert.ok(f.dist(b.entry.x, b.entry.z) < 1e3, `seed ${s} ${kind}: no way round it`); }
+  }
+});
+
+test('she lets people go by, and gets up for the gold one, for a foot in the rest, or for a blade', () => {
+  const at = (seed) => { const o = there('dents', 'silence', seed, {}, 'falaises'), { g, h, proud } = o; g.god = true; gone(g.ctx.enemies.filter((e) => e.group !== 'teeth')); const { her } = proud, t = proud.at; assert.ok(her?.asleep && her.still, 'she does not move'); return { ...o, her, t }; };
+  let { g, h, proud, her, t } = at(3); proud.box.waits = true; h.place(t.x + 1.1, t.z - 0.6, 0); run(g, 3); assert.ok(her.asleep && !proud.down, 'however near'); assert.ok(g.ctx.director.cleared, 'nobody has to wait for her');
+  assert.deepEqual(proud.box.items.map((i) => i.id), ['dent_or']); proud.box.done = true; let s = run(g, 3, () => !her.rising); assert.ok(s > 0.4 && s < 0.9, `${s}`); assert.ok(proud.bare && !proud.down); s = run(g, 3, () => !proud.down); assert.ok(s > 0.4 && s < 1, `${s}`); run(g, 2); assert.ok(her.aware && !her.asleep); g.dispose();
+  ({ g, h, proud, her, t } = at(4)); proud.box.waits = true; h.place(t.x, t.z + 1.4, Math.PI); g.run.playing = false; feet(g, h, t.x, t.z + 0.1); assert.ok(!proud.down, 'he minds his feet when he leans over it'); g.run.playing = true; feet(g, h, t.x, t.z + 0.5); assert.ok(!proud.down, 'beside it'); feet(g, h, t.x + 0.1, t.z + 0.1); assert.ok(proud.down && her.rising); assert.ok(g.run.marks.list.includes(proud.box) && !proud.box.done, 'the gold one is still in there'); g.dispose();
+  ({ g, h, proud, her, t } = at(5)); const e = { on: true, r: 0.03, ax: t.x - 1, ay: 0.3, az: t.z + 0.1, bx: t.x - 0.4, by: 0.3, bz: t.z + 0.1 }; h.weapon = 'epee'; h.phase = 'hit'; h.body = Object.assign(Object.create(h.body || null), { blade: e }); proud.step(); assert.ok(!proud.down, 'it stops before'); e.bx = t.x + 0.3; proud.step(); assert.ok(proud.down && her.rising); g.dispose();
+  ({ g, proud, her } = at(6)); proud.told({ s: 'down' }); assert.ok(proud.down && her.asleep, 'it was so before he came in'); g.dispose();
 });

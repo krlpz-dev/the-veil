@@ -837,6 +837,11 @@
     "falaises_cairn": {
       "lines": []
     },
+    "falaises_dents": {
+      "lines": [
+        "Quelqu’un en était fier."
+      ]
+    },
     "falaises_guet": {
       "lines": []
     },
@@ -3842,6 +3847,7 @@
       "falaises_corde": "La corde tendue",
       "falaises_manteaux": "Les manteaux au bord",
       "falaises_cairn": "Le grand cairn",
+      "falaises_dents": "Le petit cairn blanc",
       "falaises_guet": "Le poste de guet",
       "falaises_epine": "L’aubépine",
       "falaises_bergerie": "La bergerie",

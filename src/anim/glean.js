@@ -4,8 +4,9 @@ import { Dummy, FPS, film } from './dummy.js';
 //   gleans   she bends down, feels about in the sand with her pincers, takes hold of something, looks at it, and lets it fall into the bag that hangs from her other hand
 //   pinch    straight ahead, from the hip. When the jaws have closed on somebody she does not open them:
 //   tugs     she leans back and pulls, with her whole weight, as one pulls a tooth
+//   stacks   on her knees, sitting on her heels, one hand round something small that stands in front of her, the pincers just over the top of it (src/game/proud.js)        stacks_up   her head first
 // Metres, x to her left, from between her feet. The iron goes away from the fist along the second one.
-export const GLEANS = 4.6, TAKES = 1.72, DROPS = 3.16;
+export const GLEANS = 4.6, TAKES = 1.72, DROPS = 3.16, STACKS = { ahead: 0.56, up: 1.5 };                       // seconds; metres from her to the middle of it
 const OUT = [-0.6, -0.45, -0.65], BAG = [0.65, -0.4, -0.65], DOWN = [0, -1, 0.1];
 
 export function gleans(set, asset) {
@@ -26,6 +27,18 @@ export function gleans(set, asset) {
   const over = (dip) => { body([0.01, 0.925, -0.07], { tilt: 8, bow: 22, twist: 9, nod: 17, look: 15 }); iron([-0.14, 1.06 - dip, 0.35], [0.88, -0.46, 0.04]); bag([0.17, 0.88 + dip * 0.4, 0.33]); return d.key(); };
   const a = stoops(), low = bent(-0.17, 0.44), left = bent(-0.02, 0.52, { look: 6 }), right = bent(-0.25, 0.47, { look: -8 }), takes = bent(-0.12, 0.49, { y: 0.415 }), tugs = bent(-0.12, 0.47, { y: 0.47, k: 0.02 });
   set.add('gleans', { ...film([[0, a], [0.32, goes, 'soft'], [0.66, low], [0.92, left], [1.24, right], [1.54, takes], [TAKES, takes], [1.86, tugs, 'hit'], [2.32, looks(0)], [2.66, looks(1)], [3.02, over(0)], [DROPS, over(0.045), 'hit'], [3.36, over(0.01)], [3.92, stoops(1.5)], [GLEANS, a]], GLEANS), marks: { takes: TAKES, drops: DROPS, end: GLEANS } }, FPS);
+
+  // --- what she has made of them
+  const l1 = d.M.L.l1 / s, l2 = d.M.L.l2 / s, KNEE = 0.075;
+  const knelt = ({ y = l1 + KNEE - 0.17, z = -0.19, tilt = 6, bow = 22, twist = 0, lean = 0, nod = 24, look = 0, step = null }) => {
+    d.like(stance); d.p[0] = 0; d.p[1] = y * s; d.p[2] = z * s; d.fk().turn('Hips', tilt, 0, 0).back(bow, twist, lean); d.turn('neck', nod * 0.45, look * 0.45, 0).turn('Head', nod * 0.55, look * 0.55, 0);
+    for (const [f, k] of [['R', -1], ['L', 1]]) { if (step?.[f]) d.foot(f, step[f], 0, k * 12, 0, [k * 0.25, 0.1, 1]); else d.foot(f, [k * 0.15, 0.035, z - 0.02 - l2 * 0.72], 62, k * -6, 0, [k * 0.24, -0.9, 0.7], 0.25); } return d;
+  };
+  const round = (o, dip = 0) => { knelt(o); iron([-0.21, 0.62 - dip, 0.35], [0.63, -0.42, 0.64]); d.push('L', [0.33, 0.27, 0.56], [-1, 0.05, -0.1], [0.05, 0.3, 1], [0.8, -0.4, -0.45]); return d.key(); };
+  const near = round({}), breath = round({ bow: 20.4, nod: 25 }, -0.008), up = round({ bow: 15, nod: -16, look: 4 }, -0.01), sees = round({ bow: 12, nod: -20, look: 5 }, -0.03);
+  const foot = (() => { knelt({ y: 0.66, z: -0.10, tilt: 10, bow: 30, twist: 10, nod: -14, step: { L: [0.15, sole.L[1], 0.16] } }); iron([-0.30, 0.66, 0.34], [0.10, -0.25, 1]); d.push('L', [0.24, 0.60, 0.26], [0, -1, 0], [-0.3, 0, 1], [0.7, 0.1, -0.7]); return d.key(); })();
+  const stands = (() => { body([0, 0.88, -0.06], { tilt: 8, bow: 20, twist: 6, nod: -8 }, [-0.14, -0.16, 20], [0.14, 0.14, 0]); iron([-0.29, 0.90, 0.28], [0.14, -0.25, 1]); bag([0.30, 0.82, 0.16]); return d.key(); })();
+  set.add('stacks', { ...film([[0, near], [1.9, breath], [3.8, near]], 3.8), loop: true }, FPS); set.add('stacks_up', { ...film([[0, near], [0.3, up], [0.6, sees], [1, foot], [1.26, stands], [STACKS.up, stance]], STACKS.up), marks: { end: STACKS.up } }, FPS);
 
   // --- somebody
   const draws = (() => { body([-0.02, 0.865, -0.09], { tilt: 4, bow: 11, twist: -31, nod: -4, look: 24 }, [-0.17, -0.20, 0], [0.13, 0.14, 0]); iron([-0.33, 0.99, -0.05], [0.20, 0.05, 1]); d.push('L', [0.30, 0.94, 0.30], [-0.5, -0.5, 0.4], [0.1, -0.8, 0.5], BAG); return d.key(); })();
