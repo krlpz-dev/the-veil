@@ -8,6 +8,8 @@ import { ALL } from './survivors.js';
 export const DAY = /^\d{4}-\d\d-\d\d$/;
 const two = (n) => String(n).padStart(2, '0');
 export const dayOf = (ms = Date.now()) => { const d = new Date(ms); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+// How many minutes are left before the next one, at midnight where he is. 0: it is there.
+export const left = (day, ms = Date.now()) => { const [y, m, d] = day.split('-').map(Number); return Math.max(0, Math.ceil((new Date(y, m - 1, d + 1) - ms) / 6e4)); };
 export const seedOf = (day) => hash(+day.replaceAll('-', ''), 4211);
 export const whoOf = (day) => makeRng(hash(seedOf(day), 83)).pick(ALL);
 // What the road is called, this one day: none comes back before all the others have been. names: as many as one likes, in the words (DAILY.names).

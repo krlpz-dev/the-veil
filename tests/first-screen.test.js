@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { ALL, FACE, WAITS, any, free, known } from '../src/data/avatars.js';
 import { entry } from '../src/data/book.js';
-import { calledOn, dayOf, seedOf } from '../src/data/daily.js';
+import { calledOn, dayOf, left, seedOf } from '../src/data/daily.js';
 import { hands, mirrors } from '../src/data/hands.js';
 import EN from '../src/data/texts.en.json' with { type: 'json' };
 import FR from '../src/data/texts.fr.json' with { type: 'json' };
@@ -54,6 +54,17 @@ test('one try a day, told as he goes, and what the network has lost goes there l
 test('the first screen can send him on the path of the day', async () => {
   const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2 } }), told = []; g.ctx.ui.roads = { tells: (d, o) => told.push(o) }; await g.run.prepare({ seed: 5 }); g.run.co.run(g.run.again({ day: DAY })); for (let i = 0; i < 400 && g.run.state !== 'place'; i++) { await settles(2); g.update(1 / 30); }
   assert.equal(g.run.day, DAY); assert.equal(g.run.seed, seedOf(DAY)); assert.equal(g.run.state, 'place'); g.run.kills = 3; assert.ok(g.run.quits()); assert.ok(told.some((o) => o.over && o.n === 3), 'whoever leaves it has had his try'); g.dispose();
+});
+
+test('when that path is over he sees where he stands, then the first screen, and is told how long before the next one', async () => {
+  for (const how of ['falls', 'leaves']) {
+    const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2 } }), { ui } = g.ctx, seen = []; let life; ui.death = async (o) => { life = o; seen.push('death'); return 'again'; }; ui.ranks = async (d) => { seen.push('ranks ' + d); }; ui.title = () => { seen.push('title'); return new Promise(() => {}); };
+    await g.run.prepare({ seed: seedOf(DAY), day: DAY }); g.run.co.run(g.run.again(null)); for (let i = 0; i < 400 && g.run.state !== 'place'; i++) { await settles(2); g.frame(1 / 30); }
+    if (how === 'falls') g.run.death(); else assert.ok(g.run.quits()); for (let i = 0; i < 900 && !seen.includes('title'); i++) { await settles(2); g.frame(1 / 30); }
+    assert.deepEqual(seen, [...(how === 'falls' ? ['death'] : []), 'ranks ' + DAY, 'title']); if (life) assert.equal(life.day, DAY); assert.equal(g.run.day, null, 'the next one is a life like any other'); g.dispose();
+  }
+  assert.equal(left(DAY, new Date(2026, 11, 25, 20, 47, 30)), 193); assert.equal(left(DAY, new Date(2026, 11, 25, 23, 59, 59)), 1); assert.equal(left(DAY, new Date(2026, 11, 26)), 0); assert.equal(left('2026-12-31', new Date(2026, 11, 31, 22)), 120);
+  const { cloud, k, rows } = base(), r = new Roads(cloud, somebody(), { store: memory() }); await r.begins(DAY); k.down = true; r.tells(DAY, { m: 640, n: 7, over: true }); await settles(); k.down = false; assert.equal((await r.top(DAY)).mine.m, 640, 'the list knows what he has just done'); assert.ok(rows.me.over);
 });
 
 test('what he has asked of her before he leaves holds only if it still can', () => {

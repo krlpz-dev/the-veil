@@ -189,6 +189,7 @@ const CSS = `
 .veil .daily .head{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
 .veil .daily .head .word{margin:0 auto}
 .veil .daily .head .ink{margin:4px 0 0;padding:0 24px;max-width:420px;font-size:18.5px;line-height:1.24;text-align:center;text-wrap:balance;color:#aaa48f}
+.veil .daily .head .next6{margin-top:0;color:#cfc6ae}
 .veil .daily .told{position:absolute;display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
 .veil .daily .words6{display:flex;flex-direction:column;gap:5px;min-width:0}
 .veil .daily .words6 .ink{margin:0;font-size:17.5px;line-height:1.2}

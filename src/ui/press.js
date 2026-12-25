@@ -4,6 +4,7 @@
 const rgb = (r, g, b) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0; // little endian, as ImageData wants it
 export const COLD = Uint32Array.of(0, rgb(31, 52, 51), rgb(97, 124, 113), rgb(207, 198, 174)); // paper, deep teal, oxidised teal, bone
 export const BLOOD = Uint32Array.of(0, rgb(74, 19, 15), rgb(142, 42, 29), rgb(196, 104, 78));
+export const ASH = Uint32Array.of(0, rgb(27, 30, 30), rgb(54, 59, 58), rgb(82, 87, 84)); // what cannot be taken any more
 export const SHEET = Uint32Array.of(rgb(12, 12, 13), rgb(62, 60, 50), rgb(134, 127, 107), rgb(207, 198, 174)); // the pale page
 // Dark ink on a pale page: the page is what is behind, whatever it is.
 export const INKED = Uint32Array.of(0, 0x5c161a18, 0xad161a18, 0xf2161a18);

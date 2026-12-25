@@ -16,6 +16,7 @@ export class Roads {
   get named() { return !!nameable(this.profile.p.name) && FACE.test(this.profile.p.face || ''); }
   async kit() { const k = await this.cloud.ready(); return k; }
   async top(day) {
+    for (let i = 0; i < 2 && this.owes; i++) await this.sends();          // what he has just done is in it
     const k = await soon(this.kit()), me = this.signed ? k.uid : null, [rows, own] = await soon(Promise.all([k.rows(day, FIRST), me ? k.row(day, me) : null])), line = (r) => ({ name: nameable(r.name) || '…', face: FACE.test(r.face) ? r.face : null, m: whole(r.m), n: whole(r.n) });
     const all = rows.map((r) => ({ ...line(r), mine: r.uid === me })).sort((a, b) => b.m - a.m || b.n - a.n), at = all.findIndex((r) => r.mine); if (own && at < 0) return { rows: all, mine: { ...line(own), rank: 1 + (await soon(k.above(day, whole(own.m)))) } }; return { rows: all, mine: own ? { ...all[at], rank: at + 1 } : null };
   }

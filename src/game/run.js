@@ -424,11 +424,11 @@ export class Run {
   // His light draws back on him and stays there, and one line says it. Whatever killed him is still in the picture.
   // Whoever does not get up at once sees the light go out. When it comes back there is nobody on the ground any more: he will be met again.
   *dying(glow = 0) {
-    const { ctx } = this, { ui, stage, audio, hero } = ctx; let t = 0, over = false, gone = false, how = null;
+    const { ctx, day } = this, { ui, stage, audio, hero } = ctx; let t = 0, over = false, gone = false, how = null;
     if (ctx.net) ui.whisper(null);        // nobody can raise him any more
     const dim = (k) => { const out = k > LAST ? (k - LAST) / (1 - LAST) : 0; stage.post.dying = k; stage.post.desat = clamp(t / 1.2) * 0.12; stage.lights.dark = Math.max(0.7 * clamp(t / 2), out); stage.lights.exposure = 1 + 0.6 * clamp(t / 2); stage.gaze.left = 1 - out; this.zoom = 1.1 + 0.35 * smooth(clamp(t / 8)); };
     yield (dt) => { t += this.hurry ? dt * 3 : dt; dim(LAST * smooth(t / 2)); return t >= 1.3; };
-    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins, glow, pages: this.g.chronicle?.news.length || 0, woken: this.g.chronicle?.woken, near: this.g.chronicle?.nearest() }).then((v) => { how = v; over = true; });
+    ui.death({ walked: this.tally.walked, time: this.tally.time, places: this.node.place, kills: this.kills, parries: this.tally.parries, coins: ctx.things.coins, glow, pages: this.g.chronicle?.news.length || 0, woken: this.g.chronicle?.woken, near: this.g.chronicle?.nearest(), day }).then((v) => { how = v; over = true; });
     yield (dt) => {
       t += dt; const u = t - STAYS;
       dim(u < 0 ? LAST * smooth(t / 2) : u < 0.5 ? LAST + (1 - LAST) * easeIn(u / 0.5, 1.6) : u < 1.3 ? 1 : 1 - (1 - LAST) * smooth((u - 1.3) / 1.4));
@@ -437,8 +437,10 @@ export class Run {
     };
     yield* this.shut(0.32);
     audio.stop('fire', { fade: 0.5 }); audio.muffle(0);
-    const wait = this.prepare(); this.co.run(this.again(how === 'title' ? ui.title({ ready: wait }) : wait));          // by the first screen, for whoever wants to stop there. prepare() has cleared what was running, this included: nothing may be waited for here
+    const wait = this.prepare(); this.co.run(day ? this.ranks(day, wait) : this.again(how === 'title' ? ui.title({ ready: wait }) : wait));          // by the first screen, for whoever wants to stop there. prepare() has cleared what was running, this included: nothing may be waited for here
   }
+  // The path of the day is over, however it ended: where he stands among all the others (ui/daily.js), then the first screen. day: null for any other life.
+  *ranks(day, wait) { const { ui } = this.ctx; if (day) yield ui.ranks(day); yield* this.again(ui.title({ ready: wait })); }
   // The others are ready, or the first of them is: a new life, the same one for all of them, whatever this phone was showing.
   // It may still have been loading: then he has no title to go through (main.js), and the life waits for the stone to be gone (ui.stone).
   joined({ seed, meta, salt, life, own, alone = false, ...o }) {
@@ -450,7 +452,7 @@ export class Run {
     if (this.state !== 'place' || this.leaving || !this.ctx.hero.alive) return false; this.counts(false, true); this.writes(); const k = this.shelf?.read() || null;
     this.breaks(); this.playing = false; this.state = 'left'; this.pause(); this.ctx.hero.safe = 1e9; this.party?.close(); this.co.run(this.goes(k)); return true;          // held: nothing of that place can touch him any more
   }
-  *goes(k) { const { audio } = this.ctx; this.first.end(); audio.music(null, { fade: 0.5 }); this.score = null; yield* this.shut(0.32); audio.stop('fire', { fade: 0.5 }); audio.muffle(0); const wait = this.prepare(); this.co.run(this.stays(k, wait)); }
+  *goes(k) { const { audio } = this.ctx; this.first.end(); audio.music(null, { fade: 0.5 }); this.score = null; yield* this.shut(0.32); audio.stop('fire', { fade: 0.5 }); audio.muffle(0); const { day } = this, wait = this.prepare(); this.co.run(day ? this.ranks(day, wait) : this.stays(k, wait)); }
   *stays(k, wait) {
     const { ui } = this.ctx, party = k?.party && this.party, how = yield ui.title({ ready: wait, kept: k && (() => { if (party) Promise.resolve(wait).then(() => party.returns(k)); return !!party; }) });
     if (how === 'back') { this.comesBack(k); return; }
@@ -489,7 +491,7 @@ export class Run {
     const back = all.map((a) => this.g.juice.takes(a.body, 1.5)); this.frees = () => { for (const f of back) f(); }; yield* tween(1.7, (k) => { w.shuts = k; stage.lights.dark = lerp(0.5, 0.8, k); }); yield 0.25;
     yield* this.shut(0.9); audio.stop('void_pulse', { fade: 1.6 }); yield 0.9;
     ui.whisper(ENDING.gone, { dur: 4.4, where: 'mid' }); yield 6.2;
-    w.over = true; const wait = this.prepare(); this.fell = true; this.co.run(this.again(ui.title({ ready: wait })));          // the next night is a little deeper
+    w.over = true; const { day } = this, wait = this.prepare(); this.fell = true; this.co.run(this.ranks(day, wait));          // the next night is a little deeper
   }
 
   // The other end. He has read all that there is to read (src/data/leaves.js), he has been here before, and he has cut off the hand that wrote. It goes on for a while without anybody. Then the old man lifts his head, and the night is not as dark as it was.
@@ -499,7 +501,7 @@ export class Run {
     yield 0.5; yield ui.vision({ art: 'tranche', pace: 'writes' });
     yield ui.vision({ art: 'leve', pace: 'dream' });
     this.look((at.x + hero.x) / 2, (at.z + hero.z) / 2, 1, 1.2); const was = stage.lights.dark; this.co.run(tween(5, (k) => { stage.lights.dark = lerp(was, CLEARS, smooth(k)); })); yield 4.6;
-    yield ui.vision({ art: 'aube', pace: 'rise' }); yield* this.shut(1.6); yield 1.4; const wait = this.prepare(); this.co.run(this.again(ui.title({ ready: wait })));
+    yield ui.vision({ art: 'aube', pace: 'rise' }); yield* this.shut(1.6); yield 1.4; const { day } = this, wait = this.prepare(); this.co.run(this.ranks(day, wait));
   }
 
   // ---- testers ---------------------------------------------------------------------------------------------------------

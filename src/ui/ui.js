@@ -6,6 +6,7 @@ import { Say } from './say.js';
 import { Thumb } from './thumb.js';
 import { title } from './title.js';
 import { page, pageResult } from './abyss.js';
+import { ranks } from './daily.js';
 import { death } from './death.js';
 import { ending } from './ending.js';
 import { hold } from './pause.js';
@@ -125,6 +126,8 @@ export class UI {
   coins(n, at) { try { coins(this, n, at); } catch (e) { console.error('[ui]', e); this.falling?.done(); } }
   page(o) { return this.guard(page(this, o), false); }
   pageResult(key, o) { return this.guard(pageResult(this, key, o), null); }
+  // Where he stands on the path of the day, once it is over for him: daily.js.
+  ranks(day) { return this.guard(ranks(this, day), undefined); }
   death(o) { return this.guard(death(this, o), undefined); }
   gone() { this.screen?.gone?.(); }
   ending(o) { return this.guard(ending(this, o), 'turn'); }

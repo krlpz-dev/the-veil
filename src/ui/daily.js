@@ -1,4 +1,4 @@
-import { calledOn } from '../data/daily.js';
+import { calledOn, left, whoOf } from '../data/daily.js';
 import { ALL, SURVIVORS } from '../data/survivors.js';
 import { metres } from '../game/tally.js';
 import { Avatar } from './avatar.js';
@@ -14,6 +14,7 @@ import { Word } from './word.js';
 // The road of the day (src/data/daily.js), over the screen where one chooses who gets up: what it is called today, who it is for, and all those in the world who have tried it (src/game/roads.js).
 //   await daily(ui, host, { day, who, days })      -> 'goes', or 'back'.      days: what he has done himself, { '2026-12-25': { m, n } }. Whoever has tried it today sees where he stands, and can only go back
 //   He has to be known to leave: the button of Google is there as long as he is not, and then he says what he is called (persona.js). ui.roads: null or off, and there is no list, and anybody can leave.
+//   await ranks(ui, day)                             the same on its own, when his try is over: where he stands, and the way to the first screen
 const LIT = 0.94, ROW = 46, clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), make = (tag, cls = '', css = '', text = '') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; e.textContent = text; return e; };
 export const written = (day, tongue) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d, 12).toLocaleDateString(tongue, { day: 'numeric', month: 'long' }); };
 
@@ -28,12 +29,16 @@ export async function daily(ui, host, o) {
   host.keys = was.keys; host.refit = was.refit; return how;
 }
 
-async function lays(ui, host, { day, who, days = {} }, seen, turned) {
+export async function ranks(ui, day) { const el = ui.open('ranks', 'black'), { profile } = ui; await ui.letters; if (ui.screen === el) await daily(ui, el, { day, who: whoOf(day), days: { [day]: {}, ...profile?.p.days }, after: true }); }
+// How long before the next one, in words.
+export const before = (day, texts) => { const T = texts.DAILY, n = left(day), h = Math.floor(n / 60), m = n % 60; return n ? texts.fill(T.next, { time: texts.fill(h ? T.hours : T.minutes, { h, m: h ? String(m).padStart(2, '0') : m }) }) : T.ready; };
+
+async function lays(ui, host, { day, who, days = {}, after = false }, seen, turned) {
   const { clock, texts, flat, safe } = ui, { roads } = seen, T = texts.DAILY, S = texts.SURVIVORS[ALL.includes(who) ? who : Object.keys(SURVIVORS)[0]], tight = ui.vh < 700, title = calledOn(day, T.names), el = make('div', 'daily', 'opacity:0'); host.append(el); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', title);
   let had = !!days[day] || !!seen.top?.mine; const foot = safe.b + (flat ? 12 : tight ? 14 : 26), half = flat ? Math.round(ui.vw * 0.42) : ui.vw, X = flat ? safe.l + 8 : 0, W = Math.min(half - X - 28, 430);
   // ---- what it is, and who gets up
-  const top = safe.t + (flat ? 14 : tight ? 14 : 34), head = make('div', 'head', `left:${X}px;width:${half - X}px;top:${top}px`), name = new Word(title, { face: 'small', size: flat ? 32 : tight ? 34 : 42, seed: 5, width: 900, worn: 0.3 }), when = new Word(written(day, texts.tongue), { face: 'small', size: tight || flat ? 22 : 27, seed: 11, width: W, tone: 205, worn: 0.25 }), once = new Say(had ? T.done : T.once).set(1);
-  within(name, W); name.set(1, 1.1); when.set(1, 1); head.append(name.el, when.el, once.el); el.append(head);
+  const top = safe.t + (flat ? 14 : tight ? 14 : 34), head = make('div', 'head', `left:${X}px;width:${half - X}px;top:${top}px`), name = new Word(title, { face: 'small', size: flat ? 32 : tight ? 34 : 42, seed: 5, width: 900, worn: 0.3 }), when = new Word(written(day, texts.tongue), { face: 'small', size: tight || flat ? 22 : 27, seed: 11, width: W, tone: 205, worn: 0.25 }), once = new Say(had ? (after ? '' : T.done) : T.once).set(1), next = had && new Say(before(day, texts), 'next6').set(1);
+  within(name, W); name.set(1, 1.1); when.set(1, 1); head.append(name.el, when.el); if (once.text) head.append(once.el); if (next) head.append(next.el); el.append(head);
   const fh = flat ? Math.min(150, ui.vh * 0.36) : tight ? 108 : Math.min(168, ui.vh * 0.19), h = Math.round(fh / grid.dot), w = Math.round(h * 0.78), man = new Effigy(...(await carves(ui, wearing(who), w, h)), { side: 1, foot: 0.86, seed: 5 }).light(0); if (!host.isConnected) { el.remove(); return 'back'; }
   const y1 = top + head.offsetHeight + (flat || tight ? 6 : 14), told = make('div', 'told', `left:${X + (half - X - W) / 2}px;width:${W}px;top:${y1}px;height:${fh}px`), words = make('div', 'words6'), his = new Word(S.name, { face: 'small', left: true, size: tight || flat ? 25 : 30, seed: who.length + 3, width: W - man.css.w - 12, worn: 0.25 }).set(1, 1.2); words.append(his.el, ...[S.gift, S.lack].filter(Boolean).map((s, i) => new Say(s, i ? 'lack' : '').set(1).el)); told.append(man.el, words); el.append(told); man.el.style.flex = 'none';
   // ---- everybody else
@@ -59,9 +64,9 @@ async function lays(ui, host, { day, who, days = {} }, seen, turned) {
     if (how === 'goes') leaves('goes'); else if (how === 'had') { await seen.reads(); leaves('again'); } else says(T.lost);
   };
   const enters = async () => { if (busy || shut) return; busy = true; const e = await roads.cloud.enter(); busy = false; if (shut) return; if (e) { if (!/closed|cancelled/.test(e)) says(texts.BOOK.account.refused); return; } await names(); seen.reads(); leaves('again'); };
-  let go = null; const signed = !roads || roads.signed, two = !had, wide = two && signed ? Math.min(168, (room - 10) / 2) : two ? 104 : 210; press.append(plate(ui, T.back, () => { if (!busy) leaves('back'); }, { how: 'back', wide, size: two && !signed ? 24 : 28 })); if (two && signed) press.append((go = plate(ui, T.leave, goes, { how: 'goes', main: true, wide }))); else if (two) { const b = official(ui, enters); b.style.fontSize = `${Math.min(16.8, ((room - 114) / 275) * 16.8).toFixed(2)}px`; press.append(b); } el.append(note, press);
+  let go = null; const signed = !roads || roads.signed, two = !had, wide = two && signed ? Math.min(168, (room - 10) / 2) : two ? 104 : 210; press.append(plate(ui, after ? T.home : T.back, () => { if (!busy) leaves('back'); }, { how: 'back', wide, size: two && !signed ? 24 : 28 })); if (two && signed) press.append((go = plate(ui, T.leave, goes, { how: 'goes', main: true, wide }))); else if (two) { const b = official(ui, enters); b.style.fontSize = `${Math.min(16.8, ((room - 114) / 275) * 16.8).toFixed(2)}px`; press.append(b); } el.append(note, press);
   if (roads && (!seen.top || turned)) seen.asks.then(() => { if (shut) return; if (!had && seen.top?.mine) { if (!busy) leaves('again'); return; } fills(); });
-  let t = 0; const stop = clock.add((dt) => { if (!el.isConnected) return false; t += dt; man.light(LIT * (had ? 0.62 : 1) * (ui.still || turned ? 1 : clamp(t / 0.9))); }); maskInk(list, 1);
+  let t = 0; const stop = clock.add((dt) => { if (!el.isConnected) return false; t += dt; if (next) { const s = before(day, texts); if (s !== next.text) next.write(s); } man.light(LIT * (had ? 0.62 : 1) * (ui.still || turned ? 1 : clamp(t / 0.9))); }); maskInk(list, 1);
   host.keys = { ok: () => (el.keys?.ok ? el.keys.ok() : had ? leaves('back') : signed && goes()), no: () => (el.keys?.no ? el.keys.no() : !busy && leaves('back')), left: () => el.keys?.left?.(), right: () => el.keys?.right?.() }; host.refit = () => { if (busy) { other = true; el.refit?.(); } else leaves('again'); };
   clock.run(ui.still || turned ? 0.02 : 0.3, (k) => { if (!shut) el.style.opacity = clamp(k); }); return done;
 }

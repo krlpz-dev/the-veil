@@ -1,5 +1,6 @@
 import { Word } from './word.js';
 import { profile as mine } from '../game/profile.js';
+import { ASH } from './press.js';
 import { offers } from '../game/graces.js';
 import { dayOf, whoOf } from '../data/daily.js';
 import { daily } from './daily.js';
@@ -68,8 +69,8 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   const touch = [0, 0, 0]; let held = false; const point = (e) => { touch[0] = e.clientX; touch[1] = e.clientY; };
   el.addEventListener('pointerdown', (e) => { if (e.target.closest?.('button')) return; held = true; point(e); }); el.addEventListener('pointermove', (e) => { if (held) point(e); }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; });
 
-  // The path of the day has not been tried yet: its line is as bright as the first one, and a slow light goes over it now and then. Nothing of that once he has been there, until tomorrow.
-  const shines = (l, age) => { const calls = !who().p.days[dayOf()]; l.b.word.shine = calls && !ui.still && !l.on && age > GLINT[2] ? clamp(((age - GLINT[2]) % GLINT[1]) / GLINT[0]) : null; return l.on ? 1.6 : calls ? 1.2 : 0.94; };
+  // The path of the day has not been tried yet: its line is as bright as the first one, and a slow light goes over it now and then. Once he has been there it is the grey of a burnt thing until tomorrow, and it still leads to the list.
+  const shines = (l, age) => { const calls = !who().p.days[dayOf()], { word } = l.b, pal = calls ? null : ASH; if (word.o.pal !== pal) { word.o.pal = pal; word.drawn = ''; } word.shine = calls && !ui.still && !l.on && age > GLINT[2] ? clamp(((age - GLINT[2]) % GLINT[1]) / GLINT[0]) : null; return l.on ? 1.6 : calls ? 1.2 : 1; };
   const s = { gone: 1, light: 0, rise: 0, breath: 0, white: 0, deep: 0 }; let left = -1, waits = 0;
   const paint = () => { air.lady({ t, ...s, touch, tall: 1 + 0.03 * (1 - Math.exp(-t / 40)) }); };
   const stop = clock.add((dt, age) => {
