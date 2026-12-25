@@ -8,6 +8,7 @@ import { LIVES } from '../src/data/seldom.js';
 import { makeWorld, moveCircle, onFloor } from '../src/world/collide.js';
 import { generateZone } from '../src/world/generate.js';
 import { sceneNames } from '../src/world/scenes.js';
+import { Moths } from '../src/gfx/fx/moths.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; }, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -71,4 +72,17 @@ test('the door of the crypts is seen once, in the dark before the first of them:
 test('whoever reads under the ground does not find the book in his way, and the grave he comes out of is a hole in the floor', () => {
   let n = 0; for (const scene of sceneNames('crypte', 'page', 1)) for (let s = 1; s <= 12; s++) { const z = place(scene, 'page', s, { budget: 0 }), { page } = z.marks; assert.ok(page, `${scene} ${s}`); n++; for (const l of z.lanes) for (const [x, y] of l) assert.ok(Math.hypot(x - page.x, y - page.z) > 1.1, `${scene} ${s}: the book stands in the way`); } assert.ok(n > 40);
   for (let s = 1; s <= 12; s++) { const z = place('fosse', 'depart', s, { budget: 1, step: 1 }), g = z.marks.grave; assert.ok(g, `${s}`); assert.ok(z.holes.some(([x, y]) => far({ x, z: y }, g) < 1.5) || z.holes.length, `${s}`); assert.ok(far(z.entry, g) < 1.4, 'he stands at its edge'); }
+});
+
+test('moths, in one crypt out of two: they go round a flame, they sit down beside it, they leave when he comes or when it goes out, and they are nowhere else', () => {
+  const m = new Moths(), lit = (z) => z.lights.map((l, i) => ({ x: l.x, y: l.y ?? 0.8, z: l.z, index: i, power: 1 })); let n = 0, with_ = 0, sat = 0, left = 0;
+  for (const scene of ['gisants', 'cierges', 'ossuaire', 'dalle', 'urnes']) for (let s = 0; s < 16; s++) {
+    const z = place(scene, sceneNames('crypte', 'solitude', 1).includes(scene) ? 'solitude' : 'silence', s), flames = lit(z); n++; m.settle(z, flames); if (!m.list.length) continue; with_++;
+    assert.ok(m.list.length <= 14 && m.list.every((q) => flames.includes(q.home.flame)), 'each of them has its flame'); if (with_ > 12) continue;
+    for (let i = 0; i < 60 * 40; i++) { m.step(DT, null); for (const q of m.list) assert.ok(q.y >= 0 && Math.hypot(q.x - q.home.x, q.y - q.home.y, q.z - q.home.z) < 2.2, `${scene} ${s}: one of them has gone astray`); }
+    const q = m.list.find((o) => o.sits); if (q) { sat++; m.step(DT, { x: q.x + 0.4, z: q.z + 0.5 }); if (!q.sits) left++; }
+    for (const f of flames) f.power = 0; for (let i = 0; i < 60 * 5; i++) m.step(DT, null); assert.equal(m.list.length, 0, 'no flame, no moths');
+  }
+  assert.ok(with_ / n > 0.34 && with_ / n < 0.66, `${with_} crypts of ${n} have moths`); assert.ok(sat > 3 && left === sat, `${sat} sat down, ${left} left when he came`);
+  for (let s = 0; s < 12; s++) { const z = place('cierge', 'silence', s); m.settle(z, lit(z)); assert.equal(m.list.length, 0, 'the one candle that counts has nobody round it'); const o = place('gisants', 'solitude', s); m.settle({ ...o, biome: 'cavernes' }, lit(o)); assert.equal(m.list.length, 0); }
 });
