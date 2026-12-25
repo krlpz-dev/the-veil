@@ -85,7 +85,7 @@ function met(d) {
   if (m.fire) { const p = (more.fire = at2({ x: x + m.fire[0] * side, z: z + m.fire[1] })); d.put('laid_wood', p.x, p.z, { s: 1, flip: side < 0, force: true, soft: true, exact: true, rot: 0 }); d.solids.push({ type: 'circle', ...p, r: LOGS, h: 0.25, cast: 0 }); d.reserve(p.x, p.z, 1); d.alone(p.x, p.z, 0.7); d.guard(p, 6); }
   if (m.him) more.him = at2({ x: x + m.him[0], z: z + m.him[1] }); if (m.stool) { const l = rests(m, best); more.stool = at2(l[0]); for (const e of l) { d.reserve(e.x, e.z, e.r + 0.3); d.alone(e.x, e.z, e.r); } d.guard(l[0], 6); }
   for (const e of two) { d.reserve(e.x, e.z, e.r + FREE); d.alone(e.x, e.z, e.r + 0.25); d.guard(e, 6); }
-  for (const [id, bx, bz, s] of by) { d.put(id, bx, bz, { s, flip: side < 0, force: true, soft: !shape(id).seg, exact: true, rot: 0 }); if (shape(id).seg) { d.reserve(bx, bz, 0.9); d.guard({ x: bx, z: bz }, 4); } }
+  for (const [id, bx, bz, s] of by) { d.put(id, bx, bz, { s, flip: side < 0, force: true, soft: !shape(id).seg, exact: true, rot: 0 }); if (shape(id).seg) for (const k of s > 1.2 ? [-0.8, 0, 0.8] : [0]) { d.reserve(bx + k * s, bz, 0.9); d.guard({ x: bx + k * s, z: bz }, s > 1.2 ? 6 : 4); } }      // what is that long must be seen from one end to the other
   if (m.two) {
     const r = makeRng(hash(d.node.seed, 911)); more.seats = two.map((e) => d.solids.push({ type: 'circle', ...at2(e), r: e.r, h: 0.9, cast: 0.25 }) - 1);
     for (const e of two) d.spawns.push({ type: 'gueux', ...at2(e), yaw: r2(-e.k * TURNED), group: 'players', trigger: 'wake', weapon: '', pose: 'plays_out', look: villager(r, 'reaper'), still: true, up: WAKES });

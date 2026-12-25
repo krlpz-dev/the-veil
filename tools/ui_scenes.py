@@ -51,7 +51,6 @@ PLACES = json.loads((HERE / 'src/data/scenes.json').read_text())
 # less: the whole of it is made smaller, and stands that far from the top: the night goes on round it. Below zero: what is above goes out of the picture. A third one: where the night begins beside it, in parts of its width from its middle.  lays: another painting of the same place, and the outline of what is taken from it  crop: x, y, wide, tall: only that part of the painting is used  sewn: a mouth with stitches that were painted finer than a dot of the print: the line of it, from one end to the other, with a stitch in every point between them, and how far each goes up and down  tone: gamma, how far the lines stand out, white
 GLOW = ([[.27, .66], [.34, .63], [.44, .66], [.47, .74], [.44, .82], [.27, .82]], .74)
 CANDLE = [[.322, .722], [.336, .722], [.342, .742], [.340, .756], [.320, .756], [.318, .742]]
-HORSES = [[0, .80], [.10, .785], [.17, .745], [.25, .725], [.33, .728], [.42, .695], [.52, .69], [.62, .69], [.72, .73], [.78, .77], [.86, .775], [.97, .77], [1, .80], [1, 1.2], [0, 1.2]]
 CLOTH = ([[.13, .425], [.30, .40], [.42, .39], [.56, .44], [.70, .475], [.55, .525], [.45, .55], [.30, .52]], .74)
 ALL, SHIRT = [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, .40], [.14, .39], [.32, .35], [.36, .345], [.40, .42], [.50, .56], [.58, .46], [.64, .345], [.68, .345], [.84, .39], [1, .42], [1, .72], [.80, .70], [.68, .76], [.56, .80], [.40, .78], [.24, .70], [0, .74]]
 # The jewels that would not be whole on a narrow screen, or would lie behind their own name.
@@ -74,7 +73,7 @@ RAW = {'nave': dict(src='nave.jpg', cap=[(ALL, .72)], tone=(.85, .9, .92)), 'cry
        'bird': dict(src='bird_1.png', closed='bird_1b.png', cap=[(ALL, .62)], tone=(1.0, .95, .90)),
        'bones': dict(src='bones_1.png', lays=[('bones_1b.png', [[0, .505], [.30, .505], [.36, .49], [.42, .50], [.55, .50], [.58, .49], [.65, .53], [1, .55], [1, 1], [0, 1]])], fix=[(.4845, .4510, .012, .0065)], tone=(.86, .9, .84)), 'stare': dict(src='bones_1b.png', tone=(.86, .9, .84)),
        'roots': dict(src='roots_3.png', cap=[(ALL, .72)], less=(1, -.05), tone=(1.0, .95, .84)), 'freed': dict(src='roots_3b.png', cap=[(ALL, .72)], less=(1, -.05), tone=(1.0, .95, .84)),
-       'coach': dict(src='coach_3.png', closed='coach_3b.png', shifts=[(HORSES, (0, -.08))], gains=[([[.499, .215], [.513, .215], [.526, .35], [.488, .35]], .22, 1)], cap=[(ALL, .62), ([[0, 0], [1, 0], [1, .14], [.7, .082], [.3, .082], [0, .16]], .30)], less=(.86, -.02), tone=(1.0, .95, .84)),
+       'coach': dict(src='coach_4.png', closed='coach_4b.png', gains=[([[.499, .215], [.513, .215], [.526, .35], [.488, .35]], .22, 1)], cap=[(ALL, .62), ([[0, 0], [1, 0], [1, .14], [.7, .082], [.3, .082], [0, .16]], .30)], less=(.86, -.02), tone=(1.0, .95, .84)),
        'veil': dict(src='veil_3.png', closed='veil_3b.png', gains=[([[.46, .24], [.52, .21], [.58, .23], [.60, .30], [.58, .35], [.53, .37], [.47, .33]], 1.6, 1)], cap=[(ALL, .50)], tone=(1.0, .95, .78)),
        'wall': dict(src='wall_3.png', gains=[GLOW], dims=(.33, .72, .04, .47, .05), cap=[(ALL, .72)], keeps=[CANDLE], less=(1, -.14), tone=(1.30, .95, .92)),
        'sews': dict(src='sews_1t.png', cap=[(ALL, .74)], tone=(1.0, .95, .90)),
