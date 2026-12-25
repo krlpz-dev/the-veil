@@ -5,7 +5,7 @@ import { Someone } from './someone.js';
 // The man who binds books, and takes care not to read them (src/data/meets.js: relieur). He sews two of the black pages one knows into one: a single gesture calls both of them, and there is room for another one. What looks from under the ground looks harder at whoever carries it.
 // thing { kind: 'spell', id, with }: src/game/magic.js.
 export const SEEN = 1.1;                                                         // of a level (regard.js)
-const HIS = { hair: 'hair_short', beard: 'beard_short', top: 'jerkin', legs: 'rags', cape: null, dyes: { hair: [0.7, 0.66, 0.62], skin: [0.92, 0.82, 0.76], shirt: [0.4, 0.37, 0.33], top: [0.22, 0.19, 0.17], legs: [0.2, 0.18, 0.17], feet: [0.3, 0.26, 0.24] } };
+const HIS = { hair: 'hair_short', beard: 'beard', top: 'jerkin', legs: 'rags', cape: null, dyes: { hair: [0.7, 0.66, 0.62], skin: [0.92, 0.82, 0.76], shirt: [0.4, 0.37, 0.33], top: [0.22, 0.19, 0.17], legs: [0.2, 0.18, 0.17], feet: [0.3, 0.26, 0.24] } };
 export class Binder extends Someone {
   constructor(me) { super(me, HIS, null, 'sews_out'); this.high = 0.75; this.kneels = true; }
   get makes() { return 'sews'; }

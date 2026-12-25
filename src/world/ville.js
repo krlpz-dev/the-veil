@@ -19,7 +19,7 @@ const K = {
     const pool = wet(x, z, d, n), mud = clamp((1 - smoothstep(0.1, 0.55, Math.abs(t))) * 0.55 + pool * 0.8), dirt = smoothstep(-0.8, 0.7, out + n * 0.7 + n2 * 0.2) * 0.85 * (1 - mud), C = d.clearings[0], flags = T.paved && C ? (1 - smoothstep(C.r * 0.7, C.r * 1.05, Math.hypot(x - C.x, z - C.z) + n * 0.8)) * (1 - mud * 0.5) : 0;
     return [Math.max(0.05, 1 - mud - dirt - flags), dirt * (1 - flags), mud * (1 - flags * 0.6), flags];
   },
-  under: [[/^house_/, DIRT, 0.8], [/^(market_stall|sacks|handcart|barricade|straw_box|crates)/, MUD, 0.6]], stains: ['stain', 'puddle', 'puddle', 'cracks'],
+  under: [[/^house_/, DIRT, 0.8], [/^(market_stall|sacks|handcart|barricade|straw_box|crates)/, MUD, 0.6]], stains: ['stain', 'cracks', 'puddle', 'stain', 'cracks'],
   heaps: [
     [['sacks', 0, 0.7, 1], ['barrel', 1.4, 0.5, 1], ['bucket', -1.2, 0.2, 1]], [['handcart', 0, 0.9, 1], ['bundle', 1.6, 0.3, 1], ['crates', -1.7, 0.6, 1]], [['straw_box', 0, 0.8, 1], ['bucket', 1.4, 0.2, 1]], [['crates', 0, 0.6, 1], ['barrel', 1.1, 0.5, 1], ['barrel', -1.0, 0.7, 0.95]],
     [['street_steps', 0, 0.9, 1], ['rubble_b', 1.5, 0.4, 0.9]], [['shutters_down', 0, 0.8, 1], ['chair', 1.5, 0.3, 1]], [['sign_boot', 0, 0.4, 1], ['shoes', 0.8, 0.1, 1], ['crates', -1.1, 0.6, 1]], [['firewood', 0, 0.6, 1], ['trough', 1.8, 0.6, 1]], [['barricade', 0, 1.0, 0.95], ['chair', 1.9, 0.2, 1], ['bundle', -1.8, 0.3, 1]], [['corpse_pile', 0, 0.7, 1], ['bundle', 1.5, 0.3, 1]],

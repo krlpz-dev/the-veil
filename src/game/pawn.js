@@ -9,7 +9,7 @@ const LENDS = 0.9, MOST = 3, LEAST = 6;                                         
 const nameOf = (t) => wordsOf(TEXTS, t).name;
 const KINDS = /^(weapon|wear|relic)$/;
 export class Pawn {
-  constructor(me) { this.me = me; this.body = null; this.here = true; this.gone = false; this.high = 1.35; this.kneels = false; }
+  constructor(me) { const { id, x, z, flip, s = 1 } = me.at.door; this.me = me; this.sprite = me.ctx.stage.sprite?.(id, x, z, { s, flip }); this.body = null; this.here = true; this.gone = false; this.high = 1.35; this.kneels = false; }
   get left() { return this.me.ctx.meta?.pawn || null; }
   // What he could leave there, the dearest first. Not what he has in his hand.
   get all() { const { things } = this.me.ctx, { at } = things; return Object.keys(at).filter((p) => p !== 'held' && at[p] && KINDS.test(at[p].kind) && !at[p].black && lent(at[p]) >= LEAST).map((p) => at[p]).sort((a, b) => price(b) - price(a)).slice(0, MOST); }
@@ -28,6 +28,6 @@ export class Pawn {
   *ends(how) { const { run, at } = this.me; if (how !== 'back' || !this.owes) return; const t = this.owes; this.owes = null; yield* run.marks.offers([t], { x: at.at?.x ?? at.x, z: at.z + 0.35, high: 1.05 }); }
   update() { const { me: { ctx: { hero, audio }, at } } = this; if (!this.heard && hero.alive && Math.hypot(hero.x - at.x, hero.z - at.z) < 5) { this.heard = true; audio.stuff?.('coins', { dur: 0.6, gain: 0.25, x: at.x - hero.x, z: at.z - hero.z }); } }
   struck() { return false; }
-  dispose() {}
+  dispose() { this.sprite?.remove(); }
 }
 export const lent = (t) => Math.round(price(t) * LENDS);

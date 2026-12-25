@@ -19,6 +19,7 @@ void main() {
   float joint = smoothstep(0.05, 0.0, abs(fract(vWay.x / 0.62 + step(0.0, vWay.y) * 0.5) - 0.5) - 0.455), lip = smoothstep(-0.02, 0.05, edge) * smoothstep(0.0, -0.06, out_);
   vec3 alb = vec3(0.115, 0.105, 0.10) * (0.55 + 0.9 * n.g + 0.5 * (f.b - 0.5)) * mix(0.42, 1.0, lip) * mix(1.0, 0.55, joint * lip); gBias = 0.0;
   vec3 c = shade(alb, normalize(vec3(sign(vWay.y) * (0.35 - lip * 0.3) * -0.6, 1.0, 0.18)), vPos, 0.7, 0.0, 1.0, 0.0);
+  float deep = smoothstep(0.03, -0.05, edge); c *= mix(1.25, 0.20 + 0.22 * smoothstep(-0.1, -0.9, vWay.y / w) + 0.25 * n.r * n.g, deep) * mix(1.0, 0.35, joint * lip); c *= 1.0 - 0.45 * smoothstep(-0.05, 0.0, out_);      // what is empty is a trench: dark, and its far side still has some light
   // the metal: two sheets that slide over one another, and plates of crust which it carries
   vec2 q = vec2(vWay.x - t * 0.34 * (1.0 - run.y), vWay.y); float a = texture(uNoise, q * vec2(0.42, 1.05)).g, b = texture(uNoise, q * vec2(1.05, 2.1) + vec2(-t * 0.05, 0.4)).r, mid = 1.0 - smoothstep(0.35, 1.0, off / w);
   float crust = smoothstep(0.30, 0.50, a * 0.65 + b * 0.35 + (1.0 - mid) * 0.22 + run.y * 0.7), vein = smoothstep(0.10, 0.0, abs(a - b) - 0.015);
