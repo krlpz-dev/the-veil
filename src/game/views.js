@@ -1,10 +1,10 @@
 import { hash, makeRng } from '../core/rng.js';
 import { AGAIN, ROAD, longAgo, opening } from '../data/seldom.js';
 import { BEHIND, HERALDS, REACH, REACHES, VIEWS, painted } from '../data/views.js';
-import { reads } from './reach.js';
+import { shows } from './reach.js';
 
 // Now and then the night shows him something: a painting that fills the picture, and goes (src/ui/vision.js). Which one depends on where he is, where he comes from, what stands in front of him and what has just happened to him: src/data/views.js.
-// It never costs him anything. Nothing moves while he looks, nobody has begun to strike, and whoever was near leaves him a breath when it is over. When there are several of them the world does not stop: then he only sees something where nobody is after him.
+// It never costs him anything. Nothing moves while he looks, nobody has begun to strike, and whoever was near leaves him a breath when it is over. When there are several of them it stops for all of them, and they see the same (src/net/show.js): then he only sees something where nobody is after him.
 // They are rare, and the more of them he has seen the rarer they are (src/data/seldom.js). One he has seen does not come back before ten other lives, and none comes where somebody waits beside the way: one thing at a time.
 const GAP = 40, FIRST = 25, SEES = 9, NEAR = 5, GRACE = 0.9;                     // seconds between two of them; before the first one; metres: to somebody, to what a place is about; seconds nobody strikes afterwards
 const OFTEN = { land: 0.5 };                                                     // once it is time for one: how often it comes there. He is always coming into some country, and that would leave nothing for the others
@@ -77,6 +77,6 @@ export class Views {
   shows(id) { this.here = true; this.wish = this.scene = null; this.since = 0; this.shown.add(id); this.run.script(this.opens(id)); }
   *opens(id, v = VIEWS[id]) {
     const { run } = this, { hero, ui, director, kit } = this.ctx; run.hold(); if (id && !run.tried) { run.g.remember(kit.meta.sees, id); run.g.remember(kit.meta.rests); }
-    yield* reads(run, ui.vision({ art: v.art, pace: v.pace }), () => hero.alive && hero.phase === 'free'); director.mercy = Math.max(director.mercy, director.time + GRACE); run.release();
+    yield* shows(run, 'vision', { art: v.art, pace: v.pace }, () => hero.alive && hero.phase === 'free', id && ['view', id]); director.mercy = Math.max(director.mercy, director.time + GRACE); run.release();
   }
 }

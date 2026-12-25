@@ -8,7 +8,8 @@ const SLOW = 4;                                                                 
 export class Threshold {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.reset(); }
   reset() { this.been = new Set(); this.art = null; }
-  may(art) { return this.run.tried || longAgo(this.ctx.meta, 'door.' + art); }
+  may(art) { return this.run.tried || !!this.ctx.net?.busy || longAgo(this.ctx.meta, 'door.' + art); }
+  // Several of them see it together, whatever each has seen before: they all come through that door at the same time, and nobody is in the place yet.
   // It is fetched one place ahead: nobody waits in front of a black picture.
   enter(build) {
     const { been, run, ctx: { ui, kit } } = this, art = this.ctx.node?.deep ? null : DOORS[build.biome]; if (this.ctx.node?.deep) { this.art = null; return; } this.art = art && been.size && !been.has(build.biome) && this.may(art) ? art : null; been.add(build.biome);

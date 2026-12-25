@@ -1,5 +1,5 @@
 import { CASTLE as RARE, longAgo } from '../data/seldom.js';
-import { reads } from './reach.js';
+import { shows } from './reach.js';
 
 // The ledge from where one sees the castle of the scholars. It snows, the white wolf sleeps at the edge, and beyond it there is mist.
 // It opens for whoever carries the flame (boons.js) and from whom the void has never kept anything (mind.js). As soon as he comes level with the wolf he goes to the edge by himself, looks up, and the castle is there: nobody can walk past it. For anybody else the mist stays shut.
@@ -48,6 +48,6 @@ export class Ledge {
   *rises() {
     const { run, at } = this, { hero, ui } = this.ctx, from = run.g.time, since = () => run.g.time - from, still = () => hero.alive && hero.phase === 'free'; run.hold(); run.look(at.x + at.nx * 1.2, at.z - 0.4, 0.6, 1.08);
     hero.auto = { x: at.x, z: at.z, speed: WALKS }; yield () => !still() || Math.hypot(at.x - hero.x, at.z - hero.z) < 0.3 || since() > LATE; hero.auto = null; if (!still()) { run.release(); this.waits = hero.alive; return; }
-    hero.gaze = Math.atan2(at.nx, at.nz); yield 0.7; yield () => this.here || since() > LATE + SLOW; yield* reads(run, ui.vision({ art: at.art || 'scholars', pace: 'rise' }), still); this.seen = true; hero.gaze = null; run.look(null); run.release();
+    hero.gaze = Math.atan2(at.nx, at.nz); yield 0.7; yield () => this.here || since() > LATE + SLOW; yield* shows(run, 'vision', { art: at.art || 'scholars', pace: 'rise' }, still, ['ledge']); this.seen = true; hero.gaze = null; run.look(null); run.release();
   }
 }

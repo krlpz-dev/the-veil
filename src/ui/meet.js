@@ -1,4 +1,4 @@
-import { plate } from './closer.js';
+import { plate, seat } from './closer.js';
 import { grid, image } from './press.js';
 import { cost } from './purse.js';
 import { Say } from './say.js';
@@ -12,8 +12,9 @@ import { Word, breaks } from './word.js';
 //     next: { how: { line, ways, ends } }   that answer is not the end: this is said then, and something else is asked. No sentence at the end: it goes out at once
 //   await ui.meet({ art, line, talk: [{ id, says, answers: [{ id, text, to }] }], from, hears })   somebody who speaks. to: what he says then, 'end': nothing more. from: where he begins, the first by default. last: the last thing of what he tells, for the painting. hears(id): he says this now. Gives back the last answer, or 'heard'. line: only for those who cannot see the painting
 //     art        which painting (scene.js), what happens in it: ACTS
+//   several of them look at it (src/net/show.js): by, whose answers these are, as it is written beside them; picked(how, given), to tell the others. On their phones turn(): a promise of what he answers next, { how, given }, or null, and drives(state)
 //   el.state     for whoever drives it: plate(how), plates()
-const COMES = 1.6, GOES = 0.5, TELLS = 0.8, ASKS = 0.45, STAYS = 2.6, LETTERS = [0.55, 1.5];      // seconds: out of the dark, back into it; until the words, until the plates after them; how long the last sentence stays; how long a sentence takes to be there
+const COMES = 1.6, GOES = 0.5, TELLS = 0.8, ASKS = 0.45, STAYS = 2.6, PICKED = 0.75, LETTERS = [0.55, 1.5];      // seconds: out of the dark, back into it; until the words, until the plates after them; how long the last sentence stays; how long one sees what somebody else has answered; how long a sentence takes to be there
 const ASIDE = 1.34;                                                          // on a phone that lies on its side: how much taller than the screen the painting is. What happens in it happens above that
 const LINE = 24, TIPS = [160, 43], TALL = 0.98, BROAD = 0.52;                // css px; where the end of his fingers is on the picture of his arm (dots of it: ARM), how tall that is, in heights of the screen; a screen narrower than this for its height shows it smaller
 const ARM = [320, 960], TWIG = [[139, 122], [151, -66]];                      // how large that picture is; a twig between two of his fingers: where they have it, where it ends
@@ -525,6 +526,7 @@ export const ACTS = {
 
 export async function meet(ui, page) {
   const { clock, audio } = ui, el = ui.open('meet', 'black'), scene = new Scene(ui, page.art), foot = make('foot3'), acts = ACTS[page.art] || {}; let over = false, answer, given = null, said = null, ways = null, t = 0, acc = 1, ends = null, last = false, said_ = 0; const done = new Promise((ok) => { answer = ok; });
+  const { by, turn, picked, shared, drives } = page, mark = by && seat(by); if (mark) foot.classList.add('many');
   const o = { ui, el, page, scene, clock, audio, from: page.from, over: () => over, sound: (name, q) => audio?.stuff?.(name, q), tells: () => ends?.(), quiet: false }; let now = null;
   el.quiet = () => true; el.onclose = () => { over = true; scene.leaves(); answer(given); }; const [ok] = await Promise.all([scene.load(), ui.fonts, ui.letters]); if (over) return done; const small = page.shows || page.talk?.find((q) => q.shows)?.shows; if (small) for (const n of ['held_palm', `large/${small}`]) image(`${ui.base}ui/${n}.webp`); const lays = () => { scene.fit({ over: ASIDE, side: true }); foot.style.left = ui.flat ? `${Math.round(ui.vw * SIDE)}px` : ''; }; lays(); if (ok) await acts.comes?.(o); if (over) return done; el.append(scene.canvas, foot);
   const fit = () => { lays(); again?.(); };
@@ -537,15 +539,18 @@ export async function meet(ui, page) {
   }
   const room = (list) => { ways = make('pick3'); ways.style.height = `${list * 58 + (list - 1) * 10}px`; foot.append(ways); };                                       // what can be pressed has its place before it is there, and after
   let again = null;                                       // the same plates for another screen
-  function offers(list, fn) {
-    const W = ui.flat ? ui.vw * (1 - SIDE) - ui.safe.r : ui.vw, side = !page.talk && list.length === 2 && list.every((q) => q.text.length < 13), [size, each] = side ? letters(list, Math.min(190, (W - 42) / 2)) : letters(list, Math.min(360, W - 40), W - 36), box = ways; let used = false; again = () => { if (!used && !over) { again = null; offers(list, fn); } }; box.replaceChildren(); box.className = side ? 'pick3' : 'pick3 high'; box.style.pointerEvents = '';
-    for (const q of list) { const b = plate(ui, q.text, () => { if (used || over) return; if (q.short) { ui.buzz([6, 40, 6]); return; } used = true; fn(q); }, { how: q.how || q.id, main: false, size, wide: each }); if (q.cost) { const c = cost(q.cost); c.classList.toggle('red', !!q.short); b.append(c); } box.append(b); } box.style.opacity = 0; clock.run(0.35, (k) => { box.style.opacity = k; });
+  function offers(list, fn, twice = false) {
+    const W = ui.flat ? ui.vw * (1 - SIDE) - ui.safe.r : ui.vw, side = !page.talk && list.length === 2 && list.every((q) => q.text.length < 13), [size, each] = side ? letters(list, Math.min(190, (W - 42) / 2)) : letters(list, Math.min(360, W - 40), W - 36), box = ways; let used = false; again = () => { if (!used && !over) { again = null; offers(list, fn, true); } }; box.replaceChildren(); box.className = side ? 'pick3' : 'pick3 high'; box.style.pointerEvents = '';
+    for (const q of list) { const b = plate(ui, q.text, () => { if (used || over || turn) return; if (q.short) { ui.buzz([6, 40, 6]); return; } used = true; fn(q); }, { how: q.how || q.id, main: false, size, wide: each }); if (q.cost) { const c = cost(q.cost); c.classList.toggle('red', !!q.short); b.append(c); } box.append(b); } if (mark) box.append(mark.el); if (turn) { box.classList.add('theirs'); box.style.pointerEvents = 'none'; if (!twice) awaits = turn(); const mine = ++round; awaits.then((p) => { if (used || over || mine !== round) return; used = true; if (!p) { leave(); return; } picks(p, list, fn); }); } box.style.opacity = 0; clock.run(0.35, (k) => { box.style.opacity = k; });
   }
+  // Somebody else answers: one sees which plate he has touched before it happens.
+  let awaits = null, pick = null, round = 0;
+  async function picks(p, list, fn) { pick = p; const b = [...ways.querySelectorAll('.plate3')].find((e) => e.dataset.how === p.how); if (b) { b.classList.add('lit', 'chosen3'); b.append(mark.el); ui.sound('ui_tick', { gain: 0.5 }); } await clock.wait(PICKED); if (!over) fn(list.find((q) => (q.how || q.id) === p.how) || list[0]); }
   async function clears() { ways.style.pointerEvents = 'none'; await clock.run(0.2, (k) => { ways.style.opacity = 1 - k; }); ways.replaceChildren(); }
 
   // ---- one thing, and two ways to answer it
   async function chooses(q) {
-    given = o.how = page.chosen?.(q.how) || q.how; ui.buzz(8); const then_ = page.next?.[given], line = then_ ? then_.line : page.ends?.[given]; let told = null; ends = () => { ends = null; told = says(line).then(() => { last = true; said_ = t; }); }; const old = said; said = null; if (old) clock.run(0.25, (k) => old.fade(k)).then(() => old.el.remove()); await clears(); if (over) return; if (!then_) ways.style.height = '8px';            // nothing else will be pressed: the last sentence stands lower, and leaves him to be seen
+    given = o.how = turn ? pick.given || q.how : page.chosen?.(q.how) || q.how; picked?.(q.how, given); ui.buzz(8); const then_ = page.next?.[given], line = then_ ? then_.line : page.ends?.[given]; let told = null; ends = () => { ends = null; told = says(line).then(() => { last = true; said_ = t; }); }; const old = said; said = null; if (old) clock.run(0.25, (k) => old.fade(k)).then(() => old.el.remove()); await clears(); if (over) return; if (!then_) ways.style.height = '8px';            // nothing else will be pressed: the last sentence stands lower, and leaves him to be seen
     if (acts[q.how]) await acts[q.how](o); else if (q.how === 'shows') await gives(o, page.shows); if (over) return; if (!line) { leave(); return; } ends?.(); await told; if (over) return; if (then_) { last = false; page = then_; given = null; await clock.wait(ASKS); if (!over) offers(page.ways, chooses); return; }
     await clock.wait(Math.max(0.8, STAYS - (t - said_))); leave();
   }
@@ -554,17 +559,17 @@ export async function meet(ui, page) {
     const at = page.talk.find((q) => q.id === id); if (!at || over) return leave(); if ((acts.says || at.shows) && said) await says(''); if (over) return; if (acts.says) { await acts.says(o, id); if (over) return; } if (at.shows) { page.hears?.(id); await gives(o, at.shows); if (over) return; await acts.got?.(o); if (over) return; } now = id; if (!at.shows) page.hears?.(id);
     ui.sound('whisper', { gain: 0.10, rate: (acts.tone || 0.8) * (0.94 + Math.random() * 0.12) }); await says(at.says); if (over) return;
     if (!at.answers.length) { given = 'heard'; last = true; await clock.wait(STAYS + at.says.length * 0.02); leave(); return; }
-    offers(at.answers, async (q) => { given = q.id; ui.buzz(6); await clears(); if (over) return; if (q.to === 'end') leave(); else speaks(q.to); });
+    offers(at.answers, async (q) => { given = q.id; picked?.(q.id, q.id); ui.buzz(6); await clears(); if (over) return; if (q.to === 'end') leave(); else speaks(q.to); });
   }
 
   room(page.talk ? Math.max(1, ...page.talk.map((q) => q.answers.length)) : page.ways.length > 2 || page.ways.some((q) => q.text.length > 12) ? page.ways.length : 1);
   clock.add((dt) => {
-    if (!el.isConnected) return false; t += dt; acc += dt; if (!over && !given && t < COMES + 0.1) scene.come = ease(clamp(t / COMES)); scene.hush += ((scene.hushed && !ui.flat ? 1 : 0) - scene.hush) * Math.min(1, dt * 3); if (ui.who?.together && ui.who.sealed) leave();
+    if (!el.isConnected) return false; t += dt; acc += dt; if (!over && !given && t < COMES + 0.1) scene.come = ease(clamp(t / COMES)); scene.hush += ((scene.hushed && !ui.flat ? 1 : 0) - scene.hush) * Math.min(1, dt * 3); if (!shared && ui.who?.together && ui.who.sealed) leave();
     if (acc > 0.022) { o.each?.(acc); scene.draw(acc); acc = 0; }
   });
-  audio?.stuff?.('cloth', { dur: 0.6, gain: 0.25, rate: 0.6 }); el.refit = fit; el.addEventListener('pointerup', () => { if (last) leave(); }); el.keys = { ok: () => { if (last) leave(); } };
-  el.state = { scene, leave, plates: () => [...el.querySelectorAll('.pick3 .plate3')].map((b) => b.dataset.how), plate: (how) => { const b = [...el.querySelectorAll('.pick3 .plate3')].find((q) => !how || q.dataset.how === how), r = b?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; } };
-  clock.wait(TELLS).then(async () => { if (over) return; if (page.talk) { if (!ok && page.line) { await says(page.line); await clock.wait(STAYS); if (over) return; } speaks(page.from || page.talk[0].id); } else { await says(page.line); if (over) return; await clock.wait(ASKS - 0.3); if (!over) offers(page.ways, chooses); } });
+  audio?.stuff?.('cloth', { dur: 0.6, gain: 0.25, rate: 0.6 }); el.refit = fit; const done_ = () => { if (last && !turn) leave(); }; el.addEventListener('pointerup', done_); el.keys = { ok: done_ };
+  el.state = { scene, leave, ends: () => { if (last) leave(); }, plates: () => [...el.querySelectorAll('.pick3 .plate3')].map((b) => b.dataset.how), plate: (how) => { const b = [...el.querySelectorAll('.pick3 .plate3')].find((q) => !how || q.dataset.how === how), r = b?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; } };
+  drives?.(el.state); clock.wait(TELLS).then(async () => { if (over) return; if (page.talk) { if (!ok && page.line) { await says(page.line); await clock.wait(STAYS); if (over) return; } speaks(page.from || page.talk[0].id); } else { await says(page.line); if (over) return; await clock.wait(ASKS - 0.3); if (!over) offers(page.ways, chooses); } });
 
   async function leave() {
     if (over) return; over = true; el.style.pointerEvents = 'none'; acts.leaves?.(o, now); const from = scene.come; clock.run(GOES * 0.6, (k) => { foot.style.opacity = 1 - k; }); await clock.run(GOES, (k) => { scene.come = from * (1 - ease(k)) * 0.96; for (const h of scene.held) if (h) h.light = 1 - k; }); ui.close(el);

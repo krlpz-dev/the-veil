@@ -1,6 +1,6 @@
 import { QUEST } from '../data/texts.js';
 import { yawOf } from '../core/mathx.js';
-import { kneels, reads, rises } from './reach.js';
+import { kneels, rises, shows } from './reach.js';
 
 // Something to be done that has its own places (src/data/quests.js, src/data/seldom.js). One object for each of them, all of them held by quests.js: nothing else in the game has to know that they are there.
 //   name            what it is called when it speaks to the other phones          enter(build), update(dt), step(dt), reset(), dispose()          told(m), welcomes(seat)
@@ -20,7 +20,7 @@ export class Errand {
   *asks(m, of, art, hows, { low = false, line, next, page: own, texts = {}, ends = {}, price = {} } = {}) {
     const { run, ctx } = this, { hero, ui } = ctx, T = QUEST[of], { marks } = run; if (!marks.reaches(m.uid)) { m.away = false; return null; } let how = null; const page = (Q, l) => ({ line: Q.line, ways: l.map((k) => ({ how: k, text: texts[k] ?? Q.ways[k], ...(price[k] && { cost: price[k], short: ctx.things.coins < price[k] }) })), ends: { ...Q.ends, ...ends } });
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); run.look((m.x + hero.x) / 2, Math.min(m.z, hero.z) - 0.5, 0.9, 1.5); if (low) kneels(hero); yield low ? 0.7 : 0.3; const still = () => hero.alive && hero.phase === 'free' && !m.done;
-    if (still()) how = yield* reads(run, ui.meet({ art, ...page(T, hows), ...own, ...(line && { line }), ...(next && { next: Object.fromEntries(Object.entries(next).map(([k, l]) => [k, page(QUEST[`${of}_${k}`], l)])) }) }), still);
+    if (still()) how = yield* shows(run, 'meet', { art, ...page(T, hows), ...own, ...(line && { line }), ...(next && { next: Object.fromEntries(Object.entries(next).map(([k, l]) => [k, page(QUEST[`${of}_${k}`], l)])) }) }, still);
     if (low) rises(hero); hero.gaze = null; run.look(null); yield 0.15; run.release(); m.away = false; m.asked = true; marks.lets(m.uid); return how;
   }
   // He is given something, and it is his: at his feet if he does not want it now.

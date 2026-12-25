@@ -20,5 +20,10 @@ function pour(to, words, english, fr) {
   }
 }
 export function speak(id) { if (!Object.hasOwn(ALL, id)) id = 'en'; if (id !== tongue) { pour(T, ALL[id], EN, id === 'fr'); ({ TITLE, FIRST } = T); tongue = id; } return id; }
+// Where a word is in the texts, and which word is there: two phones that do not speak the same language understand each other like that (src/net/show.js).
+let places = null, placed = '';
+const finds = (o, at) => { for (const k in o) { const v = o[k], p = at ? `${at}.${k}` : k; if (typeof v === 'string') { if (!places.has(v)) places.set(v, p); } else finds(v, p); } };
+export function pathOf(word) { if (placed !== tongue) { places = new Map(); finds(T, ''); placed = tongue; } return places.get(word) || null; }
+export const wordAt = (path) => { const v = path.split('.').reduce((o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined), T); return typeof v === 'string' ? v : null; };
 // The language of whoever opens the game for the first time: the one of his phone.
 export const spoken = (list) => (/^fr\b/i.test(list?.[0] || '') ? 'fr' : 'en');

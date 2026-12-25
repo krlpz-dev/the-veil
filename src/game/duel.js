@@ -2,7 +2,7 @@ import { Mesh } from 'three';
 import { yawOf } from '../core/mathx.js';
 import { DUEL } from '../data/texts.js';
 import { price } from '../data/prices.js';
-import { kneels, reads, rises } from './reach.js';
+import { kneels, rises, shows } from './reach.js';
 
 // The second sword (scene `epee`, src/world/scenes.falaises.js). A noblewoman on her knees, both hands on hers, and another one like it standing in the ground before her. Whoever takes it fights her with it, and with nothing else: no spell, no flask, not what he came with.
 // Nothing forces him to: she does not raise her head, and he can walk past.
@@ -37,7 +37,7 @@ export class Duel {
   *deals(m) {
     const { run, at } = this, { hero, ui } = this.ctx; if (this.state !== 'still' || !this.her?.alive) return; const still = () => hero.alive && hero.phase === 'free' && (this.state === 'still' || this.mine);
     run.hold(); hero.gaze = yawOf(at.x - hero.x, at.z - hero.z); run.look((at.x + hero.x) / 2, at.z - 1, 0.8, 1.12); yield 0.6;
-    const how = still() ? yield* reads(run, ui.meet({ art: 'genou', line: DUEL.line, ways: ['yes', 'no'].map((w) => ({ how: w, text: DUEL[w] })), ends: { yes: DUEL.taken, no: DUEL.left }, chosen: (w) => { if (w === 'yes' && this.state === 'still') this.begins(this.me); return w; } }), still) : null;
+    const how = still() ? yield* shows(run, 'meet', { art: 'genou', line: DUEL.line, ways: ['yes', 'no'].map((w) => ({ how: w, text: DUEL[w] })), ends: { yes: DUEL.taken, no: DUEL.left }, chosen: (w) => { if (w === 'yes' && this.state === 'still') this.begins(this.me); return w; } }, still) : null;
     if (how === 'yes' && this.mine) { kneels(hero); yield 0.45; this.sword?.remove(); this.sword = null; this.lends(); rises(hero); this.rouses(); yield 0.7; }
     hero.gaze = null; run.look(null); yield 0.2; run.release(); m.away = false; m.asked = how === 'no';
   }

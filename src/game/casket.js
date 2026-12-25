@@ -3,7 +3,7 @@ import { RELICS } from '../data/texts.js';
 import { yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { standing } from '../gfx/small.js';
-import { kneels, reads, rises } from './reach.js';
+import { kneels, rises, shows } from './reach.js';
 import { thing } from './things.js';
 
 // A casket, and a corrupted jewel in it. It is there when the place has room for one (src/world/caches.js) and when a jewel that he has not got is already in his grimoire. One in a life at most, and first those he has never had.
@@ -38,7 +38,7 @@ export class Casket {
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); run.look((m.x + hero.x) / 2, m.z - 0.8, 1, 1.45); yield (dt) => (t += dt) > OPENS || !still();
     if (still() && first) {
       m.open = true; this.found = true; this.stands('casket_open'); audio.stuff?.('tin', { dur: 0.3, gain: 0.4, rate: 0.6 }); audio.stuff?.('lid', { dur: 0.4, gain: 0.3, rate: 1.7 }); ui.buzz([8, 60, 16]); stage.fx.dust({ x: m.x, y: 0.2, z: m.z }, 0.18, 2); yield 0.45;
-      if (still()) { bus.emit('jewel', { hero, id: m.jewel }); run.views.since = 0; const { name } = RELICS[m.jewel]; yield* reads(run, ui.unveils({ art: JEWELS[m.jewel].art, name }), still); }
+      if (still()) { bus.emit('jewel', { hero, id: m.jewel }); run.views.since = 0; const { name } = RELICS[m.jewel]; yield* shows(run, 'unveils', { art: JEWELS[m.jewel].art, name }, still); }
     }
     if (still()) yield* run.marks.offers([thing(m.jewel)], { x: m.x, z: m.z, high: 0.3 }, { kept: () => { m.done = true; }, left: () => {} });
     rises(hero); hero.gaze = null; run.look(null); m.away = false; m.asked = true; yield 0.2; run.release();

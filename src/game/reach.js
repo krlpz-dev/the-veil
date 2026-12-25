@@ -22,6 +22,12 @@ export function* reads(run, page, still) {
   const { ui, net } = run.ctx, waits = !net?.busy; let got = null, over = false; const ends = (v) => { got = v ?? null; over = true; }; if (waits) run.pause(); page.then(ends, () => ends(null)); yield () => { if (!over && !still()) ui.close?.(); return over; }; if (waits) run.resume(); return got;
 }
 
+// A painting, or somebody who speaks (what: a page of the interface). When there are several of them they all see it, and the night stops for all of them until it is over (src/net/show.js). tag: what the others will not have to see again by themselves.
+export function* shows(run, what, page, still, tag) {
+  const { ui, net } = run.ctx, all = net?.busy && net.scene; if (!all) return yield* reads(run, ui[what](page), still); if (all.knows(tag)) return null; const mine = all.opens(what, page, tag); if (!mine) return null;
+  const { n } = all, got = yield* reads(run, ui[what](mine), still); yield* all.closes(n, what === 'vision' ? got !== true : what === 'unveils' || got === null); return got;
+}
+
 // From which side he opens it, best first: degrees, from the side one sees towards the side its front looks at. One has to see his hands: he is never quite in the way.
 const SIDES = { chest: [48, 60, 36, 72, 24, 88, 8], bag: [70, 56, 84, 40, 100, 20], barrel: [-76, -62, -90, -48, -104, 60, 90] }, SOLID = { chest: 0.42, bag: 0.12, barrel: 0.34 }, BODY = 0.24, WIDE = 0.6;     // metres
 const far = (m) => FROM[m.id] + 0.3 * ((m.s || 1) - 1);                              // a larger one keeps him a little further from its middle

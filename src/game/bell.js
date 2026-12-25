@@ -7,7 +7,7 @@ import { nearestFloor } from '../world/collide.js';
 import { villager } from '../data/wear.js';
 import { offer } from './loot.js';
 import { named } from './things.js';
-import { reads } from './reach.js';
+import { shows } from './reach.js';
 
 // The bell of the burnt village (scene `tocsin`, src/world/scenes.village.js). Nobody is there. Whoever rings it calls all those who lived in these houses, and they come: by two, by three, then all together (src/data/tocsin.js).
 // Nothing forces him to: he can walk past it, and he can run away from them. The bell says when the next ones come, and it stops when there is nobody left.
@@ -32,7 +32,7 @@ export class Bell {
   *deals(m) {
     const { run, at } = this, { hero, ui } = this.ctx; if (this.state !== 'still') return; const still = () => hero.alive && hero.phase === 'free' && (this.state === 'still' || this.mine);
     run.hold(); hero.gaze = yawOf(at.x - hero.x, at.z - hero.z); run.look((at.x + hero.x) / 2, at.z - 0.6, 0.8, 1.05); yield 0.6; this.mine = false;
-    const how = still() ? yield* reads(run, ui.meet({ art: 'clocher', line: BELL.line, ways: ['yes', 'no'].map((w) => ({ how: w, text: BELL[w] })), ends: { yes: BELL.taken, no: BELL.left }, chosen: (w) => { if (w === 'yes' && this.state === 'still') { this.mine = true; this.rings(offer(run, 2, { weapon: 0.7 }).map(named)); } return w; } }), still) : null;
+    const how = still() ? yield* shows(run, 'meet', { art: 'clocher', line: BELL.line, ways: ['yes', 'no'].map((w) => ({ how: w, text: BELL[w] })), ends: { yes: BELL.taken, no: BELL.left }, chosen: (w) => { if (w === 'yes' && this.state === 'still') { this.mine = true; this.rings(offer(run, 2, { weapon: 0.7 }).map(named)); } return w; } }, still) : null;
     hero.gaze = null; if (how === 'yes') { this.toll(3); yield 1.6; } run.look(null); yield 0.2; run.release(); this.mine = false; m.away = false; m.asked = how === 'no';
   }
   // It has been rung, by him or by one of the others. gift: what the last of them had on him.

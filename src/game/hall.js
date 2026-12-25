@@ -1,6 +1,6 @@
 import { smooth } from '../core/mathx.js';
 import { LIT } from '../data/spells.js';
-import { kneels, reads, rises } from './reach.js';
+import { kneels, rises, shows } from './reach.js';
 
 // The great hall of the scholars (src/world/salle.js). The colours that the snow had taken come back while he walks in, and nobody there means him any harm.
 // When he comes up to the oldest of them, behind the fire, the old man opens his eyes, says what he sees in him, holds out his burnt hands, and what burns in them is his from then on: a gesture (LIT, src/data/spells.js). His wounds close.
@@ -41,7 +41,7 @@ export class Hall {
     run.hold(); run.look((at.x + x) / 2, at.z + 0.3, 0.7, 1.3); hero.auto = { x, z, speed: WALKS }; yield () => !still() || run.g.time - from > LATE || Math.hypot(x - hero.x, z - hero.z) < 0.25; hero.auto = null; if (!marks.has('hall')) { this.given = false; run.look(null); run.release(); return; }                    // somebody was there in the same instant
     hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); this.does('looks'); yield 0.9; if (hero.alive) kneels(hero); yield 0.6; for (let i = 0; i < (this.words.master || []).length; i++) { this.does(i); yield SAYS + 0.5; }      // nobody hurries him
     this.does('gives'); yield 0.5; this.does('burns'); yield 1.1;
-    yield* reads(run, ui.vision({ art: 'scholars_hands', pace: 'look' }), () => hero.alive);
+    yield* shows(run, 'vision', { art: 'scholars_hands', pace: 'look' }, () => hero.alive);
     wounds.rest(); growth.give(9); mind.rests(); magic.learn(LIT); marks.empties('hall'); this.does('bows'); run.lines.say(this.words.says, 3.4, 'low', 5); yield 0.8;
     if (hero.alive) rises(hero); yield 1.2; this.does('ends'); hero.gaze = null; run.look(null); run.release();
   }

@@ -132,7 +132,7 @@ export class Game {
     this.time += real;
     this.read();
     let sim = 0;
-    if (!this.paused || this.ctx.net?.busy) sim = real * kit.feel.scale(real);
+    if (!this.stopped) sim = real * kit.feel.scale(real);
     if (sim > 0) {
       // While time is slowed by a perfect dodge, he is a little less slow than the others.
       this.haste = hero.alive && hero.reply > 0.5 && kit.feel.k < 0.97 ? lerp(1, 1.7, clamp((1 - kit.feel.k) / 0.7)) : 1;
@@ -149,6 +149,9 @@ export class Game {
     const st = this.run.state; if (ui.busy && !this.warming && (st === 'ready' || ((this.paused || st === 'dead') && ++this.idle % 3))) return;
     stage.render(this.owedSim, this.time, this.owedReal); this.owedSim = this.owedReal = 0;
   }
+
+  // Nothing moves. When there are several of them, only while they all look at the same thing (src/net/show.js).
+  get stopped() { const { net } = this.ctx; return this.paused > 0 && (!net?.busy || !!net.scene?.on); }
 
   fixed(h) {
     const { hero, relics, growth, magic, director, phys } = this.ctx;
@@ -177,7 +180,7 @@ export class Game {
     const l = Math.hypot(m.x, m.y), k = l > 1 ? 1 / l : 1;
     if (ok) { s.x = m.x * k; s.z = -m.y * k; s.mag = Math.min(1, l); } else { s.x = s.z = s.mag = 0; }
     if (ok && input.runs && !hero.mayRun) input.runs = false; s.run = ok && input.runs;                        // once it is over he does not set off by himself
-    for (const e of events) { this.run.onInput(e); if (ok || e.type === 'lower') hero.command(e); }        // a finger that leaves is always heard: nothing may stay up in the dark
+    for (const e of events) { if (!this.ctx.net?.scene?.on) this.run.onInput(e); if (ok || e.type === 'lower') hero.command(e); }        // a finger that leaves is always heard: nothing may stay up in the dark
     if (!ok) hero.waiting = 0;
   }
 

@@ -4,7 +4,7 @@ import { hash, makeRng } from '../core/rng.js';
 import { RIFT } from '../data/texts.js';
 import { VEILED, taken, villager } from '../data/wear.js';
 import { bone } from './pockets.js';
-import { kneels, reads, rises } from './reach.js';
+import { kneels, rises, shows } from './reach.js';
 import { DIPPED } from './regard.js';
 
 // A breach. Somewhere near him the ground gives way, and something black comes up through it and stays there. It makes nobody: it takes whoever is lying around it, and gives him back.
@@ -185,7 +185,7 @@ export class Rift {
   *dips() {
     const { ctx, run, map } = this, { hero, audio, magic, mind, ui, bus } = ctx, still = () => hero.alive && hero.phase === 'free'; let t = 0; const lasts = (s) => { t = 0; return (dt) => (t += dt) > s || !still(); };
     if (!run.marks.reaches('rift')) return; this.given = true; run.hold(); run.first.done('rift'); hero.gaze = yawOf(map.x - hero.x, map.z - hero.z); kneels(hero); run.look(lerp(hero.x, map.x, 0.4), lerp(hero.z, map.z, 0.4) - 1.2, 1, 1.5); yield lasts(0.75);
-    const asked = still() ? yield* reads(run, ui.dip(this.page()), still) : null, what = run.marks.has('rift') ? asked : null; if (what) run.marks.empties('rift'); else run.marks.lets('rift'); this.given = !!what || run.marks.out.has('rift'); if (what) { this.under = true; bus.emit('rift', { what, x: map.x, z: map.z }); audio.play?.('void_open', { gain: 0.4, rate: 0.8 }); }
+    const asked = still() ? yield* shows(run, 'dip', this.page(), still) : null, what = run.marks.has('rift') ? asked : null; if (what) run.marks.empties('rift'); else run.marks.lets('rift'); this.given = !!what || run.marks.out.has('rift'); if (what) { this.under = true; bus.emit('rift', { what, x: map.x, z: map.z }); audio.play?.('void_open', { gain: 0.4, rate: 0.8 }); }
     if (what === 'cape') { this.dyes(this.cape); yield lasts(1.1); }
     if (what === 'hand') {
       const b = bone(magic, run.rng); mind.keeps(HAND); mind.takes(HAND); run.regard.add(DIPPED);

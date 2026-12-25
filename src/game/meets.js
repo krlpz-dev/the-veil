@@ -4,7 +4,7 @@ import { MEETS } from '../data/meets.js';
 import { ENCOUNTERS, KNOWN, VOICES } from '../data/texts.js';
 import { air } from '../world/collide.js';
 import { rests } from '../world/plan.js';
-import { kneels, reads, rises } from './reach.js';
+import { kneels, rises, shows } from './reach.js';
 import { Passer } from './passer.js';
 import { Watcher } from './watcher.js';
 import { STRANGERS } from './strangers.js';
@@ -60,7 +60,7 @@ export class Meets {
 
   // ---- every picture ---------------------------------------------------------------------------------------------------
   // While a page is open and nothing moves, he waits with the rest: one sees him go when it has gone out.
-  update(dt) { const { who } = this; if (!who || (this.run.g.paused && !this.ctx.net?.busy)) return; who.update(dt); if (who.gone && !this.free) { this.free = true; this.frees(); } }
+  update(dt) { const { who } = this; if (!who || this.run.g.stopped) return; who.update(dt); if (who.gone && !this.free) { this.free = true; this.frees(); } }
   // Every step of the clock: is there steel in him? In a fight nobody means him.
   step() {
     const { who } = this, { hero, director } = this.ctx, b = who?.body; if (!b || who.dead || hero.phase !== 'hit' || !hero.weapon || director.engaged > 0) return; const e = hero.body?.blade; if (!e?.on) return;
@@ -87,7 +87,7 @@ export class Meets {
     if (to && Math.hypot(hero.x - to.x, hero.z - to.z) > 0.22) { let t = 0; const on = (hero.auto = { ...to, speed: hero.pace }); yield (dt) => (t += dt) > 2.6 || hero.auto !== on || Math.hypot(hero.x - to.x, hero.z - to.z) < 0.12; hero.auto = null; }
     const still = () => hero.alive && hero.phase === 'free' && this.who === who && (who.here || !!m.mine); if (!still()) { run.release(); return; }
     hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); run.look((at.x + hero.x) / 2, Math.min(at.z, hero.z) - 0.5, 0.9, 1.55); yield 0.25; if (who.kneels) { kneels(hero); yield 0.45; }
-    let how = null; m.mine = false; if (still()) { if (!m.met) { this.ctx.bus.emit('deed', { of: 'met', id: at.key }); if (!run.tried) run.g.remember(ctx.kit.meta.speaks, at.key); if (this.first) run.keeps(TELLS + this.first); } m.met = true; how = yield* reads(run, ui.meet(this.page(m)), still); }
+    let how = null; m.mine = false; if (still()) { if (!m.met) { this.ctx.bus.emit('deed', { of: 'met', id: at.key }); if (!run.tried) run.g.remember(ctx.kit.meta.speaks, at.key); if (this.first) run.keeps(TELLS + this.first); } m.met = true; how = yield* shows(run, 'meet', this.page(m), still); }
     if (this.owes && this.who === who && hero.alive) { this.owes = false; yield* who.gives(); }
     const stays = def.talks || who.stays?.(how); if (how && this.who === who && !stays) { this.answers(how); yield* who.ends(how); }
     if (who.kneels) rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.mine = false; if (!how || stays) { m.away = false; m.asked = !!how; }      // whoever speaks, or still waits, can be asked again with a finger
