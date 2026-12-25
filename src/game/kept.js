@@ -1,8 +1,8 @@
 import { kindOf } from './things.js';
 
-// A life that is not over, for whoever has left the game without meaning to. Two things are written down: how he came into the place where he is (the door), and how he is now.
-//   alone       he comes back at the entrance of that place, as he came into it: what he took there lies there again, and those he put down stand there again. The light he has lost since stays lost
-//   together    the others have not stopped. He is where he was, with what he had, and they tell him what has happened (src/net)
+// A life that is not over, for whoever was playing with others and has been cut off from them, whatever the reason. Of a life lived alone nothing is kept (Karl). Two things are written down: how he came into the place where he is (the door), and how he is now.
+//   gone        nobody is there any more. He comes back at the entrance of that place, as he came into it: what he took there lies there again, and those he put down stand there again. The light he has lost since stays lost
+//   there       the others have not stopped. He is where he was, with what he had, and they tell him what has happened (src/net)
 // Nothing is kept of whoever is dead.
 //   HIS      what belongs to him alone        THEIRS   what the world was doing, which is the same for all those who play together
 //   A part of the game that carries something from one place to the next says so here. Only what is plain is kept: numbers, words, lists, sets and maps of them.
@@ -45,16 +45,16 @@ export function setHis(run, r) {
 
 // How he stands in the way now, for the next time this page is opened. null: there is nothing to come back to.
 export function kept(run) {
-  const { ctx, door } = run, { hero, net } = ctx, me = ctx.ui.party?.party || ctx.ui.party; if (!door || run.state !== 'place') return null;
-  const code = run.shared && me?.code ? { code: me.code, seat: net ? net.seat : me.me, was: me.link?.id || null, epoch: net?.epoch || 0 } : null;
-  return { v: VERSION, at: Date.now(), seed: run.seed, salt: run.salt, ...(run.day && { day: run.day }), asked: plain(run.asked), life: run.life, past: run.past, shared: !!run.shared, own: !!run.shared?.own, party: code, door, now: { x: +hero.x.toFixed(2), z: +hero.z.toFixed(2), yaw: hero.yaw, light: Math.max(0, hero.light), his: run.shared ? his(run) : null, own: run.shared ? run.marks.own : [] } };
+  const { ctx, door } = run, { hero, net } = ctx, me = ctx.ui.party?.party || ctx.ui.party; if (!door || run.state !== 'place' || !run.shared || !me?.code) return null;
+  const code = { code: me.code, seat: net ? net.seat : me.me, was: me.link?.id || null, epoch: net?.epoch || 0 };
+  return { v: VERSION, at: Date.now(), seed: run.seed, salt: run.salt, asked: plain(run.asked), life: run.life, past: run.past, shared: true, own: !!run.shared.own, party: code, door, now: { x: +hero.x.toFixed(2), z: +hero.z.toFixed(2), yaw: hero.yaw, light: Math.max(0, hero.light), his: his(run), own: run.marks.own } };
 }
 export const lightOf = (k, together) => (together ? (k.now.light > 0 ? k.now.light : LEFT) : k.now.light > 0 ? Math.min(k.now.light, k.door.his.light) : LEFT);
 
 // Where it is written. of: another name for it, when two pages of one phone play together (tests).
 export class Shelf {
   constructor(of = '', store = globalThis.localStorage) { this.key = KEY + (of ? '.' + of : ''); this.store = store; }
-  read() { try { const k = JSON.parse(this.store.getItem(this.key)); return k?.v === VERSION && k.door?.node?.biome && k.door.his && k.door.theirs && k.now ? k : null; } catch { return null; } }
+  read() { try { const k = JSON.parse(this.store.getItem(this.key)); return k?.v === VERSION && k.party?.code && k.door?.node?.biome && k.door.his && k.door.theirs && k.now ? k : null; } catch { return null; } }
   write(k) { if (!k) return; try { this.store.setItem(this.key, JSON.stringify(k)); } catch { /* nothing is remembered */ } }
   clear() { try { this.store.removeItem(this.key); } catch { /* there was nothing */ } }
 }

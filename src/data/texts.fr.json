@@ -28,7 +28,7 @@
     "quit": "Quitter la partie",
     "quits": "Quitter",
     "stay": "Rester",
-    "kept": "Vous pourrez la reprendre plus tard, à l’entrée de ce lieu.",
+    "lost": "Cette partie sera perdue.",
     "left": "Vous pourrez rejoindre les autres tant qu’ils jouent.",
     "again": "Encore",
     "home": "Accueil",
@@ -1548,9 +1548,7 @@
       "lines": []
     },
     "camp_infirmerie": {
-      "lines": [
-        "Les lits ont été refaits."
-      ]
+      "lines": []
     },
     "camp_tambour": {
       "lines": [
@@ -1590,7 +1588,7 @@
     },
     "camp_charrette": {
       "lines": [
-        "Quelqu’un vous a fermé les yeux. Il a fallu les rouvrir."
+        "Vous vous réveillez dans une charrette, au milieu des morts."
       ]
     },
     "camp_ordres": {
@@ -1609,7 +1607,7 @@
     },
     "domaine_topiaires": {
       "lines": [
-        "Quelqu’un les taille encore."
+        "Le jardinier les taille encore."
       ]
     },
     "domaine_terrasse": {
@@ -1654,7 +1652,7 @@
     },
     "domaine_armoire": {
       "lines": [
-        "L’autre armoire a cessé de frapper."
+        "Vous vous étiez caché dans cette armoire."
       ]
     },
     "domaine_billet": {
@@ -1707,7 +1705,7 @@
     },
     "ville_conseil": {
       "lines": [
-        "Trois chaises sont tirées, et une seule est tombée."
+        "Les trois échevins siégeaient dans cette salle."
       ]
     },
     "ville_tresor": {
@@ -1736,7 +1734,7 @@
     },
     "forges_roue": {
       "lines": [
-        "L’eau fait encore tourner la roue, et la roue ne fait plus rien tourner."
+        "L’eau fait encore tourner la roue."
       ]
     },
     "forges_soufflets": {
@@ -1876,9 +1874,7 @@
       "lines": []
     },
     "village_renversee": {
-      "lines": [
-        "Le petit cheval de bois est tourné dans l’autre sens."
-      ]
+      "lines": []
     },
     "feu_grange": {
       "lines": [
@@ -1889,9 +1885,7 @@
       "lines": []
     },
     "foret_borne": {
-      "lines": [
-        "Les distances ont été corrigées au couteau."
-      ]
+      "lines": []
     },
     "foret_etoile": {
       "lines": [
@@ -1905,12 +1899,12 @@
     },
     "ruines_tailleur": {
       "lines": [
-        "Il sculptait son propre visage, et la bouche est réussie."
+        "Il sculptait son propre visage."
       ]
     },
     "ruines_rubans": {
       "lines": [
-        "L’un des rubans porte votre écriture."
+        "Des rubans de lin sont noués aux cordes du pont."
       ]
     }
   },
@@ -2447,7 +2441,7 @@
     },
     "masse_apprenti": {
       "name": "Marteau de l’apprenti",
-      "line": "Il frappait le grand fer dans la fosse, puis il a frappé les murs.",
+      "line": "Un lourd marteau de forge, au manche noirci par les mains.",
       "effect": "Il est très lent. Ses coups chargés jettent à terre et font chanceler tous les ennemis proches."
     },
     "besogne": {
@@ -2507,7 +2501,7 @@
     },
     "heure": {
       "name": "La Treizième Heure",
-      "line": "Douze encoches sont limées dans la lame, et la suivante manque.",
+      "line": "Douze encoches sont limées dans la lame, une par heure.",
       "effect": "Après douze coups portés, le suivant est terrible, et une colonne de feu primordial se lève là où il tombe."
     },
     "alene": {
@@ -3794,8 +3788,8 @@
       "says": "C’est son écriture... Gardez mes armes, je n’en ai pas besoin pour rentrer."
     },
     "camp_garde": {
-      "show": "Lui donner l’outre",
-      "says": "Il boit longtemps. Ma solde est sous la roue, je n’ai plus rien à acheter."
+      "show": "Lui donner l’outre.",
+      "says": "Merci... Ma solde est sous la roue, je n’ai plus rien à acheter."
     }
   },
   "VOICES": {
@@ -6044,7 +6038,7 @@
     },
     "forges_store": {
       "name": "Le sac de charbon",
-      "line": "Retrouver ce que la porteuse avait caché."
+      "line": "Retrouver la réserve dont parle la porteuse."
     },
     "forges_sword": {
       "name": "L’épée inachevée",
@@ -6737,7 +6731,7 @@
       },
       "erudit": {
         "name": "L’érudit corrompu",
-        "line": "Il lit un sort noir à voix basse. Un seul coup suffit à l’interrompre."
+        "line": "Il lit un sort noir à voix basse, et un seul coup suffit à l’interrompre."
       },
       "doyen": {
         "name": "Le doyen",

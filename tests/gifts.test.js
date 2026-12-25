@@ -1,7 +1,7 @@
 // What three of those he meets leave him with: stones that say how many wait behind every way out, a line or a pair of spectacles, a fire, and a rope that holds him once. The real game, without a picture: see harness.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { field, makeGame } from './harness.js';
+import { cut, field, makeGame } from './harness.js';
 import { Shelf } from '../src/game/kept.js';
 import { bus } from '../src/core/bus.js';
 import { HINT_KEYS } from '../src/game/meta.js';
@@ -103,6 +103,6 @@ test('one sees it round him, whatever he has on', () => {
 
 test('whoever leaves the game without meaning to finds them again: the stones, the rope, and the grave that is paid for', async () => {
   const m = new Map(), shelf = new Shelf('', { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }), a = makeGame({ meta: known }), after = async (g, s) => { await settle(g, s); g.run.hunt.left = Infinity; }; a.run.prepare({ seed: 42, weapon: 'epee' }); a.run.shelf = shelf; a.run.open(); a.god = true; await after(a, 2);
-  a.run.strokes.follows(); a.run.boons.ropes(); a.run.boons.pays(15); const was = a.ctx.build; a.run.leave(was.exits[0]); await after(a, 0.1); await settle(a, 14, () => a.ctx.build === was || a.run.leaving || !a.run.playing); assert.notEqual(a.ctx.build, was); const l = a.run.strokes.list.map((s) => [s.x, s.z, s.n]); assert.ok(l.length); a.run.writes(); const k = shelf.read(); assert.ok(k); a.dispose();
+  a.run.strokes.follows(); a.run.boons.ropes(); a.run.boons.pays(15); const was = a.ctx.build; a.run.leave(was.exits[0]); await after(a, 0.1); await settle(a, 14, () => a.ctx.build === was || a.run.leaving || !a.run.playing); assert.notEqual(a.ctx.build, was); const l = a.run.strokes.list.map((s) => [s.x, s.z, s.n]); assert.ok(l.length); const k = cut(a, shelf); assert.ok(k.door); a.dispose();
   const b = makeGame({ meta: known }); b.run.prepare({ seed: 7 }); b.run.comesBack(k); await settle(b, 0.5); assert.ok(b.run.strokes.on && b.run.boons.roped); assert.equal(b.run.boons.paid, 15); assert.deepEqual(b.run.strokes.list.map((s) => [s.x, s.z, s.n]), l); b.run.prepare({ seed: 9 }); await settle(b, 0.3); assert.ok(!b.run.strokes.on && !b.run.boons.roped && !b.run.boons.paid, 'they are not for another life'); b.dispose();
 });

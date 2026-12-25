@@ -30,7 +30,12 @@ export class Party {
   async open(code = newCode()) { if (this.state !== 'alone') return this.code; this.code = code; this.set('opening'); if (!(await this.hold(code))) return null; this.seats[0] = this.link.id; this.set('open'); this.seated(); return code; }
   // He had left them in the middle of a life. k: what is kept of it (src/game/kept.js). They take him back where they are now; when nobody is there any more he goes on alone, and the door stays open behind him.
   // Resolves once he looks for them; the game begins by itself.
-  returns(k) { if (this.state !== 'alone') this.close(); this.lives = k; return this.join(k.party.code); }
+  returns(k) {
+    if (this.state === 'seated' && this.code === k.party.code && this.others.length) { this.lives = k; this.set('seeking'); this.asks(); this.knock(); return Promise.resolve(); }          // he is at their door already
+    if (this.state !== 'alone') this.close(); this.lives = k; return this.join(k.party.code);
+  }
+  // He begins another life instead: he goes away from those who are in the middle of the one he had left. Whoever waits with him at the door stays.
+  fresh() { if (this.guest && (this.running || this.me < 0)) this.close(); }
   // Nobody has answered.
   async goesOn() {
     const k = this.lives, { seat, epoch } = k.party, game = await this.game; if (this.lives !== k || !game) return; this.lives = null; clearInterval(this.timer); const { run } = game, here = k.live && run.life === k.life && run.state === 'place';
@@ -47,9 +52,10 @@ export class Party {
   async seeks() { const { run } = (await this.game) || {}, k = run && kept(run); this.loose = false; if (!k?.party || this.others.length || !this.playing) return; k.live = true; this.close(); this.returns(k); }
 
   // mine: he had opened this door himself, and has loaded the page again. If nobody is in there any more, he sits where he was.
-  async join(code, mine = false) { if (this.state !== 'alone') return; this.code = code; this.set('seeking'); if (!(await this.hold(code))) { if (this.lives) this.goesOn(); return; } const from = (this.since = Date.now());
-    this.timer = setInterval(() => {
-      if (this.tying) return; if (this.me >= 0 || !this.link) { clearInterval(this.timer); return; } if (this.lives && Date.now() - from > (this.lives.party.seat ? NEXT : FIRST) * 1000 * Math.min(1, this.patience / PATIENCE)) { this.goesOn(); return; } if (mine && Date.now() - from > MINE * 1000) { clearInterval(this.timer); this.seats[0] = this.link.id; this.trouble = null; this.set('open'); return; }
+  async join(code, mine = false) { if (this.state !== 'alone') return; this.code = code; this.set('seeking'); if (!(await this.hold(code))) { if (this.lives) this.goesOn(); return; } this.asks(mine); }
+  asks(mine = false) {
+    const from = (this.since = Date.now()); clearInterval(this.timer); this.timer = setInterval(() => {
+      if (this.tying) return; if ((this.me >= 0 && !this.lives) || !this.link) { clearInterval(this.timer); return; } if (this.lives && !this.others.length && Date.now() - from > (this.lives.party.seat ? NEXT : FIRST) * 1000 * Math.min(1, this.patience / PATIENCE)) { this.goesOn(); return; } if (mine && Date.now() - from > MINE * 1000) { clearInterval(this.timer); this.seats[0] = this.link.id; this.trouble = null; this.set('open'); return; }
       this.knock(); if (this.state !== 'seeking' || Date.now() - this.since < this.patience * 1000) return; this.since = Date.now(); if (!this.trouble) { this.trouble = 'nobody'; this.tell('state'); } this.again();
     }, KNOCK * 1000);
   }
@@ -78,7 +84,7 @@ export class Party {
   // back: he was one of them a moment ago. His place is kept for him, and he is told where they are; while they are on their way he asks once more.
   sit({ v, at = 0, back = null }, id) {
     if (v !== this.version) { if (at > this.made && !this.playing && this.renew(v, this.code, true)) return; this.link.say({ k: 'no', why: 'old', v: this.version, at: this.made }, id); return; } let s = this.seats.indexOf(id), i = null;
-    if (back && this.playing && back.life === this.life && this.net) { const { run } = this.net.game, { door } = run; if (run.state !== 'place' || run.leaving || !door) return; if (s < 0 && back.was && this.seats[back.seat] === back.was) this.gone(back.was); if (s < 0 && !this.seats[back.seat]) s = back.seat; i = { start: this.begun, epoch: this.net.epoch, crowd: run.ctx.build.crowd || 0, door: { ...door, his: null, theirs: { ...door.theirs, regard: theirs(run).regard } } }; }
+    if (back && this.playing && back.life === this.life && this.net) { const { run } = this.net.game, { door } = run; if (run.state !== 'place' || run.leaving || !door) return; if (back.was && back.was !== id && this.seats[back.seat] === back.was) this.gone(back.was); if (s < 0 && !this.seats[back.seat]) s = back.seat; i = { start: this.begun, epoch: this.net.epoch, crowd: run.ctx.build.crowd || 0, door: { ...door, his: null, theirs: { ...door.theirs, regard: theirs(run).regard } } }; }
     if (s < 0) s = this.seats.indexOf(null); if (s < 0) { this.link.say({ k: 'no', why: 'full' }, id); return; }
     this.seats[s] = id; for (const o of this.others) this.link.say({ k: 'seats', seats: this.seats, playing: this.playing, ...(o.id === id && i && { in: i }) }, o.id); this.seated(); this.tell('come', s);
   }

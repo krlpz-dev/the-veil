@@ -50,3 +50,6 @@ export const field = (r = 20) => (node) => ({
   props: [], decals: [], walls: [], arches: [], lights: [], solids: [], lanes: [], spawns: [], exits: [], marks: {}, entry: { x: 0, z: Math.min(15, r - 5), yaw: Math.PI },
 });
 export { Bot, parts };
+
+// As if he had been playing with others when he was cut off from them, and nobody was there any more.
+export const cut = (g, shelf) => { const { run, ctx } = g, was = [run.shared, ctx.ui.party]; run.shared = { own: true }; ctx.ui.party = { code: 'abcdefghjk', me: 0 }; run.writes(); [run.shared, ctx.ui.party] = was; return { ...shelf.read(), shared: false }; };

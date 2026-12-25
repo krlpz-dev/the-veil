@@ -95,7 +95,7 @@ export class Game {
       power: (id) => (id === 'crown' ? g.run.crown.throws() : g.run.playing && !g.paused && ctx.growth.use(id)), get bears() { return g.run?.crown?.mine ? 'crown' : null; },
       // Himself, for the page where he looks at what he carries.
       // He lets go of something: it lies at his feet.
-      quits: () => g.run.quits(),          // enough for now: back to the title
+      quits: () => g.run.quits(), get returns() { return !!g.run.shared; },          // enough for now: back to the title. returns: he can come back to that life (kept.js)
       drop: (place) => { const t = ctx.things.drops(place); if (t) g.run.marks.left([t]); return !!t; },
     };
   }
