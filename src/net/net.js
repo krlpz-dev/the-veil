@@ -192,7 +192,7 @@ export class Net {
   // One of ours reaches one of them. He is the only one who knows whether his blade was up.
   strike(e, a, c, b) { this.say('struck', { n: e.nid, s: c.seg, g: c.edge, p: xyz(c.point), v: xyz(c.vel), o: c.falloff ?? 1, m: SMALL(b.move), w: e.armed ? e.weapon : null }, a.seat); }
   on_struck({ n, s, g, p, v, o, m, w }) {
-    const { hero, kit } = this.ctx, e = this.find(n); if (!e || !hero.alive || this.scene.on) return; const vel = of3(v), point = of3(p), contact = { target: hero, seg: s, edge: g, point, vel, speed: Math.hypot(...v), falloff: o, t: 0.5, along: 0.5, u: 1, order: 0, weapon: false, waist: false, level: 0, strike: null };
+    const { hero, kit } = this.ctx, e = this.find(n); if (!e || !hero.alive || this.scene.on || this.ctx.run.threshold?.on) return; const vel = of3(v), point = of3(p), contact = { target: hero, seg: s, edge: g, point, vel, speed: Math.hypot(...v), falloff: o, t: 0.5, along: 0.5, u: 1, order: 0, weapon: false, waist: false, level: 0, strike: null };
     const r = kit.applyHit(e, hero, contact, m, w ? DEAD_ARMS[w] || null : null, hero.mods || {}); if (r && !['dodge', 'parry', 'none', 'clash'].includes(r.kind) && m.push) e.repel(m.push, m.board);
   }
   // Whoever looks into his bag stands still, and the night goes on round him. Nothing warns him that one of them is coming: the first bite does, and it shuts whatever he was looking at.

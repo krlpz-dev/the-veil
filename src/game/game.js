@@ -151,7 +151,7 @@ export class Game {
   }
 
   // Nothing moves. When there are several of them, only while they all look at the same thing (src/net/show.js).
-  get stopped() { const { net } = this.ctx; return this.paused > 0 && (!net?.busy || !!net.scene?.on); }
+  get stopped() { const { net } = this.ctx; return this.paused > 0 && (!net?.busy || !!net.scene?.on || !!this.run.threshold?.on); }
 
   fixed(h) {
     const { hero, relics, growth, magic, director, phys } = this.ctx;

@@ -7,11 +7,12 @@ const SLOW = 4;                                                                 
 
 export class Threshold {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.reset(); }
-  reset() { this.been = new Set(); this.art = null; }
+  reset() { this.been = new Set(); this.art = null; this.on = false; }
   may(art) { return this.run.tried || !!this.ctx.net?.busy || longAgo(this.ctx.meta, 'door.' + art); }
-  // Several of them see it together, whatever each has seen before: they all come through that door at the same time, and nobody is in the place yet.
+  // Several of them see it together, whatever each has seen before: they all come through that door at the same time, and nobody is in the place yet. on: he looks at it, and nothing reaches him.
   // It is fetched one place ahead: nobody waits in front of a black picture.
   enter(build) {
+    this.on = false;
     const { been, run, ctx: { ui, kit } } = this, art = this.ctx.node?.deep ? null : DOORS[build.biome]; if (this.ctx.node?.deep) { this.art = null; return; } this.art = art && been.size && !been.has(build.biome) && this.may(art) ? art : null; been.add(build.biome);
     for (const x of build.exits || []) { const to = kit.nextNode?.(run.plan, x)?.biome; if (DOORS[to] && !been.has(to) && this.may(DOORS[to])) ui.brings?.(DOORS[to]); }
   }
@@ -20,6 +21,6 @@ export class Threshold {
     const { run, art } = this, { hero, ui, kit } = this.ctx; if (!art) return; this.art = null;
     let here = false, t = 0; Promise.resolve(ui.brings?.(art)).then(() => { here = true; }, () => {}); yield (dt) => here || (t += dt) > SLOW; if (!here) return;      // still on its way: another time
     run.keeps('door.' + art); if (!run.tried) run.g.remember(kit.meta.rests);
-    yield* reads(run, ui.vision({ art, pace: 'door' }), () => hero.alive && hero.phase === 'free'); run.views.since = 0; run.views.here = true;
+    this.on = true; try { yield* reads(run, ui.vision({ art, pace: 'door' }), () => hero.alive && hero.phase === 'free'); } finally { this.on = false; } run.views.since = 0; run.views.here = true;
   }
 }
