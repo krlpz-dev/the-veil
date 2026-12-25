@@ -1718,9 +1718,7 @@
     },
     "camp_infirmerie": {
       "name": "Camp beds in rows, made again.",
-      "lines": [
-        "The beds have been made again."
-      ]
+      "lines": []
     },
     "camp_tambour": {
       "name": "A drummer beside his drum.",
@@ -1771,7 +1769,7 @@
     "camp_charrette": {
       "name": "The cart of the dead. He wakes in it.",
       "lines": [
-        "Somebody closed your eyes. You had to open them again."
+        "You wake in a cart, among the dead."
       ]
     },
     "camp_ordres": {
@@ -1795,7 +1793,7 @@
     "domaine_topiaires": {
       "name": "Clipped trees, and the ladder against one of them.",
       "lines": [
-        "Somebody still clips them."
+        "The gardener still clips them."
       ]
     },
     "domaine_terrasse": {
@@ -1853,7 +1851,7 @@
     "domaine_armoire": {
       "name": "Two wardrobes in what is left of a room. He wakes in one of them.",
       "lines": [
-        "The other wardrobe has stopped knocking."
+        "You had hidden in this wardrobe."
       ]
     },
     "domaine_billet": {
@@ -1935,7 +1933,7 @@
     "ville_conseil": {
       "name": "The Council Room.",
       "lines": [
-        "Three chairs are drawn back, and only one has fallen."
+        "The three aldermen used to sit in this room."
       ]
     },
     "ville_tresor": {
@@ -1973,7 +1971,7 @@
     "forges_roue": {
       "name": "The Wheel.",
       "lines": [
-        "The water still turns the wheel, and the wheel turns nothing any more."
+        "The water still turns the wheel."
       ]
     },
     "forges_soufflets": {
@@ -2140,9 +2138,7 @@
     },
     "village_renversee": {
       "name": "A cart overturned in the street, with all that a family had taken along. A small wooden horse stands with its back to it.",
-      "lines": [
-        "The little wooden horse is facing the other way."
-      ]
+      "lines": []
     },
     "feu_grange": {
       "name": "A fire in an iron basin, in a barn that is still full of hay.",
@@ -2156,9 +2152,7 @@
     },
     "foret_borne": {
       "name": "A milestone. Its distances have been corrected with a knife, over and over again.",
-      "lines": [
-        "Somebody has corrected the distances with a knife."
-      ]
+      "lines": []
     },
     "foret_etoile": {
       "name": "A dead fire, and those who lie round it with their feet to the ashes. Two places are empty.",
@@ -2175,13 +2169,13 @@
     "ruines_tailleur": {
       "name": "A block of stone with a face half carved in it. The man who was carving it is dead on his feet, his forehead against it.",
       "lines": [
-        "He was carving his own face, and he got the mouth right."
+        "He was carving his own face."
       ]
     },
     "ruines_rubans": {
       "name": "An old bridge of stone over a gulf. Ribbons are tied to its ropes, and one of them is new.",
       "lines": [
-        "One of the ribbons is in your handwriting."
+        "Linen ribbons are tied to the ropes of the bridge."
       ]
     }
   },
@@ -2717,7 +2711,7 @@
     },
     "masse_apprenti": {
       "name": "The Apprentice’s Hammer",
-      "line": "It struck the great iron in the pit, and later it struck the walls.",
+      "line": "A heavy forge hammer, its handle blackened by hands.",
       "effect": "It is very slow. Its charged blows knock enemies down and stagger everyone nearby."
     },
     "besogne": {
@@ -2777,7 +2771,7 @@
     },
     "heure": {
       "name": "The Thirteenth Hour",
-      "line": "Twelve notches are filed into the blade, and the next one is missing.",
+      "line": "Twelve notches are filed into the blade, one for each hour.",
       "effect": "After twelve blows landed the next is terrible, and a pillar of primordial fire rises where it falls."
     },
     "alene": {
@@ -4063,8 +4057,8 @@
       "says": "That is her handwriting... Keep my arms, I do not need them to go home."
     },
     "camp_garde": {
-      "show": "Give him the waterskin",
-      "says": "He drinks for a long time. My pay is under the wheel, I have nothing left to buy."
+      "show": "Give him the waterskin.",
+      "says": "Thank you... My pay is under the wheel, I have nothing left to buy."
     }
   },
   "VOICES": {
@@ -4897,7 +4891,7 @@
       ]
     },
     "camp_garde": {
-      "name": "Guard against the wheel",
+      "name": "Guard Against the Wheel",
       "line": "A guard without a helmet is slumped against a cart wheel, talking to himself.",
       "talk": [
         {
@@ -6308,11 +6302,11 @@
     },
     "forges_embers": {
       "name": "Embers",
-      "line": "Light a hearth again with the embers of the woman with the coal."
+      "line": "Light a hearth again with the coal carrier’s embers."
     },
     "forges_store": {
       "name": "The Coal Bag",
-      "line": "Find what the woman with the coal had hidden."
+      "line": "Find the store the coal carrier speaks of."
     },
     "forges_sword": {
       "name": "The Unfinished Sword",
@@ -6910,35 +6904,35 @@
         "line": "He searches the hedges with a stick and carries the horn."
       },
       "veilleur": {
-        "name": "The watchman",
+        "name": "The Watchman",
         "line": "He still goes on his round. One sees his lantern before one sees him."
       },
       "fondeur": {
-        "name": "The founder",
+        "name": "The Founder",
         "line": "He throws the metal in his ladle before him. The gesture is slow, and the ground burns afterwards."
       },
       "erudit": {
-        "name": "The corrupted scholar",
-        "line": "He reads a black spell under his breath. One blow is enough to interrupt him."
+        "name": "The Corrupted Scholar",
+        "line": "He reads a black spell under his breath, and one blow is enough to interrupt him."
       },
       "doyen": {
-        "name": "The dean",
+        "name": "The Dean",
         "line": "He keeps the last floor of the tower and knows more than one spell. He moves away when he has been struck too often."
       },
       "sauve": {
-        "name": "The man of the scaffold",
+        "name": "The Man from the Scaffold",
         "line": "He was about to die before the whole town. He follows you as far as the way out."
       },
       "bourreau": {
-        "name": "The executioner",
+        "name": "The Executioner",
         "line": "He goes on with his work before a crowd that no longer moves."
       },
       "apprenti": {
-        "name": "The apprentice",
+        "name": "The Apprentice",
         "line": "He was learning the trade here. The Void has changed him and he has kept the hammer."
       },
       "soude": {
-        "name": "The welded man",
+        "name": "The Welded Man",
         "line": "Iron has been welded all over his body. Cold water makes it brittle."
       }
     },
