@@ -3,8 +3,9 @@ import { COLD, Sheet, grid, image, inkOrder, noise, print, tones } from './press
 
 // Somebody's round picture, printed like the rest, inside a fine engraved line.
 //   const a = new Avatar(ui, css, { fine })      css: how wide the picture is, without its line. fine: the line is only a line (a small one)      a.el, a.wide (with its line)
+//   Under SMALL css px its dots are twice as fine: one has to know what it is.
 //   a.shows(id)   null: nothing but the dark.   a.set(ink, gain)
-const PAD = 13, THIN = 3, BONE = [207, 198, 174], TEAL = [97, 124, 113], TAU = Math.PI * 2;
+const PAD = 13, THIN = 3, SMALL = 74, BONE = [207, 198, 174], TEAL = [97, 124, 113], TAU = Math.PI * 2;
 const known = (id) => (ALL.includes(id) ? id : null);
 
 // Two lines, one inside the other, a notch for every hour and its quarters between them, and a small blade at each of the four winds. The ink is thinner here and there.
@@ -20,8 +21,8 @@ function line(css, fine, dim) {
 
 export class Avatar {
   constructor(ui, css, { fine = false, dim = 1 } = {}) {
-    this.ui = ui; const n = Math.max(8, Math.round(css / grid.dot)), pad = fine ? THIN : PAD; this.n = n; this.wide = css + pad * 2; this.ink = 1; this.gain = 1; this.id = undefined; this.el = document.createElement('div'); this.el.className = 'avatar'; this.el.style.cssText = `position:relative;flex:none;width:${this.wide}px;height:${this.wide}px`;
-    this.sheet = new Sheet(n, n); this.sheet.canvas.style.cssText += `;position:absolute;left:${pad + (css - n * grid.dot) / 2}px;top:${pad + (css - n * grid.dot) / 2}px;border-radius:50%`; this.order = inkOrder(n, n, 7, 2); this.el.append(this.sheet.canvas, line(css, fine, dim)); this.draw();
+    this.ui = ui; const k = css < SMALL ? Math.max(1, Math.round(grid.k / 2)) : grid.k, dot = k / grid.dpr, n = Math.max(8, Math.round(css / dot)), pad = fine ? THIN : PAD; this.n = n; this.wide = css + pad * 2; this.ink = 1; this.gain = 1; this.id = undefined; this.el = document.createElement('div'); this.el.className = 'avatar'; this.el.style.cssText = `position:relative;flex:none;width:${this.wide}px;height:${this.wide}px`;
+    this.sheet = new Sheet(n, n, k); this.sheet.canvas.style.cssText += `;position:absolute;left:${pad + (css - n * dot) / 2}px;top:${pad + (css - n * dot) / 2}px;border-radius:50%`; this.order = inkOrder(n, n, 7, 2); this.el.append(this.sheet.canvas, line(css, fine, dim)); this.draw();
   }
   // A picture that is still on its way does not take the place of one that was asked for later.
   async shows(id) {

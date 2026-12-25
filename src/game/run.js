@@ -1,4 +1,4 @@
-import { blank, dayOf, seedOf, whoOf } from '../data/daily.js';
+import { blank, seedOf, whoOf } from '../data/daily.js';
 import { makeRng, hash } from '../core/rng.js';
 import { clamp, lerp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES, LANDS } from '../data/biomes.js';
@@ -66,10 +66,9 @@ import { Tomb } from './tomb.js';
 import { Hound } from './hound.js';
 import { bodies } from './bodies.js';
 import { Leaves } from './leaves.js';
-import { Graces } from './graces.js';
+import { Graces, holds, offers } from './graces.js';
+import { GRACES } from '../data/graces.js';
 import { Oaths } from './oaths.js';
-import { ALL as GRACES, GRACES as WAYS, held, near as nearly, open as opened } from '../data/graces.js';
-import { offered } from '../data/oaths.js';
 import { Faithful } from './faithful.js';
 import { Brew } from './brew.js';
 import { Fires } from './fires.js';
@@ -199,19 +198,15 @@ export class Run {
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
   *before() {
-    const { heard, offers, ctx: { ui } } = this; this.heard = true; yield ui.tale(heard); const some = this.lying(); let who = some.length > 1 ? yield ui.sleepers(some, { day: this.today }) : null;
-    if (who?.day) { const day = dayOf(), wait = this.prepare({ seed: seedOf(day), day }); this.co.run(this.again(wait)); return; }          // prepare() has cleared what was running, this included
-    const deal = offers ? yield ui.wishes(offers) : null;
+    const { heard, offers, ctx: { ui } } = this; this.heard = true; yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some) : null;
+    const mine = holds(offers, ui.wished), deal = offers ? mine || (yield ui.wishes(offers)) : null; ui.wished = null;          // he may have asked her already, before he left (ui/title.js)
     if (who || deal) this.becomes(who?.id, deal?.sworn, deal?.graces); this.telling = false; this.open();
   }
-  // The road of the day (src/data/daily.js): what the screen of those who sleep says about it. null for whoever is not alone.
-  get today() { const { profile, net } = this.ctx, day = dayOf(); return !profile || net?.busy ? null : { day, who: whoOf(day), days: profile.p.days }; }
   // What there is of it so far is written down as he goes: whoever leaves it has had his try.
   counts(won = false, over = won) { const { ctx: { profile, ui } } = this; if (!this.day || !profile) return; profile.tries(this.day, { m: this.tally.walked, n: this.kills, p: this.node?.place, won }); profile.save(); ui.roads?.tells(this.day, { m: this.tally.walked, n: this.kills, over }); }
   // What the White Lady can be asked tonight (src/ui/graces.js). null: he has never fallen, or there is nothing he could take and nothing he could swear.
   get offers() {
-    const { profile, net } = this.ctx, alone = !net?.busy; if (!profile?.sum('deaths')) return null; const bank = held(profile), oaths = offered(profile, !alone), all = GRACES.filter((id) => alone || !WAYS[id].alone); if (!oaths.length && !all.some((id) => opened(profile, id) && WAYS[id].price <= bank)) return null;
-    return { bank, oaths, all: all.map((id) => ({ id, open: opened(profile, id), near: nearly(profile, id) })) };
+    const { profile, net } = this.ctx, o = offers(profile, !net?.busy); return o && (o.oaths.length || o.all.some((q) => q.open && GRACES[q.id].price <= o.bank)) ? o : null;
   }
   // Those who sleep there tonight, and what each of them has: { id, at } (src/data/survivors.js). Whoever has nothing of his own has what is in the chest already.
   lying() {
@@ -403,7 +398,7 @@ export class Run {
     hero.spoil(); hero.alive = false; hero.phase = 'down'; hero.light = 0;
     // first of all, what must not be lost
     const n = this.node, at = { biome: n.biome, kind: n.kind, scene: n.scene || ctx.build.scene, seed: n.seed, ways: n.exits?.length || 1, ...(n.wide && { wide: true }), ...(n.below && { below: n.below }), x: hero.x, z: hero.z };
-    this.counts(); if (!this.day) ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, place: n.place, at, t: Date.now(), dog: this.hound.mine, buried: this.boons.paid > 0, void: !this.boons.paid && (this.looked > 0 || ctx.things.taint > 0), kills: this.kills }); kit.meta.saveMeta(ctx.meta);
+    this.counts(false, true); if (!this.day) ctx.meta = kit.meta.recordDeath(ctx.meta, { ...bequeath(ctx), step: this.step, place: n.place, at, t: Date.now(), dog: this.hound.mine, buried: this.boons.paid > 0, void: !this.boons.paid && (this.looked > 0 || ctx.things.taint > 0), kills: this.kills }); kit.meta.saveMeta(ctx.meta);
     const glow = this.graces.closes(); ctx.bus.emit('death', { step: this.step, kills: this.kills });
     this.breaks(); this.first.end(); this.lines.busy = 0;
     kit.feel.stop(0.13); kit.feel.slow(0.2, 1.3);
@@ -450,16 +445,20 @@ export class Run {
   // He has asked to stop, in what he carries (ui/pack.js). The others see him go, and he is in front of the title again, where he can go back to them (kept.js) or begin another life. Alone, that life is over.
   get party() { const { party } = this.ctx.ui; return party?.party || party || null; }
   quits() {
-    if (this.state !== 'place' || this.leaving || !this.ctx.hero.alive) return false; this.writes(); const k = this.shelf?.read() || null;
+    if (this.state !== 'place' || this.leaving || !this.ctx.hero.alive) return false; this.counts(false, true); this.writes(); const k = this.shelf?.read() || null;
     this.breaks(); this.playing = false; this.state = 'left'; this.pause(); this.ctx.hero.safe = 1e9; this.party?.close(); this.co.run(this.goes(k)); return true;          // held: nothing of that place can touch him any more
   }
   *goes(k) { const { audio } = this.ctx; this.first.end(); audio.music(null, { fade: 0.5 }); this.score = null; yield* this.shut(0.32); audio.stop('fire', { fade: 0.5 }); audio.muffle(0); const wait = this.prepare(); this.co.run(this.stays(k, wait)); }
   *stays(k, wait) {
     const { ui } = this.ctx, party = k?.party && this.party, how = yield ui.title({ ready: wait, kept: k && (() => { if (party) Promise.resolve(wait).then(() => party.returns(k)); return !!party; }) });
     if (how === 'back') { this.comesBack(k); return; }
-    yield* this.again(null);
+    yield* this.again(how);
   }
-  *again(shown) { yield shown; if (this.state !== 'ready') yield () => this.state === 'ready'; this.open(); }
+  // shown: what the screen is busy with. The first screen may answer that he wants the road of the day (src/data/daily.js).
+  *again(shown) {
+    const how = shown?.then ? yield shown : shown; if (how?.day) { const wait = this.prepare({ seed: seedOf(how.day), day: how.day }); this.co.run(this.again(wait)); return; }          // prepare() has cleared what was running, this included
+    if (this.state !== 'ready') yield () => this.state === 'ready'; this.open();
+  }
 
   // ---- the end ---------------------------------------------------------------------------------------------------------
   // Nothing keeps Malthaus any more. He lays down his pen, gets up, and what he calls takes whoever has come that far. For everybody there, and nobody has a say in it.

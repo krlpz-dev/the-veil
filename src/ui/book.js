@@ -2,12 +2,15 @@ import { CHAPTERS, PAGES, entry, thingOf } from '../data/book.js';
 import { nails } from './nails.js';
 import { FEATS, KINS } from '../data/feats.js';
 import { clockOf, metres } from '../game/tally.js';
-import { LONGEST, profile as mine } from '../game/profile.js';
+import { profile as mine } from '../game/profile.js';
 import { thing } from '../game/things.js';
 import { varies } from '../data/weapons.js';
 import { closer } from './closer.js';
 import { copy, engraved, engraving, ink, picture } from './fine.js';
+import { any } from '../data/avatars.js';
+import { Avatar } from './avatar.js';
 import { official } from './gate.js';
+import { persona } from './persona.js';
 import { engravedMan, wearing } from './effigy.js';
 import { SURVIVORS } from '../data/survivors.js';
 import { OATHS } from '../data/oaths.js';
@@ -16,7 +19,7 @@ import { drawing, letters } from './leaf.js';
 import { seal } from './oaths.js';
 import { bodies } from '../game/bodies.js';
 import { loadMeta } from '../game/meta.js';
-import { Mark, Sign24 } from './marks.js';
+import { Mark } from './marks.js';
 import { INKED, Sheet, grid, hash, image, inkOrder, level, noise, spent } from './press.js';
 import { Bend, opened, quill, tomeOf } from './tome.js';
 import { Word } from './word.js';
@@ -65,12 +68,6 @@ const seedOf = (key) => [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9
 // The picture of a page, as it is looked at: a canvas.
 export const pictureOf = (ui, e, of) => (of === 'survivor' ? engravedMan(ui, e.id, wearing(e.id)) : of === 'card' ? engraving(ui, e.art) : e.art && of !== 'thing' ? engraved(ui, e.art) : picture(ui, thing(e.id)));
 
-// The way in: a small picture in a corner of `el`, with a dot on it when there are pages he has not looked at.   b.ink(0..1)
-export function door(ui, el, { icon = 'book', css = '', at, wide = false } = {}) {
-  const b = make('button', wide ? 'icon wide' : 'icon', css), m = icon === 'profile' ? new Sign24(icon) : new Mark(icon, { size: 40, frame: false, base: ui.base }), p = () => ui.profile || mine, dot = () => b.classList.toggle('new5', p().p.fresh.length > 0); let v = 1; b.type = 'button'; b.setAttribute('aria-label', icon === 'profile' ? ui.texts.BOOK.profile : ui.texts.BOOK.open); b.append(m.set(icon === 'profile' ? 0.82 : 1).canvas); dot();
-  b.ink = (k) => { if (k !== v) { v = k; b.style.opacity = k; } }; b.onlit = (on) => m.set(on ? 1.3 : icon === 'profile' ? 0.82 : 1); b.addEventListener('pointerdown', (e) => e.stopPropagation()); ui.tap(b, () => { if (!el.covered && !el.off) ui.book({ host: el, at }).then(dot); }, { sound: 'ui_confirm' }); el.append(b); return b;
-}
-
 export async function book(ui, { host = ui.screen, profile = ui.profile || mine, at = 'me', turned = false } = {}) {
   const { clock, texts, texts: { BOOK: T } } = ui, el = make('div', 'tome'), keys = host.keys, refit = host.refit; let answer, over = false, near = null; const done = new Promise((ok) => { answer = ok; }); host.covered = true; host.append(el); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T.title);
   await ui.fonts; if (!el.isConnected) return;
@@ -101,8 +98,8 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
 
   // Who he is, and what his lives come to.
   function me(leaf) {
-    const low = flat && H < 350, S = T.stats, p = profile, acc = ui.cloud && ui.cloud.state !== 'off' ? ui.cloud : null, name = make('button', 'name6', `top:${flat ? 14 : tight ? 58 : 78}px`), arm = Object.entries(p.all).filter(([k]) => k.startsWith('arm.')).sort((a, b) => b[1] - a[1])[0]?.[0].slice(4); const who = () => { name.replaceChildren(word(p.p.name || T.nameless, tight ? 34 : 40, W - 50).el, make('small', '', '', T.rename)); };
-    who(); button(name, () => renames(leaf, name, who), T.rename); leaf.append(name);
+    const low = flat && H < 350, S = T.stats, p = profile, acc = ui.cloud && ui.cloud.state !== 'off' ? ui.cloud : null, name = make('button', 'name6', `top:${flat ? 14 : tight ? 12 : 20}px`), arm = Object.entries(p.all).filter(([k]) => k.startsWith('arm.')).sort((a, b) => b[1] - a[1])[0]?.[0].slice(4); const who = () => { const face = new Avatar(ui, flat ? 44 : tight ? 48 : 76, { fine: true }); face.shows(p.p.face ||= any(p)); name.classList.toggle('beside6', flat); name.replaceChildren(face.el, word(p.p.name || T.nameless, tight ? 34 : 40, W - 50).el, make('small', '', '', T.rename)); };
+    who(); button(name, () => renames(who), T.rename); leaf.append(name);
     const list = [[S.pages, counts(p.written(), PAGES), 'table'], [S.feats, counts(Object.keys(p.p.done).filter((id) => FEATS[id]).length, Object.keys(FEATS).length), 'feats'], [S.lives, p.sum('lives'), past.length ? 'past' : null], [S.ends, p.sum('ends')], [S.kills, p.sum('kills')], [S.parries, p.sum('parries')], [S.time, `${Math.floor(p.sum('hours'))} h ${String(Math.floor((p.sum('hours') % 1) * 60)).padStart(2, '0')}`], [S.walked, metres(p.sum('km') * 1000)], [S.level, p.top('level') || 1], ...(arm && texts.WEAPONS[arm] ? [[S.arm, texts.WEAPONS[arm].name]] : [])], y = flat ? 86 : tight ? 146 : 188, high = Math.min(36, (H - y - (acc ? (low ? 116 : flat ? 162 : 190) : low ? 66 : flat ? 118 : 150)) / (flat ? Math.ceil(list.length / 2) + 1 : list.length)), box = make('div', flat ? 'rows5 two5' : 'rows5', `left:${PAD + 8}px;width:${cw - 16}px;top:${y}px`);
     for (const [a, b, to] of list) { const r = make(to ? 'button' : 'div', 'row5', `height:${high}px${flat ? ';font-size:15.5px' : (a + b).length > (tight ? 25 : 30) ? ';font-size:17px' : ''}`); r.append(make('span', '', '', a), make('i'), make('b', '', '', String(b))); if (to) button(r, () => goes(where[to]), `${a} ${b}`); box.append(r); } leaf.append(box);
     const last = Object.entries(p.p.done).filter(([id]) => FEATS[id]).sort((a, b) => b[1] - a[1]).slice(0, low ? 0 : 4), foot = make('div', 'last5', `left:${PAD}px;width:${cw}px;bottom:${FOOT + 12}px`); for (const [id] of last) { const m = new Mark(FEATS[id].icon, { size: flat ? 46 : tight ? 54 : 60, base: ui.base }).set(1), b = make('button', '', 'padding:0'); b.append(m.canvas); button(b, () => goes(where['kin ' + FEATS[id].kin] + Math.floor(byKin[FEATS[id].kin].indexOf(id) / Math.max(1, Math.floor(ch / DEED)))), texts.FEATS[id].name); foot.append(b); } leaf.append(foot);
@@ -115,10 +112,8 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
     const enters = () => { failed = false; acc.enter().then((e) => { failed = !!e && !/closed|cancelled/.test(e); if (over) return; draws(); if (!e) again_(); }); }, again_ = () => { const l = leaves.get(0); if (l && !turning && !drag) { l.el.remove(); leaves.delete(0); if (i === 0) rests(); } };          // what was in his account is in the book now
     acc.ready().catch(() => {}); draws(); const off = acc.on(() => (row.isConnected ? draws() : off()));
   }
-  function renames(leaf, name, who) {
-    const f = make('input', '', `top:${name.offsetTop}px`); f.type = 'text'; f.maxLength = LONGEST; f.value = profile.p.name || ''; f.setAttribute('aria-label', T.rename); f.autocomplete = 'off'; f.spellcheck = false; name.style.visibility = 'hidden'; leaf.append(f); el.writes = true;
-    let left = false; const ends = () => { if (left) return; left = true; el.writes = false; profile.rename(f.value); f.remove(); who(); name.style.visibility = ''; }; f.addEventListener('blur', ends); f.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') f.blur(); }); for (const n of ['pointerdown', 'pointerup']) f.addEventListener(n, (e) => e.stopPropagation()); f.focus();
-  }
+  // His name and his picture, over the book (persona.js). The keyboard of the phone may come: that is no reason to bind it again.
+  async function renames(who) { if (el.writes) return; el.writes = true; await persona(ui, { host: el, back: true }); el.writes = false; if (el.isConnected) who(); }
   function table(leaf, name, under, part) {
     top(leaf, name, under); const high = Math.min(tight ? 36 : 41, ch / part.length), box = make('div', 'rows5', `left:${PAD + 6}px;width:${cw - 10}px;top:${HEAD}px`); for (const [a, to, n, fresh] of part) { const r = make('button', 'row5' + (fresh?.() ? ' new5' : ''), `height:${high}px`), [v, of] = n(); r.append(make('span', '', '', a), make('i'), make('b', '', '', of === undefined ? String(v) : counts(v, of))); button(r, () => goes(where[to]), of === undefined ? `${a} ${v}` : `${a} ${v} / ${of}`); box.append(r); } leaf.append(box); return [];
   }

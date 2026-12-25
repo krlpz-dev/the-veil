@@ -6495,7 +6495,7 @@
     "feats": "Succès",
     "contents": "Table",
     "nameless": "Sans nom",
-    "rename": "Changer de nom",
+    "rename": "Modifier",
     "unknown": "Page noircie",
     "open": "Ouvrir le grimoire",
     "shut": "Fermer",
@@ -7388,6 +7388,7 @@
     "asks": "Jurez {n} serment de plus",
     "asks_n": "Jurez {n} serments de plus",
     "touch": "Touchez une grâce, ou partez sans rien.",
+    "ahead": "Touchez une grâce pour votre prochaine partie.",
     "dear": "Il vous manque {n} lueurs.",
     "roof": "Tuez le chevalier mort pour demander plus.",
     "full": "La jauge est pleine.",
@@ -7517,5 +7518,19 @@
     "short": "Il faut au moins deux lettres.",
     "waits": "Il faut d’abord avoir vu cette scène dans le jeu.",
     "face": "Image de profil"
+  },
+  "MENU": {
+    "title": "Menu",
+    "sound": "Son",
+    "music": "Musique",
+    "vibration": "Vibration",
+    "on": "Oui",
+    "off": "Non",
+    "hand": "Main",
+    "right": "Droitier",
+    "left": "Gaucher",
+    "tongue": "Langue",
+    "me": "Nom et image de profil",
+    "version": "Version"
   }
 }

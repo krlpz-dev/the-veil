@@ -34,7 +34,7 @@ export function night(ui, el, low) {
 }
 
 // Where on the screen what he keeps goes: his bag, the corner of what he uses fast, or himself.
-export const his = (ui, p, to) => (p.startsWith('bag') ? { x: ui.bag.x, y: ui.bag.y } : p.startsWith('quick') ? { x: ui.vw - ui.safe.r - 30, y: ui.safe.t + 42 } : to());
+export const his = (ui, p, to) => (p.startsWith('bag') ? { x: ui.bag.x, y: ui.bag.y } : p.startsWith('quick') ? { x: ui.hand(ui.vw - ui.far - 30), y: ui.safe.t + 42 } : to());
 
 // The engraving of a thing, alone.
 export class Print {

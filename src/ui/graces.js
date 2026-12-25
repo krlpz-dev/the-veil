@@ -8,7 +8,8 @@ import { Word } from './word.js';
 
 // Before a life, once he has chosen who gets up: the White Lady stands there, with the light he has brought her. He touches what he asks of her. Each grace fills the gauge, and every fifth of it wants one of the seals that lie under it: he has to swear before he can leave.
 //
-//   await ui.wishes({ bank, oaths, all })      -> { graces, sworn }, or null when the screen was closed.   bank: how much light she holds.   oaths: what he can swear, none at first.   all: [{ id, open, near: [v, n] }]
+//   host: over the first screen, for the life that will come next. He can go back then, and nothing goes out: it is not yet time to leave.   had: what he had asked for already
+//   await ui.wishes({ bank, oaths, all, host, had })      -> { graces, sworn }, or null when the screen was closed.   bank: how much light she holds.   oaths: what he can swear, none at first.   all: [{ id, open, near: [v, n] }]
 //   Upright: she is above, the graces under her in rows of four. On its side: she stands on the left.
 const COMES = 0.9, EACH = 0.045, GOES = 0.7, SHARE = { shut: 0.2, dear: 0.36, free: 0.72, had: 1.08 }, DULL = 0.8, SWORN = 1.4;          // seconds; how much light falls on what she has not opened, on what costs too much, on what he can have, on what he has; on a seal
 const HER = [0.12, 0.02, 0.76, 0.98], clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t), make = (cls, css = '') => { const e = document.createElement('div'); e.className = cls; e.style.cssText = css; return e; };
@@ -19,16 +20,16 @@ function print(img, w, h, from, fade = 0) {
   return { el: s.canvas, set(k) { k = Math.round(k * 24) / 24; if (k === was) return; was = k; for (let y = 0, i = 0; y < h; y++) { const f = fade ? k * soft(clamp((h - 1 - y) / (h * fade))) : k; for (let x = 0; x < w; x++, i++) s.px[i] = COLD[level(x, y, Math.min(255, t[i] * f) | 0)] || 0; } s.put(); } };
 }
 
-export async function graces(ui, { bank, oaths, all }) {
-  const el = ui.open('graces', 'black'), taken = new Set(), sworn = new Set(); let gone = false, how = 'again', turned = false; el.onclose = () => { gone = true; }; await ui.fonts; if (gone) return null;
-  while (how === 'again') { how = await stands(ui, el, { bank, oaths, all, taken, sworn, turned, gone: () => gone }); turned = true; } if (ui.screen === el) ui.close(el); return how && { graces: [...taken], sworn: [...sworn] };
+export async function graces(ui, { bank, oaths, all, host = null, had = null }) {
+  const el = host ? make('screen graces black ahead6') : ui.open('graces', 'black'), taken = new Set(had?.graces), sworn = new Set(had?.sworn); let gone = false, how = 'again', turned = false; el.onclose = () => { gone = true; }; if (host) { host.append(el); for (const k of ['ok', 'no', 'left', 'right', 'up', 'down']) (host.keys ||= {})[k] = () => el.keys?.[k]?.(); host.refit = () => el.refit?.(); } await ui.fonts; if (gone || !el.isConnected) return null;
+  while (how === 'again') { how = await stands(ui, el, { bank, oaths, all, taken, sworn, turned, ahead: !!host, gone: () => gone || !el.isConnected }); turned = true; } if (host) el.remove(); else if (ui.screen === el) ui.close(el); return how && how !== 'back' && { graces: [...taken], sworn: [...sworn] };
 }
 
-async function stands(ui, el, { bank, oaths, all, taken, sworn, turned, gone }) {
+async function stands(ui, el, { bank, oaths, all, taken, sworn, turned, ahead, gone }) {
   const { clock, texts, flat, safe } = ui, T = texts.GRACES, tight = ui.vh < 760, word = oaths.length > 0, page = make('', 'position:absolute;inset:0'), ids = () => [...taken], d = grid.dot; el.append(page);
   // ---- where everything is
   const x0 = flat ? safe.l + Math.round(ui.vw * 0.25) : 0, W = Math.min(ui.vw - x0 - safe.r - 24, flat ? 760 : 440), X = x0 + (ui.vw - x0 - safe.r - W) / 2 + (flat ? safe.r / 2 : 0), cols = flat ? 6 : 4, rows = Math.ceil(all.length / cols), gap = flat ? 8 : tight ? 7 : 9, cw = (W - gap * (cols - 1)) / cols;
-  const low = safe.b + (flat ? 10 : tight ? 10 : 24), press = 52, gaugeH = word ? (flat ? 58 : tight ? 62 : 74) : 0, tells = flat ? 26 : 30, says = flat ? 58 : tight ? 76 : 86, top = safe.t + (flat ? 12 : 8), under = low + (flat ? Math.max(press, gaugeH) : press + (tight ? 6 : 14) + gaugeH) + tells + says;
+  const pw = ahead ? 262 : 176, low = safe.b + (flat ? 10 : tight ? 10 : 24), press = 52, gaugeH = word ? (flat ? 58 : tight ? 62 : 74) : 0, tells = flat ? 26 : 30, says = flat ? 58 : tight ? 76 : 86, top = safe.t + (flat ? 12 : 8), under = low + (flat ? Math.max(press, gaugeH) : press + (tight ? 6 : 14) + gaugeH) + tells + says;
   const most = flat ? (ui.vh - top - under - gap * (rows - 1)) / rows : Math.min(cw * 1.16, (ui.vh * (tight ? 0.52 : 0.46) - gap * (rows - 1)) / rows), ch = Math.max(64, Math.min(cw * 1.16, most)), y0 = flat ? top + Math.max(0, (ui.vh - top - under - ch * rows - gap * (rows - 1)) / 2) : ui.vh - under - ch * rows - gap * (rows - 1), pic = Math.min(cw - 6, ch - 22);
   // ---- the White Lady
   const [her, ...pics] = await Promise.all([image(`${ui.base}ui/scene_dame_lueur.webp`), ...all.map((o) => image(`${ui.base}ui/book/${GRACES[o.id].art}.webp`))]); if (gone()) return null;
@@ -44,7 +45,7 @@ async function stands(ui, el, { bank, oaths, all, taken, sworn, turned, gone }) 
   const about = make('about', `left:${X}px;width:${W}px;height:${says}px;top:${y0 + ch * rows + gap * (rows - 1) + (flat ? 6 : 10)}px`); page.append(about); let shown = null;
   const tell = (name, line, red = '') => { const w = name && new Word(name, { face: 'small', size: flat || tight ? 25 : 29, width: W, seed: name.length + 2, worn: 0.2 }).set(1, 1.15), s = new Say(line, red ? 'red' : ''); if (w) w.sheet.canvas.style.margin = '0 auto'; about.replaceChildren(...(w ? [w.el] : []), s.el); s.set(1); shown = s; };
   // ---- the gauge, and the seals under it
-  const line = make('gauge5', `left:${X}px;width:${flat ? W - 190 : W}px;bottom:${flat ? low + 44 : low + press + (tight ? 6 : 14) + gaugeH - 8}px`), full = make('fill'), says2 = make('needs', `left:${X}px;width:${flat ? W - 190 : W}px;bottom:${low + (flat ? Math.max(press, gaugeH) : press + (tight ? 6 : 14) + gaugeH) + 2}px;height:${tells}px`); line.append(full); page.append(says2); let seals = [];
+  const line = make('gauge5', `left:${X}px;width:${flat ? W - pw - 14 : W}px;bottom:${flat ? low + 44 : low + press + (tight ? 6 : 14) + gaugeH - 8}px`), full = make('fill'), says2 = make('needs', `left:${X}px;width:${flat ? W - pw - 14 : W}px;bottom:${low + (flat ? Math.max(press, gaugeH) : press + (tight ? 6 : 14) + gaugeH) + 2}px;height:${tells}px`); line.append(full); page.append(says2); let seals = [];
   if (word) {
     page.append(line); for (let i = 1; i <= FULL; i++) { const n = make('notch', `left:${(i / FULL) * 100}%`); line.append(n); }
     const L = parseFloat(line.style.width), one = L / oaths.length, size = Math.min(one - 6, gaugeH - 16); seals = await Promise.all(oaths.map(async (id, i) => {
@@ -72,8 +73,8 @@ async function stands(ui, el, { bank, oaths, all, taken, sworn, turned, gone }) 
     sworn.add(q.id); tell(t.name, t.line); ui.sound('ui_confirm', { gain: 0.5, rate: 0.7 }); ui.buzz([14, 30, 22]); refresh();
   }
   let answer, out = false; const done = new Promise((ok) => { answer = ok; }), was = el.onclose; el.onclose = () => { was?.(); answer(null); };
-  const leave = plate(ui, T.leave, () => { if (out) return; if (wants()) { ui.sound('ui_tick', { gain: 0.4, rate: 0.5 }); ui.buzz(8); for (const q of seals) if (!sworn.has(q.id)) q.v = Math.max(q.v, 1.1); return; } answer('goes'); }, { how: 'goes', main: true, wide: flat ? 176 : Math.min(230, W), size: 30 }), foot = make('ways3', flat ? `left:auto;right:${ui.vw - X - W}px;bottom:${low}px` : `bottom:${low}px`); foot.append(leave); page.append(foot);
-  tell(null, bank > 0 || word ? T.touch : T.first); refresh();
+  const leave = plate(ui, ahead ? texts.PERSONA.keep : T.leave, () => { if (out) return; if (wants()) { ui.sound('ui_tick', { gain: 0.4, rate: 0.5 }); ui.buzz(8); for (const q of seals) if (!sworn.has(q.id)) q.v = Math.max(q.v, 1.1); return; } answer('goes'); }, { how: 'goes', main: true, wide: ahead ? (flat ? 126 : Math.min(168, (W - 10) / 2)) : flat ? 176 : Math.min(230, W), size: ahead ? 28 : 30 }), foot = make('ways3', flat ? `left:auto;right:${ui.vw - X - W}px;bottom:${low}px` : `bottom:${low}px`); if (ahead) foot.append(plate(ui, texts.DAILY.back, () => { if (!out) answer('back'); }, { how: 'back', wide: flat ? 126 : Math.min(168, (W - 10) / 2) })); foot.append(leave); page.append(foot);
+  tell(null, bank > 0 || word ? (ahead ? T.ahead : T.touch) : T.first); refresh();
   // ---- the light comes up on her, and goes from one to the next
   let t = turned ? 9 : 0, at = -1; if (!turned) { ui.audio?.stuff?.('halo', { dur: 3.4, gain: 0.16, rate: 0.7 }); ui.audio?.play?.('light_in', { gain: 0.3, rate: 0.6 }); }
   const stop = clock.add((dt) => {
@@ -81,8 +82,8 @@ async function stands(ui, el, { bank, oaths, all, taken, sworn, turned, gone }) 
     cells.forEach((c, i) => { const to = (taken.has(c.id) ? SHARE.had : !c.open ? SHARE.shut : c.g.price > pays() ? SHARE.dear : SHARE.free) + (c.on || at === i ? 0.2 : 0), a = out ? 0 : soft(clamp((t - 0.35 - i * EACH) / 0.35)); c.v += (to * a - c.v) * (ui.still ? 1 : Math.min(1, dt * 9)); c.p.set(c.v); c.b.style.setProperty('--k', a.toFixed(2)); });
     for (const q of seals) { const to = out ? 0 : (sworn.has(q.id) ? SWORN : DULL) + (q.on ? 0.25 : 0); q.v += (to * clamp((t - 0.6) / 0.4) - q.v) * (ui.still ? 1 : Math.min(1, dt * 9)); q.s.set(q.v); }
   });
-  const go = (n) => { at = (at + n + cells.length) % cells.length; tell(T[cells[at].id].name, T[cells[at].id].line); }; el.keys = { left: () => go(-1), right: () => go(1), up: () => go(-cols), down: () => go(cols), ok: () => (at >= 0 ? touches(cells[at]) : leave.click()), no: () => { at = -1; } }; el.refit = () => { if (!out) answer('again'); };
-  const how = await done; el.keys = null; el.onclose = was; if (how !== 'goes') { stop(); page.remove(); return how; }
+  const go = (n) => { at = (at + n + cells.length) % cells.length; tell(T[cells[at].id].name, T[cells[at].id].line); }; el.keys = { left: () => go(-1), right: () => go(1), up: () => go(-cols), down: () => go(cols), ok: () => (at >= 0 ? touches(cells[at]) : leave.click()), no: () => { if (ahead && !out) answer('back'); at = -1; } }; el.refit = () => { if (!out) answer('again'); };
+  const how = await done; el.keys = null; el.onclose = was; if (how !== 'goes' || ahead) { if (how !== 'again') { ui.sound(how === 'goes' ? 'ui_confirm' : 'ui_tick', { gain: 0.5 }); page.style.pointerEvents = 'none'; out = true; await clock.run(ui.still ? 0.02 : 0.25, (k) => { el.style.opacity = 1 - k; }); } stop(); page.remove(); return how; }
   // What he has not asked for goes out first, and she goes last.
   out = true; el.refit = null; page.style.pointerEvents = 'none'; ui.sound('ui_confirm', { gain: 0.6 }); ui.buzz([10, 40, 22]); ui.audio?.play?.('light_out', { gain: 0.4, rate: 0.7 });
   await clock.run(ui.still ? 0.05 : GOES, (v) => { const e = soft(v); lady.set(0.86 + 0.5 * Math.sin(Math.PI * Math.min(1, v * 1.2)) * (1 - e) - 0.86 * soft(clamp(v * 1.6 - 0.6))); purse.set(1 - e); about.style.opacity = says2.style.opacity = foot.style.opacity = line.style.opacity = 1 - e; }); stop(); return how;

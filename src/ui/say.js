@@ -1,3 +1,4 @@
+import { hands } from '../data/hands.js';
 import { grid, maskInk } from './press.js';
 
 // The size, in css px, at which one pixel of the blackletter is so many whole pixels of the screen, the nearest to what is wished: its letters are only sharp there.
@@ -8,7 +9,7 @@ const EM = 21, WISH = 24; export const sharp = (wish) => (EM * Math.max(1, Math.
 export class Say {
   constructor(text = '', cls = '', { size = WISH } = {}) { this.el = document.createElement('p'); this.el.className = 'ink ' + cls; this.v = 0; if (/\bgothic\b/.test(cls)) this.el.style.fontSize = `${sharp(size)}px`; this.write(text); }
   write(text) {
-    this.text = text; this.el.textContent = ''; this.words = [];
+    text = hands(text); this.text = text; this.el.textContent = ''; this.words = [];
     // Non-breaking before high punctuation, so that no line starts with it.
     text.replace(/ ([?!;:%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' ').forEach((w, i, a) => { const s = document.createElement('span'); s.textContent = w; this.el.append(s); if (i < a.length - 1) this.el.append(' '); this.words.push(s); });
     this.set(this.v); return this;

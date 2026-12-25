@@ -1,7 +1,8 @@
 import * as texts from './data/texts.js';
 import { Cloud } from './game/cloud.js';
 import { Profile, profile } from './game/profile.js';
-import { loadMeta, saveMeta, setSetting } from './game/meta.js';
+import { Roads } from './game/roads.js';
+import { LOUD, loadMeta, saveMeta, setSetting } from './game/meta.js';
 import { AudioBox } from './audio/audio.js';
 import { UI } from './ui/ui.js';
 import { readies } from './ui/title.js';
@@ -104,14 +105,16 @@ async function company(ui, game) {
 
 async function boot() {
   window.fetch = patient(); eye?.half(0, 0.6); after(Math.max(0, LONG - performance.now())).then(() => { eye?.half(0, 1); eye?.half(1, 1); });
-  const meta = loadMeta(), own = texts.speak(q.get('lang') || meta.settings.tongue || texts.spoken(navigator.languages)), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound });
+  const meta = loadMeta(), own = texts.speak(q.get('lang') || meta.settings.tongue || texts.spoken(navigator.languages)), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound, loud: meta.settings.loud / LOUD, music: meta.settings.music / LOUD });
   ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
-  ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile)); after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node')) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
+  ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile)); ui.roads = new Roads(cloud, profile); ui.version = __VERSION__; after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node')) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
   document.documentElement.lang = own; document.getElementById('sorry').textContent = texts.UI.refuses;
   const ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
-  if (door) ui.stone = eye?.gone; failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { const asks = cloud.asks && cloud.ready().then(() => true, () => false); await met; await eye?.gone; if (window.GAME?.run.life) return; if (asks && (await Promise.race([asks, after(3000)]))) { await ui.gate(); if (window.GAME?.run.life) return; } 
+  if (door) ui.stone = eye?.gone; failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { const guest = /[#&]j=/.test(location.hash), asks = !guest && cloud.asks && cloud.ready().then(() => true, () => false); await met; await eye?.gone; if (window.GAME?.run.life) return; if (asks && (await Promise.race([asks, after(3000)]))) { await ui.gate(); if (window.GAME?.run.life) return; }
+    if (!guest && ui.roads.signed && !ui.roads.named) { await ui.persona(); if (window.GAME?.run.life) return; }          // what the others will read of him (ui/persona.js): once, right after his account. Whoever has been invited is not kept waiting
     const offers = ui.party ? ui.party.offers : left, how = await ui.title({ ready: failed, kept: offers ? () => (left.party && ui.party ? (ui.party.party.returns(left), true) : false) : null }); if (window.GAME?.run.life) return;
     if (offers && how === 'back' && !(await failed)) { (await ready).run.comesBack(left); return; }
+    if (how?.day && !(await failed)) { const { run } = await ready; run.co.run(run.again(how)); return; }
   }          // life: the first of them has begun, and the game knows what to do
   if (await failed) { ui.close(); document.getElementById('sorry').style.display = 'flex'; return; }
   (await ready).run.open();

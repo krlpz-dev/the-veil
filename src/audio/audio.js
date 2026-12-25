@@ -29,13 +29,13 @@ const FAMILY = [
 // and a head that falls drove the limiter so hard that the whole night sank with it.
 const TRIM = { ui_tick: 2.4, swing_sword: 1.6, swing_light: 1.5, clang: 1.35, hit_crit: 0.85, sever: 0.85, abom_roar: 0.75, abom_death: 0.85, void_bolt: 0.8 };
 const family = (g) => { for (const f of FAMILY) if (f[0].test(g)) return f; return [null, 0, 3, 2]; };
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), share = (v) => clamp(v, 0, 1) ** 1.8;          // half of the way is heard as half as loud
 const SAMPLES = { hum: 16000, counts: 16000, murmur: 16000, mass: 16000, grace: 22050 };                                                   // how many a second, where nothing is high: half the work
 const heard = (d) => (d > 4 ? 1 / (1 + (d - 4) * 0.2 + (d - 4) ** 2 * 0.02) : 1); // what is left of a sound at d metres
 
 export class AudioBox {
-  constructor(base = 'assets/audio/', { muted = false, context = null } = {}) {
-    this.base = base; this.muted = !!muted; this.ctx = null; this.given = context;
+  constructor(base = 'assets/audio/', { muted = false, context = null, loud = 1, music = 1 } = {}) {
+    this.level = { loud, music }; this.base = base; this.muted = !!muted; this.ctx = null; this.given = context;
     this.sprite = null; this.table = null; this.loopTable = null; this.groups = new Map(); this.shift = 0;
     this.buffers = new Map(); this.bytes = new Map(); this.running = new Map(); this.voices = []; this.last = new Map(); this.stamp = new Map();
     this.wanted = null; this.tune = null; this.dying = 0; this.uses = 0; this.kept = new Map(); this.shutTo = 0;
@@ -97,7 +97,7 @@ export class AudioBox {
       this.master = gain(this.muted ? 0 : MASTER, this.comp);
       this.hushGain = gain(1, this.master);
       this.low = c.createBiquadFilter(); this.low.type = 'lowpass'; this.low.frequency.value = 20000; this.low.Q.value = 0.4; this.low.connect(this.hushGain);
-      this.sfx = gain(1, this.low); this.far = c.createBiquadFilter(); this.far.type = 'lowpass'; this.far.frequency.value = 20000; this.far.Q.value = 0.3; this.under = gain(1, this.low); this.farGain = gain(1, this.under); this.far.connect(this.farGain); this.bed = gain(1, this.far); this.inside = gain(1, this.hushGain);
+      this.sfx = gain(share(this.level.loud), this.low); this.far = c.createBiquadFilter(); this.far.type = 'lowpass'; this.far.frequency.value = 20000; this.far.Q.value = 0.3; this.under = gain(1, this.low); this.farGain = gain(1, this.under); this.far.connect(this.farGain); this.bed = gain(1, this.far); this.inside = gain(share(this.level.loud), this.hushGain); this.around = gain(share(this.level.loud), this.bed); this.tunes = gain(share(this.level.music), this.bed); this.songs = gain(share(this.level.music), this.master);
       for (let i = 0; i < VOICES; i++) {
         const out = gain(0, null), pan = c.createStereoPanner ? c.createStereoPanner() : null, far = c.createBiquadFilter();
         far.type = 'lowpass'; far.frequency.value = 20000;
@@ -130,6 +130,9 @@ export class AudioBox {
     });
     window.addEventListener('pageshow', wake);
   }
+
+  // How loud he wants it, 0..1: what one hears of the world, and the music.
+  levels({ loud = this.level.loud, music = this.level.music } = {}) { this.level = { loud, music }; if (!this.ctx) return; for (const g of [this.sfx, this.inside, this.around]) this.ramp(g.gain, share(loud), 0.05); for (const g of [this.tunes, this.songs]) this.ramp(g.gain, share(music), 0.05); }
 
   // Sound on or off (settings).
   get on() { return !this.muted; }
@@ -239,7 +242,7 @@ export class AudioBox {
     this.buffer(name).then((buf) => {
       if (this.running.get(name) !== slot || !buf || !this.ctx) return;
       const w = slot.waiting; slot.waiting = null;
-      this.emit(slot, L, buf, w.inside ? this.inside : this.bed, w.gain, w.fade, w.rate, this.ctx.currentTime);
+      this.emit(slot, L, buf, w.inside ? this.inside : this.around, w.gain, w.fade, w.rate, this.ctx.currentTime);
     });
   }
 
@@ -293,7 +296,7 @@ export class AudioBox {
       if (!kind) { this.tune = null; return; }
       const t = { kind }; this.tune = t;
       // Bars start at once, on the skin. The drone comes from nowhere.
-      this.emit(t, L, buf, this.bed, 1, BAR[kind] ? 0.03 : Math.max(2, fade * 1.6), 1, BAR[kind] ? at : now);
+      this.emit(t, L, buf, this.tunes, 1, BAR[kind] ? 0.03 : Math.max(2, fade * 1.6), 1, BAR[kind] ? at : now);
     };
     if (!kind) { swap(null, null); return; }
     const L = this.loopTable['music_' + kind]; if (!L) return;
@@ -313,7 +316,7 @@ export class AudioBox {
   }
   sing() {
     const s = this.song; if (!s || s.on || s.asks || this.muted) return; this.start(); const c = this.ctx; if (!c) return; s.asks = true;
-    try { if (!s.g) { const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(s.el).connect(g); g.connect(this.master); s.g = g; } if (c.state !== 'running') c.resume?.()?.catch?.(() => {}); } catch (e) { this.warn(e); }
+    try { if (!s.g) { const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(s.el).connect(g); g.connect(this.songs); s.g = g; } if (c.state !== 'running') c.resume?.()?.catch?.(() => {}); } catch (e) { this.warn(e); }
     s.el.play().then(() => { s.asks = false; if (this.song !== s) return; s.on = true; if (s.g) this.ramp(s.g.gain, s.gain, s.fade); this.ramp(this.under.gain, 0.3, s.fade); }, (e) => { s.asks = false; if (e?.name === 'NotSupportedError') s.bad = true; });
   }
   // Nobody listens: it waits where it is.

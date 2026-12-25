@@ -10,6 +10,8 @@
 //                two short touches at the same place: black magic, said when the second one leaves (one that becomes a line is a blow)
 //   mouse        a drag anywhere is a line, the other button parries.   keys: arrows, WASD or ZQSD, Space dodges, F parries, J strikes, 1 2 3 use what is in the quick places, E calls black magic, 4 5 6 choose which, R runs
 //
+//   Whoever is left-handed has the two halves the other way round.
+//
 //   anywhere     a short touch that said nothing else is a touch of the thing itself, there on the glass
 //
 //   input.move           {x, y}, length 0..1, y > 0 is up the screen
@@ -64,7 +66,8 @@ class Touch {
 const G = { x: 0, y: 0 };
 
 export class Input {
-  constructor(el, { ring = true, clock = null } = {}) {
+  constructor(el, { ring = true, clock = null, lefty = () => false } = {}) {
+    this.lefty = lefty; // () => true when he holds his weapon in the other hand: the glass is the same, seen in a mirror
     this.el = el; this.move = { x: 0, y: 0 };
     this.on = true; this.runs = false; this.pushed = 0; this.steered = 0; this.queue = []; this.stick = null; this.serial = 0; this.unit = 1;
     this.touches = Array.from({ length: 6 }, () => new Touch());
@@ -121,16 +124,18 @@ export class Input {
 
   say(type, p, x = 0, y = 0, len = 0, id = 0) {
     if (this.queue.length > 32) this.queue.shift();
-    this.queue.push({ type, x, y, len, px: p ? p.x : this.w * 0.72, py: p ? p.y : this.h * 0.62, id });
+    this.queue.push({ type, x, y, len, px: p ? p.x : this.across(this.w * 0.72), py: p ? p.y : this.h * 0.62, id });
   }
 
   call(n = 0) { this.say('cast', null, n); this.queue[this.queue.length - 1].px = 0; }            // without a finger
 
+  // The same place for the other hand.
+  across(x) { return this.lefty() ? this.w - x : x; }
   // Which hand is this? The right one draws, also when it begins the way back a little left of the middle.
   draws(x, y, t) {
-    if (x >= this.w * 0.5) return true;
-    if (x < this.w * 0.2) return false;
-    return (this.stick && this.stick.x < x - 40) || (t - this.end.t < 900 && Math.hypot(x - this.end.x, y - this.end.y) < 64 * this.unit);
+    const a = this.across(x); if (a >= this.w * 0.5) return true;
+    if (a < this.w * 0.2) return false;
+    return (this.stick && this.across(this.stick.x) < a - 40) || (t - this.end.t < 900 && Math.hypot(x - this.end.x, y - this.end.y) < 64 * this.unit);
   }
 
   down(id, x, y, t, mouse = false, size = 0) {
@@ -138,7 +143,7 @@ export class Input {
     if (!p) return;
     p.start(id, x, y, t);
     this.say('any', p);
-    if (size > 130) { p.mode = IDLE; p.x0 = this.w; return; }                       // a palm
+    if (size > 130) { p.mode = IDLE; p.x0 = this.across(this.w); return; }                       // a palm
     if (mouse || this.draws(x, y, t)) {
       for (const q of this.touches) if (q !== p && q.id !== null && q.mode > STICK && q.mode < IDLE) { if (q.mode === LOAD) this.say('lower', q); else if (q.mode === LINE) this.cut(q); q.mode = IDLE; }      // the last finger that lands is the one that draws
       const f = this.first; p.twice = t - f.t < TWICE && Math.hypot(x - f.x, y - f.y) < NEAR * this.unit; f.t = -1e9; p.mode = NEW; return;
@@ -156,7 +161,7 @@ export class Input {
     if (Math.hypot(x - p.x, y - p.y) > 1.5) p.moved = t;
     p.push(x, y, t);
     if (p.mode === IDLE) {                                                          // unless it leads better than the one that has the stick
-      const s = this.stick; if (p.x0 >= this.w * 0.5 || p.most < START || (s && t - s.moved < 260)) return;
+      const s = this.stick; if (this.across(p.x0) >= this.w * 0.5 || p.most < START || (s && t - s.moved < 260)) return;
       if (s) s.mode = IDLE; this.stick = p; p.mode = STICK; this.pushed = 0; p.t0 -= 1e4; p.bx = x; p.by = y; return;
     }
     if (p.mode < NEW) return;
@@ -210,7 +215,7 @@ export class Input {
     if (p) {
       let dx = p.x - p.bx, dy = p.y - p.by; const d = Math.hypot(dx, dy);
       if (d > RADIUS) { this.pushed += d - RADIUS; if (this.pushed > PUSH || this.against(p, now)) this.runs = true; p.bx = p.x - (dx / d) * RADIUS; p.by = p.y - (dy / d) * RADIUS; }
-      if (dx < 0 && p.bx < RADIUS) dx *= RADIUS / Math.max(p.bx, 18);                 // born against the edge: the glass that is left is worth the whole way
+      const out = this.lefty() ? 1 : -1, glass = this.across(p.bx); if (dx * out > 0 && glass < RADIUS) dx *= RADIUS / Math.max(glass, 18);                 // born against the edge: the glass that is left is worth the whole way
       const l = Math.hypot(dx, dy), v = l < 1e-3 ? 0 : Math.max(0, Math.min(1, l / RADIUS) - DEAD) / (1 - DEAD) / l;
       m.x = dx * v; m.y = -dy * v;
     } else if (k.size && (k.has('up') || k.has('down') || k.has('left') || k.has('right'))) {
@@ -225,7 +230,7 @@ export class Input {
   }
 
   // There is no glass left that way, and it came there quickly.
-  against(p, t) { const out = p.x < EDGE ? -1 : p.y > this.h - EDGE ? 1 : 0; return !!out && p.since(t, 250) > PUSH && (out < 0 ? -G.x > Math.abs(G.y) : -G.y > Math.abs(G.x)); }
+  against(p, t) { const side = this.lefty() ? 1 : -1, out = this.across(p.x) < EDGE ? -1 : p.y > this.h - EDGE ? 1 : 0; return !!out && p.since(t, 250) > PUSH && (out < 0 ? G.x * side > Math.abs(G.y) : -G.y > Math.abs(G.x)); }
 
   // Left stick walks, right stick thrown draws, a trigger held loads. A or B dodge, X or a shoulder parry, Y calls black magic, the left stick pressed runs.
   readPad(t) {

@@ -6770,7 +6770,7 @@
     "feats": "Deeds",
     "contents": "Contents",
     "nameless": "Nameless",
-    "rename": "Change name",
+    "rename": "Change",
     "unknown": "Blackened page",
     "open": "Open the grimoire",
     "shut": "Close",
@@ -7663,6 +7663,7 @@
     "asks": "Swear {n} more oath",
     "asks_n": "Swear {n} more oaths",
     "touch": "Touch a grace, or leave with nothing.",
+    "ahead": "Touch a grace for your next life.",
     "dear": "You are {n} glimmers short.",
     "roof": "Kill the dead knight to ask for more.",
     "full": "The gauge is full.",
@@ -7792,5 +7793,19 @@
     "short": "It takes at least two letters.",
     "waits": "You must first have seen this scene in the game.",
     "face": "Profile picture"
+  },
+  "MENU": {
+    "title": "Menu",
+    "sound": "Sound",
+    "music": "Music",
+    "vibration": "Vibration",
+    "on": "Yes",
+    "off": "No",
+    "hand": "Hand",
+    "right": "Right-handed",
+    "left": "Left-handed",
+    "tongue": "Language",
+    "me": "Name and profile picture",
+    "version": "Version"
   }
 }

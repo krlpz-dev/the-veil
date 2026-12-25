@@ -16,6 +16,7 @@ export const KEY = 'the-veil';
 export const VERSION = 1;
 export const HINT_KEYS = ['move', 'trace', 'back', 'parry', 'swipe', 'hold', 'use', 'search', 'tool', 'wound', 'cast', 'rift', 'fire', 'run'];                          // what the hand has to learn. The first saves knew other words: only the first one still means the same thing
 
+export const LOUD = 10, LEVELS = ['loud', 'music'];          // how loud it can be, and what has a level of its own
 export function freshMeta() {
   return {
     v: VERSION,
@@ -37,10 +38,11 @@ export function freshMeta() {
     road: { ...ROAD },   // how far he has walked in all his lives, and when the next rare thing may come (src/data/seldom.js). null in a save from before that: game.js asks his grimoire
     pawn: null,          // what somebody has left behind the grille of the town, and what was lent on it: { kind, id, left, lent } (src/game/pawn.js)
     hints: {},           // hints already given: { move: true... }
-    settings: { sound: true, vibration: true, tongue: null },          // tongue: 'en' or 'fr', once he has chosen it. null: the one of his phone
+    settings: { sound: true, vibration: true, left: false, loud: LOUD, music: LOUD, tongue: null },          // left: the other hand draws. loud, music: 0..LOUD. tongue: 'en' or 'fr', once he has chosen it. null: the one of his phone
   };
 }
 
+const level = (v) => Math.max(0, Math.min(LOUD, Math.round(+v || 0)));
 const int = (v, d = 0) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : d);
 const isWeapon = (id) => typeof id === 'string' && Object.hasOwn(WEAPONS, id);
 const ids = (a, all) => (Array.isArray(a) ? [...new Set(a.filter((x) => typeof x === 'string' && Object.hasOwn(all, x)))] : []);
@@ -55,7 +57,7 @@ export function cleanMeta(raw) {
   m.pawn = cleanPawn(raw.pawn); m.last = cleanLast(raw.last, m.deaths); m.older = (Array.isArray(raw.older) ? raw.older : []).map((l) => cleanLast(l, m.deaths)).filter(Boolean).slice(0, KEPT); m.got = int(raw.got); if (raw.leaves && typeof raw.leaves === 'object') m.leaves = { n: Math.min(12, int(raw.leaves.n)), at: int(raw.leaves.at) }; m.views = ids(raw.views, VIEWS); m.road = raw.road && typeof raw.road === 'object' ? { n: int(raw.road.n), meet: int(raw.road.meet), view: int(raw.road.view), met: ids(raw.road.met, MEETS), lives: Object.fromEntries(Object.entries(raw.road.lives && typeof raw.road.lives === 'object' ? raw.road.lives : {}).filter(([k, v]) => /^[a-z][\w.]{0,47}$/i.test(k) && Number.isInteger(v) && v >= 0)) } : m.runs > 0 ? null : m.road;
   if (raw.heard && typeof raw.heard === 'object') for (const k of Object.keys(m.heard)) m.heard[k] = int(raw.heard[k]);
   if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true;
-  if (raw.settings && typeof raw.settings === 'object') for (const k of ['sound', 'vibration']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k];
+  if (raw.settings && typeof raw.settings === 'object') { for (const k of ['sound', 'vibration', 'left']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k]; for (const k of LEVELS) if (Number.isFinite(raw.settings[k])) m.settings[k] = level(raw.settings[k]); }
   if (raw.settings && Object.hasOwn(TONGUES, raw.settings.tongue)) m.settings.tongue = raw.settings.tongue;
   return m;
 }
@@ -119,7 +121,7 @@ export const rests = (m) => way(m, (r) => ({ view: nextView(r.n, (m.views || [])
 // The night has shown him this one.
 export const sees = (m, id) => keeps({ ...m, views: [...(m.views || []).filter((q) => q !== id), id] }, 'view.' + id);
 export const hintDone = (m, key) => (m.hints[key] ? m : { ...m, hints: { ...m.hints, [key]: true } });
-export const setSetting = (m, key, value) => ({ ...m, settings: { ...m.settings, [key]: key === 'tongue' ? value : !!value } });
+export const setSetting = (m, key, value) => ({ ...m, settings: { ...m.settings, [key]: key === 'tongue' ? value : LEVELS.includes(key) ? level(value) : !!value } });
 
 // ---------------------------------------------------------------- storage
 function box() { try { return globalThis.localStorage ?? null; } catch { return null; } }

@@ -72,12 +72,12 @@ export class PartyView {
   get link() { return `${this.page()}#j=${this.party.code}`; }
 
   // ---- at the door ----------------------------------------------------------------------------------------------------
-  // el: the screen. o.call: the word that is asked for, hidden while it is not for him to say.
-  mount(el, { call = null, other = null } = {}) {
-    this.other = other; const { ui } = this, box = document.createElement('div'); this.el = el; this.call = call; this.box = box; this.shown = [false, false, false]; box.className = 'party'; box.style.cssText = 'position:absolute;right:calc(10px + var(--r));bottom:calc(8px + var(--b));width:64px;z-index:2';
+  // el: the screen. o.lines: what he can do there, each by its name (title.js), hidden while it is not for him to say. o.at(): css px, where the first of them is.
+  mount(el, { lines = {}, at = () => this.ui.vh * 0.86 } = {}) {
+    this.lines = lines; this.at = at; const { ui } = this, box = document.createElement('div'); this.el = el; this.box = box; this.shown = [false, false, false]; box.className = 'party'; box.style.cssText = 'position:absolute;right:calc(10px + var(--r));bottom:calc(8px + var(--b));width:64px;z-index:2';
     const row = document.createElement('div'); row.style.cssText = 'display:flex;justify-content:space-between;height:92px;opacity:0'; this.row = row; this.knives = [1, 2].map((s) => { const c = document.createElement('div'), k = new Knife(), name = new Word(this.words.seats[s], { size: 21, width: 40, worn: 0.2, seed: 3 + s }); c.style.cssText = 'width:32px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px'; k.canvas.style.display = 'block'; c.append(k.canvas, name.el); row.append(c); return { c, k, name, s }; });
     const b = document.createElement('button'), icon = (this.icon = new Icon(HOODS)); b.type = 'button'; b.className = 'icon'; b.style.position = 'static'; b.setAttribute('aria-label', this.words.invite); b.append(icon.canvas); b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onlit = (on) => icon.set(on ? 1.3 : 0.85); icon.set(0); ui.tap(b, () => this.invite()); box.append(row, b); el.append(box);
-    this.line = document.createElement('div'); this.line.style.cssText = `position:absolute;left:0;right:0;text-align:center;pointer-events:none;transform:translateY(-50%);top:${call?.style.top || '86%'}`; el.append(this.line);
+    this.line = document.createElement('div'); this.line.style.cssText = `position:absolute;left:0;right:0;text-align:center;pointer-events:none;transform:translateY(-50%);top:${at()}px`; el.append(this.line);
     // While he waits, a touch anywhere else is not for the eye.
     this.veil = document.createElement('div'); this.veil.style.cssText = 'position:absolute;inset:0;display:none'; el.insertBefore(this.veil, box);
     ui.clock.run(0.6, (k) => icon.set(0.85 * k), { delay: 1.7 }); this.refresh(true);
@@ -105,13 +105,13 @@ export class PartyView {
   }
   // He can only wait for the first of them. When nobody answers, or when there is no place for him, the eye is his again.
   // There is a life he can go back to, and it is for him to say: they are in the middle of it, or have not answered yet. Those who wait at the door for a new one do not leave him that choice.
-  get chooses() { const p = this.party; return !!this.other && !p.lives && (p.state === 'seeking' || (p.state === 'seated' && !p.first && p.running)); }
+  get chooses() { const p = this.party; return !!this.lines?.back && !p.lives && (p.state === 'seeking' || (p.state === 'seated' && !p.first && p.running)); }
   get waits() { const p = this.party; if (this.chooses) return false; return !!p.lives || (p.state === 'seeking' && !p.trouble) || (p.state === 'seated' && !p.first); }
   refresh(quick) {
     if (!this.there) return; this.icon.canvas.parentElement.setAttribute('aria-label', this.words.invite); const { party, ui } = this, open = party.state !== 'alone', text = this.message; this.row.style.transition = quick ? '' : 'opacity .5s'; this.row.style.opacity = open ? 1 : 0;
     for (const n of this.knives) { const on = !!party.seats[n.s]; if (on && !this.shown[n.s] && quick) this.shown[n.s] = true; if (!on) this.shown[n.s] = false; if (!on || this.shown[n.s]) { n.k.set({ gain: on ? 1 : 0.8, empty: !on }); n.name.set(1, on ? 1.1 : 0.45); } }
-    const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; for (const b of [this.call, this.other]) if (b) b.style.visibility = waits || (b === this.call && this.other && party.state === 'open' && party.others.length) ? 'hidden' : '';          // somebody has come for another life
-    if (text !== this.told) { this.told = text; this.line.replaceChildren(); if (text) { const word = new Word(text, { size: 23, width: Math.min(ui.vw - 176, 330), worn: 0.25 }); this.line.append(word.el); ui.clock.run(0.6, (k) => word.set(k)); } } this.line.style.top = waits ? this.call?.style.top || '86%' : `calc(${this.call?.style.top || '86%'} - 62px)`;
+    const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; const others = party.others.length > 0; for (const [id, b] of Object.entries(this.lines)) b.style.visibility = waits || (id === 'back' && party.state === 'open' && others) || (id === 'day' && others) ? 'hidden' : '';          // somebody has come for another life; and one is alone on the path of the day
+    if (text !== this.told) { this.told = text; this.line.replaceChildren(); if (text) { const word = new Word(text, { size: 23, width: Math.min(ui.vw - 176, 330), worn: 0.25 }); this.line.append(word.el); ui.clock.run(0.6, (k) => word.set(k)); } } this.line.style.top = `${this.at() + (waits ? ui.vh * 0.1 : -30)}px`;
   }
   // Somebody has come in: his knife falls, and goes into the stone.
   falls(seat) {

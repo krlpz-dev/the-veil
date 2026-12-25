@@ -17,11 +17,13 @@ export class Powers {
   constructor(ui) {
     this.ui = ui; this.all = []; this.key = ''; this.v = 0; this.up = 0; this.shown = 0; this.full = 0; this.rank = null; this.level = 0; this.fresh = 0;
     const el = (this.el = document.createElement('div')); el.className = 'at'; el.style.cssText = 'inset:0;pointer-events:none'; ui.root.insertBefore(el, ui.turn);
-    const row = (this.row = document.createElement('div')); row.className = 'at'; row.style.cssText = `right:calc(12px + var(--r));bottom:calc(9vh + var(--b));width:${R * 2 * grid.dot}px;opacity:0`;
-    const mark = (this.mark = document.createElement('div')); mark.className = 'at rise'; mark.style.cssText = 'left:calc(18px + var(--l));top:calc(20px + var(--t));opacity:0'; mark.setAttribute('role', 'status');
+    const row = (this.row = document.createElement('div')); row.className = 'at'; row.style.cssText = `bottom:calc(9vh + var(--b));width:${R * 2 * grid.dot}px;opacity:0`;
+    const mark = (this.mark = document.createElement('div')); mark.className = 'at rise'; mark.style.cssText = 'top:calc(20px + var(--t));opacity:0'; mark.setAttribute('role', 'status');
     const bar = (this.bar = document.createElement('div')); bar.className = 'at gain'; bar.style.cssText = 'top:calc(28px + var(--t));opacity:0'; el.append(row, mark, bar);
-    ui.clock.add((dt) => { this.step(dt); });
+    this.sides(); ui.clock.add((dt) => { this.step(dt); });
   }
+  // Which side each of them is on: his cards under the thumb that draws, his level on the other side.
+  sides() { const { row, mark, bar, ui: { lefty } } = this, at = (e, right, css) => { e.style.left = e.style.right = ''; e.style[right ? 'right' : 'left'] = css; }; at(row, !lefty, `calc(12px + var(--${lefty ? 'l' : 'r'}))`); at(mark, lefty, `calc(18px + var(--${lefty ? 'r' : 'l'}))`); at(bar, lefty, ''); bar.classList.toggle('other', lefty); }
   get here() { const { ui } = this; return !!ui.who?.growth && !!ui.who.here && !ui.screen && ui.started && !ui.pause; }
 
   learn(path, rank = 0) {
@@ -42,7 +44,7 @@ export class Powers {
     // ---- a level is owed
     const owed = here && g.owed > 0; if (owed && !this.was) { this.fresh = 1; this.badge(g.owed); this.name(ui.texts.LEVEL.up); this.shown = 4; } else if (owed && this.count !== g.owed) this.badge(g.owed); this.was = g.owed > 0; this.fresh = Math.max(0, this.fresh - dt * 0.6);
     this.up += ((owed ? 1 : 0) - this.up) * Math.min(1, dt * 8); const m = this.mark.style; m.opacity = this.up.toFixed(2); m.setProperty('--k', (this.up * (0.62 + 0.3 * Math.sin(ui.clock.t * 1.7))).toFixed(3)); m.transform = ui.still || !this.fresh ? '' : `scale(${(1 + 0.35 * this.fresh ** 2).toFixed(3)})`;
-    this.bar.style.left = `calc(${Math.round(20 + 58 * this.up)}px + var(--l))`;
+    const { lefty } = ui; this.bar.style[lefty ? 'right' : 'left'] = `calc(${Math.round(20 + 58 * this.up)}px + var(--${lefty ? 'r' : 'l'}))`;
   }
 
   fill() {
@@ -56,7 +58,7 @@ export class Powers {
 
   // ---- the shortcuts
   lay(ids) {
-    for (const p of this.all) p.s.canvas.remove(); this.all = ids.map((id, i) => { const s = new Sheet(R * 2, R * 2), p = { id, i, s, left: 0, flash: 1, no: 0, was: '' }; const [a, b] = this.steps(i); s.canvas.style.cssText += `;position:absolute;right:${a}px;bottom:${b}px`; this.row.append(s.canvas); (BORNE[id] ? image(`${this.ui.base}ui/plate_${BORNE[id]}.webp`) : artOf(this.ui, id)).then((img) => { if (img) { p.ink = inks(img, R * 2, R * 2, 3, BORNE[id] ? 0.42 : 0.35); p.was = ''; } }); return p; });
+    for (const p of this.all) p.s.canvas.remove(); this.all = ids.map((id, i) => { const s = new Sheet(R * 2, R * 2), p = { id, i, s, left: 0, flash: 1, no: 0, was: '' }; const [a, b] = this.steps(i); s.canvas.style.cssText += `;position:absolute;${this.ui.lefty ? 'left' : 'right'}:${a}px;bottom:${b}px`; this.row.append(s.canvas); (BORNE[id] ? image(`${this.ui.base}ui/plate_${BORNE[id]}.webp`) : artOf(this.ui, id)).then((img) => { if (img) { p.ink = inks(img, R * 2, R * 2, 3, BORNE[id] ? 0.42 : 0.35); p.was = ''; } }); return p; });
   }
   draw(p) {
     const n = R * 2, up = Math.round((1 - p.left) * n), key = `${up} ${Math.round(p.flash * 10)} ${Math.round(p.no * 6)} ${!!p.ink}`; if (key === p.was) return; p.was = key; const { px } = p.s, c = R - 0.5, [T, B] = p.ink || []; p.s.canvas.style.transform = p.no ? `translateX(${(Math.sin(p.no * 18) * 3).toFixed(1)}px)` : '';
@@ -71,13 +73,13 @@ export class Powers {
   // From the lowest one: css px to the left, and up. One over the other, or two by two on a phone that lies on its side.
   steps(i) { return this.ui.flat ? [(i % 2) * STEP, ((i / 2) | 0) * STEP] : [0, i * STEP]; }
   // Where the middle of one is, in css px.
-  spot(i) { const { ui } = this, r = R * grid.dot, [a, b] = this.steps(i); return { x: ui.vw - ui.safe.r - 12 - r - a, y: ui.vh - ui.safe.b - ui.vh * 0.09 - r - b }; }
+  spot(i) { const { ui } = this, r = R * grid.dot, [a, b] = this.steps(i); return { x: ui.hand(ui.vw - ui.far - 12 - r - a), y: ui.vh - ui.safe.b - ui.vh * 0.09 - r - b }; }
 
   touch(x, y) {
     const { ui } = this, { who } = ui, g = who?.growth; if (!this.here) return false;
-    if (g.owed > 0 && x < ui.safe.l + 90 && y < ui.safe.t + 88) { ui.buzz(9); if (who.sealed) ui.whisper(ui.texts.UI.near, { dur: 1.6 }); else { this.shown = 0; ui.cards(); } return true; }
+    if (g.owed > 0 && (ui.lefty ? x > ui.vw - ui.safe.r - 90 : x < ui.safe.l + 90) && y < ui.safe.t + 88) { ui.buzz(9); if (who.sealed) ui.whisper(ui.texts.UI.near, { dur: 1.6 }); else { this.shown = 0; ui.cards(); } return true; }
     for (const p of this.all) { const s = this.spot(p.i); if (Math.hypot(x - s.x, y - s.y) > ZONE) continue; if (who.power(p.id)) { p.flash = 1; ui.buzz(14); } else { p.no = 1; ui.buzz([6, 30, 6]); } return true; }
     return false;
   }
-  refit() { this.key = ''; this.row.style.width = R * 2 * grid.dot + 'px'; }
+  refit() { this.sides(); this.key = ''; this.row.style.width = R * 2 * grid.dot + 'px'; }
 }

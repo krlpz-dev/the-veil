@@ -28,6 +28,9 @@ import { coins } from './purse.js';
 import { grace } from './grace.js';
 import { hint } from './hint.js';
 import { graces } from './graces.js';
+import { menu } from './menu.js';
+import { mirrors } from '../data/hands.js';
+import { LEVELS, LOUD } from '../game/meta.js';
 import { persona } from './persona.js';
 import { sleepers } from './sleepers.js';
 import { tale } from './tale.js';
@@ -69,7 +72,7 @@ export class UI {
     injectStyle(); setGrid();
     const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = texts?.tongue || 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
-    this.fonts = this.loadFonts(); this.measure();
+    mirrors(this.lefty); this.fonts = this.loadFonts(); this.measure();
     signs(this.base); this.turn = document.createComment(''); this.root.append(this.turn); this.makePeek(); this.quick = new Quick(this); this.powers = new Powers(this); this.listen();
     if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound;
   }
@@ -79,7 +82,11 @@ export class UI {
   get pause() { return this.held; }
   get settings() { return this.values; }
   set settings(v) { Object.assign(this.values, v || {}); if (this.audio && 'on' in this.audio) this.audio.on = this.values.sound; }
-  setSetting(key, value) { this.values[key] = value; if (key === 'sound' && this.audio && 'on' in this.audio) this.audio.on = value; this.onSetting?.(key, value); }
+  // He holds his weapon in the other hand: what his thumbs find without looking is on the other side.   far: css px between the edge of the glass and what is at hand on that side.   hand(x): a place of the right-handed, for him
+  get lefty() { return !!this.values.left; }
+  get far() { return this.lefty ? this.safe.l : this.safe.r; }
+  hand(x) { return this.lefty ? this.vw - x : x; }
+  setSetting(key, value) { this.values[key] = value; if (LEVELS.includes(key)) this.audio?.levels?.({ [key]: value / LOUD }); if (key === 'left') { mirrors(value); this.quick.refit(); this.powers.refit(); } if (key === 'sound' && this.audio && 'on' in this.audio) this.audio.on = value; this.onSetting?.(key, value); }
   // The other language, from now on. Whoever shows something writes it again by himself.
   speaks(id) { this.texts.speak(id); this.names(); this.setSetting('tongue', id); }
   names() { const { tongue } = this.texts; this.root.lang = document.documentElement.lang = tongue; }
@@ -92,9 +99,11 @@ export class UI {
   tale(again) { return this.guard(tale(this, again), undefined); }
   // Three of them sleep there, one gets up: sleepers.js.
   sleepers(l, o) { return this.guard(sleepers(this, l, o), null); }
-  // What he asks of the White Lady before he leaves, and what he swears for it: graces.js.
   // His name and his picture: persona.js.
   persona(o) { return this.guard(persona(this, o), false); }
+  // How he wants it: menu.js.
+  menu(o) { return this.guard(menu(this, o), null); }
+  // What he asks of the White Lady before he leaves, and what he swears for it: graces.js.
   wishes(o) { return this.guard(graces(this, o), null); }
   take(o) { return this.guard(take(this, o), null); }
   // The last piece of something: join.js.

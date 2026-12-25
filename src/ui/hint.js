@@ -25,7 +25,7 @@ GESTURES.cast = { x: 0.72, y: 0.7, loop: 1.6, at: GESTURES.parry.at };
 
 // Two short touches of one finger, there where the thing is.
 const touch = (t) => { const one = (a) => up(a, a + 0.05, t) * (1 - up(a + 0.12, a + 0.3, t)), k = Math.max(one(0.3), one(1.0)); return [[0, 0, k, 1.15, 1.06 - 0.09 * k]]; };
-GESTURES.use = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw - ui.safe.r - 40, y: ui.safe.t + 42 }) };
+GESTURES.use = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.hand(ui.vw - ui.far - 40), y: ui.safe.t + 42 }) };
 GESTURES.search = GESTURES.rift = GESTURES.fire = { loop: 2.2, at: touch };
 GESTURES.crown = { loop: 2.2, high: 0.2, at: touch, spot: (ui) => ui.powers.where('crown') };
 GESTURES.wound = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw / 2, y: ui.safe.t + 44 }) };
@@ -34,12 +34,12 @@ GESTURES.wound = { loop: 2.2, at: touch, spot: (ui) => ({ x: ui.vw / 2, y: ui.sa
 export function hint(ui, key, at = null) {
   const old = ui.hinting; ui.hinting = null;
   if (old) { old.stop(); ui.clock.run(0.3, (k) => { old.el.style.opacity = 1 - k; }).then(() => old.el.remove()); }
-  const text = key && ui.texts?.HINTS?.[key], g = GESTURES[key]; if (!text || !g) return;
+  const text = key && ui.texts?.HINTS?.[key], side = ui.lefty ? -1 : 1, g = GESTURES[key]; if (!text || !g) return;
   if (ui.line) ui.whisper(null); // one sentence at a time: the last one to speak has the floor
 
   const el = document.createElement('div'); el.className = 'at gest'; el.style.cssText = 'inset:0;pointer-events:none'; ui.root.insertBefore(el, ui.turn);
   const say = new Say(text, 'gothic whisper'); say.el.style.bottom = `calc(${(g.high || 0.105) * 100}% + var(--b))`; say.el.setAttribute('role', 'status'); el.append(say.el);
-  const where = g.spot ? () => g.spot(ui) : at, first = where?.() || null, prints = []; let x0 = first ? first.x : ui.vw * (g.x ?? 0.5), y0 = first ? first.y : ui.vh * (g.y ?? 0.5);
+  const where = g.spot ? () => g.spot(ui) : at, first = where?.() || null, prints = []; let x0 = first ? first.x : ui.hand(ui.vw * (g.x ?? 0.5)), y0 = first ? first.y : ui.vh * (g.y ?? 0.5);
   let ring = null;
   if (g.ring) { // where the thumb rests, a stick is born
     const r = Math.round(56 / grid.dot); ring = new Sheet(r * 2 + 3, r * 2 + 3); for (let i = 0; i < 44; i++) { const a = (i / 44) * 6.2832; ring.px[Math.round(r + 1 + Math.sin(a) * r) * ring.w + Math.round(r + 1 + Math.cos(a) * r)] = COLD[i & 1 ? 2 : 3]; } ring.put();
@@ -49,9 +49,9 @@ export function hint(ui, key, at = null) {
   me.stop = ui.clock.add((dt, age) => {
     if (ui.line || quiet) { quiet = Math.max(0, Math.min(1, quiet + (ui.line ? dt * 6 : -dt * 3))); el.style.opacity = 1 - quiet; } // the night says something: the thumb waits, they would be on top of each other
     if (age < 0.45 + 0.05 * say.words.length) say.set(age / (0.4 + 0.05 * say.words.length)); else if (say.v < 1) say.set(1);
-    if (where) { const p = where(); if (p) { x0 = p.x; y0 = p.y; } } else { x0 = ui.vw * (g.x ?? 0.5); y0 = ui.vh * (g.y ?? 0.5); }
+    if (where) { const p = where(); if (p) { x0 = p.x; y0 = p.y; } } else { x0 = ui.hand(ui.vw * (g.x ?? 0.5)); y0 = ui.vh * (g.y ?? 0.5); }
     const all = g.at(ui.still ? g.loop * 0.45 : Math.max(0, age - 0.25) % g.loop);
-    for (let i = all.length - 1; i >= 0; i--) { let p = prints[i]; if (!p) { p = prints[i] = new Thumb(); if (!i) p.el.classList.add('dark'); el.append(p.el); } const [dx, dy, ink, light, s] = all[i]; p.at(x0 + dx, y0 + dy, s * 1.12).set(ink, light); if (!i) p.el.style.setProperty('--k', (0.86 * ink).toFixed(2)); }
+    for (let i = all.length - 1; i >= 0; i--) { let p = prints[i]; if (!p) { p = prints[i] = new Thumb(); if (!i) p.el.classList.add('dark'); el.append(p.el); } const [dx, dy, ink, light, s] = all[i]; p.at(x0 + dx * side, y0 + dy, s * 1.12).set(ink, light); if (!i) p.el.style.setProperty('--k', (0.86 * ink).toFixed(2)); }
     if (ring) Object.assign(ring.canvas.style, { left: `${x0 - (ring.w * grid.dot) / 2}px`, top: `${y0 - (ring.h * grid.dot) / 2}px`, opacity: all[0][2] * 0.5 });
   });
   ui.hinting = me;

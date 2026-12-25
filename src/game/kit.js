@@ -21,7 +21,7 @@ import { shaped } from '../anim/grow.js';
 export const parts = { feel, phys, meta, Strike, applyHit, Director, planRun, nextNode, ripe, generateZone, makeWorld, moveCircle, lineOfSight, floorAt, Flow, blade: (body) => (body && body.blade && body.blade.on ? body.blade : null) };
 
 export async function makeKit({ canvas, ui, audio, quality = 540, adaptive = true, level = 0, pack = false }) {
-  const stage = new Stage(canvas, { width: quality, adaptive, level, pack }), loader = new Loader(stage, audio), input = new Input(canvas);
+  const stage = new Stage(canvas, { width: quality, adaptive, level, pack }), loader = new Loader(stage, audio), input = new Input(canvas, { lefty: () => !!ui?.lefty });
   // A place is asked for twice: to know what it needs, then to walk in it. It is only imagined once.
   const of = new WeakMap(); let spare = null;
   return {

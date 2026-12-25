@@ -1,14 +1,12 @@
 import { ear, hand } from './icons.js';
 import { dimmer } from './press.js';
 
-// Sound and vibration: an ear, a hand. Lit, or scratched out. top: one under the other at the top on the left, because the corner on the right leads to who he is (book.js).
-const REACH = 38;          // on the title the finger may land this far beside a sign, and as far as the edge of the glass
-export function switches(ui, el, top = false) {
+// Sound and vibration: an ear, a hand. Lit, or scratched out.
+export function switches(ui, el) {
   const list = [['sound', ear, 'left', ui.texts.UI.sound]];
-  if (typeof navigator !== 'undefined' && navigator.vibrate && matchMedia('(pointer:coarse)').matches) list.push(['vibration', hand, top ? 'left' : 'right', ui.texts.UI.vibration]);
-  return list.map(([key, make, side, label], n) => {
-    const b = document.createElement('button'), i = make(); b.type = 'button'; b.className = 'icon'; b.style[side] = `calc(10px + var(--${side[0]}))`; b.style[top ? 'top' : 'bottom'] = `calc(${top ? 8 + n * 72 : 8}px + var(--${top ? 't' : 'b'}))`; b.append(i.canvas);
-    if (top) { b.classList.add('wide'); b.style.setProperty('--wide', `${n ? -4 : 'calc(-8px - var(--t))'}${n ? 'px' : ''} -${REACH}px ${n < list.length - 1 ? -4 : -REACH}px calc(-10px - var(--l))`); }
+  if (typeof navigator !== 'undefined' && navigator.vibrate && matchMedia('(pointer:coarse)').matches) list.push(['vibration', hand, 'right', ui.texts.UI.vibration]);
+  return list.map(([key, make, side, label]) => {
+    const b = document.createElement('button'), i = make(); b.type = 'button'; b.className = 'icon'; b.style[side] = `calc(10px + var(--${side[0]}))`; b.style.bottom = 'calc(8px + var(--b))'; b.append(i.canvas);
     let ink = 1; const show = () => { b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', !!ui.settings[key]); i.set(0.8 * ink, !ui.settings[key]); };
     b.ink = (v) => { if (v !== ink) { ink = v; show(); } }; show();
     b.addEventListener('pointerdown', (e) => e.stopPropagation());
