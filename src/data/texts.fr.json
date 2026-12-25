@@ -1156,6 +1156,14 @@
     "cour_releve": {
       "lines": []
     },
+    "cour_ecuries": {
+      "lines": [
+        "Quelqu’un a dormi ici, après les chevaux."
+      ]
+    },
+    "cour_chapelle": {
+      "lines": []
+    },
     "cour_citerne": {
       "lines": []
     },
@@ -3925,6 +3933,8 @@
       "cour_cercueils": "Les cercueils",
       "cour_chantier": "Le mur qu’on ferme",
       "cour_releve": "Le poste de garde",
+      "cour_ecuries": "Les écuries",
+      "cour_chapelle": "La petite chapelle",
       "cour_citerne": "La citerne",
       "cour_arbre": "L’arbre dans la cour",
       "cour_pupitre": "Le pupitre",

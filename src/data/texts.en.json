@@ -1289,6 +1289,16 @@
       "name": "The post of the guard, before a gate.",
       "lines": []
     },
+    "cour_ecuries": {
+      "name": "A row of empty stalls, the names of the horses still on the doors. One door is on the ground, and a man’s clothes lie in the hay.",
+      "lines": [
+        "Somebody slept here, after the horses."
+      ]
+    },
+    "cour_chapelle": {
+      "name": "A small chapel. Its benches have been turned round to face the door, and the altar is behind them.",
+      "lines": []
+    },
     "cour_citerne": {
       "name": "A cistern, and a few dead at its edge.",
       "lines": []
@@ -4085,6 +4095,8 @@
       "cour_cercueils": "The Coffins",
       "cour_chantier": "The Unfinished Wall",
       "cour_releve": "The Guard Post",
+      "cour_ecuries": "The Stables",
+      "cour_chapelle": "The Small Chapel",
       "cour_citerne": "The Cistern",
       "cour_arbre": "The Tree in the Courtyard",
       "cour_pupitre": "The Lectern",

@@ -15,12 +15,13 @@ const Q = Math.SQRT1_2, R2 = Math.SQRT2, GATE = 2.7;
 
 // The plans, all in the same grammar. The scene asks for one (form); without it the court is square.
 // nef: a long hall. lice: a passage between two walls, cut by low ones. aile: a side has come down. puits: the middle is a hole, one walks round it.
+// yard and chapel: seen from the front, under a wall that looks south. In the first one goes along that wall to a gate at its far end; one comes into the second by the middle.
 export function cour(node, meta) {
   if (node.scene === 'salle') return salle(node, meta);
   const S = SCENES.cour, names = sceneNames('cour', node.kind, node.exits.length);
-  const d = new Draft(node, meta, 18, (l) => (node.kind === 'boss' ? 31 : node.kind === 'feu' || /nef|lice/.test(S[node.scene]?.form) ? l.range(28.5, 31) : l.range(31, 34)));
+  const d = new Draft(node, meta, 18, (l) => (node.kind === 'boss' ? 31 : node.kind === 'feu' || /nef|lice|yard|chapel/.test(S[node.scene]?.form) ? l.range(28.5, 31) : l.range(31, 34)));
   d.scene = names.includes(node.scene) || S[node.scene]?.kinds.length === 0 ? node.scene : d.r.pick(names); d.abyss = d.inside = true; d.limit = 140; const form = d.form = S[d.scene].form || 'carre';
-  return form === 'front' ? gatehouse(d, node) : court(d, node, form);
+  return form === 'front' ? gatehouse(d, node) : form === 'yard' || form === 'chapel' ? facing(d, node, form) : court(d, node, form);
 }
 
 // ---------------------------------------------------------------- the court
@@ -187,6 +188,33 @@ function gatehouse(d, node) {
   const splat = d.splat = cobbles(d, C, false); SCENES.cour[d.scene].run(d, C, splat); d.guard(d.landmark); meets(d);
   // against the wall, on both sides of the gate
   for (const k of [-1, 1]) for (let x = gx + k * 4.7; Math.abs(x) < 8; x += k * r.range(2.2, 2.9)) { const l = r.pick([[['weapon_rack', 0, 0, 1], ['barrel', 1.1, 0.1, 1]], [['statue_veiled', 0, 0, 1.05], ['candles', 0.7, 0.4, 0.9]], [['crates', 0, 0, 1], ['barrel', 1, 0, 1], ['bucket', -0.8, 0.3, 1]], [['corpse_seated', 0, 0, 1], ['bones', 0.9, 0.3, 1]], [['stakes', 0, 0.2, 1], ['skulls', 1, 0.1, 1]], [['bush_dark', 0, 0, 1.1], ['ivy', 0.9, 0.2, 1.1]]]); d.group(l, x, zw + 1.35, 1, 0, 0, 1, { mirror: r.chance(0.5) }); }
+  finishing(d, C, false, splat);
+  return d;
+}
+
+// ---------------------------------------------------------------- seen from the front, under a wall that looks south: what stands before that wall is the scene's
+function facing(d, node, form) {
+  const { r, b } = d, yard = form === 'yard', m = r.sign(), zi = b.maxZ - 5.2, zw = b.minZ + 6.2, t = 1, H = r.range(4.3, 4.8), gx = m * r.range(4.6, 4.9), ex = yard ? -m * r.range(4.2, 4.7) : r.range(-0.8, 0.8), deep = yard ? 9.4 : 12.3, wide = yard ? 8 : 6.5, zs = zw + deep;
+  const C = d.C = { x: yard ? -m * 0.6 : 0, z: zw + (yard ? 6 : 6.6), r: yard ? 4.4 : 4.2, side: -m, m, gx, zw, zs, wall: zw + t / 2 };
+  d.lane(yard ? [[ex, b.maxZ - 2.4, 1.9], [ex, zi, 1.9], [ex, zs, 1.9], [ex * 0.86, zw + 6.9, 2.1], [ex * 0.3, zw + 5.5, 2.3], [gx * 0.42, zw + 5.2, 2.3], [gx * 0.88, zw + 4.2, 2.1], [gx, zw + 2.4, 1.9], [gx, zw, 1.8], [gx, zw - 2.4, 1.7]]
+    : [[ex, b.maxZ - 2.4, 1.9], [ex, zi, 1.9], [0, zs + 0.9, 1.9], [0, zs - 1.2, 1.7], [0, zw + 6, 1.5], [0, zw + 4.45, 1.6], [m * 1.25, zw + 3.15, 1.8], [m * 3.2, zw + 2.8, 1.9], [gx, zw + 1.9, 1.8], [gx, zw, 1.8], [gx, zw - 2.4, 1.7]]);
+  d.entry = { x: ex, z: zi, yaw: Math.PI }; const e = node.exits[0] || { next: 'boss' }; d.exits.push({ x: gx, z: zw - 0.5, r: 1.3, side: 'only', next: e.next, to: e.to }); d.clearings.push({ x: C.x, z: C.z, r: C.r });
+  const F = d.field(); F.add(slab(0, zw + deep / 2 - 0.4, wide, deep / 2 + 0.4, yard ? r.range(-0.03, 0.03) : 0, yard ? 1.2 : 0.2), yard ? 0.5 : 0.1); F.rough(d.noise, yard ? 0.12 : 0.05, 1.6);
+  F.ribbon([[ex, b.maxZ - 2.4, 2.05], [ex, zi, 2.05], [yard ? ex : 0, zs - 0.6, 2.05]]); F.add(slab(gx, zw - 1.2, 1.9, 2.2, 0, 0.1), 0.05);
+  d.land(F, 0.05); d.reserve(ex, zi, 1.7); d.reserve(gx, zw - 0.5, 1.3); d.reserve(gx, zw + 1.6, 1.4); d.open();
+  d.arch(gx, zw, 0, { w: 2.8, h: H, t }); grille(d, gx, zw, 0, H, 2.8, t);
+  // the wall, on both sides of the gate; beyond it, the corner of another building
+  const end = wide + 0.9; for (const k of [-1, 1]) d.wall([[gx + k * 1.4, zw], [k * end, zw]], { h: H, t, crenel: true, trim: 0.55 });
+  const w = C.row = row(d, (s, o) => [s, C.wall + o], 0, m < 0); w.taken.push([gx, 1.75]); w.fire(gx + m * 1.78); // nothing of a wall hangs behind what stands before it: the scene says where there is room
+  if (yard) {
+    d.wall([[m * 7.75 - 0.7, zw + 0.55], [m * 7.75 + 0.7, zw + 0.55], [m * 7.75 + 0.7, zw + 1.5], [m * 7.75 - 0.7, zw + 1.5]], { h: H + 1.1, t: 0.8, crenel: true, closed: true });
+    let run = [], last = null; const flush = () => { if (run.length > 3) clipped(d, run, { edge: true, h: r.range(0.75, 0.95), t: 0.5, ruin: r.range(0.1, 0.4), crenel: r.chance(0.5), min: 1 }); run = []; };
+    for (const q of d.rim.filter((p) => p.nz > -0.3 && p.z > zw + 2.5)) { if (last && (q.i - last.i > 1 || r.chance(0.07))) flush(); run.push([q.x - q.nx * 0.28, q.z - q.nz * 0.28]); last = q; } flush();
+  } else {
+    // its two sides, and what is left of the one we come in by: the jambs of the door stand
+    for (const k of [-1, 1]) { d.wall([[k * 6.75, zw + 0.2], [k * 6.75, zs - 0.2]], { h: H - 0.4, t: 0.8, ruin: 0.35 }); const x = k * 1.95, q = 0.32; d.wall([[x - q, zs - q], [x + q, zs - q], [x + q, zs + q], [x - q, zs + q]], { h: 1.45, t: 0.4, closed: true }); clipped(d, line(k * 2.5, zs, k * 6.4, zs), { edge: true, h: r.range(0.7, 0.95), t: 0.6, ruin: r.range(0.25, 0.5), min: 0.8 }); }
+  }
+  const splat = d.splat = cobbles(d, C, false); SCENES.cour[d.scene].run(d, C, splat); d.guard(d.landmark); meets(d);
   finishing(d, C, false, splat);
   return d;
 }

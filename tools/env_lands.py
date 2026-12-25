@@ -42,6 +42,25 @@ LANDS = {
             'bark_7': dict(w=0.422, a=(.5, .5), m='wood', lum=0.425, sat=0.66, cut=0, keep=.34, solid=0, cast=.62, h=.3),
             'bark_8': dict(w=0.485, a=(.5, .5), m='wood', lum=0.440, sat=0.68, cut=0, keep=.34, solid=0, cast=.62, h=.3),
         }),
+    # A row of stalls against a wall that looks south, each with its left post, and the names of the horses. Seen from the front: none of it is ever turned round.
+    'cour': dict(
+        sheets={n: (1, 1, [n]) for n in ('stall_shut', 'stall_kicked', 'stall_open', 'stall_end', 'stall_door', 'horse_0', 'horse_1', 'horse_2', 'horse_3', 'horse_4', 'horse_5', 'pew', 'pew_worn', 'altar_cloth')},
+        items={
+            'stall_shut': dict(w=1.8111, a=(.0458, .9536), m='wood', lum=.20, sat=.62, cut=0, solid=0, cast=.3, h=2.3, keep=.4),
+            'stall_kicked': dict(w=1.8111, a=(.0499, .9487), m='wood', lum=.2118, sat=.62, cut=0, solid=0, cast=.3, h=2.3, keep=.4),
+            'stall_open': dict(w=1.8556, a=(.0487, .8686), m='wood', lum=.2293, sat=.62, cut=0, solid=0, cast=.3, h=2.3, keep=.4),
+            'stall_end': dict(w=.1667, a=(.4978, .9860), m='wood', lum=.25, sat=.62, cut=0, solid=0, cast=.3, h=2.3),
+            'stall_door': dict(w=1.6963, a=(.5142, .5526), m='wood', lum=.28, sat=.6, cut=0, solid=0, cast=0, h=.05, flat=True),
+            'pew': dict(w=2.2037, a=(.5, .9519), m='wood', lum=.215, sat=.62, cut=0, solid=0, cast=.2, h=.95),
+            'pew_worn': dict(w=2.2, a=(.5008, .9521), m='wood', lum=.2247, sat=.62, cut=0, solid=0, cast=.2, h=.95),
+            'altar_cloth': dict(w=2.9185, a=(.5, .7780), m='stone', lum=.27, sat=.55, cut=0, solid=0, cast=.3, h=1.25),
+            'horse_0': dict(w=1.1185, a=(.5017, .5062), m='wood', lum=.46, sat=.6, cut=0, solid=0, cast=.3, h=.3),
+            'horse_1': dict(w=1.1222, a=(.5, .5221), m='wood', lum=.46, sat=.6, cut=0, solid=0, cast=.3, h=.3),
+            'horse_2': dict(w=1.1259, a=(.5016, .5056), m='wood', lum=.46, sat=.6, cut=0, solid=0, cast=.3, h=.3),
+            'horse_3': dict(w=1.1222, a=(.5, .5134), m='wood', lum=.46, sat=.6, cut=0, solid=0, cast=.3, h=.3),
+            'horse_4': dict(w=1.1185, a=(.5017, .4979), m='wood', lum=.46, sat=.6, cut=0, solid=0, cast=.3, h=.3),
+            'horse_5': dict(w=1.1222, a=(.5033, .5060), m='wood', lum=.46, sat=.6, cut=0, solid=0, cast=.3, h=.3),
+        }),
     'village': dict(
         sheets={
             'burnt': (4, 3, ['timbers', 'beam', 'cart_burnt', 'door_down', 'slates', 'thatch', 'pot', 'ladder', 'barrel_burnt', 'shutter', 'tree_burnt', 'buckets']),

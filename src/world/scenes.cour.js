@@ -1,7 +1,7 @@
 // Castle: what the court is used for. C {x, z, r, a, side, up, k, P, H}: P(k, s, o) = beside the high wall of side k, s metres from its outer corner, o metres in;
 // H(along, across) = from the middle, towards the far end, towards the long high wall. form: the plan of the place, see cour.js.
 import { TAU } from '../core/mathx.js';
-import { before, page, onTable } from './scenes.foret.js';
+import { before, page, onTable, stash } from './scenes.foret.js';
 import { camp } from './camps.js';
 import { folk, rows, gaze } from './folk.js';
 
@@ -121,6 +121,31 @@ export const SCENES = {
     const e = d.exits.length === 1 ? C.k : C.side, f = e < 0, q = [C.x + e * 1.86, C.z + 1.86], g = gaze(f); d.landmark = { x: C.x, z: C.z };
     folk(d, [['body', 0, -1.45], ['body', 0.02, -0.5], ['body', 0, 0.45], ['body', 0, 1.4]], q[0], q[1], f, { gap: 0.1, hide: 60 });
     for (const [x, z] of [[e * 3.5, -0.5], [e * 2.9, -1.4]]) d.put('bucket', C.x + x, C.z + z, { gap: 0.2 }); d.decal('puddle', q[0] - g[0] * 1.3, q[1] - g[1] * 1.3, 2); splat.dab(q[0], q[1], 1.5, 1, 0.6, d.noise); brazier(d, ...C.P(e, C.a * 0.55, 1.3)) || brazier(d, ...C.P(-e, C.a * 1.4, 1.3));
+  } },
+  // A row of stalls, and no horse. Their names are still on the doors. One of the doors is on the ground: a man slept there, and what he had on lies in the hay as he lay.
+  ecuries: { form: 'yard', kinds: ['solitude', 'silence', 'meute'], run(d, C, splat) {
+    const { r } = d, { m, gx } = C, W = 1.66, n = r.int(5, 6), z = C.wall + 2.22, inner = gx - m * 2.35, x0 = m > 0 ? inner - n * W : inner, open = r.int(2, n - 2), names = r.shuffle([0, 1, 2, 3, 4, 5]);
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * W, id = i === open ? 'stall_open' : i !== open - 1 && r.chance(0.3) ? 'stall_kicked' : 'stall_shut', o = { force: true, exact: true, flip: false, s: 1 }; d.set(id, x, z + i * 0.004, o); d.reserve(x + W / 2, z, 0.7); splat.dab(x + W / 2, z + 0.4, 1.1, 2, 0.8, d.noise, 1.5);
+      if (i !== open) d.set('horse_' + names.pop(), x + (id === 'stall_kicked' ? 0.74 : W / 2 + 0.02), z + 0.05, { ...o, y: 0.62 }); // one of them is missing two boards: the name has slid
+    }
+    d.set('stall_end', x0 + n * W, z + n * 0.004, { force: true, exact: true, flip: false, s: 1 });
+    const x = x0 + (open + 0.5) * W, L = d.landmark = { x, z: z + 0.3 }; d.set('stall_door', x + r.range(-0.12, 0.12), z + 1.15, { force: true, exact: true, flip: false, s: 1 }); d.post(x0 + (open + (m > 0 ? 1 : 0)) * W + m * 0.25, z + 0.85, { force: true, flip: m > 0 }, { radius: 6.6, intensity: 1.05 });
+    stash(d, [L.x, z + 0.75], [L.x + 0.5, z + 0.9], [L.x - 0.5, z + 0.9]);
+    // what the yard is for, on the side where nobody walks
+    const s = C.zs - 1.2; d.put('trough', C.x - m * 0.4, s, { gap: 0.3, hide: 24, flip: r.chance(0.5) }); d.put('cart', C.x + m * 3.6, s - 0.3, { gap: 0.3, hide: 30, flip: m > 0 }); for (const [id, u] of [['bucket', -1.9], ['barrel', 1.5], ['barrel', 5.6]]) d.put(id, C.x + m * u, s + r.range(-0.3, 0.3), { gap: 0.3, hide: 20 });
+  } },
+  // The benches have been turned round. They look at the door, and whoever comes in by it; the altar is behind them.
+  chapelle: { form: 'chapel', kinds: ['silence', 'solitude'], run(d, C, splat) {
+    const { r } = d, { m, zw } = C, o = { force: true, exact: true, s: 1 }, a = d.set('altar_cloth', 0, zw + 1.5, { ...o, flip: false }); d.landmark = { x: 0, z: a.z };
+    for (const k of [-1, 1]) d.set('candles', k * 0.62, a.z + 0.14, { ...o, y: 1.55, s: 0.8, flip: k > 0 }); d.light('candles', 0, a.z + 0.5, { y: 1.75, radius: 5.6, intensity: 1.25 });
+    for (const x of [-2.3, 2.3]) C.row.some('banner', x, 1.05); C.row.some('window_bars', 0, 1);
+    // four rows on each side of the way; on two of them somebody is still waiting
+    const seats = []; for (let i = 0; i < 4; i++) for (const k of [-1, 1]) { const p = d.set(r.chance(0.3) ? 'pew_worn' : 'pew', k * 2.42 + r.range(-0.03, 0.05) * k, zw + 5.15 + i * 1.46 + r.range(-0.05, 0.05), { ...o, flip: r.chance(0.5) }); seats.push([p, k, i]); }
+    const who = r.shuffle(['corpse_seated', 'corpse_seated_2', 'corpse_seated']), at = r.shuffle(seats.filter(([, , i]) => i > 0)).slice(0, 3); // never on the first ones, which nobody sees from the door
+    at.forEach(([p, k], i) => d.set(who[i], p.x + r.range(-0.55, 0.55), p.z + 0.03, { ...o, y: 0.64, flip: who[i] === 'corpse_seated' ? k < 0 : r.chance(0.5) }));
+    d.put('brazier', -m * 1.95, C.zs + 0.02, { force: true, y: 1.4, s: 0.7, flip: false }); d.light('brazier', -m * 1.95, C.zs + 0.02, { y: 1.9, radius: 6.8, intensity: 1.1 }); // on a jamb of the door, so that those who sit there are seen from it
+    stash(d, [-m * 2.4, zw + 1.9], [-m * 3.4, zw + 2.4], [-m * 4.4, zw + 3]); d.put('statue_headless', -m * 4.7, zw + 1.7, { gap: 0.3, hide: 30 }); splat.dab(0, zw + 3, 2.2, 2, 0.4, d.noise);
   } },
   // One tree in the middle of the stones. It has eaten well.
   arbre: { kinds: FIGHT, run(d, C, splat) {

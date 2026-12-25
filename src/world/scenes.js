@@ -22,5 +22,5 @@ export function play(d, scene, C, splat) {
 }
 // What a scene is about, whatever the place: two that say the same thing never come in the same run.
 export const ideaOf = (biome, name) => SCENES[biome][name]?.idea || biome + name;
-const ONE = /front|aile/; // these plans have one way out only
+const ONE = /front|aile|yard|chapel/; // these plans have one way out only
 export const sceneNames = (biome, kind, exits = 1) => Object.keys(SCENES[biome]).filter((k) => SCENES[biome][k].kinds.includes(kind) && (exits < 2 || !ONE.test(SCENES[biome][k].form)));
