@@ -271,6 +271,8 @@ export class Net {
   on_above(m) { this.ctx.run.above?.told(m); }
   on_traps(m) { this.ctx.run.traps?.told(m); }
   on_proud(m) { this.ctx.run.proud?.told(m); }
+  // The last of the watch has cut one more stroke in his wall (game/ai/garde.js).
+  on_stroke({ n, all }) { const e = this.find(n), had = e?.spawn.duty?.cut || 0; e?.brain?.adds?.(all); if (e && all === had + 1) this.ctx.director.toil(e, 'notch', 1); }
   on_bridge(m) { this.ctx.run.bridge?.told(m); }
   on_behind(m) { this.ctx.run.behind?.told(m); }
   on_heap(m) { this.ctx.run.heap?.told(m); }

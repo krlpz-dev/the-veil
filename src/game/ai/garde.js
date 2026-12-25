@@ -20,16 +20,18 @@ export class Garde extends Ancien {
     const e = this.e, g = e.spawn.duty; if (!g || !e.armed || e.still) { super.dormant(dt); return; }
     if (e.suspect(dt)) { e.dull = 1; e.notice(); return; } e.rest(); e.nerves = 0;
     if (e.suspicion > 0.45) { e.dull = 1; e.stop(); e.watch(); this.told = 0; return; }
-    if (!this.beat_) { this.beat_ = [g.wall, ...g.way, ...g.way.slice(0, -1).reverse()]; this.post = this.strokes = this.told = 0; this.stays = 1; const { asset } = e.body; if (asset?.clips?.skel) notches(asset.clips, asset); }
+    if (!this.beat_) { this.beat_ = [g.wall, ...g.way, ...g.way.slice(0, -1).reverse()]; this.post = this.told = 0; this.stays = 1; const { asset } = e.body; if (asset?.clips?.skel) notches(asset.clips, asset); }
     if (this.idles > 0) { this.idles -= dt; e.stop(); return; }
-    const n = this.post, at = this.beat_[n], x = at[0] + (n ? 0 : Math.min(this.strokes, MOST) * g.step);
+    const n = this.post, at = this.beat_[n], x = at[0] + (n ? 0 : Math.min(g.cut || 0, MOST) * g.step);
     if (this.stays <= 0) { if (this.goTo(x, at[1], e.def.walk * 0.9, dt) < (n ? 0.4 : 0.08)) this.stays = n === g.way.length ? LOOKS : n ? 0.02 : 1; return; }
     e.stop(); if (n) { if ((this.stays -= dt) <= 0) this.post = (n + 1) % this.beat_.length; return; }
     e.turnTo(g.yaw, 0.7); if (!this.told && Math.abs(wrapPi(g.yaw - e.yaw)) > 0.05) return;
     const s = e.body.anim.still, t = s?.name === 'notch' ? s.t : 0; if (this.told && (!t || t >= NOTCH.dur)) { this.told = this.stays = 0; e.dull = 1; this.post = 1 % this.beat_.length; if (!this.post) this.idles = ALONE; return; }
     e.pose('notch'); e.dull = BENT; NOTCH.at.forEach((a, i) => { if (this.told < a && t >= a) e.director.toil(e, 'notch', i); });
-    if (this.told < NOTCH.at[1] + 0.5 && t >= NOTCH.at[1] + 0.5 && this.strokes++ <= MOST) this.ctx.stage?.sprite?.('round_one', g.next + (this.strokes - 1) * g.step, g.face, { y: g.y, wall: 0 }); this.told = t || this.told;
+    if (this.told < NOTCH.at[1] + 0.5 && t >= NOTCH.at[1] + 0.5) { const { net } = this.ctx, all = (g.cut || 0) + 1; this.adds(all); if (net?.busy) net.say('stroke', { n: e.nid, all }); } this.told = t || this.told;
   }
+  // One more stroke in the wall, on all the phones (src/net/net.js: on_stroke). all: how many of them he has cut by now.
+  adds(all) { const g = this.e.spawn.duty; if (g) for (g.cut ||= 0; g.cut < Math.min(all, MOST + 1); g.cut++) this.ctx.stage?.sprite?.('round_one', g.next + g.cut * g.step, g.face, { y: g.y, wall: 0 }); }
 
   on_turn() { this.stands(true); }
   on_duel() { this.stands(true); this.given = 0; this.nears = false; this.gives = this.rng.range(...LETS); this.patience = this.rng.range(...STANDS) * (1.2 - 0.4 * this.nerve) * this.haste; }

@@ -50,3 +50,26 @@ test('the hall: the gesture is for whoever comes first, the other one sees it gi
 test('the hall: whoever was in front of the old man is not there any more, and he waits for the other one', () => there(2, "T.game.run.ledge.sure = 'hall';", async (h, [a, b]) => {
   const to = 'const m = T.ctx.build.marks.hall, o = T.ctx.hero; o.auto = null; o.place(m.to.x * 1.4, m.to.z + 0.8, 0);'; await b.do(to); await h.run(3); assert.equal(await a.do('return T.game.run.hall.by'), 1); await b.do('T.party.close()'); await h.rest(3500); await h.run(0.5); assert.equal(await a.do('return T.game.run.hall.old?.id ?? "master"'), 'master'); await a.do(to); await h.run(18); assert.deepEqual(await a.do('return T.ctx.magic.known.map((t) => t.id)'), ['lueur']);
 }));
+
+// The places he kept (tests/woods.test.js), for two of them.
+const burn = 'for (const e of [...T.ctx.enemies]) if (!e.strings && !/teeth|duty/.test(e.group)) T.game.scorch(e, 99);', by = (p, x, z) => p.do(`const o = T.ctx.hero; o.auto = null; o.place(${x}, ${z}, Math.PI);`), both = (h, code) => async () => (await all(h, `return ${code}`)).every(Boolean);
+const till = async (h, s, code) => { const is = both(h, code); await h.run(s, { pace: 5, until: is }); assert.ok(await is(), code); };
+
+test('the hide: the bucket comes down for both of them, what is in it is there once, and both see it go up again', () => there(2, "T.game.run.at = 'foret_affut'; T.ctx.hero.unseen = 1e9;", async (h, [a, b]) => {
+  const { x, z } = await a.do('const { x, z } = T.ctx.build.marks.hide; return { x, z }'); await by(a, x - 2, z + 4); await by(b, x + 1.6, z + 4); await h.run(0.5); await all(h, burn);
+  await till(h, 20, "T.game.run.above.state === 'down'"); await by(b, x + 0.3, z + 1.5); await till(h, 10, '!!T.game.run.above.box?.done'); await till(h, 12, "T.game.run.above.state === 'over'");
+}));
+
+test('the traps: an iron that has closed under one of them is closed for the other, and one of the dead leaves its foot in it on both phones', () => there(2, "T.game.run.at = 'foret_piege'; T.ctx.hero.unseen = 1e9;", async (h, [a, b]) => {
+  const [p, q] = await a.do('return T.game.run.traps.list.map((t) => [t.x, t.z])'), foot = (who, [x, z]) => `T.ctx.bus.emit('foot', { who: ${who}, x: ${x}, z: ${z}, side: 'R', speed: 1, yaw: 0 });`, set = 'T.game.run.traps.list.map((t) => t.set)';
+  await by(b, p[0], p[1] + 1); await b.do(foot('T.ctx.hero', p)); await h.run(0.5); assert.deepEqual((await all(h, `return ${set}`)).map((l) => l.slice(0, 3)), [[false, true, true], [false, true, true]]);
+  for (const f of [a, b]) await f.do(`const e = T.ctx.enemies.find((o) => o.alive && !o.strings && o.legs === 2 && o.mass <= 1.5); if (e && ${set}[1]) { ${foot('e', q)} }`); await till(h, 4, 'T.ctx.enemies.some((e) => e.legs < 2)'); assert.deepEqual((await all(h, `return ${set}[1]`)), [false, false]);
+}));
+
+test('the guards’ tower and the small white cairn: what is done to a stone is done on both phones', async () => {
+  await there(2, "T.game.run.at = 'ruines_ronde'; T.ctx.hero.unseen = 1e9;", async (h) => { await all(h, burn); await till(h, 60, '(T.ctx.enemies.find((e) => e.spawn.duty)?.spawn.duty.cut || 0) >= 1'); });
+  await there(2, "T.game.run.at = 'falaises_dents';", async (h, [a, b]) => {
+    await all(h, burn); const { x, z } = await a.do('const { x, z } = T.game.run.proud.at; return { x, z }'); await by(a, x - 1.4, z + 1.6); await by(b, x + 1.3, z + 1.6); await h.run(1.5); await by(b, x + 0.35, z + 0.8);
+    await till(h, 6, 'T.game.run.proud.bare'); await till(h, 4, 'T.game.run.proud.down && T.game.run.proud.her.aware');
+  });
+});
