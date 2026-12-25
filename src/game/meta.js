@@ -104,7 +104,7 @@ export const inherited = (m) => m.got > 0 && m.got === m.runs;
 const add = (m, k, id, all) => (!Object.hasOwn(all, id) || m[k].includes(id) ? m : { ...m, [k]: [...m[k], id] });
 // Left behind the grille, or taken back (null).
 export const pawns = (m, t) => ({ ...m, pawn: t });
-const cleanPawn = (p) => (p && typeof p === 'object' && kindOf(p.id) === p.kind && int(p.lent) > 0 ? { kind: p.kind, id: p.id, ...(int(p.left) > 0 && { left: int(p.left) }), lent: Math.min(200, int(p.lent)) } : null);
+const cleanPawn = (p) => (p && typeof p === 'object' && kindOf(p.id) === p.kind && int(p.lent) > 0 ? { kind: p.kind, id: p.id, ...(int(p.left) > 0 && { left: int(p.left) }), ...(int(p.make) > 0 && int(p.make) < 4 && { make: int(p.make) }), lent: Math.min(200, int(p.lent)) } : null);
 export const knowRelic = (m, id) => add(m, 'relics', id, RELICS);
 export const knowWeapon = (m, id) => add(m, 'weapons', id, WEAPONS);
 export const hear = (m, path) => ({ ...m, heard: { ...m.heard, [path]: m.heard[path] + 1 } });

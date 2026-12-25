@@ -35,9 +35,9 @@ test('the pawnbroker: what is left there waits for the next life', () => {
   const { g, q } = there(undefined, { kind: 'solitude', meet: 'preteur' }), { things } = g.ctx, who = g.run.meets.who; assert.ok(who, 'he is there'); void q; things.puts ? 0 : 0; const s = things.accept({ kind: 'weapon', id: 'espadon' }); assert.ok(s); const p = who.page(); assert.ok(p.ways.includes('lend0'), JSON.stringify(p)); const id = who.shown[0].id, c = things.coins; who.plays('lend0'); assert.ok(things.coins > c); assert.ok(!things.has(id)); assert.equal(g.ctx.meta.pawn.id, id); const pledge = g.ctx.meta.pawn;
   const n = who.page(); assert.ok(n.ways.includes('back')); things.earn(100); who.plays('back'); assert.equal(g.ctx.meta.pawn, null);
   // Whoever comes after him has it back once, as his share: never if he has had it from a body or from a grave.
-  const M = g.kit.meta, left = pledge, next = (got) => { g.remember((m) => ({ ...m, pawn: left, runs: 5, got })); who.mine = false; things.earn(500); };
+  const M = g.kit.meta, left = pledge, next = (got) => { g.remember((m) => ({ ...m, pawn: left, runs: 5, got })); who.mine = false; who.owes = null; things.earn(500); };
   next(5); assert.deepEqual(who.page().ways, ['no']); assert.equal(who.plays('back'), 'no'); assert.equal(g.ctx.meta.pawn.id, id); assert.ok(!who.owes);
-  next(3); assert.deepEqual(who.page().ways, ['back', 'no']); assert.equal(who.plays('back'), 'back'); assert.equal(g.ctx.meta.pawn, null); assert.ok(M.inherited(g.ctx.meta)); assert.equal(who.owes.id, id);
+  next(3); assert.deepEqual(who.page().ways, ['back', 'no']); assert.equal(who.plays('back'), 'back'); assert.equal(g.ctx.meta.pawn, null); assert.ok(M.inherited(g.ctx.meta)); assert.equal(who.owes.id, id); assert.equal(who.owes.make, left.make);
   next(3); who.mine = true; who.plays('back'); assert.ok(!M.inherited(g.ctx.meta), 'his own thing is nobody\u2019s inheritance'); g.dispose();
   const m = cleanMeta({ v: 1, runs: 4, pawn: { kind: 'weapon', id: 'espadon', lent: 20 } }); assert.equal(m.pawn.id, 'espadon'); assert.equal(cleanMeta({ v: 1, pawn: { kind: 'relic', id: 'espadon', lent: 3 } }).pawn, null);
 });

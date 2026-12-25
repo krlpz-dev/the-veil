@@ -4,7 +4,7 @@ import { wordsOf } from '../ui/stuff.js';
 import { thing } from './things.js';
 
 // The man behind the grille (src/data/meets.js: preteur). He gives good money for a thing, more than any trader, ties a label to it and puts it with the others. On the label there is the name of whoever left it.
-// It stays there when he dies. Whoever comes after him can have it back for what was lent on it: meta.pawn { kind, id, left?, lent }. As long as something is there, the town has him in it (src/world/plan.js: strangers).
+// It stays there when he dies. Whoever comes after him can have it back for what was lent on it: meta.pawn { kind, id, left?, make?, lent }. As long as something is there, the town has him in it (src/world/plan.js: strangers).
 // It counts as what a life may take from another one (meta.js: inherits): who has had his share is shown it and goes without.
 const LENDS = 0.9, MOST = 3, LEAST = 6;                                            // of what it is worth, where a trader gives a third; how many things he looks at; nothing under that many coins
 const nameOf = (t) => wordsOf(TEXTS, t).name;
@@ -22,8 +22,8 @@ export class Pawn {
   }
   plays(way) {
     const { ctx, run } = this.me, { things, kit, bus } = ctx;
-    if (way === 'back') { const { left } = this; if (!left || (!this.mine && this.shared) || !things.pay(left.lent)) return 'no'; this.owes = thing(left.id, left.left); run.g.remember(kit.meta.pawns, null); if (!this.mine) { run.g.remember(kit.meta.inherits); bus.emit('deed', { of: 'ville_pawn' }); } return way; }
-    const t = this.shown?.[+way.slice(4)]; if (/^lend/.test(way) && t && !this.left) { const n = lent(t); things.lose(t); things.earn(n); run.g.remember(kit.meta.pawns, { kind: t.kind, id: t.id, ...(t.left > 0 && { left: t.left }), lent: n }); this.mine = true; } return way;
+    if (way === 'back') { const { left } = this; if (!left || (!this.mine && this.shared) || !things.pay(left.lent)) return 'no'; this.owes = thing(left.id, left.left, left.make); run.g.remember(kit.meta.pawns, null); if (!this.mine) { run.g.remember(kit.meta.inherits); bus.emit('deed', { of: 'ville_pawn' }); } return way; }
+    const t = this.shown?.[+way.slice(4)]; if (/^lend/.test(way) && t && !this.left) { const n = lent(t); things.lose(t); things.earn(n); run.g.remember(kit.meta.pawns, { kind: t.kind, id: t.id, ...(t.left > 0 && { left: t.left }), ...(t.make && { make: t.make }), lent: n }); this.mine = true; } return way;
   }
   stays(how) { return how !== 'back'; }
   turns() {}
