@@ -4470,7 +4470,7 @@
       "returned": "Elle vous allonge et vous opère. Vous tiendrez plus longtemps.",
       "left": "Elle se remet à ranger."
     },
-    "dame": {
+    "dame_banc": {
       "name": "Dame au voile plié",
       "line": "Une dame en deuil est assise sur un banc, son voile plié sur les genoux.",
       "has": "Elle regarde le voile sous votre manteau.",

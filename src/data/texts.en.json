@@ -4638,7 +4638,7 @@
       "returned": "She lays you down and operates on you. You will last longer.",
       "left": "She goes back to her instruments."
     },
-    "dame": {
+    "dame_banc": {
       "name": "Lady with a folded veil",
       "line": "A lady in mourning sits on a bench, her veil folded on her knees.",
       "has": "She looks at the veil under your cloak.",

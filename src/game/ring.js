@@ -16,7 +16,7 @@ export class Lady extends Someone {
   get facts() { return this.me.run.quests.facts; }
   lives() { this.watches(); }
   page() {
-    const T = ENCOUNTERS.dame, veil = this.facts.get('veil'); return { ways: [...(veil ? [] : ['take']), ...(this.sat ? [] : ['sit']), 'no'], line: !veil ? T.line : this.me.ctx.things.has(VEIL) ? T.has : T.after, ends: { sit: T.sat, take: T.told, no: T.left } };
+    const T = ENCOUNTERS.dame_banc, veil = this.facts.get('veil'); return { ways: [...(veil ? [] : ['take']), ...(this.sat ? [] : ['sit']), 'no'], line: !veil ? T.line : this.me.ctx.things.has(VEIL) ? T.has : T.after, ends: { sit: T.sat, take: T.told, no: T.left } };
   }
   plays(way) {
     const { run, ctx } = this.me; if (way === 'sit') { this.sat = true; run.hunt.passes?.(); ctx.hero.inhale?.(1); this.me.run.quests.by.park.stops(); }

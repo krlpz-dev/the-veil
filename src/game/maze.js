@@ -17,12 +17,12 @@ export class Maze extends Errand {
   reset() { this.leaves(); }
   dispose() { this.leaves(); }
   enter(build) {
-    this.leaves(); const { marks = {}, props, seed } = build; if (!marks.maze) return; const { stage, kit, hero } = this.ctx; this.at = marks.maze; this.state = 'full'; this.rng = makeRng(hash(seed ?? 1, 1759));
+    if (this.state === 'taken' && this.ctx.hero.alive && this.ctx.things.has(CUP)) this.ctx.bus.emit('deed', { of: 'park_cup' }); this.leaves(); const { marks = {}, props, seed } = build; if (!marks.maze) return; const { stage, kit, hero } = this.ctx; this.at = marks.maze; this.state = 'full'; this.rng = makeRng(hash(seed ?? 1, 1759));
     this.lamps = marks.maze.lamps.map(({ i, light }) => { const p = props[i]; return { p, sprite: stage.sprite?.(p.id, p.x, p.z, { s: p.s, flip: p.flip }) || null, light: stage.lights?.fires?.[light] || null }; }); const by = hero.body?.weapons?.small; if (by?.shape && stage.scene) { this.cup = standing(by, 'goblet', { x: marks.cup.x, y: marks.cup.high, z: marks.cup.z, k: 2 }); stage.scene.add(this.cup); }
     this.put('cup', { x: marks.cup.x, z: marks.cup.z + 0.75 }, { high: marks.cup.high, reach: 1.2 }); kit.bodies?.([{ type: 'maudit' }]);
   }
   *touched(m) {
-    if (this.state !== 'full') { m.done = true; return; } const how = yield* this.asks(m, 'maze', 'maze', ['take', 'leave']); if (how !== 'take' || this.state !== 'full') return; m.done = true; let got = false; yield* this.hands([thing(CUP)], m, () => { got = true; }); if (!got) { m.done = false; return; } this.takes(); this.ctx.bus.emit('deed', { of: 'park_cup' });
+    if (this.state !== 'full') { m.done = true; return; } const how = yield* this.asks(m, 'maze', 'maze', ['take', 'leave']); if (how !== 'take' || this.state !== 'full') return; m.done = true; let got = false; yield* this.hands([thing(CUP)], m, () => { got = true; }); if (!got) { m.done = false; return; } this.takes();
   }
   takes(told = false) { if (this.state !== 'full') return; this.state = 'taken'; this.t = 0; this.cup?.removeFromParent(); this.cup = null; this.ctx.director.waits = true; this.ctx.director.cleared = false; if (!told) this.say({ s: 'taken' }); }
 

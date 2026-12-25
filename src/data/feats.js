@@ -49,7 +49,7 @@ kin('road', {
   hunts_1: s('bird', 'hunts', 1), hunts_25: s('bird', 'hunts', 25), quiet_3: t('shoe', 'quiet', 3), row_1: s('teeth', 'row', 1),
 });
 kin('places', {
-  foret_all: a('tree', 'foret'), village_all: a('house', 'village'), falaises_all: a('cliff', 'falaises'), crypte_all: a('tomb', 'crypte'), cavernes_all: a('cave', 'cavernes'), greve_all: a('boat', 'greve'), ruines_all: a('column', 'ruines'), cour_all: a('tower', 'cour'), feux_all: a('fire', 'fires'),
+  foret_all: a('tree', 'foret'), village_all: a('house', 'village'), falaises_all: a('cliff', 'falaises'), crypte_all: a('tomb', 'crypte'), cavernes_all: a('cave', 'cavernes'), greve_all: a('boat', 'greve'), camp_all: a('spear', 'camp'), domaine_all: a('bird', 'domaine'), ruines_all: a('column', 'ruines'), cour_all: a('tower', 'cour'), feux_all: a('fire', 'fires'),
   fires_1: s('fire', 'fires', 1), fires_25: s('fire', 'fires', 25), camp_1: s('log', 'camps', 1), camp_25: s('log', 'camps', 25),
   chests_10: s('chest', 'chests', 10), chests_100: s('chest', 'chests', 100), stashes_5: s('spade', 'stashes', 5), stashes_50: s('spade', 'stashes', 50), searched_25: s('purse', 'searched', 25), searched_250: s('purse', 'searched', 250),
 });
@@ -57,6 +57,10 @@ kin('people', {
   met_1: s('face', 'met', 1), met_25: s('face', 'met', 25), people_all: a('face', 'people'), dog_1: s('dog', 'dog', 1), dog_end: s('dog', 'dogend', 1), dame_1: s('dame', 'dame', 1), dame_eau: s('water', 'met.dame_eau', 1),
   passant_1: s('shoe', 'met.passant', 1), fresque_1: s('ring', 'met.fresque', 1), bell_1: s('tower', 'bell', 1), bell_end: s('house', 'bell_end', 1), seau_1: s('log', 'seau', 1), crown_1: s('crown', 'crown', 1), crown_end: s('ring', 'crown_end', 1), plateau_1: s('eye', 'plateau', 1), traces_1: s('foot', 'traces', 1), vigil_1: s('candle', 'vigil', 1), cage_1: s('door', 'cage', 1), cage_end: s('helm', 'cage_end', 1), tree_1: s('dagger', 'tree', 1), tree_end: s('helm', 'tree_end', 1), sleepers_1: s('house', 'sleepers', 1), donjon_1: s('tower', 'donjon', 1), donjon_10: s('tower', 'donjon', 10), porte_1: s('door', 'met.porte', 1), manteau_1: s('coat', 'met.manteau', 1), moine_1: s('candle', 'met.moine_brule', 1), osselets_1: s('dice', 'met.osselets', 1),
   buys_1: s('coin', 'buys', 1), buys_25: s('coin', 'buys', 25), sells_25: s('scales', 'sells', 25), purse_50: t('purse', 'coins', 50), coins_1000: s('coin', 'coins', 1000),
+});
+kin('people', {
+  volley_1: s('arrow', 'volley', 1), camp_order: s('page', 'camp_order', 1), camp_seal: s('broken', 'camp_seal', 1), camp_case: s('needle', 'camp_case', 1), camp_saw: s('teeth', 'camp_saw', 1), camp_banner: s('two', 'camp_banner', 1), camp_planted: s('castle', 'camp_planted', 1), camp_stones: s('three', 'camp_stones', 1), camp_tide: s('hulk', 'camp_tide', 1),
+  park_veil: s('veil', 'park_veil', 1), park_kept: s('coat', 'park_kept', 1), park_name: s('dog', 'park_name', 1), park_silent: s('dagger', 'park_silent', 1), park_hedge: s('eye', 'park_hedge', 1), park_gate: s('door', 'park_gate', 1), park_five: s('sword', 'park_five', 1), park_cup: s('candle', 'park_cup', 1),
 });
 kin('magic', {
   spell_1: a('page', 'spells', 1), spells_7: a('page', 'spells', 7), spells_all: a('page', 'spells'), cast_25: s('spark', 'casts', 25), cast_250: s('spark', 'casts', 250), bones_10: s('bone', 'bones', 10), bones_all: a('bone', 'bones'),
