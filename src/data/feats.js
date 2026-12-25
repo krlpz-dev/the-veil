@@ -14,7 +14,7 @@ kin('combat', {
   parry_10: s('cross', 'parries', 10), parry_100: s('cross', 'parries', 100), parry_500: s('cross', 'parries', 500), parry_life_20: t('cross', 'parries', 20), stop_10: s('anvil', 'stops', 10),
   aside_10: s('foot', 'asides', 10), aside_100: s('foot', 'asides', 100),
   clean_1: s('shield', 'clean', 1), clean_25: s('shield', 'clean', 25), clean_row_5: t('shield', 'clean', 5),
-  brink_1: s('candle', 'brink', 1), brink_25: s('candle', 'brink', 25), unseen_1: s('eye', 'unseen', 1), unseen_25: s('eye', 'unseen', 25), unseen_100: s('eye', 'unseen', 100),
+  brink_1: s('candle', 'brink', 1), brink_25: s('candle', 'brink', 25), unseen_1: s('eye', 'unseen', 1), unseen_25: s('eye', 'unseen', 25), unseen_100: s('eye', 'unseen', 100), trap_1: s('foot', 'trap', 1),
 });
 kin('blows', {
   damage_100: s('drop', 'damage', 100), damage_1000: s('drop', 'damage', 1000), damage_10000: s('drop', 'damage', 10000), blow_5: t('hammer', 'blow', 5), blow_10: t('hammer', 'blow', 10),
@@ -55,7 +55,7 @@ kin('places', {
 });
 kin('people', {
   met_1: s('face', 'met', 1), met_25: s('face', 'met', 25), people_all: a('face', 'people'), dog_1: s('dog', 'dog', 1), dog_end: s('dog', 'dogend', 1), dame_1: s('dame', 'dame', 1), dame_eau: s('water', 'met.dame_eau', 1),
-  passant_1: s('shoe', 'met.passant', 1), fresque_1: s('ring', 'met.fresque', 1), bell_1: s('tower', 'bell', 1), bell_end: s('house', 'bell_end', 1), crown_1: s('crown', 'crown', 1), crown_end: s('ring', 'crown_end', 1), plateau_1: s('eye', 'plateau', 1), traces_1: s('foot', 'traces', 1), vigil_1: s('candle', 'vigil', 1), cage_1: s('door', 'cage', 1), cage_end: s('helm', 'cage_end', 1), tree_1: s('dagger', 'tree', 1), tree_end: s('helm', 'tree_end', 1), sleepers_1: s('house', 'sleepers', 1), porte_1: s('door', 'met.porte', 1), manteau_1: s('coat', 'met.manteau', 1), moine_1: s('candle', 'met.moine_brule', 1), osselets_1: s('dice', 'met.osselets', 1),
+  passant_1: s('shoe', 'met.passant', 1), fresque_1: s('ring', 'met.fresque', 1), bell_1: s('tower', 'bell', 1), bell_end: s('house', 'bell_end', 1), seau_1: s('log', 'seau', 1), crown_1: s('crown', 'crown', 1), crown_end: s('ring', 'crown_end', 1), plateau_1: s('eye', 'plateau', 1), traces_1: s('foot', 'traces', 1), vigil_1: s('candle', 'vigil', 1), cage_1: s('door', 'cage', 1), cage_end: s('helm', 'cage_end', 1), tree_1: s('dagger', 'tree', 1), tree_end: s('helm', 'tree_end', 1), sleepers_1: s('house', 'sleepers', 1), porte_1: s('door', 'met.porte', 1), manteau_1: s('coat', 'met.manteau', 1), moine_1: s('candle', 'met.moine_brule', 1), osselets_1: s('dice', 'met.osselets', 1),
   buys_1: s('coin', 'buys', 1), buys_25: s('coin', 'buys', 25), sells_25: s('scales', 'sells', 25), purse_50: t('purse', 'coins', 50), coins_1000: s('coin', 'coins', 1000),
 });
 kin('magic', {

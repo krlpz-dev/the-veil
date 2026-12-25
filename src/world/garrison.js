@@ -32,7 +32,7 @@ export function garrison(d) {
   let budget = node.budget ?? defaultBudget(node);
   if (node.precedent && !node.precedent.buried) { G.precedent(node.precedent); budget = Math.max(1, budget - COST[node.precedent.void ? 'abomination' : 'precedent']); }
   budget = strays(G, kind, budget); if (budget < 0.9 && d.marks.foe) return;
-  if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') G.ambush(budget);
+  if (kind === 'solitude') G.solitude(budget); else if (kind === 'meute') G.pack(budget); else if (kind === 'embuscade') { if (d.marks.hide) G.below(budget); else G.ambush(budget); }
   if (BIOMES[node.biome].open) G.beats();
   G.more();
 }
@@ -289,6 +289,21 @@ class Garrison {
     return best?.l;
   }
   // Bodies on the ground. The ones already behind you are the ones that get up.
+  // They know that somebody is up there, and they do not know how to climb. One or two scratch at its posts, the others stand round it with their faces raised. They have their backs to him.
+  below(budget) {
+    const { d, v } = this, { r } = d, h = d.marks.hide; let n = 0; if (d.marks.passer) budget -= this.passer(budget);
+    const heavy = budget >= 5.8; if (heavy) budget -= COST.ancien;
+    for (const q of v.shuffle(h.posts.slice(0, 2))) for (const a of v.shuffle([0, 0.7, -0.7, 1.3, -1.3])) {
+      const nx = Math.sin(a), nz = Math.cos(a), s = { x: q.x + nx * 0.56, z: q.z + nz * 0.56, ax: q.x + nx * 0.1, az: q.z + nz * 0.1 }; if (n >= 2 || budget < 0.95 || (n && budget < 2.9) || !this.against(s)) continue;
+      this.add('frais', s.x, s.z, yawOf(-nx, -nz), { pose: 'scratch', at: { x: r2(s.ax), z: r2(s.az) }, group: 'below', trigger: 'near' }); budget -= COST.frais; n++; break;
+    }
+    for (let k = 0, i = 0; budget >= 0.95 && k < 16; k++) {
+      const a = r.range(-1.5, 1.5) + (k % 2 ? 0 : Math.PI * 0.5 * r.sign()), l = r.range(1.7, 2.7), p = this.near(h.x + Math.sin(a) * l, h.z + 0.1 + Math.cos(a) * l * 0.8, 0.6, 0.55, 8); if (!p) continue;
+      const yaw = yawOf(h.x - p.x, h.z - 0.7 - p.z) + r.range(-0.15, 0.15), o = { group: i % 3 === 2 ? 'below2' : 'below', trigger: 'sight' }, type = i % 3 === 1 ? 'frais_f' : 'frais'; i++;
+      if (budget >= COST.gueux && v.chance(0.3)) { this.villager(p.x, p.z, yaw, o); budget -= COST.gueux; } else { this.add(type, p.x, p.z, yaw, o); budget -= COST[type]; }
+    }
+    if (heavy) this.ancien(h.x - h.m * 0.4, h.z + 2.6, 1.6, yawOf(h.m * 0.4, -3), { group: 'below2', trigger: 'sight' });
+  }
   ambush(budget) {
     const { d } = this, { r, node } = d, c = d.clearings[0], uc = d.uAt(c.z); let k = 0; if (d.marks.passer) budget -= this.passer(budget);
     const heavy = budget >= 5.8; if (heavy) budget -= COST.ancien;

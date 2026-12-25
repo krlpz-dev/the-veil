@@ -11,6 +11,7 @@ import { profile } from './profile.js';
 // Most of it is said by the game already. What nobody said has one word of its own, `deed`: { of: the figure it adds to, id: which one of them }.
 //   chests stashes fires camps      opened, found, sat by, lit                 met { id }       somebody beside the way (src/data/meets.js), the merchant, the dog
 //   lost refused looks              a black page: it brought something, he turned away, he has read it                 raised dame      a companion on his feet again; the white one, at the edge of the light
+//   trap     one of the dead that came after him has put its foot in an iron      seau     what somebody has sent down from the hide
 //   row      the women in a row on the strand: he has gone through it, and none of them has looked up
 // The figures (sums and tops) are those src/data/feats.js asks for, and those the first page of the grimoire shows.
 const CHAIN = 6, BRINK = 0.15, SEES = 10, STANDS = 3.4, LOOKS = 0.4;       // seconds between the first and the last of several; how little life is hardly any; metres from which one has seen somebody, and a wall; seconds between two looks round

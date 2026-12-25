@@ -91,12 +91,12 @@ export class Draft {
   // Nothing planted later may stand in front of this.
   guard(q, w = 6) { if (q) for (const k of [0, 1.1, 2.2]) for (const u of [0, -0.8, 0.8]) this.samples.push([q.x + u, q.z - k, u ? w * 0.6 : w]); }
   // Would somebody who stands there be behind a crown of leaves or a high wall? 0 in plain sight .. 1 entirely hidden.
-  veiled(x, z, tall = 1.7) {
+  veiled(x, z, tall = 1.7, at = [0.15, 0.5, 0.85]) {
     let most = 0;
     for (const p of this.props) {
       const q = shape(p.id), c = q.crown; if (p.z < z + 0.1 || p.y || (!c && q.h < 1.15)) continue; const s = p.s; let n = 0;
-      if (c) { const hw = c[0] * s, z1 = p.z - c[1] * s * COT, z0 = p.z - c[2] * s * COT, cx = p.x + (c[3] || 0) * s * (p.flip ? -1 : 1), zc = (z0 + z1) / 2, hz = (z1 - z0) / 2; for (const k of [0.15, 0.5, 0.85]) { const u = (x - cx) / hw, v = (z - tall * k * COT - zc) / hz; if (u * u + v * v < 1) n++; } n *= 0.45 + 0.55 * q.thin; }
-      if (Math.abs(p.x - x) < Math.min(0.45, q.w * 0.35) * s && (!c || q.base.startsWith('tree'))) for (const k of [0.15, 0.5, 0.85]) { const v = p.z - (z - tall * k * COT); if (v > 0 && v < q.h * s * COT) n = Math.max(n, k > 0.6 ? 3 : 2); } // the trunk or the stone itself
+      if (c) { const hw = c[0] * s, z1 = p.z - c[1] * s * COT, z0 = p.z - c[2] * s * COT, cx = p.x + (c[3] || 0) * s * (p.flip ? -1 : 1), zc = (z0 + z1) / 2, hz = (z1 - z0) / 2; for (const k of at) { const u = (x - cx) / hw, v = (z - tall * k * COT - zc) / hz; if (u * u + v * v < 1) n++; } n *= 0.45 + 0.55 * q.thin; }
+      if (Math.abs(p.x - x) < Math.min(0.45, q.w * 0.35) * s && (!c || q.base.startsWith('tree'))) for (const k of at) { const v = p.z - (z - tall * k * COT); if (v > 0 && v < q.h * s * COT) n = Math.max(n, k > 0.6 ? 3 : 2); } // the trunk or the stone itself
       most = Math.max(most, n / 3);
     }
     for (const q of this.solids) {

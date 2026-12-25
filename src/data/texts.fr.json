@@ -735,6 +735,27 @@
     "foret_deux": {
       "lines": []
     },
+    "foret_affut": {
+      "lines": []
+    },
+    "foret_ecorces": {
+      "lines": []
+    },
+    "foret_piege": {
+      "lines": [
+        "Il a pris le temps de la relacer."
+      ]
+    },
+    "foret_echelles": {
+      "lines": [
+        "La dernière est hors de vue."
+      ]
+    },
+    "foret_arrache": {
+      "lines": [
+        "Ce n’était pas le vent."
+      ]
+    },
     "foret_pupitre": {
       "lines": []
     },
@@ -2980,6 +3001,10 @@
       "name": "L’ombre",
       "line": "Tuer {n} ennemis qui ne vous ont pas vu."
     },
+    "trap_1": {
+      "name": "Piège à loup",
+      "line": "Attirer un écorché dans un piège."
+    },
     "damage_100": {
       "name": "Premières entailles",
       "line": "Infliger {n} points de dégâts."
@@ -3724,6 +3749,10 @@
       "name": "À découvert",
       "line": "Ouvrir le coffre du plateau nu."
     },
+    "seau_1": {
+      "name": "Quelqu’un là-haut",
+      "line": "Prendre ce qu’on descend de l’affût."
+    },
     "crown_1": {
       "name": "Le cercle d’or",
       "line": "Prendre ce qui est posé sur le trône vide."
@@ -3777,6 +3806,11 @@
       "foret_gue": "Le gué",
       "foret_souliers": "L’arbre aux souliers",
       "foret_deux": "L’un contre l’autre",
+      "foret_affut": "L’affût",
+      "foret_ecorces": "Les écorces",
+      "foret_piege": "Le piège à loup",
+      "foret_echelles": "Les trois échelles",
+      "foret_arrache": "Le chêne arraché",
       "foret_pupitre": "La lecture au pied du mur",
       "foret_absents": "Les morts enveloppés",
       "foret_traces": "La piste dans la neige",

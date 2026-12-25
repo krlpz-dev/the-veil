@@ -73,7 +73,7 @@ export class Net {
     const f = this['on_' + m.k]; if (f) f.call(this, m, a);
   }
   on_me(m, a) { a.wear(m); }
-  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.digger?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.plateau?.welcomes(a.seat); this.ctx.run.vigil?.welcomes(a.seat); this.ctx.run.cage?.welcomes(a.seat); this.ctx.run.duel?.welcomes(a.seat); this.ctx.run.brawl?.welcomes(a.seat); this.ctx.run.heap?.welcomes(a.seat); this.ctx.run.tree?.welcomes(a.seat); this.ctx.run.behind?.welcomes(a.seat); this.ctx.run.bridge?.welcomes(a.seat); this.ctx.run.winch?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); this.ctx.run.ledge?.tells(a.seat); this.ctx.run.gate?.welcomes(a.seat); this.ctx.run.lake?.welcomes(a.seat); this.ctx.run.marks.welcomes(a.seat); }
+  on_here(m, a) { this.dress = ''; for (const e of this.ctx.enemies) if (!e.alive && e.nid && !e.husk) this.say('dead', { n: e.nid, q: 1 }, a.seat); else if (e.alive && !e.strings) { this.say('mine', { n: e.nid, u: e.turn }, a.seat); for (const s of e.bare) this.say('shed', { n: e.nid, s, b: e.board, q: 1 }, a.seat); } for (const n of this.goners) this.say('quits', { n }, a.seat); for (const b of this.births) if (b.e === this.epoch && this.find(b.s.nid)?.alive) this.send(b, a.seat); this.ctx.run.rift?.welcomes(a.seat); this.ctx.run.bell?.welcomes(a.seat); this.ctx.run.digger?.welcomes(a.seat); this.ctx.run.circle?.welcomes(a.seat); this.ctx.run.haul?.welcomes(a.seat); this.ctx.run.crown?.welcomes(a.seat); this.ctx.run.plateau?.welcomes(a.seat); this.ctx.run.vigil?.welcomes(a.seat); this.ctx.run.cage?.welcomes(a.seat); this.ctx.run.duel?.welcomes(a.seat); this.ctx.run.brawl?.welcomes(a.seat); this.ctx.run.heap?.welcomes(a.seat); this.ctx.run.tree?.welcomes(a.seat); this.ctx.run.behind?.welcomes(a.seat); this.ctx.run.bridge?.welcomes(a.seat); this.ctx.run.winch?.welcomes(a.seat); this.ctx.run.above?.welcomes(a.seat); this.ctx.run.traps?.welcomes(a.seat); this.ctx.run.trader?.welcomes(a.seat); this.ctx.run.meets?.welcomes(a.seat); this.ctx.run.fires?.welcomes(a.seat); this.ctx.run.ledge?.tells(a.seat); this.ctx.run.gate?.welcomes(a.seat); this.ctx.run.lake?.welcomes(a.seat); this.ctx.run.marks.welcomes(a.seat); }
   on_away(m, a) { a.away = true; this.inherit(a.seat); }
 
   // Where everybody is.
@@ -267,6 +267,9 @@ export class Net {
   on_fire(m, a) { this.ctx.run.fires?.told(m, a.seat); }
   // How far the chest has been drawn, or that it has been left there.
   on_winch(m) { this.ctx.run.winch?.told(m); }
+  // The bucket that comes down from the hide (game/above.js), and the irons that have closed (game/traps.js).
+  on_above(m) { this.ctx.run.above?.told(m); }
+  on_traps(m) { this.ctx.run.traps?.told(m); }
   on_bridge(m) { this.ctx.run.bridge?.told(m); }
   on_behind(m) { this.ctx.run.behind?.told(m); }
   on_heap(m) { this.ctx.run.heap?.told(m); }

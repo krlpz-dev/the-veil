@@ -49,7 +49,7 @@ export function foret(node, meta) {
   if (kind === 'solitude') scratchTree(d);
   doors(d); greatTrees(d, form === 'futaie' ? 0.8 : 1); if (form === 'futaie') inside(d, C);
   groups(d); backRow(d); fringe(d); frame(d); lantern(d); small(d, C);
-  shade(d, splat); clues(d);
+  shade(d, splat); clues(d); scene.after?.(d, C);
   return d;
 }
 

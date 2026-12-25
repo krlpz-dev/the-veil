@@ -16,6 +16,32 @@ import env_sprites as E
 from env_lib import half_normal, load, save_webp, tile, tone
 
 LANDS = {
+    # Their paintings are put together from those there already were (planks, irons, bark, earth, an oak turned on its side): no new painting was needed.
+    'foret': dict(
+        sheets={**{n: (1, 1, [n]) for n in ('blind', 'climb_0', 'climb_1', 'climb_2', 'climb_3', 'oak_down', 'steps_oak', 'trap_set', 'trap_shut', 'trap_boot', 'pail')}, **{f'bark_{i}': (1, 1, [f'bark_{i}']) for i in range(9)}},
+        items={
+            'blind': dict(w=2.863, a=(.42, .992), m='wood', lum=.205, sat=.6, cut=2, solid=0, cast=.2, h=5.4),
+            # a dead tree without a top, in four lengths, one on the other
+            'climb_0': dict(w=4.125, a=(.5782, .7227), m='bark', lum=.25, sat=.7, cut=1, solid=.55, cast=.45, h=5.8),
+            'climb_1': dict(w=1.194, a=(.5058, .9905), m='bark', lum=.2229, sat=.7, cut=0, solid=0, cast=0, h=5.8),
+            'climb_2': dict(w=1.219, a=(.5108, .9905), m='bark', lum=.1214, sat=.7, cut=0, solid=0, cast=0, h=5.8),
+            'climb_3': dict(w=1.125, a=(.5644, .9905), m='bark', lum=.026, sat=.7, cut=0, solid=0, cast=0, h=5.8),
+            'oak_down': dict(w=6.0, a=(.34, .665), m='tree', lum=.2, sat=.58, cut=2, solid=.5, cast=.5, h=2.6),
+            'steps_oak': dict(w=3.767, a=(.5, .5), m='stone', lum=.225, sat=.62, cut=0, solid=0, cast=0, h=.05, flat=True),
+            'trap_set': dict(w=1.6185, a=(.3625, .5422), m='wood', lum=.235, sat=.5, cut=0, solid=0, cast=0, h=.05, flat=True, keep=.2),
+            'trap_shut': dict(w=1.6148, a=(.3564, .504), m='iron', lum=.155, sat=.6, cut=0, solid=0, cast=0, h=.35, keep=.2),
+            'trap_boot': dict(w=1.6148, a=(.3564, .6568), m='iron', lum=.18, sat=.6, cut=0, solid=0, cast=0, h=.6, keep=.2),
+            'pail': dict(w=0.52, a=(.4977, .8408), m='wood', lum=.3, sat=.62, cut=0, keep=.4, solid=0, cast=0, h=.6),
+            'bark_0': dict(w=0.633, a=(.5, .5), m='wood', lum=0.340, sat=0.50, cut=0, keep=.34, solid=0, cast=.62, h=.3),
+            'bark_1': dict(w=0.644, a=(.5, .5), m='wood', lum=0.345, sat=0.50, cut=0, keep=.34, solid=0, cast=.62, h=.3),
+            'bark_2': dict(w=0.581, a=(.5, .5), m='wood', lum=0.355, sat=0.52, cut=0, keep=.34, solid=0, cast=.62, h=.3),
+            'bark_3': dict(w=0.641, a=(.5, .5), m='wood', lum=0.365, sat=0.54, cut=0, keep=.34, solid=0, cast=.62, h=.3),
+            'bark_4': dict(w=0.481, a=(.5, .5), m='wood', lum=0.375, sat=0.56, cut=0, keep=.34, solid=0, cast=.62, h=.3),
+            'bark_5': dict(w=0.544, a=(.5, .5), m='wood', lum=0.390, sat=0.60, cut=0, keep=.34, solid=0, cast=.62, h=.3),
+            'bark_6': dict(w=0.581, a=(.5, .5), m='wood', lum=0.410, sat=0.64, cut=0, keep=.34, solid=0, cast=.62, h=.3),
+            'bark_7': dict(w=0.422, a=(.5, .5), m='wood', lum=0.425, sat=0.66, cut=0, keep=.34, solid=0, cast=.62, h=.3),
+            'bark_8': dict(w=0.485, a=(.5, .5), m='wood', lum=0.440, sat=0.68, cut=0, keep=.34, solid=0, cast=.62, h=.3),
+        }),
     'village': dict(
         sheets={
             'burnt': (4, 3, ['timbers', 'beam', 'cart_burnt', 'door_down', 'slates', 'thatch', 'pot', 'ladder', 'barrel_burnt', 'shutter', 'tree_burnt', 'buckets']),

@@ -755,6 +755,32 @@
       "name": "Two dead, one against the other.",
       "lines": []
     },
+    "foret_affut": {
+      "name": "A hunting hide on four posts, its ladder drawn up. The dead stand at the foot of it.",
+      "lines": []
+    },
+    "foret_ecorces": {
+      "name": "A first name cut in the bark of each tree. The newest are the lowest, and the last one is not finished.",
+      "lines": []
+    },
+    "foret_piege": {
+      "name": "A wolf trap closed on a boot, laced to the top, with nothing in it.",
+      "lines": [
+        "He took the time to lace it again."
+      ]
+    },
+    "foret_echelles": {
+      "name": "A ladder against a dead tree, then another above it, then another.",
+      "lines": [
+        "The top one is out of sight."
+      ]
+    },
+    "foret_arrache": {
+      "name": "An uprooted oak. The hole is too deep, and somebody has cut steps in it.",
+      "lines": [
+        "It was not the wind."
+      ]
+    },
     "foret_pupitre": {
       "name": "Somebody read aloud at the foot of a wall. A few dead in front of the stand.",
       "lines": []
@@ -3135,6 +3161,10 @@
       "name": "The Shadow",
       "line": "Kill {n} enemies who have not seen you."
     },
+    "trap_1": {
+      "name": "Wolf Trap",
+      "line": "Draw one of the flayed into a trap."
+    },
     "damage_100": {
       "name": "First Cuts",
       "line": "Deal {n} points of damage."
@@ -3879,6 +3909,10 @@
       "name": "In the Open",
       "line": "Open the chest of the bare plateau."
     },
+    "seau_1": {
+      "name": "Somebody Up There",
+      "line": "Take what is let down from the hide."
+    },
     "crown_1": {
       "name": "The Gold Circlet",
       "line": "Take what lies on the empty throne."
@@ -3932,6 +3966,11 @@
       "foret_gue": "The Ford",
       "foret_souliers": "The Tree of Shoes",
       "foret_deux": "One against the Other",
+      "foret_affut": "The Hide",
+      "foret_ecorces": "The Names in the Bark",
+      "foret_piege": "The Wolf Trap",
+      "foret_echelles": "The Three Ladders",
+      "foret_arrache": "The Uprooted Oak",
       "foret_pupitre": "The Reading by the Wall",
       "foret_absents": "The Wrapped Dead",
       "foret_traces": "The Trail in the Snow",

@@ -156,6 +156,42 @@ export const SCENES = {
     const q = d.lanes[0].reduce((b, p) => (Math.abs(p[1] - at(p[0])) < Math.abs(b[1] - at(b[0])) ? p : b)); for (const k of [-1, 0, 1]) d.put('slab', q[0] + r.range(-0.35, 0.35), q[1] + k * 0.8, { gap: 0.5, s: 0.72 });
     const c = C.x + C.side * C.r * 0.3; d.put('corpse_lying', c, at(c) + 0.2, { gap: 0.2 }); d.put('bundle', c - C.side * 1.2, at(c) + 1.35, { gap: 0.3 }); d.put('log', c + C.side * 1.8, at(c + C.side * 1.8) - 0.4, { gap: 0.3, s: 1.15 }); lamp(d, c + C.side * 0.6, at(c) - 1.7, c - C.side * 0.9, at(c) - 1.8);
   } },
+  // A shelter for those who hunt, on four posts, and its ladder drawn up. The dead stand at the foot of it: they know that there is somebody inside (garrison.js: below, src/game/above.js).
+  affut: { kinds: ['embuscade'], run(d, C, splat) {
+    const four = [[-1.02, 0], [1.2, 0], [-1.04, -1.55], [1.23, -1.55]], p = besides(d, C, 'blind', -1, four.map((q) => [...q, 0.1]), [2.45, 2.65, 2.85, 3.1, 3.4, 3.8, 4.2], [[0.1, 0.5], [0.1, 1.1], [1.6, 0.6], [-1.4, 0.6]], { gap: 0.2 }), m = p.flip ? -1 : 1; d.landmark = { x: p.x, z: p.z - 0.4 };
+    const posts = four.map(([a, b]) => ({ x: p.x + m * a, z: p.z + b })); for (const q of posts) d.solids.push({ type: 'circle', ...q, r: 0.1, h: 2.4, cast: 0.1 }); d.marks.hide = { x: p.x, z: p.z, m, posts }; d.reserve(p.x + m * 0.1, p.z - 0.7, 1.45); d.reserve(p.x + m * 0.1, p.z + 0.6, 0.95);
+    splat.dab(p.x, p.z - 0.3, 2.3, 1, 0.95, d.noise, 1.35); splat.dab(p.x, p.z - 0.5, 1.5, 3, 0.7, d.noise, 1.5); d.put('bones', p.x - m * 2.1, p.z + 0.5, { gap: 0.1 }); d.put('corpse_seated', p.x + m * 2.35, p.z - 0.55, { s: 1, gap: 0.1, flip: m > 0, exact: true }); lamp(d, p.x + m * 1.95, p.z + 0.75, p.x - m * 1.9, p.z + 1.0);
+  } },
+  // A first name cut in the bark of each tree, one after the other as one goes on. The newest are the lowest. Whoever cut them is under the last one.
+  ecorces: { kinds: ['solitude', 'silence'], run(d, C, splat) {
+    const { r } = d, l = d.lanes[0]; let k = C.side; d.landmark = { x: C.x, z: C.z };
+    // two by two, one a little behind the other: the crown of a tree hides whatever stands three metres behind it
+    for (const u of [0.17, 0.38, 0.6, 0.81]) {
+      k = -k; const q = d.at(u, l); for (const e of [k, -k]) { const at = (o, z) => d.set(r.pick(['tree_oak_a', 'tree_oak_a', 'tree_yew']), q.x + e * (q.w + o), q.z + z, { s: r.range(0.92, 1.02), hide: 26, gap: 0.2, flip: r.chance(0.5) }), t = at(0.85, 0) || at(1.2, -0.3) || at(1.6, 0); if (!t) continue; const o = Math.abs(t.x - q.x) - q.w, z = t.z - q.z, two = [t, at(o + 1.5, z - 2.0) || at(o + 1.7, z - 1.6) || at(o + 0.4, z - 2.3)].filter(Boolean);
+        for (const p of two) { d.guard({ x: p.x, z: p.z }, 16); splat.dab(p.x, p.z + 0.3, 1.5, 1, 0.75, d.noise, 1.3); } wax(d, t.x - e * 0.7, t.z + 0.75, 1, true); break; }
+    }
+  }, after(d) { names(d); } },
+  // One has closed on a boot, which somebody has laced again. The others lie open under the leaves, and they still work (src/game/traps.js).
+  piege: { kinds: ['solitude', 'silence', 'embuscade', 'meute'], run(d, C, splat) {
+    const { r } = d, s = C.side, f = s < 0, p = d.first('trap_boot', [[C.x + s * C.r * 0.18, C.z - C.r * 0.1], [C.x + s * C.r * 0.34, C.z - C.r * 0.2], [C.x + s * C.r * 0.5, C.z]], { s: 1.12, gap: 0.2, hide: 40, flip: f }); if (!p) return; d.landmark = p;
+    splat.dab(p.x, p.z + 0.1, 1.5, 1, 0.9, d.noise, 1.3); d.decal('leaves_brown', p.x + s * 0.5, p.z + 0.3, 1.9); d.decal('stain', p.x, p.z + 0.06, 1.1, { alpha: 0.8 }); lamp(d, p.x + s * 1.35, p.z - 0.85, p.x - s * 1.3, p.z - 0.8, p.x + s * 1.9, p.z + 0.6); d.put('stump', p.x + s * 2.3, p.z - 1.2, { gap: 0.4 });
+    d.marks.traps = traps(d, p, d.node.kind === 'silence' ? 3 : 5);
+  } },
+  // Three ladders, one above the other, against a dead tree. The last one is out of sight (src/game/above.js).
+  echelles: { kinds: ['silence', 'solitude'], run(d, C, splat) {
+    const { r } = d, l = d.lanes[0], out = d.exits[0].z; let p = null;
+    for (const u of [0.86, 0.82, 0.9, 0.78, 0.74]) { const q = d.at(u, l); for (const e of [q.x > 0 ? -1 : 1, q.x > 0 ? 1 : -1]) for (const w of [0.95, 1.3, 1.7]) if (!p && q.z - out < 5.4) p = d.set('climb_0', q.x + e * (q.w + w), q.z - 0.3, { s: 1, gap: 0.3, hide: 60, flip: e < 0 }); if (p) break; }
+    if (!p) { const q = d.at(0.86, l), e = q.x > 0 ? -1 : 1; p = d.put('climb_0', q.x + e * (q.w + 1.1), q.z - 0.3, { s: 1, force: true, flip: e < 0 }); }
+    d.landmark = { x: p.x, z: p.z + 0.6 }; for (const [i, y] of [[1, 4.4], [2, 8.8], [3, 13.2]]) d.put('climb_' + i, p.x, p.z, { s: 1, y, force: true, flip: p.flip }); d.marks.climb = { x: p.x, z: p.z, m: p.flip ? -1 : 1 };
+    d.decal('roots_flat', p.x, p.z + 0.35, 4.6); splat.dab(p.x, p.z + 0.4, 2.0, 1, 0.9, d.noise, 1.25); const m = p.flip ? -1 : 1; d.put('bundle', p.x + m * 1.5, p.z + 0.7, { gap: 0.1, s: 1 }); lamp(d, p.x - m * 1.7, p.z + 0.8, p.x + m * 1.9, p.z + 0.5, p.x - m * 2.2, p.z + 0.2);
+  } },
+  // A great oak on its side, its roots in the air. The hole it has left goes deep, and somebody has cut steps in it.
+  arrache: { kinds: ['solitude', 'silence', 'embuscade', 'meute'], run(d, C, splat) {
+    const p = besides(d, C, 'steps_oak', 1, [[-1, -0.12, 0.5], [-0.1, 0.27, 0.5], [0.86, 0.66, 0.5], [0.75, -0.95, 0.62]], [2.5, 2.8, 3.1, 3.4, 3.8, 4.2], [[-1.5, 0]], { gap: 0.05 }), f = p.flip, m = f ? -1 : 1;
+    const n = (a, b) => [p.x + m * a, p.z + b]; d.landmark = { x: p.x, z: p.z }; d.put('oak_down', ...n(1.45, -1.05), { s: 1, force: true, flip: f }); for (const a of [1.4, 2.8, 4.2]) d.guard({ x: p.x + m * a, z: p.z - 0.9 }, 5);
+    d.solids.push({ type: 'seg', x1: n(-1.0, 0)[0], z1: n(0, -0.12)[1], x2: n(0.86, 0)[0], z2: n(0, 0.66)[1], r: 0.5, h: 0.05 }, { type: 'circle', x: n(0.75, 0)[0], z: n(0, -0.95)[1], r: 0.62, h: 0.5, cast: 0.2 }); d.lone.push([p.x, p.z, 1.7]);
+    splat.dab(...n(0, 0.1), 2.6, 1, 1, d.noise, 1.4); splat.dab(...n(1.2, -0.8), 1.9, 1, 0.9, d.noise, 1.4); splat.dab(...n(-1.9, 0.5), 1.1, 1, 0.8, d.noise, 1.5); lamp(d, ...n(-2.15, 0.75), ...n(2, 1.35), ...n(-2.1, -0.5));
+  } },
   // A dead tree hung with shoes, by the hundred. The lowest ones are the smallest.
   souliers: { idea: 'souliers', kinds: ['silence', 'solitude', 'embuscade', 'meute'], run(d, C, splat) {
     const s = C.side, p = d.first('tree_shoes', [[C.x + s * C.r * 0.3, C.z - C.r * 0.3], [C.x + s * C.r * 0.5, C.z - C.r * 0.3], [C.x + s * C.r * 0.75, C.z - C.r * 0.25]], { s: 1.14, gap: 0.3, hide: 60, flip: s < 0 }); if (!p) return; d.landmark = p; d.dead = 1;
@@ -192,6 +228,40 @@ export const dead = (d, id, x, z, o = {}) => { const p = d.put(id, x, z, { s: 1,
 const house = (d, n, list) => { for (const [a, b, c, e, h, ruin] of list) clipped(d, line(...n(a, b), ...n(c, e), 0.4), { h, ruin, t: 0.46, min: 0.5, edge: true, tall: true }); };
 const burnt = (d, n, a, b, q) => { splat(d, n(a, b), q, 1, 0.95); splat(d, n(a, b), q * 0.62, 3, 0.7); };
 const splat = (d, at, q, layer, k, wide = 1.25) => d.splat.dab(...at, q, layer, k, d.noise, wide);
+
+// A big thing of several pieces beside the way, in the clearing: as near to it as its pieces allow. turn: 1 when it is painted for the right side of the way, -1 for the left one; what: where its pieces are, and how wide;
+// far: how far from the middle of the way, nearest first; free: where one has to be able to stand.
+const besides = (d, C, id, turn, what, far, free, o) => {
+  let best = null; for (const side of [C.side, -C.side]) for (const b of [-0.24, 0, -0.45, 0.25, -0.65, 0.5, -0.9, 0.8]) for (const l of far) {
+    const m = turn * side, z = C.z + C.r * b, x = d.beside(C.x + side * 9, z, l); if (free.some(([a, c]) => d.depth(x + m * a, z + c) < 0.28)) continue;
+    const k = Math.min(...what.map(([a, c, r]) => d.toLane(x + m * a, z + c) - r)); if (!best || k > best[0]) best = [k, x, z, m]; if (k < 1.21) continue; const p = d.set(id, x, z, { s: 1, hide: 60, flip: m < 0, ...o }); if (p) return p;
+  } best ||= [0, C.x + C.side * C.r * 0.5, C.z - C.r * 0.26, turn * C.side]; return d.put(id, best[1], best[2], { s: 1, force: true, flip: best[3] < 0, ...o });
+};
+// Where a name can be cut in each of the great trees, from the highest to the lowest: height, and how far from the middle of it. A hollow tree has room above its hole, or under it.
+const TRUNK = { tree_oak_a: [[2.28, -0.1, 1], [1.72, -0.22, 1], [1.12, -0.12, 1], [0.66, -0.1, 1]], tree_oak_b: [[2.62, -0.42, 1], null, [1.02, -0.05, 1], [0.62, 0, 1]], tree_yew: [[2.42, -0.06, 0.84], null, [0.98, 0.04, 1], [0.64, 0, 1]] }, NAMES = 9;
+function names(d) {
+  const l = d.lanes[0], side = (t) => (t.x > d.at(d.uAt(t.z, l), l).x ? -1 : 1), at = (t, h) => { const [y, x, s] = TRUNK[t.id][h]; return { x: t.x + x * t.s * (t.flip ? -1 : 1) + side(t) * 0.12, z: t.z + 0.03, y: y * t.s, s }; };
+  const all = d.trees.filter((t) => TRUNK[t.id] && t.s > 0.8 && d.toLane(t.x, t.z) < 4.6 && d.depth(t.x, t.z) > -1.6).map((t) => ({ t, u: d.uAt(t.z, l) })).filter((q) => q.u > 0.06 && q.u < 0.97).sort((a, b) => a.u - b.u);
+  // none is higher than the one before, none is where the crown of another tree hides it, and there are as many as that allows. best[h]: how good, and which, when the last is in the h-th place of its tree
+  let best = [0, 1, 2, 3].map(() => [0, []]);
+  for (const { t, u } of all) best = best.map((b, h) => { if (!TRUNK[t.id][h]) return b; const p = at(t, h), q = best.slice(0, h + 1).reduce((m, o) => (o[0] > m[0] ? o : m)), k = q[0] + 1 - 0.7 * Math.abs(h / 3 - u); return k > b[0] && d.veiled(p.x, p.z, p.y, [1]) < 0.1 ? [k, [...q[1], [t, h]]] : b; });
+  const on = best.reduce((m, b, h) => (b[0] - (h < 2 ? 1.6 : 0) > m[0] ? [b[0] - (h < 2 ? 1.6 : 0), b[1]] : m), [-9, []])[1], n = Math.min(NAMES, on.length); if (!n) return;
+  const cut = [0, ...d.r.shuffle([...Array(NAMES - 2)].map((_, i) => i + 1)).slice(0, Math.max(0, n - 2)).sort((a, b) => a - b), NAMES - 1].slice(-n);                                       // which of the names: the oldest, some of the others, and the one he was at
+  for (let i = 0; i < n; i++) { const [t, h] = on[n === on.length ? i : Math.round((i * (on.length - 1)) / (n - 1))], p = at(t, h); d.put('bark_' + cut[i], p.x, p.z, { s: p.s, y: p.y, force: true, flip: false }); }
+  // Whoever cut them sits under the last one, within the light of the candles.
+  const last = on[on.length - 1][0], e = side(last); let p = null; for (const [x, z] of [[1.35, 0.3], [1.55, 0.6], [1.25, -0.1], [1.15, 1.15], [0.4, 1.5], [-0.8, 0.75]]) { const X = last.x + e * x, Z = last.z + z; if (!p && d.clear(X, Z, 0.34) && d.gap(X, Z) > 0.36 && !d.bumps(X, Z, 0.3, 0.55, true)) p = d.put('corpse_seated', X, Z, { s: 1, force: true, flip: e * x < 0, exact: true }); }      // the wood is full by now
+  d.landmark = p ? { x: p.x, z: p.z } : { x: last.x, z: last.z + 0.8 };
+}
+// Beside the way and on it, where somebody would walk without looking down. There is always room to go round each of them.
+function traps(d, p, most) {
+  const { r } = d, out = [], l = d.lanes[0];
+  for (let k = 0; k < 60 && out.length < most; k++) {
+    const q = d.at(0.24 + 0.6 * ((k * 0.381 + r.next() * 0.12) % 1), l), e = r.sign(), x = q.x + e * r.range(0.35, Math.max(0.5, q.w - 0.7)), z = q.z + r.range(-0.4, 0.4); if (Math.hypot(x - d.entry.x, z - d.entry.z) < 4.2 || Math.hypot(x - p.x, z - p.z) < 1.9 || d.depth(x, z) < 0.6 || d.exits.some((o) => Math.hypot(o.x - x, o.z - z) < 2.6) || out.some((o) => Math.hypot(o.x - x, o.z - z) < 2.4) || d.gap(x, z) < 0.55 || d.bumps(x, z, 0.4, 0.3)) continue;
+    const t = d.put('trap_set', x, z, { s: 1, live: true, force: true, flip: r.chance(0.5) }); d.decal('leaves_brown', x + r.range(-0.2, 0.2), z + 0.1, r.range(1.3, 1.7), { alpha: 0.9 }); d.reserve(x, z, 0.5); out.push({ x: t.x, z: t.z, flip: t.flip });
+  }
+  for (let k = 0; k < 5; k++) { const q = d.at(r.range(0.2, 0.86), l), e = r.sign(); d.decal('leaves_brown', q.x + e * r.range(0.3, q.w), q.z, r.range(1.2, 1.8), { alpha: 0.9 }); }       // and as many heaps of leaves with nothing in them
+  return out;
+}
 
 // The cage itself (src/gfx/pen.js): one does not walk through it, nor through its door, which stays open. Its posts have a shadow, its bars do not.
 const pen = (d, x, z) => {

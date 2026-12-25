@@ -253,15 +253,15 @@ export class Director {
     }
   }
   // A hand on the ankle: the hero can strike, he cannot leave. A dodge tears him away.
-  // sure: the hand has closed on him already, and the start it gives him does not open it.
+  // sure: the hand has closed on him already, and the start it gives him does not open it. What is made of iron (game/traps.js) opens for nothing, it only wears out.
   snare(e, t, sure = false) {
-    const h = this.ctx.hero; if ((h.iframe && !sure) || h.phase === 'dodge' || !h.alive) return;
+    const h = this.ctx.hero; if ((h.iframe && !sure) || (h.phase === 'dodge' && !e.iron) || !h.alive) return;
     this.grip = { e, t, x: h.x, z: h.z, firm: sure ? 0.4 : 0 }; this.ctx.bus.emit('grab', { who: e, hero: h });
   }
   hold() {
     const g = this.grip, h = this.ctx.hero; if (!g) return;
     g.t -= this.dt; g.firm -= this.dt;
-    if (g.t <= 0 || !g.e.alive || g.e.hold > 0 || h.phase === 'dodge' || (h.phase === 'stagger' && !(g.firm > 0)) || h.phase === 'down' || !h.alive) { this.grip = null; return; }
+    if (g.t <= 0 || !g.e.alive || g.e.hold > 0 || (!g.e.iron && (h.phase === 'dodge' || (h.phase === 'stagger' && !(g.firm > 0)))) || h.phase === 'down' || !h.alive) { this.grip = null; return; }
     const dx = h.x - g.x, dz = h.z - g.z, d = Math.hypot(dx, dz), room = 0.16;
     if (d > room) { h.x = g.x + (dx / d) * room; h.z = g.z + (dz / d) * room; h.vx *= 0.3; h.vz *= 0.3; }
   }

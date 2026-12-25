@@ -86,6 +86,7 @@ export class Marks {
     const { run } = this; if (m.who === 'satchel') return; if (m.who === 'haul') { m.items = offer(run, 3, { weapon: 0.5 }); m.coins = TRUNK[0] + Math.floor(run.rng.next() * TRUNK[1]); return; }
     if (m.who === 'sleepers') { const t = hidden(run); m.items = t.items; m.coins = t.coins; this.ctx.bus.emit('deed', { of: 'sleepers' }); return; }
     if (m.who === 'pont') { m.items = [...offer(run, 2, { weapon: 0.6 }), ...mail(run)]; m.coins = LOAD[0] + Math.floor(run.rng.next() * LOAD[1]); return; }
+    if (m.who === 'seau') { m.items = [remedy(run.rng)]; if (run.rng.chance(0.5)) m.items.push(remedy(run.rng)); return; }
     if (m.who === 'corde') { m.items = offer(run, 4, { weapon: 0.5 }); m.coins = HOLD[0] + Math.floor(run.rng.next() * HOLD[1]); return; }
     if (m.who === 'plateau') { m.items = given(run, 8); this.ctx.bus.emit('deed', { of: 'plateau' }); return; }
     const all = (m.who === 'chest' ? ['hoard', 'bag'] : [m.who]).map((who) => pocket(run, who)).filter(Boolean); m.items = all.filter((t) => t.kind); m.coins = all.reduce((n, t) => n + (t.coins || 0), m.who === 'chest' ? 3 : 0);
