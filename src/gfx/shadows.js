@@ -1,13 +1,13 @@
 import {
   FloatType, LinearFilter, WebGLRenderTarget, OrthographicCamera, Mesh, BufferGeometry, BufferAttribute, InstancedBufferGeometry, InstancedBufferAttribute,
-  ShaderMaterial, Scene, Vector4, CustomBlending, OneFactor, MaxEquation, NoBlending, Vector3, DynamicDrawUsage,
+  ShaderMaterial, Scene, Vector2, Vector4, CustomBlending, OneFactor, MaxEquation, NoBlending, Vector3, DynamicDrawUsage,
 } from 'three';
 import { dataTexture } from './assets.js';
 import { lightUniforms, CAST_H } from './light.js';
 import { segmentsAt } from './materials.js';
 import { J } from '../anim/skeleton.js';
 
-const FAR = 1e6;
+const FAR = 1e6, NONE = new Vector2();
 
 // For each angle around a light: where the shadow of what stands there begins, and how fast its top comes down.
 // Two occluders per angle: the one that hides the most (tall), and the nearest low one. Texel = (near, slope, near, slope).
@@ -89,7 +89,7 @@ export function fullScreen(fragmentShader, uniforms, extra = {}) {
 const FLAT_VERT = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
-uniform vec3 uFrom; uniform vec3 uMap; uniform float uReach;
+uniform vec3 uFrom; uniform vec3 uMap; uniform float uReach, uFade; varying float vFade;
 #ifdef SEGMENTS
 attribute float _seg; attribute float _cap;
 uniform float uSegOn[12];
@@ -104,6 +104,7 @@ void main() {
   vec2 g = uFrom.xz + d * (${CAST_H.toFixed(2)} / (${CAST_H.toFixed(2)} - y));
   vec2 e = g - w.xz;                                    // never longer than uReach
   float l = length(e);
+  vFade = 1.0 - smoothstep(uFade * 0.7, uFade, length(d));      // the shadow is gone before its body is left out of the map
   g = w.xz + e * (min(l, uReach + (l - uReach) * 0.25) / max(l, 1e-4));
   gl_Position = vec4((g - uMap.xy) * uMap.z * 2.0, 0.0, 1.0);
 #ifdef SEGMENTS
@@ -111,7 +112,7 @@ void main() {
   if (uSegOn[s] < 0.5 || (c > 0 && uSegOn[c - 1] > 0.5)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 #endif
 }`;
-const FLAT_FRAG = 'uniform vec4 uOut; void main() { gl_FragColor = uOut; }';
+const FLAT_FRAG = 'uniform vec4 uOut; varying float vFade; void main() { gl_FragColor = uOut * vFade; }';
 
 // Where a body touches the ground it is dark, whatever the light: soft spots under the joints that are low, all in one draw call.
 const FEET = [[J.Hips, 0.3], [J.Spine, 0.24], [J.Head, 0.13], [J.LeftForeArm, 0.1], [J.RightForeArm, 0.1], [J.LeftHand, 0.1], [J.RightHand, 0.1], [J.LeftLeg, 0.14], [J.RightLeg, 0.14], [J.LeftFoot, 0.15], [J.RightFoot, 0.15], [J.LeftToeBase, 0.13], [J.RightToeBase, 0.13]];
@@ -171,7 +172,9 @@ export class CastMap {
     this.scene = new Scene(); this.scene.matrixWorldAutoUpdate = false; this.scene.matrixAutoUpdate = false;
     this.camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.uFromW = { value: new Vector3() }; this.uFromF = { value: new Vector3() };
+    this.uLamp = { value: new Vector2(0.5, 0.5) };              // where the gaze is in its own map
     this.uMapW = { value: new Vector3() }; this.uMapF = { value: new Vector3() };
+    this.fadeW = { value: 1e4 }; this.fadeF = { value: 4.5 };
     this.outW = { value: new Vector4(1, 0, 0, 0) }; this.outF = { value: new Vector4(0, 1, 0, 0) };
     this.stat = fullScreen(/* glsl */`
       varying vec2 vUv; uniform highp sampler2D uPolar; uniform vec3 uGazePos; uniform vec3 uMap;
@@ -191,15 +194,15 @@ export class CastMap {
     this.statScene = new Scene(); this.statScene.matrixWorldAutoUpdate = false; this.statScene.add(this.stat);
     // Penumbra: the farther from the light, the softer.
     this.blur = fullScreen(/* glsl */`
-      varying vec2 vUv; uniform sampler2D uSrc; uniform float uTexel, uMetres;
+      varying vec2 vUv; uniform sampler2D uSrc; uniform float uTexel, uMetres; uniform vec2 uLamp;
       void main() {
-        float d = distance(vUv, vec2(0.5)) * uMetres;
+        float d = distance(vUv, uLamp) * uMetres;
         float r = uTexel * clamp(d * 0.75, 0.7, 4.2);
         vec4 c = texture(uSrc, vUv) * 0.22;
         c += (texture(uSrc, vUv + vec2(0.92, 0.38) * r) + texture(uSrc, vUv + vec2(-0.92, -0.38) * r) + texture(uSrc, vUv + vec2(-0.38, 0.92) * r) + texture(uSrc, vUv + vec2(0.38, -0.92) * r)) * 0.125;
         c += (texture(uSrc, vUv + vec2(0.35, 0.35) * r) + texture(uSrc, vUv + vec2(-0.35, -0.35) * r) + texture(uSrc, vUv + vec2(-0.35, 0.35) * r) + texture(uSrc, vUv + vec2(0.35, -0.35) * r)) * 0.07;
         gl_FragColor = c;
-      }`, { uSrc: { value: this.raw.texture }, uTexel: { value: 1 / size }, uMetres: { value: metres } });
+      }`, { uSrc: { value: this.raw.texture }, uTexel: { value: 1 / size }, uMetres: { value: metres }, uLamp: this.uLamp });
     this.blurScene = new Scene(); this.blurScene.matrixWorldAutoUpdate = false; this.blurScene.add(this.blur);
     this.extras = [];                               // what draws its own shadow in the map: birds
     this.spots = new Spots(this.uMapW); this.crowd = 0;                 // how many bodies are close to the gaze
@@ -208,7 +211,7 @@ export class CastMap {
   // One flat material per mesh: shares uSegOn with the material of the mesh.
   flat(mesh, fire) {
     const src = mesh.material, seg = !!(src && src.uniforms && src.uniforms.uSegOn), skin = !!mesh.isSkinnedMesh;
-    const uniforms = { uFrom: fire ? this.uFromF : this.uFromW, uMap: fire ? this.uMapF : this.uMapW, uOut: fire ? this.outF : this.outW, uReach: { value: fire ? 3.2 : 5.5 } };
+    const uniforms = { uFrom: fire ? this.uFromF : this.uFromW, uMap: fire ? this.uMapF : this.uMapW, uOut: fire ? this.outF : this.outW, uReach: { value: fire ? 3.2 : 5.5 }, uFade: fire ? this.fadeF : this.fadeW };
     if (seg) { uniforms.uSegOn = src.uniforms.uSegOn; if (src.uniforms.uSegAt) src.uniforms.uSegAt.value = segmentsAt(mesh.geometry); }
     return new ShaderMaterial({
       uniforms, vertexShader: FLAT_VERT, fragmentShader: FLAT_FRAG, defines: seg && skin ? { SEGMENTS: '' } : {},
@@ -243,15 +246,16 @@ export class CastMap {
     while (list.length > n) { const e = list.pop(); e.gaze.dispose(); if (e.fire) e.fire.dispose(); }
     return n;
   }
-  render(renderer, gaze, fire, reach = 8) {
+  // aim: where the pool of the gaze lies, from the gaze: the map is laid under the pool. fire.k: how strong the second shadow is.
+  render(renderer, gaze, fire, reach = 8, aim = NONE) {
     const half = this.metres / 2, scale = 1 / this.metres;
     // the map moves by whole texels: no crawling edges
-    const tex = this.metres / this.size, cx = Math.round(gaze.x / tex) * tex, cz = Math.round(gaze.z / tex) * tex;
-    this.uFromW.value.copy(gaze); this.uMapW.value.set(cx, cz, scale);
+    const tex = this.metres / this.size, cx = Math.round((gaze.x + aim.x) / tex) * tex, cz = Math.round((gaze.z + aim.y) / tex) * tex;
+    this.uFromW.value.copy(gaze); this.uMapW.value.set(cx, cz, scale); this.uLamp.value.set((gaze.x - cx) * scale + 0.5, (gaze.z - cz) * scale + 0.5);
     lightUniforms.uCastW.value.set(cx, cz, scale, 1);
     if (fire) {
       const fx = Math.round(fire.x / tex) * tex, fz = Math.round(fire.z / tex) * tex;
-      this.uFromF.value.copy(fire); this.uMapF.value.set(fx, fz, scale);
+      this.outF.value.y = fire.k ?? 1; this.fadeF.value = this.fireReach; this.uFromF.value.copy(fire); this.uMapF.value.set(fx, fz, scale);
       lightUniforms.uCastF.value.set(fx, fz, scale, fire.slot);
     } else lightUniforms.uCastF.value.w = -1;
 
@@ -270,10 +274,10 @@ export class CastMap {
         if (s) at.copy(s.center).applyMatrix4(m.matrixWorld); else at.setFromMatrixPosition(m.matrixWorld);
         const dx = at.x - gaze.x, dz = at.z - gaze.z;
         if (m.isSkinnedMesh && dx * dx + dz * dz < 18) this.crowd++;
-        if (m.isSkinnedMesh && Math.abs(dx) < half && Math.abs(dz) < half) spots.body(m, s ? Math.max(0.8, s.radius / 1.7) : 1);
+        if (m.isSkinnedMesh && Math.abs(at.x - cx) < half && Math.abs(at.z - cz) < half) spots.body(m, s ? Math.max(0.8, s.radius / 1.7) : 1);
         const foe = m.userData.foe;                                 // what lives and wants you stands on darker ground, under a harder edge of night
         if (foe) { const who = foe.owner, sits = !!who && (who.husk > 0 || (who.asleep && !!who.spawn?.up)), up = who && (who.alive !== false || sits), L = foe.light || (sits ? SEATED : FOE), u = m.material.uniforms; u.uRim.value += ((up ? L.rim : 1) - u.uRim.value) * 0.1; u.uDim.value += ((up ? L.dim : 0.8) - u.uDim.value) * 0.1; if (up && m.skeleton.pos) spots.put(m.skeleton.pos[J.Hips * 3], FOE.high, m.skeleton.pos[J.Hips * 3 + 2], L.pool, s ? Math.max(0.8, s.radius / 1.7) : 1); }
-        if (dx * dx + dz * dz < lim * lim) kids.push(this.stand(e, 'gaze'));
+        if ((dx - aim.x) ** 2 + (dz - aim.y) ** 2 < lim * lim) kids.push(this.stand(e, 'gaze'));
         if (fire) {
           const fx = at.x - fire.x, fz = at.z - fire.z;
           if (fx * fx + fz * fz < this.fireReach * this.fireReach) { if (!e.fire) e.fire = this.flat(m, true); kids.push(this.stand(e, 'fire')); }

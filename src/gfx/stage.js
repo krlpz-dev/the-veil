@@ -1,4 +1,4 @@
-import { WebGLRenderer, WebGLRenderTarget, Scene, Mesh, SkinnedMesh, BufferGeometry, BufferAttribute, Vector3, Vector4, LinearFilter, NoColorSpace, RGBAFormat, UnsignedByteType } from 'three';
+import { WebGLRenderer, WebGLRenderTarget, Scene, Mesh, SkinnedMesh, BufferGeometry, BufferAttribute, Vector2, Vector3, Vector4, LinearFilter, NoColorSpace, RGBAFormat, UnsignedByteType } from 'three';
 import { lightUniforms, MAX_FIRES } from './light.js';
 import { Cam, SIN, COS } from './camera.js';
 import { PolarMap, CastMap } from './shadows.js';
@@ -48,10 +48,10 @@ export class Stage {
     this.still = null; this.lag = 0;                // still: a silence that has been laid over the place (game/works.js), { x, z, r, k, over }: everything that goes by itself stops
     this.gale = null;                               // a gust, laid on the grass by whoever makes it blow (game/wind.js): { x, z, far, k }
     this.zone = null; this.kit = null; this.map = null; this.time = 0; this.frame = 0; this.count = { calls: 0, tris: 0 };
-    this.mood = null; this.glow = this.near = 1; this.lean = { x: 0, z: 0, side: 1 };
+    this.mood = null; this.glow = this.near = 1; this.lean = { x: 0, z: 0 };
     // Effects. Their chunks are compiled into the ground, the walls and the sprites.
     this.decals = new Blood(this); this.eye = new Eye(this); this.gaze = new Gaze(this);
-    this.lights.gaze = this.gaze.light || { pos: new Vector3(0, 2.7, 0), radius: 6.5, intensity: 1, color: new Vector3(0.5, 0.96, 0.62) };
+    this.lights.gaze = this.gaze.light || { pos: new Vector3(0, 2.7, 0), aim: new Vector2(), radius: 6.5, intensity: 1, color: new Vector3(0.5, 0.96, 0.62) };
     this.chunks = { blood: BLOOD_GLSL, eye: EYE_GLSL, hide: HIDE_GLSL, shared: Object.assign({}, this.decals.uniforms, this.eye.uniforms) };
     this.ground = new Ground(this); this.abyss = new Abyss(); this.masonry = new Masonry(this); this.crag = new Crag(this); this.lake = new Lake(this); this.prints = new Prints(); this.sprites = new Sprites(this); this.paint = new FlatPaint(this);
     this.scene.add(this.ground.mesh, this.abyss.mesh, this.masonry.mesh, this.masonry.cliffs, this.crag.mesh, this.crag.fall, this.lake.mesh, this.lake.her, this.paint.mesh, this.prints.mesh, ...this.sprites.books.map((b) => b.live.mesh));
@@ -210,7 +210,7 @@ export class Stage {
     this.gaze.update(dt, time);
     if (this.eye.update) this.eye.update(dt, time, realDt);
     const w = L.gaze; if (this.mood?.near < 1) this.leans(w.pos, dt); this.fades(realDt); const reach = w.radius * this.near;
-    U.uGazePos.value.copy(w.pos); U.uGazeRad.value = Math.max(reach, 0.05);
+    U.uGazePos.value.copy(w.pos); U.uGazeAim.value.copy(w.aim); U.uGazeRad.value = Math.max(reach, 0.05);
     const c = w.color, r0 = c.isColor ? c.r : c.x, g0 = c.isColor ? c.g : c.y, b0 = c.isColor ? c.b : c.z;
     U.uGazeCol.value.set(r0 * 0.95, g0 * 1.02, b0 * 1.3);                      // emerald rather than lime
     const warm = this.zone?.mood?.gaze; if (warm) U.uGazeCol.value.lerp(GOLD, warm);           // where there is a fire and nothing to fear, what he sees by is the colour of the fire
@@ -220,11 +220,11 @@ export class Stage {
     this.hideHero(realDt);
 
     // shadows of the gaze
-    this.polar.build(0, w.pos.x, Math.max(w.pos.y, 0.4), w.pos.z, this.occluders, Math.min(REACH, reach + 1));
+    this.polar.build(0, w.pos.x, Math.max(w.pos.y, 0.4), w.pos.z, this.occluders, Math.min(REACH, reach + 1 + w.aim.length()));
     this.polar.texture.needsUpdate = true;
     this.scene.updateMatrixWorld();
     this.abyss.update(this.camera);
-    this.cast.fireReach = this.mood?.near < 1 ? 6.5 : 4.5; if (this.plan.cast === 1 || this.frame & 1) this.cast.render(r, w.pos, this.bodyFire(), reach);
+    this.cast.fireReach = this.mood?.near < 1 ? 6.5 : 4.5; const second = this.bodyFire(realDt); if (this.plan.cast === 1 || this.frame & 1) this.cast.render(r, w.pos, second, reach, w.aim);
 
     this.fx.update(dt, time, realDt, slow, dt * go);
     if (!this.plan.mist) this.fx.mist.mesh.visible = false;
@@ -239,15 +239,16 @@ export class Stage {
     if (r.info.programs.length !== this.known) this.keep();
     this.count.calls = r.info.render.calls; this.count.tris = r.info.render.triangles;
   }
-  // In a closed place the light that follows him comes down on his side of the wall, however near he walks to it, and from his other hand when there is more room there: nothing else is left to see him by.
+  // In a closed place the light that follows him comes down on his side of the wall, however near he walks to it: it slides in front of him, then over his head.
+  // It never goes round to his other hand: every shadow would cross with it.
   leans(p, dt) {
-    const { x, z } = this.gaze.pos, dx = p.x - x, dz = p.z - z, off = 0.35 / (Math.hypot(dx, dz) || 1), l = this.lean, free = (ax) => {
-      let k = 1; for (const s of this.occluders) {
-        if (s.type !== 'seg' || s.h < 1.5) continue; const ex = s.x2 - s.x1, ez = s.z2 - s.z1, v = ax * ez - dz * ex; if (Math.abs(v) < 1e-6) continue;
-        const t = ((s.x1 - x) * ez - (s.z1 - z) * ex) / v, u = ((s.x1 - x) * dz - (s.z1 - z) * ax) / v; if (t > 0 && t - off < k && u > -0.02 && u < 1.02) k = Math.max(0, t - off);
+    const { x, z } = this.gaze.pos, dx = p.x - x, dz = p.z - z, l = this.lean, free = (ax, az) => {
+      let k = 1; const off = 0.35 / (Math.hypot(ax, az) || 1); for (const s of this.occluders) {
+        if (s.type !== 'seg' || s.h < 1.5) continue; const ex = s.x2 - s.x1, ez = s.z2 - s.z1, v = ax * ez - az * ex; if (Math.abs(v) < 1e-6) continue;
+        const t = ((s.x1 - x) * ez - (s.z1 - z) * ex) / v, u = ((s.x1 - x) * az - (s.z1 - z) * ax) / v; if (t > 0 && t - off < k && u > -0.02 && u < 1.02) k = Math.max(0, t - off);
       } return k; };
-    if (this.fresh) l.side = 1; let k = free(dx * l.side); if (k < 0.85) { const o = free(-dx * l.side); if (o > k + 0.25) { l.side = -l.side; k = o; } }
-    const ax = dx * l.side * k, az = dz * k, go = (c, t) => (this.fresh ? t : damp(c, t, Math.abs(t) < Math.abs(c) ? 12 : 4, dt)); l.x = go(l.x, ax); l.z = go(l.z, az); p.x = x + l.x; p.z = z + l.z;
+    const w = dx * free(dx, dz), k = free(w, dz), go = (c, t) => (this.fresh ? t : damp(c, t, Math.abs(t) < Math.abs(c) ? 8 : 1.5, dt));
+    l.x = go(l.x, w * k); l.z = go(l.z, dz * k); p.x = x + l.x; p.z = z + l.z;
   }
   fades(dt) {
     const m = this.mood; if (!m) return;
@@ -291,13 +292,15 @@ export class Stage {
       U.uFireRow.value[i] = f.row; U.uFireChan.value[i].copy(f.channel);
     }
   }
-  // The fire closest to the hero gives a second shadow to the bodies around it.
-  bodyFire() {
-    let best = null, d = 1e9;
-    for (const f of this.slots) if (f && f.lit > 0) { const e = Math.hypot(f.pos.x - this.cam.target.x, f.pos.z - this.cam.target.z); if (e < d) { d = e; best = f; } }
-    if (!best || d > 9) return null;
-    const o = this.fireShadow || (this.fireShadow = new Vector3()); o.copy(best.pos); o.slot = best.slot;
-    return o;
+  // The fire closest to the hero gives a second shadow to the bodies around it. It keeps it until another one is clearly nearer, and that shadow is gone before the next one comes: it never jumps from one side to the other.
+  bodyFire(dt) {
+    const o = this.fireShadow || (this.fireShadow = Object.assign(new Vector3(), { of: null, k: 0, slot: -1 })), far = (f) => Math.hypot(f.pos.x - this.cam.target.x, f.pos.z - this.cam.target.z);
+    let best = null, d = 9; for (const f of this.slots) if (f && f.lit > 0) { const e = far(f) - (f === o.of ? 1 : 0); if (e < d) { d = e; best = f; } }
+    if (o.of && this.slots[o.of.slot] !== o.of) { o.of = null; o.k = 0; }                       // it does not burn any more
+    if (o.of !== best) { o.k = damp(o.k, 0, 9, dt); if (!o.of || o.k < 0.03 || this.frame < 3) { o.of = best; o.k = 0; } }
+    if (!o.of) return null;
+    if (o.of === best) o.k = this.frame < 3 ? 1 : damp(o.k, 1, 5, dt);
+    o.copy(o.of.pos); o.slot = o.of.slot; return o;
   }
   hideHero(dt) {
     const h = this.hideUniforms, t = this.hero || this.cam.target;         // hero: {x, y, z}, kept up to date by the game

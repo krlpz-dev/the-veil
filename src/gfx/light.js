@@ -1,4 +1,4 @@
-import { Vector3, Vector4, DataTexture, RGBAFormat, FloatType, NearestFilter } from 'three';
+import { Vector2, Vector3, Vector4, DataTexture, RGBAFormat, FloatType, NearestFilter } from 'three';
 
 // The night. One lighting function for every material of the game.
 //
@@ -26,6 +26,7 @@ const array = (n, make) => Array.from({ length: n }, make);
 
 export const lightUniforms = {
   uGazePos: { value: new Vector3(0, 1.35, 0) },
+  uGazeAim: { value: new Vector2() },                // where its pool of light lies, xz from there: it can look elsewhere, the shadows do not turn
   uGazeRad: { value: 6.5 },                          // metres: nothing is lit beyond
   uGazeInt: { value: 1 },
   uGazeCol: { value: new Vector3(0.36, 1.0, 0.42) },
@@ -88,6 +89,7 @@ export function gale(g, x, z) {
 export const LIGHT_GLSL = /* glsl */`
 #define FIRES ${MAX_FIRES}
 uniform vec3 uGazePos, uGazeCol, uSky, uUnder, uMoon, uMoonDir, uFog, uFocus, uView;
+uniform vec2 uGazeAim;
 uniform float uGazeRad, uGazeInt, uMist, uDark, uExposure, uTime, uSnow, uPale;
 uniform vec4 uShaft, uHole, uDoor[2];
 uniform vec3 uWell;
@@ -124,7 +126,9 @@ float bayer2(vec2 a) { a = floor(a); return fract(a.x * 0.5 + a.y * a.y * 0.75);
 float bayer4(vec2 a) { return bayer2(a * 0.5) * 0.25 + bayer2(a); }
 float bayer8(vec2 a) { return bayer4(a * 0.5) * 0.25 + bayer2(a); }
 
-float gazeFall(float d2) {
+// l: from the point to the gaze.
+float gazeFall(vec3 l) {
+  l.xz += uGazeAim; float d2 = dot(l, l);
   float w = clamp(1.0 - d2 / (uGazeRad * uGazeRad), 0.0, 1.0);
   return uGazeInt * w * w * (4.2 / (0.75 + d2) + 0.6);
 }
@@ -253,8 +257,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
     }
   }
   l = uGazePos - wpos;
-  d2 = dot(l, l);
-  float a = gazeFall(d2);
+  float a = gazeFall(l);
   if (a > 0.002) {
     l.y += 0.3;                                                                // far ground still catches it
     vec2 k = lit(n, normalize(l), rough, thick);
@@ -277,7 +280,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
 // All the light arriving at a point, whatever the direction: for particles, mist, drops.
 vec3 lightAt(vec3 wpos) {
   vec3 l = uGazePos - wpos;
-  vec3 sum = (uSky + uUnder + uMoon * 0.5 + (uMoon + uWell) * shaft(wpos) * 0.6) * 0.6 * (1.0 - uDark) + uGazeCol * gazeFall(dot(l, l)) * 0.6;
+  vec3 sum = (uSky + uUnder + uMoon * 0.5 + (uMoon + uWell) * shaft(wpos) * 0.6) * 0.6 * (1.0 - uDark) + uGazeCol * gazeFall(l) * 0.6;
   for (int i = 0; i < FIRES; i++) {
     l = uFirePos[i].xyz - wpos;
     if (uFirePos[i].w > 0.0) sum += uFireCol[i] * fireFall(dot(l, l), uFirePos[i].w) * 0.6 * (1.0 - uDark);
