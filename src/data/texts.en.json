@@ -3039,6 +3039,54 @@
     "sac_dents": {
       "name": "Teeth",
       "line": "A small bag of sorted teeth."
+    },
+    "bouton_corne": {
+      "name": "Horn Button",
+      "line": "Chewed on one side."
+    },
+    "liste": {
+      "name": "List",
+      "line": "Salt, thread, candles, then the same three words down to the bottom."
+    },
+    "lettre_ouverte": {
+      "name": "Opened Letter",
+      "line": "It asks him to come home, and the rest is about the weather."
+    },
+    "portrait": {
+      "name": "Small Portrait",
+      "line": "He looks like you, but tired."
+    },
+    "bocal": {
+      "name": "Jar",
+      "line": "It is empty, and somebody has licked the inside."
+    },
+    "jeton_peage": {
+      "name": "Toll Token",
+      "line": "Good for one crossing, it does not say which."
+    },
+    "fer_cheval": {
+      "name": "Horseshoe",
+      "line": "The nails were taken out one by one."
+    },
+    "carte": {
+      "name": "Half a Map",
+      "line": "The half with the names is missing."
+    },
+    "carnet_bal": {
+      "name": "Dance Card",
+      "line": "Every dance is promised to the same name."
+    },
+    "eventail": {
+      "name": "Fan",
+      "line": "Two holes are cut in it, for the eyes."
+    },
+    "invitation": {
+      "name": "Invitation",
+      "line": "It is for tonight, and has said so for a long time."
+    },
+    "eclat_pierre": {
+      "name": "Stone Chip",
+      "line": "The corner of an eye, with one lash."
     }
   },
   "PIECES": {

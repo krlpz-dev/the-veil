@@ -17,6 +17,8 @@ export const ITEMS = {
 export const TRINKETS = {
   horse: {}, spectacles: {}, letter: {}, whistle: {}, tally: {}, glove: {}, doll: {}, de: {}, cle: {}, dent_or: { worth: 21 },
   morceau_corde: { lands: ['ruines', 'falaises'] }, mortier_sec: { lands: ['crypte', 'ruines'] }, brique_mot: { lands: ['crypte', 'village'] }, sel: { lands: ['village', 'greve'] }, plume_blanche: { lands: ['falaises'] }, fleur_sechee: { lands: ['crypte'] }, osselet: { lands: ['crypte', 'cavernes'] }, coquillage: { lands: ['greve'] },
+  bouton_corne: {}, liste: { lands: ['village'] }, bocal: { lands: ['village', 'cavernes'] }, portrait: { lands: ['village', 'cour'] }, fer_cheval: { lands: ['village', 'cour'] }, carnet_bal: { lands: ['cour'] }, eventail: { lands: ['cour'] }, invitation: { lands: ['cour'] },
+  lettre_ouverte: { lands: ['ruines'] }, eclat_pierre: { lands: ['ruines'] }, jeton_peage: { lands: ['falaises', 'ruines'] }, carte: { lands: ['foret', 'falaises'] },
   ficelle: { of: 'creuseur' }, semelles: { of: 'rampant' }, sac_dents: { of: 'ramasseuse' },
 };
 

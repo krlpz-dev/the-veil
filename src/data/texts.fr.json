@@ -2871,6 +2871,54 @@
     "sac_dents": {
       "name": "Dents",
       "line": "Un petit sac de dents triées."
+    },
+    "bouton_corne": {
+      "name": "Bouton de corne",
+      "line": "Mâchonné d’un côté."
+    },
+    "liste": {
+      "name": "Liste",
+      "line": "Du sel, du fil, des bougies, puis les trois mêmes mots jusqu’en bas."
+    },
+    "lettre_ouverte": {
+      "name": "Lettre ouverte",
+      "line": "Elle lui demande de rentrer, et le reste parle du temps qu’il fait."
+    },
+    "portrait": {
+      "name": "Petit portrait",
+      "line": "Il vous ressemble, en plus fatigué."
+    },
+    "bocal": {
+      "name": "Bocal",
+      "line": "Il est vide, et on a léché l’intérieur."
+    },
+    "jeton_peage": {
+      "name": "Jeton de péage",
+      "line": "Bon pour un passage, sans dire lequel."
+    },
+    "fer_cheval": {
+      "name": "Fer à cheval",
+      "line": "Les clous ont été retirés un par un."
+    },
+    "carte": {
+      "name": "Moitié de carte",
+      "line": "Il manque la moitié où sont les noms."
+    },
+    "carnet_bal": {
+      "name": "Carnet de bal",
+      "line": "Toutes les danses sont promises au même nom."
+    },
+    "eventail": {
+      "name": "Éventail",
+      "line": "Deux trous y sont découpés, pour les yeux."
+    },
+    "invitation": {
+      "name": "Invitation",
+      "line": "Elle est pour ce soir, et elle le dit depuis longtemps."
+    },
+    "eclat_pierre": {
+      "name": "Éclat de pierre",
+      "line": "Le coin d’un œil, avec un cil."
     }
   },
   "PIECES": {
