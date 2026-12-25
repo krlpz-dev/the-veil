@@ -1279,6 +1279,10 @@
       "name": "Rooms of the dead, one under the other.",
       "lines": []
     },
+    "crypte_clocher": {
+      "name": "Round rooms, one above the other.",
+      "lines": []
+    },
     "cavernes_gouffre": {
       "name": "A hole in the rock. It goes on.",
       "lines": []
@@ -1873,206 +1877,261 @@
       "lines": []
     },
     "ville_fontaine": {
+      "name": "The Fountain.",
       "lines": []
     },
     "ville_marche": {
+      "name": "The Market.",
       "lines": [
         "The stalls were kept full until the end."
       ]
     },
     "ville_barricade": {
+      "name": "The Barricade.",
       "lines": [
         "It faces the inside of the town."
       ]
     },
     "ville_pilori": {
+      "name": "The Pillory.",
       "lines": []
     },
     "ville_cordonnier": {
+      "name": "The Cobbler.",
       "lines": [
         "He mended dozens of pairs, and nobody came back for them."
       ]
     },
     "ville_marches": {
+      "name": "The Steps.",
       "lines": []
     },
     "ville_paille": {
+      "name": "The Street of Straw.",
       "lines": [
         "Straw is laid before the house of the sick, to dull the noise of the wheels."
       ]
     },
     "ville_porte": {
+      "name": "The Town Gate.",
       "lines": [
         "The gate is barred from this side."
       ]
     },
     "ville_chaises": {
+      "name": "The Chairs.",
       "lines": [
         "They had brought their chairs out to watch the street."
       ]
     },
     "ville_loges": {
+      "name": "The Lodgings.",
       "lines": []
     },
     "ville_pendu": {
+      "name": "The Hanged Alderman.",
       "lines": []
     },
     "ville_conseil": {
+      "name": "The Council Room.",
       "lines": [
         "Three chairs are drawn back, and only one has fallen."
       ]
     },
     "ville_tresor": {
+      "name": "The Treasury.",
       "lines": []
     },
     "ville_convoi": {
+      "name": "The Convoy.",
       "lines": []
     },
     "ville_noms": {
+      "name": "The Names on the Doors.",
       "lines": []
     },
     "ville_charrette": {
+      "name": "The Empty Cart.",
       "lines": []
     },
     "ville_toits": {
+      "name": "The Roofs.",
       "lines": []
     },
     "ville_echafaud": {
+      "name": "The Scaffold.",
       "lines": []
     },
     "ville_registre": {
+      "name": "The Town Register.",
       "lines": []
     },
     "forges_enclume": {
+      "name": "The Anvil.",
       "lines": []
     },
     "forges_roue": {
+      "name": "The Wheel.",
       "lines": [
         "The water still turns the wheel, and the wheel turns nothing any more."
       ]
     },
     "forges_soufflets": {
+      "name": "The Bellows.",
       "lines": []
     },
     "forges_lingots": {
+      "name": "The Ingots.",
       "lines": [
         "The iron is stacked by year."
       ]
     },
     "forges_creuset": {
+      "name": "The Crucible.",
       "lines": []
     },
     "forges_charbon": {
+      "name": "The Coal.",
       "lines": []
     },
     "forges_crochets": {
+      "name": "The Hooks.",
       "lines": []
     },
     "forges_confluent": {
+      "name": "Where the Metal Meets.",
       "lines": []
     },
     "forges_commandes": {
+      "name": "The Order Book.",
       "lines": []
     },
     "forges_lame": {
+      "name": "The Unfinished Blade.",
       "lines": []
     },
     "forges_pommeaux": {
+      "name": "The Pommels.",
       "lines": []
     },
     "forges_bassin": {
+      "name": "The Quenching Basin.",
       "lines": []
     },
     "forges_coups": {
+      "name": "The Hammer Blows.",
       "lines": []
     },
     "forges_apprenti": {
+      "name": "The Apprentice.",
       "lines": []
     },
     "forges_geante": {
+      "name": "The Great Forge.",
       "lines": [
         "Its fire burned before the kingdom did."
       ]
     },
     "forges_coulee": {
+      "name": "The Casting.",
       "lines": []
     },
     "forges_fer": {
+      "name": "The Welded Man.",
       "lines": []
     },
     "abbaye_simples": {
+      "name": "The Herb Garden.",
       "lines": []
     },
     "abbaye_dortoir": {
+      "name": "The Dormitory.",
       "lines": []
     },
     "abbaye_vitrail": {
+      "name": "The Great Window.",
       "lines": []
     },
     "abbaye_refectoire": {
+      "name": "The Refectory.",
       "lines": [
         "The meal was served and nobody touched it."
       ]
     },
     "abbaye_puits": {
+      "name": "The Cloister Well.",
       "lines": []
     },
     "abbaye_copistes": {
+      "name": "The Copyists’ Room.",
       "lines": [
         "Every desk is open at the same page."
       ]
     },
     "abbaye_apothicairerie": {
+      "name": "The Apothecary.",
       "lines": []
     },
     "abbaye_autel": {
+      "name": "The Altar.",
       "lines": []
     },
     "abbaye_malades": {
+      "name": "The Sickroom.",
       "lines": [
         "The monks slept here among the sick."
       ]
     },
     "abbaye_portier": {
+      "name": "The Brother Porter.",
       "lines": []
     },
     "abbaye_cellule": {
+      "name": "The Last Cell.",
       "lines": []
     },
     "abbaye_fenetre": {
+      "name": "The Boarded Window.",
       "lines": []
     },
     "abbaye_dalle": {
+      "name": "The Slab.",
       "lines": []
     },
     "abbaye_office": {
+      "name": "The Service.",
       "lines": []
     },
     "abbaye_tour": {
+      "name": "The Tower.",
       "lines": []
     },
     "abbaye_lutrin": {
-      "lines": []
-    },
-    "crypte_clocher": {
+      "name": "The Lectern.",
       "lines": []
     },
     "feu_barricades": {
+      "name": "The Fire at the Barricade.",
       "lines": []
     },
     "feu_etal": {
+      "name": "The Fire by the Stall.",
       "lines": []
     },
     "feu_equipe": {
+      "name": "The Fire of the Shift.",
       "lines": []
     },
     "feu_trempe": {
+      "name": "The Fire by the Quench.",
       "lines": []
     },
     "feu_matines": {
+      "name": "The Fire at Matins.",
       "lines": []
     },
     "feu_tisane": {
+      "name": "The Fire for Herbs.",
       "lines": []
     }
   },

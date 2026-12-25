@@ -168,7 +168,7 @@ export const BLADES = {
   hiver: { length: 1.09, blade: [0.53, 0.765], radius: 0.04, second: [0, -0.17, 0], edge: 'x+', y: [-0.276, 0.78], x: 0.17 },
   fondeur: { length: 1.06, blade: [0.625, 0.755], radius: 0.06, second: [0, -0.18, 0], edge: 'both', y: [-0.286, 0.765], x: 0.05 },
   // what was forged again, and what came with it: src/data/forged.js
-  supplice: { length: 1.42, blade: [0.63, 1.01], radius: 0.045, second: [0, -0.24, 0], edge: 'x+', y: [-0.426, 1.01], x: 0.26 },
+  supplice: { length: 1.42, blade: [0.6, 0.9], radius: 0.045, second: [0, -0.24, 0], edge: 'x+', y: [-0.426, 1.01], x: 0.26 },
   masse_apprenti: { length: 1.31, blade: [0.735, 0.925], radius: 0.09, second: [0, -0.24, 0], edge: 'both', y: [-0.366, 0.945] },
   inachevee: { length: 1.19, blade: [0.1, 0.98], radius: 0.028, second: [0, -0.1, 0], edge: 'both', y: [-0.202, 0.99] },
   besogne: { length: 1.19, blade: [0.1, 0.98], radius: 0.028, second: [0, -0.1, 0], edge: 'both', y: [-0.202, 0.99], from: 'inachevee', whole: true },

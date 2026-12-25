@@ -23,7 +23,7 @@ test('everything has its notches, between none and ten, and a word for each', ()
 });
 
 test('what the Void has made does not wear out, all the rest that cuts or covers does', () => {
-  for (const id in WEAPONS) assert.equal(!!WEAPONS[id].lasts, !WEAPONS[id].void && id !== 'troncon', id);
+  for (const id in WEAPONS) assert.equal(!!WEAPONS[id].lasts, !WEAPONS[id].void && !WEAPONS[id].forged && id !== 'troncon', id);
   for (const id in GEAR) assert.equal(!!GEAR[id].lasts, !!GEAR[id].worth && !GEAR[id].void, id); for (const id in RELICS) assert.equal(!!RELICS[id].lasts, !!RELICS[id].guard && !RELICS[id].void, id);
 });
 

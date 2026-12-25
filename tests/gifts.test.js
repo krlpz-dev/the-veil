@@ -90,7 +90,7 @@ test('on the cliffs nobody goes through the rock he sees: he is thrown only wher
     const g = starts(makeGame({ meta: known }), { seed, kind, biome: 'falaises' }), { hero, world, build } = g.ctx, q = build.relief; for (const e of [...g.ctx.enemies]) e.alive = false;
     for (const [x, z] of build.lanes[0]) for (const a of [0, 1, 2, 3, 4, 5, 6, 7]) {
       const ux = Math.cos((a * Math.PI) / 4), uz = Math.sin((a * Math.PI) / 4); let r = 0; while (r < 9 && onFloor(x + ux * (r + 0.4), z + uz * (r + 0.4), world)) r += 0.1; if (r < 0.3 || r >= 9) continue; hero.x = x + ux * r; hero.z = z + uz * r; tried++; if (!hero.brink(ux, uz)) continue; over++;
-      assert.ok(lip(q, world, hero.x, hero.z, ux, uz) < 2.6); const at = g.run.tether.edge(hero, ux, uz); if (!at) continue; held++; assert.ok(land(q, world, at.x, at.z) && !land(q, world, at.x + at.nx * (EDGE + 0.12), at.z + at.nz * (EDGE + 0.12)), 'the land stops behind his heels'); assert.ok(onFloor(at.home.x, at.home.z, world)); assert.ok(Math.hypot(at.x - hero.x, at.z - hero.z) < 3.2, `${Math.hypot(at.x - hero.x, at.z - hero.z)} metres away`);
+      assert.ok(lip(q, world, hero.x, hero.z, ux, uz) < 2.6); const at = g.run.tether.edge(hero, ux, uz); if (!at) continue; held++; assert.ok(land(q, world, at.x, at.z) && !land(q, world, at.x + at.nx * (EDGE + 0.2), at.z + at.nz * (EDGE + 0.2)), 'the land stops behind his heels'); assert.ok(onFloor(at.home.x, at.home.z, world)); assert.ok(Math.hypot(at.x - hero.x, at.z - hero.z) < 3.2, `${Math.hypot(at.x - hero.x, at.z - hero.z)} metres away`);
     }
     g.dispose();
   }

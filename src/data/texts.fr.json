@@ -1201,6 +1201,9 @@
     "crypte_tombeau": {
       "lines": []
     },
+    "crypte_clocher": {
+      "lines": []
+    },
     "cavernes_gouffre": {
       "lines": []
     },
@@ -1833,9 +1836,6 @@
       "lines": []
     },
     "abbaye_lutrin": {
-      "lines": []
-    },
-    "crypte_clocher": {
       "lines": []
     },
     "feu_barricades": {

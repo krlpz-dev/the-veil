@@ -37,7 +37,7 @@ export const LATER_ARMS = Object.fromEntries(Object.entries(ARMS).map(([id, w]) 
 
 export const LATER_WEAR = {
   // The man who was welded into his armour (src/game/welded.js), and what the scholars left behind their windows (src/game/windows.js). alone: there is only one of it
-  soudee: { on: 'top', weight: 5, worth: 3, guard: { torso: 0.62, arms: 0.44, head: 0.08 }, like: 'shirt', page: 'mail', dye: [0.42, 0.4, 0.42], iron: ['breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'], own: true, alone: true, gives: { back: 0.92 } },
+  soudee: { on: 'top', weight: 5, worth: 3, guard: { torso: 0.62, arms: 0.44, head: 0.08 }, lasts: 120, like: 'shirt', page: 'mail', dye: [0.42, 0.4, 0.42], iron: ['breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'], own: true, alone: true, gives: { back: 0.92 } },
   robe: { on: 'top', weight: 0, worth: 2, guard: { torso: 0.16, arms: 0.1, legs: 0.08 }, lasts: 30, like: 'coat', dye: [0.24, 0.24, 0.28], own: true, gives: { mind: 0.72 } },
 };
 

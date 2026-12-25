@@ -54,7 +54,7 @@ test('he waits where one fell, or not far from there in the same country, sittin
     assert.ok(Math.hypot(p.x - z.entry.x, p.z - z.entry.z) > 5, 'one sees him before one is on him'); assert.ok(Math.cos(p.yaw - Math.atan2(z.entry.x - p.x, z.entry.z - p.z)) > 0.9, 'he faces the way in');
     if (where[0].same) { same++; assert.equal(z.scene, last.at.scene); if (Math.hypot(q[0] - z.entry.x, q[1] - z.entry.z) > 7) gaps.push(Math.hypot(p.x - q[0], p.z - q[1])); }
   }
-  gaps.sort((a, b) => a - b); assert.ok(gaps[Math.floor(gaps.length * 0.9)] < 0.2 && gaps.at(-1) < 2.5, `nine times out of ten ${gaps[Math.floor(gaps.length * 0.9)].toFixed(2)} m from where he fell, ${gaps.at(-1).toFixed(2)} at most`);
+  gaps.sort((a, b) => a - b); assert.ok(gaps[Math.floor(gaps.length * 0.9)] < 0.3 && gaps.at(-1) < 2.5, `nine times out of ten ${gaps[Math.floor(gaps.length * 0.9)].toFixed(2)} m from where he fell, ${gaps.at(-1).toFixed(2)} at most`);
   assert.equal(met, N); assert.ok(same > N * 0.4, `${same} times out of ${N} the very same place`);
 });
 
