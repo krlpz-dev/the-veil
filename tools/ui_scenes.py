@@ -30,6 +30,7 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
   sews                         a thread goes from one hand to somebody, and a cut can be closed with it: the game draws both (scene.js)
 
 held_hand.webp          his left hand and its sleeve, as he sees them himself: tones above, shape below. It reaches into all of them (hand, on the command line)
+held_palm.webp          the same hand open, seen from above: what he gives lies on it. Cut out of view_hands.png, one of the paintings of the scholars (palm, on the command line)
 scene_<name>.webp       the painting, in grey: the game prints it in dots (src/ui/scene.js)
 scene_<name>_map.webp   two cells. Left, R G B: the three that swing, or R: the black water. B, with grips: what is in front. Right, R: his breath, G: how near, B: what is only carried, or what closes
 scene_<name>_2.webp     the same, closed      held_<thing>.webp   what lay there: tones above, shape below
@@ -266,6 +267,15 @@ def arm(src):
     return np.vstack([np.where(own > .5, v * seam + cloth * (1 - seam), cloth * under), np.maximum(own, under)])
 
 
+# His open hand, palm up. In the painting two of them hold a flame: it is turned round, and the left one is his.
+OPEN = [(250, 775), (212, 690), (172, 615), (160, 500), (155, 440), (185, 380), (192, 322), (222, 310), (248, 335), (250, 300), (255, 250), (300, 198), (350, 150), (400, 130), (435, 148), (445, 118), (480, 95), (512, 98), (530, 84), (552, 90), (562, 125), (556, 165), (562, 195), (556, 250), (548, 300), (545, 330), (547, 370), (552, 430), (550, 520), (546, 600), (532, 700), (522, 760), (485, 792), (478, 850), (445, 905), (472, 950), (482, 1000), (468, 1050), (435, 1085), (430, 1130), (442, 1160), (405, 1300), (348, 1448), (-5, 1448), (-5, 1262), (60, 1200), (105, 1150), (72, 1050), (48, 980), (58, 900), (110, 825), (175, 785), (232, 800)]
+def palm(src, w=384, h=920):
+    a = cv2.imread(str(src / 'view_hands.png'))[::-1, ::-1][600:].copy(); m = np.zeros(a.shape[:2], np.uint8); cv2.fillPoly(m, [np.int32(OPEN)], 255); wide = lambda n: np.ones((n, n), np.uint8)
+    k = np.full(m.shape, cv2.GC_BGD, np.uint8); k[cv2.dilate(m, wide(13)) > 0] = cv2.GC_PR_BGD; k[m > 0] = cv2.GC_PR_FGD; k[cv2.erode(m, wide(31)) > 0] = cv2.GC_FGD; k[1150:][m[1150:] > 0] = cv2.GC_FGD; cv2.setRNGSeed(1)
+    cv2.grabCut(a, k, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK); m = cv2.morphologyEx(np.where((k == 1) | (k == 3), 1, 0).astype(np.uint8), cv2.MORPH_OPEN, wide(9)).astype(np.float32); m = np.clip((soft(m, 2.5) - .42) / .3, 0, 1)
+    g, m = (cv2.resize(v[60:, :580].astype(np.float32), (w, h), interpolation=cv2.INTER_AREA) for v in (cv2.cvtColor(a, cv2.COLOR_BGR2GRAY) / 255, m)); v = np.clip((g - .05) / .72, 0, 1) ** 1.25; v *= 1 + .7 * np.clip((270 - np.mgrid[0:h, 0:w][0]) / 150, 0, 1); return np.vstack([np.clip(v + (v - soft(v, 1.3)) * 1.2 + (v - soft(v, 9)) * .45, 0, 1), m])
+
+
 # A small bird, cut out of a sheet of painted ones: its wings are up. What is behind and in front of it is laid flat, turned over its shoulder and laid flat again, and it flies: each picture of it is three, because it is quick.
 FAR = [(205, 374), (185, 325), (160, 262), (140, 210), (127, 150), (128, 110), (148, 98), (168, 118), (192, 96), (213, 112), (252, 145), (268, 183), (300, 205), (345, 285), (366, 322), (386, 340), (362, 372), (338, 396), (300, 386), (235, 374)]
 NEAR = [(300, 442), (342, 385), (400, 328), (470, 278), (520, 222), (570, 165), (603, 108), (632, 80), (646, 100), (640, 125), (684, 106), (690, 128), (670, 165), (698, 164), (704, 182), (678, 220), (678, 240), (646, 275), (646, 292), (614, 345), (596, 385), (578, 418), (558, 445), (526, 490), (500, 522), (472, 512), (448, 480), (438, 460), (420, 460), (395, 446), (375, 458), (340, 464), (318, 447)]
@@ -298,6 +308,7 @@ def third(src, h=512):
 def main():
     src, out, names = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
     if not names or 'hand' in names: a = arm(src); f = out / 'held_hand.webp'; cv2.imwrite(str(f), np.clip(a * 255 + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 72]); print('hand', f.stat().st_size)
+    if not names or 'palm' in names: a = palm(src); f = out / 'held_palm.webp'; cv2.imwrite(str(f), np.clip(a * 255 + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 74]); print('palm', f.stat().st_size)
     if not names or 'bird' in names:
         for n, p in (('bird', bird(src)), ('feather', feather())): f = out / f'held_{n}.webp'; cv2.imwrite(str(f), np.clip(p * 255 + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 74]); print(n, p.shape, f.stat().st_size)
     if not names or 'third' in names: p, f = third(src), out / 'held_third.webp'; cv2.imwrite(str(f), np.clip(p * 255 + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 70]); print('third', p.shape, f.stat().st_size)

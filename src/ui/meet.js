@@ -35,11 +35,6 @@ async function reaches(o, turn = 0.16, end = TIPS) {
   const to = (X, Y, k = 1, sink = 0) => { h.turn = turn + 0.10 * (1 - k); const [x, y] = carries(h, end); h.x = X - x - 0.05 * (1 - k); h.y = Y - y + (1.02 - Y) * (1 - k) + sink; };
   const goes = (x, y, k, sink = 0) => { const p = scene.at(x, y, 0.66); to((p.x - scene.mid) / scene.vh, p.y / scene.vh, k, sink); }, on = (p) => { const [x, y] = carries(h, p); return [h.x + x, h.y + y]; }; goes(0.5, 0.5, 0); return { h, goes, to, on };
 }
-// Something he has in that hand. It is laid behind his fingers. at: where the middle of it is on the picture of his arm; tall: in heights of the screen. Gives back what puts it there, every time the hand has moved: how much of it, how far it is turned.
-async function has(o, arm, id, at, tall) {
-  const { ui, scene } = o, img = await image(`${ui.base}ui/large/${id}.webp`); if (!img || !arm) return () => {}; const h = scene.holds(1, engraved(img), { tall: 0, casts: 0.7 }), s = arm.h.tall / TALL;
-  const puts = (k = 1, turn = 0) => { const [x, y] = arm.on(at); Object.assign(h, { x, y, tall: tall * s * k, turn: arm.h.turn + turn }); }; puts.h = h; return puts;
-}
 // What lies there and can be taken: it stays where it was painted until his hand has it. on: which of the things that swing it lies on.
 async function lies(o, on = -1, near = 0.66) {
   const { ui, scene } = o, t = scene.d.thing, img = await image(`${ui.base}ui/held_${t.name}.webp`); if (!img) return null; const [x, y] = t.at, h = scene.holds(1, img, { tall: 0, light: 1 }), high = img.height / 2 / 1024;
@@ -54,16 +49,19 @@ async function writes(o, text, y) {
   await clock.wait(0.35);
 }
 
-// He holds out one of his small things, and it is taken. AT: where, on each painting.
-const AT = { coat: [0.42, 0.40], door: [0.50, 0.42], count: [0.50, 0.56], blind: [0.50, 0.70], sews: [0.50, 0.50], graves: [0.46, 0.46], cradle: [0.46, 0.42], ink: [0.46, 0.42] };
-const LONG = { doll: 0.20, horse: 0.17, glove: 0.18, spectacles: 0.13, letter: 0.14, de: 0.10, dent_or: 0.08 };        // how large each of them is in his hand, in heights of the screen
-const LIGHT = { doll: 1.1, letter: 1.1, spectacles: 3 };                         // how bright each of them is there: most are dark, the first two are pale already
-async function shows(o, id) {
-  const { ui, scene, clock } = o, tall = LONG[id] || 0.15, arm = await reaches(o, 0.10), puts = await has(o, arm, id, [164, 74 - 490 * tall], tall), h = puts.h, LIT = LIGHT[id] || 1.5, [X, Y] = AT[scene.id] || [0.5, 0.45]; if (o.over()) return; if (h) h.light = LIT; const at = (k) => { arm?.goes(X, Y + tall / 2, k); puts(1, 0.10); };
-  o.sound('cloth', { dur: 0.6, gain: 0.28, rate: 0.8 }); await clock.run(1.25, (k) => { scene.nears = 0.30 * ease(k); at(ease(k)); }); if (o.over()) return; ui.buzz(8); await clock.run(0.75, () => at(1)); if (o.over()) return;
-  const from = h && [h.x, h.y, h.tall], to = scene.at(X, Y, 0.5); ui.buzz(6); o.sound('cloth', { dur: 0.4, gain: 0.22, rate: 1.1 });
-  await clock.run(0.8, (k) => { const u = ease(k); arm?.goes(X, Y + tall / 2, 1 - u); if (!h) return; h.x = mix(from[0], (to.x - scene.mid) / scene.vh, u); h.y = mix(from[1], to.y / scene.vh, u); h.tall = from[2] * (1 - 0.35 * u); h.light = LIT * (1 - u); }); if (h) h.tall = 0; if (arm) arm.h.tall = 0;
-  if (o.over()) return; await clock.run(0.5, (k) => { scene.nears = 0.30 * (1 - ease(k)); });
+// ---- what he gives --------------------------------------------------------------------------------------------------------
+// His open hand comes up a little from under the screen, and stays down there, near to him. What he gives lies on it, as large as it is beside a hand. Then both are gone: it has been taken.
+// PALM: the picture of that hand, in dots of the painting it was cut out of (tools/ui_scenes.py), where its hollow is, and how many of them are a centimetre.
+const PALM = { size: [580, 1388], at: [364, 478], cm: 42 }, OPEN = 0.80, LOW = 0.18;      // how tall that picture is, and how far its hollow is above the lower edge, in parts of what one sees
+// How long each thing is, in centimetres, how far it is turned on his hand, how bright it is there. FRAME: how high the paper of an engraving is, for the longest side of what is on it.
+const GIVEN = { doll: [11.5, 0.1, 0.85], horse: [9.5, 0.15, 1.45], glove: [13, -0.35, 1.35], spectacles: [11, 0.05, 2.6], letter: [10, 0.12, 0.95], de: [2.8, 0.2, 1.35], osselet: [3.4, 0, 1.1], dent_or: [2.8, 0.9, 1.15], herbs: [14, -0.3, 1.8], flask: [10.5, 0.35, 1.25], purse: [9, 0.1, 1.6] }, FRAME = 360 / 262;
+const RISES = 0.95, RESTS = 1.35, FADES = 0.75;                              // seconds
+export async function gives(o, id, sound = 'cloth') {
+  const { ui, scene, clock } = o, [palm, img] = await Promise.all([image(`${ui.base}ui/held_palm.webp`), image(`${ui.base}ui/large/${id}.webp`)]); if (o.over() || !palm || !img) return; const [cm, turn, light] = GIVEN[id] || [8, 0.1, 1.6];
+  const seen = Math.min(1, ui.vh / scene.vh), dot = (OPEN * seen * Math.min(1, scene.vw / scene.vh / BROAD)) / PALM.size[1], [w, h] = PALM.size, [x, y] = PALM.at, hand = scene.holds(1, palm, { tall: h * dot, light: 0.74, casts: 1.4 }), thing = scene.holds(0, engraved(img), { tall: cm * PALM.cm * dot * FRAME, turn, light, casts: 1.15 }), was = scene.hushed; let t = 0, up = 0;
+  const lies = (dt = 0) => { t += dt; const Y = seen * (1 - LOW) + (y * dot + seen * LOW) * (1 - up) + 0.0022 * Math.sin(t * 1.7), X = 0.0014 * Math.sin(t * 1.1); thing.x = X; thing.y = Y; hand.x = X + (w / 2 - x) * dot; hand.y = Y + (h / 2 - y) * dot; thing.shines = 0.72 + 0.28 * Math.sin(t * 2.6); thing.gleam = ((t * 0.62) % 1.5) - 0.2; };
+  const each = o.each; o.each = (dt) => { each?.(dt); lies(dt); }; lies(); scene.hushed = false; o.sound('cloth', { dur: 0.6, gain: 0.28, rate: 0.8 }); await clock.run(RISES, (k) => { up = 1 - (1 - k) ** 3; }); if (o.over()) return; ui.buzz(8); if (sound !== 'cloth') o.sound(sound, { dur: 0.7, gain: 0.5 });
+  await clock.wait(RESTS); if (o.over()) return; ui.buzz(6); o.sound('cloth', { dur: 0.4, gain: 0.22, rate: 1.1 }); await clock.run(FADES, (k) => { hand.there = thing.there = 1 - ease(k); }); if (o.over()) return; hand.tall = thing.tall = 0; o.each = each; scene.hushed = was;
 }
 
 // ---- what is thrown on the ground -----------------------------------------------------------------------------------------
@@ -265,7 +263,7 @@ export const ACTS = {
       o.audio?.play?.('bone_idle', { gain: 0.6, rate: 0.7 }); ui.buzz([40, 60, 24]); scene.jolts(0.8); await clock.run(0.22, (k) => { scene.come = ease(k); }); if (o.over()) return; await clock.run(1.6, (k) => { scene.nears = 0.30 * ease(k); }); if (!o.over()) o.tells();
     },
     // With one of his own.
-    shows(o) { return ACTS.bones.yes(o); },
+    async shows(o) { await gives(o, o.page.shows); if (!o.over()) await ACTS.bones.yes(o); },
     async no(o) {
       const { ui, scene, clock } = o, who = await image(`${ui.base}ui/held_third.webp`); if (o.over()) return; for (const [at, g] of [[0, 0.16], [0.62, 0.26], [1.2, 0.36]]) clock.wait(at).then(() => { if (!o.over()) ui.sound('step_stone', { gain: g, rate: 0.62 }); });
       // His shadow comes up on the wall, between them. Then it is no shadow any more.
@@ -291,10 +289,9 @@ export const ACTS = {
       const there = await scene.becomes('freed'); if (o.over() || !there) return; scene.lids = 0; scene.heart = [0.40, 0.475]; await clock.wait(0.35); if (o.over()) return; clock.wait(0.7).then(() => o.tells()); await clock.run(1.7, (k) => { scene.come = ease(k); scene.nears = 0.22 * ease(k); });
     },
     async no(o) {
-      const { ui, scene, clock } = o, arm = await reaches(o, 0.02), flask = await has(o, arm, 'flask', [150, 18], 0.205), X = 0.470, Y = 0.325; if (o.over()) return; o.sound('cloth', { dur: 0.6, gain: 0.3, rate: 0.8 }); o.free = true;
-      const at = (k, up = 0) => { arm?.goes(X, Y + 0.010 * (1 - up), k); flask(1, -0.30 * up); }; await clock.run(1.25, (k) => at(ease(k))); if (o.over()) return; ui.buzz(6); await clock.run(0.7, (k) => { at(1, ease(k)); scene.bows = -0.9 * ease(k); }); if (o.over()) return;
-      for (const wait of [0.50, 0.46, 0.62]) { o.sound('gulp', { dur: 0.24, gain: 0.42, rate: 0.72 }); await clock.run(wait, (k) => { at(1, 1 + 0.10 * Math.sin(k * Math.PI)); scene.bows = -0.9 + 0.22 * Math.sin(k * Math.PI); }); if (o.over()) return; }
-      await clock.run(1.05, (k) => { at(1 - ease(k), 1 - k); scene.bows = -0.9 * (1 - ease(k)); }); if (arm) arm.h.tall = 0; flask(0); if (o.over()) return; o.free = false;
+      const { ui, scene, clock } = o; o.free = true; await gives(o, 'flask'); if (o.over()) return; await clock.run(0.7, (k) => { scene.bows = -0.9 * ease(k); }); if (o.over()) return;
+      for (const wait of [0.50, 0.46, 0.62]) { o.sound('gulp', { dur: 0.24, gain: 0.42, rate: 0.72 }); await clock.run(wait, (k) => { scene.bows = -0.9 + 0.22 * Math.sin(k * Math.PI); }); if (o.over()) return; }
+      await clock.run(1.05, (k) => { scene.bows = -0.9 * (1 - ease(k)); }); if (o.over()) return; o.free = false;
       await clock.wait(0.35); if (o.over()) return; ui.sound('whisper', { gain: 0.14, rate: 0.66 }); o.tells(); await clock.wait(2.4);
     },
   },
@@ -306,11 +303,10 @@ export const ACTS = {
     },
     async back(o, dur = 0.6) { const { scene, clock } = o; o.out = 2; o.sound('cloth', { dur: 0.5, gain: 0.32, rate: 0.9 }); const from = scene.turns; await clock.run(dur, (k) => { scene.turns = from * (1 - ease(k)); scene.rush = Math.max(scene.rush, 0.5); }); },
     async yes(o) {
-      const { ui, scene, clock } = o, [X, Y] = [0.531, 0.222], arm = await reaches(o, 0.10), herbs = await has(o, arm, 'herbs', [168, 4], 0.225); if (o.over()) return; o.quiet = true; if (o.out === undefined) { o.out = 1; clock.run(0.42, (k) => { scene.turns = ease(k); }); }
-      o.sound('cloth', { dur: 0.6, gain: 0.28, rate: 0.8 }); const at = (k) => { arm?.goes(X - 0.02, Y + 0.105, k); herbs(1, 0.10); }; await clock.run(1.35, (k) => { scene.nears = 0.62 * ease(k); at(ease(k)); }); if (o.over()) return; ui.buzz(8); await clock.run(0.30, () => at(1)); if (o.over()) return;
-      // He has them. One sees them go in with him.
-      const h = herbs.h, lies = h && [h.x, h.y, h.tall, h.turn]; await clock.run(0.55, (k) => { arm?.goes(X - 0.02, Y + 0.105, 1 - ease(k) * 0.55); if (h) [h.x, h.y, h.tall, h.turn] = lies; }); if (o.over()) return; ui.buzz(6); clock.run(0.5, (k) => { arm?.goes(X - 0.02, Y + 0.105, 0.45 * (1 - ease(k))); }).then(() => { if (arm) arm.h.tall = 0; });
-      const goes = ACTS.coach.back(o, 0.5), into = scene.at(0.503, 0.205, 0.42); await clock.run(0.46, (k) => { if (h) { const u = ease(k); h.x = mix(lies[0], (into.x - scene.mid) / scene.vh, u); h.y = mix(lies[1], into.y / scene.vh, u); h.tall = lies[2] * (1 - 0.5 * u) * (1 - clamp(k * 2.4 - 1.4)); h.light = 1 - 0.6 * k; } }); if (h) h.tall = 0; await goes; if (o.over()) return; await clock.wait(1.1); if (o.over()) return; ui.sound('whisper', { gain: 0.15, rate: 0.8 }); o.tells(); await clock.run(1.6, (k) => { scene.nears = 0.62 - 0.30 * ease(k); });
+      const { ui, scene, clock } = o; o.quiet = true; if (o.out === undefined) { o.out = 1; clock.run(0.42, (k) => { scene.turns = ease(k); }); }
+      clock.run(1.35, (k) => { scene.nears = 0.62 * ease(k); }); await gives(o, 'herbs'); if (o.over()) return;
+      // He has them, and his hand goes in again.
+      await ACTS.coach.back(o, 0.5); if (o.over()) return; await clock.wait(1.1); if (o.over()) return; ui.sound('whisper', { gain: 0.15, rate: 0.8 }); o.tells(); await clock.run(1.6, (k) => { scene.nears = 0.62 - 0.30 * ease(k); });
     },
     async no(o) {
       const { scene, clock } = o; o.quiet = true; await clock.wait(o.out ? 0.7 : 0.2); if (o.over()) return; if (o.out) await ACTS.coach.back(o, 0.75); else o.out = 2; if (o.over()) return; await clock.wait(0.35); if (o.over()) return; o.coughs(0.8); await clock.wait(0.5); if (o.over()) return; o.tells(); await clock.run(1.5, (k) => { scene.come = mix(1, 0.72, ease(k)); }); if (o.over()) return; o.coughs(0.45);
@@ -439,7 +435,7 @@ export const ACTS = {
   // An old man on his spade, and his village behind him under the mounds. Whoever has paid is looked at from head to foot, the way a carpenter looks at a board.
   graves: {
     async yes(o) {
-      const { ui, scene, clock } = o, at = [...scene.d.lamp.slice(0, 2)], to = (x, y) => { scene.heart = [x, y]; }; o.sound('coins', { dur: 0.7, gain: 0.5 }); ui.buzz([10, 40, 10, 30, 8]);
+      const { ui, scene, clock } = o, at = [...scene.d.lamp.slice(0, 2)], to = (x, y) => { scene.heart = [x, y]; }; await gives(o, 'purse', 'coins'); if (o.over()) return;
       await clock.run(0.9, (k) => { const e = ease(k); to(mix(at[0], 0.47, e), mix(at[1], 0.46, e)); scene.lids = 0.8 * e; }); if (o.over()) return; await clock.run(0.45, (k) => { scene.come = 1 - ease(k); }); if (o.over()) return; o.sound('earth', { dur: 0.5, gain: 0.5, rate: 0.9 }); o.sound('knock', { dur: 0.16, gain: 0.3, rate: 0.7, delay: 0.42 });
       const there = await scene.becomes('sized'); if (o.over() || !there) return; scene.lids = 0; to(0.50, 0.17); await clock.wait(0.35); if (o.over()) return; await clock.run(0.7, (k) => { scene.come = ease(k); }); if (o.over()) return;
       await clock.run(1.7, (k) => { to(mix(0.50, 0.36, ease(k)), mix(0.17, 0.66, ease(k))); }); if (o.over()) return; ui.buzz(8); o.tells(); await clock.run(1.3, (k) => { to(mix(0.36, 0.50, ease(k)), mix(0.66, 0.20, ease(k))); });
@@ -494,7 +490,7 @@ export const ACTS = {
 export async function meet(ui, page) {
   const { clock, audio } = ui, el = ui.open('meet', 'black'), scene = new Scene(ui, page.art), foot = make('foot3'), acts = ACTS[page.art] || {}; let over = false, answer, given = null, said = null, ways = null, t = 0, acc = 1, ends = null, last = false, said_ = 0; const done = new Promise((ok) => { answer = ok; });
   const o = { ui, el, page, scene, clock, audio, from: page.from, over: () => over, sound: (name, q) => audio?.stuff?.(name, q), tells: () => ends?.(), quiet: false }; let now = null;
-  el.quiet = () => true; el.onclose = () => { over = true; scene.leaves(); answer(given); }; const [ok] = await Promise.all([scene.load(), ui.fonts, ui.letters]); if (over) return done; const lays = () => { scene.fit({ over: ASIDE, side: true }); foot.style.left = ui.flat ? `${Math.round(ui.vw * SIDE)}px` : ''; }; lays(); if (ok) await acts.comes?.(o); if (over) return done; el.append(scene.canvas, foot);
+  el.quiet = () => true; el.onclose = () => { over = true; scene.leaves(); answer(given); }; const [ok] = await Promise.all([scene.load(), ui.fonts, ui.letters]); if (over) return done; const small = page.shows || page.talk?.find((q) => q.shows)?.shows; if (small) for (const n of ['held_palm', `large/${small}`]) image(`${ui.base}ui/${n}.webp`); const lays = () => { scene.fit({ over: ASIDE, side: true }); foot.style.left = ui.flat ? `${Math.round(ui.vw * SIDE)}px` : ''; }; lays(); if (ok) await acts.comes?.(o); if (over) return done; el.append(scene.canvas, foot);
   const fit = () => { lays(); again?.(); };
 
 
@@ -514,12 +510,12 @@ export async function meet(ui, page) {
   // ---- one thing, and two ways to answer it
   async function chooses(q) {
     given = o.how = page.chosen?.(q.how) || q.how; ui.buzz(8); const then_ = page.next?.[given], line = then_ ? then_.line : page.ends?.[given]; let told = null; ends = () => { ends = null; told = says(line).then(() => { last = true; said_ = t; }); }; const old = said; said = null; if (old) clock.run(0.25, (k) => old.fade(k)).then(() => old.el.remove()); await clears(); if (over) return; if (!then_) ways.style.height = '8px';            // nothing else will be pressed: the last sentence stands lower, and leaves him to be seen
-    if (acts[q.how]) await acts[q.how](o); else if (q.how === 'shows') await shows(o, page.shows); if (over) return; if (!line) { leave(); return; } ends?.(); await told; if (over) return; if (then_) { last = false; page = then_; given = null; await clock.wait(ASKS); if (!over) offers(page.ways, chooses); return; }
+    if (acts[q.how]) await acts[q.how](o); else if (q.how === 'shows') await gives(o, page.shows); if (over) return; if (!line) { leave(); return; } ends?.(); await told; if (over) return; if (then_) { last = false; page = then_; given = null; await clock.wait(ASKS); if (!over) offers(page.ways, chooses); return; }
     await clock.wait(Math.max(0.8, STAYS - (t - said_))); leave();
   }
   // ---- somebody who speaks
   async function speaks(id) {
-    const at = page.talk.find((q) => q.id === id); if (!at || over) return leave(); if (acts.says) { if (said) await says(''); if (over) return; await acts.says(o, id); if (over) return; } if (at.shows) { page.hears?.(id); await shows(o, at.shows); if (over) return; } now = id; if (!at.shows) page.hears?.(id);
+    const at = page.talk.find((q) => q.id === id); if (!at || over) return leave(); if (acts.says) { if (said) await says(''); if (over) return; await acts.says(o, id); if (over) return; } if (at.shows) { page.hears?.(id); await gives(o, at.shows); if (over) return; } now = id; if (!at.shows) page.hears?.(id);
     ui.sound('whisper', { gain: 0.10, rate: (acts.tone || 0.8) * (0.94 + Math.random() * 0.12) }); await says(at.says); if (over) return;
     if (!at.answers.length) { given = 'heard'; last = true; await clock.wait(STAYS + at.says.length * 0.02); leave(); return; }
     offers(at.answers, async (q) => { given = q.id; ui.buzz(6); await clears(); if (over) return; if (q.to === 'end') leave(); else speaks(q.to); });
