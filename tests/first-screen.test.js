@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ALL, FACE, WAITS, any, free } from '../src/data/avatars.js';
+import { ALL, FACE, WAITS, any, free, known } from '../src/data/avatars.js';
 import { entry } from '../src/data/book.js';
 import { calledOn, dayOf, seedOf } from '../src/data/daily.js';
 import { hands, mirrors } from '../src/data/hands.js';
@@ -30,7 +30,7 @@ test('a name is letters, has two of them at least, and never holds anything else
 });
 
 test('every round picture is there, and those that would tell too much wait for a page of the grimoire', () => {
-  assert.equal(new Set(ALL).size, ALL.length); for (const id of ALL) { assert.ok(FACE.test(id), id); assert.ok(fs.existsSync(`public/assets/ui/avatar/${id}.webp`), id); } const p = new Profile(memory()), asked = new Set();
+  assert.equal(new Set(ALL).size, ALL.length); for (const id of ['champ', 'aube', 'troncs', 'cordes', 'roofs', 'rue', 'mains']) { assert.ok(!ALL.includes(`scene_${id}`)); assert.ok(ALL.includes(known(`scene_${id}`)), 'whoever had a picture that has left has another: ' + id); } assert.equal(known('nobody'), null); for (const id of Object.keys(WAITS)) assert.ok(ALL.includes(id), id); for (const id of ALL) { assert.ok(FACE.test(id), id); assert.ok(fs.existsSync(`public/assets/ui/avatar/${id}.webp`), id); } const p = new Profile(memory()), asked = new Set();
   const spy = { ...p, p: p.p, knows: (k) => { asked.add(k); return false; }, sum: (k) => p.sum(k) }; for (const [id, f] of Object.entries(WAITS)) { assert.ok(ALL.includes(id), id); assert.ok(!f(spy), id); } for (const k of asked) assert.ok(entry(k), `no page ${k}`);
   for (let i = 0; i < 40; i++) assert.ok(free(p, any(p))); assert.ok(!free(p, 'nobody'));
 });

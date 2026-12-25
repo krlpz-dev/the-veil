@@ -1,4 +1,4 @@
-import { ALL } from '../data/avatars.js';
+import { known } from '../data/avatars.js';
 import { COLD, Sheet, grid, image, inkOrder, noise, print, tones } from './press.js';
 
 // Somebody's round picture, printed like the rest, inside a fine engraved line.
@@ -6,7 +6,6 @@ import { COLD, Sheet, grid, image, inkOrder, noise, print, tones } from './press
 //   Under SMALL css px its dots are twice as fine: one has to know what it is.
 //   a.shows(id)   null: nothing but the dark.   a.set(ink, gain)
 const PAD = 13, THIN = 3, SMALL = 74, BONE = [207, 198, 174], TEAL = [97, 124, 113], TAU = Math.PI * 2;
-const known = (id) => (ALL.includes(id) ? id : null);
 
 // Two lines, one inside the other, a notch for every hour and its quarters between them, and a small blade at each of the four winds. The ink is thinner here and there.
 function line(css, fine, dim) {

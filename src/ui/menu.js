@@ -1,6 +1,6 @@
 import { LOUD } from '../game/meta.js';
 import { nameable, profile as mine } from '../game/profile.js';
-import { any } from '../data/avatars.js';
+import { any, known } from '../data/avatars.js';
 import { Avatar } from './avatar.js';
 import { plate } from './closer.js';
 import { official } from './gate.js';
@@ -32,7 +32,7 @@ async function lays(ui, host, spoken, turned) {
   // ---- where everything is
   const foot = safe.b + (flat ? 12 : tight ? 14 : 28), half = flat ? ui.vw * 0.4 : ui.vw, wide = Math.min(flat ? ui.vw - half - safe.r - 26 : ui.vw - 44, 400), x = flat ? half + (ui.vw - safe.r - half - wide) / 2 : (ui.vw - wide) / 2, size = flat ? Math.min(112, ui.vh * 0.28) : tight ? 96 : 128;
   // ---- himself
-  const face = new Avatar(ui, size), name = nameable(profile.p.name), him = make('button', 'him6', `left:${flat ? safe.l : 0}px;width:${flat ? half - safe.l : ui.vw}px;top:${safe.t + (flat ? 22 : tight ? 16 : 44)}px`), called = word(name || texts.PERSONA.name, tight || flat ? 30 : 36, name ? 1.15 : 0.6); him.type = 'button'; him.setAttribute('aria-label', T.me); him.append(face.el, called.el); el.append(him); face.shows(profile.p.face || (profile.p.face = any(profile)));
+  const face = new Avatar(ui, size), name = nameable(profile.p.name), him = make('button', 'him6', `left:${flat ? safe.l : 0}px;width:${flat ? half - safe.l : ui.vw}px;top:${safe.t + (flat ? 22 : tight ? 16 : 44)}px`), called = word(name || texts.PERSONA.name, tight || flat ? 30 : 36, name ? 1.15 : 0.6); him.type = 'button'; him.setAttribute('aria-label', T.me); him.append(face.el, called.el); el.append(him); face.shows(known(profile.p.face) || (profile.p.face = any(profile)));
   const knows = async () => { if (busy || !open) return; busy = true; const ok = await persona(ui, { host: el, back: true }); busy = false; if (ok || other) ends('again'); }; him.onlit = (on) => { face.set(1, on ? 1.25 : 1); called.set(1, on ? 1.6 : name ? 1.15 : 0.6); }; ui.tap(him, knows);
   // ---- the rows
   const rows = [], row = (label, what) => rows.push([label, what]), pair = (list, is, takes) => { const box = make('div', 'pair6'), all = list.map(([id, text]) => { const b = make('button'), w = word(text, 23); b.type = 'button'; b.setAttribute('aria-label', text); b.append(w.el); b.onlit = (on) => w.set(1, on ? 1.6 : id === is() ? LIT : DIM); ui.tap(b, () => { if (id === is()) return; takes(id); show(); }); box.append(b); return [id, b]; }), show = () => { for (const [id, b] of all) { b.onlit(false); b.setAttribute('aria-pressed', String(id === is())); } }; show(); return box; };

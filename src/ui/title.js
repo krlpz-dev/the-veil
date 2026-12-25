@@ -16,6 +16,7 @@ const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const COMES = 3.2, BREATHES = 4.8;                                            // the light climbs on her, from the ground to her face; from one breath to the next
 const GOES = 2.7, LEAVES = 2, WHITE = [1.05, 2.7];                            // from the touch: all of it; she is gone; the white, from, to
+const GLINT = [2.6, 6.5, 2.5];                                               // the light over the path of the day: how long it takes, from one to the next, the first one
 const REST = 0.26;                                                            // what she gives off when nothing happens
 
 // All that she needs, before anybody looks at her. A promise.
@@ -67,10 +68,12 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   const touch = [0, 0, 0]; let held = false; const point = (e) => { touch[0] = e.clientX; touch[1] = e.clientY; };
   el.addEventListener('pointerdown', (e) => { if (e.target.closest?.('button')) return; held = true; point(e); }); el.addEventListener('pointermove', (e) => { if (held) point(e); }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; });
 
+  // The path of the day has not been tried yet: its line is as bright as the first one, and a slow light goes over it now and then. Nothing of that once he has been there, until tomorrow.
+  const shines = (l, age) => { const calls = !who().p.days[dayOf()]; l.b.word.shine = calls && !ui.still && !l.on && age > GLINT[2] ? clamp(((age - GLINT[2]) % GLINT[1]) / GLINT[0]) : null; return l.on ? 1.6 : calls ? 1.2 : 0.94; };
   const s = { gone: 1, light: 0, rise: 0, breath: 0, white: 0, deep: 0 }; let left = -1, waits = 0;
   const paint = () => { air.lady({ t, ...s, touch, tall: 1 + 0.03 * (1 - Math.exp(-t / 40)) }); };
   const stop = clock.add((dt, age) => {
-    if (ui.screen !== el) return false; if (born < 0) born = age; if (left === -1) { name.set(smooth(0.2, 1.5, age)); if (deaf) listen.word.set(smooth(1.2, 2.1, age)); else lines.forEach((l, k) => { const v = smooth(1.2 + k * 0.09, 2 + k * 0.09, age - born); l.b.word.set(v, l.on ? 1.6 : l.first ? 1.2 + 0.12 * Math.sin(age * 1.9) : 0.94); l.b.style.setProperty('--k', v.toFixed(2)); }); mark.style.opacity = shade.style.opacity = smooth(1.2, 2.2, age - born); if (knows) tells(); if (deaf && ui.audio?.song?.on) hears(); }
+    if (ui.screen !== el) return false; if (born < 0) born = age; if (left === -1) { name.set(smooth(0.2, 1.5, age)); if (deaf) listen.word.set(smooth(1.2, 2.1, age)); else lines.forEach((l, k) => { const v = smooth(1.2 + k * 0.09, 2 + k * 0.09, age - born); l.b.word.set(v, l.id === 'day' ? shines(l, age - born) : l.on ? 1.6 : l.first ? 1.2 + 0.12 * Math.sin(age * 1.9) : 0.94); l.b.style.setProperty('--k', v.toFixed(2)); }); mark.style.opacity = shade.style.opacity = smooth(1.2, 2.2, age - born); if (knows) tells(); if (deaf && ui.audio?.song?.on) hears(); }
     if (here < 0 || deaf || el.covered) return; t += dt; here += dt; if (dark > 0) { dark = Math.max(0, dark - dt * 3); air.canvas.style.opacity = 1 - dark; }
     touch[2] += ((held ? 1 : 0) - touch[2]) * Math.min(1, dt * (held ? 4 : 1.6)); const come = clamp(here / (ui.still ? 0.4 : COMES)), to = Math.min(ease.smooth(come), kept ? 1 : 0.12 + 0.66 * clamp(ui.progress || 0));
     if (air.deep) s.deep += (smooth(0.3, 1, come) - s.deep) * Math.min(1, dt * 1.5);                    // the dark round her was full of trees

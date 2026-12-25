@@ -1,4 +1,4 @@
-import { ALL, any, free } from '../data/avatars.js';
+import { ALL, any, free, known } from '../data/avatars.js';
 import { lettered, nameable, LONGEST, profile as mine } from '../game/profile.js';
 import { Avatar } from './avatar.js';
 import { plate } from './closer.js';
@@ -12,7 +12,7 @@ const make = (tag, cls = '', css = '') => { const e = document.createElement(tag
 
 export async function persona(ui, { host = null, back = !!host } = {}) {
   const own = !host; host ||= ui.open('persona', 'black'); let gone = false; if (own) host.onclose = () => { gone = true; answer?.(null); }; let answer = null; await ui.fonts; if (gone || !host.isConnected) return false;
-  const profile = ui.profile || mine, was = { keys: host.keys, refit: host.refit, covered: host.covered }, kept = { name: lettered(profile.p.name || ''), face: profile.p.face || any(profile), y: 0 }; if (!own) host.covered = true; let how = 'again', turned = false;
+  const profile = ui.profile || mine, was = { keys: host.keys, refit: host.refit, covered: host.covered }, kept = { name: lettered(profile.p.name || ''), face: known(profile.p.face) || any(profile), y: 0 }; if (!own) host.covered = true; let how = 'again', turned = false;
   while (how === 'again') { how = await stands(ui, host, profile, kept, { back, turned, set: (fn) => { answer = fn; } }); turned = true; }
   host.keys = was.keys; host.refit = was.refit; host.covered = was.covered; if (own && ui.screen === host) ui.close(host); return how === true;
 }

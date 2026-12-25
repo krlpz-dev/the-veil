@@ -2,38 +2,50 @@
    python3 tools/ui_avatars.py [name ...]     -> public/assets/ui/avatar/<name>.webp, and src/data/avatars.json: which there are, in the order one sees them
    Nothing is painted for them. A new painting (scene_<name>.webp, book/foe_<name>.webp, cards/<name>.webp) needs one line here."""
 import json, os, sys
+import numpy as np
 from PIL import Image, ImageOps
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); UI = os.path.join(HERE, 'public/assets/ui'); OUT = os.path.join(UI, 'avatar'); SIZE = 144
-# Where one looks, in parts of the width and of the height, and how far round it, in parts of the width.
-SCENES = '''crane .52 .36 .42|loup_oeil .5 .36 .38|oeil .52 .3 .42|pupille .5 .33 .44|garde .4 .3 .3|genou .5 .25 .3|dame_lueur .5 .2 .32|dame_seuil .5 .25 .3|dame_reflet .5 .26 .46|dame_crete .52 .2 .3|dame_geante .48 .2 .32|dame_escalier .58 .22 .3
-dame_eau .5 .36 .38|dame_pre .5 .56 .3|dame_dague .62 .4 .4|bandeau .55 .42 .46|epingle .5 .42 .4|pendant .62 .42 .4|medaillon .58 .53 .4|pendentif .5 .42 .42|camee .5 .42 .46|eyering .5 .42 .48|fibule .56 .5 .42|chapelet .5 .3 .48
-sceau .5 .4 .48|bracelet .5 .28 .42|perles .5 .55 .48|cage .5 .42 .5|malthaus .5 .3 .46|tranche .5 .3 .42|leve .5 .3 .42|blind .5 .25 .36|flame .5 .24 .34|count .5 .24 .36|roots .5 .3 .36
-chalk .55 .32 .3|binder .55 .25 .34|smith .48 .2 .32|surgeon .52 .24 .3|sews .55 .24 .36|cradle .52 .26 .36|bird .55 .22 .32|door .46 .2 .32|coat .42 .22 .32
-coal .52 .24 .32|gift .5 .24 .32|graves .52 .2 .32|trims .56 .24 .32|keys .54 .4 .3|bench .5 .2 .34|cups .55 .26 .34|healer .58 .24 .34|hands .48 .22 .34
-grille .48 .24 .34|pane .62 .4 .34|pedlar .5 .26 .46|sewn .5 .27 .3|scream .5 .27 .3|captain .54 .16 .28|noble .5 .18 .32|maudit .5 .2 .34|ringed .5 .22 .32|guard .5 .27 .28|weary .5 .24 .32
-slump .52 .26 .32|welded .5 .22 .34|wheel .5 .42 .36|assise .5 .26 .46|messenger .4 .62 .38|letter .5 .5 .34|dormeurs .5 .4 .46|hound .5 .5 .3|dog .5 .36 .42|dog_up .55 .3 .4|loup_loin .55 .77 .3
-loups .5 .6 .4|sanglier .5 .38 .46|bete .52 .32 .46|bones .5 .36 .46|coach .55 .62 .42|corbeaux .5 .4 .5|mud .52 .4 .4|boue .5 .45 .4|braises .5 .5 .46|scholars_hands .5 .38 .46
-fumee .5 .4 .46|water .5 .34 .5|lames .5 .5 .5|blade .5 .42 .5|acier .5 .62 .44|duel .5 .4 .48|crete .5 .66 .46|procession .5 .44 .48|fuite .5 .55 .34|erudit .5 .5 .3
-seul .5 .7 .3|nave .5 .55 .36|noble_seuil .5 .42 .34|gone .52 .3 .34|daughter .5 .32 .34|cell .5 .34 .36|five .5 .46 .44|cercle .5 .46 .48|transe .5 .5 .48|office .5 .55 .48|mains .5 .4 .48|scaffold .5 .36 .46
-stones .5 .3 .46|banner .5 .3 .46|gisants .5 .55 .46|creuser .5 .45 .46|wake .5 .42 .48|roll .5 .5 .46|veil .5 .36 .4|veil_2 .5 .55 .46|open .5 .42 .34|wall .5 .42 .4
-cierge .5 .62 .38|arbre .5 .3 .5|troncs .5 .5 .5|cordes .5 .4 .5|lisiere .5 .55 .46|etang .5 .4 .48|lac .5 .55 .4|lacnoir .5 .5 .48|maree .5 .38 .46|corde .4 .26 .42|pont .5 .5 .48|fente .5 .4 .48
-puits .5 .42 .5|pool .5 .4 .48|chateau .5 .3 .48|scholars .5 .3 .46|scholars_near .5 .35 .48|arche .5 .36 .46|abbey .6 .4 .5|voutes .5 .4 .46|marches .5 .4 .48|belfry .5 .3 .46|clocher .5 .36 .46|lodge .5 .42 .48
-maze .5 .5 .48|street .5 .45 .46|roofs .5 .45 .48|rue .5 .5 .48|incendie .5 .5 .5|crypte .5 .42 .48|coffre .5 .45 .46|couronne .5 .4 .46|rack .5 .45 .46|forge .5 .5 .48|hearth .5 .45 .48|pour .5 .4 .48|champ .5 .5 .5|aube .5 .4 .5|doigts .5 .3 .44'''
-FOES = 'abomination .5 .22 .3|ancien .55 .2 .26|apprenti .5 .2 .26|archer .5 .2 .24|assise .5 .22 .28|bouclier .5 .2 .26|bourreau .5 .42 .4|chevalier .45 .22 .26|chien .3 .4 .28|colosse .5 .18 .26|compagnon .5 .16 .24|courtisan .5 .16 .24|creuseur .5 .22 .28|decharne .52 .62 .32|doyen .42 .24 .28|enchaine .5 .42 .46|erudit .52 .18 .24|etendard .55 .16 .24|fondeur .5 .2 .26|frais .45 .22 .28|frais_f .5 .3 .32|garde .5 .2 .28|gardienne .5 .4 .42|geant .5 .2 .26|gueule .5 .2 .26|gueux .45 .3 .28|longues .5 .16 .24|loup .3 .38 .3|moignon .5 .2 .26|noble .5 .24 .32|planche .5 .2 .24|precedent .5 .24 .32|rabatteur .55 .2 .26|ramasseuse .5 .2 .26|rampant .5 .3 .28|sanglier .35 .5 .34|sauve .5 .38 .34|seigneur .5 .22 .26|soude .52 .2 .28|veilleur .5 .22 .3|vivant .5 .45 .48|voile .5 .26 .36'
-GRACES = 'corps froid main morts noir oubli pas plaie relever sort temps voile'
-CARDS = 'aftermath ashes bandage bleed blackstep breath candle chair cinder cloche coins coupe croc cry dague dexterity doll embers epee feu flask geste ghost grudge hache harvest headsman herbs hood horse meche nail needle nurse oeil os_noir osselets pact patience plumes remous riposte s_belly s_finger s_heart s_hip s_lid s_lip s_lung s_palm s_ribs s_shoulder scales second serpe smoke spear spectacles stone suture throat tongue tooth trade verdict vial wall whistle'
-def cut(im, x, y, r, floor=0):
-    """A square round (x, y), slid back inside the picture when it would go over its edge."""
-    w, h = im.size; s = min(2 * r * w, w, h); a = min(max(x * w - s / 2, 0), w - s); b = min(max(y * h - s / 2, 0), h - s); g = im.convert('L').crop((round(a), round(b), round(a + s), round(b + s))).resize((SIZE, SIZE), Image.LANCZOS)
-    return ImageOps.autocontrast(g, cutoff=(1, 0.6))
+# What one looks at, in parts of the width and of the height: it stands in the middle of the circle. And how far round it, in parts of the width. After a change, look at all of them in their circle.
+SCENES = '''crane .537 .344 .414|loup_oeil .500 .374 .365|oeil .526 .309 .392|pupille .523 .363 .381|garde .516 .329 .248|genou .488 .212 .240|dame_lueur .500 .168 .235|dame_seuil .504 .176 .192|dame_reflet .500 .212 .395|dame_crete .488 .157 .192
+dame_geante .480 .160 .197|dame_escalier .472 .186 .180|dame_eau .500 .243 .213|dame_pre .500 .553 .168|dame_dague .627 .361 .373|bandeau .540 .420 .460|epingle .500 .390 .352|pendant .477 .420 .373|medaillon .500 .503 .363|pendentif .500 .420 .420
+camee .500 .420 .460|eyering .500 .467 .397|fibule .521 .541 .347|chapelet .500 .300 .480|sceau .500 .400 .480|bracelet .511 .327 .370|perles .481 .586 .397|cage .520 .383 .467|malthaus .531 .207 .319|tranche .539 .237 .308
+leve .494 .246 .308|blind .500 .242 .317|flame .500 .217 .272|count .495 .205 .250|roots .500 .211 .230|chalk .530 .268 .200|binder .573 .181 .218|smith .557 .152 .213|surgeon .540 .150 .168|sews .536 .172 .230
+cradle .544 .179 .221|bird .465 .172 .213|door .405 .152 .205|coat .493 .148 .213|coal .652 .240 .196|gift .491 .180 .213|graves .524 .217 .196|trims .505 .247 .196|keys .500 .400 .180|bench .514 .218 .204
+cups .527 .209 .204|healer .498 .258 .209|hands .412 .182 .218|grille .534 .253 .209|pane .516 .382 .218|pedlar .525 .339 .282|sewn .500 .214 .220|scream .500 .214 .220|captain .514 .129 .187|noble .534 .163 .213
+maudit .536 .131 .227|ringed .496 .184 .247|guard .511 .291 .179|weary .491 .151 .192|slump .443 .188 .192|welded .545 .136 .218|wheel .490 .312 .182|assise .506 .139 .276|messenger .324 .577 .481|letter .468 .482 .190
+dormeurs .512 .355 .380|hound .496 .433 .192|dog .480 .450 .231|dog_up .577 .189 .224|loup_loin .554 .792 .208|loups .505 .609 .363|sanglier .500 .390 .429|bete .489 .320 .460|bones .500 .360 .460|coach .427 .573 .269
+corbeaux .500 .400 .500|mud .493 .355 .309|boue .511 .411 .331|braises .500 .500 .460|scholars_hands .494 .404 .417|fumee .482 .417 .417|water .500 .340 .500|lames .413 .474 .453|blade .520 .431 .493|acier .477 .653 .381
+duel .506 .317 .384|crete .506 .684 .442|procession .558 .393 .352|fuite .495 .512 .249|erudit .504 .493 .220|seul .472 .707 .180|nave .490 .515 .250|noble_seuil .505 .351 .236|gone .636 .232 .197|daughter .486 .236 .190
+cell .500 .332 .230|five .494 .411 .323|cercle .481 .435 .384|transe .506 .536 .397|office .481 .478 .352|scaffold .531 .256 .276|stones .702 .248 .337|banner .445 .231 .356|gisants .500 .550 .460|creuser .445 .391 .337
+wake .500 .420 .480|roll .623 .569 .337|veil .516 .285 .267|veil_2 .567 .567 .307|open .500 .385 .218|wall .500 .420 .400|cierge .485 .648 .304|arbre .513 .319 .453|lisiere .488 .602 .337|etang .481 .483 .320
+lac .559 .583 .320|lacnoir .666 .453 .307|maree .377 .342 .294|corde .308 .219 .269|pont .506 .489 .448|fente .500 .400 .480|puits .460 .454 .440|pool .500 .400 .480|chateau .494 .282 .448|scholars .359 .231 .319
+scholars_near .468 .350 .448|arche .500 .360 .460|abbey .447 .400 .400|voutes .482 .424 .405|marches .500 .400 .480|belfry .486 .311 .254|clocher .500 .394 .307|lodge .474 .456 .397|maze .481 .662 .269|street .623 .543 .276
+incendie .533 .639 .333|crypte .506 .330 .288|coffre .488 .426 .356|couronne .488 .486 .294|rack .518 .440 .380|forge .391 .464 .371|hearth .494 .439 .410|pour .494 .368 .371|doigts .553 .277 .352'''
+FOES = '''abomination .352 .176 .180|ancien .574 .183 .201|apprenti .507 .180 .159|archer .542 .141 .147|assise .549 .185 .179|bouclier .500 .161 .173|bourreau .559 .518 .267|chevalier .557 .184 .180|chien .204 .349 .156|colosse .531 .116 .159
+compagnon .508 .164 .134|courtisan .503 .133 .154|creuseur .519 .155 .172|decharne .516 .688 .256|doyen .420 .240 .187|enchaine .500 .454 .460|erudit .517 .159 .160|etendard .540 .177 .129|fondeur .573 .155 .159|frais .559 .231 .215
+frais_f .453 .300 .265|garde .500 .203 .205|gardienne .500 .400 .420|geant .524 .116 .156|gueule .528 .116 .156|gueux .450 .240 .179|longues .510 .097 .134|loup .232 .370 .208|moignon .493 .139 .159|noble .504 .222 .256
+planche .484 .141 .154|precedent .504 .239 .247|rabatteur .508 .125 .159|ramasseuse .372 .161 .166|rampant .631 .321 .179|sanglier .350 .500 .340|sauve .491 .369 .227|seigneur .497 .220 .166|soude .520 .134 .179|veilleur .500 .198 .208
+vivant .500 .450 .480|voile .490 .230 .269'''
+GRACES = '''corps .500 .480 .500|froid .500 .480 .500|main .500 .480 .500|morts .413 .443 .387|noir .500 .480 .500|oubli .513 .464 .453|pas .500 .480 .500|plaie .533 .464 .467|relever .520 .496 .467|sort .500 .480 .500
+temps .500 .443 .480|voile .480 .453 .480'''
+CARDS = '''aftermath .500 .250 .500|ashes .507 .242 .467|bandage .500 .250 .500|bleed .500 .250 .500|blackstep .520 .242 .467|breath .720 .303 .300|candle .487 .223 .453|chair .500 .250 .500|cinder .507 .242 .467|cloche .533 .237 .467
+coins .500 .250 .500|coupe .500 .250 .500|croc .473 .290 .400|cry .480 .215 .373|dague .500 .250 .500|dexterity .520 .274 .440|doll .500 .250 .500|embers .500 .250 .500|epee .500 .250 .500|feu .500 .242 .373
+flask .500 .250 .500|geste .500 .250 .500|ghost .500 .250 .500|grudge .500 .250 .500|hache .500 .250 .500|harvest .500 .250 .500|headsman .500 .250 .500|herbs .500 .250 .500|hood .507 .242 .467|horse .500 .250 .500
+meche .493 .210 .413|nail .500 .250 .500|needle .500 .250 .500|nurse .500 .250 .500|oeil .500 .250 .500|os_noir .500 .250 .500|osselets .500 .250 .500|pact .500 .250 .500|patience .520 .143 .280|plumes .500 .250 .500
+remous .500 .250 .500|riposte .500 .250 .500|s_belly .500 .250 .500|s_finger .500 .250 .500|s_heart .500 .250 .500|s_hip .500 .250 .500|s_lid .500 .269 .453|s_lip .500 .269 .440|s_lung .500 .250 .500|s_palm .500 .250 .500
+s_ribs .500 .250 .500|s_shoulder .500 .250 .500|scales .500 .250 .500|second .500 .250 .500|serpe .627 .250 .493|smoke .427 .237 .453|spear .387 .250 .400|spectacles .500 .250 .500|stone .387 .178 .333|suture .413 .250 .427
+throat .520 .183 .360|tongue .500 .250 .500|tooth .500 .245 .347|trade .500 .250 .500|verdict .500 .250 .500|vial .500 .250 .500|wall .500 .250 .500|whistle .500 .250 .500'''
+def cut(im, x, y, r):
+    """A square round (x, y). Where it goes over the edge of the picture, the picture goes on as in a mirror: what one looks at never leaves the middle."""
+    w, h = im.size; s = round(2 * r * w); a, b = round(x * w - s / 2), round(y * h - s / 2); g = np.asarray(im.convert('L')); m = max(0, -a, -b, a + s - w, b + s - h)
+    if m: g = np.pad(g, m, mode='reflect')
+    return ImageOps.autocontrast(Image.fromarray(g[b + m:b + m + s, a + m:a + m + s]).resize((SIZE, SIZE), Image.LANCZOS), cutoff=(1, 0.6))
 def spec(s): return [(p[0], *map(float, p[1:])) for p in (q.split() for q in s.replace('\n', '|').split('|')) if len(p) == 4]
 def main(only):
     os.makedirs(OUT, exist_ok=True); all_ = []
-    for name, *at in spec(SCENES): all_.append(('scene_' + name, f'scene_{name}.webp', at, None))
-    for name, *at in spec(FOES): all_.append(('foe_' + name, f'book/foe_{name}.webp', at, None))
-    for name in GRACES.split(): all_.append(('grace_' + name, f'book/grace_{name}.webp', [.5, .48, .5], None))
-    for name in CARDS.split(): all_.append(('card_' + name, f'cards/{name}.webp', [.5, .25, .5], 'half'))
-    for id, f, at, how in all_:
+    for kind, where, l in (('scene', 'scene_', SCENES), ('foe', 'book/foe_', FOES), ('grace', 'book/grace_', GRACES), ('card', 'cards/', CARDS)):
+        for name, *at in spec(l): all_.append((f'{kind}_{name}', f'{where}{name}.webp', at))
+    for id, f, at in all_:
         if only and id not in only: continue
         im = Image.open(os.path.join(UI, f)).convert('RGBA'); bg = Image.new('RGBA', im.size, (0, 0, 0, 255)); im = Image.alpha_composite(bg, im)
         cut(im, *at).save(os.path.join(OUT, id + '.webp'), quality=72, method=6)
