@@ -326,6 +326,11 @@ const MAKE = {
   },
   rope(d, dur, sr, rnd) { const f = 0.9 + rnd() * 0.2; croak(d, 0, Math.round(dur * sr), sr, (k) => 19 + 24 * Math.sin(Math.PI * Math.min(1, k * 1.2)), (k) => hump(0.7)(k), [[395 * f, 1, 0.008], [810 * f, 0.9, 0.005], [1460 * f, 0.5, 0.003]], 1.1, rnd); },
   strain(d, dur, sr, rnd) { const f = 0.85 + rnd() * 0.25; croak(d, 0, Math.round(dur * sr), sr, (k) => 13 + 30 * Math.sin(Math.PI * Math.min(1, k * 1.15)) ** 1.5, (k) => hump(0.6)(k), [[236 * f, 0.45, 0.011], [515 * f, 1, 0.009], [985 * f, 1, 0.006], [2080 * f, 0.7, 0.003]], 0.9, rnd); },
+  // Iron turning on iron that nobody has oiled: it holds, gives, holds again, higher in the middle.
+  hinge(d, dur, sr, rnd) {
+    const n = Math.round(dur * sr), f = 0.9 + rnd() * 0.2, w = 5 + rnd() * 3, MOUTH = [[690 * f, 0.42, 0.005], [1420 * f, 1.1, 0.0052], [2680 * f, 1.3, 0.0036], [4150 * f, 0.7, 0.002]], holds = (k) => 0.62 + 0.38 * Math.sin(6.2832 * w * k * dur) ** 2;
+    croak(d, 0, n, sr, (k) => f * (120 + 250 * Math.sin(Math.PI * Math.min(1, k * 1.08)) ** 1.5 + 24 * Math.sin(k * dur * 29)), (k) => hump(0.55)(k) * holds(k), MOUTH, 0.5, rnd); rub(d, 0, n, sr, 1100, 4200, 60, (k) => 0.1 * hump(0.8)(k) * holds(k), rnd);
+  },
   hull(d, dur, sr, rnd) {
     const f = 0.92 + rnd() * 0.16, at = 60; ring(tick(120, rnd), sr, d, BOARD.map(([m, a, l]) => [m * f * 0.7, a, l * 2.1]), 2.2, at); ring(tick(46, rnd), sr, d, STICK.map(([m, a, l]) => [m * f * 0.8, a, l * 2.4]), 2.6, at); ring(tick(300, rnd), sr, d, [[88 * f, 1, 0.085], [134 * f, 0.8, 0.06]], 0.3, at);
     rub(d, 40, Math.round(0.2 * sr), sr, 190, 1600, 60, (u) => 1.1 * (1 - u) ** 2, rnd); for (let k = 0, t = 0.09; k < 3; k++, t += 0.05 + rnd() * 0.06) ring(tick(40, rnd), sr, d, BOARD.map(([m, a, l]) => [m * f * (1.9 + rnd() * 0.6), a, l]), 1.5 / (k + 1), Math.round(t * sr));

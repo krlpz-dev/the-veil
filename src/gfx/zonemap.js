@@ -106,6 +106,7 @@ export function makeZoneMap(zone, propInfo) {
     }
   }
   for (const [i, list] of sides) if (house(i)) for (const s of list) { strip(wallAo, s.x1, s.z1, s.x2, s.z2, s.r + 0.6, 0.76, 0.2); strip(wallGloom, s.x1, s.z1, s.x2, s.z2, s.r + 2.1, 0.42, 0.08); }
+  for (const s of zone.solids || []) if (s.rests) strip(wallAo, s.x1, s.z1, s.x2, s.z2, 0.42, 0.74, 0.25);                                  // what the game draws by itself, on the ground (pen.js)
   for (const s of zone.solids || []) if (s.rock && s.r > 0.11) { strip(wallAo, s.x1, s.z1, s.x2, s.z2, 0.75, clamp(s.h * 0.24) * 0.8, 0.12); strip(wallGloom, s.x1, s.z1, s.x2, s.z2, 2.1, clamp(s.h * 0.12) * 0.8, 0.05); }       // and at the foot of what goes up
   for (let i = 0; i < n; i++) { data[i * 4] = ao[i] * wallAo[i] * 255; data[i * 4 + 2] = gloom[i] * wallGloom[i] * 255; }
   return { texture: dataTexture(data, w, h), rect: [x0, z0, 1 / W, 1 / H], dispose() { this.texture.dispose(); } };

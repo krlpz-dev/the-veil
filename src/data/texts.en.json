@@ -679,6 +679,12 @@
         "The others were taken during the night."
       ]
     },
+    "foret_cage": {
+      "name": "A cage beside the road, after an attack. The labelled things of those who were taken lie in a heap. He pushes the door and comes out.",
+      "lines": [
+        "It was never locked."
+      ]
+    },
     "foret_chene": {
       "name": "An immense oak. Somebody sat down against it.",
       "lines": []
@@ -3907,6 +3913,7 @@
       "foret_maison": "The Burnt House",
       "foret_grotte": "The Ambushed Road",
       "foret_camp": "The Camp at Dawn",
+      "foret_cage": "The Cage",
       "foret_lac": "The Black Lake",
       "foret_chene": "The Great Oak",
       "foret_tombes": "A Grave for Each",

@@ -3,6 +3,7 @@ import { SCENES } from '../world/scenes.js';
 import { climbs } from '../anim/well.js';
 import { digs, GRAVE } from '../anim/grave.js';
 import { creeps, lifted } from '../anim/hull.js';
+import { pushes, swung } from '../anim/pen.js';
 import { COS } from '../gfx/camera.js';
 import { J } from '../anim/skeleton.js';
 
@@ -20,15 +21,16 @@ const WAYS = {
   grave: { clip: 'wake_grave', made: digs, first: 0.8, beside: { x: -0.35, z: -0.2, flip: true }, sees: { x: 0.45, z: 0.1 }, inside: true, heard: [[0.12, 'earth'], [0.58, 'earth'], [1.24, 'hand'], [1.46, 'earth'], [1.96, 'hand'], [2.3, 'earth'], [2.58, 'gasp'], [2.96, 'gasp'], [3.36, 'gasp'], [3.82, 'earth'], [4.36, 'cloth'], [4.98, 'cloth'], [6.4, 'hand'], [6.84, 'right'], [7.12, 'left']],
     soil: { gives: 2.44, runs: [[0.2, 'grave', 3, 0.35], [0.4, 'grave', 4, 0.4], [0.6, 'R', 10, 0.75], [1.24, 'R', 4, 0.3], [1.48, 'L', 10, 0.75], [1.96, 'L', 4, 0.3], [2.2, 'chest', 10, 0.5], [2.5, 'chest', 30, 1], [2.96, 'head', 8, 0.5], [3.36, 'head', 8, 0.5], [3.9, 'hips', 16, 0.6], [4.38, 'legR', 8, 0.4], [5.1, 'head', 4, 0.25], [5.42, 'head', 5, 0.25]] } },
   hull: { clip: 'wake_hull', made: creeps, first: 0.9, beside: { x: 1.05, z: -0.45 }, sees: { x: -0.5, z: -0.9 }, inside: true, boat: true, heard: [[0.24, 'strain'], [1.0, 'strain'], [1.34, 'cloth'], [2.5, 'strain'], [2.96, 'earth'], [3.3, 'earth'], [3.5, 'cloth'], [3.86, 'cloth'], [4.14, 'earth'], [4.5, 'cloth'], [5.0, 'gasp'], [5.66, 'gasp'], [6.02, 'cloth'], [7.06, 'left'], [7.28, 'right']] },
+  cage: { clip: 'wake_cage', made: pushes, first: 0.5, beside: { x: 1.3, z: -0.95 }, sees: { x: 0, z: -1.3 }, inside: true, pen: true, heard: [[0.7, 'cloth'], [1.7, 'cloth'], [1.88, 'hand'], [2.2, 'cloth'], [2.54, 'links'], [4.3, 'cloth'], [4.5, 'left'], [5.3, 'right'], [5.72, 'left'], [6.4, 'cloth']] },
 };
-const LASTS = { cloth: 0.42, rope: 0.8, water: 0.95, drops: 1.7, earth: 0.6, strain: 0.75 };
+const LASTS = { cloth: 0.42, links: 0.4, rope: 0.8, water: 0.95, drops: 1.7, earth: 0.6, strain: 0.75 };
 
 const other = (q) => q && { ...q, x: -q.x, flip: !q.flip }, turned = (way, flip) => (way && flip ? { ...way, beside: other(way.beside), sees: other(way.sees) } : way);
 // Puts him where he hides, before anything is seen. Null when nobody hides here.
 export function hide(run) {
   const { hero, build, stage } = run.ctx, way = turned(WAYS[SCENES[build.biome]?.[build.scene]?.wake], build.marks.hull?.flip), body = hero.body; way?.made?.(body.asset); if (build.kind !== 'depart' || !way || !body.anim.clips.has(way.clip)) return null;
   body.anim.pose(way.clip, { from: 0, rate: 0 }); body.feet.on = false; stage.hide = !way.inside;                 // inside: the stone he comes out of does not open in front of him
-  const { x = 0, z = -AHEAD } = way.sees || {}, g = build.marks.grave; if (way.soil && g) run.soil = stage.sprite?.('pit_full', g.x, g.z, { s: g.s, y: 0.015 }); run.look(hero.x + x, hero.z + z, 1, CLOSE); run.g.aim(hero.x + x, hero.z + z); return way;
+  const { x = 0, z = -AHEAD } = way.sees || {}, g = build.marks.grave; if (way.soil && g) run.soil = stage.sprite?.('pit_full', g.x, g.z, { s: g.s, y: 0.015 }); if (way.pen && run.cover) run.cover.turn = swung(0); run.look(hero.x + x, hero.z + z, 1, CLOSE); run.g.aim(hero.x + x, hero.z + z); return way;
 }
 export function* rise(run, way) {
   const { hero, stage, audio } = run.ctx, { anim, feet } = hero.body, end = anim.clips.get(way.clip).def.marks.end; let i = 0;
@@ -36,7 +38,7 @@ export function* rise(run, way) {
     if (what === 'left' || what === 'right') hero.body.onStep?.(what === 'right' ? 1 : 0, 1);
     else if (what === 'hand') audio.play('step_stone', { gain: 0.3, rate: 1.35 }); else if (what === 'gasp') audio.play('dodge', { gain: 0.35, rate: 0.62 }); else audio.stuff?.(what, { dur: LASTS[what] || 0.42, gain: 0.3 });
   };
-  if (way.wet) run.co.run(drips(run, way.wet)); if (way.soil) run.co.run(crumbles(run, way.soil)); if (way.boat) run.co.run(heaves(run)); run.hurry = false; run.asleep = true; let t = 0; yield (dt) => (t += dt) > (way.first ?? FIRST) || run.hurry; run.asleep = false;
+  if (way.wet) run.co.run(drips(run, way.wet)); if (way.soil) run.co.run(crumbles(run, way.soil)); if (way.boat) run.co.run(heaves(run)); if (way.pen) run.co.run(opens(run)); run.hurry = false; run.asleep = true; let t = 0; yield (dt) => (t += dt) > (way.first ?? FIRST) || run.hurry; run.asleep = false;
   yield () => {
     if (!anim.still || hero.body.rag) return true; anim.still.rate = run.hurry ? FAST : 1; run.zoom = 1 + (CLOSE - 1) * (1 - smooth(clamp(anim.still.t / end * 1.7 - 0.65))); while (i < way.heard.length && way.heard[i][0] <= anim.still.t) hear(way.heard[i++][1]); return anim.still.t >= end - 0.03;
   };
@@ -73,7 +75,8 @@ function* crumbles(run, { gives, runs }) {
 // A boat that lies on its face (marks.hull). It goes up by its stern as far as he holds it, and comes down at once. It is there whether somebody comes out of it or not.
 //   STEM: the point of its picture that stays on the sand.  ARM: from there to where he is, in metres.  HARD: how hard it comes down, each time
 const STEM = [-1.6, -0.31], ARM = 2.45, HARD = [0.35, 0.65, 1];
-export const covers = ({ ctx: { stage, build } }) => { const h = build.marks?.hull; return (h && stage.lid?.('boat_down', h.x, h.z, { s: h.s, flip: h.flip, at: STEM })) || null; };
+// The cage, too, is there for whoever comes back or joins the others: its door is wide open then (marks.pen).
+export const covers = (run) => { const { stage, build } = run.ctx, { hull: h, pen } = build.marks || {}, c = (h && stage.lid?.('boat_down', h.x, h.z, { s: h.s, flip: h.flip, at: STEM })) || (pen && stage.pen?.(pen, build.seed)) || null; run.cover?.remove(); if (pen && c) c.turn = swung(Infinity); return c; };
 function* heaves(run) {
   const { hero, stage, audio, build } = run.ctx, { body } = hero, { fx } = stage, lid = run.cover, h = build.marks.hull; if (!lid || !h) return;
   const { falls, presses, end } = body.anim.clips.get('wake_hull').def.marks, side = h.flip ? -1 : 1; let i = 0, k = 0, t = 0;
@@ -87,6 +90,16 @@ function* heaves(run) {
     return t >= end || run.ctx.build !== build || !hero.alive || !!body.rag;
   };
   lid.turn = 0;
+}
+// The door of the cage: the wind moves it, then he does.
+function* opens(run) {
+  const { hero, audio, build } = run.ctx, { body } = hero, door = run.cover, { creaks, opens: at, end } = body.anim.clips.get('wake_cage').def.marks; let i = 0, open = false, t = 0; if (!door) return;
+  yield () => {
+    t = body.anim.still?.t ?? end; door.turn = swung(t); while (i < creaks.length && creaks[i] <= t) audio.stuff?.('hinge', { dur: 0.42, gain: 0.13, rate: 1.1 + 0.12 * i++ });
+    if (!open && t >= at) { open = true; audio.stuff?.('hinge', { dur: 0.86, gain: 0.34, rate: 0.92 }); audio.stuff?.('tin', { dur: 0.35, gain: 0.3, rate: 0.55, delay: 0.72 }); }
+    return t >= end || run.ctx.build !== build || !hero.alive || !!body.rag;
+  };
+  door.turn = swung(Infinity);
 }
 // On his feet, however far he was in his sleep.
 export function up(run) { const { hero, stage } = run.ctx; run.asleep = false; hero.body.anim.pose(null, { blend: 0.12 }); hero.body.feet.on = true; stage.hide = true; run.look(null); }

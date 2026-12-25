@@ -676,6 +676,11 @@
         "Les autres ont été emmenés pendant la nuit."
       ]
     },
+    "foret_cage": {
+      "lines": [
+        "Elle n’a jamais été fermée."
+      ]
+    },
     "foret_chene": {
       "lines": []
     },
@@ -3753,6 +3758,7 @@
       "foret_maison": "La maison brûlée",
       "foret_grotte": "La route attaquée",
       "foret_camp": "Le camp à l’aube",
+      "foret_cage": "La cage",
       "foret_lac": "Le lac noir",
       "foret_chene": "Le grand chêne",
       "foret_tombes": "Une tombe pour chacun",

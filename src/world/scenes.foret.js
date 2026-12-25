@@ -3,6 +3,7 @@
 // idea: two scenes that say the same thing never come in the same run. people: some of the dead lie there (folk.js); the first place of a run has none, so that the first silhouette is an enemy.
 import { TAU } from '../core/mathx.js';
 import { arc, clipped, line } from './masonry.js';
+import { PEN, SILL, swung } from '../anim/pen.js';
 import { camp } from './camps.js';
 import { folk, rows, gaze } from './folk.js';
 
@@ -192,6 +193,12 @@ const house = (d, n, list) => { for (const [a, b, c, e, h, ruin] of list) clippe
 const burnt = (d, n, a, b, q) => { splat(d, n(a, b), q, 1, 0.95); splat(d, n(a, b), q * 0.62, 3, 0.7); };
 const splat = (d, at, q, layer, k, wide = 1.25) => d.splat.dab(...at, q, layer, k, d.noise, wide);
 
+// The cage itself (src/gfx/pen.js): one does not walk through it, nor through its door, which stays open. Its posts have a shadow, its bars do not.
+const pen = (d, x, z) => {
+  const { wide: w, deep: q, high: h, gap, leaf } = PEN, a = swung(Infinity), side = (...at) => { d.bar(...at, 0.06, 0.1); d.solids.at(-1).rests = true; }; side(x - w, z, x + w, z); side(x - w, z - q, x + w, z - q); for (const k of [-w, w]) { side(x + k, z - q, x + k, z); for (const b of [0, q]) d.solids.push({ type: 'circle', x: x + k, z: z - b, r: 0.07, h, cast: 0.07 }); }
+  d.bar(x + gap, z, x + gap - leaf * Math.cos(a), z + leaf * Math.sin(a), 0.04, 0.1); d.marks.pen = { x, z };
+};
+
 const STARTS = {
   // Under the floor of a house, in a village that still smokes.
   maison: { kinds: ['depart'], wake: 'cellar', way: (zi, zo, m) => [[0, zi, 1.6], [m * 1.5, zi - 0.55, 1.5], [m * 1.55, zi - 2.0, 1.5], [m * 0.5, zi - 4.1, 1.7], [m * 1.3, zi - 7.0, 2.6], [m * 1.4, zi - 9.6, 2.7], [-m * 1.2, zi - 12.4, 2.4]], run(d, C) {
@@ -238,6 +245,19 @@ const STARTS = {
     const box = d.r.pick(['bag', 'bag', 'chest']); chest(d, box, ...(box === 'bag' ? n(1.35, 0.85) : n(2.0, 1.2)), { flip: !f }); d.put('bowls', ...n(-0.85, 0.6), { gap: 0.1 }); d.put('log', ...n(-2.8, 0.75), { gap: 0.2, hide: 30, flip: f }); d.put('firewood', ...n(-3.6, -1.5), { gap: 0.2, hide: 30 }); d.put('bundle', ...n(-3.0, -3.1), { gap: 0.1 }); d.put('bowls', ...n(-3.5, 0.3), { gap: 0.05 }); d.put('bucket', ...n(-1.7, 1.2), { gap: 0.2 });
     show(d, d.put('cart', ...n(-3.0, -5.5), { s: 1.06, gap: 0.3, hide: 40, flip: f })); d.put('barrel', ...n(-1.3, -5.9), { gap: 0.3, hide: 20 }); d.put('stump', ...n(4.6, -2.9), { gap: 0.3, hide: 20 }); show(d, dead(d, 'corpse_lying', ...n(3.3, -9.5)), 8); dead(d, 'corpse_seated', ...n(-1.6, -9.8), { flip: !f }); d.put('bundle', ...n(1.0, -8.6), { gap: 0.2 }); lamp(d, ...n(-3.9, -4.4), ...n(4.5, -6.0), ...n(-2.6, -8.8)); d.put('cairn', ...n(4.9, -7.8), { gap: 0.3 });
     stash(d, n(-0.45, -2.8), n(1.2, -8.5), n(3.5, -2.6), n(4.2, -8.0));
+  } },
+  // In a cage at the edge of the road. Those who were taking him somewhere are dead. Nobody had locked it.
+  cage: { kinds: ['depart'], wake: 'cage', way: (zi, zo, m) => [[0, zi, 1.6], [m * 1.5, zi + 0.5, 1.5], [m * 2.6, zi - 0.9, 1.6], [m * 2.8, zi - 3.6, 2.0], [m * 1.6, zi - 6.8, 2.5], [-m * 0.6, zi - 9.9, 2.6], [-m * 2.0, zi - 12.7, 2.3]], run(d, C) {
+    const m = C.side, { x, z } = C, n = (a, b) => [x + m * a, z + b], f = m < 0, c = z - SILL; d.landmark = { x, z: c - 0.5 }; pen(d, x, c); d.reserve(x, c - PEN.deep / 2, 1.35); show(d, { x, z: c }, 14);
+    splat(d, n(0.2, 0.5), 2.0, 1, 0.9, 1.4); splat(d, [x, c - 0.7], 1.7, 1, 0.8); splat(d, n(-1.9, 0.4), 1.5, 1, 0.7); splat(d, n(-2.6, -5.2), 2.2, 1, 0.85, 1.5);
+    // what they had when they were taken, in a heap, each with its label; his is not with the others
+    chest(d, 'belongings', ...n(-1.85, 0.36), { flip: f }); Object.assign(d.marks.chest, { id: 'chest', art: 'belongings', open: true }); d.put('bowls', ...n(-1.15, -0.55), { gap: 0.05, hide: 30 });
+    d.post(...n(-2.75, 1.12), { flip: f, force: true, s: 1 }, { radius: 6.8, intensity: 1.8 }); const [bx, bz] = n(-2.45, -1.5); d.marks.satchel = { x: bx, z: bz, flip: f, art: 'bag_label' }; d.reserve(bx, bz, 0.7); d.guard({ x: bx, z: bz }, 0.7);
+    // those who kept them, and the cart
+    show(d, d.put('cart', ...n(-2.5, -5.8), { s: 1.08, gap: 0.2, hide: 40, flip: f }), 10); show(d, dead(d, 'corpse_lying_2', ...n(1.35, -4.9), { flip: f, exact: true }), 8); dead(d, 'corpse_seated', ...n(-0.7, -6.7), { flip: !f, exact: true });
+    const trail = (a, b, e, g, w) => { const [u, v] = n(a, b), [p, q] = n(e, g); d.bleed({ x: u, z: v, x1: p, z1: q, w }); }; trail(-1.7, -3.4, 1.1, -4.7, 0.34);
+    for (const [id, a, b] of [['bundle', -4.2, -5.9], ['bucket', -1.35, -2.75], ['stump', 4.7, -2.2], ['crates', -4.6, -7.0]]) d.put(id, ...n(a, b), { gap: 0.25, hide: 24 });
+    stash(d, n(4.0, -1.4), n(-5.0, -3.0), n(3.9, -7.6), n(-4.1, 2.3), n(4.4, -4.2), n(-4.9, -4.6), n(2.6, 2.2), n(5.2, -2.6), n(4.6, 0.6));
   } },
 };
 Object.assign(SCENES, STARTS);

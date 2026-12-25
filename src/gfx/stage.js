@@ -11,6 +11,7 @@ import { Ground, Decals as FlatPaint, Abyss } from './ground.js';
 import { Masonry } from './masonry.js';
 import { Crag } from './crag.js';
 import { Lake } from './lake.js';
+import { Pen } from './pen.js';
 import { Prints } from './fx/prints.js';
 import { Sprites, HIDE_GLSL } from './sprites.js';
 import { charMaterial, rigidMaterial, setNoise } from './materials.js';
@@ -152,6 +153,8 @@ export class Stage {
   removeCaster(obj) { this.cast.remove(obj); }
   sprite(id, x, z, o) { return this.sprites.sprite(id, x, z, o); }
   lid(id, x, z, o) { return this.sprites.lid(id, x, z, o); }
+  // A cage one can sit in, and its door (pen.js). It is there until remove().
+  pen(at, seed) { const { kit } = this; if (!kit?.propC) return null; if (!this.oak) { this.oak = rigidMaterial({ map: kit.propC, vertexColors: true, side: 0, rim: 0 }); this.oak.uniforms.uSteel.value = 0; } return new Pen(this.scene, this.oak, kit.props, at, seed); }
   stain(id, x, z, o) { return this.paint.add?.({ id, x, z, ...o }) || null; }
 
   // ---- size
