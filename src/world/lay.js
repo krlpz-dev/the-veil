@@ -30,7 +30,7 @@ export function lays(node, meta, K) {
   const C = way(d, 'sentier', { calm: T.calm, wide: () => r.range(...T.wide), radius: { [kind]: (K.radius[kind] || 4.4) * (T.room || 1) } }), F = d.field();
   spread(d, F, C, T); const room = T.through && !scene.land && !scene.whole && !node.meet ? K.room?.(d, C, F) : null; scene.land?.(d, F, C);
   const nook = scene.land ? null : pocket(d, C); if (nook) F.add(disc(nook.x, nook.z, 1.8), 0.9); widens(d, F, [nook]);
-  d.land(F); d.reserve(d.entry.x, d.entry.z, 1.7); d.open();
+  d.land(F, 0.07, !!scene.islands); d.reserve(d.entry.x, d.entry.z, 1.7); d.open();
 
   // 2. what this place is about
   const splat = d.splat = new Splat(d.b, 4).fill((x, z, o) => { const n = d.noise(x, z, 2.6), n2 = d.noise(x, z, 0.8, 1), l = K.brush(d, x, z, n, n2, d.A.at(x, z) + n * 0.16 + n2 * 0.1, d.F.at(x, z), T); for (let i = 0; i < 4; i++) o[i] = l[i]; });

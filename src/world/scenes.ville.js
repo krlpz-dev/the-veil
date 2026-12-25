@@ -2,7 +2,7 @@
 // form: the only plans it goes with. bare: fewer houses there. whole: nobody has built a house across the way there (src/world/ville.js).
 import { page, show, dead } from './scenes.foret.js';
 import { camp } from './camps.js';
-import { slab } from './geom.js';
+import { inPoly, simplify, slab } from './geom.js';
 import { clamp } from '../core/mathx.js';
 import { stands } from './folk.later.js';
 
@@ -110,17 +110,17 @@ export const SCENES = {
     stands(d, p, [['gueux', 1.9, 0.9], ['frais', -2.2, 1.4], ['gueux', 0.8, -1.9]], { group: 'cart', trigger: 'near', pose: 'stand' });
   } },
   // From one roof to the next, over boards (src/game/roofs.js). Everything below is the street, and they are all in it.
-  toits: { kinds: [], form: 'rue', bare: true, whole: true, quiet: true, high: true, last: ['slates', 'boards'], land: roofs, run(d, C, splat) {
-    const { r } = d, L = d.marks.roofs; about(d, C, { x: L.chest.x, z: L.chest.z }); splat.fill((x, z, o) => { const on = L.boards.some((b) => Math.abs(x - b.x) < b.w + 0.25 && Math.abs(z - b.z) < b.h + 0.1); o[0] = 0; o[1] = on ? 0 : clamp(d.noise(x, z, 1.7) * 0.5 - 0.1); o[2] = on ? 0 : 1; o[3] = on ? 1 : 0; });
-    d.put('strongbox', L.chest.x, L.chest.z, { s: 1.25, force: true, live: true, any: true, exact: true, flip: false }); d.light('candles', L.chest.x, L.chest.z + 0.3, { y: 1.1, radius: 4.6, intensity: 0.9 });
+  toits: { kinds: [], form: 'rue', bare: true, whole: true, quiet: true, high: true, last: 'slates', islands: true, land: roofs, run(d, C, splat) {
+    const { r } = d, L = d.marks.roofs; about(d, C, { x: L.chest.x, z: L.chest.z }); splat.fill((x, z, o) => { o[0] = o[2] = 0; o[1] = clamp(d.noise(x, z, 1.7) * 0.5 - 0.1); o[3] = 1; });
+    d.put('chest', L.chest.x, L.chest.z, { s: 1.25, force: true, live: true, any: true, exact: true, flip: false }); d.light('candles', L.chest.x, L.chest.z + 0.3, { y: 1.1, radius: 4.6, intensity: 0.9 });
     for (const [i, t] of L.tops.entries()) if (i && i < L.tops.length - 1) for (const k of [-1, 1]) if (r.chance(0.75)) d.put(k > 0 ? 'chimney' : r.pick(['chimney', 'crates', 'shutters_down']), t.x + k * (t.w - 0.65), t.z - t.h * 0.45, { s: 0.75, gap: 0.1, any: true });
-    stands(d, { x: 0, z: 0 }, L.ridge.map((p, i) => ['veilleur', p.x, p.z, { group: 'roof' + i, more: { rounds: { x: p.x, z: p.z, r: 0.9, v: i % 2 ? 0.7 : -0.7 } } }]));
+    stands(d, { x: 0, z: 0 }, L.ridge.map((p, i) => ['veilleur', p.x, p.z, { group: 'roof' + i, exact: true, weapon: 'hallebarde', more: { rounds: { x: p.x, z: p.z, r: 0.9, v: i % 2 ? 0.7 : -0.7 } } }]));
   } },
   // A platform, a block, and a crowd that looks at it (src/game/scaffold.js).
   echafaud: { kinds: [], form: 'place', bare: true, whole: true, quiet: true, run(d, C, splat) {
     const x = r2(C.x + C.side * 0.6), z = r2(C.z - 0.4); about(d, C, { x, z }); splat.dab(x, z, 4.6, FLAGS, 0.95, d.noise, 1.2); for (const k of [-1.4, 0, 1.4]) for (const j of [-0.9, 0.9]) splat.dab(x + k, z + j, 1.1, DIRT, 0.7, null, 1); d.alone(x, z, 3.6); d.marks.scaffold = { x, z, r: 2.9, him: { x: x + 0.3, z: r2(z - 1.0) }, saved: { x: r2(x - 1.0), z: r2(z - 0.7) }, step: { x, z: r2(z + 3.2) } };
     for (const k of [-1, 1]) d.set('gibbet', x + k * 4.6, z - 2.1, { s: 1.05, flip: k > 0, gap: 0.1, hide: 60, any: true }); for (const k of [-1, 1]) d.light('candles', x + k * 2.6, z - 2.2, { y: 1.2, radius: 5.4, intensity: 1.1 });
-    d.put('stump', x - 0.55, z - 0.5, { s: 0.75, force: true, any: true });
+    d.put('block_high', x, z - 1.5, { s: 0.92, force: true, any: true, exact: true, flip: false }); stands(d, { x, z }, [['bourreau', 0.3, 0.1, { yaw: 0, trigger: 'wake', pose: 'stand', still: true, exact: true, group: 'scaffold' }], ['sauve', -1.5, 0.35, { yaw: 0.4, trigger: 'wake', pose: 'kneel', still: true, exact: true, group: 'saved', weapon: 'troncon' }]]);
     const n = 9; stands(d, { x, z }, Array.from({ length: n }, (_, i) => { const a = 0.55 + (i / (n - 1)) * (Math.PI * 2 - 1.1); return [i % 3 === 1 ? 'gueux' : i % 3 ? 'frais_f' : 'frais', Math.sin(a) * 4.35, Math.cos(a) * 3.9]; }), { group: 'crowd', trigger: 'wake', pose: 'stand', gaze: true, still: true, weak: true });
   } },
   feu: { kinds: ['feu'], run(d, C, splat) { camp(d, C.x + C.side * C.r * 0.15, C.z, C.side, splat, DIRT); } },
@@ -135,6 +135,9 @@ function roofs(d, F) {
   d.abyss = true; const { r, b, W } = d, z0 = d.entry.z + 1.2, z1 = b.minZ + 3.2, n = 5, tops = [], boards = [], step = (z0 - z1) / n; F.cut(slab(0, (b.minZ + b.maxZ) / 2, W, d.L), 0.1);
   for (let i = 0; i < n; i++) { const z = z0 - step * (i + 0.5), q = d.at(d.uAt(z)); tops.push({ x: r2(q.x), z: r2(z), w: r2(i % 4 ? r.range(2.6, 3.1) : 2.4), h: r2(step / 2 - (i % 4 ? 0.95 : 0.7)) }); }
   for (let i = 1; i < n; i++) { const a = tops[i - 1], c = tops[i], za = a.z - a.h, zc = c.z + c.h, z = (za + zc) / 2, x = d.at(d.uAt(z)).x; boards.push({ x: r2(x), z: r2(z), w: 0.85, h: r2((za - zc) / 2 + 0.3) }); }
-  for (const t of tops) F.add(slab(t.x, t.z, t.w, t.h, 0, 0.3), 0.08); for (const p of boards) F.add(slab(p.x, p.z, p.w, p.h + 1.3), 0.04); F.add(slab(d.entry.x, d.entry.z, 1.6, 1.8, 0, 0.3), 0.1); for (const e of d.exits) F.add(slab(e.x, (e.z + z1) / 2 - 0.4, 1.4, 2.4, 0, 0.3), 0.1);
-  const top = tops[3]; d.marks.roofs = { tops, boards, chest: { x: r2(top.x + r.sign() * (top.w - 0.9)), z: r2(top.z - 0.2) }, ridge: tops.slice(1, 4).map((t) => ({ x: t.x, z: t.z })) };
+  for (const t of tops) F.add(slab(t.x, t.z, t.w, t.h, 0, 0.3), 0.08); F.add(slab(d.entry.x, d.entry.z, 1.6, 1.8, 0, 0.3), 0.1); for (const e of d.exits) F.add(slab(e.x, (e.z + z1) / 2 - 0.4, 1.4, 2.4, 0, 0.3), 0.1);
+  // What one can walk on as long as the boards hold, and then without the first of them, without the first two...
+  const floors = boards.map((_, k) => { const G = Object.assign(d.field(), { d: F.d.slice() }); for (const p of boards.slice(k)) G.add(slab(p.x, p.z, p.w, p.h + 0.7), 0.02); const from = tops[k], l = G.outlines(1.2), main = l.find((q) => q.area > 0 && inPoly(from.x, from.z, q.ring)); return [main, ...l.filter((q) => q.area < 0 && inPoly(q.ring[0][0], q.ring[0][1], main.ring))].map((q) => simplify(q.ring, 0.04, true).map((v) => [r2(v[0]), r2(v[1])])); });
+  floors.push([F.outlines(1.2).find((q) => q.area > 0 && inPoly(tops[n - 1].x, tops[n - 1].z, q.ring))].map((q) => simplify(q.ring, 0.04, true).map((v) => [r2(v[0]), r2(v[1])]))); d.whole = floors[0];
+  const top = tops[3]; d.marks.roofs = { tops, boards, floors: floors.slice(1), chest: { x: r2(top.x + r.sign() * (top.w - 0.9)), z: r2(top.z - 0.2) }, ridge: tops.slice(1, 4).map((t) => ({ x: t.x, z: t.z })) };
 }

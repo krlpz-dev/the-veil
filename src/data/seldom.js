@@ -50,6 +50,8 @@ export const PLACES = {
   creuser: { land: 'crypte', scene: 'tombe', kind: 'solitude' },         // a man who digs a grave, and those his spade calls: src/game/digger.js
   vivants: { land: 'village', scene: 'vivants', kind: 'solitude' },     // two men who fight over an open chest: src/game/brawl.js
   etendard: { land: 'camp', scene: 'etendard', kind: 'silence' },        // a banner, and every hand that was on it: src/game/company.js
+  toits: { land: 'ville', scene: 'toits', kind: 'silence' },              // over the town, from roof to roof: src/game/roofs.js
+  echafaud: { land: 'ville', scene: 'echafaud', kind: 'meute' },         // the executioner, and all those who look at him: src/game/scaffold.js
   machine: { land: 'camp', scene: 'machine', kind: 'solitude' },         // a loaded trebuchet, and what comes up the road: src/game/siege.js
   epee: { land: 'falaises', scene: 'epee', kind: 'solitude' },          // a noblewoman on her knees, and a second sword: src/game/duel.js
 };

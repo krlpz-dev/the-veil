@@ -740,6 +740,9 @@ const ARMS = {
   porte: { mesh: 'porte', class: 'axe', weight: 1.45, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
   banc: { mesh: 'banc', class: 'axe', weight: 1.5, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
   pince: { mesh: 'pince', class: 'dagger', weight: 0.55, dmg: 1, crit: 1, truth: null },
+  hallebarde: { mesh: 'hallebarde', class: 'spear', weight: 1.35, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
+  supplice: { mesh: 'supplice', class: 'axe', weight: 1.7, dmg: 1, crit: 1, truth: null, swing: 'swing_heavy' },
+  masse_apprenti: { mesh: 'masse_apprenti', class: 'axe', weight: 1.9, dmg: 1, crit: 1, truth: null, dull: true, swing: 'swing_heavy' },
   pieu: { mesh: 'planche', class: 'spear', weight: 0.8, dmg: 1, crit: 1, truth: null, swing: 'swing_sword' },
 };
 export { ARMS as DEAD_ARMS };

@@ -3,14 +3,14 @@ import { propRects, trim } from './sprites.js';
 import { BIOMES } from '../data/biomes.js';
 
 // Everything painted for the world, on the graphics card: what the first place shows first, the rest when a place asks for it.
-const GROUNDS = ['grass', 'dirt', 'leaves', 'flags', 'cobbles', 'mud', 'ash', 'turf', 'rock', 'tombs', 'shingle', 'sand', 'silt', 'wrack', 'fish', 'slates', 'boards'];
+const GROUNDS = ['grass', 'dirt', 'leaves', 'flags', 'cobbles', 'mud', 'ash', 'turf', 'rock', 'tombs', 'shingle', 'sand', 'silt', 'wrack', 'fish', 'slates'];
 // Mean luminance (linear) every painting is brought to, so that no ground is lighter than the plan says.
-const LEVEL = { grass: 0.112, dirt: 0.052, leaves: 0.075, flags: 0.078, cobbles: 0.078, mud: 0.048, ash: 0.074, turf: 0.088, rock: 0.066, tombs: 0.074, shingle: 0.06, sand: 0.082, silt: 0.05, wrack: 0.042, fish: 0.086, slates: 0.05, boards: 0.06, wall: 0.082, walltop: 0.105, cliff: 0.07, daub: 0.08, colombage: 0.066, suie: 0.05, basalt: 0.066, niches: 0.08, cave: 0.074, hedge: 0.03, hedgetop: 0.05 };
+const LEVEL = { grass: 0.112, dirt: 0.052, leaves: 0.075, flags: 0.078, cobbles: 0.078, mud: 0.048, ash: 0.074, turf: 0.088, rock: 0.066, tombs: 0.074, shingle: 0.06, sand: 0.082, silt: 0.05, wrack: 0.042, fish: 0.086, slates: 0.05, wall: 0.082, walltop: 0.105, cliff: 0.07, daub: 0.08, colombage: 0.066, suie: 0.05, basalt: 0.066, niches: 0.08, cave: 0.074, hedge: 0.03, hedgetop: 0.05 };
 // Contrast given back to the paintings that a phone would show flat (exponent - 1).
-const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, mud: 0.4, ash: 0.2, turf: 0.25, rock: 0.1, tombs: 0.15, shingle: 0.1, sand: 0.2, silt: 0.2, wrack: 0.25, fish: 0.1, slates: 0.2, boards: 0.1 };
+const PUNCH = { grass: 0.25, dirt: -0.2, leaves: 0.15, flags: 0.2, cobbles: 0, mud: 0.4, ash: 0.2, turf: 0.25, rock: 0.1, tombs: 0.15, shingle: 0.1, sand: 0.2, silt: 0.2, wrack: 0.25, fish: 0.1, slates: 0.2 };
 // Tiles laid wider than they were painted: on a phone a blade of grass must stay a blade. Relief: how much the hollows darken a painting.
-const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2, ash: 1.1, turf: 1.2, rock: 1.1, tombs: 1, shingle: 1, sand: 1.4, silt: 1.5, wrack: 1.1, fish: 1, slates: 0.42, boards: 0.26 };
-const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8, ash: 0.5, turf: 0.35, rock: 0.9, tombs: 1, shingle: 0.9, sand: 0.9, silt: 0.8, wrack: 0.5, fish: 0.7, slates: 1, boards: 0.8 };
+const WIDER = { grass: 1.4, dirt: 1.2, leaves: 1.25, flags: 1, cobbles: 1, mud: 1.2, ash: 1.1, turf: 1.2, rock: 1.1, tombs: 1, shingle: 1, sand: 1.4, silt: 1.5, wrack: 1.1, fish: 1, slates: 0.42 };
+const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mud: 0.8, ash: 0.5, turf: 0.35, rock: 0.9, tombs: 1, shingle: 0.9, sand: 0.9, silt: 0.8, wrack: 0.5, fish: 0.7, slates: 1 };
 // How much of the water of the strand each of them holds (src/gfx/ground.js, only where a land has a tide).
 const SOAK = { sand: 0.62, silt: 1, wrack: 0.12, fish: 0.62, shingle: 0.3 };
 const STONES = ['wall', 'walltop', 'cliff', 'daub', 'basalt', 'niches', 'cave', 'hedge', 'hedgetop', 'colombage', 'suie'], USUAL = ['wall', 'walltop', 'cliff'], SIZE = 1024;     // a land may be built of something else (data/biomes.js): faces, tops, rock under the floor. SIZE: pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
@@ -127,7 +127,7 @@ export class Kit {
     return jobs.length ? Promise.all(jobs) : null;
   }
   // The four layers of the splat map. A place can lay something else in the last one (zone.floor.last).
-  grounds(id, zone) { const all = (BIOMES[id] || BIOMES.foret).ground, last = zone?.floor?.last; return !last ? all : Array.isArray(last) ? [...all.slice(0, 4 - last.length), ...last] : [...all.slice(0, 3), last]; }
+  grounds(id, zone) { const all = (BIOMES[id] || BIOMES.foret).ground, last = zone?.floor?.last; return last ? [...all.slice(0, 3), last] : all; }
   // Fills the uniforms of the ground for one biome.
   layersOf(id, { uLayer, uGain, uLevel, uPunch, uTurn, uScale, uRelief, uWorn, uLush, uWet }, zone) {
     const g = this.grounds(id, zone).map((n) => (this.here.has(n) ? n : 'dirt'));    // earth stands in for what is still on its way

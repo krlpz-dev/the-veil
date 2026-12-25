@@ -160,6 +160,8 @@ const MAKE = {
   // a small casket of black wood, bound with old gold, on four feet; and the same with its lid up, and something pale in it
   casket: () => casket(false), casket_open: () => casket(true),
   flint: () => shape(...wheel([[0, -0.034, FLINT], [0.026, -0.024, FLINT], [0.037, 0.002, FLINT], [0.024, 0.03, WORN], [0, 0.037, FLINT]], 5, [], [], 0.6)),
+  // what the watch carries: a cage of iron, and horn in it that lets the light through
+  lantern: () => shape(...wheel([[0, -0.13, COAL], [0.062, -0.13, COAL], [0.066, -0.105, DARK], [0.05, -0.1, DARK], [0.052, 0.035, [1, 0.78, 0.4]], [0.07, 0.045, DARK], [0.03, 0.1, COAL], [0.012, 0.105, COAL], [0.012, 0.13, DARK], [0, 0.13, DARK]], 7)),
   // a stub of candle that has run down on one side
   candle: () => { const g = wheel([[0, -0.075, WAX], [0.026, -0.075, WAX], [0.023, -0.03, WAX], [0.0205, 0.045, WAX], [0.022, 0.066, PALE], [0.014, 0.062, WAX], [0.0035, 0.06, WAX], [0.003, 0.082, COAL], [0, 0.083, COAL]], 8); return shape(...bone((t) => [0.021, 0.055 - t * 0.075, 0.006], (t) => 0.004 + 0.005 * knob(t, 0.9, 0.3), 4, 5, ...g, WAX)); },
   // a band of linen wound twice round somebody's eyes, and its knot behind. In metres, where his head has it when he only stands there

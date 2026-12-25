@@ -4791,6 +4791,29 @@
       "hid": "He closes the hedge behind you, and the dogs go past.",
       "told": "The oldest hound wears the key to the lodge. He only obeys his name, and the names are carved at the kennel.",
       "left": "He goes back to his trimming."
+    },
+    "logeuse": {
+      "name": "Landlady",
+      "line": "An old woman has a ring of keys on her knees. Three houses in the street are hers, and she is willing to lend one.",
+      "after": "She points down the street with her chin. The key opens any of the three.",
+      "spent": "She counts the keys she has left.",
+      "yes": "Take a key",
+      "no": "Leave",
+      "taken": "She advises you to listen at the doors before you open one.",
+      "left": "She keeps her hands on her keys."
+    },
+    "preteur": {
+      "name": "Pawnbroker",
+      "line": "A thin man lends money from behind his grille. He keeps the thing, with your name on a label.",
+      "theirs": "He takes down something whose label bears a name you know: {thing}.",
+      "yours": "Your thing is put away with the others. It will still be there after you.",
+      "nothing": "He looks at what you are carrying and shakes his head.",
+      "lend": "Leave {thing} for {coins} coins",
+      "back": "Buy back {thing}",
+      "no": "Leave",
+      "lent": "He counts out the coins, then writes your name on the label.",
+      "returned": "He tears off the label and gives it back to you.",
+      "left": "He puts out his lamp."
     }
   },
   "SONG": {
@@ -6403,6 +6426,132 @@
     "door": {
       "shut": "Both doors hold.",
       "breaks": "The door has given way."
+    },
+    "room": {
+      "line": "The door is locked.",
+      "ways": {
+        "listen": "Listen at the door",
+        "open": "Open it with the key",
+        "leave": "Leave"
+      },
+      "ends": {},
+      "key": "The old woman’s key fits the lock. It will only work once.",
+      "hears": {
+        "bed": "You hear nothing, and a smell of clean linen comes from under the door.",
+        "store": "A rat runs over wood, then some bottles clink.",
+        "fight": "Something is slowly scratching the floor."
+      },
+      "slept": "You slept, and nobody came in."
+    },
+    "hanged": {
+      "line": "An alderman hangs over the square with a key at his belt.",
+      "ways": {
+        "take": "Cut the rope",
+        "leave": "Leave"
+      },
+      "ends": {
+        "take": "He falls on the cobbles with his key."
+      }
+    },
+    "council": {
+      "line": "An alderman has barricaded himself in this house. He is still walking behind the door.",
+      "ways": {
+        "open": "Force the door",
+        "leave": "Leave"
+      },
+      "ends": {
+        "open": "He still has his key around his neck."
+      }
+    },
+    "treasury": {
+      "line": "The three aldermen’s keys open the treasury.",
+      "ways": {
+        "open": "Open the room",
+        "force": "Force the last lock",
+        "leave": "Leave"
+      },
+      "ends": {
+        "force": "The lock gives way, and the whole street has heard it."
+      },
+      "none": "This door has three locks, one for each alderman of the town.",
+      "one": "You have only one key out of three, and the door does not move.",
+      "two": "You have two keys. The last lock might give way, but the whole street would hear it.",
+      "heard": "Footsteps are coming from all along the street."
+    },
+    "treasure": {
+      "line": "The town had kept gold and a few things of value. You can carry away only one of them.",
+      "ways": {
+        "leave": "Think it over"
+      },
+      "ends": {}
+    },
+    "convoy": {
+      "line": "This man was driving the last convoy. He holds a letter for his daughter, who lives in the town.",
+      "ways": {
+        "take": "Take the letter",
+        "leave": "Leave it with him"
+      },
+      "ends": {
+        "take": "Her name is written on it, and the name of her street."
+      }
+    },
+    "name": {
+      "line": "Her name is carved on the door.",
+      "ways": {
+        "knock": "Knock",
+        "slip": "Slip the letter under the door",
+        "leave": "Leave"
+      },
+      "ends": {},
+      "hers": "Her name is carved on the door, and the attic shutter is closed from the inside.",
+      "others": [
+        "Her name is carved on the door, and there are claw marks in it.",
+        "Her name is carved on the door. Blood has dried on the threshold."
+      ],
+      "hush": "Somebody is holding their breath upstairs, and nobody answers.",
+      "wakes": "Fingernails answer from the other side.",
+      "takes": "The letter disappears under the door."
+    },
+    "daughter": {
+      "line": "She opens the shutter a little. Her father always hid his belongings under the false bottom of his cart, further on in the town.",
+      "ways": {
+        "thanks": "Thank her"
+      },
+      "ends": {
+        "thanks": "She closes the shutter and says nothing more."
+      }
+    },
+    "cart": {
+      "line": "An empty cart has been left at the side of the street.",
+      "ways": {
+        "open": "Lift the false bottom",
+        "leave": "Leave"
+      },
+      "ends": {
+        "open": "He had packed enough for two to travel."
+      },
+      "told": "It is her father’s cart, with his name under the seat."
+    },
+    "roofs": {
+      "gone": "The boards have given way behind you.",
+      "below": "The street is filling up below."
+    },
+    "scaffold": {
+      "line": "The executioner is waiting with his axe in his hand. The man kneeling before him is still alive.",
+      "ways": {
+        "up": "Challenge the executioner",
+        "leave": "Step back"
+      },
+      "ends": {
+        "up": "The crowd watches you and does not move."
+      },
+      "sees": "A crowd is watching the scaffold without moving.",
+      "won": "The crowd breaks up.",
+      "lost": "You have left the circle, and the crowd is closing in.",
+      "over": "The axe has fallen. The crowd turns towards you."
+    },
+    "saved": {
+      "last": "The man from the scaffold will leave you at the edge of the town."
     }
   }
 }

@@ -7,6 +7,10 @@
 // slow: the dead do not hurry. Nothing takes them above `run`, less than he walks and more than he walks backwards; their arms take that much longer to go up, and what falls is heavier (HEAVY, actors/enemy.js). Those of the Void, the nobles and the animals have none of it.
 // acc, brake: how fast weight starts and stops (m/s2). gaits: fastest walk and slowest run of this body, nothing in between. fov: half angle of the eyes. ears: 1 hears a run at 5 m. budget: what it costs in a place.
 const TORN = { loops: 'long', two: true, quick: 'mow', then: 0, end: 1.45, mow: [0, 2.5, 1], fell: [0.6, 2.6, 1] };
+const HANDS = {
+  claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.5, hit: 0.14, end: 0.72, step: 0.6, bite: 0.28, dmg: 0, hands: 'R', tell: 0.26 }, lunge: { near: 1.7, far: 2.4, reach: 2.1, wind: 0.6, hit: 0.3, end: 1, step: 1.5, bite: 0.32, dmg: 0, hands: 'both', tell: 0.28, leap: true },
+  push: { near: 0, far: 1.4, reach: 1, wind: 0.36, hit: 0.12, end: 0.55, step: 0.45, bite: 0.18, dmg: 0.1, tell: 0.2, push: 14 },
+};
 export const ENEMIES = {
   frais: {
     char: 'frais', height: 1.72, hp: 1.15, walk: 0.8, run: 1.3, slow: 1.2, gaits: [1.5, 2.4], acc: 15, brake: 24, turn: 5, radius: 0.32, mass: 1, poise: 0, sight: 7.5, fov: 1.13, ears: 1, budget: 1,
@@ -56,6 +60,51 @@ export const ENEMIES = {
     of: 'gueux', char: 'gueux', height: 1.8, hp: 1, walk: 0.85, run: 1.3, slow: 1.2, gaits: [1.5, 2.4], acc: 12, brake: 20, turn: 4.6, radius: 0.31, mass: 0.95, poise: 0, sight: 10.5, fov: 1.2, ears: 1.3, budget: 1.6, holds: 'bow',
     blows: { claw1: { near: 0, far: 1.7, reach: 1.15, wind: 0.5, hit: 0.14, end: 0.75, step: 0.6, bite: 0.24, dmg: 0, hands: 'R', tell: 0.26 }, lunge: { near: 1.7, far: 2.2, reach: 2, wind: 0.6, hit: 0.3, end: 1, step: 1.4, bite: 0.28, dmg: 0, hands: 'both', tell: 0.28, leap: true } },
     voice: 'flayed',
+  },
+  // He goes round with a lantern, as he did every night. One sees his light before one sees him; when he has seen one he puts it down and takes his halberd in both hands: game/ai/veilleur.js, game/watch.js.
+  veilleur: {
+    of: 'gueux', char: 'gueux', height: 1.86, hp: 1.7, walk: 0.85, run: 1.35, slow: 1.15, gaits: [1.5, 2.4], acc: 10, brake: 18, turn: 4.2, radius: 0.33, mass: 1.15, poise: 1, sight: 8.5, fov: 0.95, ears: 1, budget: 2.4,
+    weapons: ['hallebarde'], wears: ['helm'], habits: { hallebarde: { loops: 'long', two: true, quick: 'mow', then: 0.25, end: 1.9, fell: [1, 2.9, 3], mow: [0, 2.9, 2], stab: [1.6, 3.4, 2] } },
+    blows: { ...HANDS, fell: { near: 1, far: 2.9, reach: 2.1, wind: 0.86, hit: 0.12, end: 1.1, step: 0.6, bite: 0.66, dmg: 1.8, tell: 0.34, clip: 'smash' }, stab: { near: 1.6, far: 3.5, reach: 2.5, wind: 0.62, hit: 0.13, end: 0.85, step: 1.1, bite: 0.48, dmg: 1.2, tell: 0.3 }, mow: { near: 0, far: 2.9, reach: 2.1, wind: 0.8, hit: 0.2, end: 1, step: 0.65, bite: 0.55, dmg: 1.6, tell: 0.33 } },
+    voice: 'flayed',
+  },
+  // He still has the ladle, and what is in it. He throws it from afar, slowly, and what falls burns: game/ai/lanceur.js, game/volley.js (casts).
+  fondeur: {
+    of: 'gueux', char: 'gueux', height: 1.82, hp: 1.3, walk: 0.8, run: 1.25, slow: 1.2, gaits: [1.5, 2.4], acc: 11, brake: 19, turn: 4.2, radius: 0.33, mass: 1.05, poise: 0, sight: 9.5, fov: 1.2, ears: 1, budget: 1.9, casts: 'metal', blows: HANDS, voice: 'flayed',
+  },
+  // He has read what should not be read, and he goes on. A long gesture, and the ground goes black where one stands. One blow and he has to begin again: game/ai/lanceur.js.
+  erudit: {
+    of: 'gueux', char: 'gueux', height: 1.86, hp: 1.2, walk: 0.7, run: 1.15, slow: 1.2, gaits: [1.5, 2.4], acc: 9, brake: 18, turn: 4, radius: 0.31, mass: 0.95, poise: 0, sight: 10, fov: 1.25, ears: 1.2, budget: 2.3, casts: 'black', blows: HANDS, voice: 'flayed',
+  },
+  // The man of the scaffold (game/scaffold.js). He follows whoever got him down from there, as far as the end of the town: game/ai/sauve.js, game/company.js.
+  sauve: {
+    of: 'gueux', char: 'gueux', height: 1.78, hp: 3, walk: 1.5, run: 2.8, slow: 1, gaits: [1.6, 2.4], acc: 11, brake: 18, turn: 5.5, radius: 0.31, mass: 1, poise: 1, sight: 10, fov: 3, ears: 1, budget: 0, friend: true, trails: true, living: true, duels: 0.75, weapons: ['troncon'],
+    habits: { troncon: { loops: 'short', quick: 'hack', then: 0.5, end: 1.1, hack: [0, 2, 1] } }, blows: { ...HANDS, hack: { near: 0, far: 2, reach: 1.4, wind: 0.5, hit: 0.14, end: 0.66, step: 0.72, bite: 0.42, dmg: 0.8, tell: 0.26 }, hack2: { near: 0, far: 1.9, reach: 1.4, wind: 0.33, hit: 0.13, end: 0.62, step: 0.6, bite: 0.36, dmg: 0.8, tell: 0.2 } },
+    voice: null, mute: true,
+  },
+  // The one who did it for the town (game/scaffold.js).
+  bourreau: {
+    of: 'gueux', char: 'gueux', height: 2.2, hp: 6, walk: 0.9, run: 1.5, slow: 1.15, gaits: [1.6, 2.6], acc: 8, brake: 15, turn: 3.3, radius: 0.42, mass: 2.6, poise: 4, sight: 12, fov: 1.4, ears: 1, budget: 0, weapons: ['supplice'],
+    habits: { supplice: { loops: 'long', two: true, quick: 'mow', then: 0.45, end: 1.9, fell: [0.8, 3.1, 4], mow: [0, 3.1, 3] } },
+    blows: { ...HANDS, push: { ...HANDS.push, bite: 0.26, push: 20 }, fell: { near: 0.8, far: 3.1, reach: 2.2, wind: 0.95, hit: 0.13, end: 1.25, step: 0.9, bite: 0.8, dmg: 2.6, blast: 0.8, tell: 0.38, clip: 'smash' }, mow: { near: 0, far: 3.1, reach: 2.2, wind: 0.82, hit: 0.2, end: 1.05, step: 0.9, bite: 0.62, dmg: 2, tell: 0.35 } },
+    voice: 'flayed',
+  },
+  // He learnt here. The Void has made him what he is, and the hammer is still his (game/hammer.js).
+  apprenti: {
+    of: 'geant', char: 'gueux', height: 2.45, hp: 6.5, walk: 0.9, run: 1.7, slow: 1.1, gaits: [1.6, 2.8], acc: 7, brake: 13, turn: 3, radius: 0.48, mass: 3.4, poise: 5, sight: 12, fov: 1.4, ears: 1.2, budget: 0, tint: [0.3, 0.28, 0.3], weapons: ['masse_apprenti'],
+    habits: { masse_apprenti: { loops: 'long', two: true, quick: 'fell', then: 0.3, end: 1.8, fell: [0.6, 3.2, 5], mow: [0, 3, 2] } },
+    blows: { ...HANDS, push: { ...HANDS.push, bite: 0.26, push: 20 }, fell: { near: 0.6, far: 3.2, reach: 2.1, wind: 1.1, hit: 0.13, end: 1.4, step: 0.9, bite: 0.84, dmg: 3, blast: 1.35, tell: 0.4, clip: 'smash' }, mow: { near: 0, far: 3, reach: 2.1, wind: 0.95, hit: 0.2, end: 1.15, step: 0.9, bite: 0.66, dmg: 2.2, tell: 0.36 } },
+    voice: 'abom',
+  },
+  // One of the great ones, and somebody has welded iron on all of him (game/welded.js).
+  soude: {
+    of: 'geant', char: 'gueux', shape: 'geant', big: true, height: 2.7, hp: 7, walk: 1.2, run: 3.6, gaits: [2, 3], acc: 5, brake: 7, turn: 2.5, radius: 0.6, mass: 6, poise: 6, sight: 13, fov: 1.4, ears: 1.5, budget: 0, tint: [0.62, 0.36, 0.26], wears: ['plate', 'greave', 'bracer'],
+    blows: {
+      slam: { near: 0, far: 2.9, reach: 2.3, wind: 0.9, hit: 0.14, end: 1.2, step: 0.8, bite: 0.8, blast: 1.35, dmg: 3, hands: 'R', tell: 0.38 },
+      sweep: { near: 1.2, far: 3.1, reach: 2.6, wind: 0.74, hit: 0.22, end: 1.05, step: 0.9, bite: 0.62, dmg: 1.4, hands: 'R', tell: 0.33 },
+      charge: { near: 4.5, far: 9, reach: 7, wind: 0.95, hit: 0.9, end: 1.6, step: 6.4, bite: 0.75, dmg: 3, hands: 'both', tell: 0.4, leap: true, through: true },
+    },
+    voice: 'abom',
   },
   // He carries the banner. A sword broken a hand from the guard in the other one, and no wish to use it.
   etendard: {

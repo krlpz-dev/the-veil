@@ -50,6 +50,9 @@ export const MEETS = {
   chirurgienne: { art: 'surgeon', lands: [], calm: true, body: 0.3, near: 1.45, front: true },          // she is where her quest puts her (src/data/quests.js), like the lady and the gardener of the park
   dame: { art: 'bench', lands: [], calm: true, body: 0.42, near: 1.15, front: true, sits: { id: 'bench_stone', s: 1, back: 0.12 } },
   jardinier: { art: 'trims', lands: [], calm: true, body: 0.3, near: 1.15, front: true },
+  // The town. scene: the only place where one meets them, and it is made for them (src/world/plan.js puts it there)
+  logeuse: { art: 'keys', lands: ['ville'], scene: 'loges', calm: true, body: 0.42, near: 1.15, front: true, sits: { id: 'bench', s: 0.9, back: 0.3, r: 0.3 } },
+  preteur: { art: 'grille', lands: ['ville'], calm: true, body: 0, near: 0.95, front: true, shuts: { id: 'door_pawn', wide: [1.3, 1.3], step: 0.1, leaf: 0, seg: [-1.2, 1.2, 0.12, 0.14] } },
   dame_eau: { art: 'calm', lands: [], calm: true },                              // she is beside no way: she has a place of her own (src/game/lake.js)
   anneau_oeil: { art: 'eyering', late: 400, lands: ['foret', 'village', 'ruines', 'cour', 'falaises', 'greve'], calm: true, after: 3, body: 0.42, near: 1.02, front: true, sits: { id: 'boulders_b', s: 0.8, back: 0.02 }, rests: 0.5 },
 };

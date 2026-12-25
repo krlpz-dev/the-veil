@@ -85,7 +85,7 @@ export class Marks {
     if (c.opens) Object.assign(m, { id, flip, uid: 'cache ' + i, items: [], coins: 0 });
   }
   fills(m) {
-    const { run } = this; if (m.who === 'satchel') return; if (m.who === 'haul') { m.items = offer(run, 3, { weapon: 0.5 }); m.coins = TRUNK[0] + Math.floor(run.rng.next() * TRUNK[1]); return; }
+    const { run } = this; if (m.who === 'satchel') return; if (m.fill) { Object.assign(m, m.fill()); return; } if (m.who === 'haul') { m.items = offer(run, 3, { weapon: 0.5 }); m.coins = TRUNK[0] + Math.floor(run.rng.next() * TRUNK[1]); return; }
     if (m.who === 'donjon') { run.dungeon.fills(m); return; }
     if (m.who === 'sleepers') { const t = hidden(run); m.items = t.items; m.coins = t.coins; this.ctx.bus.emit('deed', { of: 'sleepers' }); return; }
     if (m.who === 'pont') { m.items = [...offer(run, 2, { weapon: 0.6 }), ...mail(run)]; m.coins = LOAD[0] + Math.floor(run.rng.next() * LOAD[1]); return; }
@@ -110,7 +110,7 @@ export class Marks {
     for (const t of m.items) this.run.offered.add(t.id); if (!this.seat || !(bag.length || coins)) return;
     const c = this.add('chest', this.seat); c.id = 'bag'; c.flip = this.seat.flip; c.items = arms(all(bag)); c.coins = coins; c.sprite = this.seat.sprite; c.after = STILL; c.uid = 'his bag'; this.hears(c); for (const t of c.items) if (t.kind !== 'item') this.run.offered.add(t.id);
   }
-  // A chest that somebody has just got out of where it was: its front is turned to him, and it is filled when he opens it (fills). o: uid, who, s, sprite.
+  // A chest that somebody has just got out of where it was: its front is turned to him, and it is filled when he opens it (fills). o: uid, who, s, sprite; fill: gives { items, coins }, when whoever puts it there knows what is in it.
   trunk(p, o) {
     const { hero, world } = this.ctx, c = Object.assign(this.add('chest', p), { id: 'chest', items: [], coins: 0, flip: false, ...o }), far = (flip) => walk(hero, { ...c, flip }, world); c.flip = far(true) < far(false); if (c.sprite) c.sprite.flip = c.flip; this.hears(c); return c;
   }

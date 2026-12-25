@@ -114,14 +114,16 @@ function tasks(steps, r, meta, used, only = null) {
 
 // A stranger beside the way: one in a life at most, and in most lives nobody. When: src/data/seldom.js. Those he has never met come first, and whoever can only be in a few countries before the others.
 // Of two ways, the other one leads to him as well when he could be there too. only: the one a tester wants to see, everywhere.
+const comes = (l, key) => { for (const q of l) if (suits(q, key)) { q.meet = key; if (MEETS[key].scene) q.scene = MEETS[key].scene; } };
 function strangers(steps, r, only, meta, from = 0) {
   const { n, meet, met } = meta.road || ROAD;
-  if (only) { for (const q of steps.flat()) if (suits(q, only)) q.meet = only; return; }
+  if (only) { comes(steps.flat(), only); return; }
+  if (meta.pawn) { const i = steps.findIndex((l, k) => k > 0 && k < steps.length - 2 && l.some((q) => suits(q, 'preteur'))); if (i > 0) { comes(steps[i], 'preteur'); return; } }      // something of his is still there (src/game/pawn.js)
   const all = Object.keys(MEETS).filter((key) => MEETS[key].lands.length && !(n < MEETS[key].late) && longAgo(meta, 'meet.' + key, 1) && (MEETS[key].calm || r.chance(ALSO))), fresh = all.filter((key) => !met.includes(key)), old = comesBack(met, (key) => MEETS[key].dear).filter((key) => all.includes(key)), wants = isNew(met.length, r) ? [fresh, old] : [old, fresh];
   const last = steps.length - 2, begins = Math.max(FIRST, from, meet - n), draws = []; if (wants[0] === fresh) for (let i = begins; i < Math.min(last, begins + FURTHER); i++) draws.push([i, fresh]); for (let i = begins; i < last; i++) for (const l of wants) draws.push([i, l]);
   for (const [i, l] of draws) {
     const some = l.filter((key) => steps[i].some((q) => suits(q, key))).map((key) => [key, (MEETS[key].dear ? 2 : 1) / MEETS[key].lands.length ** 2]); if (!some.length) continue;
-    let v = r.next() * some.reduce((a, e) => a + e[1], 0); const [key] = some.find((e) => (v -= e[1]) <= 0) || some[0]; for (const q of steps[i]) if (suits(q, key)) q.meet = key; return;
+    let v = r.next() * some.reduce((a, e) => a + e[1], 0); const [key] = some.find((e) => (v -= e[1]) <= 0) || some[0]; comes(steps[i], key); return;
   }
 }
 

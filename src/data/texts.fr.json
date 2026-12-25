@@ -4623,6 +4623,29 @@
       "hid": "Il referme la haie derrière vous, et les chiens passent.",
       "told": "Le plus vieux des chiens porte la clé du pavillon. Il n’obéit qu’à son nom, et les noms sont gravés au chenil.",
       "left": "Il reprend sa taille."
+    },
+    "logeuse": {
+      "name": "Logeuse",
+      "line": "Une vieille femme garde un trousseau de clés sur ses genoux. Trois maisons de la rue sont à elle, et elle veut bien en prêter une.",
+      "after": "Elle montre la rue du menton. La clé ouvre n’importe laquelle des trois.",
+      "spent": "Elle recompte les clés qui lui restent.",
+      "yes": "Prendre une clé",
+      "no": "Partir",
+      "taken": "Elle vous conseille d’écouter aux portes avant d’ouvrir.",
+      "left": "Elle garde les mains sur ses clés."
+    },
+    "preteur": {
+      "name": "Prêteur sur gages",
+      "line": "Un homme maigre prête de l’argent derrière sa grille. Il garde l’objet, et votre nom sur une étiquette.",
+      "theirs": "Il décroche un objet dont l’étiquette porte un nom que vous connaissez : {thing}.",
+      "yours": "Votre objet est rangé avec les autres. Il restera là après vous.",
+      "nothing": "Il regarde ce que vous portez et secoue la tête.",
+      "lend": "Laisser {thing} pour {coins} pièces",
+      "back": "Racheter {thing}",
+      "no": "Partir",
+      "lent": "Il compte les pièces, puis il écrit votre nom sur l’étiquette.",
+      "returned": "Il arrache l’étiquette et vous rend l’objet.",
+      "left": "Il éteint sa lampe."
     }
   },
   "SONG": {
@@ -6235,6 +6258,132 @@
     "door": {
       "shut": "Les deux portes tiennent.",
       "breaks": "La porte a cédé."
+    },
+    "room": {
+      "line": "La porte est fermée à clé.",
+      "ways": {
+        "listen": "Écouter à la porte",
+        "open": "Ouvrir avec la clé",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "key": "La clé de la vieille femme entre dans la serrure. Elle ne servira qu’une fois.",
+      "hears": {
+        "bed": "Vous n’entendez rien, et une odeur de linge propre passe sous la porte.",
+        "store": "Un rat court sur du bois, puis des bouteilles tintent.",
+        "fight": "Quelque chose gratte lentement le plancher."
+      },
+      "slept": "Vous avez dormi, et personne n’est entré."
+    },
+    "hanged": {
+      "line": "Un échevin est pendu au-dessus de la place, une clé à la ceinture.",
+      "ways": {
+        "take": "Couper la corde",
+        "leave": "Partir"
+      },
+      "ends": {
+        "take": "Il tombe sur les pavés avec sa clé."
+      }
+    },
+    "council": {
+      "line": "Un échevin s’est barricadé dans cette maison. Il marche encore derrière la porte.",
+      "ways": {
+        "open": "Forcer la porte",
+        "leave": "Partir"
+      },
+      "ends": {
+        "open": "Il porte encore sa clé autour du cou."
+      }
+    },
+    "treasury": {
+      "line": "Les trois clés des échevins ouvrent la salle du trésor.",
+      "ways": {
+        "open": "Ouvrir la salle",
+        "force": "Forcer la dernière serrure",
+        "leave": "Partir"
+      },
+      "ends": {
+        "force": "La serrure cède, et toute la rue l’a entendue."
+      },
+      "none": "Cette porte a trois serrures, une pour chaque échevin de la ville.",
+      "one": "Vous n’avez qu’une clé sur trois, et la porte ne bouge pas.",
+      "two": "Vous avez deux clés. La dernière serrure pourrait céder, mais on l’entendrait dans toute la rue.",
+      "heard": "Des pas arrivent de toute la rue."
+    },
+    "treasure": {
+      "line": "La ville avait gardé de l’or et quelques objets de valeur. Vous ne pouvez emporter qu’un objet.",
+      "ways": {
+        "leave": "Réfléchir"
+      },
+      "ends": {}
+    },
+    "convoy": {
+      "line": "Cet homme conduisait le dernier convoi. Il tient une lettre pour sa fille, qui habite la ville.",
+      "ways": {
+        "take": "Prendre la lettre",
+        "leave": "La lui laisser"
+      },
+      "ends": {
+        "take": "Son nom est écrit dessus, et celui de sa rue."
+      }
+    },
+    "name": {
+      "line": "Son nom est gravé sur la porte.",
+      "ways": {
+        "knock": "Frapper",
+        "slip": "Glisser la lettre sous la porte",
+        "leave": "Partir"
+      },
+      "ends": {},
+      "hers": "Son nom est gravé sur la porte, et le volet du grenier est fermé de l’intérieur.",
+      "others": [
+        "Son nom est gravé sur la porte, qui porte des traces de griffes.",
+        "Son nom est gravé sur la porte. Du sang a séché sur le seuil."
+      ],
+      "hush": "Quelqu’un retient son souffle en haut, et personne ne répond.",
+      "wakes": "Des ongles répondent de l’autre côté.",
+      "takes": "La lettre disparaît sous la porte."
+    },
+    "daughter": {
+      "line": "Elle ouvre à peine le volet. Son père cachait toujours ses affaires sous le double fond de sa charrette, un peu plus loin dans la ville.",
+      "ways": {
+        "thanks": "La remercier"
+      },
+      "ends": {
+        "thanks": "Elle referme le volet et ne dit plus rien."
+      }
+    },
+    "cart": {
+      "line": "Une charrette vide est restée au bord de la rue.",
+      "ways": {
+        "open": "Soulever le double fond",
+        "leave": "Partir"
+      },
+      "ends": {
+        "open": "Il avait préparé de quoi voyager à deux."
+      },
+      "told": "C’est la charrette de son père, avec son nom sous le banc."
+    },
+    "roofs": {
+      "gone": "Les planches ont cédé derrière vous.",
+      "below": "La rue se remplit en dessous."
+    },
+    "scaffold": {
+      "line": "Le bourreau attend, sa hache à la main. L’homme à genoux devant lui est encore vivant.",
+      "ways": {
+        "up": "Défier le bourreau",
+        "leave": "Reculer"
+      },
+      "ends": {
+        "up": "La foule vous regarde et ne bouge pas."
+      },
+      "sees": "Une foule regarde l’échafaud sans bouger.",
+      "won": "La foule se disperse.",
+      "lost": "Vous avez quitté le cercle, et la foule se referme.",
+      "over": "La hache est tombée. La foule se tourne vers vous."
+    },
+    "saved": {
+      "last": "L’homme de l’échafaud vous quittera à la sortie de la ville."
     }
   }
 }

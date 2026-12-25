@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Two grounds nobody painted from life: the slates of a roof, and boards laid side by side. Their grain is taken from the rock and the earth that are painted already.
+"""A ground nobody painted: the slates of a roof. Their grain is taken from the rock that is painted already.
 
-    python3 tools/env_boards.py [public/assets/env]      ground_slates and ground_boards, each with its relief"""
+    python3 tools/env_slates.py [public/assets/env]      ground_slates and its relief"""
 import sys
 import numpy as np
 from PIL import Image
@@ -26,14 +26,4 @@ def slates():
     save('slates', nd.gaussian_filter(out, (.5, .5, 0), mode='wrap') * np.array([.94, .97, 1.04]), high, 2.2)
 
 
-def boards():
-    dirt = read('dirt').mean(2); out = np.zeros((N, N, 3), np.float32); high = np.zeros((N, N), np.float32); n = 6; w = N / n; yy, xx = np.mgrid[0:N, 0:N]
-    for i in range(n):
-        a, b = round(i * w), round((i + 1) * w); t = roll(dirt); long = nd.zoom(t[:N // 8, :], (8, 1), order=1)[:N]; long = np.minimum(long, long[::-1]) if i % 2 else long; grain = nd.gaussian_filter1d(long, 3, 0, mode='wrap'); grain = (grain - grain.min()) / np.ptp(grain); u = (xx - a) / (b - a); s = (u >= 0) & (u < 1); edge = np.clip(np.minimum(u, 1 - u) * 14, 0, 1)
-        c = (.13 + .2 * grain) * R.uniform(.8, 1.15) * (.25 + .75 * edge); out[s] = (c[..., None] * np.array([1.08, .98, .86]))[s]; high[s] = (edge * .8 + grain * .35)[s]
-        for y in (40 + 11 * i, 296 + 11 * i):
-            for x in (a + 14, b - 14): m = (xx - x) ** 2 + (yy - y) ** 2 < 12; out[m] = .07; high[m] = 1.3
-    save('boards', out, high, 1.8)
-
-
-slates(); boards()
+slates()

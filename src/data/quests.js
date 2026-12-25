@@ -8,6 +8,8 @@ export const QUESTS = {
   trousse: { land: 'camp', parts: [{ scene: 'infirmerie', kind: 'silence', meet: 'chirurgienne' }, { scene: 'tranchee', kind: 'solitude', gap: [1, 2] }, { scene: 'chevet', kind: 'silence', meet: 'chirurgienne', gap: [1, 2] }] },      // what an aide has taken from the woman who sews up the dead
   voile: { land: 'domaine', parts: [{ scene: 'banc', kind: 'silence', meet: 'dame' }, { scene: 'chasseur', kind: 'solitude', gap: [1, 3] }] },                                                 // a folded veil, and the man who has the same ring as she has
   chien: { land: 'domaine', parts: [{ scene: 'jardinier', kind: 'silence', meet: 'jardinier' }, { scene: 'chenil', kind: 'solitude', gap: [1, 2] }, { scene: 'pavillon', kind: 'silence', gap: [1, 2] }] },      // the oldest of the hounds has a key round his neck, and a name
+  echevins: { land: 'ville', parts: [{ scene: 'pendu', kind: 'solitude' }, { scene: 'conseil', kind: 'solitude', gap: [1, 2] }, { scene: 'tresor', kind: 'silence', gap: [1, 2] }] },                          // three keys, three aldermen, and what the town had put aside: src/game/aldermen.js
+  lettre: { land: 'ville', parts: [{ scene: 'convoi', kind: 'silence', first: true }, { scene: 'noms', kind: 'silence', gap: [1, 2] }, { scene: 'charrette', kind: 'solitude', gap: [1, 2] }] },             // a letter from the last convoy, and three doors with the same name: src/game/daughter.js
 };
 export const ASKED = 0.75;                                                       // in how many of those stretches there is one, when there is room for it and it is long ago
 // The first place of a country, when it has one of its own that says that one comes in there.

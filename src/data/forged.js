@@ -8,7 +8,7 @@ const AXE = { class: 'axe', light: ['light1', 'chop'], heavy: 'heavy', swing: 's
 const HALF = { ...SWORD, mesh: 'inachevee', weight: 1, truth: { type: 'tip', from: 0.72 }, dmg: 0.62, crit: 2.4, size: 1, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.96, lasts: 200, splits: 0.45, leaves: 'troncon', worth: 32 };
 export const FINISHED = { large: { heavy: 'besogne', hollow: 'patience' }, thin: { heavy: 'dette', hollow: 'depart' } };
 
-// The ten that were in four pieces (src/game/giant.js). Each has been somebody's, and none of them wears out.
+// The ten that were in four pieces (src/game/giant.js). Each has been somebody's, and none of them wears out. forged: nothing else in the game is above them (src/data/rank.js), and they strike a sixth harder than what is written here.
 export const TEN = {
   langue: { ...SWORD, weight: 1.2, truth: { type: 'tip', from: 0.68 }, dmg: 0.72, crit: 2.5, size: 1.25, wind: 0.18, rest: [0.14, 0.19, 0.29], breath: 1.04, burns: true, mows: true },
   relevee: { ...SWORD, weight: 1.05, truth: { type: 'reply', from: 0.9 }, dmg: 0.7, crit: 2.7, size: 1.05, wind: 0.165, rest: [0.13, 0.175, 0.27], breath: 0.96, reaps: [0.7, 0.08], gives: { answer: 1.25 } },
@@ -30,7 +30,7 @@ const ARMS = {
   patience: { ...HALF, breath: 0.8, gives: { window: 1.3 } },
   dette: { ...HALF, dmg: 0.72, weight: 1.05, wind: 0.145, rest: [0.112, 0.152, 0.235] },
   depart: { ...HALF, weight: 0.85, breath: 0.78, wind: 0.145, rest: [0.112, 0.152, 0.235] },
-  ...Object.fromEntries(Object.entries(TEN).map(([id, w]) => [id, { ...w, alone: true }])),
+  ...Object.fromEntries(Object.entries(TEN).map(([id, w]) => [id, { ...w, dmg: Math.round(w.dmg * 117) / 100, alone: true, forged: true }])),
 };
 export const LATER_ARMS = Object.fromEntries(Object.entries(ARMS).map(([id, w]) => [id, { mesh: id, ...w }]));
 
