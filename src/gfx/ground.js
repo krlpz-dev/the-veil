@@ -298,7 +298,7 @@ void main() {
   c = mix(c, uFog * mix(0.16, 0.66, high.y), high.x * 0.9);
   if (uSnow > 0.0) c = mix(c, uFog * (1.5 + 1.5 * low.x * low.y + 2.4 * high.x * high.y), uSnow);         // it snows: mist, and nothing under it
   c *= 1.0 + (bayer4(f) - 0.5) * 0.3;                                        // the painter's cross-hatching
-  if (uWalls.z > 0.0) { float x = uEye.x - d.x * uEye.y / d.y; c *= 1.0 - smoothstep(-0.5, 0.1, max(uWalls.x - x, x - uWalls.y)); }     // a phone held sideways sees more than the room: nothing, behind its walls
+  if (uWalls.z > 0.0) { float x = uEye.x - d.x * uEye.y / d.y; c *= 1.0 - smoothstep(-3.6, 0.1, max(uWalls.x - x, x - uWalls.y)); }     // a phone held sideways sees more than the room: the mist is gone where its walls stand, and there is nothing behind them
   gl_FragColor = vec4(max(toScreen(c * (1.0 - uDark)) + (bayer8(f) - 0.5) * (1.6 / 255.0), 0.0), 1.0);
 }`;
 
