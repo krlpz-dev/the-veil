@@ -1,6 +1,6 @@
 import { makeRng, hash } from '../core/rng.js';
 import { clamp, lerp, smooth, easeIn } from '../core/mathx.js';
-import { BIOMES } from '../data/biomes.js';
+import { BIOMES, LANDS } from '../data/biomes.js';
 import { GEAR, ON, somebody } from '../data/wear.js';
 import { REMAINS, ENDING, PARTY } from '../data/texts.js';
 import { Co, tween } from './co.js';
@@ -66,6 +66,7 @@ import { Fires } from './fires.js';
 import { suits } from '../data/meets.js';
 import { PLACES } from '../data/seldom.js';
 import { SIZES, SKINS } from '../data/dungeons.js';
+import { campNames } from '../world/camps.js';
 import { sceneNames, SCENES } from '../world/scenes.js';
 import { shown } from '../data/signs.js';
 import { wakes } from './lady.js';
@@ -156,12 +157,13 @@ export class Run {
   // The first place that is about this hard (testers can ask for a kind or a country the plan did not choose there).
   nodeAt(step, kind = null, biome = null) {
     const [land, scene] = (this.at || '').split('_'), part = Object.values(QUESTS).filter((q) => q.land === land).flatMap((q) => q.parts).find((p) => p.scene === scene), its = part ? [part.kind] : SCENES[land]?.[scene]?.kinds.filter((k) => k !== 'depart'), one = !!its?.length; if (one) { biome = land; if (!its.includes(kind)) kind = its[0]; }      // one place among all of them, by its name
+    const fire = land === 'feu' && LANDS.find((l) => campNames(l).includes(scene)); if (fire) { biome = fire; kind = 'feu'; }                               // and one fire, by the name of who sat there
     if (kind === 'fin') return this.plan.steps.at(-1)[0]; const all = this.plan.steps.flat(), near = Math.min(...all.map((q) => Math.abs(q.step - step))), list = all.filter((q) => Math.abs(q.step - step) === near), { sure } = this.meets, fit = (q) => (!kind || q.kind === kind) && (!biome || q.biome === biome), own = (q) => fit(q) && (!sure || !kind || suits(q, sure));
-    const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n) && !this.foe && !this.sign && !this.rare && !one) return n;
+    const n = list.find(own) || list.find(fit) || list.find((q) => q.kind !== 'depart') || list[0]; if (own(n) && !this.foe && !this.sign && !this.rare && !one && !fire) return n;
     const q = { ...n, kind: kind || n.kind, biome: biome || (kind === 'boss' ? 'cour' : kind === 'depart' ? 'foret' : n.biome), scene: one ? scene : null, budget: undefined, rare: undefined, trader: this.trader.sure && /feu|solitude/.test(kind || n.kind), id: n.id + '*' }, [rare, deep] = (this.rare || '').split('.'), event = PLACES[rare];
     if (rare === 'donjon') { const [, , skin = 'tombeau', size = 'moyen', vault] = this.rare.split('.'); for (const k of ['trader', 'precedent', 'knight', 'meet', 'sign']) delete q[k]; return Object.assign(q, { rare, dungeon: { skin, size, floors: SIZES[size].floors, vault: !!vault }, deep: +deep || 1, biome: SKINS[skin], kind: 'embuscade', scene: skin, odd: 0, budget: 0, exits: q.exits.slice(0, 1) }); }
     if (event) { for (const k of ['trader', 'precedent', 'knight', 'meet', 'sign']) delete q[k]; return Object.assign(q, deep && { deep: +deep }, { rare, biome: (deep && event.under) || event.land, kind: event.kind, scene: event.scene, odd: 0, budget: 0 }); }
-    if (one) { for (const k of ['meet', 'sign']) delete q[k]; if (part?.meet) { q.meet = part.meet; for (const k of ['trader', 'precedent', 'knight']) delete q[k]; return Object.assign(q, { quest: { id: '', part: 0 }, exits: q.exits.slice(0, 1) }); } if (!sceneNames(land, kind, q.exits?.length).includes(scene)) q.exits = q.exits.slice(0, 1); }
+    if (fire) q.camp = scene; if (one) { for (const k of ['meet', 'sign']) delete q[k]; if (part?.meet) { q.meet = part.meet; for (const k of ['trader', 'precedent', 'knight']) delete q[k]; return Object.assign(q, { quest: { id: '', part: 0 }, exits: q.exits.slice(0, 1) }); } if (!sceneNames(land, kind, q.exits?.length).includes(scene)) q.exits = q.exits.slice(0, 1); }
     if (sure || this.foe || one) for (const k of ['trader', 'precedent', 'knight']) delete q[k]; if (sure || q.meet) q.meet = suits(q, sure) ? sure : undefined; if (this.foe) q.foe = this.foe; if (this.foe === 'chevalier') { Object.assign(q, { knight: true, kind: 'solitude', biome: 'ruines', scene: 'colonnade' }); delete q.meet; delete q.sign; } else delete q.knight; if (this.sign) { delete q.meet; delete q.precedent; q.sign = shown(q, this.sign) ? this.sign : undefined; } return q;                     // whom a tester wants to see is there, and nobody else
   }
 

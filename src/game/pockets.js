@@ -52,6 +52,7 @@ const HAS = {
   cairn: { coins: 26, none: 0, trinket: 12, good: 28, jewel: 22, bone: 12, most: 14, least: 4 },
   folded: { coins: 18, none: 0, item: 12, cloth: 70, most: 5, least: 1 },
   hoard: { coins: 0, none: 0, good: 1, most: 14, least: 6 },
+  crock: { coins: 1, none: 0, most: 24, least: 14 },                                                                                      // what somebody had put in the earth long before all this (scenes.village.js: sillon)
   laid: { coins: 29, none: 34, trinket: 17, item: 20, good: 1, bone: 2, dry: 7, most: 3 },
 };
 // What each level of luck changes: how much of the empty pockets is left, how much more often there is something good, coins that are always there.

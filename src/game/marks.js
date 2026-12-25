@@ -52,7 +52,7 @@ export class Marks {
     const m = build.marks || {}, run = this.run, r = run.dice(1);
     this.laid = (build.props || []).filter((p) => PLAIN.has(p.id));
     if (m.chest) this.closed(m.chest, m.stash); if (m.grave && node.precedent) this.hoard(m.grave);
-    (m.caches || []).forEach((c, i) => this.cache(c, i)); if (m.lock) this.locked(m.lock); if (m.fire) this.add('fire', m.fire);
+    (m.caches || []).forEach((c, i) => this.cache(c, i)); if (m.lock) this.locked(m.lock); if (m.fire) this.add('fire', m.fire); if (m.toy) { run.offered.add(m.toy.id); this.shows(Object.assign(this.add('stash', m.toy), { found: thing(m.toy.id), yaw: m.toy.yaw })); }
     if (m.page) this.written(this.add('page', m.page), node.seed);
     if (m.loot) {
       const fight = FIGHTS.has(build.kind);
@@ -102,7 +102,7 @@ export class Marks {
     const all = (m.who === 'chest' ? ['hoard', 'bag'] : [m.who]).map((who) => pocket(run, who)).filter(Boolean); m.items = all.filter((t) => t.kind); if (this.ctx.relics?.has('clef') && run.rng.chance(KEY)) m.items.push(...offer(run, 1)); m.coins = all.reduce((n, t) => n + (t.coins || 0), m.who === 'chest' ? 3 : 0);
   }
   // It has been emptied: the clothes are gone, the stones have been pushed aside.
-  spent(m) { if (!m.sprite || m.kind !== 'stash') return; if (m.who === 'cairn') { m.sprite.id = 'rubble_b'; m.sprite.s = 0.62; } else m.sprite.remove(); m.sprite = null; }
+  spent(m) { if (!m.sprite || m.kind !== 'stash') return; if (m.who === 'cairn') { m.sprite.id = 'rubble_b'; m.sprite.s = 0.62; } else if (m.who === 'crock') m.sprite.id = 'crock_empty'; else m.sprite.remove(); m.sprite = null; }
   // Whoever has no key feels that it does not give. Whoever has one leaves it there: it only turns once. False: it stays shut.
   *unlocks(m) {
     const { hero, things, audio, ui, stage } = this.ctx, run = this.run, key = things.of('cle'); kneels(hero); yield 0.55; for (const rate of key ? [1.25, 0.8] : [0.7, 0.62]) { audio.stuff?.('tin', { dur: 0.2, gain: 0.42, rate }); ui.buzz(key ? 9 : 6); yield 0.28; }
@@ -133,7 +133,7 @@ export class Marks {
     m.mesh = all.map((t, i) => {
       const a = m.x * 7 + m.z * 3 + i * 2.1, d = i ? 0.3 : 0, x = m.x + Math.cos(a) * d, z = m.z + Math.sin(a) * d * 0.7; if (t.kind === 'wear') return stage.sprite?.('clothes_folded', x, z, { flip: i % 2 > 0 });
       const iron = t.kind === 'weapon' && arms.meshes?.[t.id], { material: mat } = arms; if (t.kind === 'weapon' && !iron) return null;
-      const o = iron ? lying({ shape: () => iron, material: typeof mat === 'function' ? mat(t.id) : mat }, t.id, x, z, a, 1) : ON_FOOT[t.id] ? standing(by, ON_FOOT[t.id].id, { ...ON_FOOT[t.id], x, y: 0, z, yaw: a }) : lying(by, looks(t), x, z, a); stage.scene.add(o); return { remove: () => o.removeFromParent() };
+      const o = iron ? lying({ shape: () => iron, material: typeof mat === 'function' ? mat(t.id) : mat }, t.id, x, z, a, 1) : ON_FOOT[t.id] ? standing(by, ON_FOOT[t.id].id, { ...ON_FOOT[t.id], x, y: 0, z, yaw: m.yaw ?? a }) : lying(by, looks(t), x, z, a); stage.scene.add(o); return { remove: () => o.removeFromParent() };
     }).filter(Boolean);
   }
   hides(m) { for (const o of m.mesh || []) o.remove(); m.mesh = m.shown = null; }

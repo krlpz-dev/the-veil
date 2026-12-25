@@ -3,8 +3,9 @@ import { shape } from './shapes.js';
 // The fires. Who sat there is told only by what was left round the flames; the side of the way stays free, somebody will sit down.
 // Two bowls in every camp: the game may speak of them.
 // [id, metres away from the way, metres towards the lens, options]. What has a front looks at the fire.
-const LEFT = { corpse_seated: 1, corpse_seated_2: 1, bed: 1, cage: 1, cart: 1, bucket: 1, mirror: -1, weapon_rack: -1 }; // which way it was painted. Coffins and tombs, which have a middle of their own (mid), show their long side
+const LEFT = { corpse_seated: 1, corpse_seated_2: 1, bed: 1, cage: 1, cart: 1, bucket: 1, mirror: -1, weapon_rack: -1, loft: -1 }; // which way it was painted. Coffins and tombs, which have a middle of their own (mid), show their long side
 const BOWLS = ['bowls', -0.95, 0.6];
+const HELD = { grange: ['basin', 1.15, { y: 0.36, size: 0.72 }] };      // where it does not burn on the ground: in what, how large that is, and its flame
 
 const CAMPS = {
   // Two bowls. Somebody has just left, somebody has not.
@@ -49,6 +50,8 @@ const CAMPS = {
   colonne: [BOWLS, ['column_fallen', 1.7, -0.7], ['barrel', -1.7, -1.3], ['crates', -2.4, -0.9], ['corpse_seated', 0.35, -1.9], ['bench', -0.8, -1.9], ['bundle', 1.3, 0.9]],
   // The pot is still on its hook, over what is left of another fire.
   marmite: [BOWLS, ['pot', 1.55, -1.15], ['bench', 0.2, -1.95], ['corpse_seated', 1.75, 0.15], ['barrel', 2.5, -0.5], ['firewood', -1.15, -1.35], ['bundle', 0.95, 1.0]],
+  // What is left of a barn. There is a blanket up there, in the hay: whoever sleeps there draws the ladder up, and the fire is in a basin, because of the straw.
+  grange: [BOWLS, ['loft', 1.7, -2.6, { gap: 0.05, hide: 80 }], ['corpse_seated', 1.7, -0.2], ['bucket', -1.0, -1.25], ['firewood', 2.6, 0.75], ['stool', -0.55, -1.75], ['bundle', 1.05, 1.0]],
   // Behind the walls of a hut, out of the wind.
   abri: [BOWLS, ['shelter', 2.1, -1.7, { leans: true }], ['corpse_seated', 0.35, -1.95], ['bench', 1.75, 0.35], ['bundle', -0.95, -1.3], ['firewood', 1.0, 1.05]],
   // Those who had to light the other fire. They kept warm with this one.
@@ -64,7 +67,7 @@ const CAMPS = {
 };
 const AT = {
   foret: ['halte', 'fuite', 'fossoyeur', 'bucherons', 'veillee', 'manteaux', 'dos'],
-  village: ['marmite', 'halte', 'fuite', 'repas', 'veillee', 'manteaux', 'dos'],
+  village: ['marmite', 'grange', 'halte', 'fuite', 'repas', 'veillee', 'manteaux', 'dos'],
   falaises: ['abri', 'vigie', 'halte', 'fuite', 'dos'],
   crypte: ['planches', 'tombes', 'statue', 'veillee'],
   cavernes: ['boiseries', 'dos', 'halte', 'veillee'],
@@ -85,7 +88,7 @@ const NUDGE = [[0, 0], [0.4, -0.3], [-0.35, -0.35], [0.5, 0.4], [0.1, -0.8]]; //
 // The run says which camp (node.camp), so that none comes twice; without it, chance does.
 export function camp(d, x0, z0, s, splat, earth = 2) {
   const { x, z } = d.aside(d.beside(x0, z0, 2.1), z0, 0.55), names = campNames(d.node.biome), id = d.camp = names.includes(d.node.camp) ? d.node.camp : d.r.pick(names), L = CAMPS[id];
-  d.marks.fire = { x, z }; d.landmark = { x, z }; d.put('campfire', x, z, { s: 1.1, force: true, flip: false }); d.light('camp', x, z); d.decal('ash', x, z, 2.35);
+  d.marks.fire = { x, z }; d.landmark = { x, z }; const [pan, k, flame] = HELD[id] || ['campfire', 1.1]; d.put(pan, x, z, { s: k, force: true, flip: false }); d.light('camp', x, z, flame); d.decal('ash', x, z, 2.35);
   splat.dab(x, z, earth === 1 ? 2.1 : 1.85, earth, 0.9, d.noise, 1.22); d.reserve(x - s * 1.6, z + 0.6, 0.7); d.guard({ x, z: z + 0.3 }, 11); d.guard({ x: x + s * 1.5, z: z - 0.1 }); // nothing grows in front of them
   // Where the way bends behind the fire, or a wall stands there, the whole company turns round it until it has room.
   const at = (q, t) => (q === BOWLS ? [q[1], q[2]] : [q[1] * Math.cos(t) - q[2] * Math.sin(t), q[1] * Math.sin(t) + q[2] * Math.cos(t)]); let turn = 0, most = -1;

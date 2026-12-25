@@ -6,6 +6,7 @@ import { folk } from './folk.js';
 import { page, listeners, onTable, onWall, show, chest, stash } from './scenes.foret.js';
 import { corners, hearth, middle, rail, roomAt, walls } from './houses.js';
 
+const FURROW = [1.5588, 0.9];      // from one piece of the furrow to the next, metres
 const lamp = (d, ...at) => { for (let i = 0; i < at.length; i += 2) { const p = d.post(at[i], at[i + 1]); if (p) return p; } return null; };
 const soot = (d, splat, x, z, r = 2.4) => { splat.dab(x, z, r, 2, 0.95, d.noise, 1.15); d.decal('ash', x, z, r, { alpha: 0.8 }); };
 const dead = (d, x, z, f, side, o = {}) => folk(d, [['body', 0, 0]], x, z, f, { side, gap: 0.05, ...o })[0];
@@ -120,10 +121,25 @@ export const SCENES = {
     for (const [q, n, u] of [[-1.7, 3, 0.1], [-3.1, 3, 0.7]]) for (let k = 0; k < n; k++) { const g = d.set(k === 1 ? 'grave_b' : 'grave_a', p.x + s * (u + k * 1.2), p.z + q + r.range(-0.06, 0.06), { gap: 0.35, hide: 40, s: r.range(0.92, 1), flip: s < 0 }); if (g) splat.dab(g.x, g.z + 0.7, 0.72, 0, 0.85, d.noise, 1.5, 1.57); }
     d.set('corpse_lying', p.x + s * 1.9, p.z + 0.55, { s: 1, gap: 0.1, hide: 30, exact: true }); rail(d, p.x - s * 1.4, p.z - 4, 3, s); lamp(d, p.x - s * 1.6, p.z - 0.6, p.x + s * 1.8, p.z - 0.6, p.x - s * 1.4, p.z + 0.9);
   } },
+  // One furrow, perfectly straight. It comes from where one cannot see, goes over the road and through a fence, and stops at a plough. No beast, and nobody at the handles. The share has struck something.
+  sillon: { form: 'lisiere', idea: 'sillon', kinds: ['silence', 'solitude'], run(d, C, splat) {
+    const s = C.side, p = d.first('plough', [[C.x + s * C.r * 0.4, C.z], [C.x + s * C.r * 0.55, C.z - C.r * 0.15], [C.x + s * C.r * 0.4, C.z + C.r * 0.3], [C.x + s * C.r * 0.7, C.z + C.r * 0.1], [C.x + s * C.r * 0.3, C.z - C.r * 0.3]], { s: 1, gap: 0.3, hide: 40, flip: s < 0, exact: true }); if (!p) return; d.landmark = { x: p.x, z: p.z }; d.light('moon', p.x, p.z + 0.4, { radius: 5.5, intensity: 0.9, far: true });
+    const [u, v] = FURROW, at = (k, off = 0) => [p.x - s * (u * k + 0.5 * off), p.z - v * k + 0.866 * off], here = { s: 1, flip: s < 0, force: true, exact: true, rot: 0 };
+    d.set('yoke', p.x + s * 2.1, p.z + 0.85, { ...here, force: false, gap: 0.05, hide: 40, over: true }); const [cx, cz] = [p.x + s * 1.1, p.z + 0.98]; if (d.set('crock', cx, cz, { ...here, live: true })) { d.hoard = { what: 'crock', id: 'crock', x: cx, z: cz, flip: s < 0 }; d.reserve(cx, cz + 0.4, 0.7); d.guard({ x: cx, z: cz }, 14); }
+    let fence = 0; for (let k = 1; k < 12; k++) { const [x, z] = at(k); if (fence || d.toLane(x, z) < 1.6 || x * s > p.x * s - 2) continue; for (const [m, n] of [[1, 1], [2, 2], [-1, -1], [-2, -2]]) if (d.set('fence', x + s * 1.16 * m, z - 0.64 * n, { gap: 0.1, s: 1, flip: s < 0, hide: 12, exact: true })) fence++; if (fence) d.set('beam', x + s * 0.2, z + 0.75, { s: 0.55, gap: 0, hide: 20, over: true, flip: s < 0 }); }
+    for (let k = 0; k < 15; k++) { const [x, z] = at(k + 0.07); if (Math.abs(x) > d.W / 2 + 3.5 || z < d.b.minZ - 2) break; d.set(k % 2 ? 'furrow_b' : 'furrow', x, z, here); splat.dab(x, z, 0.85, 0, 0.7, d.noise, 2, s * 0.52); if (k) { d.reserve(x, z, 0.75); d.reserve(x + s * u / 2, z + v / 2, 0.75); } }
+  } },
+  // They had put everything on it. It went over in the middle of the street, and what was on top has rolled the farthest: a horse made of wood, which has fallen on its feet and looks the other way.
+  renversee: { form: 'rue', idea: 'jouet', people: true, kinds: ['solitude', 'embuscade', 'silence'], run(d, C, splat) {
+    const s = C.side, near = [2.5, 2.9, 3.3, 3.8].flatMap((m) => [-0.35, -0.15, -0.5, 0, 0.2].map((k) => { const z = C.z + C.r * k; return [d.at(d.uAt(z)).x + s * m, z]; }));       // as close to the way as it can lie
+    const p = d.first('cart_over', near, { s: 1.04, gap: 0.3, hide: 40, flip: s < 0, exact: true, wide: 0 }); if (!p) return; d.landmark = { x: p.x, z: p.z + 0.4 };
+    splat.dab(p.x, p.z + 0.4, 2.2, 1, 0.8, d.noise, 1.4); for (const [id, a, b, q] of [['bundle', -0.9, 1.15, 1], ['bundle', 0.35, 1.0, 0.9], ['bowls', -0.2, 1.55, 1], ['chair', 1.35, 0.75, 0.95], ['blankets', -1.75, 0.95, 1], ['shoes', 0.95, 1.75, 1], ['bucket', -2.2, 0.1, 1]]) d.set(id, p.x + s * a, p.z + b, { s: q, gap: 0.05, hide: 30, over: true, flip: s < 0 });
+    const w = d.at(Math.max(0.12, d.uAt(p.z + 2.2))), round = (v) => Math.round(v * 100) / 100; d.marks.toy = { id: 'horse', x: round(w.x), z: round(w.z), yaw: -s * 1.3 }; d.reserve(w.x, w.z, 0.9); d.guard({ x: w.x, z: w.z }, 14); lamp(d, p.x - s * 1.9, p.z - 0.4, p.x + s * 1.9, p.z + 0.2, p.x - s * 2.1, p.z + 0.6);
+  } },
   // A fire they have lit where one could still sit down: in the street, or between four walls.
   feu: { kinds: ['feu'], run(d, C, splat) {
     const { r } = d, s = C.side, { x, z, id } = camp(d, C.x, C.z, s, splat, 0), k = r.next(); d.most = 0;
-    if (k < 0.5) walls(d, { x: x + s * 0.9, z: z - 0.5, w: 3.3, h: 2.9, a: 0, side: s }); else if (id !== 'fuite') d.put('cart_burnt', x + s * C.r * 0.75, z - C.r * 0.66, { gap: 0.3, hide: 30 }); d.post(x - s * C.r * 0.8, z - C.r * 0.5, {}, { radius: 3.6, intensity: 0.7 });
+    if (k < 0.5 && id !== 'grange') walls(d, { x: x + s * 0.9, z: z - 0.5, w: 3.3, h: 2.9, a: 0, side: s }); else if (!/fuite|grange/.test(id)) d.put('cart_burnt', x + s * C.r * 0.75, z - C.r * 0.66, { gap: 0.3, hide: 30 }); d.post(x - s * C.r * 0.8, z - C.r * 0.5, {}, { radius: 3.6, intensity: 0.7 });
   } },
   // Somebody read aloud in the only house that still had its walls. Those who listened died there.
   pupitre: { people: true, idea: 'lecture', kinds: ['page'], run(d, C, splat) { page(d, C, splat); listeners(d, C, splat); const m = d.marks.page; walls(d, { x: m.x + C.side * 0.7, z: m.z - 0.3, w: 3.4, h: 2.7, a: 0, side: C.side }); soot(d, splat, m.x + C.side * 1.6, m.z - 1.6, 2); d.set('timbers', m.x + C.side * 3, m.z - 1.7, { s: 0.9, gap: 0.1, hide: 14 }); } },

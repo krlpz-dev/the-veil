@@ -112,7 +112,14 @@ function paper(burnt) {
   return [pos, col];
 }
 const PAPER = [0.33, 0.29, 0.215], WRITTEN = [0.245, 0.212, 0.155], BROWN = [0.15, 0.095, 0.05], CHAR = [0.018, 0.015, 0.013], TIN = [0.2, 0.205, 0.21], SHINE = [0.36, 0.365, 0.37], BREW = [0.03, 0.022, 0.016], GLASS = [0.3, 0.34, 0.35];
+const PINE = [0.40, 0.29, 0.17], MANE = [0.16, 0.115, 0.075];
 const MAKE = {
+  // a toy, on its four feet, looking along z
+  horse: () => {
+    const g = bone((t) => [0, 0.057 + 0.003 * Math.cos(t * 6.28), t * 0.082 - 0.042], (t) => 0.0175 + 0.004 * knob(t, 0.12, 0.25) + 0.004 * knob(t, 0.86, 0.25), 9, 7, [], [], PINE); bone((t) => [0, 0.060 + t * 0.038, 0.034 + t * 0.017], (t) => 0.0155 - 0.0045 * t, 5, 6, ...g, PINE); bone((t) => [0, 0.101 - t * 0.017, 0.043 + t * 0.036], (t) => 0.0110 - 0.0035 * t, 5, 6, ...g, PINE);
+    box([0, 0.090, 0.034], [0.0022, 0.018, 0.007], MANE, ...g); bone((t) => [0, 0.066 - t * 0.036 + 0.007 * Math.sin(t * 3), -0.043 - 0.018 * Math.sin(t * 2.2)], (t) => 0.0065 - 0.0025 * t, 6, 5, ...g, MANE); for (const s of [-1, 1]) { box([s * 0.0062, 0.114, 0.042], [0.0026, 0.0065, 0.0026], PINE, ...g); for (const z of [-0.029, 0.027]) box([s * 0.0135, 0.0245, z], [0.0056, 0.0245, 0.0070], SPLIT, ...g); }
+    return shape(...g);
+  },
   // An ox horn, with a rim of iron at each end.
   horn: () => { const at = (t) => [0, -0.05 + 0.17 * t - 0.2 * t * t, 0.16 - 0.4 * t], g = bone(at, (t) => 0.043 - 0.034 * t ** 0.7, 12, 8, [], [], STICK); bone((t) => at(t * 0.07), () => 0.047, 2, 8, ...g, TIN); return shape(...g); },
   bow: () => { const g = bone((t) => { const u = t * 2 - 1; return [0, u * 0.72, 0.03 + 0.2 * (1 - u * u) - 0.16 - (Math.abs(u) > 0.86 ? (Math.abs(u) - 0.86) * -0.5 : 0)]; }, (t) => 0.019 - 0.011 * Math.abs(t * 2 - 1), 16, 6, [], [], STICK); bone((t) => [0, t * 1.42 - 0.71, -0.125], () => 0.0035, 1, 4, ...g, LINEN); return shape(...g); },
@@ -257,7 +264,7 @@ const LARGER = 1.75;
 // Which of these shapes something has when it lies there. What has none of its own is in a purse.
 export const looks = (t) => (t.coins ? 'coins' : t.kind === 'fire' ? 'log' : t.id === 'kindling' ? 'twigs' : MAKE[t.id] ? t.id : 'pouch');
 // What does not lie there, but stands on the ground: which shape it has, and how much larger than it is.
-export const ON_FOOT = { chapel: { id: 'kettle', k: 1.15 } };
+export const ON_FOOT = { chapel: { id: 'kettle', k: 1.15 }, horse: { id: 'horse', k: 2.4 } };
 export function lying(by, id, x, z, yaw = 0, k = LARGER) {
   const m = new Mesh(by.shape(id), by.material), c = Math.cos(yaw) * k, s = Math.sin(yaw) * k; m.matrixAutoUpdate = false; m.name = 'small';
   m.matrix.set(s, c, 0, x, 0, 0, k, 0.05, c, -s, 0, z, 0, 0, 0, 1); m.matrixWorld.copy(m.matrix); return m;

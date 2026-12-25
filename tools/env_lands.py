@@ -68,6 +68,7 @@ LANDS = {
             'doors': (1, 1, ['door_barred']),
             'well': (2, 1, ['well_deep', 'well_front']),              # the well of env_sprites.py, and its near side alone: somebody can stand between the two
             'window_front': (1, 1, ['window_front']), 'window_room': (1, 1, ['window_room']),      # a small house seen from the front, the panes of its window cut out, and the wall one sees through them
+            **{n: (1, 1, [n]) for n in ('plough', 'yoke', 'furrow', 'furrow_b', 'crock', 'crock_empty', 'cart_over', 'loft', 'basin')},      # the furrow is laid end to end, one step of (1.559, .9) metres after the other: scenes.village.js
         },
         items={
             'timbers': dict(w=2.5, a=(.5, .66), m='wood', lum=.2, sat=.6, cut=4, solid=.75, cast=.35, h=.9),
@@ -91,6 +92,15 @@ LANDS = {
             'well_front': dict(w=1.8306, a=(.4192, .8667), m='stone', lum=.2904, sat=.65, cut=4, solid=0, cast=0, h=.6),
             'window_front': dict(w=4.085, a=(.59, .985), m='wood', lum=.22, sat=.6, cut=0, solid=0, cast=.2, h=3.0),
             'window_room': dict(w=1.68, a=(.5, 1), m='stone', lum=.13, sat=.5, cut=0, solid=0, cast=0, h=1.1, hang=True),
+            'plough': dict(w=3.037, a=(.4896, .6989), m='wood', lum=.215, sat=.62, cut=0, solid=.3, cast=.1, h=.9, base=[(.0, .46), (.284, .60), (.746, .87), (1, .998)]),
+            'yoke': dict(w=1.4222, a=(.5013, .4793), m='wood', lum=.26, sat=.6, cut=0, solid=0, cast=0, h=.15, flat=True),
+            'furrow': dict(w=1.9148, a=(.5019, .4816), m='stone', lum=.235, sat=.62, cut=0, solid=0, cast=0, h=.05, flat=True),
+            'furrow_b': dict(w=1.9148, a=(.5019, .4816), m='stone', lum=.235, sat=.62, cut=0, solid=0, cast=0, h=.05, flat=True),
+            'crock': dict(w=.8481, a=(.5022, .56), m='stone', lum=.24, sat=.72, cut=0, solid=0, cast=0, h=.25),
+            'crock_empty': dict(w=.8333, a=(.5111, .56), m='stone', lum=.225, sat=.72, cut=0, solid=0, cast=0, h=.25),
+            'cart_over': dict(w=2.8556, a=(.4319, .7949), m='wood', lum=.215, sat=.62, cut=0, solid=.6, cast=.4, h=1.45, base=[(.0, .82), (.08, .975), (.68, .77), (1, .56)]),
+            'loft': dict(w=3.7222, a=(.4512, .7244), m='wood', lum=.265, sat=.66, cut=0, solid=.8, cast=.3, h=3.1, base=[(.0, .67), (.04, .70), (.215, .915), (.863, .756), (1, .72)]),
+            'basin': dict(w=.9148, a=(.5, .7424), m='iron', lum=.17, sat=.8, cut=0, solid=.42, cast=0, h=.4),
         }),
     'falaises': dict(
         tiles={'sea': dict(of='sea', period=512, lum=.34, sat=.4, contrast=1.25)},
