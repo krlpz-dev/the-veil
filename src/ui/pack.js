@@ -132,7 +132,8 @@ export async function pack(ui, { tab = last } = {}) {
     }
     if (how === 'brew') { await c.shut(true); if (over) return; who.brew(); leave(); return; }          // the pieces come together on a page of their own (join.js)
     const from = things.where(t); if (how === 'drop') { if (!things.lets(t)) { no(T.never); return; } await c.shut(true); if (over) return; const p = spotOf(t); if (!who.drop(from)) return; handled(ui, t, 0.8); if (p) falls(t, p); all(); page().live?.again?.(); return; }
-    const to = how === 'equip' && sel && things.may(t, sel) ? sel : things.goes(t, how); if (!to) { no(who.sworn?.(t) || (to === '' ? T.full : T.never)); return; } await c.shut(true); if (over) return; if (how === 'equip' && at !== 0) { turn(0); await clock.wait(0.12); if (over) return; } moves(from, to);
+    // The part of him that is lit takes it, unless it lies there already, like the weapon on his back: that one goes to his hands.
+    const to = how === 'equip' && sel && sel !== from && things.may(t, sel) ? sel : things.goes(t, how); if (!to) { no(who.sworn?.(t) || (to === '' ? T.full : T.never)); return; } await c.shut(true); if (over) return; if (how === 'equip' && at !== 0) { turn(0); await clock.wait(0.12); if (over) return; } moves(from, to);
   }
   function heal(t, wound) {
     if (over || !who.treat?.(t, wound)) return; if (wound) gone.push({ o: wound, k: 1 }); if (t.id === 'flask') ui.sound('ui_tick', { gain: 0.5, rate: 1.9 }); else audio?.stuff?.('cloth', { dur: 0.5, gain: 0.5, rate: t.id === 'bandage' ? 0.9 : 1.2 }); ui.sound('light_in', { gain: 0.45 }); ui.buzz([0, 14, 40, 22]); rests(); all();
