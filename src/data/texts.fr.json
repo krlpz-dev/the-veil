@@ -3745,6 +3745,13 @@
     "gone": "L’un de vous est parti.",
     "fire": "L’un de vous a allumé un feu."
   },
+  "BOSSES": {
+    "chevalier": "Gardien de la nef",
+    "noble": "L’épée d’or du château",
+    "gardienne": "Veille sur le vieil érudit corrompu",
+    "precedent": "Votre ancien corps",
+    "dueliste": "Elle vous attendait"
+  },
   "ENDING": {
     "kneel": "Il savait qui vous étiez.",
     "gone": "L’ombre se referme sur vous à tout jamais.",
@@ -5315,28 +5322,28 @@
       "line": "Tuer {n} nobles qui cherchent le château."
     },
     "chevalier_1": {
-      "name": "Le chevalier mort",
-      "line": "Vaincre le chevalier de la nef."
+      "name": "Le Chevalier Corrompu",
+      "line": "Vaincre le Chevalier Corrompu, gardien de la nef."
     },
     "chevalier_10": {
       "name": "Vieille connaissance",
-      "line": "Vaincre le chevalier {n} fois."
+      "line": "Vaincre le Chevalier Corrompu {n} fois."
     },
     "precedent_1": {
       "name": "Face à soi",
-      "line": "Vaincre votre ancien corps."
+      "line": "Vaincre le Revenant Déchu, votre ancien corps."
     },
     "precedent_10": {
       "name": "Autant de vies",
-      "line": "Vaincre {n} de vos anciens corps."
+      "line": "Vaincre {n} Revenants Déchus."
     },
     "noble_1": {
       "name": "Sous le voile",
-      "line": "Vaincre le noble voilé."
+      "line": "Vaincre le Noble Voilé."
     },
     "noble_10": {
       "name": "Audience levée",
-      "line": "Vaincre le noble voilé {n} fois."
+      "line": "Vaincre le Noble Voilé {n} fois."
     },
     "foes_all": {
       "name": "Bestiaire",
@@ -6692,12 +6699,12 @@
         "line": "Il charge tout droit et renverse aussi les écorchés."
       },
       "chevalier": {
-        "name": "Chevalier mort",
+        "name": "Chevalier Corrompu",
         "line": "À genoux dans une nef en ruine, il laisse passer les écorchés et se lève devant les vivants."
       },
       "precedent": {
-        "name": "Votre ancien corps",
-        "line": "Il porte ce que vous aviez en mourant et se bat comme vous."
+        "name": "Revenant Déchu",
+        "line": "Votre ancien corps. Il porte ce que vous aviez en mourant et se bat comme vous."
       },
       "dueliste": {
         "name": "La duelliste",
@@ -6708,7 +6715,7 @@
         "line": "Il est encore humain et se bat pour un coffre contre celui qui l’accompagnait."
       },
       "noble": {
-        "name": "Noble voilé",
+        "name": "Noble Voilé",
         "line": "Il attend au bout de la route, une épée d’or dans les mains."
       },
       "gardienne": {
@@ -7408,7 +7415,7 @@
     "asks_n": "Jurez {n} serments de plus",
     "touch": "Touchez une grâce pour la demander.",
     "dear": "Il vous manque {n} lueurs.",
-    "roof": "Tuez le chevalier mort pour demander plus.",
+    "roof": "Tuez le Chevalier Corrompu pour demander plus.",
     "full": "La jauge est pleine.",
     "clash": "Votre serment l’interdit.",
     "first": "Les boss rapportent le plus de lueurs.",
@@ -7420,12 +7427,12 @@
       "pas": "atteindre le niveau 5",
       "corps": "reprendre un héritage",
       "morts": "tuer 100 ennemis",
-      "voile": "tuer le chevalier mort",
+      "voile": "tuer le Chevalier Corrompu",
       "froid": "parer 50 coups",
       "sort": "lancer trois sorts différents",
       "oubli": "survivre à une traque",
       "temps": "tuer 10 ennemis en étant presque mort",
-      "relever": "tuer le noble voilé"
+      "relever": "tuer le Noble Voilé"
     },
     "main": {
       "name": "Main de l’abîme",
@@ -7445,7 +7452,7 @@
     },
     "corps": {
       "name": "Appel du défunt",
-      "line": "Un de vos anciens corps vous attend dans les premiers lieux."
+      "line": "Un Revenant Déchu, votre ancien corps, vous attend dans les premiers lieux."
     },
     "morts": {
       "name": "Souffle des morts",

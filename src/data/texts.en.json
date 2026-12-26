@@ -4020,6 +4020,13 @@
     "gone": "One of you has left.",
     "fire": "One of you has lit a fire."
   },
+  "BOSSES": {
+    "chevalier": "Guardian of the nave",
+    "noble": "The golden sword of the castle",
+    "gardienne": "Watches over the old corrupted scholar",
+    "precedent": "Your former body",
+    "dueliste": "She was waiting for you"
+  },
   "ENDING": {
     "kneel": "He knew who you were.",
     "gone": "The shadow closes over you forever.",
@@ -5590,28 +5597,28 @@
       "line": "Kill {n} nobles who are looking for the castle."
     },
     "chevalier_1": {
-      "name": "The Dead Knight",
-      "line": "Defeat the knight of the nave."
+      "name": "The Corrupted Knight",
+      "line": "Defeat the Corrupted Knight, guardian of the nave."
     },
     "chevalier_10": {
       "name": "Old Acquaintance",
-      "line": "Defeat the knight {n} times."
+      "line": "Defeat the Corrupted Knight {n} times."
     },
     "precedent_1": {
       "name": "Facing Yourself",
-      "line": "Defeat your former body."
+      "line": "Defeat the Fallen Revenant, your former body."
     },
     "precedent_10": {
       "name": "So Many Lives",
-      "line": "Defeat {n} of your former bodies."
+      "line": "Defeat {n} Fallen Revenants."
     },
     "noble_1": {
       "name": "Under the Veil",
-      "line": "Defeat the veiled noble."
+      "line": "Defeat the Veiled Noble."
     },
     "noble_10": {
       "name": "Audience Over",
-      "line": "Defeat the veiled noble {n} times."
+      "line": "Defeat the Veiled Noble {n} times."
     },
     "foes_all": {
       "name": "Bestiary",
@@ -6967,12 +6974,12 @@
         "line": "It charges straight ahead and knocks the flayed over as well."
       },
       "chevalier": {
-        "name": "Dead Knight",
+        "name": "Corrupted Knight",
         "line": "Kneeling in a ruined nave, he lets the flayed go past and stands up before the living."
       },
       "precedent": {
-        "name": "Your Former Body",
-        "line": "It wears what you had when you died and fights as you did."
+        "name": "Fallen Revenant",
+        "line": "Your former body. It wears what you had when you died and fights as you did."
       },
       "dueliste": {
         "name": "The Duellist",
@@ -7683,7 +7690,7 @@
     "asks_n": "Swear {n} more oaths",
     "touch": "Touch a grace to ask for it.",
     "dear": "You are {n} glimmers short.",
-    "roof": "Kill the dead knight to ask for more.",
+    "roof": "Kill the Corrupted Knight to ask for more.",
     "full": "The gauge is full.",
     "clash": "Your oath forbids it.",
     "first": "Bosses bring the most glimmers.",
@@ -7695,12 +7702,12 @@
       "pas": "reach level 5",
       "corps": "take back an inheritance",
       "morts": "kill 100 enemies",
-      "voile": "kill the dead knight",
+      "voile": "kill the Corrupted Knight",
       "froid": "parry 50 blows",
       "sort": "cast three different spells",
       "oubli": "survive a hunt",
       "temps": "kill 10 enemies while nearly dead",
-      "relever": "kill the veiled noble"
+      "relever": "kill the Veiled Noble"
     },
     "main": {
       "name": "Hand of the abyss",
@@ -7720,7 +7727,7 @@
     },
     "corps": {
       "name": "Call of the departed",
-      "line": "One of your former bodies waits for you in the first places."
+      "line": "A Fallen Revenant, your former body, waits for you in the first places."
     },
     "morts": {
       "name": "Breath of the dead",

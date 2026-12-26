@@ -203,7 +203,7 @@ export class UI {
   whisper(text, { dur = 2.6, where = 'low' } = {}) {
     const old = this.line; this.line = null;
     if (old) { old.run?.stop(); const from = old.say.v; this.clock.run(0.22, (k) => old.say.fade(Math.max(k, 1 - from))).then(() => old.say.el.remove()); }
-    if (!text) return; this.noted?.();
+    if (!text) { this.rests(); return; } this.noted?.();
     const say = new Say(text, 'gothic whisper'), me = { say }; this.line = me; this.root.insertBefore(say.el, this.turn);
     const y = where === 'high' ? 0.16 : where === 'mid' ? 0.6 : 0.8;
     say.el.style[where === 'high' ? 'top' : 'bottom'] = where === 'high' ? `calc(${y * 100}% + var(--t))` : where === 'low' ? 'calc(var(--say, 20%) + var(--b))' : `calc(${Math.round((1 - y) * 100)}% + var(--b))`;
@@ -215,6 +215,19 @@ export class UI {
     });
     me.run.stop = me.run;
   }
+
+  // Who has just stood up in front of him: a name in the middle of the screen, and what is known of him under it. Nothing stops for it, and nothing can be pressed there.
+  announce(name, line, { dur = 1.5 } = {}) {
+    this.whisper(null); const el = document.createElement('div'), who = new Say(name, 'gothic', { size: 44 }), what = new Say(line, 'gothic', { size: 21 }), me = (this.herald = { el });
+    el.className = 'herald'; el.setAttribute('role', 'status'); el.append(who.el, what.el); this.root.insertBefore(el, this.turn);
+    const come = 0.4, late = 0.3, all = come + late, gone = 0.8;
+    me.stop = this.clock.add((dt, t) => {
+      if (this.herald !== me) return false;
+      if (t < all + dur) { who.set(Math.min(1, t / come)); what.set(Math.max(0, Math.min(1, (t - late) / come))); return; }
+      const k = (t - all - dur) / gone; if (k >= 1) { this.rests(); return false; } who.fade(k); what.fade(k);
+    });
+  }
+  rests() { const h = this.herald; this.herald = null; h?.stop?.(); h?.el.remove(); }
 
   // Something has been opened on him: what it is and what it costs him, there where his bag hangs, because that is where he will take care of it.
   wounded(o) {
