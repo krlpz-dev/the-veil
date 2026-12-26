@@ -58,3 +58,9 @@ test('the bag stops nothing when there are several of them, and what comes acros
   await b.do("T.game.run.pause(); T.ctx.ui.screen = {}; T.page = { ok: () => { T.shut = true; T.game.run.resume(); } };"); await h.run(0.3); assert.deepEqual(await all(h, 'return T.game.stopped'), [false, false]);
   await a.do(`await T.begins('meet', ${TALK})`); await h.run(0.5); assert.deepEqual(await b.do('return [T.shut, T.game.stopped, T.log.length]'), [true, true, 1]); await a.do("T.page.ends('no')"); await h.run(1); assert.deepEqual(await all(h, 'return [T.game.paused, T.game.stopped]'), [[0, false], [0, false]]);
 }));
+
+test('the name over a painting: the other one has read it too, and it is not said again to either of them', () => there(2, async (h, [a, b]) => {
+  const names = "T.ctx.ui.announce = (n) => { (T.names ||= []).push(n); }; T.game.run.lines.known.clear()", up = "T.ctx.bus.emit('notice', { who: { type: 'noble', hp: 1, maxHp: 1, spawn: {} } }); return (T.names || []).length"; await all(h, names);
+  await a.do("T.game.run.lines.known.add('noble'); await T.begins('vision', { art: ['noble_seuil'], boss: 'noble' })"); await h.run(0.5); await a.do('T.page.ends()'); await h.run(1); assert.deepEqual(await all(h, up), [0, 0]);
+  await all(h, 'T.game.run.lines.known.clear()'); assert.deepEqual(await all(h, up), [1, 1]);
+}));

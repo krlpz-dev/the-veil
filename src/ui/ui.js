@@ -2,6 +2,7 @@ import { injectStyle } from './style.js';
 import { setGrid, grid, Sheet, print, image } from './press.js';
 import { Clock, ease } from './clock.js';
 import { Word } from './word.js';
+import { NAMED, Named } from './named.js';
 import { Say } from './say.js';
 import { Thumb } from './thumb.js';
 import { title } from './title.js';
@@ -218,13 +219,10 @@ export class UI {
 
   // Who has just stood up in front of him: a name in the middle of the screen, and what is known of him under it. Nothing stops for it, and nothing can be pressed there.
   announce(name, line, { dur = 1.5 } = {}) {
-    this.whisper(null); const el = document.createElement('div'), who = new Say(name, 'gothic', { size: 44 }), what = new Say(line, 'gothic', { size: 21 }), me = (this.herald = { el });
-    el.className = 'herald'; el.setAttribute('role', 'status'); el.append(who.el, what.el); this.root.insertBefore(el, this.turn);
-    const come = 0.4, late = 0.3, all = come + late, gone = 0.8;
+    this.whisper(null); const it = new Named(this, name, line), me = (this.herald = it), gone = 0.8; this.root.insertBefore(it.el, this.turn);
     me.stop = this.clock.add((dt, t) => {
-      if (this.herald !== me) return false;
-      if (t < all + dur) { who.set(Math.min(1, t / come)); what.set(Math.max(0, Math.min(1, (t - late) / come))); return; }
-      const k = (t - all - dur) / gone; if (k >= 1) { this.rests(); return false; } who.fade(k); what.fade(k);
+      if (this.herald !== me) return false; if (t < NAMED + dur) { it.at(t); return; }
+      const k = (t - NAMED - dur) / gone; if (k >= 1) { this.rests(); return false; } it.goes(k);
     });
   }
   rests() { const h = this.herald; this.herald = null; h?.stop?.(); h?.el.remove(); }

@@ -1,6 +1,6 @@
 import { hash, makeRng } from '../core/rng.js';
 import { AGAIN, ROAD, longAgo, opening } from '../data/seldom.js';
-import { BEHIND, HERALDS, REACH, REACHES, VIEWS, painted } from '../data/views.js';
+import { BEHIND, CALLS, HERALDS, REACH, REACHES, VIEWS, painted } from '../data/views.js';
 import { shows } from './reach.js';
 
 // Now and then the night shows him something: a painting that fills the picture, and goes (src/ui/vision.js). Which one depends on where he is, where he comes from, what stands in front of him and what has just happened to him: src/data/views.js.
@@ -49,7 +49,7 @@ export class Views {
   enter(build) {
     this.came = this.land; this.land = build.biome; this.here = false; this.wish = null; this.kept.clear(); this.scene = null; this.faces(build.spawns);
     if (this.sure && VIEWS[this.sure] && !this.told) { this.told = true; this.wish = Object.assign(this.brings(this.sure), { after: 1, left: 60 }); return; }
-    const { rare, deep = 0 } = this.ctx.node || {}, herald = deep === (BEHIND[rare] || 0) && HERALDS[rare]; if (herald) { this.here = true; const w = (this.wish = { ...REACH, ...REACHES[rare], art: herald, ready: false }); Promise.resolve(this.ctx.ui.brings?.(herald)).then((r) => { w.ready = r !== null; }, () => {}); return; }
+    const { rare, deep = 0 } = this.ctx.node || {}, herald = deep === (BEHIND[rare] || 0) && HERALDS[rare]; if (herald) { this.here = true; const w = (this.wish = { ...REACH, ...REACHES[rare], art: herald, boss: CALLS[rare], ready: false }); Promise.resolve(this.ctx.ui.brings?.(herald)).then((r) => { w.ready = r !== null; }, () => {}); return; }
     const { marks: m } = build; if (m?.meet || m?.trader || m?.knight || this.ctx.node?.rare) { this.here = true; return; } if (build.kind === 'depart') return;
     const id = build.landmark && this.picks('scene'); if (id) this.scene = this.brings(id); else if (this.came !== this.land && build.kind !== 'silence' && build.kind !== 'feu') this.asks('land');
   }
@@ -72,11 +72,11 @@ export class Views {
   nears(h, quiet) {
     const { hero, build, enemies } = this.ctx, { run } = this; if (!quiet) { if (h.foes) this.wish = null; return false; } if (!h.ready) return false;
     const at = run.haul.on ? run.haul : build.landmark, to = (o) => Math.hypot(o.x - hero.x, o.z - hero.z); if (!(at && to(at) < h.near) && !(h.foes && enemies.some((e) => e.alive && to(e) < h.foes))) return false;
-    this.wish = null; this.since = 0; run.script(this.opens(null, { art: [h.art], pace: 'herald' })); return true;
+    this.wish = null; this.since = 0; run.script(this.opens(null, { art: [h.art], pace: 'herald', boss: h.boss })); return true;
   }
   shows(id) { this.here = true; this.wish = this.scene = null; this.since = 0; this.shown.add(id); this.run.script(this.opens(id)); }
   *opens(id, v = VIEWS[id]) {
     const { run } = this, { hero, ui, director, kit } = this.ctx; run.hold(); if (id && !run.tried) { run.g.remember(kit.meta.sees, id); run.g.remember(kit.meta.rests); }
-    yield* shows(run, 'vision', { art: v.art, pace: v.pace }, () => hero.alive && hero.phase === 'free', id && ['view', id]); director.mercy = Math.max(director.mercy, director.time + GRACE); run.release();
+    if (v.boss) run.lines.known.add(v.boss); yield* shows(run, 'vision', { art: v.art, pace: v.pace, ...(v.boss && { boss: v.boss }) }, () => hero.alive && hero.phase === 'free', id && ['view', id]); director.mercy = Math.max(director.mercy, director.time + GRACE); run.release();
   }
 }

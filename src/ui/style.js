@@ -17,8 +17,11 @@ const CSS = `
 .veil .ink span{display:inline-block;white-space:pre}
 .veil .say{padding:0 calc(26px + var(--l)) 0 calc(26px + var(--r))}
 .veil .whisper{position:absolute;left:0;right:0;text-align:center;text-wrap:balance;padding:0 34px;font-size:21px;line-height:1.3;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}
-.veil .herald{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 12px;text-align:center;text-wrap:balance;pointer-events:none;color:#e4dcc6;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}.veil .herald p{margin:0;line-height:1.05}.veil .herald p+p{margin-top:10px;line-height:1.25;color:#b9b19b}
-.veil .screen:not(.title):not(.tale)~.whisper,.veil .screen:not(.title):not(.tale)~.herald,.veil .screen~.gest{visibility:hidden}
+.veil .named{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.veil .named .word{filter:drop-shadow(0 0 1px #0b0b0c) drop-shadow(0 1px 7px #0b0b0c)}
+.veil .named p{margin:10px 0 0;padding:0 24px;text-align:center;text-wrap:balance;font-size:23px;line-height:1.25;color:#f4eedd;text-shadow:0 0 2px #0b0b0c,0 0 3px #0b0b0c,0 0 4px #0b0b0c,0 0 6px #0b0b0c,0 0 8px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c}
+.veil .named.under{top:65%}.veil.flat .named.under{top:72%}
+.veil .screen:not(.title):not(.tale)~.whisper,.veil .screen:not(.title):not(.tale)~.named,.veil .screen~.gest{visibility:hidden}
 .veil .epitaph{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .veil .low{margin:12px 0 0;font-size:14px;line-height:1.2;letter-spacing:.02em;color:#77756c;font-variant-numeric:lining-nums}.veil .low~.low{margin-top:5px}
 .veil .coins{font-size:27px;line-height:1;color:#ead9ac;font-variant-numeric:lining-nums;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c}

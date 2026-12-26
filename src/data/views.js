@@ -5,6 +5,7 @@ import SCENES from './scenes.json' with { type: 'json' };
 //   when    land: he comes into another country   scene: he comes near what the place is about   meets: the first of its kind in this life, before they have seen him   hunt: it has sent somebody   learnt: a black page has answered   rift: the ground has opened   after: it is over, and they were many
 //   art     the paintings, one after the other: scene_<name>
 //   scenes  <country>_<scene>, see src/world/scenes.*.js   lands   the countries it can be shown in, all of them by default   from: the country he comes from   who: which enemies
+//   boss    whose name is written over it (BOSSES, texts)
 //   pace    glance: a second and a half, while something is about to happen.  look: a landscape.  dream: she has all the time there is
 export const VIEWS = {
   // Countries
@@ -35,7 +36,7 @@ export const VIEWS = {
   bete: { when: 'meets', who: ['abomination', 'geant'], art: ['bete'], pace: 'glance' },
   doigts: { when: 'meets', who: ['longues'], lands: ['village', 'ruines', 'cour'], art: ['doigts'], pace: 'glance' },
   maudit: { when: 'meets', who: ['maudit'], lands: ['ruines', 'cour'], art: ['maudit'], pace: 'glance' },
-  noble: { when: 'meets', who: ['noble'], art: ['noble_seuil'] },
+  noble: { when: 'meets', who: ['noble'], art: ['noble_seuil'], boss: 'noble' },
   // What happens
   oeil: { when: 'hunt', art: ['oeil'], pace: 'glance' },
   crete: { when: 'hunt', lands: ['foret', 'falaises'], art: ['crete'], pace: 'glance' },
@@ -47,6 +48,9 @@ export const VIEWS = {
 
 // What announces a place that is an event by itself (PLACES, src/data/seldom.js): the painting comes when he gets near what it is about (REACHES), before anything has begun, every time that place is. The bell has its own when he is asked (src/game/bell.js), the lake too.
 export const HERALDS = { procession: 'coffre', cercle: 'transe', couronne: 'couronne', regard: 'pupille', neige: 'troncs', cierge: 'cierge', cage: 'cage', epee: 'genou', vivants: 'lames', bras: 'acier', loups: 'loups', arbre: 'arbre', derriere: 'crane', creuser: 'creuser', dormeurs: 'dormeurs', pont: 'pont', corde: 'corde' };
+
+// Those that show somebody who has a name.
+export const CALLS = { epee: 'dueliste' };
 
 // How near he has to be, in metres. near: to what the place is about (what it moves, or else its landmark). foes: to the first of those who are there, where they are what one sees first; it comes before they can know him.
 export const REACH = { near: 7.5 };

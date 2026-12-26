@@ -5,7 +5,7 @@ import { SIGHTS, DEEPER, FORMER, REMAINS, BOOK, BOSSES } from '../data/texts.js'
 const NEAR = 4.2, SPEAKS = 0.8; // metres; how often the thing one stands before says something
 
 export class Lines {
-  constructor(run) { this.run = run; this.ctx = run.ctx; this.last = ''; this.bag = {}; this.since = 99; this.busy = 0; this.thing = null; this.named = new WeakSet(); }
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.last = ''; this.bag = {}; this.since = 99; this.busy = 0; this.thing = null; this.named = new WeakSet(); this.known = new Set(); }
 
   // Draws from a shuffled bag, so that a sentence only comes back once the others have been heard.
   pick(key, list) {
@@ -23,6 +23,7 @@ export class Lines {
 
   // What stands in this place, and whether it will speak this time.
   enter(build) {
+    this.known.clear();
     const key = `${build.biome}_${build.scene}`, list = SIGHTS[key]?.lines;
     this.thing = build.landmark && list?.length && this.run.rng.chance(SPEAKS) ? { key, list, x: build.landmark.x, z: build.landmark.z } : null;
   }
@@ -46,9 +47,9 @@ export class Lines {
   // Somebody sits there, and he has your clothes on.
   former(e) { const s = e.spawn; if (s.own) return; const k = s.buried ? 'grave' : s.void ? 'void' : this.run.node.same ? 'here' : 'else'; return this.say(this.pick('f:' + k, FORMER[k]), 2.8, 'low', 3); }
 
-  // One of those who bar the road stands up: his name, once, and nothing else is said meanwhile. Not the one who has his own face of today (run.haunt), nor one that others were already fighting when this phone came in.
+  // One of those who bar the road stands up: his name, once, and nothing else is said meanwhile. Not the one who has his own face of today (run.haunt), nor one whose painting has already said it in this place (known), nor one that others were already fighting when this phone came in.
   names(e) {
-    const line = BOSSES[e.type]; if (!line || e.spawn?.own || this.named.has(e)) return; this.named.add(e); if (e.strings && e.hp < e.maxHp) return;
+    const line = BOSSES[e.type]; if (!line || e.spawn?.own || this.named.has(e)) return; this.named.add(e); if (this.known.has(e.type) || (e.strings && e.hp < e.maxHp)) return;
     this.ctx.ui.announce(BOOK.foes[e.type].name, line); this.busy = 3.2; this.weight = 9;
   }
 

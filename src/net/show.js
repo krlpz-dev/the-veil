@@ -60,7 +60,7 @@ export class Show {
   over() { const { el } = this; this.frees(); this.shuts(el); }
   async follows({ n, what, p, tag, picks = [] }, a) {
     const { ui } = this.ctx, { run } = this; if (run.leaving || run.state !== 'place') { this.net.say('show', { w: 'seen', n }, a.seat); return; } if (this.on && this.by <= a.seat) return;
-    const had = this.el; this.by = a.seat; this.at = n; this.queue = [...picks]; this.ended = this.cut = false; this.turn = this.what = this.state = null; this.stops(); if (had) this.shuts(had); else ui.close?.(); if (tag) { this.had.add(tag.join()); SEEN[tag[0]]?.(run, tag[1]); }
+    const had = this.el; this.by = a.seat; this.at = n; this.queue = [...picks]; this.ended = this.cut = false; this.turn = this.what = this.state = null; this.stops(); if (had) this.shuts(had); else ui.close?.(); if (tag) { this.had.add(tag.join()); SEEN[tag[0]]?.(run, tag[1]); } if (p.boss) run.lines.known.add(p.boss);
     const still = () => this.by === a.seat && this.at === n;
     // What he answers next. null: he has gone without a word.
     const turn = () => new Promise((ok) => { const looks = () => { if (!still()) ok(null); else if (this.queue.length) { this.turn = null; ok(this.queue.shift()); } else if (this.ended) ok(null); else this.turn = looks; }; looks(); });

@@ -11,5 +11,5 @@ export class Nave {
     if (!this.waits) return; const { run, knight: k } = this, { hero, ui, director } = this.ctx; if (!k) return; if (!k.alive || k.aware) { this.waits = false; return; }
     if (!run.playing || ui.busy || run.co.busy || !hero.alive || hero.phase !== 'free' || director.engaged > 0 || Math.hypot(k.x - hero.x, k.z - hero.z) > SEEN) return; this.waits = false; run.keeps('nave'); run.script(this.shows(k));
   }
-  *shows(k) { const { run } = this, { hero, ui } = this.ctx; run.hold(); yield* shows(run, 'vision', { art: 'nave' }, () => hero.alive && hero.phase === 'free' && !k.aware, ['nave']); run.release(); }
+  *shows(k) { const { run } = this, { hero, ui } = this.ctx; run.hold(); run.lines.known.add('chevalier'); yield* shows(run, 'vision', { art: 'nave', boss: 'chevalier' }, () => hero.alive && hero.phase === 'free' && !k.aware, ['nave']); run.release(); }
 }
