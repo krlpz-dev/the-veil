@@ -272,6 +272,19 @@ const CSS = `
 .veil .menu6 .acc6 button:not(.google){min-height:42px;padding:0 14px}
 .veil .faces6 .on6{border-radius:50%;box-shadow:0 0 0 1.5px #cfc6ae}
 .veil.flat .sleeper .ink{font-size:17px}
+.veil .marks8{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
+.veil .marks8>.dots{pointer-events:none}
+.veil .mark8{position:absolute;padding:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.veil .mark8 .dots{flex:none}
+.veil .heart8 .word{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:center}
+.veil .head8{position:absolute;text-align:center;color:#8ba497}
+.veil .head8>.word{display:flex;justify-content:center}
+.veil .head8 .bank8 .ink{margin:2px 0 0;line-height:1.1;color:#cfc6ae}
+.veil .turn8{position:absolute;top:-4px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;color:#cfc6ae;padding:0}
+.veil .about8{justify-content:center}
+.veil .about8 .dim{color:#7f8c82;font-size:16.5px}
+.veil .about8 .word{margin:0 auto}
+.veil .marks8 .plate3.off{opacity:.45}
 .veil .grace{position:absolute;padding:3px;box-sizing:border-box;color:#7f8c82;touch-action:manipulation;border:1px solid rgba(97,124,113,calc(var(--k,0)*.32));display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 .veil .grace.had{border-color:#cfc6ae;color:#cfc6ae}
 .veil .grace .price{font-family:Veil12,VeilText,serif;font-size:18px;line-height:18px;height:18px;opacity:var(--k,0)}

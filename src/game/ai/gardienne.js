@@ -12,7 +12,7 @@ const SAYS = [                                                                  
   { at: [['mow', 'back', 'fell'], ['back', 'mow'], ['fell', 'back']], far: [['run', 'back']], near: [['palm', 'rake'], ['rake', 'palm', 'back']] },
   { at: [['mow', 'back', 'mow', 'fell'], ['back', 'fell', 'mow'], ['fell', 'mow', 'back'], ['mow', 'mow', 'back']], far: [['run', 'mow', 'fell'], ['run', 'back', 'mow']], near: [['rake', 'palm', 'rake'], ['palm', 'back', 'fell']] },
 ];
-const KEEPS = 0.55, OPENS = 1.5, NEXT = [0.84, 0.76, 0.7], HOLDS = 0.3, REACH = 5.2;        // what her skin keeps of a blow; seconds she is open; how much sooner the next blow of a phrase comes; how often the last one waits a little; metres after which nobody is there any more to hear the end of it
+const KEEPS = 0.75, OPENS = 1.5, NEXT = [0.84, 0.76, 0.7], HOLDS = 0.3, REACH = 5.2;        // what her skin keeps of a blow; seconds she is open; how much sooner the next blow of a phrase comes; how often the last one waits a little; metres after which nobody is there any more to hear the end of it
 export class Gardienne extends Brain {
   constructor(e) { super(e); this.home = 'stalk'; this.mood = 1; this.patience = 1; this.said = []; this.runs = 3; this.falls = 0; this.close = 0; this.last = ''; this.lies(1); }
   lies(k) { const c = this.e.body.crawl; if (c) c.rest = k; }

@@ -83,7 +83,8 @@ import { shown } from '../data/signs.js';
 import { wakes } from './lady.js';
 import { Strokes } from './strokes.js';
 import { Tether } from './tether.js';
-import { SURVIVORS, asleep } from '../data/survivors.js';
+import { FIRST, SURVIVORS, asleep } from '../data/survivors.js';
+import { ranks } from './stigmata.js';
 import { SPELLS } from '../data/spells.js';
 import { belongings } from './start.js';
 import { Tally } from './tally.js';
@@ -190,7 +191,7 @@ export class Run {
     const { ctx, g } = this, { hero } = ctx;
     if (this.state !== 'ready' || (ctx.ui.party && !ctx.ui.party.through(this))) return;
     if (this.day && this.hidden && !this.told && !this.back) { this.told = true; this.becomes(whoOf(this.day)); this.counts(); }
-    if (this.tells && this.hidden && !this.told && !this.fell) { this.told = this.telling = true; this.co.run(this.before()); return; }
+    if (this.tells && this.hidden && !this.told) { this.told = this.telling = true; this.co.run(this.before()); return; }
     if (this.telling) return;
     const { back } = this; this.state = 'place'; this.playing = !this.hidden; this.started = g.time;
     if (!back) { if (!this.day) g.remember(ctx.kit.meta.startRun); this.walked(); ctx.bus.emit('life', {}); } this.writes();
@@ -202,10 +203,10 @@ export class Run {
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
   *before() {
-    const { heard, offers, graces, ctx: { ui } } = this, says = (n, sure) => graces.says(n, sure); this.heard = true; if (!offers) says(0, true); yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some) : null;
+    const { heard, offers, graces, ctx: { ui } } = this, says = (n, sure) => graces.says(n, sure); this.heard = true; if (!offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some) : null;
     // Then the White Lady, for the one he has chosen. Whoever has been asked to come takes no more than the one who has begun.
     const { limit } = graces, none = !offers || (limit?.sure && !limit.n && !offers.oaths.length), deal = none ? null : yield ui.wishes({ ...offers, limit: () => graces.limit, leads: graces.leads, told: (n) => says(n, false) }); says(costs(deal?.graces || []), true);
-    if (who || deal) this.becomes(who?.id, deal?.sworn, deal?.graces); this.telling = false; this.open();
+    if (who || deal || this.ctx.profile) this.becomes(who?.id, deal?.sworn, deal?.graces); this.telling = false; this.open();
   }
   // What there is of it so far is written down as he goes: whoever leaves it has had his try.
   counts(won = false, over = won) { const { ctx: { profile, ui } } = this; if (!this.day || !profile) return; profile.tries(this.day, { m: this.tally.walked, n: this.kills, p: this.node?.place, won }); profile.save(); ui.roads?.tells(this.day, { m: this.tally.walked, n: this.kills, over }); }
@@ -221,8 +222,9 @@ export class Run {
   // He is that one, from his first breath on. Nothing of it is left when he dies.
   becomes(id, sworn = [], graces = []) {
     this.graces.takes(graces); this.oaths.swears(sworn);
-    const { ctx } = this, { growth, hero, relics, magic, profile } = ctx; growth.who = SURVIVORS[id]?.gives || SURVIVORS[id]?.arm ? id : null; growth.count(); hero.light = relics.maxLight; const { self } = growth; if (self.look) { hero.look = somebodyElse(hero.look, id, self.look); if (hero.body) hero.dons(); } this.marks.packs(); for (const k of self.knows || []) magic.learn(k);
+    const { ctx } = this, { growth, hero, relics, magic, profile } = ctx; growth.who = SURVIVORS[id]?.gives || SURVIVORS[id]?.arm ? id : null; growth.bears(this.day || this.tried ? {} : ranks(profile, growth.who || FIRST)); this.boons.luck = Math.max(this.boons.luck, growth.m.luck); hero.light = relics.maxLight; const { self } = growth; if (self.look) { hero.look = somebodyElse(hero.look, id, self.look); if (hero.body) hero.dons(); } this.marks.packs(); this.marks.betters(); for (const k of self.knows || []) magic.learn(k);
     if (growth.self.spell) { const r = makeRng(hash(this.seed, 89, this.salt || 0)), all = Object.keys(SPELLS), had = all.filter((k) => profile?.knows('spells.' + k)); magic.learn(r.pick(had.length ? had : all)); ctx.mind.rests(); }
+    if (growth.stigma('second')) { const r = makeRng(hash(this.seed, 97, this.salt || 0)), free = Object.keys(SPELLS).filter((k) => !magic.knows(k)), had = free.filter((k) => profile?.knows('spells.' + k)); magic.learn(r.pick(had.length ? had : free)); ctx.mind.rests(); }
     this.graces.gives(); this.door.his = his(this); this.door.theirs = theirs(this);
   }
   // He was hidden. He comes out, and then he is ours.
