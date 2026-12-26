@@ -128,7 +128,7 @@ export const MORE_RELICS = {
   affiloir: { on: 'belt', weight: 0, gives: { dmg: 1.06 }, worth: 8 },
   glacial: { on: 'hand', weight: 0, void: 1.2 },
   masque: { on: 'brow', weight: 0, void: 1, iron: ['mask'] },
-  masque_noir: { on: 'brow', weight: 1, guard: { head: 0.4 }, lasts: 80, iron: ['mask'], alone: true },
+  masque_noir: { on: 'brow', weight: 1, guard: { head: 0.4 }, lasts: 80, iron: ['mask_black'], alone: true, own: true },
   braise: { on: 'throat', weight: 0, void: 1 },
   profondeurs: { on: 'belt', weight: 0, void: 1 },
   clef: { on: 'belt', weight: 0, void: 1 },
