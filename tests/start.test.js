@@ -99,6 +99,15 @@ test('from further away he walks there first, and gives up when something is in 
   let done = 0; hero.auto = { x: hero.x + 60, z: hero.z, speed: 1.6, done: () => { done++; } }; const t = await wait(g, 30, () => !hero.auto); assert.ok(!hero.auto && t < 15, 'he does not push against the edge of the world for ever'); assert.equal(done, 1); assert.ok(awake(g)); g.dispose();
 });
 
+test('where many have fallen there is less and less on each of them, except for his wounds when he has nothing left', () => {
+  const g = begin('camp', 3), { things } = g.ctx, N = 1500, bare = () => { for (const p in things.at) if (things.at[p]?.kind === 'item') things.at[p] = null; };
+  const of = (who, dug) => { let item = 0, other = 0; for (let i = 0; i < N; i++) { g.run.offered.clear(); const t = pocket(g.run, who, dug); if (t?.kind === 'item') item++; else if (t && !t.coins) other++; } return [item / N, other / N]; };
+  bare(); things.accept(thing('herbs')); things.accept(thing('bandage')); const was = of('frais', null), first = of('frais', 0), sixth = of('frais', 5);
+  assert.ok(first[1] < was[1] * 0.85 && sixth[1] < was[1] * 0.2, `${was} ${first} ${sixth}`); assert.ok(sixth[0] < was[0] * 0.2, 'he has enough for his wounds');
+  bare(); assert.ok(of('frais', 5)[0] > was[0] * 1.5, 'he has nothing left for them'); assert.deepEqual(pocket(g.run, 'moignon', 9), { kind: 'item', id: 'bandage' });
+  things.accept(thing('herbs')); things.accept(thing('bandage')); const great = of('abomination', 0)[1], late = of('abomination', 8)[1]; assert.ok(great > 0.55 && late < great * 0.7 && late > great * 0.25, `${great} ${late}`); g.dispose();
+});
+
 test('the pockets of the dead: often a few coins, rarely more, and nothing twice that is one of a kind', () => {
   const g = begin('camp', 3), r = {}, one = {}; for (let i = 0; i < 1500; i++) { const got = pocket(g.run, 'frais'); const k = !got ? 'none' : got.coins ? 'coins' : got.kind; r[k] = (r[k] || 0) + 1; if (got?.coins) assert.ok(got.coins >= 1 && got.coins <= 9); if (got?.kind === 'trinket') { assert.ok(!one[got.id], got.id + ' twice'); one[got.id] = 1; } }
   assert.ok(r.coins > 650 && r.none > 120 && r.item > 280 && r.item < 480 && r.piece > 60 && r.piece < 160, JSON.stringify(r)); g.ctx.things.accept(thing('campfire')); for (let i = 0; i < 300; i++) assert.notEqual(pocket(g.run, 'frais')?.kind, 'piece', 'he has a fire already'); assert.ok(Object.keys(one).length >= 8); g.dispose();

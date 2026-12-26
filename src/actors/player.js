@@ -3,7 +3,8 @@ import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf, lastsOf, makeOf } from '
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
 import { UP, gets } from '../anim/floor.js';
-import { SLIP, along, lostTo, slipOf } from './slip.js';
+import { SLIP, along, looks, lostTo, slipOf } from './slip.js';
+import { takePass } from '../anim/pass.js';
 import { outline } from '../game/outline.js';
 import { BARE, MOST, WEARY, covered, guardOf, ironOf, metalOf, sameWear } from '../data/wear.js';
 import { forged } from '../anim/assets.js';
@@ -245,7 +246,7 @@ export class Player {
     this.breathe(dt); if (this.eased > 0) this.eased -= dt; if (this.cures.length) this.mend(dt); if (this.floor) { this.lies(dt); return; } if (this.using) this.consume(dt); if (this.casting) this.conjure(dt);
     if (this.want || this.waiting) this.serve(dt);
     this.watch(); if (this.foe) this.manner.near(dt);
-    this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= (this.slip ? SLIP.safe : DODGE.safe1));
+    this.iframe = this.safe > 0 || (this.phase === 'dodge' && !(this.slip && !this.slip.shade) && this.dodgeT >= DODGE.safe0 && this.dodgeT <= (this.slip ? SLIP.safe : DODGE.safe1));
     if (this.loading) this.hold();
     this.peace(dt);
     this.bearing();
@@ -452,19 +453,19 @@ export class Player {
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null;
     this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.manner.aside(); this.spend(s ? dear : step); if (s) this.breathT = Math.max(this.breathT, SLIP.holds);
     this.perfect = false; this.seen = null; this.around = f; this.dodgeYaw = f ? yawOf(f.x - this.x, f.z - this.z) : this.yaw;
-    this.dodgeWay = s && !s.shade ? (s.turn > 0 ? 'step_r' : 'step_l') : wayOf(wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw));
-    this.setPhase('dodge'); takeStep(this.body.anim, this.dodgeWay);
+    this.dodgeWay = wayOf(wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw));
+    this.setPhase('dodge'); if (!s || s.shade || !takePass(this.body.anim, s.side, s.long, s.dur)) takeStep(this.body.anim, this.dodgeWay);
     this.ctx.relics?.onDodge();
     this.ctx.bus.emit('dodge', { hero: this, perfect: false, attacker: null });
     if (s) { f.loses?.(...lostTo(s.shade)); if (s.shade) this.shade = { s, t: 0, goes: false, there: false }; this.ctx.bus.emit('slip', { hero: this, target: f, shade: s.shade, what: 'goes' }); }
   }
   // How long this step takes.
-  get long() { return this.slip && !this.slip.shade ? SLIP.dur : DODGE.dur; }
+  get long() { return this.slip && !this.slip.shade ? this.slip.dur : DODGE.dur; }
   // He sinks into the black where he stands, and it lets him out behind the other one. What stays where he was is only his outline (gfx/fx/blacker.js).
   shades(dt) {
     const c = this.shade, { s } = c, { bus, magic } = this.ctx, b = this.body; c.t += dt;
     if (!c.there && c.t >= SLIP.sinks) {
-      c.there = c.goes = true; const { e } = s, now = slipOf(this, e.x - this.x, e.z - this.z), q = now?.e === e ? now : s, from = { x: this.x, z: this.z }; along(q, SLIP.dur, SPOT); const work = outline(this, from);
+      c.there = c.goes = true; const { e } = s, now = slipOf(this, e.x - this.x, e.z - this.z), q = now?.e === e ? now : s, from = { x: this.x, z: this.z }; SPOT.x = e.x + q.to.x; SPOT.z = e.z + q.to.z; const work = outline(this, from);
       this.place(SPOT.x, SPOT.z, yawOf(e.x - SPOT.x, e.z - SPOT.z)); c.goes = false; this.slip = s; this.foe = e; this.dodgeYaw = this.yaw; magic?.running.push(work); bus.emit('slip', { hero: this, target: e, shade: true, what: 'there', work });
     }
     const k = c.there ? 1 - clamp((c.t - SLIP.sinks) / (SLIP.clears - SLIP.sinks)) : clamp(c.t / SLIP.sinks); b.veil?.(0.95 * smooth(k)); if (c.there && k <= 0) this.whole();
@@ -568,7 +569,8 @@ export class Player {
       else if (this.loading && s.mag > 0.2) this.yaw = turnTowards(this.yaw, yawOf(s.x, s.z), AIM * 0.6 * dt);
       else if (this.aimYaw !== null) this.yaw = turnTowards(this.yaw, this.aimYaw, AIM * dt);
       if (this.loading && (!t || !t.alive)) this.target = this.aim();
-    } else if (p === 'dodge') { const f = this.around; if (f && f.alive) this.dodgeYaw = yawOf(f.x - this.x, f.z - this.z); this.yaw = turnTowards(this.yaw, this.dodgeYaw, 20 * dt); }
+    } else if (p === 'dodge' && this.slip && !this.slip.shade) this.yaw = turnTowards(this.yaw, looks(this.slip, this.dodgeT), 30 * dt);
+    else if (p === 'dodge') { const f = this.around; if (f && f.alive) this.dodgeYaw = yawOf(f.x - this.x, f.z - this.z); this.yaw = turnTowards(this.yaw, this.dodgeYaw, 20 * dt); }
     else if (p === 'parry') this.yaw = turnTowards(this.yaw, this.guardYaw, 34 * dt);
     else if (p === 'cast') { const c = this.casting, t = c?.target; if (c && !c.sent) this.yaw = turnTowards(this.yaw, t?.alive ? yawOf(t.x - this.x, t.z - this.z) : c.yaw, AIM * dt); }
     else if (p === 'free') {
