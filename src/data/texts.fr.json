@@ -2109,7 +2109,7 @@
     "kills": "Victimes",
     "parries": "Coups parés",
     "coins": "Pièces",
-    "glow": "Lueurs gardées"
+    "glow": "Vestiges gardés"
   },
   "WEAPONS": {
     "epee": {
@@ -6210,8 +6210,8 @@
       "line": "Partez avec {n} points de grâces."
     },
     "glow_500": {
-      "name": "Porteur de lueurs",
-      "line": "Rapportez {n} lueurs."
+      "name": "Porteur de vestiges",
+      "line": "Rapportez {n} vestiges."
     },
     "daily_1": {
       "name": "Le chemin de tous",
@@ -7360,6 +7360,133 @@
     "opened": "Survivant réveillé",
     "woke": "Réveillé le {date}"
   },
+  "STIGMATA": {
+    "title": "Stigmates",
+    "bank": "{n} vestiges",
+    "bank1": "{n} vestige",
+    "level": "Niveau {n}",
+    "raise": "Graver pour {n} vestiges",
+    "touch": "Touchez une marque pour la lire.",
+    "first": "Mourez une première fois pour rapporter des vestiges.",
+    "far": "Gravez d’abord une marque voisine.",
+    "dear": "Il vous manque {n} vestiges.",
+    "full": "Cette marque est complète.",
+    "next": "Ensuite : {line}",
+    "clear": "Tout effacer",
+    "clears": "Effacer toutes les marques de ce survivant ? Les {n} vestiges vous reviennent.",
+    "yes": "Effacer",
+    "no": "Garder",
+    "marks": {
+      "force": {
+        "name": "Force",
+        "line": "{n} % de dégâts en plus."
+      },
+      "poigne": {
+        "name": "Poigne",
+        "line": "Vos coups chargés sont prêts {n} % plus vite."
+      },
+      "carrure": {
+        "name": "Carrure",
+        "line": "Vous portez plus de choses avant que le poids vous ralentisse."
+      },
+      "main": {
+        "name": "Doigté",
+        "line": "Vos coups partent {n} % plus vite."
+      },
+      "esquive": {
+        "name": "Pied léger",
+        "line": "Le pas de côté coûte {n} % de souffle en moins."
+      },
+      "garde": {
+        "name": "Garde",
+        "line": "Vous avez {n} % de temps en plus pour parer."
+      },
+      "poumons": {
+        "name": "Poitrine",
+        "line": "Tout coûte {n} % de souffle en moins."
+      },
+      "reprise": {
+        "name": "Reprise",
+        "line": "Votre souffle revient {n} % plus vite."
+      },
+      "fond": {
+        "name": "Dernier souffle",
+        "line": "Vous restez {n} % moins longtemps à bout de souffle."
+      },
+      "vie": {
+        "name": "Vigueur",
+        "line": "{n} % de vie en plus."
+      },
+      "cuir": {
+        "name": "Cuir",
+        "line": "Les blessures vous enlèvent {n} % de vie en moins."
+      },
+      "baume": {
+        "name": "Baume",
+        "line": "Les soins vous rendent {n} % de vie en plus."
+      },
+      "cierge": {
+        "name": "Cierge",
+        "line": "Les ennemis tués vous rendent {n} % de vie en plus."
+      },
+      "ombre": {
+        "name": "Ombre",
+        "line": "Les ennemis vous voient de {n} % moins loin."
+      },
+      "surprise": {
+        "name": "Surprise",
+        "line": "{n} % de dégâts en plus contre ceux qui ne vous ont pas vu."
+      },
+      "flair": {
+        "name": "Flair",
+        "line": "Vous repérez les cachettes {n} % plus loin."
+      },
+      "encre": {
+        "name": "Encre noire",
+        "line": "Votre magie est {n} % plus forte."
+      },
+      "rappel": {
+        "name": "Rappel",
+        "line": "Vos sorts sont prêts {n} % plus tôt."
+      },
+      "moelle": {
+        "name": "Moelle",
+        "line": "Les os noirs sont {n} % plus forts."
+      },
+      "bourse": {
+        "name": "Bourse",
+        "line": "Vous trouvez {n} % de pièces en plus."
+      },
+      "vestiges": {
+        "name": "Mémoire des morts",
+        "line": "Vous rapportez {n} % de vestiges en plus."
+      },
+      "chance": {
+        "name": "Chance",
+        "line": "Les cartes rares et les bonnes trouvailles sont plus fréquentes."
+      },
+      "aubaine": {
+        "name": "Aubaine",
+        "line": [
+          "Votre premier coffre contient une arme de plus, De métier au moins.",
+          "Votre premier coffre contient une arme de plus, De maître."
+        ]
+      },
+      "fortune": {
+        "name": "Faire avec",
+        "line": "Les armes de fortune font {n} % de dégâts en plus."
+      },
+      "gisant": {
+        "name": "Faire le mort",
+        "line": "Une fois par partie, un coup mortel vous laisse en vie, et les ennemis vous croient mort pendant 5 secondes."
+      },
+      "memoire": {
+        "name": "Mémoire des routes",
+        "line": "Chaque partie commence par le choix d’une carte."
+      }
+    },
+    "then": "Ensuite : {n} %."
+  },
   "OATHS": {
     "refuses": "Votre serment vous l’interdit.",
     "kept": "Tenu le {date}",
@@ -7407,22 +7534,22 @@
   },
   "GRACES": {
     "title": "Grâces",
-    "glow": "{n} lueurs",
-    "glow1": "{n} lueur",
+    "glow": "{n} vestiges",
+    "glow1": "{n} vestige",
     "leave": "Partir",
     "bare": "Partir sans grâce",
     "asks": "Jurez {n} serment de plus",
     "asks_n": "Jurez {n} serments de plus",
     "touch": "Touchez une grâce pour la demander.",
-    "dear": "Il vous manque {n} lueurs.",
+    "dear": "Il vous manque {n} vestiges.",
     "roof": "Tuez le Chevalier Corrompu pour demander plus.",
     "full": "La jauge est pleine.",
     "clash": "Votre serment l’interdit.",
-    "first": "Les boss rapportent le plus de lueurs.",
+    "first": "Les boss rapportent le plus de vestiges.",
     "had": "Demandée le {date}",
     "seen": "La Dame blanche peut vous l’accorder.",
     "waits": "Après : {what}",
-    "gain": "Lueurs sur la route : + {n} %",
+    "gain": "Vestiges sur la route : + {n} %",
     "opens": {
       "pas": "atteindre le niveau 5",
       "corps": "reprendre un héritage",
@@ -7483,12 +7610,12 @@
       "line": "Une seule fois, vous vous relevez au lieu de mourir."
     },
     "against": "« {name} » l’interdit.",
-    "leads": "Les autres pourront demander autant de lueurs que vous.",
-    "limit": "Jusqu’à {n} lueurs, comme {who}",
+    "leads": "Les autres pourront demander autant de vestiges que vous.",
+    "limit": "Jusqu’à {n} vestiges, comme {who}",
     "none": "{who} part sans grâce",
     "mulls": "{who} choisit ses grâces",
-    "mulls_n": "{who} choisit encore, {n} lueurs",
-    "over": "{n} lueurs de trop, retirez une grâce",
+    "mulls_n": "{who} choisit encore, {n} vestiges",
+    "over": "{n} vestiges de trop, retirez une grâce",
     "beyond": "Vous dépasseriez le total de {who}."
   },
   "DAILY": {

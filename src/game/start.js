@@ -42,4 +42,6 @@ export function better(rng, items) {
   const had = new Set(items.map((t) => t.id)), arm = Object.fromEntries(Object.entries(ARMS).filter(([id]) => !had.has(id) && WEAPONS[id])), wear = ON.filter((p) => !items.some((t) => t.kind === 'wear' && GEAR[t.id].on === p && GEAR[t.id].worth > 1)).flatMap((p) => Object.keys(wears(p, 2)));
   if (wear.length && rng.chance(items.some(poor) ? 0.4 : 0.62)) return thing(rng.pick(wear)); const id = draw(rng, arm); return thing(id, 0, made(rng, id, 1, 2));
 }
+// One more weapon, that somebody has made: `least` of 1..3 at the worst.
+export function spare(rng, items, least) { const id = draw(rng, Object.fromEntries(Object.entries(ARMS).filter(([k]) => !items.some((t) => t.id === k)))); return thing(id, 0, made(rng, id, 1, least)); }
 export const purse = (rng, most = 9) => 2 + Math.floor(rng.next() ** 1.7 * (most - 1));

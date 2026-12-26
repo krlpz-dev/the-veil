@@ -22,9 +22,9 @@ export const ALL = Object.keys(SURVIVORS).filter((id) => { const o = SURVIVORS[i
 // Is he among them? p: the profile. How far along: [so far, how much it takes].
 export const wakes = (p, id) => { const o = SURVIVORS[id].opens; return !o || (o.deed ? p.has(o.deed) : p.knows(o.page)); };
 export const near = (p, id) => { const o = SURVIVORS[id].opens; return !o ? [1, 1] : o.deed ? p.along(o.deed) : [p.knows(o.page) ? 1 : 0, 1]; };
-// The three who are there tonight. Whoever has never been anybody's comes first. n: how many places there are.
+// The three who are there tonight. The one whose marks have been raised last is always there (src/game/stigmata.js), then whoever has never been anybody's. n: how many places there are.
 export const THREE = 3;
 export function asleep(p, rng, n = THREE) {
-  const all = rng.shuffle(ALL.filter((id) => wakes(p, id))), fresh = all.filter((id) => id !== FIRST && !p.sum('who.' + id)), out = [...fresh.slice(0, 1), ...all.filter((id) => id !== fresh[0])].slice(0, n);
+  const all = rng.shuffle(ALL.filter((id) => wakes(p, id))), fresh = all.filter((id) => id !== FIRST && !p.sum('who.' + id)), at = (id) => p.top('up_at.' + id), his = all.filter(at).sort((a, b) => at(b) - at(a)).slice(0, 1), first = [...new Set([...his, ...fresh.slice(0, 1)])], out = [...first, ...all.filter((id) => !first.includes(id))].slice(0, n);
   return rng.shuffle(out);
 }

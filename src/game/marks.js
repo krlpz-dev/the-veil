@@ -1,7 +1,7 @@
 import { yawOf, clamp } from '../core/mathx.js';
 import { offer, take } from './loot.js';
 import { given, hidden, mail, pocket } from './pockets.js';
-import { belongings, better, luck, outfit, outfits, purse, remedy, used } from './start.js';
+import { belongings, better, luck, outfit, outfits, purse, remedy, spare, used } from './start.js';
 import { growing, timber, wooden } from './nooks.js';
 import { made } from '../data/rank.js';
 import { WEAPONS, lastsOf, makeOf } from '../data/weapons.js';
@@ -84,6 +84,8 @@ export class Marks {
     const { run, ctx: { growth, hero, kit } } = this, { self, who } = growth, had = who && belongings(makeRng(hash(run.seed, 911, run.salt || 0)), who); if (!had || !this.first) return;
     this.first.items = had.filter((t) => !oaths.forbids(t)); if (self.coins) this.first.coins = self.coins; kit.clothes?.({ ...hero.look, ...Object.fromEntries(had.filter((t) => t.kind === 'wear').map((t) => [this.on(t), t.id])) })?.catch?.(() => {});
   }
+  // Whoever bears the mark for it finds one more weapon in there (src/data/stigmata.js).
+  betters() { const { run, first, ctx: { growth } } = this, t = growth.stigma('aubaine'); if (t && first?.items.length) first.items = [...first.items, spare(makeRng(hash(run.seed, 919, run.salt || 0)), first.items, t.made)].filter((q) => !run.oaths.forbids(q)); }
   on(t) { return ON.find((p) => this.ctx.things.fits(t)[0] === p); }
   // It is shut, and one of them has something that could open it (meets.js). What is in it is only known when it opens.
   locked(at) { const c = this.add('chest', at); c.id = at.id; c.flip = at.flip; c.uid = 'lock'; c.lock = true; c.items = []; c.coins = 0; c.sprite = this.ctx.stage.sprite?.(at.id, at.x, at.z, { flip: at.flip }) || null; }
@@ -206,7 +208,7 @@ export class Marks {
       if (m.falls) { m.falls = false; m.body = null; this.shows(m); this.ctx.audio.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 2.1 }); stage.fx.dust({ x: m.x, y: 0.03, z: m.z }, 0.2, 2); }
       const d = Math.hypot(hero.x - m.x, hero.z - m.z);
       if ((m.kind !== 'page' || m.low) && m.kind !== 'fire' && m.kind !== 'trader' && m.kind !== 'meet' && m.kind !== 'bell' && m.kind !== 'crown' && m.kind !== 'candle' && m.kind !== 'duel' && m.kind !== 'rope' && m.kind !== 'moor' && m.kind !== 'winch' && this.run.playing) {
-        const r = (m.far || SEES[m.kind] || FAR) * (m.kind === 'stash' || m.far === SEES.stash ? (this.ctx.growth?.self.finds || 1) * this.run.graces.more('noir', 'finds') : 1); stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)), m.kind === 'chest' || m.kind === 'loot');
+        const r = (m.far || SEES[m.kind] || FAR) * (m.kind === 'stash' || m.far === SEES.stash ? (this.ctx.growth?.self.finds || 1) * (this.ctx.growth?.m.finds ?? 1) * this.run.graces.more('noir', 'finds') : 1); stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)), m.kind === 'chest' || m.kind === 'loot');
       }
       if (d > reach(m) + 1.1) m.away = true; if (m.asked && !(BACK.has(m.kind) && this.returns(m, d, busy, dt))) continue;        // he has seen what is there: a finger opens it again, or he comes back and stands over it
       const calm = (HASTE.has(m.kind) || m.hot ? !this.ctx.enemies.some((e) => e.alive && e.aware && e.d < 2) : !busy) && hero.alive && hero.phase === 'free' && m.away && d < reach(m) && (hero.speed < 0.3 || hero.steer.mag < 0.5);
@@ -293,7 +295,7 @@ export class Marks {
   // Coins go into his purse by themselves. A thing comes up from where it was, and he decides.
   *gives(got, p) {
     if (!got) return; const { ui, stage, things } = this.ctx;
-    if (got.coins) { things.earn(got.coins); ui.coins?.(got.coins, stage.toScreen({ x: p.x, y: 0.3, z: p.z })); return; } yield* this.offers([got], p);
+    if (got.coins) { const n = Math.round(got.coins * (this.ctx.growth?.m.coins ?? 1)); things.earn(n); ui.coins?.(n, stage.toScreen({ x: p.x, y: 0.3, z: p.z })); return; } yield* this.offers([got], p);
   }
   // All of them wait in the air until he has decided, and the world waits too, except where nobody has found him yet. kept(t), left(t): what becomes of each. What he throws away lies at his feet, unless somebody says otherwise.
   *offers(items, p, { kept = null, left = (t) => this.left([t]) } = {}) {

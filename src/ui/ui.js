@@ -31,6 +31,7 @@ import { grace } from './grace.js';
 import { hint } from './hint.js';
 import { graces } from './graces.js';
 import { menu } from './menu.js';
+import { stigmata } from './stigmata.js';
 import { mirrors } from '../data/hands.js';
 import { LEVELS, LOUD } from '../game/meta.js';
 import { persona } from './persona.js';
@@ -105,6 +106,8 @@ export class UI {
   persona(o) { return this.guard(persona(this, o), false); }
   // How he wants it: menu.js.
   menu(o) { return this.guard(menu(this, o), null); }
+  // The marks each survivor keeps, over the first screen or the last one (stigmata.js).
+  stigmata(o) { return this.guard(stigmata(this, o), null); }
   // What he asks of the White Lady before he leaves, and what he swears for it: graces.js.
   wishes(o) { return this.guard(graces(this, o), null); }
   take(o) { return this.guard(take(this, o), null); }
