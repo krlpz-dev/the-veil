@@ -252,9 +252,10 @@ const CSS = `
 .veil .menu6{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
 .veil .menu6 .him6{position:absolute;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0}
 .veil .menu6 .him6 .word{margin:0 auto}
-.veil .menu6 .him6 .pen6{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#0c0d0d;box-shadow:0 0 0 1px #617c71}
+.veil .menu6 .him6 .pen6{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#0c0d0d}
+.veil .menu6 .him6 .pencil{display:block;line-height:0;color:#cfc6ae;pointer-events:none}
 .veil .menu6 .him6 .called6{position:relative;display:block}
-.veil .menu6 .him6 .called6>canvas{position:absolute;left:100%;top:50%;margin-left:4px;transform:translateY(-50%)}
+.veil .menu6 .him6 .called6>.pencil{position:absolute;left:100%;top:50%;margin-left:6px;transform:translateY(-50%)}
 .veil .menu6 .row6{position:absolute;display:flex;align-items:center;justify-content:space-between}
 .veil .menu6 .row6+.row6{border-top:1px solid #1f2b29}
 .veil .menu6 .pair6{display:flex;align-items:center;gap:4px}
