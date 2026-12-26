@@ -1,8 +1,10 @@
 import { DEAD_ARMS } from '../actors/enemy.js';
+import { lostTo } from '../actors/slip.js';
 import { ALONE } from '../data/crowd.js';
 import { far, wantsOf } from '../data/wants.js';
 import { PARTY } from '../data/texts.js';
 import { SPELLS } from '../data/spells.js';
+import { outline } from '../game/outline.js';
 import { STAYS, WORKS } from '../game/works.js';
 import { WEAPONS } from '../data/weapons.js';
 import { hash, makeRng } from '../core/rng.js';
@@ -29,7 +31,7 @@ export class Net {
   // say(what, seat), show(bytes): to the others who are playing. clock: seconds.
   constructor(game, { seat, say, show, clock = () => performance.now() / 1000, delay = DELAY }) {
     this.game = game; this.ctx = game.ctx; this.seat = seat; this.send = say; this.show = show; this.clock = clock; this.delay = delay; this.now = clock(); this.life = 0; this.epoch = 0; this.next = 0; this.allies = []; this.later = []; this.births = []; this.packet = new Packet(); this.tick = 0; this.owed = 0; this.count = 0; this.wait = 0; this.asked = 0; this.minds = 0; this.dress = '';
-    const on = (n, f) => this.ctx.bus.on(n, f.bind(this)); this.off = [on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('kill', this.kill), on('cast', this.cast), on('hurt', this.hurt), on('power', this.power), on('shed', this.shed), on('wreck', this.wreck), on('clash', this.bore)]; this.ctx.net = this; this.scene = new Show(this);
+    const on = (n, f) => this.ctx.bus.on(n, f.bind(this)); this.off = [on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('kill', this.kill), on('cast', this.cast), on('hurt', this.hurt), on('power', this.power), on('slip', this.slip), on('shed', this.shed), on('wreck', this.wreck), on('clash', this.bore)]; this.ctx.net = this; this.scene = new Show(this);
   }
   dispose() { this.scene.drops(); for (const f of this.off) f(); for (const a of this.allies) a.dispose(); this.allies.length = 0; if (this.ctx.net === this) this.ctx.net = null; for (const e of this.ctx.enemies) if (e.strings) this.take(e); }
 
@@ -210,6 +212,12 @@ export class Net {
   whistle(a) { const j = this.game.juice, d = WEAPONS[a.weapon], h = this.ctx.hero; if (Math.hypot(a.x - h.x, a.z - h.z) < 12) j.play(d?.swing || 'swing_light', j.at(a.x, a.z, { gain: 0.5 })); }
   power({ hero, id }) { if (hero === this.ctx.hero) this.say('power', { i: id }); }
   on_power({ i }, a) { const h = this.ctx.hero; if (a.here && Math.hypot(a.x - h.x, a.z - h.z) < 14) this.ctx.bus.emit('power', { hero: a, id: i }); }
+  // He has gone behind somebody. Whoever moves that one has to know, and the others see what he leaves where he was.
+  slip({ hero, target, shade, what }) { if (hero === this.ctx.hero && what === 'goes' && this.busy) this.say('slip', { n: target.nid || 0, b: shade ? 1 : 0 }); }
+  on_slip({ n, b }, a) {
+    const { bus, magic, hero } = this.ctx, e = this.find(n); e?.loses(...lostTo(!!b)); if (!a.here || Math.hypot(a.x - hero.x, a.z - hero.z) > 14) return; bus.emit('slip', { hero: a, target: e, shade: !!b, what: 'goes' });
+    if (b) { a.dark = Math.max(a.dark, 0.4); const work = outline(a); magic.running.push(work); bus.emit('slip', { hero: a, target: e, shade: true, what: 'there', work }); }
+  }
   // Black magic is seen by everybody. What it does is done by whoever called it.
   cast({ hero, id, what, call }) { if (hero !== this.ctx.hero || !['begin', 'broken', 'sent'].includes(what)) return; this.say('cast', { i: id, w: what, y: hero.yaw, c: { wind: call?.wind, power: call?.power, ...(call?.stays && { stays: true }) }, n: call?.target?.nid || 0, o: call?.at ? [+call.at.x.toFixed(2), +call.at.z.toFixed(2)] : 0 }); }
   // n: whom it is for, o: where on the ground. What stays in the place acts here too, on those this phone moves; for the rest his own phone does it, and here it is only seen.

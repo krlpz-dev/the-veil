@@ -3,6 +3,8 @@ import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf, lastsOf, makeOf } from '
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
 import { UP, gets } from '../anim/floor.js';
+import { SLIP, along, lostTo, slipOf } from './slip.js';
+import { outline } from '../game/outline.js';
 import { BARE, MOST, WEARY, covered, guardOf, ironOf, sameWear } from '../data/wear.js';
 import { forged } from '../anim/assets.js';
 import { ITEMS } from '../data/items.js';
@@ -37,7 +39,7 @@ const WORN = 4, BREAKS = 0.32, FAR = 1.1, HOLDS = 0.24;              // it can b
 const BUSY = new Set(['line', 'strike', 'load', 'use', 'cast', 'parry', 'dodge']);
 export class Player {
   constructor(ctx) {
-    this.ctx = ctx;
+    this.ctx = ctx; this.slip = this.shade = null;                               // whom he is going round (slip.js); the black he goes through on his way, when he does
     this.team = 'hero'; this.type = 'hero'; this.radius = 0.3; this.poise = 0; this.hp = this.maxHp = 1;
     this.x = this.z = this.yaw = this.vx = this.vz = 0;
     this.wounds = { total: 0, seg: {} };
@@ -55,6 +57,7 @@ export class Player {
   }
 
   revive() {
+    this.slip = null; this.whole();
     this.light = 1; this.alive = true; this.phase = 'free'; this.iframe = false; this.loading = false; this.held = false; this.unseen = 0; this.cloak = null; this.brand = null; this.mire = 1;
     this.want = null; this.wantT = 0; this.wantX = this.wantZ = 0; this.waiting = 0; this.floor = null;
     this.second = null; this.side = 0; this.sideT = 0; this.lx = this.ly = 0; this.dodgeT = 0; this.restT = 0; this.parryT = 0; this.open = 0;
@@ -92,7 +95,7 @@ export class Player {
   frees() { if (this.phase === 'free' && !this.foe && !this.threatNear(PEACE.near)) { this.armed = false; this.calm = PEACE.wait; } }
   // Nothing has begun yet: it sleeps.
   asleep() { this.armed = false; this.first = true; this.calm = PEACE.wait; this.body?.sheath?.sleep(); }
-  place(x, z, yaw) { this.skewer = null; if (this.floor) { this.floor = null; this.body?.upright?.(); this.setPhase('free'); } if (this.snapped) this.letGo(); this.body?.tidy?.(); this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = this.ran = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
+  place(x, z, yaw) { this.slip = null; if (!this.shade?.goes) this.whole(); this.skewer = null; if (this.floor) { this.floor = null; this.body?.upright?.(); this.setPhase('free'); } if (this.snapped) this.letGo(); this.body?.tidy?.(); this.foe = null; this.x = x; this.z = z; this.yaw = yaw; this.vx = this.vz = this.kx = this.kz = this.ran = 0; const b = this.body; if (b) { b.x = x; b.z = z; b.y = 0; b.yaw = yaw; } }
 
   // ---- commands -----------------------------------------------------------------------------------------------------
   // Events of src/core/input.js. y > 0 is up the screen, that is -z.
@@ -148,7 +151,7 @@ export class Player {
     const p = this.phase, a = this.act;
     if (p === 'free') return true;
     if (p === 'recover') return a.move ? a.pt >= a.move.rest : this.open <= 0;
-    return p === 'dodge' && this.dodgeT >= DODGE.dur * 0.78;                   // the end of a dodge flows into the blow
+    return p === 'dodge' && (this.slip?.shade ? this.dodgeT > SLIP.sinks + 0.06 : this.dodgeT >= this.long * 0.78);                   // the end of a dodge flows into the blow
   }
   canDodge() {
     const p = this.phase, a = this.act; if (this.restT > 0) return false;
@@ -156,7 +159,7 @@ export class Player {
   }
   canParry() {
     const p = this.phase, a = this.act;
-    return p === 'free' || (p === 'cast' && this.casting?.sent) || (p === 'recover' && (!a.move || a.pt >= a.move.rest * 0.2)) || (p === 'wind' && (this.loading || a.t < a.move.wind * 0.85)) || (p === 'dodge' && this.dodgeT > 0.26) || (p === 'stagger' && this.stagger < 0.06);
+    return p === 'free' || (p === 'cast' && this.casting?.sent) || (p === 'recover' && (!a.move || a.pt >= a.move.rest * 0.2)) || (p === 'wind' && (this.loading || a.t < a.move.wind * 0.85)) || (p === 'dodge' && this.dodgeT > this.long - 0.06) || (p === 'stagger' && this.stagger < 0.06);
   }
 
   canUse() { return this.phase === 'free' || (this.phase === 'recover' && this.canStrike()); }
@@ -233,7 +236,8 @@ export class Player {
     if (this.locked > 0) this.locked -= dt;
     if (this.phase === 'free' && this.sideT > 0) { this.sideT -= dt; if (this.sideT <= 0) this.side = 0; }
     if (this.phase === 'stagger') { this.stagger -= dt; if (this.stagger <= 0) this.setPhase('free'); }
-    if (this.phase === 'dodge') { this.dodgeT += dt; if (this.dodgeT >= DODGE.dur) { this.restT = DODGE.rest; this.setPhase('free'); } } else if (this.restT > 0) this.restT -= dt;
+    if (this.phase === 'dodge') { this.dodgeT += dt; if (this.dodgeT >= this.long) { this.slip = null; this.restT = DODGE.rest; this.setPhase('free'); } } else if (this.restT > 0) this.restT -= dt;
+    if (this.shade) this.shades(dt);
     if (this.phase === 'parry') { this.parryT += dt; if (this.parryT > this.window) { this.open = PARRY.open; this.setPhase('recover'); } }
     else if (this.open > 0) { this.open -= dt; if (this.open <= 0 && this.phase === 'recover' && !a.move) this.setPhase('free'); }
     if (this.skewer && (this.skewer.t -= dt) <= 0) { this.skewer.rag.loosen(); this.skewer = null; }
@@ -241,7 +245,7 @@ export class Player {
     this.breathe(dt); if (this.eased > 0) this.eased -= dt; if (this.cures.length) this.mend(dt); if (this.floor) { this.lies(dt); return; } if (this.using) this.consume(dt); if (this.casting) this.conjure(dt);
     if (this.want || this.waiting) this.serve(dt);
     this.watch(); if (this.foe) this.manner.near(dt);
-    this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= DODGE.safe1);
+    this.iframe = this.safe > 0 || (this.phase === 'dodge' && this.dodgeT >= DODGE.safe0 && this.dodgeT <= (this.slip ? SLIP.safe : DODGE.safe1));
     if (this.loading) this.hold();
     this.peace(dt);
     this.bearing();
@@ -442,16 +446,31 @@ export class Player {
   // ---- the quick step -----------------------------------------------------------------------------------------------
   // Where the thumb was thrown, eyes on them. Sideways it goes round them, so that they stay within reach of the answer.
   dodge(x, z) {
-    let l = Math.hypot(x, z); const f = this.foe || this.threatNear(DODGE.near);
+    let l = Math.hypot(x, z);
     if (l < 0.2) { const s = this.steer; if (s.mag > 0.15) { x = s.x; z = s.z; } else { x = -Math.sin(this.yaw); z = -Math.cos(this.yaw); } l = Math.hypot(x, z) || 1; }
+    const s = (this.slip = slipOf(this, x, z)), f = s ? s.e : this.foe || this.threatNear(DODGE.near);
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null;
-    this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.manner.aside(); this.spend(BREATH.dodge * (this.ctx.growth?.aside ?? 1) * this.burden);
+    this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.manner.aside(); this.spend(BREATH.dodge * (this.ctx.growth?.aside ?? 1) * this.burden * (s ? SLIP.price : 1));
     this.perfect = false; this.seen = null; this.around = f; this.dodgeYaw = f ? yawOf(f.x - this.x, f.z - this.z) : this.yaw;
-    this.dodgeWay = wayOf(wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw));
+    this.dodgeWay = s && !s.shade ? (s.turn > 0 ? 'step_r' : 'step_l') : wayOf(wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw));
     this.setPhase('dodge'); takeStep(this.body.anim, this.dodgeWay);
     this.ctx.relics?.onDodge();
     this.ctx.bus.emit('dodge', { hero: this, perfect: false, attacker: null });
+    if (s) { f.loses?.(...lostTo(s.shade)); if (s.shade) this.shade = { s, t: 0, goes: false, there: false }; this.ctx.bus.emit('slip', { hero: this, target: f, shade: s.shade, what: 'goes' }); }
   }
+  // How long this step takes.
+  get long() { return this.slip && !this.slip.shade ? SLIP.dur : DODGE.dur; }
+  // He sinks into the black where he stands, and it lets him out behind the other one. What stays where he was is only his outline (gfx/fx/blacker.js).
+  shades(dt) {
+    const c = this.shade, { s } = c, { bus, magic } = this.ctx, b = this.body; c.t += dt;
+    if (!c.there && c.t >= SLIP.sinks) {
+      c.there = c.goes = true; const { e } = s, now = slipOf(this, e.x - this.x, e.z - this.z), q = now?.e === e ? now : s, from = { x: this.x, z: this.z }; along(q, SLIP.dur, SPOT); const work = outline(this, from);
+      this.place(SPOT.x, SPOT.z, yawOf(e.x - SPOT.x, e.z - SPOT.z)); c.goes = false; this.slip = s; this.foe = e; this.dodgeYaw = this.yaw; magic?.running.push(work); bus.emit('slip', { hero: this, target: e, shade: true, what: 'there', work });
+    }
+    const k = c.there ? 1 - clamp((c.t - SLIP.sinks) / (SLIP.clears - SLIP.sinks)) : clamp(c.t / SLIP.sinks); b.veil?.(0.95 * smooth(k)); if (c.there && k <= 0) this.whole();
+  }
+  // Nothing black is left on him.
+  whole() { if (!this.shade) return; this.shade = null; this.body?.veil?.(0); }
   // A blow has just gone through where you were.
   // Something he wears takes this one (relics.js). back: from where it comes.
   spares(back) { return !!this.ctx.relics?.spares(back); }
@@ -584,10 +603,12 @@ export class Player {
     let vx = this.vx, vz = this.vz;
     if (p === 'dodge') {
       const v = pace(this.dodgeT), f = this.around;
-      if (f && f.alive && (this.dodgeWay === 'step_l' || this.dodgeWay === 'step_r')) {                     // round them: what brings him closer or further fades away
+      if (this.slip) {
+        if (this.slip.shade || !(dt > 0)) vx = vz = 0; else { along(this.slip, this.dodgeT, SPOT); vx = (SPOT.x - this.x) / dt; vz = (SPOT.z - this.z) / dt; }
+      } else if (f && f.alive && (this.dodgeWay === 'step_l' || this.dodgeWay === 'step_r')) {                     // round them: what brings him closer or further fades away
         const rx = f.x - this.x, rz = f.z - this.z, r = Math.hypot(rx, rz) || 1, c = (this.dx * rx + this.dz * rz) / r, e = c * Math.min(1, 9 * dt); this.dx -= rx / r * e; this.dz -= rz / r * e; const l = Math.hypot(this.dx, this.dz) || 1; this.dx /= l; this.dz /= l;
       }
-      vx = this.dx * v; vz = this.dz * v;
+      if (!this.slip) { vx = this.dx * v; vz = this.dz * v; }
     } else {
       const ex = gx - vx, ez = gz - vz, e = Math.hypot(ex, ez), faster = gx * gx + gz * gz > vx * vx + vz * vz;
       const lim = (p === 'wind' && !this.loading ? 34 : p === 'hit' ? 60 : faster || runs ? up : down) * dt;

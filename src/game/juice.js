@@ -30,7 +30,7 @@ export class Juice {
     this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
-      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('torn', this.torn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('shed', this.shed), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge),
+      on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('torn', this.torn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('shed', this.shed), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge), on('slip', this.slip),
       on('charged', this.charged), on('foot', this.foot), on('land', this.land), on('slide', this.slide), on('sleep', this.sleep), on('clear', this.clear), on('burn', this.burn), on('first', this.firsts), on('heat', this.heat), on('relic', this.relic), on('nail', this.nail), on('grab', this.grab), on('sews', this.sews), on('scrape', this.scrape), on('sheath', this.sheath), on('bump', this.bump), on('learn', this.learn), on('notch', this.notch), on('level', this.level), on('power', this.power), on('mood', this.mood),
     ];
   }
@@ -330,6 +330,14 @@ export class Juice {
     if (perfect || hero !== this.ctx.hero) return;
     this.play('dodge', { gain: 0.7 });
     this.ctx.stage.fx.dust(V.set(hero.x, 0.05, hero.z), 0.35, 5);
+  }
+
+  // He is behind them: a run one hardly hears, or nothing at all and an outline that comes apart.
+  slip({ hero: h, shade, what, work }) {
+    const { stage } = this.ctx, mine = h === this.ctx.hero, o = this.at(h.x, h.z);
+    if (what === 'there') { stage.fx.black?.add(work); LATER.step(this, { h, o, mine, work }); return; }
+    if (shade) { this.ctx.audio.stuff?.('cloth', { dur: 0.18, gain: 0.35, rate: 0.7, ...o }); return; }
+    this.play('swing_light', { ...o, gain: 0.45, rate: 0.72 }); this.ctx.audio.stuff?.('cloth', { dur: 0.3, gain: 0.4, rate: 1.25, ...o }); stage.fx.dust(V.set(h.x, 0.05, h.z), 0.5, 8); if (mine) this.buzz(12);
   }
 
   // Something lethal went through where he was. Time belongs to him for an instant.

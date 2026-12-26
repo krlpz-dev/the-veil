@@ -3,7 +3,7 @@ import { HINT_KEYS } from './meta.js';
 import { QUICK } from './things.js';
 
 // The very first steps, with a light hand. Each hint is given once in a lifetime and leaves as soon as the thumb has understood:
-// walk, draw, draw back, stop a blow, get away, let the weapon weigh. Later: what is in the corner, what the dead have on them, what they had in their hands, how a wound is taken care of, how what a page has taught is called, what can be done with the black that comes out of the ground, that one can sit down by a fire, and that he can run.
+// walk, draw, draw back, stop a blow, get away, let the weapon weigh. Later: what is in the corner, what the dead have on them, what they had in their hands, how a wound is taken care of, how what a page has taught is called, what can be done with the black that comes out of the ground, that one can sit down by a fire, that he can run, and that with a dagger he can go behind them.
 const CLOSE = 3.3, NOW = 0.15, SLOW = 0.045;      // metres; seconds before it touches when time begins to wait; what is left of time meanwhile
 const LATER = ['use', 'search', 'tool', 'wound', 'rift', 'fire', 'run'];          // what is only said when nobody is near
 
@@ -19,12 +19,13 @@ export class First {
     this.end();
     if (HINT_KEYS.every((k) => this.has(k))) return;
     const { bus, hero } = this.ctx;
-    this.walked = 0; this.lx = hero.x; this.lz = hero.z; this.kills = 0; this.wait = 0; this.waits = { parry: 0, swipe: 0, use: 0, search: 0, tool: 0, wound: 0, cast: 0, rift: 0, fire: 0, run: 0 }; this.quiet = 0; this.asked = new WeakSet(); this.said = {}; this.active = true;
+    this.walked = 0; this.lx = hero.x; this.lz = hero.z; this.kills = 0; this.wait = 0; this.waits = { parry: 0, swipe: 0, use: 0, search: 0, tool: 0, wound: 0, cast: 0, rift: 0, fire: 0, run: 0, slip: 0 }; this.quiet = 0; this.asked = new WeakSet(); this.said = {}; this.active = true;
     this.off = [
       bus.on('phase', ({ who, phase }) => { if (who === hero && phase === 'wind' && !hero.loading) this.blow(hero.act); }),
       bus.on('guard', () => { this.go('parry'); }),
       bus.on('parry', () => { this.done('parry'); }),
       bus.on('dodge', (e) => { if (e.hero === hero && !e.perfect) { this.go('swipe'); this.done('swipe'); } }),
+      bus.on('slip', (e) => { if (e.hero === hero) this.done('slip'); }),
       bus.on('hurt', () => this.go()),
       bus.on('kill', (e) => { if (e.attacker === hero) this.kills++; }),
       bus.on('use', () => this.done('use')), bus.on('search', () => this.done('search')), bus.on('pick', () => this.done('tool')), bus.on('healed', () => this.done('wound')), bus.on('cast', (e) => { if (e.hero === hero && e.what === 'begin') this.done('cast'); }),
@@ -67,6 +68,7 @@ export class First {
     if (!this.has('back')) { if (near < CLOSE && !this.now && !this.said.back) { this.said.back = true; this.show('back', 4); } }
     if (!this.has('hold') && this.has('parry') && this.kills >= 3 && !this.now && !this.said.hold && near < 6) { this.said.hold = true; this.show('hold', 5); }
     if (!this.has('cast') && !this.now && this.waits.cast < 3 && near > 2 && near < 7 && this.said.cast !== this.run.step && this.answers) { this.said.cast = this.run.step; this.waits.cast++; this.show('cast', 5); }
+    if (!this.has('slip') && this.has('swipe') && !this.now && this.waits.slip < 3 && this.said.slip !== this.run.step && hero.weaponDef?.class === 'dagger' && hero.foe && near < CLOSE) { this.said.slip = this.run.step; this.waits.slip++; this.show('slip', 5); }
     this.calm(real, near);
   }
   // Something would come if he called.

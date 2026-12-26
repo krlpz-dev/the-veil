@@ -14,7 +14,7 @@ import { KEPT } from './bodies.js';
 
 export const KEY = 'the-veil';
 export const VERSION = 1;
-export const HINT_KEYS = ['move', 'trace', 'back', 'parry', 'swipe', 'hold', 'use', 'search', 'tool', 'wound', 'cast', 'rift', 'fire', 'run'];                          // what the hand has to learn. The first saves knew other words: only the first one still means the same thing
+export const HINT_KEYS = ['move', 'trace', 'back', 'parry', 'swipe', 'hold', 'use', 'search', 'tool', 'wound', 'cast', 'rift', 'fire', 'run', 'slip'];                          // what the hand has to learn. The first saves knew other words: only the first one still means the same thing
 
 export const LOUD = 10, LEVELS = ['loud', 'music'];          // how loud it can be, and what has a level of its own
 export function freshMeta() {
