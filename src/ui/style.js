@@ -273,7 +273,16 @@ const CSS = `
 .veil .faces6 .on6{border-radius:50%;box-shadow:0 0 0 1.5px #cfc6ae}
 .veil.flat .sleeper .ink{font-size:17px}
 .veil .marks8{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
-.veil .marks8>.dots{pointer-events:none}
+.veil .room8,.veil .page8,.veil .company8{position:absolute;inset:0;overflow:hidden}
+.veil .page8{pointer-events:none}
+.veil .steles8{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.veil .page8>.dots{pointer-events:none}
+.veil .page8 button{pointer-events:auto}
+.veil .page8.shut8 button{pointer-events:none}
+.veil .turns8{position:absolute;height:0}
+.veil .one8{position:absolute;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#cfc6ae;touch-action:manipulation}
+.veil .marks8 .bank8 .ink{text-shadow:none}
+.veil .one8 .word{display:flex;justify-content:center;pointer-events:none}
 .veil .mark8{position:absolute;padding:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .veil .mark8 .dots{flex:none}
 .veil .heart8 .word{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:center}
