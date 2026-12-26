@@ -4,6 +4,7 @@ import { any, known } from '../data/avatars.js';
 import { Avatar } from './avatar.js';
 import { plate } from './closer.js';
 import { official } from './gate.js';
+import { pencil } from './icons.js';
 import { persona } from './persona.js';
 import { Word } from './word.js';
 
@@ -32,8 +33,10 @@ async function lays(ui, host, spoken, turned) {
   // ---- where everything is
   const foot = safe.b + (flat ? 12 : tight ? 14 : 28), half = flat ? ui.vw * 0.4 : ui.vw, wide = Math.min(flat ? ui.vw - half - safe.r - 26 : ui.vw - 44, 400), x = flat ? half + (ui.vw - safe.r - half - wide) / 2 : (ui.vw - wide) / 2, size = flat ? Math.min(112, ui.vh * 0.28) : tight ? 96 : 128;
   // ---- himself
-  const face = new Avatar(ui, size), name = nameable(profile.p.name), him = make('button', 'him6', `left:${flat ? safe.l : 0}px;width:${flat ? half - safe.l : ui.vw}px;top:${safe.t + (flat ? 22 : tight ? 16 : 44)}px`), called = word(name || texts.PERSONA.name, tight || flat ? 30 : 36, name ? 1.15 : 0.6); him.type = 'button'; him.setAttribute('aria-label', T.me); him.append(face.el, called.el); el.append(him); face.shows(known(profile.p.face) || (profile.p.face = any(profile)));
-  const knows = async () => { if (busy || !open) return; busy = true; const ok = await persona(ui, { host: el, back: true }); busy = false; if (ok || other) ends('again'); }; him.onlit = (on) => { face.set(1, on ? 1.25 : 1); called.set(1, on ? 1.6 : name ? 1.15 : 0.6); }; ui.tap(him, knows);
+  const face = new Avatar(ui, size), name = nameable(profile.p.name), him = make('button', 'him6', `left:${flat ? safe.l : 0}px;width:${flat ? half - safe.l : ui.vw}px;top:${safe.t + (flat ? 22 : tight ? 16 : 44)}px`), wrote = (px) => word(name || texts.PERSONA.name, px, name ? 1.15 : 0.6), room = (flat ? half - safe.l : ui.vw) - 68; let px = tight || flat ? 30 : 36, called = wrote(px); while (called.sheet.w * called.sheet.dot > room && px > 14) called = wrote((px -= 2)); him.type = 'button'; him.setAttribute('aria-label', T.me); el.append(him);
+  const pens = [pencil(), pencil()], drawn = (gain) => { for (const p of pens) p.set(gain); }, round = make('i', 'pen6'), beside = make('span', 'called6'), at = size / 2 + (size / 2 - 14) * Math.SQRT1_2 + (face.wide - size) / 2; round.style.left = round.style.top = `${at}px`; round.append(pens[0].canvas); face.el.append(round); beside.append(called.el, pens[1].canvas); him.append(face.el, beside); drawn(1);          // both can be changed: a pencil in his picture, one after his name, which stays in the middle
+  face.shows(known(profile.p.face) || (profile.p.face = any(profile)));
+  const knows = async () => { if (busy || !open) return; busy = true; const ok = await persona(ui, { host: el, back: true }); busy = false; if (ok || other) ends('again'); }; him.onlit = (on) => { face.set(1, on ? 1.25 : 1); called.set(1, on ? 1.6 : name ? 1.15 : 0.6); drawn(on ? 1.4 : 1); }; ui.tap(him, knows);
   // ---- the rows
   const rows = [], row = (label, what) => rows.push([label, what]), pair = (list, is, takes) => { const box = make('div', 'pair6'), all = list.map(([id, text]) => { const b = make('button'), w = word(text, 23); b.type = 'button'; b.setAttribute('aria-label', text); b.append(w.el); b.onlit = (on) => w.set(1, on ? 1.6 : id === is() ? LIT : DIM); ui.tap(b, () => { if (id === is()) return; takes(id); show(); }); box.append(b); return [id, b]; }), show = () => { for (const [id, b] of all) { b.onlit(false); b.setAttribute('aria-pressed', String(id === is())); } }; show(); return box; };
   const bars = [], bar = (label, key) => { const b = level(ui, label, Math.min(190, wide * 0.52), () => (ui.settings.sound ? ui.settings[key] : 0), (v) => { if (!ui.settings.sound) ui.setSetting('sound', true); ui.setSetting(key, v); for (const q of bars) q.show(); if (key === 'loud') ui.sound('ui_tick', { gain: 0.9 }); }); bars.push(b); row(label, b.el); };
