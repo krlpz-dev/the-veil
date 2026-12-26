@@ -131,10 +131,14 @@ export const SCENES = {
 };
 
 // The roofs: [half width, half depth], from where one comes in to where one goes down again, and boards from one to the next. marks.roofs { tops, boards: [{ x, z, w, h }], chest, down }
+const EDGE = 0.95;                                                                             // from the middle of a board to the corner of a roof, metres
 function roofs(d, F) {
   d.abyss = true; const { r, b, W } = d, z0 = d.entry.z + 1.2, z1 = b.minZ + 3.2, n = 5, tops = [], boards = [], step = (z0 - z1) / n; F.cut(slab(0, (b.minZ + b.maxZ) / 2, W, d.L), 0.1);
   for (let i = 0; i < n; i++) { const z = z0 - step * (i + 0.5), q = d.at(d.uAt(z)); tops.push({ x: r2(q.x), z: r2(z), w: r2(i % 4 ? r.range(2.6, 3.1) : 2.4), h: r2(step / 2 - (i % 4 ? 0.95 : 0.7)) }); }
-  for (let i = 1; i < n; i++) { const a = tops[i - 1], c = tops[i], za = a.z - a.h, zc = c.z + c.h, z = (za + zc) / 2, x = d.at(d.uAt(z)).x; boards.push({ x: r2(x), z: r2(z), w: 0.85, h: r2((za - zc) / 2 + 0.3) }); }
+  for (let i = 1; i < n; i++) { const a = tops[i - 1], c = tops[i], far = a.w + c.w - EDGE * 2 - 0.1; c.x = r2(clamp(c.x, a.x - far, a.x + far)); }          // no roof is so far to the side that no board can reach it
+  const low = tops[n - 1], ends = [low.x - low.w, low.x + low.w, ...d.exits.flatMap((e) => [e.x - 1.4, e.x + 1.4])], l0 = Math.min(...ends), l1 = Math.max(...ends); low.x = r2((l0 + l1) / 2); low.w = r2((l1 - l0) / 2);          // the last one reaches every way down
+  for (let i = 1; i < n; i++) { const a = tops[i - 1], c = tops[i], za = a.z - a.h, zc = c.z + c.h, z = (za + zc) / 2, x0 = Math.max(a.x - a.w, c.x - c.w) + EDGE, x1 = Math.min(a.x + a.w, c.x + c.w) - EDGE, x = clamp(d.at(d.uAt(z)).x, x0, x1);          // both of its ends lie on a roof
+    boards.push({ x: r2(x), z: r2(z), w: 0.85, h: r2((za - zc) / 2 + 0.3) }); }
   for (const t of tops) F.add(slab(t.x, t.z, t.w, t.h, 0, 0.3), 0.08); F.add(slab(d.entry.x, d.entry.z, 1.6, 1.8, 0, 0.3), 0.1); for (const e of d.exits) F.add(slab(e.x, (e.z + z1) / 2 - 0.4, 1.4, 2.4, 0, 0.3), 0.1);
   // What one can walk on as long as the boards hold, and then without the first of them, without the first two...
   const floors = boards.map((_, k) => { const G = Object.assign(d.field(), { d: F.d.slice() }); for (const p of boards.slice(k)) G.add(slab(p.x, p.z, p.w, p.h + 0.7), 0.02); const from = tops[k], l = G.outlines(1.2), main = l.find((q) => q.area > 0 && inPoly(from.x, from.z, q.ring)); return [main, ...l.filter((q) => q.area < 0 && inPoly(q.ring[0][0], q.ring[0][1], main.ring))].map((q) => simplify(q.ring, 0.04, true).map((v) => [r2(v[0]), r2(v[1])])); });
