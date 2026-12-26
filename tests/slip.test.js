@@ -20,17 +20,19 @@ function meets(weapon, { d = 1.9, type = 'frais', solids = [], mind = true, x = 
 }
 const up = { type: 'dodge', x: 0, y: 1 };
 
-test('a plain dagger: he runs round it, without being in it, and it still looks where he was', () => {
-  const { g, h, e } = meets('dague'), said = [], off = bus.on('slip', (m) => said.push(m.what)), yaw = e.yaw; let near = 9, most = 0, x = h.x, z = h.z; const was = h.breath; h.command(up); g.frame(DT);
-  assert.equal(h.phase, 'dodge'); assert.ok(h.slip && !h.slip.shade); assert.ok(Math.abs(was - h.breath - BREATH.dodge * SLIP.price) < 0.02, 'it costs a lot more');
-  run(g, SLIP.dur, () => { near = Math.min(near, dist(h, e)); most = Math.max(most, Math.hypot(h.x - x, h.z - z)); x = h.x; z = h.z; }); off();
-  assert.deepEqual(said, ['goes']); assert.ok(behind(h, e) > 2.7, 'behind it: ' + behind(h, e)); assert.ok(near > e.radius + h.radius - 0.02, 'round it: ' + near); assert.ok(most < 0.55, 'he can be seen on the way: ' + most); assert.ok(Math.abs(wrap(e.yaw - yaw)) < 0.25);
-  assert.ok(Math.abs(wrap(h.yaw - Math.atan2(e.x - h.x, e.z - h.z))) < 0.5, 'and he looks at it'); g.dispose();
+test('a plain dagger: straight ahead, low past its side, and up in its back, and it still looks where he was', () => {
+  for (const d of [1.1, 1.9, 2.9]) {
+    const { g, h, e } = meets('dague', { d, mind: false }), said = [], off = bus.on('slip', (m) => said.push(m.what)), yaw = e.yaw; let near = 9, most = 0, wide = 0, low = 9, at = 0, x = h.x, z = h.z, turned = 0; const was = h.breath; h.command(up); g.frame(DT); const { dur } = h.slip;
+    assert.equal(h.phase, 'dodge'); assert.ok(h.slip && !h.slip.shade); assert.ok(Math.abs(was - h.breath - BREATH.dodge * SLIP.price) < 0.02, 'it costs a lot more'); assert.ok(dur > 0.4 && dur < 0.66);
+    run(g, dur + DT, () => { near = Math.min(near, dist(h, e)); most = Math.max(most, Math.hypot(h.x - x, h.z - z)); wide = Math.max(wide, Math.abs(h.x - e.x)); x = h.x; z = h.z; if (h.body.pos[1] < low) { low = h.body.pos[1]; at = Math.abs(h.z - e.z); } if (h.z > e.z) turned = Math.max(turned, Math.abs(wrap(h.yaw - Math.PI))); }); off();
+    assert.deepEqual(said, ['goes']); assert.ok(behind(h, e) > 2.4, 'behind it: ' + behind(h, e)); assert.ok(near > e.radius + h.radius - 0.02, 'past it: ' + near); assert.ok(wide < e.radius + h.radius + 0.08, 'no wider than he must: ' + wide); assert.ok(most < 0.3, 'he can be seen on the way: ' + most);
+    assert.ok(low < 0.55 && at < 0.8, `low beside it: ${low} ${at}`); assert.ok(turned < 0.75, 'he looks where he goes: ' + turned); assert.ok(Math.abs(wrap(e.yaw - yaw)) < 0.05); assert.ok(Math.abs(wrap(h.yaw - Math.atan2(e.x - h.x, e.z - h.z))) < 0.3, 'and then he looks at it'); run(g, 0.4); assert.ok(h.body.pos[1] > 0.8, 'on his feet'); g.dispose();
+  }
 });
 
 test('the blow that follows is a true one, with each of them', () => {
   for (const w of ['dague', 'stylet', 'coutelas', 'echarde']) {
-    const { g, h, e } = meets(w), hits = [], off = bus.on('hit', (m) => { if (m.attacker === h) hits.push(m.result); }); h.command(up); run(g, w === 'echarde' ? 0.17 : 0.31); h.command({ type: 'strike' }); run(g, 0.5); off(); assert.ok(hits.length, w + ' touches'); assert.ok(hits[0].truth, w + ': ' + JSON.stringify(hits[0])); assert.ok(e.hp < 9); g.dispose();
+    const { g, h, e } = meets(w), hits = [], off = bus.on('hit', (m) => { if (m.attacker === h) hits.push(m.result); }); h.command(up); run(g, w === 'echarde' ? 0.17 : 0.4); h.command({ type: 'strike' }); run(g, 0.6); off(); assert.ok(hits.length, w + ' touches'); assert.ok(hits[0].truth, w + ': ' + JSON.stringify(hits[0])); assert.ok(e.hp < 9); g.dispose();
   }
 });
 
@@ -40,8 +42,11 @@ test('a dagger of the Void: he is not anywhere in between, and nothing black sta
   run(g, 0.7); assert.equal(h.shade, null); assert.ok(!h.body.dusk); assert.equal(h.phase, 'free'); assert.ok(!g.ctx.magic.running.length); g.dispose();
 });
 
-test('nothing touches him on the way', () => {
-  for (const w of ['dague', 'echarde']) { const { g, h } = meets(w, { mind: false }); h.command(up); let safe = 0; run(g, 0.36, () => { if (h.iframe) safe += DT; }); assert.ok(safe > (w === 'dague' ? 0.27 : 0.3) && safe < 0.4, w + ' ' + safe); g.dispose(); }
+test('with a plain one a blow that goes where he is finds him; with one of the Void nothing does', () => {
+  for (const w of ['dague', 'echarde']) { const { g, h } = meets(w, { mind: false }); run(g, 0.4); h.command(up); let safe = 0; run(g, 0.36, () => { if (h.iframe) safe += DT; }); assert.ok(w === 'dague' ? safe === 0 : safe > 0.3 && safe < 0.4, w + ' ' + safe); g.dispose(); }
+  // It has begun to strike when he goes: sooner or later.
+  const hurt = (w) => { let n = 0, tries = 0; for (const name of ['claw', 'claw2']) for (let wait = 0; wait < 0.75; wait += 0.05) { const { g, h, e } = meets(w, { mind: false, d: 1.5 }); run(g, 0.4); if (!e.attack(name, { free: true })) { g.dispose(); continue; } let hit = 0; const off = bus.on('hurt', () => { if (h.light < 1) hit = 1; }); run(g, wait); if (!hit) { h.command(up); g.frame(DT); if (h.slip) { tries++; run(g, w === 'dague' ? h.slip.dur : 0.3); n += hit; } } off(); g.dispose(); } assert.ok(tries > 8, 'he has tried: ' + tries); return n / tries; };
+  const plain = hurt('dague'), dark = hurt('echarde'); assert.ok(plain > 0.05 && plain < 0.95, 'only where the blow goes: ' + plain); assert.equal(dark, 0);
 });
 
 test('it is only a quick step with another weapon, from too far, to the side, or when he is behind it already', () => {
@@ -67,7 +72,7 @@ test('a wall behind it: he stops beside it, or does not go', () => {
 });
 
 test('the great ones turn round sooner', () => {
-  const left = (type) => { const { g, h, e } = meets('dague', { type, mind: false }); h.command(up); g.frame(DT); const s = e.lost; g.dispose(); return s; }; const a = left('frais'), b = left('abomination'); assert.ok(b < a && b > SLIP.dur, `${a} ${b}`);
+  const left = (type) => { const { g, h, e } = meets('dague', { type, mind: false }); h.command(up); g.frame(DT); const s = e.lost; g.dispose(); return s; }; const a = left('frais'), b = left('abomination'); assert.ok(b < a && b > SLIP.way, `${a} ${b}`);
 });
 
 test('it is told once, to whoever holds a dagger, and leaves when he has done it', () => {
