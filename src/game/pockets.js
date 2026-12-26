@@ -57,6 +57,18 @@ const HAS = {
 };
 // What each level of luck changes: how much of the empty pockets is left, how much more often there is something good, coins that are always there.
 const JEWELS = ['bague', 'alliance', 'chevaliere', 'argent', 'cuivre', 'medaille', 'collier', 'torque', 'diademe'], LUCKY = { none: 0.55, good: 0.6, coins: 1 }, FEW = 4, SMALL = ['kindling', 'flint'];
+// So many dead, and each of them had something: he spent his time bending down. A thing on one of them is less frequent than what HAS says, and even less with each one he has already gone through in the same place; what is no longer there is a few coins, or nothing.
+//   LESS    how often there is still something, on the first of them       AGAIN  what is left of that after each of the others, down to LEAST
+//   GREAT   the great ones keep all that they had, unless they come after many others; ALONE: what these have is part of what happens there
+//   NEEDS   how often there is something for his wounds, on any of them, when he has nothing left for them, or only one thing: the way is as hard as before, and he must still be able to walk it
+const LESS = 0.65, AGAIN = 0.6, LEAST = 0.06, TO_COINS = 0.5, NEEDS = [2.6, 1.3], THINGS = ['trinket', 'item', 'good', 'dry', 'bone', 'jewel', 'page'];
+const GREAT = new Set(['colosse', 'abomination', 'geant', 'longues', 'gueule', 'maudit', 'voile']), SLOWLY = 0.85, HALF = 0.4, ALONE = new Set(['doyen', 'bourreau', 'chevalier', 'seigneur', 'many', 'hanged', 'walled', 'moignon']);
+const cures = (things) => Object.values(things.at).filter((t) => t?.kind === 'item').length;
+function thins(w, who, dug, things) {
+  if (ALONE.has(who)) return; const k = GREAT.has(who) ? Math.max(HALF, SLOWLY ** dug) : LESS * Math.max(LEAST, AGAIN ** dug), care = NEEDS[cures(things)] ?? k; let gone = 0;
+  for (const what of THINGS) if (w[what]) { const q = what === 'item' ? care : k; gone += w[what] * (1 - q); w[what] *= q; }
+  w.coins = Math.max(0, (w.coins || 0) + gone * TO_COINS); w.none = Math.max(0, (w.none || 0) + gone * (1 - TO_COINS));
+}
 // How often a garment comes out of the Void, and how much more often everything does on whoever has become one of them.
 const BLACK = 0.12, THEIRS = 4;
 // How often what was worth nothing was an empty vial, for whoever has none.
@@ -89,11 +101,11 @@ export function hidden(run) {
   const { things } = run.ctx, of = (rng) => { const l = JEWELS.filter((id) => !run.offered.has(id) && (run.shared || !things.has(id))), two = rng.shuffle(l).slice(0, 2); for (const id of two) run.offered.add(id); return { coins: GOLD[0] + Math.floor(rng.next() * GOLD[1]), items: [...offer(run, 1, { weapon: 9, dark: 3 }), ...two.map(thing)] }; }; return dealt(run, 10, of);
 }
 
-// { coins: n }, { kind, id }, { page: true }, or null. Nothing that he has no place for, except what is worth making some room.
-export function pocket(run, who) {
+// { coins: n }, { kind, id }, { page: true }, or null. Nothing that he has no place for, except what is worth making some room. dug: how many of the dead have been gone through before this one, in this place; null: it is not one of them.
+export function pocket(run, who, dug = null) {
   const { things, magic } = run.ctx, rng = run.rng, luck = Math.min(FEW, run.boons?.luck || 0), { most, least = 0, sure = null, ...w } = HAS[who] || HAS.frais, free = (t) => fits(t).some((p) => !things.at[p]), any = (all) => Object.keys(all).filter((id) => !run.offered.has(id));
   if (!magic || Object.keys(SPELLS).every((id) => magic.knows(id))) delete w.page;                   // there is nothing left to be taught
-  if (luck) { w.none *= LUCKY.none ** luck; w.good = (w.good + 2) * (1 + LUCKY.good * luck); }
+  if (dug !== null) thins(w, HAS[who] ? who : 'frais', dug, things); if (luck) { w.none *= LUCKY.none ** luck; w.good = (w.good + 2) * (1 + LUCKY.good * luck); }
   if (sure) return free(thing(sure)) ? thing(sure) : { coins: 1 + Math.floor(rng.next() * 3) };
   const dark = who === 'abomination' ? THEIRS : 1, left = (l) => l.filter((id) => !run.offered.has(id) && !things.has(id)), clothes = () => { const black = rng.chance(BLACK * dark * rarity(run.step)) ? left(DARK) : []; return black.length ? black : left(FOUND); };
   const what = draw(rng, w); let t = null;

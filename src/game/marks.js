@@ -46,10 +46,10 @@ const HASTE = new Set(['chains', 'moor', 'winch']);                             
 const BACK = new Set(['rest', 'chest', 'body']), STANDS = 0.7;                       // what he can want again, and how long he stands over it, seconds
 const TOUCHED = { loot: 0.2, stash: 0.2, chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2, bell: 1.9, crown: 0.9, candle: 0.5, duel: 0.9, heap: 1.1, rope: 1.5, purse: 0.5, chains: 0.4, moor: 0.8, winch: 0.9, quest: 0.7, leaf: 0.2 };           // what a finger can ask for, and how high its middle is
 export class Marks {
-  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.hands = new Set(); this.held = new Map(); this.out = new Map(); this.told = new Map(); }
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.hands = new Set(); this.held = new Map(); this.out = new Map(); this.told = new Map(); this.alone = 0; }
 
   enter(build, node) {
-    this.wipes(); this.list.length = 0; for (const l of [this.hands, this.held, this.out, this.told]) l.clear(); this.seat = this.first = null;
+    this.wipes(); this.list.length = 0; for (const l of [this.hands, this.held, this.out, this.told]) l.clear(); this.seat = this.first = null; this.alone = 0;
     const m = build.marks || {}, run = this.run, r = run.dice(1);
     this.laid = (build.props || []).filter((p) => PLAIN.has(p.id));
     if (m.chest) this.closed(m.chest, m.stash); if (m.grave && node.precedent) this.hoard(m.grave);
@@ -236,6 +236,8 @@ export class Marks {
   *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !e.def.beast && !this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && this.shut(p) && !this.sunk(p)) yield p; }
   // The same, with the one who only looks dead: as long as she has not moved, nothing tells her from the others but what she does with her hands.
   *quiet() { yield* this.dead(); for (const e of this.ctx.enemies) if (e.alive && e.asleep && e.spawn.feigns && !this.sunk(e.body)) yield e; }
+  // How many of them have been gone through in this place, by anybody.
+  get dug() { if (!this.run.shared) return this.alone; let n = 0; for (const k of this.out.keys()) if (/^[ep] /.test(k)) n++; return n; }
   // Nobody has been through his pockets, and nobody is doing it.
   shut(o) { const k = this.pockets(o); return !this.out.has(k) && !this.held.has(k); }
   // The black is over it (rift.js): it cannot be seen, and nobody puts his hand there to find out.
@@ -249,12 +251,14 @@ export class Marks {
       yield { l, e, at: [0, d[1] * 0.5, d[1]].map((y) => { qrot(V, 0, q, 0, 0, y, 0); return { x: p[0] + V[0], y: p[1] + V[1], z: p[2] + V[2] }; }) };
     }
   }
-  // The nearest of them, from its nearest end.
-  arm(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const a of this.arms()) { const p = this.end(a), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = a; } } return best; }
+  // The tool of a villager does not call him when he has two better things to hold. He can still take it.
+  calls({ l }) { const { hero, things } = this.ctx, good = (t) => t?.kind === 'weapon' && !WEAPONS[t.id].poor; return !WEAPONS[l.weapon].poor || !hero.weapon || !(good(things.at.held) && good(things.at.rest)); }
+  // The nearest of them, from its nearest end. calls: only those that are worth being shown.
+  arm(reach, calls = false) { const { hero } = this.ctx; let best = null, bd = reach; for (const a of this.arms()) { if (calls && !this.calls(a)) continue; const p = this.end(a), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = a; } } return best; }
   end(a) { const { hero } = this.ctx, d = (p) => Math.hypot(p.x - hero.x, p.z - hero.z); return a.at.reduce((p, q) => (d(q) < d(p) ? q : p)); }
   // Under his feet, somebody who still has his pockets shut, or the iron he was holding.
   gleam() {
-    const { stage, hero } = this.ctx, a = this.arm(HERE), best = this.under(HERE), k = (p) => 0.8 * clamp((HERE - Math.hypot(p.x - hero.x, p.z - hero.z)) / 1.4);
+    const { stage, hero } = this.ctx, a = this.arm(HERE, true), best = this.under(HERE), k = (p) => 0.8 * clamp((HERE - Math.hypot(p.x - hero.x, p.z - hero.z)) / 1.4);
     if (a) stage.fx.lure(a.l, a.at[1], k(this.end(a))); if (best) stage.fx.lure(best, best, k(best));
   }
   under(reach) { const { hero } = this.ctx; let best = null, bd = reach; for (const o of this.quiet()) { const p = this.lies(o), d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < bd) { bd = d; best = p; } } return best; }
@@ -283,7 +287,7 @@ export class Marks {
     run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); kneels(hero); audio.stuff?.('cloth', { dur: 0.55, gain: 0.32 }); stage.fx.dust({ x: p.x, y: 0.05, z: p.z }, 0.25, 2);
     if (o.husk) { yield (dt) => (t += dt) > TIPS || !still(); if (still()) { const l = Math.hypot(p.x - hero.x, p.z - hero.z) || 1, x = (p.x - hero.x) / l, z = (p.z - hero.z) / l; o.topples({ x: x * 0.5 + z * 0.6, y: 0, z: z * 0.5 - x * 0.6 }, 0.16, { x: p.x, y: 0.85, z: p.z }); } }           // she was only sitting because nobody had touched her
     yield (dt) => (t += dt) > KNEELS || !still(); if (!still()) { this.searched.delete(o); this.lets(k); hero.gaze = null; run.release(); return; }
-    const got = this.has(k) ? pocket(run, o.body ? o.spawn?.has || o.type : 'laid') : null; if (this.has(k)) this.empties(k); if (!got?.page) yield* this.gives(got, p); if (!got) run.lines.say(BODY.none, 0.9);
+    const got = this.has(k) ? pocket(run, o.body ? o.spawn?.has || o.type : 'laid', this.dug) : null; this.alone++; if (this.has(k)) this.empties(k); if (!got?.page) yield* this.gives(got, p); if (!got) run.lines.say(BODY.none, 0.9);
     rises(hero); hero.gaze = null; yield 0.08; run.release();
     if (got?.page) { const m = this.written(Object.assign(this.add('page', p), { key: null }), Math.floor(run.rng.next() * 1e9)); m.low = m.asked = true; m.away = false; yield* this.page(m); }      // it was against his skin
   }
