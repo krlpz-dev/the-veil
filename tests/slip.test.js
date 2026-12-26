@@ -22,7 +22,7 @@ const up = { type: 'dodge', x: 0, y: 1 };
 
 test('a plain dagger: he runs round it, without being in it, and it still looks where he was', () => {
   const { g, h, e } = meets('dague'), said = [], off = bus.on('slip', (m) => said.push(m.what)), yaw = e.yaw; let near = 9, most = 0, x = h.x, z = h.z; const was = h.breath; h.command(up); g.frame(DT);
-  assert.equal(h.phase, 'dodge'); assert.ok(h.slip && !h.slip.shade); assert.ok(Math.abs(was - h.breath - BREATH.dodge * SLIP.price) < 0.02, 'it costs a little more');
+  assert.equal(h.phase, 'dodge'); assert.ok(h.slip && !h.slip.shade); assert.ok(Math.abs(was - h.breath - BREATH.dodge * SLIP.price) < 0.02, 'it costs a lot more');
   run(g, SLIP.dur, () => { near = Math.min(near, dist(h, e)); most = Math.max(most, Math.hypot(h.x - x, h.z - z)); x = h.x; z = h.z; }); off();
   assert.deepEqual(said, ['goes']); assert.ok(behind(h, e) > 2.7, 'behind it: ' + behind(h, e)); assert.ok(near > e.radius + h.radius - 0.02, 'round it: ' + near); assert.ok(most < 0.55, 'he can be seen on the way: ' + most); assert.ok(Math.abs(wrap(e.yaw - yaw)) < 0.25);
   assert.ok(Math.abs(wrap(h.yaw - Math.atan2(e.x - h.x, e.z - h.z))) < 0.5, 'and he looks at it'); g.dispose();
@@ -48,6 +48,13 @@ test('it is only a quick step with another weapon, from too far, to the side, or
   const step = (o, w = 'dague', e = up, after) => { const q = meets(w, { mind: false, ...o }); after?.(q); q.h.command(e); q.g.frame(DT); assert.equal(q.h.phase, 'dodge'); const s = q.h.slip; q.g.dispose(); return s; };
   assert.ok(step({})); assert.equal(step({}, 'epee'), null); assert.equal(step({ d: 4.4 }), null); assert.ok(step({ d: 3.9 }, 'echarde')); for (const x of [-1, 1]) assert.equal(step({}, 'dague', { type: 'dodge', x, y: 0 }), null); assert.equal(step({}, 'dague', { type: 'dodge', x: 0, y: -1 }), null);
   assert.equal(step({}, 'dague', up, ({ e }) => { e.yaw = Math.PI; }), null); assert.equal(DODGE.dur, 0.32);
+});
+
+test('it takes most of his breath: without it there is only a quick step, and it comes back', () => {
+  for (const w of ['dague', 'echarde']) {
+    const { g, h, e } = meets(w, { mind: false }), again = () => { h.place(0, 0, Math.PI); h.command(up); g.frame(DT); return h.slip; }; h.command(up); g.frame(DT); assert.ok(h.slip); assert.ok(h.breath < 0.35, w + ' ' + h.breath); const left = h.breath; run(g, 1); assert.equal(h.breath, left, 'it does not come back at once'); e.lost = 0;
+    assert.equal(again(), null, 'not twice in a row'); assert.equal(h.phase, 'dodge', 'but he still steps'); run(g, 4); assert.ok(again(), 'later'); g.dispose();
+  }
 });
 
 test('a wall behind it: he stops beside it, or does not go', () => {
