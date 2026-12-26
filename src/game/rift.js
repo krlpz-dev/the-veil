@@ -153,10 +153,12 @@ export class Rift {
 
   // ---- the dead get up --------------------------------------------------------------------------------------------------
   // The bodies of those who are lying around it, before they are needed.
-  ranks() { const { ctx } = this, l = LAID[ctx.build?.biome] || LAID.foret; for (const p of this.run.marks.laid) p.kin ??= this.kin(this.rng.pick(l)); const w = [...this.dead()].filter((o) => o.kin).map((o) => o.kin); if (w.length) ctx.kit?.bodies?.(w)?.catch?.(() => {}); }
+  ranks() { const { ctx } = this, l = LAID[ctx.build?.biome] || LAID.foret; for (const p of this.run.marks.laid) p.kin ??= this.kin(this.rng.pick(l)); const w = [...this.dead()].map((o) => this.was(o)); if (w.length) ctx.kit?.bodies?.(w)?.catch?.(() => {}); }
   kin(type) { return { type, ...(type === 'gueux' && { look: villager(this.rng), weapon: '' }) }; }
+  // Who he was: one who has been killed here is known by the name of his kind, one who was lying there already by what ranks() has made of him.
+  was(o) { return o.body ? { type: KIN[o.kin], look: o.spawn.look, missing: o.missing, weapon: '' } : { ...(o.kin || this.kin('frais')) }; }
   takes(o) {
-    const p = this.lies(o), was = o.body ? { type: KIN[o.kin], look: o.spawn.look, missing: o.missing, weapon: '' } : { ...(o.kin || this.kin('frais')) }, over = this.run.regard.level - TURNS, x = p.x, z = p.z, m = { w: 'takes', n: o.nid || 0, i: o.body ? -1 : this.run.marks.laid.indexOf(o) }; this.covers(o); this.told.push(m); this.tell(m);
+    const p = this.lies(o), was = this.was(o), over = this.run.regard.level - TURNS, x = p.x, z = p.z, m = { w: 'takes', n: o.nid || 0, i: o.body ? -1 : this.run.marks.laid.indexOf(o) }; this.covers(o); this.told.push(m); this.tell(m);
     if (over > 0 && !was.missing && INTO[was.type]?.length && this.rng.chance(OFTEN * over)) { was.type = this.rng.pick(INTO[was.type]); was.look = taken(this.rng, was.type, was.look || null); was.weapon = null; }
     const c = { t: 0, spec: { ...was, x, z, yaw: yawOf(this.ctx.hero.x - x, this.ctx.hero.z - z), trigger: 'wake', pose: 'lie', group: 'rift', hunter: true, risen: true }, wait: null, e: null }, w = this.ctx.kit?.bodies?.([c.spec]); if (w?.then) { c.wait = w; w.then(() => { c.wait = null; }, () => { c.wait = null; c.over = true; }); } this.up.push(c);
   }

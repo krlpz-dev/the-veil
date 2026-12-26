@@ -9,6 +9,7 @@ import { SEG } from '../src/anim/skeleton.js';
 import { thing } from '../src/game/things.js';
 import { TIME } from '../src/game/regard.js';
 import { VEILED } from '../src/data/wear.js';
+import { ENEMIES } from '../src/data/enemies.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; }, settle = async (g, s = 2, each) => { for (let t = 0; t < s; t += DT) { if (each?.(t) === false) return t; g.frame(DT); await null; } return s; };
@@ -57,6 +58,11 @@ test('the dead it covers get up, once each, as many as he is looked at, and the 
   const few = (value) => { const g = empty({ value }); g.god = true; const l = [-0.9, -0.3, 0.3, 0.9].map((x) => body(g, x, -3 + x * 0.3)), r = opens(g, 0, -3, 16), up = g.ctx.enemies.filter((e) => e.spawn.risen); assert.equal(up.length, r.up.length); assert.equal(l.filter((e) => e.voided).length, up.length, 'nothing is left of the old ones'); for (const e of up) { assert.ok(e.hunter && !e.asleep && e.legs === 2); assert.ok(value <= 3 ? e.type === 'frais' : ['frais', 'longues', 'gueule'].includes(e.type), 'himself, or what he has become in there'); } g.dispose(); return up.length; };
   assert.deepEqual([few(1), few(4), few(8)], [1, 2, 3]);
   const g = empty({ value: 8 }), e = body(g, 0, -3); e.body.sever(SEG.head); assert.equal(e.hasHead, false); opens(g, 0, -3, 12); assert.equal(g.ctx.enemies.length, 1, 'he stays down'); assert.ok(g.run.marks.sunk(e.body), 'under it'); assert.equal([...g.run.marks.dead()].length, 0, 'and nobody looks into his pockets'); g.dispose();
+});
+
+test('it says what it has to say wherever somebody has been killed, and asks for the body of every one of them by its name', () => {
+  const g = empty({ value: 2 }); g.god = true; body(g, 0.6, -3); g.run.marks.laid = [{ id: 'corpse_lying', x: -0.4, z: -3.1 }]; const asks = []; g.ctx.kit = { ...g.ctx.kit, bodies: (l) => { asks.push(...l); return null; } };
+  const w = heard('rift'), r = g.run.rift; r.sure = true; r.enter(g.ctx.build); r.begins(0, -3); w.off(); assert.deepEqual(w.l.map((e) => e.what), ['sign']); assert.ok(r.line, 'and it is told'); assert.equal(asks.length, 2); for (const s of asks) assert.ok(ENEMIES[s.type], `${s.type}`); g.dispose();
 });
 
 test('those who were lying there before he came get up too, and leave their place', () => {
