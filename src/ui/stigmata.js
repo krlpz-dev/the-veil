@@ -17,7 +17,7 @@ import { Word } from './word.js';
 //   Upright: his name and what the White Lady holds are above, what a mark does under it. On its side: the chart lies down on the left, the words are on the right.
 const COMES = 0.4, EACH = 0.09, RUNS = 0.34, BURNS = 0.7;          // seconds: a ring of marks comes out of the dark, from one ring to the next; the light runs along the line, and the mark burns
 const LIT = { far: 0.34, near: 0.7, had: 1.1, on: 0.24 }, SWIPE = 46, LEAVES = 0.22;
-const HAND = 1;          // which way a finger goes: 1, to the left is the same as the left arrow, and the statue leaves to the right. -1: the statue follows the finger
+const HAND = -1;          // which way a finger goes: -1, the statue follows it, and to the left comes the next one. 1: to the left is the same as the left arrow
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t), make = (cls, css = '', tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; };
 const arrow = (d) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d < 0 ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8'}"/></svg>`;
 
