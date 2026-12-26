@@ -18,6 +18,8 @@ const GESTURES = {
   back: { x: 0.72, y: 0.7, loop: 2.1, at: (t) => { const g = smooth(up(0.25, 0.47, t)) - smooth(up(0.62, 0.86, t)); return [[72 - 144 * g, -14 * g, up(0.03, 0.14, t) * (1 - up(1.0, 1.35, t)), 1.05, 1]]; } },
   parry: { x: 0.27, y: 0.75, loop: 1.6, at: (t) => { const one = (a) => up(a, a + 0.03, t) * (1 - up(a + 0.07, a + 0.13, t)), a = one(0.25), b = up(0.43, 0.46, t) * (1 - up(0.58, 0.95, t)), k = Math.max(a, b); return [[0, 0, k, 1.2, 1.04 - 0.07 * k]]; } },
   swipe: { x: 0.3, y: 0.75, loop: 1.7, at: stroke(1.7, 40, -74, 6, 0.3, 0.15) },
+  // up, towards them
+  slip: { x: 0.27, y: 0.77, loop: 1.7, at: (t) => { const g = smooth(up(0.3, 0.45, t)); return [[4 * g, 34 - 112 * g, up(0.05, 0.18, t) * (1 - up(0.55, 0.9, t)), 1.05, 1]]; } },
   hold: { x: 0.8, y: 0.7, loop: 2.9, at: (t) => { const k = up(0.15, 1.3, t), g = smooth(up(1.5, 1.68, t)), shake = k > 0.6 && g === 0 ? Math.sin(t * 90) * 1.1 : 0; return [[shake - 140 * g, 6 * g, up(0.05, 0.16, t) * (1 - up(1.8, 2.15, t)), 0.55 + 0.75 * k, 1 - 0.07 * k + 0.1 * g]]; } },
 };
 

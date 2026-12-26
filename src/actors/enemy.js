@@ -3,6 +3,7 @@ import { clamp, wrapPi, yawOf, damp } from '../core/mathx.js';
 import { brainFor } from '../game/ai/index.js';
 import { J } from '../anim/skeleton.js';
 import { poses } from '../anim/beside.js';
+import { SLIP } from './slip.js';
 import { VEILED, ironOf } from '../data/wear.js';
 import { WAY } from '../data/weapons.js';
 import { GREAT, bites, lasts } from '../data/crowd.js';
@@ -43,7 +44,7 @@ export class Enemy {
     this.kx = 0; this.kz = 0;              // what pushed it
     this.sx = 0; this.sz = 0;              // the room the others need
     this.rolling = false; this.rising = false;
-    this.wx = 0; this.wz = 0; this.wyaw = null; this.wturn = 1;
+    this.wx = 0; this.wz = 0; this.wyaw = null; this.wturn = 1; this.lost = 0;
     this.radius = def.radius; this.mass = def.mass;
     this.weak = !!spawn.weak;              // one of a pack: dies from one blow, clumsy
     this.more = 1; this.maxHp = this.hp = spawn.hp ?? (this.weak ? Math.min(0.5, def.hp * 0.55) : def.hp * lives(this.climb, GREAT.has(type))); this.faces(this.others);      // more: how much of it there is because he is not alone
@@ -208,7 +209,7 @@ export class Enemy {
   // ------------------------------------------------------------ mind
   think(dt) {
     this.posing = null; this.lookAt = this.aware ? 1 : 0; this.burst = 1; this.nerves = 0;
-    if (this.steady > 0) this.steady -= dt;
+    if (this.steady > 0) this.steady -= dt; if (this.lost > 0) this.lost -= dt;
     if (this.poiseLeft < this.poise) this.poiseLeft = Math.min(this.poise, this.poiseLeft + dt * this.poise * 0.3);
     if (this.doom > 0) { this.doom -= dt; if (this.doom <= 0) { this.perish(Math.sin(this.yaw), Math.cos(this.yaw), 0.6, 'spent'); return; } }
     if (this.hp <= 0 && !(this.doom > 0)) { this.perish(-this.dx, -this.dz, 1, 'spent'); return; }
@@ -234,6 +235,7 @@ export class Enemy {
       return;
     }
     if (this.blow) return;
+    if (this.lost > 0) { this.stop(); this.wyaw = null; this.lookAt = 0; return; }
     if (this.astray > 0) { this.search(dt); return; }
     this.brain.step(dt);
   }
@@ -245,6 +247,8 @@ export class Enemy {
     if (this.strings || !this.alive || !this.aware || this.blind) return; const h = this.ctx.hero; if (!(this.astray > 0)) { this.trace.x = h.x; this.trace.z = h.z; this.lookT = 0; } this.astray = Math.max(this.astray, t);
     if (this.blow && !this.blow.locked) { this.cancel(); this.setPhase('free'); }
   }
+  // He has gone behind it (slip.js), and it still looks where he was. What it had begun, it does there. way: seconds he takes to get there, more: how long it goes on looking
+  loses(way, more) { if (!this.strings && this.alive) this.lost = Math.max(this.lost, way + more * (GREAT.has(this.type) ? SLIP.great : 1)); }
   search(dt) {
     this.astray -= dt; this.lookT += dt; this.lookAt = 0; this.guard = false;
     if (this.d > this.radius + 0.75) { this.lookT = 0; this.run(this.brain.round(this.yawTo, dt), this.def.walk * (this.hunter ? 1.5 : 1.15)); }
@@ -428,7 +432,7 @@ export class Enemy {
     if (this.drawn) { this.tow(dt); return; }
     const def = this.def, b = this.blow, world = this.ctx.world;
     // turning
-    if (this.wyaw !== null && !(this.nailed > 0)) {
+    if (this.wyaw !== null && !(this.nailed > 0) && !(this.lost > 0)) {
       const err = wrapPi(this.wyaw - this.yaw), max = def.turn * this.wturn * (this.legs < 2 ? 0.55 : 1);
       const want = clamp(err * 14, -max, max), lim = def.turn * (def.mass > 2 ? 4 : 12) * dt;
       this.spin += clamp(want - this.spin, -lim, lim);

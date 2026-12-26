@@ -1,6 +1,6 @@
-import { J, NJ } from '../anim/skeleton.js';
 import { bus } from '../core/bus.js';
 import { clamp, smooth } from '../core/mathx.js';
+import { outline, stands } from './outline.js';
 import { HEAVY, contact, heart, palm, vec } from './works.js';
 
 // More of what the pages teach: the black fire, what pushes, what is not there, what is shared, what holds. The same rules as in works.js. What is seen of them: src/gfx/fx/blacker.js.
@@ -87,8 +87,7 @@ export const MORE = {
       }
       if (to) who.place(to.x, to.z, who.yaw); call.at = { x: who.x, z: who.z }; who.safe = Math.max(who.safe || 0, 0.45); for (const e of enemies) e.lose?.(0.7 + e.rng.range(0, 0.4));
     }
-    const shape = stands(who, mine ? from : null), w = { id: 'step', who, from, to: { x: call.at?.x ?? who.x, z: call.at?.z ?? who.z }, shape, t: 0, k: 1, step(dt) { w.t += dt; w.k = 1 - clamp(w.t / 0.5); return w.k > 0; }, end() { w.over = true; } };
-    return w;
+    return outline(who, mine ? from : null, from, call.at);
   },
   // What is warm in somebody comes to him. The other one is cold for a while, and slow.
   leech(ctx, who, def, call) {
@@ -155,5 +154,3 @@ export const MORE = {
 };
 // Where the others come out: only where there is ground, and nothing on it.
 function grows({ kit, world }, at, r, l = []) { for (let i = 0; i < 7; i++) { const s = (i * 0.618 + 0.13) % 1, a = (i / 7) * 6.283 + s, d = r * (0.45 + 0.5 * s), x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d; if (kit.floorAt(x, z, world) < -0.5) continue; const m = kit.moveCircle(x, z, 0.12, 0, 0, world); if (Math.hypot(m.x - x, m.z - z) < 0.05) l.push({ x, z, s }); } return l; }
-// The way he stands now, joint by joint: x, y, z of each. from: where he was, when he is not there any more.
-function stands(who, from = null) { const p = who.body?.pos; if (!p || !who.body.ready) return null; const o = Float32Array.from(p.slice(0, NJ * 3)), dx = from ? from.x - o[J.Hips * 3] : 0, dz = from ? from.z - o[J.Hips * 3 + 2] : 0; if (from && Math.hypot(dx, dz) > 0.6) for (let i = 0; i < NJ; i++) { o[i * 3] += dx; o[i * 3 + 2] += dz; } return o; }

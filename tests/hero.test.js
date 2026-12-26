@@ -90,6 +90,7 @@ test('his first step leaves from where his feet are: he does not go down to take
 
 test('a quick step: both hands stay on the weapon, his eyes on them, and the foot that holds the ground does not slide', () => {
   for (const w of NAMES) for (const [x, y] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) {
+    if (WEAPONS[w].class === 'dagger' && WEAPONS[w].void && y < 0) continue;                    // towards them, with that one, he does not step: tests/slip.test.js
     const g = alone(w), h = g.ctx.hero, e = come(g, 3.6), name = `${w} ${x} ${y}`; e.brain.step = () => {}; e.cancel(); g.god = true; run(g, 1.6); const z = h.z; e.x = h.x; e.z = z + 3.6; run(g, 0.3); assert.ok(h.armed, name);
     const two = h.body.left.w > 0.9, last = [null, null]; assert.equal(two, !ONE.includes(w), name + ': two hands before'); g.ctx.input.sim.flick(x, y); let way = 0, px = h.x, pz = h.z, slide = 0, grip = 1, low = 9, off = 0, air = 0;
     run(g, 1, (t) => {

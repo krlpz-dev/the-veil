@@ -8,7 +8,7 @@ export const HEAD = 8, SIZE = 111, DELAY = 0.12;
 const SENT = Array.from({ length: NJ }, (_, i) => i).filter((i) => i !== J.head_end && i !== J.headfront), KEPT = 10;       // these two go where the head goes
 const HALF = Math.SQRT1_2, FINE = 1023, P = new Float32Array(3);
 export const PHASES = ['free', 'wind', 'hit', 'recover', 'stagger', 'down', 'dodge', 'parry'];
-export const F = { guard: 8, ward: 16, low: 32, open: 64, aware: 128, asleep: 256, lying: 512, away: 1024, waking: 2048, dead: 4096, safe: 8192 };
+export const F = { guard: 8, ward: 16, low: 32, open: 64, aware: 128, asleep: 256, lying: 512, away: 1024, waking: 2048, dead: 4096, safe: 8192, busy: 16384, hidden: 32768 };
 
 // The three smallest parts of a quaternion, ten bits each, and which one is missing.
 function squeeze(q, i) {
