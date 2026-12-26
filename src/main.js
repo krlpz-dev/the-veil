@@ -20,14 +20,14 @@ const shelf = new Shelf(new URLSearchParams(location.search).get('keep') || ''),
 // The door. The title needs almost nothing and shows at once; the game itself arrives behind it.
 // ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute (boss: the noble, fin: those who keep the Eye) ?biome=ruines ?depart=grotte ?weapon=hache ?at=ruines_ronde (this place, by its land and its name in src/world/scenes.<land>.js) ?know=tear,noon (what the black pages have taught him) ?rift=1 (the ground gives way wherever he goes) ?trader=1 (somebody sells wherever he can sit down, and he has coins; 4: with what he has the fourth time) ?dealer=1 (the same for the burnt knight, who sells black bones) ?meet=dague (this one is wherever he could be) ?lake=1 (the lake of the White Lady) ?foe=assise (this kind of enemy, and nobody else; chevalier: the dead knight in his nave; creuseur, rampant: those of the crypts; ramasseuse: those of the strand) ?sign=passant|fresque (what one may notice on the way) ?rare=<name>, ?rare=<name>.3 (this place that is an event by itself: PLACES, src/data/seldom.js; and how deep he already is in it) ?ledge=flame|mist (the ledge from where one sees the castle of the scholars, with what it takes or without it) ?view=oeil (this painting of src/data/views.js, as soon as he can look) ?coins=60 ?give=log,kindling,flint (what he already has on him) ?width=540 ?skip=1 (no title) ?tale=1 (what happened before, even with ?skip) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?lang=fr (the language, this time only) ?still=1 (nothing moves by itself, window.T drives)
 const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
-const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still'), door = !flag('skip') && !q.has('node') && !q.has('at'), eye = window.EYE;       // eye: the stone that shows while all this comes (eye.js, inside the page). Its left half: these lines and the title. Its right half: the game
+const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still'), door = !flag('skip') && !q.has('node') && !q.has('at'), eye = window.EYE;       // eye: the stone that shows while all this comes (eye.js, inside the page)
 
 async function load(ui, audio) {
   const [{ makeKit }, { Game }, { makeT }] = await Promise.all([import('./game/kit.js'), import('./game/game.js'), import('./game/testapi.js')]);
   const kit = await makeKit({ canvas, ui, audio, quality: num('width', 540), adaptive: !still && !q.has('width'), level: remembered(), pack: flag('pack') });
   let now = []; const game = (window.GAME = new Game(kit)), size = () => { const to = [innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 3)]; if (to.some((v, i) => v !== now[i])) kit.stage.resize(...(now = to)); };
   size(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 250));
-  await kit.loader.first((v) => { ui.progress = v; eye?.half(1, v * 0.8); });
+  await kit.loader.first((v) => { ui.progress = v; });
   window.T = makeT(game, still);
   game.run.rift.sure = flag('rift'); game.run.trader.sure = flag('trader') && Math.max(1, num('trader') || 1); game.run.dealer.sure = flag('dealer'); game.run.meets.sure = q.get('meet'); game.run.casket.sure = q.get('casket'); game.run.foe = q.get('foe'); game.run.sign = q.get('sign'); game.run.rare = q.get('rare'); game.run.at = q.get('at'); game.run.ledge.sure = q.get('ledge'); game.run.lake.sure = flag('lake'); game.run.views.sure = q.get('view');
   await game.run.prepareAsync({ seed: q.has('seed') ? num('seed', 1) : undefined, step: num('node', q.has('at') ? 5 : 1), kind: q.get('kind'), weapon: q.get('weapon') || (q.has('node') || q.has('kind') || q.has('at') ? 'epee' : null), wear: q.has('wear') ? dressed(q.get('wear')) : null, biome: q.get('biome'), depart: q.get('depart') });
@@ -37,7 +37,7 @@ async function load(ui, audio) {
   if (door) game.run.shelf = shelf;
   game.run.tells = flag('tale') || (!flag('skip') && !q.has('node') && !q.has('at'));
   if (flag('debug')) (await import('./game/debug.js')).attach(game);
-  eye?.half(1, 0.9); await kit.stage.warm(); await game.warm();
+  await kit.stage.warm(); await game.warm();
   if (!still) loop(game);
   window.READY = true;
   return game;
@@ -75,8 +75,8 @@ function perf(stage, beat) {
   };
 }
 
-// On a slow network the Lady comes first: the ten megabytes of the game wait until she is there (three seconds at most). The stone does not keep anybody longer than LONG: what is still on its way then comes behind her.
-const LONG = 8000, after = (ms) => new Promise((ok) => setTimeout(ok, ms)), her = (ui) => { const all = readies(ui).catch(() => {}); all.then(() => eye?.half(0, 1)); return Promise.race([all, after(3000)]); };
+// On a slow network the Lady comes first: the ten megabytes of the game wait until she is there (three seconds at most). The stone stays as long as something is on its way, LONG at most: what has not come then comes behind her.
+const LONG = 30000, after = (ms) => new Promise((ok) => setTimeout(ok, ms)), her = (ui) => { ui.here = readies(ui).catch(() => {}); return Promise.race([ui.here, after(3000)]); };
 
 // The code itself was lost on the way: begin again when the network is back, three times at most.
 function lost(e) {
@@ -104,13 +104,14 @@ async function company(ui, game) {
 }
 
 async function boot() {
-  window.fetch = patient(); eye?.half(0, 0.6); after(Math.max(0, LONG - performance.now())).then(() => { eye?.half(0, 1); eye?.half(1, 1); });
+  window.fetch = patient(); const long = after(Math.max(0, LONG - performance.now())).then(() => false); long.then(() => eye?.done());
   const meta = loadMeta(), own = texts.speak(q.get('lang') || meta.settings.tongue || texts.spoken(navigator.languages)), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound, loud: meta.settings.loud / LOUD, music: meta.settings.music / LOUD });
   ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
   ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile)); ui.roads = new Roads(cloud, profile); ui.version = __VERSION__; after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node')) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
   document.documentElement.lang = own; document.getElementById('sorry').textContent = texts.UI.refuses;
   const ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
-  if (door) ui.stone = eye?.gone; failed.then(() => { if (door) eye?.half(1, 1); else eye?.off(); }); if (door) { const guest = /[#&]j=/.test(location.hash), asks = !guest && cloud.asks && cloud.ready().then(() => true, () => false); await met; await eye?.gone; if (window.GAME?.run.life) return; if (asks && (await Promise.race([asks, after(3000)]))) { await ui.gate(); if (window.GAME?.run.life) return; }
+  // asks: once the game is here, his account keeps him three seconds at most, and the stone is still there meanwhile.
+  if (door) ui.stone = eye?.gone; if (!door) failed.then(() => eye?.off()); if (door) { const guest = /[#&]j=/.test(location.hash), asks = !guest && cloud.asks && Promise.race([cloud.ready().then(() => true, () => false), failed.then(() => after(3000)), long]); Promise.all([ui.here, failed, met, asks]).then(() => eye?.done()); await met; await eye?.gone; if (window.GAME?.run.life) return; if (await asks) { await ui.gate(); if (window.GAME?.run.life) return; }
     if (!guest && ui.roads.signed && !ui.roads.named) { await ui.persona(); if (window.GAME?.run.life) return; }          // what the others will read of him (ui/persona.js): once, right after his account. Whoever has been invited is not kept waiting
     const offers = ui.party ? ui.party.offers : left, how = await ui.title({ ready: failed, kept: offers ? () => (left.party && ui.party ? (ui.party.party.returns(left), true) : false) : null }); if (window.GAME?.run.life) return;
     if (offers && how === 'back' && !(await failed)) { (await ready).run.comesBack(left); return; }
