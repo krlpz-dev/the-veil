@@ -3,9 +3,9 @@ import { Dummy, FPS, film } from './dummy.js';
 
 // By a fire. He kneels, lays the wood down, strikes his flint until something takes, breathes on it, and sits there. His weapon is in its place, or on the grass beside him: both his hands are free. Made the first time he does any of it.
 //   camp_light   on his knees. marks.log, marks.twigs: they are on the ground.  strikes: steel on the stone.  breath: he bends over it.  takes: it burns.  end: he can sit
-//   camp_sit     from his knees to the ground, his legs crossed
+//   camp_sit     from his knees to the ground, his knees drawn up
 //   camp_down    the same, from his feet
-//   camp_rest, camp_knee    and he stays there, his hands to the fire; or with one knee up (loops)
+//   camp_rest, camp_knee    and he stays there, his arms crossed on his knees; or on one knee, the other leg folded (loops)
 //   camp_up      on his feet again
 // The middle of the fire is AWAY metres in front of him.
 export const AWAY = 1.02;
@@ -40,28 +40,31 @@ export function camps(asset) {
   const DOWN = 0.50, LOG = 0.84, TWIGS = 1.46, STRIKES = [1.96, 2.28, 2.60], BREATH = 2.86, TAKES = 3.36, END = 3.74;
   set.add('camp_light', { ...film([[0, rest], [0.24, bends], [DOWN, holds, 'hit'], [LOG, lays], [0.96, leaves], [1.18, fetches], [TWIGS, pushes], [1.56, pushes], [1.80, up()], [STRIKES[0], hits(), 'hit'], [2.16, up(1)], [STRIKES[1], hits(1), 'hit'], [2.48, up(2)], [STRIKES[2], hits(2), 'hit'], [BREATH, near(-3)], [3.10, near(2)], [TAKES, near(0, 0.15)], [END, burns]], END), marks: { log: LOG, twigs: TWIGS, strikes: STRIKES, breath: BREATH, takes: TAKES, end: END } }, FPS);
 
-  // ---- on the ground, his shins crossed, his back a little round
-  const sat = ({ y = 0.16, z = -0.10, tilt = -4, bow = 28, twist = 0, lean = 0, head = [6, 0, 0] }, r, l) => {
-    d.like(rest); d.p[0] = 0; d.p[1] = y * s; d.p[2] = z * s; d.fk().turn('Hips', tilt, 0, 0).back(bow, twist, lean); nods(head); d.foot('R', [0.15, 0.05, 0.13], 14, 74, -18, [-1, 0.30, 0.10]).foot('L', [-0.13, 0.05, 0.24], 14, -74, 18, [1, 0.30, 0.10]); r(); l(); return d.key();
+  // ---- on the ground, his knees drawn up, his back a little round, and his forearms crossed on his knees: he looks at the fire. No hands held out
+  // knee: where each of his knees is, once his feet are on the ground
+  const knee = (k) => { const i = (k === 'L' ? J.LeftLeg : J.RightLeg) * 3; return [d.pos[i] / s, d.pos[i + 1] / s, d.pos[i + 2] / s]; }, OVER = 0.055;
+  const sat = ({ y = 0.155, z = -0.30, tilt = -10, bow = 40, twist = 0, lean = 0, head = [-6, 0, 0], draw = 1 }, arms) => {
+    d.like(rest); d.p[0] = 0; d.p[1] = y * s; d.p[2] = z * s; d.fk().turn('Hips', tilt, 0, 0).back(bow, twist, lean); nods(head); d.foot('R', [-0.13, 0.02, 0.36 - 0.1 * draw], 0, -8, 0, [-0.16, 0.9, 0.5]).foot('L', [0.13, 0.02, 0.38 - 0.1 * draw], 0, 8, 0, [0.16, 0.9, 0.5]); arms(); return d.key();
   };
-  const warm = (k, w = 0.17, y = 0.47) => sat({ bow: 28 + k * 1.2, head: [2 - k, 0, k * 0.6] }, R([-w, y + k * 0.012, 0.45], [0.12, -0.12, 1], [0.12, 0.98, 0.12], OUT_R), L([w, y - 0.02 + k * 0.012, 0.45], [-0.12, -0.12, 1], [-0.12, 0.98, 0.12], OUT_L));
-  const rubs = (k) => sat({ bow: 27, head: [10, 0, k] }, R([-0.022, 0.40, 0.36 + k * 0.032], [0.95, -0.2, 0], [0.05, 0.35, 0.93], OUT_R), L([0.022, 0.40, 0.36 - k * 0.032], [-0.95, 0.2, 0], [-0.05, 0.35, 0.93], OUT_L));
-  const lies = (k) => sat({ bow: 27 - k * 1.6, head: [9 - k * 2, k * 3, 0] }, R([-0.27, 0.30, 0.30], [0.1, -1, 0.1], [0.35, -0.2, 0.9], OUT_R), L([0.27, 0.30, 0.30], [-0.1, -1, 0.1], [-0.35, -0.2, 0.9], OUT_L)), W = 11.2;
-  set.add('camp_rest', { ...film([[0, warm(0)], [1.5, warm(1)], [3.1, warm(-0.4)], [3.5, rubs(1)], [3.72, rubs(-1)], [3.94, rubs(1)], [4.16, rubs(-1)], [4.38, rubs(1)], [4.62, rubs(0)], [5.4, lies(0)], [7.4, lies(1)], [9.6, lies(0)], [W, warm(0)]], W), loop: true }, FPS);
-  // the other way: one foot flat before him, his arm on that knee
-  const one = (k, r = [-0.20, 0.36, 0.46]) => {
-    d.like(rest); d.p[0] = 0; d.p[1] = 0.16 * s; d.p[2] = -0.12 * s; d.fk().turn('Hips', -12, 0, 0).back(25 + k * 1.4, -5, -3); nods([7 - k * 1.5, -4, 1]); d.foot('R', [0.12, 0.05, 0.15], 14, 74, -18, [-1, 0.30, 0.10]).foot('L', [0.15, 0.02, 0.27], 0, 10, 0, [0.22, 0.85, 0.55]);
-    const x = d.pos[J.LeftLeg * 3] / s, h = d.pos[J.LeftLeg * 3 + 1] / s, z = d.pos[J.LeftLeg * 3 + 2] / s; palm('L', [x - 0.06, h - 0.02, z + 0.16], [-0.2, -0.75, -0.6], [-0.2, -0.75, 0.62], [0.95, 0.1, -0.3]); palm('R', r, [0.12, -0.2, 0.97], [0.12, 0.95, 0.2], OUT_R); return d.key();
-  }, idle = [-0.25, 0.28, 0.28], K = 9.4;
-  const drops = (k) => { const p = one(k, idle); d.like(p); palm('R', idle, [0.1, -1, 0.1], [0.35, -0.2, 0.9], OUT_R); return d.key(); };
-  set.add('camp_knee', { ...film([[0, one(0)], [1.8, one(1)], [3.9, one(0)], [4.9, drops(0)], [6.6, drops(1)], [8.3, drops(0)], [K, one(0)]], K), loop: true }, FPS);
+  // one forearm on each knee and across to the other one, the left over the right, the hands hanging a little
+  const crossed = () => { const r = knee('R'), l = knee('L'); palm('R', [l[0] - 0.03, l[1] + OVER, l[2] + 0.05], [0.1, -1, -0.15], [1, -0.25, 0.12], [-0.8, -0.35, 0.1]); palm('L', [r[0] + 0.02, r[1] + OVER + 0.06, r[2] + 0.03], [-0.1, -1, -0.15], [-1, -0.3, 0.12], [0.8, -0.3, 0.1]); };
+  const rests = (k, head = 0, turn = 0) => sat({ bow: 31 - k * 1.8, head: [-12 + head - k, turn, 0], lean: turn * 0.06, draw: 0.2 }, crossed), W = 12;
+  set.add('camp_rest', { ...film([[0, rests(0)], [1.9, rests(1)], [3.8, rests(0)], [5.0, rests(0.6, 9)], [7.0, rests(0, 10)], [8.4, rests(1, 0, 13)], [10.2, rests(0.2, 0, 11)], [W, rests(0)]], W), loop: true }, FPS);
+  // the other way: one leg lies folded before him, both his arms are crossed on the other knee
+  const one = (k, head = 0, turn = 0) => {
+    d.like(rest); d.p[0] = 0; d.p[1] = 0.15 * s; d.p[2] = -0.20 * s; d.fk().turn('Hips', -8, 0, 0).back(31 - k * 1.8, 8, -3); nods([-12 + head - k, -8 + turn, 2]); d.foot('R', [0.10, 0.05, 0.10], 14, 74, -18, [-1, 0.30, 0.10]).foot('L', [0.15, 0.02, 0.30], 0, 8, 0, [0.10, 0.9, 0.5]);
+    const l = knee('L'); palm('R', [l[0] + 0.05, l[1] + OVER, l[2] + 0.04], [0.05, -1, -0.15], [1, -0.3, 0.1], [-0.7, -0.6, 0.1]); palm('L', [l[0] - 0.12, l[1] + OVER + 0.055, l[2] + 0.03], [-0.1, -1, -0.15], [-1, -0.35, 0.1], [0.7, -0.7, 0]); return d.key();
+  }, K = 10.6;
+  set.add('camp_knee', { ...film([[0, one(0)], [1.9, one(1)], [3.8, one(0)], [5.2, one(0.6, 8, 5)], [7.0, one(0, 9, 4)], [8.6, one(1)], [K, one(0)]], K), loop: true }, FPS);
 
   // ---- from there to the ground, and up
-  const heels = knees(0.02, { tilt: 0, bow: 18, x: 0.02, head: [4, 0, 0] }, R([-0.28, 0.16, 0.02], [0, -1, 0], [-0.1, -0.2, 1]), L([0.22, 0.36, 0.26], [0, -1, 0.1], [-0.2, -0.2, 0.95])), slides = sat({ y: 0.185, bow: 20, twist: -6, lean: 3, head: [2, 0, 0] }, R([-0.36, 0.05, 0.02], [0, -1, 0], [-0.2, 0, 1], OUT_R), L([0.24, 0.34, 0.30], [0, -1, 0.1], [-0.3, -0.2, 0.92], OUT_L)), SIT = 0.88, SAT = 1.20;
-  set.add('camp_sit', { ...film([[0, burns], [0.26, heels], [0.56, slides], [SIT, warm(0)]], SIT), marks: { end: SIT } }, FPS);
-  const crouch = dips(0.8, { bow: 24, head: [-2, 0, 0] }, R([-0.32, 0.56, 0.10], [0, -1, 0], [-0.1, -0.5, 1]), L([0.24, 0.62, 0.32], [0, -1, 0.1], [-0.2, -0.4, 0.9]));
-  set.add('camp_down', { ...film([[0, rest], [0.28, crouch], [0.54, heels], [0.86, slides], [SAT, warm(0)]], SAT), marks: { end: SAT } }, FPS);
-  const gathers = knees(0.45, { tilt: 26, bow: 26, head: [-24, 0, 0] }, R([-0.28, 0.08, 0.40], [0, -1, 0], [-0.1, 0, 1]), L([0.20, 0.42, 0.34], [0, -1, 0.1], [-0.1, -0.3, 0.95])), half = dips(0.55, { bow: 22, head: [-12, 0, 0] }, R([-0.30, 0.74, 0.16], [0.2, -1, 0], [0.1, -0.6, 1]), L([0.24, 0.76, 0.26], [0, -1, 0], [-0.1, -0.5, 1])), RISE = 0.74;
-  set.add('camp_up', { ...film([[0, warm(0)], [0.22, gathers], [0.46, half], [RISE, rest]], RISE), marks: { end: RISE } }, FPS);
+  // on both his feet, folded over them: whoever goes from his knees to his seat, or gets up from it, passes by there
+  const squats = ({ y = 0.34, z = -0.10, bow = 34, head = [-16, 0, 0] }, r, l) => { d.like(rest); d.p[0] = 0; d.p[1] = y * s; d.p[2] = z * s; d.fk().turn('Hips', 14, 0, 0).back(bow, 0, 0); nods(head); d.foot('R', [-0.13, 0.03, 0.22], 14, -8, 0, [-0.25, 0.5, 1], 0.1).foot('L', [0.13, 0.02, 0.24], 4, 8, 0, [0.25, 0.5, 1], 0.1); r?.(); l?.(); return d.key(); };
+  const heels = knees(0.02, { tilt: 0, bow: 18, x: 0.02, head: [4, 0, 0] }, R([-0.28, 0.16, 0.02], [0, -1, 0], [-0.1, -0.2, 1]), L([0.22, 0.36, 0.26], [0, -1, 0.1], [-0.2, -0.2, 0.95])), slides = sat({ y: 0.17, z: -0.24, bow: 26, twist: -6, lean: 3, head: [2, 0, 0], draw: 0.3 }, () => { palm('R', [-0.36, 0.05, -0.20], [0, -1, 0], [-0.2, 0, 1], OUT_R); const l = knee('L'); palm('L', [l[0], l[1] + OVER, l[2]], [0, -1, 0.1], [-0.3, -0.2, 0.92], OUT_L); }), lowers = squats({ y: 0.30, z: -0.14, bow: 28 }, R([-0.36, 0.14, -0.10], [0, -1, 0], [-0.2, -0.3, 1], OUT_R), L([0.24, 0.48, 0.30], [0, -1, 0.1], [-0.3, -0.2, 0.92], OUT_L)), SIT = 0.88, SAT = 1.20;
+  set.add('camp_sit', { ...film([[0, burns], [0.22, heels], [0.42, lowers], [0.62, slides], [SIT, rests(0)]], SIT), marks: { end: SIT } }, FPS);
+  const crouch = squats({ y: 0.60, z: -0.10, bow: 26, head: [-8, 0, 0] }, R([-0.30, 0.52, 0.16], [0, -1, 0], [-0.1, -0.5, 1]), L([0.24, 0.62, 0.32], [0, -1, 0.1], [-0.2, -0.4, 0.9]));
+  set.add('camp_down', { ...film([[0, rest], [0.30, crouch], [0.56, lowers], [0.84, slides], [SAT, rests(0)]], SAT), marks: { end: SAT } }, FPS);
+  const gathers = squats({}, R([-0.30, 0.10, 0.26], [0, -1, 0], [-0.1, -0.3, 1]), L([0.20, 0.50, 0.34], [0, -1, 0.1], [-0.3, -0.3, 0.9])), half = squats({ y: 0.68, z: -0.06, bow: 24, head: [-10, 0, 0] }, R([-0.30, 0.66, 0.18], [0.2, -1, 0], [0.1, -0.6, 1]), L([0.24, 0.70, 0.28], [0, -1, 0], [-0.1, -0.5, 1])), RISE = 0.74;
+  set.add('camp_up', { ...film([[0, rests(0)], [0.22, gathers], [0.46, half], [RISE, rest]], RISE), marks: { end: RISE } }, FPS);
   return set;
 }

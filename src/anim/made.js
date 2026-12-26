@@ -64,6 +64,19 @@ function rise(set, asset) {
   const T = base.travel; set.add('rise', { data: out, frames: n, marks: { ...w }, travel: T && Array.from({ length: n }, (_, i) => { const c = Math.min((i / FPS) * base.fps, T.length - 1), a = c | 0; return T[a] + (T[Math.min(a + 1, T.length - 1)] - T[a]) * (c - a); }) }, FPS);
 }
 
+// The heaviest blow, while it waits. Recorded, his two arms go up along his hood and are lost behind it. Here he coils instead: the hilt over his right shoulder, beside his temple, the elbows open, the steel slanting up behind him.
+// Only what comes before the arc is touched: a fiftieth of a second after hit0, high above everybody, the blow is the one that was recorded, to the bone. Hands further in front of him would be caught by claws that used to miss.
+const COIL = { at: [-0.29, 1.60, 0.03], to: [-0.12, 0.74, -0.66], other: 0.15, turn: -16, from: 0.04 };
+function coil(set, asset) {
+  const c = set.map.get('heavy'), w = c?.marks; if (!w) return; const d = new Dummy(asset), l = Math.hypot(...COIL.to), dir = COIL.to.map((v) => v / l), base = new Float32Array(POSE), n = Math.round((c.n - 1) / c.fps * FPS) + 1, out = new Int16Array(n * POSE), back = w.hit0 + 0.02, T = c.travel;
+  for (let f = 0; f < n; f++) {
+    const t = f / FPS, k = t <= w.wind ? smooth((t - COIL.from) / (w.wind - COIL.from)) : 1 - smooth((t - w.wind) / (back - w.wind)); c.sample(t, base); d.like(base);
+    if (k > 0) { d.back(0, COIL.turn, 0); d.turn('neck', 0, -COIL.turn * 0.5, 0).turn('Head', 0, -COIL.turn * 0.5, 0); d.hold('R', COIL.at, COIL.to, [-0.9, -0.55, 0.1]).hold('L', COIL.at.map((v, i) => v - dir[i] * COIL.other), COIL.to, [0.55, -0.8, 0.35]); for (let i = 0; i < NJ; i++) qnlerp(d.p, 3 + i * 4, base, 3 + i * 4, d.p, 3 + i * 4, k); }
+    pack(out, f, d.p);
+  }
+  set.add('heavy', { data: out, frames: n, marks: { ...w }, hands: c.hands, travel: T && Array.from({ length: n }, (_, i) => { const v = Math.min((i / FPS) * c.fps, T.length - 1), a = v | 0; return T[a] + (T[Math.min(a + 1, T.length - 1)] - T[a]) * (v - a); }) }, FPS);
+}
+
 // ---------------------------------------------------------------- the dead: the arm that struck is thrown behind them, everything else is open
 function thrown(set, asset) {
   const d = new Dummy(asset), rest = d.from(set.map.get(['idle_t', 'guard', 'idle'].find((n) => set.map.has(n))), 0).key(), hurt = set.map.get('hurt'), big = asset.id === 'abomination', T = 0.92; if (!hurt) return;
@@ -100,4 +113,4 @@ function guarded(set, asset) {
   }
 }
 
-export function handmade(asset) { if (asset.id === 'hero') { hero(asset.clips, asset); rise(asset.clips, asset); steps(asset.clips, asset); seats(asset.clips, asset); casts(asset.clips, asset); opens(asset.clips, asset); runs(asset.clips, asset); } else if (asset.clips.has('hurt')) { thrown(asset.clips, asset); knees(asset.clips, asset); if (asset.id !== 'noble') guarded(asset.clips, asset); if (asset.id === 'gueux') boards(asset.clips, asset); if (asset.id === 'ancien') highs(asset.clips, asset); } }
+export function handmade(asset) { if (asset.id === 'hero') { hero(asset.clips, asset); rise(asset.clips, asset); coil(asset.clips, asset); steps(asset.clips, asset); seats(asset.clips, asset); casts(asset.clips, asset); opens(asset.clips, asset); runs(asset.clips, asset); } else if (asset.clips.has('hurt')) { thrown(asset.clips, asset); knees(asset.clips, asset); if (asset.id !== 'noble') guarded(asset.clips, asset); if (asset.id === 'gueux') boards(asset.clips, asset); if (asset.id === 'ancien') highs(asset.clips, asset); } }

@@ -27,7 +27,8 @@ function dummy(g, dz, { dx = 0, hp = 50 } = {}) {
 }
 const strike = (g, s = 1) => { g.ctx.hero.command({ type: 'strike' }); run(g, s); };
 
-const load = (g) => { g.ctx.hero.command({ type: 'load' }); run(g, 0.9); g.ctx.hero.command({ type: 'release' }); run(g, 0.9); };
+// whoever is in front of him may claw at him meanwhile: that is not what is looked at here
+const load = (g) => { g.ctx.hero.safe = 9; g.ctx.hero.command({ type: 'load' }); run(g, 0.9); g.ctx.hero.command({ type: 'release' }); run(g, 0.9); };
 const wound = (g, { bite = 0.3, z = 1 } = {}) => { const h = g.ctx.hero, from = { team: 'dead', type: 'frais', x: h.x, z: h.z + z, body: null }; h.safe = 0; h.iframe = false; h.yaw = 0; return g.ctx.kit.applyHit(from, h, { target: h, seg: 1, t: 1, along: 0.5, speed: 9, edge: 'fist', point: { x: h.x, y: 1.2, z: h.z }, vel: { x: 0, y: 0, z: -9 * z } }, { bite }, null, h.mods); };
 
 test('a hundred things, twenty with a name, and all of them have their words in both languages', () => {
