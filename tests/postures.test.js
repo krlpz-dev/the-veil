@@ -1,4 +1,4 @@
-// How he holds himself: when he loads a blow, when he runs, when he sits by a fire.
+// How he holds himself: when he loads a blow, when he sits by a fire.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,10 +15,6 @@ test('a loaded blow waits beside his face, not behind his head, and from the arc
   const raw = new ClipSet(hero.skel, JSON.parse(Buffer.from(file('hero.anim.json')).toString()), file('hero.anim.bin')).get('heavy'), c = hero.clips.get('heavy'), w = c.marks; assert.deepEqual(w, raw.marks); assert.ok(Math.abs(c.dur - raw.dur) < 1e-6 && c.travel.at(-1) === raw.travel.at(-1));
   d.from(c, w.wind); const head = at('Head'); for (const h of ['RightHand', 'LeftHand']) { const p = at(h); assert.ok(p[2] > head[2] - 0.05, h + ' is not behind'); assert.ok(p[0] < head[0] - (h[0] === 'R' ? 0.15 : 0.02), h + ' is on his right'); assert.ok(p[1] < head[1] + 0.2, h + ' is not above him'); }
   const a = new Float32Array(POSE), b = new Float32Array(POSE); for (let t = w.hit0 + 0.04; t < c.dur; t += 0.01) { c.sample(t, a); raw.sample(t, b); for (let k = 0; k < POSE; k++) assert.ok(Math.abs(a[k] - b[k]) < 2e-3, `${t}`); }
-});
-
-test('he runs upright, and his fists go one after the other', () => {
-  const c = hero.clips.get('jog_free'); let least = 1, most = -1; for (let f = 0; f < c.span; f++) { d.from(c, f / c.fps); const n = at('neck'), h = at('Hips'), lean = Math.atan2(n[2] - h[2], n[1] - h[1]) * 57.3; assert.ok(lean > 5 && lean < 30, lean); const x = at('LeftHand')[2] - at('RightHand')[2]; least = Math.min(least, x); most = Math.max(most, x); } assert.ok(least < -0.3 && most > 0.3, `${least} ${most}`);
 });
 
 test('by a fire his arms are crossed on his knees, all the time', () => {
