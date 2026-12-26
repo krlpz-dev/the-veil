@@ -7693,7 +7693,18 @@
       "pacte": {
         "name": "Marché noir",
         "line": "Votre magie est {n} % plus forte et vous rapportez {n} % de stigmates en plus."
-      }
+      },
+      "haute_garde": {"name": "Haute garde", "line": "Après une parade, les blessures vous enlèvent {n} % de vie en moins pendant 4 secondes."},
+      "sangles": {"name": "Armure ajustée", "line": "Votre armure ne vous essouffle plus."},
+      "ecorche": {"name": "Chair commune", "line": "Tuer un Écorché vous rend {n} % de votre vie."},
+      "recousue": {"name": "Chair recousue", "line": "Les soins vous guérissent autant que les autres survivants."},
+      "gantelet": {"name": "Gantelet doublé", "line": "L’épée dorée et les objets du Vide usent votre esprit {n} % moins vite."},
+      "sans_visage": {"name": "Sans visage", "line": "Après avoir tué un ennemi, les blessures vous enlèvent moitié moins de vie pendant 4 secondes."},
+      "cautere": {"name": "Fer plus chaud", "line": "Cautère vous rend {n} % de vie en plus."},
+      "brandon": {"name": "Étincelles", "line": ["Brandon enflamme un ennemi proche de plus.", "Brandon enflamme deux ennemis proches de plus."]},
+      "brasier": {"name": "Vent d’est", "line": "Brasier va {n} % plus loin."},
+      "foyer": {"name": "Foyer", "line": "Quand un ennemi en feu meurt, vos sorts sont prêts {n} secondes plus tôt."},
+      "ecran": {"name": "Écran de chaleur", "line": "Après un sort, les blessures vous enlèvent {n} % de vie en moins pendant 4 secondes."}
     },
     "then": "Ensuite : {n} %."
   },

@@ -7968,7 +7968,18 @@
       "pacte": {
         "name": "Black market",
         "line": "Your magic is {n} % stronger and you bring back {n} % more stigmata."
-      }
+      },
+      "haute_garde": {"name": "High guard", "line": "After a parry, wounds take {n} % less life from you for 4 seconds."},
+      "sangles": {"name": "Fitted armour", "line": "Your armour no longer costs you breath."},
+      "ecorche": {"name": "Common flesh", "line": "Killing one of the Flayed gives you {n} % of your life back."},
+      "recousue": {"name": "Sewn flesh", "line": "Remedies heal you as much as they do the other survivors."},
+      "gantelet": {"name": "Lined gauntlet", "line": "The golden sword and the things of the Void wear your mind down {n} % less fast."},
+      "sans_visage": {"name": "Faceless", "line": "After you kill an enemy, wounds take half as much life from you for 4 seconds."},
+      "cautere": {"name": "Hotter iron", "line": "Cautery gives you {n} % more life."},
+      "brandon": {"name": "Sparks", "line": ["Firebrand sets one more enemy close by on fire.", "Firebrand sets two more enemies close by on fire."]},
+      "brasier": {"name": "East wind", "line": "Blaze goes {n} % farther."},
+      "foyer": {"name": "Hearth", "line": "When an enemy on fire dies, your spells are ready {n} seconds sooner."},
+      "ecran": {"name": "Heat haze", "line": "After a spell, wounds take {n} % less life from you for 4 seconds."}
     },
     "then": "Next: {n} %."
   },
