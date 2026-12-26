@@ -1,4 +1,4 @@
-import { ALL, BOSS, GRACES as WAYS, asks, carried, costs, held, kept, left, near, open, weighs } from '../data/graces.js';
+import { ALL, BOSS, GRACES as WAYS, carried, costs, held, kept, near, open } from '../data/graces.js';
 import { offered } from '../data/oaths.js';
 import { SPELLS } from '../data/spells.js';
 import { hash, makeRng } from '../core/rng.js';
@@ -11,10 +11,8 @@ import { hash, makeRng } from '../core/rng.js';
 //   glow            how much light he has on him now          closes(won)   this life is over: what is left of it goes to her, and that is what this gives back
 const HIDES = 11, LOW = 0.22, HOLDS = [0.3, 2.6], RISES = 0.6, SAFE = 2.2, STAYS = 1.6, COMES = 0.25;          // seconds nobody sees him; how little life it takes, how slow time is then and for how long; how much life she leaves him; seconds nothing can touch him; seconds she stays, and how long she takes to come
 export const MORE = { finds: 2, light: 1.5, rest: 2 };          // how much further he sees what is hidden, how much more of their life the dead give him, how much longer it takes to find him
-// What the White Lady can be asked, whoever he is now: his grimoire says it all, so that the first screen can ask too (src/ui/title.js). null: he has never fallen.   alone: nobody plays with him
+// What the White Lady can be asked, whoever he is now: his grimoire says it all. null: he has never fallen.   alone: nobody plays with him
 export const offers = (profile, alone = true) => (!profile?.sum('deaths') ? null : { bank: held(profile), oaths: offered(profile, !alone), all: ALL.filter((id) => alone || !WAYS[id].alone).map((id) => ({ id, open: open(profile, id), near: near(profile, id) })) });
-// What he has asked for beforehand, if it still holds: { graces, sworn }, or null.
-export const holds = (o, want) => { if (!o || !want) return null; const graces = want.graces.filter((id) => o.all.some((q) => q.id === id && q.open)), sworn = want.sworn.filter((id) => left(o.oaths, graces).includes(id)), n = costs(graces); return n <= o.bank && asks(n) <= weighs(sworn) ? { graces, sworn } : null; };
 
 export class Graces {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.her = null; this.off = [this.ctx.bus.on('kill', (e) => this.falls(e.target))]; this.reset(); }

@@ -20,11 +20,6 @@ test('what the first of them asks for is as far as the others can go, and they s
   assert.deepEqual(await all(h, had), [['place', ['voile', 'morts'], 50], ['place', ['main', 'froid'], 40], ['place', [], 0]]); const [x, y, z] = await all(h, way); assert.deepEqual(x, y, 'the same way for all of them'); assert.deepEqual(x, z);
 }));
 
-test('what was asked for on the first screen holds when it fits, and is asked again when it is too much', () => asks(3, ["T.ctx.ui.wished = { graces: ['voile'], sworn: ['page'] }", "T.ctx.ui.wished = { graces: ['main', 'noir'], sworn: [] }", "T.ctx.ui.wished = { graces: ['relever'], sworn: ['page'] }"], async (h, [a, b, c]) => {
-  await h.run(6, { until: asked(c) }); await h.run(1); assert.deepEqual(await a.do(had), ['place', ['voile'], 30]); assert.deepEqual(await b.do(had), ['place', ['main', 'noir'], 20]); assert.deepEqual(await c.do('return [T.o.had.graces, T.o.limit().n]'), [['relever'], 30]);
-  await c.do("T.answers({ graces: ['relever'], sworn: ['page'] })"); await h.run(1); assert.deepEqual(await c.do(had), ['place', [], 0], 'never more than the first of them');
-}));
-
 test('whoever has begun and goes away holds nobody back', () => asks(2, [], async (h, [a, b]) => {
   await h.run(6, { until: asked(b) }); await a.do('T.party.close()'); await h.rest(3500); await h.run(0.5); assert.equal(await b.do('return T.o.limit()'), null); await b.do("T.answers({ graces: ['main'], sworn: [] })"); await h.run(1); assert.deepEqual(await b.do(had), ['place', ['main'], 10]);
 }));

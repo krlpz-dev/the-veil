@@ -68,7 +68,7 @@ import { Tomb } from './tomb.js';
 import { Hound } from './hound.js';
 import { bodies } from './bodies.js';
 import { Leaves } from './leaves.js';
-import { Graces, holds, offers } from './graces.js';
+import { Graces, offers } from './graces.js';
 import { GRACES, costs } from '../data/graces.js';
 import { Oaths } from './oaths.js';
 import { Faithful } from './faithful.js';
@@ -202,9 +202,9 @@ export class Run {
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
   *before() {
-    const { heard, offers, graces, ctx: { ui } } = this, mine = holds(offers, ui.wished), says = (n, sure) => graces.says(n, sure); this.heard = true; if (mine || !offers) says(mine ? costs(mine.graces) : 0, true); yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some) : null;
-    // He may have asked her already, before he left (ui/title.js). Whoever has been asked to come takes no more than the one who has begun: when he has too much, or when that one has not made up his mind, he is asked once more.
-    const { limit } = graces, fits = mine && (!limit || (limit.sure && costs(mine.graces) <= limit.n)), none = !offers || (limit?.sure && !limit.n && !offers.oaths.length), deal = none ? null : fits ? mine : yield ui.wishes({ ...offers, had: ui.wished, limit: () => graces.limit, leads: graces.leads, told: (n) => says(n, false) }); ui.wished = null; if (!mine) says(costs(deal?.graces || []), true);
+    const { heard, offers, graces, ctx: { ui } } = this, says = (n, sure) => graces.says(n, sure); this.heard = true; if (!offers) says(0, true); yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some) : null;
+    // Then the White Lady, for the one he has chosen. Whoever has been asked to come takes no more than the one who has begun.
+    const { limit } = graces, none = !offers || (limit?.sure && !limit.n && !offers.oaths.length), deal = none ? null : yield ui.wishes({ ...offers, limit: () => graces.limit, leads: graces.leads, told: (n) => says(n, false) }); says(costs(deal?.graces || []), true);
     if (who || deal) this.becomes(who?.id, deal?.sworn, deal?.graces); this.telling = false; this.open();
   }
   // What there is of it so far is written down as he goes: whoever leaves it has had his try.

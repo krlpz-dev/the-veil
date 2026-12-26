@@ -1,7 +1,6 @@
 import { Word } from './word.js';
 import { profile as mine } from '../game/profile.js';
 import { ASH } from './press.js';
-import { offers } from '../game/graces.js';
 import { dayOf, whoOf } from '../data/daily.js';
 import { daily } from './daily.js';
 import { Vapour } from './vapour.js';
@@ -9,7 +8,7 @@ import { choose, kept as song, noted, wanted } from './song.js';
 
 // Somebody in white stands in a wood at night, beside a great trunk, turned towards whoever is there. One guesses a face under the cloth, and that it breathes. The wind never lets go of her veils.
 // One touch on the word: the wind takes her away in her own light, the ends of the cloth first, her face and her heart last, and the light takes everything.
-// Under her, one line for each thing he can do: another life, back to the others he has been cut off from, the path of the day (daily.js), what he asks of her (graces.js), the grimoire (book.js), and how he wants it (menu.js). On its side: two columns.
+// Under her, one line for each thing he can do: another life, back to the others he has been cut off from, the trial of the day (daily.js), the grimoire (book.js), and how he wants it (menu.js). On its side: two columns.
 //   kept: there is a life with others he has left without meaning to (src/game/kept.js), and one line more. kept(): called for it; true when he has to wait for the others, and el.begin() will come from them.   Resolves with 'back', 'new', or { day }: the path of that day.
 //   el.begin()   the same without a touch: the first of them has begun, on another phone.  el.white: a promise, kept when there is nothing but white.
 // The corner at the bottom right belongs to ui.party (party.js). At the bottom left, very small, which game this is: two who play together can see whether it is the same. The white stays until somebody takes it: the words (tale.js), or the game (ui.reveal).
@@ -38,8 +37,7 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   const over = async (fn) => { if (!yes || el.covered) return null; const { keys, refit } = el, { vw, vh } = ui; el.covered = true; ui.audio?.unlock?.(); let r = null; try { r = await fn(); } catch (e) { console.error('[ui]', e); } el.covered = false; if (ui.screen !== el || !yes) return null; el.keys = keys; el.refit = refit; for (const l of lines) l.mark?.(); if (vw !== ui.vw || vh !== ui.vh) el.refit(); return r; };
   const fresh = () => { if (!yes) return; ui.audio?.unlock?.(); how = 'new'; begin(); if (life) ui.party?.fresh?.(); ui.party?.begins?.(); }, back = () => { if (!yes) return; ui.audio?.unlock?.(); how = 'back'; if (life()) return; begin(); };
   const today = async () => { const day = dayOf(), r = await over(() => daily(ui, el, { day, who: whoOf(day), days: who().p.days })); if (r !== 'goes') return; how = { day }; begin(); if (life) ui.party?.fresh?.(); };
-  const asks = async () => { const r = await over(() => ui.wishes({ ...offers(who()), host: el, had: ui.wished })); if (r) ui.wished = r; };
-  const box = document.createElement('div'), lines = [['new', () => texts.UI.fresh, fresh], life && ['back', () => texts.UI.resume, back], ['day', () => texts.DAILY.title, today], offers(who()) && ['graces', () => texts.GRACES.title, asks], ['book', () => texts.BOOK.title, () => over(() => ui.book({ host: el })), () => who().p.fresh.length > 0], ['menu', () => texts.MENU.title, () => over(() => ui.menu({ host: el, spoken: () => { for (const l of lines) l.b.says(l.text()); place(); } }))]].filter(Boolean).map(([id, text, fn, news], i) => {
+  const box = document.createElement('div'), lines = [['new', () => texts.UI.fresh, fresh], life && ['back', () => texts.UI.resume, back], ['day', () => texts.DAILY.title, today], ['book', () => texts.BOOK.title, () => over(() => ui.book({ host: el })), () => who().p.fresh.length > 0], ['menu', () => texts.MENU.title, () => over(() => ui.menu({ host: el, spoken: () => { for (const l of lines) l.b.says(l.text()); place(); } }))]].filter(Boolean).map(([id, text, fn, news], i) => {
     const b = ui.choice(text(), fn, { face: 'small', size: 30, seed: 4 + i, sound: id === 'new' || id === 'back' ? null : 'ui_confirm' }), l = { id, text, b, first: id === 'new', mark: news && (() => b.classList.toggle('new6', news())) }; b.dataset.line = id; b.onlit = (on) => { l.on = on; }; l.mark?.(); box.append(b); return l;
   }), line = Object.fromEntries(lines.map((l) => [l.id, l.b])), shade = document.createElement('div'); box.className = 'lines6'; shade.className = 'shade6'; el.append(shade, box);          // what is under the words is a little darker: she stays, and they can be read
   const listen = ui.choice(texts.SONG.listen, null, { face: 'small', size: 36, seed: 4 }); if (deaf) { box.style.display = 'none'; el.append(listen); for (const n of ['pointerup', 'click']) el.addEventListener(n, hears); }
@@ -85,7 +83,7 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
 
   clock.wait(3.4).then(() => ui.audio?.keep?.('halo', 3.4, 1)); await pressed; if (ui.screen !== el) return;
   // ---- the word is touched
-  el.keys = {}; el.refit = null; el.covered = false; box.style.pointerEvents = 'none'; el.music?.remove(); mark.remove(); el.onbegin?.(); for (const o of el.querySelectorAll(':scope>.daily,:scope>.menu6,:scope>.persona6,:scope>.ahead6')) o.remove(); ui.sound('ui_confirm', { gain: 0.7 }); ui.buzz(14); const w0 = lines.map((l) => l.b.word.ink), n0 = name.ink; left = 0; clock.run(0.3, (k) => lines.forEach((l, i) => { l.b.word.set(w0[i] * (1 - k)); l.b.style.setProperty('--k', 0); shade.style.opacity = Math.min(shade.style.opacity, 1 - k); })).then(() => box.remove());
+  el.keys = {}; el.refit = null; el.covered = false; box.style.pointerEvents = 'none'; el.music?.remove(); mark.remove(); el.onbegin?.(); for (const o of el.querySelectorAll(':scope>.daily,:scope>.menu6,:scope>.persona6')) o.remove(); ui.sound('ui_confirm', { gain: 0.7 }); ui.buzz(14); const w0 = lines.map((l) => l.b.word.ink), n0 = name.ink; left = 0; clock.run(0.3, (k) => lines.forEach((l, i) => { l.b.word.set(w0[i] * (1 - k)); l.b.style.setProperty('--k', 0); shade.style.opacity = Math.min(shade.style.opacity, 1 - k); })).then(() => box.remove());
   if (!kept) { left = -2; waits = 0.001; while (!kept && ui.screen === el) await clock.wait(0.05); if (ui.screen !== el) return; left = 0; }          // she has heard. The night is not there yet
   const from = { ...s }, long = ui.still ? 0.9 : GOES; ui.audio?.stuff?.('halo', { dur: 3.4, gain: 0.5 }); ui.audio?.stuff?.('cloth', { dur: 0.9, gain: 0.14, delay: 0.3 }); ui.audio?.play?.('light_in', { gain: 0.3, rate: 0.7 }); ui.buzz([0, 500, 12, 260, 16, 200, 22, 150, 30]);
   if (here < 0) await Promise.race([pic, clock.wait(0.2)]);

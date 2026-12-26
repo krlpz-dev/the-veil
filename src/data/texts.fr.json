@@ -6202,11 +6202,11 @@
     },
     "daily_1": {
       "name": "Le chemin de tous",
-      "line": "Tenter le chemin du jour"
+      "line": "Tenter l’épreuve du jour"
     },
     "daily_7": {
       "name": "Sept matins",
-      "line": "Tenter {n} chemins du jour"
+      "line": "Tenter {n} épreuves du jour"
     }
   },
   "BOOK": {
@@ -7397,10 +7397,10 @@
     "glow": "{n} lueurs",
     "glow1": "{n} lueur",
     "leave": "Partir",
+    "bare": "Partir sans grâce",
     "asks": "Jurez {n} serment de plus",
     "asks_n": "Jurez {n} serments de plus",
-    "touch": "Touchez une grâce, ou partez sans rien.",
-    "ahead": "Touchez une grâce pour votre prochaine partie.",
+    "touch": "Touchez une grâce pour la demander.",
     "dear": "Il vous manque {n} lueurs.",
     "roof": "Tuez le chevalier mort pour demander plus.",
     "full": "La jauge est pleine.",
@@ -7479,14 +7479,14 @@
     "beyond": "Vous dépasseriez le total de {who}."
   },
   "DAILY": {
-    "title": "Chemin du jour",
-    "once": "Découvrez le chemin du jour. Vous n’avez qu’un seul essai pour entrer au classement mondial.",
-    "done": "Vous avez déjà fait le chemin du jour.",
-    "next": "Prochain chemin dans {time}.",
+    "title": "L’épreuve du jour",
+    "once": "Découvrez l’épreuve du jour. Vous n’avez qu’un seul essai pour entrer au classement mondial.",
+    "done": "Vous avez déjà tenté l’épreuve du jour.",
+    "next": "Prochaine épreuve dans {time}.",
     "hours": "{h} h {m} min",
     "minutes": "{m} min",
-    "ready": "Un nouveau chemin vous attend.",
-    "over": "Votre chemin s’arrête ici.",
+    "ready": "Une nouvelle épreuve vous attend.",
+    "over": "Votre épreuve s’arrête ici.",
     "rank": "Classement",
     "home": "Menu principal",
     "board": "Classement mondial",

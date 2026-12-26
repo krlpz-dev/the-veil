@@ -16,14 +16,14 @@ import { grid } from './press.js';
 //     others         an element shown in place of the picture
 //     back()         it has been put back
 //   c.tell(text, red)   one more line, when something was refused.   c.shut(quick)
-//   plate(ui, text, fn, { how, main, size, wide })    -> a button: a plate of iron, nailed at its corners, with a word on it
+//   plate(ui, text, fn, { how, main, size, wide })    -> a button: a plate of iron, nailed at its corners, with a word on it. b.says(text): another one
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), make = (cls) => { const e = document.createElement('div'); e.className = cls; return e; }, WOOD = 0.128, RATIO = 1.25;
 
 // Whose answers these are, when there are several of them: J1, J2 or J3, on a small plate of the same iron.
 export function seat(text) { const el = document.createElement('div'), w = new Word(text, { face: 'small', size: 20, width: 60, seed: 5, worn: 0.15 }); w.set(1, 1.35); el.className = 'seat3'; el.setAttribute('aria-label', text); el.append(w.el); return { el, word: w }; }
 export function plate(ui, text, fn, { how = '', main = false, size = 28, wide = 0 } = {}) {
   const b = document.createElement('button'), w = new Word(text, { face: 'small', size, width: Math.max(360, wide), seed: text.length + 3, worn: 0.15 }), light = main ? 1.25 : 1; w.set(1, light); b.type = 'button'; b.className = 'plate3' + (main ? ' main' : ''); if (how) b.dataset.how = how; if (wide) b.style.width = `${wide}px`; b.setAttribute('aria-label', text); b.append(document.createElement('i'), w.el);
-  b.onlit = (on) => { b.classList.toggle('lit', on); w.set(1, on ? 1.7 : light); w.el.style.transform = on ? `translateY(${grid.dot}px)` : ''; }; ui.tap(b, fn, { sound: null }); return b;
+  b.says = (s) => { if (s === w.text) return; w.text = s; w.build(); b.setAttribute('aria-label', s); }; b.onlit = (on) => { b.classList.toggle('lit', on); w.set(1, on ? 1.7 : light); w.el.style.transform = on ? `translateY(${grid.dot}px)` : ''; }; ui.tap(b, fn, { sound: null }); return b;
 }
 
 export async function closer(ui, host, { art = null, from = null, lying = false, name = '', lines = [], ways = [], others = null, stats = null, mid = false, back = null, rare = null, fresh = false }) {

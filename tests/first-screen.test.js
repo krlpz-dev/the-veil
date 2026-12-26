@@ -9,7 +9,7 @@ import { hands, mirrors } from '../src/data/hands.js';
 import EN from '../src/data/texts.en.json' with { type: 'json' };
 import FR from '../src/data/texts.fr.json' with { type: 'json' };
 import { Input } from '../src/core/input.js';
-import { offers, holds } from '../src/game/graces.js';
+import { offers } from '../src/game/graces.js';
 import { LOUD, cleanMeta, freshMeta, setSetting } from '../src/game/meta.js';
 import { LONGEST, Profile, lettered, nameable } from '../src/game/profile.js';
 import { Roads } from '../src/game/roads.js';
@@ -67,9 +67,8 @@ test('when that path is over he sees where he stands, then the first screen, and
   const { cloud, k, rows } = base(), r = new Roads(cloud, somebody(), { store: memory() }); await r.begins(DAY); k.down = true; r.tells(DAY, { m: 640, n: 7, over: true }); await settles(); k.down = false; assert.equal((await r.top(DAY)).mine.m, 640, 'the list knows what he has just done'); assert.ok(rows.me.over);
 });
 
-test('what he has asked of her before he leaves holds only if it still can', () => {
-  const p = new Profile(memory()); assert.equal(offers(p), null, 'he has never fallen'); p.add('deaths'); p.add('glow', 35); const o = offers(p); assert.equal(o.bank, 35); assert.deepEqual(holds(o, { graces: ['main'], sworn: [] }), { graces: ['main'], sworn: [] }); assert.equal(holds(o, null), null); assert.equal(holds({ ...o, bank: 0 }, { graces: ['main'], sworn: [] }), null, 'she no longer has the light');
-  assert.deepEqual(holds(o, { graces: ['voile'], sworn: ['armure'] }), { graces: [], sworn: [] }, 'what is shut stays shut');
+test('what the White Lady can be asked, once he has fallen', () => {
+  const p = new Profile(memory()); assert.equal(offers(p), null, 'he has never fallen'); p.add('deaths'); p.add('glow', 35); const o = offers(p); assert.equal(o.bank, 35); assert.ok(o.all.some((q) => q.open));
 });
 
 test('the other hand: the glass in a mirror, and the words with it', () => {

@@ -207,7 +207,6 @@ const CSS = `
 .veil .note6 .ink{margin:0;font-size:17px;line-height:1.2;color:#8ba497}
 .veil .note6 .ink.red{color:#c4684e}
 .veil .daily .google{pointer-events:auto}
-.veil .ahead6{z-index:3}
 .veil .persona6{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
 .veil .who6{position:absolute;display:flex;flex-direction:column;align-items:center}
 .veil .who6 input{display:block;margin-top:8px;padding:0;background:none;border:0;border-radius:0;outline:none;text-align:center;font-family:Veil12,VeilText,serif;font-kerning:none;color:#e6dec8;caret-color:#8ba497;pointer-events:auto;-webkit-user-select:text;user-select:text;touch-action:auto}

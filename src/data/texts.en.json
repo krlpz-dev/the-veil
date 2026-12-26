@@ -6477,11 +6477,11 @@
     },
     "daily_1": {
       "name": "Everyone’s road",
-      "line": "Try the path of the day"
+      "line": "Attempt the trial of the day"
     },
     "daily_7": {
       "name": "Seven mornings",
-      "line": "Try {n} paths of the day"
+      "line": "Attempt {n} trials of the day"
     }
   },
   "BOOK": {
@@ -7672,10 +7672,10 @@
     "glow": "{n} glimmers",
     "glow1": "{n} glimmer",
     "leave": "Leave",
+    "bare": "Leave without grace",
     "asks": "Swear {n} more oath",
     "asks_n": "Swear {n} more oaths",
-    "touch": "Touch a grace, or leave with nothing.",
-    "ahead": "Touch a grace for your next life.",
+    "touch": "Touch a grace to ask for it.",
     "dear": "You are {n} glimmers short.",
     "roof": "Kill the dead knight to ask for more.",
     "full": "The gauge is full.",
@@ -7754,14 +7754,14 @@
     "beyond": "That is more than {who} has asked for."
   },
   "DAILY": {
-    "title": "Path of the day",
-    "once": "Discover the path of the day. You have only one try to enter the world ranking.",
-    "done": "You have already walked the path of the day.",
-    "next": "Next path in {time}.",
+    "title": "Trial of the day",
+    "once": "Discover the trial of the day. You have only one try to enter the world ranking.",
+    "done": "You have already attempted the trial of the day.",
+    "next": "Next trial in {time}.",
     "hours": "{h} h {m} min",
     "minutes": "{m} min",
-    "ready": "A new path awaits you.",
-    "over": "Your path ends here.",
+    "ready": "A new trial awaits you.",
+    "over": "Your trial ends here.",
     "rank": "Ranking",
     "home": "Main menu",
     "board": "World ranking",
