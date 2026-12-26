@@ -40,8 +40,9 @@ test('every one of the five has a painting', () => { assert.deepEqual([...Object
 
 test('she who keeps him, the one with the golden sword and the one he has been are seen before they move', async () => {
   for (const [type, kind, step] of [['gardienne', 'fin', 9], ['noble', 'boss', 9]]) {
-    const g = makeGame({ meta: { v: 1, runs: 9, deaths: 8 } }); await g.run.prepare({ seed: 7, step, kind, weapon: 'epee' }); g.run.open(); g.god = true; const h = g.ctx.hero, e = g.ctx.enemies.find((q) => q.type === type); h.auto = null; let aware = null; const see = g.ctx.ui.vision; g.ctx.ui.vision = (o) => { if (o.boss) aware = e.aware; return see.call(g.ctx.ui, o); };
-    await play(g, null, { max: 1 }); h.place(e.x, e.z + FACED[type].near - 0.2, Math.PI); await play(g, null, { max: 1.5 }); assert.ok(g.ctx.ui.log.includes(`called:${type}`), type); assert.equal(aware, false); assert.ok(g.ctx.meta.road.lives[FACED[type].key] !== undefined || g.run.tried); g.dispose();
+    const lives = { first: 1, nave: 9, noble: 9, veille: 9, revenant: 9 }, g = makeGame({ meta: { v: 1, runs: 9, deaths: 8, road: { n: 99, view: 999, meet: 999, met: [], lives } } });          // seen in the life before: it comes all the same
+    await g.run.prepare({ seed: 7, step, kind, weapon: 'epee' }); g.run.open(); g.god = true; const h = g.ctx.hero, e = g.ctx.enemies.find((q) => q.type === type); h.auto = null; let aware = null; const see = g.ctx.ui.vision; g.ctx.ui.vision = (o) => { if (o.boss) aware = e.aware; return see.call(g.ctx.ui, o); };
+    await play(g, null, { max: 1 }); h.place(e.x, e.z + FACED[type].near - 0.2, Math.PI); await play(g, null, { max: 1.5 }); assert.ok(g.ctx.ui.log.includes(`called:${type}`), type); assert.equal(aware, false); g.dispose();
   }
   const g = makeGame(), { nave } = g.run; g.ctx.enemies.length = 0; g.ctx.enemies.push({ type: 'precedent', spawn: { own: true } }); nave.enter(); assert.equal(nave.who, null, 'not the one who has his own face'); g.ctx.enemies.push({ type: 'precedent', spawn: {} }); nave.enter(); assert.equal(nave.faced.art, 'revenant'); g.ctx.enemies.length = 0; g.dispose();
 });
