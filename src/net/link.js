@@ -12,7 +12,7 @@ const APP = 'the-veil-three-of-them', SLOW = 3000, nop = () => {}, ears = () => 
 
 // Servers that stand between two phones when nothing else does. None in time: they do without.
 export async function servers(at = TURN, { get = fetch, wait = SLOW } = {}) {
-  if (!at) return []; try { const r = await get(at, { signal: AbortSignal.timeout(wait) }), l = r.ok ? await r.json() : []; return (Array.isArray(l) ? l : l.iceServers || []).filter((s) => s.credential); } catch (e) { console.warn('[link] no server in between', e); return []; }
+  const those = (l) => (Array.isArray(l) ? l : l.iceServers || []).filter((s) => s.credential); if (!at) return []; if (typeof at !== 'string') return those(at); try { const r = await get(at, { signal: AbortSignal.timeout(wait) }); return r.ok ? those(await r.json()) : []; } catch (e) { console.warn('[link] no server in between', e); return []; }
 }
 
 // Anywhere in the world. trouble: 'relay' (nobody answers), 'path' (they have found each other, and no way leads from one to the other), 'full'. relays: other ones than the public ones (tests).

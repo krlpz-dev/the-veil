@@ -62,7 +62,7 @@ test('the way between two of them breaks while they play: nobody disappears; and
 
 test('servers in between: only those one can enter, and nobody waits for them for ever', async () => {
   const l = [{ urls: 'stun:a' }, { urls: 'turn:b', username: 'u', credential: 'c' }], get = (v, ok = true) => async () => ({ ok, json: async () => v }), warn = console.warn; console.warn = () => {}; try {
-    assert.deepEqual(await servers(null), []); assert.deepEqual(await servers('x', { get: get(l) }), [l[1]]); assert.deepEqual(await servers('x', { get: get({ iceServers: l }) }), [l[1]]); assert.deepEqual(await servers('x', { get: get({}, false) }), []);
+    assert.deepEqual(await servers(null), []); assert.deepEqual(await servers(l), [l[1]]); assert.deepEqual(await servers('x', { get: get(l) }), [l[1]]); assert.deepEqual(await servers('x', { get: get({ iceServers: l }) }), [l[1]]); assert.deepEqual(await servers('x', { get: get({}, false) }), []);
     assert.deepEqual(await servers('x', { wait: 30, get: (_, { signal }) => new Promise((_, no) => { const t = setTimeout(() => {}, 500); signal.addEventListener('abort', () => { clearTimeout(t); no(signal.reason); }); }) }), []);
   } finally { console.warn = warn; }
 });
