@@ -82,10 +82,10 @@ async function stands(ui, el, profile, all, at, leave) {
   el.keys = null; el.refit = null; return how;
 }
 
-// The marks of one of them, over his statue. shows(): they come. done: { turn }, 'choose', 'back', 'again'.
+// The marks of one of them, over his statue. shows(): they come, once, however often it is asked for. done: { turn }, 'choose', 'back', 'again'.
 async function lies(ui, el, room, profile, at, m, leave, turned = false) {
   const { clock, texts, flat, safe } = ui, T = texts.STIGMATA, { who } = at, c = chart(who), { tight, W, X, px, pw, low, says, top, high, cx, cy } = m, d = grid.dot, page = make('page8 shut8', 'opacity:0');
-  let had = ranks(profile, who), open = true, answer, busy = false, asks = false; const done = new Promise((ok) => { answer = ok; }), ends = (how) => { if (!open) return; open = false; page.classList.add('shut8'); el.keys = {}; const all = how.turn ? page : room, from = +all.style.opacity || +!how.turn; clock.run(ui.still ? 0.02 : LEAVES, (k) => { all.style.opacity = from * (1 - k); }).then(() => { page.remove(); answer(how); }); };
+  let had = ranks(profile, who), open = true, seen = false, answer, busy = false, asks = false; const done = new Promise((ok) => { answer = ok; }), ends = (how) => { if (!open) return; open = false; page.classList.add('shut8'); el.keys = {}; const all = how.turn ? page : room, from = +all.style.opacity || +!how.turn; clock.run(ui.still ? 0.02 : LEAVES, (k) => { all.style.opacity = from * (1 - k); }).then(() => { page.remove(); answer(how); }); };
   // ---- where everything is
   const ry0 = (flat ? W : high) / 2 - 30, rx0 = (flat ? high : W) / 2 - 27, rx = Math.min(rx0, 188), ry = Math.min(ry0, rx * 1.62), put = (s) => (flat ? [cx - s.y * ry, cy + s.x * rx] : [cx + s.x * rx, cy + s.y * ry]);
   const spots = Object.values(c.at), place = Object.fromEntries(spots.map((s) => [s.id, put(s)])); let gap = 99; for (const a of spots) for (const b of spots) if (a !== b) gap = Math.min(gap, Math.hypot(place[a.id][0] - place[b.id][0], place[a.id][1] - place[b.id][1])); const unit = Math.min(46, gap * 0.94), big = (s) => unit * (s.ring === 5 ? 1.32 : s.bridge ? 0.74 : s.ring === 4 ? 1.12 : s.mark.card ? 1.02 : 0.86);
@@ -135,6 +135,6 @@ async function lies(ui, el, room, profile, at, m, leave, turned = false) {
   const goes = (dx, dy) => { const [x, y] = place[at.on || HEART]; let best = null, far = 1e9; for (const s of spots) { if (s.id === (at.on || HEART)) continue; const [u, v] = place[s.id], a = (u - x) * dx + (v - y) * dy, b = Math.abs((u - x) * dy) + Math.abs((v - y) * dx); if (a > 4 && a + b * 2 < far) { far = a + b * 2; best = s.id; } } if (best) reads(best); };
   room.append(page); return {
     done, ends, get busy() { return busy; }, lets: () => { if (open && !busy && at.on) { ui.sound('ui_tick', { gain: 0.4 }); reads(null); } }, drops: () => { open = false; page.remove(); },
-    shows() { if (!open) return; page.classList.remove('shut8'); el.keys = { left: () => goes(-1, 0), right: () => goes(1, 0), up: () => goes(0, -1), down: () => goes(0, 1), ok: () => ways.lastChild?.click(), no: () => (asks ? reads(HEART) : at.on ? reads(null) : ends('choose')) }; lives(); clock.run(ui.still || turned ? 0.02 : 0.3, (k) => { if (open) page.style.opacity = k; }); },
+    shows() { if (!open || seen) return; seen = true; page.classList.remove('shut8'); el.keys = { left: () => goes(-1, 0), right: () => goes(1, 0), up: () => goes(0, -1), down: () => goes(0, 1), ok: () => ways.lastChild?.click(), no: () => (asks ? reads(HEART) : at.on ? reads(null) : ends('choose')) }; lives(); clock.run(ui.still || turned ? 0.02 : 0.3, (k) => { if (open) page.style.opacity = k; }); },
   };
 }
