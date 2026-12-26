@@ -7409,6 +7409,7 @@
     "title": "Stigmates",
     "bank": "{n} stigmates",
     "bank1": "{n} stigmate",
+    "choose": "Survivants",
     "level": "Niveau {n}",
     "raise": "Graver pour {n}",
     "touch": "Touchez une marque pour la lire.",

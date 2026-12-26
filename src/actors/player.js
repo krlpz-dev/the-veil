@@ -205,7 +205,7 @@ export class Player {
 
   // ---- breath -------------------------------------------------------------------------------------------------------
   spend(v) {
-    const g = this.ctx.growth; this.breathT = BREATH.wait; if (g?.free > 0) return; if (this.breath <= 0 && g?.price) { this.light = Math.max(0.02, this.light - v * g.price); return; }                        // there are wounds after which nothing costs anything, for a while
+    const g = this.ctx.growth; this.breathT = Math.max(this.breathT, BREATH.wait); if (g?.free > 0) return; if (this.breath <= 0 && g?.price) { this.light = Math.max(0.02, this.light - v * g.price); return; }                        // there are wounds after which nothing costs anything, for a while
     this.breath -= v * this.lungs; g?.spent(v);
     if (this.breath <= 0.004) { this.breath = 0; this.winded = true; this.breathT = BREATH.empty * (g?.empty ?? 1); g?.emptied(); }
   }
@@ -448,9 +448,9 @@ export class Player {
   dodge(x, z) {
     let l = Math.hypot(x, z);
     if (l < 0.2) { const s = this.steer; if (s.mag > 0.15) { x = s.x; z = s.z; } else { x = -Math.sin(this.yaw); z = -Math.cos(this.yaw); } l = Math.hypot(x, z) || 1; }
-    const s = (this.slip = slipOf(this, x, z)), f = s ? s.e : this.foe || this.threatNear(DODGE.near);
+    const step = BREATH.dodge * (this.ctx.growth?.aside ?? 1) * this.burden, dear = Math.min(step * SLIP.price, SLIP.most / this.lungs), s = (this.slip = this.ctx.growth?.free > 0 || this.breath >= dear * this.lungs ? slipOf(this, x, z) : null), f = s ? s.e : this.foe || this.threatNear(DODGE.near);
     this.token++; this.strike = null; this.loading = false; this.stagger = 0; this.auto = null; this.still = 0; this.open = 0; this.side = 0; this.act.move = null;
-    this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.manner.aside(); this.spend(BREATH.dodge * (this.ctx.growth?.aside ?? 1) * this.burden * (s ? SLIP.price : 1));
+    this.dx = x / l; this.dz = z / l; this.dodgeT = 0; this.manner.aside(); this.spend(s ? dear : step); if (s) this.breathT = Math.max(this.breathT, SLIP.holds);
     this.perfect = false; this.seen = null; this.around = f; this.dodgeYaw = f ? yawOf(f.x - this.x, f.z - this.z) : this.yaw;
     this.dodgeWay = s && !s.shade ? (s.turn > 0 ? 'step_r' : 'step_l') : wayOf(wrapPi(yawOf(this.dx, this.dz) - this.dodgeYaw));
     this.setPhase('dodge'); takeStep(this.body.anim, this.dodgeWay);

@@ -4,9 +4,11 @@ import { wrapPi, yawOf } from '../core/mathx.js';
 // With a plain one he runs round him, low, and whatever does not let a man through stops him. With one that has been in the Void he is not anywhere in between.
 //   near, far   metres from his skin, with a plain one and with the other     cone    how far off him the thumb may point, rad        gap, wider     metres left between them once he is there, for the one and the other: room for the blade
 //   dur, safe   seconds it takes, and during which nothing touches him        sinks   the same, before he is gone, with the other one      clears  and until nothing black is left on him
-//   price       times the breath of a quick step
+//   price       times the breath of a quick step. He must have all of it, or it is only a quick step
+//   most        of his breath that it can ask for, whatever he wears: with his lungs full he can always do it
+//   holds       seconds before his breath comes back, from when he goes: a quick step has BREATH.wait
 //   lost        seconds during which the other one still looks where he was, once he is there: plain, void, and what is left of it for the great ones
-export const SLIP = { near: 2.7, far: 3.8, cone: 0.72, gap: 0.36, wider: 0.46, dur: 0.38, safe: 0.3, sinks: 0.08, clears: 0.3, price: 1.35, lost: 0.32, longer: 0.6, great: 0.5 };
+export const SLIP = { near: 2.7, far: 3.8, cone: 0.72, gap: 0.36, wider: 0.46, dur: 0.38, safe: 0.3, sinks: 0.08, clears: 0.3, price: 3.4, most: 0.92, holds: 1.2, lost: 0.32, longer: 0.6, great: 0.5 };
 const BEHIND = 0.7, ASIDE = [0, 0.35, -0.35, 0.7, -0.7, 1, -1], PARTS = 12, SLIDES = 0.14;      // rad from the middle of his back: there already; where else, when there is no room; how the way is tried; metres one may be pushed off it
 
 const swift = (t) => 1 - (1 - Math.min(1, t / SLIP.dur)) ** 1.5, ease = (v) => v * v * (3 - 2 * v);

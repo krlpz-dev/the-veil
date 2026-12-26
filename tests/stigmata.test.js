@@ -120,3 +120,8 @@ test('halfway between two lines, a mark that belongs to both', () => {
   g = only('erudit', 'fer_noir'); g.ctx.growth.chants(); near2(marked(g), 1.1, 'black iron'); g.ctx.growth.step(6); near2(marked(g), 1, 'cold'); g.dispose(); g = only('erudit', 'chair_noire'); g.ctx.hero.light = 0.3; g.ctx.growth.chants(); near2(g.ctx.hero.light, 0.32, 'black flesh'); g.dispose();
   g = only('erudit', 'doigts_encre'); g.ctx.magic.known[0].wait = 5; g.ctx.growth.timely(true); near2(g.ctx.magic.known[0].wait, 3, 'sooner'); g.dispose(); g = only('noble', 'doigts_agiles'); n = g.ctx.things.coins; g.ctx.growth.rolls = () => 0; g.ctx.growth.timely(true); assert.equal(g.ctx.things.coins, n + 2); g.dispose();
 });
+
+test('the statues are heavy: they hardly start, never go back, and take longer to stop than to start', async () => {
+  const { way, speed } = await import('../src/ui/steles.js'); assert.equal(way(0), 0); assert.ok(Math.abs(way(1) - 1) < 1e-6 && speed(0) === 0 && speed(1) === 0);
+  for (let u = 0; u < 1; u += 0.01) assert.ok(way(u + 0.01) >= way(u)); assert.ok(way(0.1) < 0.05, 'it comes loose slowly'); assert.ok(way(0.5) > 0.6, 'more than half of the way is behind them when they brake');
+});

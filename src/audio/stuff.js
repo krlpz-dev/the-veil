@@ -27,6 +27,7 @@
 //   howl    a wolf, a long way off, and the wood that gives it back        snarl   the same one, much nearer
 //   grunt   a boar who eats, once to three times            squeal  he has been hurt, or he comes             snort   the air he throws out before he does
 //   drops   water that falls far down, between stones           water   somebody comes out of it with his clothes on         rope    wet hemp under a weight
+//   drag    a statue that is pushed on its block, stone on stone, and the weight that settles
 //   beam    in a house that has been burning since the day before, one more of them gives way
 //   pinch   two small iron jaws that meet, in the sand      tooth   a tooth that falls on others, in a leather bag
 //   strain  the planks of a boat that somebody lifts            hull    it comes down on the sand again, with the air that was under it
@@ -396,6 +397,11 @@ const MAKE = {
     const f = 0.92 + rnd() * 0.16, at = 60; ring(tick(120, rnd), sr, d, BOARD.map(([m, a, l]) => [m * f * 0.7, a, l * 2.1]), 2.2, at); ring(tick(46, rnd), sr, d, STICK.map(([m, a, l]) => [m * f * 0.8, a, l * 2.4]), 2.6, at); ring(tick(300, rnd), sr, d, [[88 * f, 1, 0.085], [134 * f, 0.8, 0.06]], 0.3, at);
     rub(d, 40, Math.round(0.2 * sr), sr, 190, 1600, 60, (u) => 1.1 * (1 - u) ** 2, rnd); for (let k = 0, t = 0.09; k < 3; k++, t += 0.05 + rnd() * 0.06) ring(tick(40, rnd), sr, d, BOARD.map(([m, a, l]) => [m * f * (1.9 + rnd() * 0.6), a, l]), 1.5 / (k + 1), Math.round(t * sr));
     for (let k = 0; k < 20; k++) { const u = rnd() ** 1.5, q = 0.9 + rnd() * 1.5; ring(tick(20, rnd), sr, d, CLOD.map(([m, a, l]) => [m * q, a, l]), 0.4 * (1 - u) + 0.08, Math.round((0.06 + u * (dur - 0.12)) * sr)); }
+  },
+  drag(d, dur, sr, rnd) {
+    const n = Math.round(dur * sr), v = (u) => Math.min(1, u / 0.18) ** 1.4 * (u < 0.38 ? 1 : ((1 - u) / 0.62) ** 1.25), f = 0.92 + rnd() * 0.16; rub(d, 0, n, sr, 45, 260, 210, (u) => 5.5 * v(u) * (0.7 + 0.3 * Math.sin(u * 47 + 3 * Math.sin(u * 13))), rnd); rub(d, 0, n, sr, 420, 1900, 90, (u) => 0.75 * v(u) * (0.6 + 0.4 * Math.sin(u * 71 + 2 * Math.sin(u * 19))), rnd);
+    for (let t = 0.02; t < dur * 0.96; ) { const k = v(t / dur); ring(tick(26, rnd), sr, d, (rnd() < 0.4 ? SLATE : CLOD).map(([m, a, l]) => [m * f * (0.7 + rnd() * 0.5), a, l * 1.4]), (0.25 + rnd() * 0.7) * (0.25 + k), Math.round(t * sr)); t += 0.012 + (rnd() * 0.05) / (0.35 + k); }
+    ring(tick(140, rnd), sr, d, DEEP, 0.34, Math.round(dur * 0.97 * sr));
   },
   beam(d, dur, sr, rnd) {
     const at = Math.round(0.34 * sr), f = 0.9 + rnd() * 0.2; for (let t = 0.004; t < 0.3; t += 0.01 + rnd() ** 2 * 0.07) ring(tick(14, rnd), sr, d, STICK.map(([m, a, l]) => [m * f * 0.7, a, l * 1.2]), 0.4 + rnd() * 0.5 + t, Math.round(t * sr));

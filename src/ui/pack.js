@@ -159,7 +159,8 @@ export async function pack(ui, { tab = last } = {}) {
     const o = wound(X, Y, 34); if (o) return { wound: o }; const { cells } = page(); let best = null, bd = flat ? 9 : 5; for (const p in cells) { if (at < 2 && (slab.open(p) || !there(p))) continue; const d = gapTo(cells[p], X, Y); if (d < bd) { bd = d; best = p; } } if (best) return { place: best, thing: holds(best) };
     if (at === 2) return Y > H - footH && X < wide / 2 ? { coins: true } : {}; const p = at === 0 ? slab.touched(...dotsAt(X, Y)) : null; return p ? { place: p, thing: holds(p), part: true } : { lid: true };
   }
-  const pointed = (e) => { if (finger || over || near || at > 2 || e.isPrimary === false) return; const [X, Y] = inPage(e), g = page().el; audio?.unlock?.(); const w = what(X, Y); finger = { id: e.pointerId, x: e.clientX, y: e.clientY, X, Y, far: 0, what: w, lid: lid.x }; if (w.thing && !w.part) lit(w.place, 0.6); try { g.setPointerCapture(e.pointerId); } catch { /* gone */ } };
+  // The remedies are buttons of their own: if the page took hold of the finger, they would never know that it has left them.
+  const pointed = (e) => { if (finger || over || near || at > 2 || e.isPrimary === false || rack.contains(e.target)) return; const [X, Y] = inPage(e), g = page().el; audio?.unlock?.(); const w = what(X, Y); finger = { id: e.pointerId, x: e.clientX, y: e.clientY, X, Y, far: 0, what: w, lid: lid.x }; if (w.thing && !w.part) lit(w.place, 0.6); try { g.setPointerCapture(e.pointerId); } catch { /* gone */ } };
   const moved = (e) => {
     const f = finger; if (e.pointerId !== f?.id || over) return; [f.X, f.Y] = inPage(e); f.far = Math.max(f.far, Math.hypot(e.clientX - f.x, e.clientY - f.y)); if (f.far < TAP) return;
     if (f.slides || (at < 2 && !f.what.thing && !grab)) { if (!f.slides) { f.slides = true; choose(null); } lid.held = true; lid.x = clamp(f.lid + (e.clientX - f.x) / dot, 0, slab.most); dirty = true; return; }          // the lid follows him
