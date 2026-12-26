@@ -90,7 +90,7 @@ export class Trader {
   }
   // He is nowhere any more, not even further on. false: he had already gone.
   ends(told) {
-    if (this.gone) return false; this.gone = true; const { run } = this; for (const n of run.plan?.steps.flat() || []) { if (n.trader === (this.who || true)) delete n.trader; if (!this.who) for (const x of n.exits) delete x.trader; } if (!told) this.ctx.net?.say?.('fled', this.whose);
+    if (this.gone) return false; this.gone = true; const { run } = this; for (const n of run.plan?.steps.flat() || []) { if (n.trader === true) delete n.trader; for (const x of n.exits) delete x.trader; } if (!told) this.ctx.net?.say?.('fled', this.whose);
     if (this.mark) this.mark.done = true; return true;
   }
 

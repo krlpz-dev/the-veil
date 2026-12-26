@@ -148,11 +148,17 @@ function leaf(steps, r, meta) {
   const free = (q) => LIES.includes(q.kind) && !q.meet && !q.trader && !q.precedent && !q.knight && !q.quest, l = steps.filter((s) => s[0].place >= WHERE[0] && s[0].place <= WHERE[1] && s.some(free)); if (l.length) for (const q of r.pick(l)) if (free(q)) q.leaf = true;
 }
 
-// The burnt knight who sells black bones (src/game/dealer.js): one in a life at most, and not in most of them. He sits where nobody else waits, one way leads to him, and nothing says so. always: for testers.
-function burns(steps, r, meta, always) {
-  const { chance, from, to } = BURNS, free = (n) => n.kind === 'solitude' && !(n.trader || n.meet || n.precedent || n.knight || n.rare || n.quest || n.sign || n.leaf);
+// The burnt knight who sells black bones (src/game/dealer.js): in every life, as often as BURNS says. He sits where nobody else waits and where every way leads, and nothing says so. always: for testers.
+const LATER = 3;                                                               // places
+function burns(steps, r, always) {
   if (always) { for (const n of steps.flat()) if (SITS[n.kind] && !n.precedent && !n.rare && !n.knight && !n.quest) n.trader = BURNT; return; }
-  if (!r.chance(chance) || !longAgo(meta, BURNT, 1)) return; const l = steps.slice(from - 1, to).flat().filter(free); if (l.length) r.pick(l).trader = BURNT;
+  const last = steps.length - 2, calm = (n) => SITS[n.kind] && !(n.meet || n.precedent || n.knight || n.rare || n.quest || n.sign || n.leaf || n.opens), all = (i) => steps[i].every(calm), free = (i) => all(i) && !steps[i].some((n) => n.trader);
+  // Where there is no such place he comes a little later. Then the old man gives him his, but not the first one, nor the last fire; then it is any place that is left; then one of two ways leads to him.
+  const sold = steps.findIndex((l) => l.some((n) => n.trader)), old = (i) => all(i) && i < last - 1 && i !== sold, one = (i) => steps[i].some((n) => calm(n) && !n.trader), END = Infinity;
+  for (let k = 0, was = -END; k < BURNS.times; k++) {
+    const [a, b] = k ? BURNS.then.map((d) => was + d) : BURNS.first.map((d) => d - 1), l = []; for (const [may, from, to] of [[free, a, b], [free, b, b + LATER], [old, a, b + LATER], [free, b, END], [old, b, END], [free, BURNS.first[0] - 1, END], [one, BURNS.first[0] - 1, END]]) { if (l.length) break; for (let i = from; i < last && i <= to; i++) if (may(i) && Math.abs(i - was) > 1) l.push(i); if (to === END) l.length = Math.min(l.length, 1); }
+    if (!l.length) return; was = r.pick(l); for (const n of steps[was].filter(calm)) n.trader = BURNT; for (const n of steps[was - 1]) for (const x of n.exits) if (steps[was].find((q) => q.id === x.to).trader === BURNT) delete x.trader;
+  }
 }
 
 // A place that is an event by itself (PLACES, src/data/seldom.js): one in a life at most, where there would have been a fight, and where nobody waits for him. Not among the first ones: he has to have become somebody. Nor so far that most of them never get there.
@@ -196,7 +202,7 @@ export function planRun(seed, meta = {}, { start = null, trader = false, dealer 
   signs(steps.slice(at + 1), makeRng(hash(seed, 601)), meta); for (const n of steps.flat()) if (n.sign === 'fresque' && n.biome === 'ruines' && has(meta, 'oeil')) n.whole = true;
   leaf(steps, makeRng(hash(seed, 887)), meta);
   if (at < 0 && !meet) rare(steps, makeRng(hash(seed, 659)), meta);
-  burns(steps, makeRng(hash(seed, 691)), meta, dealer);
+  burns(steps, makeRng(hash(seed, 691)), dealer);
   aside(steps, makeRng(hash(seed, 683)));
   return { seed, depth, steps, start: steps[0][0] };
 }

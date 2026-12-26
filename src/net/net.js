@@ -265,7 +265,7 @@ export class Net {
   on_took({ i, l, c }) { this.ctx.run.marks.taken(i, l, c); }
   // What the merchant has is sold once. Whoever strikes him drives him away from all of them (game/trader.js).
   on_sold({ i, who }) { this.ctx.run[who ? 'dealer' : 'trader']?.taken(i); }
-  on_fled({ who }) { this.ctx.run[who ? 'dealer' : 'trader']?.flees(true); }
+  on_fled({ who, at }) { this.ctx.run[who ? 'dealer' : 'trader']?.flees(true, at); }
   // Somebody beside the way is answered once, for all of them (game/meets.js).
   on_met({ how, id }, a) { this.ctx.run.meets?.told(how, id, a.seat); }
   // A fire one of them has made, and who sits by it (game/fires.js).
