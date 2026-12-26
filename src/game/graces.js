@@ -66,6 +66,6 @@ export class Graces {
   falls(e) { const { node } = this.run; if (BOSS[e?.type] && (node?.knight || node?.kind === 'boss') && !this.slain.includes(e.type)) this.slain.push(e.type); }
   get glow() { const { run } = this; return carried(run.node?.place || 1, this.slain, run.oaths.sworn); }
   closes(won = false) {
-    const { run, ctx: { profile } } = this; if (this.over || (run.tried && !run.day) || !profile) return 0; this.over = true; const n = kept(this.glow, this.slain, won); profile.add('glow', n); profile.save(); return n;
+    const { run, ctx: { profile } } = this; if (this.over || (run.tried && !run.day) || !profile) return 0; this.over = true; const n = Math.round(kept(this.glow, this.slain, won) * (run.day ? 1 : this.ctx.growth?.m?.glow ?? 1)); profile.add('glow', n); profile.save(); return n;
   }
 }

@@ -2385,7 +2385,7 @@
     "kills": "Victims",
     "parries": "Blows parried",
     "coins": "Coins",
-    "glow": "Glimmers kept"
+    "glow": "Vestiges kept"
   },
   "WEAPONS": {
     "epee": {
@@ -6486,8 +6486,8 @@
       "line": "Leave with {n} points of graces."
     },
     "glow_500": {
-      "name": "Bearer of glimmers",
-      "line": "Bring back {n} glimmers."
+      "name": "Bearer of vestiges",
+      "line": "Bring back {n} vestiges."
     },
     "daily_1": {
       "name": "Everyone’s road",
@@ -7636,6 +7636,133 @@
     "opened": "Survivor awake",
     "woke": "Awake since {date}"
   },
+  "STIGMATA": {
+    "title": "Stigmata",
+    "bank": "{n} vestiges",
+    "bank1": "{n} vestige",
+    "level": "Level {n}",
+    "raise": "Engrave for {n} vestiges",
+    "touch": "Touch a mark to read it.",
+    "first": "Die a first time to bring back vestiges.",
+    "far": "Engrave a mark next to it first.",
+    "dear": "You are {n} vestiges short.",
+    "full": "This mark is complete.",
+    "next": "Next: {line}",
+    "clear": "Erase all",
+    "clears": "Erase all the marks of this survivor? The {n} vestiges come back to you.",
+    "yes": "Erase",
+    "no": "Keep",
+    "marks": {
+      "force": {
+        "name": "Strength",
+        "line": "{n} % more damage."
+      },
+      "poigne": {
+        "name": "Grip",
+        "line": "Your loaded blows are ready {n} % sooner."
+      },
+      "carrure": {
+        "name": "Broad back",
+        "line": "You carry more before the weight slows you down."
+      },
+      "main": {
+        "name": "Deft hand",
+        "line": "Your blows are {n} % faster."
+      },
+      "esquive": {
+        "name": "Light foot",
+        "line": "Stepping aside costs {n} % less breath."
+      },
+      "garde": {
+        "name": "Guard",
+        "line": "You have {n} % more time to parry."
+      },
+      "poumons": {
+        "name": "Chest",
+        "line": "Everything costs {n} % less breath."
+      },
+      "reprise": {
+        "name": "Recovery",
+        "line": "Your breath comes back {n} % faster."
+      },
+      "fond": {
+        "name": "Last breath",
+        "line": "You stay out of breath {n} % less long."
+      },
+      "vie": {
+        "name": "Vigour",
+        "line": "{n} % more life."
+      },
+      "cuir": {
+        "name": "Hide",
+        "line": "Wounds take {n} % less life from you."
+      },
+      "baume": {
+        "name": "Balm",
+        "line": "Remedies give you {n} % more life."
+      },
+      "cierge": {
+        "name": "Taper",
+        "line": "The enemies you kill give you {n} % more life back."
+      },
+      "ombre": {
+        "name": "Shadow",
+        "line": "Enemies see you from {n} % less far."
+      },
+      "surprise": {
+        "name": "Surprise",
+        "line": "{n} % more damage against those who have not seen you."
+      },
+      "flair": {
+        "name": "Keen eye",
+        "line": "You notice hiding places {n} % farther away."
+      },
+      "encre": {
+        "name": "Black ink",
+        "line": "Your magic is {n} % stronger."
+      },
+      "rappel": {
+        "name": "Recall",
+        "line": "Your spells are ready {n} % sooner."
+      },
+      "moelle": {
+        "name": "Marrow",
+        "line": "Black bones are {n} % stronger."
+      },
+      "bourse": {
+        "name": "Purse",
+        "line": "You find {n} % more coins."
+      },
+      "vestiges": {
+        "name": "Memory of the dead",
+        "line": "You bring back {n} % more vestiges."
+      },
+      "chance": {
+        "name": "Luck",
+        "line": "Rare cards and good finds come more often."
+      },
+      "aubaine": {
+        "name": "Windfall",
+        "line": [
+          "Your first chest holds one more weapon, Crafted at least.",
+          "Your first chest holds one more weapon, Masterwork."
+        ]
+      },
+      "fortune": {
+        "name": "Making do",
+        "line": "Makeshift weapons do {n} % more damage."
+      },
+      "gisant": {
+        "name": "Playing dead",
+        "line": "Once in each life, a deadly blow leaves you alive, and enemies take you for dead for 5 seconds."
+      },
+      "memoire": {
+        "name": "Memory of the roads",
+        "line": "Every life begins with the choice of a card."
+      }
+    },
+    "then": "Next: {n} %."
+  },
   "OATHS": {
     "refuses": "Your oath forbids it.",
     "kept": "Kept on {date}",
@@ -7683,22 +7810,22 @@
   },
   "GRACES": {
     "title": "Graces",
-    "glow": "{n} glimmers",
-    "glow1": "{n} glimmer",
+    "glow": "{n} vestiges",
+    "glow1": "{n} vestige",
     "leave": "Leave",
     "bare": "Leave without grace",
     "asks": "Swear {n} more oath",
     "asks_n": "Swear {n} more oaths",
     "touch": "Touch a grace to ask for it.",
-    "dear": "You are {n} glimmers short.",
+    "dear": "You are {n} vestiges short.",
     "roof": "Kill the Corrupted Knight to ask for more.",
     "full": "The gauge is full.",
     "clash": "Your oath forbids it.",
-    "first": "Bosses bring the most glimmers.",
+    "first": "Bosses bring the most vestiges.",
     "had": "Asked for on {date}",
     "seen": "The White Lady can grant it to you.",
     "waits": "After: {what}",
-    "gain": "Glimmers on the road: + {n} %",
+    "gain": "Vestiges on the road: + {n} %",
     "opens": {
       "pas": "reach level 5",
       "corps": "take back an inheritance",
@@ -7759,12 +7886,12 @@
       "line": "Once only, you rise instead of dying."
     },
     "against": "“{name}” forbids it.",
-    "leads": "The others can ask for as many glimmers as you.",
-    "limit": "Up to {n} glimmers, like {who}",
+    "leads": "The others can ask for as many vestiges as you.",
+    "limit": "Up to {n} vestiges, like {who}",
     "none": "{who} leaves with no grace",
     "mulls": "{who} is choosing graces",
-    "mulls_n": "{who} is still choosing, {n} glimmers",
-    "over": "{n} glimmers too many, put a grace back",
+    "mulls_n": "{who} is still choosing, {n} vestiges",
+    "over": "{n} vestiges too many, put a grace back",
     "beyond": "That is more than {who} has asked for."
   },
   "DAILY": {

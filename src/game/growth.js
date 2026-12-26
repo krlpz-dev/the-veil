@@ -1,17 +1,19 @@
 import { LIT } from '../data/spells.js';
 import { ACTIVES, CARDS, LUCK, SETS, STEPS } from '../data/cards.js';
 import { DEEDS, RANK, SKILLS, bar, need } from '../data/skills.js';
-import { SURVIVORS } from '../data/survivors.js';
+import { FIRST, SURVIVORS } from '../data/survivors.js';
 import { heft } from '../data/weapons.js';
 import { wrapPi, yawOf } from '../core/mathx.js';
 import { inherit } from './keep.js';
 import { slow, use } from './actives.js';
+import { dealt, tier as marked } from './stigmata.js';
 
 // He becomes what he does. Each deed teaches one skill a little, and each rank of it changes him a little.
 // Everything he learns fills the same bar. When it is full a level is owed to him: three cards, and he takes one. Its cards are what he is made of (src/data/cards.js).
 const SEEN = 14;                                                        // metres: a spell with nobody that close teaches nothing, he can call it for ever
 const ANSWER = 1.3, BURST = 3;                                          // seconds he has to answer after a parry or a step at the last moment; how much a rank adds to the bar, in deeds: 1 / BURST of what it asked
-const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1, mind: 1, sent: 1, price: 1, coins: 1, bones: 1, far: 1 }, NONE = { room: 0 };
+const ONE = { dmg: 1, skill: 1, force: 1, window: 1, aside: 1, lungs: 1, back: 1, empty: 1, load: 1, bite: 1, seen: 1, light: 1, heal: 1, hands: 1, cool: 1, power: 1, wait: 1, wind: 1, answer: 1, sly: 1, mind: 1, sent: 1, price: 1, coins: 1, bones: 1, far: 1, glow: 1, finds: 1 }, NONE = { room: 0, life: 0, luck: 0 };
+const MILD = 1 / 3;                                                       // how much of what his marks add is left in the last place (src/data/stigmata.js)
 const RISES = 0.35;                                                     // how much of his light a level gives back to him
 const CLOSE = 4, ALONE = 9, TICK = 0.5, BEHIND = 2;                      // metres: those who stand round him, and how far there has to be nobody else; seconds between two bites of the poison; radians: whoever turns his back on him
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -30,7 +32,7 @@ export class Growth {
   reset(from = inherit()) {
     const zero = () => Object.fromEntries(SKILLS.map((p) => [p, 0]));
     this.n = { ...zero(), ...from.skills }; this.part = zero(); this.trend = zero(); this.cards = new Map(Object.entries(from.cards || {}));
-    this.who = null; this.level = from.level || 0; this.xp = 0; this.owed = 0; this.dry = 0; this.choices = null;
+    this.stig = {}; this.lay = false; this.who = null; this.level = from.level || 0; this.xp = 0; this.owed = 0; this.dry = 0; this.choices = null;
     this.free = 0; this.low = false; this.hard = 0; this.sure = 0; this.gone = 0; this.next = 0; this.dolls = 1; this.row = 0; this.rowT = 0; this.told = { how: '', t: 0 }; this.waits = {}; this.grudges = new WeakSet();
     this.cuts = 0; this.rage = 0; this.hot = 0; this.runs = 0; this.shut = 0; this.away = 0; this.was = this.on = null; this.row_on = 0; this.poison = []; this.rammed = new Set(); this.rolls = Math.random;
     this.count();
@@ -49,10 +51,15 @@ export class Growth {
   // Who he was (src/data/survivors.js): what it gives him, what it costs him. who: null for whoever has nothing of his own.
   get self() { return SURVIVORS[this.who] || SURVIVORS.vagabond; }
 
+  // The marks he bears (src/data/stigmata.js): { id: how many times it has been raised }. What the one of that name does, or null.
+  bears(had = {}) { this.stig = had; for (const [id, n] of dealt(had)) this.cards.set(id, Math.max(n, this.cards.get(id) || 0)); if (this.stigma('memoire')) { this.level++; this.owed++; } this.count(); }
+  stigma(id) { return marked(this.who || FIRST, id, this.stig[id]); }
+
   // Everything that multiplies or adds, once and for all until the next card.
   count() {
     const m = (this.m = { ...ONE, ...NONE }), put = (t) => { for (const k in t) if (k in ONE) m[k] *= t[k]; else if (k in NONE) m[k] += t[k]; };
     for (const id of this.cards.keys()) put(this.tier(id)); for (const of of SKILLS) { const k = this.set(of); if (k) put(SETS[of][k - 1]); }
+    const less = this.ctx.run?.node?.end ? MILD : 1; for (const id in this.stig) if (!id.startsWith('card.')) { const t = this.stigma(id); for (const k in t) if (k in ONE) m[k] *= 1 + (t[k] - 1) * less; else if (k in NONE) m[k] += t[k] * less; }
     put(this.self.gives); for (const t of this.ctx.relics.gifts || []) put(t);                                                                                                       // and what he has on him
     const g = this.tier('ghost'), n = this.held('stealth'); if (g) { m.seen *= g.each ** n; m.aside *= g.each ** n; } this.ctx.relics.apply();
   }
@@ -95,7 +102,7 @@ export class Growth {
   dmg(target, act) {
     const { m, n } = this; let k = (1 + RANK.dmg * n.strength) * m.dmg * (act.bonus ?? 1), t; if (!target.alive) return k;
     if (target.awake === false) { act.sly = true; k *= m.sly * (this.tier('lip')?.unseen ?? 1); }
-    if (act.charged && (t = this.tier('ribs')?.heavy)) k *= t;
+    if (act.charged && (t = this.tier('ribs')?.heavy)) k *= t; if ((t = this.stigma('fortune')) && this.ctx.hero.weaponDef?.poor) k *= t.poor;
     if ((t = this.tier('woodcutter')) && target.wounds?.total > 0) k *= t.again;
     if ((t = this.tier('headsman')) && target.hp < target.maxHp * t.under) k *= t.dmg_low;
     if ((t = this.tier('grudge')) && this.grudges.has(target)) k *= t.back_at;
@@ -207,8 +214,11 @@ export class Growth {
     const again = this.tier('twice'); this.waits[id] = this.cool(id); if (again && this.rolls() * again.one_in < 1) { this.waits[id] = 0; this.shows('twice'); } if (id !== 'verdict') this.after(); bus.emit('power', { hero, id }); return true;
   }
   // The rag doll dies in his place, once in each place.
-  survive() { const t = this.tier('doll'), { hero, relics, bus } = this.ctx; if (!t || this.dolls < 1) return false; this.dolls--; hero.light = Math.min(relics.maxLight, t.left); hero.safe = 1.4; relics.around(4, 1.2); bus.emit('power', { hero, id: 'doll' }); return true; }
-  onZone() { this.dolls = 1; this.poison.length = 0; this.was = this.on = null; if (this.away > 0) this.found(); const t = this.tier('watch'); if (t) this.give(t.life); }
+  survive() { return this.saved() || this.lies(); }
+  // Once in his life he falls and is taken for dead. Not in the last place.
+  lies() { const t = this.stigma('gisant'), { hero, relics, bus, run } = this.ctx; if (!t || this.lay || run?.node?.end) return false; this.lay = true; hero.light = Math.min(relics.maxLight, t.left); hero.safe = 1.4; relics.around(4, 1.2); this.fades(t.lost); bus.emit('power', { hero, id: 'doll' }); return true; }
+  saved() { const t = this.tier('doll'), { hero, relics, bus } = this.ctx; if (!t || this.dolls < 1) return false; this.dolls--; hero.light = Math.min(relics.maxLight, t.left); hero.safe = 1.4; relics.around(4, 1.2); bus.emit('power', { hero, id: 'doll' }); return true; }
+  onZone() { if (Object.keys(this.stig).length) this.count(); this.dolls = 1; this.poison.length = 0; this.was = this.on = null; if (this.away > 0) this.found(); const t = this.tier('watch'); if (t) this.give(t.life); }
 
   // He goes through them when he steps aside, and what is in them goes on without him.
   rams() {

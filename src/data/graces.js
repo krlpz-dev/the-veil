@@ -43,4 +43,4 @@ export const EACH = 3, BOSS = { chevalier: 30, noble: 50, gardienne: 100 }, KEEP
 export const carried = (place, slain, sworn = []) => Math.round((EACH * Math.max(0, place - 1) + slain.reduce((s, k) => s + (BOSS[k] || 0), 0)) * faster(sworn));
 export const kept = (n, slain, won = false) => Math.max(1, Math.ceil(n * (won ? 1 : KEEPS[Math.min(KEEPS.length - 1, slain.length)])));
 // What she holds for him.
-export const held = (p) => Math.max(0, Math.round(p.sum('glow') - p.sum('glow_out')));
+export const held = (p) => Math.max(0, Math.round(p.sum('glow') + p.sum('glow_back') - p.sum('glow_out')));

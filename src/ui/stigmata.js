@@ -1,0 +1,96 @@
+import { HEART, chart, costs } from '../data/stigmata.js';
+import { held } from '../data/graces.js';
+import { wakes } from '../data/survivors.js';
+import { profile as mine } from '../game/profile.js';
+import { CHARTED, clears, level, raise, ranks, stops, worth } from '../game/stigmata.js';
+import { plate } from './closer.js';
+import { carves, Effigy, wearing } from './effigy.js';
+import { COLD, Sheet, grid, image, level as shade, tones } from './press.js';
+import { Say } from './say.js';
+import { Word } from './word.js';
+
+// The marks of each survivor, over the first screen or over the one that says he is dead: he stands there in the dark, and his chart is drawn over him, as in the old books that showed which star rules which part of a man. One touches a mark to read it, and pays to have it engraved.
+//   await stigmata(ui, { host })      over host, until he goes back
+//   A mark is a small round picture, those of the gates are lozenges. Its ring is in as many parts as it can be raised, and each of them lights up in turn. Nothing blinks.
+//   Upright: his name and what the White Lady holds are above, what a mark does under it. On its side: the chart lies down on the left, the words are on the right.
+const COMES = 0.4, EACH = 0.09, RUNS = 0.34, BURNS = 0.7;          // seconds: a ring of marks comes out of the dark, from one ring to the next; the light runs along the line, and the mark burns
+const LIT = { far: 0.34, near: 0.7, had: 1.1, on: 0.24 }, MAN = 0.28, SWIPE = 46;
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t * t * (3 - 2 * t), make = (cls, css = '', tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; };
+const arrow = (d) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d < 0 ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8'}"/></svg>`;
+
+// One mark. n: dots across. of: in how many parts its ring is.
+class Seal extends Sheet {
+  constructor(img, n, of, gate) {
+    super(n, n); const c = (n - 1) / 2, r = c - 2.2, m = Math.round(r * 2) - 3, t = img ? tones(img, m, m, 22, 40, 244, 244, 0.7) : null, o = Math.round(c - m / 2 + 0.5); this.of = of; this.was = ''; this.pic = new Uint8Array(n * n); this.ring = new Int8Array(n * n).fill(-1); this.halo = new Uint8Array(n * n);
+    for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i++) {
+      const dx = x - c, dy = y - c, d = gate ? (Math.abs(dx) + Math.abs(dy)) * 0.98 : Math.hypot(dx, dy), u = x - o, v = y - o; if (d < r - 2 && u >= 0 && v >= 0 && u < m && v < m) this.pic[i] = t ? Math.min(255, t[v * m + u] * clamp((r - 2 - d) / 3 + 0.35)) : 0;
+      if (Math.abs(d - r + 0.5) < (gate ? 0.85 : 0.58)) { const a = (Math.atan2(dx, -dy) / (Math.PI * 2) + 1) % 1, k = Math.floor(a * of), edge = Math.min(a * of - k, k + 1 - a * of) / of; this.ring[i] = of > 1 && edge * 2 * Math.PI * r < 1.4 ? -1 : k; } if (d < r - 0.4) this.halo[i] = 1; if (Math.abs(d - r - 1.7) < 0.6) this.halo[i] = 2;
+    }
+  }
+  // k: how much light falls on it. had: how many parts of its ring are lit. on: it is the one he reads.
+  draw(k, had, on) {
+    k = Math.round(k * 24) / 24; const key = `${k}|${had}|${on}`; if (key === this.was) return; this.was = key; const { px, w, h, pic, ring, halo } = this, open = k > LIT.near - 0.14;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) px[i] = ring[i] >= 0 ? (k < 0.05 ? 0 : ring[i] < had ? COLD[3] : COLD[open ? 2 : 1]) : halo[i] === 2 ? (on && k > 0.05 ? COLD[3] : 0) : halo[i] ? COLD[shade(x, y, Math.min(255, pic[i] * k * 1.15) | 0)] || (k < 0.05 ? 0 : 0xff0d0c0c) : 0; this.put();
+  }
+}
+
+export async function stigmata(ui, { host = ui.screen, profile = ui.profile || mine } = {}) {
+  const was = { keys: host.keys, refit: host.refit }, all = CHARTED.filter((id) => wakes(profile, id)), last = all.reduce((a, b) => (profile.top('up_at.' + b) > profile.top('up_at.' + a) ? b : a), all[0]), at = { who: last, on: null }; await ui.fonts;
+  let how = 'again', turned = false; while (how === 'again') { how = host.isConnected ? await lies(ui, host, profile, all, at, turned) : 'back'; turned = true; } host.keys = was.keys; host.refit = was.refit;
+}
+
+async function lies(ui, host, profile, all, at, turned) {
+  const { clock, texts, flat, safe } = ui, T = texts.STIGMATA, { who } = at, c = chart(who), tight = ui.vh < 720, d = grid.dot, el = make('marks8', 'opacity:0'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T.title); host.append(el);
+  let had = ranks(profile, who), open = true, answer, busy = false, asks = false; const done = new Promise((ok) => { answer = ok; }), ends = (how) => { if (!open) return; open = false; el.style.pointerEvents = 'none'; clock.run(ui.still || how === 'again' ? 0.02 : 0.25, (k) => { el.style.opacity = 1 - k; }).then(() => { el.remove(); answer(how); }); };
+  host.keys = { no: () => ends('back') }; host.refit = () => ends('again');
+  // ---- where everything is
+  const side = flat ? Math.min(310, ui.vw * 0.36) : 0, W = flat ? ui.vw - safe.l - safe.r - side - 20 : ui.vw, X = flat ? safe.l : 0, px = flat ? ui.vw - safe.r - side - 6 : (ui.vw - Math.min(ui.vw - 28, 440)) / 2, pw = flat ? side : Math.min(ui.vw - 28, 440), low = safe.b + (flat ? 12 : tight ? 12 : 26), says = tight ? 96 : 116, head = safe.t + (flat ? 14 : tight ? 70 : 96);
+  const top = flat ? safe.t + 4 : head, foot = flat ? safe.b + 4 : low + 60 + says, high = ui.vh - top - foot, cx = X + W / 2, cy = top + high / 2, ry0 = (flat ? W : high) / 2 - 30, rx0 = (flat ? high : W) / 2 - 27, rx = Math.min(rx0, 188), ry = Math.min(ry0, rx * 1.62), put = (s) => (flat ? [cx - s.y * ry, cy + s.x * rx] : [cx + s.x * rx, cy + s.y * ry]);
+  const spots = Object.values(c.at), place = Object.fromEntries(spots.map((s) => [s.id, put(s)])); let gap = 99; for (const a of spots) for (const b of spots) if (a !== b) gap = Math.min(gap, Math.hypot(place[a.id][0] - place[b.id][0], place[a.id][1] - place[b.id][1])); const unit = Math.min(46, gap * 0.94), big = (s) => unit * (s.ring === 5 ? 1.32 : s.ring === 4 ? 1.12 : s.mark.card ? 1.02 : 0.86);
+  // ---- himself, behind it all, and the lines
+  const [pics, cut] = await Promise.all([Promise.all(c.ids.map((id) => image(`${ui.base}ui/cards/${c.at[id].mark.art}.webp`))), flat ? null : carves(ui, wearing(who), Math.round(Math.min(ui.vw, 440) / d), Math.round((high + 40) / d)).catch(() => null)]); if (!open || !el.isConnected) { el.remove(); return 'back'; }
+  if (cut) { const man = new Effigy(...cut, { seed: 5, foot: 0.7 }).light(MAN); man.el.classList.add('at'); man.el.style.cssText += `;left:${(ui.vw - man.css.w) / 2}px;top:${top - 20}px`; el.append(man.el); }
+  const lines = new Sheet(Math.round(W / d), Math.round(high / d)); lines.canvas.classList.add('at'); lines.canvas.style.left = `${X}px`; lines.canvas.style.top = `${top}px`; el.append(lines.canvas);
+  // Each line: { a, b, dots }. It is bright between two marks he has, pale where he can go, and hardly there elsewhere.
+  const segs = c.lines.map(([a, b]) => { const [ax, ay] = place[a], [bx, by] = place[b], n = Math.round(Math.hypot(bx - ax, by - ay) / d), dots = []; for (let i = 0; i <= n; i++) dots.push([Math.round((ax + ((bx - ax) * i) / n - X) / d), Math.round((ay + ((by - ay) * i) / n - top) / d)]); return { a, b, dots }; }), has = (id) => id === HEART || had[id] > 0; let drawn = '';
+  const draws = (come, run = null) => {
+    const key = `${come.toFixed(2)}|${run ? run.k.toFixed(2) : ''}|${level(had)}`; if (key === drawn) return; drawn = key; const { px: p, w, h } = lines; p.fill(0); const dot = (x, y, c2) => { if (x >= 0 && y >= 0 && x < w && y < h) p[y * w + x] = c2; };
+    for (const { a, b, dots } of segs) { const A = has(a), B = has(b), both = A && B, one = A || B, r = Math.max(c.at[a].ring ?? -1, c.at[b].ring ?? -1), k = soft(clamp((come - r * EACH) / COMES)); dots.forEach(([x, y], i) => { if (i > dots.length * k) return; if (both) { dot(x, y, COLD[3]); dot(x + 1, y, COLD[2]); } else if (one ? i % 3 < 2 : i % 6 === 0) dot(x, y, COLD[2]); }); }
+    if (run) for (const s of run.from) { const { dots } = s, n = dots.length, to = run.k * n; dots.forEach(([x, y], i) => { const q = s.b === run.id ? i : n - 1 - i; if (q <= to) { dot(x, y, COLD[3]); dot(x + 1, y, COLD[3]); if (to - q < 7) { dot(x, y + 1, COLD[3]); dot(x + 1, y + 1, COLD[3]); } } }); } lines.put();
+  };
+  // ---- the marks
+  const touch = Math.min(46, gap), cells = c.ids.map((id, i) => {
+    const s = c.at[id], n = Math.round(big(s) / d) | 1, seal = new Seal(pics[i], n, s.mark.tiers.length, s.ring === 5), [x, y] = place[id], b = make('mark8', `left:${x - touch / 2}px;top:${y - touch / 2}px;width:${touch}px;height:${touch}px`, 'button'); b.type = 'button'; b.append(seal.canvas); el.append(b); const q = { id, s, b, seal, v: 0, burn: 0, on: false }; b.onlit = (on) => { q.on = on; }; ui.tap(b, () => reads(id), { sound: 'ui_tick' }); return q;
+  }), cell = Object.fromEntries(cells.map((q) => [q.id, q]));
+  const heart = make('mark8 heart8', `left:${place[HEART][0] - 26}px;top:${place[HEART][1] - 26}px;width:52px;height:52px`, 'button'), core = new Seal(null, Math.round((unit * 1.12) / d) | 1, 1, false); heart.type = 'button'; heart.append(core.canvas); let count = null; el.append(heart); ui.tap(heart, () => reads(HEART), { sound: 'ui_tick' });
+  // ---- who he is, and what there is to spend
+  const names = texts.SURVIVORS[who].name, title = new Word(names, { face: 'small', size: flat || tight ? 32 : 38, seed: names.length + 3, width: pw, worn: 0.2 }).set(1, 1.2), bank = make('bank8'), box = make('head8', flat ? `left:${px}px;width:${pw}px;top:${safe.t + 14}px` : `left:0;width:${ui.vw}px;top:${safe.t + (tight ? 10 : 24)}px`); box.append(title.el, bank); el.append(box);
+  const turn = (n) => { if (busy || all.length < 2) return; at.who = all[(all.indexOf(who) + n + all.length) % all.length]; at.on = null; ui.sound('ui_tick', { gain: 0.5 }); ends('again'); }; if (all.length > 1) for (const n of [-1, 1]) { const b = make('turn8', n < 0 ? 'left:2px' : 'right:2px', 'button'); b.type = 'button'; b.innerHTML = arrow(n); b.setAttribute('aria-label', texts.SURVIVORS[all[(all.indexOf(who) + n + all.length) % all.length]].name); ui.tap(b, () => turn(n), { sound: null }); box.append(b); }
+  let from = null; el.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }); el.addEventListener('pointerup', (e) => { if (from && Math.abs(e.clientX - from[0]) > SWIPE && Math.abs(e.clientX - from[0]) > 2 * Math.abs(e.clientY - from[1])) turn(e.clientX < from[0] ? 1 : -1); from = null; });
+  // ---- what the one he has touched does
+  const about = make('about about8', `left:${px}px;width:${pw}px;height:${flat ? ui.vh - safe.t - low - 52 - 98 : says}px;${flat ? `top:${safe.t + 92}px` : `bottom:${low + 60}px`}`), ways = make('ways3', flat ? `left:${px}px;right:auto;width:${pw}px;bottom:${low}px` : `bottom:${low}px`); el.append(about, ways);
+  const words = (s, n) => { const { mark } = s; if (mark.card) return texts.CARDS[mark.card].effects?.[n - 1] || texts.CARDS[mark.card].line; const { line } = T.marks[s.id]; return texts.fill(Array.isArray(line) ? line[n - 1] : line, { n: mark.n?.[n - 1] ?? '' }); }, called = (s) => (s.mark.card ? texts.CARDS[s.mark.card].name : T.marks[s.id].name), sum = (n, a, b) => texts.fill(n === 1 ? b : a, { n });
+  const tells = (name, l) => { const w = name && new Word(name, { face: 'small', size: flat || tight ? 25 : 28, width: pw, seed: name.length + 2, worn: 0.2 }).set(1, 1.15), s = l.filter(([t]) => t).map(([t, cls = '']) => new Say(t, cls)); about.replaceChildren(...(w ? [w.el] : []), ...s.map((q) => q.el)); for (const q of s) q.set(1); };
+  const press = (l) => ways.replaceChildren(...l.map(([text, fn, main, off]) => { const b = plate(ui, text, fn, { main, size: 24, wide: main ? Math.min(238, pw - 112) : 104 }); b.classList.toggle('off', !!off); return b; })), back = [texts.DAILY.back, () => { ui.sound('ui_tick', { gain: 0.5 }); ends('back'); }];
+  function reads(id) {
+    if (busy) return; asks = false; at.on = id; if (!id) { tells(null, [[held(profile) || level(had) ? T.touch : T.first]]); press([back]); return; }
+    if (id === HEART) { const n = worth(profile, who); tells(texts.fill(T.level, { n: level(had) }), [[texts.SURVIVORS[who].gift], [texts.SURVIVORS[who].lack, 'dim']]); press(n ? [back, [T.clear, erases, true]] : [back]); return; }
+    const s = c.at[id], n = had[id] || 0, no = stops(profile, who, id, had), price = costs(s, n), more = n && no !== 'full' ? (s.mark.n ? texts.fill(T.then, { n: s.mark.n[n] }) : s.mark.card || Array.isArray(T.marks[id].line) ? texts.fill(T.next, { line: words(s, n + 1) }) : '') : ''; tells(called(s), [[words(s, n || 1)], [more, 'dim'], no === 'far' ? [T.far, 'red'] : no === 'dear' ? [texts.fill(T.dear, { n: price - held(profile) }), 'red'] : no === 'full' ? [T.full, 'dim'] : ['']]); press(no === 'full' || no === 'far' ? [back] : [back, [texts.fill(T.raise, { n: price }), () => raises(id), true, no === 'dear']]);
+  }
+  function erases() { if (busy) return; const n = worth(profile, who); asks = true; tells(null, [[texts.fill(T.clears, { n })]]); press([[T.no, () => reads(HEART)], [T.yes, () => { clears(profile, who); had = {}; ui.sound('ui_confirm', { gain: 0.5, rate: 0.6 }); ui.audio?.play?.('light_out', { gain: 0.35, rate: 0.7 }); ui.buzz([20, 40, 12]); shows(); reads(HEART); }, true]]); }
+  // Paid at once. The light leaves the marks beside it that he has already, and goes into this one.
+  async function raises(id) {
+    if (busy) return; const first = !had[id], froms = segs.filter((s) => (s.a === id && has(s.b)) || (s.b === id && has(s.a))); if (!raise(profile, who, id)) { ui.sound('ui_tick', { gain: 0.4, rate: 0.5 }); ui.buzz(8); return; }
+    busy = true; ui.sound('ui_confirm', { gain: 0.5, rate: 0.8 }); ui.buzz([10, 30, 10]); shows(true); if (first) await clock.run(ui.still ? 0.02 : RUNS, (k) => draws(99, { id, from: froms, k })); if (!el.isConnected) return; had = ranks(profile, who); busy = false; cell[id].burn = 1; ui.audio?.stuff?.('nail', { dur: 0.3, gain: 0.3, rate: 0.7 }); ui.audio?.play?.('light_in', { gain: 0.3, rate: 0.95 }); ui.buzz([24, 30, 14]); shows(); reads(id);
+  }
+  function shows(paid = false) { const n = held(profile); const s = new Say(sum(n, T.bank, T.bank1), 'gothic', { size: 21 }); s.set(1); bank.replaceChildren(s.el); if (paid) return; const k = String(level(had)); if (count?.text !== k) { count?.el.remove(); count = new Word(k, { face: 'small', size: 30, width: 80, seed: 6, worn: 0.1 }).set(1, 1.3); heart.append(count.el); } for (const q of cells) q.b.setAttribute('aria-label', `${called(q.s)}. ${had[q.id] || 0} / ${q.s.mark.tiers.length}`); heart.setAttribute('aria-label', texts.fill(T.level, { n: k })); }
+  shows(); reads(at.on);
+  // ---- it comes out of the dark from the middle
+  let t = turned && at.on ? 99 : 0; const stop = clock.add((dt) => {
+    if (!el.isConnected) return false; t += dt; const T0 = ui.still ? 99 : t; if (!busy) draws(T0); core.draw(soft(clamp(T0 / COMES)), 1, at.on === HEART);
+    for (const q of cells) { const n = had[q.id] || 0, reach = n || stops(profile, who, q.id, had) !== 'far', to = (n ? LIT.had : reach ? LIT.near : LIT.far) + (q.on || at.on === q.id ? LIT.on : 0), a = soft(clamp((T0 - q.s.ring * EACH) / COMES)); if (q.burn > 0) q.burn = Math.max(0, q.burn - dt / BURNS); q.v += (to * a - q.v) * (ui.still ? 1 : Math.min(1, dt * 10)); q.seal.draw(q.v + soft(q.burn) * 1.4, a > 0.5 ? n : 0, at.on === q.id); }
+  }); void stop;
+  // With keys: the nearest mark in that direction.
+  const goes = (dx, dy) => { const [x, y] = place[at.on || HEART]; let best = null, far = 1e9; for (const s of spots) { if (s.id === (at.on || HEART)) continue; const [u, v] = place[s.id], a = (u - x) * dx + (v - y) * dy, b = Math.abs((u - x) * dy) + Math.abs((v - y) * dx); if (a > 4 && a + b * 2 < far) { far = a + b * 2; best = s.id; } } if (best) reads(best); };
+  host.keys = { left: () => goes(-1, 0), right: () => goes(1, 0), up: () => goes(0, -1), down: () => goes(0, 1), ok: () => ways.lastChild?.click(), no: () => (asks ? reads(HEART) : ends('back')) }; clock.run(ui.still || turned ? 0.02 : 0.3, (k) => { if (open) el.style.opacity = k; }); return done;
+}
