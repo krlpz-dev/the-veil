@@ -1,5 +1,5 @@
 import { price } from './prices.js';
-import { LIT } from './spells.js';
+import { pale } from './spells.js';
 import { voidOf } from './taint.js';
 import { GEAR } from './wear.js';
 import { RELICS } from './relics.js';
@@ -11,7 +11,7 @@ const GUARD = 0.4;                                                       // the 
 const SMALL = { salve: 3, flask: 2, campfire: 2, vial: 2, flint: 2, cle: 2, spectacles: 2, whistle: 2, dent_or: 3 }, sum = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
 export function rankOf(t) {
   const { kind, id } = t;
-  if (kind === 'weapon') return makeOf(t); if (t.black || voidOf(id)) return 4; if (kind === 'spell') return id === LIT ? 4 : 3; if (kind === 'bone') return 3;
+  if (kind === 'weapon') return makeOf(t); if (t.black || voidOf(id)) return 4; if (kind === 'spell') return pale(id) ? 4 : 3; if (kind === 'bone') return 3;
   if (kind === 'relic') return RELICS[id].alone ? 4 : rankAt(price(t));
   if (kind === 'wear') { const g = GEAR[id]; return g.alone ? 4 : (g.worth || 1) < 2 ? 1 : sum(g.guard) >= GUARD || (g.gives && !g.weight) ? 3 : 2; }
   return SMALL[id] ?? 1;

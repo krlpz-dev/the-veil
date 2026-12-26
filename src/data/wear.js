@@ -57,7 +57,7 @@ export const BLACK = [0.05, 0.055, 0.065], VEILED = { seen: 0.4, sent: 0.5, eyes
 const SHEET = [0.21, 0.215, 0.245];                                                           // black by nature: it is a cloth like another, and it has been under the dust
 export const capeDye = (look) => (look?.black ? BLACK : look?.cape === 'sheet' ? SHEET : GEAR[look?.cape]?.dye || look?.dyes?.cape);
 // The same things on, whoever wears them.
-export const sameWear = (a, b) => !a?.black === !b?.black && ON.every((k) => a?.[k] === b?.[k]);
+export const sameWear = (a, b) => !a?.black === !b?.black && a?.as === b?.as && ON.every((k) => a?.[k] === b?.[k]);
 
 // How much of a blow stays in the cloth, by segment of the body (SEG, src/anim/skeleton.js).
 export const COVERS = { torso: [0, 1], head: [2], arms: [3, 4, 5, 6], legs: [7, 8, 9, 10] };
@@ -107,6 +107,11 @@ export function layersOf(look) {
   return { list: out, mask, closed, hang: GEAR[look.cape]?.short ? null : GEAR[look.cape]?.falls || hood ? 'hero' : cape === 'cloak' || cape === 'sheet' ? cape : null };
 }
 
+// The colour of the iron somebody has on, and how much of the sky its edges catch (Body.plates). metal: one of these, or that of everybody.
+export const METAL = { black: [[0.36, 0.36, 0.41], 2.4], dark: [[0.62, 0.62, 0.68], 1.7], brown: [[0.62, 0.49, 0.36], 1.7] };
+export const metalOf = (look) => METAL[look?.metal] || [[1, 1, 1], 1];
+// Somebody in particular (survivors.js): what is his takes the place of what chance had given him. as: who, so that the same clothes on two men are not taken for the same.
+export const somebodyElse = (look, id, own) => ({ ...look, ...own, dyes: { ...look?.dyes, ...own?.dyes }, as: id });
 // Somebody else, every time. rng: of the life that begins.
 const SHADES = [[1, 1, 1], [1.5, 1.32, 1.12], [2.1, 1.75, 1.3], [0.62, 0.62, 0.66], [1.9, 1.85, 1.85], [1.55, 0.98, 0.7]], CLOTH = [[1, 1, 1], [1, 0.95, 0.86], [0.9, 0.93, 0.98], [0.96, 0.9, 0.84]], WOOL = [[1, 1, 1], [0.86, 0.98, 0.9], [1.12, 0.98, 0.86], [0.82, 0.86, 0.98]], SKIN = [[1, 1, 1], [0.93, 0.9, 0.88], [1.04, 1, 0.97], [0.84, 0.77, 0.72]];
 export function somebody(rng) {
@@ -182,7 +187,7 @@ export function cleanLook(l) {
   if (!l || typeof l !== 'object') return null;
   const known = (v, list) => (list.includes(v) ? v : null), worn = (p) => (typeof l[p] === 'string' && Object.hasOwn(GEAR, l[p]) && GEAR[l[p]].on === p ? l[p] : BARE[p]), dyes = {};
   for (const k of ['hair', 'skin', 'shirt', 'top', 'legs', 'cape']) { const d = l.dyes?.[k]; if (Array.isArray(d) && d.length === 3 && d.every((x) => Number.isFinite(x) && x >= 0 && x <= 4)) dyes[k] = [...d]; }
-  return { hair: known(l.hair, HAIR), beard: known(l.beard, BEARD), top: worn('top'), legs: worn('legs'), cape: worn('cape'), dyes, ...(l.black === true && { black: true }) };
+  return { hair: known(l.hair, HAIR), beard: known(l.beard, BEARD), top: worn('top'), legs: worn('legs'), cape: worn('cape'), dyes, ...(l.black === true && { black: true }), ...(l.flayed === true && { flayed: true }), ...(Object.hasOwn(METAL, l.metal ?? '') && { metal: l.metal }) };
 }
 // The dead knight of the nave: a long black coat under the iron, and bare bone wherever there is neither.
 export const KNIGHT = { flayed: true, hair: null, beard: null, top: 'coat', legs: 'boots', cape: null, dyes: { skin: [1.35, 2.5, 3], top: [0.1, 0.09, 0.085], legs: [0.1, 0.09, 0.085], feet: [0.2, 0.22, 0.26], cape: [0.42, 0.42, 0.44] } };

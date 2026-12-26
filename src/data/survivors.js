@@ -1,8 +1,11 @@
-// Who gets up out of the dark. Nobody is stronger than another: whatever one of them has for himself, he pays for it somewhere else. None of it outlives him.
+// Who gets up out of the dark. Nobody is stronger than another, but for those who come late: whatever one of them has for himself, he pays for it somewhere else. None of it outlives him.
 //   opens   what has to have been done, in any life, for him to be among those who sleep there: { deed } of feats.js, or { page } of the grimoire. Nothing: he has always been there
 //   arm, wear, coins, spell   what is in the chest beside which he wakes, and what he knows already. Whoever has nothing of that is dressed by chance (src/game/start.js)
 //   gives   what it changes in him, for as long as he lives (src/game/growth.js)         light   how much more or less life he has
 //   finds   how much further he sees what somebody has hidden (src/game/marks.js)        refuses 'page': he does not look at the black pages         wears   how much of what a blow costs his weapon it really costs
+//   late   one of those it takes many lives to wake. He is stronger than the others, whatever he has is whole and well made, and the road of the day never belongs to him (src/data/daily.js)
+//   look   what is his whatever he has on (src/data/wear.js): hair, beard, dyes, flayed, metal      kin   how far the flayed see him, of what they would see: he is one of them
+//   knows   the spells he has from the start (src/data/spells.js)
 // The words are in texts (SURVIVORS), how one chooses in src/ui/sleepers.js.
 import { FEATS } from './feats.js';
 
@@ -15,10 +18,16 @@ export const SURVIVORS = {
   erudit: { opens: { deed: 'spells_7' }, arm: 'couteau', wear: ['coat', 'hose', 'pelerin'], spell: true },
   noble: { opens: { deed: 'noble_1' }, arm: 'rapiere', wear: ['velours', 'cavalier', 'zibeline'], coins: 40, gives: { lungs: 1.3 } },
   forgeron: { opens: { deed: 'forges_giant' }, arm: 'marteau', wear: ['tablier', 'breeches', 'mouton'], wears: 0.5, gives: { skill: 0.8 } },
+  chevalier: { late: true, opens: { deed: 'chevalier_10' }, arm: 'longue', wear: ['demi', 'acier', 'mantle'], also: ['armet'], gives: { force: 1.1, bite: 0.88, lungs: 1.2 }, light: 0.2, look: { hair: 'hair_short', dyes: { cape: [0.62, 0.62, 0.66] } } },
+  revenant: { late: true, opens: { deed: 'ends_1' }, arm: 'obsidienne', wear: ['haubert', 'bandes', 'pelerin'], gives: { heal: 0.5, skill: 1.1 }, light: 0.5, kin: 0.25, look: { flayed: true, hair: null, beard: null, dyes: { skin: [0.2, 0.19, 0.21], shirt: [0.3, 0.29, 0.29], top: [0.42, 0.4, 0.4], legs: [0.3, 0.29, 0.29], cape: [0.3, 0.29, 0.29] } } },
+  masque: { late: true, opens: { deed: 'noble_3' }, arm: 'or', wear: ['harnois', 'jambieres', 'cloak'], also: ['masque_noir'], coins: 25, look: { hair: 'hair_tied', beard: null, metal: 'black', dyes: { hair: [0.36, 0.33, 0.32], skin: [1.2, 1.22, 1.27], shirt: [0.3, 0.3, 0.33], legs: [0.3, 0.3, 0.32], feet: [0.3, 0.3, 0.32], cape: [0.2, 0.2, 0.23] } } },
+  maitre: { late: true, opens: { deed: 'leaves_12' }, arm: 'couteau', wear: ['robe', 'hose', 'mantle'], knows: ['cautere', 'brandon', 'brasier'], light: -0.2, look: { hair: 'hair_mane', beard: 'beard_long', dyes: { hair: [1.9, 2.4, 3.1], skin: [1.1, 1.06, 1.02], cape: [0.4, 0.38, 0.4] } } },
 };
 export const FIRST = 'vagabond';
 // Those there are in this version of the game: a deed nobody can do yet keeps its man out of it.
 export const ALL = Object.keys(SURVIVORS).filter((id) => { const o = SURVIVORS[id].opens; return !o?.deed || !!FEATS[o.deed]; });
+// Those the road of the day may belong to: the same for everybody, whatever he has done.
+export const DAILY = ALL.filter((id) => !SURVIVORS[id].late);
 // Is he among them? p: the profile. How far along: [so far, how much it takes].
 export const wakes = (p, id) => { const o = SURVIVORS[id].opens; return !o || (o.deed ? p.has(o.deed) : p.knows(o.page)); };
 export const near = (p, id) => { const o = SURVIVORS[id].opens; return !o ? [1, 1] : o.deed ? p.along(o.deed) : [p.knows(o.page) ? 1 : 0, 1]; };

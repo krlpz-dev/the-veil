@@ -1,4 +1,4 @@
-import { LIT } from '../data/spells.js';
+import { pale } from '../data/spells.js';
 import { ACTIVES, CARDS, LUCK, SETS, STEPS } from '../data/cards.js';
 import { DEEDS, RANK, SKILLS, bar, need } from '../data/skills.js';
 import { SURVIVORS } from '../data/survivors.js';
@@ -21,7 +21,7 @@ export class Growth {
     this.ctx = ctx; const on = (n, f) => ctx.bus.on(n, f.bind(this)), his = (f) => (e) => { if (!e?.hero || e.hero === ctx.hero) f(e); };
     this.off = [
       on('hit', this.hit), on('kill', this.kill), on('sever', this.sever), on('hurt', this.hurt), on('parry', his((e) => { this.answer('parry'); this.learn('dexterity', DEEDS.parry); this.returns(e.attacker); })), on('perfect', his((e) => { this.answer('step'); this.learn('dexterity', DEEDS.aside); this.fools(e.attacker); })),
-      on('use', his((e) => { if (e.what === 'done') this.learn('endurance', DEEDS.mended); })), on('cast', his((e) => { if (e.what === 'sent' && e.id !== LIT) { this.after(); if (ctx.enemies.some((q) => q.alive && far(q, ctx.hero) < SEEN)) { this.learn('void', DEEDS.cast); this.give(this.tier('thirst')?.life); } } })),
+      on('use', his((e) => { if (e.what === 'done') this.learn('endurance', DEEDS.mended); })), on('cast', his((e) => { if (e.what === 'sent' && !pale(e.id)) { this.after(); if (ctx.enemies.some((q) => q.alive && far(q, ctx.hero) < SEEN)) { this.learn('void', DEEDS.cast); this.give(this.tier('thirst')?.life); } } })),
     ];
     this.reset();
   }

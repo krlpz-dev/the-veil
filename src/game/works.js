@@ -12,6 +12,7 @@ const RUN = 0.12, OPEN = 0.3, CLOSE = 0.55;              // the tear, seconds: f
 const OUT = 0.1, TAUT = 0.07, PULL = 0.28, FALLS = 0.45; // the thread: until it has him, until it is stretched, until he is there, until it lies on the ground
 const GAPES = 0.4, SHUTS = 0.7, MIRE = 0.6, COLD = 0.035; // the noon: until it is open, until it is shut; what is left of his own steps in it, and the light it takes from him every second
 export const contact = (target, x, y, z, ux, uz, seg = SEG.torso) => ({ target, seg, t: 0, speed: 12, along: 0.5, edge: 'void', point: { x, y, z }, vel: { x: ux * 12, y: 0, z: uz * 12 } });
+const PALE = [1, 0.72, 0.4], SEARS = 1, FLIES = 16;                     // the fire of the scholars: its colour on what is round it, how long it is held against a wound, metres a second
 export const HEAVY = 4;
 const STOUT = 1.5;                                       // how many men it weighs: what does not come all the way
 
@@ -36,6 +37,31 @@ export const WORKS = {
     };
     return w;
   },
+  // The same flame, held against his worst wound until it has closed it.
+  cautere(ctx, who, def) {
+    const { hero, stage, wounds, growth } = ctx; if (who === hero && hero.alive) { growth.give(def.gives * growth.heal); if (wounds.worst) wounds.closes(wounds.worst); }
+    const p = palm(who), light = stage.pale?.(p.x, p.y, p.z, { radius: 4, intensity: 0, color: PALE }), flame = stage.fx?.flame?.(p, 2.6, 'first'), w = {
+      id: 'cautere', who, t: 0,
+      step(dt) { w.t += dt; const k = who.alive ? Math.sin(Math.PI * clamp(w.t / SEARS)) : 0; heart(who, p); p.x += Math.sin(who.yaw) * 0.2; p.z += Math.cos(who.yaw) * 0.2; light?.pos.set(p.x, p.y, p.z); if (light) light.intensity = 2.4 * k; if (flame) { flame.x = p.x; flame.y = p.y - 0.1; flame.z = p.z; flame.size = 2.6 * k; } return who.alive && w.t < SEARS; },
+      end() { light?.remove?.(); flame?.remove?.(); },
+    };
+    return w;
+  },
+  // It flies from his palm to somebody's chest and stays on him. Relics.fires does the rest, and it goes over to whoever is close (relics.js).
+  brandon(ctx, who, def, call) {
+    const { stage, relics, scorch, enemies } = ctx, e = call.target || null, p = palm(who), to = vec(0, 0, 0), light = stage.pale?.(p.x, p.y, p.z, { radius: 4.5, intensity: 2.2, color: PALE, quick: true }), flame = stage.fx?.flame?.(p, 3, 'first'), w = {
+      id: 'brandon', who, target: e, t: 0,
+      step(dt) {
+        w.t += dt; if (!e?.alive || w.t > 1.2) return false; heart(e, to); const dx = to.x - p.x, dy = to.y - p.y, dz = to.z - p.z, d = Math.hypot(dx, dy, dz), s = FLIES * dt;
+        if (d > s + 0.15) { p.set(p.x + (dx / d) * s, p.y + (dy / d) * s, p.z + (dz / d) * s); light?.pos.set(p.x, p.y, p.z); if (flame) { flame.x = p.x; flame.y = p.y; flame.z = p.z; } return true; }
+        if (enemies.includes(e)) { scorch(e, def.dmg * (call.power ?? 1), 'first'); if (e.alive) { relics.ignite(e, true, def.burns * (call.power ?? 1)); e.stun?.(0.5, 'stagger'); } } return false;
+      },
+      end() { light?.remove?.(); flame?.remove?.(); },
+    };
+    return w;
+  },
+  // It runs along the ground, wide, as far as it finds something to burn (firstfire.js). Called on another phone, it is only seen here.
+  brasier(ctx, who, def, call) { ctx.relics.first.runs(who, who.yaw, { arc: def.arc, reach: def.reach, speed: def.speed, dmg: def.dmg, shown: who !== ctx.hero }, { dmg: 0.8 * (call.power ?? 1) }); return null; },
   // A line at the height of the heart, from his palm to where the picture gives way. It runs, it stays open for as long as a breath, it shuts. Whoever stood in it is not there any more.
   // Walls, trunks and other people are only part of the picture.
   tear(ctx, who, def, call) {

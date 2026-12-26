@@ -2920,6 +2920,11 @@
       "line": "Un visage d’argent aux lèvres closes.",
       "effect": "Dans chaque lieu, le premier ennemi qui vous approche se fige un long moment."
     },
+    "masque_noir": {
+      "name": "Masque de fer noir",
+      "line": "Un visage de fer noirci, fendu au front.",
+      "effect": "Il protège bien la tête."
+    },
     "braise": {
       "name": "Cœur de braise",
       "line": "Il bat encore, très lentement.",
@@ -3544,6 +3549,21 @@
         "Vous avez traversé l’enfer, et votre intention est restée noble.",
         "Je le sens, et je peux vous confier ceci."
       ]
+    },
+    "cautere": {
+      "name": "Cautère",
+      "line": "Une flamme pâle à poser sur la plaie.",
+      "effect": "Vous soigne et referme votre blessure la plus grave."
+    },
+    "brandon": {
+      "name": "Brandon",
+      "line": "Une braise qui tient dans la paume.",
+      "effect": "Enflamme un ennemi. Le feu se propage à ceux qui s’approchent de lui."
+    },
+    "brasier": {
+      "name": "Brasier",
+      "line": "Un feu qui court au ras du sol.",
+      "effect": "Une vague de feu avance devant vous et enflamme les ennemis qu’elle touche."
     },
     "tear": {
       "name": "Trait du vide",
@@ -5340,6 +5360,10 @@
     "noble_1": {
       "name": "Sous le voile",
       "line": "Vaincre le Noble Voilé."
+    },
+    "noble_3": {
+      "name": "Habitué du château",
+      "line": "Vaincre le Noble Voilé {n} fois."
     },
     "noble_10": {
       "name": "Audience levée",
@@ -7342,7 +7366,7 @@
       "lack": "Les ennemis le repèrent de plus loin."
     },
     "erudit": {
-      "name": "Érudit",
+      "name": "Copiste",
       "gift": "Il connaît déjà un sort.",
       "lack": "Il a déjà perdu une part de son esprit."
     },
@@ -7355,6 +7379,26 @@
       "name": "Forgeron",
       "gift": "Ses armes s’usent deux fois moins vite.",
       "lack": "Il frappe plus lentement."
+    },
+    "chevalier": {
+      "name": "Chevalier",
+      "gift": "Une armure de plates, un casque fermé et une longue épée. Il a plus de vie.",
+      "lack": "Son armure l’essouffle vite."
+    },
+    "revenant": {
+      "name": "Revenant",
+      "gift": "Un écorché du Vide resté conscient. Les Écorchés le remarquent à peine et il a beaucoup plus de vie.",
+      "lack": "Les soins le guérissent deux fois moins."
+    },
+    "masque": {
+      "name": "Noble",
+      "gift": "Une armure complète, un masque de métal noir et une épée dorée qui ne casse jamais.",
+      "lack": "L’épée use son esprit."
+    },
+    "maitre": {
+      "name": "Érudit",
+      "gift": "Il connaît trois sorts de feu et peut les relancer sans perdre son esprit.",
+      "lack": "Il a moins de vie et n’a qu’un couteau."
     },
     "refuses": "Il refuse de lire cette page.",
     "opened": "Survivant réveillé",

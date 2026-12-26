@@ -1,4 +1,6 @@
 import { HINT_KEYS } from './meta.js';
+import { SURVIVORS } from '../data/survivors.js';
+import { belongings } from './start.js';
 import { again } from './things.js';
 import { need } from '../data/skills.js';
 import { SPELLS } from '../data/spells.js';
@@ -32,6 +34,8 @@ export function makeT(game, manual = false) {
     },
     give(id) { const t = again(id); return t && `${t.kind} ${id} ${ctx.things.accept(t)}`; },
     // These spells, as if he had read them on their pages.
+    // He is that one (survivors.js), with all his things on him.
+    is(who) { if (!SURVIVORS[who]) return null; const { things } = ctx; if (SURVIVORS[who].arm && things.get('held')) things.lose(things.get('held')); ctx.run.becomes(who); for (const t of belongings(ctx.rng, who) || []) things.accept(t); return who; },
     knows(...ids) { for (const id of ids) if (SPELLS[id]) ctx.magic.learn(id); return ctx.magic.known.map((t) => t.id); },
     // The ground gives way there, now.
     rift(x = ctx.hero.x, z = ctx.hero.z - 2.6) { const { rift } = game.run; rift.clear(); rift.enter(ctx.build); rift.begins(x, z); return rift.state; },

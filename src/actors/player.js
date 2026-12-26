@@ -3,7 +3,7 @@ import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf, lastsOf, makeOf } from '
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
 import { UP, gets } from '../anim/floor.js';
-import { BARE, MOST, WEARY, covered, guardOf, ironOf, sameWear } from '../data/wear.js';
+import { BARE, MOST, WEARY, covered, guardOf, ironOf, metalOf, sameWear } from '../data/wear.js';
 import { forged } from '../anim/assets.js';
 import { ITEMS } from '../data/items.js';
 import { Manner } from '../game/manner.js';
@@ -78,7 +78,7 @@ export class Player {
   // The iron he has on, over his clothes. Under a hood nobody sees what is on his head.
   straps() {
     const { body: b, look, ctx } = this, { assets, relics } = ctx; if (!b?.straps) return; const hood = covered(look), l = [...ironOf(look), ...(relics?.iron || []).filter((n) => !hood || !ONHEAD.has(n))];
-    if (l.length && b.mesh && !forged(b.weapons, l)) { assets?.gear?.(l).then(() => { if (this.body === b) this.straps(); }, () => {}); return; } b.straps(l);
+    if (l.length && b.mesh && !forged(b.weapons, l)) { assets?.gear?.(l).then(() => { if (this.body === b) this.straps(); }, () => {}); return; } b.straps(l); b.plates?.(...metalOf(look));
   }
   // What he should have on goes on his body: now, or when it arrives. One that got lost is asked for again in the next place.
   dons() {
