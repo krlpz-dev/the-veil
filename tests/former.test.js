@@ -127,3 +127,8 @@ test('what he had is in the bag on his grave, and nobody finds it twice', async 
   // Whoever dies after having paid is remembered so, and the void does not keep him.
   const r = makeGame({ meta: known, real: { generateZone: field(26) } }); r.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); r.run.open(); r.run.co.clear(); r.run.state = 'place'; r.run.playing = true; r.run.looked = 1; r.ctx.things.earn(20); assert.ok(r.ctx.things.pay(15)); r.run.boons.pays(15); r.run.death(); assert.deepEqual([r.ctx.meta.last.buried, r.ctx.meta.last.void, r.ctx.meta.last.coins], [true, false, 5]); r.dispose();
 });
+
+test('one sees him where he sits, with his name, before he gets up', async () => {
+  const { g, h, e } = meet({ d: 9 }); g.run.nave.enter(g.ctx.build); assert.ok(g.run.nave.waits); await run(g, 0.6); assert.ok(!g.ctx.ui.log.includes('called:precedent')); h.place(0, 6, Math.PI); await run(g, 0.6); assert.ok(g.ctx.ui.log.includes('called:precedent')); assert.equal(e.aware, false);
+  h.place(0, 3.5, Math.PI); await run(g, 1); assert.ok(e.aware); assert.ok(!g.ctx.ui.log.some((l) => l.startsWith('names:'))); g.dispose();
+});

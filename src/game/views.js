@@ -1,13 +1,12 @@
 import { hash, makeRng } from '../core/rng.js';
 import { AGAIN, ROAD, longAgo, opening } from '../data/seldom.js';
 import { BEHIND, CALLS, HERALDS, REACH, REACHES, VIEWS, painted } from '../data/views.js';
-import { BOSSES } from '../data/texts.js';
 import { shows } from './reach.js';
 
 // Now and then the night shows him something: a painting that fills the picture, and goes (src/ui/vision.js). Which one depends on where he is, where he comes from, what stands in front of him and what has just happened to him: src/data/views.js.
 // It never costs him anything. Nothing moves while he looks, nobody has begun to strike, and whoever was near leaves him a breath when it is over. When there are several of them it stops for all of them, and they see the same (src/net/show.js): then he only sees something where nobody is after him.
 // They are rare, and the more of them he has seen the rarer they are (src/data/seldom.js). One he has seen does not come back before ten other lives, and none comes where somebody waits beside the way: one thing at a time.
-const GAP = 40, FIRST = 25, SEES = 9, CLOSE = 6, NEAR = 5, GRACE = 0.9;                     // seconds between two of them; before the first one; metres: to somebody, to somebody who has a name, to what a place is about; seconds nobody strikes afterwards
+const GAP = 40, FIRST = 25, SEES = 9, NEAR = 5, GRACE = 0.9;                     // seconds between two of them; before the first one; metres: to somebody, to what a place is about; seconds nobody strikes afterwards
 const OFTEN = { land: 0.5 };                                                     // once it is time for one: how often it comes there. He is always coming into some country, and that would leave nothing for the others
 const WAITS = { land: 9, hunt: 4, learnt: 8, rift: 5, after: 8 };                // seconds: later than that it has nothing to do with it any more
 const LATER = { land: [0.8, 1.6], after: [1.2, 2] };                             // seconds before it comes
@@ -51,7 +50,7 @@ export class Views {
     this.came = this.land; this.land = build.biome; this.here = false; this.wish = null; this.kept.clear(); this.scene = null; this.faces(build.spawns);
     if (this.sure && VIEWS[this.sure] && !this.told) { this.told = true; this.wish = Object.assign(this.brings(this.sure), { after: 1, left: 60 }); return; }
     const { rare, deep = 0 } = this.ctx.node || {}, herald = deep === (BEHIND[rare] || 0) && HERALDS[rare]; if (herald) { this.here = true; const w = (this.wish = { ...REACH, ...REACHES[rare], art: herald, boss: CALLS[rare], ready: false }); Promise.resolve(this.ctx.ui.brings?.(herald)).then((r) => { w.ready = r !== null; }, () => {}); return; }
-    const { marks: m } = build; if (m?.meet || m?.trader || m?.knight || this.ctx.node?.rare) { this.here = true; return; } if (build.kind === 'depart') return;
+    const { marks: m } = build; if (m?.meet || m?.trader || m?.knight || this.run.nave?.waits || this.ctx.node?.rare) { this.here = true; return; } if (build.kind === 'depart') return;
     const id = build.landmark && this.picks('scene'); if (id) this.scene = this.brings(id); else if (this.came !== this.land && build.kind !== 'silence' && build.kind !== 'feu') this.asks('land');
   }
 
@@ -65,7 +64,7 @@ export class Views {
     if ((this.look -= dt) > 0) return; this.look = 0.15; if (net?.busy || this.sure) return;
     if (this.scene?.ready && quiet && !this.here && this.since > GAP) { const { x, z } = this.ctx.build.landmark; if (Math.hypot(x - hero.x, z - hero.z) < NEAR) { this.shows(this.scene.id); return; } }
     for (const e of this.ctx.enemies) {
-      const w = this.kept.get(e.type); if (this.met.has(e.type) || !e.alive || e.unreal || !(e.d < (BOSSES[e.type] ? CLOSE : SEES)) || !director.visible(e, -0.5) || director.masked(e.x, e.z)) continue;
+      const w = this.kept.get(e.type); if (this.met.has(e.type) || !e.alive || e.unreal || !(e.d < SEES) || !director.visible(e, -0.5) || director.masked(e.x, e.z)) continue;
       this.met.add(e.type); if (!w?.ready || this.here || this.since < GAP) continue; this.shows(w.id); return;
     }
   }

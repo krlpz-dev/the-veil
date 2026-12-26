@@ -13,7 +13,7 @@ export const unpack = (v) => { if (Array.isArray(v)) return v.map(unpack); if (!
 // What each of them would have seen by himself a moment later: he has seen it.
 const SEEN = {
   view: (run, id) => { run.views.shown.add(id); run.views.since = 0; run.views.here = true; run.views.wish = null; if (!run.tried) run.g.remember(run.ctx.kit.meta.sees, id); },
-  nave: (run) => { run.nave.waits = false; run.keeps('nave'); },
+  faced: (run, type) => run.nave.seen(type),
   lake: (run) => { const { lake } = run; if (lake.at && lake.state === 'far') { lake.state = 'there'; run.ctx.bus.emit('deed', { of: 'dame' }); } },
   ledge: (run) => { run.ledge.waits = false; run.ledge.seen = true; },
 };

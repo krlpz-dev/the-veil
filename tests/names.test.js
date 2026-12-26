@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BOOK, BOSSES, ENDING } from '../src/data/texts.js';
 import { ENEMIES } from '../src/data/enemies.js';
-import { CALLS, HERALDS, VIEWS } from '../src/data/views.js';
+import SCENES from '../src/data/scenes.json' with { type: 'json' };
+import { FACED } from '../src/game/nave.js';
+import { CALLS, HERALDS } from '../src/data/views.js';
 import { makeGame, play } from './harness.js';
 
 const said = (g) => g.ctx.ui.log.filter((l) => l.startsWith('names:')), card = (type) => `names:${BOOK.foes[type].name}/${BOSSES[type]}`;
@@ -34,4 +36,12 @@ test('whoever has a painting is named over it, and not a second time when he sta
   g.run.lines.enter(g.ctx.build); meets(g, { type: 'chevalier' }); assert.equal(said(g).length, 1, 'in another place, without the painting, he is named when he stands up'); g.dispose();
 });
 
-test('the veiled noble and the one with two swords have theirs', () => { assert.equal(VIEWS.noble.boss, 'noble'); for (const [place, type] of Object.entries(CALLS)) assert.ok(HERALDS[place] && BOSSES[type]); });
+test('every one of the five has a painting', () => { assert.deepEqual([...Object.keys(FACED), ...Object.values(CALLS)].sort(), Object.keys(BOSSES).sort()); for (const { art } of Object.values(FACED)) assert.ok(SCENES[art], art); for (const [place, type] of Object.entries(CALLS)) assert.ok(HERALDS[place] && BOSSES[type]); });
+
+test('she who keeps him, the one with the golden sword and the one he has been are seen before they move', async () => {
+  for (const [type, kind, step] of [['gardienne', 'fin', 9], ['noble', 'boss', 9]]) {
+    const g = makeGame({ meta: { v: 1, runs: 9, deaths: 8 } }); await g.run.prepare({ seed: 7, step, kind, weapon: 'epee' }); g.run.open(); g.god = true; const h = g.ctx.hero, e = g.ctx.enemies.find((q) => q.type === type); h.auto = null; let aware = null; const see = g.ctx.ui.vision; g.ctx.ui.vision = (o) => { if (o.boss) aware = e.aware; return see.call(g.ctx.ui, o); };
+    await play(g, null, { max: 1 }); h.place(e.x, e.z + FACED[type].near - 0.2, Math.PI); await play(g, null, { max: 1.5 }); assert.ok(g.ctx.ui.log.includes(`called:${type}`), type); assert.equal(aware, false); assert.ok(g.ctx.meta.road.lives[FACED[type].key] !== undefined || g.run.tried); g.dispose();
+  }
+  const g = makeGame(), { nave } = g.run; g.ctx.enemies.length = 0; g.ctx.enemies.push({ type: 'precedent', spawn: { own: true } }); nave.enter(); assert.equal(nave.who, null, 'not the one who has his own face'); g.ctx.enemies.push({ type: 'precedent', spawn: {} }); nave.enter(); assert.equal(nave.faced.art, 'revenant'); g.ctx.enemies.length = 0; g.dispose();
+});

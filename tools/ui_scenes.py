@@ -131,6 +131,8 @@ RAW |= {
        'noble_seuil': dict(src='vues/noble_seuil_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'oeil': dict(src='vues/oeil_2.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'crete': dict(src='vues/crete_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'veille': dict(src='vues/veille_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'revenant': dict(src='vues/revenant_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'malthaus': dict(src='vues/malthaus_4.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'ecrit': dict(src='vues/ecrit_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'tranche': dict(src='vues/tranche_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
