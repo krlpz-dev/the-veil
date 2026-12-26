@@ -6,7 +6,9 @@ import { field, makeGame } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { stock } from '../src/game/trader.js';
 import { BAG, QUICK, thing } from '../src/game/things.js';
+import { rankOf } from '../src/data/rank.js';
 import { price, SOLD, worth } from '../src/data/prices.js';
+import { setTheirs, theirs } from '../src/game/kept.js';
 import { planRun } from '../src/world/plan.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
@@ -30,6 +32,23 @@ test('he is met early, then now and then, always at the last fire, and never whe
 test('everybody sees the same things on his cloth: one for the wounds first, no two alike, all of them sold for something', () => {
   const kinds = new Set(); for (let s = 1; s < 200; s++) { const l = stock(s, 3 + (s % 9)), b = stock(s, 3 + (s % 9)); assert.deepEqual(l, b); assert.equal(l.length, 7); assert.equal(l[0].kind, 'item'); assert.equal(new Set(l.map((t) => t.id)).size, 7); for (const t of l) { kinds.add(t.kind); assert.ok(price(t) > 0); assert.ok(worth(t) < price(t), `${t.id}: he gives less than he takes`); } }
   assert.deepEqual([...kinds].sort(), ['bone', 'fire', 'item', 'piece', 'relic', 'weapon', 'wear']); assert.ok(worth(thing('dague')) >= 1); for (const id of [...SOLD.wear, ...SOLD.weapon, ...SOLD.relic, ...SOLD.bone, ...SOLD.item, ...SOLD.trinket, ...SOLD.piece, ...SOLD.fire]) assert.ok(price(thing(id)) >= 2, id);
+});
+
+test('each time he is met he has better things, never anything of legend, and what is best made of all he only has later', () => {
+  const N = 400, gear = (l) => l.filter((t) => /weapon|wear|relic/.test(t.kind)).map(rankOf), mean = (l) => l.reduce((a, b) => a + b, 0) / l.length, all = (nth, step = 5) => Array.from({ length: N }, (_, i) => stock(i + 1, step, nth)), at = [1, 2, 3, 4, 5].map((n) => mean(all(n).flatMap((l) => gear(l.slice(0, 4)))));
+  for (let i = 1; i < 5; i++) assert.ok(at[i] > at[i - 1] + 0.05, `${at.map((v) => v.toFixed(2))}`); assert.ok(at[0] < 1.6 && at[4] === 3); for (const n of [1, 2, 3, 4, 5, 9]) for (const l of all(n)) { assert.equal(l.length, 7); assert.ok(gear(l).every((r) => r < 4)); if (n > 2) assert.ok(gear(l.slice(0, 4)).includes(3)); }
+  assert.deepEqual(all(1, 8), all(2, 8), 'nobody is shown rags at the end of the way'); assert.deepEqual(stock(3, 5, 9), stock(3, 5, 5));
+});
+
+test('a time is a place where he sat, however often one comes back to it, and it begins again with the next life', () => {
+  const g = there(), tr = g.run.trader, { node } = g.run, of = (nth) => stock(node.seed, node.step, nth); assert.deepEqual(tr.shelf, of(1)); tr.enter(g.ctx.build, node); assert.deepEqual(tr.shelf, of(1), 'the same place again');
+  tr.enter(g.ctx.build, { ...node, id: 'x' }); assert.deepEqual(tr.shelf, of(2)); const kept = JSON.parse(JSON.stringify(theirs(g.run))); tr.enter(g.ctx.build, { ...node, id: 'y' }); assert.deepEqual(tr.shelf, of(3));
+  tr.reset(); assert.deepEqual(tr.seen, []); setTheirs(g.run, kept); tr.enter(g.ctx.build, { ...node, id: 'x' }); assert.deepEqual(tr.shelf, of(2), 'whoever comes back to his life finds the same cloth'); g.dispose();
+});
+
+test('a weapon he has is only laid down when it is better made than his, and takes its place', () => {
+  const g = there({ coins: 200, weapon: 'hache' }), { things } = g.ctx, tr = g.run.trader, w = (make) => { tr.shelf = [thing('hache', 0, make)]; tr.laid = null; tr.sold.clear(); return tr.wares; }; things.at.held = thing('hache', 0, 2); things.at.rest = thing('lance');
+  assert.equal(w(1).length, 0); assert.equal(w(2).length, 0); assert.equal(w(3).length, 1); assert.equal(tr.buys(0), 'yes'); assert.deepEqual([things.at.held, things.at.rest].filter((t) => t?.id === 'hache').map(rankOf), [3]); g.dispose();
 });
 
 test('he kneels down in front of the cloth, looks, buys, and gets up; what he bought is his and leaves an empty place', async () => {

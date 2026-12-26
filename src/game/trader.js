@@ -2,12 +2,13 @@ import { segSeg } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { price, SOLD, worth } from '../data/prices.js';
 import { voidOf } from '../data/taint.js';
+import { makeOf, ownOf } from '../data/weapons.js';
 import { TRADER } from '../data/texts.js';
 import { GEAR } from '../data/wear.js';
 import { BEHIND } from '../anim/seat.js';
 import { air } from '../world/collide.js';
 import { kneels, reads, rises } from './reach.js';
-import { made } from '../data/rank.js';
+import { rankOf } from '../data/rank.js';
 import { remedy } from './start.js';
 import { BAG, QUICK, thing } from './things.js';
 
@@ -21,25 +22,34 @@ const WICKS = [[0, 0.54], [-0.14, 0.35], [0.13, 0.33], [0, 0.15]], NIGHT = 0.9; 
 const WOOD = 0.7, WHOLE = 0.3;                                                  // how often there is something to make a fire with on his cloth, and how often it is all of it
 const SHELF = 4, SPARE = 7, STANDS = [0, 0.5, -0.5, 0.9, -0.9], FRONT = 0.92, ROOM = 0.25;   // what lies on his cloth, and what he has to replace what somebody already owns; from where one looks at it, best first: radians, metres
 
+// He finds better things as he goes: each time he is met in a life, what lies there is stronger than the time before. nth: 1 the first time.
+//   GOODS   how often a thing to wear, to hold or to put on is makeshift, crafted or a masterwork (src/data/rank.js)      SURE   the first of them is never under that      CARE   what closes a wound, from the third time on
+// What is of legend he never has: that belongs to those who find it.
+const GOODS = [[0.6, 0.35, 0.05], [0.25, 0.55, 0.2], [0.05, 0.45, 0.5], [0, 0.2, 0.8], [0, 0, 1]], SURE = [1, 2, 3, 3, 3], CARE = { herbs: 20, bandage: 30, flask: 34, salve: 16 };
+const GROWN = 6;                                                                // whoever meets him for the first time that far (`step`) is not shown what he would have had at the beginning
+const by = (f, l) => [1, 2, 3].map((r) => l.filter((id) => f(id) === r)), OF = { wear: by((id) => rankOf({ kind: 'wear', id }), SOLD.wear), relic: by((id) => rankOf({ kind: 'relic', id }), SOLD.relic), weapon: [1, 2, 3].map((r) => SOLD.weapon.filter((id) => Math.abs(ownOf(id) - r) < 2)) };      // a weapon is seldom far from what its kind usually is
+
 // What he has with him: something for the wounds, something to wear, something to hold, and what nobody understands. The same for all of them who are there.
-export function stock(seed, step = 5) {
-  const rng = makeRng(hash(seed, 911)), out = [], good = step >= 6, add = (t) => { if (t && !out.some((q) => q.id === t.id)) out.push(t); }, any = (l) => thing(rng.pick(l));
-  const wear = () => any(SOLD.wear.filter((id) => good || GEAR[id].worth < 2 || rng.chance(0.4))), how = makeRng(hash(seed, 917)), arm = () => { const id = rng.pick(SOLD.weapon); return thing(id, 0, made(how, id, step)); };
-  add(remedy(rng)); add(rng.chance(0.62) ? wear() : arm()); add(rng.chance(0.7) ? any(SOLD.relic) : any(SOLD.bone)); add(rng.chance(0.5) ? remedy(rng) : arm());
+export function stock(seed, step = 5, nth = 1) {
+  const rng = makeRng(hash(seed, 911)), out = [], k = Math.min(GOODS.length, Math.max(nth, step >= GROWN ? 2 : 1)) - 1, add = (t) => { if (t && !out.some((q) => q.id === t.id)) out.push(t); };
+  const rank = (least) => { let r = rng.next(); const i = GOODS[k].findIndex((w) => (r -= w) < 0); return Math.max(least, i < 0 ? 3 : i + 1); }, good = (kind, least = 1) => { const r = rank(least), id = rng.pick(OF[kind][r - 1]); return thing(id, 0, kind === 'weapon' ? r : undefined); };
+  const care = () => (k > 1 ? remedy(rng, CARE) : remedy(rng));
+  add(care()); add(good(rng.chance(0.62) ? 'wear' : 'weapon', SURE[k])); add(rng.chance(0.7) ? good('relic') : thing(rng.pick(SOLD.bone))); add(rng.chance(0.5) ? care() : good('weapon'));
   const wood = makeRng(hash(seed, 913)); if (wood.chance(WOOD)) out.splice(SHELF - 1, 0, wood.chance(WHOLE) ? thing('campfire') : thing(wood.pick(SOLD.piece)));
-  for (let k = 0; out.length < SPARE && k < 40; k++) add([wear, arm, () => any(SOLD.relic), () => remedy(rng)][k % 4]());
+  for (let i = 0; out.length < SPARE && i < 40; i++) add([() => good('wear'), () => good('weapon'), () => good('relic'), care][i % 4]());
   return out;
 }
 
 export class Trader {
-  constructor(run) { this.run = run; this.ctx = run.ctx; this.sure = false; this.reset(); }        // sure: for whoever wants to meet him (?trader=1)
-  reset() { this.leaves(); this.met = 0; this.gone = false; }
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.sure = false; this.reset(); }        // sure: for whoever wants to meet him (?trader=1; 3: as if it were the third time)      seen: the places where he has sat, one after the other
+  reset() { this.leaves(); this.met = 0; this.gone = false; this.seen = []; }
   get here() { return !!this.at && !this.gone; }
 
   // ---- a place --------------------------------------------------------------------------------------------------------
   enter(build, node) {
     this.leaves(); const { ctx, run } = this, at = build.marks?.trader; if (!at) return; if (this.gone) { this.empties(at); return; } const { stage, audio } = ctx, put = (id, p, o) => stage.sprite?.(id, p.x, p.z, o) || { remove() {} }, flip = at.side < 0;
-    this.at = at; this.build = build; this.shelf = stock(node.seed ?? 1, node.step); this.sold = new Set(); this.laid = null; this.pots = 2.5; this.said = false;
+    if (!this.seen.includes(node.id)) this.seen.push(node.id);
+    this.at = at; this.build = build; this.shelf = stock(node.seed ?? 1, node.step, this.seen.indexOf(node.id) + (this.sure || 1)); this.sold = new Set(); this.laid = null; this.pots = 2.5; this.said = false;
     const s = Math.sin(at.yaw), c = Math.cos(at.yaw), him = { x: at.x + s * BEHIND * 0.5, z: at.z + c * BEHIND * 0.5 };                                                                    // his feet are in front of the middle of him
     this.load = [put('trader_pack', at.pack, { flip }), put('bundle', { x: him.x - s * BEHIND, z: him.z - c * BEHIND - 0.04 }, { flip, s: 0.95 }), put('trader_wares', at.cloth, { flip }), put('candles', at.candle, { s: 0.9 })];
     this.fires = WICKS.map(([x, y]) => stage.fx.flame?.({ x: at.candle.x + x * 0.9, y: y * 0.9, z: at.candle.z }, 0.9, 'candles')).filter(Boolean); for (const f of this.fires) f.index = at.light;
@@ -72,9 +82,9 @@ export class Trader {
   }
 
   // ---- what is bought and sold ------------------------------------------------------------------------------------------
-  // What still lies there for him. What he already has is not laid down, unless it is something one uses up; what was sold leaves an empty place.
+  // What still lies there for him. What he already has is not laid down, unless it is something one uses up or a weapon that is better made than his; what was sold leaves an empty place.
   get wares() {
-    const { things } = this.ctx, wanted = (t) => t.kind === 'item' || t.kind === 'bone' || !things.has(t.id); this.laid ||= this.shelf.map((t, i) => i).filter((i) => !this.sold.has(i) && wanted(this.shelf[i])).slice(0, SHELF);
+    const { things } = this.ctx, wanted = (t) => t.kind === 'item' || t.kind === 'bone' || !things.has(t.id) || (t.kind === 'weapon' && makeOf(t) > makeOf(things.of(t.id))); this.laid ||= this.shelf.map((t, i) => i).filter((i) => !this.sold.has(i) && wanted(this.shelf[i])).slice(0, SHELF);
     return this.laid.filter((i) => !this.sold.has(i)).map((i) => ({ t: this.shelf[i], i, cost: this.asks(this.shelf[i]) }));
   }
   // What he wants for it. He gives way a little before a ring that has a seal on it.
