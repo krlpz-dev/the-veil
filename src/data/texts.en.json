@@ -4035,6 +4035,7 @@
     "old": "Your two games are not the same. Load the page again on both phones.",
     "relay": "The network does not answer.",
     "path": "These two phones cannot reach each other. Try with the same wifi.",
+    "sees": "Seen by {who}.",
     "wait": "Wait for the others.",
     "fallen": "They can still raise you.",
     "down": "One of you has fallen. Stay close to them.",

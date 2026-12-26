@@ -1,5 +1,6 @@
 // The lake of the White Lady: a way between old trees that comes out on black water. It is a place of the forest, and nobody lives there.
 // The way arrives on the shore, right in front of her, and goes round the water to the north. When one is there: src/game/lake.js. The water itself: src/gfx/lake.js.
+import { exact as Math } from '../core/exact.js';
 import { Draft } from './draft.js';
 import { backRow, frame, fringe, greatTrees, ground, groups, shade } from './foret.js';
 import { disc } from './geom.js';

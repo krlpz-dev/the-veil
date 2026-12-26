@@ -1,5 +1,6 @@
 // Under the rock: what water has done there, what those who dug have left, and who has gone down since. Seen from the south, with C.side the side of the room where the way does not go.
 // form: the only plans it goes with (src/world/cavernes.js).
+import { exact as Math } from '../core/exact.js';
 import { page, show, dead } from './scenes.foret.js';
 import { camp } from './camps.js';
 import { shape } from './shapes.js';

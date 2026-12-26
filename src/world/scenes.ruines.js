@@ -1,5 +1,6 @@
 // Ruins: what still stands on the terrace, and what it was for. C {x, z, r, side}, seen from the south.
 // form: the plan that a scene needs (nef: a nave, cloitre: a square garden one walks round, rotonde: a hall round a hole). Without it the terraces decide.
+import { exact as Math } from '../core/exact.js';
 import { TAU } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { listeners, onTable, onWall, page } from './scenes.foret.js';

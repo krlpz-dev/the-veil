@@ -1,4 +1,5 @@
 // Flat geometry used by the level generator: noise, curves, polygons, and a distance field with its outline.
+import { exact as Math } from '../core/exact.js';
 import { clamp } from '../core/mathx.js';
 import { makeRng } from '../core/rng.js';
 

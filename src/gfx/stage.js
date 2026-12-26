@@ -23,6 +23,7 @@ import { PROPS } from '../data/props.js';
 import { clamp, damp, smoothstep } from '../core/mathx.js';
 import { Fx, Blood, Post, Eye, Gaze, BLOOD_GLSL, EYE_GLSL, flicker } from './fx/index.js';
 
+const STAYS = 1.5;                                                              // seconds the opening round him stays wide after somebody has stood next to him
 const ROWS = 24, REACH = 11;
 const WELL = [0.115, 0.158, 0.195], NONE = [0, 0, 0], ALIKE = [1, 1];       // the night that comes in where a vault has fallen
 const v = new Vector3(), NOWHERE = new Vector4(0, 0, 0, 0), GOLD = new Vector3(1.15, 0.8, 0.46);
@@ -90,7 +91,7 @@ export class Stage {
     if (!this.kit) return;
     const kit = this.kit;
     kit.enters(zone.pictures || zone.biome); kit.need(zone);
-    clearTimeout(this.rest); this.rest = setTimeout(() => kit.biome(zone.biome), 4000);      // the rest of the biome, while one walks
+    clearTimeout(this.rest); const again = () => { kit.biome(zone.biome); kit.need(zone)?.then(() => { if (this.zone === zone) this.rest = setTimeout(again, 8000); }); }; this.rest = setTimeout(again, 4000);      // the rest of the biome, while one walks. What this place shows and has not come is asked for until it is here: nobody walks into what he cannot see
     if (this.map) this.map.dispose();
     this.map = makeZoneMap(zone, (id) => kit.props[id]);
     lightUniforms.uSnow.value = zone.snow || 0; lightUniforms.uPale.value = zone.pale || 0; this.ground.build(zone, this.map, kit);
@@ -311,7 +312,7 @@ export class Stage {
   hideHero(dt) {
     const h = this.hideUniforms, t = this.hero || this.cam.target;         // hero: {x, y, z}, kept up to date by the game
     const z = h.uHideZ.value;
-    this.opening = damp(this.opening, this.cast.crowd > 1 ? 2 : 1.25, 2.5, dt);
+    this.near = this.cast.crowd > 1 ? STAYS : Math.max(0, (this.near || 0) - dt); this.opening = damp(this.opening, this.near > 0 ? 2 : 1.25, 2.5, dt);          // somebody who comes and goes at its edge does not make it beat
     this.open(h.uHide.value, t.x, t.y, t.z, this.hide ? this.opening : 0); z.x = t.z;
     const list = this.shown, seen = this.seen;
     for (let i = 0; list && i < list.length; i++) if (seen[0].who !== list[i] && seen[1].who !== list[i]) { const s = !seen[0].who ? seen[0] : !seen[1].who ? seen[1] : null; if (s) { s.who = list[i]; s.k = 0; } }

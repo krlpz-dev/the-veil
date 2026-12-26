@@ -4,6 +4,7 @@
 //     side         +1 or -1, from him to the way      pack, cloth, candle: his load, that stands behind him; what lies in front of him; his light
 //     who          somebody else than the old man (src/data/dealer.js): nothing stands behind that one
 //     light        which light of the place is his candle      from, to: the solids that go when he goes
+import { exact as Math } from '../core/exact.js';
 import { nearestOnPath } from './geom.js';
 import { shape } from './shapes.js';
 

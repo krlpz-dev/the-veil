@@ -1,3 +1,4 @@
+import { exact as Math } from '../core/exact.js';
 import { makeRng } from '../core/rng.js';
 import { clamp, lerp } from '../core/mathx.js';
 
@@ -17,8 +18,8 @@ function split(rng, r, way) {
     const pts = [[x, z, t]]; let left = len, lean = a;
     while (left > 0.04) {
       const s = Math.min(left, rng.range(0.13, 0.36)), b = lean + rng.range(-0.72, 0.72), nx = x + Math.sin(b) * s, nz = z + Math.cos(b) * s, k0 = left / len, k1 = (left - s) / len; lean += rng.range(-0.1, 0.1);
-      L.push({ ax: x, az: z, bx: nx, bz: nz, t, l: s, w0: w * k0 ** 0.7, w1: w * k1 ** 0.7 }); x = nx; z = nz; t += s; left -= s; pts.push([x, z, t]);
-      if (deep < 2 && left > 0.3 && rng.chance(0.24 - 0.07 * deep)) go(x, z, lean + rng.sign() * rng.range(0.6, 1.15), left * rng.range(0.35, 0.75), w * k1 ** 0.7 * 0.62, t, deep + 1);
+      L.push({ ax: x, az: z, bx: nx, bz: nz, t, l: s, w0: w * Math.pow(k0, 0.7), w1: w * Math.pow(k1, 0.7) }); x = nx; z = nz; t += s; left -= s; pts.push([x, z, t]);
+      if (deep < 2 && left > 0.3 && rng.chance(0.24 - 0.07 * deep)) go(x, z, lean + rng.sign() * rng.range(0.6, 1.15), left * rng.range(0.35, 0.75), w * Math.pow(k1, 0.7) * 0.62, t, deep + 1);
     }
     return pts;
   };

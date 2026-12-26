@@ -1,4 +1,5 @@
 // The table on which a place is composed: ways, land, things put down one by one, never in the way of the fight.
+import { exact as Math } from '../core/exact.js';
 import { makeRng } from '../core/rng.js';
 import { clamp, TAU } from '../core/mathx.js';
 import { shape, VARIANTS } from './shapes.js';

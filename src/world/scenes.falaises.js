@@ -1,5 +1,6 @@
 // The cliffs: what people have left along the edge. Nobody comes here any more to look at the sea.
 // faces: 'mer' when the clearing opens on the sea side, 'terre' when it is against the rock. form: the only plan it goes with (falaises.js).
+import { exact as Math } from '../core/exact.js';
 import { arc, clipped, line } from './masonry.js';
 import { camp } from './camps.js';
 import { folk } from './folk.js';

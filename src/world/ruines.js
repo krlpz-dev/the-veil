@@ -1,5 +1,6 @@
 // The ruins: broad paved terraces eaten by the void, cut into rooms by low curved walls, overgrown wherever nobody walks any more.
 // The way stays bare stone. Everything beside it is ivy, grass and what was left behind.
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
 import { Draft, LANE } from './draft.js';
 import { Splat } from './splat.js';

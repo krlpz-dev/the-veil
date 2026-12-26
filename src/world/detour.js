@@ -1,6 +1,7 @@
 // A way beside the way. Some places are wider than the others (node.wide, src/world/plan.js): a path leaves the road, goes round something and stops. Whoever has the time to follow it always finds something at its end:
 // the way down to what is under the ground (donjon.js), or a chest, and somebody who had got there before him.
 //   d.detour  { x, z, k, cache }   its end; k: on which side of the way (-1, 1); cache: what lies there, as in marks.caches; way: the path itself, which leads nowhere: whoever walks through the place (build.lanes) does not know it
+import { exact as Math } from '../core/exact.js';
 import { hash, makeRng } from '../core/rng.js';
 import { WIDE } from '../data/dungeons.js';
 

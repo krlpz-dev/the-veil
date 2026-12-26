@@ -33,7 +33,7 @@ export class Net {
     this.game = game; this.ctx = game.ctx; this.seat = seat; this.send = say; this.show = show; this.clock = clock; this.delay = delay; this.now = clock(); this.life = 0; this.epoch = 0; this.next = 0; this.allies = []; this.later = []; this.births = []; this.packet = new Packet(); this.tick = 0; this.owed = 0; this.count = 0; this.wait = 0; this.asked = 0; this.minds = 0; this.dress = '';
     const on = (n, f) => this.ctx.bus.on(n, f.bind(this)); this.off = [on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('kill', this.kill), on('cast', this.cast), on('hurt', this.hurt), on('power', this.power), on('slip', this.slip), on('shed', this.shed), on('wreck', this.wreck), on('clash', this.bore)]; this.ctx.net = this; this.scene = new Show(this);
   }
-  dispose() { this.scene.drops(); for (const f of this.off) f(); for (const a of this.allies) a.dispose(); this.allies.length = 0; if (this.ctx.net === this) this.ctx.net = null; for (const e of this.ctx.enemies) if (e.strings) this.take(e); }
+  dispose() { this.scene.dispose(); for (const f of this.off) f(); for (const a of this.allies) a.dispose(); this.allies.length = 0; if (this.ctx.net === this) this.ctx.net = null; for (const e of this.ctx.enemies) if (e.strings) this.take(e); }
 
   // ---- who is there ---------------------------------------------------------------------------------------------------
   get there() { return this.allies.filter((a) => a.here && !a.waking); }

@@ -10,6 +10,7 @@ const GAP = 40, FIRST = 25, SEES = 9, NEAR = 5, GRACE = 0.9;                    
 const OFTEN = { land: 0.5 };                                                     // once it is time for one: how often it comes there. He is always coming into some country, and that would leave nothing for the others
 const WAITS = { land: 9, hunt: 4, learnt: 8, rift: 5, after: 8 };                // seconds: later than that it has nothing to do with it any more
 const LATER = { land: [0.8, 1.6], after: [1.2, 2] };                             // seconds before it comes
+const OWN = new Set(['learnt']);                                                  // what happens to one of them only. The rest happens to all of them at once: the first of them asks for it, or there would be two or three times as many
 const FIGHT = new Set(['meets', 'hunt', 'rift']), MANY = 4;                      // these come while somebody is after him; how many dead are many
 
 export class Views {
@@ -39,7 +40,7 @@ export class Views {
   // It is fetched before it is needed: nobody waits in front of a black picture.
   brings(id) { const w = { id, ready: false }, { ui } = this.ctx, l = VIEWS[id].art.map((a) => ui.brings?.(a)); Promise.all(l).then((r) => { w.ready = r.every((q) => q !== null); }, () => {}); return w; }
   asks(when) {
-    if (this.here || this.since < GAP) return; const id = this.picks(when); if (!id) return;
+    const { net } = this.ctx; if (this.here || this.since < GAP || (net?.busy && !net.leads && !OWN.has(when))) return; const id = this.picks(when); if (!id) return;
     this.wish = Object.assign(this.brings(id), { after: LATER[when] ? this.rng.range(...LATER[when]) : 0, left: WAITS[when] });
   }
   // Whoever is there and has not been met yet in this life.
@@ -72,11 +73,11 @@ export class Views {
   nears(h, quiet) {
     const { hero, build, enemies } = this.ctx, { run } = this; if (!quiet) { if (h.foes) this.wish = null; return false; } if (!h.ready) return false;
     const at = run.haul.on ? run.haul : build.landmark, to = (o) => Math.hypot(o.x - hero.x, o.z - hero.z); if (!(at && to(at) < h.near) && !(h.foes && enemies.some((e) => e.alive && to(e) < h.foes))) return false;
-    this.wish = null; this.since = 0; run.script(this.opens(null, { art: [h.art], pace: 'herald', boss: h.boss })); return true;
+    this.wish = null; this.since = 0; run.script(this.opens(null, { art: [h.art], pace: 'herald', boss: h.boss }, ['herald', h.art])); return true;
   }
   shows(id) { this.here = true; this.wish = this.scene = null; this.since = 0; this.shown.add(id); this.run.script(this.opens(id)); }
-  *opens(id, v = VIEWS[id]) {
+  *opens(id, v = VIEWS[id], tag = id && ['view', id]) {
     const { run } = this, { hero, ui, director, kit } = this.ctx; run.hold(); if (id && !run.tried) { run.g.remember(kit.meta.sees, id); run.g.remember(kit.meta.rests); }
-    if (v.boss) run.lines.known.add(v.boss); yield* shows(run, 'vision', { art: v.art, pace: v.pace, ...(v.boss && { boss: v.boss }) }, () => hero.alive && hero.phase === 'free', id && ['view', id]); director.mercy = Math.max(director.mercy, director.time + GRACE); run.release();
+    if (v.boss) run.lines.known.add(v.boss); yield* shows(run, 'vision', { art: v.art, pace: v.pace, ...(v.boss && { boss: v.boss }) }, () => hero.alive && hero.phase === 'free', tag); director.mercy = Math.max(director.mercy, director.time + GRACE); run.release();
   }
 }

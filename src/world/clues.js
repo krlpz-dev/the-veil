@@ -1,5 +1,6 @@
 // What waits behind each way out, told without a word. The choice of the way is the only one the game asks for: it must be read at a glance, so nothing here
 // depends on the room that is left. The way itself is always free, and what stands on it can be walked through or waits beyond the threshold.
+import { exact as Math } from '../core/exact.js';
 const ON = { force: true };
 export function clues(d) {
   const { r } = d, page = (x, z, size) => { if (d.depth(x, z) > 0.4) d.decal('page_ground', x, z, size, { rot: r.range(-0.7, 0.7) + (r.chance(0.5) ? Math.PI : 0) }); };

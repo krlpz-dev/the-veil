@@ -1,4 +1,5 @@
 // The houses of the village: where their walls are, what is inside when the roof is gone, and what burns there.
+import { exact as Math } from '../core/exact.js';
 import { line, clipped } from './masonry.js';
 import { shape } from './shapes.js';
 import { COT } from './draft.js';

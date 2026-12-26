@@ -1,5 +1,6 @@
 // Those who died in the middle of something. Nobody here is alive or upright: the living are those who speak, sell or fight.
 // A scene says where people were (body, couple); a few of them are still there, on the ground, and the other places are empty.
+import { exact as Math } from '../core/exact.js';
 import { shape } from './shapes.js';
 export const gaze = (f) => [f ? 0.72 : -0.72, -0.69];
 const MOST = 3, FAR = 1.7;                                          // bodies in one place, whatever the scene asked for; metres between two of them

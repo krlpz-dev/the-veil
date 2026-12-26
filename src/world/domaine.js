@@ -1,5 +1,6 @@
 // The domain: the park where the Nobles used to hunt. It was drawn with a ruler, and it is still straight: alleys, hedges cut square, and what was put there to be looked at.
 // Two kinds of hedge. The tall one goes all round, and nobody gets through it. The others are as high as a man's chest: one walks into them, one can stay there, and one comes out on the other side (draft.js, wall: soft).
+import { exact as Math } from '../core/exact.js';
 import { clamp, lerp, smoothstep } from '../core/mathx.js';
 import { Draft } from './draft.js';
 import { Splat } from './splat.js';

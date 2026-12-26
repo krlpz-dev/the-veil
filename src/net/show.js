@@ -14,12 +14,14 @@ export const unpack = (v) => { if (Array.isArray(v)) return v.map(unpack); if (!
 const SEEN = {
   view: (run, id) => { run.views.shown.add(id); run.views.since = 0; run.views.here = true; run.views.wish = null; if (!run.tried) run.g.remember(run.ctx.kit.meta.sees, id); },
   faced: (run, type) => run.nave.seen(type),
+  herald: (run) => { run.views.here = true; run.views.since = 0; if (run.views.wish?.art) run.views.wish = null; },
   lake: (run) => { const { lake } = run; if (lake.at && lake.state === 'far') { lake.state = 'there'; run.ctx.bus.emit('deed', { of: 'dame' }); } },
   ledge: (run) => { run.ledge.waits = false; run.ledge.seen = true; },
 };
 
 export class Show {
-  constructor(net) { this.net = net; this.ctx = net.ctx; this.n = 0; this.by = null; this.held = false; this.el = null; this.waits = new Set(); this.had = new Set(); }
+  constructor(net) { this.net = net; this.ctx = net.ctx; this.n = 0; this.by = null; this.held = false; this.el = null; this.waits = new Set(); this.had = new Set(); if (this.ctx.ui) this.ctx.ui.brought = (id) => { if (net.busy) this.say('brings', { id }); }; }
+  dispose() { this.drops(); if (this.ctx.ui) this.ctx.ui.brought = null; }
   get on() { return this.by !== null; }
   get mine() { return this.by === this.net.seat; }
   get run() { return this.net.game.run; }
@@ -51,6 +53,7 @@ export class Show {
 
   // ---- the others --------------------------------------------------------------------------------------------------------
   told(m, a) {
+    if (m.w === 'brings') { this.ctx.ui.brings?.(m.id, true); return; }                     // he may show it soon: it is fetched here as well, and nobody waits in front of a black page
     if (m.w === 'opens') { this.follows(m, a); return; } if (m.w === 'seen') { if (this.mine && m.n === this.n) this.waits.delete(a.seat); return; }
     if (this.by !== a.seat || this.at !== m.n) return;
     if (m.w === 'picks') { this.queue.push(m); this.turn?.(); } else if (m.w === 'ends') { this.ended = true; this.cut = !!m.cut; this.turn?.(); this.lasts(); } else if (m.w === 'goes') this.over();
@@ -62,6 +65,8 @@ export class Show {
     const { ui } = this.ctx, { run } = this; if (run.leaving || run.state !== 'place') { this.net.say('show', { w: 'seen', n }, a.seat); return; } if (this.on && this.by <= a.seat) return;
     const had = this.el; this.by = a.seat; this.at = n; this.queue = [...picks]; this.ended = this.cut = false; this.turn = this.what = this.state = null; this.stops(); if (had) this.shuts(had); else ui.close?.(); if (tag) { this.had.add(tag.join()); SEEN[tag[0]]?.(run, tag[1]); } if (p.boss) run.lines.known.add(p.boss);
     const still = () => this.by === a.seat && this.at === n;
+    // The night has stopped, and he goes on seeing it until the painting is here. When it is over before that, there is nothing to open any more.
+    await Promise.all([].concat(p.art || (what === 'dip' ? 'pool' : [])).map((id) => ui.brings?.(id, true))); if (!still()) return; if (this.ended) { this.net.say('show', { w: 'seen', n }, a.seat); return; }
     // What he answers next. null: he has gone without a word.
     const turn = () => new Promise((ok) => { const looks = () => { if (!still()) ok(null); else if (this.queue.length) { this.turn = null; ok(this.queue.shift()); } else if (this.ended) ok(null); else this.turn = looks; }; looks(); });
     const drives = (state) => { if (!still()) return; this.state = state; if (this.ended) this.lasts(); }, page = ui[what]?.({ ...unpack(p), shared: true, by: this.label(a.seat), turn, drives }); this.el = ui.screen;

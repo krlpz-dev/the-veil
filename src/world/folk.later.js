@@ -1,4 +1,5 @@
 // Those who are where a scene of the town, of the forges or of the abbey wants them: nobody is drawn at random there.
+import { exact as Math } from '../core/exact.js';
 import { yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { LIVING, soldier, taken, villager } from '../data/wear.js';

@@ -1,4 +1,5 @@
 // Walls as polylines: arcs, straight runs, and the scissors that keep them on the floor, off the ways and out of the way of the eye.
+import { exact as Math } from '../core/exact.js';
 import { lerp, clamp } from '../core/mathx.js';
 
 export const arc = (x, z, q, a0, da, n) => { const m = n || Math.max(3, Math.ceil((Math.abs(da) * q) / 0.45)), p = []; for (let k = 0; k <= m; k++) { const a = a0 + (da * k) / m; p.push([x + Math.cos(a) * q, z + Math.sin(a) * q]); } return p; };

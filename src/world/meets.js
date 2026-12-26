@@ -8,6 +8,7 @@
 //     hole        the one he is digging { x, z, flip }
 //   marks.tomb  { x, z, side, at, flip, head: { x, z } }   the grave of whoever was there before him, who had paid for it (n.precedent.buried, src/game/tomb.js): head is where something stands on it
 //   marks.lock  { id, x, z, flip }   somebody of them has a key (n.locked, src/game/meets.js): here is what it opens
+import { exact as Math } from '../core/exact.js';
 import { hash, makeRng } from '../core/rng.js';
 import { MEETS } from '../data/meets.js';
 import { MOTHER, villager } from '../data/wear.js';

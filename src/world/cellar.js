@@ -1,6 +1,7 @@
 // Under the trapdoor of a burnt house (scenes.village.js: dormeurs): one very large cellar, and the whole village lying on its floor, side by side. Some of them breathe.
 // It is dug like the crypts (crypte.js), and nothing of the crypts is in it. One way down, which is also the way up; what they had hidden is at the other end.
 //   marks.sleepers   { lying: [[x, z, yaw]] everybody who is on the floor, dead or not, chest: { x, z } }
+import { exact as Math } from '../core/exact.js';
 import { villager } from '../data/wear.js';
 
 export const SIZE = [15.4, 32, 32], LITTER = { large: ['barrel', 'crates', 'barrel'], foot: ['blankets', 'bowls', 'bag', 'shoes', 'bundle'], lows: ['bowls', 'shoes', 'bowls', 'bones'] };

@@ -1,3 +1,4 @@
+import { exact as Math } from '../core/exact.js';
 import { yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { courtier, highborn, villager } from '../data/wear.js';

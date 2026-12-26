@@ -1,5 +1,6 @@
 // The forest: a trodden path that winds between old trees, one clearing, one thing left there by people.
 // Order matters, as on a canvas: the way, the land, the subject, the great masses, the middle ones, the fringe, the dark in front, then the brush on the ground.
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
 import { Draft } from './draft.js';
 import { Splat } from './splat.js';

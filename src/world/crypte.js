@@ -1,5 +1,6 @@
 // Under the ground: ways cut square, as wide as one weapon, that turn and open into low rooms. All the rest is earth, and earth is black.
 // No wall ever hides anything: each is drawn only as high as what lies to the north of it allows, like a house cut open. For whoever is in there they all go up to the vault.
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
 import { COT, Draft, HIGH } from './draft.js';
 import { Splat } from './splat.js';

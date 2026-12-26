@@ -126,7 +126,8 @@ export class UI {
   // Whoever one comes across: meet.js.
   meet(o) { return this.guard(meet(this, o), null); }
   // The painting of somebody who is not far away: it is there when he is met.
-  brings(id) { return Scene.brings(this, id).catch(() => null); }
+  // brought(id): when there are several of them, the others fetch it too (src/net/show.js). told: it is they who asked.
+  brings(id, told = false) { if (!told) this.brought?.(id); return Scene.brings(this, id).catch(() => null); }
   coins(n, at) { try { coins(this, n, at); } catch (e) { console.error('[ui]', e); this.falling?.done(); } }
   page(o) { return this.guard(page(this, o), false); }
   pageResult(key, o) { return this.guard(pageResult(this, key, o), null); }

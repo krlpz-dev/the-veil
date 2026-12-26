@@ -1,6 +1,7 @@
 // What somebody has put away and never came back for: off the way, in the corners. Whoever only walks through does not see it.
 //   marks.caches  [{ what, id, x, z, flip }]   what: what it is, and what can be in it (HAS, src/game/pockets.js)      id: the thing the game draws, because it will change; none when the place draws it
 // It is put down last, when everything else has its place, and from its own numbers: nothing that was there before moves.
+import { exact as Math } from '../core/exact.js';
 import { hash, makeRng } from '../core/rng.js';
 import { clamp } from '../core/mathx.js';
 import { CASKET } from '../data/seldom.js';

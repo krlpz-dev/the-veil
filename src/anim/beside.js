@@ -1,3 +1,4 @@
+import { exact as Math } from '../core/exact.js';
 import { Dummy, FPS, film, pack } from './dummy.js';
 import { POSE } from './skeleton.js';
 

@@ -1,5 +1,6 @@
 // The town that shut its gates. What was a street has become somewhere to hold out, one house after the other. C.side: the side of the heart of the place where the way does not go.
 // form: the only plans it goes with. bare: fewer houses there. whole: nobody has built a house across the way there (src/world/ville.js).
+import { exact as Math } from '../core/exact.js';
 import { page, show, dead } from './scenes.foret.js';
 import { camp } from './camps.js';
 import { inPoly, simplify, slab } from './geom.js';

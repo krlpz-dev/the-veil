@@ -1,5 +1,6 @@
 // What goes up beside the way: banks, faces of rock, the meadow above. One height for every CELL metres, over all that the lens can see of a place.
 // It is drawn by gfx/crag.js; it stops the light and the bodies; things stand on it. The way itself stays flat: nobody walks up there.
+import { exact as Math } from '../core/exact.js';
 import { clamp, lerp, smoothstep } from '../core/mathx.js';
 import { nearestOnPath, inPoly, simplify } from './geom.js';
 import { COT } from './draft.js';

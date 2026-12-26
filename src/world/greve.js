@@ -1,5 +1,6 @@
 // The strand: hard sand, wide and flat, and mud all round it where nobody can walk. The sea went out one night, and what it held has stayed where it was.
 // Nothing stands there between anybody and anybody else. What is large lies past the edge of the sand, far from the next one, and the mud has half of it already.
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
 import { Draft } from './draft.js';
 import { Splat } from './splat.js';

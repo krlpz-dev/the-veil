@@ -1,5 +1,6 @@
 // Under the rock: rooms that water has made, and the ways it has found from one to the next, as wide as one weapon. Nobody has cut anything there: nothing is straight, and nothing is ever seen whole.
 // The rock goes up all round them into the dark (relief.js, gfx/crag.js). In front of us it stays low, like a hill cut open, and hides nothing. For whoever is in there it goes up to the vault everywhere.
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
 import { Draft, HIGH } from './draft.js';
 import { Splat } from './splat.js';

@@ -6,6 +6,7 @@
 //   heaps, low, fringe, sills, back, tall       what lies between them, from the largest to the smallest
 //   lens(d, put), far(d, put)                   what is black in front of the picture, and what goes on behind it
 //   nook, room(d, C)                            who sat down out of the way; what the way goes through, when it does
+import { exact as Math } from '../core/exact.js';
 import { clamp, lerp, smoothstep } from '../core/mathx.js';
 import { Draft } from './draft.js';
 import { Splat } from './splat.js';

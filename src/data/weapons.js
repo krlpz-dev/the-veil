@@ -1,3 +1,4 @@
+import { exact as Math } from '../core/exact.js';
 import { MORE_ARMS } from './armoury.js';
 import { LATER_ARMS } from './forged.js';
 import { RELICS } from './relics.js';
@@ -265,7 +266,7 @@ export const makeOf = (t) => (t.make && varies(t.id) ? t.make : ownOf(t.id));
 export const offOf = (t) => (WEAPONS[t.id] ? makeOf(t) - ownOf(t.id) : 0);
 const made = new Map();
 export function defOf(t) {
-  const w = WEAPONS[t?.id], n = w ? offOf(t) : 0; if (!n) return w; const k = `${t.id} ${n}`; if (!made.has(k)) made.set(k, { ...w, dmg: w.dmg * HARDER ** n, ...(w.lasts && { lasts: Math.round(w.lasts * LONGER ** n) }) }); return made.get(k);
+  const w = WEAPONS[t?.id], n = w ? offOf(t) : 0; if (!n) return w; const k = `${t.id} ${n}`; if (!made.has(k)) made.set(k, { ...w, dmg: w.dmg * Math.pow(HARDER, n), ...(w.lasts && { lasts: Math.round(w.lasts * Math.pow(LONGER, n)) }) }); return made.get(k);
 }
 export const armOf = (id) => WEAPONS[id] || HANDS;
 

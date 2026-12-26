@@ -1,3 +1,4 @@
+import { exact as Math } from '../core/exact.js';
 import { Dummy, FPS, film } from './dummy.js';
 
 // Out of a grave that is not deep, and full of loose earth. A hand comes through it, then the other one; he pulls himself up and sits there, up to his chest in it, and coughs. Then he gets out as far as the edge, sits down on the stones with his feet still in the hole, wipes the earth from his face, looks at his hand, and stands. Made the first time it is played.

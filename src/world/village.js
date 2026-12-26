@@ -1,5 +1,6 @@
 // The village: a muddy way between houses that have burnt, and that nobody has put out.
 // Every house stands against the way and the land goes right up to its walls: one walks along what is left of them. Nothing tall is ever put between the lens and the way.
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp, smoothstep } from '../core/mathx.js';
 import { COT, Draft } from './draft.js';
 import { Splat } from './splat.js';

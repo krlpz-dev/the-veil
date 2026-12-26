@@ -3,6 +3,7 @@
 //   node.deep         0 the wood, then 1, 2, 3
 //   exits             those of the wood, then one with `trail`, that follows the tracks; in a clearing: `trail`, except in the last one, and the way back, `back`
 //   marks.tracks      { deep, prints: [x, z, yaw, half length], gift: { x, z } }
+import { exact as Math } from '../core/exact.js';
 import { lerp } from '../core/mathx.js';
 import { Draft } from './draft.js';
 import { backRow, frame, fringe, greatTrees, ground, groups, shade, way } from './foret.js';

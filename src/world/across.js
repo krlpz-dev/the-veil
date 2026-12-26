@@ -3,6 +3,7 @@
 //      off       how far aside its middle can be          jamb     from the middle of a doorway to its jamb
 //      high      [south, north, sides]: how high the walls are       paved    the layer of its floor       ruin    how much of the sides is gone
 // Returns { x, z, w, h, s, n: where the way goes in and out, stands(splat) }, or null.
+import { exact as Math } from '../core/exact.js';
 import { slab } from './geom.js';
 import { clamp, smoothstep } from '../core/mathx.js';
 

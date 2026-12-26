@@ -1,4 +1,5 @@
 // Who is there, where they stand, what they look at. Every placement tells the player something before the first blow.
+import { exact as Math } from '../core/exact.js';
 import { called, one, joins, robes } from './folk.later.js';
 import { TAU, clamp, lerp, wrapPi, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';

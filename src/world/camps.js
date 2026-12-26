@@ -1,3 +1,4 @@
+import { exact as Math } from '../core/exact.js';
 import { shape } from './shapes.js';
 
 // The fires. Who sat there is told only by what was left round the flames; the side of the way stays free, somebody will sit down.

@@ -1,5 +1,6 @@
 // The castle: a court turned at 45 degrees, high walls behind, low battlements in front, mist all round.
 // The same bones serve three places: the court (walls on two sides), the gate seen at an angle, the gate seen from the front.
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
 import { Draft } from './draft.js';
 import { Splat } from './splat.js';

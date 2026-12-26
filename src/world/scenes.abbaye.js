@@ -1,5 +1,6 @@
 // The abbey. They prayed, they copied and they grew what heals. C.side: the side of the heart of the place where the way does not go.
 // form: the only plans it goes with. bare: fewer arcades there. land, whole: see scenes.camp.js and scenes.ville.js.
+import { exact as Math } from '../core/exact.js';
 import { page, show, dead } from './scenes.foret.js';
 import { oval } from './geom.js';
 import { camp } from './camps.js';

@@ -1,5 +1,6 @@
 // The last camp: a plain of turned earth where an army had pitched its tents to stop the tide. It was beaten there. The stakes still point west, and so do the machines.
 // There is not a tree. What stands is canvas, wood and iron, in rows, as soldiers put them; the rows have holes.
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
 import { Draft } from './draft.js';
 import { Splat } from './splat.js';

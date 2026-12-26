@@ -1,4 +1,5 @@
 // The abbey. It has no roof any more; its glass is whole. Where the moon goes through it there are patches of colour on the ground, and the dead stop at their edge (src/game/panes.js).
+import { exact as Math } from '../core/exact.js';
 import { lays, wet, clamp, smoothstep } from './lay.js';
 import { across } from './across.js';
 

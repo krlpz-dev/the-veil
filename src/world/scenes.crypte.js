@@ -1,5 +1,6 @@
 // Under the ground: the dead who were put there, and what has been done to them since. Seen from the south, with C.side the side of the room where the way does not go.
 // form: the only plans it goes with (src/world/crypte.js). sealed: it wants a piece of bare wall in front of us, for something that is set into it.
+import { exact as Math } from '../core/exact.js';
 import * as belfry from './belfry.js';
 import { chest, page, show, stash } from './scenes.foret.js';
 import { camp } from './camps.js';

@@ -1,5 +1,6 @@
 // The cliffs: a path cut into the edge of black rock. On one side the land goes up, rock then meadow; on the other there is nothing, and the sea a long way down.
 // What rises beside the way is real ground (relief.js): it stops the light and the bodies, and things stand on it. Only the path goes up there, where one leaves the place and where one has come from.
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp, lerp, smoothstep } from '../core/mathx.js';
 import { COT, Draft } from './draft.js';
 import { Splat } from './splat.js';

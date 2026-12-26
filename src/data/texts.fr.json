@@ -3760,6 +3760,7 @@
     "old": "Vos deux jeux sont différents. Rechargez la page sur les deux téléphones.",
     "relay": "Le réseau ne répond pas.",
     "path": "Ces deux téléphones ne peuvent pas se joindre. Essayez avec le même wifi.",
+    "sees": "Vu par {who}.",
     "wait": "Attendez les autres.",
     "fallen": "Ils peuvent encore vous relever.",
     "down": "L’un de vous est tombé. Restez près de lui.",

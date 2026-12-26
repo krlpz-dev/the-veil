@@ -2,6 +2,7 @@
 //   leads(d, x, z)   there is a way down at that point of a place                enters(d)   finds where to put one, before the woods and the walls close in (meets.js)
 //   SIZE, digs, run  one floor of it, for the crypts; carves: the same, for the caverns          guards(G)   who is there (garrison.js)
 //   marks.donjon  { deep, last, chests: [{ x, z, flip, who }] }
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp, lerp } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { DOORS, ONLY, SIZES, SKINS } from '../data/dungeons.js';

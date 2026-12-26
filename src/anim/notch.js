@@ -1,3 +1,4 @@
+import { exact as Math } from '../core/exact.js';
 import { Dummy, FPS, film } from './dummy.js';
 
 // What the last of the watch does each time he comes back (src/game/ai/garde.js). Made the first time one of them is there.

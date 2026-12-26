@@ -1,5 +1,6 @@
 // Castle: what the court is used for. C {x, z, r, a, side, up, k, P, H}: P(k, s, o) = beside the high wall of side k, s metres from its outer corner, o metres in;
 // H(along, across) = from the middle, towards the far end, towards the long high wall. form: the plan of the place, see cour.js.
+import { exact as Math } from '../core/exact.js';
 import { TAU } from '../core/mathx.js';
 import { before, page, onTable, stash } from './scenes.foret.js';
 import { camp } from './camps.js';

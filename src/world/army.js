@@ -1,3 +1,4 @@
+import { exact as Math } from '../core/exact.js';
 import { clamp, yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { soldier, taken } from '../data/wear.js';

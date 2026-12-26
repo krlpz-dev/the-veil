@@ -1,5 +1,6 @@
 // The last camp: what soldiers had put up in a few days, and what was done to it in one night. C.side: the side of the heart of the place where the way does not go.
 // form: the only plans it goes with. bare: hardly a tent there. quiet: nobody shoots there. land(d, F, C): what it changes in the land itself, before anything stands on it (src/world/camp.js).
+import { exact as Math } from '../core/exact.js';
 import { TAU, clamp } from '../core/mathx.js';
 import { page, show, dead, chest, stash } from './scenes.foret.js';
 import { camp } from './camps.js';

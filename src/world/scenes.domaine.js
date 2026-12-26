@@ -1,5 +1,6 @@
 // The domain: what the Nobles had put in their park to be looked at, and what they do there now. C.side: the side of the heart of the place where the way does not go.
 // form: the only plans it goes with. way(zi, zo, m): the way itself, for whoever begins there. size: how large it is, when it is not like the others. open: no hedge but the great one. empty: nothing on the lawns. dark: no lamp (src/world/domaine.js).
+import { exact as Math } from '../core/exact.js';
 import { page, show, dead, chest, stash } from './scenes.foret.js';
 import { camp } from './camps.js';
 

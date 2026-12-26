@@ -1,5 +1,6 @@
 // The strand: what the sea has given back, and what those who live beside it have done with it. C.side: the side of the heart of the place where the way does not go.
 // form: the only plans it goes with. last: what lies there instead of shingle. unmarked: nobody has put rods along the way (src/world/greve.js).
+import { exact as Math } from '../core/exact.js';
 import { page, show, dead, chest, stash } from './scenes.foret.js';
 import { camp } from './camps.js';
 import { EDGE } from '../anim/hull.js';

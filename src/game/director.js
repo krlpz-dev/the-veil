@@ -26,6 +26,7 @@ const keeps = (build, s) => { const m = build.marks || {}; return [m.chest, m.lo
 const breaks = (build, s) => (s.frail ??= s.prop !== undefined && BREAKS.test(build.props[s.prop]?.id || '') && !keeps(build, s));
 
 const CLOSE = 3.2;                                                               // metres: those who are after one another only count for him when they are that near
+const STAYS = 1.4;                                                               // seconds the picture stays open round somebody who has struck, or who has just come out
 const NEARBY = 7.5;                                                             // metres: from there on nobody kneels down with one of them after him
 export class Director {
   constructor(ctx) {
@@ -167,10 +168,13 @@ export class Director {
   }
 
   // Round whom the picture must open its leaves: who is about to strike, then who is awake and hidden, the closest first. Two at most.
+  // Whoever has it keeps it for a while: the leaves and the walls would blink when each of them takes his turn, or walks along the edge of what hides him.
   reveal() {
-    const S = this.shown; S.length = 0;
-    for (const e of this.holders) if (S.length < 2) S.push(e);
-    while (S.length < 2) { let best = null; for (const e of this.ctx.enemies) if (e.masked && e.alive && !S.includes(e) && (!best || e.d < best.d)) best = e; if (!best) break; S.push(best); }
+    const S = this.shown, t = this.time, strikes = (e) => this.holders.includes(e);
+    for (let i = S.length - 1; i >= 0; i--) { const e = S[i]; if (strikes(e) || e.masked) e.shownAt = t; if (!e.alive || !(t - e.shownAt < STAYS)) S.splice(i, 1); }
+    const adds = (e) => { e.shownAt = t; S.push(e); };
+    for (const e of this.holders) if (!S.includes(e)) { if (S.length > 1) { const i = S.findIndex((o) => !strikes(o)); if (i < 0) break; S.splice(i, 1); } adds(e); }
+    while (S.length < 2) { let best = null; for (const e of this.ctx.enemies) if (e.masked && e.alive && !S.includes(e) && (!best || e.d < best.d)) best = e; if (!best) break; adds(best); }
   }
 
   // ------------------------------------------------------------ the right to strike

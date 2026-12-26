@@ -1,5 +1,6 @@
 // The town inside its walls. The houses are higher than the streets are wide, and behind a few shutters there is still a light.
 // Here and there the way goes through a house that is open at both ends: whoever goes in can shut the door behind him (src/game/doors.js).
+import { exact as Math } from '../core/exact.js';
 import { across } from './across.js';
 import { lays, wet, clamp, smoothstep } from './lay.js';
 

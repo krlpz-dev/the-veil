@@ -1,6 +1,7 @@
 // Forest: what people left in the clearing, and the people themselves. Every scene is a small picture composed round C {x, z, r, side}, seen from the south.
 // Who left this here, doing what? One second must be enough. Nothing that belongs in a house stands outside, except between what is left of its walls.
 // idea: two scenes that say the same thing never come in the same run. people: some of the dead lie there (folk.js); the first place of a run has none, so that the first silhouette is an enemy.
+import { exact as Math } from '../core/exact.js';
 import { TAU } from '../core/mathx.js';
 import { arc, clipped, line } from './masonry.js';
 import { PEN, SILL, swung } from '../anim/pen.js';

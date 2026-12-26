@@ -1,5 +1,6 @@
 // The forges. They made everything the kingdom held in its hand; now nobody comes to fetch it. C.side: the side of the heart of the place where the way does not go.
 // form: the only plans it goes with. bare: fewer furnaces there. dry: no metal runs there. land, whole: see scenes.camp.js and scenes.ville.js.
+import { exact as Math } from '../core/exact.js';
 import { page, show, dead } from './scenes.foret.js';
 import { camp } from './camps.js';
 import { hearth } from './forges.js';

@@ -1,6 +1,7 @@
 // One candle at the end of a long gallery of open graves, and a gate at the other end (src/game/vigil.js). The way through the crypts does not go there: it goes from one side of the room at the entrance to the other.
 // Seen from the south: the way he has come by, the room with the candle, the gallery, the gate, and the tomb that nobody has opened.
 //   marks.vigil   { candle: { x, y, z } on its stone, far: the same at the other end, gate: { x, z, w, solid }, draughts: [{ x, z, s }], tomb: { x, z } }
+import { exact as Math } from '../core/exact.js';
 import { villager } from '../data/wear.js';
 
 export const SIZE = [17.4, 43, 43];

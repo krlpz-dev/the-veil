@@ -1,5 +1,6 @@
 // Gutters of molten metal. Nobody walks into one by himself; whoever is thrown against it does (src/game/hearths.js). They are drawn by src/gfx/molten.js.
 //   marks.molten    [{ path: [[x, z]], w: half of its width, dry }]
+import { exact as Math } from '../core/exact.js';
 const r2 = (v) => Math.round(v * 100) / 100, BANK = 0.1;
 export const WIDTH = 0.32;
 export function gutter(d, path, { w = WIDTH, dry = false, lit = 1 } = {}) {

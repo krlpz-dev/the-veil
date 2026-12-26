@@ -1,4 +1,5 @@
 // The painted floor: four weights per cell, brushed on by the places.
+import { exact as Math } from '../core/exact.js';
 export class Splat {
   constructor(b, res = 4) {
     this.b = b; this.res = res; this.w = Math.round((b.maxX - b.minX) * res); this.h = Math.round((b.maxZ - b.minZ) * res);

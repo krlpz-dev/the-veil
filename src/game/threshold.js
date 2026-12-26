@@ -8,8 +8,8 @@ const SLOW = 4;                                                                 
 export class Threshold {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.reset(); }
   reset() { this.been = new Set(); this.art = null; this.on = false; }
-  may(art) { return this.run.tried || !!this.ctx.net?.busy || longAgo(this.ctx.meta, 'door.' + art); }
-  // Several of them see it together, whatever each has seen before: they all come through that door at the same time, and nobody is in the place yet. on: he looks at it, and nothing reaches him.
+  may(art) { return this.run.tried || longAgo(this.ctx.net?.busy ? this.run.world : this.ctx.meta, 'door.' + art); }
+  // Several of them see it together, or none of them: what counts is what the first of them has seen, which all their phones know (run.world). They all come through that door at the same time, and nobody is in the place yet. on: he looks at it, and nothing reaches him.
   // It is fetched one place ahead: nobody waits in front of a black picture.
   enter(build) {
     this.on = false;

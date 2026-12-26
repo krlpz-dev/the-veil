@@ -1,4 +1,5 @@
 // Quaternions (x, y, z, w) and vectors kept in flat arrays: (array, offset). Nothing here allocates.
+import { exact as Math } from '../core/exact.js';
 
 export function qmul(o, oi, a, ai, b, bi) {
   const ax = a[ai], ay = a[ai + 1], az = a[ai + 2], aw = a[ai + 3];

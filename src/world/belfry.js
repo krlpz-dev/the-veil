@@ -1,5 +1,6 @@
 // The inside of the tower of the abbey, one floor of it (src/game/belfry.js): a round room, the stairs one has come up by, a chest, and the stairs that go on. Under the bells there are none.
 //   marks.belfry { floor, last, chest: { x, z } }
+import { exact as Math } from '../core/exact.js';
 import { hash, makeRng } from '../core/rng.js';
 import { FLOORS } from '../data/dungeons.js';
 
