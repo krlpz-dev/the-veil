@@ -2109,7 +2109,7 @@
     "kills": "Victimes",
     "parries": "Coups parés",
     "coins": "Pièces",
-    "glow": "Vestiges gardés"
+    "glow": "Stigmates gardés"
   },
   "WEAPONS": {
     "epee": {
@@ -6210,8 +6210,8 @@
       "line": "Partez avec {n} points de grâces."
     },
     "glow_500": {
-      "name": "Porteur de vestiges",
-      "line": "Rapportez {n} vestiges."
+      "name": "Porteur de stigmates",
+      "line": "Rapportez {n} stigmates."
     },
     "daily_1": {
       "name": "Le chemin de tous",
@@ -7362,18 +7362,18 @@
   },
   "STIGMATA": {
     "title": "Stigmates",
-    "bank": "{n} vestiges",
-    "bank1": "{n} vestige",
+    "bank": "{n} stigmates",
+    "bank1": "{n} stigmate",
     "level": "Niveau {n}",
-    "raise": "Graver pour {n} vestiges",
+    "raise": "Graver pour {n} stigmates",
     "touch": "Touchez une marque pour la lire.",
-    "first": "Mourez une première fois pour rapporter des vestiges.",
+    "first": "Mourez une première fois pour rapporter des stigmates.",
     "far": "Gravez d’abord une marque voisine.",
-    "dear": "Il vous manque {n} vestiges.",
+    "dear": "Il vous manque {n} stigmates.",
     "full": "Cette marque est complète.",
     "next": "Ensuite : {line}",
     "clear": "Tout effacer",
-    "clears": "Effacer toutes les marques de ce survivant ? Les {n} vestiges vous reviennent.",
+    "clears": "Effacer toutes les marques de ce survivant ? Les {n} stigmates vous reviennent.",
     "yes": "Effacer",
     "no": "Garder",
     "marks": {
@@ -7457,9 +7457,9 @@
         "name": "Bourse",
         "line": "Vous trouvez {n} % de pièces en plus."
       },
-      "vestiges": {
+      "glane": {
         "name": "Mémoire des morts",
-        "line": "Vous rapportez {n} % de vestiges en plus."
+        "line": "Vous rapportez {n} % de stigmates en plus."
       },
       "chance": {
         "name": "Chance",
@@ -7483,6 +7483,171 @@
       "memoire": {
         "name": "Mémoire des routes",
         "line": "Chaque partie commence par le choix d’une carte."
+      },
+      "entretien": {
+        "name": "Entretien",
+        "line": "Vos armes s’usent {n} % moins vite."
+      },
+      "proie": {
+        "name": "Proie",
+        "line": "{n} % de dégâts en plus contre les animaux."
+      },
+      "premier": {
+        "name": "Première blessure",
+        "line": "Votre premier coup sur chaque ennemi fait {n} % de dégâts en plus."
+      },
+      "depecer": {
+        "name": "Dépecer",
+        "line": "Tuer un animal vous rend {n} % de votre vie."
+      },
+      "dents": {
+        "name": "Dents en or",
+        "line": [
+          "Un mort sur 6 a deux pièces sur lui.",
+          "Un mort sur 4 a deux pièces sur lui."
+        ]
+      },
+      "repos": {
+        "name": "Repos des morts",
+        "line": "Chaque ennemi tué ajoute 1 % de vie jusqu’à la fin de la partie, jusqu’à 20 %."
+      },
+      "compte": {
+        "name": "Dixième tombe",
+        "line": "Tous les 10 ennemis tués, vous retrouvez 30 % de votre vie et tout votre souffle."
+      },
+      "voeu": {
+        "name": "Vœu",
+        "line": "Tant que personne ne vous a blessé dans un lieu, vos coups font {n} % de dégâts en plus."
+      },
+      "priere": {
+        "name": "Prière",
+        "line": "Une fois par lieu, quand vous allez mourir, vous retrouvez {n} % de votre vie."
+      },
+      "rempart": {
+        "name": "Rempart",
+        "line": "Chaque parade vous rend {n} % de votre souffle."
+      },
+      "veteran": {
+        "name": "Vétéran",
+        "line": "{n} % de dégâts en plus contre les plus grands ennemis."
+      },
+      "second": {
+        "name": "Seconde page",
+        "line": "Vous connaissez un sort de plus dès le départ."
+      },
+      "haleine": {
+        "name": "Haleine noire",
+        "line": "Chaque sort lancé vous rend {n} % de votre souffle."
+      },
+      "rente": {
+        "name": "Rente",
+        "line": "Vous commencez avec {n} pièces de plus."
+      },
+      "bijou": {
+        "name": "Bijou de famille",
+        "line": "Votre premier coffre contient aussi un bijou."
+      },
+      "rang": {
+        "name": "Rang",
+        "line": "Dans chaque lieu, la première blessure vous enlève moitié moins de vie."
+      },
+      "oeuvre": {
+        "name": "Chef-d’œuvre",
+        "line": "L’arme avec laquelle vous commencez est une arme de maître."
+      },
+      "ferrouge": {
+        "name": "Fer rouge",
+        "line": "Un coup sur 6, au hasard, met le feu à votre ennemi."
+      },
+      "contre": {
+        "name": "Contrecoup lourd",
+        "line": "Après une parade ou un pas de côté au dernier moment, un coup lourd fait {n} % de dégâts en plus."
+      },
+      "fer_souffle": {
+        "name": "Han",
+        "line": "Un coup lourd qui touche vous rend {n} % de votre souffle."
+      },
+      "os_muscle": {
+        "name": "Os et muscle",
+        "line": "{n} % de dégâts en plus tant qu’il vous reste presque toute votre vie."
+      },
+      "ombre_lourde": {
+        "name": "Ombre lourde",
+        "line": "Un coup lourd fait {n} % de dégâts en plus à ceux qui ne vous ont pas vu."
+      },
+      "fer_noir": {
+        "name": "Fer noir",
+        "line": "Pendant 5 secondes après un sort, vos coups font {n} % de dégâts en plus."
+      },
+      "butin": {
+        "name": "Butin",
+        "line": "Tuer d’un coup lourd rapporte en pièces : {n}."
+      },
+      "cadence": {
+        "name": "Cadence",
+        "line": "Parer ou esquiver au dernier moment vous rend {n} % de votre souffle."
+      },
+      "souplesse": {
+        "name": "Souplesse",
+        "line": "Parer ou esquiver au dernier moment vous rend {n} % de votre vie."
+      },
+      "lame_basse": {
+        "name": "Lame basse",
+        "line": [
+          "Après un pas de côté au dernier moment, les ennemis vous perdent de vue un instant.",
+          "Après un pas de côté au dernier moment, les ennemis vous perdent de vue plus longtemps."
+        ]
+      },
+      "doigts_encre": {
+        "name": "Doigts d’encre",
+        "line": "Parer ou esquiver au dernier moment avance vos sorts de {n} secondes."
+      },
+      "doigts_agiles": {
+        "name": "Doigts agiles",
+        "line": [
+          "Une parade sur 5 fait tomber deux pièces.",
+          "Une parade sur 3 fait tomber deux pièces."
+        ]
+      },
+      "second_sang": {
+        "name": "Sang calme",
+        "line": "Quand vous avez presque tout votre souffle, les blessures vous enlèvent {n} % de vie en moins."
+      },
+      "pas_feutre": {
+        "name": "Pas feutré",
+        "line": "On vous voit de {n} % moins loin et le pas de côté coûte {n} % de souffle en moins."
+      },
+      "poumon_noir": {
+        "name": "Poumon noir",
+        "line": "Chaque sort lancé vous rend {n} % de votre souffle."
+      },
+      "marcheur": {
+        "name": "Marcheur",
+        "line": "Votre souffle revient {n} % plus vite et vous repérez les cachettes {n} % plus loin."
+      },
+      "sang_froid": {
+        "name": "Sang-froid",
+        "line": "Tuer quelqu’un qui ne vous a pas vu vous rend {n} % de votre vie."
+      },
+      "chair_noire": {
+        "name": "Chair noire",
+        "line": "Chaque sort lancé vous rend {n} % de votre vie."
+      },
+      "avare": {
+        "name": "Avarice",
+        "line": "{n} % de vie en plus et {n} % de pièces en plus."
+      },
+      "voile_noir": {
+        "name": "Voile noir",
+        "line": "On vous voit de {n} % moins loin et votre magie est {n} % plus forte."
+      },
+      "detrousseur": {
+        "name": "Détrousseur",
+        "line": "Tuer quelqu’un qui ne vous a pas vu rapporte en pièces : {n}."
+      },
+      "pacte": {
+        "name": "Marché noir",
+        "line": "Votre magie est {n} % plus forte et vous rapportez {n} % de stigmates en plus."
       }
     },
     "then": "Ensuite : {n} %."
@@ -7534,22 +7699,22 @@
   },
   "GRACES": {
     "title": "Grâces",
-    "glow": "{n} vestiges",
-    "glow1": "{n} vestige",
+    "glow": "{n} stigmates",
+    "glow1": "{n} stigmate",
     "leave": "Partir",
     "bare": "Partir sans grâce",
     "asks": "Jurez {n} serment de plus",
     "asks_n": "Jurez {n} serments de plus",
     "touch": "Touchez une grâce pour la demander.",
-    "dear": "Il vous manque {n} vestiges.",
+    "dear": "Il vous manque {n} stigmates.",
     "roof": "Tuez le Chevalier Corrompu pour demander plus.",
     "full": "La jauge est pleine.",
     "clash": "Votre serment l’interdit.",
-    "first": "Les boss rapportent le plus de vestiges.",
+    "first": "Les boss rapportent le plus de stigmates.",
     "had": "Demandée le {date}",
     "seen": "La Dame blanche peut vous l’accorder.",
     "waits": "Après : {what}",
-    "gain": "Vestiges sur la route : + {n} %",
+    "gain": "Stigmates sur la route : + {n} %",
     "opens": {
       "pas": "atteindre le niveau 5",
       "corps": "reprendre un héritage",
@@ -7610,12 +7775,12 @@
       "line": "Une seule fois, vous vous relevez au lieu de mourir."
     },
     "against": "« {name} » l’interdit.",
-    "leads": "Les autres pourront demander autant de vestiges que vous.",
-    "limit": "Jusqu’à {n} vestiges, comme {who}",
+    "leads": "Les autres pourront demander autant de stigmates que vous.",
+    "limit": "Jusqu’à {n} stigmates, comme {who}",
     "none": "{who} part sans grâce",
     "mulls": "{who} choisit ses grâces",
-    "mulls_n": "{who} choisit encore, {n} vestiges",
-    "over": "{n} vestiges de trop, retirez une grâce",
+    "mulls_n": "{who} choisit encore, {n} stigmates",
+    "over": "{n} stigmates de trop, retirez une grâce",
     "beyond": "Vous dépasseriez le total de {who}."
   },
   "DAILY": {

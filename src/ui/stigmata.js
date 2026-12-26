@@ -11,7 +11,7 @@ import { Word } from './word.js';
 
 // The marks of each survivor, over the first screen or over the one that says he is dead: he stands there in the dark, and his chart is drawn over him, as in the old books that showed which star rules which part of a man. One touches a mark to read it, and pays to have it engraved.
 //   await stigmata(ui, { host })      over host, until he goes back
-//   A mark is a small round picture, those of the gates are lozenges. Its ring is in as many parts as it can be raised, and each of them lights up in turn. Nothing blinks.
+//   A mark is a small round picture, those of the gates are lozenges, and those halfway between two lines are square. Its ring is in as many parts as it can be raised, and each of them lights up in turn. Nothing blinks.
 //   Upright: his name and what the White Lady holds are above, what a mark does under it. On its side: the chart lies down on the left, the words are on the right.
 const COMES = 0.4, EACH = 0.09, RUNS = 0.34, BURNS = 0.7;          // seconds: a ring of marks comes out of the dark, from one ring to the next; the light runs along the line, and the mark burns
 const LIT = { far: 0.34, near: 0.7, had: 1.1, on: 0.24 }, MAN = 0.28, SWIPE = 46;
@@ -20,10 +20,11 @@ const arrow = (d) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none
 
 // One mark. n: dots across. of: in how many parts its ring is.
 class Seal extends Sheet {
-  constructor(img, n, of, gate) {
+  constructor(img, n, of, shape = '') {
+    const gate = shape === 'lozenge', square = shape === 'square';
     super(n, n); const c = (n - 1) / 2, r = c - 2.2, m = Math.round(r * 2) - 3, t = img ? tones(img, m, m, 22, 40, 244, 244, 0.7) : null, o = Math.round(c - m / 2 + 0.5); this.of = of; this.was = ''; this.pic = new Uint8Array(n * n); this.ring = new Int8Array(n * n).fill(-1); this.halo = new Uint8Array(n * n);
     for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i++) {
-      const dx = x - c, dy = y - c, d = gate ? (Math.abs(dx) + Math.abs(dy)) * 0.98 : Math.hypot(dx, dy), u = x - o, v = y - o; if (d < r - 2 && u >= 0 && v >= 0 && u < m && v < m) this.pic[i] = t ? Math.min(255, t[v * m + u] * clamp((r - 2 - d) / 3 + 0.35)) : 0;
+      const dx = x - c, dy = y - c, d = gate ? (Math.abs(dx) + Math.abs(dy)) * 0.98 : square ? Math.max(Math.abs(dx), Math.abs(dy)) + (Math.abs(dx) + Math.abs(dy) > r * 1.62 ? 1.2 : 0) : Math.hypot(dx, dy), u = x - o, v = y - o; if (d < r - 2 && u >= 0 && v >= 0 && u < m && v < m) this.pic[i] = t ? Math.min(255, t[v * m + u] * clamp((r - 2 - d) / 3 + 0.35)) : 0;
       if (Math.abs(d - r + 0.5) < (gate ? 0.85 : 0.58)) { const a = (Math.atan2(dx, -dy) / (Math.PI * 2) + 1) % 1, k = Math.floor(a * of), edge = Math.min(a * of - k, k + 1 - a * of) / of; this.ring[i] = of > 1 && edge * 2 * Math.PI * r < 1.4 ? -1 : k; } if (d < r - 0.4) this.halo[i] = 1; if (Math.abs(d - r - 1.7) < 0.6) this.halo[i] = 2;
     }
   }
@@ -46,7 +47,7 @@ async function lies(ui, host, profile, all, at, turned) {
   // ---- where everything is
   const side = flat ? Math.min(310, ui.vw * 0.36) : 0, W = flat ? ui.vw - safe.l - safe.r - side - 20 : ui.vw, X = flat ? safe.l : 0, px = flat ? ui.vw - safe.r - side - 6 : (ui.vw - Math.min(ui.vw - 28, 440)) / 2, pw = flat ? side : Math.min(ui.vw - 28, 440), low = safe.b + (flat ? 12 : tight ? 12 : 26), says = tight ? 96 : 116, head = safe.t + (flat ? 14 : tight ? 70 : 96);
   const top = flat ? safe.t + 4 : head, foot = flat ? safe.b + 4 : low + 60 + says, high = ui.vh - top - foot, cx = X + W / 2, cy = top + high / 2, ry0 = (flat ? W : high) / 2 - 30, rx0 = (flat ? high : W) / 2 - 27, rx = Math.min(rx0, 188), ry = Math.min(ry0, rx * 1.62), put = (s) => (flat ? [cx - s.y * ry, cy + s.x * rx] : [cx + s.x * rx, cy + s.y * ry]);
-  const spots = Object.values(c.at), place = Object.fromEntries(spots.map((s) => [s.id, put(s)])); let gap = 99; for (const a of spots) for (const b of spots) if (a !== b) gap = Math.min(gap, Math.hypot(place[a.id][0] - place[b.id][0], place[a.id][1] - place[b.id][1])); const unit = Math.min(46, gap * 0.94), big = (s) => unit * (s.ring === 5 ? 1.32 : s.ring === 4 ? 1.12 : s.mark.card ? 1.02 : 0.86);
+  const spots = Object.values(c.at), place = Object.fromEntries(spots.map((s) => [s.id, put(s)])); let gap = 99; for (const a of spots) for (const b of spots) if (a !== b) gap = Math.min(gap, Math.hypot(place[a.id][0] - place[b.id][0], place[a.id][1] - place[b.id][1])); const unit = Math.min(46, gap * 0.94), big = (s) => unit * (s.ring === 5 ? 1.32 : s.bridge ? 0.74 : s.ring === 4 ? 1.12 : s.mark.card ? 1.02 : 0.86);
   // ---- himself, behind it all, and the lines
   const [pics, cut] = await Promise.all([Promise.all(c.ids.map((id) => image(`${ui.base}ui/cards/${c.at[id].mark.art}.webp`))), flat ? null : carves(ui, wearing(who), Math.round(Math.min(ui.vw, 440) / d), Math.round((high + 40) / d)).catch(() => null)]); if (!open || !el.isConnected) { el.remove(); return 'back'; }
   if (cut) { const man = new Effigy(...cut, { seed: 5, foot: 0.7 }).light(MAN); man.el.classList.add('at'); man.el.style.cssText += `;left:${(ui.vw - man.css.w) / 2}px;top:${top - 20}px`; el.append(man.el); }
@@ -60,9 +61,9 @@ async function lies(ui, host, profile, all, at, turned) {
   };
   // ---- the marks
   const touch = Math.min(46, gap), cells = c.ids.map((id, i) => {
-    const s = c.at[id], n = Math.round(big(s) / d) | 1, seal = new Seal(pics[i], n, s.mark.tiers.length, s.ring === 5), [x, y] = place[id], b = make('mark8', `left:${x - touch / 2}px;top:${y - touch / 2}px;width:${touch}px;height:${touch}px`, 'button'); b.type = 'button'; b.append(seal.canvas); el.append(b); const q = { id, s, b, seal, v: 0, burn: 0, on: false }; b.onlit = (on) => { q.on = on; }; ui.tap(b, () => reads(id), { sound: 'ui_tick' }); return q;
+    const s = c.at[id], n = Math.round(big(s) / d) | 1, seal = new Seal(pics[i], n, s.mark.tiers.length, s.ring === 5 ? 'lozenge' : s.bridge ? 'square' : ''), [x, y] = place[id], b = make('mark8', `left:${x - touch / 2}px;top:${y - touch / 2}px;width:${touch}px;height:${touch}px`, 'button'); b.type = 'button'; b.append(seal.canvas); el.append(b); const q = { id, s, b, seal, v: 0, burn: 0, on: false }; b.onlit = (on) => { q.on = on; }; ui.tap(b, () => reads(id), { sound: 'ui_tick' }); return q;
   }), cell = Object.fromEntries(cells.map((q) => [q.id, q]));
-  const heart = make('mark8 heart8', `left:${place[HEART][0] - 26}px;top:${place[HEART][1] - 26}px;width:52px;height:52px`, 'button'), core = new Seal(null, Math.round((unit * 1.12) / d) | 1, 1, false); heart.type = 'button'; heart.append(core.canvas); let count = null; el.append(heart); ui.tap(heart, () => reads(HEART), { sound: 'ui_tick' });
+  const heart = make('mark8 heart8', `left:${place[HEART][0] - 26}px;top:${place[HEART][1] - 26}px;width:52px;height:52px`, 'button'), core = new Seal(null, Math.round((unit * 1.12) / d) | 1, 1); heart.type = 'button'; heart.append(core.canvas); let count = null; el.append(heart); ui.tap(heart, () => reads(HEART), { sound: 'ui_tick' });
   // ---- who he is, and what there is to spend
   const names = texts.SURVIVORS[who].name, title = new Word(names, { face: 'small', size: flat || tight ? 32 : 38, seed: names.length + 3, width: pw, worn: 0.2 }).set(1, 1.2), bank = make('bank8'), box = make('head8', flat ? `left:${px}px;width:${pw}px;top:${safe.t + 14}px` : `left:0;width:${ui.vw}px;top:${safe.t + (tight ? 10 : 24)}px`); box.append(title.el, bank); el.append(box);
   const turn = (n) => { if (busy || all.length < 2) return; at.who = all[(all.indexOf(who) + n + all.length) % all.length]; at.on = null; ui.sound('ui_tick', { gain: 0.5 }); ends('again'); }; if (all.length > 1) for (const n of [-1, 1]) { const b = make('turn8', n < 0 ? 'left:2px' : 'right:2px', 'button'); b.type = 'button'; b.innerHTML = arrow(n); b.setAttribute('aria-label', texts.SURVIVORS[all[(all.indexOf(who) + n + all.length) % all.length]].name); ui.tap(b, () => turn(n), { sound: null }); box.append(b); }
