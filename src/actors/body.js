@@ -31,7 +31,7 @@ import { feel } from '../combat/feel.js';
 import { phys } from '../physics/phys.js';
 import { WOODEN, splitShape, weaponShape } from '../physics/piece.js';
 
-const GLASS = [0.2, 0.21, 0.25], SOOT = [0.05, 0.055, 0.07], DRY = [1.06, 0.96, 0.85];                                                 // what is left of the light on iron that comes out of the Void; the colour of an old bone
+const GLASS = [0.2, 0.21, 0.25], SOOT = [0.05, 0.055, 0.07], COAL = [0.15, 0.15, 0.175], DRY = [1.06, 0.96, 0.85];                                                 // what is left of the light on iron that comes out of the Void; the colour of an old bone
 
 // A body: what is seen, what moves and what can be cut. Alive it follows its animator, falling or dead it follows the physics.
 // Everything is flat arrays in world space; three.js only receives the result.
@@ -194,7 +194,7 @@ export class Body {
   fasten(name) {
     const d = PIECES[name], G = this.weapons?.[d?.fine ? 'fine' : 'gear'], k = (d?.on && this.asset.girth?.[J[d.on]]) || 1, at = d?.on ? resting(this.skel, J[d.on], k === 1 ? d.at : d.at.map((v) => v * k)) : d && strapped(this.asset); if (!at || this.has(name)) return;
     const o = { ...at, hinge: d.hinge, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : d.soft ? 'cloth' : 'metal', what: 'worn', spheres: k === 1 ? d.balls : d.balls.map((b) => b.map((v) => v * k)) } };
-    if (G && this.material) { const own = d.own && this.weapons.small, w = own ? 'horn' : d.fine ? 'plate' : d.black ? 'soot' : d.bare ? 'bony' : 'iron'; if (!this[w]) { this[w] = twin(own ? own.material : G.material); if (d.black) this.soot.uniforms.uTint = { value: new Vector3(...SOOT) }; if (d.bare) Object.assign(this.bony.uniforms, { uTint: { value: new Vector3(...DRY) }, uShine: { value: 0.15 }, uRim: { value: 0.3 } }); } const m = (o.mesh = new Mesh(cast(d.small ? own.shape(d.small) : G.meshes[d.mesh || name], k), this[w])); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
+    if (G && this.material) { const own = d.own && this.weapons.small, w = own ? 'horn' : d.coal ? 'coal' : d.fine ? 'plate' : d.black ? 'soot' : d.bare ? 'bony' : 'iron'; if (!this[w]) { this[w] = twin(own ? own.material : G.material); if (d.coal) Object.assign(this.coal.uniforms, { uTint: { value: new Vector3(...COAL) }, uRim: { value: 2.4 }, uShine: { value: 0.3 } }); if (d.black) this.soot.uniforms.uTint = { value: new Vector3(...SOOT) }; if (d.bare) Object.assign(this.bony.uniforms, { uTint: { value: new Vector3(...DRY) }, uShine: { value: 0.15 }, uRim: { value: 0.3 } }); } const m = (o.mesh = new Mesh(cast(d.small ? own.shape(d.small) : G.meshes[d.mesh || name], k), this[w])); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
     for (const [x, y0, y1, z, r] of d.stops || []) { const la = [0, 0, 0], lb = [0, 0, 0]; qrot(la, 0, o.lq, 0, x, y0, z); qrot(lb, 0, o.lq, 0, x, y1, z); for (let i = 0; i < 3; i++) { la[i] += o.lp[i]; lb[i] += o.lp[i]; } this.capsules.push({ ...edge(), seg: o.seg, joint: o.j, la, lb, r, on: true, board: name }); }
     this.stuck.push(o); this.ready = false;
   }
@@ -398,7 +398,7 @@ export class Body {
   }
   // How little of him is there: 0 all of him, 1 nobody. It is not the black that takes him, he is only not there.
   fade(k) { this.faint = k; this.wash('uAlpha', 1 - k); }
-  wash(name, k) { for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms, this.iron?.uniforms, this.horn?.uniforms, this.soot?.uniforms, this.bony?.uniforms, this.plate?.uniforms]) if (u?.[name]) u[name].value = k; if (name === 'uAlpha') this.sheer(k); }
+  wash(name, k) { for (const u of [this.u, this.steel?.uniforms, this.capeMesh?.material.uniforms, this.smesh?.material.uniforms, this.iron?.uniforms, this.horn?.uniforms, this.soot?.uniforms, this.bony?.uniforms, this.coal?.uniforms, this.plate?.uniforms]) if (u?.[name]) u[name].value = k; if (name === 'uAlpha') this.sheer(k); }
   // A cloth one can see through (CUT, anim/wool.js).
   sheer(k = 1) { const u = this.capeMesh?.material.uniforms, s = this.cape?.sheer; if (s && u?.uAlpha) u.uAlpha.value = k * s; }
   // Something new on him has to look like the rest.
@@ -521,7 +521,7 @@ export class Body {
 
   dispose() {
     for (const l of this.loose) { l.piece.remove(); l.bones?.dispose(); if (l.bones || l.own) l.mesh?.material.dispose(); } this.loose.length = 0; for (const o of this.stuck) if (o.mesh && !o.name && o.mesh.material !== this.material) o.mesh.material.dispose(); this.stuck.length = 0;
-    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.iron?.dispose(); this.horn?.dispose(); this.plate?.dispose(); this.soot?.dispose(); this.bony?.dispose(); this.sheath.strip(); this.bear(null); this.bring(null); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
+    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.iron?.dispose(); this.horn?.dispose(); this.plate?.dispose(); this.soot?.dispose(); this.bony?.dispose(); this.coal?.dispose(); this.sheath.strip(); this.bear(null); this.bring(null); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
     this.gone = true;
   }
 }

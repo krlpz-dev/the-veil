@@ -222,6 +222,82 @@ export const CHARTS = {
       ferrouge: { art: 'kindling', tiers: [{ one: 6 }] },
     },
   },
+  // ---- the four who wake late
+  // Iron from head to foot. He lets them come, and he is still there afterwards.
+  chevalier: {
+    arms: [
+      ['vie', 'cuir', 'card.burden', 'entretien', 'card.stone'],
+      ['garde', 'main', 'card.mirror', 'esquive', 'card.riposte'],
+      ['force', 'poigne', 'card.quake', 'carrure', 'card.wall'],
+      ['bourse', 'cierge', 'card.duel', 'glane', 'card.knell'],
+      ['poumons', 'reprise', 'card.held', 'fond', 'card.heart'],
+      ['baume', 'surprise', 'card.shell', 'flair', 'card.grudge'],
+    ],
+    bridges: ['souplesse', 'contre', 'butin', 'marcheur', 'second_sang', 'sang_froid'],
+    gates: ['haute_garde', 'sangles'],
+    bends: [0, 0.4, -0.25, 0, 0.25, -0.4],
+    own: {
+      haute_garde: { art: 'wall', tiers: [{ takes: 0.6, lasts: 4 }], n: [40] },
+      sangles: { art: 'cuirass', tiers: [{ lungs: 0.8334 }] },                         // what his iron asks for (survivors.js) and no more
+    },
+  },
+  // The Void has had him, and he still knows who he is. His own kind hardly look at him.
+  revenant: {
+    arms: [
+      ['ombre', 'surprise', 'card.vanish', 'flair', 'card.ghost'],
+      ['main', 'esquive', 'card.needle', 'garde', 'card.trick'],
+      ['force', 'poigne', 'card.hammer', 'carrure', 'card.offering'],
+      ['glane', 'moelle', 'card.watched', 'bourse', 'card.cinder'],
+      ['poumons', 'reprise', 'card.belly', 'fond', 'card.second'],
+      ['vie', 'cuir', 'card.scars', 'cierge', 'card.embers'],
+    ],
+    bridges: ['lame_basse', 'contre', 'butin', 'marcheur', 'second_sang', 'sang_froid'],
+    gates: ['ecorche', 'recousue'],
+    bends: [0.4, -0.35, 0.3, -0.4, 0.35, -0.3],
+    own: {
+      ecorche: { art: 'chair', tiers: [{ flayed: 0.08 }], n: [8] },
+      recousue: { art: 'suture', tiers: [{ heal: 2 }] },                               // remedies give him half (survivors.js): with it, all
+    },
+  },
+  // Black iron, a face nobody sees, and a sword that asks for his mind.
+  masque: {
+    arms: [
+      ['force', 'poigne', 'card.headsman', 'carrure', 'card.verdict'],
+      ['main', 'garde', 'card.hip', 'esquive', 'card.fever'],
+      ['bourse', 'chance', 'card.greed', 'entretien', 'card.trade'],
+      ['glane', 'surprise', 'card.smoke', 'flair', 'card.watched'],
+      ['poumons', 'reprise', 'card.lung', 'fond', 'card.second'],
+      ['vie', 'cuir', 'card.skin', 'baume', 'card.shoulder'],
+    ],
+    bridges: ['contre', 'doigts_agiles', 'detrousseur', 'pas_feutre', 'second_sang', 'os_muscle'],
+    gates: ['gantelet', 'sans_visage'],
+    bends: [0, 0.35, 0.35, 0, -0.35, -0.35],
+    own: {
+      gantelet: { art: 'voile', tiers: [{ mind: 0.4 }], n: [60] },
+      sans_visage: { art: 'grudge', tiers: [{ takes: 0.5, lasts: 4 }] },
+    },
+  },
+  // Three fires, and he has spent his life on them.
+  maitre: {
+    arms: [
+      ['encre', 'rappel', 'brasier', 'glane', 'card.cinder'],
+      ['esquive', 'main', 'brandon', 'garde', 'card.bundle'],
+      ['chance', 'bourse', 'card.wick', 'flair', 'card.twice'],
+      ['poumons', 'reprise', 'card.aftermath', 'fond', 'card.swirl'],
+      ['ombre', 'surprise', 'card.gust', 'moelle', 'card.vanish'],
+      ['vie', 'baume', 'cautere', 'cuir', 'card.thirst'],
+    ],
+    bridges: ['doigts_encre', 'doigts_agiles', 'marcheur', 'pas_feutre', 'sang_froid', 'chair_noire'],
+    gates: ['foyer', 'ecran'],
+    bends: [-0.3, 0.4, -0.3, 0.3, -0.4, 0.3],
+    own: {
+      cautere: { art: 'candle', tiers: [{ by: 1.2 }, { by: 1.4 }], n: [20, 40] },
+      brandon: { art: 'kindling', tiers: [{ more: 1 }, { more: 2 }], n: [1, 2] },
+      brasier: { art: 'feu', tiers: [{ by: 1.2 }, { by: 1.4 }], n: [20, 40] },
+      foyer: { art: 'ashes', tiers: [{ sooner: 3 }], n: [3] },
+      ecran: { art: 'smoke', tiers: [{ takes: 0.6, lasts: 4 }], n: [40] },
+    },
+  },
 };
 
 // ---- the chart itself: where everything is, and what leads to what

@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CARDS } from '../src/data/cards.js';
+import { SPELLS } from '../src/data/spells.js';
+import { WORKS } from '../src/game/works.js';
 import { CHARTS, HEART, chart, costs } from '../src/data/stigmata.js';
 import { FIRST, SURVIVORS, asleep } from '../src/data/survivors.js';
 import { STIGMATA as WORDS } from '../src/data/texts.js';
@@ -25,7 +27,7 @@ test('every chart is whole: its survivor, its words, its pictures, and nothing t
     assert.ok(SURVIVORS[who], who); const c = chart(who), seen = new Set([HEART]), todo = [HEART]; assert.equal(c.ids.length, 38, who); while (todo.length) for (const q of c.at[todo.pop()].to) if (!seen.has(q)) { seen.add(q); todo.push(q); } assert.equal(seen.size, 39, who);
     for (const id of c.ids) {
       const { mark, x, y } = c.at[id], n = mark.tiers.length; assert.ok(n >= 1 && n <= 3, `${who}.${id}: three times at most`); assert.ok(fs.existsSync(`public/assets/ui/cards/${mark.art}.webp`), `${who}.${id}: no picture`); assert.ok(Math.abs(x) <= 1.001 && Math.abs(y) <= 1.001, `${who}.${id}: outside`);
-      if (mark.card) { assert.ok(!CARDS[mark.card].magic || SURVIVORS[who].spell, `${who}.${id}: he knows no spell`); continue; } const w = WORDS.marks[id]; assert.ok(w?.name && w.line, `STIGMATA.marks.${id}: no words`); if (Array.isArray(w.line)) assert.equal(w.line.length, n, id); else if (w.line.includes('{n}')) assert.equal(mark.n?.length, n, `${who}.${id}: n`); assert.ok(`up.${who}.${id}`.length <= 48, id);
+      if (mark.card) { assert.ok(!CARDS[mark.card].magic || SURVIVORS[who].spell || SURVIVORS[who].knows, `${who}.${id}: he knows no spell`); continue; } const w = WORDS.marks[id]; assert.ok(w?.name && w.line, `STIGMATA.marks.${id}: no words`); if (Array.isArray(w.line)) assert.equal(w.line.length, n, id); else if (w.line.includes('{n}')) assert.equal(mark.n?.length, n, `${who}.${id}: n`); assert.ok(`up.${who}.${id}`.length <= 48, id);
     }
     // Far enough from one another for a finger, on the smallest phone.
     const all = Object.values(c.at); for (const a of all) for (const b of all) if (a.id < b.id) assert.ok(Math.hypot((a.x - b.x) * 160, (a.y - b.y) * 225) > 36, `${who}: ${a.id} and ${b.id} touch`);
@@ -87,6 +89,23 @@ test('the marks that are one survivor\'s alone do what they say', () => {
   g = only('noble', 'rang'); const b = g.ctx.growth.bite; g.ctx.growth.hurt({ hero: g.ctx.hero, bite: 0.1 }); near2(g.ctx.growth.bite, b * 2, 'rank'); near2(g.ctx.hero.mods.bite, b * 2, 'and it is said to his body'); g.dispose();
   g = only('forgeron', 'oeuvre'); assert.equal(g.run.marks.first.items.find((t) => t.kind === 'weapon').make, 3); g.dispose();
   g = only('forgeron', 'ferrouge'); let lit = 0; g.ctx.relics.ignite = () => { lit++; }; g.ctx.growth.rolls = () => 0; g.ctx.growth.touches(foe(), {}, g.ctx.hero); assert.equal(lit, 1); g.dispose();
+});
+
+test('those who wake late have marks of their own too', () => {
+  let g = only('chevalier', 'haute_garde'), b = g.ctx.growth.bite; g.ctx.bus.emit('parry', { hero: g.ctx.hero, attacker: foe(), ...SEEN }); near2(g.ctx.growth.bite, b * 0.6, 'high guard'); near2(g.ctx.hero.mods.bite, b * 0.6, 'and it is said to his body'); g.ctx.growth.step(4.1); near2(g.ctx.growth.bite, b, 'for a while'); g.dispose();
+  g = only('chevalier', 'sangles'); assert.ok(g.ctx.growth.m.lungs < 0.96, 'his iron costs him nothing more'); g.dispose();
+  g = only('revenant', 'ecorche'); g.ctx.hero.light = 0.3; g.ctx.growth.buries(foe({ def: { voice: 'flayed' } })); near2(g.ctx.hero.light, 0.38, 'his own kind'); g.ctx.growth.buries(foe()); near2(g.ctx.hero.light, 0.38, 'a man'); g.dispose();
+  g = only('revenant', 'recousue'); near2(g.ctx.growth.heal, 1, 'sewn'); g.dispose();
+  g = only('masque', 'gantelet'); const { mind } = g.ctx, was = mind.value; mind.takes(0.1); near2(mind.value, was - 0.04, 'gauntlet'); g.dispose();
+  g = only('masque', 'sans_visage'); b = g.ctx.growth.bite; g.ctx.growth.buries(foe()); near2(g.ctx.growth.bite, b / 2, 'faceless'); g.dispose();
+  g = only('maitre', 'foyer'); g.ctx.magic.known[0].wait = 9; g.ctx.growth.buries(foe()); near2(g.ctx.magic.known[0].wait, 9, 'cold'); g.ctx.growth.buries(foe(), { burn: true }); near2(g.ctx.magic.known[0].wait, 6, 'hearth'); g.dispose();
+  g = only('maitre', 'ecran'); b = g.ctx.growth.bite; g.ctx.bus.emit('cast', { hero: g.ctx.hero, what: 'sent', id: 'brasier' }); near2(g.ctx.growth.bite, b * 0.6, 'his fires are spells'); assert.equal(g.ctx.mind.lost, 0, 'and take nothing'); g.dispose();
+});
+
+test('his three fires grow with their marks', () => {
+  const def = SPELLS.cautere, heals = (id) => { const g = id ? only('maitre', id) : his('maitre'); g.ctx.hero.light = 0.2; WORKS.cautere(g.ctx, g.ctx.hero, def); const n = g.ctx.hero.light - 0.2; g.dispose(); return n; }; assert.ok(Math.abs(heals('cautere') / heals(null) - 1.2 * 1.1) < 1e-6, 'with the balm on the way');
+  const runs = (id) => { const g = id ? only('maitre', id) : his('maitre'); let far = 0; g.ctx.relics.first.runs = (p, yaw, k) => { far = k.reach; }; WORKS.brasier(g.ctx, g.ctx.hero, SPELLS.brasier, { power: 1 }); g.dispose(); return far; }; near2(runs('brasier'), runs(null) * 1.2, 'farther');
+  const lit = (id) => { const g = id ? only('maitre', id) : his('maitre'), l = [1, 2, 3].map((x) => foe({ x: g.ctx.hero.x + x, z: g.ctx.hero.z, body: null })), on = new Set(); g.ctx.enemies.length = 0; g.ctx.enemies.push(...l); g.ctx.scorch = () => {}; g.ctx.relics.ignite = (e) => on.add(e); const w = WORKS.brandon(g.ctx, g.ctx.hero, SPELLS.brandon, { target: l[0], power: 1 }); for (let i = 0; i < 90 && w.step(1 / 60); i++); g.ctx.enemies.length = 0; g.dispose(); return on.size; }; assert.equal(lit(null), 1); assert.equal(lit('brandon'), 2);
 });
 
 test('halfway between two lines, a mark that belongs to both', () => {

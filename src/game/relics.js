@@ -149,9 +149,9 @@ export class Relics {
   heats(lasts, white = false) { this.hot = lasts; this.white = white; this.ctx.bus.emit('heat', { on: true, white }); }
   cools() { if (!(this.hot > 0)) return; this.hot = 0; this.ctx.bus.emit('heat', { on: false }); }
   // pale: it is the first fire, not the one of a hearth.
-  ignite(e, pale = false) {
-    for (const f of this.fires) if (f.e === e) { f.t = BURN.dur; return; }
-    const f = { pale, e, t: BURN.dur, tick: 0.3, flame: null };
+  ignite(e, pale = false, lasts = BURN.dur) {
+    for (const f of this.fires) if (f.e === e) { f.t = Math.max(f.t, lasts); return; }
+    const f = { pale, e, t: lasts, tick: 0.3, flame: null };
     this.fires.push(f);
     this.ctx.bus.emit('burn', { target: e, on: true, fire: f });
   }

@@ -1,3 +1,4 @@
+import { faceOf } from '../data/survivors.js';
 import { Say } from './say.js';
 import { attributes } from './attributes.js';
 import { closer } from './closer.js';
@@ -37,7 +38,7 @@ export async function pack(ui, { tab = last } = {}) {
   const { who, clock, texts, audio } = ui, { things } = who, T = texts.UI, P = texts.PACK, el = ui.open('pack', 'black'); let over = false, answer; const done = new Promise((ok) => { answer = ok; });
   ui.held = true; audio?.duck?.(0.85, 0.3); el.quiet = () => true; el.style.opacity = 0; let stop = null, at = -1;
   el.onclose = () => { ui.held = false; stop?.(); over = true; answer(null); };
-  const slab = new Slab(ui.base + 'ui/'); await Promise.all([ui.fonts, slab.load()]); if (ui.screen !== el) return done; slab.face = who.growth.who;
+  const slab = new Slab(ui.base + 'ui/'); await Promise.all([ui.fonts, slab.load()]); if (ui.screen !== el) return done;
 
   // ---- where everything is, in css px of a page
   // A phone that lies on its side: the five engravings stand on the left, the cross and the rest are on the right, and the page has the whole height between them.
@@ -202,7 +203,7 @@ export async function pack(ui, { tab = last } = {}) {
   function stands(dt) {
     if (Math.abs(who.light - light) > 0.002) light += (who.light - light) * Math.min(1, dt * 3.2); pulse(); if (!lid.held && lid.x !== lid.to) { lid.x += (lid.to - lid.x) * (1 - Math.exp(-dt * 11)); if (Math.abs(lid.x - lid.to) < 1 || ui.still) lid.x = lid.to; dirty = true; }
     const want = wanted(), all_ = at === 0 && sel && !grab ? 1 : 0; let glows = false; for (const p of slab.places) { const a = glow[p] || 0, b = want[p] || 0; if (a !== b) { glow[p] = Math.abs(a - b) < 0.03 ? b : a + (b - a) * Math.min(1, dt * 14); glows = true; stone.slots[p]?.style.setProperty('--lit', glow[p].toFixed(2)); } } if (dim !== all_) { dim = Math.abs(dim - all_) < 0.03 ? all_ : dim + (all_ - dim) * Math.min(1, dt * 12); dirty = true; }
-    if (gone.length) { for (const g of gone) g.k -= dt / 0.7; gone = gone.filter((g) => g.k > 0); dirty = true; } if (!laid) { laid = dirty = true; slab.lay(things.at, away); glows = true; } if (glows) { slab.light(glow); dirty = true; }
+    if (gone.length) { for (const g of gone) g.k -= dt / 0.7; gone = gone.filter((g) => g.k > 0); dirty = true; } if (!laid) { laid = dirty = true; slab.face = faceOf(who.growth.who, things.at); slab.lay(things.at, away); glows = true; } if (glows) { slab.light(glow); dirty = true; }
     if (!dirty) return; dirty = false; if (lid.x > 0) slab.flesh(wounds(), { lit: aim_(), gone }); slab.print(paper.px, { off: lid.x, dim }); pinned(); if (!flat) foot_(); paper.put();
   }
   stop = clock.add((dt) => {

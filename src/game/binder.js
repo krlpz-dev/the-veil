@@ -1,5 +1,5 @@
 import * as TEXTS from '../data/texts.js';
-import { LIT } from '../data/spells.js';
+import { pale } from '../data/spells.js';
 import { Someone } from './someone.js';
 
 // The man who binds books, and takes care not to read them (src/data/meets.js: relieur). He sews two of the black pages one knows into one: a single gesture calls both of them, and there is room for another one. What looks from under the ground looks harder at whoever carries it.
@@ -11,7 +11,7 @@ export class Binder extends Someone {
   get makes() { return 'sews'; }
   lives() { this.watches(); }
   // Every two of them that are not sewn to anything yet.
-  get pairs() { const l = this.me.ctx.magic.known.filter((t) => t.id !== LIT && !t.with), out = []; for (let i = 0; i < l.length; i++) for (let k = i + 1; k < l.length; k++) out.push([l[i], l[k]]); return out; }
+  get pairs() { const l = this.me.ctx.magic.known.filter((t) => !pale(t.id) && !t.with), out = []; for (let i = 0; i < l.length; i++) for (let k = i + 1; k < l.length; k++) out.push([l[i], l[k]]); return out; }
   page() {
     const T = TEXTS.ENCOUNTERS.relieur, { SPELLS } = TEXTS; this.shown = this.done ? [] : this.pairs.slice(0, 3); const texts = Object.fromEntries(this.shown.map(([a, b], i) => ['bind' + i, T.bind.replace('{one}', SPELLS[a.id].name).replace('{other}', SPELLS[b.id].name)]));
     return { ways: [...this.shown.map((_, i) => 'bind' + i), 'no'], texts, line: this.done ? T.after : this.shown.length ? T.line : T.none, ends: { ...Object.fromEntries(this.shown.map((_, i) => ['bind' + i, T.bound])), no: T.left } };

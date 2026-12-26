@@ -1,4 +1,5 @@
 import { BOWS, salutes } from '../../anim/salute.js';
+import { METAL } from '../../data/wear.js';
 import { Dueliste } from './dueliste.js';
 
 // A lord or a lady of the night, who is still somebody: nothing has been scratched off, nothing shines in the eyes, and the cape has no crease in it. They are quicker than he is, and they are better.
@@ -13,11 +14,10 @@ const TAUGHT = {
   flamberge: { ways: { left: 0.4, right: 0.36, down: 0.24 }, load: 0.3, step: 0.3, parry: 0.36, rush: 0.2, sure: 1 },
   espadon: { ways: { left: 0.42, right: 0.4, down: 0.18 }, load: 0.26, step: 0.34, parry: 0.3, rush: 0.16, sure: 1 },
 };
-const IRON = { black: [[0.36, 0.36, 0.41], 2.4], dark: [[0.62, 0.62, 0.68], 1.7], brown: [[0.62, 0.49, 0.36], 1.7] };
 
 export class Seigneur extends Dueliste {
   constructor(e) {
-    e.spawn.manner ||= TAUGHT[e.weapon] || TAUGHT.or; super(e); this.begun = false; this.patient = false; const { asset } = e.body; if (asset?.clips?.skel) salutes(asset.clips, asset); const c = IRON[e.spawn.metal]; if (c) e.body.plates?.(...c);
+    e.spawn.manner ||= TAUGHT[e.weapon] || TAUGHT.or; super(e); this.begun = false; this.patient = false; const { asset } = e.body; if (asset?.clips?.skel) salutes(asset.clips, asset); const c = METAL[e.spawn.metal]; if (c) e.body.plates?.(...c);
   }
   get worn() { return super.worn * 0.6; }
   get least() { return 0; }
