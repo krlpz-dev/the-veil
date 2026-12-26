@@ -103,6 +103,12 @@
     }
   },
   "STATS": {
+    "life": "Life",
+    "breath": "Breath",
+    "closes": "Closes a wound",
+    "same": "As good as yours",
+    "sold": "Sells for {n} coins",
+    "known": "Sells for {n} coins, or can be traded",
     "dmg": "Damage",
     "speed": "Speed",
     "reach": "Reach",
@@ -911,7 +917,7 @@
     "search": "Touch the dead to search them.",
     "tool": "Touch a weapon on the ground to pick it up.",
     "cast": "Tap twice with the right thumb to cast a spell.",
-    "wound": "Open your bag and touch a wound to treat it.",
+    "wound": "Open your bag and touch a remedy to heal yourself.",
     "rift": "Touch the black to put your hand in it.",
     "fire": "Touch the fire to sit by it.",
     "crown": "Touch the circlet to throw it."

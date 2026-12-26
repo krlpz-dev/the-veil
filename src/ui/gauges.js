@@ -1,4 +1,7 @@
-import { statsOf } from '../data/stats.js';
+import { BREWS, ITEMS } from '../data/items.js';
+import { changes, cureOf, statsOf, useOf } from '../data/stats.js';
+import { copy, picture } from './fine.js';
+import { Sign } from './signs.js';
 import { wordsOf } from './stuff.js';
 import { BLOOD, COLD, Sheet } from './press.js';
 
@@ -21,4 +24,33 @@ export function gauges(texts, t, his = null, named = true) {
     if (s.by) { const b = document.createElement('b'); b.textContent = `${s.by > 0 ? '+' : '−'}${Math.abs(s.by)} %`; row.className = 'by'; row.append(b); } else if (s.n === Infinity) { const b = document.createElement('em'); b.textContent = T.ever; row.append(b); } else row.append(line(s, o)); row.setAttribute('aria-label', `${T[s.key]} ${s.by ? `${s.by} %` : s.n === Infinity ? T.ever : s.n}`); el.append(row);
   }
   if (old.length && named) { const p = document.createElement('p'); p.textContent = texts.fill(T.beside, { name: wordsOf(texts, his).name }); el.append(p); } return el;
+}
+
+// ---- what is not a weapon, a cloth or a jewel
+const make = (tag, cls = '', text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; }, tenths = (v) => Math.round(Math.max(0, Math.min(1, v || 0)) * 10);
+// A remedy: how much life and breath he has now, and in white what it would give him. And whether it closes a wound.
+function remedy(ui, c) {
+  const { texts, who } = ui, T = texts.STATS, el = make('div', 'gauges cure5');
+  for (const [key, n, now] of [['life', c.life, tenths(who?.light)], ['breath', c.breath, tenths(who?.breath)]]) if (n) { const row = make('div'); row.append(make('span', '', T[key]), line({ n: Math.min(10, now + n) }, { n: now }), make('b', '', `+${n}`)); row.setAttribute('aria-label', `${T[key]} +${n}`); el.append(row); }
+  if (c.closes) el.append(make('p', 'shuts', T.closes)); return el;
+}
+// What it takes to brew a potion, in pictures. What he has is lit, this one with it.
+function recipe(ui, t) {
+  const id = 'flask', { of } = BREWS[id]; if (!of.includes(t.id)) return null; const { texts, who } = ui, things = who?.things, el = make('div', 'recipe5'), has = {}; for (const q of new Set(of)) has[q] = things?.inBag.filter((o) => o.id === q).length || 0; if (!things?.where(t)) has[t.id]++;
+  const put = (one, on) => { const f = make('i', on ? 'on' : ''); el.append(f); picture(ui, one).then((a) => f.append(copy(a, 34, 36))); }; for (const q of of) put({ kind: ITEMS[q] ? 'item' : 'vessel', id: q }, has[q]-- > 0); el.append(make('span', '', '=')); put({ kind: 'item', id }, true); el.setAttribute('role', 'img'); el.setAttribute('aria-label', texts.ITEMS[t.id].effect); return el;
+}
+const sale = (texts, u) => texts.fill(u.known ? texts.STATS.known : texts.STATS.sold, { n: u.coins });
+
+// All there is to show of one thing under its name.
+//   tells(ui, t, his, named)   -> { el, says }      el: null when there is nothing to count or to draw. says: false when it shows all that the words of its effect say
+export function tells(ui, t, his = null, named = true) {
+  const { texts } = ui, c = cureOf(t, ui.who?.growth?.heal), how = recipe(ui, t), use = useOf(t); if (!c && !how && !use) return { el: gauges(texts, t, his, named), says: true };
+  const el = make('div'); if (c) el.append(remedy(ui, c)); if (how) el.append(how); if (use) { const p = make('div', 'sale5'); p.append(new Sign('coins', 24).set(1.1).canvas, make('span', '', sale(texts, use))); el.append(p); } return { el, says: !!use || (!how && !!(ITEMS[t.id]?.eases || ITEMS[t.id]?.clears)) };
+}
+// The same in a word or two, where several things lie side by side. White: he would gain by it. Red: he would lose.
+export function brief(ui, t, his = null) {
+  const { texts } = ui, T = texts.STATS, el = make('div', 'brief5'), c = cureOf(t, ui.who?.growth?.heal), use = useOf(t), add = (text, cls = '') => el.append(make('span', cls, text)), by = (key, n, good) => add(`${T[key]} ${n > 0 ? '+' : '−'}${Math.abs(n)}`, good ? 'more' : 'less');
+  if (c) { by(...(c.life < 3 && c.breath > c.life && !c.closes ? ['breath', c.breath] : ['life', c.life]), true); if (c.closes) add(T.closes, 'more'); return el; } if (use) { add(sale(texts, use)); return el; }
+  const l = changes(t, his); if (l) { for (const o of l) by(o.key, o.by, o.good); if (!l.length) add(T.same); if (t.kind === 'weapon') el.classList.add('row'); return el; }
+  const w = wordsOf(texts, t); add((w.effect || w.line || '').split(/(?<=[.!?…]) /)[0]); return el;
 }

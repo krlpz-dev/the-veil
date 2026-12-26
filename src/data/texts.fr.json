@@ -103,6 +103,12 @@
     }
   },
   "STATS": {
+    "life": "Vie",
+    "breath": "Souffle",
+    "closes": "Ferme une blessure",
+    "same": "Équivalent",
+    "sold": "Se vend {n} pièces",
+    "known": "Se vend {n} pièces ou s’échange",
     "dmg": "Dégâts",
     "speed": "Vitesse",
     "reach": "Allonge",
@@ -911,7 +917,7 @@
     "search": "Touchez les morts pour les fouiller.",
     "tool": "Touchez une arme au sol pour la ramasser.",
     "cast": "Touchez deux fois du pouce droit pour lancer un sort.",
-    "wound": "Ouvrez le sac et touchez une blessure pour la soigner.",
+    "wound": "Ouvrez le sac et touchez un remède pour vous soigner.",
     "rift": "Touchez le noir pour y plonger la main.",
     "fire": "Touchez le feu pour vous asseoir auprès.",
     "crown": "Touchez le cercle pour le jeter."

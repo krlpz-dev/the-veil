@@ -135,7 +135,7 @@ export class UI {
   hint(key, at) { hint(this, key, at); }
   cards() { return this.guard(cards(this), []); }
   // What he carries, if there is somebody to look at. The pause, when the phone is put away in the middle of something.
-  looks() { return this.held ? undefined : this.who?.here ? this.pack() : this.hold(); }
+  looks() { return this.held ? undefined : this.who?.here ? this.pack(this.who.wounds?.length ? { tab: 1 } : undefined) : this.hold(); }
   pack(o) { return this.guard(pack(this, o), null); }
   hold() { return this.held ? undefined : hold(this); }
 

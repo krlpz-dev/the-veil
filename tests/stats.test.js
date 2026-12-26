@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { makeGame } from './harness.js';
 import { bus } from '../src/core/bus.js';
 import { SEG } from '../src/anim/skeleton.js';
-import { statsOf } from '../src/data/stats.js';
+import { changes, cureOf, statsOf, useOf } from '../src/data/stats.js';
+import { ITEMS, TRINKETS } from '../src/data/items.js';
 import { RELICS } from '../src/data/relics.js';
 import { STATS } from '../src/data/texts.js';
 import { WEAPONS, lastsOf, soundOf } from '../src/data/weapons.js';
@@ -43,4 +44,19 @@ test('what he wears costs him breath each time, what is in his bag does not', ()
 
 test('how worn it is goes with it: to the next life, and to the merchant', () => {
   const g = dressed('epee', 'mail'); g.ctx.things.get('held').left = 40; g.ctx.things.get('top').left = 9; const b = bequeath(g.ctx), l = cleanMeta({ last: { step: 2, ...b } }).last; assert.deepEqual(l.left, { epee: 40, mail: 9 }); assert.equal(again('mail', l).left, 9); assert.equal(kindOf('mail'), 'wear'); assert.equal(lastsOf(thing('mail')), GEAR.mail.lasts); g.dispose();
+});
+
+test('a remedy says how much it gives and whether it closes a wound', () => {
+  for (const id in ITEMS) { const c = cureOf(thing(id)); assert.ok(c.life > 0 && c.life <= 10 && c.breath >= 0 && c.breath <= 10, id); assert.equal(c.closes, !!ITEMS[id].closes); }
+  assert.deepEqual(cureOf(thing('herbs')), { life: 2, breath: 4, closes: true }); assert.ok(cureOf(thing('herbs'), 1.6).life > 2); assert.equal(cureOf(thing('epee')), null);
+});
+
+test('beside others, a thing says what would change the most', () => {
+  const l = changes(thing('epee'), thing('hache')); assert.equal(l.length, 2); assert.ok(l.some((o) => o.key === 'dmg' && !o.good) && l.some((o) => o.key === 'speed' && o.good)); assert.deepEqual(changes(thing('coat'), thing('coat')), []);
+  const [o] = changes(thing('mail'), thing('jerkin')); assert.ok(o.key === 'guard' && o.by > 0 && o.good); assert.equal(changes(thing('bague')), null, 'its words have to say it');
+  for (const id of [...Object.keys(WEAPONS), ...Object.keys(GEAR), ...Object.keys(RELICS)]) for (const c of changes(thing(id)) || []) assert.ok(STATS[c.key] && Number.isFinite(c.by) && c.by, id);
+});
+
+test('what is of no use says what one gets for it, except what was asked for', () => {
+  for (const id in TRINKETS) { const u = useOf(thing(id)); assert.equal(!u, !!TRINKETS[id].quest, id); if (u) assert.ok(u.coins > 1, id); } assert.equal(useOf(thing('letter')).known, true); assert.equal(useOf(thing('carte')).known, false);
 });

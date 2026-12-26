@@ -64,7 +64,7 @@ export class Game {
     const { ctx } = this, g = this;
     return {
       things: ctx.things, growth: ctx.growth, get luck() { return g.run?.boons.luck || 0; }, magic: ctx.magic,
-      get light() { return clamp(ctx.hero.light); }, get most() { return clamp(ctx.relics.maxLight); },
+      get light() { return clamp(ctx.hero.light); }, get breath() { return clamp(ctx.hero.breath); }, get most() { return clamp(ctx.relics.maxLight); },
       // What is open on him, and what takes care of it: wounds.js.
       wounds: ctx.wounds.list, heals: (t) => ctx.wounds.heals(t), treat: (t, o) => ((!o && g.run.boons.refuses(t)) || g.run.oaths.bars(t) ? false : ctx.wounds.treats(t, o)), refuses: (t) => !!g.run?.boons.refuses(t),
       // Why not: he has given his word (oaths.js). null: for another reason.

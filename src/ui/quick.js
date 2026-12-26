@@ -1,5 +1,6 @@
 import { COLD, Sheet, grid } from './press.js';
 import { Loose, Prints } from './prints.js';
+import { brief } from './gauges.js';
 import { nails } from './nails.js';
 import { Word } from './word.js';
 import { handled, wordsOf } from './stuff.js';
@@ -56,8 +57,8 @@ export class Quick {
       if (!m.times) { m.l.draw(1.25, ui.who.refuses?.(m.t) ? 0 : 1); continue; } next ??= magic.which(null); const left = magic.left(m.t); if (!left && m.left > 0) { this.flash = 1; ui.sound('ui_tick', { gain: 0.35, rate: 1.2 }); } m.left = left; m.l.draw(m.t === next || left ? 1.35 : 0.95, 1 - left); this.count(m.times, m.t.id === LIT ? m.t.uses : 0);
     }
   }
-  // One under the other. When the phone lies on its side there is no height for that: side by side, three to a row, each with its name under it.
-  spot(i, n = 1) { const { ui } = this; if (ui.flat) return { x: ui.hand(ui.vw - ui.far - 62 - (i % 3) * 116), y: ui.safe.t + 58 + ((i / 3) | 0) * 116 }; const step = Math.min(STEP, (ui.vh - ui.safe.t - ui.safe.b - 130) / n); return { x: ui.hand(ui.vw - ui.far - 52), y: ui.safe.t + 64 + i * step }; }
+  // One under the other. When the phone lies on its side there is no height for that: side by side, three to a row, each with its name under it, and what it gives.
+  spot(i, n = 1) { const { ui } = this; if (ui.flat) return { x: ui.hand(ui.vw - ui.far - 62 - (i % 3) * 116), y: ui.safe.t + 58 + ((i / 3) | 0) * 150 }; const step = Math.min(STEP, (ui.vh - ui.safe.t - ui.safe.b - 130) / n); return { x: ui.hand(ui.vw - ui.far - 52), y: ui.safe.t + 64 + i * step }; }
 
   touch(x, y) {
     const { ui } = this, c = this.column, mine = ui.hand(x) > ui.vw - ui.far - (this.wide || ZONE) && y < ui.safe.t + (this.tall || ZONE);
@@ -71,7 +72,8 @@ export class Quick {
       const { x, y } = this.spot(i, list.length), box = document.createElement('button'), s = prints.icon(t, BIG), text = wordsOf(ui.texts, t).name, name = new Word(text, { face: 'small', size: 22, seed: text.length + 2, width: ui.flat ? 112 : 170 });
       box.type = 'button'; box.className = 'at dark'; box.setAttribute('aria-label', text); box.style.cssText = `left:${x - 42}px;top:${y - 42}px;width:84px;height:84px;pointer-events:auto`; el.append(box);
       name.el.classList.add('at'); name.el.style.cssText = ui.flat ? `left:${x}px;top:${y + 44}px;transform:translateX(-50%);pointer-events:none` : `${ui.lefty ? `left:${x + 46}` : `right:${ui.vw - x + 46}`}px;top:${y - 15}px;pointer-events:none`; el.append(name.el);
-      const nail = nails(ui, t, { word: false }); nail.el.classList.add('at'); nail.el.style.cssText = 'left:0;right:0;bottom:1px;opacity:0'; box.append(nail.el); const o = { p, t, i, box, name, nail, l: new Loose(el, { s, x: x / d - s.w / 2, y: y / d - s.h / 2 }), x: x / d, y: y / d, age: -0.04 * i }; if (t.kind === 'spell') { o.times = this.times(el, x / d, y / d + s.h / 2 + 1); o.times.canvas.style.opacity = 0; }
+      const gives = t.kind === 'item' ? brief(ui, t) : null; if (gives) { gives.classList.add('at', 'aside5'); if (ui.flat) gives.style.cssText = `width:106px;left:${x}px;top:${y + 45 + name.sheet.h * name.sheet.dot}px;transform:translateX(-50%);opacity:0`; else { name.el.style.top = `${y - 27}px`; gives.style.cssText = `${ui.lefty ? `left:${x + 46}` : `right:${ui.vw - x + 46}`}px;top:${y + 4}px;align-items:flex-${ui.lefty ? 'start' : 'end'};opacity:0`; } el.append(gives); }
+      const nail = nails(ui, t, { word: false }); nail.el.classList.add('at'); nail.el.style.cssText = 'left:0;right:0;bottom:1px;opacity:0'; box.append(nail.el); const o = { p, t, i, box, name, nail, gives, l: new Loose(el, { s, x: x / d - s.w / 2, y: y / d - s.h / 2 }), x: x / d, y: y / d, age: -0.04 * i }; if (t.kind === 'spell') { o.times = this.times(el, x / d, y / d + s.h / 2 + 1); o.times.canvas.style.opacity = 0; }
       box.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.pick(o); }); box.addEventListener('click', (e) => { if (e.detail === 0) this.pick(o); }); return o;
     });
     this.column = { el, all, left: STAYS, gone: 0, taken: null };
@@ -90,7 +92,7 @@ export class Quick {
       if (o === c.taken) { o.go += dt; const g = clamp(o.go / 0.3), s = g * g * (1.6 - 0.6 * g); l.x = o.fx + (him.x / d - o.fx) * s; l.y = o.fy + (him.y / d - o.fy) * s - Math.sin(Math.PI * g) * 12; l.size = 1 - 0.8 * s; l.draw(1.35); l.sheet.canvas.style.opacity = g < 0.85 ? 1 : 1 - (g - 0.85) / 0.15; }
       else { const x0 = ui.hand(ui.vw - ui.far - 38) / d, y0 = (ui.safe.t + 40) / d; l.x = x0 + (o.x - x0) * e + (o.no > 0 ? Math.sin(o.no * 60) * 3 : 0); l.y = y0 + (o.y - y0) * e + Math.sin(t * 1.8 - o.i) * 0.8; l.size = 0.4 + 0.6 * e; l.draw(1.15 + 0.1 * Math.sin(t * 2.4 - o.i), o.times ? 1 - ui.who.magic.left(o.t) : ui.who.refuses?.(o.t) ? 0 : 1); l.sheet.canvas.style.opacity = fade; }
       if (o.times) { this.count(o.times, o.t.id === LIT ? o.t.uses : 0); o.times.canvas.style.opacity = (o === c.taken ? 0 : clamp((o.age - 0.14) / 0.15) * fade).toFixed(2); }
-      o.nail.el.style.opacity = o.times ? 0 : clamp((o.age - 0.14) / 0.15) * fade; o.name.set(clamp((o.age - 0.1) / 0.2) * fade, 0.9); o.box.style.setProperty('--k', (e * fade * 0.9).toFixed(2));
+      o.nail.el.style.opacity = o.times ? 0 : clamp((o.age - 0.14) / 0.15) * fade; o.name.set(clamp((o.age - 0.1) / 0.2) * fade, 0.9); if (o.gives) o.gives.style.opacity = (clamp((o.age - 0.1) / 0.2) * fade).toFixed(2); o.box.style.setProperty('--k', (e * fade * 0.9).toFixed(2));
     }
     if (c.gone > 0) for (const o of c.all) o.box.style.pointerEvents = 'none';
     if (fade <= 0 && (!c.taken || c.taken.go > 0.3)) this.shut();

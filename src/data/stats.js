@@ -1,4 +1,7 @@
 import { BLADES } from '../anim/assets.js';
+import { ITEMS, TRINKETS } from './items.js';
+import { MEETS } from './meets.js';
+import { worth } from './prices.js';
 import { RELICS } from './relics.js';
 import { MOVES, defOf, lastsOf } from './weapons.js';
 import { GEAR } from './wear.js';
@@ -19,3 +22,19 @@ export function statsOf(t) {
   const r = t?.kind === 'relic' && RELICS[t.id], g = t?.kind === 'wear' ? GEAR[t.id] : r?.guard ? r : null, more = r ? SAID.filter((k) => r.gives?.[k]).map((k) => ({ key: k, by: Math.round((r.gives[k] - 1) * 100) })) : [];
   return g ? [{ key: 'guard', n: Math.min(10, Math.ceil(sum(g.guard) * 11.9 - 1e-6)) }, { key: 'weight', n: g.weight * 2, bad: true }, ...(t.kind === 'wear' && !g.worth ? [] : [lasts(t, 60)]), ...more] : more;
 }
+
+// What a remedy gives, in tenths of him: { life, breath, closes }. heal: how much more he gets out of it (growth.js). null: it is not one.
+export function cureOf(t, heal = 1) { const o = t?.kind === 'item' && ITEMS[t.id]; return o ? { life: Math.min(10, Math.round(o.light * heal * 10)), breath: Math.round(o.breath * 10), closes: !!o.closes } : null; }
+
+// The same thing in one line, for where several lie side by side: what changes most when it takes the place of his, never more than two of them, or none when it is as good. [{ key, by, good }]
+//   null: it has no numbers, its words have to say it
+const FIRST = { weapon: ['dmg', 'speed', 'reach'], wear: ['guard', 'weight', 'lasts'], relic: ['guard'] };
+export function changes(t, his = null) {
+  const l = FIRST[t.kind] ? statsOf(t) : [], old = his ? statsOf(his) : [], by = (k) => { const a = l.find((s) => s.key === k), b = old.find((s) => s.key === k); return a && Number.isFinite(a.n) && (!b || Number.isFinite(b.n)) ? { key: k, by: a.n - (b?.n || 0), good: a.n - (b?.n || 0) > 0 !== !!a.bad } : null; };
+  const all = (FIRST[t.kind] || []).map(by).filter(Boolean); if (!all.length || (t.kind === 'relic' && RELICS[t.id].gives)) return null; const some = all.filter((o) => o.by);
+  return t.kind === 'weapon' ? some.sort((a, b) => Math.abs(b.by) - Math.abs(a.by)).slice(0, 2) : some.slice(0, 1);
+}
+
+// What a small thing of no use is good for: what one gets for it, and whether somebody on the way would know it. null: it is not one, or it was asked for and is not for sale.
+const KNOWN = new Set(Object.values(MEETS).map((m) => m.knows).filter(Boolean));
+export function useOf(t) { return t?.kind === 'trinket' && !TRINKETS[t.id]?.quest ? { coins: worth(t), known: KNOWN.has(t.id) } : null; }

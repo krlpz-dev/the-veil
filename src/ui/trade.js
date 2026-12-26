@@ -1,7 +1,7 @@
 import { Sheet, grid } from './press.js';
 import { closer } from './closer.js';
 import { copy, picture } from './fine.js';
-import { gauges } from './gauges.js';
+import { tells } from './gauges.js';
 import { nails } from './nails.js';
 import { cross } from './icons.js';
 import { Loose, Prints } from './prints.js';
@@ -71,8 +71,8 @@ export async function trade(ui, page) {
   // ---- from close
   async function looks(q) {
     if (over || near || q.age < FALLS) return; const { o } = q, { t: thing } = o, w = wordsOf(texts, thing), buys = mode === 'buy', how = buys ? page.can(o.i) : 'yes', token = (near = { q }); handled(ui, thing, 0.7); scene.rush = 0.2; if (said) says('');
-    const art = copy(await picture(ui, thing), 100, 100), r = q.n * grid.dot, a = spot(q); if (over || near !== token) return; q.away = true; const seen = q.known; q.known = true;
-    const c = await closer(ui, el, { art, from: { x: a.x - r / 2, y: a.y - r / 2, w: r, h: r }, lying: thing.kind === 'weapon', name: w.name, rare: thing, fresh: buys && !seen, lines: [[w.line, ''], [w.effect, 'effect'], [how === 'short' ? T.short : how === 'full' ? ui.who?.sworn?.(thing) || T.full : '', 'red']], ways: how === 'yes' ? [{ how: mode, text: T[mode], fn: () => (buys ? pays(q) : gets(q)) }] : [], stats: gauges(texts, thing, page.beside?.(thing)), back: () => { near = null; q.away = false; } });
+    const art = copy(await picture(ui, thing), 100, 100), r = q.n * grid.dot, a = spot(q), more = tells(ui, thing, page.beside?.(thing)); if (over || near !== token) return; q.away = true; const seen = q.known; q.known = true;
+    const c = await closer(ui, el, { art, from: { x: a.x - r / 2, y: a.y - r / 2, w: r, h: r }, lying: thing.kind === 'weapon', name: w.name, rare: thing, fresh: buys && !seen, lines: [[w.line, ''], [more.says ? w.effect : '', 'effect'], [how === 'short' ? T.short : how === 'full' ? ui.who?.sworn?.(thing) || T.full : '', 'red']], ways: how === 'yes' ? [{ how: mode, text: T[mode], fn: () => (buys ? pays(q) : gets(q)) }] : [], stats: more.el, back: () => { near = null; q.away = false; } });
     const e = cost(o.cost ?? o.gives), b = c.el.querySelector('.plate3'); if (b) b.append(e); else { e.classList.add('alone'); c.el.querySelector('.told3').append(e); } if (how === 'short') e.classList.add('red'); token.c = c; if (over) c.el.remove();
   }
   const leaves = async (q) => { const { c } = near; lie = lie.filter((p) => p !== q); await c.shut(true); q.b.remove(); };
