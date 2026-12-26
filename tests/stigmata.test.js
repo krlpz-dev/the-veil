@@ -47,6 +47,7 @@ test('they are there from the first breath, and stay from one life to the next',
 });
 
 test('in the last place they count for a third, and on the road of the day not at all', () => {
+  const c = born(bears(rich(), 'force', 'poigne', 'card.woodcutter')), { growth: w } = c.ctx; assert.ok(w.has('woodcutter')); c.run.node = { ...c.run.node, end: true }; w.onZone(); assert.ok(!w.has('woodcutter') && !w.tier('woodcutter')); w.gain('woodcutter'); assert.equal(w.tier('woodcutter').again, 1.2, 'what he has learnt stays'); c.dispose();
   const p = bears(rich(), 'force', 'force', 'force'), g = born(p); assert.ok(Math.abs(g.ctx.growth.m.dmg - 1.12) < 1e-9); g.run.node = { ...g.run.node, end: true }; g.ctx.growth.onZone(); assert.ok(Math.abs(g.ctx.growth.m.dmg - 1.04) < 1e-9); g.dispose();
   const d = born(p, { seed: seedOf('2026-12-25'), day: '2026-12-25' }); assert.equal(d.ctx.growth.m.dmg, 1); d.dispose();
 });

@@ -41,10 +41,12 @@ export class Growth {
 
   // ---- what he holds ------------------------------------------------------------------------------------------------
   // The version he has of a card, or null.
-  tier(id) { const n = this.cards.get(id); return n ? CARDS[id].tiers[n - 1] : null; }
-  has(id) { return this.cards.has(id); }
+  // In the last place, what a card owes to his marks is gone: only what he has learnt on the way is left. Those under his thumb stay.
+  version(id) { const n = this.cards.get(id) || 0; return n && this.less < 1 && !CARDS[id].cool ? Math.max(0, n - (this.stig['card.' + id] || 0)) : n; }
+  tier(id) { const n = this.version(id); return n ? CARDS[id].tiers[n - 1] : null; }
+  has(id) { return this.version(id) > 0; }
   // How many cards of one skill, each version counted.
-  held(of) { let n = 0; for (const [id, k] of this.cards) if (CARDS[id].of === of) n += k; return n; }
+  held(of) { let n = 0; for (const id of this.cards.keys()) if (CARDS[id].of === of) n += this.version(id); return n; }
   set(of, n = this.held(of)) { let k = 0; while (k < STEPS.length && n >= STEPS[k]) k++; return k; }
   // Those he uses with his thumb, in the order he took them.
   get actives() { return [...this.cards.keys()].filter((id) => CARDS[id].cool); }
