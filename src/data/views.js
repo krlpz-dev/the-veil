@@ -55,7 +55,7 @@ export const CALLS = { epee: 'dueliste' };
 // How near he has to be, in metres. near: to what the place is about (what it moves, or else its landmark). foes: to the first of those who are there, where they are what one sees first; it comes before they can know him.
 export const REACH = { near: 7.5 };
 export const REACHES = {
-  procession: { foes: 9, near: 9 }, cercle: { foes: 7.5 }, couronne: { near: 9 }, regard: { near: 9.5 }, neige: { near: 6 }, cierge: { near: 5 }, cage: { near: 7 }, epee: { foes: 7, near: 6.5 }, vivants: { foes: 7, near: 7 }, bras: { near: 6.5 }, loups: { near: 7.5 },
+  procession: { foes: 9, near: 9 }, cercle: { foes: 7.5 }, couronne: { near: 9 }, regard: { near: 9.5 }, neige: { near: 6 }, cierge: { near: 5 }, cage: { near: 7 }, epee: { foes: 4.8, near: 4.4 }, vivants: { foes: 7, near: 7 }, bras: { near: 6.5 }, loups: { near: 7.5 },
   arbre: { near: 7 }, derriere: { near: 6 }, creuser: { near: 7.8 }, dormeurs: { foes: 2.2, near: 5 }, pont: { near: 6 }, corde: { near: 6 },
 };
 

@@ -30,7 +30,7 @@ test('the lines low on the screen wait until the name is gone', async () => {
 
 test('whoever has a painting is named over it, and not a second time when he stands up', async () => {
   const g = makeGame({ meta: { v: 1, runs: 9, deaths: 8 } }); g.run.foe = 'chevalier'; await g.run.prepare({ seed: 7, step: 5, kind: 'solitude', biome: 'ruines', weapon: 'epee' }); g.run.open(); g.god = true; const h = g.ctx.hero, k = g.ctx.enemies.find((q) => q.type === 'chevalier'); h.auto = null;
-  g.run.nave.waits = true; await play(g, null, { max: 1 }); h.place(k.x, k.z + 9, Math.PI); await play(g, null, { max: 2 }); assert.ok(g.ctx.ui.log.includes('called:chevalier')); h.place(k.x, k.z + 3, Math.PI); await play(g, null, { max: 2 }); assert.ok(k.aware); assert.deepEqual(said(g), []);
+  g.run.nave.waits = true; await play(g, null, { max: 1 }); h.place(k.x, k.z + 6, Math.PI); await play(g, null, { max: 2 }); assert.ok(g.ctx.ui.log.includes('called:chevalier')); h.place(k.x, k.z + 3, Math.PI); await play(g, null, { max: 2 }); assert.ok(k.aware); assert.deepEqual(said(g), []);
   g.run.lines.enter(g.ctx.build); meets(g, { type: 'chevalier' }); assert.equal(said(g).length, 1, 'in another place, without the painting, he is named when he stands up'); g.dispose();
 });
 

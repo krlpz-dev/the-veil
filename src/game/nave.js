@@ -2,7 +2,7 @@ import { longAgo } from '../data/seldom.js';
 import { shows } from './reach.js';
 
 // The nave of the dead knight (game/ai/chevalier.js). Whoever comes in sees him first as he has been for a very long time, once, before anything has moved. Not again before many other lives.
-const SEEN = 13;                                                                   // metres from him
+const SEEN = 7;                                                                    // metres from him
 export class Nave {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.waits = false; }
   enter(build) { const { run, ctx } = this; this.waits = !!build.marks?.knight && (run.tried || longAgo(ctx.meta, 'nave')); if (this.waits) this.ctx.ui.brings?.('nave'); }

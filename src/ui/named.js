@@ -1,10 +1,10 @@
 import { Word } from './word.js';
 import { Say } from './say.js';
 
-// The name of whoever bars the road, in the middle of the picture: in blackletter, in blood, and under it what is known of him, in the letters one reads. Over his painting (vision.js), or over the night when he has none (ui.announce).
+// The name of whoever bars the road, in the middle of the picture: in blackletter, in blood, and under it what is known of him, in the letters one reads. A light goes over the dark and leaves the letters behind it, they glow and go cold; only then the line comes. Over his painting (vision.js), or over the night when he has none (ui.announce).
 //   low    a little under the middle: his face is there, and it has to be seen
 const GORE = Uint32Array.of(0, 0xff0c0a3c, 0xff14107c, 0xff1c18b4);               // paper, then dried, then fresh (abgr)
-const COMES = 0.9, LATE = 0.55, INKS = 0.6, SIZE = 72;                            // seconds: the name is written, then the line begins, and is there; css px
+const COMES = 1.3, COOLS = 1.1, LATE = 1.55, INKS = 0.65, SIZE = 72, GLOW = 15;       // seconds: the name is written, it goes cold, then the line begins, and is there; css px: the letters, the glow round them
 export const NAMED = LATE + INKS;                                                 // until all of it can be read
 const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -14,8 +14,11 @@ export class Named {
     this.word = new Word(name, { face: 'big', size: SIZE, seed: name.length, width: ui.vw - 28, worn: 0.42, pal: GORE }); this.line = new Say(line); this.el.append(this.word.el, this.line.el); this.at(0);
   }
   // t: seconds since it began.
-  at(t) { this.word.set(clamp(t / COMES)); this.line.set(clamp((t - LATE) / INKS)); }
-  goes(k) { this.word.set(this.word.ink * (1 - k)); this.line.fade(k); }
+  at(t) {
+    const { word } = this, k = clamp(t / COMES), hot = k < 1 ? k : 1 - clamp((t - COMES) / COOLS); word.shine = k < 1 ? k : null; word.set(k, 1 + 0.5 * hot); this.line.set(clamp((t - LATE) / INKS));
+    if (hot !== this.hot) { this.hot = hot; word.el.style.filter = hot > 0.02 ? `drop-shadow(0 0 1px #0b0b0c) drop-shadow(0 1px 7px #0b0b0c) drop-shadow(0 0 ${(GLOW * hot).toFixed(1)}px rgba(190,24,22,${(0.9 * hot).toFixed(2)}))` : ''; }
+  }
+  goes(k) { this.full ??= this.word.ink; this.word.shine = null; this.word.set(this.full * (1 - k)); this.line.fade(k); }
   // The phone has been turned.
   refit() { this.word.o.width = this.ui.vw - 28; this.word.build(); }
 }

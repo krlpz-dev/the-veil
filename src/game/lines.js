@@ -50,7 +50,7 @@ export class Lines {
   // One of those who bar the road stands up: his name, once, and nothing else is said meanwhile. Not the one who has his own face of today (run.haunt), nor one whose painting has already said it in this place (known), nor one that others were already fighting when this phone came in.
   names(e) {
     const line = BOSSES[e.type]; if (!line || e.spawn?.own || this.named.has(e)) return; this.named.add(e); if (this.known.has(e.type) || (e.strings && e.hp < e.maxHp)) return;
-    this.ctx.ui.announce(BOOK.foes[e.type].name, line); this.busy = 3.2; this.weight = 9;
+    this.ctx.ui.announce(BOOK.foes[e.type].name, line); this.busy = 4; this.weight = 9;
   }
 
   update(dt) { this.since += dt; if (this.busy > 0) this.busy -= dt; }

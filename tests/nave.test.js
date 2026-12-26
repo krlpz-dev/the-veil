@@ -24,8 +24,8 @@ test('he is on every way, in the ruins, once, and nobody else is there', () => {
 });
 
 test('one sees him before anything has moved, and only once', async () => {
-  const { g, h, k } = there(); let seen = 0; g.ctx.ui.vision = async (o) => { assert.equal(o.art, 'nave'); assert.equal(k.brain.state, 'dormant'); seen++; }; run(g, 1); assert.equal(seen, 0, 'from too far'); h.place(0, 10, Math.PI); run(g, 1); assert.equal(seen, 1); await new Promise((ok) => setTimeout(ok));
-  h.place(0, 20, Math.PI); run(g, 1); h.place(0, 10, Math.PI); run(g, 1); assert.equal(seen, 1); assert.equal(k.brain.state, 'dormant', 'he does not get up for that'); g.dispose();
+  const { g, h, k } = there(); let seen = 0; g.ctx.ui.vision = async (o) => { assert.equal(o.art, 'nave'); assert.equal(k.brain.state, 'dormant'); seen++; }; h.place(0, 9, Math.PI); run(g, 1); assert.equal(seen, 0, 'from too far'); h.place(0, 6, Math.PI); run(g, 1); assert.equal(seen, 1); await new Promise((ok) => setTimeout(ok));
+  h.place(0, 20, Math.PI); run(g, 1); h.place(0, 6, Math.PI); run(g, 1); assert.equal(seen, 1); assert.equal(k.brain.state, 'dormant', 'he does not get up for that'); g.dispose();
 });
 
 test('he gets up when one is near, and nothing reaches him until he stands', async () => {
