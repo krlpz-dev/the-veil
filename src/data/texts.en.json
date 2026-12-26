@@ -3196,6 +3196,11 @@
       "line": "A silver face with its lips closed.",
       "effect": "In each place, the first enemy to come near you freezes for a long moment."
     },
+    "masque_noir": {
+      "name": "Black Iron Mask",
+      "line": "A face of blackened iron, cracked at the brow.",
+      "effect": "It protects the head well."
+    },
     "braise": {
       "name": "Ember Heart",
       "line": "It still beats, very slowly.",
@@ -3820,6 +3825,21 @@
         "You have walked through hell, and your purpose is still noble.",
         "I can feel it, and I can entrust you with this."
       ]
+    },
+    "cautere": {
+      "name": "Cautery",
+      "line": "A pale flame to hold against the wound.",
+      "effect": "Heals you and closes your worst wound."
+    },
+    "brandon": {
+      "name": "Firebrand",
+      "line": "An ember that fits in the palm.",
+      "effect": "Sets an enemy on fire. The fire spreads to those who come near him."
+    },
+    "brasier": {
+      "name": "Blaze",
+      "line": "A fire that runs along the ground.",
+      "effect": "A wave of fire moves forward in front of you and burns the enemies it touches."
     },
     "tear": {
       "name": "Void Stroke",
@@ -5616,6 +5636,10 @@
     "noble_1": {
       "name": "Under the Veil",
       "line": "Defeat the Veiled Noble."
+    },
+    "noble_3": {
+      "name": "Regular at the Castle",
+      "line": "Defeat the Veiled Noble {n} times."
     },
     "noble_10": {
       "name": "Audience Over",
@@ -7618,7 +7642,7 @@
       "lack": "Enemies notice him from farther away."
     },
     "erudit": {
-      "name": "Scholar",
+      "name": "Copyist",
       "gift": "He already knows a spell.",
       "lack": "He has already lost a part of his mind."
     },
@@ -7631,6 +7655,26 @@
       "name": "Blacksmith",
       "gift": "His weapons wear out half as fast.",
       "lack": "He strikes more slowly."
+    },
+    "chevalier": {
+      "name": "Knight",
+      "gift": "Plate armour, a closed helmet and a long sword. He has more life.",
+      "lack": "His armour tires him quickly."
+    },
+    "revenant": {
+      "name": "Revenant",
+      "gift": "One of the Flayed of the Void who has stayed conscious. The Flayed barely notice him, and he has much more life.",
+      "lack": "Remedies heal him half as much."
+    },
+    "masque": {
+      "name": "Noble",
+      "gift": "Full armour, a mask of black metal and a golden sword that never breaks.",
+      "lack": "The sword wears away his mind."
+    },
+    "maitre": {
+      "name": "Scholar",
+      "gift": "He knows three fire spells, and can cast them again without losing his mind.",
+      "lack": "He has less life, and only a knife."
     },
     "refuses": "He refuses to read this page.",
     "opened": "Survivor awake",
@@ -7924,7 +7968,18 @@
       "pacte": {
         "name": "Black market",
         "line": "Your magic is {n} % stronger and you bring back {n} % more stigmata."
-      }
+      },
+      "haute_garde": {"name": "High guard", "line": "After a parry, wounds take {n} % less life from you for 4 seconds."},
+      "sangles": {"name": "Fitted armour", "line": "Your armour no longer costs you breath."},
+      "ecorche": {"name": "Common flesh", "line": "Killing one of the Flayed gives you {n} % of your life back."},
+      "recousue": {"name": "Sewn flesh", "line": "Remedies heal you as much as they do the other survivors."},
+      "gantelet": {"name": "Lined gauntlet", "line": "The golden sword and the things of the Void wear your mind down {n} % less fast."},
+      "sans_visage": {"name": "Faceless", "line": "After you kill an enemy, wounds take half as much life from you for 4 seconds."},
+      "cautere": {"name": "Hotter iron", "line": "Cautery gives you {n} % more life."},
+      "brandon": {"name": "Sparks", "line": ["Firebrand sets one more enemy close by on fire.", "Firebrand sets two more enemies close by on fire."]},
+      "brasier": {"name": "East wind", "line": "Blaze goes {n} % farther."},
+      "foyer": {"name": "Hearth", "line": "When an enemy on fire dies, your spells are ready {n} seconds sooner."},
+      "ecran": {"name": "Heat haze", "line": "After a spell, wounds take {n} % less life from you for 4 seconds."}
     },
     "then": "Next: {n} %."
   },

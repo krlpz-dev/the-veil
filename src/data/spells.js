@@ -31,6 +31,17 @@ Object.defineProperty(SPELLS, LIT, { value: { how: 'throw', self: true, wind: 0.
 //   lasts   how long they stay there, seconds
 export const OFFICE = 'psaume';
 Object.defineProperty(SPELLS, OFFICE, { value: { how: 'self', self: true, wind: 0.5, rest: 0.2, wait: 34, reach: 8.5, lasts: 5 } });
+// The fire of the one who has gone on studying it (survivors.js: maitre). It is the same as in LIT, and he knows what else to do with it. No page teaches it and no bone holds it, it costs him nothing of what he is, and he gives one of them up for each black page he learns.
+//   cautere   it closes his worst wound: gives, how much strength      brandon   it leaves his hand and catches on somebody, for `burns` seconds      brasier   it runs along the ground in front of him: arc, radians; speed, metres a second
+export const FIRES = ['cautere', 'brandon', 'brasier'];
+const FIRE = {
+  cautere: { how: 'self', self: true, wind: 0.6, rest: 0.2, wait: 60, gives: 0.35 },
+  brandon: { how: 'throw', needs: true, wind: 0.38, rest: 0.24, wait: 12, reach: 8.5, burns: 6, dmg: 0.4 },
+  brasier: { how: 'throw', wind: 0.5, rest: 0.34, wait: 18, reach: 6, arc: 1.5, speed: 9, dmg: 0.8 },
+};
+for (const id of FIRES) Object.defineProperty(SPELLS, id, { value: FIRE[id] });
+// It is a flame, and nothing of what the Void asks for has to be paid.
+export const pale = (id) => id === LIT || FIRES.includes(id);
 // Somebody's bone, black all the way through. Whoever breaks it lets out what it holds, once.
 export const BONES = Object.fromEntries(Object.keys(SPELLS).map((id) => ['bone_' + id, { spell: id }]));
 // One that no page teaches. stays: what it does is not over before he has left the place.

@@ -60,7 +60,7 @@ test('everything has its rarity, one of five, and each has a name', () => {
   assert.equal(texts.RARITY.length, 5); assert.equal(new Set(FR.RARITY).size, 5); assert.equal(EN.RARITY.length, 5);
   const kinds = { item: ITEMS, vessel: VESSELS, piece: PIECES, fire: LAID, trinket: TRINKETS }, seen = [0, 0, 0, 0, 0], had = (t) => { const n = rankOf(t); assert.ok(Number.isInteger(n) && n >= 1 && n <= 5, `${t.kind} ${t.id}: ${n}`); seen[n - 1]++; if (voidOf(t.id)) assert.equal(n, 4, t.id); return n; };
   for (const kind in kinds) for (const id in kinds[kind]) had({ kind, id }); let n = 0; for (const c of CHAPTERS) for (const e of c.list) { const t = thingOf(c.id, e); if (t) { had(t); n++; } } assert.ok(n > 230, `${n}`);
-  const mine = [0, 0, 0, 0]; for (const id of [...Object.keys(MORE_ARMS), ...Object.keys(MORE_WEAR), ...Object.keys(MORE_RELICS)]) mine[had(thing(id)) - 1]++; assert.equal(mine[3], 20); assert.ok(mine.slice(0, 3).every((v) => v >= 18), mine.join()); assert.equal(rankOf({ kind: 'wear', id: 'cloak', black: true }), 4);
+  const mine = [0, 0, 0, 0]; for (const id of [...Object.keys(MORE_ARMS), ...Object.keys(MORE_WEAR), ...Object.keys(MORE_RELICS)]) if (!MORE_RELICS[id]?.own) mine[had(thing(id)) - 1]++; assert.equal(mine[3], 20); assert.ok(mine.slice(0, 3).every((v) => v >= 18), mine.join()); assert.equal(rankOf({ kind: 'wear', id: 'cloak', black: true }), 4);
   if (process.env.SAYS) console.log('all', seen.join(), 'the hundred', mine.join());
 });
 

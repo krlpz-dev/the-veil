@@ -5,7 +5,7 @@ import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
 import { UP, gets } from '../anim/floor.js';
 import { SLIP, along, lostTo, slipOf } from './slip.js';
 import { outline } from '../game/outline.js';
-import { BARE, MOST, WEARY, covered, guardOf, ironOf, sameWear } from '../data/wear.js';
+import { BARE, MOST, WEARY, covered, guardOf, ironOf, metalOf, sameWear } from '../data/wear.js';
 import { forged } from '../anim/assets.js';
 import { ITEMS } from '../data/items.js';
 import { Manner } from '../game/manner.js';
@@ -13,7 +13,7 @@ import { lip } from '../world/brink.js';
 import { SUBTREE } from '../anim/skeleton.js';
 
 const CUP = 1.5;                             // what he drinks gives back so much more out of the gold cup (game/maze.js)
-const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet', 'cap', 'skull', 'barbute', 'salade', 'armet', 'mask']);
+const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet', 'cap', 'skull', 'barbute', 'salade', 'armet', 'mask', 'mask_black']);
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.
@@ -81,7 +81,7 @@ export class Player {
   // The iron he has on, over his clothes. Under a hood nobody sees what is on his head.
   straps() {
     const { body: b, look, ctx } = this, { assets, relics } = ctx; if (!b?.straps) return; const hood = covered(look), l = [...ironOf(look), ...(relics?.iron || []).filter((n) => !hood || !ONHEAD.has(n))];
-    if (l.length && b.mesh && !forged(b.weapons, l)) { assets?.gear?.(l).then(() => { if (this.body === b) this.straps(); }, () => {}); return; } b.straps(l);
+    if (l.length && b.mesh && !forged(b.weapons, l)) { assets?.gear?.(l).then(() => { if (this.body === b) this.straps(); }, () => {}); return; } b.straps(l); b.plates?.(...metalOf(look));
   }
   // What he should have on goes on his body: now, or when it arrives. One that got lost is asked for again in the next place.
   dons() {

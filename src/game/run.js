@@ -2,7 +2,7 @@ import { blank, seedOf, whoOf } from '../data/daily.js';
 import { makeRng, hash } from '../core/rng.js';
 import { clamp, lerp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES, LANDS } from '../data/biomes.js';
-import { GEAR, ON, somebody } from '../data/wear.js';
+import { GEAR, ON, somebody, somebodyElse } from '../data/wear.js';
 import { DEATH, REMAINS, ENDING, PARTY } from '../data/texts.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
@@ -222,7 +222,7 @@ export class Run {
   // He is that one, from his first breath on. Nothing of it is left when he dies.
   becomes(id, sworn = [], graces = []) {
     this.graces.takes(graces); this.oaths.swears(sworn);
-    const { ctx } = this, { growth, hero, relics, magic, profile } = ctx; growth.who = SURVIVORS[id]?.gives || SURVIVORS[id]?.arm ? id : null; growth.bears(this.day || this.tried ? {} : ranks(profile, growth.who || FIRST)); this.boons.luck = Math.max(this.boons.luck, growth.m.luck); hero.light = relics.maxLight; this.marks.packs(); this.marks.betters();
+    const { ctx } = this, { growth, hero, relics, magic, profile } = ctx; growth.who = SURVIVORS[id]?.gives || SURVIVORS[id]?.arm ? id : null; growth.bears(this.day || this.tried ? {} : ranks(profile, growth.who || FIRST)); this.boons.luck = Math.max(this.boons.luck, growth.m.luck); hero.light = relics.maxLight; const { self } = growth; if (self.look) { hero.look = somebodyElse(hero.look, id, self.look); if (hero.body) hero.dons(); } this.marks.packs(); this.marks.betters(); for (const k of self.knows || []) magic.learn(k);
     if (growth.self.spell) { const r = makeRng(hash(this.seed, 89, this.salt || 0)), all = Object.keys(SPELLS), had = all.filter((k) => profile?.knows('spells.' + k)); magic.learn(r.pick(had.length ? had : all)); ctx.mind.rests(); }
     if (growth.stigma('second')) { const r = makeRng(hash(this.seed, 97, this.salt || 0)), free = Object.keys(SPELLS).filter((k) => !magic.knows(k)), had = free.filter((k) => profile?.knows('spells.' + k)); magic.learn(r.pick(had.length ? had : free)); ctx.mind.rests(); }
     this.graces.gives(); this.door.his = his(this); this.door.theirs = theirs(this);
