@@ -1,5 +1,6 @@
 import { DEAD_ARMS } from '../actors/enemy.js';
 import { ALONE } from '../data/crowd.js';
+import { far, wantsOf } from '../data/wants.js';
 import { PARTY } from '../data/texts.js';
 import { SPELLS } from '../data/spells.js';
 import { STAYS, WORKS } from '../game/works.js';
@@ -10,11 +11,11 @@ import { Show } from './show.js';
 import { DELAY, F, PHASES, Packet, Strings, headOf, idAt, turnAt } from './strings.js';
 
 // Two or three of them in the same place, each on his own phone. There is no master of the game: each phone moves its own man, exactly as when he is alone,
-// and each of the dead is moved by one phone only, that of whoever is nearest. Whoever strikes one of them takes it from the others in the same instant:
+// and each of the dead is moved by one phone only, that of whoever it wants (data/wants.js), or of whoever is nearest while it wants nobody. Whoever strikes one of them takes it from the others in the same instant:
 // a blade never waits for the network. The others see it a tenth of a second later (strings.js).
 //   leads     the phone of the first of them who is there also decides who comes, when they are hunted, and which place is next
 //   epoch     which place of which life a word is about. What is said of a place one has not reached yet waits for him at the door
-const EVERY = 1 / 20, AWAY = 3.5, LOST = 3, NEARER = 1.5, KEEPS = 1;      // seconds between two packets; without a word from him: he is somewhere else; without a word from who moves it; metres; seconds before it changes hands again
+const EVERY = 1 / 20, AWAY = 3.5, LOST = 3, NEARER = 1.5, KEEPS = 1, MINDS = 3;      // seconds between two packets; without a word from him: he is somewhere else; without a word from who moves it; metres; seconds before it changes hands again, and before it changes its mind
 const RAISE = { near: 1.3, time: 2.5, light: 0.35, cost: 0.2, least: 0.12 };      // how one of them gets the other back on his feet: how close, how long, with how much light, of which this much is his own
 const WAITS = 2.6, SHARE = 0.5, WIDE = 0.62;                                     // metres round an exit where one waits; what a death gives to those who only watched; how close two of them can stand
 const MORE = 0.4;                                                                // for each one more of them: how many more dead (what each of them gains: data/crowd.js)
@@ -107,7 +108,7 @@ export class Net {
   give(e, seat, turn) { e.turn = turn; e.owner = seat; e.since = this.now; if (seat === this.seat) this.take(e); else this.tie(e); }
   // It is ours: its own muscles, its own will. mind: what it was thinking, when whoever gives it has said so.
   take(e, mind = e.mind) {
-    if (!e.strings) return; const lies = e.body.untie(), b = e.brain; e.strings = null; e.owner = this.seat; e.since = this.now; e.noticedAt = e.now; e.spin = e.mx = e.mz = e.kx = e.kz = 0; e.clipNow = null; e.settles = true; e.crawling = false;
+    if (!e.strings) return; const lies = e.body.untie(), b = e.brain; e.strings = null; e.owner = this.seat; e.since = this.now; e.noticedAt = e.now; e.spin = e.mx = e.mz = e.kx = e.kz = 0; e.clipNow = null; e.settles = true; e.crawling = false; e.astray = 0;
     if (mind) { for (const k in mind) if (k !== 'state' && k !== 't' && k in b && typeof b[k] !== 'function') { try { b[k] = mind[k]; } catch { /* only read */ } } } if (e.missing) { if (e.weapon && !e.hasR) e.weapon = null; b.maimed(); }
     if (lies && !e.lying && !e.asleep) { e.body.topple(); e.hold = 0.75; if (e.legs < 2) e.crawling = true; else e.felled = true; }
   }
@@ -120,13 +121,22 @@ export class Net {
   note(e, mind) { e.mind = mind; }
   on_mind({ n, s }, a) { const e = this.find(n); if (e?.strings && e.owner === a.seat) this.note(e, s); }
   mindOf(e) { const s = SMALL(e.brain); delete s.state; delete s.t; return s; }
-  // Each of them goes to whoever is clearly nearer.
+  // Who has struck it last.
+  sore(e, seat) { e.sorest = seat; e.soreAt = this.now; }
+  // Does it choose? Not one that has seen nobody, nor one that has no eyes, nor one that is after somebody else than them: those are moved by whoever is nearest.
+  chooses(e) { return e.aware && !e.asleep && e.hasHead !== false && !e.quarry && !e.def.friend && !e.def.trails; }
+  // Each of them goes to whoever it clearly wants more.
   share() {
-    const { hero, enemies } = this.ctx, L = this.there.filter((a) => a.alive);
+    const { hero, enemies, kit, world, director, ui } = this.ctx, L = this.there.filter((a) => a.alive), up = hero.alive && !this.ctx.run.waking, on = {};
+    const me = { seat: this.seat, x: hero.x, z: hero.z, yaw: hero.yaw, light: hero.light, busy: busy(hero, this.game, ui), hidden: hidden(hero, director) }, all = up ? [me, ...L] : L;
+    for (const e of enemies) if (e.alive && e.aware) on[e.owner] = (on[e.owner] || 0) + 1;
     for (const e of enemies) {
       if (!e.alive) continue; if (e.strings) { if (this.now - e.heard > LOST && this.leads) this.claim(e); continue; }
-      if (e.sworn !== null || e.against || !L.length || e.blow || e.act || e.hold > 0 || e.fright > 0 || e.doom > 0 || e.dark > 0.3 || e.rising || e.body.tumble || this.now - e.since < KEEPS) continue;
-      let to = null, bd = hero.alive && !this.ctx.run.waking ? Math.hypot(e.x - hero.x, e.z - hero.z) - NEARER : 1e9; for (const a of L) { const d = Math.hypot(e.x - a.x, e.z - a.z); if (d < bd) { bd = d; to = a; } } if (!to) continue;
+      const thinks = this.chooses(e), stays = up && thinks && !me.hidden && e.turn > 0 ? MINDS : KEEPS;
+      if (e.sworn !== null || e.against || !L.length || e.blow || e.act || e.hold > 0 || e.fright > 0 || e.doom > 0 || e.dark > 0.3 || e.rising || e.body.tumble || this.now - e.since < stays) continue;
+      const k = thinks && wantsOf(e.type, !!e.spawn.pack), cost = (p) => (k ? far(k, e, p, { sees: kit.lineOfSight(e.x, e.z, p.x, p.z, world) !== false, others: all.filter((o) => o !== p), sore: e.sorest === p.seat ? this.now - e.soreAt : Infinity, on: (on[p.seat] || 0) - (p === me ? 1 : 0) }) : Math.hypot(e.x - p.x, e.z - p.z));
+      let to = null, bd = up ? cost(me) - NEARER : 1e9; for (const a of L) { const d = cost(a); if (d < bd) { bd = d; to = a; } } if (!to) continue;
+      if (e.aware) { on[this.seat]--; on[to.seat] = (on[to.seat] || 0) + 1; }
       const u = e.turn + 1; this.say('yours', { n: e.nid, to: to.seat, u, s: { hp: e.hp / e.more, aware: e.aware, asleep: e.asleep, lying: e.lying, poise: e.poiseLeft, mind: this.mindOf(e) } }); this.give(e, to.seat, u);
     }
   }
@@ -150,12 +160,12 @@ export class Net {
   mine(who) { const h = this.ctx.hero; return who === h || who?.echoOf === h; }
   // Our blade in one of them, a blow in our own flesh: the others see and hear it.
   hit({ attacker, target, contact: c, result: r }) {
-    if (this.hearing || !r || r.kind === 'none' || r.kind === 'dodge') return; const me = target === this.ctx.hero; if (!me && (!this.mine(attacker) || !target.nid)) return;
+    if (this.hearing || !r || r.kind === 'none' || r.kind === 'dodge') return; const me = target === this.ctx.hero; if (!me && (!this.mine(attacker) || !target.nid)) return; if (!me) this.sore(target, this.seat);
     this.say('hit', { n: me ? -1 : target.nid, s: c.seg, g: c.edge, p: xyz(c.point), v: xyz(c.vel), r: brief(r) });
   }
   told(f) { this.hearing = true; try { f(); } finally { this.hearing = false; } }
   on_hit({ n, s, g, p, v, r }, a) {
-    const target = n === -1 ? a : this.find(n); if (!target?.body) return; const vel = of3(v), result = { sever: -1, stop: 0.05, dmg: 0, bite: 0, power: 1, ...r }, contact = { target, seg: s, edge: g, point: of3(p), vel, speed: Math.hypot(...v) }; if (target !== a) target.lastBy = a;
+    const target = n === -1 ? a : this.find(n); if (!target?.body) return; const vel = of3(v), result = { sever: -1, stop: 0.05, dmg: 0, bite: 0, power: 1, ...r }, contact = { target, seg: s, edge: g, point: of3(p), vel, speed: Math.hypot(...v) }; if (target !== a) { target.lastBy = a; this.sore(target, a.seat); }
     if (target.husk) { const l = Math.hypot(...v) || 1; target.topples({ x: v[0] / l, y: v[1] / l, z: v[2] / l }, result.power, contact.point); }
     target.body.flash?.(); if (target.body.gore && s >= 0) target.body.gore[s] = Math.min(1, target.body.gore[s] + 0.25 + result.dmg * 0.35 + result.bite * 0.5); this.told(() => this.ctx.bus.emit('hit', { attacker: a, target, contact, result }));
   }
@@ -317,7 +327,7 @@ export class Net {
   mirror() { const h = this.ctx.hero, m = { look: h.look, weapon: h.snapped ? null : h.weapon, second: h.second || null, arm: +(1 - (this.ctx.mind?.top ?? 1)).toFixed(2) }, key = JSON.stringify(m); if (key === this.dress || !h.body) return; this.dress = key; this.say('me', m); }
   tell() {
     const { hero, enemies, run } = this.ctx, k = this.packet, n = ++this.tick; if (!hero.body) return; k.begin(this.seat, this.epoch, this.now * 1000);
-    k.add({ id: 60000 + this.seat, turn: 0, x: hero.x, z: hero.z, yaw: hero.yaw, hp: Math.max(0, hero.light), eyes: 0, flags: code(hero.phase) | (hero.alive ? 0 : F.dead) | (run.waking || run.state !== 'place' && run.state !== 'over' && hero.alive ? F.waking : 0) | (hero.body.sheath?.away ? F.away : 0) | (hero.body.lies ? F.lying : 0) | (hero.iframe ? F.safe : 0) }, hero.body);
+    k.add({ id: 60000 + this.seat, turn: 0, x: hero.x, z: hero.z, yaw: hero.yaw, hp: Math.max(0, hero.light), eyes: 0, flags: code(hero.phase) | (hero.alive ? 0 : F.dead) | (run.waking || run.state !== 'place' && run.state !== 'over' && hero.alive ? F.waking : 0) | (hero.body.sheath?.away ? F.away : 0) | (hero.body.lies ? F.lying : 0) | (hero.iframe ? F.safe : 0) | (busy(hero, this.game, this.ctx.ui) ? F.busy : 0) | (hidden(hero, this.ctx.director) ? F.hidden : 0) }, hero.body);
     for (const e of enemies) {
       if (!e.alive || e.strings || !e.body.ready || !(e.aware ? n % 4 : (n + e.nid) % 6 === 0)) continue; if (!k.room) { this.show(k.done()); k.begin(this.seat, this.epoch, this.now * 1000); }
       k.add({ id: e.nid, turn: e.turn, x: e.x, z: e.z, yaw: e.yaw, hp: e.hp, eyes: e.eyes, flags: code(e.phase) | (e.guard ? F.guard : 0) | (e.ward ? F.ward : 0) | (e.low ? F.low : 0) | (e.opened > 0 ? F.open : 0) | (e.aware ? F.aware : 0) | (e.asleep ? F.asleep : 0) | (e.lying ? F.lying : 0) }, e.body);
@@ -326,3 +336,5 @@ export class Net {
   }
 }
 const code = (p) => Math.max(0, PHASES.indexOf(p === 'cast' || p === 'use' ? 'free' : p));
+// What the dead see of him, wherever they are: his hands are not on his sword; he is not there any more.
+const busy = (h, game, ui) => h.phase === 'use' || h.phase === 'cast' || !!(game.paused || ui.held), hidden = (h, d) => h.unseen > 0 || !!d.hid;
