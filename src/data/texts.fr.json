@@ -6767,6 +6767,10 @@
         "name": "Marchand itinérant",
         "line": "Un vieil homme vend et achète, assis derrière un drap posé au sol."
       },
+      "chevalier_brule": {
+        "name": "Le chevalier brûlé",
+        "line": "Il vend des os noirs, sans un mot, puis se dissipe."
+      },
       "dame": {
         "name": "La Dame blanche",
         "line": "Une femme blanche se penche sur ceux qui dorment, puis disparaît."

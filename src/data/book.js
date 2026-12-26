@@ -21,7 +21,7 @@ import { LEAVES, artOf } from './leaves.js';
 
 const { BOOK } = T, scenes = Object.keys(T.BOOK.places);
 // Who is met on the road and has no entry in meets.js.
-const ROAD = ['marchand', 'dame', 'chien', 'malthaus', ...Object.keys(SIGNS).filter((k) => !SIGNS[k].needs)];
+const ROAD = ['marchand', 'chevalier_brule', 'dame', 'chien', 'malthaus', ...Object.keys(SIGNS).filter((k) => !SIGNS[k].needs)];
 const FOES = [...Object.keys(ENEMIES).filter((k) => !ENEMIES[k].beast), 'assise'], BEASTS = Object.keys(ENEMIES).filter((k) => ENEMIES[k].beast), BOSSES = ['chevalier', 'precedent', 'dueliste', 'noble', 'gardienne'];
 
 const list = (id, ids, words, more) => ids.map((k) => ({ key: `${id}.${k}`, id: k, get T() { return words(k); }, ...more?.(k) }));

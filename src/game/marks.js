@@ -142,7 +142,7 @@ export class Marks {
   // What is on a black page: the same for everybody who bends over it, and never something he already knows. seed: where it lies.
   written(m, seed) { m.page = { all: makeRng(hash(seed, 613)).shuffle(Object.keys(SPELLS)), tries: 0, spent: false }; return m; }
   sign(m) { return m.page.all.find((id) => !this.ctx.magic.knows(id)) || m.page.all[0]; }
-  *trader(m) { yield* this.run.trader.deals(m); }
+  *trader(m) { yield* (m.by || this.run.trader).deals(m); }
   *casket(m) { yield* this.run.casket.opens(m); }
   *heap(m) { yield* this.run.heap.takes(m); }
   *leaf(m) { yield* this.run.leaves.takes(m); }

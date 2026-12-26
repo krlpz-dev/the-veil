@@ -167,7 +167,15 @@ test('somebody sells to both of them: what one buys the other cannot, and who st
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee', kind: 'feu' } }), [a, b] = h.all, sells = 'const r = T.game.run.trader; '; try {
     await all(h, 'T.game.run.trader.sure = true'); await begin(h); await inside(h); const shelf = await all(h, sells + 'return [r.here, r.shelf.map((t) => t.id), T.ctx.build.marks.trader]'); assert.equal(shelf[0][0], true, 'he is there'); assert.deepEqual(shelf[0], shelf[1], 'the same for both, at the same place');
     await all(h, 'T.ctx.things.earn(60)'); const i = await a.do(sells + 'const w = r.wares[0]; if (r.buys(w.i) !== "yes") throw new Error("he does not sell"); return w.i'); await h.run(0.6); assert.equal(await b.do(sells + `return r.buys(${i})`), 'gone'); assert.equal(await b.do('return T.ctx.things.coins'), 60); assert.ok(!(await b.do(sells + 'return r.wares.map((w) => w.i)')).includes(i));
-    await b.do(sells + 'r.flees()'); await h.run(1.6); for (const r of await all(h, sells + 'return [r.here, r.gone, T.ctx.stage.lights.dark, T.game.run.plan.steps.flat().some((n) => n.trader)]')) assert.deepEqual(r, [false, true, 0, false]); await errors(h);
+    await b.do(sells + 'r.flees()'); await h.run(1.6); for (const r of await all(h, sells + 'return [r.here, r.gone, T.ctx.stage.lights.dark, T.game.run.plan.steps.flat().some((n) => n.trader === true)]')) assert.deepEqual(r, [false, true, 0, false]); await errors(h);
+  } finally { await h.close(); }
+});
+
+test('the burnt knight sits there for both of them, and when one has struck him, or looked, he is gone for the other one too', async () => {
+  const h = await phones(2, { idle: true, start: { step: 6, weapon: 'epee', kind: 'solitude' } }), [a, b] = h.all, sells = 'const r = T.game.run.dealer; '; try {
+    await all(h, 'T.game.run.dealer.sure = true'); await begin(h); await inside(h); const shelf = await all(h, sells + 'return [r.here, r.shelf.map((t) => t.id)]'); assert.equal(shelf[0][0], true, 'he is there'); assert.deepEqual(shelf[0], shelf[1]);
+    await all(h, 'T.ctx.things.earn(90)'); const i = await a.do(sells + 'const w = r.wares[0]; if (r.buys(w.i) !== "yes") throw new Error("he does not sell"); return w.i'); await h.run(0.6); assert.equal(await b.do(sells + `return r.buys(${i})`), 'gone');
+    await b.do(sells + 'r.flees()'); await h.run(2.2); for (const r of await all(h, sells + 'return [r.here, r.gone, T.game.run.trader.gone]')) assert.deepEqual(r, [false, true, false]); await errors(h);
   } finally { await h.close(); }
 });
 

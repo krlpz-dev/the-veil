@@ -2,6 +2,7 @@
 //   marks.trader   { x, z, yaw, side, pack, cloth, candle, light, from, to }
 //     x, z, yaw    where he sits, and where he looks: towards the way, and towards whoever watches
 //     side         +1 or -1, from him to the way      pack, cloth, candle: his load, that stands behind him; what lies in front of him; his light
+//     who          somebody else than the old man (src/data/dealer.js): nothing stands behind that one
 //     light        which light of the place is his candle      from, to: the solids that go when he goes
 import { nearestOnPath } from './geom.js';
 import { shape } from './shapes.js';
@@ -12,19 +13,19 @@ const BODY = 0.32, LOAD = 0.3, WARES = 0.42, CLOTH = 0.6, DOOR = 7, OUT = 3.4, W
 const r2 = (v) => Math.round(v * 1000) / 1000, at2 = (p) => ({ x: r2(p.x), z: r2(p.z) });
 
 export function trader(d) {
-  const { marks } = d, from = d.solids.length, shut = []; d.flood(0.4); const { near } = d; let best = null, swept = false;
+  const { marks } = d, who = d.node.trader === true ? undefined : d.node.trader, from = d.solids.length, shut = []; d.flood(0.4); const { near } = d; let best = null, swept = false;
   const looks = (ways) => { for (const tight of ways) { for (const l of d.lanes) best = seat(d, l, tight, best, shut); if (best) return; } };
   for (let n = 0; n < 6; n++) {
     best = null; swept = false; looks([1, 0.75, 0.5, 0.3]);
     if (!best) { const all = d.props; d.props = all.filter((p) => !little(p)); looks([0.5, 0.2]); d.props = all; swept = !!best; }              // no room is left beside the way: he sits down where only grass and pebbles are, and pushes them aside
     if (!best) return null; const { pack, cloth, side } = best, r = Math.min(WARES, off(d, cloth) - WAY); d.solids.length = from;
-    d.solids.push({ type: 'circle', ...at2(best), r: BODY, h: 1.2, cast: 0.24 }, { type: 'circle', ...at2(pack), r: LOAD, h: 1.45, cast: 0.3 });      // lower than what villagers strike
+    d.solids.push({ type: 'circle', ...at2(best), r: BODY, h: 1.2, cast: 0.24 }, ...(who ? [] : [{ type: 'circle', ...at2(pack), r: LOAD, h: 1.45, cast: 0.3 }]));      // lower than what villagers strike
     if (r > 0.12) d.solids.push({ type: 'circle', ...at2(cloth), r: r2(r), h: 0.1, cast: 0 });                                              // nobody walks over what he sells, unless the way is that narrow
     d.flood(0.4); const open = SPOTS.some(([a, b]) => d.reached(cloth.x + side * a, cloth.z + b) && d.gap(cloth.x + side * a, cloth.z + b) > 0.28); d.near = near; if (open) break; shut.push(best);         // he has closed the only way to his own cloth, or nobody could kneel there: somewhere else
   }
   const { x, z, yaw, side, pack, cloth } = best, candle = { x: x + side * 0.6, z: z - 0.3 }; if (swept) for (const [q, m] of [[best, 0.45], [pack, 0.4], [cloth, 0.75]]) sweeps(d, q, m);
   d.light('candles', candle.x, candle.z, { y: 0.5, radius: 4.4, intensity: 1.15 }); d.reserve(x, z, 0.9); d.reserve(cloth.x, cloth.z, 0.85);
-  return (marks.trader = { ...at2(best), yaw: r2(yaw), side, pack: at2(pack), cloth: at2(cloth), candle: at2(candle), light: d.lights.length - 1, from, to: d.solids.length });
+  return (marks.trader = { ...(who && { who }), ...at2(best), yaw: r2(yaw), side, pack: at2(pack), cloth: at2(cloth), candle: at2(candle), light: d.lights.length - 1, from, to: d.solids.length });
 }
 // How far from the nearest way.
 const off = (d, p) => Math.min(...d.lanes.map((l) => nearestOnPath(p.x, p.z, l, _v).d)), _v = {};

@@ -49,6 +49,7 @@ SHEETS = {
     'people': (4, 3, ['kneel_a', 'kneel_b', 'kneel_c', 'kneel_d', 'stand_a', 'stand_b', 'stand_c', 'stand_d', 'sit_a', 'grave_man', 'grave_burst', 'table_long']),
     'start': (4, 3, ['chest', 'chest_open', 'barrel_open', 'bag', 'beams', 'hearth', 'trapdoor', 'wall_burnt', 'cave', 'blankets', 'mule', 'ash_heap']),
     'trader': (3, 1, ['trader_pack', 'trader_wares', 'trader_sign']),
+    'dealer': (1, 1, ['dealer_wares']),                                        # the cloth of the old man, singed, and the bones of the bag (env_dealer.py)
     'hands': (3, 1, ['hand_ring', 'hand_open', 'hand_shut']),
     'cellar': (1, 1, ['cellar']),
     'cellar_open': (1, 1, ['cellar_open']),
@@ -225,6 +226,7 @@ ITEMS = {
     # who follows behind, and sells what he finds there: what he bears, what he has laid down, and what he hangs where he has passed
     'trader_pack': dict(w=1.0, a=(.5, .93), m='wood', lum=.24, sat=.6, cut=1, like='lectern', h=1.9, solid=.34, cast=.3, set=['foret', 'ruines', 'cour']),
     'trader_wares': dict(w=1.75, a=(.5, .52), m='cloth', lum=.36, sat=.85, cut=1, like='bones', h=.2, flat=True, set=['foret', 'ruines', 'cour']),
+    'dealer_wares': dict(w=1.75, a=(.5, .52), m='cloth', lum=.36, sat=.7, cut=1, like='bones', h=.2, flat=True, set=['foret', 'ruines', 'cour']),
     'trader_sign': dict(w=.88, a=(.52, .95), m='wood', lum=.25, sat=.6, cut=1, keep=.3, like='lantern_post', h=1.9, solid=.1, cast=.08, set=['foret', 'ruines', 'cour']),
 
     # those one meets beside the way (src/data/meets.js): a hand that comes out of the mud, a cellar that somebody holds shut. The hands are cut twice as large as they stand there: one has to see what they hold

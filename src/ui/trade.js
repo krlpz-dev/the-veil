@@ -16,26 +16,27 @@ import { Word } from './word.js';
 //
 //   await ui.trade({ says, wares, his, coins, can, buy, sell })
 //     says            what he says when one kneels down, or nothing
+//     art             whose painting it is (scenes.json), the old man's if nobody says so. his: null: this one buys nothing, there is only one side to his cloth, and he never says a word
 //     wares           [{ t, i, cost }]     his   [{ place, t, gives }]     coins   what is in the purse.  All three are read again each time
 //     can(i), buy(i)  'yes', 'short': not enough coins, 'full': no room for it, 'gone': somebody else was quicker
 //     sell(place)     how much he gave. 0: he did not
 //   el.onsold(i)      one of the others has just bought it.   el.onfled()   he is not there any more
 const HERE = { buy: [[0.31, 0.706, 0.094], [0.678, 0.704, 0.094], [0.262, 0.832, 0.104], [0.73, 0.834, 0.104]], sell: [0.708, 0.834] };      // where on the painting, and how large: in heights of it. What one could leave him: two rows
 const FLAT = 1.3, ROW = [104, 112];                                           // on a phone that lies on its side: how much taller than the screen the painting is; beside it, what he sells in one row, or in two: how high the first one is, and from one to the next, css px
-const HAND = [0.47, 0.6], LINE = 0.632, NEAR = 0.8;                          // where coins go, and where they come from; how high his words are; how near the cloth is (scene.js)
+const HAND = { pedlar: [0.47, 0.6], burnt: [0.655, 0.535] }, LINE = 0.632, NEAR = 0.8;                          // where coins go, and where they come from; how high his words are; how near the cloth is (scene.js)
 const COMES = 1.6, GOES = 0.4, LAID = 0.75, EACH = 0.11, FALLS = 0.24, STAYS = 3.6, FLIES = 0.4, COINS = 0.46, STEP = 0.055, MOST = 10;      // seconds; coins one can see
 const LARGE = { weapon: 1.24, gear: 1.06, relic: 0.8, bone: 0.8 };                  // next to one another a needle is not as long as a sword
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), out = (t) => 1 - (1 - t) ** 3, ease = (t) => t * t * (3 - 2 * t), make = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
 
 export async function trade(ui, page) {
-  const { clock, texts, audio, who } = ui, T = texts.TRADER, el = ui.open('trade', 'black'), scene = new Scene(ui, 'pedlar'), prints = new Prints(ui.base + 'ui/'), cloth = make('div', 'at all'), bar = make('div', 'bar');
+  const { clock, texts, audio, who } = ui, T = texts.TRADER, el = ui.open('trade', 'black'), art = page.art || 'pedlar', deaf = !page.his, hand = HAND[art], scene = new Scene(ui, art), prints = new Prints(ui.base + 'ui/'), cloth = make('div', 'at all'), bar = make('div', 'bar');
   let over = false, answer, bag = null, mode = 'buy', lie = [], near = null, said = null, t = 0, acc = 1, down = 0, glance = 7; const done = new Promise((ok) => { answer = ok; }), air = [];
   el.quiet = () => true; el.onclose = () => { over = true; scene.leaves(); ui.hangs(false); answer(null); }; await Promise.all([scene.load(), prints.load(), ui.fonts, ui.letters]); if (over) return done;
 
   // ---- what is always there
-  const mid = make('div', 'sum3'), sum = make('div', 'coins'), words = ['buy', 'sell'].map((m) => { const b = make('button', 'mode'), w = new Word(T[m], { face: 'small', size: 36, seed: m.length + 2, worn: 0.2 }); b.type = 'button'; b.setAttribute('aria-label', T[m]); b.append(w.el); b.set = (lit = false) => { b.classList.toggle('on', m === mode); w.set(1, lit ? 1.7 : m === mode ? 1.35 : 0.72); }; b.onlit = b.set; ui.tap(b, () => turn(m), { after: 0.3 }); return b; });
+  const mid = make('div', 'sum3'), sum = make('div', 'coins'), words = (deaf ? [] : ['buy', 'sell']).map((m) => { const b = make('button', 'mode'), w = new Word(T[m], { face: 'small', size: 36, seed: m.length + 2, worn: 0.2 }); b.type = 'button'; b.setAttribute('aria-label', T[m]); b.append(w.el); b.set = (lit = false) => { b.classList.toggle('on', m === mode); w.set(1, lit ? 1.7 : m === mode ? 1.35 : 0.72); }; b.onlit = b.set; ui.tap(b, () => turn(m), { after: 0.3 }); return b; });
   const x = cross(), stop = make('button', 'icon'); x.set(0.95); stop.type = 'button'; stop.setAttribute('aria-label', texts.PACK.close); stop.style.cssText = 'right:calc(6px + var(--r));top:calc(8px + var(--t))'; stop.append(x.canvas); stop.onlit = (on) => x.set(on ? 1.6 : 0.95); ui.tap(stop, () => leave(), { after: 0.3 });
-  bar.append(words[0], mid, words[1]); el.append(scene.canvas, cloth, bar, stop); let shown = page.coins, kick = 0, kv = 0, open = 0, lit = 0;
+  bar.append(...(deaf ? [mid] : [words[0], mid, words[1]])); el.append(scene.canvas, cloth, bar, stop); let shown = page.coins, kick = 0, kv = 0, open = 0, lit = 0;
   const fit = () => { scene.fit({ over: FLAT, side: true }); bag = purse(ui, Math.round(clamp(ui.vh * 0.056, 40, 58) / grid.dot)); mid.replaceChildren(bag.sheet.canvas, sum); bag.load.then(() => { bag.was = ''; }); };
   fit(); bar.style.opacity = stop.style.opacity = 0; words.forEach((b) => b.set());
 
@@ -57,7 +58,7 @@ export async function trade(ui, page) {
       const [px, py, high, fix] = where[k], n = Math.round((high * (LARGE[o.t.kind] || 0.95) * scene.tall) / grid.dot), low = Math.min(n, Math.round((high * scene.tall) / grid.dot)) * grid.dot, l = new Loose(cloth, { s: prints.icon(o.t, n), x: 0, y: 0 }), b = make('button', 'ware'), c = cost(o.cost ?? o.gives), q = { o, l, b, c, x: px, y: py, fix, n, age: -late - k * EACH, lit: 0, seen: false };
       b.type = 'button'; b.setAttribute('aria-label', `${wordsOf(texts, o.t).name}, ${o.cost ?? o.gives}`); b.style.width = `${Math.max(n * grid.dot + 8, 72)}px`; b.style.height = `${(n * grid.dot + low) / 2 + 28}px`; b.append(nails(ui, o.t, { word: false }).el, c); b.onlit = (on) => { q.lit = on ? 1 : 0; }; ui.tap(b, () => looks(q), { sound: null }); cloth.append(b); l.sheet.canvas.style.visibility = 'hidden'; b.style.opacity = 0; return q;
     });
-    dear(); says(lie.length ? '' : mode === 'buy' ? T.empty : T.none, 0.2, 0);
+    dear(); says(lie.length || deaf ? '' : mode === 'buy' ? T.empty : T.none, 0.2, 0);
   }
   let spots = null; const drops = (q) => { q.l.remove(); q.b.remove(); }, dear = () => { for (const q of lie) q.c.classList.toggle('dear', mode === 'buy' && q.o.cost > page.coins); };
   // One line of his, over his knees. stays: seconds, 0 as long as nothing else is said.
@@ -65,7 +66,7 @@ export async function trade(ui, page) {
     const old = said; said = null; if (old) clock.run(0.2, (k) => old.fade(k)).then(() => old.el.remove()); if (!text) return; const s = (said = new Say(text, 'gothic his')); el.append(s.el); s.el.style.top = `${ui.flat ? (stays ? 18 : ui.vh * 0.4) : scene.at(0.5, stays ? LINE : 0.76, NEAR).y}px`;
     clock.run(0.55, (k) => s.set(k), { delay: late }); if (stays) clock.run(0.7, (k) => s.fade(k), { delay: late + stays }).then(() => { s.el.remove(); if (said === s) said = null; });
   }
-  function turn(m) { if (over || near || m === mode) return; mode = m; words.forEach((b) => b.set()); scene.rush = 0.35; glance = 4; down = 0.9; audio?.stuff?.('cloth', { dur: 0.3, gain: 0.32, rate: 0.9 }); lays(0.05); }
+  function turn(m) { if (deaf || over || near || m === mode) return; mode = m; words.forEach((b) => b.set()); scene.rush = 0.35; glance = 4; down = 0.9; audio?.stuff?.('cloth', { dur: 0.3, gain: 0.32, rate: 0.9 }); lays(0.05); }
 
   // ---- from close
   async function looks(q) {
@@ -77,12 +78,12 @@ export async function trade(ui, page) {
   const leaves = async (q) => { const { c } = near; lie = lie.filter((p) => p !== q); await c.shut(true); q.b.remove(); };
   async function pays(q) {
     const how = page.buy(q.o.i), { c } = near; if (how !== 'yes') { ui.buzz([6, 40, 6]); if (how === 'gone') { c.shut(); removes(q); } else c.tell(how === 'short' ? T.short : ui.who?.sworn?.(q.o.t || q.o.thing) || T.full, true); return; }
-    ui.buzz(10); const n = q.o.cost; await leaves(q); dear(); ui.hangs(true); throws(n, () => middle(), () => scene.at(...HAND, NEAR), -1); down = 1.4; glance = 6; scene.rush = 0.5;
-    air.push({ l: q.l, t: 0, dur: FLIES, from: spot(q), to: () => ({ x: ui.bag.x, y: ui.bag.y }), size: Math.min(0.4, 34 / (q.n * grid.dot)), end: () => { ui.bags(1); handled(ui, q.o.t); ui.buzz(12); clock.run(0.75, () => {}).then(() => { if (!over && !air.some((a) => a.bag)) ui.hangs(false); }); if (!lie.length) says(T.empty, 0.2, 0); }, bag: true });
+    ui.buzz(10); const n = q.o.cost; await leaves(q); dear(); ui.hangs(true); throws(n, () => middle(), () => scene.at(...hand, NEAR), -1); down = 1.4; glance = 6; scene.rush = 0.5;
+    air.push({ l: q.l, t: 0, dur: FLIES, from: spot(q), to: () => ({ x: ui.bag.x, y: ui.bag.y }), size: Math.min(0.4, 34 / (q.n * grid.dot)), end: () => { ui.bags(1); handled(ui, q.o.t); ui.buzz(12); clock.run(0.75, () => {}).then(() => { if (!over && !air.some((a) => a.bag)) ui.hangs(false); }); if (!lie.length && !deaf) says(T.empty, 0.2, 0); }, bag: true });
   }
   async function gets(q) {
     const n = page.sell(q.o.place), { c } = near; if (!n) { ui.buzz([6, 40, 6]); c.shut(); return; } ui.buzz(10); await leaves(q); down = 1.4; glance = 6; scene.rush = 0.5;
-    air.push({ l: q.l, t: 0, dur: FLIES * 0.8, from: spot(q), to: () => scene.at(0.545, 0.60, NEAR), size: 0.42, end: () => { handled(ui, q.o.t, 0.7); throws(n, () => scene.at(...HAND, NEAR), () => middle(), 1); if (!lie.length) says(T.none, 0.2, 0); } });
+    air.push({ l: q.l, t: 0, dur: FLIES * 0.8, from: spot(q), to: () => scene.at(0.545, 0.60, NEAR), size: 0.42, end: () => { handled(ui, q.o.t, 0.7); throws(n, () => scene.at(...hand, NEAR), () => middle(), 1); if (!lie.length) says(T.none, 0.2, 0); } });
   }
   function removes(q) { lie = lie.filter((p) => p !== q); clock.run(0.2, (k) => { q.b.style.opacity = 1 - k; q.l.sheet.canvas.style.opacity = 1 - k; }).then(() => drops(q)); }
 

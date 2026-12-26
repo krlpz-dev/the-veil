@@ -29,6 +29,8 @@ export const nextView = (n, share) => n + Math.round((VIEW.from + (VIEW.most - V
 
 // Places that are an event by themselves: one of them in a life at most, and not again before ten others. land: in which country. under: how what lies below it is built. scene: src/world/scenes.<land>.js, with no kinds, so that it never comes otherwise. kind: what it becomes. leaves: how many ordinary places of that country have to come after it.
 // The place has node.rare = its name. Nothing else happens there: nobody hunts him, nothing opens, nobody follows him in (run.js).
+// The burnt knight who sells black bones (src/game/dealer.js): in how many of the lives in which he may come back he does, and between which places of the way.
+export const BURNS = { chance: 0.5, from: 5, to: 13 };
 export const EVENT = 0.4;                                                        // in how many of the lives one of them is on the way, however many of them there are. Two times out of three he does not get that far
 export const PLACES = {
   // name: { land, scene, kind }

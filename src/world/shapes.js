@@ -52,7 +52,7 @@ const MORE = {
   mule: { h: 0.6, solid: 0.55, cast: 0.2, w: 2.3, foot: 0.9 }, ash_heap: { h: 0.3, solid: 0, cast: 0, w: 1.7, foot: 0.65 },
   coffins: { h: 1.2, solid: 0.85, cast: 0.55, w: 2.3, foot: 0.95 }, trough: { h: 0.7, solid: 0.65, cast: 0.35, w: 1.9, foot: 0.8 }, scaffold: { h: 2, solid: 0.6, cast: 0.3, w: 1.9, foot: 0.85 }, firewood: { h: 0.6, solid: 0.42, cast: 0.25, w: 1.3, foot: 0.6 },
   // who follows behind, and sells what he finds there
-  trader_pack: { h: 1.9, solid: 0.34, cast: 0.3, w: 1, foot: 0.45 }, trader_wares: { h: 0.2, solid: 0, cast: 0, w: 1.75, foot: 0.7 }, trader_sign: { h: 1.9, solid: 0.1, cast: 0.08, w: 0.88, foot: 0.3 },
+  trader_pack: { h: 1.9, solid: 0.34, cast: 0.3, w: 1, foot: 0.45 }, trader_wares: { h: 0.2, solid: 0, cast: 0, w: 1.75, foot: 0.7 },  dealer_wares: { h: 0.2, solid: 0, cast: 0, w: 1.75, foot: 0.7 }, trader_sign: { h: 1.9, solid: 0.1, cast: 0.08, w: 0.88, foot: 0.3 },
   // where somebody has shut himself up
   cellar: { h: 2.5, solid: 0.9, cast: 0.7, w: 4.5, foot: 1.9, seg: [1.2, 0, 0.55] }, cellar_open: { h: 2.5, solid: 0.9, cast: 0.7, w: 4.5, foot: 1.9, seg: [1.2, 0, 0.55] },
   // a stone with somebody on it, under a cloth, or with the cloth only; the flat stone two of them have played on, with what they had put there, or not

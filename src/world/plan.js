@@ -15,8 +15,9 @@ import { below } from './donjon.js';
 import { ASKED, ENDS, GATES, QUESTS } from '../data/quests.js';
 import { SIGNS, shown } from '../data/signs.js';
 import { LIES, SHARE, WAITS, WHERE, LEAVES, has } from '../data/leaves.js';
+import { BURNT } from '../data/dealer.js';
 import { lies } from '../game/bodies.js';
-import { EVENT, FIRST as OPENS, FURTHER, PLACES, ROAD, SIGN, WALL, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
+import { BURNS, EVENT, FIRST as OPENS, FURTHER, PLACES, ROAD, SIGN, WALL, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
@@ -147,6 +148,13 @@ function leaf(steps, r, meta) {
   const free = (q) => LIES.includes(q.kind) && !q.meet && !q.trader && !q.precedent && !q.knight && !q.quest, l = steps.filter((s) => s[0].place >= WHERE[0] && s[0].place <= WHERE[1] && s.some(free)); if (l.length) for (const q of r.pick(l)) if (free(q)) q.leaf = true;
 }
 
+// The burnt knight who sells black bones (src/game/dealer.js): one in a life at most, and not in most of them. He sits where nobody else waits, one way leads to him, and nothing says so. always: for testers.
+function burns(steps, r, meta, always) {
+  const { chance, from, to } = BURNS, free = (n) => n.kind === 'solitude' && !(n.trader || n.meet || n.precedent || n.knight || n.rare || n.quest || n.sign || n.leaf);
+  if (always) { for (const n of steps.flat()) if (SITS[n.kind] && !n.precedent && !n.rare && !n.knight && !n.quest) n.trader = BURNT; return; }
+  if (!r.chance(chance) || !longAgo(meta, BURNT, 1)) return; const l = steps.slice(from - 1, to).flat().filter(free); if (l.length) r.pick(l).trader = BURNT;
+}
+
 // A place that is an event by itself (PLACES, src/data/seldom.js): one in a life at most, where there would have been a fight, and where nobody waits for him. Not among the first ones: he has to have become somebody. Nor so far that most of them never get there.
 const GROWN = 4, SEEN = 15, staged = (n, key) => Object.assign(n, { rare: key, kind: PLACES[key].kind, scene: PLACES[key].scene, odd: 0, budget: 0 });
 function rare(steps, r, meta) {
@@ -163,8 +171,8 @@ function rare(steps, r, meta) {
 const SOON = 2, begins = (key, early) => (early ? SOON : CROWD.includes(PLACES[key].kind) ? SOON + 2 : SOON + 1);
 
 // Returns { seed, depth, steps: [[node], [node, node], ...], start }: steps[i] = the places one may choose there. A node knows its exits: { side, next: kind, to: node id }.
-// start: the run begins where somebody was hidden, in the country of that place. true, or its name. Without it the way begins on the road, in the forest. trader: he sits wherever he can; meet: this one is wherever he could be (testers).
-export function planRun(seed, meta = {}, { start = null, trader = false, meet = null, quest = null, near: early = false } = {}) {
+// start: the run begins where somebody was hidden, in the country of that place. true, or its name. Without it the way begins on the road, in the forest. trader: he sits wherever he can; dealer: the same for the burnt knight; meet: this one is wherever he could be (testers).
+export function planRun(seed, meta = {}, { start = null, trader = false, dealer = false, meet = null, quest = null, near: early = false } = {}) {
   const r = makeRng(hash(seed, 9137)), depth = Math.max(0, meta.depth | 0), first = !(meta.runs > 1 || meta.deaths > 0 || meta.victories > 0), green = !(meta.victories > 0 || meta.deaths > 2);
   const one = start === true && !meet && opening(meta) ? makeRng(hash(seed, 877)).pick(OPENS.filter((key) => longAgo(meta, 'place.' + key, 1))) : null, soon = one && PLACES[one].land, wakes = STARTS.some((s) => s[0] === soon), near = STARTS.filter((s) => !one || (wakes ? s[0] === soon : LEADS[s[0]].includes(soon))), at = one ? begins(one, wakes && !first) : -1;
   const from = STARTS.find((s) => s[1] === start) || (start ? makeRng(hash(seed, 71)).pick(near) : ['foret']), { land, ends } = lands(r, from[0], soon || from[0], at), shape = kinds(r, land.length, ends, start, first, at, PLACES[one]?.kind), told = new Set(), t = makeRng(hash(seed, 411));
@@ -188,6 +196,7 @@ export function planRun(seed, meta = {}, { start = null, trader = false, meet = 
   signs(steps.slice(at + 1), makeRng(hash(seed, 601)), meta); for (const n of steps.flat()) if (n.sign === 'fresque' && n.biome === 'ruines' && has(meta, 'oeil')) n.whole = true;
   leaf(steps, makeRng(hash(seed, 887)), meta);
   if (at < 0 && !meet) rare(steps, makeRng(hash(seed, 659)), meta);
+  burns(steps, makeRng(hash(seed, 691)), meta, dealer);
   aside(steps, makeRng(hash(seed, 683)));
   return { seed, depth, steps, start: steps[0][0] };
 }

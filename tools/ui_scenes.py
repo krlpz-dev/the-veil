@@ -57,6 +57,7 @@ ALL, SHIRT = [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, .40], [.14, .39], [.32, .35]
 LESS = {'epingle': (.84, .05, .46), 'camee': (.88, .03, .42), 'fibule': (.86, .06, .46), 'chapelet': (.92, -.045, .42), 'perles': (1, -.07)}
 # nave, crypte, scholars, water, calm, eyering: photographs made before there was a game. calm is water without the dagger
 RAW = {'nave': dict(src='nave.jpg', cap=[(ALL, .72)], tone=(.85, .9, .92)), 'crypte': dict(src='crypt.jpg', gains=[([[.24, .05], [.74, .05], [.74, .44], [.24, .44]], 1.7, 30)], cap=[(ALL, .66)], tone=(.85, .9, .92)), 'water': dict(src='water.jpg', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'calm': dict(src='water_b.png', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'eyering': dict(src='eyering.jpg', cap=[(ALL, .80)], tone=(.9, .9, .90)),
+       'burnt': dict(src='burnt.png', tone=(1.1, 1.0, .92)),                          # him, and the cloth of another painting of him under his knees
        'scholars': dict(src='scholars_bare.png', cap=[(ALL, .90)], tone=(1.0, .9, .94)),
        'scholars_near': dict(src='scholars_near.png', cap=[(ALL, .95)], tone=(1.0, .9, .94)),
        'pedlar': dict(src='pedlar_3.png', fix=[(.5525, .4415, .010, .0125)], tone=(.74, 1.15, .92)),
