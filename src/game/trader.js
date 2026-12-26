@@ -29,12 +29,12 @@ const GOODS = [[0.6, 0.35, 0.05], [0.25, 0.55, 0.2], [0.05, 0.45, 0.5], [0, 0.2,
 const GROWN = 6;                                                                // whoever meets him for the first time that far (`step`) is not shown what he would have had at the beginning
 const by = (f, l) => [1, 2, 3].map((r) => l.filter((id) => f(id) === r)), OF = { wear: by((id) => rankOf({ kind: 'wear', id }), SOLD.wear), relic: by((id) => rankOf({ kind: 'relic', id }), SOLD.relic), weapon: [1, 2, 3].map((r) => SOLD.weapon.filter((id) => Math.abs(ownOf(id) - r) < 2)) };      // a weapon is seldom far from what its kind usually is
 
-// What he has with him: something for the wounds, something to wear, something to hold, and what nobody understands. The same for all of them who are there.
+// What he has with him: something for the wounds, something to wear, something to hold, and what nobody understands. The same for all of them who are there. Never a black bone: only the burnt knight has those (dealer.js).
 export function stock(seed, step = 5, nth = 1) {
   const rng = makeRng(hash(seed, 911)), out = [], k = Math.min(GOODS.length, Math.max(nth, step >= GROWN ? 2 : 1)) - 1, add = (t) => { if (t && !out.some((q) => q.id === t.id)) out.push(t); };
   const rank = (least) => { let r = rng.next(); const i = GOODS[k].findIndex((w) => (r -= w) < 0); return Math.max(least, i < 0 ? 3 : i + 1); }, good = (kind, least = 1) => { const r = rank(least), id = rng.pick(OF[kind][r - 1]); return thing(id, 0, kind === 'weapon' ? r : undefined); };
   const care = () => (k > 1 ? remedy(rng, CARE) : remedy(rng));
-  add(care()); add(good(rng.chance(0.62) ? 'wear' : 'weapon', SURE[k])); add(rng.chance(0.7) ? good('relic') : thing(rng.pick(SOLD.bone))); add(rng.chance(0.5) ? care() : good('weapon'));
+  add(care()); add(good(rng.chance(0.62) ? 'wear' : 'weapon', SURE[k])); add(good('relic')); add(rng.chance(0.5) ? care() : good('weapon'));
   const wood = makeRng(hash(seed, 913)); if (wood.chance(WOOD)) out.splice(SHELF - 1, 0, wood.chance(WHOLE) ? thing('campfire') : thing(wood.pick(SOLD.piece)));
   for (let i = 0; out.length < SPARE && i < 40; i++) add([() => good('wear'), () => good('weapon'), () => good('relic'), care][i % 4]());
   return out;

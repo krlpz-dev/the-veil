@@ -31,7 +31,7 @@ test('he is met early, then now and then, always at the last fire, and never whe
 
 test('everybody sees the same things on his cloth: one for the wounds first, no two alike, all of them sold for something', () => {
   const kinds = new Set(); for (let s = 1; s < 200; s++) { const l = stock(s, 3 + (s % 9)), b = stock(s, 3 + (s % 9)); assert.deepEqual(l, b); assert.equal(l.length, 7); assert.equal(l[0].kind, 'item'); assert.equal(new Set(l.map((t) => t.id)).size, 7); for (const t of l) { kinds.add(t.kind); assert.ok(price(t) > 0); assert.ok(worth(t) < price(t), `${t.id}: he gives less than he takes`); } }
-  assert.deepEqual([...kinds].sort(), ['bone', 'fire', 'item', 'piece', 'relic', 'weapon', 'wear']); assert.ok(worth(thing('dague')) >= 1); for (const id of [...SOLD.wear, ...SOLD.weapon, ...SOLD.relic, ...SOLD.bone, ...SOLD.item, ...SOLD.trinket, ...SOLD.piece, ...SOLD.fire]) assert.ok(price(thing(id)) >= 2, id);
+  assert.deepEqual([...kinds].sort(), ['fire', 'item', 'piece', 'relic', 'weapon', 'wear']); assert.ok(worth(thing('dague')) >= 1); for (const id of [...SOLD.wear, ...SOLD.weapon, ...SOLD.relic, ...SOLD.bone, ...SOLD.item, ...SOLD.trinket, ...SOLD.piece, ...SOLD.fire]) assert.ok(price(thing(id)) >= 2, id);
 });
 
 test('each time he is met he has better things, never anything of legend, and what is best made of all he only has later', () => {
