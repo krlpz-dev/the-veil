@@ -6446,31 +6446,31 @@
       "line": "Stop what is writing."
     },
     "oath_page": {
-      "name": "Eyes shut",
+      "name": "Eyes Shut",
       "line": "Finish a run without reading a black page, having sworn it."
     },
     "oath_armure": {
-      "name": "In a shirt",
+      "name": "In a Shirt",
       "line": "Finish a run without armour, having sworn it."
     },
     "oath_arme": {
-      "name": "The same blade",
+      "name": "The Same Blade",
       "line": "Finish a run with a single weapon, having sworn it."
     },
     "oath_remede": {
-      "name": "Fire alone",
+      "name": "Fire Alone",
       "line": "Finish a run without a remedy, having sworn it."
     },
     "oath_nuit": {
-      "name": "Long night",
+      "name": "Long Night",
       "line": "Finish a run in the long night."
     },
     "oath_3": {
-      "name": "Three oaths",
+      "name": "Three Oaths",
       "line": "Keep {n} oaths in the same run."
     },
     "oath_5": {
-      "name": "A man of his word",
+      "name": "A Man of His Word",
       "line": "Keep {n} oaths in the same run."
     },
     "leaves_1": {
@@ -6494,32 +6494,32 @@
       "line": "Find {n} leaves."
     },
     "grace_1": {
-      "name": "Asked for",
+      "name": "Asked For",
       "line": "Ask the White Lady for a grace."
     },
     "graces_all": {
-      "name": "Everything asked",
+      "name": "Everything Asked",
       "line": "Ask for each of the graces once."
     },
     "gauge_90": {
-      "name": "Three seals",
+      "name": "Three Seals",
       "line": "Leave with {n} points of graces."
     },
     "gauge_150": {
-      "name": "The full gauge",
+      "name": "The Full Gauge",
       "line": "Leave with {n} points of graces."
     },
     "glow_500": {
-      "name": "Bearer of stigmata",
+      "name": "Bearer of Stigmata",
       "line": "Bring back {n} stigmata."
     },
     "daily_1": {
-      "name": "Everyone’s road",
-      "line": "Attempt the trial of the day"
+      "name": "Everyone’s Road",
+      "line": "Attempt the trial of the day."
     },
     "daily_7": {
-      "name": "Seven mornings",
-      "line": "Attempt {n} trials of the day"
+      "name": "Seven Mornings",
+      "line": "Attempt {n} trials of the day."
     }
   },
   "BOOK": {
@@ -7789,8 +7789,8 @@
       "aubaine": {
         "name": "Windfall",
         "line": [
-          "Your first chest holds one more weapon, Crafted at least.",
-          "Your first chest holds one more weapon, Masterwork."
+          "Your first chest holds one more weapon, crafted at least.",
+          "Your first chest holds one more weapon, made by a master."
         ]
       },
       "fortune": {
@@ -7970,17 +7970,53 @@
         "name": "Black market",
         "line": "Your magic is {n} % stronger and you bring back {n} % more stigmata."
       },
-      "haute_garde": {"name": "High guard", "line": "After a parry, wounds take {n} % less life from you for 4 seconds."},
-      "sangles": {"name": "Fitted armour", "line": "Your armour no longer costs you breath."},
-      "ecorche": {"name": "Common flesh", "line": "Killing one of the Flayed gives you {n} % of your life back."},
-      "recousue": {"name": "Sewn flesh", "line": "Remedies heal you as much as they do the other survivors."},
-      "gantelet": {"name": "Lined gauntlet", "line": "The golden sword and the things of the Void wear your mind down {n} % less fast."},
-      "sans_visage": {"name": "Faceless", "line": "After you kill an enemy, wounds take half as much life from you for 4 seconds."},
-      "cautere": {"name": "Hotter iron", "line": "Cautery gives you {n} % more life."},
-      "brandon": {"name": "Sparks", "line": ["Firebrand sets one more enemy close by on fire.", "Firebrand sets two more enemies close by on fire."]},
-      "brasier": {"name": "East wind", "line": "Blaze goes {n} % farther."},
-      "foyer": {"name": "Hearth", "line": "When an enemy on fire dies, your spells are ready {n} seconds sooner."},
-      "ecran": {"name": "Heat haze", "line": "After a spell, wounds take {n} % less life from you for 4 seconds."}
+      "haute_garde": {
+        "name": "High guard",
+        "line": "After a parry, wounds take {n} % less life from you for 4 seconds."
+      },
+      "sangles": {
+        "name": "Fitted armour",
+        "line": "Your armour no longer costs you breath."
+      },
+      "ecorche": {
+        "name": "Common flesh",
+        "line": "Killing one of the Flayed gives you {n} % of your life back."
+      },
+      "recousue": {
+        "name": "Sewn flesh",
+        "line": "Remedies heal you as much as they do the other survivors."
+      },
+      "gantelet": {
+        "name": "Lined gauntlet",
+        "line": "The golden sword and the things of the Void wear your mind down {n} % less fast."
+      },
+      "sans_visage": {
+        "name": "Faceless",
+        "line": "After you kill an enemy, wounds take half as much life from you for 4 seconds."
+      },
+      "cautere": {
+        "name": "Hotter iron",
+        "line": "Cautery gives you {n} % more life."
+      },
+      "brandon": {
+        "name": "Sparks",
+        "line": [
+          "Firebrand sets one more enemy close by on fire.",
+          "Firebrand sets two more enemies close by on fire."
+        ]
+      },
+      "brasier": {
+        "name": "East wind",
+        "line": "Blaze goes {n} % farther."
+      },
+      "foyer": {
+        "name": "Hearth",
+        "line": "When an enemy on fire dies, your spells are ready {n} seconds sooner."
+      },
+      "ecran": {
+        "name": "Heat haze",
+        "line": "After a spell, wounds take {n} % less life from you for 4 seconds."
+      }
     },
     "then": "Next: {n} %."
   },
@@ -8017,15 +8053,15 @@
     "voile": "The Veil",
     "sort": "His Fate",
     "l1": "Our fathers use the fire to heal, and they are content with that. I asked what it would do to a wall, and I was told to be quiet.",
-    "l2": "I have copied their books for thirty years, and none of them says why we live in hiding. They chose a new master this morning. It is not me.",
+    "l2": "I have copied their books for thirty years, and none of them says why we live in hiding. This morning they chose a new master, and they did not choose me.",
     "l3": "The old well of the house had been walled up. I went down alone, with a rope, and brought up what they had hidden at the bottom.",
     "l4": "It is half of something round, heavy as stone and cold as iron. I cannot look at it for long, so I turn my back to it when I work.",
     "l5": "It whispers at night. I understood nothing, but my hand began to write. In the morning there were four pages and the ink was still moving.",
     "l6": "The man who brings me bread has touched a page. I will have to find somebody else for the bread.",
     "l7": "My signs are truer every day. In the village people no longer sleep, and they stand in the street. I have no time to see to it.",
     "l8": "I finished the great sign tonight. The sky opened above the house, blacker than the night. Nobody had done that before me.",
-    "l9": "A woman in white stands at the end of the field. She was not there yesterday. She goes from one of the dead to the next and bends over each of them.",
-    "l10": "I am missing the other half. It is under the castle, I was told. I no longer know who told me.",
+    "l9": "Since this morning a woman in white has been standing at the end of the field. She goes from one of the dead to the next and bends over each of them.",
+    "l10": "I am missing the other half. I was told that it is under the castle, and I no longer know who told me.",
     "l11": "A beast has lain down in front of my door and lets nobody in. I believe it is guarding me. I have stopped eating and I am not hungry.",
     "l12": "I wanted to put down the pen today. My hand went on without me."
   },

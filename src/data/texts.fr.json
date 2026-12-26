@@ -6172,79 +6172,79 @@
     },
     "oath_page": {
       "name": "Yeux fermés",
-      "line": "Finissez une partie sans lire de page noire, après l’avoir juré."
+      "line": "Finir une partie sans lire de page noire, après en avoir fait le serment."
     },
     "oath_armure": {
       "name": "En chemise",
-      "line": "Finissez une partie sans armure, après l’avoir juré."
+      "line": "Finir une partie sans armure, après en avoir fait le serment."
     },
     "oath_arme": {
       "name": "La même lame",
-      "line": "Finissez une partie avec une seule arme, après l’avoir juré."
+      "line": "Finir une partie avec une seule arme, après en avoir fait le serment."
     },
     "oath_remede": {
       "name": "Rien que le feu",
-      "line": "Finissez une partie sans remède, après l’avoir juré."
+      "line": "Finir une partie sans remède, après en avoir fait le serment."
     },
     "oath_nuit": {
       "name": "Nuit longue",
-      "line": "Finissez une partie dans la nuit longue."
+      "line": "Finir une partie dans la nuit longue."
     },
     "oath_3": {
       "name": "Trois serments",
-      "line": "Tenez {n} serments dans la même partie."
+      "line": "Tenir {n} serments dans la même partie."
     },
     "oath_5": {
       "name": "Homme de parole",
-      "line": "Tenez {n} serments dans la même partie."
+      "line": "Tenir {n} serments dans la même partie."
     },
     "leaves_1": {
       "name": "Papier déchiré",
-      "line": "Trouvez un feuillet de Malthaüs."
+      "line": "Trouver un feuillet de Malthaüs."
     },
     "leaves_3": {
       "name": "L’érudit",
-      "line": "Trouvez {n} feuillets."
+      "line": "Trouver {n} feuillets."
     },
     "leaves_6": {
       "name": "L’Œil",
-      "line": "Trouvez {n} feuillets."
+      "line": "Trouver {n} feuillets."
     },
     "leaves_9": {
       "name": "Le Voile",
-      "line": "Trouvez {n} feuillets."
+      "line": "Trouver {n} feuillets."
     },
     "leaves_12": {
       "name": "La main de Malthaüs",
-      "line": "Trouvez {n} feuillets."
+      "line": "Trouver {n} feuillets."
     },
     "grace_1": {
       "name": "Demandé",
-      "line": "Demandez une grâce à la Dame blanche."
+      "line": "Demander une grâce à la Dame blanche."
     },
     "graces_all": {
       "name": "Tout demandé",
-      "line": "Demandez une fois chacune des grâces."
+      "line": "Demander une fois chacune des grâces."
     },
     "gauge_90": {
       "name": "Trois sceaux",
-      "line": "Partez avec {n} points de grâces."
+      "line": "Partir avec {n} points de grâces."
     },
     "gauge_150": {
       "name": "La jauge pleine",
-      "line": "Partez avec {n} points de grâces."
+      "line": "Partir avec {n} points de grâces."
     },
     "glow_500": {
       "name": "Porteur de stigmates",
-      "line": "Rapportez {n} stigmates."
+      "line": "Rapporter {n} stigmates."
     },
     "daily_1": {
       "name": "Le chemin de tous",
-      "line": "Tenter l’épreuve du jour"
+      "line": "Tenter l’épreuve du jour."
     },
     "daily_7": {
       "name": "Sept matins",
-      "line": "Tenter {n} épreuves du jour"
+      "line": "Tenter {n} épreuves du jour."
     }
   },
   "BOOK": {
@@ -7514,8 +7514,8 @@
       "aubaine": {
         "name": "Aubaine",
         "line": [
-          "Votre premier coffre contient une arme de plus, De métier au moins.",
-          "Votre premier coffre contient une arme de plus, De maître."
+          "Votre premier coffre contient une arme de plus, au moins de métier.",
+          "Votre premier coffre contient une arme de plus, faite par un maître."
         ]
       },
       "fortune": {
@@ -7695,17 +7695,53 @@
         "name": "Marché noir",
         "line": "Votre magie est {n} % plus forte et vous rapportez {n} % de stigmates en plus."
       },
-      "haute_garde": {"name": "Haute garde", "line": "Après une parade, les blessures vous enlèvent {n} % de vie en moins pendant 4 secondes."},
-      "sangles": {"name": "Armure ajustée", "line": "Votre armure ne vous essouffle plus."},
-      "ecorche": {"name": "Chair commune", "line": "Tuer un Écorché vous rend {n} % de votre vie."},
-      "recousue": {"name": "Chair recousue", "line": "Les soins vous guérissent autant que les autres survivants."},
-      "gantelet": {"name": "Gantelet doublé", "line": "L’épée dorée et les objets du Vide usent votre esprit {n} % moins vite."},
-      "sans_visage": {"name": "Sans visage", "line": "Après avoir tué un ennemi, les blessures vous enlèvent moitié moins de vie pendant 4 secondes."},
-      "cautere": {"name": "Fer plus chaud", "line": "Cautère vous rend {n} % de vie en plus."},
-      "brandon": {"name": "Étincelles", "line": ["Brandon enflamme un ennemi proche de plus.", "Brandon enflamme deux ennemis proches de plus."]},
-      "brasier": {"name": "Vent d’est", "line": "Brasier va {n} % plus loin."},
-      "foyer": {"name": "Foyer", "line": "Quand un ennemi en feu meurt, vos sorts sont prêts {n} secondes plus tôt."},
-      "ecran": {"name": "Écran de chaleur", "line": "Après un sort, les blessures vous enlèvent {n} % de vie en moins pendant 4 secondes."}
+      "haute_garde": {
+        "name": "Haute garde",
+        "line": "Après une parade, les blessures vous enlèvent {n} % de vie en moins pendant 4 secondes."
+      },
+      "sangles": {
+        "name": "Armure ajustée",
+        "line": "Votre armure ne vous essouffle plus."
+      },
+      "ecorche": {
+        "name": "Chair commune",
+        "line": "Tuer un Écorché vous rend {n} % de votre vie."
+      },
+      "recousue": {
+        "name": "Chair recousue",
+        "line": "Les soins vous guérissent autant que les autres survivants."
+      },
+      "gantelet": {
+        "name": "Gantelet doublé",
+        "line": "L’épée dorée et les objets du Vide usent votre esprit {n} % moins vite."
+      },
+      "sans_visage": {
+        "name": "Sans visage",
+        "line": "Après avoir tué un ennemi, les blessures vous enlèvent moitié moins de vie pendant 4 secondes."
+      },
+      "cautere": {
+        "name": "Fer plus chaud",
+        "line": "Cautère vous rend {n} % de vie en plus."
+      },
+      "brandon": {
+        "name": "Étincelles",
+        "line": [
+          "Brandon enflamme un ennemi proche de plus.",
+          "Brandon enflamme deux ennemis proches de plus."
+        ]
+      },
+      "brasier": {
+        "name": "Vent d’est",
+        "line": "Brasier va {n} % plus loin."
+      },
+      "foyer": {
+        "name": "Foyer",
+        "line": "Quand un ennemi en feu meurt, vos sorts sont prêts {n} secondes plus tôt."
+      },
+      "ecran": {
+        "name": "Écran de chaleur",
+        "line": "Après un sort, les blessures vous enlèvent {n} % de vie en moins pendant 4 secondes."
+      }
     },
     "then": "Ensuite : {n} %."
   },
@@ -7742,15 +7778,15 @@
     "voile": "Le Voile",
     "sort": "Son sort",
     "l1": "Nos pères se servent du feu pour soigner, et ils en sont contents. J’ai demandé ce qu’il ferait à une muraille, et on m’a prié de me taire.",
-    "l2": "J’ai copié leurs livres pendant trente ans, et aucun ne dit pourquoi nous vivons cachés. Ils ont choisi un nouveau maître ce matin. Ce n’est pas moi.",
+    "l2": "J’ai copié leurs livres pendant trente ans, et aucun ne dit pourquoi nous vivons cachés. Ce matin ils ont choisi un nouveau maître, et ils ne m’ont pas choisi.",
     "l3": "On avait muré le vieux puits de la maison. J’y suis descendu seul, avec une corde, et j’ai remonté ce qu’ils avaient caché au fond.",
     "l4": "C’est la moitié d’une chose ronde, lourde comme la pierre et froide comme le fer. Je n’arrive pas à la regarder longtemps, alors je lui tourne le dos pour travailler.",
     "l5": "Elle murmure la nuit. Je n’ai rien compris, mais ma main s’est mise à écrire. Au matin il y avait quatre pages et l’encre remuait encore.",
     "l6": "L’homme qui m’apporte le pain a touché une page. Il faudra que je trouve quelqu’un d’autre pour le pain.",
     "l7": "Mes signes sont plus justes chaque jour. Au village, les gens ne dorment plus et restent debout dans la rue. Je n’ai pas le temps de m’en occuper.",
     "l8": "J’ai terminé le grand signe ce soir. Le ciel s’est ouvert au-dessus de la maison, plus noir que la nuit. Personne n’avait fait cela avant moi.",
-    "l9": "Une femme en blanc se tient au bout du champ. Elle n’y était pas hier. Elle va d’un mort à l’autre et se penche sur chacun d’eux.",
-    "l10": "Il me manque l’autre moitié. Elle est sous le château, on me l’a dit. Je ne sais plus qui me l’a dit.",
+    "l9": "Depuis ce matin, une femme en blanc se tient au bout du champ. Elle va d’un mort à l’autre et se penche sur chacun d’eux.",
+    "l10": "Il me manque l’autre moitié. On m’a dit qu’elle est sous le château, et je ne sais plus qui me l’a dit.",
     "l11": "Une bête s’est couchée devant ma porte et ne laisse entrer personne. Je crois qu’elle me garde. J’ai cessé de manger et je n’ai pas faim.",
     "l12": "J’ai voulu poser la plume aujourd’hui. Ma main a continué sans moi."
   },
