@@ -224,6 +224,7 @@ export class Run {
     this.graces.takes(graces); this.oaths.swears(sworn);
     const { ctx } = this, { growth, hero, relics, magic, profile } = ctx; growth.who = SURVIVORS[id]?.gives || SURVIVORS[id]?.arm ? id : null; growth.bears(this.day || this.tried ? {} : ranks(profile, growth.who || FIRST)); this.boons.luck = Math.max(this.boons.luck, growth.m.luck); hero.light = relics.maxLight; this.marks.packs(); this.marks.betters();
     if (growth.self.spell) { const r = makeRng(hash(this.seed, 89, this.salt || 0)), all = Object.keys(SPELLS), had = all.filter((k) => profile?.knows('spells.' + k)); magic.learn(r.pick(had.length ? had : all)); ctx.mind.rests(); }
+    if (growth.stigma('second')) { const r = makeRng(hash(this.seed, 97, this.salt || 0)), free = Object.keys(SPELLS).filter((k) => !magic.knows(k)), had = free.filter((k) => profile?.knows('spells.' + k)); magic.learn(r.pick(had.length ? had : free)); ctx.mind.rests(); }
     this.graces.gives(); this.door.his = his(this); this.door.theirs = theirs(this);
   }
   // He was hidden. He comes out, and then he is ours.

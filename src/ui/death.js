@@ -5,7 +5,7 @@ import { maskInk } from './press.js';
 // One line says that he is dead. Under it, small and grey, what this life comes to, and at the bottom the ways out. All of it on black: the picture has gone (dying() of game/run.js).
 //
 //   await ui.death({ line, walked, kills })   metres, and a plain number. Resolves with 'again', or with 'title' for whoever goes back to the first screen
-//     glow           how many vestiges this life has brought back (src/game/graces.js). They are spent on the marks of a survivor, behind the second word (stigmata.js)
+//     glow           how many stigmata this life has brought back (src/game/graces.js). They are spent on the marks of a survivor, behind the second word (stigmata.js)
 //     woken          who may get up from now on (ids of survivors.js): one small line more
 //     day            it was the path of the day (daily.js): the line says that it ends here, and there is one way out, to the list of all those who have tried it
 

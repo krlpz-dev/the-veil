@@ -4,7 +4,8 @@ import { given, hidden, mail, pocket } from './pockets.js';
 import { belongings, better, luck, outfit, outfits, purse, remedy, spare, used } from './start.js';
 import { growing, timber, wooden } from './nooks.js';
 import { made } from '../data/rank.js';
-import { WEAPONS, lastsOf, makeOf } from '../data/weapons.js';
+import { RELICS } from '../data/relics.js';
+import { WEAPONS, lastsOf, makeOf, varies } from '../data/weapons.js';
 import { qrot } from '../anim/flat.js';
 import { UI, BODY, SURVIVORS, OATHS } from '../data/texts.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
@@ -84,8 +85,13 @@ export class Marks {
     const { run, ctx: { growth, hero, kit } } = this, { self, who } = growth, had = who && belongings(makeRng(hash(run.seed, 911, run.salt || 0)), who); if (!had || !this.first) return;
     this.first.items = had.filter((t) => !oaths.forbids(t)); if (self.coins) this.first.coins = self.coins; kit.clothes?.({ ...hero.look, ...Object.fromEntries(had.filter((t) => t.kind === 'wear').map((t) => [this.on(t), t.id])) })?.catch?.(() => {});
   }
-  // Whoever bears the mark for it finds one more weapon in there (src/data/stigmata.js).
-  betters() { const { run, first, ctx: { growth } } = this, t = growth.stigma('aubaine'); if (t && first?.items.length) first.items = [...first.items, spare(makeRng(hash(run.seed, 919, run.salt || 0)), first.items, t.made)].filter((q) => !run.oaths.forbids(q)); }
+  // What his marks add to it (src/data/stigmata.js): one weapon more, a jewel, coins, or his own weapon better made.
+  betters() {
+    const { run, first, ctx: { growth, things } } = this, r = makeRng(hash(run.seed, 919, run.salt || 0)); let t; if (!first?.items.length) return; const more = [];
+    if ((t = growth.stigma('aubaine'))) more.push(spare(r, first.items, t.made)); if (growth.stigma('bijou')) { const l = Object.keys(RELICS).filter((id) => !RELICS[id].alone && !RELICS[id].void && !things.has(id)); more.push(thing(r.pick(l))); }
+    if ((t = growth.stigma('oeuvre'))) for (const q of first.items) if (q.kind === 'weapon' && varies(q.id)) { q.make = Math.max(q.make || 1, t.made); delete q.left; }
+    if ((t = growth.stigma('rente'))) first.coins = (first.coins || 0) + t.start; first.items = [...first.items, ...more.filter((q) => !run.oaths.forbids(q))];
+  }
   on(t) { return ON.find((p) => this.ctx.things.fits(t)[0] === p); }
   // It is shut, and one of them has something that could open it (meets.js). What is in it is only known when it opens.
   locked(at) { const c = this.add('chest', at); c.id = at.id; c.flip = at.flip; c.uid = 'lock'; c.lock = true; c.items = []; c.coins = 0; c.sprite = this.ctx.stage.sprite?.(at.id, at.x, at.z, { flip: at.flip }) || null; }

@@ -2385,7 +2385,7 @@
     "kills": "Victims",
     "parries": "Blows parried",
     "coins": "Coins",
-    "glow": "Vestiges kept"
+    "glow": "Stigmata kept"
   },
   "WEAPONS": {
     "epee": {
@@ -6486,8 +6486,8 @@
       "line": "Leave with {n} points of graces."
     },
     "glow_500": {
-      "name": "Bearer of vestiges",
-      "line": "Bring back {n} vestiges."
+      "name": "Bearer of stigmata",
+      "line": "Bring back {n} stigmata."
     },
     "daily_1": {
       "name": "Everyone’s road",
@@ -7638,18 +7638,18 @@
   },
   "STIGMATA": {
     "title": "Stigmata",
-    "bank": "{n} vestiges",
-    "bank1": "{n} vestige",
+    "bank": "{n} stigmata",
+    "bank1": "{n} stigma",
     "level": "Level {n}",
-    "raise": "Engrave for {n} vestiges",
+    "raise": "Engrave for {n} stigmata",
     "touch": "Touch a mark to read it.",
-    "first": "Die a first time to bring back vestiges.",
+    "first": "Die a first time to bring back stigmata.",
     "far": "Engrave a mark next to it first.",
-    "dear": "You are {n} vestiges short.",
+    "dear": "You are {n} stigmata short.",
     "full": "This mark is complete.",
     "next": "Next: {line}",
     "clear": "Erase all",
-    "clears": "Erase all the marks of this survivor? The {n} vestiges come back to you.",
+    "clears": "Erase all the marks of this survivor? The {n} stigmata come back to you.",
     "yes": "Erase",
     "no": "Keep",
     "marks": {
@@ -7733,9 +7733,9 @@
         "name": "Purse",
         "line": "You find {n} % more coins."
       },
-      "vestiges": {
+      "glane": {
         "name": "Memory of the dead",
-        "line": "You bring back {n} % more vestiges."
+        "line": "You bring back {n} % more stigmata."
       },
       "chance": {
         "name": "Luck",
@@ -7759,6 +7759,171 @@
       "memoire": {
         "name": "Memory of the roads",
         "line": "Every life begins with the choice of a card."
+      },
+      "entretien": {
+        "name": "Upkeep",
+        "line": "Your weapons wear out {n} % less fast."
+      },
+      "proie": {
+        "name": "Prey",
+        "line": "{n} % more damage against animals."
+      },
+      "premier": {
+        "name": "First wound",
+        "line": "Your first blow on each enemy does {n} % more damage."
+      },
+      "depecer": {
+        "name": "Skinning",
+        "line": "Killing an animal gives you {n} % of your life back."
+      },
+      "dents": {
+        "name": "Gold teeth",
+        "line": [
+          "One dead in 6 has two coins on him.",
+          "One dead in 4 has two coins on him."
+        ]
+      },
+      "repos": {
+        "name": "Rest of the dead",
+        "line": "Each enemy you kill adds 1 % of life until the end of this life, up to 20 %."
+      },
+      "compte": {
+        "name": "Tenth grave",
+        "line": "Every 10 enemies you kill, you get back 30 % of your life and all your breath."
+      },
+      "voeu": {
+        "name": "Vow",
+        "line": "As long as nobody has wounded you in a place, your blows do {n} % more damage."
+      },
+      "priere": {
+        "name": "Prayer",
+        "line": "Once in each place, when you are close to death, you get back {n} % of your life."
+      },
+      "rempart": {
+        "name": "Rampart",
+        "line": "Each parry gives you {n} % of your breath back."
+      },
+      "veteran": {
+        "name": "Veteran",
+        "line": "{n} % more damage against the greatest enemies."
+      },
+      "second": {
+        "name": "Second page",
+        "line": "You know one more spell from the start."
+      },
+      "haleine": {
+        "name": "Black breath",
+        "line": "Each spell you cast gives you {n} % of your breath back."
+      },
+      "rente": {
+        "name": "Income",
+        "line": "You begin with {n} more coins."
+      },
+      "bijou": {
+        "name": "Family jewel",
+        "line": "Your first chest also holds a jewel."
+      },
+      "rang": {
+        "name": "Rank",
+        "line": "In each place, the first wound takes half as much life from you."
+      },
+      "oeuvre": {
+        "name": "Masterpiece",
+        "line": "The weapon you begin with is a masterwork."
+      },
+      "ferrouge": {
+        "name": "Red iron",
+        "line": "One blow in 6, at random, sets your enemy on fire."
+      },
+      "contre": {
+        "name": "Heavy answer",
+        "line": "After a parry or a step aside at the last moment, a heavy blow does {n} % more damage."
+      },
+      "fer_souffle": {
+        "name": "Grunt",
+        "line": "A heavy blow that lands gives you {n} % of your breath back."
+      },
+      "os_muscle": {
+        "name": "Bone and muscle",
+        "line": "{n} % more damage as long as you have nearly all your life."
+      },
+      "ombre_lourde": {
+        "name": "Heavy shadow",
+        "line": "A heavy blow does {n} % more damage to those who have not seen you."
+      },
+      "fer_noir": {
+        "name": "Black iron",
+        "line": "For 5 seconds after a spell, your blows do {n} % more damage."
+      },
+      "butin": {
+        "name": "Spoils",
+        "line": "Killing with a heavy blow brings coins: {n}."
+      },
+      "cadence": {
+        "name": "Cadence",
+        "line": "A parry or a step aside at the last moment gives you {n} % of your breath back."
+      },
+      "souplesse": {
+        "name": "Supple",
+        "line": "A parry or a step aside at the last moment gives you {n} % of your life back."
+      },
+      "lame_basse": {
+        "name": "Low blade",
+        "line": [
+          "After a step aside at the last moment, enemies lose sight of you for an instant.",
+          "After a step aside at the last moment, enemies lose sight of you for longer."
+        ]
+      },
+      "doigts_encre": {
+        "name": "Inked fingers",
+        "line": "A parry or a step aside at the last moment brings your spells {n} seconds closer."
+      },
+      "doigts_agiles": {
+        "name": "Nimble fingers",
+        "line": [
+          "One parry in 5 makes two coins fall.",
+          "One parry in 3 makes two coins fall."
+        ]
+      },
+      "second_sang": {
+        "name": "Calm blood",
+        "line": "When you have nearly all your breath, wounds take {n} % less life from you."
+      },
+      "pas_feutre": {
+        "name": "Muffled step",
+        "line": "You are seen from {n} % less far and stepping aside costs {n} % less breath."
+      },
+      "poumon_noir": {
+        "name": "Black lung",
+        "line": "Each spell you cast gives you {n} % of your breath back."
+      },
+      "marcheur": {
+        "name": "Walker",
+        "line": "Your breath comes back {n} % faster and you notice hiding places {n} % farther away."
+      },
+      "sang_froid": {
+        "name": "Cold blood",
+        "line": "Killing somebody who has not seen you gives you {n} % of your life back."
+      },
+      "chair_noire": {
+        "name": "Black flesh",
+        "line": "Each spell you cast gives you {n} % of your life back."
+      },
+      "avare": {
+        "name": "Avarice",
+        "line": "{n} % more life and {n} % more coins."
+      },
+      "voile_noir": {
+        "name": "Black veil",
+        "line": "You are seen from {n} % less far and your magic is {n} % stronger."
+      },
+      "detrousseur": {
+        "name": "Cutpurse",
+        "line": "Killing somebody who has not seen you brings coins: {n}."
+      },
+      "pacte": {
+        "name": "Black market",
+        "line": "Your magic is {n} % stronger and you bring back {n} % more stigmata."
       }
     },
     "then": "Next: {n} %."
@@ -7810,22 +7975,22 @@
   },
   "GRACES": {
     "title": "Graces",
-    "glow": "{n} vestiges",
-    "glow1": "{n} vestige",
+    "glow": "{n} stigmata",
+    "glow1": "{n} stigma",
     "leave": "Leave",
     "bare": "Leave without grace",
     "asks": "Swear {n} more oath",
     "asks_n": "Swear {n} more oaths",
     "touch": "Touch a grace to ask for it.",
-    "dear": "You are {n} vestiges short.",
+    "dear": "You are {n} stigmata short.",
     "roof": "Kill the Corrupted Knight to ask for more.",
     "full": "The gauge is full.",
     "clash": "Your oath forbids it.",
-    "first": "Bosses bring the most vestiges.",
+    "first": "Bosses bring the most stigmata.",
     "had": "Asked for on {date}",
     "seen": "The White Lady can grant it to you.",
     "waits": "After: {what}",
-    "gain": "Vestiges on the road: + {n} %",
+    "gain": "Stigmata on the road: + {n} %",
     "opens": {
       "pas": "reach level 5",
       "corps": "take back an inheritance",
@@ -7886,12 +8051,12 @@
       "line": "Once only, you rise instead of dying."
     },
     "against": "“{name}” forbids it.",
-    "leads": "The others can ask for as many vestiges as you.",
-    "limit": "Up to {n} vestiges, like {who}",
+    "leads": "The others can ask for as many stigmata as you.",
+    "limit": "Up to {n} stigmata, like {who}",
     "none": "{who} leaves with no grace",
     "mulls": "{who} is choosing graces",
-    "mulls_n": "{who} is still choosing, {n} vestiges",
-    "over": "{n} vestiges too many, put a grace back",
+    "mulls_n": "{who} is still choosing, {n} stigmata",
+    "over": "{n} stigmata too many, put a grace back",
     "beyond": "That is more than {who} has asked for."
   },
   "DAILY": {
