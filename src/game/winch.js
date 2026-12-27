@@ -48,7 +48,7 @@ export class Winch {
     if (this.wear >= 1 && this.state === 'still' && (this.hand || this.leads)) this.breaks();
   }
   breaks(told = false) {
-    if (this.state !== 'still') return; const { audio, stage, ui } = this.ctx; this.state = 'gone'; this.t = 0; this.mark.done = true; if (!told) this.say({ s: 'gone' }); audio.stuff?.('snap', { dur: 0.5, gain: 1, rate: 0.6 }); audio.stuff?.('tear', { dur: 0.4, gain: 0.5, rate: 0.8 }); stage.cam?.shake?.(0.08, 0.35); ui.buzz?.(25); this.gear?.snaps(); this.tells('gone');
+    if (this.state !== 'still') return; const { audio, stage, ui } = this.ctx; this.state = 'gone'; this.t = 0; this.mark.done = true; if (!told) this.say({ s: 'gone' }); audio.stuff?.('snap', { dur: 0.5, gain: 1, rate: 0.6 }); audio.stuff?.('linen', { dur: 0.4, gain: 0.5, rate: 0.8 }); stage.cam?.shake?.(0.08, 0.35); ui.buzz?.(25); this.gear?.snaps(); this.tells('gone');
   }
   lands(told = false) {
     if (this.state !== 'still') return; this.state = 'up'; this.t = 0; this.left = 0; this.mark.done = true; this.shows(); if (!told) { this.say({ s: 'up' }); this.ctx.bus.emit('deed', { of: 'corde' }); } this.ctx.audio.stuff?.('knock', { dur: 0.3, gain: 0.6, rate: 0.5 });

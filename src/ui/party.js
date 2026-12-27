@@ -118,7 +118,7 @@ export class PartyView {
   // Somebody has come in: his knife falls, and goes into the stone.
   falls(seat) {
     const n = this.knives?.find((q) => q.s === seat), { ui } = this; if (!this.there || !n || this.shown[seat]) return; this.shown[seat] = true; n.k.set({ gain: 1.35 }); n.name.set(1, 1.2); const s = n.k.canvas.style;
-    ui.clock.run(ui.still ? 0.01 : DOWN, (k) => { s.transform = `translateY(${Math.round(-130 * (1 - k * k))}px)`; s.opacity = Math.min(1, k * 4); }).then(() => { ui.audio?.stone?.('thud', { dur: 0.05, gain: 0.8 }); ui.sound('clang', { gain: 0.28, rate: 1.5 }); ui.buzz([18, 40, 10]); ui.clock.run(0.35, (k) => { s.transform = `rotate(${(Math.sin(k * 22) * 7 * (1 - k)).toFixed(2)}deg)`; }).then(() => { s.transform = ''; n.k.set({ gain: 1 }); }); });
+    ui.clock.run(ui.still ? 0.01 : DOWN, (k) => { s.transform = `translateY(${Math.round(-130 * (1 - k * k))}px)`; s.opacity = Math.min(1, k * 4); }).then(() => { ui.audio?.stone?.('thud', { dur: 0.05, gain: 0.8 }); ui.audio?.stuff?.('drop', { dur: 0.5, gain: 0.28, rate: 1 }); ui.buzz([18, 40, 10]); ui.clock.run(0.35, (k) => { s.transform = `rotate(${(Math.sin(k * 22) * 7 * (1 - k)).toFixed(2)}deg)`; }).then(() => { s.transform = ''; n.k.set({ gain: 1 }); }); });
   }
 
   // ---- in the game ----------------------------------------------------------------------------------------------------

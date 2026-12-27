@@ -114,7 +114,7 @@ export class Marks {
   spent(m) { if (!m.sprite || m.kind !== 'stash') return; if (m.who === 'cairn') { m.sprite.id = 'rubble_b'; m.sprite.s = 0.62; } else if (m.who === 'crock') m.sprite.id = 'crock_empty'; else m.sprite.remove(); m.sprite = null; }
   // Whoever has no key feels that it does not give. Whoever has one leaves it there: it only turns once. False: it stays shut.
   *unlocks(m) {
-    const { hero, things, audio, ui, stage } = this.ctx, run = this.run, key = things.of('cle'); kneels(hero); yield 0.55; for (const rate of key ? [1.25, 0.8] : [0.7, 0.62]) { audio.stuff?.('tin', { dur: 0.2, gain: 0.42, rate }); ui.buzz(key ? 9 : 6); yield 0.28; }
+    const { hero, things, audio, ui, stage } = this.ctx, run = this.run, key = things.of('cle'); kneels(hero); yield 0.55; for (const rate of key ? [1.25, 0.8] : [0.7, 0.62]) { audio.stuff?.('lock', { dur: 0.2, gain: 0.42, rate }); ui.buzz(key ? 9 : 6); yield 0.28; }
     if (!key) { audio.stuff?.('knock', { dur: 0.16, gain: 0.3, rate: 0.7 }); this.lets(m.uid); rises(hero); hero.gaze = null; run.look(null); yield 0.2; run.release(); m.away = false; m.asked = true; return false; }
     things.lose(key); run.meets.keys = false; m.items = offer(run, 2, { weapon: 0.4 }); m.coins = HOARD[0] + Math.floor(run.rng.next() * HOARD[1]); audio.stuff?.('knock', { dur: 0.2, gain: 0.6, rate: 0.9 }); stage.fx.dust({ x: m.x, y: 0.45, z: m.z + 0.1 }, 0.25, 3); return true;
   }
@@ -296,7 +296,7 @@ export class Marks {
     const { hero, things, director } = this.ctx, run = this.run, p = this.end({ at: ends }), still = () => hero.alive && hero.phase === 'free', k = this.iron(e, l); if (!this.reaches(k)) return; let t = 0;
     run.hold(); hero.gaze = yawOf(p.x - hero.x, p.z - hero.z); kneels(hero); yield (dt) => (t += dt) > STOOPS || !still(); hero.gaze = null; if (!still() || l.piece.gone || !l.weapon || !this.has(k)) { this.lets(k); rises(hero); run.release(); return; }
     const id = l.weapon, w = WEAPONS[id], had = things.of(id), his = () => { if (l.mesh) l.mesh.visible = false; l.piece.remove(); l.weapon = null; this.empties(k); }; l.make ??= made(run.rng, id); if (w.lasts) l.left ??= used(run.rng, id, 0.35, 0.8, l.make).left; this.ctx.bus.emit('pick', { hero, id }); const t0 = thing(id, l.left, l.make), same = had && makeOf(had) >= makeOf(t0);
-    if (same) { const n = had.left ?? lastsOf(had); if (w.lasts && l.left > n) { had.left = l.left; l.left = n; } if (things.where(had) === 'rest') things.move('rest', 'held'); this.ctx.audio.play('clang', { gain: 0.14, rate: 1.1 }); }
+    if (same) { const n = had.left ?? lastsOf(had); if (w.lasts && l.left > n) { had.left = l.left; l.left = n; } if (things.where(had) === 'rest') things.move('rest', 'held'); this.ctx.audio.stuff?.('iron', { dur: 0.3, gain: 0.2, rate: 1.1 }); }
     else if (!hero.weapon || director.engaged > 0) { this.puts(t0); his(); }                                               // no time to look at it
     else yield* this.offers([t0], p, { kept: his, left: () => {} });
     this.lets(k);

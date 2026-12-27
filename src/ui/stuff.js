@@ -17,7 +17,7 @@ export function wordsOf(texts, t) {
 
 export function handled(ui, t, gain = 1) {
   const s = stuffOf(t), { audio } = ui;
-  if (s === 'iron') ui.sound('clang', { gain: 0.2 * gain, rate: t.kind === 'weapon' ? 1.15 : 1.6 }); else if (s === 'ring' || s === 'bell') ui.sound('clang', { gain: 0.08 * gain, rate: 2.6 }); else if (s === 'glass') ui.sound('ui_tick', { gain: 0.5 * gain, rate: 1.9 }); else if (s === 'bone') ui.sound('hit_bone', { gain: 0.16 * gain, rate: 1.7 });
+  if (s === 'iron') audio?.stuff?.('iron', { dur: 0.3, gain: 0.28 * gain, rate: t.kind === 'weapon' ? 1.05 : 1.5 }); else if (s === 'ring' || s === 'bell') audio?.stuff?.('jewel', { dur: 0.3, gain: 0.18 * gain, rate: 2.6 }); else if (s === 'glass') audio?.stuff?.('glass', { dur: 0.4, gain: 0.5 * gain, rate: 1.9 }); else if (s === 'bone') ui.sound('hit_bone', { gain: 0.16 * gain, rate: 1.7 });
   else if (s === 'wood') audio?.stuff?.('knock', { dur: 0.16, gain: 0.42 * gain, rate: 1.25 }); else if (s === 'twigs') audio?.stuff?.('snap', { dur: 0.16, gain: 0.3 * gain, rate: 1.7 }); else if (s === 'flint') audio?.stuff?.('strike', { dur: 0.3, gain: 0.34 * gain, rate: 0.9 });
-  else audio?.stuff?.('cloth', { dur: 0.4, gain: 0.42 * gain, rate: HIDE.has(cutOf(t.id)) || t.id === 'breeches' ? 0.75 : 1 });
+  else { const hide = HIDE.has(cutOf(t.id)) || t.id === 'breeches'; audio?.stuff?.(hide ? 'hide' : 'cloth', { dur: 0.4, gain: 0.42 * gain, rate: hide ? 0.8 : 1 }); }
 }

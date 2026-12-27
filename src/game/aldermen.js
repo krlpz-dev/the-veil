@@ -57,7 +57,7 @@ export class Aldermen extends Errand {
     this.opens(how === 'force'); this.say({ s: 'open', f: how === 'force' }); bus.emit('deed', { of: how === 'force' ? 'ville_forced' : 'ville_treasury' });
   }
   opens(forced) {
-    const { at, door } = this, { stage, audio } = this.ctx; if (!at) return; this.door = null; this.fades = door; this.quests.facts.set('treasury', 'open'); audio.stuff?.('hinge', { dur: 1.2, gain: 0.8, rate: 0.45 }); stage.fx?.dust?.({ x: at.x, y: 0.1, z: at.z - 0.4 }, 0.8, 9);
+    const { at, door } = this, { stage, audio } = this.ctx; if (!at) return; this.door = null; this.fades = door; this.quests.facts.set('treasury', 'open'); audio.stuff?.('rust', { dur: 1.2, gain: 0.8, rate: 0.5 }); stage.fx?.dust?.({ x: at.x, y: 0.1, z: at.z - 0.4 }, 0.8, 9);
     const p = { x: at.x, z: at.z - 0.62 }; this.box = stage.sprite?.('chest', p.x, p.z, { s: 1.25 }) || null; this.put('pick', at, { high: 0.6, reach: 1.15, after: 0.8 });
     if (forced && this.leads) { this.crowd.calls(CROWD, { wait: 2.2 }); this.run.lines.say(TEXTS.QUEST.treasury.heard, 3, 'low', 5); }
   }

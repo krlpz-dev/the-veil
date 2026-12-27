@@ -44,11 +44,11 @@ export class Bridge {
   // ---- his hands on the chains -------------------------------------------------------------------------------------------
   *undoes(m) {
     const { run, at } = this, { hero, audio } = this.ctx, still = () => hero.alive && hero.phase === 'free' && this.left > 0 && !this.down; if (!still()) return; run.hold(); hero.gaze = yawOf(at.chest.x - hero.x, at.chest.z - hero.z); leans(hero, { id: 'chest' });
-    let t = 0, n = 0; yield (dt) => { if (!still()) return true; t += dt; if (t > (n + 1) * 0.42 && t < TUG) { n++; audio.play?.('clang', { gain: 0.1 + 0.04 * n, rate: 0.55 + 0.12 * n }); } return t >= TUG; };
+    let t = 0, n = 0; yield (dt) => { if (!still()) return true; t += dt; if (t > (n + 1) * 0.42 && t < TUG) { n++; audio.stuff?.('links', { dur: 0.4, gain: 0.2 + 0.06 * n, rate: 0.75 + 0.08 * n }); } return t >= TUG; };
     if (still()) { this.opens(); this.say({ s: 'chain', n: this.left }); } rises(hero); hero.gaze = null; run.release(); yield BACK; m.away = this.left > 0; m.near = 0;
   }
   opens(told = null) {
-    if (this.down || !this.left) return; const { audio, stage, bus, ui } = this.ctx; this.left = told ?? this.left - 1; this.binds(); audio.play?.('clang', { gain: 0.3, rate: 0.62 }); ui.buzz?.(12); stage.fx?.dust?.({ x: this.at.chest.x, y: 0.1, z: this.at.chest.z + 0.4 }, 0.3, 3); this.calls();
+    if (this.down || !this.left) return; const { audio, stage, bus, ui } = this.ctx; this.left = told ?? this.left - 1; this.binds(); audio.stuff?.('drop', { dur: 0.8, gain: 0.4, rate: 0.62 }); audio.stuff?.('links', { dur: 0.7, gain: 0.5, rate: 0.7, delay: 0.05 }); ui.buzz?.(12); stage.fx?.dust?.({ x: this.at.chest.x, y: 0.1, z: this.at.chest.z + 0.4 }, 0.3, 3); this.calls();
     if (this.left > 0) return; this.mark.done = true; this.box = this.run.marks.trunk(this.at.chest, { uid: 'pont', who: 'pont', s: BIG, sprite: this.on.find((o) => o.id === 'chest') || null }); if (told === null) bus.emit('deed', { of: 'pont' });
   }
 

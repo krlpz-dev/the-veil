@@ -47,7 +47,7 @@ export class Cage {
   ear(p) { const { director } = this.ctx; return director.from ? director.from(p) : {}; }
   opens(mine) {
     if (this.open) return; const { world, flow, director, audio, stage, bus } = this.ctx, { at } = this, alone = !this.guards.length; this.open = true; this.turn = 0; const s = world.solids[at.solid]; if (s) s.off = true; flow?.refresh?.();
-    audio.play?.('clang', { gain: 0.5, rate: 0.6, ...this.ear(at) }); audio.stuff?.('tin', { dur: 0.4, gain: 0.5, rate: 0.6 }); stage.fx.dust?.({ x: at.to.x, y: 0.1, z: at.to.z }, 0.5, 5); this.hand(null); for (const e of this.guards) director.rouse(e, 0.2 + e.rng.next() * 0.5);
+    audio.stuff?.('lock', { dur: 0.4, gain: 0.6, rate: 0.7, ...this.ear(at) }); audio.stuff?.('rust', { dur: 1.2, gain: 0.7, rate: 0.6, delay: 0.2, ...this.ear(at) }); stage.fx.dust?.({ x: at.to.x, y: 0.1, z: at.to.z }, 0.5, 5); this.hand(null); for (const e of this.guards) director.rouse(e, 0.2 + e.rng.next() * 0.5);
     if (!mine) return; bus.emit('deed', { of: 'cage' });
     const e = director.add({ type: 'abomination', x: at.x, z: at.z, yaw: this.body?.yaw ?? this.yaw, trigger: 'hunt', group: 'cage', caged: alone ? 2 : 1, ...(!alone && { hp: ENEMIES.abomination.hp * WORN * lives(this.ctx.build.climb, true) }) }); director.cleared = false; e.brain.go('roar'); this.frees();
   }
@@ -101,7 +101,7 @@ export class Cage {
   waits(dt) {
     const { body: b, at } = this, { hero, audio, stage } = this.ctx; if (!b) return; const d = dist(hero, at), sees = hero.alive && d < SEEN, g = sees ? hero : this.guards.sort((p, q) => dist(p, at) - dist(q, at))[0]; if (g) b.yaw = wrapPi(b.yaw + clamp(wrapPi(Math.atan2(g.x - at.x, g.z - at.z) - b.yaw), -LOOKS * dt, LOOKS * dt));
     if (g) b.look?.(g.x, 1.4, g.z); if (sees && !this.known) { this.known = true; this.rage = Math.min(this.rage, 0.6); }
-    if ((this.rage -= dt) <= 0) { this.rage = RAGES[0] + Math.random() * (RAGES[1] - RAGES[0]); b.anim.play?.('roar', { dur: 1.25 }); audio.play?.('abom_roar', { gain: sees ? 0.6 : 0.3, rate: 0.9, ...this.ear(at) }); audio.play?.('clang', { gain: 0.25, rate: 0.5, ...this.ear(at) }); if (d < 8) stage.cam?.shake?.(0.05, 0.4); stage.fx.dust?.({ x: at.x, y: 0.1, z: at.z + 0.6 }, 0.6, 4); }
+    if ((this.rage -= dt) <= 0) { this.rage = RAGES[0] + Math.random() * (RAGES[1] - RAGES[0]); b.anim.play?.('roar', { dur: 1.25 }); audio.play?.('abom_roar', { gain: sees ? 0.6 : 0.3, rate: 0.9, ...this.ear(at) }); audio.stuff?.('drop', { dur: 0.7, gain: 0.35, rate: 0.5, ...this.ear(at) }); if (d < 8) stage.cam?.shake?.(0.05, 0.4); stage.fx.dust?.({ x: at.x, y: 0.1, z: at.z + 0.6 }, 0.6, 4); }
     b.x = at.x; b.z = at.z; b.update(dt);
   }
 

@@ -35,7 +35,7 @@ export class Windows extends Errand {
   get lit() { return this.open && this.done >= 2; }
   *lifts(m) {
     const T = QUEST.slab, how = yield* this.asks(m, 'slab', 'abbey', this.lit ? ['lift', 'leave'] : ['leave'], { line: this.lit ? T.line : this.open ? T.missing : T.dark, low: this.lit }); if (how !== 'lift' || m.done || this.ctx.director.engaged > 0) return; m.done = true; this.say({ s: 'got' });
-    const { audio, stage } = this.ctx; audio.stuff?.('beam', { dur: 1.2, gain: 0.8, rate: 0.45 }); stage.fx?.dust?.({ x: m.x, y: 0.1, z: m.z }, 0.9, 10); yield 1; this.quests.sets('slab', 'open'); this.ctx.bus.emit('deed', { of: 'abbaye_slab' });
+    const { audio, stage } = this.ctx; audio.stuff?.('drag', { dur: 1.2, gain: 0.8, rate: 0.7 }); stage.fx?.dust?.({ x: m.x, y: 0.1, z: m.z }, 0.9, 10); yield 1; this.quests.sets('slab', 'open'); this.ctx.bus.emit('deed', { of: 'abbaye_slab' });
     yield* this.hands([thing('robe'), thing('salve'), remedy(this.run.rng)], { ...m, high: 0.5 }); yield* this.run.marks.gives({ coins: COINS }, m); this.run.boons.warms(); this.run.lines.say(T.flame, 4, 'low', 5);
   }
   update(dt) { if (this.at && dt > 0) this.crowd.update(dt); }

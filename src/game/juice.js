@@ -135,7 +135,7 @@ export class Juice {
       stage.fx.blood(p, v, clamp((truth ? 0.8 : r.corpse ? 0.2 : r.kind === 'blunt' ? 0.14 : 0.3) + (cut ? 0.2 : 0) + (r.kill ? 0.15 : 0)), kind, mine ? this.from(attacker) : undefined);
       if (truth) this.play('blood_splat', this.at(p.x, p.z, { gain: 0.6 * soft, delay: 0.16 }));
     }
-    if (r.iron) { this.play('clang', this.at(p.x, p.z, { gain: 0.5 * soft, rate: 0.72 })); audio.stuff?.('plate', { dur: 0.3, gain: 0.8 * soft, rate: 1.15, x: p.x, z: p.z }); stage.fx.sparks(p, V.set(-v.x * 0.03, 0.7, -v.z * 0.03), 8); }          // most of it has stayed in what he has on
+    if (r.iron) { this.play('clang', this.at(p.x, p.z, { gain: 0.5 * soft, rate: 0.72 })); audio.stuff?.('plate', { dur: 0.3, gain: 0.8 * soft, rate: 1.15, x: p.x, z: p.z, made: true }); stage.fx.sparks(p, V.set(-v.x * 0.03, 0.7, -v.z * 0.03), 8); }          // most of it has stayed in what he has on
     if ((bone || cut) && !voided) stage.fx.chips(p, v, bone ? 6 : 3);
     if (r.kill && voided) this.swallow(target);
   }
@@ -209,11 +209,11 @@ export class Juice {
   // Old iron on somebody's arm: it rings low, the wood behind it knocks.
   board(a, b, p, heavy) {
     const { stage, feel, audio } = this.ctx, dx = a.x - b.x, dz = a.z - b.z, l = Math.hypot(dx, dz) || 1, o = this.at(p.x, p.z);
-    this.play('clang', { ...o, gain: 0.7, rate: 0.62 }); audio.stuff?.('knock', { dur: 0.2, gain: 0.9, rate: heavy ? 0.7 : 0.86, x: o.x, z: o.z }); stage.fx.sparks(p, V.set(dx / l * 0.4, 0.8, dz / l * 0.4), 7); stage.fx.chips(p, V.set(dx / l * 0.5, 0.6, dz / l * 0.5), heavy ? 10 : 5, 'wood');
+    this.play('clang', { ...o, gain: 0.7, rate: 0.62 }); audio.stuff?.('knock', { dur: 0.2, gain: 0.9, rate: heavy ? 0.7 : 0.86, x: o.x, z: o.z, made: true }); stage.fx.sparks(p, V.set(dx / l * 0.4, 0.8, dz / l * 0.4), 7); stage.fx.chips(p, V.set(dx / l * 0.5, 0.6, dz / l * 0.5), heavy ? 10 : 5, 'wood');
     if (a === this.ctx.hero) { feel.stop(heavy ? 0.1 : 0.08); stage.cam.kick(-dx / l, -dz / l, 0.06); stage.cam.shake(0.07, 0.2); this.buzz(heavy ? [26, 24, 18] : 24); }
   }
   // Something has come off him: half a shield, a helmet.
-  shed({ point: p, name }) { if (name === 'hat') { this.soft(p.x, p.z, 0.7); return; } const { stage, audio } = this.ctx, o = this.at(p.x, p.z), wood = /^(shield|wood)/.test(name); if (wood) audio.stuff?.('split', { dur: 0.35, gain: 1, x: o.x, z: o.z }); this.play('clang', { ...o, gain: 0.6, rate: wood ? 0.5 : 0.8, delay: 0.05 }); stage.fx.chips(p, V.set(0, 1, 0), wood ? 14 : 5, wood ? 'wood' : 'stone'); }
+  shed({ point: p, name }) { if (name === 'hat') { this.soft(p.x, p.z, 0.7); return; } const { stage, audio } = this.ctx, o = this.at(p.x, p.z), wood = /^(shield|wood)/.test(name); if (wood) audio.stuff?.('burst', { dur: 0.35, gain: 1, x: o.x, z: o.z }); this.play('clang', { ...o, gain: 0.6, rate: wood ? 0.5 : 0.8, delay: 0.05 }); stage.fx.chips(p, V.set(0, 1, 0), wood ? 14 : 5, wood ? 'wood' : 'stone'); }
 
   clash({ a, b, point, contact, move }) {
     const { stage, feel, hero } = this.ctx; if (contact?.board) { this.board(a, b, point, !!(move?.heavy || move?.hold)); return; }
@@ -257,7 +257,7 @@ export class Juice {
   // He drinks, he chews, he ties a knot. rate: how fast his hands go; the sounds follow them.
   use({ hero: h, item, what, rate, chosen }) {
     const { audio, stage } = this.ctx, how = item.how, s = 1 / rate; if (h !== this.ctx.hero || chosen) return;                 // chosen: he is looking at himself, and that page has sounds of its own
-    if (what === 'begin') { audio.stuff?.('cloth', { dur: 0.34, gain: 0.3 }); if (how === 'bind') audio.stuff?.('tear', { dur: 0.34 * s, gain: 0.34, delay: 0.5 * s }); }
+    if (what === 'begin') { audio.stuff?.('cloth', { dur: 0.34, gain: 0.3 }); if (how === 'bind') audio.stuff?.('linen', { dur: 0.34 * s, gain: 0.34, delay: 0.5 * s }); }
     else if (what === 'take') { if (how === 'drink') audio.stuff?.('gulp', { dur: 0.72 * s, gain: 0.55, delay: 0.52 * s }); else if (how === 'eat') audio.stuff?.('chew', { dur: 0.62 * s, gain: 0.5, delay: 0.24 * s }); else for (let i = 0; i < 3; i++) audio.stuff?.('cloth', { dur: 0.3 * s, gain: 0.32, rate: 1.1 + 0.08 * i, delay: (0.4 + 0.38 * i) * s }); }
     else if (what === 'done') { this.play('light_in', { gain: 0.4, rate: 0.7 }); stage.gaze.feed?.(0.12); this.buzz([8, 40, 14]); this.play('hurt', { gain: 0.2, rate: 0.6, delay: 0.12 }); }
     else if (what === 'broken') { audio.stuff?.('cloth', { dur: 0.2, gain: 0.4, rate: 0.8 }); if (how === 'drink') this.play('clang', { gain: 0.1, rate: 0.6 }); }

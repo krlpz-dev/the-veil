@@ -66,7 +66,7 @@ export class Vigil {
   }
 
   // ---- the gate --------------------------------------------------------------------------------------------------------
-  unlocks(told = false) { if (this.goes || this.open >= 1) return; this.goes = true; const { audio, stage, bus, ui } = this.ctx; audio.play?.('clang', { gain: 0.4, rate: 0.5 }); stage.cam?.shake?.(0.05, 0.6); ui.buzz?.(24); if (!told) bus.emit('deed', { of: 'vigil' }); }
+  unlocks(told = false) { if (this.goes || this.open >= 1) return; this.goes = true; const { audio, stage, bus, ui } = this.ctx; audio.stuff?.('lock', { dur: 0.4, gain: 0.7, rate: 0.7 }); audio.stuff?.('rust', { dur: 1.6, gain: 0.7, rate: 0.55, delay: 0.25 }); stage.cam?.shake?.(0.05, 0.6); ui.buzz?.(24); if (!told) bus.emit('deed', { of: 'vigil' }); }
   rises(dt) {
     const { audio, stage, world, build } = this.ctx, { gate } = this.at, was = this.open; this.open = Math.min(1, was + dt / OPENS); if (this.bars) { this.bars.y = 2.15 * smooth(this.open); this.bars.alpha = 1 - 0.85 * smooth(clamp(this.open * 1.6 - 0.6)); } if (Math.floor(was * 6) !== Math.floor(this.open * 6)) { audio.stuff?.('knock', { dur: 0.14, gain: 0.35, rate: 0.5 }); stage.fx?.dust?.({ x: gate.x, y: 2.1, z: gate.z + 0.2 }, 0.4, 2); }
     if (this.open < 1) return; this.goes = false; const s = (world?.solids || build.solids)?.[gate.solid]; if (s) s.off = true;

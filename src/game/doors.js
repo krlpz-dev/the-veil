@@ -35,8 +35,8 @@ export class Doors extends Errand {
   }
   turns(o, state, told = false) {
     if (o.state === state || o.state === 'broken') return; const { audio, stage, hero, enemies, world } = this.ctx, k = { x: o.x - hero.x, z: o.z - hero.z }; o.state = state; o.t = 0; if (!told) this.say({ s: state, i: o.i }); const s = world?.solids[o.solid]; if (s) s.off = state !== 'shut';
-    if (state === 'broken') { o.mark.done = true; stage.fx?.chips?.({ x: o.x, y: 0.7, z: o.z }, { x: 0, y: 1, z: -o.side * 1.6 }, 14, 'wood'); stage.fx?.dust?.({ x: o.x, y: 0.1, z: o.z }, 1, 9); stage.cam?.shake?.(0.08, 0.3); audio.stuff?.('split', { dur: 0.5, gain: 0.95, rate: 0.7, ...k }); this.run.lines.say(QUEST.door.breaks, 2.2, 'low', 4); }
-    else { audio.stuff?.('beam', { dur: 0.4, gain: 0.55, ...k }); if (state === 'shut') audio.stuff?.('knock', { dur: 0.22, gain: 0.8, rate: 0.6, delay: 0.24, ...k }); }
+    if (state === 'broken') { o.mark.done = true; stage.fx?.chips?.({ x: o.x, y: 0.7, z: o.z }, { x: 0, y: 1, z: -o.side * 1.6 }, 14, 'wood'); stage.fx?.dust?.({ x: o.x, y: 0.1, z: o.z }, 1, 9); stage.cam?.shake?.(0.08, 0.3); audio.stuff?.('burst', { dur: 0.5, gain: 0.95, rate: 0.7, ...k }); this.run.lines.say(QUEST.door.breaks, 2.2, 'low', 4); }
+    else { audio.stuff?.('hinge', { dur: 0.4, gain: 0.55, rate: 0.75, ...k }); if (state === 'shut') audio.stuff?.('knock', { dur: 0.22, gain: 0.8, rate: 0.6, delay: 0.24, ...k }); }
     if (state === 'shut') { for (const e of enemies) if (e.alive && !e.strings && Math.abs(e.x - o.x) < 1.5 && Math.abs(e.z - o.z) < 0.7) e.kz += o.side * SHOVES; if (!told) this.ctx.bus.emit('deed', { of: 'ville_door' }); }
     this.ctx.director.opened = 0.05;                                                       // everybody looks for another way
   }

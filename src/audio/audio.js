@@ -10,13 +10,16 @@
 import { stone } from './stone.js';
 import { leather } from './leather.js';
 import { stuff } from './stuff.js';
+import { answers, plays, STANDS } from './matter.js';
 
 const MASTER = 0.7;
 const VOICES = 24;
 const DECODE_RATE = 44100;
+const TAKE_RATE = 32000;
 const LOOP_RATE = 24000; // the loops hold nothing above 7 kHz: decoded at their own rate they take half the memory
 const BAR = { combat: 3, boss: 2.5 }; // seconds, first stroke on loopStart
 const EYE_CUT = 4.62; // eye_open ends in exactly nothing
+const BLOWS = new Set(['knock', 'plate']); // also part of a blow, where they go on being made on the spot
 const KEEP = 150; // seconds of decoded loops kept in memory
 
 // How much the pitch may wander, and how many of the same family may sound together.
@@ -59,10 +62,19 @@ export class AudioBox {
         const g = name.replace(/_\d+$/, ''); if (!this.groups.has(g)) this.groups.set(g, []);
         this.groups.get(g).push(name);
       }
-      this.table = sfx; this.sprite = buf;
+      this.table = sfx; this.sprite = buf; this.touches();
       return true;
     }).catch((e) => { this.loading = null; this.warn(e); return false; });
     return this.loading;
+  }
+
+  // The recordings of what he touches. They come after everything else, and nothing waits for them.
+  touches() {
+    return this.taking ||= Promise.all([fetch(this.base + 'matter.json').then((r) => { if (!r.ok) throw new Error('matter.json'); return r.json(); }), this.fetchBytes('matter.mp3')]).then(async ([takes, data]) => {
+      const buf = await this.decode(data, TAKE_RATE), ch = buf.getChannelData(0), sr = buf.sampleRate; this.bytes.delete('matter.mp3');
+      let p = 0; for (let i = 0, m = 0, n = Math.min(ch.length, sr * 0.25); i < n; i++) { const v = Math.abs(ch[i]); if (v > m) { m = v; p = i; } }
+      const shift = p / sr - takes._sync[0]; this.takes = { buf, all: takes, shift: Math.abs(shift) > 0.12 ? 0 : shift, was: new Map() }; for (const k of this.kept.keys()) if (answers(k) && !BLOWS.has(k)) this.kept.delete(k); return true;
+    }).catch((e) => { this.taking = null; this.bytes.delete('matter.mp3'); this.warn(e); return false; });
   }
 
   // From the first tap. Resolves once the context is running, or gives up quietly.
@@ -202,21 +214,38 @@ export class AudioBox {
     } catch (e) { this.warn(e); }
   }
 
-  // What is made on the spot and needs no file. Stone on stone: 'grind' (drags for dur seconds), 'thud', 'crumbs'. A blade and its leather: 'in', 'home', 'out', 'hang'.
+  // A recording of it, or null when there is none (yet).
+  real(kind, { dur = 0.4, gain = 1, rate = 1, delay = 0, x = 0, z = 0 } = {}) {
+    const T = this.takes, c = this.ctx, a = T && c && !this.muted && answers(kind, rate), set = a && T.all[a.family]; if (!set) return null; const d = Math.hypot(x, z), level = gain * heard(d); if (level < 0.008) return null;
+    try {
+      const all = plays(a.family, set.map((t) => t[1]), dur, a.speed, T.was.get(a.family)), g = this.placed(level, x, z, d), from = c.currentTime + Math.max(0, delay), on = []; T.was.set(a.family, all[all.length - 1].take);
+      for (const { take, at, len, out } of all) {
+        const [begins, , loud] = set[take], speed = a.speed * (0.97 + Math.random() * 0.06), s = c.createBufferSource(), e = c.createGain(), t = from + at, v = e.gain; s.buffer = T.buf; s.playbackRate.value = speed;
+        v.setValueAtTime(at ? 0 : loud, t); if (at) v.linearRampToValueAtTime(loud, t + out); v.setValueAtTime(loud, t + len - out); v.linearRampToValueAtTime(0, t + len); s.connect(e); e.connect(g); s.start(t, begins + T.shift, len * speed); on.push(s);
+      }
+      return { stop: (fade = 0.3) => { try { this.ramp(g.gain, 0, fade); for (const s of on) s.stop(c.currentTime + fade + 0.05); } catch { /* over */ } } };
+    } catch (e) { this.warn(e); return null; }
+  }
+  // Where it is heard from: { gain } that leads to the ear.
+  placed(level, x, z, d) {
+    const c = this.ctx, g = c.createGain(); g.gain.value = level; let end = g;
+    if (d > 5) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = clamp(20000 * Math.exp(-(d - 5) * 0.22), 1400, 20000); g.connect(f); end = f; }
+    if (Math.abs(x) > 0.5 && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(x / 7, -0.8, 0.8); end.connect(p); end = p; }
+    end.connect(this.sfx); return g;
+  }
+
+  // What is made on the spot and needs no file, as long as no recording answers (matter.js). Stone on stone: 'grind' (drags for dur seconds), 'thud', 'crumbs'. A blade and its leather: 'in', 'home', 'out', 'hang'.
   // What he carries: 'cloth', 'lid', 'coins', 'coin', 'gulp', 'chew', 'tear', 'crack', 'snap', 'nail'. What lives there: 'caw', 'wings'.
-  stone(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) { this.once(stone, 22050, kind, dur, gain, rate); }
-  leather(kind, { dur = 0.25, gain = 1, rate = 1 } = {}) { this.once(leather, 32000, kind, dur, gain, rate); }
-  // x, z: metres from the centre of the screen, for what somebody else does over there.
-  stuff(kind, { dur = 0.4, gain = 1, rate = 1, delay = 0, x = 0, z = 0 } = {}) { return this.once(stuff, SAMPLES[kind] || 32000, kind, dur, gain, rate, delay, x, z); }
+  stone(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) { this.real(kind, { dur, gain, rate }) || this.once(stone, 22050, kind, dur, gain, rate); }
+  leather(kind, { dur = 0.25, gain = 1, rate = 1 } = {}) { this.real(kind, { dur, gain, rate }) || this.once(leather, 32000, kind, dur, gain, rate); }
+  // x, z: metres from the centre of the screen, for what somebody else does over there. made: never the recording, for what belongs to a blow.
+  stuff(kind, { dur = 0.4, gain = 1, rate = 1, delay = 0, x = 0, z = 0, made = false } = {}) { const o = { dur, gain, rate, delay, x, z }; return (!made && this.real(kind, o)) || this.once(stuff, SAMPLES[kind] || 32000, STANDS[kind] || kind, dur, gain, rate, delay, x, z); }
   // Made beforehand, while nothing is happening: a few of each are enough, and none has to be made in the middle of a fight.
-  keep(kind, dur, most = 3) { try { const l = this.kept.get(kind) || []; if (l.length < most) { l.push(stuff(kind, dur, SAMPLES[kind] || 32000)); this.kept.set(kind, l); } } catch (e) { this.warn(e); } }
+  keep(kind, dur, most = 3) { if (this.takes && answers(kind) && !BLOWS.has(kind)) return; try { const l = this.kept.get(kind) || []; if (l.length < most) { l.push(stuff(kind, dur, SAMPLES[kind] || 32000)); this.kept.set(kind, l); } } catch (e) { this.warn(e); } }
   once(make, sr, kind, dur, gain, rate, delay = 0, x = 0, z = 0) {
     const c = this.ctx, d = Math.hypot(x, z), level = gain * heard(d); if (!c || this.muted || level < 0.008) return null;
     try {
-      const s = this.source(make, sr, kind, dur, rate), g = c.createGain(); g.gain.value = level; let end = g; s.connect(g);
-      if (d > 5) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = clamp(20000 * Math.exp(-(d - 5) * 0.22), 1400, 20000); g.connect(f); end = f; }
-      if (Math.abs(x) > 0.5 && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(x / 7, -0.8, 0.8); end.connect(p); end = p; }
-      end.connect(this.sfx); s.start(delay > 0 ? c.currentTime + delay : 0);
+      const s = this.source(make, sr, kind, dur, rate), g = this.placed(level, x, z, d); s.connect(g); s.start(delay > 0 ? c.currentTime + delay : 0);
       return { stop: (fade = 0.3) => { try { this.ramp(g.gain, 0, fade); s.stop(c.currentTime + fade + 0.05); } catch { /* over */ } } };
     } catch (e) { this.warn(e); return null; }
   }

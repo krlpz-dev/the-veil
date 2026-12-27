@@ -58,11 +58,11 @@ export class Crown {
   becomes(state, { seat = 0, nid = 0, x = this.spot.x, z = this.spot.z, from = null }) {
     const { audio } = this.ctx; this.state = state; this.seat = seat; this.nid = nid; this.spot.x = x; this.spot.z = z; this.t = 0; this.from = from; this.mark.done = state !== 'rests'; this.carried(this.holder);
     if (state === 'rests') { this.mark.away = false; this.seats(); this.calms(); } else if (state === 'down') this.lies(from?.x ?? x, from ? 1.1 : 0.05, from?.z ?? z); else this.hides();
-    if (state !== 'down' && state !== 'won') audio.play?.('clang', { gain: 0.12, rate: 2.3, ...this.ear(this.holder || this.at) }); else if (!from) this.rings();
+    if (state !== 'down' && state !== 'won') audio.stuff?.('jewel', { dur: 0.3, gain: 0.2, rate: 2.3, ...this.ear(this.holder || this.at) }); else if (!from) this.rings();
   }
   ear(p) { const { director } = this.ctx; return director.from ? director.from(p) : {}; }
   // Gold on stone.
-  rings() { const { audio, stage } = this.ctx, { x, z } = this.spot; audio.play?.('clang', { gain: 0.3, rate: 2.7, ...this.ear(this.spot) }); stage.fx.sparks?.({ x, y: 0.06, z }, 3); }
+  rings() { const { audio, stage } = this.ctx, { x, z } = this.spot; audio.stuff?.('jewel', { dur: 0.3, gain: 0.5, rate: 2.7, ...this.ear(this.spot) }); stage.fx.sparks?.({ x, y: 0.06, z }, 3); }
   // It is back where it was, and so are they.
   calms() { for (const e of this.court) { e.aware = false; e.suspicion = 0; e.sore = 0; e.quarry = null; e.eyesTo = 0; e.guard = false; } }
 

@@ -198,7 +198,7 @@ export const ACTS = {
       await clock.run(1.05, (k) => arm?.goes(X, Y, ease(k))); if (o.over()) return; ui.buzz(10); o.sound('knock', { dur: 0.14, gain: 0.3, rate: 1.3 }); await clock.run(0.3, () => arm?.goes(X, Y, 1)); if (o.over()) return;
       scene.moves(2, 1); o.sound('crack', { dur: 0.3, gain: 0.35, rate: 0.8 }); await clock.run(0.55, (k) => { arm?.goes(X + 0.016 * ease(k), Y + 0.004 * k, 1); scene.bows = ease(k); }); if (o.over()) return;
       ui.buzz([26, 40, 60]); scene.jolts(1.2); await clock.run(0.26, (k) => { scene.come = 1 - ease(k); if (arm) arm.h.light = 1 - k; }); if (o.over()) return; if (arm) arm.h.tall = 0;
-      o.audio?.play?.('clang', { gain: 0.24, rate: 0.62 }); o.audio?.play?.('body_fall', { gain: 0.7, rate: 0.85 }); o.sound('earth', { dur: 0.7, gain: 0.5, rate: 0.9 }); for (const [at, rate] of [[0.22, 1.1], [0.46, 0.8]]) clock.wait(at).then(() => { if (!o.over()) o.sound('tin', { dur: 0.3, gain: 0.22, rate }); });
+      o.sound('drop', { dur: 0.8, gain: 0.3, rate: 0.62 }); o.audio?.play?.('body_fall', { gain: 0.7, rate: 0.85 }); o.sound('earth', { dur: 0.7, gain: 0.5, rate: 0.9 }); for (const [at, rate] of [[0.22, 1.1], [0.46, 0.8]]) clock.wait(at).then(() => { if (!o.over()) o.sound('tin', { dur: 0.3, gain: 0.22, rate }); });
       const there = await scene.becomes('fallen'); if (o.over() || !there) return; await clock.wait(0.75); if (o.over()) return; clock.wait(0.7).then(() => o.tells()); await clock.run(1.5, (k) => { scene.come = ease(k); });
     },
     async no(o) {

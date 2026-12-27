@@ -23,9 +23,9 @@ export class Casting extends Errand {
     const { i } = m, T = QUEST.point, was = this.sets_[i], left = this.at.s > 0 ? 0 : 1, line = i ? (was ? T.middle : T.wall) : (was === left ? T.left : T.right), how = yield* this.asks(m, 'point', 'pour', ['turn', 'leave'], { line }); if (how !== 'turn' || this.state !== 'still') return; this.turns(i, was ? 0 : 1); this.say({ s: 'turn', i, v: this.sets_[i] });
     this.run.lines.say(i ? (was ? T.wall : T.middle) : (was === left ? T.right : T.left), 2.4, 'low', 4);
   }
-  turns(i, v) { this.sets_[i] = v; const p = this.at.points[i]; this.ctx.audio.stuff?.('beam', { dur: 0.4, gain: 0.35, rate: 1.2, x: p.x - this.ctx.hero.x }); }
+  turns(i, v) { this.sets_[i] = v; const p = this.at.points[i]; this.ctx.audio.stuff?.('rust', { dur: 0.4, gain: 0.35, rate: 0.7, x: p.x - this.ctx.hero.x }); }
   opens() {
-    const { audio, stage, bus } = this.ctx, { mouth } = this.at; this.state = 'runs'; this.t = 0; this.ways = this.path; for (const m of this.run.marks.list) if (m.by === this) m.done = true; audio.stuff?.('hinge', { dur: 1.4, gain: 0.9, rate: 0.4 }); audio.play?.('fire_ignite', { gain: 1, rate: 0.45, delay: 0.5 }); stage.cam?.shake?.(0.08, 1); this.light = stage.pale?.(mouth.x, 0.8, mouth.z, { radius: 6.5, intensity: 1.6, color: [1, 0.36, 0.1] }) || null; bus.emit('deed', { of: 'forges_casting' });
+    const { audio, stage, bus } = this.ctx, { mouth } = this.at; this.state = 'runs'; this.t = 0; this.ways = this.path; for (const m of this.run.marks.list) if (m.by === this) m.done = true; audio.stuff?.('rust', { dur: 1.4, gain: 0.9, rate: 0.45 }); audio.play?.('fire_ignite', { gain: 1, rate: 0.45, delay: 0.5 }); stage.cam?.shake?.(0.08, 1); this.light = stage.pale?.(mouth.x, 0.8, mouth.z, { radius: 6.5, intensity: 1.6, color: [1, 0.36, 0.1] }) || null; bus.emit('deed', { of: 'forges_casting' });
   }
   update(dt) {
     if (this.state !== 'runs' || !(dt > 0)) return; const { build, stage, world, enemies, hero, flow } = this.ctx; this.t += dt; const { molten } = build.marks;

@@ -22,7 +22,7 @@ export class Leaves {
   }
   *takes(m) {
     const { run, ctx } = this, { hero, profile, kit, ui, audio, bus } = ctx, id = nextLeaf(profile); if (!id) return; m.done = true;
-    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.play('page_touch', { gain: 0.5, rate: 1.15 }); yield 0.7; this.dispose();
+    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); audio.stuff?.('page', { dur: 0.6, gain: 0.5, rate: 1.15 }); yield 0.7; this.dispose();
     bus.emit('deed', { of: 'leaf', id }); ctx.meta = kit.meta.reads(ctx.meta, LEAVES.indexOf(id) + 1); kit.meta.saveMeta(ctx.meta);          // first of all, what must not be lost
     const alone = !run.shared; if (alone) run.pause(); yield ui.leaf(id); if (alone) run.resume(); rises(hero); hero.gaze = null; yield 0.2; run.release();
   }

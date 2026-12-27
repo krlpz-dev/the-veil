@@ -66,6 +66,8 @@ const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', '
 //   ui.pause      true while the interface holds the game
 //   ui.flat       the phone lies on its side: wide and low. Every screen has its own way of being laid out then, and goes from one to the other where it stands: el.refit()
 //   ui.looks()    what he carries: pack.js.  ui.hold()  the pause.  ui.busy: a screen is open.  ui.settings, ui.onSetting(key, value), ui.buzz(ms)
+const TOUCH = { ui_tick: 'touch', ui_confirm: 'book', page_touch: 'page' };
+
 export class UI {
   constructor(root, { texts, audio = null, base = 'assets/', settings = null, onSetting = null } = {}) {
     this.texts = texts; this.audio = audio; this.base = base; this.onSetting = onSetting;
@@ -94,7 +96,8 @@ export class UI {
   speaks(id) { this.texts.speak(id); this.names(); this.setSetting('tongue', id); }
   names() { const { tongue } = this.texts; this.root.lang = document.documentElement.lang = tongue; }
   buzz(p = 8) { if (!this.values.vibration) return; try { navigator.vibrate?.(p); } catch { /* not allowed yet */ } }
-  sound(name, o) { try { this.audio?.play?.(name, o); } catch (e) { console.warn(e); } }
+  // A finger on wood, a leaf that turns, a book that is put down: recordings, as soon as they are there.
+  sound(name, o) { try { if (!(TOUCH[name] && this.audio?.real?.(TOUCH[name], { dur: 1.2, ...o }))) this.audio?.play?.(name, o); } catch (e) { console.warn(e); } }
 
   // ---- screens
   gate() { return this.guard(gate(this), undefined); }

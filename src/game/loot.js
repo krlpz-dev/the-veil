@@ -31,6 +31,6 @@ export function offer(run, n = 1, { weapon = 0.55, dark = 1, least = 0 } = {}) {
 // It is his. Gives back where it went, or null when he has no room left.
 export function take(run, item) {
   const { ctx, g } = run, k = ctx.kit.meta, weapon = item.kind === 'weapon', wood = weapon && WEAPONS[item.id].poor && !WEAPONS[item.id].leaves, place = ctx.things.accept({ kind: item.kind, id: item.id, ...(item.left > 0 && { left: item.left }), ...(item.make && { make: item.make }), ...(item.black && { black: true }) }); if (!place) return null;
-  g.remember(weapon ? k.knowWeapon : k.knowRelic, item.id); if (weapon) ctx.audio.play('clang', { gain: wood ? 0.12 : 0.3, rate: wood ? 0.85 : 1.25 });
+  g.remember(weapon ? k.knowWeapon : k.knowRelic, item.id); if (weapon) ctx.audio.stuff?.(wood ? 'knock' : 'iron', { dur: 0.3, gain: wood ? 0.3 : 0.4, rate: wood ? 1.05 : 1.2 });
   ctx.bus.emit('loot', item); return place;
 }

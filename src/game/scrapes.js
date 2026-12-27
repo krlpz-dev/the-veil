@@ -19,7 +19,7 @@ export class Scrapes {
       let out = 0, deep = ALONG[i]; for (let n = 0; n < 5; n++) { const k = (out + deep) / 2; if (at(k)) deep = k; else out = k; } at(out);      // where it goes in: from its hilt to the face of the wall
       const l = Math.hypot(b.bx - b.qx, b.by - b.qy, b.bz - b.qz) || 1, r = Math.hypot(b.bx - b.ax, b.bz - b.az) || 1, heavy = body.heft > 1.15, o = { x: p.x - (this.g.tx ?? 0), z: p.z - (this.g.tz ?? 0) }, clay = EARTHEN.has(build.biome), wood = WOODEN.has(body.weapon); s.t = 0; s.n++; was = 7;
       v.x = ((b.bx - b.qx) / l) * 0.8 - ((b.bx - b.ax) / r) * 0.55; v.y = 0.3; v.z = ((b.bz - b.qz) / l) * 0.8 - ((b.bz - b.az) / r) * 0.55;      // off the wall, the way it goes
-      if (clay || wood) { stage.fx?.chips?.(p, v, 5, clay ? 'earth' : 'stone'); stage.fx?.dust?.(p, 0.2, 2); audio.stuff?.('knock', { dur: 0.16, gain: 0.4, rate: heavy ? 0.8 : 1.1, ...o }); } else { stage.fx?.sparks?.(p, v, heavy ? 28 : 18); stage.fx?.chips?.(p, v, heavy ? 4 : 2, 'stone'); audio.stuff?.('strike', { dur: 0.14, gain: heavy ? 0.6 : 0.42, rate: heavy ? 0.72 : 0.95, ...o }); audio.play?.('clang', { ...o, gain: heavy ? 0.24 : 0.14, rate: heavy ? 0.95 : 1.5 }); }
+      if (clay || wood) { stage.fx?.chips?.(p, v, 5, clay ? 'earth' : 'stone'); stage.fx?.dust?.(p, 0.2, 2); audio.stuff?.('knock', { dur: 0.16, gain: 0.4, rate: heavy ? 0.8 : 1.1, made: true, ...o }); } else { stage.fx?.sparks?.(p, v, heavy ? 28 : 18); stage.fx?.chips?.(p, v, heavy ? 4 : 2, 'stone'); audio.stuff?.('strike', { dur: 0.14, gain: heavy ? 0.6 : 0.42, rate: heavy ? 0.72 : 0.95, made: true, ...o }); audio.play?.('clang', { ...o, gain: heavy ? 0.24 : 0.14, rate: heavy ? 0.95 : 1.5 }); }
       if (who === this.ctx.hero) this.ctx.ui.buzz?.(heavy ? 14 : 8);
     }
     s.in = now;

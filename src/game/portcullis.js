@@ -18,7 +18,7 @@ export class Portcullis {
     const { at, run } = this; if (!(dt > 0) || !this.shut) return; const { hero, relics, audio, stage, world } = this.ctx;
     if (this.t < 0) { if (this.guarded) { if (hero.alive && at.some((g) => Math.hypot(hero.x - g.x, hero.z - g.z) < NEAR)) for (const e of this.ctx.enemies) if (e.alive && !e.aware && !e.strings && run.guards(e)) e.notice(); return; } this.t = 0; audio.hush?.(1.6, 2.5); this.ctx.feel?.slow?.(0.2, 1.3); }
     const was = this.t, k = smooth(clamp(((this.t += dt) - WAITS) / RISES)); if (was < WAITS && this.t >= WAITS) {
-      audio.stuff?.('knock', { dur: 0.6, gain: 0.8, rate: 0.35 }); audio.stuff?.('rope', { dur: RISES, gain: 0.5, rate: 0.5 }); stage.cam?.shake?.(0.05, 0.6);
+      audio.stuff?.('knock', { dur: 0.6, gain: 0.8, rate: 0.35 }); audio.stuff?.('winch', { dur: RISES, gain: 0.5, rate: 0.5 }); audio.stuff?.('rust', { dur: 1.4, gain: 0.5, rate: 0.5, delay: 0.3 }); stage.cam?.shake?.(0.05, 0.6);
       if (hero.alive) { hero.light = relics.maxLight; audio.play('light_in', { gain: 0.8 }); if (run.playing) { const g = at.reduce((a, q) => (Math.hypot(q.x - hero.x, q.z - hero.z) < Math.hypot(a.x - hero.x, a.z - hero.z) ? q : a)); run.look(g.x, g.z + 1, 0.5); } }
     }
     if (was < WAITS + LOOKS && this.t >= WAITS + LOOKS && run.playing) run.look(null);

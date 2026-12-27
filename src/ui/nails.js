@@ -29,7 +29,7 @@ export function nails(ui, t, { word = true } = {}) {
     set(k) { all(); el.style.opacity = clamp(k); return o; },
     drive() {
       el.style.opacity = 1; if (says) says.style.opacity = 0; draw(() => [1, -1]); let n = 0; const end = WAIT + EACH * rank, long = end + (rank > 2 ? 0.55 : 0.12);
-      const beat = () => { const last = n === rank - 1; ui.sound('clang', { gain: 0.09 + 0.03 * n, rate: 2.5 - 0.22 * n }); ui.audio?.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 1.7 - 0.12 * n }); ui.buzz(last ? 10 + rank * 4 : 7); if (last && rank >= 4) ui.sound('bell_far', { gain: 0.42, rate: 1.5 }); n++; };
+      const beat = () => { const last = n === rank - 1; ui.audio?.stuff?.('iron', { dur: 0.2, gain: 0.14 + 0.04 * n, rate: 1.7 - 0.14 * n }); ui.audio?.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 1.7 - 0.12 * n }); ui.buzz(last ? 10 + rank * 4 : 7); if (last && rank >= 4) ui.sound('bell_far', { gain: 0.42, rate: 1.5 }); n++; };
       return ui.clock.run(long, (k) => {
         if (!alive) return; const t_ = k * long; while (n < rank && t_ >= WAIT + EACH * n) beat();
         draw((i) => { const a = t_ - (WAIT + EACH * i); return [a >= 0 ? 0 : clamp(-a / FALL), rank > 2 && t_ > end ? ((t_ - end) / 0.55) * 1.7 - i * 0.2 : -1]; }); if (says) says.style.opacity = clamp((t_ - end + 0.05) / 0.17); if (k >= 1) all();

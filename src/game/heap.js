@@ -35,7 +35,7 @@ export class Heap {
     if (hero.alive && hero.phase === 'free' && this.state === 'still' && run.marks.has('heap')) yield* run.marks.offers([thing(SWORD)], { x: at.x, z: at.z + 0.2, high: HANDS }, { kept: () => { got = true; this.empty(); }, left: () => {} });
     hero.gaze = null; run.look(null); run.release(); m.away = false; m.asked = !got; if (!got) { run.marks.lets('heap'); return; } this.his = true; run.marks.empties('heap'); this.wakes();
   }
-  empty() { const h = this.holder; if (!h?.weapon) return; h.weapon = null; h.body.equip(null); this.ctx.audio.play?.('clang', { gain: 0.2, rate: 0.7 }); }
+  empty() { const h = this.holder; if (!h?.weapon) return; h.weapon = null; h.body.equip(null); this.ctx.audio.stuff?.('iron', { dur: 0.3, gain: 0.3, rate: 0.8 }); }
 
   // ---- they get up -------------------------------------------------------------------------------------------------------
   // told: one of the others has said it. bare: the sword is gone.

@@ -37,7 +37,7 @@ export class Casket {
     const { run } = this, { hero, audio, stage, ui, bus } = this.ctx, still = () => hero.alive && hero.phase === 'free', first = !m.open; let t = 0;
     run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); run.look((m.x + hero.x) / 2, m.z - 0.8, 1, 1.45); yield (dt) => (t += dt) > OPENS || !still();
     if (still() && first) {
-      m.open = true; this.found = true; this.stands('casket_open'); audio.stuff?.('tin', { dur: 0.3, gain: 0.4, rate: 0.6 }); audio.stuff?.('lid', { dur: 0.4, gain: 0.3, rate: 1.7 }); ui.buzz([8, 60, 16]); stage.fx.dust({ x: m.x, y: 0.2, z: m.z }, 0.18, 2); yield 0.45;
+      m.open = true; this.found = true; this.stands('casket_open'); audio.stuff?.('lock', { dur: 0.3, gain: 0.4, rate: 1.1 }); audio.stuff?.('lid', { dur: 0.4, gain: 0.3, rate: 1.7 }); ui.buzz([8, 60, 16]); stage.fx.dust({ x: m.x, y: 0.2, z: m.z }, 0.18, 2); yield 0.45;
       if (still()) { bus.emit('jewel', { hero, id: m.jewel }); run.views.since = 0; const { name } = RELICS[m.jewel]; yield* shows(run, 'unveils', { art: JEWELS[m.jewel].art, name }, still); }
     }
     if (still()) yield* run.marks.offers([thing(m.jewel)], { x: m.x, z: m.z, high: 0.3 }, { kept: () => { m.done = true; }, left: () => {} });
