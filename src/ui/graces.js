@@ -26,7 +26,7 @@ export async function graces(ui, { bank, oaths, all, limit = () => null, leads =
 }
 
 async function stands(ui, el, { bank, oaths, all, taken, sworn, turned, limit, leads, told, gone }) {
-  const { clock, texts, flat, safe } = ui, T = texts.GRACES, tight = ui.vh < 760, word = oaths.length > 0, page = make('', 'position:absolute;inset:0'), ids = () => [...taken], d = grid.dot; el.append(page);
+  const { clock, texts, flat, safe } = ui, T = texts.GRACES, tight = ui.vh < 760, word = oaths.length > 0, page = make('', 'position:absolute;inset:0;visibility:hidden'), ids = () => [...taken], d = grid.dot; el.append(page);
   // ---- where everything is
   const x0 = flat ? safe.l + Math.round(ui.vw * 0.25) : 0, W = Math.min(ui.vw - x0 - safe.r - 24, flat ? 760 : 440), X = x0 + (ui.vw - x0 - safe.r - W) / 2 + (flat ? safe.r / 2 : 0), cols = flat ? 6 : 4, rows = Math.ceil(all.length / cols), gap = flat ? 8 : tight ? 7 : 9, cw = (W - gap * (cols - 1)) / cols;
   const pw = 214, low = safe.b + (flat ? 10 : tight ? 10 : 24), press = 52, gaugeH = word ? (flat ? 58 : tight ? 62 : 74) : 0, tells = flat ? 26 : 30, says = flat ? 58 : tight ? 88 : 100, top = safe.t + (flat ? 12 : 8), under = low + (flat ? Math.max(press, gaugeH) : press + (tight ? 6 : 14) + gaugeH) + tells + says;
@@ -79,11 +79,12 @@ async function stands(ui, el, { bank, oaths, all, taken, sworn, turned, limit, l
   tell(null, bank > 0 || word ? (leads ? T.leads : T.touch) : T.first); refresh();
   // ---- the light comes up on her, and goes from one to the next
   let t = turned ? 9 : 0, at = -1; if (!turned) { ui.audio?.stuff?.('halo', { dur: 3.4, gain: 0.16, rate: 0.7 }); ui.audio?.play?.('light_in', { gain: 0.3, rate: 0.6 }); }
-  const stop = clock.add((dt) => {
+  const steps = (dt) => {
     if (!page.isConnected) return false; t += dt; if (!out) { const c = limit(), k2 = c ? `${c.n}${c.sure}` : ''; if (k2 !== was2) { was2 = k2; refresh(); } } const k = ui.still ? 1 : soft(clamp(t / COMES)); if (!out) { lady.set(0.86 * k + 0.03 * Math.sin(t * 1.3)); purse.set(k, 1.2); about.style.opacity = says2.style.opacity = foot.style.opacity = line.style.opacity = clamp((t - 0.5) / 0.4); }
     cells.forEach((c, i) => { const to = (taken.has(c.id) ? SHARE.had : !c.open ? SHARE.shut : c.g.price > pays() || (limit() && points() + c.g.price > limit().n) ? SHARE.dear : SHARE.free) + (c.on || at === i ? 0.2 : 0), a = out ? 0 : soft(clamp((t - 0.35 - i * EACH) / 0.35)); c.v += (to * a - c.v) * (ui.still ? 1 : Math.min(1, dt * 9)); c.p.set(c.v); c.b.style.setProperty('--k', a.toFixed(2)); });
     for (const q of seals) { const to = out ? 0 : (sworn.has(q.id) ? SWORN : DULL) + (q.on ? 0.25 : 0); q.v += (to * clamp((t - 0.6) / 0.4) - q.v) * (ui.still ? 1 : Math.min(1, dt * 9)); q.s.set(q.v); }
-  });
+  };
+  steps(0); page.style.visibility = ''; const stop = clock.add(steps);          // it is only seen once everything on it is as dark as it begins: a picture may be painted before the clock comes to it
   const go = (n) => { at = (at + n + cells.length) % cells.length; tell(T[cells[at].id].name, T[cells[at].id].line); }; el.keys = { left: () => go(-1), right: () => go(1), up: () => go(-cols), down: () => go(cols), ok: () => (at >= 0 ? touches(cells[at]) : leave.click()), no: () => { at = -1; } }; el.refit = () => { if (!out) answer('again'); };
   const how = await done; el.keys = null; el.onclose = was; if (how !== 'goes') { stop(); page.remove(); return how; }
   // What he has not asked for goes out first, and she goes last.
