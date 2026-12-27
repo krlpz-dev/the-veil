@@ -93,6 +93,13 @@ test('whatever he picks up, the picture comes back on him, and none of it stays 
   run.look(hero.x + 30, hero.z + 20, 1, 1.45); run.leave(g.ctx.build.exits[0]); await wait(g, 9, () => !run.leaving && run.playing); await wait(g, 1.5); assert.equal(run.focus, null); assert.ok(off() < 3, `${off().toFixed(1)} m from him`); g.dispose();
 });
 
+test('in the first life of all something points at his things until he has opened them, and never again', async () => {
+  const g = makeGame({ meta: null }), { ui } = g.ctx; g.run.prepare({ seed: 14 }); g.run.open(); assert.ok(!ui.pointed, 'not while he sleeps'); await play(g, null, { max: 20, until: () => ui.pointed }); assert.ok(ui.pointed && g.run.playing);
+  const c = g.run.marks.first; await play(g, null, { max: 1 }); g.run.marks.go(c, 1.2); await play(g, null, { max: 8, until: () => c.open }); assert.ok(c.open); assert.ok(!ui.pointed); assert.ok(g.saved().hints.chest);
+  await play(g, null, { max: 12, until: () => g.run.playing }); await play(g, null, { max: 1 }); assert.ok(!ui.pointed); g.dispose();
+  const again = makeGame({ meta: { v: 1, runs: 1, deaths: 1 } }); again.run.prepare({ seed: 14 }); again.run.open(); await play(again, null, { max: 12, until: () => again.run.playing }); await play(again, null, { max: 1 }); assert.ok(again.run.marks.first && !again.ctx.ui.log.includes('points')); again.dispose();
+});
+
 test('from further away he walks there first, and gives up when something is in his way', async () => {
   const g = makeGame({ meta: known }), { hero } = g.ctx; g.run.prepare({ seed: 5, step: 3, kind: 'silence', biome: 'foret', weapon: 'epee' }); g.run.open(); g.god = true; await wait(g, 4, () => awake(g) && !hero.auto); g.run.marks.list.length = 0; g.run.marks.laid.length = 0; g.run.eyeDone = true;
   const e = await fallen(g, 0, -2.6), p = g.run.marks.lies(e); assert.ok(Math.hypot(p.x - hero.x, p.z - hero.z) > 1.6); touch(g, p); await wait(g, 0.4); assert.ok(hero.auto && awake(g)); await wait(g, 6, () => !lying(g, e)); assert.ok(!lying(g, e), 'he got there'); await wait(g, 3, () => awake(g));

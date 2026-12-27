@@ -2,9 +2,11 @@ import { FIRST } from '../data/texts.js';
 import { HINT_KEYS } from './meta.js';
 import { QUICK } from './things.js';
 
+// In the very first life of all, a triangle shows him where his things are (src/ui/arrow.js), until he has put his hands there.
 // The very first steps, with a light hand. Each hint is given once in a lifetime and leaves as soon as the thumb has understood:
 // walk, draw, draw back, stop a blow, get away, let the weapon weigh. Later: what is in the corner, what the dead have on them, what they had in their hands, how a wound is taken care of, how what a page has taught is called, what can be done with the black that comes out of the ground, that one can sit down by a fire, that he can run, and that with a dagger he can go behind them.
 const CLOSE = 3.3, NOW = 0.15, SLOW = 0.045;      // metres; seconds before it touches when time begins to wait; what is left of time meanwhile
+const HIGH = { bag: 0.55, chest: 0.85, barrel: 1.25 };                           // metres: how high the triangle stands over it
 const LATER = ['use', 'search', 'tool', 'wound', 'rift', 'fire', 'run'];          // what is only said when nobody is near
 
 export class First {
@@ -21,6 +23,7 @@ export class First {
     const { bus, hero } = this.ctx;
     this.walked = 0; this.lx = hero.x; this.lz = hero.z; this.kills = 0; this.wait = 0; this.waits = { parry: 0, swipe: 0, use: 0, search: 0, tool: 0, wound: 0, cast: 0, rift: 0, fire: 0, run: 0, slip: 0 }; this.quiet = 0; this.asked = new WeakSet(); this.said = {}; this.active = true;
     this.off = [
+      bus.on('unpacks', () => { this.done('chest'); this.shows(false); }),
       bus.on('phase', ({ who, phase }) => { if (who === hero && phase === 'wind' && !hero.loading) this.blow(hero.act); }),
       bus.on('guard', () => { this.go('parry'); }),
       bus.on('parry', () => { this.done('parry'); }),
@@ -43,9 +46,14 @@ export class First {
   hold(k, e) { this.asked.add(e.blow); this.waits[k]++; this.slow = k; this.serial = e.blow.serial; this.t = 2.6; this.now = null; this.show(k); this.ctx.feel.slow(SLOW, 2.6); }
   go() { if (!this.slow) return; if (this.now === this.slow) this.hide(); this.slow = null; this.ctx.feel.slowLeft = 0; }
 
+  // Where his things are, as long as he is free to go there and nobody is upon him.
+  shows(on) { if (on === !!this.shown) return; this.shown = on; const { ui, stage } = this.ctx, c = this.run.marks.first; ui.points?.(on ? () => stage.toScreen({ x: c.x, y: HIGH[c.id] ?? HIGH.chest, z: c.z }) : null); }
+  get calls() { const { ctx, run } = this; return run.firstLife && !this.has('chest') && !!run.marks.first && !run.marks.first.done && run.playing && !ctx.director.engaged && ctx.hero.alive; }
+
   // real: seconds of the clock, because this must be readable while time is slowed.
   update(real) {
     if (!this.active) return;
+    this.shows(this.calls);
     const { hero, enemies } = this.ctx;
     if (this.slow) { this.t -= real; if (this.t <= 0 || !hero.alive) this.go(); return; }
     if (!this.run.playing) { this.lx = hero.x; this.lz = hero.z; this.wait -= real; this.hide(); return; }                    // he is busy, or walks by himself
@@ -86,5 +94,5 @@ export class First {
     if (this.has('search') || this.waits.search > 2) return; const p = marks.under(1.9); if (p) { this.waits.search++; this.quiet = -10; this.show('search', 5, () => stage.toScreen({ x: p.x, y: 0.2, z: p.z })); }
   }
 
-  end() { for (const f of this.off) f(); this.off.length = 0; this.active = false; this.slow = null; this.hide(); }
+  end() { for (const f of this.off) f(); this.off.length = 0; this.active = false; this.slow = null; this.hide(); this.shows(false); }
 }

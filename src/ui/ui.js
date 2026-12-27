@@ -29,6 +29,7 @@ import { meet } from './meet.js';
 import { coins } from './purse.js';
 import { grace } from './grace.js';
 import { hint } from './hint.js';
+import { points } from './arrow.js';
 import { graces } from './graces.js';
 import { menu } from './menu.js';
 import { stigmata } from './stigmata.js';
@@ -142,6 +143,8 @@ export class UI {
   // A level: one short light on him, there where he stands on the screen.
   graces(at) { try { return grace(this, at.x, at.y); } catch (e) { console.error('[ui]', e); return false; } }
   hint(key, at) { hint(this, key, at); }
+  // A triangle over something he must not walk past: arrow.js. null: it goes away.
+  points(at) { points(this, at); }
   cards() { return this.guard(cards(this), []); }
   // What he carries, if there is somebody to look at. The pause, when the phone is put away in the middle of something.
   looks() { return this.held ? undefined : this.who?.here ? this.pack(this.who.wounds?.length ? { tab: 1 } : undefined) : this.hold(); }

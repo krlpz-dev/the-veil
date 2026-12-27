@@ -63,6 +63,7 @@ export class SilentAudio {
 export class SilentUI {
   constructor() { this.log = []; this.pause = false; this.settings = { sound: true, vibration: true }; }
   progress() {} whisper(t) { if (t) this.log.push(t); } announce(name, line) { this.log.push(`names:${name}/${line}`); } hint(k) { if (k) this.log.push('hint:' + k); }
+  points(at) { if (at) { const p = at(); if (!Number.isFinite(p.x + p.y)) throw new Error('points nowhere'); } this.pointed = !!at; this.log.push(at ? 'points' : 'points:no'); }
   graces() { this.log.push('graces'); return true; }
   async title(o) { this.log.push('title' + (o?.open ? ':open' : '')); }
   // `telling`: how long it lasts.
