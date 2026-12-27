@@ -246,7 +246,7 @@ export class UI {
 
   // While one walks, the plates arrive one by one: no hand will open on an empty frame.
   warm() {
-    if (this.warmed) return; this.warmed = true; const { WEAPONS = {}, RELICS = {} } = this.texts, list = ['frame', ...['page', ...Object.keys(WEAPONS).filter((id) => !POOR.includes(id) && SOON.has(id)), ...Object.keys(RELICS).filter((id) => SOON.has(id))].map((id) => 'plate_' + id)];
+    if (this.warmed) return; this.warmed = true; this.audio?.rises?.(); const { WEAPONS = {}, RELICS = {} } = this.texts, list = ['frame', ...['page', ...Object.keys(WEAPONS).filter((id) => !POOR.includes(id) && SOON.has(id)), ...Object.keys(RELICS).filter((id) => SOON.has(id))].map((id) => 'plate_' + id)];
     const next = () => { const f = list.shift(); if (f) image(`${this.base}ui/${f}.webp`).then(() => setTimeout(next, 150)); }; setTimeout(() => load(this.base + 'ui/').catch(() => {}).then(next), 2500);
   }
 

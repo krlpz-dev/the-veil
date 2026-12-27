@@ -1,18 +1,21 @@
 import { Card } from './card.js';
 import { Word } from './word.js';
 import { dimmer } from './press.js';
+import { Ascent } from './ascent.js';
 import { CARDS } from '../data/cards.js';
 
-// A level is owed to him. Three cards are laid down, one is touched: the two others go out, and it goes into him.
+// A level is owed to him. Three cards are laid down, one is touched: the two others go back into the dark, and it goes up in stars (ascent.js).
 //
 //   await ui.cards()      deals as long as something is owed. ui.who.draw() -> [{id, tier}], ui.who.take(id)
 // He begins at level 1 on the screen, and growth.level counts those he has gained.
 // The game holds its breath meanwhile, unless he is not alone (ui.who.together).
-const EARLY = 0.55, clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+// Seconds after his touch: it is in the middle; it is as bright as it can be and begins to burn (what one hears opens then: BLOOM in tools/rise.py); nothing is left of it; the next thing may come. The two others have less.
+const EARLY = 0.55, MIDDLE = 0.44, BLOOM = 0.70, BURNT = 1.32, OVER = 1.42, DARK = 0.62;
+const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 export async function cards(ui) {
   const { who, clock } = ui, { growth } = who, taken = []; if (!who.draw || !growth.owed) return taken;
-  const el = ui.open('deal'), holds = !who.together; let gone = false; if (holds) { ui.held = true; ui.audio?.duck?.(0.6, 0.4); }
+  ui.audio?.irons?.(); ui.audio?.rises?.(); const el = ui.open('deal'), holds = !who.together; let gone = false; if (holds) { ui.held = true; ui.audio?.duck?.(0.6, 0.4); }
   el.onclose = () => { if (gone) return; gone = true; if (holds) ui.held = false; ui.audio?.duck?.(0, 0.4); };
   const dim = dimmer(ui, el, 0.2); el.dims = dim.refit; el.refit = () => el.dims(); dim(0); clock.run(0.25, dim, { by: ui.ease.out }); await ui.fonts;
   while (growth.owed > 0 && ui.screen === el) { const three = who.draw(); if (!three.length) break; let id = 'again', turned = false; while (id === 'again') { id = await deal(ui, el, three, growth.level - growth.owed + 2, turned); turned = true; } if (!id) break; taken.push(id); }
@@ -31,18 +34,26 @@ async function deal(ui, el, three, n, turned = false) {
   const rare = !turned && all.some((c) => c.rare); if (!turned) ui.sound('page_touch', { gain: 0.45, rate: 1.1 }); if (rare) ui.sound('bell_far', { gain: 0.4, rate: 1.5 });
   const pick = (c) => { if (picked) return; picked = c; answer(c); }, stop = clock.add((dt, t) => {
     all.forEach((c, i) => { if (picked) return; const k = turned ? 1 : clamp((t - i * 0.1) / 0.3), e = 1 - (1 - k) ** 3; c.el.style.opacity = k.toFixed(2); c.el.style.transform = ui.still ? '' : `translateY(${(26 * (1 - e)).toFixed(1)}px)`; });
-    for (const c of all) if (!picked || c === picked) c.glow(clock.t, clamp((t - 0.4) / 0.8));
+    for (const c of all) if (!picked || c === picked) c.glow(clock.t, clamp((t - 0.4) / 0.8) * (c.fade ?? 1));
   });
   for (const c of all) { c.el.onlit = (on) => c.light(on ? 1.35 : 1); ui.tap(c.el, () => pick(c), { after: turned ? 0 : EARLY, sound: null }); }
+  let ascent = null; const ready = () => (ascent ||= new Ascent(ui, all[0])); if (!ui.still) clock.wait(EARLY).then(() => { if (!picked && ui.screen === el) ready(); });
   let at = -1; const go = (d) => { at = (at + d + 3) % 3; all.forEach((c, i) => c.light(i === at ? 1.35 : 1)); }; el.keys = { left: () => go(-1), right: () => go(1), ok: () => at >= 0 && all[at] && pick(all[at]) };
   el.refit = () => { el.dims(); if (!picked) answer('again'); };
   const c = await done; if (c === 'again') { stop(); el.keys = null; el.onclose = was; for (const o of all) o.el.remove(); word.el.remove(); return c; } if (!c) { stop(); el.onclose = was; return null; }
 
-  // It is his: seen for a moment alone, then it goes where he stands.
-  el.keys = null; who.take(c.id); ui.buzz([12, 40, 26]); ui.sound('ui_confirm', { gain: 0.6 }); for (const o of all) o.el.style.pointerEvents = 'none'; c.el.style.zIndex = 3;
-  const top = parseFloat(c.el.style.top), mid = (ui.vh - h) / 2 - top, over = (ui.vw - w) / 2 - parseFloat(c.el.style.left), him = who.at?.() || { x: ui.vw / 2, y: ui.vh / 2 };
-  await clock.run(ui.still ? 0.05 : 0.38, (k) => { const e = ui.ease.inout(k); for (const o of all) if (o !== c) { o.el.style.opacity = clamp(1 - k * 1.7).toFixed(2); o.el.style.transform = `scale(${(1 - 0.06 * k).toFixed(3)})`; } word.set(1 - k); c.light(1 + 0.5 * Math.sin(k * 3.14)); c.el.style.transform = `translate(${(over * e).toFixed(1)}px,${(mid * e).toFixed(1)}px) scale(${(1 + 0.04 * e).toFixed(3)})`; });
-  await clock.wait(0.55);
-  await clock.run(ui.still ? 0.05 : 0.36, (k) => { const e = k * k, x = over + (him.x - ui.vw / 2) * e, y = mid + (him.y - ui.vh / 2) * e; c.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(1.04 - 0.98 * e).toFixed(3)})`; c.el.style.opacity = k > 0.8 ? ((1 - k) * 5).toFixed(2) : 1; });
+  // It is his.
+  el.keys = null; who.take(c.id); ui.buzz([14, 680, 8, 50, 10, 50, 14]); if (!ui.audio?.iron?.('small')) ui.sound('ui_confirm', { gain: 0.6 }); ui.audio?.rise?.(); for (const o of all) { o.el.onlit = null; o.el.style.pointerEvents = 'none'; } c.el.style.zIndex = 3;
+  const top = parseFloat(c.el.style.top), left = parseFloat(c.el.style.left), others = all.filter((o) => o !== c), goes = (e, z) => { c.el.style.transform = `translate(${(((ui.vw - w) / 2 - left) * e).toFixed(1)}px,${(((ui.vh - h) / 2 - top) * e).toFixed(1)}px) scale(${z.toFixed(3)})`; };
+  if (ui.still) await clock.run(0.4, (k) => { for (const o of others) o.el.style.opacity = clamp(1 - k * 2).toFixed(2); word.set(1 - k); c.light(1 + 0.6 * k); c.el.style.opacity = clamp((1 - k) * 2).toFixed(2); });
+  else {
+    const up = ready(); el.append(up.behind); up.place(); let dark = false;
+    await clock.run(OVER, (k) => {
+      const t = k * OVER, warm = clamp((t - 0.16) / (BLOOM - 0.16)), burn = clamp((t - BLOOM) / (BURNT - BLOOM)), z = 1 + 0.05 * ui.ease.smooth(warm); up.place(); goes(ui.ease.inout(clamp(t / MIDDLE)), z); word.set(clamp(1 - t / 0.3));
+      if (!dark) { const d = clamp(t / DARK); others.forEach((o, i) => { up.fades(o, d, i === 1); if (o.aura) o.aura.forEach((a) => { a.style.opacity = clamp(0.7 - d * 2).toFixed(2); }); }); if (d === 1) { dark = true; for (const o of others) o.el.style.visibility = 'hidden'; } }
+      if (burn === 0) up.shines(c, warm * warm); else if (burn < 1) { up.burns(c, burn); if (ui.screen === el) up.sows(burn, ui.vw / 2, ui.vh / 2, z); } else c.el.style.visibility = 'hidden';
+      up.halo(0.85 * warm ** 2.2 * (1 - ui.ease.smooth(clamp((t - BLOOM - 0.12) / (OVER - BLOOM - 0.12))))); c.fade = 1 - clamp(burn * 1.6);
+    }); up.lets();
+  }
   stop(); for (const o of all) o.el.remove(); word.el.remove(); el.onclose = was; return c.id;
 }
