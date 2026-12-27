@@ -85,6 +85,11 @@ export class Kit {
     if (!BIOMES[id]?.birds) return null;
     return this.once('birds', async () => { const im = await this.image('birds'); if (!im) return [false]; const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { srgb: true, repeat: false, aniso: 1 })); this.flock = s.texture; await s.put(im); this.shown.push({ name: 'birds', put: (v) => s.put(v) }); return [true]; });
   }
+  // The masses of the smoke that the wind drives across it (tools/smoke_sheet.py, src/gfx/fx/drift.js).
+  smoke(id) {
+    if (!BIOMES[id]?.smoke) return null;
+    return this.once('soot', async () => { const im = await this.image('soot'); if (!im) return [false]; const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { srgb: false, repeat: false, aniso: 1 })); await s.put(im); this.soot = s.texture; this.shown.push({ name: 'soot', put: (v) => s.put(v) }); return [true]; });
+  }
   sea(id) { const { sea } = BIOMES[id] || BIOMES.foret; return sea && this.here.has('sea') ? { texture: this.waves, deep: sea } : null; }
   own(s) { this.sheets.push(s); return s; }
   // The arrays exist from the start, layers fill when their pictures arrive.
@@ -110,7 +115,7 @@ export class Kit {
   stones(id) { return Promise.all(this.built(id).map((n) => this.stone(n))); }
   ground(g) { const i = GROUNDS.indexOf(g), all = GROUNDS.length; return this.once(g, () => Promise.all([this.layer('groundC', i, 'ground_' + g, true, all), this.layer('groundN', i, 'ground_' + g + '_n', false, all)])); }
   // Everything a biome can show. Safe to call twice.
-  biome(id) { return Promise.all([...(BIOMES[id] || BIOMES.foret).ground.map((g) => this.ground(g)), this.stones(id), this.land(id), this.water(id), this.birds(id)]); }
+  biome(id) { return Promise.all([...(BIOMES[id] || BIOMES.foret).ground.map((g) => this.ground(g)), this.stones(id), this.land(id), this.water(id), this.birds(id), this.smoke(id)]); }
   // What one place shows and is not here yet: a promise, or null when nothing is missing.
   need(zone) {
     const d = zone.splat && zone.splat.data, used = (k) => { if (!d) return true; for (let i = k; i < d.length; i += 4) if (d[i] > 8) return true; return false; };
@@ -119,6 +124,7 @@ export class Kit {
     const land = zone.pictures || zone.biome; if (this.env.lands?.[land] && !this.pages[land]) jobs.push(this.land(land));       // pictures: a place that has a sheet of its own
     if (BIOMES[zone.biome]?.sea && !this.here.has('sea')) jobs.push(this.water(zone.biome));
     if (zone.hanging?.length && !this.here.has('birds')) jobs.push(this.birds(zone.biome));
+    if (BIOMES[zone.biome]?.smoke && !this.here.has('soot')) jobs.push(this.smoke(zone.biome));
     return jobs.length ? Promise.all(jobs) : null;
   }
   // The four layers of the splat map. A place can lay something else in the last one (zone.floor.last).

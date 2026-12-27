@@ -230,6 +230,13 @@ export class Fx {
     for (let q = 0; q < n; q++) { const i = P.spawn(1); if (i < 0) return; const s = p.size ?? 1; P.at(i, p.x + rr(-0.16, 0.16) * s, (p.y ?? 0) + rr(0.1, 0.4) * s, p.z + rr(-0.08, 0.08) * s, rr(-0.2, 0.3), rr(0.9, 2.1), rr(-0.2, 0.2), rr(0.8, 2.2), p.big ? (R() < 0.35 ? p.big + 1 : p.big) : 1); P.draw[i] = DRAW.PIXEL; P.cell[i] = CELL.dot; P.drag[i] = 0.7; P.grav[i] = -0.35; P.sway[i] = 4; P.lit[i] = 0; P.add[i] = 1; P.kind[i] = 11; P.land[i] = LAND.NONE; P.tint(i, 1, 0.5, 0.12); }
   }
 
+  // Now and then, never when one waits for it, the wind brings a few embers across the picture, out of the fire they come from.
+  _sparks(dt, c) {
+    if ((this.nextSpark = (this.nextSpark ?? 2 + R() * 5) - dt) > 0) return; this.nextSpark = 3.5 + 9 * R() * R() + 2 * R();
+    const P = this.parts, x = c.x + rr(-5.5, 1.5), z = c.z + rr(-9, 6), y = rr(0.5, 1.8), n = 2 + Math.floor(R() * R() * 6), v = 1 + 1.9 * this.wind;
+    for (let q = 0; q < n; q++) { const i = P.spawn(1); if (i < 0) return; P.at(i, x + rr(-0.9, 0.9), y + rr(-0.4, 0.6), z + rr(-0.8, 0.8), v * rr(0.75, 1.35), rr(0.2, 0.9), rr(-0.15, 0.45), rr(1.6, 3.6), R() < 0.6 ? 2 : 1); P.delay[i] = R() * 0.9; P.draw[i] = DRAW.PIXEL; P.cell[i] = CELL.dot; P.drag[i] = 0.12; P.grav[i] = -0.1; P.sway[i] = 3.4; P.lit[i] = 0; P.add[i] = 1; P.kind[i] = 11; P.land[i] = LAND.NONE; P.tint(i, 1, 0.5, 0.12); }
+  }
+
   // ---- signs ----------------------------------------------------------------------------------------------------
   // 'true': the lethal blow. 'warn': the top of a wind-up, what the player learns to read. 'load': the hero's own blade is ready.
   glint(p, size = 1, kind = 'true') { if (kind === 'true') { const k = this.struck; k.x = p.x; k.y = p.y; k.z = p.z; k.t = 0; this._glint(p.x, p.y, p.z, 1.9 * size, 0.13, 0); } else if (kind === 'load') this._glint(p.x, p.y, p.z, 0.6 * size, 0.16, 2); else this._glint(p.x, p.y, p.z, 0.8 * size, 0.24, 1); }
@@ -269,7 +276,7 @@ export class Fx {
   update(dt, time = this.time + dt, real = Math.max(dt, 1 / 60), slow = time, left = dt) {
     this.time = time; const P = this.parts, B = this.batch, t = lightUniforms.uFocus.value;
     const g = this.stage?.gale; this.wind = 0.4 + 0.3 * Math.sin(slow * 0.31) + 0.2 * Math.sin(slow * 0.83) + (this.land.gusts ? 0.4 : 0) + (g ? 1.3 * gale(g, t.x, t.z) : 0);
-    this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(left, slow, this); this.mist.update(left, slow, t); this.smoke.update(left, this); this.drift.update(left, this.wind, slow, this.stage?.hero); this.beams.update(); this.voids.update(dt); this.crows.draw(); this.rats.draw(); if (this.moths.mesh.visible || this.moths.list.length) { this.moths.step(Math.min(left, 0.05), this.stage?.hero); this.moths.draw(); } this.ribbons.step(this.wind, this.stage?.hero);
+    this._spurts(dt); this._lates(dt); P.step(dt, time, this.wind); this.trails.update(dt); this.flames.update(left, slow, this); this.mist.update(left, slow, t); this.smoke.update(left, this); this.drift.update(left, this.wind, slow, this.stage?.hero, this.stage?.kit?.soot, t); if (this.land.smoke) this._sparks(left, t); this.beams.update(); this.voids.update(dt); this.crows.draw(); this.rats.draw(); if (this.moths.mesh.visible || this.moths.list.length) { this.moths.step(Math.min(left, 0.05), this.stage?.hero); this.moths.draw(); } this.ribbons.step(this.wind, this.stage?.hero);
     B.begin(); this._ambient(slow, t); if (this.land.gusts) this._spray(left, t); this._colours(); P.draw_(B); this.field.draw(B, dt, time); this.black.draw(B, dt, time); this.rift.draw(B, dt); this.souls.update(dt, time, B); this._lures(real, slow); this._glints(real); this._eyes(); B.end(); this.frame++;
   }
   // Light cools down: sparks go white, orange, dull red.
@@ -326,7 +333,7 @@ export class Fx {
       const o = i * 5, a = M[o], b = M[o + 1], d = M[o + 2], e = M[o + 3], f = M[o + 4];
       if (ash) {                                                                 // it snows, almost: pale flakes that turn over and drift with the wind, a few of them still red
         const q = (time * (0.075 + 0.05 * e) + d) % 1, y = 5.2 * (1 - q) - 0.2; if (y < 0.02) continue; const t = time * (0.9 + f) + a * 30, x = wrap(a * W + this.drift.gone * (0.4 + 0.35 * e) - c.x, W) + c.x + Math.sin(t) * 0.22, z = wrap(b * D + time * 0.16 - c.z, D) + c.z + Math.cos(t * 0.7) * 0.16;
-        if (snow) { const s = 0.04 + 0.05 * f * f; B.put(x, y, z, s, s, t * 0.4, 0, MODE.SPRITE, 1.5, 1.55, 1.65, 1, i & 1 ? CELL.flakeA : CELL.flakeB, 1.9, 0, 0.5); } else if (i % 9 === 0) { const h = 0.4 + 0.6 * Math.max(0, Math.sin(t * 2.3)); B.put(x, y, z, 2, 0, 0, 0, MODE.PIXEL, 1 * h, 0.36 * h, 0.08 * h, 0.9, CELL.dot, 0, 1, 0.1); } else { const s = 0.045 + 0.04 * f; B.put(x, y, z, s * (0.35 + 0.65 * Math.abs(Math.sin(t * 1.1))), s, t * 0.7, 0, MODE.SPRITE, 0.62, 0.59, 0.55, 1, i & 1 ? CELL.flakeA : CELL.flakeB, 1.9, 0, 0.5); }
+        if (snow) { const s = 0.04 + 0.05 * f * f; B.put(x, y, z, s, s, t * 0.4, 0, MODE.SPRITE, 1.5, 1.55, 1.65, 1, i & 1 ? CELL.flakeA : CELL.flakeB, 1.9, 0, 0.5); } else if (i % 9 === 0) { if (this.land.smoke) continue; const h = 0.4 + 0.6 * Math.max(0, Math.sin(t * 2.3)); B.put(x, y, z, 2, 0, 0, 0, MODE.PIXEL, 1 * h, 0.36 * h, 0.08 * h, 0.9, CELL.dot, 0, 1, 0.1); } else { const s = 0.045 + 0.04 * f; B.put(x, y, z, s * (0.35 + 0.65 * Math.abs(Math.sin(t * 1.1))), s, t * 0.7, 0, MODE.SPRITE, 0.62, 0.59, 0.55, 1, i & 1 ? CELL.flakeA : CELL.flakeB, 1.9, 0, 0.5); }
       } else if (i < leaves) {
         const T = 6 + e * 5, q = (time / T + a) % 1, y = 4.6 * (1 - q * 1.35), g = Math.max(0.03, y), sw = y > 0 ? time * (1.2 + f) + a * 30 : a * 30 + f, x = wrap(b * W + time * 0.25 - c.x, W) + c.x + Math.sin(sw) * 0.35 * (y > 0 ? 1 : 0), z = wrap(d * D - c.z, D) + c.z + Math.cos(sw * 0.7) * 0.2;
         if (this.parts.floorAt && this.parts.floorAt(x, z) < 0) continue;
