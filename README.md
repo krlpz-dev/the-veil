@@ -63,3 +63,4 @@ Built with [three.js](https://threejs.org). Everything else (steel, bodies, ligh
 The body under the clothes comes from [MakeHuman](http://www.makehumancommunity.org) (CC0); what covers it was cut and sewn on it by `tools/wear_*.py`. The skull of the dead knight is that of [Vladimir Petkovic](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ScatteringSkull) (CC0).
 
 Fonts: Jacquard, IM Fell English, the figures of EB Garamond, Google Sans for the button of Google, and Jim Nightshade for the leaves of the old scholar, under the SIL Open Font License (see `public/assets/fonts`).
+The women who sing when a card has burnt away: Fluid R3, by Frank Wen, under the MIT licence (`public/assets/audio/LICENSE-voices.txt`).

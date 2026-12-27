@@ -98,10 +98,10 @@ export class AudioBox {
     } catch (e) { this.warn(e); return false; }
   }
 
-  // A card goes up in stars: glass, strings and chimes that climb, then open (tools/rise.py). Fetched at the end of the first screen, and nothing waits for it: until it is there, the voices of a level are heard instead.
+  // A card burns away: a fire that crackles in a vault, then a few women who sing (tools/rise.py). Fetched at the end of the first screen, and nothing waits for it: until it is there, the voices of a level are heard instead.
   rises() { return this.rising ||= this.fetchBytes('rise.mp3').then((d) => this.decode(d, DECODE_RATE)).then((b) => { this.bytes.delete('rise.mp3'); this.risen = b; return true; }).catch((e) => { this.rising = null; this.bytes.delete('rise.mp3'); this.warn(e); return false; }); }
   rise({ gain = 1 } = {}) {
-    const c = this.ctx; if (!c || this.muted) return false; if (!this.risen) { this.stuff('grace', { dur: 1.5, gain: 0.5 * gain, delay: 0.55 }); return false; }
+    const c = this.ctx; if (!c || this.muted) return false; if (!this.risen) { this.stuff('grace', { dur: 1.5, gain: 0.5 * gain, delay: 2 }); return false; }
     try { const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.risen; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.onended = () => g.disconnect(); s.start(); return true; } catch (e) { this.warn(e); return false; }
   }
 
