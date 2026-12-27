@@ -14,8 +14,14 @@ let kept = null;
 // Loaded once, whoever asks first.
 export const load = (base) => kept || (kept = (async () => {
   const [d, things, arms] = await Promise.all([fetch(base + 'things.json').then((r) => r.json()), image(base + 'things.webp'), image(base + 'arms.webp')]);
-  if (!things || !arms) throw new Error('no picture of what he carries'); return { d, things, arms };
+  if (!things || !arms) throw new Error('no picture of what he carries'); return (kit = { d, things, arms });
 })().catch((e) => { kept = null; throw e; }));
+
+// The first line that is drawn from a sheet unfolds all of it, and that holds the picture up. Asked for while everything is black, it is done by the time a chest opens.
+let kit = null;
+export function unfolds() {
+  if (kit) for (const sheet of [kit.things, kit.arms]) { const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); g.drawImage(sheet, 0, 0, 1, 1, 0, 0, 1, 1); g.getImageData(0, 0, 1, 1); }
+}
 
 export class Prints {
   constructor(base) { this.base = base; this.made = new Map(); }
@@ -35,6 +41,7 @@ export class Prints {
     });
   }
   lying(t, w, h) { return this.keep(`lying ${t.id} ${w} ${h}`, () => { const a = this.d.arms[t.id]; return this.turned(t, w, h, -Math.PI / 2, Math.min(((w * 0.97) / a.h) * Math.pow(a.h / this.d.tall, 0.4), (h * 0.96) / a.w)); }); }
+  tall(t, k) { return Math.max(3, Math.round(this.d.arms[t.id].w * k)); }      // how high laid() will be
   laid(t, k) { return this.keep(`laid ${t.id} ${k}`, () => { const a = this.d.arms[t.id]; return this.turned(t, Math.round(a.h * k), Math.max(3, Math.round(a.w * k)), -Math.PI / 2, k); }); }
 }
 

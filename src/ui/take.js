@@ -57,7 +57,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   if (turned) dark(1); else { dark(0); clock.run(0.3, dark, { by: ui.ease.out }); } await Promise.all([prints.load(), ui.fonts, plate?.load()]); if (over) return done;
 
   // ---- where they wait. One: as large as it can be, its words under it. More: each weapon on its side on its own line, the rest two by two
-  const { dot } = grid, W = ui.vw, top = ui.safe.t + (tight ? 66 : 78), low = ui.vh * (tight ? 0.63 : 0.6), mid = W / 2, all = [], wide = Math.min(W - 16, 420) / 2, word = (t, w, size) => new Word(wordsOf(texts, t).name, { face: 'small', size, seed: t.id.length + 2, width: w });
+  const { dot } = grid, W = ui.vw, top = ui.safe.t + (tight ? 66 : 78), low = ui.vh * (tight ? 0.63 : 0.6), mid = W / 2, all = [], wide = Math.min(W - 16, 420) / 2, words_ = new Map(), breath = () => new Promise((ok) => setTimeout(ok)), word = (t, w, size) => new Word(wordsOf(texts, t).name, { face: 'small', size, seed: t.id.length + 2, width: w });
   const make = (t, view, x, y, name, under, half, tell = null) => { const o = { t, view, tell, x, y, name, half, px: x, py: y, vx: 0, vy: 0, nail: !one && name ? nails(ui, t, { word: false }) : null, size: 0.16, turn: 0, alpha: 0, gain: 1, state: 'in', age: turned ? RISE : -LATE - all.length * 0.1, beat: all.length * 0.9 }; if (name) { name.el.classList.add('at'); name.el.style.cssText = `left:${x}px;top:${under}px;transform:translateX(-50%)`; el.append(name.el); if (o.nail) { o.nail.set(0); o.nail.el.classList.add('at'); o.nail.el.style.cssText = `left:${x}px;top:${under + name.sheet.h * name.sheet.dot - 1}px;transform:translateX(-50%);opacity:0`; el.append(o.nail.el); } if (tell) tell.style.cssText += `;left:${x}px;top:${under + name.sheet.h * name.sheet.dot + NAILS + 1}px`; } view.el.style.opacity = 0; el.append(view.el); all.push(o); return o; };
   const words = document.createElement('div'); words.className = 'at told'; el.append(words);
   // Its words, all of them. One thing alone: they come first, and the picture has what is left above his hands. On a small screen what it looks like is not said when that would leave nothing to see of it.
@@ -76,15 +76,19 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   } else {
     const arms = items.filter((t) => t.kind === 'weapon'), small = items.filter((t) => t.kind !== 'weapon'), rows = flat ? [items] : arms.map((t) => [t]); while (!flat && small.length) rows.push(small.splice(0, 2)); const each = flat ? Math.min((W - ui.safe.l - ui.safe.r - 24) / items.length, 210) : wide, room = (flat ? ui.vh - ui.safe.b - PLATE - 70 : low) - top - (flat ? 0 : tight ? 40 : 54), gap = tight ? 4 : 10;
     const known = new Map(), told_ = (t, w) => { if (!known.has(t)) { const e = short_(ui, t, finds(t)?.out || beside?.(t)); e.classList.add('at'); e.style.cssText = `width:${w}px;transform:translateX(-50%);opacity:0`; el.append(e); known.set(t, { el: e, h: e.offsetHeight }); } return known.get(t); };
-    const plan = (k, real) => {
+    const named = (t, w) => { if (!words_.has(t)) words_.set(t, word(t, w, tight ? 24 : 27)); return words_.get(t); };
+    // real: they are laid there. ready: only what has to be engraved for it, one thing after the other. Neither: how far down they would go.
+    const plan = (k, real, ready = null) => {
       let y = top; const n = Math.round((Math.min(each * 0.72, flat ? 190 : 136) * k) / dot);
       for (const row of rows) {
-        const arm = !flat && row[0].kind === 'weapon', a = arm && prints.d.arms[row[0].id], s = row.map((t) => (arm ? prints.laid(t, (clamp(a.h * 0.72, W * 0.5, Math.min(W * 0.86, 400)) * (0.35 + 0.65 * k)) / dot / a.h) : prints.icon(t, n))), high = Math.max(...s.map((q) => q.h)) * dot, names = row.map((t) => word(t, arm ? W * 0.9 : each - 6, tight ? 24 : 27)), says = row.map((t) => told_(t, arm ? W * 0.9 : each - 10)), under = Math.max(...names.map((w, i) => w.sheet.h * w.sheet.dot + says[i].h)) + NAILS + 2;
+        const arm = !flat && row[0].kind === 'weapon', a = arm && prints.d.arms[row[0].id], size = arm && (clamp(a.h * 0.72, W * 0.5, Math.min(W * 0.86, 400)) * (0.35 + 0.65 * k)) / dot / a.h, high = (arm ? prints.tall(row[0], size) : n) * dot, names = row.map((t) => named(t, arm ? W * 0.9 : each - 6)), says = row.map((t) => told_(t, arm ? W * 0.9 : each - 10)), under = Math.max(...names.map((w, i) => w.sheet.h * w.sheet.dot + says[i].h)) + NAILS + 2;
+        if (ready) for (const t of row) ready.push(() => (arm ? prints.laid(t, size) : prints.icon(t, n))); const s = real && row.map((t) => (arm ? prints.laid(t, size) : prints.icon(t, n)));
         if (real) row.forEach((t, i) => { const x = mid + (i - (row.length - 1) / 2) * each; make(t, new Print(s[i]), x, y + high / 2, names[i], y + high + 1, arm ? W / 2 : each / 2, says[i].el); }); y += high + under + gap;
       }
       return y;
     };
-    let k = 1, end = plan(1); for (let n = 0; n < 4 && end - top > room; n++) { k = Math.max(0.42, k * ((room / (end - top)) * 0.985)); end = plan(k); } const down = Math.max(0, (room - (end - top)) * 0.45); plan(k, true); for (const o of all) { o.y += down; o.py = o.y; for (const e of [o.name.el, o.nail.el, o.tell]) e.style.top = `${parseFloat(e.style.top) + down}px`; } words.style.top = `${end + down - gap + 6}px`;
+    let k = 1, end = plan(1); for (let n = 0; n < 4 && end - top > room; n++) { k = Math.max(0.42, k * ((room / (end - top)) * 0.985)); end = plan(k); } const down = Math.max(0, (room - (end - top)) * 0.45), jobs = []; plan(k, false, jobs); for (const job of jobs) { await breath(); if (over) return done; job(); } await breath(); if (over) return done;
+    plan(k, true); for (const o of all) { o.y += down; o.py = o.y; for (const e of [o.name.el, o.nail.el, o.tell]) e.style.top = `${parseFloat(e.style.top) + down}px`; } words.style.top = `${end + down - gap + 6}px`;
   }
 
   // ---- what one can do: two plates of iron, right under what is said of the thing. The gestures do the same.

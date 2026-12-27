@@ -27,12 +27,13 @@ async function whole(ask, what, how, dead) {
 }
 
 // The same thing as fetch, for the files of the game only.
-export function patient(ask = globalThis.fetch.bind(globalThis), { dead = DEAD, wait = rest, tries = 1e9 } = {}) {
+export function patient(ask = globalThis.fetch.bind(globalThis), { dead = DEAD, wait = rest, tries = 1e9, larder = null } = {}) {
   return async (what, how) => {
     const url = typeof what === 'string' ? what : what.url || String(what);
     if (!/(^|\/)assets\//.test(url) || /^(blob|data):/.test(url)) return ask(what, how);
+    const kept = await larder?.has(url); if (kept) return kept;
     for (let n = 1; ; n++) {
-      try { return await whole(ask, what, how, dead); } catch (e) { if (n >= tries || how?.signal?.aborted) throw e; }
+      try { const r = await whole(ask, what, how, dead); if (larder?.key(url) && r.ok) { const b = await r.blob(); larder.takes(url, b); return new Response(b, { status: r.status, headers: r.headers }); } return r; } catch (e) { if (n >= tries || how?.signal?.aborted) throw e; }
       await wait(REST[Math.min(n, REST.length) - 1]);
     }
   };

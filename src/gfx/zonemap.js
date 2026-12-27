@@ -8,15 +8,19 @@ import { stands } from '../world/relief.js';
 // A: how far inside the painted land (1 = walkable .. 0 = 7 m outside).
 const PER_M = 8, MARGIN = 3;
 
+// Square of the distance from a point to a segment. Asked for some hundred thousand times in one place: nothing is made here that has to be thrown away.
+function away(ax, az, bx, bz, x, z) { const t = closestOnSeg2(ax, az, bx, bz, x, z), dx = ax + (bx - ax) * t - x, dz = az + (bz - az) * t - z; return dx * dx + dz * dz; }
+
 export function floorDistance(polys, x, z) {
   let best = 1e9, inside = false;
   for (const p of polys) {
     let odd = false;
-    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-      const [ax, az] = p[i], [bx, bz] = p[j];
+    for (let i = 0, n = p.length, last = p[n - 1], bx = last[0], bz = last[1]; i < n; i++) {
+      const q = p[i], ax = q[0], az = q[1];
       if ((az > z) !== (bz > z) && x < ((bx - ax) * (z - az)) / (bz - az) + ax) odd = !odd;
-      const t = closestOnSeg2(ax, az, bx, bz, x, z), dx = ax + (bx - ax) * t - x, dz = az + (bz - az) * t - z, d = dx * dx + dz * dz;
+      const d = away(ax, az, bx, bz, x, z);
       if (d < best) best = d;
+      bx = ax; bz = az;
     }
     if (odd) inside = true;
   }
@@ -43,15 +47,15 @@ export function makeZoneMap(zone, propInfo) {
   const near = (x, z, cuts) => {
     const list = bins.get(Math.floor((z - z0) / BIN) * bw + Math.floor((x - x0) / BIN)); if (!list) return floorDistance(polys, x, z);
     let best = 1e9, odd = false;
-    for (const e of list) { const [ax, az, bx, bz] = edges[e], t = closestOnSeg2(ax, az, bx, bz, x, z), dx = ax + (bx - ax) * t - x, dz = az + (bz - az) * t - z, d = dx * dx + dz * dz; if (d < best) best = d; }
-    for (const c of cuts) if (x < c) odd = !odd;
+    for (let i = 0; i < list.length; i++) { const s = edges[list[i]], d = away(s[0], s[1], s[2], s[3], x, z); if (d < best) best = d; }
+    for (let i = 0; i < cuts.length; i++) if (x < cuts[i]) odd = !odd;
     return (odd ? 1 : -1) * Math.sqrt(best);
   };
   // Where the land goes up beside the way, the floor does not end: only the edges over the void count.
   const q = zone.relief, open = q && edges.map(([ax, az, bx, bz]) => { const l = Math.hypot(bx - ax, bz - az) || 1, x = (ax + bx) / 2, z = (az + bz) / 2, u = ((bz - az) / l) * 0.8, v = (-(bx - ax) / l) * 0.8; return !stands(q, x + u, z + v) && !stands(q, x - u, z - v); });
   const over = (x, z, d) => {
     const list = bins.get(Math.floor((z - z0) / BIN) * bw + Math.floor((x - x0) / BIN)); let best = 4;
-    if (list) for (const e of list) if (open[e]) { const [ax, az, bx, bz] = edges[e], t = closestOnSeg2(ax, az, bx, bz, x, z), dx = ax + (bx - ax) * t - x, dz = az + (bz - az) * t - z, v = dx * dx + dz * dz; if (v < best) best = v; }
+    if (list) for (const e of list) if (open[e]) { const s = edges[e], v = away(s[0], s[1], s[2], s[3], x, z); if (v < best) best = v; }
     return Math.sqrt(best) * (d > 0 || stands(q, x, z) ? 1 : -1);
   };
   for (let j = 0; j < h; j++) {
@@ -76,11 +80,13 @@ export function makeZoneMap(zone, propInfo) {
     }
   };
   const strip = (map, ax, az, bx, bz, r, dark, core) => {
+    const far = r * r * 1.0001;
     const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - r - x0) * sx)), i1 = Math.min(w - 1, Math.ceil((Math.max(ax, bx) + r - x0) * sx));
     const j0 = Math.max(0, Math.floor((Math.min(az, bz) - r - z0) * sz)), j1 = Math.min(h - 1, Math.ceil((Math.max(az, bz) + r - z0) * sz));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const px = x0 + (i + 0.5) / sx, pz = z0 + (j + 0.5) / sz, t = closestOnSeg2(ax, az, bx, bz, px, pz);
-      const d = Math.hypot(ax + (bx - ax) * t - px, az + (bz - az) * t - pz) / r;
+      const px = x0 + (i + 0.5) / sx, pz = z0 + (j + 0.5) / sz, t = closestOnSeg2(ax, az, bx, bz, px, pz), dx = ax + (bx - ax) * t - px, dz = az + (bz - az) * t - pz;
+      if (dx * dx + dz * dz > far) continue;                                  // most of a long slanted wall's square is out of its reach
+      const d = Math.hypot(dx, dz) / r;
       if (d < 1) { const k = j * w + i, v = 1 - dark * (1 - smoothstep(core, 1, d)); if (v < map[k]) map[k] = v; }
     }
   };

@@ -1,7 +1,7 @@
 import { J, JOINTS, SEG_JOINT, makeSkeleton } from './skeleton.js';
 import { qirot } from './flat.js';
 import { ClipSet } from './clips.js';
-import { handmade } from './made.js';
+import { gestures, handmade } from './made.js';
 import GEAR from '../data/gear.json' with { type: 'json' };
 import FINE from '../data/harness.json' with { type: 'json' };
 
@@ -15,7 +15,7 @@ const json = (url) => { if (!jsons.has(url)) jsons.set(url, fetch(url).then((r) 
 // body(id): where to find another one, for those who have no flesh of their own.
 export async function loadChar(base, id, body = (k) => loadChar(base, k)) {
   const own = (await json(`${base}chars.json`))?.[id];
-  if (own?.of) { const [of, aj, bin] = await Promise.all([body(own.of), json(`${base}${id}.anim.json`), fetch(`${base}${id}.anim.bin`).then((r) => r.arrayBuffer())]); return borrow(of, id, own, aj, bin); }
+  if (own?.of) { const [of, aj, bin] = await Promise.all([body(own.of), json(`${base}${id}.anim.json`), fetch(`${base}${id}.anim.bin`).then((r) => r.arrayBuffer())]); return slowly(lent(of, id, own, aj, bin)); }
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const [gltf, info, aj, ab] = await Promise.all([
     new GLTFLoader().loadAsync(`${base}${id}.glb`), json(`${base}chars.json`), json(`${base}${id}.anim.json`),
@@ -25,13 +25,19 @@ export async function loadChar(base, id, body = (k) => loadChar(base, k)) {
   const pos = [], quat = [], bones = mesh.skeleton.bones;
   for (const n of JOINTS) { const b = bones.find((k) => k.name === n) || gltf.scene.getObjectByName(n); pos.push(b.position.x, b.position.y, b.position.z); quat.push(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w); }
   const m = mesh.material;
-  return makeAsset(id, pos, quat, info?.[id], aj, ab, {
+  await breath();
+  return slowly(asset_(id, pos, quat, info?.[id], aj, ab, {
     geometry: mesh.geometry, order: Int8Array.from(bones, (b) => J[b.name]), ibm: Float32Array.from(mesh.skeleton.boneInverses.flatMap((k) => k.elements)),
     maps: { map: m.map, normalMap: m.normalMap, ormMap: m.roughnessMap || m.metalnessMap || m.aoMap },
-  });
+  }));
 }
 
-export function makeAsset(id, localPos, localQuat, info, animJson, animBin, mesh = null) {
+// While somebody plays: the gestures that are made here are made one after the other, and the picture moves in between.
+const breath = () => new Promise((ok) => setTimeout(ok));
+async function slowly(asset) { for (const make of gestures(asset)) { await breath(); make(asset.clips, asset); } return asset; }
+
+export function makeAsset(...a) { const asset = asset_(...a); handmade(asset); return asset; }
+function asset_(id, localPos, localQuat, info, animJson, animBin, mesh = null) {
   const skel = makeSkeleton(localPos, localQuat), i = info || {}, capsules = (i.capsules || guess(skel)).map((c) => ({ ...c, joint: J[c.bone] }));
   const asset = {
     id, skel, names: JOINTS, clips: new ClipSet(skel, animJson, animBin, capsules), height: i.height || skel.bindPos[J.head_end * 3 + 1], flesh: i.flesh || 'red', eyes: i.eyes || null, stow: animJson?.stow || null,
@@ -39,12 +45,12 @@ export function makeAsset(id, localPos, localQuat, info, animJson, animBin, mesh
     grip: { R: i.grip?.R || GRIP.R, L: i.grip?.L || GRIP.L }, fists: fists(skel, mesh?.geometry || mesh?.skin, mesh?.order, i.height || 1.8),
     geometry: mesh?.geometry || null, maps: mesh?.maps || {}, order: mesh?.order || Int8Array.from(JOINTS, (_, k) => k), ibm: mesh?.ibm || skel.ibm, pieces: new Map(),
   };
-  handmade(asset); return asset;
+  return asset;
 }
 // The body of somebody else, with movements of its own: `of` in chars.json. The wardrobe can dress it.
-function borrow(of, id, info, animJson, animBin) {
-  const asset = Object.assign(Object.create(of), { id, clips: new ClipSet(of.skel, animJson, animBin, of.capsules), eyes: info.eyes || null, stow: null, hang: null, pieces: new Map() });
-  handmade(asset); return asset;
+function borrow(...a) { const asset = lent(...a); handmade(asset); return asset; }
+function lent(of, id, info, animJson, animBin) {
+  return Object.assign(Object.create(of), { id, clips: new ClipSet(of.skel, animJson, animBin, of.capsules), eyes: info.eyes || null, stow: null, hang: null, pieces: new Map() });
 }
 
 // The same asset without pictures, for tests and bots in node. read(name) returns a Buffer.

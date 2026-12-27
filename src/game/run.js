@@ -316,7 +316,7 @@ export class Run {
       let here = false; wait.then(() => { here = true; }, (e) => { console.error('[run]', e); }); const late = () => { let t = 0; return (dt) => here || (t += dt) > LATE; };
       yield late(); while (!here && !(to = sent ? null : this.meanwhile(next, from))) { to = next; yield late(); } if (here) to = next;
     }
-    this.build(to, followers); this.air(1);
+    this.build(to, followers); this.air(1); ctx.ui.unseen?.();
     yield REST;                                                               // the first picture of a place is the slowest: nobody sees it
     yield* this.threshold.opens();
     this.state = 'place'; this.playing = true;

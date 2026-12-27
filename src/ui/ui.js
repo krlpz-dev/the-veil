@@ -13,7 +13,7 @@ import { ending } from './ending.js';
 import { hold } from './pause.js';
 import { Bag } from './bag.js';
 import { pack } from './pack.js';
-import { load } from './prints.js';
+import { load, unfolds } from './prints.js';
 import { take } from './take.js';
 import { joins } from './join.js';
 import { Scene } from './scene.js';
@@ -249,6 +249,9 @@ export class UI {
     if (this.warmed) return; this.warmed = true; this.audio?.rises?.(); const { WEAPONS = {}, RELICS = {} } = this.texts, list = ['frame', ...['page', ...Object.keys(WEAPONS).filter((id) => !POOR.includes(id) && SOON.has(id)), ...Object.keys(RELICS).filter((id) => SOON.has(id))].map((id) => 'plate_' + id)];
     const next = () => { const f = list.shift(); if (f) image(`${this.base}ui/${f}.webp`).then(() => setTimeout(next, 150)); }; setTimeout(() => load(this.base + 'ui/').catch(() => {}).then(next), 2500);
   }
+
+  // Everything is black for a moment, between two places: what would hold the picture up later is done now.
+  unseen() { try { unfolds(); } catch (e) { console.warn(e); } }
 
   measure() {
     const r = this.root?.getBoundingClientRect(); this.vw = (r && r.width) || innerWidth || 390; this.vh = (r && r.height) || innerHeight || 844;

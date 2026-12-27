@@ -7,6 +7,7 @@ import { AudioBox } from './audio/audio.js';
 import { UI } from './ui/ui.js';
 import { readies } from './ui/title.js';
 import { patient } from './game/net.js';
+import { Larder } from './game/larder.js';
 import { Beat, remember, remembered } from './gfx/pace.js';
 import { GEAR } from './data/wear.js';
 import { Shelf } from './game/kept.js';
@@ -105,7 +106,7 @@ async function company(ui, game) {
 }
 
 async function boot() {
-  window.fetch = patient(); const long = after(Math.max(0, LONG - performance.now())).then(() => false); long.then(() => eye?.done());
+  window.fetch = patient(undefined, { larder: new Larder() }); const long = after(Math.max(0, LONG - performance.now())).then(() => false); long.then(() => eye?.done());
   const meta = loadMeta(), own = texts.speak(q.get('lang') || meta.settings.tongue || texts.spoken(navigator.languages)), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound, loud: meta.settings.loud / LOUD, music: meta.settings.music / LOUD });
   ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))) });
   ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile)); ui.roads = new Roads(cloud, profile); ui.version = __VERSION__; after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node')) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire

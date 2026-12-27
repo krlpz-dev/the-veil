@@ -57,7 +57,8 @@ export class Loader {
   // where 65 are shown, so the two largest levels of its relief are never read. They are not kept, nor is any decoded picture.
   async dress(id, a) {
     const file = `chars/${id}.glb`, { map, normalMap, ormMap } = a.maps, relief = id === 'abomination' ? 0 : 1;
-    const [m, n, o] = await Promise.all([this.paint(map, 'color', file), this.paint(normalMap, 'normal', file, { srgb: false, pack: false, drop: relief }), this.paint(ormMap, 'orm', file, { srgb: false, pack: false, drop: 1 })]);
+    await breath();
+    const m = await this.paint(map, 'color', file); await breath(); const n = await this.paint(normalMap, 'normal', file, { srgb: false, pack: false, drop: relief }); await breath(); const o = await this.paint(ormMap, 'orm', file, { srgb: false, pack: false, drop: 1 });
     a.maps = { map: m, normalMap: n, ormMap: o };
   }
   async paint(t, name, file, o = {}) {

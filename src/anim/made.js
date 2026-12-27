@@ -114,4 +114,9 @@ function guarded(set, asset) {
   }
 }
 
-export function handmade(asset) { if (asset.id === 'hero') { hero(asset.clips, asset); rise(asset.clips, asset); coil(asset.clips, asset); steps(asset.clips, asset); passes(asset.clips, asset); seats(asset.clips, asset); casts(asset.clips, asset); opens(asset.clips, asset); runs(asset.clips, asset); } else if (asset.clips.has('hurt')) { thrown(asset.clips, asset); knees(asset.clips, asset); if (asset.id !== 'noble') guarded(asset.clips, asset); if (asset.id === 'gueux') boards(asset.clips, asset); if (asset.id === 'ancien') highs(asset.clips, asset); } }
+// What is made for this body, in this order: each one is (clips, asset) => nothing.
+export function gestures({ id, clips }) {
+  if (id === 'hero') return [hero, rise, coil, steps, passes, seats, casts, opens, runs];
+  return clips.has('hurt') ? [thrown, knees, id !== 'noble' && guarded, id === 'gueux' && boards, id === 'ancien' && highs].filter(Boolean) : [];
+}
+export function handmade(asset) { for (const make of gestures(asset)) make(asset.clips, asset); }
