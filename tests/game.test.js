@@ -18,7 +18,7 @@ import { makeRng } from '../src/core/rng.js';
 import { Lines } from '../src/game/lines.js';
 import { planRun, generateZone } from '../src/world/generate.js';
 import { ENDS, QUESTS } from '../src/data/quests.js';
-import { SIGHTS, DEEPER, ENDING, DEATH, LEAVES, BOOK } from '../src/data/texts.js';
+import { SIGHTS, DEEPER, ENDING, DEATH, LEAVES, BOOK, REMAINS } from '../src/data/texts.js';
 import { SKINS } from '../src/data/dungeons.js';
 import { PLACES } from '../src/data/seldom.js';
 import { SCENES } from '../src/world/scenes.js';
@@ -316,6 +316,8 @@ test('the king is dead whoever did it', async () => {
   const king = g.ctx.enemies.find((e) => e.type === 'noble'); king.hp = 0; king.alive = false; king.phase = 'down'; king.body.die({ x: 0, y: 0, z: 1 }, 0.5, { x: king.x, y: 1, z: king.z });
   bus.emit('kill', { target: king, attacker: { type: 'frais' }, result: { kill: true, truth: null, dmg: 1 } });
   const gate = g.run.portcullis, { node } = g.run; assert.ok(gate.shut); g.ctx.hero.light = 0.5; await play(g, null, { max: 7 }); assert.ok(!gate.shut, 'the gate goes up all the same'); assert.equal(g.ctx.hero.light, g.ctx.relics.maxLight); assert.equal(g.ctx.meta.victories, 0); assert.equal(g.run.state, 'place');
+  const { hero, ui } = g.ctx, says = () => ui.log.filter((l) => l === REMAINS.noble[0]).length, by = async (d, yaw) => { hero.auto = null; hero.place(king.body.x, king.body.z + d, yaw); await play(g, null, { max: 0.4 }); return says(); };
+  assert.equal(await by(4, Math.PI), 0, 'not from where he fought him, and not when the gate goes up'); assert.equal(await by(1.1, 0), 0, 'nor with his back to him'); assert.equal(await by(1.1, Math.PI), 1, 'right before the body'); await play(g, null, { max: 5 }); assert.equal(says(), 1, 'once');
   await play(g, new Bot(g, 'expert', 4), { max: 60, until: () => g.run.node !== node }); assert.equal(g.run.node.place, node.place + 1, 'and the way goes on'); g.dispose();
 });
 

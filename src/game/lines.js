@@ -1,8 +1,9 @@
-import { SIGHTS, DEEPER, FORMER, BOOK, BOSSES } from '../data/texts.js';
+import { SIGHTS, DEEPER, FORMER, REMAINS, BOOK, BOSSES } from '../data/texts.js';
 
 // The few sentences of a run. One at a time, never twice in a row, and most of the time none at all: a place says nothing when one comes in.
 // What speaks is what somebody left there. One stands before it, nobody is left to fight, and one line comes.
 const NEAR = 4.2, SPEAKS = 0.8; // metres; how often the thing one stands before says something
+const OVER = 1.5;               // metres: he stands right over a body
 
 export class Lines {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.last = ''; this.bag = {}; this.busy = 0; this.thing = null; this.named = new WeakSet(); this.known = new Set(); }
@@ -23,13 +24,22 @@ export class Lines {
 
   // What stands in this place, and whether it will speak this time.
   enter(build) {
-    this.known.clear();
+    this.known.clear(); this.unveiled = build.kind !== 'boss';
     const key = `${build.biome}_${build.scene}`, list = SIGHTS[key]?.lines;
     this.thing = build.landmark && list?.length && this.run.rng.chance(SPEAKS) ? { key, list, x: build.landmark.x, z: build.landmark.z } : null;
   }
   look(hero, calm) {
+    this.veil(hero, calm);
     const s = this.thing; if (!s || !calm || this.busy > 0 || Math.hypot(hero.x - s.x, hero.z - s.z) > NEAR) return;
     this.thing = null; this.say(this.pick(s.key, s.list), 3);
+  }
+  // The veiled noble lies there, the gate is up and nothing moves any more. One goes to him and looks at what is under the veil: only then, and once.
+  veil(hero, calm) {
+    if (this.unveiled || !calm || this.busy > 0 || this.run.portcullis.shut) return;
+    const him = this.ctx.enemies.find((e) => !e.alive && e.type === 'noble' && this.run.guards(e)); if (!him) return;
+    const x = him.body.x - hero.x, z = him.body.z - hero.z, d = Math.hypot(x, z);
+    if (d > OVER || (d > 0.5 && x * Math.sin(hero.yaw) + z * Math.cos(hero.yaw) < d * 0.5)) return;
+    this.unveiled = this.say(REMAINS.noble[0], 3.2, 'low', 2);
   }
   deeper(depth) { this.say(DEEPER[Math.min(depth, DEEPER.length) - 1] || DEEPER[0], 3.2, 'low', 5); }
   // A fire speaks once one sits by it: of whoever sat there before, or of itself.
