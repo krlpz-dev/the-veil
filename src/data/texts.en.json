@@ -8211,5 +8211,98 @@
     "tongue": "Language",
     "me": "Name and profile picture",
     "version": "Version"
+  },
+  "CONTROLS": {
+    "title": "Controls",
+    "moves": {
+      "title": "Movement",
+      "rows": [
+        ["Walk", "Left thumb"],
+        ["Walk slowly", "Left thumb, lightly"],
+        ["Run, out of combat", "Left thumb, pushed far"],
+        ["Dodge, enemy close", "Swipe the left thumb"],
+        ["Dagger dash, full breath", "Dodge towards the enemy"]
+      ]
+    },
+    "fight": {
+      "title": "Combat",
+      "rows": [
+        ["Strike", "Draw with the right thumb"],
+        ["Direction of the blow", "Direction of the line"],
+        ["Reach of the blow", "Length of the line"],
+        ["Chain blows", "Draw the other way"],
+        ["Charged blow", "Press, wait, draw"],
+        ["Cancel the charged blow", "Lift without drawing"],
+        ["Parry", "Left thumb, twice"],
+        ["Skill", "Tap its picture"]
+      ]
+    },
+    "magic": {
+      "title": "Magic",
+      "rows": [
+        ["Cast the chosen spell", "Right thumb, twice"],
+        ["Cast another spell", "Quick use"],
+        ["Choose the spell", "Bag, Magic"]
+      ]
+    },
+    "bag": {
+      "title": "Inventory",
+      "rows": [
+        ["Open the bag", "Top, in the middle"],
+        ["Hidden bag", "Same place, twice"],
+        ["Quick use", "Top right corner"],
+        ["Use an item", "Quick use"],
+        ["Equip, stow, drop", "Bag, tap the item"],
+        ["Move an item", "Bag, drag the item"],
+        ["Heal", "Bag, Flesh, remedy"],
+        ["Keep a find", "Tap the item"],
+        ["Leave a find", "Swipe up"],
+        ["Level card", "Top left corner"]
+      ]
+    },
+    "world": {
+      "title": "Surroundings",
+      "rows": [
+        ["Search, open, pick up", "Tap"],
+        ["Sit by the fire", "Tap the fire"],
+        ["Stand up", "Move a thumb"],
+        ["Hand in the rift", "Tap the black"]
+      ]
+    },
+    "party": {
+      "title": "Together",
+      "rows": [
+        ["Raise a companion", "Stay close"],
+        ["Write a message", "Bottom right corner"]
+      ]
+    },
+    "keyboard": {
+      "title": "Keyboard and mouse",
+      "rows": [
+        ["Walk", "WASD or arrows"],
+        ["Walk slowly", "Shift"],
+        ["Run", "R"],
+        ["Dodge", "Space"],
+        ["Strike", "Draw with the mouse, or J"],
+        ["Charged blow", "Hold the click, then draw"],
+        ["Parry", "Right click, or F"],
+        ["Cast the chosen spell", "E"],
+        ["Cast a given spell", "4, 5, 6"],
+        ["Quick use", "1, 2, 3"],
+        ["Open the bag", "Esc"]
+      ]
+    },
+    "gamepad": {
+      "title": "Gamepad",
+      "rows": [
+        ["Walk", "Left stick"],
+        ["Run", "Left stick pressed"],
+        ["Dodge", "A or B"],
+        ["Strike", "Right stick"],
+        ["Charged blow", "Hold a trigger, then right stick"],
+        ["Parry", "X or LB, RB"],
+        ["Cast the chosen spell", "Y"]
+      ]
+    }
   }
 }

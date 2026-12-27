@@ -84,3 +84,12 @@ test('how loud he wants it is kept, and nothing impossible is', () => {
   let m = freshMeta(); assert.deepEqual([m.settings.loud, m.settings.music, m.settings.left], [LOUD, LOUD, false]); m = setSetting(setSetting(setSetting(m, 'loud', 3), 'music', 99), 'left', true); assert.deepEqual([m.settings.loud, m.settings.music, m.settings.left], [3, LOUD, true]);
   assert.deepEqual(cleanMeta(JSON.parse(JSON.stringify(m))).settings, m.settings); assert.equal(cleanMeta({ v: 1, settings: { sound: true, loud: 'x', left: 3 } }).settings.loud, LOUD);
 });
+
+test('the page of all the gestures says the other thumb and the other corner to whoever is left-handed', () => {
+  const said = (T, id, i) => hands(T.CONTROLS[id].rows[i][1]); mirrors(true);
+  try {
+    assert.equal(said(FR, 'moves', 0), 'Pouce droit'); assert.equal(said(EN, 'moves', 0), 'Right thumb'); assert.equal(said(FR, 'party', 1), 'Coin bas gauche'); assert.equal(said(EN, 'party', 1), 'Bottom left corner');
+    assert.equal(said(FR, 'gamepad', 0), 'Stick gauche', 'a gamepad is not a glass');
+  } finally { mirrors(false); }
+  assert.equal(said(FR, 'moves', 0), 'Pouce gauche');
+});

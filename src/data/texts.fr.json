@@ -7936,5 +7936,98 @@
     "tongue": "Langue",
     "me": "Nom et image de profil",
     "version": "Version"
+  },
+  "CONTROLS": {
+    "title": "Contrôles",
+    "moves": {
+      "title": "Déplacements",
+      "rows": [
+        ["Marcher", "Pouce gauche"],
+        ["Marcher lentement", "Pouce gauche, léger"],
+        ["Courir, hors combat", "Pouce gauche, poussé loin"],
+        ["Esquiver, ennemi proche", "Glisser le pouce gauche"],
+        ["Dash à la dague, souffle plein", "Esquive vers l’ennemi"]
+      ]
+    },
+    "fight": {
+      "title": "Combat",
+      "rows": [
+        ["Frapper", "Tracer du pouce droit"],
+        ["Direction du coup", "Sens du tracé"],
+        ["Ampleur du coup", "Longueur du tracé"],
+        ["Enchaîner", "Tracer dans l’autre sens"],
+        ["Coup chargé", "Appuyer, attendre, tracer"],
+        ["Annuler le coup chargé", "Lever sans tracer"],
+        ["Parer", "Pouce gauche, deux fois"],
+        ["Aptitude", "Toucher son image"]
+      ]
+    },
+    "magic": {
+      "title": "Magie",
+      "rows": [
+        ["Lancer le sort choisi", "Pouce droit, deux fois"],
+        ["Lancer un autre sort", "Accès rapide"],
+        ["Choisir le sort", "Sac, Magie"]
+      ]
+    },
+    "bag": {
+      "title": "Inventaire",
+      "rows": [
+        ["Ouvrir le sac", "En haut, au centre"],
+        ["Sac caché", "Même endroit, deux fois"],
+        ["Accès rapide", "Coin haut droit"],
+        ["Utiliser un objet", "Accès rapide"],
+        ["Équiper, ranger, jeter", "Sac, toucher l’objet"],
+        ["Déplacer un objet", "Sac, glisser l’objet"],
+        ["Se soigner", "Sac, Chair, remède"],
+        ["Garder une trouvaille", "Toucher l’objet"],
+        ["Laisser une trouvaille", "Glisser vers le haut"],
+        ["Carte de niveau", "Coin haut gauche"]
+      ]
+    },
+    "world": {
+      "title": "Alentours",
+      "rows": [
+        ["Fouiller, ouvrir, ramasser", "Toucher"],
+        ["S’asseoir au feu", "Toucher le feu"],
+        ["Se lever", "Bouger un pouce"],
+        ["Main dans la brèche", "Toucher le noir"]
+      ]
+    },
+    "party": {
+      "title": "À plusieurs",
+      "rows": [
+        ["Relever un compagnon", "Rester près de lui"],
+        ["Écrire un message", "Coin bas droit"]
+      ]
+    },
+    "keyboard": {
+      "title": "Clavier et souris",
+      "rows": [
+        ["Marcher", "ZQSD ou flèches"],
+        ["Marcher lentement", "Maj"],
+        ["Courir", "R"],
+        ["Esquiver", "Espace"],
+        ["Frapper", "Tracer à la souris, ou J"],
+        ["Coup chargé", "Clic maintenu, puis tracer"],
+        ["Parer", "Clic droit, ou F"],
+        ["Lancer le sort choisi", "E"],
+        ["Lancer un sort précis", "4, 5, 6"],
+        ["Accès rapide", "1, 2, 3"],
+        ["Ouvrir le sac", "Échap"]
+      ]
+    },
+    "gamepad": {
+      "title": "Manette",
+      "rows": [
+        ["Marcher", "Stick gauche"],
+        ["Courir", "Stick gauche enfoncé"],
+        ["Esquiver", "A ou B"],
+        ["Frapper", "Stick droit"],
+        ["Coup chargé", "Gâchette maintenue, puis stick droit"],
+        ["Parer", "X ou LB, RB"],
+        ["Lancer le sort choisi", "Y"]
+      ]
+    }
   }
 }

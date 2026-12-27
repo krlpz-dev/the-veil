@@ -268,6 +268,20 @@ const CSS = `
 .veil .menu6 .level6 u.on{background:#cfc6ae}
 .veil .menu6 .level6 s{position:absolute;top:50%;width:11px;height:11px;margin:-6.5px 0 0 -6.5px;transform:rotate(45deg);background:#0c0d0d;border:1.5px solid #cfc6ae;box-shadow:0 0 0 3px #0c0d0d}
 .veil .menu6 .level6.held s{background:#cfc6ae}
+.veil .menu6 .go6{width:100%;height:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0}
+.veil .menu6 .go6 svg{display:block;color:#8ba497}
+.veil .keys6{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
+.veil .keys6 .head6{position:absolute;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+.veil .keys6 .box6{position:absolute;overflow:hidden;touch-action:none;pointer-events:auto;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,calc(1 - var(--up,0))) 0,#000 26px,#000 calc(100% - 40px),rgba(0,0,0,calc(1 - var(--down,0))) 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,calc(1 - var(--up,0))) 0,#000 26px,#000 calc(100% - 40px),rgba(0,0,0,calc(1 - var(--down,0))) 100%)}
+.veil .keys6 .in6{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.veil .keys6 .two6{columns:2;column-gap:36px}
+.veil .keys6 section{padding-bottom:22px}
+.veil .keys6 .two6 section{break-inside:avoid;padding-bottom:16px}
+.veil .keys6 section .word{margin-left:-5px}
+.veil .keys6 dl{margin:2px 0 0}
+.veil .keys6 dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:7px 0;border-top:1px solid #1f2b29;font-size:17px;line-height:1.22}
+.veil .keys6 dt{flex:0 1 auto;max-width:56%;color:#cfc6ae}
+.veil .keys6 dd{flex:0 1 auto;margin:0;text-wrap:balance;text-align:right;color:#8ba497}
 .veil .menu6 .acc6{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:17px;color:#8ba497;text-align:center}
 .veil .menu6 .acc6 button:not(.google){min-height:42px;padding:0 14px}
 .veil .faces6 .on6{border-radius:50%;box-shadow:0 0 0 1.5px #cfc6ae}
