@@ -46,9 +46,9 @@ export class Smoke {
   }
   build(list) {
     this.list = [...list].sort((a, b) => a.z - b.z).slice(0, MAX);              // the farthest first
-    this.list.forEach((s, i) => { this.A.set([s.x, s.y ?? 0.1, s.z, s.w ?? 0.6], i * 4); this.B.set([s.h ?? 4, Math.abs(s.x * 7.31 + s.z * 3.17) % 1, s.k ?? 0.5, s.hot ?? 0], i * 4); s.spark = Math.random() * 3; });
+    this.blown = this.list.some((s) => s.blown); this.list.forEach((s, i) => { this.A.set([s.x, s.y ?? 0.1, s.z, s.w ?? 0.6], i * 4); this.B.set([s.h ?? 4, Math.abs(s.x * 7.31 + s.z * 3.17) % 1, s.k ?? 0.5, s.hot ?? 0], i * 4); s.spark = Math.random() * 3; });
     this.mesh.geometry.instanceCount = this.list.length; this.mesh.visible = this.list.length > 0; this.a.needsUpdate = this.b.needsUpdate = true;
   }
   // Now and then something that was still alive under the ashes goes up with it.
-  update(dt, fx) { this.material.uniforms.uLean.value = 0.13 + (fx.land.smoke ? 0.5 * fx.wind : 0); for (const s of this.list) if (s.hot > 0 && (s.spark -= dt) < 0) { s.spark = 0.6 + Math.random() * 3.4 / s.hot; fx.embers(s, 1); } }
+  update(dt, fx) { this.material.uniforms.uLean.value = 0.13 + (fx.land.smoke || this.blown ? 0.5 * Math.min(fx.wind, 1.1) : 0); for (const s of this.list) if (s.hot > 0 && (s.spark -= dt) < 0) { s.spark = (0.6 + Math.random() * 3.4 / s.hot) / (s.often || 1); fx.embers(s, 1); } }
 }

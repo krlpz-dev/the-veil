@@ -27,6 +27,7 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
   dust     [x0, y0, x1, y1]    the wall dust runs down when somebody strikes it from behind
   travel   [x, y, near, x, y, near]   the eye goes over it, from there to there: how far it is moved, in parts of its height, and how much nearer one is. Only src/data/views.js
   dream    v                   what is white in it moves as if one saw it through water: how far, in parts of its height
+  smoulders y                  what lies from there down burns from within: smoke and embers go up from it, and the wind takes them to the right. Only where it is cold
   sews                         a thread goes from one hand to somebody, and a cut can be closed with it: the game draws both (scene.js)
 
 held_hand.webp          his left hand and its sleeve, as he sees them himself: tones above, shape below. It reaches into all of them (hand, on the command line)

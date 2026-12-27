@@ -195,7 +195,7 @@ export class Draft {
   decal(id, x, z, size, o = {}) { this.decals.push({ id, x: r2(x), z: r2(z), size: r2(size), rot: r2(o.rot ?? this.r.range(0, TAU)), alpha: r2(o.alpha ?? 1) }); }
   light(kind, x, z, o = {}) { const k = LIGHTS[kind]; this.lights.push({ kind, x: r2(x), y: o.y ?? k.y, z: r2(z), radius: o.radius ?? k.radius, intensity: o.intensity ?? k.intensity, color: o.color ?? k.color, ...(o.far ? { far: true } : {}), ...(o.size ? { size: o.size } : {}), ...(o.also ? { also: o.also } : {}), ...(o.up ? { up: o.up } : {}) }); }   // up: from what height it shines, when the flames themselves are lower
   // Something there has burnt, and has not finished: src/gfx/fx/smoke.js.
-  smoke(x, z, o = {}) { if (!this.chokes?.(x, z, o.w ?? 0.6)) this.smokes.push({ x: r2(x), z: r2(z), y: o.y ?? 0.1, w: o.w ?? 0.6, h: o.h ?? 4, k: o.k ?? 0.5, hot: o.hot ?? 0 }); }
+  smoke(x, z, o = {}) { if (o.blown || !this.chokes?.(x, z, o.w ?? 0.6)) this.smokes.push({ x: r2(x), z: r2(z), y: o.y ?? 0.1, w: o.w ?? 0.6, h: o.h ?? 4, k: o.k ?? 0.5, hot: o.hot ?? 0, ...(o.blown ? { blown: true, often: o.often ?? 1, size: 2.2, big: 2 } : {}) }); }   // blown: the wind has it in every land, often: so many times more embers
   // Masonry. Adds its collision segments, simplified.
   // o.built: it is made of stone, where the others are hedges.
   // o.soft: a hedge. One goes through it, and nobody sees well who is in it (src/game/park.js): it is only kept as marks.hedges.

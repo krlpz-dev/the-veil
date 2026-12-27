@@ -98,6 +98,7 @@ function met(d) {
     d.spawns.push({ type: 'gueux', ...at2(e), yaw: turned, group: 'mother', trigger: 'wake', weapon: '', pose: 'lulls_out', look: MOTHER, still: true, up: ['lulls_up', LULLS.up] });
   }
   if (m.lit) { const [y, radius, intensity, off = 0.34, aside = 0] = m.lit, wall = d.under && S, far = wall ? 0.75 : off; d.light('candles', x + Math.sin(yaw) * far + aside * side, z + Math.cos(yaw) * far, { y, radius, intensity: intensity * (wall ? 0.6 : 1) }); more.light = d.lights.length - 1; }
+  for (const [u, v, o] of m.smokes || []) d.smoke(x + Math.cos(yaw) * u + Math.sin(yaw) * v, z - Math.sin(yaw) * u + Math.cos(yaw) * v, { ...o, blown: true }); if (m.glows) { const [u, v, o] = m.glows; d.light('embers', x + Math.cos(yaw) * u + Math.sin(yaw) * v, z - Math.sin(yaw) * u + Math.cos(yaw) * v, o); }
   if (m.pale) { const [y, radius, intensity, far, aside] = m.pale; d.light('moon', x + Math.sin(yaw) * far + Math.cos(yaw) * aside, z + Math.cos(yaw) * far - Math.sin(yaw) * aside, { y, radius, intensity, far: true }); }
   d.splat.dab(x + (S ? 0 : side * 0.12), z + (S ? 0.45 : 0.16), S || m.long || m.two ? 1.35 : m.body > 0.2 ? 0.95 : 1.15, BARE[biome], 0.92, d.noise, 1.35, S ? 0 : side * -0.3);
   return (d.marks.meet = { key, ...at2(best), yaw: r2(yaw), side: best.side, at: at2(at), solid, ...more });

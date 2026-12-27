@@ -208,6 +208,20 @@ void holds(sampler2D m, vec4 at, vec4 wet, vec2 meet, vec3 cell, float sway, flo
   v = mix(v, t * mix(1., .40, uGo.z * smoothstep(.80, .90, z.y)), smoothstep(.35, .62, k) * (1. - over_));                                             // darker where something is written over it
 }
 #endif
+#ifdef SMOULDERS
+// What he sits on burns from within: it glows between them, smoke goes up from there behind him and a few embers with it. The wind blows to the right, as in the places (gfx/fx/fx.js). SMOULDERS: where the top of the heap is. near: how close things are.
+void smoulders(vec2 p, vec2 q, float near, inout float v) {
+  float up = SMOULDERS - q.y, blow = 1. + .25 * sin(uT * .31), x = q.x - max(up, 0.) * max(up, 0.) * .55 * blow - up * .16, him = smoothstep(.52, .60, near) * smoothstep(.79, .74, near);
+  x += (mist(vec2(q.y * .9 + uT * .045, .37)) - .5) * .34 * smoothstep(-.05, .45, up);
+  float wide = mist(vec2(x * 1.7 + .13, q.y * .30 + uT * .026)), thin = mist(vec2(x * 4.6 - uT * .006, q.y * .85 + uT * .070)), s = smoothstep(.44, .60, wide * .55 + thin * .45 + .05 * smoothstep(.4, 0., up)) * smoothstep(-.07, .05, up) * smoothstep(.74, .10, up);
+  v = mix(v, .46 + .34 * smoothstep(.4, .7, thin), s * mix(.66, .13, him));
+  float in_ = smoothstep(.77, .80, near) * smoothstep(-.02, -.10, up), beat = .55 + .45 * sin(uT * .9 + mist(q * .6) * 14.); v += in_ * smoothstep(.16, .02, v) * smoothstep(.50, .66, mist(q * vec2(1.7, 2.3) + vec2(0., uT * .006))) * .42 * beat;
+  for (int j = 0; j < 2; j++) {
+    float z = float(j) * 9., c = 46. + 22. * float(j), t = uT * (.75 + .25 * float(j)); vec2 g = p + vec2(sin(uT * .8 + z + p.y * .02) * 5. - t * 15. * blow, t * 27.), id = floor(g / c), h = g - id * c - (vec2(dice(id + z), dice(id + z + 31.)) * .8 + .1) * c; if (dice(id + z + 57.) > .85) continue;
+    if (max(abs(h.x), abs(h.y)) < 1. + .5 * float(j)) v = max(v, .98 * smoothstep(-.24, -.04, up) * smoothstep(.70, .15, up) * smoothstep(-.3, .3, sin(uT * (2. + dice(id) * 3.) + dice(id + 5.) * 40.)) * mix(1., .55, him));
+  }
+}
+#endif
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y), q = (p - uFit.xy) / uFit.z, w = vec2(q.x / uWide, q.y); float t = uT;
   vec2 lean = uLean / vec2(uWide, 1.); w -= lean * (part(w - lean * part(w, 1.).g, 1.).g - .5);            // what is near moves more than what is far
@@ -280,6 +294,9 @@ void main() {
 #endif
 #endif
 #endif
+#ifdef SMOULDERS
+  smoulders(p, q, b.g, v);
+#endif
   v *= mix(1., .50 + .20 * smoothstep(.30, .52, abs(w.x - .5)), uGo.z * smoothstep(LIES, LIES + .095, w.y));       // where things are laid down the cloth is darker, so that one sees them
   v *= smoothstep(1.02, .86, p.y / uSize.y) * .55 + .45; v *= mix(1., smoothstep(0., .11, min(q.x, uWide - q.x) + (mist(q * 2.1) - .5) * .05), uGo.w);
 #if !defined(POOL) && !defined(COLD)
@@ -311,7 +328,7 @@ void main() {
 }`;
 
 // Only what there is in a painting is asked of the card.
-const text = (d, held) => `${held ? '#define HELD\n' : ''}#define LIES ${(d.lies ?? 0.605).toFixed(3)}\n#define NIGHT ${(d.night ?? 0.4).toFixed(2)}\n#define TILT ${(d.tilt ?? 0).toFixed(3)}\n${d.dream ? `#define DREAM ${d.dream.toFixed(4)}\n` : ''}${['pool', 'cold', 'fold', 'dies', 'covers', 'grips', 'flames', 'wick', 'throws', 'dust', 'sews'].filter((k) => d[k]).map((k) => `#define ${k.toUpperCase()}\n`).join('')}${d.swings?.some((s) => s.looks) ? '#define LOOKS\n' : ''}${d.fold?.drops ? '#define DROPS\n' : ''}#define MANY ${MANY}\n#define STITCHES ${STITCHES}.\n${TEXT}`;
+const text = (d, held) => `${held ? '#define HELD\n' : ''}#define LIES ${(d.lies ?? 0.605).toFixed(3)}\n#define NIGHT ${(d.night ?? 0.4).toFixed(2)}\n#define TILT ${(d.tilt ?? 0).toFixed(3)}\n${d.smoulders ? `#define SMOULDERS ${d.smoulders.toFixed(3)}\n` : ''}${d.dream ? `#define DREAM ${d.dream.toFixed(4)}\n` : ''}${['pool', 'cold', 'fold', 'dies', 'covers', 'grips', 'flames', 'wick', 'throws', 'dust', 'sews'].filter((k) => d[k]).map((k) => `#define ${k.toUpperCase()}\n`).join('')}${d.swings?.some((s) => s.looks) ? '#define LOOKS\n' : ''}${d.fold?.drops ? '#define DROPS\n' : ''}#define MANY ${MANY}\n#define STITCHES ${STITCHES}.\n${TEXT}`;
 
 // The large engraving of a thing as something that can be held in front of a painting: what is not joined to its paper is part of it, even where it is dark.
 export function engraved(img, w = img.width, h = Math.round(img.width * 1.25)) {
