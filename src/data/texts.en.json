@@ -4048,7 +4048,7 @@
   "BOSSES": {
     "chevalier": "Guardian of the nave",
     "noble": "The golden sword of the castle",
-    "gardienne": "Watches over the Old Corrupted Scholar",
+    "gardienne": "Watches over the Damned Scholar",
     "precedent": "Your former body",
     "dueliste": "She was waiting for you"
   },
@@ -6479,7 +6479,7 @@
     },
     "leaves_1": {
       "name": "Torn Paper",
-      "line": "Find a leaf of the Old Corrupted Scholar."
+      "line": "Find a leaf of the Damned Scholar."
     },
     "leaves_3": {
       "name": "The Scholar",
@@ -6494,7 +6494,7 @@
       "line": "Find {n} leaves."
     },
     "leaves_12": {
-      "name": "The Hand of the Old Corrupted Scholar",
+      "name": "The Hand of the Damned Scholar",
       "line": "Find {n} leaves."
     },
     "grace_1": {
@@ -7105,7 +7105,7 @@
         "line": "Men on their knees before a circle whose centre has been scratched out."
       },
       "malthaus": {
-        "name": "Old Corrupted Scholar",
+        "name": "Damned Scholar",
         "line": "He writes on black paper and never lifts his head, behind the one who keeps him."
       }
     },
@@ -8050,7 +8050,7 @@
     }
   },
   "LEAVES": {
-    "title": "Leaves of the Old Corrupted Scholar",
+    "title": "Leaves of the Damned Scholar",
     "sign": "Morholt",
     "shut": "Fold it",
     "erudit": "The Scholar",
