@@ -1,11 +1,11 @@
-import { SIGHTS, DEEPER, FORMER, REMAINS, BOOK, BOSSES } from '../data/texts.js';
+import { SIGHTS, DEEPER, FORMER, BOOK, BOSSES } from '../data/texts.js';
 
 // The few sentences of a run. One at a time, never twice in a row, and most of the time none at all: a place says nothing when one comes in.
 // What speaks is what somebody left there. One stands before it, nobody is left to fight, and one line comes.
 const NEAR = 4.2, SPEAKS = 0.8; // metres; how often the thing one stands before says something
 
 export class Lines {
-  constructor(run) { this.run = run; this.ctx = run.ctx; this.last = ''; this.bag = {}; this.since = 99; this.busy = 0; this.thing = null; this.named = new WeakSet(); this.known = new Set(); }
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.last = ''; this.bag = {}; this.busy = 0; this.thing = null; this.named = new WeakSet(); this.known = new Set(); }
 
   // Draws from a shuffled bag, so that a sentence only comes back once the others have been heard.
   pick(key, list) {
@@ -35,15 +35,6 @@ export class Lines {
   // A fire speaks once one sits by it: of whoever sat there before, or of itself.
   fire() { const camp = `feu_${this.ctx.build.camp}`, key = SIGHTS[camp]?.lines.length && this.run.rng.chance(0.65) ? camp : 'feu'; this.say(this.pick(key, SIGHTS[key].lines), 3.2, 'low', 2); }
 
-  // One kill in five leaves something to the eye. Never two in twenty-five seconds.
-  remains(type) {
-    const list = REMAINS[type];
-    if (!list || this.since < 25) return;
-    const sure = type === 'precedent';
-    if (!sure && !this.run.rng.chance(0.2)) return;
-    if (this.say(this.pick('r:' + type, list), 2.2)) this.since = 0;
-  }
-
   // Somebody sits there, and he has your clothes on.
   former(e) { const s = e.spawn; if (s.own) return; const k = s.buried ? 'grave' : s.void ? 'void' : this.run.node.same ? 'here' : 'else'; return this.say(this.pick('f:' + k, FORMER[k]), 2.8, 'low', 3); }
 
@@ -53,5 +44,5 @@ export class Lines {
     this.ctx.ui.announce(BOOK.foes[e.type].name, line); this.busy = 4; this.weight = 9;
   }
 
-  update(dt) { this.since += dt; if (this.busy > 0) this.busy -= dt; }
+  update(dt) { if (this.busy > 0) this.busy -= dt; }
 }

@@ -3,7 +3,7 @@ import { makeRng, hash } from '../core/rng.js';
 import { clamp, lerp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES, LANDS } from '../data/biomes.js';
 import { GEAR, ON, somebody, somebodyElse } from '../data/wear.js';
-import { DEATH, REMAINS, ENDING, PARTY, LEAVES, BOOK } from '../data/texts.js';
+import { DEATH, ENDING, PARTY, LEAVES, BOOK } from '../data/texts.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
 import { Marks } from './marks.js';
@@ -149,7 +149,7 @@ export class Run {
     const { ctx, g } = this, { kit, hero, relics, growth, things, stage } = ctx;
     this.seed = seed; this.rng = makeRng(this.salt ? hash(seed, 77, this.salt) : hash(seed, 77)); ctx.rng = makeRng(this.salt ? hash(seed, 78, this.salt) : hash(seed, 78));
     this.offered.clear(); this.told = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null; this.tally.reset();
-    this.lines.since = 12; this.lines.busy = 0;
+    this.lines.busy = 0;
     hero.weapon = from.weapon; g.spawnHero(); ctx.wounds.reset(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); ctx.mind.reset(seed); hero.manner?.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0; stage.post.grey = 0; stage.post.ink = 0; this.alone = false;
     stage.gaze.revive?.(1);
@@ -377,7 +377,6 @@ export class Run {
     this.kills++; this.regard.add(DEAD); this.boons.lays(); if (e.attacker === this.ctx.hero) this.marks.leaves(e);
     if (this.guards(e.target)) { this.over(e.target); return; }
     if (type === 'precedent') this.putDown(e.target);
-    this.lines.remains(type);
   }
 
   // Those who wait at the end of a stretch, in the court (GUARDS, src/world/plan.js). When none of them is left the gate behind them goes up (portcullis.js) and the way goes on; behind the last ones there is only the Eye.
