@@ -13,7 +13,7 @@ const void_ = (name, dmg) => ({ name, clip: 'void', hold: true, dmg }), dist = (
 const strikes = (ctx, who, e, name, dmg, power, y = e.low ? 0.35 : 1.1) => { const dx = e.x - who.x, dz = e.z - who.z, l = Math.hypot(dx, dz) || 1; return ctx.kit.applyHit(who, e, contact(e, e.x, y, e.z, dx / l, dz / l), void_(name, dmg), null, { dmg: power, void: true, spell: name, push: 0 }); };
 // Less and less of him, without a blow. The last of it is a wound like any other: he falls by it, and a bone may keep it.
 function wanes(ctx, who, e, less, name) {
-  const hp = e.hp - less; if (hp > 0 || e.least > 0 || e.doom > 0) e.hp = Math.max(e.least || 0, Math.min(e.hp, Math.max(hp, 0.001))); else ctx.kit.applyHit(who, e, contact(e, e.x, 0.9, e.z, 0, 0), void_(name, 0.6), null, { dmg: (e.hp + 0.1) / 0.6, void: true, spell: name, push: 0 });
+  const hp = e.hp - Math.min(less, e.room ?? less); if (hp > 0 || e.least > 0 || e.doom > 0) e.bleeds?.(less), e.hp = Math.max(e.least || 0, Math.min(e.hp, Math.max(hp, 0.001))); else ctx.kit.applyHit(who, e, contact(e, e.x, 0.9, e.z, 0, 0), void_(name, 0.6), null, { dmg: (e.hp + 0.1) / 0.6, void: true, spell: name, push: 0 });
 }
 
 // Black fire on somebody. It gives no light, it eats him, and it goes over to whoever comes close. Only one at a time on each of them: a second one makes the first last.

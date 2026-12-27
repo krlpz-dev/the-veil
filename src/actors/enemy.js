@@ -1,12 +1,12 @@
 import { ENEMIES, LEFT } from '../data/enemies.js';
 import { clamp, wrapPi, yawOf, damp } from '../core/mathx.js';
 import { brainFor } from '../game/ai/index.js';
-import { J } from '../anim/skeleton.js';
+import { J, SEG } from '../anim/skeleton.js';
 import { poses } from '../anim/beside.js';
 import { SLIP } from './slip.js';
 import { VEILED, ironOf } from '../data/wear.js';
 import { WAY } from '../data/weapons.js';
-import { GREAT, bites, lasts } from '../data/crowd.js';
+import { GREAT, MOST_AT_ONCE, bites, lasts } from '../data/crowd.js';
 import { harms, lives } from '../data/climb.js';
 import { hash, makeRng } from '../core/rng.js';
 
@@ -53,7 +53,7 @@ export class Enemy {
     this.wounds = { total: 0, seg: {} }; this.taken = { n: 0, at: -9, by: null };
     this.weapon = spawn.weapon ?? (def.weapons ? this.rng.pick(def.weapons) : null);
     this.blows = { ...LEFT, ...def.blows };
-    this.blow = null; this.act = null; this.hold = 0; this.fright = 0; this.nailed = 0; this.doom = 0; this.frozen = false;
+    this.blow = null; this.act = null; this.hold = 0; this.fright = 0; this.nailed = 0; this.doom = 0; this.frozen = false; this.borne = 0;
     this._b = { name: '', move: null, spin: 1, t: 0, stage: '', strike: null };
     // senses
     this.d = 99; this.dx = 0; this.dz = 1; this.yawTo = 0; this.off = 0; this.closing = 0; this.blind = false; this.burst = 1; this.los = true; this.losT = this.rng.next() * 0.1;
@@ -106,6 +106,7 @@ export class Enemy {
     if (this.dark > 0) { this.dark = Math.max(0, this.dark - dt / 1.25); this.body.veil?.(Math.max(this.stain, 0.95 * this.dark ** 0.8)); }
     if (!this.alive) { if (this.husk !== 1) this.body.update(dt); if (this.husk > 1) this.husk--; return; }
     if (this.strings) { this.mud = 1; this.ctx.net.hang(this, dt); return; }
+    if (this.borne > 0) this.borne = Math.max(0, this.borne - this.maxHp * MOST_AT_ONCE * dt);
     if (this.mud < 1) { dt *= this.mud; this.mud = 1; }                   // what it stands in holds all of it back: its legs, its arm, its thoughts
     if (this.settles) this.settle();
     this.sense(dt);
@@ -423,7 +424,7 @@ export class Enemy {
   // Something has hold of its chest: it goes there in `dur` seconds, whatever its feet do about it, and over an edge if there is one in between.
   drag(x, z, dur) { this.claim(); this.drawn = { x0: this.x, z0: this.z, x, z, t: 0, dur }; this.mx = this.mz = this.kx = this.kz = 0; }
   tow(dt) {
-    const d = this.drawn, a = d.t / d.dur, b = (d.t = Math.min(d.dur, d.t + dt)) / d.dur, k = b * b * (3 - 2 * b) - a * a * (3 - 2 * a), x0 = this.x, z0 = this.z, m = this.kit.moveCircle(x0, z0, this.radius, (d.x - d.x0) * k, (d.z - d.z0) * k, this.ctx.world, PUSHED);
+    const d = this.drawn, a = d.t / d.dur, b = (d.t = Math.min(d.dur, d.t + dt)) / d.dur, k = b * b * (3 - 2 * b) - a * a * (3 - 2 * a), x0 = this.x, z0 = this.z, m = this.kit.moveCircle(x0, z0, this.radius, (d.x - d.x0) * k, (d.z - d.z0) * k, this.ctx.world, this.great ? WALKING : PUSHED);
     this.x = m.x; this.z = m.z; this.vx = clamp((m.x - x0) / dt, -TOP, TOP); this.vz = clamp((m.z - z0) / dt, -TOP, TOP); if (d.t >= d.dur) this.drawn = null;
     if (this.kit.floorAt(this.x, this.z, this.ctx.world) < -1) { this.drawn = null; this.kx = this.vx; this.kz = this.vz; this.fall(); }
   }
@@ -459,7 +460,7 @@ export class Enemy {
     this.kx *= f; this.kz *= f;
     const dx = this.mx * dt + px + (over ? Math.sin(b.yaw) * over : 0), dz = this.mz * dt + pz + (over ? Math.cos(b.yaw) * over : 0);
     if (dx === 0 && dz === 0) { this.vx = this.vz = 0; this.blocked = Math.max(0, this.blocked - dt); return; }
-    const loose = kick > 1.6 || (b && b.leap && b.stage === 'hit' && b.name === 'charge');   // can go over an edge
+    const loose = (kick > 1.6 && !this.great) || (b && b.leap && b.stage === 'hit' && b.name === 'charge');   // can go over an edge. Nobody throws a great one off it
     const x0 = this.x, z0 = this.z; if (def.plows) this.director.plows(this);
     const m = this.kit.moveCircle(x0, z0, this.radius, dx, dz, world, loose ? PUSHED : WALKING);
     this.x = m.x; this.z = m.z;
@@ -539,7 +540,11 @@ export class Enemy {
   // It tears itself away from what held it: the pain, the blow it was giving.
   wrest() { this.cancel(); this.hold = this.opened = this.twist = this.fright = 0; this.setPhase('free'); }
   // Asked before something comes off (never for the last blow): true when it holds.
-  holds(r) { return !!this.brain.holds?.(r); }
+  holds(r) { return (this.great && r.sever === SEG.head) || !!this.brain.holds?.(r); }
+  // The great ones (data/crowd.js): how much they can still lose now, and what is really taken from them when dmg is asked for.
+  get great() { return GREAT.has(this.type); }
+  get room() { return this.great ? Math.max(0, this.maxHp * MOST_AT_ONCE - this.borne) : Infinity; }
+  bleeds(dmg) { const d = Math.min(dmg, this.room); if (this.great) this.borne += d; return d; }
   // Throws the hero back, or along (x, z), without a wound. v / 9 = metres.
   repel(v, over = false, x = this.dx / this.d, z = this.dz / this.d) {
     const h = this.ctx.hero; if (!h.alive || h.iframe) return; if (this.hunts) { x = (h.x - this.x) / (this.far || 1); z = (h.z - this.z) / (this.far || 1); } if (over && h.brink?.(x, z)) { this.ctx.bus.emit('plunge', { hero: h, attacker: this, x, z }); return; }
@@ -607,7 +612,7 @@ export class Enemy {
   }
   // Swept off its feet: it falls like a thing, lies there, and gets up. Not the heavy ones, and not twice in a row.
   fell({ vel, speed, point, strike }) {
-    if (this.low || this.legs < 2 || this.mass > 1.5 || this.steady > 0 || this.doom > 0 || this.nailed > 0 || this.act?.armour || !this.body.flatten) return false; const l = Math.max(speed, 1e-3);
+    if (this.low || this.legs < 2 || this.mass > 1.5 || this.steady > 0 || this.doom > 0 || this.nailed > 0 || this.act?.armour || !this.body.flatten || (this.great && this.ctx.world?.abyss)) return false; const l = Math.max(speed, 1e-3);
     this.cancel(); this.fright = this.opened = this.twist = 0; this.poiseLeft = this.poise; this.felled = true; this.hold = 0.9; this.setPhase('down'); strike?.forget(this);                 // the sweep that takes him off his feet does not find him again on the way down
     this.body.flatten({ x: vel.x / l - (this.dx / this.d) * 0.7, y: 0.15, z: vel.z / l - (this.dz / this.d) * 0.7 }, 1.5, { x: this.x, y: Math.max(point.y, 1), z: this.z }); return true;
   }

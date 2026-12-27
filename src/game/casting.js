@@ -31,7 +31,7 @@ export class Casting extends Errand {
     if (this.state !== 'runs' || !(dt > 0)) return; const { build, stage, world, enemies, hero, flow } = this.ctx; this.t += dt; const { molten } = build.marks;
     this.ways.forEach((w, n) => {
       const k = Math.min(1, Math.max(0, (this.t - 0.6 - n * RUNS * 0.8) / (RUNS * (n === 2 ? 1.8 : 1)))); if (k <= 0) return; const g = molten[w]; stage.molten?.gives(w, k); const { path } = g, last = Math.max(1, Math.round(k * (path.length - 1))), run = { path: path.slice(0, last + 1), w: g.w }, [x, z] = path[last]; if (this.light && k < 1) this.light.pos.set(x, 0.8, z); if (k < 1 && Math.random() < dt * 14) stage.fx?.sparks?.({ x, y: 0.15, z }, { x: 0, y: 1, z: 0 }, 4);
-      if (this.leads) for (const e of enemies) if (e.alive && !e.strings && on(run, e.x, e.z, DEEP - g.w)) { this.quests.by.hearths.takes(e, true); this.took = (this.took || 0) + 1; }
+      if (this.leads) for (const e of enemies) if (e.alive && !e.strings && on(run, e.x, e.z, DEEP - g.w)) if (this.quests.by.hearths.takes(e, true)) this.took = (this.took || 0) + 1;
       if (this.chest && !this.chest.gone_ && on(run, this.at.chest.x, this.at.chest.z, 0.45)) this.melts();
       if (k >= 1 && g.dry) { g.dry = false; for (const s of world?.solids || []) if (s.molten === w) s.off = false; if (on(g, hero.x, hero.z, 0.25)) { const dx = hero.x - this.at.x || 1; hero.kx = Math.sign(dx) * 4; } flow?.refresh?.(); }
     });

@@ -1,3 +1,4 @@
+import { MOLTEN } from '../data/crowd.js';
 import { clamp } from '../core/mathx.js';
 import { FIRST as SEEN } from '../data/texts.js';
 
@@ -58,7 +59,7 @@ export class Plateau {
     stage.gaze.wound?.(PRICE); stage.post.hit?.(0.9); run.g.juice.buzz(70); stage.cam.shake(0.1, 0.5); bus.emit('eye', { state: 'seen' });
   }
   takes(e) {
-    const { audio, stage, hero } = this.ctx, d = Math.hypot(e.x - hero.x, e.z - hero.z); this.taken++; audio.stuff?.('split', { dur: 0.5, gain: 0.7 * clamp(1 - d / 14), rate: 0.7, x: e.x - hero.x }); stage.cam?.shake?.(0.05, 0.3); e.perish(e.x - this.at.x, e.z - this.at.z, 0.5, 'eye'); this.run.g.juice.swallow?.(e);
+    const { audio, stage, hero } = this.ctx, d = Math.hypot(e.x - hero.x, e.z - hero.z); this.taken++; audio.stuff?.('split', { dur: 0.5, gain: 0.7 * clamp(1 - d / 14), rate: 0.7, x: e.x - hero.x }); stage.cam?.shake?.(0.05, 0.3); if (e.great) { this.ctx.scorch(e, e.maxHp * MOLTEN, 'eye'); return; } e.perish(e.x - this.at.x, e.z - this.at.z, 0.5, 'eye'); this.run.g.juice.swallow?.(e);
   }
   // He goes straight through one of them: it gives way, and takes a moment to find its feet again.
   shoves(dt) {

@@ -220,7 +220,7 @@ export class Game {
   // Fire on a corpse, or poison, or a bell: no blade, no stop, only less and less of it.
   scorch(e, dmg, kind = 'burn') {
     if (!e.alive) return; e.claim?.();
-    e.hp = Math.max(e.least || 0, e.hp - dmg); e.lastBy = this.ctx.hero;
+    e.hp = Math.max(e.least || 0, e.hp - (e.bleeds?.(dmg) ?? dmg)); e.lastBy = this.ctx.hero;
     if (e.hp > 0 || e.perish) return;                                         // a real corpse notices by itself that it is over
     e.hp = 0; e.alive = false; e.phase = 'down';
     e.body.die({ x: 0, y: 0, z: 0 }, 0.2, { x: e.x, y: 1, z: e.z });

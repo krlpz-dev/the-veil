@@ -1,3 +1,4 @@
+import { KNELLED } from '../data/crowd.js';
 import { comes } from './works.js';
 // What a card does when he touches it. (ctx, growth, tier) => true when it has happened: a card that finds nobody is not spent. How it looks and sounds is in juice.js.
 // The great ones do not stay down as long.
@@ -21,5 +22,5 @@ export const use = {
   offering: ({ hero }, g, t) => { if (hero.light <= t.costs + 0.05) return false; hero.light -= t.costs; g.rage = t.lasts; return true; },
   fever: (ctx, g, t) => { g.hot = t.lasts; ctx.relics.apply(); return true; },
   gust: (ctx, g, t) => { const { hero } = ctx, l = near(ctx, t.reach); for (const e of l) { e.stun?.(t.stun * slow(e), 'stagger'); e.shove?.(e.x - hero.x, e.z - hero.z, t.push); } return l.length > 0; },
-  knell: (ctx, g, t) => { const l = near(ctx, t.reach).filter((e) => !e.def?.friend && e.hp < e.maxHp * t.under); for (const e of l) ctx.scorch(e, KNELL, 'knell'); return l.length > 0; },
+  knell: (ctx, g, t) => { const l = near(ctx, t.reach).filter((e) => !e.def?.friend && e.hp < e.maxHp * t.under); for (const e of l) ctx.scorch(e, e.great ? Math.min(KNELL, e.maxHp * KNELLED) : KNELL, 'knell'); return l.length > 0; },
 };

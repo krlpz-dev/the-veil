@@ -111,7 +111,7 @@ export const WORKS = {
         w.t += dt; const left = GAPES + def.lasts + SHUTS - w.t; w.open = w.t < GAPES ? 1 - (1 - w.t / GAPES) ** 2.4 : left < SHUTS ? smooth(left / SHUTS) : 1; w.r = def.radius * w.open;
         for (const e of enemies) {
           if (!e.alive || e.strings || e.y < -0.3 || !w.holds(e, e.radius * 0.3)) continue; const big = e.mass > HEAVY; e.mud = Math.min(e.mud, big ? (1 + def.slow) / 2 : def.slow); if (!met.has(e)) { met.add(e); e.woken?.(who); bus.emit('work', { hero: who, id: 'noon', what: 'has', work: w, target: e }); }
-          const hp = e.hp - def.dmg * k * dt; if (hp > 0 || e.least > 0 || e.doom > 0) e.hp = Math.max(e.least || 0, Math.min(e.hp, Math.max(hp, 0.001)));
+          const less = def.dmg * k * dt, hp = e.hp - Math.min(less, e.room ?? less); if (hp > 0 || e.least > 0 || e.doom > 0) e.bleeds?.(less), e.hp = Math.max(e.least || 0, Math.min(e.hp, Math.max(hp, 0.001)));
           else kit.applyHit(who, e, contact(e, e.x, 0.45, e.z, 0, 0, SEG.pelvis), move, null, { dmg: (e.hp + 0.1) / 0.6, void: true, spell: 'noon', push: 0 });
         }
         if (hero === who && hero.alive && !hero.iframe && w.holds(hero)) { hero.mire = Math.min(hero.mire, MIRE); hero.light = Math.max(Math.min(hero.light, 0.12), hero.light - COLD * dt); }

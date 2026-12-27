@@ -1,3 +1,4 @@
+import { INSIDE, SENTENCED } from '../data/crowd.js';
 import { yawOf } from '../core/mathx.js';
 import { lineOfSight } from '../world/collide.js';
 
@@ -35,7 +36,7 @@ export class FirstFire {
     if (w.first === 'shatters' && r.truth && this.wait <= 0) { this.wait = AGAIN; this.bursts(t, w); }
     if (!t.alive) return;
     if (w.first === 'inward' && r.truth && !this.inside.some((q) => q.e === t)) this.inside.push({ e: t, t: INWARD.after });
-    if (w.first === 'sentence' && t.hp < t.maxHp * SENTENCE.under && !(t.least > 0) && once && chance(SENTENCE.odds)) { this.ctx.stage.fx?.gibs?.({ x: t.x, y: 1, z: t.z }, { x: 0, y: 1, z: 0 }, 5, 'red'); this.ctx.scorch(t, t.hp + 0.1, 'first'); this.bursts(t, w); }
+    if (w.first === 'sentence' && t.hp < t.maxHp * SENTENCE.under && !(t.least > 0) && once && chance(SENTENCE.odds)) { this.ctx.stage.fx?.gibs?.({ x: t.x, y: 1, z: t.z }, { x: 0, y: 1, z: 0 }, 5, 'red'); this.ctx.scorch(t, t.great ? t.maxHp * SENTENCED : t.hp + 0.1, 'first'); this.bursts(t, w); }
   }
   killed(t, w) {
     if (w.first !== 'leaps' || !t) return; const l = this.others(t, LEAPS.reach, t).sort((a, b) => Math.hypot(a.x - t.x, a.z - t.z) - Math.hypot(b.x - t.x, b.z - t.z)).slice(0, LEAPS.n); if (l.length) this.heard(t, 1.25, 0.7);
@@ -66,6 +67,6 @@ export class FirstFire {
       const l = this.leaping[i], dx = l.e.x - l.x, dz = l.e.z - l.z, d = Math.hypot(dx, dz), s = LEAPS.speed * dt; l.t += dt; if (d > s && l.e.alive && l.t < 1.5) { l.x += dx / d * s; l.z += dz / d * s; const y = 0.5 + 0.7 * Math.sin(Math.min(1, l.t * 1.6) * Math.PI); if (l.f) { l.f.x = l.x; l.f.y = y; l.f.z = l.z; } l.light?.pos.set(l.x, y + 0.3, l.z); continue; }
       l.f?.remove(); l.light?.remove(); this.leaping.splice(i, 1); if (l.e.alive) { this.burns(l.e, l.dmg); if (l.e.alive) l.e.stun?.(0.4, 'stagger'); }
     }
-    for (let i = this.inside.length - 1; i >= 0; i--) { const q = this.inside[i], { e } = q; q.t -= dt; if (!e.alive) { this.inside.splice(i, 1); continue; } if (q.t > 0) continue; this.inside.splice(i, 1); this.burns(e, Math.min(INWARD.most, e.maxHp * INWARD.part)); this.heard(e, 1.7, 0.35); }
+    for (let i = this.inside.length - 1; i >= 0; i--) { const q = this.inside[i], { e } = q; q.t -= dt; if (!e.alive) { this.inside.splice(i, 1); continue; } if (q.t > 0) continue; this.inside.splice(i, 1); this.burns(e, Math.min(INWARD.most, e.maxHp * (e.great ? INSIDE : INWARD.part))); this.heard(e, 1.7, 0.35); }
   }
 }

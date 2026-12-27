@@ -1,4 +1,5 @@
 import { WOODEN } from '../physics/piece.js';
+import { MOLTEN } from '../data/crowd.js';
 import { QUEST } from '../data/texts.js';
 import { Errand } from './errand.js';
 
@@ -20,9 +21,11 @@ export class Hearths extends Errand {
   }
   // Every step of the world: whoever goes too fast against the metal is in it.
   step() { if (!this.runs.length || !this.leads) return; for (const e of this.ctx.enemies) if (e.alive && !e.strings && Math.hypot(e.kx, e.kz) > THROWN && !(this.met.get(e) > this.ctx.time) && this.runs.some((r) => !r.dry && on(r, e.x + e.kx * 0.06, e.z + e.kz * 0.06, LIP + (e.radius || 0.3)))) this.takes(e); }
+  // True when it has caught him: not again before it has let go of him.
   takes(e, all = false) {
+    if (this.met.get(e) > this.ctx.time) return false;
     const { stage, audio, hero } = this.ctx, k = { x: e.x - hero.x, z: e.z - hero.z }; this.met.set(e, this.ctx.time + 1.5); stage.fx?.sparks?.({ x: e.x, y: 0.3, z: e.z }, { x: 0, y: 1, z: 0 }, 16); stage.fx?.embers?.({ x: e.x, y: 0.2, z: e.z, size: 1.6 }, 12); audio.play?.('fire_ignite', { gain: 0.9, rate: 0.7, ...k }); audio.stuff?.('sigh', { dur: 1.2, gain: 0.7, rate: 1.7, ...k });
-    const great = !all && (e.mass || 1) > 3; if (!e.least) this.ctx.scorch(e, great ? e.maxHp * GREAT : e.hp + 1, 'metal'); if (e.alive) this.ctx.relics.ignite(e); else this.ctx.bus.emit('deed', { of: 'forges_metal' });
+    const great = !all && (e.mass || 1) > 3; if (!e.least) this.ctx.scorch(e, e.great ? e.maxHp * MOLTEN : great ? e.maxHp * GREAT : e.hp + 1, 'metal'); if (e.alive) this.ctx.relics.ignite(e); else this.ctx.bus.emit('deed', { of: 'forges_metal' }); return true;
   }
 }
 // Is that point over the metal, or less than m from it?
