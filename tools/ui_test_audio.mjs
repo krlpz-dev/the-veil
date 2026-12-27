@@ -8,7 +8,7 @@ let bad = 0; const ok = (t, name, more = '') => { if (!t) bad++; console.log((t 
 await p.goto(base + '/sandbox/ui.html?still=1'); await p.waitForFunction('window.READY===true');
 
 // before any tap
-ok(await p.evaluate(() => { const a = T.audio; a.play('hit_flesh'); a.loop('amb_forest', { fade: 0.2 }); a.music('explore'); a.duck(); a.hush(); a.muffle(0.5); a.muffle(0); a.stop('amb_forest'); a.loop('amb_forest', { fade: 0.2 }); return a.ctx === null; }), 'silent and calm before the first tap');
+ok(await p.evaluate(() => { const a = T.audio; a.play('hit_flesh'); a.loop('amb_foret_1', { fade: 0.2 }); a.music('combat'); a.duck(); a.hush(); a.muffle(0.5); a.muffle(0); a.stop('amb_foret_1'); a.loop('amb_foret_1', { fade: 0.2 }); return a.ctx === null; }), 'silent and calm before the first tap');
 
 // the tap
 await p.touchscreen.tap(200, 500);
@@ -35,8 +35,16 @@ const eye = await p.evaluate(async () => { const a = T.audio, at = a.eye(1.2), t
 ok(eye.at === 4.62 && eye.before > 0.01 && eye.cut === 0 && eye.after > 0, 'the Eye: breath, cut, nothing, world', `before ${eye.before.toFixed(3)}, cut ${eye.cut}, after ${eye.after.toFixed(3)}`);
 
 // music on the bar
-const tune = await p.evaluate(async () => { const a = T.audio, wait = (ms) => new Promise((r) => setTimeout(r, ms)); await a.prepare('music_boss', 'music_explore'); for (let i = 0; i < 40 && a.tune?.kind !== 'combat'; i++) await wait(100); const c0 = a.tune.t0; a.music('boss', { fade: 1 }); await wait(200); const b0 = a.tune.t0, bars = (b0 - c0) / 3; a.music('explore', { fade: 1 }); await wait(200); const e = a.tune.kind; a.music('combat'); a.music('explore'); a.music(null, { fade: 0.2 }); await wait(400); return { bars, e, end: a.tune }; });
-ok(Math.abs(tune.bars - Math.round(tune.bars)) < 0.002 && tune.e === 'explore' && !tune.end, 'music changes on the bar', `boss came after ${tune.bars.toFixed(3)} bars`);
+const tune = await p.evaluate(async () => { const a = T.audio, wait = (ms) => new Promise((r) => setTimeout(r, ms)); await a.prepare('music_boss', 'music_combat'); for (let i = 0; i < 40 && a.tune?.kind !== 'combat'; i++) await wait(100); const c0 = a.tune.t0; a.music('boss', { fade: 1 }); await wait(200); const b0 = a.tune.t0, bars = (b0 - c0) / 3; a.music('combat', { fade: 1 }); await wait(200); const e = a.tune.kind; a.music('combat'); a.music('combat'); a.music(null, { fade: 0.2 }); await wait(400); return { bars, e, end: a.tune }; });
+ok(Math.abs(tune.bars - Math.round(tune.bars)) < 0.002 && tune.e === 'combat' && !tune.end, 'music changes on the bar', `boss came after ${tune.bars.toFixed(3)} bars`);
+
+// one music at a time
+const airs = await p.evaluate(async () => {
+  const a = T.audio, w = (ms) => new Promise((r) => setTimeout(r, ms)), amb = () => [...a.running.keys()].filter((n) => n.startsWith('amb_')), v = () => +a.airs.gain.value.toFixed(2), o = {}; a.music(null, { fade: 0.2 }); await w(4600);
+  await a.prepare('amb_foret_1', 'amb_crypte_1'); a.loop('amb_foret_1', { fade: 0.4 }); await w(300); const old = a.running.get('amb_foret_1'); a.loop('amb_crypte_1', { fade: 0.4 }); await w(80); const now = a.running.get('amb_crypte_1'); o.one = amb().join(); o.gap = +(now.t0 - a.ctx.currentTime).toFixed(2); await w(1500); o.gone = old.g.gain.value < 0.001;
+  a.distant('far_foret', 3); await w(1500); o.far = a.distant('far_foret', 3); a.music('combat', { fade: 0.4 }); await w(1300); o.fight = v(); a.music(null, { fade: 0.4 }); await w(200); o.still = v(); await w(5000); o.after = v(); let bytes = 0; for (const e of a.buffers.values()) if (e.buf) bytes += e.buf.length * e.buf.numberOfChannels * 4; o.mb = +(bytes / 1e6).toFixed(1); return o;
+});
+ok(airs.one === 'amb_crypte_1' && airs.gap > 0.5 && airs.gone && airs.far > 2 && airs.fight === 0 && airs.still === 0 && airs.after === 1, 'one air after the other, none under a fight', JSON.stringify(airs));
 
 // dying, settings
 const die = await p.evaluate(async () => { const a = T.audio, w = (ms) => new Promise((r) => setTimeout(r, ms)); a.muffle(0.9); await w(900); const f = a.low.frequency.value, h = a.running.has('heartbeat') && !!a.running.get('heartbeat').src; a.muffle(0); await w(700); return { f, h, back: a.low.frequency.value, gone: !a.running.has('heartbeat') }; });
@@ -45,7 +53,7 @@ const off = await p.evaluate(async () => { const a = T.audio, w = (ms) => new Pr
 ok(off.s === 'suspended' && off.n === null && off.back === 'running' && off.v, 'the switch: off rests, on comes back');
 
 // long life
-const long = await p.evaluate(async () => { const a = T.audio; for (let i = 0; i < 4000; i++) a.play('step_grass', { gain: 0.05 }); for (let i = 0; i < 40; i++) { a.loop('fire', { fade: 0.05 }); a.stop('fire', { fade: 0.05 }); a.music(['explore', 'combat', 'boss', null][i % 4]); a.duck(0.8, 0.1); a.muffle((i % 5) / 5); } a.muffle(0); a.music(null, { fade: 0.1 }); a.stop(); await new Promise((r) => setTimeout(r, 500)); let sec = 0; for (const e of a.buffers.values()) sec += e.dur; return { voices: a.voices.length, loops: a.running.size, sec }; });
+const long = await p.evaluate(async () => { const a = T.audio; for (let i = 0; i < 4000; i++) a.play('step_grass', { gain: 0.05 }); for (let i = 0; i < 40; i++) { a.loop('fire', { fade: 0.05 }); a.stop('fire', { fade: 0.05 }); a.music(['combat', 'boss', null][i % 3]); a.duck(0.8, 0.1); a.muffle((i % 5) / 5); } a.muffle(0); a.music(null, { fade: 0.1 }); a.stop(); await new Promise((r) => setTimeout(r, 500)); let sec = 0; for (const e of a.buffers.values()) sec += e.dur; return { voices: a.voices.length, loops: a.running.size, sec }; });
 ok(long.voices === 24 && long.loops === 0 && long.sec <= 220, 'four thousand steps and forty changes of mind', `${long.sec.toFixed(0)} s of loops in memory`);
 
 // worse worlds

@@ -2,9 +2,10 @@
 //
 //   voices  -> sfx --------------------------+
 //   loops   -> bed (ducked) -> shut (*) -----+-> muffle (low-pass) -> hush -> master -> compressor -> out
+//   airs    -> around (loops): silent while there is music, so that there is never more than one at a time
 //   music   -> bed                           |                                             (soft clip)
 //   heartbeat -------------------------------------------------------^ (heard from inside, never muffled)
-//   the piece of the title ----------------------------------------------------^ (while it plays, the world is further away)
+//   the piece of the title ----------------------------------------------------^ (while it plays, the loops are silent)
 //   (*) the world goes away, what is close stays as it is: his own steps, a breath
 
 import { stone } from './stone.js';
@@ -20,7 +21,8 @@ const LOOP_RATE = 24000; // the loops hold nothing above 7 kHz: decoded at their
 const BAR = { combat: 3, boss: 2.5 }; // seconds, first stroke on loopStart
 const EYE_CUT = 4.62; // eye_open ends in exactly nothing
 const BLOWS = new Set(['knock', 'plate']); // also part of a blow, where they go on being made on the spot
-const KEEP = 150; // seconds of decoded loops kept in memory
+const KEEP = 140; // seconds of decoded loops kept in memory, in stereo and at LOOP_RATE: 27 MB
+const AIR = /^amb_/, AIRS = /^(amb|far)_/, HUSHES = 0.8, RETURNS = 4; // the air of a place goes when there is music, and comes back slowly once it is over: seconds
 
 // How much the pitch may wander, and how many of the same family may sound together.
 const FAMILY = [
@@ -41,7 +43,7 @@ export class AudioBox {
     this.level = { loud, music }; this.base = base; this.muted = !!muted; this.ctx = null; this.given = context;
     this.sprite = null; this.table = null; this.loopTable = null; this.groups = new Map(); this.shift = 0;
     this.buffers = new Map(); this.bytes = new Map(); this.running = new Map(); this.voices = []; this.last = new Map(); this.stamp = new Map();
-    this.wanted = null; this.tune = null; this.dying = 0; this.uses = 0; this.kept = new Map(); this.shutTo = 0;
+    this.wanted = null; this.tune = null; this.land = null; this.dying = 0; this.uses = 0; this.kept = new Map(); this.shutTo = 0;
     if (typeof document !== 'undefined') this.arm();
   }
 
@@ -127,7 +129,7 @@ export class AudioBox {
       this.master = gain(this.muted ? 0 : MASTER, this.comp);
       this.hushGain = gain(1, this.master);
       this.low = c.createBiquadFilter(); this.low.type = 'lowpass'; this.low.frequency.value = 20000; this.low.Q.value = 0.4; this.low.connect(this.hushGain);
-      this.sfx = gain(share(this.level.loud), this.low); this.far = c.createBiquadFilter(); this.far.type = 'lowpass'; this.far.frequency.value = 20000; this.far.Q.value = 0.3; this.under = gain(1, this.low); this.farGain = gain(1, this.under); this.far.connect(this.farGain); this.bed = gain(1, this.far); this.inside = gain(share(this.level.loud), this.hushGain); this.around = gain(share(this.level.loud), this.bed); this.tunes = gain(share(this.level.music), this.bed); this.songs = gain(share(this.level.music), this.master);
+      this.sfx = gain(share(this.level.loud), this.low); this.far = c.createBiquadFilter(); this.far.type = 'lowpass'; this.far.frequency.value = 20000; this.far.Q.value = 0.3; this.under = gain(1, this.low); this.farGain = gain(1, this.under); this.far.connect(this.farGain); this.bed = gain(1, this.far); this.inside = gain(share(this.level.loud), this.hushGain); this.around = gain(share(this.level.loud), this.bed); this.airs = gain(1, this.around); this.tunes = gain(share(this.level.music), this.bed); this.songs = gain(share(this.level.music), this.master);
       for (let i = 0; i < VOICES; i++) {
         const out = gain(0, null), pan = c.createStereoPanner ? c.createStereoPanner() : null, far = c.createBiquadFilter();
         far.type = 'lowpass'; far.frequency.value = 20000;
@@ -280,17 +282,25 @@ export class AudioBox {
 
   // ---- loops
 
-  loop(name, { gain = 1, fade = 0.8, rate = 1, inside = false } = {}) {
-    const was = this.running.get(name);
-    if (!this.ctx || !this.loopTable) { this.running.set(name, { waiting: { gain, fade, rate, inside } }); return; }
+  // after: seconds before it begins. There is never more than one air: the one before goes first, and only then the new one comes.
+  loop(name, { gain = 1, fade = 0.8, rate = 1, inside = false, after = 0 } = {}) {
+    const was = this.running.get(name); if (AIR.test(name) && !was) for (const n of [...this.running.keys()]) if (AIR.test(n)) { const gone = Math.min(fade, 1.6); this.stop(n, { fade: gone }); after = Math.max(after, gone + 0.6); }
+    if (!this.ctx || !this.loopTable) { this.running.set(name, { waiting: { gain, fade, rate, inside, after } }); return; }
     const L = this.loopTable[name]; if (!L) return;
     if (was && was.src) { was.stopping = false; was.level = gain; this.ramp(was.g.gain, L.gain * gain, fade); this.ramp(was.src.playbackRate, rate, fade); return; }
-    const slot = { waiting: { gain, fade, rate, inside } }; this.running.set(name, slot);
+    const slot = { waiting: { gain, fade, rate, inside, after } }, since = this.ctx.currentTime; this.running.set(name, slot);
     this.buffer(name).then((buf) => {
-      if (this.running.get(name) !== slot || !buf || !this.ctx) return;
+      if (this.running.get(name) !== slot || !buf || !this.ctx || !slot.waiting) return;
       const w = slot.waiting; slot.waiting = null;
-      this.emit(slot, L, buf, w.inside ? this.inside : this.around, w.gain, w.fade, w.rate, this.ctx.currentTime);
+      this.emit(slot, L, buf, w.inside ? this.inside : AIRS.test(name) ? this.airs : this.around, w.gain, w.fade, w.rate, Math.max(this.ctx.currentTime, since + (w.after || 0)));
     });
+  }
+  // One of the far sounds of a land (far_<land>): the k-th. Returns how long it is heard, or 0 when it is not there yet.
+  distant(name, k, { gain = 1 } = {}) {
+    const c = this.ctx, L = this.loopTable?.[name]; if (!c || !L || this.muted || c.state !== 'running') return 0; this.land = name; const e = this.buffers.get(name); if (!e?.buf) { this.buffer(name); return 0; }
+    try {
+      const [at, len, side] = L.takes[k % L.takes.length], s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner?.() || null; s.buffer = e.buf; g.gain.value = L.gain * gain; s.connect(g); if (p) { p.pan.value = side; g.connect(p); } (p || g).connect(this.airs); s.onended = () => { g.disconnect(); p?.disconnect(); }; s.start(0, at, len); return len;
+    } catch (err) { this.warn(err); return 0; }
   }
 
   emit(slot, L, buf, to, level, fade, rate, at) {
@@ -319,8 +329,11 @@ export class AudioBox {
     l.src = null;
   }
 
-  // Loads and decodes what will soon be needed: prepare('music_combat', 'amb_ruins').
+  // Loads and decodes what will soon be needed: prepare('music_combat').
   prepare(...names) { return this.load().then((ok) => (ok && this.ctx ? Promise.all(names.flat().map((n) => this.buffer(n))) : ok && Promise.all(names.flat().map((n) => this.fetchBytes(this.loopTable[n]?.file).catch(() => null))))); }
+
+  // Only brought here, to be decoded when it is played.
+  fetches(...names) { return this.load().then((ok) => ok && Promise.all(names.map((n) => (this.buffers.has(n) || !this.loopTable[n] ? null : this.fetchBytes(this.loopTable[n].file).catch(() => null))))); }
 
   // ---- music
 
@@ -340,6 +353,7 @@ export class AudioBox {
         leave = Math.max(now, at - Math.min(fade, bar * 0.9));
       }
       if (was) this.end(was, bar ? at - leave : fade, leave);
+      if (kind) this.ramp(this.airs.gain, 0, HUSHES); else this.ramp(this.airs.gain, 1, RETURNS, false, was ? fade : 0);
       if (!kind) { this.tune = null; return; }
       const t = { kind }; this.tune = t;
       // Bars start at once, on the skin. The drone comes from nowhere.
@@ -358,7 +372,7 @@ export class AudioBox {
   theme(src, { at = 0, gain = 0.8, fade = 2, rest = 0 } = {}) {
     const old = this.song; if (old && src && old.src === src && old.at === at) return; this.song = null;
     if (old) { clearTimeout(old.wait); const out = Math.max(0.05, fade); if (old.g) this.ramp(old.g.gain, 0, out); setTimeout(() => { old.el.pause(); old.el.removeAttribute('src'); old.el.load(); if (old.url) URL.revokeObjectURL(old.url); try { old.g?.disconnect(); } catch { /* gone */ } }, out * 1000 + 60); }
-    if (!src || typeof Audio !== 'function') { if (this.ctx) this.ramp(this.under.gain, 1, Math.max(0.05, fade)); return; }
+    if (!src || typeof Audio !== 'function') { if (this.ctx) this.ramp(this.under.gain, 1, Math.max(0.05, fade), false, old ? fade : 0); return; }
     const el = new Audio(), url = typeof src === 'string' ? null : URL.createObjectURL(src), s = this.song = { src, at, gain, fade, el, url, g: null, on: false, asks: false, bad: false, wait: 0 }, from = () => { if (at > 0 && at < (el.duration || 1e9) && el.currentTime < at) el.currentTime = at; };
     el.preload = 'auto'; el.addEventListener('error', () => { if (el.getAttribute('src')) s.bad = true; }); el.addEventListener('loadedmetadata', from); el.addEventListener('ended', () => {
       el.currentTime = at < el.duration ? at : 0; if (this.song !== s || !s.on) return; if (!rest) { el.play().catch(() => {}); return; }
@@ -368,7 +382,7 @@ export class AudioBox {
   sing() {
     const s = this.song; if (!s || s.on || s.asks || s.wait || this.muted) return; this.start(); const c = this.ctx; if (!c) return; s.asks = true;
     try { if (!s.g) { const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(s.el).connect(g); g.connect(this.songs); s.g = g; } if (c.state !== 'running') c.resume?.()?.catch?.(() => {}); } catch (e) { this.warn(e); }
-    s.el.play().then(() => { s.asks = false; if (this.song !== s) return; s.on = true; if (s.g) this.ramp(s.g.gain, s.gain, s.fade); this.ramp(this.under.gain, 0.3, s.fade); }, (e) => { s.asks = false; if (e?.name === 'NotSupportedError') s.bad = true; });
+    s.el.play().then(() => { s.asks = false; if (this.song !== s) return; s.on = true; if (s.g) this.ramp(s.g.gain, s.gain, s.fade); this.ramp(this.under.gain, 0, Math.min(1, s.fade)); }, (e) => { s.asks = false; if (e?.name === 'NotSupportedError') s.bad = true; });
   }
   // Nobody listens: it waits where it is.
   rest() { const s = this.song; if (!s) return; s.on = false; s.el.pause(); }
@@ -449,23 +463,24 @@ export class AudioBox {
     if (have) { have.used = ++this.uses; return have.p; }
     const L = this.loopTable && this.loopTable[name]; if (!L) return Promise.resolve(null);
     const e = { used: ++this.uses, dur: 0 };
-    e.p = this.fetchBytes(L.file).then((d) => { this.bytes.delete(L.file); return this.decode(d, LOOP_RATE); }).then((b) => { e.dur = b.duration; this.forget(name); return b; }).catch((err) => { this.buffers.delete(name); this.warn(err); return null; });
+    e.p = this.fetchBytes(L.file).then((d) => { this.bytes.delete(L.file); return this.decode(d, L.rate || LOOP_RATE); }).then((b) => { e.buf = b; e.dur = (b.length * b.numberOfChannels) / (2 * LOOP_RATE); this.forget(name); return b; }).catch((err) => { this.buffers.delete(name); this.warn(err); return null; });
     this.buffers.set(name, e);
     return e.p;
   }
 
   forget(keep) {
     let total = 0; for (const e of this.buffers.values()) total += e.dur;
-    const busy = (n) => n === keep || this.running.has(n) || (this.tune && 'music_' + this.tune.kind === n) || (this.wanted && 'music_' + this.wanted === n);
-    for (const [n, e] of [...this.buffers].sort((a, b) => a[1].used - b[1].used)) { if (total <= KEEP) break; if (!e.dur || busy(n)) continue; this.buffers.delete(n); total -= e.dur; }
+    const busy = (n) => n === keep || n === this.land || this.running.has(n) || (this.tune && 'music_' + this.tune.kind === n) || (this.wanted && 'music_' + this.wanted === n);
+    for (const [n, e] of [...this.buffers].sort((a, b) => AIRS.test(b[0]) - AIRS.test(a[0]) || a[1].used - b[1].used)) { if (total <= KEEP) break; if (!e.dur || busy(n)) continue; this.buffers.delete(n); total -= e.dur; }
   }
 
   // The value a parameter has now, even in the middle of a ramp (Firefox reports the last value set).
   valueOf(p) { return p.value; }
 
-  ramp(p, to, dur, log) {
-    const t = this.ctx.currentTime;
-    try { const v = p.value; p.cancelScheduledValues(0); p.setValueAtTime(log ? Math.max(1, v) : v, t); if (log) p.exponentialRampToValueAtTime(Math.max(1, to), t + Math.max(0.01, dur)); else p.linearRampToValueAtTime(to, t + Math.max(0.01, dur)); } catch (e) { this.warn(e); }
+  // wait: seconds it stays as it is before that.
+  ramp(p, to, dur, log, wait = 0) {
+    const t = this.ctx.currentTime + wait;
+    try { const v = p.value; p.cancelScheduledValues(0); if (wait) p.setValueAtTime(v, this.ctx.currentTime); p.setValueAtTime(log ? Math.max(1, v) : v, t); if (log) p.exponentialRampToValueAtTime(Math.max(1, to), t + Math.max(0.01, dur)); else p.linearRampToValueAtTime(to, t + Math.max(0.01, dur)); } catch (e) { this.warn(e); }
   }
 
   warn(e) { if (!this.said) { this.said = true; console.warn('[audio]', e && e.message ? e.message : e); } }

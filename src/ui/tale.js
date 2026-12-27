@@ -34,7 +34,7 @@ export async function tale(ui, again = false) {
   };
   const opens = (n) => { i = n; said = gone = 0; phase = 'come'; hurry = false; live.textContent = all[i]; lay(); heard.push(audio?.stuff?.('halo', { dur: 3.4, gain: 0.1, rate: 0.5 })); };
   const paint = () => { for (const w of words) { const k = clamp((said - w.at) / INKS); w.set(ease.smooth(k) * (1 - gone), 0.7 + 0.5 * k); } };
-  el.refit = () => { air?.fit(ui.vw, ui.vh); size = fits(all, ui.vw, ui.vh); if (i >= 0) { lay(); paint(); } }; audio?.loop?.('amb_ruins', { gain: 0.42, fade: 2.2 });
+  el.refit = () => { air?.fit(ui.vw, ui.vh); size = fits(all, ui.vw, ui.vh); if (i >= 0) { lay(); paint(); } }; audio?.loop?.('amb_ruines_2', { gain: 0.42, fade: 2.2, after: 1.5 });
   await new Promise((ok) => {
     clock.add((dt) => {
       if (ui.screen !== el) { ok(); return false; } t += dt; age += dt;

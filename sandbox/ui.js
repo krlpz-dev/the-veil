@@ -76,7 +76,7 @@ const SHOW = {
   attributes: (o) => { somebody(o); return ui.pack({ tab: 4 }); }, deck: (o) => { somebody(o); return ui.pack({ tab: 5 }); },
   magic: (o = {}) => { somebody({ give: ['herbs', 'bandage'], ...o }); const { magic, things } = ui.who; for (const id of o.spells || ['flame', 'thread', 'hands']) magic.learn(id); for (const id of o.bones || ['tear', 'pyre', 'hush']) things.accept({ kind: 'bone', id: 'bone_' + id }); if (magic.known[1]) magic.known[1].wait = 6; return ui.pack({ tab: 3 }); },
   move: () => ui.hint('move'), strike: () => ui.hint('strike'), dodge: () => ui.hint('dodge'), heavy: () => ui.hint('heavy'), 'no hint': () => ui.hint(null),
-  sound: () => { audio.unlock(); audio.play('hit_flesh'); say('hit_flesh'); }, forest: () => { audio.unlock(); audio.loop('amb_forest', { gain: 0.8, fade: 1 }); audio.music(['explore', 'combat', 'boss', null][turn++ % 4], { fade: 1.5 }); }, hush: () => audio.hush(1.5, 1),
+  sound: () => { audio.unlock(); audio.play('hit_flesh'); say('hit_flesh'); }, forest: () => { audio.unlock(); audio.loop('amb_foret_1', { gain: 0.8, fade: 1 }); audio.music(['combat', 'boss', null][turn++ % 3], { fade: 1.5 }); }, hush: () => audio.hush(1.5, 1),
 };
 const show = (name, o) => Promise.resolve(SHOW[name](o)).then((r) => { if (r !== undefined) say(`${name} -> ${r}`); T.last = r; return r; });
 for (const k of Object.keys(SHOW)) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { ui.started = true; audio.unlock(); show(k); }; $('menu').append(b); }

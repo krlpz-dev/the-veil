@@ -3,7 +3,7 @@ import FINE from '../data/harness.json' with { type: 'json' };
 import { forged, loadChar, loadGear, loadWeapons, stout } from '../anim/assets.js';
 import { maws } from '../anim/maw.js';
 import { SHAPES, shaped } from '../anim/grow.js';
-import { BIOMES } from '../data/biomes.js';
+import { airOf } from '../data/biomes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { FOLK, ironOf } from '../data/wear.js';
 import { comers } from './crowded.js';
@@ -127,7 +127,7 @@ export class Loader {
     const later = (ms, f) => setTimeout(() => f().catch?.((e) => console.warn(e)), ms), once = (k, f, ms = 900) => { if (!this.done.has(k)) { this.done.add(k); later(ms, f); } };
     const hear = (name) => this.audio.prepare?.(name) ?? Promise.resolve(), odd = next.some((n) => n.odd > 0);
     once('frais_f', () => this.char('frais_f'), 100); once('folk', () => this.folk(), 100); once('music', () => hear('music_combat'), 300); once('ancien', () => this.char('ancien'), odd ? 100 : 2200);
-    for (const n of next.slice(1)) { once('land ' + n.biome, () => this.biome(n.biome), n.biome === 'foret' ? 3200 : 900); once('air ' + n.biome, () => hear(BIOMES[n.biome].ambience), 2500); }
+    for (const n of next.slice(1)) { once('land ' + n.biome, () => this.biome(n.biome), n.biome === 'foret' ? 3200 : 900); once('air ' + airOf(n), () => this.audio.fetches?.(airOf(n), 'far_' + n.biome) ?? Promise.resolve(), 2500); }
     if (level >= 2) once('gear', () => this.gear(), 1600);
     if (level >= 2) once('fine', () => this.fine(), 3000);
     if (next.some((n) => n.meet === 'chien_garde')) once('dog', () => this.dog(), 600);

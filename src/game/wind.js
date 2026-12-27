@@ -40,7 +40,7 @@ export class Wind {
   }
   // The place itself is louder under it.
   update() {
-    const { audio, build } = this.ctx, b = BIOMES[build?.biome]; if (!this.on || !b || this.run.amb !== b.ambience) return; const up = this.din > 0.12; if (up === this.up) return; this.up = up;
-    audio.loop?.(b.ambience, { gain: this.run.loud * (up ? SWELL : 1), fade: up ? 0.9 : 3 });
+    const { audio, build } = this.ctx, b = BIOMES[build?.biome]; if (!this.on || !b || !this.run.amb) return; const up = this.din > 0.12; if (up === this.up) return; this.up = up;
+    audio.loop?.(this.run.amb, { gain: this.run.loud * (up ? SWELL : 1), fade: up ? 0.9 : 3 });
   }
 }
