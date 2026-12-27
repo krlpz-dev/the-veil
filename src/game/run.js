@@ -368,7 +368,7 @@ export class Run {
   // Rather a new night than a dead picture.
   rescue() { this.co.clear(); this.ctx.ui.close?.(); this.ctx.ui.whisper(null); const wait = this.prepare(); this.co.run(this.again(wait)); }
 
-  onInput(e) { this.tapped = true; this.fires.hears(e); if (this.waking || (this.state === 'dead' && e.type !== 'any')) this.hurry = true; if (e.type === 'cast' && (this.took || !this.ctx.magic.which(null))) e.type = 'tap'; if (e.type === 'tap') this.took = !!(this.ctx.ui.powers?.touch(e.px, e.py) || this.ctx.ui.quick?.touch(e.px, e.py) || this.marks.touch(e)); }      // two touches on something there is to take are two touches
+  onInput(e) { this.tapped = true; this.fires.hears(e); if (this.waking || (this.state === 'dead' && e.type !== 'any')) this.hurry = true; if (e.type === 'cast' && (this.took || !this.ctx.magic.which(null))) e.type = 'tap'; if (e.type === 'tap') this.took = !!(this.ctx.ui.chat?.touch(e.px, e.py) || this.ctx.ui.powers?.touch(e.px, e.py) || this.ctx.ui.quick?.touch(e.px, e.py) || this.marks.touch(e)); }      // two touches on something there is to take are two touches
 
   cleared() { this.marks.cleared(); this.rift.cleared(); this.score = null; }
 

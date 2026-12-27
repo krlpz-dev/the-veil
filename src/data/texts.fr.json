@@ -3765,7 +3765,10 @@
     "fallen": "Ils peuvent encore vous relever.",
     "down": "L’un de vous est tombé. Restez près de lui.",
     "gone": "L’un de vous est parti.",
-    "fire": "L’un de vous a allumé un feu."
+    "fire": "L’un de vous a allumé un feu.",
+    "chat": "Écrire un message",
+    "send": "Envoyer",
+    "closes": "Fermer"
   },
   "BOSSES": {
     "chevalier": "Gardien de la nef",

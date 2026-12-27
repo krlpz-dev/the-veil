@@ -1,3 +1,4 @@
+import { Chat } from './chat.js';
 import { Icon, parse } from './icons.js';
 import { BLOOD, COLD, Sheet, grid, print } from './press.js';
 import { Word } from './word.js';
@@ -64,7 +65,7 @@ class Knife extends Sheet {
 }
 
 export class PartyView {
-  constructor(ui, party, { page = () => { const u = new URL(location.href); u.searchParams.delete('new'); u.searchParams.delete('app'); u.hash = ''; return u.href.replace(/[?#]+$/, ''); } } = {}) { this.ui = ui; this.party = party; this.page = page; this.words = ui.texts.PARTY; this.points = new Map(); this.shown = [false, false, false]; party.on((what, seat) => this.heard(what, seat)); }
+  constructor(ui, party, { page = () => { const u = new URL(location.href); u.searchParams.delete('new'); u.searchParams.delete('app'); u.hash = ''; return u.href.replace(/[?#]+$/, ''); } } = {}) { this.ui = ui; this.party = party; this.page = page; this.words = ui.texts.PARTY; this.points = new Map(); this.shown = [false, false, false]; party.on((what, seat, more) => this.heard(what, seat, more)); }
   // What the game asks before each life, and what the door says when it opens.
   through(run) { return this.party.through(run); }
   begins() { return this.party.begins(); }
@@ -93,8 +94,9 @@ export class PartyView {
   }
   say(text) { this.ui.whisper(text, { dur: 4 }); }
 
-  heard(what, seat) {
-    if (what === 'come') this.falls(seat); else if (what === 'leave') { if (this.there) this.refresh(); else if (this.party.playing) this.ui.whisper(this.words.gone, { dur: 2.6 }); this.point(seat)?.canvas.remove(); this.points.delete(seat); }
+  heard(what, seat, more) {
+    if (what === 'chat') { this.chat?.hears(seat, more); return; }
+    if (what === 'come') { this.falls(seat); if (this.party.net) this.follow(); } else if (what === 'leave') { if (this.there) this.refresh(); else if (this.party.playing) this.ui.whisper(this.words.gone, { dur: 2.6 }); this.point(seat)?.canvas.remove(); this.points.delete(seat); }
     else if (what === 'trouble' && this.there && !this.party.others.length) this.refresh(); else if (what === 'wait') this.ui.whisper(this.words.seated, { dur: 1e6, where: 'mid' }); else if (what === 'start') { this.follow(); this.hears(); } if (this.there) this.refresh();
   }
   // He has touched nothing yet: it began on another phone. His first touch, wherever it is, gives him the sound.
@@ -121,7 +123,7 @@ export class PartyView {
 
   // ---- in the game ----------------------------------------------------------------------------------------------------
   point(seat) { return this.points.get(seat) || null; }
-  follow() { if (this.following) return; this.following = true; this.ui.clock.add(() => { const { net } = this.party; if (!net) { for (const k of this.points.values()) k.canvas.remove(); this.points.clear(); this.following = false; return false; } this.frame(net); }); }
+  follow() { if (this.following) return; this.following = true; this.chat ||= this.ui.chat = new Chat(this.ui, this.party); this.ui.clock.add((dt) => { const { net } = this.party; if (!net) { for (const k of this.points.values()) k.canvas.remove(); this.points.clear(); this.chat.ends(); this.following = false; return false; } this.frame(net); this.chat.frame(net, dt); }); }
   frame(net) {
     const { ui } = this, { stage, hero, run } = net.ctx, quiet = !!ui.screen || run.state !== 'place';
     for (const a of net.allies) {

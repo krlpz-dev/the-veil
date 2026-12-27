@@ -4040,7 +4040,10 @@
     "fallen": "They can still raise you.",
     "down": "One of you has fallen. Stay close to them.",
     "gone": "One of you has left.",
-    "fire": "One of you has lit a fire."
+    "fire": "One of you has lit a fire.",
+    "chat": "Write a message",
+    "send": "Send",
+    "closes": "Close"
   },
   "BOSSES": {
     "chevalier": "Guardian of the nave",

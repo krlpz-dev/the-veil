@@ -6,6 +6,7 @@
 // The first seat opened the door. Should he leave, whoever sits next is the first one: seats do not change, and the door stays open.
 import { lies } from '../game/bodies.js';
 import { kept, lightOf, theirs } from '../game/kept.js';
+import { tidy, whose } from './talk.js';
 export { SEATS } from './seats.js';
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789', LENGTH = 10, PATIENCE = 25, MINE = 7, KNOCK = 2.5, BACK = 3;      // nothing that can be read for something else; seconds before one says that nobody has been found, and begins again from nothing; seconds a phone that has been looked at again waits for somebody
 const FIRST = 7, NEXT = 11, WOKE = 20;                                         // whoever comes back to the life he had left: seconds until he goes on alone, for the one who had opened the door, and for the others; seconds after a phone has been looked at again during which it is the one that has been away
@@ -17,7 +18,7 @@ export class Party {
  
   constructor({ tie, game, version = '0', made = 0, renew = () => false, patience = PATIENCE, clock, delay }) { this.tie = tie; this.game = Promise.resolve(game); this.version = version; this.made = made; this.renew = renew; this.patience = patience; this.o = { clock, delay }; this.state = 'alone'; this.code = null; this.link = null; this.seats = [null, null, null]; this.net = null; this.life = 0; this.trouble = null; this.playing = false; this.lives = null; this.begun = null; this.woke = -1e9; this.heard = new Set(); this.past = new Map(); }
   on(f) { this.heard.add(f); return () => this.heard.delete(f); }
-  tell(what, seat) { for (const f of [...this.heard]) f(what, seat); }
+  tell(what, seat, more) { for (const f of [...this.heard]) f(what, seat, more); }
   set(state) { if (this.state !== state) { this.state = state; this.tell('state'); } }
 
   get me() { return this.link ? this.seats.indexOf(this.link.id) : -1; }
@@ -79,8 +80,11 @@ export class Party {
     const seat = this.seats.indexOf(id);
     if (m.k === 'knock') { if (this.me >= 0 && this.first) this.sit(m, id); }
     else if (m.k === 'seats') this.placed(m); else if (m.k === 'no') { if (this.me < 0 && !(m.why === 'full' && this.state === 'seated')) { if (m.why === 'old' && m.at > this.made && this.renew(m.v, this.code, false)) return; this.trouble = null; this.set(m.why); } }
+    else if (m.k === 'chat') { const t = tidy(m.t); if (seat >= 0 && t) this.tell('chat', seat, { t, n: whose(m.n) }); }
     else if (m.k === 'start') { if (seat >= 0) this.start(m); } else if (seat >= 0) this.net?.hear(m, seat);
   }
+  // He says something to all of them, wherever they are (src/ui/chat.js). n: the name he goes by, or null.
+  talks(text, n = null) { const t = tidy(text); if (!t || this.me < 0 || !this.link) return; for (const o of this.others) this.link.say({ k: 'chat', t, n }, o.id); this.tell('chat', this.me, { t, n: whose(n) }); }
   // Whichever of the two games is the older one loads itself again, and comes back to the same door.
   // back: he was one of them a moment ago. His place is kept for him, and he is told where they are; while they are on their way he asks once more.
   sit({ v, at = 0, back = null }, id) {

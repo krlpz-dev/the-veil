@@ -17,10 +17,10 @@ export class Powers {
   constructor(ui) {
     this.ui = ui; this.all = []; this.key = ''; this.v = 0; this.up = 0; this.shown = 0; this.full = 0; this.rank = null; this.level = 0; this.fresh = 0;
     const el = (this.el = document.createElement('div')); el.className = 'at'; el.style.cssText = 'inset:0;pointer-events:none'; ui.root.insertBefore(el, ui.turn);
-    const row = (this.row = document.createElement('div')); row.className = 'at'; row.style.cssText = `bottom:calc(9vh + var(--b));width:${R * 2 * grid.dot}px;opacity:0`;
+    const row = (this.row = document.createElement('div')); row.className = 'at'; row.style.cssText = `width:${R * 2 * grid.dot}px;opacity:0`;
     const mark = (this.mark = document.createElement('div')); mark.className = 'at rise'; mark.style.cssText = 'top:calc(20px + var(--t));opacity:0'; mark.setAttribute('role', 'status');
     const bar = (this.bar = document.createElement('div')); bar.className = 'at gain'; bar.style.cssText = 'top:calc(28px + var(--t));opacity:0'; el.append(row, mark, bar);
-    this.sides(); ui.clock.add((dt) => { this.step(dt); });
+    this.sides(); row.style.bottom = `${this.low + ui.safe.b}px`; ui.clock.add((dt) => { this.step(dt); });
   }
   // Which side each of them is on: his cards under the thumb that draws, his level on the other side.
   sides() { const { row, mark, bar, ui: { lefty } } = this, at = (e, right, css) => { e.style.left = e.style.right = ''; e.style[right ? 'right' : 'left'] = css; }; at(row, !lefty, `calc(12px + var(--${lefty ? 'l' : 'r'}))`); at(mark, lefty, `calc(18px + var(--${lefty ? 'r' : 'l'}))`); at(bar, lefty, ''); bar.classList.toggle('other', lefty); }
@@ -73,7 +73,7 @@ export class Powers {
   // From the lowest one: css px to the left, and up. One over the other, or two by two on a phone that lies on its side.
   steps(i) { return this.ui.flat ? [(i % 2) * STEP, ((i / 2) | 0) * STEP] : [0, i * STEP]; }
   // Where the middle of one is, in css px.
-  spot(i) { const { ui } = this, r = R * grid.dot, [a, b] = this.steps(i); return { x: ui.hand(ui.vw - ui.far - 12 - r - a), y: ui.vh - ui.safe.b - ui.vh * 0.09 - r - b }; }
+  spot(i) { const { ui } = this, r = R * grid.dot, [a, b] = this.steps(i); return { x: ui.hand(ui.vw - ui.far - 12 - r - a), y: ui.vh - ui.safe.b - this.low - r - b }; }
 
   touch(x, y) {
     const { ui } = this, { who } = ui, g = who?.growth; if (!this.here) return false;
@@ -81,5 +81,7 @@ export class Powers {
     for (const p of this.all) { const s = this.spot(p.i); if (Math.hypot(x - s.x, y - s.y) > ZONE) continue; if (who.power(p.id)) { p.flash = 1; ui.buzz(14); } else { p.no = 1; ui.buzz([6, 30, 6]); } return true; }
     return false;
   }
-  refit() { this.sides(); this.key = ''; this.row.style.width = R * 2 * grid.dot + 'px'; }
+  // How high the lowest one is. When there are several of them, the corner is for what they say (chat.js).
+  get low() { return Math.max(this.ui.vh * 0.09, this.ui.chat?.foot || 0); }
+  refit() { this.sides(); this.row.style.bottom = `${this.low + this.ui.safe.b}px`; this.key = ''; this.row.style.width = R * 2 * grid.dot + 'px'; }
 }
