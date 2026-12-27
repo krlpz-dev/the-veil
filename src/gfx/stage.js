@@ -82,8 +82,6 @@ export class Stage {
   // A picture of somebody else (bodies, weapons), kept as small as the eye allows. img is let go. again(): brings it back after a lost context.
   async painting(img, o, again) { const s = new Sheet(this.renderer, this.packer, img.width, img.height, o); await s.put(img); this.again.push(async (from) => { s.make(); await s.put(await again(from)); }); return s.texture; }
 
-  // What closes in front of him between two places of this land, once its picture is here (kit.veil).
-  veils(id) { this.post.dress(this.kit?.veils?.[id]); }
 
   // ---- a new place
   build(zone) {

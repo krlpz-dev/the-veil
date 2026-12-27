@@ -93,9 +93,9 @@ import { Tally } from './tally.js';
 import { EVERY, his, kept, lightOf, plain, setHis, setTheirs, theirs } from './kept.js';
 
 // One life: one place after the other, until he falls. Night before it and night after it, and never in between: there he only walks through the air of the country.
-const SHUT = 0.3, DAWN = 1.7, INTO = 1.05, OUT = 1.5, REST = 0.12, CLEARS = -0.8;                    // CLEARS: how much light there is when the night gives way: below zero, more than there ever was
+const SHUT = 0.3, DAWN = 1.7, INTO = 0.8, OUT = 1.0, REST = 0.08, CLEARS = -0.8;                    // CLEARS: how much light there is when the night gives way: below zero, more than there ever was
 // What one hears of the air between two places. x: from which side, the sea being on the right.
-const GOES = { gale: { dur: 3, gain: 0.11, rate: 0.55 } };                             // what one hears of it: hardly more than the air
+const GOES = { gale: { dur: 2, gain: 0.11, rate: 0.55 } };                             // what one hears of it: hardly more than the air
 const LATE = 12;                                                                // seconds he walks in the air between two places before he is led somewhere else
 const LIGHT = 0.35;                                                              // the light that is left to somebody who is raised
 // The end of a life, in seconds: when the others come apart and how long each takes, from when to when the colours go, one goes up (FAR: how small the place is then) and the ink closes, and when the line comes.
@@ -132,8 +132,8 @@ export class Run {
   setLid(v) { this.lid = v; this.ctx.stage.post.night = v; }
   *shut(d = SHUT) { const a = this.lid; yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
   *wake() { this.setLid(1); yield* tween(DAWN, (k) => this.setLid(1 - smooth(k))); }
-  // k of what closes between him and us from one place to the next: it is what stands in the land he is in. In the dark, one land has taken the place of the other.
-  air(k) { const id = this.ctx.build?.biome, { stage } = this.ctx; this.veil = k; if (k > 0) stage.veils?.(id); stage.post.air?.(BIOMES[id]?.air, k, this.turn, this.turn < 0.5 ? -1 : 1); }
+  // k of the black fog that closes over him from one place to the next. In the dark, one land has taken the place of the other.
+  air(k) { this.veil = k; this.ctx.stage.post.air?.(k, this.turn, this.turn < 0.5 ? -1 : 1); }
 
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place in the dark. Nothing is visible, nothing moves yet.
@@ -316,7 +316,7 @@ export class Run {
       let here = false; wait.then(() => { here = true; }, (e) => { console.error('[run]', e); }); const late = () => { let t = 0; return (dt) => here || (t += dt) > LATE; };
       yield late(); while (!here && !(to = sent ? null : this.meanwhile(next, from))) { to = next; yield late(); } if (here) to = next;
     }
-    this.build(to, followers); this.air(1);                           // from now on it is what stands in the next country
+    this.build(to, followers); this.air(1);
     yield REST;                                                               // the first picture of a place is the slowest: nobody sees it
     yield* this.threshold.opens();
     this.state = 'place'; this.playing = true;

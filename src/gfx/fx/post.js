@@ -6,7 +6,7 @@ import { noiseTexture } from './noise.js';
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const FRAG = /* glsl */`
 uniform sampler2D uSrc; uniform vec2 uSrcSize, uOutSize, uShift; uniform vec4 uGazeS;  // uv of the point the light looks at, radius (fraction of the height), aspect
-uniform vec4 uPass; uniform vec3 uAir; uniform sampler2D uNoise, uVeil; uniform float uWind, uSway;      // the way between two places: how far through it (0 to 2), nothing, seconds, which one of all of them | its light, its picture, which side is which, how far what stands there gives way to the wind
+uniform vec4 uPass; uniform sampler2D uNoise; uniform float uWind;                              // the way between two places: how far through it (0 to 2), nothing, seconds, which one of all of them | from which side its wind comes
 uniform vec4 uA, uB; uniform vec3 uHit; uniform float uSeed;                                      // night, hurt, flash, desat | vignette, dying, grain, how much colour has gone
 uniform vec3 uTide;                                                                             // how much of it, seconds, where in the noise
 uniform vec4 uHush;                                                                             // where it was said (uv), how far it has gone (heights of the picture), how much of it
@@ -30,37 +30,19 @@ float dark(float k, float r) {
 }
 // On the painted pixels, dot by dot: a screen of sixteen tones.
 float dots(vec2 a) { a = floor(a); vec2 b = floor(a * .5); return fract(b.x * .5 + b.y * b.y * .75) * .25 + fract(a.x * .5 + a.y * a.y * .75); }
-// He goes from one place to the next. What frames the way comes in from both sides (tools/veils.py: cut out of the paintings of the game), first some of it far off, then the same much nearer; heavy clouds close between them, from below and from above; and always, before anything has closed, the dark.
-// Nothing shines in it and nothing is small. It never stops, but it is slow: in the dark the next country has taken the place of the one before, and he passes between what stands there. uPass.x: 0 to 1 on the way in, 1 to 2 on the way out. Lengths are heights of the picture.
-// It is laid from the front to the back: nothing is read that something else hides.
-vec2 wing(vec2 p, float side, float tall, float in_, float low) {                 // one side: how it is painted, how much of it there is. in_: how far it has come in, low: where its foot is
-  vec2 q = vec2(((side < 0. ? p.x : uGazeS.w - p.x) - in_) * 2., p.y - low) / tall; if (q.x > .995) return vec2(0.);
-  return textureLod(uVeil, vec2(clamp(q.x, .004, .992) * .5 + (side * uWind < 0. ? 0. : .5), clamp(q.y, .004, .996)), 0.).rg;
-}
-float cloud(vec2 p, float s, vec2 at) { return textureLod(uVeil, p * s + at, 0.).b; }
-void lay(inout vec3 s, inout float left, float v, float a) { s += uAir * (v * a * left); left *= 1. - a; }
+// He goes from one place to the next: a black fog, the same in every country. Great masses of it, with hardly anything small in them, come in from the edges, close over him last, and open round him first. It drifts the same way from one end to the other, and it is black before the place has changed.
+// uPass.x: 0 to 1 on the way in, 1 to 2 on the way out. Lengths are heights of the picture, longer ones when it is lying: the masses stay great.
 vec3 through(vec3 c) {
-  float go = uPass.x, k = 1. - abs(go - 1.), on = go - 1., wide = uGazeS.w, o = uPass.w * 7., z = uPass.z; vec2 g = floor(vUv * uSrcSize), p = (g + .5) / uSrcSize * vec2(wide, 1.), mid = vec2(wide, 1.) * .5;
-  float x = abs(p.x / wide - .5) * 2., y = abs(p.y - .5) * 2., r2 = x * x + y * y, dark = smoothstep(.62, 1., k + .06 * (r2 - .5) * smoothstep(.3, .8, k)); if (dark >= .995) return vec3(0.);      // the dark, always
-  float tall = max(1.12, wide * .92), near = smoothstep(.06, .90, k), far = smoothstep(-.12, .66, k), left = 1., a, edge, lies; vec3 s = vec3(0.);
-  // what lies lowest goes over their feet
-  edge = p.y * 1.15 - .275; lies = near - .26; if (lies > edge) { edge += cloud(p, .41, vec2(o * .71 - z * .012, o * .53)) * .55; a = smoothstep(0., .09, lies - edge); if (a > 0.) lay(s, left, .05 + .48 * cloud(p, .6, vec2(o * .13 + z * .009, o * .37 - on * .06)), a); }
-  // near, and nearly black
-  if (left > .01) {
-    vec2 q = (p - mid) / (1. + .22 * on) + mid, w; float lean = uSway * sin(z * .55 + o) * p.y * p.y, in_ = -tall * .62 * (1. - near) + .03, there = smoothstep(0., .12, k);
-    w = wing(q + vec2(lean, 0.), -1., tall * 1.22, in_, -.08); lay(s, left, .05 + 1.35 * w.x, w.y * there); w = wing(q + vec2(lean * .7, 0.), 1., tall * 1.22, in_, -.08); lay(s, left, .05 + 1.10 * w.x, w.y * there);
-  }
-  // the clouds between: great masses with an edge, one behind the other
-  if (left > .01) {
-    edge = 1. - y - .375; lies = 1.42 * smoothstep(.12, .95, k) - .32; if (lies > edge) { edge += cloud(p, .33, vec2(o * .31 + z * .006, o * .17)) * .75; a = smoothstep(0., .07, lies - edge); if (a > 0.) { float t = cloud(p, .52, vec2(o * .47 - z * .010, o * .23 + on * .05)); lay(s, left, (.16 + .74 * t * t) * (.60 + .40 * smoothstep(0., .5, lies - edge)), a); } }
-  }
-  // far off, and pale: the air stands before it
-  if (left > .01) {
-    vec2 q = (p - mid) / (1. + .07 * on) + mid, w; float in_ = -tall * .42 * (1. - far) - .02, there = smoothstep(0., .16, k) * .96;
-    w = wing(q, 1., tall * .80, in_, -.02); lay(s, left, .36 + .72 * w.x, w.y * there); w = wing(q, -1., tall * .80, in_, -.02); lay(s, left, .36 + .72 * w.x, w.y * there);
-  }
-  c *= 1. - .86 * smoothstep(0., 1., k * 1.9 - .50 + .45 * (r2 - .6) * smoothstep(0., .3, k));                       // and the light of the place goes first of all, from the edges in
-  return max(floor((s + c * left) * (1. - dark) * 160. + dots(g)) / 160., 0.);
+  float k = 1. - abs(uPass.x - 1.); if (k > .985) return vec3(0.);
+  vec2 g = floor(vUv * uSrcSize), wide = vec2(uGazeS.w, 1.) / max(1., uGazeS.w * .8), p = (g + .5) / uSrcSize * wide, way = vec2(uWind * .10, .035) * uPass.x, o = vec2(uPass.w * 7., uPass.w * 3.);
+  vec2 bend = textureLod(uNoise, p * .31 + o.yx - way * .3, 0.).rg - .5;                                         // one mass rolls over the other
+  float big = textureLod(uNoise, p * vec2(.40, .52) + o - way + bend * .22, 0.).r, far = textureLod(uNoise, p * vec2(.62, .85) - o - way * 1.9 - bend * .28, 0.).r;
+  vec2 d = (p / wide - uGazeS.xy) * vec2(1.5, 1.25);
+  float in_ = min(length(d), 1.) * .42 + (big - .5) * .95 + (far - .5) * .32, e = mix(.74, -.86, k), a = smoothstep(e, e + .26, in_);
+  float lit = (.15 + .85 * smoothstep(.25, .75, far)) * (1. - .55 * smoothstep(.10, .60, in_ - e)) * (1. - smoothstep(.50, .95, k));      // a little of the night lies on the edge of it, less and less, and then nothing
+  vec3 fog = floor(vec3(.125, .140, .144) * lit * 42. + dots(g)) / 42.;
+  a = floor(a * smoothstep(0., .18, k) * 4. + dots(g)) / 4.;                                                                                // dot by dot, as everything that is dark in this game
+  return mix(c * (1. - .55 * smoothstep(0., .7, k)), fog, min(a, 1.)) * (1. - smoothstep(.86, .99, k));
 }
 // What comes from behind him lights nothing and has no edge: it moves what it has not reached yet. p: heights of the picture, from the bottom left. More than 0: inside.
 float tide(vec2 p) {
@@ -134,7 +116,7 @@ const GAPE = 0.021, HEAVE = 0.85;               // heights of the picture: half 
 export class Post {
   constructor(stage) {
     this.stage = stage; this.went = 0; this.night = 0; this.hurt = 0; this.desat = 0; this.vignette = 1; this.dying = 0; this.grain = 0.035; this.flashN = 0; this.quiet = 0; this.beat = 0; this.wait = null; this.drain = 0; this.lost = 0; this.tide = 0; this.swell = 0; this.torn = null; this.room = 0; this.grey = 0; this.ink = 0;      // torn: { x, y, z, ux, uz, len, open, run } of game/works.js
-    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uRoom: { value: 0 }, uEnd: { value: new Vector2() }, uPass: { value: new Vector4() }, uAir: { value: new Vector3() }, uNoise: { value: noiseTexture() }, uVeil: { value: noiseTexture() }, uWind: { value: 1 }, uSway: { value: 0 }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uHeave: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
+    this.uniforms = { uSrc: { value: null }, uSrcSize: { value: new Vector2(540, 1170) }, uOutSize: { value: new Vector2(1080, 2340) }, uShift: { value: new Vector2() }, uGazeS: { value: new Vector4(0.5, 0.5, 0.3, 0.46) }, uA: { value: new Vector4() }, uB: { value: new Vector4() }, uSeed: { value: 0 }, uRoom: { value: 0 }, uEnd: { value: new Vector2() }, uPass: { value: new Vector4() }, uNoise: { value: noiseTexture() }, uWind: { value: 1 }, uTide: { value: new Vector3() }, uHush: { value: new Vector4() }, uHeave: { value: new Vector4() }, uLost: { value: 0 }, uRip: { value: new Vector4() }, uTorn: { value: new Vector3() }, uHit: { value: new Vector3(0.5, 0.5, 0.1) } };
     this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.uniforms, depthTest: false, depthWrite: false, blending: NoBlending });
     this.scene = new Scene(); this.cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const m = new Mesh(new PlaneGeometry(2, 2), this.material); m.frustumCulled = false; this.scene.add(m);
     this.v = new Vector3(); this.size = new Vector2();
@@ -145,10 +127,8 @@ export class Post {
   heaves(x, z) { this.heave = { x, z, t: 0 }; }
   // Two beats of a heart that missed one.
   hit(amount = 0.5) { this.beat = 0.0001; this.beatK = clamp(0.45 + amount * 0.8); }
-  // The way out of a country (data/biomes.js), k of it. turn: which one of all of them, wind: from which side.
-  air(a, k, turn = 0, wind = 1) { const U = this.uniforms, p = U.uPass.value, out = k < this.went; this.went = k; p.x = clamp(k); if (out && p.x > 0) p.x = 2 - p.x; if (!a) return; p.w = turn; U.uWind.value = wind; U.uSway.value = a.sway || 0; U.uAir.value.fromArray(a.color); }
-  // The picture of what stands there.
-  dress(veil) { if (veil) this.uniforms.uVeil.value = veil; }
+  // The fog between two places, k of it. turn: which one of all of them, wind: from which side.
+  air(k, turn = 0, wind = 1) { const U = this.uniforms, p = U.uPass.value, out = k < this.went; this.went = k; p.x = clamp(k); if (out && p.x > 0) p.x = 2 - p.x; p.w = turn; U.uWind.value = wind; }
   render(renderer, src, dt = 0.016, time = 0, real = Math.max(dt, 1 / 60)) {
     const U = this.uniforms, s = this.stage, w = s?.gaze;
     let hurt = this.hurt; this.quiet -= real;

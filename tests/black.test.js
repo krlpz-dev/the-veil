@@ -10,7 +10,7 @@ const known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.ma
 const wait = async (g, s, until = () => false) => { let t = 0; while (t < s && !until()) { g.frame(1 / 60); t += 1 / 60; await null; } return t; };
 const quiet = async (f) => { const was = console.error, said = []; console.error = (...a) => said.push(a); try { await f(); } finally { console.error = was; } return said; };
 async function there(real = {}) {
-  const g = makeGame({ meta: known, real }); g.ctx.stage.post.air = (a, k) => { g.seen = k; };
+  const g = makeGame({ meta: known, real }); g.ctx.stage.post.air = (k) => { g.seen = k; };
   await g.run.prepare({ seed: 5, step: 3, kind: 'silence', biome: 'ruines', weapon: 'epee' }); g.run.open(); g.god = true; g.run.eyeDone = true; await wait(g, 5, () => g.run.playing && !g.ctx.hero.auto && !g.run.co.busy); return g;
 }
 
