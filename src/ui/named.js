@@ -6,6 +6,8 @@ import { Say } from './say.js';
 const GORE = Uint32Array.of(0, 0xff0c0a3c, 0xff14107c, 0xff1c18b4);               // paper, then dried, then fresh (abgr)
 const COMES = 1.3, COOLS = 1.1, LATE = 1.55, INKS = 0.65, SIZE = 72, GLOW = 15;       // seconds: the name is written, it goes cold, then the line begins, and is there; css px: the letters, the glow round them
 export const NAMED = LATE + INKS;                                                 // until all of it can be read
+// What is written of each of them: his name, and the line under it. The one who writes has signed his, and it is only said once, at the very end (run.js, victory).
+export const called = ({ BOOK, BOSSES, LEAVES }, who) => (who === 'malthaus' ? [LEAVES.sign, BOOK.people.malthaus.name] : BOSSES[who] ? [BOOK.foes[who].name, BOSSES[who]] : null);
 const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 export class Named {

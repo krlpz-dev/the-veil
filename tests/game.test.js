@@ -18,7 +18,7 @@ import { makeRng } from '../src/core/rng.js';
 import { Lines } from '../src/game/lines.js';
 import { planRun, generateZone } from '../src/world/generate.js';
 import { ENDS, QUESTS } from '../src/data/quests.js';
-import { SIGHTS, DEEPER, ENDING, DEATH } from '../src/data/texts.js';
+import { SIGHTS, DEEPER, ENDING, DEATH, LEAVES, BOOK } from '../src/data/texts.js';
 import { SKINS } from '../src/data/dungeons.js';
 import { PLACES } from '../src/data/seldom.js';
 import { SCENES } from '../src/world/scenes.js';
@@ -307,7 +307,7 @@ test('the end: Malthaus gets up, and the shadow takes whoever has come that far'
   await play(g, bot, { max: 25, until: () => g.ctx.director.engaged > 0 }); for (const e of g.ctx.enemies) e.hp = 0.05; await play(g, bot, { max: 60, until: () => g.run.state === 'over' });
   assert.equal(g.ctx.meta.victories, 1, 'it is written down at once, whoever leaves in the middle has got there'); assert.ok(shelf.n > 0, 'and there is nothing to come back to');
   await play(g, bot, { max: 60, until: () => g.run.state === 'place' && g.run.step === 1 }); assert.equal(g.run.step, 1, 'back to the beginning, not to ' + g.run.state);
-  const at = (l) => ui.log.findIndex((q) => q.startsWith(l)); assert.ok(at('vision:malthaus') >= 0); assert.ok(at(ENDING.gone) > at('vision:malthaus')); assert.ok(at('title') > at(ENDING.gone)); assert.ok(!ui.log.includes('ending'));
+  const at = (l) => ui.log.findIndex((q) => q.startsWith(l)); assert.ok(at('vision:malthaus') >= 0); const who = `names:${LEAVES.sign}/${BOOK.people.malthaus.name}`; assert.ok(at(who) >= 0 && at(who) < at('vision:malthaus'), 'he is named while he gets up'); assert.equal(ui.log.filter((l) => l === who).length, 1); assert.ok(at(ENDING.gone) > at('vision:malthaus')); assert.ok(at('title') > at(ENDING.gone)); assert.ok(!ui.log.includes('ending'));
   assert.equal(g.ctx.meta.victories, 1); assert.equal(g.ctx.meta.depth, 1); assert.ok(ui.log.includes(DEEPER[0]), 'the first words of a deeper night'); assert.equal(stage.lights.dark, 0); assert.ok(g.ctx.hero.body.mesh?.visible !== false); g.dispose();
 });
 

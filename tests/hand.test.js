@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeGame, play, Bot } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { LEAVES } from '../src/data/leaves.js';
-import { ENDING } from '../src/data/texts.js';
+import { ENDING, LEAVES as LEAF } from '../src/data/texts.js';
 import { SEG } from '../src/anim/skeleton.js';
 
 const known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
@@ -20,7 +20,7 @@ test('whoever has not read them all, or has never been there, finds the end he k
 
 test('nobody has to: after a while he gets up, and it ends as it always has', async () => {
   const { g, ui } = await ends(LEAVES.length); await play(g, null, { max: 20, until: () => g.run.scribe.open }); assert.ok(g.run.scribe.open && said(ui, ENDING.writes));
-  await play(g, null, { max: 140, until: () => g.run.state === 'place' && g.run.step === 1 }); assert.ok(said(ui, 'vision:malthaus') && !said(ui, 'vision:tranche')); assert.equal(g.ctx.meta.depth, 1); g.dispose();
+  await play(g, null, { max: 140, until: () => g.run.state === 'place' && g.run.step === 1 }); assert.ok(said(ui, 'vision:malthaus') && !said(ui, 'vision:tranche')); assert.equal(g.ctx.meta.depth, 1); assert.ok(said(ui, 'called:malthaus') && !said(ui, `names:${LEAF.sign}`), 'his name is over the painting, and only there'); g.dispose();
 });
 
 test('his hand is cut off: he lifts his head, and the night is no deeper than it was', async () => {

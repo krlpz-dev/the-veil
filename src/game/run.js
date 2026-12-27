@@ -3,7 +3,7 @@ import { makeRng, hash } from '../core/rng.js';
 import { clamp, lerp, smooth, easeIn } from '../core/mathx.js';
 import { BIOMES, LANDS } from '../data/biomes.js';
 import { GEAR, ON, somebody, somebodyElse } from '../data/wear.js';
-import { DEATH, REMAINS, ENDING, PARTY } from '../data/texts.js';
+import { DEATH, REMAINS, ENDING, PARTY, LEAVES, BOOK } from '../data/texts.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
 import { Marks } from './marks.js';
@@ -492,11 +492,11 @@ export class Run {
     this.look(noble.x, noble.z, 0.6, 1.12);
     yield 2.6;
     if (hero.phase !== 'free') yield (dt) => hero.phase === 'free' || (hero.safe -= dt) < 1e9 - 2;
-    if (free) { this.look(at.x, at.z, 1, 1.3); yield 1.8; yield ui.vision({ art: 'ecrit', pace: 'look' }); ui.whisper(ENDING.writes, { dur: 3.6 }); yield 1.6; this.look(null); if (yield* this.scribe.waits()) { yield* this.stopped(at); return; } }
+    if (free) { this.look(at.x, at.z, 1, 1.3); yield 1.8; yield ui.vision({ art: 'ecrit', boss: 'malthaus' }); ui.whisper(ENDING.writes, { dur: 3.6 }); yield 1.6; this.look(null); if (yield* this.scribe.waits()) { yield* this.stopped(at); return; } }
     this.hold(); ui.whisper(null); hero.gaze = Math.atan2(at.x - hero.x, at.z - hero.z); ui.close?.();
     this.look(at.x, at.z, 1, 1.45); yield 1.3;
     this.scribe.stops(); yield 1.1;
-    this.scribe.rises(); audio.play('page_touch', { gain: 0.5, rate: 0.7 }); yield 3.4;
+    this.scribe.rises(); audio.play('page_touch', { gain: 0.5, rate: 0.7 }); if (!free) ui.announce(LEAVES.sign, BOOK.people.malthaus.name, { low: 0.7 }); yield free ? 3.4 : 4.2;          // who he was: said once, over his painting or while he gets up
     // the warm light goes out behind him, and the black comes up to his hand
     const all = [hero, ...(ctx.net?.there || []).filter((a) => a.alive && a.body)], w = this.scribe.calls(all.map((a) => a.body)); audio.play('light_out', { gain: 0.9, rate: 0.7 }); audio.play('void_open', { gain: 1, rate: 0.8 }); audio.loop('void_pulse', { gain: 0.9, fade: 2 }); stage.cam.shake(0.05, 3);
     this.co.run(dark(0.5, 2.6)); yield* tween(3, (k) => { w.call = k; }); yield 0.35;

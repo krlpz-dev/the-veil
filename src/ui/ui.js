@@ -222,8 +222,8 @@ export class UI {
   }
 
   // Who has just stood up in front of him: a name in the middle of the screen, and what is known of him under it. Nothing stops for it, and nothing can be pressed there.
-  announce(name, line, { dur = 1.1 } = {}) {
-    this.whisper(null); const it = new Named(this, name, line), me = (this.herald = it), gone = 0.8; this.root.insertBefore(it.el, this.turn);
+  announce(name, line, { dur = 1.1, low = 0 } = {}) {
+    this.whisper(null); const it = new Named(this, name, line, { low }), me = (this.herald = it), gone = 0.8; this.root.insertBefore(it.el, this.turn);
     me.stop = this.clock.add((dt, t) => {
       if (this.herald !== me) return false; if (t < NAMED + dur) { it.at(t); return; }
       const k = (t - NAMED - dur) / gone; if (k >= 1) { this.rests(); return false; } it.goes(k);
