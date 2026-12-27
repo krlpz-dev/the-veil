@@ -1,4 +1,4 @@
-// Somebody one has been: how he fought is remembered, he waits where he fell, and whoever puts him down takes back all he had.
+// Somebody one has been: how he fought is remembered, he waits where he fell, and whoever puts him down takes back one thing he had.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allChars, field, makeGame } from './harness.js';
@@ -6,7 +6,7 @@ import { HINT_KEYS, cleanMeta } from '../src/game/meta.js';
 import { bequeath } from '../src/game/keep.js';
 import { Manner, cleanManner } from '../src/game/manner.js';
 import { habits } from '../src/game/ai/precedent.js';
-import { PLACES, thing } from '../src/game/things.js';
+import { PLACES, keepsake, thing } from '../src/game/things.js';
 import { FORMER } from '../src/data/texts.js';
 import { BARE, former } from '../src/data/wear.js';
 import { WAY, WEAPONS, armOf } from '../src/data/weapons.js';
@@ -82,18 +82,22 @@ test('his steel is where your blow comes when yours used to be, never in front o
   e.act = null; assert.ok(e.parry(0.4, 0.3)); e.act.t = 0.5; assert.ok(!e.meets(by, c, { clip: 'light1' }), 'too late'); g.dispose();
 });
 
-test('all that he had comes back, once, and it is not on him any more', async () => {
-  const { g, h, e } = meet({ d: 1.4, o: { second: 'hache' } }), { things, ui } = g.ctx; g.ctx.meta = { ...g.ctx.meta, last: { step: 3 } }; g.run.node.precedent = { on: ['epee', 'hache', 'coat', 'boots', 'hood', 'dent', 'bague'], bag: ['flask', 'mantle'], coins: 12 }; g.run.marks.hoard({ x: e.x, z: e.z, yaw: 0 }); things.accept(thing('dent'));
-  await run(g, 0.2); const had = things.list().length; falls(e); g.run.putDown(e); assert.equal(g.ctx.meta.last, null, 'nobody meets him twice'); const [body, bag] = g.run.marks.list.slice(-2); assert.deepEqual([body.kind, bag.kind], ['body', 'chest']); await run(g, 1.5); assert.ok(!body.done && !ui.log.some((l) => l.startsWith?.('take')), 'not before he lies still');
-  for (const m of [body, bag]) { h.place(m.x + 5, m.z, 0); await run(g, 1.5); h.place(m.x + 0.4, m.z + 0.3, 0); await run(g, 9, () => !m.done); assert.ok(m.done, m.kind); await run(g, 0.6); assert.ok(g.run.playing && g.paused === 0); }
-  for (const id of ['epee', 'hache', 'coat', 'boots', 'hood', 'dent', 'bague', 'flask', 'mantle']) assert.ok(things.has(id), id); assert.equal(things.list().filter((t) => (t.id || t) === 'dent').length, 1, 'never twice'); assert.equal(things.coins, 12); assert.ok(things.list().length > had);
-  assert.deepEqual([e.look.top, e.look.legs, e.look.cape], [BARE.top, BARE.legs, BARE.cape]); assert.ok(!e.body.second && !e.body.loose.some((l) => l.weapon && l.mesh?.visible)); assert.deepEqual([h.look.top, h.look.legs, h.look.cape], ['coat', 'boots', 'hood'], 'he puts on what is better'); assert.ok(e.look.flayed); g.dispose();
+test('one thing of his comes back, never two, and it is not on him any more', async () => {
+  const had = { on: ['epee', 'coat', 'shirt', 'dent'], bag: ['bandage', 'mantle'], coins: 12, n: 4 }, seen = {}; for (let t = 1; t <= 400; t++) { const o = keepsake({ ...had, t: 1.7e12 + t * 7919 }), l = [...o.on, ...o.bag]; assert.equal(l.length, 1); assert.equal(o.coins, 0); assert.deepEqual(keepsake({ ...had, t: 1.7e12 + t * 7919 }), o, 'the same on every phone'); seen[l[0]] = (seen[l[0]] || 0) + 1; }
+  assert.deepEqual(Object.keys(seen).sort(), ['coat', 'dent', 'epee', 'mantle']); assert.ok(Object.values(seen).every((n) => n > 60), JSON.stringify(seen)); assert.deepEqual(keepsake({ on: ['shirt'], bag: ['bandage'] }).bag, ['bandage'], 'better than nothing'); assert.deepEqual(keepsake({ on: ['epee'], bag: ['mantle'] }, (id) => id === 'epee').bag, ['mantle'], 'not what he has already'); assert.deepEqual([keepsake({}).on, keepsake({}).bag], [[], []]);
+  const all = { on: ['epee', 'hache', 'coat', 'boots', 'hood', 'dent', 'bague'], bag: ['flask', 'mantle'], coins: 12, n: 2 }, when = (f) => { for (let t = 1; ; t++) if (f(keepsake({ ...all, t }, (id) => id === 'epee'))) return t; };
+  for (const [t, id] of [[when((o) => o.on[0] === 'coat'), 'coat'], [when((o) => o.on[0] === 'hache'), 'hache'], [when((o) => o.bag[0]), 'mantle']]) {
+    const { g, h, e } = meet({ d: 1.4, o: { second: 'hache' } }), { things } = g.ctx; g.ctx.meta = { ...g.ctx.meta, last: { step: 3, n: all.n } }; g.run.node.precedent = { ...all, t }; g.run.marks.hoard({ x: e.x, z: e.z, yaw: 0 });
+    await run(g, 0.2); const own = [...all.on, ...all.bag].filter((q) => things.has(q)), coins = things.coins; falls(e); g.run.putDown(e); assert.equal(g.ctx.meta.last, null, 'nobody meets him twice'); const m = g.run.marks.list.filter((q) => q.uid === 'him' || q.uid === 'his bag').find((q) => q.items.length); assert.equal(m.kind, id === 'mantle' ? 'chest' : 'body');
+    await run(g, 1.5); h.place(m.x + 5, m.z, 0); await run(g, 1.5); h.place(m.x + 0.4, m.z + 0.3, 0); await run(g, 9, () => !m.done); assert.ok(m.done, id); await run(g, 3, () => !g.run.playing); assert.ok(g.run.playing && g.paused === 0, id);
+    assert.ok(things.has(id), id); for (const no of [...all.on, ...all.bag]) if (no !== id && !own.includes(no)) assert.ok(!things.has(no), `${id}, and ${no} too`); assert.equal(things.coins, coins); assert.equal(e.look.top, id === 'coat' ? BARE.top : 'coat'); g.dispose();
+  }
 });
 
 test('the cape he had put in the black is still black when it is yours again, and it goes in the bag', async () => {
   const { g, h, e } = meet({ d: 1.4 }), { things } = g.ctx; things.accept(thing('cloak')); things.at.cape.black = true; things.act(); assert.ok(h.look.black);
   const last = cleanMeta({ v: 1, last: { step: 3, ...JSON.parse(JSON.stringify(bequeath(g.ctx))) } }).last; assert.deepEqual(last.black, ['cloak']); assert.ok(last.look.black, 'one knows him by it'); assert.deepEqual(cleanMeta({ v: 1, last: { ...last, black: ['epee', 'cloak', 7] } }).last.black, ['cloak'], 'only a cape can be');
-  things.lose(things.at.cape); things.act(); assert.ok(!h.look.black && !h.look.cape); g.ctx.meta = { ...g.ctx.meta, last: { step: 3 } }; g.run.node.precedent = last; await run(g, 0.2); falls(e); g.run.putDown(e); await run(g, 1.5);
+  things.lose(things.at.cape); things.act(); assert.ok(!h.look.black && !h.look.cape); g.ctx.meta = { ...g.ctx.meta, last: { step: 3 } }; g.run.node.precedent = { ...last, on: ['cloak'], bag: [] }; await run(g, 0.2); falls(e); g.run.putDown(e); await run(g, 1.5);
   const [body] = g.run.marks.list.slice(-1); h.place(body.x + 5, body.z, 0); await run(g, 1.5); h.place(body.x + 0.4, body.z + 0.3, 0); await run(g, 9, () => !body.done); assert.ok(things.has('cloak')); const at = PLACES.find((p) => things.get(p)?.id === 'cloak'); assert.match(at, /^bag/); assert.ok(things.get(at).black); assert.ok(!things.black && !h.look.cape, 'he has it on when he wants to'); g.dispose();
 });
 

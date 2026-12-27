@@ -67,6 +67,7 @@ import { Meets } from './meets.js';
 import { Boons } from './boons.js';
 import { Tomb } from './tomb.js';
 import { Hound } from './hound.js';
+import { keepsake } from './things.js';
 import { bodies } from './bodies.js';
 import { Leaves } from './leaves.js';
 import { Graces, offers } from './graces.js';
@@ -382,10 +383,11 @@ export class Run {
   guards(e) { return this.node?.kind === 'boss' && (e.type === 'noble' || e.type === 'gardienne'); }
   over(noble) { if (this.ctx.enemies.some((e) => e.alive && this.guards(e))) return; if (this.fallen) this.raised(LIGHT); if (this.state === 'place' && !this.ctx.build.exits.length) this.script(this.victory(noble)); }
 
-  // Somebody one has been. Everything he had is there to be taken back, and nobody will meet him any more. One that was only your reflection, the black takes back.
+  // Somebody one has been. One thing of his is there to be taken back (keepsake), and nobody will meet him any more. One that was only your reflection, the black takes back.
   putDown(t) {
     if (t.spawn.own) { this.g.juice.swallow(t); return; } const p = this.node.precedent;
-    if (!this.shared || this.shared.own) this.g.remember(this.ctx.kit.meta.forgetLast, p?.n); if (p) this.ctx.bus.emit('deed', { of: 'heir', id: p.t }); this.marks.spoils(t, p || { on: [t.spawn.weapon, ...ON.map((k) => t.look?.[k])].filter((id) => id && GEAR[id]?.worth !== 0), black: t.look?.black ? [t.look.cape] : [] });
+    if (!this.shared || this.shared.own) this.g.remember(this.ctx.kit.meta.forgetLast, p?.n); if (p) this.ctx.bus.emit('deed', { of: 'heir', id: p.t }); const one = p && keepsake(p, this.shared ? null : (id) => this.ctx.things.has(id)); if (one && !one.bag.length) this.marks.unseats();
+    this.marks.spoils(t, one || { on: [t.spawn.weapon, ...ON.map((k) => t.look?.[k])].filter((id) => id && GEAR[id]?.worth !== 0), black: t.look?.black ? [t.look.cape] : [] });
   }
 
   // ---- the black page --------------------------------------------------------------------------------------------------

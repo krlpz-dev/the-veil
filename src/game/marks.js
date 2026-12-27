@@ -120,6 +120,8 @@ export class Marks {
   }
   // The bag of somebody one has been: he sits on it.
   hoard({ x, z, yaw }) { const s = Math.sin(yaw), c = Math.cos(yaw), at = { x: x - s * 0.5 + c * 0.2, z: z - c * 0.5 - s * 0.2 }; this.seat = { ...at, flip: c < 0, sprite: this.ctx.stage.sprite?.('bag', at.x, at.z, { flip: c < 0 }) || null }; }
+  // There was nothing in it: it goes away with him.
+  unseats() { const s = this.seat?.sprite; this.seat = null; if (s) this.ctx.stage.sprites?.fade?.(s, 0, 0.9); }
   // He is down. What he had on him comes off him piece by piece, what he had put aside is where he sat. on, bag: ids. Nobody gives twice what one has already.
   spoils(e, { on = [], bag = [], coins = 0, left = {}, black = [], made: how = {} }) {
     const m = this.add('body', e), all = (l) => l.map((id) => again(id, { left, black, made: how })).filter(Boolean), arms = (l) => [...l.filter((t) => t.kind === 'weapon'), ...l.filter((t) => t.kind !== 'weapon')]; m.items = arms(all(on)); m.him = e; m.body = e.body; m.after = STILL; m.uid = 'him'; this.searched.add(e); this.hears(m);

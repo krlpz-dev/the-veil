@@ -5,6 +5,7 @@ import { BARE, COVERS, GEAR, ON } from '../data/wear.js';
 import { BREWS, ITEMS, LAID, PIECES, TRINKETS, VESSELS } from '../data/items.js';
 import { BONES, SPELLS } from '../data/spells.js';
 import { voidOf } from '../data/taint.js';
+import { hash, makeRng } from '../core/rng.js';
 import { inherit } from './keep.js';
 
 // What he carries. There is little room.
@@ -42,6 +43,11 @@ export const thing = (id, left, make) => { const kind = kindOf(id); return kind 
 export const named = (t) => (t.make ? `${t.id}:${t.make}` : t.id);
 // The same, as somebody one has been has left it (keep.js).
 export const again = (name, { left = {}, black = [], made = {} } = {}) => { const [id, make] = name.split(':'), t = thing(id, left[id], +make || made[id]); return t && black.includes(id) ? { ...t, black: true } : t; };
+// Of all that somebody one has been had, the one thing he still has when he is put down: always the same for the same body, on every phone. Something to hold or to wear rather than a bandage; his shirt is not a thing. No coins: nothing heaps up from one life to the next. has(id): what he has again already, when he is alone, would be nothing to him.
+export function keepsake(b, has = null) {
+  const from = (l, where) => (l || []).filter((id) => kindOf(id) && GEAR[id]?.worth !== 0 && !has?.(id)).map((id) => ({ id, where })), all = [...from(b.on, 'on'), ...from(b.bag, 'bag')], good = all.filter((q) => ['weapon', 'wear', 'relic'].includes(kindOf(q.id))), l = good.length ? good : all;
+  const one = l.length ? makeRng(hash((b.t || 0) >>> 0, b.n || 0, 409)).pick(l) : null; return { ...b, on: one?.where === 'on' ? [one.id] : [], bag: one?.where === 'bag' ? [one.id] : [], coins: 0 };
+}
 export const weightOf = (t) => { const k = KINDS[t.kind]; return k.weight(k.all[t.id]); };
 export const fits = (t) => { const k = KINDS[t.kind]; return k.fits(k.all[t.id]); };
 

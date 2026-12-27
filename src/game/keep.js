@@ -6,7 +6,7 @@ export function inherit() {
   return { weapon: null, wear: {}, worn: {}, bag: [], coins: 0, level: 0, skills: {}, cards: {} };
 }
 
-// The dead man himself stays in the world, on what he had: his clothes, his weapon and his way of using it. Whoever puts him down takes it all back.
+// The dead man himself stays in the world, on what he had: his clothes, his weapon and his way of using it. Whoever puts him down takes one thing back, no more (keepsake, things.js); only a grave he has paid for gives it all (tomb.js).
 //   on, bag   ids of things: what he had on him, what was in his bag        left   { id: n }, of those that do not last        made   { id: 1..3 }, how well his weapons are made        black   ids of those that have been in a breach        manner   how he fought (manner.js)
 export function bequeath({ things, hero }) {
   const ids = (l) => l.map((t) => t.id), left = Object.fromEntries([...things.onHim, ...things.inBag].filter((t) => t.left > 0).map((t) => [t.id, t.left]));

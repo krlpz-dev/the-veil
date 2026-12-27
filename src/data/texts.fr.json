@@ -6708,7 +6708,7 @@
       },
       "precedent": {
         "name": "Revenant Déchu",
-        "line": "Votre ancien corps. Il porte ce que vous aviez en mourant et se bat comme vous."
+        "line": "Votre ancien corps. Il se bat comme vous, et vous ne lui reprenez qu’un seul objet."
       },
       "dueliste": {
         "name": "La duelliste",
