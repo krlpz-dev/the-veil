@@ -18,7 +18,7 @@ export const DEEDS = {
   cast: 0.4,
 };
 export const need = (n) => 1 + 0.5 * n;                // for the rank that comes after n others
-export const bar = (level) => 6.5 + 3.2 * level;       // for the level that comes after this one. The first evening is level 0
+export const bar = (level) => 9 + 5.5 * level;       // for the level that comes after this one. The first evening is level 0
 
 // What one rank changes: a little. They come slowly, so each of them can be felt.
 export const RANK = { force: 0.045, dmg: 0.035, skill: 0.045, window: 0.03, aside: 0.03, lungs: 0.045, back: 0.045, bite: 0.035, seen: 0.045, power: 0.06 };

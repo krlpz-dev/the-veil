@@ -9,7 +9,7 @@ import { HINT_KEYS } from '../src/game/meta.js';
 
 const [, , skill = 'decent', lives = 40, seed = 1] = process.argv, budget = +(process.env.SEC || 60) * 1000;
 const dirs = [fileURLToPath(new URL('../public/assets/chars/', import.meta.url)), process.env.CHARS2 && process.env.CHARS2.replace(/\/?$/, '/')].filter(Boolean);
-const S = { step: {}, blow: {}, fights: {}, bites: {}, hits: 0, truths: 0, sever: 0, dur: [], wins: 0, perfect: 0, dodges: 0, guards: 0, parries: 0, gasps: 0, miss: 0, swings: 0, time: {}, seen: {}, notch: {}, scars: 0, cards: {}, levels: 0, at: 0, first: [], weight: 0, spare: 0, learnt: [] };
+const S = { step: {}, blow: {}, fights: {}, bites: {}, hits: 0, truths: 0, sever: 0, dur: [], wins: 0, perfect: 0, dodges: 0, guards: 0, parries: 0, gasps: 0, miss: 0, swings: 0, time: {}, seen: {}, notch: {}, scars: 0, cards: {}, levels: 0, at: 0, first: [], weight: 0, spare: 0, learnt: [], far: [] };
 const inc = (o, k, v = 1) => { o[k] = (o[k] || 0) + v; }, first = new Map();
 let g = null, last = null;
 bus.on('notice', (e) => { if (!first.has(e.who)) first.set(e.who, { t: g.ctx.time, n: 0 }); });
@@ -43,11 +43,12 @@ while (n < +lives && performance.now() - t0 < budget) {
     break;
   }
   if (g.ctx.meta.victories > wins) S.wins++;
-  S.dur.push(g.time - at); S.learnt.push(S.life || 0); S.life = 0; S.at = 0; n++; g.ctx.meta = { ...g.ctx.meta, depth: +(process.env.DEPTH || 0) };
+  S.dur.push(g.time - at); S.far.push([g.run.node?.place || 1, g.run.graces.slain.slice(), g.ctx.meta.victories > wins]); S.learnt.push(S.life || 0); S.life = 0; S.at = 0; n++; g.ctx.meta = { ...g.ctx.meta, depth: +(process.env.DEPTH || 0) };
 }
 S.dur.sort((a, b) => a - b);
 const pc = (a, b) => Math.round((100 * a) / Math.max(b, 1)) + '%';
 console.log(`${skill}: ${n} lives, ${S.wins} reach the end (${pc(S.wins, n)}); a life lasts ${S.dur[n >> 1]?.toFixed(0)} s (${S.dur[0]?.toFixed(0)} to ${S.dur[n - 1]?.toFixed(0)}); computed in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+if (process.env.FAR) console.log('FAR', JSON.stringify(S.far));
 console.log('  dies in place', JSON.stringify(S.step), 'of', JSON.stringify(S.blow));
 console.log('  wounds per life', (Object.values(S.bites).reduce((a, b) => a + b, 0) / n).toFixed(1), JSON.stringify(S.bites));
 console.log(`  blows ${S.swings}, hits ${S.hits}, true ${pc(S.truths, S.hits)}, severed ${pc(S.sever, S.hits)}, missed ${pc(S.miss, S.swings)}; dodges ${S.dodges}, perfect ${S.perfect}; blades up ${S.guards}, parried ${S.parries} (${pc(S.parries, S.guards)}); out of breath ${S.gasps}`);

@@ -302,7 +302,7 @@ export const CHARTS = {
 
 // ---- the chart itself: where everything is, and what leads to what
 // What it costs, by how far from the middle, and as many times that as it has been raised. The gates come last.
-export const PRICES = [5, 8, 15, 12, 40], GATE = 60, BRIDGE = 20, HEART = 'heart';
+export const PRICES = [8, 12, 20, 16, 50], GATE = 80, BRIDGE = 25, HEART = 'heart';
 const ENDS = [[0, -1], [1, -0.62], [1, 0.62], [0, 1], [-1, 0.62], [-1, -0.62]], ALONG = [0.27, 0.46, 0.64, 0.82, 1], BEND = 0.09;
 const charts = new Map();
 // { at: { id: { id, mark, arm, ring, x, y, price, to: [ids] } }, ids, lines: [[id, id]] }, x and y between -1 and 1. null: he has none.

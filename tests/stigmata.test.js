@@ -35,10 +35,10 @@ test('every chart is whole: its survivor, its words, its pictures, and nothing t
 });
 
 test('one goes from the middle outwards, pays more each time, and takes everything back when he likes', () => {
-  const p = rich(100); assert.equal(stops(p, FIRST, 'poigne'), 'far'); assert.ok(!raise(p, FIRST, 'poigne')); bears(p, 'force', 'force'); assert.equal(held(p), 85); assert.equal(costs(chart(FIRST).at.force, 2), 15);
-  bears(p, 'force'); assert.equal(stops(p, FIRST, 'force'), 'full'); bears(p, 'poigne', 'os_muscle'); assert.equal(stops(p, FIRST, 'cuir'), null, 'over the mark halfway'); assert.deepEqual(ranks(p, FIRST), { force: 3, poigne: 1, os_muscle: 1 }); assert.equal(level(ranks(p, FIRST)), 5); assert.equal(held(p), 42);
-  const q = new Profile(memory()); q.p = cleanProfile(merge(JSON.parse(JSON.stringify(p.p)), cleanProfile(p.p))); q.adds(); assert.deepEqual(ranks(q, FIRST), ranks(p, FIRST), 'two phones'); assert.equal(held(q), 42);
-  assert.equal(worth(p, FIRST), 58); assert.equal(clears(p, FIRST), 58); assert.equal(held(p), 100); assert.deepEqual(ranks(p, FIRST), {}); bears(p, 'vie'); assert.equal(held(p), 95); assert.equal(worth(p, FIRST), 5); assert.equal(stops(rich(4), FIRST, 'vie'), 'dear');
+  const p = rich(100); assert.equal(stops(p, FIRST, 'poigne'), 'far'); assert.ok(!raise(p, FIRST, 'poigne')); bears(p, 'force', 'force'); assert.equal(held(p), 76); assert.equal(costs(chart(FIRST).at.force, 2), 24);
+  bears(p, 'force'); assert.equal(stops(p, FIRST, 'force'), 'full'); bears(p, 'poigne', 'os_muscle'); assert.equal(stops(p, FIRST, 'cuir'), null, 'over the mark halfway'); assert.deepEqual(ranks(p, FIRST), { force: 3, poigne: 1, os_muscle: 1 }); assert.equal(level(ranks(p, FIRST)), 5); assert.equal(held(p), 15);
+  const q = new Profile(memory()); q.p = cleanProfile(merge(JSON.parse(JSON.stringify(p.p)), cleanProfile(p.p))); q.adds(); assert.deepEqual(ranks(q, FIRST), ranks(p, FIRST), 'two phones'); assert.equal(held(q), 15);
+  assert.equal(worth(p, FIRST), 85); assert.equal(clears(p, FIRST), 85); assert.equal(held(p), 100); assert.deepEqual(ranks(p, FIRST), {}); bears(p, 'vie'); assert.equal(held(p), 92); assert.equal(worth(p, FIRST), 8); assert.equal(stops(rich(7), FIRST, 'vie'), 'dear');
 });
 
 test('they are there from the first breath, and stay from one life to the next', () => {
