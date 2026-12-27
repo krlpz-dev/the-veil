@@ -17,6 +17,6 @@ function ray(s, X, Y) {
 export function grace(ui, x, y) {
   const now = ui.clock.t; if (ui.screen || now - (ui.graced ?? -99) < REST) return false; ui.graced = now;
   const el = document.createElement('div'), d = grid.dot, Y = Math.max(20, Math.round(y / d)), s = new Sheet(WIDE, Y + 24), c = s.canvas; el.className = 'at'; el.style.cssText = 'inset:0;pointer-events:none;opacity:0;will-change:opacity'; el.setAttribute('aria-hidden', 'true');
-  el.style.background = `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px,rgba(250,244,222,.58),rgba(232,234,212,.30) 20%,rgba(206,222,204,.10) 48%,rgba(190,214,200,.02) 80%)`; c.classList.add('at'); c.style.left = `${Math.round(x / d - WIDE / 2) * d}px`; c.style.top = 0; ray(s, WIDE / 2, Y); el.append(c); ui.root.insertBefore(el, ui.root.firstChild);
+  el.style.background = `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px,rgba(250,244,222,.58),rgba(236,228,204,.30) 20%,rgba(222,212,186,.10) 48%,rgba(207,198,174,.02) 80%)`; c.classList.add('at'); c.style.left = `${Math.round(x / d - WIDE / 2) * d}px`; c.style.top = 0; ray(s, WIDE / 2, Y); el.append(c); ui.root.insertBefore(el, ui.root.firstChild);
   const all = COMES + GOES; ui.clock.run(all, (k) => { const t = k * all; el.style.opacity = (t < COMES ? t / COMES : (1 - (t - COMES) / GOES) ** 1.7).toFixed(3); }).then(() => el.remove()); return true;
 }

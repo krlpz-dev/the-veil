@@ -7380,7 +7380,7 @@
       "gift": "Il connaît trois sorts de feu et peut les relancer sans perdre son esprit.",
       "lack": "Il a moins de vie et n’a qu’un couteau."
     },
-    "refuses": "Il refuse de lire cette page.",
+    "refuses": "Le moine refuse de lire les parchemins.",
     "opened": "Survivant réveillé",
     "woke": "Réveillé le {date}"
   },

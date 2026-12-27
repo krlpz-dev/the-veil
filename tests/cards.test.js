@@ -38,8 +38,14 @@ test('a deed teaches a skill, a rank changes him a little, and everything fills 
 
 test('each deed teaches what it asks for', () => {
   const g = empty(), { growth, hero } = g.ctx, of = (f) => { const was = { ...growth.part }; f(); return SKILLS.filter((p) => growth.part[p] !== was[p]); }; g.juice.dispose();
-  assert.deepEqual(of(() => bus.emit('parry', { hero })), ['dexterity']); assert.deepEqual(of(() => bus.emit('perfect', { hero })), ['dexterity']); assert.deepEqual(of(() => growth.spent(1)), ['breath']); assert.deepEqual(of(() => bus.emit('use', { hero, what: 'done' })), ['endurance']); { const l = growth.ctx.enemies, was = [...l]; l.length = 0; assert.deepEqual(of(() => bus.emit('cast', { hero, what: 'sent' })), [], 'nobody is there: he learns nothing by it'); l.push({ alive: true, x: hero.x + 3, z: hero.z }); assert.deepEqual(of(() => bus.emit('cast', { hero, what: 'sent' })), ['void']); l.length = 0; l.push(...was); }
+  assert.deepEqual(of(() => bus.emit('parry', { hero })), ['dexterity']); assert.deepEqual(of(() => bus.emit('perfect', { hero })), ['dexterity']); assert.deepEqual(of(() => bus.emit('use', { hero, what: 'done' })), ['endurance']); { const l = growth.ctx.enemies, was = [...l]; l.length = 0; assert.deepEqual(of(() => bus.emit('cast', { hero, what: 'sent' })), [], 'nobody is there: he learns nothing by it'); assert.deepEqual(of(() => { growth.spent(1); growth.emptied(); }), [], 'nor by striking the air'); l.push({ alive: true, x: hero.x + 3, z: hero.z }); assert.deepEqual(of(() => bus.emit('cast', { hero, what: 'sent' })), ['void']); assert.deepEqual(of(() => growth.spent(1)), ['breath']); l.length = 0; l.push(...was); }
   assert.deepEqual(of(() => wound(g)), ['endurance']); const e = dummy(g, 3); const was = growth.part.stealth; growth.hit({ attacker: hero, target: e, contact: {}, result: { kind: 'flesh', corpse: false } }); assert.equal(growth.part.stealth, was); hero.act.sly = true; growth.hit({ attacker: hero, target: e, contact: {}, result: { kind: 'flesh', corpse: false } }); assert.ok(growth.part.stealth > was); g.dispose();
+});
+
+test('the monk swings his staff at nobody: no level comes, and the light stays where he is', () => {
+  const g = empty({ weapon: 'baton' }), { growth, hero } = g.ctx, l = g.juice.ahead; let far = 0;
+  for (let i = 0; i < 60; i++) { hero.draw({ x: i % 2 ? -1 : 1, y: 0, len: 110, id: 100 + i }); run(g, i % 10 ? 0.4 : 4, () => { far = Math.max(far, Math.hypot(l.dx, l.dz)); }); }
+  assert.equal(growth.level, 0); assert.equal(growth.n.breath, 0); assert.ok(far < 0.05, 'the light went away from him between two blows: ' + far); g.dispose();
 });
 
 test('nothing of it survives him', () => {

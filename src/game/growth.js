@@ -195,8 +195,10 @@ export class Growth {
   fades(s) { const { hero, enemies } = this.ctx; if (hero.unseen > 0 && !this.away) return; this.away = s; hero.unseen = this.mark = s + 0.0137; for (const e of enemies) e.lose?.(s); this.shows('vanish'); }
   found() { const { hero, enemies } = this.ctx, was = this.away > 0.2; this.away = 0; if (hero.unseen === this.mark) hero.unseen = 0; if (was) for (const e of enemies) if (e.astray > 0) e.astray = Math.min(e.astray, 0.4); }
   // The hero says so himself: v in parts of a full chest.
-  spent(v) { this.learn('breath', DEEDS.spent * v); }
-  emptied() { this.learn('breath', DEEDS.empty); }
+  // Against nobody it teaches nothing: a level would fall on somebody who only waves his weapon about.
+  get faced() { const { hero, enemies } = this.ctx; return enemies.some((e) => e.alive && e.awake !== false && !e.hidden && !e.def?.friend && far(e, hero) < SEEN); }
+  spent(v) { if (this.faced) this.learn('breath', DEEDS.spent * v); }
+  emptied() { if (this.faced) this.learn('breath', DEEDS.empty); }
   give(v) { const { hero, relics } = this.ctx; if (v > 0 && hero.alive) hero.light = Math.max(hero.light, Math.min(relics.maxLight, hero.light + v)); }
 
   learn(path, v) {

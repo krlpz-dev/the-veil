@@ -7655,7 +7655,7 @@
       "gift": "He knows three fire spells, and can cast them again without losing his mind.",
       "lack": "He has less life, and only a knife."
     },
-    "refuses": "He refuses to read this page.",
+    "refuses": "The monk refuses to read the parchments.",
     "opened": "Survivor awake",
     "woke": "Awake since {date}"
   },

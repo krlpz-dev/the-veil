@@ -13,7 +13,7 @@ import { stuffOf } from '../ui/stuff.js';
 //   the last one   time itself hesitates
 const LEAD = { swing_light: 0.09, swing_sword: 0.12, swing_heavy: 0.25 };   // where each swing is loudest
 const SEWS = 8;                                                        // metres: from there one hears a thread go through cloth
-const GUIDE = { see: 5.5, out: 0.8, wait: 2.4, round: 3.4, far: 2 };   // metres and seconds: how far from him the light may look, towards somebody or up the road
+const GUIDE = { see: 5.5, out: 0.8, wait: 2.4, round: 3.4, far: 2, rest: 8, slow: 1.4 };   // metres and seconds: how far from him the light may look, towards somebody or up the road; how long after a gesture it stays with him; how gently it comes back when he strikes at nothing
 const LOUD = { bouclier: 'shield', garde: 'plate' };                     // who is heard walking, as long as he has that on
 const vec = () => ({ x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
 const steel = (id) => { const w = WEAPONS[id]; return !!w?.leaves || (!w?.poor && (w?.class === 'sword' || w?.class === 'dagger')); };      // its blade breaks, and not its haft
@@ -27,7 +27,7 @@ export class Juice {
     this.ahead = { x: 0, z: 0, dx: 0, dz: 0 };                                  // the point the light looks at
     this.ctx.audio.keep?.('grace', GRACE, 1);                                   // made now, not in the middle of a fight
     this.calm = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    this.lost = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
+    this.lost = this.still = 0; this.round = 9; this.fork = 0; this.road = { x: 0, z: 0, on: false };
     const on = (n, f) => bus.on(n, f.bind(this));
     this.off = [
       on('phase', this.phase), on('hit', this.hit), on('sever', this.sever), on('burst', this.burst), on('worn', this.worn), on('torn', this.torn), on('wound', this.wound), on('break', this.snap), on('kill', this.kill), on('clash', this.clash), on('shed', this.shed), on('parry', this.parry), on('guard', this.guard), on('cue', this.cue), on('gasp', this.gasp), on('cast', this.cast), on('work', this.work), on('use', this.use), on('hurt', this.hurt), on('perfect', this.perfect), on('dodge', this.dodge), on('slip', this.slip),
@@ -518,14 +518,15 @@ export class Juice {
     const { hero, stage } = this.ctx, l = this.ahead, on = !snap && hero.alive && this.g.run.playing, f = on ? hero.threatNear(GUIDE.see) : null;
     let x = 0, z = 0;
     if (f) { const dx = f.x - hero.x, dz = f.z - hero.z, d = Math.hypot(dx, dz) || 1, a = Math.min(GUIDE.out, d * 0.3); x = dx / d * a; z = dz / d * a; }
-    if (on && !f && !this.g.run.eyeOpen && hero.phase === 'free' && hero.speed < 0.3) {
+    if (hero.phase !== 'free') this.still = GUIDE.rest; else if (this.still > 0) this.still -= real;                    // he strikes at nothing: were the light away just then, it would leap back on him with every blow
+    if (on && !f && !this.g.run.eyeOpen && !(this.still > 0) && hero.phase === 'free' && hero.speed < 0.3) {
       this.lost += real; const t = this.lost - GUIDE.wait, r = this.road;
       if (t > 0) {
         const u = t % GUIDE.round; if (u < this.round) this.way(r); this.round = u;
         if (r.on) { const k = smooth(clamp(u / 0.9)) * (1 - smooth(clamp((u - 1.9) / 0.9))), dx = r.x - hero.x, dz = r.z - hero.z, d = Math.hypot(dx, dz) || 1, a = Math.min(GUIDE.far, d) * k; x = dx / d * a; z = dz / d * a; }
       }
     } else { this.lost = 0; this.round = 9; }
-    l.dx = snap ? 0 : damp(l.dx, x, 5, real); l.dz = snap ? 0 : damp(l.dz, z, 5, real);
+    const rate = !f && this.still > 0 ? GUIDE.slow : 5; l.dx = snap ? 0 : damp(l.dx, x, rate, real); l.dz = snap ? 0 : damp(l.dz, z, rate, real);
     l.x = hero.x + l.dx; l.z = hero.z + l.dz;
     if (snap) stage.gaze.follow?.(l, true);
   }
