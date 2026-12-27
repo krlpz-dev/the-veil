@@ -1,8 +1,9 @@
-"""The first screen: its music, and the iron under each of its lines. public/assets/audio/title.mp3, metal.mp3 and metal.json.
+"""The first screen: its music, what is heard once it is over, and the iron under each of its lines. public/assets/audio/title.mp3, pad_title.mp3, metal.mp3 and metal.json.
 
     python3 tools/title.py <folder of the recordings>
 
-The music was written for the game (« Dans la galerie », forty seconds that join their own beginning): it is heard twice, then goes away. The silence after it is kept by the game (src/ui/title.js).
+The music was written for the game (« Dans la galerie »): forty seconds heard twice, a few notes of a harp the second time, then what still rings goes out by itself.
+Under its last seconds comes a pad, twenty-four seconds that join their own beginning, which holds until the music is back (src/ui/title.js, src/audio/audio.js).
 The iron is recorded, CC0: OpenGameArt and Kenney as in tools/matter.sources.tsv, the anvil and the gong from VCSL. Its echo and the stone round it are made here, because no other sound of the game has them.
 Needs numpy, scipy and ffmpeg.
 """
@@ -11,7 +12,7 @@ import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt
 from matter import OUT, find, faded, loud, read, trimmed, turned
 
-SR, OUTRO = 44100, 7                                       # seconds the music takes to go
+SR, PAD = 44100, 0.25                                      # seconds of the pad before and after itself, so that no player falls beside it
 # family: (how long the stone answers, how much of it, the echo [seconds], as loud as, takes). A take is a list of layers: (file, rate, gain, at)
 FAMILIES = {
     'small': (2.2, 0.5, (0.23, 0.46), 0.085, [
@@ -55,8 +56,10 @@ def main():
         for take in takes:
             y = struck(get, take, long, wet, echo, level); top = float(np.abs(y).max()); book[name].append([round(at / SR, 4), round(y.shape[1] / SR, 4), round(top / 0.9, 3)]); out += [y * 0.9 / top, gap]; at += y.shape[1] + gap.shape[1]; print(name, take[0][0], f'{y.shape[1] / SR:.2f} s, peak {top:.2f}')
     writes('metal.mp3', np.concatenate(out, 1), '128k'); json.dump(book, open(os.path.join(OUT, 'metal.json'), 'w'), separators=(',', ':'))
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', get('4-dans-la-galerie.wav'), '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout; x = np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(float); x = np.concatenate([x, x], 1)
-    n = OUTRO * SR; x[:, -n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2; writes('title.mp3', x, '128k'); print(f'title {x.shape[1] / SR:.1f} s')
+    both = lambda name: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', get(name), '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T
+    x = both('galerie-entiere.wav'); writes('title.mp3', x, '128k'); print(f'title {x.shape[1] / SR:.1f} s')
+    y = both('nappe.wav'); p = int(PAD * SR); writes('pad_title.mp3', np.concatenate([y[:, -p:], y, y[:, :p]], 1), '96k'); book = os.path.join(OUT, 'loops.json'); table = json.load(open(book))
+    table['pad_title'] = {'file': 'pad_title.mp3', 'loopStart': PAD, 'loopEnd': PAD + y.shape[1] / SR, 'gain': 0.8}; json.dump(table, open(book, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__': main()

@@ -292,7 +292,7 @@ export class AudioBox {
     this.buffer(name).then((buf) => {
       if (this.running.get(name) !== slot || !buf || !this.ctx || !slot.waiting) return;
       const w = slot.waiting; slot.waiting = null;
-      this.emit(slot, L, buf, w.inside ? this.inside : AIRS.test(name) ? this.airs : this.around, w.gain, w.fade, w.rate, Math.max(this.ctx.currentTime, since + (w.after || 0)));
+      this.emit(slot, L, buf, w.inside ? this.inside : name.startsWith('pad_') ? this.songs : AIRS.test(name) ? this.airs : this.around, w.gain, w.fade, w.rate, Math.max(this.ctx.currentTime, since + (w.after || 0)));
     });
   }
   // One of the far sounds of a land (far_<land>): the k-th. Returns how long it is heard, or 0 when it is not there yet.
@@ -368,21 +368,21 @@ export class AudioBox {
 
   // One long piece, that is read as it is heard and never decoded as a whole. src: an address, or a file (Blob). at: the second it begins at, and comes back to.
   // A browser says nothing before it has been touched: it begins at once where that is allowed, else with the first touch. Without src it goes away.
-  // rest: seconds of silence between its end and its beginning.
-  theme(src, { at = 0, gain = 0.8, fade = 2, rest = 0 } = {}) {
+  // rest: seconds between its end and its beginning. pad: the loop that comes under its last seconds and holds until it is back, low: how many seconds before the end.
+  theme(src, { at = 0, gain = 0.8, fade = 2, rest = 0, pad = null, low = 11 } = {}) {
     const old = this.song; if (old && src && old.src === src && old.at === at) return; this.song = null;
-    if (old) { clearTimeout(old.wait); const out = Math.max(0.05, fade); if (old.g) this.ramp(old.g.gain, 0, out); setTimeout(() => { old.el.pause(); old.el.removeAttribute('src'); old.el.load(); if (old.url) URL.revokeObjectURL(old.url); try { old.g?.disconnect(); } catch { /* gone */ } }, out * 1000 + 60); }
+    if (old) { clearTimeout(old.wait); if (old.pad) this.stop(old.pad, { fade }); const out = Math.max(0.05, fade); if (old.g) this.ramp(old.g.gain, 0, out); setTimeout(() => { old.el.pause(); old.el.removeAttribute('src'); old.el.load(); if (old.url) URL.revokeObjectURL(old.url); try { old.g?.disconnect(); } catch { /* gone */ } }, out * 1000 + 60); }
     if (!src || typeof Audio !== 'function') { if (this.ctx) this.ramp(this.under.gain, 1, Math.max(0.05, fade), false, old ? fade : 0); return; }
-    const el = new Audio(), url = typeof src === 'string' ? null : URL.createObjectURL(src), s = this.song = { src, at, gain, fade, el, url, g: null, on: false, asks: false, bad: false, wait: 0 }, from = () => { if (at > 0 && at < (el.duration || 1e9) && el.currentTime < at) el.currentTime = at; };
+    const el = new Audio(), url = typeof src === 'string' ? null : URL.createObjectURL(src), s = this.song = { src, at, gain, fade, el, url, g: null, on: false, asks: false, bad: false, wait: 0, pad }, from = () => { if (at > 0 && at < (el.duration || 1e9) && el.currentTime < at) el.currentTime = at; };
     el.preload = 'auto'; el.addEventListener('error', () => { if (el.getAttribute('src')) s.bad = true; }); el.addEventListener('loadedmetadata', from); el.addEventListener('ended', () => {
       el.currentTime = at < el.duration ? at : 0; if (this.song !== s || !s.on) return; if (!rest) { el.play().catch(() => {}); return; }
       s.on = false; if (s.g) this.ramp(s.g.gain, 0, 0.02); s.wait = setTimeout(() => { s.wait = 0; if (this.song === s && !document.hidden) this.sing(); }, rest * 1000);
-    }); el.src = url || src; this.sing();
+    }); if (pad) el.addEventListener('timeupdate', () => { if (this.song === s && s.on && el.duration - el.currentTime < low && !this.running.has(pad)) this.loop(pad, { fade: low * 0.6 }); }); el.src = url || src; this.sing();
   }
   sing() {
     const s = this.song; if (!s || s.on || s.asks || s.wait || this.muted) return; this.start(); const c = this.ctx; if (!c) return; s.asks = true;
     try { if (!s.g) { const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(s.el).connect(g); g.connect(this.songs); s.g = g; } if (c.state !== 'running') c.resume?.()?.catch?.(() => {}); } catch (e) { this.warn(e); }
-    s.el.play().then(() => { s.asks = false; if (this.song !== s) return; s.on = true; if (s.g) this.ramp(s.g.gain, s.gain, s.fade); this.ramp(this.under.gain, 0, Math.min(1, s.fade)); }, (e) => { s.asks = false; if (e?.name === 'NotSupportedError') s.bad = true; });
+    s.el.play().then(() => { s.asks = false; if (this.song !== s) return; s.on = true; if (s.pad && s.el.currentTime < 1) this.stop(s.pad, { fade: 6 }); if (s.g) this.ramp(s.g.gain, s.gain, s.fade); this.ramp(this.under.gain, 0, Math.min(1, s.fade)); }, (e) => { s.asks = false; if (e?.name === 'NotSupportedError') s.bad = true; });
   }
   // Nobody listens: it waits where it is.
   rest() { const s = this.song; if (!s) return; s.on = false; s.el.pause(); }
