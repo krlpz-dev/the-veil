@@ -17,6 +17,7 @@
 //   under    what `shuts` is in the crypts, where it is set into the wall of the place itself (crypte.js, sealed)
 //   tells    he has more than one thing to tell, and tells one of them: { what he says first: and last } (src/game/meets.js, begins)
 //   knows    one of the small things (TRINKETS): he knows it, and whoever has it on him can give it to him for something else. KNOWN in texts.en.json
+//   second   he is only in the second country of a life, and that often when one can meet somebody there (src/world/plan.js)
 //   after    not in the first places of a life, this many: it can end in a fight
 export const MEETS = {
   anneau: { art: 'mud', lands: ['foret', 'village', 'ruines'], body: 0.16, near: 0.66 },
@@ -46,6 +47,7 @@ export const MEETS = {
   compte_vivants: { art: 'chalk', lands: ['crypte', 'cavernes'], calm: true, body: 0.34, near: 1.05, front: true, lit: [0.6, 4.6, 1.05, 0.42], by: [['tally_a', 1.02, 0.34, 1], ['tally_b', -0.92, 0.3, 1], ['tally_c', 0.92, -0.3, 0.95], ['tally_a', -1.0, -0.42, 0.95], ['tally_b', 0.16, -0.9, 1], ['tally_c', -0.2, 0.82, 0.92]] },
   erudit_mourant: { art: 'ink', knows: 'letter', lands: ['crypte', 'cavernes', 'ruines'], calm: true, body: 0.38, near: 1.12, front: true, same: true, sits: { id: 'column_broken', s: 1, back: 0.44, r: 0.3 }, lit: [0.5, 4.6, 1.05, 0.3, 0.62] },
   deux_tasses: { art: 'cups', lands: ['falaises'], calm: true, body: 0.42, near: 1.99, front: true, rim: true, stands: [1.72, 1], fire: [0.74, 0.8], sits: { id: 'boulders_b', s: 0.74, back: 0.34 } },
+  gabriel: { art: 'gabriel', talks: true, second: 0.25, lands: ['foret', 'village', 'ruines', 'falaises', 'crypte', 'cavernes', 'greve', 'ville', 'forges', 'abbaye'], calm: true, body: 0.5, near: 1.5, front: true, same: true, long: [0.8, -0.05, 0.5], sits: { id: 'corpse_pile', s: 1.15, back: 0.3, r: 0.5 }, by: [['corpse_pile', -0.8, -0.12, 0.95], ['corpse_pile', 0.85, -0.16, 0.95], ['corpse_lying', -0.3, 0.36, 0.95]] },
   camp_garde: { art: 'wheel', knows: 'outre', talks: true, lands: ['camp'], calm: true, body: 0.38, near: 1.2, front: true, sits: { id: 'wheel_off', s: 1.25, back: 0.42, r: 0.3 } },
   chirurgienne: { art: 'surgeon', lands: [], calm: true, body: 0.3, near: 1.45, front: true },          // she is where her quest puts her (src/data/quests.js), like the lady and the gardener of the park
   dame_banc: { art: 'bench', lands: [], calm: true, body: 0.42, near: 1.15, front: true, sits: { id: 'bench_stone', s: 1, back: 0.46 } },

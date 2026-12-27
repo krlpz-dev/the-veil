@@ -4260,6 +4260,39 @@
         }
       ]
     },
+    "gabriel": {
+      "name": "Gabriel",
+      "line": "Un chevalier est assis sur un tas d’écorchés, il regarde au loin.",
+      "talk": [
+        {
+          "id": "gabriel1",
+          "says": "",
+          "answers": [
+            {
+              "id": "gabriel1_1",
+              "text": "Est-ce que tout va bien ?",
+              "to": "gabriel2"
+            },
+            {
+              "id": "gabriel1_2",
+              "text": "Partir.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "gabriel2",
+          "says": "J’ai tout vu et tout combattu. Je fais une pause pour le moment.",
+          "answers": [
+            {
+              "id": "gabriel2_1",
+              "text": "Laisser le chevalier redoutable.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
     "garde_adosse": {
       "name": "Garde épuisé",
       "line": "Un garde est adossé au mur et regarde le ciel.",

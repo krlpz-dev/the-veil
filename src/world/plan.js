@@ -124,12 +124,14 @@ function tasks(steps, r, meta, used, only = null) {
 // A stranger beside the way: one in a life at most, and in most lives nobody. When: src/data/seldom.js. Those he has never met come first, and whoever can only be in a few countries before the others.
 // Of two ways, the other one leads to him as well when he could be there too. only: the one a tester wants to see, everywhere.
 const comes = (l, key) => { for (const q of l) if (suits(q, key)) { q.meet = key; if (MEETS[key].scene) q.scene = MEETS[key].scene; } };
-function strangers(steps, r, only, meta, from = 0, dog = false) {          // dog: one waits for him already, beside somebody he has been
+function strangers(steps, r, seed, only, meta, from = 0, dog = false) {          // dog: one waits for him already, beside somebody he has been
   const { n, meet, met } = meta.road || ROAD;
   if (only) { comes(steps.flat(), only); return; }
   if (meta.pawn) { const i = steps.findIndex((l, k) => k > 0 && k < steps.length - 2 && l.some((q) => suits(q, 'preteur'))); if (i > 0) { comes(steps[i], 'preteur'); return; } }      // something of his is still there (src/game/pawn.js)
-  const all = Object.keys(MEETS).filter((key) => MEETS[key].lands.length && !(dog && key === 'chien_garde') && !(n < MEETS[key].late) && longAgo(meta, 'meet.' + key, 1) && (MEETS[key].calm || r.chance(ALSO))), fresh = all.filter((key) => !met.includes(key)), old = comesBack(met, (key) => MEETS[key].dear).filter((key) => all.includes(key)), wants = isNew(met.length, r) ? [fresh, old] : [old, fresh];
-  const last = steps.length - 2, begins = Math.max(FIRST, from, meet - n), draws = []; if (wants[0] === fresh) for (let i = begins; i < Math.min(last, begins + FURTHER); i++) draws.push([i, fresh]); for (let i = begins; i < last; i++) for (const l of wants) draws.push([i, l]);
+  const last = steps.length - 2, begins = Math.max(FIRST, from, meet - n), next = steps.findIndex((l) => l[0].biome !== steps[0][0].biome), past = steps.findIndex((l, i) => i > next && l[0].biome !== steps[next][0].biome);
+  for (const key of Object.keys(MEETS)) { const { second } = MEETS[key]; if (!second || next < 0 || !longAgo(meta, 'meet.' + key, 1) || !makeRng(hash(seed, 1013)).chance(second)) continue; for (let i = Math.max(begins, next); i < Math.min(last, past < 0 ? last : past); i++) if (steps[i].some((q) => suits(q, key))) { comes(steps[i], key); return; } }      // whoever is only in the second country comes before the others there
+  const all = Object.keys(MEETS).filter((key) => MEETS[key].lands.length && !MEETS[key].second && !(dog && key === 'chien_garde') && !(n < MEETS[key].late) && longAgo(meta, 'meet.' + key, 1) && (MEETS[key].calm || r.chance(ALSO))), fresh = all.filter((key) => !met.includes(key)), old = comesBack(met, (key) => MEETS[key].dear).filter((key) => all.includes(key)), wants = isNew(met.length, r) ? [fresh, old] : [old, fresh];
+  const draws = []; if (wants[0] === fresh) for (let i = begins; i < Math.min(last, begins + FURTHER); i++) draws.push([i, fresh]); for (let i = begins; i < last; i++) for (const l of wants) draws.push([i, l]);
   const own = fresh.filter((key) => MEETS[key].lands.length === 1 && LARGE.has(MEETS[key].lands[0])); if (own.length && r.chance(PATIENT)) for (let i = Math.min(last, SEEN) - 1; i >= begins; i--) draws.unshift([i, own]);      // the way seldom gets to those countries: whoever has never met the people there may wait for them
   for (const [i, l] of draws) {
     const some = l.filter((key) => steps[i].some((q) => suits(q, key))).map((key) => [key, (MEETS[key].dear ? 2 : 1) / Math.max(2, MEETS[key].lands.length) ** 2]); if (!some.length) continue;
@@ -198,7 +200,7 @@ export function planRun(seed, meta = {}, { start = null, trader = false, dealer 
   // A scene never comes twice in a run, nor another that says the same thing: the places with the least choice are served first. The first ones show nobody but the dead.
   const wish = steps.flat().filter((n) => !n.scene).map((n, i) => ({ n, i, names: n.kind === 'depart' && from[1] ? [from[1]] : sceneNames(n.biome, n.kind, n.exits.length).filter((q) => (n.place > 1 || !SCENES[n.biome][q].people) && !(n.biome === GUARDS[0] && q === NAVE)) })).sort((a, b) => a.names.length - b.names.length || a.i - b.i);
   for (const { n, names } of wish) { const left = names.filter((q) => !used.has(ideaOf(n.biome, q))); n.scene = r.pick(left.length ? left : names); used.add(ideaOf(n.biome, n.scene)); }
-  strangers(steps, makeRng(hash(seed, 577)), meet, meta, at + 1, his?.dog);
+  strangers(steps, makeRng(hash(seed, 577)), seed, meet, meta, at + 1, his?.dog);
   signs(steps.slice(at + 1), makeRng(hash(seed, 601)), meta); for (const n of steps.flat()) if (n.sign === 'fresque' && n.biome === 'ruines' && has(meta, 'oeil')) n.whole = true;
   leaf(steps, makeRng(hash(seed, 887)), meta);
   if (at < 0 && !meet) rare(steps, makeRng(hash(seed, 659)), meta);

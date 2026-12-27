@@ -12,6 +12,7 @@ export const WAITS = { every: 6, pulls: 0.42, tight: 1.7, up: 1.1 };            
 // A spade that stands in the ground in front of him: where its point is, which way its haft goes up, and how far it is from there to where his hand holds it when he carries it (game/burier.js)
 export const SPADE = { at: [0.17, -0.07, 0.43], up: [-0.2627, 0.9552, -0.1361], tip: 0.966, R: 1.33, L: 1.17 };
 export const RISEN = { up: 3.4, calls: 4, casts: 8, fold: 0.7, stands: 1.2, book: [0.13, 1.10, 0.76] };                                                                                 // seconds: how long each lasts, when the pen is in the fold, when the book leaves his knees; where his hand is under it
+export const PLANTED = [-0.4, 0.8, 0.24];                                                                                                                                          // where his fist is on a sword that stands beside him (game/victor.js): it does not move when he breathes
 export const SPENT = { folds: 0.62, up: 3 };                                                                                                                                       // seconds: the letter is against his chest, and he is on his feet
 export const TALLIED = { up: 2.15, stroke: [0.5, 0.84] };                                                                                                                      // seconds: he has drawn one more stroke, and he is on his feet
 export const CARVES = { x: -0.94, z: 0.72, yaw: 2.2, tip: [-0.36, 0.8, 0.4] };                                                                                                                              // where he stands before the stone, from the middle of it, and which way he looks (tailleur, src/world/scenes.ruines.js)
@@ -236,6 +237,15 @@ const MADE = {
     const rises = half({ y: 0.76, z: 0.20, tilt: 14, bow: 21, nod: -13, L: [[0.14, ball, 0.36], 0, 10, 0, [0.3, 0.2, 1]], R: [[-0.13, 0.045, 0.06], 34, -8, 0, [-0.25, 0, 1], 0.4], r: [[-0.33, 0.68, 0.26], [0.3, -0.9, 0.1], [0.1, -0.7, 0.7], [-1, -0.2, -0.6]], l: [[0.20, 0.72, 0.38], [0, -1, 0.1], [0.05, -0.5, 0.85], [1, -0.2, -0.5]] });
     d.like(rest); d.p[2] += 0.24 * s; const stood = d.fk().key();
     set.add('murmurs_up', { ...film([[0, reads(0, 1)], [SPENT.folds, folds], [0.95, folds], [1.45, gathers], [1.95, pushes], [2.45, rises], [SPENT.up, stood]], SPENT.up), marks: { end: SPENT.up } }, FPS);
+  },
+  // He sits on the dead, his right fist round the grip of a sword that stands among them, the other hand on his knee. He looks far away to his left.
+  perches(set, asset) {
+    const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key();
+    const out = (k, turn = 0) => {
+      high(d, rest, { tilt: -5, bow: 8 - k * 1.4, twist: 5, lean: 1, head: [-15 + k * 0.6, 40 + turn, 0], wide: 0.2, L: 0.5, R: 0.36, out: 16, knee: 0.42 });
+      d.push('L', [0.2, 0.615, 0.37], [0, -1, 0.05], [-0.12, -0.12, 0.98], [0.75, -0.4, -0.5]); d.hold('R', PLANTED, [0, 1, 0], [-0.9, -0.45, -0.3]); return d.key();
+    };
+    set.add('perches_out', { ...film([[0, out(0)], [2.4, out(1)], [5, out(0)], [7.2, out(1, 5)], [10, out(0)]], 10), loop: true }, FPS);
   },
   // He sits very straight, one arm out with a side of his cloak in his fist: there is room for one under it. Then it closes, or his hand goes back to his knee.
   shelters(set, asset) {

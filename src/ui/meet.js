@@ -181,6 +181,12 @@ export const ACTS = {
     async says(o, id) { const { scene, clock } = o; if (id !== o.page.last || scene.lids > 0) return; o.sound('sigh', { dur: 1.3, gain: 0.30, rate: 0.72 }); await clock.run(1.5, (k) => { scene.lids = 0.8 * ease(k); scene.bows = 0.8 * ease(k); }); },
     async got(o) { const { ui, scene, clock } = o, [a, b] = [scene.lids, scene.bows]; o.sound('plate', { dur: 0.7, gain: 0.34, rate: 0.9 }); ui.buzz(8); await clock.run(0.9, (k) => { scene.lids = a * (1 - ease(k)); scene.bows = mix(b, -0.35, ease(k)); }); },
   },
+  // A knight on a heap of those he has beaten. He says nothing at first, and hardly anything afterwards. He never looks at whoever is there.
+  gabriel: {
+    tone: 0.6,
+    comes(o) { let next = 0.4; o.each = (dt) => { if (o.over() || (next -= dt) > 0) return; next = 5 + Math.random() * 3; o.sound('gale', { dur: 3.4, gain: 0.09, rate: 0.7 }); }; },
+    async says(o, id) { if (id !== 'gabriel2') return; const { scene, clock } = o; o.sound('plate', { dur: 0.7, gain: 0.26, rate: 0.8 }); await clock.run(1.1, (k) => { scene.bows = 0.4 * ease(k); }); },
+  },
   // One who sits against his wall and talks with his eyes shut, to nobody. He opens them to read.
   slump: {
     tone: 0.58,
@@ -557,7 +563,7 @@ export async function meet(ui, page) {
   // ---- somebody who speaks
   async function speaks(id) {
     const at = page.talk.find((q) => q.id === id); if (!at || over) return leave(); if ((acts.says || at.shows) && said) await says(''); if (over) return; if (acts.says) { await acts.says(o, id); if (over) return; } if (at.shows) { page.hears?.(id); await gives(o, at.shows); if (over) return; await acts.got?.(o); if (over) return; } now = id; if (!at.shows) page.hears?.(id);
-    ui.sound('whisper', { gain: 0.10, rate: (acts.tone || 0.8) * (0.94 + Math.random() * 0.12) }); await says(at.says); if (over) return;
+    if (at.says) ui.sound('whisper', { gain: 0.10, rate: (acts.tone || 0.8) * (0.94 + Math.random() * 0.12) }); await says(at.says); if (over) return;
     if (!at.answers.length) { given = 'heard'; last = true; await clock.wait(STAYS + at.says.length * 0.02); leave(); return; }
     offers(at.answers, async (q) => { given = q.id; picked?.(q.id, q.id); ui.buzz(6); await clears(); if (over) return; if (q.to === 'end') leave(); else speaks(q.to); });
   }

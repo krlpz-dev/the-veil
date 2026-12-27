@@ -4535,6 +4535,39 @@
         }
       ]
     },
+    "gabriel": {
+      "name": "Gabriel",
+      "line": "A knight sits on a heap of the flayed, looking into the distance.",
+      "talk": [
+        {
+          "id": "gabriel1",
+          "says": "",
+          "answers": [
+            {
+              "id": "gabriel1_1",
+              "text": "Is everything all right?",
+              "to": "gabriel2"
+            },
+            {
+              "id": "gabriel1_2",
+              "text": "Leave.",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "gabriel2",
+          "says": "I have seen everything and fought everything. I am resting for now.",
+          "answers": [
+            {
+              "id": "gabriel2_1",
+              "text": "Leave the fearsome knight.",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
     "garde_adosse": {
       "name": "Weary Guard",
       "line": "A guard leans against the wall and looks at the sky.",

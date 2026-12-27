@@ -38,8 +38,18 @@ test('one of them in a life at most, once it is time, and only where he could be
     const { steps } = planRun(seed, { runs: 3, deaths: 3, road: { n: 500, meet: 500 + (seed % 12), view: 0, met: [], lives: { first: 1 } } }, { start: true }), at = new Map(); steps.forEach((l, i) => { for (const n of l) if (n.meet && !n.quest) { assert.ok(n.quest || suits(n, n.meet), `${n.meet} in ${n.biome} ${n.kind}`); if (!at.has(n.meet)) at.set(n.meet, i); assert.equal(at.get(n.meet), i, 'never twice'); } });
     const l = [...at.values()].sort((a, b) => a - b); met += l.length; for (const key of at.keys()) often[key] = (often[key] || 0) + 1; if (l.length) first.push(l[0]); assert.ok(l.length < 2, 'one in a life');
   }
-  assert.ok(Math.min(...first) === 1, 'not before he knows how to walk'); assert.ok(met / N > 0.9, `${met / N} in a life`); assert.ok(first.filter((i) => i <= 13).length / N > 0.7, 'and soon, when it is time'); const mean = met / N / Object.keys(MEETS).length; for (const key in MEETS) if (MEETS[key].lands.length) assert.ok(often[key] / N > mean * 0.15 && often[key] / N < mean * (MEETS[key].dear || MEETS[key].lands.length < 2 ? 4 : 3), `${key}: ${(often[key] || 0) / N} of the lives, ${mean} on the average`); assert.deepEqual(planRun(9), planRun(9)); for (let seed = 1; seed < 99; seed++) assert.ok(!planRun(seed, { runs: 3, road: { n: 500, meet: 560, view: 0, met: [] } }).steps.flat().some((n) => n.meet && !n.quest), 'it is not time yet');
+  assert.ok(Math.min(...first) === 1, 'not before he knows how to walk'); assert.ok(met / N > 0.9, `${met / N} in a life`); assert.ok(first.filter((i) => i <= 13).length / N > 0.7, 'and soon, when it is time'); const mean = met / N / Object.keys(MEETS).length; for (const key in MEETS) if (MEETS[key].lands.length && !MEETS[key].second) assert.ok(often[key] / N > mean * 0.15 && often[key] / N < mean * (MEETS[key].dear || MEETS[key].lands.length < 2 ? 4 : 3), `${key}: ${(often[key] || 0) / N} of the lives, ${mean} on the average`); assert.deepEqual(planRun(9), planRun(9)); for (let seed = 1; seed < 99; seed++) assert.ok(!planRun(seed, { runs: 3, road: { n: 500, meet: 560, view: 0, met: [] } }).steps.flat().some((n) => n.meet && !n.quest), 'it is not time yet');
   const sure = planRun(3, {}, { meet: 'dague' }).steps.flat(); for (const n of sure) assert.equal(n.meet === 'dague', suits(n, 'dague'), 'whom a tester wants to see is wherever he could be');
+});
+
+test('Gabriel: now and then, in the second country of a life and nowhere else, and not again before ten others', () => {
+  const N = 600, meta = { runs: 30, deaths: 30, road: { n: 500, meet: 500, view: 0, met: [], lives: { first: 1 } } }, times = (m) => { let n = 0; for (let seed = 1; seed <= N; seed++) { const { steps } = planRun(seed, m, { start: true }), lands = [...new Set(steps.map((l) => l[0].biome))]; for (const q of steps.flat()) if (q.meet === 'gabriel') { assert.equal(q.biome, lands[1]); assert.ok(CALM.includes(q.kind)); n++; break; } } return n / N; };
+  const often = times(meta); assert.ok(often > 0.08 && often < 0.3, `${often} of the lives`); assert.equal(times({ ...meta, road: { ...meta.road, lives: { first: 1, 'meet.gabriel': 25 } } }), 0);
+});
+
+test('Gabriel says nothing until he is asked, then one may only leave him, and steel does nothing to him', async () => {
+  const [a, b] = VOICES.gabriel.talk; assert.equal(a.says, ''); assert.deepEqual(a.answers.map((q) => q.to), [b.id, 'end']); assert.deepEqual(b.answers.map((q) => q.to), ['end']);
+  const g = there('gabriel'), me = g.run.meets, { x, z } = me.who.body; me.finds({ x, y: 1.2, z, dir: { x: 0, y: 0, z: -1 } }); await settle(g, 1); assert.ok(me.who.here && !me.who.dead && !me.mark.done); assert.equal(me.who.body.anim.still.name, 'perches_out');
 });
 
 test('each of them has his painting, his words and his place beside the way', () => {
