@@ -7,17 +7,18 @@ import { scrolls } from './scroll.js';
 
 // What the others see of him: a round picture in a fine line and, under it, the name he goes by. Both on one page: he writes on the name, and takes his picture among those of the game, under it.
 //   await persona(ui, { host, back })     -> true once he has kept them, false when he has gone back.   host: over the screen that is open, which waits under it. Without one it is a screen by itself.   back: he may go back without having chosen
+//   said(): he has kept them, and what waits under it can write them down before it is seen again.
 //   Upright: the pictures under the name. On its side: at the right of it.
 const make = (tag, cls = '', css = '') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; }, clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), GAP = 10, EACH = 58, RIM = 4;
 
-export async function persona(ui, { host = null, back = !!host } = {}) {
+export async function persona(ui, { host = null, back = !!host, said = null } = {}) {
   const own = !host; host ||= ui.open('persona', 'black'); let gone = false; if (own) host.onclose = () => { gone = true; answer?.(null); }; let answer = null; await ui.fonts; if (gone || !host.isConnected) return false;
   const profile = ui.profile || mine, was = { keys: host.keys, refit: host.refit, covered: host.covered }, kept = { name: lettered(profile.p.name || ''), face: known(profile.p.face) || any(profile), y: 0 }; if (!own) host.covered = true; let how = 'again', turned = false;
-  while (how === 'again') { how = await stands(ui, host, profile, kept, { back, turned, set: (fn) => { answer = fn; } }); turned = true; }
+  while (how === 'again') { how = await stands(ui, host, profile, kept, { back, turned, said, set: (fn) => { answer = fn; } }); turned = true; }
   host.keys = was.keys; host.refit = was.refit; host.covered = was.covered; if (own && ui.screen === host) ui.close(host); return how === true;
 }
 
-async function stands(ui, host, profile, kept, { back, turned, set }) {
+async function stands(ui, host, profile, kept, { back, turned, said: tells, set }) {
   const { clock, texts, flat, safe } = ui, T = texts.PERSONA, tight = ui.vh < 700, el = make('div', 'persona6'); host.append(el); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T.name);
   const W = flat ? Math.min(330, ui.vw * 0.42) : ui.vw, x0 = flat ? safe.l + 8 : 0, foot = safe.b + (flat ? 12 : tight ? 14 : 28), size = flat ? Math.min(132, ui.vh * 0.34) : tight ? 118 : 156, size2 = sharp(tight || flat ? 30 : 38), top = safe.t + (flat ? Math.max(12, (ui.vh - safe.t - safe.b - size - 200) / 2) : tight ? 18 : 46);
   // ---- who he is
@@ -33,12 +34,12 @@ async function stands(ui, host, profile, kept, { back, turned, set }) {
   const fills = (y) => { const a = Math.max(0, Math.floor(y / step) - 1), b = Math.min(rows, Math.ceil((y + boxed.clientHeight) / step) + 1); for (const [i, o] of here) if (i < a * cols || i >= b * cols) { o.el.remove(); here.delete(i); } for (let i = a * cols; i < Math.min(list.length, b * cols); i++) if (!here.has(i)) { const id = list[i], can = free(profile, id), o = new Avatar(ui, each, { fine: true, dim: can ? 1 : 0.55 }); o.el.style.position = 'absolute'; o.el.style.left = `${(i % cols) * (cell + GAP) + (cell - o.wide) / 2}px`; o.el.style.top = `${Math.floor(i / cols) * step + 4}px`; o.el.setAttribute('role', 'option'); if (!can) o.el.classList.add('shut6'); inner.append(o.el); here.set(i, o); if (can) o.shows(id); } mark(); kept.y = y; };
   const takes = (id) => { if (!open) return; if (f === document.activeElement) f.blur(); if (!free(profile, id)) { ui.sound('ui_tick', { gain: 0.35, rate: 0.7 }); says(T.waits, false); return; } if (id === kept.face) return; kept.face = id; ui.sound('ui_tick', { gain: 0.6 }); ui.buzz(8); mark(); const n = (takes.n = (takes.n || 0) + 1); clock.run(ui.still ? 0.02 : 0.12, (k) => { if (takes.n === n) big.set(1 - k); }).then(() => big.shows(id)).then(() => { if (takes.n === n) clock.run(ui.still ? 0.02 : 0.45, (k) => { if (takes.n === n) big.set(k); }); }); };
   const s = scrolls(ui, boxed, inner, { high: () => rows * step + 8, moves: fills, taps: (x, y) => { const i = Math.floor((y - 4) / step) * cols + Math.floor(clamp((x - RIM) / (cell + GAP), 0, cols - 1)); if (list[i]) takes(list[i]); } });
-  s.to(turned ? kept.y : Math.max(0, Math.floor(list.indexOf(kept.face) / cols) * step - boxed.clientHeight / 2 + step / 2), true); big.set(0); big.shows(kept.face).then(() => clock.run(ui.still || turned ? 0.02 : 0.7, (k) => big.set(k), { delay: turned ? 0 : 0.15 }));
+  s.to(turned ? kept.y : Math.max(0, Math.floor(list.indexOf(kept.face) / cols) * step - boxed.clientHeight / 2 + step / 2), true); if (turned) big.shows(kept.face); else { big.set(0); big.shows(kept.face).then(() => clock.run(ui.still ? 0.02 : 0.7, (k) => big.set(k), { delay: 0.15 })); }
   // ---- and the way out
-  let done; const over = new Promise((ok) => { done = ok; }), ends = (how) => { if (!open) return; open = false; set(null); s.stop(); el.style.pointerEvents = 'none'; clock.run(ui.still || how === 'again' ? 0.02 : 0.3, (k) => { el.style.opacity = 1 - k; }).then(() => { el.remove(); done(how); }); }; set(() => ends(null));
-  const keeps = () => { if (f === document.activeElement) f.blur(); if (!open) return; const name = nameable(f.value); if (!name) { ui.sound('ui_tick', { gain: 0.35, rate: 0.7 }); says(T.short); f.focus(); return; } profile.rename(name, kept.face); ui.sound('ui_confirm', { gain: 0.5 }); ui.buzz([10, 40, 22]); ends(true); }, press = make('div', 'ways3', flat ? `left:${left}px;right:auto;width:${wide}px;bottom:${foot}px` : `bottom:${foot}px`), each2 = back ? Math.min(168, (Math.min(ui.vw, 400) - 50) / 2) : 210;
+  let done; const over = new Promise((ok) => { done = ok; }), ends = (how) => { if (!open) return; open = false; set(null); s.stop(); if (how === 'again') { el.remove(); done(how); return; } el.style.pointerEvents = 'none'; clock.run(ui.still ? 0.02 : 0.3, (k) => { el.style.opacity = 1 - k; }).then(() => { el.remove(); done(how); }); }; set(() => ends(null));
+  const keeps = () => { if (f === document.activeElement) f.blur(); if (!open) return; const name = nameable(f.value); if (!name) { ui.sound('ui_tick', { gain: 0.35, rate: 0.7 }); says(T.short); f.focus(); return; } profile.rename(name, kept.face); ui.sound('ui_confirm', { gain: 0.5 }); ui.buzz([10, 40, 22]); tells?.(); ends(true); }, press = make('div', 'ways3', flat ? `left:${left}px;right:auto;width:${wide}px;bottom:${foot}px` : `bottom:${foot}px`), each2 = back ? Math.min(168, (Math.min(ui.vw, 400) - 50) / 2) : 210;
   if (back) press.append(plate(ui, texts.DAILY.back, () => ends(false), { how: 'back', wide: each2 })); press.append(plate(ui, T.keep, keeps, { how: 'keep', main: true, wide: each2 })); el.append(press);
   const go = (n) => { const free_ = list.filter((id) => free(profile, id)), i = clamp(free_.indexOf(kept.face) + n, 0, free_.length - 1); takes(free_[i]); s.to(Math.floor(i / cols) * step - boxed.clientHeight / 2 + step / 2); };
   host.keys = { ok: keeps, no: back ? () => ends(false) : null, left: () => go(-1), right: () => go(1) }; host.refit = () => { if (el.writes) { turns = true; return; } ends('again'); };          // the keyboard of the phone takes half of the screen: that is no reason to lay it out again
-  el.style.opacity = 0; clock.run(ui.still || turned ? 0.02 : 0.45, (k) => { if (open) el.style.opacity = k; }); return over;
+  if (!turned) { el.style.opacity = 0; clock.run(ui.still ? 0.02 : 0.45, (k) => { if (open) el.style.opacity = k; }); } return over;          // turned: it takes the place of the other one in the same picture
 }

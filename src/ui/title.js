@@ -2,6 +2,7 @@ import { Word } from './word.js';
 import { profile as mine } from '../game/profile.js';
 import { ASH } from './press.js';
 import { dayOf, whoOf } from '../data/daily.js';
+import { binds } from './book.js';
 import { daily } from './daily.js';
 import { Vapour } from './vapour.js';
 import { choose, kept as song, noted, wanted } from './song.js';
@@ -85,7 +86,7 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
     if ((acc += dt) < (left < 0 ? 1 / 45 : 0)) return; acc = 0; paint();
   });
 
-  clock.wait(3.4).then(() => ui.audio?.keep?.('halo', 3.4, 1)); await pressed; if (ui.screen !== el) return;
+  clock.wait(3.4).then(() => { ui.audio?.keep?.('halo', 3.4, 1); binds(ui); }); await pressed; if (ui.screen !== el) return;
   // ---- the word is touched
   el.keys = {}; el.refit = null; el.covered = false; box.style.pointerEvents = 'none'; el.music?.remove(); mark.remove(); el.onbegin?.(); for (const o of el.querySelectorAll(':scope>.daily,:scope>.menu6,:scope>.marks8,:scope>.persona6')) o.remove(); quiet(); if (!how.day) strikes(); ui.buzz(14); const w0 = lines.map((l) => l.b.word.ink), n0 = name.ink; left = 0; clock.run(0.3, (k) => lines.forEach((l, i) => { l.b.word.set(w0[i] * (1 - k)); l.b.style.setProperty('--k', 0); shade.style.opacity = Math.min(shade.style.opacity, 1 - k); })).then(() => box.remove());
   if (!kept) { left = -2; waits = 0.001; while (!kept && ui.screen === el) await clock.wait(0.05); if (ui.screen !== el) return; left = 0; }          // she has heard. The night is not there yet

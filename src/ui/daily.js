@@ -22,7 +22,7 @@ export const written = (day, tongue) => { const [y, m, d] = day.split('-').map(N
 const within = (w, most) => { const is = w.sheet.w * w.sheet.dot; if (is > most) { w.o.size *= Math.max(0.6, most / is); w.build(); } w.o.width = most; return w; };
 
 export async function daily(ui, host, o) {
-  const was = { keys: host.keys, refit: host.refit }, roads = ui.roads?.on ? ui.roads : null, seen = { roads, top: null, lost: false, asks: null }; let how = 'again', turned = false;
+  const was = { keys: host.keys, refit: host.refit }, roads = ui.roads?.on ? ui.roads : null, seen = { roads, top: null, lost: false, asks: null, last: null }; let how = 'again', turned = false;
   seen.reads = () => { seen.lost = false; const p = (seen.asks = roads.top(o.day).then((t) => { if (seen.asks === p) seen.top = t; }, () => { if (seen.asks === p) seen.lost = !seen.top; })); return p; };
   if (roads) { roads.cloud.ready().catch(() => {}); seen.reads(); }
   while (how === 'again') { how = host.isConnected ? await lays(ui, host, o, seen, turned) : 'back'; turned = true; }
@@ -39,7 +39,7 @@ async function lays(ui, host, { day, who, days = {}, after = false }, seen, turn
   // ---- what it is, and who gets up
   const top = safe.t + (flat ? 14 : tight ? 14 : 34), head = make('div', 'head', `left:${X}px;width:${half - X}px;top:${top}px`), name = new Word(title, { face: 'small', size: flat ? 32 : tight ? 34 : 42, seed: 5, width: 900, worn: 0.3 }), when = new Word(written(day, texts.tongue), { face: 'small', size: tight || flat ? 22 : 27, seed: 11, width: W, tone: 205, worn: 0.25 }), once = new Say(had ? (after ? '' : T.done) : T.once).set(1), next = had && new Say(before(day, texts), 'next6').set(1);
   within(name, W); name.set(1, 1.1); when.set(1, 1); head.append(name.el, when.el); if (once.text) head.append(once.el); if (next) head.append(next.el); el.append(head);
-  const fh = flat ? Math.min(150, ui.vh * 0.36) : tight ? 108 : Math.min(168, ui.vh * 0.19), h = Math.round(fh / grid.dot), w = Math.round(h * 0.78), man = new Effigy(...(await carves(ui, wearing(who), w, h)), { side: 1, foot: 0.86, seed: 5 }).light(0); if (!host.isConnected) { el.remove(); return 'back'; }
+  const fh = flat ? Math.min(150, ui.vh * 0.36) : tight ? 108 : Math.min(168, ui.vh * 0.19), h = Math.round(fh / grid.dot), w = Math.round(h * 0.78), man = new Effigy(...(await carves(ui, wearing(who), w, h)), { side: 1, foot: 0.86, seed: 5 }).light(turned ? LIT * (had ? 0.62 : 1) : 0); if (!host.isConnected) { el.remove(); return 'back'; }
   const y1 = top + head.offsetHeight + (flat || tight ? 6 : 14), told = make('div', 'told', `left:${X + (half - X - W) / 2}px;width:${W}px;top:${y1}px;height:${fh}px`), words = make('div', 'words6'), his = new Word(S.name, { face: 'small', left: true, size: tight || flat ? 25 : 30, seed: who.length + 3, width: W - man.css.w - 12, worn: 0.25 }).set(1, 1.2); words.append(his.el, ...[S.gift, S.lack].filter(Boolean).map((s, i) => new Say(s, i ? 'lack' : '').set(1).el)); told.append(man.el, words); el.append(told); man.el.style.flex = 'none';
   // ---- everybody else
   const bx = flat ? half + 10 : (ui.vw - Math.min(ui.vw - 28, 430)) / 2, bw = flat ? Math.min(ui.vw - bx - safe.r - 16, 470) : Math.min(ui.vw - 28, 430), by = flat ? safe.t + 14 : y1 + fh + (tight ? 6 : 16), low = foot + 52 + (flat ? 10 : tight ? 10 : 18), list = make('div', 'board6', `left:${bx}px;width:${bw}px;top:${by}px;bottom:${low}px`), size = sharp(21), cells = (a, b, c) => { const e = make('div', 'cols6'); e.append(make('b', '', '', a), make('span', '', '', b), make('span', '', '', c)); return e; };
@@ -57,7 +57,8 @@ async function lays(ui, host, { day, who, days = {}, after = false }, seen, turn
   // ---- and what he can do
   let answer, shut = false, busy = false, other = false; const done = new Promise((ok) => { answer = ok; }), press = make('div', 'ways3', flat ? `left:${bx}px;right:auto;width:${bw}px;bottom:${foot}px` : `bottom:${foot}px`), note = make('div', 'note6', `position:absolute;left:${bx}px;width:${bw}px;bottom:${low - 4}px`), room = Math.min(bw, 370);
   const says = (text) => { const q = new Say(text, 'red').set(1); note.replaceChildren(q.el); list.style.bottom = `${low + 30}px`; };
-  const leaves = (how) => { if (shut) return; shut = true; stop(); s?.stop(); el.style.pointerEvents = 'none'; if (how === 'again') { answer(how); el.remove(); return; } if (how !== 'goes' || !ui.audio?.iron?.('great', { gain: 0.5 })) ui.sound(how === 'goes' ? 'ui_confirm' : 'ui_tick', { gain: 0.5 }); if (how === 'goes') ui.buzz([10, 40, 22]); clock.run(ui.still ? 0.02 : how === 'goes' ? 0.7 : 0.22, (k) => { el.style.opacity = 1 - k; }).then(() => { if (how !== 'goes') el.remove(); answer(how); }); };
+  const leaves = (how) => { if (shut) return; shut = true; stop(); s?.stop(); el.style.pointerEvents = 'none'; if (how === 'again') { seen.last = el; answer(how); return; }          // it stays until the next one can take its place
+    if (how !== 'goes' || !ui.audio?.iron?.('great', { gain: 0.5 })) ui.sound(how === 'goes' ? 'ui_confirm' : 'ui_tick', { gain: 0.5 }); if (how === 'goes') ui.buzz([10, 40, 22]); clock.run(ui.still ? 0.02 : how === 'goes' ? 0.7 : 0.22, (k) => { el.style.opacity = 1 - k; }).then(() => { if (how !== 'goes') el.remove(); answer(how); }); };
   const names = async () => { if (roads.named) return true; busy = true; const ok = await persona(ui, { host: el, back: true }); busy = false; if (other && !ok) leaves('again'); return ok; };
   const goes = async () => {
     if (busy || shut) return; if (!roads) { leaves('goes'); return; } if (!(await names())) return; busy = true; go?.classList.add('off'); const how = await roads.begins(day); busy = false; go?.classList.remove('off'); if (shut) return;
@@ -68,5 +69,5 @@ async function lays(ui, host, { day, who, days = {}, after = false }, seen, turn
   if (roads && (!seen.top || turned)) seen.asks.then(() => { if (shut) return; if (!had && seen.top?.mine) { if (!busy) leaves('again'); return; } fills(); });
   let t = 0; const stop = clock.add((dt) => { if (!el.isConnected) return false; t += dt; if (next) { const s = before(day, texts); if (s !== next.text) next.write(s); } man.light(LIT * (had ? 0.62 : 1) * (ui.still || turned ? 1 : clamp(t / 0.9))); }); maskInk(list, 1);
   host.keys = { ok: () => (el.keys?.ok ? el.keys.ok() : had ? leaves('back') : signed && goes()), no: () => (el.keys?.no ? el.keys.no() : !busy && leaves('back')), left: () => el.keys?.left?.(), right: () => el.keys?.right?.() }; host.refit = () => { if (busy) { other = true; el.refit?.(); } else leaves('again'); };
-  clock.run(ui.still || turned ? 0.02 : 0.3, (k) => { if (!shut) el.style.opacity = clamp(k); }); return done;
+  if (turned) { el.style.opacity = 1; seen.last?.remove(); seen.last = null; } else clock.run(ui.still ? 0.02 : 0.3, (k) => { if (!shut) el.style.opacity = clamp(k); }); return done;
 }

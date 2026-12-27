@@ -34,9 +34,9 @@ const TAP = 9, LIFT = 46;                                              // css px
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t), make = (tag, cls = '', css = '') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; };
 let last = 0;
 
-export async function pack(ui, { tab = last } = {}) {
+export async function pack(ui, { tab = last, turned = false } = {}) {
   const { who, clock, texts, audio } = ui, { things } = who, T = texts.UI, P = texts.PACK, el = ui.open('pack', 'black'); let over = false, answer; const done = new Promise((ok) => { answer = ok; });
-  ui.held = true; audio?.duck?.(0.85, 0.3); el.quiet = () => true; el.style.opacity = 0; let stop = null, at = -1;
+  ui.held = true; audio?.duck?.(0.85, 0.3); el.quiet = () => true; if (!turned) el.style.opacity = 0; let stop = null, at = -1;
   el.onclose = () => { ui.held = false; stop?.(); over = true; answer(null); };
   const slab = new Slab(ui.base + 'ui/'); await Promise.all([ui.fonts, slab.load()]); if (ui.screen !== el) return done;
 
@@ -192,7 +192,7 @@ export async function pack(ui, { tab = last } = {}) {
   function turn(i) {
     if (grab) return; if (i < 2) lid.to = i ? slab.most : 0; if (at === i) return; const was = page(), first = at < 0 || at > 1; at = last = i; one = null; sel = null; tabs.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); const g = pages[i];
     for (const o of sets) { o.el.style.display = o === g ? '' : 'none'; o.live?.remove(); o.live = null; } if (i < 2 && first) lid.x = lid.to; else if (i < 2 && !ui.still) audio?.stone?.('grind', { dur: 0.36, gain: 0.3, rate: 0.85 });
-    if (i === 3) g.live = spells(ui, g.el, look); if (i === 4) g.live = attributes(ui, g.el); if (i === 5) g.live = deck(ui, g.el); all(); if (g !== was || first) clock.run(0.16, (k) => { g.el.style.opacity = k; });
+    if (i === 3) g.live = spells(ui, g.el, look); if (i === 4) g.live = attributes(ui, g.el); if (i === 5) g.live = deck(ui, g.el); all(); if (g !== was || first) g.el.style.opacity = 0; if (g !== was || first) clock.run(0.16, (k) => { g.el.style.opacity = k; });
   }
   const signs = switches(ui, el), x = cross(), shut = make('button', 'icon'); x.set(0.9); shut.type = 'button'; shut.setAttribute('aria-label', P.close); shut.style.cssText = `right:calc(6px + var(--r));top:calc(${tight && !flat ? -6 : 2}px + var(--t));z-index:3`; shut.append(x.canvas); shut.onlit = (on) => x.set(on ? 1.4 : 0.9); const back = () => { if (near) near.shut?.(); else leave(); }; ui.tap(shut, back, { sound: 'ui_confirm' }); el.append(shut);
   // Enough for now. He is asked once, because the finger may have slipped.
@@ -210,9 +210,9 @@ export async function pack(ui, { tab = last } = {}) {
   stop = clock.add((dt) => {
     if (!el.isConnected) return false; if (over) return; if (at < 2) stands(dt); if (grab && finger) aim(dt);
   });
-  turn(clamp(tab, 0, PAGES.length - 1)); el.keys = { ok: back, no: back, left: () => turn(Math.max(0, at - 1)), right: () => turn(Math.min(PAGES.length - 1, at + 1)) }; el.refit = () => { ui.close(el); ui.pack({ tab: at }); }; el.onbag = () => leave();
+  turn(clamp(tab, 0, PAGES.length - 1)); el.keys = { ok: back, no: back, left: () => turn(Math.max(0, at - 1)), right: () => turn(Math.min(PAGES.length - 1, at + 1)) }; el.refit = () => { ui.close(el); ui.pack({ tab: at, turned: true }); }; el.onbag = () => leave();
   el.state = { pages, turn, spot: (p) => { const [a, b] = mid(p); return [x0 + a, head + b]; }, part: (n) => { for (let y = 10; y < slab.h; y += 5) for (let x = slab.w * 0.3; x < slab.w * 0.7; x += 5) if (slab.touched(x, y) === n && slab.touched(x + 4, y + 4) === n && slab.touched(x + 8, y + 8) === n) return [x0 + (slab.x + x + 4) * dot, head + top + (y + 4) * dot]; return null; }, wound: (o) => { const [x, y] = hurts(o); return [x0 + x, head + y]; }, way: (how) => { const r = el.querySelector(`[data-how=${how}]`)?.getBoundingClientRect(); return r && [r.left + r.width / 2, r.top + r.height / 2]; } };
-  audio?.stuff?.('cloth', { dur: 0.35, gain: 0.35, rate: 0.7 }); clock.run(ui.still ? 0.02 : 0.16, (k) => { el.style.opacity = k; });
+  audio?.stuff?.('cloth', { dur: 0.35, gain: 0.35, rate: 0.7 }); if (!turned) clock.run(ui.still ? 0.02 : 0.16, (k) => { el.style.opacity = k; });
 
   async function leave() { if (over) return; over = true; el.style.pointerEvents = 'none'; audio?.stuff?.('cloth', { dur: 0.25, gain: 0.25, rate: 0.9 }); await clock.run(ui.still ? 0.02 : 0.13, (k) => { el.style.opacity = 1 - k; }); ui.close(el); }
   return done;

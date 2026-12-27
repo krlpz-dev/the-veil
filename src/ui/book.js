@@ -30,8 +30,11 @@ import { Word } from './word.js';
 //   await book(ui, { profile, at })     over the screen that is open, which waits under it. at: the first page, 'me' (default), a chapter, or a kind of deeds.   Resolves when it is shut
 //   A finger pushes the pages, the arrows turn them, a thing one has found is looked at from nearer (closer.js).
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), make = (tag, cls = '', css = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (text) e.textContent = text; return e; };
-const TURN = 0.72, OPENS = 0.75, DRY = 1.1, GONE = 104, COVER = [0, 0.11, 0.36, 0.53, 0.89, 1];                              // seconds: a page, the lid, the ink that draws back. Degrees: where a page has left. Where the cover is cut: its corners and its band stay as they are, the leather between them gets longer
+const TURN = 0.72, COMES = 0.32, SHUT = 1, OPENS = 0.75, DRY = 1.1, GONE = 104, COVER = [0, 0.11, 0.36, 0.53, 0.89, 1];                              // seconds: a page, the book comes, how long one sees it shut, the lid, the ink that draws back. Degrees: where a page has left. Where the cover is cut: its corners and its band stay as they are, the leather between them gets longer
 const day = (ui, t) => new Date(t).toLocaleDateString(ui.texts.tongue, { day: 'numeric', month: 'long', year: 'numeric' });
+
+// What it is made of, fetched before anybody asks for it: it is there at the first touch.
+export const binds = (ui) => ['cover', 'open', 'corner'].map((f) => image(`${ui.base}ui/book/${f}.webp`));
 
 async function leather(ui, w, h) {
   const img = await image(`${ui.base}ui/book/cover.webp`), W = Math.round(w * 1.6), H = Math.round(h * 1.6), c = make('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = W; c.height = H; if (!img) { g.fillStyle = '#141b1a'; g.fillRect(0, 0, W, H); return c; }
@@ -70,13 +73,17 @@ export const pictureOf = (ui, e, of) => (of === 'survivor' ? engravedMan(ui, e.i
 
 export async function book(ui, { host = ui.screen, profile = ui.profile || mine, at = 'me', turned = false } = {}) {
   const { clock, texts, texts: { BOOK: T } } = ui, el = make('div', 'tome'), keys = host.keys, refit = host.refit; let answer, over = false, near = null; const done = new Promise((ok) => { answer = ok; }); host.covered = true; host.append(el); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T.title);
-  await ui.fonts; if (!el.isConnected) return;
+  // Until it lies open nothing answers, not even what waits under it; and if the phone is turned meanwhile, it is bound again as soon as it can be.
+  let stale = false; host.keys = {}; host.refit = () => { refit?.(); stale = true; }; if (turned) el.style.setProperty('--k', 1); await ui.fonts; if (!el.isConnected) return;
 
   // ---- where everything is
-  const { t: st, b: sb } = ui.safe, vw = ui.vw, vh = ui.vh, { flat } = ui, bw = flat ? Math.min(vw * 0.46, 440) : Math.min(vw, 470, (vh - 20) * 0.62), bh = Math.min(vh - st - sb - 4, bw * 2.3), wide = vw >= bw * 1.5, at0 = { x: wide ? Math.min(vw - bw - 12, vw / 2) : (vw - bw) / 2, y: st + (vh - st - sb - bh) / 2 }, t = tomeOf(bw, bh), { W, H } = t, tight = bh < 690, bound = make('div', 'bound', `left:${at0.x}px;top:${at0.y}px;width:${bw}px;height:${bh}px`);
+  const { t: st, b: sb } = ui.safe, vw = ui.vw, vh = ui.vh, { flat } = ui, bw = flat ? Math.min(vw * 0.46, 440) : Math.min(vw, 470, (vh - 20) * 0.62), bh = Math.min(vh - st - sb - 4, bw * 2.3), wide = vw >= bw * 1.5, at0 = { x: wide ? Math.min(vw - bw - 12, vw / 2) : (vw - bw) / 2, y: st + (vh - st - sb - bh) / 2 }, t = tomeOf(bw, bh), { W, H } = t, tight = bh < 690, bound = make('div', 'bound', `left:${at0.x}px;top:${at0.y}px;width:${bw}px;height:${bh}px;opacity:0`);
   const PAD = 17, RIGHT = 13, HEAD = tight ? 74 : 82, FOOT = 50, cw = W - PAD - RIGHT, ch = H - HEAD - FOOT; el.append(bound);
-  const [skin, body] = await Promise.all([leather(ui, bw, bh), opened(ui, t)]); if (!el.isConnected) return; body.className = 'body5'; bound.append(body); const lid = skin; lid.className = 'lid'; lid.style.cssText = `width:${bw + 2}px;height:${bh + 2}px`;
-  if (wide) { const other = make('canvas', 'body5 other5'); other.width = body.width; other.height = body.height; const g = other.getContext('2d'); g.translate(other.width, 0); g.scale(-1, 1); g.drawImage(body, 0, 0); other.style.left = `${2 * t.x - bw}px`; bound.prepend(other); }          // there is room for what is on the left: the backs of the pages he has turned
+  // It comes shut, and nothing else is there yet. What is inside is made while one looks at the cover: that takes the phone a moment, and it must not be seen, nor stop what moves.
+  binds(ui); const still = ui.still || turned, lid = await leather(ui, bw, bh), now = () => (clock.manual ? clock.t : performance.now() / 1000); if (!el.isConnected) return; lid.className = 'lid'; lid.style.cssText = `width:${bw + 2}px;height:${bh + 2}px;z-index:950`; const since = now();
+  if (!turned) { bound.append(lid); ui.sound('page_touch', { gain: 0.45, rate: 0.7 }); await clock.run(still ? 0.02 : COMES, (k) => { el.style.setProperty('--k', k); bound.style.opacity = clamp(k * 1.6); bound.style.transform = `scale(${0.74 + 0.08 * ui.ease.out(k)})`; }); if (!el.isConnected) return; }
+  const body = await opened(ui, t); if (!el.isConnected) return; body.className = 'body5'; bound.prepend(body); let other = null;
+  if (wide) { other = make('canvas', 'body5 other5'); other.width = body.width; other.height = body.height; const g = other.getContext('2d'); g.translate(other.width, 0); g.scale(-1, 1); g.drawImage(body, 0, 0); other.style.left = `${2 * t.x - bw}px`; if (!still) other.style.visibility = 'hidden'; other.style.transformOrigin = `${bw - t.x}px 50%`; bound.prepend(other); }          // there is room for what is on the left: the backs of the pages he has turned
   const bend = new Bend(ui); bend.fits(body, t, at0, vw, vh); el.append(bend.canvas);
   const word = (text, size, width = cw, o = {}) => new Word(text, { face: 'small', size, seed: text.length + 3, width, worn: 0.12, tone: 255, pal: INKED, ...o }).set(1, 1.35), counts = (n, of) => `${n} / ${of}`;
   const top = (leaf, name, under) => { const d = make('div', 'top5', `height:${HEAD}px`); let w = null; for (const size of [tight ? 28 : 32, 26, 23, 20]) { w = word(name, size, W - 96); if (w.lines === 1) break; } d.append(w.el); if (under) d.append(make('span', '', '', under)); leaf.append(d); };
@@ -113,7 +120,7 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
     acc.ready().catch(() => {}); draws(); const off = acc.on(() => (row.isConnected ? draws() : off()));
   }
   // His name and his picture, over the book (persona.js). The keyboard of the phone may come: that is no reason to bind it again.
-  async function renames(who) { if (el.writes) return; el.writes = true; await persona(ui, { host: el, back: true }); el.writes = false; if (el.isConnected) who(); }
+  async function renames(who) { if (el.writes) return; el.writes = true; await persona(ui, { host: el, back: true, said: who }); el.writes = false; }
   function table(leaf, name, under, part) {
     top(leaf, name, under); const high = Math.min(tight ? 36 : 41, ch / part.length), box = make('div', 'rows5', `left:${PAD + 6}px;width:${cw - 10}px;top:${HEAD}px`); for (const [a, to, n, fresh] of part) { const r = make('button', 'row5' + (fresh?.() ? ' new5' : ''), `height:${high}px`), [v, of] = n(); r.append(make('span', '', '', a), make('i'), make('b', '', '', of === undefined ? String(v) : counts(v, of))); button(r, () => goes(where[to]), of === undefined ? `${a} ${v}` : `${a} ${v} / ${of}`); box.append(r); } leaf.append(box); return [];
   }
@@ -167,10 +174,10 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   const lifts = (n) => { const on = n > i, l = on ? leaves.get(i) : leaf(n); l.el.style.visibility = ''; bend.takes(l.el); bend.pose(on ? 0 : 1); shows(on ? n : i); }, END = wide ? 1 : 0.8;
   // To another page: one of them turns, whatever lies between.
   function goes(n, from = null) {
-    n = clamp(n, 0, pages.length - 1); if (n === i || turning || over) return; const on = n > i; leaf(n); if (from === null) lifts(n); const a = on ? from ?? 0 : from ?? END, z = on ? END : 0, way = Math.abs(z - a) / END;
+    n = clamp(n, 0, pages.length - 1); if (n === i || turning || over || !open) return; const on = n > i; leaf(n); if (from === null) lifts(n); const a = on ? from ?? 0 : from ?? END, z = on ? END : 0, way = Math.abs(z - a) / END;
     ui.sound('page_touch', { gain: 0.5, rate: 0.85 + Math.random() * 0.2 }); ui.buzz(6); steers(n); turning = clock.run(ui.still || !bend.on ? 0.02 : TURN * (0.35 + 0.65 * way), (k) => bend.pose(a + (z - a) * (from === null ? ui.ease.inout(k) : ui.ease.out(k)))); turning.then(() => { turning = null; i = n; if (!over) rests(); });
   }
-  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.isPrimary === false || near || turning || over || el.writes) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, k: 0, way: 0, at: e.timeStamp }; });
+  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.isPrimary === false || near || turning || over || !open || el.writes) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, k: 0, way: 0, at: e.timeStamp }; });
   el.addEventListener('pointermove', (e) => {
     const d = drag; if (e.pointerId !== d?.id) return; const dx = e.clientX - d.x; if (!d.far && (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(e.clientY - d.y))) return; d.far = 1; const way = dx < 0 ? 1 : -1; if (way !== d.way) { d.way = way; d.to = leaf(i + way); if (d.to) lifts(i + way); else { shows(i); bend.lies(); } }
     d.k = clamp(Math.abs(dx) / (W * 1.15)) * END; if (d.to) bend.pose(way > 0 ? d.k : END - d.k); d.v = Math.abs(dx) / Math.max(1, e.timeStamp - d.at);
@@ -190,9 +197,9 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   host.keys = { ok: () => {}, no: () => (near?.shut ? near.shut() : shuts()), left: () => goes(i - 1), right: () => goes(i + 1) };
   host.refit = () => { if (el.writes) return; const at_ = Object.keys(where).filter((k) => where[k] <= i).sort((a, b) => where[b] - where[a])[0]; refit?.(); shuts(true); again = book(ui, { host, profile, at: at_, turned: true }); }; let again = null;
 
-  // ---- it comes shut, and opens
-  i = where[at] ?? where['kin ' + at] ?? 0; lid.style.zIndex = 950; bound.append(lid); rests(); const still = ui.still || turned; if (!turned) ui.sound('page_touch', { gain: 0.45, rate: 0.7 });
-  await clock.run(still ? 0.02 : 0.32, (k) => { el.style.setProperty('--k', k * 0.94); bound.style.opacity = clamp(k * 1.6); bound.style.transform = `scale(${0.74 + 0.08 * ui.ease.out(k)})`; }); if (!turned) { ui.sound('page_touch', { gain: 0.6, rate: 0.55 }); ui.buzz(12); }
-  await clock.run(still ? 0.02 : OPENS, (k) => { const q = ui.ease.inout(k); lid.style.transform = `rotateY(${-(wide ? 180 : GONE) * q}deg)`; lid.style.filter = `brightness(${1 - q * 0.6})`; bound.style.transform = `scale(${0.82 + 0.18 * ui.ease.smooth(clamp(k * 1.15))})`; }, { delay: still ? 0 : 0.16 }); lid.remove(); bound.style.transform = ''; open = true; if (!turning && !over) rests();
+  // ---- it has been seen shut for long enough, and opens by itself
+  i = where[at] ?? where['kin ' + at] ?? 0; rests(); if (stale && !over) { host.refit(); await again; return; }
+  if (turned) bound.style.opacity = 1; else { await clock.wait(Math.max(0.05, SHUT - (now() - since))); if (!over) { ui.sound('page_touch', { gain: 0.6, rate: 0.55 }); ui.buzz(12); } }
+  if (!turned && !over) await clock.run(still ? 0.02 : OPENS, (k) => { const q = ui.ease.inout(k); lid.style.transform = `rotateY(${-(wide ? 180 : GONE) * q}deg)`; lid.style.filter = `brightness(${1 - q * 0.6})`; if (other && q > 0.5) { other.style.visibility = ''; other.style.transform = q < 1 ? `scaleX(${-Math.cos(Math.PI * q)})` : ''; } bound.style.transform = `scale(${0.82 + 0.18 * ui.ease.smooth(clamp(k * 1.15))})`; }); lid.remove(); bound.style.transform = ''; open = true; if (!turning && !over) rests();
   await done; if (again) await again;
 }
