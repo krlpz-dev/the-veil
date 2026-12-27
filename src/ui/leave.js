@@ -1,3 +1,4 @@
+import { closes as ends } from '../app.js';
 import { plate } from './closer.js';
 import { Say } from './say.js';
 
@@ -6,7 +7,7 @@ import { Say } from './say.js';
 //   await leave(ui, host)     host: the menu.   Comes back only when the game is still there and he wants it again
 const SAYS = 500;          // ms after which it has clearly not been closed
 
-export async function leave(ui, host, { closes = () => window.close() } = {}) {
+export async function leave(ui, host, { closes = ends } = {}) {
   const { clock, texts, audio } = ui, T = texts.MENU, el = document.createElement('div'), was = { keys: host.keys, refit: host.refit }; el.className = 'left6'; el.style.opacity = 0; host.append(el); host.keys = {}; host.refit = null;
   await clock.run(ui.still ? 0.02 : 0.35, (k) => { el.style.opacity = k; }); if (audio) audio.on = false; closes(); await new Promise((ok) => { setTimeout(ok, SAYS); });
   await new Promise((ok) => { const s = new Say(T.closed).set(1), back = plate(ui, texts.DAILY.back, ok, { how: 'back', wide: 210 }); el.append(s.el, back); host.keys = { ok, no: ok }; });

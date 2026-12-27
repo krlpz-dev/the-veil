@@ -21,6 +21,7 @@
     "leave": "Laisser celui-ci"
   },
   "UI": {
+    "absent": "Non disponible dans cette version.",
     "begin": "Commencer",
     "rejoin": "Rejoindre la partie en cours",
     "fresh": "Nouvelle partie",
@@ -7891,6 +7892,7 @@
   },
   "DAILY": {
     "title": "L’épreuve du jour",
+    "alone": "Découvrez l’épreuve du jour. Vous n’avez qu’un seul essai.",
     "once": "Découvrez l’épreuve du jour. Vous n’avez qu’un seul essai pour entrer au classement mondial.",
     "done": "Vous avez déjà tenté l’épreuve du jour.",
     "next": "Prochaine épreuve dans {time}.",

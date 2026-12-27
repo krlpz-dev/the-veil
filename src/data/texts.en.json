@@ -21,6 +21,7 @@
     "leave": "Leave this one"
   },
   "UI": {
+    "absent": "Not available in this version.",
     "begin": "Begin",
     "rejoin": "Rejoin the game in progress",
     "fresh": "New game",
@@ -8166,6 +8167,7 @@
   },
   "DAILY": {
     "title": "Trial of the day",
+    "alone": "Discover the trial of the day. You have only one try.",
     "once": "Discover the trial of the day. You have only one try to enter the world ranking.",
     "done": "You have already attempted the trial of the day.",
     "next": "Next trial in {time}.",

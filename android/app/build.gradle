@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+// What the game is made of is dist/, built with VEIL_APP=1 (android/build.sh). The key never comes here: its place and its words arrive by the environment.
+def game = file('../../dist'), key = System.getenv('VEIL_KEY')
+
+android {
+    namespace 'io.github.krlpzdev.theveil'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.krlpzdev.theveil'
+        minSdk 26
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('VEIL_CODE') ?: '1')
+        versionName System.getenv('VEIL_VERSION') ?: 'dev'
+    }
+    signingConfigs { if (key) his { storeFile file(key); storePassword System.getenv('VEIL_WORD'); keyAlias 'the-veil'; keyPassword System.getenv('VEIL_WORD') } }
+    buildTypes { release { minifyEnabled false; if (key) signingConfig signingConfigs.his } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDirs = [layout.buildDirectory.dir('game').get().asFile] } }
+    androidResources { noCompress 'webp', 'png', 'mp3', 'woff2' }
+    lint { checkReleaseBuilds false }
+    dependenciesInfo { includeInApk false }
+}
+
+def carries = tasks.register('carries', Sync) { from(game) { into 'game' }; into layout.buildDirectory.dir('game'); doFirst { if (!new File(game, 'index.html').exists()) throw new GradleException('no game: run android/build.sh') } }
+tasks.named('preBuild') { dependsOn carries }

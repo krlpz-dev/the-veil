@@ -1,0 +1,4 @@
+pluginManagement { repositories { maven { url 'https://maven.google.com' }; maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }; mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories { maven { url 'https://maven.google.com' }; maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }; mavenCentral() } }
+rootProject.name = 'the-veil'
+include ':app'

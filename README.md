@@ -64,3 +64,7 @@ The body under the clothes comes from [MakeHuman](http://www.makehumancommunity.
 
 Fonts: Jacquard, IM Fell English, the figures of EB Garamond, Google Sans for the button of Google, and Jim Nightshade for the leaves of the old scholar, under the SIL Open Font License (see `public/assets/fonts`).
 The women who sing when a card has burnt away: Fluid R3, by Frank Wen, under the MIT licence (`public/assets/audio/LICENSE-voices.txt`).
+
+## On Android, without a network
+
+`android/build.sh v0.304 304` makes one file to install: the whole game, playable offline. No account, no ranking, nobody else to play with: `VEIL_APP=1` (src/app.js) says so where it matters, and the web page does not change. What it needs, and where its key is kept (never here), is written in the script.
