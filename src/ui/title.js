@@ -17,6 +17,7 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const COMES = 3.2, BREATHES = 4.8;                                            // the light climbs on her, from the ground to her face; from one breath to the next
 const GOES = 2.7, LEAVES = 2, WHITE = [1.05, 2.7];                            // from the touch: all of it; she is gone; the white, from, to
 const GLINT = [2.6, 6.5, 2.5];                                               // the light over the path of the day: how long it takes, from one to the next, the first one
+const MUSIC = { file: 'title.mp3', fade: 3, rest: 10, goes: 1.4 };                   // its music: seconds it takes to come, silence after it has been heard to its end, seconds it takes to go when a life begins
 const REST = 0.26;                                                            // what she gives off when nothing happens
 
 // All that she needs, before anybody looks at her. A promise.
@@ -36,9 +37,12 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   // Over her: she waits. A life that begins on another phone meanwhile takes everything away.
   const over = async (fn) => { if (!yes || el.covered) return null; const { keys, refit } = el, { vw, vh } = ui; el.covered = true; ui.audio?.unlock?.(); let r = null; try { r = await fn(); } catch (e) { console.error('[ui]', e); } el.covered = false; if (ui.screen !== el || !yes) return null; el.keys = keys; el.refit = refit; for (const l of lines) l.mark?.(); if (vw !== ui.vw || vh !== ui.vh) el.refit(); return r; };
   const fresh = () => { if (!yes) return; ui.audio?.unlock?.(); how = 'new'; begin(); if (life) ui.party?.fresh?.(); ui.party?.begins?.(); }, back = () => { if (!yes) return; ui.audio?.unlock?.(); how = 'back'; if (life()) return; begin(); };
-  const today = async () => { const day = dayOf(), r = await over(() => daily(ui, el, { day, who: whoOf(day), days: who().p.days })); if (r !== 'goes') return; how = { day }; begin(); if (life) ui.party?.fresh?.(); };
+  const today = async () => { if (!yes || el.covered) return; ui.audio?.unlock?.(); strikes(); quiet(); const day = dayOf(), r = await over(() => daily(ui, el, { day, who: whoOf(day), days: who().p.days })); if (r !== 'goes') { if (yes && ui.screen === el) sings(); return; } how = { day }; begin(); if (life) ui.party?.fresh?.(); };
+  // The music of the game, or the one he has put here (song.js): it leaves as soon as he goes for a life, and comes back if he does not.
+  let own = null; const sings = () => { if (own) ui.audio?.theme?.(own.file, { at: own.at }); else if (own === false) ui.audio?.theme?.((ui.audio.base || '') + MUSIC.file, { fade: MUSIC.fade, rest: MUSIC.rest }); }, quiet = () => ui.audio?.theme?.(null, { fade: MUSIC.goes }), strikes = () => { if (!ui.audio?.iron?.('great', { gain: 0.5 })) ui.sound('ui_confirm', { gain: 0.7 }); };
+  ui.audio?.irons?.();
   const box = document.createElement('div'), lines = [['new', () => texts.UI.fresh, fresh], life && ['back', () => texts.UI.resume, back], ['day', () => texts.DAILY.title, today], ['marks', () => texts.STIGMATA.title, () => over(() => ui.stigmata({ host: el, profile: who() }))], ['book', () => texts.BOOK.title, () => over(() => ui.book({ host: el })), () => who().p.fresh.length > 0], ['menu', () => texts.MENU.title, () => over(() => ui.menu({ host: el, spoken: () => { for (const l of lines) l.b.says(l.text()); place(); } }))]].filter(Boolean).map(([id, text, fn, news], i) => {
-    const b = ui.choice(text(), fn, { face: 'small', size: 30, seed: 4 + i, sound: id === 'new' || id === 'back' ? null : 'ui_confirm' }), l = { id, text, b, first: id === 'new', mark: news && (() => b.classList.toggle('new6', news())) }; b.dataset.line = id; b.onlit = (on) => { l.on = on; }; l.mark?.(); box.append(b); return l;
+    const plain = ['marks', 'book', 'menu'].includes(id), b = ui.choice(text(), plain ? () => { ui.audio?.unlock?.(); ui.sound('ui_confirm', { gain: 0.8 }); fn(); } : fn, { face: 'small', size: 30, seed: 4 + i, sound: null }), l = { id, text, b, first: id === 'new', mark: news && (() => b.classList.toggle('new6', news())) }; b.dataset.line = id; b.onlit = (on) => { l.on = on; }; l.mark?.(); box.append(b); return l;
   }), line = Object.fromEntries(lines.map((l) => [l.id, l.b])), shade = document.createElement('div'); box.className = 'lines6'; shade.className = 'shade6'; el.append(shade, box);          // what is under the words is a little darker: she stays, and they can be read
   const listen = ui.choice(texts.SONG.listen, null, { face: 'small', size: 36, seed: 4 }); if (deaf) { box.style.display = 'none'; el.append(listen); for (const n of ['pointerup', 'click']) el.addEventListener(n, hears); }
   const mark = document.createElement('div'); mark.className = 'mark6'; mark.textContent = ui.version || ''; mark.setAttribute('aria-label', `${texts.MENU.version} ${ui.version || ''}`); el.append(mark);
@@ -55,7 +59,7 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   lay(); el.keys = { ok: () => (deaf ? hears() : (life ? line.back : line.new).click()) }; ui.party?.mount?.(el, { lines: line, at: () => top }); el.refit = () => { lay(); acc = 1; ui.party?.refresh?.(true); };
 
   // The music, for whoever has put some in this browser (song.js).
-  const plays = (v) => { if (v && ui.screen === el) { piece = v; ui.audio?.theme?.(v.file, { at: v.at }); } return v; }, tune = song().then(plays).catch(() => null).then((v) => { if (!v) hears(); return v; });
+  const plays = (v) => { if (ui.screen !== el || (!v && own)) return v; own = v || false; piece = v || null; if (yes) sings(); return v; }, tune = song().catch(() => null).then(plays).then((v) => { if (!v) hears(); return v; });
   // ?song: one line says whether there is a piece and whether one hears it. A touch on it asks for a file.
   const tells = () => {
     const s = ui.audio?.song, S = texts.SONG, name = piece ? (piece.name.length > 24 ? piece.name.slice(0, 23) + '…' : piece.name) : '', here = piece && !s?.bad, how = !piece ? S.choose : !here ? S.bad : !ui.settings.sound ? S.off : deaf ? name : s?.on || s?.asks ? texts.fill(S.plays, { name }) : S.touch;
@@ -83,7 +87,7 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
 
   clock.wait(3.4).then(() => ui.audio?.keep?.('halo', 3.4, 1)); await pressed; if (ui.screen !== el) return;
   // ---- the word is touched
-  el.keys = {}; el.refit = null; el.covered = false; box.style.pointerEvents = 'none'; el.music?.remove(); mark.remove(); el.onbegin?.(); for (const o of el.querySelectorAll(':scope>.daily,:scope>.menu6,:scope>.marks8,:scope>.persona6')) o.remove(); ui.sound('ui_confirm', { gain: 0.7 }); ui.buzz(14); const w0 = lines.map((l) => l.b.word.ink), n0 = name.ink; left = 0; clock.run(0.3, (k) => lines.forEach((l, i) => { l.b.word.set(w0[i] * (1 - k)); l.b.style.setProperty('--k', 0); shade.style.opacity = Math.min(shade.style.opacity, 1 - k); })).then(() => box.remove());
+  el.keys = {}; el.refit = null; el.covered = false; box.style.pointerEvents = 'none'; el.music?.remove(); mark.remove(); el.onbegin?.(); for (const o of el.querySelectorAll(':scope>.daily,:scope>.menu6,:scope>.marks8,:scope>.persona6')) o.remove(); quiet(); if (!how.day) strikes(); ui.buzz(14); const w0 = lines.map((l) => l.b.word.ink), n0 = name.ink; left = 0; clock.run(0.3, (k) => lines.forEach((l, i) => { l.b.word.set(w0[i] * (1 - k)); l.b.style.setProperty('--k', 0); shade.style.opacity = Math.min(shade.style.opacity, 1 - k); })).then(() => box.remove());
   if (!kept) { left = -2; waits = 0.001; while (!kept && ui.screen === el) await clock.wait(0.05); if (ui.screen !== el) return; left = 0; }          // she has heard. The night is not there yet
   const from = { ...s }, long = ui.still ? 0.9 : GOES; ui.audio?.stuff?.('halo', { dur: 3.4, gain: 0.5 }); ui.audio?.stuff?.('cloth', { dur: 0.9, gain: 0.14, delay: 0.3 }); ui.audio?.play?.('light_in', { gain: 0.3, rate: 0.7 }); ui.buzz([0, 500, 12, 260, 16, 200, 22, 150, 30]);
   if (here < 0) await Promise.race([pic, clock.wait(0.2)]);

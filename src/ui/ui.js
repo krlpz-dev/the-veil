@@ -97,7 +97,8 @@ export class UI {
   names() { const { tongue } = this.texts; this.root.lang = document.documentElement.lang = tongue; }
   buzz(p = 8) { if (!this.values.vibration) return; try { navigator.vibrate?.(p); } catch { /* not allowed yet */ } }
   // A finger on wood, a leaf that turns, a book that is put down: recordings, as soon as they are there.
-  sound(name, o) { try { if (!(TOUCH[name] && this.audio?.real?.(TOUCH[name], { dur: 1.2, ...o }))) this.audio?.play?.(name, o); } catch (e) { console.warn(e); } }
+  // Under the first screen, whatever one presses is iron (audio.iron).
+  sound(name, o) { try { if (name !== 'page_touch' && this.screen?.dataset.name === 'title' && this.audio?.iron?.('small', o)) return; if (!(TOUCH[name] && this.audio?.real?.(TOUCH[name], { dur: 1.2, ...o }))) this.audio?.play?.(name, o); } catch (e) { console.warn(e); } }
 
   // ---- screens
   gate() { return this.guard(gate(this), undefined); }

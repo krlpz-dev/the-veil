@@ -77,6 +77,24 @@ export class AudioBox {
     }).catch((e) => { this.taking = null; this.bytes.delete('matter.mp3'); this.warn(e); return false; });
   }
 
+  // The iron of the first screen, with its echo and the stone round it (tools/title.py). Asked for by the title, and nothing waits for it.
+  irons() {
+    return this.forging ||= Promise.all([fetch(this.base + 'metal.json').then((r) => { if (!r.ok) throw new Error('metal.json'); return r.json(); }), this.fetchBytes('metal.mp3')]).then(async ([all, data]) => {
+      const buf = await this.decode(data, DECODE_RATE), ch = buf.getChannelData(0), sr = buf.sampleRate; this.bytes.delete('metal.mp3');
+      let p = 0; for (let i = 0, m = 0, n = Math.min(ch.length, sr * 0.25); i < n; i++) { const v = Math.abs(ch[i]); if (v > m) { m = v; p = i; } }
+      const shift = p / sr - all._sync[0]; this.metal = { buf, all, shift: Math.abs(shift) > 0.12 ? 0 : shift, was: {}, on: [] }; return true;
+    }).catch((e) => { this.forging = null; this.bytes.delete('metal.mp3'); this.warn(e); return false; });
+  }
+  // 'small' or 'great'. Two at once at most: the one before them goes away. False when it is not there (yet).
+  iron(kind, { gain = 1 } = {}) {
+    const M = this.metal, c = this.ctx, set = M?.all[kind]; if (!set || !c || this.muted) return false;
+    try {
+      let k = Math.floor(Math.random() * set.length); if (k === M.was[kind]) k = (k + 1) % set.length; M.was[kind] = k; const [at, len, loud] = set[k], s = c.createBufferSource(), g = c.createGain(), o = { s, g };
+      while (M.on.length > 1) { const old = M.on.shift(); this.ramp(old.g.gain, 0, 0.12); old.s.stop(c.currentTime + 0.15); }
+      s.buffer = M.buf; g.gain.value = loud * gain; s.connect(g); g.connect(this.sfx); s.onended = () => { M.on = M.on.filter((q) => q !== o); g.disconnect(); }; s.start(0, at + M.shift, len); M.on.push(o); return true;
+    } catch (e) { this.warn(e); return false; }
+  }
+
   // From the first tap. Resolves once the context is running, or gives up quietly.
   async unlock() {
     this.start();
@@ -336,15 +354,19 @@ export class AudioBox {
 
   // One long piece, that is read as it is heard and never decoded as a whole. src: an address, or a file (Blob). at: the second it begins at, and comes back to.
   // A browser says nothing before it has been touched: it begins at once where that is allowed, else with the first touch. Without src it goes away.
-  theme(src, { at = 0, gain = 0.8, fade = 2 } = {}) {
+  // rest: seconds of silence between its end and its beginning.
+  theme(src, { at = 0, gain = 0.8, fade = 2, rest = 0 } = {}) {
     const old = this.song; if (old && src && old.src === src && old.at === at) return; this.song = null;
-    if (old) { const out = Math.max(0.05, fade); if (old.g) this.ramp(old.g.gain, 0, out); setTimeout(() => { old.el.pause(); old.el.removeAttribute('src'); old.el.load(); if (old.url) URL.revokeObjectURL(old.url); try { old.g?.disconnect(); } catch { /* gone */ } }, out * 1000 + 60); }
+    if (old) { clearTimeout(old.wait); const out = Math.max(0.05, fade); if (old.g) this.ramp(old.g.gain, 0, out); setTimeout(() => { old.el.pause(); old.el.removeAttribute('src'); old.el.load(); if (old.url) URL.revokeObjectURL(old.url); try { old.g?.disconnect(); } catch { /* gone */ } }, out * 1000 + 60); }
     if (!src || typeof Audio !== 'function') { if (this.ctx) this.ramp(this.under.gain, 1, Math.max(0.05, fade)); return; }
-    const el = new Audio(), url = typeof src === 'string' ? null : URL.createObjectURL(src), s = this.song = { src, at, gain, fade, el, url, g: null, on: false, asks: false, bad: false }, from = () => { if (at > 0 && at < (el.duration || 1e9) && el.currentTime < at) el.currentTime = at; };
-    el.preload = 'auto'; el.addEventListener('error', () => { if (el.getAttribute('src')) s.bad = true; }); el.addEventListener('loadedmetadata', from); el.addEventListener('ended', () => { el.currentTime = at < el.duration ? at : 0; if (this.song === s && s.on) el.play().catch(() => {}); }); el.src = url || src; this.sing();
+    const el = new Audio(), url = typeof src === 'string' ? null : URL.createObjectURL(src), s = this.song = { src, at, gain, fade, el, url, g: null, on: false, asks: false, bad: false, wait: 0 }, from = () => { if (at > 0 && at < (el.duration || 1e9) && el.currentTime < at) el.currentTime = at; };
+    el.preload = 'auto'; el.addEventListener('error', () => { if (el.getAttribute('src')) s.bad = true; }); el.addEventListener('loadedmetadata', from); el.addEventListener('ended', () => {
+      el.currentTime = at < el.duration ? at : 0; if (this.song !== s || !s.on) return; if (!rest) { el.play().catch(() => {}); return; }
+      s.on = false; if (s.g) this.ramp(s.g.gain, 0, 0.02); s.wait = setTimeout(() => { s.wait = 0; if (this.song === s && !document.hidden) this.sing(); }, rest * 1000);
+    }); el.src = url || src; this.sing();
   }
   sing() {
-    const s = this.song; if (!s || s.on || s.asks || this.muted) return; this.start(); const c = this.ctx; if (!c) return; s.asks = true;
+    const s = this.song; if (!s || s.on || s.asks || s.wait || this.muted) return; this.start(); const c = this.ctx; if (!c) return; s.asks = true;
     try { if (!s.g) { const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(s.el).connect(g); g.connect(this.songs); s.g = g; } if (c.state !== 'running') c.resume?.()?.catch?.(() => {}); } catch (e) { this.warn(e); }
     s.el.play().then(() => { s.asks = false; if (this.song !== s) return; s.on = true; if (s.g) this.ramp(s.g.gain, s.gain, s.fade); this.ramp(this.under.gain, 0.3, s.fade); }, (e) => { s.asks = false; if (e?.name === 'NotSupportedError') s.bad = true; });
   }
