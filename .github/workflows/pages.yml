@@ -27,6 +27,19 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The trial of the branch `optimisation`, beside the game, under essai/. Whatever goes wrong with it, the game is published without it.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: optimisation
+          path: .essai
+      - name: Trial
+        continue-on-error: true
+        working-directory: .essai
+        run: |
+          npm ci
+          VEIL_APART=1 npm run build
+          cp -r dist ../dist/essai
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
