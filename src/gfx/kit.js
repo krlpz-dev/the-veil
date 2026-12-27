@@ -15,14 +15,13 @@ const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mu
 const SOAK = { sand: 0.62, silt: 1, wrack: 0.12, fish: 0.62, shingle: 0.3 };
 const STONES = ['wall', 'walltop', 'cliff', 'daub', 'basalt', 'niches', 'cave', 'hedge', 'hedgetop', 'colombage', 'suie'], USUAL = ['wall', 'walltop', 'cliff'], SIZE = 1024;     // a land may be built of something else (data/biomes.js): faces, tops, rock under the floor. SIZE: pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
 const FIRST = ['grass', 'dirt', 'leaves'];                                 // what the first place always shows, the rest comes when asked for
-const BANKS = ['smoke', 'spray', 'well', 'ebb', 'banner', 'thicket', 'shutters', 'pages'];                                          // the airs between two places (data/biomes.js) that are made of a picture
 
 export class Kit {
   constructor(renderer, base, packer) {
     this.renderer = renderer; this.base = base + 'env/'; this.packer = packer; this.sheets = [];
     this.noise = noiseTexture(256, 11);
     this.jobs = new Map(); this.here = new Set(); this.shown = []; this.props = {}; this.decals = {}; this.done = 0; this.total = 0; this.onProgress = null;
-    this.groundMetres = 8; this.gain = {}; this.pages = {}; this.lands = {}; this.banks = {};
+    this.groundMetres = 8; this.gain = {}; this.pages = {}; this.lands = {}; this.veils = {};
   }
   async image(name) {
     this.total++;
@@ -81,10 +80,10 @@ export class Kit {
     const { sea } = BIOMES[id] || BIOMES.foret; if (!sea) return null;
     return this.once('sea', async () => { const im = await this.image('sea'); if (!im) return [false]; const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { srgb: true, aniso: 2 })); this.waves = s.texture; await s.put(im); this.shown.push({ name: 'sea', put: (v) => s.put(v) }); return [true]; });
   }
-  // The bank of smoke, or of spray, one leaves some of the lands through (tools/smoke.py, tools/spray.py, src/gfx/fx/post.js).
-  bank(id) {
-    const name = BIOMES[id]?.air?.kind; if (!BANKS.includes(name)) return null;
-    return this.once(name, async () => { const im = await this.image(name); if (!im) return [false]; const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { srgb: false, pack: false, aniso: 1 })); this.banks[name] = s.texture; await s.put(im); this.shown.push({ name, put: (v) => s.put(v) }); return [true]; });
+  // What closes in front of him between two places of a land (tools/veils.py, src/gfx/fx/post.js).
+  veil(id) {
+    if (!BIOMES[id]) return null; const name = id + '_veil';
+    return this.once(name, async () => { const im = await this.image(name); if (!im) return [false]; const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { srgb: false, pack: false, aniso: 1 })); this.veils[id] = s.texture; await s.put(im); this.shown.push({ name, put: (v) => s.put(v) }); return [true]; });
   }
   // The black birds that hang in the air there (tools/birds.py, src/gfx/fx/flock.js).
   birds(id) {
@@ -116,7 +115,7 @@ export class Kit {
   stones(id) { return Promise.all(this.built(id).map((n) => this.stone(n))); }
   ground(g) { const i = GROUNDS.indexOf(g), all = GROUNDS.length; return this.once(g, () => Promise.all([this.layer('groundC', i, 'ground_' + g, true, all), this.layer('groundN', i, 'ground_' + g + '_n', false, all)])); }
   // Everything a biome can show. Safe to call twice.
-  biome(id) { return Promise.all([...(BIOMES[id] || BIOMES.foret).ground.map((g) => this.ground(g)), this.stones(id), this.land(id), this.water(id), this.bank(id), this.birds(id)]); }
+  biome(id) { return Promise.all([...(BIOMES[id] || BIOMES.foret).ground.map((g) => this.ground(g)), this.stones(id), this.land(id), this.water(id), this.veil(id), this.birds(id)]); }
   // What one place shows and is not here yet: a promise, or null when nothing is missing.
   need(zone) {
     const d = zone.splat && zone.splat.data, used = (k) => { if (!d) return true; for (let i = k; i < d.length; i += 4) if (d[i] > 8) return true; return false; };
@@ -124,7 +123,7 @@ export class Kit {
     if (!this.walled(zone.biome) && ((zone.walls || []).length || (zone.arches || []).length || (zone.floor && zone.floor.abyss) || zone.relief)) jobs.push(this.stones(zone.biome));
     const land = zone.pictures || zone.biome; if (this.env.lands?.[land] && !this.pages[land]) jobs.push(this.land(land));       // pictures: a place that has a sheet of its own
     if (BIOMES[zone.biome]?.sea && !this.here.has('sea')) jobs.push(this.water(zone.biome));
-    const air = BIOMES[zone.biome]?.air?.kind; if (BANKS.includes(air) && !this.here.has(air)) jobs.push(this.bank(zone.biome));
+    if (BIOMES[zone.biome] && !this.here.has(zone.biome + '_veil')) jobs.push(this.veil(zone.biome));
     if (zone.hanging?.length && !this.here.has('birds')) jobs.push(this.birds(zone.biome));
     return jobs.length ? Promise.all(jobs) : null;
   }

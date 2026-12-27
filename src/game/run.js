@@ -91,9 +91,9 @@ import { Tally } from './tally.js';
 import { EVERY, his, kept, lightOf, plain, setHis, setTheirs, theirs } from './kept.js';
 
 // One life: one place after the other, until he falls. Night before it and night after it, and never in between: there he only walks through the air of the country.
-const SHUT = 0.3, DAWN = 1.7, INTO = 0.5, OUT = 0.8, CLEARS = -0.8;                    // CLEARS: how much light there is when the night gives way: below zero, more than there ever was
+const SHUT = 0.3, DAWN = 1.7, INTO = 1.05, OUT = 1.5, REST = 0.12, CLEARS = -0.8;                    // CLEARS: how much light there is when the night gives way: below zero, more than there ever was
 // What one hears of the air between two places. x: from which side, the sea being on the right.
-const GOES = { banner: [['cloth', { dur: 0.9, gain: 0.3, rate: 0.55 }], ['gale', { dur: 2.2, gain: 0.24, rate: 0.95, x: -3 }], ['cloth', { dur: 0.6, gain: 0.22, rate: 0.7, delay: 0.7 }]], thicket: [['mow', { dur: 1.3, gain: 0.2, rate: 0.7 }], ['cloth', { dur: 0.5, gain: 0.12, rate: 1.5, delay: 0.5 }]], candle: [['breath', { dur: 0.5, gain: 0.2, rate: 1.15 }]], well: [['gale', { dur: 2.8, gain: 0.17, rate: 0.5 }], ['knock', { gain: 0.16, rate: 1.5, delay: 0.25 }], ['knock', { gain: 0.09, rate: 1.42, delay: 0.62 }], ['knock', { gain: 0.05, rate: 1.36, delay: 0.88 }], ['drops', { dur: 0.2, gain: 0.12, delay: 1.7 }]], smoke: [['gale', { dur: 2.6, gain: 0.2, rate: 0.72, x: -3 }]], spray: [['surf', { dur: 2.8, gain: 0.42, x: 3 }], ['gale', { dur: 2.4, gain: 0.3, rate: 1.05, x: 3 }]] };
+const GOES = { gale: { dur: 3, gain: 0.11, rate: 0.55 } };                             // what one hears of it: hardly more than the air
 const LATE = 12;                                                                // seconds he walks in the air between two places before he is led somewhere else
 const LIGHT = 0.35;                                                              // the light that is left to somebody who is raised
 // The end of a life, in seconds: when the others come apart and how long each takes, from when to when the colours go, one goes up (FAR: how small the place is then) and the ink closes, and when the line comes.
@@ -130,8 +130,8 @@ export class Run {
   setLid(v) { this.lid = v; this.ctx.stage.post.night = v; }
   *shut(d = SHUT) { const a = this.lid; yield* tween(d, (k) => this.setLid(a + (1 - a) * easeIn(k, 1.7))); }
   *wake() { this.setLid(1); yield* tween(DAWN, (k) => this.setLid(1 - smooth(k))); }
-  // The air of a place: k of it between him and us. held: the land he comes from, when its passage is a whole (air.whole): what closed there is what opens here.
-  air(k, biome = this.held || this.ctx.build?.biome) { const a = BIOMES[biome]?.air, { stage } = this.ctx; this.veil = k; if (k > 0) stage.airs?.(a?.kind); stage.post.air?.(a, k, this.turn, this.dusk, this.side || this.ctx.build?.sea || 1); }
+  // k of what closes between him and us from one place to the next: it is what stands in the land he is in. In the dark, one land has taken the place of the other.
+  air(k) { const id = this.ctx.build?.biome, { stage } = this.ctx; this.veil = k; if (k > 0) stage.veils?.(id); stage.post.air?.(BIOMES[id]?.air, k, this.turn, this.turn < 0.5 ? -1 : 1); }
 
   // ---- a life -----------------------------------------------------------------------------------------------------------
   // Builds the first place in the dark. Nothing is visible, nothing moves yet.
@@ -153,7 +153,7 @@ export class Run {
     hero.weapon = from.weapon; g.spawnHero(); ctx.wounds.reset(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); ctx.mind.reset(seed); hero.manner?.reset();
     stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0; stage.post.grey = 0; stage.post.ink = 0; this.alone = false;
     stage.gaze.revive?.(1);
-    this.look(null); this.setLid(1); this.held = null; this.air(0);
+    this.look(null); this.setLid(1); this.air(0);
     this.trader.reset(); this.dealer.reset(); this.casket.reset(); this.crown.reset(); this.pack.reset(); this.volley.reset(); this.standard.reset(); this.quests.reset(); this.digger.reset(); this.meets.reset(); this.boons.reset(); this.strokes.reset(); this.tether.reset(); this.ledge.reset(); this.lake.reset(seed); this.hound.reset(); this.faithful.leaves(); this.oaths.reset(); this.graces.reset(); this.leaves.counts(); this.behind.reset(); this.fires.reset(); this.brew.reset(); this.starts = start; this.plan = this.draws(); this.regard.reset(step); this.omens.reset(); this.views.reset(seed); this.threshold.reset(); this.hunt.reset(seed); this.rift.reset(seed);
     this.firstLife = kit.meta.isFirstRun(ctx.meta); const { settings, hints, ...past } = this.world; this.past = plain(past); const { back } = this;
     const at = back ? back.door.node : this.nodeAt(step, kind, biome), node = back ? at : this.ledge.sure ? this.ledge.node(at) : this.lake.sure ? this.lake.node(at) : this.shows(at);
@@ -304,10 +304,10 @@ export class Run {
   }
   // sent: the same, already decided for all of them (src/net/net.js).
   *pass(exit, sent) {
-    const { ctx, g } = this, { director, kit } = ctx, from = ctx.build?.biome, a = BIOMES[from]?.air;
-    this.held = null; this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next(); this.dusk = +((exit.trail ? ctx.build : sent?.next || kit.nextNode(this.plan, exit))?.biome !== from); this.side = ctx.build?.sea || 0;
-    for (const [name, o] of GOES[a?.kind] || []) ctx.audio.stuff?.(name, { ...o, x: (o.x || 0) * (this.side || 1) }); if (a?.still) ctx.audio.duck?.(0.94, a.still, a.into * 0.7);
-    yield* tween(a?.into || INTO, (k) => this.air(k));
+    const { ctx, g } = this, { director, kit } = ctx, from = ctx.build?.biome;
+    this.lines.busy = 0; ctx.ui.whisper(null); this.first.hide(); this.turn = this.rng.next();
+    for (const [name, o] of Object.entries(GOES)) ctx.audio.stuff?.(name, o);
+    yield* tween(INTO, (k) => this.air(k));
     const { followers, next, pack, near } = sent || this.onward(exit); this.hunt.pack = pack; this.hunt.near = near;
     director.leave(); if (this.fallen) this.stands();
     g.remember(ctx.kit.meta.reachStep, next.step);
@@ -316,8 +316,8 @@ export class Run {
       let here = false; wait.then(() => { here = true; }, (e) => { console.error('[run]', e); }); const late = () => { let t = 0; return (dt) => here || (t += dt) > LATE; };
       yield late(); while (!here && !(to = sent ? null : this.meanwhile(next, from))) { to = next; yield late(); } if (here) to = next;
     }
-    this.dusk = +(to.biome !== from); this.build(to, followers); this.side ||= ctx.build.sea || 1; this.held = a?.whole ? from : null; this.air(1);            // the wind does not turn while one goes through it
-    yield 0.06 + (a?.rest || 0);                                              // the first picture of a place is the slowest: nobody sees it
+    this.build(to, followers); this.air(1);                           // from now on it is what stands in the next country
+    yield REST;                                                               // the first picture of a place is the slowest: nobody sees it
     yield* this.threshold.opens();
     this.state = 'place'; this.playing = true;
     this.co.run(this.clears());                                               // by itself, and first of all: whatever goes wrong when he arrives, he sees where he is
@@ -325,7 +325,7 @@ export class Run {
     this.ambience();
     this.arrive();
   }
-  *clears() { yield* tween(BIOMES[this.held || this.ctx.build?.biome]?.air?.out || OUT, (k) => this.air((1 - k) ** 1.25)); this.held = null; }
+  *clears() { yield* tween(OUT, (k) => this.air(1 - k)); }
   // The next place does not come. A quiet one, made only of what is here already, and the way out of it leads to the one that was missing. null: there is none.
   meanwhile(next, from) {
     const { kit } = this.ctx, id = next.id.replace('*', ''), { trader, meet, sign, precedent, knight, foe, watcher, rare, opens, scene, ...q } = next;

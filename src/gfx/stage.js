@@ -82,8 +82,8 @@ export class Stage {
   // A picture of somebody else (bodies, weapons), kept as small as the eye allows. img is let go. again(): brings it back after a lost context.
   async painting(img, o, again) { const s = new Sheet(this.renderer, this.packer, img.width, img.height, o); await s.put(img); this.again.push(async (from) => { s.make(); await s.put(await again(from)); }); return s.texture; }
 
-  // What one goes through between two places: the picture of that air, once it is here (kit.bank).
-  airs(kind) { const b = this.kit?.banks?.[kind]; if (b) this.post.dress(b); }
+  // What closes in front of him between two places of this land, once its picture is here (kit.veil).
+  veils(id) { this.post.dress(this.kit?.veils?.[id]); }
 
   // ---- a new place
   build(zone) {
@@ -98,7 +98,7 @@ export class Stage {
     this.masonry.build(zone, kit); this.crag.build(zone, kit); this.lake.build(zone, kit); this.molten.build(zone, kit); this.prints.clear();
     this.sprites.build(zone, this.map, kit);
     this.paint.build(zone, this.map, kit);
-    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow); this.post.dress(null, kit.flock);
+    this.abyss.mesh.visible = !!(zone.floor && zone.floor.abyss); this.abyss.dress(kit, zone.biome, zone.snow);
     this.occluders = this.findOccluders(zone);
     this.mood = this.moodOf(zone.biome, zone.mood); this.buildFires(zone); const b = zone.bounds, e = zone.floor?.under ? 3.2 : 0; if (b) lightUniforms.uEnds.value.set(b.minZ, b.maxZ, e, 0);
     if (zone.snow) this.mood.shafts = 0; const q = zone.sky; lightUniforms.uHole.value.set(q?.x ?? 0, q?.z ?? 0, q?.r ?? 0, 0); if (q) Object.assign(this.mood, { shafts: 2.6, well: WELL });
