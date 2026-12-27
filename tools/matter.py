@@ -1,4 +1,4 @@
-"""What he touches, from recordings: public/assets/audio/matter.mp3 and matter.json.
+"""What he touches, what he walks on and what lives there, from recordings: public/assets/audio/matter.mp3 and matter.json.
 
     python3 tools/matter.py <folder of the recordings>
 
@@ -7,7 +7,7 @@ Each take is cut, turned lower or higher, cleaned under what a phone can say, th
 (src/audio/stuff.js, leather.js, stone.js, or the sprite), so that the gains written in the game still hold.
 Needs numpy, scipy, ffmpeg and node.
 """
-import json, os, subprocess, sys
+import json, math, os, random, subprocess, sys
 import numpy as np
 from scipy.ndimage import maximum_filter1d
 from scipy.signal import butter, sosfilt, sosfiltfilt
@@ -22,6 +22,18 @@ HINGE, FLOOR = 'creaky_door_hinge.wav', ['floor_creak%d.wav' % k for k in (1, 2,
 OPENS, SHUTS = 'sounds_8/door_creak_open.wav', 'sounds_8/door_creak_close.wav'
 CRACK = {k: 'wood_impact/crack%02d.mp3.flac' % k for k in range(1, 11)}
 LOCK = 'accessory/sfx/keyhole-lockbox-%s-0%d.wav'
+# Many small feet, four by four, that come and go by. rnd: random.Random.
+def scurry(rnd):
+    all_, HARD = [], ((0.08, 0.18), (0.09, 0.19), (0.08, 0.18), (0.12, 0.22))
+    for _ in range(4):
+        at, rate = rnd.uniform(0, 0.3), rnd.uniform(1.9, 2.7)
+        while at < 2.4:
+            for late in (0, 0.017, 0.038, 0.054):
+                k = rnd.randrange(4); all_.append(('hard-footstep%d.wav' % (k + 1), *HARD[k], rate * rnd.uniform(0.9, 1.1), math.sin(math.pi * (at + 0.1) / 2.6) * rnd.uniform(0.35, 1), at + late))
+            at += rnd.uniform(0.12, 0.26)
+    return all_
+
+
 FAMILIES = {
     # wood
     'chest': ('stuff lid', 0.6, [
@@ -87,9 +99,41 @@ FAMILIES = {
     'home': ('leather home', 0.2, [one('weapons-apparel/sfx/seax-sheathe-04.wav', 0.56, 0.80), one('weapons-apparel/sfx/seax-sheathe-01.wav', 0.18, 0.42), one('weapons-apparel/sfx/seax-sheathe-05.wav', 0.10, 0.32)]),
     'out': ('leather out', 0.25, many(['drawKnife1.mp3', 'drawKnife2.mp3', 'drawKnife3.mp3'], 0.85)),
     'hang': ('leather hang', 0.2, [one('boots-leather-step-01.wav', 0, 0.3), one('boots-leather-step-03.wav', 0, 0.3), one('boots-leather-jump-03.wav', 0, 0.35)]),
+    # what one walks on
+    'grass': ('sprite step_grass_1', 0, [one('grass_footsteps.wav', a, b) for a, b in ((0.17, 0.47), (0.71, 1.04), (1.21, 1.54), (1.78, 2.08), (2.31, 2.70), (2.89, 3.18), (3.33, 3.72))]),
+    'flags': ('sprite step_stone_1', 0, [one('flac/Fantozzi-Stone%s.flac' % k, a) for k, a in (('L1', 0), ('R1', 0), ('L2', 0), ('R2', 0), ('L3', 0.045), ('R3', 0))]),
+    'sand': ('stuff sand', 0.2, [one('flac/Fantozzi-Sand%s.flac' % k, a) for k, a in (('L1', 0), ('R1', 0.045), ('L2', 0), ('R2', 0.025), ('L3', 0), ('R3', 0))]),
+    'wade': ('stuff wade', 0.3, [
+        [('water_splash-02.flac', 0, None, 0.9, 1.0, 0.0), ('mud-steps-05.wav', 0.15, 0.42, 0.9, 0.7, 0.0)],
+        [('water_splash-03.flac', 0.05, 0.6, 0.9, 1.0, 0.0), ('mud-steps-05.wav', 0.77, 1.06, 0.9, 0.7, 0.0)],
+        [('water-splash-and-sand-footsteps/splash1_0.wav', 0.53, 1.05, 0.9, 1.0, 0.0), ('mud-steps-04.wav', 0.17, 0.40, 0.9, 0.6, 0.0)],
+        [('water_splash-04.flac', 0.05, 0.55, 0.85, 1.0, 0.0), ('mud-steps-04.wav', 0.86, 1.10, 0.9, 0.6, 0.0)],
+        [('water-splash-and-sand-footsteps/splash2_0.wav', 0.65, 1.12, 0.9, 1.0, 0.0), ('mud-steps-02.wav', 0.73, 0.98, 0.9, 0.6, 0.0)]]),
+    'block': ('sprite step_stone_1', 0, [one('small_rock_impact.wav', r=0.55), one('rock_break_0.ogg', 0, 0.4, 0.6), [('small_rock_impact.wav', 0, None, 0.45, 1.0, 0.0), ('rock_break_0.ogg', 0, 0.3, 0.8, 0.4, 0.02)]]),
+    'tread': ('sprite abom_step_1', 0, [
+        [('soil-steps-01.wav', 0.14, 0.45, 0.5, 1.0, 0.0), ('small_rock_impact.wav', 0, 0.2, 0.4, 0.7, 0.0)],
+        [('soil-steps-01.wav', 0.78, 1.15, 0.5, 1.0, 0.0), ('qubodup-DoorClose04.flac', 0, None, 0.5, 0.5, 0.0)],
+        [('mud-steps-05.wav', 0.15, 0.50, 0.5, 1.0, 0.0), ('small_rock_impact.wav', 0, 0.2, 0.36, 0.7, 0.0)]]),
+    'palm': ('stuff slap', 0.24, [[('slap-1.mp3', 0, None, 0.75, 0.8, 0.0), ('flac/Fantozzi-StoneL2.flac', 0, None, 0.9, 1.0, 0.0)], [('slap-1.mp3', 0, None, 0.68, 0.8, 0.0), ('flac/Fantozzi-StoneR3.flac', 0, None, 0.85, 1.0, 0.0)]]),
+    # dogs and wolves, a boar, rats, crows
+    'howl': ('stuff howl', 3.4, [one('wolf_howl-1.mp3', 0.45, 4.95), one('wolf_howl-2.mp3', 0.0, 4.65)]),
+    'growl': ('stuff growl', 1.6, [one('dog/dog-growl.flac', r=0.72), one('dog/dog-grumble.flac', r=0.75), one('dog/dog-snarl.flac', r=0.70), one('dog/dog-grumble.flac', r=0.66)]),
+    'snarl': ('stuff snarl', 0.62, [one('dog/dog-snarl.flac', r=0.9), one('dog/dog-growl.flac', r=0.98), one('dog/dog-snarl.flac', r=1.02), one('dog/dog-grumble.flac', r=1.0)]),
+    'beast': ('stuff snarl', 1.0, [one('gorilla_snarl_03.flac', r=0.85), one('gorilla_snarl_02.flac', r=0.8)]),
+    'bark': ('stuff bark', 0.5, [one('dog_barking_mono.wav', a, b, 0.92) for a, b in ((0.0, 0.32), (0.49, 0.80), (1.08, 1.42), (1.65, 2.04))]),
+    'whine': ('stuff whine', 0.7, [one('Sad Dog.wav', 0.46, 1.56), one('Sad Dog.wav', 1.75, 2.75), one('Sad Dog.wav', 3.10, 3.80)]),
+    'shake': ('stuff shake', 0.9, [[('cat flap ears.wav', 0.05, 0.32, 0.72, 0.8, 0.0), ('cat flap ears.wav', 0.05, 0.32, 0.66, 1.0, 0.30)], [('cat flap ears.wav', 0.05, 0.32, 0.68, 1.0, 0.0), ('cat flap ears.wav', 0.05, 0.32, 0.76, 0.7, 0.33)]]),
+    'grunt': ('stuff grunt', 0.6, [one('pig-1.mp3', 1.03, 1.60, 0.82), one('pig-1.mp3', 1.86, 2.36, 0.82), [('pig-1.mp3', 0.0, 0.17, 0.8, 1.0, 0.0), ('pig-1.mp3', 1.86, 2.10, 0.78, 0.8, 0.27)]]),
+    'squeal': ('stuff squeal', 0.7, [one('pig-2.mp3', 0.0, 0.85, 0.88), one('pig-3.mp3', 0.0, 1.32, 0.9), one('pig-4.mp3', 0.0, 1.24, 0.88)]),
+    'snort': ('stuff snort', 0.3, [one('dog-frieda-grunt-96khz-01.flac', 0.11, None, 0.8), one('pig-1.mp3', 0.0, 0.17, 0.7)]),
+    'squeak': ('stuff squeak', 0.5, [one('bat_01.flac', 0.10, 0.42, 0.8), one('bat_01.flac', 0.48, 0.92, 0.8), one('bat_02.flac', 0.35, 0.80, 0.8), one('bat_02.flac', 0.95, 1.30, 0.8), one('bat_03.flac', 0.38, 0.72, 0.8)]),
+    'patter': ('stuff patter', 2.6, [scurry(random.Random(k)) for k in (1, 2, 3)]),
+    'claws': ('stuff claws', 0.9, [[('pencil-1.mp3', a, a + 0.2, 0.62 + 0.05 * k, 1.0, 0.02 * k) for k, a in enumerate((0.0, 0.22, 0.62))] + [('pencil-1.mp3', a, a + 0.2, 0.6 + 0.05 * k, 0.8, 0.42 + 0.02 * k) for k, a in enumerate(((0.88, 1.0, 0.22), (0.62, 0.0, 1.0))[q])] for q in (0, 1)]),
+    'caw': ('stuff caw', 0.34, [one('crow_caw.wav'), one('crow_caw.wav', r=0.9), one('crow_caw.wav', r=1.1), one('crow_caw.wav', 0.0, 0.38, 0.95)]),
+    'wings': ('stuff wings', 1.1, [[('wing_flap-2.mp3', 0.085, None, 1.0 + 0.05 * (k % 3), (1.0, 0.9, 0.8, 0.7, 0.55, 0.45, 0.35, 0.25)[k], (0.0, 0.15, 0.29, 0.44, 0.58, 0.74, 0.90, 1.07)[k] * f) for k in range(8)] for f in (1.0, 0.92)]),
 }
-TRIM = {'clang_1': 1.35, 'ui_tick': 2.4}      # as in src/audio/audio.js: what the game adds to these two
-LOWS = {'thud': 40, 'thump': 45, 'breach': 45, 'hull': 45, 'drag': 50, 'beam': 45}      # Hz: under that, nothing. The others stop at 90
+TRIM = {'clang_1': 1.35, 'ui_tick': 2.4, 'step_grass_1': 0.74, 'step_stone_1': 0.76, 'abom_step_1': 0.78}      # as in src/audio/audio.js: what the game adds to the first two. A step went through a pan that took a quarter of it
+LOWS = {'thud': 40, 'thump': 45, 'breach': 45, 'hull': 45, 'drag': 50, 'beam': 45, 'tread': 40, 'block': 45, 'howl': 220, 'whine': 260, 'caw': 260, 'squeak': 1200, 'patter': 300, 'claws': 250, 'wings': 120}      # Hz: under that, nothing. The others stop at 90
 
 
 def find(root):

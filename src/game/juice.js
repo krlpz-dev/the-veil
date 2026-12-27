@@ -322,7 +322,7 @@ export class Juice {
     const flat = !!result?.knock; stage.fx.blood(V, W, holds ? 0.16 : flat ? 0.3 : 0.45 + bite * 0.45, 'red'); if (flat) { this.play('clang', { gain: 0.5, rate: 0.46 }); feel.slow(0.3, 0.3); }          // the flat of an iron, as wide as a face
     stage.gaze.wound?.(bite);
     audio.duck(0.85, 0.45);                                                    // the fight goes away for an instant: only his own body is heard
-    if (holds) { audio.stuff?.('slap', { dur: 0.24, gain: 0.9, rate: 0.78 }); this.play('hurt', { gain: 0.8, delay: 0.03 }); return; }          // nothing is broken. Something has him
+    if (holds) { audio.stuff?.('slap', { dur: 0.24, gain: 0.9, rate: 0.78, made: true }); this.play('hurt', { gain: 0.8, delay: 0.03 }); return; }          // nothing is broken. Something has him
     this.play('hit_flesh', { gain: 1, rate: 0.86 }); this.play('hurt', { gain: 1.25, delay: 0.03 });
   }
 

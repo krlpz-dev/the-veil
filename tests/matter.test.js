@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { answers, plays, STANDS } from '../src/audio/matter.js';
+import { answers, plays, STANDS, STEPS } from '../src/audio/matter.js';
 import { stuff } from '../src/audio/stuff.js';
 
 const book = JSON.parse(fs.readFileSync(new URL('../public/assets/audio/matter.json', import.meta.url))), code = fs.readFileSync(new URL('../src/audio/matter.js', import.meta.url), 'utf8');
@@ -9,9 +9,9 @@ const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((f) 
 const names = [...code.slice(code.indexOf('NAMES = {'), code.indexOf('\n};')).matchAll(/(\w+): (?:\[|\(r\))/g)].map((m) => m[1]);
 
 test('every name finds its recordings, whatever the pace', () => {
-  assert.ok(names.length > 40);
+  assert.ok(names.length > 60); for (const n of STEPS) assert.ok(names.includes(n), n);
   for (const n of names) for (const r of [0.35, 0.6, 0.9, 1.3, 2.5]) { const a = answers(n, r); assert.ok(book[a.family]?.length >= 2, n + ' ' + a.family); assert.ok(a.speed >= 0.75 && a.speed <= 1.3); }
-  assert.equal(answers('growl'), null); assert.equal(answers('constructor'), null);
+  assert.equal(answers('hum'), null); assert.equal(answers('constructor'), null);
 });
 test('until the file has come, each of them can be made on the spot', () => { for (const n of Object.values(STANDS)) assert.ok(stuff(n, 0.3, 32000).length > 100, n); assert.ok(stuff('notch', 0.6, 32000).length > 100); });
 test('every sound the game asks for exists', () => {

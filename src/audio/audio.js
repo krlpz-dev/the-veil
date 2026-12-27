@@ -11,7 +11,7 @@
 import { stone } from './stone.js';
 import { leather } from './leather.js';
 import { stuff } from './stuff.js';
-import { answers, plays, STANDS } from './matter.js';
+import { answers, plays, STANDS, STEPS } from './matter.js';
 
 const MASTER = 0.7;
 const VOICES = 24;
@@ -20,6 +20,7 @@ const TAKE_RATE = 32000;
 const LOOP_RATE = 24000; // the loops hold nothing above 7 kHz: decoded at their own rate they take half the memory
 const BAR = { combat: 3, boss: 2.5 }; // seconds, first stroke on loopStart
 const EYE_CUT = 4.62; // eye_open ends in exactly nothing
+const CROWD = 5;                                       // how many steps at the same time
 const BLOWS = new Set(['knock', 'plate']); // also part of a blow, where they go on being made on the spot
 const KEEP = 140; // seconds of decoded loops kept in memory, in stereo and at LOOP_RATE: 27 MB
 const AIR = /^amb_/, AIRS = /^(amb|far)_/, HUSHES = 0.8, RETURNS = 4; // the air of a place goes when there is music, and comes back slowly once it is over: seconds
@@ -41,7 +42,7 @@ const heard = (d) => (d > 4 ? 1 / (1 + (d - 4) * 0.2 + (d - 4) ** 2 * 0.02) : 1)
 export class AudioBox {
   constructor(base = 'assets/audio/', { muted = false, context = null, loud = 1, music = 1 } = {}) {
     this.level = { loud, music }; this.base = base; this.muted = !!muted; this.ctx = null; this.given = context;
-    this.sprite = null; this.table = null; this.loopTable = null; this.groups = new Map(); this.shift = 0;
+    this.sprite = null; this.table = null; this.loopTable = null; this.groups = new Map(); this.shift = 0; this.feet = [];
     this.buffers = new Map(); this.bytes = new Map(); this.running = new Map(); this.voices = []; this.last = new Map(); this.stamp = new Map();
     this.wanted = null; this.tune = null; this.land = null; this.dying = 0; this.uses = 0; this.kept = new Map(); this.shutTo = 0;
     if (typeof document !== 'undefined') this.arm();
@@ -182,6 +183,7 @@ export class AudioBox {
     const c = this.ctx;
     if (!c || this.muted) return null;
     if (!this.sprite) { if (/^ui_/.test(name)) this.scratch(name, gain); return null; }
+    if (STEPS.has(name) && this.takes) return this.step(name, { gain, rate, x, z, delay });
     try {
       const set = this.groups.get(name); let pick = name;
       if (set) {
@@ -245,6 +247,11 @@ export class AudioBox {
       }
       return { stop: (fade = 0.3) => { try { this.ramp(g.gain, 0, fade); for (const s of on) s.stop(c.currentTime + fade + 0.05); } catch { /* over */ } } };
     } catch (e) { this.warn(e); return null; }
+  }
+  // A foot. When many walk, the ones who are farther off are not all heard: his own always is.
+  step(name, o) {
+    const now = this.ctx.currentTime; this.feet = this.feet.filter((t) => t > now); if (this.feet.length >= CROWD && Math.hypot(o.x, o.z) > 1.5) return null;
+    const s = this.real(name, o); if (s) this.feet.push(now + Math.max(0, o.delay) + 0.25); return s;
   }
   // Where it is heard from: { gain } that leads to the ear.
   placed(level, x, z, d) {

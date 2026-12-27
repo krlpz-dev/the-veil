@@ -457,7 +457,7 @@ function put(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
 const VOICES = {
   flayed: { idle: 'flayed_idle', alert: 'flayed_alert', attack: 'flayed_attack', scream: 'flayed_attack', death: 'flayed_death', swing: 'swing_light' },
   bone: { idle: 'bone_idle', alert: 'bone_idle', attack: 'bone_attack', death: 'bone_death', swing: 'swing_sword' },
-  // The throats of animals are made on the spot (audio/stuff.js): what, how long, how loud, how fast.
+  // The throats of animals (audio/matter.js, or audio/stuff.js until it is there): what, how long, how loud, how fast.
   wolf: { attack: ['snarl', 0.62, 0.85], death: ['whine', 0.5, 0.6, 1.2] },
   dog: { alert: ['growl', 1.3, 0.4, 1.1], attack: ['snarl', 0.45, 0.6, 1.35], death: ['whine', 0.4, 0.6, 1.35] },
   boar: { idle: ['grunt', 0.6, 0.42], alert: ['grunt', 0.6, 0.85, 0.9], attack: ['squeal', 0.7, 0.8], death: ['squeal', 0.7, 0.7, 0.8] },
