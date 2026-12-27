@@ -352,6 +352,7 @@ const CSS = `
 .veil .cell5 .name5 canvas{margin-top:4px}
 .veil .leaf6{position:absolute;opacity:0;filter:drop-shadow(0 10px 26px #000)}
 .veil .hand6{position:absolute;display:flex;align-items:center;font-family:Malthaus,VeilText,serif;line-height:1.16;color:#1a1716}
+.veil p .sign6,.veil .ink .sign6{display:block;margin-top:.35em;text-align:right}
 .veil .hand6 .ink{margin:0;font-size:inherit;line-height:inherit;text-align:left;color:inherit}
 .veil .hand5{position:absolute;display:flex;align-items:flex-start;font-family:Malthaus,VeilText,serif;line-height:1.17;color:#1a1716;text-align:left}
 .veil .vows5{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}

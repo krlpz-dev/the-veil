@@ -15,7 +15,7 @@ import { engravedMan, wearing } from './effigy.js';
 import { SURVIVORS } from '../data/survivors.js';
 import { OATHS } from '../data/oaths.js';
 import { EACH, partOf as sectionOf } from '../data/leaves.js';
-import { drawing, letters } from './leaf.js';
+import { signs, drawing, letters } from './leaf.js';
 import { seal } from './oaths.js';
 import { bodies } from '../game/bodies.js';
 import { loadMeta } from '../game/meta.js';
@@ -129,7 +129,7 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   function written(leaf, c, e) {
     const L = texts.LEAVES, i = c.list.indexOf(e), part = sectionOf(e.id), had = profile.state(e), wet = had && profile.p.fresh.includes(e.key), some = c.list.some((q) => sectionOf(q.id) === part && profile.state(q)); top(leaf, some ? L[part] : T.chapters.leaves, `${(i % EACH) + 1} / ${EACH}`);
     const w = flat ? Math.min(cw * 0.46, (ch - 10) * 1.1) : Math.min(cw * 0.84, ch * 0.5), h = w / 1.1, up = Math.max(4, (ch - h - 170) * 0.36), x = flat ? PAD : PAD + (cw - w) / 2, art = make('div', '', `position:absolute;left:${x}px;top:${HEAD + (flat ? (ch - h) / 2 - 10 : up)}px;width:${w}px;height:${h}px`), box = make('div', 'hand5', flat ? `left:${PAD + w + 20}px;right:${RIGHT + 10}px;top:${HEAD}px;bottom:${FOOT}px;align-items:center` : `left:${PAD + 14}px;right:${RIGHT + 10}px;top:${HEAD + up + h + 26}px;bottom:${FOOT}px`), seed = seedOf(e.key), blot = had && !wet ? null : new Blot(w * 0.62, h * 0.8, seed); leaf.append(art, box);
-    const p = make('p', '', `margin:0;font-size:${flat ? 22 : tight ? 21 : 26}px`, had ? L[e.id] : ''); if (had) { box.append(p); drawing(ui, e.id, w).then((d) => art.prepend(d)); letters(ui); } else { const l = make('div', '', 'display:flex;flex-direction:column;gap:13px;width:100%'); for (let k = 0; k < (flat ? 4 : 5); k++) l.append(scratch((flat ? cw - w - 40 : cw - 30) * (k === 4 ? 0.45 : 0.8 + 0.2 * hash(seed, k, 3)), seed + k)); box.append(l); }
+    const p = make('p', '', `margin:0;font-size:${flat ? 22 : tight ? 21 : 26}px`, had ? L[e.id] : ''); if (had) { signs(L, p); box.append(p); drawing(ui, e.id, w).then((d) => art.prepend(d)); letters(ui); } else { const l = make('div', '', 'display:flex;flex-direction:column;gap:13px;width:100%'); for (let k = 0; k < (flat ? 4 : 5); k++) l.append(scratch((flat ? cw - w - 40 : cw - 30) * (k === 4 ? 0.45 : 0.8 + 0.2 * hash(seed, k, 3)), seed + k)); box.append(l); }
     if (!blot) return []; const b = blot.draw(1).el; b.style.cssText += ';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)'; art.append(b); if (!had) return [];
     p.style.opacity = 0; return [{ shown() { if (!b.isConnected) return; profile.looked(e.key); clock.run(ui.still ? 0.05 : DRY, (k) => { blot.draw(1 - k); p.style.opacity = clamp(k * 1.6 - 0.6); }, { delay: 0.25 }).then(() => b.remove()); } }];
   }

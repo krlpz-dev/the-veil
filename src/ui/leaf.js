@@ -10,6 +10,9 @@ const SHAPE = 400 / 440, PAGE = { x: 0.1, y: 0.13, w: 0.7, h: 0.72 }, TINT = [19
 const make = (tag, cls = '', css = '') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; }, clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v), ease = (t) => t * t * (3 - 2 * t);
 let hand = null; export const letters = (ui) => (hand ||= (async () => { if (typeof FontFace === 'undefined') return; const f = new FontFace('Malthaus', `url(${ui.base}fonts/malthaus.woff2)`); document.fonts.add(f); await f.load().catch(() => null); })());
 
+// His name, under what he has written: the only place where anybody reads it. Whoever speaks of him calls him something else (BOOK.people).
+export const signs = (T, p) => { const s = make('span', 'sign6'); s.textContent = T.sign; p.append(s); return s; };
+
 export async function drawing(ui, id, w) {
   const q = Math.min(3, Math.max(2, window.devicePixelRatio || 1)), c = make('canvas', '', `display:block;width:${w}px;height:${w * SHAPE}px`), g = c.getContext('2d', { willReadFrequently: true }); c.width = Math.round(w * q); c.height = Math.round(w * SHAPE * q); c.setAttribute('aria-hidden', 'true'); const img = await image(`${ui.base}ui/book/${artOf(id)}.webp`); if (!img) return c;
   g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); const o = g.getImageData(0, 0, c.width, c.height), d = o.data; for (let i = 0; i < d.length; i += 4) { const v = 255 - d[i]; d[i] = 26; d[i + 1] = 23; d[i + 2] = 22; d[i + 3] = v * 0.94; } g.putImageData(o, 0, 0); return c;
@@ -31,15 +34,15 @@ async function paper(ui, w, h, seed) {
 
 export async function reads(ui, id) {
   const { clock, texts: { LEAVES: T }, audio } = ui, el = ui.open('leaf', 'black'); let over = false, answer, can = false, shown = 0; const done = new Promise((ok) => { answer = ok; }); el.onclose = () => { over = true; answer(); };
-  let sheet = null, says = null; const lays = async () => {
+  let sheet = null, says = null, sign = null; const writes = () => { says?.set(shown); if (sign) sign.style.opacity = clamp(shown * 6 - 5); }; const lays = async () => {
     const { flat, safe } = ui, tight = ui.vh < 700, foot = safe.b + (flat ? 66 : tight ? 74 : 96), room = ui.vh - safe.t - foot - (flat ? 12 : 26), w = flat ? Math.min(ui.vw - safe.l - safe.r - 40, room * 2.1, 760) : Math.min(ui.vw - 30, 430, room / 1.36), h = flat ? room : Math.min(room, w * 1.52), box = make('div', 'leaf6', `left:${(ui.vw - w) / 2}px;top:${safe.t + (flat ? 10 : 18) + (room - h) / 2}px;width:${w}px;height:${h}px;transform:rotate(${flat ? -0.4 : -0.9}deg)`), dw = flat ? Math.min(w * 0.42, (h - 50) / SHAPE) : Math.min(w * 0.76, (h * 0.52) / SHAPE);
     const [skin, ink] = await Promise.all([paper(ui, w, h, +id.slice(1)), drawing(ui, id, dw), letters(ui)]); if (over) return; const text = make('div', 'hand6', flat ? `left:${dw + 52}px;right:34px;top:0;bottom:0;font-size:${w > 640 ? 27 : 23}px` : `left:${w * 0.1}px;right:${w * 0.08}px;top:${h * 0.075 + dw * SHAPE}px;bottom:${h * 0.05}px;font-size:${tight ? 23 : w > 380 ? 29 : 26}px`);
-    ink.style.cssText += `;position:absolute;left:${flat ? 30 : (w - dw) / 2 + 3}px;top:${flat ? (h - dw * SHAPE) / 2 : h * 0.055}px`; says = new Say(T[id]); says.set(shown); text.append(says.el); box.append(skin, ink, text); sheet?.remove(); sheet = box; el.prepend(box);
+    ink.style.cssText += `;position:absolute;left:${flat ? 30 : (w - dw) / 2 + 3}px;top:${flat ? (h - dw * SHAPE) / 2 : h * 0.055}px`; says = new Say(T[id]); sign = signs(T, says.el); writes(); text.append(says.el); box.append(skin, ink, text); sheet?.remove(); sheet = box; el.prepend(box);
     for (let s = parseFloat(text.style.fontSize); s > 17 && says.el.offsetHeight > text.clientHeight; s--) text.style.fontSize = `${s}px`;
   };
-  await lays(); if (over) return done; el.setAttribute('aria-label', T[id]);
+  await lays(); if (over) return done; el.setAttribute('aria-label', `${T[id]} ${T.sign}`);
   const low = make('div', 'ways3', `bottom:${ui.safe.b + (ui.flat ? 9 : 22)}px`), shuts = () => { if (!can || over) return; can = false; el.style.pointerEvents = 'none'; ui.sound('page_touch', { gain: 0.35, rate: 0.85 }); clock.run(ui.still ? 0.03 : 0.45, (k) => { el.style.opacity = 1 - ease(k); }).then(() => ui.close(el)); };
   low.append(plate(ui, T.shut, shuts, { how: 'shut', wide: 190 })); low.style.opacity = 0; el.append(low); el.keys = { ok: shuts, no: shuts }; el.refit = () => { low.style.bottom = `${ui.safe.b + (ui.flat ? 9 : 22)}px`; lays(); };
   audio?.play?.('whisper', { gain: 0.16, rate: 0.55 }); clock.run(ui.still ? 0.03 : 0.9, (k) => { if (sheet) { sheet.style.opacity = ease(k); sheet.style.translate = `0 ${(18 * (1 - ease(k))).toFixed(1)}px`; } });
-  clock.run(ui.still ? 0.03 : 2.6, (k) => { shown = clamp(k); says?.set(shown); }, { delay: 0.7 }); clock.run(0.5, (k) => { low.style.opacity = k; }, { delay: ui.still ? 0 : 2.2 }).then(() => { can = true; }); return done;
+  clock.run(ui.still ? 0.03 : 2.6, (k) => { shown = clamp(k); writes(); }, { delay: 0.7 }); clock.run(0.5, (k) => { low.style.opacity = k; }, { delay: ui.still ? 0 : 2.2 }).then(() => { can = true; }); return done;
 }

@@ -3773,7 +3773,7 @@
   "BOSSES": {
     "chevalier": "Gardien de la nef",
     "noble": "L’épée d’or du château",
-    "gardienne": "Veille sur le vieil érudit corrompu",
+    "gardienne": "Veille sur le Vieil Érudit Corrompu",
     "precedent": "Votre ancien corps",
     "dueliste": "Elle vous attendait"
   },
@@ -6204,7 +6204,7 @@
     },
     "leaves_1": {
       "name": "Papier déchiré",
-      "line": "Trouver un feuillet de Malthaüs."
+      "line": "Trouver un feuillet du Vieil Érudit Corrompu."
     },
     "leaves_3": {
       "name": "L’érudit",
@@ -6219,7 +6219,7 @@
       "line": "Trouver {n} feuillets."
     },
     "leaves_12": {
-      "name": "La main de Malthaüs",
+      "name": "La main du Vieil Érudit Corrompu",
       "line": "Trouver {n} feuillets."
     },
     "grace_1": {
@@ -6830,7 +6830,7 @@
         "line": "Des hommes à genoux devant un cercle, dont le centre a été gratté."
       },
       "malthaus": {
-        "name": "Malthaüs",
+        "name": "Vieil Érudit Corrompu",
         "line": "Il écrit sur du papier noir, sans lever la tête, derrière celle qui le garde."
       }
     },
@@ -7775,7 +7775,8 @@
     }
   },
   "LEAVES": {
-    "title": "Feuillets de Malthaüs",
+    "title": "Feuillets du Vieil Érudit Corrompu",
+    "sign": "Morholt",
     "shut": "Refermer",
     "erudit": "L’érudit",
     "oeil": "L’Œil",

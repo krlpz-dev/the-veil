@@ -4048,7 +4048,7 @@
   "BOSSES": {
     "chevalier": "Guardian of the nave",
     "noble": "The golden sword of the castle",
-    "gardienne": "Watches over the old corrupted scholar",
+    "gardienne": "Watches over the Old Corrupted Scholar",
     "precedent": "Your former body",
     "dueliste": "She was waiting for you"
   },
@@ -6479,7 +6479,7 @@
     },
     "leaves_1": {
       "name": "Torn Paper",
-      "line": "Find a leaf of Malthaüs."
+      "line": "Find a leaf of the Old Corrupted Scholar."
     },
     "leaves_3": {
       "name": "The Scholar",
@@ -6494,7 +6494,7 @@
       "line": "Find {n} leaves."
     },
     "leaves_12": {
-      "name": "The Hand of Malthaüs",
+      "name": "The Hand of the Old Corrupted Scholar",
       "line": "Find {n} leaves."
     },
     "grace_1": {
@@ -7105,7 +7105,7 @@
         "line": "Men on their knees before a circle whose centre has been scratched out."
       },
       "malthaus": {
-        "name": "Malthaüs",
+        "name": "Old Corrupted Scholar",
         "line": "He writes on black paper and never lifts his head, behind the one who keeps him."
       }
     },
@@ -8050,7 +8050,8 @@
     }
   },
   "LEAVES": {
-    "title": "Leaves of Malthaüs",
+    "title": "Leaves of the Old Corrupted Scholar",
+    "sign": "Morholt",
     "shut": "Fold it",
     "erudit": "The Scholar",
     "oeil": "The Eye",
