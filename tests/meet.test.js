@@ -15,6 +15,7 @@ import { planRun } from '../src/world/plan.js';
 import { FOUND } from '../src/data/wear.js';
 import { SOLD } from '../src/data/prices.js';
 import { LULLS } from '../src/anim/beside.js';
+import { HASTE } from '../src/data/seldom.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; }, settle = async (g, s = 2, each) => { for (let t = 0; t < s; t += DT) { if (each?.(t) === false) return t; g.frame(DT); await null; } return s; };
@@ -47,6 +48,10 @@ test('Gabriel: now and then, in the second country of a life and nowhere else, a
   const often = times(meta); assert.ok(often > 0.08 && often < 0.3, `${often} of the lives`); assert.equal(times({ ...meta, road: { ...meta.road, lives: { first: 1, 'meet.gabriel': 25 } } }), 0);
 });
 
+test('somebody who is wanted early is in the second place of the first life, until he has been met; without that nothing changes', () => {
+  const at = (seed, meta) => planRun(seed, meta, { start: true }).steps.findIndex((l) => l.every((q) => q.meet === 'gabriel')), met = { runs: 3, deaths: 2, road: { n: 40, meet: 99, view: 99, met: ['gabriel'], lives: { first: 1, 'meet.gabriel': 1 } } }; assert.equal(HASTE.meet, null);
+  try { for (let seed = 1; seed <= 60; seed++) { assert.ok(at(seed, {}) !== 1); HASTE.meet = 'gabriel'; assert.equal(at(seed, {}), 1); assert.equal(at(seed, met), -1); HASTE.meet = null; } } finally { HASTE.meet = null; }
+});
 test('Gabriel says nothing until he is asked, then one may only leave him, and steel does nothing to him', async () => {
   const [a, b] = VOICES.gabriel.talk; assert.equal(a.says, ''); assert.deepEqual(a.answers.map((q) => q.to), [b.id, 'end']); assert.deepEqual(b.answers.map((q) => q.to), ['end']);
   const g = there('gabriel'), me = g.run.meets, { x, z } = me.who.body; me.finds({ x, y: 1.2, z, dir: { x: 0, y: 0, z: -1 } }); await settle(g, 1); assert.ok(me.who.here && !me.who.dead && !me.mark.done); assert.equal(me.who.body.anim.still.name, 'perches_out');

@@ -17,7 +17,7 @@ import { SIGNS, shown } from '../data/signs.js';
 import { LIES, SHARE, WAITS, WHERE, LEAVES, has } from '../data/leaves.js';
 import { BURNT } from '../data/dealer.js';
 import { lies } from '../game/bodies.js';
-import { BURNS, EVENT, FIRST as OPENS, FURTHER, PLACES, ROAD, SIGN, WALL, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
+import { BURNS, EVENT, HASTE, FIRST as OPENS, FURTHER, PLACES, ROAD, SIGN, WALL, comesBack, isNew, longAgo, opening } from '../data/seldom.js';
 
 export const STEPS = 9;
 export const CROWD = ['meute', 'embuscade'], QUIET = ['feu', 'page', 'silence'];
@@ -127,6 +127,7 @@ const comes = (l, key) => { for (const q of l) if (suits(q, key)) { q.meet = key
 function strangers(steps, r, seed, only, meta, from = 0, dog = false) {          // dog: one waits for him already, beside somebody he has been
   const { n, meet, met } = meta.road || ROAD;
   if (only) { comes(steps.flat(), only); return; }
+  const early = MEETS[HASTE.meet] && longAgo(meta, 'meet.' + HASTE.meet, 1) && meta.road?.lives?.['meet.' + HASTE.meet] === undefined ? HASTE.meet : null, there = early ? steps.map((l, i) => (i < FIRST || i >= steps.length - 2 ? 0 : l.filter((q) => suits(q, early)).length / l.length)) : [], i = there.indexOf(1) >= 0 ? there.indexOf(1) : there.findIndex((k) => k > 0); if (i > 0) { comes(steps[i], early); return; }
   if (meta.pawn) { const i = steps.findIndex((l, k) => k > 0 && k < steps.length - 2 && l.some((q) => suits(q, 'preteur'))); if (i > 0) { comes(steps[i], 'preteur'); return; } }      // something of his is still there (src/game/pawn.js)
   const last = steps.length - 2, begins = Math.max(FIRST, from, meet - n), next = steps.findIndex((l) => l[0].biome !== steps[0][0].biome), past = steps.findIndex((l, i) => i > next && l[0].biome !== steps[next][0].biome);
   for (const key of Object.keys(MEETS)) { const { second } = MEETS[key]; if (!second || next < 0 || !longAgo(meta, 'meet.' + key, 1) || !makeRng(hash(seed, 1013)).chance(second)) continue; for (let i = Math.max(begins, next); i < Math.min(last, past < 0 ? last : past); i++) if (steps[i].some((q) => suits(q, key))) { comes(steps[i], key); return; } }      // whoever is only in the second country comes before the others there

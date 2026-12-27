@@ -242,7 +242,7 @@ const MADE = {
   perches(set, asset) {
     const d = new Dummy(asset), rest = d.from(set.get(set.has('rest') ? 'rest' : 'idle'), 0).stand().key();
     const out = (k, turn = 0) => {
-      high(d, rest, { tilt: -5, bow: 8 - k * 1.4, twist: 5, lean: 1, head: [-15 + k * 0.6, 40 + turn, 0], wide: 0.2, L: 0.5, R: 0.36, out: 16, knee: 0.42 });
+      high(d, rest, { tilt: -5, bow: 8 - k * 1.4, twist: 5, lean: 1, head: [-15 + k * 0.6, 14 + turn, 0], wide: 0.2, L: 0.5, R: 0.36, out: 16, knee: 0.42 });
       d.push('L', [0.2, 0.615, 0.37], [0, -1, 0.05], [-0.12, -0.12, 0.98], [0.75, -0.4, -0.5]); d.hold('R', PLANTED, [0, 1, 0], [-0.9, -0.45, -0.3]); return d.key();
     };
     set.add('perches_out', { ...film([[0, out(0)], [2.4, out(1)], [5, out(0)], [7.2, out(1, 5)], [10, out(0)]], 10), loop: true }, FPS);
