@@ -25,3 +25,9 @@ test('between two fires, the second shadow goes before it comes back from the ot
   let was = s.fireShadow.k, x = s.fireShadow.x; for (let i = 0; i < 90; i++) { const o = at(1, 1); if (o.x !== x) assert.ok(was < 0.05 && o.k < 0.1); was = o.k; x = o.x; }
   assert.equal(s.fireShadow.of, b); assert.ok(was > 0.9); s.slots = [null, null]; assert.equal(at(1, 1), null);
 });
+test('somebody comes close, falls and stays there: the light round the hero reaches as far as before', () => {
+  for (const near of [1, 0.62]) {
+    const c = [0, 0, 0], s = Object.assign(Object.create(Stage.prototype), { mood: { sky: c, under: c, moon: c, well: c, fog: c, mist: 0, glow: 1, near }, glow: 1, near: 1, fresh: true, lights: { gaze: { radius: 7 }, fog: 1 }, cast: { crowd: 1 }, hideUniforms: { uHide: { value: {} }, uHideZ: { value: {} }, uShow: { value: [{}, {}] } }, cam: { target: { x: 0, y: 0, z: 0 } }, seen: [{ who: null, k: 0 }, { who: null, k: 0 }], open() {} });
+    for (let i = 0; i < 900; i++) { s.cast.crowd = i > 240 && i < 500 ? 2 : 1; s.fades(DT); s.hideHero(DT); assert.ok(Math.abs(s.near - near) < 1e-6, `picture ${i}: ${s.near}`); }
+  }
+});

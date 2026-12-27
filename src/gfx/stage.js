@@ -47,7 +47,7 @@ export class Stage {
     this.shown = null; this.seen = [{ who: null, k: 0 }, { who: null, k: 0 }];      // shown: up to two {x, z} who are about to strike, given by the game
     this.polar = new PolarMap(1024, 1); this.polarFire = new PolarMap(512, ROWS); this.cast = new CastMap();
     lightUniforms.uPolar.value = this.polar.texture; lightUniforms.uPolarFire.value = this.polarFire.texture;
-    this.occluders = []; this.near = [];
+    this.occluders = [];
     this.still = null; this.lag = 0;                // still: a silence that has been laid over the place (game/works.js), { x, z, r, k, over }: everything that goes by itself stops
     this.gale = null;                               // a gust, laid on the grass by whoever makes it blow (game/wind.js): { x, z, far, k }
     this.zone = null; this.kit = null; this.map = null; this.time = 0; this.frame = 0; this.count = { calls: 0, tris: 0 };
@@ -312,7 +312,7 @@ export class Stage {
   hideHero(dt) {
     const h = this.hideUniforms, t = this.hero || this.cam.target;         // hero: {x, y, z}, kept up to date by the game
     const z = h.uHideZ.value;
-    this.near = this.cast.crowd > 1 ? STAYS : Math.max(0, (this.near || 0) - dt); this.opening = damp(this.opening, this.near > 0 ? 2 : 1.25, 2.5, dt);          // somebody who comes and goes at its edge does not make it beat
+    this.beside = this.cast.crowd > 1 ? STAYS : Math.max(0, (this.beside || 0) - dt); this.opening = damp(this.opening, this.beside > 0 ? 2 : 1.25, 2.5, dt);          // somebody who comes and goes at its edge does not make it beat
     this.open(h.uHide.value, t.x, t.y, t.z, this.hide ? this.opening : 0); z.x = t.z;
     const list = this.shown, seen = this.seen;
     for (let i = 0; list && i < list.length; i++) if (seen[0].who !== list[i] && seen[1].who !== list[i]) { const s = !seen[0].who ? seen[0] : !seen[1].who ? seen[1] : null; if (s) { s.who = list[i]; s.k = 0; } }
