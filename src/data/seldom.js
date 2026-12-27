@@ -69,8 +69,8 @@ export const LAKE = 0.25;       // the lake of the White Lady (src/game/lake.js)
 // The very first rare thing that happens to whoever plays, in all his lives, is one of these, no matter which: early in his next life, and in every one until he has got there. No stranger, no sign and no painting before it. It waits until all of them are in PLACES. Somebody who has already met many others gets it as well.
 export const FIRST = ['cloche', 'cercle', 'procession'];
 export const opening = ({ road }) => FIRST.every((key) => PLACES[key]) && road?.lives?.first === undefined;
-// Somebody who is met as early as he can be, until he has been met once, whatever comes first otherwise: VITE_EARLY=gabriel npx vite build. Nobody, unless it is asked for.
-export const HASTE = { meet: import.meta.env?.VITE_EARLY || null };
+// Somebody who is met as early as he can be, until he has been met once, whatever comes first otherwise: VEIL_EARLY=gabriel npm run build (vite.config.js, src/main.js). Nobody, unless it is asked for.
+export const HASTE = { meet: null };
 export const SIGN = 0.15;                                                        // each of the signs of the way (signs.js): how often it is somewhere in a life
 export const WALL = 0.4;                                                         // the painted wall, once he has read what was on it (leaves.js): in the ruins first
 export const CASKET = 0.02;                                                      // a corrupted jewel: how often there is room for its casket in a place

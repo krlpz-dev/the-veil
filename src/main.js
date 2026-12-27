@@ -11,6 +11,7 @@ import { Beat, remember, remembered } from './gfx/pace.js';
 import { GEAR } from './data/wear.js';
 import { Shelf } from './game/kept.js';
 import { turns } from './turns.js';
+import { HASTE } from './data/seldom.js';
 
 let ui = null; turns(window, { asks: () => ui?.whisper(texts.UI.turn, { dur: 4 }), heard: () => ui?.whisper(null) });
 
@@ -20,6 +21,7 @@ const shelf = new Shelf(new URLSearchParams(location.search).get('keep') || ''),
 // The door. The title needs almost nothing and shows at once; the game itself arrives behind it.
 // ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute (boss: the noble, fin: those who keep the Eye) ?biome=ruines ?depart=grotte ?weapon=hache ?at=ruines_ronde (this place, by its land and its name in src/world/scenes.<land>.js) ?know=tear,noon (what the black pages have taught him) ?who=chevalier (one of src/data/survivors.js, with his things) ?rift=1 (the ground gives way wherever he goes) ?trader=1 (somebody sells wherever he can sit down, and he has coins; 4: with what he has the fourth time) ?dealer=1 (the same for the burnt knight, who sells black bones) ?meet=dague (this one is wherever he could be) ?lake=1 (the lake of the White Lady) ?foe=assise (this kind of enemy, and nobody else; chevalier: the dead knight in his nave; creuseur, rampant: those of the crypts; ramasseuse: those of the strand) ?sign=passant|fresque (what one may notice on the way) ?rare=<name>, ?rare=<name>.3 (this place that is an event by itself: PLACES, src/data/seldom.js; and how deep he already is in it) ?ledge=flame|mist (the ledge from where one sees the castle of the scholars, with what it takes or without it) ?view=oeil (this painting of src/data/views.js, as soon as he can look) ?coins=60 ?give=log,kindling,flint (what he already has on him) ?width=540 ?skip=1 (no title) ?tale=1 (what happened before, even with ?skip) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?lang=fr (the language, this time only) ?still=1 (nothing moves by itself, window.T drives)
 const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+HASTE.meet = __EARLY__;
 const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still'), door = !flag('skip') && !q.has('node') && !q.has('at'), eye = window.EYE;       // eye: the stone that shows while all this comes (eye.js, inside the page)
 
 async function load(ui, audio) {
