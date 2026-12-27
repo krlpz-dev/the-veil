@@ -8210,6 +8210,8 @@
     "left": "Left-handed",
     "tongue": "Language",
     "me": "Name and profile picture",
+    "leave": "Quit the game",
+    "closed": "You can close the game.",
     "version": "Version"
   },
   "CONTROLS": {

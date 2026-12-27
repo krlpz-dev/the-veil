@@ -268,8 +268,9 @@ const CSS = `
 .veil .menu6 .level6 u.on{background:#cfc6ae}
 .veil .menu6 .level6 s{position:absolute;top:50%;width:11px;height:11px;margin:-6.5px 0 0 -6.5px;transform:rotate(45deg);background:#0c0d0d;border:1.5px solid #cfc6ae;box-shadow:0 0 0 3px #0c0d0d}
 .veil .menu6 .level6.held s{background:#cfc6ae}
-.veil .menu6 .go6{width:100%;height:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0}
+.veil .menu6 .go6{width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0}
 .veil .menu6 .go6 svg{display:block;color:#8ba497}
+.veil .left6{position:absolute;inset:0;z-index:4;background:#000;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center}
 .veil .keys6{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
 .veil .keys6 .head6{position:absolute;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
 .veil .keys6 .box6{position:absolute;overflow:hidden;touch-action:none;pointer-events:auto;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,calc(1 - var(--up,0))) 0,#000 26px,#000 calc(100% - 40px),rgba(0,0,0,calc(1 - var(--down,0))) 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,calc(1 - var(--up,0))) 0,#000 26px,#000 calc(100% - 40px),rgba(0,0,0,calc(1 - var(--down,0))) 100%)}
