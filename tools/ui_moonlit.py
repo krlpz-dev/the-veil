@@ -4,7 +4,7 @@
 import sys, numpy as np
 from PIL import Image, ImageDraw
 SRC, OUT = sys.argv[1:3]
-LURK = 0.5                                                                    # how much one sees of what stands in the dark
+LURK = 0.26                                                                   # how much one sees of what stands in the dark
 W_,H_=1125,2000
 im=Image.open(f'{SRC}/survivantes/postures/assassine.png').convert('L').resize((W_,H_),3);L=(np.asarray(im,np.float32)/255)**2.2
 her=np.asarray(Image.open(f'{SRC}/accueil/noble_shape.png').resize((W_,H_),3),np.float32)/255
