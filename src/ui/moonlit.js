@@ -1,4 +1,5 @@
 import { image } from './press.js';
+import { flight as flying, FLOCK } from '../data/flight.js';
 
 // Others in the place of the Lady (title.js), for whoever has come far. They stand in the light of the moon and keep still: a light runs along a blade now and then, there is a pale air round it, and a slow smoke at the foot of the screen.
 //   guard   a young man, dead, in what is left of his armour. The Void keeps him on his feet: his face is very pale, there is a light in his white eyes, and the long sword he holds up burns with a black fire. The moon falls on him from above, on the left
@@ -7,17 +8,12 @@ import { image } from './press.js';
 // They are printed by the same press as the Lady (vapour.js). The paintings are lit again for the night by tools/ui_moonlit.py: title_<name>.webp what one sees, title_<name>_map.webp red the shape of who stands there, green the blade, blue how freely the cloth moves.
 //   load(air, base)   a promise: false when there is no painting     draw(air, s)   the same s as air.lady     leave(air)     shade   how dark it is under the words: the smoke is there, and one has to see it
 const vec = (a) => `vec2(${a.map((v) => v.toFixed(4)).join(', ')})`;
-// moon, hilt, tip: in the painting. falls: which way the light goes. bars: 1 when it comes through a window. low: where the smoke on the ground begins. haze: how pale the air is behind who stands there. fire: 1 when the blade burns with a black fire. eyes: those that give light. flight: 1 when pages fly behind who stands there, and turn into crows. bank: 1 when black smoke lies under the words
-const text = ({ moon, hilt, tip, falls, bars, low, haze, fire = 0, flight = 0, bank = 0, eyes = [[0, -9], [0, -9]] }) => /* glsl */`
-uniform sampler2D uPlate, uParts, uPages; uniform vec3 uFit, uTouch; uniform vec4 uHer; uniform float uWhite, uDim, uWide;   // where the top of the painting is and how tall it is, in dots | the rest as for the Lady
-const vec2 MOON = ${vec(moon)}, HILT = ${vec(hilt)}, TIP = ${vec(tip)}, FALLS = ${vec(falls)}; const float STEEL = ${hilt[0] < 0 ? '0.' : '1.'}, FLIGHT = ${flight.toFixed(2)}, BANK = ${bank.toFixed(2)}, BARS = ${bars.toFixed(2)}, LOW = ${low.toFixed(3)}, HAZE = ${haze.toFixed(3)}, FIRE = ${fire.toFixed(2)}; const vec2 EYE = ${vec(eyes[0])}, EYE2 = ${vec(eyes[1])};
+// moon, hilt, tip: in the painting. falls: which way the light goes. bars: 1 when it comes through a window. low: where the smoke on the ground begins. haze: how pale the air is behind who stands there. fire: 1 when the blade burns with a black fire. open: how far that fire goes to the left of the blade, and to the right: not over his face. bare: how much more of the steel one sees through it. pale: how far the white air round his face goes. eyes: those that give light. flight: 1 when pages fly behind who stands there, and turn into crows. bank: 1 when black smoke lies under the words
+const text = ({ moon, hilt, tip, falls, bars, low, haze, fire = 0, open = [0.012, 0.058], bare = 0, pale = 1, flight = 0, bank = 0, eyes = [[0, -9], [0, -9]] }) => /* glsl */`
+uniform sampler2D uPlate, uParts, uPages;${flight ? ` uniform vec4 uFly[${FLOCK}], uWay[${FLOCK}];` : ''} uniform vec3 uFit, uTouch; uniform vec4 uHer; uniform float uWhite, uDim, uWide;   // where the top of the painting is and how tall it is, in dots | the rest as for the Lady
+const vec2 MOON = ${vec(moon)}, HILT = ${vec(hilt)}, TIP = ${vec(tip)}, FALLS = ${vec(falls)}; const float STEEL = ${hilt[0] < 0 ? '0.' : '1.'}, FLIGHT = ${flight.toFixed(2)}, BANK = ${bank.toFixed(2)}, BARS = ${bars.toFixed(2)}, LOW = ${low.toFixed(3)}, HAZE = ${haze.toFixed(3)}, FIRE = ${fire.toFixed(2)}; const vec2 OPEN = ${vec(open)}; const float BARE = ${bare.toFixed(3)}, PALE = ${pale.toFixed(2)}; const vec2 EYE = ${vec(eyes[0])}, EYE2 = ${vec(eyes[1])};
 const float GLINT = 5.2, RUNS = 1.5;                                          // from one light on her blade to the next, how long it runs
 float mass(vec2 q) { return mist(q) * .68 + mist(q * 2.1 + .37) * .32; }       // large and soft: no small curls
-// One page of the flight. r: from its middle, half a cell each way. k: 0 it is a page, 1 it is a crow -> how much of it is there, and its paper (tools/ui_flight.py)
-vec2 leaf(vec2 r, float n, float k) {
-  if (max(abs(r.x), abs(r.y)) > .49) return vec2(0.); vec2 c = (vec2(mod(n, 4.), floor(n / 4.)) + r + .5) / vec2(4., 12.);
-  float d = mix(textureLod(uPages, c, 0.).r, textureLod(uPages, c + vec2(0., 1. / 3.), 0.).r, k); return vec2(smoothstep(.485, .52, d), textureLod(uPages, c + vec2(0., 2. / 3.), 1.).r);
-}
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y), q = (p - uFit.xy) / uFit.z, u = vec2(.5 + q.x / uWide, q.y); float t = uT, gone = uHer.x, light = uHer.y;      // q: in heights of the painting, from the middle of its top
   float free = texture(uParts, u).b; vec2 k = q - uTouch.xy; float near = exp(-dot(k, k) * 60.) * uTouch.z;
@@ -34,7 +30,7 @@ void main() {
   if (HAZE > 0.) v += HAZE * (1. - part.r) * lit * smoothstep(.20, .75, mass(q * vec2(.8, 1.1) + vec2(-t * .007, t * .005))) * (.35 + 1.1 * exp(-R * 1.6)) * smoothstep(0., .12, p.y / uSize.y);
   // A great black fire behind him, in two rows, and the pale air it stands against. Higher on both sides of him than over his head
   if (FIRE > 0.) {
-    float back = 1. - part.r, x = q.x - .015, tall = .43 + .16 * smoothstep(.05, .22, abs(x)) - .10 * smoothstep(.24, .60, abs(x)), up = (.66 - q.y) / tall;
+    float back = 1. - part.r, x = q.x - .015, tall = .43 + .32 * (1. - PALE) * smoothstep(.03, .15, abs(x)) + .16 * smoothstep(.05, .22, abs(x)) - .10 * smoothstep(.24, .60, abs(x)), up = (.66 - q.y) / tall;
     v += back * lit * (.01 + .21 * smoothstep(1.55, .7, up)) * (.45 + .80 * mist(q * vec2(.9, .7) + vec2(.3, t * .02)));
     for (int i = 0; i < 2; i++) {
       float I = float(i); vec2 g = vec2(q.x * (2.1 + .9 * I) + .37 * I, q.y * .60 + t * (.075 + .045 * I)); g += turn(vec2(q.x * 1.5 + .4 * I, q.y * 1.0 + t * .07)) * .060;
@@ -42,18 +38,16 @@ void main() {
       v = mix(v, .13 - .12 * I, body * back * (.80 + .20 * I)); v += exp(-abs(f) * 16.) * back * lit * (.16 + .24 * I) * smoothstep(1.35, .8, up);
     }
   }
-  // Pages without number, torn out of black books. The wind takes them from behind him, up and to the right, the far ones first; the higher they are the more they are crows
-  if (FLIGHT > 0.) {
-    float back = 1. - part.r; v += back * lit * (.34 * smoothstep(.80, .20, q.y) + .50 * exp(-length((q - vec2(.02, .34)) * vec2(1., .8)) * 3.4)) * (.35 + .95 * mass(q * vec2(.6, .8) + vec2(-t * .008, t * .005)));
-    for (int j = 0; j < 6; j++) {
-      float J = float(j), s = .056 * pow(1.36, J), near = J / 5.; vec2 w = q + turn(q * .28 + J * .13) * .11 - vec2(.020, -.014) * t * (.5 + 1.1 * near), e = w / s + J * 7.3, id = floor(e), f = e - id - .5; float h = dice(id + J * 17.), h2 = dice(id + J * 5. + 3.1), h3 = dice(id + 9.7);
-      if (h > .80) continue; f -= (vec2(h2, h3) - .5) * .24; float a = (h3 - .5) * 1.5 + sin(t * (.35 + h * .4) + h2 * 40.) * .30, c = cos(a), z = sin(a); vec2 r = vec2(c * f.x + z * f.y, c * f.y - z * f.x) * 1.34;
-      float high = q.y - f.y * s + (h2 - .5) * .24, k = smoothstep(.37, .13, high); float beat = sin(t * (1.1 + h2 * .9) * (1.3 - .6 * near) + h * 50.); r.y /= mix(1., .74 + .26 * beat, k); r.x /= mix(.88 + .12 * beat, 1., k);
-      vec2 l = leaf(r, floor(h2 * 15.99), k); float black = smoothstep(.45, .95, k);
-      v = mix(v, mix(l.y * (.80 + .40 * near), .10 * (1. - near), black), l.x * max(back, step(4.5, J) * smoothstep(.15, .22, abs(q.x)) * step(.35, q.y)) * smoothstep(.95, .70, q.y) * (.72 + .28 * near));      // the nearest pass in front of him, never over his face
+  // Pages without number, torn out of black books, and the crows they turn into, the far ones first. Where each one is, and which of its pictures one sees: src/data/flight.js
+${!flight ? '' : /* glsl */`  if (FLIGHT > 0.) {
+    float back = 1. - part.r; v += back * lit * (.36 * smoothstep(.80, .20, q.y) + .48 * exp(-length((q - vec2(.02, .34)) * vec2(1., .8)) * 3.4)) * (.35 + .95 * mass(q * vec2(.6, .8) + vec2(-t * .008, t * .005)));
+    for (int i = 0; i < ${FLOCK}; i++) {
+      vec4 f = uFly[i], y = uWay[i]; vec2 r = (q - f.xy) / f.z; if (max(abs(r.x), abs(r.y)) > .70) continue; r = vec2(y.x * r.x + y.y * r.y, y.x * r.y - y.y * r.x); r.x *= y.w; if (max(abs(r.x), abs(r.y)) > .49) continue;
+      vec3 l = textureLod(uPages, (vec2(mod(f.w, 8.), floor(f.w / 8.)) + r + .5) / 8., max(0., log2(128. / (f.z * uFit.z)))).rgb; float near = float(i) / ${FLOCK}., ink = step(mist(r * 1.4 + float(i) * .31) * .8 + .1, y.z), page = step(31.5, f.w);
+      v = mix(v, mix(mix(l.b * .95, .12 * (1. - near) + l.g * .20 * lit, ink), (l.g - .45) * 1.5 + .40 + .20 * near, page), smoothstep(.35, .60, l.r) * back * smoothstep(.95, .70, q.y));
     }
   }
-  // her blade: a light runs along it, from her hand to its point, and stays there for an instant
+`}  // her blade: a light runs along it, from her hand to its point, and stays there for an instant
   vec2 b = TIP - HILT, h = u - HILT; b.x *= uWide; h.x *= uWide; float along = dot(h, b) / dot(b, b), run = mod(t + 2.2, GLINT) / RUNS, at = along - (run * 1.25 - .12); float spark = exp(-at * at * 150.) * step(run, 1.1);
   v += part.g * lit * (.10 + .8 * spark);
   // and a pale air all round the steel. It breathes, and the light that runs takes it along
@@ -62,15 +56,15 @@ void main() {
   // The black fire: it gives no light, one sees it because the air behind it is pale and its edge is torn. It keeps away from his face, and it is high above his head
   if (FIRE > 0.) {
     float x = h.x - b.x * along, a = abs(x), high = smoothstep(.50, .76, along), foot = smoothstep(-.06, .05, along), end = smoothstep(1.13, .90, along), right = smoothstep(-.012, .012, x); vec2 g = vec2(x * 3.0, q.y * .72 + t * .11 + a * 1.5); g += turn(vec2(x * 1.9 + .2, q.y * 1.2 + t * .09)) * .050;
-    float n = mist(g) * .62 + mist(g * 2.3 + .31) * .38, wide = mix(mix(.012, .058, right), .088, high) * foot * end, f = (n - .30) * 1.9 - (a - .012) / max(wide, .001) * .62, body = smoothstep(.0, .10, f), torn = exp(-abs(f) * 15.) * foot * smoothstep(1.2, 1., along);
-    float l = mist(vec2(x * 4.5 + .6, q.y * 1.5 + t * .12)) * .6 + mist(vec2(x * 9. + .1, q.y * 3.1 + t * .19)) * .4 + a * 7. - .10, lick = smoothstep(.50, .54, l) * foot, lip = exp(-abs(l - .50) * 60.) * foot;      // it goes over the steel in tongues, and the steel stays white between them
-    v += lit * exp(-a * 13.) * .34 * max(high, right * .75) * (1. - body) * (.6 + .8 * mist(q * 1.3 + vec2(0., t * .03))); v = mix(v, .015, mix(body * (1. - .55 * part.r), lick * .94, part.g)); v += torn * lit * mix(.30, .60, max(high, right * .8)) * (1. - part.g) + lip * part.g * .5 * lit;
+    float n = mist(g) * .62 + mist(g * 2.3 + .31) * .38, wide = mix(mix(OPEN.x, OPEN.y, right), .088, high) * foot * end, f = (n - .30) * 1.9 - (a - .012) / max(wide, .001) * .62, body = smoothstep(.0, .10, f), torn = exp(-abs(f) * 15.) * foot * smoothstep(1.2, 1., along);
+    float l = mist(vec2(x * 4.5 + .6, q.y * 1.5 + t * .12)) * .6 + mist(vec2(x * 9. + .1, q.y * 3.1 + t * .19)) * .4 + a * 7. - .10 - BARE, lick = smoothstep(.50, .54, l) * foot, lip = exp(-abs(l - .50) * 60.) * foot;      // it goes over the steel in tongues, and the steel stays white between them
+    v += lit * exp(-a * 13.) * .34 * max(high, (mix(OPEN.x, OPEN.y, right) - .012) * 16.3) * (1. - body) * (.6 + .8 * mist(q * 1.3 + vec2(0., t * .03))); v = mix(v, .015, mix(body * (1. - .55 * part.r), lick * .94, part.g)); v += torn * lit * mix(.30, .60, max(high, (mix(OPEN.x, OPEN.y, right) - .012) * 17.4)) * (1. - part.g) + lip * part.g * .5 * lit;
   }
   // The light in his eyes comes out of them, and his face gives back so much of the moon that the air round it is white
   if (EYE.y > 0.) {
     vec2 e = (u - EYE) * vec2(uWide, 1.), e2 = (u - EYE2) * vec2(uWide, 1.), m2 = (e + e2) * .5 - vec2(-.004, .022); float slow = .88 + .12 * sin(t * .9), l = length(e * vec2(.62, 1.)), l2 = length(e2 * vec2(.62, 1.)), round = length(m2 * vec2(1.22, .92));
     v += (exp(-l * 95.) + exp(-l2 * 95.)) * .16 * slow * uHer.z + (exp(-l * 30.) + exp(-l2 * 30.)) * .09 * slow * uHer.z;
-    v += (exp(-max(round - .125, 0.) * 15.) * .52 + exp(-max(round - .125, 0.) * 5.) * .14) * (1. - part.r * .94) * (1. - part.g) * (.80 + .35 * mist(q * 1.5 + vec2(t * .015, -t * .03))) * uHer.z;
+    v += (exp(-max(round - .125, 0.) * 15. / PALE) * .52 + exp(-max(round - .125, 0.) * 5.) * .14) * PALE * (1. - part.r * .94) * (1. - part.g) * (.80 + .35 * mist(q * 1.5 + vec2(t * .015, -t * .03))) * uHer.z;
   }
   float star = smoothstep(.80, .94, run) * smoothstep(1.36, 1.0, run) * lit; vec2 c = (q - vec2((TIP.x - .5) * uWide, TIP.y) - vec2(.0035, -.010)) * uFit.z; v += star * (exp(-abs(c.x) * .9 - abs(c.y) * .16) + exp(-abs(c.y) * .9 - abs(c.x) * .22) + .5 * exp(-dot(c, c) * .03));
   // the smoke on the ground, in front of her: it comes from both sides, in large masses, and the moon is on their backs
@@ -109,17 +103,18 @@ void main() {
 
 // tall: how tall the painting is, in heights of the screen; flat: the same when the screen is on its side. head: where the face comes, in heights of the screen, and over: on its side. face: where it is in the painting. mid: what stands in the middle of the screen. room: how much of its width has to be seen. out: it goes on past the top of the screen, whatever the screen is. also: one more picture it needs
 const home = (name, { shot, tall, flat, head, over, face, mid, room, out = false, also = null }) => {
-  const TEXT = text(shot); let wide = 0.5625;
+  const TEXT = text(shot), set = shot.flight ? flying(0) : null; let wide = 0.5625;
   return {
     shade: 0.12,
     async load(air, base) {
       const [a, b, c] = await Promise.all([`title_${name}`, `title_${name}_map`, ...(also ? [also] : [])].map((n) => image(`${base}ui/${n}.webp`))); if (!a || !b || (also && !c) || !air.gl) return false;
-      wide = a.width / a.height; air.keep('uPlate', a); air.keep('uParts', b, { as: air.gl.RGB8, of: air.gl.RGB }); if (c) air.keep('uPages', c); return air.on;
+      wide = a.width / a.height; air.keep('uPlate', a); air.keep('uParts', b, { as: air.gl.RGB8, of: air.gl.RGB }); if (c) air.keep('uPages', c, { as: air.gl.RGB8, of: air.gl.RGB }); return air.on;
     },
     // They do not come nearer by themselves as the Lady does: dot by dot, the iron would seem to crawl.
     draw(air, { t, gone = 0, light = 0.3, rise = 1, breath = 0, white = 0, dim = 1, touch = null }) {
       const side = air.w > air.h, H = side ? air.h * flat : Math.min(air.h * tall, air.w / (room * wide)), x0 = air.w / 2 + (side ? 0 : (0.5 - mid) * wide * H), high = air.h * (side ? over : head) - H * face, y0 = out ? Math.min(high, 0) : high;
-      air.other(TEXT, { uSize: [air.w, air.h], uT: t, uFit: [x0, y0, H], uTouch: touch ? [(touch[0] / air.dot - x0) / H, (touch[1] / air.dot - y0) / H, touch[2]] : [0, 0, 0], uHer: [gone, light, rise, breath], uWhite: white, uDim: dim, uWide: wide });
+      if (set) flying(t + 20, side ? 2.6 : 1, set.fly, set.way);
+      air.other(TEXT, { ...(set && { 'uFly[0]': set.fly, 'uWay[0]': set.way }), uSize: [air.w, air.h], uT: t, uFit: [x0, y0, H], uTouch: touch ? [(touch[0] / air.dot - x0) / H, (touch[1] / air.dot - y0) / H, touch[2]] : [0, 0, 0], uHer: [gone, light, rise, breath], uWhite: white, uDim: dim, uWide: wide });
     },
     leave: (air) => air.forget('uPlate', 'uParts', 'uPages'),
   };
@@ -128,5 +123,7 @@ const home = (name, { shot, tall, flat, head, over, face, mid, room, out = false
 export const noble = home('noble', { shot: { moon: [0.388, 0.204], hilt: [0.289, 0.573], tip: [0.122, 0.766], falls: [0.37, 0.93], bars: 1, low: 0.7, haze: 0 }, tall: 1.1, flat: 1.9, head: 0.25, over: 0.4, face: 0.262, mid: 0.469, room: 0.745 });
 // His sword is longer than the screen is high.
 export const guard = home('guard', { shot: { moon: [0.02, -0.08], hilt: [0.616, 0.625], tip: [0.767, -0.03], falls: [0.45, 0.893], bars: 0, low: 0.8, haze: 0.2, fire: 1, bank: 1, eyes: [[0.463, 0.3595], [0.594, 0.3585]] }, tall: 1.02, flat: 1.75, head: 0.37, over: 0.5, face: 0.365, mid: 0.52, room: 0.8, out: true });
+// The same young man, his head thrown back, his eyes turned up to where the light comes from. The blade is on his other side.
+export const martyr = home('martyr', { shot: { moon: [0.02, -0.08], hilt: [0.142, 0.493], tip: [0.25, -0.03], falls: [0.45, 0.893], bars: 0, low: 0.8, haze: 0.2, fire: 1, open: [0.05, 0.034], bare: 0.075, pale: 0.6, bank: 1, eyes: [[0.476, 0.319], [0.541, 0.3265]] }, tall: 1.02, flat: 1.75, head: 0.35, over: 0.5, face: 0.345, mid: 0.415, room: 0.8, out: true });
 // Higher than the screen is wide, and broader than anybody. His blade is not one: there is none.
 export const scholar = home('scholar', { shot: { moon: [0.02, -0.08], hilt: [-2, 0.5], tip: [-2, 0.4], falls: [0.45, 0.893], bars: 0, low: 0.8, haze: 0, flight: 1, bank: 1 }, tall: 1.12, flat: 1.8, head: 0.335, over: 0.5, face: 0.27, mid: 0.503, room: 0.72, also: 'title_flight' });
