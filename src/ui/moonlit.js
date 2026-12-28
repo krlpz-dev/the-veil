@@ -1,21 +1,12 @@
 import { image } from './press.js';
 
-// Another Lady in the place of the first one (title.js), for whoever has come far: the noble assassin comes down the steps at night. The moon is behind a window at her back and hardly lights her, it is all dark at the top of the steps and something hides there, a light runs along her blade now and then, and the smoke lies on the ground in front of her.
+// Another Lady in the place of the first one (title.js), for whoever has come far: the noble assassin comes down the steps at night. The moon is behind a window at her back and hardly lights her, there is nothing at all at the top of the steps, a light runs along her blade now and then, and the smoke lies on the ground in front of her.
 // It is printed by the same press as the Lady (vapour.js). The painting is lit again for the night by tools/ui_moonlit.py: title_noble.webp what one sees, title_noble_map.webp red her shape, green her blade, blue how freely the cloth moves.
 //   load(air, base)   a promise: false when there is no painting     draw(air, s)   the same s as air.lady     leave(air)
 const TEXT = /* glsl */`
 uniform sampler2D uNoble, uParts; uniform vec3 uFit, uTouch; uniform vec4 uHer; uniform float uWhite, uDim, uWide;   // where the top of the painting is and how tall it is, in dots | the rest as for the Lady
 const vec2 MOON = vec2(.388, .204), HILT = vec2(.289, .573), TIP = vec2(.122, .766);      // in the painting
 const float GLINT = 5.2, RUNS = 1.5;                                          // from one light on her blade to the next, how long it runs
-const vec2 LAIR = vec2(.760, .292); const float APART = .0150, WIDE = .0082;       // where it hides, in the painting; from the middle of its face to an eye, and how large an eye is, in heights of it
-// Something stands in the dark at the top of the steps, and looks at us. One only sees its eyes: white, far too open, a very small pupil in each. It hardly ever shuts them, and its head leans to one side, slowly, then to the other.
-float eyes(vec2 q, float t) {
-  vec2 e = q - vec2((LAIR.x - .5) * uWide, LAIR.y) - vec2(.0022 * sin(t * .23), .0016 * sin(t * .9)); float a = .10 + .13 * sin(t * .19) * smoothstep(-.4, .6, sin(t * .083 + 1.2)), c = cos(a), s = sin(a); e = vec2(c * e.x + s * e.y, c * e.y - s * e.x);
-  float n = floor(t / 6.7), b = t - n * 6.7 - 1.2 - 3.8 * dice(vec2(n, 3.)), open = smoothstep(3.4, 4.3, t) * (1. - smoothstep(.0, .07, b) * smoothstep(.30, .13, b)), side = sign(e.x); e.x = abs(e.x) - APART;
-  float r = WIDE * (1. + .05 * side), px = 1. / uFit.z; vec2 f = vec2(e.x / 1.12, e.y / max(open, .02)); f.y *= mix(1.04, 1.30, step(0., f.y)); f.y += e.x * side * .10;
-  float white = smoothstep(px * .6, -px * .6, length(f) - r) * step(.06, open), pupil = smoothstep(px * .5, -px * .5, length(e - vec2(-.0006 * side, .0004)) - max(r * .17, px * 1.05));
-  return white * (1. - pupil) * (1. - .42 * smoothstep(.35, 1., length(f) / r) * smoothstep(-r * .6, r, -e.y) - .16 * smoothstep(.6, 1., length(f) / r));      // a little shade under the lid
-}
 float mass(vec2 q) { return mist(q) * .68 + mist(q * 2.1 + .37) * .32; }       // large and soft: no small curls
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y), q = (p - uFit.xy) / uFit.z, u = vec2(.5 + q.x / uWide, q.y); float t = uT, gone = uHer.x, light = uHer.y;      // q: in heights of the painting, from the middle of its top
@@ -37,7 +28,6 @@ void main() {
   vec2 near2 = h - b * clamp(along, .02, 1.); float off = length(near2), aura = (exp(-off * 95.) * .46 + exp(-off * 26.) * .30) * (.82 + .18 * sin(t * 1.3)) * (.80 + .40 * mist(q * 2.2 + vec2(-t * .02, t * .03))) * (1. + .9 * spark) * lit * smoothstep(-.10, .12, along);
   v += aura * (1. - part.g) * (1. - .45 * part.r);
   float star = smoothstep(.80, .94, run) * smoothstep(1.36, 1.0, run) * lit; vec2 c = (q - vec2((TIP.x - .5) * uWide, TIP.y) - vec2(.0035, -.010)) * uFit.z; v += star * (exp(-abs(c.x) * .9 - abs(c.y) * .16) + exp(-abs(c.y) * .9 - abs(c.x) * .22) + .5 * exp(-dot(c, c) * .03));
-  v = mix(v, 1., eyes(q, t) * (1. - part.r) * smoothstep(.2, .9, uHer.z));
   // the smoke on the ground, in front of her: it comes from both sides, in large masses, and the moon is on their backs
   float low = q.y - (.700 + .05 * sin(q.x * 5. + t * .12)); float a = mass(q * vec2(.62, 1.25) + vec2(-t * .013, t * .004)), a2 = mass(q * vec2(.95, 1.9) + vec2(t * .017, .3 + t * .003));
   float back = smoothstep(.0, .22, low + .20 + (a2 - .5) * .42), front = smoothstep(.0, .15, low + (a - .5) * .50), moonlit = exp(-pow((q.x - .05) / .30, 2.)) * lit;
@@ -56,7 +46,7 @@ void main() {
   ink(p, v * uDim);
 }`;
 
-const TALL = 1.10, HEAD = 0.250, FACE = 0.262, MID = 0.469, ROOM = 0.745;       // how tall the painting is and where her face comes, in heights of the screen; where her face is in it; what stands in the middle of the screen, and how much of its width has to be seen: from the point of her sword to what hides in the dark
+const TALL = 1.10, HEAD = 0.250, FACE = 0.262, MID = 0.469, ROOM = 0.745;       // how tall the painting is and where her face comes, in heights of the screen; where her face is in it; what stands in the middle of the screen, and how much of its width has to be seen: from the point of her sword to the dark at the top of the steps
 const names = ['uNoble', 'uParts'];
 export async function load(air, base) {
   const [a, b] = await Promise.all(['title_noble', 'title_noble_map'].map((n) => image(`${base}ui/${n}.webp`))); if (!a || !b || !air.gl) return false;
