@@ -80,8 +80,9 @@ blade=poly((820,-4),(890,-4),(812,640),(735,1268),(642,1256),(722,690),r=1);him=
 side=np.clip(1.30-xx/W_*.80,.45,1.15);face=poly((470,600),(530,545),(660,545),(722,620),(716,760),(690,930),(600,985),(520,940),(455,810),r=14)*(1-blade)
 keen=ss(.16,.38,g-.35*blur(g,26))*np.clip(1.35-xx/W_*.75,.55,1.1)*(1-.5*ss(1500,1950,yy))
 fig=L**1.15*(1.15*side+.10)+keen*(.14+1.9*L**.55)*.70*(1-face);fig+=.18*blur(keen*np.clip(fig,0,1)*(1-face),12)
-fig=fig*(1-face)+face*(ss(.12,.84,g)**1.55*.90*np.clip(1.18-(xx-470)/250*.34,.76,1.06))
-for x,y in EYES: d=((xx-x)/31)**2+((yy-y)/14.5)**2;fig*=1-.80*np.exp(-(((xx-x)/52)**2+((yy-y+4)/27)**2)**2);fig=np.maximum(fig,ss(1.5,.8,d)*ss(.36,.60,blur(g,1)+.10*(yy>y-4))*1.05)      # dark all round, and then nothing but white, in the shape his lids leave
+fig=fig*(1-face)+face*(ss(.13,.76,g)**1.55*.97*np.clip(1.16-(xx-470)/250*.24,.86,1.06))
+for x,y in EYES: d=((xx-x)/31)**2+((yy-y)/14.5)**2;fig*=1-.90*np.exp(-(((xx-x)/56)**2+((yy-y+4)/30)**2)**2);fig=np.maximum(fig,ss(1.5,.8,d)*ss(.33,.52,blur(g,1)+.10*(yy>y-4))*1.2)      # dark all round, and then nothing but white, in the shape his lids leave
+fig+=.22*blur(face*np.clip(fig,0,1),46)*(1-face)*(1-blade)                       # so pale that what is near it takes some of its light: his hair, his neck, the steel
 fig=fig*(1-blade)+blade*np.clip(.36+L*1.5,0,1)
 Image.fromarray((np.clip(fig*him,0,1)**(1/2.2)*255).astype('uint8')).resize((900,1600),3).convert('RGB').save(f'{OUT}/title_guard.webp',quality=88,method=6)
 Image.fromarray((np.stack([him,blade,him*0],2)*255).astype('uint8')).resize((450,800),3).save(f'{OUT}/title_guard_map.webp',quality=88,method=6)

@@ -65,15 +65,21 @@ void main() {
     float l = mist(vec2(x * 4.5 + .6, q.y * 1.5 + t * .12)) * .6 + mist(vec2(x * 9. + .1, q.y * 3.1 + t * .19)) * .4 + a * 7. - .10, lick = smoothstep(.50, .54, l) * foot, lip = exp(-abs(l - .50) * 60.) * foot;      // it goes over the steel in tongues, and the steel stays white between them
     v += lit * exp(-a * 13.) * .34 * max(high, right * .75) * (1. - body) * (.6 + .8 * mist(q * 1.3 + vec2(0., t * .03))); v = mix(v, .015, mix(body * (1. - .55 * part.r), lick * .94, part.g)); v += torn * lit * mix(.30, .60, max(high, right * .8)) * (1. - part.g) + lip * part.g * .5 * lit;
   }
-  if (EYE.y > 0.) { vec2 e = (u - EYE) * vec2(uWide, 1.), e2 = (u - EYE2) * vec2(uWide, 1.); float l = min(length(e * vec2(.8, 1.)), length(e2 * vec2(.8, 1.))); v += (exp(-l * 110.) * .22 + exp(-l * 30.) * .07) * (.85 + .15 * sin(t * .9)) * uHer.z; }
+  // The light in his eyes comes out of them, and his face gives back so much of the moon that the air round it is white
+  if (EYE.y > 0.) {
+    vec2 e = (u - EYE) * vec2(uWide, 1.), e2 = (u - EYE2) * vec2(uWide, 1.), m2 = (e + e2) * .5 - vec2(-.004, .022); float slow = .88 + .12 * sin(t * .9), l = length(e * vec2(.62, 1.)), l2 = length(e2 * vec2(.62, 1.)), round = length(m2 * vec2(1.22, .92));
+    v += (exp(-l * 95.) + exp(-l2 * 95.)) * .16 * slow * uHer.z + (exp(-l * 30.) + exp(-l2 * 30.)) * .09 * slow * uHer.z;
+    v += (exp(-max(round - .125, 0.) * 15.) * .52 + exp(-max(round - .125, 0.) * 5.) * .14) * (1. - part.r * .94) * (1. - part.g) * (.80 + .35 * mist(q * 1.5 + vec2(t * .015, -t * .03))) * uHer.z;
+  }
   float star = smoothstep(.80, .94, run) * smoothstep(1.36, 1.0, run) * lit; vec2 c = (q - vec2((TIP.x - .5) * uWide, TIP.y) - vec2(.0035, -.010)) * uFit.z; v += star * (exp(-abs(c.x) * .9 - abs(c.y) * .16) + exp(-abs(c.y) * .9 - abs(c.x) * .22) + .5 * exp(-dot(c, c) * .03));
   // the smoke on the ground, in front of her: it comes from both sides, in large masses, and the moon is on their backs
   float low = q.y - (LOW + .05 * sin(q.x * 5. + t * .12)); float a = mass(q * vec2(.62, 1.25) + vec2(-t * .013, t * .004)), a2 = mass(q * vec2(.95, 1.9) + vec2(t * .017, .3 + t * .003));
   float back = smoothstep(.0, .22, low + .20 + (a2 - .5) * .42), front = smoothstep(.0, .15, low + (a - .5) * .50), moonlit = exp(-pow((q.x - .05) / .30, 2.)) * lit;
   float top = clamp((a - mass(q * vec2(.62, 1.25) + vec2(-t * .013, t * .004 - .035))) * 2.2 + .5, 0., 1.);
   v = mix(v, .05 + .95 * a2 * a2 * (.35 + moonlit), back * .60 * (1. - .90 * part.g)); v = mix(v, .06 + min(.46, (.10 + 1.25 * a * top) * (.42 + .80 * moonlit)), front * .90 * (1. - .75 * part.g)); v += aura * .55 * front;
-  float down = p.y / uSize.y; v *= (1. - .45 * smoothstep(.88, 1., down)) * mix(1., mix(.34, .12, FIRE * smoothstep(.02, .14, q.x)), smoothstep(.035, .06, down) * smoothstep(.158, .125, down) * step(uSize.x, uSize.y) * (1. - .45 * part.g * (1. - FIRE)));
-  if (BANK > 0. && uSize.x > uSize.y) v *= 1. - .85 * smoothstep(.0, .10, down) * smoothstep(.30, .20, down) * smoothstep(.34, .12, abs(p.x / uSize.x - .5));      // the name of the game has the dark for itself
+  float down = p.y / uSize.y; v *= (1. - .45 * smoothstep(.88, 1., down)) * mix(1., .34, smoothstep(.035, .06, down) * smoothstep(.158, .125, down) * step(uSize.x, uSize.y) * (1. - BANK) * (1. - .45 * part.g));
+  // where a lot goes on behind it, the name has a shadow round it that deepens little by little
+  if (BANK > 0.) { bool side = uSize.x > uSize.y; vec2 n = (vec2(p.x / uSize.x, down) - vec2(.5, side ? .145 : .098)) / (side ? vec2(.27, .20) : vec2(.60, .135)); v *= 1. - .95 * smoothstep(1.30, .42, length(n)); }
   if (uSize.x > uSize.y) v *= 1. - .55 * smoothstep(.52, .72, down);
   // and nearer than all the rest, at the foot of the screen, a slow smoke that turns on itself and rises. It has one light, from up there on the left
   vec2 z = q * vec2(.50, .86); z += turn(z * .50 + vec2(t * .005, -t * .008)) * .30 + turn(z * 1.15 + vec2(-t * .010, .4 - t * .013)) * .11; z += vec2(-t * .006, t * .015);
@@ -98,6 +104,12 @@ void main() {
   float up = smoothstep(0., 1., gone); if (up > 0.) v = mix(v, .16 + .5 * light * a, smoothstep(0., .30, q.y - 1.05 + up * 1.35 + (a - .5) * .5) * up);
   if (uWhite > 0.) v = mix(v, 1.05, smoothstep(-.36, .18, uWhite * 2.5 - .60 - R * 1.1 - (curls(q * 1.25 + vec2(0., t * .05)) - .5) * .62));
   ink(p, v * uDim);
+  // The one thing that is not printed: what shines in his eyes lies over the dots
+  if (EYE.y > 0.) {
+    vec2 e = (u - EYE) * vec2(uWide, 1.), e2 = (u - EYE2) * vec2(uWide, 1.); float l = length(e * vec2(.62, 1.)), l2 = length(e2 * vec2(.62, 1.)), slow = .85 + .15 * sin(t * .9);
+    float glow = exp(-l * 160.) + exp(-l2 * 160.) + (exp(-l * 46.) + exp(-l2 * 46.)) * .34 + (exp(-abs(e.y) * 420. - abs(e.x) * 26.) + exp(-abs(e2.y) * 420. - abs(e2.x) * 26.)) * .42;
+    o.rgb += vec3(.90, .98, 1.) * glow * slow * .85 * uHer.z * uDim * (1. - part.g) * (1. - smoothstep(0., .5, gone));
+  }
 }`;
 
 // tall: how tall the painting is, in heights of the screen; flat: the same when the screen is on its side. head: where the face comes, in heights of the screen, and over: on its side. face: where it is in the painting. mid: what stands in the middle of the screen. room: how much of its width has to be seen. out: it goes on past the top of the screen, whatever the screen is. also: one more picture it needs
