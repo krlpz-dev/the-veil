@@ -1,6 +1,6 @@
 import { image } from './press.js';
 
-// Another Lady in the place of the first one (title.js), for whoever has come far: the noble assassin comes down the steps at night. The moon is behind a window at her back and hardly lights her, there is nothing at all at the top of the steps, a light runs along her blade now and then, and the smoke lies on the ground in front of her.
+// Another Lady in the place of the first one (title.js), for whoever has come far: the noble assassin comes down the steps at night. The moon is behind a window at her back and hardly lights her, it is dark at the top of the steps and one guesses something bent and misshapen there, a light runs along her blade now and then, and the smoke lies on the ground in front of her.
 // It is printed by the same press as the Lady (vapour.js). The painting is lit again for the night by tools/ui_moonlit.py: title_noble.webp what one sees, title_noble_map.webp red her shape, green her blade, blue how freely the cloth moves.
 //   load(air, base)   a promise: false when there is no painting     draw(air, s)   the same s as air.lady     leave(air)
 const TEXT = /* glsl */`
