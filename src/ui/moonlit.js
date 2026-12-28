@@ -104,12 +104,6 @@ void main() {
   float up = smoothstep(0., 1., gone); if (up > 0.) v = mix(v, .16 + .5 * light * a, smoothstep(0., .30, q.y - 1.05 + up * 1.35 + (a - .5) * .5) * up);
   if (uWhite > 0.) v = mix(v, 1.05, smoothstep(-.36, .18, uWhite * 2.5 - .60 - R * 1.1 - (curls(q * 1.25 + vec2(0., t * .05)) - .5) * .62));
   ink(p, v * uDim);
-  // The one thing that is not printed: what shines in his eyes lies over the dots
-  if (EYE.y > 0.) {
-    vec2 e = (u - EYE) * vec2(uWide, 1.), e2 = (u - EYE2) * vec2(uWide, 1.); float l = length(e * vec2(.62, 1.)), l2 = length(e2 * vec2(.62, 1.)), slow = .85 + .15 * sin(t * .9);
-    float glow = exp(-l * 160.) + exp(-l2 * 160.) + (exp(-l * 46.) + exp(-l2 * 46.)) * .34 + (exp(-abs(e.y) * 420. - abs(e.x) * 26.) + exp(-abs(e2.y) * 420. - abs(e2.x) * 26.)) * .42;
-    o.rgb += vec3(.90, .98, 1.) * glow * slow * .85 * uHer.z * uDim * (1. - part.g) * (1. - smoothstep(0., .5, gone));
-  }
 }`;
 
 // tall: how tall the painting is, in heights of the screen; flat: the same when the screen is on its side. head: where the face comes, in heights of the screen, and over: on its side. face: where it is in the painting. mid: what stands in the middle of the screen. room: how much of its width has to be seen. out: it goes on past the top of the screen, whatever the screen is. also: one more picture it needs
