@@ -8191,7 +8191,7 @@
     },
     "main": {
       "name": "Hand of the abyss",
-      "line": "When you fall into the void, a hand catches you."
+      "line": "Falling into a pit or off a cliff no longer kills you: each time, a hand pulls you back up."
     },
     "noir": {
       "name": "Gleam of the dark",
