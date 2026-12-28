@@ -3251,6 +3251,36 @@
       "name": "Robe d’érudit",
       "line": "Elle sent la cire et le papier brûlé.",
       "effect": "Votre esprit s’use beaucoup plus lentement."
+    },
+    "habit": {
+      "name": "Habit de nonne",
+      "line": "Une robe de laine noire, reprisée aux coudes.",
+      "effect": "Il protège un peu le corps et les jambes."
+    },
+    "jupes": {
+      "name": "Jupes de guérisseuse",
+      "line": "Une robe verte, un tablier de lin et un sac pour les herbes.",
+      "effect": "Elles protègent un peu le corps et les jambes."
+    },
+    "guimpe": {
+      "name": "Guimpe et voile",
+      "line": "Un linge blanc serré autour du visage, sous un voile noir.",
+      "effect": "Votre esprit s’use un peu plus lentement."
+    },
+    "ombre": {
+      "name": "Armure de l’ombre",
+      "line": "Des plaques noires et fines, faites pour une seule personne.",
+      "effect": "Elle protège bien le corps et les bras."
+    },
+    "ombre_jambes": {
+      "name": "Jambières de l’ombre",
+      "line": "Le même métal noir, qui ne fait presque aucun bruit.",
+      "effect": "Elles protègent bien les jambes."
+    },
+    "crepe": {
+      "name": "Long voile noir",
+      "line": "Un voile de crêpe qui tombe jusqu’aux pieds, sur un masque de fer noir.",
+      "effect": "Les ennemis vous voient de moins loin."
     }
   },
   "TAINT": {
@@ -7359,6 +7389,16 @@
       "gift": "Une arme et des vêtements au hasard.",
       "lack": ""
     },
+    "nonne": {
+      "name": "Nonne",
+      "gift": "Son esprit s’use presque deux fois moins vite et les ennemis tués lui rendent plus de vie.",
+      "lack": "Elle frappe moins fort."
+    },
+    "guerisseuse": {
+      "name": "Guérisseuse",
+      "gift": "Elle emporte des herbes de plus, se soigne plus vite et ses remèdes agissent mieux.",
+      "lack": "Elle a un peu moins de vie."
+    },
     "chasseur": {
       "name": "Chasseur",
       "gift": "Les ennemis le voient de moins loin.",
@@ -7408,6 +7448,11 @@
       "name": "Noble",
       "gift": "Une armure complète, un masque de métal noir et une épée dorée qui ne casse jamais.",
       "lack": "L’épée use son esprit."
+    },
+    "assassine": {
+      "name": "Noble assassin",
+      "gift": "Une armure noire, un masque de fer et un long voile. Les ennemis la voient de beaucoup moins loin et ses coups par surprise sont bien plus forts.",
+      "lack": "Elle a moins de vie."
     },
     "maitre": {
       "name": "Érudit",
@@ -7754,6 +7799,42 @@
       "ecran": {
         "name": "Écran de chaleur",
         "line": "Après un sort, les blessures vous enlèvent {n} % de vie en moins pendant 4 secondes."
+      },
+      "litanie": {
+        "name": "Litanie",
+        "line": "Votre esprit s’use {n} % moins vite."
+      },
+      "absolution": {
+        "name": "Absolution",
+        "line": "Tuer un Écorché vous rend {n} % de votre esprit."
+      },
+      "vigile": {
+        "name": "Vigile",
+        "line": "Vous avez 10 % de vie en plus et les ennemis tués vous en rendent 50 % de plus."
+      },
+      "onguent": {
+        "name": "Onguents prêts",
+        "line": "Vous utilisez vos remèdes {n} % plus vite."
+      },
+      "tisane": {
+        "name": "Tisane amère",
+        "line": "Chaque remède vous rend aussi tout votre souffle."
+      },
+      "cataplasme": {
+        "name": "Cataplasme",
+        "line": "Après un remède, les blessures vous enlèvent {n} % de vie en moins pendant 8 secondes."
+      },
+      "lame_fine": {
+        "name": "Lame fine",
+        "line": "Vos coups partent {n} % plus vite."
+      },
+      "execution": {
+        "name": "Exécution",
+        "line": "{n} % de dégâts en plus contre ceux qui ne vous ont pas vu, sauf les plus grands ennemis."
+      },
+      "disparue": {
+        "name": "Disparue",
+        "line": "Quand vous tuez quelqu’un qui ne vous a pas vu, les autres vous perdent de vue pendant {n} secondes."
       }
     },
     "then": "Ensuite : {n} %."

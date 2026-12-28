@@ -15,6 +15,9 @@ const CUT = {
   voile: { cloth: { cols: 7, rows: 13, width: 1.3, length: 1.42, torn: 0.3, seed: 21 }, dye: [190, 190, 200], worn: [120, 118, 118], streaks: 0.5, sheer: 0.72 },      // so thin that one sees his legs through it
   pelt: { cloth: { cols: 7, rows: 10, width: 0.92, length: 0.98, back: 0.15, drop: 0.09, torn: 0.34, seed: 13 }, dye: [128, 116, 104], worn: [84, 72, 62], streaks: 1.1, under: 0.12 },
   plumes: { cloth: { cols: 7, rows: 11, width: 1.08, length: 1.2, back: 0.15, drop: 0.09, torn: 0.42, seed: 17 }, dye: [150, 154, 168], worn: [96, 98, 108], streaks: 0.9, under: 0.12 },
+  // Two that are worn on the head, and cover the skull before they fall.
+  crepe: { cloth: { cols: 13, rows: 20, width: 2.1, length: 1.62, torn: 0.02, seed: 29, pleats: 0.55, crown: { rows: 5, at: [0, 0.115, 0.0], r: [0.112, 0.15, 0.142], open: 0.95, brow: 0.95, low: 0.12, back: -0.1 } }, dye: [62, 62, 70], worn: [104, 104, 116], streaks: 0.12, sheer: 0.56 },      // black crepe, from the brow to the ground, and one sees through it
+  guimpe: { cloth: { cols: 11, rows: 15, width: 1.2, length: 0.86, torn: 0.02, seed: 31, pleats: 0.8, crown: { rows: 5, at: [0, 0.115, -0.01], r: [0.138, 0.182, 0.172], open: 0.95, brow: 0.95, low: 0.1, back: -0.1 } }, dye: [44, 43, 46], worn: [60, 56, 52], streaks: 0.16 },
   noble: { cloth: { cols: 7, rows: 10, width: 1.12, length: 1.3, torn: 0.2, seed: 3 }, dye: [42, 15, 16], worn: [96, 62, 40] },
 };
 const dyed = new Map();
@@ -61,7 +64,7 @@ const PULL = 45, WHIP = 4.5;
 function carried(cape) {
   const step = cape.step, k = J.Spine * 3, V = new Float64Array(6); let known = false; // V: place and speed of the shoulders at the last step
   cape.step = function (dt, pos, quat, list, wind) {
-    let q = 0, dx = 0, dy = 0, dz = 0; const v = this.v, from = this.cols * 3, x = (pos[k] - V[0]) / dt, y = (pos[k + 1] - V[1]) / dt, z = (pos[k + 2] - V[2]) / dt, sane = known && x * x + y * y + z * z < 900;
+    let q = 0, dx = 0, dy = 0, dz = 0; const v = this.v, from = this.cols * this.held * 3, x = (pos[k] - V[0]) / dt, y = (pos[k + 1] - V[1]) / dt, z = (pos[k + 2] - V[2]) / dt, sane = known && x * x + y * y + z * z < 900;
     if (sane) { dx = x - V[3]; dy = y - V[4]; dz = z - V[5]; q = Math.max(0, 1 - (PULL * dt) / (Math.hypot(dx, dy, dz) || 1)); }
     if (q > 0) { dx *= q; dy *= q; dz *= q; for (let i = from; i < v.length; i += 3) { v[i] += dx; v[i + 1] += dy; v[i + 2] += dz; } }
     V[0] = pos[k]; V[1] = pos[k + 1]; V[2] = pos[k + 2]; if (sane) { V[3] = x; V[4] = y; V[5] = z; } else V.fill(0, 3); known = true;

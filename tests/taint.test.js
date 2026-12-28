@@ -35,7 +35,7 @@ test('one thing in five has the Void in it, and every one of them has its words 
     const kind = WEAPONS[id] ? 'weapon' : GEAR[id] ? 'wear' : 'relic', w = wordsOf(texts, thing(id)); assert.ok(w.name && w.name !== id && (w.line || w.effect), id); assert.equal((w.effect || '').includes('eats at your mind'), !!voidOf(id), id);
     if (kind === 'weapon') assert.ok(sheet.arms[id] && tomb.grips[id], id); else assert.ok(sheet.things.includes(id), id);
     assert.ok(kind === 'wear' ? at(`large/${id}.webp`) : WEAPONS[id]?.poor || at(`plate_${id}.webp`), `the picture of ${id}`);
-    if (kind === 'wear') { assert.ok(tomb.dress[cutOf(id)] || GEAR[id].on === 'cape', id); for (const l of layersOf({ top: 'shirt', legs: 'rags', cape: null, [GEAR[id].on]: id }).list) assert.ok(existsSync(`public/assets/wear/${l.page}.glb`), `${id}: ${l.page}`); }
+    if (kind === 'wear') { assert.ok(tomb.dress[id] || tomb.dress[cutOf(id)] || GEAR[id].on === 'cape', id); for (const l of layersOf({ top: 'shirt', legs: 'rags', cape: null, [GEAR[id].on]: id }).list) assert.ok(existsSync(`public/assets/wear/${l.page}.glb`), `${id}: ${l.page}`); }
   }
 });
 

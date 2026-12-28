@@ -93,6 +93,44 @@ export const CHARTS = {
       memoire: { art: 'tally', tiers: [{ cards: 1 }] },
     },
   },
+  // She keeps her head where others lose it, and what the dead leave keeps her on her feet.
+  nonne: {
+    arms: [
+      ['vie', 'cierge', 'card.candle', 'cuir', 'card.embers'],
+      ['garde', 'main', 'card.finger', 'esquive', 'card.mirror'],
+      ['ombre', 'flair', 'card.patience', 'surprise', 'card.stone'],
+      ['glane', 'bourse', 'card.dice', 'chance', 'litanie'],
+      ['poumons', 'reprise', 'card.held', 'fond', 'card.heart'],
+      ['force', 'poigne', 'card.ribs', 'carrure', 'card.quake'],
+    ],
+    bridges: ['souplesse', 'lame_basse', 'detrousseur', 'marcheur', 'fer_souffle', 'os_muscle'],
+    gates: ['absolution', 'vigile'],
+    bends: [0, 0.4, 0.4, 0, -0.4, -0.4],
+    own: {
+      litanie: { art: 'tally', tiers: [{ mind: 0.85 }, { mind: 0.7 }], n: [15, 30] },
+      absolution: { art: 'chair', tiers: [{ calms: 0.02 }], n: [2] },
+      vigile: { art: 'candle', tiers: [{ life: 0.1, light: 1.5 }] },
+    },
+  },
+  // Everything she knows grows somewhere. A remedy is worth more in her hands.
+  guerisseuse: {
+    arms: [
+      ['poumons', 'reprise', 'card.lung', 'fond', 'card.second'],
+      ['baume', 'vie', 'card.herbalist', 'cuir', 'card.suture'],
+      ['chance', 'bourse', 'card.greed', 'glane', 'onguent'],
+      ['ombre', 'flair', 'card.venom', 'surprise', 'card.vanish'],
+      ['main', 'esquive', 'card.still', 'garde', 'card.nail'],
+      ['force', 'poigne', 'card.woodcutter', 'carrure', 'card.harvest'],
+    ],
+    bridges: ['second_sang', 'avare', 'detrousseur', 'lame_basse', 'contre', 'fer_souffle'],
+    gates: ['tisane', 'cataplasme'],
+    bends: [-0.3, 0.4, -0.3, 0.3, -0.4, 0.3],
+    own: {
+      onguent: { art: 'flask', tiers: [{ hands: 1.15 }, { hands: 1.3 }], n: [15, 30] },
+      tisane: { art: 'herbs', tiers: [{ breath: 1 }] },
+      cataplasme: { art: 'bandage', tiers: [{ takes: 0.6, lasts: 8 }], n: [40] },
+    },
+  },
   // He strikes first, from where nobody looks, and he knows animals.
   chasseur: {
     arms: [
@@ -275,6 +313,25 @@ export const CHARTS = {
     own: {
       gantelet: { art: 'voile', tiers: [{ mind: 0.4 }], n: [60] },
       sans_visage: { art: 'grudge', tiers: [{ takes: 0.5, lasts: 4 }] },
+    },
+  },
+  // One blow, from where nobody looks. If there has to be a second one, she is already somewhere else.
+  assassine: {
+    arms: [
+      ['ombre', 'surprise', 'card.lip', 'flair', 'card.ghost'],
+      ['force', 'poigne', 'card.headsman', 'carrure', 'card.verdict'],
+      ['vie', 'cuir', 'card.throat', 'baume', 'card.shell'],
+      ['poumons', 'reprise', 'card.dash', 'fond', 'card.lid'],
+      ['bourse', 'chance', 'card.dice', 'glane', 'card.vanish'],
+      ['main', 'esquive', 'card.still', 'garde', 'lame_fine'],
+    ],
+    bridges: ['ombre_lourde', 'os_muscle', 'second_sang', 'marcheur', 'doigts_agiles', 'lame_basse'],
+    gates: ['execution', 'disparue'],
+    bends: [0, -0.4, 0.4, 0, -0.4, 0.4],
+    own: {
+      lame_fine: { art: 'dague', tiers: [{ skill: 1.04, force: 1.03 }, { skill: 1.08, force: 1.06 }], n: [4, 8] },
+      execution: { art: 'throat', tiers: [{ cold: 1.5 }], n: [50] },
+      disparue: { art: 'voile', tiers: [{ lost: 3 }], n: [3] },
     },
   },
   // Three fires, and he has spent his life on them.

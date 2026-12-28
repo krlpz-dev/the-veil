@@ -95,18 +95,25 @@ class Cloth {
 // joints: rest {names,...} or the list of names. width: at the hem, length: down the back (metres).
 // step(dt, pos, quat, capsules, wind): world joints; capsules like Body.capsules ({seg,ax,...,r,on}) or null; wind {x,y,z} or null.
 export class Cape extends Cloth {
-  constructor({ joints, cols = 7, rows = 10, width = 0.92, length = 1.08, shoulders = 0.4, back = 0.155, drop = 0.115, torn = 0.14, pleats = 1, seed = 7, floorAt = null } = {}) {
+  constructor({ joints, cols = 7, rows = 10, width = 0.92, length = 1.08, shoulders = 0.4, back = 0.155, drop = 0.115, torn = 0.14, pleats = 1, seed = 7, floorAt = null, crown = null } = {}) {      // crown: it is worn on the head, see below
     super(cols * rows);
     const names = Array.isArray(joints) ? joints : joints.names, at = (s) => names.indexOf(s);
     this.cols = cols; this.rows = rows; this.length = length; this.width = width; this.pleats = pleats; this.floorAt = floorAt;
-    this.jChest = at('Spine');
+    this.jChest = at('Spine'); this.jPin = crown ? at('Head') : this.jChest; const held = (this.held = crown ? crown.rows : 1);      // held: how many rows are sewn to him
     this.at = Object.fromEntries(names.map((n, i) => [n, i])); this.legs = [['LeftUpLeg', 'LeftLeg', 0.07, 0.158], ['LeftLeg', 'LeftFoot', 0.035, 0.1], ['RightUpLeg', 'RightLeg', 0.07, 0.158], ['RightLeg', 'RightFoot', 0.035, 0.1], ['LeftFoot', 'LeftToeBase', 0.02, 0.085], ['RightFoot', 'RightToeBase', 0.02, 0.085]].map(([a, b, z, r]) => [at(a), at(b), z, r]);
     this.grip = 0.25; this.share = 0.5; this.size = 0; this.bx = 0; this.by = 0; this.bz = -1; this.air = 2.4; this.skin = 0.5; this.rub = 4.5;
     // where the top row sits on the shoulders, in the space of the upper spine: an arc round the back of the neck
-    const W = shoulders / 2, pin = (this.pin = F(cols * 3)), top = F(cols); this.a0 = F(cols * 3); this.a1 = F(cols * 3);
-    for (let c = 0; c < cols; c++) { const u = (c / (cols - 1)) * 2 - 1, f = u * 1.32; pin[c * 3] = (W * Math.sin(f)) / Math.sin(1.32); pin[c * 3 + 1] = drop - 0.028 * u * u; pin[c * 3 + 2] = -0.012 - back * Math.cos(f); this.free[c] = 0; }
-    for (let c = 1; c < cols; c++) top[c] = top[c - 1] + Math.hypot(pin[c * 3] - pin[c * 3 - 3], pin[c * 3 + 1] - pin[c * 3 - 2], pin[c * 3 + 2] - pin[c * 3 - 1]);
-    const T = top[cols - 1], row = length / (rows - 1), id = (c, r) => r * cols + c, wide = (r) => { const t = r / (rows - 1); return T + (width - T) * (0.35 * t + 0.65 * t * t); };
+    const W = shoulders / 2, pin = (this.pin = F(cols * held * 3)), top = F(cols); this.a0 = F(cols * held * 3); this.a1 = F(cols * held * 3); const last = (held - 1) * cols;
+    // A veil: it covers the skull, from the hair above the brow down to a ring at the temples, open round the face, and falls from there. at, r: the skull in the space of the head. open: half of what stays bare in front, radians. brow: where it starts, radians above the horizon. low: how far down the ring is
+    if (crown) {
+      const { at: o, r: k, open, brow, low, back: tilt = low } = crown, A = [0, Math.sin(brow), Math.cos(brow)], d = [0, 0, 0];
+      for (let c = 0; c < cols; c++) {
+        const u = (c / (cols - 1)) * 2 - 1, f = Math.PI + u * (Math.PI - open), h = low + (tilt - low) * (1 - Math.abs(u)), B = [-Math.sin(f) * Math.cos(h), Math.sin(h), Math.cos(f) * Math.cos(h)], w = Math.acos(Math.max(-1, Math.min(1, A[1] * B[1] + A[2] * B[2])));
+        for (let r = 0; r < held; r++) { const t = 0.1 + (0.9 * r) / (held - 1), a = Math.sin((1 - t) * w) / Math.sin(w), b = Math.sin(t * w) / Math.sin(w), i = (r * cols + c) * 3; for (let e = 0; e < 3; e++) { d[e] = A[e] * a + B[e] * b; pin[i + e] = o[e] + d[e] * k[e]; } this.free[r * cols + c] = 0; }
+      }
+    } else for (let c = 0; c < cols; c++) { const u = (c / (cols - 1)) * 2 - 1, f = u * 1.32; pin[c * 3] = (W * Math.sin(f)) / Math.sin(1.32); pin[c * 3 + 1] = drop - 0.028 * u * u; pin[c * 3 + 2] = -0.012 - back * Math.cos(f); this.free[c] = 0; }
+    for (let c = 1; c < cols; c++) top[c] = top[c - 1] + Math.hypot(...[0, 1, 2].map((e) => pin[(last + c) * 3 + e] - pin[(last + c - 1) * 3 + e]));
+    const T = top[cols - 1], row = length / (rows - held), id = (c, r) => r * cols + c, wide = (r) => { const t = Math.max(0, r - held + 1) / (rows - held); return T + (width - T) * (0.35 * t + 0.65 * t * t); };
     // flat pattern: a flared piece of cloth
     const X = (c, r) => (c / (cols - 1) - 0.5) * wide(r), len = (c, r, d, s) => Math.hypot(X(c, r) - X(d, s), (r - s) * row);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -118,7 +125,7 @@ export class Cape extends Cloth {
     }
     this.seal();
     this.from = new Int32Array(this.n); this.reach = F(this.n);
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { this.from[id(c, r)] = c; this.reach[id(c, r)] = r * row * 1.015; }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { this.from[id(c, r)] = last + c; this.reach[id(c, r)] = Math.max(0, r - held + 1) * row * 1.015; }
     this.cap = F(12 * 7); this.cap0 = F(12 * 7); this.old = F(3); this.go = F(3); this.time = 0;
     this.caught = null;
     this.straps = [null, null].map(() => ({ ends: null, a: F(6), b: F(6), tied: false }));      // what is worn over the wool: its two ends now, or null, and where they were
@@ -152,8 +159,8 @@ export class Cape extends Cloth {
     if (!this.size) { // from the neck to the hips: 0.452 m for a body of 1.8 m
       let l = 0; const chain = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck'].map((e) => this.at[e] * 3); for (let i = 1; i < 5; i++) l += Math.hypot(pos[chain[i]] - pos[chain[i - 1]], pos[chain[i] + 1] - pos[chain[i - 1] + 1], pos[chain[i] + 2] - pos[chain[i - 1] + 2]); this.size = Math.min(2, Math.max(0.6, l / 0.452));
     }
-    a0.set(a1);
-    for (let c = 0; c < cols; c++) turn(quat, j * 4, pin[c * 3], pin[c * 3 + 1], pin[c * 3 + 2], a1, c * 3, pos[k], pos[k + 1], pos[k + 2]);
+    a0.set(a1); const sewn = cols * this.held, m = this.jPin * 3;
+    for (let c = 0; c < sewn; c++) turn(quat, this.jPin * 4, pin[c * 3], pin[c * 3 + 1], pin[c * 3 + 2], a1, c * 3, pos[m], pos[m + 1], pos[m + 2]);
     turn(quat, j * 4, 0, 0, -1, tmp, 0, 0, 0, 0); this.bx = tmp[0]; this.by = tmp[1]; this.bz = tmp[2];
     this.cap0.set(this.cap); const had = this.nc; this.body(pos, quat, capsules);
     const dx = pos[k] - this.old[0], dy = pos[k + 1] - this.old[1], dz = pos[k + 2] - this.old[2];
@@ -168,7 +175,7 @@ export class Cape extends Cloth {
     for (let s = 1; s <= n; s++) {
       const t = s / n; this.normals();
       this.fall(h, w.x * gust, w.y * gust, w.z * gust, G, g);
-      for (let i = 0; i < cols * 3; i++) x[i] = a0[i] + (a1[i] - a0[i]) * t; if (caught) for (let i = 0; i < 3; i++) x[caught.i * 3 + i] = caught.from[i] + (caught.to[i] - caught.from[i]) * t;
+      for (let i = 0; i < sewn * 3; i++) x[i] = a0[i] + (a1[i] - a0[i]) * t; if (caught) for (let i = 0; i < 3; i++) x[caught.i * 3 + i] = caught.from[i] + (caught.to[i] - caught.from[i]) * t;
       this.hold(); this.hold(main); this.tether(this.from, this.reach); this.collide(t, floor, bx, by, bz); this.hold(main); for (const o of straps) if (o.ends) this.press(o, t); this.collide(t, floor, bx, by, bz);
       this.behind(pos[k], pos[k + 2], pos[hip], pos[hip + 2]); this.speeds(h); this.smooth(h);
     }
@@ -178,7 +185,7 @@ export class Cape extends Cloth {
   // A scabbard on the back holds the wool against him: along that line the cloth does not pass over the leather.
   press({ a: s0, b: s1 }, t) {
     const { cols, n, x, o, bx, by, bz } = this, u = 1 - t, ax = s0[0] * u + s1[0] * t, ay = s0[1] * u + s1[1] * t, az = s0[2] * u + s1[2] * t, ex = s0[3] * u + s1[3] * t - ax, ey = s0[4] * u + s1[4] * t - ay, ez = s0[5] * u + s1[5] * t - az, L = ex * ex + ey * ey + ez * ez || 1;
-    for (let i = cols; i < n; i++) {
+    for (let i = cols * this.held; i < n; i++) {
       const a = i * 3, px = x[a] - ax, py = x[a + 1] - ay, pz = x[a + 2] - az; let s = (px * ex + py * ey + pz * ez) / L; s = s < 0 ? 0 : s > 1 ? 1 : s;
       const dx = px - ex * s, dy = py - ey * s, dz = pz - ez * s, b = dx * bx + dy * by + dz * bz + 0.03; if (b <= 0) continue;
       const w = 1 - (Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - (b - 0.03) ** 2)) - 0.075) / 0.11; if (w <= 0) continue; const m = b * (w > 1 ? 1 : w);
@@ -188,7 +195,7 @@ export class Cape extends Cloth {
   // The cape belongs to the back: a quick turn wraps it round a shoulder, never round the chest.
   behind(px, pz, qx, qz) {
     const { cols, n, x, o, bx, bz } = this, l = Math.sqrt(bx * bx + bz * bz); if (l < 0.55) return; const Bx = bx / l, Bz = bz / l;
-    const { caught } = this; for (let i = cols; i < n; i++) {
+    const { caught } = this; for (let i = cols * this.held; i < n; i++) {
       if (caught && Math.abs((i % cols) - caught.c) < 4) continue;                               // the side that is held can be anywhere
       const a = i * 3, t = Math.min(1, i / n * 1.6), dx = x[a] - px - (qx - px) * t, dz = x[a + 2] - pz - (qz - pz) * t, b = dx * Bx + dz * Bz, s = dx * Bz - dz * Bx, w = s < 0 ? -s : s, k = 0.1 + 0.35 * t, over = -k * w - b; // b: behind, s: aside
       if (over <= 0) continue;
@@ -199,7 +206,7 @@ export class Cape extends Cloth {
   // The weave loses energy when neighbours do not move together: this is what makes it heavy instead of elastic.
   smooth(h) {
     const { cols, rows, v } = this, k = Math.min(0.45, 9 * h);
-    for (let r = 1; r < rows; r++) for (let c = 0; c < cols; c++) {
+    for (let r = this.held; r < rows; r++) for (let c = 0; c < cols; c++) {
       const i = (r * cols + c) * 3, u = i - cols * 3, d = r + 1 < rows ? i + cols * 3 : u, l = c ? i - 3 : i + 3, g = c + 1 < cols ? i + 3 : i - 3;
       for (let e = 0; e < 3; e++) v[i + e] += ((v[u + e] + v[d + e] + v[l + e] + v[g + e]) * 0.25 - v[i + e]) * k;
     }
@@ -216,10 +223,10 @@ export class Cape extends Cloth {
   // Hangs straight down behind the back: birth, or a jump from one place to another.
   reset(pos, quat) {
     const { cols, rows, x, v, o, a1 } = this, k = this.jChest * 3, q = this.jChest * 4, d = tmp; turn(quat, q, 0, 0, -1, d, 0, 0, 0, 0); const l = Math.hypot(d[0], d[2]) || 1, bx = d[0] / l, bz = d[2] / l;
-    this.a0.set(a1); this.cap0.set(this.cap); const row = this.length / (rows - 1);
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const i = (r * cols + c) * 3, a = c * 3, t = r / (rows - 1), out = 1 + 0.9 * t, sx = a1[a] - pos[k], sz = a1[a + 2] - pos[k + 2];
-      x[i] = pos[k] + sx * out + bx * 0.1 * t; x[i + 1] = a1[a + 1] - r * row * 0.97; x[i + 2] = pos[k + 2] + sz * out + bz * 0.1 * t;
+    this.a0.set(a1); this.cap0.set(this.cap); const { held } = this, row = this.length / (rows - held); for (let i = 0; i < (held - 1) * cols * 3; i++) x[i] = a1[i];
+    for (let r = held - 1; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const i = (r * cols + c) * 3, a = ((held - 1) * cols + c) * 3, t = (r - held + 1) / (rows - held), out = 1 + 0.9 * t, sx = a1[a] - pos[k], sz = a1[a + 2] - pos[k + 2];
+      x[i] = pos[k] + sx * out + bx * 0.1 * t; x[i + 1] = a1[a + 1] - (r - held + 1) * row * 0.97; x[i + 2] = pos[k + 2] + sz * out + bz * 0.1 * t;
     }
     v.fill(0); o.set(x); this.born = true;
   }

@@ -87,7 +87,7 @@ export class Player {
   // What he should have on goes on his body: now, or when it arrives. One that got lost is asked for again in the next place.
   dons() {
     this.straps(); const { look, body: b } = this, w = this.ctx.assets?.wardrobe; if (!w || !look || !b?.mesh || sameWear(look, b.asset.look)) return;
-    const put = () => { if (this.look === look && this.body === b) b.wear(w.dress(this.ctx.assets.chars.hero, look)); };
+    const kit = this.ctx.kit, put = () => { if (this.look === look && this.body === b) { if (!look.her !== !b.asset.look?.her) this.ctx.reborn?.(); else b.wear(look.her && kit?.shape ? kit.shape('hero', look) : w.dress(this.ctx.assets.chars.hero, look)); } };          // the bones of a woman are not his: it takes another body
     if (w.ready(look)) put(); else w.need(look).then(put, () => {});
   }
   // What his clothes keep of a blow there.

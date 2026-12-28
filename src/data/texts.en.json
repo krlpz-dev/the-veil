@@ -3526,6 +3526,36 @@
       "name": "Scholar’s Robe",
       "line": "It smells of wax and burnt paper.",
       "effect": "Your mind wears away much more slowly."
+    },
+    "habit": {
+      "name": "Nun’s Habit",
+      "line": "A black woollen dress, mended at the elbows.",
+      "effect": "It protects the body and legs a little."
+    },
+    "jupes": {
+      "name": "Healer’s Skirts",
+      "line": "A green dress, a linen apron and a bag for herbs.",
+      "effect": "They protect the body and legs a little."
+    },
+    "guimpe": {
+      "name": "Wimple and Veil",
+      "line": "White linen held close round the face, under a black veil.",
+      "effect": "Your mind wears away a little more slowly."
+    },
+    "ombre": {
+      "name": "Shadow Armour",
+      "line": "Thin black plates, made for one person only.",
+      "effect": "It protects the body and arms well."
+    },
+    "ombre_jambes": {
+      "name": "Shadow Greaves",
+      "line": "The same black metal, which makes almost no sound.",
+      "effect": "They protect the legs well."
+    },
+    "crepe": {
+      "name": "Long Black Veil",
+      "line": "A veil of crepe that falls to the feet, over a mask of black iron.",
+      "effect": "Enemies see you from less far away."
     }
   },
   "TAINT": {
@@ -7634,6 +7664,16 @@
       "gift": "A weapon and clothes left to chance.",
       "lack": ""
     },
+    "nonne": {
+      "name": "Nun",
+      "gift": "Her mind wears away almost half as fast, and slain enemies give her back more life.",
+      "lack": "She strikes less hard."
+    },
+    "guerisseuse": {
+      "name": "Healer",
+      "gift": "She carries extra herbs, heals herself faster, and her remedies work better.",
+      "lack": "She has a little less life."
+    },
     "chasseur": {
       "name": "Hunter",
       "gift": "Enemies see him from less far away.",
@@ -7683,6 +7723,11 @@
       "name": "Noble",
       "gift": "Full armour, a mask of black metal and a golden sword that never breaks.",
       "lack": "The sword wears away his mind."
+    },
+    "assassine": {
+      "name": "Noble Assassin",
+      "gift": "Black armour, an iron mask and a long veil. Enemies see her from much less far away, and her surprise blows are far stronger.",
+      "lack": "She has less life."
     },
     "maitre": {
       "name": "Scholar",
@@ -8029,6 +8074,42 @@
       "ecran": {
         "name": "Heat haze",
         "line": "After a spell, wounds take {n} % less life from you for 4 seconds."
+      },
+      "litanie": {
+        "name": "Litany",
+        "line": "Your mind wears away {n}% more slowly."
+      },
+      "absolution": {
+        "name": "Absolution",
+        "line": "Killing one of the Flayed gives you back {n}% of your mind."
+      },
+      "vigile": {
+        "name": "Vigil",
+        "line": "You have 10% more life, and slain enemies give you back 50% more of it."
+      },
+      "onguent": {
+        "name": "Ready Ointments",
+        "line": "You use your remedies {n}% faster."
+      },
+      "tisane": {
+        "name": "Bitter Tea",
+        "line": "Each remedy also gives you back all of your breath."
+      },
+      "cataplasme": {
+        "name": "Poultice",
+        "line": "After a remedy, wounds take {n}% less life from you for 8 seconds."
+      },
+      "lame_fine": {
+        "name": "Fine Blade",
+        "line": "Your blows come {n}% faster."
+      },
+      "execution": {
+        "name": "Execution",
+        "line": "{n}% more damage against those who have not seen you, except the greatest enemies."
+      },
+      "disparue": {
+        "name": "Vanished",
+        "line": "When you kill someone who has not seen you, the others lose sight of you for {n} seconds."
       }
     },
     "then": "Next: {n} %."

@@ -24,7 +24,7 @@ export class Growth {
     this.ctx = ctx; const on = (n, f) => ctx.bus.on(n, f.bind(this)), his = (f) => (e) => { if (!e?.hero || e.hero === ctx.hero) f(e); };
     this.off = [
       on('hit', this.hit), on('kill', this.kill), on('sever', this.sever), on('hurt', this.hurt), on('parry', his((e) => { this.answer('parry'); this.timely(true); this.learn('dexterity', DEEDS.parry); ctx.hero.inhale(this.stigma('rempart')?.breath ?? 0); this.steadies(this.stigma('haute_garde')); this.returns(e.attacker); })), on('perfect', his((e) => { this.answer('step'); this.timely(false); this.learn('dexterity', DEEDS.aside); this.fools(e.attacker); })),
-      on('use', his((e) => { if (e.what === 'done') this.learn('endurance', DEEDS.mended); })), on('cast', his((e) => { if (e.what === 'sent' && e.id !== LIT) { this.after(); this.chants(); if (ctx.enemies.some((q) => q.alive && far(q, ctx.hero) < SEEN)) { if (!pale(e.id)) this.learn('void', DEEDS.cast); this.give(this.tier('thirst')?.life); } } })),
+      on('use', his((e) => { if (e.what === 'done') { this.learn('endurance', DEEDS.mended); ctx.hero.inhale(this.stigma('tisane')?.breath ?? 0); this.steadies(this.stigma('cataplasme')); } })), on('cast', his((e) => { if (e.what === 'sent' && e.id !== LIT) { this.after(); this.chants(); if (ctx.enemies.some((q) => q.alive && far(q, ctx.hero) < SEEN)) { if (!pale(e.id)) this.learn('void', DEEDS.cast); this.give(this.tier('thirst')?.life); } } })),
     ];
     this.reset();
   }
@@ -120,7 +120,7 @@ export class Growth {
   marked(target, act = {}) {
     let k = 1, t; const { def } = target, more = (v) => { k *= 1 + (v - 1) * this.less; };
     if ((t = this.stigma('fortune')) && this.ctx.hero.weaponDef?.poor) more(t.poor); if ((t = this.stigma('proie')) && def?.beast) more(t.beast); if ((t = this.stigma('premier')) && !this.struck.has(target)) more(t.first);
-    if ((t = this.stigma('voeu')) && this.clean) more(t.whole); if ((t = this.stigma('veteran')) && GREAT.has(target.type)) more(t.great);
+    if ((t = this.stigma('execution')) && act.sly && !GREAT.has(target.type)) more(t.cold); if ((t = this.stigma('voeu')) && this.clean) more(t.whole); if ((t = this.stigma('veteran')) && GREAT.has(target.type)) more(t.great);
     if (act.heavy) { if (act.told_by && (t = this.stigma('contre'))) more(t.heavy); if (act.sly && (t = this.stigma('ombre_lourde'))) more(t.unseen); } if (this.dark > 0 && (t = this.stigma('fer_noir'))) more(t.iron); if ((t = this.stigma('os_muscle')) && this.ctx.hero.light > 0.85 * this.ctx.relics.maxLight) more(t.sound); return k;
   }
 
@@ -179,9 +179,9 @@ export class Growth {
   // What a dead one leaves to whoever bears the mark for it.
   buries(target, result = null) {
     const { hero, relics } = this.ctx; let t; this.dead++; if ((t = this.stigma('depecer')) && target.def?.beast) this.give(t.flesh); if ((t = this.stigma('compte')) && this.dead % t.every === 0) { this.give(t.life); hero.inhale(1); } if (this.stigma('repos')) relics.apply(); this.steadies(this.stigma('sans_visage'));
-    if ((t = this.stigma('ecorche')) && target.def?.voice === 'flayed') this.give(t.flayed); if ((t = this.stigma('foyer')) && (result?.burn || relics.burning(target))) this.sooner(t.sooner);
+    if ((t = this.stigma('absolution')) && target.def?.voice === 'flayed') this.ctx.mind.clears(t.calms); if ((t = this.stigma('ecorche')) && target.def?.voice === 'flayed') this.give(t.flayed); if ((t = this.stigma('foyer')) && (result?.burn || relics.burning(target))) this.sooner(t.sooner);
     if ((t = this.stigma('dents')) && !target.def?.beast && !target.weak && this.rolls() * t.one < 1) this.drops(t.teeth, target);
-    const { act } = hero, by = !result?.burn && !result?.spell; if (by && act?.heavy && (t = this.stigma('butin'))) this.drops(t.loot, target); if (by && act?.sly) { if ((t = this.stigma('sang_froid'))) this.give(t.quiet); if ((t = this.stigma('detrousseur'))) this.drops(t.purse, target); }
+    const { act } = hero, by = !result?.burn && !result?.spell; if (by && act?.heavy && (t = this.stigma('butin'))) this.drops(t.loot, target); if (by && act?.sly) { if ((t = this.stigma('sang_froid'))) this.give(t.quiet); if ((t = this.stigma('disparue'))) this.fades(t.lost); if ((t = this.stigma('detrousseur'))) this.drops(t.purse, target); }
   }
   // How much life his marks give him besides: relics.js.
   get life() { const t = this.stigma('repos'); return this.m.life + (t ? Math.min(t.most, t.each * this.dead) * this.less : 0); }

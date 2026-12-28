@@ -39,7 +39,7 @@ export class Game {
       hero: null, enemies: [], world: null, flow: null, build: null, node: null, rng: makeRng(1),
       stage: kit.stage, audio: kit.audio, ui: kit.ui, input: kit.input, bus, feel: kit.feel, phys: kit.phys, kit,
       assets: kit.assets, meta: kit.meta.loadMeta(), profile: kit.profile || kit.ui.profile || profile, run: null, relics: null, growth: null, things: null, magic: null, mind: null, director: null, net: null, time: 0,
-      makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts), makeDog: () => kit.newDog?.(this.ctx.stage) ?? new Dog(),
+      makeBody: (id, weapon = null, opts) => this.makeBody(id, weapon, opts), reborn: () => this.reborn(), makeDog: () => kit.newDog?.(this.ctx.stage) ?? new Dog(),
       scorch: (e, dmg, kind) => this.scorch(e, dmg, kind),
     };
     if (!ctx.meta.road) ctx.meta = { ...ctx.meta, road: roadOf(Object.keys(MEETS).filter((key) => ctx.profile.knows?.('people.' + key)), ctx.meta.views, ctx.meta.views.length / Object.keys(VIEWS).length, ctx.meta.runs) };
@@ -122,6 +122,12 @@ export class Game {
     if (h.body.sheath) h.body.sheath.tell = (what, dur) => this.ctx.bus.emit('sheath', { who: h, what, dur, id: h.weapon });
     h.asleep();
     this.blow = null;
+  }
+
+  // The same one, in a body made otherwise: the bones of a man and of a woman are not the same.
+  reborn() {
+    const { hero: h } = this.ctx, old = h.body, b = this.makeBody('hero', null, { hero: true, look: h.look }); h.body = b; b.owner = h; b.x = old.x; b.y = old.y; b.z = old.z; b.yaw = old.yaw; if (b.sheath) b.sheath.tell = old.sheath?.tell; b.group.visible = old.group.visible; old.dispose();
+    const { armed, second } = h; b.equip(h.weapon); b.bear?.(second); if (!armed) b.sheath?.sleep?.(); h.straps();
   }
 
   // ---- one picture --------------------------------------------------------------------------------------------------

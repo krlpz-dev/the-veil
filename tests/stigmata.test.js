@@ -81,6 +81,9 @@ test('the marks that are one survivor\'s alone do what they say', () => {
   g = only('fossoyeur', 'compte'); g.ctx.hero.light = 0.2; g.ctx.hero.breath = 0.1; for (let i = 0; i < 10; i++) g.ctx.growth.buries(foe()); near2(g.ctx.hero.light, 0.5, 'tenth'); assert.equal(g.ctx.hero.breath, 1); g.dispose();
   g = only('moine', 'voeu'); near2(marked(g), 1.2, 'vow'); g.ctx.growth.hurt({ hero: g.ctx.hero, bite: 0.1 }); near2(marked(g), 1, 'broken'); g.ctx.growth.onZone(); near2(marked(g), 1.2, 'again'); g.dispose();
   g = only('moine', 'priere'); g.ctx.hero.light = 0.2; g.ctx.growth.step(0.01); near2(g.ctx.hero.light, 0.45, 'prayer'); g.ctx.hero.light = 0.2; g.ctx.growth.step(0.01); near2(g.ctx.hero.light, 0.2, 'once'); g.dispose();
+  g = only('nonne', 'absolution'); g.ctx.mind.value = 0.5; g.ctx.growth.buries(foe({ def: { voice: 'flayed' } })); near2(g.ctx.mind.value, 0.52, 'absolved'); g.ctx.growth.buries(foe()); near2(g.ctx.mind.value, 0.52, 'a man'); g.dispose();
+  g = only('guerisseuse', 'tisane'); g.ctx.hero.breath = 0.1; g.ctx.bus.emit('use', { hero: g.ctx.hero, what: 'done', item: { how: 'eat' }, thing: { id: 'herbs' } }); assert.equal(g.ctx.hero.breath, 1); g.dispose();
+  g = only('guerisseuse', 'cataplasme'); const raw = g.ctx.growth.bite; g.ctx.bus.emit('use', { hero: g.ctx.hero, what: 'done', item: { how: 'eat' }, thing: { id: 'herbs' } }); assert.ok(g.ctx.growth.bite < raw * 0.61); g.dispose();
   g = only('soldat', 'rempart'); g.ctx.hero.breath = 0.2; g.ctx.bus.emit('parry', { hero: g.ctx.hero, attacker: foe(), ...SEEN }); near2(g.ctx.hero.breath, 0.5, 'rampart'); g.dispose();
   g = only('soldat', 'veteran'); near2(marked(g, foe({ type: 'noble' })), 1.2, 'great'); g.run.node = { ...g.run.node, end: true }; near2(marked(g, foe({ type: 'gardienne' })), 1 + 0.2 / 3, 'the last one'); g.dispose();
   g = only('erudit', 'second'); assert.equal(g.ctx.magic.known.length, 2); g.dispose();
@@ -96,6 +99,8 @@ test('those who wake late have marks of their own too', () => {
   g = only('chevalier', 'sangles'); assert.ok(g.ctx.growth.m.lungs < 0.96, 'his iron costs him nothing more'); g.dispose();
   g = only('revenant', 'ecorche'); g.ctx.hero.light = 0.3; g.ctx.growth.buries(foe({ def: { voice: 'flayed' } })); near2(g.ctx.hero.light, 0.38, 'his own kind'); g.ctx.growth.buries(foe()); near2(g.ctx.hero.light, 0.38, 'a man'); g.dispose();
   g = only('revenant', 'recousue'); near2(g.ctx.growth.heal, 1, 'sewn'); g.dispose();
+  g = only('assassine', 'execution'); near2(g.ctx.growth.marked(foe(), { sly: true }), 1.5, 'from the dark'); near2(marked(g), 1, 'seen'); g.dispose();
+  g = only('assassine', 'disparue'); g.ctx.hero.act.sly = true; g.ctx.growth.buries(foe()); assert.ok(g.ctx.hero.unseen > 2.9); g.dispose();
   g = only('masque', 'gantelet'); const { mind } = g.ctx, was = mind.value; mind.takes(0.1); near2(mind.value, was - 0.04, 'gauntlet'); g.dispose();
   g = only('masque', 'sans_visage'); b = g.ctx.growth.bite; g.ctx.growth.buries(foe()); near2(g.ctx.growth.bite, b / 2, 'faceless'); g.dispose();
   g = only('maitre', 'foyer'); g.ctx.magic.known[0].wait = 9; g.ctx.growth.buries(foe()); near2(g.ctx.magic.known[0].wait, 9, 'cold'); g.ctx.growth.buries(foe(), { burn: true }); near2(g.ctx.magic.known[0].wait, 6, 'hearth'); g.dispose();

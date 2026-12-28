@@ -10,7 +10,7 @@
 //   days               the roads of the day he has tried (src/data/daily.js): { '2026-12-25': { m, n, p, won } }: metres, how many he killed, places
 import { FEATS } from '../data/feats.js';
 import { CHAPTERS, entry } from '../data/book.js';
-import { ALL as SLEEPERS, FIRST, near, wakes } from '../data/survivors.js';
+import { ALL as SLEEPERS, FIRST, SURVIVORS, near, wakes } from '../data/survivors.js';
 import { DAY } from '../data/daily.js';
 import { FACE } from '../data/avatars.js';
 import { open } from '../data/graces.js';
@@ -100,7 +100,7 @@ export class Profile {
   weighs(list) { for (const id of list || []) if (!this.has(id)) { const [v, n] = this.along(id); if (v >= n) this.earns(id); } }
   earns(id) { if (this.has(id) || !FEATS[id]) return false; this.p.done[id] = this.clock(); this.tell({ what: 'done', id }); this.rouses(); return true; }
   // Whoever may get up from now on (src/data/survivors.js) has his page. The first of them has one as soon as there has been a life.
-  rouses() { for (const id of SLEEPERS) if (id === FIRST ? this.sum('lives') > 0 : wakes(this, id)) this.finds('survivors.' + id); }
+  rouses() { for (const id of SLEEPERS) if (SURVIVORS[id].opens ? wakes(this, id) : this.sum('lives') > 0) this.finds('survivors.' + id); }
   // What this one waits for: [so far, how much it takes].
   near(id) { return near(this, id); }
   // A life is over. And later: somebody has taken back what he had.

@@ -56,8 +56,10 @@ export const ON = ['top', 'legs', 'cape'], BARE = { top: 'shirt', legs: 'rags', 
 export const BLACK = [0.05, 0.055, 0.065], VEILED = { seen: 0.4, sent: 0.5, eyes: 0.5, mind: 1 / 260, forever: 1 / 1500, mire: 0.8 };
 const SHEET = [0.21, 0.215, 0.245];                                                           // black by nature: it is a cloth like another, and it has been under the dust
 export const capeDye = (look) => (look?.black ? BLACK : look?.cape === 'sheet' ? SHEET : GEAR[look?.cape]?.dye || look?.dyes?.cape);
+// What falls from a wimple is not the linen of the wimple.
+export const fallDye = (look) => (!look?.black && GEAR[look?.cape]?.cloth) || capeDye(look);
 // The same things on, whoever wears them.
-export const sameWear = (a, b) => !a?.black === !b?.black && a?.as === b?.as && ON.every((k) => a?.[k] === b?.[k]);
+export const sameWear = (a, b) => !a?.black === !b?.black && !a?.her === !b?.her && a?.as === b?.as && ON.every((k) => a?.[k] === b?.[k]);
 
 // How much of a blow stays in the cloth, by segment of the body (SEG, src/anim/skeleton.js).
 export const COVERS = { torso: [0, 1], head: [2], arms: [3, 4, 5, 6], legs: [7, 8, 9, 10] };
@@ -88,23 +90,23 @@ export const ironOf = (look) => ON.flatMap((p) => GEAR[look?.[p]]?.iron || []);
 // look: { hair, beard, top, legs, cape, dyes: { hair, skin, shirt, top, legs, feet, cape, arms: what they are covered with, in a gown }, singed: his gown has been too near a fire, flayed, black: his cape has been in a breach, empty: only what is on his back, and nobody in it }. Gives back the meshes to put together: { file, mesh, page, slot, dye }, what covers what, and the cape that hangs.
 // flayed: he has scratched himself to the bone. The same body with another page: what is under the skin.
 export function layersOf(look) {
-  const top = cutOf(look.top), legs = cutOf(look.legs), cape = cutOf(look.cape), stuff = (p) => GEAR[look[p]]?.page, tint = (p, d) => GEAR[look[p]]?.dye || d, coat = top === 'coat', gown = top === 'gown', skirts = top === 'skirts', hood = cape === 'hood', d = { ...look.dyes, top: tint('top', look.dyes?.top), legs: tint('legs', look.dyes?.legs), feet: tint('legs', look.dyes?.feet) }, wool = capeDye(look), out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
+  const top = cutOf(look.top), legs = cutOf(look.legs), cape = GEAR[look.cape]?.crown && !GEAR[look.cape].like ? null : cutOf(look.cape), stuff = (p) => GEAR[look[p]]?.page, tint = (p, d) => GEAR[look[p]]?.dye || d, coat = top === 'coat', gown = top === 'gown', skirts = top === 'skirts', hood = cape === 'hood', sleeves = look.dyes?.arms && gown ? look.dyes.arms : GEAR[look.top]?.arms, d = { ...look.dyes, top: tint('top', look.dyes?.top), legs: tint('legs', look.dyes?.legs), feet: tint('legs', look.dyes?.feet) }, wool = capeDye(look), out = [], closed = new Set(), mask = TOP | (hood ? HOOD : cape || coat ? MANTLE : 0) | (top === 'jerkin' ? JERKIN : 0) | (coat ? COAT : 0);
   const add = (file, mesh, slot, dye, page = null) => out.push({ file, mesh, page: page || (look.flayed && slot === 'flesh' ? 'flayed' : file), slot: SLOT[slot], dye: dye || null }), close = (l) => l.forEach((p) => closed.add(p));
   if (look.empty) { add(top, top, top === 'shirt' && !stuff('top') ? 'shirt' : 'top', d.top, stuff('top')); return { list: out, mask: 0, closed, hang: null }; }                       // nobody is in it
   if (hood) { add('hood', 'hood', 'cape', wool, stuff('cape')); if (!coat) add('hood', 'strap', 'cape', wool, stuff('cape')); add('hood', 'cuts', 'cape', wool, stuff('cape')); close(HOOD_CUTS); }
-  else { add('body', 'head', 'flesh', d.skin); if (look.hair) add(look.hair, look.hair, 'hair', d.hair); if (look.beard) add(look.beard, look.beard, 'beard', d.hair); }
+  else { add('body', 'head', 'flesh', d.skin); if (look.hair && !skirts) add(look.hair, look.hair, 'hair', d.hair); if (look.beard) add(look.beard, look.beard, 'beard', d.hair); }
   if (!hood && (cape || coat)) add('mantle', 'mantle', 'cape', cape ? wool : NAVY, stuff('cape'));          // the coat alone still has its own shoulders
   if (coat) { add('coat', 'coat', 'top', d.top); add('coat', 'cuts', 'top', d.top); close(COAT_CUTS); }
-  else if (gown) { if (d.arms) add('body', 'arms', 'shirt', d.arms); else add('body', 'arms', 'flesh', d.skin); add('gown', 'gown', 'top', d.top, look.singed ? 'singed' : null); }        // what the women one meets have on: nothing is worn under it, and nobody finds one
+  else if (gown) { if (sleeves) add('body', 'arms', 'shirt', sleeves); else add('body', 'arms', 'flesh', d.skin); add('gown', 'gown', 'top', d.top, look.singed ? 'singed' : null); }        // what the women one meets have on: nothing is worn under it, and nobody finds one
   else if (skirts) { add('body', 'arms', 'flesh', d.skin); add('skirts', 'skirts', 'top', d.top); add('skirts', 'linen', 'shirt', d.shirt); add('skirts', 'locks', 'hair', d.hair, 'hair_mane'); }                  // tucked up, with a kerchief, an apron and a bag: the kerchief leaves some of her hair out
-  else { add('body', 'arms', 'flesh', d.skin); if (top === 'shirt' && stuff('top')) add('shirt', 'shirt', 'top', d.top, stuff('top')); else add('shirt', 'shirt', 'shirt', d.shirt); if (top === 'jerkin') add('jerkin', 'jerkin', 'top', d.top, stuff('top')); }
+  else { if (sleeves) add('body', 'arms', 'shirt', sleeves); else add('body', 'arms', 'flesh', d.skin); if (top === 'shirt' && stuff('top')) add('shirt', 'shirt', 'top', d.top, stuff('top')); else add('shirt', 'shirt', 'shirt', d.shirt); if (top === 'jerkin') add('jerkin', 'jerkin', 'top', d.top, stuff('top')); }
   if (gown) add('body', 'legs', 'flesh', d.skin);
   else if (skirts) add('body', 'legs', 'feet', d.feet, look.flayed ? 'flayed' : null);
   else if (legs === 'boots') { add('boots', 'boots', 'feet', d.feet); if (coat) add('boots', 'hose', 'feet', d.feet); else add('breeches', 'breeches', 'legs', d.legs); add('boots', 'cuts', 'feet', d.feet); close(BOOT_CUTS); }
   else if (legs === 'hose') add('hose', 'hose', 'legs', d.legs, stuff('legs'));
   else { add('body', 'legs', 'flesh', d.skin); add('rags', 'rags', 'legs', d.legs); }
   add('body', 'cuts', 'flesh');
-  return { list: out, mask, closed, hang: GEAR[look.cape]?.short ? null : GEAR[look.cape]?.falls || hood ? 'hero' : cape === 'cloak' || cape === 'sheet' ? cape : null };
+  return { list: out, mask, closed, hang: GEAR[look.cape]?.short ? null : GEAR[look.cape]?.falls || (hood ? 'hero' : cape === 'cloak' || cape === 'sheet' ? cape : null) };
 }
 
 // The colour of the iron somebody has on, and how much of the sky its edges catch (Body.plates). metal: one of these, or that of everybody.
@@ -187,7 +189,7 @@ export function cleanLook(l) {
   if (!l || typeof l !== 'object') return null;
   const known = (v, list) => (list.includes(v) ? v : null), worn = (p) => (typeof l[p] === 'string' && Object.hasOwn(GEAR, l[p]) && GEAR[l[p]].on === p ? l[p] : BARE[p]), dyes = {};
   for (const k of ['hair', 'skin', 'shirt', 'top', 'legs', 'cape']) { const d = l.dyes?.[k]; if (Array.isArray(d) && d.length === 3 && d.every((x) => Number.isFinite(x) && x >= 0 && x <= 4)) dyes[k] = [...d]; }
-  return { hair: known(l.hair, HAIR), beard: known(l.beard, BEARD), top: worn('top'), legs: worn('legs'), cape: worn('cape'), dyes, ...(l.black === true && { black: true }), ...(l.flayed === true && { flayed: true }), ...(Object.hasOwn(METAL, l.metal ?? '') && { metal: l.metal }) };
+  return { hair: known(l.hair, HAIR), beard: known(l.beard, BEARD), top: worn('top'), legs: worn('legs'), cape: worn('cape'), dyes, ...(l.black === true && { black: true }), ...(l.her === true && { her: true }), ...(l.flayed === true && { flayed: true }), ...(Object.hasOwn(METAL, l.metal ?? '') && { metal: l.metal }) };
 }
 // The dead knight of the nave: a long black coat under the iron, and bare bone wherever there is neither.
 export const KNIGHT = { flayed: true, hair: null, beard: null, top: 'coat', legs: 'boots', cape: null, dyes: { skin: [1.35, 2.5, 3], top: [0.1, 0.09, 0.085], legs: [0.1, 0.09, 0.085], feet: [0.2, 0.22, 0.26], cape: [0.42, 0.42, 0.44] } };

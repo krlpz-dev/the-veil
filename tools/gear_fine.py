@@ -228,16 +228,71 @@ def plumage(b):
     return t, 'Spine', 'torso', .7
 
 
+# ---- the black harness of a woman: thin plates, close to her, and nothing on them that is not needed. Her body is the one `femme` makes of his (src/anim/grow.js): what goes round her trunk is bent the same way.
+def curve(P):
+    x, y, z = np.moveaxis(np.asarray(P, float), -1, 0); bell = lambda v, at, w: np.exp(-((v - at) / w) ** 2); dz = z - .014
+    k = 1 - .20 * bell(y, 1.13, .10) - .06 * bell(y, 1.27, .09) + .07 * bell(y, .93, .09); bust = .034 * np.clip(dz / .07, 0, 1) * bell(y, 1.285, .062) * (bell(x, .078, .062) + bell(x, -.082, .062))
+    return np.stack([x * k, y, .014 + dz * (1 - .12 * bell(y, 1.13, .09) + (dz < 0) * .1 * bell(y, .94, .08)) + bust], -1)
+def corset(b):
+    t = Thing(); shut = lambda ys, a0, a1, off, n, **o: curve(b.wrap(ys, a0, a1, off, n, **o))
+    ys = [1.412, 1.36, 1.315, 1.285, 1.25, 1.21, 1.17, 1.13, 1.095, 1.065]; plate(t, shut(ys, -98, 98, np.array([-.004, .002, .004, .004, .000, -.006, -.012, -.014, -.008, .002])[:, None] + .010 * ridge(np.linspace(-98, 98, 33), 7) * np.linspace(0, 1, 10)[:, None], 33, low=lambda a: -.060 * ridge(a, 20), top=lambda a: np.interp(np.abs(a), [0, 28, 46, 60, 78, 98], [1.412, 1.408, 1.392, 1.345, 1.275, 1.245])), 'steel', .005)
+    plate(t, shut([1.395, 1.34, 1.28, 1.22, 1.16, 1.11, 1.07], 94, 266, [.000, .002, .002, -.004, -.012, -.014, .000], 27, low=lambda a: -.030 * ridge(a - 180, 18), top=lambda a: np.interp(np.abs(a - 180), [0, 45, 60, 86], [1.400, 1.395, 1.33, 1.245])), 'steel', .005)
+    for s in (1, -1):                                                                                                                           # two lines, from the shoulder to the point of the waist
+        w = np.linspace(0, 1, 13); a, y = s * (44 - 37 * w ** .8), 1.372 - .325 * w; r = b.round(y, a); P = []
+        for h, o in ((-3.2, .001), (0, .010), (3.2, .001)): q = np.radians(a + h * (1.1 - .5 * w)); P.append(np.stack([b.c[0] + np.sin(q) * (r + o), y, b.c[2] + np.cos(q) * (r + o)], 1))
+        plate(t, curve(np.array(P)), 'shine', .003)
+    a = np.linspace(-180, 180, 25); q = np.radians(a); plate(t, np.stack([np.stack([.002 + np.sin(q) * r * f, np.full(25, y), z + np.cos(q) * r], 1) for y, r, f, z in ((1.500, .070, .96, .000), (1.468, .076, 1, -.002), (1.438, .088, 1.10, -.004), (1.405, .114, 1.25, .000), (1.372, .134, 1.22, .006))]), 'black', .004, close=True)
+    for y, h, R in ((1.440, .040, .070), (1.420, .034, .078), (1.398, .032, .092)): r = np.stack([np.full(25, R) + d for d in (.002, .000, .012)]); plate(t, np.stack([np.sin(q) * r, np.stack([np.full(25, y + h), np.full(25, y + h * .4), np.full(25, y - .012)]), .004 + np.cos(q) * r * .98], 2), 'steel', .004, close=True)
+    return t, 'Spine01', 'torso', 2.6
+def petals(b):
+    """a thin belt of plates on her hips, and long leaves of iron at her sides and behind"""
+    t = Thing()
+    for i in range(2): y = 1.055 - .032 * i; o = .000 + .008 * i; plate(t, curve(b.wrap([y, y - .018, y - .042], -180, 180, [o, o + .004, o + .010], 33, low=lambda a: -.018 * ridge(a, 22))), 'steel', .004, close=True, u0=.13 * i)
+    for row, (y0, long, off, at) in enumerate(((.985, .27, .002, (-150, -106, -62, 62, 106, 150)), (.990, .37, .010, (-128, -84, 84, 128, 180)))):
+        for i, m in enumerate(at):
+            n = 7; w = np.linspace(-1, 1, n); v = np.linspace(0, 1, 6); hw = np.interp(v, [0, .35, .8, 1], [19, 20, 13, 1.5]); P = []
+            for vv, h in zip(v, hw): a = m + w * h; y = y0 - long * vv; q = np.radians(a); r = b.round(1.0, a) * 1.02 + off + .038 * vv + .010 * (1 - w * w); P.append(np.stack([b.c[0] + np.sin(q) * r, np.full(n, y), b.c[2] + np.cos(q) * r], 1))
+            plate(t, np.array(P), 'steel', .004, u0=.17 * i)
+    return t, 'Hips', 'pelvis', 1.5
+def spaulder(b, x):
+    t = Thing(); s, p, d, e = arm(b, x); up = norm(e * .92 - d * .30 + lin(0, .10, 0)); c = p + d * .006 - e * .012
+    plate(t, dome(c, up, d, .084, 0, 82, m=7, n=19, stretch=(1.0, 1.0, 1.02), ridge=.07), 'steel', .005, close=True)
+    for i in range(3): z = .044 + .030 * i; r = .074 - .005 * i; plate(t, hoop(p, d, e, [z, z + .018, z + .040], [r, r + .004, r + .010], -112 + 8 * i, 112 - 8 * i, 13, 1.02, swell=lambda a: .009 * np.exp(-(a / 11) ** 2)), 'steel', .004, u0=.21 * i)
+    return t, 'RightArm' if x else 'LeftArm', 'armR' if x else 'armL', .9
+def sleeve(b, x):
+    """from the elbow, which has a point, to the back of her hand"""
+    t = Thing(); s = side(x); n = 'Right' if x else 'Left'; p, q = b.joint(n + 'ForeArm'), b.joint(n + 'Hand'); d = norm(q - p); L = np.linalg.norm(q - p); e = frame(d, lin(s * .5, .1, -.85))[1]
+    plate(t, hoop(p, d, e, L * lin(.16, .40, .70, .97), [.055, .051, .043, .045], -180, 180, 13, swell=lambda a: .005 * np.exp(-(a / 12) ** 2)), 'steel', .004, close=True); plate(t, hoop(p, d, e, L * lin(.92, 1.02, 1.14, 1.27), [.046, .050, .048, .040], -100, 100, 11), 'steel', .004)
+    plate(t, dome(p + d * .010, norm(e - d * .35), d, .062, 0, 78, m=5, n=13, stretch=(1.32, 1.02, .98), ridge=.08), 'steel', .004, close=True); return t, n + 'ForeArm', 'foreR' if x else 'foreL', .6
+def cuisse(b, x):
+    t = Thing(); s = side(x); n = 'Right' if x else 'Left'; p, q = b.joint(n + 'UpLeg'), b.joint(n + 'Leg'); d = norm(q - p); L = np.linalg.norm(q - p); e = lin(.45 * s, 0, 1)
+    plate(t, hoop(p, d, e, L * lin(.34, .50, .72, .90), [.106, .101, .090, .086], -120, 120, 15, .96, swell=lambda a: .010 * np.exp(-(a / 12) ** 2)), 'steel', .005); plate(t, hoop(p, d, e, L * lin(.26, .32, .40), [.106, .108, .113], -96, 96, 13, .96), 'steel', .004); return t, n + 'UpLeg', 'thighR' if x else 'thighL', 1.1
+def greave(b, x):
+    t = Thing(); s = side(x); n = 'Right' if x else 'Left'; p, q = b.joint(n + 'Leg'), b.joint(n + 'Foot'); d = norm(q - p); L = np.linalg.norm(q - p); e = lin(.10 * s, 0, 1); m = p + lin(0, 0, .003)
+    plate(t, hoop(m, d, e, L * lin(.08, .30, .60, .97), [.073, .078, .065, .060], -180, 180, 15, .94, swell=lambda a: .010 * np.exp(-(a / 11) ** 2)), 'steel', .005, close=True); plate(t, hoop(m, d, e, L * lin(.92, 1.03, 1.16), [.062, .072, .088], -105, 105, 11), 'steel', .004)
+    k = p + lin(0, .012, .014); plate(t, dome(k, e, UP, .076, 0, 78, m=6, n=15, stretch=(1.26, 1.22, .92), ridge=.07), 'steel', .005, close=True); plate(t, hoop(p, -d, e, [.045, .070, .100], [.080, .083, .087], -100, 100, 11), 'steel', .004); return t, n + 'Leg', 'shinR' if x else 'shinL', 1.0
+def visage(b):
+    """a woman's face in black iron, whole down to the chin, with two narrow slits"""
+    t = Thing(); n = 25; a = np.linspace(-84, 84, n); q = np.radians(a); rows = []; k = .94
+    for y, r, z, nose, lip in ((1.800, .072, .082, 0, 0), (1.775, .088, .108, 0, 0), (1.745, .100, .126, 0, 0), (1.712, .106, .135, .003, 0), (1.690, .107, .131, .009, 0), (1.668, .106, .131, .015, 0), (1.645, .103, .133, .024, 0), (1.632, .100, .133, .025, 0), (1.620, .097, .132, .008, 0), (1.604, .092, .131, .004, .005), (1.592, .088, .130, .002, .001), (1.580, .083, .129, .002, .005), (1.560, .072, .125, .002, 0), (1.540, .054, .116, .004, 0), (1.524, .034, .100, .002, 0)):
+        bone = .006 * np.exp(-((np.abs(a) - 34) / 12) ** 2) * np.exp(-((y - 1.650) / .024) ** 2) - .007 * np.exp(-((np.abs(a) - 21) / 9) ** 2) * np.exp(-((y - 1.684) / .013) ** 2); rows.append(np.stack([.004 + np.sin(q) * r * k, np.full(n, y), .026 + np.cos(q) * z * k + nose * np.exp(-(a / 7) ** 2) + lip * np.exp(-(a / 11) ** 2) + bone], 1))
+    plate(t, np.array(rows), 'shine', .004, k=.5, v=(0, .42))
+    for s in (1, -1): c = np.radians(np.linspace(0, 360, 13)); f = lin(.05, 1)[:, None]; X = s * .037 + np.cos(c) * .019 * f; Y = 1.683 + np.sin(c) * .0052 * f + .10 * (np.abs(X) - .037); aa = np.arcsin(np.clip(X / (.107 * k), -1, 1)); plate(t, np.stack([.004 + X, Y, .026 + np.cos(aa) * .131 * k + .0005 + 0 * X], 2), 'dark', .002)
+    return t, 'Head', 'head', .5
+
+
 MAKE = {'breast': breast, 'fauld': fauld, 'shoulder_l': lambda b: pauldron(b, 0, high=True), 'shoulder_r': lambda b: pauldron(b, 1), 'arm_l': lambda b: vambrace(b, 0), 'arm_r': lambda b: vambrace(b, 1), 'great_l': lambda b: pauldron(b, 0, big=1.18, high=True, lames=5, keel=.07), 'cross': belt, 'knee_l': lambda b: leg(b, 0), 'knee_r': lambda b: leg(b, 1), 'thigh_l': lambda b: thigh(b, 0), 'thigh_r': lambda b: thigh(b, 1),
         'basinet': basinet, 'wolf': wolf, 'ruff': ruff, 'plumage': plumage,
-        'cap': cap, 'skull': skull, 'barbute': barbute, 'salade': salade, 'armet': armet, 'mask': mask, 'gorget': gorget}
+        'cap': cap, 'skull': skull, 'barbute': barbute, 'salade': salade, 'armet': armet, 'mask': mask, 'gorget': gorget,
+        'dame_corset': corset, 'dame_petals': petals, 'dame_shoulder_l': lambda b: spaulder(b, 0), 'dame_shoulder_r': lambda b: spaulder(b, 1), 'dame_arm_l': lambda b: sleeve(b, 0), 'dame_arm_r': lambda b: sleeve(b, 1),
+        'dame_thigh_l': lambda b: cuisse(b, 0), 'dame_thigh_r': lambda b: cuisse(b, 1), 'dame_leg_l': lambda b: greave(b, 0), 'dame_leg_r': lambda b: greave(b, 1), 'dame_mask': visage}
 
 
 def main():
     out = sys.argv[1]; b = Him(); im = page(); s = np.where(im <= .0031308, im * 12.92, 1.055 * im ** (1 / 2.4) - .055); o = io.BytesIO(); Image.fromarray((np.clip(s, 0, 1) * 255 + .5).astype(np.uint8)).save(o, 'WEBP', quality=86)
     w = Writer('the-veil fine gear'); j = w.j; j['extensionsUsed'] = j['extensionsRequired'] = ['EXT_texture_webp']; nums = {}
     for k, f in MAKE.items():
-        t, on, seg, kg = f(b); P, N, U, F = t.done(42); mid = (P.min(0) + P.max(0)) / 2; P = P - mid; nums[k] = dict(fine=True, on=on, seg=SI[seg], at=[round(float(v), 4) for v in mid - b.joint(on)], kg=kg, balls=balls(P, 3))
+        t, on, seg, kg = f(b); P, N, U, F = t.done(42); mid = (P.min(0) + P.max(0)) / 2; P = P - mid; nums[k] = dict(fine=True, on=on, seg=SI[seg], at=[round(float(v), 4) for v in mid - b.joint(on)], kg=kg, balls=balls(P, 3), **(dict(her=True) if k.startswith('dame_') else {}))
         a = dict(POSITION=w.acc(P.astype(np.float32), 'VEC3', 34962, minmax=True), NORMAL=w.acc(np.round(N * 127).astype(np.int8), 'VEC3', 34962, normalized=True), TEXCOORD_0=w.acc(U.astype(np.float32), 'VEC2', 34962)); j['meshes'].append(dict(name=k, primitives=[dict(attributes=a, indices=w.acc(F.astype(np.uint16).ravel(), 'SCALAR', 34963), material=0)])); j['nodes'].append(dict(name=k, mesh=len(j['meshes']) - 1)); print('%-11s %5d faces %5d vertices' % (k, len(F), len(P)))
     j['scenes'] = [dict(nodes=list(range(len(MAKE))))]; i = w.image(o.getvalue(), 'image/webp', 'fine'); j['samplers'] = [dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=33071)]; j['textures'] = [dict(sampler=0, extensions=dict(EXT_texture_webp=dict(source=i)))]; j['materials'] = [dict(name='fine', pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=.3, roughnessFactor=.6))]
     nums['mask_black'] = {**nums['mask'], 'mesh': 'mask', 'coal': True}; w.write(os.path.join(out, 'fine.glb')); f = os.path.join(gear.ASSETS, '..', '..', 'src', 'data', 'harness.json'); open(f, 'w').write('{\n%s\n}\n' % ',\n'.join('  "%s": %s' % (k, json.dumps(v)) for k, v in nums.items())); print('fine.glb %.0f KB' % (os.path.getsize(os.path.join(out, 'fine.glb')) / 1024))

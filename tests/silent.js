@@ -67,6 +67,8 @@ export class SilentUI {
   graces() { this.log.push('graces'); return true; }
   async title(o) { this.log.push('title' + (o?.open ? ':open' : '')); }
   // `telling`: how long it lasts.
+  // Of those who sleep there, the one everybody begins with.
+  async sleepers(some) { return { id: (some.find((w) => w.id === 'vagabond') || some[0]).id }; }
   async tale(again) { this.log.push(again ? 'tale:next' : 'tale'); await this.telling; }
   // Takes all he is shown, one after the other, as long as there is room. `choose(t)`: false, he throws it away; null, he leaves it where it is. `leaves`: how many he does not want.
   async take({ items, from, to, finds, keep, leave }) {

@@ -65,6 +65,9 @@ const TOPS = {
   demi: { weight: 4, worth: 2, guard: { torso: 0.46, arms: 0.32 }, lasts: 58, like: 'shirt', page: 'mail', iron: ['breast', 'shoulder_l', 'shoulder_r'] },
   guet: { weight: 3, worth: 2, guard: { torso: 0.42, arms: 0.22 }, lasts: 60, like: 'jerkin', iron: ['breast', 'fauld', 'arm_l', 'arm_r', 'cross'] },
   capitaine_cuirasse: { weight: 4, worth: 2, guard: { torso: 0.52, arms: 0.36 }, lasts: 90, like: 'shirt', page: 'mail', dye: [0.7, 0.68, 0.72], iron: ['breast', 'fauld', 'shoulder_l', 'shoulder_r', 'arm_l', 'arm_r'], own: true },      // what the captain of the last camp wore (src/game/company.js)
+  habit: { weight: 0, worth: 1, guard: { torso: 0.12, legs: 0.08 }, lasts: 20, like: 'gown', dye: [0.2, 0.2, 0.21], arms: [0.2, 0.2, 0.21], own: true },      // arms: what her sleeves are, under a gown or under iron: the page of the skin, as dark as that
+  jupes: { weight: 0, worth: 1, guard: { torso: 0.1, legs: 0.06 }, lasts: 18, like: 'skirts', dye: [0.42, 0.46, 0.34], own: true },
+  ombre: { weight: 2, worth: 2, guard: { torso: 0.34, arms: 0.28 }, lasts: 70, like: 'shirt', page: 'mail', dye: [0.2, 0.2, 0.23], arms: [0.12, 0.12, 0.14], iron: ['dame_corset', 'dame_petals', 'dame_shoulder_l', 'dame_shoulder_r', 'dame_arm_l', 'dame_arm_r'], own: true },      // made to her measure: nobody finds one
   noye: { weight: 2, worth: 3, guard: { torso: 0.44, arms: 0.2 }, like: 'shirt', page: 'mail', dye: [0.42, 0.56, 0.52], iron: ['breast'], void: 1.2 },                // the blow he has begun leaves all the same
   mille: { weight: 1, worth: 3, guard: { torso: 0.32, arms: 0.3 }, like: 'shirt', page: 'mail', dye: [1.25, 1.22, 1.14], void: 1 },                              // whoever has parried is owed one wound
 };
@@ -76,6 +79,7 @@ const LEGS = {
   cuissots: { weight: 2, worth: 2, guard: { legs: 0.34 }, lasts: 44, like: 'boots', dye: [0.6, 0.58, 0.6], iron: ['thigh_l', 'thigh_r'] },
   feutre: { weight: 0, worth: 2, guard: { legs: 0.12 }, lasts: 18, like: 'boots', dye: [1.2, 1.18, 1.14], gives: { seen: 0.9 } },
   acier: { weight: 3, worth: 2, guard: { legs: 0.42 }, lasts: 60, like: 'hose', page: 'mail_legs', iron: ['thigh_l', 'thigh_r', 'knee_l', 'knee_r'] },
+  ombre_jambes: { weight: 1, worth: 2, guard: { legs: 0.3 }, lasts: 60, like: 'hose', page: 'mail_legs', dye: [0.2, 0.2, 0.23], iron: ['dame_thigh_l', 'dame_thigh_r', 'dame_leg_l', 'dame_leg_r'], own: true },
   passeur: { weight: 0, worth: 3, guard: { legs: 0.24 }, like: 'boots', dye: [0.2, 0.23, 0.26], void: 1, gives: { aside: 0 } },
   braises: { weight: 0, worth: 3, guard: { legs: 0.26 }, like: 'boots', dye: [0.3, 0.17, 0.13], void: 1 },                                                        // whoever strikes where he was catches fire
 };
@@ -89,6 +93,8 @@ const CAPES = {
   veneur: { weight: 1, worth: 2, guard: { head: 0.16, torso: 0.08 }, lasts: 22, like: 'hood', dye: [0.8, 0.62, 0.46], gives: { sly: 1.15 } },
   zibeline: { weight: 0, worth: 2, guard: { torso: 0.1, arms: 0.06 }, lasts: 18, like: 'mantle', page: 'fur', dye: [0.6, 0.44, 0.36], gives: { price: 0.88 } },
   deuil: { weight: 1, worth: 2, guard: { torso: 0.12 }, lasts: 20, like: 'cloak', dye: [0.2, 0.2, 0.225], gives: { mind: 0.85 } },
+  crepe: { weight: 0, worth: 2, guard: { head: 0.3, torso: 0.04 }, lasts: 40, crown: true, iron: ['dame_mask'], hides: true, dye: [0.5, 0.5, 0.56], falls: 'crepe', own: true, gives: { seen: 0.85 } },        // crown: it is worn on the head and there is nothing on the shoulders
+  guimpe: { weight: 0, worth: 1, guard: { head: 0.08, torso: 0.06 }, lasts: 16, like: 'hood', dye: [2.1, 2.05, 1.95], cloth: [0.9, 0.88, 0.9], falls: 'guimpe', own: true, gives: { mind: 0.92 } },
   linceul: { weight: 0, worth: 3, guard: { head: 0.1, torso: 0.08 }, like: 'hood', dye: [2.6, 2.5, 2.3], void: 1 },                                              // nobody notices him as long as he does not move
   corbeau: { weight: 0, worth: 3, guard: { torso: 0.16 }, like: 'mantle', page: 'down', falls: 'plumes', void: 1 },                                              // what strikes his back takes nothing from him
 };

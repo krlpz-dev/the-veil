@@ -1,4 +1,4 @@
-// The four it takes many lives to wake (src/data/survivors.js, `late`), and the fire one of them knows (src/data/spells.js, FIRES).
+// The five it takes many lives to wake (src/data/survivors.js, `late`), and the fire one of them knows (src/data/spells.js, FIRES).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,8 +25,8 @@ function dead(g, far, { side = 0, hp = 50 } = {}) {
 const cast = (g, id, s) => { g.ctx.input.sim.cast(FIRES.indexOf(id) + 1); run(g, s); };
 
 test('they sleep until a great deed is done, and the road of the day never belongs to them', () => {
-  assert.deepEqual(LATE, ['chevalier', 'revenant', 'masque', 'maitre']); const p = new Profile(memory(null)), open = () => LATE.filter((id) => wakes(p, id)); p.add('kill.chevalier'); p.add('kill.noble'); assert.deepEqual(open(), []);
-  p.add('kill.chevalier', 9); p.add('kill.noble', 2); p.add('ends'); assert.deepEqual(open(), ['chevalier', 'revenant', 'masque']); for (const id of LATE) assert.ok(!DAILY.includes(id));
+  assert.deepEqual(LATE, ['chevalier', 'revenant', 'masque', 'assassine', 'maitre']); const p = new Profile(memory(null)), open = () => LATE.filter((id) => wakes(p, id)); p.add('kill.chevalier'); p.add('kill.noble'); assert.deepEqual(open(), []);
+  p.add('kill.chevalier', 9); p.add('kill.noble', 2); p.add('ends'); assert.deepEqual(open(), ['chevalier', 'revenant', 'masque']); p.add('unseen', 25); assert.ok(open().includes('assassine')); for (const id of LATE) assert.ok(!DAILY.includes(id));
   for (let d = 1; d < 28; d++) assert.ok(!SURVIVORS[whoOf(`2027-01-${String(d).padStart(2, '0')}`)].late);
 });
 

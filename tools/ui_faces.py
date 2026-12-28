@@ -15,7 +15,7 @@ from PIL import Image
 UI = Path(__file__).resolve().parent.parent / 'public/assets/ui'
 FROM, SPAN = (131, 0), 300                      # what was painted on, in dots of the lid
 X, Y, W, H = 216, 0, 130, 156                   # what is kept of it
-WHO = ['chasseur', 'soldat', 'erudit', 'noble', 'forgeron', 'fossoyeur', 'chevalier', 'revenant', 'masque', 'maitre']
+WHO = ['chasseur', 'soldat', 'erudit', 'noble', 'forgeron', 'fossoyeur', 'chevalier', 'revenant', 'masque', 'maitre', 'nonne', 'guerisseuse', 'assassine']
 
 lid = np.asarray(Image.open(UI / 'tomb.webp').convert('L'), dtype=np.float32)[Y:Y + H, X:X + W]
 v, u = np.mgrid[0:H, 0:W]
