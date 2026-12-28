@@ -94,7 +94,7 @@ export function layersOf(look) {
   const add = (file, mesh, slot, dye, page = null) => out.push({ file, mesh, page: page || (look.flayed && slot === 'flesh' ? 'flayed' : file), slot: SLOT[slot], dye: dye || null }), close = (l) => l.forEach((p) => closed.add(p));
   if (look.empty) { add(top, top, top === 'shirt' && !stuff('top') ? 'shirt' : 'top', d.top, stuff('top')); return { list: out, mask: 0, closed, hang: null }; }                       // nobody is in it
   if (hood) { add('hood', 'hood', 'cape', wool, stuff('cape')); if (!coat) add('hood', 'strap', 'cape', wool, stuff('cape')); add('hood', 'cuts', 'cape', wool, stuff('cape')); close(HOOD_CUTS); }
-  else { add('body', 'head', 'flesh', d.skin); if (look.hair && !skirts) add(look.hair, look.hair, 'hair', d.hair); if (look.beard) add(look.beard, look.beard, 'beard', d.hair); }
+  else { const under = sleeves && GEAR[look.cape]?.hides; add('body', 'head', under ? 'shirt' : 'flesh', under ? sleeves : d.skin); if (look.hair && !skirts) add(look.hair, look.hair, 'hair', d.hair); if (look.beard) add(look.beard, look.beard, 'beard', d.hair); }
   if (!hood && (cape || coat)) add('mantle', 'mantle', 'cape', cape ? wool : NAVY, stuff('cape'));          // the coat alone still has its own shoulders
   if (coat) { add('coat', 'coat', 'top', d.top); add('coat', 'cuts', 'top', d.top); close(COAT_CUTS); }
   else if (gown) { if (sleeves) add('body', 'arms', 'shirt', sleeves); else add('body', 'arms', 'flesh', d.skin); add('gown', 'gown', 'top', d.top, look.singed ? 'singed' : null); }        // what the women one meets have on: nothing is worn under it, and nobody finds one
