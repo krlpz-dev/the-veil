@@ -1,6 +1,10 @@
 // The strand: the women who go over it in a line, and the sand that keeps every step.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { creeps } from '../src/anim/hull.js';
+import { Dummy } from '../src/anim/dummy.js';
+import { qimul, qmul, qrot } from '../src/anim/flat.js';
+import { J } from '../src/anim/skeleton.js';
 import { bus } from '../src/core/bus.js';
 import { makeRng } from '../src/core/rng.js';
 import { ENEMIES } from '../src/data/enemies.js';
@@ -10,7 +14,7 @@ import { HINT_KEYS } from '../src/game/meta.js';
 import { pocket } from '../src/game/pockets.js';
 import { makeWorld, onFloor } from '../src/world/collide.js';
 import { generateZone } from '../src/world/generate.js';
-import { field, makeGame } from './harness.js';
+import { allChars, field, makeGame } from './harness.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) }, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return t; g.frame(DT); } return s; };
@@ -85,5 +89,13 @@ test('behind their backs: whoever has left them at their work, without one of th
   for (const seen of [false, true]) {
     const g = alone({ more: ROW(3) }), { bus: b, profile: p, build, enemies } = g.ctx, was = p.sum('row'); g.chronicle.place(build); g.ctx.hero.unseen = 1e9; run(g, 1); if (seen) enemies[1].notice();
     b.emit('zone', { build: { ...build, spawns: [] } }); assert.equal(p.sum('row') - was, seen ? 0 : 1, seen ? 'one of them has seen him' : 'none of them has'); b.emit('zone', { build }); assert.equal(p.sum('row') - was, seen ? 0 : 1, 'only where they were'); g.dispose();
+  }
+});
+
+test('he comes out from under the boat with the shoulders of a man: no arm goes round behind his back', () => {
+  const a = allChars().hero, clip = creeps(a).get('wake_hull'), d = new Dummy(a), q = new Float32Array(8), v = new Float32Array(3), rest = a.skel.bindQuat;
+  for (const side of ['Right', 'Left']) for (let t = 0, arm = J[side + 'Arm'], fore = J[side + 'ForeArm']; t < 4.7; t += 1 / 60) {
+    d.from(clip, t); const w = [0, 1, 2].map((k) => d.pos[fore * 3 + k] - d.pos[arm * 3 + k]); qimul(q, 0, d.quat, J.Spine * 4, [0, 0, 0, 1], 0); qmul(q, 4, rest, J.Spine * 4, q, 0); qrot(v, 0, q, 4, ...w);
+    assert.ok(v[2] / Math.hypot(...w) > -0.2, `${side}, ${t.toFixed(2)} s: ${v[2] / Math.hypot(...w)}`);        // in front of his chest, or beside it
   }
 });
