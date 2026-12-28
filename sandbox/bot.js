@@ -131,7 +131,9 @@ export class Bot {
   }
 
   enter(build) {
-    this.build = build; this.flow = new this.ctx.kit.Flow(this.ctx.world); this.open = this.ctx.world.solids.reduce((n, q) => n + (q.off ? 1 : 0), 0); this.stuck = 0; this.gone = new Set(); this.place = 0; this.lx = this.ctx.hero.x; this.lz = this.ctx.hero.z; this.near = new Map();
+    // He has just come out of the hole beside the way, and the shortest way on may lead over its edge: he goes round it, or he would never stop falling into it.
+    const { world, kit } = this.ctx, hole = (this.hole = (this.ctx.run?.node?.again && build.exits.find((e) => e.trail)) || null); this.land = hole ? kit.makeWorld({ ...build, solids: [...world.solids, { type: 'circle', x: hole.x, z: hole.z, r: hole.r - 0.25, h: 1 }] }) : world;
+    this.build = build; this.flow = new kit.Flow(this.land); this.open = this.ctx.world.solids.reduce((n, q) => n + (q.off ? 1 : 0), 0); this.stuck = 0; this.gone = new Set(); this.place = 0; this.lx = this.ctx.hero.x; this.lz = this.ctx.hero.z; this.near = new Map();
     const ways = build.exits.filter((e) => !e.trail || !this.ctx.run?.node?.again); this.exit = ways.length ? this.r.pick(ways) : null; this.stay = 0;
   }
   // Something on the ground is often against a wall: where can one stand next to it?
@@ -144,14 +146,14 @@ export class Bot {
 
   travel(dt) {
     const { hero, build, director } = this.ctx, o = this.out, run = this.g.run; this.place += dt;
-    const open = this.ctx.world.solids.reduce((n, q) => n + (q.off ? 1 : 0), 0); if (open !== this.open) { this.open = open; this.flow.refresh(); }           // a door has opened, something has been broken: he sees it
+    const open = this.ctx.world.solids.reduce((n, q) => n + (q.off ? 1 : 0), 0); if (open !== this.open) { this.open = open; if (this.hole) this.ctx.world.solids.forEach((q, i) => { this.land.solids[i].off = q.off; }); this.flow.refresh(); }           // a door has opened, something has been broken: he sees it
     let goal = this.exit;
     // Two out of three of the dead who lie on his way are touched.
     if (this.o.marks && director.engaged === 0 && !hero.auto && hero.phase === 'free') for (const m of run.marks.dead()) { const p = run.marks.lies(m); if (this.asked.has(m) || Math.hypot(p.x - hero.x, p.z - hero.z) > 2.5) continue; this.asked.add(m); if (this.r.chance(0.34)) continue; const q = this.ctx.stage.toScreen({ x: p.x, y: 0.25, z: p.z }); o.tap = [q.x, q.y]; this.wait = 0.8; return o; }
     if (hero.auto) return o;
     if (this.o.marks) for (const m of run.marks.list) {
       if (m.done || m.waits || this.gone.has(m)) continue;
-      const p = this.beside(m); if (p.no) { this.gone.add(m); continue; }
+      const p = this.beside(m); if (p.no || (this.hole && Math.hypot(p.x - this.hole.x, p.z - this.hole.z) < this.hole.r + 0.1)) { this.gone.add(m); continue; }
       goal = p; this.stay += dt;
       if (Math.hypot(p.x - hero.x, p.z - hero.z) < 0.35) { if (this.stay > 14 || (this.at = (this.at || 0) + dt) > 1.4) { this.gone.add(m); this.stay = this.at = 0; } return o; }
       if (this.stay > 25) { this.gone.add(m); this.stay = 0; }
