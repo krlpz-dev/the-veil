@@ -1,6 +1,6 @@
 # Who takes the place of the Lady on the first screen (src/ui/moonlit.js).
 # The noble assassin: the painting of her on the steps was made in the light of the day, and here it is lit again for the night. The moon is behind the window at her back, there is nothing at the top of the steps, and only the edges of her iron are lit.
-#   python3 tools/ui_moonlit.py <sources-jeu> public/assets/ui      reads survivantes/postures/assassine.png, accueil/jeune-mort-3.png, accueil/jeune-mort-haut-1.png, accueil/erudit-1.png, and their shapes, white on black: accueil/noble_shape.png, accueil/jeune_mort_shape.png, accueil/jeune_mort_haut_shape.png, accueil/erudit_shape.png
+#   python3 tools/ui_moonlit.py <sources-jeu> public/assets/ui      reads survivantes/postures/assassine.png, accueil/jeune-mort-3.png, accueil/erudit-1.png, and their shapes, white on black: accueil/noble_shape.png, accueil/jeune_mort_shape.png, accueil/erudit_shape.png
 # Everything is measured in the painting, 1125 wide and 2000 high.
 import sys, numpy as np
 from PIL import Image, ImageDraw
@@ -86,22 +86,6 @@ fig+=.22*blur(face*np.clip(fig,0,1),46)*(1-face)*(1-blade)                      
 fig=fig*(1-blade)+blade*np.clip(.36+L*1.5,0,1)
 Image.fromarray((np.clip(fig*him,0,1)**(1/2.2)*255).astype('uint8')).resize((900,1600),3).convert('RGB').save(f'{OUT}/title_guard.webp',quality=88,method=6)
 Image.fromarray((np.stack([him,blade,him*0],2)*255).astype('uint8')).resize((450,800),3).save(f'{OUT}/title_guard_map.webp',quality=88,method=6)
-
-# ---- the same young man in another painting: he throws his head back and looks up, the way they do in old paintings of gods and martyrs. His blade is on the side of the moon, and what is left of his cloak flies behind him
-im=Image.open(f'{SRC}/accueil/jeune-mort-haut-1.png').convert('L').resize((W_,H_),3);g=np.asarray(im,np.float32)/255;L=g**2.2
-him=np.asarray(Image.open(f'{SRC}/accueil/jeune_mort_haut_shape.png').convert('L').resize((W_,H_),3),np.float32)/255
-blade=poly((262,-4),(292,-4),(277,160),(240,560),(206,860),(188,984),(131,984),(152,790),(180,590),(214,300),(240,110),r=1)*ss(.3,.7,him)
-side=np.clip(1.30-xx/W_*.70,.55,1.15);face=poly((520,640),(545,585),(590,555),(650,562),(652,620),(655,690),(668,735),(655,790),(610,845),(560,900),(520,880),(516,800),(486,770),(500,690),r=9)
-keen=ss(.15,.36,g-.35*blur(g,26))*np.clip(1.35-xx/W_*.65,.6,1.1)*(1-.5*ss(1500,1950,yy))
-fig=L**1.10*(1.25*side+.12)+keen*(.16+1.9*L**.55)*.78*(1-face);fig+=.18*blur(keen*np.clip(fig,0,1)*(1-face),12)
-fig=fig*(1-face)+face*(ss(.14,.70,g)**1.35*.99*(1-.45*ss(790,880,yy)))
-for x,y,a,b,z in ((536,638,13,8.5,.12),(609,653,18,9.5,.36)):                        # his eyes, turned up with the rest of him: the painted white of them, whiter, and the lids darker
-    c,k=np.cos(z),np.sin(z);u,v=(xx-x)*c+(yy-y)*k,(yy-y)*c-(xx-x)*k;fig*=1-.86*np.exp(-((u/(a*1.9))**2+((v+1)/(b*2.5))**2)**2);fig=np.maximum(fig,ss(1.5,.9,(u/a)**2+(v/b)**2)*ss(.34,.48,blur(g,1))*1.3)
-fig+=.12*blur(face*np.clip(fig,0,1),46)*(1-face)*(1-blade)
-fig=fig*(1-blade)+blade*np.clip(.36+L*1.4,0,1)
-cape=poly((900,1010),(1010,1060),(1130,1040),(1130,1560),(1060,1500),(1035,1330),(960,1260),(930,1120),r=24)*ss(890,1010,xx)
-Image.fromarray((np.clip(fig*him,0,1)**(1/2.2)*255).astype('uint8')).resize((900,1600),3).convert('RGB').save(f'{OUT}/title_martyr.webp',quality=88,method=6)
-Image.fromarray((np.stack([him,blade,cape],2)*255).astype('uint8')).resize((450,800),3).save(f'{OUT}/title_martyr_map.webp',quality=88,method=6)
 
 # ---- the scholar: painted dark on a pale wall. The wall goes, the wool of his cloak takes the moon along its folds, and there is nothing where his eyes should be
 im=Image.open(f'{SRC}/accueil/erudit-1.png').convert('L').resize((W_,H_),3);g=np.asarray(im,np.float32)/255
