@@ -6,8 +6,8 @@ import { HOMES, homeAt } from '../src/data/homes.js';
 import { Profile } from '../src/game/profile.js';
 import { memory } from './silent.js';
 
-test('the Lady is there for whoever begins, the noble assassin from seven pages out of ten', () => {
+test('the Lady is there for whoever begins, the dead guard from 35 pages out of a hundred, the noble assassin from 70', () => {
   const p = new Profile(memory()), keys = CHAPTERS.flatMap((c) => c.list.map((e) => e.key)), at = () => homeAt(p.written() / PAGES); assert.equal(at(), 'dame');
-  const need = Math.ceil(PAGES * 0.7); let i = 0; while (p.written() < need - 1) p.finds(keys[i++]); assert.equal(at(), 'dame'); while (p.written() < need) p.finds(keys[i++]); assert.equal(at(), 'noble');
+  let i = 0; for (const [part, before, after] of [[0.35, 'dame', 'guard'], [0.7, 'guard', 'noble']]) { const need = Math.ceil(PAGES * part); while (p.written() < need - 1) p.finds(keys[i++]); assert.equal(at(), before); while (p.written() < need) p.finds(keys[i++]); assert.equal(at(), after); }
   assert.equal(homeAt(1), 'noble'); assert.equal(homeAt(NaN), 'dame'); assert.deepEqual(HOMES.map((h) => h.from), HOMES.map((h) => h.from).sort((a, b) => a - b));
 });

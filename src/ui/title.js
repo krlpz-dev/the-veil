@@ -7,7 +7,7 @@ import { homeAt } from '../data/homes.js';
 import { binds } from './book.js';
 import { daily } from './daily.js';
 import { Vapour } from './vapour.js';
-import * as noble from './moonlit.js';
+import { guard, noble } from './moonlit.js';
 import { choose, kept as song, noted, wanted } from './song.js';
 
 // Somebody in white stands in a wood at night, beside a great trunk, turned towards whoever is there. One guesses a face under the cloth, and that it breathes. The wind never lets go of her veils.
@@ -24,8 +24,8 @@ const GLINT = [2.6, 6.5, 2.5];                                               // 
 const MUSIC = { file: 'title.mp3', fade: 3, rest: 8, goes: 1.4, pad: 'pad_title' };                   // its music: seconds it takes to come, seconds from its end to its beginning (with the last ones, where hardly anything rings any more, that makes ten), seconds it takes to go when a life begins, and what holds meanwhile
 const REST = 0.26;                                                            // what she gives off when nothing happens
 
-// Who is there: src/data/homes.js says it. ?home=noble: that one, whatever has been written.
-const WHO = { dame: { load: (air, base) => air.load(base), draw: (air, s) => air.lady(s), leave: (air) => air.leave() }, noble };
+// Who is there: src/data/homes.js says it. ?home=guard, ?home=noble: that one, whatever has been written.
+const WHO = { dame: { load: (air, base) => air.load(base), draw: (air, s) => air.lady(s), leave: (air) => air.leave() }, guard, noble };
 const asked = typeof location !== 'undefined' && new URLSearchParams(location.search).get('home'), shown = (ui) => (Object.hasOwn(WHO, asked) ? WHO[asked] : WHO[homeAt((ui.profile || mine).written() / PAGES)]);
 
 // All that she needs, before anybody looks at her. A promise.
