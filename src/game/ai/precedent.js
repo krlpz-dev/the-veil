@@ -6,7 +6,7 @@ import { clamp, lerp, wrapPi } from '../../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../../anim/steps.js';
 import { Brain } from './brain.js';
 
-// Somebody one has been. He sits on what he had until you are close enough. Then he walks when you walk and waits when you wait, and he does not make a sound.
+// Somebody one has been. He sits on what he had, he looks at you, and he holds the one thing he has left. He lets you pass, unless you take it or strike him (game/former.js). Then he walks when you walk and waits when you wait, and he does not make a sound.
 // He knows what you know, and he fights the way his hands were used to: which way his blows go, how often he draws one all the way back, whether he steps aside or puts steel in the way, whether he waits (game/manner.js).
 // reach: of what goes straight ahead or falls. less: how much shorter what goes round him is.
 const HAND = { sword: { reach: 1.65, ideal: 2.9, less: 0 }, dagger: { reach: 1.05, ideal: 2.4, less: 0.12 }, spear: { reach: 2.35, ideal: 3.6, less: 0.45 }, axe: { reach: 1.5, ideal: 2.8, less: 0 }, hand: { reach: 0.95, ideal: 2.2, less: 0.25 } };
@@ -14,7 +14,8 @@ const CLIPS = { left: 'light1', right: 'light2', down: 'chop', up: 'rise' };
 // Somebody who did not live long enough to have a way of his own.
 const ANY = { ways: { left: 0.42, right: 0.3, ahead: 0.28 }, load: 0.2, step: 0.48, parry: 0, rush: 0.4 };
 const LONG = { reach: 1.28, ideal: 1.18, step: 1.25, wind: 1.12 };             // what the void has pulled on goes further, and later
-const SEAT = { looks: 8.5, rises: 4.6, back: 2.5, long: 7.5, lingers: 6 };     // metres at which his head comes up, at which he does; from behind; seconds spent this close before he has had enough of it
+const SEAT = { looks: 11, side: 1.9, long: 7.5 };                              // metres from where his eyes do not leave you, and how far round they go; metres from where one knows him
+const SPENT = 0.9;                                                             // how deep his blows go, of what they would be in the hands of somebody else
 const GUARD = { up: 0.42, open: 0.3 };                                         // seconds the steel is there, seconds he is late after it
 const ROLL = { ...STEP, safe0: 0, safe1: 0.2 };
 
@@ -24,32 +25,29 @@ export class Precedent extends Brain {
     this.home = 'mirror'; if (!WEAPONS[e.weapon]) e.weapon = null;
     const def = this.def = armOf(e.weapon), far = !!(e.spawn.void && e.def.far), L = far ? LONG : ONE, H = HAND[def.class], hand = this.hand = { reach: H.reach * L.reach, ideal: H.ideal * L.ideal };
     const h = this.how = habits(e.spawn.manner, def), w = heft(def), blow = (m, o) => ({ ...m, reach: hand.reach, near: 0, far: hand.reach + m.step * L.step, step: m.step * L.step, dmg: def.dmg, ...(e.weapon ? null : { hands: 'both' }), ...o });
-    e.blows = { claw: { ...e.blows.claw, clip: 'stab1' }, load: blow(heavyOf(def.heavy, def.class), { bite: 0.5, tell: 0.26, wind: 0.62 * L.wind }) };
+    const worn = e.type === 'precedent' && !e.spawn.own ? SPENT : 1, claw = (e.claws ||= e.blows.claw); e.blows = { claw: { ...claw, clip: 'stab1', bite: claw.bite * worn }, load: blow(heavyOf(def.heavy, def.class), { bite: 0.5 * worn, tell: 0.26, wind: 0.62 * L.wind }) };
     for (const way in h.ways) {
-      const m = MOVES[CLIPS[way] || def.ahead], b = e.blows[way] = blow(m, { bite: lerp(0.32, 0.42, w), tell: 0.18, wind: Math.max(0.32, m.wind + lerp(0.1, 0.16, w)) * L.wind });
+      const m = MOVES[CLIPS[way] || def.ahead], b = e.blows[way] = blow(m, { bite: lerp(0.32, 0.42, w) * worn, tell: 0.18, wind: Math.max(0.32, m.wind + lerp(0.1, 0.16, w)) * L.wind });
       if (way === 'left' || way === 'right' || way === 'up') { b.reach -= H.less; b.far -= H.less; }
     }
     this.fists = !e.weapon; hand.ideal *= lerp(1.1, 0.88, h.rush);
     const a = e.body.anim; a.kit = def.class; a.carry?.(true, false);
-    this.still = 0; this.chain = 0; this.last = ''; this.want = ''; this.rollIn = this.guardIn = 0; this.rx = this.rz = 0; this.seen = ''; this.metAt = 0; this.met = false; this.patience = 2; this.waited = 0; this.told = false;
-    if (e.spawn.pose === 'seat') this.state = 'seated';
+    this.still = 0; this.chain = 0; this.last = ''; this.want = ''; this.rollIn = this.guardIn = 0; this.rx = this.rz = 0; this.seen = ''; this.metAt = 0; this.met = false; this.patience = 2; this.told = false;
+    if (e.spawn.pose === 'seat' && !e.aware) { this.state = 'seated'; e.baits = true; }
   }
 
   // Whom he fights: you, or somebody else (Enemy.rival).
   get foe() { return this.e.against || this.ctx.hero; }
 
   // --- before
-  // Head down, both feet on the ground, what he had under him. He knows. He lets you come.
-  seated(dt) {
-    const e = this.e, near = this.ctx.hero.alive && e.los && e.d < SEAT.looks; e.stop(); e.pose('seat_' + this.def.class);
-    if (!near) { e.rest(); e.eyesTo = 0; return; }
-    const front = Math.abs(e.off) < 1.4; if (front) { e.watch(); e.eyesTo = 0.4; } else e.rest();
-    if (!this.told && e.d < SEAT.long && e.director.visible(e, 0.12)) { this.told = true; this.ctx.bus.emit('former', { who: e }); }
-    if (e.d < SEAT.long) this.waited += dt;
-    if (e.d < (front ? SEAT.rises : SEAT.back) || this.waited > SEAT.lingers) e.notice();
+  // Both feet on the ground, what he had under him. He does not move, he does not breathe. Only his eyes follow you, for as long as you are there.
+  seated() {
+    const e = this.e, near = this.ctx.hero.alive && e.los && e.d < SEAT.looks; e.stop(); e.pose((e.gift ? 'gift_' : 'gaze_') + this.def.class);
+    if (near && Math.abs(e.off) < SEAT.side) e.watch(); else e.rest(); e.eyesTo = near ? 0.9 : 0.35;
+    if (!this.told && e.d < SEAT.long && e.los && e.director.visible(e, 0.12)) { this.told = true; this.ctx.bus.emit('former', { who: e }); }
   }
   dormant() {
-    const e = this.e;
+    const e = this.e; if (e.baits) { this.state = 'seated'; this.seated(); return; }          // something else has shaken him
     e.stop();
     if (e.d < 8 && e.los) { e.watch(); e.faceHero(0.4); }
     if (e.d < 6.5 && e.los && (this.t > 1.2 || e.d < 3.5)) e.notice();
@@ -57,7 +55,7 @@ export class Precedent extends Brain {
   // His feet are where they will be: he does not turn before he stands on them.
   noticed() {
     const e = this.e; if (this.state !== 'seated') { this.go('mirror'); return; }
-    e.gesture('unseat_' + this.def.class, RISES, { at: 1.15, fn: () => { if (e.act) e.act.face = 0.6; }, then: 'mirror' });
+    e.gesture('ungaze_' + this.def.class, RISES, { at: 1.15, fn: () => { if (e.act) e.act.face = 0.6; }, then: 'mirror' });
   }
 
   // --- the other side of the glass

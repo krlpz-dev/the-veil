@@ -58,19 +58,18 @@ test('he waits where one fell, or not far from there in the same country, sittin
   assert.equal(met, N); assert.ok(same > N * 0.4, `${same} times out of ${N} the very same place`);
 });
 
-test('he lets one come, gets up without moving his feet, and does not say a word', async () => {
-  const { g, h, e } = meet({ d: 11 }), foot = () => [J.LeftFoot, J.RightFoot].flatMap((j) => [e.body.pos[j * 3], e.body.pos[j * 3 + 2]]); await run(g, 5); assert.equal(e.brain.state, 'seated'); assert.ok(!e.awake && e.body.pos[1] < SEAT + 0.2, 'he sits'); assert.ok(!g.ctx.ui.log.some((t) => Object.values(FORMER).flat().includes(t)), 'too far to know him'); assert.ok(!g.ctx.director.hushed);
+test('he lets one come and go; struck, he gets up without moving his feet, and does not say a word', async () => {
+  const { g, h, e } = meet({ d: 11 }), foot = () => [J.LeftFoot, J.RightFoot].flatMap((j) => [e.body.pos[j * 3], e.body.pos[j * 3 + 2]]); await run(g, 5); assert.equal(e.brain.state, 'seated'); assert.ok(!e.awake && e.body.pos[1] < SEAT + 0.2, 'he sits'); assert.ok(g.ctx.director.cleared, 'nobody has to put him down'); assert.ok(!g.ctx.ui.log.some((t) => Object.values(FORMER).flat().includes(t)), 'too far to know him'); assert.ok(!g.ctx.director.hushed);
   h.place(0, 6.5, Math.PI); await run(g, 1); assert.equal(e.brain.state, 'seated'); assert.ok(g.ctx.director.hushed, 'the silence comes before him'); assert.ok(g.ctx.ui.log.some((t) => [...FORMER.here, ...FORMER.else].includes(t)), 'one knows him before he gets up'); const was = foot();
-  h.place(0, 4.3, Math.PI); let t = await run(g, 4, () => e.brain.state === 'seated' || !!e.act); assert.ok(t > 1.4 && t < 2.4, `${t.toFixed(2)} s to be on his feet`); assert.ok(e.body.pos[1] > 0.8); foot().forEach((v, i) => assert.ok(Math.abs(v - was[i]) < 0.09, `a foot moved ${Math.abs(v - was[i]).toFixed(3)}`));
+  for (const [x, z] of [[0, 2.5], [1.1, 0], [0, -1.2]]) { h.place(x, z, Math.PI); await run(g, 8); assert.equal(e.brain.state, 'seated', 'as near as one wants, for as long as one wants'); } h.place(0, 4.3, Math.PI); await run(g, 0.5); e.woken(h); assert.ok(e.awake && !e.still); let t = await run(g, 4, () => e.brain.state === 'seated' || !!e.act); assert.ok(t > 1.4 && t < 2.4, `${t.toFixed(2)} s to be on his feet`); assert.ok(e.body.pos[1] > 0.8); foot().forEach((v, i) => assert.ok(Math.abs(v - was[i]) < 0.09, `a foot moved ${Math.abs(v - was[i]).toFixed(3)}`));
   assert.equal(e.brain.state, 'mirror'); assert.ok(e.awake); assert.ok(g.ctx.director.hushed, 'alone with him'); g.ctx.director.add({ type: 'frais', x: 4, z: -3, yaw: 0, group: 3, trigger: 'sight' }).notice(); await run(g, 0.3); assert.ok(!g.ctx.director.hushed); g.dispose();
-  const back = meet({ d: 3.4, off: Math.PI }); await run(back.g, 3); assert.equal(back.e.brain.state, 'seated', 'behind him one has a little time'); await run(back.g, 5); assert.notEqual(back.e.brain.state, 'seated', 'not for ever'); back.g.dispose();
 });
 
 test('his steel is where your blow comes when yours used to be, never in front of a heavy one, and his answer leaves you time', async () => {
   // Somebody who only comes and strikes, left then right.
   const count = (manner) => {
     let clashes = 0, blows = 0, least = 9; for (let i = 0; i < 10; i++) {
-      const s = new Sim({ seed: 900 + i, level: null }); s.enter(yard('solitude', [{ type: 'precedent', x: 0, z: -1, yaw: Math.PI, group: 'former', trigger: 'sight', pose: 'seat', weapon: 'epee', manner }], { l: 22, step: 1 })); const e = s.ctx.enemies[0], h = s.hero; let wait = 0, side = 1, at = -9;
+      const s = new Sim({ seed: 900 + i, level: null }); s.enter(yard('solitude', [{ type: 'precedent', x: 0, z: -1, yaw: Math.PI, group: 'former', trigger: 'sight', pose: 'seat', weapon: 'epee', manner }], { l: 22, step: 1 })); const e = s.ctx.enemies[0], h = s.hero; e.notice(); let wait = 0, side = 1, at = -9;
       const off = [bus.on('clash', (x) => { if (x.b === e) { clashes++; at = s.t; } }), bus.on('hurt', () => { if (at > 0) { least = Math.min(least, s.t - at); at = -9; } })];
       while (s.t < 40 && h.alive && e.alive) { const d = Math.hypot(e.x - h.x, e.z - h.z), k = d > 1.75 ? 1 : 0; h.steer.x = ((e.x - h.x) / d) * k; h.steer.z = ((e.z - h.z) / d) * k; h.steer.mag = k; wait -= 1 / 120; if (d < 2.25 && wait <= 0 && e.awake && !e.act?.clip?.startsWith('unseat')) { blows++; h.command({ type: 'line', x: side, y: 0, len: 110 }); side = -side; wait = 0.8; } s.step(1 / 120); }
       off.forEach((f) => f()); s.dispose();
@@ -88,7 +87,7 @@ test('one thing of his comes back, never two, and it is not on him any more', as
   const all = { on: ['epee', 'hache', 'coat', 'boots', 'hood', 'dent', 'bague'], bag: ['flask', 'mantle'], coins: 12, n: 2 }, when = (f) => { for (let t = 1; ; t++) if (f(keepsake({ ...all, t }, (id) => id === 'epee'))) return t; };
   for (const [t, id] of [[when((o) => o.on[0] === 'coat'), 'coat'], [when((o) => o.on[0] === 'hache'), 'hache'], [when((o) => o.bag[0]), 'mantle']]) {
     const { g, h, e } = meet({ d: 1.4, o: { second: 'hache' } }), { things } = g.ctx; g.ctx.meta = { ...g.ctx.meta, last: { step: 3, n: all.n } }; g.run.node.precedent = { ...all, t }; g.run.marks.hoard({ x: e.x, z: e.z, yaw: 0 });
-    await run(g, 0.2); const own = [...all.on, ...all.bag].filter((q) => things.has(q)), coins = things.coins; falls(e); g.run.putDown(e); assert.equal(g.ctx.meta.last, null, 'nobody meets him twice'); const m = g.run.marks.list.filter((q) => q.uid === 'him' || q.uid === 'his bag').find((q) => q.items.length); assert.equal(m.kind, id === 'mantle' ? 'chest' : 'body');
+    await run(g, 0.2); const own = [...all.on, ...all.bag].filter((q) => things.has(q)), coins = things.coins; falls(e); g.run.putDown(e); assert.equal(g.ctx.meta.last, null, 'nobody meets him twice'); const m = g.run.marks.list.filter((q) => q.uid === 'him' || q.uid === 'his bag').find((q) => q.items.length); assert.equal(m.kind, 'body', 'it was on him, wherever he had put it once');
     await run(g, 1.5); h.place(m.x + 5, m.z, 0); await run(g, 1.5); h.place(m.x + 0.4, m.z + 0.3, 0); await run(g, 9, () => !m.done); assert.ok(m.done, id); await run(g, 3, () => !g.run.playing); assert.ok(g.run.playing && g.paused === 0, id);
     assert.ok(things.has(id), id); for (const no of [...all.on, ...all.bag]) if (no !== id && !own.includes(no)) assert.ok(!things.has(no), `${id}, and ${no} too`); assert.equal(things.coins, coins); assert.equal(e.look.top, id === 'coat' ? BARE.top : 'coat'); g.dispose();
   }
@@ -132,7 +131,42 @@ test('what he had is in the bag on his grave, and nobody finds it twice', async 
   const r = makeGame({ meta: known, real: { generateZone: field(26) } }); r.run.prepare({ seed: 5, step: 3, kind: 'silence', weapon: 'epee' }); r.run.open(); r.run.co.clear(); r.run.state = 'place'; r.run.playing = true; r.run.looked = 1; r.ctx.things.earn(20); assert.ok(r.ctx.things.pay(15)); r.run.boons.pays(15); r.run.death(); assert.deepEqual([r.ctx.meta.last.buried, r.ctx.meta.last.void, r.ctx.meta.last.coins], [true, false, 5]); r.dispose();
 });
 
-test('one sees him where he sits, with his name, before he gets up', async () => {
+test('one sees him where he sits, with his name, and that is all as long as one leaves him there', async () => {
   const { g, h, e } = meet({ d: 9 }); g.run.nave.enter(g.ctx.build); assert.ok(g.run.nave.waits); await run(g, 0.6); assert.ok(!g.ctx.ui.log.includes('called:precedent')); h.place(0, 6, Math.PI); await run(g, 0.6); assert.ok(g.ctx.ui.log.includes('called:precedent')); assert.equal(e.aware, false);
-  h.place(0, 3.5, Math.PI); await run(g, 1); assert.ok(e.aware); assert.ok(!g.ctx.ui.log.some((l) => l.startsWith('names:'))); g.dispose();
+  h.place(0, 1.5, Math.PI); await run(g, 3); assert.ok(!e.aware); assert.ok(!g.ctx.ui.log.some((l) => l.startsWith('names:'))); g.dispose();
+});
+
+// He holds what he has left. offers: what one does in front of it.
+function holds(id, { more = {}, o, takes = true } = {}) {
+  const m = meet({ d: 9, o }), { g, h, e } = m, asked = [], deeds = [], p = { t: 7, n: 4, on: [id], bag: [], coins: 9, ...more }; g.ctx.meta = { ...g.ctx.meta, last: { step: 3, n: 4 } }; g.run.node.precedent = p; g.ctx.bus.on('deed', (d) => deeds.push(d.of));
+  g.run.marks.offers = function* (l, at, { kept, left }) { asked.push(l[0].id); (m.takes ? kept : left)(l[0]); }; g.run.former.enter(); m.takes = takes;
+  return { ...m, asked, deeds, f: g.run.former, set: (v) => { m.takes = v; }, stands: async () => { h.place(0, 4, Math.PI); await run(g, 0.4); h.place(0, 1.1, Math.PI); await run(g, 1.6); } };
+}
+
+test('one looks at what he holds and leaves it: he lets one pass, and one can come back', async () => {
+  const { g, h, e, f, asked, deeds, stands, set } = holds('dent', { takes: false }); assert.ok(e.gift, 'in his open hand'); await stands(); assert.deepEqual(asked, ['dent']); h.place(0, -6, 0); await run(g, 6); assert.ok(!e.aware && f.state === 'sits'); assert.ok(g.ctx.meta.last, 'another life can meet him'); assert.deepEqual(deeds.filter((d) => d === 'heir'), []);
+  set(true); await stands(); assert.deepEqual(asked, ['dent', 'dent']); assert.ok(f.taken && !e.gift); g.dispose();
+});
+
+test('whoever takes it has him to fight, and he gives nothing twice', async () => {
+  const { g, e, f, deeds, stands } = holds('dent'), n = g.run.marks.list.length; await stands(); assert.ok(f.taken); assert.equal(g.ctx.meta.last, null, 'nobody meets him twice'); await run(g, 1.2); assert.ok(e.aware && !e.still); assert.equal(g.ctx.director.alive, 1); await run(g, 2); assert.notEqual(e.brain.state, 'seated');
+  falls(e); g.run.putDown(e); await run(g, 1); assert.equal(g.run.marks.list.length, n); assert.equal(deeds.filter((d) => d === 'heir').length, 1); g.dispose();
+});
+
+test('the weapon one takes from him is not the one he fights with', async () => {
+  for (const [id, was, after] of [['hache', 'epee', 'epee'], ['lance', 'lance', null]]) { const { g, e, stands } = holds(id, { o: { weapon: was } }); assert.equal(e.weapon, id, 'across his knees'); assert.equal(e.brain.state, 'seated'); await stands(); assert.equal(e.weapon, after); await run(g, 4); assert.ok(e.aware); assert.equal(e.brain.fists, !after); assert.ok(e.brain.whole); g.dispose(); }
+  const { g, e, stands } = holds('coat', { o: { look: former({ ...CLOTHED, top: 'shirt' }) } }); assert.equal(e.look.top, 'coat', 'he has it on'); await stands(); assert.equal(e.look.top, BARE.top); g.dispose();
+});
+
+test('struck, he keeps it until he is down', async () => {
+  const { g, h, e, f, deeds } = holds('dent'); h.place(0, 1.4, Math.PI); e.woken(h); await run(g, 0.2); assert.ok(e.aware && !e.gift && f.mark.done); falls(e); g.run.putDown(e); const m = g.run.marks.list.find((q) => q.uid === 'him'); assert.deepEqual(m.items.map((t) => t.id), ['dent']); assert.equal(g.ctx.meta.last, null); assert.equal(deeds.filter((d) => d === 'heir').length, 1); g.dispose();
+  const b = holds('dent'); await run(b.g, 0.2); b.e.hp -= 0.2; await run(b.g, 0.2); assert.ok(b.e.aware, 'fire is a blow too'); b.g.dispose(); const c = holds('dent'); c.e.brain.go('dormant'); c.h.place(0, 2, Math.PI); await run(c.g, 2); assert.ok(!c.e.aware, 'the others can shake him'); c.g.dispose();
+});
+
+test('for several of them: taken once, on every phone, and whoever comes later knows it', async () => {
+  const { g, e, f } = holds('hache'), said = []; f.told({ s: 'took' }); assert.ok(f.taken && f.mark.done); assert.equal(e.weapon, 'epee'); assert.equal(said.length, 0); g.ctx.net = { busy: true, there: [], allies: [], step() {}, frame() {}, say: (k, m) => said.push([k, m]) }; f.welcomes(1); assert.deepEqual(said, [['former', { s: 'took' }]]); g.ctx.net = null; await run(g, 2); assert.ok(e.aware, 'whoever has taken it may have gone'); g.dispose();
+});
+
+test('his blows cost a tenth less than they did', () => {
+  const a = meet(), b = meet({ o: { own: true } }); for (const id of ['left', 'ahead', 'load', 'claw']) assert.ok(Math.abs(a.e.blows[id].bite / b.e.blows[id].bite - 0.9) < 1e-9, id); a.e.rearms(); assert.ok(Math.abs(a.e.blows.claw.bite / b.e.blows.claw.bite - 0.9) < 1e-9, 'once'); a.g.dispose(); b.g.dispose();
 });

@@ -63,7 +63,7 @@ export class Enemy {
     this.eyes = 0; this.eyesTo = 0; this.flareT = 0; this.voiceT = this.rng.range(0.5, 5);
     this.quarry = null; this.far = 99; this.sore = 0; this.spares = 1;      // another of the dead it is after, and then it is not him any more; metres to him all the same; until when it is him it wants, because he has struck it; how much of its strength it puts into a blow against its own kind
     this.mud = 1; this.drawn = null; this.astray = 0; this.trace = { x: 0, z: 0 }; this.lookT = 0; this.seek = null; this.harks = false;      // black magic (game/works.js): what slows it, what pulls it, how long it will look for somebody who is not there any more, and where
-    this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
+    this.felled = false; this.lying = false; this.asleep = false; this.still = false; this.baits = this.gift = false; this.dull = 1; this.sleepPose = 'lie'; this.crawling = false; this.mode = null; this.clipNow = null; this.stance = false; this.lookAt = 0; this.posing = null; this.nerves = 0; this.ticT = 0.2; this.tics = 0; this.lastBy = null; this.lastHit = null; this.buried = false;
     const back = (this.back = type === 'precedent' ? (far ? 'far' : 'near') : null); this.look = spawn.look || null; this.body = ctx.makeBody(def.char, this.weapon, { look: this.look, back: back || kind.shape || null }); if (spawn.second) this.body.bear?.(spawn.second);
     this.body.owner = this; this.kin = kind.of || type; this.board = spawn.board ?? kind.iron ?? 0; for (const n of new Set([...(spawn.wears || kind.wears || []), ...ironOf(spawn.look)])) this.body.fasten?.(n);
     if (kind.grown) this.body.graft?.(); if (kind.prowls) this.body.prowls?.(); if (kind.tint) this.body.u?.uTint?.value.set(...kind.tint); if (kind.steel) this.body.steel?.uniforms?.uTint?.value.set(...kind.steel); if (kind.plates) this.body.plates?.(kind.plates, kind.edge); if (kind.holds) this.body.bring?.(kind.holds); if (kind.ravaged && this.body.gore) this.body.gore[2] = kind.ravaged;
@@ -167,9 +167,9 @@ export class Enemy {
     return this.suspicion >= 1;
   }
   notice() {
-    if (this.aware || !this.alive || this.still || this.sinks) return;
+    if (this.aware || !this.alive || (this.still && !this.baits) || this.sinks) return;
     if (this.strings) { this.ctx.net.rouse(this); return; }
-    this.aware = true; this.lying = this.asleep = false; this.suspicion = 1; this.noticedAt = this.now;
+    this.stirs(); this.aware = true; this.lying = this.asleep = false; this.suspicion = 1; this.noticedAt = this.now;
     this.eyesTo = 0.8;
     this.ctx.bus.emit('notice', { who: this });
     this.director.onNotice(this);
@@ -179,7 +179,9 @@ export class Enemy {
   lieDown() { this.lying = true; this.sleep('lie'); }
   sleep(pose) { this.asleep = true; this.sleepPose = pose; this.eyes = this.eyesTo = 0; this.brain.go('lying'); }
   // It was not going to move, and nobody counted it. Now it is one of them.
-  stirs() { if (!this.still) return; this.still = false; const d = this.director; d.count++; d.cleared = false; }
+  stirs() { if (!this.still) return; this.still = this.baits = false; const d = this.director; d.count++; d.cleared = false; }
+  // He holds something else, or nothing: he does not fight the same way (former.js).
+  rearms() { const { state, told } = this.brain; this.brain = brainFor(this.type, this); this.brain.told = told; this.brain.state = this.aware ? 'mirror' : state; }
   // up: another way to do it than from the ground [clip, seconds].
   getUp() {
     if (!this.asleep || this.rising || !this.alive) return;

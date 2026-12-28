@@ -363,7 +363,7 @@ export class Player {
     let best = null, bs = 1e9;
     for (const e of this.foes) {
       if ((!e.alive && !e.husk) || e.hidden) continue;
-      const dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) - e.radius + (e.husk ? 1 : 0);                 // one of the dead who sit there: after anybody else
+      const dx = e.x - this.x, dz = e.z - this.z, d = Math.hypot(dx, dz) - e.radius + (e.husk || e.baits ? 1 : 0);                 // one of the dead who sit there, or who lets him pass: after anybody else
       if (d > reach) continue;
       const off = Math.abs(wrapPi(yawOf(dx, dz) - face));
       if (led && off > 1.31) continue;

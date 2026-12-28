@@ -163,6 +163,8 @@ const MAKE = {
   },
   // a hoop of gold, heavy and plain, a little out of true: it lies flat, and is held by its edge
   circlet: () => shape(...bone((t) => { const a = t * 6.2832; return [Math.cos(a) * 0.088, 0.004 * Math.sin(a * 2 + 0.6), Math.sin(a) * 0.081]; }, () => 0.0125, 20, 5, [], [], GOLD)),
+  // a jewel, whichever it is, in the palm of somebody one has been (game/former.js): old gold round a pale stone
+  jewel: () => { const g = bone(curve(0.05, 0, 6.2832), () => 0.014, 14, 5, [], [], GOLD.map((v) => Math.min(1, v * 1.25))); wheel([[0, -0.03, LINEN], [0.03, 0, LINEN], [0, 0.034, [0.9, 0.94, 0.92]]], 6, ...g); return shape(...g); },
   // a ring of iron as wide as a hand, and two long keys on it
   keys: () => {
     const g = bone((t) => [Math.cos(t * 6.2832) * 0.045, 0.045 + Math.sin(t * 6.2832) * 0.045, 0], () => 0.006, 12, 5, [], [], RIM);
