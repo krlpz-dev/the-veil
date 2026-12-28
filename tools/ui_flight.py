@@ -13,15 +13,16 @@ def far(m):                                                                     
 def noise(k): n = soft(rng.standard_normal((S, S)), k, mode='wrap'); return n / n.std()
 def page(i):
     a = rng.uniform(-.5, .5); c, s = np.cos(a), np.sin(a); u, v = c * U + s * V, c * V - s * U
-    w, h = rng.uniform(.40, .52), rng.uniform(.56, .70); bend = rng.uniform(.10, .22) * rng.choice([-1, 1]); ph = rng.uniform(0, 6.28); lean = rng.uniform(-.35, .35)
+    w, h = rng.uniform(.46, .58), rng.uniform(.58, .70); bend = rng.uniform(.10, .22) * rng.choice([-1, 1]); ph = rng.uniform(0, 6.28); lean = rng.uniform(-.35, .35)
     wave = np.sin(u / w * 2.3 + ph + v * 1.2); v2 = v - bend * wave - lean * u; u2 = u + .10 * np.sin(v / h * 2.6 + ph)          # a sheet in the wind is never flat
     torn = noise(4) * .008 + noise(12) * .016; m = (np.abs(u2) < w + torn) & (np.abs(v2) < h + torn[::-1])
     cut = (u2 * rng.choice([-1, 1]) + v2 * rng.choice([-1, 1])) > (w + h) * rng.uniform(.72, .92); m &= ~cut                      # a corner is missing
     slope = np.cos(u / w * 2.3 + ph + v * 1.2) * np.sign(bend); shade = .66 + .30 * slope + .05 * noise(9) + .03 * noise(2)
     ink = np.zeros((S, S), np.float32); k = 0
-    for row in np.arange(-h + .13, h - .10, .082):                              # nobody can read it
-        k += 1; ends = rng.uniform(.45, .95) if k % 5 == 0 else 1; line = (np.abs(v2 - row - .010 * np.sin(u2 * 95 + k * 9) - .007 * np.sin(u2 * 171 + k)) < .0105) & (np.abs(u2) < (w - .09)) & (u2 < (w - .09) * (2 * ends - 1)); ink = np.maximum(ink, line * (np.sin(u2 * 47 + k * 5.1) + np.sin(u2 * 23 + k * 2.3) > -.9))
-    return m, np.clip(shade - .62 * soft(ink, 1.1), .04, 1)
+    words = noise(7)
+    for row in np.arange(-h + .15, h - .12, .066):                              # nobody can read it: words, holes between them, a line that stops short now and then
+        k += 1; ends = rng.uniform(.35, .9) if k % 4 == 0 else 1; line = (np.abs(v2 - row - .008 * np.sin(u2 * 88 + k * 9 + words)) < .0085) & (np.abs(u2) < (w - .11)) & (u2 < (w - .11) * (2 * ends - 1)); ink = np.maximum(ink, line * (np.roll(words, k * 37, 1) > -.55))
+    return m, np.clip(shade - .60 * soft(ink, .9), .04, 1)
 def crow(i):
     x, y, w, h = flock[i][:4]; b = np.asarray(sheet.crop((x, y, x + w, y + h)), np.float32) / 255; k = max(w, h) / (S * .93)
     return pick(b, [(yy - S / 2) * k + h / 2, (xx - S / 2) * k + w / 2], order=1, cval=0) > .5

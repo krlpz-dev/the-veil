@@ -2,6 +2,7 @@ import { image } from './press.js';
 
 // Others in the place of the Lady (title.js), for whoever has come far. They stand in the light of the moon and keep still: a light runs along a blade now and then, there is a pale air round it, and a slow smoke at the foot of the screen.
 //   guard   a young man, dead, in what is left of his armour. The Void keeps him on his feet: his face is very pale, there is a light in his white eyes, and the long sword he holds up burns with a black fire. The moon falls on him from above, on the left
+//   scholar the scholar of the Void, whoever has seen everything. Nobody is as tall or as broad; his eyes are lost in the shadow of his hood, and behind him pages without number fly in the wind and turn into crows
 //   noble   the noble assassin comes down the steps at night. The moon is behind a window at her back, it is dark at the top of the steps, and one hardly guesses somebody there, who is not quite made like us
 // They are printed by the same press as the Lady (vapour.js). The paintings are lit again for the night by tools/ui_moonlit.py: title_<name>.webp what one sees, title_<name>_map.webp red the shape of who stands there, green the blade, blue how freely the cloth moves.
 //   load(air, base)   a promise: false when there is no painting     draw(air, s)   the same s as air.lady     leave(air)     shade   how dark it is under the words: the smoke is there, and one has to see it
@@ -43,13 +44,13 @@ void main() {
   }
   // Pages without number, torn out of black books. The wind takes them from behind him, up and to the right, the far ones first; the higher they are the more they are crows
   if (FLIGHT > 0.) {
-    float back = 1. - part.r; v += back * lit * .42 * smoothstep(.80, .20, q.y) * (.35 + .95 * mass(q * vec2(.6, .8) + vec2(-t * .008, t * .005)));
+    float back = 1. - part.r; v += back * lit * (.34 * smoothstep(.80, .20, q.y) + .50 * exp(-length((q - vec2(.02, .34)) * vec2(1., .8)) * 3.4)) * (.35 + .95 * mass(q * vec2(.6, .8) + vec2(-t * .008, t * .005)));
     for (int j = 0; j < 6; j++) {
-      float J = float(j), s = .040 * pow(1.42, J), near = J / 5.; vec2 w = q + turn(q * .28 + J * .13) * .11 - vec2(.020, -.014) * t * (.5 + 1.1 * near), e = w / s + J * 7.3, id = floor(e), f = e - id - .5; float h = dice(id + J * 17.), h2 = dice(id + J * 5. + 3.1), h3 = dice(id + 9.7);
-      if (h > .74) continue; f -= (vec2(h2, h3) - .5) * .24; float a = (h3 - .5) * 1.5 + sin(t * (.35 + h * .4) + h2 * 40.) * .30, c = cos(a), z = sin(a); vec2 r = vec2(c * f.x + z * f.y, c * f.y - z * f.x) * 1.34;
-      float high = q.y - f.y * s + (h2 - .5) * .24, k = smoothstep(.44, .14, high); float beat = sin(t * (1.1 + h2 * .9) * (1.3 - .6 * near) + h * 50.); r.y /= mix(1., .74 + .26 * beat, k); r.x /= mix(.80 + .20 * beat, 1., k);
+      float J = float(j), s = .056 * pow(1.36, J), near = J / 5.; vec2 w = q + turn(q * .28 + J * .13) * .11 - vec2(.020, -.014) * t * (.5 + 1.1 * near), e = w / s + J * 7.3, id = floor(e), f = e - id - .5; float h = dice(id + J * 17.), h2 = dice(id + J * 5. + 3.1), h3 = dice(id + 9.7);
+      if (h > .80) continue; f -= (vec2(h2, h3) - .5) * .24; float a = (h3 - .5) * 1.5 + sin(t * (.35 + h * .4) + h2 * 40.) * .30, c = cos(a), z = sin(a); vec2 r = vec2(c * f.x + z * f.y, c * f.y - z * f.x) * 1.34;
+      float high = q.y - f.y * s + (h2 - .5) * .24, k = smoothstep(.37, .13, high); float beat = sin(t * (1.1 + h2 * .9) * (1.3 - .6 * near) + h * 50.); r.y /= mix(1., .74 + .26 * beat, k); r.x /= mix(.88 + .12 * beat, 1., k);
       vec2 l = leaf(r, floor(h2 * 15.99), k); float black = smoothstep(.45, .95, k);
-      v = mix(v, mix(l.y * (.62 + .55 * near), .14 * (1. - near), black), l.x * back * smoothstep(.95, .70, q.y) * (.55 + .45 * near));
+      v = mix(v, mix(l.y * (.80 + .40 * near), .10 * (1. - near), black), l.x * max(back, step(4.5, J) * smoothstep(.15, .22, abs(q.x)) * step(.35, q.y)) * smoothstep(.95, .70, q.y) * (.72 + .28 * near));      // the nearest pass in front of him, never over his face
     }
   }
   // her blade: a light runs along it, from her hand to its point, and stays there for an instant
@@ -79,7 +80,7 @@ void main() {
   v = mix(v, .05 + .95 * a2 * a2 * (.35 + moonlit), back * .60 * (1. - .90 * part.g)); v = mix(v, .06 + min(.46, (.10 + 1.25 * a * top) * (.42 + .80 * moonlit)), front * .90 * (1. - .75 * part.g)); v += aura * .55 * front;
   float down = p.y / uSize.y; v *= (1. - .45 * smoothstep(.88, 1., down)) * mix(1., .34, smoothstep(.035, .06, down) * smoothstep(.158, .125, down) * step(uSize.x, uSize.y) * (1. - BANK) * (1. - .45 * part.g));
   // where a lot goes on behind it, the name has a shadow round it that deepens little by little
-  if (BANK > 0.) { bool side = uSize.x > uSize.y; vec2 n = (vec2(p.x / uSize.x, down) - vec2(.5, side ? .145 : .098)) / (side ? vec2(.27, .20) : vec2(.60, .135)); v *= 1. - .95 * smoothstep(1.30, .42, length(n)); }
+  if (BANK > 0.) { bool side = uSize.x > uSize.y; vec2 n = (vec2(p.x / uSize.x, down) - vec2(.5, side ? .145 : .098)) / (side ? vec2(.27, .20) : vec2(.60, .135)); float dark = length(n); v *= 1. - .58 * smoothstep(1.35, .20, dark); v = mix(v, min(v, .24 + .15 * v), smoothstep(1.05, .55, dark)); }
   if (uSize.x > uSize.y) v *= 1. - .55 * smoothstep(.52, .72, down);
   // and nearer than all the rest, at the foot of the screen, a slow smoke that turns on itself and rises. It has one light, from up there on the left
   vec2 z = q * vec2(.50, .86); z += turn(z * .50 + vec2(t * .005, -t * .008)) * .30 + turn(z * 1.15 + vec2(-t * .010, .4 - t * .013)) * .11; z += vec2(-t * .006, t * .015);
@@ -128,4 +129,4 @@ export const noble = home('noble', { shot: { moon: [0.388, 0.204], hilt: [0.289,
 // His sword is longer than the screen is high.
 export const guard = home('guard', { shot: { moon: [0.02, -0.08], hilt: [0.616, 0.625], tip: [0.767, -0.03], falls: [0.45, 0.893], bars: 0, low: 0.8, haze: 0.2, fire: 1, bank: 1, eyes: [[0.463, 0.3595], [0.594, 0.3585]] }, tall: 1.02, flat: 1.75, head: 0.37, over: 0.5, face: 0.365, mid: 0.52, room: 0.8, out: true });
 // Higher than the screen is wide, and broader than anybody. His blade is not one: there is none.
-export const scholar = home('scholar', { shot: { moon: [0.02, -0.08], hilt: [-2, 0.5], tip: [-2, 0.4], falls: [0.45, 0.893], bars: 0, low: 0.8, haze: 0, flight: 1, bank: 1 }, tall: 1.02, flat: 1.75, head: 0.37, over: 0.5, face: 0.30, mid: 0.5, room: 0.8, also: 'title_flight' });
+export const scholar = home('scholar', { shot: { moon: [0.02, -0.08], hilt: [-2, 0.5], tip: [-2, 0.4], falls: [0.45, 0.893], bars: 0, low: 0.8, haze: 0, flight: 1, bank: 1 }, tall: 1.12, flat: 1.8, head: 0.335, over: 0.5, face: 0.27, mid: 0.503, room: 0.72, also: 'title_flight' });

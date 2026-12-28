@@ -24,7 +24,7 @@ const GLINT = [2.6, 6.5, 2.5];                                               // 
 const MUSIC = { file: 'title.mp3', fade: 3, rest: 8, goes: 1.4, pad: 'pad_title' };                   // its music: seconds it takes to come, seconds from its end to its beginning (with the last ones, where hardly anything rings any more, that makes ten), seconds it takes to go when a life begins, and what holds meanwhile
 const REST = 0.26;                                                            // what she gives off when nothing happens
 
-// Who is there: src/data/homes.js says it. ?home=guard, ?home=noble: that one, whatever has been written.
+// Who is there: src/data/homes.js says it. ?home=guard, noble or scholar: that one, whatever has been written.
 const WHO = { dame: { load: (air, base) => air.load(base), draw: (air, s) => air.lady(s), leave: (air) => air.leave() }, guard, noble, scholar };
 const asked = typeof location !== 'undefined' && new URLSearchParams(location.search).get('home'), shown = (ui) => (Object.hasOwn(WHO, asked) ? WHO[asked] : WHO[homeAt((ui.profile || mine).written() / PAGES)]);
 
