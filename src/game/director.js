@@ -78,7 +78,7 @@ export class Director {
     if (e.husk) { this.count--; this.ctx.enemies.push(e); return e; }                       // one of the dead, among them: nobody has to know about it
     if (e.trigger !== 'hunt') { if (pose === 'lie') e.lieDown(); else if (e.trigger === 'wake') e.sleep(pose); }
     if (e.trigger === 'near') e.dull = 0.6;                       // lost in what it does: it must feel you close
-    if (spec.still) { e.still = true; this.count--; }             // never moves, never counts, unless something wakes it (enemy.js: stirs)
+    if (spec.still || e.baits) { e.still = true; this.count--; }             // never moves, never counts, unless something wakes it (enemy.js: stirs)
     this.ctx.enemies.push(e); this.ctx.net?.born(e, this.entering);
     if (e.trigger === 'hunt') { e.aware = true; e.noticedAt = this.time; e.eyesTo = 0.8; this.ctx.bus.emit('notice', { who: e }); e.brain.go(e.brain.home || 'hunt'); }
     return e;
@@ -113,7 +113,7 @@ export class Director {
     this.apart(dt);
     if ((this.look -= dt) <= 0) { this.look = 0.15; this.surround(); }
     let alive = 0, load = 0, mute = false;
-    for (const e of enemies) if (e.alive && !e.still) { if (!e.def.trails) alive++; if (e.def.mute) mute ||= e.d < (e.aware ? 14 : 9.5); else if (e.aware) load += e.def.budget * (e.weak ? 0.5 : 1) * clamp(1.4 - e.d / 14, 0.25, 1); }
+    for (const e of enemies) if (e.alive && (!e.still || e.baits)) { if (!e.def.trails && !e.still) alive++; if (e.def.mute) mute ||= e.d < (e.aware ? 14 : 9.5); else if (e.aware) load += e.def.budget * (e.weak ? 0.5 : 1) * clamp(1.4 - e.d / 14, 0.25, 1); }
     this.hushed = mute && load === 0;                                      // alone with somebody one has been, even before he gets up: nothing makes a sound but their steel
     const to = hero.alive ? clamp(load > 0 ? 0.22 + load / 9 : 0) : 0;
     this.threat = damp(this.threat, to, to > this.threat ? 2.2 : 0.35, dt);
@@ -415,7 +415,7 @@ export class Director {
       this.sockets(e);
       const face = clamp(Math.cos(e.yaw + (e.body.lookYaw || 0)) * 0.5 + 0.5 + 0.15);
       e.lit = true;
-      fx?.eyes?.(e.key, this.pl, this.pr, e.hasHead ? e.eyes : 0, face, e.body.hooded);
+      fx?.eyes?.(e.key, this.pl, this.pr, e.hasHead ? e.eyes : 0, face, e.body.hooded && !e.baits);
       e.voiceT -= sim;
       if (e.voiceT <= 0) { e.voiceT = e.rng.range(e.aware ? 2.5 : 4, e.aware ? 6 : 10); if (!e.lying && !(e.asleep && e.spawn.up) && !this.frozen && e.d < 15 && !e.blow) this.voice(e, 'idle'); }
     }

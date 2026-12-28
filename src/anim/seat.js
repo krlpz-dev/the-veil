@@ -23,6 +23,9 @@ const HOLDS = {
 // The forearm on the knee, the hand beyond it, forgotten.
 function hangs(d, side, knee) { const k = side === 'L' ? 1 : -1; d.push(side, add(knee, -0.07 * k, -0.06, 0.13), [-0.25 * k, -0.15, -0.95], [-0.12 * k, -0.97, 0.12], side === 'L' ? DOWN_L : DOWN_R); }
 
+// It lies in his open palm, and he holds it out.
+function gives(d, knee) { d.push('L', add(knee, -0.2, 0.36, 0.2), [-0.1, 0.98, 0.12], [-0.3, -0.05, 0.95], DOWN_L); }
+
 export function seats(set, asset) {
   const d = new Dummy(asset), s = d.s, at = (j) => [d.pos[j * 3] / s, d.pos[j * 3 + 1] / s, d.pos[j * 3 + 2] / s], easy = set.get(set.has('rest') ? 'rest' : 'idle');
   for (const kind in HOLDS) {
@@ -37,7 +40,11 @@ export function seats(set, asset) {
     set.add(`seat_${kind}`, { ...film([[0, low], [2.6, breath], [5.4, low]], 5.4), loop: true }, FPS);
     // He looks up. Then his weight goes over his feet, and he is on them, with what he holds already between you and him.
     const sees = sits({ bow: 15, head: -4 }), leans = sits({ y: SEAT * 1.12, z: -BEHIND * 0.72, bow: 44, head: -14, up: 0.15 }), half = blendTo(d.like(mine), sits({ y: lerp(SEAT, mine[1], 0.68), z: -BEHIND * 0.24, bow: 30, head: -14, up: 0.6 }), mine, 0.45);
-    set.add(`unseat_${kind}`, { ...film([[0, low], [0.5, sees], [0.92, leans], [1.28, half], [RISES, mine]], RISES, (t, p) => { d.like(p); feet(smooth(clamp((t - 0.75) / (RISES - 0.75)))); p.set(d.p); }), marks: { end: RISES } }, FPS);
+    const rises = (from) => ({ ...film([[0, from], [0.5, sees], [0.92, leans], [1.28, half], [RISES, mine]], RISES, (t, p) => { d.like(p); feet(smooth(clamp((t - 0.75) / (RISES - 0.75)))); p.set(d.p); }), marks: { end: RISES } });
+    set.add(`unseat_${kind}`, rises(low), FPS);
+    // Somebody one has been does neither: he has his head up already, and nothing in him moves (game/former.js).
+    const stares = sits({ bow: 10, head: -20 }), offers = sits({ bow: 10, head: -20, hands: (q, r, l) => { HOLDS[kind](q, r, l); gives(q, l); } });
+    for (const [id, p] of [['gaze', stares], ['gift', offers]]) set.add(`${id}_${kind}`, { ...film([[0, p], [1, p]], 1), loop: true }, FPS); set.add(`ungaze_${kind}`, rises(stares), FPS);
   }
 }
 // Between two postures: the hips of the first one, everything else k of the way to the second.

@@ -373,6 +373,17 @@ test('one of them rings the bell: the waves are the same for both, and whoever c
   } finally { await h.close(); }
 });
 
+test('somebody they have been: he lets both of them pass, one of them takes what he holds, and he gets up for both', async () => {
+  const p = "{ t: 5, n: 2, step: 4, place: 6, weapon: 'epee', on: ['hache'], bag: [], coins: 0, look: { hair: 'hair_mane', beard: null, top: 'coat', legs: 'boots', cape: null, dyes: {} }, manner: null, void: false }", his = "const F = T.game.run.former, E = F.him, o = T.ctx.hero; o.light = 3; o.auto = null; ", st = his + 'return [F.state, F.taken, E.weapon, E.aware, E.still]';
+  const h = await phones(2, { idle: true, start: { step: 4, kind: 'solitude', weapon: 'epee' } }), [a, b] = h.all; try {
+    await all(h, `const r = T.game.run, was = r.nodeAt.bind(r); r.nodeAt = (...q) => ({ ...was(...q), precedent: ${p} }); T.game.god = true`); await begin(h); await all(h, "for (const e of T.ctx.enemies) if (!e.strings && e.type !== 'precedent') e.hp = 0; T.game.run.nave.waits = false"); await h.run(1);
+    const near = (d) => his + `o.place(E.x + ${d}, E.z + 1.2, Math.PI)`; await b.do(near(0.9) + '; T.game.run.former.mark.asked = true'); await h.run(3); for (const q of await all(h, st)) assert.deepEqual(q, ['sits', false, 'hache', false, true]);
+    await b.do("T.game.run.marks.offers = function* (l, w, { kept }) { kept(l[0]); }; T.game.run.former.mark.asked = false; T.game.run.former.mark.away = true; " + near(0.2)); await h.run(4, { until: async () => (await all(h, st)).every((q) => q[3]) }); await h.run(0.5);
+    for (const q of await all(h, st)) assert.deepEqual(q, ['up', true, 'epee', true, false]); assert.deepEqual(await all(h, 'return T.game.run.former.mark.done'), [true, true]);
+    await all(h, his + 'if (!E.strings) E.hp = 0'); await h.run(1.5); assert.deepEqual(await all(h, his + "return [E.alive, T.game.run.marks.list.some((m) => m.uid === 'him')]"), [[false, false], [false, false]]); await errors(h);
+  } finally { await h.close(); }
+});
+
 test('the sword over the heap: one of them takes it, they get up for both, and it ends for both', async () => {
   const h = await phones(2, { idle: true, start: { step: 5, weapon: 'epee' } }), [a, b] = h.all, his = "const H = T.game.run.heap, o = T.ctx.hero, m = T.ctx.build.marks.heap; o.light = 3; o.auto = null; "; try {
     await all(h, "T.game.run.rare = 'bras'"); await begin(h); await inside(h); await all(h, his + 'o.place(m.to.x + (T.party.me ? 5 : 0), m.to.z + 3, Math.PI)'); await h.run(0.5); let [p, q] = await all(h, his + 'return [H.state, H.all.length, !!H.holder.weapon]'); assert.deepEqual([p, q], [['still', p[1], true], ['still', p[1], true]]); assert.ok(p[1] > 9, 'more of them');

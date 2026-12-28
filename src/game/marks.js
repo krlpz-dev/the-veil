@@ -20,9 +20,9 @@ import { comes, kneels, leans, opens, rises, walk } from './reach.js';
 
 // What can be found in a place: a chest, a fire, a page, a hand that is still closed, somebody who should not be there.
 // Nothing has a button. One comes near, one stops, it happens. A chest and the dead can also be touched.
-const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9, chest: 1.45, stash: 1.15, trader: 1.35, meet: 1.5, casket: 1.15, bell: 1.25, crown: 1.1, candle: 1.15, duel: 1.15, heap: 1.35, rope: 0.7, purse: 1.2, chains: 0.95, moor: 0.75, winch: 0.7, quest: 1.3, leaf: 1.1 };
+const NEAR = { loot: 1.25, page: 1.35, fire: 2.1, body: 1.25, rest: 0.9, chest: 1.45, stash: 1.15, trader: 1.35, meet: 1.5, casket: 1.15, bell: 1.25, crown: 1.1, candle: 1.15, duel: 1.15, heap: 1.35, rope: 0.7, purse: 1.2, chains: 0.95, moor: 0.75, winch: 0.7, quest: 1.3, leaf: 1.1, former: 1.4 };
 const reach = (m) => Math.max(NEAR[m.kind], m.reach || 0);                      // one can stop farther from some of them: there is a fire between them and him (meets.js)
-const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.4, rest: 0.25, chest: 0.3, stash: 0.12, trader: 0.3, meet: 0.3, casket: 0.2, bell: 0.35, crown: 0.35, candle: 0.2, duel: 0.35, heap: 0.3, rope: 0.9, purse: 0.4, chains: 0.3, moor: 1, winch: 0.4, quest: 0.3, leaf: 0.2 };
+const DWELL = { loot: 0.12, page: 0.2, fire: 0.3, body: 0.4, rest: 0.25, chest: 0.3, stash: 0.12, trader: 0.3, meet: 0.3, casket: 0.2, bell: 0.35, crown: 0.35, candle: 0.2, duel: 0.35, heap: 0.3, rope: 0.9, purse: 0.4, chains: 0.3, moor: 1, winch: 0.4, quest: 0.3, leaf: 0.2, former: 0.4 };
 const SEES = { stash: 6.5 }, FAR = 11, HERE = 3.4;                               // metres: from where he begins to see that something lies there; the same for the pockets of the dead and what they were holding
 const KEY = 0.6;                                                                    // how often the key to the last door finds one more thing
 const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
@@ -43,8 +43,8 @@ const LEAVES = 0.4, GONE = 1.05;                                               /
 
 const plain = (t) => Object.fromEntries(Object.entries(t).filter(([k, v]) => k !== 'lie' && (v === null || typeof v !== 'object' && typeof v !== 'function')));
 const HASTE = new Set(['chains', 'moor', 'winch']);                                         // what one does while they are coming: only those who are upon him prevent it
-const BACK = new Set(['rest', 'chest', 'body']), STANDS = 0.7;                       // what he can want again, and how long he stands over it, seconds
-const TOUCHED = { loot: 0.2, stash: 0.2, chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2, bell: 1.9, crown: 0.9, candle: 0.5, duel: 0.9, heap: 1.1, rope: 1.5, purse: 0.5, chains: 0.4, moor: 0.8, winch: 0.9, quest: 0.7, leaf: 0.2 };           // what a finger can ask for, and how high its middle is
+const BACK = new Set(['rest', 'chest', 'body', 'former']), STANDS = 0.7;                       // what he can want again, and how long he stands over it, seconds
+const TOUCHED = { loot: 0.2, stash: 0.2, chest: 0.4, body: 0.4, rest: 0.4, fire: 0.4, page: 0.95, trader: 0.3, meet: 0.6, casket: 0.2, bell: 1.9, crown: 0.9, candle: 0.5, duel: 0.9, heap: 1.1, rope: 1.5, purse: 0.5, chains: 0.4, moor: 0.8, winch: 0.9, quest: 0.7, leaf: 0.2, former: 0.8 };           // what a finger can ask for, and how high its middle is
 export class Marks {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.laid = []; this.searched = new WeakSet(); this.hands = new Set(); this.held = new Map(); this.out = new Map(); this.told = new Map(); this.alone = 0; }
 
@@ -155,6 +155,7 @@ export class Marks {
   *trader(m) { yield* (m.by || this.run.trader).deals(m); }
   *casket(m) { yield* this.run.casket.opens(m); }
   *heap(m) { yield* this.run.heap.takes(m); }
+  *former(m) { yield* this.run.former.takes(m); }
   *leaf(m) { yield* this.run.leaves.takes(m); }
   *quest(m) { yield* this.run.quests.touches(m); }
   *chains(m) { yield* this.run.bridge.undoes(m); }
@@ -357,10 +358,13 @@ export class Marks {
     rises(hero); hero.gaze = null; run.look(null); yield 0.15; run.release();
   }
   bares(e, t) {
-    const b = e.body, { kit } = this.ctx, on = t.kind === 'wear' && this.on(t); if (!b || b.gone) return;
+    const b = e.body, on = t.kind === 'wear' && this.on(t); if (!b || b.gone) return;
     if (t.kind === 'weapon') { if (b.second === t.id) { b.bear(null); return; } const l = b.loose.find((q) => q.weapon === t.id); if (l) { if (l.mesh) l.mesh.visible = false; l.piece.remove(); } return; }
-    if (!on || e.look?.[on] !== t.id) return; const look = (e.look = { ...e.look, [on]: BARE[on] }), put = () => { if (!b.gone && e.look === look) b.wear(kit.shape(e.def.char, look, e.back)); }, wait = kit.clothes?.(look); if (wait) wait.then(put, () => {}); else put();
+    if (on && e.look?.[on] === t.id) this.dress(e, { [on]: BARE[on] });
   }
+  // The other way round: he has it on. False: it is not worn where one could see it.
+  dons(e, t) { const on = this.on(t); if (!on || !e.look) return false; if (e.look[on] !== t.id) this.dress(e, { [on]: t.id, ...(t.black && { black: true }) }); return true; }
+  dress(e, part) { const b = e.body, { kit } = this.ctx, look = (e.look = { ...e.look, ...part }), put = () => { if (!b.gone && e.look === look) b.wear(kit.shape(e.def.char, look, e.back)); }, wait = kit.clothes?.(look); if (wait) wait.then(put, () => {}); else put(); }
   // It is on him, or in his bag. The wool settles, some dust comes out of it.
   puts(t) { const { hero, stage } = this.ctx, on = t.kind === 'wear' && this.on(t); if (!take(this.run, t)) return; stage.fx.dust({ x: hero.x, y: on === 'legs' ? 0.3 : 0.9, z: hero.z + 0.15 }, 0.28, 3); if (t.kind === 'weapon' || on) hero.body.shrug?.(on ? 1 : 0.6); }
   // Behind a stone, under a plank.
