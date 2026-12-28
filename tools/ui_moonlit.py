@@ -24,7 +24,7 @@ ss=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 # the window: what is glass, what is stone
 hole=poly((338,640),(338,200),(360,150),(405,120),(450,150),(474,220),(474,560),(400,640),r=2)*(1-her)
 g=np.asarray(im,np.float32)/255;glass=hole*ss(.40,.62,g)
-mx,my=431,322;d=np.hypot(xx-mx,yy-my);n=np.random.default_rng(11).random((H_,W_)).astype(np.float32);n1=blur(n,6);n2=blur(n,2);seas=ss(.0,1.2,(n1-.5)/n1.std()*.55+(n2-.5)/n2.std()*.2+.35);moon=ss(35,33,d)*(.78-.42*seas)
+mx,my=437,408;d=np.hypot(xx-mx,yy-my);n=np.random.default_rng(11).random((H_,W_)).astype(np.float32);n1=blur(n,6);n2=blur(n,2);seas=ss(.0,1.2,(n1-.5)/n1.std()*.55+(n2-.5)/n2.std()*.2+.35);moon=ss(35,33,d)*(.78-.42*seas)
 sky=.020+.10*np.exp(-d/60)+.055*np.exp(-d/200);sky=np.maximum(sky,moon*.95)
 # what light falls where. It comes from the glass, down and to the right, towards us
 reveal=poly((470,150),(560,150),(560,400),(520,640),(470,640),r=16)
@@ -39,10 +39,11 @@ bg=bg*(1-glass)+sky*glass
 # her: the moon is behind her left shoulder; the iron keeps its lights, and an edge of it burns
 side=np.clip(1.15-(xx-380)/520,.30,1.1)
 m=blur(her,3);gx=np.gradient(blur(her,5),axis=1);gy=np.gradient(blur(her,5),axis=0);rim=np.clip(gx*.85+gy*.55,0,1);rim=np.clip(rim*16,0,1)*ss(1900,300,yy)*np.clip(1.25-(xx-300)/600,0,1)
-face=spot(565,490,95,140);fig=L**1.05*(.98*side+.16+1.25*face)*(1-.45*ss(1250,1900,yy))+rim*(.05+.9*L**.6)*.55
+face=spot(565,490,95,140);keen=np.clip(blur(her,8)*2-1,0,1)*ss(.23,.44,g-.35*blur(g,26))*np.clip(1.35-(xx-300)/900,.5,1)*(1-.35*ss(1300,1900,yy))      # where the iron looks at the moon: as white as paper, and dark right beside it
+fig=L**1.22*(.90*side+.10+1.05*face)+keen*(.16+1.9*L**.55)*.80;fig+=.22*blur(keen*np.clip(fig,0,1),12)*(1-.45*ss(1250,1900,yy))+rim*(.05+.9*L**.6)*.55
 blade=poly((312,1140),(338,1152),(140,1534),(134,1530),r=1)*ss(.3,.7,her)
 hilt=poly((265,1100),(375,1155),(365,1180),(262,1122),r=2)
-fig=fig*(1-blade)+blade*np.clip(L*1.25,0,1);fig*=1+.8*hilt
+fig=fig*(1-blade)+blade*np.clip(.42+L*1.3,0,1);fig*=1+.8*hilt
 out=bg*(1-her)+fig*her
 halo=blur(glass*sky,60)*.62+blur(glass*sky,16)*.16
 out=np.clip(out+halo*(1-.75*her)*(1-black),0,1)
