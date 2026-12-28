@@ -2,6 +2,8 @@ import { Word } from './word.js';
 import { profile as mine } from '../game/profile.js';
 import { ASH } from './press.js';
 import { dayOf, whoOf } from '../data/daily.js';
+import { PAGES } from '../data/book.js';
+import { homeAt } from '../data/homes.js';
 import { binds } from './book.js';
 import { daily } from './daily.js';
 import { Vapour } from './vapour.js';
@@ -22,18 +24,17 @@ const GLINT = [2.6, 6.5, 2.5];                                               // 
 const MUSIC = { file: 'title.mp3', fade: 3, rest: 8, goes: 1.4, pad: 'pad_title' };                   // its music: seconds it takes to come, seconds from its end to its beginning (with the last ones, where hardly anything rings any more, that makes ten), seconds it takes to go when a life begins, and what holds meanwhile
 const REST = 0.26;                                                            // what she gives off when nothing happens
 
-// Who is there. ?home=noble: the noble assassin at night, to look at her (moonlit.js). Nobody else sees her yet.
-const LADY = { load: (air, base) => air.load(base), draw: (air, s) => air.lady(s), leave: (air) => air.leave() };
-const other = typeof location !== 'undefined' && new URLSearchParams(location.search).get('home') === 'noble' ? noble : null;
-const shown = () => other || LADY;
+// Who is there: src/data/homes.js says it. ?home=noble: that one, whatever has been written.
+const WHO = { dame: { load: (air, base) => air.load(base), draw: (air, s) => air.lady(s), leave: (air) => air.leave() }, noble };
+const asked = typeof location !== 'undefined' && new URLSearchParams(location.search).get('home'), shown = (ui) => (Object.hasOwn(WHO, asked) ? WHO[asked] : WHO[homeAt((ui.profile || mine).written() / PAGES)]);
 
 // All that she needs, before anybody looks at her. A promise.
-export const readies = async (ui) => { const air = (ui.vapour ||= new Vapour()); await Promise.all([ui.letters, shown().load(air, ui.base)]); await air.wood; };
+export const readies = async (ui) => { const air = (ui.vapour ||= new Vapour()); await Promise.all([ui.letters, shown(ui).load(air, ui.base)]); await air.wood; };
 
 export async function title(ui, { ready = null, kept: life = null } = {}) {
   const { clock, texts, ease } = ui, el = ui.open('title', 'black'), air = (ui.vapour ||= new Vapour()).fit(ui.vw, ui.vh), who = () => ui.profile || mine;
   let kept = !ready, here = -1, t = 0, acc = 0, dark = 1; if (ready) Promise.resolve(ready).catch(() => {}).then(() => { kept = true; });
-  el.append(air.canvas); air.canvas.style.opacity = 0; const her = shown(), pic = her.load(air, ui.base).then((ok) => { if (ok) here = 0; });
+  el.append(air.canvas); air.canvas.style.opacity = 0; const her = shown(ui), pic = her.load(air, ui.base).then((ok) => { if (ok) here = 0; });
   await ui.letters; if (ui.screen !== el) return;
 
   // A browser says nothing before it is touched. With a piece of music to play, that touch is asked for in the dark, and she comes with the music.
