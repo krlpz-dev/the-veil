@@ -26,6 +26,16 @@ void main() {
   vec2 r = vec2(dot(m, vec2(FALLS.y, -FALLS.x)), dot(m, FALLS)); float bars = 1. - .45 * BARS + .45 * BARS * smoothstep(.25, .75, .5 + .5 * sin(r.x / (.030 + max(r.y, 0.) * .20) * 3.1)), beam = smoothstep(.0, .10, r.y) * smoothstep(.80, .10, r.y) * smoothstep(.070 + r.y * .24, .010 + r.y * .10, abs(r.x));
   v += beam * bars * lit * (.10 + .14 * mass(q * .9 + vec2(-t * .010, t * .006))) * (1. - .70 * part.r) + exp(-R * 15.) * .10 * lit;
   if (HAZE > 0.) v += HAZE * (1. - part.r) * lit * smoothstep(.20, .75, mass(q * vec2(.8, 1.1) + vec2(-t * .007, t * .005))) * (.35 + 1.1 * exp(-R * 1.6)) * smoothstep(0., .12, p.y / uSize.y);
+  // A great black fire behind him, in two rows, and the pale air it stands against. Higher on both sides of him than over his head
+  if (FIRE > 0.) {
+    float back = 1. - part.r, x = q.x - .015, tall = .43 + .16 * smoothstep(.05, .22, abs(x)) - .10 * smoothstep(.24, .60, abs(x)), up = (.66 - q.y) / tall;
+    v += back * lit * (.01 + .21 * smoothstep(1.55, .7, up)) * (.45 + .80 * mist(q * vec2(.9, .7) + vec2(.3, t * .02)));
+    for (int i = 0; i < 2; i++) {
+      float I = float(i); vec2 g = vec2(q.x * (2.1 + .9 * I) + .37 * I, q.y * .60 + t * (.075 + .045 * I)); g += turn(vec2(q.x * 1.5 + .4 * I, q.y * 1.0 + t * .07)) * .060;
+      float n = mist(g) * .62 + mist(g * 2.3 + .2) * .38, f = (n - mix(.16, .74, up * (1.05 + .25 * I))) * 2.2, body = smoothstep(0., .10, f);
+      v = mix(v, .13 - .12 * I, body * back * (.80 + .20 * I)); v += exp(-abs(f) * 16.) * back * lit * (.16 + .24 * I) * smoothstep(1.35, .8, up);
+    }
+  }
   // her blade: a light runs along it, from her hand to its point, and stays there for an instant
   vec2 b = TIP - HILT, h = u - HILT; b.x *= uWide; h.x *= uWide; float along = dot(h, b) / dot(b, b), run = mod(t + 2.2, GLINT) / RUNS, at = along - (run * 1.25 - .12); float spark = exp(-at * at * 150.) * step(run, 1.1);
   v += part.g * lit * (.10 + .8 * spark);
@@ -47,17 +57,26 @@ void main() {
   float top = clamp((a - mass(q * vec2(.62, 1.25) + vec2(-t * .013, t * .004 - .035))) * 2.2 + .5, 0., 1.);
   v = mix(v, .05 + .95 * a2 * a2 * (.35 + moonlit), back * .60 * (1. - .90 * part.g)); v = mix(v, .06 + min(.46, (.10 + 1.25 * a * top) * (.42 + .80 * moonlit)), front * .90 * (1. - .75 * part.g)); v += aura * .55 * front;
   float down = p.y / uSize.y; v *= (1. - .45 * smoothstep(.88, 1., down)) * mix(1., mix(.34, .12, FIRE * smoothstep(.02, .14, q.x)), smoothstep(.035, .06, down) * smoothstep(.158, .125, down) * step(uSize.x, uSize.y) * (1. - .45 * part.g * (1. - FIRE)));
-  if (FIRE > 0. && uSize.x > uSize.y) v *= 1. - .85 * smoothstep(.05, .09, down) * smoothstep(.27, .22, down) * smoothstep(.22, .17, abs(p.x / uSize.x - .5));      // the name of the game has the dark for itself
+  if (FIRE > 0. && uSize.x > uSize.y) v *= 1. - .85 * smoothstep(.0, .10, down) * smoothstep(.30, .20, down) * smoothstep(.34, .12, abs(p.x / uSize.x - .5));      // the name of the game has the dark for itself
   if (uSize.x > uSize.y) v *= 1. - .55 * smoothstep(.52, .72, down);
   // and nearer than all the rest, at the foot of the screen, a slow smoke that turns on itself and rises. It has one light, from up there on the left
   vec2 z = q * vec2(.50, .86); z += turn(z * .50 + vec2(t * .005, -t * .008)) * .30 + turn(z * 1.15 + vec2(-t * .010, .4 - t * .013)) * .11; z += vec2(-t * .006, t * .015);
   float n = mass(z), relief = clamp((n - mass(z + vec2(-.030, -.045))) * 2.6 + .42, 0., 1.), thick = smoothstep(.34, .70, n + (down - .90) * 1.5) * smoothstep(.62, .84, down);
   v = mix(v, .03 + .80 * relief * relief * (.50 + .60 * n) * lit, thick * .88 * (1. - .6 * part.g)); v += aura * .35 * thick;
   v *= 1. - .28 * smoothstep(.62, .70, down) * smoothstep(.46, .20, abs(p.x / uSize.x - .5)) * step(uSize.x, uSize.y) * (1. - part.g);      // and so have the words, but the steel keeps its light
+  // The smoke of a black fire is black: a bank of it lies in front of him, and that is where the words are. The moon is on its back only
+  if (FIRE > 0. && uSize.x < uSize.y) {
+    float n2 = mass(q * vec2(.75, 1.3) + vec2(t * .012, t * .010)), d2 = down - .640 + (n2 - .5) * .16, in2 = smoothstep(.0, .075, d2) * smoothstep(1.02, .90, down + (n2 - .5) * .10) * mix(.72, 1., smoothstep(.50, .30, abs(p.x / uSize.x - .5)));
+    v = mix(v, .035 + .10 * n2 * n2, in2 * .93); v += exp(-pow((d2 - .012) / .016, 2.)) * .20 * lit * smoothstep(.35, .7, n2);
+  }
   // dust in the air: most of it where the moon goes through, some of it everywhere, and a few large flakes close to whoever looks
   for (int j = 0; j < 5; j++) {
     float J = float(j), s = j < 2 ? 26. + 12. * J : j < 4 ? 22. + 13. * J : 96., y = J * 7.; vec2 e = p + vec2(sin(t * .2 + y) * 6. - t * (1.5 + J), t * (1.4 + 1.1 * J)), id = floor(e / s), f = e - id * s - (vec2(dice(id + y), dice(id + y + 31.)) * .8 + .1) * s;
     float size = j == 4 ? 1. : .5, there = j < 2 ? beam * 1.1 : .26 + .5 * exp(-R * 3.) + aura * 1.2; if (max(abs(f.x), abs(f.y)) < size) v += there * lit * .9 * smoothstep(.1, .9, sin(t * (.25 + dice(id) * .4) + dice(id + 5.) * 40.)) * (1. - .7 * part.r * step(float(j), 3.5));
+  }
+  if (FIRE > 0.) for (int j = 0; j < 3; j++) {
+    float J = float(j), s = 34. + 15. * J, y = 50. + J * 9.; vec2 e = p + vec2(sin(t * .7 + p.y * .03 + y) * 5., t * (9. + 6. * J)), id = floor(e / s), f = e - id * s - (vec2(dice(id + y), dice(id + y + 31.)) * .8 + .1) * s;
+    if (max(abs(f.x), abs(f.y)) < (j == 2 ? 1. : .5)) v += lit * step(.45, dice(id + 3.)) * smoothstep(.0, .8, sin(t * (1. + dice(id)) + dice(id + 5.) * 40.)) * smoothstep(.72, .55, q.y) * (1. - .85 * part.r);
   }
   // he goes: the smoke rises over her, then the moon takes everything
   float up = smoothstep(0., 1., gone); if (up > 0.) v = mix(v, .16 + .5 * light * a, smoothstep(0., .30, q.y - 1.05 + up * 1.35 + (a - .5) * .5) * up);

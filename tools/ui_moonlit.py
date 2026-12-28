@@ -1,6 +1,6 @@
 # Who takes the place of the Lady on the first screen (src/ui/moonlit.js).
 # The noble assassin: the painting of her on the steps was made in the light of the day, and here it is lit again for the night. The moon is behind the window at her back, there is nothing at the top of the steps, and only the edges of her iron are lit.
-#   python3 tools/ui_moonlit.py <sources-jeu> public/assets/ui      reads survivantes/postures/assassine.png, accueil/jeune-mort-2.png, and their shapes, white on black: accueil/noble_shape.png, accueil/jeune_mort_shape.png
+#   python3 tools/ui_moonlit.py <sources-jeu> public/assets/ui      reads survivantes/postures/assassine.png, accueil/jeune-mort-3.png, and their shapes, white on black: accueil/noble_shape.png, accueil/jeune_mort_shape.png
 # Everything is measured in the painting, 1125 wide and 2000 high.
 import sys, numpy as np
 from PIL import Image, ImageDraw
@@ -74,7 +74,7 @@ veil=np.maximum(veil,.55*np.clip(blur(it,20)*2,0,1)*(1-her))
 Image.fromarray((np.stack([her,blade,veil],2)*255).astype('uint8')).resize((450,800),3).save(f'{OUT}/title_noble_map.webp',quality=88,method=6)
 
 # ---- the dead guard: a young man the Void keeps on his feet. The painting has its night already. What it needs is the moon: a face as pale as paper, eyes with a light in them, the torn edges of his iron white on the side of the light, and nothing left of the wall behind him
-im=Image.open(f'{SRC}/accueil/jeune-mort-2.png').convert('L').resize((W_,H_),3);g=np.asarray(im,np.float32)/255;L=g**2.2
+im=Image.open(f'{SRC}/accueil/jeune-mort-3.png').convert('L').resize((W_,H_),3);g=np.asarray(im,np.float32)/255;L=g**2.2
 him=np.asarray(Image.open(f'{SRC}/accueil/jeune_mort_shape.png').convert('L').resize((W_,H_),3),np.float32)/255
 blade=poly((820,-4),(890,-4),(812,640),(735,1268),(642,1256),(722,690),r=1);him=np.maximum(him,blade)
 side=np.clip(1.30-xx/W_*.80,.45,1.15);face=poly((470,600),(530,545),(660,545),(722,620),(716,760),(690,930),(600,985),(520,940),(455,810),r=14)*(1-blade)
