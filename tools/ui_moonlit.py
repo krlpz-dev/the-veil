@@ -4,6 +4,7 @@
 import sys, numpy as np
 from PIL import Image, ImageDraw
 SRC, OUT = sys.argv[1:3]
+LURK = 1.0                                                                    # how much one sees of what stands in the dark
 W_,H_=1125,2000
 im=Image.open(f'{SRC}/survivantes/postures/assassine.png').convert('L').resize((W_,H_),3);L=(np.asarray(im,np.float32)/255)**2.2
 her=np.asarray(Image.open(f'{SRC}/accueil/noble_shape.png').resize((W_,H_),3),np.float32)/255
@@ -35,6 +36,24 @@ bg=L*(.045+1.0*reveal*spot(500,380,160,330)+.42*near+.62*pool*spot(600,1480,420,
 black=poly((735,330),(850,130),(1000,130),(1050,300),(1050,1000),(780,1000),(735,800),r=22);down=ss(1330,900,yy)*ss(640,800,xx)*(1-ss(1040,1130,xx)*.6)
 bg*=(1-black)*(1-.97*down)
 bg*=1-.75*ss(300,60,yy)*(1-near)
+# something stands up there in the dark, bent under its own back, its head hanging in front of it on too long a neck, its arms down to the steps. It has no face and no eyes. One guesses the edge of it, no more than that
+def limb(*pts):                                                              # x, y, how thick: a tapered line through them
+    m=np.zeros((H_,W_),np.float32)
+    for (x0,y0,r0),(x1,y1,r1) in zip(pts,pts[1:]):
+        dx,dy=x1-x0,y1-y0;k=np.clip(((xx-x0)*dx+(yy-y0)*dy)/(dx*dx+dy*dy),0,1);m=np.maximum(m,1-np.hypot(xx-x0-k*dx,yy-y0-k*dy)/(r0+(r1-r0)*k))
+    return m
+grain=np.random.default_rng(9).random((H_,W_)).astype(np.float32);rough=lambda r:(lambda b:(b-b.mean())/b.std())(blur(grain,r))
+ox,oy=890+(xx-856)/.76+rough(16)*3.2+rough(6)*1.1,880-(880-yy)/.86+rough(19)*3.2;xs,ys=xx,yy;xx,yy=ox,oy
+parts=[limb((884,452,58),(918,430,82),(938,520,62),(905,640,38),(892,760,44)),limb((880,392,44),(925,372,50)),                      # its back, and what has grown on it
+    limb((900,344,13),(902,350,13)),limb((866,362,13),(870,370,14)),limb((845,394,11),(850,402,13)),                               # its spine comes through
+    limb((880,440,36),(838,462,20),(802,446,17)),limb((800,430,29),(782,452,26),(764,482,13)),limb((796,466,17),(786,506,10),(772,532,6)),          # neck, skull, a jaw that hangs open beside its place
+    limb((880,500,28),(836,610,17),(846,712,13),(822,822,10)),limb((822,822,9),(806,872,4),(800,905,2)),limb((824,822,8),(828,884,4),(822,918,2)),limb((828,818,7),(846,868,3),(846,900,2)),
+    limb((948,470,34),(985,610,19),(958,760,14),(966,850,10)),limb((892,740,34),(872,850,18),(884,960,13)),limb((905,740,32),(930,860,17),(918,960,13))]
+xx,yy=xs,ys;up=np.zeros((H_,W_),np.float32)
+for a in parts:up=np.maximum(up,np.sqrt(np.clip(1-(1-np.clip(a,0,1))**2,0,1))*np.clip(a.max(),0,1)*(.5+.5*(a>0)))
+it=blur((np.maximum.reduce(parts)>0).astype(np.float32),2);up=blur(up,4)+.05*rough(5)*it
+nx,ny=np.gradient(up,axis=1),np.gradient(up,axis=0);lamp=np.clip((nx*.80+ny*.60)*17,0,1)**1.3*it;ribs=.75+.25*np.sin(yy*.21+xx*.05)*spot(890,560,70,110)
+bg+=LURK*(lamp*ribs*.040+it*.0006)*ss(900,520,yy)*(1-her)
 bg=bg*(1-glass)+sky*glass
 # her: the moon is behind her left shoulder; the iron keeps its lights, and an edge of it burns
 side=np.clip(1.15-(xx-380)/520,.30,1.1)
@@ -48,5 +67,5 @@ out=bg*(1-her)+fig*her
 halo=blur(glass*sky,60)*.62+blur(glass*sky,16)*.16
 out=np.clip(out+halo*(1-.75*her)*(1-black),0,1)
 a=(out**(1/2.2)*255).astype('uint8');Image.fromarray(a).resize((900,1600),3).convert('RGB').save(f'{OUT}/title_noble.webp',quality=88,method=6)
-veil=np.clip(poly((620,640),(760,600),(830,830),(830,1300),(1110,1310),(1000,1560),(700,1450),(690,1100),(640,900),r=40)+poly((370,1050),(420,1050),(470,1440),(370,1400),r=20),0,1)*ss(.2,.8,blur(her,10))
+veil=np.clip(poly((620,640),(760,600),(830,830),(830,1300),(1110,1310),(1000,1560),(700,1450),(690,1100),(640,900),r=40)+poly((370,1050),(420,1050),(470,1440),(370,1400),r=20),0,1)*ss(.2,.8,blur(her,10));veil=np.maximum(veil,.55*np.clip(blur(it,20)*2,0,1)*(1-her))
 Image.fromarray((np.stack([her,blade,veil],2)*255).astype('uint8')).resize((450,800),3).save(f'{OUT}/title_noble_map.webp',quality=88,method=6)
