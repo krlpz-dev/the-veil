@@ -29,8 +29,8 @@ test('the gauge wants a word every thirty points, and never more of them than he
 });
 
 test('light is earned on the way, lost in part by whoever falls, and never by whoever holds it', () => {
-  assert.equal(carried(1, []), 0); assert.equal(carried(11, ['chevalier']), 30); assert.equal(carried(11, ['chevalier'], ['nuit']), 42); assert.equal(kept(60, []), 30); assert.equal(kept(60, ['chevalier']), 42); assert.equal(kept(60, ['chevalier'], true), 60); assert.equal(kept(0, []), 1);
-  const g = game(), { profile } = g.ctx; profile.add('glow', 60); g.run.becomes('soldat', [], ['main', 'noir']); assert.equal(held(profile), 40); assert.equal(profile.top('gauge'), 20); assert.ok(profile.knows('graces.main')); g.run.node = { ...g.run.node, place: 11 }; assert.equal(g.run.graces.closes(), 8); assert.equal(g.run.graces.closes(), 0, 'only once'); assert.equal(held(profile), 48);
+  assert.equal(carried(1, []), 0); assert.equal(carried(11, ['chevalier']), 34); assert.equal(carried(11, ['chevalier'], ['nuit']), 48); assert.equal(kept(60, []), 30); assert.equal(kept(60, ['chevalier']), 42); assert.equal(kept(60, ['chevalier'], true), 60); assert.equal(kept(0, []), 1);
+  const g = game(), { profile } = g.ctx; profile.add('glow', 60); g.run.becomes('soldat', [], ['main', 'noir']); assert.equal(held(profile), 40); assert.equal(profile.top('gauge'), 20); assert.ok(profile.knows('graces.main')); g.run.node = { ...g.run.node, place: 11 }; assert.equal(g.run.graces.closes(), 9); assert.equal(g.run.graces.closes(), 0, 'only once'); assert.equal(held(profile), 49);
   const poor = game(); poor.ctx.profile.add('glow', 5); poor.run.becomes('soldat', [], ['main']); assert.deepEqual(poor.run.graces.had, []); assert.equal(held(poor.ctx.profile), 5);
 });
 

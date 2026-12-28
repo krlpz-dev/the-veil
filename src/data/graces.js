@@ -39,7 +39,7 @@ export const left = (oaths, ids) => oaths.filter((id) => !ids.some((g) => GRACES
 export const roof = (oaths, ids) => { const l = left(oaths, ids); return l.length ? Math.min(MOST, weighs(l) * STEP + STEP - 10) : EARLY; };
 
 // The light he brings back. each: for a place he has gone through. BOSS: for each of those who wait on the way. KEEPS: how much of it is left when he falls, by how many of them he has laid down.
-export const EACH = 1.5, BOSS = { chevalier: 15, noble: 30, gardienne: 60 }, KEEPS = [0.5, 0.7, 0.9, 1];
+export const EACH = 1.7, BOSS = { chevalier: 17, noble: 34, gardienne: 68 }, KEEPS = [0.5, 0.7, 0.9, 1];
 export const carried = (place, slain, sworn = []) => Math.round((EACH * Math.max(0, place - 1) + slain.reduce((s, k) => s + (BOSS[k] || 0), 0)) * faster(sworn));
 export const kept = (n, slain, won = false) => Math.max(1, Math.ceil(n * (won ? 1 : KEEPS[Math.min(KEEPS.length - 1, slain.length)])));
 // What she holds for him.
