@@ -48,6 +48,7 @@ import { Bell } from './bell.js';
 import { Brawl } from './brawl.js';
 import { Pack } from './pack.js';
 import { Digger } from './digger.js';
+import { mouth, tells } from './memory.js';
 import { Dungeon } from './donjon.js';
 import { Duel } from './duel.js';
 import { Views } from './views.js';
@@ -236,22 +237,24 @@ export class Run {
   // A place, from the plan to the ground under the feet.
   build(node, followers = []) {
     const { ctx, g } = this, { kit, stage, hero, director } = ctx;
-    if (node.precedent && !this.shared && kit.meta.inherited(ctx.meta) && bodies(ctx.meta).some((q) => q.n === node.precedent.n)) node = { ...node, precedent: undefined };          // this life has had its share (meta.js): he waits for the next one
-    const first = !this.door && (!this.back || this.back.door.first);
+    if (node.precedent && !node.again && !this.shared && kit.meta.inherited(ctx.meta) && bodies(ctx.meta).some((q) => q.n === node.precedent.n)) node = { ...node, precedent: undefined };          // this life has had its share (meta.js): he waits for the next one
+    const { again } = node, first = !this.door && (!this.back || this.back.door.first);
     if (!first) { const way = [node.seed ?? 0, this.salt || 0]; this.rng = makeRng(hash(this.seed, 77, ...way)); ctx.rng = makeRng(hash(this.seed, 78, ...way)); }          // whoever comes back to this place finds the same one
     this.door = { node: plain(node), followers: plain(node.rare ? [] : followers), theirs: theirs(this), his: his(this), first }; this.node = ctx.node = node; this.step = node.step; this.leaving = false; this.tally.moved();
     const b = ctx.build = kit.generateZone(this.casket.wants(node), this.world), net = ctx.net;
-    if (node.rare) { followers = []; if (!node.dungeon) this.keeps('place.' + node.rare); if (node.opens) this.keeps('first'); } else if (this.curse) { this.haunt(b); this.curse = null; }          // that place is an event by itself: what was after him waits for the next one
-    ctx.world = kit.makeWorld(b); ctx.flow = new kit.Flow(ctx.world);
+    if (node.rare) { followers = []; if (!node.dungeon) this.keeps('place.' + node.rare); if (node.opens) this.keeps('first'); } else if (this.curse && !again) { this.haunt(b); this.curse = null; }          // that place is an event by itself: what was after him waits for the next one
+    if (again) { b.spawns = again.spawns.map((s) => ({ ...s })); b.crowd = again.crowd; if (net) net.forced = again.crowd; }
+    ctx.world = kit.makeWorld(b); ctx.flow = new kit.Flow(ctx.world); const from = (this.from = again?.at ? mouth(ctx, b, again.at) : b.entry);
     kit.phys.clear?.();
     kit.phys.setWorld(ctx.world); net?.enter(b);
-    const at = net?.busy && b.kind !== 'depart' ? net.door(b.entry) : b.entry; hero.place(at.x, at.z, b.entry.yaw);
+    const at = net?.busy && b.kind !== 'depart' ? net.door(from) : from; hero.place(at.x, at.z, from.yaw);
     this.look(null); g.aim(hero.x, hero.z);                                    // whatever he was looking at has stayed behind
     stage.build(b); this.cover = covers(this);
     g.juice.lead(0, true);
-    ctx.relics.onZone(); ctx.growth.onZone(); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6; this.graces.enter(node.place > 1);
+    ctx.relics.onZone(); ctx.growth.onZone(!!again); ctx.magic.onZone(); ctx.mind.onZone(); hero.safe = 0.6; this.graces.enter(node.place > 1 && !again);
     this.marks.enter(b, node); this.fires.enter(); this.trader.enter(b, node); this.dealer.enter(b, node); this.meets.passes(b); this.meets.enter(b, node);
     director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.bell.enter(b); this.haul.enter(b); this.irons.enter(b); this.crown.enter(b); this.plateau.enter(b); this.tracks.enter(b); this.vigil.enter(b); this.cage.enter(b); this.duel.enter(b); this.brawl.enter(b); this.heap.enter(b); this.volley.enter(b); this.standard.enter(b); this.quests.enter(b); this.pack.enter(b); this.tree.enter(b); this.behind.enter(b); this.digger.enter(b); this.sleepers.enter(b); this.dungeon.enter(b); this.bridge.enter(b); this.winch.enter(b); this.above.enter(b); this.absent.enter(b); this.ring.enter(b); this.traps.enter(b); this.proud.enter(b); this.threshold.enter(b); this.echoes.enter(b); this.distant.enter(b); this.gloom.enter(b); this.trail.enter(b); this.ledge.enter(b); this.portcullis.enter(b); this.scribe.enter(b); this.gate.enter(b); this.hall.enter(b); this.lake.enter(b); this.casket.enter(b); this.tomb.enter(b); this.strokes.enter(b); this.tether.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.circle.enter(b); this.hound.enter(b); this.faithful.enter(b); this.leaves.enter(b, node);
+    if (again) tells(this, again);
     this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy || node.rare ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
     ctx.bus.emit('zone', { build: b, node }); net?.entered();
   }
@@ -264,7 +267,7 @@ export class Run {
   keeps(key) { if (!this.tried) this.g.remember(this.ctx.kit.meta.keeps, key); }
   walked() { if (!this.tried) this.g.remember(this.ctx.kit.meta.walks, !!this.meets.who && !!this.meets.at); }
   arrive() {
-    const { hero, build } = this.ctx, e = build.entry;
+    const { hero, build } = this.ctx, e = this.from;
     hero.auto = { x: e.x + Math.sin(e.yaw) * 1.3, z: e.z + Math.cos(e.yaw) * 1.3, speed: 1.7 };
     this.lines.enter(build);
     hero.dons(); this.preload();
@@ -299,7 +302,7 @@ export class Run {
   }
   // Who follows, what hunts, and the place behind this edge.
   onward(exit) {
-    const { kit, director } = this.ctx; this.hunt.follow(); const followers = director.followers || [], chased = followers.length > 0 || this.hunt.pack.length > 0, meant = kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level); if (exit.trail) return { followers: [], next: (this.dungeon.leads() ? this.dungeon : this.node.rare === 'dormeurs' ? this.sleepers : this.tracks).follows(meant), pack: this.hunt.pack, near: this.hunt.near };
+    const { kit, director } = this.ctx; this.hunt.follow(); const followers = director.followers || [], chased = followers.length > 0 || this.hunt.pack.length > 0, meant = kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level); if (exit.trail || this.node.up) return { followers: [], next: exit.trail ? this.dungeon.goes(meant, exit) : this.dungeon.leaves(), pack: this.hunt.pack, near: this.hunt.near };
     const next = this.ledge.after(this.quests.wants(this.meets.locks(meant)), chased); return { followers, next: next.rare ? next : this.lake.after(next, chased), pack: this.hunt.pack, near: this.hunt.near };
   }
   // sent: the same, already decided for all of them (src/net/net.js).
@@ -321,7 +324,7 @@ export class Run {
     yield* this.threshold.opens();
     this.state = 'place'; this.playing = true;
     this.co.run(this.clears());                                               // by itself, and first of all: whatever goes wrong when he arrives, he sees where he is
-    this.walked();
+    if (!to.again) this.walked();
     this.ambience();
     this.arrive();
   }

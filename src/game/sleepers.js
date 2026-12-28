@@ -14,7 +14,7 @@ export class Sleepers {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.clear(); }
   clear() { this.at = null; this.dull = new Map(); this.next = []; this.up = new Set(); this.foot = 0; this.breath = 1; this.t = 0; }
   dispose() { this.clear(); }
-  // Under the trapdoor. next: the place that was on his way.
+  // Under the trapdoor (donjon.js, goes). next: the place that was on his way.
   follows(next) { const { trader, meet, sign, precedent, knight, foe, watcher, locked, opens, ...q } = next, to = next.id.replace('*', ''); return { ...q, id: to + '*', biome: 'crypte', kind: 'silence', scene: 'dormeurs', rare: 'dormeurs', deep: 1, seed: hash(next.seed >>> 0, 1, 307), exits: [{ side: 'only', next: next.kind, to }], odd: 0, budget: 0 }; }
   enter(build) {
     this.clear(); const at = build.marks?.sleepers; if (!at) return; this.at = at; const { stage, audio } = this.ctx, { marks } = this.run, m = marks.add('chest', at.chest);

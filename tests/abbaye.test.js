@@ -28,7 +28,7 @@ test('the last cell: what was written, the key, and what comes out', () => {
   let o = there('malades', { kind: 'silence' }); answers(o, o.q.by.cell, 'register', 'leave'); assert.equal(o.q.facts.get('register'), 'read'); o.g.dispose(); o = there('portier'); kills(o.g); const { given } = answers(o, o.q.by.cell, 'porter', 'take'); assert.deepEqual(given, [KEY]); o.g.dispose();
   const seen = new Set(); for (let seed = 11; seed < 40 && seen.size < 2; seed++) {
     o = there('cellule', { kind: 'silence', seed, facts: { register: 'read' } }); const { g, q } = o, c = q.by.cell, { ill } = c.his; if (seen.has(ill)) { g.dispose(); continue; } seen.add(ill); assert.ok(!g.ctx.build.exits.some((e) => e.trail), 'nobody sees the way down'); g.ctx.things.accept(thing(KEY)); kills(g); answers(o, c, 'cell', 'open'); assert.equal(q.facts.get('cell'), 'open');
-    if (ill) { assert.ok(c.beast?.alive); c.beast.perish(0, 1, 1, 'test'); run(g, 1); assert.ok(g.run.marks.list.some((k) => k.who === 'cell' && k.kind === 'chest')); } else { assert.ok(g.ctx.build.exits.some((e) => e.trail)); assert.ok(g.run.dungeon.leads()); } g.dispose();
+    if (ill) { assert.ok(c.beast?.alive); c.beast.perish(0, 1, 1, 'test'); run(g, 1); assert.ok(g.run.marks.list.some((k) => k.who === 'cell' && k.kind === 'chest')); } else { assert.ok(g.ctx.build.exits.some((e) => e.trail)); assert.ok(g.ctx.build.marks.below); } g.dispose();
   }
   assert.equal(seen.size, 2);
 });
@@ -45,5 +45,7 @@ test('the tower: one chest, and the higher the better', () => {
   for (let deep = 1; deep <= FLOORS.length; deep++) {
     const o = there('clocher', { biome: 'crypte', kind: 'embuscade', more: { rare: 'donjon', deep, dungeon: { skin: 'clocher', size: 'tour', floors: 5, vault: false } } }), { g, q, m } = o, b = q.by.belfry; assert.equal(m.belfry.floor, deep); assert.ok(g.ctx.enemies.length, `${deep}`); assert.ok(!g.ctx.build.exits.some((e) => e.trail)); kills(g); run(g, 1.5); assert.equal(g.ctx.build.exits.some((e) => e.trail), deep < 5); assert.ok(b.chest); const l = b.chest.fill(); assert.ok(l.items.length); assert.ok(l.items.some((t) => rankOf(t) >= FLOORS[deep - 1].least), `${deep} ${l.items.map((t) => t.id + rankOf(t))}`); assert.ok(!g.ctx.build.exits.some((e) => e.trail)); assert.ok(g.ctx.build.exits.some((e) => e.back)); g.dispose();
   }
-  const { g } = there('tour'); assert.ok(g.run.dungeon.leads()); const n = g.run.dungeon.follows({ id: 'a1', kind: 'solitude', seed: 5, biome: 'abbaye' }); assert.equal(n.scene, 'clocher'); assert.equal(n.deep, 1); g.dispose();
+  const { g } = there('tour'); assert.ok(g.ctx.build.marks.below); const n = g.run.dungeon.follows({ id: 'a1', kind: 'solitude', seed: 5, biome: 'abbaye' }); assert.equal(n.scene, 'clocher'); assert.equal(n.deep, 1);
+  // whoever has had his chest is outside again, in front of the door, and it does not open any more
+  const { run: r, ctx } = g, home = r.node.id, goes = (side) => r.build(r.onward(ctx.build.exits.find((e) => e.side === side)).next); goes('trail'); goes('back'); assert.equal(r.node.id, home); goes('trail'); r.quests.by.belfry.takes(); goes('back'); assert.equal(r.node.id, home); assert.equal(ctx.build.scene, 'tour'); assert.ok(!ctx.build.exits.some((e) => e.trail)); g.dispose();
 });

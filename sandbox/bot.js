@@ -132,7 +132,7 @@ export class Bot {
 
   enter(build) {
     this.build = build; this.flow = new this.ctx.kit.Flow(this.ctx.world); this.open = this.ctx.world.solids.reduce((n, q) => n + (q.off ? 1 : 0), 0); this.stuck = 0; this.gone = new Set(); this.place = 0; this.lx = this.ctx.hero.x; this.lz = this.ctx.hero.z; this.near = new Map();
-    this.exit = build.exits.length ? this.r.pick(build.exits) : null; this.stay = 0;
+    const ways = build.exits.filter((e) => !e.trail || !this.ctx.run?.node?.again); this.exit = ways.length ? this.r.pick(ways) : null; this.stay = 0;
   }
   // Something on the ground is often against a wall: where can one stand next to it?
   beside(m) {

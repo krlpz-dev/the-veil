@@ -251,7 +251,7 @@ export class Growth {
   // Once in his life he falls and is taken for dead. Not in the last place.
   lies() { const t = this.stigma('gisant'), { hero, relics, bus, run } = this.ctx; if (!t || this.lay || run?.node?.end) return false; this.lay = true; hero.light = Math.min(relics.maxLight, t.left); hero.safe = 1.4; relics.around(4, 1.2); this.fades(t.lost); bus.emit('power', { hero, id: 'doll' }); return true; }
   saved() { const t = this.tier('doll'), { hero, relics, bus } = this.ctx; if (!t || this.dolls < 1) return false; this.dolls--; hero.light = Math.min(relics.maxLight, t.left); hero.safe = 1.4; relics.around(4, 1.2); bus.emit('power', { hero, id: 'doll' }); return true; }
-  onZone() { this.clean = true; this.prayed = false; if (Object.keys(this.stig).length) this.count(); this.dolls = 1; this.poison.length = 0; this.was = this.on = null; if (this.away > 0) this.found(); const t = this.tier('watch'); if (t) this.give(t.life); }
+  onZone(again = false) { this.clean = true; this.prayed = false; if (Object.keys(this.stig).length) this.count(); this.dolls = 1; this.poison.length = 0; this.was = this.on = null; if (this.away > 0) this.found(); const t = !again && this.tier('watch'); if (t) this.give(t.life); }
 
   // He goes through them when he steps aside, and what is in them goes on without him.
   rams() {

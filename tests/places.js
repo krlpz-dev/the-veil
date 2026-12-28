@@ -6,7 +6,7 @@ import { makeGame } from './harness.js';
 const DT = 1 / 60;
 const run = (g, s, each) => { for (let t = 0; t < s; t += DT) { if (each?.(t) === false) return t; g.ctx.hero.light = g.ctx.hero.maxLight || 3; g.frame(DT); } return s; };
 function there(scene, { kind = 'solitude', seed = 11, step = 5, biome = 'camp', meet, facts = {}, more = {} } = {}) {
-  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {} }, real: { generateZone: (n) => generateZone({ ...n, scene, kind, meet, place: 6, ...more }) } }), deeds = []; g.run.prepare({ seed, step, kind, biome, weapon: 'epee' }); g.run.rift.clear(); for (const [k, v] of Object.entries(facts)) g.run.quests.facts.set(k, v); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true;
+  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {} }, real: { generateZone: (n) => generateZone(n.deep ? n : { ...n, scene, kind, meet, place: 6, ...more }) } }), deeds = []; g.run.prepare({ seed, step, kind, biome, weapon: 'epee' }); g.run.rift.clear(); for (const [k, v] of Object.entries(facts)) g.run.quests.facts.set(k, v); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true;
   g.run.state = 'place'; g.run.playing = true; g.run.hunt.left = Infinity; g.ctx.hero.auto = null; g.god = true; g.ctx.bus.on('deed', (d) => deeds.push(d.of)); return { g, h: g.ctx.hero, q: g.run.quests, m: g.ctx.build.marks, deeds };
 }
 // He comes to the mark that has this name, and gives this answer when he is asked.

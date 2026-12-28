@@ -6,7 +6,9 @@ import { rankOf } from '../src/data/rank.js';
 import { generateZone, planRun } from '../src/world/generate.js';
 import { makeWorld } from '../src/world/collide.js';
 import { Flow } from '../src/world/flow.js';
-import { makeGame } from './harness.js';
+import { mouth } from '../src/game/memory.js';
+import { Shelf } from '../src/game/kept.js';
+import { cut, makeGame, parts } from './harness.js';
 
 const DT = 1 / 60, TWO = [{ side: 'left', next: 'feu', to: 'x' }, { side: 'right', next: 'silence', to: 'y' }];
 const walks = (z) => { const f = new Flow(makeWorld(z)); f.target(z.entry.x, z.entry.z, 1); return (p, r = 0.45) => { for (const k of [0, 0.5, 1]) for (let a = 0; a < 6.3; a += 0.4) if (f.dist(p.x + Math.cos(a) * r * k, p.z + Math.sin(a) * r * k) < 1e3) return true; return false; }; };
@@ -48,10 +50,47 @@ async function there(rare, seed = 5) {
 }
 const run = (g, s, each) => { for (let t = 0; t < s; t += DT) { if (each?.() === false) return; g.frame(DT); } };
 
-test('down the stairs of the ruins, floor after floor, and up again to the way he had left', async () => {
-  const g = await there('ruines_escalier'), { run: r } = g, down = () => g.ctx.build.exits.find((e) => e.trail), way = g.ctx.build.exits.find((e) => !e.trail), meant = r.onward(way).next; assert.ok(!meant.dungeon); g.ctx.build.marks.below = { skin: 'tombeau', size: 'grand', floors: 3, vault: false };
-  for (let deep = 1; deep <= 3; deep++) { const { next, followers } = r.onward(down()); assert.equal(next.deep, deep); assert.equal(next.scene, 'tombeau'); assert.equal(next.biome, 'crypte'); assert.deepEqual(followers, []); r.build(next); const back = r.onward(g.ctx.build.exits.find((e) => e.back)).next; assert.equal(back.id, meant.id); assert.ok(!back.dungeon && !back.deep); }
-  assert.ok(!down()); assert.equal(r.onward(g.ctx.build.exits.find((e) => e.side === 'only')).next.id, meant.id); assert.equal(g.ctx.build.marks.donjon.chests.length, 1); g.dispose?.();
+// What there is in a place, as far as he can tell.
+const down = (g) => g.ctx.build.exits.find((e) => e.trail), up = (g) => g.ctx.build.exits.find((e) => !e.trail), seen = (g) => JSON.stringify([g.ctx.build.props, g.ctx.build.solids, g.ctx.build.lanes, g.ctx.build.marks.caches, g.run.marks.list.map((m) => [m.kind, m.key, m.x, m.z])]), living = (g) => g.ctx.enemies.filter((e) => e.alive).map((e) => e.nid);
+const goes = (g, exit) => { const { next, followers } = g.run.onward(exit); assert.deepEqual(followers, []); g.run.build(JSON.parse(JSON.stringify(next)), followers); return next; };
+const settled = (g) => { goes(g, down(g)); goes(g, up(g)); return g; };          // the first place of a life is made otherwise than all the others: he has never gone down from there
+
+test('down the stairs of the ruins, floor after floor, and from each of them back to the stairs, on the same way', async () => {
+  const g = settled(await there('ruines_escalier')), { run: r, ctx } = g, way = up(g), meant = r.onward(way).next, was = seen(g), here = { ...r.node }; assert.ok(!meant.dungeon); ctx.build.marks.below = { skin: 'tombeau', size: 'grand', floors: 3, vault: false };
+  for (let far = 1; far <= 3; far++) for (const side of far < 3 ? ['back'] : ['back', 'only']) {
+    const hole = down(g); for (let deep = 1; deep <= far; deep++) { ctx.build.marks.below &&= { skin: 'tombeau', size: 'grand', floors: 3, vault: false }; const next = goes(g, down(g)); assert.equal(next.deep, deep); assert.equal(next.scene, 'tombeau'); assert.equal(next.biome, 'crypte'); assert.equal(r.step, here.step); } if (far === 3) assert.ok(!down(g)); assert.equal(ctx.build.marks.donjon.chests.length, far === 3 ? 1 : 0);
+    const back = goes(g, ctx.build.exits.find((e) => e.side === side)); assert.equal(back.id, here.id); assert.equal(ctx.build.biome, 'ruines'); assert.equal(ctx.build.scene, 'escalier'); assert.equal(seen(g), was); assert.equal(r.step, here.step); assert.equal(r.onward(way).next.id, meant.id); assert.ok(!r.onward(way).next.again);
+    const d = Math.hypot(ctx.hero.x - hole.x, ctx.hero.z - hole.z); assert.ok(d > hole.r + 0.3 && d < hole.r + 2.2, `${d} metres from the stairs`);
+  }
+  g.dispose?.();
+});
+
+test('he finds the place as he had left it: the dead lie where they fell, the wounded are wounded, and nothing can be taken twice', async () => {
+  const g = settled(await there('foret_arrache', 12)), { run: r, ctx } = g, L = ctx.enemies.filter((e) => e.alive), [a, b] = L; assert.ok(L.length > 1); g.scorch(a, 99); run(g, 0.4); assert.ok(!a.alive); b.hp *= 0.5; const left = b.hp / b.more, alive = living(g), at = [a.x, a.z], coins = r.marks.list.filter((m) => m.key && !m.done && m.kind === 'stash'), cache = coins[0];
+  if (cache) r.marks.empties(cache.key); r.marks.empties('e ' + a.nid); r.marks.lay(77, up(g).x, up(g).z + 3, [{ id: 'epee', kind: 'weapon' }]); goes(g, down(g)); const foes = living(g), one = ctx.enemies[0], floor = seen(g); g.scorch(one, 99); run(g, 0.3); goes(g, up(g));
+  assert.deepEqual(living(g), alive); const [c, d] = [a, b].map((e) => ctx.enemies.find((q) => q.nid === e.nid)); assert.ok(!c.alive && Math.hypot(c.x - at[0], c.z - at[1]) < 0.1); assert.ok(Math.abs(d.hp / d.more - left) < 0.02); assert.ok(!r.marks.reaches('e ' + a.nid)); if (cache) assert.ok(r.marks.list.find((m) => m.key === cache.key).done); assert.equal(r.marks.list.find((m) => m.uid === 77)?.items[0].id, 'epee');
+  goes(g, down(g)); assert.equal(seen(g), floor); assert.deepEqual(living(g), foes.filter((n) => n !== one.nid)); goes(g, up(g)); assert.deepEqual(living(g), alive); assert.equal(r.marks.list.filter((m) => m.uid === 77).length, 1); g.dispose?.();
+});
+
+test('the chest at the end is opened once, however often he goes down', async () => {
+  const g = await there('dormeurs'), { run: r, ctx } = g; if (ctx.build.marks.below) assert.fail('it has its own cellar'); goes(g, down(g)); assert.equal(ctx.build.scene, 'dormeurs'); assert.equal(r.node.deep, 1); goes(g, up(g)); assert.equal(ctx.build.biome, 'village'); g.dispose?.();
+  const h = await there('ruines_escalier'); h.ctx.build.marks.below = { skin: 'tombeau', size: 'petit', floors: 1, vault: false }; goes(h, down(h)); const m = h.run.marks.list.find((q) => q.who === 'donjon'); h.run.marks.fills(m); m.items = m.items.slice(1); m.coins = 0; h.run.marks.empties(m.uid, m); goes(h, up(h)); h.ctx.build.marks.below = { skin: 'tombeau', size: 'petit', floors: 1, vault: false }; goes(h, down(h));
+  const n = h.run.marks.list.find((q) => q.who === 'donjon'); assert.ok(n.open); assert.deepEqual(n.items.map((t) => t.id), m.items.map((t) => t.id)); h.run.marks.empties(n.uid); goes(h, up(h)); goes(h, down(h)); assert.ok(h.run.marks.list.find((q) => q.who === 'donjon').done); h.dispose?.();
+});
+
+test('cut off under the ground and back again, he still comes out where he had gone in', async () => {
+  const m = new Map(), shelf = new Shelf('', { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }), a = await there('foret_arrache', 12), foe = a.ctx.enemies[0]; a.run.shelf = shelf; a.god = true; a.scorch(foe, 99); run(a, 0.3); const top = a.run.node.id;
+  a.run.leave(down(a)); run(a, 14, () => !(a.run.playing && a.run.node.deep === 1)); assert.equal(a.run.node.deep, 1); const k = cut(a, shelf); assert.ok(JSON.stringify(k).length < 90000, `${JSON.stringify(k).length}`); a.dispose?.();
+  const b = makeGame({ meta: { v: 1, runs: 9, deaths: 5 }, real: { generateZone } }); b.run.prepare({ seed: 7 }); b.run.shelf = shelf; b.run.comesBack(k); for (let i = 0; i < 20; i++) { await null; b.frame(DT); } b.god = true; assert.equal(b.run.node.deep, 1);
+  b.run.leave(up(b)); run(b, 14, () => !(b.run.playing && b.run.node.id === top)); const e = down(b), { hero } = b.ctx; assert.equal(b.run.node.id, top); assert.equal(b.ctx.build.scene, 'arrache'); assert.ok(!b.ctx.enemies.find((q) => q.nid === foe.nid).alive); run(b, 2); assert.equal(b.run.node.id, top); assert.ok(Math.hypot(hero.x - e.x, hero.z - e.z) > e.r); b.dispose?.();
+});
+
+test('wherever there is a way down he comes out in front of it, on his feet, and not in it', async () => {
+  const bad = []; for (const biome in DOORS) for (const kind of ['solitude', 'meute']) for (let s = 1; s <= 3; s++) {
+    const z = generateZone({ biome, kind, seed: s * 7919, step: 4, place: 5, below: { skin: DOORS[biome][s % DOORS[biome].length][1], size: 'petit', floors: 1, vault: false }, exits: TWO.slice(0, 1) }), e = z.exits.find((q) => q.trail); if (!e) continue; const world = makeWorld(z), p = mouth({ kit: parts, world, flow: new Flow(world) }, z, [e.x, e.z, e.r]), d = Math.hypot(p.x - e.x, p.z - e.z);
+    if (p === z.entry) bad.push(`${biome} ${kind} ${s}: nowhere`); else if (d < e.r + 0.3 || d > e.r + 2.1) bad.push(`${biome} ${kind} ${s}: ${d}`);
+  }
+  assert.deepEqual(bad, []);
 });
 
 test('the chest at the end: more in it the deeper it is, and something that a master has made', async () => {

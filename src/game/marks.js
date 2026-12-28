@@ -182,7 +182,7 @@ export class Marks {
   // hands: ours. held: name -> the seat of whoever has his in it. out: what has been taken, for what is not there yet on this phone.
   reaches(k) { const { net } = this.ctx; if (!k || !net?.busy) return !k || !this.out.has(k); if (this.held.has(k) || this.out.has(k)) return false; this.hands.add(k); net.say('hand', { i: k }); return true; }
   has(k) { return !k || !this.ctx.net?.busy || this.hands.has(k); }
-  empties(k, m = null) { const { net } = this.ctx, left = m && { l: m.items.map(plain), c: m.coins || 0 }; if (!k || !this.run.shared) return; this.hands.delete(k); if (!left?.l.length && !left?.c) this.out.set(k, null); this.told.set(k, left); if (net?.busy) net.say('took', { i: k, ...left }); }
+  empties(k, m = null) { const { net } = this.ctx, left = m && { l: m.items.map(plain), c: m.coins || 0 }; if (!k) return; this.told.set(k, left); if (!this.run.shared) return; this.hands.delete(k); if (!left?.l.length && !left?.c) this.out.set(k, null); if (net?.busy) net.say('took', { i: k, ...left }); }
   lets(k) { if (this.hands.delete(k)) this.ctx.net?.say('free', { i: k }); }
   // The others.
   hand(k, seat) { if (this.hands.has(k)) { if (seat > this.ctx.net.seat) return; this.hands.delete(k); } this.held.set(k, seat); }

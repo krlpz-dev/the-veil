@@ -23,6 +23,7 @@ export class Cell extends Errand {
     this.leaves(); const { marks = {} } = build; if (marks.register && this.facts.get('register') !== 'read') this.put('register', marks.register, { high: 1 }); if (marks.porter && !this.ctx.things.has(KEY)) this.put('porter', marks.porter, { high: 0.4 });
     if (!marks.cell) return; this.at = marks.cell; this.put('cell', marks.cell, { high: 1.3, reach: 1.1 }); this.passage = marks.passage || null;
     const i = build.exits.findIndex((e) => e.trail); if (i >= 0) [this.way] = build.exits.splice(i, 1);                       // nobody sees it before he has been shown it
+    if (this.run.node?.again && this.facts.get('cell') === 'open') { this.told({ s: 'key' }); this.run.marks.list.find((q) => q.by === this && q.who === 'cell').done = true; if (!this.his.ill) this.opens(); }
   }
   *touched(m) {
     const T = QUEST[m.who], { his } = this;

@@ -38,6 +38,7 @@ test('a foot on one of the dead is heard too', async () => {
   const o = await there(7), { g, h, s, at } = o, e = o.all[3], near = [...at.lying].sort((a, b) => Math.hypot(a[0] - e.body.pos[0], a[1] - e.body.pos[2]) - Math.hypot(b[0] - e.body.pos[0], b[1] - e.body.pos[2]))[1]; h.place(near[0], near[1], 0); assert.ok(s.under(h)); run(g, 0.4); assert.equal(up(o), 0, 'he stands still'); run(g, 0.4, () => { h.speed = 0.6; h.vx = 0.6; h.x = near[0]; h.z = near[1]; }); assert.ok(up(o) >= 1 || s.next.length, 'he moves on it'); g.dispose?.();
 });
 
-test('down there, and back to the way he had left', async () => {
-  const o = await there(5, 'dormeurs'), { run: r, ctx } = o.g, x = ctx.build.exits.find((e) => e.trail), meant = r.onward(ctx.build.exits.find((e) => !e.trail && e.to === x.to)).next, n = r.onward(x).next; assert.equal(n.biome, 'crypte'); assert.equal(n.deep, 1); r.node = n; assert.equal(r.onward({ side: 'back', next: n.exits[0].next, to: n.exits[0].to, back: true }).next.id, meant.id); o.g.dispose?.();
+test('down there, and back to the house he had gone in by', async () => {
+  const o = await there(5, 'dormeurs'), { run: r, ctx } = o.g, home = r.node.id, x = ctx.build.exits.find((e) => e.trail), way = ctx.build.exits.find((e) => !e.trail && e.to === x.to), meant = r.onward(way).next, n = r.onward(x).next; assert.equal(n.biome, 'crypte'); assert.equal(n.deep, 1); r.build(n);
+  const back = r.onward(ctx.build.exits.find((e) => e.back)).next; assert.equal(back.id, home); r.build(back); assert.equal(ctx.build.scene, 'dormeurs'); assert.equal(ctx.build.biome, 'village'); assert.equal(r.onward(way).next.id, meant.id); o.g.dispose?.();
 });
