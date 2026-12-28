@@ -5,6 +5,7 @@ import { dayOf, whoOf } from '../data/daily.js';
 import { binds } from './book.js';
 import { daily } from './daily.js';
 import { Vapour } from './vapour.js';
+import * as noble from './moonlit.js';
 import { choose, kept as song, noted, wanted } from './song.js';
 
 // Somebody in white stands in a wood at night, beside a great trunk, turned towards whoever is there. One guesses a face under the cloth, and that it breathes. The wind never lets go of her veils.
@@ -21,13 +22,18 @@ const GLINT = [2.6, 6.5, 2.5];                                               // 
 const MUSIC = { file: 'title.mp3', fade: 3, rest: 8, goes: 1.4, pad: 'pad_title' };                   // its music: seconds it takes to come, seconds from its end to its beginning (with the last ones, where hardly anything rings any more, that makes ten), seconds it takes to go when a life begins, and what holds meanwhile
 const REST = 0.26;                                                            // what she gives off when nothing happens
 
+// Who is there. ?home=noble: the noble assassin at night, to look at her (moonlit.js). Nobody else sees her yet.
+const LADY = { load: (air, base) => air.load(base), draw: (air, s) => air.lady(s), leave: (air) => air.leave() };
+const other = typeof location !== 'undefined' && new URLSearchParams(location.search).get('home') === 'noble' ? noble : null;
+const shown = () => other || LADY;
+
 // All that she needs, before anybody looks at her. A promise.
-export const readies = async (ui) => { const air = (ui.vapour ||= new Vapour()); await Promise.all([ui.letters, air.load(ui.base)]); await air.wood; };
+export const readies = async (ui) => { const air = (ui.vapour ||= new Vapour()); await Promise.all([ui.letters, shown().load(air, ui.base)]); await air.wood; };
 
 export async function title(ui, { ready = null, kept: life = null } = {}) {
   const { clock, texts, ease } = ui, el = ui.open('title', 'black'), air = (ui.vapour ||= new Vapour()).fit(ui.vw, ui.vh), who = () => ui.profile || mine;
   let kept = !ready, here = -1, t = 0, acc = 0, dark = 1; if (ready) Promise.resolve(ready).catch(() => {}).then(() => { kept = true; });
-  el.append(air.canvas); air.canvas.style.opacity = 0; const pic = air.load(ui.base).then((ok) => { if (ok) here = 0; });
+  el.append(air.canvas); air.canvas.style.opacity = 0; const her = shown(), pic = her.load(air, ui.base).then((ok) => { if (ok) here = 0; });
   await ui.letters; if (ui.screen !== el) return;
 
   // A browser says nothing before it is touched. With a piece of music to play, that touch is asked for in the dark, and she comes with the music.
@@ -75,9 +81,9 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   // The path of the day has not been tried yet: its line is as bright as the first one, and a slow light goes over it now and then. Once he has been there it is the grey of a burnt thing until tomorrow, and it still leads to the list.
   const shines = (l, age) => { const calls = !who().p.days[dayOf()], { word } = l.b, pal = calls ? null : ASH; if (word.o.pal !== pal) { word.o.pal = pal; word.drawn = ''; } word.shine = calls && !ui.still && !l.on && age > GLINT[2] ? clamp(((age - GLINT[2]) % GLINT[1]) / GLINT[0]) : null; return l.on ? 1.6 : calls ? 1.2 : 1; };
   const s = { gone: 1, light: 0, rise: 0, breath: 0, white: 0, deep: 0 }; let left = -1, waits = 0;
-  const paint = () => { air.lady({ t, ...s, touch, tall: 1 + 0.03 * (1 - Math.exp(-t / 40)) }); };
+  const paint = () => { her.draw(air, { t, ...s, touch, tall: 1 + 0.03 * (1 - Math.exp(-t / 40)) }); };
   const stop = clock.add((dt, age) => {
-    if (ui.screen !== el) return false; if (born < 0) born = age; if (left === -1) { name.set(smooth(0.2, 1.5, age)); if (deaf) listen.word.set(smooth(1.2, 2.1, age)); else lines.forEach((l, k) => { const v = smooth(1.2 + k * 0.09, 2 + k * 0.09, age - born); l.b.word.set(v, l.id === 'day' ? shines(l, age - born) : l.on ? 1.6 : l.first ? 1.2 + 0.12 * Math.sin(age * 1.9) : 0.94); l.b.style.setProperty('--k', v.toFixed(2)); }); mark.style.opacity = shade.style.opacity = smooth(1.2, 2.2, age - born); if (knows) tells(); if (deaf && ui.audio?.song?.on) hears(); }
+    if (ui.screen !== el) return false; if (born < 0) born = age; if (left === -1) { name.set(smooth(0.2, 1.5, age)); if (deaf) listen.word.set(smooth(1.2, 2.1, age)); else lines.forEach((l, k) => { const v = smooth(1.2 + k * 0.09, 2 + k * 0.09, age - born); l.b.word.set(v, l.id === 'day' ? shines(l, age - born) : l.on ? 1.6 : l.first ? 1.2 + 0.12 * Math.sin(age * 1.9) : 0.94); l.b.style.setProperty('--k', v.toFixed(2)); }); mark.style.opacity = smooth(1.2, 2.2, age - born); shade.style.opacity = mark.style.opacity * (her.shade ?? 1); if (knows) tells(); if (deaf && ui.audio?.song?.on) hears(); }
     if (here < 0 || deaf || el.covered) return; t += dt; here += dt; if (dark > 0) { dark = Math.max(0, dark - dt * 3); air.canvas.style.opacity = 1 - dark; }
     touch[2] += ((held ? 1 : 0) - touch[2]) * Math.min(1, dt * (held ? 4 : 1.6)); const come = clamp(here / (ui.still ? 0.4 : COMES)), to = Math.min(ease.smooth(come), kept ? 1 : 0.12 + 0.66 * clamp(ui.progress || 0));
     if (air.deep) s.deep += (smooth(0.3, 1, come) - s.deep) * Math.min(1, dt * 1.5);                    // the dark round her was full of trees
@@ -96,6 +102,6 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
     const q = (k * GOES), go = clamp(q / LEAVES) ** 1.1, l = clamp((q - 0.1) / 1.5); name.set(n0 * (1 - smooth(0.1, 0.9, q)));
     s.gone = ui.still ? 0 : Math.max(from.gone, go); s.rise = from.rise + (1 - from.rise) * clamp(q / 0.5); s.light = from.light + (0.9 - from.light) * l * l; s.white = clamp((q - WHITE[0]) / (WHITE[1] - WHITE[0])) ** 1.15;
   });
-  stop(); s.white = s.rise = 1; paint(); ui.started = true; el.style.pointerEvents = 'none'; air.leave(); if (!air.on) air.canvas.style.display = 'none'; all();
+  stop(); s.white = s.rise = 1; paint(); ui.started = true; el.style.pointerEvents = 'none'; her.leave(air); if (!air.on) air.canvas.style.display = 'none'; all();
   return how;
 }
