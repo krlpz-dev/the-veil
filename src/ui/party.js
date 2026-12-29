@@ -70,7 +70,7 @@ export class PartyView {
   // What the game asks before each life, and what the door says when it opens.
   through(run) { return this.party.through(run); }
   begins() { return this.party.begins(); }
-  fresh() { this.party.fresh(); if (this.party.state === 'alone' && location.hash) history.replaceState(null, '', location.pathname + location.search); }
+  fresh() { this.party.fresh(); if (this.party.state === 'alone' && location.hash) history.replaceState(history.state, '', location.pathname + location.search); }
   get link() { return `${this.page()}#j=${this.party.code}`; }
 
   // ---- at the door ----------------------------------------------------------------------------------------------------

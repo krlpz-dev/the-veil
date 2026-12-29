@@ -14,8 +14,9 @@ import { Shelf } from './game/kept.js';
 import { turns } from './turns.js';
 import { HASTE } from './data/seldom.js';
 import { APP, goesBack } from './app.js';
+import { holds } from './back.js';
 
-let ui = null; turns(window, { asks: () => ui?.whisper(texts.UI.turn, { dur: 4 }), heard: () => ui?.whisper(null) }); if (APP) goesBack(() => ui);
+let ui = null; turns(window, { asks: () => ui?.whisper(texts.UI.turn, { dur: 4 }), heard: () => ui?.whisper(null) }); if (APP) goesBack(() => ui); else holds();
 
 // The life he has left without meaning to, if there is one (src/game/kept.js). ?keep=b: another shelf, for two pages of one phone (tests).
 const shelf = new Shelf(new URLSearchParams(location.search).get('keep') || ''), left = shelf.read();
@@ -102,7 +103,7 @@ function renew(version, code, host) {
 async function company(ui, game) {
   const [{ Party, codeOf }, { PartyView }, link] = await Promise.all([import('./net/party.js'), import('./ui/party.js'), import('./net/link.js')]), at = codeOf(location.hash), local = q.get('wire') === 'near';
   const party = new Party({ tie: (code) => (local ? link.near(code, { lag: num('lag', 0) }) : link.far(code, { relays: q.get('relay')?.split(',') })), game, version: __BUILD__, made: __MADE__, renew }), view = (ui.party = new PartyView(ui, party)); window.PARTY = party;
-  party.on(() => { const h = party.state === 'open' && party.code ? `#h=${party.code}` : null; if (h && location.hash !== h) history.replaceState(null, '', h); });      // loaded again, the page finds its friends again
+  party.on(() => { const h = party.state === 'open' && party.code ? `#h=${party.code}` : null; if (h && location.hash !== h) history.replaceState(history.state, '', h); });      // loaded again, the page finds its friends again
   const writes = () => window.GAME?.run.writes(); document.addEventListener('visibilitychange', () => { if (document.hidden) { writes(); party.away(); } else party.back(); }); addEventListener('pagehide', () => { writes(); party.link?.close(); });
   view.offers = door && left && (!at || at.code === left.party?.code);                       // whoever comes by an invitation to other people has not come back for that life
   if (at) party.join(at.code, at.host);                                                      // he is at their door before he has chosen anything: the one who has invited him sees him come in
@@ -119,7 +120,7 @@ async function boot() {
   // asks: once the game is here, his account keeps him three seconds at most, and the stone is still there meanwhile.
   if (door) ui.stone = eye?.gone; if (!door) failed.then(() => eye?.off()); if (door) { const guest = /[#&]j=/.test(location.hash), asks = !guest && cloud.asks && Promise.race([cloud.ready().then(() => true, () => false), failed.then(() => after(3000)), long]); Promise.all([ui.here, failed, met, asks]).then(() => eye?.done()); await met; await eye?.gone; if (window.GAME?.run.life) return; if (await asks) { await ui.gate(); if (window.GAME?.run.life) return; }
     if (!guest && ui.roads.signed && !ui.roads.named) { await ui.persona(); if (window.GAME?.run.life) return; }          // what the others will read of him (ui/persona.js): once, right after his account. Whoever has been invited is not kept waiting
-    if (q.has('anew') && !guest) { const { anew } = await import('./ui/anew.js'); await anew(ui); const u = new URL(location.href); u.searchParams.delete('anew'); history.replaceState(null, '', u); if (window.GAME?.run.life) return; }          // ?anew: he begins his grimoire again (ui/anew.js)
+    if (q.has('anew') && !guest) { const { anew } = await import('./ui/anew.js'); await anew(ui); const u = new URL(location.href); u.searchParams.delete('anew'); history.replaceState(history.state, '', u); if (window.GAME?.run.life) return; }          // ?anew: he begins his grimoire again (ui/anew.js)
     const offers = ui.party ? ui.party.offers : left, how = await ui.title({ ready: failed, kept: offers ? () => (left.party && ui.party ? (ui.party.party.returns(left), true) : false) : null }); if (window.GAME?.run.life) return;
     if (offers && how === 'back' && !(await failed)) { (await ready).run.comesBack(left); return; }
     if (how?.day && !(await failed)) { const { run } = await ready; run.co.run(run.again(how)); return; }

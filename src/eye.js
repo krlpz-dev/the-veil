@@ -9,7 +9,7 @@
 window.EYE = ((src) => {
   if (/[?&]still(?!=0)/.test(location.search)) return null;
   const N = 166, M = 34, S = N + 2 * M, FRAMES = 20, NIGHT = 0.45, COMES = 0.8, STAYS = 0.35, EMPTY = 0.1, GOES = 1.6, ROUND = 4 * COMES + STAYS + EMPTY;       // dots of the stone, of the air round it, of both | pictures of a half that comes | seconds: nothing yet, one half, both of them, none of them, the end of it, once round
-  const dpr = Math.min(4, window.devicePixelRatio || 1), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let k = Math.max(1, Math.round(1.33 * dpr)); if ((N * k) / dpr < 0.272 * Math.min(innerWidth, innerHeight)) k *= 2;
+  const dpr = Math.min(4, window.devicePixelRatio || 1), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let k = Math.max(1, Math.round(1.33 * dpr)); if ((N * k) / dpr < 0.272 * Math.min(innerWidth, innerHeight, screen.width, screen.height)) k *= 2;
   const canvas = document.createElement('canvas'), g = canvas.getContext('2d'), img = g.createImageData(S, S), px = new Uint32Array(img.data.buffer), size = (S * k) / dpr;
   const night = document.createElement('div');
   const INK = [0, 0xff32321f, 0xff6c765c, 0xffb0c8ce, 0xffe8f4f6], SCREEN = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);       // those of the Lady (ui/vapour.js)

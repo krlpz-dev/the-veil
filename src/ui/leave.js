@@ -2,7 +2,7 @@ import { closes as ends } from '../app.js';
 import { plate } from './closer.js';
 import { Say } from './say.js';
 
-// Enough: the game goes dark and closes itself. A browser only lets a page do that when nothing has been opened before it in the same window: the icon on the home screen, or a tab of its own. Nothing here may add to its history (replaceState, never pushState), or the icon could not close it either.
+// Enough: the game goes dark and closes itself. A browser only lets a page do that when nothing has been opened before it in the same window: the icon on the home screen, or a tab of its own. Nothing here may add to its history (replaceState, never pushState; src/back.js, on an iPhone in a browser, is the only one), or the icon could not close it either.
 // Where it is refused, he is told that he can close it himself, and he can come back.
 //   await leave(ui, host)     host: the menu.   Comes back only when the game is still there and he wants it again
 const SAYS = 500;          // ms after which it has clearly not been closed

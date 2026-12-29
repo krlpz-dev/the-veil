@@ -96,6 +96,6 @@ test('the page of all the gestures says the other thumb and the other corner to 
   assert.equal(said(FR, 'moves', 0), 'Pouce gauche');
 });
 
-test('nothing adds to the history of the page: the icon could not close the game any more', async () => {
-  const fs = await import('node:fs'), root = new URL('../src/', import.meta.url), bad = fs.readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.js') && /\bhistory\.pushState\(|\blocation\.(assign\(|(hash|href) = )/.test(fs.readFileSync(new URL(f, root), 'utf8'))); assert.deepEqual(bad, [], 'src/ui/leave.js');
+test('nothing adds to the history of the page: the icon could not close the game any more (but on an iPhone in a browser: tests/back.test.js)', async () => {
+  const fs = await import('node:fs'), root = new URL('../src/', import.meta.url), bad = fs.readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.js') && f !== 'back.js' && /\bhistory\.pushState\(|\blocation\.(assign\(|(hash|href) = )/.test(fs.readFileSync(new URL(f, root), 'utf8'))); assert.deepEqual(bad, [], 'src/ui/leave.js');
 });
