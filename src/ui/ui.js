@@ -51,6 +51,7 @@ const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', '
 //
 //   await ui.gate()                                  before her, the first time: his account, or not (gate.js)
 //   await ui.title({open, ready})                     the Lady. ready: a promise; she waits, her eyes shut, until it is kept.  ui.party?.mount(el): who else is there
+//                                                    nobody touches it for a while: it goes, a film plays, and it comes back (film.js)
 //   await ui.tale(again)                              what happened, before every life: words, one paragraph after the other, and a way to skip them. again: he knows it, and this is somebody else
 //   ui.vapour                                         what both of them are printed with: vapour.js
 //   ui.progress = 0..1                                what has been loaded: the ring behind her head fills with it

@@ -7,12 +7,15 @@ import { binds } from './book.js';
 import { daily } from './daily.js';
 import { Vapour } from './vapour.js';
 import { guard, noble, scholar } from './moonlit.js';
+import { CALM, MUSIC as TUNE, ends } from '../data/film.js';
+import { drops, film, reel } from './film.js';
 import { choose, kept as song, noted, wanted } from './song.js';
 
 // Somebody in white stands in a wood at night, beside a great trunk, turned towards whoever is there. One guesses a face under the cloth, and that it breathes. The wind never lets go of her veils.
 // One touch on the word: the wind takes her away in her own light, the ends of the cloth first, her face and her heart last, and the light takes everything.
 // Under her, one line for each thing he can do: another life, back to the others he has been cut off from, the trial of the day (daily.js), the grimoire (book.js), and how he wants it (menu.js). On its side: two columns.
 //   kept: there is a life with others he has left without meaning to (src/game/kept.js), and one line more. kept(): called for it; true when he has to wait for the others, and el.begin() will come from them.   Resolves with 'back', 'new', or { day }: the path of that day.
+// Nobody touches anything for a while: she goes, the title comes down to the middle, and the film plays (film.js). It ends on that title, which goes back up; then she comes, then the lines. And so on.
 //   el.begin()   the same without a touch: the first of them has begun, on another phone.  el.white: a promise, kept when there is nothing but white.
 // The corner at the bottom right belongs to ui.party (party.js). At the bottom left, very small, which game this is: two who play together can see whether it is the same. The white stays until somebody takes it: the words (tale.js), or the game (ui.reveal).
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
@@ -21,10 +24,13 @@ const COMES = 3.2, BREATHES = 4.8;                                            //
 const GOES = 2.7, LEAVES = 2, WHITE = [1.05, 2.7];                            // from the touch: all of it; she is gone; the white, from, to
 const GLINT = [2.6, 6.5, 2.5];                                               // the light over the path of the day: how long it takes, from one to the next, the first one
 const MUSIC = { file: 'title.mp3', fade: 3, rest: 8, goes: 1.4, pad: 'pad_title' };                   // its music: seconds it takes to come, seconds from its end to its beginning (with the last ones, where hardly anything rings any more, that makes ten), seconds it takes to go when a life begins, and what holds meanwhile
+const AWAY = 2.5, FLIES = [0.35, 1.7], AFTER = 1.75, SOON = 3;                 // the film: how long everything takes to make room for it; at its end, how long the title stays where it is, how long it takes to its place, when she begins to come; seconds without a touch before one fetches it
 const REST = 0.26;                                                            // what she gives off when nothing happens
 
 // Who is there: src/data/homes.js says it. ?home=guard, noble or scholar: that one, whatever has been written or chosen.
 const WHO = { dame: { load: (air, base) => air.load(base), draw: (air, s) => air.lady(s), leave: (air) => air.leave() }, guard, noble, scholar };
+// ?film=3: after three seconds. ?film=0: never.
+const after = typeof location !== 'undefined' && new URLSearchParams(location.search).get('film');
 const asked = typeof location !== 'undefined' && new URLSearchParams(location.search).get('home'), shown = (ui) => (Object.hasOwn(WHO, asked) ? WHO[asked] : WHO[homeOf(ui.profile || mine)]);
 
 // All that she needs, before anybody looks at her. A promise.
@@ -63,8 +69,27 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   };
   const lay = () => {
     const { vw, vh } = ui, head = document.createElement('div'); name?.el.parentElement?.remove(); air.fit(vw, vh); place(); listen.style.cssText = low((top + foot) / 2) + 'pointer-events:none'; told = '';
-    head.className = 'mid'; head.style.pointerEvents = 'none'; head.style.top = `${Math.round(vh * 0.041 + ui.safe.t * 0.8)}px`; name = new Word(texts.TITLE || 'The Veil', { face: 'big', size: Math.min(vw * 0.24, vh * (ui.flat ? 0.165 : 0.115), 118), worn: 0.6, tone: 255, seed: 29, dir: 2, width: vw }); head.append(name.el); el.append(head);
+    head.className = 'mid'; head.style.pointerEvents = 'none'; head.style.top = `${Math.round(vh * 0.041 + ui.safe.t * 0.8)}px`; name = new Word(texts.TITLE || 'The Veil', { face: 'big', size: Math.min(vw * 0.24, vh * (ui.flat ? 0.165 : 0.115), 118), worn: 0.6, tone: 255, seed: 29, dir: 2, width: vw }); head.append(name.el); el.append(head); name.el.style.transformOrigin = '0 0';
+    const r = name.sheet.canvas.getBoundingClientRect(), o = el.getBoundingClientRect(); own9 = { x: r.left - o.left, y: r.top - o.top, dot: r.width / name.sheet.w }; if (away) name.set(ink); flies();
   };
+  // One and the same title: at its place (0), or where the film has it (1), to the dot.
+  let own9 = null, down = 0, ink = 0, away = false, calm = 0, wrote = 0, now = 0, halt = null; const flies = (v = down) => { down = v; if (!v) { name.el.style.transform = ''; return; } const c = ends(ui.vw, ui.vh); name.el.style.transform = `translate(${(c.x - own9.x) * v}px,${(c.y - own9.y) * v}px) scale(${1 + (c.dot / own9.dot - 1) * v})`; }, inks = (v, light = 1) => { ink = v; name.set(v, light); }, here9 = () => !!yes && ui.screen === el;
+  const makesRoom = async () => {
+    const { keys } = el, from = { ...s }, w0 = lines.map((l) => l.b.word.ink), m0 = +mark.style.opacity, h0 = +shade.style.opacity, others = ui.party?.box; let run = null, stopped = false; away = el.covered = true; ink = name.ink; held = false; box.style.pointerEvents = 'none'; if (others) others.style.pointerEvents = 'none';
+    halt = () => { stopped = true; run?.stop(); }; el.keys = { ok: halt, no: halt }; ui.audio?.theme?.(null, { fade: 2 });
+    // The wind takes her, without any light this time; the title comes down, and something shines on it.
+    run = clock.run(AWAY, (k) => { if (!here9() || stopped) return; const q = k * AWAY, dim = 1 - smooth(0, 0.8, q); s.gone = from.gone + (1 - from.gone) * clamp(q / 1.8) ** 1.1; s.light = from.light * (1 - 0.5 * clamp(q / 1.8)); t += 1 / 60; air.canvas.style.opacity = 1 - smooth(0.7, 1.9, q); if (q < 1.95) paint(); lines.forEach((l, i) => { l.b.word.set(w0[i] * dim); l.b.style.setProperty('--k', dim); }); mark.style.opacity = m0 * dim; shade.style.opacity = h0 * dim; if (others) others.style.opacity = dim; inks(1); flies(smooth(0.6, 2.5, q)); }); await run;
+    if (!stopped && here9()) { run = clock.run(0.95, (k) => { if (stopped || !here9()) return; name.shine = k; inks(1); }); await run; name.shine = null; if (here9()) inks(1); }
+    if (!here9()) return; const seen = !stopped; halt = null; el.keys = {}; let at = null;
+    if (seen) at = await film(ui, { host: el, begins: () => { ui.audio?.theme?.(ui.base + 'audio/' + TUNE, { fade: 1.2 }); clock.run(0.5, (k) => { if (away && here9()) inks(1 - k); }); }, leaves: (d) => ui.audio?.theme?.(null, { fade: d + 0.7 }) });
+    if (!here9()) return;
+    // And back: the title first, then her, then the lines.
+    const wait = at ? AFTER : stopped ? 0.9 : 0.5, was = down; if (at) { inks(1); flies(1); } else if (!stopped) { inks(0); flies(0); } wrote = at || stopped ? -9 : now; born = now + wait; Object.assign(s, { gone: 1, light: 0, rise: 0, white: 0, deep: 0 }); here = -1; dark = 1; calm = 0; const gone = +air.canvas.style.opacity; el.keys = keys; away = false; sings();
+    if (at) clock.run(FLIES[1], (k) => { if (here9() && !away) flies(1 - ease.smooth(k)); }, { delay: FLIES[0] }); else if (stopped) clock.run(0.8, (k) => { if (!here9() || away) return; air.canvas.style.opacity = gone * (1 - k); flies(was * (1 - ease.smooth(k))); });
+    clock.wait(wait).then(() => { if (!here9() || away) return; here = 0; el.covered = false; }); clock.run(0.6, (k) => { if (others && here9()) others.style.opacity = k; }, { delay: wait + 1.7 }).then(() => { if (!here9()) return; box.style.pointerEvents = ''; if (others) others.style.pointerEvents = ''; });
+  };
+  const rests = (dt) => { const free = !el.covered && !deaf && kept && here >= 0 && now - born > 2.6 && !document.hidden && after !== '0' && (after || !(ui.still || clock.manual)) && (ui.party?.party?.state || 'alone') === 'alone'; if (!free) { calm = 0; return; } calm += dt; const most = +after || CALM; if (calm < Math.min(SOON, most)) return; const r = reel(ui); if (calm >= most && r.ready && !r.bad) makesRoom(); }, stirs = () => { calm = 0; };
+  for (const n of ['pointerdown', 'pointermove', 'pointerup']) el.addEventListener(n, stirs); window.addEventListener('keydown', stirs); el.addEventListener('pointerdown', () => halt?.());
   lay(); el.keys = { ok: () => (deaf ? hears() : (life ? line.back : line.new).click()) }; ui.party?.mount?.(el, { lines: line, at: () => top }); el.refit = () => { lay(); acc = 1; ui.party?.refresh?.(true); };
 
   // The music, for whoever has put some in this browser (song.js).
@@ -85,7 +110,7 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   const s = { gone: 1, light: 0, rise: 0, breath: 0, white: 0, deep: 0 }; let left = -1, waits = 0;
   const paint = () => { her.draw(air, { t, ...s, touch, tall: 1 + 0.03 * (1 - Math.exp(-t / 40)) }); };
   const stop = clock.add((dt, age) => {
-    if (ui.screen !== el) return false; if (born < 0) born = age; if (left === -1) { name.set(smooth(0.2, 1.5, age)); if (deaf) listen.word.set(smooth(1.2, 2.1, age)); else lines.forEach((l, k) => { const v = smooth(1.2 + k * 0.09, 2 + k * 0.09, age - born); l.b.word.set(v, l.id === 'day' ? shines(l, age - born) : l.on ? 1.6 : l.first ? 1.2 + 0.12 * Math.sin(age * 1.9) : 0.94); l.b.style.setProperty('--k', v.toFixed(2)); }); mark.style.opacity = smooth(1.2, 2.2, age - born); shade.style.opacity = mark.style.opacity * (her.shade ?? 1); if (knows) tells(); if (deaf && ui.audio?.song?.on) hears(); }
+    if (ui.screen !== el) return false; now = age; if (born < 0) born = age; if (left === -1 && !away) { rests(dt); if (away) return; name.set(smooth(wrote + 0.2, wrote + 1.5, age)); if (deaf) listen.word.set(smooth(1.2, 2.1, age)); else lines.forEach((l, k) => { const v = smooth(1.2 + k * 0.09, 2 + k * 0.09, age - born); l.b.word.set(v, l.id === 'day' ? shines(l, age - born) : l.on ? 1.6 : l.first ? 1.2 + 0.12 * Math.sin(age * 1.9) : 0.94); l.b.style.setProperty('--k', v.toFixed(2)); }); mark.style.opacity = smooth(1.2, 2.2, age - born); shade.style.opacity = mark.style.opacity * (her.shade ?? 1); if (knows) tells(); if (deaf && ui.audio?.song?.on) hears(); }
     if (here < 0 || deaf || el.covered) return; t += dt; here += dt; if (dark > 0) { dark = Math.max(0, dark - dt * 3); air.canvas.style.opacity = 1 - dark; }
     touch[2] += ((held ? 1 : 0) - touch[2]) * Math.min(1, dt * (held ? 4 : 1.6)); const come = clamp(here / (ui.still ? 0.4 : COMES)), to = Math.min(ease.smooth(come), kept ? 1 : 0.12 + 0.66 * clamp(ui.progress || 0));
     if (air.deep) s.deep += (smooth(0.3, 1, come) - s.deep) * Math.min(1, dt * 1.5);                    // the dark round her was full of trees
@@ -94,9 +119,9 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
     if ((acc += dt) < (left < 0 ? 1 / 45 : 0)) return; acc = 0; paint();
   });
 
-  clock.wait(3.4).then(() => { ui.audio?.keep?.('halo', 3.4, 1); binds(ui); }); await pressed; if (ui.screen !== el) return;
+  clock.wait(3.4).then(() => { ui.audio?.keep?.('halo', 3.4, 1); binds(ui); }); await pressed; window.removeEventListener('keydown', stirs); drops(ui); if (ui.screen !== el) return;
   // ---- the word is touched
-  el.keys = {}; el.refit = null; el.covered = false; box.style.pointerEvents = 'none'; el.music?.remove(); mark.remove(); el.onbegin?.(); for (const o of el.querySelectorAll(':scope>.daily,:scope>.menu6,:scope>.marks8,:scope>.persona6')) o.remove(); quiet(); if (!how.day) strikes(); ui.buzz(14); const w0 = lines.map((l) => l.b.word.ink), n0 = name.ink; left = 0; clock.run(0.3, (k) => lines.forEach((l, i) => { l.b.word.set(w0[i] * (1 - k)); l.b.style.setProperty('--k', 0); shade.style.opacity = Math.min(shade.style.opacity, 1 - k); })).then(() => box.remove());
+  el.keys = {}; el.refit = null; el.covered = false; box.style.pointerEvents = 'none'; el.music?.remove(); mark.remove(); el.onbegin?.(); if (away || down || here < 0) { away = true; dark = 0; down = 0; flies(); air.canvas.style.opacity = 1; } for (const o of el.querySelectorAll(':scope>.film9,:scope>.daily,:scope>.menu6,:scope>.marks8,:scope>.persona6')) o.remove(); quiet(); if (!how.day) strikes(); ui.buzz(14); const w0 = lines.map((l) => l.b.word.ink), n0 = name.ink; left = 0; clock.run(0.3, (k) => lines.forEach((l, i) => { l.b.word.set(w0[i] * (1 - k)); l.b.style.setProperty('--k', 0); shade.style.opacity = Math.min(shade.style.opacity, 1 - k); })).then(() => box.remove());
   if (!kept) { left = -2; waits = 0.001; while (!kept && ui.screen === el) await clock.wait(0.05); if (ui.screen !== el) return; left = 0; }          // she has heard. The night is not there yet
   const from = { ...s }, long = ui.still ? 0.9 : GOES; ui.audio?.stuff?.('halo', { dur: 3.4, gain: 0.5 }); ui.audio?.stuff?.('cloth', { dur: 0.9, gain: 0.14, delay: 0.3 }); ui.audio?.play?.('light_in', { gain: 0.3, rate: 0.7 }); ui.buzz([0, 500, 12, 260, 16, 200, 22, 150, 30]);
   if (here < 0) await Promise.race([pic, clock.wait(0.2)]);

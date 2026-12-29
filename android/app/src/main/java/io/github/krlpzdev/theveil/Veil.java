@@ -30,7 +30,7 @@ public class Veil extends Activity {
     private static final String HOST = "appassets.androidplatform.net", ROOT = "/game/", HOME = "https://" + HOST + ROOT + "index.html";
     private static final Map<String, String> KINDS = new HashMap<>();
     static {
-        String[] k = { "html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "txt", "text/plain", "svg", "image/svg+xml", "png", "image/png", "webp", "image/webp", "mp3", "audio/mpeg", "woff2", "font/woff2", "glb", "model/gltf-binary", "bin", "application/octet-stream", "wasm", "application/wasm" };
+        String[] k = { "html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "txt", "text/plain", "svg", "image/svg+xml", "png", "image/png", "webp", "image/webp", "mp3", "audio/mpeg", "mp4", "video/mp4", "woff2", "font/woff2", "glb", "model/gltf-binary", "bin", "application/octet-stream", "wasm", "application/wasm" };
         for (int i = 0; i < k.length; i += 2) KINDS.put(k[i], k[i + 1]);
     }
 

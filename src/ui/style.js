@@ -9,6 +9,8 @@ const CSS = `
 .veil .word{display:inline-block;position:relative;vertical-align:top}
 .veil .screen{position:absolute;inset:0;pointer-events:auto;touch-action:none;overflow:hidden}
 .veil .black{background:#0c0c0d}
+.veil .film9{position:absolute;inset:0;z-index:6;overflow:hidden}
+.veil .film9 video{position:absolute;display:block;object-fit:fill;pointer-events:none}
 .veil .at{position:absolute}
 .veil .spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .veil .line{position:absolute;left:0;right:0;text-align:center;text-wrap:balance}
@@ -120,6 +122,7 @@ const CSS = `
 .veil .plate3.main{border-color:#d9d0b8;box-shadow:inset 0 1px 0 #ffffff2c,inset 0 -2px 0 #00000070,0 0 0 2px #0b0d0d,0 0 0 3px #6f897e,0 5px 10px #000a}
 .veil .plate3.main i{border-color:#6f897e}
 .veil .plate3.lit{filter:brightness(1.45);box-shadow:inset 0 2px 6px #000c,0 0 0 2px #0b0d0d,0 0 0 3px #6f897e}
+.veil .film9 .cross9{position:absolute;width:56px;height:56px;padding:0}
 .veil .late{position:absolute;left:0;right:0;padding:0 30px;text-align:center;font-size:19px;line-height:1.25;color:#8ba497;pointer-events:none;text-shadow:0 0 4px #0b0b0c,0 0 10px #0b0b0c,0 0 2px #0b0b0c}
 .veil .all{inset:0;pointer-events:none}
 .veil .held3{position:absolute;padding:0}
