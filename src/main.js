@@ -1,3 +1,4 @@
+import { watches } from './core/glass.js';
 import * as texts from './data/texts.js';
 import { Cloud } from './game/cloud.js';
 import { Profile, profile } from './game/profile.js';
@@ -24,6 +25,7 @@ const shelf = new Shelf(new URLSearchParams(location.search).get('keep') || ''),
 const q = new URLSearchParams(location.search), flag = (k) => q.has(k) && q.get(k) !== '0', num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
 HASTE.meet = __EARLY__;
 const canvas = document.getElementById('game'), root = document.getElementById('ui'), still = flag('still'), door = !flag('skip') && !q.has('node') && !q.has('at'), eye = window.EYE;       // eye: the stone that shows while all this comes (eye.js, inside the page)
+watches(root);
 
 async function load(ui, audio) {
   const [{ makeKit }, { Game }, { makeT }] = await Promise.all([import('./game/kit.js'), import('./game/game.js'), import('./game/testapi.js')]);
