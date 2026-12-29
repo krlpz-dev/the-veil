@@ -144,9 +144,10 @@ export const SCENES = {
   // Somebody read aloud in the only house that still had its walls. Those who listened died there.
   pupitre: { people: true, idea: 'lecture', kinds: ['page'], run(d, C, splat) { page(d, C, splat); listeners(d, C, splat); const m = d.marks.page; walls(d, { x: m.x + C.side * 0.7, z: m.z - 0.3, w: 3.4, h: 2.7, a: 0, side: C.side }); soot(d, splat, m.x + C.side * 1.6, m.z - 1.6, 2); d.set('timbers', m.x + C.side * 3, m.z - 1.7, { s: 0.9, gap: 0.1, hide: 14 }); } },
   // Where a life begins (see STARTS in scenes.foret.js). He went down the well and held on to the rope, until there was nobody left to hear him.
+  // back: the top of its near side is as deep as the inner edge of the stones. Hands on the stones are in front of it, what is still in the well is behind.
   puits: { kinds: ['depart'], form: 'rue', wake: 'well', way: (zi, zo, m) => [[0, zi, 1.6], [m * 2.0, zi - 0.4, 1.5], [m * 2.6, zi - 2.4, 1.6], [m * 2.4, zi - 5.0, 1.8], [m * 1.0, zi - 7.9, 2.3], [m * 0.3, zi - 10.5, 2.5], [-m * 1.4, zi - 12.8, 2.4]], run(d, C, splat) {
     const m = C.side, { x, z } = C, n = (a, b) => [x + m * a, z + b], f = m < 0, s = 1.1, c = z - 1.5, o = { s, force: true, exact: true, over: true, flip: f }; d.landmark = { x, z: c };
-    show(d, d.put('well_deep', x, c - 0.646 * s, o), 14); d.put('well_front', x, c + 0.531 * s, o); d.solids.push({ type: 'circle', x: x - m * 0.22, z: c, r: 0.88, h: 0.9, cast: 0.7 });      // a little aside: whoever walks straight on slides round it, on the side of the way d.reserve(x, c, 1.3); splat.dab(x, z - 0.2, 1.7, 1, 0.95, d.noise, 1.5);
+    show(d, d.put('well_deep', x, c - 0.646 * s, o), 14); d.put('well_front', x, c + 0.531 * s, { ...o, back: 0.15 }); d.solids.push({ type: 'circle', x: x - m * 0.22, z: c, r: 0.88, h: 0.9, cast: 0.7 });      // a little aside: whoever walks straight on slides round it, on the side of the way d.reserve(x, c, 1.3); splat.dab(x, z - 0.2, 1.7, 1, 0.95, d.noise, 1.5);
     // what he will need is against the stones; what they hid hangs from the other rope
     chest(d, d.r.pick(['chest', 'barrel', 'chest']), ...n(-2.05, -0.75), { flip: !f }); d.put('bucket', ...n(-1.3, 0.7), { gap: 0.1 });
     // the house they were trying to save

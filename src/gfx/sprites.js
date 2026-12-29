@@ -31,6 +31,7 @@ attribute vec4 iBox;      // metres in the picture plane: left, right, above the
 attribute vec4 iMisc;     // sway, light radius of the foot, real height, alpha
 attribute vec4 iKind;     // 0 standing, 1 flat on the ground, 2 hung on a wall; tone; yaw of the wall, or how far it leans when it stands; how much lower in the picture its foot is one metre to the right
 attribute vec2 iSpan;     // a long low thing: metres from this card's foot to its left end and to its right end in the picture
+attribute float iBack;    // metres: how much further away it is than it is painted, from a third of its height up. It does not move in the picture, only what is in front of it and behind it changes
 attribute vec4 iCutA, iCutB; attribute float aBand;     // for each of the eight bands of the card: from where to where it is painted
 varying vec3 vPos; varying vec2 vUv1; varying vec4 vMisc; varying vec4 vInfo; varying vec2 vWall;
 uniform float uTime; uniform vec4 uGust;
@@ -74,6 +75,7 @@ void main() {
   }
   vPos = w; vUv1 = vec2(mix(iRect.x, iRect.z, across), v);
   vMisc = iMisc; vInfo = vec4(side, iKind.x, iKind.y, seed);
+  if (iBack > 0.0 && position.z > 0.5) w += normalize(w - cameraPosition) * (iBack / COSP * min(position.y * 3.0, 1.0));
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
 }`;
 
@@ -159,7 +161,7 @@ class Batch {
     g.setAttribute('position', new BufferAttribute(new Float32Array(CARD), 3)); g.setAttribute('aBand', new BufferAttribute(new Float32Array(BAND), 1));
     g.setIndex(CARD_INDEX);
     this.a = {};
-    for (const [name, size] of [['iPos', 4], ['iRect', 4], ['iBox', 4], ['iMisc', 4], ['iKind', 4], ['iSpan', 2], ['iCutA', 4], ['iCutB', 4]]) {
+    for (const [name, size] of [['iPos', 4], ['iRect', 4], ['iBox', 4], ['iMisc', 4], ['iKind', 4], ['iSpan', 2], ['iBack', 1], ['iCutA', 4], ['iCutB', 4]]) {
       this.a[name] = new InstancedBufferAttribute(new Float32Array(count * size), size);
       g.setAttribute(name, this.a[name]);
     }
@@ -167,7 +169,7 @@ class Batch {
     this.mesh = new Mesh(g, material);
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 20; this.mesh.visible = false;
   }
-  put(i, r, x, z, s, flip, y, alpha, tone, wall, turn = 0) {
+  put(i, r, x, z, s, flip, y, alpha, tone, wall, turn = 0, back = 0) {
     const a = this.a;
     a.iPos.setXYZW(i, x, z, flip ? -s : s, y);
     a.iRect.setXYZW(i, r.u0, r.v0, r.u1, r.v1);
@@ -176,7 +178,7 @@ class Batch {
     a.iBox.setXYZW(i, r.left, r.right, r.up * k, r.down * k);
     a.iMisc.setXYZW(i, r.sway, r.cast * s, r.h3 * s, alpha);
     a.iKind.setXYZW(i, wall !== undefined ? 2 : r.flat ? 1 : 0, tone, wall || turn, r.runs || 0);
-    a.iSpan.setXY(i, r.span[0], r.span[1]);
+    a.iSpan.setXY(i, r.span[0], r.span[1]); a.iBack.setX(i, back);
     const c = (wall !== undefined ? r.hung : r.cut) || FULL; a.iCutA.setXYZW(i, c[0], c[1], c[2], c[3]); a.iCutB.setXYZW(i, c[4], c[5], c[6], c[7]);
   }
   count(n) { this.geometry.instanceCount = n; this.mesh.visible = n > 0; for (const k in this.a) this.a[k].needsUpdate = true; }
@@ -220,7 +222,7 @@ export class Sprites {
       if (!C) { batch.count(0); continue; }
       cards.forEach(([p, r], i) => {
         const h = Math.sin(p.x * 91.7 + p.z * 47.3) * 43758.5, tone = 0.86 + (h - Math.floor(h)) * 0.26, s = p.s || 1;
-        batch.put(i, r, p.x + (r.dx || 0) * (p.flip ? -s : s), p.z + (r.dz || 0) * s, s, p.flip, p.y || 0, 1, tone, p.wall);
+        batch.put(i, r, p.x + (r.dx || 0) * (p.flip ? -s : s), p.z + (r.dz || 0) * s, s, p.flip, p.y || 0, 1, tone, p.wall, 0, p.back);
       });
       batch.count(cards.length);
     }

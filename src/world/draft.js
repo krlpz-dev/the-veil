@@ -132,6 +132,7 @@ export class Draft {
   }
   // Puts a thing down. Null when it would block the way, hide the fight or bump into another one.
   // o: s, flip, rot, y, wall, exact (no other painting of it), force (no question asked), gap (0..1 how tight, default 0.8), hide (samples it may cover), any (may stand outside the land), soft (stops nobody),
+  // back (how much further away its top is than its foot, in metres, for what lies on it or comes out of it),
   // out (its flame is dead), live (it will change: the game draws it, not the place)
   put(id, x, z, o = {}) {
     const p = this.set(id, x, z, o), L = this.landmark; if (p || !this.playing || !L || o.wall !== undefined || id === 'column' || id === 'column_broken') return p;
@@ -152,7 +153,7 @@ export class Draft {
       if (S.crown && this.hides(x, z, id, s, flip) > (this.bare ? Math.min(1, o.hide ?? 5) : o.hide ?? 5)) return null; // bare: the largest of them must be seen wherever it stands
     }
     const p = { id, x: r2(x), z: r2(z), s: r2(s), flip, rot: o.rot ?? 0 };
-    if (o.y) p.y = r2(o.y); if (o.wall !== undefined) p.wall = r2(o.wall); if (o.out) p.out = true; if (o.live) p.live = true;
+    if (o.y) p.y = r2(o.y); if (o.wall !== undefined) p.wall = r2(o.wall); if (o.out) p.out = true; if (o.live) p.live = true; if (o.back) p.back = o.back;
     this.props.push(p);
     if (solid > 0 && !o.y && !o.soft) {
       const q = { h: r2(S.h * s), cast: r2(S.cast * s), prop: this.props.length - 1, ...(S.dark && { dark: r2(S.dark * s) }) };   // dark: what stands and yet lets the light through, down to that height
