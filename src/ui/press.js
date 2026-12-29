@@ -102,12 +102,12 @@ export function print(px, tone, red, w, h, { ink = 1, order = null, gain = 1, cx
   }
 }
 
-// A band of light that leans, over what is printed there: `at` is its middle, `wide` how far it reaches, in dots. Its edges are dots like the rest.
+// A band of light that leans, over what is printed there (there: only what is, else also what is yet to come): `at` is its middle, `wide` how far it reaches, in dots. Its edges are dots like the rest.
 const LIT = rgb(250, 246, 234);
-export function glint(px, tone, w, h, at, wide) {
+export function glint(px, tone, w, h, at, wide, there = false) {
   for (let y = 0; y < h; y++) {
     const row = (y & 3) << 2, mid = at + (h / 2 - y) * 0.5, x1 = Math.min(w, Math.ceil(mid + wide));
-    for (let x = Math.max(0, Math.floor(mid - wide)), i = y * w + x; x < x1; x++, i++) { if (!tone[i]) continue; const d = (x - mid) / wide, k = 1 - d * d; if (k * 1.35 > (B4[row | (x & 3)] + 0.5) / 16) px[i] = LIT; }
+    for (let x = Math.max(0, Math.floor(mid - wide)), i = y * w + x; x < x1; x++, i++) { if (!tone[i] || (there && !px[i])) continue; const d = (x - mid) / wide, k = 1 - d * d; if (k * 1.35 > (B4[row | (x & 3)] + 0.5) / 16) px[i] = LIT; }
   }
 }
 

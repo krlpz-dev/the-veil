@@ -29,7 +29,7 @@ function bitmap(text, face, width, left = false) {
 export class Word {
   // size: wished font size in css px (rounded to whole pixels of the screen). width: css px before the line breaks.
   constructor(text, { face = 'small', size = 28, width = 360, seed = 1, tone = 250, worn = 0.42, dir = 1, left = false, red = false, pal = null } = {}) {
-    this.text = text; this.o = { face, size, width, seed, tone, worn, dir, left, red, pal }; this.ink = 0; this.gain = 1; this.shine = null; this.drawn = '';
+    this.text = text; this.o = { face, size, width, seed, tone, worn, dir, left, red, pal }; this.ink = 0; this.gain = 1; this.shine = null; this.leaves = false; this.drawn = '';
     this.el = document.createElement('span'); this.el.className = 'word';
     this.build();
   }
@@ -46,9 +46,9 @@ export class Word {
   }
   // ink 0..1, gain: how strongly it is lit.
   set(ink = this.ink, gain = this.gain) { this.ink = ink; this.gain = gain; this.draw(); return this; }
-  // shine: a light goes over the letters, as over metal one turns in the hand. 0 before the first of them, 1 after the last, null: none. Drawn by the next set().
+  // shine: a light goes over the letters, as over metal one turns in the hand. 0 before the first of them, 1 after the last, null: none. leaves: the word goes away, and that light with it. Drawn by the next set().
   draw() {
     const s = this.sheet, at = this.shine > 0 && this.shine < 1 ? Math.round(this.shine * (s.w + s.h * 3) - s.h * 1.5) : null, key = `${Math.round(this.ink * 60)}|${Math.round(this.gain * 30)}|${at}`; if (key === this.drawn) return; this.drawn = key;
-    print(s.px, this.tone, null, s.w, s.h, { ink: this.ink, order: this.order, gain: this.gain, pal: this.o.pal || (this.o.red ? BLOOD : COLD) }); if (at !== null) glint(s.px, this.tone, s.w, s.h, at, s.h); s.put();
+    print(s.px, this.tone, null, s.w, s.h, { ink: this.ink, order: this.order, gain: this.gain, pal: this.o.pal || (this.o.red ? BLOOD : COLD) }); if (at !== null) glint(s.px, this.tone, s.w, s.h, at, s.h, this.leaves); s.put();
   }
 }
