@@ -915,14 +915,31 @@
     "swipe": "Glissez le pouce gauche pour faire un pas de côté.",
     "slip": "Avec une dague, glissez le pouce gauche vers l’ennemi pour passer dans son dos.",
     "hold": "Appuyez, attendez, puis tracez.",
-    "use": "Touchez le coin pour utiliser un objet.",
+    "use": "Vous êtes blessé. Touchez le coin haut droit, puis un remède.",
     "search": "Touchez les morts pour les fouiller.",
     "tool": "Touchez une arme au sol pour la ramasser.",
     "cast": "Touchez deux fois du pouce droit pour lancer un sort.",
     "wound": "Ouvrez le sac et touchez un remède pour vous soigner.",
     "rift": "Touchez le noir pour y plonger la main.",
     "fire": "Touchez le feu pour vous asseoir auprès.",
-    "crown": "Touchez le cercle pour le jeter."
+    "crown": "Touchez le cercle pour le jeter.",
+    "loot": "Touchez pour garder, glissez vers le haut pour jeter.",
+    "heal": "Ce remède vous soigne. Touchez le coin haut droit, puis le remède.",
+    "gear": "Touchez le sac pour voir vos affaires, puis un objet pour l’équiper.",
+    "bone": "Un os noir lance un sort une seule fois. Touchez le coin haut droit, puis l’os.",
+    "spells": "Dans le sac, la page Magie montre vos sorts. Touchez celui que vous voulez lancer.",
+    "level": "Vous gagnez un niveau. Touchez le coin haut gauche pour choisir une carte.",
+    "power": "Touchez cette image pour utiliser votre aptitude.",
+    "camp": "Votre feu de camp est prêt. Touchez le coin haut droit, puis le feu.",
+    "brew": "Trois herbes amères et une fiole vide font une potion de soin, à préparer dans le sac.",
+    "piece": "Une bûche, du petit bois et un silex font un feu de camp.",
+    "trinket": "Gardez les petits objets, un marchand ou un voyageur peut en vouloir.",
+    "coins": "Les pièces servent à acheter chez les marchands.",
+    "coffer": "Touchez le coffre pour l’ouvrir.",
+    "page": "Touchez la page noire pour la lire. Elle peut vous apprendre un sort.",
+    "leaf": "Touchez le feuillet pour le lire. Il se relit ensuite dans le Grimoire.",
+    "trader": "Touchez le marchand pour voir ce qu’il propose.",
+    "meet": "Touchez cette personne pour lui parler."
   },
   "SIGHTS": {
     "foret_maison": {
@@ -8054,6 +8071,13 @@
     "leave": "Quitter le jeu",
     "closed": "Vous pouvez fermer le jeu.",
     "version": "Version",
+    "help": {
+      "title": "Aides",
+      "show": "Afficher les aides",
+      "says": "Une aide apparaît la première fois que vous trouvez ou pouvez faire quelque chose.",
+      "again": "Revoir toutes les aides",
+      "ready": "Chaque aide reviendra une fois."
+    },
     "home": "Écran d’accueil",
     "newest": "Toujours le dernier débloqué",
     "homes": {

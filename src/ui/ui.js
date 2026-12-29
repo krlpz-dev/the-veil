@@ -56,7 +56,7 @@ const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', '
 //   ui.vapour                                         what both of them are printed with: vapour.js
 //   ui.progress = 0..1                                what has been loaded: the ring behind her head fills with it
 //   ui.whisper(text, {dur, where})                    where: 'low' (default), 'mid', 'high'
-//   ui.hint('move'|'strike'|'dodge'|'heavy'|null)
+//   ui.hint('move'|'trace'|'use'|...|null)         a thumbprint does the gesture, and a small box says it, with a cross to close it: hint.js
 //   await ui.take({items, from, to, finds, keep, leave})   what he has found, large: a touch and it is his, a stroke upwards and it is thrown away: take.js
 //   ui.coins(n, {x, y})                               coins, from there into his purse: purse.js
 //   await ui.page({ sign }) -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused', { sign, known })   (abyss.js)
@@ -71,11 +71,11 @@ const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', '
 const TOUCH = { ui_tick: 'touch', ui_confirm: 'book', page_touch: 'page' };
 
 export class UI {
-  constructor(root, { texts, audio = null, base = 'assets/', settings = null, onSetting = null } = {}) {
-    this.texts = texts; this.audio = audio; this.base = base; this.onSetting = onSetting;
+  constructor(root, { texts, audio = null, base = 'assets/', settings = null, onSetting = null, onAgain = null } = {}) {
+    this.texts = texts; this.audio = audio; this.base = base; this.onSetting = onSetting; this.onAgain = onAgain;
     this.host = root || document.body; this.clock = new Clock(); this.ease = ease;
     this.still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.values = { sound: true, vibration: true, ...(settings || {}) };
+    this.values = { sound: true, vibration: true, hints: true, ...(settings || {}) };
     injectStyle(); setGrid();
     const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = texts?.tongue || 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
@@ -143,7 +143,9 @@ export class UI {
   ending(o) { return this.guard(ending(this, o), 'turn'); }
   // A level: one short light on him, there where he stands on the screen.
   graces(at) { try { return grace(this, at.x, at.y); } catch (e) { console.error('[ui]', e); return false; } }
-  hint(key, at) { hint(this, key, at); }
+  // Shows a beginner what to do: hint.js. A screen says ui.teaches(key, at) once it is there; whoever knows what he has been told already answers (src/game/first.js).
+  hint(key, at, o) { hint(this, key, at, o); }
+  teaches() {}
   // A triangle over something he must not walk past: arrow.js. null: it goes away.
   points(at) { points(this, at); }
   cards() { return this.guard(cards(this), []); }
@@ -217,7 +219,7 @@ export class UI {
     const old = this.line; this.line = null;
     if (old) { old.run?.stop(); const from = old.say.v; this.clock.run(0.22, (k) => old.say.fade(Math.max(k, 1 - from))).then(() => old.say.el.remove()); }
     if (!text) { this.rests(); return; } this.noted?.();
-    const say = new Say(text, 'gothic whisper'), me = { say }; this.line = me; this.root.insertBefore(say.el, this.turn);
+    const say = new Say(text, 'gothic whisper'), me = { say, high: where === 'high' }; this.line = me; this.root.insertBefore(say.el, this.turn);
     const y = where === 'high' ? 0.16 : where === 'mid' ? 0.6 : 0.8;
     say.el.style[where === 'high' ? 'top' : 'bottom'] = where === 'high' ? `calc(${y * 100}% + var(--t))` : where === 'low' ? 'calc(var(--say, 20%) + var(--b))' : `calc(${Math.round((1 - y) * 100)}% + var(--b))`;
     say.el.setAttribute('role', 'status');

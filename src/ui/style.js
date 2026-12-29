@@ -200,6 +200,9 @@ const CSS = `
 .veil .said p{text-wrap:balance}
 .veil .said .effect{color:#e2d8bd;margin-top:3px}
 .veil .said .swap{color:#c4684e;margin-top:5px}
+.veil .tip6{position:absolute;transform:translateX(-50%);box-sizing:border-box;padding:11px 46px 12px 18px;background:#0c0d0df0;border:1px solid #3d524b;box-shadow:0 0 0 3px #0c0d0dc0;pointer-events:none}
+.veil .tip6 p{text-wrap:pretty}
+.veil .tip6 button{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;pointer-events:auto}
 .veil .thumb{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity}
 .veil .dark::before{content:"";position:absolute;inset:-34%;opacity:var(--k,0);background:radial-gradient(closest-side,rgba(7,9,9,.92),rgba(7,9,9,.72) 50%,rgba(7,9,9,0))}
 .veil .thumb .dots{position:relative}
@@ -293,6 +296,10 @@ const CSS = `
 .veil .keys6 dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:7px 0;border-top:1px solid #1f2b29;font-size:17px;line-height:1.22}
 .veil .keys6 dt{flex:0 1 auto;max-width:56%;color:#cfc6ae}
 .veil .keys6 dd{flex:0 1 auto;margin:0;text-wrap:balance;text-align:right;color:#8ba497}
+.veil .help6{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
+.veil .help6 .head6{position:absolute;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+.veil .help6 .says6{position:absolute;margin:0;font-size:18px;line-height:1.3;color:#8ba497;text-wrap:balance}
+.veil .help6 .more6{position:absolute;min-height:48px;padding:0}
 .veil .menu6 .acc6{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:17px;color:#8ba497;text-align:center}
 .veil .menu6 .acc6 button:not(.google){min-height:42px;padding:0 14px}
 .veil .faces6 .on6{border-radius:50%;box-shadow:0 0 0 1.5px #cfc6ae}

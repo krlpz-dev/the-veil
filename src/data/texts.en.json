@@ -915,14 +915,31 @@
     "swipe": "Swipe with the left thumb to step aside.",
     "slip": "With a dagger, swipe the left thumb towards the enemy to get behind them.",
     "hold": "Press, wait, then draw.",
-    "use": "Tap the corner to use an item.",
+    "use": "You are hurt. Touch the top right corner, then a remedy.",
     "search": "Touch the dead to search them.",
     "tool": "Touch a weapon on the ground to pick it up.",
     "cast": "Tap twice with the right thumb to cast a spell.",
     "wound": "Open your bag and touch a remedy to heal yourself.",
     "rift": "Touch the black to put your hand in it.",
     "fire": "Touch the fire to sit by it.",
-    "crown": "Touch the circlet to throw it."
+    "crown": "Touch the circlet to throw it.",
+    "loot": "Touch to keep, slide upwards to throw away.",
+    "heal": "This remedy heals you. Touch the top right corner, then the remedy.",
+    "gear": "Touch the bag to see what you carry, then a thing to equip it.",
+    "bone": "A black bone casts a spell only once. Touch the top right corner, then the bone.",
+    "spells": "In the bag, the Magic page shows your spells. Touch the one you want to cast.",
+    "level": "You gain a level. Touch the top left corner to choose a card.",
+    "power": "Touch this picture to use your skill.",
+    "camp": "Your campfire is ready. Touch the top right corner, then the fire.",
+    "brew": "Three bitter herbs and an empty vial make a healing potion, brewed in the bag.",
+    "piece": "A log, some kindling and a flint make a campfire.",
+    "trinket": "Keep the small things, a merchant or a traveller may want them.",
+    "coins": "Coins are for buying from merchants.",
+    "coffer": "Touch the chest to open it.",
+    "page": "Touch the black page to read it. It may teach you a spell.",
+    "leaf": "Touch the leaf to read it. You can read it again in the Grimoire.",
+    "trader": "Touch the merchant to see what is on offer.",
+    "meet": "Touch this person to talk to them."
   },
   "SIGHTS": {
     "foret_maison": {
@@ -8329,6 +8346,13 @@
     "leave": "Quit the game",
     "closed": "You can close the game.",
     "version": "Version",
+    "help": {
+      "title": "Hints",
+      "show": "Show hints",
+      "says": "A hint appears the first time you find something or can do something.",
+      "again": "See all hints again",
+      "ready": "Each hint will come back once."
+    },
     "home": "Title screen",
     "newest": "Always the latest unlocked",
     "homes": {

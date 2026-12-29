@@ -91,6 +91,8 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   // ---- what one can do: two plates of iron, right under what is said of the thing. The gestures do the same.
   const foot = document.createElement('div'), beside_ = one && flat, wideAs = Math.min(176, ((beside_ ? W * 0.53 - ui.safe.r : W) - 42) / 2), c = [one ? iron(ui, T.keep, () => keeps(all[0]), { how: 'keep', main: true, wide: wideAs }) : iron(ui, T.all, () => keepsAll(), { how: 'keep', main: true, wide: wideAs }), one ? iron(ui, T.away, () => throws(all[0]), { how: 'away', wide: wideAs }) : iron(ui, T.leave, () => ends(), { how: 'leave', wide: wideAs })];
   foot.className = 'ways3'; foot.append(...c); foot.style.cssText = `${beside_ ? `left:47%;right:${ui.safe.r + 10}px;` : ''}bottom:auto;top:${beside_ ? Math.min(ui.vh - ui.safe.b - 14 - PLATE, parseFloat(words.style.top) + high_(items[0], brief) + 16) : ends_(one ? parseFloat(words.style.top) + high_(items[0], brief) + (tight ? 14 : 26) : 1e9)}px;opacity:0`; el.append(foot); let shown = 0; const show = (k) => { shown = k; foot.style.opacity = k; }; clock.run(0.3, show, { delay: turned ? 0 : one ? 0.35 : 0.6 });
+  // The very first time, a thumbprint shows it, and a few words under the plates, or above them when there is no room.
+  if (!turned) clock.wait(one ? 1.1 : 1.3 + items.length * 0.1).then(() => { const o = all.find((q) => q.state === 'here'); if (!over && o) ui.teaches('loot', () => (o.state === 'here' ? { x: o.x, y: o.y } : null), { host: el, foot, left: one && flat }); });
   // A finger has touched nothing: here is what it can do.
   const nudge = () => { c.forEach((b) => b.onlit(true)); clock.wait(0.22).then(() => c.forEach((b) => b.onlit(false))); };
 

@@ -14,7 +14,7 @@ import { KEPT } from './bodies.js';
 
 export const KEY = 'the-veil';
 export const VERSION = 1;
-export const HINT_KEYS = ['move', 'trace', 'back', 'parry', 'swipe', 'hold', 'use', 'search', 'tool', 'wound', 'cast', 'rift', 'fire', 'run', 'slip', 'chest'];                          // what the hand has to learn. The first saves knew other words: only the first one still means the same thing
+export const HINT_KEYS = ['move', 'trace', 'back', 'parry', 'swipe', 'hold', 'use', 'search', 'tool', 'wound', 'cast', 'rift', 'fire', 'run', 'slip', 'chest', 'loot', 'heal', 'gear', 'bone', 'spells', 'level', 'power', 'camp', 'brew', 'piece', 'trinket', 'coins', 'coffer', 'page', 'leaf', 'trader', 'meet'];                          // what the hand has to learn. The first saves knew other words: only the first one still means the same thing
 
 export const LOUD = 10, LEVELS = ['loud', 'music'];          // how loud it can be, and what has a level of its own
 export function freshMeta() {
@@ -39,7 +39,7 @@ export function freshMeta() {
     road: { ...ROAD },   // how far he has walked in all his lives, and when the next rare thing may come (src/data/seldom.js). null in a save from before that: game.js asks his grimoire
     pawn: null,          // what somebody has left behind the grille of the town, and what was lent on it: { kind, id, left, lent } (src/game/pawn.js)
     hints: {},           // hints already given: { move: true... }
-    settings: { sound: true, vibration: true, left: false, loud: LOUD, music: LOUD, tongue: null },          // left: the other hand draws. loud, music: 0..LOUD. tongue: 'en' or 'fr', once he has chosen it. null: the one of his phone
+    settings: { sound: true, vibration: true, hints: true, left: false, loud: LOUD, music: LOUD, tongue: null },          // left: the other hand draws. hints: he wants to be shown (first.js). loud, music: 0..LOUD. tongue: 'en' or 'fr', once he has chosen it. null: the one of his phone
   };
 }
 
@@ -57,8 +57,8 @@ export function cleanMeta(raw) {
   m.relics = ids(raw.relics, RELICS); m.weapons = ids(raw.weapons, WEAPONS);
   m.pawn = cleanPawn(raw.pawn); m.last = cleanLast(raw.last, m.deaths); m.older = (Array.isArray(raw.older) ? raw.older : []).map((l) => cleanLast(l, m.deaths)).filter(Boolean).slice(0, KEPT); m.got = int(raw.got); if (raw.leaves && typeof raw.leaves === 'object') m.leaves = { n: Math.min(12, int(raw.leaves.n)), at: int(raw.leaves.at) }; m.views = ids(raw.views, VIEWS); m.road = raw.road && typeof raw.road === 'object' ? { n: int(raw.road.n), meet: int(raw.road.meet), view: int(raw.road.view), met: ids(raw.road.met, MEETS), lives: Object.fromEntries(Object.entries(raw.road.lives && typeof raw.road.lives === 'object' ? raw.road.lives : {}).filter(([k, v]) => /^[a-z][\w.]{0,47}$/i.test(k) && Number.isInteger(v) && v >= 0)) } : m.runs > 0 ? null : m.road;
   if (raw.heard && typeof raw.heard === 'object') for (const k of Object.keys(m.heard)) m.heard[k] = int(raw.heard[k]);
-  if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true;
-  if (raw.settings && typeof raw.settings === 'object') { for (const k of ['sound', 'vibration', 'left']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k]; for (const k of LEVELS) if (Number.isFinite(raw.settings[k])) m.settings[k] = level(raw.settings[k]); }
+  if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true; if (raw.hints?.chest === false) m.hints.chest = false;
+  if (raw.settings && typeof raw.settings === 'object') { for (const k of ['sound', 'vibration', 'hints', 'left']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k]; for (const k of LEVELS) if (Number.isFinite(raw.settings[k])) m.settings[k] = level(raw.settings[k]); }
   if (raw.settings && Object.hasOwn(TONGUES, raw.settings.tongue)) m.settings.tongue = raw.settings.tongue;
   return m;
 }
@@ -122,6 +122,8 @@ export const rests = (m) => way(m, (r) => ({ view: nextView(r.n, (m.views || [])
 // The night has shown him this one.
 export const sees = (m, id) => keeps({ ...m, views: [...(m.views || []).filter((q) => q !== id), id] }, 'view.' + id);
 export const hintDone = (m, key) => (m.hints[key] ? m : { ...m, hints: { ...m.hints, [key]: true } });
+// All of them once more. chest: false: the triangle of the very first life comes back too, though this is not the first one.
+export const hintsAgain = (m) => ({ ...m, hints: { chest: false } });
 export const setSetting = (m, key, value) => ({ ...m, settings: { ...m.settings, [key]: key === 'tongue' ? value : LEVELS.includes(key) ? level(value) : !!value } });
 
 // ---------------------------------------------------------------- storage
