@@ -272,6 +272,13 @@ const CSS = `
 .veil .menu6 .go6 svg{display:block;color:#8ba497}
 .veil .left6{position:absolute;inset:0;z-index:4;background:#000;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center}
 .veil .keys6{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
+.veil .homes9{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
+.veil .homes9 .head6{position:absolute;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+.veil .homes9 .one9{position:absolute;padding:0;overflow:hidden;box-shadow:0 0 0 1px #263834}
+.veil .homes9 .one9 .dots{position:absolute;left:0;top:0}
+.veil .homes9 .one9.on9{box-shadow:0 0 0 3px #0c0d0d,0 0 0 4.5px #cfc6ae}
+.veil .homes9 .one9:disabled{display:flex;align-items:center;justify-content:center;background:#0f1211;font-size:21px;color:#617c71}
+.veil .homes9 .last9{position:absolute;left:0;right:0;margin:0 auto;width:max-content;min-height:44px;padding:0 14px}
 .veil .keys6 .head6{position:absolute;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
 .veil .keys6 .box6{position:absolute;overflow:hidden;touch-action:none;pointer-events:auto;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,calc(1 - var(--up,0))) 0,#000 26px,#000 calc(100% - 40px),rgba(0,0,0,calc(1 - var(--down,0))) 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,calc(1 - var(--up,0))) 0,#000 26px,#000 calc(100% - 40px),rgba(0,0,0,calc(1 - var(--down,0))) 100%)}
 .veil .keys6 .in6{position:absolute;left:0;right:0;top:0;pointer-events:none}

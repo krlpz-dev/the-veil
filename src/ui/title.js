@@ -2,8 +2,7 @@ import { Word } from './word.js';
 import { profile as mine } from '../game/profile.js';
 import { ASH } from './press.js';
 import { dayOf, whoOf } from '../data/daily.js';
-import { PAGES } from '../data/book.js';
-import { homeAt } from '../data/homes.js';
+import { homeOf } from '../data/homes.js';
 import { binds } from './book.js';
 import { daily } from './daily.js';
 import { Vapour } from './vapour.js';
@@ -24,9 +23,9 @@ const GLINT = [2.6, 6.5, 2.5];                                               // 
 const MUSIC = { file: 'title.mp3', fade: 3, rest: 8, goes: 1.4, pad: 'pad_title' };                   // its music: seconds it takes to come, seconds from its end to its beginning (with the last ones, where hardly anything rings any more, that makes ten), seconds it takes to go when a life begins, and what holds meanwhile
 const REST = 0.26;                                                            // what she gives off when nothing happens
 
-// Who is there: src/data/homes.js says it. ?home=guard, noble or scholar: that one, whatever has been written.
+// Who is there: src/data/homes.js says it. ?home=guard, noble or scholar: that one, whatever has been written or chosen.
 const WHO = { dame: { load: (air, base) => air.load(base), draw: (air, s) => air.lady(s), leave: (air) => air.leave() }, guard, noble, scholar };
-const asked = typeof location !== 'undefined' && new URLSearchParams(location.search).get('home'), shown = (ui) => (Object.hasOwn(WHO, asked) ? WHO[asked] : WHO[homeAt((ui.profile || mine).written() / PAGES)]);
+const asked = typeof location !== 'undefined' && new URLSearchParams(location.search).get('home'), shown = (ui) => (Object.hasOwn(WHO, asked) ? WHO[asked] : WHO[homeOf(ui.profile || mine)]);
 
 // All that she needs, before anybody looks at her. A promise.
 export const readies = async (ui) => { const air = (ui.vapour ||= new Vapour()); await Promise.all([ui.letters, shown(ui).load(air, ui.base)]); await air.wood; };
@@ -34,7 +33,9 @@ export const readies = async (ui) => { const air = (ui.vapour ||= new Vapour());
 export async function title(ui, { ready = null, kept: life = null } = {}) {
   const { clock, texts, ease } = ui, el = ui.open('title', 'black'), air = (ui.vapour ||= new Vapour()).fit(ui.vw, ui.vh), who = () => ui.profile || mine;
   let kept = !ready, here = -1, t = 0, acc = 0, dark = 1; if (ready) Promise.resolve(ready).catch(() => {}).then(() => { kept = true; });
-  el.append(air.canvas); air.canvas.style.opacity = 0; const her = shown(ui), pic = her.load(air, ui.base).then((ok) => { if (ok) here = 0; });
+  el.append(air.canvas); air.canvas.style.opacity = 0; let her = shown(ui); const pic = her.load(air, ui.base).then((ok) => { if (ok) here = 0; });
+  // He has asked for somebody else (homes.js). Whoever is there stays until the other one can be drawn. Nothing is given back between two of moonlit.js: they are kept under the same names.
+  let last = pic; const swaps = () => { last = last.then(async () => { const next = shown(ui), had = her; if (next === had || !yes || ui.screen !== el || !(await next.load(air, ui.base)) || ui.screen !== el) return; if (left >= 0) return; her = next; here = Math.max(here, COMES); if (had === WHO.dame || next === WHO.dame) had.leave(air); paint(); }).catch(() => {}); };
   await ui.letters; if (ui.screen !== el) return;
 
   // A browser says nothing before it is touched. With a piece of music to play, that touch is asked for in the dark, and she comes with the music.
@@ -49,7 +50,7 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   // The music of the game, or the one he has put here (song.js): it leaves as soon as he goes for a life, and comes back if he does not.
   let own = null; const sings = () => { if (own) ui.audio?.theme?.(own.file, { at: own.at }); else if (own === false) ui.audio?.theme?.((ui.audio.base || '') + MUSIC.file, { fade: MUSIC.fade, rest: MUSIC.rest, pad: MUSIC.pad }); }, quiet = () => ui.audio?.theme?.(null, { fade: MUSIC.goes }), strikes = () => { if (!ui.audio?.iron?.('great', { gain: 0.5 })) ui.sound('ui_confirm', { gain: 0.7 }); };
   ui.audio?.irons?.();
-  const box = document.createElement('div'), lines = [['new', () => texts.UI.fresh, fresh], life && ['back', () => texts.UI.resume, back], ['day', () => texts.DAILY.title, today], ['marks', () => texts.STIGMATA.title, () => over(() => ui.stigmata({ host: el, profile: who() }))], ['book', () => texts.BOOK.title, () => over(() => ui.book({ host: el })), () => who().p.fresh.length > 0], ['menu', () => texts.MENU.title, () => over(() => ui.menu({ host: el, spoken: () => { for (const l of lines) l.b.says(l.text()); place(); } }))]].filter(Boolean).map(([id, text, fn, news], i) => {
+  const box = document.createElement('div'), lines = [['new', () => texts.UI.fresh, fresh], life && ['back', () => texts.UI.resume, back], ['day', () => texts.DAILY.title, today], ['marks', () => texts.STIGMATA.title, () => over(() => ui.stigmata({ host: el, profile: who() }))], ['book', () => texts.BOOK.title, () => over(() => ui.book({ host: el })), () => who().p.fresh.length > 0], ['menu', () => texts.MENU.title, () => over(() => ui.menu({ host: el, spoken: () => { for (const l of lines) l.b.says(l.text()); place(); }, picked: swaps }))]].filter(Boolean).map(([id, text, fn, news], i) => {
     const plain = ['marks', 'book', 'menu'].includes(id), b = ui.choice(text(), plain ? () => { ui.audio?.unlock?.(); ui.sound('ui_confirm', { gain: 0.8 }); fn(); } : fn, { face: 'small', size: 30, seed: 4 + i, sound: null }), l = { id, text, b, first: id === 'new', mark: news && (() => b.classList.toggle('new6', news())) }; b.dataset.line = id; b.onlit = (on) => { l.on = on; }; l.mark?.(); box.append(b); return l;
   }), line = Object.fromEntries(lines.map((l) => [l.id, l.b])), shade = document.createElement('div'); box.className = 'lines6'; shade.className = 'shade6'; el.append(shade, box);          // what is under the words is a little darker: she stays, and they can be read
   const listen = ui.choice(texts.SONG.listen, null, { face: 'small', size: 36, seed: 4 }); if (deaf) { box.style.display = 'none'; el.append(listen); for (const n of ['pointerup', 'click']) el.addEventListener(n, hears); }

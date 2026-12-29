@@ -8328,7 +8328,16 @@
     "me": "Name and profile picture",
     "leave": "Quit the game",
     "closed": "You can close the game.",
-    "version": "Version"
+    "version": "Version",
+    "home": "Title screen",
+    "newest": "Always the latest unlocked",
+    "homes": {
+      "dame": "The White Lady",
+      "guard": "The dead young man",
+      "noble": "The Noble Assassin",
+      "scholar": "The Scholar of the Void"
+    },
+    "needs": "{n}% of the grimoire must be filled."
   },
   "CONTROLS": {
     "title": "Controls",

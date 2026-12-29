@@ -8053,7 +8053,16 @@
     "me": "Nom et image de profil",
     "leave": "Quitter le jeu",
     "closed": "Vous pouvez fermer le jeu.",
-    "version": "Version"
+    "version": "Version",
+    "home": "Écran d’accueil",
+    "newest": "Toujours le dernier débloqué",
+    "homes": {
+      "dame": "La Dame blanche",
+      "guard": "Le jeune mort",
+      "noble": "La Noble assassin",
+      "scholar": "L’Érudit du Vide"
+    },
+    "needs": "Il faut avoir rempli {n} % du grimoire."
   },
   "CONTROLS": {
     "title": "Contrôles",

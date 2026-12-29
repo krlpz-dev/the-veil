@@ -5,18 +5,19 @@ import { Avatar } from './avatar.js';
 import { plate } from './closer.js';
 import { controls } from './controls.js';
 import { official } from './gate.js';
+import { homes } from './homes.js';
 import { pencil } from './icons.js';
 import { leave } from './leave.js';
 import { persona } from './persona.js';
 import { Word } from './word.js';
 
-// How he wants it, over the first screen: who he is (persona.js), how loud the world and the music are, whether the phone shakes, which hand draws, the language, all the gestures (controls.js), the way out (leave.js), his account.
-//   await menu(ui, { host, spoken })     spoken(): the language has changed, what lies under it has to be written again
+// How he wants it, over the first screen: who he is (persona.js), how loud the world and the music are, whether the phone shakes, which hand draws, the language, who waits on the first screen (homes.js), all the gestures (controls.js), the way out (leave.js), his account.
+//   await menu(ui, { host, spoken, picked })     spoken(): the language has changed, what lies under it has to be written again. picked(): somebody else waits on the first screen
 //   Upright: himself, the rows, his account, one under the other. On its side: himself and his account on the left, the rows on the right.
 const make = (tag, cls = '', css = '') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; }, clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), LIT = 1.25, DIM = 0.42;
 
-export async function menu(ui, { host = ui.screen, spoken = () => {} } = {}) {
-  const was = { keys: host.keys, refit: host.refit }; await ui.fonts; let how = 'again', turned = false; while (how === 'again') { how = host.isConnected ? await lays(ui, host, spoken, turned) : 'back'; turned = true; } host.keys = was.keys; host.refit = was.refit;
+export async function menu(ui, { host = ui.screen, spoken = () => {}, picked = () => {} } = {}) {
+  const was = { keys: host.keys, refit: host.refit }; await ui.fonts; let how = 'again', turned = false; while (how === 'again') { how = host.isConnected ? await lays(ui, host, spoken, picked, turned) : 'back'; turned = true; } host.keys = was.keys; host.refit = was.refit;
 }
 
 // From nothing to as loud as it can be, in steps. on(v): he has moved it.
@@ -27,7 +28,7 @@ function level(ui, label, wide, get, on) {
   for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, (e) => { if (e.pointerId === id) { id = null; el.classList.remove('held'); } }); el.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.code]; if (d) { e.preventDefault(); e.stopPropagation(); to(get() + d); } }); show(); return { el, show };
 }
 
-async function lays(ui, host, spoken, turned) {
+async function lays(ui, host, spoken, picked, turned) {
   const { clock, texts, flat, safe, cloud } = ui, T = texts.MENU, A = texts.BOOK.account, profile = ui.profile || mine, tight = ui.vh < 700, el = make('div', 'menu6', turned ? '' : 'opacity:0'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T.title); host.append(el);
   const word = (text, size, light = 1, o = {}) => new Word(text, { face: 'small', size, seed: text.length + 3, width: 900, worn: 0.2, ...o }).set(1, light); let open = true, busy = false, other = false, answer;          // other: the phone has been turned while he was writing his name
    const done = new Promise((ok) => { answer = ok; });
@@ -46,7 +47,7 @@ async function lays(ui, host, spoken, turned) {
   bar(T.sound, 'loud'); bar(T.music, 'music'); if (typeof navigator !== 'undefined' && navigator.vibrate && matchMedia('(pointer:coarse)').matches) row(T.vibration, pair([[true, T.on], [false, T.off]], () => ui.settings.vibration, (v) => { ui.setSetting('vibration', v); if (v) ui.buzz([30, 40, 30]); }));
   row(T.hand, pair([[false, T.right], [true, T.left]], () => !!ui.settings.left, (v) => ui.setSetting('left', v))); row(T.tongue, pair(Object.entries(texts.TONGUES), () => texts.tongue, (id) => { ui.speaks(id); spoken(); ends('again'); }));
   const opens = (label, does, sign = '') => { const b = make('button', 'go6'), w = word(label, tight || flat ? 25 : 28, 0.95, { left: true }); b.type = 'button'; b.setAttribute('aria-label', label); b.innerHTML = sign; b.prepend(w.el); b.onlit = (on) => w.set(1, on ? 1.6 : 0.95); ui.tap(b, async () => { if (busy || !open) return; busy = true; await does(ui, el); busy = false; if (other) ends('again'); }); row(null, b); };
-  opens(texts.CONTROLS.title, controls, '<svg viewBox="0 0 12 20" width="10" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg>'); opens(T.leave, leave);
+  const arrow = '<svg viewBox="0 0 12 20" width="10" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg>'; opens(T.home, (u, e) => homes(u, e, picked), arrow); opens(texts.CONTROLS.title, controls, arrow); opens(T.leave, leave);
   const acc = cloud && cloud.state !== 'off' ? cloud : null, accH = acc ? (tight ? 70 : 84) : 0, top = flat ? safe.t + 14 : him.offsetTop + him.offsetHeight + (tight ? 12 : 30), low = foot + 52 + (flat ? 8 : tight ? 10 : 20) + (flat ? 0 : accH), high = Math.min(62, (ui.vh - top - low) / rows.length), y0 = top + (flat ? Math.max(0, (ui.vh - top - low - high * rows.length) / 2) : Math.max(0, Math.min(30, (ui.vh - top - low - high * rows.length) / 3)));
   rows.forEach(([label, what], i) => { const r = make('div', 'row6', `left:${x}px;width:${wide}px;top:${y0 + i * high}px;height:${high}px`); r.append(...(label ? [word(label, tight || flat ? 25 : 28, 0.95, { left: true }).el] : []), what); el.append(r); });
   // ---- his account

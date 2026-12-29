@@ -1,6 +1,7 @@
 // What stays of whoever plays, from one life to the next: what he has met (the grimoire, src/data/book.js), what he has done (src/data/feats.js), and the figures behind both. Nothing in here changes a life: the game gives him nothing for it.
 // It is kept on his phone, beside the save of the game and apart from it, and like it never throws. It is made to be joined with another one of his (an account, a second phone): merge() loses nothing and counts nothing twice.
 //   id, name, face, born     which one, what he is called or null, the round picture he goes by or null (src/data/avatars.js), since when (ms)
+//   home               who waits for him on the first screen (src/data/homes.js): the one he has chosen, 'newest' when he wants the last who has come, null when he has never said
 //   found              { 'arms.epee': when }: the pages that are written
 //   fresh              those he has not looked at yet, here
 //   done               { kills_50: when }: the deeds
@@ -39,11 +40,11 @@ const OTHER = /[^A-Za-z0-9ÀÂÆÇÈÉÊËÎÏÔÙÛàâäæçèéêëîïôöù
 export const lettered = (s) => String(s ?? '').normalize('NFC').replace(OTHER, (c) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(OTHER, '').replace(/ +/g, ' ').replace(/^ /, '').slice(0, LONGEST);
 export const nameable = (s) => { const n = lettered(s).trim(); return n.length >= 2 && /[^ .'’_-]/.test(n) ? n : null; };
 
-export const freshProfile = (now = Date.now()) => ({ v: 1, id: 'p' + some(), device: 'd' + some(), name: null, face: null, born: now, found: {}, fresh: [], done: {}, sums: {}, tops: {}, past: [], days: {} });
+export const freshProfile = (now = Date.now()) => ({ v: 1, id: 'p' + some(), device: 'd' + some(), name: null, face: null, home: null, born: now, found: {}, fresh: [], done: {}, sums: {}, tops: {}, past: [], days: {} });
 // Anything at all becomes something one can trust. A page or a deed the game does not know any more stays: it may come back.
 export function cleanProfile(raw) {
   const p = freshProfile(), r = group(raw); for (const k of ['id', 'device']) if (typeof r[k] === 'string' && NAME.test(r[k])) p[k] = r[k];
-  p.name = called(r.name); p.face = typeof r.face === 'string' && FACE.test(r.face) ? r.face : null; p.born = num(r.born) || p.born; p.found = figures(r.found); p.done = figures(r.done); p.tops = figures(r.tops);
+  p.name = called(r.name); p.face = typeof r.face === 'string' && FACE.test(r.face) ? r.face : null; p.home = word(r.home); p.born = num(r.born) || p.born; p.found = figures(r.found); p.done = figures(r.done); p.tops = figures(r.tops);
   p.fresh = Array.isArray(r.fresh) ? [...new Set(r.fresh)].filter((k) => p.found[k]) : []; for (const [d, o] of Object.entries(group(r.sums))) if (NAME.test(d)) p.sums[d] = figures(o);
   p.past = lives(Array.isArray(r.past) ? r.past : []); p.days = roads(r.days); return p;
 }
@@ -51,7 +52,7 @@ const both = (a, b, f) => { const out = { ...a }; for (const k in b) out[k] = k 
 // Two profiles of the same man. a is the one of this phone.
 export function merge(a, b) {
   const found = both(a.found, b.found, Math.min), sums = both(a.sums, b.sums, (x, y) => both(x, y, Math.max));
-  return { ...a, id: a.born <= b.born ? a.id : b.id, name: a.name || b.name, face: a.face || b.face, born: Math.min(a.born, b.born), found, fresh: [...a.fresh, ...Object.keys(b.found).filter((k) => !a.found[k] && b.fresh.includes(k))], done: both(a.done, b.done, Math.min), sums, tops: both(a.tops, b.tops, Math.max), past: lives(a.past, b.past), days: roads(a.days, b.days) };
+  return { ...a, id: a.born <= b.born ? a.id : b.id, name: a.name || b.name, face: a.face || b.face, home: a.home || b.home || null, born: Math.min(a.born, b.born), found, fresh: [...a.fresh, ...Object.keys(b.found).filter((k) => !a.found[k] && b.fresh.includes(k))], done: both(a.done, b.done, Math.min), sums, tops: both(a.tops, b.tops, Math.max), past: lives(a.past, b.past), days: roads(a.days, b.days) };
 }
 
 function box() { try { return globalThis.localStorage ?? null; } catch { return null; } }
@@ -112,6 +113,7 @@ export class Profile {
   frees() { const o = this.p.past[0]; if (o?.won) { o.hand = true; this.dirty = true; } }
   looked(key) { const i = this.p.fresh.indexOf(key); if (i >= 0) { this.p.fresh.splice(i, 1); this.dirty = true; } }
   rename(s, face = this.p.face) { this.p.name = called(s); this.p.face = face; this.dirty = true; this.save(); }
+  houses(id) { this.p.home = word(id); this.dirty = true; this.save(); }
   // Another one of his comes in.
   joins(raw, silent = false) { this.p = merge(this.p, cleanProfile(raw)); this.adds(); this.dirty = true; for (const id in FEATS) this.weighs([id]); this.save(silent); }
 }
