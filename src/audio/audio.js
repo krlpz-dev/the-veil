@@ -9,6 +9,7 @@
 //   (*) the world goes away, what is close stays as it is: his own steps, a breath
 
 import { APP } from '../app.js';
+import { pace } from '../data/film.js';
 import { stone } from './stone.js';
 import { leather } from './leather.js';
 import { stuff } from './stuff.js';
@@ -399,8 +400,14 @@ export class AudioBox {
     try { if (!s.g) { const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(s.el).connect(g); g.connect(this.songs); s.g = g; } if (c.state !== 'running') c.resume?.()?.catch?.(() => {}); } catch (e) { this.warn(e); }
     s.el.play().then(() => { s.asks = false; if (this.song !== s) return; s.on = true; if (s.pad && s.el.currentTime < 1) this.stop(s.pad, { fade: 6 }); if (s.g) this.ramp(s.g.gain, s.gain, s.fade); this.ramp(this.under.gain, 0, Math.min(1, s.fade)); }, (e) => { s.asks = false; if (e?.name === 'NotSupportedError') s.bad = true; });
   }
+  // The piece goes with a film, which is at t: a little faster or slower, or put back where it must be. stuck: the film stands still, and the piece with it.
+  follows(t, stuck = false) {
+    const s = this.song, el = s?.el; if (!s?.on || s.asks) return; if (stuck) { if (!s.held) { s.held = true; el.pause(); } return; } if (s.held) { s.held = false; s.off = null; el.play().catch(() => {}); } if (el.seeking || el.paused) return;
+    const off = el.currentTime - t, rate = pace(s.off = s.off == null ? off : s.off + (off - s.off) * 0.15, el.playbackRate), now = performance.now();
+    if (rate) { if (el.playbackRate !== rate) el.playbackRate = rate; } else if (now > (s.moved || 0) + 1500) { s.moved = now; s.off = null; el.playbackRate = 1; el.currentTime = t + 0.05; }
+  }
   // Nobody listens: it waits where it is.
-  rest() { const s = this.song; if (!s) return; s.on = false; s.el.pause(); }
+  rest() { const s = this.song; if (!s) return; s.on = s.held = false; s.off = null; s.el.pause(); }
 
   // ---- what is done to everything
 

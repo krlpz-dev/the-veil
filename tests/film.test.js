@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { FILMS, MUSIC, ends, fits, kindOf } from '../src/data/film.js';
+import { CALM, FILMS, MUSIC, pace, ends, fits, kindOf } from '../src/data/film.js';
 
 const SCREENS = [[390, 844], [360, 640], [412, 915], [320, 568], [844, 390], [932, 430], [640, 360], [768, 1024], [1440, 900], [300, 900]];
 test('there is one for each way of holding the phone, and it fills the glass', () => {
@@ -14,4 +14,8 @@ test('its title is whole and in the middle, also for the instant when the phone 
 });
 test('the films and their music are there, and begin before all of them has come', () => {
   for (const { file } of Object.values(FILMS)) { const d = fs.readFileSync('public/assets/' + file), at = d.indexOf('moov'); assert.ok(d.length < 14e6 && at > 0 && at < d.indexOf('mdat'), 'tools/film.sh'); } assert.ok(fs.existsSync('public/assets/audio/' + MUSIC));
+});
+test('its music is held to the picture, and never comes to its own end under it', () => {
+  assert.equal(CALM, 15); assert.ok(fs.statSync('public/assets/audio/' + MUSIC).size > 24000 * 36, 'tools/film_music.py');
+  assert.equal(pace(0.02), 1); assert.ok(pace(0.05) < 1 && pace(-0.05) > 1); assert.ok(pace(0.02, 0.98) < 1, 'it goes on until they are together'); assert.equal(pace(0.004, 0.98), 1); assert.equal(pace(1.4), null); assert.equal(pace(-1.4), null);
 });
