@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { ALL, FACE, WAITS, any, free, known } from '../src/data/avatars.js';
-import { entry } from '../src/data/book.js';
+import { PAGES, entry } from '../src/data/book.js';
 import { calledOn, dayOf, left, seedOf } from '../src/data/daily.js';
 import { hands, mirrors } from '../src/data/hands.js';
 import EN from '../src/data/texts.en.json' with { type: 'json' };
@@ -31,8 +31,10 @@ test('a name is letters, has two of them at least, and never holds anything else
 
 test('every round picture is there, and those that would tell too much wait for a page of the grimoire', () => {
   assert.equal(new Set(ALL).size, ALL.length); for (const id of ['champ', 'aube', 'troncs', 'cordes', 'roofs', 'rue', 'mains']) { assert.ok(!ALL.includes(`scene_${id}`)); assert.ok(ALL.includes(known(`scene_${id}`)), 'whoever had a picture that has left has another: ' + id); } assert.equal(known('nobody'), null); for (const id of Object.keys(WAITS)) assert.ok(ALL.includes(id), id); for (const id of ALL) { assert.ok(FACE.test(id), id); assert.ok(fs.existsSync(`public/assets/ui/avatar/${id}.webp`), id); } const p = new Profile(memory()), asked = new Set();
-  const spy = { ...p, p: p.p, knows: (k) => { asked.add(k); return false; }, sum: (k) => p.sum(k) }; for (const [id, f] of Object.entries(WAITS)) { assert.ok(ALL.includes(id), id); assert.ok(!f(spy), id); } for (const k of asked) assert.ok(entry(k), `no page ${k}`);
+  const spy = { ...p, p: p.p, knows: (k) => { asked.add(k); return false; }, sum: (k) => p.sum(k), has: (k) => p.has(k), written: () => 0 }; for (const [id, f] of Object.entries(WAITS)) { assert.ok(ALL.includes(id), id); assert.ok(!f(spy), id); } for (const k of asked) assert.ok(entry(k), `no page ${k}`);
   for (let i = 0; i < 40; i++) assert.ok(free(p, any(p))); assert.ok(!free(p, 'nobody'));
+  for (const id of ['home_dame', 'statue_nonne', 'statue_guerisseuse', 'pose_nonne', 'pose_guerisseuse']) assert.ok(free(p, id), id); p.earns('unseen_25'); for (const id of ['statue_assassine', 'pose_assassine']) assert.ok(free(p, id), id); assert.ok(!free(p, 'home_guard'));
+  const full = (n) => ({ ...spy, written: () => n * PAGES }); assert.ok(free(full(0.35), 'home_guard')); assert.ok(!free(full(0.35), 'home_noble')); assert.ok(free(full(0.7), 'home_noble')); assert.ok(!free(full(0.7), 'home_scholar')); assert.ok(free(full(1), 'home_scholar'));
 });
 
 test('the path of the day has a name that does not come back for more than a month, the same in both languages', () => {

@@ -1,10 +1,14 @@
 import LIST from './avatars.json' with { type: 'json' };
+import { PAGES } from './book.js';
+import { HOMES } from './homes.js';
+import { wakes } from './survivors.js';
 
 // The round picture somebody goes by, on his profile and in the list of those who have tried the road of the day. Nearly all the paintings of the game can be taken from the first day (tools/ui_avatars.py cuts them). Those that would tell the end, or a scene one meets once in many lives, wait until he has been there.
 //   free(profile, id)      any(profile, rng)   one of those that are free, for whoever has none yet
 export const FACE = /^[a-z0-9_]{1,40}$/, ALL = LIST;
-const page = (...keys) => (p) => keys.some((k) => p.knows(k)), end = (p) => p.sum('ends') > 0, hand = (p) => p.sum('hand') > 0;
+const page = (...keys) => (p) => keys.some((k) => p.knows(k)), end = (p) => p.sum('ends') > 0, hand = (p) => p.sum('hand') > 0, home = (id) => (p) => p.written() / PAGES >= HOMES.find((h) => h.id === id).from, woken = (id) => (p) => wakes(p, id);
 export const WAITS = {
+  home_guard: home('guard'), home_noble: home('noble'), home_scholar: home('scholar'), statue_assassine: woken('assassine'), pose_assassine: woken('assassine'),          // whoever waits on the first screen, once he has been there; the noblewoman, once she sleeps among the others
   scene_malthaus: end, scene_tranche: hand, scene_leve: hand, foe_gardienne: page('bosses.gardienne'),
   scene_scholars: page('erudits.erudits_neige', 'erudits.erudits_chateau'), scene_scholars_near: page('erudits.erudits_chateau'), scene_scholars_hands: page('erudits.erudits_salle'),
   scene_dame_eau: page('people.dame_eau'), scene_dame_dague: page('people.dame_eau'), scene_dame_reflet: page('people.dame_eau'),

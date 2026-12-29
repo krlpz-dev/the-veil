@@ -1,11 +1,16 @@
 """The little round pictures one can take for oneself (src/ui/persona.js): each is cut out of a picture of the game, round what one looks at in it.
-   python3 tools/ui_avatars.py [name ...]     -> public/assets/ui/avatar/<name>.webp, and src/data/avatars.json: which there are, in the order one sees them
-   Nothing is painted for them. A new painting (scene_<name>.webp, book/foe_<name>.webp, cards/<name>.webp) needs one line here."""
+   python3 tools/ui_avatars.py [--src <sources-jeu>] [name ...]     -> public/assets/ui/avatar/<name>.webp, and src/data/avatars.json: which there are, in the order one sees them
+   Nothing is painted for them. A new painting (scene_<name>.webp, book/foe_<name>.webp, cards/<name>.webp) needs one line here.
+   --src: the folder of the private paintings, for the pictures cut out of them (statue_, pose_). Without it those keep the file they have."""
 import json, os, sys
 import numpy as np
 from PIL import Image, ImageOps
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); UI = os.path.join(HERE, 'public/assets/ui'); OUT = os.path.join(UI, 'avatar'); SIZE = 144
 # What one looks at, in parts of the width and of the height: it stands in the middle of the circle. And how far round it, in parts of the width. After a change, look at all of them in their circle.
+# Whoever has a face is set a very little higher than the middle (Karl, 29/12).
+HOMES = '''title .475 .290 .215|title_guard .510 .394 .330 .80|title_noble .492 .260 .155 .72|title_scholar .503 .299 .280 .80'''
+STATUES = '''nonne .480 .131 .205|guerisseuse .485 .127 .205|assassine .483 .131 .205'''          # the three women on their lid, dressed
+POSES = '''nonne-2 .510 .217 .190|guerisseuse-3 .524 .255 .190|assassine .503 .263 .155 .78'''          # and as they were painted standing. The paintings of both are not in the repository
 SCENES = '''crane .537 .344 .414|loup_oeil .500 .374 .365|oeil .526 .309 .392|pupille .523 .363 .381|garde .516 .329 .248|genou .488 .212 .240|dame_lueur .500 .168 .235|dame_seuil .504 .176 .192|dame_reflet .500 .212 .395|dame_crete .488 .157 .192
 dame_geante .480 .160 .197|dame_escalier .472 .186 .180|dame_eau .500 .243 .213|dame_pre .500 .553 .168|dame_dague .627 .361 .373|bandeau .540 .420 .460|epingle .500 .390 .352|pendant .477 .420 .373|medaillon .500 .503 .363|pendentif .500 .420 .420
 camee .500 .420 .460|eyering .500 .467 .397|fibule .521 .541 .347|chapelet .500 .300 .480|sceau .500 .400 .480|bracelet .511 .327 .370|perles .481 .586 .397|cage .520 .383 .467|malthaus .531 .207 .319|tranche .539 .237 .308
@@ -35,20 +40,24 @@ meche .493 .210 .413|nail .500 .250 .500|needle .500 .250 .500|nurse .500 .250 .
 remous .500 .250 .500|riposte .500 .250 .500|s_belly .500 .250 .500|s_finger .500 .250 .500|s_heart .500 .250 .500|s_hip .500 .250 .500|s_lid .500 .269 .453|s_lip .500 .269 .440|s_lung .500 .250 .500|s_palm .500 .250 .500
 s_ribs .500 .250 .500|s_shoulder .500 .250 .500|scales .500 .250 .500|second .500 .250 .500|serpe .627 .250 .493|smoke .427 .237 .453|spear .387 .250 .400|spectacles .500 .250 .500|stone .387 .178 .333|suture .413 .250 .427
 throat .520 .183 .360|tongue .500 .250 .500|tooth .500 .245 .347|trade .500 .250 .500|verdict .500 .250 .500|vial .500 .250 .500|wall .500 .250 .500|whistle .500 .250 .500'''
-def cut(im, x, y, r):
-    """A square round (x, y). Where it goes over the edge of the picture, the picture goes on as in a mirror: what one looks at never leaves the middle."""
+def cut(im, x, y, r, lift=1):
+    """A square round (x, y). Where it goes over the edge of the picture, the picture goes on as in a mirror: what one looks at never leaves the middle. lift: under 1, its shadows come up; a face in the dark has to be read when it is small too."""
     w, h = im.size; s = round(2 * r * w); a, b = round(x * w - s / 2), round(y * h - s / 2); g = np.asarray(im.convert('L')); m = max(0, -a, -b, a + s - w, b + s - h)
     if m: g = np.pad(g, m, mode='reflect')
-    return ImageOps.autocontrast(Image.fromarray(g[b + m:b + m + s, a + m:a + m + s]).resize((SIZE, SIZE), Image.LANCZOS), cutoff=(1, 0.6))
-def spec(s): return [(p[0], *map(float, p[1:])) for p in (q.split() for q in s.replace('\n', '|').split('|')) if len(p) == 4]
-def main(only):
+    out = ImageOps.autocontrast(Image.fromarray(g[b + m:b + m + s, a + m:a + m + s]).resize((SIZE, SIZE), Image.LANCZOS), cutoff=(1, 0.6)); return out if lift == 1 else out.point([round(255 * (i / 255) ** lift) for i in range(256)])
+def spec(s): return [(p[0], *map(float, p[1:])) for p in (q.split() for q in s.replace('\n', '|').split('|')) if len(p) in (4, 5)]
+def main(only, src=None):
     os.makedirs(OUT, exist_ok=True); all_ = []
+    for name, *at in spec(HOMES): all_.append(('home_' + (name[6:] or 'dame'), f'{name}.webp', at))
+    for kind, where, l in (('statue', 'en-tenue', STATUES), ('pose', 'postures', POSES)):
+        for name, *at in spec(l): all_.append((f"{kind}_{name.split('-')[0]}", src and os.path.join(os.path.abspath(src), 'survivantes', where, name + '.png'), at))
     for kind, where, l in (('scene', 'scene_', SCENES), ('foe', 'book/foe_', FOES), ('grace', 'book/grace_', GRACES), ('card', 'cards/', CARDS)):
         for name, *at in spec(l): all_.append((f'{kind}_{name}', f'{where}{name}.webp', at))
     for id, f, at in all_:
-        if only and id not in only: continue
+        if only and id not in only or not f: continue
         im = Image.open(os.path.join(UI, f)).convert('RGBA'); bg = Image.new('RGBA', im.size, (0, 0, 0, 255)); im = Image.alpha_composite(bg, im)
         cut(im, *at).save(os.path.join(OUT, id + '.webp'), quality=72, method=6)
     json.dump([a[0] for a in all_], open(os.path.join(HERE, 'src/data/avatars.json'), 'w'), separators=(',', ':'))
     return [a[0] for a in all_]
-if __name__ == '__main__': print(len(main(sys.argv[1:])))
+if __name__ == '__main__':
+    a = sys.argv[1:]; src = a.pop(a.index('--src') + 1) if '--src' in a else None; print(len(main([x for x in a if x != '--src'], src)))
