@@ -9,6 +9,7 @@
 //   tops               { step: 5 }: the best of them
 //   past               the last lives, the newest first: { t: when it ended, who, land: 'foret_souche', by: who killed him, m, s, n: metres, seconds, how many he killed, on: { held, top, legs, cape }, vows: what he had sworn, won, back: when what he had was taken back }
 //   days               the roads of the day he has tried (src/data/daily.js): { '2026-12-25': { m, n, p, won } }: metres, how many he killed, places
+//   anew               when he has begun his grimoire again (ms), or 0: what another phone has from before that no longer counts (older)
 import { FEATS } from '../data/feats.js';
 import { CHAPTERS, entry } from '../data/book.js';
 import { ALL as SLEEPERS, FIRST, SURVIVORS, near, wakes } from '../data/survivors.js';
@@ -40,17 +41,21 @@ const OTHER = /[^A-Za-z0-9ÀÂÆÇÈÉÊËÎÏÔÙÛàâäæçèéêëîïôöù
 export const lettered = (s) => String(s ?? '').normalize('NFC').replace(OTHER, (c) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(OTHER, '').replace(/ +/g, ' ').replace(/^ /, '').slice(0, LONGEST);
 export const nameable = (s) => { const n = lettered(s).trim(); return n.length >= 2 && /[^ .'’_-]/.test(n) ? n : null; };
 
-export const freshProfile = (now = Date.now()) => ({ v: 1, id: 'p' + some(), device: 'd' + some(), name: null, face: null, home: null, born: now, found: {}, fresh: [], done: {}, sums: {}, tops: {}, past: [], days: {} });
+export const freshProfile = (now = Date.now()) => ({ v: 1, id: 'p' + some(), device: 'd' + some(), name: null, face: null, home: null, born: now, found: {}, fresh: [], done: {}, sums: {}, tops: {}, past: [], days: {}, anew: 0 });
 // Anything at all becomes something one can trust. A page or a deed the game does not know any more stays: it may come back.
 export function cleanProfile(raw) {
   const p = freshProfile(), r = group(raw); for (const k of ['id', 'device']) if (typeof r[k] === 'string' && NAME.test(r[k])) p[k] = r[k];
-  p.name = called(r.name); p.face = typeof r.face === 'string' && FACE.test(r.face) ? r.face : null; p.home = word(r.home); p.born = num(r.born) || p.born; p.found = figures(r.found); p.done = figures(r.done); p.tops = figures(r.tops);
+  p.name = called(r.name); p.face = typeof r.face === 'string' && FACE.test(r.face) ? r.face : null; p.home = word(r.home); p.born = num(r.born) || p.born; p.anew = num(r.anew); p.found = figures(r.found); p.done = figures(r.done); p.tops = figures(r.tops);
   p.fresh = Array.isArray(r.fresh) ? [...new Set(r.fresh)].filter((k) => p.found[k]) : []; for (const [d, o] of Object.entries(group(r.sums))) if (NAME.test(d)) p.sums[d] = figures(o);
   p.past = lives(Array.isArray(r.past) ? r.past : []); p.days = roads(r.days); return p;
 }
 const both = (a, b, f) => { const out = { ...a }; for (const k in b) out[k] = k in out ? f(out[k], b[k]) : b[k]; return out; };
-// Two profiles of the same man. a is the one of this phone.
+// What is left of a profile when he begins his grimoire again: himself, the lives he has had, the roads of the day, his stigmata and what they have bought (stigmata.js, graces.js), the first screens that have come. No page, no deed, and none of the figures that would bring them back at once.
+const STAYS = /^(glow|glow_out|glow_back|(up|dn|paid|back)\..+)$/, HOLDS = /^(home|up_at\..+)$/, only = (o, re) => Object.fromEntries(Object.entries(o).filter(([k]) => re.test(k)));
+export const older = (p, anew) => ({ ...p, found: {}, fresh: [], done: {}, sums: Object.fromEntries(Object.entries(p.sums).map(([d, o]) => [d, only(o, STAYS)])), tops: only(p.tops, HOLDS), anew });
+// Two profiles of the same man. a is the one of this phone. When one of them has been begun again since, the other brings only what that would have left.
 export function merge(a, b) {
+  const anew = Math.max(a.anew, b.anew); if (a.anew < anew) a = older(a, anew); if (b.anew < anew) b = older(b, anew);
   const found = both(a.found, b.found, Math.min), sums = both(a.sums, b.sums, (x, y) => both(x, y, Math.max));
   return { ...a, id: a.born <= b.born ? a.id : b.id, name: a.name || b.name, face: a.face || b.face, home: a.home || b.home || null, born: Math.min(a.born, b.born), found, fresh: [...a.fresh, ...Object.keys(b.found).filter((k) => !a.found[k] && b.fresh.includes(k))], done: both(a.done, b.done, Math.min), sums, tops: both(a.tops, b.tops, Math.max), past: lives(a.past, b.past), days: roads(a.days, b.days) };
 }
@@ -68,6 +73,8 @@ export class Profile {
   before() { let m; try { m = loadMeta(this.store); } catch { return; } this.quiet = true; for (const [k, v] of [['kills', m.kills], ['deaths', m.deaths], ['lives', m.runs], ['ends', m.victories]]) if (v) this.add(k, v); if (m.runs) this.most('step', m.best); this.quiet = false; }
   // silent: whoever is told that it has been kept is not (cloud.js: he has just done it).
   save(silent = false) { if (!this.dirty) return true; try { this.store.setItem(KEY, JSON.stringify(this.p)); this.dirty = false; } catch { return false; } if (!silent) for (const f of this.ears) f({ what: 'saved' }); return true; }
+  // He begins his grimoire again. His other phones do the same as soon as they hear of it (merge).
+  forgets() { this.p = older(this.p, Math.max(this.clock(), this.p.anew + 1)); this.adds(); this.dirty = true; return this.save(); }
   // Somebody else's account on this phone: what was here is in his own already.
   empties() { this.p = freshProfile(this.clock()); this.adds(); this.dirty = true; this.save(); }
   // fn({ what: 'found' | 'done' | 'saved', id }): something new, or it has been kept. Gives back how not to hear it any more.
@@ -82,7 +89,7 @@ export class Profile {
   // Can this jewel be found? It has to have appeared in the grimoire first: the deed it waits for is done, or it waits for none.
   opens(id) { const j = JEWELS[id]; return !j || !j.deed || this.has(j.deed); }
   // What a page looks like: 'found', 'seen' (it has appeared, he has not had it yet) or null (black).
-  state(e) { return this.knows(e.key) ? 'found' : e.sworn ? (this.has(SWEARS) ? 'seen' : null) : e.asked ? (open(this, e.id) ? 'seen' : null) : (e.jewel && this.opens(e.id)) || e.who ? 'seen' : null; }
+  state(e) { return this.knows(e.key) ? 'found' : e.sworn ? (this.has(SWEARS) ? 'seen' : null) : e.asked ? (open(this, e.id) ? 'seen' : null) : e.jewel && this.opens(e.id) ? 'seen' : null; }
   sum(k) { return this.all[k] || 0; }
   // How many different ones have been counted under that name: 'cast.' for the spells he has sent.
   many(start) { return Object.keys(this.all).filter((k) => k.startsWith(start)).length; }

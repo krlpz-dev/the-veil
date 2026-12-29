@@ -8337,7 +8337,17 @@
       "noble": "The Noble Assassin",
       "scholar": "The Scholar of the Void"
     },
-    "needs": "{n}% of the grimoire must be filled."
+    "needs": "{n}% of the grimoire must be filled.",
+    "anew": {
+      "says": "Erase all achievements, unlocked survivors and grimoire pages? Your name, picture, stigmata and their marks, and past lives stay.",
+      "here": "Without signing in, only this phone is reset.",
+      "yes": "Erase everything",
+      "no": "Erase nothing",
+      "done": "Erased.",
+      "kept": "Erased on this phone. The account will follow at the next connection.",
+      "full": "Nothing could be erased on this phone.",
+      "on": "Continue"
+    }
   },
   "CONTROLS": {
     "title": "Controls",

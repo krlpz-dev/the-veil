@@ -408,6 +408,7 @@ const CSS = `
 .veil .gate6 .without{height:48px;font:500 15px/1 'Google Sans',Roboto,Arial,sans-serif;color:#b4b8b4}
 .veil .gate6 .without:active{opacity:.6}
 .veil .gate6 p{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(300px,86vw);margin:10px 0 0;text-align:center;font:500 14px/1.45 'Google Sans',Roboto,Arial,sans-serif;color:#8d928d}
+.veil .anew6{width:min(320px,86vw)} .veil .anew6 span{text-align:center;font:500 15px/1.5 'Google Sans',Roboto,Arial,sans-serif;color:#b4b8b4} .veil .anew6 .google span{font:inherit;color:inherit}
 .veil .account5 button:not(.google){min-height:40px;padding:0 6px;font-size:18px;color:#141713;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .veil .account5 button:not(.google).lit{opacity:.6}
 .veil .last5{position:absolute;display:flex;justify-content:center;gap:12px}

@@ -88,3 +88,11 @@ test('an account: two phones hold the same grimoire, without a network nothing i
     const c = new Cloud(new Profile(memory()), { config: null }); assert.equal(c.state, 'off'); assert.ok(!c.asks); await c.wakes(); assert.equal(c.state, 'off');
   } finally { console.warn = warn; for (const o of [a, b]) clearTimeout(o.c.wait); }
 });
+
+test('he begins his grimoire again: no deed comes back, neither from his figures nor from another phone, and what he has bought stays', () => {
+  const a = fresh(), b = fresh(); for (const p of [a, b]) { p.add('kills', 60); p.add('kill.chevalier', 10); p.add('glow', 90); p.add('up.vagabond.force'); p.finds('arms.epee'); p.most('step', 6); } a.rename('Karl'); a.buries({ t: 5, who: 'vagabond' }); assert.ok(a.has('chevalier_10') && a.knows('survivors.chevalier'));
+  a.forgets(); const none_ = (p) => { assert.deepEqual([p.p.done, p.p.found, p.p.fresh, p.sum('kills'), p.top('step')], [{}, {}, [], 0, 0]); }; none_(a); assert.deepEqual([a.p.name, a.p.past.length, a.sum('glow'), a.sum('up.vagabond.force')], ['Karl', 1, 90, 1]);
+  a.joins(b.p); none_(a); assert.equal(a.sum('glow'), 180); a.add('kills', 2); b.joins(a.p); assert.deepEqual([Object.keys(b.p.done), b.sum('kills'), b.sum('glow')], [['kills_1'], 2, 180]); b.joins(a.p); assert.equal(b.sum('kills'), 2);
+});
+
+test('the page of a survivor who still sleeps is black', () => { const p = fresh(), e = { key: 'survivors.chevalier', id: 'chevalier' }; assert.equal(p.state(CHAPTERS.find((c) => c.id === 'survivors').list.find((q) => q.id === 'chevalier')), null); p.add('kill.chevalier', 10); assert.equal(p.state(e), 'found'); });

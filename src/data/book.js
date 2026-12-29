@@ -31,8 +31,8 @@ export const CHAPTERS = [
   { id: 'fires', of: 'place', big: true, list: list('fires', scenes.filter((k) => k.startsWith('feu_')), (k) => ({ name: BOOK.places[k], line: T.SIGHTS[k]?.lines[0] || '' }), (k) => ({ art: 'place_' + k })) },
   // The castle of the scholars and what they give (src/game/ledge.js): on no plan, so it has a chapter of its own, and nobody needs it to have seen every place of a country.
   { id: 'erudits', of: 'place', big: true, list: list('erudits', scenes.filter((k) => k.startsWith('erudits_')), (k) => ({ name: BOOK.places[k], line: k === 'erudits_' + LIT ? T.SPELLS[LIT].line : '' }), (k) => ({ art: 'place_' + k })) },
-  // Whoever gets up at the beginning of a life (survivors.js). One reads there what each of them waits for.
-  { id: 'survivors', of: 'survivor', big: true, list: list('survivors', SLEEPERS, (k) => { const { name, gift, lack } = T.SURVIVORS[k]; return { name, line: gift, effect: lack }; }, () => ({ who: true })) },
+  // Whoever gets up at the beginning of a life (survivors.js). The page of one who still sleeps is black, and a touch says what he waits for (src/ui/book.js).
+  { id: 'survivors', of: 'survivor', big: true, list: list('survivors', SLEEPERS, (k) => { const { name, gift, lack } = T.SURVIVORS[k]; return { name, line: gift, effect: lack }; }) },
   // The words he can give before he leaves (oaths.js). A seal is his when he has kept one as far as the end.
   { id: 'oaths', of: 'oath', big: true, list: list('oaths', Object.keys(OATHS), (k) => T.OATHS[k], (k) => ({ sworn: true, art: OATHS[k].art })) },
   // What the White Lady can be asked for (graces.js). It is written the day he leaves with it; what he could ask for already can be read there.

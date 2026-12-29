@@ -10,9 +10,9 @@ import { lying } from '../gfx/small.js';
 export class Leaves {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.mesh = null; }
   dispose() { this.mesh?.removeFromParent(); this.mesh = null; }
-  // What the plan has to know is in what the game remembers; what he has read is in his profile, which may have come from another phone.
+  // What the plan has to know is in what the game remembers; what he has read is in his profile, which may have come from another phone, or have been begun again (profile.forgets): they lie on the way again.
   counts() {
-    const { ctx } = this, { profile, kit } = ctx; if (!profile) return; const n = LEAVES.filter((id) => profile.knows('leaves.' + id)).length; if (n > ctx.meta.leaves.n) { ctx.meta = kit.meta.reads(ctx.meta, n); kit.meta.saveMeta(ctx.meta); }
+    const { ctx } = this, { profile, kit } = ctx; if (!profile) return; const n = LEAVES.filter((id) => profile.knows('leaves.' + id)).length; if (n > ctx.meta.leaves.n || (profile.p.anew && n < ctx.meta.leaves.n)) { ctx.meta = n > ctx.meta.leaves.n ? kit.meta.reads(ctx.meta, n) : { ...ctx.meta, leaves: { n, at: ctx.meta.runs } }; kit.meta.saveMeta(ctx.meta); }
   }
   has(part) { return has(this.run.world, part); }
   enter(build, node) {

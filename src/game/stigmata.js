@@ -18,7 +18,7 @@ export const near = (who, had, id) => chart(who).at[id].to.some((q) => q === HEA
 export function stops(p, who, id, had = ranks(p, who)) { const s = chart(who).at[id], n = had[id] || 0; return n >= s.mark.tiers.length ? 'full' : !n && !near(who, had, id) ? 'far' : costs(s, n) > held(p) ? 'dear' : null; }
 export function raise(p, who, id, now = Date.now()) {
   const had = ranks(p, who); if (stops(p, who, id, had)) return false; const n = costs(chart(who).at[id], had[id] || 0);
-  p.add(`up.${who}.${id}`); p.add('paid.' + who, n); p.add('glow_out', n); p.add('raised'); p.most('up_at.' + who, now); p.save(); return true;
+  p.add(`up.${who}.${id}`); p.add('paid.' + who, n); p.add('glow_out', n); p.most('up_at.' + who, now); p.save(); return true;
 }
 // How much would come back, and all of it does. What he has now goes with it.
 export const worth = (p, who) => Math.max(0, p.sum('paid.' + who) - p.sum('back.' + who));

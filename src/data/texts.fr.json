@@ -8062,7 +8062,17 @@
       "noble": "La Noble assassin",
       "scholar": "L’Érudit du Vide"
     },
-    "needs": "Il faut avoir rempli {n} % du grimoire."
+    "needs": "Il faut avoir rempli {n} % du grimoire.",
+    "anew": {
+      "says": "Effacer tous les succès, les survivants débloqués et les pages du grimoire ? Le nom, la photo, les stigmates et leurs marques, et les vies passées restent.",
+      "here": "Sans connexion, seul ce téléphone est remis à zéro.",
+      "yes": "Tout effacer",
+      "no": "Ne rien effacer",
+      "done": "C’est effacé.",
+      "kept": "C’est effacé sur ce téléphone. Le compte suivra à la prochaine connexion.",
+      "full": "Rien n’a pu être effacé sur ce téléphone.",
+      "on": "Continuer"
+    }
   },
   "CONTROLS": {
     "title": "Contrôles",
