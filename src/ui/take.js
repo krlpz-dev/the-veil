@@ -6,6 +6,7 @@ import { Plate, RATIO } from './plate.js';
 import { outline } from './bag.js';
 import { brief as short_, tells } from './gauges.js';
 import { nails } from './nails.js';
+import { rankOf } from '../data/rank.js';
 import { plate as iron } from './closer.js';
 import { handled, wordsOf } from './stuff.js';
 import { RELICS } from '../data/relics.js';
@@ -58,7 +59,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
 
   // ---- where they wait. One: as large as it can be, its words under it. More: each weapon on its side on its own line, the rest two by two
   const { dot } = grid, W = ui.vw, top = ui.safe.t + (tight ? 66 : 78), low = ui.vh * (tight ? 0.63 : 0.6), mid = W / 2, all = [], wide = Math.min(W - 16, 420) / 2, word = (t, w, size) => new Word(wordsOf(texts, t).name, { face: 'small', size, seed: t.id.length + 2, width: w });
-  const make = (t, view, x, y, name, under, half, tell = null) => { const o = { t, view, tell, x, y, name, half, px: x, py: y, vx: 0, vy: 0, nail: !one && name ? nails(ui, t, { word: false }) : null, size: 0.16, turn: 0, alpha: 0, gain: 1, state: 'in', age: turned ? RISE : -LATE - all.length * 0.1, beat: all.length * 0.9 }; if (name) { name.el.classList.add('at'); name.el.style.cssText = `left:${x}px;top:${under}px;transform:translateX(-50%)`; el.append(name.el); if (o.nail) { o.nail.set(0); o.nail.el.classList.add('at'); o.nail.el.style.cssText = `left:${x}px;top:${under + name.sheet.h * name.sheet.dot - 1}px;transform:translateX(-50%);opacity:0`; el.append(o.nail.el); } if (tell) tell.style.cssText += `;left:${x}px;top:${under + name.sheet.h * name.sheet.dot + NAILS + 1}px`; } view.el.style.opacity = 0; el.append(view.el); all.push(o); return o; };
+  const make = (t, view, x, y, name, under, half, tell = null) => { const o = { t, view, tell, x, y, name, half, px: x, py: y, vx: 0, vy: 0, nail: !one && name ? nails(ui, t, { word: false }) : null, size: 0.16, turn: 0, alpha: 0, gain: 1, state: 'in', age: turned ? RISE : -LATE - all.length * 0.1, beat: all.length * 0.9 }; if (name) { name.el.classList.add('at'); name.el.style.cssText = `left:${x}px;top:${under}px;transform:translateX(-50%)`; el.append(name.el); if (o.nail) { o.nail.set(0); o.nail.el.classList.add('at'); o.nail.el.style.cssText = `left:${x}px;top:${under + name.sheet.h * name.sheet.dot - 1}px;transform:translateX(-50%);opacity:0`; el.append(o.nail.el); } if (tell) tell.style.cssText += `;left:${x}px;top:${under + name.sheet.h * name.sheet.dot + (o.nail?.rank ? NAILS : 0) + 1}px`; } view.el.style.opacity = 0; el.append(view.el); all.push(o); return o; };
   const words = document.createElement('div'); words.className = 'at told'; el.append(words);
   // Its words, all of them. One thing alone: they come first, and the picture has what is left above his hands. On a small screen what it looks like is not said when that would leave nothing to see of it.
   const under = ui.vh - ui.safe.b - PLATE - (tight ? 34 : 60), box = (t, short) => {
@@ -79,7 +80,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
     const plan = (k, real) => {
       let y = top; const n = Math.round((Math.min(each * 0.72, flat ? 190 : 136) * k) / dot);
       for (const row of rows) {
-        const arm = !flat && row[0].kind === 'weapon', a = arm && prints.d.arms[row[0].id], s = row.map((t) => (arm ? prints.laid(t, (clamp(a.h * 0.72, W * 0.5, Math.min(W * 0.86, 400)) * (0.35 + 0.65 * k)) / dot / a.h) : prints.icon(t, n))), high = Math.max(...s.map((q) => q.h)) * dot, names = row.map((t) => word(t, arm ? W * 0.9 : each - 6, tight ? 24 : 27)), says = row.map((t) => told_(t, arm ? W * 0.9 : each - 10)), under = Math.max(...names.map((w, i) => w.sheet.h * w.sheet.dot + says[i].h)) + NAILS + 2;
+        const arm = !flat && row[0].kind === 'weapon', a = arm && prints.d.arms[row[0].id], s = row.map((t) => (arm ? prints.laid(t, (clamp(a.h * 0.72, W * 0.5, Math.min(W * 0.86, 400)) * (0.35 + 0.65 * k)) / dot / a.h) : prints.icon(t, n))), high = Math.max(...s.map((q) => q.h)) * dot, names = row.map((t) => word(t, arm ? W * 0.9 : each - 6, tight ? 24 : 27)), says = row.map((t) => told_(t, arm ? W * 0.9 : each - 10)), under = Math.max(...names.map((w, i) => w.sheet.h * w.sheet.dot + says[i].h + (rankOf(row[i]) ? NAILS : 0))) + 2;
         if (real) row.forEach((t, i) => { const x = mid + (i - (row.length - 1) / 2) * each; make(t, new Print(s[i]), x, y + high / 2, names[i], y + high + 1, arm ? W / 2 : each / 2, says[i].el); }); y += high + under + gap;
       }
       return y;

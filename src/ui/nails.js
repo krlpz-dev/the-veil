@@ -5,6 +5,7 @@ import { rankOf } from '../data/rank.js';
 // The first time he sees the thing they are driven in one after the other, and he hears it. Afterwards they are simply there.
 //
 //   const n = nails(ui, t, { word, big })     word: false when there is no room for one      n.el   n.w, n.h: css px   n.rank
+//                                             a thing without a rarity (rank 0) has an empty one, which takes no room
 //     n.set(k)       0..1: how much of it is there, without a sound
 //     n.drive()      now, one by one
 //   small(px, w, x, y, rank)   the same in a sheet that is already there: heads of three dots, for a corner of a square
@@ -13,8 +14,11 @@ export const INKS = [null, '#8d8781', '#b07a4c', '#c9c4bd', '#dca63f', '#e8573a'
 const HEAD = ['..222..', '.23221.', '2332211', '2222111', '2221110', '.21110.', '..100..'], N = 7, GAP = 4, EACH = 0.13, WAIT = 0.12, FALL = 0.09;
 const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
+const none = () => { const o = { el: document.createElement('div'), rank: 0, w: 0, h: 0, set: () => o, drive: () => Promise.resolve(), gone: () => o.el.remove() }; return o; };
+
 export function nails(ui, t, { word = true } = {}) {
-  const rank = rankOf(t), M = METAL[rank], el = document.createElement('div'), s = new Sheet(rank * (N + GAP) - GAP + 4, N + 6), says = word ? document.createElement('span') : null, { px, w, h } = s; el.className = 'nails'; el.dataset.rank = rank; el.append(s.canvas);
+  const rank = rankOf(t); if (!rank) return none();
+  const M = METAL[rank], el = document.createElement('div'), s = new Sheet(rank * (N + GAP) - GAP + 4, N + 6), says = word ? document.createElement('span') : null, { px, w, h } = s; el.className = 'nails'; el.dataset.rank = rank; el.append(s.canvas);
   if (says) { says.textContent = ui.texts.RARITY[rank - 1]; says.style.color = INKS[rank]; el.append(says); }
   // One head: how far it still is from the wood, 1 to 0, and how much light runs over it.
   const head = (i, off, gleam) => {

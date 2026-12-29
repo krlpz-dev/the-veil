@@ -5,13 +5,13 @@ import { GEAR } from './wear.js';
 import { RELICS } from './relics.js';
 import { makeOf, ownOf, rankAt, varies } from './weapons.js';
 
-// How rare a thing is, whatever it is: 1 makeshift, 2 crafted, 3 masterwork, 4 of legend, 5 what only the forge makes (`forged` in src/data/weapons.js): it is never found. Its name is RARITY in the texts, its sign is so many nails under the name of the thing (src/ui/nails.js).
+// How rare a thing is, whatever it is: 1 makeshift, 2 crafted, 3 masterwork, 4 of legend, 5 what only the forge makes (`forged` in src/data/weapons.js): it is never found. 0: it has no rarity, and no sign of one: remedies and black bones are always the same, whoever has them. Its name is RARITY in the texts, its sign is so many nails under the name of the thing (src/ui/nails.js).
 // Nothing is written by hand where a number says it already: what a merchant asks, what it keeps away from the flesh, and the Void, which has only ever been in things with a story.
 const GUARD = 0.4;                                                       // the guard, all parts of him together, that only a master can give
-const SMALL = { salve: 3, flask: 2, campfire: 2, vial: 2, flint: 2, cle: 2, spectacles: 2, whistle: 2, dent_or: 3 }, sum = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
+const SMALL = { campfire: 2, vial: 2, flint: 2, cle: 2, spectacles: 2, whistle: 2, dent_or: 3 }, sum = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
 export function rankOf(t) {
-  const { kind, id } = t;
-  if (kind === 'weapon') return makeOf(t); if (t.black || voidOf(id)) return 4; if (kind === 'spell') return pale(id) ? 4 : 3; if (kind === 'bone') return 3;
+  const { kind, id } = t; if (kind === 'item' || kind === 'bone') return 0;
+  if (kind === 'weapon') return makeOf(t); if (t.black || voidOf(id)) return 4; if (kind === 'spell') return pale(id) ? 4 : 3;
   if (kind === 'relic') return RELICS[id].alone ? 4 : rankAt(price(t));
   if (kind === 'wear') { const g = GEAR[id]; return g.alone ? 4 : (g.worth || 1) < 2 ? 1 : sum(g.guard) >= GUARD || (g.gives && !g.weight) ? 3 : 2; }
   return SMALL[id] ?? 1;
