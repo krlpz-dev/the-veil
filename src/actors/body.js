@@ -19,7 +19,7 @@ import { MASS, cut, shudder, stump } from '../combat/cut.js';
 import { clamp, damp, smooth, wrapPi } from '../core/mathx.js';
 import { bus } from '../core/bus.js';
 import { fallDye } from '../data/wear.js';
-import { WEAPONS } from '../data/weapons.js';
+import { WEAPONS, borneOf } from '../data/weapons.js';
 import GEAR from '../data/gear.json' with { type: 'json' };
 import FINE from '../data/harness.json' with { type: 'json' };
 import { strapped } from '../anim/board.js';
@@ -114,7 +114,7 @@ export class Body {
   equip(id) {
     if (this.wmesh) { this.group.remove(this.wmesh); this.steel?.dispose(); this.wmesh = null; } this.sheath.strip();
     const own = id ? this.weapons?.defs?.[id] || BLADES[id] || BLADES.epee : null, both = this.asset.stow && WEAPONS[id]?.both, d = this.def = both ? { ...own, second: both } : own; this.weapon = id || null;      // who was taught holds a sword with both hands
-    this.anim.kit = WEAPONS[id]?.class || 'sword';
+    this.anim.kit = WEAPONS[id]?.class || 'sword'; this.anim.borne = borneOf(WEAPONS[id]);
     this.heft = WEAPONS[id]?.weight ?? HEFT[id] ?? 1; this.blade.on = this.haft.on = !!d; this.reach = 0.75 * this.scale; this.left.w = 0; if (!d) return;
     const g = this.asset.grip.R; this.gj = J.RightHand; this.gp = Float32Array.from(g.pos); this.gq = Float32Array.from(g.quat); qnorm(this.gq, 0); this.held = 0; this.grown = false;
     this.edge = d.line || [d.x || 0, d.blade[0], d.x || 0, d.blade[1]];                                      // where the iron begins and where it ends: most follow the handle, a scythe leaves it

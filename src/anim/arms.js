@@ -4,15 +4,20 @@ import { qarc, qimul, qmul, qnorm, qrot, rigidInv } from './flat.js';
 import { reach } from './limb.js';
 
 // The arms of the model the hero, the women and the villagers are all made on stop short of what a man has: from the shoulder to the wrist, 28 % of his height where it should be a third.
-// Each bone is this much longer along itself, no thicker, from the moment the files are read: skeleton, skin, clothes, hit volumes, grips, and the iron over them. The files stay as they were made.
+// Each bone is this much longer along itself, from the moment the files are read: skeleton, skin, clothes, hit volumes, grips, and the iron over them. The files stay as they were made.
 const BONES = { Arm: 1.28, ForeArm: 1.2, Hand: 1.05 }, MODEL = 'hero';
 export const ARMS = JOINTS.map((n) => BONES[n.replace(/^(Left|Right)/, '')] || 1);
+// A forearm made longer and no thicker is skin on bones: it has its flesh again, most of it under the elbow, hardly any at the wrist. y: metres from the elbow, len: from there to the wrist, both as the model was made.
+const FLESH = 0.4, LEAST = 0.1, isFore = (j) => j === J.LeftForeArm || j === J.RightForeArm;
+const flesh = (y, len) => 1 + LEAST + FLESH * Math.exp(-(((y / len - 0.27) / (y / len < 0.27 ? 0.34 : 0.36)) ** 2));
+const span = (skel, j) => Math.hypot(...[0, 1, 2].map((c) => skel.bindPos[(j + 1) * 3 + c] - skel.bindPos[j * 3 + c]));
 export const lengthens = (id) => id === MODEL;
 
 // Where a point that goes with these bones is now. at: from how the model was made (asset.was).
 function mover(was, now) {
   const Y = new Float32Array(NJ * 3); for (let j = 0; j < NJ; j++) qrot(Y, j * 3, was.bindQuat, j * 4, 0, 1, 0); const a = was.bindPos, b = now.bindPos;
-  return (j, x, y, z, w, o) => { const i = j * 3, k = (ARMS[j] - 1) * ((x - a[i]) * Y[i] + (y - a[i + 1]) * Y[i + 1] + (z - a[i + 2]) * Y[i + 2]); for (let c = 0; c < 3; c++) o[c] += w * (b[i + c] - a[i + c] + Y[i + c] * k); };
+  const len = [J.LeftForeArm, J.RightForeArm].reduce((m, j) => ({ ...m, [j]: span(was, j) }), {}), D = [0, 0, 0];
+  return (j, x, y, z, w, o) => { const i = j * 3; D[0] = x - a[i]; D[1] = y - a[i + 1]; D[2] = z - a[i + 2]; const l = D[0] * Y[i] + D[1] * Y[i + 1] + D[2] * Y[i + 2], k = (ARMS[j] - 1) * l, t = len[j] ? flesh(l, len[j]) - 1 : 0; for (let c = 0; c < 3; c++) o[c] += w * (b[i + c] - a[i + c] + Y[i + c] * k + (D[c] - Y[i + c] * l) * t); };
 }
 const longer = (pos) => { const o = Float32Array.from(pos); for (let i = 1; i < NJ; i++) for (let c = 0; c < 3; c++) o[i * 3 + c] *= ARMS[PARENT[i]]; return o; };
 const own = (j, p) => [p[0], p[1] * ARMS[j], p[2]], HANDS = { R: J.RightHand, L: J.LeftHand };
@@ -41,7 +46,8 @@ export function sleeves(m, { was, now, order }) {
 const known = new Map();
 export function iron(skel, j) {
   const k = j === J.LeftArm || j === J.RightArm ? (ARMS[j] + 1) / 2 : ARMS[j]; if (k === 1) return null; if (known.has(j)) return known.get(j); const Y = new Float32Array(3); qrot(Y, 0, skel.bindQuat, j * 4, 0, 1, 0);
-  const f = ([x, y, z]) => { const s = (k - 1) * (x * Y[0] + y * Y[1] + z * Y[2]); return [x + Y[0] * s, y + Y[1] * s, z + Y[2] * s]; }, made = new WeakMap();
+  const len = isFore(j) ? span(skel, j) / ARMS[j] : 0;
+  const f = ([x, y, z]) => { const l = x * Y[0] + y * Y[1] + z * Y[2], s = (k - 1) * l, t = len ? flesh(l, len) : 1; return [x, y, z].map((v, c) => Y[c] * (l + s) + (v - Y[c] * l) * t); }, made = new WeakMap();
   f.mesh = (g) => { let o = made.get(g); if (!o) { o = g.clone(); const p = g.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) a.set(f([p.getX(i), p.getY(i), p.getZ(i)]), i * 3); o.setAttribute('position', new BufferAttribute(a, 3)); o.userData = {}; made.set(g, o); } return o; };
   known.set(j, f); return f;
 }

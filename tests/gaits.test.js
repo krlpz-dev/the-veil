@@ -7,8 +7,9 @@ import { ARMS } from '../src/anim/arms.js';
 import { grown } from '../src/anim/grow.js';
 import { Dummy } from '../src/anim/dummy.js';
 import { Animator } from '../src/anim/animator.js';
+import { qrot } from '../src/anim/flat.js';
 import { J } from '../src/anim/skeleton.js';
-import { ARM, nearer } from '../src/data/weapons.js';
+import { ARM, WEAPONS, borneOf, nearer } from '../src/data/weapons.js';
 
 const C = new URL('../public/assets/chars/', import.meta.url), hero = readChar('hero', (n) => fs.readFileSync(new URL(n, C))), at = (p, n) => p.slice(J[n] * 3, J[n] * 3 + 3), far = (p, a, b) => Math.hypot(...at(p, a).map((v, i) => v - at(p, b)[i]));
 
@@ -32,6 +33,19 @@ test('men and women do not walk alike, and nobody slides', () => {
 test('with his weapon out he walks and runs the same way, and both hands stay on what they hold', () => {
   const uses = (her, kit) => { const a = new Animator(hero.clips); a.her = her; a.kit = kit; a.carry(true, false); return [a.use.walk, a.use.run]; };
   assert.deepEqual(uses(false, 'sword'), ['walk', 'jog']); assert.deepEqual(uses(true, 'axe'), ['walk_axe_her', 'jog_axe_her']);
+  assert.deepEqual(['dague', 'courte', 'epee', 'hachette', 'longue', 'espadon', 'hache', 'lance'].map((w) => borneOf(WEAPONS[w])), ['low', 'low', 'low', 'low', 'high', 'high', 'high', null]);
   const d = new Dummy(hero), gap = (n, t) => { d.from(hero.clips.get(n), t); return Math.hypot(...[0, 1, 2].map((k) => d.pos[J.LeftHand * 3 + k] - d.pos[J.RightHand * 3 + k])); };
   for (const k of ['', '_axe', '_spear']) { const g = gap(`idle${k}`, 0); for (const n of [`walk${k}`, `walk${k}_her`, `jog${k}`, `jog${k}_her`]) for (let t = 0; t < hero.clips.get(n).dur; t += 0.05) assert.ok(Math.abs(gap(n, t) - g) < 0.06, `${n}: ${gap(n, t).toFixed(2)} for ${g.toFixed(2)}`); }
+});
+
+test('no wrist is broken, on his guard or running; beside him the point is low and clear of the ground, on his shoulder it is behind him', () => {
+  const d = new Dummy(hero), g = hero.grip.R, v = new Float32Array(9), look = (n, t) => {
+    d.from(hero.clips.get(n), t); const h = at(d.pos, 'RightHand'), e = at(d.pos, 'RightForeArm'), s = at(d.pos, 'RightArm'), u = h.map((x, k) => x - e[k]); qrot(v, 0, d.quat, J.RightHand * 4, 0, 1, 0); qrot(v, 3, g.quat, 0, 0, 1, 0); qrot(v, 6, d.quat, J.RightHand * 4, v[3], v[4], v[5]);
+    return { wrist: (Math.acos(Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / Math.hypot(...u))) * 180) / Math.PI, to: [v[6], v[7], v[8]], h, s };
+  };
+  for (const n of ['idle', 'walk', 'walk_her', 'idle_dagger', 'walk_dagger', 'idle_axe', 'walk_axe', 'jog_low', 'jog_low_her', 'jog_high', 'jog_high_her']) for (let t = 0; t < hero.clips.get(n).dur; t += 0.04) {
+    const q = look(n, t); assert.ok(q.wrist < 40, `${n}: ${q.wrist.toFixed(0)}`);
+    if (/low/.test(n)) assert.ok(q.to[1] < -0.2 && q.h[1] + q.to[1] * 0.95 > 0 && q.h[1] < q.s[1] - 0.5, `${n} ${t.toFixed(2)}: ${q.h[1].toFixed(2)} ${q.to[1].toFixed(2)}`);
+    if (/high/.test(n)) assert.ok(q.to[2] < -0.3 && q.to[1] > 0.3, `${n}: ${[...q.to]}`);
+  }
 });

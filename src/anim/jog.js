@@ -1,6 +1,7 @@
 import GAITS from '../data/gaits.json' with { type: 'json' };
 import { J, POSE } from './skeleton.js';
 import { qnlerp } from './flat.js';
+import { bears, wrists } from './borne.js';
 import { Dummy, FPS, pack, through } from './dummy.js';
 
 // He runs, with all that he has on his back. Nothing of an athlete: short strides near the ground, the heel first, the whole weight on each leg before the next one comes.
@@ -59,4 +60,5 @@ export function runs(set, asset) {
   if (!set.map.has('stroll')) return; gaits(set); const made = []; for (const w of ['stroll', 'jog_free']) for (const her of ['_her', '']) made.push([`${w}_spear${her}`, shafts(set, asset, w + her, `${w}_spear`)]);
   for (const k of ['', '_dagger', '_axe', '_spear']) for (const her of ['_her', '']) made.push([`walk${k}${her}`, armed(set, asset, 'stroll' + her, 'walk' + k, false, k.slice(1))], [`jog${k}${her}`, armed(set, asset, 'jog_free' + her, 'walk' + k, true, k.slice(1))]);
   for (const [name, m] of made) if (m) set.add(name, m, FPS);
+  wrists(set, asset); bears(set, asset);
 }
