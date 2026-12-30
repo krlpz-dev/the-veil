@@ -20,6 +20,8 @@ import { segmentsAt } from '../gfx/materials.js';
 import { MASS, cut, shudder, stump } from '../combat/cut.js';
 import { clamp, damp, smooth, wrapPi } from '../core/mathx.js';
 import { bus } from '../core/bus.js';
+import { Strung } from '../gfx/strung.js';
+import { LOOSE } from '../anim/draw.js';
 import { fallDye } from '../data/wear.js';
 import { WEAPONS, borneOf } from '../data/weapons.js';
 import GEAR from '../data/gear.json' with { type: 'json' };
@@ -155,14 +157,20 @@ export class Body {
   // Something small in his left hand, while he uses it: src/gfx/small.js. null: the hand is empty again.
   // both: he holds it between his two hands, along the line that goes from one to the other.
   bring(id, both = false) {
-    this.both = both; if (this.small) { this.group.remove(this.small); this.small = null; } const s = this.weapons?.small; if (!id || !s || !this.material || !this.asset.grip.L) return;
-    const m = (this.small = new Mesh(s.shape(id), s.material)); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = 'small'; this.grasps(V, Q); this.carry(m, V, Q); this.group.add(m);
+    this.both = both; if (this.small) { this.group.remove(this.small); this.small = null; } this.bowed?.dispose(); this.bowed = null; const s = this.weapons?.small; if (!id || !s || !this.material || !this.asset.grip.L) return;
+    const m = (this.small = new Mesh(s.shape(id), s.material)); if (m.geometry.userData.arrow) { this.bowed = new Strung(m.geometry); m.geometry = this.bowed.geometry; } m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = 'small'; this.grasps(V, Q); this.carry(m, V, Q); this.group.add(m);
   }
   grasps(p, q) {
     if (!this.both) { this.palm(p, q); return; } const g = this.asset.grip.R.pos, h = J.RightHand; this.palm(p, q); qrot(p, 3, this.quat, h * 4, g[0], g[1], g[2]); let l = 0; for (let i = 0; i < 3; i++) { const r = p[i + 3] + this.pos[h * 3 + i]; p[i + 3] = p[i] - r; p[i] = (p[i] + r) / 2; l += p[i + 3] ** 2; }
     l = Math.sqrt(l) || 1; qarc(q, 0, 0, 1, 0, p[3] / l, p[4] / l, p[5] / l);
   }
   palm(p, q) { const g = this.asset.grip.L, h = J.LeftHand; qrot(p, 0, this.quat, h * 4, g.pos[0], g.pos[1], g.pos[2]); for (let i = 0; i < 3; i++) p[i] += this.pos[h * 3 + i]; q.set(g.quat, 12); qnorm(q, 12); qmul(q, 0, this.quat, h * 4, q, 12); }
+
+  // A bow: its string goes with his other hand, from when that hand is there until it opens. p, q: the palm that has the wood.
+  bends(p, q) {
+    const g = this.asset.grip.R.pos, h = J.RightHand, a = this.anim.act, on = a?.name === 'bow_draws'; qrot(V, 3, this.quat, h * 4, g[0], g[1], g[2]); for (let i = 0; i < 3; i++) V[i + 3] += this.pos[h * 3 + i] - p[i];
+    qirot(V, 6, q, 0, V[3], V[4], V[5]); this.bowed.follows(V.subarray(6, 9), { draws: on, shot: on && a.c >= LOOSE, able: !(this.missing & (bit(SEG.foreR) | bit(SEG.foreL))) && this.owner?.alive !== false });
+  }
 
   // The hand opens: the weapon belongs to the ground now. own: how much of the movement of the arm goes with it.
   drop(vx = 0, vy = 0.6, vz = 0, own = 1) {
@@ -378,7 +386,7 @@ export class Body {
       const d = this.def, x = d.x || 0, e = this.edge; this.weaponAt(V, 0, Q, 0); this.sheath.place(V, 0, Q, 0); if (this.lies || this.laid > 0) this.beside(V, Q); this.along(this.blade, e[0], e[1], e[2], e[3]); if (this.haft.on) this.along(this.haft, 0, 0.1, 0, x ? d.blade[1] : d.blade[0]);
       if (this.wmesh) this.carry(this.wmesh, V, Q); if (this.sheath.mesh) this.carry(this.sheath.mesh, this.sheath.p, this.sheath.q);
     }
-    { const o = this.other; if (o.mesh) this.carry(o.mesh, o.p, o.q); if (this.smesh) this.carry(this.smesh, o.p, o.q); } if (this.small) { this.grasps(V, Q); this.carry(this.small, V, Q); }
+    { const o = this.other; if (o.mesh) this.carry(o.mesh, o.p, o.q); if (this.smesh) this.carry(this.smesh, o.p, o.q); } if (this.small) { this.grasps(V, Q); this.carry(this.small, V, Q); if (this.bowed) this.bends(V, Q); }
     this.fist(this.fists.R, J.RightForeArm, J.RightHand, SEG.foreR, this.asset.fists.R); this.fist(this.fists.L, J.LeftForeArm, J.LeftHand, SEG.foreL, this.asset.fists.L);
   }
   // A long weapon has no place on him. While he sits, or needs both his hands, it is on the grass at his right side, the iron behind him.
@@ -551,7 +559,7 @@ export class Body {
 
   dispose() {
     for (const l of this.loose) { l.piece.remove(); l.bones?.dispose(); if (l.bones || l.own) l.mesh?.material.dispose(); } this.loose.length = 0; for (const o of this.stuck) if (o.mesh && !o.name && o.mesh.material !== this.material) o.mesh.material.dispose(); this.stuck.length = 0;
-    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bones?.dispose(); this.steel?.dispose(); this.iron?.dispose(); this.horn?.dispose(); this.plate?.dispose(); this.soot?.dispose(); this.bony?.dispose(); this.coal?.dispose(); this.sheath.strip(); this.bear(null); this.bring(null); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
+    this.rag?.remove(); this.tumble?.remove(); this.rag = this.tumble = null; this.group.parent?.remove(this.group); this.bowed?.dispose(); this.bones?.dispose(); this.steel?.dispose(); this.iron?.dispose(); this.horn?.dispose(); this.plate?.dispose(); this.soot?.dispose(); this.bony?.dispose(); this.coal?.dispose(); this.sheath.strip(); this.bear(null); this.bring(null); if (this.cape) { this.cape.dispose(); this.capeMesh.material.dispose(); }
     this.gone = true;
   }
 }
