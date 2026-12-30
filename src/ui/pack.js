@@ -198,11 +198,13 @@ export async function pack(ui, { tab = last, turned = false } = {}) {
     for (const o of sets) { o.el.style.display = o === g ? '' : 'none'; o.live?.remove(); o.live = null; } if (i < 2 && first) lid.x = lid.to; else if (i < 2 && !ui.still) audio?.stone?.('grind', { dur: 0.36, gain: 0.3, rate: 0.85 });
     if (i === 3) g.live = spells(ui, g.el, look); if (i === 4) g.live = attributes(ui, g.el); if (i === 5) g.live = deck(ui, g.el); all(); if (g !== was || first) g.el.style.opacity = 0; if (g !== was || first) clock.run(0.16, (k) => { g.el.style.opacity = k; });
   }
-  const signs = switches(ui, el), x = cross(), shut = make('button', 'icon'); x.set(0.9); shut.type = 'button'; shut.setAttribute('aria-label', P.close); shut.style.cssText = `right:calc(6px + var(--r));top:calc(${tight && !flat ? -6 : 2}px + var(--t));z-index:3`; shut.append(x.canvas); shut.onlit = (on) => x.set(on ? 1.4 : 0.9); const back = () => { if (near) near.shut?.(); else leave(); }; ui.tap(shut, back, { sound: 'ui_confirm' }); el.append(shut);
+  const signs = switches(ui, el, { hints: true }), x = cross(), shut = make('button', 'icon'); x.set(0.9); shut.type = 'button'; shut.setAttribute('aria-label', P.close); shut.style.cssText = `right:calc(6px + var(--r));top:calc(${tight && !flat ? -6 : 2}px + var(--t));z-index:3`; shut.append(x.canvas); shut.onlit = (on) => x.set(on ? 1.4 : 0.9); const back = () => { if (near) near.shut?.(); else leave(); }; ui.tap(shut, back, { sound: 'ui_confirm' }); el.append(shut);
   // Enough for now. He is asked once, because the finger may have slipped.
   if (who.quits) { const b = make('button', 'icon'), i = way(); b.type = 'button'; b.dataset.how = 'quits'; b.setAttribute('aria-label', T.quit); b.append(i.canvas); i.set(0.8); b.onlit = (on) => i.set(on ? 1.3 : 0.8); ui.tap(b, () => { if (!near && !grab) stops(); }); el.append(b); signs.push(b); }
   const stops = () => closerTo(async () => ({ name: T.quit, mid: true, lines: [[who.returns ? T.left : T.lost, '']], ways: [{ how: 'stay', text: T.stay, fn: () => near?.shut?.() }, { how: 'quit', text: T.quits, fn: async () => { if (over) return; await near?.shut?.(true); if (over) return; await leave(); who.quits(); } }] }));
-  signs.forEach((b, i) => { b.style.cssText = flat ? `right:calc(6px + var(--r));bottom:calc(${6 + (signs.length - 1 - i) * 60}px + var(--b));height:56px` : `left:calc(${i * 48 + 4}px + var(--l));top:calc(${tight ? -6 : 2}px + var(--t));width:56px`; });
+  // As far from one another as the glass allows, up to the cross: a finger must not take one for its neighbour.
+  const count = signs.length, room5 = Math.floor(clamp((flat ? ui.vh - ui.safe.t - ui.safe.b - 72 : ui.vw - ui.safe.l - ui.safe.r - 78) / count, 48, 68)), broad = Math.min(60, room5 - 4);
+  signs.forEach((b, i) => { b.style.cssText = flat ? `right:calc(6px + var(--r));bottom:calc(${6 + (count - 1 - i) * room5}px + var(--b));height:${broad}px` : `left:calc(${i * room5 + 4}px + var(--l));top:calc(${tight ? -6 : 2}px + var(--t));width:${broad}px`; });
 
   // ---- time
   function stands(dt) {

@@ -1,16 +1,17 @@
-import { ear, hand } from './icons.js';
+import { ask, ear, hand } from './icons.js';
 import { dimmer } from './press.js';
 
-// Sound and vibration: an ear, a hand. Lit, or scratched out.
-export function switches(ui, el) {
+// Sound and vibration: an ear, a hand. Lit, or scratched out. hints: the box of the hints too, for a screen that puts them all in a row.
+export function switches(ui, el, { hints = false } = {}) {
   const list = [['sound', ear, 'left', ui.texts.UI.sound]];
   if (typeof navigator !== 'undefined' && navigator.vibrate && matchMedia('(pointer:coarse)').matches) list.push(['vibration', hand, 'right', ui.texts.UI.vibration]);
+  if (hints) list.push(['hints', ask, 'right', ui.texts.MENU.help.show]);
   return list.map(([key, make, side, label]) => {
-    const b = document.createElement('button'), i = make(); b.type = 'button'; b.className = 'icon'; b.style[side] = `calc(10px + var(--${side[0]}))`; b.style.bottom = 'calc(8px + var(--b))'; b.append(i.canvas);
+    const b = document.createElement('button'), i = make(); b.type = 'button'; b.className = 'icon'; b.dataset.set = key; b.style[side] = `calc(10px + var(--${side[0]}))`; b.style.bottom = 'calc(8px + var(--b))'; b.append(i.canvas);
     let ink = 1; const show = () => { b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', !!ui.settings[key]); i.set(0.8 * ink, !ui.settings[key]); };
     b.ink = (v) => { if (v !== ink) { ink = v; show(); } }; show();
     b.addEventListener('pointerdown', (e) => e.stopPropagation());
-    ui.tap(b, () => { ui.setSetting(key, !ui.settings[key]); show(); if (key === 'sound') { ui.audio?.unlock?.(); if (ui.settings.sound) ui.sound('ui_tick'); } else if (ui.settings.vibration) ui.buzz([30, 40, 30]); });
+    ui.tap(b, () => { ui.setSetting(key, !ui.settings[key]); show(); if (key === 'sound') { ui.audio?.unlock?.(); if (ui.settings.sound) ui.sound('ui_tick'); } else if (key === 'vibration' && ui.settings.vibration) ui.buzz([30, 40, 30]); });
     el.append(b); return b;
   });
 }

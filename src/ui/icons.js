@@ -62,6 +62,28 @@ const CROSS = `
 .###.....###.
 ###.......###
 ##.........##`;
+// The hints: the small box that says what to do, and its question.
+const ASK = `
+.##################.
+#++++++++++++++++++#
+#+................+#
+#+.....######.....+#
+#+....##++++##....+#
+#+...##+....+##...+#
+#+...##......##...+#
+#+...........##...+#
+#+..........+##...+#
+#+.........+##....+#
+#+........+##.....+#
+#+.......+##......+#
+#+.......##+......+#
+#+.......##.......+#
+#+................+#
+#+.......##.......+#
+#+.......##.......+#
+#+................+#
+#++++++++++++++++++#
+.##################.`;
 // The way out: a door in its arch, and an arrow that goes through it.
 const WAY = `
 ...########........
@@ -96,6 +118,6 @@ export class Icon extends Sheet {
     print(this.px, this.tone, null, this.w, this.h, { gain }); this.put(); return this;
   }
 }
-export const ear = () => new Icon(EAR), hand = () => new Icon(HAND), cross = () => new Icon(CROSS, 220), way = () => new Icon(WAY);
+export const ear = () => new Icon(EAR), hand = () => new Icon(HAND), cross = () => new Icon(CROSS, 220), way = () => new Icon(WAY), ask = () => new Icon(ASK);
 // It can be changed: a pencil. Only its outline, a clean line and not dots (Karl).
 export const pencil = (css = 18) => { const e = document.createElement('span'); e.className = 'pencil'; e.innerHTML = `<svg viewBox="0 0 24 24" width="${css}" height="${css}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20l1-4.6L16.2 4.2a1.9 1.9 0 0 1 2.7 0l.9.9a1.9 1.9 0 0 1 0 2.7L8.6 19z"/></svg>`; return e; };
