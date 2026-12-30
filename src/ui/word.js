@@ -13,11 +13,11 @@ export function breaks(text, width, face = 'big') {
   const out = lines.map((l) => { let had = ''; return { text: l, wide: wide(l), words: l.split(' ').map((w) => { const x = Math.round(wide(had)); had += w + ' '; return { text: w, x }; }) }; }); return { lines: out, wide: Math.max(...out.map((l) => l.wide)) };
 }
 
-function bitmap(text, face, width, left = false) {
-  const key = face + width + left + text; if (bitmaps.has(key)) return bitmaps.get(key);
+function bitmap(text, face, width, left = false, lead = 0) {
+  const key = face + width + left + lead + '|' + text; if (bitmaps.has(key)) return bitmaps.get(key);
   const f = FACES[face], c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), font = `${f.em}px ${f.family}`, laid = breaks(text, width, face), lines = laid.lines.map((l) => l.text);
-  const lh = f.up + f.down - (face === 'big' ? 2 : 1), pad = 3;
-  const w = Math.min(Math.ceil(laid.wide) + pad * 2, 1200), h = lh * lines.length + pad * 2;
+  const lh = f.up + f.down - (face === 'big' ? 2 : 1) - lead, pad = 3;
+  const w = Math.min(Math.ceil(laid.wide) + pad * 2, 1200), h = lh * lines.length + lead + pad * 2;
   c.width = w; c.height = h; g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fontKerning = 'none';
   lines.forEach((l, i) => g.fillText(l, left ? pad : Math.round((w - g.measureText(l).width) / 2), pad + f.up + i * lh));
   const d = g.getImageData(0, 0, w, h).data, on = new Uint8Array(w * h);
@@ -27,14 +27,14 @@ function bitmap(text, face, width, left = false) {
 }
 
 export class Word {
-  // size: wished font size in css px (rounded to whole pixels of the screen). width: css px before the line breaks.
-  constructor(text, { face = 'small', size = 28, width = 360, seed = 1, tone = 250, worn = 0.42, dir = 1, left = false, red = false, pal = null } = {}) {
-    this.text = text; this.o = { face, size, width, seed, tone, worn, dir, left, red, pal }; this.ink = 0; this.gain = 1; this.shine = null; this.leaves = false; this.drawn = '';
+  // size: wished font size in css px (rounded to whole pixels of the screen). width: css px before the line breaks. lead: dots taken off between two lines.
+  constructor(text, { face = 'small', size = 28, width = 360, seed = 1, tone = 250, worn = 0.42, dir = 1, left = false, red = false, pal = null, lead = 0 } = {}) {
+    this.text = text; this.o = { face, size, width, seed, tone, worn, dir, left, red, pal, lead }; this.ink = 0; this.gain = 1; this.shine = null; this.leaves = false; this.drawn = '';
     this.el = document.createElement('span'); this.el.className = 'word';
     this.build();
   }
   build() {
-    const { face, size, width, seed, tone, worn, dir, left } = this.o, f = FACES[face], k = Math.max(1, Math.round((size / f.em) * grid.dpr)), b = bitmap(this.text, face, (width * grid.dpr) / k - 6, left);
+    const { face, size, width, seed, tone, worn, dir, left, lead } = this.o, f = FACES[face], k = Math.max(1, Math.round((size / f.em) * grid.dpr)), b = bitmap(this.text, face, (width * grid.dpr) / k - 6, left, lead);
     if (!this.sheet) { this.sheet = new Sheet(b.w, b.h, k); this.el.append(this.sheet.canvas); } else this.sheet.resize(b.w, b.h, k);
     this.lines = b.lines; const t = (this.tone = new Uint8Array(b.w * b.h));
     for (let i = 0; i < t.length; i++) if (b.on[i]) t[i] = tone;
