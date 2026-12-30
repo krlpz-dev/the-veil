@@ -106,7 +106,7 @@ export class UI {
   gate() { return this.guard(gate(this), undefined); }
   title(o) { return this.guard(title(this, o), undefined).then((how) => { this.warm(); return how; }); }
   tale(again) { return this.guard(tale(this, again), undefined); }
-  // Three of them sleep there, one gets up: sleepers.js.
+  // They all sleep there, one gets up: sleepers.js.
   sleepers(l, o) { return this.guard(sleepers(this, l, o), null); }
   // His name and his picture: persona.js.
   persona(o) { return this.guard(persona(this, o), false); }

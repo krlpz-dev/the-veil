@@ -7676,6 +7676,7 @@
   },
   "SURVIVORS": {
     "ask": "Choose a survivor",
+    "choose": "Choose",
     "opens": "Wakes after: {name}",
     "vagabond": {
       "name": "Vagrant",

@@ -5,7 +5,7 @@
 //   finds   how much further he sees what somebody has hidden (src/game/marks.js)        refuses 'page': he does not look at the black pages         wears   how much of what a blow costs his weapon it really costs
 //   late   one of those it takes many lives to wake. He is stronger than the others, whatever he has is whole and well made, and the road of the day never belongs to him (src/data/daily.js)
 //   look   what is his whatever he has on (src/data/wear.js): hair, beard, dyes, flayed, metal      kin   how far the flayed see him, of what they would see: he is one of them
-//   her    a woman: there is always one of them among those who sleep there (asleep), and she has a body of her own (`look.her`, src/anim/grow.js)
+//   her    a woman: she has a body of her own (`look.her`, src/anim/grow.js)
 //   under   whose face he has on the lid (public/assets/ui/faces.json) once he has taken off what was over his own
 //   knows   the spells he has from the start (src/data/spells.js)
 // The words are in texts (SURVIVORS), how one chooses in src/ui/sleepers.js.
@@ -37,11 +37,5 @@ export const DAILY = ALL.filter((id) => !SURVIVORS[id].late);
 export const faceOf = (id, at) => { const { under, also } = SURVIVORS[id] || {}; return under && !also.includes(at.brow?.id) ? under : id; };
 // Is he among them? p: the profile. How far along: [so far, how much it takes].
 export const wakes = (p, id) => { const o = SURVIVORS[id].opens; return !o || (o.deed ? p.has(o.deed) : p.knows(o.page)); };
+export const lastOf = (p) => ALL.reduce((a, b) => (p && p.top('who_at.' + b) > (a ? p.top('who_at.' + a) : 0) ? b : a), null);          // the one he was last: the choice begins with him
 export const near = (p, id) => { const o = SURVIVORS[id].opens; return !o ? [1, 1] : o.deed ? p.along(o.deed) : [p.knows(o.page) ? 1 : 0, 1]; };
-// The three who are there tonight. The one whose marks have been raised last is always there (src/game/stigmata.js), then whoever has never been anybody's, and there is always a woman. n: how many places there are.
-export const THREE = 3;
-export function asleep(p, rng, n = THREE) {
-  const all = rng.shuffle(ALL.filter((id) => wakes(p, id))), her = (id) => SURVIVORS[id].her, fresh = all.filter((id) => id !== FIRST && !p.sum('who.' + id)), at = (id) => p.top('up_at.' + id), his = all.filter(at).sort((a, b) => at(b) - at(a)).slice(0, 1), first = [...new Set([...his, ...fresh.slice(0, 1)])];
-  if (!first.some(her)) first.push(...all.filter(her).slice(0, 1)); const out = [...first, ...all.filter((id) => !first.includes(id))].slice(0, n);
-  return rng.shuffle(out);
-}

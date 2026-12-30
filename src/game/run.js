@@ -87,7 +87,7 @@ import { shown } from '../data/signs.js';
 import { wakes } from './lady.js';
 import { Strokes } from './strokes.js';
 import { Tether } from './tether.js';
-import { FIRST, SURVIVORS, asleep } from '../data/survivors.js';
+import { ALL, FIRST, SURVIVORS, lastOf, near, wakes as awakes } from '../data/survivors.js';
 import { ranks } from './stigmata.js';
 import { SPELLS } from '../data/spells.js';
 import { belongings } from './start.js';
@@ -207,7 +207,7 @@ export class Run {
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
   *before() {
-    const { heard, offers, graces, ctx: { ui } } = this, says = (n, sure) => graces.says(n, sure); this.heard = true; if (!offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some) : null;
+    const { heard, offers, graces, ctx } = this, { ui } = ctx, says = (n, sure) => graces.says(n, sure); this.heard = true; if (!offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some, { last: lastOf(ctx.profile) }) : null;
     // Then the White Lady, for the one he has chosen. Whoever has been asked to come takes no more than the one who has begun.
     const { limit } = graces, none = !offers || (limit?.sure && !limit.n && !offers.oaths.length), deal = none ? null : yield ui.wishes({ ...offers, limit: () => graces.limit, leads: graces.leads, told: (n) => says(n, false) }); says(costs(deal?.graces || []), true);
     if (who || deal || this.ctx.profile) this.becomes(who?.id, deal?.sworn, deal?.graces); this.telling = false; this.open();
@@ -218,10 +218,10 @@ export class Run {
   get offers() {
     const { profile, net } = this.ctx, o = offers(profile, !net?.busy); return o && (o.oaths.length || o.all.some((q) => q.open && GRACES[q.id].price <= o.bank)) ? o : null;
   }
-  // Those who sleep there tonight, and what each of them has: { id, at } (src/data/survivors.js). Whoever has nothing of his own has what is in the chest already.
+  // All those he can be, and those who still sleep: { id, at, up, near } (src/data/survivors.js), and what each of them has. Whoever has nothing of his own has what is in the chest already.
   lying() {
     const { ctx } = this, { first } = this.marks; if (!first || !ctx.profile) return []; const lays = (l) => Object.fromEntries(l.filter((t) => t.kind === 'weapon' || t.kind === 'wear').map((t) => [t.kind === 'weapon' ? 'held' : this.marks.on(t), t]));
-    return asleep(ctx.profile, makeRng(hash(this.seed, 83, this.salt || 0))).map((id) => ({ id, at: { who: id, ...lays(belongings(makeRng(hash(this.seed, 911, this.salt || 0)), id) || first.items) } }));
+    return ALL.map((id) => ({ id, up: awakes(ctx.profile, id), near: near(ctx.profile, id), at: { who: id, ...lays(belongings(makeRng(hash(this.seed, 911, this.salt || 0)), id) || first.items) } }));
   }
   // He is that one, from his first breath on. Nothing of it is left when he dies.
   becomes(id, sworn = [], graces = []) {

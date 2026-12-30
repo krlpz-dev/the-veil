@@ -5,10 +5,9 @@ import { allChars, makeGame } from './harness.js';
 import { grown } from '../src/anim/grow.js';
 import { memory } from './silent.js';
 import { Profile } from '../src/game/profile.js';
-import { ALL, SURVIVORS, asleep } from '../src/data/survivors.js';
+import { ALL, SURVIVORS, lastOf, wakes } from '../src/data/survivors.js';
 import { GEAR, ON, cleanLook, former } from '../src/data/wear.js';
 import { WEAPONS } from '../src/data/weapons.js';
-import { makeRng } from '../src/core/rng.js';
 import { his, setHis } from '../src/game/kept.js';
 import * as texts from '../src/data/texts.js';
 
@@ -21,15 +20,15 @@ test('each of them has his words and his things, one for each part of him, and p
   }
 });
 
-test('at first there are the vagabond and two women; whoever is new is there at once; never more than three', () => {
-  const p = new Profile(memory(null)); p.add('lives'); p.rouses(); assert.deepEqual(asleep(p, makeRng(1)).sort(), ['guerisseuse', 'nonne', 'vagabond']); assert.ok(p.knows('survivors.vagabond') && !p.knows('survivors.chasseur'));
-  p.add('kill.loup', 5); assert.ok(p.knows('survivors.chasseur')); for (const id of ['nonne', 'guerisseuse']) p.add('who.' + id); assert.ok(asleep(p, makeRng(1)).includes('chasseur')); p.finds('people.dernier_fossoyeur'); p.add('refused'); p.add('kill.chevalier'); p.add('kill.noble'); for (const id of ['chasseur', 'fossoyeur', 'moine', 'noble']) p.add('who.' + id);
-  for (let i = 0; i < 40; i++) { const l = asleep(p, makeRng(i)); assert.equal(new Set(l).size, 3); assert.ok(l.includes('soldat'), 'he has never been anybody'); }
+test('at first there are the vagabond and two women, and whoever has been woken can be chosen from then on', () => {
+  const p = new Profile(memory(null)), up = () => ALL.filter((id) => wakes(p, id)); p.add('lives'); p.rouses(); assert.deepEqual(up(), ['vagabond', 'nonne', 'guerisseuse']); assert.ok(p.knows('survivors.vagabond') && !p.knows('survivors.chasseur'));
+  p.add('kill.loup', 5); assert.ok(p.knows('survivors.chasseur')); p.finds('people.dernier_fossoyeur'); p.add('kill.chevalier', 10); assert.deepEqual(up(), ['vagabond', 'nonne', 'guerisseuse', 'chasseur', 'fossoyeur', 'soldat', 'chevalier']); for (const id of ALL) { p.add('who.' + id); p.most('up_at.chasseur', 9); } assert.ok(up().includes('nonne'));
 });
 
-test('there is always a woman among them, whoever is new and whoever was raised last', () => {
-  const p = new Profile(memory(null)), sees = () => { for (let i = 0; i < 60; i++) { const l = asleep(p, makeRng(i)); assert.equal(new Set(l).size, 3); assert.ok(l.some((id) => SURVIVORS[id].her), l.join()); } }; p.add('lives'); sees(); p.add('kill.loup', 5); p.add('kill.chevalier', 10); p.add('kill.noble', 3); p.add('ends'); sees();
-  for (const id of ALL) p.add('who.' + id); sees(); p.most('up_at.chevalier', 9); for (let i = 0; i < 30; i++) assert.ok(asleep(p, makeRng(i)).includes('chevalier')); sees();
+test('he is asked with all of them in front of him, awake or not; he becomes the one he has chosen, and the next choice begins with that one', async () => {
+  const p = new Profile(memory(null)), g = game(p), { run, ctx } = g; p.add('kill.loup', 5); assert.equal(lastOf(p), null); let seen, from; ctx.ui.sleepers = async (l, o) => { seen = l; from = o.last; return { id: 'nonne' }; };
+  const night = async () => { run.fell = true; run.tells = true; run.prepare({ seed: 21 }); run.open(); for (let i = 0; i < 3000 && (run.telling || !run.playing); i++) { g.frame(1 / 60); await null; } };
+  await night(); assert.deepEqual(seen.map((o) => o.id), ALL); assert.deepEqual(seen.filter((o) => o.up).map((o) => o.id), ['vagabond', 'nonne', 'guerisseuse', 'chasseur']); assert.ok(seen.every((o) => o.at.who === o.id && o.near.length === 2)); assert.equal(from, null); assert.equal(ctx.growth.who, 'nonne'); assert.ok(ctx.hero.look.her); assert.equal(lastOf(p), 'nonne'); g.dispose();
 });
 
 test('a woman has bones of her own, and whoever comes after her has his', () => {

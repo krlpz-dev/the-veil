@@ -6,10 +6,9 @@ import { CARDS } from '../src/data/cards.js';
 import { SPELLS } from '../src/data/spells.js';
 import { WORKS } from '../src/game/works.js';
 import { CHARTS, HEART, chart, costs } from '../src/data/stigmata.js';
-import { FIRST, SURVIVORS, asleep } from '../src/data/survivors.js';
+import { FIRST, SURVIVORS } from '../src/data/survivors.js';
 import { STIGMATA as WORDS } from '../src/data/texts.js';
 import { held } from '../src/data/graces.js';
-import { makeRng } from '../src/core/rng.js';
 import { clears, level, raise, ranks, stops, worth } from '../src/game/stigmata.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { Profile, cleanProfile, merge } from '../src/game/profile.js';
@@ -59,10 +58,6 @@ test('what is his alone: one weapon more, a card to begin with, and death once c
   assert.equal(arms().length, 2); assert.ok(arms()[1].make >= 2); assert.equal(growth.owed, 1); assert.equal(growth.level, 1); assert.equal(growth.m.glow, 1.1);
   const act = {}, foe = { alive: true, hp: 1, maxHp: 1, x: 0, z: 0 }; growth.rolls = () => 0.99; growth.opens(act); hero.weaponDef = { ...hero.weaponDef, poor: true }; const k = growth.dmg(foe, act); hero.weaponDef = { ...hero.weaponDef, poor: false }; assert.ok(Math.abs(k / growth.dmg(foe, act) - 1.1) < 1e-9);
   hero.light = 0; assert.ok(growth.survive()); assert.ok(hero.light > 0.2 && hero.unseen > 4); hero.light = 0; assert.ok(!growth.survive(), 'once'); g.dispose();
-});
-
-test('whoever was raised last is always among the three', () => {
-  const p = rich(); for (const id in SURVIVORS) { const { opens: o } = SURVIVORS[id]; if (o?.deed) p.p.done[o.deed] = 1; if (o?.page) p.p.found[o.page] = 1; } bears(p, 'vie'); for (let s = 1; s < 40; s++) { const l = asleep(p, makeRng(s)); assert.equal(l.length, 3); assert.equal(new Set(l).size, 3); assert.ok(l.includes(FIRST), s); }
 });
 
 // Each of the marks that are somebody's alone, one after the other, in a life of his.

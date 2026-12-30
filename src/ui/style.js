@@ -208,12 +208,10 @@ const CSS = `
 .veil .thumb .dots{position:relative}
 .veil .peek{position:absolute;left:50%;top:0;width:92px;height:calc(84px + var(--t));margin-left:-46px;pointer-events:auto;touch-action:none}
 .veil .peek .dots{position:absolute;left:50%;top:calc(var(--t) + 14px);transform:translateX(-50%)}
-.veil .sleeper{position:absolute;padding:0;text-align:left;color:#cfc6ae;touch-action:manipulation}
-.veil .sleeper>.dots{position:absolute;left:0;top:0;will-change:transform}
-.veil .sleeper .words{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:9px;pointer-events:none}
-.veil .sleeper .word{align-self:flex-start;margin-left:-3px}
-.veil .sleeper .ink{margin:0;align-self:flex-start;text-align:left;font-size:19px;line-height:1.22}
-.veil .sleeper .lack{color:#8ba497}
+.veil .sleepers .words{position:absolute;color:#cfc6ae;display:flex;flex-direction:column;justify-content:center;gap:9px;pointer-events:none}
+.veil .sleepers .words .word{align-self:flex-start;margin-left:-3px}
+.veil .sleepers .words .ink{margin:0;align-self:flex-start;text-align:left;font-size:19px;line-height:1.22}
+.veil .sleepers .words .lack{color:#8ba497}
 .veil .daily{position:absolute;inset:0;z-index:3;background:#0c0d0d}
 .veil .daily .head{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}
 .veil .daily .head .word{margin:0 auto}
@@ -303,7 +301,8 @@ const CSS = `
 .veil .menu6 .acc6{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:17px;color:#8ba497;text-align:center}
 .veil .menu6 .acc6 button:not(.google){min-height:42px;padding:0 14px}
 .veil .faces6 .on6{border-radius:50%;box-shadow:0 0 0 1.5px #cfc6ae}
-.veil.flat .sleeper .ink{font-size:17px}
+.veil .sleepers .words.alone .ink{align-self:center;text-align:center;font-size:21px}
+.veil.flat .sleepers .words .ink{font-size:17px}
 .veil .marks8{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
 .veil .room8,.veil .page8,.veil .company8{position:absolute;inset:0;overflow:hidden}
 .veil .page8{pointer-events:none}
@@ -313,6 +312,7 @@ const CSS = `
 .veil .page8.shut8 button{pointer-events:none}
 .veil .turns8{position:absolute;height:0}
 .veil .one8{position:absolute;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#cfc6ae;touch-action:manipulation}
+.veil .halo5{position:absolute;inset:-1px;border-radius:50%;box-shadow:0 0 0 1.5px #cfc6ae,0 0 14px #8ba49766;opacity:0;pointer-events:none}
 .veil .marks8 .bank8 .ink{text-shadow:none}
 .veil .one8 .word{display:flex;justify-content:center;pointer-events:none}
 .veil .mark8{position:absolute;padding:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation}

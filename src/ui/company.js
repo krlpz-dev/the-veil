@@ -14,7 +14,10 @@ const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), soft = (t) => t 
 
 // His face, n dots across, cut out of his stone once for all.
 const cut = new Map();
-const face = (ui, id, n) => { const key = `${id}|${n}`; if (!cut.has(key)) cut.set(key, carves(ui, wearing(id), n * 2, n).then(([t, w]) => { const out = new Uint8Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) out[y * n + x] = Math.min(255, t[y * w + x + (n >> 1)] * 1.1); return out; }).catch((e) => { cut.delete(key); throw e; })); return cut.get(key); };
+export const face = (ui, id, n) => { const key = `${id}|${n}`; if (!cut.has(key)) cut.set(key, carves(ui, wearing(id), n * 2, n).then(([t, w]) => { const out = new Uint8Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) out[y * n + x] = Math.min(255, t[y * w + x + (n >> 1)] * 1.1); return out; }).catch((e) => { cut.delete(key); throw e; })); return cut.get(key); };
+
+// What wakes somebody who still sleeps, and how far along he is: [so far, how much it takes].
+export const waits = (texts, id, [v, of]) => { const { deed, page: p } = SURVIVORS[id].opens, N = texts.SURVIVORS, what = deed ? texts.FEATS[deed].name : texts.BOOK.people?.[p.split('.')[1]]?.name || N[id].name; return texts.fill(N.opens, { name: what }) + (of > 1 ? `, ${Math.floor(v)} / ${of}` : ''); };
 
 export async function company(ui, host, { profile, last, leave, still = false }) {
   const { clock, texts, flat, safe } = ui, T = texts.STIGMATA, N = texts.SURVIVORS, tight = ui.vh < 720, all = CHARTED, page = make('company8', still ? '' : 'opacity:0'); host.append(page); let open = true, answer; const done = new Promise((ok) => { answer = ok; });
@@ -24,11 +27,10 @@ export async function company(ui, host, { profile, last, leave, still = false })
   const ways = make('ways3', `bottom:${safe.b + (flat ? 10 : tight ? 12 : 26)}px`), tells = make('about about8', `left:14px;right:14px;height:58px;bottom:${safe.b + (flat ? 10 : tight ? 12 : 26)}px`); page.append(ways, tells); ways.append(plate(ui, leave, () => { ui.sound('ui_tick', { gain: 0.5 }); ends(null); }, { size: 24, wide: 190 }));
   // What wakes him takes the place of the way back for a moment.
   let quiet = 0; const says = (text) => { const s = new Say(text, ''); s.set(1); tells.replaceChildren(s.el); quiet = 3; ways.style.visibility = 'hidden'; };
-  const waits = (id) => { const { deed, page: p } = SURVIVORS[id].opens, [v, of] = near(profile, id), what = deed ? texts.FEATS[deed].name : texts.BOOK.people?.[p.split('.')[1]]?.name || N[id].name; return texts.fill(N.opens, { name: what }) + (of > 1 ? `, ${Math.floor(v)} / ${of}` : ''); };
   const faces = all.map((id, i) => {
     const up = wakes(profile, id), b = make('one8', `left:${x0 + (i % across) * w}px;top:${y0 + Math.floor(i / across) * h}px;width:${w}px;height:${h}px`, 'button'), a = new Avatar(ui, ring, { fine: true, dim: up ? (id === last ? 1.5 : 1) : 0.45, crisp: true }), mine = level(ranks(profile, id)), q = { id, up, b, a, on: 0, to: 0, at: 0 }; b.type = 'button'; b.append(a.el); a.set(0);
-    if (up) { const t = N[id].name, l = new Word(t, { face: 'small', size: two ? 18 : 21, width: w + 10, seed: t.length + 4, worn: 0.15 }).set(1, id === last ? 1.4 : 1.1); b.append(l.el); q.word = l; } b.setAttribute('aria-label', up ? `${N[id].name}. ${texts.fill(T.level, { n: mine })}` : waits(id));
-    b.onlit = (on) => { q.to = on ? 1 : 0; }; ui.tap(b, () => { if (!open) return; if (!up) { ui.buzz(8); says(waits(id)); return; } ui.sound('ui_confirm', { gain: 0.5 }); ui.buzz([10, 30, 10]); q.to = 1; ends(id); }, { sound: 'ui_tick' }); page.append(b); return q;
+    if (up) { const t = N[id].name, l = new Word(t, { face: 'small', size: two ? 18 : 21, width: w + 10, seed: t.length + 4, worn: 0.15 }).set(1, id === last ? 1.4 : 1.1); b.append(l.el); q.word = l; } b.setAttribute('aria-label', up ? `${N[id].name}. ${texts.fill(T.level, { n: mine })}` : waits(texts, id, near(profile, id)));
+    b.onlit = (on) => { q.to = on ? 1 : 0; }; ui.tap(b, () => { if (!open) return; if (!up) { ui.buzz(8); says(waits(texts, id, near(profile, id))); return; } ui.sound('ui_confirm', { gain: 0.5 }); ui.buzz([10, 30, 10]); q.to = 1; ends(id); }, { sound: 'ui_tick' }); page.append(b); return q;
   });
   let t = still ? 9 : 0; clock.add((dt) => {
     if (!page.isConnected) return false; t += dt; if (quiet > 0 && (quiet -= dt) <= 0) { tells.replaceChildren(); ways.style.visibility = ''; }
