@@ -17,9 +17,10 @@ export function wrists(set, asset) {
 }
 
 // He runs. What is short or of a middle length hangs beside him, his arm straight, the point low and a little across. What is long or heavy lies on his shoulder, his elbow down in front of him.
-// What lies on his shoulder is not clenched: it turns in his fist by SLACK, and his wrist stays straight (body.js, `slack`).
+// What lies on his shoulder is not clenched: it turns in his fist by SLACK, and his wrist stays straight (body.js, `slack`). A sword turns there round itself too, by FLAT: it lies on its flat, not on its edge.
+// Under a veil that falls from the head (VEILS) there is no way to the shoulder: it hangs beside him like the others.
 // at: the palm, from his shoulder, metres; to: where the steel points; both turn with his chest. swing: metres, with his stride. The steel lies this high over the joint of his shoulder: on cloth; on fur or thin iron; on a dome of iron (LAID).
-export const SLACK = 0.56, LAID = { shoulder_r: 'dome', dame_shoulder_r: 'fur', ruff: 'fur', plumage: 'fur' }, HIGH = { high: 0.098, fur: 0.125, dome: 0.172 };
+export const SLACK = 0.56, FLAT = Math.PI / 2, LAID = { shoulder_r: 'dome', dame_shoulder_r: 'fur', ruff: 'fur', plumage: 'fur' }, HIGH = { high: 0.088, fur: 0.115, dome: 0.162 }, VEILS = /^(crepe|guimpe)$/;
 const lies = (high) => { const to = [0.1, Math.sin(0.5), -Math.cos(0.5)], far = 0.27 / Math.cos(0.5); return { at: [0.015 - to[0] * far, high - to[1] * far, 0.25], to, pole: [-0.35, -1, 0], swing: 0, loose: true }; };
 const BORNE = {
   low: { at: [-0.20, -0.71, 0.03], to: [-0.38, -0.20, 0.90], pole: [-0.35, 0, -1], swing: 0.08 },

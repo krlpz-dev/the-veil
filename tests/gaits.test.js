@@ -8,6 +8,7 @@ import { grown } from '../src/anim/grow.js';
 import { Dummy } from '../src/anim/dummy.js';
 import { Animator } from '../src/anim/animator.js';
 import { HIGH, SLACK } from '../src/anim/borne.js';
+import { Body } from '../src/actors/body.js';
 import { qexp, qrot } from '../src/anim/flat.js';
 import { J } from '../src/anim/skeleton.js';
 import { ARM, WEAPONS, borneOf, nearer } from '../src/data/weapons.js';
@@ -53,4 +54,11 @@ test('no wrist is broken, on his guard or running; beside him the point is low a
       const p = q.h.map((x, k) => x + f[k] - q.s[k]), u = [...f.slice(8, 11)]; assert.ok(u[2] < -0.45 && u[1] > 0.1 && Math.abs(off(p, u) - off(c, to)) < 0.012, `${n} ${t.toFixed(2)}: ${off(p, u).toFixed(3)} for ${off(c, to).toFixed(3)}, ${u}`);
     }
   }
+});
+
+test('a blow takes the steel from his shoulder: it is firm in his fist before the arc begins; under a veil it never goes there', () => {
+  const anim = new Animator(hero.clips), b = { asset: { hang: null }, stuck: [], anim, slack: 0, slackAt: 0, slackOf: null, dt: 1 / 60 }, lays = () => Body.prototype.lays.call(b, anim);
+  anim.kit = 'sword'; anim.borne = 'high'; anim.carry(true, false); anim.wRun = anim.wMove = 1; for (let i = 0; i < 60; i++) lays(); assert.ok(b.slack > 0.99);
+  const a = anim.play('light1', { wind: 0.19, hit: 0.1, end: 0.3 }); let was = 1; for (; a.t < a.top; a.t += 1 / 60) { lays(); assert.ok(b.slack <= was && was - b.slack < 0.3, `${a.t.toFixed(2)}: ${was.toFixed(2)} ${b.slack.toFixed(2)}`); was = b.slack; } lays(); assert.equal(b.slack, 0);
+  anim.act = null; b.stuck = [{ name: 'dame_shoulder_r' }, { name: 'shoulder_r' }]; lays(); assert.equal(anim.bears, 'dome'); b.asset.hang = 'guimpe'; lays(); assert.equal(anim.bears, 'low');
 });
